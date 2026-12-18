@@ -1,3 +1,5 @@
+import { SMOKEBOX_TRACK } from './service-spans';
+import { inDepot } from './service';
 import { overSlagPit } from './slag-pit';
 import { refreshDispatch } from './shunting-dispatch';
 import { cargoStep } from './station-loading';
@@ -123,6 +125,12 @@ function detach(s: GameState, c: Consist, wagonIds: string[]) {
 }
 
 function begin(s: GameState, c: Consist, step: ShuntStep, loco: string) {
+  if (
+    step.kind === 'smokebox' &&
+    !s.vehicles[loco].smokeboxKg &&
+    inDepot(s, c, SMOKEBOX_TRACK)
+  )
+    return null;
   if (step.kind === 'deslag' && !s.vehicles[loco].slagKg && overSlagPit(s, c))
     return null;
   if (serviceStep(step))

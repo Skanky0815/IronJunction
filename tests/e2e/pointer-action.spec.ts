@@ -89,8 +89,8 @@ test('the uncovered part of the slag pit offers deslagging and accepts a click',
   const stand = sample(network.edges[pit.edgeId].geometry, pit.high + 14);
   await selectVehicle(page, T3, { follow: false });
   await hover(page, stand.x, stand.y);
-  await expect(map(page)).toHaveAttribute('data-pointer-action', 'repair');
-  await expect(badge(page)).toContainText('Rauchkammer warten');
+  await expect(map(page)).toHaveAttribute('data-pointer-action', 'smokebox');
+  await expect(badge(page)).toContainText('Rauchkammer reinigen');
   await hover(page, pos.x, pos.y);
   await expect(map(page)).toHaveAttribute('data-pointer-action', 'deslag');
   await expect(badge(page)).toContainText('Entschlacken');

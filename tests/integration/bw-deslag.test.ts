@@ -20,7 +20,8 @@ it('approaches the pit, preserves a running service on save and empties only the
   runUntil(s, () => c.service?.kind === 'deslag');
   expect(v.slagKg).toBeGreaterThan(0);
   expect(v.slagKg).toBeCloseTo((fuel - v.fuel) * 0.1);
-  const { condition, water } = v;
+  expect(v.smokeboxKg).toBeCloseTo((fuel - v.fuel) * 0.02);
+  const { condition, water, smokeboxKg } = v;
   tick(s);
   const saved = validateSave(JSON.parse(JSON.stringify(s)));
   runUntil(saved, () => !saved.consists[0].service);
@@ -28,6 +29,7 @@ it('approaches the pit, preserves a running service on save and empties only the
     condition,
     water,
     slagKg: 0,
+    smokeboxKg,
     fuel: v.fuel,
   });
   expect(saved.reservations).toHaveLength(0);
@@ -41,7 +43,8 @@ it('drives back from the smokebox stand and stops over the separate pit', () => 
   c.path = [{ edgeId: 'smokebox', direction: 1 }];
   c.head = s.network.edges.smokebox.geometry.length - 2;
   v.slagKg = 12.5;
-  expect(canService(s, c, 'repair')).toBeNull();
+  expect(canService(s, c, 'repair')).toBeTruthy();
+  expect(canService(s, c, 'smokebox')).toBeTruthy();
   expect(canService(s, c, 'deslag')).toBeTruthy();
   applyCommand(s, { type: 'driveToSlagPit', vehicleId: v.id });
   expect(c.journey?.service).toBe('deslag');
@@ -52,13 +55,17 @@ it('drives back from the smokebox stand and stops over the separate pit', () => 
   expect(inDepot(saved, train)).toBe(false);
   runUntil(saved, () => !train.service);
   applyCommand(saved, { type: 'driveToWorkshop', vehicleId: v.id });
-  runUntil(saved, () => train.service?.kind === 'repair');
-  expect(inDepot(saved, train)).toBe(true);
+  expect(train.journey?.service).toBe('smokebox');
+  expect(validateSave(structuredClone(saved))).toEqual(saved);
+  runUntil(saved, () => train.service?.kind === 'smokebox');
+  expect(validateSave(structuredClone(saved))).toEqual(saved);
+  expect(inDepot(saved, train, 'smokebox')).toBe(true);
   expect(overSlagPit(saved, train)).toBe(false);
   const completed = () =>
     saved.events.filter((e) => e.radio?.line?.id.startsWith('service-'));
   expect(completed()).toHaveLength(1);
   runUntil(saved, () => !train.service);
+  expect(saved.vehicles[v.id].smokeboxKg).toBe(0);
   const calls = completed();
   expect(calls.map((e) => e.radio?.line?.id)).toEqual([
     'service-deslag',
@@ -73,4 +80,46 @@ it('drives back from the smokebox stand and stops over the separate pit', () => 
   }
   expect(calls[1].message).toContain('Rauchkammer');
   expect(validateSave(structuredClone(saved)).events).toEqual(saved.events);
+});
+
+it('cleans the smokebox without workshop charges, repairs or resetting maintenance', () => {
+  const s = createWorld();
+  const c = s.consists[0];
+  const v = s.vehicles['lok-01'];
+  c.path = [{ edgeId: 'smokebox', direction: 1 }];
+  c.head = s.network.edges.smokebox.geometry.length - 2;
+  v.smokeboxKg = 2.5;
+  v.slagKg = 12.5;
+  v.condition = 65;
+  v.mileage = 90;
+  const balance = s.ledger.balance;
+  const maintained = { ...v.maintained };
+  applyCommand(s, { type: 'service', consistId: c.id, kind: 'repair' });
+  expect(c.service).toBeUndefined();
+  applyCommand(s, { type: 'service', consistId: c.id, kind: 'smokebox' });
+  expect(c.service).toEqual({ kind: 'smokebox', remaining: 120 });
+  expect(s.ledger.balance).toBe(balance);
+  tick(s);
+  const saved = validateSave(structuredClone(s));
+  runUntil(saved, () => !saved.consists[0].service);
+  expect(saved.vehicles[v.id]).toMatchObject({
+    smokeboxKg: 0,
+    slagKg: 12.5,
+    condition: 65,
+    maintained,
+  });
+  expect(canService(saved, saved.consists[0], 'smokebox')).toBeTruthy();
+});
+
+it('rejects invalid smokebox masses and a repair at the outdoor stop on load', () => {
+  const s = createWorld();
+  const c = s.consists[0];
+  c.path = [{ edgeId: 'smokebox', direction: 1 }];
+  c.head = s.network.edges.smokebox.geometry.length - 2;
+  const v = s.vehicles['lok-01'];
+  v.smokeboxKg = -1;
+  expect(() => validateSave(structuredClone(s))).toThrow();
+  v.smokeboxKg = 1;
+  c.service = { kind: 'repair', remaining: 10 };
+  expect(() => validateSave(structuredClone(s))).toThrow();
 });

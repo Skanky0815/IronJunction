@@ -25,6 +25,7 @@ const STEP_KINDS = [
   'pullOut',
   'repair',
   'deslag',
+  'smokebox',
 ];
 const MAX_LABEL = 80;
 

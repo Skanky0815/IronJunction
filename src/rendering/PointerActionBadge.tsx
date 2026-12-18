@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowRightFromLine,
+  Brush,
   Droplet,
   Flame,
   Hourglass,
@@ -25,6 +26,7 @@ const ICONS: Record<PointerActionKind, typeof Link> = {
   coal: Shovel,
   pullOut: ArrowRightFromLine,
   deslag: Flame,
+  smokebox: Brush,
   repair: Wrench,
 };
 

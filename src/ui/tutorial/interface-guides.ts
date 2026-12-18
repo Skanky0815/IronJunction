@@ -23,7 +23,7 @@ export const locomotiveGuide: GuidePage[] = [
   {
     area: 'locomotive-maintenance',
     title: 'Wartung',
-    text: 'Unter „Nächste Wartung“ steht, wie viel Fahrzeit oder Strecke bis zum Werkstatttermin bleibt. In Falkenried leeren Sie den Aschkasten an der Schlackegrube auf Bw-Gleis 4. Zur Wartung fährt die Lok in den Lokschuppen oder zum Rauchkammerplatz hinter der Grube.',
+    text: 'Unter „Nächste Wartung“ steht, wie viel Fahrzeit oder Strecke bis zum Werkstatttermin bleibt. Leeren Sie den Aschkasten an der Schlackengrube und reinigen Sie die Rauchkammer am Rauchkammerplatz. Für Wartung und Reparatur fahren Sie in den Lokschuppen.',
   },
 ];
 

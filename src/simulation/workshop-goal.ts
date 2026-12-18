@@ -10,6 +10,10 @@ export const WORKSHOP_EDGE = SMOKEBOX_TRACK;
 export const WORKSHOP_LENGTH = SHED_STAND_LENGTH;
 const BUFFER_CLEARANCE = 12;
 
+export function workshopKind(edgeId = WORKSHOP_EDGE) {
+  return edgeId === SMOKEBOX_TRACK ? 'smokebox' : 'repair';
+}
+
 export function workshopSpan(network: Network, edgeId = WORKSHOP_EDGE) {
   return serviceSpans(network).find((span) => span.edgeId === edgeId) ?? null;
 }

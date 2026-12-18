@@ -4,15 +4,18 @@ import { PickupButton } from '../freight/FreightWagons';
 import { Square } from 'lucide-react';
 import type { VehicleProps } from './derive';
 import { useShortcut } from '../keyboard/useShortcut';
+import { cancellableService } from '../../simulation/service';
+
+const cancelLabels = {
+  sand: 'Besandung abbrechen',
+  deslag: 'Entschlacken abbrechen',
+  smokebox: 'Reinigung abbrechen',
+};
 
 function StopButton({ ctx, consist }: Omit<VehicleProps, 'vehicle'>) {
   const { automatic, reservation } = ctx.sel;
-  const cancel =
-    consist.service?.kind === 'sand'
-      ? 'Besandung abbrechen'
-      : consist.service?.kind === 'deslag'
-        ? 'Entschlacken abbrechen'
-        : null;
+  const kind = cancellableService(consist.service);
+  const cancel = kind && cancelLabels[kind];
   const shortcut = useShortcut('stop', 'Anhalten');
   return (
     <button

@@ -1,5 +1,5 @@
 import { slagPitGoal } from '../simulation/slag-pit';
-import { workshopSpan } from '../simulation/workshop-goal';
+import { workshopGoal, workshopKind } from '../simulation/workshop-goal';
 import { SERVICES } from '../simulation/train-services';
 import { SIGNAL_STOP_DISTANCE } from '../simulation/stop-distance';
 import type { Consist, GameState, Signal } from '../shared/types';
@@ -82,8 +82,11 @@ function validServiceGoal(s: GameState, c: Consist) {
       );
     });
   }
-  if (journey.service === 'repair')
-    return !!workshopSpan(s.network, target.edgeId);
+  if (journey.service === 'repair' || journey.service === 'smokebox')
+    return (
+      workshopKind(target.edgeId) === journey.service &&
+      workshopGoal(s.network, target.edgeId)?.distance === target.distance
+    );
   return (
     ['water', 'coal', 'sand'].includes(journey.service) &&
     target.edgeId === 'shed'

@@ -5,7 +5,7 @@ import { createWorld } from '../../simulation/world';
 import { networkSubset } from '../kit-subset';
 import { levelState, parked, type TestLevel } from '../kit';
 
-export function atOutdoorStand(stand: 'pit' | 'workshop') {
+export function atOutdoorStand(stand: 'pit' | 'workshop' | 'shed') {
   const source = createWorld();
   const network = networkSubset(source.network, [
     'bwLead',
@@ -20,8 +20,8 @@ export function atOutdoorStand(stand: 'pit' | 'workshop') {
   ]);
   const t3 = source.vehicles['lok-01'];
   const goal = (
-    stand === 'workshop'
-      ? workshopGoal(network)
+    stand !== 'pit'
+      ? workshopGoal(network, stand === 'shed' ? 'shed' : 'smokebox')
       : slagPitGoal(network, t3.length, 1)
   )!;
   const c = parked('c1', [t3.id], goal.edgeId, goal.distance, 'Bereit');
@@ -29,6 +29,7 @@ export function atOutdoorStand(stand: 'pit' | 'workshop') {
   t3.condition = 65;
   t3.facing = 1;
   t3.slagKg = 12.5;
+  t3.smokeboxKg = 2.5;
   s.paused = true;
   return s;
 }
@@ -36,7 +37,7 @@ export function atOutdoorStand(stand: 'pit' | 'workshop') {
 function build() {
   const s = atOutdoorStand('workshop'),
     c = s.consists[0];
-  applyCommand(s, { type: 'service', kind: 'repair', consistId: c.id });
+  applyCommand(s, { type: 'service', kind: 'smokebox', consistId: c.id });
   if (c.service) c.service.remaining -= 4;
   return s;
 }

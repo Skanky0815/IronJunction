@@ -191,15 +191,45 @@
 }
 
 .specs > .maintenance-spec {
-  align-items: flex-start;
-  gap: 12px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
 }
 .maintenance-spec dd {
   flex: 1;
   flex-direction: column;
-  align-items: flex-end;
-  text-align: right;
+  align-items: stretch;
+  gap: 10px;
   line-height: 1.5;
+}
+.maintenance-gauge {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.specs .maintenance-gauge small {
+  color: var(--text-muted);
+}
+.maintenance-gauge meter {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 10px;
+  border: 0;
+  background: var(--surface-4);
+  border-radius: var(--radius-sm);
+}
+.maintenance-gauge meter::-webkit-meter-bar {
+  border: 0;
+  background: var(--surface-4);
+  border-radius: var(--radius-sm);
+}
+.maintenance-gauge meter::-webkit-meter-optimum-value {
+  background: var(--gold-600);
+}
+.maintenance-gauge meter::-moz-meter-bar {
+  background: var(--gold-600);
 }
 .maintenance-spec .warning {
   color: var(--rust-700);

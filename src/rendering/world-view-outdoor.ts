@@ -17,7 +17,7 @@ export function outdoorAction(
     pick.distance > span.high
   )
     return null;
-  return { kind: 'repair', title: 'Rauchkammer warten' };
+  return { kind: 'smokebox', title: 'Rauchkammer reinigen' };
 }
 
 export function outdoorPointer(

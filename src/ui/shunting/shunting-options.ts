@@ -6,7 +6,7 @@ import { automaticConsist } from '../../simulation/freight';
 import { cargoStepOn } from './loading-options';
 import { serviceStepFor } from './service-options';
 import { pullOutZoneAt } from '../../simulation/pull-out-zones';
-import { inWorkshopSpan } from '../../simulation/workshop-goal';
+import { inWorkshopSpan, workshopKind } from '../../simulation/workshop-goal';
 import { localPullOutAt } from '../../simulation/operating-track-spans';
 
 export type WagonGroup = { id: string; label: string; wagonIds: string[] };
@@ -77,6 +77,7 @@ export function detachGroups(
 }
 
 export function stepTitle(step: ShuntStep, network?: Network) {
+  if (step.kind === 'smokebox') return 'Rauchkammer reinigen · ' + step.label;
   if (step.kind === 'deslag') return 'Entschlacken auf Bw-Gleis 4';
   if (step.kind === 'sand') return 'Besanden am Sandturm';
   if (step.kind === 'water') return `Wasser nehmen am ${step.label}`;
@@ -119,7 +120,7 @@ function workshopStep(state: GameState, edgeId: string, distance: number) {
   )
     return serviceStepFor('deslag', edgeId);
   return inWorkshopSpan(state.network, edgeId, distance)
-    ? serviceStepFor('repair', edgeId)
+    ? serviceStepFor(workshopKind(edgeId), edgeId)
     : null;
 }
 

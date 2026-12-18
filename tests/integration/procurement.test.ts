@@ -175,6 +175,7 @@ describe('Wartung', () => {
     c.path = [{ edgeId: 'shed', direction: 1 }];
     c.head = s.network.edges.shed.geometry.length - 20;
     v.mileage = 90;
+    v.smokeboxKg = 2.5;
     v.operatingHours = 5;
     applyCommand(s, { type: 'service', consistId: c.id, kind: 'repair' });
     expect(c.service).toMatchObject({
@@ -186,6 +187,7 @@ describe('Wartung', () => {
     for (let i = 0; i < (MAINTENANCE.duration + 1) * 20; i++) tick(s);
     expect(c.service).toBeUndefined();
     expect(v.maintained).toEqual({ hours: 5, mileage: 90 });
+    expect(v.smokeboxKg).toBe(2.5);
     expect(
       s.events.filter((e) => e.radio?.line?.id === 'service-repair'),
     ).toMatchObject([

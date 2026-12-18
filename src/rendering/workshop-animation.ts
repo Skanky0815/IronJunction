@@ -4,7 +4,6 @@ import { ModelLayer } from './model-layer';
 import type { GameState } from '../shared/types';
 import { SMOKEBOX_TRACK } from '../simulation/service-spans';
 import { locate } from '../simulation/track';
-import { MAINTENANCE } from '../simulation/maintenance';
 import { SERVICE_DURATION } from '../simulation/service';
 import type { MaterialPalette } from './coal-materials';
 import type { PlacedPart } from './modular/assembly';
@@ -61,14 +60,12 @@ export function workshopTiming(s: GameState, id: string) {
   const train = s.consists.find((c) => c.vehicleIds[0] === id);
   if (
     !train ||
-    train.service?.kind !== 'repair' ||
+    train.service?.kind !== 'smokebox' ||
     locate(s.network, train.path, train.head).edgeId !== SMOKEBOX_TRACK
   )
     return null;
   const service = train.service;
-  const duration = service.maintenance
-    ? MAINTENANCE.duration
-    : SERVICE_DURATION.repair;
+  const duration = SERVICE_DURATION.smokebox;
   return {
     elapsed: duration - service.remaining,
     remaining: service.remaining,

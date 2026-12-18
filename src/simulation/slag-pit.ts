@@ -4,6 +4,7 @@ import { vehiclePartPoses } from './vehicle-part-poses';
 
 export const PIT_LENGTH = 16;
 const SLAG_SHARE = 0.1;
+const FLY_ASH_SHARE = 0.02;
 
 export function slagPitSpan(network: Network) {
   const span = smokeboxSpan(network);
@@ -42,4 +43,5 @@ export function burnFuel(v: Vehicle, kg: number) {
   const consumed = Math.min(v.fuel, kg);
   v.fuel -= consumed;
   v.slagKg = (v.slagKg ?? 0) + consumed * SLAG_SHARE;
+  v.smokeboxKg = (v.smokeboxKg ?? 0) + consumed * FLY_ASH_SHARE;
 }

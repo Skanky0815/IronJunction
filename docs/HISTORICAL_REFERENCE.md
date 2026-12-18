@@ -644,7 +644,7 @@ Sandbehälter und ihre Füllpunkte gehören zur Lok, bei G8.1 und P8 ausdrückli
 
 Das Sandhaus (4,4 × 3,55 m) steht für Trocknung und Lagerung. Der 8 m hohe Turm hat einen 3,6 m langen Ausleger mit flexiblem Füllschlauch. Der Dienst nutzt bei der G8.1 für den gemeinsamen Vorrat den ersten erreichbaren Einfüllpunkt. 1 500 kg Trockensand, 30 Sekunden und 2 Pfennig je kg sind Spielwerte. Trocknung, Nachschub, Streuen und Haftung werden nicht simuliert.
 
-Die Reinigung stellt das Ziehen der Lösche aus der Rauchkammer vereinfacht mit Schaufel, Arbeitsbühne und Aschewagen dar. Türanschlag, Arbeitshöhen und Bewegungsablauf sind gestalterische Annahmen. Die Bühne ist eine mobile Werkstattausrüstung, der Vorgang bildet keine separate Entschlackung der Feuerbüchse ab.
+Die angesetzten 20 g Lösche pro Kilogramm verbrannter Kohle und 120 Sekunden Reinigungszeit sind reine Spielwerte. Die Reinigung stellt das Ziehen der Lösche aus der Rauchkammer vereinfacht mit Schaufel, Arbeitsbühne und Aschewagen dar. Türanschlag, Arbeitshöhen und Bewegungsablauf sind gestalterische Annahmen. Die Bühne ist eine mobile Werkstattausrüstung, der Vorgang bildet keine separate Entschlackung der Feuerbüchse ab.
 
 ## Signalabstände auf den Strecken (#193)
 

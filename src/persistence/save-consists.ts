@@ -79,10 +79,11 @@ function invalidVehicle(v: Vehicle, b: Vehicle) {
     v.livery !== b.livery ||
     v.weathering !== b.weathering ||
     ![1, -1].includes(v.facing) ||
-    (v.slagKg !== undefined &&
-      (v.kind !== 'locomotive' ||
-        !Number.isFinite(v.slagKg) ||
-        v.slagKg < 0)) ||
+    [v.slagKg, v.smokeboxKg].some(
+      (kg) =>
+        kg !== undefined &&
+        (v.kind !== 'locomotive' || !Number.isFinite(kg) || kg < 0),
+    ) ||
     !Number.isFinite(v.sand) ||
     v.sand < 0 ||
     v.sand > supplyCapacity(v).sand ||

@@ -16,11 +16,19 @@ export const WATER_CRANE_TIMING = { swing: 3, return: 5 };
 
 export const SERVICE_DURATION: Record<ServiceKind, number> = {
   deslag: 60,
+  smokebox: 120,
   sand: 30,
   coal: 30,
   water: 45,
   repair: 120,
 };
+export function cancellableService(service: Consist['service']) {
+  const kind = service?.kind;
+  return kind === 'sand' || kind === 'deslag' || kind === 'smokebox'
+    ? kind
+    : null;
+}
+
 export function legacyPlatformWaterService(s: GameState, c: Consist) {
   const locomotive = c.vehicleIds.find(
     (id) => s.vehicles[id].kind === 'locomotive',
@@ -36,7 +44,7 @@ export function inDepot(s: GameState, c: Consist, edgeId?: string) {
   const pose = vehiclePoses(s).find((p) => p.id === c.vehicleIds[0])!;
   const length = s.vehicles[pose.id].length;
   if (edgeId && pose.edgeId !== edgeId) return false;
-  if (pose.edgeId === SMOKEBOX_TRACK) {
+  if (edgeId === SMOKEBOX_TRACK) {
     const span = smokeboxSpan(s.network);
     return (
       !!span &&
@@ -87,9 +95,14 @@ function serviceReason(
       ? null
       : 'Lok passend am Bw-Wasserkran vor dem Schuppen abstellen.';
   if (kind === 'coal') return coalServiceReason(s, c, continuing);
-  if (!inDepot(s, c))
-    return 'Lok vollständig am Rauchkammerplatz oder im Lokschuppen abstellen.';
-  return null;
+  if (kind === 'smokebox') {
+    if (!inDepot(s, c, SMOKEBOX_TRACK))
+      return 'Lok vollständig am Rauchkammerplatz abstellen.';
+    return s.vehicles[c.vehicleIds[0]].smokeboxKg
+      ? null
+      : 'Rauchkammer bereits sauber.';
+  }
+  return inDepot(s, c) ? null : 'Lok vollständig im Lokschuppen abstellen.';
 }
 
 function slagReason(s: GameState, c: Consist) {

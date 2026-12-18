@@ -211,7 +211,8 @@ export function drawShunters(
   const s = frame.s,
     visible: string[] = [];
   for (const c of s.consists) {
-    if (c.service?.kind === 'repair') continue;
+    if (c.service?.kind === 'smokebox' || c.service?.kind === 'repair')
+      continue;
     const spot = shunterSpot(s, c),
       v = spot && s.vehicles[spot.vehicleId],
       pose = spot && poses.get(spot.vehicleId);

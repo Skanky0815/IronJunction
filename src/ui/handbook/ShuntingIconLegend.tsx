@@ -35,9 +35,14 @@ const ACTIONS: [PointerActionKind, string, string][] = [
   ['water', 'Wasser nehmen', 'Die Lok am Wasserkran versorgen.'],
   ['coal', 'Bekohlen', 'Den Kohlevorrat an der Bekohlung ergänzen.'],
   [
+    'smokebox',
+    'Rauchkammer reinigen',
+    'Am Rauchkammerplatz die Lösche entfernen.',
+  ],
+  [
     'repair',
     'Reparieren',
-    '„Rauchkammer warten“ am Rauchkammerplatz oder „Reparieren“ im Schuppen.',
+    'Die Lok im Lokschuppen reparieren und bei Bedarf warten.',
   ],
 ];
 

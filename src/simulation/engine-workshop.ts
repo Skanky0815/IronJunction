@@ -8,7 +8,7 @@ import { automaticConsist } from './freight';
 import { stopped } from './engine-guards';
 import { startService } from './engine-consist-commands';
 import { inDepot } from './service';
-import { workshopGoal } from './workshop-goal';
+import { workshopGoal, workshopKind } from './workshop-goal';
 
 function pitApproach(s: GameState, c: Consist) {
   const length = s.vehicles[c.vehicleIds[0]].length;
@@ -30,7 +30,7 @@ export function driveToWorkshop(
 ) {
   const c = s.consists.find((c) => c.vehicleIds.includes(command.vehicleId));
   const slag = command.type === 'driveToSlagPit';
-  const kind = slag ? 'deslag' : 'repair';
+  const kind = slag ? 'deslag' : workshopKind(command.edgeId);
   if (!c) throw Error('Lokomotive auswählen.');
   if (!context.automatic && automaticConsist(s, c))
     throw Error('Dieser Zug wird vom Streckendienst geführt.');

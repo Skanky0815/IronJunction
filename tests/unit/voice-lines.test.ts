@@ -9,10 +9,7 @@ const FACTS: [VoiceLine, string[]][] = [
   [{ id: 'service-coal', vars: { partial: '1' } }, ['Bansen']],
   [{ id: 'service-sand', vars: { partial: '1' } }, ['Sandlager']],
   [{ id: 'service-deslag', vars: {} }, ['Aschkasten']],
-  [
-    { id: 'service-smokebox', vars: { maintenance: '1' } },
-    ['Rauchkammer', 'Wartung', 'Reparatur'],
-  ],
+  [{ id: 'service-smokebox', vars: {} }, ['Rauchkammer', 'sauber']],
   [{ id: 'service-repair', vars: { maintenance: '0' } }, ['Reparatur']],
   [
     {

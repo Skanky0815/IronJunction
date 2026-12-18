@@ -51,14 +51,8 @@ export const SERVICE_LINES = {
   },
   'service-smokebox': {
     '*': {
-      standard: (v) =>
-        v.maintenance === '1'
-          ? 'Die Rauchkammer ist sauber. Wartung und Reparatur sind abgeschlossen.'
-          : 'Die Rauchkammer ist sauber. Die Reparatur ist abgeschlossen.',
-      falkenried: (v) =>
-        v.maintenance === '1'
-          ? 'Rauchkammer is sauber, Wartung und Reparatur sind erledigt.'
-          : 'Rauchkammer is sauber, Reparatur is erledigt.',
+      standard: () => 'Die Rauchkammer ist sauber.',
+      falkenried: () => 'Rauchkammer is sauber, Chef.',
     },
   },
 } satisfies LineTable;

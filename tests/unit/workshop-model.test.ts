@@ -74,7 +74,7 @@ it('swaps the stationary stage and ash cart for the working model', () => {
   expect(stageHit(s, cart, 32)).toEqual(site.goal);
   const c = s.consists[0];
   c.head = site.goal.distance;
-  c.service = { kind: 'repair', remaining: 120 };
+  c.service = { kind: 'smokebox', remaining: 120 };
   expect(stageInUse(s)).toBe(true);
   expect(stageHit(s, stage, 32)).toBeNull();
   delete c.service;

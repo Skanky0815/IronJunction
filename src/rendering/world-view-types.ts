@@ -75,6 +75,7 @@ export type PointerActionKind =
   | 'water'
   | 'coal'
   | 'pullOut'
+  | 'smokebox'
   | 'deslag'
   | 'repair';
 export type PointerAction = {

@@ -1,4 +1,3 @@
-import { SMOKEBOX_TRACK } from './service-spans';
 import { stopShuntingCargo } from './station-loading';
 import { dropShuntPermits } from './shunt-permits';
 import {
@@ -12,7 +11,7 @@ import { chargeService } from './settlement';
 import { planCoalService } from './coal-service';
 import type { Consist, GameState, ServiceKind } from '../shared/types';
 import { readyFreight } from './freight';
-import { canService, SERVICE_DURATION } from './service';
+import { cancellableService, canService, SERVICE_DURATION } from './service';
 import { brakingDistance } from './motion';
 import { locate } from './track';
 import { cancelReservation, holdReservation } from './signalling';
@@ -23,6 +22,7 @@ import type { CommandOf } from './engine-command-types';
 
 const SERVICE_STATUS = {
   deslag: 'Entschlacken',
+  smokebox: 'Rauchkammerreinigung',
   coal: 'Bekohlung',
   water: 'Wasserfassen',
   sand: 'Besandung',
@@ -69,11 +69,7 @@ export function startService(
   if (command.kind === 'repair' && waitForWorkshop(s, c)) return;
   chargeService(s, c, command.kind);
   c.service = plannedService(s, c, command.kind);
-  c.status =
-    command.kind === 'repair' &&
-    locate(s.network, c.path, c.head).edgeId === SMOKEBOX_TRACK
-      ? 'Rauchkammerwartung'
-      : SERVICE_STATUS[command.kind];
+  c.status = SERVICE_STATUS[command.kind];
   emit(s, `${c.status} ${SERVICE_PLACE[command.kind]} begonnen.`);
 }
 function plannedService(
@@ -91,6 +87,7 @@ function plannedService(
 }
 const SERVICE_PLACE = {
   deslag: 'auf Bw-Gleis 4',
+  smokebox: 'am Rauchkammerplatz',
   water: 'am Wasserstand',
   sand: 'am Sandturm',
   coal: 'am Bekohlungskran',
@@ -105,8 +102,7 @@ function settleStop(s: GameState, c: Consist, continuous: boolean) {
   } else holdReservation(s, c);
 }
 export function stopConsist(s: GameState, c: Consist) {
-  if (c.service?.kind === 'sand' || c.service?.kind === 'deslag')
-    delete c.service;
+  if (cancellableService(c.service)) delete c.service;
   stopShuntingCargo(s, c);
   stopQuarryLoading(s, c);
   const continuous = !!c.journey;

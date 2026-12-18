@@ -22,7 +22,7 @@ export function workshopSite(network: Network) {
 export function stageInUse(s: GameState) {
   return s.consists.some(
     (c) =>
-      c.service?.kind === 'repair' &&
+      c.service?.kind === 'smokebox' &&
       locate(s.network, c.path, c.head).edgeId === WORKSHOP_EDGE,
   );
 }

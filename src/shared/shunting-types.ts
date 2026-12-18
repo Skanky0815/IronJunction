@@ -1,3 +1,4 @@
+import type { ServiceKind } from './types';
 import type { LoadingSite } from './economy-types';
 
 export type CargoStep = {
@@ -7,7 +8,7 @@ export type CargoStep = {
   label: string;
 };
 export type ServiceStep = {
-  kind: 'deslag' | 'sand' | 'water' | 'coal' | 'repair';
+  kind: ServiceKind;
   craneId: string;
   label: string;
 };

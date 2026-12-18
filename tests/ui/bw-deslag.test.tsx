@@ -11,11 +11,18 @@ it('keeps slag on cancellation and clears it independently of repairs', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Entschlacken · 60 s' }),
     );
+  const gauge = screen.getByRole('meter', {
+    name: 'Schlacke',
+  }) as HTMLMeterElement;
+  const initial = gauge.value;
   start();
   run(15);
+  expect(gauge.value).toBeCloseTo(initial * 0.75);
+  expect(screen.queryByText(/Entschlacken · noch/)).toBeNull();
   fireEvent.click(
     screen.getByRole('button', { name: 'Entschlacken abbrechen' }),
   );
+  expect(gauge.value).toBe(initial);
   expect(latest.state.vehicles['lok-01'].slagKg).toBe(12.5);
   expect(
     latest.state.events.some((e) => e.radio?.line?.id === 'service-deslag'),
@@ -31,12 +38,28 @@ it('keeps slag on cancellation and clears it independently of repairs', () => {
   ).toBeNull();
 });
 
-it('only offers smokebox treatment at the far end of track 4', () => {
+it('starts smokebox cleaning from the destination without a separate start button', () => {
   const s = atOutdoorStand('workshop');
-  renderShell(s, 'lok-01');
+  s.paused = false;
+  const game = renderShell(s, 'lok-01');
+  expect(
+    screen.queryByRole('button', { name: /Reparatur|Reparieren/ }),
+  ).toBeNull();
   expect(screen.queryByRole('button', { name: /Entschlacken/ })).toBeNull();
-  fireEvent.click(
-    screen.getByRole('button', { name: /Rauchkammer · Wartung und Reparatur/ }),
-  );
-  expect(screen.getByText(/Rauchkammerwartung · noch 600 s/)).toBeTruthy();
+  expect(
+    screen.queryByRole('button', { name: /Rauchkammer reinigen/ }),
+  ).toBeNull();
+  game.send({
+    type: 'driveToWorkshop',
+    vehicleId: 'lok-01',
+    edgeId: 'smokebox',
+  });
+  expect(screen.getByText('Reinigung läuft')).toBeTruthy();
+  expect(screen.queryByText(/noch .* s/)).toBeNull();
+  game.run(15);
+  fireEvent.click(screen.getByRole('button', { name: 'Reinigung abbrechen' }));
+  expect(game.latest.state.vehicles['lok-01'].smokeboxKg).toBe(2.5);
+  expect(
+    screen.queryByRole('button', { name: /Rauchkammer reinigen/ }),
+  ).toBeNull();
 });

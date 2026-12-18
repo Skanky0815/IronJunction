@@ -147,6 +147,7 @@ export type Vehicle = {
   mileage: number;
   fuel: number;
   slagKg?: number;
+  smokeboxKg?: number;
   water: number;
   sand: number;
   power: number;
@@ -198,7 +199,8 @@ export type Timetable = {
   entries: TimetableEntry[];
   precedence: ServiceId | null;
 };
-export type ServiceKind = 'deslag' | 'sand' | 'coal' | 'water' | 'repair';
+export type ServiceKind =
+  'deslag' | 'smokebox' | 'sand' | 'coal' | 'water' | 'repair';
 export type StopReason = 'destination' | 'occupied' | 'manual' | 'signal';
 export type ReservationSection = {
   edgeId: string;
@@ -359,7 +361,7 @@ export type GameState = {
   expressGoods?: ExpressGoods;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 109;
+  version: 110;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

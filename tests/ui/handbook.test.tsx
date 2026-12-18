@@ -98,7 +98,7 @@ describe('Handbuch', () => {
     for (const word of [
       'Schlacke',
       'Entschlacken',
-      'Rauchkammer warten',
+      'Rauchkammer reinigen',
       'Lore',
       'Funk',
     ])

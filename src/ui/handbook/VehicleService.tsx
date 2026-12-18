@@ -76,24 +76,26 @@ function OutdoorService() {
     <>
       <h3>Aschkasten und Rauchkammer</h3>
       <p>
-        Plane für beide Arbeiten getrennte Halte. Prüfe am Mauszeiger, welcher
-        Dienst am gewählten Punkt beginnt.
+        Pro Kilogramm verbrannter Kohle sammeln sich 100 g Schlacke im
+        Aschkasten und 20 g Flugasche (Lösche) in der Rauchkammer. Die Balken
+        haben keinen festen Grenzwert. Ihre Mitte entspricht 10 kg Schlacke oder
+        2 kg Lösche. Plane für beide Arbeiten getrennte Halte.
       </p>
       <ol>
         <li>
-          <b>Entschlacken.</b> Pro Kilogramm verbrauchter Kohle fallen 100 g
-          Schlacke an. Die Menge steht im Lokstatus. Klicke auf die Grube oder,
-          wenn die Lok schon darüber steht, im Lokstatus auf „Entschlacken“.
-          Nach 60 Sekunden ist der Aschkasten leer. Bei Abbruch bleibt die
-          Schlacke in der Lok. Der Wartungstermin ändert sich dadurch nicht.
+          <b>Entschlacken.</b> Wähle die Schlackengrube. Nach 60 Sekunden ist
+          der Aschkasten leer.
         </li>
         <li>
-          <b>Rauchkammer warten.</b> Wähle den Rauchkammerplatz am Gestell oder
-          an der Lore. Der Heizer reinigt die Rauchkammer während der Reparatur.
-          Die Restzeit steht im Lokstatus. Der Aschkasten bleibt dabei
-          unverändert.
+          <b>Rauchkammer reinigen.</b> Wähle den Rauchkammerplatz am Gestell
+          oder an der Lore als Ziel. Die Reinigung startet am Halt automatisch
+          und dauert zwei Minuten.
         </li>
       </ol>
+      <p>
+        Der jeweilige Balken sinkt während der Arbeit. Bei Abbruch bleibt die
+        gesamte Menge in der Lok. Zustand und Wartungstermin bleiben gleich.
+      </p>
     </>
   );
 }
@@ -103,10 +105,10 @@ function Maintenance() {
     <>
       <h3>Reparatur und fällige Wartung</h3>
       <p>
-        Die Lok muss vollständig im markierten Stand stehen. Wähle den
-        Wartungsplatz mit „Fahrziel setzen“ oder starte „Reparieren“ im
-        Lokstatus, wenn die Lok bereits dort steht. Wähle die Lok im Schuppen
-        aus, um unter das Dach zu sehen.
+        Reparatur und Wartung gibt es nur im Lokschuppen. Die Lok muss
+        vollständig im Stand stehen. Wähle den Wartungsplatz mit „Fahrziel
+        setzen“ oder starte „Reparieren“ im Lokstatus, wenn die Lok bereits dort
+        steht. Wähle die Lok im Schuppen aus, um unter das Dach zu sehen.
       </p>
       <p>
         Nach 4 Stunden Fahrt, 80 km oder bei weniger als 70 % Zustand ist die
