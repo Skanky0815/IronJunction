@@ -1,4 +1,6 @@
 import { postCabDoor } from './pwpost-cab-door';
+import { paramBox } from './asset-params';
+import { pwpostVariant } from './pwpost-params';
 import { point } from './modular/assembly';
 import { brakeCabInterior } from './brake-cab-interior';
 import { box, tube, surface } from './platform-primitives';
@@ -10,18 +12,10 @@ export function postCabDoors(open: number, doorSide: number) {
     postCabDoor(side, !doorSide || side === doorSide ? open : 0),
   );
 }
-export function pwpostCab(open = 0, doorSide = 0) {
+export function pwpostCab(open = 0, doorSide = 0, params = pwpostVariant()) {
   return [
     pwpostPart('cab-underplate', [
-      box(
-        P.cabStart - 0.075,
-        -1.31,
-        1.25,
-        P.cabEnd - P.cabStart + 0.075,
-        2.62,
-        0.04,
-        P.black,
-      ),
+      paramBox(params.parts['cab-underplate'], P.black),
     ]),
     pwpostPart('cab', [
       ...cabShell(),

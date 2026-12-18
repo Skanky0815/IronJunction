@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "standard": {
+      "parts": {
+        "cab-underplate": {
+          "x": -5.35,
+          "y": -1.31,
+          "z": 1.25,
+          "length": 0.89,
+          "width": 2.62,
+          "height": 0.04
+        }
+      },
+      "anchors": {},
+      "added": []
+    }
+  }
+}

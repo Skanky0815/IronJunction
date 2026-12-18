@@ -4,10 +4,10 @@ import { coachPart } from './compartment-coach-spec';
 
 export function coachGasTanks() {
   return [-1, 1].map((end) =>
-    coachPart(`gas-tank:${end}`, tank(), point(end * 1.75)),
+    coachPart(`gas-tank:${end}`, coachGasTankShapes(), point(end * 1.75)),
   );
 }
-function tank() {
+export function coachGasTankShapes() {
   return [
     tube(point(-0.95, 0, 0.65), point(0.95, 0, 0.65), 0.23, 0x41483e),
     ...tankCaps(),

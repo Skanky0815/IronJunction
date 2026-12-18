@@ -2,7 +2,10 @@ import { baggageStep } from '../shared/baggage-steps';
 import { wagonStepAnchor } from './goods-wagon-steps';
 import { parcel } from './cargo-parcel';
 import { point, transform, placeAssembly } from './modular/assembly';
-import type { Part } from './modular/assembly';
+import type { Part, Vec3 } from './modular/assembly';
+import { withAnchorOverrides } from './asset-params';
+import { addedParts } from './added-parts';
+import { pwpostVariant } from './pwpost-params';
 import { wagonDepthLayout, WAGON_ART_DEPTH } from './wagon-depth-layout';
 import { CRATE_SIZES, luggageCrate } from './luggage-crate';
 import { pwpostChassis } from './pwpost-chassis';
@@ -12,15 +15,26 @@ import { pwpostRoof } from './pwpost-roof';
 import { postCabDoors, pwpostCab } from './pwpost-cab';
 import { pwpostFittings, postTailAnchor } from './pwpost-fittings';
 import { PWPOST as P, PWPOST_DOORS } from './pwpost-spec';
-export function pwpostParts(open = 0, cabOpen = 0, doorSide = 0): Part[] {
+export function pwpostParts(
+  open = 0,
+  cabOpen = 0,
+  doorSide = 0,
+  params = pwpostVariant(),
+): Part[] {
   return [
-    { id: 'pwpost', origin: point(), shapes: [], anchors: pwpostAnchors() },
+    {
+      id: 'pwpost',
+      origin: point(),
+      shapes: [],
+      anchors: pwpostAnchors(params),
+    },
     ...pwpostChassis(),
     ...pwpostBody(),
     ...pwpostDoors(open, doorSide),
     ...pwpostRoof(),
-    ...pwpostCab(cabOpen),
+    ...pwpostCab(cabOpen, doorSide, params),
     ...pwpostFittings(),
+    ...addedParts('pwpost', params.added),
   ];
 }
 const cache = new Map<string, Part[]>();
@@ -50,7 +64,10 @@ export function placedPwPostParts(
 }
 const postStand = (end: number) =>
   baggageStep('pwpost', end) ?? wagonStepAnchor(end, end * P.end);
-export function pwpostAnchors() {
+export function pwpostAnchors(params = pwpostVariant()) {
+  return withAnchorOverrides(baseAnchors(), params.anchors);
+}
+function baseAnchors(): Record<string, Vec3> {
   return Object.fromEntries([
     ...[-1, 1].flatMap((end) => [
       [`coupling:${end}`, point((end * P.length) / 2, 0, 1.04)],
