@@ -366,6 +366,7 @@ export type GameState = {
   speed: number;
   paused: boolean;
   network: Network;
+  switchDefaults: Readonly<Record<string, string>>;
   vehicles: Record<string, Vehicle>;
   consists: Consist[];
   reservations: RouteReservation[];

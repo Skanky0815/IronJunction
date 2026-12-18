@@ -1,7 +1,7 @@
 import { signalOccupancy } from '../../simulation/signalling-aspects';
 import { signalDesignation, signalName } from '../../shared/signal-labels';
 import type { Network } from '../../shared/types';
-import { switchLabel } from '../../shared/switch-labels';
+import { switchLabel, switchPosition } from '../../shared/switch-labels';
 import type { GameState } from '../../shared/types';
 import { detectedRoutes, routeCatalog } from '../../simulation/detected-routes';
 import { lineConflict } from '../../simulation/line-blocks';
@@ -62,8 +62,7 @@ function matchesRoute(p: DetectedRoute, route: CatalogRoute) {
 }
 
 function pointLabel(state: GameState, p: CatalogRoute['points'][number]) {
-  const sw = state.network.switches.find((sw) => sw.id === p.switchId)!;
-  return `${switchLabel(state.network, sw.id)} ${p.branch === sw.branches[0] ? '+' : '−'}`;
+  return `${switchLabel(state.network, p.switchId)} ${switchPosition(state, p.switchId, p.branch)}`;
 }
 
 function misalignedPoints(state: GameState, route: CatalogRoute) {
@@ -189,10 +188,9 @@ function flankText(state: GameState, m: RouteSwitchModel) {
   const tag = (box: string | null | undefined) =>
     box && own && box !== own ? ` (Zustimmung ${box})` : '';
   const parts = [
-    ...r.flankSwitches.map((f) => {
-      const sw = state.network.switches.find((x) => x.id === f.switchId)!;
-      return `${switchLabel(state.network, sw.id)} ${f.branch === sw.branches[0] ? '+' : '−'}${tag(switchBox(state, sw.id))}`;
-    }),
+    ...r.flankSwitches.map(
+      (f) => `${pointLabel(state, f)}${tag(switchBox(state, f.switchId))}`,
+    ),
     ...r.flankSignals.map((f) => {
       const box = state.network.signals.find((x) => x.id === f.signalId);
       return `${signalName(state.network, f.signalId)} Halt${tag(box?.interlockingId)}`;

@@ -1,4 +1,12 @@
-import type { Network } from './types';
+import type { GameState, Network } from './types';
+
+export function initialSwitchPositions(network: Network) {
+  return Object.fromEntries(network.switches.map((sw) => [sw.id, sw.active]));
+}
+
+export function switchPosition(state: GameState, id: string, branch: string) {
+  return branch === state.switchDefaults[id] ? '+' : '−';
+}
 
 function localSwitches(network: Network, ids: string[]) {
   return network.switches

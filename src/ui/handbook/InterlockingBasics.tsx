@@ -36,9 +36,9 @@ export function LeverSection() {
       <SwitchEquipmentFigures />
       <p>
         Weichen sind je Stellwerk ab 1 nummeriert; außerhalb der Hebelbank steht
-        das Stellwerkskürzel dabei. Blaue Hebel stellen Weichen: Grundstellung +
-        führt in den geraden Strang, umgelegt − in den Abzweig. Der Griff steht
-        bei + rechts oben, bei − links unten. Ein Klick legt den Hebel um. Rote
+        das Stellwerkskürzel dabei. Blaue Weichenhebel stehen zu Spielbeginn
+        rechts oben (+). Diese Grundstellung kann auch in den Abzweig führen.
+        Ein Klick legt den Hebel nach links unten (−), ein weiterer zurück. Rote
         Hebel bedienen Signale. Im Nahzoom liest du die Kennung von Haupt-,
         Block- und Vorsignalen vorn am Mast. Sperrsignale tragen „Hs“ mit
         Gleisnummer oder Ortskürzel. Außerhalb der Hebelbank steht bei „Hs“ das

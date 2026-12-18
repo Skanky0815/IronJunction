@@ -1,3 +1,4 @@
+import { initialSwitchPositions } from '../shared/switch-labels';
 import { assignFixtureWagons } from './loading-world';
 import { createWorld } from '../simulation/world';
 import { circularArc, line } from '../simulation/geometry';
@@ -27,6 +28,7 @@ export function levelState(
   const s = createWorld();
   assignFixtureWagons(s);
   s.network = network;
+  s.switchDefaults = initialSwitchPositions(network);
   s.vehicles = Object.fromEntries(vehicles.map((v) => [v.id, v]));
   s.consists = consists;
   s.transfers.parkedWagons = [];

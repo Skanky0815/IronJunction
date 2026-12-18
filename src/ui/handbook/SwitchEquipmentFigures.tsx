@@ -30,7 +30,7 @@ export function SwitchEquipmentFigures() {
   );
 }
 function HandSwitchFigure({ branch }: { branch: boolean }) {
-  const caption = `Handstellhebel · ${branch ? 'Abzweig' : 'Grundstellung'}`;
+  const caption = `Handstellhebel · ${branch ? 'Abzweig' : 'Gerader Strang'}`;
   const polygons = switchLanternFront(1, branch, false, 1);
   return (
     <Figure caption={caption} label={caption} viewBox="0 0 170 100">

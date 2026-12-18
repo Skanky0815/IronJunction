@@ -1,3 +1,4 @@
+import { initialSwitchPositions } from '../shared/switch-labels';
 import { SAND_STOCK } from './sand-service';
 import { initialLedger } from './ledger';
 import { placeInitialNeighbourStock } from './neighbour-start-stock';
@@ -158,6 +159,7 @@ export function networkState(
 ): GameState {
   return {
     version: 109,
+    switchDefaults: initialSwitchPositions(network),
     blockPosts: initialBlockPosts(network),
     lineBlocks: initialLineBlocks(network),
     preparedRoutes: [],

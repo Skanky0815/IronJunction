@@ -230,6 +230,12 @@ P1/Q1 stehen auf g1 beidseits des Bahnsteigbereichs vor W09/W01. Die Gruppensign
 
 Für v10 werden v1–v9 zunächst gegen das jeweilige unveränderte bisherige Netzprofil geprüft. Erst danach wird das Signalprofil auf die neuen Standorte umgestellt. Fahrzeugpfade und Positionen bleiben gleich, Sicherungsressourcen werden rekonstruiert und der neue Zustand nochmals vollständig validiert. Eine alte Vorbereitung mit P als Ursprung wird aufgelöst, weil ihr Beginn und Sicherungsbereich verschoben wurden. Alte P-Warteziele bleiben als laufender Auftrag erhalten; eine bereits begonnene Annäherung endet weiterhin mit regulärer Bremsung.
 
+## Grundstellung der Weichenhebel
+
+Für alle Stellwerke und Stationskarten gilt die beim Netzaufbau konfigurierte Weichenlage als Grundstellung. Der Hebel steht dafür oben (+), für die andere Lage unten (−). Auch der Abzweig kann Grundstellung sein, etwa bei W08 in Falkenried. Die Reihenfolge der Gleisäste beschreibt die Geometrie.
+
+`networkState` hält die Grundstellungen in `switchDefaults` fest. Hebel, Fahrstraßenhinweise und Flankenschutz verwenden gemeinsam `switchPosition`. Beim Laden stammen die Grundstellungen aus dem Referenznetz und die aktuellen Lagen aus dem Spielstand.
+
 ## Erkennung aus Weichenlagen (0.11)
 
 `detected-routes.ts` folgt ab jedem Signal ausschließlich den aktuell erlaubten Übergängen bis zum nächsten Bahnhofsgleis oder Strecken-/Anschlussziel. Keine Weiche wird während der Erkennung gestellt. Die UI zeigt diese Wege unmittelbar an. `lockDetectedRoute` nimmt nur die Signal-ID entgegen, berechnet den aktuellen Weg erneut und verriegelt ihn nach der gemeinsamen Konfliktprüfung. Das Startsignal wird dabei auf Halt gesetzt. Manuelle Freigabe verlangt eine vorbereitete oder festgelegte Fahrstraße; UI und Simulation verwenden dieselbe Prüfung.

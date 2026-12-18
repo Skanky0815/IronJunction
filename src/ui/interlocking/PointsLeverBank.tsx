@@ -1,4 +1,8 @@
-import { switchLabel, switchNumber } from '../../shared/switch-labels';
+import {
+  switchLabel,
+  switchNumber,
+  switchPosition,
+} from '../../shared/switch-labels';
 import { MechanicalLeverGraphic } from '../MechanicalLeverGraphic';
 import type {
   Command,
@@ -15,19 +19,22 @@ type LeverProps = {
   onHover: (selection: LeverHover) => void;
 };
 
+function leverTitle(state: GameState, sw: Switch, reason: string | null) {
+  const branch = sw.active === sw.branches[0] ? 'gerader Strang' : 'Abzweig';
+  const position = switchPosition(state, sw.id, sw.active);
+  const action = reason ? `Gesperrt: ${reason}` : 'Umlegen';
+  return `${switchLabel(state.network, sw.id)} · ${branch} (${position}) · ${action}`;
+}
+
 function PointsLever(props: LeverProps & { sw: Switch }) {
   const { state, command, sw } = props;
-  const reversed = sw.active === sw.branches[1],
+  const reversed = switchPosition(state, sw.id, sw.active) === '−',
     reason = switchLockReason(state, sw.id);
   return (
     <button
       className={`mechanical-lever ${reversed ? 'reversed' : ''} ${reason ? 'locked' : ''}`}
       disabled={!!reason}
-      title={
-        reason
-          ? `Gesperrt: ${reason}`
-          : `${switchLabel(state.network, sw.id)} umlegen`
-      }
+      title={leverTitle(state, sw, reason)}
       data-guide={`switch-${sw.id}`}
       aria-label={`Hebel ${switchLabel(state.network, sw.id)} umlegen`}
       aria-pressed={reversed}

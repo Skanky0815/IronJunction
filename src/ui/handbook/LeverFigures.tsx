@@ -60,7 +60,9 @@ export function TurnoutFigures() {
         <figure key={active} className="hb-figure">
           <TurnoutDiagram sw={exampleSwitch(active)} side={-1} locked={false} />
           <figcaption>
-            {active === 'gerade' ? '+ gerader Strang' : '− Abzweig'}
+            {active === 'gerade'
+              ? 'Beispiel · gerader Strang (+)'
+              : 'Beispiel · Abzweig (−)'}
           </figcaption>
         </figure>
       ))}

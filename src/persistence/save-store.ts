@@ -35,8 +35,15 @@ async function withStore<T>(
   }
 }
 
+export function storedState(state: GameState) {
+  const stored: Partial<GameState> = { ...state };
+  delete stored.switchDefaults;
+  return stored;
+}
+
 export function saveGame(state: GameState, camera: CameraPose | null = null) {
-  const record = camera ? { ...state, camera } : state;
+  const stored = storedState(state);
+  const record = camera ? { ...stored, camera } : stored;
   return withStore<void>('readwrite', (store, done) => {
     store.put(record, SLOT).onsuccess = () => done();
   });

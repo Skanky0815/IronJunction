@@ -1,12 +1,8 @@
 import { signalName } from '../shared/signal-labels';
-import { switchLabel } from '../shared/switch-labels';
-import type { GameState, RouteReservation, Switch } from '../shared/types';
+import { switchLabel, switchPosition } from '../shared/switch-labels';
+import type { GameState, RouteReservation } from '../shared/types';
 import { routeLabel } from './labels';
 import { allReservations, otherReservations } from './signalling-conflicts';
-
-function position(sw: Switch, branch: string) {
-  return branch === sw.branches[0] ? '+' : '−';
-}
 
 function consent(s: GameState, r: RouteReservation, boxId: string | null) {
   const own = routeBox(s, r);
@@ -35,7 +31,7 @@ function flankSwitchConflict(s: GameState, r: RouteReservation) {
     const sw = s.network.switches.find((x) => x.id === lock.switchId)!;
     const note = consent(s, r, switchBox(s, sw.id));
     if (sw.active !== lock.branch)
-      return `Flankenschutz: ${switchLabel(s.network, sw.id)} in Lage ${position(sw, lock.branch)} stellen${note}.`;
+      return `Flankenschutz: ${switchLabel(s.network, sw.id)} in Lage ${switchPosition(s, sw.id, lock.branch)} stellen${note}.`;
     const other = others.find(
       (o) =>
         o.switches.some(

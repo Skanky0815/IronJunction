@@ -182,6 +182,7 @@ function knownPassengerFleet(
 export function createSaveContext(value: unknown): SaveContext {
   const base = createWorld();
   const s = structuredClone(value) as GameState;
+  s.switchDefaults = base.switchDefaults;
   return { s, base, knownVehicles: knownFleet(s, base) };
 }
 
