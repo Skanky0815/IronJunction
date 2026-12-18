@@ -9,20 +9,17 @@ import type {
 } from '../../rendering/asset-params';
 import { addedPartShapes } from '../../rendering/added-parts';
 import { scaleShapes, shapesBounds } from './editor-shapes';
+import { FIELD_AXIS, resizedBox, resizeSpan } from './editor-resize';
+import type { Axis, EdgeRule } from './editor-resize';
+import { editOverride, overrideValues } from './editor-override';
+import type { Placements } from './editor-override';
+export { FIELD_AXIS, resizedBox, resizeSpan } from './editor-resize';
+export type { Axis, EdgeRule, FixedEdge } from './editor-resize';
 
-export type FixedEdge = 'outer' | 'center' | 'inner';
-export type EdgeRule = FixedEdge | 'min' | 'max';
-export type Axis = 'x' | 'y' | 'z';
 export type Target =
-  { kind: 'param'; key: string } | { kind: 'added'; id: string };
-export const FIELD_AXIS: Record<BoxField, Axis> = {
-  x: 'x',
-  y: 'y',
-  z: 'z',
-  length: 'x',
-  width: 'y',
-  height: 'z',
-};
+  | { kind: 'param'; key: string }
+  | { kind: 'added'; id: string }
+  | { kind: 'override'; id: string };
 export const SIZE_OF: Record<Axis, BoxField> = {
   x: 'length',
   y: 'width',
@@ -33,14 +30,15 @@ export type EditResult = { params: VariantParams; needsCopy?: boolean };
 export function targetOf(
   asset: { editableParts: string[]; partPrefix: string; editable: boolean },
   partId: string | null,
+  overridable: ReadonlySet<string> = new Set(),
 ): Target | null {
-  if (!partId || !asset.editable) return null;
-  if (asset.editableParts.includes(partId))
-    return { kind: 'param', key: partId.slice(asset.partPrefix.length) };
+  if (!partId) return null;
   const added = `${asset.partPrefix}added:`;
-  return partId.startsWith(added)
-    ? { kind: 'added', id: partId.slice(added.length) }
-    : null;
+  if (asset.editable && asset.editableParts.includes(partId))
+    return { kind: 'param', key: partId.slice(asset.partPrefix.length) };
+  if (asset.editable && partId.startsWith(added))
+    return { kind: 'added', id: partId.slice(added.length) };
+  return overridable.has(partId) ? { kind: 'override', id: partId } : null;
 }
 
 export const addedById = (params: VariantParams, id: string) =>
@@ -68,37 +66,13 @@ export function addedValues(part: AddedPart): BoxParams {
 export function targetValues(
   params: VariantParams,
   target: Target,
+  places: Placements = new Map(),
 ): BoxParams | null {
+  if (target.kind === 'override')
+    return overrideValues(params, target.id, places);
   if (target.kind === 'param') return params.parts[target.key] ?? null;
   const part = addedById(params, target.id);
   return part ? addedValues(part) : null;
-}
-
-export function resizeSpan(
-  min: number,
-  size: number,
-  next: number,
-  edge: EdgeRule,
-  centre: number,
-) {
-  if (edge === 'center') return min + (size - next) / 2;
-  if (edge === 'min' || edge === 'max')
-    return edge === 'min' ? min : min + size - next;
-  const maxIsOuter = Math.abs(min + size - centre) > Math.abs(min - centre);
-  return (edge === 'outer') === maxIsOuter ? min + size - next : min;
-}
-
-export function resizedBox(
-  box: BoxParams,
-  field: BoxField,
-  value: number,
-  edge: EdgeRule,
-  centre: Vec3,
-): BoxParams {
-  const axis = FIELD_AXIS[field];
-  if (field === axis) return { ...box, [axis]: roundParam(value) };
-  const min = resizeSpan(box[axis], box[field], value, edge, centre[axis]);
-  return { ...box, [axis]: roundParam(min), [field]: roundParam(value) };
 }
 
 export const withParamPart = (
@@ -173,8 +147,11 @@ export function editField(
   target: Target,
   change: { field: BoxField; value: number; edge: EdgeRule; centre: Vec3 },
   allowCopy = false,
+  places: Placements = new Map(),
 ): EditResult {
   const { field, value, edge, centre } = change;
+  if (target.kind === 'override')
+    return { params: editOverride(params, target.id, change, places) };
   if (target.kind === 'param') {
     const box = params.parts[target.key];
     if (!box) return { params };

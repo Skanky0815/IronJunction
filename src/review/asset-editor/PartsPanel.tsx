@@ -41,22 +41,15 @@ function PartRow({ id, editable }: { id: string; editable: boolean }) {
   );
 }
 
-function LockedParts({ ids }: { ids: string[] }) {
-  const [filter, setFilter] = useState('');
-  const shown = ids.filter((id) => id.includes(filter));
+function PartList(props: { title: string; ids: string[]; editable: boolean }) {
   return (
     <>
-      <h3>Gesperrt ({ids.length})</h3>
-      <input
-        type="search"
-        placeholder="Bauteil filtern"
-        aria-label="Gesperrte Bauteile filtern"
-        value={filter}
-        onChange={(e) => setFilter(e.target.value)}
-      />
-      <ul className="locked-list">
-        {shown.map((id) => (
-          <PartRow key={id} id={id} editable={false} />
+      <h3>
+        {props.title} ({props.ids.length})
+      </h3>
+      <ul className="part-list">
+        {props.ids.map((id) => (
+          <PartRow key={id} id={id} editable={props.editable} />
         ))}
       </ul>
     </>
@@ -64,23 +57,26 @@ function LockedParts({ ids }: { ids: string[] }) {
 }
 
 export function PartsPanel() {
-  const { asset } = useEditor();
-  const ids = usePartIds();
-  const editable = ids.filter((id) => targetOf(asset, id));
+  const { asset, derived } = useEditor();
+  const [filter, setFilter] = useState('');
+  const ids = usePartIds().filter((id) => id.includes(filter));
+  const editable = (id: string) => !!targetOf(asset, id, derived.overridable);
   return (
     <div className="parts-panel">
-      <h3>Freigegeben</h3>
-      {editable.length ? (
-        <ul>
-          {editable.map((id) => (
-            <PartRow key={id} id={id} editable />
-          ))}
-        </ul>
-      ) : (
-        <p className="hint">Keine freigegebenen Bauteile.</p>
-      )}
+      <input
+        type="search"
+        placeholder="Bauteil filtern"
+        aria-label="Bauteile filtern"
+        value={filter}
+        onChange={(e) => setFilter(e.target.value)}
+      />
       {asset.editable && <AddPartMenu />}
-      <LockedParts ids={ids.filter((id) => !targetOf(asset, id))} />
+      <PartList title="Bearbeitbar" ids={ids.filter(editable)} editable />
+      <PartList
+        title="Gesperrt"
+        ids={ids.filter((id) => !editable(id))}
+        editable={false}
+      />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { useEditor } from './editor-context';
 import { MmField } from './MmField';
 import { MeasureInfo } from './MeasureInfo';
 import { CopyNotice } from './CopyNotice';
+import { OverrideNotice } from './OverrideNotice';
 import type { FixedEdge } from './editor-edit';
 import type { BoxField } from '../../rendering/asset-params';
 
@@ -98,8 +99,9 @@ export function PartInspector() {
         <code>{id.slice(asset.partPrefix.length) || id}</code>
       </p>
       <p className="status" data-editable={editable}>
-        {editable ? 'Freigegeben · bearbeitbar' : 'Gesperrt · nur Ansicht'}
+        {editable ? 'Bearbeitbar' : 'Gesperrt · nur Ansicht'}
       </p>
+      <OverrideNotice />
       {editable && <EditableFields />}
       {editable && <PartActions />}
       <MeasureInfo />

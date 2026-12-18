@@ -1,0 +1,82 @@
+import pwpostParams from './pwpost.params.json' with { type: 'json' };
+import gmlParams from './params/gml.params.json' with { type: 'json' };
+import g10Params from './params/g10.params.json' with { type: 'json' };
+import omkParams from './params/omk.params.json' with { type: 'json' };
+import ommkParams from './params/ommk.params.json' with { type: 'json' };
+import smlParams from './params/sml.params.json' with { type: 'json' };
+import flatParams from './params/flat.params.json' with { type: 'json' };
+import ssmlParams from './params/ssml.params.json' with { type: 'json' };
+import shortParams from './params/short.params.json' with { type: 'json' };
+import nmParams from './params/nm.params.json' with { type: 'json' };
+import kesselParams from './params/kessel.params.json' with { type: 'json' };
+import pwParams from './params/pw.params.json' with { type: 'json' };
+import iic13Params from './params/iic13.params.json' with { type: 'json' };
+import pfwParams from './params/pfw.params.json' with { type: 'json' };
+import coachParams from './params/coach.params.json' with { type: 'json' };
+import ccParams from './params/cc.params.json' with { type: 'json' };
+import expressParams from './params/express.params.json' with { type: 'json' };
+import pw4Params from './params/pw4.params.json' with { type: 'json' };
+import pw3Params from './params/pw3.params.json' with { type: 'json' };
+import t3Params from './params/t3.params.json' with { type: 'json' };
+import t11Params from './params/t11.params.json' with { type: 'json' };
+import t161Params from './params/t161.params.json' with { type: 'json' };
+import g3Params from './params/g3.params.json' with { type: 'json' };
+import g81Params from './params/g81.params.json' with { type: 'json' };
+import g10lParams from './params/g10l.params.json' with { type: 'json' };
+import p8Params from './params/p8.params.json' with { type: 'json' };
+import s9Params from './params/s9.params.json' with { type: 'json' };
+import prussianSimpleJibPrototypeParams from './params/prussian-simple-jib-prototype.params.json' with { type: 'json' };
+import signalBoxParams from './params/signal-box.params.json' with { type: 'json' };
+import blockPostParams from './params/block-post.params.json' with { type: 'json' };
+import waterTowerParams from './params/water-tower.params.json' with { type: 'json' };
+import engineShedParams from './params/engine-shed.params.json' with { type: 'json' };
+import sawmillParams from './params/sawmill.params.json' with { type: 'json' };
+import quarryParams from './params/quarry.params.json' with { type: 'json' };
+import workerHouseParams from './params/worker-house.params.json' with { type: 'json' };
+
+export type ParamFile = { file: string; data: unknown };
+const file = (name: string, data: unknown): ParamFile => ({
+  file: `src/rendering/params/${name}.params.json`,
+  data,
+});
+export const PARAM_FILES: Record<string, ParamFile> = {
+  pwpost: { file: 'src/rendering/pwpost.params.json', data: pwpostParams },
+  gml: file('gml', gmlParams),
+  g10: file('g10', g10Params),
+  omk: file('omk', omkParams),
+  ommk: file('ommk', ommkParams),
+  sml: file('sml', smlParams),
+  flat: file('flat', flatParams),
+  ssml: file('ssml', ssmlParams),
+  short: file('short', shortParams),
+  nm: file('nm', nmParams),
+  kessel: file('kessel', kesselParams),
+  pw: file('pw', pwParams),
+  iic13: file('iic13', iic13Params),
+  pfw: file('pfw', pfwParams),
+  coach: file('coach', coachParams),
+  cc: file('cc', ccParams),
+  express: file('express', expressParams),
+  pw4: file('pw4', pw4Params),
+  pw3: file('pw3', pw3Params),
+  t3: file('t3', t3Params),
+  t11: file('t11', t11Params),
+  t161: file('t161', t161Params),
+  g3: file('g3', g3Params),
+  g81: file('g81', g81Params),
+  g10l: file('g10l', g10lParams),
+  p8: file('p8', p8Params),
+  s9: file('s9', s9Params),
+  'prussian-simple-jib-prototype': file(
+    'prussian-simple-jib-prototype',
+    prussianSimpleJibPrototypeParams,
+  ),
+  'signal-box': file('signal-box', signalBoxParams),
+  'block-post': file('block-post', blockPostParams),
+  'water-tower': file('water-tower', waterTowerParams),
+  'engine-shed': file('engine-shed', engineShedParams),
+  sawmill: file('sawmill', sawmillParams),
+  quarry: file('quarry', quarryParams),
+  'worker-house': file('worker-house', workerHouseParams),
+};
+export const familyOf = (assembly: string) => assembly.split(':')[0];

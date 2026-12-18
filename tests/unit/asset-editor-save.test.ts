@@ -85,7 +85,7 @@ describe('asset editor save', () => {
     ['zero length', request([lengthChange(0.89, 0)])],
     [
       'huge position',
-      request([{ ...lengthChange(), field: 'z', from: 1.25, to: 80 }]),
+      request([{ ...lengthChange(), field: 'z', from: 1.25, to: 800 }]),
     ],
     ['text value', request([lengthChange(0.89, '0.9' as unknown as number)])],
     ['no changes', request([])],
@@ -140,8 +140,9 @@ describe('asset editor save', () => {
     const twoVariants = `${JSON.stringify(doc, null, 2)}\n`;
     const local = {
       ...targets,
-      assets: {
-        pwpost: { ...targets.assets.pwpost, variants: ['standard', 'umbau'] },
+      asset: (id: string) => {
+        const target = targets.asset(id);
+        return target && { ...target, variants: ['standard', 'umbau'] };
       },
     };
     const { text: written } = applySave(

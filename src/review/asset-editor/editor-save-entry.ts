@@ -9,8 +9,8 @@ type Files = {
 const fileOf = (body: unknown) => {
   const asset = (body as { asset?: unknown } | null)?.asset;
   const targets = editTargets();
-  return typeof asset === 'string' && Object.hasOwn(targets.assets, asset)
-    ? targets.assets[asset].file
+  return typeof asset === 'string'
+    ? (targets.asset(asset)?.file ?? null)
     : null;
 };
 

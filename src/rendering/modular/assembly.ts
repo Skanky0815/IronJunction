@@ -1,3 +1,4 @@
+import { partFitter } from '../part-overrides';
 export type Vec3 = { x: number; y: number; z: number };
 export type MaterialKind =
   | 'locomotivePaint'
@@ -111,7 +112,9 @@ export function placeAssembly(
   drives: Record<string, number>,
 ): PlacedPart[] {
   const placed = new Map<string, PlacedPart>();
-  for (const part of assembly.parts) {
+  const fit = partFitter(assembly.id);
+  for (const source of assembly.parts) {
+    const part = fit(source);
     const parent = part.parent ? placed.get(part.parent) : undefined;
     if (part.parent && !parent)
       throw Error(`Fehlender Elternanker: ${part.id}`);

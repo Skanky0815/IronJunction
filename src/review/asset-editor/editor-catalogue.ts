@@ -1,41 +1,28 @@
 import { wagonClasses } from '../../simulation/wagon-classes';
 import type { WagonClass } from '../../simulation/wagon-classes';
-import {
-  finishedLocomotive,
-  finishedWagon,
-} from '../../simulation/finished-vehicles';
-import { locomotiveClasses } from '../../simulation/locomotive-classes';
+import { finishedWagon } from '../../simulation/finished-vehicles';
 import { wagonVehicle } from '../../simulation/wagon-vehicles';
 import { wagonVariantOptions } from '../../simulation/vehicle-variants';
 import { vehicleEntry } from '../../rendering/vehicle-catalog';
 import { LAB_CATALOGUE } from '../asset-lab-catalogue';
 import type { Definition } from '../asset-lab-catalogue';
-import { pwpostEditorAsset, WAGON_BUDGET } from './editor-assets';
+import { pwpostEditorAsset } from './editor-assets';
+import { baseAsset } from './editor-base';
+import { locoEditorAssets, sceneryEditorAssets } from './editor-scenery';
 import type { EditorAsset, EditorCategory } from './editor-assets';
 import type { Vehicle } from '../../shared/types';
 
-const readOnly = (
+function readOnly(
   a: Pick<EditorAsset, 'id' | 'label' | 'mark' | 'category' | 'variants'>,
   vehicle?: (variant: string) => Vehicle,
-): EditorAsset => {
-  const parts = vehicle && vehicleEntry(vehicle(a.variants[0].id))?.parts;
-  return {
-    ...a,
-    budget: a.category === 'wagen' ? WAGON_BUDGET : null,
-    editable: false,
-    available: !!parts,
-    editableParts: [],
-    partPrefix: '',
-    vehicle,
-    parts: (variant) => {
-      const v = vehicle?.(variant);
-      return (v && vehicleEntry(v)?.parts?.(v)) || [];
-    },
-    anchors: () => ({}),
-    states: [],
-    figures: {},
+): EditorAsset {
+  const has = vehicle && vehicleEntry(vehicle(a.variants[0].id))?.parts;
+  const parts = (variant: string) => {
+    const v = vehicle!(variant);
+    return vehicleEntry(v)?.parts?.(v) ?? [];
   };
-};
+  return baseAsset(a, has ? parts : null, vehicle);
+}
 
 function wagonAsset(c: WagonClass): EditorAsset {
   const cabs = wagonVariantOptions(c).brakeCab;
@@ -58,18 +45,6 @@ function wagonAsset(c: WagonClass): EditorAsset {
   return readOnly(
     { id, label, mark: c.mark, category: 'wagen', variants },
     vehicle,
-  );
-}
-
-function locoAssets(): EditorAsset[] {
-  return locomotiveClasses.filter(finishedLocomotive).map((c) =>
-    readOnly({
-      id: `lok:${c.key}`,
-      label: c.short,
-      mark: c.short,
-      category: 'loks',
-      variants: [{ id: 'standard', label: 'Standard' }],
-    }),
   );
 }
 
@@ -106,7 +81,8 @@ export function editorCatalogue(): EditorAsset[] {
   return (cached = [
     pwpostEditorAsset(),
     ...wagons,
-    ...locoAssets(),
+    ...locoEditorAssets(),
+    ...sceneryEditorAssets(),
     ...labAssets(),
   ]);
 }

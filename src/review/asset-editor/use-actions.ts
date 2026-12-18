@@ -12,19 +12,22 @@ import { rememberSaved, saveChanges } from './editor-client';
 
 const mm = (metres: number) => metres / 1000;
 
-function partActions({ state, dispatch }: EditorStore, d: Derived) {
+function fieldSetter({ state, dispatch }: EditorStore, d: Derived) {
   const centre = d.box ? { ...boundsCentre(d.box), x: 0, y: 0 } : point();
-  const setField = (field: BoxField, valueMm: number) => {
+  return (field: BoxField, valueMm: number) => {
     if (!d.target || !state.draft) return;
     const change = { field, value: mm(valueMm), edge: state.edge, centre };
-    const result = editField(state.draft, d.target, change);
-    if (result.needsCopy)
-      return dispatch({
-        type: 'pendingCopy',
-        pending: { target: d.target, change },
-      });
-    dispatch({ type: 'edit', params: result.params });
+    const target = d.target;
+    const result = editField(state.draft, target, change, false, d.placements);
+    if (!result.needsCopy)
+      return dispatch({ type: 'edit', params: result.params });
+    dispatch({ type: 'pendingCopy', pending: { target, change } });
   };
+}
+
+function partActions(store: EditorStore, d: Derived) {
+  const { state, dispatch } = store;
+  const setField = fieldSetter(store, d);
   const nudge = (axis: Axis, sign: number, free: boolean) => {
     if (!d.values) return;
     const step = free ? 1 : state.snapMm;

@@ -4,6 +4,7 @@ import type { BoxField, VariantParams } from '../../rendering/asset-params';
 import { PARAM_LIMITS, roundParam } from '../../rendering/asset-params';
 import { editField, SIZE_OF, targetValues } from './editor-edit';
 import type { Axis, EdgeRule, EditResult, Target } from './editor-edit';
+import type { Placements } from './editor-override';
 import { withAnchor } from './editor-diff';
 
 export type Handle =
@@ -46,13 +47,19 @@ export function dragChanges(
 export function applyDrag(
   params: VariantParams,
   target: Target,
-  drag: { handle: Handle; delta: Vec3; centre: Vec3 },
+  drag: { handle: Handle; delta: Vec3; centre: Vec3; places?: Placements },
 ): EditResult & { pending?: DragChange } {
-  const values = targetValues(params, target);
+  const values = targetValues(params, target, drag.places);
   if (!values) return { params };
   let result: VariantParams = params;
   for (const change of dragChanges(values, drag.handle, drag.delta)) {
-    const edit = editField(result, target, { ...change, centre: drag.centre });
+    const edit = editField(
+      result,
+      target,
+      { ...change, centre: drag.centre },
+      false,
+      drag.places,
+    );
     if (edit.needsCopy) return { params, needsCopy: true, pending: change };
     result = edit.params;
   }

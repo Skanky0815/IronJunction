@@ -1,3 +1,4 @@
+import { assetParams } from '../../src/review/asset-editor/editor-family';
 import { describe, expect, it } from 'vitest';
 import { point } from '../../src/rendering/modular/assembly';
 import { pwpostEditorAsset } from '../../src/review/asset-editor/editor-assets';
@@ -16,7 +17,7 @@ import { addPart } from '../../src/review/asset-editor/editor-add';
 import { editField, targetOf } from '../../src/review/asset-editor/editor-edit';
 
 const asset = pwpostEditorAsset();
-const original = asset.params!('standard');
+const original = assetParams(asset, 'standard');
 const rest = asset.parts('standard', original, {});
 
 describe('asset editor geometry', () => {

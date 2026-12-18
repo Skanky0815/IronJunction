@@ -1,5 +1,6 @@
 import type { Vec3 } from '../../rendering/modular/assembly';
 import type { AddedPart, BoxField } from '../../rendering/asset-params';
+import type { PartOverride } from '../../rendering/modular/shape-override';
 
 export type PartChange = {
   kind: 'part';
@@ -19,7 +20,13 @@ export type AddedChange = {
   from: AddedPart[];
   to: AddedPart[];
 };
-export type Change = PartChange | AnchorChange | AddedChange;
+export type OverrideChange = {
+  kind: 'override';
+  id: string;
+  from: PartOverride | null;
+  to: PartOverride | null;
+};
+export type Change = PartChange | AnchorChange | AddedChange | OverrideChange;
 export type SaveRequest = { asset: string; variant: string; changes: Change[] };
 export type Conflict = { change: string; expected: unknown; found: unknown };
 export type SaveResult =

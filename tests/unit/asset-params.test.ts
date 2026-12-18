@@ -35,7 +35,7 @@ describe('asset parameters', () => {
     [
       'far position',
       (d: ReturnType<typeof clone>) =>
-        (d.variants.standard.parts['cab-underplate'].z = 99),
+        (d.variants.standard.parts['cab-underplate'].z = 999),
     ],
     [
       'missing anchors',

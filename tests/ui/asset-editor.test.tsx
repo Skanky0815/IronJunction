@@ -92,15 +92,31 @@ it('reports when no dev server can save', async () => {
   );
 });
 
-it('shows other parts locked and keeps the inner edge when asked', () => {
+it('edits any PwPost part as an override and keeps the inner edge when asked', async () => {
   render(<AssetEditor />);
   const frame = screen
     .getAllByRole('button')
     .find((b) => b.textContent === 'frame')!;
-  expect(frame.dataset.locked).toBe('true');
+  expect(frame.dataset.locked).toBe('false');
   fireEvent.click(frame);
-  expect(screen.getByText('Gesperrt · nur Ansicht')).toBeTruthy();
-  expect(screen.queryByLabelText(/Länge/)).toBeNull();
+  expect(screen.getByText('Bearbeitbar')).toBeTruthy();
+  const height = screen.getByLabelText(/Höhe/) as HTMLInputElement;
+  fireEvent.change(height, {
+    target: { value: String(Number(height.value) + 10) },
+  });
+  fireEvent.blur(height);
+  expect(screen.getByText('1 Änderung')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: /Lokal speichern/ }));
+  await waitFor(() =>
+    expect(fetchMock.mock.calls.some(([, i]) => i?.method === 'POST')).toBe(
+      true,
+    ),
+  );
+  const [, init] = fetchMock.mock.calls.find(([, i]) => i?.method === 'POST')!;
+  expect(JSON.parse(init.body).changes).toMatchObject([
+    { kind: 'override', id: 'pwpost:frame', from: null },
+  ]);
+  fireEvent.click(screen.getByRole('button', { name: /Teil zurücksetzen/ }));
   fireEvent.click(screen.getByRole('button', { name: /cab-underplate/ }));
   fireEvent.click(screen.getByRole('radio', { name: 'Innen' }));
   const field = screen.getByLabelText(/Länge/);

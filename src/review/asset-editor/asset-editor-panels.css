@@ -162,3 +162,10 @@
   font-size: 10px;
   padding: 1px 6px;
 }
+.part-list {
+  max-height: 260px;
+  overflow-y: auto;
+}
+.override-notice p {
+  margin: 2px 0;
+}

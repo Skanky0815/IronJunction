@@ -1,3 +1,4 @@
+import { assetParams } from '../../src/review/asset-editor/editor-family';
 import { describe, expect, it } from 'vitest';
 import { point } from '../../src/rendering/modular/assembly';
 import type { VariantParams } from '../../src/rendering/asset-params';
@@ -25,7 +26,7 @@ import {
 import text from '../../src/rendering/pwpost.params.json?raw';
 
 const asset = pwpostEditorAsset();
-const original = asset.params!('standard');
+const original = assetParams(asset, 'standard');
 const plate = targetOf(asset, 'pwpost:cab-underplate')!;
 const centre = point();
 const lengthen = (
@@ -159,6 +160,6 @@ describe('asset editor edits', () => {
     expect(state.draft).toEqual(original);
     state = editorReducer(state, { type: 'redo' });
     expect(state.draft!.parts['cab-underplate'].length).toBe(0.91);
-    expect(asset.params!('standard')).toEqual(original);
+    expect(assetParams(asset, 'standard')).toEqual(original);
   });
 });

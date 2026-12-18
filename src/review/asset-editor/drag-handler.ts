@@ -26,7 +26,9 @@ function movePart(ctx: EditorContextValue, e: DragEvent, delta: Vec3) {
   const target = derived.target;
   if (!target) return;
   const centre = edgeCentre(ctx);
+  const places = derived.placements;
   const result = applyDrag(state.dragBase!, target, {
+    places,
     handle: e.handle,
     delta,
     centre,

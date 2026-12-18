@@ -2,6 +2,7 @@ import type { BoxField, VariantParams } from '../../rendering/asset-params';
 import type { Vec3 } from '../../rendering/modular/assembly';
 import type { PersonnelRole } from '../../rendering/personnel-poses';
 import type { AnimationValues, EditorAsset } from './editor-assets';
+import { assetParams } from './editor-family';
 import type { EdgeRule, FixedEdge, Target } from './editor-edit';
 import type { Conflict } from './editor-save-types';
 
@@ -61,7 +62,7 @@ export function openState(
   variant: string,
   selected: string | null = null,
 ): EditorState {
-  const params = asset.params?.(variant) ?? null;
+  const params = assetParams(asset, variant);
   return {
     assetId: asset.id,
     variant,

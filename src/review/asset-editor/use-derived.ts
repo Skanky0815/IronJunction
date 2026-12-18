@@ -1,39 +1,26 @@
 import { useMemo } from 'react';
-import type { PlacedPart, Vec3 } from '../../rendering/modular/assembly';
+import type { Vec3 } from '../../rendering/modular/assembly';
 import { placedPersonnel } from '../../rendering/personnel-model';
-import type { VariantParams } from '../../rendering/asset-params';
 import type { EditorAsset } from './editor-assets';
 import type { EditorState } from './editor-state';
 import { partBounds, unionBounds, vertexCount } from './editor-geometry';
 import { movedParts, newCollisions } from './editor-collisions';
 import { changeCount, diffChanges } from './editor-diff';
 import { targetOf, targetValues } from './editor-edit';
-
-function safeParts(
-  asset: EditorAsset,
-  variant: string,
-  params: VariantParams | null,
-  animation: EditorState['animation'],
-): PlacedPart[] {
-  try {
-    return asset.parts(variant, params, animation);
-  } catch {
-    return [];
-  }
-}
+import { buildParts, overridable } from './editor-build';
 
 function useModel(asset: EditorAsset, state: EditorState) {
   const { variant, draft, original, animation } = state;
   const parts = useMemo(
-    () => safeParts(asset, variant, draft, animation),
+    () => buildParts(asset, variant, draft, animation),
     [asset, variant, draft, animation],
   );
   const reference = useMemo(
-    () => safeParts(asset, variant, original, {}),
+    () => buildParts(asset, variant, original, {}),
     [asset, variant, original],
   );
   const rest = useMemo(
-    () => safeParts(asset, variant, draft, {}),
+    () => buildParts(asset, variant, draft, {}),
     [asset, variant, draft],
   );
   const bounds = useMemo(() => partBounds(parts), [parts]);
@@ -79,6 +66,14 @@ function useAnchors(asset: EditorAsset, state: EditorState) {
   }, [asset, state.draft, state.figures]);
 }
 
+function useOverridable(asset: EditorAsset, state: EditorState) {
+  const { variant, original } = state;
+  return useMemo(
+    () => overridable(asset, variant, original),
+    [asset, variant, original],
+  );
+}
+
 export function useDerived(asset: EditorAsset, state: EditorState) {
   const model = useModel(asset, state);
   const checks = useChecks(asset, model);
@@ -86,8 +81,20 @@ export function useDerived(asset: EditorAsset, state: EditorState) {
   const { original, draft, selected } = state;
   const changes = original && draft ? diffChanges(original, draft) : [];
   const count = original && draft ? changeCount(original, draft) : 0;
-  const target = targetOf(asset, selected);
-  const values = target && draft ? targetValues(draft, target) : null;
-  return { ...model, ...checks, anchors, changes, count, target, values };
+  const { placements, ids } = useOverridable(asset, state);
+  const target = targetOf(asset, selected, ids);
+  const values =
+    target && draft ? targetValues(draft, target, placements) : null;
+  return {
+    ...model,
+    ...checks,
+    anchors,
+    changes,
+    count,
+    target,
+    values,
+    placements,
+    overridable: ids,
+  };
 }
 export type Derived = ReturnType<typeof useDerived>;

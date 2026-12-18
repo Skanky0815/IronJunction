@@ -1,3 +1,4 @@
+import { assetParams } from '../../src/review/asset-editor/editor-family';
 import { describe, expect, it } from 'vitest';
 import { point } from '../../src/rendering/modular/assembly';
 import { pwpostEditorAsset } from '../../src/review/asset-editor/editor-assets';
@@ -18,7 +19,7 @@ import {
 import { dragAxes } from '../../src/review/asset-editor/viewport/viewport-handles';
 
 const asset = pwpostEditorAsset();
-const original = asset.params!('standard');
+const original = assetParams(asset, 'standard');
 const plate = targetOf(asset, 'pwpost:cab-underplate')!;
 const centre = point();
 const drag = (

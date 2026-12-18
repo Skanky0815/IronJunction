@@ -39,6 +39,22 @@ function anchorChanges(
     }));
 }
 
+function overrideChanges(
+  original: VariantParams,
+  draft: VariantParams,
+): Change[] {
+  const before = original.overrides ?? {},
+    after = draft.overrides ?? {};
+  return [...new Set([...Object.keys(before), ...Object.keys(after)])]
+    .filter((id) => !same(before[id], after[id]))
+    .map((id) => ({
+      kind: 'override',
+      id,
+      from: before[id] ?? null,
+      to: after[id] ?? null,
+    }));
+}
+
 export function diffChanges(original: VariantParams, draft: VariantParams) {
   const changes = [
     ...partChanges(original, draft),
@@ -46,7 +62,7 @@ export function diffChanges(original: VariantParams, draft: VariantParams) {
   ];
   if (!same(original.added, draft.added))
     changes.push({ kind: 'added', from: original.added, to: draft.added });
-  return changes;
+  return [...changes, ...overrideChanges(original, draft)];
 }
 
 function addedCount(original: VariantParams, draft: VariantParams) {
@@ -60,6 +76,7 @@ function addedCount(original: VariantParams, draft: VariantParams) {
 export function changeCount(original: VariantParams, draft: VariantParams) {
   return (
     partChanges(original, draft).length +
+    overrideChanges(original, draft).length +
     anchorChanges(original, draft).length +
     addedCount(original, draft)
   );
@@ -70,6 +87,8 @@ export function resetTarget(
   draft: VariantParams,
   target: Target,
 ): VariantParams {
+  if (target.kind === 'override')
+    return resetOverride(original, draft, target.id);
   if (target.kind === 'param')
     return {
       ...draft,
@@ -80,6 +99,18 @@ export function resetTarget(
     ? draft.added.map((a) => (a.id === target.id ? before : a))
     : draft.added.filter((a) => a.id !== target.id);
   return { ...draft, added };
+}
+
+function resetOverride(
+  original: VariantParams,
+  draft: VariantParams,
+  id: string,
+) {
+  const overrides = { ...draft.overrides };
+  const before = original.overrides?.[id];
+  if (before) overrides[id] = before;
+  else delete overrides[id];
+  return { ...draft, overrides };
 }
 
 export function withAnchor(draft: VariantParams, id: string, p: Vec3 | null) {

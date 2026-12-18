@@ -22,12 +22,13 @@ function VariantSelect() {
 }
 
 export function AssetSection() {
-  const { asset, state, view } = useEditor();
+  const { asset, state, view, derived } = useEditor();
+  const viewOnly = !asset.editable && derived.overridable.size === 0;
   return (
     <div className="asset-section">
       <AssetThumb asset={asset} variant={state.variant} />
       <p className="asset-name">{asset.label}</p>
-      {!asset.editable && (
+      {viewOnly && (
         <p className="hint">
           Nur Ansicht: Für dieses Asset sind noch keine Bauteile freigegeben.
         </p>

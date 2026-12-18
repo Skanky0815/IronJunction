@@ -5,10 +5,16 @@ import {
   PARAM_LIMITS,
 } from '../../rendering/asset-params';
 import type { BoxField } from '../../rendering/asset-params';
-import { parseAddedPart, parseVec } from '../../rendering/asset-params-parse';
+import {
+  parseAddedPart,
+  parseBoxParams,
+  parseVec,
+} from '../../rendering/asset-params-parse';
 import type { Vec3 } from '../../rendering/modular/assembly';
 import type { EditTarget, EditTargets } from './editor-targets';
 import type { Change, SaveRequest } from './editor-save-types';
+import type { PartOverride } from '../../rendering/modular/shape-override';
+import { canonicalOverride } from './editor-override';
 
 type Raw = Record<string, unknown>;
 export class InvalidRequest extends Error {}
@@ -22,9 +28,7 @@ const MAX_CHANGES = 200;
 export function parseSaveRequest(body: unknown, targets: EditTargets) {
   const r = record(body, 'Anfrage');
   const asset = typeof r.asset === 'string' ? r.asset : fail('Asset fehlt');
-  const target = Object.hasOwn(targets.assets, asset)
-    ? targets.assets[asset]
-    : fail(`Unbekanntes Asset: ${asset}`);
+  const target = targets.asset(asset) ?? fail(`Unbekanntes Asset: ${asset}`);
   const variant = String(r.variant);
   if (!target.variants.includes(variant))
     fail(`Unbekannte Variante: ${variant}`);
@@ -45,6 +49,7 @@ function parseChange(
   if (r.kind === 'part') return parsePartChange(r, target);
   if (r.kind === 'anchor') return parseAnchorChange(r, target);
   if (r.kind === 'added') return parseAddedChange(r, library);
+  if (r.kind === 'override') return parseOverrideChange(r, target);
   return fail('Unbekannte Änderungsart');
 }
 
@@ -96,5 +101,26 @@ function parseAddedChange(r: Raw, library: string[]): Change {
     kind: 'added',
     from: parseAddedList(r.from, library),
     to: parseAddedList(r.to, library),
+  };
+}
+
+function overrideEntry(v: unknown, id: string): PartOverride | null {
+  if (v === null) return null;
+  const r = record(v, `override:${id}`);
+  const shift = r.shift === undefined ? undefined : anchorPoint(r.shift, id)!;
+  const box =
+    r.box === undefined ? undefined : parseBoxParams(r.box, `override:${id}`);
+  if (!shift && !box) fail(`Leere Bauteilüberschreibung: ${id}`);
+  return canonicalOverride({ shift, box });
+}
+
+function parseOverrideChange(r: Raw, target: EditTarget): Change {
+  const id = String(r.id);
+  if (!target.overrides.includes(id)) fail(`Bauteil nicht bearbeitbar: ${id}`);
+  return {
+    kind: 'override',
+    id,
+    from: overrideEntry(r.from, id),
+    to: overrideEntry(r.to, id),
   };
 }

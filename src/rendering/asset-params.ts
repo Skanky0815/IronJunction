@@ -1,5 +1,6 @@
 import { point } from './modular/assembly';
 import type { Box, MaterialKind, Part, Vec3 } from './modular/assembly';
+import type { PartOverride } from './modular/shape-override';
 import { box } from './platform-primitives';
 
 export type BoxParams = {
@@ -36,9 +37,10 @@ export type VariantParams = {
   parts: Record<string, BoxParams>;
   anchors: Record<string, Vec3>;
   added: AddedPart[];
+  overrides?: Record<string, PartOverride>;
 };
 export type AssetParams = { variants: Record<string, VariantParams> };
-export const PARAM_LIMITS = { position: 30, minSize: 0.001, maxSize: 30 };
+export const PARAM_LIMITS = { position: 200, minSize: 0.001, maxSize: 200 };
 
 export function paramBox(
   p: BoxParams,
