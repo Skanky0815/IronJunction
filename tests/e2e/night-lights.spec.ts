@@ -29,11 +29,18 @@ const frames = async (page: Page) =>
 
 async function look(page: Page, degrees: number) {
   await expect(async () => {
+    expect(await map(page).getAttribute('data-camera-turning')).not.toBe(
+      'true',
+    );
     const rotation = await map(page).getAttribute('data-camera-rotation');
     if (rotation !== `${degrees}`) await page.keyboard.press('.');
     expect(rotation).toBe(`${degrees}`);
   }).toPass({ intervals: [400], timeout: 30000 });
   await steadyCamera(page);
+  await expect(map(page)).toHaveAttribute(
+    'data-camera-rotation',
+    String(degrees),
+  );
 }
 
 async function flatAndClose(page: Page, spot: Spot) {
