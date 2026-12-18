@@ -73,13 +73,11 @@ function ladderRide(side: number, style: Ride): RigAngles {
   const hand = (s: number) =>
     style === 'door-ladder'
       ? { swing: 1.02, bend: 0.55, wristTurn: s * 1.095 }
-      : style === 'coach-ladder'
-        ? { swing: 0.69, bend: 0.46, wristTurn: s * 0.6 }
-        : {
-            swing: wide ? -0.26 : 0.35,
-            bend: wide ? 2.45 : 1.75,
-            wristTurn: s * (wide ? 0.59 : 1.1),
-          };
+      : {
+          swing: wide ? -0.26 : 0.35,
+          bend: wide ? 2.45 : 1.75,
+          wristTurn: s * (wide ? 0.59 : 1.1),
+        };
   return {
     lean: 0,
     look: (Math.sign(side) * Math.PI) / 2,
@@ -94,6 +92,8 @@ export function ridingRig(
   endSign = Math.sign(side),
 ): RigAngles {
   if (isBaggageRide(style)) return baggageRide(side, style);
+  if (style === 'stair' || style === 'coach-ladder')
+    return stairRide(side, style);
   if (style === 'ladder-wide' || style.endsWith('ladder'))
     return ladderRide(side, style);
   if (style === 'free' || style === 'tender')
@@ -106,17 +106,22 @@ export function ridingRig(
     };
   if (style === 'front' || style === 'deck')
     return frontRide(side, style === 'deck', endSign);
-  return accessRide(side, style === 'stair');
-}
-function accessRide(side: number, stairs: boolean): RigAngles {
   return {
-    lean: stairs ? 0.08 : -0.09,
+    lean: -0.09,
     look: (Math.sign(side) * Math.PI) / 2,
-    legs: stairs
-      ? [limb(1.075, 1.605), limb(0.04, 0.08)]
-      : [limb(0.06, 0.12), limb(0.06, 0.12)],
-    arms: stairs
-      ? [limb(0.02, 0.23), limb(0.81, 1.42)]
-      : [limb(-1.35, 2.26), limb(0.03, 0.18)],
+    legs: [limb(0.06, 0.12), limb(0.06, 0.12)],
+    arms: [limb(-1.35, 2.26), limb(0.03, 0.18)],
+  };
+}
+
+function stairRide(side: number, style: 'stair' | 'coach-ladder'): RigAngles {
+  const coach = style === 'coach-ladder';
+  const raised = coach ? limb(1.28, 1.58) : limb(1.075, 1.605);
+  const grip = coach ? limb(0.505, 1.018) : limb(0.81, 1.42);
+  return {
+    lean: 0.08,
+    look: (Math.sign(side) * Math.PI) / 2,
+    legs: [raised, limb(0.04, 0.08)],
+    arms: [limb(0.02, 0.23), grip],
   };
 }

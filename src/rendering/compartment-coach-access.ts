@@ -5,11 +5,28 @@ import { coachPart, COACH_CAB } from './compartment-coach-spec';
 const BLACK = 0x252a27;
 
 const firstStep = { y: 1.55, z: 1.13, thickness: 0.05 };
+function ladderStep(side: number, index: number) {
+  const c = COACH_CAB;
+  const t = index / 3;
+  const y = firstStep.y + t * (c.halfWidth + 0.09 - firstStep.y);
+  const z = firstStep.z + t * (c.floor - firstStep.thickness - firstStep.z);
+  return box(
+    c.doorStart - 0.1,
+    side * y - 0.09,
+    z,
+    c.doorEnd - c.doorStart + 0.2,
+    0.18,
+    firstStep.thickness,
+    0x343936,
+  );
+}
+
 export function coachLadderStand(shift = 0, side = 1) {
+  const { from, size } = ladderStep(side, 0);
   return point(
-    shift + (COACH_CAB.doorStart + COACH_CAB.doorEnd) / 2,
-    side * (firstStep.y + 0.075),
-    firstStep.z + firstStep.thickness,
+    shift + from.x + size.x / 2 + side * 0.14,
+    from.y + size.y / 2 + side * 0.026,
+    from.z + size.z,
   );
 }
 export function coachCabAccess() {
@@ -42,18 +59,7 @@ function ladder(side: number) {
         BLACK,
       ),
     ),
-    ...Array.from({ length: 4 }, (_, i) =>
-      box(
-        c.doorStart - 0.1,
-        side * (firstStep.y - (i * (firstStep.y - c.halfWidth - 0.09)) / 3) -
-          0.09,
-        firstStep.z + (i * (c.floor - firstStep.thickness - firstStep.z)) / 3,
-        0.7,
-        0.18,
-        firstStep.thickness,
-        0x343936,
-      ),
-    ),
+    ...Array.from({ length: 4 }, (_, i) => ladderStep(side, i)),
     ...handrails(side),
   ];
 }

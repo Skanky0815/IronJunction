@@ -1,4 +1,10 @@
 import { expect, it } from 'vitest';
+import { coachState } from '../../src/test-levels/levels/e2e-rangierer-abteilwagen';
+import { DisplayPool } from '../../src/rendering/display-pool';
+import { gpuModelOf, gpuScope } from '../../src/rendering/gpu/gpu-routing';
+import type { Mesh } from '../../src/rendering/scene';
+import { ModelLayer } from '../../src/rendering/model-layer';
+import { drawShunters } from '../../src/rendering/world-view-shunters';
 import { wagonClasses } from '../../src/simulation/wagon-classes';
 import { wagonVehicle } from '../../src/simulation/wagon-vehicles';
 import { modeledWagon } from '../../src/rendering/vehicle-catalog';
@@ -7,8 +13,25 @@ import { rideStyle } from '../../src/rendering/shunter-ride';
 import { mountedShunter } from '../../src/rendering/personnel-mounts';
 import { point, transform } from '../../src/rendering/modular/assembly';
 
+it('faces the stair on the first frame and after turning the wagon', () => {
+  const s = coachState('c3');
+  const pool = new DisplayPool();
+  for (const angle of [0, Math.PI / 3]) {
+    const poses = new Map([['c3', { x: 0, y: 0, angle }]]);
+    gpuScope(() => drawShunters({ s }, pool, poses));
+    const layer = pool.layer.children[0].children[0];
+    if (!(layer instanceof ModelLayer)) throw Error('Rangierermodell fehlt');
+    const mesh = gpuModelOf(layer)!.root.children[0] as Mesh;
+    const place = mesh.shader!.resources.place as {
+      uniforms: { uPlace: Float32Array };
+    };
+    expect(place.uniforms.uPlace[2]).toBeCloseTo(angle - Math.PI / 2);
+  }
+  pool.layer.destroy({ children: true });
+});
+
 it.each(['ab3', 'b3', 'bc3', 'c3', 'd3', 'cc', 'abc4', 'ab4'])(
-  'places both boots on the brake cab stairs of %s',
+  'places one boot on each of the first two brake cab steps of %s',
   (key) => {
     const v = wagonVehicle(
       wagonClasses.find((c) => c.key === key)!,
@@ -17,8 +40,7 @@ it.each(['ab3', 'b3', 'bc3', 'c3', 'd3', 'cc', 'abc4', 'ab4'])(
     const ladder = modeledWagon(v)!.parts.find((p) =>
       p.id.endsWith(':brake-cab-ladder:1'),
     )!;
-    const step = ladder.shapes.find((s) => s.kind === 'box')!;
-    const base = transform(step.from, ladder.position, ladder.angle);
+    const steps = ladder.shapes.filter((s) => s.kind === 'box');
     const stand = wagonPersonnelAnchor(v, 1)!;
     expect(rideStyle(v, -1)).toBe('front');
     expect(rideStyle(v, 1)).toBe('coach-ladder');
@@ -27,6 +49,8 @@ it.each(['ab3', 'b3', 'bc3', 'c3', 'd3', 'cc', 'abc4', 'ab4'])(
       const boots = rider.filter((p) => p.id.includes(':boot:'));
       expect(boots).toHaveLength(2);
       for (const boot of boots) {
+        const step = steps[boot.id.endsWith(':-1') ? 1 : 0];
+        const base = transform(step.from, ladder.position, ladder.angle);
         const sole = boot.shapes.find((s) => s.kind === 'box')!;
         const center = transform(
           point(
@@ -42,7 +66,7 @@ it.each(['ab3', 'b3', 'bc3', 'c3', 'd3', 'cc', 'abc4', 'ab4'])(
           step.size.x / 2,
         );
         expect(Math.abs(center.y - base.y - step.size.y / 2)).toBeLessThan(
-          step.size.y / 2,
+          0.02,
         );
       }
       expect(

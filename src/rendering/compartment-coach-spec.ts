@@ -6,8 +6,10 @@ export const COACH = {
   halfBody: 5.25,
   halfWidth: 1.4,
   floor: 1.3,
+  sillHeight: 0.03,
   eaves: 3.36,
 };
+export const COACH_DOOR_BOTTOM = COACH.floor + COACH.sillHeight;
 export const COACH_CAB = {
   start: 4.44,
   end: 5.26,

@@ -108,11 +108,11 @@ function paintRig(
   const g = object.children[0] as ModelLayer;
   const parts = rigParts(spot.rig, ground);
   if (gpuActive()) {
-    turnObject(object, angle);
     gpuLift(RAIL_LEVEL, () => {
       if (!poseAssembly(g, parts, {}))
         paintAssemblyParts(g, parts, true, {}, true, false);
     });
+    turnObject(object, angle);
     return;
   }
   const turned = parts.map((p) => ({
@@ -204,7 +204,7 @@ function drawGround(
 }
 
 export function drawShunters(
-  frame: FrameDraw,
+  frame: Pick<FrameDraw, 's'>,
   pool: DisplayPool<Container>,
   poses: Map<string, Pose>,
 ) {

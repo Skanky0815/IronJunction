@@ -3,6 +3,7 @@ import { openTestLevel } from './helpers';
 
 for (const [level, vehicle] of [
   ['e2e-rangierer-abteilwagen', 'cc'],
+  ['e2e-rangierer-c3', 'c3'],
   ['e2e-rangierer-durchgangswagen', 'bc4u'],
   ['e2e-rangierer-gepaeckwagen', 'pw4u'],
 ] as const) {

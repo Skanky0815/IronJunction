@@ -5,10 +5,68 @@ import {
   coachRotatedSpokes,
 } from '../../src/rendering/compartment-coach-motion';
 import { assemblyAnchor } from '../../src/rendering/modular/assembly';
-import { COACH_LIVERIES } from '../../src/rendering/compartment-coach-spec';
+import { coachBody } from '../../src/rendering/compartment-coach-body';
+import {
+  COACH,
+  COACH_LIVERIES,
+  coachColor,
+  coachDoorX,
+} from '../../src/rendering/compartment-coach-spec';
 import type { CoachLivery } from '../../src/rendering/compartment-coach-spec';
 
 describe('Abteilwagenbewegung', () => {
+  it.each(Object.keys(COACH_LIVERIES) as CoachLivery[])(
+    'leaves every %s doorway clear above the sill on both sides',
+    (variant) => {
+      const body = coachBody(variant);
+      const fixed = body
+        .filter((part) => !part.drive)
+        .flatMap((part) => part.shapes)
+        .filter((s) => s.kind === 'box');
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 5; i++) {
+          const x = coachDoorX(i);
+          const y = side * 1.4;
+          const door = body.find((p) => p.id === `coach:door:${side}:${i}`)!;
+          const leaf = door.shapes.find(
+            (s) => s.kind === 'box' && s.size.x === 0.68 && s.from.z === 0,
+          );
+          expect(door.origin.z).toBeCloseTo(COACH.floor + 0.03);
+          expect(leaf).toBeDefined();
+          for (const [offset, top, depth] of [
+            [0, 1.33, 0.125],
+            [0.8, 2.09, 0.09],
+          ]) {
+            const panel = fixed.find(
+              (s) =>
+                s.from.z === COACH.floor &&
+                s.from.y <= y &&
+                s.from.y + s.size.y >= y &&
+                s.from.x <= x + offset &&
+                s.from.x + s.size.x >= x + offset,
+            );
+            expect(panel).toMatchObject({
+              color: coachColor(variant, i),
+              material: 'coachPaint',
+              size: { y: depth },
+            });
+            expect(panel!.from.z + panel!.size.z).toBeCloseTo(top);
+          }
+          const obstacles = fixed.filter(
+            (s) =>
+              s.from.x < x + 0.3 &&
+              s.from.x + s.size.x > x - 0.3 &&
+              s.from.y < y + 0.2 &&
+              s.from.y + s.size.y > y - 0.2 &&
+              s.from.z < 3.03 &&
+              s.from.z + s.size.z > 1.33,
+          );
+          expect(obstacles).toEqual([]);
+        }
+      }
+    },
+  );
+
   it.each(Object.keys(COACH_LIVERIES) as CoachLivery[])(
     'keeps hinges and running gear fixed while %s doors open outward',
     (variant) => {

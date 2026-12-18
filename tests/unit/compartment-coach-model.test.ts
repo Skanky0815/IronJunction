@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { coachLadderStand } from '../../src/rendering/compartment-coach-access';
 import { placedCoachParts } from '../../src/rendering/compartment-coach-model';
 import { assemblyAnchor } from '../../src/rendering/modular/assembly';
 import { coachVehicleBounds } from '../../src/rendering/compartment-coach-vehicle';
@@ -30,7 +31,7 @@ describe('Abteilwagenbaukasten', () => {
         const right = assemblyAnchor(parts, 'coach', 'shunterFrontRight')!;
         expect(
           -right.x * Math.sin(angle) + right.y * Math.cos(angle),
-        ).toBeCloseTo(wagonDepthY(1.625, WAGON_ART_DEPTH));
+        ).toBeCloseTo(wagonDepthY(coachLadderStand().y, WAGON_ART_DEPTH));
         const rear = assemblyAnchor(parts, 'coach', 'shunterRearRight')!;
         expect(
           -rear.x * Math.sin(angle) + rear.y * Math.cos(angle),

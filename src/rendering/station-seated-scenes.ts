@@ -60,7 +60,6 @@ function keepCutawayPart(id: string) {
   return ![
     'coach:compartment:1:',
     'coach:door:1:',
-    'coach:sill:1',
     'coach:rear-panel:1',
     'coach:end-panel:1',
   ].some((prefix) => id.startsWith(prefix));
