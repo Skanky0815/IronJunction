@@ -14,6 +14,14 @@ Beim Laden bestätigt der Worker die erfolgreiche Validierung mit einer zur Lade
 
 Die vorgeschlagene tiefere Unterteilung nach Track, Routing, Vehicles usw. ist für diesen kleinen Slice bewusst auf wenige zusammenhängende Module reduziert. Mit zunehmender Domain-Komplexität können diese ohne Änderung der Zustandsautorität aufgeteilt werden. Dijkstra ist hier wegen der kleinen vorbereiteten Welt einfacher und liefert wie A* kürzeste zulässige Wege; eine räumliche Heuristik wird noch nicht benötigt.
 
+## Stationslevel: Zielarchitektur
+
+Das [Spielkonzept](GAME_CONCEPT.md#eine-spielbare-station-ist-ein-eigenes-level) trennt spielbare Stationslevel von ihren Nachbarn im Streckennetz. Eine Leveldefinition liefert Netz und örtliche Betriebspunkte, Startbestand, Fahrplan, Kulisse und Portalverbindungen. Der Spielstart wählt die Definition; eine gemeinsame Initialisierung erzeugt daraus einen frischen Zustand für dieselbe Worker-, Simulations-, UI- und Rendering-Pipeline. Levelabhängige Auswahl gehört an den Einstieg bzw. in die Daten, nicht als Kopie von Commands, Tick-Logik, Stellwerk oder Kartenrenderer in ein neues Level. Virtuelle Portalziele laden das Ziellevel nicht.
+
+Das ist die Zielstruktur für neue und überarbeitete Einstiege, keine Aussage über den bisherigen Implementierungsstand. Insbesondere ist ein Entwicklungs-Testlevel, der einen Falkenried-Zustand erzeugt und danach das Netz austauscht, kein Muster für einen produktiven Stationsstart.
+
+Bei einer Änderung am Stationsstart mindestens zwei Level über denselben produktiven Einstieg prüfen: Das neue Level enthält nur eigene Betriebsdaten und verweist gültig auf seine virtuellen Nachbarn. Das bestehende Level behält seinen bisherigen Startzustand und das Verhalten der gemeinsamen Regeln.
+
 ## Gleise
 
 TrackNode und TrackEdge bilden die Topologie. Jede Kante referenziert eine separat definierte TrackGeometry aus mehreren kubischen Béziersegmenten. Kreisbogennäherungen und Geraden schließen tangential an. Eine adaptive Tabelle speichert Segmentindex, Parameter und kumulierte Bogenlänge; maximal zwei Meter lange Abtastabschnitte und eine zusätzliche Fehlerschranke verfeinern die Kurve. Analytische Ableitungen liefern Tangente und numerisch ausgewerteten minimalen Krümmungsradius. TrackPosition enthält Kante, metrischen Abstand und Orientierung. Die Bogenlänge ist eine numerische Approximation, kein Abstand zwischen Endpunkten. Die Einheit der Weltkoordinaten ist ein Meter.

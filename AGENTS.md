@@ -2,6 +2,7 @@
 
 Diese Datei enthält nur Arbeitsregeln, die für jede Änderung gelten. Sie wird nur angepasst, wenn sich die Arbeitsweise ändert, nicht bei neuen Features. Fachliche Details für Entwickler stehen in `docs/`:
 
+- `docs/GAME_CONCEPT.md`: Spielidee und verbindliche Grundsätze für Stationslevel. Vor Arbeiten an einer Karte lesen.
 - `docs/ARCHITECTURE.md`: Aufbau, Datenfluss und **Fachliche Leitplanken** (Reservierungen, Fahraufträge, Betriebsarten, Stellwerk, Signale, Blöcke, Flankenschutz, Dienste, Ladung). Vor Änderungen an `src/simulation` lesen.
 - `docs/adr/`: Begründungen getroffener Designentscheidungen.
 - `docs/HISTORICAL_REFERENCE.md`: Quellen und bewusste Vereinfachungen (Preußen um 1920).
@@ -16,6 +17,7 @@ Diese Datei enthält nur Arbeitsregeln, die für jede Änderung gelten. Sie wird
 
 ## Architektur
 
+- Jede spielbare Station ist ein eigenes Level mit eigenen Daten; gemeinsame Simulation, Bedienung und Bauteile wiederverwenden. Bei Änderungen am Einstieg zwei Stationslevel prüfen: Das neue erbt keine Falkenried-Daten, das bestehende spielt unverändert.
 - TypeScript Strict Mode. `src/simulation` importiert weder React, PixiJS noch DOM.
 - Spielzustand ändert sich nur über typisierte Commands im Worker; die Darstellung liest Snapshots.
 - Feste 50-ms-Schritte, keine Abhängigkeit von Framerate oder unkontrolliertem Zufall.
