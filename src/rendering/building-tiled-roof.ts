@@ -52,7 +52,7 @@ function roofTile(
   if (end && row === 9) points.splice(3, 1);
   const edge = points.slice(0, 2).map((p) => point(p.x, p.y, p.z - 0.03));
   return [
-    surface(points, 0x9f674c, 'hutRoof'),
+    { ...surface(points, 0x9f674c, 'hutRoof'), detail: 0 as const },
     surface([edge[0], edge[1], points[1], points[0]], 0x684d3e),
     tileJoint(points[0], points.at(-1)!),
   ];
