@@ -1,4 +1,5 @@
 import type { Consist, GameState } from '../shared/types';
+import { heightAt } from '../simulation/track-height';
 import { locate } from '../simulation/track';
 import { sample } from '../simulation/geometry';
 import { COUPLING_PIVOT_INSET } from './screw-coupling-model';
@@ -9,6 +10,7 @@ export type CouplingPlacement = {
   x: number;
   y: number;
   yaw: number;
+  height?: number;
   pose: CouplingPose;
 };
 
@@ -60,6 +62,7 @@ function place(
   const q = sample(s.network.edges[p.edgeId].geometry, p.distance);
   return {
     id,
+    height: heightAt(s.network.edges[p.edgeId].geometry, p.distance),
     x: q.x,
     y: q.y,
     yaw: q.angle + (p.direction === -1 ? Math.PI : 0) + turn,

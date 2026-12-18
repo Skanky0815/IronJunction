@@ -2,10 +2,10 @@ import type { GameState, WorkerRequest, WorkerResponse } from '../shared/types';
 
 let nextRequestId = 0;
 
-export function restoreWorker(worker: Worker | null, state: GameState) {
+function requestSnapshot(worker: Worker | null, state?: GameState) {
   if (!worker) return Promise.reject(Error('Simulation ist nicht bereit.'));
-  const requestId = ++nextRequestId;
-  return new Promise<void>((resolve, reject) => {
+  const requestId = state ? ++nextRequestId : -++nextRequestId;
+  return new Promise<GameState>((resolve, reject) => {
     const cleanup = () => {
       worker.removeEventListener('message', message);
       worker.removeEventListener('error', error);
@@ -13,7 +13,7 @@ export function restoreWorker(worker: Worker | null, state: GameState) {
     const message = (event: MessageEvent<WorkerResponse>) => {
       if (event.data.requestId !== requestId) return;
       cleanup();
-      if (event.data.type === 'snapshot') resolve();
+      if (event.data.type === 'snapshot') resolve(event.data.state);
       else reject(Error(event.data.message));
     };
     const error = () => {
@@ -22,10 +22,16 @@ export function restoreWorker(worker: Worker | null, state: GameState) {
     };
     worker.addEventListener('message', message);
     worker.addEventListener('error', error);
-    worker.postMessage({
-      type: 'load',
-      state,
-      requestId,
-    } satisfies WorkerRequest);
+    const request: WorkerRequest = state
+      ? { type: 'load', state, requestId }
+      : { type: 'checkpoint', requestId };
+    worker.postMessage(request);
   });
+}
+
+export async function restoreWorker(worker: Worker | null, state: GameState) {
+  await requestSnapshot(worker, state);
+}
+export function checkpoint(worker: Worker | null) {
+  return requestSnapshot(worker);
 }

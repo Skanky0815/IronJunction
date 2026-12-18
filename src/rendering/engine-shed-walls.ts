@@ -3,10 +3,10 @@ import type { Part, Vec3 } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { behindAnnex } from './engine-shed-annex-layout';
 import {
-  ENGINE_SHED,
+  shed,
   SHED_GATE,
-  SHED_HALF_LENGTH as HX,
-  SHED_HALF_WIDTH as HY,
+  hx,
+  hy,
   shedBays,
   shedBrick,
   shedFrontSegments,
@@ -25,16 +25,16 @@ export function shedMasonry(): Part[] {
 }
 
 function shedPlinth() {
-  const { plinth: h } = ENGINE_SHED,
-    t = ENGINE_SHED.wall + 0.1,
-    x = -HX - 0.05,
-    w = HX * 2 + 0.1,
-    front = HX - t + 0.05;
+  const { plinth: h } = shed(),
+    t = shed().wall + 0.1,
+    x = -hx() - 0.05,
+    w = hx() * 2 + 0.1,
+    front = hx() - t + 0.05;
   const dims: BoxDims[] = [
-    [x, -HY - 0.05, 0, w, t, h],
-    [x, HY - t + 0.05, 0, w, t, h],
-    [x, -HY, 0, t, HY * 2, h],
-    ...shedFrontSegments(HY).map(([a, b]): BoxDims => [
+    [x, -hy() - 0.05, 0, w, t, h],
+    [x, hy() - t + 0.05, 0, w, t, h],
+    [x, -hy(), 0, t, hy() * 2, h],
+    ...shedFrontSegments(hy()).map(([a, b]): BoxDims => [
       front,
       a,
       0,
@@ -47,26 +47,27 @@ function shedPlinth() {
 }
 
 function longWalls() {
-  const { plinth, eave, wall } = ENGINE_SHED,
+  const { plinth, eave, wall } = shed(),
     h = eave - plinth;
   return [-1, 1].map((side) =>
-    shedBrick([-HX, side > 0 ? HY - wall : -HY, plinth, HX * 2, wall, h]),
+    shedBrick([
+      -hx(),
+      side > 0 ? hy() - wall : -hy(),
+      plinth,
+      hx() * 2,
+      wall,
+      h,
+    ]),
   );
 }
 
 function endWalls() {
-  const {
-      plinth: p,
-      eave,
-      wall: t,
-      gateWidth: g,
-      gateHeight: gh,
-    } = ENGINE_SHED,
-    inner = HY - t,
-    front = HX - t,
-    gates = ENGINE_SHED.gates;
+  const { plinth: p, eave, wall: t, gateWidth: g, gateHeight: gh } = shed(),
+    inner = hy() - t,
+    front = hx() - t,
+    gates = shed().gates;
   const bricks: BoxDims[] = [
-    [-HX, -inner, p, t, inner * 2, eave - p],
+    [-hx(), -inner, p, t, inner * 2, eave - p],
     ...shedFrontSegments(inner).map(([a, b]): BoxDims => [
       front,
       a,
@@ -78,31 +79,38 @@ function endWalls() {
     ...gates.map((o): BoxDims => [front, o - g / 2, gh, t, g, eave - gh]),
   ];
   const stones: BoxDims[] = gates.flatMap((o): BoxDims[] => [
-    [HX - 0.02, o - g / 2 - 0.2, gh - 0.05, 0.1, g + 0.4, 0.32],
-    [HX + 0.02, o - 0.25, gh - 0.08, 0.12, 0.5, 0.42],
+    [hx() - 0.02, o - g / 2 - 0.2, gh - 0.05, 0.1, g + 0.4, 0.32],
+    [hx() + 0.02, o - 0.25, gh - 0.08, 0.12, 0.5, 0.42],
   ]);
   return [...bricks.map(shedBrick), ...stones.map(shedStone)];
 }
 
 function pilasters() {
-  const { plinth, eave, bay } = ENGINE_SHED,
-    count = ENGINE_SHED.length / bay + 1,
+  const { plinth, eave, bay } = shed(),
+    count = shed().length / bay + 1,
     h = eave - plinth - 0.4;
   return [-1, 1].flatMap((side) =>
     Array.from({ length: count }, (_, i) => {
-      const x = Math.max(-HX, Math.min(HX - 0.5, -HX + i * bay - 0.25));
-      return shedBrick([x, side > 0 ? HY : -HY - 0.12, plinth, 0.5, 0.12, h]);
+      const x = Math.max(-hx(), Math.min(hx() - 0.5, -hx() + i * bay - 0.25));
+      return shedBrick([
+        x,
+        side > 0 ? hy() : -hy() - 0.12,
+        plinth,
+        0.5,
+        0.12,
+        h,
+      ]);
     }),
   );
 }
 
 function eaveCornice() {
-  const { eave } = ENGINE_SHED;
+  const { eave } = shed();
   return [-1, 1].flatMap((side) =>
     [0, 1].map((step) => {
       const depth = 0.1 + step * 0.08,
-        x = -HX - 0.04 - step * 0.06;
-      const y = side > 0 ? HY : -HY - depth;
+        x = -hx() - 0.04 - step * 0.06;
+      const y = side > 0 ? hy() : -hy() - depth;
       return shedBrick([x, y, eave - 0.42 + step * 0.2, -2 * x, depth, 0.2]);
     }),
   );
@@ -111,11 +119,11 @@ function eaveCornice() {
 export function shedWindows(): Part[] {
   const side = (s: number) =>
     shedBays().flatMap((x, i) =>
-      s < 0 && behindAnnex(x)
+      s < 0 && shed().annex && behindAnnex(x)
         ? []
         : shedOpening(
             `window:${s}:${i}`,
-            point(x, s * HY),
+            point(x, s * hy()),
             s > 0 ? 0 : Math.PI,
             shedWindow(1.6, 2.2, 2.6),
           ),
@@ -123,10 +131,10 @@ export function shedWindows(): Part[] {
   return [
     ...side(-1),
     ...side(1),
-    ...[-3.2, 3.2].map((y, i) =>
+    ...shed().backWindows.map((y, i) =>
       shedOpening(
         `window:back:${i}`,
-        point(-HX, y),
+        point(-hx(), y),
         Math.PI / 2,
         shedWindow(1.2, 2.2, 2.6),
       ),
@@ -172,13 +180,13 @@ function windowArch(width: number, top: number) {
 }
 
 export function shedGate(): Part[] {
-  const { gateWidth, gateHeight, gates } = ENGINE_SHED,
+  const { gateWidth, gateHeight, gates } = shed(),
     leaf = gateWidth / 2;
   return gates.flatMap((o, k) =>
     [-1, 1].map((side) => ({
       ...shedOpening(
         `gate:${k}:${side}`,
-        point(HX + leaf / 2, o + side * (gateWidth / 2 + 0.12)),
+        point(hx() + leaf / 2, o + side * (gateWidth / 2 + 0.12)),
         side > 0 ? Math.PI : 0,
         gateLeaf(leaf, gateHeight - 0.08, side),
       ),

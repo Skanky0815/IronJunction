@@ -1,6 +1,6 @@
 import type { Command, GameState, TimetableEntry } from '../../shared/types';
 import type { WaitingTrain } from '../../simulation/dispatching';
-import type { PlannedTrain } from '../../simulation/timetable-preview';
+import type { ScheduledStop } from '../../simulation/station-timetable';
 import { arrivalDelay, departureDelay } from '../../simulation/timetable';
 import { EntryStamp } from './train-log-stamp';
 import { trainCategories } from '../../simulation/train-categories';
@@ -158,29 +158,46 @@ export function EntryRow(props: EntryProps) {
   );
 }
 
-export function PlannedRow({
-  train,
-  now,
-  next,
-}: {
-  train: PlannedTrain;
-  now: number;
-  next?: boolean;
-}) {
-  const current = inCurrentSlot(now, train.plannedArrival) && 'current-slot';
-  const className = rowClass('planned-row', current, next && 'next-train');
+function scheduleTime(actual: number | undefined, planned: number | null) {
   return (
-    <tr className={className} title={`nach ${train.to}`}>
+    <ActualCell
+      at={actual ?? null}
+      delay={actual !== undefined && planned !== null ? actual - planned : null}
+    />
+  );
+}
+
+type PlannedProps = { train: ScheduledStop; now: number; next?: boolean };
+
+function ServiceCell({ train }: { train: ScheduledStop }) {
+  if (!train.track && train.category)
+    return <CategoryCell category={train.category} />;
+  return (
+    <td>
+      {train.category} <small>{train.route}</small>
+    </td>
+  );
+}
+
+export function PlannedRow({ train, now, next }: PlannedProps) {
+  const current =
+    inCurrentSlot(now, train.plannedArrival ?? train.plannedDeparture) &&
+    'current-slot';
+  const className = rowClass(
+    !train.status && 'planned-row',
+    current,
+    next && 'next-train',
+  );
+  return (
+    <tr className={className} title={train.route}>
       <th scope="row">{train.number}</th>
-      <CategoryCell category={train.category} />
+      <ServiceCell train={train} />
       <td>{time(train.plannedArrival)}</td>
-      <td>—</td>
+      {scheduleTime(train.arrival, train.plannedArrival)}
       <td>{time(train.plannedDeparture)}</td>
-      <td>—</td>
-      <td>geplant</td>
-      <td>
-        <Stamp at={null} />
-      </td>
+      {scheduleTime(train.departure, train.plannedDeparture)}
+      <td className="train-status">{train.status ?? 'geplant'}</td>
+      <td>{train.track ?? <Stamp at={null} />}</td>
     </tr>
   );
 }

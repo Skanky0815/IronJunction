@@ -3,9 +3,9 @@ import type { Part, Vec3 } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
 import { roofDrainage } from './building-tiled-roof';
 import {
-  ENGINE_SHED,
-  SHED_HALF_LENGTH as HX,
-  SHED_HALF_WIDTH as HY,
+  shed,
+  hx,
+  hy,
   SHED_IRON,
   SHED_TIMBER,
   shedRidge,
@@ -14,7 +14,12 @@ import {
 } from './engine-shed-layout';
 import { shedPart } from './engine-shed-walls';
 
-const LANTERN = { from: -11, to: 11, half: 0.85, height: 0.75 };
+const lanternSpec = () => ({
+  from: -shed().lantern,
+  to: shed().lantern,
+  half: 0.85,
+  height: 0.75,
+});
 const roofZ = (y: number) => {
   const r = shedRoofProfile();
   return r.eave + r.rise * (1 - Math.abs(y) / r.halfDepth);
@@ -22,27 +27,27 @@ const roofZ = (y: number) => {
 
 export function shedGables(): Part[] {
   return [-1, 1].map((end) =>
-    shedPart(`roof-gable:${end}`, gableBoards(end * HX)),
+    shedPart(`roof-gable:${end}`, gableBoards(end * hx())),
   );
 }
 
 function gableBoards(x: number) {
-  const { eave } = ENGINE_SHED,
+  const { eave } = shed(),
     peak = shedRidge() - 0.08,
     out = Math.sign(x) * 0.02;
   return [
     surface(
-      [point(x, -HY, eave), point(x, HY, eave), point(x, 0, peak)],
+      [point(x, -hy(), eave), point(x, hy(), eave), point(x, 0, peak)],
       SHED_TIMBER,
       'hutTimber',
     ),
     ...gableBattens(x + out - 0.02, eave, peak),
     shedTimber([
       x + out * 2 - 0.04,
-      -HY - 0.05,
+      -hy() - 0.05,
       eave - 0.06,
       0.08,
-      HY * 2 + 0.1,
+      hy() * 2 + 0.1,
       0.16,
     ]),
     ...gableVent(x + out * 3, eave + (peak - eave) * 0.45),
@@ -50,8 +55,8 @@ function gableBoards(x: number) {
 }
 
 function gableBattens(x: number, eave: number, peak: number) {
-  return Array.from({ length: 31 }, (_, i) => -HY + 0.25 * (i + 1))
-    .map((y) => ({ y, h: (peak - eave) * (1 - Math.abs(y) / HY) - 0.04 }))
+  return Array.from({ length: 31 }, (_, i) => -hy() + 0.25 * (i + 1))
+    .map((y) => ({ y, h: (peak - eave) * (1 - Math.abs(y) / hy()) - 0.04 }))
     .filter(({ h }) => h > 0.08)
     .map(({ y, h }) => shedTimber([x, y - 0.03, eave, 0.04, 0.06, h]));
 }
@@ -80,8 +85,8 @@ export function shedRoof(): Part[] {
     shedPart('roof', [...roofSheets(), ...roofBattens(), ...vergeBoards()]),
     shedPart('roof-drainage', roofDrainage(r)),
     shedPart('roof-lantern', lantern()),
-    ...ENGINE_SHED.gates.flatMap((y, k) =>
-      [-9, 9].map((x, i) => ({
+    ...shed().gates.flatMap((y, k) =>
+      shed().smoke.map((x, i) => ({
         ...shedPart(`roof-smoke:${k}:${i}`, smokeStack()),
         origin: point(x, y, roofZ(y) - 0.3),
       })),
@@ -152,7 +157,7 @@ function vergeBoards() {
 }
 
 function lantern() {
-  const { from, to, half, height } = LANTERN,
+  const { from, to, half, height } = lanternSpec(),
     base = roofZ(half) - 0.05,
     top = shedRidge() + height;
   const end = (x: number) =>
@@ -175,7 +180,7 @@ function lantern() {
 }
 
 function lanternCap(side: number, top: number) {
-  const { from, to, half } = LANTERN;
+  const { from, to, half } = lanternSpec();
   return surface(
     [
       point(from - 0.2, side * (half + 0.3), top - 0.05),
@@ -189,7 +194,7 @@ function lanternCap(side: number, top: number) {
 }
 
 function lanternSide(y: number, base: number, top: number) {
-  const { from, to } = LANTERN,
+  const { from, to } = lanternSpec(),
     slats = Math.floor((top - base - 0.1) / 0.14);
   return [
     surface(

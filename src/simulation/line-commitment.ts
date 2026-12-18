@@ -17,6 +17,8 @@ function regularExit(s: GameState, c: Consist) {
 }
 
 export function exitLineOf(s: GameState, c: Consist) {
+  const run = s.westhafenRuns?.find((r) => r.consistId === c.id);
+  if (run && ['boarding', 'departing'].includes(run.phase)) return run.exit;
   if (s.freight?.consistId === c.id) return transferPortal(s).lineId;
   return regularExit(s, c)?.lineId ?? null;
 }

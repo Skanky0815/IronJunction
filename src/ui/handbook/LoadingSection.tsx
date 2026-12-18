@@ -45,11 +45,13 @@ function LoadingDelays() {
   return (
     <p>
       <b>Der Wagen wartet?</b> Prüfe den Ladebalken im Inspektor und unter
-      „Betriebe“ die verfügbaren Kolonnen. Jede Kolonne bedient einen Wagen. Bei
-      leerem Vorrat, vollem Ziellager oder Ladeschluss ruht die Arbeit. Kuppelst
-      du zu früh wieder an, bleibt die bereits umgeschlagene Menge erhalten.
-      Stelle den Wagen für den Rest erneut ab. Prüfe nach Abschluss den nächsten
-      Auftrag, bevor du den Wagen abholst.
+      „Betriebe“ die verfügbaren Kolonnen. Jede Kolonne bedient einen Wagen. Im
+      Westhafen können an der Kohleverladung und am Ladehof jeweils bis zu acht
+      Kolonnen gleichzeitig arbeiten. Kohle für das Bw kannst du auf beiden
+      Kohlegleisen zustellen. Bei leerem Vorrat, vollem Ziellager oder
+      Ladeschluss ruht die Arbeit. Kuppelst du zu früh wieder an, bleibt die
+      bereits umgeschlagene Menge erhalten. Stelle den Wagen für den Rest erneut
+      ab. Prüfe nach Abschluss den nächsten Auftrag, bevor du den Wagen abholst.
     </p>
   );
 }

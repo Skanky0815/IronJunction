@@ -2,7 +2,7 @@ import { Container } from './scene';
 import { ModelLayer } from './model-layer';
 import type { LoadingSite, Network } from '../shared/types';
 import { sample } from '../simulation/geometry';
-import { loadingZone } from '../simulation/loading-zones';
+import { loadingZone, hasLoadingSite } from '../simulation/loading-zones';
 import { gpuLift } from './gpu/gpu-routing';
 import { paintAssemblyParts } from './modular/drawing';
 import { bedHeight } from './tracks/track3d/track3d-bed-height';
@@ -14,6 +14,15 @@ export const ZONE_MARKER_SPACING = 10;
 export const ZONE_MARKER_OFFSET = 2.6;
 const EDGE_INSET = 0.1;
 export const ZONE_MARKER_SITES: LoadingSite[] = [
+  'k1',
+  'k1a',
+  'f1',
+  'f1a',
+  'f2',
+  'k2',
+  'k3',
+  'l1',
+  'g4',
   'loading',
   'kwCoal',
   'kwRamp',
@@ -24,6 +33,15 @@ export const ZONE_MARKER_SITES: LoadingSite[] = [
   'coal',
 ];
 export const ZONE_MARKER_STYLES: Record<LoadingSite, ZoneMarkerStyle> = {
+  k1: 'ends',
+  k1a: 'ends',
+  f1: 'ends',
+  f1a: 'ends',
+  f2: 'ends',
+  l1: 'ends',
+  k2: 'ends',
+  k3: 'ends',
+  g4: 'ends',
   loading: 'ends',
   kwCoal: 'ends',
   kwRamp: 'edge',
@@ -94,9 +112,10 @@ export function zoneMarkerPlacements(
   network: Network,
   styles: Partial<Record<LoadingSite, ZoneMarkerStyle>> = {},
 ) {
-  return ZONE_MARKER_SITES.filter((site) => network.edges[site]).flatMap(
-    (site) =>
-      siteMarkers(network, site, styles[site] ?? ZONE_MARKER_STYLES[site]),
+  return ZONE_MARKER_SITES.filter((site) =>
+    hasLoadingSite(network, site),
+  ).flatMap((site) =>
+    siteMarkers(network, site, styles[site] ?? ZONE_MARKER_STYLES[site]),
   );
 }
 

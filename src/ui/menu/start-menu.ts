@@ -8,6 +8,8 @@ export function startWithWelcome() {
 }
 
 export function startMenuOnLoad() {
+  if (new URLSearchParams(location.search).get('menue') === 'netz')
+    return false;
   if (landingCaptureScene() || requestedTestLevel() || startWithWelcome())
     return false;
   if (new URLSearchParams(location.search).get('menue') === 'haupt')

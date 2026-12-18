@@ -33,7 +33,7 @@ export type ServiceDialog =
   | 'templates'
   | null;
 export type LinePick =
-  { kind: 'train'; id: string } | { kind: 'station'; id: IndustryId } | null;
+  { kind: 'train'; id: string } | { kind: 'station'; id: string } | null;
 export type MapMode = 'select' | 'route' | 'pick';
 export type MapPicker = {
   pick: (p: MapPick) => void;

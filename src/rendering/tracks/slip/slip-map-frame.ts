@@ -4,6 +4,8 @@ import type {
   Switch,
   TrackCrossing,
 } from '../../../shared/types';
+import { outward } from '../../../simulation/trackwork';
+import { DWW_STAGGER } from '../../../simulation/world-depot';
 import { offsetSample } from '../../../simulation/geometry';
 import { networkMemo } from '../track3d/track3d-network-memo';
 import { slipModel } from './slip-profiles';
@@ -60,16 +62,22 @@ function build(n: Network, c: TrackCrossing): MapSlip[] {
 }
 
 function dwwOf(n: Network, s1: Switch): MapSlip[] {
-  const mid = n.edges[s1.branches[0]],
-    s2 = n.switches.find((sw) => sw.stem === mid.id && sw.hand && s1.hand);
-  if (!s2 || mid.geometry.length > 9) return [];
+  const mid = n.edges[s1.branches[0]];
+  if (mid.geometry.length > 9) return [];
+  const s2 = n.switches.find((sw) => sw.stem === mid.id);
+  if (
+    !s2 ||
+    (!(s1.hand && s2.hand) &&
+      Math.abs(mid.geometry.length - DWW_STAGGER) > 0.01)
+  )
+    return [];
   const p1 = n.nodes[s1.nodeId].point,
     p2 = n.nodes[s2.nodeId].point,
     a = unit({ x: p2.x - p1.x, y: p2.y - p1.y }),
     normal = { x: -a.y, y: a.x },
     curve = n.edges[s1.branches[1]],
-    far = curve.from === s1.nodeId ? n.nodes[curve.to] : n.nodes[curve.from],
-    lateral = (far.point.x - p1.x) * normal.x + (far.point.y - p1.y) * normal.y;
+    far = outward(curve, s1.nodeId, 18),
+    lateral = (far.x - p1.x) * normal.x + (far.y - p1.y) * normal.y;
   return [
     {
       id: `dww:${s1.id}`,
@@ -86,7 +94,7 @@ function dwwOf(n: Network, s1: Switch): MapSlip[] {
 
 export const mapSlips = networkMemo((n: Network) => [
   ...n.crossings.flatMap((c) => build(n, c)),
-  ...n.switches.filter((sw) => sw.hand).flatMap((sw) => dwwOf(n, sw)),
+  ...n.switches.flatMap((sw) => dwwOf(n, sw)),
 ]);
 
 export const slipSwitchIds = (n: Network) =>

@@ -15,16 +15,31 @@ function CameraTurning() {
 function HeaderItem() {
   return (
     <li>
-      In der Kopfzeile findest du <b>Fahrplan</b> und <b>Betriebe</b>. Je nach
-      Spielmodus kommen <b>Aufträge</b>, <b>Strecke</b> und
-      <b> Kasse</b> dazu. Klicke ein Fahrzeug an, um den Inspektor zu öffnen.
-      Mit N wechselst du zur nächsten Lok. Rechts folgen Uhr und Tempo,
-      Noträumung, Funk, Handbuch und Menü. Den Fahrzeugkatalog findest du im
-      Menü. Wie du Wagen zuweist und belädst, erklärt „Wirtschaft“.
+      In Falkenried und Westhafen öffnest du über die Kopfzeile <b>Fahrplan</b>,
+      <b> Aufträge</b>, <b>Strecke</b>, <b>Betriebe</b> und <b>Kasse</b>. In
+      Kleinwalde stehen Fahrplan und Betriebe zur Verfügung. Die Sprungziele auf
+      der Karte führen dich direkt zum gewünschten Ort. Klicke ein Fahrzeug an,
+      um den Inspektor zu öffnen. Mit N wechselst du zur nächsten Lok. Rechts
+      folgen Uhr und Tempo, Noträumung, Funk, Handbuch und Menü. Den
+      Fahrzeugkatalog findest du im Menü. Wie du Wagen zuweist und belädst,
+      erklärt „Wirtschaft“.
     </li>
   );
 }
 
+function WesthafenOperations() {
+  return (
+    <p>
+      In Westhafen enden die P-Züge an P3. Lass das mittlere Gleis U1 und die
+      beiden Enden von P3 für den automatischen Lokumlauf frei. Der Fahrplan
+      zeigt die neue Zugnummer für die Rückfahrt. D- und S-Züge halten auf P1
+      oder P2 jeweils drei Minuten. Die T 16.1 steht auf dem Ausziehgleis im
+      Hafen. Auf G1 warten zwei offene Kohlewagen. Am roten Fischschuppen auf K1
+      steht der Kühlwagen. Die Handweichen am Kai stellst du auch bei
+      automatischem Stellwerk selbst.
+    </p>
+  );
+}
 export function MapSection() {
   return (
     <Section title="Karte und Kopfzeile" open>
@@ -33,6 +48,7 @@ export function MapSection() {
         das Zielgleis. Mit ▶ oben rechts startest du die Betriebszeit. Wartet
         die Lok, zeigt der Inspektor den Grund.
       </p>
+      <WesthafenOperations />
       <ul>
         <li>
           Karte ziehen, mit Mausrad oder I/O zoomen; das Fadenkreuz unten rechts

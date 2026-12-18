@@ -34,12 +34,15 @@ export function TimetableSection() {
   return (
     <Section title="Fahrplan und Zugmeldebuch">
       <p>
-        Öffne <b>Fahrplan</b> und prüfe die nächste Ankunft oder Abfahrt. Halte
-        das benötigte Gleis und seine Zufahrt rechtzeitig frei. Beim D-Zug
-        wechseln sich P 8 und T 18 ab. Prüfe deshalb vor dem Beistellen von
-        Expressgut die Zuglänge. Richtzeiten helfen beim Planen. Vor der Abfahrt
-        müssen die Rangierarbeiten abgeschlossen sein und das Signal muss Fahrt
-        zeigen.
+        Du bedienst nur deinen Bahnhof. Die Nachbarbahnhöfe arbeiten im
+        Hintergrund weiter. Unter <b>Fahrplan</b> → <b>Zugläufe im Netz</b>{' '}
+        siehst du, wann ein Zug tatsächlich abgefahren und angekommen ist.
+        Verspätungen können auch die Rückfahrt verschieben. Halte das benötigte
+        Gleis und seine Zufahrt rechtzeitig frei. In Westhafen zeigt das
+        Zugmeldebuch auch den Gleiswechsel und die neue Zugnummer nach der
+        Wende. In Kleinwalde gelten Richtzeiten. Sie helfen beim Planen. Vor der
+        Abfahrt müssen die Rangierarbeiten abgeschlossen sein und das Signal
+        muss Fahrt zeigen.
       </p>
       <TrainLogFigure />
       <ul>
@@ -268,10 +271,10 @@ export function PassengerSection() {
 function TrainLogItem() {
   return (
     <li>
-      Bei Fahrplänen mit <b>Zugmeldebuch</b> hat jede Fahrt des Tages eine
-      eigene Zeile. Die Zugnummer bleibt bis zur Ankunft beim Nachbarn gleich.
-      Die Rückfahrt hat eine eigene Nummer. Eine Linie markiert den nächsten
-      Zug. Hat ein Zug die Betriebsstelle verlassen, bestätigst du ihn mit{' '}
+      In Falkenried im <b>Zugmeldebuch</b> hat jede Fahrt des Tages eine eigene
+      Zeile. Die Zugnummer bleibt bis zur Ankunft beim Nachbarn gleich. Die
+      Rückfahrt hat eine eigene Nummer. Eine Linie markiert den nächsten Zug.
+      Hat ein Zug die Betriebsstelle verlassen, bestätigst du ihn mit{' '}
       <b>Stempeln</b>. Erst dann wird die Zugleistung bezahlt. Unter dem Knopf
       steht, bis wann das ohne Strafe geht. Später gestempelt oder ganz
       vergessen kostet Strafe, siehe „Wirtschaft → Kassenbuch und Kosten“.

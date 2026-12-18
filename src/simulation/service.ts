@@ -1,14 +1,14 @@
 import { overSlagPit } from './slag-pit';
-import {
-  SHED_STAND_TRACKS,
-  SMOKEBOX_TRACK,
-  smokeboxSpan,
-} from './service-spans';
+import { shedTracks, SMOKEBOX_TRACK, smokeboxSpan } from './service-spans';
 import { sandReason } from './sand-service';
 import { coalCraneConnection, coalCraneSites } from './coal-sites';
 import { stock } from './economy-state';
 import { supplyCapacity } from './locomotive-classes';
-import { waterCraneConnection, waterCraneSites } from './water-cranes';
+import {
+  craneStops,
+  waterCraneConnection,
+  waterCraneSites,
+} from './water-cranes';
 import type { Consist, GameState, ServiceKind } from '../shared/types';
 import { vehiclePoses } from './track';
 
@@ -36,9 +36,26 @@ export function legacyPlatformWaterService(s: GameState, c: Consist) {
   const pose = vehiclePoses(s).find((p) => p.id === locomotive);
   return pose?.edgeId === 'g1' && Math.abs(pose.distance - 300) <= 6;
 }
-function atDepotWaterCrane(s: GameState, c: Consist) {
-  const site = waterCraneSites(s.network).find((site) => site.id === 'depot');
-  return !!site && !!waterCraneConnection(s, c.vehicleIds[0], site);
+function waterReason(s: GameState, c: Consist) {
+  for (const site of waterCraneSites(s.network)) {
+    const stops = craneStops(s.network, site);
+    const connected = (train: Consist) =>
+      stops.some((stop) => waterCraneConnection(s, train.vehicleIds[0], stop));
+    if (!connected(c)) continue;
+    if (
+      s.consists.some(
+        (other) =>
+          other.id !== c.id &&
+          other.service?.kind === 'water' &&
+          connected(other),
+      )
+    )
+      return 'Wasserkran bereits belegt.';
+    return null;
+  }
+  return s.network.platformCrane
+    ? 'Lok passend am Wasserkran abstellen.'
+    : 'Lok passend am Bw-Wasserkran vor dem Schuppen abstellen.';
 }
 export function inDepot(s: GameState, c: Consist, edgeId?: string) {
   const pose = vehiclePoses(s).find((p) => p.id === c.vehicleIds[0])!;
@@ -54,7 +71,7 @@ export function inDepot(s: GameState, c: Consist, edgeId?: string) {
   }
   const edge = s.network.edges[pose.edgeId];
   return (
-    SHED_STAND_TRACKS.includes(pose.edgeId) &&
+    shedTracks(s.network).includes(pose.edgeId) &&
     pose.distance - length / 2 >= edge.geometry.length - 60 &&
     pose.distance + length / 2 <= edge.geometry.length
   );
@@ -90,10 +107,7 @@ function serviceReason(
 ) {
   if (kind === 'deslag') return slagReason(s, c);
   if (kind === 'sand') return sandReason(s, s.vehicles[c.vehicleIds[0]]);
-  if (kind === 'water')
-    return atDepotWaterCrane(s, c)
-      ? null
-      : 'Lok passend am Bw-Wasserkran vor dem Schuppen abstellen.';
+  if (kind === 'water') return waterReason(s, c);
   if (kind === 'coal') return coalServiceReason(s, c, continuing);
   if (kind === 'smokebox') {
     if (!inDepot(s, c, SMOKEBOX_TRACK))

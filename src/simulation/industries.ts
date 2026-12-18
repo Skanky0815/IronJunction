@@ -1,3 +1,6 @@
+import { loadingSiding } from './loading-siding';
+export { loadingSiding };
+import { FALKENRIED, WESTHAFEN_INDUSTRIES } from './westhafen-industries';
 import type { Commodity, IndustryId, LoadingSite } from '../shared/types';
 
 export type Hours = [number, number][];
@@ -327,7 +330,12 @@ export const KLEINWALDE_INDUSTRIES: IndustryConfig[] = [
     workGangs: 2,
   },
 ];
-export const ALL_INDUSTRIES = [...INDUSTRIES, ...KLEINWALDE_INDUSTRIES];
+export const ALL_INDUSTRIES = [
+  ...INDUSTRIES,
+  ...KLEINWALDE_INDUSTRIES,
+  ...WESTHAFEN_INDUSTRIES,
+  FALKENRIED,
+];
 
 export function industry(id: IndustryId) {
   return ALL_INDUSTRIES.find((i) => i.id === id)!;
@@ -338,7 +346,8 @@ export function storeConfig(id: IndustryId, commodity: Commodity) {
 }
 
 export function siteIndustry(site: LoadingSite) {
-  return ALL_INDUSTRIES.find((i) => i.siding === site || !!i.tracks?.[site])!;
+  const id = loadingSiding(site);
+  return ALL_INDUSTRIES.find((i) => i.siding === id || !!i.tracks?.[site])!;
 }
 
 export function industrySite(id: IndustryId, commodity: Commodity) {
@@ -354,6 +363,7 @@ export function industrySite(id: IndustryId, commodity: Commodity) {
 }
 
 export function siteSide(site: LoadingSite) {
+  if (site === 'k3') return -1;
   const config = siteIndustry(site);
   return config?.tracks?.[site]?.side ?? config?.loadingSide ?? 0;
 }

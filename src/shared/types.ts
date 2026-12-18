@@ -1,3 +1,5 @@
+import type { GroundLevel, PlatformStrip, Quay } from './site-types';
+export type { GroundLevel, PlatformStrip, Quay } from './site-types';
 import type { Railway } from './railways';
 import type { FreightTraffic } from './freight-types';
 export type * from './freight-types';
@@ -33,6 +35,7 @@ export type TrackGeometry = {
   samples: CurveSample[];
   length: number;
   minRadius: number | null;
+  profile?: [distance: number, height: number][];
 };
 export type TurnoutLayout = {
   switchId: string;
@@ -65,6 +68,8 @@ export type TrackEdge = {
   geometry: TrackGeometry;
   speedLimit: number;
   shuntOnly?: true;
+  trainDirection?: 1 | -1;
+  bed?: 'sand' | 'ballast';
 };
 export type TrackPosition = {
   edgeId: string;
@@ -106,9 +111,12 @@ export type Station = {
   name: string;
   trackIds: string[];
   freightTrackIds: string[];
+  platforms?: PlatformStrip[];
+  navigation?: import('./site-types').StationNavigation;
 };
 export type Network = {
   stations?: Station[];
+  platformCrane?: { tracks: [string, string]; distance: number };
   nodes: Record<string, TrackNode>;
   edges: Record<string, TrackEdge>;
   switches: Switch[];
@@ -119,6 +127,9 @@ export type Network = {
   stopMarkers: StopMarker[];
   portals: Portal[];
   lines: TrackLine[];
+  engineShed?: { stalls: 1 | 5; edgeId: string };
+  quay?: Quay;
+  levels?: GroundLevel[];
 };
 export type StopMarker = {
   id: string;
@@ -340,6 +351,10 @@ export type Purchase = {
   pickup: string | null;
 };
 export type GameState = {
+  turntable?: { angle: number; target: number };
+  district?: import('./district').District;
+  neighbours?: Partial<import('./district').DistrictStates>;
+  westhafenRuns?: import('./westhafen-run').WesthafenRun[];
   passenger?: PassengerTraffic;
   counterPassenger?: PassengerTraffic;
   blockPosts: BlockPostState[];
@@ -361,7 +376,7 @@ export type GameState = {
   expressGoods?: ExpressGoods;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 114;
+  version: 115;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;
@@ -379,10 +394,4 @@ export type GameState = {
 export type { RadioCall, RadioRole, RadioTarget } from './radio-types';
 export type { ShuntPermit } from './shunting-types';
 export type { PassengerStop } from './passenger-types';
-export type {
-  Command,
-  WorkerRequest,
-  WorkerResponse,
-  Selection,
-  LeverHover,
-} from './protocol';
+export type * from './protocol';

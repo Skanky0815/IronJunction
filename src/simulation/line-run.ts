@@ -6,6 +6,8 @@ import { LINE_VMAX_KMH } from './line-speed';
 export const LINE_VMAX = LINE_VMAX_KMH * KMH;
 export const LINE_LENGTHS: Record<string, number> = {
   westhafen: 5000,
+  falkenried: 5000,
+  grossstadt: 5000,
   lindenau: 9000,
 };
 export const LINE_MAX_TRAVEL_TIME = 4 * 3600;

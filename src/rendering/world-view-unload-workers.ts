@@ -1,5 +1,6 @@
 import { isEsslingen } from '../shared/esslingen';
 import { beerDimensions } from '../shared/beer-wagon';
+import { loadingSiding } from '../simulation/industries';
 import type { MaterialPalette } from './coal-materials';
 import type { Container } from './scene';
 import type { CargoOrder, GameState } from '../shared/types';
@@ -86,7 +87,7 @@ export function workerSpot(
   shed = true,
 ): WorkerSpot | null {
   const side = loadingZone(s.network, o.site).side;
-  if (!side || pose.edgeId !== o.site) return null;
+  if (!side || loadingSiding(pose.edgeId) !== o.site) return null;
   const q = workerCenter(s, o, pose),
     ramp = o.site === 'kwRamp' || (shed && o.site === 'goodsShed'),
     ground = {

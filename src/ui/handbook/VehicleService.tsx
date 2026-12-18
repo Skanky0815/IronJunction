@@ -51,9 +51,11 @@ function Supply() {
         Sand verbraucht.
       </p>
       <p>
-        <b>Wasserfassen</b> dauert 45 Sekunden. Der Wasserbalken steigt beim
-        Füllen. Die Laterne am Kran zeigt Rot, solange der Ausleger über dem
-        Gleis steht, und Weiß, sobald er wieder parallel zum Gleis steht.
+        <b>Wasserfassen</b> dauert 45 Sekunden. Am gemeinsamen Kran von P3 und
+        P4 in Westhafen stellst du die Handweichen zum gewünschten Gleis. Der
+        Kran bedient jeweils eine Lok. Die Laterne am Kran zeigt Rot, solange
+        der Ausleger über dem Gleis steht, und Weiß, sobald er wieder parallel
+        zum Gleis steht.
       </p>
     </>
   );
@@ -104,6 +106,12 @@ function Maintenance() {
   return (
     <>
       <h3>Reparatur und fällige Wartung</h3>
+      <p>
+        Im Westhafen führt Stand 3 zur Bw-Zufahrt. Fahre die Lok einzeln und
+        vollständig auf die Bühne. Löse die Fahrstraße auf, klicke auf den Rand
+        der Drehscheibe und wähle den gewünschten Stand. Warte vor der
+        Weiterfahrt auf die Verriegelung.
+      </p>
       <p>
         Reparatur und Wartung gibt es nur im Lokschuppen. Die Lok muss
         vollständig im Stand stehen. Wähle den Wartungsplatz mit „Fahrziel

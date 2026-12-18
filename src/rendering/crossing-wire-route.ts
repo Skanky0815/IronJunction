@@ -14,13 +14,13 @@ const TRACK_DEPTH = 0;
 const STREET_DEPTH = -0.045;
 const END_LENGTH = 0.9;
 
-export function crossingWireRoute(width: number): Part[] {
+export function crossingWireRoute(width: number, spacing = 0): Part[] {
   const track = -crossingTrackDuctEnd(width).x,
     road = width / 2 + 1.3;
   return [
     ...coveredRoute(
       'track',
-      point(-track, -TRACK_HALF),
+      point(-track, -TRACK_HALF - spacing),
       point(-track, TRACK_HALF),
       TRACK_DEPTH,
     ),
@@ -33,7 +33,7 @@ export function crossingWireRoute(width: number): Part[] {
     {
       id: 'crossing:wires',
       origin: point(),
-      shapes: exposedWires(width, track, road),
+      shapes: exposedWires(width, track, road, spacing),
     },
   ];
 }
@@ -75,21 +75,22 @@ function exposedWires(
   width: number,
   track: number,
   road: number,
+  spacing: number,
 ): Part['shapes'] {
   const pivot = width / 2 + 0.4;
   const barrier = CROSSING_BARRIER_DISTANCE;
   const outlet = crossingWinchOutlet(width);
   const segments = [
-    [outlet.x, outlet.y, outlet.x, -barrier],
+    [outlet.x, outlet.y - spacing, outlet.x, -barrier - spacing],
     [-track, TRACK_HALF, -track, STREET_Y],
     [-track, STREET_Y, -road, STREET_Y],
     [road, STREET_Y, road, barrier],
     [road, barrier, pivot, barrier],
-    [outlet.x, -barrier, -pivot, -barrier],
+    [outlet.x, -barrier - spacing, -pivot, -barrier - spacing],
   ];
   return [-0.035, 0.035].flatMap((d) => [
     ...segments.map(([x, y, endX, endY]) => wireSegment(x, y, endX, endY, d)),
-    ...wireDrops(track, road, d),
+    ...wireDrops(track, road, d, spacing),
   ]);
 }
 
@@ -110,10 +111,15 @@ function wireSegment(
   );
 }
 
-function wireDrops(track: number, road: number, offset: number) {
+function wireDrops(
+  track: number,
+  road: number,
+  offset: number,
+  spacing: number,
+) {
   const inlet = wireChannelModel('duct', 1).anchors.inlet.z;
   return [
-    ...[-TRACK_HALF, TRACK_HALF].map((y) =>
+    ...[-TRACK_HALF - spacing, TRACK_HALF].map((y) =>
       tube(
         point(-track + offset, y, 0.13),
         point(-track + offset, y, inlet),

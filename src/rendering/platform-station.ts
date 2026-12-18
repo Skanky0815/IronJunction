@@ -1,9 +1,10 @@
+import { westhafenScenery } from './westhafen-sites';
 import {
   PLATFORM_BOARD_X,
   PLATFORM_Y,
 } from '../simulation/world-platform-loop';
 import { sample } from '../simulation/geometry';
-import type { Network } from '../shared/types';
+import type { Network, PlatformStrip } from '../shared/types';
 import { point } from './modular/assembly';
 import type { PlatformKind, PlatformPlacement } from './platform-model';
 
@@ -24,6 +25,8 @@ function kleinwaldePlatform() {
 export function stationPlatform(network?: Network): PlatformPlacement[] {
   if (network?.stations?.some((s) => s.id === 'kw'))
     return kleinwaldePlatform();
+  const strips = network?.stations?.flatMap((st) => st.platforms ?? []) ?? [];
+  if (strips.length) return strips.flatMap(stripPlatform);
   const [west, east] = platformLimits(network);
   const count = Math.floor((east - west - 8) / 10);
   const center = (west + east) / 2,
@@ -44,6 +47,42 @@ export function stationPlatform(network?: Network): PlatformPlacement[] {
     ),
   ];
 }
+function stripPlatform(strip: PlatformStrip): PlatformPlacement[] {
+  if (strip.id === 'Ia' || strip.id === 'Ib') return throughPlatform(strip);
+  const count = Math.floor((strip.east - strip.west - 8) / 10);
+  const start = (strip.west + strip.east) / 2 - count * 5,
+    y = strip.y;
+  const furniture = Array.from(
+    { length: Math.floor(count / 4) },
+    (_, i) => start + 20 + i * 40,
+  );
+  return [
+    ...Array.from({ length: count }, (_, i) =>
+      placement('paved', start + 5 + i * 10, y),
+    ),
+    ...westEnd(strip, start),
+    placement('ramp', start + count * 10 + 2, y, 0, Math.PI),
+    ...furniture.map((x) => placement('lamp', x, y, 0.38)),
+    ...furniture.map((x) => placement('bench', x + 8, y, 0.38)),
+  ];
+}
+
+function throughPlatform({
+  west,
+  east,
+  y,
+}: PlatformStrip): PlatformPlacement[] {
+  return [
+    ...Array.from({ length: (east - west) / 10 }, (_, i) =>
+      placement('paved', west + 5 + 10 * i, y),
+    ),
+    placement('ramp', east + 2, y, 0, Math.PI),
+    ...[20, 60, 100, 140, 180, 220].map((x) =>
+      placement('bench', x, y, 0.38, y < 0 ? 0 : Math.PI),
+    ),
+  ];
+}
+
 function platformSegment(x: number, y: number) {
   const access = Math.abs(x - RECEPTION_CROSSING_X) < 0.001;
   return placement(access ? 'gravel-access' : 'gravel', x, y);
@@ -68,4 +107,10 @@ function placement(
   angle = 0,
 ): PlatformPlacement {
   return { kind, origin: point(x, y, z), angle };
+}
+
+function westEnd(strip: PlatformStrip, start: number) {
+  if (westhafenScenery() && strip.id === 'IIb')
+    return [5, 15, 25].map((d) => placement('paved', start - d, strip.y));
+  return [placement('ramp', start - 2, strip.y)];
 }

@@ -1,3 +1,4 @@
+import { awaitingTransfer } from './district-gate';
 import type { Consist, GameState, ServiceId } from '../shared/types';
 import { stationArrival, stationOf } from './station-arrival';
 import { inServiceHours } from './service-day';
@@ -23,6 +24,7 @@ function regularDepartAt(s: GameState, service: ServiceId, c: Consist) {
 }
 
 export function dueAtNeighbour(s: GameState, service: ServiceId, c: Consist) {
+  if (awaitingTransfer(s, c)) return false;
   const at =
     service === 'freight'
       ? freightDepartAt(s, c)

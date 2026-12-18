@@ -1,3 +1,4 @@
+import { awaitingTransfer } from './district-gate';
 import { warnOnEntry } from './route-advice';
 import type {
   Consist,
@@ -34,7 +35,7 @@ import {
   type Run,
 } from './through-run';
 export { throughLabels, throughNames, THROUGH_CONSISTS } from './through-run';
-import { locomotiveShort, replenish } from './locomotive-classes';
+import { replenish } from './locomotive-classes';
 import { trainLabel } from './train-numbers';
 import { nextSlot, recordArrival, recordDeparture } from './timetable';
 import { admitted } from './dispatching';
@@ -72,10 +73,10 @@ import {
 import { itinerary } from './station-conflicts';
 import { overtakeAwaited, overtaker } from './overtaking';
 import { chooseThroughSiding, mergedEntry } from './through-refuge';
-import { SPECIAL_LEAD, specialAnnounceAt, specialGap } from './special-trains';
+import { specialAnnounceAt, specialGap } from './special-trains';
 import { inServiceHours } from './service-day';
 import { approachHome } from './through-approach';
-import { announce } from './through-announce';
+import { announce, scheduleMessage } from './through-announce';
 import { reportSignalHalt, targetName } from './signal-report';
 import { lineArrival, lineWait } from './line-arrival';
 import { lineTrainOf } from './virtual-line';
@@ -157,18 +158,6 @@ export function configureThrough(
   emit(s, scheduleMessage(s, service, t));
 }
 
-function scheduleMessage(
-  s: GameState,
-  service: ThroughServiceId,
-  t: ThroughTraffic,
-) {
-  const name = `${throughNames[service]} mit ${locomotiveShort(s.vehicles[t.locomotiveId])}`;
-  if (!t.enabled) return `${name}: weitere Fahrten ausgesetzt.`;
-  if (service === 'special')
-    return `${name}: Sonderzüge im Mittel alle ${t.interval / 60} Betriebsminuten, Ankündigung ${SPECIAL_LEAD / 60} min vorher.`;
-  return `${name}: Takt ${t.interval / 60} Betriebsminuten.`;
-}
-
 function beginVisit(run: Run, c: Consist) {
   const { s, service, t } = run;
   admitted(s, service);
@@ -190,7 +179,9 @@ function beginVisit(run: Run, c: Consist) {
   t.nextDue =
     service === 'special'
       ? s.time + specialGap(s, t)
-      : nextSlot(t.nextDue, t.interval, s.time);
+      : s.district
+        ? t.nextDue + t.interval
+        : nextSlot(t.nextDue, t.interval, s.time);
   setPhase(run, 'approaching');
 }
 
@@ -206,6 +197,7 @@ function visitDue(run: Run, c: Consist) {
 
 function startVisit(run: Run, c: Consist) {
   const { s, service, t } = run;
+  if (awaitingTransfer(s, c)) return;
   if (!visitDue(run, c)) return;
   announce(run, c);
   const side = entrySide(s.network, service, t.direction);

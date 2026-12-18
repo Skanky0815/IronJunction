@@ -1,9 +1,4 @@
-import type {
-  GameState,
-  IndustryId,
-  LineBlockState,
-  LineTrain,
-} from '../../shared/types';
+import type { GameState, LineBlockState, LineTrain } from '../../shared/types';
 import { portalOfLine, portalPoint } from '../../simulation/portals';
 import { portalNeighbour } from '../../simulation/line-run';
 import {
@@ -37,14 +32,14 @@ export type OverviewTrain = {
   route: string;
   status: string;
   waiting: boolean;
-  fromFalkenried: number;
+  fromHome: number;
   vehicles: VehicleCard[] | null;
   deliveries: string[];
 };
 
 export type OverviewLine = {
   id: string;
-  neighbourId: IndustryId;
+  neighbourId: string;
   name: string;
   side: 'west' | 'east';
   sections: number;
@@ -66,7 +61,10 @@ function lineStatus(s: GameState, line: LineBlockState, t: LineTrain) {
   if (t.speed > STANDING || t.position < SIGNAL_REACH)
     return { waiting: false, status: `fährt in Abschnitt ${shown}/${count}` };
   if (t.direction === 'inbound' && atEnd)
-    return { waiting: true, status: 'wartet am Einfahrsignal Falkenried' };
+    return {
+      waiting: true,
+      status: `wartet am Einfahrsignal ${s.network.stations?.[0]?.name ?? 'Bahnhof'}`,
+    };
   return {
     waiting: true,
     status: `wartet am Blocksignal in Abschnitt ${shown}/${count}`,
@@ -74,13 +72,14 @@ function lineStatus(s: GameState, line: LineBlockState, t: LineTrain) {
 }
 
 function routeText(
+  home: string,
   direction: LineTrain['direction'],
   neighbour: string,
   onward: string | null,
 ) {
-  if (direction === 'outbound') return `Falkenried → ${neighbour}`;
-  const via = onward ? ` → ${onward}` : '';
-  return `${neighbour} → Falkenried${via}`;
+  if (direction === 'outbound') return `${home} → ${neighbour}`;
+  const via = onward && onward !== home ? ` → ${onward}` : '';
+  return `${neighbour} → ${home}${via}`;
 }
 
 function describe(
@@ -99,6 +98,7 @@ function describe(
     category: categoryName(c),
     direction,
     route: routeText(
+      s.network.stations?.[0]?.name ?? 'Bahnhof',
       direction,
       neighbour,
       onwardDestination(vehicles, neighbour),
@@ -108,7 +108,7 @@ function describe(
   };
 }
 
-function towardFalkenried(s: GameState, line: LineBlockState, t: LineTrain) {
+function distanceFromHome(s: GameState, line: LineBlockState, t: LineTrain) {
   const length = virtualLength(s, line.id);
   const head = Math.min(length, Math.max(0, t.position));
   return t.direction === 'inbound' ? 1 - head / length : head / length;
@@ -122,7 +122,7 @@ function overviewTrain(
   return {
     ...describe(s, line, t.consistId, t.direction),
     ...lineStatus(s, line, t),
-    fromFalkenried: towardFalkenried(s, line, t),
+    fromHome: distanceFromHome(s, line, t),
   };
 }
 
@@ -138,7 +138,7 @@ function offerTrain(
     ...describe(s, line, offer.consistId, 'inbound'),
     status: `noch nicht abgefahren: ${status}`,
     waiting: true,
-    fromFalkenried: 1,
+    fromHome: 1,
   };
 }
 
@@ -156,12 +156,10 @@ function overviewLine(s: GameState, line: LineBlockState): OverviewLine {
   const n = neighbourOf(s.network, line.id);
   const trains = line.trains
     .map((t) => overviewTrain(s, line, t))
-    .sort((a, b) => a.fromFalkenried - b.fromFalkenried);
+    .sort((a, b) => a.fromHome - b.fromHome);
   return {
     id: line.id,
-    neighbourId: portalNeighbour(
-      portalOfLine(s.network, line.id),
-    ) as IndustryId,
+    neighbourId: portalNeighbour(portalOfLine(s.network, line.id))!,
     name: n.name,
     side: sideOf(s, line),
     sections: sectionCount(s, line.id),
@@ -176,7 +174,21 @@ function virtualLine(s: GameState, line: LineBlockState) {
 }
 
 export function lineOverview(s: GameState): OverviewLine[] {
-  return s.lineBlocks
-    .filter((line) => virtualLine(s, line))
-    .map((line) => overviewLine(s, line));
+  const corridors = new Map<string, OverviewLine>();
+  for (const block of s.lineBlocks) {
+    if (!virtualLine(s, block)) continue;
+    const line = overviewLine(s, block);
+    const existing = corridors.get(line.neighbourId);
+    if (!existing) corridors.set(line.neighbourId, line);
+    else {
+      existing.trains.push(...line.trains);
+      existing.trains.sort((a, b) => a.fromHome - b.fromHome);
+      existing.offers.push(...line.offers);
+      if (
+        s.network.lines.find((l) => l.id === block.id)?.running === 'outbound'
+      )
+        existing.load = line.load;
+    }
+  }
+  return [...corridors.values()];
 }

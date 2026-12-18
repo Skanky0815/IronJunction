@@ -1,4 +1,10 @@
 export type CharacterId =
+  | 'grete-aalbers'
+  | 'hein-timm'
+  | 'lotte-wiese'
+  | 'bruno-fast'
+  | 'johann-bahr'
+  | 'minna-seidel'
   | 'fritz-kroll'
   | 'ida-lenz'
   | 'hannes-brink'
@@ -19,6 +25,15 @@ export type CharacterId =
 export type Character = { name: string; role: string };
 
 export const CHARACTERS: Record<CharacterId, Character> = {
+  'grete-aalbers': {
+    name: 'Grete Aalbers',
+    role: 'Vorarbeiterin am Fischschuppen',
+  },
+  'hein-timm': { name: 'Hein Timm', role: 'Holzplatzmeister' },
+  'lotte-wiese': { name: 'Lotte Wiese', role: 'Lagerschreiberin' },
+  'bruno-fast': { name: 'Bruno Fast', role: 'Brückenführer' },
+  'johann-bahr': { name: 'Johann Bahr', role: 'Kaimeister' },
+  'minna-seidel': { name: 'Minna Seidel', role: 'Ladehofmeisterin' },
   'otto-krueger': { name: 'Otto Krüger', role: 'Lokführer' },
   'fritz-mertens': { name: 'Fritz Mertens', role: 'Rangierer' },
   'karl-wendt': { name: 'Karl Wendt', role: 'Lokführer' },
@@ -61,7 +76,20 @@ export function driverOf(vehicleId: string): CharacterId {
   return SPARE_DRIVERS[hash % SPARE_DRIVERS.length];
 }
 
+export const HARBOUR_PEOPLE = {
+  k1: 'grete-aalbers',
+  f1: 'hein-timm',
+  f2: 'lotte-wiese',
+  k2: 'bruno-fast',
+  l1: 'johann-bahr',
+  g4: 'minna-seidel',
+} as const satisfies Record<string, CharacterId>;
+
 const SITE_PEOPLE: Record<string, CharacterId> = {
+  ...HARBOUR_PEOPLE,
+  k1a: HARBOUR_PEOPLE.k1,
+  f1a: HARBOUR_PEOPLE.f1,
+  k3: HARBOUR_PEOPLE.k2,
   kwCoal: 'fritz-kroll',
   kwRamp: 'ida-lenz',
   loading: 'hannes-brink',

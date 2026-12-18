@@ -18,6 +18,36 @@ const rest = (v: Vars, d: Dialect) => {
 
 export const CLOSING_LINES: LineTable = {
   'closing-time': {
+    'grete-aalbers': {
+      standard: (v) => `Am Fischschuppen ist Schluss.${rest(v, 'standard')}`,
+      falkenried: (v) => `Am Fischschuppen is Schluss.${rest(v, 'falkenried')}`,
+    },
+    'hein-timm': {
+      standard: (v) =>
+        `Die Bretter sind abgedeckt. Feierabend.${rest(v, 'standard')}`,
+      falkenried: (v) =>
+        `Die Bretter sind abjedeckt. Feierabend.${rest(v, 'falkenried')}`,
+    },
+    'lotte-wiese': {
+      standard: (v) => `Das Lagerbuch ist zu.${rest(v, 'standard')}`,
+      falkenried: (v) => `Dit Lagerbuch is zu.${rest(v, 'falkenried')}`,
+    },
+    'bruno-fast': {
+      standard: (v) =>
+        `Ich stelle die Verladebrücken ab.${rest(v, 'standard')}`,
+      falkenried: (v) =>
+        `Ick stell die Verladebrücken ab.${rest(v, 'falkenried')}`,
+    },
+    'johann-bahr': {
+      standard: (v) => `Am Kai ruhen die Kräne.${rest(v, 'standard')}`,
+      falkenried: (v) => `Am Kai ruhen die Kräne.${rest(v, 'falkenried')}`,
+    },
+    'minna-seidel': {
+      standard: (v) =>
+        `Für heute schließe ich die Tore am Ladehof.${rest(v, 'standard')}`,
+      falkenried: (v) =>
+        `Für heute mach ick die Tore am Ladehof zu.${rest(v, 'falkenried')}`,
+    },
     'willi-boettcher': {
       standard: (v) => `Hier ist für heute Schluss.${rest(v, 'standard')}`,
       falkenried: (v) => `Hier is für heute Schluss.${rest(v, 'falkenried')}`,

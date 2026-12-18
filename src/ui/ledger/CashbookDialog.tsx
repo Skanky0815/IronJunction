@@ -17,12 +17,31 @@ const tabs = [
   ['coal', 'Kohle'],
 ] as const;
 
+function availableTabs(state: AppCtx['state']) {
+  const sites = state.economy.industries;
+  return tabs.filter(([key]) => {
+    if (key === 'coal') return sites.some((site) => site.id === 'bw');
+    if (key === 'purchase')
+      return (
+        state.westhafenRuns?.some((r) => r.service === 'goods') ||
+        sites.some((site) => site.id === 'lindenau')
+      );
+    return true;
+  });
+}
+
 export function CashbookPanel({ ctx }: { ctx: AppCtx }) {
   const [tab, setTab] = useState<CashbookTab>('journal');
   const { state, command } = ctx;
+  const available = availableTabs(state);
   return (
     <div className="cashbook">
-      <Tabs label="Kassenbuch" items={tabs} value={tab} onChange={setTab} />
+      <Tabs
+        label="Kassenbuch"
+        items={available}
+        value={tab}
+        onChange={setTab}
+      />
       {tab === 'journal' && <LedgerJournal state={state} />}
       {tab === 'overview' && <LedgerOverview state={state} />}
       {tab === 'vehicles' && <FleetCosts state={state} />}

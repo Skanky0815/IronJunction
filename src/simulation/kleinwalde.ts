@@ -44,6 +44,36 @@ function tracks() {
   ]);
 }
 
+function kleinwaldeStation(): import('../shared/types').Station {
+  return {
+    id: 'kw',
+    name: 'Kleinwalde',
+    trackIds: ['platform', 'line'],
+    freightTrackIds: [],
+    navigation: {
+      timetable: 'guide',
+      guide: {
+        arrival: 8 * 3600 + 180,
+        departure: 8 * 3600 + 1800,
+        track: '1 · Bahnsteig',
+        from: 'Lindenau',
+        inbound: 'PmG',
+        outbound: 'T 11',
+        tutorial: 'P',
+        note: 'Personenzug mit Güterwagen · Die Abfahrt richtet sich nach dem Ende der Rangierarbeit und der Freigabe am Signal P.',
+        area: 'kleinwalde-timetable',
+      },
+      sections: [],
+      firstIndustry: 'kwRamp',
+      jumps: [
+        { id: 'Va', label: 'Vorsignal Va' },
+        { id: 'cutting', label: 'Einschnitt' },
+        { id: 'Kwf', label: 'Stellwerk Kwf' },
+      ],
+    },
+  };
+}
+
 // prettier-ignore
 function station(n: Network) {
   n.switches = [
@@ -52,7 +82,7 @@ function station(n: Network) {
     { id: 'W3', hand: true, nodeId: 'east', stem: 'head', branches: ['platform','loop'], active: 'platform' },
   ];
   n.interlockings = [{ id: 'Kwf', name: 'Kleinwalde', point: { x: 180, y: -9 }, switchIds: ['W1'] }];
-  n.stations = [{ id: 'kw', name: 'Kleinwalde', trackIds: ['platform','line'], freightTrackIds: [] }];
+  n.stations = [kleinwaldeStation()];
   const length = n.edges.line.geometry.length;
   n.signals = [
     { ...signal('A','line',length-95,1), enabled:true },

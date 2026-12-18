@@ -1,5 +1,5 @@
 import { journeyMarkerRadius } from './map-markers';
-import { sample } from '../simulation/geometry';
+import { railPoint as sample } from './track-projection';
 import { journeyTargetForSelection } from '../simulation/journey-target';
 import type { FrameDraw } from './world-view-overlays';
 

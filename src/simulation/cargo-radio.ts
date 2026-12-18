@@ -95,9 +95,9 @@ export function reportCargo(s: GameState, finished: CargoOrder[]) {
   const reported: CargoOrder[] = [];
   for (const o of finished) {
     if (o.site === 'mine' || reported.some((r) => sameJob(r, o))) continue;
-    const job = (o.operation === 'unload' ? finished : s.orders).filter((x) =>
-      sameJob(x, o),
-    );
+    const job = (
+      o.operation === 'unload' || o.to === 'g4' ? finished : s.orders
+    ).filter((x) => sameJob(x, o));
     if (o.operation === 'load' && job.some((x) => x.phase === 'working'))
       continue;
     reported.push(o);

@@ -23,6 +23,12 @@ export function currentScene(): RegionalScene {
       kind: tutorialActive() ? 'Tutorial' : 'Endbahnhof',
       region: 'preussen',
     };
+  if (requestedTestLevel() === 'westhafen')
+    return {
+      name: 'Westhafen',
+      kind: 'Personenbahnhof und Hafenbahn',
+      region: 'preussen',
+    };
   const level = __TEST_LEVELS__ ? requestedTestLevel() : null;
   const title = level && testLevelTitle(level);
   return title ? { ...title, region: FALKENRIED.region } : FALKENRIED;

@@ -53,12 +53,15 @@ export function buildProfiles(
   routes: SlipRoute[],
   tongues: TongueSpec[],
   guides: Guides,
+  ends: Partial<Record<RouteId, number>> = {},
 ): Profile[] {
   const zones = tongues.map(tongueZone),
     cuts = flangeBands(routes);
   return [
     ...routes.flatMap((r) =>
-      ([1, -1] as Side[]).flatMap((side) => railProfiles(r, side, zones, cuts)),
+      ([1, -1] as Side[]).flatMap((side) =>
+        railProfiles(r, side, zones, cuts, ends[r.id] ?? Infinity),
+      ),
     ),
     ...guides.check.flatMap((band) => bandProfiles(band, 'check', cuts)),
     ...guides.wing.flatMap((band) => bandProfiles(band, 'wing', cuts)),
@@ -89,18 +92,24 @@ function railProfiles(
   side: Side,
   zones: Zone[],
   cuts: Band[],
+  end: number,
 ) {
-  return freeRanges(route, side, zones).flatMap(([from, to]) =>
+  return freeRanges(route, side, zones, end).flatMap(([from, to]) =>
     bandProfiles(headBand(route, side, from, to), 'rail', cuts, side),
   );
 }
 
-function freeRanges(route: SlipRoute, side: Side, zones: Zone[]): Interval[] {
+function freeRanges(
+  route: SlipRoute,
+  side: Side,
+  zones: Zone[],
+  end: number,
+): Interval[] {
   return zones
     .filter((z) => z.route === route.id && z.side === side)
     .reduce<Interval[]>(
       (ranges, z) => subtract(ranges, [z.from, z.to]),
-      [[route.start, route.start + route.length]],
+      [[route.start, Math.min(end, route.start + route.length)]],
     );
 }
 
@@ -164,10 +173,17 @@ function stationIntervals(band: Band, s: number, cuts: Band[]): Interval[] {
     .filter(([lo, hi]) => hi - lo > 0.02);
 }
 
-function checkRails(routes: SlipRoute[]): Band[] {
+export function diamondProfiles(routes: SlipRoute[], angle: number) {
+  const d = HALF_GAUGE / Math.tan(angle / 2);
+  return buildProfiles(routes, [], {
+    check: checkRails(routes, d),
+    wing: wingRails(routes, d),
+  });
+}
+
+function checkRails(routes: SlipRoute[], d = FROG_DISTANCE): Band[] {
   const A = routeById(routes, 'A'),
     B = routeById(routes, 'B'),
-    d = FROG_DISTANCE,
     r = CHECK.reach;
   return [
     guideBand(A, 1, -d - r, -d + r),
@@ -177,10 +193,9 @@ function checkRails(routes: SlipRoute[]): Band[] {
   ];
 }
 
-function wingRails(routes: SlipRoute[]): Band[] {
+function wingRails(routes: SlipRoute[], d = FROG_DISTANCE): Band[] {
   const A = routeById(routes, 'A'),
     B = routeById(routes, 'B'),
-    d = FROG_DISTANCE,
     { nose, throat } = WING;
   return [
     guideBand(A, -1, -d - nose, -d + throat),

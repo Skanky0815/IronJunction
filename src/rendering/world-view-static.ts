@@ -1,11 +1,12 @@
 import { drawKleinwalde } from './kleinwalde';
+import { groundLevel } from '../simulation/track-height';
 import { withDetail } from './modular/shape-detail';
 import { GOODS_SHED_TRACK } from '../simulation/world-goods-shed';
 import { addLightPools } from './world-view-light-pools';
 import { drawTownStreet } from './world-view-town-street';
 import { timed } from './build-profile';
 import { ZONE_MARKER_SITES } from './zone-markers';
-import { loadingZone } from '../simulation/loading-zones';
+import { loadingZone, hasLoadingSite } from '../simulation/loading-zones';
 import { drawTrackAreas } from './world-view-track-areas';
 import { TRACK_AREA_COLORS } from './track-area-colors';
 import type { LoadingSite } from '../shared/types';
@@ -31,12 +32,18 @@ import { prepareTerrain } from './terrain/map-terrain';
 import { drawPathCrossings } from './world-view-path-crossings';
 import { sceneryEnabled } from './scene-mode';
 import { drawDepotBuildings } from './world-view-depot';
+import { drawWesthafen } from './world-view-westhafen';
+import { drawGroundLevels, drawHarbour } from './world-view-harbour';
 import { drawSignalSockets } from './world-view-signal-sockets';
 import { gpuLift, gpuScope } from './gpu/gpu-routing';
 import { BED_TOP } from './track-style';
 import type { WorldContext } from './world-view-types';
 import { requestedTestLevel } from '../test-levels/requested';
-import { hasQuarry, hasStation } from './world-view-facilities';
+import {
+  hasPlatformStrips,
+  hasQuarry,
+  hasStation,
+} from './world-view-facilities';
 
 export async function drawStaticLayout(
   ctx: WorldContext,
@@ -126,8 +133,10 @@ function* timedSteps(name: string, steps: Generator<void>) {
 }
 
 function drawLevelLayout(ctx: WorldContext) {
-  if (ctx.network.edges.standby)
-    withDetail('building', () => drawDepotBuildings(ctx));
+  withDetail('building', () => drawDepotBuildings(ctx));
+  drawGroundLevels(ctx);
+  withDetail('building', () => drawHarbour(ctx));
+  withDetail('building', () => drawWesthafen(ctx));
   drawTownStreet(ctx);
   const runs = drawWorldWireRoutes(ctx);
   withDetail('building', () => drawFacilities(ctx));
@@ -161,7 +170,7 @@ function drawInterlockingBuildings(ctx: WorldContext) {
 
 function drawLoadingZones(ctx: WorldContext) {
   for (const id of ZONE_MARKER_SITES)
-    if (ctx.network.edges[id]) drawLoadingZone(ctx, id);
+    if (hasLoadingSite(ctx.network, id)) drawLoadingZone(ctx, id);
 }
 function drawLoadingZone({ layers, network }: WorldContext, id: LoadingSite) {
   const terrain = layers.zones,
@@ -207,7 +216,8 @@ function drawPlatform(ctx: WorldContext) {
     layer,
     ctx.layers.world.getChildIndex(ctx.layers.rails) + 1,
   );
-  gpuLift(BED_TOP, () =>
+  const base = BED_TOP + platformBase(ctx);
+  gpuLift(base, () =>
     addStationPlatform(
       layer,
       placements.filter((p) => p.kind !== 'crossing'),
@@ -218,16 +228,22 @@ function drawPlatform(ctx: WorldContext) {
     ctx,
     placements
       .filter((p) => p.kind === 'lamp')
-      .map((p) => ({ ...p.origin, z: BED_TOP + p.origin.z })),
+      .map((p) => ({ ...p.origin, z: base + p.origin.z })),
     'electric',
   );
   ctx.element.dataset.platformObjects = String(placements.length);
-  withDetail('building', () => drawReceptionBuilding(ctx));
+  if (!hasPlatformStrips(ctx.network))
+    withDetail('building', () => drawReceptionBuilding(ctx));
+}
+
+function platformBase(ctx: WorldContext) {
+  const first = stationPlatform(ctx.network)[0]?.origin;
+  return first ? groundLevel(ctx.network, first) : 0;
 }
 
 function drawPlatformCrossings(ctx: WorldContext) {
   const layer = new Container();
-  gpuLift(BED_TOP, () =>
+  gpuLift(BED_TOP + platformBase(ctx), () =>
     addStationPlatform(
       layer,
       stationPlatform(ctx.network).filter((p) => p.kind === 'crossing'),

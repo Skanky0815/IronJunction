@@ -25,9 +25,14 @@ export function useDayEndAutosave(ctx: AppCtx) {
     last.current = time;
     if (!isDayStartJump(before, time)) return;
     if (typeof indexedDB === 'undefined') return;
-    if (requestedTestLevel()) return;
-    saveGame(ctx.state, ctx.controls.current?.pose() ?? null)
+    if (requestedTestLevel() && !ctx.state.district) return;
+    const snapshot =
+      ctx.state.district && ctx.checkpoint
+        ? ctx.checkpoint()
+        : Promise.resolve(ctx.state);
+    snapshot
+      .then((state) => saveGame(state, ctx.controls.current?.pose() ?? null))
       .then(() => notify('Neuer Tag: Spielstand automatisch gespeichert.'))
       .catch((e) => notify(`Automatisches Speichern fehlgeschlagen: ${e}`));
-  }, [time, ctx.state, ctx.controls, notify]);
+  }, [time, ctx.state, ctx.controls, ctx.checkpoint, notify]);
 }

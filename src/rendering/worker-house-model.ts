@@ -1,4 +1,6 @@
 import { ruralHouse } from './village-farm';
+import { pastureObject } from './village-livestock';
+import { barnParts } from './village-barn';
 import { workerEstateParts } from './worker-estate-model';
 import { villageShopParts } from './village-shop';
 import { villageInnParts } from './village-inn';
@@ -40,6 +42,13 @@ function villageBuilding(variant: WorkerHouseVariant): Part[] | null {
   if (variant === 'grocer' || variant === 'post')
     return villageShopParts(variant);
   if (variant === 'inn') return villageInnParts();
+  if (
+    variant === 'pasture-cow' ||
+    variant === 'pasture-horse' ||
+    variant === 'haystack'
+  )
+    return [pastureObject(variant)];
+  if (variant === 'barn') return barnParts();
   if (variant === 'smithy') return smithyParts();
   if (variant === 'firehouse') return firehouseParts();
   if (variant === 'pond') return pondParts();

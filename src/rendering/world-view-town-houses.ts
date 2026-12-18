@@ -11,35 +11,39 @@ export type TownHouseSite = {
   angle: number;
   sign?: string;
 };
-export function drawTownHouses(ctx: WorldContext, sites: TownHouseSite[]) {
-  const steps = townHouseSteps(ctx, sites);
+export function drawTownHouses(
+  ctx: WorldContext,
+  sites: TownHouseSite[],
+  elevation = 0,
+) {
+  const steps = townHouseSteps(ctx, sites, elevation);
   let next = steps.next();
   while (!next.done) next = steps.next();
   return next.value;
 }
-export function* townHouseSteps(ctx: WorldContext, sites: TownHouseSite[]) {
+export function* townHouseSteps(
+  ctx: WorldContext,
+  sites: TownHouseSite[],
+  elevation = 0,
+) {
   const materials = townMaterials(ctx);
   const templates = new Map<string, ReturnType<typeof townTemplate>>();
-  let vertices = 0,
-    bytes = 0,
-    ms = 0;
+  const stats = { vertices: 0, bytes: 0, ms: 0 };
   for (const site of sites) {
     const start = performance.now();
     let template = templates.get(site.key);
     if (!template) {
-      template = townTemplate(site.key, materials);
+      template = townTemplate(site.key, materials, elevation);
       templates.set(site.key, template);
-      vertices += template.vertices;
-      bytes += template.create.bytes;
+      stats.vertices += template.vertices;
+      stats.bytes += template.create.bytes;
     }
     placeHouse(ctx, site, template);
-    ms += performance.now() - start;
+    stats.ms += performance.now() - start;
     yield;
   }
   return {
-    ms,
-    vertices,
-    bytes,
+    ...stats,
     templates: templates.size,
     houses: sites.length,
   };
@@ -60,9 +64,14 @@ function placeHouse(
   );
   ctx.layers.scenery.addChild(model.root);
 }
-function townTemplate(key: string, materials: WorldContext['artwork']['coal']) {
-  const parts = placedTownHouseParts(key),
-    faces = withDetail('building', () => townHouseFaces(parts));
+function townTemplate(
+  key: string,
+  materials: WorldContext['artwork']['coal'],
+  elevation: number,
+) {
+  const parts = placedTownHouseParts(key);
+  if (elevation) for (const part of parts) part.position.z += elevation;
+  const faces = withDetail('building', () => townHouseFaces(parts));
   return {
     parts,
     vertices: faces.reduce((sum, face) => sum + face.points.length, 0),

@@ -85,6 +85,7 @@ export function deriveSelection(state: GameState, selection: Selection) {
 export type SelectionInfo = ReturnType<typeof deriveSelection>;
 
 export type AppCtx = {
+  checkpoint?: () => Promise<GameState>;
   state: GameState;
   command: (c: Command) => void;
   controls: { current: MapControls | null };

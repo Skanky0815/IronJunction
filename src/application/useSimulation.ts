@@ -1,5 +1,6 @@
+import type { StationKey } from '../shared/district';
 import { useEffect, useRef, useState } from 'react';
-import { restoreWorker } from './worker-restore';
+import { checkpoint, restoreWorker } from './worker-restore';
 import { requestedTestLevel, tutorialActive } from '../test-levels/requested';
 import type {
   Command,
@@ -17,12 +18,24 @@ function startWorker(
   );
   w.onmessage = (e: MessageEvent<WorkerResponse>) => {
     if (e.data.type !== 'snapshot') return onError(e.data.message);
+    if ((e.data.requestId ?? 0) < 0) return;
+    const key = e.data.state.district?.station;
+    if (key && (requestedTestLevel() ?? 'falkenried') !== key) stationUrl(key);
     onState(e.data.state);
     w.postMessage({ type: 'ack' } satisfies WorkerRequest);
   };
   w.onerror = () =>
     onError('Simulation konnte nicht gestartet werden. Bitte Seite neu laden.');
   return w;
+}
+function stationUrl(key: StationKey) {
+  const url = new URL(location.href);
+  url.searchParams.delete('menue');
+  if (key === 'falkenried') {
+    url.searchParams.delete('station');
+    url.searchParams.set('menue', 'netz');
+  } else url.searchParams.set('station', key);
+  history.replaceState(null, '', url);
 }
 export function useSimulation() {
   const [state, setState] = useState<GameState | null>(null),
@@ -51,6 +64,7 @@ export function useSimulation() {
     state,
     error,
     command: (command: Command) => send({ type: 'command', command }),
+    checkpoint: () => checkpoint(worker.current),
     restore: (state: GameState) => restoreWorker(worker.current, state),
   };
 }

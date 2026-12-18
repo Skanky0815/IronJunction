@@ -9,7 +9,7 @@ import { cargoBusy, inZone } from './cargo';
 import { stopped } from './engine-guards';
 import { automaticConsist } from './freight';
 import { industry, siteLabel } from './industries';
-import { loadingZone } from './loading-zones';
+import { loadingZone, loadingSections } from './loading-zones';
 import { ownVehicle } from './prices';
 import { quarrySite } from './quarry-site';
 import {
@@ -126,6 +126,26 @@ function deliveryPoint(s: GameState, train: Consist, orders: CargoOrder[]) {
 }
 
 function delivery(
+  s: GameState,
+  train: Consist,
+  orders: CargoOrder[],
+): ShuntStep[] | null {
+  const sections = loadingSections(orders[0].site).filter(
+    (id) => s.network.edges[id],
+  );
+  if (sections.length === 1) return sectionDelivery(s, train, orders);
+  const at = occupancy(s).find(
+    (p) => p.vehicleId === orders[0].vehicleId,
+  )?.edgeId;
+  if (sections[1] && sections[1] === at) sections.reverse();
+  for (const section of sections) {
+    const group = orders.map((o) => ({ ...o, site: section }));
+    const result = sectionDelivery(s, train, group);
+    if (result) return result;
+  }
+  return null;
+}
+function sectionDelivery(
   s: GameState,
   train: Consist,
   orders: CargoOrder[],

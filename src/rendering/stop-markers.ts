@@ -1,3 +1,4 @@
+import { heightAt } from '../simulation/track-height';
 import { gpuLift } from './gpu/gpu-routing';
 import { BED_TOP, RAIL_LEVEL } from './track-style';
 import { TRACK_BED_WIDTH } from './track-style';
@@ -25,6 +26,7 @@ export function stopMarkerPlacement(network: Network, marker: StopMarker) {
       ? axis
       : offsetSample(geometry, distance, (TRACK_BED_WIDTH / 2) * direction);
   return {
+    height: heightAt(geometry, distance),
     id: marker.id,
     kind: (buffer ? 'halt' : marker.kind) as BoardKind,
     ground: { x: ground.x, y: ground.y },
@@ -82,13 +84,15 @@ export function createStopMarkerObject(
   if (placement.buffer) {
     const yaw =
       placement.trackAngle + ((placement.facing ? 1 : -1) * Math.PI) / 2;
-    const buffer = gpuLift(RAIL_LEVEL, () => createBufferStop(yaw, materials));
+    const buffer = gpuLift(RAIL_LEVEL + placement.height, () =>
+      createBufferStop(yaw, materials),
+    );
     buffer.label = placement.id;
     buffer.position.set(placement.ground.x, placement.ground.y);
     return buffer;
   }
   const object = new Container();
-  const board = gpuLift(BED_TOP, () =>
+  const board = gpuLift(BED_TOP + placement.height, () =>
     createStaticBoard(
       placement.kind,
       placement.yaw,

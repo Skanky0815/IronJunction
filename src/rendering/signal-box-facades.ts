@@ -26,7 +26,7 @@ function longFacade(d: SignalBoxLayout, yaw: number, side: number): Part[] {
       yaw,
       timberFrame(d.upperWidth, d.bays, false),
     ),
-    ...lowerFacade(d, yaw, side),
+    ...(d.bridge ? [] : lowerFacade(d, yaw, side)),
     nameBoard(d, yaw, side),
   ];
 }
@@ -77,24 +77,28 @@ function endFacade(d: SignalBoxLayout, side: number): Part[] {
   return [
     opening(
       `end-glass-${side}`,
-      point(x, side > 0 ? 1.1 : 0),
+      point(x, side > 0 && !d.bridge ? 1.1 : 0),
       yaw,
       buildingWindow(1.1, 1.32, 3.65, 'litGlass'),
     ),
-    ...(side > 0 ? [upperDoor(x, yaw)] : []),
+    ...(side > 0 && !d.bridge ? [upperDoor(x, yaw)] : []),
     opening(
       `end-frame-${side}`,
       point(x, 0),
       yaw,
-      timberFrame(d.upperDepth, side > 0 ? 2 : 3),
+      timberFrame(d.upperDepth, side > 0 && !d.bridge ? 2 : 3),
     ),
-    opening(
-      `end-lower-${side}`,
-      point(side * (d.width / 2 + 0.01), 0),
-      yaw,
-      buildingWindow(0.88, 1.12, 0.72, 'litGlass'),
-    ),
-    ...(side > 0 ? [lowerSteps(d)] : []),
+    ...(d.bridge
+      ? []
+      : [
+          opening(
+            `end-lower-${side}`,
+            point(side * (d.width / 2 + 0.01), 0),
+            yaw,
+            buildingWindow(0.88, 1.12, 0.72, 'litGlass'),
+          ),
+          ...(side > 0 ? [lowerSteps(d)] : []),
+        ]),
   ];
 }
 

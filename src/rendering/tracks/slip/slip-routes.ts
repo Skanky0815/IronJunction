@@ -28,16 +28,24 @@ export type SlipRoute = {
   frame: (p: Point) => Frame;
 };
 
-function lineRoute(id: RouteId, angle: number): SlipRoute {
+export function lineRoute(
+  id: RouteId,
+  angle: number,
+  reach = SLIP.reach,
+  y = 0,
+): SlipRoute {
   const c = Math.cos(angle),
     s = Math.sin(angle);
   return {
     id,
-    length: SLIP.reach * 2,
-    start: -SLIP.reach,
-    point: (d) => ({ x: d * c, y: d * s }),
+    length: reach * 2,
+    start: -reach,
+    point: (d) => ({ x: d * c, y: y + d * s }),
     heading: () => angle,
-    frame: (p) => ({ s: p.x * c + p.y * s, offset: -p.x * s + p.y * c }),
+    frame: (p) => ({
+      s: p.x * c + (p.y - y) * s,
+      offset: -p.x * s + (p.y - y) * c,
+    }),
   };
 }
 

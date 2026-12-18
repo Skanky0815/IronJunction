@@ -1,20 +1,20 @@
+import { groundLevel } from '../simulation/track-height';
+import { crossingPoint, lanternBase, liftPoint } from './track-projection';
+import { hideCrossingBadge } from './tracks/slip/scissors';
 import type { CameraView } from './world-view-types';
 import { leverMarkerRadius } from './map-markers';
-import {
-  switchLanternPlacement,
-  switchLanternHead,
-} from './switch-lantern-placement';
+import { switchLanternHead } from './switch-lantern-placement';
 import type { Graphics } from './scene';
 import { interlockingBuildingBounds } from './interlocking-building-placement';
 import type { GameState, Point } from '../shared/types';
 import type { RouteOption } from '../simulation/detected-routes';
-import { sample } from '../simulation/geometry';
+import { railPoint as sample } from './track-projection';
 import { trackBlocks } from '../simulation/blocks';
 import { crossingLockReason, switchLockReason } from '../simulation/signalling';
 import { occupancy } from '../simulation/track';
 import { drawBlocks } from './blocks';
 import { signalHeadPoint } from './signals';
-import { curve } from './tracks/trackwork';
+import type { TrackGeometry } from '../shared/types';
 import { drawWireRuns } from './wires';
 import type { wireRuns } from './wires';
 import type { WorldViewProps } from './world-view-types';
@@ -42,10 +42,25 @@ export function drawTrackOverlays(frame: FrameDraw) {
     drawLeverHighlight(frame, hoveredLever);
   drawCrossingIndicators(frame);
   if (selection?.kind === 'track')
-    curve(g, s.network.edges[selection.id].geometry, 15, 0xe6bc62, 0.45);
+    highlight(g, s.network.edges[selection.id].geometry, frame.scale);
   element.dataset.hoveredRoute = props.hoveredRoute?.id ?? '';
   if (props.showRoutes && props.hoveredRoute && interlockingSelected)
     drawRoutePath(frame, props.hoveredRoute);
+}
+
+function highlight(g: Graphics, geometry: TrackGeometry, scale: number) {
+  const first = sample(geometry, 0);
+  g.moveTo(first.x, first.y);
+  for (let d = 2; d < geometry.length; d += 2) {
+    const p = sample(geometry, d);
+    g.lineTo(p.x, p.y);
+  }
+  const end = sample(geometry, geometry.length);
+  g.lineTo(end.x, end.y).stroke({
+    width: Math.min(3, 14 / scale),
+    color: 0xe6bc62,
+    alpha: 0.45,
+  });
 }
 
 function drawBlockOverlays(
@@ -104,22 +119,24 @@ function drawLeverHighlight(
 function drawCrossingIndicators({ g, s, props }: FrameDraw) {
   for (const c of s.network.crossings) {
     if (c.slip) continue;
+    const point = crossingPoint(s.network, c);
     const locked = !!crossingLockReason(s, c.id),
       selected =
         props.selection?.kind === 'crossing' && props.selection.id === c.id;
-    g.circle(c.point.x, c.point.y - 12, 3.8)
+    if (locked || selected)
+      g.circle(point.x, point.y, 6).stroke({ color: 0xe9c575, width: 0.6 });
+    if (hideCrossingBadge(c)) continue;
+    g.circle(point.x, point.y - 12, 3.8)
       .fill(0xf4f0dc)
       .stroke({
         color: selected ? 0xd2a443 : locked ? 0xb78a45 : 0x546d58,
         width: 0.7,
       });
-    g.moveTo(c.point.x - 1.6, c.point.y - 13.6)
-      .lineTo(c.point.x + 1.6, c.point.y - 10.4)
-      .moveTo(c.point.x - 1.6, c.point.y - 10.4)
-      .lineTo(c.point.x + 1.6, c.point.y - 13.6)
+    g.moveTo(point.x - 1.6, point.y - 13.6)
+      .lineTo(point.x + 1.6, point.y - 10.4)
+      .moveTo(point.x - 1.6, point.y - 10.4)
+      .lineTo(point.x + 1.6, point.y - 13.6)
       .stroke({ color: 0x67785d, width: 0.5 });
-    if (locked || selected)
-      g.circle(c.point.x, c.point.y, 6).stroke({ color: 0xe9c575, width: 0.6 });
   }
 }
 
@@ -171,8 +188,12 @@ export function drawInterlockingFrame({ g, s, props, scale }: FrameDraw) {
     return 0;
   const box = s.network.interlockings.find((b) => b.id === selection.id);
   if (!box) return 0;
-  const b = interlockingBuildingBounds(box);
-  if (!b) return 0;
+  const bounds = interlockingBuildingBounds(box);
+  if (!bounds) return 0;
+  const b = {
+    ...bounds,
+    ...liftPoint(bounds, groundLevel(s.network, box.point)),
+  };
   const pad = Math.min(0.35, 1.5 / scale);
   g.roundRect(
     b.x - pad,
@@ -199,7 +220,7 @@ export function drawOccupancyDebug({ g, s }: FrameDraw) {
 
 export function drawSwitchIndicators({ g, s }: Pick<FrameDraw, 'g' | 's'>) {
   for (const sw of s.network.switches) {
-    const p = switchLanternPlacement(s.network, sw).ground;
+    const p = lanternBase(s.network, sw);
     if (switchLockReason(s, sw.id))
       g.circle(p.x + 0.3, p.y - 0.35, 0.08).fill(0xc29d52);
   }

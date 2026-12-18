@@ -45,6 +45,7 @@ import { Graphics, Application, Container, Text } from '../rendering/scene';
 import { ModelLayer } from '../rendering/model-layer';
 import type { LabAsset, LabState } from './asset-lab-state';
 import { coalSetup, LABELS, localTarget } from './asset-lab-state';
+import { PLATFORM_CRANE_REACH } from '../simulation/water-cranes';
 import { craneTimeline } from '../rendering/water-crane-state';
 import type { CraneFrame } from '../rendering/water-crane-state';
 import {
@@ -73,7 +74,9 @@ export type LabView = {
   platformMaterials: MaterialPalette;
 };
 export function labCraneFrame(a: LabAsset, state: LabState): CraneFrame {
+  const reach = a.kind === 'platformCrane' ? PLATFORM_CRANE_REACH : CRANE_REACH;
   const rest: CraneFrame = {
+    reach,
     phase: 'rest',
     angle: a.angle,
     engagement: 0,
@@ -86,7 +89,7 @@ export function labCraneFrame(a: LabAsset, state: LabState): CraneFrame {
   if (!cars[0]) return { ...rest, phase: 'unreachable' };
   const target = localTarget(a, cars[0]);
   if (!target) return { ...rest, phase: 'unreachable' };
-  if (Math.abs(Math.hypot(target.x, target.y) - CRANE_REACH) > 0.6)
+  if (Math.abs(Math.hypot(target.x, target.y) - reach) > 0.6)
     return { ...rest, phase: 'unreachable' };
   return {
     ...craneTimeline(
@@ -95,6 +98,7 @@ export function labCraneFrame(a: LabAsset, state: LabState): CraneFrame {
       target,
       preview.swingDirection,
     ),
+    reach,
     trackAngle: 0,
   };
 }

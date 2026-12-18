@@ -1,5 +1,6 @@
 import { KLEINWALDE_SPAN, kleinwaldeCenter } from './kleinwalde-camera';
 import type { Network, TrackGeometry } from '../shared/types';
+import { westhafenScenery, WESTHAFEN_NORTH } from './westhafen-sites';
 import type { CameraView } from './world-view-types';
 import { centerOn, toWorld } from './camera-transform';
 import { hiddenLimits, portalEnds, sceneBox, siteBox } from './camera-scene';
@@ -27,6 +28,13 @@ export function cameraBounds(network: Network): CameraBounds {
   if (bounds.lockX && !bounds.lockY) {
     bounds.minY += SITE_MARGIN - SIDE_MARGIN;
     bounds.maxY -= SITE_MARGIN - SIDE_MARGIN;
+  }
+  if (network.quay && westhafenScenery()) {
+    bounds.minY = Math.min(bounds.minY, WESTHAFEN_NORTH);
+    bounds.maxY = Math.max(
+      bounds.maxY,
+      network.quay.start.y + network.quay.length + 340,
+    );
   }
   cache.set(network, bounds);
   return bounds;

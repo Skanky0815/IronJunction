@@ -304,6 +304,7 @@
   position: absolute;
   bottom: 25px;
   left: 410px;
+  flex-wrap: wrap;
   right: 70px;
   display: flex;
   justify-content: center;
@@ -331,6 +332,7 @@
     left: 16px;
     right: 16px;
     justify-content: flex-start;
+    flex-wrap: nowrap;
     overflow-x: auto;
     pointer-events: auto;
   }

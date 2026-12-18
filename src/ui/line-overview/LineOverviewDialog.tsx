@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import type { IndustryId } from '../../shared/types';
 import { Dialog } from '../common/Dialog';
 import type { AppCtx } from '../app/derive';
 import {
@@ -27,8 +26,8 @@ function Legend() {
 function Hint() {
   return (
     <p className="line-detail-hint">
-      Zug überfahren, antippen oder mit Tab wählen für Zugnummer, Gattung, Ziel
-      und Verband; Bahnhof anklicken für Gleise, Lager und Übergabe.
+      Wähle einen Zug für Details zu Laufweg und Wagen. Klicke einen Bahnhof an,
+      um den Verkehr und verfügbare Lagerbestände zu sehen.
     </p>
   );
 }
@@ -37,7 +36,7 @@ function Detail(props: {
   ctx: AppCtx;
   lines: OverviewLine[];
   train: string | null;
-  station: IndustryId | null;
+  station: string | null;
 }) {
   const { ctx, lines } = props;
   const trains = lines.flatMap((l) => [...l.trains, ...l.offers]);
@@ -84,7 +83,11 @@ export function LineOverviewDialog({ ctx }: { ctx: AppCtx }) {
       className="service-dialog line-overview-dialog"
       onClose={() => panels.setServiceDialog(null)}
     >
-      <LineOverviewMap lines={lines} focus={focus} />
+      <LineOverviewMap
+        home={ctx.state.network.stations?.[0]?.name ?? 'Bahnhof'}
+        lines={lines}
+        focus={focus}
+      />
       <Legend />
       <section className="line-detail" aria-label="Details" aria-live="polite">
         <Detail ctx={ctx} lines={lines} train={train} station={focus.station} />

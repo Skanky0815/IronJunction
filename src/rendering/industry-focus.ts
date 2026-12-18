@@ -1,3 +1,9 @@
+import { sample } from '../simulation/geometry';
+import { loadingZone } from '../simulation/loading-zones';
+import {
+  HARBOUR_SITES,
+  harbourNetwork,
+} from '../simulation/westhafen-industries';
 import type { IndustryId, Network, Point } from '../shared/types';
 import { coalCraneSites } from '../simulation/coal-sites';
 import { INDUSTRIES } from '../simulation/industries';
@@ -8,6 +14,12 @@ export function industryFocusPoint(
   network: Network,
   id: IndustryId,
 ): Point | null {
+  if (harbourNetwork(network)) {
+    const site = HARBOUR_SITES.find((x) => x === id);
+    if (!site) return null;
+    const zone = loadingZone(network, site);
+    return sample(network.edges[site].geometry, (zone.low + zone.high) / 2);
+  }
   if (network.edges.kwRamp) {
     const area = KLEINWALDE_AREAS.find((a) => a.id === id);
     return area ? { x: area.x + area.w / 2, y: area.y + area.h / 2 } : null;

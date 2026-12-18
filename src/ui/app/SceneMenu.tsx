@@ -28,9 +28,11 @@ export function openScene(level: string) {
   const params = new URLSearchParams(window.location.search);
   params.delete('station');
   params.delete('tutorial');
-  if (level && level !== 'kleinwalde') params.set('testebene', level);
+  if (level && level !== 'kleinwalde' && level !== 'westhafen')
+    params.set('testebene', level);
   else params.delete('testebene');
-  if (level === 'kleinwalde') params.set('station', level);
+  if (level === 'kleinwalde' || level === 'westhafen')
+    params.set('station', level);
   const query = params.toString();
   window.location.assign(`spiel.html${query ? `?${query}` : ''}`);
 }
@@ -116,6 +118,7 @@ function SceneList({ entries }: { entries: SceneEntry[] }) {
   return (
     <ul className="scene-menu-list" aria-label="Szenen">
       <SceneItem id="" label="Falkenried · Rangierbahnhof" />
+      <SceneItem id="westhafen" label="Westhafen · Hafenbahn" />
       <SceneItem id="kleinwalde" label="Kleinwalde · Endbahnhof" />
       {SCENE_GROUPS.map(([g, label]) => (
         <SceneSection

@@ -30,8 +30,9 @@ export function roadCrossingMotion(
   site: RoadCrossingSite,
   previous?: RoadCrossingMotion,
   time = s.time,
+  second?: RoadCrossingSite,
 ) {
-  const demand = roadCrossingDemand(s, site);
+  const demand = combinedDemand(s, site, second);
   const dt = previous && time >= previous.time ? time - previous.time : 0;
   const initial = demand.close ? 0 : 1;
   const before = previous && time >= previous.time ? previous.open : initial;
@@ -48,5 +49,20 @@ export function roadCrossingMotion(
       working,
       crank: open * Math.PI * 12,
     },
+  };
+}
+
+function combinedDemand(
+  s: GameState,
+  site: RoadCrossingSite,
+  second?: RoadCrossingSite,
+) {
+  const first = roadCrossingDemand(s, site);
+  const other = second && roadCrossingDemand(s, second);
+  return {
+    close: first.close || other?.close === true,
+    occupied: first.occupied || other?.occupied === true,
+    crossingOccupied:
+      first.crossingOccupied || other?.crossingOccupied === true,
   };
 }

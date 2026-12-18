@@ -1,11 +1,13 @@
 import { ArrowLeft } from 'lucide-react';
 import falkenried from '../../rendering/assets/promotion/falkenried-station.webp';
+import westhafen from '../../rendering/assets/promotion/westhafen.webp';
 import kleinwalde from '../../rendering/assets/promotion/kleinwalde.webp';
 import { railwayCodes, railways } from '../../shared/railways';
 import type { Railway } from '../../shared/railways';
 import { RailwayEmblem } from '../common/RailwayEmblem';
 
-export type StationChoice = 'tutorial' | 'kleinwalde' | 'falkenried';
+export type StationChoice =
+  'tutorial' | 'kleinwalde' | 'falkenried' | 'westhafen';
 
 type Station = {
   id: Exclude<StationChoice, 'tutorial'>;
@@ -43,6 +45,17 @@ const stations: Station[] = [
     connections: 'Sägewerk, Schotterwerk, Güterschuppen, Bahnbetriebswerk',
     complexity: 'Hoch',
     actions: [{ id: 'falkenried', label: 'Falkenried starten' }],
+  },
+  {
+    id: 'westhafen',
+    name: 'Westhafen · Hafenbahn',
+    description:
+      'Die T 11 setzt am Kopfbahnhof über U1 um. Halte die Durchgangsgleise frei und rangiere mit der T 16.1 am Kai. Ohne Speichern.',
+    image: westhafen,
+    region: 'preussen',
+    connections: 'Kohlenlager, Fischschuppen, Frachtkai',
+    complexity: 'Hoch',
+    actions: [{ id: 'westhafen', label: 'Westhafen starten' }],
   },
 ];
 

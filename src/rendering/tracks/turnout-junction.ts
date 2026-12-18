@@ -10,6 +10,8 @@ import { findFrog, frogGuides } from './slip/dww-model';
 import { slipSwitchIds } from './slip/slip-map-frame';
 import type { Frog } from './slip/dww-model';
 
+import { scissorsGap } from './slip/scissors';
+
 const STEP = 0.05;
 const REACH = 45;
 const TAIL = 1;
@@ -156,7 +158,10 @@ function build(n: Network, sw: Switch): TurnoutJunction | null {
     routes: rs,
     switches: [spec],
     tongues,
-    profiles: buildProfiles(rs, tongues, frogGuides([frog])),
+    profiles: buildProfiles(rs, tongues, frogGuides([frog]), {
+      A: scissorsGap(n, n.edges[sw.branches[0]])[0]?.low,
+      C1: scissorsGap(n, n.edges[sw.branches[1]])[0]?.low,
+    }),
     axis: rs[0].heading(0),
     grid: { start: 0, spacing: 0.65 },
     curved: (_, route) => route === 'C1',

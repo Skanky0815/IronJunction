@@ -9,7 +9,7 @@ import { limitAhead } from './stop-markers';
 import { industryStop } from './industry-stop';
 import { journeyPlan } from './journey-plan';
 import { reversedCopy } from './journey-reach';
-import { loadingZone } from './loading-zones';
+import { loadingSections, loadingZone } from './loading-zones';
 import { clearance, switchLockReason } from './signalling';
 import { consistLength, locate, routeTo } from './track';
 
@@ -25,12 +25,15 @@ function nearbyOrders(s: GameState, c: Consist, goal: Goal) {
     )
       return false;
     if (!canWorkOrder(s.vehicles[order.vehicleId], order)) return false;
-    const { low, high } = loadingZone(s.network, order.site);
-    const center = sample(edge.geometry, (low + high) / 2);
-    return (
-      Math.hypot(point.x - center.x, point.y - center.y) <=
-      reach + (high - low) / 2
-    );
+    return loadingSections(order.site).some((site) => {
+      if (!s.network.edges[site]) return false;
+      const { low, high } = loadingZone(s.network, site);
+      const center = sample(s.network.edges[site].geometry, (low + high) / 2);
+      return (
+        Math.hypot(point.x - center.x, point.y - center.y) <=
+        reach + (high - low) / 2
+      );
+    });
   });
 }
 

@@ -1,3 +1,4 @@
+import { TurntablePanel } from './TurntablePanel';
 import { InterlockingPanel } from '../InterlockingPanel';
 import type { Interlocking } from '../../shared/types';
 import type { AppCtx } from './derive';
@@ -24,6 +25,8 @@ function BoxPanel({ ctx, box }: { ctx: AppCtx; box: Interlocking }) {
 
 function InfrastructurePanel({ ctx }: { ctx: AppCtx }) {
   const { interlocking, crossing, edge } = ctx.sel;
+  if (edge?.id === 'table' && ctx.state.turntable)
+    return <TurntablePanel ctx={ctx} />;
   return interlocking ? (
     <BoxPanel ctx={ctx} box={interlocking} />
   ) : crossing ? (

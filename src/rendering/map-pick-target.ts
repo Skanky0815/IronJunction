@@ -1,3 +1,5 @@
+import { bedHeight } from './tracks/track3d/track3d-bed-height';
+import { liftPoint } from './track-projection';
 import { stageHit } from './workshop-site';
 import { pitHit } from './slag-pit-site';
 import { sandHit } from './world-view-sand';
@@ -21,7 +23,8 @@ function platformBoardAt(state: GameState, p: Point, scale: number) {
   return state.network.stopMarkers.find((marker) => {
     if (!marker.board || !marker.platform) return false;
     const { ground } = stopMarkerPlacement(state.network, marker);
-    return Math.hypot(p.x - ground.x, p.y - ground.y) <= radius;
+    const q = liftPoint(ground, bedHeight(state.network, ground));
+    return Math.hypot(p.x - q.x, p.y - q.y) <= radius;
   })?.position;
 }
 

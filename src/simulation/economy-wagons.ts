@@ -76,6 +76,8 @@ export function wagonAmount(v: Vehicle, t: TransportOrder) {
 export function orderDestination(o: CargoOrder) {
   if (o.phase === 'collected')
     return o.operation === 'load' ? industry(o.to).name : 'Lindenau';
+  if (o.phase === 'ready' && o.to === 'falkenried')
+    return 'G6 · Dg nach Falkenried';
   if (o.phase === 'ready')
     return o.operation === 'load' ? `${industry(o.to).name} · Übergabe` : null;
   return siteLabel(o.site);

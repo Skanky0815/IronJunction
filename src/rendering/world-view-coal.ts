@@ -1,3 +1,5 @@
+import { groundLevel } from '../simulation/track-height';
+import { gpuLift } from './gpu/gpu-routing';
 import { Container } from './scene';
 import { ModelLayer } from './model-layer';
 import type { GameState } from '../shared/types';
@@ -10,7 +12,8 @@ import { coalingBounds, coalingOnScreen } from './coaling-visibility';
 export function createCoaling(ctx: WorldContext) {
   const site = coalCraneSites(ctx.network)[0];
   const layers = createCoalingLayers(ctx, site);
-  const bounds = coalingBounds(site.ground, site.restAngle);
+  const bounds = coalingBounds(site.ground, site.restAngle),
+    level = ctx.network ? groundLevel(ctx.network, site.ground) : 0;
   let key = '';
   return (s: GameState, view: CameraView) => {
     const { frame, fill, amount } = coalCraneFrame(s, site);
@@ -26,7 +29,9 @@ export function createCoaling(ctx: WorldContext) {
     layers.below.visible = layers.above.visible = visible;
     if (!visible || next === key) return changed;
     key = next;
-    repaintCoaling(layers, frame, fill, site.restAngle, ctx, view.scale >= 3);
+    gpuLift(level, () =>
+      repaintCoaling(layers, frame, fill, site.restAngle, ctx, view.scale >= 3),
+    );
     return true;
   };
 }

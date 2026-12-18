@@ -14,6 +14,7 @@ import type {
 } from './types';
 import type { CargoStep } from './shunting-types';
 export type Command =
+  | { type: 'turnTable'; stall: number }
   | { type: 'stationCargo'; consistId: string; step: CargoStep }
   | { type: 'loadQuarry'; consistId: string }
   | { type: 'pullOut'; consistId: string; signalId: string }
@@ -154,6 +155,7 @@ export type Command =
   | { type: 'setRoute'; consistId: string }
   | { type: 'startRoute'; routeId: string };
 export type WorkerRequest =
+  | { type: 'checkpoint'; requestId: number }
   | { type: 'command'; command: Command }
   | { type: 'load'; state: unknown; requestId?: number }
   | {

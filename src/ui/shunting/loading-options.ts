@@ -1,6 +1,7 @@
+import { loadingSections } from '../../simulation/loading-zones';
 import type { CargoOrder, GameState, ShuntStep } from '../../shared/types';
 import type { CargoStep } from '../../shared/shunting-types';
-import { ALL_INDUSTRIES } from '../../simulation/industries';
+import { ALL_INDUSTRIES, loadingSiding } from '../../simulation/industries';
 import { canWorkOrder } from '../../simulation/economy-wagons';
 
 function plannedWagons(state: GameState, loco: string, draft: ShuntStep[]) {
@@ -34,8 +35,9 @@ export function cargoHint(
   draft: ShuntStep[],
   edgeId: string,
 ) {
-  const site = ALL_INDUSTRIES.find((i) => i.siding === edgeId);
-  if (!site) return null;
+  const site = ALL_INDUSTRIES.find((i) => i.siding === loadingSiding(edgeId));
+  if (!site || !state.economy.industries.some((i) => i.id === site.id))
+    return null;
   if (cargoStepOn(state, loco, draft, edgeId))
     return `${site.name}: Be- oder Entladen im Rangierauftrag wählen`;
   const wagons = [...plannedWagons(state, loco, draft)].filter(
@@ -65,14 +67,29 @@ export function loadingOptions(
       return [];
     const orders = matchingOrders(state, site.siding, kind, ids, used);
     if (!orders.length) return [];
-    const step: CargoStep = {
-      kind,
-      site: site.siding,
-      orderIds: orders.map((o) => o.id),
-      label: `${site.name} · ${orders.length} Wagen`,
-    };
-    return [{ id: site.siding, label: step.label, step }];
+    const sections = loadingSections(site.siding).filter(
+      (id) => state.network.edges[id],
+    );
+    return sections.map((section) => {
+      const name = sectionName(site.name, section);
+      const step: CargoStep = {
+        kind,
+        site: section,
+        orderIds: orders.map((o) => o.id),
+        label: name + ' · ' + orders.length + ' Wagen',
+      };
+      return { id: section, label: step.label, step };
+    });
   });
+}
+
+function sectionName(name: string, section: string) {
+  if (section === 'coal2') return name + ' · Gleis 2';
+  if (section === 'k2' || section === 'k3')
+    return 'Kohleverladung · ' + section.toUpperCase();
+  if (['k1', 'k1a', 'f1', 'f1a'].includes(section))
+    return name + (section.endsWith('a') ? ' Nord' : ' Süd');
+  return name;
 }
 
 function matchingOrders(

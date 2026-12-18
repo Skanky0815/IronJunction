@@ -1,5 +1,5 @@
 import type { CargoOrder, GameState, Vehicle } from '../shared/types';
-import { loadingZone } from './loading-zones';
+import { occupiedSection } from './loading-zones';
 import { occupancy, vehiclePoses } from './track';
 import { wagonClass } from './wagon-classes';
 
@@ -61,16 +61,9 @@ export function loadingDoorSide(
   const pose = poses.find((p) => p.id === o.vehicleId);
   if (!pose || !stationary(s, o.vehicleId) || !s.network.edges[o.site])
     return null;
-  const zone = loadingZone(s.network, o.site);
   const parts = occupied.filter((p) => p.vehicleId === o.vehicleId);
-  if (
-    !zone.side ||
-    !parts.length ||
-    parts.some(
-      (p) => p.edgeId !== o.site || p.low < zone.low || p.high > zone.high,
-    )
-  )
-    return null;
+  const zone = occupiedSection(s.network, o.site, parts);
+  if (!zone?.side) return null;
   return zone.side * pose.direction * s.vehicles[o.vehicleId].facing;
 }
 

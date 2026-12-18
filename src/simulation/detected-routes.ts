@@ -128,6 +128,7 @@ function collectOptions(
   const previous = path[path.length - 1];
   for (const leg of transitions(network, previous, 'all')) {
     if (path.some((p) => p.edgeId === leg.edgeId)) continue;
+    if (signal.kind === 'semaphore' && wrongWay(network, leg)) continue;
     const next = [...path, leg];
     const destination = routeDestination(network, signal, leg);
     if (!destination) {
@@ -137,8 +138,35 @@ function collectOptions(
     if (signal.kind === 'semaphore' && network.edges[leg.edgeId].shuntOnly)
       continue;
     if (crossesStartLimit(network, signal, next)) continue;
+    if (againstRunning(network, leg)) continue;
+    if (crossesToOtherLine(network, signal, leg)) continue;
     options.push(routeOption(network, signal, next, destination));
   }
+}
+
+function lineOf(network: GameState['network'], edgeId: string) {
+  return network.lines.find((l) => l.edges.includes(edgeId));
+}
+
+function crossesToOtherLine(
+  network: GameState['network'],
+  signal: Signal,
+  leg: Leg,
+) {
+  const from = lineOf(network, signal.position.edgeId),
+    to = lineOf(network, leg.edgeId);
+  return !!from && !!to && from !== to;
+}
+
+function wrongWay(network: GameState['network'], leg: Leg) {
+  const fixed = network.edges[leg.edgeId].trainDirection;
+  return !!fixed && fixed !== leg.direction;
+}
+
+function againstRunning(network: GameState['network'], leg: Leg) {
+  const line = lineOf(network, leg.edgeId);
+  if (!line?.running) return false;
+  return (leg.direction === 1 ? 'outbound' : 'inbound') !== line.running;
 }
 
 function crossesStartLimit(
@@ -174,7 +202,29 @@ export function routeCatalog(
     };
     collectOptions(network, signal, [start], options);
   }
-  return sortRoutes(network, mergeStationRoutes(network, options));
+  return sortRoutes(
+    network,
+    mergeStationRoutes(network, shortest(network, options)),
+  );
+}
+
+function travel(network: GameState['network'], o: RouteOption) {
+  return o.path
+    .slice(1, -1)
+    .reduce((sum, leg) => sum + network.edges[leg.edgeId].geometry.length, 0);
+}
+
+function shortest(network: GameState['network'], options: RouteOption[]) {
+  const best = new Map<string, RouteOption>();
+  for (const o of options) {
+    const key = `${o.signalId}:${o.edgeId}:${o.path.at(-1)!.direction}`;
+    const known = best.get(key);
+    if (!known || travel(network, o) < travel(network, known)) best.set(key, o);
+  }
+  return options.filter(
+    (o) =>
+      best.get(`${o.signalId}:${o.edgeId}:${o.path.at(-1)!.direction}`) === o,
+  );
 }
 
 function sortRoutes(network: GameState['network'], options: RouteOption[]) {

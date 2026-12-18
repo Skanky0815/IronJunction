@@ -23,6 +23,7 @@ function waiting(s: GameState, p: Purchase) {
 }
 
 export function pickupReason(s: GameState, p: Purchase, pickup: boolean) {
+  if (s.westhafenRuns) return 'Lieferung mit dem Dg aus Falkenried.';
   if (p.visit !== null) return 'Das Fahrzeug ist bereits angeliefert.';
   if (pickup && p.pickup) return 'Das Fahrzeug wartet schon auf Abholung.';
   if (!pickup && !p.pickup)
@@ -78,6 +79,14 @@ export function setPurchasePickup(
 }
 
 export function purchaseStatus(s: GameState, p: Purchase) {
+  if (s.westhafenRuns) {
+    if (p.visit === null) return 'Wartet auf den Dg aus Falkenried · G5';
+    const run = s.westhafenRuns.find((r) => r.service === 'goods');
+    const train = s.consists.find((c) => c.id === run?.consistId);
+    return train?.vehicleIds.includes(p.id)
+      ? `Unterwegs mit Dg ${run?.number} · G5`
+      : null;
+  }
   if (p.visit !== null) return null;
   if (!p.pickup) return 'Anlieferung mit der nächsten Übergabe';
   const name = stationOf(s, p.pickup).name;

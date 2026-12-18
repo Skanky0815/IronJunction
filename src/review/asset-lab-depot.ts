@@ -1,3 +1,4 @@
+import { createTurntable } from '../rendering/turntable-model';
 import { ENGINE_SHED_VARIANTS } from '../rendering/engine-shed-model';
 import { WATER_TOWER_VARIANTS } from '../rendering/water-tower-model';
 import type { Container } from '../rendering/scene';
@@ -7,8 +8,16 @@ import {
   createEngineShed,
   createWaterTower,
 } from '../rendering/depot-buildings-drawing';
+import { createHarbourCrane } from '../rendering/harbour-drawing';
 import type { EngineShedVariant } from '../rendering/engine-shed-model';
 import type { WaterTowerVariant } from '../rendering/water-tower-model';
+
+const HARBOUR_CRANE: Definition = {
+  label: 'Hafen · Vollportal-Drehkran',
+  prefix: 'HK',
+  category: 'scenery',
+  object: { type: 'harbourCrane', variant: 'portal' },
+};
 
 export function depotCatalogue(): Record<string, Definition> {
   return {
@@ -23,6 +32,13 @@ export function depotCatalogue(): Record<string, Definition> {
         },
       ]),
     ),
+    'turntable:24': {
+      label: 'Bw · Drehscheibe 24 m',
+      prefix: 'DS',
+      category: 'scenery',
+      object: { type: 'engineShed', variant: 'turntable' },
+    },
+    'harbour-crane:portal': HARBOUR_CRANE,
     ...Object.fromEntries(
       Object.entries(WATER_TOWER_VARIANTS).map(([variant, label]) => [
         `water-tower:${variant}`,
@@ -44,9 +60,21 @@ export function drawDepotBuilding(
   materials: MaterialPalette,
 ) {
   const drawing =
-    spec.type === 'engineShed'
-      ? createEngineShed(spec.variant as EngineShedVariant, materials, angle)
-      : createWaterTower(spec.variant as WaterTowerVariant, materials, angle);
+    spec.variant === 'turntable'
+      ? createTurntable(materials, angle).root
+      : spec.type === 'harbourCrane'
+        ? createHarbourCrane(materials, angle)
+        : spec.type === 'engineShed'
+          ? createEngineShed(
+              spec.variant as EngineShedVariant,
+              materials,
+              angle,
+            )
+          : createWaterTower(
+              spec.variant as WaterTowerVariant,
+              materials,
+              angle,
+            );
   car.label = drawing.label;
   car.addChild(drawing);
 }

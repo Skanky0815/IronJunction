@@ -1,3 +1,6 @@
+import { tickTable } from './turntable';
+import { dispatchHarbourLoads } from './westhafen-cargo';
+import { tickWesthafen } from './westhafen-passenger';
 import { reportService } from './service-radio';
 import { burnFuel } from './slag-pit';
 import { finishSand } from './sand-service';
@@ -212,9 +215,15 @@ function tickCargoWork(s: GameState, dt: number) {
     fresh.filter((o) => o.remaining < o.duration),
   );
 }
+function tickTrains(s: GameState, dt: number) {
+  if (s.westhafenRuns) for (const run of s.westhafenRuns) tickWesthafen(s, run);
+  tickPassenger(s, dt);
+  for (const service of THROUGH_SERVICES) tickThrough(s, service, dt);
+}
 export function tick(s: GameState, dt = FIXED_DT) {
   if (s.paused) return;
   s.time += dt;
+  tickTable(s, dt);
   for (const message of tickLineBlocks(s, dt, inboundEntryOpen))
     emit(s, message, 'success');
   tickCargoWork(s, dt);
@@ -227,8 +236,7 @@ export function tick(s: GameState, dt = FIXED_DT) {
   tickJourneys(s);
   tickPullOuts(s);
   tickFreight(s, dt);
-  tickPassenger(s, dt);
-  for (const service of THROUGH_SERVICES) tickThrough(s, service, dt);
+  tickTrains(s, dt);
   tickEconomy(s, dt);
   tickShiftVoices(s, dt);
   tickClosingVoices(s, dt);
@@ -239,6 +247,7 @@ export function tick(s: GameState, dt = FIXED_DT) {
   tickQuarryLoading(s, dt);
   tickUncoupling(s, dt, { split: splitNow, join: joinShunted });
   tickShunting(s);
+  dispatchHarbourLoads(s);
   reuseUnloadedWagons(s);
   tickTransfers(s);
 }

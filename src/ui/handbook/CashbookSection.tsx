@@ -54,10 +54,12 @@ function CashbookRules() {
 function PickupNote() {
   return (
     <p>
-      Prüfe unter <b>Bestellt</b>, ob du ein Fahrzeug selbst abholen kannst.
-      Plane es dann für die Rückfahrt deiner Übergabe ein. Solange es noch
-      unbeladen beim Nachbarn steht, kannst du <b>Doch liefern lassen</b>{' '}
-      wählen.
+      In Westhafen stellt der nächste Dg aus Falkenried mit ausreichend Platz
+      deine Einkäufe auf G5 ab. Halte das Gleis frei. In Falkenried kannst du
+      selbst abholen. Prüfe unter <b>Bestellt</b>, ob du ein Fahrzeug selbst
+      abholen kannst. Plane es dann für die Rückfahrt deiner Übergabe ein.
+      Solange es noch unbeladen beim Nachbarn steht, kannst du{' '}
+      <b>Doch liefern lassen</b> wählen.
     </p>
   );
 }

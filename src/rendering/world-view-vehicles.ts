@@ -1,3 +1,4 @@
+import { setVehicleHeight } from './vehicle-height';
 import { heightOffset } from './modular/assembly';
 import { RAIL_LEVEL } from './track-style';
 import type { WorldVehicleScene } from './world-view-wagons';
@@ -34,7 +35,12 @@ export function drawVehicles(
     if (selected) selectionFrameCount++;
     modelCount += Number(placeModel(layer, v, selected, pose, s));
   }
-  liftSelections(layer.pool.layer);
+  if (s.network.levels?.length) {
+    for (const pose of poses) {
+      const item = layer.pool.item(pose.id);
+      if (item && !pose.offstage) setVehicleHeight(item, pose.trackHeight);
+    }
+  } else liftSelections(layer.pool.layer);
   return { poses, modelCount, selectionFrameCount };
 }
 

@@ -49,7 +49,8 @@ function Pending(props: Props) {
           <PurchaseRow key={p.id} purchase={p} {...props} />
         ))}
       </ul>
-      {pendingPurchases(props.state).length > 0 &&
+      {!props.state.westhafenRuns &&
+        pendingPurchases(props.state).length > 0 &&
         !props.state.freight?.enabled && (
           <p className="subtle">
             Die Übergabe forderst du unter Strecke → Lindenau an.
@@ -63,9 +64,15 @@ export function ProcurementPanel(props: Props) {
   return (
     <div className="procurement">
       <p className="subtle">
-        Gekaufte Fahrzeuge werden sofort bezahlt und kommen mit der nächsten
-        Übergabe aus Lindenau auf Gleis 4. Wer selbst abholt, findet das
-        Fahrzeug in Lindenau bei der Rückfahrt der eigenen Übergabe.
+        {props.state.westhafenRuns ? (
+          'Gekaufte Fahrzeuge werden sofort bezahlt. Der nächste Dg aus Falkenried mit ausreichend Platz stellt sie auf G5 ab. Halte das Gleis frei.'
+        ) : (
+          <>
+            Gekaufte Fahrzeuge werden sofort bezahlt und kommen mit der nächsten
+            Übergabe aus Lindenau auf Gleis 4. Wer selbst abholt, findet das
+            Fahrzeug in Lindenau bei der Rückfahrt der eigenen Übergabe.
+          </>
+        )}
       </p>
       <Pending {...props} />
       <ProcurementCatalog {...props} />

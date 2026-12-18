@@ -11,6 +11,7 @@ export function departures(s: GameState, lineId: string) {
   if (lineId === KW_LINE) return kleinwaldeDeparture(s);
   const freight = s.freight;
   const runs = [
+    ...(s.westhafenRuns ?? []),
     s.passenger,
     s.counterPassenger,
     ...THROUGH_SERVICES.map((id) => s[id]),

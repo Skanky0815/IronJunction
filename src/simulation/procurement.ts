@@ -90,6 +90,11 @@ export function purchaseReason(
   model: string,
   administration?: Railway,
 ) {
+  if (
+    s.network.stations?.[0]?.navigation?.timetable === 'runs' &&
+    !s.westhafenRuns?.some((r) => r.service === 'goods')
+  )
+    return 'Für die Anlieferung muss der Güterfahrplan aktiv sein.';
   const o = offerFor(model);
   if (!o) return 'Diese Bauart wird nicht angeboten.';
   if (administration !== undefined && !o.suppliers.includes(administration))
@@ -175,7 +180,9 @@ export function buyVehicle(
   );
   emit(
     s,
-    `${v.number} gekauft. Anlieferung mit der nächsten Übergabe aus Lindenau.`,
+    s.westhafenRuns
+      ? `${v.number} gekauft. Lieferung mit dem nächsten passenden Dg auf G5.`
+      : `${v.number} gekauft. Anlieferung mit der nächsten Übergabe aus Lindenau.`,
     'success',
   );
 }

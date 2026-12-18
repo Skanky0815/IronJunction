@@ -1,11 +1,9 @@
-import { Fragment, useEffect, useRef } from 'react';
-import type { ReactNode } from 'react';
-import type { Command, GameState, TimetableEntry } from '../../shared/types';
-import { waitingTrains } from '../../simulation/dispatching';
-import { dayTrains } from '../../simulation/timetable-preview';
-import { dayOf } from '../../simulation/service-day';
+import { useEffect, useRef } from 'react';
+import type { Command, GameState } from '../../shared/types';
+import { stationTimetable } from '../../simulation/station-timetable';
+import { tutorialActive } from '../../test-levels/requested';
 import { TransferDraftList } from './TransferDraftList';
-import { trainLabel } from '../../simulation/train-numbers';
+
 import {
   EntryRow,
   LOG_HEADINGS,
@@ -18,13 +16,16 @@ type Props = {
   command: (c: Command) => void;
   openDraft?: (locomotiveId: string) => void;
 };
-type Row = { at: number; key: string; node: (next: boolean) => ReactNode };
+type Row = ReturnType<typeof stationTimetable>['rows'][number];
 
-function LogHead() {
+function LogHead({ stamps }: { stamps: boolean }) {
+  const headings = stamps
+    ? LOG_HEADINGS
+    : [...LOG_HEADINGS.slice(0, -1), 'Gleis'];
   return (
     <thead>
       <tr>
-        {LOG_HEADINGS.map((title) => (
+        {headings.map((title) => (
           <th key={title} scope="col">
             {title}
           </th>
@@ -34,72 +35,34 @@ function LogHead() {
   );
 }
 
-const entryTime = (e: TimetableEntry) =>
-  e.plannedArrival ?? e.plannedDeparture ?? e.departure ?? e.arrival;
-
-function waitingFor(state: GameState, entry: TimetableEntry) {
-  const queue = waitingTrains(state);
-  const index = queue.findIndex(
-    (w) =>
-      w.service === entry.service &&
-      entry.arrival === null &&
-      w.label === trainLabel(entry),
+function LogRow({
+  row,
+  next,
+  state,
+  command,
+}: { row: Row; next: boolean } & Props) {
+  if (row.kind === 'planned')
+    return <PlannedRow train={row.train} now={state.time} next={next} />;
+  if (row.kind === 'waiting')
+    return (
+      <WaitingRow
+        state={state}
+        command={command}
+        next={next}
+        waiting={row.waiting}
+        canPrecede={row.canPrecede}
+      />
+    );
+  return (
+    <EntryRow
+      state={state}
+      command={command}
+      next={next}
+      entry={row.entry}
+      waiting={row.waiting}
+      canPrecede={row.canPrecede}
+    />
   );
-  return { waiting: index >= 0 ? queue[index] : undefined, index };
-}
-
-function entryRows({ state, command }: Props): Row[] {
-  const manual = state.interlockingMode === 'manual';
-  const today = dayOf(state.time);
-  return state.timetable.entries
-    .filter((e) => {
-      const at = entryTime(e);
-      return at === null || dayOf(at) === today;
-    })
-    .map((entry) => {
-      const { waiting, index } = waitingFor(state, entry);
-      const at = entryTime(entry) ?? state.time;
-      return {
-        at,
-        key: `e-${entry.service}-${entry.number}-${at}`,
-        node: (next) => (
-          <EntryRow
-            {...{ state, entry, waiting, command, next }}
-            canPrecede={manual && index > 0}
-          />
-        ),
-      };
-    });
-}
-
-function waitingRows({ state, command }: Props): Row[] {
-  const manual = state.interlockingMode === 'manual';
-  return waitingTrains(state).flatMap((waiting, index) =>
-    state.timetable.entries.some(
-      (e) => e.arrival === null && trainLabel(e) === waiting.label,
-    )
-      ? []
-      : [
-          {
-            at: waiting.planned,
-            key: `w-${waiting.service}-${waiting.consistId}`,
-            node: (next: boolean) => (
-              <WaitingRow
-                {...{ state, waiting, command, next }}
-                canPrecede={manual && index > 0}
-              />
-            ),
-          },
-        ],
-  );
-}
-
-function plannedRows(state: GameState): Row[] {
-  return dayTrains(state).map((train) => ({
-    at: train.plannedArrival,
-    key: `p-${train.service}-${train.number}-${train.due}`,
-    node: (next) => <PlannedRow train={train} now={state.time} next={next} />,
-  }));
 }
 
 function useScrollToNext(rows: Row[]) {
@@ -114,23 +77,24 @@ function useScrollToNext(rows: Row[]) {
 }
 
 export function TrainLog(props: Props) {
-  const rows = [
-    ...entryRows(props),
-    ...waitingRows(props),
-    ...plannedRows(props.state),
-  ].sort((a, b) => a.at - b.at);
+  const state = props.state;
+  const { rows, stamps, guide } = stationTimetable(state, tutorialActive());
   const next = rows.findIndex((r) => r.at >= props.state.time);
   const body = useScrollToNext(rows);
   return (
     <section className="train-log" aria-label="Zugmeldebuch">
       <h3>Zugmeldebuch</h3>
+      {guide && <p className="subtle">{guide.note}</p>}
       <TransferDraftList state={props.state} open={props.openDraft} />
       {rows.length ? (
-        <table>
-          <LogHead />
+        <table
+          data-guide-area={guide?.area}
+          aria-label={`Fahrplan ${props.state.network.stations?.[0]?.name ?? ''}`}
+        >
+          <LogHead stamps={stamps} />
           <tbody ref={body}>
             {rows.map((r, i) => (
-              <Fragment key={r.key}>{r.node(i === next)}</Fragment>
+              <LogRow key={r.key} row={r} next={i === next} {...props} />
             ))}
           </tbody>
         </table>

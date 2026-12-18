@@ -55,6 +55,28 @@ export const INDUSTRY_LINES: LineTable = {
     },
   },
   'cargo-loading': {
+    'grete-aalbers': {
+      standard: (v) =>
+        `Das Eis ist drin. Jetzt kommt der Fisch in ${v.wagons}.`,
+      falkenried: (v) =>
+        `Dit Eis is drin. Jetzt kommt der Fisch in ${v.wagons}.`,
+    },
+    'hein-timm': {
+      standard: (v) => `Die ersten Bretter liegen auf ${v.wagons}.`,
+      falkenried: (v) => `Die ersten Bretter liejen uff ${v.wagons}.`,
+    },
+    'lotte-wiese': {
+      standard: (v) => `Ich zähle mit. Der erste Sack ist in ${v.wagons}.`,
+      falkenried: (v) => `Ick zähl mit. Der erste Sack is in ${v.wagons}.`,
+    },
+    'bruno-fast': {
+      standard: (v) => `Die erste Schaufel Kohle fällt in ${v.wagons}.`,
+      falkenried: (v) => `Die erste Schippe Kohle fällt in ${v.wagons}.`,
+    },
+    'johann-bahr': {
+      standard: (v) => `Die erste Kiste vom Dampfer kommt in ${v.wagons}.`,
+      falkenried: (v) => `Die erste Kiste vom Dampfer kommt in ${v.wagons}.`,
+    },
     'ida-lenz': {
       standard: (v) =>
         `Jetzt kommen ${goods(v, false)} in ${v.wagons}. Die Türen bleiben auf, bis ich nachgezählt habe.`,
@@ -69,6 +91,34 @@ export const INDUSTRY_LINES: LineTable = {
     },
   },
   'cargo-loaded': {
+    'grete-aalbers': {
+      standard: (v) => `${goods(v)} liegen auf Eis. ${v.wagons} für ${v.to}.`,
+      falkenried: (v) => `${goods(v)} liejen uff Eis. ${v.wagons} für ${v.to}.`,
+    },
+    'hein-timm': {
+      standard: (v) =>
+        `${goods(v)} liegen fest zwischen den Rungen. ${v.wagons} für ${v.to}.`,
+      falkenried: (v) =>
+        `${goods(v)} liejen fest zwischen den Rungen. ${v.wagons} für ${v.to}.`,
+    },
+    'lotte-wiese': {
+      standard: (v) =>
+        `${goods(v)} sind verladen. Die Sackzahl stimmt. ${v.wagons} für ${v.to}.`,
+      falkenried: (v) =>
+        `${goods(v)} sind verladen. Die Sackzahl stimmt. ${v.wagons} für ${v.to}.`,
+    },
+    'bruno-fast': {
+      standard: (v) =>
+        `${goods(v)} ${are(v)} verladen. ${v.wagons} für ${v.to}.`,
+      falkenried: (v) =>
+        `${goods(v)} ${are(v, 'falkenried')} verladen. ${v.wagons} für ${v.to}.`,
+    },
+    'johann-bahr': {
+      standard: (v) =>
+        `${goods(v)} sind verstaut. Leinen los! ${v.wagons} für ${v.to}.`,
+      falkenried: (v) =>
+        `${goods(v)} sind verstaut. Leinen los! ${v.wagons} für ${v.to}.`,
+    },
     'ida-lenz': {
       standard: (v) =>
         `${goods(v)} ${are(v)} drin. ${v.wagons} für ${v.to}. Mein Bleistift ist wieder ein Stück kürzer.`,
@@ -107,6 +157,12 @@ export const INDUSTRY_LINES: LineTable = {
     },
   },
   'cargo-unloaded': {
+    'minna-seidel': {
+      standard: (v) =>
+        `${goods(v)} ${are(v)} verbucht. ${v.wagons} ${is(v, 'standard')} leer und frei.`,
+      falkenried: (v) =>
+        `${goods(v)} ${are(v, 'falkenried')} verbucht. ${v.wagons} ${is(v, 'falkenried')} leer und frei.`,
+    },
     'fritz-kroll': {
       standard: (v) =>
         `${goods(v)} ${are(v)} runter. ${v.wagons} ${is(v, 'standard')} leer. Hannes wartet am Holzplatz!`,
@@ -145,6 +201,12 @@ export const INDUSTRY_LINES: LineTable = {
     },
   },
   'cargo-unloading': {
+    'minna-seidel': {
+      standard: () =>
+        'Minna vom Ladehof. Die Kolonne ist an G4 und fängt mit dem Entladen an.',
+      falkenried: () =>
+        'Minna vom Ladehof. Die Kolonne is an G4 und fängt mit dem Abladen an.',
+    },
     'fritz-kroll': {
       standard: () =>
         'Fritz von der Ladestraße. Die erste Schaufel Kohle ist schon unten!',

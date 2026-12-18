@@ -1,4 +1,7 @@
-import { WATER_CRANE_REACH } from '../simulation/water-cranes';
+import {
+  PLATFORM_CRANE_REACH,
+  WATER_CRANE_REACH,
+} from '../simulation/water-cranes';
 import { point } from './modular/assembly';
 import type { Assembly, Box, Tube } from './modular/assembly';
 const IRON = 0x455b53,
@@ -47,8 +50,9 @@ function handwheel() {
     );
   });
 }
-export const WATER_CRANE: Assembly = {
-  id: 'prussian-simple-jib-prototype',
+const waterCrane = (reach: number): Assembly => ({
+  id:
+    reach === CRANE_REACH ? 'prussian-simple-jib-prototype' : 'platform-crane',
   parts: [
     {
       id: 'foundation',
@@ -92,20 +96,20 @@ export const WATER_CRANE: Assembly = {
       drive: 'swing',
       shapes: [
         tube([0, 0, -0.15], [0, 0, 0.25], 0.24),
-        tube([0, 0, 0], [CRANE_REACH - 0.18, 0, 0], 0.14),
-        tube([CRANE_REACH - 0.18, 0, 0], [CRANE_REACH, 0, -0.18], 0.14),
-        tube([CRANE_REACH, 0, -0.18], [CRANE_REACH, 0, -0.45], 0.15),
-        tube([0.1, 0, 0.23], [2.65, 0, 0.04], 0.025, EDGE),
+        tube([0, 0, 0], [reach - 0.18, 0, 0], 0.14),
+        tube([reach - 0.18, 0, 0], [reach, 0, -0.18], 0.14),
+        tube([reach, 0, -0.18], [reach, 0, -0.45], 0.15),
+        tube([0.1, 0, 0.23], [reach - 0.55, 0, 0.04], 0.025, EDGE),
         tube([0.18, 0, 0], [0.25, 0, 0], 0.19, EDGE),
-        tube([2.63, 0, 0], [2.71, 0, 0], 0.18, EDGE),
+        tube([reach - 0.57, 0, 0], [reach - 0.49, 0, 0], 0.18, EDGE),
       ],
-      anchors: { outlet: point(CRANE_REACH, 0, -0.45) },
+      anchors: { outlet: point(reach, 0, -0.45) },
     },
 
     {
       id: 'lantern',
       parent: 'jib',
-      origin: point(CRANE_REACH - 0.25, 0, 0.12),
+      origin: point(reach - 0.25, 0, 0.12),
       shapes: [
         tube([0, 0, 0], [0, 0, 0.27], 0.035, EDGE),
         box([-0.18, -0.16, 0.25], [0.36, 0.32, 0.4], 0x293d36),
@@ -119,7 +123,7 @@ export const WATER_CRANE: Assembly = {
     {
       id: 'hose',
       parent: 'jib',
-      origin: point(CRANE_REACH, 0, -0.45),
+      origin: point(reach, 0, -0.45),
       shapes: [
         tube([0, 0, 0], [0, 0, -0.65], 0.115, 0x44483e),
         tube([0, 0, -0.61], [0, 0, -0.7], 0.14, EDGE),
@@ -127,4 +131,6 @@ export const WATER_CRANE: Assembly = {
       anchors: { water: point(0, 0, -0.7) },
     },
   ],
-};
+});
+export const WATER_CRANE = waterCrane(CRANE_REACH);
+export const PLATFORM_CRANE = waterCrane(PLATFORM_CRANE_REACH);

@@ -1,3 +1,4 @@
+import { setVehicleHeight } from './vehicle-height';
 import { Container } from './scene';
 import { ModelLayer } from './model-layer';
 import { gpuActive } from './gpu/gpu-routing';
@@ -18,7 +19,11 @@ export function drawCouplings(frame: FrameDraw, pool: DisplayPool<Container>) {
   if (!pool.layer.visible) return;
   const detail = frame.scale >= DETAIL_SCALE;
   const marks = couplingPlacements(frame.s);
-  for (const mark of marks) placeCoupling(mark, pool, detail);
+  for (const mark of marks) {
+    const item = placeCoupling(mark, pool, detail);
+    if (frame.s.network.levels?.length)
+      setVehicleHeight(item, mark.height ?? 0);
+  }
   pool.sweep();
   frame.element.dataset.raisedCouplings = marks
     .filter((m) => m.pose === 'raised')
@@ -39,6 +44,7 @@ function placeCoupling(
   );
   object.position.set(mark.x, mark.y);
   if (gpu) turnObject(object, mark.yaw);
+  return object;
 }
 
 function couplingDrawing(

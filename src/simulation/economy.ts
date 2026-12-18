@@ -1,3 +1,4 @@
+import { assignWagons } from './economy-assign';
 import { tickKleinwaldeFreight } from './kleinwalde-freight';
 import type { GameState, TransportOrder } from '../shared/types';
 import { releaseUnloadedWagons } from './cargo-release';
@@ -42,7 +43,8 @@ export function planEconomy(s: GameState) {
   closeDemands(s);
   matchDemands(s);
   planDemands(s, () => matchDemands(s));
-  releaseUnloadedWagons(s);
+  if (s.economy.industries.some((i) => i.id === 'g4')) assignWagons(s);
+  else releaseUnloadedWagons(s);
   updateTransports(s);
   pruneEconomy(s);
 }

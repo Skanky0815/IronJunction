@@ -1,3 +1,4 @@
+import { awaitingTransfer } from './district-gate';
 import { warnOnEntry } from './route-advice';
 import {
   configureCounterPassenger,
@@ -176,8 +177,9 @@ function passengerDue(s: GameState, p: Passenger, c: Consist) {
   return inServiceHours(s.time);
 }
 function startPassengerVisit(s: GameState, p: Passenger, c: Consist) {
+  if (awaitingTransfer(s, c)) return;
   if (!passengerDue(s, p, c)) return;
-  applyNextFormation(s, p);
+  if (!s.district || p.direction === 'westbound') applyNextFormation(s, p);
   announcePassenger(s, p, c);
   const side = serviceEntry(s.network, 'passenger', travelOf(p.direction)).id;
   const arrival = lineArrival(s, c, side, Math.max(p.nextDue, p.availableAt));
@@ -203,7 +205,9 @@ function beginPassengerVisit(
   p.nextDue =
     p.consistId === s.counterPassenger?.consistId
       ? nextCrossingDue(s.time)
-      : nextSlot(p.nextDue, p.interval, s.time);
+      : s.district
+        ? p.nextDue + p.interval
+        : nextSlot(p.nextDue, p.interval, s.time);
   setPhase(s, p, 'atSignal');
   enterPlatform(s, p, c, passengerStop(s, p));
   if (c.target !== null) return;

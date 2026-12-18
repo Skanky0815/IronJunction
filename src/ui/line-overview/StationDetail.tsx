@@ -1,4 +1,3 @@
-import type { IndustryId } from '../../shared/types';
 import type { AppCtx } from '../app/derive';
 import { IndustryBody } from '../economy/IndustryDialog';
 import { NeighbourTile } from '../freight/NeighbourTile';
@@ -7,18 +6,30 @@ import type { OverviewLine } from './line-overview-view';
 
 export function StationDetail(props: { ctx: AppCtx; line: OverviewLine }) {
   const { ctx, line } = props;
-  const id: IndustryId = line.neighbourId;
+  const id = ctx.state.economy.industries.find(
+    (i) => i.id === line.neighbourId,
+  )?.id;
+  const transfers = ctx.state.network.stations?.some(
+    (station) => station.freightTrackIds.length > 0,
+  );
   return (
     <div className="line-station-detail">
       <h3>
         {line.name} <small>{line.load}</small>
       </h3>
-      <IndustryBody
-        state={ctx.state}
-        id={id}
-        dialect={dialectOf(ctx.state, ctx.ui.view.regionalVoice)}
-        serviceTile={<NeighbourTile ctx={ctx} id={id} />}
-      />
+      {id ? (
+        <IndustryBody
+          state={ctx.state}
+          id={id}
+          dialect={dialectOf(ctx.state, ctx.ui.view.regionalVoice)}
+          serviceTile={transfers && <NeighbourTile ctx={ctx} id={id} />}
+        />
+      ) : (
+        <p>
+          {line.trains.length} Züge auf der Strecke · {line.offers.length}{' '}
+          angeboten
+        </p>
+      )}
     </div>
   );
 }

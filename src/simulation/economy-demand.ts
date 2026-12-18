@@ -12,7 +12,7 @@ import {
   nextEconomyId,
   stock,
 } from './economy-state';
-import { HOUR, INDUSTRIES, MIN_LOT, type StoreConfig } from './industries';
+import { HOUR, industry, MIN_LOT, type StoreConfig } from './industries';
 
 export const CANCEL_COOLDOWN = HOUR;
 
@@ -94,7 +94,7 @@ function planStore(
 }
 
 export function planDemands(s: GameState, match: () => void) {
-  for (const config of INDUSTRIES)
+  for (const config of s.economy.industries.map((i) => industry(i.id)))
     for (const x of config.stores)
       planStore(s, config.id, config.external, x, match);
 }

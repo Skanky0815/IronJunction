@@ -1,3 +1,9 @@
+import grete from '../../rendering/assets/portraits/grete-aalbers.webp';
+import hein from '../../rendering/assets/portraits/hein-timm.webp';
+import lotte from '../../rendering/assets/portraits/lotte-wiese.webp';
+import bruno from '../../rendering/assets/portraits/bruno-fast.webp';
+import johann from '../../rendering/assets/portraits/johann-bahr.webp';
+import minna from '../../rendering/assets/portraits/minna-seidel.webp';
 import type { CharacterId } from '../../shared/characters';
 import fritzKroll from '../../rendering/assets/portraits/fritz-kroll.webp';
 import ida from '../../rendering/assets/portraits/ida-lenz.webp';
@@ -13,6 +19,12 @@ import gustav from '../../rendering/assets/portraits/gustav-martens.webp';
 import albrecht from '../../rendering/assets/portraits/albrecht-von-hagen.webp';
 
 const PORTRAITS: Partial<Record<CharacterId, string>> = {
+  'grete-aalbers': grete,
+  'hein-timm': hein,
+  'lotte-wiese': lotte,
+  'bruno-fast': bruno,
+  'johann-bahr': johann,
+  'minna-seidel': minna,
   'fritz-kroll': fritzKroll,
   'ida-lenz': ida,
   'hannes-brink': hannes,

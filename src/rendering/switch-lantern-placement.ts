@@ -1,3 +1,4 @@
+import { bedHeight } from './tracks/track3d/track3d-bed-height';
 import { mechanicalDriveLanternAnchor } from './tracks/mechanical-drive-model';
 import type { Network, Switch } from '../shared/types';
 import { turnoutEquipmentAnchors } from './tracks/turnout-anchors';
@@ -23,6 +24,6 @@ export function switchLanternPlacement(n: Network, sw: Switch) {
 
 export function switchLanternHead(n: Network, sw: Switch) {
   const p = switchLanternPlacement(n, sw);
-  const head = project(point(0, 0, 0.42));
+  const head = project(point(0, 0, 0.42 + bedHeight(n, p.ground)));
   return { x: p.ground.x + head.x, y: p.ground.y + head.y };
 }

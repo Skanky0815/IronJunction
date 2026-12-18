@@ -1,4 +1,5 @@
 export const SIGNAL_BOX_VARIANTS = {
+  bridge: 'Reiterstellwerk · Westhafen Ost',
   standard: 'Bahnhofstellwerk · groß',
   compact: 'Bahnhofstellwerk · kompakt',
   body: 'Modul · Backstein und Fachwerk',
@@ -8,15 +9,17 @@ export const SIGNAL_BOX_VARIANTS = {
 export type SignalBoxVariant = keyof typeof SIGNAL_BOX_VARIANTS;
 
 export function signalBoxLayout(variant: SignalBoxVariant) {
-  const width = variant === 'compact' ? 6.4 : 8.4;
+  const bridge = variant === 'bridge';
+  const width = bridge ? 27.6 : variant === 'compact' ? 6.4 : 8.4;
   return {
+    bridge,
     width,
     depth: 4.6,
     floor: 3,
     eave: 5.8,
     upperWidth: width + 0.4,
     upperDepth: 4.9,
-    bays: variant === 'compact' ? 3 : 4,
+    bays: bridge ? 12 : variant === 'compact' ? 3 : 4,
   };
 }
 export type SignalBoxLayout = ReturnType<typeof signalBoxLayout>;

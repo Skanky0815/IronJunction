@@ -52,7 +52,11 @@ export async function startNewGame(ctx: AppCtx) {
 }
 
 export async function startAtStation(ctx: AppCtx, station: StationChoice) {
-  if (station === 'falkenried' && !requestedTestLevel())
+  if (
+    station === 'falkenried' &&
+    !requestedTestLevel() &&
+    !(ctx.state.district && ctx.ui.menu.menu === 'pause')
+  )
     return startNewGame(ctx);
   const url = new URL('spiel.html', location.href);
   url.search = location.search;
@@ -60,7 +64,11 @@ export async function startAtStation(ctx: AppCtx, station: StationChoice) {
     url.searchParams.delete(key);
   if (__TEST_LEVELS__) url.searchParams.delete('testebene');
   if (station === 'falkenried') url.searchParams.set('menue', 'spiel');
-  else url.searchParams.set('station', 'kleinwalde');
+  else
+    url.searchParams.set(
+      'station',
+      station === 'tutorial' ? 'kleinwalde' : station,
+    );
   if (station === 'tutorial') url.searchParams.set('tutorial', 'albrecht');
   location.assign(url.href);
 }
@@ -80,10 +88,12 @@ export async function loadSavedGame(ctx: AppCtx) {
 }
 
 export async function saveCurrentGame(ctx: AppCtx) {
-  if (requestedTestLevel())
+  if (requestedTestLevel() && !ctx.state.district)
     throw Error('Übungsstände können nicht gespeichert werden.');
   const running = ctx.ui.menu.resume.current;
-  const state = running ? { ...ctx.state, paused: false } : ctx.state;
+  const snapshot =
+    ctx.state.district && ctx.checkpoint ? await ctx.checkpoint() : ctx.state;
+  const state = running ? { ...snapshot, paused: false } : snapshot;
   await saveGame(state, ctx.controls.current?.pose() ?? null);
   ctx.ui.menu.setSavedMark(saveMark(ctx.state));
 }

@@ -1,3 +1,4 @@
+import { groundLevel, heightAt } from '../../../simulation/track-height';
 import type { Network, Point } from '../../../shared/types';
 import { offsetSample } from '../../../simulation/geometry';
 import { point } from '../../modular/assembly';
@@ -13,7 +14,7 @@ const STEP = 2;
 
 type Track = {
   strip: BedStrip;
-  points: Point[];
+  points: (Point & { height: number })[];
   box: [number, number, number, number];
 };
 
@@ -21,13 +22,13 @@ function tracksOf(strips: BedStrip[]): Track[] {
   const r = BALLAST.crest.sand;
   return strips.map((strip) => {
     const count = Math.max(1, Math.ceil(strip.high - strip.low)),
-      points = Array.from({ length: count + 1 }, (_, i) =>
-        offsetSample(
-          strip.geometry,
-          strip.low + ((strip.high - strip.low) * i) / count,
-          0,
-        ),
-      ),
+      points = Array.from({ length: count + 1 }, (_, i) => {
+        const d = strip.low + ((strip.high - strip.low) * i) / count;
+        return {
+          ...offsetSample(strip.geometry, d, 0),
+          height: heightAt(strip.geometry, d),
+        };
+      }),
       xs = points.map((p) => p.x),
       ys = points.map((p) => p.y);
     return {
@@ -43,18 +44,23 @@ function tracksOf(strips: BedStrip[]): Track[] {
   });
 }
 
-function nearOther(tracks: Track[], own: BedStrip, p: Point) {
+function nearOther(tracks: Track[], own: BedStrip, p: Point, height: number) {
   const crest = BALLAST.crest.sand - 0.05;
   return tracks.some(({ strip, points, box: [x0, y0, x1, y1] }) => {
     if (strip === own || p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1)
       return false;
-    return points.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < crest);
+    return points.some(
+      (q) =>
+        Math.abs(q.height - height) < 0.3 &&
+        Math.hypot(q.x - p.x, q.y - p.y) < crest,
+    );
   });
 }
 
 function reach(tracks: Track[], own: BedStrip, d: number, side: number) {
+  const height = heightAt(own.geometry, d);
   for (let o = BALLAST.crest.sand + 0.5; o <= REACH; o += 0.5)
-    if (nearOther(tracks, own, offsetSample(own.geometry, d, side * o)))
+    if (nearOther(tracks, own, offsetSample(own.geometry, d, side * o), height))
       return o;
   return null;
 }
@@ -112,13 +118,14 @@ const upward = (quad: Point[]) => {
 
 export function stationFillShapes(n: Network): Surface[] {
   const z = BALLAST.surface - 0.012;
-  return stationFills(n).map((quad) =>
-    surface(
-      upward(quad).map((p) => point(p.x, p.y, z)),
+  return stationFills(n).map((quad) => {
+    const base = groundLevel(n, quad[0]);
+    return surface(
+      upward(quad).map((p) => point(p.x, p.y, z + base)),
       BED_FILL.sand,
       'trackSand',
-    ),
-  );
+    );
+  });
 }
 
 const CELL = 8;

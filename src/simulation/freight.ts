@@ -37,6 +37,9 @@ type Freight = NonNullable<GameState['freight']>;
 export function automaticConsist(s: GameState, c: Consist) {
   return (
     !!c.offstage ||
+    !!s.westhafenRuns?.some(
+      (r) => c.id === r.consistId || c.id === r.coachId,
+    ) ||
     c.id === s.passenger?.consistId ||
     c.id === s.counterPassenger?.consistId ||
     THROUGH_SERVICES.some((id) => s[id]?.consistId === c.id) ||

@@ -86,7 +86,7 @@ export function reportReturnBlock(s: GameState, line: TrackLine) {
     s,
     {
       ...neighbourVoice(neighbour, neighbourId),
-      targets: [{ kind: 'signal', id: line.homeSignal }],
+      targets: line.homeSignal ? [{ kind: 'signal', id: line.homeSignal }] : [],
       line: { id: 'block-free', vars: { neighbour, route } },
     },
     `Hier ${neighbour}, ${route} wieder frei.`,

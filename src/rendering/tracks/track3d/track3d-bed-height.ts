@@ -1,5 +1,6 @@
 import type { Network, Point } from '../../../shared/types';
 import { offsetSample } from '../../../simulation/geometry';
+import { groundLevel, heightAt } from '../../../simulation/track-height';
 import { RAIL_LEVEL } from '../../track-style';
 import { trackBedPlan } from '../track-bed-model';
 import { BALLAST } from './track3d-profile';
@@ -9,6 +10,7 @@ import { plateauHeight, YARD_TOP } from '../../terrain/yard-plateaus';
 
 type Line = {
   points: Point[];
+  heights: number[];
   crest: number;
   box: [number, number, number, number];
 };
@@ -19,13 +21,16 @@ const bedLines = networkMemo((n: Network): Line[] => {
     .filter((s) => s.alpha >= 1)
     .map((s) => {
       const count = Math.max(1, Math.ceil((s.high - s.low) / 1)),
+        at = (i: number) => s.low + ((s.high - s.low) * i) / count,
         points = Array.from({ length: count + 1 }, (_, i) =>
-          offsetSample(s.geometry, s.low + ((s.high - s.low) * i) / count, 0),
+          offsetSample(s.geometry, at(i), 0),
         ),
+        heights = points.map((_, i) => heightAt(s.geometry, at(i))),
         xs = points.map((p) => p.x),
         ys = points.map((p) => p.y);
       return {
         points,
+        heights,
         crest: BALLAST.crest[s.kind],
         box: [
           Math.min(...xs) - REACH,
@@ -89,6 +94,7 @@ const segmentIndex = networkMemo((n: Network) => {
 function nearest(n: Network, p: Point) {
   const lines = bedLines(n),
     best = new Map<number, number>(),
+    level = new Map<number, number>(),
     list =
       segmentIndex(n).get(
         cellKey(Math.floor(p.x / CELL), Math.floor(p.y / CELL)),
@@ -100,9 +106,12 @@ function nearest(n: Network, p: Point) {
         line.points[list[k + 1]],
         p,
       );
-    best.set(list[k], Math.min(best.get(list[k]) ?? Infinity, d));
+    if (d < (best.get(list[k]) ?? Infinity)) {
+      best.set(list[k], d);
+      level.set(list[k], line.heights[list[k + 1]]);
+    }
   }
-  return best;
+  return { best, level };
 }
 
 export function bedProfileHeight(lateral: number, crest: number) {
@@ -113,23 +122,30 @@ export function bedProfileHeight(lateral: number, crest: number) {
 }
 
 export function bedHeight(n: Network, p: Point) {
-  let height = Math.max(
-    insideFill(n, p) ? RAIL_LEVEL + BALLAST.surface : 0,
-    plateauHeight(n, p),
-  );
-  const lines = bedLines(n);
-  for (const [l, d] of nearest(n, p)) {
+  const ground = groundLevel(n, p),
+    flat = Math.max(
+      insideFill(n, p) ? RAIL_LEVEL + BALLAST.surface : 0,
+      plateauHeight(n, p),
+    );
+  const lines = bedLines(n),
+    { best, level } = nearest(n, p);
+  let track = -Infinity;
+  for (const [l, d] of best) {
     const [x0, y0, x1, y1] = lines[l].box;
     if (p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1) continue;
-    height = Math.max(height, bedProfileHeight(d, lines[l].crest));
+    track = Math.max(
+      track,
+      level.get(l)! + bedProfileHeight(d, lines[l].crest),
+    );
   }
-  return height;
+  if (track === -Infinity) return ground + flat;
+  return flat > 0 ? Math.max(track, ground + flat) : track;
 }
 
 export function onSandPlanum(n: Network, p: Point) {
   if (insideFill(n, p) || plateauHeight(n, p) >= YARD_TOP) return true;
   const lines = bedLines(n);
-  return [...nearest(n, p)].some(([l, d]) => {
+  return [...nearest(n, p).best].some(([l, d]) => {
     const [x0, y0, x1, y1] = lines[l].box;
     if (p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1) return false;
     return lines[l].crest === BALLAST.crest.sand && d <= lines[l].crest;

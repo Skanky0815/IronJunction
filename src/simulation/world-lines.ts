@@ -24,7 +24,8 @@ export function buildLines(): TrackLine[] {
 export function lineIssues(network: Network) {
   const issues: string[] = [];
   for (const line of network.lines) {
-    if (!network.signals.some((sig) => sig.id === line.homeSignal))
+    const home = line.homeSignal ?? (line.running === 'outbound' ? null : '');
+    if (home !== null && !network.signals.some((sig) => sig.id === home))
       issues.push(`Strecke ${line.id}: Einfahrsignal fehlt.`);
     if (!network.interlockings.some((box) => box.id === line.interlockingId))
       issues.push(`Strecke ${line.id}: Stellwerk fehlt.`);

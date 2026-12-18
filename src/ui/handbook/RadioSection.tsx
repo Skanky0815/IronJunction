@@ -81,10 +81,11 @@ function RadioSenders() {
         viele Wagen sie für die Rückfahrt bereitgestellt haben.
       </li>
       <li>
-        <b>Betriebe</b> melden, sobald die Entladung tatsächlich beginnt, und
-        wenn ein Lade- oder Entladeauftrag ganz fertig ist, jeweils mit allen
-        Wagen in einer Meldung. Ist das Lager voll oder der Vorrat erschöpft,
-        melden sie die Unterbrechung und den Wiederbeginn.
+        <b>Betriebe</b> melden den Beginn der Entladung und den Abschluss der
+        Ladearbeiten. In Westhafen hörst du auch, wann die Beladung beginnt.
+        Öffne den Betrieb über die Meldung, um zu erfahren, welche Wagen du
+        abholen kannst. Ist das Lager voll oder der Vorrat erschöpft, melden sie
+        die Unterbrechung und den Wiederbeginn.
       </li>
     </ul>
   );

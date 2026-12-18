@@ -1,9 +1,9 @@
 import type { CargoStep } from '../shared/shunting-types';
 import type { Consist, GameState, LoadingSite } from '../shared/types';
-import { ALL_INDUSTRIES } from './industries';
-import { inZone } from './cargo';
-import { loadingZone } from './loading-zones';
-import { consistLength, locate, routeTo } from './track';
+import { ALL_INDUSTRIES, loadingSiding } from './industries';
+
+import { loadingZone, occupiedSection } from './loading-zones';
+import { consistLength, locate, occupancy, routeTo } from './track';
 import {
   loadingFacility,
   stationConsist,
@@ -16,7 +16,7 @@ const END_CLEARANCE = 1;
 export function zoneCargoSite(site: string) {
   return (
     !loadingFacility(site)?.requiresLocomotive &&
-    ALL_INDUSTRIES.some((i) => i.siding === site)
+    ALL_INDUSTRIES.some((i) => i.siding === loadingSiding(site))
   );
 }
 
@@ -44,7 +44,14 @@ export function zoneGoal(s: GameState, c: Consist, site: LoadingSite) {
 export function zoneOrdersPlaced(s: GameState, c: Consist, step: CargoStep) {
   const orders = stationOrders(s, step);
   stationConsist(s, c, orders);
-  return orders.every((o) => inZone(s, o));
+  const occupied = occupancy(s);
+  return orders.every((o) => {
+    const parts = occupied.filter((p) => p.vehicleId === o.vehicleId);
+    return (
+      parts[0]?.edgeId === step.site &&
+      !!occupiedSection(s.network, o.site, parts)
+    );
+  });
 }
 
 export function zoneWagons(s: GameState, c: Consist, step: CargoStep) {

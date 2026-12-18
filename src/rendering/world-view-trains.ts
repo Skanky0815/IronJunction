@@ -83,7 +83,10 @@ export function drawTrainNumbers(
       if (!head) continue;
       const label = trainLabel(c.train);
       const plate = pool.take(c.id, label, () => trainPlate(label));
-      faceCamera(plate, frame, { ...head, z: TRAIN_PLATE_HEIGHT });
+      faceCamera(plate, frame, {
+        ...head,
+        z: TRAIN_PLATE_HEIGHT + (head.trackHeight ?? 0),
+      });
       plate.pivot.set(0, 14);
       labels.push(label);
     }
@@ -113,7 +116,10 @@ export function drawVehicleNumbers(
       const plate = pool.take(`vehicle:${pose.id}`, label, () =>
         trainPlate(label, 9),
       );
-      faceCamera(plate, frame, { ...pose, z: VEHICLE_PLATE_HEIGHT });
+      faceCamera(plate, frame, {
+        ...pose,
+        z: VEHICLE_PLATE_HEIGHT + (pose.trackHeight ?? 0),
+      });
       labels.push(vehicleNumber(vehicle.number));
       descriptions[pose.id] = label;
     }

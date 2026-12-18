@@ -22,6 +22,7 @@ type SlipEntry = {
   rods: Graphics;
   tongues: ModelLayer;
   elapsed: number;
+  base: number;
 };
 
 const materials = (ctx: WorldContext) => ({
@@ -72,7 +73,7 @@ function paintTongues(
     shapes: slipStrip(slip, outline, undefined, RAIL_PROFILE.height, 1),
   }));
   e.tongues.clear();
-  gpuLift(RAIL_LEVEL, () =>
+  gpuLift(RAIL_LEVEL + e.base, () =>
     paintAssemblyInOrder(
       e.tongues,
       placeAssembly({ id: `slip-tongues:${sw.id}`, parts }, {}),

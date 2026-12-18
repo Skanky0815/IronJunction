@@ -165,7 +165,9 @@ function TransportRow({ state, id, t }: Props & { t: TransportOrder }) {
         <progress
           max={t.amount || 1}
           value={
-            state.network.edges.kwRamp && !inbound ? t.loaded : t.delivered
+            (state.network.edges.kwRamp || t.to === 'g4') && !inbound
+              ? t.loaded
+              : t.delivered
           }
           aria-label={`Lieferung ${t.id}`}
         />

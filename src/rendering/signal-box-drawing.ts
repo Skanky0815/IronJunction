@@ -18,7 +18,7 @@ export function createSignalBox(
   variant: SignalBoxVariant,
   materials: MaterialPalette,
   angle = 0,
-  name = variant === 'compact' ? 'Bw' : 'Fw',
+  name = variant === 'bridge' ? 'Wo' : variant === 'compact' ? 'Bw' : 'Fw',
   ground = true,
 ) {
   const object = new Container(),
@@ -103,6 +103,11 @@ function addGround(
 
 export function signalBoxGroundRects(variant: SignalBoxVariant) {
   const d = signalBoxLayout(variant);
+  if (d.bridge)
+    return [
+      { x: 10.1, y: -2.7, w: 5.2, h: 5.4 },
+      { x: -13.6, y: -2.6, w: 2.2, h: 5.2 },
+    ];
   return [
     { x: -d.width / 2 - 0.4, y: -2.7, w: d.width + 2.4, h: 5.5 },
     { x: d.upperWidth / 2, y: 1.7, w: 1.5, h: 3.2 },
@@ -121,7 +126,7 @@ function addName(
     legends.add(
       { text, fill: 0x30382f, anchor: [0.5, 0.5] },
       wallSpec(
-        point(0, side * (d.depth / 2 + 0.14), 2.64),
+        point(0, side * (d.depth / 2 + 0.14), d.bridge ? 7.89 : 2.64),
         angle,
         side,
         0.014,

@@ -1,0 +1,194 @@
+import { point, type Vec3, type Part } from './modular/assembly';
+import { surface, tube } from './platform-primitives';
+
+type Shapes = Part['shapes'];
+const dark = 0x302721,
+  white = 0xeee2ca;
+const sides = [-1, 1];
+type Section = [number, number, number, number];
+
+function body(horse: boolean, coat: number, seed: number) {
+  const h = horse ? 1.2 : 1.04;
+  const sections: Section[] = [
+    [-0.88, h, 0, 0],
+    [-0.72, h, 0.31, 0.36],
+    [-0.48, h, 0.35, 0.4],
+    [-0.23, h - 0.04, 0.32, 0.36],
+    [0.12, h - 0.06, 0.37, 0.42],
+    [0.46, h, 0.34, 0.39],
+    [0.69, h, 0.24, 0.31],
+    [0.76, h, 0, 0],
+  ];
+  const ring = ([x, z, w, r]: Section, i: number) => {
+    const a = (i * Math.PI) / 4;
+    return point(x, Math.sin(a) * w, z + Math.cos(a) * r);
+  };
+  return sections.slice(1).flatMap((b, j) =>
+    Array.from({ length: 8 }, (_, k) => {
+      const a = sections[j];
+      const patch = Math.sin(j * 2.7 + seed + k * 0.85) > 0.21;
+      return surface(
+        [ring(a, k), ring(a, k + 1), ring(b, k + 1), ring(b, k)],
+        horse || patch ? coat : white,
+      );
+    }),
+  );
+}
+
+function legs(horse: boolean, coat: number, side: number) {
+  return sides.flatMap((dir) => {
+    const x = dir * 0.53,
+      y = side * 0.19;
+    const ankle = point(x + dir * side * 0.085, y, 0.14);
+    const knee = point(x + (dir < 0 ? -0.13 : 0.01), y, 0.49);
+    const thigh = point(x + (dir < 0 ? 0.075 : 0), y, 0.81);
+    return [
+      tube(point(x, y, horse ? 1.22 : 1.05), thigh, 0.137, coat),
+      tube(thigh, knee, 0.082, coat),
+      tube(knee, ankle, 0.048, horse ? dark : white),
+      tube(ankle, point(ankle.x + 0.03, y, 0.015), 0.069, dark),
+    ];
+  });
+}
+
+function head(horse: boolean, coat: number, grazing: boolean) {
+  const base = point(0.5, 0, horse ? 1.35 : 1.13);
+  const poll = point(
+    horse ? 1.02 : 0.98,
+    0,
+    grazing ? 0.56 : horse ? 1.86 : 1.31,
+  );
+  const nose = point(
+    poll.x + (grazing ? 0.15 : horse ? 0.38 : 0.31),
+    0,
+    poll.z - (grazing ? 0.43 : 0.32),
+  );
+  const shapes: Shapes = [
+    tube(base, poll, horse ? 0.18 : 0.19, coat),
+    tube(poll, nose, 0.145, coat),
+    tube(
+      nose,
+      point(nose.x + 0.065, 0, nose.z - 0.026),
+      0.098,
+      horse ? dark : 0xcf9680,
+    ),
+  ];
+  if (horse) shapes.push(mane(poll));
+  return [...shapes, ...sides.flatMap((s) => ear(s, poll, horse, coat))];
+}
+function ear(s: number, poll: Vec3, horse: boolean, coat: number) {
+  const shapes: Shapes = [];
+
+  shapes.push(
+    tube(
+      point(poll.x, s * 0.08, poll.z + 0.05),
+      point(
+        poll.x - 0.05,
+        s * (horse ? 0.115 : 0.26),
+        poll.z + (horse ? 0.24 : 0.12),
+      ),
+      0.046,
+      coat,
+    ),
+    tube(
+      point(poll.x + 0.076, s * 0.122, poll.z - 0.04),
+      point(poll.x + 0.076, s * 0.15, poll.z - 0.04),
+      0.024,
+      0x15120e,
+    ),
+  );
+  if (!horse) shapes.push(horn(s, poll));
+  return shapes;
+}
+function horn(s: number, poll: Vec3) {
+  return tube(
+    point(poll.x + 0.04, s * 0.09, poll.z + 0.09),
+    point(poll.x + 0.06, s * 0.18, poll.z + 0.2),
+    0.026,
+    white,
+  );
+}
+function animal(horse: boolean, seed: number) {
+  const coat = horse
+    ? [0x875238, 0x55382b, 0xb47743][seed % 3]
+    : seed % 3 === 2
+      ? 0x924931
+      : dark;
+  const tail = point(-0.99, 0.05, 0.52);
+  return [
+    ...body(horse, coat, seed),
+    ...head(horse, coat, seed % 2 === 1),
+    ...sides.flatMap((s) => legs(horse, coat, s)),
+    tube(
+      point(-0.75, 0, horse ? 1.46 : 1.27),
+      tail,
+      horse ? 0.083 : 0.022,
+      horse ? dark : white,
+    ),
+    tube(tail, point(-1.04, 0.1, 0.31), 0.043, dark),
+  ];
+}
+
+const ring = (k: number, r: number, z: number) => {
+  const a = (k * Math.PI) / 8;
+  const d = r * (1 + 0.064 * Math.sin(5 * a + z));
+  return point(
+    d * Math.cos(a),
+    d * Math.sin(a) * 0.89,
+    z + 0.05 * Math.sin(3 * a),
+  );
+};
+const layers = [
+  [1.35, 0.03],
+  [1.51, 0.38],
+  [1.34, 0.86],
+  [1.04, 1.38],
+  [0.65, 1.88],
+  [0.05, 2.24],
+];
+function hay() {
+  const shapes: Shapes = [
+    tube(point(0, 0, 2.15), point(0, 0, 2.55), 0.062, 0x6a4830, 'platformWood'),
+  ];
+  layers.slice(1).forEach(([r, z], j) => {
+    const [b, h] = layers[j];
+    for (let k = 0; k < 16; k++) {
+      const color = [0xb68b45, 0xd1a857, 0xc79a4c, 0xdeb967][(k * 3 + j) % 4];
+      shapes.push(
+        surface(
+          [ring(k, b, h), ring(k + 1, b, h), ring(k + 1, r, z), ring(k, r, z)],
+          color,
+        ),
+      );
+      shapes.push(
+        tube(
+          ring(k + 0.4, b + 0.055, h - 0.025),
+          ring(k + 0.5, r, z),
+          0.023,
+          0xd8b462,
+        ),
+      );
+    }
+  });
+  return shapes;
+}
+
+export type PastureKind = 'pasture-horse' | 'pasture-cow' | 'haystack';
+export function pastureObject(kind: PastureKind, seed = 0): Part {
+  return {
+    id: 'house',
+    origin: point(),
+    anchors: { ground: point() },
+    shapes:
+      kind === 'haystack' ? hay() : animal(kind === 'pasture-horse', seed),
+  };
+}
+
+function mane(poll: Vec3) {
+  return tube(
+    point(0.43, 0, 1.56),
+    point(poll.x - 0.02, 0, poll.z + 0.14),
+    0.054,
+    dark,
+  );
+}

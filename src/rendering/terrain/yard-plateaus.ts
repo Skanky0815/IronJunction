@@ -109,13 +109,15 @@ function plateau(points: Point[]): Plateau {
 function depotPoints(n: Network) {
   const coal = coalCraneSites(n)[0];
   return [
-    ...DEPOT_APRON,
+    ...(n.edges.standby ? DEPOT_APRON : []),
     ...BW_EDGES.flatMap((id) =>
       trackSides(n, id, 0, n.edges[id]?.geometry.length ?? 0).filter(
         (p) => p.x < 205,
       ),
     ),
-    ...corners(COAL_GROUND, coal.ground.x, coal.ground.y, coal.restAngle),
+    ...(coal
+      ? corners(COAL_GROUND, coal.ground.x, coal.ground.y, coal.restAngle)
+      : []),
   ];
 }
 

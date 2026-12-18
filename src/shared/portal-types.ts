@@ -20,6 +20,7 @@ export type TrackLine = {
   id: string;
   name: string;
   interlockingId: string;
-  homeSignal: string;
+  homeSignal?: string;
+  running?: 'inbound' | 'outbound';
   edges: string[];
 };

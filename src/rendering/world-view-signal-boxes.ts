@@ -1,4 +1,5 @@
-import { cacheFlat } from './gpu/gpu-routing';
+import { groundLevel } from '../simulation/track-height';
+import { cacheFlat, gpuLift } from './gpu/gpu-routing';
 import { Container } from './scene';
 import { createSignalBox } from './signal-box-drawing';
 import { signalBoxPlacement } from './signal-box-placement';
@@ -8,12 +9,14 @@ import type { WorldContext } from './world-view-types';
 export function drawWorldSignalBox(ctx: WorldContext, box: Interlocking) {
   const p = signalBoxPlacement(box);
   if (!p) return false;
-  const building = createSignalBox(
-    p.variant,
-    { ...ctx.artwork.coal, ...ctx.artwork.platform },
-    p.angle,
-    box.id,
-    false,
+  const building = gpuLift(groundLevel(ctx.network, p), () =>
+    createSignalBox(
+      p.variant,
+      { ...ctx.artwork.coal, ...ctx.artwork.platform },
+      p.angle,
+      box.id,
+      false,
+    ),
   );
   building.position.set(p.x, p.y);
   cacheFlat(building);

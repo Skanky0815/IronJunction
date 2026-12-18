@@ -59,6 +59,11 @@ function needsWagons(t: TransportOrder) {
 function assignTransport(s: GameState, t: TransportOrder) {
   for (const v of idleWagons(s)) {
     if (!needsWagons(t)) return;
+    if (
+      s.westhafenRuns &&
+      (t.to === 'falkenried') !== v.id.startsWith('dg-wagen-')
+    )
+      continue;
     const amount = wagonAmount(v, t);
     if (amount < MIN_WAGON_LOAD - EPSILON) continue;
     syncCargoVehicle(v, createWagonOrder(s, v, t, amount));

@@ -1,7 +1,7 @@
 import { slagPitSpan } from '../simulation/slag-pit';
 import type { Graphics } from './scene';
 import type { Network } from '../shared/types';
-import { sample } from '../simulation/geometry';
+import { railPoint as sample } from './track-projection';
 import { pullOutZones, type PullOutSpan } from '../simulation/pull-out-zones';
 import {
   localPullOutSpans,

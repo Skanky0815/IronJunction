@@ -1,3 +1,4 @@
+import { HARBOUR_PEOPLE } from '../../shared/characters';
 import type { GameState, IndustryId } from '../../shared/types';
 import type { CharacterId } from '../../shared/characters';
 import type { Dialect } from '../../shared/voice-lines';
@@ -9,6 +10,7 @@ import type { GreetingCase } from './greeting-texts';
 import { GREETINGS, OPENERS } from './greeting-texts';
 
 const PEOPLE: Partial<Record<IndustryId, CharacterId>> = {
+  ...HARBOUR_PEOPLE,
   kwCoal: 'fritz-kroll',
   kwRamp: 'ida-lenz',
   kwLogs: 'hannes-brink',
@@ -37,12 +39,31 @@ function stockCase(s: GameState, id: IndustryId): GreetingCase | null {
 const supplied = (s: GameState, id: IndustryId) =>
   s.economy.transports.some((t) => t.to === id && !finished(t));
 
+function harbourCase(
+  s: GameState,
+  id: IndustryId,
+  ready: number,
+): GreetingCase {
+  const jobs = s.orders.filter((o) =>
+    o.operation === 'load' ? o.from === id : o.to === id,
+  );
+  if (ready) return 'ready';
+  if (jobs.some((o) => o.phase === 'working')) return 'working';
+  if (jobs.some((o) => o.phase === 'pending' && o.parkedAt !== undefined))
+    return 'parked';
+  if (id === 'g4') return supplied(s, id) ? 'supply' : 'ok';
+  if (jobs.some((o) => o.phase === 'pending')) return 'supply';
+  if (stockCase(s, id) === 'full') return 'full';
+  return 'ok';
+}
+
 function greetingCase(
   s: GameState,
   id: IndustryId,
   ready: number,
 ): GreetingCase {
   if (!ready && !openAt(industry(id).loading, s.time)) return 'closed';
+  if (Object.hasOwn(HARBOUR_PEOPLE, id)) return harbourCase(s, id, ready);
   if (id === 'kwCoal') {
     const order = s.orders.find((o) => o.site === 'kwCoal');
     if (order?.phase === 'pending' && order.parkedAt !== undefined)

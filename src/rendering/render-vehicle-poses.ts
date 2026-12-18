@@ -1,6 +1,7 @@
 import { isBeerWagon, beerTrackPose } from './beer-wagon-vehicle';
 import { isPostVehicle } from './pwpost-vehicle';
 import { POST } from './post-model';
+import { heightAt } from '../simulation/track-height';
 import { isShortWagon, shortTrackPose } from './short-wagon';
 import { isNm, nmTrackPose } from './nm-vehicle';
 import { isKessel, kesselTrackPose } from './kessel-model';
@@ -30,7 +31,14 @@ export function renderVehiclePoses(
 }
 
 function computeVehiclePoses(s: GameState) {
-  return vehiclePoses(s).map((p) => {
+  return vehiclePoses(s).map((pose) => {
+    const p = {
+      ...pose,
+      trackHeight: heightAt(
+        s.network.edges[pose.edgeId].geometry,
+        pose.distance,
+      ),
+    };
     if (p.offstage) return p;
     const v = s.vehicles[p.id];
     if (isPostVehicle(v))
@@ -48,7 +56,7 @@ function computeVehiclePoses(s: GameState) {
 
 function otherVehiclePose(
   s: GameState,
-  p: ReturnType<typeof vehiclePoses>[number],
+  p: ReturnType<typeof vehiclePoses>[number] & { trackHeight: number },
 ) {
   return isGmlVehicle(s.vehicles[p.id])
     ? { ...p, ...gmlTrackPose(s, s.vehicles[p.id]) }

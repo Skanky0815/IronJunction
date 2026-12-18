@@ -4,6 +4,7 @@ import { assemblyFaces } from './modular/mesh';
 import { placedSignalBoxParts } from './signal-box-model';
 
 const variants = {
+  Wo: 'bridge',
   Fw: 'standard',
   Fo: 'standard',
   Bw: 'compact',
@@ -13,7 +14,7 @@ export function signalBoxPlacement(box: Interlocking) {
     variant: variants[box.id as keyof typeof variants] ?? 'compact',
     x: box.point.x,
     y: box.point.y - ({ Fw: 1.2, Fo: 1.2, Bw: 4 }[box.id] ?? 0),
-    angle: 0,
+    angle: box.id === 'Wo' ? -Math.PI / 2 : 0,
   };
 }
 

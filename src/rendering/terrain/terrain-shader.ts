@@ -7,6 +7,7 @@ export const TERRAIN_LAYERS = 5;
 export const TERRAIN_VERTEX = `
 in vec2 aPosition;
 out vec2 vWorld;
+out float vLight;
 out float vFar;
 uniform mat3 uProjectionMatrix;
 uniform mat3 uWorldTransformMatrix;
@@ -15,12 +16,15 @@ void main() {
   mat3 mvp = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
   gl_Position = vec4((mvp * vec3(aPosition, 1.0)).xy, 0.0, 1.0);
   vWorld = aPosition;
+  vLight = 1.0;
   vFar = gl_Position.y * 0.5 + 0.5;
 }`;
 
-export const TERRAIN_RELIEF_VERTEX = `
+export const reliefVertex = (lit: boolean) => `
+${lit ? 'in vec2 aSlope; uniform vec4 uSun;' : ''}
 in vec3 aPosition;
 out vec2 vWorld;
+out float vLight;
 out float vFar;
 uniform mat3 uProjectionMatrix;
 uniform mat3 uWorldTransformMatrix;
@@ -37,8 +41,19 @@ void main() {
   mat3 mvp = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
   gl_Position = vec4((mvp * vec3(p, 1.0)).xy, worldDepth(depth), 1.0);
   vWorld = g;
+  ${
+    lit
+      ? `
+  vec3 normal = normalize(vec3(-aSlope, 1.0));
+  float direct = max(0.0, dot(normal, uSun.xyz));
+  vLight = 1.0 + uSun.w * clamp(0.85 * (direct - max(0.0, uSun.z)), -0.32, 0.32);
+  `
+      : 'vLight = 1.0;'
+  }
   vFar = gl_Position.y * 0.5 + 0.5;
 }`;
+
+export const TERRAIN_RELIEF_VERTEX = reliefVertex(false);
 
 const materials = Array.from(
   { length: TERRAIN_LAYERS },
@@ -47,6 +62,7 @@ const materials = Array.from(
 
 export const TERRAIN_FRAGMENT = `
 in vec2 vWorld;
+in float vLight;
 in float vFar;
 out vec4 finalColor;
 uniform sampler2D uWeights;
@@ -94,7 +110,7 @@ vec3 blend(vec2 uv) {
 }
 void main() {
   vec3 color = blend((vWorld - uBounds.xy) / uBounds.zw);
-  color = hazed(finish(color, vWorld) * uDay.rgb, vFar);
+  color = hazed(finish(color, vWorld) * vLight * uDay.rgb, vFar);
   float a = fade();
   finalColor = vec4(color * a, a);
 }`;

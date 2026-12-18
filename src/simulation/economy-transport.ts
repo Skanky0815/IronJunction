@@ -13,7 +13,7 @@ import {
   nextEconomyId,
   routeAllowed,
 } from './economy-state';
-import { INDUSTRIES, MIN_LOT } from './industries';
+import { industry, MIN_LOT } from './industries';
 
 type Partner = { id: IndustryId; amount: number };
 
@@ -40,16 +40,18 @@ function recentlyCancelled(s: GameState, d: CargoDemand, other: IndustryId) {
 }
 
 function partner(s: GameState, d: CargoDemand): Partner | null {
-  const others = INDUSTRIES.filter(
-    (i) =>
-      routeAllowed(i.id, d.industryId) &&
-      !recentlyCancelled(s, d, i.id) &&
-      i.stores.some(
-        (x) =>
-          x.commodity === d.commodity &&
-          x.role === (d.kind === 'receive' ? 'output' : 'input'),
-      ),
-  );
+  const others = s.economy.industries
+    .map((i) => industry(i.id))
+    .filter(
+      (i) =>
+        routeAllowed(i.id, d.industryId) &&
+        !recentlyCancelled(s, d, i.id) &&
+        i.stores.some(
+          (x) =>
+            x.commodity === d.commodity &&
+            x.role === (d.kind === 'receive' ? 'output' : 'input'),
+        ),
+    );
   return best(
     others.map((i) => ({
       id: i.id,

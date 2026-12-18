@@ -1,3 +1,4 @@
+import { validateDistrict } from './save-district';
 import { validateQuarry } from './save-quarry';
 import type { GameState } from '../shared/types';
 import {
@@ -29,7 +30,7 @@ import { validateLedger } from './save-ledger';
 import { validateShunting } from './save-shunting';
 import { validateTransfers } from './save-transfers';
 import { validatePurchases, validateWorkshop } from './save-procurement';
-export const SAVE_VERSION = 114;
+export const SAVE_VERSION = 115;
 function validateVersion(value: unknown) {
   if (!value || typeof value !== 'object')
     throw Error('Ungültiger Spielstand.');
@@ -41,6 +42,8 @@ function validateVersion(value: unknown) {
 }
 export function validateSave(value: unknown): GameState {
   validateVersion(value);
+  if ((value as GameState).district)
+    return validateDistrict(value as GameState);
   const ctx = createSaveContext(value);
   const { s } = ctx;
   validateStructure(ctx);

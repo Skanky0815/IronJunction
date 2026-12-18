@@ -1,3 +1,4 @@
+import { inZone } from '../../simulation/cargo';
 import type {
   CargoOrder,
   GameState,
@@ -24,6 +25,28 @@ export function transportWagons(s: GameState, t: TransportOrder) {
   return s.orders.filter((o) => o.transportId === t.id);
 }
 
+function harbourHint(s: GameState, orders: CargoOrder[]) {
+  const next = orders.find((o) => o.phase === 'working') ?? orders[0];
+  const wagon = s.vehicles[next.vehicleId].number;
+  const site = siteLabel(next.site);
+  if (next.phase === 'working')
+    return (
+      wagon + (next.operation === 'load' ? ' wird beladen.' : ' wird entladen.')
+    );
+  if (next.parkedAt !== undefined)
+    return (
+      wagon +
+      ' wartet auf ' +
+      (next.operation === 'load' ? 'Beladung' : 'Entladung') +
+      ' an ' +
+      site +
+      '.'
+    );
+  const group = orders.filter((o) => o.site === next.site);
+  const label = group.length === 1 ? wagon : group.length + ' Wagen';
+  return label + ' an ' + site + ' abstellen und abkuppeln.';
+}
+
 function wagonBlocker(s: GameState, t: TransportOrder) {
   const orders = transportWagons(s, t);
   const pending = orders.filter(
@@ -31,6 +54,7 @@ function wagonBlocker(s: GameState, t: TransportOrder) {
   );
   const waiting = pending.map((o) => cargoWaitReason(s, o)).find(Boolean);
   if (orders.some((o) => o.phase === 'working') && waiting) return waiting;
+  if (t.to === 'g4' && pending.length) return harbourHint(s, pending);
   if (pending[0]?.site === 'mine')
     return 'Lok mit offenen Wagen auswählen und Schotterwerk anklicken; Wagen werden einzeln beladen.';
   if (pending.length && s.network.edges.kwRamp)
@@ -78,7 +102,18 @@ export function transportReason(s: GameState, t: TransportOrder) {
 
 export function readyForPickup(s: GameState, id: IndustryId) {
   return s.orders.filter(
-    (o) => o.from === id && o.phase === 'ready' && o.operation === 'load',
+    (o) =>
+      o.from === id &&
+      ((o.phase === 'ready' && o.operation === 'load') ||
+        (o.to === 'g4' &&
+          o.operation === 'unload' &&
+          o.phase === 'pending' &&
+          inZone(s, { ...o, site: industry(o.from).siding! }) &&
+          s.consists.some(
+            (c) =>
+              c.vehicleIds.includes(o.vehicleId) &&
+              c.vehicleIds.every((v) => s.vehicles[v].kind === 'wagon'),
+          ))),
   );
 }
 

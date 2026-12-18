@@ -1,5 +1,5 @@
 import type { Network } from '../shared/types';
-import { clearanceMarker } from '../simulation/trackwork';
+import { clearanceMarkers } from './clearance-marker-layout';
 import { Container } from './scene';
 import { ModelLayer } from './model-layer';
 import { paintAssemblyParts } from './modular/drawing';
@@ -24,12 +24,11 @@ export function createClearanceMarker(yaw = 0) {
 
 export function createClearanceMarkerArtwork(network: Network) {
   const root = new Container({ label: 'clearance-markers' });
-  for (const sw of network.switches) {
-    const p = clearanceMarker(network, sw.id);
+  for (const p of clearanceMarkers(network)) {
     const marker = gpuLift(bedHeight(network, p), () =>
       createClearanceMarker(p.angle),
     );
-    marker.label = `marker:clearance:${sw.id}`;
+    marker.label = `marker:clearance:${p.id}`;
     marker.position.set(p.x, p.y);
     root.addChild(marker);
   }

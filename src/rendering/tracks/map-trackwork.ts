@@ -14,14 +14,22 @@ import { bedShapes, sandVeil } from './track3d/track3d-shapes';
 import { stationFillShapes } from './track3d/track3d-station-fill';
 import { BALLAST } from './track3d/track3d-profile';
 import { outsidePlateaus } from '../terrain/yard-plateaus';
+import { outsideQuay } from '../quay-footprint';
 import { paintAssemblyParts } from '../modular/drawing';
 import type { Part } from '../modular/assembly';
 import type { MaterialPalette } from '../coal-materials';
 import type { WorldContext } from '../world-view-types';
 
+function staticNetwork(ctx: WorldContext) {
+  const n = ctx.network;
+  if (!n.edges.table) return n;
+  const edges = { ...n.edges };
+  delete edges.table;
+  return { ...n, edges };
+}
 function jobs(ctx: WorldContext) {
   const palette = { ...ctx.artwork.coal, ...ctx.artwork.platform };
-  const base = mapJob(ctx);
+  const base = { ...mapJob(ctx), network: staticNetwork(ctx) };
   return {
     palette,
     sleepers: { ...base, kind: 'sleepers' },
@@ -93,9 +101,12 @@ function paintParts(parts: Part[], materials: MaterialPalette, id: string) {
 }
 
 function drawBed(ctx: WorldContext, materials: MaterialPalette) {
-  const visible = outsidePlateaus(ctx.network);
+  const plateaus = outsidePlateaus(ctx.network),
+    quay = outsideQuay(ctx.network),
+    visible = (shape: Parameters<typeof quay>[0]) =>
+      plateaus(shape) && quay(shape);
   const parts = [
-    ...trackBedPlan(ctx.network).map((strip, i) => ({
+    ...trackBedPlan(staticNetwork(ctx)).map((strip, i) => ({
       id: `bed:${i}`,
       origin: point(),
       shapes: (strip.alpha >= 1

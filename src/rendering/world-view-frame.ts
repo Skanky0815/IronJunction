@@ -1,3 +1,4 @@
+import { animateHarbour } from './westhafen-cranes';
 import { firstFrameSection } from './build-profile';
 import { locomotiveMaterials } from './workshop-materials';
 import { createWorkshopStage } from './world-view-stage';
@@ -310,6 +311,7 @@ function createFrameExtras(
     follow(s, ctx.app.ticker.elapsedMS / 1000);
     return [
       daylight(s.time),
+      animateHarbour(ctx, camera.view, time, motion.matches),
       applyLiveView(ctx, camera),
       clear(s),
       facilities.quarry(props.state, camera.view),

@@ -1,5 +1,4 @@
 import type { CSSProperties } from 'react';
-import type { IndustryId } from '../../shared/types';
 import type { OverviewLine, OverviewTrain } from './line-overview-view';
 import { GERMANY_CITIES, GERMANY_PATH, GERMANY_VIEWBOX } from './germany-1920';
 
@@ -10,14 +9,14 @@ const REACH = 32;
 export type LineFocus = {
   hover: (id: string | null) => void;
   toggle: (id: string) => void;
-  pickStation: (id: IndustryId) => void;
+  pickStation: (id: string) => void;
   active: string | null;
-  station: IndustryId | null;
+  station: string | null;
 };
 
-function xOf(line: OverviewLine, fromFalkenried: number) {
+function xOf(line: OverviewLine, fromHome: number) {
   const sign = line.side === 'west' ? -1 : 1;
-  return CENTER + sign * (GAP + fromFalkenried * REACH);
+  return CENTER + sign * (GAP + fromHome * REACH);
 }
 
 function arrow(line: OverviewLine, t: OverviewTrain) {
@@ -49,7 +48,7 @@ function Backdrop() {
 function placement(line: OverviewLine, train: OverviewTrain, index?: number) {
   if (index === undefined) return undefined;
   return {
-    left: `${xOf(line, train.fromFalkenried)}%`,
+    left: `${xOf(line, train.fromHome)}%`,
     '--lane': index % 2,
   } as CSSProperties;
 }
@@ -174,13 +173,14 @@ function Corridor(props: { line: OverviewLine; focus: LineFocus }) {
 
 export function LineOverviewMap(props: {
   lines: OverviewLine[];
+  home: string;
   focus: LineFocus;
 }) {
   return (
     <div className="line-map">
       <Backdrop />
       <div className="line-station is-home" style={{ left: `${CENTER}%` }}>
-        <b>Falkenried</b>
+        <b>{props.home}</b>
       </div>
       {props.lines.map((line) => (
         <Corridor key={line.id} line={line} focus={props.focus} />

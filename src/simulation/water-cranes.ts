@@ -4,9 +4,12 @@ import { nearestWaterAnchor } from '../shared/vehicle-service-anchors';
 import { sample } from './geometry';
 import { vehiclePoses } from './track';
 export const WATER_CRANE_REACH = 3.2;
+export const PLATFORM_CRANE_REACH = 3.95;
 export const WATER_CRANE_ALIGNMENT = 0.05;
 export type WaterCraneSite = {
   id: 'platform' | 'depot';
+  secondEdgeId?: string;
+  reach?: number;
   edgeId: string;
   distance: number;
   track: Point;
@@ -15,24 +18,50 @@ export type WaterCraneSite = {
 };
 export function waterCraneSites(network: Network): WaterCraneSite[] {
   const edge = network.edges.shed ?? network.edges.depot;
-  if (!edge) return [];
-  const locations: [WaterCraneSite['id'], string, number][] = [
-    ['depot', edge.id, edge.geometry.length - 53],
-  ];
-  return locations.map(([id, edgeId, distance]) => {
-    const p = sample(network.edges[edgeId].geometry, distance);
-    return {
-      id,
-      edgeId,
+  const sites: WaterCraneSite[] = [];
+  if (edge) {
+    const distance = edge.geometry.length - 53;
+    const { x, y, angle } = sample(edge.geometry, distance);
+    sites.push({
+      id: 'depot',
+      edgeId: edge.id,
       distance,
-      track: { x: p.x, y: p.y },
-      restAngle: p.angle,
-      ground: {
-        x: p.x + Math.sin(p.angle) * 3.8,
-        y: p.y - Math.cos(p.angle) * 3.8,
-      },
-    };
-  });
+      track: { x, y },
+      restAngle: angle,
+      ground: { x: x + Math.sin(angle) * 3.8, y: y - Math.cos(angle) * 3.8 },
+    });
+  }
+  if (network.platformCrane)
+    sites.push(platformSite(network, network.platformCrane));
+  return sites;
+}
+
+function platformSite(
+  n: Network,
+  {
+    tracks: [edgeId, secondEdgeId],
+    distance,
+  }: NonNullable<Network['platformCrane']>,
+): WaterCraneSite {
+  const { x, y, angle } = sample(n.edges[edgeId].geometry, distance);
+  const other = sample(n.edges[secondEdgeId].geometry, distance);
+  return {
+    id: 'platform',
+    edgeId,
+    secondEdgeId,
+    distance,
+    track: { x, y },
+    restAngle: angle,
+    reach: PLATFORM_CRANE_REACH,
+    ground: { x: (x + other.x) / 2, y: (y + other.y) / 2 },
+  };
+}
+
+export function craneStops(n: Network, site: WaterCraneSite): WaterCraneSite[] {
+  const edgeId = site.secondEdgeId;
+  if (!edgeId) return [site];
+  const { x, y, angle } = sample(n.edges[edgeId].geometry, site.distance);
+  return [site, { ...site, edgeId, track: { x, y }, restAngle: angle }];
 }
 export function waterCraneConnection(
   s: GameState,
@@ -54,7 +83,7 @@ export function waterCraneConnection(
   const radius = Math.hypot(p.x - site.ground.x, p.y - site.ground.y);
   if (
     Math.abs(along) > WATER_CRANE_ALIGNMENT ||
-    Math.abs(radius - WATER_CRANE_REACH) > 0.6 + 1e-6
+    Math.abs(radius - (site.reach ?? WATER_CRANE_REACH)) > 0.6 + 1e-6
   )
     return null;
   return { x: p.x - site.ground.x, y: p.y - site.ground.y, z: p.z };

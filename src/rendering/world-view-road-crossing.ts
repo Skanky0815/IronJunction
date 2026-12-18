@@ -1,3 +1,8 @@
+import {
+  accessCrossings,
+  accessGates,
+  liftAccessGate,
+} from './westhafen-gates';
 import { crossingRotors } from './crossing-animation';
 import { gpuScope } from './gpu/gpu-routing';
 import { poseAssembly } from './gpu/gpu-pose';
@@ -30,32 +35,37 @@ const closedParts = (site: Site) =>
 type Crossing = ReturnType<typeof buildCrossing>;
 
 export function createRoadCrossing(ctx: WorldContext) {
-  const site = roadCrossingSite(ctx.network);
+  const access = accessCrossings(ctx.network);
+  const site = access?.[0] ?? roadCrossingSite(ctx.network);
   if (!site) return () => false;
-  const crossing = buildCrossing(ctx, site);
+  const crossing = buildCrossing(ctx, site, access?.[1]);
   return (s: GameState, view: CameraView, time: number) =>
     updateCrossing(crossing, s, view, time);
 }
 
-function buildCrossing(ctx: WorldContext, site: Site) {
+function buildCrossing(ctx: WorldContext, site: Site, second?: Site) {
   const root = new Container({ label: 'road-crossing' });
   const [fixed, dynamic] = [new ModelLayer(), new ModelLayer()];
-  const raised = (p: PlacedPart) => liftCrossingPart(ctx.network, site, p);
-  const parts = closedParts(site);
+  const raised = (p: PlacedPart) =>
+    second ? liftAccessGate(p) : liftCrossingPart(ctx.network, site, p);
+  const parts = second ? accessGates(0) : closedParts(site);
   const palette = { ...ctx.artwork.coal, ...ctx.artwork.platform };
-  const rotors = parts.filter(moving).map(raised);
-  const rotate = crossingRotors(root, rotors, palette);
+  const rotate = crossingRotors(
+    root,
+    parts.filter(moving).map(raised),
+    palette,
+  );
   const base = parts.filter((p) => included(p) && !moving(p)).map(raised);
   paint(fixed, base, ctx);
   root.addChild(fixed, dynamic);
   addCrossingWarningText(root, base);
-  root.position.set(site.x, site.y);
-  ctx.layers.signalLayer.addChild(root);
+  mountCrossing(ctx, root, site);
   return {
     ctx,
     root,
     dynamic,
     site,
+    second,
     raised,
     previous: undefined as RoadCrossingMotion | undefined,
     rotate,
@@ -70,7 +80,7 @@ function updateCrossing(
   view: CameraView,
   time: number,
 ) {
-  const frame = roadCrossingMotion(s, c.site, c.previous, time);
+  const frame = roadCrossingMotion(s, c.site, c.previous, time, c.second);
   c.previous = frame;
   const visible = visibleNear(view, c.ctx.element, c.site, 28);
   const changed = c.root.visible !== visible;
@@ -120,4 +130,9 @@ function paint(g: ModelLayer, parts: PlacedPart[], ctx: WorldContext) {
     true,
     false,
   );
+}
+
+function mountCrossing(ctx: WorldContext, root: Container, site: Site) {
+  root.position.set(site.x, site.y);
+  ctx.layers.signalLayer.addChild(root);
 }

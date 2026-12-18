@@ -154,6 +154,8 @@ function fitView(ctx: WorldContext, view: CameraView) {
   const bounds = cameraBounds(network);
   const width = element.clientWidth,
     height = element.clientHeight;
+  if (network.stations?.[0]?.id === 'westhafen')
+    return focusOn(ctx, view, { x: 85, y: 25 }, Math.max(5, width / 215));
   if (bounds.approach) {
     focusOn(
       ctx,

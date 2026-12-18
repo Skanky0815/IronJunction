@@ -1,3 +1,4 @@
+import { switchHeight } from '../../simulation/track-height';
 import { ModelLayer } from '../model-layer';
 import {
   driveGraphics,
@@ -26,6 +27,7 @@ type Entry = {
   target: boolean;
   elapsed: number;
   painted: string;
+  base: number;
 };
 const scenes = new WeakMap<WorldContext, Map<string, Entry>>();
 
@@ -46,8 +48,9 @@ function entry(ctx: WorldContext, scene: Map<string, Entry>, sw: Switch) {
       target: sw.active === sw.branches[1],
       elapsed: TONGUE_DURATION,
       painted: '',
+      base: switchHeight(ctx.network, sw),
     };
-    const rods = heightOffset(STRETCHER_HEIGHT + BED_TOP);
+    const rods = heightOffset(STRETCHER_HEIGHT + BED_TOP + e.base);
     e.rods.position.set(rods.x, rods.y);
     ctx.layers.trackRods.addChild(e.rods);
     ctx.layers.signalLayer.addChild(e.drive);
@@ -99,7 +102,7 @@ function redraw(
   e.rods.clear();
   e.tongues.clear();
   drawStudyStretcher(n, e.rods, e.elapsed, mapStretcherSide(ctx, sw));
-  gpuLift(RAIL_LEVEL, () =>
+  gpuLift(RAIL_LEVEL + e.base, () =>
     paintTongues3d(
       e.tongues,
       n,
@@ -169,7 +172,7 @@ export function liftTrackwork(
     y: -h * slant * Math.cos(rotation),
   });
   for (const e of scenes.get(ctx)?.values() ?? [])
-    e.rods.position.copyFrom(lift(STRETCHER_HEIGHT + BED_TOP));
+    e.rods.position.copyFrom(lift(STRETCHER_HEIGHT + BED_TOP + e.base));
   return true;
 }
 

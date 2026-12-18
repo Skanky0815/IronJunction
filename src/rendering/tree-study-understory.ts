@@ -33,6 +33,8 @@ export function loadUnderstoryStudy(): Promise<void> {
   ).then(() => undefined);
   return pending;
 }
+export const understoryTexture = (kind: UnderstoryKind) =>
+  textures[kind] ?? null;
 export function shoots(kind: UnderstoryKind) {
   return Array.from({ length: kind === 'hazel' ? 5 : 7 }, (_, i) => {
     const a = i * 2.399963;

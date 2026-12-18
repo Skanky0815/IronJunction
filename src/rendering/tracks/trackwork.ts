@@ -1,8 +1,9 @@
+import { scissorsGap, stationDiamondGap } from './slip/scissors';
 import { slipFootprint, slipSwitchIds } from './slip/slip-map-frame';
 import { FROG_REACH } from './frog-model';
 import { drawDetailedFrog } from './frog-drawing';
 import { TRACK_BED_WIDTH } from '../track-style';
-import { clearanceMarker } from '../../simulation/trackwork';
+import { clearanceMarkers } from '../clearance-marker-layout';
 import type { Graphics } from '../scene';
 import type {
   GameState,
@@ -143,7 +144,7 @@ export function drawTrackRails(
   }
   if (detailedFrogs && colors) drawJunctionRails(n, g, colors);
   if (markers && !detailedFrogs)
-    for (const sw of n.switches) drawClearanceMarker(n, g, sw);
+    for (const p of clearanceMarkers(n)) drawClearanceMarker(g, p);
   for (const c of n.crossings)
     for (const m of c.members)
       for (const side of [-1, 1])
@@ -240,6 +241,8 @@ export function railGaps(
 ): Gap[] {
   const gaps = [
     ...switchRailGaps(n, e, offset, detailedFrogs),
+    ...(detailedFrogs ? stationDiamondGap(n, e) : []),
+    ...(detailedFrogs ? scissorsGap(n, e) : []),
     ...(detailedFrogs ? junctionRailGaps(n, e) : []),
     ...slipFootprint(n, e.id).map(([low, high]) => ({ low, high })),
   ];
@@ -276,8 +279,7 @@ function drawFrog(n: Network, g: Graphics, sw: Switch) {
     b = wing(1, -t.side * HALF);
   g.poly([t.frog.x, t.frog.y, a.x, a.y, b.x, b.y]).fill(0xc5c8b7);
 }
-function drawClearanceMarker(n: Network, g: Graphics, sw: Switch) {
-  const p = clearanceMarker(n, sw.id);
+function drawClearanceMarker(g: Graphics, p: Point & { angle: number }) {
   for (let i = 0; i < 4; i++) {
     const a = -0.9 + i * 0.45,
       b = a + 0.45;

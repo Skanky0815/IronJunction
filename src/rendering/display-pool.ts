@@ -36,6 +36,10 @@ export class DisplayPool<T extends Container> {
     this.seen.clear();
   }
 
+  item(id: string) {
+    return this.entries.get(id)?.item;
+  }
+
   get size() {
     return this.entries.size;
   }

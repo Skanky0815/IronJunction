@@ -1,3 +1,4 @@
+import { switchHeight } from '../../../simulation/track-height';
 import type { Network, Point } from '../../../shared/types';
 import { point } from '../../modular/assembly';
 import type { MaterialKind, Part, Surface, Vec3 } from '../../modular/assembly';
@@ -86,15 +87,15 @@ export function slipStrip(
   return outlineStrip(outline, colors, depth, every, (p) => slipToWorld(m, p));
 }
 
-function profileParts(m: MapSlip): Part[] {
+function profileParts(m: MapSlip, z: number): Part[] {
   return m.model.profiles.map((profile, i) => ({
     id: `slip:${m.id}:profile:${i}`,
-    origin: point(),
+    origin: point(0, 0, z),
     shapes: slipStrip(m, profile.outline),
   }));
 }
 
-function sleeperParts(m: MapSlip): Part[] {
+function sleeperParts(m: MapSlip, z: number): Part[] {
   return junctionTimbers(m.model).map((t) => {
     const at = slipToWorld(m, t.origin),
       flip = (v: number) => m.mirror * v,
@@ -102,7 +103,7 @@ function sleeperParts(m: MapSlip): Part[] {
       [low, high] = [flip(t.low), flip(t.high)].sort((a, b) => a - b);
     return compactSleeper(
       `slip:${m.id}:sleeper:${t.id}`,
-      point(at.x, at.y),
+      point(at.x, at.y, z),
       slipYaw(m, t.yaw),
       low,
       high,
@@ -111,6 +112,7 @@ function sleeperParts(m: MapSlip): Part[] {
   });
 }
 
-export const slipRailParts = (n: Network) => mapSlips(n).flatMap(profileParts);
+export const slipRailParts = (n: Network) =>
+  mapSlips(n).flatMap((m) => profileParts(m, switchHeight(n, m.s1)));
 export const slipSleeperParts = (n: Network) =>
-  mapSlips(n).flatMap(sleeperParts);
+  mapSlips(n).flatMap((m) => sleeperParts(m, switchHeight(n, m.s1)));

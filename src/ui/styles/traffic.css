@@ -224,3 +224,12 @@
 .cargo-wagon-numbers span {
   white-space: nowrap;
 }
+.train-log td.train-status {
+  white-space: normal;
+  max-width: 16em;
+}
+.train-log td:nth-child(2) small {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}

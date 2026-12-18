@@ -8,6 +8,7 @@ export type VehiclePose = {
   y: number;
   angle: number;
   offstage: boolean;
+  trackHeight?: number;
 };
 export function containsVehicle(
   vehicle: Vehicle,

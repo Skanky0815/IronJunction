@@ -6,7 +6,7 @@ import {
   turnoutEquipmentAnchors,
 } from './tracks/turnout-anchors';
 import { bedHeight } from './tracks/track3d/track3d-bed-height';
-import { loadingZone } from '../simulation/loading-zones';
+import { loadingZone, hasLoadingSite } from '../simulation/loading-zones';
 import { sample } from '../simulation/geometry';
 import { switchPoint } from '../simulation/interlocking-order';
 import { toScreenAt } from './camera-transform';
@@ -22,6 +22,15 @@ export type EquipmentPlate = {
 };
 
 const LOADING_SITES: Record<LoadingSite, string> = {
+  k1: 'K1 · Seefisch Süd',
+  k1a: 'K1 · Seefisch Nord',
+  f1: 'F1 · Schnittholz Süd',
+  f1a: 'F1 · Schnittholz Nord',
+  f2: 'F2 · Kartoffeln',
+  k2: 'K2 · Kohle',
+  k3: 'K3 · Kohle',
+  l1: 'L1 · Stückgut',
+  g4: 'G4 · Ladehof',
   loading: 'Holzplatz · Rundholz',
   kwCoal: 'Ladestraße · Kohle',
   kwRamp: 'Laderampe · Kleinwalde',
@@ -36,7 +45,7 @@ export const LOADING_PLATE_OFFSET = 3;
 
 function loadingPlates(n: Network): EquipmentPlate[] {
   return (Object.keys(LOADING_SITES) as LoadingSite[])
-    .filter((site) => n.edges[site])
+    .filter((site) => hasLoadingSite(n, site))
     .map((site) => {
       const zone = loadingZone(n, site),
         p = sample(n.edges[site].geometry, (zone.low + zone.high) / 2),

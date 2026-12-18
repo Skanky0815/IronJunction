@@ -1,3 +1,5 @@
+import { navigationFor } from './navigation';
+import type { IndustryId } from '../../shared/types';
 import { openPauseMenu } from '../menu/menu-actions';
 import {
   BookOpen,
@@ -104,24 +106,28 @@ function CashbookButton({ ctx }: { ctx: AppCtx }) {
 }
 
 function MainNav({ ctx }: { ctx: AppCtx }) {
+  const nav = navigationFor(ctx.state);
   return (
     <nav aria-label="Hauptnavigation">
       <span className="nav-primary">
-        <DialogButton ctx={ctx} item="fahrplan">
-          <CalendarClock size={15} />
-          Fahrplan
-        </DialogButton>
-        <DialogButton ctx={ctx} item="auftraege">
-          <Truck size={15} />
-          Aufträge
-        </DialogButton>
+        {nav.timetable && (
+          <DialogButton ctx={ctx} item="fahrplan">
+            <CalendarClock size={15} /> Fahrplan
+          </DialogButton>
+        )}
+        {nav.orders && (
+          <DialogButton ctx={ctx} item="auftraege">
+            <Truck size={15} /> Aufträge
+          </DialogButton>
+        )}
       </span>
-      <DialogButton ctx={ctx} item="strecke" name="Streckenübersicht">
-        <Route size={15} />
-        Strecke
-      </DialogButton>
-      <IndustriesTab ctx={ctx} />
-      <CashbookButton ctx={ctx} />
+      {nav.line && (
+        <DialogButton ctx={ctx} item="strecke" name="Streckenübersicht">
+          <Route size={15} /> Strecke
+        </DialogButton>
+      )}
+      {nav.industry && <IndustriesTab ctx={ctx} first={nav.industry} />}
+      {nav.cashbook && <CashbookButton ctx={ctx} />}
     </nav>
   );
 }
@@ -129,7 +135,7 @@ function MainNav({ ctx }: { ctx: AppCtx }) {
 function TopActions({ ctx }: { ctx: AppCtx }) {
   return (
     <div className="top-actions">
-      {DEV_TOOLS && ctx.state.network.stations?.[0]?.id !== 'kw' && (
+      {DEV_TOOLS && navigationFor(ctx.state).templates && (
         <TemplatesButton ctx={ctx} />
       )}
       <HandbookButton ctx={ctx} />
@@ -164,35 +170,19 @@ export function AppHeader({ ctx }: { ctx: AppCtx }) {
   return (
     <header className="topbar">
       <SceneName />
-      {ctx.state.network.stations?.[0]?.id === 'kw' ? (
-        <nav aria-label="Hauptnavigation">
-          <DialogButton ctx={ctx} item="fahrplan">
-            <CalendarClock size={15} />
-            Fahrplan
-          </DialogButton>
-          <IndustriesTab ctx={ctx} />
-        </nav>
-      ) : (
-        <MainNav ctx={ctx} />
-      )}
+      <MainNav ctx={ctx} />
       <HeaderOperations ctx={ctx} />
       <TopActions ctx={ctx} />
     </header>
   );
 }
 
-function IndustriesTab({ ctx }: { ctx: AppCtx }) {
+function IndustriesTab({ ctx, first }: { ctx: AppCtx; first: IndustryId }) {
   const { panels } = ctx.ui;
   const active = activeNav(ctx) === 'betriebe';
   const toggle = () => {
     panels.setServiceDialog(null);
-    panels.setIndustryDialog(
-      panels.industryDialog
-        ? null
-        : ctx.state.network.edges.kwRamp
-          ? 'kwRamp'
-          : 'saw',
-    );
+    panels.setIndustryDialog(panels.industryDialog ? null : first);
   };
   return (
     <button

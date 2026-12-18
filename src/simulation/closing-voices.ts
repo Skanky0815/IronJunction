@@ -1,7 +1,13 @@
 import type { GameState, IndustryId } from '../shared/types';
 import { siteCharacter, speakerLabel } from '../shared/characters';
 import type { VoiceLine } from '../shared/voice-lines';
-import { HOUR, ALL_INDUSTRIES, openAt, siteIndustry } from './industries';
+import {
+  HOUR,
+  industry,
+  loadingSiding,
+  openAt,
+  siteIndustry,
+} from './industries';
 import type { Hours, IndustryConfig } from './industries';
 import { radio } from './radio';
 import { vehiclePoses } from './track';
@@ -13,7 +19,9 @@ export function closesForDay(hours: Hours, before: number, now: number) {
 }
 
 export function waitingAtClose(s: GameState, id: IndustryId) {
-  const at = new Map(vehiclePoses(s).map((p) => [p.id, p.edgeId]));
+  const at = new Map(
+    vehiclePoses(s).map((p) => [p.id, loadingSiding(p.edgeId)]),
+  );
   const wagons = s.orders
     .filter(
       (o) =>
@@ -48,7 +56,8 @@ function reportClosing(s: GameState, { id, name, siding }: IndustryConfig) {
 }
 
 export function tickClosingVoices(s: GameState, dt: number) {
-  for (const config of ALL_INDUSTRIES) {
+  for (const { id } of s.economy.industries) {
+    const config = industry(id);
     if (
       config.siding &&
       s.network.edges[config.siding] &&

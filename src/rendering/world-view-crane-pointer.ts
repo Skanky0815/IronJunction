@@ -1,4 +1,5 @@
 import { eventToWorld } from './camera-transform';
+import { groundLevel } from '../simulation/track-height';
 import { heightOffset } from './modular/assembly';
 import type { GameState, Point } from '../shared/types';
 import { waterCraneSites } from '../simulation/water-cranes';
@@ -11,24 +12,34 @@ function segmentDistance(p: Point, a: Point, b: Point) {
     dy = b.y - a.y;
   const t = Math.max(
     0,
-    Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy)),
+    Math.min(
+      1,
+      ((p.x - a.x) * dx + (p.y - a.y) * dy) /
+        Math.max(1e-12, dx * dx + dy * dy),
+    ),
   );
   return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
 }
 export function craneHit(s: GameState, p: Point, scale: number) {
-  const site = waterCraneSites(s.network).find((site) => site.id === 'depot')!;
-  const radius = Math.max(0.55, 7 / scale),
-    frame = craneFrame(s, site);
-  const lift = heightOffset(CRANE_HEIGHT),
-    top = { x: site.ground.x + lift.x, y: site.ground.y + lift.y };
-  const tip = {
-    x: top.x + Math.cos(frame.angle) * CRANE_REACH,
-    y: top.y + Math.sin(frame.angle) * CRANE_REACH,
-  };
-  const hit =
-    segmentDistance(p, site.ground, top) < radius ||
-    segmentDistance(p, top, tip) < radius;
-  return hit ? site : null;
+  return (
+    waterCraneSites(s.network).find((site) => {
+      const offset = heightOffset(groundLevel(s.network, site.ground));
+      const base = { x: site.ground.x + offset.x, y: site.ground.y + offset.y };
+      const reach = site.reach ?? CRANE_REACH;
+      const radius = Math.max(0.55, 7 / scale),
+        frame = craneFrame(s, site);
+      const lift = heightOffset(CRANE_HEIGHT),
+        top = { x: base.x + lift.x, y: base.y + lift.y };
+      const tip = {
+        x: top.x + Math.cos(frame.angle) * reach,
+        y: top.y + Math.sin(frame.angle) * reach,
+      };
+      return (
+        segmentDistance(p, base, top) < radius ||
+        segmentDistance(p, top, tip) < radius
+      );
+    }) ?? null
+  );
 }
 export function clickWaterCrane(ctx: WorldContext, p: Point, scale: number) {
   const { state, selection, onCommand } = ctx.props.current;

@@ -1,3 +1,4 @@
+import { lanternBase } from './track-projection';
 import { eventToWorld } from './camera-transform';
 import type { Point } from '../shared/types';
 import type { WorldContext } from './world-view-types';
@@ -23,8 +24,9 @@ export function hitHandSwitch(ctx: WorldContext, p: Point, scale: number) {
         placement.yaw,
         placement.handSide,
       );
+      const ground = lanternBase(state.network, sw);
       return containsHandSwitch(
-        { x: p.x - placement.ground.x, y: p.y - placement.ground.y },
+        { x: p.x - ground.x, y: p.y - ground.y },
         anchors,
         scale,
       );

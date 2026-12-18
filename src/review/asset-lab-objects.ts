@@ -33,6 +33,7 @@ import { drawMastSignal } from './asset-lab-mast-signals';
 import { createFlowerBox } from '../rendering/flower-box';
 import type { FlowerColor } from '../rendering/flower-box';
 import { createStationBuilding } from '../rendering/station-drawing';
+import { drawWesthafenObject } from './asset-lab-westhafen';
 import { drawDepotBuilding } from './asset-lab-depot';
 import { drawSlipStudy } from './asset-lab-junctions';
 import { drawTrack } from './asset-lab-track3d';
@@ -64,6 +65,8 @@ const MODULAR_TYPES: ObjectSpec['type'][] = [
   'quarry',
   'engineShed',
   'waterTower',
+  'harbourCrane',
+  'westhafen',
 ];
 export function drawLabObject(
   car: Container,
@@ -123,8 +126,23 @@ function drawModularBuilding(
   if (spec.type === 'workerHouse')
     return drawWorkerHouse(car, spec.variant, angle, view);
   const materials = { ...view.coalMaterials, ...view.platformMaterials };
-  if (spec.type === 'engineShed' || spec.type === 'waterTower')
+  if (
+    spec.type === 'engineShed' ||
+    spec.type === 'waterTower' ||
+    spec.type === 'harbourCrane'
+  )
     return drawDepotBuilding(car, spec, angle, materials);
+  return drawIndustryBuilding(car, spec, angle, materials);
+}
+
+function drawIndustryBuilding(
+  car: Container,
+  spec: ObjectSpec,
+  angle: number,
+  materials: Parameters<typeof createQuarry>[1],
+) {
+  if (spec.type === 'westhafen')
+    return drawWesthafenObject(car, spec.variant, angle, materials);
   const drawing =
     spec.type === 'quarry'
       ? createQuarry(spec.variant as QuarryVariant, materials, angle)

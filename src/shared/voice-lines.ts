@@ -22,6 +22,7 @@ const LINES: LineTable = {
 };
 
 const REGIONAL: Record<string, Dialect> = {
+  westhafen: 'falkenried',
   kw: 'falkenried',
   falkenried: 'falkenried',
 };

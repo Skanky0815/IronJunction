@@ -1,3 +1,4 @@
+import { refreshWires } from './world-view-wires';
 import { centerOn, SCREEN_CENTER, toWorld } from './camera-transform';
 import { elementMinimumScale } from './camera-bounds';
 import { FOLLOW_ANCHOR } from './camera-follow';
@@ -66,6 +67,7 @@ export function commitRotation(ctx: WorldContext, camera: Camera) {
   memory.follow = camera.follow.id;
   const { rotation, elevation } = camera.view;
   setViewAngle(rotation, elevation);
+  refreshWires(ctx);
   ctx.props.current.onViewCommitted?.({ rotation, elevation });
 }
 

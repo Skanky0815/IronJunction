@@ -13,6 +13,8 @@ export function serviceStepFor(
   kind: ServiceStep['kind'],
   craneId: string,
 ): ServiceStep {
+  if (kind === 'water' && craneId === 'platform')
+    return { kind, craneId, label: 'Wasserkran P3/P4' };
   return {
     kind,
     craneId,

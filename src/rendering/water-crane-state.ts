@@ -12,12 +12,15 @@ import { CRANE_REACH } from './water-crane-model';
 export type CraneSite = {
   id: 'platform' | 'depot';
   edgeId: string;
+  secondEdgeId?: string;
+  reach?: number;
   ground: Point;
   restAngle: number;
 };
 export type CraneSwingDirection = 'auto' | 'left' | 'right';
 export type CraneFrame = {
   trackAngle?: number;
+  reach?: number;
   phase: 'rest' | 'swing' | 'fill' | 'return' | 'unreachable';
   angle: number;
   engagement: number;
@@ -84,7 +87,12 @@ function fillingTarget(s: GameState, site: CraneSite) {
     if (c.offstage || c.service?.kind !== 'water' || c.speed !== 0) continue;
     const id = c.vehicleIds.find((id) => s.vehicles[id].kind === 'locomotive');
     const pose = poses.find((p) => p.id === id);
-    if (!id || !pose || pose.edgeId !== site.edgeId) continue;
+    if (
+      !id ||
+      !pose ||
+      (pose.edgeId !== site.edgeId && pose.edgeId !== site.secondEdgeId)
+    )
+      continue;
     const parts = Object.fromEntries(
       vehiclePartPoses(s, id).map((p) => [p.partId, p]),
     );
@@ -124,6 +132,7 @@ export function craneFrame(s: GameState, site: CraneSite): CraneFrame {
   const rest: CraneFrame = {
     phase: 'rest',
     trackAngle: site.restAngle,
+    reach: site.reach,
     angle: site.restAngle,
     engagement: 0,
     target: null,
@@ -131,10 +140,11 @@ export function craneFrame(s: GameState, site: CraneSite): CraneFrame {
   };
   if (!active) return rest;
   const radius = Math.hypot(active.target.x, active.target.y);
-  if (Math.abs(radius - CRANE_REACH) > 0.6)
+  if (Math.abs(radius - (site.reach ?? CRANE_REACH)) > 0.6 + 1e-6)
     return { ...rest, phase: 'unreachable' };
   return {
     ...craneTimeline(active.remaining, site.restAngle, active.target),
     trackAngle: site.restAngle,
+    reach: site.reach,
   };
 }

@@ -141,9 +141,10 @@ function wireCounts(runs: WireRun[], bundles: WireBundle[]) {
 }
 
 function projectStrands(ctx: WireJob, runs: WireRun[]) {
-  return runs.flatMap((run) =>
-    run.display!.map((line) =>
-      densify(line).map((p) => project({ ...p, z: p.z + wireLift(ctx, p) })),
-    ),
-  );
+  return runs.flatMap((run) => {
+    run.display = run.display!.map((line) =>
+      densify(line).map((p) => ({ ...p, z: p.z + wireLift(ctx, p) })),
+    );
+    return run.display.map((line) => line.map(project));
+  });
 }

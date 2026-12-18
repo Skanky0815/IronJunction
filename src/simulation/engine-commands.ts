@@ -1,3 +1,4 @@
+import { turnTable } from './turntable';
 import { dispatchShunting } from './shunting-dispatch';
 import { attachExpressGoods } from './express-goods-attach';
 import { startStationCargo } from './station-loading';
@@ -273,6 +274,7 @@ function createGlobalHandlers(): GlobalHandlers {
     attachExpressGoods: (s, c) => attachExpressGoods(s, c.consistId),
     stationCargo: startStationCargo,
     loadQuarry,
+    turnTable,
     lockDetectedRoute,
     prepareRoute,
     releasePreparedRoute,
@@ -352,6 +354,12 @@ export function dispatchCommand(
   context: CommandContext,
 ) {
   const own = addressedConsist(s, command);
+  if (
+    s.turntable &&
+    s.turntable.angle !== s.turntable.target &&
+    own?.path.some((p) => p.edgeId === 'table')
+  )
+    throw Error('Drehscheibe dreht noch.');
   const direct = 'consistId' in command ? own : undefined;
   if (!context.automatic && direct?.quarry && command.type !== 'stop')
     throw Error('Schotterverladung zuerst anhalten.');

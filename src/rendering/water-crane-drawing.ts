@@ -13,6 +13,7 @@ import type { PlacedPart } from './modular/assembly';
 import {
   CRANE_REACH,
   WATER_CRANE,
+  PLATFORM_CRANE,
   LAMP_WHITE,
   LAMP_RED,
 } from './water-crane-model';
@@ -20,7 +21,10 @@ import { craneLanternAspect } from './water-crane-state';
 import type { CraneFrame } from './water-crane-state';
 
 export function craneParts(frame: CraneFrame) {
-  const parts = placeAssembly(WATER_CRANE, { swing: frame.angle });
+  const parts = placeAssembly(
+    frame.reach && frame.reach !== CRANE_REACH ? PLATFORM_CRANE : WATER_CRANE,
+    { swing: frame.angle },
+  );
   const lamp = parts.find((p) => p.id === 'lantern')!;
   const color =
     craneLanternAspect(frame.angle, frame.trackAngle) === 'white'
@@ -38,7 +42,8 @@ export function craneParts(frame: CraneFrame) {
 function fitHose(hose: PlacedPart, frame: CraneFrame) {
   if (!frame.target) return;
   const x =
-    (Math.hypot(frame.target.x, frame.target.y) - CRANE_REACH) *
+    (Math.hypot(frame.target.x, frame.target.y) -
+      (frame.reach ?? CRANE_REACH)) *
     frame.engagement;
   const y = 0;
   const z =

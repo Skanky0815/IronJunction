@@ -71,7 +71,8 @@ export function MenuButtons({
   const pause = ctx.ui.menu.menu === 'pause';
   const saved = useSaveExists(ctx);
   const shown = ENTRIES.filter(([id]) =>
-    requestedTestLevel() === 'kleinwalde'
+    !ctx.state.district &&
+    ['kleinwalde', 'westhafen'].includes(requestedTestLevel() ?? '')
       ? !['load', 'save'].includes(id)
       : pause || (id !== 'resume' && id !== 'save'),
   );

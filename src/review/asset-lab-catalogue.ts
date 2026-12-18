@@ -39,6 +39,7 @@ import { STATION_VARIANTS } from '../rendering/station-model';
 import { quarryCatalogue } from './asset-lab-quarry';
 import { sawmillCatalogue } from './asset-lab-sawmill';
 import { signalBoxCatalogue } from './asset-lab-signal-box';
+import { westhafenCatalogue } from './asset-lab-westhafen';
 import { depotCatalogue } from './asset-lab-depot';
 import { junctionCatalogue } from './asset-lab-junctions';
 import { blockPostCatalogue } from './asset-lab-block-post';
@@ -112,6 +113,8 @@ export type Definition = {
       | 'signalBox'
       | 'engineShed'
       | 'waterTower'
+      | 'harbourCrane'
+      | 'westhafen'
       | 'goods'
       | 'sawmill'
       | 'quarry'
@@ -164,6 +167,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...sawmillCatalogue(),
   ...signalBoxCatalogue(),
   ...depotCatalogue(),
+  ...westhafenCatalogue(),
   ...junctionCatalogue(),
   ...blockPostCatalogue(),
   ...vehicleCatalogue(base['lok-01']),
@@ -215,6 +219,11 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
     prefix: 'SH',
     category: 'track',
     object: { type: 'board', variant: 'halt' },
+  },
+  platformCrane: {
+    label: 'Wasserkran · Westhafen P3/P4',
+    prefix: 'K',
+    category: 'crane',
   },
   crane: { label: 'Wasserkran', prefix: 'K', category: 'crane' },
   coal: {
@@ -294,7 +303,8 @@ export function definition(kind: AssetKind): Definition {
   if (!entry) throw Error('Unbekanntes Lab-Objekt: ' + kind);
   return (LAB_CATALOGUE[kind] ??= entry);
 }
-export const isWaterCrane = (kind: AssetKind) => kind === 'crane';
+export const isWaterCrane = (kind: AssetKind) =>
+  kind === 'crane' || kind === 'platformCrane';
 export const isRailVehicle = (kind: AssetKind) =>
   definition(kind).category === 'vehicle';
 export function labVehicle(kind: AssetKind) {

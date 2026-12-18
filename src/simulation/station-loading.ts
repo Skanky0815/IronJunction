@@ -1,6 +1,6 @@
 import type { CargoStep } from '../shared/shunting-types';
 import type { CargoOrder, Consist, GameState } from '../shared/types';
-import { ALL_INDUSTRIES } from './industries';
+import { ALL_INDUSTRIES, loadingSiding } from './industries';
 import { cargoReason, loadingTimeReason, syncCargoVehicle } from './cargo';
 import { powered, stopped } from './engine-guards';
 import { ownVehicle } from './prices';
@@ -11,13 +11,13 @@ import { emit } from './engine-events';
 export const cargoStep = (step: { kind: string }): step is CargoStep =>
   step.kind === 'load' || step.kind === 'unload';
 export const loadingFacility = (site: string) =>
-  ALL_INDUSTRIES.find((i) => i.siding === site)?.loadingFacility;
+  ALL_INDUSTRIES.find((i) => i.siding === loadingSiding(site))?.loadingFacility;
 
 export function supportsStep(step: CargoStep) {
   const facility = loadingFacility(step.site);
   if (facility?.requiresLocomotive)
     return facility.operations.includes(step.kind);
-  return ALL_INDUSTRIES.some((i) => i.siding === step.site);
+  return ALL_INDUSTRIES.some((i) => i.siding === loadingSiding(step.site));
 }
 
 export function stationOrders(s: GameState, step: CargoStep): CargoOrder[] {
@@ -35,7 +35,7 @@ export function stationOrders(s: GameState, step: CargoStep): CargoOrder[] {
     const o = s.orders.find((order) => order.id === id);
     if (
       !o ||
-      o.site !== step.site ||
+      o.site !== loadingSiding(step.site) ||
       o.operation !== step.kind ||
       o.phase === 'collected'
     )

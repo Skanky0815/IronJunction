@@ -10,6 +10,7 @@ import { consistLength } from './track';
 
 export const LINE_SECTIONS: Record<string, number> = {
   westhafen: 2,
+  falkenried: 2,
   lindenau: 3,
 };
 

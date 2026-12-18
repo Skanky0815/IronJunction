@@ -5,7 +5,11 @@ import { locate, routeTo } from './track';
 import { reversedCopy } from './journey-reversal';
 import { turnArrival } from './journey-turns';
 import type { TurnOption } from './journey-turns';
-import { waterCraneConnection, waterCraneSites } from './water-cranes';
+import {
+  craneStops,
+  waterCraneConnection,
+  waterCraneSites,
+} from './water-cranes';
 import { sandConnection, sandOffset, sandSite } from './sand-service';
 import type { WaterCraneSite as WaterSite } from './water-cranes';
 import type { Goal } from './engine-guards';
@@ -83,30 +87,45 @@ export function waterCraneGoal(
       ? sandSite(s.network)
       : waterCraneSites(s.network).find((site) => site.id === craneId);
   if (!v || v.kind !== 'locomotive' || !c) throw Error('Lokomotive auswählen.');
-  if (!site || site.id !== craneId || site.id === 'platform')
+  if (!site || site.id !== craneId)
     throw Error('Versorgungsstand im Bw auswählen.');
   if (c.vehicleIds.length !== 1)
     throw Error(
       kind === 'water'
-        ? 'Lok allein zum Bw-Wasserkran fahren.'
+        ? site.id === 'platform'
+          ? 'Lok allein zum Bahnhofskran fahren.'
+          : 'Lok allein zum Bw-Wasserkran fahren.'
         : 'Lok allein zum Sandturm fahren.',
     );
-  if (alreadyAligned(s, v, site)) return null;
-  return arrivalGoal(s, c, v, site);
+  const stops = site.id === 'sand' ? [site] : craneStops(s.network, site);
+  if (stops.some((stop) => alreadyAligned(s, v, stop))) return null;
+  return arrivalGoal(s, c, v, stops);
 }
 function arrivalGoal(
   s: GameState,
   c: Consist,
   v: Vehicle,
-  site: WaterCraneSite,
+  stops: WaterCraneSite[],
 ) {
+  const best = (reverse: boolean) =>
+    stops
+      .flatMap((site) => arrivals(s, c, v, site, reverse))
+      .sort((a, b) => a.cost - b.cost)[0];
+  const forward = best(false);
+  const backward = !forward || stops.length > 1 ? best(true) : undefined;
   const option =
-    arrivals(s, c, v, site, false)[0]?.goal ??
-    arrivals(s, c, v, site, true)[0]?.goal ??
-    turnArrival(s, c, turnOptions(s, v, site));
+    (backward && (!forward || backward.cost < forward.cost)
+      ? backward
+      : forward
+    )?.goal ??
+    turnArrival(
+      s,
+      c,
+      stops.flatMap((site) => turnOptions(s, v, site)),
+    );
   if (!option)
     throw Error(
-      site.id !== 'sand'
+      stops[0].id !== 'sand'
         ? 'Wasserkran in dieser Gleisverbindung nicht erreichbar.'
         : 'Sandturm nicht erreichbar.',
     );

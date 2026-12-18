@@ -11,6 +11,13 @@ export type Commodity =
   | 'Post'
   | 'Kohle';
 export type IndustryId =
+  | 'falkenried'
+  | 'k1'
+  | 'f1'
+  | 'f2'
+  | 'k2'
+  | 'l1'
+  | 'g4'
   | 'kwCoal'
   | 'kwLogs'
   | 'kwRamp'
@@ -21,6 +28,15 @@ export type IndustryId =
   | 'westhafen'
   | 'bw';
 export type LoadingSite =
+  | 'k1'
+  | 'k1a'
+  | 'k3'
+  | 'f1a'
+  | 'f1'
+  | 'f2'
+  | 'k2'
+  | 'l1'
+  | 'g4'
   | 'kwCoal'
   | 'loading'
   | 'kwRamp'
@@ -28,6 +44,7 @@ export type LoadingSite =
   | 'sawLogs'
   | 'mine'
   | 'goodsShed'
+  | 'coal2'
   | 'coal';
 export type ProductionStatus =
   'active' | 'closed' | 'shortage' | 'full' | 'interrupted';

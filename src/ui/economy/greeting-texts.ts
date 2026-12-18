@@ -1,3 +1,4 @@
+import { HARBOUR_GREETINGS } from './harbour-greetings';
 import type { CharacterId } from '../../shared/characters';
 
 export type GreetingCase =
@@ -17,6 +18,7 @@ type Pair = [standard: string, regional: string];
 export type GreetingTable = Partial<Record<GreetingCase, Pair>>;
 
 export const GREETINGS: Partial<Record<CharacterId, GreetingTable>> = {
+  ...HARBOUR_GREETINGS,
   'fritz-kroll': {
     coalIncoming: [
       'Stell mir den Offenen an die Ladestraße. Der Bäcker hat schon dreimal gefragt, ob er morgen kalte Brötchen verkaufen soll.',

@@ -1,3 +1,4 @@
+import { bridgeBox } from './signal-box-bridge';
 import { point, placeAssembly, transform } from './modular/assembly';
 import type { Part } from './modular/assembly';
 import { box } from './platform-primitives';
@@ -15,6 +16,8 @@ import {
 
 export function signalBoxParts(variant: SignalBoxVariant): Part[] {
   const d = signalBoxLayout(variant);
+  if (d.bridge)
+    return bridgeBox([...upperMasonry(d), ...signalBoxFacades(d), ...roof(d)]);
   return [
     {
       id: 'signal-box',

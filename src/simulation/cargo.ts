@@ -2,7 +2,7 @@ import { resumeStockWork } from './stock-radio';
 import { reportLoadingStart, reportQuarryStart } from './cargo-radio';
 import { underQuarry } from './quarry-site';
 import { settleDelivery } from './settlement';
-import { loadingZone, loadingZoneHint } from './loading-zones';
+import { occupiedSection, loadingZoneHint } from './loading-zones';
 import type { CargoOrder, Consist, GameState } from '../shared/types';
 import { EPSILON, storeState, transfer } from './economy-state';
 import { canWorkOrder, syncCargoVehicle } from './economy-wagons';
@@ -33,13 +33,7 @@ function stationary(s: GameState, c: Consist | undefined) {
 export function inZone(s: GameState, o: CargoOrder) {
   if (!s.network.edges[o.site]) return false;
   const parts = occupancy(s).filter((p) => p.vehicleId === o.vehicleId);
-  const zone = loadingZone(s.network, o.site);
-  return (
-    !!parts.length &&
-    parts.every(
-      (p) => p.edgeId === o.site && p.low >= zone.low && p.high <= zone.high,
-    )
-  );
+  return !!occupiedSection(s.network, o.site, parts);
 }
 
 export function orderPositioned(s: GameState, o: CargoOrder) {
@@ -141,7 +135,7 @@ function progressOrder(s: GameState, o: CargoOrder, dt: number) {
   if (
     o.operation === 'load' &&
     o.remaining === o.duration &&
-    (o.site === 'loading' || o.site === 'kwRamp')
+    (o.site === 'loading' || o.site === 'kwRamp' || o.to === 'g4')
   )
     reportLoadingStart(s, o);
   o.remaining = remaining;

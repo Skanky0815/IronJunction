@@ -1,3 +1,8 @@
+import {
+  scissorsSleepers,
+  stationDiamondGap,
+  stationDiamondSleepers,
+} from './slip/scissors';
 import type { Network } from '../../shared/types';
 import { point } from '../modular/assembly';
 import { slagPitSite } from '../slag-pit-site';
@@ -8,12 +13,14 @@ import { ordinarySleeperRuns } from './map-sleeper-runs';
 import { slipFootprint, slipSwitchIds } from './slip/slip-map-frame';
 import { slipSleeperParts } from './slip/slip-map-parts';
 import { runSleeperParts, turnoutSleeperPart } from './track3d/track3d-network';
+import { quayRanges } from '../quay-footprint';
 
 export function sleeperParts(network: Network) {
   const plans = turnoutPlans(network),
     parts = [
       ...[...plans.values()].flat().map(turnoutSleeperPart),
       ...slipSleeperParts(network),
+      ...stationDiamondSleepers(network),
     ],
     ranges = sleeperBandBoundaries(network, plans);
   const pit = slagPitSite(network);
@@ -24,10 +31,12 @@ export function sleeperParts(network: Network) {
   for (const edge of Object.values(network.edges)) {
     const excluded = [
       ...ranges[edge.id],
+      ...stationDiamondGap(network, edge),
       ...slipFootprint(network, edge.id).map(([low, high]) => ({
         low,
         high,
       })),
+      ...quayRanges(network, edge),
     ];
     const { runs, joints } = ordinarySleeperRuns(
       edge.geometry.length,
@@ -35,7 +44,7 @@ export function sleeperParts(network: Network) {
     );
     parts.push(...runSleeperParts(edge, runs, joints));
   }
-  return parts;
+  return scissorsSleepers(network, parts);
 }
 
 function turnoutPlans(network: Network) {

@@ -1,3 +1,4 @@
+import { switchHeight } from '../../simulation/track-height';
 import type { Graphics } from '../scene';
 import type { Network, Point, Switch, TrackEdge } from '../../shared/types';
 import { point } from '../modular/assembly';
@@ -44,7 +45,7 @@ export function junctionRailParts(n: Network): Part[] {
     const m = turnoutJunction(n, sw);
     return (m?.profiles ?? []).map((profile, i) => ({
       id: `turnout:${sw.id}:profile:${i}`,
-      origin: point(),
+      origin: point(0, 0, switchHeight(n, sw)),
       shapes: outlineStrip(profile.outline),
     }));
   });

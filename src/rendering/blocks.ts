@@ -1,6 +1,6 @@
 import type { Graphics } from './scene';
 import type { GameState, Signal, TrackGeometry } from '../shared/types';
-import { offsetSample } from '../simulation/geometry';
+import { railPoint as offsetSample } from './track-projection';
 import type { BlockState, TrackBlock } from '../simulation/blocks';
 import { blockStates } from '../simulation/blocks';
 
