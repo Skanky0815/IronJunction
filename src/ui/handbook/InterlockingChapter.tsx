@@ -11,27 +11,21 @@ import {
   RouteSection,
 } from './InterlockingOperation';
 import { MessagesSection } from './InterlockingHelp';
-import {
-  ExampleSection,
-  LimitsSection,
-  StationsSection,
-} from './InterlockingStations';
+import { BlockSection } from './BlockSection';
 
 export function InterlockingChapter() {
   return (
     <div className="hb-chapter" data-testid="handbook-interlocking">
       <OverviewSection />
-      <StationsSection />
       <LeverSection />
       <SignalSection />
       <MarkerSection />
       <RouteSection />
       <OccupancySection />
+      <BlockSection />
       <FlankSection />
       <MovementSection />
-      <ExampleSection />
       <MessagesSection />
-      <LimitsSection />
     </div>
   );
 }

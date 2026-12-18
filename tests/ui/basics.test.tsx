@@ -149,7 +149,9 @@ describe('Handbuch', () => {
     renderShell();
     click('Handbuch');
     const dialog = screen.getByRole('dialog', { name: 'Handbuch' });
-    expect(dialog.textContent).toContain('Willkommen in Falkenried.');
+    expect(
+      within(dialog).getByRole('tab', { selected: true }).textContent,
+    ).toBe('Betrieb');
     fireEvent.click(screen.getByRole('tab', { name: 'Stellwerk' }));
     const interlocking = screen.getByTestId('handbook-interlocking');
     expect(
@@ -162,13 +164,29 @@ describe('Handbuch', () => {
         figure.getAttribute('data-position'),
       ),
     ).toEqual(['neutral', 'forward', 'backward']);
-    expect(interlocking.querySelectorAll('.hb-table tbody tr')).toHaveLength(2);
+    expect(interlocking.textContent).not.toMatch(
+      /Falkenried|Kleinwalde|Lindenau|Westhafen/,
+    );
     expect(within(interlocking).queryAllByRole('link')).toHaveLength(0);
     fireEvent.click(screen.getByRole('tab', { name: 'Betrieb' }));
     const operations = screen.getByTestId('handbook-operations');
-    expect(operations.textContent).toContain('Du startest mit 25.000 M');
+    expect(operations.textContent).not.toMatch(
+      /Falkenried|Kleinwalde|Lindenau|Westhafen/,
+    );
+    expect(operations.textContent).not.toContain(
+      'Fahrzeuge kaufen und abholen',
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Wirtschaft' }));
+    const economy = screen.getByTestId('handbook-economy');
+    expect(economy.textContent).not.toMatch(
+      /Falkenried|Kleinwalde|Lindenau|Westhafen/,
+    );
+    expect(economy.textContent).toContain('Kassenbuch und Kosten');
     fireEvent.click(screen.getByRole('tab', { name: 'Fahrzeuge' }));
     const vehicles = screen.getByTestId('handbook-vehicles');
+    expect(vehicles.textContent).not.toMatch(
+      /Falkenried|Kleinwalde|Lindenau|Westhafen|Bw-Gleis|W21/,
+    );
     expect(vehicles.textContent).toContain(
       '„Fahrziel setzen“ und das Ziel anklicken',
     );

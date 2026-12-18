@@ -1,8 +1,15 @@
+import { SupplyGauge } from '../app/LocomotiveSupplies';
 import { Section } from './Figure';
 
 export function ServiceSection() {
   return (
     <Section title="Lokdienst">
+      <p>
+        Prüfe im Lokstatus Vorräte und Zustand. Gibt es ein Bahnbetriebswerk
+        (Bw), halte Shift gedrückt, um die verfügbaren Versorgungs- und
+        Wartungsplätze auf der Karte zu sehen.
+      </p>
+      <SupplyExample />
       <ServiceApproach />
       <Supply />
       <CoalService />
@@ -30,11 +37,10 @@ function ServiceApproach() {
 function Supply() {
   return (
     <>
-      <h3>Bw-Gleis 1 · Sand, Wasser und Kohle</h3>
+      <h3>Sand, Wasser und Kohle</h3>
       <p>
-        In Kleinwalde gibt es keine Lokversorgung. Stelle im Bw Falkenried W10
-        und W14 gerade. Zum Schuppen hin folgen Sandturm, Wasserkran und
-        Bekohlung. Die T 3 startet mit halb gefüllten Vorräten. Bei
+        Wähle je nach Bedarf Sandturm, Wasserkran oder Bekohlung. Bei mehreren
+        Halten planst du die Reihenfolge im Rangierauftrag. Bei
         Schlepptenderloks gehen Wasser und Kohle in den Tender.
       </p>
       <p>
@@ -55,33 +61,23 @@ function Supply() {
 
 function CoalService() {
   return (
-    <>
-      <p>
-        <b>Bekohlen</b> ist rund um die Uhr möglich. Der Kohlenbansen fasst 20
-        Tonnen und enthält anfangs 8 Tonnen. Alle 30 Sekunden bringt ein Hunt
-        bis zu 250 Kilogramm. Beim Ausschütten steigt der Kohlebalken. Die
-        Bekohlung endet, wenn der Kohlenkasten voll oder der Bansen leer ist.
-      </p>
-      <p>
-        <b>Kohle anliefern</b> geht über das Nachfüllgleis. Die Kohle wandert
-        aus dem Wagen ins Lager und von dort in die Lok. Stelle W10 gerade, W14
-        auf Abzweig und W21 nach rechts. Stelle die Kohlewagen aus Lindenau mit
-        passendem Auftrag vollständig in die Ladezone am Bansen und kupple die
-        Lok ab. Nach fünf Minuten ohne Lok beginnt die Entladung zwischen 10 und
-        15 Uhr, sobald Lagerplatz und Arbeitskolonne frei sind.
-      </p>
-    </>
+    <p>
+      <b>Bekohlen.</b> Die Kohle wandert aus dem Wagen ins Lager und von dort in
+      die Lok. Alle 30 Sekunden bringt ein Hunt bis zu 250 Kilogramm Kohle. Beim
+      Ausschütten steigt der Kohlebalken. Die Bekohlung endet, wenn der
+      Kohlenkasten voll oder der Bansen leer ist. Prüfe bei fehlendem Vorrat
+      unter „Betriebe“, ob eine Lieferung unterwegs ist.
+    </p>
   );
 }
 
 function OutdoorService() {
   return (
     <>
-      <h3>Bw-Gleis 4 · Zwei getrennte Halte</h3>
+      <h3>Aschkasten und Rauchkammer</h3>
       <p>
-        Stelle W10 gerade, W14 auf Abzweig und W21 gerade. Für beide Dienste
-        nacheinander wählst du im Rangierauftrag zuerst die Grube und dann das
-        Gestell am Gleisende.
+        Plane für beide Arbeiten getrennte Halte. Prüfe am Mauszeiger, welcher
+        Dienst am gewählten Punkt beginnt.
       </p>
       <ol>
         <li>
@@ -92,11 +88,10 @@ function OutdoorService() {
           Schlacke in der Lok. Der Wartungstermin ändert sich dadurch nicht.
         </li>
         <li>
-          <b>Rauchkammer warten.</b> Klicke hinter der Grube auf das Gestell,
-          die Lore oder das offene Gleisende beim Wasserturm. Die Lok fährt an
-          den Rauchkammerplatz Süd. Der Heizer reinigt die Rauchkammer während
-          der Reparatur. Die Restzeit steht im Lokstatus. Der Aschkasten bleibt
-          dabei unverändert.
+          <b>Rauchkammer warten.</b> Wähle den Rauchkammerplatz am Gestell oder
+          an der Lore. Der Heizer reinigt die Rauchkammer während der Reparatur.
+          Die Restzeit steht im Lokstatus. Der Aschkasten bleibt dabei
+          unverändert.
         </li>
       </ol>
     </>
@@ -108,46 +103,20 @@ function Maintenance() {
     <>
       <h3>Reparatur und fällige Wartung</h3>
       <p>
-        Am Rauchkammerplatz und hinten auf beiden Schuppengleisen muss die
-        einzelne Lok vollständig im Stand stehen. Wähle den Stand mit „Fahrziel
-        setzen“ oder starte „Reparieren · 120 s“ im Lokstatus. Auf Gleis 4 trägt
-        der Knopf den Zusatz „Rauchkammer“. Wähle die Lok im Schuppen aus, um
-        unter das Dach zu sehen.
+        Die Lok muss vollständig im markierten Stand stehen. Wähle den
+        Wartungsplatz mit „Fahrziel setzen“ oder starte „Reparieren“ im
+        Lokstatus, wenn die Lok bereits dort steht. Wähle die Lok im Schuppen
+        aus, um unter das Dach zu sehen.
       </p>
       <p>
         Nach 4 Stunden Fahrt, 80 km oder bei weniger als 70 % Zustand ist die
         Wartung fällig. Bis dahin zeigt der Lokstatus die verbleibende Zeit und
         Strecke. Bei Fälligkeit verdreifacht sich der Verschleiß und „Wartung
-        und Reparatur“ dauert 10 Minuten. Zwei Loks können gleichzeitig in
-        Arbeit sein. Weitere Loks rücken automatisch nach. Wer den Stand
-        verlässt, verliert seinen Warteplatz.
+        und Reparatur“ dauert 10 Minuten. Sind alle Plätze belegt, rücken
+        wartende Loks automatisch nach. Wer den Stand verlässt, verliert seinen
+        Warteplatz.
       </p>
     </>
-  );
-}
-
-export function CargoSection() {
-  return (
-    <Section title="Wagen beladen und abholen">
-      <p>
-        Jeder Wagen hat einen Auftrag (Reiter „Aufträge“). Wagen vollständig in
-        die passende Ladezone am Sägewerk, Güterschuppen oder Kohlenbansen
-        stellen und ohne Lok abstellen: Nach fünf Spielminuten Stillstand
-        beginnen Be- oder Entladen von selbst, sobald Lager und Verladezeit es
-        zulassen. Einen Startknopf gibt es dort nicht; der Rangierschritt „Zum
-        Beladen/Entladen abstellen“ stellt die Wagen ab und gibt die Lok frei.
-        Ein- und ausblenden lässt sich die Markierung unter „Optionen → Karte &
-        Hilfen → Ladezonen“. Während der Ladearbeit sind Bewegen und Trennen
-        gesperrt. Ankuppeln einer Lok unterbricht die Ladearbeit: Umgeschlagenes
-        bleibt, der Rest bleibt offen und beginnt nach erneutem Abstellen
-        wieder. Am Schotterwerk lädt die Lok selbst mit „Ladearbeiten starten“.
-      </p>
-      <p>
-        Fertige Wagen ohne Lok auf einem Übergabegleis abstellen (90 m Abstand
-        zu beiden Gleisenden) und im Wageninspektor mit „Zur Abholung melden“ an
-        die wartende Übergabelok übergeben.
-      </p>
-    </Section>
   );
 }
 
@@ -161,5 +130,31 @@ export function KeyboardSection() {
         „Tastatur“.
       </p>
     </Section>
+  );
+}
+
+function SupplyExample() {
+  return (
+    <figure className="hb-figure hb-supplies">
+      <dl className="specs">
+        <SupplyGauge
+          label="Kohlevorrat"
+          value={1200}
+          capacity={2000}
+          unit="kg"
+        />
+        <SupplyGauge
+          label="Wasservorrat"
+          value={500}
+          capacity={5000}
+          unit="l"
+        />
+        <SupplyGauge label="Sandvorrat" value={60} capacity={80} unit="kg" />
+      </dl>
+      <figcaption>
+        Beispiel vor einer längeren Fahrt. Der Wassertank ist nur noch zu 10 %
+        gefüllt. Plane zuerst einen Halt am Wasserkran ein.
+      </figcaption>
+    </figure>
   );
 }

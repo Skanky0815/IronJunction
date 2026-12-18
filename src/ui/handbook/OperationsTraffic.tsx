@@ -1,3 +1,4 @@
+import { TrainLogFigure } from './TrainLogFigure';
 import { Section } from './Figure';
 import { EMERGENCY_CLEARANCE_PRICE, NIGHT_FEE } from '../../simulation/prices';
 import { mark } from '../ledger/format';
@@ -5,14 +6,10 @@ import { mark } from '../ledger/format';
 function OrderItem() {
   return (
     <li>
-      Gerade Nummern fahren nach Westhafen, ungerade nach Lindenau. Sind beim
-      Nachbarn mehrere Züge fällig, fährt der Personenzug zuerst ab; im
-      manuellen Stellwerk ziehst du mit <b>Vorlassen</b> einen wartenden Zug
-      vor. Im automatischen Stellwerk ordnet die Zuglenkung Einfahrt und
-      Kreuzungen selbst. Im manuellen Stellwerk entscheidest du allein: Die Züge
-      fahren bis zum nächsten Halt zeigenden Signal und folgen deinen
-      Fahrstraßen, der D hält am Bahnsteig der gestellten Fahrstraße. Der Grund
-      des Wartens steht im Tooltip der Zeile.
+      Im Handbetrieb bestimmst du die Reihenfolge. Prüfe bei einer Kreuzung, ob
+      für beide Züge ein passendes Gleis frei ist. Mit <b>Vorlassen</b>
+      ziehst du einen wartenden Zug beim Nachbarn vor. In der Automatik
+      übernimmt die Zuglenkung Einfahrten und Kreuzungen.
     </li>
   );
 }
@@ -20,8 +17,8 @@ function OrderItem() {
 function LineOverviewItem() {
   return (
     <li>
-      <b>Strecke</b> zeigt die Strecken nach Westhafen und Lindenau mit ihren
-      Blockabschnitten. Gefüllte Zugschilder fahren, helle mit Haltstrich warten
+      Gibt es die Schaltfläche <b>Strecke</b>, öffnet sie die Übersicht der
+      Blockabschnitte. Gefüllte Zugschilder fahren, helle mit Haltstrich warten
       am Signal; angebotene Züge stehen noch beim Nachbarn. Überfahren, Antippen
       oder Tab zeigt Gattung, Ziel und jeden Wagen mit Ladung und Ziel;
       Zustellungen an deine Betriebe sind hervorgehoben. Ein Klick auf einen
@@ -36,26 +33,48 @@ function LineOverviewItem() {
 export function TimetableSection() {
   return (
     <Section title="Fahrplan und Zugmeldebuch">
+      <p>
+        Öffne <b>Fahrplan</b> und prüfe die nächste Ankunft oder Abfahrt. Halte
+        das benötigte Gleis und seine Zufahrt rechtzeitig frei. Richtzeiten
+        helfen beim Planen. Vor der Abfahrt müssen die Rangierarbeiten
+        abgeschlossen sein und das Signal muss Fahrt zeigen.
+      </p>
+      <TrainLogFigure />
       <ul>
-        <li>
-          Personenzug alle 30 min, D um 9:20 und 18:20 Uhr mit Halt, S und Dg
-          zweistündlich, Sonderzüge ohne Takt, Übergabe auf Anforderung. Um
-          10:20 und 16:20 Uhr kreuzen zwei Personenzüge an Gleis 1 und 2. Beide
-          fahren nach dem Fahrgastwechsel ab, ohne aufeinander zu warten.
-        </li>
-        <li>
-          Im <b>Zugmeldebuch</b> unter <b>Fahrplan</b> hat jede Fahrt des Tages
-          eine eigene Zeile. Die Zugnummer bleibt bis zur Ankunft beim Nachbarn
-          gleich. Die Rückfahrt hat eine eigene Nummer. Vergleiche Soll- und
-          Ist-Zeiten. Verspätungen stehen in Rot, etwa <b>+3 Min.</b> Eine Linie
-          markiert den nächsten Zug. Hat ein Zug die Betriebsstelle verlassen,
-          bestätigst du ihn mit <b>Stempeln</b>. Erst dann wird die Zugleistung
-          bezahlt. Unter dem Knopf steht, bis wann das ohne Strafe geht. Später
-          gestempelt oder ganz vergessen kostet Strafe, siehe Kassenbuch.
-        </li>
+        <TrainLogItem />
         <OrderItem />
         <LineOverviewItem />
       </ul>
+    </Section>
+  );
+}
+
+export function WaitingSection() {
+  return (
+    <Section title="Warum fährt der Zug nicht?">
+      <ol>
+        <li>
+          Prüfe oben rechts, ob die Betriebszeit läuft. Wähle die Lok und lies
+          im Inspektor das Fahrziel und den Wartegrund. Bei einem Signalhalt
+          bleibt das Ziel vorgemerkt.
+        </li>
+        <li>
+          <b>Weg belegt?</b> Halte Shift gedrückt und suche den genannten Zug.
+          Prüfe, ob der letzte Wagen die Weiche schon geräumt hat. Zum Ankuppeln
+          an stehende Wagen brauchst du eine Rangierfahrt.
+        </li>
+        <li>
+          <b>Signal auf Halt?</b> Öffne das Stellwerk über die Funkmeldung.
+          Zeige auf den gesperrten Hebel, um den Grund zu lesen. Prüfe bei einer
+          Ausfahrt auch die Erlaubnis am Blockapparat. Die Reihenfolge erklärt
+          „Stellwerk → Streckenblock“.
+        </li>
+        <li>
+          <b>Auftrag unterbrochen?</b> Öffne das Funkprotokoll und prüfe den
+          betroffenen Schritt. Stelle eine fehlende Handweiche am Gleis und
+          setze den pausierten Rangierauftrag fort.
+        </li>
+      </ol>
     </Section>
   );
 }
@@ -77,13 +96,13 @@ function EmergencyItem() {
 
 export function DayEndSection() {
   return (
-    <Section title="Dienstende">
+    <Section title="Dienstende und Noträumung">
       <ul>
         <li>
-          Der Betriebstag geht von 08:00 bis 21:00 Uhr; nachts beginnen keine
-          planmäßigen Fahrten. Um 21:00 Uhr fragt die Meldung <b>Dienstende</b>,
-          ob du den Tag beendest. Mit <b>Weiterspielen</b> bleibt der Knopf{' '}
-          <b>Dienst beenden</b> neben der Uhr, bis du den Tag abschließt.
+          Bei Tagesabrechnung fragt dich das Spiel um 21:00 Uhr, ob du den
+          Dienst beenden willst. Nachts beginnen keine planmäßigen Fahrten. Mit{' '}
+          <b>Weiterspielen</b> bleibt der Knopf <b>Dienst beenden</b> neben der
+          Uhr, bis du den Tag abschließt.
         </li>
         <li>
           Beenden geht erst, wenn kein Zug mehr auf der Strecke oder in der
@@ -108,10 +127,9 @@ export function DayEndSection() {
 function OwnTransferLine() {
   return (
     <p>
-      Die Außenstrecke ist nach Westhafen 5 km, nach Lindenau 9 km lang.
-      Fahrzeit und Tempo ergeben sich aus Lok, Last, Wagen und Bremsregel; beide
-      Dialoge zeigen sie vorab mit dem Restvorrat. Kohle und Wasser werden auch
-      draußen verbraucht; bleibt die Lok liegen, verlangt die Bahnaufsicht
+      Prüfe vor der Abfahrt Fahrzeit und Restvorrat für die geplante Strecke.
+      Lok, Last, Wagen und Bremsen bestimmen das Tempo. Kohle und Wasser werden
+      auch draußen verbraucht; bleibt die Lok liegen, verlangt die Bahnaufsicht
       Strafe. Bei freier Einfahrt kommt der Zug mit Fahrt an, sonst hält er vor
       der Grenze. Im Handbetrieb nimmst du den Rückzug mit <b>Zustimmen</b> an
       und stellst die Einfahrstraße. Sobald der Zug die Strecke geräumt hat,
@@ -159,8 +177,8 @@ function OwnTransferText() {
       <p>
         Eigene Übergaben fährst du selbst: Den vollständigen Verband auf einem
         Übergabegleis anhalten, Rangierfahrt einstellen und die eigene Lok
-        auswählen. Im Inspektor <b>Übergabe vorbereiten</b> öffnen, Lindenau
-        oder Westhafen wählen und die Zugbildung prüfen.
+        auswählen. Im Inspektor <b>Übergabe vorbereiten</b> öffnen, den
+        Zielbahnhof wählen und die Zugbildung prüfen.
       </p>
       <TransferDraftInstructions />
       <p>
@@ -184,89 +202,24 @@ function OwnTransferText() {
 
 export function TransferSection() {
   return (
-    <Section title="Übergabe aus Lindenau">
-      <ol>
-        <li>
-          Unter <b>Strecke → Lindenau</b> in der Kachel „Übergabe“ anfordern;
-          Lindenau schickt jedes Mal eine G 8.1 oder eine G 3. Eine neue
-          Übergabe gibt es erst, wenn die letzte zurück ist. Die Übergabelok
-          bringt nur für offene Aufträge benötigte Wagen sowie gekaufte
-          Fahrzeuge. Beladene Wagen setzen verfügbare Ware voraus. Ohne Bedarf,
-          Kauf oder abholbereiten Zug bleibt sie in Lindenau.
-        </li>
-        <TransferStationItem />
-        <li>
-          Für die Abholung stellst du einen Zug aus abholbereiten oder leeren
-          Wagen allein auf einem Bahnhofsgleis ab (mindestens 90 m von den
-          Gleisenden, höchstens 200 m mit Lok und Pw), kuppelst die Rangierlok
-          ab und meldest ihn im Inspektor eines seiner Wagen <b>zur Abholung</b>
-          , solange die Übergabelok im Bahnhof wartet.
-        </li>
-        <TransferPickupItem />
-      </ol>
-      <TransferBrakeText />
+    <Section title="Übergaben mit Nachbarbahnhöfen">
+      <p>
+        Wenn du unter <b>Strecke</b> einen Nachbarbahnhof auswählst, siehst du
+        dort seine Gleise und Transporte. Prüfe in der Kachel „Übergabe“, ob du
+        einen Zug anfordern kannst. Die Übergabe bringt benötigte Wagen für
+        offene Aufträge und bestellte Fahrzeuge. Fehlt Ware, prüfe den Vorrat
+        beim Nachbarn.
+      </p>
+      <p>
+        <b>Abholung.</b> Stelle abholbereite oder leere Wagen zusammen auf ein
+        freies Übergabegleis. Halte an beiden Enden Platz für die Lok frei.
+        Kupple die Rangierlok ab und wähle im Wageninspektor „Zur Abholung
+        melden“, solange die Übergabelok wartet. Prüfe bei einer Ablehnung
+        Zuglänge und Bremsverteilung.
+      </p>
+      <h3>Mit der eigenen Lok fahren</h3>
       <OwnTransferText />
     </Section>
-  );
-}
-
-function TransferStationItem() {
-  return (
-    <li>
-      Automatisch wählt sie ein freies geeignetes Bahnhofsgleis; manuell folgt
-      sie deinen Einfahrfahrstraßen abschnittsweise. Nach dem Abstellen des Pw
-      zieht die Lok ins westliche Ausziehgleis, fährt über ein freies Gleis ins
-      östliche Ausziehgleis und kuppelt den Pw von der anderen Seite. Den Weg
-      dorthin wählt die Automatik selbst; ist keiner frei, wartet die Lok. Im
-      manuellen Stellwerk folgt sie deinen Rangierfahrstraßen, auch über ein
-      anderes Gleis, und wartet am Ende jeder Fahrstraße auf die nächste. Das
-      gilt für alle Rangierfahrten: Das Ziel bleibt, nur der Weg ändert sich.
-      Hinter Ra 10 ist eine Rangierfreigabe nötig. Danach zieht sie den Pw nach
-      Lindenau.
-    </li>
-  );
-}
-
-function TransferPickupItem() {
-  return (
-    <li>
-      Bei einer reinen Abholung meldest du den Zug direkt nach der Anforderung.
-      Die Übergabelok setzt ihren Pw vor dem Ankuppeln erneut um und zieht den
-      Zug mit dem Pw direkt hinter der Lok nach Lindenau. Die Ladung wird dort
-      gebucht und bezahlt.
-    </li>
-  );
-}
-
-function PassengerTrainItem() {
-  return (
-    <li>
-      Der Personenzug (T 11 mit Pw3 direkt hinter der Lok und vier Abteilwagen:
-      B3, zwei C3 und D3) hält zwei Minuten am Bahnsteig und tauscht Gepäck aus.
-      Er hält an dem Bahnsteiggleis, auf das du ihn mit der Einfahrfahrstraße
-      schickst, auch wenn du erst während der Anfahrt auf das andere Gleis
-      wechselst. Der Lokführer funkt, wenn der Bahnsteig fehlt, der Zug zu lang
-      ist oder die Weiterfahrt unmöglich ist. Prüfe die Einfahrt vor der
-      Freigabe. Erst ein tatsächlich verfehlter Halt kostet eine Strafe. Die
-      Automatik weicht bei Bedarf auf ein freies Bahnsteiggleis aus. Beim
-      Fahrgastwechsel öffnen sich Abteil- und Gepäcktüren zur Bahnsteigseite.
-      Auch bei später Freigabe der Ausfahrt wartet der Zug vor dem Anfahren 2,5
-      Sekunden, bis die Türen geschlossen sind.
-    </li>
-  );
-}
-
-function ExpressGoodsItem() {
-  return (
-    <li>
-      An manchen Tagen kündigt die Disposition <b>Expressgut</b> an: Der
-      morgendliche D bringt einen dreiachsigen gedeckten Wagen II c 13 am
-      Zugschluss, den sein Personal am Bahnsteig abkuppelt. Stelle ihn zügig zum
-      Güterschuppen und entlade das Expressgut. Zum abendlichen D schiebst du
-      denselben Wagen mit der Rangierlok an den Zugschluss und wählst{' '}
-      <b>Dem D beistellen</b>. Verpasst du den Halt, fährt der D ohne ihn; der
-      Wagen wartet auf den nächsten D.
-    </li>
   );
 }
 
@@ -284,28 +237,24 @@ function SpeedItem() {
 
 export function PassengerSection() {
   return (
-    <Section title="Personen- und Durchgangsverkehr">
+    <Section title="Bahnsteighalt und Durchfahrt">
       <ul>
-        <PassengerTrainItem />
         <li>
-          Der D fährt mit P 8, Pw4, vier vierachsigen Abteilwagen (CC, ABC4) und
-          Gepäck-/Postwagen. Er hält drei Minuten am Bahnsteig, bevorzugt auf
-          Gleis 2. Der S fährt mit S 9, Pw4ü und fünf Durchgangswagen ohne
-          planmäßigen Halt durch, beachtet aber Halt zeigende Signale. Der
-          Durchgangsgüterzug fährt mit 20 Wagen, abwechselnd mit G 8.1 und G 10.
-          Der Militärsonderzug fährt immer mit G 10. Beim Dg steht direkt hinter
-          dem Tender der Pwg mit dem Dienstabteil zur Lok. Kesselwagen mit
-          Petroleum oder Spiritus fahren ohne Ladearbeit durch. Für Überholungen
-          und Ausweichhalte nutzt die Automatik Gleis 3–5. Ist die Übergabe
-          schon unterwegs, bleibt ihr letztes geeignetes Gleis für die Einfahrt
-          frei. Während die Übergabe im Bahnhof ist, lässt die Automatik bei
-          freier Außenstrecke einen abfahrbereiten Personenzug vor dem nächsten
-          Gegenzug ausfahren.
+          Prüfe vor der Einfahrt, ob der Zug am Bahnhof halten soll. Wähle für
+          den Fahrgastwechsel ein Bahnsteiggleis, auf das der ganze Zug passt.
+          Achte auch darauf, ob der Zug von dort weiterfahren kann. Bei
+          ungeeigneter Einfahrt meldet sich der Lokführer über Funk.
         </li>
-        <ExpressGoodsItem />
         <li>
-          Die Nachbarbahnhöfe nehmen Züge nur mit freiem Gleis an; sonst wartet
-          der Zug am Ausfahrsignal.
+          Die Türen öffnen sich zum Bahnsteig. Auch bei freier Ausfahrt wartet
+          der Zug, bis der Fahrgastwechsel beendet ist und die Türen geschlossen
+          sind.
+        </li>
+        <li>
+          Für eine Durchfahrt brauchst du einen freien Weg durch den Bahnhof.
+          Auch Züge ohne planmäßigen Halt beachten Signale. Wartet ein Zug vor
+          der Ausfahrt, prüfe im Stellwerk die Streckenerlaubnis, die Belegung
+          und die Annahme durch den Nachbarbahnhof.
         </li>
         <SpeedItem />
       </ul>
@@ -313,26 +262,16 @@ export function PassengerSection() {
   );
 }
 
-function TransferBrakeText() {
+function TrainLogItem() {
   return (
-    <p>
-      Jede Übergabe muss genug Bremsgewicht für 30 km/h haben; mit mehr
-      besetzten Bremsen darf sie schneller fahren, bis zur Grenze von Fahrzeugen
-      und Strecke. Bei eigenen Übergaben teilst du die Bremser in der
-      Zugbildungsprüfung ein; alle übrigen Züge, auch Personen- und eigene
-      Zugfahrten, besetzen nach denselben Regeln die Handbremsen, die sie für
-      die Höchstgeschwindigkeit ihrer Fahrzeuge brauchen. Bei Zugfahrten stehen
-      Bremser an diesen Bremsen und blicken zur Lok; beim Rangieren und an
-      abgestellten Wagen erscheinen sie nicht. Abteilwagen und PwPost haben
-      neben der durchgehenden Bremse eine Handbremse im Bremserhaus, die nur
-      besetzt zählt. Die D-Zugwagen AB4ü, B4ü, BC4ü und C4ü bremsen nur
-      durchgehend und fahren ohne Bremser. Die Zugbildung wählt nötigenfalls
-      Bremsvarianten der benötigten Wagen. Auch der Abholzug muss genügend
-      Bremsgewicht und verteilte Bremsen haben: höchstens acht ungebremste
-      Wagenachsen hintereinander. Bei Ablehnung Wagen mit Handbremse einreihen
-      oder den Zug verkürzen. Eine offene Omk-Bremserbühne zählt ebenso wie eine
-      Handbremse im Bremserhaus. Die Anzeige im Übergabefenster zeigt den
-      aktuellen Lokverband.
-    </p>
+    <li>
+      Bei Fahrplänen mit <b>Zugmeldebuch</b> hat jede Fahrt des Tages eine
+      eigene Zeile. Die Zugnummer bleibt bis zur Ankunft beim Nachbarn gleich.
+      Die Rückfahrt hat eine eigene Nummer. Eine Linie markiert den nächsten
+      Zug. Hat ein Zug die Betriebsstelle verlassen, bestätigst du ihn mit{' '}
+      <b>Stempeln</b>. Erst dann wird die Zugleistung bezahlt. Unter dem Knopf
+      steht, bis wann das ohne Strafe geht. Später gestempelt oder ganz
+      vergessen kostet Strafe, siehe „Wirtschaft → Kassenbuch und Kosten“.
+    </li>
   );
 }

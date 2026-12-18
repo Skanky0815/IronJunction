@@ -1,37 +1,33 @@
 import { RadioAvatar } from '../radio/RadioAvatar';
 import type { AvatarKind } from '../radio/radio-view';
 import { Section } from './Figure';
-import type { CharacterId } from '../../shared/characters';
 
-type Sample = [AvatarKind, CharacterId, string, string, string[]];
+type Sample = [AvatarKind, string, string, string[]];
 const SAMPLES: Sample[] = [
   [
     'driver',
-    'otto-krueger',
-    'Otto Krüger · Lok T 3 · 6101',
-    'Steh vor Signal A. Dit Ziel hab ick mir jemerkt.',
-    ['Zum Zug', 'Stellwerk Fw'],
+    'Lokführer',
+    'Ich warte am Signal. Das Fahrziel bleibt vorgemerkt.',
+    ['Zum Zug', 'Stellwerk'],
   ],
   [
     'dispatcher',
-    'friedrich-lehmann',
-    'Friedrich Lehmann · Fdl Lindenau',
-    'Hier Lindenau. Ick schick dir Üg 6705 rüber, Ankunft gegen 08:31.',
+    'Fahrdienstleiter',
+    'Der Zug ist unterwegs. Ankunft gegen 08:31.',
     ['Zum Zug'],
   ],
   [
     'industry',
-    'willi-boettcher',
-    'Willi Böttcher · Sägewerk',
-    '3 Wagen sind leer und frei. Könn wieder weg.',
+    'Betrieb',
+    'Drei Wagen sind entladen und können abgeholt werden.',
     ['Zum Wagen', 'Betrieb öffnen'],
   ],
 ];
 
-function SampleCard([kind, speaker, from, text, jumps]: Sample) {
+function SampleCard([kind, from, text, jumps]: Sample) {
   return (
     <div key={from} className="radio-toast hb-radio-card">
-      <RadioAvatar kind={kind} speaker={speaker} />
+      <RadioAvatar kind={kind} />
       <div className="radio-body">
         <div className="radio-head">
           <b>{from}</b>
@@ -63,17 +59,9 @@ function RadioFigure() {
 function RadioPeople() {
   return (
     <p>
-      Jede persönliche Meldung kommt von einer festen Person mit Name und
-      Porträt: Otto Krüger fährt die Falkenrieder T 3, Friedrich Lehmann und
-      Gustav Martens sind die Fahrdienstleiter in Lindenau und Westhafen. Für
-      die Betriebe sprechen Willi Böttcher (Sägewerk), Emil Kroll
-      (Schotterwerk), Paul Ebert (Güterschuppen) und Männe Schulze (Bekohlung),
-      für die Bahnaufsicht Albrecht von Hagen. In Kleinwalde meldet sich Ida
-      Lenz von der Rampe, Fritz Kroll von der Ladestraße und Hannes Brink vom
-      Holzplatz. Allgemeine Betriebsmeldungen bleiben ohne Gesicht. Persönliche
-      Sätze klingen leicht berlin-brandenburgisch; unter Optionen → Ansicht →
-      Funk stellst du auf Hochdeutsch um. Zug, Gleis, Zeit und Anzahl bleiben
-      dabei gleich.
+      Prüfe zuerst Absender und Zugnummer. Mit den Schaltflächen unter der
+      Nachricht springst du zum betroffenen Fahrzeug oder Betrieb. Unter
+      „Optionen → Ansicht → Funk“ wechselst du zwischen Mundart und Hochdeutsch.
     </p>
   );
 }
@@ -84,14 +72,11 @@ function RadioSenders() {
       <li>
         <b>Lokführer</b> melden Beginn und Ende des Rangierauftrags. Fehlt ein
         Wagen, nennen sie den Schritt. Bei einem Halt nennen sie Signal,
-        blockierenden Zug oder die nötige Weichenlage. Übergabe und D melden
-        abgesetzte Wagen mit Anzahl und Gleis. Im Bw meldet der Lokführer jeden
-        abgeschlossenen Dienst einzeln. Reicht der Kohle- oder Sandvorrat nicht,
-        sagt er das dazu. Auch freie Werkstattplätze und das Nachrücken hörst du
-        hier.
+        blockierenden Zug oder die nötige Weichenlage. Im Bahnbetriebswerk
+        melden sie abgeschlossene Dienste und fehlende Vorräte.
       </li>
       <li>
-        <b>Fahrdienstleiter</b> in Lindenau und Westhafen kündigen Züge mit der
+        <b>Fahrdienstleiter</b> der Nachbarbahnhöfe kündigen Züge mit der
         erwarteten Ankunft an. Bei einer eigenen Übergabe sagen sie dir, wie
         viele Wagen sie für die Rückfahrt bereitgestellt haben.
       </li>
@@ -99,9 +84,7 @@ function RadioSenders() {
         <b>Betriebe</b> melden, sobald die Entladung tatsächlich beginnt, und
         wenn ein Lade- oder Entladeauftrag ganz fertig ist, jeweils mit allen
         Wagen in einer Meldung. Ist das Lager voll oder der Vorrat erschöpft,
-        melden sie die Unterbrechung und den Wiederbeginn. Zum Schichtbeginn
-        erinnert der Sägewerksmeister an Wagen, die dort noch zur Abholung
-        stehen.
+        melden sie die Unterbrechung und den Wiederbeginn.
       </li>
     </ul>
   );
@@ -111,6 +94,7 @@ export function RadioSection() {
   return (
     <Section title="Funkmeldungen">
       <RadioFigure />
+      <h3>Absender und Meldungen</h3>
       <RadioPeople />
       <RadioSenders />
       <ul>

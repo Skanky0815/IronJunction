@@ -1,31 +1,27 @@
 import { TransferFormationSection } from './TransferFormationSection';
-import { CashbookSection } from './CashbookSection';
 import { RadioSection } from './RadioSection';
 import { TrackAreasSection } from './TrackAreasSection';
-import { CatalogSection, GoodsSection } from './OperationsGoods';
-import { MapSection, SaveSection, StationSection } from './OperationsStation';
+import { MapSection, SaveSection } from './OperationsStation';
 import {
   DayEndSection,
   PassengerSection,
   TimetableSection,
   TransferSection,
+  WaitingSection,
 } from './OperationsTraffic';
 
 export function OperationsChapter() {
   return (
     <div className="hb-chapter" data-testid="handbook-operations">
-      <StationSection />
       <MapSection />
       <TrackAreasSection />
       <RadioSection />
+      <WaitingSection />
       <TimetableSection />
-      <DayEndSection />
+      <PassengerSection />
       <TransferSection />
       <TransferFormationSection />
-      <PassengerSection />
-      <GoodsSection />
-      <CashbookSection />
-      <CatalogSection />
+      <DayEndSection />
       <SaveSection />
     </div>
   );

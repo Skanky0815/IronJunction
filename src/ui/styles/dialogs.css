@@ -46,15 +46,6 @@
   line-height: 1.6;
   color: var(--text-muted);
 }
-.handbook-start {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 12px;
-  font-size: var(--fs-base);
-  color: var(--text-muted);
-}
 .view-options .interlocking-mode {
   display: flex;
   justify-content: space-between;

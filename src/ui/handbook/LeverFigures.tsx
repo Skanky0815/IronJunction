@@ -4,7 +4,7 @@ import { TurnoutDiagram } from '../TurnoutDiagram';
 
 function exampleSwitch(active: 'gerade' | 'abzweig'): Switch {
   return {
-    id: 'W01',
+    id: 'W',
     nodeId: '',
     stem: 'stamm',
     branches: ['gerade', 'abzweig'],

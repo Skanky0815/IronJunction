@@ -1,18 +1,8 @@
-.hb-table {
-  width: 100%;
-  margin: 8px 0;
-  border-collapse: collapse;
-  font-size: var(--fs-lg);
-}
-.hb-table th,
-.hb-table td {
-  padding: 4px 8px 4px 0;
-  text-align: left;
-  border-bottom: 1px solid var(--surface-5);
-}
-.hb-table thead th {
-  font-weight: 500;
-  color: var(--text-muted);
+.hb-block {
+  display: flex;
+  justify-content: safe center;
+  overflow-x: auto;
+  padding: 6px;
 }
 
 .start-options {
@@ -64,4 +54,60 @@
   height: 8px;
   border-radius: 4px;
   opacity: 0.8;
+}
+
+.hb-commodities {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--text-soft);
+}
+.hb-commodities :is(th, td) {
+  text-align: left;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--surface-5);
+}
+.hb-commodities thead {
+  background: var(--surface-3);
+}
+.hb-commodities tr > :last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hb-wagon-load {
+  white-space: nowrap;
+}
+
+.hb-stocks,
+.hb-supplies .specs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+}
+.hb-stocks .bar-hint {
+  margin: 12px 6px;
+}
+.hb-coupling-marks,
+.hb-coupling-marks span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.hb-coupling-marks {
+  flex-wrap: wrap;
+  gap: 24px;
+  margin: 14px 0;
+}
+.hb-supplies .specs {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  margin: 4px 4px 12px;
+}
+.hb-supplies .specs > div {
+  margin-bottom: 0;
+}
+.hb-figure.train-log {
+  overflow-x: auto;
+  padding: 8px 12px;
 }

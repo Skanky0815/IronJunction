@@ -1,17 +1,27 @@
 import type { GameState } from '../../shared/types';
 import { VehiclePortrait } from '../VehiclePortrait';
+import { CouplingMarks } from './CouplingMarks';
 import { Section } from './Figure';
 
-function Portraits({ state, ids }: { state: GameState; ids: string[] }) {
+function Portraits({
+  state,
+  kind,
+}: {
+  state: GameState;
+  kind: 'locomotive' | 'wagon';
+}) {
+  const vehicles = Object.values(state.vehicles).filter((v) => v.kind === kind);
+  const first = vehicles[0];
+  if (!first) return null;
+  const other = vehicles.find((v) => v.model !== first.model);
+  const examples = kind === 'wagon' && other ? [first, other] : [first];
   return (
     <div className="hb-figures hb-portraits">
-      {ids
-        .filter((id) => state.vehicles[id])
-        .map((id) => (
-          <figure key={id} className="hb-figure">
-            <VehiclePortrait vehicle={state.vehicles[id]} />
-          </figure>
-        ))}
+      {examples.map((vehicle) => (
+        <figure key={vehicle.id} className="hb-figure">
+          <VehiclePortrait vehicle={vehicle} />
+        </figure>
+      ))}
     </div>
   );
 }
@@ -31,7 +41,7 @@ function ChooseDestination() {
 export function SelectSection({ state }: { state: GameState }) {
   return (
     <Section title="Lok auswählen und fahren" open>
-      <Portraits state={state} ids={['lok-01']} />
+      <Portraits state={state} kind="locomotive" />
       <ol>
         <li>Lok auf der Karte anklicken oder mit der Taste N wählen.</li>
         <ChooseDestination />
@@ -97,29 +107,24 @@ export function ModeSection() {
 export function CouplingSection({ state }: { state: GameState }) {
   return (
     <Section title="Kuppeln und Trennen">
-      <Portraits state={state} ids={['wagen-01', 'wagen-04']} />
+      <Portraits state={state} kind="wagon" />
       <p>
-        Bis an die Wagen heranfahren; nach dem Halt vor belegtem Gleis mit K
-        ankuppeln. In der Verbandsliste trennt „Hier trennen“ hinter dem
-        gewählten Fahrzeug; die abgekuppelten Wagen bleiben stehen. Bei
-        Rangierfahrten blickt Fritz in Fahrtrichtung. Am lokfernsten Wagen steht
-        er am Türeinstieg, auf der Bremserhaustreppe, der Bremserbühne oder dem
-        Stirntritt. Fährt die Lok allein, steht Fritz auf der Führerhausleiter
-        oder hinten auf dem Rangiertritt des Schlepptenders. Zum Kuppeln steigt
-        er ab, geht zur Kupplung und bückt sich unter den Puffer. Erst dann
-        trennt oder verbindet er die Wagen. Fritz steht auf und kehrt zum Wagen
-        oder zur Lok zurück. Erst nach seiner Meldung nimmt der Zug Fahrbefehle
-        an. Ohne Trittbühne wird sofort gekuppelt. Bei gewähltem, stehendem
-        Verband zeigt die Karte vergrößert runde Marken an den Kupplungen: rot
-        trennt dort, grün kuppelt den berührenden Verband, auch hinter der Lok.
-        Beim Überfahren nennt ein Schild die Aktion, etwa „Wagen ankuppeln“;
-        fehlt es, ist der andere Verband gerade beschäftigt. Unter Optionen →
-        Karte & Hilfen blendet „Kuppelstellen“ die Marken aus; die Kupplungen
-        bleiben trotzdem klickbar. Auch die Taste K erkennt berührende Wagen an
-        beiden Enden. Fahrzeugnummern bleiben beim Kuppeln und Trennen erhalten.
-        Das HH-Drehschemelpaar wird gemeinsam gekauft und bewegt; zwischen
-        seinen beiden Wagen gibt es keine Trennstelle. Seine gemeinsame
-        Langholzladung fasst bis zu 30 t.
+        Fahre als Rangierfahrt an die Wagen heran. Drücke nach dem Halt K, um
+        anzukuppeln. Die Taste erkennt Wagen an beiden Enden des Verbands. Wähle
+        in der Verbandsliste „Hier trennen“, um die Wagen hinter dem gewählten
+        Fahrzeug abzustellen. Ein HH-Drehschemelpaar bleibt zusammen.
+      </p>
+      <CouplingMarks />
+      <p>
+        Bei stehendem, ausgewähltem Verband siehst du beim Heranzoomen die
+        Kuppelstellen. Zeige auf die Kupplung, um die mögliche Aktion zu sehen.
+        Unter „Optionen → Karte & Hilfen“ kannst du die Marken ausblenden. Die
+        Kupplungen bleiben anklickbar.
+      </p>
+      <p>
+        Steigt der Rangierer zum Kuppeln ab, warte auf seine Meldung. Erst dann
+        nimmt der Zug wieder Fahrbefehle an. Die Fahrzeugnummern bleiben beim
+        Kuppeln und Trennen erhalten.
       </p>
     </Section>
   );

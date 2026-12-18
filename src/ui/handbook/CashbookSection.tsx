@@ -2,7 +2,6 @@ import {
   COAL_PRICE,
   FREIGHT_TARIFF,
   MISSED_STOP_PENALTY,
-  START_BALANCE,
   TRAIN_FEE,
   WATER_PRICE,
 } from '../../simulation/prices';
@@ -18,11 +17,10 @@ import { Section } from './Figure';
 function CoalRule() {
   return (
     <li>
-      Kohle kommt von der Zeche Lindenau für {mark(COAL_PRICE.pit, 0)} je t,
-      bezahlt beim Beladen der Wagen. Steht deine eigene Übergabe in Lindenau,
-      lässt du dort unter <b>Kohle kaufen</b> leere, passende Wagen direkt
-      beladen. Die Wagen bringst du selbst zur Bekohlung; erst beim Entladen
-      landet die Kohle im Bansen.
+      Wenn der Nachbar <b>Kohle kaufen</b> anbietet, wähle passende leere Wagen
+      deiner Übergabe. Beim Beladen zahlst du {mark(COAL_PRICE.pit, 0)}
+      je Tonne. Erst nach der Entladung an der Bekohlung steht die Kohle für
+      deine Loks bereit.
     </li>
   );
 }
@@ -56,11 +54,10 @@ function CashbookRules() {
 function PickupNote() {
   return (
     <p>
-      Unter <b>Bestellt</b> kannst du stattdessen{' '}
-      <b>Selbst in Lindenau abholen</b> wählen. Das Fahrzeug steht dann in
-      Lindenau bereit und lässt sich bei der Rückfahrt deiner eigenen Übergabe
-      mitnehmen. Solange es dort noch unbeladen steht, schickt{' '}
-      <b>Doch liefern lassen</b> es zurück in die normale Lieferung.
+      Prüfe unter <b>Bestellt</b>, ob du ein Fahrzeug selbst abholen kannst.
+      Plane es dann für die Rückfahrt deiner Übergabe ein. Solange es noch
+      unbeladen beim Nachbarn steht, kannst du <b>Doch liefern lassen</b>{' '}
+      wählen.
     </p>
   );
 }
@@ -68,13 +65,13 @@ function PickupNote() {
 function PurchaseCatalogNote() {
   return (
     <p>
-      Unter <b>Beschaffung</b> trennen Reiter Loks, Personen- und Gepäckwagen
-      und Güterwagen; die Suche findet Bauart, Kürzel oder Variante über alle
-      Reiter. Ein Klick auf eine Familie zeigt ihre Ausführungen mit Preis,
-      Unterhalt und Kaufknopf. Ein Wappen filtert das Angebot und legt die
-      Verwaltung für den Kauf fest. Der gewählte Reiter bleibt offen, auch wenn
-      die Verwaltung dort keine Bauart anbietet. Unter <b>Alle</b> siehst du
-      alle Verwaltungen. Bei Loks zeigt das Wappen die Herkunft, bei
+      Unter <b>Kasse → Beschaffung</b> trennen Reiter Loks, Personen- und
+      Gepäckwagen und Güterwagen; die Suche findet Bauart, Kürzel oder Variante
+      über alle Reiter. Ein Klick auf eine Familie zeigt ihre Ausführungen mit
+      Preis, Unterhalt und Kaufknopf. Ein Wappen filtert das Angebot und legt
+      die Verwaltung für den Kauf fest. Der gewählte Reiter bleibt offen, auch
+      wenn die Verwaltung dort keine Bauart anbietet. Unter <b>Alle</b> siehst
+      du alle Verwaltungen. Bei Loks zeigt das Wappen die Herkunft, bei
       Verbandswagen kannst du die Verwaltung wählen. Ist der Kauf gesperrt,
       steht der Grund darunter. Ein Klick auf den Namen zeigt Bild und Daten:
       Sitzplätze oder Ladegewicht, Waren im Spiel und bei Loks die Zuglast im
@@ -87,27 +84,24 @@ export function CashbookSection() {
   return (
     <Section title="Kassenbuch und Kosten">
       <p>
-        <b>Kasse</b> in der Kopfzeile zeigt den Kassenbestand und öffnet das
-        Kassenbuch. Du startest mit {mark(START_BALANCE, 0)}. Jede Buchung steht
-        dort mit Zeit, Grund und neuem Bestand.
+        Hat die Kopfzeile eine <b>Kasse</b>, öffnest du dort das Kassenbuch.
+        Jede Buchung zeigt Zeit, Grund und neuen Bestand. Vergleiche die
+        Einnahmen aus Fracht und Zugleistungen mit den laufenden Kosten.
       </p>
       <CashbookRules />
+    </Section>
+  );
+}
+
+export function ProcurementSection() {
+  return (
+    <Section title="Fahrzeuge kaufen und abholen">
       <PurchaseCatalogNote />
       <p>
-        Kaufpreis und Unterhalt je Bauart stehen im Katalog und unter
-        Fahrzeugkosten im Kassenbuch. Unter Beschaffung kaufst du Loks und die
-        dreiachsigen Abteilwagen, die Vierachser CC, ABC4 und AB4, die
-        D-Zugwagen AB4ü, B4ü, BC4ü und C4ü, die Gepäckwagen Pw, Pw3, Pw4 und
-        Pw4ü, den PwPost sowie Güterwagen. Die nächste Übergabe aus Lindenau
-        liefert sie. Den Pwg aus dem Reiter <b>Güterwagen</b> reihst du direkt
-        hinter Lok oder Tender ein. Baumuster, Länge und Achsabstände findest du
-        im Katalog. Eigene Abteil- und Gepäckwagen werden leer geliefert und
-        lassen sich rangieren und kuppeln. Sie ersetzen keine Wagen des
-        fahrplanmäßigen Personenzugs. Eigene Reisezugwagen befördern keine
-        Fahrgäste oder Gepäck. Der PwPost übernimmt Postaufträge. Im
-        fahrplanmäßigen Personenzug fährt der Pw3 direkt hinter der Lok und
-        tauscht am Bahnsteig Gepäck aus. Im D-Zug folgt der Pw4ü hinter der P8;
-        dieser Zug hält am Bahnsteig von Gleis 2.
+        Berücksichtige neben dem Kaufpreis den laufenden Unterhalt. Prüfe vor
+        dem Kauf im Katalog, ob der Wagen zur Fracht passt. Eigene Reisezugwagen
+        kannst du rangieren und kuppeln. Sie übernehmen keine Fahrgäste aus dem
+        Fahrplan.
       </p>
       <PickupNote />
     </Section>

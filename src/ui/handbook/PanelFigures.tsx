@@ -23,9 +23,9 @@ export function RouteSwitchFigures() {
               <span className="route-switch-handle" />
             </span>
             <b className="route-switch-plate route-pair-plate">
-              <span>↑ A · 1</span>
+              <span>↑ Einfahrt</span>
               <span className="route-switch-plate-rule" />
-              <span>↓ Q1 · Westhafen</span>
+              <span>↓ Ausfahrt</span>
             </b>
           </span>
           <p>{text}</p>
@@ -47,11 +47,11 @@ export function LampFigures() {
       {LAMPS.map(([state, text]) => (
         <span key={state} className={`track-lamp is-${state}`}>
           <i aria-hidden="true" />
-          Gl2 · {text}
+          Gleis · {text}
         </span>
       ))}
       <span className="line-block track-lamp is-occupied">
-        <i aria-hidden="true" />⇢ Lindenau <small>2:15</small>
+        <i aria-hidden="true" />⇢ Nachbar <small>2:15</small>
         <span className="line-permission">⇄</span>
       </span>
     </div>

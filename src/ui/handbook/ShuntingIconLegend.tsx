@@ -14,12 +14,12 @@ const ACTIONS: [PointerActionKind, string, string][] = [
   [
     'pullOut',
     'Ausziehen',
-    'Hinter das Rangiersignal bzw. die Rangiergrenze ausziehen.',
+    'Hinter das Rangiersignal oder bis vor Ra 10 ausziehen.',
   ],
   [
     'load',
     'Zum Beladen abstellen',
-    'Die Wagen in die Ladezone stellen und abkuppeln; am Schotterwerk lädt die Lok selbst.',
+    'Die Wagen zum Beladen bereitstellen. Bei einer Verladung unter der Schütte bleibt die Lok angekuppelt.',
   ],
   [
     'unload',
@@ -29,7 +29,7 @@ const ACTIONS: [PointerActionKind, string, string][] = [
   [
     'deslag',
     'Entschlacken',
-    'Die einzelne Lok über der Grube auf Bw-Gleis 4 entschlacken.',
+    'Die einzelne Lok über der Schlackengrube entschlacken.',
   ],
   ['sand', 'Besanden', 'Den Sandbehälter der Lok am Sandturm füllen.'],
   ['water', 'Wasser nehmen', 'Die Lok am Wasserkran versorgen.'],
@@ -37,7 +37,7 @@ const ACTIONS: [PointerActionKind, string, string][] = [
   [
     'repair',
     'Reparieren',
-    '„Rauchkammer warten“ am Ende von Bw-Gleis 4 oder „Reparieren“ im Schuppen.',
+    '„Rauchkammer warten“ am Rauchkammerplatz oder „Reparieren“ im Schuppen.',
   ],
 ];
 
@@ -75,7 +75,8 @@ function LegendIntroduction() {
     <p>
       <Crosshair size={16} aria-hidden="true" /> <b>Auf der Karte wählen</b>{' '}
       aktiviert die Schrittauswahl. Beim Überfahren eines gültigen Ziels zeigt
-      das Symbol, welcher Schritt beim Klick entsteht.
+      das Symbol, welcher Schritt beim Klick entsteht. Die verfügbaren Dienste
+      hängen von der Ausstattung des Bahnhofs ab.
     </p>
   );
 }

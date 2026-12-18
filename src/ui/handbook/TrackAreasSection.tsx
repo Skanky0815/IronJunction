@@ -8,22 +8,22 @@ const AREAS: [TrackAreaKind, string, string][] = [
   [
     'connection',
     'Anschluss',
-    'Ladezonen an Sägewerk, Schotterwerk, Güterschuppen und Kohlenbansen. Wagen ganz hineinstellen, dann be- oder entladen.',
+    'Stelle den Wagen vollständig in die Ladezone seines Auftrags. Prüfe bei mehreren Ladestellen am selben Gleis, wo die Markierung beginnt und endet.',
   ],
   [
     'operation',
     'Ausziehgleise',
-    'Blau markiert den Bereich zum Freifahren von Weichen. Bei Ausziehgleisen mit Rangiersignal richtet ein Klick die Fahrt hinter das Signal ein. In Kleinwalde wählst du den Haltepunkt vor Ra 10 oder vor dem Prellbock selbst.',
+    'Blau markiert den Bereich zum Freifahren von Weichen. Bei Ausziehgleisen mit Rangiersignal richtet ein Klick die Fahrt hinter das Signal ein. Ohne Rangiersignal wählst du den Haltepunkt vor Ra 10 oder dem Prellbock selbst.',
   ],
   [
     'station',
     'Bahnhofsgleise',
-    'Das schmale hellblaue Band markiert die nutzbare Länge zwischen den Weichenbereichen. Wählst du in Kleinwalde das Bahnsteigband als Fahrziel für eine Zugfahrt, hält die Zugspitze an der H-Tafel. Beim Rangieren bestimmst du den Haltepunkt selbst.',
+    'Das schmale hellblaue Band markiert die nutzbare Länge zwischen den Weichenbereichen. Die H-Tafel markiert den Haltepunkt für Zugfahrten am Bahnsteig. Beim Rangieren bestimmst du den Haltepunkt selbst.',
   ],
   [
     'service',
     'Wartung',
-    'Auf Bw-Gleis 4 liegen zwei markierte Halte. Klicke zum Entschlacken auf die Grube und zur Rauchkammerwartung auf Gestell, Lore oder Gleisende beim Wasserturm. Auch beide Schuppenstände nehmen einzelne Loks zur Reparatur an.',
+    'Gibt es ein Bahnbetriebswerk, wähle mit der Lok ohne Wagen den passenden Wartungsplatz. Am Mauszeiger siehst du vor dem Klick, welchen Dienst du dort starten kannst.',
   ],
 ];
 

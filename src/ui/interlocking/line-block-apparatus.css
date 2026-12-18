@@ -1,4 +1,4 @@
-.interlocking-strip .line-block-apparatus {
+:is(.interlocking-strip, .hb-block) .line-block-apparatus {
   display: flex;
   flex: 0 0 auto;
   height: 140px;
@@ -137,7 +137,9 @@
   bottom: 8px;
   color: var(--lever-plate-paper);
 }
-.interlocking-strip .line-block-apparatus .block-apparatus-field {
+:is(.interlocking-strip, .hb-block)
+  .line-block-apparatus
+  .block-apparatus-field {
   grid-template-columns: repeat(5, 78px);
   width: 390px;
 }
@@ -157,7 +159,7 @@
   background: transparent;
   cursor: pointer;
 }
-.form-a-cell:has(.form-a-action) .block-apparatus-plate {
+.form-a-cell:is(:has(.form-a-action), .hb-action) .block-apparatus-plate {
   background: color-mix(
     in srgb,
     var(--railway-gold) 55%,

@@ -57,7 +57,7 @@ function Lage({
   );
 }
 
-function ActualCell({
+export function ActualCell({
   at,
   delay,
 }: {

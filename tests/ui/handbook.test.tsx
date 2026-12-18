@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
+import { kleinwalde } from '../../src/simulation/kleinwalde';
 import { renderShell } from './harness';
 
 function section(book: HTMLElement, title: string) {
@@ -8,6 +9,86 @@ function section(book: HTMLElement, title: string) {
 }
 
 describe('Handbuch', () => {
+  it('öffnet in Kleinwalde den Betrieb und zeigt alle vier Kapitel', () => {
+    renderShell(kleinwalde());
+    fireEvent.click(screen.getByRole('button', { name: 'Handbuch' }));
+    const book = screen.getByRole('dialog', { name: 'Handbuch' });
+    const chapter = (name: string) =>
+      fireEvent.click(within(book).getByRole('tab', { name }));
+
+    expect(
+      within(book)
+        .getAllByRole('tab')
+        .map((tab) => tab.textContent),
+    ).toEqual(['Betrieb', 'Wirtschaft', 'Fahrzeuge', 'Stellwerk']);
+    expect(section(book, 'Karte und Kopfzeile').hasAttribute('open')).toBe(
+      true,
+    );
+    expect(section(book, 'Fahrplan und Zugmeldebuch').textContent).toContain(
+      'Richtzeiten',
+    );
+    expect(section(book, 'Warum fährt der Zug nicht?').textContent).toContain(
+      'Stellwerk → Streckenblock',
+    );
+    expect(book.querySelector('#zugbildung summary')?.textContent).toContain(
+      'Zugbildung',
+    );
+    chapter('Wirtschaft');
+    expect(
+      section(book, 'Transportaufträge und Ladearbeit').textContent,
+    ).toContain('Ladezone');
+    const goods = section(book, 'Warenarten und passende Wagen');
+    expect(goods.querySelectorAll('tbody tr')).toHaveLength(10);
+    expect(
+      within(goods).getByText('Expressgut').closest('tr')?.textContent,
+    ).toContain('G II c 13 (8 t)');
+    expect(
+      within(goods).getByText('Kartoffeln').closest('tr')?.textContent,
+    ).toContain('G A2 (12 t)');
+    chapter('Fahrzeuge');
+    expect(
+      within(book).getByRole('img', { name: 'Seitenansicht: Preußische T 11' }),
+    ).toBeTruthy();
+    expect(book.querySelectorAll('.vehicle-preview')).toHaveLength(3);
+    expect(book.querySelector('#rangierauftraege summary')?.textContent).toBe(
+      'Rangieraufträge',
+    );
+    chapter('Stellwerk');
+    const block = section(book, 'Streckenblock · Vorblocken und Rückblocken');
+    expect(block.querySelectorAll('.line-block-apparatus')).toHaveLength(2);
+    expect(block.querySelectorAll('.block-apparatus-cell')).toHaveLength(10);
+    expect(
+      [...block.querySelectorAll('.hb-action b')].map((el) => el.textContent),
+    ).toEqual(['Vorblocken', 'Rückblocken']);
+    expect(block.querySelector('button')).toBeNull();
+    chapter('Betrieb');
+    expect(section(book, 'Karte und Kopfzeile').hasAttribute('open')).toBe(
+      true,
+    );
+  });
+
+  it('zeigt Verspätung, Lagerhinweise und Kuppelstellen im passenden Kapitel', () => {
+    renderShell();
+    fireEvent.click(screen.getByRole('button', { name: 'Handbuch' }));
+    const book = screen.getByRole('dialog', { name: 'Handbuch' });
+    const timetable = section(book, 'Fahrplan und Zugmeldebuch');
+    expect(timetable.querySelector('.late')?.textContent).toContain('+3 Min.');
+    expect(timetable.querySelector('.log-stamp')?.textContent).toContain(
+      '09:04',
+    );
+    fireEvent.click(within(book).getByRole('tab', { name: 'Wirtschaft' }));
+    const incoming = book.querySelector('.gauge-input')!;
+    fireEvent.focus(incoming);
+    expect(within(book).getByRole('tooltip').textContent).toContain('16 t');
+    fireEvent.blur(incoming);
+    fireEvent.click(within(book).getByRole('tab', { name: 'Fahrzeuge' }));
+    const coupling = section(book, 'Kuppeln und Trennen');
+    expect(coupling.querySelectorAll('.hb-coupling-marks svg')).toHaveLength(2);
+    expect(section(book, 'Lokdienst').querySelectorAll('meter')).toHaveLength(
+      3,
+    );
+  });
+
   it('distinguishes the two outdoor stops and their driver reports', () => {
     renderShell();
     fireEvent.click(screen.getByRole('button', { name: 'Handbuch' }));
@@ -15,7 +96,7 @@ describe('Handbuch', () => {
     fireEvent.click(within(book).getByRole('tab', { name: 'Fahrzeuge' }));
     const service = section(book, 'Lokdienst');
     for (const word of [
-      'W21 gerade',
+      'Schlacke',
       'Entschlacken',
       'Rauchkammer warten',
       'Lore',

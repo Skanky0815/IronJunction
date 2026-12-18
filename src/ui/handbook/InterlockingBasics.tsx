@@ -8,22 +8,28 @@ export function OverviewSection() {
   return (
     <Section title="Ablauf auf einen Blick" open>
       <ol>
-        <li>Öffne das Stellwerk und stelle die Weichen.</li>
+        <li>Prüfe die Freimeldelampen und stelle die Weichen.</li>
         <li>
-          Lege den grünen Fahrstraßenknebel um. Bei „Gleis 3 belegt“ bleibt das
-          Hauptsignal auch mit gezogenem Hebel auf Halt. Nach Räumung kann es
-          selbsttätig Fahrt zeigen. Stelle den Hebel zurück, um die Anforderung
-          zurückzunehmen.
+          Lege den grünen Fahrstraßenknebel um. Bei belegtem Zielgleis bleibt
+          das Hauptsignal auch mit gezogenem Hebel auf Halt. Nach Räumung kann
+          es selbsttätig Fahrt zeigen. Stelle den Hebel zurück, um die
+          Anforderung zurückzunehmen.
         </li>
         <li>
-          Ziehe zum Rangieren das Gleissperrsignal, für eine Zugfahrt danach das
-          Hauptsignal. Bei erlaubter Rangierfahrt darfst du bis zum ersten Wagen
-          im belegten Gleis fahren. Das Hauptsignal bleibt auf Halt.
+          Für eine Zugfahrt ziehst du das Hauptsignal. Steht davor ein
+          Gleissperrsignal, ziehe dieses zuerst. Zum Rangieren genügt dort das
+          Gleissperrsignal. Du darfst bis zum ersten Wagen im Gleis fahren.
         </li>
         <li>Vor Halt wartet die Lok mit vorgemerktem Ziel.</li>
-        <li>Löse nach der Fahrt die Fahrstraße auf.</li>
+        <li>
+          Löse nach der Fahrt die Fahrstraße auf. Beachte bei Fahrten auf die
+          Strecke auch „Vorblocken und Rückblocken“.
+        </li>
       </ol>
-      <p>Im Automatikbetrieb übernimmt das Stellwerk diese Schritte.</p>
+      <p>
+        Im Automatikbetrieb übernimmt das Stellwerk diese Schritte. Handweichen
+        stellst du selbst.
+      </p>
     </Section>
   );
 }
@@ -35,18 +41,17 @@ export function LeverSection() {
       <TurnoutFigures />
       <SwitchEquipmentFigures />
       <p>
-        Weichen sind je Stellwerk ab 1 nummeriert; außerhalb der Hebelbank steht
-        das Stellwerkskürzel dabei. Blaue Weichenhebel stehen zu Spielbeginn
-        rechts oben (+). Diese Grundstellung kann auch in den Abzweig führen.
-        Ein Klick legt den Hebel nach links unten (−), ein weiterer zurück. Rote
-        Hebel bedienen Signale. Im Nahzoom liest du die Kennung von Haupt-,
-        Block- und Vorsignalen vorn am Mast. Sperrsignale tragen „Hs“ mit
-        Gleisnummer oder Ortskürzel. Außerhalb der Hebelbank steht bei „Hs“ das
-        Stellwerkskürzel dabei. Vorsignale heißen „Vors“ mit dem
-        Hauptsignalbuchstaben. Ein Hebel ist verriegelt, solange eine
-        Fahrstraße, ein Flankenschutz oder Fahrzeuge im Weichenbereich die
-        Weiche beanspruchen. Der Hinweis am Hebel nennt den Grund. Bei belegtem
-        Fahrweg zeigen Signalhebel und Fahrstraßenknebel den Halt an.
+        Außerhalb der Hebelbank steht bei ferngestellten Weichen das
+        Stellwerkskürzel dabei. Blaue Weichenhebel stehen zu Spielbeginn rechts
+        oben (+). Diese Grundstellung kann auch in den Abzweig führen. Ein Klick
+        legt den Hebel nach links unten (−), ein weiterer zurück. Rote Hebel
+        bedienen Signale. Im Nahzoom liest du die Kennung von Haupt-, Block- und
+        Vorsignalen vorn am Mast. Sperrsignale tragen „Hs“ mit Gleisnummer oder
+        Ortskürzel. Außerhalb der Hebelbank steht bei „Hs“ das Stellwerkskürzel
+        dabei. Ein Hebel ist verriegelt, solange eine Fahrstraße, ein
+        Flankenschutz oder Fahrzeuge im Weichenbereich die Weiche beanspruchen.
+        Der Hinweis am Hebel nennt den Grund. Bei belegtem Fahrweg zeigen
+        Signalhebel und Fahrstraßenknebel den Halt an.
       </p>
       <p>
         Haupt- und Gleissperrsignal einer Signalstelle sind voneinander
@@ -68,10 +73,9 @@ export function SignalSection() {
       </p>
       <DistantAndGroundFigures />
       <p>
-        Vorsignale kündigen das Hauptsignal an und folgen ihm selbsttätig. Hs O
-        gilt nur für Rangierfahrten zurück in den Bahnhof. Einfahrende Züge aus
-        Lindenau folgen N. Gleissperrsignale vor einem Hauptsignal und an den
-        Gruppenausfahrten stehen am Mast, alle übrigen als Zwerg am Boden.
+        Vorsignale kündigen das Hauptsignal an und folgen ihm selbsttätig.
+        Gleissperrsignale vor einem Hauptsignal und an den Gruppenausfahrten
+        stehen am Mast, alle übrigen als Zwerg am Boden.
       </p>
     </Section>
   );
@@ -82,19 +86,18 @@ export function MarkerSection() {
     <Section title="Gleismarker">
       <MarkerFigures />
       <p>
-        Halttafeln stehen an beiden Bahnsteiggleisen je Fahrtrichtung; dort
-        halten Zugfahrstraßen und die T11. Rangierhalttafeln begrenzen
-        Rangierfahrten: Ra-W steht im Westen vor dem Einfahrsignal A, Ra-O im
-        Osten 100 m hinter Weiche 18. Beide Industrieanschlüsse liegen innerhalb
-        der Rangiergrenze. Die automatische Übergabe holt sich die Freigabe
-        selbst. Zwischen Hs W und Ra-W sowie zwischen Hs O und Ra-O liegt je ein
-        Ausziehgleis, blau als Betriebsbereich markiert. Ein Klick darauf als
-        Rangierfahrt zieht den ganzen Verband knapp hinter das Rangiersignal.
-        Passt er nicht vor die Tafel, bittet die Lok vor dem Anfahren per Funk
-        um Freigabe. Darüber hinaus rangiert ein Verband nur mit FDL-Freigabe:
-        In der Hebelleiste unter „Rangierhalt“ gibst du sie für genau diesen
-        Verband frei. Sie gilt für eine Fahrt über die Tafel und verfällt beim
-        Richtungswechsel; Streckenblock, Belegung und Fahrstraßen gelten weiter.
+        Die H-Tafel zeigt den Haltepunkt für Zugfahrten am Bahnsteig. Ra 10
+        begrenzt Rangierfahrten. Wähle den Haltepunkt vor der Tafel. Bei einem
+        blau markierten Ausziehgleis mit Rangiersignal zieht ein Klick den
+        ganzen Verband hinter das Signal.
+      </p>
+      <p>
+        Passt der Verband nicht vor die Tafel, kann die Lok per Funk eine
+        Freigabe anfordern. Unter „Rangierhalt“ in der Hebelleiste erlaubst du
+        diesem Verband eine Fahrt über die Tafel. Beim Richtungswechsel verfällt
+        die Freigabe. Streckenblock, Belegung und Fahrstraßen gelten weiterhin.
+      </p>
+      <p>
         Der Prellbock mit Haltscheibe beendet jedes Stumpfgleis. Das rot-weiße
         Grenzzeichen steht zwischen zusammenlaufenden Gleisen. Es markiert, bis
         wohin Fahrzeuge stehen dürfen, ohne das Nachbargleis zu behindern. Beim

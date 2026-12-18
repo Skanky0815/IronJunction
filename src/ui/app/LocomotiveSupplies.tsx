@@ -8,7 +8,7 @@ type SupplyGaugeProps = {
   unit: string;
   guideArea?: string;
 };
-function SupplyGauge({
+export function SupplyGauge({
   label,
   value,
   capacity,

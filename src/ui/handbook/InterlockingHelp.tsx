@@ -2,7 +2,7 @@ import { Section } from './Figure';
 
 const MESSAGES: [string, string][] = [
   [
-    'Weichenlage nicht eingestellt: W02 − umlegen',
+    'Weichenlage nicht eingestellt: … − umlegen',
     'Genannte Weichen umlegen, dann erneut sperren.',
   ],
   [
@@ -18,11 +18,11 @@ const MESSAGES: [string, string][] = [
     'Schutzweiche umlegen bzw. Schutzsignal auf Halt lassen.',
   ],
   [
-    'Strecke Lindenau: Gegenzug … unterwegs',
+    'Strecke …: Gegenzug … unterwegs',
     'Warten, bis der Gegenzug angekommen oder eingefahren ist.',
   ],
   [
-    'Strecke Lindenau: erster Abschnitt belegt durch …',
+    'Strecke …: erster Abschnitt belegt durch …',
     'Warten, bis der vorausfahrende Zug den Abschnitt geräumt hat.',
   ],
   [

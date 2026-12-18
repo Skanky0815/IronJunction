@@ -7,7 +7,7 @@ export function TransferFormationSection() {
   return (
     <Section
       id="zugbildung"
-      title="Eigene Übergaben: Zugbildung und Bremser"
+      title="Eigene Übergaben · Zugbildung und Bremser"
       onToggle={(event) => setIllustrated(event.currentTarget.open)}
     >
       <FormationPosition />

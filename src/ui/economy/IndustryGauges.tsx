@@ -24,12 +24,14 @@ const pct = (value: number, total: number) =>
 
 type Segment = { cls: string; style: CSSProperties; tip: string };
 
-function segments(state: GameState, id: IndustryId, x: StoreConfig) {
-  const amount = stockOf(state, id, x),
-    input = x.role === 'input';
-  const extra = input
-    ? inboundTo(state, id, x.commodity)
-    : reservedAt(state, id, x.commodity);
+type GaugeData = {
+  x: Pick<StoreConfig, 'role' | 'capacity' | 'minimum' | 'target'>;
+  amount: number;
+  extra: number;
+};
+
+function segments({ x, amount, extra }: GaugeData) {
+  const input = x.role === 'input';
   const list: Segment[] = [
     {
       cls: 'gauge-fill',
@@ -55,7 +57,7 @@ function segments(state: GameState, id: IndustryId, x: StoreConfig) {
   return [...list, ...markSegment(x)];
 }
 
-function markSegment(x: StoreConfig): Segment[] {
+function markSegment(x: GaugeData['x']): Segment[] {
   const mark = x.role === 'input' ? x.minimum : x.target;
   if (mark <= 0) return [];
   const tip =
@@ -65,12 +67,12 @@ function markSegment(x: StoreConfig): Segment[] {
   return [{ cls: 'gauge-mark', style: { left: pct(mark, x.capacity) }, tip }];
 }
 
-function GaugeBar({ state, id, x }: Props & { x: StoreConfig }) {
+export function GaugeBar(data: GaugeData) {
   const [tip, setTip] = useState<string | null>(null);
   return (
     <div className="bar-hint" onMouseLeave={() => setTip(null)}>
       <div className="gauge-bar">
-        {segments(state, id, x).map((seg) => (
+        {segments(data).map((seg) => (
           <span
             key={seg.cls}
             className={seg.cls}
@@ -92,17 +94,14 @@ function GaugeBar({ state, id, x }: Props & { x: StoreConfig }) {
   );
 }
 
-function stockOf(state: GameState, id: IndustryId, x: StoreConfig) {
-  return industryState(state, id).stores.find(
-    (y) => y.commodity === x.commodity,
-  )!.amount;
-}
-
 export function StoreGauge({ state, id, x }: Props & { x: StoreConfig }) {
   const store = industryState(state, id).stores.find(
     (y) => y.commodity === x.commodity,
   )!;
   const input = x.role === 'input';
+  const extra = input
+    ? inboundTo(state, id, x.commodity)
+    : reservedAt(state, id, x.commodity);
   return (
     <div className="store-gauge" data-role={x.role}>
       <header>
@@ -111,11 +110,11 @@ export function StoreGauge({ state, id, x }: Props & { x: StoreConfig }) {
           {tonnes(store.amount)} / {tonnes(x.capacity)}
         </span>
       </header>
-      <GaugeBar state={state} id={id} x={x} />
+      <GaugeBar amount={store.amount} extra={extra} x={x} />
       <small>
         {input
-          ? `unterwegs ${tonnes(inboundTo(state, id, x.commodity))} · Mindestbestand ${tonnes(x.minimum)}`
-          : `reserviert ${tonnes(reservedAt(state, id, x.commodity))}${x.target > 0 ? ` · Abholung ab ${tonnes(x.target)}` : ''}`}
+          ? `unterwegs ${tonnes(extra)} · Mindestbestand ${tonnes(x.minimum)}`
+          : `reserviert ${tonnes(extra)}${x.target > 0 ? ` · Abholung ab ${tonnes(x.target)}` : ''}`}
       </small>
       <small>
         {input ? 'verbraucht' : 'erzeugt'}{' '}

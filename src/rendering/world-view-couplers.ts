@@ -1,3 +1,4 @@
+import { couplerMark } from './coupler-mark';
 import { eventToWorld, liftedGround } from './camera-transform';
 import { RAIL_LEVEL } from './track-style';
 import { COUPLING_PIN_Z } from './screw-coupling-model';
@@ -15,7 +16,6 @@ import type {
 } from './world-view-types';
 
 export const COUPLER_MIN_SCALE = 2.5;
-const COLORS = { split: 0xb7472a, couple: 0x2f6b3f };
 
 function handleable(s: GameState, c: Consist) {
   return !(
@@ -72,12 +72,11 @@ function paint(
 ) {
   g.clear();
   for (const p of points) {
-    const active = p.key === hovered;
-    const radius = (active ? 7 : 5) / scale;
-    g.circle(p.x, p.y, radius)
-      .fill({ color: 0xf6f1e4, alpha: 0.95 })
-      .stroke({ color: COLORS[p.kind], width: (active ? 3 : 2) / scale });
-    g.circle(p.x, p.y, radius * 0.4).fill(COLORS[p.kind]);
+    const mark = couplerMark(p.kind, p.key === hovered);
+    g.circle(p.x, p.y, mark.radius / scale)
+      .fill(mark.fill)
+      .stroke({ color: mark.color, width: mark.width / scale });
+    g.circle(p.x, p.y, mark.dot / scale).fill(mark.color);
   }
 }
 
