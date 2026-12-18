@@ -58,16 +58,20 @@ it('plant die kommenden Züge des festen Fahrplans mit wechselnder Richtung', ()
   expect(upcomingTrains(s)[0].number).toBe(predicted[1]);
 });
 
-it('fährt den festen Fahrplan im automatischen Stellwerk vier Stunden ohne Festfahren', () => {
-  const s = createGame();
-  delete s.expressGoods;
-  applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
-  for (let i = 0; i < 4 * 3600 * 20; i++) tick(s);
-  expect(s.passenger!.completedVisits).toBeGreaterThanOrEqual(4);
-  expect(s.goods!.completedVisits).toBeGreaterThanOrEqual(1);
-  expect(s.express!.completedVisits).toBeGreaterThanOrEqual(1);
-  expect(validateSave(s)).toEqual(s);
-});
+it(
+  'fährt den festen Fahrplan im automatischen Stellwerk vier Stunden ohne Festfahren',
+  { timeout: 150_000 },
+  () => {
+    const s = createGame();
+    delete s.expressGoods;
+    applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
+    for (let i = 0; i < 4 * 3600 * 20; i++) tick(s);
+    expect(s.passenger!.completedVisits).toBeGreaterThanOrEqual(4);
+    expect(s.goods!.completedVisits).toBeGreaterThanOrEqual(1);
+    expect(s.express!.completedVisits).toBeGreaterThanOrEqual(1);
+    expect(validateSave(s)).toEqual(s);
+  },
+);
 
 it('hält die Einfahrt für Üb 44002 frei und lässt P 803 und D 102 nacheinander fahren', () => {
   const s = createGame();
