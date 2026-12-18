@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import raw from '../../src/rendering/pwpost.params.json';
+import raw from '../../src/rendering/pwpost.params.json' with { type: 'json' };
 import { parseAssetParams } from '../../src/rendering/asset-params-parse';
 import { withAnchorOverrides } from '../../src/rendering/asset-params';
 import { addedParts } from '../../src/rendering/added-parts';

@@ -1,4 +1,4 @@
-import raw from './pwpost.params.json';
+import raw from './pwpost.params.json' with { type: 'json' };
 import { parseAssetParams } from './asset-params-parse';
 import type { VariantParams } from './asset-params';
 

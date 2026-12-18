@@ -1,0 +1,64 @@
+.budget-light {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-2);
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--text-strong);
+}
+.budget-lamps {
+  display: flex;
+  gap: 4px;
+  padding: 4px 6px;
+  background: var(--shadow-ink);
+  border-radius: 9px;
+}
+.budget-lamps i {
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-round);
+  background: var(--border-1);
+}
+.budget-lamps i[data-on='true'][data-lamp='ok'] {
+  background: var(--green-bright);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--green-bright) 25%, transparent);
+}
+.budget-lamps i[data-on='true'][data-lamp='warn'] {
+  background: var(--lamp-amber);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--lamp-amber) 25%, transparent);
+}
+.budget-lamps i[data-on='true'][data-lamp='over'] {
+  background: var(--rust-400);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--rust-400) 25%, transparent);
+}
+.budget-bar {
+  display: flex;
+  width: 100px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--surface-5);
+}
+.budget-bar > span {
+  background: var(--green-600);
+}
+.budget-bar > .budget-bar-added {
+  background: var(--gold-500);
+}
+.budget-light[data-level='over'] .budget-bar > span {
+  background: var(--rust-400);
+}
+.budget-numbers {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.budget-added {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.budget-added b {
+  color: var(--gold-800);
+}

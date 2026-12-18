@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite';
+import { assetEditorService } from './src/review/asset-editor/editor-service';
 const env = (globalThis as { process?: { env: Record<string, string> } })
   .process?.env;
 const e2e = env?.E2E_BUILD === '1';
@@ -23,7 +24,7 @@ const withoutTestLevels = (): Plugin[] =>
         },
       ];
 export default defineConfig(({ command }) => ({
-  plugins: [react(), ...withoutTestLevels()],
+  plugins: [react(), assetEditorService(), ...withoutTestLevels()],
   worker: { plugins: withoutTestLevels },
   define: {
     'import.meta.env.VITE_ASSET_REVIEW': JSON.stringify(e2e),
@@ -39,6 +40,7 @@ export default defineConfig(({ command }) => ({
         datenschutz: 'datenschutz.html',
         review: 'water-crane-review.html',
         lab: 'asset-lab.html',
+        editor: 'asset-editor.html',
       },
       preserveEntrySignatures: false,
       output: {

@@ -75,7 +75,7 @@ Diese Datei enthält nur Arbeitsregeln, die für jede Änderung gelten. Sie wird
 - Objektdefinitionen liefern Bauart/Variante, metrischen Maßstab, Anker/Bauteile und die passende Darstellung. Neue Einträge erweitern den Katalog; die Arbeitsfläche und ihre Auswahl-, Platzierungs- und Ansichtsbedienung bleiben gemeinsam.
 - Visuell prüfen: Größe zum Gleis, Anker/Höhen, Verdeckung, Drehung/Spiegelung, beide Fahrzeugausrichtungen sowie relevante Varianten und Animationszustände. Bei Lok/Tender teilen sich Spiel und Testseite dieselben Bauteil- und Füllankerdefinitionen. Keine dauerhaft auseinanderlaufenden Vorschaukopien.
 - Grafikprüfungen im Testgleis ergänzen die regulären Checks. Relevante Transformations-, Richtungs-, Kurven-, Anschluss- und Zustandsinvarianten in Vitest und die tatsächliche Bedienung/Verdrahtung in Playwright absichern; Sichtprüfung vor Abschluss durchführen und Grenzen dokumentieren. Keine langen Fahrten für Browserprüfungen abwarten.
-- Entwürfe und Vorschauzustände verändern keine Spielstände oder Betriebsfreigaben. Der geplante Änderungsbericht des Ankereditors ist ein bewusster Export zur anschließenden Prüfung/Übernahme, kein automatisches Schreiben ins Spiel oder Repository.
+- Entwürfe und Vorschauzustände verändern keine Spielstände oder Betriebsfreigaben. Bauteilmaße und Anker schreibt nur der Asset-Editor über „Lokal speichern“ im Dev-Server in die Parameterdatei, ohne Commit; die Änderung wird im git diff geprüft. Automatisches Schreiben ins Spiel oder Repository bleibt ausgeschlossen.
 
 ## Abnahme und Veröffentlichung von Grafikänderungen
 
