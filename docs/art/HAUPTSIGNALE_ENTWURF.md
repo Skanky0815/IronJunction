@@ -14,7 +14,7 @@ Mastoberkante etwa 8,92 m, Flügelpivots 8,6/6,65 m, Flügellänge etwa 2,05 m. 
 
 Alle Teile werden mit derselben orthografischen Projektion wie Wasserkran und Sperrsignale dargestellt. Beide Richtungen drehen dasselbe Modell, Beschriftung bleibt lesbar. Die Flügel drehen in ihrer tatsächlichen senkrechten Ebene; im Entwurf ist auch eine kleine gedämpfte Endbewegung sichtbar. Das sind Vorschauzustände, keine neuen Betriebsregeln.
 
-Hauptsignale verwenden die gemeinsame Signalaufstellung (`docs/MODULAR_GRAPHICS.md`). Karte, Inspektor, Auswahlpunkt und Hervorhebung teilen diese Platzierung. Eine geänderte Ausrichtung ersetzt auch eine bereits zwischengespeicherte Signalgrafik. Die Handbuchbilder bleiben reine Frontansichten. Der waagerechte oder angehobene Flügel liegt von vorn gesehen rechts und damit auf der Gleisaußenseite; Laternen und Farbblenden gehören zum selben Modell. Bkw1 und V auf der umgekehrt angelegten Weststrecke erscheinen wie A, Bkw2 wie N. Gegenüberliegende Paare stehen grafisch 3 m auseinander, das vordere Signal verdeckt das hintere.
+Hauptsignale verwenden die gemeinsame Signalaufstellung (`docs/MODULAR_GRAPHICS.md`). Karte und Hervorhebung teilen diese Platzierung. Eine geänderte Ausrichtung ersetzt auch eine bereits zwischengespeicherte Signalgrafik. Die Handbuchbilder bleiben reine Frontansichten. Der waagerechte oder angehobene Flügel liegt von vorn gesehen rechts und damit auf der Gleisaußenseite; Laternen und Farbblenden gehören zum selben Modell. Bkw1 und V auf der umgekehrt angelegten Weststrecke erscheinen wie A, Bkw2 wie N. Gegenüberliegende Paare stehen grafisch 3 m auseinander, das vordere Signal verdeckt das hintere.
 
 ## Referenzen und Grenzen
 

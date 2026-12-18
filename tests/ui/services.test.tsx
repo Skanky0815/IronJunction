@@ -161,8 +161,8 @@ describe('Übergabe am Signal N', () => {
     expect(document.querySelector('.vehicle-details')?.textContent).toContain(
       'AUTOMATISCHER STRECKENDIENST',
     );
-    game.select({ kind: 'signal', id: 'N' });
-    click('Signal freigeben');
+    game.select({ kind: 'interlocking', id: 'Fo' });
+    click('Signalhebel N umlegen');
     game.run(2);
     expect(freightLabels[game.latest.state.freight!.phase]).toBe(
       'Übergabezug fährt ein',

@@ -167,14 +167,8 @@ export type WorkerRequest =
 export type WorkerResponse =
   | { type: 'snapshot'; state: GameState; requestId?: number }
   | { type: 'error'; message: string; requestId?: number };
+export type LeverHover = { kind: 'signal' | 'switch'; id: string } | null;
 export type Selection = {
-  kind:
-    | 'vehicle'
-    | 'track'
-    | 'switch'
-    | 'interlocking'
-    | 'crossing'
-    | 'signal'
-    | 'industry';
+  kind: 'vehicle' | 'track' | 'interlocking' | 'crossing' | 'industry';
   id: string;
 } | null;

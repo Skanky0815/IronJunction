@@ -3,12 +3,8 @@ import { MapArea } from './MapArea';
 import { Inspector } from './Inspector';
 
 export function inspectorVisible({ sel }: AppCtx) {
-  const { vehicle, consist, interlocking, signal } = sel;
-  return (
-    !!(vehicle && consist) ||
-    !!(interlocking || signal) ||
-    !!(sel.crossing || sel.sw || sel.edge)
-  );
+  const { vehicle, consist, interlocking, crossing, edge } = sel;
+  return !!((vehicle && consist) || interlocking || crossing || edge);
 }
 
 export function Workspace({ ctx }: { ctx: AppCtx }) {

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openSwitch, openTestLevel, pauseGame } from './helpers';
+import { openTestLevel, pauseGame } from './helpers';
 import { level } from '../../src/test-levels/levels/e2e-testgleis';
 
 function frames(page: import('@playwright/test').Page) {
@@ -18,10 +18,10 @@ test('the map draws only on change and at most once per second while idle', asyn
   const idleStart = await frames(page);
   await page.waitForTimeout(3000);
   expect((await frames(page)) - idleStart).toBeLessThanOrEqual(4);
-  await openSwitch(page, 'W1');
+  await page.keyboard.press('b');
   const before = await frames(page);
   await page
-    .getByRole('button', { name: 'Weiche umstellen', exact: true })
+    .getByRole('button', { name: 'Hebel Tw · 1 umlegen', exact: true })
     .click();
   await expect
     .poll(() => frames(page), { timeout: 2000, intervals: [20] })

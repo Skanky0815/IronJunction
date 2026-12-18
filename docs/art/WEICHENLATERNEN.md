@@ -1,6 +1,6 @@
 # Weichenlaternen im Testgleis
 
-Die gemeinsame Vorschau `/asset-lab.html?setup=switch-lanterns` zeigt Links- und Rechtsweichenlaternen in Grund- und Abzweigstellung sowie die Rückansicht beim Abzweig. Das Stellwerk dient daneben als Material- und Maßstabsreferenz. Karte, Inspektor, Testgleis und frontale Handbuchbilder verwenden dieselben Bauteile. Der Baukasten ändert keine Weichenstellung oder Betriebsfreigabe.
+Die gemeinsame Vorschau `/asset-lab.html?setup=switch-lanterns` zeigt Links- und Rechtsweichenlaternen in Grund- und Abzweigstellung sowie die Rückansicht beim Abzweig. Das Stellwerk dient daneben als Material- und Maßstabsreferenz. Karte, Testgleis und frontale Handbuchbilder verwenden dieselben Bauteile. Der Baukasten ändert keine Weichenstellung oder Betriebsfreigabe.
 
 ## Konstruktion und Bewegung
 

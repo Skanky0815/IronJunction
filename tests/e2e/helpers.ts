@@ -1,8 +1,3 @@
-import type { Network } from '../../src/shared/types';
-import { createWorld } from '../../src/simulation/world';
-import { testgleisState } from '../../src/test-levels/levels/e2e-testgleis';
-import { signalName } from '../../src/shared/signal-labels';
-import { switchLabel } from '../../src/shared/switch-labels';
 import { setViewAngle } from '../../src/rendering/modular/assembly';
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
@@ -185,56 +180,6 @@ export async function dispatch(page: Page, x: number, y: number) {
     exact: true,
   });
   if (await resume.isVisible()) await resume.click();
-}
-
-function equipmentName(
-  network: Network,
-  kind: 'signal' | 'switch',
-  id: string,
-) {
-  return kind === 'signal' ? signalName(network, id) : switchLabel(network, id);
-}
-
-async function openEquipment(
-  page: Page,
-  kind: 'signal' | 'switch',
-  id: string,
-) {
-  const network = await page
-    .getByTestId('world-map')
-    .getAttribute('data-test-level');
-  const n =
-    network === 'e2e-testgleis'
-      ? testgleisState().network
-      : createWorld().network;
-  const name = equipmentName(n, kind, id);
-  await page.keyboard.press('b');
-  const lever = page.getByRole('button', {
-    name: `${kind === 'signal' ? 'Signalhebel' : 'Hebel'} ${name} umlegen`,
-    exact: true,
-  });
-  const boxes = page
-    .getByRole('navigation', { name: 'Örtliche Stellwerke' })
-    .getByRole('button');
-  for (let i = 0; !(await lever.isVisible()) && i < (await boxes.count()); i++)
-    await boxes.nth(i).click();
-  await lever.locator('..').click({ button: 'right' });
-}
-
-export async function openSwitch(page: Page, id: string) {
-  await openEquipment(page, 'switch', id);
-}
-
-export async function openSwitchW01(page: Page) {
-  await openSwitch(page, 'W01');
-}
-
-export async function openSignal(page: Page, id: string) {
-  await openEquipment(page, 'signal', id);
-}
-
-export async function openSignalA(page: Page) {
-  await openSignal(page, 'A');
 }
 
 export async function selectVehicle(

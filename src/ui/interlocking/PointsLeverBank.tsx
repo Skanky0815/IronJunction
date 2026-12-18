@@ -1,14 +1,18 @@
 import { switchLabel, switchNumber } from '../../shared/switch-labels';
 import { MechanicalLeverGraphic } from '../MechanicalLeverGraphic';
-import type { Command, GameState, Selection, Switch } from '../../shared/types';
-import { hoverHandlers, inspectionHandlers } from './hover';
+import type {
+  Command,
+  GameState,
+  LeverHover,
+  Switch,
+} from '../../shared/types';
+import { hoverHandlers } from './hover';
 import { switchLockReason } from '../../simulation/signalling';
 
 type LeverProps = {
   state: GameState;
   command: (command: Command) => void;
-  onHover: (selection: Selection) => void;
-  select: (selection: Selection) => void;
+  onHover: (selection: LeverHover) => void;
 };
 
 function PointsLever(props: LeverProps & { sw: Switch }) {
@@ -42,7 +46,6 @@ function PointsLeverSlot(props: LeverProps & { sw: Switch }) {
   const { onHover, sw } = props;
   return (
     <div
-      {...inspectionHandlers(() => props.select({ kind: 'switch', id: sw.id }))}
       {...hoverHandlers(
         () => onHover({ kind: 'switch', id: sw.id }),
         () => onHover(null),

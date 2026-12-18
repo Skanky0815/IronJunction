@@ -11,6 +11,7 @@ import type {
   Network,
   Point,
   Selection,
+  LeverHover,
 } from '../shared/types';
 import type { SignalDrawing } from './signals';
 
@@ -32,7 +33,7 @@ export type WorldViewProps = {
   state: GameState;
   capture?: boolean;
   selection: Selection;
-  hoveredLever: Selection;
+  hoveredLever: LeverHover;
   hoveredRoute: RouteOption | null;
   hoveredBlock: string | null;
   showRoutes: boolean;

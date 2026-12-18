@@ -62,7 +62,8 @@ describe('Hebelbank', () => {
       w01.querySelector('.mechanical-lever-art')?.getAttribute('data-reversed'),
     ).toBe('true');
     click('Fahrstraße ab A sperren');
-    expect(prepared()).toContain('A4');
+    expect(prepared()).toContain('A · Halt');
+    expect(prepared()).toContain('Gleis 4 belegt');
     expect(button('Hebel Fw · 4 umlegen').disabled).toBe(true);
     expect(button('Hebel Fw · 4 umlegen').title).toMatch(/Fahrstraße V-A/);
     click('Vorbereitete Fahrstraße V-A auflösen');
@@ -188,25 +189,12 @@ describe('Fahrstraßen und Signale', () => {
     expect(button('Hebel Fw · 1 umlegen').disabled).toBe(true);
     click('Vorbereitete Fahrstraße V-A auflösen');
     expect(button('Hebel Fw · 1 umlegen').disabled).toBe(false);
-    for (const [id, heading, text] of [
-      ['P', 'Gruppenausfahrsignal P', 'nach Osten'],
-      ['Q', 'Gruppenausfahrsignal Q', 'nach Westen'],
-      ['P2', 'Formhauptsignal P2', 'Ausfahrt'],
-      ['Q2', 'Formhauptsignal Q2', 'Ausfahrt'],
-    ]) {
-      game.select({ kind: 'signal', id });
-      expect(screen.getByRole('heading', { name: heading })).toBeTruthy();
-      expect(document.querySelector('.signal-panel')?.textContent).toContain(
-        text,
-      );
-    }
-    game.select({ kind: 'signal', id: 'P' });
-    expect(document.querySelector('.signal-panel')?.textContent).toContain(
-      'Übergabe I, II und III',
-    );
-    expect(
-      document.querySelector('.signal-preview')?.getAttribute('data-aspect'),
-    ).toBe('halt');
+    for (const id of ['Q', 'Q2'])
+      expect(button('Signalhebel ' + id + ' umlegen').disabled).toBe(true);
+    click('Fo Falkenried Ost');
+    for (const id of ['P', 'P2'])
+      expect(button('Signalhebel ' + id + ' umlegen').disabled).toBe(true);
+    expect(game.latest.state.preparedRoutes).toHaveLength(0);
   });
 
   it('keeps A at stop until its route is reserved and locks it while clear', () => {
@@ -214,14 +202,9 @@ describe('Fahrstraßen und Signale', () => {
     t3BeforeA(state);
     const game = renderShell(state);
     game.send({ type: 'interlockingMode', mode: 'automatic' });
-    game.select({ kind: 'signal', id: 'A' });
-    expect(
-      screen.getByRole('heading', { name: 'Formhauptsignal A' }),
-    ).toBeTruthy();
-    expect(document.querySelector('.historic-signal')?.textContent).toContain(
-      '7 · Halt',
-    );
-    click('Signal sperren');
+    game.select({ kind: 'interlocking', id: 'Fw' });
+    expect(signalAspect(game.latest.state, 'A')).toBe('halt');
+    click('Signalhebel A umlegen');
     game.send({ type: 'movementMode', consistId: 'c1', mode: 'train' });
     game.send({
       type: 'driveTo',
@@ -234,13 +217,11 @@ describe('Fahrstraßen und Signale', () => {
       true,
     );
     expect(screen.queryByTestId('reservation-status')).toBeNull();
-    game.select({ kind: 'signal', id: 'A' });
-    click('Signal freigeben');
+    game.select({ kind: 'interlocking', id: 'Fw' });
+    click('Signalhebel A umlegen');
     game.run(1);
-    expect(document.querySelector('.historic-signal')?.textContent).toContain(
-      '8a · Fahrt frei',
-    );
-    expect(button('Signal sperren').disabled).toBe(true);
+    expect(signalAspect(game.latest.state, 'A')).toBe('proceed');
+    expect(button('Signalhebel A umlegen').disabled).toBe(true);
   });
 
   it('prepares a route without an order and hands it to a later trip', () => {
@@ -424,24 +405,20 @@ it('sichert SpO einmal für die Abholung von G 11190 und lässt N auf Halt', () 
   ).toContain(wagon.id);
 });
 
-it('opens inspectors from a lever without changing the addressed equipment', () => {
+it('bleibt bei Rechtsklick und Alt+Enter auf Weichen- und Signalhebeln im Stellwerk', () => {
   const game = openInterlocking();
-  const before = game.latest.state.network.switches.find(
-    (sw) => sw.id === 'W01',
-  )!.active;
-  fireEvent.contextMenu(button('Hebel Fw · 1 umlegen'));
-  expect(screen.getByRole('heading', { name: 'Weiche Fw · 1' })).toBeTruthy();
-  expect(
-    game.latest.state.network.switches.find((sw) => sw.id === 'W01')!.active,
-  ).toBe(before);
-  click('2Stellwerk Fw');
-  fireEvent.keyDown(button('Signalhebel Fw · Hs W umlegen'), {
-    key: 'Enter',
-    altKey: true,
-  });
-  expect(
-    screen.getByRole('heading', { name: 'Gleissperrsignal Hs W' }),
-  ).toBeTruthy();
+  const before = game.commands.length;
+  for (const name of [
+    'Hebel Fw · 1 umlegen',
+    'Signalhebel Fw · Hs W umlegen',
+  ]) {
+    fireEvent.contextMenu(button(name));
+    fireEvent.keyDown(button(name), { key: 'Enter', altKey: true });
+    expect(
+      screen.getByRole('heading', { name: 'Falkenried West' }),
+    ).toBeTruthy();
+    expect(game.commands).toHaveLength(before);
+  }
 });
 
 it.each(['Strecke', 'Bahnhof'])(
@@ -500,3 +477,47 @@ it.each(['Strecke', 'Bahnhof'])(
     expect(game.latest.state.preparedRoutes).toHaveLength(0);
   },
 );
+
+function entryFromN(occupied: boolean) {
+  const s = createWorld();
+  if (!occupied)
+    s.consists = s.consists.filter((c) => c.path.at(-1)?.edgeId !== 'g2');
+  const game = renderShell(s);
+  click('2Stellwerk Fw');
+  click('Fo Falkenried Ost');
+  click('Hebel Fo · 6 umlegen');
+  click('Hebel Fo · 9 umlegen');
+  click('Fahrstraße ab N sperren');
+  return game;
+}
+
+it('erklärt den Halt von N bei belegtem Gleis 3 auch nach der Fahrtanforderung', () => {
+  const game = entryFromN(true);
+  const reason = 'Gleis 3 belegt · Signal N bleibt auf Halt';
+  const lever = button('Signalhebel N umlegen');
+  expect(prepared()).toContain('Gleis 3 belegt');
+  expect(lever.title).toContain(reason);
+  fireEvent.click(lever);
+  expect(signalAspect(game.latest.state, 'N')).toBe('halt');
+  expect(prepared()).toContain('N · Halt');
+  expect(button('N eingerastet').title).toContain(reason);
+  expect(game.latest.state.events.at(-1)?.message).toContain(reason);
+  const status = screen.getByRole('status', { name: reason });
+  expect(status.textContent).toContain('Gleis 3 belegt');
+  expect(lever.title).toContain('Anforderung zurücknehmen');
+  fireEvent.click(lever);
+  expect(lever.getAttribute('aria-pressed')).toBe('false');
+  expect(status.isConnected).toBe(true);
+  expect(signalAspect(game.latest.state, 'N')).toBe('halt');
+});
+
+it('gibt N bei freiem Gleis 3 nach dem Ziehen des Hebels frei', () => {
+  const game = entryFromN(false);
+  expect(prepared()).not.toContain('belegt');
+  expect(
+    screen.queryByRole('status', { name: /Signal N bleibt auf Halt/ }),
+  ).toBeNull();
+  expect(signalAspect(game.latest.state, 'N')).toBe('halt');
+  click('Signalhebel N umlegen');
+  expect(signalAspect(game.latest.state, 'N')).not.toBe('halt');
+});

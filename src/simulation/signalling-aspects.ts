@@ -83,7 +83,7 @@ function routeBeforeSignal(s: GameState, id: string) {
   );
 }
 
-function heldForOccupiedBlock(
+function occupiedTrainBlock(
   s: GameState,
   signal: Signal,
   route: RouteReservation,
@@ -92,8 +92,19 @@ function heldForOccupiedBlock(
     signal.kind === 'semaphore' &&
     route.mode === 'train' &&
     s.preparedRoutes.some((p) => p.reservation === route) &&
-    !!trainRouteObstruction(s, route)
+    trainRouteObstruction(s, route)
   );
+}
+
+export function signalOccupancy(s: GameState, id: string) {
+  const signal = s.network.signals.find((sig) => sig.id === id);
+  if (signal?.kind !== 'semaphore' || signal.blockPost) return null;
+  const route = routeBeforeSignal(s, id);
+  const block = route && occupiedTrainBlock(s, signal, route);
+  if (!block) return null;
+  const track = block.name.match(/^Gleis \d+(?= · |$)/)?.[0];
+  const reason = `${track ?? block.name} belegt · Signal ${id} bleibt auf Halt`;
+  return { reason, track };
 }
 
 function routeAspect(
@@ -129,7 +140,7 @@ function slotRouteAspect(s: GameState, signal: Signal): SignalAspect {
 function ownAspect(s: GameState, signal: Signal): SignalAspect {
   if (!signal.enabled) return 'halt';
   const route = routeBeforeSignal(s, signal.id);
-  if (route && heldForOccupiedBlock(s, signal, route)) return 'halt';
+  if (route && occupiedTrainBlock(s, signal, route)) return 'halt';
   if (route) return routeAspect(s, signal, route);
   if (signal.kind === 'semaphore') return slotRouteAspect(s, signal);
   return preparedTrainRouteReleasesGround(s, signal.id) ? 'proceed' : 'halt';

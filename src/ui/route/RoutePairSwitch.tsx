@@ -158,6 +158,7 @@ function held(choice?: Choice) {
 
 export function RoutePairSwitch(props: Props) {
   const [forward, backward] = choices(props);
+  const plate = { network: props.state.network, forward, backward };
   const position = held(forward)
     ? 'forward'
     : held(backward)
@@ -175,10 +176,7 @@ export function RoutePairSwitch(props: Props) {
         }
       >
         <SwitchHandle props={props} forward={forward} backward={backward} />
-        <RoutePairPlate
-          network={props.state.network}
-          pair={{ forward: forward.route, backward: backward?.route }}
-        />
+        <RoutePairPlate {...plate} />
         {props.pair.forward.path.some((leg) => leg.edgeId === 'ekwSlip') && (
           <em className="route-switch-via">über EKW</em>
         )}

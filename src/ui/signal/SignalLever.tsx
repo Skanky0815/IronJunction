@@ -1,6 +1,12 @@
+import { signalOccupancy } from '../../simulation/signalling-aspects';
 import { signalDesignation, signalName } from '../../shared/signal-labels';
 import { MechanicalLeverGraphic } from '../MechanicalLeverGraphic';
-import type { Command, GameState, Selection, Signal } from '../../shared/types';
+import type {
+  Command,
+  GameState,
+  LeverHover,
+  Signal,
+} from '../../shared/types';
 import {
   signalFlankReason,
   signalLocked,
@@ -8,14 +14,12 @@ import {
 } from '../../simulation/signalling';
 import { blockPostState } from '../../simulation/block-signals';
 import { slotLockReason } from '../../simulation/signal-slots';
-import { hoverHandlers, inspectionHandlers } from '../interlocking/hover';
+import { hoverHandlers } from '../interlocking/hover';
 
 export type SignalLeverProps = {
-  onHover?: (selection: Selection) => void;
-  compact: boolean;
+  onHover?: (selection: LeverHover) => void;
   state: GameState;
   command: (c: Command) => void;
-  select: (s: Selection) => void;
 };
 
 type LeverState = {
@@ -25,6 +29,7 @@ type LeverState = {
   pulled: boolean;
   flank: string | null;
   slot: string | null;
+  hold: ReturnType<typeof signalOccupancy>;
 };
 
 function leverState(state: GameState, signal: Signal): LeverState {
@@ -36,6 +41,7 @@ function leverState(state: GameState, signal: Signal): LeverState {
     locked: signalLocked(state, signal.id),
     pulled: signal.enabled && hasRoute,
     flank: signalFlankReason(state, signal.id),
+    hold: hasRoute ? signalOccupancy(state, signal.id) : null,
     slot: block ? null : slotLockReason(state, signal, !signal.enabled),
   };
 }
@@ -46,6 +52,13 @@ function leverTitle(signal: Signal, s: LeverState) {
   if (s.flank) return s.flank;
   if (s.missing) return 'Zuerst Fahrstraße sperren';
   if (s.locked) return 'Durch Fahrstraße verriegelt';
+  if (s.hold)
+    return (
+      s.hold.reason +
+      ' · ' +
+      (s.slot ??
+        (signal.enabled ? 'Anforderung zurücknehmen' : 'Fahrt anfordern'))
+    );
   if (s.slot) return s.slot;
   return signal.enabled
     ? 'Halt anfordern'
@@ -64,8 +77,8 @@ function leverDisabled(signal: Signal, s: LeverState) {
 
 type ButtonProps = SignalLeverProps & { signal: Signal };
 
-function SignalLeverButton({ state, signal, command }: ButtonProps) {
-  const s = leverState(state, signal);
+function SignalLeverButton(props: ButtonProps & { lever: LeverState }) {
+  const { state, signal, command, lever: s } = props;
   return (
     <button
       className={`mechanical-lever signal-lever ${s.pulled ? 'reversed' : ''}`}
@@ -73,6 +86,7 @@ function SignalLeverButton({ state, signal, command }: ButtonProps) {
       data-guide={`signal-${signal.id}`}
       aria-label={`Signalhebel ${signalName(state.network, signal.id)} umlegen`}
       aria-pressed={s.pulled}
+      aria-description={s.hold?.reason}
       title={leverTitle(signal, s)}
       onClick={() =>
         command({
@@ -93,17 +107,27 @@ function SignalLeverButton({ state, signal, command }: ButtonProps) {
 
 export function SignalLever(props: SignalLeverProps & { signal: Signal }) {
   const { signal, onHover } = props;
+  const lever = leverState(props.state, signal);
+  const hold = lever.hold;
   return (
     <div
-      {...inspectionHandlers(() =>
-        props.select({ kind: 'signal', id: signal.id }),
-      )}
       {...hoverHandlers(
         () => onHover?.({ kind: 'signal', id: signal.id }),
         () => onHover?.(null),
       )}
     >
-      <SignalLeverButton {...props} />
+      <SignalLeverButton {...props} lever={lever} />
+      {hold && (
+        <span
+          className="signal-occupancy"
+          role="status"
+          title={hold.reason}
+          aria-label={hold.reason}
+        >
+          <strong>Halt</strong>
+          {hold.track ?? 'Block'} belegt
+        </span>
+      )}
     </div>
   );
 }

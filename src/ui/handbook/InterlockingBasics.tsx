@@ -8,29 +8,22 @@ export function OverviewSection() {
   return (
     <Section title="Ablauf auf einen Blick" open>
       <ol>
-        <li>Stellwerk öffnen (Fw, oder Fo) und Weichen stellen.</li>
+        <li>Öffne das Stellwerk und stelle die Weichen.</li>
         <li>
-          Grünen Fahrstraßenknebel umlegen, um den Fahrweg zu sperren. Beide
-          Signale bleiben auf Halt.
+          Lege den grünen Fahrstraßenknebel um. Bei „Gleis 3 belegt“ bleibt das
+          Hauptsignal auch mit gezogenem Hebel auf Halt. Nach Räumung kann es
+          selbsttätig Fahrt zeigen. Stelle den Hebel zurück, um die Anforderung
+          zurückzunehmen.
         </li>
         <li>
-          Zum Rangieren das Gleissperrsignal ziehen, für eine Zugfahrt danach
-          das Hauptsignal. Bei <b>RANGIEREN</b> ist das Zielgleis belegt. Du
-          kannst bis zum ersten Wagen fahren, das Hauptsignal bleibt auf Halt.
+          Ziehe zum Rangieren das Gleissperrsignal, für eine Zugfahrt danach das
+          Hauptsignal. Bei erlaubter Rangierfahrt darfst du bis zum ersten Wagen
+          im belegten Gleis fahren. Das Hauptsignal bleibt auf Halt.
         </li>
-        <li>
-          Lok fährt selbstständig; vor Halt zeigenden Signalen wartet sie mit
-          vorgemerktem Ziel.
-        </li>
-        <li>
-          Danach Fahrstraße auflösen; im Automatikmodus geschieht das selbst.
-        </li>
+        <li>Vor Halt wartet die Lok mit vorgemerktem Ziel.</li>
+        <li>Löse nach der Fahrt die Fahrstraße auf.</li>
       </ol>
-      <p>
-        Im Automatikmodus stellt das Stellwerk Weichen und Fahrstraßen für jeden
-        Fahrauftrag selbst; im manuellen Modus bedienst du Weichen- und
-        Signalhebel selbst.
-      </p>
+      <p>Im Automatikbetrieb übernimmt das Stellwerk diese Schritte.</p>
     </Section>
   );
 }
@@ -52,8 +45,8 @@ export function LeverSection() {
         Stellwerkskürzel dabei. Vorsignale heißen „Vors“ mit dem
         Hauptsignalbuchstaben. Ein Hebel ist verriegelt, solange eine
         Fahrstraße, ein Flankenschutz oder Fahrzeuge im Weichenbereich die
-        Weiche beanspruchen; der Tooltip nennt den Grund. Rechtsklick oder
-        Alt+Enter am Hebel öffnet den Inspektor.
+        Weiche beanspruchen. Der Hinweis am Hebel nennt den Grund. Bei belegtem
+        Fahrweg zeigen Signalhebel und Fahrstraßenknebel den Halt an.
       </p>
       <p>
         Haupt- und Gleissperrsignal einer Signalstelle sind voneinander

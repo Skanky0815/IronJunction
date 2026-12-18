@@ -1,26 +1,30 @@
 import type { Network } from '../../shared/types';
-import type { RoutePair } from './route-pairs';
+import type { RouteSwitchModel } from './route-switch-model';
 import { routeDestinationLabel } from './RouteSwitchPlate';
 import { routeStart, type CatalogRoute } from './route-switch-model';
 
-function DirectionLabel({
-  network,
-  route,
-  arrow,
-}: {
-  network: Network;
-  route?: CatalogRoute;
-  arrow: string;
-}) {
+type Direction = { route: CatalogRoute; model: RouteSwitchModel };
+
+type LabelProps = { network: Network; choice?: Direction; arrow: string };
+
+function DirectionLabel({ network, choice, arrow }: LabelProps) {
+  const route = choice?.route;
+  const hold = choice?.model.hold;
   return (
-    <span className="route-pair-direction">
+    <span
+      className="route-pair-direction"
+      data-held={!!hold}
+      title={hold?.reason}
+    >
       <span aria-hidden="true">{arrow}</span>
       <span>
         {route ? (
           <>
-            {routeStart(network, route)}
+            {hold ? route.signalId + ' · Halt' : routeStart(network, route)}
             <br />
-            {routeDestinationLabel(network, route)}
+            {hold?.track
+              ? hold.track + ' belegt'
+              : routeDestinationLabel(network, route)}
           </>
         ) : (
           '—'
@@ -32,16 +36,18 @@ function DirectionLabel({
 
 export function RoutePairPlate({
   network,
-  pair,
+  forward,
+  backward,
 }: {
   network: Network;
-  pair: RoutePair;
+  forward: Direction;
+  backward?: Direction;
 }) {
   return (
     <b className="route-switch-plate route-pair-plate">
-      <DirectionLabel network={network} route={pair.forward} arrow="↑" />
+      <DirectionLabel network={network} choice={forward} arrow="↑" />
       <span className="route-switch-plate-rule" aria-hidden="true" />
-      <DirectionLabel network={network} route={pair.backward} arrow="↓" />
+      <DirectionLabel network={network} choice={backward} arrow="↓" />
     </b>
   );
 }

@@ -1,5 +1,6 @@
 import { signalName } from '../shared/signal-labels';
 import { switchLabel } from '../shared/switch-labels';
+import { signalOccupancy } from './signalling-aspects';
 import { slotLockReason } from './signal-slots';
 import { blockPostState } from './block-signals';
 import type { GameState, Signal } from '../shared/types';
@@ -84,6 +85,12 @@ export function setSignal(s: GameState, command: CommandOf<'signal'>) {
   )
     throw Error('Zuerst den eingestellten Fahrweg als Fahrstraße sperren.');
   signal.enabled = command.enabled;
+  reportSignalRequest(s, signal);
+}
+
+function reportSignalRequest(s: GameState, signal: Signal) {
+  const hold = signal.enabled && signalOccupancy(s, signal.id);
+  if (hold) return emit(s, hold.reason + '. Fahrt angefordert.');
   emit(
     s,
     `Signal ${signalName(s.network, signal.id)}: ${signal.enabled ? 'Freigabe bei gültiger Fahrstraße angefordert' : 'Halt angefordert'}.`,

@@ -21,7 +21,7 @@ import type { TreeDetail } from '../../rendering/trees/tree-detail-option';
 import type { PauseReason } from './pause-guard';
 import { useHeldShift } from '../keyboard/useHeldShift';
 import { industry } from '../../simulation/industries';
-import type { IndustryId, Selection } from '../../shared/types';
+import type { IndustryId, Selection, LeverHover } from '../../shared/types';
 import type { RouteOption } from '../../simulation/detected-routes';
 
 export type ServiceDialog =
@@ -142,7 +142,7 @@ function useViewOptions() {
 function useHover() {
   const [hoveredRoute, setHoveredRoute] = useState<RouteOption | null>(null),
     [hoveredBlock, setHoveredBlock] = useState<string | null>(null),
-    [hoveredLever, setHoveredLever] = useState<Selection>(null);
+    [hoveredLever, setHoveredLever] = useState<LeverHover>(null);
   return {
     hoveredRoute,
     setHoveredRoute,

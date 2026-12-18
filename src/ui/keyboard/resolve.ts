@@ -5,17 +5,9 @@ import { keysFor } from './bindings';
 
 export function activeContexts(ctx: AppCtx): ShortcutContext[] {
   const kind = ctx.ui.nav.selection?.kind;
-  const selected: ShortcutContext | null =
-    kind === 'vehicle'
-      ? 'vehicle'
-      : kind === 'interlocking'
-        ? 'interlocking'
-        : kind === 'switch'
-          ? 'switch'
-          : kind === 'signal'
-            ? 'signal'
-            : null;
-  return selected ? [selected, 'global'] : ['global'];
+  return kind === 'vehicle' || kind === 'interlocking'
+    ? [kind, 'global']
+    : ['global'];
 }
 
 export function resolveAction(ctx: AppCtx, key: string) {

@@ -1,3 +1,4 @@
+import { signalOccupancy } from '../../simulation/signalling-aspects';
 import { signalDesignation, signalName } from '../../shared/signal-labels';
 import type { Network } from '../../shared/types';
 import { switchLabel } from '../../shared/switch-labels';
@@ -118,6 +119,7 @@ export type RouteSwitchModel = {
   reason: string | null;
   notice: string | null;
   hint: string | null;
+  hold: ReturnType<typeof signalOccupancy>;
   status: string;
 };
 
@@ -147,13 +149,18 @@ export function routeSwitchModel(
       ? admissionConflict(state, current.reservation, current.path)
       : null;
   const hint = notice ? blockedRouteHint(state, route.signalId, notice) : null;
-  const base = { current, existing, active, reason, notice, hint };
+  const hold =
+    existing && !existing.usedBy
+      ? signalOccupancy(state, route.signalId)
+      : null;
+  const base = { current, existing, active, reason, notice, hint, hold };
   return { ...base, status: routeStatus(base, !!route.partnerSignalId) };
 }
 
 function stateText(m: RouteSwitchModel) {
   if (m.existing?.usedBy)
     return `Befahren durch ${m.existing.usedBy}; bleibt gesperrt bis zum Auflösen (klicken)`;
+  if (m.hold) return 'Fahrstraße festgelegt · ' + m.hold.reason;
   if (m.existing) return 'Gesperrt; klicken zum Auflösen';
   if (m.active) return 'Fahrt hat den Fahrweg übernommen';
   return (

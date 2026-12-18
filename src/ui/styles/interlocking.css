@@ -1,15 +1,3 @@
-.switch-diagram {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 17px;
-  background: var(--surface-3);
-  border-radius: var(--radius-md);
-  padding: 28px 10px;
-  margin-bottom: 20px;
-  color: var(--green-500);
-  font-size: var(--fs-base);
-}
 .switch-list button {
   display: flex;
   width: 100%;
@@ -122,30 +110,6 @@
 .mechanical-lever.locked b {
   border-color: var(--sand-400);
 }
-.historic-signal {
-  background: radial-gradient(ellipse, var(--surface-4), var(--surface-2));
-  border: 1px solid var(--surface-5);
-  border-radius: var(--radius-md);
-  margin-bottom: 16px;
-  text-align: center;
-  padding: 12px;
-}
-.signal-preview {
-  width: 100%;
-  height: 175px;
-  display: block;
-}
-.historic-signal > b {
-  font-size: var(--fs-md);
-  font-weight: 500;
-  display: block;
-  line-height: 1.6;
-  color: var(--text-soft);
-  margin-bottom: 10px;
-}
-.signal-panel > .secondary {
-  margin-top: 8px;
-}
 .signal-lever-bank {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -164,21 +128,6 @@
 .signal-lever-bank .mechanical-lever > .mechanical-lever-art {
   width: 48px;
   height: 80px;
-}
-.signal-lever-bank small {
-  font-size: 5px;
-  letter-spacing: 0;
-}
-.signal-details {
-  display: block;
-  width: 100%;
-  font-size: var(--fs-2xs);
-  line-height: 1.6;
-  padding: 6px 2px;
-  color: var(--sand-600);
-}
-.signal-details:hover {
-  background: var(--warm-2);
 }
 .interlocking-strip {
   display: flex;
@@ -286,12 +235,20 @@
   flex: 1 1 auto;
   height: auto;
 }
-.interlocking-strip .signal-details {
-  height: 20px;
-  padding: 2px;
-  font-size: var(--fs-xs);
-  color: var(--green-600);
+.signal-occupancy {
+  width: 54px;
+  text-align: center;
   flex-shrink: 0;
+  padding: 3px 0;
+  font-size: var(--fs-xs);
+  line-height: 1.15;
+  color: var(--rust-800);
+  background: var(--warm-2);
+  border: 1px solid var(--rust-800);
+  border-radius: var(--radius-xs);
+}
+.signal-occupancy strong {
+  display: block;
 }
 .interlocking-strip .mechanical-lever > .mechanical-lever-art,
 .interlocking-strip

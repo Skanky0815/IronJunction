@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openSwitch, openTestLevel } from './helpers';
+import { openTestLevel } from './helpers';
 import { level } from '../../src/test-levels/levels/e2e-testgleis';
 
 test('switch lantern catalogue supports both hands and the quarter-turn preview', async ({
@@ -36,28 +36,20 @@ test('map lanterns follow real switch commands in both positions', async ({
 }) => {
   await openTestLevel(page, level.id);
   const map = page.getByTestId('world-map');
-  await openSwitch(page, 'W1');
+  await page.keyboard.press('b');
   await expect(map).toHaveAttribute(
     'data-switch-lanterns',
     /W1:straight:settled/,
   );
   await page
-    .getByRole('button', { name: 'Weiche umstellen', exact: true })
+    .getByRole('button', { name: 'Hebel Tw · 1 umlegen', exact: true })
     .click();
   await expect(map).toHaveAttribute(
     'data-switch-lanterns',
     /W1:branch:settled/,
   );
-  await expect(
-    page
-      .getByRole('img', {
-        name: 'Weichenlaterne: Signal 13 · Abzweig',
-        exact: true,
-      })
-      .locator('polygon'),
-  ).not.toHaveCount(0);
   await page
-    .getByRole('button', { name: 'Weiche umstellen', exact: true })
+    .getByRole('button', { name: 'Hebel Tw · 1 umlegen', exact: true })
     .click();
   await expect(map).toHaveAttribute(
     'data-switch-lanterns',

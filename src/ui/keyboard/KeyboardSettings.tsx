@@ -70,13 +70,7 @@ function ContextGroup({
   );
 }
 
-const CONTEXTS: ShortcutContext[] = [
-  'global',
-  'vehicle',
-  'interlocking',
-  'switch',
-  'signal',
-];
+const CONTEXTS: ShortcutContext[] = ['global', 'vehicle', 'interlocking'];
 
 function KeyboardIntro() {
   return (

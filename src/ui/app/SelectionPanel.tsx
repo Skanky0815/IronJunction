@@ -1,11 +1,8 @@
 import { InterlockingPanel } from '../InterlockingPanel';
-import { SignalPanel } from '../SignalPanel';
-import { signalPoint } from '../../rendering/signals';
-import type { Interlocking, Signal } from '../../shared/types';
+import type { Interlocking } from '../../shared/types';
 import type { AppCtx } from './derive';
 import { VehicleDetails } from './VehicleDetails';
 import { CrossingPanel } from './CrossingPanel';
-import { SwitchPanel } from './SwitchPanel';
 import { TrackPanel } from './TrackPanel';
 
 function BoxPanel({ ctx, box }: { ctx: AppCtx; box: Interlocking }) {
@@ -25,30 +22,12 @@ function BoxPanel({ ctx, box }: { ctx: AppCtx; box: Interlocking }) {
   );
 }
 
-function SignalSelection({ ctx, signal }: { ctx: AppCtx; signal: Signal }) {
-  return (
-    <SignalPanel
-      state={ctx.state}
-      signal={signal}
-      command={ctx.command}
-      select={ctx.ui.select}
-      focus={() =>
-        ctx.controls.current?.focus(signalPoint(ctx.state.network, signal))
-      }
-    />
-  );
-}
-
 function InfrastructurePanel({ ctx }: { ctx: AppCtx }) {
-  const { interlocking, signal, crossing, sw, edge } = ctx.sel;
+  const { interlocking, crossing, edge } = ctx.sel;
   return interlocking ? (
     <BoxPanel ctx={ctx} box={interlocking} />
-  ) : signal ? (
-    <SignalSelection ctx={ctx} signal={signal} />
   ) : crossing ? (
     <CrossingPanel ctx={ctx} crossing={crossing} />
-  ) : sw ? (
-    <SwitchPanel ctx={ctx} sw={sw} />
   ) : edge ? (
     <TrackPanel ctx={ctx} edge={edge} />
   ) : null;

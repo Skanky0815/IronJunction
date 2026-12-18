@@ -1,6 +1,6 @@
 # Vorsignal – abgenommener Baukasten
 
-Die gemeinsame Dev-Seite `/asset-lab.html?setup=distant-signals` zeigt vier Vorsignale mit aufrechter beziehungsweise waagerecht geklappter Scheibe, jeweils in beiden Fahrtrichtungen. Das vorhandene Stellwerk steht daneben als Material- und Maßstabsreferenz. Auswahl, freie Drehung, Stellung und Zeitregler stammen aus dem gemeinsamen Testgleis. Spiel, Inspektor, Handbuch und die Katalogdefinition „Gleis · Vorsignal“ verwenden dieselben abgenommenen Bauteile. Karte und Inspektor verwenden die Kartenprojektion; die Handbuchbilder zeigen die Bauformen frontal mit kreisrunden Scheiben und waagerecht weggeklappter Scheibenkante.
+Die gemeinsame Dev-Seite `/asset-lab.html?setup=distant-signals` zeigt vier Vorsignale mit aufrechter beziehungsweise waagerecht geklappter Scheibe, jeweils in beiden Fahrtrichtungen. Das vorhandene Stellwerk steht daneben als Material- und Maßstabsreferenz. Auswahl, freie Drehung, Stellung und Zeitregler stammen aus dem gemeinsamen Testgleis. Spiel, Handbuch und die Katalogdefinition „Gleis · Vorsignal“ verwenden dieselben abgenommenen Bauteile. Die Handbuchbilder zeigen die Bauformen frontal mit kreisrunden Scheiben und waagerecht weggeklappter Scheibenkante.
 
 ## Baukasten und Bewegung
 

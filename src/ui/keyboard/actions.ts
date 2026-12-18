@@ -17,8 +17,7 @@ import {
 } from './commands';
 import { JUMP_ACTIONS } from '../jump/jump-actions';
 
-export type ShortcutContext =
-  'global' | 'vehicle' | 'interlocking' | 'switch' | 'signal';
+export type ShortcutContext = 'global' | 'vehicle' | 'interlocking';
 export type ShortcutAction = {
   id: string;
   label: string;
@@ -35,8 +34,6 @@ export const CONTEXT_LABELS: Record<ShortcutContext, string> = {
   global: 'Immer',
   vehicle: 'Lok ausgewählt',
   interlocking: 'Stellwerkleiste geöffnet',
-  switch: 'Weiche ausgewählt',
-  signal: 'Signal ausgewählt',
 };
 
 const ui = (id: string) => () => trigger(id);
@@ -260,34 +257,6 @@ export const ACTIONS: ShortcutAction[] = [
     context: 'interlocking',
     keys: ['X'],
     run: switchInterlocking(1),
-  },
-  {
-    id: 'switch-throw',
-    label: 'Weiche umstellen',
-    context: 'switch',
-    keys: ['U'],
-    run: ui('switch-throw'),
-  },
-  {
-    id: 'switch-focus',
-    label: 'Weiche im Detail',
-    context: 'switch',
-    keys: ['F'],
-    run: ui('switch-focus'),
-  },
-  {
-    id: 'signal-toggle',
-    label: 'Signal stellen (Fahrt / Halt)',
-    context: 'signal',
-    keys: ['G'],
-    run: ui('signal-toggle'),
-  },
-  {
-    id: 'signal-focus',
-    label: 'Signal im Detail',
-    context: 'signal',
-    keys: ['F'],
-    run: ui('signal-focus'),
   },
   ...JUMP_ACTIONS,
 ];

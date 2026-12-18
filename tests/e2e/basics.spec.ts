@@ -6,9 +6,7 @@ import {
   saveCurrent,
   openOptions,
   closeOptions,
-  openSwitchW01,
   openTestLevel,
-  point,
   ready,
   selectVehicle,
   T3,
@@ -25,7 +23,7 @@ const BOARDS = String(
 const SP2O_CLEAR = /Sp2o:ground-signal:mast:[^:,]+:clear:settled/;
 const SP2O_HALT = /Sp2o:ground-signal:mast:[^:,]+:halt:settled/;
 
-test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and speed controls', async ({
+test('smoke: canvas, camera, inspector, rolling stock, turnout control and speed controls', async ({
   page,
 }) => {
   test.slow();
@@ -78,37 +76,19 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout geometry and spee
   await expect(
     page.getByRole('button', { name: '4×', exact: true }),
   ).toHaveClass('active');
-  await openSwitchW01(page);
-  await expect(
-    page.getByRole('heading', { name: 'Weiche Fw · 1' }),
-  ).toBeVisible();
-  await expect(
-    page.getByText('WEICHENGEOMETRIE', { exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByText('Herzstück ab Spitze', { exact: true }),
-  ).toBeVisible();
-  await page
-    .getByRole('button', { name: 'Weiche umstellen', exact: true })
-    .click();
-  await expect(page.locator('.switch-diagram')).toContainText(
-    'Westliche Gleisharfe',
+  await page.keyboard.press('b');
+  const lever = page.getByRole('button', {
+    name: 'Hebel Fw · 1 umlegen',
+    exact: true,
+  });
+  await lever.click();
+  await expect(lever).toHaveAttribute('aria-pressed', 'true');
+  await expect(map).toHaveAttribute(
+    'data-switch-lanterns',
+    /W01:branch:settled/,
   );
-  await page
-    .locator('.switch-list')
-    .getByRole('button')
-    .filter({ hasText: 'Fw · 4' })
-    .click();
-  await expect(
-    page.getByRole('heading', { name: 'Weiche Fw · 4' }),
-  ).toBeVisible();
-  await point(page, 560, 350);
+  await page.keyboard.press('Escape');
   await expect(page.locator('.inspector')).toHaveCount(0);
-  await openSwitchW01(page);
-  await page
-    .getByRole('button', { name: 'Weiche im Detail', exact: true })
-    .click();
-  await expect(map).toHaveAttribute('data-camera-scale', '6');
   await expect(
     page.getByRole('button', { name: 'Kreuzungen anzeigen' }),
   ).toHaveCount(0);

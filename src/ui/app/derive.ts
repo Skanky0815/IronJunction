@@ -65,18 +65,11 @@ function findSelected<T extends { id: string }>(
 function deriveInfrastructure(state: GameState, selection: Selection) {
   const edge =
     selection?.kind === 'track' ? state.network.edges[selection.id] : null;
-  const sw = findSelected(selection, 'switch', state.network.switches);
-  const turnout = sw
-    ? state.network.turnouts.find((t) => t.switchId === sw.id)
-    : null;
-  const { interlockings, crossings, signals } = state.network;
+  const { interlockings, crossings } = state.network;
   return {
     edge,
-    sw,
-    turnout,
     interlocking: findSelected(selection, 'interlocking', interlockings),
     crossing: findSelected(selection, 'crossing', crossings),
-    signal: findSelected(selection, 'signal', signals),
     industry:
       findSelected(selection, 'industry', state.economy.industries)?.id ?? null,
   };

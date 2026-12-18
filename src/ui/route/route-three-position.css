@@ -58,3 +58,10 @@
 .route-pair-switch .route-switch-via {
   bottom: 1px;
 }
+.route-pair-direction[data-held='true'] {
+  color: var(--rust-800);
+  background: var(--warm-2);
+  font-weight: 700;
+  font-size: 9px;
+  letter-spacing: -0.2px;
+}

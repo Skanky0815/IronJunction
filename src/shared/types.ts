@@ -381,4 +381,5 @@ export type {
   WorkerRequest,
   WorkerResponse,
   Selection,
+  LeverHover,
 } from './protocol';

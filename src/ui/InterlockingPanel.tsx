@@ -11,8 +11,9 @@ import type {
   Interlocking,
   Point,
   Selection,
+  LeverHover,
 } from '../shared/types';
-import { SignalLeverBank } from './SignalPanel';
+import { SignalLeverBank } from './signal/SignalLeverBank';
 import { PointsLeverBank } from './interlocking/PointsLeverBank';
 import {
   BoxTitle,
@@ -20,7 +21,7 @@ import {
   InterlockingNav,
 } from './interlocking/DockHeader';
 type Props = {
-  onHover: (selection: Selection) => void;
+  onHover: (selection: LeverHover) => void;
   onRouteHover: (route: RouteOption | null) => void;
   onBlockHover: (blockId: string | null) => void;
   onNotice: (message: string) => void;
@@ -116,7 +117,7 @@ function BlockAndRoutes(props: Props) {
 }
 
 function CombinedLeverBank(props: Props) {
-  const { state, box, command, select, onHover } = props;
+  const { state, box, command, onHover } = props;
   const { switches } = localRoutes(state, box);
   return (
     <section
@@ -124,16 +125,14 @@ function CombinedLeverBank(props: Props) {
       aria-label="Weichen- und Signalhebel"
     >
       {switches.length > 0 && (
-        <PointsLeverBank {...{ state, command, onHover, select, switches }} />
+        <PointsLeverBank {...{ state, command, onHover, switches }} />
       )}
       <section className="signals-unit">
         <SignalLeverBank
-          compact
           onHover={onHover}
           state={state}
           interlockingId={box.id}
           command={command}
-          select={select}
         />
       </section>
     </section>
