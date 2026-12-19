@@ -1,3 +1,4 @@
+import { workVariants, workVariant } from '../../shared/work-wagon-variants';
 import { railways } from '../../shared/railways';
 import { offerFor } from '../../simulation/procurement';
 import { finishedWagon } from '../../simulation/finished-vehicles';
@@ -16,6 +17,7 @@ function mark(value: string, label: string, assumed: string[]) {
 }
 
 function gameUse(c: WagonClass) {
+  if (workVariant(c.key)) return 'Beschaffbar · keine eigenen Ladeaufträge';
   if (c.pattern === 'A8') return 'Beschaffbar · keine Viehtransporte im Spiel';
   if (c.key === 'kessel') return 'Durchgangsgüterzug · Petroleum oder Spiritus';
   if (c.key === 'pw4u') return 'D-Zug · beschaffbar';
@@ -90,6 +92,13 @@ function brakeLabel(c: WagonClass) {
     : 'Bremserhaus';
 }
 
+function brakeFacts(c: WagonClass, cab: string): Fact[] {
+  const work = workVariant(c.key);
+  if (work)
+    return [['Bremsstand', work.stand === 'plain' ? 'ohne' : work.name]];
+  return cab ? [[brakeLabel(c), cab]] : [];
+}
+
 function facts(
   c: WagonClass,
   length: number,
@@ -112,14 +121,26 @@ function facts(
     speedFact(c, assumed),
     ['Ladung', c.loads.join(', ')],
     ['Waren im Spiel', gameUse(c)],
+    ...brakeFacts(c, cab),
   ];
-  if (cab) rows.push([brakeLabel(c), cab]);
   if (c.key !== 'fischwagen' && c.key !== 'kessel')
     rows.push(...costFacts(c.model, c.group === 'Person' ? 'coach' : 'wagon'));
   return rows;
 }
 
 function variants(c: WagonClass) {
+  if (c.key === 'x')
+    return workVariants.map(({ key, name }) => {
+      const other = wagonClasses.find((w) => w.key === key)!;
+      return {
+        id: key,
+        label: name,
+        portrait: portrait(other),
+        brakeCab: other.cab === 'always',
+        facts: facts(other, other.length, other.weight, []),
+        info: other.info,
+      };
+    });
   const alternative = wagonClasses.find(
     (other) => other.key === c.brakeAlternative && finishedWagon(other),
   );
@@ -179,7 +200,9 @@ export function wagonEntries(): CatalogEntry[] {
   );
   const alternatives = new Set(finished.map((c) => c.brakeAlternative));
   return finished
-    .filter((c) => !alternatives.has(c.key))
+    .filter(
+      (c) => !alternatives.has(c.key) && (!workVariant(c.key) || c.key === 'x'),
+    )
     .map((c) => ({
       id: c.key,
       group: c.group,

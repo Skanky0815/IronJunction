@@ -20,6 +20,8 @@ export const MAX_UNBRAKED_AXLES = 8;
 const HAND_BRAKES: Record<string, [number, number]> = {
   g: [0, 10],
   vcab: [0, 10],
+  xcab: [0, 8],
+  xplatform: [8, 0],
   gml: [0, 0],
   gmlcab: [0, 10],
   iic13: [0, 10],
@@ -61,7 +63,7 @@ export function brakeEquipment(v: BrakeVehicle) {
   return {
     handWeight,
     automaticWeight,
-    openStand: c?.key === 'omk' && !v.brakeCab,
+    openStand: (c?.key === 'omk' || c?.key === 'xplatform') && !v.brakeCab,
     axles: c?.axles ?? 0,
   };
 }

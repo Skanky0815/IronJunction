@@ -6,7 +6,6 @@ import {
   shortBounds,
   shortPlates,
   shortFill,
-  shortBulkLoad,
 } from './short-wagon';
 import { shortHinge } from './short-wagon-body';
 import { wagonDoorLayers } from './wagon-door-layers';
@@ -24,7 +23,14 @@ export function createWorldShort(
     {
       kind: 'shortWagon',
       appearance: (v) =>
-        [v.model, v.administration, shortBulkLoad(v), shortFill(v)].join('/'),
+        [
+          v.model,
+          v.administration,
+          v.number,
+          v.cargo,
+          v.brakeCab,
+          shortFill(v),
+        ].join('/'),
       parts: (v) => placedShort(v),
       doors: (...args) => wagonDoorLayers(shortHinge, ...args),
       pose: shortTrackPose,

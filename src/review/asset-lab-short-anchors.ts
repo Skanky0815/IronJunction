@@ -27,7 +27,7 @@ type Mark = { x: number; y: number; name: string };
 function points(a: LabAsset) {
   const v = labVehicle(a.kind);
   const anchors = shortAnchors(v);
-  const mount = v.brakeCab && brakeCabMount(placedShort(v));
+  const mount = brakeCabMount(placedShort(v));
   if (mount) {
     anchors.Bremserstand = mount.position;
     anchors.Handbremse = mount.control;

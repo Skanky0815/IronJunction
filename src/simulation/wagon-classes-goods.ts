@@ -1,3 +1,4 @@
+import { workVariants } from '../shared/work-wagon-variants';
 import { OT_GEOMETRY as OT } from '../shared/ot-geometry';
 import { gmlWagons } from './wagon-classes-gml';
 import { iic13Wagon } from './wagon-classes-iic13';
@@ -251,21 +252,30 @@ export const goodsWagons: WagonDraft[] = [
     info: 'Kesselwagen gehörten fast immer Versendern und liefen als Privatwagen. Ein eigenes Gattungszeichen gab es vor 1920 nicht.',
     assumed: ['Gebaut ab', 'Länge über Puffer'],
   }),
-  goods({
-    key: 'x',
-    shape: 'open',
-    mark: 'X',
-    name: 'Arbeitswagen',
-    since: 1890,
-    axles: 2,
-    length: 7,
-    weight: 6,
-    capacity: 10,
-    loads: ['Schotter', 'Schwellen', 'Bahnmaterial'],
-    cab: 'none',
-    info: 'Ausgemusterte kleine offene Wagen im Bahndienst, etwa für Gleisbaustellen.',
-    assumed: ['Gebaut ab', 'Länge über Puffer', 'Eigengewicht'],
-  }),
+  ...workVariants.map(({ key, model, stand }) =>
+    goods({
+      key,
+      model,
+      shape: 'open',
+      mark: 'X',
+      name: model.slice('X · '.length),
+      since: 1890,
+      axles: 2,
+      length: 7,
+      weight: 6,
+      capacity: 10,
+      loads: ['Schotter', 'Schwellen', 'Bahnmaterial'],
+      cab: stand === 'house' ? 'always' : 'none',
+      info:
+        'Kurzer Niederbordwagen für den Bahndienst. ' +
+        (stand === 'plain'
+          ? 'Diese Ausführung hat keine Handbremse.'
+          : stand === 'house'
+            ? 'Der Bremser bedient die Handbremse im geschlossenen Haus.'
+            : 'Der Bremser bedient die Handbremse auf der offenen Bühne.'),
+      assumed: ['Gebaut ab', 'Länge über Puffer', 'Eigengewicht'],
+    }),
+  ),
   goods({
     key: 'pwg',
     shape: 'van',

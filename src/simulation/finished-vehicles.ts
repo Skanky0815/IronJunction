@@ -1,3 +1,4 @@
+import { workVariants } from '../shared/work-wagon-variants';
 const LOCOMOTIVES = new Set([
   't3',
   't11',
@@ -24,6 +25,7 @@ const WAGONS = new Set([
   'ot',
   'v',
   'vcab',
+  ...workVariants.map((v) => v.key),
   'smlru',
   'smlpr',
   'smlprcab',

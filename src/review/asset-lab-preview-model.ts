@@ -134,6 +134,7 @@ function shortPreview(kind: string): PreviewSpec {
   };
 }
 function vehiclePreviewSpec(kind: string): PreviewSpec | null {
+  if (/^wagon:(x|xcab|xplatform):/.test(kind)) return workPreview(kind);
   if (
     definition(kind).object?.type === 'shortWagon' &&
     !kind.endsWith(':loaded')
@@ -339,6 +340,19 @@ function overheadSpec(): PreviewSpec {
       { value: 'halt', label: 'Geschlossen · Wagen leer' },
       { value: 'proceed', label: 'Schieber geöffnet' },
       { value: 'full', label: 'Verladung beendet · Wagen gefüllt' },
+    ],
+  };
+}
+
+function workPreview(kind: string): PreviewSpec | null {
+  if (definition(kind).vehicle!().load) return null;
+  return {
+    kind: 'vehicle',
+    title: 'Seitentüren',
+    duration: 2,
+    states: [
+      { value: 'doorOpen', label: 'Seitentüren öffnen' },
+      { value: 'doorClosed', label: 'Seitentüren schließen' },
     ],
   };
 }

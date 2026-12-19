@@ -1,3 +1,4 @@
+import { workVariants } from './work-wagon-variants';
 import { T3_GEOMETRY } from './t3-geometry';
 import { G3_FRONT, G3_TENDER_FRONT } from './g3-geometry';
 import { S9_FRONT, S9_TENDER_FRONT } from './s9-geometry';
@@ -20,6 +21,7 @@ export const SHUNTER_PLATFORMS = new Set([
   'iic13',
   'pfw',
   'omku',
+  ...workVariants.map((v) => v.key),
   'kr',
   'kessel',
   'v',

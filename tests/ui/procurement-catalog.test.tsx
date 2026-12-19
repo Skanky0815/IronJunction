@@ -184,3 +184,38 @@ it('bietet beide Verschlagwagen unabhängig von der Verwaltung an', () => {
   expect(dialog.textContent).toContain('8,55 m');
   expect(dialog.textContent).toContain('Bayern');
 });
+
+it('bietet die drei Arbeitswagen gemeinsam an und kauft die gewählte Ausführung', () => {
+  const { latest } = open();
+  search('Arbeitswagen');
+  const filter = within(screen.getByRole('group', { name: 'Bahnverwaltung' }));
+  fireEvent.click(filter.getByRole('button', { name: 'Baden' }));
+  expect(
+    screen.getAllByRole('button', { name: /^X · Arbeitswagen .* kaufen$/ }),
+  ).toHaveLength(3);
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: 'Details zu X · Arbeitswagen mit Handbremsbühne',
+    }),
+  );
+  const dialog = within(
+    screen.getByRole('dialog', { name: 'Fahrzeugdetails' }),
+  );
+  expect(
+    dialog.getByRole('radio', { name: 'Handbremsbühne', checked: true }),
+  ).toBeTruthy();
+  fireEvent.click(
+    dialog.getByRole('button', { name: 'Fahrzeugdetails schließen' }),
+  );
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: 'X · Arbeitswagen mit Handbremsbühne kaufen',
+    }),
+  );
+  expect(latest.state.purchases).toContainEqual(
+    expect.objectContaining({
+      model: 'X · Arbeitswagen mit Handbremsbühne',
+      administration: 'baden',
+    }),
+  );
+});

@@ -1,3 +1,4 @@
+import { workVariant } from '../shared/work-wagon-variants';
 import type { Railway } from '../shared/railways';
 import { finishedLocomotive, finishedWagon } from './finished-vehicles';
 import type { GameState, Purchase, Vehicle } from '../shared/types';
@@ -60,14 +61,19 @@ export function offers(): Offer[] {
         (c) =>
           finishedWagon(c) &&
           ((c.group === 'Güter' &&
-            (c.goods?.length || c.key === 'pwg' || c.pattern === 'A8')) ||
+            (c.goods?.length ||
+              c.key === 'pwg' ||
+              c.pattern === 'A8' ||
+              workVariant(c.key))) ||
             PERSON_OFFERS.includes(c.key)),
       )
       .map((c) =>
         offer(
           c,
           c.group === 'Person' ? 'coach' : 'wagon',
-          `${c.mark} · ${c.name}`,
+          c.key === 'x'
+            ? 'X · Arbeitswagen ohne Bremsstand'
+            : `${c.mark} · ${c.name}`,
         ),
       ),
   ];

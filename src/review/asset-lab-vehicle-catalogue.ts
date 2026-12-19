@@ -1,3 +1,4 @@
+import { workVariant } from '../shared/work-wagon-variants';
 import { addShortVariants } from './asset-lab-short-setup';
 import {
   finishedLocomotive,
@@ -109,7 +110,7 @@ function wagonObject(key: string, cab: boolean): Pick<Definition, 'object'> {
     return {
       object: { type: 'sml', variant: (cab ? 'cab:' : 'plain:') + 'empty' },
     };
-  if (key === 'omku' || key === 'kr')
+  if (workVariant(key) || key === 'omku' || key === 'kr')
     return { object: { type: 'shortWagon', variant: 'model' } };
   if (key === 'v' || key === 'vcab')
     return { object: { type: 'v', variant: cab ? 'cab' : 'plain' } };

@@ -821,3 +821,19 @@ Vorbilder sind der preußische Venmz ohne Handbremse und der sächsische Vemgz m
 Zwei Ladeböden mit getrennten Schiebetüren und je einem Ladeanker. Die offene Stellung ist auf das Testgleis beschränkt. Keine dargestellten Tiere, beweglichen Futterklappen oder nachträglichen Diagonalverstärkungen.
 
 Die Zuordnung zu Preußen und Sachsen im Testgleis zeigt historische Beispiele. Wie bei anderen Verbandswagen liefern im Spiel alle fünf Verwaltungen beide Ausführungen. Die Modelle v und vcab bilden im Katalog ein Variantenpaar und haben jeweils einen eigenen Preis nach Leermasse. Für das besetzte Bremserhaus gelten wie beim A2 angenommene 10 t Handbremsgewicht. Der ungebremste Wagen hat kein Bremsgewicht. Kleinvieh ist keine Ware der simulierten Betriebe.
+
+## X · Arbeitswagen im Bahndienst (#121)
+
+Als Formvergleich dient der offene preußische Zweiachser von 1884, Blatt II.b.02, Ausführung ohne Bremserhaus. [Zander-Heba, Güterwagen der Preußischen Staatseisenbahnen](https://zander-heba.de/Eisenbahnwagen/Gueterwagen/Preussen) führt beide Ausführungen. Ein datiertes Foto dieses Umbaus und die bemaßte Originalzeichnung lagen für den Entwurf nicht vor. Die Geometrie ist eine freie Rekonstruktion für den Bahndienst um 1920. Keine fremden Fotos, Zeichnungen oder Texturen übernommen.
+
+Der Katalog setzt 1890, 7 m über Puffer und 6 t Eigengewicht als Annahmen an. Die Tragfähigkeit beträgt im Spiel 10 t. Der Entwurf setzt 3,30 m Achsstand, 5,52 m innere Kastenlänge ohne Bremsstand und 0,38 m Bordhöhe an. Der gemeinsame kurze Rahmen mit Radsätzen, Puffern, Kupplungen und Tritten ist eine Modellvereinfachung. Feste Stirnwände, zweiflügelige Seitentüren, Halter, rotbrauner Anstrich und die Musteranschrift Magdeburg 3126 sind gestalterische Annahmen. Für Bahnmaterial stehen kurze Schienenstücke. Stückzahlen von Schienen und Schwellen illustrieren den Füllgrad.
+
+Die drei vom Nutzer bereitgestellten Modellfotos dienen ausschließlich als Formvergleich. Alle Aufbauten verwenden die Eigentumszeichen von Preußen, Bayern, Sachsen, Württemberg oder Baden. Nur preußische Wagen führen die Direktion Magdeburg. Hersteller, Aufnahmedatum, Umbauzeitpunkt und Bildrechte sind unbekannt. Die Bilder werden nicht mitgeliefert. Die Nummern sind frei gewählte Beispiele.
+
+| Grafikvariante | Aufbau                                                                 | Zuordnung im Testgleis |
+| -------------- | ---------------------------------------------------------------------- | ---------------------- |
+| xcab           | Geschlossenes Bremserhaus mit gewölbtem Dach und seitlichen Aufstiegen | X1, 3126               |
+| x              | Niederbordwagen ohne Bremsstand oder Bremsklötze                       | X2, 3127               |
+| xplatform      | Offene Bühne mit Geländer und Handkurbel                               | X3, 3128               |
+
+Beide Bremsstände beanspruchen 0,75 m der angenommenen Gesamtlänge. Das Haus verwendet die Modellgeometrie des II d 5 als Näherung. Die Zuordnung zu dessen Vorbild ist nicht belegt. Beide Ausführungen tragen Bremsklötze. Alle fünf Länderbahnen bieten alle drei Ausführungen an. Das ist eine Spielannahme. Die Bauarten haben eigene Modellkennungen und dieselbe angenommene Leermasse. Für die besetzte Handbremse auf der Bühne oder im Haus sind wie beim kurzen Omk[u] 8 t Bremsgewicht angesetzt. Die Grundausführung ohne Bremsstand bleibt ungebremst. Der helle Holzstapel der dritten Vorlage ist eine Ladungsstudie im Testgleis.

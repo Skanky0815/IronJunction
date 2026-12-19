@@ -23,6 +23,7 @@ function useVariant(entry: CatalogEntry, query: string) {
     entry.variants?.findIndex(
       (v) =>
         v.id.toLocaleLowerCase('de') === q ||
+        (entry.id === 'x' && v.label.toLocaleLowerCase('de') === q) ||
         v.portrait.model.toLocaleLowerCase('de') === q,
     ) ?? -1;
   const [variant, setVariant] = useState(0);

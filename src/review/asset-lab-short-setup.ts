@@ -1,10 +1,12 @@
+import { workNumber, workVariants } from '../shared/work-wagon-variants';
 import { railwayIds, railways } from '../shared/railways';
 import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset } from './asset-lab-state';
 
 export const shortSetup = () =>
-  typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'a6-a7';
+  workSetup() ||
+  (typeof location !== 'undefined' &&
+    new URLSearchParams(location.search).get('setup') === 'a6-a7');
 const columns = ['omku:plain', 'omku:cab', 'kr:plain', 'kr:cab'];
 const views = {
   model: 'Leer',
@@ -15,6 +17,7 @@ const views = {
 };
 
 export function addShortVariants(result: Record<string, Definition>) {
+  addWorkViews(result);
   for (const column of columns) {
     const key = 'wagon:' + column,
       base = result[key];
@@ -42,6 +45,7 @@ export function addShortVariants(result: Record<string, Definition>) {
 }
 
 export function shortDefaults(): LabAsset[] {
+  if (workSetup()) return workDefaults();
   return [
     ...columns.flatMap((column, i) =>
       Object.keys(views).map((view, j) => ({
@@ -58,8 +62,90 @@ export function shortDefaults(): LabAsset[] {
 }
 
 export function describeShort() {
+  if (workSetup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'X · Arbeitswagen der Länderbahnen · 7 m über Puffer';
+    document.querySelector('footer')!.textContent =
+      '1 Bremserhaus · 2 ohne Bremsstand · 3 Handbremsbühne · oben Modell, Mitte Profil, unten Gegenseite · REF Stellwerk';
+    return;
+  }
   document.querySelector('.toolbar > span')!.textContent =
     'Omk[u] · A6 und Kr · A7';
   document.querySelector('footer')!.textContent =
     'Links A6, rechts A7 · je 6,60 m ohne und 7,30 m mit Handbremse · Preußen leer, Bayern im Profil, Sachsen beladen, Württemberg geöffnet, Baden von der Gegenseite · REF Stellwerk';
+}
+
+export const workSetup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'x';
+const workViews = {
+  model: 'Modell',
+  side: 'Seitenporträt',
+  opposite: 'Gegenseite',
+  empty: 'Leer',
+  open: 'Geöffnet',
+  half: 'Schotter 5 t',
+  loaded: 'Schotter 10 t',
+  sleepers: 'Schwellen',
+  rails: 'Schienen',
+};
+type View = keyof typeof workViews;
+
+function loadFor(view: View, i: number) {
+  if (i === 2 && ['model', 'side', 'opposite'].includes(view))
+    return { cargo: 'Schnittholz', load: 10 };
+  if (view === 'loaded' || view === 'half')
+    return { cargo: 'Schotter', load: view === 'half' ? 5 : 10 };
+  if (view === 'sleepers') return { cargo: 'Schwellen', load: 10 };
+  if (view === 'rails') return { cargo: 'Bahnmaterial', load: 10 };
+  return { cargo: 'Leer', load: 0 };
+}
+
+function addWorkViews(result: Record<string, Definition>) {
+  for (const [i, { key, name, number, stand }] of workVariants.entries()) {
+    const base =
+      result['wagon:' + key + ':' + (stand === 'house' ? 'cab' : 'plain')];
+    for (const administration of railwayIds)
+      for (const variant of Object.keys(workViews) as View[])
+        result['wagon:x:' + key + ':' + administration + ':' + variant] = {
+          ...base,
+          label: [
+            'Wagen',
+            'X',
+            'Arbeitswagen',
+            name,
+            railways[administration],
+            workViews[variant],
+          ].join(' · '),
+          object: { type: 'shortWagon', variant },
+          vehicle: () => ({
+            ...base.vehicle!(),
+            administration,
+            number: workNumber(administration, number),
+            ...loadFor(variant, i),
+          }),
+        };
+  }
+}
+
+function workDefaults(): LabAsset[] {
+  return [
+    ...workVariants.flatMap(({ key }, i) =>
+      ['model', 'side', 'opposite'].map((view, j) => ({
+        id: 'X' + (i + 1) + ['a', 'b', 'c'][j],
+        kind: [
+          'wagon',
+          'x',
+          key,
+          railwayIds[(i + (j === 2 ? 3 : 0)) % railwayIds.length],
+          view,
+        ].join(':'),
+        x: -14 + i * 9.4,
+        y: -6.8 + 7.1 * j,
+        angle:
+          view === 'side' ? 0 : view === 'opposite' ? Math.PI + 0.29 : 0.14,
+      })),
+    ),
+    { id: 'REF', kind: 'interlocking', x: 14.8, y: 1.6, angle: 0 },
+  ];
 }

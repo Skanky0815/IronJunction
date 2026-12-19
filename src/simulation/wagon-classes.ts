@@ -1,3 +1,4 @@
+import { workVariant } from '../shared/work-wagon-variants';
 import { railwayIds, type Railway } from '../shared/railways';
 import type { Commodity } from '../shared/types';
 import { goodsWagons } from './wagon-classes-goods';
@@ -71,13 +72,12 @@ function withSpeed(c: WagonDraft): WagonClass {
   const assumed = c.assumed.includes(SPEED_FACT)
     ? c.assumed
     : [...c.assumed, SPEED_FACT];
-  const suppliers: readonly Railway[] = /^A(?:[1-9]|10|11)$/.test(
-    c.pattern ?? '',
-  )
-    ? railwayIds
-    : c.key === 'fischwagen'
-      ? []
-      : ['preussen'];
+  const suppliers: readonly Railway[] =
+    workVariant(c.key) || /^A(?:[1-9]|10|11)$/.test(c.pattern ?? '')
+      ? railwayIds
+      : c.key === 'fischwagen'
+        ? []
+        : ['preussen'];
   return { ...c, maxSpeed, assumed, suppliers };
 }
 

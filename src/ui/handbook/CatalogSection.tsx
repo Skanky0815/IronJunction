@@ -13,9 +13,10 @@ export function CatalogSection() {
         <li>
           <b>Güterwagen.</b> Vergleiche die zugelassenen Waren und das
           Ladegewicht mit dem Auftrag. Brauchst du eine Handbremse, prüfe die
-          gewählte Variante. Den Verschlagwagen V kannst du bei jeder Verwaltung
-          mit oder ohne Bremserhaus kaufen. Für Kleinvieh gibt es keine
-          Ladeaufträge.
+          gewählte Variante. Alle fünf Länderbahnen bieten den Arbeitswagen X
+          ohne Bremsstand, mit Bremserhaus oder mit offener Handbremsbühne an.
+          Den Verschlagwagen V gibt es mit und ohne Bremserhaus. X und V werden
+          leer geliefert und erhalten keine Ladeaufträge.
         </li>
         <li>
           <b>Lok.</b> Vergleiche die Zuglast mit dem Gewicht der beladenen

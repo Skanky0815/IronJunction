@@ -30,7 +30,12 @@ export function vehicleBrakemanParts(v: Vehicle, toward: 1 | -1) {
           mount,
           toward,
           angle,
-          !cabin || model.some((p) => p.id.endsWith(':brake-shelter-interior')),
+          !cabin ||
+            model.some(
+              (p) =>
+                p.id.endsWith(':brake-shelter-interior') ||
+                p.id === 'short:brake-platform',
+            ),
         )
       : [];
     if (crews.size >= 64) crews.delete(crews.keys().next().value!);

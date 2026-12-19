@@ -2,6 +2,7 @@ import { a8Setup, a8Defaults, describeA8 } from './asset-lab-a8-setup';
 import { otSetup, otDefaults, describeOt } from './asset-lab-ot-setup';
 import {
   shortSetup,
+  workSetup,
   shortDefaults,
   describeShort,
 } from './asset-lab-short-setup';
@@ -23,6 +24,7 @@ import {
 } from './asset-lab-fischwagen-setup';
 import { pfwSetup, pfwDefaults, describePfw } from './asset-lab-pfw';
 export const gmlSetup = () =>
+  workSetup() ||
   a8Setup() ||
   otSetup() ||
   (typeof location !== 'undefined' &&
@@ -35,7 +37,9 @@ export const gmlStorageKey = () =>
     : otSetup()
       ? 'ironjunction.assetLab.ot.v2'
       : shortSetup()
-        ? 'ironjunction.assetLab.a6-a7.v2'
+        ? workSetup()
+          ? 'ironjunction.assetLab.x.v5'
+          : 'ironjunction.assetLab.a6-a7.v2'
         : kesselSetup()
           ? 'ironjunction.assetLab.kessel.v2'
           : nmSetup()
@@ -126,10 +130,12 @@ export const gmlZoom = () =>
         (document.querySelector('#viewport')!.clientWidth - 40) / 25,
         (document.querySelector('#viewport')!.clientHeight - 30) / 42,
       )
-    : otSetup()
+    : otSetup() || workSetup()
       ? Math.min(
-          (document.querySelector('#viewport')!.clientWidth - 50) / 26,
-          (document.querySelector('#viewport')!.clientHeight - 50) / 26,
+          (document.querySelector('#viewport')!.clientWidth - 50) /
+            (workSetup() ? 42 : 26),
+          (document.querySelector('#viewport')!.clientHeight - 50) /
+            (workSetup() ? 22 : 26),
         )
       : kesselSetup()
         ? Math.min(

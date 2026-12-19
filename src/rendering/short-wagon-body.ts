@@ -172,7 +172,7 @@ function trunnions() {
   );
 }
 
-function wagonFloor(half: number) {
+export function wagonFloor(half: number) {
   return part('floor', [
     box(
       -half,

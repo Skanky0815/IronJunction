@@ -42,4 +42,6 @@ export const WAGON_SPEEDS: Record<string, number> = {
   nm: 65,
   kessel: 65,
   x: 65,
+  xcab: 65,
+  xplatform: 65,
 };

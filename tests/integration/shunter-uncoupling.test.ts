@@ -117,7 +117,7 @@ describe('Rangierer kuppelt sichtbar ab (#251)', () => {
     expect(auto.c.uncoupling).toBeUndefined();
     expect(loco(auto.s).vehicleIds).not.toContain(first);
     const { s, c } = yard();
-    const spec = wagonClasses.find((x) => x.key === 'x')!;
+    const spec = wagonClasses.find((x) => x.key === 'post')!;
     const v = wagonVehicle(spec, { id: 'ohne', number: '1', owner: 'K' });
     s.vehicles[v.id] = v;
     c.vehicleIds.unshift(v.id);
