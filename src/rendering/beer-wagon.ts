@@ -263,7 +263,7 @@ export function placedBeerWagon(
     ...body(dim, cab),
     ...(cab ? cabParts(dim.end) : []),
   ];
-  const id = cab ? 'beer-cab' : 'beer';
+  const id = 'beer';
   const parts: Part[] = [
     { id, origin: point(), shapes: [], anchors: beerAnchors(cab) },
     ...shared.map((p) => ({ ...p, id: p.id.replace('g10', id), parent: id })),

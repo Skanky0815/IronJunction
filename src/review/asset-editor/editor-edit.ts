@@ -19,7 +19,7 @@ export type { Axis, EdgeRule, FixedEdge } from './editor-resize';
 export type Target =
   | { kind: 'param'; key: string }
   | { kind: 'added'; id: string }
-  | { kind: 'override'; id: string };
+  | { kind: 'override'; id: string; key?: string };
 export const SIZE_OF: Record<Axis, BoxField> = {
   x: 'length',
   y: 'width',
@@ -30,7 +30,7 @@ export type EditResult = { params: VariantParams; needsCopy?: boolean };
 export function targetOf(
   asset: { editableParts: string[]; partPrefix: string; editable: boolean },
   partId: string | null,
-  overridable: ReadonlySet<string> = new Set(),
+  overridable: ReadonlyMap<string, string> = new Map(),
 ): Target | null {
   if (!partId) return null;
   const added = `${asset.partPrefix}added:`;
@@ -38,7 +38,11 @@ export function targetOf(
     return { kind: 'param', key: partId.slice(asset.partPrefix.length) };
   if (asset.editable && partId.startsWith(added))
     return { kind: 'added', id: partId.slice(added.length) };
-  return overridable.has(partId) ? { kind: 'override', id: partId } : null;
+  const key = overridable.get(partId);
+  if (key === undefined) return null;
+  return key === partId
+    ? { kind: 'override', id: partId }
+    : { kind: 'override', id: partId, key };
 }
 
 export const addedById = (params: VariantParams, id: string) =>

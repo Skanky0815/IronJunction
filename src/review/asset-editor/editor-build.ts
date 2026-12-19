@@ -40,14 +40,15 @@ export function overridable(
   asset: EditorAsset,
   variant: string,
   params: VariantParams | null,
-): { placements: Placements; ids: Set<string> } {
+): { placements: Placements; ids: Map<string, string> } {
   const family = assetFamily(asset);
-  if (!family) return { placements: new Map(), ids: new Set() };
+  if (!family) return { placements: new Map(), ids: new Map() };
   const { value, owners } = recordOwners(() =>
     withPartOverrides(family, {}, () => safeParts(asset, variant, params, {})),
   );
-  const own = value.filter((p) => familyOf(owners.get(p.id) ?? '') === family);
+  const owner = (p: PlacedPart) => owners.get(p.base ?? p.id) ?? '';
+  const own = value.filter((p) => familyOf(owner(p)) === family);
   const placements = placementsOf(own);
   const ids = [...placements].filter(([, p]) => editablePlacement(p));
-  return { placements, ids: new Set(ids.map(([id]) => id)) };
+  return { placements, ids: new Map(ids.map(([id, p]) => [id, p.key])) };
 }

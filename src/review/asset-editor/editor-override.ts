@@ -10,6 +10,7 @@ import { FIELD_AXIS, resizedBox } from './editor-resize';
 import type { EdgeRule } from './editor-resize';
 
 export type Placement = {
+  key: string;
   position: Vec3;
   angle: number;
   parentAngle: number;
@@ -24,13 +25,15 @@ export const rightAngle = (angle: number) =>
 const fine = (v: number) => Math.round(v * 1e6) / 1e6;
 
 export function placementsOf(parts: PlacedPart[]): Placements {
+  const byId = new Map(parts.map((p) => [p.id, p]));
   return new Map(
     parts.map((p) => [
       p.id,
       {
+        key: p.base ?? p.id,
         position: p.position,
         angle: p.angle,
-        parentAngle: p.angle - (p.yaw ?? 0),
+        parentAngle: byId.get(p.parent ?? '')?.angle ?? p.angle - (p.yaw ?? 0),
         parent: p.parent,
         span: p.shapes.length ? spanBox(shapeSpan(p.shapes)) : null,
       },
@@ -55,7 +58,7 @@ export function worldShift(
   const total = { x: 0, y: 0, z: 0 };
   for (let cur: string | undefined = id; cur; cur = places.get(cur)?.parent) {
     const place = places.get(cur),
-      shift = params.overrides?.[cur]?.shift;
+      shift = place && params.overrides?.[place.key]?.shift;
     if (!place) break;
     if (!shift) continue;
     const w = rotate(shift, place.parentAngle);
@@ -120,7 +123,7 @@ export function overrideValues(
 ) {
   const place = current(params, id, places);
   return place
-    ? toWorld(params.overrides?.[id]?.box ?? place.span, place)
+    ? toWorld(params.overrides?.[place.key]?.box ?? place.span, place)
     : null;
 }
 
@@ -164,13 +167,16 @@ export function editOverride(
   if (!world || !place) return params;
   const { field, value, edge, centre } = change;
   const next = resizedBox(world, field, value, edge, centre);
-  const entry = params.overrides?.[id] ?? {};
+  const entry = params.overrides?.[place.key] ?? {};
   const updated =
     FIELD_AXIS[field] === field
       ? moved(entry, world, next, place)
       : { ...entry, box: fineBox(toLocal(next, place)) };
   return {
     ...params,
-    overrides: { ...params.overrides, [id]: canonicalOverride(updated) },
+    overrides: {
+      ...params.overrides,
+      [place.key]: canonicalOverride(updated),
+    },
   };
 }

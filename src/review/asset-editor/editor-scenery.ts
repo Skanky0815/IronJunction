@@ -8,6 +8,9 @@ import { placedG81Parts } from '../../rendering/g81-model';
 import { placedG10lParts } from '../../rendering/g10l-model';
 import { placedP8Parts } from '../../rendering/p8-model';
 import { placedS9Parts } from '../../rendering/s9-model';
+import { placedS1Parts } from '../../rendering/s1-model';
+import { placedT18 } from '../../rendering/t18-model';
+import { placedS36 } from '../../rendering/s36-model';
 import { SIGNAL_BOX_VARIANTS } from '../../rendering/signal-box-layout';
 import type { SignalBoxVariant } from '../../rendering/signal-box-layout';
 import { placedSignalBoxParts } from '../../rendering/signal-box-model';
@@ -49,6 +52,9 @@ const LOCOS: [string, string, Builder][] = [
   ['g10', 'G 10', () => placedG10lParts()],
   ['p8', 'P 8', () => placedP8Parts()],
   ['s9', 'S 9', () => placedS9Parts()],
+  ['s1', 'S 1', () => placedS1Parts()],
+  ['t18', 'T 18', () => placedT18()],
+  ['s36', 'S 3/6', () => placedS36()],
 ];
 
 const keys = (variants: object) =>

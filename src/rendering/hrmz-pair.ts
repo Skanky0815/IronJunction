@@ -40,6 +40,8 @@ function wagonParts(poses: HrmzPose[], yaw: number, loaded: boolean) {
     placedHrmz(p.angle, yaw - p.angle, loaded, p.cab).map((part) => ({
       ...part,
       id: `pair:${i}:${part.id}`,
+      base: part.id,
+      parent: part.parent && `pair:${i}:${part.parent}`,
       position: point(
         part.position.x + p.x,
         part.position.y + p.y,

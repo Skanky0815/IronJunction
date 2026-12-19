@@ -89,6 +89,7 @@ export type Surface = {
 export type Part = {
   id: string;
   parent?: string;
+  base?: string;
   origin: Vec3;
   yaw?: number;
   drive?: string;

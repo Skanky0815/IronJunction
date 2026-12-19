@@ -1,4 +1,5 @@
 import { wagonClasses } from '../../simulation/wagon-classes';
+import { beerClass, esslingenClass } from '../../simulation/beer-class';
 import type { WagonClass } from '../../simulation/wagon-classes';
 import { finishedWagon } from '../../simulation/finished-vehicles';
 import { wagonVehicle } from '../../simulation/wagon-vehicles';
@@ -75,9 +76,11 @@ function labAssets(): EditorAsset[] {
 let cached: EditorAsset[] | null = null;
 export function editorCatalogue(): EditorAsset[] {
   if (cached) return cached;
-  const wagons = wagonClasses
-    .filter((c) => finishedWagon(c) && c.key !== 'pwpost')
-    .map(wagonAsset);
+  const wagons = [
+    ...wagonClasses.filter((c) => finishedWagon(c) && c.key !== 'pwpost'),
+    beerClass,
+    esslingenClass,
+  ].map(wagonAsset);
   return (cached = [
     pwpostEditorAsset(),
     ...wagons,

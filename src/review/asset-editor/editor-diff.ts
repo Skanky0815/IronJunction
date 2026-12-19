@@ -88,7 +88,7 @@ export function resetTarget(
   target: Target,
 ): VariantParams {
   if (target.kind === 'override')
-    return resetOverride(original, draft, target.id);
+    return resetOverride(original, draft, target.key ?? target.id);
   if (target.kind === 'param')
     return {
       ...draft,

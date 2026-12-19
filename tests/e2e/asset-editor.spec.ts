@@ -74,6 +74,20 @@ test('edits a part of another wagon as a family override', async ({ page }) => {
   await expect(page.getByText('0 Änderungen', { exact: true })).toBeVisible();
 });
 
+for (const [asset, part] of [
+  ['lok:s1', 's1:tender-tank'],
+  ['wagen:bierwagen&variante=bremserhaus', 'beer:brake-cab'],
+]) {
+  test(`edits ${part} of a newer vehicle`, async ({ page }) => {
+    await page.goto(`/asset-editor.html?asset=${asset}&teil=${part}`);
+    await expect(page.getByText('Bearbeitbar', { exact: true })).toBeVisible();
+    const height = page.getByRole('spinbutton', { name: /Höhe/ });
+    await height.fill(String(Number(await height.inputValue()) + 20));
+    await height.press('Enter');
+    await expect(page.getByText('1 Änderung', { exact: true })).toBeVisible();
+  });
+}
+
 test('moves the axles with a moved bogie', async ({ page }) => {
   await page.goto(
     '/asset-editor.html?asset=wagen:cc&teil=cc:bogie:rear:axle:0',
@@ -89,6 +103,23 @@ test('moves the axles with a moved bogie', async ({ page }) => {
     .getByRole('button', { name: /^cc:bogie:rear:axle:0( |$)/ })
     .click();
   await expect(x).toHaveValue(String(axleBefore + 50));
+});
+
+test('edits the bolster of both HH timber wagons together', async ({
+  page,
+}) => {
+  await page.goto(
+    '/asset-editor.html?asset=wagen:hhcab&teil=pair:1:hrmz:bolster',
+  );
+  const x = page.getByRole('spinbutton', { name: /Position X/ });
+  await expect(x).toBeVisible();
+  const rearBefore = Number(await x.inputValue());
+  await page.getByRole('button', { name: /^pair:0:hrmz:bolster( |$)/ }).click();
+  await x.fill(String(Number(await x.inputValue()) + 50));
+  await x.press('Enter');
+  await expect(page.getByText('1 Änderung', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: /^pair:1:hrmz:bolster( |$)/ }).click();
+  await expect(x).toHaveValue(String(rearBefore - 50));
 });
 
 test('refuses stale starting values and foreign origins', async ({

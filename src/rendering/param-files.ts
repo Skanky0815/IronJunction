@@ -8,6 +8,7 @@ import flatParams from './params/flat.params.json' with { type: 'json' };
 import ssmlParams from './params/ssml.params.json' with { type: 'json' };
 import shortParams from './params/short.params.json' with { type: 'json' };
 import nmParams from './params/nm.params.json' with { type: 'json' };
+import hrmzParams from './params/hrmz.params.json' with { type: 'json' };
 import kesselParams from './params/kessel.params.json' with { type: 'json' };
 import pwParams from './params/pw.params.json' with { type: 'json' };
 import iic13Params from './params/iic13.params.json' with { type: 'json' };
@@ -33,6 +34,14 @@ import engineShedParams from './params/engine-shed.params.json' with { type: 'js
 import sawmillParams from './params/sawmill.params.json' with { type: 'json' };
 import quarryParams from './params/quarry.params.json' with { type: 'json' };
 import workerHouseParams from './params/worker-house.params.json' with { type: 'json' };
+import vParams from './params/v.params.json' with { type: 'json' };
+import otParams from './params/ot.params.json' with { type: 'json' };
+import fischwagenParams from './params/fischwagen.params.json' with { type: 'json' };
+import postParams from './params/post.params.json' with { type: 'json' };
+import beerParams from './params/beer.params.json' with { type: 'json' };
+import s1Params from './params/s1.params.json' with { type: 'json' };
+import t18Params from './params/t18.params.json' with { type: 'json' };
+import s36Params from './params/s36.params.json' with { type: 'json' };
 
 export type ParamFile = { file: string; data: unknown };
 const file = (name: string, data: unknown): ParamFile => ({
@@ -50,6 +59,7 @@ export const PARAM_FILES: Record<string, ParamFile> = {
   ssml: file('ssml', ssmlParams),
   short: file('short', shortParams),
   nm: file('nm', nmParams),
+  hrmz: file('hrmz', hrmzParams),
   kessel: file('kessel', kesselParams),
   pw: file('pw', pwParams),
   iic13: file('iic13', iic13Params),
@@ -78,5 +88,13 @@ export const PARAM_FILES: Record<string, ParamFile> = {
   sawmill: file('sawmill', sawmillParams),
   quarry: file('quarry', quarryParams),
   'worker-house': file('worker-house', workerHouseParams),
+  v: file('v', vParams),
+  ot: file('ot', otParams),
+  fischwagen: file('fischwagen', fischwagenParams),
+  post: file('post', postParams),
+  beer: file('beer', beerParams),
+  s1: file('s1', s1Params),
+  t18: file('t18', t18Params),
+  s36: file('s36', s36Params),
 };
 export const familyOf = (assembly: string) => assembly.split(':')[0];

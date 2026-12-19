@@ -19,9 +19,10 @@ export type EditTargets = {
 
 function overrideIds(asset: EditorAsset) {
   const ids = new Set<string>();
-  for (const { id } of asset.variants)
-    for (const part of overridable(asset, id, assetParams(asset, id)).ids)
-      ids.add(part);
+  for (const { id } of asset.variants) {
+    const found = overridable(asset, id, assetParams(asset, id)).ids;
+    for (const key of found.values()) ids.add(key);
+  }
   return [...ids].filter((id) => !asset.editableParts.includes(id));
 }
 

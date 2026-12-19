@@ -36,9 +36,9 @@ describe('asset editor part overrides', () => {
   it('finds the family and makes the wagon parts editable', () => {
     expect(assetFamily(wagon)).toBe('g10');
     expect(ids.size).toBeGreaterThan(20);
-    expect(targetOf(wagon, [...ids][0], ids)).toEqual({
+    expect(targetOf(wagon, [...ids.keys()][0], ids)).toEqual({
       kind: 'override',
-      id: [...ids][0],
+      id: [...ids.keys()][0],
     });
   });
   it('converts boxes between part and world frames for right angles', () => {
@@ -55,7 +55,8 @@ describe('asset editor part overrides', () => {
       expect(back[k as keyof typeof back]).toBeCloseTo(v, 9);
   });
   it('moves an edge of a wagon part and leaves every other part unchanged', () => {
-    const id = [...ids].find((p) => p.includes('frame')) ?? [...ids][0];
+    const id =
+      [...ids.keys()].find((p) => p.includes('frame')) ?? [...ids.keys()][0];
     const target = { kind: 'override' as const, id };
     const before = targetValues(original, target, placements)!;
     const change = {
@@ -80,7 +81,7 @@ describe('asset editor part overrides', () => {
     expect(resetTarget(original, draft, target)).toEqual(original);
   });
   it('saves overrides into the family file and rejects unknown parts', () => {
-    const id = [...ids][0];
+    const id = [...ids.keys()][0];
     const to = {
       shift: { x: 0.05, y: 0, z: 0 },
       box: { x: 0, y: 0, z: 0, length: 1, width: 1, height: 1 },

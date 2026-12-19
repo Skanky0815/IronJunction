@@ -9,7 +9,8 @@ export function OverrideNotice() {
   const family = assetFamily(asset);
   if (derived.target?.kind !== 'override' || !family || !state.selected)
     return null;
-  const shared = index ? sharedWith(index, family, state.selected) : [];
+  const id = derived.target.key ?? derived.target.id;
+  const shared = index ? sharedWith(index, family, id) : [];
   const siblings = (index?.assets.get(family) ?? []).filter(
     (l) => l !== asset.label,
   );
