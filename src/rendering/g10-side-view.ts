@@ -2,7 +2,7 @@ import type { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import { point, withDefaultView } from './modular/assembly';
 import type { PlacedPart, Vec3 } from './modular/assembly';
-import { assemblyFaces } from './modular/mesh';
+import { assemblyFaces, portraitDepth } from './modular/mesh';
 import type { Face } from './modular/mesh';
 import { materialFrame } from './modular/material-mapping';
 import { paintAssemblyFaces } from './modular/drawing';
@@ -34,7 +34,7 @@ export function g10SideFaces(faces: Face[]) {
       mapping: face.material
         ? materialFrame(face.points, identity, g10SideProject)
         : null,
-      depth: face.points.reduce((sum, p) => sum + p.y, 0) / face.points.length,
+      depth: portraitDepth(face),
       points: face.points.map(sideCamera),
     }))
     .sort((a, b) => a.depth - b.depth);

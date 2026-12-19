@@ -4,6 +4,7 @@ import { isKessel, kesselTrackPose } from './kessel-model';
 import { poseCache } from './pose-cache';
 import { isGmlVehicle, gmlTrackPose } from './gml-vehicle';
 import { isIic13Vehicle, iic13TrackPose } from './iic13-vehicle';
+import { isOt, otTrackPose } from './ot-model';
 import { isFischwagen, fischwagenTrackPose } from './fischwagen-vehicle';
 import { isPfwVehicle, pfwTrackPose } from './pfw-vehicle';
 import { isSsmlVehicle, ssmlTrackPose } from './ssml-vehicle';
@@ -31,6 +32,7 @@ function computeVehiclePoses(s: GameState) {
     if (isShortWagon(v)) return { ...p, ...shortTrackPose(s, v) };
     if (isKessel(v)) return { ...p, ...kesselTrackPose(s, v) };
     if (isNm(v)) return { ...p, ...nmTrackPose(s, v) };
+    if (isOt(v)) return { ...p, ...otTrackPose(s, v) };
     if (isFischwagen(v)) return { ...p, ...fischwagenTrackPose(s, v) };
     return otherVehiclePose(s, p);
   });

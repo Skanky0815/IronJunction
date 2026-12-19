@@ -1,3 +1,4 @@
+import { OT_GEOMETRY as OT } from '../shared/ot-geometry';
 import { gmlWagons } from './wagon-classes-gml';
 import { iic13Wagon } from './wagon-classes-iic13';
 import { fischwagenWagon } from './wagon-classes-fischwagen';
@@ -108,16 +109,18 @@ export const goodsWagons: WagonDraft[] = [
     shape: 'hopper',
     mark: 'Ot',
     name: 'Selbstentladewagen',
-    since: 1900,
+    pattern: 'II c 12',
+    since: 1906,
     axles: 2,
-    length: 8.5,
-    weight: 10,
-    capacity: 20,
+    axleBase: OT.axleBase,
+    length: OT.length,
+    weight: 6.5,
+    capacity: OT.capacity,
     loads: ['Kohle', 'Erz', 'Kalkstein', 'Schotter', 'Kies'],
     cab: 'none',
-    info: 'Entlädt Schüttgut über Bodenklappen ohne Schaufeln. Preußische Bauarten mit 16 oder 20 t Ladegewicht.',
-    assumed: ['Gebaut ab', 'Länge über Puffer', 'Eigengewicht'],
-    goods: [{ commodity: 'Schotter', amount: 20, duration: 75 }],
+    info: 'Preußischer eiserner Kohlentrichterwagen ohne Bremse. Vier Bodenklappen geben das Schüttgut zwischen den Schienen frei.',
+    assumed: ['Gebaut ab', 'Eigengewicht'],
+    goods: [{ commodity: 'Schotter', amount: OT.capacity, duration: 75 }],
   }),
   goods({
     key: 'smlru',

@@ -11,6 +11,7 @@ import type {
   MaterialKind,
 } from './assembly';
 export type Face = {
+  portraitOffset?: number;
   detail?: DetailLevel;
   points: Vec3[];
   color: number;
@@ -162,6 +163,7 @@ function surfaceFace(
     ...face(points, part, color, material, alpha, underlay),
     uv,
     detail,
+    ...(shape.portraitOffset && { portraitOffset: shape.portraitOffset }),
     ...(glowAt && { glowAt: transform(glowAt, part.position, part.angle) }),
   };
 }
@@ -183,6 +185,10 @@ export function assemblyFaces(parts: PlacedPart[]) {
     .flatMap((part) => part.shapes.flatMap((shape) => shapeFaces(part, shape)))
     .sort(byDepth);
 }
+
+export const portraitDepth = (f: Face) =>
+  (f.portraitOffset ?? 0) +
+  f.points.reduce((sum, p) => sum + p.y, 0) / f.points.length;
 
 export function litColor(color: number, light: number) {
   return [16, 8, 0].reduce(

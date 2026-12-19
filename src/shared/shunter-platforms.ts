@@ -22,6 +22,7 @@ export const SHUNTER_PLATFORMS = new Set([
   'omku',
   'kr',
   'kessel',
+  'ot',
   'fischwagen',
   'ab3',
   'b3',

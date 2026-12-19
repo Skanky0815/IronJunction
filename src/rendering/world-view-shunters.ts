@@ -1,3 +1,4 @@
+import { isOt, otTrackPose } from './ot-model';
 import { rideStyle } from './shunter-ride';
 import { isShortWagon, shortTrackPose } from './short-wagon';
 import { isNm, nmTrackPose } from './nm-vehicle';
@@ -37,6 +38,7 @@ type Ground = Extract<ShunterSpot, { kind: 'ground' }>;
 const GROUND = BED_TOP - RAIL_LEVEL;
 
 function shunterMount(s: GameState, v: Vehicle, end: -1 | 1, pose: Pose) {
+  if (isOt(v)) return otTrackPose(s, v);
   if (isNm(v)) return nmTrackPose(s, v);
   if (isShortWagon(v)) return shortTrackPose(s, v);
   if (isKessel(v)) return kesselTrackPose(s, v);

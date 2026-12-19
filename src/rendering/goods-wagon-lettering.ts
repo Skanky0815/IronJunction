@@ -44,15 +44,12 @@ export function wagonLegends(
   const legends = createLegends(object, sideView, limit);
   for (const plate of Array.isArray(plates) ? plates : [plates])
     for (const side of sides) {
-      const anchor = plateAnchor(plate, side, depth);
+      const specAt = plateSpec(plate, side, depth, angle);
       for (const { text, size, z, fill } of captionRows(plate))
-        legends.add(
-          { text, fill, anchor: [0.5, 0.5] },
-          wallSpec({ ...anchor, z }, angle, side, size / 32),
-        );
+        legends.add({ text, fill, anchor: [0.5, 0.5] }, specAt(z, size / 32));
       if (!plate.mark) continue;
       const w = markWidth(plate);
-      const spec = wallSpec(anchor, angle, side, w, plate.height);
+      const spec = specAt(plate.z, w, plate.height);
       if (legends.live) addEmblem(legends.live, plate.mark, spec);
       else if (flatVisible(spec, limit)) {
         placeEmblem(object.addChild(flatEmblem(plate.mark)), spec, sideView);
@@ -70,4 +67,20 @@ export function placeEmblem(sign: Sprite, spec: DecalSpec, sideView: boolean) {
   sign.setFromMatrix(flatMatrix(spec, sideView));
   sign.scale.x /= sign.texture.width;
   sign.scale.y /= sign.texture.height;
+}
+
+function plateSpec(
+  plate: WagonPlate,
+  side: number,
+  depth: number,
+  angle: number,
+) {
+  const anchor = plateAnchor(plate, side, depth);
+  return (z: number, w: number, h = w) => {
+    const y = anchor.y + side * (z - anchor.z) * (plate.slope ?? 0);
+    return {
+      ...wallSpec({ ...anchor, y, z }, angle, side, w, h),
+      slope: plate.slope,
+    };
+  };
 }

@@ -74,6 +74,7 @@ export type Box = {
   faceStyles?: Partial<Record<BoxFace, BoxFaceStyle>>;
 };
 export type Surface = {
+  portraitOffset?: number;
   kind: 'surface';
   detail?: import('./shape-detail').DetailLevel;
   points: Vec3[];

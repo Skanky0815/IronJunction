@@ -45,6 +45,9 @@ describe('Handbuch', () => {
     expect(
       within(goods).getByText('Kartoffeln').closest('tr')?.textContent,
     ).toContain('G A2 (12 t)');
+    expect(
+      within(goods).getByText('Schotter').closest('tr')?.textContent,
+    ).toContain('Ot II c 12 (12,5 t)');
     chapter('Fahrzeuge');
     expect(
       within(book).getByRole('img', { name: 'Seitenansicht: Preußische T 11' }),

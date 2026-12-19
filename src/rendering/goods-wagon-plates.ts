@@ -115,6 +115,7 @@ export const goodsPlates = {
 };
 
 export type GoodsPlate = ReturnType<typeof plate> & {
+  slope?: number;
   reverseX?: number;
   caption?: { district: string; lines: string[]; size: number };
 };

@@ -132,13 +132,13 @@ describe('Neue Wagenbauarten im Betrieb', () => {
     ]);
     expect(s.vehicles['wagen-03'].length).toBeCloseTo(9.8, 6);
     expect(consistLength(s, c)).toBeCloseTo(
-      T3_GEOMETRY.length + 9.1 + 8.5 + 9.8 + 3 * COUPLER_GAP,
+      T3_GEOMETRY.length + 9.1 + 5.75 + 9.8 + 3 * COUPLER_GAP,
       6,
     );
     work(s, c.id);
     expect(
       ['wagen-01', 'wagen-02', 'wagen-03'].map((id) => s.vehicles[id].load),
-    ).toEqual([20, 20, 20]);
+    ).toEqual([20, 12.5, 20]);
     expect(s.vehicles['wagen-02'].cargo).toBe('Schotter');
   });
 

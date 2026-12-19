@@ -115,7 +115,8 @@ function wagonObject(key: string, cab: boolean): Pick<Definition, 'object'> {
   if (key === 'omku' || key === 'kr')
     return { object: { type: 'shortWagon', variant: 'model' } };
   if (key === 'kessel') return { object: { type: 'kessel', variant: 'model' } };
-  if (key === 'nm') return { object: { type: 'nm', variant: 'model' } };
+  if (key === 'nm' || key === 'ot')
+    return { object: { type: key, variant: 'model' } };
   if (key === 'g')
     return { object: { type: 'g10', variant: cab ? 'closed' : 'plain' } };
   if (key === 'omk')

@@ -14,6 +14,7 @@ import {
 import type { GlyphSprite, TextLayout } from './glyph-layout';
 
 export type DecalSpec = {
+  slope?: number;
   anchor: Vec3;
   along: number;
   kx: number;
@@ -65,6 +66,7 @@ const wallAlong = ({ along }: DecalSpec) =>
 function wallPoint(spec: DecalSpec, x: number, y: number, lift: number) {
   const a = wallAlong(spec),
     n = wallNormal(spec);
+  lift -= y * spec.kz * (spec.slope ?? 0);
   return point(
     spec.anchor.x + a.x * x * spec.kx + n.x * lift,
     spec.anchor.y + a.y * x * spec.kx + n.y * lift,

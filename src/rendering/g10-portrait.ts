@@ -9,7 +9,7 @@ import {
 } from './goods-wagon-plates';
 import type { PlacedPart } from './modular/assembly';
 import { placedG10Parts } from './g10-model';
-import { assemblyFaces, litColor } from './modular/mesh';
+import { assemblyFaces, litColor, portraitDepth } from './modular/mesh';
 import { paintedLight } from './modular/painted-finish';
 import type { Face } from './modular/mesh';
 import { paintPortraitPlate } from './loco-plates';
@@ -91,7 +91,7 @@ function paintPortrait(
 ) {
   const faces = assemblyFaces(parts)
     .filter((f) => f.normal.y > 1e-7)
-    .sort((a, b) => depth(a) - depth(b));
+    .sort((a, b) => portraitDepth(a) - portraitDepth(b));
   const extent = Math.max(
     ...faces.flatMap((f) => f.points.map((p) => Math.abs(p.x))),
   );
@@ -135,8 +135,6 @@ function paintGoodsPlate(ctx: CanvasRenderingContext2D, plate: WagonPlate) {
   );
 }
 
-const depth = (f: Face) =>
-  f.points.reduce((sum, p) => sum + p.y, 0) / f.points.length;
 function paintFace(
   ctx: CanvasRenderingContext2D,
   face: Face,
