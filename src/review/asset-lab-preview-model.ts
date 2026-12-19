@@ -1,5 +1,6 @@
 import { gmlPreviewSpec } from './asset-lab-gml-preview';
 import { iic13PreviewSpec } from './asset-lab-iic13-preview';
+import { a8PreviewSpec } from './asset-lab-a8-preview';
 import { pfwPreviewSpec } from './asset-lab-pfw-preview';
 import { ssmlPreviewSpec } from './asset-lab-ssml-preview';
 import { flatWagonPreviewSpec } from './asset-lab-flat-wagon-preview';
@@ -142,6 +143,7 @@ function vehiclePreviewSpec(kind: string): PreviewSpec | null {
     return shortPreview(kind);
   if (definition(kind).object?.type === 'gml') return gmlPreviewSpec(kind);
   if (definition(kind).object?.type === 'iic13') return iic13PreviewSpec();
+  if (definition(kind).object?.type === 'v') return a8PreviewSpec(kind);
   if (definition(kind).object?.type === 'pfw') return pfwPreviewSpec();
   if (definition(kind).object?.type === 'ssml') return ssmlPreviewSpec(kind);
   if (definition(kind).object?.type === 'flatWagon')

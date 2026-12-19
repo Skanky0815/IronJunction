@@ -2,9 +2,15 @@ import { point, type Part } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
 import { g10RoofZ } from './g10-roof';
 
-export const sides = [-1, 1];
-export const decks = [1.29, 2.33];
-export const doorHalf = 0.79;
+import {
+  decks,
+  sides,
+  doorHalf,
+  hatchBoard,
+  hatchLeaf,
+  sideHatches,
+  type A8Motion,
+} from './a8-hatches';
 const steel = 0x493a32;
 const iron = 0x393a34;
 const wood = 0x99533c;
@@ -19,53 +25,31 @@ export function a8Part(
 }
 
 function slats(x: number, length: number, y: number, z: number) {
-  return [
-    box(x, y - 0.032, z, length, 0.064, 0.41, wood, 'wagonWood'),
-    ...rows.map((h, i) => ({
-      ...box(
-        x,
-        y - 0.017,
-        z + h,
-        length,
-        0.034,
-        0.081,
-        i % 2 ? wood : 0x904933,
-        'wagonWood',
-      ),
-      faceStyles: { zMax: { color: 0x583929 }, zMin: { color: 0x3c2920 } },
-    })),
-  ];
-}
-
-function hatch(x: number, s: number, z: number) {
-  const y = s * 1.39;
-  return [
-    box(x - 0.24, y - 0.02, z + 0.07, 0.48, 0.04, 0.27, 0x542f23),
-    box(x - 0.22, y + s * 0.025 - 0.016, z + 0.09, 0.44, 0.032, 0.23, 0x82412c),
-    tube(
-      point(x - 0.18, y + s * 0.055, z + 0.32),
-      point(x + 0.18, y + s * 0.055, z + 0.32),
-      0.018,
-      steel,
+  return rows.map((h, i) => ({
+    ...box(
+      x,
+      y - 0.017,
+      z + h,
+      length,
+      0.034,
+      0.081,
+      i % 2 ? wood : 0x904933,
+      'wagonWood',
     ),
-    box(x - 0.032, y + s * 0.05 - 0.016, z + 0.045, 0.064, 0.032, 0.12, iron),
-  ];
+    faceStyles: { zMax: { color: 0x583929 }, zMin: { color: 0x3c2920 } },
+  }));
 }
 
 function sidePanel(s: number, half: number, e: number) {
   const w = (half - doorHalf) / 3;
   const x = e < 0 ? -half : doorHalf;
   return [
-    ...decks.flatMap((z) => slats(x, w * 3, s * 1.34, z)),
+    ...decks.flatMap((z, i) => [
+      ...hatchBoard(s, half, e, i),
+      ...slats(x, w * 3, s * 1.34, z),
+    ]),
     ...[0, 1, 2, 3].map((i) =>
       box(x + i * w - 0.041, s * 1.4 - 0.03, 1.21, 0.082, 0.06, 2.14, steel),
-    ),
-    ...decks.flatMap((z) =>
-      [0, 1, 2].flatMap((i) =>
-        z === decks[0] && e === -s && i === (e < 0 ? 0 : 2)
-          ? []
-          : hatch(x + (i + 0.5) * w, s, z),
-      ),
     ),
   ];
 }
@@ -76,6 +60,7 @@ export function doorOrigin(s: number, z: number, slide = 0) {
 
 function door(s: number) {
   return [
+    box(-doorHalf, -0.032, 0, 2 * doorHalf, 0.064, 0.41, wood, 'wagonWood'),
     ...slats(-doorHalf, doorHalf * 2, 0, 0),
     ...[-0.76, 0, 0.76].map((x) =>
       box(x - 0.032, s * 0.043 - 0.018, 0, 0.064, 0.036, 1, steel),
@@ -104,7 +89,7 @@ function door(s: number) {
 }
 
 export const boardX = (half: number) => half - (half - doorHalf) / 6;
-export function a8Side(s: number, half: number, open: boolean) {
+export function a8Side(s: number, half: number, motion: A8Motion) {
   return [
     a8Part('wall:' + s, [
       ...sides.flatMap((e) => sidePanel(s, half, e)),
@@ -125,8 +110,11 @@ export function a8Side(s: number, half: number, open: boolean) {
         box(s < 0 ? -2.45 : -0.85, s * 1.49 - 0.045, z, 3.3, 0.09, 0.04, iron),
       ),
     ]),
+    ...sideHatches(s, half).map(({ id, origin }) =>
+      a8Part(id, hatchLeaf(s, motion.hatch), origin),
+    ),
     ...decks.map((z, i) =>
-      a8Part('door:' + s + ':' + i, door(s), doorOrigin(s, z, open ? 1 : 0)),
+      a8Part('door:' + s + ':' + i, door(s), doorOrigin(s, z, motion.door)),
     ),
   ];
 }

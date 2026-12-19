@@ -50,8 +50,8 @@ it.each([true, false])(
   'slides each A8 door along its own deck without shifting the running gear (cab %s)',
   (cab) => {
     const closed = a8Anchors(cab),
-      open = a8Anchors(cab, true);
-    const parts = placedA8(cab, 0, true);
+      open = a8Anchors(cab, { door: 1, hatch: 0 });
+    const parts = placedA8(cab, 0, { door: 1, hatch: 0 });
     expect(open['axle:1'].x - open['axle:-1'].x).toBeCloseTo(4);
     expect(parts.filter((p) => p.id.startsWith('v:floor:'))).toHaveLength(2);
     for (const s of [-1, 1]) {
@@ -97,5 +97,28 @@ it.each(railwayIds)(
       expect(brakeEquipment(car).handWeight).toBe(brakeCab ? 10 : 0);
     }
     expect(validateSave(state)).toEqual(state);
+  },
+);
+
+it.each([true, false])(
+  'rotates all A8 hatches outward about fixed hinges (cab %s)',
+  (cab) => {
+    const anchors = a8Anchors(cab);
+    for (const hatch of [0, 0.5, 1]) {
+      const parts = placedA8(cab, 0, { door: 0, hatch });
+      const leaves = parts.filter((p) => p.id.startsWith('v:hatch:'));
+      expect(leaves).toHaveLength(22);
+      for (const leaf of leaves) {
+        expect(leaf.position).toEqual(anchors[leaf.id.slice(2)]);
+        const face = leaf.shapes[0];
+        if (face.kind !== 'surface') throw Error(leaf.id);
+        const top = face.points[0],
+          bottom = face.points[3];
+        const dy = (bottom.y - top.y) * Math.sign(leaf.position.y);
+        const dz = bottom.z - top.z;
+        expect(Math.hypot(dy, dz)).toBeCloseTo(0.23);
+        expect(Math.atan2(dy, -dz)).toBeCloseTo((hatch * 110 * Math.PI) / 180);
+      }
+    }
   },
 );

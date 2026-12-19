@@ -24,12 +24,16 @@ import {
   a8Roof,
   a8Side,
   boardX,
-  decks,
-  sides,
   doorOrigin,
   a8Lamp,
 } from './a8-body';
-
+import {
+  decks,
+  sides,
+  sideHatches,
+  restingA8,
+  type A8Motion,
+} from './a8-hatches';
 export const a8Class = (cab: boolean) =>
   wagonClasses.find((c) => c.key === (cab ? 'vcab' : 'v'))!;
 const plain = a8Class(false),
@@ -50,17 +54,30 @@ export const isA8 = (v: Pick<Vehicle, 'model' | 'kind'>) =>
 export const a8TrackPose = (s: GameState, v: Vehicle) =>
   bogieTrackPose(s, v, axle);
 
-export function a8Anchors(cab = false, open = false): Record<string, Vec3> {
-  const { half, shift, body, cabOffset } = dimensions(cab);
+function bodyAnchors(body: number, shift: number, motion: A8Motion) {
   const offset = (p: Vec3) => point(p.x + shift, p.y, p.z);
-  return Object.fromEntries([
+  return [
+    ...sides.flatMap((s) =>
+      sideHatches(s, body).map(({ id, origin }) => [id, offset(origin)]),
+    ),
     ...decks.flatMap((z, i) => [
       ['cargo:' + i, point(shift, 0, z)],
       ...sides.map((s) => [
         'door:' + s + ':' + i,
-        offset(doorOrigin(s, z, open ? 1 : 0)),
+        offset(doorOrigin(s, z, motion.door)),
       ]),
     ]),
+  ];
+}
+
+export function a8Anchors(
+  cab = false,
+  motion = restingA8,
+): Record<string, Vec3> {
+  const { half, shift, body, cabOffset } = dimensions(cab);
+  const offset = (p: Vec3) => point(p.x + shift, p.y, p.z);
+  return Object.fromEntries([
+    ...bodyAnchors(body, shift, motion),
     ...sides.flatMap((e) => [
       ['axle:' + e, point(e * axle, 0, 0.5)],
       ['coupling:' + e, point(e * (half + 0.45), 0, 1.04)],
@@ -128,7 +145,7 @@ function cabWall(half: number) {
   );
 }
 
-function bodyParts(cab: boolean, open: boolean) {
+function bodyParts(cab: boolean, motion: A8Motion) {
   const { body, shift } = dimensions(cab);
   return [
     ...decks.map((z, i) =>
@@ -145,7 +162,7 @@ function bodyParts(cab: boolean, open: boolean) {
         ),
       ]),
     ),
-    ...sides.flatMap((s) => a8Side(s, body, open)),
+    ...sides.flatMap((s) => a8Side(s, body, motion)),
     a8End(-1, body),
     cab ? cabWall(body) : a8End(1, body),
     a8Roof(body, cab),
@@ -155,17 +172,17 @@ function bodyParts(cab: boolean, open: boolean) {
   }));
 }
 
-export function placedA8(cab = false, yaw = 0, open = false) {
+export function placedA8(cab = false, yaw = 0, motion = restingA8) {
   const parts = [
     {
       id: 'v',
       origin: point(),
       yaw,
-      anchors: a8Anchors(cab, open),
+      anchors: a8Anchors(cab, motion),
       shapes: [],
     },
     ...frame(cab),
-    ...bodyParts(cab, open),
+    ...bodyParts(cab, motion),
     ...(cab ? cabParts() : []),
   ];
   return placeAssembly({ id: 'v', parts }, {});
