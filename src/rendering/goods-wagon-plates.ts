@@ -44,12 +44,13 @@ function labelled(
 export type WagonPlate = Omit<GoodsPlate, 'mark'> & {
   mark: Mark | null;
   ink?: number;
+  postalTitle?: string;
 };
 export function captionRows(p: WagonPlate) {
   if (p.mark === 'reichspost')
     return [
       {
-        text: 'Kaiserliche Post',
+        text: p.postalTitle ?? 'Kaiserliche Post',
         size: 0.16,
         z: p.z + p.height / 2 + 0.19,
         fill: 0xe9c361,

@@ -7,8 +7,6 @@ import {
   shunterWagon,
   uncouplingTimes,
 } from '../../src/simulation/shunter-uncoupling';
-import { wagonClasses } from '../../src/simulation/wagon-classes';
-import { wagonVehicle } from '../../src/simulation/wagon-vehicles';
 import { locate } from '../../src/simulation/track';
 
 const CONFIRM = 'Wagen abgestellt. Fritz ist wieder auf der Bühne.';
@@ -117,10 +115,7 @@ describe('Rangierer kuppelt sichtbar ab (#251)', () => {
     expect(auto.c.uncoupling).toBeUndefined();
     expect(loco(auto.s).vehicleIds).not.toContain(first);
     const { s, c } = yard();
-    const spec = wagonClasses.find((x) => x.key === 'post')!;
-    const v = wagonVehicle(spec, { id: 'ohne', number: '1', owner: 'K' });
-    s.vehicles[v.id] = v;
-    c.vehicleIds.unshift(v.id);
+    s.vehicles[c.vehicleIds[0]].model = 'Prüfwagen ohne Trittanker';
     expect(shunterWagon(s, c)).toBeNull();
     const before = c.vehicleIds.length;
     split(s, 1);

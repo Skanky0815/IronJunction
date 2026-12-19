@@ -2,9 +2,11 @@ import { objectPreview } from './asset-lab-preview-model';
 import type { PreviewSpec } from './asset-lab-preview-model';
 import type { LabAsset, LabState } from './asset-lab-state';
 import type { PwPostMotion } from '../rendering/pwpost-animation';
-export const pwPostPreviewSpec = (): PreviewSpec => ({
+export const pwPostPreviewSpec = (post = false): PreviewSpec => ({
   kind: 'vehicle',
-  title: 'PwPost · Ladetüren, Pakete und Räder',
+  title: post
+    ? 'Post · Ladetüren, Bremserhaustür, Pakete und Räder'
+    : 'PwPost · Ladetüren, Pakete und Räder',
   duration: 4,
   states: [
     { value: 'doorOpen', label: 'Türen öffnen · beladen' },

@@ -1,3 +1,4 @@
+import { postalParts } from './post4-model';
 import { pw4GangwayParts } from './pw4-gangways';
 import type { ExpressGangways } from './express-coach-gangway';
 import { point, placeAssembly, transform } from './modular/assembly';
@@ -15,6 +16,7 @@ export function pw4Parts(
   loaded = false,
   connections: ExpressGangways = {},
 ) {
+  if (v === 'postal') return postalParts(open, loaded, connections);
   return [
     { id: 'pw4', origin: point(), shapes: [], anchors: pw4Anchors() },
     ...pw4Frame(),

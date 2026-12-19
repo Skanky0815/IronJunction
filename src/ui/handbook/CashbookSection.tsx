@@ -72,10 +72,11 @@ function PurchaseCatalogNote() {
       die Verwaltung für den Kauf fest. Der gewählte Reiter bleibt offen, auch
       wenn die Verwaltung dort keine Bauart anbietet. Unter <b>Alle</b> siehst
       du alle Verwaltungen. Bei Loks zeigt das Wappen die Herkunft, bei
-      Verbandswagen kannst du die Verwaltung wählen. Ist der Kauf gesperrt,
-      steht der Grund darunter. Ein Klick auf den Namen zeigt Bild und Daten:
-      Sitzplätze oder Ladegewicht, Waren im Spiel und bei Loks die Zuglast im
-      Spiel.
+      Verbandswagen und den Bahnpostwagen Post, Post4ü und PwPost kannst du die
+      Verwaltung wählen. Für Postaufträge fasst der PwPost bis zu 3 t, der Post
+      5 t und der Post4ü 6 t. Ist der Kauf gesperrt, steht der Grund darunter.
+      Ein Klick auf den Namen zeigt Bild und Daten: Sitzplätze oder Ladegewicht,
+      Waren im Spiel und bei Loks die Zuglast im Spiel.
     </p>
   );
 }

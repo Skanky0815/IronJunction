@@ -1,3 +1,4 @@
+import { PW4_LENGTH, PW4_BOGIE } from '../shared/pw4-templates';
 import { pw4Wagons } from './wagon-classes-pw4';
 import { corridorWagons } from './wagon-classes-corridor';
 import { COACH_TEMPLATES } from '../shared/coach-templates';
@@ -178,7 +179,32 @@ export const passengerWagons: WagonDraft[] = [
     assumed: ['Gebaut ab'],
   }),
   coach({
+    key: 'post4u',
+    shape: 'mail',
+    mark: 'Post4ü',
+    name: 'Bahnpostwagen der Reichspost mit Faltenbalg',
+    since: 1912,
+    axles: 4,
+    length: PW4_LENGTH,
+    bogieBase: PW4_BOGIE * 2,
+    axleBase: 2.5,
+    weight: 40.37,
+    capacity: 6,
+    loads: ['Briefe', 'Pakete'],
+    goods: [{ commodity: 'Post', amount: 6, duration: 90 }],
+    info: 'Vierachsiger Bahnpostwagen mit Oberlicht und geschlossenen Übergängen nach der Modellvorlage Halle 2874.',
+    assumed: [
+      'Länge über Puffer',
+      'Drehzapfenabstand',
+      'Gebaut ab',
+      'Eigengewicht',
+      'Ladegewicht',
+    ],
+  }),
+  coach({
     key: 'post',
+    cab: 'always',
+    axleBase: 6,
     shape: 'mail',
     mark: 'Post',
     name: 'Bahnpostwagen der Reichspost',
@@ -188,6 +214,7 @@ export const passengerWagons: WagonDraft[] = [
     weight: 15,
     capacity: 5,
     loads: ['Briefe', 'Pakete'],
+    goods: [{ commodity: 'Post', amount: 5, duration: 75 }],
     info: 'Eigentum der Reichspost; die Bahn beförderte ihn in jedem Regelzug unentgeltlich mit.',
     assumed: ['Länge über Puffer', 'Eigengewicht', 'Ladegewicht'],
   }),

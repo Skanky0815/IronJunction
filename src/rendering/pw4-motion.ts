@@ -8,6 +8,7 @@ export type Pw4Motion = {
   wheelAngle?: number;
 };
 type Moving = {
+  hinged?: (open: number, side: number) => void;
   doors: { object: Container; side: number }[];
   cargo: Container;
   angle: number;
@@ -29,6 +30,7 @@ export function updatePw4Motion(root: Container, motion: Pw4Motion) {
   const wheelsChanged = moving.wheels(motion.wheelAngle ?? 0);
   if (key === moving.last) return wheelsChanged;
   moving.last = key;
+  moving.hinged?.(open, motion.side);
   for (const d of moving.doors) {
     const shift =
       motion.side === 0 || motion.side === d.side ? open * PW4.doorTravel : 0;

@@ -1,6 +1,6 @@
 import { LOADING_START } from '../loading-world';
 import { wagonClasses } from '../../simulation/wagon-classes';
-import { wagonVehicle } from '../../simulation/wagon-vehicles';
+import { loadKind, wagonVehicle } from '../../simulation/wagon-vehicles';
 import { loadingZone } from '../../simulation/loading-zones';
 import { createWorld } from '../../simulation/world';
 import { nextEconomyId } from '../../simulation/economy-state';
@@ -14,17 +14,15 @@ import type { GameState, TransportOrder, Vehicle } from '../../shared/types';
 import { levelNetwork, levelState, parked, straight } from '../kit';
 import type { TestLevel } from '../kit';
 
-function post(index: number) {
-  const v = wagonVehicle(
-    wagonClasses.find((c) => c.key === 'pwpost')!,
-    {
-      id: `rampe-pwpost-${index + 1}`,
-      number: `PwPost · ${index + 1}`,
-      owner: 'Testebene',
-    },
-  );
+function post(key: string, index: number) {
+  const spec = wagonClasses.find((c) => c.key === key)!;
+  const v = wagonVehicle(spec, {
+    id: `rampe-${key}-${index + 1}`,
+    number: `${spec.mark} · ${index + 1}`,
+    owner: 'Testebene',
+  });
   v.facing = index === 0 ? 1 : -1;
-  return { ...v, kind: 'wagon' as const };
+  return { ...v, kind: loadKind(spec) };
 }
 
 function parcels(s: GameState): TransportOrder {
@@ -66,23 +64,30 @@ function unload(s: GameState, v: Vehicle) {
   );
 }
 
-export function pwpostRampState() {
-  const network = levelNetwork(
-    { a: { x: 1490, y: 180 }, b: { x: 1640, y: 180 } },
-    [
-      {
-        id: 'goodsShed',
-        name: 'Güterschuppen · Rampe',
-        from: 'a',
-        to: 'b',
-        segments: straight({ x: 1490, y: 180 }, { x: 1640, y: 180 }),
-      },
-    ],
-  );
-  const vehicles = [post(0), post(1)];
+function rampNetwork() {
+  return levelNetwork({ a: { x: 1490, y: 180 }, b: { x: 1640, y: 180 } }, [
+    {
+      id: 'goodsShed',
+      name: 'Güterschuppen · Rampe',
+      from: 'a',
+      to: 'b',
+      segments: straight({ x: 1490, y: 180 }, { x: 1640, y: 180 }),
+    },
+  ]);
+}
+
+function ramp(keys: [string, string]) {
+  const network = rampNetwork();
+  const vehicles = keys.map(post);
   const high = loadingZone(network, 'goodsShed').high;
   const consists = vehicles.map((v, i) =>
-    parked(v.id, [v.id], 'goodsShed', high - 0.3 - i * 12.3, 'Rampe'),
+    parked(
+      v.id,
+      [v.id],
+      'goodsShed',
+      high - 0.3 - i * (vehicles[0].length + 0.45),
+      'Rampe',
+    ),
   );
   const s = levelState(network, vehicles, consists);
   s.time = LOADING_START;
@@ -93,6 +98,17 @@ export function pwpostRampState() {
   updateTransports(s);
   return s;
 }
+
+export const pwpostRampState = () => ramp(['pwpost', 'pwpost']);
+export const postalRampState = () => ramp(['post', 'post4u']);
+
+export const levels = (): TestLevel[] => [
+  {
+    id: 'e2e-post-rampe',
+    title: { name: 'Testebene', kind: 'Post und Post4ü entladen an der Rampe' },
+    build: postalRampState,
+  },
+];
 
 export const level: TestLevel = {
   id: 'e2e-pwpost-rampe',

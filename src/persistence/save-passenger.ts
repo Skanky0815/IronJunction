@@ -11,7 +11,8 @@ import { locate, occupancy } from '../simulation/track';
 import { shape } from './save-shape';
 import { locomotiveAllowed } from '../simulation/locomotive-classes';
 import { PASSENGER_DWELL } from '../simulation/passenger';
-import { coachIdsOf } from '../simulation/passenger-formation';
+import { wagonClass } from '../simulation/wagon-classes';
+import { coachIdsOf, serviceCargo } from '../simulation/passenger-formation';
 import {
   formationIssues,
   wagonClassByKey,
@@ -164,7 +165,7 @@ function validateOnePassenger(s: GameState, p: PassengerTraffic) {
   for (const id of expectedWagons(s, p).slice(1))
     if (
       s.vehicles[id].orderId !== null ||
-      s.vehicles[id].cargo !== 'Reisende' ||
+      s.vehicles[id].cargo !== serviceCargo(wagonClass(s.vehicles[id].model)) ||
       s.vehicles[id].load !== 3
     )
       throw Error('Ungültiger Personenwagen.');

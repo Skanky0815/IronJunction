@@ -73,6 +73,8 @@ export const WAGON_TYPES: WagonType[] = [
     'T 11',
   ),
   coaches('pw3', 'Pw3', ['pw3'], 'T 11', ['Gepäck']),
+  coaches('post', 'Post', ['post'], 'T 11', ['Post']),
+  coaches('post4u', 'Post4ü', ['post4u'], 'P 8', ['Post']),
   marked(coaches('pwpost', 'PwPost', ['pwpost'], 'T 11', ['Post'])),
   coaches('cc', 'CC, ABC4 und AB4', ['cc', 'abc4', 'ab4'], 'P 8'),
   marked(coaches('d-zug', 'D-Zugwagen', ['ab4u', 'b4u', 'bc4u', 'c4u'], 'P 8')),

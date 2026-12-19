@@ -73,7 +73,10 @@ function withSpeed(c: WagonDraft): WagonClass {
     ? c.assumed
     : [...c.assumed, SPEED_FACT];
   const suppliers: readonly Railway[] =
-    workVariant(c.key) || /^A(?:[1-9]|10|11)$/.test(c.pattern ?? '')
+    c.shape === 'mail' ||
+    c.key === 'pwpost' ||
+    workVariant(c.key) ||
+    /^A(?:[1-9]|10|11)$/.test(c.pattern ?? '')
       ? railwayIds
       : c.key === 'fischwagen'
         ? []

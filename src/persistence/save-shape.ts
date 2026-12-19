@@ -152,8 +152,8 @@ function knownFreightFleet(
 
 function knownFormationWagons(s: GameState) {
   const f = s.passenger?.formation;
-  if (!shape(f, { name: '', locomotive: '', wagons: [''] })) return {};
-  if (!f!.wagons.length || !f!.wagons.every(wagonClassByKey)) return {};
+  if (!shape(f, { name: '', locomotive: '', wagons: [''] })) return null;
+  if (!f!.wagons.length || !f!.wagons.every(wagonClassByKey)) return null;
   return Object.fromEntries(formationWagons(s.seed, f!).map((v) => [v.id, v]));
 }
 
@@ -163,8 +163,10 @@ function knownPassengerFleet(
   base: GameState,
 ) {
   if (s.passenger) {
-    Object.assign(knownVehicles, passengerFleet(base.vehicles));
-    Object.assign(knownVehicles, knownFormationWagons(s));
+    Object.assign(
+      knownVehicles,
+      knownFormationWagons(s) ?? passengerFleet(base.vehicles),
+    );
     addLocomotive(knownVehicles, s, base, s.passenger, serviceLines.passenger);
     if (s.counterPassenger) {
       Object.assign(knownVehicles, counterWagons(base.vehicles, s.seed));

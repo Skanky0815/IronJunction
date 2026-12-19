@@ -1,3 +1,4 @@
+import { attachPost4 } from './post4-drawing';
 import { coachPlates } from './coach-plates';
 import { wagonLegends } from './goods-wagon-lettering';
 import { pw4WheelLayers, pw4IsAxle } from './pw4-wheels';
@@ -32,7 +33,9 @@ export function createPw4(
   if (side && Math.cos(angle) < 0) doors.reverse();
   object.addChild(cargo, shell, ...doors.map((d) => d.object));
   const wheels = pw4WheelLayers(object, parts, palette, side);
-  registerPw4Motion(object, { doors, cargo, angle, wheels });
+  const hinged =
+    v === 'postal' ? attachPost4(object, palette, angle, side) : undefined;
+  registerPw4Motion(object, { doors, cargo, angle, wheels, hinged });
   updatePw4Motion(object, { door: open, side: 0, loaded });
   return object;
 }
@@ -77,7 +80,8 @@ function lettering(
 
 const parcel = (p: PlacedPart) => p.id.includes(':parcel:');
 const door = (p: PlacedPart) => p.id.includes(':sliding-door:');
-const body = (p: PlacedPart) => !parcel(p) && !door(p);
+const body = (p: PlacedPart) =>
+  !parcel(p) && !door(p) && !p.id.includes(':postal-door:');
 
 function drawingParts(v: Pw4Variant, angle: number, separate: boolean) {
   return placedPw4(v, angle, 0, true).filter(

@@ -45,6 +45,8 @@ export const SHUNTER_PLATFORMS = new Set([
   'pw3',
   'pw',
   'pwpost',
+  'post',
+  'post4u',
 ]);
 
 export const FRONT_STEP = { reach: 0.32, y: 1.22, top: 0.6, grip: 0.13 };

@@ -1,3 +1,4 @@
+import { railwayIds } from '../../src/shared/railways';
 import { fleetEntries } from '../../src/ui/landing/fleet-data';
 import { FISCHWAGEN } from '../../src/shared/fischwagen-geometry';
 import { describe, expect, it } from 'vitest';
@@ -70,12 +71,18 @@ describe('fertig modellierte Fahrzeugflotte', () => {
     expect(s.vehicles[s.special!.locomotiveId].model).toBe('Preußische G 10');
   });
 
-  it('does not offer the unfinished mail wagon', () => {
-    const model = 'Post · Bahnpostwagen der Reichspost';
-    expect(offerFor(model)).toBeNull();
-    expect(catalogEntries().some((e) => e.portrait.model === model)).toBe(
-      false,
-    );
+  it.each([
+    'PwPost · Gepäck- und Postwagen',
+    'Post · Bahnpostwagen der Reichspost',
+    'Post4ü · Bahnpostwagen der Reichspost mit Faltenbalg',
+  ])('offers %s through every state railway', (model) => {
+    expect(offerFor(model)).toMatchObject({
+      kind: 'coach',
+      suppliers: railwayIds,
+    });
+    expect(
+      catalogEntries().find((e) => e.portrait.model === model)?.suppliers,
+    ).toEqual(railwayIds);
   });
 
   it('retains the finished covered wagon', () => {

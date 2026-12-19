@@ -159,10 +159,7 @@ describe('Rangierer auf der Wagenbühne (#251)', () => {
 
   it('lässt ohne Trittanker am lokfernsten Wagen keine Figur erscheinen', () => {
     const { s, c } = sample();
-    const spec = wagonClasses.find((x) => x.key === 'post')!;
-    const v = wagonVehicle(spec, { id: 'ohne', number: '1', owner: 'K' });
-    s.vehicles[v.id] = v;
-    c.vehicleIds.unshift(v.id);
+    s.vehicles[c.vehicleIds[0]].model = 'Prüfwagen ohne Trittanker';
     expect(shunterWagon(s, c)).toBeNull();
   });
 });

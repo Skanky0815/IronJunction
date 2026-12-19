@@ -24,12 +24,10 @@ function gameUse(c: WagonClass) {
   if (c.key === 'pw4') return 'Beschaffbar · ohne eigenen Gepäckdienst';
   if (['b4u', 'bc4u', 'c4u'].includes(c.key)) return 'Beschaffbar';
   if (c.key === 'ab4u') return 'Schnellzugdienst · beschaffbar';
-  if (c.key === 'pwpost')
-    return 'Kaufbar · Rangieren und Kuppeln; noch kein eigener Postdienst';
   if (c.key === 'pwg')
     return 'Beschaffbar · Zugbegleitung für Übergaben, Durchgangs- und Militärsonderzüge';
   if (['cc', 'abc4', 'ab4'].includes(c.key)) return 'Personenzug · beschaffbar';
-  if (c.group === 'Person')
+  if (c.group === 'Person' && !c.goods?.length)
     return c.model.startsWith('Preußischer Abteilwagen')
       ? 'Personenzug'
       : 'nur im Katalog';

@@ -1,3 +1,5 @@
+import { isPostVehicle } from './pwpost-vehicle';
+import { POST } from './post-model';
 import { isShortWagon, shortTrackPose } from './short-wagon';
 import { isNm, nmTrackPose } from './nm-vehicle';
 import { isKessel, kesselTrackPose } from './kessel-model';
@@ -30,6 +32,8 @@ function computeVehiclePoses(s: GameState) {
   return vehiclePoses(s).map((p) => {
     if (p.offstage) return p;
     const v = s.vehicles[p.id];
+    if (isPostVehicle(v))
+      return { ...p, ...bogieTrackPose(s, v, POST.axleBase / 2) };
     if (isShortWagon(v)) return { ...p, ...shortTrackPose(s, v) };
     if (isKessel(v)) return { ...p, ...kesselTrackPose(s, v) };
     if (isNm(v)) return { ...p, ...nmTrackPose(s, v) };

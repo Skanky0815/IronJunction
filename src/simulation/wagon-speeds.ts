@@ -17,6 +17,7 @@ export const WAGON_SPEEDS: Record<string, number> = {
   pw: 65,
   pwpost: 80,
   post: 80,
+  post4u: 100,
   pwg: 65,
   g: 65,
   gml: 65,

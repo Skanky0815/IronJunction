@@ -4,19 +4,22 @@ import { box, tube } from './platform-primitives';
 import { point } from './modular/assembly';
 import { PW4 as P, pw4Part, pw4Doors, pw4WindowXs } from './pw4-spec';
 import { pw4WindowBay } from './pw4-windows';
+export function pw4Floor(inset = 0.05) {
+  return pw4Part('floor', [
+    ...profileRibbon(
+      [-P.end, -P.taperEnd, -P.taperStart, P.taperStart, P.taperEnd, P.end],
+      (x) => -pw4BodyHalf(x) + inset,
+      (x) => pw4BodyHalf(x) - inset,
+      1.3,
+      0.08,
+      0x665c45,
+      'platformWood',
+    ),
+  ]);
+}
 export function pw4Body() {
   return [
-    pw4Part('floor', [
-      ...profileRibbon(
-        [-P.end, -P.taperEnd, -P.taperStart, P.taperStart, P.taperEnd, P.end],
-        (x) => -pw4BodyHalf(x) + 0.05,
-        (x) => pw4BodyHalf(x) - 0.05,
-        1.3,
-        0.08,
-        0x665c45,
-        'platformWood',
-      ),
-    ]),
+    pw4Floor(),
     ...[-1, 1].map((side) => pw4Part('side:' + side, sideWall(side))),
   ];
 }

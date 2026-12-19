@@ -62,6 +62,33 @@ describe('Bahnverwaltung am Wagen', () => {
       expect(restored.vehicles[p.id].administration).toBe(administration);
     },
   );
+  it.each(railwayIds)(
+    'liefert alle drei Bahnpostwagen von %s als eigene Wagen',
+    (administration) => {
+      const s = createWorld();
+      book(s, 'Fracht', 200000, 'Testguthaben');
+      for (const key of ['post', 'post4u', 'pwpost']) {
+        const c = wagonClasses.find((c) => c.key === key)!;
+        buyVehicle(s, c.model, administration);
+      }
+      const restored = validateSave(structuredClone(s));
+      expect(deliverPurchases(restored, 1, 0, 100)).toEqual(
+        restored.purchases.map((p) => p.id),
+      );
+      for (const p of restored.purchases) {
+        const car = restored.vehicles[p.id];
+        expect(car).toMatchObject({
+          model: p.model,
+          kind: 'wagon',
+          administration,
+          load: 0,
+          orderId: null,
+        });
+        expect(ownVehicle(car)).toBe(true);
+      }
+    },
+  );
+
   it('lehnt eine fremde Bauart vor der Buchung ab', () => {
     const s = createWorld(),
       balance = s.ledger.balance;

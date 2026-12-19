@@ -4,9 +4,12 @@ import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { expressBogies } from './express-coach-bogies';
 import { PW4 as P, pw4Part } from './pw4-spec';
-export function pw4Frame() {
+export function pw4Frame(postal = false) {
   return [
-    pw4Part('frame', [-1, 1].flatMap(frameSide)),
+    pw4Part(
+      'frame',
+      [-1, 1].flatMap((side) => frameSide(side, postal)),
+    ),
     pw4Part(
       'gas-tanks',
       [-0.5, 0.5].map((y) =>
@@ -45,7 +48,8 @@ function bogies() {
   }));
 }
 
-function frameSide(s: number) {
+function frameSide(s: number, postal: boolean) {
+  const inset = postal ? 0.065 : 0.12;
   return [
     ...profileRibbon(
       [
@@ -56,21 +60,24 @@ function frameSide(s: number) {
         P.taperEnd,
         P.frameEnd,
       ],
-      (x) => s * (pw4BodyHalf(x) - 0.12) - 0.065,
-      (x) => s * (pw4BodyHalf(x) - 0.12) + 0.065,
-      1.27,
-      0.24,
-      P.black,
+      (x) => s * (pw4BodyHalf(x) - inset) - 0.065,
+      (x) => s * (pw4BodyHalf(x) - inset) + 0.065,
+      postal ? P.floor : 1.27,
+      postal ? 0.28 : 0.24,
+      postal ? 0x232528 : P.black,
     ),
     ...truss(s),
-    box(
-      -P.taperStart,
-      s * 1.52 - 0.09,
-      0.93,
-      P.taperStart * 2,
-      0.18,
-      0.055,
-      P.black,
-    ),
+    ...(postal ? [] : [runningBoard(s)]),
   ];
+}
+function runningBoard(s: number) {
+  return box(
+    -P.taperStart,
+    s * 1.52 - 0.09,
+    0.93,
+    P.taperStart * 2,
+    0.18,
+    0.055,
+    P.black,
+  );
 }

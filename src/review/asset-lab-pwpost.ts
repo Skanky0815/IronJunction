@@ -11,45 +11,85 @@ import { pwViewAngle } from './asset-lab-pw';
 import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset, LabState } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
+import { post4Defaults } from './asset-lab-pw4';
 import { wagonClasses } from '../simulation/wagon-classes';
 import { wagonVehicle } from '../simulation/wagon-vehicles';
-export function pwPostSetup() {
+export function postKey() {
+  if (post4Setup()) return 'ironjunction.assetLab.post4u.v1';
+  if (postSetup()) return 'ironjunction.assetLab.post.v2';
+  return pwPostSetup() ? 'ironjunction.assetLab.pwpost.v1' : null;
+}
+function post4Setup() {
   return (
     typeof location !== 'undefined' &&
-    new URLSearchParams(location.search).get('setup') === 'pwpost'
+    new URLSearchParams(location.search).get('setup') === 'post4u'
+  );
+}
+function postSetup() {
+  return (
+    typeof location !== 'undefined' &&
+    new URLSearchParams(location.search).get('setup') === 'post'
+  );
+}
+export function pwPostSetup() {
+  return (
+    (typeof location !== 'undefined' &&
+      new URLSearchParams(location.search).get('setup') === 'pwpost') ||
+    postSetup() ||
+    post4Setup()
   );
 }
 export function pwPostCatalogue(): Record<string, Definition> {
+  return { ...postalEntries('post'), ...postalEntries('pwpost') };
+}
+function postalEntries(key: 'post' | 'pwpost'): Record<string, Definition> {
+  const post = key === 'post';
+  const labels = {
+    model: 'Schrägansicht',
+    side: 'Seite rechts',
+    opposite: 'Seite links',
+    front: 'Bremserende',
+    rear: 'Stirnseite',
+    open: 'Posttüren offen · Pakete',
+    'cab-open': 'Aufstieg · Bremserhaustür offen',
+  };
   return Object.fromEntries(
-    Object.entries({
-      model: 'Schrägansicht',
-      side: 'Seite rechts',
-      opposite: 'Seite links',
-      front: 'Bremserende',
-      rear: 'Stirnseite',
-      open: 'Posttüren offen · Pakete',
-      'cab-open': 'Aufstieg · Bremserhaustür offen',
-    }).map(([variant, label]) => [
-      `pwpost:${variant}`,
-      {
-        label: `PwPost · ${label}`,
-        prefix: 'POST',
-        category: 'vehicle',
-        object: { type: 'pwpost', variant },
-        vehicle: () =>
-          wagonVehicle(
-            wagonClasses.find((c) => c.key === 'pwpost')!,
-            {
-              id: 'lab-pwpost',
-              number: 'Erfurt 2678',
-              owner: 'Grafikvorschau',
-            },
-          ),
-      },
-    ]),
+    Object.entries(labels)
+
+      .map(([variant, label]) => [
+        `${key}:${variant}`,
+        {
+          label: `${post ? 'Post · Reichspost' : 'PwPost'} · ${label}`,
+          prefix: 'POST',
+          category: 'vehicle',
+          object: { type: 'pwpost', variant },
+          vehicle: () => postalVehicle(key),
+        },
+      ]),
+  );
+}
+function postalVehicle(key: string) {
+  const post = key === 'post';
+  return wagonVehicle(
+    wagonClasses.find((c) => c.key === key)!,
+    {
+      id: 'lab-' + key,
+      number: post ? '1875' : 'Erfurt 2678',
+      owner: 'Grafikvorschau',
+    },
   );
 }
 export function pwPostDefaults(): LabAsset[] {
+  if (post4Setup()) return post4Defaults();
+  const assets = pwPostLayout();
+  if (!postSetup()) return assets;
+  const cab = assets.shift()!;
+  return [...assets, cab].map((a) => ({
+    ...a,
+    kind: a.kind.replace('pwpost:', 'post:'),
+  }));
+}
+function pwPostLayout(): LabAsset[] {
   return [
     { id: 'P08', kind: 'pwpost:cab-open', x: 0, y: -19, angle: Math.PI / 9 },
     { id: 'P01', kind: 'pwpost:model', x: -8, y: -11, angle: Math.PI / 9 },
@@ -71,7 +111,10 @@ export function pwPostDefaults(): LabAsset[] {
 }
 export function pwPostZoom() {
   const host = document.querySelector('#viewport')!;
-  return Math.min((host.clientWidth - 60) / 34, (host.clientHeight - 70) / 54);
+  return Math.min(
+    (host.clientWidth - 60) / (post4Setup() ? 50 : 34),
+    (host.clientHeight - 70) / 54,
+  );
 }
 export function drawLabPwPost(view: LabView, asset: LabAsset, state: LabState) {
   if (restoreNature(view, asset)) {
@@ -91,27 +134,29 @@ function labCar(view: LabView, asset: LabAsset) {
   const angle = ['open', 'cab-open'].includes(variant)
     ? asset.angle
     : pwViewAngle(variant, asset.angle);
-  const car = new Container({ label: 'vehicle:pwpost:lab' });
+  const post = asset.kind.startsWith('post:');
+  const car = new Container({
+    label: post ? 'vehicle:post:lab' : 'vehicle:pwpost:lab',
+  });
+  const materials = { ...view.coalMaterials, ...view.platformMaterials };
   car.addChild(
     comparisonTrack(angle, side, ['front', 'rear'].includes(variant) ? 1.8 : 7),
     variant === 'model'
-      ? createAnimatedPwPost(
-          { ...view.coalMaterials, ...view.platformMaterials },
-          angle,
-        )
+      ? createAnimatedPwPost(materials, angle, post)
       : createPwPost(
-          { ...view.coalMaterials, ...view.platformMaterials },
+          materials,
           angle,
           side,
           variant === 'open' ? 1 : 0,
           variant === 'open',
           variant === 'cab-open' ? 1 : 0,
+          post,
         ),
   );
   return car;
 }
 function animate(view: LabView, asset: LabAsset, state: LabState) {
-  if (asset.kind !== 'pwpost:model') return;
+  if (!['pwpost:model', 'post:model'].includes(asset.kind)) return;
   const car = view.hits.get(asset.id)!;
   updatePwPostMotion(
     car.children[1] as Container,
@@ -120,6 +165,20 @@ function animate(view: LabView, asset: LabAsset, state: LabState) {
 }
 export function describePwPost() {
   if (!pwPostSetup()) return;
+  if (post4Setup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Post4ü · Kaiserlich Deutsche Post · Halle 2874';
+    document.querySelector('footer')!.textContent =
+      'H01/H02 Radlauf und Posttüren · H03/H04 Seiten · H05/H06 Stirnseiten · H07 Pakete · REF Stellwerk';
+    return;
+  }
+  if (postSetup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Post · #133 · Bahnpostwagen der Reichspost';
+    document.querySelector('footer')!.textContent =
+      'Entwurf · 12 m über Puffer · P01/P02 Türen, Pakete und Radlauf · P03/P04 Seiten · P05/P06 Stirnseiten · P07 Posttüren offen · P08 Bremserhaus · REF Stellwerk';
+    return;
+  }
   document.querySelector('.toolbar > span')!.textContent =
     'PwPost · #132 · Entwurf nach Postwagen Erfurt 2678';
   document.querySelector('footer')!.textContent =

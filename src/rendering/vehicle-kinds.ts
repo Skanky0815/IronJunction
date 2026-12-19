@@ -18,7 +18,7 @@ import { isCcVehicle } from './cc-vehicle';
 import { isSmlVehicle } from './sml-vehicle';
 import { isG10Vehicle } from './g10-vehicle-layout';
 import { isOmkVehicle } from './omk-vehicle-layout';
-import { isPwPostVehicle } from './pwpost-vehicle';
+import { isPwPostVehicle, isPostVehicle } from './pwpost-vehicle';
 import { isPwVehicle } from './pw-vehicle';
 import { isPw3Vehicle } from './pw3-vehicle';
 import { isCompartmentCoach } from './compartment-coach-vehicle';
@@ -64,6 +64,7 @@ export const VEHICLE_KINDS = [
   ['g10', isG10Vehicle],
   ['omk', isOmkVehicle],
   ['ommk', isOmmkVehicle],
+  ['post', isPostVehicle],
   ['pwpost', isPwPostVehicle],
   ['pw', isPwVehicle],
   ['pw3', isPw3Vehicle],

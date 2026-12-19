@@ -31,7 +31,7 @@ import {
   workerHouseDefaults,
 } from './asset-lab-worker-houses';
 import { expressSetup, expressDefaults } from './asset-lab-express';
-import { pwPostSetup, pwPostDefaults } from './asset-lab-pwpost';
+import { postKey, pwPostDefaults } from './asset-lab-pwpost';
 import { ccSetup, ab4Setup, ccDefaults } from './asset-lab-cc';
 import { pwSetup, pwDefaults } from './asset-lab-pw';
 import { seatedPeopleSetup } from './asset-lab-seated-people';
@@ -212,7 +212,7 @@ const KEY =
   (ruralSetup() ? 'ironjunction.assetLab.kleinwalde.v1' : null) ??
   (workerEstateSetup() ? 'ironjunction.assetLab.workerEstate.v2' : null) ??
   (workerHouseSetup() ? 'ironjunction.assetLab.workerHouses.v2' : null) ??
-  (pwPostSetup() ? 'ironjunction.assetLab.pwpost.v1' : null) ??
+  postKey() ??
   (seatedPeopleSetup() ? 'ironjunction.assetLab.seatedPeople.v1' : null) ??
   (stationPeopleSetup() ? 'ironjunction.assetLab.stationPeople.v3' : null) ??
   (brakeCabSetup() ? brakeCabStorageKey() : null) ??
@@ -267,7 +267,7 @@ export function defaults(): LabAsset[] {
   if (g10lSetup()) return g10lDefaults();
   if (workerHouseSetup()) return workerHouseDefaults();
   if (expressSetup()) return expressDefaults();
-  if (pwPostSetup()) return pwPostDefaults();
+  if (postKey()) return pwPostDefaults();
   if (ccSetup()) return ccDefaults();
   if (pwSetup()) return pwDefaults();
   if (personnelKey()) return personnelDefaults();

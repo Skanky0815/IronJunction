@@ -1,3 +1,4 @@
+import { CLOSED_CARGO_DOORS, type CargoDoors } from '../simulation/cargo-doors';
 import { Graphics } from './scene';
 import { pw4WheelLayers, pw4IsAxle } from './pw4-wheels';
 import { updatePw4Motion } from './pw4-motion';
@@ -24,6 +25,7 @@ import { coachVehicleBounds } from './compartment-coach-vehicle';
 import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
 
 type Entry = {
+  cargoDoors?: CargoDoors;
   object: Container;
   bogies: ModelLayer[];
   gangways: ReturnType<typeof pw4GameGangways>;
@@ -42,11 +44,18 @@ export function createWorldPw4(
       selected: boolean,
       s: GameState,
     ) => place(entries, materials, wheels, pool, v, selected, s),
-    update: (s: GameState) => {
+    update: (
+      s: GameState,
+      _seconds: number,
+      doors?: Map<string, CargoDoors>,
+    ) => {
       let changed = false;
       for (const [id, e] of entries) {
         if (e.object.destroyed || !s.vehicles[id]) entries.delete(id);
-        else changed = animate(e, s.vehicles[id], s, wheels) || changed;
+        else {
+          e.cargoDoors = doors?.get(id) ?? CLOSED_CARGO_DOORS;
+          changed = animate(e, s.vehicles[id], s, wheels) || changed;
+        }
       }
       return changed;
     },
@@ -107,11 +116,14 @@ function selection(angle: number) {
 }
 
 function animate(e: Entry, v: Vehicle, s: GameState, wheels: WheelPhases) {
-  const motion = coachPlatformDoors(s, {
-    ...e.pose,
-    id: v.id,
-    offstage: false,
-  });
+  const motion =
+    v.kind === 'wagon'
+      ? (e.cargoDoors ?? CLOSED_CARGO_DOORS)
+      : coachPlatformDoors(s, {
+          ...e.pose,
+          id: v.id,
+          offstage: false,
+        });
   const changed = updatePw4Motion(e.object, {
     door: motion.door,
     side: motion.doorSide,

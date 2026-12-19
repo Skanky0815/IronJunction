@@ -1,4 +1,5 @@
 import { railwayCodes, railways } from '../../shared/railways';
+import { ownVehicle } from '../../simulation/prices';
 import { wagonClass } from '../../simulation/wagon-classes';
 import { automaticConsist } from '../../simulation/freight';
 import type { VehicleProps } from './derive';
@@ -75,11 +76,17 @@ export function VehicleSpecs({ ctx, vehicle, consist }: VehicleProps) {
       </div>
       <dl className="specs">
         <MotionSpecs ctx={ctx} vehicle={vehicle} consist={consist} />
-        {vehicle.administration && (
-          <Spec label="Bahnverwaltung">
-            {railwayCodes[vehicle.administration]} ·{' '}
-            {railways[vehicle.administration]}
-          </Spec>
+        {!ownVehicle(vehicle) &&
+        vehicle.kind === 'coach' &&
+        wagonClass(vehicle.model)?.shape === 'mail' ? (
+          <Spec label="Eigentümer">Reichspost</Spec>
+        ) : (
+          vehicle.administration && (
+            <Spec label="Bahnverwaltung">
+              {railwayCodes[vehicle.administration]} ·{' '}
+              {railways[vehicle.administration]}
+            </Spec>
+          )
         )}
         <SupplySpecs vehicle={vehicle} />
         <WagonCard {...{ ctx, vehicle, consist }} />

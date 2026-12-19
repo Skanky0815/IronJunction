@@ -101,6 +101,7 @@ export const WHEELED_SCENES = {
   omk: createWorldOmk,
   ommk: createWorldOmmk,
   sml: createWorldSml,
+  post: createWorldPwPost,
   pwpost: createWorldPwPost,
   g10: createWorldG10,
 } satisfies Partial<Record<VehicleKind, WheeledScene>>;

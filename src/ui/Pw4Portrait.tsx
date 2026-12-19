@@ -1,3 +1,4 @@
+import { post4Plates, post4Text } from '../rendering/post4-drawing';
 import { pw4Doors } from '../rendering/pw4-spec';
 import { coachPlates } from '../rendering/coach-plates';
 import { useEffect, useRef, useState } from 'react';
@@ -23,7 +24,7 @@ export function Pw4Portrait({
       ref={host}
       className="vehicle-side-image"
       role="img"
-      aria-label={`Seitenansicht: ${variant === 'gangway' ? 'Pw4ü mit' : 'Pw4 ohne'} Faltenbalg`}
+      aria-label={`Seitenansicht: ${variant === 'postal' ? 'Post4ü · Halle 2874 mit' : variant === 'gangway' ? 'Pw4ü mit' : 'Pw4 ohne'} Faltenbalg`}
     >
       {failed ? 'Seitenansicht konnte nicht geladen werden.' : null}
     </div>
@@ -32,21 +33,23 @@ export function Pw4Portrait({
 
 function mount(
   host: HTMLElement,
-  variant: 'gangway' | 'plain',
+  variant: 'gangway' | 'plain' | 'postal',
   load: number,
   failed: () => void,
 ) {
   return mountWagonPortrait(
     host,
     placedPw4(variant, 0, 0, load > 0),
-    [
-      ...pw4Doors.map(coachPlates.pw4),
-      [
-        variant === 'gangway' ? 'Hannover 05106 Pü' : 'Hannover 05798 Pw4',
-        4.15,
-        2.55,
-      ],
-    ],
+    variant === 'postal'
+      ? [...post4Plates, ...post4Text]
+      : [
+          ...pw4Doors.map(coachPlates.pw4),
+          [
+            variant === 'gangway' ? 'Hannover 05106 Pü' : 'Hannover 05798 Pw4',
+            4.15,
+            2.55,
+          ],
+        ],
     failed,
     EXPRESS.length,
   );

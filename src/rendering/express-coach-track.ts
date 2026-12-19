@@ -34,8 +34,7 @@ export function expressTrackGangways(
 
 function hasGangway(v: Vehicle) {
   return (
-    isExpressVehicle(v) ||
-    (isPw4Vehicle(v) && pw4VehicleVariant(v) === 'gangway')
+    isExpressVehicle(v) || (isPw4Vehicle(v) && pw4VehicleVariant(v) !== 'plain')
   );
 }
 function gangwayTrackPose(s: GameState, v: Vehicle) {

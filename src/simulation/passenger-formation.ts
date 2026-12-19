@@ -42,6 +42,19 @@ function serviceWagon(c: WagonClass, id: string, number: string) {
   );
 }
 
+export function serviceCargo(c: WagonClass | null) {
+  return c?.shape === 'mail' ? 'Post' : 'Reisende';
+}
+
+function serviceNumber(coaches: WagonClass[], index: number) {
+  const c = coaches[index];
+  if (c.shape !== 'mail') return `${c.mark} ${32101 + index}`;
+  const previous = coaches
+    .slice(0, index)
+    .filter((other) => other.key === c.key);
+  return String((c.key === 'post4u' ? 2874 : 1875) + previous.length);
+}
+
 export function formationWagons(seed: number, f: ServiceFormation): Vehicle[] {
   const [van, ...coaches] = f.wagons.map((key) => wagonClassByKey(key)!);
   const baggage = {
@@ -57,11 +70,11 @@ export function formationWagons(seed: number, f: ServiceFormation): Vehicle[] {
     ...coaches.map((c, i) => {
       const id = `personenwagen-${i + 1}`;
       return {
-        ...serviceWagon(c, id, `${c.mark} ${32101 + i}`),
+        ...serviceWagon(c, id, serviceNumber(coaches, i)),
         facing: initialWagonFacing(id, seed),
-        capacity: 6,
+        capacity: c.shape === 'mail' ? c.capacity : 6,
         load: 3,
-        cargo: 'Reisende',
+        cargo: serviceCargo(c),
         destination: 'Westhafen',
       };
     }),

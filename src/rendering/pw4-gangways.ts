@@ -4,7 +4,7 @@ export function pw4GangwayParts(
   v: Pw4Variant,
   connections: ExpressGangways = {},
 ) {
-  return v === 'gangway'
+  return v !== 'plain'
     ? [-1, 1].map((e) =>
         pw4Part('gangway:' + e, gangwayAt(e, P.end, connections[e])),
       )

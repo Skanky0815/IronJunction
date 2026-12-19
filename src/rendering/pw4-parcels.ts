@@ -1,8 +1,8 @@
 import { point } from './modular/assembly';
 import { pw3Parcels } from './pw3-parcels';
-export function pw4Parcels() {
+export function pw4Parcels(doors = [-4.15, 4.15]) {
   const parcels = pw3Parcels().filter((p) => p.id.startsWith('pw3:parcel:'));
-  return [-4.15, 4.15].flatMap((x) =>
+  return doors.flatMap((x) =>
     parcels.map((p) => ({
       ...p,
       id: `pw4:parcel:${x}:${p.id}`,

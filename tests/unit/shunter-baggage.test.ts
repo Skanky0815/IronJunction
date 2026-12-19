@@ -10,7 +10,7 @@ import { rideStyle } from '../../src/rendering/shunter-ride';
 import { mountedShunter } from '../../src/rendering/personnel-mounts';
 import { point, transform } from '../../src/rendering/modular/assembly';
 
-it.each(['pw4u', 'pw4', 'pw3', 'pw', 'pwg', 'pwpost'])(
+it.each(['post4u', 'pw4u', 'pw4', 'pw3', 'pw', 'pwg', 'pwpost', 'post'])(
   'matches the actual access steps at both ends of %s',
   (key) => {
     const s = coachState(key),
@@ -21,7 +21,7 @@ it.each(['pw4u', 'pw4', 'pw3', 'pw', 'pwg', 'pwpost'])(
       v.facing = end;
       const stand = wagonPersonnelAnchor(v, end)!;
       const style = rideStyle(v, end);
-      if (end === 1 && ['pw', 'pwg', 'pwpost'].includes(key)) {
+      if (end === 1 && ['pw', 'pwg', 'pwpost', 'post'].includes(key)) {
         expect(style).toBe('front');
         continue;
       }

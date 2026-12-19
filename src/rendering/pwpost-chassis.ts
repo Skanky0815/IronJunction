@@ -3,14 +3,22 @@ import { box, tube } from './platform-primitives';
 import { endFittings } from './goods-wagon-frame';
 import { wagonRunningGear } from './goods-wagon-running-gear';
 import { PWPOST as P, pwpostPart } from './pwpost-spec';
-export function pwpostChassis() {
+export function pwpostChassis({
+  endX = P.end,
+  axleBase = P.axleBase,
+  cabStep = true,
+} = {}) {
   return [
-    frame(),
-    floor(),
+    frame(endX),
+    floor(P.cabEnd, endX),
     ...[-1, 1].map((end) =>
-      pwpostPart(`end:${end}`, endFittings(end), point(end * P.end)),
+      pwpostPart(
+        `end:${end}`,
+        endFittings(end, false, end > 0 || cabStep),
+        point(end * endX),
+      ),
     ),
-    ...wagonRunningGear(P.axleBase).map((part) => ({
+    ...wagonRunningGear(axleBase).map((part) => ({
       ...part,
       id: part.id.replace('g10:', 'pwpost:'),
       parent: 'pwpost',
@@ -23,17 +31,17 @@ export function pwpostChassis() {
   ];
 }
 
-function frame() {
+function frame(endX: number) {
   return pwpostPart(
     'frame',
     [-1, 1].flatMap((side) => [
-      box(-P.end, side * 1.17 - 0.06, 0.94, P.end * 2, 0.12, 0.29, P.iron),
-      box(-P.end, side * 1.21 - 0.1, 1.21, P.end * 2, 0.2, 0.04, P.black),
+      box(-endX, side * 1.17 - 0.06, 0.94, endX * 2, 0.12, 0.29, P.iron),
+      box(-endX, side * 1.21 - 0.1, 1.21, endX * 2, 0.2, 0.04, P.black),
       box(
-        -P.end + 0.05,
+        -endX + 0.05,
         side * 1.5 - 0.13,
         0.73,
-        P.end * 2 - 0.1,
+        endX * 2 - 0.1,
         0.26,
         0.07,
         P.black,
@@ -42,14 +50,14 @@ function frame() {
   );
 }
 
-function floor() {
+function floor(start: number, endX: number) {
   return pwpostPart('floor', [
     {
       ...box(
-        P.cabEnd,
+        start,
         -1.4,
         1.17,
-        P.end + 0.075 - P.cabEnd,
+        endX + 0.075 - start,
         2.8,
         P.floor - 1.17,
         0x766c52,

@@ -148,3 +148,20 @@ describe('Zugvorlagen für Fahrplanleistungen (#163)', () => {
     expect(() => validateSave(swapped)).toThrow(/Zugvorlage|Fahrzeug/);
   });
 });
+
+it('keeps mail separate from passengers in a saved service formation', () => {
+  const s = game();
+  const f = { ...REBUILT, wagons: ['pw3', 'post', 'post4u', 'c4u'] };
+  expect(
+    formationIssues(s, 'passenger', { ...f, wagons: f.wagons.slice(0, 3) }),
+  ).toContain('Mindestens einen Personenwagen mit Reisenden einreihen.');
+  assign(s, f);
+  startNextRun(s);
+  expect(models(s)).toEqual(wanted(f));
+  expect(
+    train(s)
+      .vehicleIds.slice(2)
+      .map((id) => s.vehicles[id].cargo),
+  ).toEqual(['Post', 'Post', 'Reisende']);
+  expect(validateSave(structuredClone(s))).toEqual(s);
+});

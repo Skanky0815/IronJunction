@@ -149,7 +149,8 @@ function vehiclePreviewSpec(kind: string): PreviewSpec | null {
   if (definition(kind).object?.type === 'flatWagon')
     return flatWagonPreviewSpec(kind);
   if (definition(kind).object?.type === 'hrmz') return hrmzPreviewSpec(kind);
-  if (definition(kind).object?.type === 'pw4') return pw4PreviewSpec();
+  if (definition(kind).object?.type === 'pw4')
+    return pw4PreviewSpec(kind.startsWith('pw4:postal:'));
   if (
     definition(kind).object?.type === 'crossing' &&
     !/(keeper|warning|ramps)$/.test(kind)
@@ -170,7 +171,7 @@ function animatedPreviewSpec(kind: string): PreviewSpec {
   const locomotive = locomotivePreviewSpec(object);
   if (locomotive) return locomotive;
   if (object?.type === 'pwpost' && object.variant === 'model')
-    return pwPostPreviewSpec();
+    return pwPostPreviewSpec(kind.startsWith('post:'));
   if (object?.type === 'pw3') return pw3PreviewSpec();
   if (object?.type === 'coach') return coachPreviewSpec();
   if (object?.type === 'omk') return omkPreviewSpec(object.variant);

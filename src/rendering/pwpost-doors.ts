@@ -3,9 +3,13 @@ import type { Part, Vec3 } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { postWindowWall } from './pwpost-windows';
 import { PWPOST as P, PWPOST_DOORS, pwpostPart } from './pwpost-spec';
-export function pwpostDoors(open = 0, doorSide = 0): Part[] {
+export function pwpostDoors(
+  open = 0,
+  doorSide = 0,
+  centres = PWPOST_DOORS,
+): Part[] {
   return [-1, 1].flatMap((side) =>
-    PWPOST_DOORS.flatMap((x, pair) =>
+    centres.flatMap((x, pair) =>
       [-1, 1].map((leaf) => {
         const hinge = point(x + leaf * 0.59, side * 1.48);
         const start = leaf < 0 ? x - 0.59 : x;

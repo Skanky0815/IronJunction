@@ -2,22 +2,40 @@ import { objectPreview, type PreviewSpec } from './asset-lab-preview-model';
 import { definition } from './asset-lab-catalogue';
 import type { LabAsset, LabState } from './asset-lab-state';
 import type { Pw4Motion } from '../rendering/pw4-motion';
-export function pw4PreviewSpec(): PreviewSpec {
+export function pw4PreviewSpec(post = false): PreviewSpec {
+  const load = post ? 'Pakete' : 'Gepäck';
   return {
     kind: 'vehicle',
-    title: 'Pw4ü · Schiebetüren und Gepäck',
+    title: post
+      ? 'Post4ü · Halle 2874 · Posttüren und Pakete'
+      : 'Pw4ü · Schiebetüren und Gepäck',
     duration: 6,
-    states: [
-      { value: 'rolling', label: 'Räder vorwärts' },
-      { value: 'reverseRolling', label: 'Räder rückwärts' },
-      { value: 'halt', label: 'Grundstellung' },
-      { value: 'doorOpen', label: 'Beide Seiten öffnen · Gepäck' },
-      { value: 'doorClosed', label: 'Beide Seiten schließen · Gepäck' },
-      { value: 'on', label: 'Nur Seite rechts öffnen · Gepäck' },
-      { value: 'off', label: 'Nur Seite links öffnen · Gepäck' },
-      { value: 'empty', label: 'Beide Seiten öffnen · leer' },
-    ],
+    states: pw4States(load),
   };
+}
+function pw4States(load: string): PreviewSpec['states'] {
+  return [
+    { value: 'rolling', label: 'Räder vorwärts' },
+    { value: 'reverseRolling', label: 'Räder rückwärts' },
+    { value: 'halt', label: 'Grundstellung' },
+    {
+      value: 'doorOpen',
+      label: 'Beide Seiten öffnen · ' + load,
+    },
+    {
+      value: 'doorClosed',
+      label: 'Beide Seiten schließen · ' + load,
+    },
+    {
+      value: 'on',
+      label: 'Nur Seite rechts öffnen · ' + load,
+    },
+    {
+      value: 'off',
+      label: 'Nur Seite links öffnen · ' + load,
+    },
+    { value: 'empty', label: 'Beide Seiten öffnen · leer' },
+  ];
 }
 export function pw4PreviewMotion(a: LabAsset, state: LabState): Pw4Motion {
   const p = objectPreview(state, a),

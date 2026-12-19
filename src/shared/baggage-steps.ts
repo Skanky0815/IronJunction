@@ -5,12 +5,8 @@ export function baggageStep(key: string | undefined, end: number, side = end) {
   switch (key) {
     case 'pw4':
     case 'pw4u':
-      return {
-        x: end * PW4_ENTRY_X,
-        y: side * 1.225,
-        z: 0.705,
-        style: 'pw4-entry' as const,
-      };
+    case 'post4u':
+      return bogieStep(end, side);
     case 'pw3':
       return {
         x: PW3_ENTRY_X[end < 0 ? 0 : 1] + 0.28,
@@ -23,6 +19,7 @@ export function baggageStep(key: string | undefined, end: number, side = end) {
       return end < 0
         ? { x: -2.82, y: side * 1.6, z: 0.72, style: 'pw-entry' as const }
         : null;
+    case 'post':
     case 'pwpost':
       return end < 0
         ? { x: -4.92, y: side * 1.55, z: 0.99, style: 'pwpost-cab' as const }
@@ -32,3 +29,12 @@ export function baggageStep(key: string | undefined, end: number, side = end) {
   }
 }
 export type BaggageRide = NonNullable<ReturnType<typeof baggageStep>>['style'];
+
+function bogieStep(end: number, side: number) {
+  return {
+    x: end * PW4_ENTRY_X,
+    y: side * 1.225,
+    z: 0.705,
+    style: 'pw4-entry' as const,
+  };
+}

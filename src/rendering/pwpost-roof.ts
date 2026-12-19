@@ -2,18 +2,18 @@ import { point } from './modular/assembly';
 import { box, surface } from './platform-primitives';
 import { barrelRoofHeight, roofEndCap } from './compartment-coach-roof-profile';
 import { PWPOST as P, pwpostPart } from './pwpost-spec';
-export function pwpostRoof() {
+export function pwpostRoof(start = P.cabEnd, end = P.end, roof = P.roof) {
   return [
-    pwpostPart('roof', [...barrel(P.cabEnd, 5.36, 1.51, 3.35, 0.27)]),
+    pwpostPart('roof', [...barrel(start, end + 0.085, 1.51, 3.35, 0.27, roof)]),
     pwpostPart(
       'clerestory',
-      [-1, 1].flatMap((side) => clerestorySide(side)),
+      [-1, 1].flatMap((side) => clerestorySide(side, start, end)),
     ),
     pwpostPart(
       'clerestory-roof',
-      barrel(P.cabEnd - 0.05, 5.36, 0.59, 3.93, 0.065),
+      barrel(start - 0.05, end + 0.085, 0.59, 3.93, 0.065, roof),
     ),
-    ...[P.cabEnd, P.end - 0.08].map((x, i) =>
+    ...[start, end - 0.08].map((x, i) =>
       pwpostPart(`roof-end:${i}`, [
         ...roofEndCap(x, 0.08, 1.4, 3.332, 1.51, 0.27, P.paint),
         box(x, -0.52, 3.59, 0.08, 1.04, 0.34, P.paint, 'coachPaint'),
@@ -28,6 +28,7 @@ function barrel(
   half: number,
   z: number,
   rise: number,
+  roof: number,
   min = -half,
   max = half,
 ) {
@@ -41,14 +42,13 @@ function barrel(
         point(end, b, barrelRoofHeight(b, half, z, rise)),
         point(start, b, barrelRoofHeight(b, half, z, rise)),
       ],
-      P.roof,
+      roof,
       'coachRoof',
     );
   });
 }
-function clerestorySide(side: number) {
-  const start = P.cabEnd,
-    length = P.end - start,
+function clerestorySide(side: number, start: number, end: number) {
+  const length = end - start,
     y = side * 0.54;
   return [
     ...[3.59, 3.87].map((z) =>

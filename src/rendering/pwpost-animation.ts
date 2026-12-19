@@ -7,10 +7,10 @@ import type { PlacedPart } from './modular/assembly';
 import type { Face } from './modular/mesh';
 import { assemblyFaces } from './modular/mesh';
 import { paintAssemblyFaces } from './modular/drawing';
-import { paintCoachLayer } from './compartment-coach-paint';
 import { gpuActive, gpuModelOf } from './gpu/gpu-routing';
 import { placedPwPostParts, placedPwPostDoors } from './pwpost-model';
 import { pwPostPalette } from './pwpost-drawing';
+import { placedPostParts, POST } from './post-model';
 import { addPwPostLettering } from './pwpost-lettering';
 import { spokePart } from './wheel-spokes';
 import { paintDetails } from './gpu/gpu-details';
@@ -22,13 +22,14 @@ export type PwPostMotion = {
   wheelAngle: number;
 };
 type Moving = {
+  post: boolean;
+  axleBase: number;
   doors: ModelLayer;
   cargo: ModelLayer;
   wheels: ModelLayer;
   palette: MaterialPalette;
   angle: number;
   yaw: number;
-  gpu: boolean;
   door: number;
   doorSide: number;
   phase: number;
@@ -36,24 +37,32 @@ type Moving = {
 };
 const motions = new WeakMap<Container, Moving>();
 const faces = new Map<string, Face[]>();
-const isDoor = (p: PlacedPart) => p.id.startsWith('pwpost:door:');
+const isDoor = (p: PlacedPart) =>
+  p.id.startsWith('post:cab-door:') ||
+  p.id.startsWith('post:door:') ||
+  p.id.startsWith('pwpost:door:');
 const isWheel = (p: PlacedPart) => p.id.includes(':wheel-spokes:');
-export function createAnimatedPwPost(materials: MaterialPalette, angle = 0) {
-  if (!gpuActive()) return createCpuPwPost(materials, angle);
-  const object = new Container({ label: 'vehicle:pwpost:model' });
-  const palette = pwPostPalette(materials),
-    gpu = gpuActive();
-  const { body, cargo, doors, wheels } = layers(palette, gpu, angle);
-  object.addChild(body, cargo, doors, wheels);
-  addPwPostLettering(object, angle, false);
+export function createAnimatedPwPost(
+  materials: MaterialPalette,
+  angle = 0,
+  post = false,
+  number?: string,
+) {
+  if (!gpuActive()) return createCpuPwPost(materials, angle, post, number);
+  const object = new Container({
+    label: post ? 'vehicle:post:model' : 'vehicle:pwpost:model',
+  });
+  const palette = pwPostPalette(materials);
+  const { body, ...moving } = layers(palette, angle, post);
+  object.addChild(body, moving.cargo, moving.doors, moving.wheels);
+  addPwPostLettering(object, angle, false, post, number);
   motions.set(object, {
-    doors,
-    cargo,
-    wheels,
+    ...moving,
+    post,
+    axleBase: post ? POST.axleBase : PWPOST.axleBase,
     palette,
     angle,
     yaw: angle,
-    gpu,
     door: 0,
     doorSide: 0,
     phase: 0,
@@ -62,17 +71,8 @@ export function createAnimatedPwPost(materials: MaterialPalette, angle = 0) {
   updatePwPostMotion(object, { door: 0, loaded: false, wheelAngle: 0 });
   return object;
 }
-function layer(
-  parts: PlacedPart[],
-  palette: MaterialPalette,
-  gpu: boolean,
-  key: string,
-) {
+function layer(parts: PlacedPart[], palette: MaterialPalette, key: string) {
   const g = new ModelLayer({ label: 'pwpost-' + key });
-  if (!gpu) {
-    paintCoachLayer(g, parts, palette, false);
-    return g;
-  }
   let cached = faces.get(key);
   if (!cached) {
     cached = assemblyFaces(parts);
@@ -103,49 +103,35 @@ export function updatePwPostMotion(object: Container, motion: PwPostMotion) {
   return changed;
 }
 function paintDoors(m: Moving, door: number, side: number) {
-  const parts = placedPwPostDoors(m.angle, door, side);
-  if (m.gpu) {
-    if (!poseRepeated(m.doors, parts, m.palette))
-      paintAssemblyFaces(m.doors, assemblyFaces(parts), m.palette);
-    gpuModelOf(m.doors)?.place(0, 0, m.yaw);
-  } else {
-    m.doors.clear();
-    paintCoachLayer(m.doors, parts, m.palette, false);
-  }
+  const parts = placedPwPostDoors(m.angle, door, side, m.post);
+  if (!poseRepeated(m.doors, parts, m.palette))
+    paintAssemblyFaces(m.doors, assemblyFaces(parts), m.palette);
+  gpuModelOf(m.doors)?.place(0, 0, m.yaw);
 }
 function paintWheels(m: Moving, phase: number) {
-  const part = spokePart([-PWPOST.axleBase / 2, PWPOST.axleBase / 2], phase, 0);
-  if (m.gpu) {
-    paintDetails(m.wheels, [part], 0, 0.006);
-    gpuModelOf(m.wheels)?.place(0, 0, m.yaw);
-  } else {
-    m.wheels.clear();
-    paintCoachLayer(
-      m.wheels,
-      [{ ...part, position: part.origin, angle: m.angle }],
-      {},
-      false,
-    );
-  }
+  const part = spokePart([-m.axleBase / 2, m.axleBase / 2], phase, 0);
+  paintDetails(m.wheels, [part], 0, 0.006);
+  gpuModelOf(m.wheels)?.place(0, 0, m.yaw);
 }
 
-function layers(palette: MaterialPalette, gpu: boolean, angle: number) {
-  const parts = placedPwPostParts(angle, 0, true);
+function layers(palette: MaterialPalette, angle: number, post: boolean) {
+  const parts = post
+    ? placedPostParts(angle, 0, true)
+    : placedPwPostParts(angle, 0, true);
+  const prefix = post ? 'post:' : '';
   const body = layer(
     parts.filter(
       (p) => !isDoor(p) && !isWheel(p) && !p.id.startsWith('post-parcel:'),
     ),
     palette,
-    gpu,
-    'body',
+    prefix + 'body',
   );
   const cargo = layer(
     parts.filter((p) => p.id.startsWith('post-parcel:')),
     palette,
-    gpu,
-    'cargo',
+    prefix + 'cargo',
   );
-  const doors = layer(parts.filter(isDoor), palette, gpu, 'doors');
-  const wheels = layer(parts.filter(isWheel), palette, gpu, 'wheels');
+  const doors = layer(parts.filter(isDoor), palette, prefix + 'doors');
+  const wheels = layer(parts.filter(isWheel), palette, prefix + 'wheels');
   return { body, cargo, doors, wheels };
 }

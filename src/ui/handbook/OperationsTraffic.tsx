@@ -246,9 +246,10 @@ export function PassengerSection() {
           ungeeigneter Einfahrt meldet sich der Lokführer über Funk.
         </li>
         <li>
-          Die Türen öffnen sich zum Bahnsteig. Auch bei freier Ausfahrt wartet
-          der Zug, bis der Fahrgastwechsel beendet ist und die Türen geschlossen
-          sind.
+          Die Türen öffnen sich zum Bahnsteig, auch die Ladetüren und die
+          Bremserhaustür des zweiachsigen Postwagens. Auch bei freier Ausfahrt
+          wartet der Zug, bis der Fahrgastwechsel beendet ist und die Türen
+          geschlossen sind.
         </li>
         <li>
           Für eine Durchfahrt brauchst du einen freien Weg durch den Bahnhof.

@@ -4,6 +4,7 @@ import type { ExpressVariant } from '../rendering/express-coach-spec';
 import { pwViewAngle } from './asset-lab-pw';
 import { Container, Graphics, Text } from '../rendering/scene';
 import { placedPwParts } from '../rendering/pw-model';
+import { placedPostParts } from '../rendering/post-model';
 import { placedPwPostParts } from '../rendering/pwpost-model';
 import { assemblyAnchor, project } from '../rendering/modular/assembly';
 import { g10SideProject } from '../rendering/g10-side-view';
@@ -70,6 +71,7 @@ function anchorParts(asset: LabAsset, angle: number) {
       angle,
       asset.kind.endsWith(':turned') ? [-0.12, 0.12] : [0, 0],
     );
+  if (asset.kind.startsWith('post:')) return placedPostParts(angle);
   return asset.kind.startsWith('pwpost:')
     ? placedPwPostParts(angle)
     : placedPwParts(angle);

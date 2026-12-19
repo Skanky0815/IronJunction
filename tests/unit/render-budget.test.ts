@@ -168,6 +168,7 @@ const VEHICLE_BUDGET: Record<string, number> = {
   pw: 44_000,
   pw3: 44_000,
   pw4: 44_000,
+  post: 32_000,
   pwpost: 38_500,
   sml: 29_000,
   'flat-wagon': 29_000,

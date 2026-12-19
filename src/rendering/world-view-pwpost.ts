@@ -12,10 +12,12 @@ import {
   orientPwPostMotion,
   updatePwPostMotion,
 } from './pwpost-animation';
+import { coachPlatformDoors } from './compartment-coach-platform';
+import { isPostVehicle } from './pwpost-vehicle';
 import { pwPostBounds } from './pwpost-vehicle';
 import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
 import type { WheelPhases } from './wheel-motion';
-type Entry = { object: Container; doors: CargoDoors };
+type Entry = { pose: VehiclePose; object: Container; doors: CargoDoors };
 type Scene = {
   materials: MaterialPalette;
   entries: Map<string, Entry>;
@@ -32,7 +34,8 @@ export function createWorldPwPost(
       v: Vehicle,
       selected: boolean,
       pose: VehiclePose,
-    ) => place(scene, pool, v, selected, pose),
+      s?: GameState,
+    ) => place(scene, pool, v, selected, pose, s),
     update: (
       s: GameState,
       _seconds: number,
@@ -52,19 +55,21 @@ function animate(
       entries.delete(id);
       continue;
     }
-    e.doors = doors.get(id) ?? CLOSED_CARGO_DOORS;
+    e.doors =
+      v.kind === 'coach' && isPostVehicle(v)
+        ? coachPlatformDoors(s, e.pose)
+        : (doors.get(id) ?? CLOSED_CARGO_DOORS);
     changed =
       updatePwPostMotion(e.object, {
-        door: e.doors.door,
-        doorSide: e.doors.doorSide,
+        ...e.doors,
         loaded: v.load > 0,
         wheelAngle: wheels.phase(id),
       }) || changed;
   }
   return changed;
 }
-function selection(angle: number) {
-  const b = pwPostBounds(angle);
+function selection(angle: number, length: number) {
+  const b = pwPostBounds(angle, length);
   return new Graphics({ label: 'pwpost-selection' })
     .roundRect(
       b.left - 0.1,
@@ -82,29 +87,43 @@ function place(
   v: Vehicle,
   selected: boolean,
   pose: VehiclePose,
+  s?: GameState,
 ) {
   const gpu = gpuActive(),
     angle = gpu ? 0 : pose.angle;
-  const car = pool.take(v.id, `pwpost:${angle}`, () => build(scene, v, angle));
+  const key = `${v.model}:${v.number}:${angle}`;
+  const car = pool.take(v.id, key, () => build(scene, v, angle, pose));
   car.position.set(pose.x, pose.y);
   if (gpu)
     turnObject(car, pose.angle, {
       label: 'pwpost-selection',
-      draw: selection,
+      draw: (a) => selection(a, v.length),
     });
   orientPwPostMotion(car, pose.angle);
   car.getChildByLabel('pwpost-selection')!.visible = selected;
-  const doors = scene.entries.get(v.id)?.doors ?? CLOSED_CARGO_DOORS;
+  const entry = scene.entries.get(v.id)!;
+  entry.pose = pose;
+  if (s && v.kind === 'coach' && isPostVehicle(v))
+    entry.doors = coachPlatformDoors(s, pose);
   updatePwPostMotion(car, {
-    door: doors.door,
-    doorSide: doors.doorSide,
+    ...entry.doors,
     loaded: v.load > 0,
     wheelAngle: scene.wheels.phase(v.id),
   });
 }
-function build({ materials, entries }: Scene, v: Vehicle, angle: number) {
-  const object = createAnimatedPwPost(materials, angle);
-  object.addChild(selection(angle));
-  entries.set(v.id, { object, doors: CLOSED_CARGO_DOORS });
+function build(
+  { materials, entries }: Scene,
+  v: Vehicle,
+  angle: number,
+  pose: VehiclePose,
+) {
+  const object = createAnimatedPwPost(
+    materials,
+    angle,
+    isPostVehicle(v),
+    v.number,
+  );
+  object.addChild(selection(angle, v.length));
+  entries.set(v.id, { pose, object, doors: CLOSED_CARGO_DOORS });
   return object;
 }

@@ -1,5 +1,10 @@
 export const COACH_FAMILIES = [
   {
+    id: 'mail',
+    title: 'Bahnpostwagen',
+    keys: ['post', 'post4u', 'pwpost'],
+  },
+  {
     id: 'baggage-four-axle',
     title: 'Vierachsige Gepäckwagen',
     keys: ['pw4u', 'pw4'],

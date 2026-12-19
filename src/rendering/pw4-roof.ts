@@ -77,7 +77,7 @@ function lookout(x: number) {
   ];
 }
 
-function mainRoof() {
+export function mainRoof() {
   const p = (x: number, t: number) =>
     point(x, t * pw4RoofHalf(x), pw4RoofZ(t * pw4RoofHalf(x), x));
   return pw4RoofStations.slice(1).flatMap((b, j) =>
@@ -90,7 +90,7 @@ function mainRoof() {
   );
 }
 
-function mainGable(end: number) {
+export function mainGable(end: number) {
   const x = end * P.end,
     w = P.endHalfWidth;
   const points = [

@@ -54,14 +54,21 @@ function windowBars(
   z: number,
   height: number,
 ) {
-  return Array.from({ length: 7 }, (_, i) =>
-    tube(
-      point(x + 0.035, y, z + 0.08 + (i * (height - 0.23)) / 6),
-      point(x + width - 0.035, y, z + 0.08 + (i * (height - 0.23)) / 6),
-      0.012,
+  const left = x + 0.035,
+    right = x + width - 0.035;
+  return Array.from({ length: 7 }, (_, i) => {
+    const center = z + 0.08 + (i * (height - 0.23)) / 6;
+    return postSideSurface(
+      [
+        point(left, y, center - 0.012),
+        point(right, y, center - 0.012),
+        point(right, y, center + 0.012),
+        point(left, y, center + 0.012),
+      ],
+      Math.sign(y),
       0x9ca799,
-    ),
-  );
+    );
+  });
 }
 export function postWindowWall(
   start: number,

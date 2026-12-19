@@ -49,6 +49,7 @@ import { placedG10Parts } from './g10-model';
 import { containsOmkVehicle } from './omk-vehicle-layout';
 import { placedOmkParts } from './omk-model';
 import { containsPwPost } from './pwpost-vehicle';
+import { placedPostParts } from './post-model';
 import { placedPwPostParts } from './pwpost-model';
 import { containsPw } from './pw-vehicle';
 import { placedPwParts } from './pw-model';
@@ -208,6 +209,12 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     parts: (v) => placedOmmkParts(ommkVehicleVariant({ ...v, load: 0 })),
     anchors: OMMK_ANCHORS,
     contains: containsOmmkVehicle,
+  },
+  post: {
+    parts: () => placedPostParts(),
+    anchors: MODULAR_ANCHORS,
+    contains: (v, pose, p, padding) =>
+      containsPwPost(pose, p, padding, v.length),
   },
   pwpost: {
     parts: () => placedPwPostParts(),

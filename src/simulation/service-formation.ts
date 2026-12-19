@@ -91,8 +91,10 @@ function orderIssues(f: ServiceFormation) {
   if (!baggageVan(first))
     issues.push('Direkt hinter der Lok muss ein Gepäckwagen laufen.');
   for (const c of rest)
-    if (c && !passengerCoach(c))
+    if (c && c.shape !== 'mail' && !passengerCoach(c))
       issues.push(`${c.mark} befördert keine Reisenden.`);
+  if (!rest.some((c) => c && passengerCoach(c)))
+    issues.push('Mindestens einen Personenwagen mit Reisenden einreihen.');
   return issues;
 }
 

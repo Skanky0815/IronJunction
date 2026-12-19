@@ -1,4 +1,5 @@
 import { Container, Graphics, Text } from '../rendering/scene';
+import { postalAnchors } from '../rendering/post4-model';
 import { pw4Anchors } from '../rendering/pw4-anchors';
 import { projectWagonAnchor } from './asset-lab-wagon-depth';
 import { definition } from './asset-lab-catalogue';
@@ -17,7 +18,9 @@ export function drawPw4Anchors(view: LabView, a: LabAsset, state: LabState) {
         : side
           ? 0
           : a.angle;
-  for (const [id, p] of Object.entries(pw4Anchors())) {
+  for (const [id, p] of Object.entries(
+    a.kind.startsWith('pw4:postal:') ? postalAnchors() : pw4Anchors(),
+  )) {
     const q = projectWagonAnchor(p, 0, a, side, angle);
     if (side && p.y * Math.cos(angle) < 0) continue;
     const color = id.startsWith('shunter') ? 0x438967 : 0xb88938;

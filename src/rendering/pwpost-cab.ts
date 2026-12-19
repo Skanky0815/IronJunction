@@ -5,7 +5,12 @@ import { box, tube, surface } from './platform-primitives';
 import { PWPOST as P, pwpostPart } from './pwpost-spec';
 import { endWallWithOpening, glazed } from './wagon-glass';
 const CAB_WINDOW = { from: -0.21, to: 0.21, bottom: 3.27, top: 3.78 };
-export function pwpostCab(open = 0) {
+export function postCabDoors(open: number, doorSide: number) {
+  return [-1, 1].map((side) =>
+    postCabDoor(side, !doorSide || side === doorSide ? open : 0),
+  );
+}
+export function pwpostCab(open = 0, doorSide = 0) {
   return [
     pwpostPart('cab-underplate', [
       box(
@@ -23,7 +28,7 @@ export function pwpostCab(open = 0) {
       ...[-1, 1].flatMap((side) => cabSupports(side)),
       ...cabWindow(),
     ]),
-    ...[-1, 1].map((side) => postCabDoor(side, open)),
+    ...postCabDoors(open, doorSide),
     brakeCabInterior(
       'pwpost:brake-cab-interior',
       'pwpost',
