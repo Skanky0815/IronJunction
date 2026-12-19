@@ -163,3 +163,24 @@ it('bietet den Pwg unter Güterwagen zum Kauf an', () => {
     expect.objectContaining({ model: 'Pwg · Packwagen für Güterzüge' }),
   );
 });
+
+it('bietet beide Verschlagwagen unabhängig von der Verwaltung an', () => {
+  open();
+  search('Verschlagwagen');
+  const filter = within(screen.getByRole('group', { name: 'Bahnverwaltung' }));
+  fireEvent.click(filter.getByRole('button', { name: 'Bayern' }));
+  const families = screen.getAllByRole('button', {
+    name: /^V · Verschlagwagen/,
+    expanded: false,
+  });
+  expect(families).toHaveLength(2);
+  for (const button of families) fireEvent.click(button);
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: /^Details zu V · Verschlagwagen.*mit Bremserhaus/,
+    }),
+  );
+  const dialog = screen.getByRole('dialog', { name: 'Fahrzeugdetails' });
+  expect(dialog.textContent).toContain('8,55 m');
+  expect(dialog.textContent).toContain('Bayern');
+});

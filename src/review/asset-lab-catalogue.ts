@@ -3,6 +3,7 @@ import { goodsCatalogue } from './asset-lab-goods';
 import { townCatalogue, townDefinition } from './asset-lab-town';
 import { gmlCatalogue } from './asset-lab-gml';
 import { iic13Catalogue } from './asset-lab-iic13';
+import { a8Catalogue } from './asset-lab-a8-setup';
 import { otCatalogue } from './asset-lab-ot-setup';
 import { fischwagenCatalogue } from './asset-lab-fischwagen-setup';
 import { pfwCatalogue } from './asset-lab-pfw';
@@ -63,6 +64,7 @@ export type Definition = {
       | 'nm'
       | 'shortWagon'
       | 'kessel'
+      | 'v'
       | 'ot'
       | 'fischwagen'
       | 'pwpost'
@@ -142,6 +144,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...iic13Catalogue(),
   ...pfwCatalogue(),
   ...nmCatalogue(),
+  ...a8Catalogue(),
   ...otCatalogue(),
   ...fischwagenCatalogue(),
   ...ommkCatalogue(),

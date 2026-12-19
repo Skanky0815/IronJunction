@@ -4,6 +4,7 @@ import { drawLabNm } from './asset-lab-nm-drawing';
 import { drawWorkshop } from './asset-lab-workshop';
 import { drawLabGml } from './asset-lab-gml-drawing';
 import { drawLabIic13 } from './asset-lab-iic13-drawing';
+import { drawLabA8 } from './asset-lab-a8';
 import { drawLabOt } from './asset-lab-ot';
 import { drawLabFischwagen } from './asset-lab-fischwagen';
 import { drawLabPfw } from './asset-lab-pfw-drawing';
@@ -65,6 +66,7 @@ const DRAW: Record<
   nm: drawLabNm,
   shortWagon: drawLabShort,
   kessel: drawLabKessel,
+  v: drawLabA8,
   ot: drawLabOt,
   fischwagen: drawLabFischwagen,
   ommk: drawLabOmmk,

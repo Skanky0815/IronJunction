@@ -19,6 +19,7 @@ export const DEFAULT_FREIGHT_BRAKES: FreightBrakeRule = {
 export const MAX_UNBRAKED_AXLES = 8;
 const HAND_BRAKES: Record<string, [number, number]> = {
   g: [0, 10],
+  vcab: [0, 10],
   gml: [0, 0],
   gmlcab: [0, 10],
   iic13: [0, 10],

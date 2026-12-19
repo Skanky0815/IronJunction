@@ -1,0 +1,66 @@
+import { a8Class } from '../rendering/a8-model';
+import { standardVariant } from '../simulation/vehicle-variants';
+import { wagonVehicle } from '../simulation/wagon-vehicles';
+import type { Definition } from './asset-lab-catalogue';
+import type { LabAsset } from './asset-lab-state';
+
+const views = [
+  ['model', 'Schrägansicht', 0.27, -13],
+  ['reverse', 'Gegenseite', Math.PI + 0.27, -6],
+  ['side', 'Seitenansicht', 0, 1.5],
+  ['open', 'Beide Etagen offen', -0.18, 7.5],
+] as const;
+const variants = [false, true];
+const kind = (cab: boolean, key: string) =>
+  'v:' + (cab ? 'cab:' : 'plain:') + key;
+export const a8Setup = () =>
+  typeof location !== 'undefined' &&
+  ['v', 'a8'].includes(new URLSearchParams(location.search).get('setup') ?? '');
+
+function entry(brakeCab: boolean, key: string, label: string): Definition {
+  return {
+    label:
+      'V · A8 · ' + (brakeCab ? 'mit' : 'ohne') + ' Bremserhaus · ' + label,
+    prefix: 'V',
+    category: 'vehicle',
+    object: { type: 'v', variant: kind(brakeCab, key) },
+    vehicle: () =>
+      wagonVehicle(
+        a8Class(brakeCab),
+        {
+          id: 'lab-v',
+          number: brakeCab ? 'Dresden 18242' : 'Altona 18241',
+          owner: 'Baukasten',
+          administration: brakeCab ? 'sachsen' : 'preussen',
+        },
+        { ...standardVariant, brakeCab },
+      ),
+  };
+}
+export function a8Catalogue(): Record<string, Definition> {
+  return Object.fromEntries(
+    variants.flatMap((cab) =>
+      views.map(([key, label]) => [kind(cab, key), entry(cab, key, label)]),
+    ),
+  );
+}
+export function a8Defaults(): LabAsset[] {
+  return [
+    ...variants.flatMap((cab, col) =>
+      views.map(([key, , angle, y], i) => ({
+        id: (cab ? 'B' : 'A') + (i + 1),
+        kind: kind(cab, key),
+        x: col ? 5.7 : -5.7,
+        y,
+        angle,
+      })),
+    ),
+    { id: 'REF', kind: 'interlocking', x: 0, y: 16, angle: 0 },
+  ];
+}
+export function describeA8() {
+  document.querySelector('.toolbar > span')!.textContent =
+    'A8 · links ohne Bremserhaus (8,25 m) · rechts mit Bremserhaus (8,55 m)';
+  document.querySelector('footer')!.textContent =
+    'A1–A4 Preußen · B1–B4 Sachsen · Schrägansicht, Gegenseite, Seitenporträt und offene Schiebetüren (Studie) · REF Stellwerk';
+}

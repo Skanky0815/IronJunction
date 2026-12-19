@@ -1,3 +1,4 @@
+import { containsA8, a8Anchors, placedA8 } from './a8-model';
 import { containsOt, otAnchors, placedOt } from './ot-model';
 import { containsT161 } from './t161-vehicle';
 import { placedT161Parts } from './t161-model';
@@ -138,6 +139,12 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     anchors: MODULAR_ANCHORS,
     tailPoints: () => iic13Anchors(),
     contains: containsIic13,
+  },
+  v: {
+    parts: (v) => placedA8(v.brakeCab),
+    anchors: MODULAR_ANCHORS,
+    tailPoints: (v) => a8Anchors(v.brakeCab),
+    contains: containsA8,
   },
   ot: {
     parts: (v) => placedOt(v),

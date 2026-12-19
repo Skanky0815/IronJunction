@@ -22,6 +22,8 @@ const WAGONS = new Set([
   'ommk',
   'otmmk',
   'ot',
+  'v',
+  'vcab',
   'smlru',
   'smlpr',
   'smlprcab',

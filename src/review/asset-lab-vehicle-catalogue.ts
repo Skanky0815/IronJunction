@@ -109,18 +109,27 @@ function wagonObject(key: string, cab: boolean): Pick<Definition, 'object'> {
     return {
       object: { type: 'sml', variant: (cab ? 'cab:' : 'plain:') + 'empty' },
     };
-  if (key === 'pwpost') return { object: { type: 'pwpost', variant: 'model' } };
-  if (key === 'pw') return { object: { type: 'pw', variant: 'model' } };
-  if (key === 'pw3') return { object: { type: 'pw3', variant: 'model' } };
   if (key === 'omku' || key === 'kr')
     return { object: { type: 'shortWagon', variant: 'model' } };
-  if (key === 'kessel') return { object: { type: 'kessel', variant: 'model' } };
-  if (key === 'nm' || key === 'ot')
-    return { object: { type: key, variant: 'model' } };
+  if (key === 'v' || key === 'vcab')
+    return { object: { type: 'v', variant: cab ? 'cab' : 'plain' } };
   if (key === 'g')
     return { object: { type: 'g10', variant: cab ? 'closed' : 'plain' } };
   if (key === 'omk')
     return { object: { type: 'omk', variant: cab ? 'cab' : 'platform' } };
+  return simpleWagonObject(key);
+}
+
+function simpleWagonObject(key: string): Pick<Definition, 'object'> {
+  if (
+    key === 'nm' ||
+    key === 'ot' ||
+    key === 'kessel' ||
+    key === 'pw' ||
+    key === 'pw3' ||
+    key === 'pwpost'
+  )
+    return { object: { type: key, variant: 'model' } };
   return {};
 }
 

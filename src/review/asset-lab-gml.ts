@@ -1,3 +1,4 @@
+import { a8Setup, a8Defaults, describeA8 } from './asset-lab-a8-setup';
 import { otSetup, otDefaults, describeOt } from './asset-lab-ot-setup';
 import {
   shortSetup,
@@ -22,27 +23,30 @@ import {
 } from './asset-lab-fischwagen-setup';
 import { pfwSetup, pfwDefaults, describePfw } from './asset-lab-pfw';
 export const gmlSetup = () =>
+  a8Setup() ||
   otSetup() ||
   (typeof location !== 'undefined' &&
     ['a6-a7', 'kessel', 'gml', 'nm', 'iic13', 'pfw', 'fischwagen'].includes(
       new URLSearchParams(location.search).get('setup') ?? '',
     ));
 export const gmlStorageKey = () =>
-  otSetup()
-    ? 'ironjunction.assetLab.ot.v2'
-    : shortSetup()
-      ? 'ironjunction.assetLab.a6-a7.v2'
-      : kesselSetup()
-        ? 'ironjunction.assetLab.kessel.v2'
-        : nmSetup()
-          ? 'ironjunction.assetLab.nm.v2'
-          : fischwagenSetup()
-            ? 'ironjunction.assetLab.fischwagen.v1'
-            : iic13Setup()
-              ? 'ironjunction.assetLab.iic13.v1'
-              : pfwSetup()
-                ? 'ironjunction.assetLab.pfw.v1'
-                : 'ironjunction.assetLab.gml.v1';
+  a8Setup()
+    ? 'ironjunction.assetLab.a8.v3'
+    : otSetup()
+      ? 'ironjunction.assetLab.ot.v2'
+      : shortSetup()
+        ? 'ironjunction.assetLab.a6-a7.v2'
+        : kesselSetup()
+          ? 'ironjunction.assetLab.kessel.v2'
+          : nmSetup()
+            ? 'ironjunction.assetLab.nm.v2'
+            : fischwagenSetup()
+              ? 'ironjunction.assetLab.fischwagen.v1'
+              : iic13Setup()
+                ? 'ironjunction.assetLab.iic13.v1'
+                : pfwSetup()
+                  ? 'ironjunction.assetLab.pfw.v1'
+                  : 'ironjunction.assetLab.gml.v1';
 const VIEWS = {
   model: 'Schrägansicht',
   side: 'Seitenansicht',
@@ -80,6 +84,7 @@ function labVehicle(cab: boolean) {
 }
 const defaultViews = Object.keys(VIEWS).filter((view) => view !== 'boards');
 export function gmlDefaults(): LabAsset[] {
+  if (a8Setup()) return a8Defaults();
   if (otSetup()) return otDefaults();
   if (nmSetup()) return nmDefaults();
   if (shortSetup()) return shortDefaults();
@@ -116,24 +121,30 @@ function gmlRows(): LabAsset[] {
     ]);
 }
 export const gmlZoom = () =>
-  otSetup()
+  a8Setup()
     ? Math.min(
-        (document.querySelector('#viewport')!.clientWidth - 50) / 26,
-        (document.querySelector('#viewport')!.clientHeight - 50) / 26,
+        (document.querySelector('#viewport')!.clientWidth - 40) / 25,
+        (document.querySelector('#viewport')!.clientHeight - 30) / 42,
       )
-    : kesselSetup()
+    : otSetup()
       ? Math.min(
-          (document.querySelector('#viewport')!.clientWidth - 50) / 30,
-          (document.querySelector('#viewport')!.clientHeight - 50) / 39,
+          (document.querySelector('#viewport')!.clientWidth - 50) / 26,
+          (document.querySelector('#viewport')!.clientHeight - 50) / 26,
         )
-      : Math.min(
-          (document.querySelector('#viewport')!.clientWidth - 60) /
-            (nmSetup() ? 30 : 39),
-          (document.querySelector('#viewport')!.clientHeight - 60) /
-            (nmSetup() ? 34 : 55),
-        );
+      : kesselSetup()
+        ? Math.min(
+            (document.querySelector('#viewport')!.clientWidth - 50) / 30,
+            (document.querySelector('#viewport')!.clientHeight - 50) / 39,
+          )
+        : Math.min(
+            (document.querySelector('#viewport')!.clientWidth - 60) /
+              (nmSetup() ? 30 : 39),
+            (document.querySelector('#viewport')!.clientHeight - 60) /
+              (nmSetup() ? 34 : 55),
+          );
 export function describeGml() {
   if (!gmlSetup()) return;
+  if (a8Setup()) return describeA8();
   if (otSetup()) return describeOt();
   if (shortSetup()) return describeShort();
   if (kesselSetup()) return describeKessel();

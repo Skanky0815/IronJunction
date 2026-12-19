@@ -3,6 +3,7 @@ import { isNm, nmTrackPose } from './nm-vehicle';
 import { isKessel, kesselTrackPose } from './kessel-model';
 import { isGmlVehicle, gmlTrackPose } from './gml-vehicle';
 import { isIic13Vehicle, iic13TrackPose } from './iic13-vehicle';
+import { isA8, a8TrackPose } from './a8-model';
 import { isOt, otTrackPose } from './ot-model';
 import { isFischwagen, fischwagenTrackPose } from './fischwagen-vehicle';
 import { isPfwVehicle, pfwTrackPose } from './pfw-vehicle';
@@ -90,6 +91,7 @@ function tailPose(
   if (isNm(v)) return { ...base, ...nmTrackPose(s, v) };
   if (isGmlVehicle(v)) return { ...base, ...gmlTrackPose(s, v) };
   if (isIic13Vehicle(v)) return { ...base, ...iic13TrackPose(s, v) };
+  if (isA8(v)) return { ...base, ...a8TrackPose(s, v) };
   if (isOt(v)) return { ...base, ...otTrackPose(s, v) };
   if (isFischwagen(v)) return { ...base, ...fischwagenTrackPose(s, v) };
   if (isPfwVehicle(v)) return { ...base, ...pfwTrackPose(s, v) };

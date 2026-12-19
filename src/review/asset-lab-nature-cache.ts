@@ -129,6 +129,7 @@ const MODEL_TYPES = [
   'nm',
   'shortWagon',
   'kessel',
+  'v',
   'ot',
   'fischwagen',
   'ommk',

@@ -5,6 +5,7 @@ import { drawNmAnchors } from './asset-lab-nm-drawing';
 import { drawTownAnchors } from './asset-lab-town-anchors';
 import { drawGmlAnchors } from './asset-lab-gml-anchors';
 import { drawIic13Anchors } from './asset-lab-iic13-anchors';
+import { drawA8Anchors } from './asset-lab-a8';
 import { drawOtAnchors } from './asset-lab-ot';
 import { drawFischwagenAnchors } from './asset-lab-fischwagen';
 import { drawPfwAnchors } from './asset-lab-pfw-anchors';
@@ -56,6 +57,7 @@ const STATEFUL: Record<
   nm: drawNmAnchors,
   shortWagon: drawShortAnchors,
   kessel: drawKesselAnchors,
+  v: drawA8Anchors,
   ot: drawOtAnchors,
   fischwagen: drawFischwagenAnchors,
   ssml: drawSsmlAnchors,

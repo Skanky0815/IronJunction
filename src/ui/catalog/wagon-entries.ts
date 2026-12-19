@@ -16,6 +16,7 @@ function mark(value: string, label: string, assumed: string[]) {
 }
 
 function gameUse(c: WagonClass) {
+  if (c.pattern === 'A8') return 'Beschaffbar · keine Viehtransporte im Spiel';
   if (c.key === 'kessel') return 'Durchgangsgüterzug · Petroleum oder Spiritus';
   if (c.key === 'pw4u') return 'D-Zug · beschaffbar';
   if (c.key === 'pw4') return 'Beschaffbar · ohne eigenen Gepäckdienst';

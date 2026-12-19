@@ -5,6 +5,7 @@ import { createWorldKessel } from './world-view-kessel';
 import { withDetail } from './modular/shape-detail';
 import { createWorldGml } from './world-view-gml';
 import { createWorldIic13 } from './world-view-iic13';
+import { createWorldA8 } from './world-view-a8';
 import { createWorldOt } from './world-view-ot';
 import { createWorldFischwagen } from './world-view-fischwagen';
 import { createWorldPfw } from './world-view-pfw';
@@ -86,6 +87,7 @@ export const WHEELED_SCENES = {
   pfw: (m, w) => stateScene(createWorldPfw(m, w)),
   shortWagon: (m, w) => stateScene(createWorldShort(m, w)),
   kessel: (m, w) => stateScene(createWorldKessel(m, w)),
+  v: (m, w) => stateScene(createWorldA8(m, w)),
   ot: (m, w) => stateScene(createWorldOt(m, w)),
   fischwagen: (m, w) => stateScene(createWorldFischwagen(m, w)),
   ssml: (m, w) => stateScene(createWorldSsml(m, w)),

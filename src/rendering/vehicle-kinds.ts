@@ -3,6 +3,7 @@ import { isNm } from './nm-vehicle';
 import { isKessel } from './kessel-model';
 import { isGmlVehicle } from './gml-vehicle';
 import { isIic13Vehicle } from './iic13-vehicle';
+import { isA8 } from './a8-model';
 import { isOt } from './ot-model';
 import { isFischwagen } from './fischwagen-vehicle';
 import { isPfwVehicle } from './pfw-vehicle';
@@ -57,6 +58,7 @@ export const VEHICLE_KINDS = [
   ['shortWagon', isShortWagon],
   ['kessel', isKessel],
   ['pfw', isPfwVehicle],
+  ['v', isA8],
   ['ot', isOt],
   ['fischwagen', isFischwagen],
   ['g10', isG10Vehicle],

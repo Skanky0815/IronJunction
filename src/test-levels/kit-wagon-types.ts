@@ -40,6 +40,7 @@ export const WAGON_TYPES: WagonType[] = [
   ),
   marked(goods('kessel', 'P · Kesselwagen', ['kessel'], ['Petroleum'])),
   goods('nm', 'Nm · Kühlwagen', ['nm'], ['Seefisch']),
+  goods('v', 'V · Verschlagwagen A8', ['v', 'vcab'], ['Schafe']),
   goods('ot', 'Ot · Kohlentrichterwagen', ['ot'], ['Schotter']),
   goods('fischwagen', 'Fischwagen', ['fischwagen'], ['Lebende Fische']),
   marked(goods('pfw', 'Gnfwl', ['pfw'], ['Pferde'])),

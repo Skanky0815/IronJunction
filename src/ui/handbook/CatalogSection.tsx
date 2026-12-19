@@ -13,7 +13,9 @@ export function CatalogSection() {
         <li>
           <b>Güterwagen.</b> Vergleiche die zugelassenen Waren und das
           Ladegewicht mit dem Auftrag. Brauchst du eine Handbremse, prüfe die
-          gewählte Variante.
+          gewählte Variante. Den Verschlagwagen V kannst du bei jeder Verwaltung
+          mit oder ohne Bremserhaus kaufen. Für Kleinvieh gibt es keine
+          Ladeaufträge.
         </li>
         <li>
           <b>Lok.</b> Vergleiche die Zuglast mit dem Gewicht der beladenen
