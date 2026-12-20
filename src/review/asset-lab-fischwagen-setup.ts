@@ -20,7 +20,7 @@ export function fischwagenCatalogue(): Record<string, Definition> {
     Object.entries(VIEWS).map(([view, config]) => [
       'fischwagen:' + view,
       {
-        label: 'Südbahn · Fischwagen · ' + config.name,
+        label: 'Sachsen · Fischwagen · ' + config.name,
         prefix: 'FI',
         category: 'vehicle',
         object: { type: 'fischwagen', variant: view },
@@ -29,7 +29,7 @@ export function fischwagenCatalogue(): Record<string, Definition> {
             wagonClasses.find((c) => c.key === 'fischwagen')!,
             {
               id: 'lab-fischwagen',
-              number: 'Südbahn · Fischwagen',
+              number: 'K.Sächs.Sts.E.B. 600145 P',
               owner: 'Baukasten',
             },
           ),
@@ -52,7 +52,7 @@ export function fischwagenDefaults(): LabAsset[] {
 
 export function describeFischwagen() {
   document.querySelector('.toolbar > span')!.textContent =
-    'Fischwagen · Österreichische Südbahn · Gastbauart';
+    'Fischwagen · Sachsen · Stanislaus Kluth · 600145 P';
   document.querySelector('footer')!.textContent =
-    'FI1–FI3: Schrägansichten und Seite. FI4–FI5: geöffnete Ladeklappen beider Seiten. LüP 11,50 m, Endachsstand 6,50 m nach Röll (1914, Abb. 81). Kein Kauf und keine Warenlogik.';
+    'FI1–FI3: Schrägansichten und Seite. FI4–FI5: geöffnete Ladeklappen beider Seiten. Görlitzer Werkfoto von 1914, Maße angenähert. Kein Kauf und keine Warenlogik.';
 }

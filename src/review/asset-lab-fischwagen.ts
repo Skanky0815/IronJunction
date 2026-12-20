@@ -1,13 +1,18 @@
+import { drawAnchorRows } from './asset-lab-anchor-rows';
 import type { Vec3 } from '../rendering/modular/assembly';
 import { Container, Graphics, Text } from '../rendering/scene';
 import { FISCHWAGEN as G } from '../shared/fischwagen-geometry';
 import {
   placedFischwagen,
-  fischwagenAnchors,
+  type FishMotion,
 } from '../rendering/fischwagen-model';
 import { point, project, transform } from '../rendering/modular/assembly';
 import { g10SideProject } from '../rendering/g10-side-view';
+import { gpuScope } from '../rendering/gpu/gpu-routing';
+import { setGpuCamera } from '../rendering/gpu/gpu-model';
+import { fishMotion } from './asset-lab-fischwagen-preview';
 import { omkLayer } from '../rendering/omk-paint';
+import { fishLettering } from '../rendering/fischwagen-lettering';
 import { fischwagenPalette } from '../rendering/world-view-fischwagen';
 import { definition } from './asset-lab-catalogue';
 import { comparisonTrack } from './asset-lab-g10-drawing';
@@ -23,19 +28,78 @@ function appearance(a: LabAsset) {
   };
 }
 
-export function drawLabFischwagen(view: LabView, a: LabAsset) {
-  if (restoreNature(view, a)) return;
+const poses = new WeakMap<Container, FishMotion>();
+const moving = /:(hatch|cab-door|wheel-spokes):/;
+
+function pose(a: LabAsset, state: LabState) {
   const { side, hatches } = appearance(a);
-  const object = new Container({ label: 'vehicle:fischwagen' });
-  object.position.set(a.x, a.y);
+  const motion = fishMotion(a, state, hatches);
+  const openSide = hatches || (a.kind.endsWith(':opposite') ? -1 : 1);
+  return { side, motion, openSide };
+}
+
+function mount(
+  a: LabAsset,
+  object: Container,
+  side: boolean,
+  parts: ReturnType<typeof placedFischwagen>,
+  palette: ReturnType<typeof fischwagenPalette>,
+) {
   object.addChild(comparisonTrack(a.angle, side, G.length / 2 + 1));
-  object.addChild(
-    omkLayer(
-      placedFischwagen(a.angle, hatches),
-      fischwagenPalette({ ...view.coalMaterials, ...view.platformMaterials }),
-      side,
-    ),
+  if (!side)
+    object.addChild(
+      omkLayer(
+        parts.filter((part) => !moving.test(part.id)),
+        palette,
+        false,
+      ),
+    );
+  fishLettering(object, a.angle, side);
+}
+
+function assemble(
+  view: LabView,
+  a: LabAsset,
+  object: Container,
+  p: ReturnType<typeof pose>,
+) {
+  const { side, motion, openSide } = p;
+  const parts = placedFischwagen(a.angle, openSide, motion);
+  const palette = fischwagenPalette({
+    ...view.coalMaterials,
+    ...view.platformMaterials,
+  });
+  if (!poses.has(object)) mount(a, object, side, parts, palette);
+  object.getChildByLabel('motion')?.destroy({ children: true, context: true });
+  const layer = omkLayer(
+    side ? parts : parts.filter((part) => moving.test(part.id)),
+    palette,
+    side,
   );
+  layer.label = 'motion';
+  object.addChildAt(layer, 1);
+  poses.set(object, motion);
+}
+
+export function drawLabFischwagen(view: LabView, a: LabAsset, state: LabState) {
+  const cached = restoreNature(view, a);
+  const object = cached
+    ? view.hits.get(a.id)!
+    : new Container({ label: 'vehicle:fischwagen' });
+  const p = pose(a, state),
+    last = poses.get(object);
+  if (
+    last?.hatch === p.motion.hatch &&
+    last.cabDoor === p.motion.cabDoor &&
+    last.wheel === p.motion.wheel
+  )
+    return;
+  setGpuCamera({ scale: state.zoom, tx: view.world.x, ty: view.world.y }, 0);
+  const draw = () => assemble(view, a, object, p);
+  if (p.side) draw();
+  else gpuScope(draw);
+  if (cached) return;
+  object.position.set(a.x, a.y);
   view.cars.addChild(object);
   view.hits.set(a.id, object);
   retainNature(view, a, object);
@@ -47,7 +111,19 @@ export function drawFischwagenAnchors(
   state: LabState,
 ) {
   if (state.selected !== a.id) return;
-  drawWagonPoints(view, a, fischwagenAnchors(), appearance(a).side);
+  const { side, openSide, motion } = pose(a, state);
+  const anchors: Record<string, Vec3> = {};
+  for (const part of placedFischwagen(0, openSide, motion)) {
+    for (const [name, at] of Object.entries(part.anchors ?? {})) {
+      if (name === 'hinge' && part.id.includes(':hatch:')) continue;
+      const key =
+        part.id === 'fischwagen'
+          ? name
+          : name.split(':').at(-1) + ':' + part.id;
+      anchors[key] = transform(at, part.position, part.angle);
+    }
+  }
+  drawAnchorRows(view, a, anchors, side);
 }
 
 export function drawWagonPoints(

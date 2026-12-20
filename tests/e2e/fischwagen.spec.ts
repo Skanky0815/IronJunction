@@ -4,16 +4,39 @@ import { renderVehiclePoses } from '../../src/rendering/render-vehicle-poses';
 import { fischwagenLevel } from '../../src/test-levels/levels/e2e-fischwagen';
 import { ready, point } from './helpers';
 
-test('shows both sides of the guest fish wagon in the common asset lab', async ({
+test('shows both sides of the Saxon fish wagon in the common asset lab', async ({
   page,
 }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/asset-lab.html?setup=fischwagen');
   await expect(page.locator('html')).toHaveAttribute('data-lab-ready', 'true');
   await expect(page.locator('#viewport canvas').first()).toBeVisible();
+  await expect(page.locator('.toolbar')).toContainText('Sachsen');
   await expect(page.locator('footer')).toContainText('FI4–FI5');
+  await page.locator('#anchors').check();
+  for (const id of ['FI1', 'FI5']) {
+    await page.locator('#placed-assets').selectOption(id);
+    for (const action of [
+      'hatchOpen',
+      'hatchClosed',
+      'doorOpen',
+      'doorClosed',
+      'rolling',
+      'reverseRolling',
+    ]) {
+      await page.locator('#preview-state').selectOption(action);
+      await page.locator('#time').fill('1');
+      await expect(page.locator('#time')).toHaveValue('1');
+    }
+    await page.locator('#play').click();
+    await expect(page.locator('#time')).toHaveValue('2');
+    await page.locator('#stop').click();
+  }
+  expect(errors).toEqual([]);
 });
 
-test('selects and turns the guest fish wagon in the ordinary map renderer', async ({
+test('selects and turns the Saxon fish wagon in the ordinary map renderer', async ({
   page,
 }) => {
   const errors: string[] = [];

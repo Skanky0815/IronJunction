@@ -16,7 +16,10 @@ import { paintPortraitPlate } from './loco-plates';
 import type { PortraitPlate } from './loco-plates';
 
 export type PortraitLabel =
-  [string, number, number] | PortraitPlate | WagonPlate;
+  | [string, number, number]
+  | PortraitPlate
+  | WagonPlate
+  | ((ctx: CanvasRenderingContext2D) => void);
 
 const urls = {
   wood: new URL('./assets/coal-materials/timber@0.25x.webp', import.meta.url)
@@ -110,7 +113,8 @@ function paintLabels(ctx: CanvasRenderingContext2D, labels: PortraitLabel[]) {
   ctx.fillStyle = '#ded1af';
   ctx.font = '.15px Arial';
   for (const label of labels)
-    if (Array.isArray(label)) ctx.fillText(label[0], label[1], -label[2]);
+    if (typeof label === 'function') label(ctx);
+    else if (Array.isArray(label)) ctx.fillText(label[0], label[1], -label[2]);
     else if ('mark' in label) paintGoodsPlate(ctx, label);
     else paintPortraitPlate(ctx, label);
 }

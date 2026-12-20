@@ -4,7 +4,7 @@ import type { WagonDraft } from './wagon-classes';
 export const fischwagenWagon: WagonDraft = {
   key: 'fischwagen',
   mark: 'Fischwagen',
-  name: 'Südbahn · Gastbauart',
+  name: 'Sachsen · Fischzucht Stanislaus Kluth',
   model: G.model,
   group: 'Güter',
   shape: 'covered',
@@ -13,9 +13,14 @@ export const fischwagenWagon: WagonDraft = {
   axleBase: G.axleBase,
   length: G.length,
   weight: 17.5,
-  capacity: 17.15,
-  cab: 'none',
+  capacity: 15,
+  cab: 'always',
   loads: ['Lebende Fische in Wasserbehältern'],
-  assumed: ['Höchstgeschwindigkeit'],
-  info: 'Dreiachsige Gastbauart nach Röll (1914, Abb. 81), keine preußische Bauart: zwei Wasserbehälter, eigener Maschinenraum und seitliche Ladeklappen. Nur Katalog und Vorschau, kein Kauf oder Frachtauftrag.',
+  assumed: [
+    'Länge über Puffer',
+    'Achsstand',
+    'Eigengewicht',
+    'Höchstgeschwindigkeit',
+  ],
+  info: 'Dreiachsiger Privatwagen der Fischzucht Stanislaus Kluth in Schweinfurt bei Gröditz. Bei den Königlich Sächsischen Staatseisenbahnen als 600145 P eingestellt. Nur im Katalog, ohne Kauf oder Frachtauftrag.',
 };

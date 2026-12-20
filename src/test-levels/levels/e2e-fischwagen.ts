@@ -14,7 +14,7 @@ function fishWagon(i: number) {
       wagonClasses.find((c) => c.key === 'fischwagen')!,
       {
         id: 'fischwagen-' + i,
-        number: 'Südbahn · Fischwagen',
+        number: 'K.Sächs.Sts.E.B. 600145 P',
         owner: 'Testebene',
       },
     ),
@@ -34,7 +34,7 @@ export function fischwagenLevel() {
         [cars[0].id],
         'bogen',
         32,
-        'Fischwagen · einzelner Gastwagen',
+        'Fischwagen · einzelner Privatwagen',
       ),
       parked(
         'fischwagen-kurve',
@@ -49,7 +49,7 @@ export function fischwagenLevel() {
 
 const level: TestLevel = {
   id: 'fischwagen',
-  title: { name: 'Testebene', kind: 'Fischwagen · Südbahn' },
+  title: { name: 'Testebene', kind: 'Fischwagen · Sachsen' },
   build: fischwagenLevel,
 };
 

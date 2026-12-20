@@ -50,4 +50,4 @@ An das Ende des Parameters `testebene` lässt sich `:gegenrichtung` anhängen, u
 - Beide HH-Drehschemelpaare (18,60 m und 19,33 m) nutzen ihre vorhandenen Modelle. Die Zone am Kleinwalder Holzplatz ist 21 m lang. Grenzsteine und Holzplatzfläche folgen derselben Länge.
 - Nachbarbahnhöfe übergeben lokal ankommende Waren bereits beladen. Die Entladeszenen beginnen mit dieser regulären Zubuchung. Die Abgabe nach Westhafen oder Lindenau findet außerhalb der Karte statt. Dafür gibt es keine lokale Lade- oder Entladeanimation.
 - Der [statische Holzvergleich](http://127.0.0.1:4334/spiel.html?kulisse=aus&testebene=e2e-waren-holz) zeigt die fertigen Holzarten nebeneinander. Die dynamischen Einstiege oben prüfen Warenfluss und Ladestufen.
-- Der Südbahn-Fischwagen, Pferde- und Militärladungen sowie Petroleum und Spiritus im Privatkesselwagen haben keinen frei zuweisbaren Warenauftrag. Für sie ist die jeweilige vorhandene statische Szene maßgeblich.
+- Der sächsische Fischwagen, Pferde- und Militärladungen sowie Petroleum und Spiritus im Privatkesselwagen haben keinen frei zuweisbaren Warenauftrag. Für sie ist die jeweilige vorhandene statische Szene maßgeblich.

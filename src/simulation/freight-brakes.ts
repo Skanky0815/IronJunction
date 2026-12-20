@@ -24,6 +24,7 @@ const HAND_BRAKES: Record<string, [number, number]> = {
   xplatform: [8, 0],
   gml: [0, 0],
   gmlcab: [0, 10],
+  fischwagen: [0, 10],
   iic13: [0, 10],
   pfw: [0, 10],
   omku: [0, 8],

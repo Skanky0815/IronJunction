@@ -1,9 +1,10 @@
+import { fishPanels } from './fischwagen-panels';
 import { FISCHWAGEN as G } from '../shared/fischwagen-geometry';
 import { point } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
 
-const IVORY = 0xe7e2ca;
-const IRON = 0x7f7c68;
+const IVORY = G.wallColor;
+const IRON = 0xaaa99e;
 const THICK = 0.075;
 const E = G.halfWidth;
 const roofZ = (y: number) => G.eaves + G.rise * (1 - (y / 1.47) ** 2);
@@ -20,7 +21,7 @@ export function fischwagenSides(side: number) {
     ...edges
       .slice(0, -1)
       .flatMap((x, i) => sidePanel(x, edges[i + 1], y, i % 2 !== 0)),
-    ...[G.bodyRear, G.partition, 0.86, G.bodyFront - 0.05].map((x) =>
+    ...[G.bodyRear, G.bodyFront - 0.05].map((x) =>
       box(x, side * E - 0.025, G.floor, 0.055, 0.05, G.eaves - G.floor, IRON),
     ),
     ...[G.floor, G.eaves - 0.075].map((z) =>
@@ -34,7 +35,7 @@ export function fischwagenSides(side: number) {
         IVORY,
       ),
     ),
-    ...machineryDoor(side),
+    ...fishPanels(side),
     ...G.hatchX.flatMap((x) => hatchFrame(x, side)),
   ];
 }
@@ -42,57 +43,10 @@ export function fischwagenSides(side: number) {
 function sidePanel(x: number, end: number, y: number, opening: boolean) {
   const z = G.hatchFloor + G.hatchHeight;
   const wall = (bottom: number, top: number) =>
-    box(x, y, bottom, end - x, THICK, top - bottom, IVORY, 'coachPaint');
+    box(x, y, bottom, end - x, THICK, top - bottom, IVORY, 'wagonWhite');
   return opening
     ? [wall(G.floor, G.hatchFloor), wall(z, G.eaves)]
     : [wall(G.floor, G.eaves)];
-}
-
-function machineryDoor(side: number) {
-  const y = side * (E + 0.032) - 0.022,
-    x = -3.88;
-  return [
-    box(x - 0.05, y, G.floor + 0.05, 0.93, 0.044, 2.06, IRON),
-    box(
-      x,
-      side * (E + 0.061) - 0.02,
-      G.floor + 0.11,
-      0.83,
-      0.04,
-      1.94,
-      IVORY,
-      'coachPaint',
-    ),
-    ...machineryWindow(x, side),
-    box(x + 0.7, side * (E + 0.11) - 0.025, 2.14, 0.11, 0.05, 0.036, IRON),
-    box(
-      x - 0.06,
-      side * 1.45 - 0.13,
-      0.75,
-      0.95,
-      0.26,
-      0.07,
-      0x47443a,
-      'timber',
-    ),
-  ];
-}
-
-function machineryWindow(x: number, side: number) {
-  return [
-    box(
-      x + 0.15,
-      side * (E + 0.088) - 0.014,
-      2.46,
-      0.53,
-      0.028,
-      0.54,
-      0x404a4a,
-    ),
-    ...[0.19, 0.3, 0.41, 0.52, 0.63].map((dx) =>
-      box(x + dx, side * (E + 0.106) - 0.012, 2.47, 0.026, 0.024, 0.52, IRON),
-    ),
-  ];
 }
 
 function hatchFrame(x: number, side: number) {
@@ -109,25 +63,40 @@ function hatchFrame(x: number, side: number) {
   ];
 }
 
-export function fischwagenHatch(x: number, side: number, openSide: number) {
-  const left = x - G.hatchWidth / 2,
-    right = x + G.hatchWidth / 2;
-  const top = G.hatchFloor + G.hatchHeight;
-  const y = side * (E - 0.012);
-  const tipped = side === openSide;
-  const tipY = tipped ? y - side * G.hatchHeight : y;
-  const tipZ = tipped ? top : G.hatchFloor;
-  const points = [
-    point(left, y, top),
-    point(right, y, top),
-    point(right, tipY, tipZ),
-    point(left, tipY, tipZ),
+export function hatchPose(x: number, side: number, opening: number) {
+  const angle = (Math.min(1, Math.max(0, opening)) * Math.PI) / 2;
+  const hinge = point(x, side * (E - 0.012), G.hatchFloor + G.hatchHeight);
+  const at = (u: number, t: number, d = 0) =>
+    point(
+      hinge.x + u,
+      hinge.y +
+        side * (d * Math.cos(angle) - t * G.hatchHeight * Math.sin(angle)),
+      hinge.z - t * G.hatchHeight * Math.cos(angle) - d * Math.sin(angle),
+    );
+  return { hinge, edge: at(0, 1), at };
+}
+
+export function fischwagenHatch(x: number, side: number, opening: number) {
+  const { at, hinge, edge } = hatchPose(x, side, opening);
+  const half = G.hatchWidth / 2;
+  const strip = (a: number, b: number, d = 0) => [
+    at(-half, a, d),
+    at(half, a, d),
+    at(half, b, d),
+    at(-half, b, d),
   ];
-  return [
-    surface(points, IVORY, 'coachPaint'),
-    surface([...points].reverse(), IVORY, 'coachPaint'),
+  const points = strip(0, 1);
+  const shapes = [
+    surface(points, 0x363c3b),
+    ...Array.from({ length: 10 }, (_, i) => {
+      const t = (i + 0.5) / 10;
+      const slat = strip(t, t + 0.021, 0.009);
+      return surface(side > 0 ? slat : slat.reverse(), IRON);
+    }),
+    surface([...points].reverse(), 0x363c3b),
     tube(points[2], points[3], 0.021, IRON),
   ];
+  return { shapes, anchors: { hinge, edge } };
 }
 
 export function fischwagenRoof() {
@@ -143,19 +112,19 @@ export function fischwagenRoof() {
           point(b, t, roofZ(t)),
           point(a, t, roofZ(t)),
         ],
-        IVORY,
-        'coachRoof',
+        G.roofColor,
+        'wagonRoof',
       );
     }),
-    ...[-3.4, -0.75, 2.65].flatMap((x) => [
-      tube(point(x, 0, roofZ(0)), point(x, 0, roofZ(0) + 0.13), 0.068, IRON),
-      tube(
-        point(x, 0, roofZ(0) + 0.13),
-        point(x, 0, roofZ(0) + 0.16),
-        0.115,
-        IRON,
-      ),
-    ]),
+    ...[-2.55, -0.65, 1.25, 3.15].flatMap(vent),
+  ];
+}
+
+function vent(x: number) {
+  const at = (z: number) => point(x, 0, roofZ(0) + z);
+  return [
+    tube(at(0), at(0.13), 0.075, 0x42433f),
+    tube(at(0.13), at(0.16), 0.092, 0x30332e),
   ];
 }
 
@@ -177,9 +146,9 @@ export function fischwagenEnd(x: number, side: number) {
       2 * E,
       G.eaves - G.floor,
       IVORY,
-      'coachPaint',
+      'wagonWhite',
     ),
-    surface(side < 0 ? contour : [...contour].reverse(), IVORY, 'coachPaint'),
+    surface(side < 0 ? contour : [...contour].reverse(), IVORY, 'wagonWhite'),
     ...[-1.11, 1.11].map((y) =>
       box(x + side * 0.05 - 0.025, y, G.floor, 0.05, 0.06, 2.19, IRON),
     ),

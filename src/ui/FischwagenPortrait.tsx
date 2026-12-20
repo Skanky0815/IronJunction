@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { FISCHWAGEN } from '../shared/fischwagen-geometry';
+import { paintFishLettering } from '../rendering/fischwagen-lettering';
 import { placedFischwagen } from '../rendering/fischwagen-model';
 import { mountWagonPortrait } from '../rendering/g10-portrait';
 
@@ -8,8 +9,11 @@ export function FischwagenPortrait() {
   const [failed, setFailed] = useState(false);
   useEffect(
     () =>
-      mountWagonPortrait(host.current!, placedFischwagen(), [], () =>
-        setFailed(true),
+      mountWagonPortrait(
+        host.current!,
+        placedFischwagen(),
+        [paintFishLettering],
+        () => setFailed(true),
       ),
     [],
   );

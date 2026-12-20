@@ -11,12 +11,12 @@ export function CatalogSection() {
       </p>
       <ul>
         <li>
-          <b>Güterwagen.</b> Vergleiche die zugelassenen Waren und das
-          Ladegewicht mit dem Auftrag. Brauchst du eine Handbremse, prüfe die
-          gewählte Variante. Alle fünf Länderbahnen bieten den Arbeitswagen X
-          ohne Bremsstand, mit Bremserhaus oder mit offener Handbremsbühne an.
-          Den Verschlagwagen V gibt es mit und ohne Bremserhaus. X und V werden
-          leer geliefert und erhalten keine Ladeaufträge.
+          <b>Güterwagen.</b> Prüfe Waren, Ladegewicht und Handbremse. Alle fünf
+          Länderbahnen bieten den Arbeitswagen X ohne Bremsstand, mit
+          Bremserhaus oder mit offener Handbremsbühne an. Den Verschlagwagen V
+          gibt es mit und ohne Bremserhaus. X und V kommen leer und erhalten
+          keine Ladeaufträge. Den Fischwagen findest du nur im Katalog unter
+          Sachsen.
         </li>
         <li>
           <b>Lok.</b> Vergleiche die Zuglast mit dem Gewicht der beladenen

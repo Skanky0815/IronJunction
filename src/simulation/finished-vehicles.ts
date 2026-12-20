@@ -16,6 +16,7 @@ const WAGONS = new Set([
   'iic13',
   'pfw',
   'nm',
+  'fischwagen',
   'omku',
   'kr',
   'kessel',

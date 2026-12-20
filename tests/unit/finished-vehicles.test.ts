@@ -25,7 +25,7 @@ function ready(model: string) {
 }
 
 describe('fertig modellierte Fahrzeugflotte', () => {
-  it('keeps the guest fish wagon exclusive to the catalogue', () => {
+  it('keeps the Saxon fish wagon exclusive to the catalogue', () => {
     const s = createGame();
     const models = [
       ...Object.values(s.vehicles).map((v) => v.model),
@@ -37,7 +37,15 @@ describe('fertig modellierte Fahrzeugflotte', () => {
       catalogEntries()
         .map((e) => e.portrait.model)
         .filter((model) => !ready(model)),
-    ).toEqual([FISCHWAGEN.model]);
+    ).toEqual([]);
+    expect(
+      fleetEntries
+        .flatMap((e) => e.variants)
+        .find((v) => v.model === FISCHWAGEN.model),
+    ).toMatchObject({
+      suppliers: ['sachsen'],
+      purchasable: false,
+    });
     expect(s.version).toBe(SAVE_VERSION);
     expect(validateSave(s)).toEqual(s);
     expect(s.vehicles[s.express!.locomotiveId].model).toBe('Preußische P 8');

@@ -61,14 +61,13 @@ function templateFacts(c: WagonClass, cab: string): Fact[] {
       ? [
           [
             c.bogieBase ? 'Drehgestellachsstand' : 'Achsstand',
-            `${de(axleBase, 2)} m`,
+            mark(`${de(axleBase, 2)} m`, 'Achsstand', c.assumed),
           ] as Fact,
         ]
       : []),
   ];
 }
 function cargoFact(c: WagonClass): Fact {
-  if (c.key === 'fischwagen') return ['Ladegewicht', `${de(c.capacity, 2)} t`];
   if (c.seats) return ['Sitzplätze', mark(c.seats, 'Sitzplätze', c.assumed)];
   return ['Ladegewicht', mark(`${de(c.capacity)} t`, 'Ladegewicht', c.assumed)];
 }
@@ -193,9 +192,7 @@ function title(c: WagonClass) {
 }
 
 export function wagonEntries(): CatalogEntry[] {
-  const finished = wagonClasses.filter(
-    (c) => finishedWagon(c) || c.key === 'fischwagen',
-  );
+  const finished = wagonClasses.filter(finishedWagon);
   const alternatives = new Set(finished.map((c) => c.brakeAlternative));
   return finished
     .filter(

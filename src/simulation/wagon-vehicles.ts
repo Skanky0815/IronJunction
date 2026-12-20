@@ -57,8 +57,7 @@ export function wagonVehicle(
     id: who.id,
     number: who.number,
     owner: who.owner,
-    administration:
-      who.administration ?? (c.suppliers.length ? 'preussen' : undefined),
+    administration: who.administration ?? c.suppliers[0],
     destination: null,
     orderId: null,
     facing: initialWagonFacing(who.id),

@@ -1,6 +1,6 @@
 import { FISCHWAGEN as G } from '../shared/fischwagen-geometry';
 import { endFittings } from './goods-wagon-frame';
-import { wagonRunningGear } from './goods-wagon-running-gear';
+import { wagonAxle } from './goods-wagon-running-gear';
 import { wagonStepAnchor } from './goods-wagon-steps';
 import {
   placeAssembly,
@@ -9,10 +9,14 @@ import {
   type Part,
   type Vec3,
 } from './modular/assembly';
-import { box, tube } from './platform-primitives';
+import { FLAT_RED } from './flat-wagon-spec';
+import { ssmlCab } from './ssml-cab';
+import { SSML } from './ssml-spec';
+import { box } from './platform-primitives';
 import {
   fischwagenEnd,
   fischwagenHatch,
+  hatchPose,
   fischwagenRoof,
   fischwagenSides,
 } from './fischwagen-body';
@@ -25,60 +29,65 @@ function part(id: string, shapes: Part['shapes'], origin = point()): Part {
   return { id: 'fischwagen:' + id, parent: 'fischwagen', origin, shapes };
 }
 
-export function placedFischwagen(angle = 0, openSide = 0) {
-  const parts = [
-    {
-      id: 'fischwagen',
-      origin: point(),
-      shapes: [],
-      anchors: fischwagenAnchors(),
-    },
-    ...baseParts(),
-    part('interior', interior()),
-    ...SIDES.flatMap((side) => [
-      part('side:' + side, fischwagenSides(side)),
-      ...G.hatchX.map((x, i) =>
-        part(`hatch:${i}:${side}`, fischwagenHatch(x, side, openSide)),
-      ),
-    ]),
-    part('ends', [
-      ...fischwagenEnd(G.bodyRear, -1),
-      ...fischwagenEnd(G.bodyFront, 1),
-      ...brakePlatform(),
-    ]),
-    part('roof', fischwagenRoof()),
-  ];
-  return placeAssembly({ id: 'fischwagen', parts }, {}).map((p) => ({
+export type FishMotion = { hatch: number; cabDoor: number; wheel: number };
+export const stillFish: FishMotion = { hatch: 0, cabDoor: 0, wheel: 0 };
+
+export function placedFischwagen(
+  angle = 0,
+  openSide = 0,
+  motion: FishMotion = { ...stillFish, hatch: 1 },
+) {
+  const door = (motion.cabDoor * Math.PI) / 2;
+  const parts = fishParts(openSide, motion);
+  return placeAssembly(
+    { id: 'fischwagen', parts },
+    { 'cabDoor:1': door, 'cabDoor:-1': -door },
+  ).map((p) => ({
     ...p,
     position: transform(p.position, point(), angle),
     angle: p.angle + angle,
   }));
 }
 
-function runningGear(): Part[] {
-  const endsets = wagonRunningGear(G.axleBase);
-  const midset = wagonRunningGear(0, false).filter((p) => /:0(:|$)/.test(p.id));
+function fishParts(openSide: number, motion: FishMotion): Part[] {
   return [
-    ...endsets.map((p) => axlePart(p, [0, 2])),
-    ...midset.map((p) => axlePart(p, [1])),
+    {
+      id: 'fischwagen',
+      origin: point(),
+      shapes: [],
+      anchors: fischwagenAnchors(),
+    },
+    ...baseParts(motion.wheel),
+    part('interior', interior()),
+    ...SIDES.flatMap((side) => [
+      part('side:' + side, fischwagenSides(side)),
+      ...G.hatchX.map((x, i) => ({
+        ...part(`hatch:${i}:${side}`, []),
+        ...fischwagenHatch(x, side, side === openSide ? motion.hatch : 0),
+      })),
+    ]),
+    part('ends', [
+      ...fischwagenEnd(G.bodyRear, -1),
+      ...fischwagenEnd(G.bodyFront, 1),
+    ]),
+    ...brakeCab(),
+    part('roof', fischwagenRoof()),
   ];
 }
 
-function axlePart(part: Part, indices: number[]): Part {
-  return {
-    ...part,
-    id: part.id.replace(
-      /^g10:(.*?):([01])(?=:|$)/,
-      (_, kind, index: string) =>
-        `fischwagen:${kind}:${indices[Number(index)]}`,
-    ),
-    parent: 'fischwagen',
-  };
+function runningGear(phase: number): Part[] {
+  return G.wheels.flatMap((x, i) =>
+    wagonAxle(x, i, i !== 1, phase, 4).map((p) => ({
+      ...p,
+      id: p.id.replace('g10:', 'fischwagen:'),
+      parent: 'fischwagen',
+    })),
+  );
 }
 
-function baseParts() {
+function baseParts(phase: number) {
   return [
-    ...runningGear(),
+    ...runningGear(phase),
     part('frame', [
       ...SIDES.map((side) =>
         box(
@@ -133,24 +142,22 @@ function tank(x: number) {
   ];
 }
 
-function brakePlatform() {
+function cabPaint(shape: Part['shapes'][number]): Part['shapes'][number] {
+  if (shape.material === 'wagonRoof') return { ...shape, color: G.roofColor };
+  if (shape.color === FLAT_RED)
+    return { ...shape, color: G.wallColor, material: 'wagonWhite' };
+  return shape.color === 0x613b30 ? { ...shape, color: 0xb9b8ae } : shape;
+}
+
+function brakeCab(): Part[] {
   return [
-    ...SIDES.flatMap((side) => [
-      tube(
-        point(-5.06, side * 1.3, 1.22),
-        point(-5.06, side * 1.3, 2.18),
-        0.028,
-        METAL,
-      ),
-      tube(
-        point(-5.06, side * 1.3, 2.18),
-        point(-4.42, side * 1.3, 2.18),
-        0.027,
-        METAL,
-      ),
-    ]),
-    tube(point(-5.06, -1.3, 2.18), point(-5.06, 1.3, 2.18), 0.027, METAL),
-    box(-4.87, -0.36, 1.22, 0.12, 0.12, 0.88, METAL),
+    { ...part('cab', [], point(G.cabX + SSML.front)), yaw: Math.PI },
+    ...ssmlCab().map((p) => ({
+      ...p,
+      id: p.id.replace('flat:', 'fischwagen:'),
+      parent: p.parent?.replace('flat', 'fischwagen:cab'),
+      shapes: p.shapes.map(cabPaint),
+    })),
   ];
 }
 
@@ -160,7 +167,10 @@ function endAnchors(end: number): [string, Vec3][] {
     ['coupling:' + end, point(x + end * 0.45, 0, 1.04)],
     ['couplingTrigger:' + end, point((end * G.length) / 2, 0, 1.04)],
     ['tail:round:' + end, point(x + end * 0.53, -end * 0.875, 1.1)],
-    ['shunter:' + end, wagonStepAnchor(end, x)],
+    [
+      'shunter:' + end,
+      end < 0 ? point(G.cabX - 0.325, -1.3, 0.725) : wagonStepAnchor(end, x),
+    ],
     ...SIDES.flatMap((side): [string, Vec3][] => [
       [
         `buffer:${end}:${side}`,
@@ -181,17 +191,15 @@ export function fischwagenAnchors(): Record<string, Vec3> {
     ...SIDES.flatMap((side) =>
       G.hatchX.map((x, i) => [
         `hatch:${i}:${side}`,
-        point(x, side * G.halfWidth, G.hatchFloor + G.hatchHeight),
+        hatchPose(x, side, 0).hinge,
       ]),
     ),
   ]);
 }
 
 function beamFittings(end: number) {
-  return endFittings(
-    end,
-    false,
-    true,
-    end < 0 ? { x: -0.04, y: 1.3 } : { x: G.bodyFront - G.frameEnd, y: 1.32 },
-  );
+  return endFittings(end, false, end > 0, {
+    x: G.bodyFront - G.frameEnd,
+    y: 1.32,
+  });
 }
