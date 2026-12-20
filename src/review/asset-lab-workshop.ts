@@ -12,6 +12,8 @@ import { createP8 } from '../rendering/p8-drawing';
 import { createG81 } from '../rendering/g81-drawing';
 import { createG3 } from '../rendering/g3-drawing';
 import { createG10l } from '../rendering/g10l-drawing';
+import { createS1 } from '../rendering/s1-drawing';
+import { updateG3Animation } from '../rendering/g3-animation';
 import { createS9 } from '../rendering/s9-drawing';
 import { gpuScope } from '../rendering/gpu/gpu-routing';
 import { coachLayer } from '../rendering/compartment-coach-paint';
@@ -31,6 +33,7 @@ const engines = {
   g3: createG3,
   s9: createS9,
   g10l: createG10l,
+  s1: createS1,
 };
 export const workshopSetup = () =>
   typeof location !== 'undefined' &&
@@ -41,7 +44,8 @@ export const workshopLabels = Object.fromEntries([
   ['sandstation', 'Bw · Besandungsanlage'],
   ...Object.keys(engines).map((k, i): [string, string] => [
     'wartung-' + k,
-    'Wartung · ' + ['T 3', 'T 11', 'G 8.1', 'P 8', 'G 3', 'S 9', 'G 10'][i],
+    'Wartung · ' +
+      ['T 3', 'T 11', 'G 8.1', 'P 8', 'G 3', 'S 9', 'G 10', 'S 1'][i],
   ]),
 ]);
 export function workshopDefaults(): LabAsset[] {
@@ -79,11 +83,13 @@ export function drawWorkshop(view: LabView, a: LabAsset, state: LabState) {
   if (!key) return;
   const preview = objectPreview(state, a);
   const t = preview.elapsed ?? (preview.value === 'halt' ? 0 : 4);
-  previewWorkshop(
-    view.hits.get(a.id)!.children[1] as Container,
-    t,
-    t === 0 ? 0 : 11 - t,
-  );
+  const model = view.hits.get(a.id)!.children[1] as Container;
+  const remaining = t === 0 ? 0 : 11 - t;
+  if (key === 's1') {
+    const timing = remaining > 0 ? { elapsed: t, remaining } : undefined;
+    const motion = { rotation: 0, timing };
+    updateG3Animation(model, motion);
+  } else previewWorkshop(model, t, remaining);
 }
 
 function equipment(a: LabAsset) {

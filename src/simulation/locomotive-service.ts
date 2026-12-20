@@ -49,6 +49,11 @@ const prussianServices: Record<string, ServiceClass> = {
     tractiveEffort: 72,
     info: 'Dreifach gekuppelte Nassdampf-Güterzuglok der 1880er Jahre. Um 1920 nur noch vor leichten Nahgüterzügen und Übergaben; langsam, aber genügsam.',
   },
+  'S 1': {
+    categories: ['Lz'],
+    tractiveEffort: 55,
+    info: 'Frühe Schnellzuglok für das Flachland. Die Normalbauart hat zwei gleich große Zylinder und einen dreiachsigen Schlepptender.',
+  },
   'S 9': {
     categories: ['S', 'D', 'E', 'Lz'],
     tractiveEffort: 100,

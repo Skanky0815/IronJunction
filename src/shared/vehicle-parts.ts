@@ -1,3 +1,4 @@
+import { S1 } from './s1-geometry';
 import {
   G3_ENGINE_CENTER,
   G3_ENGINE_LENGTH,
@@ -19,6 +20,15 @@ export const G81_LENGTH = 18.29;
 export const G81_TENDER_FRACTION = 0.356;
 export type VehiclePart = { id: VehiclePartId; center: number; length: number };
 export function vehicleParts(model: string, length: number): VehiclePart[] {
+  if (model === 'Preußische S 1')
+    return [
+      { id: 'engine', center: S1.engineCenter, length: S1.half - S1.joint },
+      {
+        id: 'tender',
+        center: S1.tenderCenter,
+        length: S1.half + S1.tenderFront,
+      },
+    ];
   if (model === 'Preußische S 9') return s9Parts(length / S9_LENGTH);
   if (model === 'Preußische G 3') return g3Parts(length / G3_LENGTH);
   const fraction = tenderFraction(model);

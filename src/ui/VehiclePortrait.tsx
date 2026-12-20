@@ -1,3 +1,4 @@
+import { S1Portrait } from './S1Portrait';
 import { G10lPortrait } from './G10lPortrait';
 import { T161Portrait } from './T161Portrait';
 import { ShortPortrait } from './ShortPortrait';
@@ -108,6 +109,7 @@ const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
   g81: () => <G81Portrait />,
   p8: () => <P8Portrait />,
   s9: () => <S9Portrait />,
+  s1: (v) => <S1Portrait number={v.number} />,
   g10l: (v) => <G10lPortrait number={v.number} />,
   g3: () => <G3Portrait />,
   post: (v) => <PwPostPortrait post number={v.number} load={v.load} />,

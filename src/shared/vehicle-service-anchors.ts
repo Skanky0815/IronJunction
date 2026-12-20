@@ -1,3 +1,4 @@
+import { s1ServicePoints, S1 } from './s1-geometry';
 import { g10lServicePoints, G10L } from './g10l-geometry';
 import { t161ServicePoints } from './t161-geometry';
 import { p8ServicePoints, P8_LENGTH } from './p8-geometry';
@@ -22,6 +23,7 @@ const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische G 8.1': g81ServicePoints('water'),
   'Preußische P 8': p8ServicePoints('water'),
   'Preußische S 9': s9ServicePoints('water'),
+  'Preußische S 1': s1ServicePoints('water'),
   'Preußische G 10': g10lServicePoints('water'),
   'Preußische G 3': g3ServicePoints('water'),
   'Preußische T 3': t3ServicePoints('water'),
@@ -31,6 +33,7 @@ const MODEL_LENGTHS: Readonly<Record<string, number>> = {
   'Preußische G 8.1': 18.29,
   'Preußische P 8': P8_LENGTH,
   'Preußische S 9': S9_LENGTH,
+  'Preußische S 1': S1.length,
   'Preußische G 10': G10L.length,
   'Preußische G 3': G3_LENGTH,
 };

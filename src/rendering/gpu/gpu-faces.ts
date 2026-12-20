@@ -2,7 +2,11 @@ import { detailIndices, type DetailIndices } from './model-detail';
 import earcut from 'earcut';
 import type { Face } from '../modular/mesh';
 import { paintedLight } from '../modular/painted-finish';
-import { textureRepeatScale, textureTint } from '../modular/texture-style';
+import {
+  LOCOMOTIVE_TEXTURE_ALPHA,
+  textureRepeatScale,
+  textureTint,
+} from '../modular/texture-style';
 import type { MaterialKind, Vec3 } from '../modular/assembly';
 import { CUTOUT_MATERIALS, SAMPLERS } from './gpu-shader';
 import { packedValue } from './gpu-pack';
@@ -57,6 +61,7 @@ function convexQuad(face: Face) {
 
 const SWAPPED = ['sawmillBoard', 'wagonCabWood', 'coachPaint', 'wagonWhite'];
 const LIT_OVERLAY: Partial<Record<MaterialKind | string, number>> = {
+  locomotivePaint: 1 - LOCOMOTIVE_TEXTURE_ALPHA,
   cargoWood: 0.67,
   coachPaint: 0.62,
   wagonWhite: 0.82,
@@ -124,7 +129,8 @@ function faceStyle(face: GpuFace, slots: MaterialKind[]) {
     textured = slot > 0,
     cut = textured && CUTOUT_MATERIALS.includes(face.material!) ? SAMPLERS : 0;
   const base = textured
-    ? face.material === 'wagonWhite' ||
+    ? face.material === 'locomotivePaint' ||
+      face.material === 'wagonWhite' ||
       face.material === 'coachPaint' ||
       face.material === 'foliage' ||
       face.material === 'townPlaster' ||

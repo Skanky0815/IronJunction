@@ -1,3 +1,4 @@
+import { s1Lamp } from './s1-model';
 import type { GameState, Vehicle } from '../shared/types';
 import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
 import { lampLight, locoLampSpots } from './loco-lamps';
@@ -19,7 +20,10 @@ export function g3Lamps(
       (p) => p.partId === (end > 0 ? 'engine' : 'tender'),
     );
     if (!pose) continue;
-    const lamp = g3LampPosition(end, side);
+    const lamp = (v.model === 'Preußische S 1' ? s1Lamp : g3LampPosition)(
+      end,
+      side,
+    );
     lampLight(
       sink,
       pose,

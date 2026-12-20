@@ -31,7 +31,8 @@ function modularLamps(
   tail: boolean,
 ) {
   if (isS9Vehicle(v)) s9Lamps(sink, v, mode, s, tail);
-  else if (isG3Vehicle(v)) g3Lamps(sink, v, mode, s, tail);
+  else if (isG3Vehicle(v) || v.model === 'Preußische S 1')
+    g3Lamps(sink, v, mode, s, tail);
   else if (isP8Vehicle(v)) p8Lamps(sink, v, mode, s, tail);
   else if (isG81Vehicle(v) || v.model === 'Preußische G 10')
     g81Lamps(sink, v, mode, s, tail);

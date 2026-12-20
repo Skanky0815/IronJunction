@@ -1,4 +1,6 @@
 import type { MaterialKind } from './assembly';
+export const LOCOMOTIVE_TEXTURE_ALPHA = 0.11;
+
 export function textureTint(material?: MaterialKind) {
   if (material === 'wagonInteriorWood') return 0xb9cbd8;
   if (material === 'wagonWood' || material === 'wagonCabWood') return 0xc07d6b;

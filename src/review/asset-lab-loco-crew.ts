@@ -7,6 +7,7 @@ const LOCOS: [string, string, number][] = [
   ['p8', 'P 8', 0],
   ['s9', 'S 9', 25],
   ['g3', 'G 3', 47],
+  ['s1', 'S 1', 64],
 ];
 
 export const locoCrewSetup = () =>
@@ -43,5 +44,5 @@ export function describeLocoCrew() {
   document.querySelector('.toolbar > span')!.textContent =
     'Lokpersonal · Blickrichtung des Lokführers';
   document.querySelector('footer')!.textContent =
-    'Obere Reihe V01–V06 vorwärts, untere Reihe R01–R06 rückwärts: T 3, T 11, G 8.1, P 8, S 9, G 3. Dach und vordere Seitenwand sind zur Einsicht ausgeblendet. Rückwärts steht der Lokführer gespiegelt und je Lok etwas weiter vorn, damit er nicht in die Rückwand greift.';
+    'Obere Reihe V01–V07 vorwärts, untere Reihe R01–R07 rückwärts: T 3, T 11, G 8.1, P 8, S 9, G 3, S 1. Dach und vordere Seitenwand sind zur Einsicht ausgeblendet. Rückwärts steht der Lokführer gespiegelt und je Lok etwas weiter vorn, damit er nicht in die Rückwand greift.';
 }

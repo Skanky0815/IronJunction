@@ -11,9 +11,9 @@ const OVERLAP = 0.015;
 const CROWN = G3_TOP - HALF;
 type YZ = [number, number];
 
-export function g3CabFront() {
+export function g3CabFront(floor = G3.deckZ) {
   return [-1, 1].flatMap((s) => [
-    ...pieces().flatMap((piece) => panel(piece, s)),
+    ...pieces(floor).flatMap((piece) => panel(piece, s)),
     ...frontWindow(s),
   ]);
 }
@@ -57,13 +57,13 @@ const fireboxArc = (): YZ[] =>
     return [HALF * Math.sin(a), CROWN + HALF * Math.cos(a)];
   });
 
-function pieces(): YZ[][] {
+function pieces(floor: number): YZ[][] {
   const low = WINDOW.z - WINDOW.halfZ + OVERLAP,
     high = WINDOW.z + WINDOW.halfZ - OVERLAP;
   return [
     [
-      [HALF, G3.deckZ],
-      [G3_CAB_HALF, G3.deckZ],
+      [HALF, floor],
+      [G3_CAB_HALF, floor],
       [G3_CAB_HALF, low],
       [HALF, low],
     ],

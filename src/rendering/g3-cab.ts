@@ -99,7 +99,7 @@ function frame(s: number, e: number, f: number) {
   ];
 }
 
-function roof() {
+export function roof() {
   const steps = 10,
     half = G3_CAB_HALF + 0.06,
     front = G3.cabFront + 0.06;

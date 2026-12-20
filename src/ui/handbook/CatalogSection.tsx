@@ -19,8 +19,8 @@ export function CatalogSection() {
           Sachsen.
         </li>
         <li>
-          <b>Lok.</b> Vergleiche die Zuglast mit dem Gewicht der beladenen
-          Wagen. Prüfe vor dem Kauf auch Preis und Unterhalt.
+          <b>Lok.</b> Prüfe Zuglast, Preis, Unterhalt und Zugarten. Die S 1 ist
+          für Lokleerfahrten freigegeben.
         </li>
         <li>
           <b>Zuglänge.</b> Rechne Lok und gegebenenfalls Tender mit ein, wenn du

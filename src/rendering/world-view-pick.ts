@@ -101,9 +101,11 @@ export function pickVehicle(
 
 const PART_HITS: Record<string, typeof containsS9Part | undefined> = {
   'Preußische S 9': containsS9Part,
+  'Preußische S 1': (part, pose, p, padding) =>
+    containsG3Part(part, pose, p, padding, 's1'),
   'Preußische G 3': containsG3Part,
   'Preußische G 10': (part, pose, p, padding) =>
-    containsG3Part(part, pose, p, padding, true),
+    containsG3Part(part, pose, p, padding, 'g10l'),
   'Preußische P 8': containsP8Part,
   'Preußische G 8.1': containsG81Part,
 };

@@ -1,6 +1,7 @@
 import { placedG81Parts } from '../../src/rendering/g81-model';
 import { placedP8Parts } from '../../src/rendering/p8-model';
 import { placedG3Parts } from '../../src/rendering/g3-model';
+import { placedS1Parts } from '../../src/rendering/s1-model';
 import { placedS9Parts } from '../../src/rendering/s9-model';
 import { expect, it } from 'vitest';
 import { locoSlot } from '../../src/shared/shunter-platforms';
@@ -14,6 +15,7 @@ import { placedT161Parts } from '../../src/rendering/t161-model';
 it.each([
   ['Preußische G 3', placedG3Parts],
   ['Preußische G 8.1', placedG81Parts],
+  ['Preußische S 1', placedS1Parts],
   ['Preußische S 9', placedS9Parts],
   ['Preußische P 8', placedP8Parts],
   ['Preußische T 3', placedT3Parts],

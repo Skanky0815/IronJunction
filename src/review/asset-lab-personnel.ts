@@ -64,6 +64,8 @@ const tankSetup = () =>
 const shunterSetup = () =>
   new URLSearchParams(location.search).get('setup') === 'rangierer';
 export const personnelKey = () =>
+  locoCrewSetup() ? 'ironjunction.assetLab.loco-crew.v1' : basePersonnelKey();
+const basePersonnelKey = () =>
   !personnelSetup()
     ? null
     : reviewSetup()
@@ -113,10 +115,10 @@ export const personnelZoom = () =>
               : brakeCabSetup() && !brakeCabDetail()
                 ? 52
                 : locoCrewSetup()
-                  ? 125
+                  ? 148
                   : 30),
     (document.querySelector('#viewport')!.clientHeight - 55) /
-      (brakeCabSetup() && !brakeCabDetail() ? 35 : 21),
+      (workshopSetup() || (brakeCabSetup() && !brakeCabDetail()) ? 35 : 21),
   );
 export function personnelCatalogue(): Record<string, Definition> {
   const variants = personnelVariants();
@@ -238,7 +240,7 @@ export function describePersonnel() {
     document.querySelector('.toolbar > span')!.textContent =
       'Bw · Wartung und Besandung';
     document.querySelector('footer')!.textContent =
-      'Lok auswählen und mit „Abspielen“ die Reinigung starten. W01–W06 zeigen alle sechs Baureihen. R01 Gestell und Lore · G01 Schlackengrube · B01 Besandungsanlage · S01 Stellwerk als Maßstabsreferenz.';
+      'Lok auswählen und mit „Abspielen“ die Reinigung starten. W01–W08 · S 1 auf W08. R01 Gestell und Lore · G01 Schlackengrube · B01 Besandungsanlage · S01 Stellwerk als Maßstabsreferenz.';
     return;
   }
   if (brakeCabSetup()) return describeBrakeCabs();
@@ -334,6 +336,8 @@ function personnelVariants(): Record<string, string> {
 }
 function engineVariants() {
   return {
+    's1-shunter-rear': 'S 1 · Tendertritt',
+    's1-shunter': 'S 1 mit Rangierer',
     'g10l-shunter-rear': 'G 10 · Tendertritt',
     'g10l-shunter': 'G 10 mit Rangierer',
     'g10l-open': 'G 10 · Einblick',
@@ -362,14 +366,14 @@ function engineVariants() {
 
 function tenderDefaults(): LabAsset[] {
   return [
-    ...['g3', 'g81', 'p8', 's9'].map((k, i) => ({
+    ...['g3', 'g81', 'p8', 's9', 's1'].map((k, i) => ({
       id: 'L0' + (i + 1),
       kind: 'personnel:' + k + (rearTender() ? '-shunter-rear' : '-shunter'),
       x: i % 2 ? 11 : -11,
-      y: i < 2 ? -6 : 3,
+      y: -7 + Math.floor(i / 2) * 7,
       angle: 0,
     })),
-    { id: 'S01', kind: 'interlocking', x: 0, y: 10, angle: 0 },
+    { id: 'S01', kind: 'interlocking', x: 11, y: 9, angle: 0 },
   ];
 }
 
@@ -383,8 +387,7 @@ function describeTender() {
     .querySelector('.toolbar > span')!
     .replaceChildren('Fritz · Schlepptenderloks · ', link);
   document.querySelector('footer')!.textContent =
-    'L01 G 3 · L02 G 8.1 · L03 P 8 · L04 S 9 · S01 Stellwerk. Lok auswählen und drehen, um die Gegenseite zu prüfen.';
-  return;
+    'L01 G 3 · L02 G 8.1 · L03 P 8 · L04 S 9 · L05 S 1 · S01 Stellwerk. Lok auswählen und drehen, um die Gegenseite zu prüfen.';
 }
 
 function tankDefaults(): LabAsset[] {

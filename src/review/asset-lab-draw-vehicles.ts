@@ -50,6 +50,7 @@ const DRAW: Record<
   s9: drawLabS9,
   t161: drawLabT161,
   g3: drawLabG3,
+  s1: drawLabG10l,
   g10l: drawLabG10l,
   t11: drawLabT11,
   t3: drawLabT3,

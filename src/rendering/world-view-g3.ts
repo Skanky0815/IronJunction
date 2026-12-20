@@ -1,6 +1,10 @@
+import { S1 } from '../shared/s1-geometry';
+import type { S1Motion } from './s1-model';
+import { createS1 } from './s1-drawing';
 import { createG10l } from './g10l-drawing';
 import { G10L } from '../shared/g10l-geometry';
-import { updateWorkshop } from './workshop-animation';
+import { SERVICE_DURATION } from '../simulation/service';
+import { workshopTiming, updateWorkshop } from './workshop-animation';
 import { publishGearPhase } from './gear-phase';
 import { plateKey, seatLoco } from './loco-plate-lettering';
 import type { Container } from './scene';
@@ -54,6 +58,18 @@ export function createWorldG3(materials: MaterialPalette) {
   };
 }
 
+const modelKey = (v: Vehicle) =>
+  v.model === 'Preußische S 1'
+    ? 's1'
+    : v.model === 'Preußische G 10'
+      ? 'g10l'
+      : 'g3';
+const models = {
+  s1: { draw: createS1, radius: S1.radius },
+  g10l: { draw: createG10l, radius: G10L.radius },
+  g3: { draw: createG3, radius: G3.radius },
+};
+
 function placePart(
   pool: DisplayPool<Container>,
   v: Vehicle,
@@ -62,8 +78,7 @@ function placePart(
   materials: MaterialPalette,
   entries: Map<string, Entry>,
 ) {
-  const g10l = v.model === 'Preußische G 10',
-    key = g10l ? 'g10l' : 'g3';
+  const key = modelKey(v);
   const gpu = gpuActive(),
     angle = gpu ? 0 : g10Direction(pose.angle),
     id = `${v.id}/${pose.partId}`;
@@ -76,7 +91,7 @@ function placePart(
   if (gpu)
     turnObject(object, pose.angle, {
       label: key + '-selection',
-      draw: (a) => g3Selection(a, pose.partId, g10l),
+      draw: (a) => g3Selection(a, pose.partId, key),
     });
   object.getChildByLabel(key + '-selection')!.visible = selected;
 }
@@ -89,15 +104,9 @@ function build(
   entries: Map<string, Entry>,
 ) {
   const id = `${v.id}/${partId}`,
-    g10l = v.model === 'Preußische G 10',
-    object = (g10l ? createG10l : createG3)(
-      materials,
-      angle,
-      false,
-      partId,
-      v.number,
-    );
-  object.addChild(g3Selection(angle, partId, g10l));
+    key = modelKey(v),
+    object = models[key].draw(materials, angle, false, partId, v.number);
+  object.addChild(g3Selection(angle, partId, key));
   const motion = entries.get(id)?.motion ?? initialP8Motion(v);
   entries.set(id, { object, motion, key: '', vehicleId: v.id, partId });
   return object;
@@ -112,13 +121,11 @@ function updateEntries(entries: Map<string, Entry>, s: GameState) {
       continue;
     }
     if (updateWorkshop(e.object, s, v.id)) changed = true;
-    const m = p8GameMotion(
-      e.motion,
-      v,
-      s,
-      v.model === 'Preußische G 10' ? G10L.radius : G3.radius,
-    );
-    const pose = { rotation: m.phase, water: m.water };
+    const m = p8GameMotion(e.motion, v, s, models[modelKey(v)].radius);
+    const pose =
+      modelKey(v) === 's1'
+        ? s1GamePose(s, v.id, e.partId, m)
+        : { rotation: m.phase, water: m.water };
     const key = JSON.stringify(pose);
     changed ||= key !== e.key;
     e.key = key;
@@ -127,4 +134,28 @@ function updateEntries(entries: Map<string, Entry>, s: GameState) {
     updateG3Animation(e.object, pose);
   }
   return changed;
+}
+
+export function s1GamePose(
+  s: GameState,
+  id: string,
+  part: G3PartId,
+  m: P8GameMotion,
+): S1Motion {
+  const rotation = m.phase;
+  const train = s.consists.find((c) => c.vehicleIds[0] === id);
+  if (part === 'tender') return { rotation, water: train ? m.water : 0 };
+  const service = train?.service;
+  if (service?.kind === 'sand' && !m.speed) {
+    const t = Math.max(
+      0,
+      Math.min(
+        1,
+        service.remaining / 2.5,
+        (SERVICE_DURATION.sand - service.remaining) / 2.5,
+      ),
+    );
+    return { rotation, sand: t * t * (3 - 2 * t) };
+  }
+  return { rotation, timing: workshopTiming(s, id) ?? undefined };
 }

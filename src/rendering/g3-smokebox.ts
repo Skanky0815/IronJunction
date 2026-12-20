@@ -13,10 +13,13 @@ const SADDLE_TOP = G3.boilerZ + 0.1;
 export function g3Smokebox() {
   return [
     g3Part('smokebox', smokebox()),
-    g3Part('smokebox-rivets', rivets()),
-    g3Part('smokebox-door', door()),
+    ...smokeboxFittings(),
     g3Part('chimney', chimney()),
   ];
+}
+
+export function smokeboxFittings() {
+  return [g3Part('smokebox-rivets', rivets()), g3Part('smokebox-door', door())];
 }
 
 function smokebox() {

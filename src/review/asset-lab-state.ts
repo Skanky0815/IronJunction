@@ -23,7 +23,7 @@ import {
   t161Defaults,
 } from './asset-lab-t161';
 import { g3Setup, g3Defaults } from './asset-lab-g3';
-import { g10lSetup, g10lDefaults } from './asset-lab-g10l';
+import { tenderLabKey, g10lDefaults } from './asset-lab-g10l';
 import {
   workerHouseSetup,
   workerEstateSetup,
@@ -207,7 +207,7 @@ const KEY =
   (t161RearSetup() ? 'ironjunction.assetLab.t161.heck.v1' : null) ??
   (t161Setup() ? 'ironjunction.assetLab.t161.v1' : null) ??
   (g3Setup() ? 'ironjunction.assetLab.g3.v1' : null) ??
-  (g10lSetup() ? 'ironjunction.assetLab.g10l.v2' : null) ??
+  tenderLabKey() ??
   (expressSetup() ? 'ironjunction.assetLab.express.v1' : null) ??
   (ruralSetup() ? 'ironjunction.assetLab.kleinwalde.v1' : null) ??
   (workerEstateSetup() ? 'ironjunction.assetLab.workerEstate.v2' : null) ??
@@ -264,7 +264,7 @@ export function defaults(): LabAsset[] {
   if (s9Setup()) return s9Defaults();
   if (t161Setup()) return t161Defaults();
   if (g3Setup()) return g3Defaults();
-  if (g10lSetup()) return g10lDefaults();
+  if (tenderLabKey()) return g10lDefaults();
   if (workerHouseSetup()) return workerHouseDefaults();
   if (expressSetup()) return expressDefaults();
   if (postKey()) return pwPostDefaults();

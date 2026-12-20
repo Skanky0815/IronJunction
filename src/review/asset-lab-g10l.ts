@@ -1,3 +1,6 @@
+import { s1PreviewMotion } from './asset-lab-s1-preview';
+import { createS1 } from '../rendering/s1-drawing';
+import { s1Vehicle } from './s1-vehicle';
 import { Container } from '../rendering/scene';
 import { updateG3Animation } from '../rendering/g3-animation';
 import { createG10l } from '../rendering/g10l-drawing';
@@ -13,6 +16,9 @@ import { restoreNature, retainNature } from './asset-lab-nature-cache';
 import { objectPreview, type PreviewSpec } from './asset-lab-preview-model';
 import type { LabAsset, LabState } from './asset-lab-state';
 
+export const s1Setup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 's1';
 export const g10lSetup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'g10l';
@@ -33,41 +39,60 @@ const VARIANTS: Record<G3Variant, string> = {
   chassis: 'Fahrwerk',
 };
 
-export function g10lCatalogue(): Record<string, Definition> {
+export function g10lCatalogue(s1 = false): Record<string, Definition> {
   return Object.fromEntries(
     Object.entries(VARIANTS).map(([variant, label]) => [
-      `g10l-model:${variant}`,
+      `${s1 ? 's1' : 'g10l'}-model:${variant}`,
       {
-        label: `G 10 · Baukasten · ${label}`,
-        prefix: 'G10L-',
+        label: s1
+          ? `S 1 · Baukasten · ${variant === 'tender' ? 'Tender 3 T 12' : label}`
+          : `G 10 · Baukasten · ${label}`,
+        prefix: s1 ? 'S1-' : 'G10L-',
         category: 'vehicle',
-        object: { type: 'g10l', variant },
-        vehicle: g10lVehicle,
+        object: { type: s1 ? 's1' : 'g10l', variant },
+        vehicle: s1 ? s1Vehicle : g10lVehicle,
       },
     ]),
   );
 }
 
+export const tenderLabKey = () =>
+  s1Setup()
+    ? 'ironjunction.assetLab.s1.v1'
+    : g10lSetup()
+      ? 'ironjunction.assetLab.g10l.v2'
+      : null;
 export function g10lDefaults(): LabAsset[] {
+  const prefix = s1Setup() ? 's1' : 'g10l';
+  const asset = (
+    id: string,
+    variant: G3Variant,
+    x: number,
+    y: number,
+    angle = 0,
+  ): LabAsset => ({
+    id,
+    kind: prefix + '-model:' + variant,
+    x,
+    y,
+    angle,
+  });
   return [
-    { id: 'A01', kind: 'g10l-model:model', x: -12, y: -11, angle: Math.PI / 9 },
-    { id: 'A02', kind: 'g10l-model:side', x: 12, y: -11, angle: 0 },
-    {
-      id: 'B01',
-      kind: 'g10l-model:model',
-      x: -12,
-      y: 0,
-      angle: (Math.PI * 10) / 9,
-    },
-    { id: 'B02', kind: 'g10l-model:side', x: 12, y: 0, angle: Math.PI },
-    { id: 'E01', kind: 'g10l-model:engine', x: -15, y: 11, angle: 0 },
-    { id: 'T01', kind: 'g10l-model:tender', x: -2, y: 11, angle: Math.PI / 6 },
-    { id: 'F01', kind: 'g10l-model:front', x: 7, y: 11, angle: Math.PI / 2 },
-    { id: 'R01', kind: 'g10l-model:rear', x: 12, y: 11, angle: -Math.PI / 2 },
-    { id: 'P01', kind: 'g10l-model:chassis', x: 0, y: 17, angle: 0 },
+    asset('A01', 'model', -12, -11, Math.PI / 9),
+    asset('A02', 'side', 12, -11),
+    asset('B01', 'model', -12, 0, (Math.PI * 10) / 9),
+    asset('B02', 'side', 12, 0, Math.PI),
+    asset('E01', 'engine', -15, 11),
+    asset('T01', 'tender', -2, 11, Math.PI / 6),
+    asset('F01', 'front', 7, 11, Math.PI / 2),
+    asset('R01', 'rear', 12, 11, -Math.PI / 2),
+    asset('P01', 'chassis', 0, 17),
     { id: 'S01', kind: 'interlocking', x: 19, y: 11, angle: 0 },
   ];
 }
+
+export const isLabS1 = (asset: LabAsset) =>
+  definition(asset.kind).object?.type === 's1';
 
 export function drawLabG10l(view: LabView, asset: LabAsset, state: LabState) {
   if (restoreNature(view, asset)) return animate(view, asset, state);
@@ -79,7 +104,7 @@ export function drawLabG10l(view: LabView, asset: LabAsset, state: LabState) {
       side,
       variant === 'tender' ? 3.6 : variant === 'engine' ? 6.6 : 10,
     ),
-    createG10l(
+    (isLabS1(asset) ? createS1 : createG10l)(
       { ...view.coalMaterials, ...view.platformMaterials },
       angle,
       side,
@@ -127,6 +152,7 @@ export function g10lPreviewSpec(): PreviewSpec {
 }
 
 export function g10lPreviewMotion(asset: LabAsset, state: LabState): G3Motion {
+  if (isLabS1(asset)) return s1PreviewMotion(asset, state);
   const p = objectPreview(state, asset),
     time = Math.floor((p.elapsed ?? 0) * 24) / 24,
     t = Math.max(0, Math.min(1, time / 2.5)),
@@ -142,6 +168,13 @@ export function g10lPreviewMotion(asset: LabAsset, state: LabState): G3Motion {
 }
 
 export function describeG10l() {
+  if (s1Setup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'S 1 · Normalbauart · 14,892 m · 1B n2 + 3 T 12';
+    document.querySelector('footer')!.textContent =
+      'A01/B01 · Karte   A02/B02 · Seiten   E01 · Lok   T01 · Tender   F01/R01 · Front und Heck   P01 · Fahrwerk   S01 · Stellwerk';
+    return;
+  }
   if (!g10lSetup()) return;
   document.querySelector('.toolbar > span')!.textContent =
     `G 10 · Baukasten · ${G10L.length.toLocaleString('de-DE')} m · E h2 + 3 T 16,5`;

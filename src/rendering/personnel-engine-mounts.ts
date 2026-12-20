@@ -1,3 +1,4 @@
+import { s1Crew, s1DisplayOffset } from './s1-model';
 import { g10lAnchors } from './g10l-anchors';
 import { g10lDisplayOffset } from './g10l-model';
 import { t161CrewAnchors } from './t161-anchors';
@@ -45,6 +46,7 @@ function componentOffset(model: string) {
   if (model === 'Preußische G 10') return g10lDisplayOffset('engine');
   if (model === 'Preußische P 8') return p8DisplayOffset('engine');
   if (model === 'Preußische S 9') return s9DisplayOffset('engine');
+  if (model === 'Preußische S 1') return s1DisplayOffset('engine');
   if (model === 'Preußische G 3') return g3DisplayOffset('engine');
   return g81DisplayOffset('engine');
 }
@@ -66,6 +68,7 @@ const TURNED: Record<string, [number, number]> = {
   'Preußische G 10': [0.5, 0.08],
   'Preußische P 8': [0.5, 0.08],
   'Preußische S 9': [0.5, 0.08],
+  'Preußische S 1': [0.4, 0.08],
   'Preußische G 3': [0.4, 0.08],
 };
 function turnedSpot(model: string, at: Vec3) {
@@ -88,6 +91,7 @@ function engineAnchors(model: string) {
   if (model === 'Preußische G 10') return g10lAnchors('engine');
   if (model === 'Preußische P 8') return p8Anchors('engine');
   if (model === 'Preußische S 9') return s9CrewAnchors();
+  if (model === 'Preußische S 1') return s1Crew();
   if (model === 'Preußische G 3') return g3CrewAnchors();
   if (model === 'Preußische T 3') return t3AttachmentAnchors();
   if (model === 'Preußische T 16.1') return t161CrewAnchors();

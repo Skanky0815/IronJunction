@@ -1,3 +1,4 @@
+import { s1DisplayOffset } from './s1-model';
 import { g10lDisplayOffset } from './g10l-model';
 import type { GameState, Vehicle } from '../shared/types';
 import { point } from './modular/assembly';
@@ -17,6 +18,7 @@ type Unit = 'engine' | 'tender';
 const OFFSETS: Record<string, (unit: Unit) => number> = {
   'Preußische P 8': p8DisplayOffset,
   'Preußische S 9': s9DisplayOffset,
+  'Preußische S 1': s1DisplayOffset,
   'Preußische G 3': g3DisplayOffset,
   'Preußische G 10': g10lDisplayOffset,
   'Preußische G 8.1': g81DisplayOffset,

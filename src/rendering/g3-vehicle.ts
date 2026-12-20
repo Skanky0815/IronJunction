@@ -1,3 +1,5 @@
+import { S1 } from '../shared/s1-geometry';
+import { s1DisplayOffset } from './s1-model';
 import { G10L } from '../shared/g10l-geometry';
 import { g10lDisplayOffset } from './g10l-model';
 import { Graphics } from './scene';
@@ -13,23 +15,45 @@ export type G3PartId = 'engine' | 'tender';
 export const isG3Vehicle = (v: Pick<Vehicle, 'kind' | 'model'>) =>
   v.kind === 'locomotive' && v.model === 'Preußische G 3';
 
-const ends = (part: G3PartId) =>
-  part === 'engine' ? [G3_JOINT, G3_FRONT] : [-G3_FRONT, G3_TENDER_FRONT];
-
+type Model = 's1' | 'g3' | 'g10l';
+const extents = {
+  s1: {
+    front: S1.half,
+    joint: S1.joint,
+    tender: S1.tenderFront,
+    offset: s1DisplayOffset,
+    half: [1.47, 1.52],
+    height: [S1.chimney.z, S1.water.z + 0.035],
+  },
+  g3: {
+    front: G3_FRONT,
+    joint: G3_JOINT,
+    tender: G3_TENDER_FRONT,
+    offset: g3DisplayOffset,
+    half: [1.48, 1.48],
+    height: [4.52, 4.52],
+  },
+  g10l: {
+    front: G10L.length / 2,
+    joint: G10L.joint,
+    tender: G10L.joint,
+    offset: g10lDisplayOffset,
+    half: [1.57, 1.51],
+    height: [4.16, 3.3],
+  },
+};
 function corners(
   angle: number,
   part: G3PartId,
   margin: number,
-  z = 0,
-  g10l = false,
+  z: number,
+  model: Model,
 ) {
-  const [rear, front] = !g10l
-    ? ends(part)
-    : part === 'engine'
-      ? [G10L.joint, G10L.length / 2]
-      : [-G10L.length / 2, G10L.joint];
-  const offset = g10l ? g10lDisplayOffset(part) : g3DisplayOffset(part);
-  const half = (g10l ? (part === 'engine' ? 1.57 : 1.51) : 1.48) + margin;
+  const g = extents[model],
+    engine = part === 'engine';
+  const [rear, front] = engine ? [g.joint, g.front] : [-g.front, g.tender];
+  const offset = g.offset(part),
+    half = g.half[engine ? 0 : 1] + margin;
   return [
     [rear - margin, -half],
     [front + margin, -half],
@@ -45,11 +69,11 @@ export function containsG3Part(
   pose: Point & { angle: number },
   p: Point,
   padding: number,
-  g10l = false,
+  model: Model = 'g3',
 ) {
   const angle = g10Direction(pose.angle),
-    local = [0, g10l ? (part === 'engine' ? 4.16 : 3.3) : 4.52].flatMap((z) =>
-      corners(angle, part, 0, z, g10l),
+    local = [0, extents[model].height[part === 'engine' ? 0 : 1]].flatMap((z) =>
+      corners(angle, part, 0, z, model),
     ),
     xs = local.map((c) => c.x),
     ys = local.map((c) => c.y);
@@ -61,13 +85,17 @@ export function containsG3Part(
   );
 }
 
-export function g3Selection(angle: number, part: G3PartId, g10l = false) {
+export function g3Selection(
+  angle: number,
+  part: G3PartId,
+  model: Model = 'g3',
+) {
   const marker = new Graphics()
     .poly(
-      corners(angle, part, 0.1, 0, g10l).flatMap((c) => [c.x, c.y]),
+      corners(angle, part, 0.1, 0, model).flatMap((c) => [c.x, c.y]),
       true,
     )
     .stroke({ color: VEHICLE_SELECTION_COLOR, width: 0.3 });
-  marker.label = g10l ? 'g10l-selection' : 'g3-selection';
+  marker.label = model + '-selection';
   return marker;
 }

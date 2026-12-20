@@ -135,7 +135,7 @@ it('wechselt Signalbilder unabhängig für Zugfahrt und Rangierfreigabe', () => 
   ).toBe('true');
 });
 
-it.each(['T 16.1', 'G 10'])(
+it.each(['T 16.1', 'G 10', 'S 1'])(
   'zeigt die %s mit Bezugsquelle im Fuhrpark',
   (name) => {
     render(<LandingPage />);

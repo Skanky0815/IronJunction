@@ -1,5 +1,9 @@
 import type { ModelLayer } from '../model-layer';
-import { textureRepeatScale, textureTint } from './texture-style';
+import {
+  LOCOMOTIVE_TEXTURE_ALPHA,
+  textureRepeatScale,
+  textureTint,
+} from './texture-style';
 import { gpuTarget } from '../gpu/gpu-routing';
 import { poseRepeated } from '../gpu/gpu-pose';
 import { paintedLight, paintFaceRim } from './painted-finish';
@@ -190,7 +194,7 @@ function paintLocomotiveFinish(
   const texture = materials.locomotivePaint;
   g.poly(flat).fill({
     texture,
-    alpha: 0.11,
+    alpha: LOCOMOTIVE_TEXTURE_ALPHA,
     color: litColor(face.color, face.light),
     textureSpace: 'global',
     matrix: materialMatrix(

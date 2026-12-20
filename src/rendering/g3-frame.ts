@@ -20,7 +20,7 @@ export function g3Frame(rotation = 0): Part[] {
     ...g3RunningBoard(),
     ...g3Wheels(G3.axles, G3.radius, 'engine', true, rotation),
     ...g3TenderChassis((rotation * G3.radius) / G3.tenderRadius),
-    ...[-1, 1].flatMap(ends),
+    ...[-1, 1].flatMap((end) => ends(end)),
   ];
 }
 
@@ -90,10 +90,10 @@ function railGuards() {
   ]);
 }
 
-function ends(end: number): Part[] {
-  const x = end > 0 ? G3.front : G3.rear,
+export function ends(end: number, beam?: number, reach?: number): Part[] {
+  const x = beam ?? (end > 0 ? G3.front : G3.rear),
     parent = end > 0 ? 'engine' : 'tender',
-    buffer = end > 0 ? 0.65 : 0.62;
+    buffer = reach ?? (end > 0 ? 0.65 : 0.62);
   return [
     g3Part(`buffer-beam:${end}`, endBeam(x, end, buffer), parent),
     g3Part(`coupling:${end}`, wagonCoupling(), parent, point(x)),
