@@ -1,4 +1,4 @@
-import { localCars, type LocalKey } from './bay-local-spec';
+import { bayPost, localCars, type LocalKey } from './bay-local-spec';
 import { PTL } from './ptl-geometry';
 import { bayCars } from './bay-coach-step';
 import { S36 } from './s36-geometry';
@@ -55,11 +55,21 @@ export const SHUNTER_PLATFORMS = new Set([
   'pw3',
   'pw',
   'pwpost',
+  'pwpostl',
   'post',
   'post4u',
 ]);
 
 export const FRONT_STEP = { reach: 0.32, y: 1.22, top: 0.6, grip: 0.13 };
+export function postStand(end: number) {
+  return end > 0
+    ? { x: bayPost.deck + 0.4, y: 0.92, z: 1.205 }
+    : {
+        x: -bayPost.beam - FRONT_STEP.reach,
+        y: -FRONT_STEP.y,
+        z: FRONT_STEP.top,
+      };
+}
 export type LocoSlot = { x: number; y: number; z: number; beam: number | null };
 export type LocoSlots = { front: LocoSlot; rear: LocoSlot };
 

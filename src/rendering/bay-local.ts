@@ -385,3 +385,14 @@ function serviceDoor(half: number) {
     p(-half + 0.78, 0.445, 1.205),
   );
 }
+
+export const localParts = {
+  frame,
+  part,
+  entryGate,
+  platform,
+  platformBrake,
+  cap,
+  roofPaint,
+  roofZ,
+};

@@ -1,3 +1,4 @@
+import { placedPost } from './bay-post';
 import { LOCAL_SEATING } from './bay-local-interior';
 import { localKey } from '../shared/bay-local-spec';
 import { placedLocal } from './bay-local';
@@ -137,6 +138,12 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     anchors: MODULAR_ANCHORS,
     contains: seatedHit,
     seating: EXPRESS_SEATING,
+  },
+  pwpostl: {
+    parts: () => placedPost(0, false),
+    anchors: MODULAR_ANCHORS,
+    contains: (v, pose, p, padding) =>
+      containsCompartmentCoach(pose, p, padding, v.length, 3.86),
   },
   local: {
     seating: LOCAL_SEATING,

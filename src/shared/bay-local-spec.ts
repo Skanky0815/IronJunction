@@ -1,3 +1,11 @@
+export const bayPost = {
+  name: 'PwPostL Bay 06',
+  length: 9.239,
+  beam: 4.0075,
+  deck: 3.2075,
+  door: 0.19,
+  floor: 1.214,
+};
 export const localCars = {
   bcl05: {
     name: 'BCL Bay 05',

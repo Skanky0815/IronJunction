@@ -1,3 +1,4 @@
+import type { CargoDoors } from '../simulation/cargo-doors';
 import { point, transform, type PlacedPart } from './modular/assembly';
 import {
   coachRotatedSpokes,
@@ -10,29 +11,32 @@ import type { Container } from './scene';
 import { gpuActive, gpuScope } from './gpu/gpu-routing';
 
 const spoke = (p: PlacedPart) => p.id.startsWith('local:wheel-spokes:');
-type LocalMotion = CoachMotion & { serviceDoor?: number };
+type LocalMotion = CoachMotion & {
+  serviceDoor?: number;
+  cargo?: CargoDoors;
+  loaded?: boolean;
+};
 const entry = (p: PlacedPart) =>
+  p.id === 'local:partition' ||
+  p.id.startsWith('local:load:') ||
   p.id === 'local:service' ||
   p.id.startsWith('local:door:') ||
   p.id.startsWith('local:gate:');
 export function localDoors(parts: PlacedPart[], motion: LocalMotion) {
+  const cargo = motion.cargo ?? motion;
   const t = motion.doorSide ? Math.min(1, Math.max(0, motion.door)) : 0;
   return parts.filter(entry).map((p) => {
     const [, kind, end, side] = p.id.split(':');
-    if (kind === 'service') {
-      const slide = motion.serviceDoor ?? t;
-      return slide
-        ? {
-            ...p,
-            position: transform(point(-0.71 * slide, 0), p.position, p.angle),
-          }
+    const shift = (x: number, y = 0) =>
+      x || y
+        ? { ...p, position: transform(point(x, y), p.position, p.angle) }
         : p;
-    }
-    if (kind === 'door')
-      return {
-        ...p,
-        position: transform(point(0, -0.897 * t), p.position, p.angle),
-      };
+    if (kind === 'load')
+      return Number(end) === cargo.doorSide ? shift(-1.59 * cargo.door) : p;
+    if (kind === 'service') return shift(-0.71 * (motion.serviceDoor ?? t));
+    if (kind === 'partition')
+      return shift(0, -0.72 * (motion.serviceDoor ?? 0));
+    if (kind === 'door') return shift(0, -0.897 * t);
     if (Number(side) !== motion.doorSide) return p;
     return {
       ...p,
@@ -49,6 +53,14 @@ type Moving = {
   wheels: ModelLayer;
   last?: LocalMotion;
 };
+const fixed = (p: PlacedPart) =>
+  !spoke(p) && !entry(p) && !p.id.startsWith('local:parcels:');
+function movingParts(parts: PlacedPart[], motion: LocalMotion) {
+  const doors = localDoors(parts, motion);
+  return motion.loaded
+    ? doors.concat(parts.filter((p) => p.id.startsWith('local:parcels:')))
+    : doors;
+}
 const moving = new WeakMap<Container, Moving>();
 export function mountLocal(
   car: Container,
@@ -66,24 +78,23 @@ export function mountLocal(
   };
   moving.set(car, m);
   if (m.gpu)
-    car.addChild(
-      coachLayer(
-        parts.filter((p) => !spoke(p) && !entry(p)),
-        palette,
-        false,
-      ),
-      m.wheels,
-    );
+    car.addChild(coachLayer(parts.filter(fixed), palette, false), m.wheels);
   car.addChild(m.doors);
   updateLocal(car, { door: 0, doorSide: 0, wheelAngle: 0 });
 }
-function paint(m: Moving, motion: LocalMotion) {
-  const old = m.last;
-  const doors =
+function changedDoors(motion: LocalMotion, old?: LocalMotion) {
+  return (
     motion.door !== old?.door ||
     motion.doorSide !== old.doorSide ||
-    motion.serviceDoor !== old.serviceDoor;
-  const rolling = motion.wheelAngle !== old?.wheelAngle;
+    motion.serviceDoor !== old.serviceDoor ||
+    motion.loaded !== old.loaded ||
+    motion.cargo?.door !== old.cargo?.door ||
+    motion.cargo?.doorSide !== old.cargo?.doorSide
+  );
+}
+function paint(m: Moving, motion: LocalMotion) {
+  const doors = changedDoors(motion, m.last);
+  const rolling = motion.wheelAngle !== m.last?.wheelAngle;
   if (!doors && !rolling) return false;
   m.last = motion;
   if (!m.gpu) {
@@ -92,7 +103,7 @@ function paint(m: Moving, motion: LocalMotion) {
   }
   if (doors) {
     m.doors.clear();
-    paintCoachLayer(m.doors, localDoors(m.parts, motion), m.palette, false);
+    paintCoachLayer(m.doors, movingParts(m.parts, motion), m.palette, false);
   }
   if (rolling) {
     m.wheels.clear();
@@ -116,8 +127,8 @@ function paintFlat(m: Moving, motion: LocalMotion) {
   paintCoachLayer(
     m.doors,
     [
-      ...m.parts.filter((p) => !spoke(p) && !entry(p)),
-      ...localDoors(m.parts, motion),
+      ...m.parts.filter(fixed),
+      ...movingParts(m.parts, motion),
       ...coachRotatedSpokes(m.parts, motion.wheelAngle, spoke),
     ],
     m.palette,

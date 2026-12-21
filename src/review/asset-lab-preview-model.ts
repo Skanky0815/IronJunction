@@ -1,3 +1,4 @@
+import { localPostSpec } from './asset-lab-local-post';
 import { ptlPreview } from './asset-lab-ptl';
 import { s36Preview } from './asset-lab-s36';
 import { t18Preview } from './asset-lab-t18';
@@ -175,8 +176,7 @@ function animatedPreviewSpec(kind: string): PreviewSpec {
     object = d.object;
   if (object?.type === 'expressCoach' && !object.variant.includes(':bogie'))
     return expressPreviewSpec();
-  if (object?.type === 'local')
-    return localPreviewSpec(object.variant.startsWith('cl06b:'));
+  if (object?.type === 'local') return localPreviewSpec(object.variant);
   if (object?.type === 'cc') return ccPreviewSpec();
   if (object?.type === 'sml') return smlPreviewSpec();
   const locomotive = locomotivePreviewSpec(object);
@@ -375,9 +375,10 @@ function workPreview(kind: string): PreviewSpec | null {
   };
 }
 
-function localPreviewSpec(service: boolean): PreviewSpec {
+function localPreviewSpec(variant: string): PreviewSpec {
+  if (variant.startsWith('pwpostl:')) return localPostSpec();
   const spec = coachPreviewSpec();
-  if (service)
+  if (variant.startsWith('cl06b:'))
     spec.states.push(
       { value: 'hatchOpen', label: 'Dienstabteil öffnen' },
       { value: 'hatchClosed', label: 'Dienstabteil schließen' },

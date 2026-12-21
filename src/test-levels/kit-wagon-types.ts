@@ -90,6 +90,7 @@ export const WAGON_TYPES: WagonType[] = [
     ['bcl05', 'cl06a', 'cl06b'],
     'T 11',
   ),
+  coaches('pwpostl', 'PwPostL Bay 06', ['pwpostl'], 'T 11', ['Post']),
   coaches('bay-gepaeck', 'Pw4ü Bay 06', ['bay06'], 'P 8', ['Gepäck']),
   coaches('pw4', 'Pw4ü und Pw4', ['pw4u', 'pw4'], 'P 8', ['Gepäck']),
 ];

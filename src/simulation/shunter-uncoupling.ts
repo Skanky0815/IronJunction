@@ -6,6 +6,7 @@ import type { Consist, GameState, Vehicle, Uncoupling } from '../shared/types';
 import { localKey } from '../shared/bay-local-spec';
 import {
   localDeck,
+  postStand,
   locoSlot,
   SHUNTER_PLATFORMS,
 } from '../shared/shunter-platforms';
@@ -72,6 +73,7 @@ export function offsets(s: GameState, ids: string[]) {
 }
 
 function wagonSlot(v: Vehicle, end: 1 | -1) {
+  if (wagonClass(v.model)?.key === 'pwpostl') return postStand(end);
   const local = localKey(v.model);
   if (local) return localDeck(local, end);
   if (hasBayEntrance(v.model)) return bayStep(v.length, end);

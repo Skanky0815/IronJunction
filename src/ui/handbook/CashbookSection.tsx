@@ -78,14 +78,15 @@ function PurchaseCatalogNote() {
       die Verwaltung für den Kauf fest. Der gewählte Reiter bleibt offen, auch
       wenn die Verwaltung dort keine Bauart anbietet. Unter <b>Alle</b> siehst
       du alle Verwaltungen. Unter dem bayerischen Wappen findest du die PtL 2/2
-      mit den kurzen Lokalbahnwagen BCL Bay 05, CL Bay 06a und CL Bay 06b, die S
-      3/6 für Schnellzüge und die Schnellzugwagen AB4ü Bay 01 und 08, C4ü Bay 11
-      und Pw4ü Bay 06. Bei Verbandswagen und den Bahnpostwagen Post, Post4ü und
-      PwPost kannst du die Verwaltung wählen. Für Postaufträge fasst der PwPost
-      bis zu 3 t, der Post 5 t und der Post4ü 6 t. Ist der Kauf gesperrt, steht
-      der Grund darunter. Ein Klick auf den Namen zeigt Bild und Daten:
-      Sitzplätze oder Ladegewicht, Waren im Spiel und bei Loks die Zuglast im
-      Spiel.
+      mit den kurzen Lokalbahnwagen BCL Bay 05, CL Bay 06a und CL Bay 06b, den
+      Post- und Gepäckwagen PwPostL Bay 06 sowie die S 3/6 für Schnellzüge und
+      die Schnellzugwagen AB4ü Bay 01 und 08, C4ü Bay 11 und Pw4ü Bay 06. Bei
+      Verbandswagen und den Bahnpostwagen Post, Post4ü und PwPost kannst du die
+      Verwaltung wählen. Für Postaufträge fasst der PwPostL Bay 06 bis zu 2 t,
+      der PwPost bis zu 3 t, der Post 5 t und der Post4ü 6 t. Ist der Kauf
+      gesperrt, steht der Grund darunter. Ein Klick auf den Namen zeigt Bild und
+      Daten: Sitzplätze oder Ladegewicht, Waren im Spiel und bei Loks die
+      Zuglast im Spiel.
     </p>
   );
 }

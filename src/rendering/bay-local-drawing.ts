@@ -1,9 +1,12 @@
+import { bayPost, localKey } from '../shared/bay-local-spec';
+import { createPost, updatePost } from './bay-post-drawing';
+import type { CargoDoors } from '../simulation/cargo-doors';
 import { white } from './bay-express-lining';
 import { point } from './modular/assembly';
 import { wagonLegends } from './goods-wagon-lettering';
 import { wallSpec } from './lettering/lettering';
 import { localCars, type LocalKey, placedLocal } from './bay-local';
-import { localKey } from '../shared/bay-local-spec';
+
 import { Container } from './scene';
 import { coachMarker } from './world-view-compartment-coach';
 import { coachPalette } from './compartment-coach-drawing';
@@ -76,11 +79,20 @@ export function createLocal(
     );
   return object;
 }
+function postLoaded(s: GameState, v: Vehicle, working: boolean) {
+  if (!working) return v.load > 0;
+  const order = s.orders.find(
+    (o) => o.vehicleId === v.id && o.phase === 'working',
+  );
+  if (!order || order.remaining > order.duration / 2) return v.load > 0;
+  return order.operation === 'load' || v.load > order.amount;
+}
 type Entry = { car: Container; pose: VehiclePose };
 function animate(
   entries: Map<string, Entry>,
   s: GameState,
   wheels: WheelPhases,
+  doors: Map<string, CargoDoors>,
 ) {
   let changed = false;
   for (const [id, { car, pose }] of entries) {
@@ -88,11 +100,20 @@ function animate(
       entries.delete(id);
       continue;
     }
+    const v = s.vehicles[id];
+    const motion = {
+      ...coachPlatformDoors(s, pose),
+      wheelAngle: wheels.phase(id),
+    };
     changed =
-      updateLocal(car, {
-        ...coachPlatformDoors(s, pose),
-        wheelAngle: wheels.phase(id),
-      }) || changed;
+      (v.model === bayPost.name
+        ? updatePost(
+            car,
+            motion,
+            postLoaded(s, v, doors.has(id)),
+            doors.get(id),
+          )
+        : updateLocal(car, motion)) || changed;
   }
   return changed;
 }
@@ -101,6 +122,7 @@ export function createWorldLocal(
   wheels: WheelPhases,
 ) {
   const entries = new Map<string, Entry>();
+  const empty = new Map<string, CargoDoors>();
   return {
     place(
       pool: DisplayPool<Container>,
@@ -108,12 +130,11 @@ export function createWorldLocal(
       selected: boolean,
       pose: VehiclePose,
     ) {
-      const key = localKey(v.model)!;
       const angle = gpuActive() ? 0 : g10Direction(pose.angle);
       const marker = coachMarker(v.length);
       const car = pool.take(
         v.id,
-        ['local', key, angle, v.number].join(':'),
+        ['local', v.model, angle, v.number].join(':'),
         () => buildCar(v, materials, angle),
       );
       entries.set(v.id, { car, pose });
@@ -121,20 +142,17 @@ export function createWorldLocal(
       if (gpuActive()) turnObject(car, pose.angle, marker);
       car.getChildByLabel(marker.label)!.visible = selected;
     },
-    update: (s: GameState) => animate(entries, s, wheels),
+    update: (s: GameState, _seconds: number, doors = empty) =>
+      animate(entries, s, wheels, doors),
   };
 }
 
 function buildCar(v: Vehicle, materials: MaterialPalette, angle: number) {
   const number = v.number.replace(v.model, '').trim();
-  const object = createLocal(
-    localKey(v.model)!,
-    materials,
-    angle,
-    false,
-    false,
-    number,
-  );
+  const object =
+    v.model === bayPost.name
+      ? createPost(materials, angle, false, false, number)
+      : createLocal(localKey(v.model)!, materials, angle, false, false, number);
   object.addChild(coachMarker(v.length).draw(angle));
   return object;
 }

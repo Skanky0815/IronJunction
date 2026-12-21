@@ -6,6 +6,7 @@ import { offerFor } from '../../src/simulation/procurement';
 import { wagonClasses } from '../../src/simulation/wagon-classes';
 import { validateSave } from '../../src/persistence/save';
 it.each([
+  ['pwpostl', 9000, 2.5],
   ['bcl05', 9200, 3],
   ['cl06a', 9100, 2.5],
   ['cl06b', 9100, 2.5],
@@ -39,7 +40,8 @@ it.each([
     expect(s.vehicles['kauf-1']).toMatchObject({
       model: spec.model,
       administration:
-        key.startsWith('bay') || ['bcl05', 'cl06a', 'cl06b'].includes(key)
+        key.startsWith('bay') ||
+        ['bcl05', 'cl06a', 'cl06b', 'pwpostl'].includes(key)
           ? 'bayern'
           : 'preussen',
       length: spec.length,

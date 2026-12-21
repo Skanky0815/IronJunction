@@ -102,6 +102,7 @@ export const WHEELED_SCENES = {
   pw4: (m, w) => stateScene(createWorldPw4(m, w)),
   express: (m, w) => stateScene(createWorldExpress(m, w)),
   local: createWorldLocal,
+  pwpostl: createWorldLocal,
   cc: (m, w) => stateScene(createWorldCc(m, w)),
   pw3: createWorldPw3,
   'compartment-coach': createWorldCompartmentCoaches,

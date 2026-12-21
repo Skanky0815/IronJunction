@@ -1,3 +1,4 @@
+import { createPost } from './bay-post-drawing';
 import { isLocalKey, type LocalKey } from '../shared/bay-local-spec';
 import { createLocal } from './bay-local-drawing';
 import { Application } from './scene';
@@ -10,7 +11,7 @@ import type { ExpressModel } from './express-coach-spec';
 
 export function mountExpressPortrait(
   host: HTMLElement,
-  variant: ExpressModel | LocalKey,
+  variant: ExpressModel | LocalKey | 'pwpostl',
   onError: () => void,
 ) {
   const canvas = document.createElement('canvas'),
@@ -55,14 +56,16 @@ function lifetime(app: Application, canvas: HTMLCanvasElement) {
 function draw(
   app: Application,
   canvas: HTMLCanvasElement,
-  variant: ExpressModel | LocalKey,
+  variant: ExpressModel | LocalKey | 'pwpostl',
   materials: MaterialPalette,
 ) {
   app.stage.addChild(
     withoutGpu(() =>
-      isLocalKey(variant)
-        ? createLocal(variant, materials, 0, true)
-        : createAnimatedExpress(variant, materials, 0, true),
+      variant === 'pwpostl'
+        ? createPost(materials, 0, true, false)
+        : isLocalKey(variant)
+          ? createLocal(variant, materials, 0, true)
+          : createAnimatedExpress(variant, materials, 0, true),
     ),
   );
   app.stage.scale.set(55);

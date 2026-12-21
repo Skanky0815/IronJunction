@@ -1,8 +1,12 @@
+import { placedPost } from '../rendering/bay-post';
+import { updateLocal } from '../rendering/bay-local-motion';
+import { createPost } from '../rendering/bay-post-drawing';
+import { previewLocalPost } from './asset-lab-local-post';
 import { objectPreview } from './asset-lab-preview-model';
 import { createLocal } from '../rendering/bay-local-drawing';
 import { localCars, placedLocal, type LocalKey } from '../rendering/bay-local';
 import { Container } from '../rendering/scene';
-import { updateLocal } from '../rendering/bay-local-motion';
+
 import { coachPreviewMotion } from './asset-lab-coach-preview';
 import { gpuScope } from '../rendering/gpu/gpu-routing';
 import { comparisonTrack } from './asset-lab-g10-drawing';
@@ -11,9 +15,13 @@ import { restoreNature, retainNature } from './asset-lab-nature-cache';
 import type { Definition } from './asset-lab-catalogue';
 import type { LabView } from './asset-lab-drawing';
 import type { LabAsset, LabState } from './asset-lab-state';
-export const localSetup = () =>
+export const packSetup = () =>
   typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'bay-lokal';
+  new URLSearchParams(location.search).get('setup') === 'bay-pack';
+export const localSetup = () =>
+  packSetup() ||
+  (typeof location !== 'undefined' &&
+    new URLSearchParams(location.search).get('setup') === 'bay-lokal');
 const cars = Object.keys(localCars) as LocalKey[];
 const modes = {
   model: 'Schrägansicht',
@@ -23,11 +31,14 @@ const modes = {
 };
 export function localCatalogue(): Record<string, Definition> {
   return Object.fromEntries(
-    cars.flatMap((key) =>
+    [...cars, 'pwpostl' as const].flatMap((key) =>
       Object.entries(modes).map(([mode, title]) => [
         'local:' + key + ':' + mode,
         {
-          label: localCars[key].name + ' · ' + title,
+          label:
+            (key === 'pwpostl' ? 'PwPostL Bay 06' : localCars[key].name) +
+            ' · ' +
+            title,
           prefix: 'L',
           category: 'vehicle',
           object: { type: 'local', variant: key + ':' + mode },
@@ -36,7 +47,31 @@ export function localCatalogue(): Record<string, Definition> {
     ),
   );
 }
+function packDefaults(): LabAsset[] {
+  return [
+    {
+      id: 'P1',
+      kind: 'local:pwpostl:back',
+      x: -5.2,
+      y: -6.45,
+      angle: Math.PI,
+    },
+    { id: 'P2', kind: 'local:cl06a:back', x: 5.2, y: -6.45, angle: Math.PI },
+    {
+      id: 'P3',
+      kind: 'local:pwpostl:model',
+      x: -5.2,
+      y: -1,
+      angle: Math.PI + 0.34,
+    },
+    { id: 'P4', kind: 'local:pwpostl:model', x: 5.2, y: -1, angle: 0.34 },
+    { id: 'P5', kind: 'local:pwpostl:inside', x: -5.2, y: 7.4, angle: -0.23 },
+    { id: 'P6', kind: 'local:pwpostl:side', x: 5.2, y: 7.4, angle: 0 },
+    { id: 'REF', kind: 'interlocking', x: 15, y: 0, angle: 0 },
+  ];
+}
 export function localDefaults(): LabAsset[] {
+  if (packSetup()) return packDefaults();
   const rows = [
     ['side', -8.1, 0],
     ['model', -3.4, 0.24],
@@ -58,9 +93,21 @@ export function localDefaults(): LabAsset[] {
 }
 export function localZoom() {
   const host = document.querySelector('#viewport')!;
+  if (packSetup())
+    return Math.min(
+      (host.clientWidth - 22) / 22,
+      (host.clientHeight - 32) / 23,
+    );
   return Math.min((host.clientWidth - 22) / 31, (host.clientHeight - 32) / 25);
 }
 export function describeLocal() {
+  if (packSetup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Bayern · PwPostL Bay 06 · Blatt 606';
+    document.querySelector('footer')!.textContent =
+      'Oben mit CL Bay 06a zum Vergleich. Darunter beide Stirnseiten und der Innenraum mit Postabteil an der Bühne.';
+    return;
+  }
   document.querySelector('.toolbar > span')!.textContent =
     'Bayern · Lokalbahn um 1910 · BCL Bay 05  |  CL Bay 06a  |  CL Bay 06b';
   document.querySelector('footer')!.textContent =
@@ -68,7 +115,7 @@ export function describeLocal() {
 }
 function layout(a: LabAsset) {
   const [, id, mode] = a.kind.split(':');
-  const v = id as LocalKey,
+  const v = id as LocalKey | 'pwpostl',
     flat = mode === 'side' || mode === 'back';
   const angle = flat ? (Math.cos(a.angle) < 0 ? Math.PI : 0) : a.angle;
   return { v, flat, angle, inside: mode === 'inside' };
@@ -76,7 +123,8 @@ function layout(a: LabAsset) {
 export function drawLocalAnchors(view: LabView, a: LabAsset, state: LabState) {
   if (state.selected && state.selected !== a.id) return;
   const { flat, angle, inside, v } = layout(a);
-  const parts = placedLocal(v, angle, inside);
+  const parts =
+    v === 'pwpostl' ? placedPost(angle, inside) : placedLocal(v, angle, inside);
   drawEngineAnchors(view, a, state, parts, flat);
 }
 export function drawLocal(view: LabView, a: LabAsset, state: LabState) {
@@ -84,7 +132,10 @@ export function drawLocal(view: LabView, a: LabAsset, state: LabState) {
   if (!restoreNature(view, a)) {
     const car = new Container({ label: 'vehicle:' + a.kind });
     const materials = { ...view.coalMaterials, ...view.platformMaterials };
-    const build = () => createLocal(v, materials, angle, flat, inside);
+    const build = () =>
+      v === 'pwpostl'
+        ? createPost(materials, angle, flat, inside)
+        : createLocal(v, materials, angle, flat, inside);
     car.position.set(a.x, a.y);
     car.addChild(
       comparisonTrack(angle, flat, 5),
@@ -95,7 +146,18 @@ export function drawLocal(view: LabView, a: LabAsset, state: LabState) {
     retainNature(view, a, car);
   }
   const object = view.hits.get(a.id)!.children[1] as Container;
+  applyMotion(object, a, state, angle, v);
+}
+function applyMotion(
+  object: Container,
+  a: LabAsset,
+  state: LabState,
+  angle: number,
+  v: LocalKey | 'pwpostl',
+) {
   const motion = coachPreviewMotion({ ...a, angle }, state);
+  if (v === 'pwpostl')
+    return previewLocalPost(object, { ...a, angle }, state, motion);
   const { value } = objectPreview(state, a);
   if (v === 'cl06b' && (value === 'hatchOpen' || value === 'hatchClosed'))
     updateLocal(object, {

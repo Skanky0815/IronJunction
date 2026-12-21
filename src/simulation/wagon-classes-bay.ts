@@ -1,4 +1,4 @@
-import { localCars } from '../shared/bay-local-spec';
+import { bayPost, localCars } from '../shared/bay-local-spec';
 import { bayCars } from '../shared/bay-coach-step';
 import type { WagonDraft } from './wagon-classes';
 
@@ -54,6 +54,26 @@ function details(key: keyof typeof bayCars) {
         : [],
   };
 }
+
+export const localPostWagon: WagonDraft = {
+  key: 'pwpostl',
+  model: bayPost.name,
+  mark: bayPost.name,
+  name: 'Lokalbahn-Post- und Gepäckwagen',
+  group: 'Person',
+  shape: 'van',
+  since: 1906,
+  pattern: 'Blatt 606',
+  weight: 8.2,
+  axles: 2,
+  axleBase: 5,
+  length: bayPost.length,
+  capacity: 2,
+  loads: ['Briefe', 'Pakete'],
+  goods: [{ commodity: 'Post', amount: 2, duration: 45 }],
+  assumed: ['Ladegewicht'],
+  info: 'Bayerischer Lokalbahnwagen mit Postabteil an der offenen Bühne und beidseitigen Schiebetüren zum Gepäckraum.',
+};
 
 export const localWagons: WagonDraft[] = Object.entries(localCars).map(
   ([key, c]) => ({

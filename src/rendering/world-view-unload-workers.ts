@@ -1,3 +1,4 @@
+import { bayPost } from '../shared/bay-local-spec';
 import { isEsslingen } from '../shared/esslingen';
 import { beerDimensions } from '../shared/beer-wagon';
 import { levelObjects } from './object-placement';
@@ -60,19 +61,23 @@ function goodsOf(o: CargoOrder): GangGoods {
     : 'crates';
 }
 
-function rampFill(o: CargoOrder) {
+function rampFill(o: CargoOrder, post: boolean) {
   const done = progress(o);
   const fraction =
-    o.operation === 'load' && o.commodity === 'Bier' ? 1 - done : done;
+    o.operation === 'load' && (o.commodity === 'Bier' || post)
+      ? 1 - done
+      : done;
   return Math.max(1, Math.ceil(fraction * FILL_STEPS)) / FILL_STEPS;
 }
 
 function workerCenter(s: GameState, o: CargoOrder, pose: Pose) {
   const v = s.vehicles[o.vehicleId];
   const dx =
-    o.commodity === 'Bier' && !isEsslingen(v)
-      ? beerDimensions(v.brakeCab).center * pose.direction * v.facing
-      : 0;
+    v.model === bayPost.name
+      ? bayPost.door * pose.direction * v.facing
+      : o.commodity === 'Bier' && !isEsslingen(v)
+        ? beerDimensions(v.brakeCab).center * pose.direction * v.facing
+        : 0;
   return sample(s.network.edges[pose.edgeId].geometry, pose.distance + dx);
 }
 
@@ -117,7 +122,7 @@ export function workerSpot(
     ramp: !!ramp,
     role: section.role ?? 'brakeman',
     goods: goodsOf(o),
-    fill: rampFill(o),
+    fill: rampFill(o, s.vehicles[o.vehicleId].model === bayPost.name),
   };
 }
 
@@ -165,9 +170,12 @@ export function drawUnloadWorkers(
     const shed = hasShed(frame.s, pose.edgeId, frame.element.dataset);
     const spot = workerSpot(frame.s, o, pose, shed);
     if (!spot) continue;
-    const key = `${o.operation}/${spot.role}/${spot.goods}/${spot.ramp}/${spot.fill}/${spot.hinge}/${spot.z.toFixed(2)}`;
+    const loading =
+      o.operation === 'load' &&
+      frame.s.vehicles[o.vehicleId].model !== bayPost.name;
+    const key = `${loading}/${o.operation}/${spot.role}/${spot.goods}/${spot.ramp}/${spot.fill}/${spot.hinge}/${spot.z.toFixed(2)}`;
     const worker = pool.take(o.id, key, () =>
-      createGang(spot, o.vehicleId, materials, o.operation === 'load'),
+      createGang(spot, o.vehicleId, materials, loading),
     );
     worker.position.set(spot.x, spot.y);
     if (gpuActive()) turnObject(worker, spot.yaw);
@@ -184,6 +192,7 @@ export function workOrders(s: GameState, poses: ReadonlyMap<string, Pose>) {
     const edge = poses.get(o.vehicleId)?.edgeId ?? o.site;
     const section = loadingSection(edge, s.network);
     if (
+      s.vehicles[o.vehicleId]?.model === bayPost.name ||
       o.commodity === 'Bier' ||
       (section?.loadingCrew ?? loadingSection(o.site, s.network)?.loadingCrew)
     )
