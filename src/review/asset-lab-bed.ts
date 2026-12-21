@@ -1,3 +1,4 @@
+import { ptlSetup } from './asset-lab-ptl';
 import { s36Setup } from './asset-lab-s36';
 import { t18Setup } from './asset-lab-t18';
 import { goodsSetup } from './asset-lab-goods';
@@ -79,6 +80,7 @@ function locomotiveSetup() {
     p8Setup() ||
     s9Setup() ||
     s36Setup() ||
+    ptlSetup() ||
     t18Setup() ||
     t161Setup() ||
     g3Setup() ||

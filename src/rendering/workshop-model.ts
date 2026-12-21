@@ -12,7 +12,9 @@ import { T11 } from './t11-spec';
 import { T3 } from './t3-spec';
 import { P8 } from './p8-spec';
 
+const ptlFace = point(1.87, 0.46, 2.065);
 const faces: Record<string, Vec3> = {
+  ptl: ptlFace,
   t3: point(2.98, 0.58, T3.boilerZ),
   t18: point(5.196, Math.abs(T161.doorHinge.y), T161.boilerZ),
   t161: point(5.19, Math.abs(T161.doorHinge.y), T161.boilerZ),
@@ -112,14 +114,14 @@ function ashBin() {
     ]),
   ];
 }
-function fireman(m: Motion, floor: number) {
+function fireman(m: Motion, floor: number, reach = 0) {
   const p = personnelPose('fireman');
   const lean = 0.15 * (1 - m.lift);
   p.shoulder = point(0.16 + lean, 0, 1.34 - lean * 0.6);
   p.head = point(0.28 + lean, 0, 1.56 - lean * 0.7);
   const at = (t: number) =>
     point(
-      0.16 + lean + t * 0.81,
+      0.16 + lean + t * (0.81 + reach),
       -0.12 + t * 0.26,
       1.08 + 0.15 * m.lift - t * (0.62 - 0.28 * m.lift),
     );
@@ -128,7 +130,7 @@ function fireman(m: Motion, floor: number) {
     point(0.08 + lean, -0.29, 1.08),
     point(0.44 + lean, 0.26, 1.06 + 0.12 * m.lift),
   ];
-  const base = point(1.18, -0.18, floor),
+  const base = point(1.18 + reach, -0.18, floor),
     yaw = Math.PI + 1.17 * m.swing;
   const parts = placedPersonnel('fireman', base, yaw, p);
   for (const part of parts) {
@@ -190,11 +192,33 @@ function fallingAsh(tip: Vec3, m: Motion, floor: number) {
     );
   });
 }
+function flues() {
+  return [-1, 0, 1].flatMap((row) =>
+    [-1, 0, 1].flatMap((column) => {
+      const at = (x: number) => point(x, column * 0.135, 0.08 + row * 0.12);
+      return [
+        tube(at(0.021), at(0.029), 0.05, steel),
+        tube(at(0.029), at(0.032), 0.034, 0x101010),
+      ];
+    }),
+  );
+}
+export function exposedChamber(door: PlacedPart): PlacedPart {
+  const face = faces[door.id.split(':')[0]];
+  return {
+    id: 'chamber',
+    position: transform(point(face.x, 0, face.z), door.position, door.angle),
+    origin: point(),
+    angle: door.angle,
+    shapes: chamber(face),
+  };
+}
 function chamber(face: Vec3) {
   const radius = face.y - 0.07;
   return [
     tube(point(), point(0.012), radius + 0.04, 0x70695e),
     tube(point(0.012), point(0.02), radius, 0x080808),
+    ...(face === ptlFace ? flues() : []),
     tube(
       point(0.021, 0, -radius * 0.62),
       point(0.035, 0, -radius * 0.62),
@@ -209,6 +233,7 @@ export function workshopParts(door: PlacedPart, m: Motion): PlacedPart[] {
   const at = transform(point(face.x), door.position, door.angle);
   return [
     swivelDoor(door, m.opening),
+    exposedChamber(door),
     ...workplace(face, floor, door.position.z, m).map((p) => ({
       ...p,
       position: transform(p.position, at, door.angle),
@@ -222,15 +247,9 @@ function workplace(
   lift: number,
   m: Motion,
 ): PlacedPart[] {
+  const reach = face === ptlFace ? 0.21 : 0;
   return [
-    {
-      id: 'chamber',
-      position: point(0, 0, face.z),
-      origin: point(),
-      angle: 0,
-      shapes: chamber(face),
-    },
-    workshopStage(0, floor + lift, point(0, 0, -lift)),
-    ...(m.working ? fireman(m, floor) : []),
+    workshopStage(0, floor + lift, point(reach, 0, -lift)),
+    ...(m.working ? fireman(m, floor, reach) : []),
   ];
 }

@@ -153,3 +153,8 @@ function animateP8(view: LabView, asset: LabAsset, state: LabState) {
     p8PreviewMotion(asset, state),
   );
 }
+
+export const p8Key = () =>
+  p8Setup()
+    ? `ironjunction.assetLab.p8.${p8Detail() ? 'detail' : 'matrix'}.v1`
+    : null;

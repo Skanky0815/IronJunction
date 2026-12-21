@@ -90,6 +90,9 @@ it('filtert nach Wappen, übernimmt die Verwaltung und löst den Filter', () => 
     screen.getByRole('button', { name: /^S 3\/6 · Schlepptenderlok/ }),
   ).toBeTruthy();
   expect(
+    screen.getByRole('button', { name: /^PtL 2\/2 · Tenderlok „Glaskasten“/ }),
+  ).toBeTruthy();
+  expect(
     screen
       .getByRole('tab', { name: 'Lokomotiven' })
       .getAttribute('aria-selected'),

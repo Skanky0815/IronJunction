@@ -1,0 +1,78 @@
+import { wagonVehicle } from '../../simulation/wagon-vehicles';
+import { wagonClasses } from '../../simulation/wagon-classes';
+import { curvedSiding, levelState, parked, type TestLevel } from '../kit';
+import { locomotiveClass } from '../../simulation/locomotive-classes';
+import { locomotiveVehicle } from '../../simulation/locomotive-vehicle';
+import { applyCommand } from '../../simulation/engine';
+import { SERVICE_DURATION } from '../../simulation/service';
+import { atOutdoorStand } from './e2e-bw-wartung';
+
+function glaskasten(id = 'ptl-4529') {
+  const spec = locomotiveClass('Bayerische PtL 2/2')!;
+  return locomotiveVehicle(spec, id, spec.number);
+}
+function build() {
+  const loco = glaskasten();
+  const spec = wagonClasses.find((c) => c.key === 'c3')!;
+  const cars = [1, 2].map((n) =>
+    wagonVehicle(spec, {
+      id: 'c3-' + n,
+      number: 'C3 ' + (10410 + n),
+      owner: 'K.P.E.V.',
+    }),
+  );
+  const vehicles = [loco, ...cars];
+  const train = parked(
+    'ptl',
+    vehicles.map((v) => v.id),
+    'bogen',
+    78,
+    'Lokalbahn · Glaskasten',
+  );
+  const state = levelState(curvedSiding(90, Math.PI / 4), vehicles, [train]);
+  state.paused = true;
+  return state;
+}
+export const level: TestLevel = {
+  id: 'e2e-ptl',
+  title: { name: 'Testebene', kind: 'PtL 2/2 · Lokalbahn mit zwei C3' },
+  build,
+};
+
+function solo(end: 1 | -1) {
+  const loco = glaskasten();
+  const train = parked('ptl', [loco.id], 'bogen', 78, 'Rangierfahrt');
+  train.shunterEnd = end;
+  train.shunterSide = end;
+  const state = levelState(curvedSiding(90, Math.PI / 4), [loco], [train]);
+  state.paused = true;
+  return state;
+}
+function cleaning() {
+  const s = atOutdoorStand('workshop'),
+    c = s.consists[0];
+  const id = c.vehicleIds[0];
+  s.vehicles[id] = { ...glaskasten(id), smokeboxKg: 2.5 };
+  applyCommand(s, { type: 'service', kind: 'smokebox', consistId: c.id });
+  if (c.service) c.service.remaining = SERVICE_DURATION.smokebox - 4.5;
+  return s;
+}
+export function levels(): TestLevel[] {
+  return [
+    {
+      id: 'e2e-ptl-vorn',
+      title: { name: 'Testebene', kind: 'PtL 2/2 · Rangierer vorn' },
+      build: () => solo(1),
+    },
+    {
+      id: 'e2e-ptl-hinten',
+      title: { name: 'Testebene', kind: 'PtL 2/2 · Rangierer hinten' },
+      build: () => solo(-1),
+    },
+    {
+      id: 'e2e-ptl-rauchkammer',
+      title: { name: 'Testebene', kind: 'PtL 2/2 · Rauchkammer reinigen' },
+      build: cleaning,
+    },
+  ];
+}

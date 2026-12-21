@@ -1,3 +1,4 @@
+import { ptlServicePoints } from './ptl-geometry';
 import { s36ServicePoints } from './s36-geometry';
 import { t18ServicePoints } from './t18-geometry';
 import { s1ServicePoints } from './s1-geometry';
@@ -15,6 +16,7 @@ import type { VehiclePartId } from './vehicle-parts';
 type Pose = { x: number; y: number; angle: number };
 const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische T 3': t3ServicePoints('coal'),
+  'Bayerische PtL 2/2': ptlServicePoints('coal'),
   'Preußische T 18': t18ServicePoints('coal'),
   'Preußische T 16.1': t161ServicePoints('coal'),
   'Preußische T 11': t11ServicePoints('coal'),

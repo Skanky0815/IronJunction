@@ -1,3 +1,4 @@
+import { ptlKey, ptlSetup, ptlDefaults } from './asset-lab-ptl';
 import { s36Setup, s36Defaults, s36Key } from './asset-lab-s36';
 import { t18Key, t18Setup, t18Defaults } from './asset-lab-t18';
 import { restoredAssets } from './asset-lab-restore';
@@ -15,7 +16,7 @@ import {
 import { brakeCabSetup, brakeCabStorageKey } from './asset-lab-brake-cabs';
 import { pw4Setup, pw4Defaults } from './asset-lab-pw4';
 import { ommkSetup, ommkDefaults } from './asset-lab-ommk';
-import { p8Setup, p8Defaults, p8Detail } from './asset-lab-p8';
+import { p8Setup, p8Defaults, p8Key } from './asset-lab-p8';
 import { s9Setup, s9Defaults } from './asset-lab-s9';
 import { t161Setup, t161Defaults, t161StorageKey } from './asset-lab-t161';
 import { g3Setup, g3Defaults } from './asset-lab-g3';
@@ -194,11 +195,10 @@ const KEY =
   (hrmzSetup() ? 'ironjunction.assetLab.hrmz.v1' : null) ??
   (pw4Setup() ? 'ironjunction.assetLab.pw4.v2' : null) ??
   (ommkSetup() ? 'ironjunction.assetLab.ommk.v2' : null) ??
-  (p8Setup()
-    ? `ironjunction.assetLab.p8.${p8Detail() ? 'detail' : 'matrix'}.v1`
-    : null) ??
+  p8Key() ??
   (s9Setup() ? 'ironjunction.assetLab.s9.v1' : null) ??
   s36Key() ??
+  ptlKey() ??
   t18Key() ??
   t161StorageKey() ??
   (g3Setup() ? 'ironjunction.assetLab.g3.v1' : null) ??
@@ -388,11 +388,11 @@ export function localTarget(crane: LabAsset, vehicle: LabAsset) {
       }
     : null;
 }
-
 function locomotiveDefaults() {
   if (p8Setup()) return p8Defaults();
   if (s9Setup()) return s9Defaults();
   if (s36Setup()) return s36Defaults();
+  if (ptlSetup()) return ptlDefaults();
   if (t18Setup()) return t18Defaults();
   if (t161Setup()) return t161Defaults();
   if (g3Setup()) return g3Defaults();

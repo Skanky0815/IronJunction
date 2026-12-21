@@ -115,6 +115,7 @@ const MODEL_TYPES = [
   'g10l',
   'g81',
   's36',
+  'ptl',
   't18',
   't161',
   't11',

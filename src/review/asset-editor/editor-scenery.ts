@@ -9,6 +9,7 @@ import { placedG10lParts } from '../../rendering/g10l-model';
 import { placedP8Parts } from '../../rendering/p8-model';
 import { placedS9Parts } from '../../rendering/s9-model';
 import { placedS1Parts } from '../../rendering/s1-model';
+import { placedPtl } from '../../rendering/ptl-model';
 import { placedT18 } from '../../rendering/t18-model';
 import { placedS36 } from '../../rendering/s36-model';
 import { SIGNAL_BOX_VARIANTS } from '../../rendering/signal-box-layout';
@@ -53,6 +54,7 @@ const LOCOS: [string, string, Builder][] = [
   ['p8', 'P 8', () => placedP8Parts()],
   ['s9', 'S 9', () => placedS9Parts()],
   ['s1', 'S 1', () => placedS1Parts()],
+  ['ptl', 'PtL 2/2 · Glaskasten', () => placedPtl()],
   ['t18', 'T 18', () => placedT18()],
   ['s36', 'S 3/6', () => placedS36()],
 ];

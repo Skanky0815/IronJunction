@@ -1,3 +1,4 @@
+import { ptlAnchors } from './ptl-gear';
 import { lampPosition } from './t18-anchors';
 import { t161Light } from './t161-anchors';
 import type { GameState, Vehicle } from '../shared/types';
@@ -19,10 +20,21 @@ import { isT11Vehicle } from './t11-vehicle';
 import { t3Lamps } from './t3-game-lamps';
 import { isT3Vehicle } from './t3-vehicle';
 import { RAIL_LEVEL } from './track-style';
+const ptl = ptlAnchors(0);
 
 type Pose = ReturnType<typeof renderVehiclePoses>[number];
 const FALLBACK_HEIGHT = 1.3;
 
+function ptlLamps(
+  sink: LampSink,
+  v: Vehicle,
+  mode: string,
+  pose: Pose,
+  tail: boolean,
+) {
+  for (const spot of locoLampSpots(v.facing, mode, tail))
+    lampLight(sink, pose, ptl['light:' + spot.end + ':' + spot.side], spot);
+}
 function modularLamps(
   sink: LampSink,
   v: Vehicle,
@@ -31,7 +43,8 @@ function modularLamps(
   s: GameState,
   tail: boolean,
 ) {
-  if (isS9Vehicle(v) || v.model === 'Bayerische S 3/6')
+  if (v.model === 'Bayerische PtL 2/2') ptlLamps(sink, v, mode, pose, tail);
+  else if (isS9Vehicle(v) || v.model === 'Bayerische S 3/6')
     s9Lamps(sink, v, mode, s, tail);
   else if (isG3Vehicle(v) || v.model === 'Preußische S 1')
     g3Lamps(sink, v, mode, s, tail);

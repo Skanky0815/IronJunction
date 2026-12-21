@@ -50,6 +50,7 @@ export function rideStyle(v: Vehicle, end: 1 | -1): Ride {
 
 export function locoRide(model: string, end: 1 | -1): Ride {
   const slot = locoSlot(model, end);
+  if (model === 'Bayerische PtL 2/2') return 'free';
   if (!slot) return 'free';
   if (slot.beam !== null) return 'tender';
   if (model === 'Preußische T 18') return 't18-ladder';

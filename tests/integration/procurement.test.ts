@@ -55,6 +55,29 @@ function deliveredLocomotives(s: GameState, count: number) {
 }
 
 describe('Fahrzeugbeschaffung', () => {
+  it('liefert den Glaskasten mit den Vorräten der Lokalbahnlok aus Bayern', () => {
+    const s = rich(),
+      model = 'Bayerische PtL 2/2';
+    expect(offerFor(model)).toMatchObject({
+      price: 22500,
+      upkeep: 11.5,
+      suppliers: ['bayern'],
+    });
+    const order = buy(s, model);
+    applyCommand(s, { type: 'requestFreight' });
+    expect(s.vehicles[order.id]).toMatchObject({
+      model,
+      administration: 'bayern',
+      length: 7.004,
+      weight: 22.7,
+      fuel: 600,
+      water: 2000,
+      sand: 50,
+      power: 154,
+      maxSpeed: 50,
+    });
+    expect(validateSave(s)).toEqual(s);
+  });
   it('liefert die S 3/6 mit Tender aus Bayern', () => {
     const s = rich();
     const model = 'Bayerische S 3/6';

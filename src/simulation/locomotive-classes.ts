@@ -1,3 +1,4 @@
+import { PTL } from '../shared/ptl-geometry';
 import type { Railway } from '../shared/railways';
 import { finishedLocomotive } from './finished-vehicles';
 import type { Vehicle } from '../shared/types';
@@ -39,6 +40,7 @@ export type LocomotiveClass = {
 
 function sandCapacity(key: string) {
   const capacities: Record<string, number> = {
+    ptl: 50,
     t3: 100,
     t11: 150,
     g8: 300,
@@ -78,7 +80,10 @@ function fromRow(row: LocomotiveRow, administration: Railway): LocomotiveClass {
   const estimated = row.tractiveEffort === null && service?.tractiveEffort;
   return {
     ...designation(row, administration),
-    name: `${row.tender ? 'Schlepptenderlok' : 'Tenderlok'} ${row.short}`,
+    name:
+      row.key === 'ptl'
+        ? 'Tenderlok „Glaskasten“'
+        : `${row.tender ? 'Schlepptenderlok' : 'Tenderlok'} ${row.short}`,
     number: `${row.short} · ${row.serial}`,
     tender: row.tender,
     categories: service?.categories ?? [],
@@ -128,9 +133,31 @@ const bavarianPacific: LocomotiveRow = {
   assumed: ['Dienstmasse', 'Anfahrzugkraft', 'Vorräte'],
   source: 'https://de.wikipedia.org/wiki/Bayerische_S_3/6',
 };
+const glaskasten: LocomotiveRow = {
+  key: 'ptl',
+  short: 'PtL 2/2',
+  serial: '4529',
+  tender: false,
+  axles: 'B h2t',
+  since: 1908,
+  afterPeriod: false,
+  length: PTL.length,
+  weight: 22.7,
+  power: 154,
+  maxSpeed: 50,
+  tractiveEffort: null,
+  coal: 0.6,
+  water: 2,
+  built: 29,
+  use: 'Leichte Personenzüge auf Lokalbahnen',
+  info: 'Zweiachsige Tenderlok mit Blindwelle und rundum verglastem Führerhaus.',
+  assumed: [],
+  source: 'https://www.dampflokmuseum.de/das-museum/exponate/98-307',
+};
 export const locomotiveClasses: LocomotiveClass[] = [
   ...prussianRows.map((row) => fromRow(row, 'preussen')),
   fromRow(bavarianPacific, 'bayern'),
+  fromRow(glaskasten, 'bayern'),
 ];
 
 export function locomotiveClass(model: string) {
@@ -172,5 +199,6 @@ export function classesFor(category: TrainCategory) {
 export type LocomotiveGroup = 'S' | 'G' | 'P' | 'T';
 
 export function locomotiveGroup(c: LocomotiveClass): LocomotiveGroup {
+  if (!c.tender) return 'T';
   return c.short.charAt(0) as LocomotiveGroup;
 }

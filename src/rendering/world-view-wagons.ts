@@ -1,4 +1,5 @@
 import { createWorldS36 } from './world-view-s36';
+import { createWorldPtl } from './world-view-ptl';
 import { createWorldT18 } from './world-view-t18';
 import { createWorldBeer } from './world-view-beer';
 import { createWorldT161 } from './world-view-t161';
@@ -118,6 +119,7 @@ export const PLAIN_SCENES = {
   s1: (m) => stateScene(createWorldG3(m)),
   g10l: (m) => stateScene(createWorldG3(m)),
   g3: (m) => stateScene(createWorldG3(m)),
+  ptl: createWorldPtl,
   t18: createWorldT18,
   t161: createWorldT161,
   t11: createWorldT11,

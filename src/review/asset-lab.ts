@@ -1,5 +1,4 @@
-import { describeS36 } from './asset-lab-s36';
-import { describeT18 } from './asset-lab-t18';
+import { describeEngines } from './asset-lab-engines';
 import { townSetup, townZoom, describeTown } from './asset-lab-town';
 import { gmlSetup, gmlZoom, describeGml } from './asset-lab-gml';
 import { ssmlSetup, ssmlZoom, describeSsml } from './asset-lab-ssml';
@@ -11,11 +10,6 @@ import {
 import { hrmzSetup, hrmzZoom, describeHrmz } from './asset-lab-hrmz';
 import { pw4Setup, pw4Zoom, describePw4 } from './asset-lab-pw4';
 import { ommkSetup, ommkZoom, describeOmmk } from './asset-lab-ommk';
-import { describeP8 } from './asset-lab-p8';
-import { describeS9 } from './asset-lab-s9';
-import { describeT161 } from './asset-lab-t161';
-import { describeG3 } from './asset-lab-g3';
-import { describeG10l } from './asset-lab-g10l';
 import { locomotiveSetup, locomotiveZoom } from './asset-lab-loco-zoom';
 import {
   workerHouseSetup,
@@ -36,9 +30,7 @@ import {
   describePersonnel,
 } from './asset-lab-personnel';
 import { smlSetup, smlZoom, describeSml } from './asset-lab-sml';
-import { describeG81 } from './asset-lab-g81';
-import { describeT11 } from './asset-lab-t11';
-import { t3Setup, describeT3 } from './asset-lab-t3';
+import { t3Setup } from './asset-lab-t3';
 import { pw3Setup, pw3Zoom, describePw3 } from './asset-lab-pw3';
 import {
   compartmentCoachSetup,
@@ -170,7 +162,6 @@ function labZoom() {
 function infrastructureZoom() {
   if (townSetup()) return townZoom();
   if (crossingSetup()) return crossingZoom();
-
   if (gmlSetup()) return gmlZoom();
   if (ssmlSetup()) return ssmlZoom();
   return mainSignalsSetup() || distantSignalsSetup()
@@ -297,7 +288,6 @@ function initialPreviews() {
   if (distantSignalsSetup()) return distantSignalPreviews();
   return mainSignalsSetup() ? mainSignalPreviews() : {};
 }
-
 const GRID_FREE_SETUPS = [
   townSetup,
   gmlSetup,
@@ -385,16 +375,7 @@ function describeStudies() {
   describeOmkReview();
   describeCompartmentCoach();
   describePw3();
-  describeT3();
-  describeT11();
   describeSml();
-  describeP8();
-  describeS9();
-  describeT161();
-  describeS36();
-  describeT18();
-  describeG3();
-  describeG10l();
-  describeG81();
+  describeEngines();
   describePersonnel();
 }

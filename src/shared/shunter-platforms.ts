@@ -1,3 +1,4 @@
+import { PTL } from './ptl-geometry';
 import { bayCars } from './bay-coach-step';
 import { S36 } from './s36-geometry';
 import { T18 } from './t18-geometry';
@@ -80,6 +81,10 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
     1.49,
     0.915,
   ),
+  'Bayerische PtL 2/2': {
+    front: { ...PTL.platform(1), beam: null },
+    rear: { ...PTL.platform(-1), beam: null },
+  },
   'Preußische T 18': cabLadder(T18.shunter.x, T18.shunter.y, T18.shunter.z),
   'Preußische T 16.1': cabLadder(-3.835, 1.6, 0.773),
   'Preußische T 11': cabLadder(-2.97, 1.5, 0.955),

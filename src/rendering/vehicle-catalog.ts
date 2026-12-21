@@ -1,3 +1,5 @@
+import { placedPtl } from './ptl-model';
+import { ptlAnchors } from './ptl-gear';
 import { T18 } from '../shared/t18-geometry';
 import { placedT18 } from './t18-model';
 import { isEsslingen } from '../shared/esslingen';
@@ -99,6 +101,15 @@ const poseHit =
     hit(pose, p, padding);
 
 export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
+  ptl: {
+    parts: () => placedPtl(0, 0, 'model'),
+    anchors: MODULAR_ANCHORS,
+    contains: (v, pose, p, padding) =>
+      containsT161(pose, p, padding, {
+        length: v.length,
+        chimney: ptlAnchors(0).chimney,
+      }),
+  },
   t18: {
     contains: (_v, pose, p, padding) => containsT161(pose, p, padding, T18),
     parts: () => placedT18(),

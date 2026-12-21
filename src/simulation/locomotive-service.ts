@@ -70,6 +70,11 @@ export const serviceClasses: Partial<
 > = {
   preussen: prussianServices,
   bayern: {
+    'PtL 2/2': {
+      categories: ['P', 'Lz'],
+      tractiveEffort: 40,
+      info: 'Der Glaskasten zieht kurze Personenzüge auf Lokalbahnen. Mit 50 km/h und kleinen Vorräten eignet er sich für kurze Strecken und leichte Rangierfahrten.',
+    },
     'S 3/6': {
       categories: ['S', 'D', 'E', 'Lz'],
       info: 'Bayerische Vierzylinder-Verbundlok für schwere Schnellzüge. Mit drei gekuppelten Treibachsen erreicht sie vorwärts 120 km/h.',

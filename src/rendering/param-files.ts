@@ -40,6 +40,7 @@ import fischwagenParams from './params/fischwagen.params.json' with { type: 'jso
 import postParams from './params/post.params.json' with { type: 'json' };
 import beerParams from './params/beer.params.json' with { type: 'json' };
 import s1Params from './params/s1.params.json' with { type: 'json' };
+import ptlParams from './params/ptl.params.json' with { type: 'json' };
 import t18Params from './params/t18.params.json' with { type: 'json' };
 import s36Params from './params/s36.params.json' with { type: 'json' };
 
@@ -94,6 +95,7 @@ export const PARAM_FILES: Record<string, ParamFile> = {
   post: file('post', postParams),
   beer: file('beer', beerParams),
   s1: file('s1', s1Params),
+  ptl: file('ptl', ptlParams),
   t18: file('t18', t18Params),
   s36: file('s36', s36Params),
 };

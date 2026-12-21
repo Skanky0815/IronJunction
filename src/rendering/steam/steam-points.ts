@@ -1,3 +1,4 @@
+import { PTL } from '../../shared/ptl-geometry';
 import { S36 } from '../../shared/s36-geometry';
 import { T18 } from '../../shared/t18-geometry';
 import { S1 } from '../../shared/s1-geometry';
@@ -26,6 +27,14 @@ export type SteamPoints = {
 const at = (x: number, y: number, z: number): Vec3 => ({ x, y, z });
 
 const POINTS: Record<string, SteamPoints> = {
+  'Bayerische PtL 2/2': {
+    part: 'body',
+    shift: 0,
+    chimney: PTL.chimney,
+    cylinder: PTL.cylinder,
+    valve: PTL.valve,
+    radius: PTL.radius,
+  },
   'Preußische T 3': {
     part: 'body',
     shift: T3_GEOMETRY.center,

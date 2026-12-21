@@ -10,6 +10,10 @@ import type { LabView } from './asset-lab-drawing';
 import type { LabAsset } from './asset-lab-state';
 
 const names: Record<string, string> = {
+  chimney: 'Schornstein',
+  water: 'Wasser',
+  coal: 'Kohle',
+  sand: 'Sand',
   ice: 'Eisfüllung',
   'ice-box': 'Eiskasten',
   lidHandle: 'Klappengriff',

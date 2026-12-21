@@ -38,7 +38,10 @@ export function focusTestLevel(ctx: WorldContext, camera: Camera) {
     focusQuarryReview(ctx, camera, poses)
   )
     return true;
-  if (runningGearLevel() && poses.length) focusRunningGear(ctx, camera, poses);
+  if (level.startsWith('e2e-ptl') && poses.length) {
+    focusPtl(ctx, camera, poses, level);
+  } else if (runningGearLevel() && poses.length)
+    focusRunningGear(ctx, camera, poses);
   else if (ctx.props.current.state.consists.length === 1) {
     const x = poses.reduce((sum, p) => sum + p.x, 0) / poses.length,
       y = poses.reduce((sum, p) => sum + p.y, 0) / poses.length;
@@ -78,5 +81,25 @@ function levelZoom(
     16,
     (ctx.element.clientWidth - 50) / span,
     (ctx.element.clientHeight - 80) / span,
+  );
+}
+
+function focusPtl(
+  ctx: WorldContext,
+  camera: Camera,
+  poses: VehiclePose[],
+  level: string,
+) {
+  const target = poses.find((v) => v.id === 'ptl-4529') ?? poses[0];
+  const rear =
+    level.endsWith('-hinten') ||
+    new URLSearchParams(location.search).has('heck');
+  camera.focus(target, Math.min(48, (ctx.element.clientWidth - 40) / 10));
+  turnView(
+    ctx,
+    camera,
+    (rear ? Math.PI + 0.65 : 0.65) - target.angle,
+    target,
+    0.32,
   );
 }
