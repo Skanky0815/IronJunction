@@ -376,6 +376,7 @@ function workPreview(kind: string): PreviewSpec | null {
 }
 
 function localPreviewSpec(variant: string): PreviewSpec {
+  if (variant.startsWith('gwl:')) return localPostSpec(true);
   if (variant.startsWith('pwpostl:')) return localPostSpec();
   const spec = coachPreviewSpec();
   if (variant.startsWith('cl06b:'))

@@ -50,13 +50,13 @@ function dark(shapes: Part['shapes']) {
       q.color === 0x62655d ? 0x777975 : q.color === 0x525647 ? iron : black,
   }));
 }
-function chassis(beam: number) {
+function chassis(beam: number, base: number) {
   return part('frame', [
     box(-beam, -1.32, 1.13, beam * 2, 2.64, 0.075, black),
     ...ends.map((s) =>
       box(-beam, s * 0.99 - 0.075, 0.92, beam * 2, 0.15, 0.23, black),
     ),
-    ...[-2.5, 0, 2.5].map((x) =>
+    ...[-base / 2, 0, base / 2].map((x) =>
       box(x - 0.07, -1.29, 0.94, 0.14, 2.58, 0.18, iron),
     ),
     tube(p(-2.2, 0.26, 0.7), p(2.2, 0.26, 0.7), 0.026, iron),
@@ -67,10 +67,10 @@ function chassis(beam: number) {
     ),
   ]);
 }
-function frame(beam: number, phase: number) {
+function frame(beam: number, phase: number, base = 5) {
   return [
-    chassis(beam),
-    ...wagonRunningGear(5, true, phase).map((q) => {
+    chassis(beam, base),
+    ...wagonRunningGear(base, true, phase).map((q) => {
       const id = q.id.slice(4);
       const shapes = id.startsWith('wheel-spokes:')
         ? q.shapes.map((shape) => ({ ...shape, color: coachSpokeColor }))

@@ -9,7 +9,7 @@ export const COACH_FAMILIES = [
   {
     id: 'bay-local',
     title: 'Bayerische Lokalbahnwagen',
-    keys: [...Object.keys(localCars), 'pwpostl'],
+    keys: [...Object.keys(localCars), 'pwpostl', 'gwl'],
   },
   { id: 'mail', title: 'Bahnpostwagen', keys: ['post', 'post4u', 'pwpost'] },
   {

@@ -1,4 +1,4 @@
-import { bayPost, localCars } from '../shared/bay-local-spec';
+import { gwl, bayPost, localCars } from '../shared/bay-local-spec';
 import { bayCars } from '../shared/bay-coach-step';
 import type { WagonDraft } from './wagon-classes';
 
@@ -55,6 +55,25 @@ function details(key: keyof typeof bayCars) {
   };
 }
 
+export const localBaggageWagon: WagonDraft = {
+  key: 'gwl',
+  model: gwl.name,
+  mark: gwl.name,
+  name: 'Lokalbahn-Gepäckwagen',
+  group: 'Person',
+  shape: 'van',
+  since: 1896,
+  pattern: 'Blatt 631',
+  weight: 9,
+  axles: 2,
+  axleBase: gwl.base,
+  length: gwl.length,
+  capacity: 5,
+  loads: ['Reisegepäck', 'Expressgut'],
+  goods: [{ commodity: 'Expressgut', amount: 5, duration: 60 }],
+  assumed: ['Eigengewicht', 'Ladegewicht'],
+  info: 'Bayerischer Lokalbahn-Gepäckwagen mit zwei offenen Bühnen, seitlichen Ladeschiebetüren und Handbremse. Im Spiel bis zu 5 t Expressgut.',
+};
 export const localPostWagon: WagonDraft = {
   key: 'pwpostl',
   model: bayPost.name,

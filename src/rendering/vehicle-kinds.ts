@@ -1,4 +1,4 @@
-import { bayPost, localKey } from '../shared/bay-local-spec';
+import { gwl, bayPost, localKey } from '../shared/bay-local-spec';
 import { isBeerWagon } from './beer-wagon-vehicle';
 import { isShortWagon } from './short-wagon';
 import { isNm } from './nm-vehicle';
@@ -62,6 +62,7 @@ export const VEHICLE_KINDS = [
     (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische G 10',
   ],
   ['express', isExpressVehicle],
+  ['gwl', (v: Kind) => v.kind !== 'locomotive' && v.model === gwl.name],
   ['pwpostl', (v: Kind) => v.kind !== 'locomotive' && v.model === bayPost.name],
   ['local', (v: Kind) => v.kind === 'coach' && !!localKey(v.model)],
   ['cc', isCcVehicle],

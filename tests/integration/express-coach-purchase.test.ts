@@ -6,6 +6,7 @@ import { offerFor } from '../../src/simulation/procurement';
 import { wagonClasses } from '../../src/simulation/wagon-classes';
 import { validateSave } from '../../src/persistence/save';
 it.each([
+  ['gwl', 9900, 3],
   ['pwpostl', 9000, 2.5],
   ['bcl05', 9200, 3],
   ['cl06a', 9100, 2.5],
@@ -41,7 +42,7 @@ it.each([
       model: spec.model,
       administration:
         key.startsWith('bay') ||
-        ['bcl05', 'cl06a', 'cl06b', 'pwpostl'].includes(key)
+        ['bcl05', 'cl06a', 'cl06b', 'gwl', 'pwpostl'].includes(key)
           ? 'bayern'
           : 'preussen',
       length: spec.length,

@@ -1,6 +1,7 @@
 import {
   localSetup,
   packSetup,
+  gwlSetup,
   localDefaults,
   localZoom,
   describeLocal,
@@ -209,6 +210,7 @@ function animate(view: LabView, asset: LabAsset, state: LabState) {
   );
 }
 export function expressKey() {
+  if (gwlSetup()) return 'ironjunction.assetLab.bay-gwl.v1';
   if (packSetup()) return 'ironjunction.assetLab.bay-pack.v2';
   if (localSetup()) return 'ironjunction.assetLab.bay-lokal.v2';
   return baySetup()

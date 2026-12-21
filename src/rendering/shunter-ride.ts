@@ -27,7 +27,8 @@ export function rideStyle(v: Vehicle, end: 1 | -1): Ride {
   const entry = baggageStep(kind ?? undefined, end);
   if (entry) return entry.style;
   if (kind === 'fischwagen' && end < 0) return 'access';
-  if (kind === 'local' || (kind === 'pwpostl' && end > 0)) return 'deck';
+  if (kind === 'gwl' || kind === 'local' || (kind === 'pwpostl' && end > 0))
+    return 'deck';
   if (kind === 'express') return 'door-ladder';
   if (end > 0 && (kind === 'cc' || kind === 'compartment-coach'))
     return 'coach-ladder';

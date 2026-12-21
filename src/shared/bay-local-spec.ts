@@ -1,3 +1,6 @@
+export const gwl = { name: 'GwL Bay 96', length: 8.624, base: 4.5, half: 2.9 };
+export const isLocalVan = (model: string) =>
+  model === gwl.name || model === bayPost.name;
 export const bayPost = {
   name: 'PwPostL Bay 06',
   length: 9.239,

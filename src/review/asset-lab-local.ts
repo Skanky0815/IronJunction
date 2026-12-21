@@ -1,3 +1,4 @@
+import { placedGwl, createGwl } from '../rendering/bay-gwl';
 import { placedPost } from '../rendering/bay-post';
 import { updateLocal } from '../rendering/bay-local-motion';
 import { createPost } from '../rendering/bay-post-drawing';
@@ -15,10 +16,14 @@ import { restoreNature, retainNature } from './asset-lab-nature-cache';
 import type { Definition } from './asset-lab-catalogue';
 import type { LabView } from './asset-lab-drawing';
 import type { LabAsset, LabState } from './asset-lab-state';
+export const gwlSetup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'bay-gwl';
 export const packSetup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'bay-pack';
 export const localSetup = () =>
+  gwlSetup() ||
   packSetup() ||
   (typeof location !== 'undefined' &&
     new URLSearchParams(location.search).get('setup') === 'bay-lokal');
@@ -31,12 +36,16 @@ const modes = {
 };
 export function localCatalogue(): Record<string, Definition> {
   return Object.fromEntries(
-    [...cars, 'pwpostl' as const].flatMap((key) =>
+    [...cars, 'gwl' as const, 'pwpostl' as const].flatMap((key) =>
       Object.entries(modes).map(([mode, title]) => [
         'local:' + key + ':' + mode,
         {
           label:
-            (key === 'pwpostl' ? 'PwPostL Bay 06' : localCars[key].name) +
+            (key === 'gwl'
+              ? 'GwL Bay 96'
+              : key === 'pwpostl'
+                ? 'PwPostL Bay 06'
+                : localCars[key].name) +
             ' · ' +
             title,
           prefix: 'L',
@@ -71,6 +80,12 @@ function packDefaults(): LabAsset[] {
   ];
 }
 export function localDefaults(): LabAsset[] {
+  if (gwlSetup())
+    return packDefaults().map((a) => ({
+      ...a,
+      kind:
+        a.id === 'P2' ? 'local:pwpostl:back' : a.kind.replace('pwpostl', 'gwl'),
+    }));
   if (packSetup()) return packDefaults();
   const rows = [
     ['side', -8.1, 0],
@@ -93,7 +108,7 @@ export function localDefaults(): LabAsset[] {
 }
 export function localZoom() {
   const host = document.querySelector('#viewport')!;
-  if (packSetup())
+  if (packSetup() || gwlSetup())
     return Math.min(
       (host.clientWidth - 22) / 22,
       (host.clientHeight - 32) / 23,
@@ -101,6 +116,13 @@ export function localZoom() {
   return Math.min((host.clientWidth - 22) / 31, (host.clientHeight - 32) / 25);
 }
 export function describeLocal() {
+  if (gwlSetup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Bayern · GwL Bay 96 · Blatt 631';
+    document.querySelector('footer')!.textContent =
+      'Oben links der GwL Bay 96, rechts der PwPostL Bay 06. Darunter beide Bühnen, Laderaum und Seitenansicht.';
+    return;
+  }
   if (packSetup()) {
     document.querySelector('.toolbar > span')!.textContent =
       'Bayern · PwPostL Bay 06 · Blatt 606';
@@ -115,7 +137,7 @@ export function describeLocal() {
 }
 function layout(a: LabAsset) {
   const [, id, mode] = a.kind.split(':');
-  const v = id as LocalKey | 'pwpostl',
+  const v = id as LocalKey | 'pwpostl' | 'gwl',
     flat = mode === 'side' || mode === 'back';
   const angle = flat ? (Math.cos(a.angle) < 0 ? Math.PI : 0) : a.angle;
   return { v, flat, angle, inside: mode === 'inside' };
@@ -124,7 +146,11 @@ export function drawLocalAnchors(view: LabView, a: LabAsset, state: LabState) {
   if (state.selected && state.selected !== a.id) return;
   const { flat, angle, inside, v } = layout(a);
   const parts =
-    v === 'pwpostl' ? placedPost(angle, inside) : placedLocal(v, angle, inside);
+    v === 'gwl'
+      ? placedGwl(angle, inside)
+      : v === 'pwpostl'
+        ? placedPost(angle, inside)
+        : placedLocal(v, angle, inside);
   drawEngineAnchors(view, a, state, parts, flat);
 }
 export function drawLocal(view: LabView, a: LabAsset, state: LabState) {
@@ -133,9 +159,11 @@ export function drawLocal(view: LabView, a: LabAsset, state: LabState) {
     const car = new Container({ label: 'vehicle:' + a.kind });
     const materials = { ...view.coalMaterials, ...view.platformMaterials };
     const build = () =>
-      v === 'pwpostl'
-        ? createPost(materials, angle, flat, inside)
-        : createLocal(v, materials, angle, flat, inside);
+      v === 'gwl'
+        ? createGwl(materials, angle, flat, inside)
+        : v === 'pwpostl'
+          ? createPost(materials, angle, flat, inside)
+          : createLocal(v, materials, angle, flat, inside);
     car.position.set(a.x, a.y);
     car.addChild(
       comparisonTrack(angle, flat, 5),
@@ -153,10 +181,10 @@ function applyMotion(
   a: LabAsset,
   state: LabState,
   angle: number,
-  v: LocalKey | 'pwpostl',
+  v: LocalKey | 'pwpostl' | 'gwl',
 ) {
   const motion = coachPreviewMotion({ ...a, angle }, state);
-  if (v === 'pwpostl')
+  if (v === 'pwpostl' || v === 'gwl')
     return previewLocalPost(object, { ...a, angle }, state, motion);
   const { value } = objectPreview(state, a);
   if (v === 'cl06b' && (value === 'hatchOpen' || value === 'hatchClosed'))

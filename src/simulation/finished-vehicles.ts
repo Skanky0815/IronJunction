@@ -47,6 +47,7 @@ const WAGONS = new Set([
   'pw4',
   'pwpost',
   'pwpostl',
+  'gwl',
   'post',
   'post4u',
   'ab3',

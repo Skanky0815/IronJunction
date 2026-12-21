@@ -1,4 +1,4 @@
-import { bayPost } from '../shared/bay-local-spec';
+import { bayPost, isLocalVan } from '../shared/bay-local-spec';
 import { isEsslingen } from '../shared/esslingen';
 import { beerDimensions } from '../shared/beer-wagon';
 import { levelObjects } from './object-placement';
@@ -122,7 +122,7 @@ export function workerSpot(
     ramp: !!ramp,
     role: section.role ?? 'brakeman',
     goods: goodsOf(o),
-    fill: rampFill(o, s.vehicles[o.vehicleId].model === bayPost.name),
+    fill: rampFill(o, isLocalVan(s.vehicles[o.vehicleId].model)),
   };
 }
 
@@ -172,7 +172,7 @@ export function drawUnloadWorkers(
     if (!spot) continue;
     const loading =
       o.operation === 'load' &&
-      frame.s.vehicles[o.vehicleId].model !== bayPost.name;
+      !isLocalVan(frame.s.vehicles[o.vehicleId].model);
     const key = `${loading}/${o.operation}/${spot.role}/${spot.goods}/${spot.ramp}/${spot.fill}/${spot.hinge}/${spot.z.toFixed(2)}`;
     const worker = pool.take(o.id, key, () =>
       createGang(spot, o.vehicleId, materials, loading),
@@ -192,7 +192,7 @@ export function workOrders(s: GameState, poses: ReadonlyMap<string, Pose>) {
     const edge = poses.get(o.vehicleId)?.edgeId ?? o.site;
     const section = loadingSection(edge, s.network);
     if (
-      s.vehicles[o.vehicleId]?.model === bayPost.name ||
+      isLocalVan(s.vehicles[o.vehicleId].model) ||
       o.commodity === 'Bier' ||
       (section?.loadingCrew ?? loadingSection(o.site, s.network)?.loadingCrew)
     )

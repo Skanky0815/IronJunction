@@ -109,6 +109,7 @@ const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
   pfw: (v) => <PfwPortrait vehicle={v} />,
   ssml: (v) => <SsmlPortrait vehicle={v} />,
   'flat-wagon': (v) => <FlatWagonPortrait vehicle={v} />,
+  gwl: (v) => <ExpressPortrait vehicle={v} />,
   pwpostl: (v) => <ExpressPortrait vehicle={v} />,
   local: (v) => <ExpressPortrait vehicle={v} />,
   express: (v) => <ExpressPortrait vehicle={v} />,

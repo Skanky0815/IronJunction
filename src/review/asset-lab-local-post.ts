@@ -1,5 +1,6 @@
 import { coachLayer } from '../rendering/compartment-coach-paint';
 import { bayPost } from '../shared/bay-local-spec';
+import { updateLocal } from '../rendering/bay-local-motion';
 import { updatePost } from '../rendering/bay-post-drawing';
 import { FILL_STEPS, gangParts } from '../rendering/unload-gang-model';
 import { personnelDrawing } from '../rendering/personnel-drawing';
@@ -11,9 +12,11 @@ import { objectPreview, type PreviewSpec } from './asset-lab-preview-model';
 import type { LabAsset, LabState } from './asset-lab-state';
 import { coachPreviewSpec } from './asset-lab-coach-preview';
 
-export function localPostSpec(): PreviewSpec {
+export function localPostSpec(gwl = false): PreviewSpec {
   const spec = coachPreviewSpec();
-  spec.title = 'PwPostL · Postverladung, Bühne und Radlauf';
+  spec.title = gwl
+    ? 'GwL · Gepäckverladung, Bühnen und Radlauf'
+    : 'PwPostL · Postverladung, Bühne und Radlauf';
   spec.states.push(
     { value: 'reverseRolling', label: 'Räder rückwärts' },
     { value: 'full', label: 'Beladen mit Personal' },
@@ -47,10 +50,11 @@ export function previewLocalPost(
   const progress = value === 'full' ? 1 - t : t;
   const count = work && door > 0.9 ? Math.ceil(progress * FILL_STEPS) : 0;
   previewCrew(car, a, count, side);
-  updatePost(car, { door: entryDoor, doorSide: side, wheelAngle }, loaded, {
-    door,
-    doorSide: side,
-  });
+  const doors = { door: entryDoor, doorSide: side, wheelAngle },
+    cargo = { door, doorSide: side };
+  if (a.kind.startsWith('local:gwl:'))
+    updateLocal(car, { ...doors, loaded, cargo });
+  else updatePost(car, doors, loaded, cargo);
 }
 function opening(value: string, t: number) {
   return value === 'hatchClosed' ? 1 - t : t;
@@ -74,7 +78,11 @@ function previewCrew(car: Container, a: LabAsset, count: number, side: number) {
       ? coachLayer(parts, {}, true)
       : gpuScope(draw);
   crew.label = 'post-crew';
-  const center = transform(point(bayPost.door), point(), a.angle);
+  const center = transform(
+    point(a.kind.startsWith('local:gwl:') ? 0 : bayPost.door),
+    point(),
+    a.angle,
+  );
   crew.position.set(center.x, center.y);
   car.addChild(crew);
   workers.set(car, { crew, count });

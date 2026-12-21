@@ -1,4 +1,4 @@
-import { bayPost, localCars, type LocalKey } from './bay-local-spec';
+import { gwl, bayPost, localCars, type LocalKey } from './bay-local-spec';
 import { PTL } from './ptl-geometry';
 import { bayCars } from './bay-coach-step';
 import { S36 } from './s36-geometry';
@@ -56,11 +56,15 @@ export const SHUNTER_PLATFORMS = new Set([
   'pw',
   'pwpost',
   'pwpostl',
+  'gwl',
   'post',
   'post4u',
 ]);
 
 export const FRONT_STEP = { reach: 0.32, y: 1.22, top: 0.6, grip: 0.13 };
+export function gwlStand(end: number) {
+  return { x: end * (gwl.half + 0.4), y: end * 0.92, z: 1.205 };
+}
 export function postStand(end: number) {
   return end > 0
     ? { x: bayPost.deck + 0.4, y: 0.92, z: 1.205 }

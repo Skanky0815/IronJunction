@@ -184,8 +184,7 @@ function slidingDoor(s: number) {
     ),
   ]);
 }
-function endWall(x: number, e: number) {
-  const y = e === 1 ? 0.36 : 0.28;
+function endWall(x: number, e: number, y = e === 1 ? 0.36 : 0.28) {
   const edge = (a: number, z: number, w: number, t: number) =>
     box(x + e * 0.047 - 0.005, a, z, 0.01, w, t, white);
   return part('post:end:' + e, [
@@ -208,8 +207,7 @@ function endWall(x: number, e: number) {
     ),
   ]);
 }
-function passage(e: number, x: number) {
-  const w = e === 1 ? 0.36 : 0.28;
+function passage(e: number, x: number, w = e === 1 ? 0.36 : 0.28) {
   return part(
     'door:' + e,
     [
@@ -234,8 +232,7 @@ function passage(e: number, x: number) {
     p(x + e * 0.074),
   );
 }
-function roof() {
-  const l = beam + 0.089;
+function roof(l = beam + 0.089, lamps?: number[]) {
   const at = (x: number, y: number) => p(x, y, roofZ(y));
   const strips = Array.from({ length: 16 }, (_, i) => {
     const a = (i - 8) * 0.19,
@@ -255,13 +252,18 @@ function roof() {
       ),
     ];
   });
-  return part('post:roof', [...fittings(l), ...strips.flat()]);
+  return part('post:roof', [...fittings(l, lamps), ...strips.flat()]);
 }
-function fittings(l: number) {
+function fittings(l: number, lamps?: number[]) {
   return [
     ...sides.map((s) =>
       box(-l, s * 1.505 - 0.021, 3.115, 2 * l, 0.042, 0.087, roofPaint),
     ),
+    ...(lamps ? lamps.flatMap((x) => cap(x, true)) : postVents()),
+  ];
+}
+function postVents() {
+  return [
     ...[-1.28, 1.19, 2.72].flatMap((x) => cap(x, false)),
     ...cap(0.19, true),
     ...[-3.27, 3.4].flatMap((x) => [
@@ -339,6 +341,7 @@ export function postLabels(
   flat: boolean,
   s: number,
   number = '21 128',
+  x = -1.63,
 ) {
   const labels = wagonLegends(
     car,
@@ -346,7 +349,7 @@ export function postLabels(
     flat,
     {
       mark: 'bayern',
-      x: -1.63,
+      x,
       y: 1.47,
       z: 2.768,
       height: 0.36,
@@ -357,7 +360,7 @@ export function postLabels(
   );
   labels.add(
     { text: number, fill: 0xf2d790, anchor: [0.5, 0.5] },
-    wallSpec(p(-1.63, s * 1.475, 2.423), angle, s, 0.145 / 32),
+    wallSpec(p(x, s * 1.475, 2.423), angle, s, 0.145 / 32),
   );
   labels.mount();
 }
@@ -372,3 +375,5 @@ function partition() {
     p(0.899, -0.36, bayPost.floor),
   );
 }
+
+export const vanParts = { pane, windowBars, roof, endWall, passage, pediment };

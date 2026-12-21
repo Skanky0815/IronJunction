@@ -44,9 +44,10 @@ const HAND_BRAKES: Record<string, [number, number]> = {
   abc4: [0, 10],
   ab4: [0, 10],
   pwpostl: [8, 8],
+  gwl: [8, 8],
   pwpost: [10, 10],
 };
-const HAND_ONLY = new Set(['pw']);
+const HAND_ONLY = new Set(['pw', 'gwl']);
 
 export function brakeEquipment(v: BrakeVehicle) {
   const c = wagonClass(v.model);

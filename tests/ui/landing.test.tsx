@@ -262,6 +262,8 @@ it('zeigt die Hoheitszeichen der anbietenden Bahnen auf den Fahrzeugblättern', 
   fireEvent.click(screen.getByRole('button', { name: 'Reisezugwagen' }));
   fireEvent.click(screen.getByRole('radio', { name: /PwPostL Bay 06/ }));
   expect(screen.getByRole('img', { name: 'PwPostL Bay 06' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('radio', { name: /GwL Bay 96/ }));
+  expect(screen.getByRole('img', { name: 'GwL Bay 96' })).toBeTruthy();
   expect(suppliers('Bayerische Lokalbahnwagen')).toEqual(['bayern']);
   expect(suppliers('Bayerische Schnellzugwagen')).toEqual(['bayern']);
   fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));

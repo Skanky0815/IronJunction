@@ -46,6 +46,7 @@ const PERSON_OFFERS = [
   'pw',
   'pwpost',
   'pwpostl',
+  'gwl',
   'post',
   'post4u',
   'cc',

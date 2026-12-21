@@ -1,3 +1,4 @@
+import { placedGwl } from './bay-gwl';
 import { placedPost } from './bay-post';
 import { LOCAL_SEATING } from './bay-local-interior';
 import { localKey } from '../shared/bay-local-spec';
@@ -138,6 +139,12 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     anchors: MODULAR_ANCHORS,
     contains: seatedHit,
     seating: EXPRESS_SEATING,
+  },
+  gwl: {
+    parts: () => placedGwl(0, false),
+    anchors: MODULAR_ANCHORS,
+    contains: (v, pose, p, padding) =>
+      containsCompartmentCoach(pose, p, padding, v.length, 3.86),
   },
   pwpostl: {
     parts: () => placedPost(0, false),

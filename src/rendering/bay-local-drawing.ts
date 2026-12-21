@@ -1,6 +1,8 @@
-import { bayPost, localKey } from '../shared/bay-local-spec';
+import { createGwl } from './bay-gwl';
+
+import { gwl, bayPost, localKey } from '../shared/bay-local-spec';
 import { createPost, updatePost } from './bay-post-drawing';
-import type { CargoDoors } from '../simulation/cargo-doors';
+import { CLOSED_CARGO_DOORS, type CargoDoors } from '../simulation/cargo-doors';
 import { white } from './bay-express-lining';
 import { point } from './modular/assembly';
 import { wagonLegends } from './goods-wagon-lettering';
@@ -79,7 +81,7 @@ export function createLocal(
     );
   return object;
 }
-function postLoaded(s: GameState, v: Vehicle, working: boolean) {
+function vanLoaded(s: GameState, v: Vehicle, working: boolean) {
   if (!working) return v.load > 0;
   const order = s.orders.find(
     (o) => o.vehicleId === v.id && o.phase === 'working',
@@ -105,15 +107,15 @@ function animate(
       ...coachPlatformDoors(s, pose),
       wheelAngle: wheels.phase(id),
     };
-    changed =
-      (v.model === bayPost.name
-        ? updatePost(
-            car,
-            motion,
-            postLoaded(s, v, doors.has(id)),
-            doors.get(id),
-          )
-        : updateLocal(car, motion)) || changed;
+    const cargo = doors.get(id) ?? CLOSED_CARGO_DOORS;
+    const loaded = vanLoaded(s, v, doors.has(id));
+    const updated =
+      v.model === gwl.name
+        ? updateLocal(car, { ...motion, loaded, cargo })
+        : v.model === bayPost.name
+          ? updatePost(car, motion, loaded, cargo)
+          : updateLocal(car, motion);
+    changed = updated || changed;
   }
   return changed;
 }
@@ -150,9 +152,18 @@ export function createWorldLocal(
 function buildCar(v: Vehicle, materials: MaterialPalette, angle: number) {
   const number = v.number.replace(v.model, '').trim();
   const object =
-    v.model === bayPost.name
-      ? createPost(materials, angle, false, false, number)
-      : createLocal(localKey(v.model)!, materials, angle, false, false, number);
+    v.model === gwl.name
+      ? createGwl(materials, angle, false, false, number)
+      : v.model === bayPost.name
+        ? createPost(materials, angle, false, false, number)
+        : createLocal(
+            localKey(v.model)!,
+            materials,
+            angle,
+            false,
+            false,
+            number,
+          );
   object.addChild(coachMarker(v.length).draw(angle));
   return object;
 }

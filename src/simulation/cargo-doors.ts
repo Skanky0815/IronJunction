@@ -33,6 +33,7 @@ function hasLoadingDoors(v: Vehicle, o: CargoOrder) {
       'pfw',
       'pwpost',
       'pwpostl',
+      'gwl',
       'post',
       'post4u',
     ].includes(key ?? '') ||
