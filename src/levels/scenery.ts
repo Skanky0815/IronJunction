@@ -32,7 +32,6 @@ export type Settlement = {
   urban?: Town;
   toilet?: Point;
   streets: SettlementStreet[];
-  views?: Record<string, Point & { zoom: number }>;
   plazas: { left: number; top: number; right: number; bottom: number }[];
 };
 
@@ -130,6 +129,7 @@ export type Decoration =
   | { kind: 'tree'; p: Point; index: number; z: number; size: number }
   | { kind: 'lamps'; points: Point[] };
 export type Scenery = {
+  views?: Record<string, Point & { zoom: number }>;
   layout?: (network: Network) => Decoration[];
   farmland?: Farmland;
   woods?: Woods;

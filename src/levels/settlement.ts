@@ -1,6 +1,7 @@
 import {
   Layout,
   type Scenery,
+  type Decoration,
   type VillageSite,
   type Farmland,
 } from './scenery';
@@ -18,11 +19,13 @@ type TreeRow = {
 };
 type Block =
   | { houses: VillageSite[]; ground?: number; paths?: boolean }
+  | Extract<Decoration, { kind: 'pastures' | 'farms' | 'allotments' }>
   | { paving: [number, number, number, number][] }
   | { trees: TreeRow };
 type Settlement = {
   farmland: Farmland;
   blocks: Block[];
+  views?: Scenery['views'];
   woods?: Scenery['woods'];
 };
 
@@ -58,8 +61,14 @@ export function sideStreets(xs: number[], from: number, to: number, half = 2) {
     to,
   ]);
 }
-export function settlement({ farmland, blocks, woods }: Settlement): Scenery {
+export function settlement({
+  farmland,
+  blocks,
+  woods,
+  views,
+}: Settlement): Scenery {
   return {
+    views,
     farmland,
     woods,
     roads: () => ({
@@ -68,7 +77,8 @@ export function settlement({ farmland, blocks, woods }: Settlement): Scenery {
     layout(network) {
       const l = new Layout(network);
       for (const block of blocks) {
-        if ('trees' in block) trees(l, block.trees);
+        if ('kind' in block) l.items.push(block);
+        else if ('trees' in block) trees(l, block.trees);
         else if ('paving' in block)
           for (const [x, y, w, h] of block.paving) l.pave({ x, y }, w, h);
         else

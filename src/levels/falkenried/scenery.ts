@@ -9,6 +9,7 @@ import type { Point } from '../../shared/types';
 import { routes, FIELD_AREAS, TOWN_AREA } from './landscape';
 import { WORKER_HOUSE_SITES, WORKER_HOUSE_AREA } from './worker-sites';
 const FIELDS = [
+  [234, 255, 288, 243, 295, 281, 239, 288],
   [15, 55, 390, 35, 410, 195, 32, 220],
   [50, 630, 400, 630, 455, 865, 0, 865],
   [880, 640, 1380, 670, 1500, 880, 820, 880],
@@ -181,7 +182,37 @@ const roads: Roads = (n) => {
   };
 };
 export const scenery: Scenery = {
+  views: {
+    hof: { x: 195, y: 273, zoom: 10 },
+    kleingaerten: { x: 405, y: 219, zoom: 13 },
+    bahnhofsplatz: { x: 569, y: 280, zoom: 6 },
+    stadt: { x: 569, y: 210, zoom: 3.2 },
+    bahnarbeiter: { x: 568, y: 210, zoom: 8 },
+  },
   forest: true,
+  farmland: {
+    fields: [],
+    roads: [],
+    drives: [
+      [[181, 255, 187, 255, 186, 270, 182, 270], 0.016],
+      [[181, 257, 230, 251, 230, 254, 181, 260], 0.013],
+      [[228, 253, 231, 253, 236, 286, 233, 286], 0.012],
+      [[389, 215, 422, 215, 422, 218, 389, 218], 0.013],
+      [[414, 218, 418, 218, 418, 220, 414, 220], 0.012],
+    ],
+  },
+  layout: () => [
+    { kind: 'farms', farms: [[184, 257]] },
+    {
+      kind: 'pastures',
+      paddocks: [[201, 258, 26, 21]],
+      stacks: [[236, 265, 2]],
+    },
+    {
+      kind: 'allotments',
+      rows: [{ x: 394, y: 214.8, z: 0.018, widths: [8, 9, 10] }],
+    },
+  ],
   telegraph: [
     [{ edge: 'lead', from: 150, trim: 25 }],
     [
@@ -191,6 +222,8 @@ export const scenery: Scenery = {
   ],
   clearings: [
     ...FIELD_AREAS,
+    { left: 165, top: 247, right: 300, bottom: 294 },
+    { left: 386, top: 200, right: 427, bottom: 221 },
     TOWN_AREA,
     WORKER_HOUSE_AREA,
     SETTLEMENT_AREA,
@@ -224,11 +257,6 @@ export const scenery: Scenery = {
         SETTLEMENT.street,
         SETTLEMENT.road,
       ),
-    },
-    views: {
-      bahnhofsplatz: { x: 569, y: 280, zoom: 6 },
-      stadt: { x: 569, y: 210, zoom: 3.2 },
-      bahnarbeiter: { x: 568, y: 210, zoom: 8 },
     },
     streets: districtStreets(),
     plazas: [...SETTLEMENT_PLAZAS, SCHOOL_YARD],

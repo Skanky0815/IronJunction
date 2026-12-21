@@ -58,6 +58,9 @@ describe('Kulissen aus Leveldaten', () => {
       outline: settlementStreets(plan.settlement!)[0],
     });
     expect(plan.settlement!.trees.length).toBeGreaterThan(10);
+    expect(plan.layout!(n).map((d) => d.kind)).toEqual(
+      expect.arrayContaining(['farms', 'pastures', 'allotments']),
+    );
     expect(telegraphLines(n)).toHaveLength(2);
     expect(
       mapTerrainLayout([], n, false).areas.filter((a) => a.kind === 'field'),
@@ -68,6 +71,9 @@ describe('Kulissen aus Leveldaten', () => {
     const plan = scenePlan(n)!;
     expect(plan.settlement).toBeUndefined();
     expect(plan.layout!(n).filter((d) => d.kind === 'house')).toHaveLength(14);
+    const field = plan.layout!(n).find((d) => d.kind === 'pastures')!;
+    for (const [, y, , depth] of field.paddocks)
+      expect(y + depth).toBeLessThan(-40);
     expect(plan.farmland!.roads).toHaveLength(8);
     expect(plan.woods!.orchardX).toContain(165);
     expect(n.edges[plan.woods!.track]).toBeDefined();

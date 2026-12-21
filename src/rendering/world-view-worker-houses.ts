@@ -154,7 +154,7 @@ export function focusWorkerHouses(
   camera: Camera,
   network: WorldContext['network'],
 ) {
-  const plan = scenePlan(network, true)?.settlement;
+  const plan = scenePlan(network, true);
   const key = new URLSearchParams(location.search).get('ansicht');
   const views = plan?.views;
   if (!key || !views || !Object.hasOwn(views, key)) return;

@@ -45,28 +45,33 @@ const driveWidths: Partial<Record<VillageSite[0], number>> = {
   'single-rear': 6,
 };
 const farmland: Farmland = {
-  drives: sites.flatMap(([variant, x, y]): Farmland['drives'] => {
-    const half = driveWidths[variant];
-    if (!half) return [];
-    return [
-      [
+  drives: [
+    [[143, -40, 146, -40, 146, -74, 143, -74], 0.014],
+    [[126, -74, 144, -74, 144, -71, 126, -71], 0.013],
+    ...sites.flatMap(([variant, x, y]): Farmland['drives'] => {
+      const half = driveWidths[variant];
+      if (!half) return [];
+      return [
         [
-          x - half,
-          y - 5,
-          x + half,
-          y - 5,
-          x + half + 1,
-          -27,
-          x - half - 1,
-          -27,
+          [
+            x - half,
+            y - 5,
+            x + half,
+            y - 5,
+            x + half + 1,
+            -27,
+            x - half - 1,
+            -27,
+          ],
+          0.01,
         ],
-        0.01,
-      ],
-    ];
-  }),
+      ];
+    }),
+  ],
   fields: [
     [-105, -118, 14, -112, 22, -42, -86, -83],
-    [25, -112, 153, -105, 147, -49, 39, -37],
+    [25, -112, 153, -105, 150, -77, 32, -81],
+    [32, -78, 111, -75, 110, -46, 39, -37],
     [162, -122, 228, -135, 235, -58, 155, -50],
     [237, -135, 315, -118, 311, -62, 244, -57],
     [319, -109, 457, -98, 448, -35, 319, -52],
@@ -90,8 +95,16 @@ const farmland: Farmland = {
   ],
 };
 export const scenery: Scenery = settlement({
+  views: { weide: { x: 132, y: -53, zoom: 11 } },
   farmland,
-  blocks: [{ houses: sites, ground: 0, paths: false }],
+  blocks: [
+    { houses: sites, ground: 0, paths: false },
+    {
+      kind: 'pastures',
+      paddocks: [[115, -71, 25, 20]],
+      stacks: [[95, -56, 2]],
+    },
+  ],
   woods: {
     track: 'line',
     seed: 330,
@@ -100,6 +113,6 @@ export const scenery: Scenery = settlement({
     row: [115, 161, 188, 211, 233, 260, 271, 296, 329, 369],
     orchardX: [165, 175, 185, 244, 254, 264, 274, 284, 294],
     orchardY: [-44, -51],
-    hedge: [28, 146, -35, 0.094],
+    hedge: [28, 140, -35, 0.094],
   },
 });
