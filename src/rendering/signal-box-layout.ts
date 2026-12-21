@@ -2,6 +2,7 @@ export const SIGNAL_BOX_VARIANTS = {
   bridge: 'Reiterstellwerk · Westhafen Ost',
   standard: 'Bahnhofstellwerk · groß',
   compact: 'Bahnhofstellwerk · kompakt',
+  telegraph: 'Bahnhofstellwerk mit Telegrafenanschluss',
   body: 'Modul · Backstein und Fachwerk',
   roof: 'Modul · Ziegel-Walmdach',
   stairs: 'Modul · Außentreppe mit Podest',

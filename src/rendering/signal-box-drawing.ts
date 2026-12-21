@@ -11,7 +11,9 @@ import { signalBoxLayout } from './signal-box-layout';
 import type { SignalBoxVariant } from './signal-box-layout';
 import { sandRects } from './sand-ground';
 
-const roofPart = (p: PlacedPart) => /:(roof|ridge|chimney)$/.test(p.id);
+const roofFixture = (p: PlacedPart) => /:(chimney|telegraph)$/.test(p.id);
+const roofPart = (p: PlacedPart) =>
+  /:(roof|ridge)$/.test(p.id) || roofFixture(p);
 const stairPart = (p: PlacedPart) => p.id.endsWith(':stairs');
 
 export function createSignalBox(
@@ -42,14 +44,10 @@ function paintRoof(
 ) {
   paint(
     object,
-    parts.filter((p) => roofPart(p) && !p.id.endsWith(':chimney')),
+    parts.filter((p) => roofPart(p) && !roofFixture(p)),
     materials,
   );
-  paint(
-    object,
-    parts.filter((p) => p.id.endsWith(':chimney')),
-    materials,
-  );
+  paint(object, parts.filter(roofFixture), materials);
 }
 
 function paintBody(

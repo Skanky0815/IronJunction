@@ -2,7 +2,11 @@ import { networkLevel } from '../levels/catalog';
 import type { TelegraphRun } from '../levels/scenery';
 import type { Network, Point } from '../shared/types';
 import { sample } from '../simulation/geometry';
-import { point } from './modular/assembly';
+import { groundLevel } from '../simulation/track-height';
+import { interlockingBuildingPlacement } from './interlocking-building-placement';
+import { signalBoxLayout } from './signal-box-layout';
+import { roofRack, rackPins, insulators } from './telegraph-rack';
+import { point, transform } from './modular/assembly';
 import type { Part, Vec3 } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 
@@ -11,14 +15,14 @@ export const TELEGRAPH = {
   offset: 9,
   height: 7.5,
   arms: [6.9, 7.35],
-  insulators: [-0.65, -0.25, 0.25, 0.65],
+  insulators,
   sag: 0.35,
 };
 const POLE = 0x5b4632;
 const PORCELAIN = 0xe8e4d8;
 const WIRE = 0x2a2a28;
 
-export type TelegraphPole = Point & { angle: number };
+export type TelegraphPole = Point & { angle: number; rack?: Part };
 
 function runPoles(n: Network, run: TelegraphRun): TelegraphPole[] {
   const edge = n.edges[run.edge];
@@ -51,6 +55,30 @@ function continuation(n: Network, run: TelegraphRun, after: TelegraphRun) {
   return { ...after, from: last + TELEGRAPH.spacing - length };
 }
 
+function connect(
+  n: Network,
+  poles: TelegraphPole[],
+  link: TelegraphRun['connection'],
+) {
+  if (!link || !poles.length) return poles;
+  const box = n.interlockings.find((b) => b.id === link.box);
+  if (!box) return poles;
+  const site = interlockingBuildingPlacement(n, box);
+  if (site.kind !== 'signal-box' || site.variant === 'bridge') return poles;
+  const rack = roofRack(signalBoxLayout(site.variant), link.side);
+  const base = point(site.x, site.y, groundLevel(n, site));
+  rack.origin = transform(rack.origin, base, site.angle);
+  rack.yaw = (rack.yaw ?? 0) + site.angle;
+  const approach: TelegraphPole[] = link.poles.map(([x, y]) => ({
+    x,
+    y,
+    angle: poles[0].angle,
+  }));
+  const line = [...approach, ...poles];
+  line[0].rack = rack;
+  return line;
+}
+
 export function telegraphLines(n: Network): TelegraphPole[][] {
   const lines = networkLevel(n)?.map.scenery.telegraph ?? [];
   return lines
@@ -64,7 +92,7 @@ export function telegraphLines(n: Network): TelegraphPole[][] {
         poles.push(...runPoles(n, run));
         previous = run;
       }
-      return poles;
+      return connect(n, poles, runs[0]?.connection);
     })
     .filter((line) => line.length > 1);
 }
@@ -115,7 +143,7 @@ function wireShapes(a: Vec3, b: Vec3): Part['shapes'] {
 }
 
 export function telegraphParts(line: TelegraphPole[]): Part[] {
-  return line.map((p, i) => {
+  const parts: Part[] = line.map((p, i) => {
     const next = line[i + 1],
       wires = next
         ? insulatorPoints(p).flatMap((q, k) =>
@@ -128,4 +156,14 @@ export function telegraphParts(line: TelegraphPole[]): Part[] {
       shapes: [...poleShapes(p), ...wires],
     };
   });
+  const pole = line[0],
+    rack = pole?.rack;
+  if (rack) {
+    const from = insulatorPoints(pole);
+    const wires = rackPins.flatMap((pin, i) =>
+      wireShapes(from[i], transform(pin, rack.origin, rack.yaw ?? 0)),
+    );
+    parts.push(rack, { id: 'telegraph:drop', origin: point(), shapes: wires });
+  }
+  return parts;
 }

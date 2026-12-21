@@ -192,7 +192,12 @@ export class Layout {
   }
 }
 
-export type TelegraphRun = { edge: string; from: number; trim: number };
+export type TelegraphRun = {
+  edge: string;
+  from: number;
+  trim: number;
+  connection?: { box: string; side: 1 | -1; poles: [number, number][] };
+};
 
 export type SettlementStreet = {
   x: number;

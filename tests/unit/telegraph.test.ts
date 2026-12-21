@@ -1,3 +1,10 @@
+import { transform } from '../../src/rendering/modular/assembly';
+import { interlockingBuildingPlacement } from '../../src/rendering/interlocking-building-placement';
+import {
+  signalBoxLayout,
+  signalBoxRoofLayout,
+} from '../../src/rendering/signal-box-layout';
+import { rackPins } from '../../src/rendering/telegraph-rack';
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import {
@@ -41,5 +48,39 @@ describe('telegraph line', () => {
     expect(
       parts[1].shapes.some((s) => s.kind === 'tube' && s.radius < 0.01),
     ).toBe(false);
+  });
+
+  it.each([
+    [0, 'Fw'],
+    [1, 'Fo'],
+  ] as const)('terminates line %i above the ridge of %s', (index, id) => {
+    const site = interlockingBuildingPlacement(
+      network,
+      network.interlockings.find((b) => b.id === id)!,
+    );
+    const line = lines[index];
+    const parts = telegraphParts(line);
+    const rack = parts.find((p) => p.id === 'signal-box:telegraph')!;
+    const roof = signalBoxRoofLayout(signalBoxLayout('standard'));
+    expect(rack.origin.z).toBeCloseTo(roof.eave + roof.rise);
+    expect(rack.origin.y).toBeCloseTo(site.y);
+    expect(Math.abs(rack.origin.x - site.x)).toBeLessThan(
+      roof.halfLength - roof.hipRun,
+    );
+    expect(
+      Math.hypot(line[0].x - rack.origin.x, line[0].y - rack.origin.y),
+    ).toBeLessThan(TELEGRAPH.spacing * 1.05);
+    const spans = parts
+      .find((p) => p.id === 'telegraph:drop')!
+      .shapes.filter((s) => s.kind === 'tube');
+    expect(spans).toHaveLength(24);
+    rackPins.forEach((pin, i) => {
+      const target = transform(pin, rack.origin, rack.yaw ?? 0);
+      const end = spans[3 * i + 2];
+      expect(end.to.x).toBeCloseTo(target.x);
+      expect(end.to.y).toBeCloseTo(target.y);
+      expect(end.to.z).toBeCloseTo(target.z);
+      expect(end.from.z).toBeGreaterThan(rack.origin.z);
+    });
   });
 });

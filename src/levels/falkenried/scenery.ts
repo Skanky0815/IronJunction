@@ -183,6 +183,8 @@ const roads: Roads = (n) => {
 };
 export const scenery: Scenery = {
   views: {
+    telegrafWest: { x: 392, y: 357, zoom: 36 },
+    telegrafOst: { x: 1134, y: 357, zoom: 36 },
     hof: { x: 195, y: 273, zoom: 10 },
     kleingaerten: { x: 405, y: 219, zoom: 13 },
     bahnhofsplatz: { x: 569, y: 280, zoom: 6 },
@@ -214,9 +216,43 @@ export const scenery: Scenery = {
     },
   ],
   telegraph: [
-    [{ edge: 'lead', from: 150, trim: 25 }],
     [
-      { edge: 'east', from: 60, trim: 0 },
+      {
+        edge: 'lead',
+        from: 15,
+        trim: 25,
+        connection: {
+          box: 'Fw',
+          side: -1,
+          poles: [
+            [355, 330],
+            [320, 337],
+            [280, 341],
+            [235, 341],
+            [190, 341],
+            [145, 341],
+            [100, 341],
+          ],
+        },
+      },
+    ],
+    [
+      {
+        edge: 'east',
+        from: 15,
+        trim: 0,
+        connection: {
+          box: 'Fo',
+          side: 1,
+          poles: [
+            [1175, 341],
+            [1215, 341],
+            [1255, 341],
+            [1290, 332],
+            [1335, 341],
+          ],
+        },
+      },
       { edge: 'approachEast', from: 0, trim: 25 },
     ],
   ],

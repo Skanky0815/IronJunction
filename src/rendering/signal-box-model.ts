@@ -1,3 +1,4 @@
+import { roofRack } from './telegraph-rack';
 import { bridgeBox } from './signal-box-bridge';
 import { point, placeAssembly, transform } from './modular/assembly';
 import type { Part } from './modular/assembly';
@@ -35,6 +36,9 @@ export function signalBoxParts(variant: SignalBoxVariant): Part[] {
     ...signalBoxFacades(d),
     signalBoxStairs(d),
     ...roof(d),
+    ...(variant === 'telegraph'
+      ? [{ ...roofRack(d, 1), parent: 'signal-box' }]
+      : []),
   ];
 }
 

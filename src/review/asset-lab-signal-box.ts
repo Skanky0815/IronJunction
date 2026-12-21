@@ -36,7 +36,7 @@ export function signalBoxDefaults(): LabAsset[] {
     { id: 'SW02', kind: 'signal-box:compact', x: 9, y: -7, angle: Math.PI / 9 },
     {
       id: 'SW03',
-      kind: 'signal-box:standard',
+      kind: 'signal-box:telegraph',
       x: -9,
       y: 9,
       angle: (Math.PI * 10) / 9,
