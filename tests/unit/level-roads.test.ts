@@ -25,8 +25,17 @@ describe('Straßen und Übergänge aus Leveldaten', () => {
   it('deckt Drahtzüge auch an Kleinwaldes Wegen ohne Schranke ab', () => {
     const n = startStation('kleinwalde', false).network;
     expect(roadCrossings(n)).toEqual([]);
-    expect(roadPlan(n).routes).toHaveLength(8);
-    expect(wireRoadCover(n)(roadPlan(n).routes[0].points[0])).toBe(true);
+    const cover = wireRoadCover(n);
+    for (const route of roadPlan(n).routes)
+      for (const p of route.points) expect(cover(p)).toBe(true);
+    for (const [x, y] of [
+      [30, -25],
+      [269, -22],
+      [263, -10],
+      [278, -10],
+      [270, -7],
+    ])
+      expect(cover({ x, y })).toBe(true);
     expect(wireRoadCover(n)({ x: 1160, y: 350 })).toBe(false);
   });
   it('sichert beide Gleise in Westhafen auch ohne dekorative Kulisse', () => {

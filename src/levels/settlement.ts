@@ -64,6 +64,19 @@ export function sideStreets(xs: number[], from: number, to: number, half = 2) {
     to,
   ]);
 }
+function settlementRoads(farmland: Farmland, blocks: Block[]) {
+  return [
+    ...farmland.roads.map(([coords]) => pavedLane(coords)),
+    ...blocks.flatMap((block) =>
+      'paving' in block
+        ? block.paving.map(([x, y, w, h]) =>
+            pavedLane([x, y, x + w, y, x + w, y + h, x, y + h]),
+          )
+        : [],
+    ),
+  ];
+}
+
 export function settlement({
   farmland,
   blocks,
@@ -75,7 +88,7 @@ export function settlement({
     farmland,
     woods,
     roads: () => ({
-      routes: farmland.roads.map(([coords]) => pavedLane(coords)),
+      routes: settlementRoads(farmland, blocks),
     }),
     layout(network) {
       const l = new Layout(network);
