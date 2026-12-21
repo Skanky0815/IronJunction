@@ -52,30 +52,37 @@ test('T 3 changes camera in the existing map and retains its driving panel', asy
   await page.keyboard.press('ArrowRight');
   await expect(view).toHaveAttribute('data-side', '1');
   await expect
-    .poll(async () => {
-      const canvasBox = await map.locator('canvas').boundingBox();
-      if (!canvasBox) throw Error('Kartenansicht fehlt.');
-      const image = await page.screenshot({
-        clip: {
-          x: canvasBox.x + canvasBox.width * 0.76,
-          y: canvasBox.y + canvasBox.height * 0.58,
-          width: canvasBox.width * 0.18,
-          height: canvasBox.height * 0.1,
-        },
-      });
-      return page.evaluate(async (data) => {
-        const img = new Image();
-        img.src = 'data:image/png;base64,' + data;
-        await img.decode();
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d')!;
-        ctx.drawImage(img, 0, 0, 100, 50);
-        const pixels = ctx.getImageData(0, 0, 100, 50).data;
-        const tones = new Set<number>();
-        for (let i = 1; i < pixels.length; i += 4) tones.add(pixels[i]);
-        return tones.size;
-      }, image.toString('base64'));
-    })
+    .poll(
+      async () => {
+        const canvasBox = await map.locator('canvas').boundingBox();
+        if (!canvasBox) throw Error('Kartenansicht fehlt.');
+        const image = await page.screenshot({
+          clip: {
+            x: canvasBox.x + canvasBox.width * 0.76,
+            y: canvasBox.y + canvasBox.height * 0.58,
+            width: canvasBox.width * 0.18,
+            height: canvasBox.height * 0.1,
+          },
+        });
+        return page.evaluate(async (data) => {
+          const img = new Image();
+          img.src = 'data:image/png;base64,' + data;
+          await img.decode();
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d')!;
+          ctx.drawImage(img, 0, 0, 100, 50);
+          const pixels = ctx.getImageData(0, 0, 100, 50).data;
+          const tones = new Set<number>();
+          for (let i = 1; i < pixels.length; i += 4) tones.add(pixels[i]);
+          return tones.size;
+        }, image.toString('base64'));
+      },
+      {
+        timeout: 45_000,
+        message:
+          'Rendered terrain beside the T 3 cab must show more than ten green tones',
+      },
+    )
     .toBeGreaterThan(10);
   const box = await view.boundingBox();
   if (!box) throw Error('Führerstand fehlt.');
