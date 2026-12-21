@@ -1,3 +1,4 @@
+import { farmsteads, village, villageDrives } from './village-square';
 import { outerFields, outskirts, paths } from './countryside';
 import { settlement } from '../settlement';
 import { type Scenery, type VillageSite, type Farmland } from '../scenery';
@@ -19,6 +20,9 @@ const sites: VillageSite[] = [
 ];
 
 const margins = [
+  [20, -54, 46, -53],
+  [76, -67, 76, -77],
+  [115, -65, 114, -52],
   [27, -21, 87, -16],
   [7, 15, 96, 12],
   [108, 12, 143, 12],
@@ -56,6 +60,7 @@ const driveWidths: Partial<Record<VillageSite[0], number>> = {
 const farmland: Farmland = {
   drives: [
     ...paths,
+    ...villageDrives,
     [[143, -40, 146, -40, 146, -74, 143, -74], 0.014],
     [[126, -74, 144, -74, 144, -71, 126, -71], 0.013],
     ...sites.flatMap(([variant, x, y]): Farmland['drives'] => {
@@ -81,7 +86,8 @@ const farmland: Farmland = {
   fields: [
     ...outerFields,
     [-105, -118, 14, -112, 22, -42, -86, -83],
-    [25, -112, 153, -105, 150, -77, 32, -81],
+    [116, -112, 153, -105, 150, -77, 116, -78],
+    [20, -118, 110, -115, 108, -106, 21, -105],
     [162, -122, 228, -135, 235, -58, 155, -50],
     [237, -135, 315, -118, 311, -62, 244, -57],
     [452, -29, 549, -46, 554, 43, 451, 33],
@@ -102,6 +108,9 @@ const farmland: Farmland = {
 };
 export const scenery: Scenery = settlement({
   views: {
+    dorfplatz: { x: 69, y: -39, zoom: 19 },
+    dorfkern: { x: 69, y: -59, zoom: 9 },
+    obstgarten: { x: 80, y: -78, zoom: 13 },
     kirche: { x: 77, y: -43, zoom: 12 },
     dorfende: { x: 378, y: 26, zoom: 8 },
     waldkurve: { x: -475, y: 170, zoom: 7 },
@@ -110,16 +119,28 @@ export const scenery: Scenery = settlement({
   farmland,
   blocks: [
     { houses: sites, ground: 0, paths: false },
+    { houses: village, ground: 0.02, paths: false },
+    { kind: 'farms', farms: farmsteads },
+    {
+      kind: 'model',
+      variant: 'fountain',
+      p: { x: 72, y: -34.5 },
+      angle: 0,
+      z: 0.018,
+    },
     { houses: outskirts, ground: 0, paths: false },
     {
       kind: 'allotments',
       rows: [{ x: 359, y: -59, z: 0.016, widths: [8, 10, 9] }],
     },
-    { trees: { x: 82, y: -64, step: 6, count: 5, scale: 0.62, wave: 1.4 } },
-    { trees: { x: 36, y: -42, step: 5, count: 3, scale: 0.66 } },
+    { trees: { x: 84, y: -62, step: 6, count: 3, scale: 0.62, wave: 1.4 } },
+    { trees: { x: 40, y: -45, step: 5, count: 3, scale: 0.66 } },
     { trees: { x: 87, y: 63, step: 5, count: 3, scale: 0.56 } },
     { trees: { x: 325, y: -42, step: 6, count: 5, scale: 0.7, wave: 2 } },
-    { trees: { x: 46, y: -61, step: 6, count: 2, scale: 0.7 } },
+    { trees: { x: 62, y: -36, step: 1, count: 1, scale: 0.84 } },
+    { trees: { x: 82, y: -32, step: 3, count: 2, scale: 0.61 } },
+    { trees: { x: 59, y: -64, step: 5, count: 3, scale: 0.5, wave: 1.2 } },
+    { trees: { x: 23, y: -91, step: 5, count: 4, scale: 0.5, wave: 1.5 } },
     { trees: { x: 373, y: 63, step: 9, count: 5, scale: 0.57, wave: 1.9 } },
     {
       kind: 'pastures',
@@ -129,7 +150,7 @@ export const scenery: Scenery = settlement({
         [313, 48, 30, 18],
       ],
       stacks: [
-        [87, -89, 2],
+        [129, -92, 2],
         [205, 75, 3],
         [259, -79, 2],
         [396, 94, 2],
@@ -143,9 +164,9 @@ export const scenery: Scenery = settlement({
     treeSpacing: 3.35,
     length: 880,
     margins,
-    row: [115, 161, 188, 211, 233, 260, 271, 296, 329, 369],
+    row: [161, 188, 211, 233, 260, 271, 296, 329, 369],
     orchardX: [165, 175, 185, 244, 254, 264, 274, 284, 294],
     orchardY: [-44, -51],
-    hedge: [104, 140, -43, 0.094],
+    hedge: [108, 140, -43, 0.094],
   },
 });

@@ -75,10 +75,25 @@ describe('Kulissen aus Leveldaten', () => {
     const n = startStation('kleinwalde', false).network;
     const plan = scenePlan(n)!;
     expect(plan.settlement).toBeUndefined();
-    const houses = plan.layout!(n).filter((d) => d.kind === 'house');
-    expect(houses).toHaveLength(30);
+    const decorations = plan.layout!(n);
+    const houses = decorations.filter((d) => d.kind === 'house');
+    expect(decorations).toContainEqual(
+      expect.objectContaining({ kind: 'model', variant: 'fountain' }),
+    );
+    const farms = decorations.find((d) => d.kind === 'farms')!;
+    expect(farms.farms).toHaveLength(2);
+    const church = houses.find((h) => h.variant === 'church')!;
+    expect(farms.farms.every(([, y]) => y + 26 <= church.p.y)).toBe(true);
+    expect(houses.filter((h) => h.variant === 'church')).toHaveLength(1);
     expect(houses.map((h) => h.variant)).toEqual(
-      expect.arrayContaining(['church', 'firehouse']),
+      expect.arrayContaining([
+        'church',
+        'firehouse',
+        'inn',
+        'grocer',
+        'pump',
+        'pond',
+      ]),
     );
     const field = plan.layout!(n).find((d) => d.kind === 'pastures')!;
     for (const [, y, , depth] of field.paddocks)

@@ -32,12 +32,6 @@ function forestLane(side: number) {
 }
 
 export const outskirts: VillageSite[] = [
-  ['church', 72, -55, 0],
-  ['pond', 94, -50, 0],
-  ['bench', 92, -44, 0],
-  ['single-rear', 52, -34, 0],
-  ['croft', 91, -34, 0],
-  ['milk', 100, -29, 0],
   ['double-rear', 384, -37, 0.07],
   ['shed', 401, -35, 0],
   ['firehouse', 426, -32, 0.14],
@@ -56,7 +50,6 @@ export const outerFields = [
   ...strips([153, 144, 145, 66], [2, 3]),
 
   ...outerPlots(1),
-  ...strips([34, -77, 77, 12], [3, 4]),
   ...strips([318, -186, 168, 111], [4, 2, 3]),
   ...strips([50, 79, 98, 123], [3, 2, 4]),
   ...strips([308, 76, 118, 128], [4, 3]),
@@ -65,8 +58,6 @@ export const outerFields = [
 export const paths = [
   ...forestLane(1),
   ...forestLane(-1),
-  ...countryLane(3.2, [72, -27], [72, -52]),
-  ...countryLane(2.5, [60, -43], [72, -43], [92, -42]),
   ...countryLane(3, [418, -22], [422, -27], [429, -27]),
   ...countryLane(
     2.7,
