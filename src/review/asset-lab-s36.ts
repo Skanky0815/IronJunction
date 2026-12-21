@@ -7,7 +7,7 @@ import { half } from '../rendering/s36-gear';
 import { Container } from '../rendering/scene';
 import { coachLayer } from '../rendering/compartment-coach-paint';
 import { workshopMaterials } from '../rendering/workshop-materials';
-import { initialFleet } from '../simulation/world-fleet';
+import { sampleFleet } from '../test-levels/sample-fleet';
 import { comparisonTrack } from './asset-lab-g10-drawing';
 import { drawEngineAnchors } from './asset-lab-t161-anchors';
 import { labT11View } from './asset-lab-t11';
@@ -46,7 +46,7 @@ export function s36Catalogue(): Record<string, Definition> {
         category: 'vehicle',
         object: { type: 's36', variant },
         vehicle: () => ({
-          ...initialFleet()['lok-01'],
+          ...sampleFleet()['lok-01'],
           model: 'Bayerische S 3/6',
           number: 'S 3/6 · 3673',
           length: half * 2,

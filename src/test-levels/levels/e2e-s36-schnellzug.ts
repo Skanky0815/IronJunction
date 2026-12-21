@@ -4,7 +4,7 @@ import {
   serviceLocomotive,
 } from '../../simulation/train-services';
 import type { Vehicle } from '../../shared/types';
-import { throughFleet } from '../../simulation/through-fleet';
+import { throughFleet, throughTrains } from '../../simulation/through-fleet';
 import {
   curvedSiding,
   levelState,
@@ -21,7 +21,10 @@ function locomotive(): Vehicle {
   });
 }
 function build() {
-  const vehicles = [locomotive(), ...Object.values(throughFleet('rapid'))];
+  const vehicles = [
+    locomotive(),
+    ...Object.values(throughFleet(throughTrains.rapid)),
+  ];
   const run = 130;
   const train = parked(
     's36',
