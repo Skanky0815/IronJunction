@@ -1,3 +1,5 @@
+import { isBayCoach } from '../shared/bay-express';
+import { bayCoachParts } from './bay-express';
 import { expressLayoutParts } from './express-coach-layout';
 import { expressGangway } from './express-coach-gangway';
 import type { ExpressGangways } from './express-coach-gangway';
@@ -10,9 +12,10 @@ import { expressFrame } from './express-coach-frame';
 import { expressBogies } from './express-coach-bogies';
 import { expressEnds } from './express-coach-ends';
 import { expressRoof } from './express-coach-roof';
-import type { ExpressVariant } from './express-coach-spec';
-const cache = new Map<ExpressVariant, Part[]>();
-export function expressCoachParts(variant: ExpressVariant) {
+import type { ExpressModel } from './express-coach-spec';
+const cache = new Map<ExpressModel, Part[]>();
+export function expressCoachParts(variant: ExpressModel) {
+  if (isBayCoach(variant)) return bayCoachParts(variant);
   let parts = cache.get(variant);
   if (!parts) {
     parts = [
@@ -34,7 +37,7 @@ export function expressCoachParts(variant: ExpressVariant) {
   return parts;
 }
 export function placedExpressCoach(
-  variant: ExpressVariant,
+  variant: ExpressModel,
   angle = 0,
   bogies = [0, 0],
   door = 0,
@@ -55,7 +58,7 @@ export function placedExpressCoach(
   }));
 }
 
-function connectedParts(variant: ExpressVariant, connections: ExpressGangways) {
+function connectedParts(variant: ExpressModel, connections: ExpressGangways) {
   if (!Object.keys(connections).length) return expressCoachParts(variant);
   return expressCoachParts(variant).map((p) => {
     if (!p.id.startsWith('express:gangway:')) return p;
@@ -67,7 +70,7 @@ function connectedParts(variant: ExpressVariant, connections: ExpressGangways) {
 }
 
 export function placedExpressDoors(
-  variant: ExpressVariant,
+  variant: ExpressModel,
   angle: number,
   door: number,
   side: number,

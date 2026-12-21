@@ -1,6 +1,6 @@
 import { placedExpressBogie } from '../rendering/express-coach-bogie-study';
 import { placedExpressCoach } from '../rendering/express-coach-model';
-import type { ExpressVariant } from '../rendering/express-coach-spec';
+import type { ExpressModel } from '../rendering/express-coach-spec';
 import { pwViewAngle } from './asset-lab-pw';
 import { Container, Graphics, Text } from '../rendering/scene';
 import { placedPwParts } from '../rendering/pw-model';
@@ -62,12 +62,12 @@ function anchorView(asset: LabAsset) {
 function anchorParts(asset: LabAsset, angle: number) {
   if (asset.kind.startsWith('express:') && asset.kind.includes(':bogie'))
     return placedExpressBogie(
-      asset.kind.split(':')[1] as ExpressVariant,
+      asset.kind.split(':')[1] as ExpressModel,
       asset.kind.endsWith('bogie-side') ? 0 : angle,
     );
   if (asset.kind.startsWith('express:'))
     return placedExpressCoach(
-      asset.kind.split(':')[1] as ExpressVariant,
+      asset.kind.split(':')[1] as ExpressModel,
       angle,
       asset.kind.endsWith(':turned') ? [-0.12, 0.12] : [0, 0],
     );

@@ -5,15 +5,22 @@ import { wheelRing } from './goods-wagon-primitives';
 import { EXPRESS as E, expressPart } from './express-coach-spec';
 import type { ExpressVariant } from './express-coach-spec';
 export function expressBogies(variant: ExpressVariant) {
-  const wheelbase = variant === 'c4u' ? 2.5 : 2.15;
+  return coachBogies(E.bogieCenter, variant === 'c4u' ? 2.5 : 2.15, false);
+}
+export function coachBogies(
+  center: number,
+  wheelbase: number,
+  spoked: boolean,
+  frame = expressBogieFrame,
+) {
   return [-1, 1].flatMap((end) => {
     const id = `express:bogie:${end}`;
     return [
-      bogieRoot(end, wheelbase),
+      bogieRoot(end, wheelbase, center),
       ...[-1, 1].map((side) =>
         expressPart(
           `bogie:${end}:frame:${side}`,
-          expressBogieFrame(side, wheelbase),
+          frame(side, wheelbase),
           point(),
           id,
         ),
@@ -21,7 +28,7 @@ export function expressBogies(variant: ExpressVariant) {
       ...[-1, 1].map((axle) =>
         expressPart(
           `bogie:${end}:axle:${axle}`,
-          wheels(),
+          wheels(spoked),
           point((axle * wheelbase) / 2),
           id,
         ),
@@ -29,11 +36,20 @@ export function expressBogies(variant: ExpressVariant) {
     ];
   });
 }
-function wheels() {
+function wheels(spoked: boolean) {
   return [
     tube(point(0, -1.02, 0.5), point(0, 1.02, 0.5), 0.065, E.black),
     ...[-1, 1].flatMap((side) => [
-      ...wheelRing(0, side * 0.75, 0.5, 0.5, 0.08, 0.135, 0x454a43),
+      ...wheelRing(
+        0,
+        side * 0.75,
+        0.5,
+        0.5,
+        spoked ? 0.425 : 0.08,
+        0.135,
+        0x454a43,
+      ),
+      ...(spoked ? spokes(side) : []),
       ...wheelRing(
         0,
         side * 0.75 - side * 0.065,
@@ -46,12 +62,12 @@ function wheels() {
     ]),
   ];
 }
-function bogieRoot(end: number, base: number) {
+function bogieRoot(end: number, base: number, center: number) {
   return {
     ...expressPart(
       `bogie:${end}`,
       [box(-0.2, -1.06, 0.92, 0.4, 2.12, 0.16, E.black)],
-      point(end * E.bogieCenter),
+      point(end * center),
     ),
     drive: `bogie:${end}`,
     anchors: {
@@ -68,4 +84,13 @@ function bogieRoot(end: number, base: number) {
       ),
     },
   };
+}
+
+function spokes(side: number) {
+  return Array.from({ length: 6 }, (_, i) => {
+    const a = (i * Math.PI) / 6;
+    const rim = (s: number) =>
+      point(s * 0.44 * Math.cos(a), side * 0.75, 0.5 + s * 0.44 * Math.sin(a));
+    return tube(rim(-1), rim(1), 0.027, 0x414840);
+  });
 }

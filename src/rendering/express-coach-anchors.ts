@@ -1,13 +1,20 @@
-import { expressModelX } from './express-coach-layout';
+import {
+  bavarianCoaches,
+  isBayCoach,
+  type BayVariant,
+} from '../shared/bay-express';
+import { expressModelX, expressPivot } from './express-coach-layout';
 import { point } from './modular/assembly';
 import { EXPRESS as E, expressWindows } from './express-coach-spec';
-import type { ExpressVariant } from './express-coach-spec';
-export function expressAnchors(variant: ExpressVariant) {
+import type { ExpressModel } from './express-coach-spec';
+export function expressAnchors(variant: ExpressModel) {
   return Object.fromEntries([
     ...[-1, 1].flatMap((end) =>
       endAnchors(end).map(([id, p]) => [
         id,
-        id.startsWith('bogie:') ? p : { ...p, x: expressModelX(variant, p.x) },
+        id.startsWith('bogie:')
+          ? { ...p, x: end * expressPivot(variant) }
+          : { ...p, x: expressModelX(variant, p.x) },
       ]),
     ),
     ...expressSeatSlots(variant).map((s) => [s.id, s.position]),
@@ -39,7 +46,8 @@ function endAnchors(end: number): [string, ReturnType<typeof point>][] {
     [`tailDisc:${end}`, point((end * E.length) / 2, end * 0.875, 1.04)],
   ];
 }
-export function expressSeatSlots(variant: ExpressVariant) {
+export function expressSeatSlots(variant: ExpressModel) {
+  if (isBayCoach(variant)) return baySeats(variant);
   return expressWindows(variant).flatMap(({ x }, compartment) =>
     [-1, 1].flatMap((bench) =>
       [-1, 1].map((row) => ({
@@ -48,6 +56,29 @@ export function expressSeatSlots(variant: ExpressVariant) {
           expressModelX(variant, x + bench * 0.36),
           row * 1.08,
           E.floor + 0.475,
+        ),
+        angle: bench > 0 ? Math.PI : 0,
+      })),
+    ),
+  );
+}
+
+export function bayCompartments(variant: BayVariant) {
+  const row = bavarianCoaches[variant].centers.slice(1, -1);
+  return row.map((x, i) => ({
+    start: (x + (row[i - 1] ?? x - 1.85)) / 2,
+    end: (x + (row[i + 1] ?? x + 1.85)) / 2,
+  }));
+}
+function baySeats(variant: BayVariant) {
+  return bayCompartments(variant).flatMap(({ start, end }, compartment) =>
+    [-1, 1].flatMap((bench) =>
+      [-1, 1].map((row) => ({
+        id: 'seat:' + compartment + ':' + bench + ':' + row,
+        position: point(
+          bench < 0 ? start + 0.32 : end - 0.34,
+          0.37 + row * 0.53,
+          1.75,
         ),
         angle: bench > 0 ? Math.PI : 0,
       })),

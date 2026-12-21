@@ -1,6 +1,8 @@
+import { bavarianCoaches, type BayVariant } from '../shared/bay-express';
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
 export type ExpressVariant = 'c4u' | 'bc4u' | 'ab4u' | 'b4u';
+export type ExpressModel = ExpressVariant | BayVariant;
 export const EXPRESS = {
   length: 19.775,
   bodyEnd: 9.18,
@@ -44,8 +46,10 @@ export const expressWindows = (variant: ExpressVariant) =>
           ...[-0.4, 1.28, 2.96, 4.64, 6.32].map((x) => ({ x, width: 0.84 })),
         ];
 
-export const expressVariantLabel = (variant: ExpressVariant) =>
+export const expressVariantLabel = (variant: ExpressModel) =>
   ({
+    bay01: bavarianCoaches.bay01.model,
+    bay08: bavarianCoaches.bay08.model,
     c4u: 'C4ü · III. Klasse',
     bc4u: 'BC4ü · II./III. Klasse',
     ab4u: 'AB4ü · I./II. Klasse',

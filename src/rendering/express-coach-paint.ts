@@ -1,5 +1,5 @@
 import { expressModelX } from './express-coach-layout';
-import type { ExpressVariant } from './express-coach-spec';
+import type { ExpressModel } from './express-coach-spec';
 import type { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import type { PlacedPart } from './modular/assembly';
@@ -13,7 +13,7 @@ export function paintExpressLayer(
   parts: PlacedPart[],
   palette: MaterialPalette,
   side: boolean,
-  variant: ExpressVariant = 'c4u',
+  variant: ExpressModel = 'c4u',
 ) {
   if (side) return paintG10Side(g, parts, palette);
   const faces = assemblyFaces(parts);

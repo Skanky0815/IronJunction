@@ -1,16 +1,17 @@
+import { expressPivot } from './express-coach-layout';
 import { expressIsAxle, expressWheelLayers } from './express-coach-wheels';
 import type { Container } from './scene';
 import { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
 import { placedExpressCoach } from './express-coach-model';
-import type { ExpressVariant } from './express-coach-spec';
+import type { ExpressModel } from './express-coach-spec';
 import type { ExpressGangways } from './express-coach-gangway';
 import { coachLayer, paintCoachLayer } from './compartment-coach-paint';
 import { gpuActive, gpuModelOf } from './gpu/gpu-routing';
 import type { expressTrackPose } from './express-coach-track';
 export function expressArticulation(
   car: Container,
-  variant: ExpressVariant,
+  variant: ExpressModel,
   palette: MaterialPalette,
   angle: number,
 ) {
@@ -25,7 +26,7 @@ export function expressArticulation(
     phase = 0,
   ) => {
     wheels.forEach((update) => update(phase));
-    placeBogies(bogies, pose);
+    placeBogies(bogies, pose, expressPivot(variant));
     const key = JSON.stringify(connections);
     if (key === last) return;
     last = key;
@@ -35,9 +36,10 @@ export function expressArticulation(
 function placeBogies(
   bogies: ModelLayer[],
   pose: ReturnType<typeof expressTrackPose>,
+  center: number,
 ) {
   for (const [i, p] of [pose.rear, pose.front].entries()) {
-    const pivot = (i ? 1 : -1) * 6.5;
+    const pivot = (i ? 1 : -1) * center;
     turnBogie(bogies[i], p.angle);
     bogies[i].position.set(
       p.x - pose.x - Math.cos(p.angle) * pivot,
@@ -48,7 +50,7 @@ function placeBogies(
 
 function paintGangway(
   gangway: ModelLayer,
-  variant: ExpressVariant,
+  variant: ExpressModel,
   angle: number,
   connections: ExpressGangways,
   palette: MaterialPalette,

@@ -1,3 +1,5 @@
+import { baySetup, bayDefaults, bayDescription } from './asset-lab-bay-express';
+import { pwViewAngle } from './asset-lab-pw';
 import { expressVariantLabel } from '../rendering/express-coach-spec';
 import { labExpressBogie } from './asset-lab-express-bogie';
 import { Container } from '../rendering/scene';
@@ -11,33 +13,24 @@ import { restoreNature, retainNature } from './asset-lab-nature-cache';
 import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset, LabState } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
-import type { ExpressVariant } from '../rendering/express-coach-spec';
+import type { ExpressModel } from '../rendering/express-coach-spec';
 export const expressSetup = () =>
-  typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'express';
+  baySetup() ||
+  (typeof location !== 'undefined' &&
+    new URLSearchParams(location.search).get('setup') === 'express');
 export function expressCatalogue(): Record<string, Definition> {
   return Object.fromEntries(
-    (['c4u', 'bc4u', 'ab4u', 'b4u'] as const).flatMap((variant) =>
-      [
-        'model',
-        'side',
-        'opposite',
-        'front',
-        'rear',
-        'turned',
-        'fittings',
-        'passengers',
-        'bogie',
-        'bogie-side',
-      ].map((view) => [
-        `express:${variant}:${view}`,
-        {
-          label: `${expressVariantLabel(variant)} · ${view}`,
-          prefix: 'DZ',
-          category: 'vehicle',
-          object: { type: 'expressCoach', variant: variant + ':' + view },
-        },
-      ]),
+    (['c4u', 'bc4u', 'ab4u', 'b4u', 'bay01', 'bay08'] as const).flatMap(
+      (variant) =>
+        expressViews().map((view) => [
+          `express:${variant}:${view}`,
+          {
+            label: `${expressVariantLabel(variant)} · ${view}`,
+            prefix: 'DZ',
+            category: 'vehicle',
+            object: { type: 'expressCoach', variant: variant + ':' + view },
+          },
+        ]),
     ),
   );
 }
@@ -116,7 +109,7 @@ const DEFAULT_ASSETS: LabAsset[] = [
   { id: 'C3', kind: 'coach-model:c3', x: 0, y: 25, angle: 0 },
 ];
 export function expressComparisons(assets: LabAsset[]) {
-  if (!expressSetup()) return assets;
+  if (!expressSetup() || baySetup()) return assets;
   const additions = [AB_ASSETS, B4_ASSETS].flatMap((group) => {
     const variant = group[0].kind.split(':')[1];
     return assets.some((a) => a.kind.startsWith(`express:${variant}:`))
@@ -128,6 +121,7 @@ export function expressComparisons(assets: LabAsset[]) {
     : [...assets, ...additions.map((a) => ({ ...a }))];
 }
 export function expressDefaults() {
+  if (baySetup()) return bayDefaults();
   return DEFAULT_ASSETS.map((a) => ({ ...a }));
 }
 
@@ -164,7 +158,7 @@ function labCar(view: LabView, asset: LabAsset) {
   car.addChild(
     comparisonTrack(angle, side, ['front', 'rear'].includes(mode) ? 1.8 : 10.6),
     createAnimatedExpress(
-      variant as ExpressVariant,
+      variant as ExpressModel,
       { ...view.coalMaterials, ...view.platformMaterials },
       angle,
       side,
@@ -176,10 +170,16 @@ function labCar(view: LabView, asset: LabAsset) {
 }
 export function expressZoom() {
   const host = document.querySelector('#viewport')!;
+  if (baySetup())
+    return Math.min(
+      (host.clientWidth - 60) / 45,
+      (host.clientHeight - 70) / 21,
+    );
   return Math.min((host.clientWidth - 60) / 48, (host.clientHeight - 70) / 73);
 }
 export function describeExpress() {
   if (!expressSetup()) return;
+  if (baySetup()) return bayDescription();
   document.querySelector('.toolbar > span')!.textContent =
     'Preußische D-Zugwagen · C4ü / B4ü / BC4ü / AB4ü · Baukastenentwurf';
   document.querySelector('footer')!.textContent =
@@ -190,6 +190,29 @@ function animate(view: LabView, asset: LabAsset, state: LabState) {
   const car = view.hits.get(asset.id)!;
   updateExpressMotion(
     car.children[1] as Container,
-    expressPreviewMotion(asset, state),
+    expressPreviewMotion(
+      { ...asset, angle: pwViewAngle(asset.kind.split(':')[2], asset.angle) },
+      state,
+    ),
   );
+}
+export function expressKey() {
+  return baySetup()
+    ? 'ironjunction.assetLab.bay-ab.v3'
+    : 'ironjunction.assetLab.express.v1';
+}
+
+function expressViews() {
+  return [
+    'model',
+    'side',
+    'opposite',
+    'front',
+    'rear',
+    'turned',
+    'fittings',
+    'passengers',
+    'bogie',
+    'bogie-side',
+  ];
 }

@@ -1,12 +1,16 @@
+import { expressPivot } from './express-coach-layout';
 import { isPw4Vehicle, pw4VehicleVariant } from './pw4-vehicle';
 import { PW4 } from './pw4-spec';
 import type { GameState, Vehicle } from '../shared/types';
 import { bogieTrackPose } from './cc-track-pose';
-import { isExpressVehicle } from './express-coach-vehicle';
+import {
+  isExpressVehicle,
+  expressVehicleVariant,
+} from './express-coach-vehicle';
 import type { ExpressGangways } from './express-coach-gangway';
 import { connectedExpressGangways } from './express-coach-gangway';
 export const expressTrackPose = (s: GameState, v: Vehicle) =>
-  bogieTrackPose(s, v, 6.5);
+  bogieTrackPose(s, v, expressPivot(expressVehicleVariant(v)!));
 export function expressTrackGangways(
   s: GameState,
   v: Vehicle,
@@ -38,5 +42,7 @@ function hasGangway(v: Vehicle) {
   );
 }
 function gangwayTrackPose(s: GameState, v: Vehicle) {
-  return bogieTrackPose(s, v, isPw4Vehicle(v) ? PW4.bogie : 6.5);
+  return isPw4Vehicle(v)
+    ? bogieTrackPose(s, v, PW4.bogie)
+    : expressTrackPose(s, v);
 }

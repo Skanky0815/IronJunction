@@ -1,3 +1,9 @@
+import {
+  bavarianCoaches,
+  isBayCoach,
+  type BayVariant,
+} from '../shared/bay-express';
+import { bayEmblem } from './bay-express';
 import { coachPlates } from './coach-plates';
 import { wagonLegends } from './goods-wagon-lettering';
 import { expressModelX } from './express-coach-layout';
@@ -11,20 +17,18 @@ import {
 import type { Container } from './scene';
 import { point } from './modular/assembly';
 import { wallSpec } from './lettering/lettering';
-import type { ExpressVariant } from './express-coach-spec';
+import type { ExpressVariant, ExpressModel } from './express-coach-spec';
 
 export function expressLettering(
   object: Container,
-  variant: ExpressVariant,
+  variant: ExpressModel,
   angle: number,
   sideView: boolean,
 ) {
-  const legends = wagonLegends(
-    object,
-    angle,
-    sideView,
-    coachPlates.express(variant),
-  );
+  if (isBayCoach(variant))
+    return bayLettering(object, variant, angle, sideView);
+  const plate = coachPlates.express(variant);
+  const legends = wagonLegends(object, angle, sideView, plate);
   for (const side of [-1, 1])
     for (const [text, x, z, height, fill, anchor = 1] of labels(variant))
       legends.add(
@@ -58,4 +62,27 @@ function labels(v: ExpressVariant): Legend[] {
         ]
       : []),
   ];
+}
+function bayLettering(
+  car: Container,
+  v: BayVariant,
+  angle: number,
+  flat: boolean,
+) {
+  const plate = bayEmblem(v);
+  const legends = wagonLegends(car, angle, flat, plate);
+  const { half, centers, number } = bavarianCoaches[v];
+  const labels: [string, number, number, number][] = [
+    [number, centers[3], 1.73, 0.17],
+    ['I', centers[1], 1.75, 0.28],
+    ['II', centers[7], 1.75, 0.28],
+  ];
+  for (const side of [-1, 1])
+    for (const [text, x, z, h] of labels) {
+      legends.add(
+        { text, fill: 0xe6ca86, align: 'center', anchor: [0.5, 0.5] },
+        wallSpec(point(x, side * (half + 0.024), z), angle, side, h / 32),
+      );
+    }
+  legends.mount();
 }

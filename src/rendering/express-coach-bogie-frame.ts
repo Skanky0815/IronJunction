@@ -51,7 +51,7 @@ function strip(a: number[], b: number[], y: number) {
     surface([v, end[i], end[(i + 1) % 4], ring[(i + 1) % 4]], 0x3c433e),
   );
 }
-function axleHousing(x: number, y: number, side: number) {
+export function axleHousing(x: number, y: number, side: number) {
   const face = y + side * 0.16;
   return [
     box(x - 0.245, y - 0.1, 0.33, 0.49, 0.2, 0.08, 0x434a43),

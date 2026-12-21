@@ -1,25 +1,25 @@
 import { Container } from './scene';
 import { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
-import type { ExpressVariant } from './express-coach-spec';
-import { EXPRESS as E } from './express-coach-spec';
+import type { ExpressModel } from './express-coach-spec';
+import { expressPivot } from './express-coach-layout';
 import { placedExpressCoach } from './express-coach-model';
 import { paintExpressLayer } from './express-coach-paint';
 import { pwPostPalette } from './pwpost-drawing';
-export function placedExpressBogie(variant: ExpressVariant, angle = 0) {
+export function placedExpressBogie(variant: ExpressModel, angle = 0) {
   return placedExpressCoach(variant, angle)
     .filter((p) => p.id.startsWith('express:bogie:-1'))
     .map((p) => ({
       ...p,
       position: {
-        x: p.position.x + E.bogieCenter * Math.cos(angle),
-        y: p.position.y + E.bogieCenter * Math.sin(angle),
+        x: p.position.x + expressPivot(variant) * Math.cos(angle),
+        y: p.position.y + expressPivot(variant) * Math.sin(angle),
         z: p.position.z,
       },
     }));
 }
 export function createExpressBogie(
-  variant: ExpressVariant,
+  variant: ExpressModel,
   materials: MaterialPalette,
   angle: number,
   side: boolean,

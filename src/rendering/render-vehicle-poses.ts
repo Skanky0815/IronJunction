@@ -1,3 +1,4 @@
+import { expressTrackPose } from './express-coach-track';
 import { isBeerWagon, beerTrackPose } from './beer-wagon-vehicle';
 import { isPostVehicle } from './pwpost-vehicle';
 import { POST } from './post-model';
@@ -73,7 +74,7 @@ function otherVehiclePose(
               ? {
                   ...p,
                   ...(isExpressVehicle(s.vehicles[p.id])
-                    ? bogieTrackPose(s, s.vehicles[p.id], 6.5)
+                    ? expressTrackPose(s, s.vehicles[p.id])
                     : ccTrackPose(s, s.vehicles[p.id])),
                 }
               : p;

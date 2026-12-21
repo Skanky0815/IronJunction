@@ -1,3 +1,4 @@
+import { expressTrackPose } from './express-coach-track';
 import { isBeerWagon, beerTrackPose } from './beer-wagon-vehicle';
 import { isShortWagon, shortTrackPose } from './short-wagon';
 import { isNm, nmTrackPose } from './nm-vehicle';
@@ -101,6 +102,6 @@ function tailPose(
   if (isFlatWagonVehicle(v)) return { ...base, ...flatWagonTrackPose(s, v) };
   if (isHrmzVehicle(v))
     return { ...base, ...hrmzEndPose(s, v, -v.facing as 1 | -1) };
-  if (isExpressVehicle(v)) return { ...base, ...bogieTrackPose(s, v, 6.5) };
+  if (isExpressVehicle(v)) return { ...base, ...expressTrackPose(s, v) };
   return isCcVehicle(v) ? { ...base, ...ccTrackPose(s, v) } : base;
 }

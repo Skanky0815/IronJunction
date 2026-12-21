@@ -1,10 +1,10 @@
 import { expressSeatSlots } from './express-coach-anchors';
-import type { ExpressVariant } from './express-coach-spec';
+import type { ExpressModel } from './express-coach-spec';
 import { expressVehicleVariant } from './express-coach-vehicle';
 import type { Seating } from './seat-passengers';
 import { evenSeats, passengerShare } from './seat-passengers';
 
-export function expressPassengerParts(variant: ExpressVariant, count: number) {
+export function expressPassengerParts(variant: ExpressModel, count: number) {
   return evenSeats(expressSeatSlots(variant), count);
 }
 

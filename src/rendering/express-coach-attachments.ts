@@ -1,8 +1,10 @@
+import { isBayCoach } from '../shared/bay-express';
+import { expressPassengerParts } from './express-coach-passengers';
 import { point, transform } from './modular/assembly';
 import type { PlacedPart } from './modular/assembly';
 import { expressAnchors, expressSeatSlots } from './express-coach-anchors';
 import { EXPRESS as E } from './express-coach-spec';
-import type { ExpressVariant } from './express-coach-spec';
+import type { ExpressModel } from './express-coach-spec';
 import { placedSeatedPerson } from './station-seated-model';
 import { mountedShunter } from './personnel-mounts';
 import { placeTailParts, tailSignalPart } from './tail-signal-model';
@@ -10,7 +12,7 @@ import { box } from './platform-primitives';
 export type ExpressStudy = 'none' | 'fittings' | 'passengers';
 const cache = new Map<string, PlacedPart[]>();
 export function expressStudyParts(
-  variant: ExpressVariant,
+  variant: ExpressModel,
   study: ExpressStudy,
   angle: number,
 ) {
@@ -31,7 +33,7 @@ export function expressStudyParts(
     angle: p.angle + angle,
   }));
 }
-function fittings(variant: ExpressVariant) {
+function fittings(variant: ExpressModel) {
   const anchors = expressAnchors(variant);
   return [
     ...mountedShunter(anchors['shunter:-1'], -1, 'door-ladder'),
@@ -40,7 +42,8 @@ function fittings(variant: ExpressVariant) {
     ),
   ];
 }
-function interior(variant: ExpressVariant): PlacedPart[] {
+function interior(variant: ExpressModel): PlacedPart[] {
+  if (isBayCoach(variant)) return expressPassengerParts(variant, 12);
   return expressSeatSlots(variant)
     .filter((_, i) => i % 12 >= 2 && i % 12 <= 3)
     .flatMap((seat, i) => [

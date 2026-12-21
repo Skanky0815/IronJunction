@@ -1,16 +1,27 @@
+import { bavarianCoaches, isBayCoach } from '../shared/bay-express';
 import { CORRIDOR_COACH_TEMPLATES } from '../shared/corridor-coach-templates';
-import type { ExpressVariant } from './express-coach-spec';
+import type { ExpressModel } from './express-coach-spec';
 import { EXPRESS } from './express-coach-spec';
 import type { Part, Vec3 } from './modular/assembly';
-export const expressLength = (variant: ExpressVariant) =>
-  CORRIDOR_COACH_TEMPLATES[variant].length;
-export function expressModelX(variant: ExpressVariant, x: number) {
-  const extra = (expressLength(variant) - EXPRESS.length) / 2;
+export const expressLength = (variant: ExpressModel) =>
+  isBayCoach(variant)
+    ? bavarianCoaches[variant].length
+    : CORRIDOR_COACH_TEMPLATES[variant].length;
+export const expressPivot = (variant: ExpressModel) =>
+  isBayCoach(variant) ? bavarianCoaches[variant].pivot : EXPRESS.bogieCenter;
+export function expressModelX(variant: ExpressModel, x: number) {
+  return coachLayoutX(expressLength(variant), x);
+}
+export function coachLayoutX(length: number, x: number) {
+  const extra = (length - EXPRESS.length) / 2;
   return x + Math.max(-1, Math.min(1, x / 7.5)) * extra;
 }
-export function expressLayoutParts(variant: ExpressVariant, parts: Part[]) {
-  if (expressLength(variant) === EXPRESS.length) return parts;
-  const map = (p: Vec3) => ({ ...p, x: expressModelX(variant, p.x) });
+export function expressLayoutParts(variant: ExpressModel, parts: Part[]) {
+  return coachLayoutParts(expressLength(variant), parts);
+}
+export function coachLayoutParts(length: number, parts: Part[]) {
+  if (length === EXPRESS.length) return parts;
+  const map = (p: Vec3) => ({ ...p, x: coachLayoutX(length, p.x) });
   return parts.map((p) => {
     if (p.id.startsWith('express:bogie:')) return p;
     return {
@@ -27,8 +38,8 @@ export function expressLayoutParts(variant: ExpressVariant, parts: Part[]) {
           size: {
             ...s.size,
             x:
-              expressModelX(variant, s.from.x + s.size.x) -
-              expressModelX(variant, s.from.x),
+              coachLayoutX(length, s.from.x + s.size.x) -
+              coachLayoutX(length, s.from.x),
           },
         };
       }),

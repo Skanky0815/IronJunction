@@ -1,5 +1,5 @@
 import { expressLength } from './express-coach-layout';
-import type { ExpressVariant } from './express-coach-spec';
+import type { ExpressModel } from './express-coach-spec';
 import { point, transform } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
 import { box, surface } from './platform-primitives';
@@ -11,7 +11,7 @@ export const expressIsGangway = (p: { id: string }) =>
 export function expressGangway(
   end: number,
   connection?: GangwayConnection,
-  variant: ExpressVariant = 'c4u',
+  variant: ExpressModel = 'c4u',
 ) {
   return gangwayAt(end, bodyEnd(variant), connection);
 }
@@ -127,7 +127,7 @@ function localConnection(
   };
 }
 
-const bodyEnd = (variant: ExpressVariant) =>
+const bodyEnd = (variant: ExpressModel) =>
   E.bodyEnd + (expressLength(variant) - E.length) / 2;
 
 function closedBridge(end: number, bodyEnd: number) {

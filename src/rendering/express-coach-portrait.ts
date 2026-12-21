@@ -4,11 +4,11 @@ import { loadCoalMaterials } from './coal-materials';
 import { loadPlatformMaterials } from './platform-materials';
 import { createAnimatedExpress } from './express-coach-animation';
 import { withoutGpu } from './gpu/gpu-routing';
-import type { ExpressVariant } from './express-coach-spec';
+import type { ExpressModel } from './express-coach-spec';
 
 export function mountExpressPortrait(
   host: HTMLElement,
-  variant: ExpressVariant,
+  variant: ExpressModel,
   onError: () => void,
 ) {
   const canvas = document.createElement('canvas'),
@@ -53,7 +53,7 @@ function lifetime(app: Application, canvas: HTMLCanvasElement) {
 function draw(
   app: Application,
   canvas: HTMLCanvasElement,
-  variant: ExpressVariant,
+  variant: ExpressModel,
   materials: MaterialPalette,
 ) {
   app.stage.addChild(

@@ -1,3 +1,4 @@
+import { isBayCoach } from '../shared/bay-express';
 import {
   expressStudyParts,
   expressStudyVisible,
@@ -6,7 +7,7 @@ import type { ExpressStudy } from './express-coach-attachments';
 import { Container } from './scene';
 import { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
-import type { ExpressVariant } from './express-coach-spec';
+import type { ExpressModel } from './express-coach-spec';
 import type { ExpressMotion } from './express-coach-motion';
 import { expressIsDoor } from './express-coach-motion';
 import { placedExpressCoach, placedExpressDoors } from './express-coach-model';
@@ -18,7 +19,7 @@ import { gpuActive } from './gpu/gpu-routing';
 type Entry = {
   drawing: ModelLayer;
   palette: MaterialPalette;
-  variant: ExpressVariant;
+  variant: ExpressModel;
   angle: number;
   sideView: boolean;
   bogies: number[];
@@ -29,7 +30,7 @@ type Entry = {
 };
 const entries = new WeakMap<Container, Entry>();
 export function createAnimatedExpress(
-  variant: ExpressVariant,
+  variant: ExpressModel,
   materials: MaterialPalette,
   angle = 0,
   sideView = false,
@@ -41,7 +42,7 @@ export function createAnimatedExpress(
   const drawing = new ModelLayer({ label: 'express-moving-doors' });
   const e: Entry = {
     drawing,
-    palette: pwPostPalette(materials),
+    palette: expressPalette(materials, variant),
     variant,
     angle,
     sideView,
@@ -101,4 +102,10 @@ function finishExpress(object: Container, e: Entry) {
   updateExpressMotion(object, { door: 0, side: 1 });
   if (!e.gpu) e.drawing.cacheAsTexture({ resolution: 64, antialias: true });
   expressLettering(object, e.variant, e.angle, e.sideView);
+}
+function expressPalette(materials: MaterialPalette, variant: ExpressModel) {
+  const palette = pwPostPalette(materials);
+  return isBayCoach(variant)
+    ? { ...palette, roofingFelt: palette.coachRoof }
+    : palette;
 }

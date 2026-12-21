@@ -26,7 +26,7 @@ import {
   ruralSetup,
   workerHouseDefaults,
 } from './asset-lab-worker-houses';
-import { expressSetup, expressDefaults } from './asset-lab-express';
+import { expressSetup, expressDefaults, expressKey } from './asset-lab-express';
 import { postKey, pwPostDefaults } from './asset-lab-pwpost';
 import { ccSetup, ab4Setup, ccDefaults } from './asset-lab-cc';
 import { pwSetup, pwDefaults } from './asset-lab-pw';
@@ -203,7 +203,7 @@ const KEY =
   t161StorageKey() ??
   (g3Setup() ? 'ironjunction.assetLab.g3.v1' : null) ??
   tenderLabKey() ??
-  (expressSetup() ? 'ironjunction.assetLab.express.v1' : null) ??
+  (expressSetup() ? expressKey() : null) ??
   (ruralSetup() ? 'ironjunction.assetLab.kleinwalde.v1' : null) ??
   (workerEstateSetup() ? 'ironjunction.assetLab.workerEstate.v2' : null) ??
   (workerHouseSetup() ? 'ironjunction.assetLab.workerHouses.v2' : null) ??
