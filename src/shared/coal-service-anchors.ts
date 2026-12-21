@@ -1,3 +1,4 @@
+import { s36ServicePoints } from './s36-geometry';
 import { t18ServicePoints } from './t18-geometry';
 import { s1ServicePoints } from './s1-geometry';
 import { g10lServicePoints } from './g10l-geometry';
@@ -19,6 +20,7 @@ const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische T 11': t11ServicePoints('coal'),
   'Preußische G 8.1': g81ServicePoints('coal'),
   'Preußische P 8': p8ServicePoints('coal'),
+  'Bayerische S 3/6': s36ServicePoints('coal'),
   'Preußische S 9': s9ServicePoints('coal'),
   'Preußische S 1': s1ServicePoints('coal'),
   'Preußische G 10': g10lServicePoints('coal'),

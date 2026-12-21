@@ -31,7 +31,8 @@ function modularLamps(
   s: GameState,
   tail: boolean,
 ) {
-  if (isS9Vehicle(v)) s9Lamps(sink, v, mode, s, tail);
+  if (isS9Vehicle(v) || v.model === 'Bayerische S 3/6')
+    s9Lamps(sink, v, mode, s, tail);
   else if (isG3Vehicle(v) || v.model === 'Preußische S 1')
     g3Lamps(sink, v, mode, s, tail);
   else if (isP8Vehicle(v)) p8Lamps(sink, v, mode, s, tail);

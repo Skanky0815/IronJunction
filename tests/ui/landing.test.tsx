@@ -236,6 +236,7 @@ it('zeigt die Hoheitszeichen der anbietenden Bahnen auf den Fahrzeugblättern', 
       badge.getAttribute('data-railway'),
     );
   };
+  expect(suppliers('S 3/6')).toEqual(['bayern']);
   expect(suppliers('T 3')).toEqual(['preussen']);
   fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
   expect(suppliers('G')).toEqual([

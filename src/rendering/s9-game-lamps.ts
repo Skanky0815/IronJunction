@@ -1,3 +1,4 @@
+import { s36Lamp } from './s36-anchors';
 import type { GameState, Vehicle } from '../shared/types';
 import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
 import { lampLight, locoLampSpots } from './loco-lamps';
@@ -19,11 +20,16 @@ export function s9Lamps(
       (p) => p.partId === (end > 0 ? 'engine' : 'tender'),
     );
     if (!pose) continue;
-    const lamp = s9LampPosition(end, side);
+    const bayern = v.model === 'Bayerische S 3/6';
+    const lamp = bayern ? s36Lamp(end, side) : s9LampPosition(end, side);
     lampLight(
       sink,
       pose,
-      point(lamp.x + end * 0.105 - pose.center, lamp.y, lamp.z),
+      point(
+        lamp.x + end * (bayern ? 0.14 : 0.105) - pose.center,
+        lamp.y,
+        lamp.z,
+      ),
       spot,
     );
   }

@@ -1,3 +1,4 @@
+import { s36ServicePoints } from './s36-geometry';
 import { t18ServicePoints } from './t18-geometry';
 import { s1ServicePoints } from './s1-geometry';
 import { g10lServicePoints } from './g10l-geometry';
@@ -33,6 +34,7 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
       x: g81SandFill(i).x - G81_ENGINE_CENTER,
     }),
   ),
+  'Bayerische S 3/6': s36ServicePoints('sand'),
   'Preußische S 9': s9ServicePoints('sand'),
   'Preußische S 1': s1ServicePoints('sand'),
   'Preußische G 10': g10lServicePoints('sand'),

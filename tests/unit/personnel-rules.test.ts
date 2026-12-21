@@ -184,6 +184,23 @@ describe('Rangierer-Slot der Loks (#251)', () => {
         continue;
       }
       expect(slots.front.beam).toBeNull();
+      if (model === 'Bayerische S 3/6') {
+        expect(parts).toHaveLength(0);
+        expect(slots.rear.beam).toBeNull();
+        const { placedS36 } = await import('../../src/rendering/s36-model');
+        const shapes = placedS36().flatMap((q) => q.shapes);
+        for (const slot of [slots.front, slots.rear]) {
+          const plates = shapes.filter(
+            (q) =>
+              q.kind === 'box' &&
+              Math.abs(q.from.x + q.size.x / 2 - slot.x) < 0.02 &&
+              Math.abs(Math.abs(q.from.y + q.size.y / 2) - slot.y) < 0.001 &&
+              Math.abs(q.from.z + q.size.z - slot.z) < 0.001,
+          );
+          expect(plates).toHaveLength(2);
+        }
+        continue;
+      }
       expect(parts).toHaveLength(1);
       {
         const slot = slots.rear;

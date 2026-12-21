@@ -113,6 +113,7 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
   t3: { contains: poseHit(containsT3Vehicle) },
   g81: {},
   p8: {},
+  s36: {},
   s9: {},
   g3: {},
   s1: {},

@@ -1,3 +1,5 @@
+import { s36Offset } from '../shared/s36-geometry';
+import { s36Crew } from './s36-anchors';
 import { anchors as t18Anchors } from './t18-anchors';
 import { s1Crew, s1DisplayOffset } from './s1-model';
 import { g10lAnchors } from './g10l-anchors';
@@ -46,6 +48,7 @@ export function locomotivePersonnel(
 function componentOffset(model: string) {
   if (model === 'Preußische G 10') return g10lDisplayOffset('engine');
   if (model === 'Preußische P 8') return p8DisplayOffset('engine');
+  if (model === 'Bayerische S 3/6') return s36Offset('engine');
   if (model === 'Preußische S 9') return s9DisplayOffset('engine');
   if (model === 'Preußische S 1') return s1DisplayOffset('engine');
   if (model === 'Preußische G 3') return g3DisplayOffset('engine');
@@ -68,6 +71,7 @@ const TURNED: Record<string, [number, number]> = {
   'Preußische G 8.1': [0.65, 0],
   'Preußische G 10': [0.5, 0.08],
   'Preußische P 8': [0.5, 0.08],
+  'Bayerische S 3/6': [0.08, 0.07],
   'Preußische S 9': [0.5, 0.08],
   'Preußische S 1': [0.4, 0.08],
   'Preußische G 3': [0.4, 0.08],
@@ -91,6 +95,7 @@ function lookingBack(pose: PersonnelPose): PersonnelPose {
 function engineAnchors(model: string) {
   if (model === 'Preußische G 10') return g10lAnchors('engine');
   if (model === 'Preußische P 8') return p8Anchors('engine');
+  if (model === 'Bayerische S 3/6') return s36Crew;
   if (model === 'Preußische S 9') return s9CrewAnchors();
   if (model === 'Preußische S 1') return s1Crew();
   if (model === 'Preußische G 3') return g3CrewAnchors();

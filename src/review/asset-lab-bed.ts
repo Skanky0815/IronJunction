@@ -1,3 +1,4 @@
+import { s36Setup } from './asset-lab-s36';
 import { t18Setup } from './asset-lab-t18';
 import { goodsSetup } from './asset-lab-goods';
 import { townSetup } from './asset-lab-town';
@@ -60,16 +61,7 @@ function suppressTrack() {
     expressSetup() ||
     ccSetup() ||
     personnelSetup() ||
-    p8Setup() ||
-    s9Setup() ||
-    t18Setup() ||
-    t161Setup() ||
-    g3Setup() ||
-    s1Setup() ||
-    g10lSetup() ||
-    g81Setup() ||
-    t11Setup() ||
-    t3Setup() ||
+    locomotiveSetup() ||
     pw3Setup() ||
     compartmentCoachSetup() ||
     omkSetup() ||
@@ -79,5 +71,21 @@ function suppressTrack() {
     treeStudySetup() ||
     sleeperSetup() ||
     turnoutSleeperSetup()
+  );
+}
+
+function locomotiveSetup() {
+  return (
+    p8Setup() ||
+    s9Setup() ||
+    s36Setup() ||
+    t18Setup() ||
+    t161Setup() ||
+    g3Setup() ||
+    s1Setup() ||
+    g10lSetup() ||
+    g81Setup() ||
+    t11Setup() ||
+    t3Setup()
   );
 }

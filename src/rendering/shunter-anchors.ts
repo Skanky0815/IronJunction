@@ -1,3 +1,4 @@
+import { s36Offset } from '../shared/s36-geometry';
 import { s1DisplayOffset } from './s1-model';
 import { g10lDisplayOffset } from './g10l-model';
 import type { GameState, Vehicle } from '../shared/types';
@@ -17,6 +18,7 @@ type Unit = 'engine' | 'tender';
 
 const OFFSETS: Record<string, (unit: Unit) => number> = {
   'Preußische P 8': p8DisplayOffset,
+  'Bayerische S 3/6': s36Offset,
   'Preußische S 9': s9DisplayOffset,
   'Preußische S 1': s1DisplayOffset,
   'Preußische G 3': g3DisplayOffset,
@@ -38,11 +40,13 @@ export function locoSlotFrame(
   s: GameState,
   v: Vehicle,
   pose: Pose,
+  end: 1 | -1 = -1,
 ): { pose: Pose; dx: number } {
   const offset = OFFSETS[v.model];
   if (!offset || vehicleParts(v.model, v.length).length < 2)
     return { pose, dx: 0 };
-  const unit: Unit = 'tender';
+  const unit: Unit =
+    v.model === 'Bayerische S 3/6' && end === 1 ? 'engine' : 'tender';
   const part = vehiclePartPoses(s, v.id).find((p) => p.partId === unit);
   return part ? { pose: part, dx: offset(unit) } : { pose, dx: 0 };
 }

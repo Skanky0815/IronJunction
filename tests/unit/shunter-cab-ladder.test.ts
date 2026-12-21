@@ -1,3 +1,4 @@
+import { placedS36 } from '../../src/rendering/s36-model';
 import { placedT18 } from '../../src/rendering/t18-model';
 import { placedG81Parts } from '../../src/rendering/g81-model';
 import { placedP8Parts } from '../../src/rendering/p8-model';
@@ -18,6 +19,7 @@ it.each([
   ['Preußische G 8.1', placedG81Parts],
   ['Preußische S 1', placedS1Parts],
   ['Preußische S 9', placedS9Parts],
+  ['Bayerische S 3/6', placedS36],
   ['Preußische P 8', placedP8Parts],
   ['Preußische T 3', placedT3Parts],
   ['Preußische T 11', placedT11Parts],

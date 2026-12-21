@@ -87,7 +87,7 @@ it('filtert nach Wappen, übernimmt die Verwaltung und löst den Filter', () => 
     badges.getByRole('button', { name: 'Bayern' }).getAttribute('aria-pressed'),
   ).toBe('true');
   expect(
-    screen.getByText('Für Bayern werden derzeit keine Lokomotiven angeboten.'),
+    screen.getByRole('button', { name: /^S 3\/6 · Schlepptenderlok/ }),
   ).toBeTruthy();
   expect(
     screen

@@ -50,6 +50,7 @@ function drawBrakemen(
 const COMPONENT_CREW = [
   'Preußische G 8.1',
   'Preußische P 8',
+  'Bayerische S 3/6',
   'Preußische S 9',
   'Preußische S 1',
   'Preußische G 3',

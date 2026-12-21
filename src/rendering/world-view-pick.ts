@@ -1,5 +1,5 @@
 import { containsP8Part } from './p8-vehicle';
-import { containsS9Part } from './s9-vehicle';
+import { containsS36Part, containsS9Part } from './s9-vehicle';
 import { containsG3Part } from './g3-vehicle';
 import { containsQuarry } from './quarry-placement';
 import { containsInterlockingBuilding } from './interlocking-building-placement';
@@ -100,6 +100,7 @@ export function pickVehicle(
 }
 
 const PART_HITS: Record<string, typeof containsS9Part | undefined> = {
+  'Bayerische S 3/6': containsS36Part,
   'Preußische S 9': containsS9Part,
   'Preußische S 1': (part, pose, p, padding) =>
     containsG3Part(part, pose, p, padding, 's1'),

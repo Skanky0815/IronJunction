@@ -27,7 +27,7 @@ import {
 } from './asset-lab-nature-cache';
 import { bannerSetup, drawBannerTitle } from './asset-lab-banner';
 import { waterGround } from '../rendering/ground-fringe';
-import { clearLabLayers } from './asset-lab-cleanup';
+import { clearLabLayers, drawnLabels } from './asset-lab-cleanup';
 import type { MaterialPalette } from '../rendering/coal-materials';
 import { drawLabCoal } from './asset-lab-coal';
 import { coalFillingAnchors } from '../shared/coal-service-anchors';
@@ -114,6 +114,7 @@ function craneVehicles(a: LabAsset, state: LabState) {
 const modularEngines = [
   't3',
   't11',
+  's36',
   't18',
   't161',
   'g81',
@@ -309,13 +310,6 @@ export function drawLab(view: LabView, state: LabState) {
   document.documentElement.dataset.labDrawMs = (
     performance.now() - started
   ).toFixed(1);
-}
-function drawnLabels(layer: Container, prefix: string) {
-  return layer.children
-    .map((child) => child.label ?? '')
-    .filter((label) => label.startsWith(prefix))
-    .sort()
-    .join(',');
 }
 function publishDrawn(view: LabView) {
   const { dataset } = document.documentElement;

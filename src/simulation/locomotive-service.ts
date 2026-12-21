@@ -67,4 +67,12 @@ const prussianServices: Record<string, ServiceClass> = {
 
 export const serviceClasses: Partial<
   Record<Railway, Record<string, ServiceClass>>
-> = { preussen: prussianServices };
+> = {
+  preussen: prussianServices,
+  bayern: {
+    'S 3/6': {
+      categories: ['S', 'D', 'E', 'Lz'],
+      info: 'Bayerische Vierzylinder-Verbundlok für schwere Schnellzüge. Mit drei gekuppelten Treibachsen erreicht sie vorwärts 120 km/h.',
+    },
+  },
+};

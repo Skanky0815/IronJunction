@@ -1,3 +1,4 @@
+import { S36 } from '../../shared/s36-geometry';
 import { T18 } from '../../shared/t18-geometry';
 import { S1 } from '../../shared/s1-geometry';
 import { G10L } from '../../shared/g10l-geometry';
@@ -80,6 +81,14 @@ const POINTS: Record<string, SteamPoints> = {
     cylinder: at(6.55, 1.24, 0.85),
     valve: at(0.45, 0, 4.0),
     radius: 0.875,
+  },
+  'Bayerische S 3/6': {
+    part: 'engine',
+    shift: -S36.engineCenter,
+    chimney: S36.chimney,
+    cylinder: S36.cylinder,
+    valve: S36.valve,
+    radius: S36.radius,
   },
   'Preußische S 9': {
     part: 'engine',

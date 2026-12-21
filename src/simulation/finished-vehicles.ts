@@ -10,6 +10,7 @@ const LOCOMOTIVES = new Set([
   'p8',
   's1',
   's9',
+  's36',
 ]);
 const WAGONS = new Set([
   'g',

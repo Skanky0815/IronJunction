@@ -1,3 +1,4 @@
+import { S36 } from './s36-geometry';
 import { T18 } from './t18-geometry';
 import { S1 } from './s1-geometry';
 import { workVariants } from './work-wagon-variants';
@@ -83,6 +84,10 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
   'Preußische G 10': slots(-3.211, 1.49, 0.905, -8.806),
   'Preußische G 8.1': slots(-2.9, 1.49, 0.905, -8.495),
   'Preußische P 8': slots(-2.465, 1.56, 0.92, -8.6425),
+  'Bayerische S 3/6': {
+    front: { ...S36.frontStep, beam: null },
+    rear: { ...S36.rearStep, beam: null },
+  },
   'Preußische S 9': slots(S9_TENDER_FRONT - 0.22, 1.65, 0.94, 0.65 - S9_FRONT),
   'Preußische S 1': slots(-1.54, 1.36, 0.88, S1.rear),
   'Preußische G 3': slots(G3_TENDER_FRONT - 0.35, 1.45, 0.88, -G3_FRONT + 0.62),

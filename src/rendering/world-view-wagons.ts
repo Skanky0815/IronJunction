@@ -1,3 +1,4 @@
+import { createWorldS36 } from './world-view-s36';
 import { createWorldT18 } from './world-view-t18';
 import { createWorldBeer } from './world-view-beer';
 import { createWorldT161 } from './world-view-t161';
@@ -112,6 +113,7 @@ export const WHEELED_SCENES = {
 export const PLAIN_SCENES = {
   g81: (m) => stateScene(createWorldG81(m)),
   p8: (m) => stateScene(createWorldP8(m)),
+  s36: (m) => stateScene(createWorldS36(m)),
   s9: (m) => stateScene(createWorldS9(m)),
   s1: (m) => stateScene(createWorldG3(m)),
   g10l: (m) => stateScene(createWorldG3(m)),

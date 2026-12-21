@@ -107,9 +107,31 @@ const prussianRows = [
   ...gueterzugRows,
   ...tenderRows,
 ];
-export const locomotiveClasses: LocomotiveClass[] = prussianRows.map((row) =>
-  fromRow(row, 'preussen'),
-);
+const bavarianPacific: LocomotiveRow = {
+  key: 's36',
+  short: 'S 3/6',
+  serial: '3673',
+  tender: true,
+  axles: "2'C1' h4v",
+  since: 1908,
+  afterPeriod: false,
+  length: 21.396,
+  weight: 135,
+  power: 1300,
+  maxSpeed: 120,
+  tractiveEffort: 110,
+  coal: 8,
+  water: 26.2,
+  built: 89,
+  use: 'schwere Schnellzüge',
+  info: 'Bayerische Vierzylinder-Verbundlok mit Windschneidenführerhaus und vierachsigem Tender.',
+  assumed: ['Dienstmasse', 'Anfahrzugkraft', 'Vorräte'],
+  source: 'https://de.wikipedia.org/wiki/Bayerische_S_3/6',
+};
+export const locomotiveClasses: LocomotiveClass[] = [
+  ...prussianRows.map((row) => fromRow(row, 'preussen')),
+  fromRow(bavarianPacific, 'bayern'),
+];
 
 export function locomotiveClass(model: string) {
   return locomotiveClasses.find((c) => c.model === model) ?? null;

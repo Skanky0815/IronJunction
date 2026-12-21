@@ -196,3 +196,9 @@ function serviceOf(a: LabAsset, state: LabState) {
   const { water, coal, sand, door, timing } = hatchMotion(a, state);
   return { water, coal, sand, door, cleaning: timing?.elapsed ?? 0 };
 }
+
+export function t18Key() {
+  if (t18CabSetup()) return 'ironjunction.assetLab.t18.stand.v1';
+  if (t18HatchSetup()) return 'ironjunction.assetLab.t18.klappen.v1';
+  return t18Setup() ? 'ironjunction.assetLab.t18.v1' : null;
+}

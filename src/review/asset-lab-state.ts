@@ -1,9 +1,5 @@
-import {
-  t18CabSetup,
-  t18HatchSetup,
-  t18Setup,
-  t18Defaults,
-} from './asset-lab-t18';
+import { s36Setup, s36Defaults, s36Key } from './asset-lab-s36';
+import { t18Key, t18Setup, t18Defaults } from './asset-lab-t18';
 import { restoredAssets } from './asset-lab-restore';
 import { townSetup, townDefaults, validTownKey } from './asset-lab-town';
 import { groundDefaults } from './asset-lab-ground-defaults';
@@ -202,9 +198,8 @@ const KEY =
     ? `ironjunction.assetLab.p8.${p8Detail() ? 'detail' : 'matrix'}.v1`
     : null) ??
   (s9Setup() ? 'ironjunction.assetLab.s9.v1' : null) ??
-  (t18CabSetup() ? 'ironjunction.assetLab.t18.stand.v1' : null) ??
-  (t18HatchSetup() ? 'ironjunction.assetLab.t18.klappen.v1' : null) ??
-  (t18Setup() ? 'ironjunction.assetLab.t18.v1' : null) ??
+  s36Key() ??
+  t18Key() ??
   t161StorageKey() ??
   (g3Setup() ? 'ironjunction.assetLab.g3.v1' : null) ??
   tenderLabKey() ??
@@ -260,20 +255,16 @@ export function defaults(): LabAsset[] {
   if (hrmzSetup()) return hrmzDefaults();
   if (pw4Setup()) return pw4Defaults();
   if (ommkSetup()) return ommkDefaults();
-  if (p8Setup()) return p8Defaults();
-  if (s9Setup()) return s9Defaults();
-  if (t18Setup()) return t18Defaults();
-  if (t161Setup()) return t161Defaults();
-  if (g3Setup()) return g3Defaults();
-  if (tenderLabKey()) return g10lDefaults();
+  const loco = locomotiveDefaults();
+  if (loco) return loco;
   if (workerHouseSetup()) return workerHouseDefaults();
   if (expressSetup()) return expressDefaults();
   if (postKey()) return pwPostDefaults();
   if (ccSetup()) return ccDefaults();
   if (pwSetup()) return pwDefaults();
   if (personnelKey()) return personnelDefaults();
-  const latest = smlSetup() ? smlDefaults() : g81Setup() ? g81Defaults() : null;
-  if (latest) return latest;
+  if (smlSetup()) return smlDefaults();
+  if (g81Setup()) return g81Defaults();
   if (t11Setup()) return t11Defaults();
   if (tailSignalSetup()) return tailSignalDefaults();
   if (t3Setup()) return t3Defaults();
@@ -396,4 +387,14 @@ export function localTarget(crane: LabAsset, vehicle: LabAsset) {
         z: anchor.position.z,
       }
     : null;
+}
+
+function locomotiveDefaults() {
+  if (p8Setup()) return p8Defaults();
+  if (s9Setup()) return s9Defaults();
+  if (s36Setup()) return s36Defaults();
+  if (t18Setup()) return t18Defaults();
+  if (t161Setup()) return t161Defaults();
+  if (g3Setup()) return g3Defaults();
+  return tenderLabKey() ? g10lDefaults() : null;
 }
