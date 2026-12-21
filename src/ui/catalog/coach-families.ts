@@ -1,9 +1,11 @@
+import { bayCars } from '../../shared/bay-coach-step';
 export const COACH_FAMILIES = [
   {
-    id: 'mail',
-    title: 'Bahnpostwagen',
-    keys: ['post', 'post4u', 'pwpost'],
+    id: 'bay-express',
+    title: 'Bayerische Schnellzugwagen',
+    keys: Object.keys(bayCars),
   },
+  { id: 'mail', title: 'Bahnpostwagen', keys: ['post', 'post4u', 'pwpost'] },
   {
     id: 'baggage-four-axle',
     title: 'Vierachsige Gepäckwagen',

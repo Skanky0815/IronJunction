@@ -1,6 +1,6 @@
 import { expressPivot } from './express-coach-layout';
-import { isPw4Vehicle, pw4VehicleVariant } from './pw4-vehicle';
-import { PW4 } from './pw4-spec';
+import { pw4Pivot, isPw4Vehicle, pw4VehicleVariant } from './pw4-vehicle';
+
 import type { GameState, Vehicle } from '../shared/types';
 import { bogieTrackPose } from './cc-track-pose';
 import {
@@ -41,8 +41,8 @@ function hasGangway(v: Vehicle) {
     isExpressVehicle(v) || (isPw4Vehicle(v) && pw4VehicleVariant(v) !== 'plain')
   );
 }
-function gangwayTrackPose(s: GameState, v: Vehicle) {
+export function gangwayTrackPose(s: GameState, v: Vehicle) {
   return isPw4Vehicle(v)
-    ? bogieTrackPose(s, v, PW4.bogie)
+    ? bogieTrackPose(s, v, pw4Pivot(v))
     : expressTrackPose(s, v);
 }

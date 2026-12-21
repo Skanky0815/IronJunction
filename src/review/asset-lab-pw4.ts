@@ -1,3 +1,4 @@
+import { bayBaggage } from '../shared/bay-baggage';
 import { wagonClasses } from '../simulation/wagon-classes';
 import { wagonVehicle } from '../simulation/wagon-vehicles';
 import type { Definition } from './asset-lab-catalogue';
@@ -15,15 +16,17 @@ const views = {
 };
 export function pw4Catalogue(): Record<string, Definition> {
   return Object.fromEntries(
-    ['gangway', 'plain', 'postal'].flatMap((v) =>
+    ['gangway', 'plain', 'postal', 'bay06'].flatMap((v) =>
       Object.entries(views).map(([view, label]) => [
         `pw4:${v}:${view}`,
         {
           label:
-            v === 'postal'
-              ? 'Post4ü · Halle 2874 · ' +
-                (view === 'open' ? 'Posttüren offen · Pakete' : label)
-              : `${v === 'gangway' ? 'Pw4ü · Faltenbalg' : 'Pw4 · ohne Faltenbalg · Studie'} · ${label}`,
+            v === 'bay06'
+              ? 'Pw4ü Bay 06 · ' + label
+              : v === 'postal'
+                ? 'Post4ü · Halle 2874 · ' +
+                  (view === 'open' ? 'Posttüren offen · Pakete' : label)
+                : `${v === 'gangway' ? 'Pw4ü · Faltenbalg' : 'Pw4 · ohne Faltenbalg · Studie'} · ${label}`,
           prefix: 'PW4',
           category: 'vehicle',
           object: { type: 'pw4', variant: `${v}:${view}` },
@@ -34,15 +37,28 @@ export function pw4Catalogue(): Record<string, Definition> {
   );
 }
 function labVehicle(v: string) {
-  const key = v === 'postal' ? 'post4u' : v === 'gangway' ? 'pw4u' : 'pw4';
-  return wagonVehicle(
+  const key =
+    v === 'bay06'
+      ? v
+      : v === 'postal'
+        ? 'post4u'
+        : v === 'gangway'
+          ? 'pw4u'
+          : 'pw4';
+  const vehicle = wagonVehicle(
     wagonClasses.find((c) => c.key === key)!,
     {
       id: 'lab-' + key,
-      number: v === 'postal' ? '2874' : 'Hannover 05106',
+      number:
+        v === 'bay06'
+          ? bayBaggage.number
+          : v === 'postal'
+            ? '2874'
+            : 'Hannover 05106',
       owner: 'Grafikvorschau',
     },
   );
+  return vehicle;
 }
 export function pw4Defaults(): LabAsset[] {
   return ['gangway', 'plain']

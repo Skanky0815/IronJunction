@@ -2,9 +2,9 @@ import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { axleHousing } from './express-coach-bogie-frame';
 
-const iron = 0x50534f;
-const edge = 0x676963;
-const shadow = 0x2b302e;
+const iron = 0x191b1c;
+const edge = 0x282a2b;
+const shadow = 0x0d0e0f;
 const ends = [-1, 1];
 export function bayBogieFrame(side: number, base: number) {
   const y = side * 1.04,
@@ -15,7 +15,10 @@ export function bayBogieFrame(side: number, base: number) {
     box(-axle - 0.28, y - 0.071, 0.262, base + 0.56, 0.142, 0.094, iron),
     box(-axle - 0.26, y - 0.085, 0.257, base + 0.52, 0.17, 0.03, edge),
     ...ends.flatMap((s) => [
-      ...axleHousing(s * axle, y, side),
+      ...axleHousing(s * axle, y, side).map((shape) => ({
+        ...shape,
+        color: shape.kind === 'tube' ? edge : iron,
+      })),
       ...spring(s * axle, y, side),
       ...hanger(s * (axle + 0.365), y),
       tube(

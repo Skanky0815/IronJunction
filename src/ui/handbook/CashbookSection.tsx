@@ -77,7 +77,8 @@ function PurchaseCatalogNote() {
       Preis, Unterhalt und Kaufknopf. Ein Wappen filtert das Angebot und legt
       die Verwaltung für den Kauf fest. Der gewählte Reiter bleibt offen, auch
       wenn die Verwaltung dort keine Bauart anbietet. Unter <b>Alle</b> siehst
-      du alle Verwaltungen. Die S 3/6 findest du unter dem bayerischen Wappen.
+      du alle Verwaltungen. Unter dem bayerischen Wappen findest du die S 3/6
+      und die Schnellzugwagen AB4ü Bay 01 und 08, C4ü Bay 11 und Pw4ü Bay 06.
       Bei Verbandswagen und den Bahnpostwagen Post, Post4ü und PwPost kannst du
       die Verwaltung wählen. Für Postaufträge fasst der PwPost bis zu 3 t, der
       Post 5 t und der Post4ü 6 t. Ist der Kauf gesperrt, steht der Grund

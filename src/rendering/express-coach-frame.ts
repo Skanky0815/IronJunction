@@ -3,7 +3,7 @@ import { expressEndProgress } from './express-coach-roof-profile';
 import { box, tube } from './platform-primitives';
 import { point } from './modular/assembly';
 import { EXPRESS as E, expressPart } from './express-coach-spec';
-export function expressFrame() {
+export function expressFrame(endSteps = true, singleTank = false) {
   return [
     floor(),
     expressPart(
@@ -14,11 +14,11 @@ export function expressFrame() {
         ...truss(side),
       ]),
     ),
-    gasTanks(),
+    gasTanks(singleTank),
     ...[-1, 1].map((end) =>
       expressPart(
         `buffer-beam:${end}`,
-        profileEndFittings(end, E.entranceHalfWidth + 0.14),
+        profileEndFittings(end, E.entranceHalfWidth + 0.14, endSteps),
         point(end * E.frameEnd),
       ),
     ),
@@ -63,11 +63,16 @@ function truss(side: number) {
   ];
 }
 
-function gasTanks() {
+function gasTanks(single: boolean) {
   return expressPart(
     'gas-tanks',
-    [-0.5, 0.5].map((y) =>
-      tube(point(-3, y, 0.72), point(3, y, 0.72), 0.23, E.black),
+    (single ? [0] : [-0.5, 0.5]).map((y) =>
+      tube(
+        point(-3, y, 0.72),
+        point(3, y, 0.72),
+        single ? 0.32 : 0.23,
+        E.black,
+      ),
     ),
   );
 }

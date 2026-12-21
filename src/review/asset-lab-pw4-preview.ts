@@ -40,7 +40,11 @@ function pw4States(load: string): PreviewSpec['states'] {
 export function pw4PreviewMotion(a: LabAsset, state: LabState): Pw4Motion {
   const p = objectPreview(state, a),
     open = definition(a.kind).object!.variant.endsWith(':open');
-  if (p.value === 'halt') return { door: Number(open), side: 0, loaded: open };
+  if (
+    p.value === 'halt' ||
+    (a.kind.startsWith('pw4:bay06:') && p.elapsed === null)
+  )
+    return { door: Number(open), side: 0, loaded: open };
   const t = Math.max(0, Math.min(1, (p.elapsed ?? 3) / 3)),
     ease = t * t * (3 - 2 * t);
   return {

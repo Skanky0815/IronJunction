@@ -1,3 +1,4 @@
+import { bayStep, hasBayEntrance } from '../shared/bay-coach-step';
 import { cabStairStand } from '../shared/wagon-stairs';
 import { staffCall } from './level-voices';
 import { baggageStep } from '../shared/baggage-steps';
@@ -65,6 +66,7 @@ export function offsets(s: GameState, ids: string[]) {
 }
 
 function wagonSlot(v: Vehicle, end: 1 | -1) {
+  if (hasBayEntrance(v.model)) return bayStep(v.length, end);
   const key = wagonClass(v.model)?.key;
   if (
     end > 0 &&

@@ -78,5 +78,12 @@ export const WAGON_TYPES: WagonType[] = [
   marked(coaches('pwpost', 'PwPost', ['pwpost'], 'T 11', ['Post'])),
   coaches('cc', 'CC, ABC4 und AB4', ['cc', 'abc4', 'ab4'], 'P 8'),
   marked(coaches('d-zug', 'D-Zugwagen', ['ab4u', 'b4u', 'bc4u', 'c4u'], 'P 8')),
+  coaches(
+    'bay-schnellzug',
+    'Bayerische Schnellzugwagen',
+    ['bay01', 'bay08', 'bay11'],
+    'P 8',
+  ),
+  coaches('bay-gepaeck', 'Pw4ü Bay 06', ['bay06'], 'P 8', ['Gepäck']),
   coaches('pw4', 'Pw4ü und Pw4', ['pw4u', 'pw4'], 'P 8', ['Gepäck']),
 ];

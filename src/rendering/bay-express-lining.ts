@@ -6,7 +6,7 @@ const stroke = 0.019;
 const black = 0x101112;
 const white = 0xfafaf5;
 const inset = 0.065;
-function outline(
+export function outline(
   y: number,
   left: number,
   right: number,
@@ -70,7 +70,7 @@ export function bayDoorLines(end: number, side: number) {
 
 function lowerPanel(y: number, left: number, right: number, sill: number) {
   const bottom = 1.4,
-    top = sill - 0.122,
+    top = sill - 0.08,
     r = 0.085;
   const corners = [
     [left + inset + r, bottom + r, Math.PI],
@@ -82,8 +82,8 @@ function lowerPanel(y: number, left: number, right: number, sill: number) {
   const frame = [
     point(left, y, 1.37),
     point(right, y, 1.37),
-    point(right, y, sill - 0.042),
-    point(left, y, sill - 0.042),
+    point(right, y, sill),
+    point(left, y, sill),
   ];
   const surround = path.map(([edge], i) => [frame[Math.floor(i / 3)], edge]);
   return [...segments(surround, y, false, black), ...segments(path, y, false)];
@@ -97,16 +97,8 @@ export function bayPanelLines(
   top: number,
 ) {
   const face = y + Math.sign(y) * 0.014;
-  const z = sill - 0.042;
-  const link = (a: number, b: number) => {
-    const corners = [
-      point(a, face, z),
-      point(b, face, z),
-      point(b, face, z + stroke),
-      point(a, face, z + stroke),
-    ];
-    return surface(face > 0 ? corners.toReversed() : corners, white);
-  };
+  const z = sill + 0.022;
+  const link = windowLink(face, z);
   return panes.flatMap(({ x, width }, i) => {
     const left = i ? (panes[i - 1].x + x) / 2 : -end;
     const right = i + 1 < panes.length ? (panes[i + 1].x + x) / 2 : end;
@@ -118,4 +110,16 @@ export function bayPanelLines(
       link(x + span, right),
     ];
   });
+}
+
+function windowLink(face: number, z: number) {
+  return (a: number, b: number) => {
+    const corners = [
+      point(a, face, z),
+      point(b, face, z),
+      point(b, face, z + stroke),
+      point(a, face, z + stroke),
+    ];
+    return surface(face > 0 ? corners.toReversed() : corners, white);
+  };
 }

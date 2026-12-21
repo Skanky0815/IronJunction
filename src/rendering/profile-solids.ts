@@ -44,8 +44,12 @@ export function profileRibbon(
   });
 }
 
-export function profileEndFittings(end: number, halfWidth: number) {
-  return endFittings(end, false, true, { x: -0.08, y: halfWidth - 0.18 }).map(
+export function profileEndFittings(
+  end: number,
+  halfWidth: number,
+  steps = true,
+) {
+  return endFittings(end, false, steps, { x: -0.08, y: halfWidth - 0.18 }).map(
     (s, i) =>
       i === 0 && s.kind === 'box'
         ? {

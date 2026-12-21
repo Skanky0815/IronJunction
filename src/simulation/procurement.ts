@@ -1,3 +1,4 @@
+import { bayCars } from '../shared/bay-coach-step';
 import { workVariant } from '../shared/work-wagon-variants';
 import { deliveryRoute, deliveryReason } from './delivery-route';
 import type { Railway } from '../shared/railways';
@@ -48,6 +49,7 @@ const PERSON_OFFERS = [
   'cc',
   'abc4',
   'ab4',
+  ...Object.keys(bayCars),
   'ab4u',
   'b4u',
   'bc4u',

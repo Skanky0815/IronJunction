@@ -73,15 +73,21 @@ function bayLettering(
   const legends = wagonLegends(car, angle, flat, plate);
   const { half, centers, number } = bavarianCoaches[v];
   const labels: [string, number, number, number][] = [
-    [number, centers[3], 1.73, 0.17],
-    ['I', centers[1], 1.75, 0.28],
-    ['II', centers[7], 1.75, 0.28],
+    [
+      number,
+      plate.x,
+      plate.z - plate.height / 2 - 0.09,
+      v === 'bay11' ? 0.115 : 0.14,
+    ],
+    [v === 'bay11' ? 'III' : 'I', centers[1], 1.75, 0.28],
+    [v === 'bay11' ? 'III' : 'II', centers[centers.length - 2], 1.75, 0.28],
   ];
   for (const side of [-1, 1])
     for (const [text, x, z, h] of labels) {
+      const at = side < 0 && text === number ? plate.reverseX : x;
       legends.add(
         { text, fill: 0xe6ca86, align: 'center', anchor: [0.5, 0.5] },
-        wallSpec(point(x, side * (half + 0.024), z), angle, side, h / 32),
+        wallSpec(point(at, side * (half + 0.024), z), angle, side, h / 32),
       );
     }
   legends.mount();

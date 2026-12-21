@@ -1,3 +1,4 @@
+import { bayBaggage } from '../shared/bay-baggage';
 import { CLOSED_CARGO_DOORS, type CargoDoors } from '../simulation/cargo-doors';
 import { Graphics } from './scene';
 import { pw4WheelLayers, pw4IsAxle } from './pw4-wheels';
@@ -6,7 +7,7 @@ import { coachPlatformDoors } from './compartment-coach-platform';
 import type { WheelPhases } from './wheel-motion';
 import { pw4GameGangways } from './pw4-game-gangways';
 import { expressTrackGangways } from './express-coach-track';
-import { pw4VehicleVariant } from './pw4-vehicle';
+import { pw4Pivot, pw4VehicleVariant } from './pw4-vehicle';
 import { ModelLayer } from './model-layer';
 import type { Container } from './scene';
 import type { GameState, Vehicle } from '../shared/types';
@@ -85,15 +86,17 @@ function build(
     ),
   );
   const gangways = pw4GameGangways(v, materials);
-  object.addChild(...bogies, gangways.layer, selection(0));
+  const length = v === 'bay06' ? bayBaggage.length : PW4.length;
+  object.addChild(...bogies, gangways.layer, selection(0, length));
   return { object, bogies, gangways, wheels, pose };
 }
 function placeBogies(
   bogies: ModelLayer[],
   pose: ReturnType<typeof bogieTrackPose>,
+  center: number,
 ) {
   for (const [i, p] of [pose.rear, pose.front].entries()) {
-    const pivot = (i ? 1 : -1) * PW4.bogie;
+    const pivot = (i ? 1 : -1) * center;
     for (const layer of [bogies[i], ...bogies[i].children])
       if (layer instanceof ModelLayer) gpuModelOf(layer)?.place(0, 0, p.angle);
     bogies[i].position.set(
@@ -102,8 +105,8 @@ function placeBogies(
     );
   }
 }
-function selection(angle: number) {
-  const b = coachVehicleBounds(angle, PW4.length, 4.2);
+function selection(angle: number, length: number) {
+  const b = coachVehicleBounds(angle, length, 4.2);
   return new Graphics({ label: 'pw4-selection' })
     .roundRect(
       b.left - 0.1,
@@ -145,17 +148,20 @@ function place(
   s: GameState,
 ) {
   const variant = pw4VehicleVariant(v)!;
-  const pose = bogieTrackPose(s, v, PW4.bogie);
+  const pose = bogieTrackPose(s, v, pw4Pivot(v));
   const car = pool.take(v.id, `pw4:${variant}`, () => {
     const entry = build(variant, materials, v.load > 0, pose);
     entries.set(v.id, entry);
     return entry.object;
   });
   car.position.set(pose.x, pose.y);
-  turnObject(car, pose.angle, { label: 'pw4-selection', draw: selection });
+  turnObject(car, pose.angle, {
+    label: 'pw4-selection',
+    draw: (angle) => selection(angle, v.length),
+  });
   const entry = entries.get(v.id)!;
   entry.pose = pose;
-  placeBogies(entry.bogies, pose);
+  placeBogies(entry.bogies, pose, pw4Pivot(v));
   animate(entry, v, s, wheels);
   entry.gangways.update(expressTrackGangways(s, v), pose.angle);
   car.getChildByLabel('pw4-selection')!.visible = selected;

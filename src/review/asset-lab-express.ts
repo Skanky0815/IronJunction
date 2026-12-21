@@ -20,17 +20,18 @@ export const expressSetup = () =>
     new URLSearchParams(location.search).get('setup') === 'express');
 export function expressCatalogue(): Record<string, Definition> {
   return Object.fromEntries(
-    (['c4u', 'bc4u', 'ab4u', 'b4u', 'bay01', 'bay08'] as const).flatMap(
-      (variant) =>
-        expressViews().map((view) => [
-          `express:${variant}:${view}`,
-          {
-            label: `${expressVariantLabel(variant)} · ${view}`,
-            prefix: 'DZ',
-            category: 'vehicle',
-            object: { type: 'expressCoach', variant: variant + ':' + view },
-          },
-        ]),
+    (
+      ['c4u', 'bc4u', 'ab4u', 'b4u', 'bay01', 'bay08', 'bay11'] as const
+    ).flatMap((variant) =>
+      expressViews().map((view) => [
+        `express:${variant}:${view}`,
+        {
+          label: `${expressVariantLabel(variant)} · ${view}`,
+          prefix: 'DZ',
+          category: 'vehicle',
+          object: { type: 'expressCoach', variant: variant + ':' + view },
+        },
+      ]),
     ),
   );
 }
@@ -173,7 +174,7 @@ export function expressZoom() {
   if (baySetup())
     return Math.min(
       (host.clientWidth - 60) / 45,
-      (host.clientHeight - 70) / 21,
+      (host.clientHeight - 70) / 40,
     );
   return Math.min((host.clientWidth - 60) / 48, (host.clientHeight - 70) / 73);
 }
@@ -198,7 +199,7 @@ function animate(view: LabView, asset: LabAsset, state: LabState) {
 }
 export function expressKey() {
   return baySetup()
-    ? 'ironjunction.assetLab.bay-ab.v3'
+    ? 'ironjunction.assetLab.bay-ab.v7'
     : 'ironjunction.assetLab.express.v1';
 }
 

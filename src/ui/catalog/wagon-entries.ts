@@ -21,8 +21,10 @@ function gameUse(c: WagonClass) {
   if (c.pattern === 'A8') return 'Beschaffbar · keine Viehtransporte im Spiel';
   if (c.key === 'kessel') return 'Durchgangsgüterzug · Petroleum oder Spiritus';
   if (c.key === 'pw4u') return 'D-Zug · beschaffbar';
-  if (c.key === 'pw4') return 'Beschaffbar · ohne eigenen Gepäckdienst';
-  if (['b4u', 'bc4u', 'c4u'].includes(c.key)) return 'Beschaffbar';
+  if (c.key === 'pw4' || c.key === 'bay06')
+    return 'Beschaffbar · ohne eigenen Gepäckdienst';
+  if (['b4u', 'bc4u', 'c4u', 'bay01', 'bay08', 'bay11'].includes(c.key))
+    return 'Beschaffbar';
   if (c.key === 'ab4u') return 'Schnellzugdienst · beschaffbar';
   if (c.key === 'pwg')
     return 'Beschaffbar · Zugbegleitung für Übergaben, Durchgangs- und Militärsonderzüge';

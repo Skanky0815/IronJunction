@@ -1,4 +1,5 @@
-import { expressTrackPose } from './express-coach-track';
+import { isPw4Vehicle } from './pw4-vehicle';
+import { gangwayTrackPose } from './express-coach-track';
 import { isBeerWagon, beerTrackPose } from './beer-wagon-vehicle';
 import { isShortWagon, shortTrackPose } from './short-wagon';
 import { isNm, nmTrackPose } from './nm-vehicle';
@@ -14,7 +15,6 @@ import { isFlatWagonVehicle } from './flat-wagon-vehicle';
 import { flatWagonTrackPose } from './flat-wagon-track-pose';
 import { isHrmzVehicle } from './hrmz-vehicle';
 import { hrmzEndPose } from './hrmz-track-pair';
-import { bogieTrackPose } from './cc-track-pose';
 import { isExpressVehicle } from './express-coach-vehicle';
 import { isCcVehicle } from './cc-vehicle';
 import { ccTrackPose } from './cc-track-pose';
@@ -102,6 +102,7 @@ function tailPose(
   if (isFlatWagonVehicle(v)) return { ...base, ...flatWagonTrackPose(s, v) };
   if (isHrmzVehicle(v))
     return { ...base, ...hrmzEndPose(s, v, -v.facing as 1 | -1) };
-  if (isExpressVehicle(v)) return { ...base, ...expressTrackPose(s, v) };
+  if (isExpressVehicle(v) || isPw4Vehicle(v))
+    return { ...base, ...gangwayTrackPose(s, v) };
   return isCcVehicle(v) ? { ...base, ...ccTrackPose(s, v) } : base;
 }

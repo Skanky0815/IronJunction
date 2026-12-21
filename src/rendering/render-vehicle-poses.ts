@@ -1,4 +1,4 @@
-import { expressTrackPose } from './express-coach-track';
+import { gangwayTrackPose } from './express-coach-track';
 import { isBeerWagon, beerTrackPose } from './beer-wagon-vehicle';
 import { isPostVehicle } from './pwpost-vehicle';
 import { POST } from './post-model';
@@ -15,7 +15,7 @@ import { isFischwagen, fischwagenTrackPose } from './fischwagen-vehicle';
 import { isPfwVehicle, pfwTrackPose } from './pfw-vehicle';
 import { isSsmlVehicle, ssmlTrackPose } from './ssml-vehicle';
 import { isPw4Vehicle } from './pw4-vehicle';
-import { PW4 } from './pw4-spec';
+
 import { bogieTrackPose } from './cc-track-pose';
 import { isExpressVehicle } from './express-coach-vehicle';
 import type { GameState } from '../shared/types';
@@ -67,15 +67,9 @@ function otherVehiclePose(
         ? { ...p, ...pfwTrackPose(s, s.vehicles[p.id]) }
         : isSsmlVehicle(s.vehicles[p.id])
           ? { ...p, ...ssmlTrackPose(s, s.vehicles[p.id]) }
-          : isPw4Vehicle(s.vehicles[p.id])
-            ? { ...p, ...bogieTrackPose(s, s.vehicles[p.id], PW4.bogie) }
-            : isCcVehicle(s.vehicles[p.id]) ||
-                isExpressVehicle(s.vehicles[p.id])
-              ? {
-                  ...p,
-                  ...(isExpressVehicle(s.vehicles[p.id])
-                    ? expressTrackPose(s, s.vehicles[p.id])
-                    : ccTrackPose(s, s.vehicles[p.id])),
-                }
+          : isPw4Vehicle(s.vehicles[p.id]) || isExpressVehicle(s.vehicles[p.id])
+            ? { ...p, ...gangwayTrackPose(s, s.vehicles[p.id]) }
+            : isCcVehicle(s.vehicles[p.id])
+              ? { ...p, ...ccTrackPose(s, s.vehicles[p.id]) }
               : p;
 }

@@ -1,3 +1,4 @@
+import { isBayCoach } from '../shared/bay-express';
 import { workVariant } from '../shared/work-wagon-variants';
 import { addShortVariants } from './asset-lab-short-setup';
 import {
@@ -97,7 +98,7 @@ function addKesselVariants(result: Record<string, Definition>) {
 function wagonObject(key: string, cab: boolean): Pick<Definition, 'object'> {
   if (['ab3', 'b3', 'bc3', 'c3', 'd3'].includes(key))
     return { object: { type: 'coach', variant: key } };
-  if (['ab4u', 'b4u', 'bc4u', 'c4u'].includes(key))
+  if (isBayCoach(key) || ['ab4u', 'b4u', 'bc4u', 'c4u'].includes(key))
     return { object: { type: 'expressCoach', variant: key + ':model' } };
   if (['cc', 'abc4', 'ab4'].includes(key))
     return {
@@ -122,6 +123,8 @@ function wagonObject(key: string, cab: boolean): Pick<Definition, 'object'> {
 }
 
 function simpleWagonObject(key: string): Pick<Definition, 'object'> {
+  if (key === 'bay06')
+    return { object: { type: 'pw4', variant: 'bay06:model' } };
   if (
     key === 'nm' ||
     key === 'ot' ||

@@ -50,6 +50,7 @@ export const expressVariantLabel = (variant: ExpressModel) =>
   ({
     bay01: bavarianCoaches.bay01.model,
     bay08: bavarianCoaches.bay08.model,
+    bay11: bavarianCoaches.bay11.model,
     c4u: 'C4ü · III. Klasse',
     bc4u: 'BC4ü · II./III. Klasse',
     ab4u: 'AB4ü · I./II. Klasse',

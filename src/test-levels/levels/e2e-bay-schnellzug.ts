@@ -1,38 +1,39 @@
-import { bavarianCoaches, type BayVariant } from '../../shared/bay-express';
-import type { Vehicle } from '../../shared/types';
+import { bayCars } from '../../shared/bay-coach-step';
+import { wagonVehicle } from '../../simulation/wagon-vehicles';
+import { wagonClasses } from '../../simulation/wagon-classes';
 import { levelState, type TestLevel } from '../kit';
 import { level as s36 } from './e2e-s36-schnellzug';
 
-function coach(
-  template: Vehicle,
-  key: BayVariant,
-  facing: Vehicle['facing'],
-): Vehicle {
-  const { model, length, number } = bavarianCoaches[key];
-  return {
-    ...template,
+function coach(key: keyof typeof bayCars, facing: 1 | -1) {
+  const spec = wagonClasses.find((c) => c.key === key)!;
+  const car = wagonVehicle(spec, {
     id: key,
-    number: 'AB4ü ' + number,
-    model,
-    length,
-    administration: 'bayern',
+    number: spec.mark + ' ' + bayCars[key].number,
+    owner: 'K.Bay.Sts.B.',
+  });
+  const load = key === 'bay06' ? 2 : 3;
+  return {
+    ...car,
     facing,
+    load,
+    capacity: Math.max(car.capacity, load),
+    cargo: key === 'bay06' ? 'Gepäck' : 'Reisende',
+    destination: 'Durchfahrt',
   };
 }
 
 function build() {
   const base = s36.build();
   const train = base.consists[0];
-  const stock = train.vehicleIds.map((id) => base.vehicles[id]);
-  const template = stock.find((v) => v.model.startsWith('AB4ü'))!;
   const vehicles = [
-    stock[0],
-    stock[1],
-    coach(template, 'bay01', 1),
-    coach(template, 'bay08', -1),
+    base.vehicles[train.vehicleIds[0]],
+    coach('bay06', -1),
+    coach('bay01', 1),
+    coach('bay08', -1),
+    coach('bay11', 1),
   ];
   const state = levelState(base.network, vehicles, [
-    { ...train, head: 218, vehicleIds: vehicles.map((v) => v.id) },
+    { ...train, head: 227, vehicleIds: vehicles.map((v) => v.id) },
   ]);
   state.paused = true;
   return state;
@@ -40,6 +41,9 @@ function build() {
 
 export const level: TestLevel = {
   id: 'e2e-bay-schnellzug',
-  title: { name: 'Testebene', kind: 'S 3/6 · AB4ü Bay 01 und Bay 08' },
+  title: {
+    name: 'Testebene',
+    kind: 'S 3/6 · Pw4ü Bay 06 · AB4ü Bay 01 / 08 · C4ü Bay 11',
+  },
   build,
 };

@@ -1,3 +1,5 @@
+import { bayWagons } from './wagon-classes-bay';
+import { bayCars } from '../shared/bay-coach-step';
 import { beerClass, esslingenClass } from './beer-class';
 import { workVariant } from '../shared/work-wagon-variants';
 import { railwayIds, type Railway } from '../shared/railways';
@@ -79,15 +81,18 @@ function withSpeed(c: WagonDraft): WagonClass {
     workVariant(c.key) ||
     /^A(?:[1-9]|10|11)$/.test(c.pattern ?? '')
       ? railwayIds
-      : c.key === 'fischwagen'
-        ? ['sachsen']
-        : ['preussen'];
+      : Object.hasOwn(bayCars, c.key)
+        ? ['bayern']
+        : c.key === 'fischwagen'
+          ? ['sachsen']
+          : ['preussen'];
   return { ...c, maxSpeed, assumed, suppliers };
 }
 
 export const wagonClasses: WagonClass[] = [
   ...goodsWagons,
   ...passengerWagons,
+  ...bayWagons,
 ].map(withSpeed);
 
 export const cargoWagonClasses = [

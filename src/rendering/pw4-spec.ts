@@ -18,7 +18,7 @@ export const PW4 = {
   glass: 0x9caeac,
   doorTravel: 1.65,
 };
-export type Pw4Variant = 'gangway' | 'plain' | 'postal';
+export type Pw4Variant = 'gangway' | 'plain' | 'postal' | 'bay06';
 export const pw4Part = (
   id: string,
   shapes: Part['shapes'],

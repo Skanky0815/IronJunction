@@ -91,6 +91,6 @@ function spokes(side: number) {
     const a = (i * Math.PI) / 6;
     const rim = (s: number) =>
       point(s * 0.44 * Math.cos(a), side * 0.75, 0.5 + s * 0.44 * Math.sin(a));
-    return tube(rim(-1), rim(1), 0.027, 0x414840);
+    return tube(rim(-1), rim(1), 0.027, 0xe0e1dc);
   });
 }

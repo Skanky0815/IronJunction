@@ -18,6 +18,7 @@ import { point, transform } from '../../src/rendering/modular/assembly';
 for (const [key, pivot, base, length] of [
   ['bay01', 6, 2.5, 18.79],
   ['bay08', 6.6, 3.5, 19.725],
+  ['bay11', 6.25, 3.5, 19.125],
 ] as const) {
   it(
     key + ' places the two bogies and their axles at the drawing dimensions',
@@ -44,7 +45,7 @@ for (const [key, pivot, base, length] of [
         }
       }
       const seats = expressSeatSlots(key);
-      expect(seats).toHaveLength(28);
+      expect(seats).toHaveLength(key === 'bay11' ? 64 : 28);
       for (const seat of seats) {
         expect(anchors[seat.id]).toEqual(seat.position);
         expect(seat.position.y).toBeGreaterThan(-0.54);

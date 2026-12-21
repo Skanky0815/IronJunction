@@ -44,6 +44,9 @@ function fittings(variant: ExpressModel) {
 }
 function interior(variant: ExpressModel): PlacedPart[] {
   if (isBayCoach(variant)) return expressPassengerParts(variant, 12);
+  return compartmentInterior(variant);
+}
+function compartmentInterior(variant: ExpressModel): PlacedPart[] {
   return expressSeatSlots(variant)
     .filter((_, i) => i % 12 >= 2 && i % 12 <= 3)
     .flatMap((seat, i) => [

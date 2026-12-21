@@ -1,3 +1,4 @@
+import { bayStep } from '../shared/bay-coach-step';
 import {
   bavarianCoaches,
   isBayCoach,
@@ -12,15 +13,17 @@ export function expressAnchors(variant: ExpressModel) {
     ...[-1, 1].flatMap((end) =>
       endAnchors(end).map(([id, p]) => [
         id,
-        id.startsWith('bogie:')
-          ? { ...p, x: end * expressPivot(variant) }
-          : { ...p, x: expressModelX(variant, p.x) },
+        isBayCoach(variant) && id.startsWith('shunter:')
+          ? bayStep(bavarianCoaches[variant].length, end)
+          : id.startsWith('bogie:')
+            ? { ...p, x: end * expressPivot(variant) }
+            : { ...p, x: expressModelX(variant, p.x) },
       ]),
     ),
     ...expressSeatSlots(variant).map((s) => [s.id, s.position]),
   ]);
 }
-function endAnchors(end: number): [string, ReturnType<typeof point>][] {
+export function endAnchors(end: number): [string, ReturnType<typeof point>][] {
   const stepY = E.entranceHalfWidth + E.bottomStep.offset + 0.09;
   const stepZ = E.bottomStep.z + E.bottomStep.thickness;
   return [
@@ -65,19 +68,21 @@ export function expressSeatSlots(variant: ExpressModel) {
 
 export function bayCompartments(variant: BayVariant) {
   const row = bavarianCoaches[variant].centers.slice(1, -1);
+  const pitch = variant === 'bay11' ? 1.6 : 1.85;
   return row.map((x, i) => ({
-    start: (x + (row[i - 1] ?? x - 1.85)) / 2,
-    end: (x + (row[i + 1] ?? x + 1.85)) / 2,
+    start: (x + (row[i - 1] ?? x - pitch)) / 2,
+    end: (x + (row[i + 1] ?? x + pitch)) / 2,
   }));
 }
 function baySeats(variant: BayVariant) {
+  const rows = variant === 'bay11' ? [-3, -1, 1, 3] : [-1, 1];
   return bayCompartments(variant).flatMap(({ start, end }, compartment) =>
     [-1, 1].flatMap((bench) =>
-      [-1, 1].map((row) => ({
+      rows.map((row) => ({
         id: 'seat:' + compartment + ':' + bench + ':' + row,
         position: point(
           bench < 0 ? start + 0.32 : end - 0.34,
-          0.37 + row * 0.53,
+          variant === 'bay11' ? 0.4 + row * 0.24 : 0.37 + row * 0.53,
           1.75,
         ),
         angle: bench > 0 ? Math.PI : 0,

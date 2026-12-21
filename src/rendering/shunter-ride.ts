@@ -1,3 +1,4 @@
+import { bayBaggage } from '../shared/bay-baggage';
 import { baggageStep, type BaggageRide } from '../shared/baggage-steps';
 import type { Vehicle } from '../shared/types';
 import { vehicleKind } from './vehicle-kinds';
@@ -21,6 +22,7 @@ export type Ride =
 
 export function rideStyle(v: Vehicle, end: 1 | -1): Ride {
   if (v.kind === 'locomotive') return locoRide(v.model, end);
+  if (v.model === bayBaggage.model) return 'door-ladder';
   const kind = vehicleKind(v);
   const entry = baggageStep(kind ?? undefined, end);
   if (entry) return entry.style;

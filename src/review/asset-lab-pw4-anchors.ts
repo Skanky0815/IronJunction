@@ -1,3 +1,4 @@
+import { bayBaggageAnchors } from '../rendering/bay-baggage';
 import { Container, Graphics, Text } from '../rendering/scene';
 import { postalAnchors } from '../rendering/post4-model';
 import { pw4Anchors } from '../rendering/pw4-anchors';
@@ -18,16 +19,14 @@ export function drawPw4Anchors(view: LabView, a: LabAsset, state: LabState) {
         : side
           ? 0
           : a.angle;
-  for (const [id, p] of Object.entries(
-    a.kind.startsWith('pw4:postal:') ? postalAnchors() : pw4Anchors(),
-  )) {
+  for (const [id, p] of Object.entries(anchors(a))) {
     const q = projectWagonAnchor(p, 0, a, side, angle);
     if (side && p.y * Math.cos(angle) < 0) continue;
     const color = id.startsWith('shunter') ? 0x438967 : 0xb88938;
     layer.addChild(
       new Graphics().circle(q.x, q.y, 0.065).stroke({ color, width: 0.025 }),
     );
-    if (/^(coupling|shunter|tail:round)/.test(id))
+    if (/^(coupling|shunter|loading|tail:round)/.test(id))
       anchorLabel(layer, id, q, color);
   }
   layer.position.set(a.x, a.y);
@@ -50,4 +49,12 @@ function anchorLabel(
     q.y - (id.startsWith('couplingTrigger') ? 0.05 : 0.3),
   );
   layer.addChild(label);
+}
+
+function anchors(a: LabAsset) {
+  return a.kind.startsWith('pw4:bay06:')
+    ? bayBaggageAnchors()
+    : a.kind.startsWith('pw4:postal:')
+      ? postalAnchors()
+      : pw4Anchors();
 }

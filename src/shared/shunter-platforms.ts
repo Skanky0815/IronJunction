@@ -1,3 +1,4 @@
+import { bayCars } from './bay-coach-step';
 import { S36 } from './s36-geometry';
 import { T18 } from './t18-geometry';
 import { S1 } from './s1-geometry';
@@ -41,6 +42,7 @@ export const SHUNTER_PLATFORMS = new Set([
   'cc',
   'abc4',
   'ab4',
+  ...Object.keys(bayCars),
   'ab4u',
   'b4u',
   'bc4u',

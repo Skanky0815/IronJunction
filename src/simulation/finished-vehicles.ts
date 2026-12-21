@@ -1,3 +1,4 @@
+import { bayCars } from '../shared/bay-coach-step';
 import { workVariants } from '../shared/work-wagon-variants';
 const LOCOMOTIVES = new Set([
   't3',
@@ -53,6 +54,7 @@ const WAGONS = new Set([
   'cc',
   'abc4',
   'ab4',
+  ...Object.keys(bayCars),
   'ab4u',
   'b4u',
   'bc4u',

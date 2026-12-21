@@ -7,7 +7,7 @@ export function expressDoorDrives(door: number, doorSide: number) {
     [-1, 1].flatMap((end) =>
       [-1, 1].map((side) => [
         `entry:${end}:${side}`,
-        side === doorSide ? -end * side * angle : 0,
+        doorSide === 0 || side === doorSide ? -end * side * angle : 0,
       ]),
     ),
   );

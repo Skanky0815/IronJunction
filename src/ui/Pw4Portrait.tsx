@@ -1,3 +1,6 @@
+import type { Pw4Variant } from '../rendering/pw4-spec';
+import { baggagePlate } from '../rendering/bay-baggage';
+import { bayBaggage } from '../shared/bay-baggage';
 import { post4Plates, post4Text } from '../rendering/post4-drawing';
 import { pw4Doors } from '../rendering/pw4-spec';
 import { coachPlates } from '../rendering/coach-plates';
@@ -24,7 +27,7 @@ export function Pw4Portrait({
       ref={host}
       className="vehicle-side-image"
       role="img"
-      aria-label={`Seitenansicht: ${variant === 'postal' ? 'Post4ü · Halle 2874 mit' : variant === 'gangway' ? 'Pw4ü mit' : 'Pw4 ohne'} Faltenbalg`}
+      aria-label={`Seitenansicht: ${variant === 'bay06' ? 'Pw4ü Bay 06 mit' : variant === 'postal' ? 'Post4ü · Halle 2874 mit' : variant === 'gangway' ? 'Pw4ü mit' : 'Pw4 ohne'} Faltenbalg`}
     >
       {failed ? 'Seitenansicht konnte nicht geladen werden.' : null}
     </div>
@@ -33,24 +36,28 @@ export function Pw4Portrait({
 
 function mount(
   host: HTMLElement,
-  variant: 'gangway' | 'plain' | 'postal',
+  variant: Pw4Variant,
   load: number,
   failed: () => void,
 ) {
   return mountWagonPortrait(
     host,
     placedPw4(variant, 0, 0, load > 0),
-    variant === 'postal'
-      ? [...post4Plates, ...post4Text]
-      : [
-          ...pw4Doors.map(coachPlates.pw4),
-          [
-            variant === 'gangway' ? 'Hannover 05106 Pü' : 'Hannover 05798 Pw4',
-            4.15,
-            2.55,
+    variant === 'bay06'
+      ? [baggagePlate, [bayBaggage.number, baggagePlate.x, 1.8]]
+      : variant === 'postal'
+        ? [...post4Plates, ...post4Text]
+        : [
+            ...pw4Doors.map(coachPlates.pw4),
+            [
+              variant === 'gangway'
+                ? 'Hannover 05106 Pü'
+                : 'Hannover 05798 Pw4',
+              4.15,
+              2.55,
+            ],
           ],
-        ],
     failed,
-    EXPRESS.length,
+    variant === 'bay06' ? bayBaggage.length : EXPRESS.length,
   );
 }

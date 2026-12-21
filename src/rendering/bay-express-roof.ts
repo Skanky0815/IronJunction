@@ -1,15 +1,16 @@
+import { thirdClassRoof } from './bay-third-class';
 import { point as p } from './modular/assembly';
 import { surface, tube } from './platform-primitives';
-import type { BayVariant } from '../shared/bay-express';
+import { bavarianCoaches, type BayVariant } from '../shared/bay-express';
 const black = 0x303733;
 const roof = 0x393a39;
-function profile(x: number, half: number, edge: number) {
+function roofProfile(crown: number, x: number, half: number, edge: number) {
   return Array.from({ length: 17 }, (_, i) => {
     const a = ((i - 8) * Math.PI) / 16;
-    return p(x, half * Math.sin(a), edge + (3.96 - edge) * Math.cos(a));
+    return p(x, half * Math.sin(a), edge + (crown - edge) * Math.cos(a));
   });
 }
-type Profile = ReturnType<typeof profile>;
+type Profile = ReturnType<typeof roofProfile>;
 function sheet(a: Profile, b: Profile) {
   if (a[0].x > b[0].x) return sheet(b, a);
   return a
@@ -28,38 +29,32 @@ function cap(row: Profile, green: number) {
     );
 }
 export function bayRoof(
-  v: BayVariant,
+  v: BayVariant | 'bay06',
   end: number,
   half: number,
   green: number,
 ) {
+  const baggage = v === 'bay06';
+  const profile = (x: number, w: number, h: number) =>
+    roofProfile(baggage ? 3.69 : v === 'bay11' ? 3.86 : 3.96, x, w, h);
   const rows = [-1, 1].map((s) => profile(s * end, half + 0.065, 3.42));
   return [
     ...sheet(rows[0], rows[1]),
     ...[0, 16].map((j) => tube(rows[0][j], rows[1][j], 0.035, black)),
     ...[-1, 1].flatMap((s, i) => {
-      const shoulder = profile(s * (end + 0.34), 1.04, 3.46);
-      const face = profile(s * (end + 1.04), 1.04, 3.54);
-      const lip = profile(s * (end + 1.15), 1.04, 3.54);
-      return [
-        ...sheet(rows[i], shoulder),
-        ...sheet(shoulder, face),
-        ...sheet(face, lip),
-        ...cap(face, green),
-        ...[0, 16].flatMap((j) => [
-          tube(rows[i][j], shoulder[j], 0.03, black),
-          tube(shoulder[j], lip[j], 0.03, black),
-        ]),
-      ];
+      return roofEnd(s, profile, end, rows[i], green);
     }),
-    ...lamps(v, end),
-  ];
+    ...(v === 'bay06' ? [] : lamps(v, end)),
+  ].map((s) =>
+    baggage && s.color === roof
+      ? { ...s, color: 0xe6dfc9, material: 'coachRoof' as const }
+      : s,
+  );
 }
 function lamps(v: BayVariant, end: number) {
   const old = v === 'bay01';
-  const xs = old
-    ? [-5.83, -3.68, -1.57, 0.5, 2.5, 4.43, 5.88]
-    : [-6, -3.9, -1.83, 0.2, 2.15, 4.16, 6.04];
+  const xs = bavarianCoaches[v].centers.slice(1, -1);
+  if (v === 'bay11') return thirdClassRoof(xs);
   return [
     ...xs.flatMap((x) => [
       tube(p(x, 0, 3.94), p(x, 0, 4.08), old ? 0.105 : 0.085, black),
@@ -76,5 +71,27 @@ function lamps(v: BayVariant, end: number) {
           ),
         ]
       : []),
+  ];
+}
+
+function roofEnd(
+  s: number,
+  profile: (x: number, w: number, h: number) => Profile,
+  end: number,
+  row: Profile,
+  green: number,
+) {
+  const shoulder = profile(s * (end + 0.34), 1.04, 3.46);
+  const face = profile(s * (end + 1.04), 1.04, 3.54);
+  const lip = profile(s * (end + 1.15), 1.04, 3.54);
+  return [
+    ...sheet(row, shoulder),
+    ...sheet(shoulder, face),
+    ...sheet(face, lip),
+    ...cap(face, green),
+    ...[0, 16].flatMap((j) => [
+      tube(row[j], shoulder[j], 0.03, black),
+      tube(shoulder[j], lip[j], 0.03, black),
+    ]),
   ];
 }

@@ -5,6 +5,7 @@ import type { ExpressModel, ExpressVariant } from './express-coach-spec';
 export function expressVehicleVariant(
   v: Pick<Vehicle, 'model'>,
 ): ExpressModel | undefined {
+  if (v.model === bavarianCoaches.bay11.model) return 'bay11';
   if (v.model === bavarianCoaches.bay01.model) return 'bay01';
   if (v.model === bavarianCoaches.bay08.model) return 'bay08';
   return (Object.keys(CORRIDOR_COACH_TEMPLATES) as ExpressVariant[]).find(

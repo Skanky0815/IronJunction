@@ -1,3 +1,5 @@
+import { expressDoorDrives } from './express-coach-motion';
+import { bayBaggageParts } from './bay-baggage';
 import { postalParts } from './post4-model';
 import { pw4GangwayParts } from './pw4-gangways';
 import type { ExpressGangways } from './express-coach-gangway';
@@ -15,7 +17,10 @@ export function pw4Parts(
   open = 0,
   loaded = false,
   connections: ExpressGangways = {},
+  doorSide = 0,
 ) {
+  if (v === 'bay06')
+    return bayBaggageParts(open, loaded, connections, doorSide);
   if (v === 'postal') return postalParts(open, loaded, connections);
   return [
     { id: 'pw4', origin: point(), shapes: [], anchors: pw4Anchors() },
@@ -35,10 +40,15 @@ export function placedPw4(
   loaded = false,
   bogies = [0, 0],
   connections: ExpressGangways = {},
+  doorSide = 0,
 ) {
   return placeAssembly(
-    { id: 'pw4', parts: pw4Parts(v, open, loaded, connections) },
-    { 'bogie:-1': bogies[0], 'bogie:1': bogies[1] },
+    { id: 'pw4', parts: pw4Parts(v, open, loaded, connections, doorSide) },
+    {
+      ...(v === 'bay06' ? expressDoorDrives(open, doorSide) : {}),
+      'bogie:-1': bogies[0],
+      'bogie:1': bogies[1],
+    },
   ).map((p) => ({
     ...p,
     position: transform(p.position, point(), angle),
