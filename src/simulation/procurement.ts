@@ -1,3 +1,4 @@
+import { localCars } from '../shared/bay-local-spec';
 import { bayCars } from '../shared/bay-coach-step';
 import { workVariant } from '../shared/work-wagon-variants';
 import { deliveryRoute, deliveryReason } from './delivery-route';
@@ -50,6 +51,7 @@ const PERSON_OFFERS = [
   'abc4',
   'ab4',
   ...Object.keys(bayCars),
+  ...Object.keys(localCars),
   'ab4u',
   'b4u',
   'bc4u',

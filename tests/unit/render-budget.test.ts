@@ -163,6 +163,7 @@ const VEHICLE_BUDGET: Record<string, number> = {
   cc: 58_000,
   'compartment-coach': 49_500,
   express: 53_500,
+  local: 31_500,
   shortWagon: 40_000,
   kessel: 35_000,
   nm: 30_000,

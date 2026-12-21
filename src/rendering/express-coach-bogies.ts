@@ -86,11 +86,12 @@ function bogieRoot(end: number, base: number, center: number) {
   };
 }
 
+export const coachSpokeColor = 0xe0e1dc;
 function spokes(side: number) {
   return Array.from({ length: 6 }, (_, i) => {
     const a = (i * Math.PI) / 6;
     const rim = (s: number) =>
       point(s * 0.44 * Math.cos(a), side * 0.75, 0.5 + s * 0.44 * Math.sin(a));
-    return tube(rim(-1), rim(1), 0.027, 0xe0e1dc);
+    return tube(rim(-1), rim(1), 0.027, coachSpokeColor);
   });
 }

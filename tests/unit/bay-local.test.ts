@@ -1,0 +1,84 @@
+import { expect, it } from 'vitest';
+import { placedLocal, localCars } from '../../src/rendering/bay-local';
+import { localDoors } from '../../src/rendering/bay-local-motion';
+import {
+  localSeats,
+  LOCAL_SEATING,
+} from '../../src/rendering/bay-local-interior';
+import { wagonVehicle } from '../../src/simulation/wagon-vehicles';
+import { wagonClass } from '../../src/simulation/wagon-classes';
+import { localDeck } from '../../src/shared/shunter-platforms';
+
+for (const key of ['bcl05', 'cl06a', 'cl06b'] as const) {
+  const c = localCars[key];
+  it(
+    key + ' assigns a unique anchor to each passenger seat and both decks',
+    () => {
+      const a = placedLocal(key)[0].anchors!;
+      const seats = localSeats(key);
+      expect(new Set(seats.map((s) => s.id)).size).toBe(c.seats);
+      for (const seat of seats) expect(a[seat.id]).toEqual(seat.position);
+      for (const e of [-1, 1]) {
+        expect(a['shunter:' + e]).toEqual(localDeck(key, e));
+        expect(a['couplingTrigger:' + e].x).toBe((e * c.length) / 2);
+        for (const s of [-1, 1])
+          expect(a['boarding:' + e + ':' + s].z).toBe(1.205);
+      }
+      const v = wagonVehicle(wagonClass(c.name)!, {
+        id: key,
+        number: c.number,
+        owner: 'Bayern',
+      });
+      expect(LOCAL_SEATING.count(v)).toBe(0);
+      expect(
+        LOCAL_SEATING.count({ ...v, capacity: c.seats, load: c.seats }),
+      ).toBe(c.seats);
+      expect(LOCAL_SEATING.parts(v, 2).length).toBeGreaterThan(0);
+    },
+  );
+  it.each([-1, 1])(
+    key + ' opens only the platform gates on side %i',
+    (side) => {
+      for (const yaw of [0, 0.5, Math.PI]) {
+        const parts = placedLocal(key, yaw);
+        const motion = { door: 1, doorSide: side, wheelAngle: 0 };
+        const opened = localDoors(parts, motion);
+        expect(opened).toHaveLength(key === 'cl06b' ? 7 : 6);
+        for (const p of opened) {
+          const original = parts.find((q) => q.id === p.id)!;
+          if (p.id.includes(':gate:'))
+            expect(p.angle !== original.angle).toBe(p.id.endsWith(':' + side));
+          else
+            expect(
+              Math.hypot(
+                p.position.x - original.position.x,
+                p.position.y - original.position.y,
+              ),
+            ).toBeCloseTo(p.id === 'local:service' ? 0.71 : 0.897);
+        }
+        expect(localDoors(parts, { ...motion, door: 0 })).toEqual(
+          parts.filter((p) => opened.some((q) => q.id === p.id)),
+        );
+      }
+    },
+  );
+}
+
+it('opens the service compartment independently of the platform gates', () => {
+  const parts = placedLocal('cl06b');
+  const moved = localDoors(parts, {
+    door: 0,
+    doorSide: 0,
+    serviceDoor: 1,
+    wheelAngle: 0,
+  });
+  const changed = moved.filter((p) => {
+    const original = parts.find((q) => q.id === p.id)!;
+    return (
+      p.angle !== original.angle ||
+      p.position.x !== original.position.x ||
+      p.position.y !== original.position.y
+    );
+  });
+  expect(changed.map((p) => p.id)).toEqual(['local:service']);
+});

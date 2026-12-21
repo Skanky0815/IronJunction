@@ -45,7 +45,8 @@ export function focusTestLevel(ctx: WorldContext, camera: Camera) {
   else if (ctx.props.current.state.consists.length === 1) {
     const x = poses.reduce((sum, p) => sum + p.x, 0) / poses.length,
       y = poses.reduce((sum, p) => sum + p.y, 0) / poses.length;
-    camera.focus({ x, y }, levelZoom(ctx, poses, x, y));
+    if (level === 'bay-lokal') focusLocalTrain(ctx, camera, { x, y });
+    else camera.focus({ x, y }, levelZoom(ctx, poses, x, y));
   } else camera.fit();
   ctx.element.dataset.testLevel = level;
   return true;
@@ -102,4 +103,14 @@ function focusPtl(
     target,
     0.32,
   );
+}
+
+function focusLocalTrain(
+  ctx: WorldContext,
+  camera: Camera,
+  target: { x: number; y: number },
+) {
+  const rear = new URLSearchParams(location.search).has('heck');
+  camera.focus(target, Math.min(40, (ctx.element.clientWidth - 48) / 36));
+  turnView(ctx, camera, (rear ? Math.PI : 0) + 0.105, target, 0.28);
 }

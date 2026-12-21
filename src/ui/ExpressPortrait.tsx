@@ -1,3 +1,4 @@
+import { localKey, isLocalKey, localCars } from '../shared/bay-local-spec';
 import { useEffect, useRef, useState } from 'react';
 import type { Vehicle } from '../shared/types';
 import { expressVehicleVariant } from '../rendering/express-coach-vehicle';
@@ -10,7 +11,7 @@ export function ExpressPortrait({
 }) {
   const host = useRef<HTMLDivElement>(null),
     [failed, setFailed] = useState(false);
-  const variant = expressVehicleVariant(vehicle)!;
+  const variant = localKey(vehicle.model) ?? expressVehicleVariant(vehicle)!;
   useEffect(
     () => mountExpressPortrait(host.current!, variant, () => setFailed(true)),
     [variant],
@@ -20,7 +21,7 @@ export function ExpressPortrait({
       ref={host}
       className="vehicle-side-image"
       role="img"
-      aria-label={`Seitenansicht: ${expressVariantLabel(variant)}`}
+      aria-label={`Seitenansicht: ${isLocalKey(variant) ? localCars[variant].name : expressVariantLabel(variant)}`}
     >
       {failed ? 'Seitenansicht konnte nicht geladen werden.' : null}
     </div>

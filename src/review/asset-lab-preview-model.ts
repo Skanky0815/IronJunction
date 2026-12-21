@@ -175,6 +175,8 @@ function animatedPreviewSpec(kind: string): PreviewSpec {
     object = d.object;
   if (object?.type === 'expressCoach' && !object.variant.includes(':bogie'))
     return expressPreviewSpec();
+  if (object?.type === 'local')
+    return localPreviewSpec(object.variant.startsWith('cl06b:'));
   if (object?.type === 'cc') return ccPreviewSpec();
   if (object?.type === 'sml') return smlPreviewSpec();
   const locomotive = locomotivePreviewSpec(object);
@@ -370,5 +372,18 @@ function workPreview(kind: string): PreviewSpec | null {
       { value: 'doorOpen', label: 'Seitentüren öffnen' },
       { value: 'doorClosed', label: 'Seitentüren schließen' },
     ],
+  };
+}
+
+function localPreviewSpec(service: boolean): PreviewSpec {
+  const spec = coachPreviewSpec();
+  if (service)
+    spec.states.push(
+      { value: 'hatchOpen', label: 'Dienstabteil öffnen' },
+      { value: 'hatchClosed', label: 'Dienstabteil schließen' },
+    );
+  return {
+    ...spec,
+    title: 'Lokalbahnwagen · Schiebetüren, Bühnengitter und Radlauf',
   };
 }

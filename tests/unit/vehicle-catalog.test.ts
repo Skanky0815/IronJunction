@@ -71,7 +71,7 @@ describe('Fahrzeugkatalog', () => {
       (v) => VEHICLE_CATALOG[vehicleKind(v)!].seating,
     );
     expect(new Set(seated.map((v) => vehicleKind(v)))).toEqual(
-      new Set(['express', 'cc', 'compartment-coach']),
+      new Set(['express', 'local', 'cc', 'compartment-coach']),
     );
     for (const v of seated) {
       const seating = VEHICLE_CATALOG[vehicleKind(v)!].seating!;

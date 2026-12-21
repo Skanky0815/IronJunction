@@ -1,9 +1,15 @@
+import { localCars } from '../../shared/bay-local-spec';
 import { bayCars } from '../../shared/bay-coach-step';
 export const COACH_FAMILIES = [
   {
     id: 'bay-express',
     title: 'Bayerische Schnellzugwagen',
     keys: Object.keys(bayCars),
+  },
+  {
+    id: 'bay-local',
+    title: 'Bayerische Lokalbahnwagen',
+    keys: Object.keys(localCars),
   },
   { id: 'mail', title: 'Bahnpostwagen', keys: ['post', 'post4u', 'pwpost'] },
   {

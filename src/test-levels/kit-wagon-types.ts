@@ -84,6 +84,12 @@ export const WAGON_TYPES: WagonType[] = [
     ['bay01', 'bay08', 'bay11'],
     'P 8',
   ),
+  coaches(
+    'bay-lokal',
+    'Bayerische Lokalbahnwagen',
+    ['bcl05', 'cl06a', 'cl06b'],
+    'T 11',
+  ),
   coaches('bay-gepaeck', 'Pw4ü Bay 06', ['bay06'], 'P 8', ['Gepäck']),
   coaches('pw4', 'Pw4ü und Pw4', ['pw4u', 'pw4'], 'P 8', ['Gepäck']),
 ];

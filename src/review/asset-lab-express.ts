@@ -1,3 +1,9 @@
+import {
+  localSetup,
+  localDefaults,
+  localZoom,
+  describeLocal,
+} from './asset-lab-local';
 import { baySetup, bayDefaults, bayDescription } from './asset-lab-bay-express';
 import { pwViewAngle } from './asset-lab-pw';
 import { expressVariantLabel } from '../rendering/express-coach-spec';
@@ -15,6 +21,7 @@ import type { LabAsset, LabState } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
 import type { ExpressModel } from '../rendering/express-coach-spec';
 export const expressSetup = () =>
+  localSetup() ||
   baySetup() ||
   (typeof location !== 'undefined' &&
     new URLSearchParams(location.search).get('setup') === 'express');
@@ -110,7 +117,7 @@ const DEFAULT_ASSETS: LabAsset[] = [
   { id: 'C3', kind: 'coach-model:c3', x: 0, y: 25, angle: 0 },
 ];
 export function expressComparisons(assets: LabAsset[]) {
-  if (!expressSetup() || baySetup()) return assets;
+  if (!expressSetup() || baySetup() || localSetup()) return assets;
   const additions = [AB_ASSETS, B4_ASSETS].flatMap((group) => {
     const variant = group[0].kind.split(':')[1];
     return assets.some((a) => a.kind.startsWith(`express:${variant}:`))
@@ -122,6 +129,7 @@ export function expressComparisons(assets: LabAsset[]) {
     : [...assets, ...additions.map((a) => ({ ...a }))];
 }
 export function expressDefaults() {
+  if (localSetup()) return localDefaults();
   if (baySetup()) return bayDefaults();
   return DEFAULT_ASSETS.map((a) => ({ ...a }));
 }
@@ -170,6 +178,7 @@ function labCar(view: LabView, asset: LabAsset) {
   return car;
 }
 export function expressZoom() {
+  if (localSetup()) return localZoom();
   const host = document.querySelector('#viewport')!;
   if (baySetup())
     return Math.min(
@@ -179,6 +188,7 @@ export function expressZoom() {
   return Math.min((host.clientWidth - 60) / 48, (host.clientHeight - 70) / 73);
 }
 export function describeExpress() {
+  if (localSetup()) return describeLocal();
   if (!expressSetup()) return;
   if (baySetup()) return bayDescription();
   document.querySelector('.toolbar > span')!.textContent =
@@ -198,6 +208,7 @@ function animate(view: LabView, asset: LabAsset, state: LabState) {
   );
 }
 export function expressKey() {
+  if (localSetup()) return 'ironjunction.assetLab.bay-lokal.v2';
   return baySetup()
     ? 'ironjunction.assetLab.bay-ab.v7'
     : 'ironjunction.assetLab.express.v1';

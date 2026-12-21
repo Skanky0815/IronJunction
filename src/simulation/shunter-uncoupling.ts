@@ -3,7 +3,12 @@ import { cabStairStand } from '../shared/wagon-stairs';
 import { staffCall } from './level-voices';
 import { baggageStep } from '../shared/baggage-steps';
 import type { Consist, GameState, Vehicle, Uncoupling } from '../shared/types';
-import { locoSlot, SHUNTER_PLATFORMS } from '../shared/shunter-platforms';
+import { localKey } from '../shared/bay-local-spec';
+import {
+  localDeck,
+  locoSlot,
+  SHUNTER_PLATFORMS,
+} from '../shared/shunter-platforms';
 import { wagonClass } from './wagon-classes';
 import { radio } from './radio';
 
@@ -25,7 +30,8 @@ const locoIndex = (s: GameState, ids: string[]) =>
 
 export function hasPlatform(s: GameState, id: string | undefined) {
   const v = id ? s.vehicles[id] : undefined;
-  const key = v && v.kind !== 'locomotive' ? wagonClass(v.model)?.key : null;
+  if (!v || v.kind === 'locomotive') return false;
+  const key = wagonClass(v.model)?.key;
   return !!key && SHUNTER_PLATFORMS.has(key);
 }
 
@@ -66,6 +72,8 @@ export function offsets(s: GameState, ids: string[]) {
 }
 
 function wagonSlot(v: Vehicle, end: 1 | -1) {
+  const local = localKey(v.model);
+  if (local) return localDeck(local, end);
   if (hasBayEntrance(v.model)) return bayStep(v.length, end);
   const key = wagonClass(v.model)?.key;
   if (

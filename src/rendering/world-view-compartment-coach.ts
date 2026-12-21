@@ -131,7 +131,7 @@ function selection(angle: number, length: number) {
   return marker;
 }
 
-function coachMarker(length: number) {
+export function coachMarker(length: number) {
   return {
     label: 'coach-selection',
     draw: (angle: number) => selection(angle, length),

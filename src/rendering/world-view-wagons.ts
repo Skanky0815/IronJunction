@@ -1,3 +1,4 @@
+import { createWorldLocal } from './bay-local-drawing';
 import { createWorldS36 } from './world-view-s36';
 import { createWorldPtl } from './world-view-ptl';
 import { createWorldT18 } from './world-view-t18';
@@ -100,6 +101,7 @@ export const WHEELED_SCENES = {
   hrmz: (m, w) => stateScene(createWorldHrmz(m, w)),
   pw4: (m, w) => stateScene(createWorldPw4(m, w)),
   express: (m, w) => stateScene(createWorldExpress(m, w)),
+  local: createWorldLocal,
   cc: (m, w) => stateScene(createWorldCc(m, w)),
   pw3: createWorldPw3,
   'compartment-coach': createWorldCompartmentCoaches,

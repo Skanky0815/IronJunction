@@ -1,3 +1,4 @@
+import { localCars } from '../../shared/bay-local-spec';
 import { wagonVehicle } from '../../simulation/wagon-vehicles';
 import { wagonClasses } from '../../simulation/wagon-classes';
 import { curvedSiding, levelState, parked, type TestLevel } from '../kit';
@@ -57,6 +58,34 @@ function cleaning() {
   if (c.service) c.service.remaining = SERVICE_DURATION.smokebox - 4.5;
   return s;
 }
+function localTrain() {
+  const coaches = Object.entries(localCars).map(([id, c]) => ({
+    ...wagonVehicle(
+      wagonClasses.find((w) => w.key === id)!,
+      {
+        id,
+        number: c.number,
+        owner: 'K.Bay.Sts.B.',
+        administration: 'bayern',
+      },
+    ),
+    capacity: c.seats,
+    load: Math.ceil(c.seats * 0.55),
+    cargo: 'Reisende',
+    facing: 1 as const,
+  }));
+  const vehicles = [glaskasten(), ...coaches];
+  const train = parked(
+    'ptl',
+    vehicles.map((v) => v.id),
+    'bogen',
+    78,
+    'Lokalbahn · Bayern',
+  );
+  const state = levelState(curvedSiding(90, Math.PI / 4), vehicles, [train]);
+  state.paused = true;
+  return state;
+}
 export function levels(): TestLevel[] {
   return [
     {
@@ -73,6 +102,14 @@ export function levels(): TestLevel[] {
       id: 'e2e-ptl-rauchkammer',
       title: { name: 'Testebene', kind: 'PtL 2/2 · Rauchkammer reinigen' },
       build: cleaning,
+    },
+    {
+      id: 'bay-lokal',
+      title: {
+        name: 'Testebene',
+        kind: 'PtL 2/2 · BCL Bay 05, CL Bay 06a und CL Bay 06b',
+      },
+      build: localTrain,
     },
   ];
 }

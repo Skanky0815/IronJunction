@@ -1,3 +1,4 @@
+import { localCars } from '../shared/bay-local-spec';
 import { bayCars } from '../shared/bay-coach-step';
 import type { WagonDraft } from './wagon-classes';
 
@@ -53,3 +54,34 @@ function details(key: keyof typeof bayCars) {
         : [],
   };
 }
+
+export const localWagons: WagonDraft[] = Object.entries(localCars).map(
+  ([key, c]) => ({
+    key,
+    mark: c.name,
+    model: c.name,
+    group: 'Person',
+    shape: 'corridor',
+    name:
+      key === 'bcl05'
+        ? 'Lokalbahnwagen II./III. Klasse'
+        : key === 'cl06b'
+          ? 'Lokalbahnwagen III. Klasse mit Dienstabteil'
+          : 'Lokalbahnwagen III. Klasse',
+    since: key === 'bcl05' ? 1905 : 1906,
+    pattern:
+      'Blatt ' + (key === 'bcl05' ? '523' : key === 'cl06a' ? '568' : '570'),
+    weight: key === 'bcl05' ? 8.4 : 8.25,
+    axles: 2,
+    axleBase: 5,
+    length: c.length,
+    capacity: 0,
+    seats:
+      key === 'bcl05' ? '12 II. · 16 III. Klasse' : c.seats + ' III. Klasse',
+    loads: ['Reisende'],
+    assumed: ['Eigengewicht'],
+    info:
+      'Zweiachsiger Durchgangswagen mit offenen Bühnen, Westinghouse-Druckluftbremse und Handspindelbremse.' +
+      (key === 'cl06b' ? ' Das Dienstabteil ersetzt sechs Sitzplätze.' : ''),
+  }),
+);

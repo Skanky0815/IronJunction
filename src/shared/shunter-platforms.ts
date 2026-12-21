@@ -1,3 +1,4 @@
+import { localCars, type LocalKey } from './bay-local-spec';
 import { PTL } from './ptl-geometry';
 import { bayCars } from './bay-coach-step';
 import { S36 } from './s36-geometry';
@@ -44,6 +45,7 @@ export const SHUNTER_PLATFORMS = new Set([
   'abc4',
   'ab4',
   ...Object.keys(bayCars),
+  ...Object.keys(localCars),
   'ab4u',
   'b4u',
   'bc4u',
@@ -101,3 +103,7 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
 };
 export const locoSlot = (model: string, end: 1 | -1) =>
   SHUNTER_LOCO_SLOTS[model]?.[end > 0 ? 'front' : 'rear'] ?? null;
+
+export function localDeck(key: LocalKey, end: number) {
+  return { x: end * (localCars[key].half + 0.4), y: end * 0.92, z: 1.205 };
+}

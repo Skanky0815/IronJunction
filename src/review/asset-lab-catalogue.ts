@@ -1,3 +1,4 @@
+import { localCatalogue } from './asset-lab-local';
 import { ptlCatalogue } from './asset-lab-ptl';
 import { s36Catalogue } from './asset-lab-s36';
 import { t18Catalogue } from './asset-lab-t18';
@@ -83,6 +84,7 @@ export type Definition = {
       | 'p8'
       | 's9'
       | 's36'
+      | 'local'
       | 'ptl'
       | 't18'
       | 't161'
@@ -142,6 +144,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...p8Catalogue(),
   ...s9Catalogue(),
   ...s36Catalogue(),
+  ...localCatalogue(),
   ...ptlCatalogue(),
   ...t18Catalogue(),
   ...t161Catalogue(),

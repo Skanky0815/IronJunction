@@ -1,3 +1,6 @@
+import { LOCAL_SEATING } from './bay-local-interior';
+import { localKey } from '../shared/bay-local-spec';
+import { placedLocal } from './bay-local';
 import { placedPtl } from './ptl-model';
 import { ptlAnchors } from './ptl-gear';
 import { T18 } from '../shared/t18-geometry';
@@ -134,6 +137,13 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     anchors: MODULAR_ANCHORS,
     contains: seatedHit,
     seating: EXPRESS_SEATING,
+  },
+  local: {
+    seating: LOCAL_SEATING,
+    parts: (v) => placedLocal(localKey(v.model)!),
+    anchors: MODULAR_ANCHORS,
+    contains: (v, pose, p, padding) =>
+      containsCompartmentCoach(pose, p, padding, v.length, 3.86),
   },
   cc: {
     parts: (v) => placedCcParts(ccVehicleVariant(v)),

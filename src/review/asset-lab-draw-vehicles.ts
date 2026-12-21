@@ -1,3 +1,4 @@
+import { drawLocal } from './asset-lab-local';
 import { drawLabPtl } from './asset-lab-ptl';
 import { drawLabS36 } from './asset-lab-s36';
 import { drawLabT18 } from './asset-lab-t18';
@@ -53,6 +54,7 @@ const DRAW: Record<
   p8: drawLabP8,
   s9: drawLabS9,
   s36: drawLabS36,
+  local: drawLocal,
   ptl: drawLabPtl,
   t18: drawLabT18,
   t161: drawLabT161,

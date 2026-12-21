@@ -1,3 +1,4 @@
+import localParams from './params/local.params.json' with { type: 'json' };
 import pwpostParams from './pwpost.params.json' with { type: 'json' };
 import gmlParams from './params/gml.params.json' with { type: 'json' };
 import g10Params from './params/g10.params.json' with { type: 'json' };
@@ -95,6 +96,7 @@ export const PARAM_FILES: Record<string, ParamFile> = {
   post: file('post', postParams),
   beer: file('beer', beerParams),
   s1: file('s1', s1Params),
+  local: file('local', localParams),
   ptl: file('ptl', ptlParams),
   t18: file('t18', t18Params),
   s36: file('s36', s36Params),

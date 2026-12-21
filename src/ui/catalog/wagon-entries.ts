@@ -1,3 +1,4 @@
+import { localCars } from '../../shared/bay-local-spec';
 import { workVariants, workVariant } from '../../shared/work-wagon-variants';
 import { railways } from '../../shared/railways';
 import { offerFor } from '../../simulation/procurement';
@@ -17,6 +18,7 @@ function mark(value: string, label: string, assumed: string[]) {
 }
 
 function gameUse(c: WagonClass) {
+  if (Object.hasOwn(localCars, c.key)) return 'Lokalbahn · beschaffbar';
   if (workVariant(c.key)) return 'Beschaffbar · keine eigenen Ladeaufträge';
   if (c.pattern === 'A8') return 'Beschaffbar · keine Viehtransporte im Spiel';
   if (c.key === 'kessel') return 'Durchgangsgüterzug · Petroleum oder Spiritus';

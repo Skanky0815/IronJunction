@@ -1,0 +1,109 @@
+import { point } from './modular/assembly';
+import { localKey, localCars } from '../shared/bay-local-spec';
+import { passengerShare, randomSeats, type Seating } from './seat-passengers';
+import type { LocalKey } from '../shared/bay-local-spec';
+import { box } from './platform-primitives';
+const timber = 0x875738,
+  partition = 0x755136;
+function bench(
+  x: number,
+  s: number,
+  depth: number,
+  direction: number,
+  soft = false,
+) {
+  const y = s === 1 ? 1.445 - depth : -1.445;
+  const c = soft ? 0x823c32 : 0xae7648;
+  return [
+    box(x - 0.17, y + 0.05, 1.235, 0.34, depth - 0.1, 0.36, partition),
+    box(x - 0.21, y, 1.58, 0.42, depth, 0.095, c),
+    box(x + direction * 0.17 - 0.035, y, 1.672, 0.07, depth, 0.49, c),
+    box(x + direction * 0.17 - 0.045, y, 2.13, 0.09, depth, 0.052, timber),
+  ];
+}
+function closet(h: number, service: boolean) {
+  const y = service ? 0.495 : -1.47;
+  const x = -h + (service ? 1.49 : 1.04);
+  return [
+    box(x, y, 1.205, 0.052, 0.975, 1.88, partition),
+    box(
+      -h + 0.08,
+      service ? 0.49 : -0.545,
+      1.205,
+      service ? 0.7 : x + h - 0.08,
+      0.055,
+      1.88,
+      timber,
+    ),
+    ...(service
+      ? [
+          box(-h + 0.22, 0.54, 1.92, 0.43, 0.84, 0.065, 0xc49052),
+          ...bench(-h + 1.12, 1, 0.65, 1),
+        ]
+      : [box(-h + 0.26, -1.34, 1.22, 0.44, 0.47, 0.42, 0xc4beac)]),
+  ];
+}
+function rows(v: LocalKey, s: number) {
+  const group = (xs: number[], n: number, depth: number, soft = false) =>
+    xs.map((x, i) => ({ x, n, depth, soft, direction: i % 2 ? 1 : -1 }));
+  if (v === 'bcl05')
+    return [
+      ...(s < 0
+        ? group([-1.35, -0.3], 2, 1.13)
+        : group([-2.6, -1.7, -1.24, -0.26], 3, 1.39)),
+      ...(s < 0
+        ? group([0.32, 1.25, 1.73, 2.66], 1, 0.85, true)
+        : group([0.32, 1.25, 1.73, 2.66], 2, 1.19, true)),
+    ];
+  if (s < 0)
+    return [
+      ...group([-1.42, -0.57, -0.09, 0.92, 1.42], 2, 1),
+      { x: 2.59, n: 3, depth: 1.39, direction: 1, soft: false },
+    ];
+  const xs = [-2.59, -1.72, -1.16, -0.28, 0.21, 1.11, 1.57, 2.59];
+  return group(v === 'cl06b' ? xs.slice(2) : xs, 3, 1.39);
+}
+export function localSeats(v: LocalKey) {
+  return [-1, 1].flatMap((s) =>
+    rows(v, s).flatMap(({ x, n, depth, direction }, i) =>
+      Array.from({ length: n }, (_, j) => ({
+        id: 'seat:' + s + ':' + i + ':' + j,
+        position: point(
+          x - direction * 0.05,
+          s * (1.445 - (depth * (j + 0.5)) / n),
+          1.675,
+        ),
+        angle: direction > 0 ? Math.PI : 0,
+      })),
+    ),
+  );
+}
+export const localPassengers = (v: LocalKey, count: number, seed: string) =>
+  randomSeats(localSeats(v), count, seed, 0.456);
+export const LOCAL_SEATING: Seating = {
+  count: (v) => passengerShare(localCars[localKey(v.model)!].seats)(v),
+  parts: (v, n) => localPassengers(localKey(v.model)!, n, v.id),
+};
+export function localInterior(v: LocalKey, h: number) {
+  return [
+    box(-h, -1.48, 1.126, 2 * h, 2.96, 0.093, timber, 'timber'),
+    ...closet(h, false),
+    ...(v === 'cl06b' ? closet(h, true) : []),
+    ...[-1, 1].flatMap((s) => [
+      ...rows(v, s).flatMap((r) => bench(r.x, s, r.depth, r.direction, r.soft)),
+      ...(v === 'bcl05'
+        ? [
+            box(
+              -0.028,
+              s > 0 ? 0.36 : -1.48,
+              1.205,
+              0.056,
+              1.12,
+              1.98,
+              partition,
+            ),
+          ]
+        : []),
+    ]),
+  ];
+}

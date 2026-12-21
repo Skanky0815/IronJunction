@@ -1,0 +1,387 @@
+import { localDeck } from '../shared/shunter-platforms';
+import {
+  placeAssembly,
+  point as p,
+  type Part,
+  type Vec3,
+} from './modular/assembly';
+import { box, tube, surface } from './platform-primitives';
+import { endFittings } from './goods-wagon-frame';
+import { coachSpokeColor } from './express-coach-bogies';
+import { wagonRunningGear } from './goods-wagon-running-gear';
+import {
+  screwCouplingPart,
+  COUPLING_PIN_Z,
+  COUPLING_PIVOT_INSET,
+} from './screw-coupling-model';
+import {
+  BRAKEMAN_STAND,
+  BRAKEMAN_EYE,
+  BRAKEMAN_CONTROL,
+} from './brake-cab-interior';
+import { localLining, paneHalf, windowSill } from './bay-local-lining';
+import { bayGreen as green } from './bay-express';
+import {
+  endWallWithOpening,
+  sideWallWithOpening,
+  glazed,
+  WAGON_GLASS,
+} from './wagon-glass';
+import { localInterior, localSeats } from './bay-local-interior';
+
+import { localCars, type LocalKey } from '../shared/bay-local-spec';
+export { localCars, type LocalKey };
+const roofPaint = 0xc0cbbd;
+const ends = [-1, 1],
+  black = 0x202322,
+  iron = 0x393e3b,
+  gold = 0xe5bd66,
+  wood = 0x855634;
+const part = (id: string, shapes: Part['shapes'], origin = p()): Part => ({
+  id: 'local:' + id,
+  parent: 'local',
+  shapes,
+  origin,
+});
+function dark(shapes: Part['shapes']) {
+  return shapes.map((q) => ({
+    ...q,
+    color:
+      q.color === 0x62655d ? 0x777975 : q.color === 0x525647 ? iron : black,
+  }));
+}
+function chassis(beam: number) {
+  return part('frame', [
+    box(-beam, -1.32, 1.13, beam * 2, 2.64, 0.075, black),
+    ...ends.map((s) =>
+      box(-beam, s * 0.99 - 0.075, 0.92, beam * 2, 0.15, 0.23, black),
+    ),
+    ...[-2.5, 0, 2.5].map((x) =>
+      box(x - 0.07, -1.29, 0.94, 0.14, 2.58, 0.18, iron),
+    ),
+    tube(p(-2.2, 0.26, 0.7), p(2.2, 0.26, 0.7), 0.026, iron),
+    tube(p(-0.69, -0.45, 0.75), p(0.55, -0.45, 0.75), 0.18, black),
+    box(-0.57, 0.51, 0.56, 1.14, 0.42, 0.36, black),
+    ...ends.map((s) =>
+      box(s * 0.46 - 0.018, 0.49, 0.55, 0.036, 0.46, 0.39, iron),
+    ),
+  ]);
+}
+function frame(beam: number, phase: number) {
+  return [
+    chassis(beam),
+    ...wagonRunningGear(5, true, phase).map((q) => {
+      const id = q.id.slice(4);
+      const shapes = id.startsWith('wheel-spokes:')
+        ? q.shapes.map((shape) => ({ ...shape, color: coachSpokeColor }))
+        : dark(q.shapes);
+      return part(id, shapes, q.origin);
+    }),
+    ...ends.flatMap((e) => [
+      part('beam:' + e, dark(endFittings(e, false, false)), p(e * beam)),
+      {
+        ...part(
+          'hook:' + e,
+          screwCouplingPart('hang').shapes,
+          p(e * (beam + 0.65 - COUPLING_PIVOT_INSET)),
+        ),
+        yaw: e === 1 ? 0 : Math.PI,
+      },
+    ]),
+  ];
+}
+function entryGate(e: number, s: number, h: number, beam: number) {
+  const at = (t: number, z: number) => p(-e * t * (beam - 0.035 - h), 0, z);
+  return part(
+    'gate:' + e + ':' + s,
+    [
+      tube(at(0, 2.13), at(1, 2.13), 0.022, black),
+      tube(at(0, 1.29), at(1, 1.29), 0.02, black),
+      ...[0.17, 0.34, 0.5, 0.66, 0.83].map((u) =>
+        tube(at(u, 1.29), at(u, 2.13), 0.015, black),
+      ),
+    ],
+    p(e * (beam - 0.035), s * 1.295),
+  );
+}
+function gate(e: number, s: number, half: number, beam: number) {
+  const x = e * (beam - 0.035),
+    y = s * 1.295;
+  const at = (u: number, z: number) =>
+    p(e * (half + u * (beam - half - 0.035)), y, z);
+  return [
+    tube(p(x, y, 1.17), p(x, y, 3.3), 0.029, black),
+    tube(p(x, y, 2.89), at(0.49, 3.29), 0.021, iron),
+    ...steps(e, s, half, beam, at),
+  ];
+}
+function steps(
+  e: number,
+  s: number,
+  half: number,
+  beam: number,
+  at: (u: number, z: number) => Vec3,
+) {
+  const x = e * (beam - 0.035);
+  return [0, 1].flatMap((i) => [
+    box(
+      Math.min(e * half, x),
+      s * (1.39 + i * 0.18) - 0.117,
+      0.85 - i * 0.34,
+      beam - half,
+      0.234,
+      0.054,
+      iron,
+    ),
+    ...[0.08, 0.91].map((t) =>
+      tube(
+        at(t, 1.16),
+        p(at(t, 1).x, s * (1.39 + i * 0.18), 0.86 - i * 0.34),
+        0.023,
+        black,
+      ),
+    ),
+  ]);
+}
+function rail(e: number, s: number, half: number, beam: number) {
+  const x = e * (beam - 0.035);
+  return [
+    box(x - 0.022, s * 0.84 - 0.445, 1.21, 0.044, 0.89, 0.87, iron),
+    ...[0.54, 0.74, 0.94, 1.14].map((y) =>
+      box(
+        x + e * 0.026 - 0.008,
+        s * y - 0.058,
+        1.31,
+        0.016,
+        0.116,
+        0.68,
+        black,
+      ),
+    ),
+    tube(p(x, s * 0.39, 1.18), p(x, s * 0.39, 2.18), 0.026, black),
+    tube(p(x, s * 0.39, 2.1), p(x, s * 1.31, 2.1), 0.024, black),
+    ...gate(e, s, half, beam),
+  ];
+}
+function platform(e: number, half: number, beam: number) {
+  const x = e * (beam - 0.035);
+  return part('deck:' + e, [
+    ...ends.flatMap((s) => rail(e, s, half, beam)),
+    tube(p(x, -0.38, 2.06), p(x, 0.38, 2.06), 0.019, iron),
+    box(Math.min(x, x + e * 0.49), -0.34, 1.215, 0.49, 0.68, 0.045, iron),
+  ]);
+}
+function platformBrake(beam: number): Part {
+  const x = beam - 0.23,
+    y = -0.88;
+  const grip = p(x - 0.18, y, 2.52);
+  return {
+    ...part('hand-brake', [
+      box(x - 0.091, y - 0.09, 1.205, 0.182, 0.18, 0.072, iron),
+      tube(p(x, y, 1.24), p(x, y, 2.43), 0.031, black),
+      tube(p(x, y, 1.28), p(x, y, 1.54), 0.057, iron),
+      box(x - 0.053, y - 0.048, 1.99, 0.25, 0.096, 0.06, iron),
+      tube(p(x, y, 2.33), p(x, y, 2.445), 0.057, iron),
+      tube(p(x - 0.18, y, 2.43), p(x + 0.113, y, 2.43), 0.024, black),
+      tube(p(x - 0.18, y, 2.43), p(x - 0.18, y, 2.6), 0.028, wood),
+    ]),
+    anchors: {
+      [BRAKEMAN_STAND]: p(x - 0.34, y, 1.205),
+      [BRAKEMAN_EYE]: p(x - 0.29, y, 2.825),
+      [BRAKEMAN_CONTROL]: grip,
+    },
+  };
+}
+function boards(v: LocalKey, s: number) {
+  const { half: h, centers } = localCars[v];
+  return sideWallWithOpening(
+    {
+      at: s * 1.51 - 0.04,
+      depth: 0.08,
+      from: -h,
+      to: h,
+      bottom: 1.13,
+      top: 3.18,
+      color: green,
+      material: 'coachPaint',
+    },
+    centers.map((x, i) => ({
+      from: x - paneHalf(s, i),
+      to: x + paneHalf(s, i),
+      bottom: windowSill,
+      top: 3.007,
+    })),
+  );
+}
+function wall(v: LocalKey, s: number) {
+  return part(v + ':wall:' + s, [...boards(v, s), ...localLining(v, s)]);
+}
+function end(e: number, h: number) {
+  const x = e * (h - 0.043);
+  const parts = endWallWithOpening(
+    {
+      at: x - 0.04,
+      depth: 0.08,
+      from: -1.47,
+      to: 1.47,
+      bottom: 1.18,
+      top: 3.14,
+      color: green,
+      material: 'coachPaint',
+    },
+    { from: -0.56, to: 0.56, bottom: 1.19, top: 3.08 },
+  );
+  return [endPanel(e, h, x, parts), door(e, h)];
+}
+function endPanel(e: number, h: number, x: number, parts: Part['shapes']) {
+  const handrail = (s: number) =>
+    tube(
+      p(e * (h + 0.062), s * 1.29, 1.18),
+      p(e * (h + 0.062), s * 1.29, 2.39),
+      0.023,
+      iron,
+    );
+  return part('end:' + e, [
+    ...parts,
+    box(x - 0.065, -1.32, 3.072, 0.13, 2.64, 0.064, black),
+    ...ends.map(handrail),
+  ]);
+}
+function door(e: number, h: number) {
+  const panel = (y: number, z: number, w: number, t: number, c: number) =>
+    box(-0.028, y, z, 0.056, w, t, c);
+  return part(
+    'door:' + e,
+    [
+      panel(-0.572, 1.19, 1.144, 0.99, green),
+      panel(-0.572, 2.92, 1.144, 0.16, green),
+      ...ends.map((s) => panel(s * 0.503 - 0.069, 2.18, 0.138, 0.74, green)),
+      glazed(box(-0.008, -0.434, 2.18, 0.016, 0.868, 0.74, WAGON_GLASS)),
+      ...[2.18, 2.44, 2.68, 2.91].map((z) => panel(-0.45, z, 0.9, 0.025, wood)),
+      tube(p(e * 0.062, 0.449, 1.82), p(e * 0.062, 0.449, 2.055), 0.02, gold),
+    ],
+    p(e * (h + 0.035)),
+  );
+}
+const roofZ = (y: number) => 3.557 - 0.158 * y * y;
+function gables(e: number, l: number, half: number, a: number, b: number) {
+  const at = (x: number, y: number) => p(x, y, roofZ(y));
+  return [
+    surface(
+      [
+        at(e * l, a),
+        at(e * l, b),
+        p(e * l, b, roofZ(b) - 0.06),
+        p(e * l, a, roofZ(a) - 0.06),
+      ],
+      roofPaint,
+    ),
+    surface(
+      [
+        at(e * half, a),
+        at(e * half, b),
+        p(e * half, b, 3.12),
+        p(e * half, a, 3.12),
+      ],
+      green,
+    ),
+  ];
+}
+function roof(v: LocalKey, beam: number) {
+  const { lamps, vents, half } = localCars[v];
+  const l = beam + 0.105;
+  const strips = Array.from({ length: 16 }, (_, i) => {
+    const a = (i - 8) * 0.2,
+      b = a + 0.2;
+    const at = (x: number, y: number) => p(x, y, roofZ(y));
+    return [
+      surface([at(-l, a), at(l, a), at(l, b), at(-l, b)], roofPaint),
+      ...ends.flatMap((e) => gables(e, l, half, a, b)),
+    ];
+  });
+  return part(v + ':roof', [
+    ...strips.flat(),
+    ...ends.map((s) =>
+      box(-l, s * 1.584 - 0.025, 3.085, 2 * l, 0.05, 0.078, roofPaint),
+    ),
+    ...lamps.flatMap((x) => cap(x, true)),
+    ...vents.flatMap((x) => cap(x, false)),
+  ]);
+}
+function cap(x: number, lamp: boolean) {
+  const h = lamp ? 0.26 : 0.154;
+  return [
+    tube(p(x, 0, 3.54), p(x, 0, 3.6), lamp ? 0.132 : 0.09, black),
+    ...[0.61, 0.66, 0.71].map((z) =>
+      tube(p(x, 0, 3 + z), p(x, 0, 3.021 + z), lamp ? 0.093 : 0.08, black),
+    ),
+    tube(p(x, 0, 3.59), p(x, 0, 3.56 + h), lamp ? 0.045 : 0.057, iron),
+    tube(p(x, 0, 3.55 + h), p(x, 0, 3.6 + h), lamp ? 0.062 : 0.065, black),
+  ];
+}
+function anchors(v: LocalKey) {
+  const { length, half: h } = localCars[v];
+  const a: Record<string, Vec3> = {};
+  for (const e of ends) {
+    a['axle:' + e] = p(e * 2.5, 0, 0.5);
+    a['coupling:' + e] = p(
+      e * (length / 2 - COUPLING_PIVOT_INSET),
+      0,
+      COUPLING_PIN_Z,
+    );
+    a['couplingTrigger:' + e] = p((e * length) / 2, 0, COUPLING_PIN_Z);
+    a['gangway:' + e] = p(e * (length / 2 - 0.2), 0, 1.26);
+    a['tailDisc:' + e] = p((e * length) / 2, e * 0.875, 1.04);
+    a['door:' + e] = p(e * h, 0, 1.21);
+    a['shunter:' + e] = localDeck(v, e);
+    for (const s of ends) {
+      a['boarding:' + e + ':' + s] = p(e * (h + 0.4), s * 1.295, 1.205);
+      a['step:' + e + ':' + s] = p(e * (h + 0.4), s * 1.57, 0.564);
+      a['gate:' + e + ':' + s] = p(e * (length / 2 - 0.685), s * 1.295, 2.13);
+      a['buffer:' + e + ':' + s] = p((e * length) / 2, s * 0.875, 1.04);
+      a['tail:' + e + ':' + s] = p(e * (length / 2 - 0.65), s * 1.29, 2.1);
+    }
+  }
+  localCars[v].lamps.forEach((x, i) => {
+    a['lamp:' + i] = p(x, 0, 3.39);
+  });
+  if (v === 'cl06b') a.serviceDoor = p(-h + 1.135, 0.46, 1.205);
+  for (const seat of localSeats(v)) a[seat.id] = seat.position;
+  return a;
+}
+export function placedLocal(v: LocalKey, yaw = 0, open = false, phase = 0) {
+  const { half, length } = localCars[v],
+    beam = length / 2 - 0.65;
+  const parts: Part[] = [
+    {
+      id: 'local',
+      origin: p(),
+      yaw,
+      shapes: [],
+      anchors: anchors(v),
+    },
+    ...frame(beam, phase),
+    platformBrake(beam),
+    ...ends.flatMap((s) => [
+      wall(v, s),
+      ...end(s, half),
+      platform(s, half, beam),
+      ...ends.map((side) => entryGate(s, side, half, beam)),
+    ]),
+    part(v + ':inside', localInterior(v, half)),
+    ...(v === 'cl06b' ? [serviceDoor(half)] : []),
+    ...(open ? [] : [roof(v, beam)]),
+  ];
+  return placeAssembly({ id: 'local', parts }, {});
+}
+
+function serviceDoor(half: number) {
+  return part(
+    'service',
+    [
+      box(0, 0, 0, 0.71, 0.041, 1.88, wood),
+      box(0.61, -0.028, 0.84, 0.025, 0.03, 0.19, gold),
+    ],
+    p(-half + 0.78, 0.445, 1.205),
+  );
+}

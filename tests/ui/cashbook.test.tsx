@@ -104,6 +104,9 @@ describe('Kassenbuch', () => {
     ['cc', '37.400 M', 37400],
     ['abc4', '37.400 M', 37400],
     ['ab4', '37.400 M', 37400],
+    ['bcl05', '9.200 M', 9200],
+    ['cl06a', '9.100 M', 9100],
+    ['cl06b', '9.100 M', 9100],
     ['bay01', '39.500 M', 39500],
     ['bay08', '46.200 M', 46200],
     ['bay11', '44.600 M', 44600],
@@ -124,7 +127,7 @@ describe('Kassenbuch', () => {
       );
       tab('Beschaffung');
       tab('Personen- und Gepäckwagen');
-      expect(document.querySelectorAll('.catalog-family')).toHaveLength(8);
+      expect(document.querySelectorAll('.catalog-family')).toHaveLength(9);
       const c = wagonClasses.find((c) => c.key === key)!;
       const button = openVariant(`${c.mark} · ${c.name} kaufen`);
       expect(button.closest('li')!.textContent).toContain(price);

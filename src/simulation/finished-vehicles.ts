@@ -1,3 +1,4 @@
+import { localCars } from '../shared/bay-local-spec';
 import { bayCars } from '../shared/bay-coach-step';
 import { workVariants } from '../shared/work-wagon-variants';
 const LOCOMOTIVES = new Set([
@@ -56,6 +57,7 @@ const WAGONS = new Set([
   'abc4',
   'ab4',
   ...Object.keys(bayCars),
+  ...Object.keys(localCars),
   'ab4u',
   'b4u',
   'bc4u',
