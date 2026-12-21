@@ -22,7 +22,14 @@ const entry = (p: PlacedPart) =>
   p.id === 'local:service' ||
   p.id.startsWith('local:door:') ||
   p.id.startsWith('local:gate:');
+function passageTravel(parts: PlacedPart[]) {
+  if (parts.some((p) => p.id === 'local:partition'))
+    return (e: number) => (e > 0 ? 0.74 : 0.58);
+  const travel = parts.some((p) => p.id === 'local:load:1') ? 0.81 : 0.68;
+  return () => travel;
+}
 export function localDoors(parts: PlacedPart[], motion: LocalMotion) {
+  const travel = passageTravel(parts);
   const cargo = motion.cargo ?? motion;
   const t = motion.doorSide ? Math.min(1, Math.max(0, motion.door)) : 0;
   return parts.filter(entry).map((p) => {
@@ -33,14 +40,14 @@ export function localDoors(parts: PlacedPart[], motion: LocalMotion) {
         : p;
     if (kind === 'load')
       return Number(end) === cargo.doorSide ? shift(-1.59 * cargo.door) : p;
-    if (kind === 'service') return shift(-0.71 * (motion.serviceDoor ?? t));
+    if (kind === 'service') return shift(-0.66 * (motion.serviceDoor ?? t));
     if (kind === 'partition')
       return shift(0, -0.72 * (motion.serviceDoor ?? 0));
-    if (kind === 'door') return shift(0, -0.897 * t);
+    if (kind === 'door') return shift(0, -travel(Number(end)) * t);
     if (Number(side) !== motion.doorSide) return p;
     return {
       ...p,
-      angle: p.angle + (Number(end) * Number(side) * t * Math.PI) / 2,
+      angle: p.angle - (Number(end) * Number(side) * t * Math.PI) / 2,
     };
   });
 }

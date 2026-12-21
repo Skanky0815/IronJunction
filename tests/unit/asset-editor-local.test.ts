@@ -1,0 +1,86 @@
+import {
+  movedParts,
+  newCollisions,
+} from '../../src/review/asset-editor/editor-collisions';
+import { partBounds } from '../../src/review/asset-editor/editor-geometry';
+import { expect, it } from 'vitest';
+import { editorAsset } from '../../src/review/asset-editor/editor-catalogue';
+import {
+  assetFamily,
+  assetParams,
+} from '../../src/review/asset-editor/editor-family';
+import { buildParts } from '../../src/review/asset-editor/editor-build';
+import { targetOfAsset } from '../../src/review/asset-editor/editor-targets';
+import { vehicleEntry } from '../../src/rendering/vehicle-catalog';
+
+it.each(['bcl05', 'cl06a', 'cl06b', 'pwpostl', 'gwl'])(
+  'previews %s with game parts, working doors, wheels and staff anchors',
+  (key) => {
+    const asset = editorAsset('wagen:' + key),
+      v = asset.vehicle!('standard');
+    const params = assetParams(asset, 'standard');
+    const preview = (state: Record<string, number>) =>
+      buildParts(asset, 'standard', params, state);
+    const rest = preview({}),
+      moving = preview({
+        wheel: 0.13,
+        door: 1,
+        side: -1,
+        cargo: 1,
+        service: 1,
+        loaded: 1,
+        inside: 1,
+      });
+    expect(rest).toEqual(vehicleEntry(v)!.parts!(v));
+    const anchors = asset.anchors(params);
+    expect(anchors['brakeman:stand']).toBeDefined();
+    for (const e of [-1, 1]) {
+      expect(anchors['shunter:' + e]).toEqual(rest[0].anchors!['shunter:' + e]);
+      expect(anchors['couplingTrigger:' + e].x).toBeCloseTo((e * v.length) / 2);
+    }
+    const changed = (id: string) => {
+      const a = rest.find((p) => p.id === 'local:' + id)!;
+      const b = moving.find((p) => p.id === a.id)!;
+      expect(b).toBeDefined();
+      return [a, b];
+    };
+    for (const id of ['door:1', 'door:-1', 'wheel-spokes:0:1', 'gate:1:-1']) {
+      const [a, b] = changed(id);
+      expect(a).not.toEqual(b);
+    }
+    const [a, b] = changed('gate:1:1');
+    expect(a).toEqual(b);
+    const van = key === 'gwl' || key === 'pwpostl';
+    expect(assetFamily(asset)).toBe(van ? key : 'local');
+    expect(targetOfAsset(asset)?.file).toBe(
+      'src/rendering/params/' + (van ? key : 'local') + '.params.json',
+    );
+    if (van) {
+      expect(
+        moving.filter((p) => p.id.startsWith('local:parcels:')),
+      ).toHaveLength(4);
+      expect(changed('load:-1')[1].position.x).toBeCloseTo(-1.59);
+      expect(changed('load:1')[1].position.x).toBe(0);
+    }
+  },
+);
+
+it.each(['bcl05', 'cl06a', 'cl06b', 'pwpostl', 'gwl'])(
+  'keeps %s clear through the opening cycle on either side',
+  (key) => {
+    const asset = editorAsset('wagen:' + key);
+    const params = assetParams(asset, 'standard');
+    const build = (state: Record<string, number>) =>
+      buildParts(asset, 'standard', params, state);
+    const rest = build({}),
+      before = partBounds(rest);
+    for (const side of [-1, 1])
+      for (const t of [0.25, 0.5, 0.87, 1]) {
+        const parts = build({ door: t, cargo: t, service: t, side, loaded: 1 });
+        expect(
+          newCollisions(partBounds(parts), before, movedParts(parts, rest)),
+          key + ' ' + side + ' ' + t,
+        ).toEqual([]);
+      }
+  },
+);

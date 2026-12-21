@@ -275,7 +275,6 @@ function postVents() {
 function furnishings() {
   const wood = 0x93633b;
   return part('post:inside', [
-    box(-beam, -1.37, 1.153, 7.215, 2.74, 0.061, wood, 'timber'),
     ...sides.flatMap((s) => [
       box(0.944, s > 0 ? 0.36 : -1.37, 1.213, 0.05, 1.01, 1.94, wood),
       box(2.66, s > 0 ? 0.46 : -1.36, 1.92, 0.47, 0.9, 0.064, wood),
@@ -289,7 +288,6 @@ function furnishings() {
       box(1.01, y, 1.91, 0.39, 0.024, 0.57, wood),
     ),
     box(1.03, -1.31, 1.24, 0.39, 0.84, 0.42, 0x704232),
-    ...[-3.3, -1.71].map((x) => box(x, 0.92, 1.21, 0.98, 0.44, 0.44, wood)),
   ]);
 }
 function pediment(x: number) {
@@ -319,12 +317,11 @@ export function placedPost(yaw: number, inside: boolean, loaded = false) {
     passage(1, h - 0.04),
     passage(-1, -beam + 0.04),
     part('gables', [pediment(h), pediment(-beam)]),
-    furnishings(),
-    partition(),
+    ...interior(),
     ...(loaded ? localParcels() : []),
     ...(inside ? [] : [roof()]),
   ];
-  return placeAssembly({ id: 'local', parts }, {});
+  return placeAssembly({ id: 'pwpostl', parts }, {});
 }
 function root(yaw: number): Part {
   return {
@@ -377,3 +374,17 @@ function partition() {
 }
 
 export const vanParts = { pane, windowBars, roof, endWall, passage, pediment };
+
+function interior() {
+  return [
+    part('post:floor', [
+      box(-beam, -1.37, 1.153, 7.215, 2.74, 0.061, 0x93633b, 'timber'),
+    ]),
+    part(
+      'post:benches',
+      [-3.3, -1.71].map((x) => box(x, 0.92, 1.21, 0.98, 0.44, 0.44, 0x93633b)),
+    ),
+    furnishings(),
+    partition(),
+  ];
+}

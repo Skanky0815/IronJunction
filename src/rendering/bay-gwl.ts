@@ -138,7 +138,7 @@ export function placedGwl(yaw: number, inside: boolean, loaded = false) {
     ...(loaded ? localParcels() : []),
     ...(inside ? [] : [roof(beam + 0.089, lamps)]),
   ];
-  return placeAssembly({ id: 'local', parts }, {});
+  return placeAssembly({ id: 'gwl', parts }, {});
 }
 export function createGwl(
   materials: MaterialPalette,

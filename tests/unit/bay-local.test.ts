@@ -54,7 +54,7 @@ for (const key of ['bcl05', 'cl06a', 'cl06b'] as const) {
                 p.position.x - original.position.x,
                 p.position.y - original.position.y,
               ),
-            ).toBeCloseTo(p.id === 'local:service' ? 0.71 : 0.897);
+            ).toBeCloseTo(p.id === 'local:service' ? 0.66 : 0.68);
         }
         expect(localDoors(parts, { ...motion, door: 0 })).toEqual(
           parts.filter((p) => opened.some((q) => q.id === p.id)),

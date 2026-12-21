@@ -1,3 +1,4 @@
+import { localEditor } from './editor-local';
 import { wagonClasses } from '../../simulation/wagon-classes';
 import { beerClass, esslingenClass } from '../../simulation/beer-class';
 import type { WagonClass } from '../../simulation/wagon-classes';
@@ -43,10 +44,11 @@ function wagonAsset(c: WagonClass): EditorAsset {
     );
   const label = `${c.mark} · ${c.name}`;
   const id = `wagen:${c.key}`;
-  return readOnly(
+  const asset = readOnly(
     { id, label, mark: c.mark, category: 'wagen', variants },
     vehicle,
   );
+  return localEditor(asset, c.key);
 }
 
 const LAB_CATEGORY: Partial<Record<Definition['category'], EditorCategory>> = {
