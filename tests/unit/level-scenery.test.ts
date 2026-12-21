@@ -98,8 +98,16 @@ describe('Kulissen aus Leveldaten', () => {
     const field = plan.layout!(n).find((d) => d.kind === 'pastures')!;
     for (const [, y, , depth] of field.paddocks)
       expect(y + depth < -40 || y > 40).toBe(true);
-    expect(plan.farmland!.roads).toHaveLength(8);
-    expect(plan.woods!.orchardX).toContain(165);
+    expect(plan.farmland!.roads).toHaveLength(6);
+    const paving = decorations.filter((d) => d.kind === 'paving');
+    const walk = paving.find((d) => d.p.x === 72)!;
+    const square = paving.find((d) => d.p.x === walk.p.x + walk.width)!;
+    expect(square.p.x + square.width).toBeGreaterThan(270);
+    expect(square.p.y).toBe(walk.p.y);
+    expect(
+      decorations.some((d) => d.kind === 'model' && d.variant === 'kiosk'),
+    ).toBe(true);
+    expect(plan.woods!.orchardX).toContain(178);
     expect(n.edges[plan.woods!.track]).toBeDefined();
     expect(telegraphLines(n)).toEqual([]);
   });

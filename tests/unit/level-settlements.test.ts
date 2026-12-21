@@ -49,7 +49,9 @@ it.each(stationKeys)(
     else expect(sites).toEqual([]);
     if (id === 'kleinwalde') {
       const { drives } = data.farmland!;
-      expect(drives.filter(([, z]) => z === 0.01)).toHaveLength(7);
+      const entrances = drives.filter(([, z]) => z === 0.01);
+      expect(entrances).toHaveLength(13);
+      for (const [v] of entrances) expect([v[5], v[7]]).toEqual([-27, -27]);
       expect(drives.some(([v]) => v[0] < -400)).toBe(true);
       for (const [v] of drives)
         expect(v.length === 8 && v.every(Number.isFinite)).toBe(true);

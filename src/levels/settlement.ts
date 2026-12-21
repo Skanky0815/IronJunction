@@ -19,7 +19,10 @@ type TreeRow = {
 };
 type Block =
   | { houses: VillageSite[]; ground?: number; paths?: boolean }
-  | Extract<Decoration, { kind: 'pastures' | 'farms' | 'allotments' | 'model' }>
+  | Extract<
+      Decoration,
+      { kind: 'pastures' | 'farms' | 'allotments' | 'model' | 'lamps' }
+    >
   | { paving: [number, number, number, number][] }
   | { trees: TreeRow };
 type Settlement = {

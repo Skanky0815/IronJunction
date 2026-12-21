@@ -1,3 +1,10 @@
+import {
+  stationHouses,
+  gardenDetails,
+  forecourt,
+  paving,
+  streetLamps,
+} from './station-square';
 import { farmsteads, village, villageDrives } from './village-square';
 import { outerFields, outskirts, paths } from './countryside';
 import { settlement } from '../settlement';
@@ -23,8 +30,12 @@ const margins = [
   [20, -54, 46, -53],
   [76, -67, 76, -77],
   [115, -65, 114, -52],
-  [27, -21, 87, -16],
+  [27, -19, 66, -17],
+  [83, -18, 98, -16],
   [7, 15, 96, 12],
+  [116, -17, 153, -18],
+  [190, -17, 225, -17],
+  [300, -16, 336, -18],
   [108, 12, 143, 12],
   [433, -11, 444, 28],
   [445, 40, 519, 43],
@@ -63,25 +74,27 @@ const farmland: Farmland = {
     ...villageDrives,
     [[143, -40, 146, -40, 146, -74, 143, -74], 0.014],
     [[126, -74, 144, -74, 144, -71, 126, -71], 0.013],
-    ...sites.flatMap(([variant, x, y]): Farmland['drives'] => {
-      const half = driveWidths[variant];
-      if (!half) return [];
-      return [
-        [
+    ...[...sites, ...stationHouses].flatMap(
+      ([variant, x, y]): Farmland['drives'] => {
+        const half = driveWidths[variant];
+        if (!half) return [];
+        return [
           [
-            x - half,
-            y - 5,
-            x + half,
-            y - 5,
-            x + half + 1,
-            -27,
-            x - half - 1,
-            -27,
+            [
+              x - half,
+              y - 5,
+              x + half,
+              y - 5,
+              x + half + 1,
+              -27,
+              x - half - 1,
+              -27,
+            ],
+            0.01,
           ],
-          0.01,
-        ],
-      ];
-    }),
+        ];
+      },
+    ),
   ],
   fields: [
     ...outerFields,
@@ -102,12 +115,14 @@ const farmland: Farmland = {
     [[313, 27, 410, 22, 414, 26, 313, 31], 0.012],
     [[285, 23, 352, 25, 352, 29, 285, 32], 0.011],
     [[-17, -57, 30, -27, 30, -23, -17, -53], 0.015],
-    [[264, -23, 275, -23, 275, -21, 264, -21], 0.01],
-    [[261, -21, 279, -21, 279, -5, 261, -5], 0.005],
   ],
 };
 export const scenery: Scenery = settlement({
   views: {
+    vorplatz: { x: 270, y: -19, zoom: 22 },
+    bahnhofsviertel: { x: 257, y: -23, zoom: 9 },
+    bahnhofstrasse: { x: 167, y: -24, zoom: 5 },
+    hausgaerten: { x: 182, y: -38, zoom: 16 },
     dorfplatz: { x: 69, y: -39, zoom: 19 },
     dorfkern: { x: 69, y: -59, zoom: 9 },
     obstgarten: { x: 80, y: -78, zoom: 13 },
@@ -118,6 +133,23 @@ export const scenery: Scenery = settlement({
   },
   farmland,
   blocks: [
+    { paving },
+    { kind: 'lamps', points: streetLamps },
+    {
+      kind: 'model',
+      variant: 'kiosk',
+      p: { x: 257.6, y: -19 },
+      angle: -Math.PI / 2,
+      z: 0.038,
+    },
+    { houses: forecourt, ground: 0.038, paths: false },
+    {
+      houses: [...stationHouses, ...gardenDetails],
+      ground: 0.012,
+      paths: false,
+    },
+    { trees: { x: 250, y: -16, step: 4, count: 2, scale: 0.69 } },
+    { trees: { x: 285, y: -15, step: 5, count: 3, scale: 0.69, wave: 1.5 } },
     { houses: sites, ground: 0, paths: false },
     { houses: village, ground: 0.02, paths: false },
     { kind: 'farms', farms: farmsteads },
@@ -164,9 +196,9 @@ export const scenery: Scenery = settlement({
     treeSpacing: 3.35,
     length: 880,
     margins,
-    row: [161, 188, 211, 233, 260, 271, 296, 329, 369],
-    orchardX: [165, 175, 185, 244, 254, 264, 274, 284, 294],
-    orchardY: [-44, -51],
+    row: [160, 176, 195, 211, 238, 257, 275, 296, 316, 344, 369],
+    orchardX: [159, 178, 191, 244, 250, 259, 274, 296, 318, 348],
+    orchardY: [-45, -51],
     hedge: [108, 140, -43, 0.094],
   },
 });
