@@ -11,12 +11,7 @@ import {
 } from './camera-bounds';
 import { trackNameplates, trackPlateRows } from './track-nameplates';
 import type { CameraView, WorldContext } from './world-view-types';
-import {
-  centerOn,
-  toWorld,
-  toScreenAt,
-  visibleWorld,
-} from './camera-transform';
+import { centerOn, toScreenAt, visibleWorld } from './camera-transform';
 import { drawTrackAreas } from './world-view-track-areas';
 import { placeEquipmentPlates } from './equipment-nameplates';
 import { orientNumberPlates } from './world-view-trains';
@@ -255,9 +250,6 @@ export function watchResize(
   camera.apply();
   const observer = new ResizeObserver(() => {
     if (width !== element.clientWidth || height !== element.clientHeight) {
-      const center = toWorld(camera.view, { x: width / 2, y: height / 2 });
-      if (ctx.props.current.selection?.kind === 'interlocking')
-        Object.assign(camera.view, centerOn(camera.view, center, element));
       width = element.clientWidth;
       height = element.clientHeight;
       resizeCanvas();

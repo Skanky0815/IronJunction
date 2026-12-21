@@ -31,12 +31,16 @@ test('opening the interlocking keeps the camera, tabs and the focus button jump 
   await ready(page);
   await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
   const camera = await cameraOf(page);
+  const height = () => map.evaluate((el) => el.clientHeight);
+  const fullHeight = await height();
   await page.keyboard.press('b');
+  await expect.poll(height).toBeLessThan(fullHeight);
   await expect.poll(() => cameraOf(page)).toEqual(camera);
   await page
     .getByRole('button', { name: 'Hebel Fw · 1 umlegen', exact: true })
     .hover();
   await expect(map).toHaveAttribute('data-hovered-lever', 'switch:W01');
+  expect(await cameraOf(page)).toEqual(camera);
   await page
     .getByRole('button', { name: 'Signalhebel Fw · Hs W umlegen', exact: true })
     .hover();
@@ -69,6 +73,7 @@ test('opening the interlocking keeps the camera, tabs and the focus button jump 
     .getByRole('button', { name: 'Stellwerkleiste schließen', exact: true })
     .click();
   await expect(map).toHaveAttribute('data-hovered-lever', '');
+  await expect.poll(height).toBe(fullHeight);
   await expect.poll(() => cameraOf(page)).toEqual(atFo);
 });
 

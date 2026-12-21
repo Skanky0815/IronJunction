@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom';
 import { stationLevels, networkLevel } from '../../levels/catalog';
 import type { Network } from '../../shared/types';
 import type { AppCtx } from '../app/derive';
@@ -9,7 +10,7 @@ export function jumpTo(ctx: AppCtx, id: string) {
   const controls = ctx.controls.current;
   if (!view || !controls) return false;
   if (ctx.state.network.interlockings.some((box) => box.id === id))
-    ctx.ui.select({ kind: 'interlocking', id });
+    flushSync(() => ctx.ui.select({ kind: 'interlocking', id }));
   controls.focus(
     view.point,
     view.scale,
