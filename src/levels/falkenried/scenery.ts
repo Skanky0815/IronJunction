@@ -1,3 +1,9 @@
+import {
+  ruralFields,
+  ruralDrives,
+  ruralClearings,
+  ruralSites,
+} from './countryside';
 import type { Roads } from '../roads';
 import { DEPOT_APRON, millSite } from './objects';
 import { findQuarrySite } from '../../simulation/quarry-site';
@@ -9,6 +15,7 @@ import type { Point } from '../../shared/types';
 import { routes, FIELD_AREAS, TOWN_AREA } from './landscape';
 import { WORKER_HOUSE_SITES, WORKER_HOUSE_AREA } from './worker-sites';
 const FIELDS = [
+  ...ruralFields,
   [234, 255, 288, 243, 295, 281, 239, 288],
   [15, 55, 390, 35, 410, 195, 32, 220],
   [50, 630, 400, 630, 455, 865, 0, 865],
@@ -185,6 +192,9 @@ export const scenery: Scenery = {
   views: {
     telegrafWest: { x: 392, y: 357, zoom: 36 },
     telegrafOst: { x: 1134, y: 357, zoom: 36 },
+    westdorf: { x: -1094, y: 226, zoom: 8 },
+    ostfeld: { x: 2757, y: 252, zoom: 7 },
+    suedhof: { x: 1100, y: 510, zoom: 8 },
     hof: { x: 195, y: 273, zoom: 10 },
     kleingaerten: { x: 405, y: 219, zoom: 13 },
     bahnhofsplatz: { x: 569, y: 280, zoom: 6 },
@@ -196,6 +206,7 @@ export const scenery: Scenery = {
     fields: [],
     roads: [],
     drives: [
+      ...ruralDrives,
       [[181, 255, 187, 255, 186, 270, 182, 270], 0.016],
       [[181, 257, 230, 251, 230, 254, 181, 260], 0.013],
       [[228, 253, 231, 253, 236, 286, 233, 286], 0.012],
@@ -204,6 +215,7 @@ export const scenery: Scenery = {
     ],
   },
   layout: () => [
+    ...ruralSites(),
     { kind: 'farms', farms: [[184, 257]] },
     {
       kind: 'pastures',
@@ -258,6 +270,7 @@ export const scenery: Scenery = {
   ],
   clearings: [
     ...FIELD_AREAS,
+    ...ruralClearings,
     { left: 165, top: 247, right: 300, bottom: 294 },
     { left: 386, top: 200, right: 427, bottom: 221 },
     TOWN_AREA,

@@ -61,6 +61,11 @@ describe('Kulissen aus Leveldaten', () => {
     expect(plan.layout!(n).map((d) => d.kind)).toEqual(
       expect.arrayContaining(['farms', 'pastures', 'allotments']),
     );
+    const farms = plan.layout!(n).flatMap((d) =>
+      d.kind === 'farms' ? d.farms : [],
+    );
+    expect(farms.some(([x]) => x < -1800)).toBe(true);
+    expect(farms.some(([x]) => x > 3300)).toBe(true);
     expect(telegraphLines(n)).toHaveLength(2);
     expect(
       mapTerrainLayout([], n, false).areas.filter((a) => a.kind === 'field'),
@@ -70,10 +75,14 @@ describe('Kulissen aus Leveldaten', () => {
     const n = startStation('kleinwalde', false).network;
     const plan = scenePlan(n)!;
     expect(plan.settlement).toBeUndefined();
-    expect(plan.layout!(n).filter((d) => d.kind === 'house')).toHaveLength(14);
+    const houses = plan.layout!(n).filter((d) => d.kind === 'house');
+    expect(houses).toHaveLength(30);
+    expect(houses.map((h) => h.variant)).toEqual(
+      expect.arrayContaining(['church', 'firehouse']),
+    );
     const field = plan.layout!(n).find((d) => d.kind === 'pastures')!;
     for (const [, y, , depth] of field.paddocks)
-      expect(y + depth).toBeLessThan(-40);
+      expect(y + depth < -40 || y > 40).toBe(true);
     expect(plan.farmland!.roads).toHaveLength(8);
     expect(plan.woods!.orchardX).toContain(165);
     expect(n.edges[plan.woods!.track]).toBeDefined();

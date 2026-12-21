@@ -46,7 +46,13 @@ it.each(stationKeys)(
     } else expect(data.settlement).toBeUndefined();
     if (id === 'westhafen') expect(sites.length).toBeGreaterThan(25);
     else expect(sites).toEqual([]);
-    if (id === 'kleinwalde') expect(data.farmland!.drives).toHaveLength(7);
+    if (id === 'kleinwalde') {
+      const { drives } = data.farmland!;
+      expect(drives.filter(([, z]) => z === 0.01)).toHaveLength(7);
+      expect(drives.some(([v]) => v[0] < -400)).toBe(true);
+      for (const [v] of drives)
+        expect(v.length === 8 && v.every(Number.isFinite)).toBe(true);
+    }
   },
 );
 it('legt abweichende Häuserzeilen mit passendem Gehweg und Schildern an', () => {

@@ -23,12 +23,18 @@ const nodes = {
   ramp: { x: 365, y: 16 },
 };
 
+export const approachSegments = [
+  line(nodes.approach, entry),
+  ...curve,
+  line({ x: 0, y: 0 }, west),
+];
+
 // prettier-ignore
 function tracks() {
-  const { approach, east, end, street, divider, ramp } = nodes;
+  const { east, end, street, divider, ramp } = nodes;
   const bend = { x: east.x - 80, y: 8 };
   return levelNetwork(nodes, [
-    { id: 'line', name: 'Strecke', from: 'approach', to: 'west', segments: [line(approach, entry), ...curve, line({x:0,y:0},west)] },
+    { id: 'line', name: 'Strecke', from: 'approach', to: 'west', segments: approachSegments },
     { id: 'platform', name: 'Gleis 1 · Bahnsteig', from: 'west', to: 'east', segments: [line(west, east)] },
     { id: 'head', name: 'Ausziehgleis', from: 'east', to: 'end', segments: [line(east, end)], shuntOnly: true },
     { id: 'lead', name: 'Zufahrt Gleis 2', from: 'west', to: 'junction', segments: [lead], shuntOnly: true },
