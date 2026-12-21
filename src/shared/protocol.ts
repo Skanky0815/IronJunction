@@ -15,8 +15,19 @@ import type {
   WagonNeed,
 } from './types';
 import type { CargoStep } from './shunting-types';
+export type CabAction =
+  | { kind: 'take' | 'return' | 'reset' }
+  | { kind: 'direction' | 'throttle' | 'brake' | 'locoBrake'; value: number }
+  | { kind: 'clearRoute' | 'drains' }
+  | {
+      kind: 'step';
+      lever: 'brake' | 'locoBrake' | 'direction' | 'throttle';
+      delta: 1 | -1;
+    }
+  | { kind: 'route'; edgeId: string; distance: number };
 export type Command =
   | { type: 'turnTable'; stall: number }
+  | { type: 'cab'; locomotiveId: string; action: CabAction }
   | { type: 'stationCargo'; consistId: string; step: CargoStep }
   | {
       type: 'loadQuarry';

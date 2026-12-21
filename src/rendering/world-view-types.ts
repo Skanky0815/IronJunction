@@ -29,7 +29,15 @@ export type MapControls = {
   pose: () => CameraPose;
   setPose: (pose: CameraPose | null) => void;
 };
+export type CabLook = {
+  fov?: number;
+  seat?: 'window' | 'firebox' | 'rear';
+  side: -1 | 0 | 1;
+  yaw: number;
+  pitch: number;
+};
 export type WorldViewProps = {
+  cabLook?: CabLook | null;
   state: GameState;
   capture?: boolean;
   selection: Selection;
@@ -44,6 +52,7 @@ export type WorldViewProps = {
   showJourneyTargets: boolean;
   showLoadingZones: boolean;
   showTrackAreas: boolean;
+  showFps?: boolean;
   showCouplers?: boolean;
   showNumbers: boolean;
   shadows?: boolean;

@@ -1,4 +1,5 @@
 import { networkLevel } from '../levels/catalog';
+import { setCabCards } from './gpu/card-levels';
 import { attachWorldTicker } from './world-view-ticker';
 import type { MapControls } from './world-view-types';
 import type { CameraPose } from '../shared/camera-pose';
@@ -15,7 +16,7 @@ import { createClearanceMarkerArtwork } from './clearance-marker-drawing';
 import { createZoneMarkerArtwork } from './zone-markers';
 import { VegetationLibrary } from './vegetation-library';
 import { createStopMarkerArtwork } from './stop-markers';
-import type { Network } from '../shared/types';
+export { layoutKey } from './world-layout-key';
 import { createCamera, watchResize } from './world-view-camera';
 import { attachPointerInput } from './world-view-pointer';
 import {
@@ -166,6 +167,7 @@ function connectWorld(
   app.start();
   return () => {
     cancelBuild();
+    if (camera.cab) setCabCards(false, camera.view.elevation);
     observer.disconnect();
     if (props.current.controls.current === controls)
       props.current.controls.current = null;
@@ -197,36 +199,6 @@ function focusStart(
   if (focusTestLevel(ctx, camera)) return;
   focusG10Preview(ctx, camera);
   focusArtworkPreview(ctx, camera);
-}
-
-export function layoutKey(network: Network) {
-  return JSON.stringify({
-    station: network.stations?.[0]?.id,
-    edges: Object.values(network.edges).map((e) => [
-      e.id,
-      e.name,
-      e.from,
-      e.to,
-      e.geometry.segments,
-      e.geometry.profile,
-    ]),
-    switches: network.switches.map((sw) => [
-      sw.id,
-      sw.nodeId,
-      sw.stem,
-      sw.branches,
-    ]),
-    signals: network.signals.map((s) => [
-      s.id,
-      s.kind,
-      s.position,
-      s.arms,
-      s.interlockingId,
-      s.distantFor,
-    ]),
-    boxes: network.interlockings,
-    stopMarkers: network.stopMarkers,
-  });
 }
 
 function focusG10Preview(

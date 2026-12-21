@@ -38,9 +38,13 @@ export function reliefVisibility(
   );
   const transform = new Matrix3();
   return () =>
-    intersectsRelief(
-      bounds,
-      transform.multiplyMatrices(frame.projection, frame.stage).multiply(local),
-      view,
-    );
+    frame.frustum
+      ? frame.frustum.intersectsBox(bounds)
+      : intersectsRelief(
+          bounds,
+          transform
+            .multiplyMatrices(frame.projection, frame.stage)
+            .multiply(local),
+          view,
+        );
 }

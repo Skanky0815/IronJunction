@@ -1,7 +1,8 @@
 import { connectionFor } from './world-portals';
 import type { Consist, GameState, Network, Portal } from '../shared/types';
 import { accelerationLimit, brakingDistance, SERVICE_BRAKE } from './motion';
-import { consistVmax, KMH } from './speed-profile';
+import { consistVmax } from './speed-profile';
+import { KMH } from './motion-constants';
 import { LINE_VMAX_KMH } from './line-speed';
 
 export const LINE_VMAX = LINE_VMAX_KMH * KMH;

@@ -1,5 +1,5 @@
 import { previewRegion } from './regions';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const DARK = 'ironjunction.darkMode';
 const FPS = 'ironjunction.showFps';
@@ -28,6 +28,17 @@ export function applyTheme(dark = stored(DARK)) {
 export function useDisplayOptions() {
   const [darkMode, setDark] = useState(() => stored(DARK)),
     [showFps, setFps] = useState(() => stored(FPS));
+  useEffect(() => {
+    function toggle(e: KeyboardEvent) {
+      if (e.key !== 'F3' || e.repeat || e.altKey || e.ctrlKey || e.metaKey)
+        return;
+      e.preventDefault();
+      store(FPS, !showFps);
+      setFps(!showFps);
+    }
+    window.addEventListener('keydown', toggle);
+    return () => window.removeEventListener('keydown', toggle);
+  }, [showFps]);
   return {
     darkMode,
     setDarkMode: (on: boolean) => {

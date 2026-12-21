@@ -85,7 +85,8 @@ export function updateEngineShedRoof(
   ];
   const inside = poses.filter((p) => insideEngineShed(p, site));
   setShedOccupied(inside.length > 0);
-  const hidden = inside.some((p) => watched.includes(p.id));
+  const hidden =
+    !frame.props.cabLook && inside.some((p) => watched.includes(p.id));
   roof.visible = !hidden;
   element.dataset.engineShedRoof = hidden ? 'hidden' : 'shown';
 }

@@ -1,7 +1,8 @@
+import { bufferStopSetback } from '../shared/buffer-stop';
 import { signalName } from '../shared/signal-labels';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import type { Consist, GameState } from '../shared/types';
-import { limitAhead, limitMessage } from './stop-markers';
+import { limitAhead, limitMessage, stopBoard } from './stop-markers';
 import { nextClosedSignal } from './signal-stops';
 import { automaticConsist } from './freight';
 import { locate, routeTo } from './track';
@@ -58,6 +59,16 @@ function routeProposal(s: GameState, c: Consist, destination: Goal) {
     );
   return { proposed, distance: route.distance };
 }
+function bufferDistance(s: GameState, c: Consist) {
+  const last = c.path.at(-1)!;
+  if (!stopBoard(s.network, last.edgeId, last.direction, ['bufferStop']))
+    return Infinity;
+  const end = c.path.reduce(
+    (sum, l) => sum + s.network.edges[l.edgeId].geometry.length,
+    0,
+  );
+  return end - bufferStopSetback() - c.head;
+}
 function limitProposal(
   s: GameState,
   c: Consist,
@@ -65,15 +76,18 @@ function limitProposal(
   distance: number,
   signalStop: SignalStop | null,
 ) {
-  const limit = limitAhead(
-    s,
-    proposed.path,
-    c.head,
-    proposed.target!,
-    c.movementMode,
-    c.id,
-  );
-  if (limit) throw Error(limitMessage(limit.marker));
+  if (c.cab) distance = Math.min(distance, bufferDistance(s, proposed));
+  else {
+    const limit = limitAhead(
+      s,
+      proposed.path,
+      c.head,
+      proposed.target!,
+      c.movementMode,
+      c.id,
+    );
+    if (limit) throw Error(limitMessage(limit.marker));
+  }
   const free = clearance(s, proposed);
   if (c.movementMode === 'train' && free < distance - 1e-7)
     throw Error(
@@ -91,9 +105,35 @@ function signalStopFor(
   goal: Goal,
   prepared: boolean,
 ) {
-  return !prepared && !automaticConsist(s, c)
+  return !c.cab && !prepared && !automaticConsist(s, c)
     ? nextClosedSignal(s, c, goal.edgeId, goal.distance)
     : null;
+}
+export function proposeMove(
+  s: GameState,
+  c: Consist,
+  originalGoal: Goal,
+  prepared = false,
+) {
+  const signalStop = signalStopFor(s, c, originalGoal, prepared);
+  if (signalStop && signalStop.ahead <= SIGNAL_STOP_DISTANCE + 0.05)
+    waitBeforeSignal(s, c, signalStop.signalId, originalGoal);
+  const { proposed, distance } = routeProposal(
+    s,
+    c,
+    signalStop ?? originalGoal,
+  );
+  limitProposal(s, c, proposed, distance, signalStop);
+  if (signalStop && proposed.stopReason === 'signal')
+    proposed.signalWait = { signalId: signalStop.signalId, ...originalGoal };
+  else delete proposed.signalWait;
+  delete proposed.plan;
+  return proposed;
+}
+export function acceptMove(c: Consist, proposed: Consist) {
+  Object.assign(c, proposed);
+  if (!proposed.signalWait) delete c.signalWait;
+  delete c.plan;
 }
 export function moveConsist(
   s: GameState,
@@ -105,21 +145,9 @@ export function moveConsist(
   stopped(s, c);
   const edge = validTarget(s, command);
   const originalGoal = { edgeId: command.edgeId, distance: command.distance };
-  const signalStop = signalStopFor(s, c, originalGoal, prepared);
-  if (signalStop && signalStop.ahead <= SIGNAL_STOP_DISTANCE + 0.05)
-    waitBeforeSignal(s, c, signalStop.signalId, originalGoal);
-  const { proposed, distance } = routeProposal(
-    s,
-    c,
-    signalStop ?? originalGoal,
-  );
-  limitProposal(s, c, proposed, distance, signalStop);
+  const proposed = proposeMove(s, c, originalGoal, prepared);
   acquireReservation(s, proposed, prepared);
-  Object.assign(c, proposed);
-  if (signalStop && c.stopReason === 'signal')
-    c.signalWait = { signalId: signalStop.signalId, ...originalGoal };
-  else delete c.signalWait;
-  delete c.plan;
+  acceptMove(c, proposed);
   c.status = 'Beschleunigt';
   emit(s, `Fahrauftrag: ${edge.name}.`);
 }

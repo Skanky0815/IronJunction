@@ -1,3 +1,4 @@
+import { reliefIndex } from './relief-index';
 import { Geometry, Mesh, State } from '../scene';
 import type { Point } from '../../shared/types';
 import { reliefVertex, TERRAIN_RELIEF_VERTEX } from './terrain-shader';
@@ -25,19 +26,6 @@ function grid(
       position.set([x, y, h === 0 ? -SINK : h], (j * columns + i) * 3);
     }
   return { columns, rows, position };
-}
-
-function indices(columns: number, rows: number) {
-  const index = new Uint32Array((columns - 1) * (rows - 1) * 6);
-  let n = 0;
-  for (let j = 0; j < rows - 1; j++)
-    for (let i = 0; i < columns - 1; i++) {
-      const a = j * columns + i,
-        b = a + columns;
-      index.set([a, a + 1, b + 1, a, b + 1, b], n);
-      n += 6;
-    }
-  return index;
 }
 
 function slopes({ position, columns, rows }: ReturnType<typeof grid>) {
@@ -83,7 +71,7 @@ export function createReliefMesh(
 }
 
 function reliefGeometry(g: ReturnType<typeof grid>, lit: boolean) {
-  const index = indices(g.columns, g.rows);
+  const index = reliefIndex(g);
   return releaseAfterUpload(
     new Geometry({
       attributes: {

@@ -45,7 +45,14 @@ function gate() {
     element: { dataset: {} },
   } as unknown as WorldContext;
   const render = createRenderGate(ctx, { view } as Camera);
-  return { render, view, app, props, count: () => renders };
+  return {
+    render,
+    view,
+    app,
+    props,
+    data: ctx.element.dataset,
+    count: () => renders,
+  };
 }
 
 it('zeichnet nur bei Änderung, Kamerabewegung, Größenänderung oder als Herzschlag', () => {
@@ -71,4 +78,17 @@ it('zeichnet den Schattenwechsel auch bei ruhender Karte sofort', () => {
   expect(render(false, 32)).toBe(false);
   props.current.shadows = true;
   expect(render(false, 48)).toBe(true);
+});
+
+it('keeps idle status through the heartbeat and clears it on a camera change', () => {
+  const { render, data, view } = gate();
+  render(false, 0);
+  render(false, 16);
+  expect(data.renderIdle).toBeUndefined();
+  render(false, 500);
+  render(false, HEARTBEAT_MS);
+  expect(data.renderIdle).toBe('true');
+  view.tx++;
+  render(false, HEARTBEAT_MS + 10);
+  expect(data.renderIdle).toBeUndefined();
 });

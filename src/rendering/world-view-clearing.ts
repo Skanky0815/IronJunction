@@ -125,13 +125,16 @@ function fadedCount(ctx: WorldContext, target: ClearingTarget) {
 }
 
 export function createClearing(ctx: WorldContext, camera: Camera) {
+  let fading = true;
   return (s: GameState) => {
     const screen = screenOf(ctx);
     const target = clearingArea(ctx, camera, s),
       grown = loadForestModels(
         ctx,
-        stageToWorld().apply({ x: screen.width / 2, y: screen.height / 2 }),
+        camera.cabOrigin ??
+          stageToWorld().apply({ x: screen.width / 2, y: screen.height / 2 }),
       );
+    if (camera.cab) target.strength = 0;
     const masked =
       target.strength > 0 &&
       fillClearingMask(
@@ -142,7 +145,8 @@ export function createClearing(ctx: WorldContext, camera: Camera) {
         screen,
         ctx.network,
       );
-    fadeModelTrees(ctx, target);
+    if (fading || target.strength > 0) fadeModelTrees(ctx, target);
+    fading = target.strength > 0;
     if (!setVegetationClearing(target, screen)) return grown || masked;
     const data = ctx.element.dataset;
     data.vegetationClearing = target.strength.toFixed(2);

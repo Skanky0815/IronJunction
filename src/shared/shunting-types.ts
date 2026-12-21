@@ -30,6 +30,7 @@ export type ShuntStep =
 export type ShuntingStatus =
   'ready' | 'running' | 'paused' | 'done' | 'cancelled';
 export type ShuntingOrder = {
+  beforeCab?: string[];
   locomotiveId: string;
   steps: ShuntStep[];
   current: number;
@@ -58,4 +59,14 @@ export type Uncoupling = {
   side: 1 | -1;
   vehicleIds: string[];
   split: boolean;
+};
+export type Cab = {
+  locomotiveId: string;
+  direction: number;
+  throttle: number;
+  drainsOpen: boolean;
+  boilerBar: number;
+  brake: number;
+  locoBrake: number;
+  rolling?: boolean;
 };

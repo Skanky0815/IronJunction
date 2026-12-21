@@ -1,21 +1,27 @@
+import { cabPreview, cabPreviewSpec } from './asset-lab-cab';
+import { t3Profile } from '../shared/cab-profile';
+import type { Readings } from '../rendering/t3-cab-instruments';
 import { T3 } from '../rendering/t3-spec';
 import type { T3HatchMotion } from '../rendering/t3-hatches';
 import type { LabAsset, LabState } from './asset-lab-state';
 import { objectPreview } from './asset-lab-preview-model';
 import type { PreviewSpec } from './asset-lab-preview-model';
-export const t3PreviewSpec = (variant = 'model'): PreviewSpec => ({
-  kind: 'vehicle',
-  title: 'T3: Fahrwerk und Deckel',
-  duration: 8,
-  states: [
-    { value: 'halt', label: 'Stillstand · Deckel geschlossen' },
-    { value: 'rolling', label: 'Fahrwerk vorwärts · 6 km/h' },
-    { value: 'reverseRolling', label: 'Fahrwerk rückwärts · 6 km/h' },
-    ...(!['chassis', 'wheel', 'wheel-weight'].includes(variant)
-      ? hatchStates()
-      : []),
-  ],
-});
+export const t3PreviewSpec = (variant = 'model'): PreviewSpec =>
+  variant === 'cab'
+    ? cabPreviewSpec(t3Profile)
+    : {
+        kind: 'vehicle',
+        title: 'T3: Fahrwerk und Deckel',
+        duration: 8,
+        states: [
+          { value: 'halt', label: 'Stillstand · Deckel geschlossen' },
+          { value: 'rolling', label: 'Fahrwerk vorwärts · 6 km/h' },
+          { value: 'reverseRolling', label: 'Fahrwerk rückwärts · 6 km/h' },
+          ...(!['chassis', 'wheel', 'wheel-weight'].includes(variant)
+            ? hatchStates()
+            : []),
+        ],
+      };
 function hatchStates(): PreviewSpec['states'] {
   return [
     { value: 'doorOpen', label: 'Kohleklappen öffnen' },
@@ -50,4 +56,8 @@ export function t3PreviewRotation(asset: LabAsset, state: LabState) {
   const time = Math.floor((p.elapsed ?? 0) * 24) / 24,
     direction = p.value === 'reverseRolling' ? 1 : -1;
   return (direction * time * (6 / 3.6)) / T3.radius;
+}
+
+export function t3CabPreview(asset: LabAsset, state: LabState): Readings {
+  return cabPreview(t3Profile, asset, state);
 }

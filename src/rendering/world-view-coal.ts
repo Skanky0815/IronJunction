@@ -30,22 +30,20 @@ function createCrane(
   let key = '';
   return (s: GameState, view: CameraView) => {
     const { frame, fill, amount } = coalCraneFrame(s, site);
-    const next = JSON.stringify([
-      frame,
-      Math.round(fill * 1000),
-      view.scale >= 3,
-    ]);
+    const detailed = !!ctx.props.current.cabLook || view.scale >= 3;
+    const next = JSON.stringify([frame, Math.round(fill * 1000), detailed]);
     ctx.element.dataset['coalCrane' + keySuffix] = frame.phase;
     ctx.element.dataset['coalStock' + keySuffix] = String(
       Math.round(amount * 1000) / 1000,
     );
-    const visible = coalingOnScreen(bounds, view, ctx.element);
+    const visible =
+      !!ctx.props.current.cabLook || coalingOnScreen(bounds, view, ctx.element);
     const changed = layers.below.visible !== visible;
     layers.below.visible = layers.above.visible = visible;
     if (!visible || next === key) return changed;
     key = next;
     gpuLift(site.z ?? 0, () =>
-      repaintCoaling(layers, frame, fill, site.restAngle, ctx, view.scale >= 3),
+      repaintCoaling(layers, frame, fill, site.restAngle, ctx, detailed),
     );
     return true;
   };

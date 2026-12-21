@@ -16,6 +16,9 @@ import { addStationPlatform } from './platform-drawing';
 import { Container } from './scene';
 import { drawMapTrackwork, prepareTrackwork } from './tracks/map-trackwork';
 import { planWoodland, plantWoodland } from './world-view-trees';
+import { cameraBounds } from './camera-bounds';
+import { createTerrainMesh } from './terrain/terrain-mesh';
+import { terrainTextures } from './terrain/terrain-materials';
 import { drawRivers, prepareTerrain } from './terrain/map-terrain';
 import { drawPathCrossings } from './world-view-path-crossings';
 import { scenePlan } from './scene-mode';
@@ -98,6 +101,7 @@ function drawOperations(ctx: WorldContext, local = false) {
     if (hasStation(network)) timed('platform', () => drawPlatform(ctx));
     withDetail('building', () => drawStationObjects(ctx));
   };
+  if (developmentLevel() === 'e2e-testgleis') testMeadow(ctx);
   if (!local) platform();
   timed('depot', () => withDetail('building', () => drawDepotBuildings(ctx)));
   const runs = drawGround(ctx, local);
@@ -154,6 +158,20 @@ function* timedSteps(name: string, steps: Generator<void>) {
   yield true;
 }
 
+function testMeadow(ctx: WorldContext) {
+  const { minX, maxX, minY, maxY } = cameraBounds(ctx.network);
+  const bounds = {
+    left: minX - 850,
+    top: minY - 850,
+    right: maxX + 850,
+    bottom: maxY + 850,
+  };
+  const base = createTerrainMesh(
+    { bounds, width: 1, height: 1, layers: [new Uint8Array(4)] },
+    terrainTextures(),
+  );
+  ctx.layers.ground.addChild(base);
+}
 function drawPlatform(ctx: WorldContext) {
   const placements = stationPlatform(ctx.network);
   const layer = new Container();

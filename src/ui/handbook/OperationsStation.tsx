@@ -105,12 +105,16 @@ function MenuOptionsItem() {
       wechselst du zwischen manuellem und automatischem Stellwerk und schaltest
       Anzeigen wie Ladezonen, Betrieb und Wartung, Blockabschnitte, Gleisnamen
       oder Auswahlrahmen um. Mit „Gleisnamen“ findest du auch Umfahr- und
-      Abstellgleise am jeweiligen Bahnhof. Unter „Ansicht → Oberfläche“
-      schaltest du einen dunklen Modus und eine FPS-Anzeige ein; beides gilt für
-      diesen Browser. Ruckelt die Karte, stelle unter „Ansicht“ die Bäume auf
-      „3D nah“ oder „Flach“ oder schalte Schatten oder Dampf und Rauch aus.
-      „Schatten“ schaltet nur die Sonnenschatten um. Lampenlicht und Dunst
-      bleiben erhalten. Dort lassen sich auch alle Tasten umbelegen.
+      Abstellgleise am jeweiligen Bahnhof. Unter „Ansicht → Oberfläche“ wählst
+      du den dunklen Modus und die FPS-Anzeige. Mit F3 siehst du auf der Karte
+      und im Führerstand die Bildrate und wie viele Dreiecke etwa auf Bauten,
+      Vegetation und Schatten entfallen. „Ruhe“ erscheint, wenn das Bild
+      unverändert bleibt und seltener neu gezeichnet wird. Die Meterangaben
+      zeigen die sichtbaren Modellgruppen je Entfernung. Ruckelt die Karte,
+      stelle unter „Ansicht“ die Bäume auf „3D nah“ oder „Flach“ oder schalte
+      Schatten oder Dampf und Rauch aus. „Schatten“ schaltet nur die
+      Sonnenschatten um. Lampenlicht und Dunst bleiben erhalten. Dort lassen
+      sich auch alle Tasten umbelegen.
     </li>
   );
 }

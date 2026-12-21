@@ -1,3 +1,6 @@
+import { createT11Cutaway } from '../rendering/t11-cab-drawing';
+import { t11Profile } from '../shared/cab-profile';
+import { cabPreview } from './asset-lab-cab';
 import { drawT11MotionLabels } from './asset-lab-t11-motion-labels';
 import { updateT11Animation } from '../rendering/t11-animation';
 import { t11PreviewMotion } from './asset-lab-t11-preview';
@@ -23,6 +26,7 @@ export const t11Zoom = () =>
 export function t11Catalogue(): Record<string, Definition> {
   const variants = {
     model: 'Kartenansicht',
+    cab: 'Führerstand · Armaturen',
     side: 'Seitenansicht',
     front: 'Frontansicht',
     rear: 'Rückansicht',
@@ -58,6 +62,7 @@ export function t11Defaults(): LabAsset[] {
     { id: 'C01', kind: 't11-model:chassis', x: -10, y: 9, angle: 0 },
     { id: 'T03', kind: 't3-model:side', x: 6, y: 9, angle: 0 },
     { id: 'P01', kind: 'coach-side:c3', x: -10, y: 16, angle: 0 },
+    { id: 'K11', kind: 't11-model:cab', x: 16, y: 10, angle: -Math.PI / 2 },
     { id: 'S01', kind: 'interlocking', x: 8, y: 16, angle: 0 },
   ];
 }
@@ -77,14 +82,9 @@ export function labT11View(asset: LabAsset) {
   return { side, angle };
 }
 export function drawLabT11(view: LabView, asset: LabAsset, state: LabState) {
+  if (asset.kind === 't11-model:cab') return drawCab(view, asset, state);
   drawT11MotionLabels(view, asset, state);
-  if (restoreNature(view, asset)) {
-    updateT11Animation(
-      view.hits.get(asset.id)!.children[1] as Container,
-      t11PreviewMotion(asset, state),
-    );
-    return;
-  }
+  if (restoreNature(view, asset)) return refresh(view, asset, state);
   const { side, angle } = labT11View(asset),
     object = new Container();
   object.addChild(
@@ -101,10 +101,7 @@ export function drawLabT11(view: LabView, asset: LabAsset, state: LabState) {
     ),
   );
   retainT11(view, asset, object);
-  updateT11Animation(
-    object.children[1] as Container,
-    t11PreviewMotion(asset, state),
-  );
+  refresh(view, asset, state);
 }
 function retainT11(view: LabView, asset: LabAsset, object: Container) {
   object.boundsArea = object.getLocalBounds().rectangle.clone();
@@ -120,4 +117,24 @@ export function describeT11() {
     `T11 · animierter Baukastenentwurf · ${T11.length.toLocaleString('de-DE')} m · 1 Vorlaufachse + 3 Kuppelachsen`;
   document.querySelector('footer')!.textContent =
     'A01/B01: Kartenansicht in beiden Ausrichtungen · A02/B02: Seitenansicht · F01/R01: Front/Rückwand · C01: eigenes Fahrwerk und Heusinger-Steuerung · T03: abgenommene T3 · P01: C3-Abteilwagen · S01: Stellwerk. Alles im gemeinsamen Maßstab. Fahrwerk vorwärts/rückwärts und Klappen im Animationstest; Prototyp zur Abnahme, ohne Rauch. Wasser-, Kohle-, Licht-, Kupplungs- und Personalanker sind vorläufig.';
+}
+function drawCab(view: LabView, asset: LabAsset, state: LabState) {
+  if (!restoreNature(view, asset)) {
+    const root = new Container(),
+      cab = createT11Cutaway(view.coalMaterials),
+      d = -(T11.cabFront + T11.cabRear) / 2;
+    cab.position.set(d * Math.cos(asset.angle), d * Math.sin(asset.angle));
+    root.addChild(cab);
+    retainT11(view, asset, root);
+  }
+  const cab = view.hits.get(asset.id)!.children[0] as ReturnType<
+    typeof createT11Cutaway
+  >;
+  cab.updateCab(asset.angle, cabPreview(t11Profile, asset, state));
+}
+function refresh(view: LabView, asset: LabAsset, state: LabState) {
+  updateT11Animation(
+    view.hits.get(asset.id)!.children[1] as Container,
+    t11PreviewMotion(asset, state),
+  );
 }

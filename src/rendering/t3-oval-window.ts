@@ -11,6 +11,17 @@ const ANGLES = [
   Math.PI + CORNER,
   2 * Math.PI - CORNER,
 ].sort((a, b) => a - b);
+export function ovalLining(x: number, y: number, z: number, color: number) {
+  const p = ovalPoint(x, y, z);
+  return ANGLES.map((a, i) => {
+    const b = ANGLES[(i + 1) % ANGLES.length];
+    return surface(
+      [p(a, true), p(b, true), p(b, false), p(a, false)],
+      color,
+      'iron',
+    );
+  });
+}
 export function t3OvalWindow(x: number, y: number, z: number) {
   const p = ovalPoint(x, y, z);
   return [

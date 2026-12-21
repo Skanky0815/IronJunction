@@ -1,6 +1,8 @@
 import { partFitter } from '../part-overrides';
 export type Vec3 = { x: number; y: number; z: number };
 export type MaterialKind =
+  | 'cabMetal'
+  | 'cabWood'
   | 'locomotivePaint'
   | 'pw3Roof'
   | 'coachFrostedGlass'

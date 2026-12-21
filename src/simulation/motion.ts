@@ -1,11 +1,11 @@
 import type { Consist, GameState } from '../shared/types';
-import { SERVICE_BRAKE } from './speed-profile';
-export { SERVICE_BRAKE, SHUNTING_LIMIT, speedLimit } from './speed-profile';
+import { RESISTANCE, SERVICE_BRAKE } from './motion-constants';
+export { RESISTANCE, SERVICE_BRAKE } from './motion-constants';
+export { SHUNTING_LIMIT, speedLimit } from './speed-profile';
 export function brakingDistance(speed: number) {
   return (speed * speed) / (2 * SERVICE_BRAKE);
 }
 const ADHESION_SHARE = 0.35;
-const RESISTANCE = 0.01;
 
 export function hauledLoad(
   loco: { weight: number; power: number; tractiveEffort: number },

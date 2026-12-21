@@ -1,4 +1,12 @@
 :root {
+  --fps-border: #ffffff36;
+  --fps-background: #101a1eed;
+  --fps-text: #d5ddde;
+  --fps-value: #8ee4b6;
+  --instrument-white: #fff;
+  --fps-gold: #cea96a;
+  --fps-label: #acc7d6;
+  --fps-note: #bad1df;
   --site-iron: #191815;
   --site-brass: #b89553;
   --tutorial-marker: #ffcc50;

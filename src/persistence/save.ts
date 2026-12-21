@@ -1,6 +1,7 @@
 import { validateTable } from './save-district';
 import { validateRuns } from '../simulation/district-save';
 import { isStationKey } from '../shared/district';
+import { restoreCab } from '../simulation/cab';
 import { validateQuarry } from './save-quarry';
 import type { GameState } from '../shared/types';
 import {
@@ -49,7 +50,7 @@ export function validateSave(value: unknown): GameState {
     throw Error('Unbekanntes Stationslevel.');
   const ctx = createSaveContext(input, input.levelId);
   validateGame(ctx);
-  return ctx.s;
+  return restoreCab(ctx.s);
 }
 function validateGame(ctx: SaveContext) {
   const { s, base } = ctx;

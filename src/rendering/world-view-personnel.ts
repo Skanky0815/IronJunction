@@ -64,6 +64,16 @@ const CREWED = [
   ...COMPONENT_CREW,
 ];
 
+function crewAnchor(
+  frame: FrameDraw,
+  id: string,
+  pose: Pose,
+  component: boolean,
+) {
+  return component
+    ? vehiclePartPoses(frame.s, id).find((p) => p.partId === 'engine')!
+    : pose;
+}
 function drawCrews(
   frame: FrameDraw,
   pool: DisplayPool<Container>,
@@ -71,22 +81,22 @@ function drawCrews(
 ) {
   const visible: string[] = [],
     facing: string[] = [];
+  const occupied = frame.s.consists.find((c) => c.cab)?.cab?.locomotiveId;
   for (const [id, pose] of poses) {
+    const player = id === occupied;
+    if (player && frame.props.cabLook) continue;
     const v = frame.s.vehicles[id];
     if (!CREWED.includes(v.model)) continue;
     const component = COMPONENT_CREW.includes(v.model);
-    const engine = component
-      ? vehiclePartPoses(frame.s, id).find((p) => p.partId === 'engine')!
-      : pose;
     const toward = crewToward(frame.s, id);
     facing.push(`${id}:${toward}`);
     placePersonnel(
       pool,
       v,
-      engine,
+      crewAnchor(frame, id, pose, component),
       'crew',
-      () => locomotivePersonnel(v, component, toward),
-      toward,
+      () => locomotivePersonnel(v, component, toward, player),
+      player ? 'fireman' : toward,
     );
     visible.push(id);
   }

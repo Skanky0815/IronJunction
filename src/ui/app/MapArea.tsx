@@ -1,7 +1,15 @@
+import { activeProfile } from '../../shared/cab-profile';
+import { cabHorizon } from '../../rendering/cab-view';
+import type { CSSProperties } from 'react';
+import type { CabLook } from '../../rendering/world-view-types';
+import { useState } from 'react';
+import { CabPan } from './CabPan';
+import { CabPanel } from './CabPanel';
 import type { Command, IndustryId, Selection } from '../../shared/types';
 import type { MapPick } from '../../rendering/world-view-types';
 import { WorldView } from '../../rendering/WorldView';
 import type { AppCtx } from './derive';
+import { FpsCounter } from './FpsCounter';
 import { MapOverlays } from './MapOverlays';
 import { routeAction, routeCommands } from '../shunting/route-pick';
 import { promotionCapture } from '../../review/promotion-mode';
@@ -69,11 +77,21 @@ function mapAids(ctx: AppCtx, capture: boolean) {
   };
 }
 
-function MapView({ ctx, capture }: { ctx: AppCtx; capture: boolean }) {
+function MapView({
+  ctx,
+  capture,
+  look,
+}: {
+  ctx: AppCtx;
+  capture: boolean;
+  look: CabLook | null;
+}) {
   const { view, nav, panels } = ctx.ui;
   return (
     <WorldView
       state={ctx.state}
+      showFps={!capture && view.showFps}
+      cabLook={look}
       {...mapAids(ctx, capture)}
       {...graphics(view)}
       mode={nav.mode}
@@ -86,12 +104,36 @@ function MapView({ ctx, capture }: { ctx: AppCtx; capture: boolean }) {
   );
 }
 
+function skyStyle(look: CabLook | null) {
+  return look
+    ? ({ '--cab-horizon': cabHorizon(look) + '%' } as CSSProperties)
+    : undefined;
+}
 export function MapArea({ ctx }: { ctx: AppCtx }) {
   const capture = promotionCapture();
+  const [angle, setLook] = useState<CabLook | null>(null);
+  const c = ctx.state.consists.find((c) => c.cab);
+  const profile = c?.cab && activeProfile(ctx.state, c.cab);
+  const look = c ? angle : null;
+  const controls = c && profile && { c, profile, look, setLook, ctx };
   return (
-    <section className="map-area">
-      <MapView ctx={ctx} capture={capture} />
-      {!capture && <MapOverlays ctx={ctx} />}
+    <section
+      className="map-area"
+      data-cab={look !== null}
+      style={skyStyle(look)}
+    >
+      <MapView ctx={ctx} capture={capture} look={look} />
+      {controls && look && (
+        <CabPan
+          {...controls}
+          cab={controls.c.cab!}
+          command={ctx.command}
+          look={look}
+        />
+      )}
+      {controls && <CabPanel {...controls} />}
+      {!capture && ctx.ui.view.showFps && <FpsCounter />}
+      {!capture && look === null && <MapOverlays ctx={ctx} />}
     </section>
   );
 }

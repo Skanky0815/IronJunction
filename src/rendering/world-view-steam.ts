@@ -40,6 +40,9 @@ export function locoSteam(
     speed: consist.speed,
     acceleration: consist.acceleration,
     velocity: { x: axis.x * forward, y: axis.y * forward },
+    drains: consist.cab
+      ? consist.cab.drainsOpen && consist.cab.throttle > 0
+      : undefined,
     coaling: consist.service?.kind === 'coal',
     sheltered: !!shed && insideEngineShed(points.chimney, shed),
     visible: visible(points.chimney),
@@ -54,6 +57,7 @@ function locos(ctx: WorldContext, camera: Camera, s: GameState, time: number) {
   for (const v of Object.values(s.vehicles)) {
     if (v.kind !== 'locomotive') continue;
     const loco = locoSteam(s, v, time, visible, shed);
+    if (loco && camera.cab && loco.drains !== undefined) loco.visible = true;
     if (loco) found.push(loco);
   }
   return found;
@@ -125,7 +129,7 @@ export function createSteam(
   let shown: LocoSteam[] = [];
   return (s: GameState, clock: number | null, on = true) => {
     const time = clock ?? s.time,
-      lod = detail(camera.view.scale);
+      lod = camera.cab ? 1 : detail(camera.view.scale);
     if (!switchSteam(surface, field, on, () => publish(time, [], lod)))
       return false;
     if (!s.paused) {

@@ -20,12 +20,15 @@ vi.mock('../../src/rendering/ground-fringe', () => ({
   coalGround: () => new Container(),
 }));
 
-function fixture() {
+function fixture(driving = false) {
   const world = new Container(),
     dynamic = new Container();
   world.addChild(dynamic);
   const element = { dataset: {}, clientWidth: 800, clientHeight: 600 };
   const ctx = {
+    props: {
+      current: { cabLook: driving ? { side: 0, yaw: 0, pitch: 0 } : null },
+    },
     element,
     layers: { world, dynamic },
     artwork: { coal: {} },
@@ -46,6 +49,14 @@ describe('coaling rendering visibility', () => {
       fill: 1,
       amount: 100,
     });
+  });
+
+  it('keeps detailed coal equipment available to the cab outside the overview', () => {
+    const { update, below, above } = fixture(true);
+    update({} as GameState, { scale: 2, tx: -10000, ty: 0 });
+    expect(below.visible).toBe(true);
+    expect(above.visible).toBe(true);
+    expect(vi.mocked(paintCoalInstallation).mock.lastCall?.at(-1)).toBe(true);
   });
 
   it('skips hidden geometry, publishes stock and phase, and repaints current state on reentry', () => {

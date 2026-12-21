@@ -25,6 +25,7 @@ export function locomotivePersonnel(
   v: Pick<Vehicle, 'model'>,
   component = false,
   toward: 1 | -1 = 1,
+  player = false,
 ) {
   const anchors = engineAnchors(v.model);
   if (!anchors) return [];
@@ -34,14 +35,16 @@ export function locomotivePersonnel(
   const offset = component ? componentOffset(v.model) : 0;
   const at = { ...driver, x: driver.x + offset };
   return [
-    ...(toward === 1
-      ? placedPersonnel('driver', at, 0, forwardPose(driver, rest))
-      : placedPersonnel(
-          'driver',
-          turnedSpot(v.model, at),
-          Math.PI,
-          lookingBack(personnelPose('driver')),
-        )),
+    ...(player
+      ? []
+      : toward === 1
+        ? placedPersonnel('driver', at, 0, forwardPose(driver, rest))
+        : placedPersonnel(
+            'driver',
+            turnedSpot(v.model, at),
+            Math.PI,
+            lookingBack(personnelPose('driver')),
+          )),
     ...placedPersonnel('fireman', { ...fireman, x: fireman.x + offset }),
   ];
 }

@@ -95,10 +95,13 @@ export function createForestLoader(ctx: WorldContext, sites: VegetationSite[]) {
     live = new Map<VegetationSite, Live>(),
     last = { x: Infinity, y: Infinity, e: 0, pending: false };
   loaders.set(ctx.layers.woodland, (centre) => {
-    const e = viewElevation();
+    const e = ctx.props.current.cabLook ? 0 : viewElevation();
     if (!last.pending && settled(last, centre, e)) return false;
     Object.assign(last, { x: centre.x, y: centre.y, e });
-    const reach = { ...base, mid: base.mid * tiltReach(e) },
+    const reach =
+        e === 0
+          ? { ...base, full: 50, mid: 150 }
+          : { ...base, mid: base.mid * tiltReach(e) },
       want = wanted(grid, centre, reach),
       capped = want.length >= reach.most;
     hideModelledCards(

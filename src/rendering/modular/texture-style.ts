@@ -20,6 +20,8 @@ export function textureTint(material?: MaterialKind) {
   return 0xffffff;
 }
 export function textureRepeatScale(material?: MaterialKind) {
+  if (material === 'cabMetal') return 0.22;
+  if (material === 'cabWood') return 0.63;
   if (material === 'trackSand') return 4;
   return material === 'quarryBallast' ? 1.7 : 1;
 }

@@ -132,6 +132,7 @@ function createAdopter(parts: Parts) {
   return (source: ModelMesh) => {
     const entry = geometries.of(source.geometry),
       look = {
+        cab: source.cab,
         write: source.state.depthMask,
         glow: entry.glow,
         letters: entry.letters,

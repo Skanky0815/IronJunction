@@ -135,6 +135,7 @@ export class Mesh<
   shader?: S;
   texture?: Texture;
   relief = false;
+  landscape = false;
   state = State.for2d();
   blendMode = 'normal';
   constructor(opts: {

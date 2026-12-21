@@ -71,7 +71,7 @@ function townTemplate(
 ) {
   const parts = placedTownHouseParts(key);
   if (elevation) for (const part of parts) part.position.z += elevation;
-  const faces = withDetail('building', () => townHouseFaces(parts));
+  const faces = withDetail('town', () => townHouseFaces(parts));
   return {
     parts,
     vertices: faces.reduce((sum, face) => sum + face.points.length, 0),

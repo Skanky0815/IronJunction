@@ -126,7 +126,10 @@ export function stopConsist(s: GameState, c: Consist) {
   }
   c.stopReason = 'manual';
   c.status = c.speed > 0 ? 'Betriebsbremsung' : 'Angehalten';
-  if (c.speed === 0) settleStop(s, c, continuous);
+  if (c.speed === 0) {
+    settleStop(s, c, continuous);
+    if (c.cab) cancelReservation(s, c);
+  }
 }
 export function reverseDirection(s: GameState, c: Consist) {
   stopped(s, c);

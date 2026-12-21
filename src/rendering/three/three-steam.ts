@@ -83,6 +83,25 @@ function refresh(shown: Shown, field: SteamField) {
   shown.puffs.needsUpdate = true;
 }
 
+function aimCabSteam(
+  cab: number[],
+  u: ShaderMaterial['uniforms'],
+  sun: SharedUniforms['uSun']['value'],
+) {
+  const axis = (i: number) => new Vector3(cab[i], cab[i + 1], cab[i + 2]);
+  const right = axis(0),
+    up = axis(4),
+    light = new Vector3(sun.x, sun.y, sun.z);
+  u.uPixel.value.set(right.length(), up.length());
+  u.uDepth.value = 0;
+  u.uToSun.value
+    .set(
+      right.normalize().dot(light),
+      up.normalize().dot(light),
+      -axis(12).dot(light),
+    )
+    .normalize();
+}
 export function createSteamCloud(shared: SharedUniforms) {
   const material = steamMaterial(shared);
   let shown: Shown | null = null;
@@ -95,10 +114,11 @@ export function createSteamCloud(shared: SharedUniforms) {
       material.uniforms.uTime.value = field.clock(time);
       refresh(shown, field);
     },
-    aim(view: CameraView, size: Viewport) {
+    aim(view: CameraView, size: Viewport, cab?: number[]) {
       const u = material.uniforms,
         sun = shared.uSun.value,
         { pixel, depth, toSun } = steamView(view, size, [sun.x, sun.y, sun.z]);
+      if (cab) return aimCabSteam(cab, u, sun);
       u.uPixel.value.fromArray(pixel);
       u.uDepth.value = depth;
       u.uToSun.value.fromArray(toSun);

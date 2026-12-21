@@ -1,3 +1,4 @@
+import { withDetail } from './modular/shape-detail';
 import { updateWorkshop } from './workshop-animation';
 import { publishGearPhase } from './gear-phase';
 import { plateKey, seatLoco } from './loco-plate-lettering';
@@ -18,6 +19,21 @@ import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
 import { initialT3Motion, t3GameMotion } from './t3-game-motion';
 import type { T3GameMotion } from './t3-game-motion';
 type Entry = { object: Container; motion: T3GameMotion; key: string };
+function make(
+  entries: Map<string, Entry>,
+  materials: MaterialPalette,
+  v: Vehicle,
+  driven: boolean,
+  angle: number,
+) {
+  const object = withDetail(driven ? undefined : 'vehicle', () =>
+    createT3(materials, angle, false, false, v.number),
+  );
+  const motion = entries.get(v.id)?.motion ?? initialT3Motion(v);
+  object.addChild(selection(angle));
+  entries.set(v.id, { object, motion, key: '' });
+  return object;
+}
 export function createWorldT3(materials: MaterialPalette) {
   const entries = new Map<string, Entry>();
   return {
@@ -26,16 +42,16 @@ export function createWorldT3(materials: MaterialPalette) {
       v: Vehicle,
       selected: boolean,
       pose: VehiclePose,
+      s?: GameState,
     ) {
-      const gpu = gpuActive(),
+      const driven = !!s?.consists.some((c) => c.cab?.locomotiveId === v.id),
+        gpu = gpuActive(),
         angle = gpu ? 0 : g10Direction(pose.angle),
-        object = pool.take(v.id, `t3:${angle}:${plateKey(v.number)}`, () => {
-          const object = createT3(materials, angle, false, false, v.number),
-            motion = entries.get(v.id)?.motion ?? initialT3Motion(v);
-          object.addChild(selection(angle));
-          entries.set(v.id, { object, motion, key: '' });
-          return object;
-        });
+        object = pool.take(
+          v.id,
+          `t3:${driven}:${angle}:${plateKey(v.number)}`,
+          () => make(entries, materials, v, driven, angle),
+        );
       seatLoco(object, pose, v.number);
       if (gpu)
         turnObject(object, pose.angle, {

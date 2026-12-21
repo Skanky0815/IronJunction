@@ -2,6 +2,8 @@ import { workshopPlaces } from './level-depot';
 import { tickProgram } from './service-program';
 import { tickTable } from './turntable';
 import { dispatchLocalLoads } from './local-delivery';
+import { extendRolling } from './cab-rolling';
+import { cabAcceleration, parkCab, tickBoiler } from './cab';
 import { reportService } from './service-radio';
 import { burnFuel } from './slag-pit';
 import { finishSand } from './sand-service';
@@ -96,6 +98,11 @@ function failSafeStop(s: GameState, c: Consist) {
   delete c.journey;
   c.status = 'Sicherungshalt';
   holdReservation(s, c);
+  if (c.cab) {
+    delete c.cab.rolling;
+    c.cab.throttle = 0;
+    c.cab.brake = 100;
+  }
   emit(
     s,
     'Sicherungshalt: Fahrweg oder Reservierung nicht mehr gültig.',
@@ -133,6 +140,7 @@ function arrive(s: GameState, c: Consist, authority: RouteReservation) {
     };
   c.status = arrivalStatus(c, s.network);
   reportArrival(s, c, continuous);
+  if (c.cab) parkCab(s, c);
   if (continuous && c.stopReason !== 'signal' && !atSetRouteEnd(s, c))
     finishCraneJourney(s, c);
 }
@@ -171,18 +179,30 @@ function runningOrder(s: GameState, c: Consist) {
 function advanceConsist(s: GameState, c: Consist, dt: number) {
   if (c.service) return tickService(s, c, dt);
   if (!runningOrder(s, c)) return;
+  if (c.cab && !c.speed && (c.cab.brake || c.cab.locoBrake || !c.cab.throttle))
+    return;
+  if (c.cab?.rolling) extendRolling(s, c);
   const motion = integrateMotion(
     c.speed,
     c.target! - c.head,
     speedLimit(s, c, dt),
-    accelerationLimit(s, c),
+    cabAcceleration(s, c, accelerationLimit(s, c)),
     dt,
   );
   if (!motionAllowed(s, c, motion)) return failSafeStop(s, c);
   applyMotion(s, c, motion, dt);
+  if (
+    c.cab &&
+    c.speed === 0 &&
+    c.target !== null &&
+    !c.cab.throttle &&
+    motion.acceleration < 0
+  )
+    parkCab(s, c);
 }
 function waitsForSignal(s: GameState, c: Consist) {
   return (
+    !c.cab &&
     !c.journey &&
     !!c.signalWait &&
     c.stopReason === 'signal' &&
@@ -198,6 +218,7 @@ function advanceFleet(s: GameState, dt: number) {
   for (const c of s.consists) {
     const full =
       c.service?.kind === 'repair' && workshopInUse(s) === workshopPlaces(s);
+    tickBoiler(s, c, dt);
     advanceConsist(s, c, dt);
     if (full && !c.service) released = c;
   }

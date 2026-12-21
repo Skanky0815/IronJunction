@@ -129,7 +129,9 @@ function faceStyle(face: GpuFace, slots: MaterialKind[]) {
     textured = slot > 0,
     cut = textured && CUTOUT_MATERIALS.includes(face.material!) ? SAMPLERS : 0;
   const base = textured
-    ? face.material === 'locomotivePaint' ||
+    ? face.material === 'cabMetal' ||
+      face.material === 'locomotivePaint' ||
+      face.material === 'cabWood' ||
       face.material === 'wagonWhite' ||
       face.material === 'coachPaint' ||
       face.material === 'foliage' ||

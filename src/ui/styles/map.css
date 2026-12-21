@@ -340,13 +340,59 @@
 
 .fps-counter {
   position: absolute;
+  right: 12px;
   top: 10px;
-  right: 16px;
-  padding: 3px 8px;
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--surface-2) 88%, transparent);
-  color: var(--text-strong);
-  font-size: var(--fs-sm);
+  z-index: 12;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 3px 16px;
+  padding: 9px 12px;
+  border: 1px solid var(--fps-border);
+  border-radius: 6px;
+  background: var(--fps-background);
+  color: var(--fps-text);
+  font:
+    11px/1.35 ui-monospace,
+    monospace;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
+}
+.fps-counter strong {
+  color: var(--fps-value);
+  font-size: 14px;
+}
+.fps-counter b,
+.fps-counter strong + span {
+  text-align: right;
+  color: var(--instrument-white);
+}
+.fps-counter strong + span {
+  color: var(--fps-gold);
+}
+.fps-band {
+  display: contents;
+}
+.fps-band span {
+  color: var(--fps-label);
+}
+
+.fps-cost {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: 2px;
+  border-block: 1px solid var(--fps-border);
+  padding-block: 4px;
+  color: var(--fps-note);
+}
+.fps-cost b {
+  color: var(--fps-text);
+  font-weight: 400;
+}
+@media (max-height: 620px), (max-width: 760px) {
+  .fps-counter {
+    font-size: 10px;
+    gap: 2px 8px;
+    padding: 5px 7px;
+  }
 }

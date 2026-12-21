@@ -298,7 +298,7 @@ function retryDispatch(
 
 function runOrder(s: GameState, o: ShuntingOrder) {
   const c = locomotiveConsist(s, o.locomotiveId);
-  if (!c || c.offstage) return interrupt(o);
+  if (!c || c.offstage || c.cab) return interrupt(o);
   if (c.speed > 0) delete o.wait;
   const step = o.steps[o.current];
   if (!o.started) return beginStep(s, c, o);

@@ -31,7 +31,7 @@ function animateSite(ctx: WorldContext, site: QuarryPlant) {
   let shapeKey = '';
   return (s: GameState, view: CameraView) => {
     const frame = quarryWorldFrame(s, site),
-      visible = onScreen(ctx, view, site);
+      visible = !!ctx.props.current.cabLook || onScreen(ctx, view, site);
     const changed = motion.visible !== visible;
     motion.visible = stream.visible = visible;
     ctx.element.dataset[site.building + 'Phase'] = frame.phase;

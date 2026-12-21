@@ -1,3 +1,5 @@
+import { selectDetail } from './cab-detail';
+import { detailRanges, modelDetailLevel } from '../gpu/model-detail';
 import type { Matrix4, Object3D, Sphere } from 'three';
 import {
   closeBatch,
@@ -11,6 +13,7 @@ export type Group = {
   source: BatchSource;
   members: number;
   main: Batch[];
+  levels: (Batch | undefined)[];
   shadow: Batch | null;
   frame: number;
   used: number;
@@ -25,6 +28,7 @@ const newGroup = (source: BatchSource): Group => ({
   source,
   members: 0,
   main: [],
+  levels: [],
   shadow: null,
   frame: -1,
   used: 0,
@@ -98,6 +102,7 @@ function batchOpeners(active: Batch[], shadowBounds: Sphere) {
       group.list = list;
       list.push(batch.mesh);
       active.push(batch);
+      return batch;
     },
     shadow(group: Group, list: Object3D[]) {
       group.casting = true;
@@ -112,28 +117,54 @@ function batchOpeners(active: Batch[], shadowBounds: Sphere) {
   };
 }
 
-export function createInstancer(shadowBounds: Sphere) {
-  const { slots, join } = createSlots(),
-    open = batchOpeners([], shadowBounds);
-  let frame = 0,
-    instances = 0;
-  const enter = (group: Group) => {
-    if (group.frame === frame) return;
+function enter(group: Group, frame: number) {
+  if (group.frame !== frame)
     Object.assign(group, { frame, used: 0, list: null, casting: false });
-  };
+}
+function visibleBatch(
+  group: Group,
+  list: Object3D[],
+  level: ReturnType<typeof modelDetailLevel>,
+  open: ReturnType<typeof batchOpeners>,
+) {
+  if (group.list !== list) group.levels.length = 0;
+  const i = detailRanges.has(group.source.geometry.drawRange) ? level : 2;
+  const batch = (group.levels[i] ??= open.main(group, list));
+  selectDetail(batch.mesh, level);
+  return batch;
+}
+function slotControls(
+  slots: Map<string, Slot>,
+  join: ReturnType<typeof createSlots>['join'],
+) {
   return {
     join,
     dispose: () => disposeSlots(slots),
     releaseShadows: () => releaseShadows(slots),
+  };
+}
+export function createInstancer(shadowBounds: Sphere) {
+  const { slots, join } = createSlots();
+  const open = batchOpeners([], shadowBounds);
+  let frame = 0;
+  let instances = 0;
+  return {
+    ...slotControls(slots, join),
     begin: () => void ((instances = 0), frame++),
-    show(group: Group, list: Object3D[], matrix: Matrix4, at: Spot, row = 0) {
-      enter(group);
-      if (group.list !== list) open.main(group, list);
-      writeInstance(group.main[group.used - 1], matrix, at, row);
+    show(
+      group: Group,
+      list: Object3D[],
+      matrix: Matrix4,
+      at: Spot,
+      row?: number,
+      level = modelDetailLevel(),
+    ) {
+      enter(group, frame);
+      writeInstance(visibleBatch(group, list, level, open), matrix, at, row);
       instances++;
     },
     cast(group: Group, list: Object3D[], matrix: Matrix4, at: Spot) {
-      enter(group);
+      enter(group, frame);
       if (!group.casting) open.shadow(group, list);
       writeInstance(group.shadow!, matrix, at);
     },

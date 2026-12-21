@@ -35,6 +35,8 @@ function couplingCandidate(
 ) {
   return !(
     other === c ||
+    !!other.cab ||
+    (!!c.cab && powered(s, other)) ||
     !!other.service ||
     !!other.quarry ||
     (!automatic && automaticConsist(s, other)) ||
@@ -168,6 +170,10 @@ export function splitNow(s: GameState, c: Consist, after: number) {
     trailing = c.vehicleIds.slice(after);
   parkTrailing(s, c, leading, trailing);
   c.vehicleIds = leading;
+  if (c.cab && trailing.includes(c.cab.locomotiveId)) {
+    s.consists.at(-1)!.cab = c.cab;
+    delete c.cab;
+  }
   c.status = 'Geteilt';
   for (const part of [c, s.consists.at(-1)!])
     if (cargoBusy(s, part)) part.status = 'Ladearbeiten';

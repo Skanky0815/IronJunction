@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { vegetationView } from '../gpu/cab-vegetation';
 import { bindDetail } from '../gpu/model-detail';
 import { reliefVisibility } from './relief';
 import { Matrix } from './math';
@@ -58,12 +59,24 @@ function bindGeometry(g: Geometry) {
 export function matrix(m: Matrix, out = new T.Matrix3()) {
   return out.set(m.a, m.c, m.tx, m.b, m.d, m.ty, 0, 0, 1);
 }
-export type Frame = { projection: T.Matrix3; stage: T.Matrix3 };
+export type Frame = {
+  projection: T.Matrix3;
+  stage: T.Matrix3;
+  cab: T.Matrix4;
+  frustum: T.Frustum | null;
+  revision: number;
+};
 const code = (s: string) =>
   'precision highp float;\nprecision highp int;\n' +
   s.replace(/^#version 300 es\s*/, '');
 function uniforms(node: Mesh, frame: Frame) {
   const values: Record<string, T.IUniform> = {
+    uCabProjection: { value: frame.cab },
+    uDriving: {
+      get value() {
+        return !!frame.frustum;
+      },
+    },
     uProjectionMatrix: { value: frame.projection },
     uWorldTransformMatrix: { value: frame.stage },
     uTransformMatrix: { value: new T.Matrix3() },
@@ -84,6 +97,13 @@ function uniforms(node: Mesh, frame: Frame) {
     }
   }
   if (node.texture) values.uTexture = { value: node.texture.source.native };
+  return bindUniforms(node, values, update);
+}
+function bindUniforms(
+  node: Mesh,
+  values: Record<string, T.IUniform>,
+  update: (() => void)[],
+) {
   return {
     values,
     sync() {
@@ -122,11 +142,14 @@ function build(
 ) {
   const { values, sync } = uniforms(node, frame);
   const mesh = new T.Mesh(bound.result, material(node, values));
-  const visible = reliefVisibility(
-    node,
+  const local = values.uTransformMatrix.value;
+  const visible = reliefVisibility(node, frame, local, values.uView?.value);
+  const vegetation = vegetationView(
+    node.geometry,
+    bound.result,
     frame,
-    values.uTransformMatrix.value,
-    values.uView?.value,
+    local,
+    values.uCard?.value,
   );
   mesh.frustumCulled = false;
   node.once('destroyed', () => mesh.material.dispose());
@@ -134,6 +157,8 @@ function build(
     sync();
     if (visible && !visible()) return null;
     bound.update();
+    vegetation?.();
+    if (!bound.result.instanceCount) return null;
     return mesh;
   };
 }

@@ -22,6 +22,7 @@ let owner: object | null = null,
 
 export class ModelMesh extends Mesh<Geometry, Shader> {
   drawn: unknown = null;
+  cab = false;
 }
 
 export const capturesModels = () => owner !== null;

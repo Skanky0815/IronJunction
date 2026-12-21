@@ -64,8 +64,9 @@ export function createWaterCranes(ctx: WorldContext) {
     let changed = false;
     for (const crane of cranes) {
       const frame = craneFrame(s, crane.site),
-        detailed = view.scale >= 3;
-      const visible = onScreen(crane.site, view, ctx);
+        detailed = !!ctx.props.current.cabLook || view.scale >= 3;
+      const visible =
+        !!ctx.props.current.cabLook || onScreen(crane.site, view, ctx);
       if (crane.below.visible !== visible) changed = true;
       crane.below.visible = visible;
       crane.above.visible = visible;

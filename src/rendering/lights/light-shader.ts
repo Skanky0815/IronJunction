@@ -94,5 +94,10 @@ void main() {
 export const HAZE_GLSL = `
 uniform vec4 uHaze;
 vec3 hazed(vec3 color, float far) {
+  float distanceM=1./gl_FragCoord.w;
+  if(distanceM>1.001) {
+    float mist=.14*smoothstep(50.,400.,distanceM)+.68*smoothstep(400.,850.,distanceM);
+    return mix(color,uHaze.rgb,mist);
+  }
   return mix(color, uHaze.rgb, uHaze.a * smoothstep(0.1, 1.0, far));
 }`;

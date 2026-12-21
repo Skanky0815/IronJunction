@@ -28,3 +28,13 @@ it('turns only the driver, not the fireman or the locomotive', () => {
     expect(role(back, 'driver')).not.toBe(role(ahead, 'driver'));
   }
 });
+
+it('keeps only the fireman on the player locomotive in both directions', () => {
+  const v = { model: 'Preußische T 3' };
+  for (const direction of [1, -1] as const) {
+    const crew = locomotivePersonnel(v, false, direction);
+    const remaining = locomotivePersonnel(v, false, direction, true);
+    expect(remaining.length).toBeGreaterThan(0);
+    expect(remaining).toEqual(crew.filter((p) => p.id.includes('fireman')));
+  }
+});

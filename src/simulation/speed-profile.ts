@@ -15,10 +15,10 @@ import type {
 import { consistLength } from './track';
 import { locomotiveClass } from './locomotive-classes';
 
-export const KMH = 1 / 3.6;
+import { KMH, SERVICE_BRAKE } from './motion-constants';
+export { KMH, SERVICE_BRAKE } from './motion-constants';
 export const SHUNTING_LIMIT = 25 * KMH;
 export const DIVERGING_LIMIT = 40 * KMH;
-export const SERVICE_BRAKE = 0.65;
 const LOOKAHEAD = 0.1;
 
 export type PathReason = 'Gleisabschnitt' | 'abzweigende Weiche';
@@ -164,6 +164,7 @@ export function vehicleLimit(s: GameState, c: Consist) {
 }
 
 export function speedLimit(s: GameState, c: Consist, horizon = 0) {
+  if (c.cab) return s.vehicles[c.cab.locomotiveId].maxSpeed * KMH;
   const rear = c.head - consistLength(s, c);
   const end = c.target ?? c.head;
   let limit = vehicleLimit(s, c);

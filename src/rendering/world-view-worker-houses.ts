@@ -43,7 +43,7 @@ export function addHouse(
   const model = createGpuModel(materials, site.z ?? 0);
   const parts = placedWorkerHouseParts(site.variant).filter(keep);
   parts.push(paths);
-  model.setFaces(withDetail('building', () => assemblyFaces(parts)));
+  model.setFaces(withDetail('town', () => assemblyFaces(parts)));
   model.place(site.x, site.y, site.angle);
   model.root.position.set(site.x, site.y);
   model.root.label = `scenery:worker-house:${site.variant}:gpu`;

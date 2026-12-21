@@ -24,6 +24,8 @@ export type Follow = {
 };
 
 export type Camera = {
+  cab?: number[];
+  cabOrigin?: Point;
   view: Required<CameraView>;
   follow: Follow;
   apply: () => void;

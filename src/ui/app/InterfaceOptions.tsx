@@ -16,7 +16,7 @@ export function InterfaceToggles({ ctx }: { ctx: AppCtx }) {
         label="FPS anzeigen"
         text="FPS anzeigen"
         checked={v.showFps}
-        title="Bilder pro Sekunde oben rechts auf der Karte."
+        title="F3 · Bildrate, Draw Calls, Dreiecke und ausgeblendete Modellgruppen auf der Karte und im Führerstand."
         onToggle={() => v.setShowFps(!v.showFps)}
       />
     </div>

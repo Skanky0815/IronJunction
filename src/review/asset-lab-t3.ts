@@ -1,8 +1,13 @@
+import { createDriverCab } from '../rendering/t3-cab-drawing';
 import { drawT3MotionLabels } from './asset-lab-t3-motion-labels';
 import { updateT3Drive } from '../rendering/t3-drive-animation';
-import { T3 } from '../rendering/t3-spec';
+import { T3, T3_CAB } from '../rendering/t3-spec';
 import { updateT3Hatches } from '../rendering/t3-hatch-animation';
-import { t3PreviewMotion, t3PreviewRotation } from './asset-lab-t3-preview';
+import {
+  t3CabPreview,
+  t3PreviewMotion,
+  t3PreviewRotation,
+} from './asset-lab-t3-preview';
 import { createT3Wheel } from '../rendering/t3-wheel-drawing';
 import type { MaterialPalette } from '../rendering/coal-materials';
 import { Container } from '../rendering/scene';
@@ -23,18 +28,25 @@ export function t3Zoom() {
 }
 export function t3Catalogue(): Record<string, Definition> {
   return Object.fromEntries(
-    ['model', 'side', 'front', 'rear', 'chassis', 'wheel', 'wheel-weight'].map(
-      (variant) => [
-        `t3-model:${variant}`,
-        {
-          label: `T3 · Baukastenentwurf · ${{ model: 'Kartenansicht', side: 'Seitenansicht', front: 'Frontansicht', rear: 'Rückansicht', chassis: 'Fahrwerk und Steuerung', wheel: 'Speichenrad ohne Gegengewicht', 'wheel-weight': 'Speichenrad mit Gegengewicht' }[variant]}`,
-          prefix: 'T3-',
-          category: 'vehicle',
-          object: { type: 't3', variant },
-          vehicle: () => ({ ...sampleFleet()['lok-01'], length: T3.length }),
-        },
-      ],
-    ),
+    [
+      'model',
+      'cab',
+      'side',
+      'front',
+      'rear',
+      'chassis',
+      'wheel',
+      'wheel-weight',
+    ].map((variant) => [
+      `t3-model:${variant}`,
+      {
+        label: `T3 · Baukastenentwurf · ${{ model: 'Kartenansicht', cab: 'Führerstand · Armaturen', side: 'Seitenansicht', front: 'Frontansicht', rear: 'Rückansicht', chassis: 'Fahrwerk und Steuerung', wheel: 'Speichenrad ohne Gegengewicht', 'wheel-weight': 'Speichenrad mit Gegengewicht' }[variant]}`,
+        prefix: 'T3-',
+        category: 'vehicle',
+        object: { type: 't3', variant },
+        vehicle: () => ({ ...sampleFleet()['lok-01'], length: T3.length }),
+      },
+    ]),
   );
 }
 export function t3Defaults(): LabAsset[] {
@@ -54,6 +66,8 @@ export function t3Defaults(): LabAsset[] {
     { id: 'C01', kind: 't3-model:chassis', x: -12, y: 8, angle: Math.PI / 9 },
     { id: 'W01', kind: 't3-model:wheel', x: 9.5, y: 8, angle: 0 },
     { id: 'W02', kind: 't3-model:wheel-weight', x: 12, y: 8, angle: 0 },
+    { id: 'K01', kind: 't3-model:cab', x: -6, y: 7, angle: -Math.PI / 2 },
+    { id: 'K02', kind: 't3-model:cab', x: -6, y: 11, angle: Math.PI / 2 },
     { id: 'S01', kind: 'interlocking', x: 2, y: 8, angle: 0 },
   ];
 }
@@ -91,7 +105,7 @@ export function describeT3() {
   document.querySelector('.toolbar > span')!.textContent =
     `T3 · stehender Baukastenentwurf · ${T3.length.toLocaleString('de-DE', { maximumFractionDigits: 3 })} m Entwurfsmaß · 3 Kuppelachsen`;
   document.querySelector('footer')!.textContent =
-    'A01 / B01 Kartenansicht in beiden Ausrichtungen · A02 / B02 Seitenansicht · F01 Front · R01 Rückwand · C01 Fahrwerk · W01 Speichenrad · W02 mit Gegengewicht · S01 Stellwerk als Materialreferenz. Seitenansicht auswählen für Gestängenamen; unter Ansicht abschaltbar. Frei drehbar. Fahrwerk und Deckel im Animationstest · gemeinsam mit dem Spielmodell · ohne Rauch. Füll- und Personalanker sind vorläufige Konstruktionspunkte.';
+    'A01 / B01 Kartenansicht in beiden Ausrichtungen · A02 / B02 Seitenansicht · F01 Front · R01 Rückwand · C01 Fahrwerk · W01 Speichenrad · W02 mit Gegengewicht · K01 / K02 Führerstand · S01 Stellwerk als Materialreferenz. Seitenansicht auswählen für Gestängenamen; unter Ansicht abschaltbar. Frei drehbar. Fahrwerk und Deckel im Animationstest · gemeinsam mit dem Spielmodell · ohne Rauch. Füll- und Personalanker sind vorläufige Konstruktionspunkte.';
 }
 
 export function labT3View(asset: LabAsset) {
@@ -122,12 +136,19 @@ function labT3Drawing(
   angle: number,
   side: boolean,
 ) {
+  if (asset.kind === 't3-model:cab') {
+    const cab = createDriverCab(materials);
+    const offset = -T3_CAB.center - T3.center;
+    cab.position.set(offset * Math.cos(angle), offset * Math.sin(angle));
+    return cab;
+  }
   return asset.kind.startsWith('t3-model:wheel')
     ? createT3Wheel(materials, angle, asset.kind.endsWith('wheel-weight'))
     : createT3(materials, angle, side, asset.kind === 't3-model:chassis');
 }
 
 function labT3Track(asset: LabAsset, angle: number, side: boolean) {
+  if (asset.kind === 't3-model:cab') return new Container();
   const half = asset.kind.startsWith('t3-model:wheel')
     ? 0.8
     : ['t3-model:front', 't3-model:rear'].includes(asset.kind)
@@ -137,6 +158,10 @@ function labT3Track(asset: LabAsset, angle: number, side: boolean) {
 }
 
 function updateMotion(object: Container, asset: LabAsset, state: LabState) {
+  if (asset.kind === 't3-model:cab') {
+    const cab = object as ReturnType<typeof createDriverCab>;
+    return cab.updateCab(asset.angle, t3CabPreview(asset, state));
+  }
   updateT3Drive(object, t3PreviewRotation(asset, state));
   updateT3Hatches(object, t3PreviewMotion(asset, state));
 }

@@ -1,3 +1,4 @@
+import { CAB_HEAD, CAB_VERTEX, CAB_FINISH } from './cab-shader';
 import {
   CUTOUT_SAMPLE,
   FOLIAGE_SHADE_LIFT,
@@ -94,6 +95,7 @@ varying vec4 vOverlay;
 varying vec3 vWorld;
 varying vec3 vNormal;
 varying vec2 vPlace;
+${CAB_HEAD}
 ${GLOW_HEAD}${POSE_HEAD}${LETTER_HEAD}
 #include <common>
 #include <shadowmap_pars_vertex>
@@ -112,6 +114,7 @@ void main() {
   vec3 n = normalize(mat3(modelMatrix) * objectNormal);
   vWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;
 #endif
+  ${CAB_VERTEX}
   vNormal = n;
   vPlace = vec2(gl_Position.y * 0.5 + 0.5, transformed.z);
   vFacing = dot(n, uSun.xyz);
@@ -139,6 +142,7 @@ varying vec4 vOverlay;
 varying vec3 vWorld;
 varying vec3 vNormal;
 varying vec2 vPlace;
+${CAB_HEAD}
 #ifdef MODEL_GLOW
 varying float vGlow;
 varying vec3 vGlowColor;
@@ -171,6 +175,7 @@ void main() {
 #else
   ${CUTOUT_SAMPLE}
   vec3 color = mix(vColor * t.rgb, vOverlay.rgb, vOverlay.a) * light;
+  ${CAB_FINISH}
 #ifdef MODEL_GLOW
   color = mix(color, vGlowColor, vGlow);
 #endif

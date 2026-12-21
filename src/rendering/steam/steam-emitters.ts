@@ -38,6 +38,7 @@ export type LocoSteam = {
   cylinders: Vec3[];
   valve: Vec3;
   coaling: boolean;
+  drains?: boolean;
   sheltered: boolean;
   visible: boolean;
 };
@@ -120,7 +121,11 @@ function timers(track: Track, loco: LocoSteam, dt: number) {
 function drains(run: Run) {
   const { loco, track } = run,
     rate = RATES.drain * run.view.lod;
-  if (track.run >= DRAIN_DISTANCE || track.stood < DRAIN_STAND) return;
+  if (!(
+    loco.drains ??
+    (track.run < DRAIN_DISTANCE && track.stood >= DRAIN_STAND)
+  ))
+    return;
   for (const birth of ticksBetween(track.time, loco.time, rate))
     loco.cylinders.forEach((cylinder, i) => {
       const side = i ? 1 : -1;
@@ -231,7 +236,11 @@ function advance(run: Run) {
   if (loco.visible && loco.speed <= STILL) standing(run);
   else if (loco.visible && loco.acceleration <= COASTING)
     stream(run, 'drift', loco.chimney, coasting(run));
-  else if (loco.visible) drains(run);
+  if (
+    loco.visible &&
+    (loco.drains || (loco.speed > STILL && loco.acceleration > COASTING))
+  )
+    drains(run);
   track.time = loco.time;
 }
 

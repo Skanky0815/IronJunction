@@ -1,4 +1,6 @@
 import { animateHarbour } from './westhafen-cranes';
+import { drawDriverCab } from './cab-drawing';
+import { updateCabView } from './cab-view';
 import { firstFrameSection } from './build-profile';
 import { locomotiveMaterials } from './workshop-materials';
 import { createWorkshopStage } from './world-view-stage';
@@ -70,7 +72,7 @@ type FrameKey = {
 };
 
 function overlayKey(p: WorldViewProps) {
-  return `${p.showRoutes}/${p.showSignals}/${p.showTrackNames}/${p.showSelectionFrames}/${p.showBlocks}/${p.showNumbers}/${p.showJourneyTargets}/${p.showLoadingZones}/${p.showTrackAreas}/${p.steam}/${p.hoveredBlock}`;
+  return `${!!p.cabLook}/${p.showRoutes}/${p.showSignals}/${p.showTrackNames}/${p.showSelectionFrames}/${p.showBlocks}/${p.showNumbers}/${p.showJourneyTargets}/${p.showLoadingZones}/${p.showTrackAreas}/${p.steam}/${p.hoveredBlock}`;
 }
 
 function sameFrame(a: FrameKey | null, b: FrameKey) {
@@ -110,10 +112,8 @@ export function createFrameRenderer(
   surface: SteamSurface | null = null,
 ) {
   const interpolator = new SnapshotInterpolator();
-  const g10 = createWorldWagons(
-    ctx.artwork.platform,
-    locomotiveMaterials(ctx.artwork.platform, ctx.artwork.coal),
-  );
+  const { platform, coal } = ctx.artwork;
+  const g10 = createWorldWagons(platform, locomotiveMaterials(platform, coal));
   const scene = createDynamicScene(ctx.layers.dynamic);
   const paint = createFramePainter(ctx, camera, runs, { scene, g10 });
   const extras = createFrameExtras(ctx, camera, createDaylight(ctx, scene)),
@@ -125,6 +125,7 @@ export function createFrameRenderer(
     interpolator.push(props.state);
     const s = interpolator.frame(seconds) ?? props.state;
     cacheSnapshotPoses(s);
+    changed = updateCabView(ctx, camera, s) || changed;
     const animated = extras(s, seconds, interpolator.time ?? s.time);
     const painted = paint(s, props);
     const wagons = gpuLift(RAIL_LEVEL, () => g10.update(s, seconds));
@@ -189,6 +190,7 @@ function drawDynamicLayer(
   if (frame.props.debug) drawOccupancyDebug(frame);
   if (!frame.props.capture) drawSwitchIndicators(frame);
   const { poses, vehicles } = paintVehicles(scene, frame, g10);
+  drawDriverCab(frame, scene.vehicles, poses, ctx.artwork.coal);
   selectionFrameCount += vehicles.selectionFrameCount;
   element.dataset.selectionFrameCount = String(selectionFrameCount);
   if (showLocoLamps(lightPools(ctx).set, frame.s, poses))
@@ -275,7 +277,7 @@ function publishVehicleCounts(
 function applyLiveView(ctx: WorldContext, camera: Camera) {
   const { rotation, elevation } = camera.view;
   const turned = setGpuView(rotation, elevation);
-  setModelScale(camera.view.scale);
+  setModelScale(camera.cab ? 16 : camera.view.scale);
   setGpuCamera(camera.view, rotation);
   setHazeView(camera.view, ctx.element.clientHeight);
   const lifted = liftTrackwork(ctx, rotation, elevation);

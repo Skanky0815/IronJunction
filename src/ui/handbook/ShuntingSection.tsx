@@ -41,11 +41,68 @@ function ShuntingProposal() {
   );
 }
 
+function CabDriving() {
+  return (
+    <>
+      <p>
+        <b>Selbst fahren.</b> Wähle bei einer eigenen, stehenden Lok in
+        Rangierfahrt „Lok übernehmen“, wenn die Schaltfläche verfügbar ist.
+        Halte W für Schornstein voraus oder S für Rückwärtsfahrt. Bei T 3 und T
+        11 reicht die Steuerung von −75 bis +75. Bei 0 ist die Steuerung
+        neutral. Je weiter du sie auslegst, desto stärker zieht die Lok.
+      </p>
+      <p>
+        Mit Ö löst du die Zugbremse, mit Ä ziehst du sie an. Ü und + bedienen
+        die Lokbremse. Beide Bremsen sind stufenlos. Die Lokbremse wirkt mit
+        Wagen schwächer. Löse beide Bremsen, bis das rechte Manometer 0 bar
+        zeigt. Öffne die Zylinderhähne mit C oder per Klick auf den roten Hebel.
+        Er sitzt am Boden links neben der Feuertür. Halte A zum Öffnen des
+        Reglers. Schließe die Hähne nach dem Anrollen wieder, sonst entweicht
+        Dampf und die Lok zieht schwächer. Mit D schließt du den Regler.
+      </p>
+      <p>
+        Ohne Ziel folgt die Lok den gestellten Weichen. Für einen festen Halt
+        wähle über „Fahrweg“ ein Gleis oder einen Wagen. Die Lok hält bei
+        Pufferkontakt. Kupple im Stand. Für Signale, Rangiergrenzen und
+        Geschwindigkeit bist du selbst verantwortlich.
+      </p>
+    </>
+  );
+}
+function CabGuide() {
+  return (
+    <>
+      <CabDriving />
+      <p>
+        Bei der T 3 sitzt der Regler mittig, bei der T 11 links. Rechts findest
+        du das Handrad und die Bremsventile für Zug und Lok. Halte die linke
+        Maustaste und drehe das Handrad im Uhrzeigersinn für mehr
+        Vorwärtsauslage oder ziehe die Nabe nach oben. Zum Öffnen ziehst du den
+        Regler nach links, zum Schließen nach rechts. Ziehe den jeweiligen
+        Bremsgriff nach links zum Anlegen, nach rechts zum Lösen. Links liest du
+        den Kesseldruck ab, rechts den Bremszylinderdruck. Bei der T 3 steht das
+        Tempo darunter. Bei der T 11 zeigen die beiden mittleren Instrumente das
+        Tempo und den Druck der Hauptluftleitung.{' '}
+      </p>
+      <p>
+        „Feuerbüchse“ zeigt die Feuertür von links unten. „Geradeaus“ bringt
+        dich ans Fenster. „Rückwand“ zeigt den Blick nach hinten. „Fahrpult“
+        öffnet die Schieberegler. In der Außenansicht kehrt der Inspektor
+        zurück. Mit ← oder → lehnst du dich hinaus. Dieselbe Taste holt dich
+        zurück. Halte die rechte Maustaste und ziehe zum Umschauen. Nach einem
+        Tabwechsel musst du die Bremse lösen und erneut Leistung geben. Wechsle
+        die Richtung oder gib die Lok nur im Stand zurück. „Fortsetzen“
+        berücksichtigt bereits angekuppelte Zielwagen.
+      </p>
+    </>
+  );
+}
 export function ShuntingSection() {
   return (
     <Section id="rangierauftraege" title="Rangieraufträge">
       <ShuntingIntro />
       <ShuntingProposal />
+      <CabGuide />
       <p>
         <b>Zustellen.</b> Plane die Reihenfolge so, dass die Wagen beim Schieben
         in die Ladezone vor der Lok laufen. Die Lok setzt nicht selbstständig

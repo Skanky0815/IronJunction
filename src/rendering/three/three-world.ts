@@ -1,4 +1,5 @@
-import { Camera as Eye, Frustum, MathUtils } from 'three';
+import { recordModel, finishCost } from './frame-cost';
+import { Frustum, MathUtils } from 'three';
 import type { Object3D, Vector3 } from 'three';
 import { RenderContainer } from '../scene';
 import type { Container } from '../scene';
@@ -22,10 +23,11 @@ import { HIDDEN_PROJECTION, projectionRows } from './three-projection';
 import { createReceivers } from './three-receivers';
 import { createPass } from './three-renderer';
 import { scanRuns } from './three-runs';
-import type { Runs } from './three-runs';
+import { fixedEye, createFrame } from './three-frame';
 import type { SteamField } from '../steam/steam-field';
 import { createSteamCloud } from './three-steam';
 import { aimSun, createSun, setSunShadows } from './three-sun';
+import { cabBand, cabLevel, selectDetail } from './cab-detail';
 import { createTrees } from './three-trees';
 
 type Host = Pick<WorldContext, 'app' | 'element' | 'layers' | 'props'>;
@@ -34,33 +36,6 @@ const SHADOW_LIMIT = 0.002;
 const shadowStrength = (sun: ArrayLike<number>) => SHADOW_SHADE * sun[3];
 const groundFacing = ({ shared }: Stage) =>
   MathUtils.smoothstep(shared.uSun.value.z, 0, FACING_FADE);
-
-function fixedEye(rows?: number[]) {
-  const eye = new Eye();
-  eye.matrixAutoUpdate = false;
-  eye.matrixWorldAutoUpdate = false;
-  if (rows) eye.projectionMatrix.fromArray(rows).transpose();
-  return eye;
-}
-
-function createFrame() {
-  const runs: Runs = { order: [], ends: new Set() };
-  return {
-    id: 0,
-    ready: false,
-    runs,
-    pool: [] as Object3D[][],
-    pooled: 0,
-    casters: [] as Object3D[],
-    grouped: [] as Live[],
-    lives: [] as Live[],
-    passes: 0,
-    culled: 0,
-    reused: false,
-    texel: 0,
-    shade: 0,
-  };
-}
 
 const unattached = () => ({
   eye: fixedEye(),
@@ -118,13 +93,30 @@ function nextList({ frame, sun }: Stage) {
   return list;
 }
 
-function show({ models, frame, frustum }: Stage, live: Live, list: Object3D[]) {
+function show(
+  { models, frame, frustum, camera, app, layers }: Stage,
+  source: ModelMesh,
+  live: Live,
+  list: Object3D[],
+) {
   if (live.entry.uploaded && !frustum.intersectsSphere(live.sphere))
     return void frame.culled++;
-  if (!live.group) return void list.push(live.mesh);
+  let level = modelDetailLevel();
+  if (camera?.cabOrigin) {
+    const band = cabBand(camera.cabOrigin, live.sphere);
+    if (band === null && live.entry.uploaded) return void frame.culled++;
+    if (band !== null) frame.bands[band]++;
+    level = cabLevel(band ?? 3);
+  }
+  if (app.renderer.cost)
+    recordModel(app.renderer.cost, source, live, level, layers);
+  if (!live.group) {
+    selectDetail(live.mesh, level);
+    return void list.push(live.mesh);
+  }
   const { matrixWorld } = live.mesh;
   const { uPlace, uText } = live.place;
-  models.instancer.show(live.group, list, matrixWorld, uPlace, uText);
+  models.instancer.show(live.group, list, matrixWorld, uPlace, uText, level);
 }
 
 function cast({ frame }: Stage, live: Live, seen: number[]) {
@@ -149,7 +141,7 @@ function plan(stage: Stage, box: ShadowBox | null) {
   let list = nextList(stage);
   for (let i = 0; i < order.length; i++) {
     const live = lives[i];
-    show(stage, live, list);
+    show(stage, order[i], live, list);
     if (box && live.mesh.castShadow && inShadowBox(box, live.sphere))
       cast(stage, live, seen);
     live.list = ends.has(order[i]) ? list : null;
@@ -162,8 +154,9 @@ function plan(stage: Stage, box: ShadowBox | null) {
 function aim(stage: Stage, fit: ShadowFit) {
   const { eye, element, models } = stage;
   if (stage.sun.castShadow) aimSun(stage.sun, fit);
-  stage.receivers.cover(fit.center.x, fit.center.y, fit.half);
-  eye.projectionMatrix.fromArray(projectionRows(stage.camera!.view, element));
+  eye.projectionMatrix.fromArray(
+    stage.camera!.cab ?? projectionRows(stage.camera!.view, element),
+  );
   eye.projectionMatrix.transpose();
   stage.frustum.setFromProjectionMatrix(eye.projectionMatrix);
   models.shadowBounds.center.copy(fit.center as Vector3);
@@ -180,7 +173,11 @@ function castShadows(stage: Stage, key: string) {
     instancer.cast(group!, frame.casters, mesh.matrixWorld, place.uPlace);
   instancer.finish();
   stage.three.shadowMap.needsUpdate = true;
+  const before = stage.three.info.render.triangles;
   stage.pass(frame.casters, stage.hidden);
+  if (stage.app.renderer.cost)
+    stage.app.renderer.cost.shadows +=
+      stage.three.info.render.triangles - before;
   frame.passes++;
 }
 
@@ -213,15 +210,23 @@ function prepare(stage: Stage) {
   frame.id++;
   scanRuns(stage.app.renderer.commands, runs);
   const light = loadUniforms(stage),
-    fit = stage.fitView(stage.camera!.view, light),
+    fit = stage.fitView(stage.camera!.view, light, stage.camera!.cabOrigin),
     key = shadowFitKey(fit);
   const shadows = updateShadows(stage, light);
   aim(stage, fit);
-  stage.trees.aim(fit, key, gpuView.uniforms.uView as Float32Array, shadows);
+  stage.trees.aim(
+    fit,
+    key,
+    gpuView.uniforms.uView as Float32Array,
+    shadows,
+    !!stage.camera?.cab,
+  );
   frame.texel = shadows ? fit.texel : 0;
   plan(stage, shadows ? shadowBox(fit) : null);
   castShadows(stage, key + '/' + modelDetailLevel());
   castLamps(stage, fit);
+  if (shadows || stage.lighting?.active())
+    stage.receivers.cover(stage.sun, fit, key);
 }
 
 function drawStray(stage: Stage, mesh: ModelMesh) {
@@ -247,10 +252,13 @@ function drawGround(stage: Stage) {
   const shaded = receivers.shade(frame.shade * groundFacing(stage)),
     lit = !!stage.lighting?.active();
   if (!shaded && !lit) return;
-  receivers.adopt();
   if (stage.ground.length <= receivers.meshes.length)
     stage.ground = [stage.sun, ...receivers.meshes];
-  if (shaded) stage.pass(stage.ground, stage.eye, true);
+  const before = stage.three.info.render.triangles;
+  if (shaded) stage.pass(receivers.selected, stage.eye, true);
+  if (stage.app.renderer.cost)
+    stage.app.renderer.cost.shadows +=
+      stage.three.info.render.triangles - before;
   if (lit) stage.pass(stage.ground, stage.eye, !shaded, stage.lighting!.ground);
   frame.passes += Number(shaded) + Number(lit);
 }
@@ -259,7 +267,10 @@ function drawTrees(stage: Stage) {
   const { frame, trees } = stage;
   if (!frame.ready) prepare(stage);
   if (trees.shown.length < 2) return;
+  const before = stage.three.info.render.triangles;
   stage.pass(trees.shown, stage.eye);
+  if (stage.app.renderer.cost)
+    stage.app.renderer.cost.trees += stage.three.info.render.triangles - before;
   frame.passes++;
 }
 
@@ -267,7 +278,7 @@ function drawSteam(stage: Stage) {
   const mesh = stage.steam.drawable();
   if (!mesh) return;
   if (!stage.frame.ready) prepare(stage);
-  stage.steam.aim(stage.camera!.view, stage.element);
+  stage.steam.aim(stage.camera!.view, stage.element, stage.camera!.cab);
   stage.pass([mesh], stage.eye);
   stage.frame.passes++;
 }
@@ -282,11 +293,13 @@ function publish(stage: Stage) {
     triangles: render.triangles - stage.app.renderer.directTriangles,
     totalDrawCalls: render.calls,
     totalTriangles: render.triangles,
+    cost: finishCost(stage.app.renderer.cost, render.triangles),
     shadowTexel: Math.round(frame.texel * 10000) / 10000,
     shadows: stage.sun.castShadow,
     shadowMapAllocated: !!stage.sun.shadow.map,
     shadowReused: frame.reused,
     culled: frame.culled,
+    bands: stage.camera?.cab ? frame.bands : undefined,
     ...stage.lighting?.stats,
     ...models.counts(),
     ...trees.counts(),
@@ -294,6 +307,7 @@ function publish(stage: Stage) {
   });
   frame.passes = 0;
   frame.culled = 0;
+  frame.bands.fill(0);
   frame.reused = false;
 }
 
@@ -346,12 +360,14 @@ function connect(stage: Stage) {
       stage.lost = true;
       release(stage);
     };
+  app.renderer.profile = () => !!stage.props.current.showFps;
   app.renderer.afterFrame = () => endFrame(stage);
   app.renderer.model = (mesh) => {
     if (!stage.lost && stage.camera) drawModel(stage, mesh);
   };
   app.canvas.addEventListener('webglcontextlost', onLost);
   return () => {
+    app.renderer.profile = undefined;
     app.renderer.model = undefined;
     app.canvas.removeEventListener('webglcontextlost', onLost);
     app.renderer.afterFrame = undefined;

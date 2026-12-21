@@ -1,0 +1,235 @@
+@import './cab-tokens.css';
+
+.workspace.interlocking-workspace:has(> .map-area[data-cab='true']) {
+  display: flex;
+}
+.map-area[data-cab='true'] + .inspector {
+  display: none;
+}
+.map-area[data-cab='true'] .world-view {
+  pointer-events: none;
+  background: linear-gradient(
+    var(--cab-sky) calc(var(--cab-horizon) - 48%),
+    var(--cab-horizon-color) var(--cab-horizon),
+    var(--cab-grass) calc(var(--cab-horizon) + 0.6%),
+    var(--cab-ground) calc(var(--cab-horizon) + 68%)
+  );
+}
+.map-area[data-cab='true'] .world-view > div {
+  visibility: hidden !important;
+}
+.map-area:has(.cab-panel) .map-instruction {
+  bottom: 165px;
+}
+.map-area:has(.cab-panel) .map-legend {
+  display: none;
+}
+.cab-panel {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  max-width: 98%;
+  width: max-content;
+  padding: 9px 13px;
+  color: var(--cab-text);
+  background: linear-gradient(var(--cab-panel-top), var(--cab-panel-bottom));
+  border: 2px solid var(--cab-frame);
+  border-radius: 12px;
+  box-shadow:
+    0 6px 20px var(--cab-shadow),
+    inset 0 1px var(--cab-inset);
+  font-size: 12px;
+}
+.cab-tools,
+.cab-controls,
+.cab-panel [data-lever] > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.cab-tools,
+.cab-controls {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.cab-tools {
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--cab-separator);
+  margin-bottom: 6px;
+}
+.cab-tools > b {
+  font: bold 18px Georgia;
+  color: var(--cab-label);
+}
+.cab-readings {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--cab-reading);
+}
+.cab-readings b {
+  color: var(--instrument-white);
+  min-width: 64px;
+}
+.cab-controls strong {
+  display: block;
+  text-align: center;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+.cab-panel button {
+  background: var(--cab-button);
+  color: var(--cab-button-text);
+  border: 1px solid var(--cab-button-edge);
+  font-size: 12px;
+  min-height: 26px;
+  padding: 4px 7px;
+  position: relative;
+}
+.cab-panel button:hover:not(:disabled),
+.cab-panel button[aria-pressed='true'] {
+  background: var(--cab-active);
+  color: var(--cab-active-text);
+}
+.cab-panel button:disabled {
+  opacity: 0.64;
+}
+.cab-panel [data-lever] > div {
+  position: relative;
+  padding-top: 36px;
+  background: linear-gradient(var(--cab-slot-dark), var(--cab-slot-light))
+    center 23px/80% 6px no-repeat;
+}
+.cab-panel [data-lever] i {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  height: 30px;
+  width: 10px;
+  border-radius: 5px;
+  background: linear-gradient(
+    90deg,
+    var(--cab-brass-dark),
+    var(--cab-brass-light),
+    var(--cab-brass-edge)
+  );
+  box-shadow: 1px 2px 3px var(--cab-handle-shadow);
+}
+.cab-panel [data-lever] input[type='range'] {
+  position: absolute;
+  top: 10px;
+  left: 6%;
+  width: 88%;
+  height: 28px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: ew-resize;
+}
+.cab-panel [data-lever] input::-webkit-slider-thumb {
+  appearance: none;
+  border-radius: 5px;
+  box-shadow: 1px 2px 3px var(--cab-handle-shadow);
+  height: 20px;
+  width: 16px;
+  background: linear-gradient(
+    90deg,
+    var(--cab-red-dark),
+    var(--cab-red-light),
+    var(--cab-red-edge)
+  );
+}
+.cab-panel [data-lever] i {
+  bottom: 32px;
+  transition: left 55ms linear;
+}
+.cab-panel [data-lever='Richtung'],
+.cab-panel [data-lever='Regler'] {
+  min-width: 128px;
+  font-variant-numeric: tabular-nums;
+}
+.cab-panel [data-lever='Richtung'] i {
+  height: 16px;
+  width: 22px;
+  border-radius: 50%;
+  background: radial-gradient(
+    at 35% 20%,
+    var(--instrument-white),
+    var(--cab-steel) 45%,
+    var(--cab-steel-dark)
+  );
+}
+.cab-instruments {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.cab-gauge span,
+.cab-gauge b {
+  display: block;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.cab-gauge span {
+  font: bold 10px Georgia;
+}
+.cab-gauge:not(:nth-child(2)) svg {
+  width: 60px;
+}
+.cab-gauge {
+  background: var(--cab-dial);
+  color: var(--cab-dial-text);
+  border-radius: 48px 48px 10px 10px;
+  border: 3px solid var(--cab-dial-edge);
+  text-align: center;
+  padding: 2px 4px;
+  font-variant-numeric: tabular-nums;
+}
+.cab-gauge svg {
+  width: 74px;
+  display: block;
+  font: bold 12px Georgia;
+}
+.cab-pan {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+  z-index: 3;
+}
+.cab-pan[data-control] {
+  cursor: pointer;
+}
+.cab-pan:active {
+  cursor: grabbing;
+}
+.cab-controls small {
+  color: var(--cab-active);
+  font-size: 10px;
+}
+.cab-controls [data-lever='Lokbremse'] input::-webkit-slider-thumb {
+  background: linear-gradient(
+    90deg,
+    var(--cab-blue-dark),
+    var(--cab-blue-light),
+    var(--cab-blue-edge)
+  );
+}
+@media (max-width: 1200px) {
+  .cab-controls,
+  .cab-tools {
+    gap: 4px;
+  }
+  .cab-panel button {
+    padding: 3px;
+    font-size: 11px;
+  }
+}

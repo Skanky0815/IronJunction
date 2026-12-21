@@ -25,7 +25,12 @@ import {
   THREE_MODEL_VERTEX,
 } from './three-shader';
 
-export type ModelLook = { write: boolean; glow: boolean; letters: boolean };
+export type ModelLook = {
+  cab?: boolean;
+  write: boolean;
+  glow: boolean;
+  letters: boolean;
+};
 type Extras = { pose?: NativeTexture; letters?: NativeTexture[] };
 export type SharedUniforms = Record<
   | 'uSun'
@@ -121,6 +126,14 @@ const letterUniforms = (letters?: NativeTexture[]) =>
     uText: { value: 0 },
   };
 
+function modelDefines(look: ModelLook, pose: boolean, letters: boolean) {
+  return {
+    ...(look.cab && { MODEL_CAB: 1 }),
+    ...(look.glow && { MODEL_GLOW: 1 }),
+    ...(pose && { MODEL_POSE: 1 }),
+    ...(letters && { MODEL_LETTERS: 1 }),
+  };
+}
 function build(
   textures: NativeTexture[],
   look: ModelLook,
@@ -130,11 +143,7 @@ function build(
   return new ShaderMaterial({
     vertexShader: THREE_MODEL_VERTEX,
     fragmentShader: THREE_MODEL_FRAGMENT,
-    defines: {
-      ...(look.glow && { MODEL_GLOW: 1 }),
-      ...(pose && { MODEL_POSE: 1 }),
-      ...(letters && { MODEL_LETTERS: 1 }),
-    },
+    defines: modelDefines(look, !!pose, !!letters),
     uniforms: {
       ...UniformsUtils.clone(UniformsLib.lights),
       ...Object.fromEntries(textures.map((t, i) => [`uT${i}`, { value: t }])),
@@ -202,7 +211,7 @@ export function createMaterials(shared: SharedUniforms) {
       const used = sources(mesh),
         pose = poseSource(mesh),
         letters = look.letters ? letterSources(mesh) : undefined,
-        looks = `${look.write}/${look.glow}/${look.letters}/${batched}/${pose?.uid ?? ''}`;
+        looks = `${!!look.cab}/${look.write}/${look.glow}/${look.letters}/${batched}/${pose?.uid ?? ''}`;
       return cached(`${used.map((s) => s.uid).join(',')}/${looks}`, pose, () =>
         build(used.map(externals.of), look, shared, {
           pose: pose && externals.of(pose),

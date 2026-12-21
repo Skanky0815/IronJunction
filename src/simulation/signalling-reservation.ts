@@ -139,10 +139,10 @@ export function makeReservation(
     addSection(r, span);
     addSwitchLocks(s, r, span);
     addCrossingLocks(s, r, span);
-    addSignalAuthorizations(s, r, span, c.movementMode);
+    if (!c.cab) addSignalAuthorizations(s, r, span, c.movementMode);
     coordinate += span.length;
   });
-  addFlankProtection(s, r, c.path);
+  if (!c.cab) addFlankProtection(s, r, c.path);
   return r;
 }
 

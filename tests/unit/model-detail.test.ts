@@ -11,7 +11,10 @@ import {
 import { packModel, modelBuffers } from '../../src/rendering/gpu/packed-model';
 import { point } from '../../src/rendering/modular/assembly';
 import { assemblyFaces } from '../../src/rendering/modular/mesh';
-import { withDetail } from '../../src/rendering/modular/shape-detail';
+import {
+  shapeDetail,
+  withDetail,
+} from '../../src/rendering/modular/shape-detail';
 import { box } from '../../src/rendering/platform-primitives';
 import { sleeperShapes } from '../../src/rendering/tracks/track3d/track3d-sleepers';
 
@@ -36,7 +39,7 @@ it('überträgt Schwellen mit unveränderter Nahansicht und reduzierten Indexber
   expect(layer.arrays.index).toHaveLength(42);
 });
 
-it.each(['building', 'vehicle', 'wire'] as const)(
+it.each(['building', 'vehicle', 'wire', 'town'] as const)(
   'stuft bei %s ganze Körper ab und erhält Lichtflächen',
   (kind) => {
     const parts = [
@@ -87,4 +90,18 @@ it('schaltet auch nach spätem Einbau in beiden Zeichenpfaden zurück auf alle O
     source.destroy();
     direct.dispose();
   }
+});
+
+it('stuft schmale Flächen nach ihrer Fläche ab und behält Dachdeckung und feste Detailstufen', () => {
+  const face = {
+    kind: 'surface' as const,
+    color: 0,
+    points: [point(), point(2, 0, 0), point(2, 0, 0.005), point(0, 0, 0.005)],
+  };
+  expect(withDetail('wire', () => shapeDetail(face))).toBe(2);
+  expect(withDetail('town', () => shapeDetail(face))).toBe(2);
+  expect(
+    withDetail('town', () => shapeDetail({ ...face, material: 'hutRoof' })),
+  ).toBe(0);
+  expect(withDetail('wire', () => shapeDetail({ ...face, detail: 0 }))).toBe(0);
 });

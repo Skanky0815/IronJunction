@@ -1,4 +1,5 @@
-import { cargoStep, stationOrders } from './station-loading';
+import { cargoStep, stationOrders, stationConsist } from './station-loading';
+import { journeyPlan } from './journey-plan';
 import { validCargoStep } from './shunting-cargo';
 import { serviceStep, validServiceStep } from './shunting-service';
 import type {
@@ -125,12 +126,67 @@ function existing(s: GameState, locomotiveId: string) {
   return o;
 }
 
+function resumeCab(s: GameState, o: ShuntingOrder) {
+  const c = locomotiveConsist(s, o.locomotiveId);
+  if (!c || c.cab || c.speed || c.target !== null || c.uncoupling)
+    throw Error('Lok zuerst anhalten und zurückgeben.');
+  const ids = c.vehicleIds,
+    before = o.beforeCab!,
+    step = o.steps[o.current];
+  const done =
+    step.kind === 'couple' && step.wagonIds.every((id) => ids.includes(id));
+  const added = done ? step.wagonIds.filter((id) => !before.includes(id)) : [];
+  const expected = [...before, ...added];
+  const next = o.steps[o.current + Number(done)];
+  if (
+    expected.length !== ids.length ||
+    new Set(expected).size !== ids.length ||
+    expected.some((id) => !ids.includes(id)) ||
+    (next && invalidNext(s, c, next))
+  ) {
+    o.reason =
+      'Wagengruppe passt nicht zum nächsten Schritt. Auftrag neu planen.';
+    throw Error(o.reason);
+  }
+  delete o.beforeCab;
+  if (done) o.current++;
+  if (o.current === o.steps.length) {
+    o.status = 'done';
+    o.reason = 'Alle Schritte erledigt.';
+  }
+}
+function invalidNext(s: GameState, c: Consist, step: ShuntStep) {
+  if (step.kind === 'drive') return !journeyPlan(s, c, step);
+  if (cargoStep(step)) {
+    try {
+      stationConsist(s, c, stationOrders(s, step));
+      return false;
+    } catch {
+      return true;
+    }
+  }
+  if (step.kind === 'couple')
+    return !s.consists.some(
+      (x) => x !== c && step.wagonIds.every((id) => x.vehicleIds.includes(id)),
+    );
+  if (step.kind !== 'detach') return false;
+  const n = step.wagonIds.length;
+  return ![c.vehicleIds.slice(0, n), c.vehicleIds.slice(-n)].some(
+    (end) => end.length === n && end.every((id) => step.wagonIds.includes(id)),
+  );
+}
 export function startShunting(s: GameState, locomotiveId: string) {
+  if (locomotiveConsist(s, locomotiveId)?.cab)
+    throw Error('Lok zuerst zurückgeben.');
   if (locomotiveConsist(s, locomotiveId)?.quarry)
     throw Error('Schotterverladung zuerst anhalten.');
   const o = existing(s, locomotiveId);
   if (o.status === 'done' || o.status === 'cancelled')
     throw Error('Rangierauftrag ist beendet. Neu planen.');
+  if (o.beforeCab) {
+    resumeCab(s, o);
+    if (o.current === o.steps.length) return emit(s, o.reason, 'success');
+  }
   o.status = 'running';
   o.reason = '';
   emit(

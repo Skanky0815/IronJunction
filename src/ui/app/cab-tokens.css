@@ -1,0 +1,37 @@
+:root {
+  --cab-sky: #8bafc1;
+  --cab-horizon-color: #e3ded0;
+  --cab-grass: #797c50;
+  --cab-ground: #686548;
+  --cab-text: #fff4d6;
+  --cab-panel-top: #343f40;
+  --cab-panel-bottom: #171f21;
+  --cab-frame: #827763;
+  --cab-shadow: #0009;
+  --cab-inset: #fff4;
+  --cab-separator: #928369;
+  --cab-label: #ebcc83;
+  --cab-reading: #f1d89f;
+  --cab-button: #192122;
+  --cab-button-text: #ffefcd;
+  --cab-button-edge: #635f54;
+  --cab-active: #e2c283;
+  --cab-active-text: #191512;
+  --cab-slot-dark: #080b0c;
+  --cab-slot-light: #535954;
+  --cab-brass-dark: #855921;
+  --cab-brass-light: #ffe29b;
+  --cab-brass-edge: #ad742a;
+  --cab-handle-shadow: #000;
+  --cab-red-dark: #99291e;
+  --cab-red-light: #fa6550;
+  --cab-red-edge: #9a2019;
+  --cab-steel: #949898;
+  --cab-steel-dark: #202322;
+  --cab-dial: #f8eaca;
+  --cab-dial-text: #222720;
+  --cab-dial-edge: #a48d61;
+  --cab-blue-dark: #556976;
+  --cab-blue-light: #b7d6e1;
+  --cab-blue-edge: #4e6272;
+}

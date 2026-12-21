@@ -224,8 +224,10 @@ function buildCanopy(env: Env, data: Float32Array): Canopy {
   return { mesh, sites, count: 0, cells: canopyCells(data) };
 }
 
-function levelCards(groups: Group[], view: ArrayLike<number>) {
-  const elevation = Math.atan2(1, view[2]),
+function levelCards(groups: Group[], view: ArrayLike<number>, cab: boolean) {
+  const elevation = cab
+      ? BAKE_ELEVATIONS[BAKE_ELEVATIONS.length - 1]
+      : Math.atan2(1, view[2]),
     shares = levelShares(elevation);
   for (const { mesh, level } of groups) {
     mesh.visible = !level || shares[level][1] > shares[level][0];
@@ -233,7 +235,7 @@ function levelCards(groups: Group[], view: ArrayLike<number>) {
       cardHeight(elevation, BAKE_ELEVATIONS[level]),
       shares[level][0],
       shares[level][1],
-      0,
+      cab ? 1 : 0,
     );
   }
 }
@@ -252,13 +254,15 @@ function selectAll(
   canopies: Canopy[],
   box: TreeBox,
   rise: number,
+  cab: boolean,
 ) {
+  const visible = cab ? { ...box, half: 880 } : box;
   for (const group of groups) {
     const count = selectCards(
       group.all,
       group.bounds,
       rise,
-      box,
+      cab && group.level ? visible : box,
       group.sites.array as Float32Array,
     );
     update(group, count, CARD_STRIDE);
@@ -297,14 +301,16 @@ function aim(
   key: string,
   view: ArrayLike<number>,
   shadows: boolean,
+  cab: boolean,
 ) {
   const { groups, canopies, shown } = grove,
     rise = aimLight(grove.env.light, fit, view);
   if (adopt(grove)) grove.aimed = '';
-  levelCards(groups, view);
+  levelCards(groups, view, cab);
   if (key === grove.aimed) return;
   grove.aimed = key;
-  selectAll(groups, shadows ? canopies : [], treeBox(fit), rise);
+  const box = treeBox(fit);
+  selectAll(groups, shadows ? canopies : [], box, rise, cab);
   shown.length = 1;
   for (const group of groups) if (group.count) shown.push(group.mesh);
 }
@@ -355,7 +361,8 @@ function treeControls(grove: Grove) {
       key: string,
       view: ArrayLike<number>,
       shadows: boolean,
-    ) => aim(grove, fit, key + '/' + shadows, view, shadows),
+      cab = false,
+    ) => aim(grove, fit, key + '/' + shadows, view, shadows, cab),
     releaseCanopies() {
       for (const canopy of grove.canopies) {
         canopy.mesh.geometry.dispose();

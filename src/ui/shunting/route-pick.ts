@@ -1,3 +1,4 @@
+import { vehiclePoses } from '../../simulation/track';
 import type { Command, GameState, ShuntStep } from '../../shared/types';
 import type { MapPick, PointerAction } from '../../rendering/world-view-types';
 import { serviceCommand, serviceStep } from '../../simulation/shunting-service';
@@ -34,6 +35,28 @@ function platformDrive(marker: StopMarker): ShuntStep {
   return { kind: 'drive', edgeId, distance, label: marker.name };
 }
 
+function cabGoal(state: GameState, id: string, pick: MapPick) {
+  if (pick.kind === 'track') return pick;
+  if (pick.kind !== 'vehicle') return null;
+  return vehiclePoses(state).find(
+    (p) => p.id === pick.id && !p.offstage && p.consistId !== id,
+  );
+}
+function cabStep(
+  state: GameState,
+  own: NonNullable<ReturnType<typeof routeLoco>>,
+  pick: MapPick,
+) {
+  const goal = cabGoal(state, own.c.id, pick);
+  if (!goal || own.c.target !== null || !own.c.cab?.direction) return null;
+  const step: ShuntStep = {
+    kind: 'drive',
+    edgeId: goal.edgeId,
+    distance: goal.distance,
+    label: 'Ziel wählen',
+  };
+  return { ...own, step };
+}
 function routeStep(
   state: GameState,
   consistId: string | undefined,
@@ -41,6 +64,9 @@ function routeStep(
 ) {
   const own = routeLoco(state, consistId);
   if (!own) return null;
+  if (own.c.cab) {
+    return cabStep(state, own, pick);
+  }
   const step = pickStep(state, own.loco, [], pick);
   if (!step) return null;
   const platform =
@@ -102,6 +128,12 @@ export function routeAction(
 ): PointerAction | null {
   const found = routeStep(state, consistId, pick);
   if (!found) return null;
+  if (found.c.cab)
+    return {
+      kind: 'drive',
+      title: 'Fahrweg sichern',
+      detail: 'Bis zum Ziel oder zum ersten Hindernis',
+    };
   if ('platform' in found && found.platform)
     return {
       kind: 'drive',
@@ -120,5 +152,15 @@ export function routeCommands(
   pick: MapPick,
 ): Command[] {
   const found = routeStep(state, consistId, pick);
+  if (found?.c.cab && found.step.kind === 'drive') {
+    const { edgeId, distance } = found.step;
+    return [
+      {
+        type: 'cab',
+        locomotiveId: found.loco,
+        action: { kind: 'route', edgeId, distance },
+      },
+    ];
+  }
   return found ? commands(found.c.id, found.loco, found.step) : [];
 }

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { frameCost, type FrameCost } from '../three/frame-cost';
 import { Container, RenderContainer } from './node';
 import { Mesh } from './mesh';
 import { Graphics, Text } from './graphics';
@@ -62,13 +63,34 @@ export class Renderer {
   generateTexture = generateTexture;
   extract = extract;
   device: T.WebGLRenderer;
+  private cabBounds = new T.Frustum();
+  get cabView() {
+    return !!this.frame.frustum;
+  }
+  setCabProjection(rows?: number[]) {
+    this.frame.revision++;
+    const m = this.frame.cab;
+    if (rows) m.fromArray(rows).transpose();
+    else m.identity();
+    this.frame.frustum = rows
+      ? this.cabBounds.setFromProjectionMatrix(m)
+      : null;
+  }
+  profile?: () => boolean;
+  cost?: FrameCost;
   directCalls = 0;
   directTriangles = 0;
   commands: Container[] = [];
   afterFrame?: () => void;
   model?: (node: ModelMesh) => void;
   resolution: number;
-  private frame = { projection: new T.Matrix3(), stage: new T.Matrix3() };
+  private frame = {
+    cab: new T.Matrix4(),
+    frustum: null as T.Frustum | null,
+    revision: 0,
+    projection: new T.Matrix3(),
+    stage: new T.Matrix3(),
+  };
   private flat = flatMeshes(this.frame);
   private raw = rawMeshes(this.frame);
   private scene = new T.Scene();
@@ -118,10 +140,14 @@ export class Renderer {
   private begin(root: Container) {
     const width = this.width / this.resolution,
       height = this.height / this.resolution;
+    this.cost = this.profile?.() ? frameCost() : undefined;
     this.device.info.reset();
     this.directCalls = 0;
     this.directTriangles = 0;
-    this.device.setClearColor(this.background, this.opts.backgroundAlpha ?? 1);
+    this.device.setClearColor(
+      this.background,
+      this.cabView ? 0 : (this.opts.backgroundAlpha ?? 1),
+    );
     this.device.clear(true, true, true);
     this.frame.projection.set(2 / width, 0, -1, 0, -2 / height, 1, 0, 0, 1);
     matrix(root.transform(), this.frame.stage);
@@ -144,10 +170,17 @@ export class Renderer {
       } else if (node instanceof RenderContainer) {
         this.flush();
         node.render();
-      } else {
+      } else if (
+        !this.cabView ||
+        (node instanceof Mesh && (node.relief || node.landscape))
+      ) {
         const mesh =
           node instanceof Mesh ? this.raw(node) : this.flat.get(node, view);
-        if (mesh) this.scene.children.push(mesh);
+        if (mesh) {
+          if (this.cost && node instanceof Mesh)
+            recordLandscape(this.cost, node, mesh.geometry);
+          this.scene.children.push(mesh);
+        }
       }
     }
     this.flush();
@@ -158,4 +191,11 @@ export class Renderer {
     this.device.dispose();
     this.commands.length = 0;
   }
+}
+
+function recordLandscape(cost: FrameCost, node: Mesh, g: T.BufferGeometry) {
+  if (!node.landscape && !node.relief) return;
+  const group = node.geometry.attributes.aSite ? 'trees' : 'ground';
+  const n = g instanceof T.InstancedBufferGeometry ? g.instanceCount : 1;
+  cost[group] += (n * Math.min(g.drawRange.count, g.index!.count)) / 3;
 }

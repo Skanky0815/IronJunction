@@ -8,7 +8,10 @@ import {
   ReplaceStencilOp,
   ShadowMaterial,
 } from 'three';
-import type { TypedArray } from 'three';
+import { shadowBox, inShadowBox } from './three-cull';
+import type { ShadowFit } from './shadow-fit';
+import type { Object3D, TypedArray } from 'three';
+import { reliefIndex } from '../terrain/relief-index';
 import type { ShadowReceiver } from './model-engine';
 import { boundingSphere } from './three-geometry';
 
@@ -105,7 +108,10 @@ function reliefMeshes(relief: ShadowReceiver, material: ShadowMaterial) {
   position.onUpload(release);
   return reliefBlocks(relief.columns, relief.rows).map((block) => {
     const geometry = new BufferGeometry(),
-      index = new BufferAttribute(blockIndex(relief.columns, block), 1);
+      indices = relief.curved
+        ? blockIndex(relief.columns, block)
+        : reliefIndex(relief, block),
+      index = new BufferAttribute(indices, 1);
     index.onUpload(release);
     geometry.setAttribute('position', position);
     geometry.setIndex(index);
@@ -132,21 +138,51 @@ export function receiverMaterial() {
   });
 }
 
-export function createReceivers() {
+function selectReceivers(
+  selected: Object3D[],
+  meshes: Mesh[],
+  plane: Mesh,
+  sun: Object3D,
+  fit: ShadowFit,
+) {
+  const {
+      center: { x, y },
+      half,
+    } = fit,
+    box = shadowBox(fit);
+  box.half += RELIEF_LIFT;
+  selected.length = 0;
+  selected.push(sun);
+  for (const mesh of meshes)
+    if (mesh === plane || inShadowBox(box, mesh.geometry.boundingSphere!))
+      selected.push(mesh);
+  plane.matrixWorld.makeScale(half, half, 1);
+  plane.matrixWorld.setPosition(x, y, PLANE_LEVEL);
+}
+function receiverPlane() {
   const material = receiverMaterial();
   const plane = new Mesh(new PlaneGeometry(2, 2), material);
-  const meshes = [freeze(plane)],
-    pending: ShadowReceiver[] = [];
+  return { material, plane, meshes: [freeze(plane)] };
+}
+export function createReceivers() {
+  const { material, plane, meshes } = receiverPlane();
+  const pending: ShadowReceiver[] = [];
+  const selected: Object3D[] = [];
+  let key = '';
   return {
+    selected,
     meshes,
     pending,
     adopt() {
+      if (pending.length) key = '';
       for (const relief of pending.splice(0))
         meshes.splice(-1, 0, ...reliefMeshes(relief, material));
     },
-    cover(x: number, y: number, half: number) {
-      plane.matrixWorld.makeScale(half, half, 1);
-      plane.matrixWorld.setPosition(x, y, PLANE_LEVEL);
+    cover(sun: Object3D, fit: ShadowFit, next: string) {
+      this.adopt();
+      if (key === next) return;
+      key = next;
+      selectReceivers(selected, meshes, plane, sun, fit);
     },
     shade(strength: number) {
       material.opacity = strength;

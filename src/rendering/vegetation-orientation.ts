@@ -34,6 +34,12 @@ export function cardHeight(elevation: number, bake: number) {
   );
 }
 
+export const CAB_TREE_GLSL = `
+vec4 uprightTree(mat4 camera,vec2 base,vec2 corner){
+  vec2 right=normalize(vec2(camera[0][0],camera[1][0]));
+  float rise=${Math.tan(BAKE_ELEVATIONS[BAKE_ELEVATIONS.length - 1]).toFixed(6)};
+  return camera*vec4(base+right*corner.x,-corner.y*rise,1.);
+}`;
 export const vegetationHeight = (elevation: number) =>
   cardHeight(elevation, DEFAULT_ELEVATION);
 

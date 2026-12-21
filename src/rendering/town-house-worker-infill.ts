@@ -12,7 +12,7 @@ export function drawTownWorkerInfill(
   if (!sites.length) return;
   const parts = placedWorkerHouseParts('estate-house');
   const create = createGpuStaticTemplate(
-    withDetail('building', () => assemblyFaces(parts)),
+    withDetail('town', () => assemblyFaces(parts)),
     {
       ...ctx.artwork.coal,
       ...ctx.artwork.platform,

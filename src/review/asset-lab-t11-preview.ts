@@ -1,3 +1,5 @@
+import { t11Profile } from '../shared/cab-profile';
+import { cabPreviewSpec } from './asset-lab-cab';
 import { T11 } from '../rendering/t11-spec';
 import type { T11Motion } from '../rendering/t11-motion';
 import type { LabAsset, LabState } from './asset-lab-state';
@@ -5,6 +7,7 @@ import { objectPreview } from './asset-lab-preview-model';
 import type { PreviewSpec } from './asset-lab-preview-model';
 
 export function t11PreviewSpec(variant = 'model'): PreviewSpec {
+  if (variant === 'cab') return cabPreviewSpec(t11Profile);
   return {
     kind: 'vehicle',
     title: 'T11: Fahrwerk und Klappen',

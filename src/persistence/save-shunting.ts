@@ -37,6 +37,11 @@ function invalidOrder(s: GameState, o: ShuntingOrder) {
   const v = s.vehicles[o.locomotiveId];
   return (
     !shape(o, template) ||
+    (o.beforeCab !== undefined &&
+      (!Array.isArray(o.beforeCab) ||
+        !o.beforeCab.includes(o.locomotiveId) ||
+        o.beforeCab.some((id) => typeof id !== 'string') ||
+        new Set(o.beforeCab).size !== o.beforeCab.length)) ||
     v?.kind !== 'locomotive' ||
     !ownVehicle(v) ||
     !validSteps(s, o.steps) ||

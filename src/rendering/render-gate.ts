@@ -51,19 +51,16 @@ export function createRenderGate(
   camera: Camera,
 ) {
   const profile = createTownProfile(element);
+  const idle = idleIndicator(element);
   let last = -Infinity,
     view = '',
     frames = 0;
   return (changed: boolean, now = performance.now()) => {
     const { scale, tx, ty } = camera.view;
     const next = `${scale}|${tx}|${ty}|${app.renderer.width}|${app.renderer.height}|${props.current.shadows}`;
-    if (
-      !profile.active() &&
-      !changed &&
-      next === view &&
-      now - last < HEARTBEAT_MS
-    )
-      return false;
+    const unchanged = !profile.active() && !changed && next === view;
+    idle(unchanged, now - last);
+    if (unchanged && now - last < HEARTBEAT_MS) return false;
     const started = performance.now();
     renderWorldFrame(app, element);
     profile.record(performance.now() - started);
@@ -71,6 +68,18 @@ export function createRenderGate(
     view = next;
     element.dataset.renderedFrames = String(++frames);
     return true;
+  };
+}
+
+function idleIndicator(element: HTMLElement) {
+  let idle = false;
+  delete element.dataset.renderIdle;
+  return (unchanged: boolean, elapsed: number) => {
+    const next = unchanged && (idle || elapsed >= 250);
+    if (next === idle) return;
+    idle = next;
+    if (next) element.dataset.renderIdle = 'true';
+    else delete element.dataset.renderIdle;
   };
 }
 

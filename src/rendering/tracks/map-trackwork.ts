@@ -91,6 +91,7 @@ function mountTracks(
 
 function paintParts(parts: Part[], materials: MaterialPalette, id: string) {
   const g = new ModelLayer();
+  g.label = id;
   paintAssemblyParts(
     g,
     placeAssembly({ id, parts }, {}),

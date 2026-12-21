@@ -22,7 +22,13 @@ export function addLevelMesh(mesh: Container, level: number) {
   mesh.once('destroyed', () => levelMeshes[level].delete(mesh));
 }
 
+let driving = false;
+export function setCabCards(active: boolean, elevation: number) {
+  driving = active;
+  setCardLevels(elevation);
+}
 export function setCardLevels(elevation: number) {
+  if (driving) elevation = BAKE_ELEVATIONS[BAKE_ELEVATIONS.length - 1];
   const shares = levelShares(elevation);
   shown = shares.map(([lo, hi]) => hi > lo);
   levelMeshes.forEach((meshes, level) => {

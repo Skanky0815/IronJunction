@@ -4,17 +4,28 @@ import { HAZE_GLSL } from '../lights/light-shader';
 
 export const TERRAIN_LAYERS = 5;
 
-export const TERRAIN_VERTEX = `
-in vec2 aPosition;
-out vec2 vWorld;
+const terrainUniforms = `out vec2 vWorld;
 out float vLight;
 out float vFar;
+uniform mat4 uCabProjection;
+uniform bool uDriving;
 uniform mat3 uProjectionMatrix;
 uniform mat3 uWorldTransformMatrix;
 uniform mat3 uTransformMatrix;
+`;
+export const TERRAIN_VERTEX = `
+in vec2 aPosition;
+${terrainUniforms}
 void main() {
   mat3 mvp = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
   gl_Position = vec4((mvp * vec3(aPosition, 1.0)).xy, 0.0, 1.0);
+  if (uDriving) {
+    gl_Position=uCabProjection*vec4(aPosition,0.,1.);
+    vWorld=aPosition;
+    vLight = 1.0;
+    vFar=gl_Position.w/850.;
+    return;
+  }
   vWorld = aPosition;
   vLight = 1.0;
   vFar = gl_Position.y * 0.5 + 0.5;
@@ -31,12 +42,7 @@ const slopeLight = (lit: boolean) =>
 export const reliefVertex = (lit: boolean) => `
 ${lit ? 'in vec2 aSlope; uniform vec4 uSun;' : ''}
 in vec3 aPosition;
-out vec2 vWorld;
-out float vLight;
-out float vFar;
-uniform mat3 uProjectionMatrix;
-uniform mat3 uWorldTransformMatrix;
-uniform mat3 uTransformMatrix;
+${terrainUniforms}
 uniform vec4 uView;
 uniform mat3 uStageToWorld;
 ${WORLD_DEPTH_GLSL}
@@ -48,6 +54,13 @@ void main() {
   float depth = (w.x * uView.x + w.y * uView.y) * uView.z + z;
   mat3 mvp = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
   gl_Position = vec4((mvp * vec3(p, 1.0)).xy, worldDepth(depth), 1.0);
+  if (uDriving) {
+    gl_Position=uCabProjection*vec4(aPosition,1.);
+    vWorld=g;
+    vLight = 1.0;
+    vFar=gl_Position.w/850.;
+    return;
+  }
   vWorld = g;
   ${slopeLight(lit)}
   vFar = gl_Position.y * 0.5 + 0.5;

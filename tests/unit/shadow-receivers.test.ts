@@ -1,4 +1,6 @@
 import { river } from '../../src/levels/falkenried/landscape';
+import { fitShadow } from '../../src/rendering/three/shadow-fit';
+import { Object3D } from 'three';
 import { describe, expect, it } from 'vitest';
 import { NotEqualStencilFunc, ReplaceStencilOp, Vector3 } from 'three';
 import {
@@ -75,4 +77,25 @@ describe('ground shadow receivers', () => {
         }
     }
   });
+});
+
+it('selects receivers within the sun projection and keeps distant meshes available for lamps', () => {
+  const receivers = createReceivers(),
+    sun = new Object3D();
+  const grid = (x: number) => ({
+    columns: 2,
+    rows: 2,
+    position: new Float32Array([x, 0, 0, x + 1, 0, 0, x, 1, 0, x + 1, 1, 0]),
+  });
+  const fit = (x: number) => fitShadow([{ x, y: 0, z: 0 }], [1, 1, 1]);
+  receivers.pending.push(grid(0), grid(500));
+  receivers.cover(sun, fit(0), 'near');
+  const [near, far, plane] = receivers.meshes;
+  expect(receivers.selected).toEqual([sun, near, plane]);
+  receivers.cover(sun, fit(500), 'far');
+  expect(receivers.selected).toEqual([sun, far, plane]);
+  receivers.pending.push(grid(501));
+  receivers.cover(sun, fit(500), 'far');
+  expect(receivers.selected).toHaveLength(4);
+  receivers.dispose();
 });

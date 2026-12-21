@@ -9,6 +9,7 @@ import type { PassengerStop } from './passenger-types';
 import type { Ledger } from './ledger-types';
 import type { ServiceFormation } from './formation-types';
 import type {
+  Cab,
   PullOut,
   ShuntingOrder,
   ShuntPermit,
@@ -240,6 +241,7 @@ export type RouteReservation = {
   flankSignals: { signalId: string; releaseAt: number }[];
 };
 export type Consist = {
+  cab?: Cab;
   quarry?: {
     orderIds: string[];
     index: number;

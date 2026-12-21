@@ -1,3 +1,4 @@
+import { withDetail } from './modular/shape-detail';
 import { updateWorkshop } from './workshop-animation';
 import { publishGearPhase } from './gear-phase';
 import { plateKey, seatLoco } from './loco-plate-lettering';
@@ -25,16 +26,16 @@ export function createWorldT11(materials: MaterialPalette) {
       v: Vehicle,
       selected: boolean,
       pose: VehiclePose,
+      s?: GameState,
     ) {
-      const gpu = gpuActive(),
+      const driven = !!s?.consists.some((c) => c.cab?.locomotiveId === v.id),
+        gpu = gpuActive(),
         angle = gpu ? 0 : g10Direction(pose.angle),
-        object = pool.take(v.id, `t11:${angle}:${plateKey(v.number)}`, () => {
-          const object = createT11(materials, angle, false, false, v.number),
-            motion = entries.get(v.id)?.motion ?? initialT11Motion(v);
-          object.addChild(selection(angle));
-          entries.set(v.id, { object, motion, key: '' });
-          return object;
-        });
+        object = pool.take(
+          v.id,
+          `t11:${driven}:${angle}:${plateKey(v.number)}`,
+          () => make(entries, materials, v, driven, angle),
+        );
       seatLoco(object, pose, v.number);
       if (gpu)
         turnObject(object, pose.angle, {
@@ -93,4 +94,19 @@ function selection(angle: number) {
       .stroke({ color: VEHICLE_SELECTION_COLOR, width: 0.3 });
   marker.label = 't11-selection';
   return marker;
+}
+function make(
+  entries: Map<string, Entry>,
+  materials: MaterialPalette,
+  v: Vehicle,
+  driven: boolean,
+  angle: number,
+) {
+  const object = withDetail(driven ? undefined : 'vehicle', () =>
+      createT11(materials, angle, false, false, v.number),
+    ),
+    motion = entries.get(v.id)?.motion ?? initialT11Motion(v);
+  object.addChild(selection(angle));
+  entries.set(v.id, { object, motion, key: '' });
+  return object;
 }

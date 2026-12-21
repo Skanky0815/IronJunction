@@ -1,5 +1,6 @@
 import { tablePlan } from './level-depot';
 import { turnTable } from './turntable';
+import { controlCab, guardCab } from './cab';
 import { dispatchShunting } from './shunting-dispatch';
 import { attachExpressGoods } from './express-goods-attach';
 import { startStationCargo } from './station-loading';
@@ -147,6 +148,7 @@ function serviceHandlers(): Pick<
 }
 function shuntingHandlers(): Pick<
   GlobalHandlers,
+  | 'cab'
   | 'dispatchShunting'
   | 'planShunting'
   | 'startShunting'
@@ -154,6 +156,7 @@ function shuntingHandlers(): Pick<
   | 'cancelShunting'
 > {
   return {
+    cab: controlCab,
     dispatchShunting: (s, c) => dispatchShunting(s, c.locomotiveId, c.goal),
     planShunting: (s, c) => planShunting(s, c.locomotiveId, c.steps),
     startShunting: (s, c) => startShunting(s, c.locomotiveId),
@@ -372,6 +375,7 @@ export function dispatchCommand(
     throw Error(
       'Fritz kuppelt gerade ab. Der Zug bleibt stehen, bis er wieder auf der Bühne ist.',
     );
+  guardCab(own, command);
   clearPullOut(s, command);
   const handler = (
     (globalTable ??= createGlobalHandlers()) as Partial<

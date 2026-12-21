@@ -1,3 +1,4 @@
+import { CAB_SHADOW } from './cab-detail';
 import { toWorld } from '../camera-transform';
 import type { CameraView } from '../world-view-types';
 import { viewSlant } from './three-projection';
@@ -161,7 +162,12 @@ export function createShadowFitter(size: Viewport, mapSize: number) {
   let previous: ShadowFit | undefined,
     rotation: number | undefined,
     elevation: number | undefined;
-  return (view: CameraView, light: ArrayLike<number>) => {
+  return (
+    view: CameraView,
+    light: ArrayLike<number>,
+    cab?: { x: number; y: number },
+  ) => {
+    if (cab) return cabFit(cab, light, mapSize);
     const stable = rotation === view.rotation && elevation === view.elevation;
     previous = fitCameraShadow(
       view,
@@ -174,4 +180,21 @@ export function createShadowFitter(size: Viewport, mapSize: number) {
     elevation = view.elevation;
     return previous;
   };
+}
+
+function cabFit(
+  cab: { x: number; y: number },
+  light: ArrayLike<number>,
+  mapSize: number,
+) {
+  const x = Math.round(cab.x / 8) * 8,
+    y = Math.round(cab.y / 8) * 8;
+  return fitShadow(
+    [
+      { x: x - CAB_SHADOW, y, z: 0 },
+      { x: x + CAB_SHADOW, y, z: MODEL_CEILING },
+    ],
+    light,
+    mapSize,
+  );
 }

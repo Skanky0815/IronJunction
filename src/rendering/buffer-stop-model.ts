@@ -3,18 +3,8 @@ import type { Assembly, Box, Part, Surface, Vec3 } from './modular/assembly';
 import { boardAssembly } from './static-board-model';
 import { RAIL_COLORS } from './tracks/track3d/track3d-profile';
 
-export const BUFFER_STOP = {
-  gauge: 1.435,
-  width: 2.8,
-  contactHeight: 1.05,
-  beamDepth: 0.24,
-  beamHeight: 0.3,
-  approachFoot: 0.85,
-  rearFoot: -2.6,
-  endRailClearance: 2.2,
-} as const;
-export const bufferStopSetback = () =>
-  -BUFFER_STOP.rearFoot + BUFFER_STOP.endRailClearance;
+import { BUFFER_STOP } from '../shared/buffer-stop';
+export { BUFFER_STOP, bufferStopSetback } from '../shared/buffer-stop';
 
 const box = (
   from: Vec3,

@@ -130,8 +130,37 @@ function takeOverPreparedRoutes(
     );
 }
 
+function movementReservation(s: GameState, c: Consist) {
+  const previous = c.cab?.rolling
+    ? s.reservations.find((r) => r.consistId === c.id)
+    : undefined;
+  if (!previous) return makeReservation(s, c);
+  const reservation = makeReservation(
+    s,
+    c,
+    previous.start,
+    previous.headAtStart,
+  );
+  pruneReservation(s, c, reservation);
+  return reservation;
+}
 export function acquireReservation(s: GameState, c: Consist, prepared = false) {
-  const reservation = makeReservation(s, c);
+  const reservation = movementReservation(s, c);
+  if (c.cab) {
+    const conflict = reservationConflict(s, reservation);
+    if (conflict) throw Error(conflict);
+  } else admitRoute(s, c, reservation, prepared);
+  s.reservations = [
+    ...s.reservations.filter((r) => r.consistId !== c.id),
+    reservation,
+  ];
+}
+function admitRoute(
+  s: GameState,
+  c: Consist,
+  reservation: RouteReservation,
+  prepared: boolean,
+) {
   if (industryStop(s, c.path, c.head, reservation.end))
     throw Error('Fahrstraße endet vor der Handweiche.');
   if (prepared) reservation.phase = 'set';
@@ -150,10 +179,6 @@ export function acquireReservation(s: GameState, c: Consist, prepared = false) {
   for (const message of takeLinePermission(s, reservation, c.path))
     emit(s, message);
   takeOverPreparedRoutes(s, c, matching);
-  s.reservations = [
-    ...s.reservations.filter((r) => r.consistId !== c.id),
-    reservation,
-  ];
 }
 
 export function holdReservation(s: GameState, c: Consist) {

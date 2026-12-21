@@ -138,5 +138,6 @@ export function createTerrainMesh(
     shader: terrainShader(weights, textures, { fade }),
     label: 'terrain',
   });
+  mesh.landscape = true;
   return mesh;
 }

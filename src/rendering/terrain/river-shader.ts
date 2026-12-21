@@ -11,6 +11,8 @@ out float vEdge;
 out vec2 vFlow;
 out float vSky;
 out float vFar;
+uniform mat4 uCabProjection;
+uniform bool uDriving;
 uniform mat3 uProjectionMatrix;
 uniform mat3 uWorldTransformMatrix;
 uniform mat3 uTransformMatrix;
@@ -27,6 +29,10 @@ void main() {
   gl_Position = vec4((mvp * vec3(p, 1.0)).xy, worldDepth(depth), 1.0);
   vWorld = g;
   vFar = gl_Position.y * 0.5 + 0.5;
+  if (uDriving) {
+    gl_Position=uCabProjection*vec4(aPosition,1.);
+    vFar=gl_Position.w/850.;
+  }
   vEdge = aEdge;
   vFlow = aFlow;
   vSky = clamp(0.22 + 0.22 * uView.z, 0.2, 0.55);

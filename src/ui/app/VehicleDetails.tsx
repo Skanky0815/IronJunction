@@ -1,3 +1,4 @@
+import { canTake } from '../../simulation/cab';
 import { X } from 'lucide-react';
 import { FollowControl } from './FollowControl';
 import { ShuntingPanel } from '../shunting/ShuntingPanel';
@@ -66,10 +67,28 @@ function VehicleTitle({ ctx, vehicle, consist }: VehicleProps) {
   );
 }
 
+function Take({ ctx, consist, vehicle }: VehicleProps) {
+  if (!canTake(ctx.state, consist, vehicle.id)) return null;
+  return (
+    <button
+      className="primary full"
+      onClick={() =>
+        ctx.command({
+          type: 'cab',
+          locomotiveId: vehicle.id,
+          action: { kind: 'take' },
+        })
+      }
+    >
+      Lok übernehmen
+    </button>
+  );
+}
 function VehicleBody(props: VehicleProps) {
   const { ctx, vehicle, consist } = props;
   return (
     <div className="panel-content vehicle-details">
+      <Take {...props} />
       <VehicleSpecs {...props} />
       <CargoDetails
         state={ctx.state}
@@ -77,11 +96,13 @@ function VehicleBody(props: VehicleProps) {
         command={ctx.command}
         compactAway
       />
-      {vehicle.kind === 'locomotive' && <VehicleOrder {...props} />}
-      {vehicle.kind === 'locomotive' && ownVehicle(vehicle) && (
+      {!consist.cab && vehicle.kind === 'locomotive' && (
+        <VehicleOrder {...props} />
+      )}
+      {!consist.cab && vehicle.kind === 'locomotive' && ownVehicle(vehicle) && (
         <ShuntingPanel ctx={ctx} loco={vehicle.id} />
       )}
-      <VehicleActions {...props} />
+      {!consist.cab && <VehicleActions {...props} />}
       <ConsistList {...props} />
     </div>
   );

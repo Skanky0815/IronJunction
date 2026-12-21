@@ -70,9 +70,14 @@ export function detailKey(source: Geometry) {
   return ranges.get(source)?.join('/') ?? '';
 }
 
+export const detailRanges = new WeakMap<
+  BufferGeometry['drawRange'],
+  [number, number, number]
+>();
 export function bindDetail(source: Geometry, geometry: BufferGeometry) {
   const counts = ranges.get(source);
   if (!counts) return;
+  detailRanges.set(geometry.drawRange, counts);
   const stop = watch((i) =>
     geometry.setDrawRange(i === 2 ? 0 : counts[2], counts[i]),
   );

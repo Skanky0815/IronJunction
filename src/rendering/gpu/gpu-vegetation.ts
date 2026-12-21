@@ -1,3 +1,4 @@
+import { cabSites } from './cab-vegetation';
 import { WORLD_DEPTH_GLSL } from './gpu-depth';
 import { addLevelMesh, cardLevels } from './card-levels';
 import { clearingMaskSource } from '../clearing-mask';
@@ -16,6 +17,7 @@ import { view } from './gpu-model';
 import { HAZE_GLSL } from '../lights/light-shader';
 import { releaseAfterUpload } from './gpu-release';
 import {
+  CAB_TREE_GLSL,
   CARD_ALPHA,
   COVERAGE_GLSL,
   LEVEL_DITHER,
@@ -23,6 +25,9 @@ import {
 import { CLEARING_GRAIN, clearing, clearingGlsl } from '../vegetation-clearing';
 
 const vertex = `${ES300}
+uniform mat4 uCabProjection;
+uniform bool uDriving;
+${CAB_TREE_GLSL}
 in vec3 aSite;
 in vec2 aCorner;
 in vec2 aUv;
@@ -43,6 +48,13 @@ void main() {
   float scale = abs(aSite.z);
   if (uCard.z <= uCard.y || (aSite.z < 0.0 && distance(aBase, uModelled.xy) < uModelled.z)) {
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    return;
+  }
+  if (uDriving) {
+    gl_Position=uprightTree(uCabProjection,aBase,aCorner*scale);
+    vUv=aUv;
+    vFade=0.;
+    vFar=gl_Position.w/850.;
     return;
   }
   vec4 cardView = vec4(uView.xyz, uCard.x);
@@ -147,17 +159,8 @@ function boxUniform({ bounds: b }: Prototype) {
   });
 }
 
-export function vegetationMesh(
-  prototype: Prototype,
-  sites: Buffer,
-  count: number,
-  level = 0,
-) {
-  const geometry = releaseAfterUpload(
-    vegetationGeometry(prototype, sites, count),
-    'vegetation',
-  );
-  const shader = Shader.from({
+function vegetationShader(prototype: Prototype, level: number) {
+  return Shader.from({
     gl: { vertex, fragment },
     resources: {
       view,
@@ -169,12 +172,25 @@ export function vegetationMesh(
       uTexture: prototype.texture.source,
     },
   });
+}
+export function vegetationMesh(
+  prototype: Prototype,
+  sites: Buffer,
+  count: number,
+  level = 0,
+) {
+  const geometry = releaseAfterUpload(
+    vegetationGeometry(prototype, sites, count),
+    'vegetation',
+  );
+  if (count > 64) cabSites.set(geometry, sites.data as Float32Array);
+  const shader = vegetationShader(prototype, level);
   const mesh = new Mesh({ geometry, shader });
   mesh.once('destroyed', () => shader.destroy());
-  const state = State.for2d();
-  state.depthTest = true;
-  state.depthMask = true;
-  mesh.state = state;
+  mesh.landscape = true;
+  mesh.state = State.for2d();
+  mesh.state.depthTest = true;
+  mesh.state.depthMask = true;
   return mesh;
 }
 

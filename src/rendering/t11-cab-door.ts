@@ -1,3 +1,4 @@
+import { paintedInside } from './cab-interior';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { T11, t11Part } from './t11-spec';
@@ -6,14 +7,19 @@ export function t11CabDoor(side: number) {
   const y = side * 1.235,
     width = T11.doorFront - T11.doorRear;
   return t11Part(`cab-door:${side}`, [
-    box(
-      T11.doorRear,
-      y - 0.04,
-      T11.cabFloorZ,
-      width,
-      0.08,
-      2.67 - T11.cabFloorZ,
-      T11.green,
+    ...paintedInside(
+      [
+        box(
+          T11.doorRear,
+          y - 0.04,
+          T11.cabFloorZ,
+          width,
+          0.08,
+          2.67 - T11.cabFloorZ,
+          T11.green,
+        ),
+      ],
+      side > 0 ? 'yMin' : 'yMax',
     ),
     ...doorTrim(side),
     tube(
