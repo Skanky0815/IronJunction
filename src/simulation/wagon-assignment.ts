@@ -6,6 +6,7 @@ import type {
 } from '../shared/types';
 import {
   idleWagon,
+  wagonAllowed,
   scriptedWagonAssignment,
   unassigned,
 } from './economy-assign';
@@ -17,8 +18,8 @@ import { industry, industrySite } from './industries';
 import { cargoSpec } from './wagon-classes';
 
 export function canAssignTransport(s: GameState, t: TransportOrder) {
-  const source = industry(t.from);
-  const site = industrySite(t.from, t.commodity);
+  const source = industry(t.from, s);
+  const site = industrySite(t.from, t.commodity, s);
   return (
     !scriptedWagonAssignment(s) &&
     !finished(t) &&
@@ -32,7 +33,7 @@ export function canAssignTransport(s: GameState, t: TransportOrder) {
 }
 
 function capacityFor(s: GameState, t: TransportOrder, v: Vehicle, c?: Consist) {
-  if (!idleWagon(s, v, c) || v.orderId) return 0;
+  if (!idleWagon(s, v, c) || v.orderId || !wagonAllowed(s, t, v)) return 0;
   return Math.min(cargoSpec(v.model, t.commodity)?.amount ?? 0, v.capacity);
 }
 
@@ -73,7 +74,7 @@ export function assignTransportWagon(
     throw Error(
       'Die Menge muss in den Wagen und in die offene Transportmenge passen.',
     );
-  syncCargoVehicle(wagon, createWagonOrder(s, wagon, t, amount));
+  syncCargoVehicle(wagon, createWagonOrder(s, wagon, t, amount), s);
   delete s.transfers.wagonDestinations[vehicleId];
   updateTransports(s);
   reportAssignment(s, wagon, t, amount);

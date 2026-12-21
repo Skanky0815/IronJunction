@@ -1,3 +1,4 @@
+import { shuntingTrack } from '../shared/level-interlocking';
 import type { Arrival, Consist, GameState } from '../shared/types';
 import type { Goal } from './engine-guards';
 import { needsReversal, reachable, reversedCopy } from './journey-reach';
@@ -22,7 +23,7 @@ function fits(s: GameState, c: Consist, goal: JourneyTarget, flipped: number) {
 }
 
 export function journeyPlan(s: GameState, c: Consist, goal: JourneyTarget) {
-  if (c.movementMode === 'train' && s.network.edges[goal.edgeId]?.shuntOnly)
+  if (c.movementMode === 'train' && shuntingTrack(s.network, goal.edgeId))
     return null;
   const back = reversedCopy(s, c);
   if (needsReversal(s, c, goal) && fits(s, back, goal, 1))

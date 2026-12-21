@@ -1,3 +1,4 @@
+import { depot } from '../simulation/level-depot';
 import type { Network, Point } from '../shared/types';
 import { coalCraneSites } from '../simulation/coal-sites';
 import { sample } from '../simulation/geometry';
@@ -27,34 +28,29 @@ function trackStart(network: Network): Point[] {
 }
 
 function apronPoints(network: Network, site: ShedSite) {
-  const coal = coalCraneSites(network)[0],
-    water = waterCraneSites(network)[0];
+  const coal = coalCraneSites(network).filter((c) => c.apron),
+    water = waterCraneSites(network).filter((c) => c.apron);
   const shed = [
     { x: -site.halfLength, y: -site.halfWidth },
     { x: site.halfLength, y: site.halfWidth },
   ];
   const world = [
-    ...(coal
-      ? COAL_GROUND.flatMap((r) =>
-          rectOutline(r, { ...coal.ground, angle: coal.restAngle }),
-        )
-      : []),
-    ...(water ? [water.ground, water.track] : []),
+    ...coal.flatMap((c) =>
+      COAL_GROUND.flatMap((r) =>
+        rectOutline(r, { ...c.ground, angle: c.restAngle }),
+      ),
+    ),
+    ...water.flatMap((c) => [c.ground, c.track]),
     ...trackStart(network),
   ];
   return [...shed, ...world.map((p) => toLocal(site, p))];
 }
 
-function apronCorners(network: Network, site: ShedSite) {
-  if (network.edges.table) {
-    const { x, y } = network.nodes.bwe.point;
-    return [
-      [-68, -32],
-      [8, -32],
-      [204, -6],
-      [204, 23],
-      [-68, 32],
-    ].map(([dx, dy]) => point(x + dx, y + dy, 0.02));
+function apronCorners(network: Network, site: ShedSite, apron?: Point[]) {
+  const table = depot(network)?.table;
+  if (table && apron?.length) {
+    const { x, y } = network.nodes[table.entryNode].point;
+    return apron.map(({ x: dx, y: dy }) => point(x + dx, y + dy, 0.02));
   }
   const points = apronPoints(network, site),
     xs = points.map((p) => p.x),
@@ -79,13 +75,16 @@ export function depotApron(
   network: Network,
   site: ShedSite,
   materials: MaterialPalette,
+  apron?: Point[],
 ) {
   const layer = new ModelLayer();
   const part = {
     id: 'depot-apron',
     origin: point(),
     anchors: {},
-    shapes: [surface(apronCorners(network, site), 0x978b70, 'platformGravel')],
+    shapes: [
+      surface(apronCorners(network, site, apron), 0x978b70, 'platformGravel'),
+    ],
   };
   paintAssemblyParts(
     layer,

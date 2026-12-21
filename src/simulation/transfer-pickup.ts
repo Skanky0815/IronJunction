@@ -1,3 +1,5 @@
+import { requireNeighbourPortal } from './neighbour-connection';
+import { freightNeighbours } from './level-freight';
 import { loadRequestedStock } from './transfer-stock-loading';
 import type {
   FreightWagonSpec,
@@ -11,13 +13,17 @@ import { dispatcherCall, radio, voiced } from './radio';
 import { EPSILON, storeState, transfer } from './economy-state';
 import { MIN_WAGON_LOAD, loadNeighbourOrder } from './economy-wagons';
 import { updateTransports } from './economy-transport';
-import { freightWagonClass, visitingWagon } from './freight-fleet';
+import {
+  freightWagonClass,
+  visitingWagon,
+  transferFleet,
+} from './freight-fleet';
 import {
   planFreightWagons,
   type PlannedFreightWagon,
 } from './freight-planning';
 import { stationById } from './neighbour-stock';
-import { offstageAt, portalById } from './portals';
+import { offstageAt } from './portals';
 import { MAX_VISITING_TRAIN_LENGTH } from './traffic';
 import { initialWagonFacing } from './vehicle-orientation';
 
@@ -29,12 +35,13 @@ export function pickupWagon(
   pickup: number,
   slot: number,
   seed: number,
+  plan: ReturnType<typeof transferFleet>,
 ): Vehicle {
   const id = pickupWagonId(pickup, slot);
   return {
-    ...visitingWagon(spec, 1, slot, seed),
+    ...visitingWagon(spec, 1, slot, seed, plan),
     id,
-    number: `${freightWagonClass(spec).mark} ${60000 + pickup * 100 + slot}`,
+    number: `${freightWagonClass(spec).mark} ${plan.pickupSerial + pickup * 100 + slot}`,
     facing: initialWagonFacing(id, seed),
   };
 }
@@ -46,7 +53,7 @@ export function pickupFleet(s: GameState) {
   return Object.fromEntries(
     pickups.flatMap((p) =>
       (Array.isArray(p?.wagons) ? p.wagons : []).map((w) => {
-        const v = pickupWagon(w, p.id, w.slot, s.seed);
+        const v = pickupWagon(w, p.id, w.slot, s.seed, transferFleet(s));
         return [v.id, v];
       }),
     ),
@@ -55,7 +62,9 @@ export function pickupFleet(s: GameState) {
 
 function plan(s: GameState, trip: TransferTrip, key: string) {
   const loco = s.vehicles[trip.locomotiveId];
-  const room = offstageAt(portalById(s.network, trip.portalId)).head;
+  const room = offstageAt(
+    requireNeighbourPortal(s.network, trip.neighbourId, 'inbound'),
+  ).head;
   const limit = Math.min(room, MAX_VISITING_TRAIN_LENGTH);
   const serves = (t: TransportOrder) =>
     t.from === trip.neighbourId || t.to === trip.neighbourId;
@@ -68,7 +77,7 @@ function install(
   plans: PlannedFreightWagon[],
 ) {
   return plans.map((p, i) => {
-    const v = pickupWagon(p.spec, pickup.id, i + 1, s.seed);
+    const v = pickupWagon(p.spec, pickup.id, i + 1, s.seed, transferFleet(s));
     s.vehicles[v.id] = v;
     if (p.operation === 'unload') {
       const t = s.economy.transports.find((x) => x.id === p.transportId)!;
@@ -83,7 +92,9 @@ function park(s: GameState, trip: TransferTrip, ids: string[]) {
   s.consists.push({
     id: `c${s.nextId++}`,
     vehicleIds: ids,
-    ...offstageAt(portalById(s.network, trip.portalId)),
+    ...offstageAt(
+      requireNeighbourPortal(s.network, trip.neighbourId, 'inbound'),
+    ),
     target: null,
     speed: 0,
     acceleration: 0,
@@ -107,6 +118,7 @@ function park(s: GameState, trip: TransferTrip, ids: string[]) {
 export function providePickupWagons(s: GameState, trip: TransferTrip) {
   const need = trip.draft?.need;
   if (need) return loadRequestedStock(s, trip.neighbourId, need);
+  if (!freightNeighbours(s).some((id) => id === trip.neighbourId)) return 0;
   const id = (s.transfers.pickups.at(-1)?.id ?? 0) + 1;
   const plans = plan(s, trip, `abholung-${id}`);
   if (!plans.length) return 0;
@@ -164,6 +176,7 @@ export function releasePickupWagons(
 }
 
 export function pickupDemand(s: GameState, neighbourId: string) {
+  if (!freightNeighbours(s).some((id) => id === neighbourId)) return false;
   return s.economy.transports.some(
     (t) =>
       !t.cancelled &&

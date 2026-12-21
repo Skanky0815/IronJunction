@@ -37,7 +37,7 @@ export function legacyTimber(elapsed = 60) {
   };
   t.assigned += order.amount;
   s.orders.push(order);
-  syncCargoVehicle(v, order);
+  syncCargoVehicle(v, order, s);
   tickCargo(s, elapsed);
   order.phase = 'pending';
   updateTransports(s);

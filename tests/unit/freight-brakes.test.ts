@@ -68,7 +68,7 @@ describe('Bremsprüfung der Übergabe', () => {
     const s = createWorld();
     const service = [
       serviceLocomotive(s.vehicles, serviceLines.freight),
-      freightBaggage(),
+      freightBaggage(s),
     ];
     const plans: PlannedFreightWagon[] = Array.from({ length: 3 }, (_, i) => ({
       spec: { classKey: 'hh', brakeCab: false },
@@ -76,7 +76,7 @@ describe('Bremsprüfung der Übergabe', () => {
       amount: 30,
       operation: 'load',
     }));
-    const result = brakeFreightPlan(plans, service, [], 200, rule);
+    const result = brakeFreightPlan(s, plans, service, [], 200, rule);
     expect(result).toHaveLength(3);
     expect(
       result.map(({ transportId, amount }) => ({ transportId, amount })),
@@ -130,7 +130,7 @@ describe('Bremsprüfung der Übergabe', () => {
     const source = createWorld();
     const service = [
       serviceLocomotive(source.vehicles, serviceLines.freight),
-      freightBaggage(),
+      freightBaggage(source),
     ];
     const planned: PlannedFreightWagon[] = Array.from(
       { length: 6 },
@@ -141,7 +141,7 @@ describe('Bremsprüfung der Übergabe', () => {
         operation: 'unload',
       }),
     );
-    const result = brakeFreightPlan(planned, service, [], 200, rule);
+    const result = brakeFreightPlan(source, planned, service, [], 200, rule);
     expect(result).toHaveLength(planned.length);
     expect(result.some((p) => p.spec.brakeCab)).toBe(true);
     expect(
@@ -165,7 +165,10 @@ describe('Bremsprüfung der Übergabe', () => {
   it('besetzt die angerechneten Handbremsen nur bei sichtbarer Zugfahrt', () => {
     const s = freightBrakemanState(),
       c = s.consists[0];
-    expect(freightBrakemen(s, c)).toEqual([freightBaggage().id, 'bremser-omk']);
+    expect(freightBrakemen(s, c)).toEqual([
+      freightBaggage(s).id,
+      'bremser-omk',
+    ]);
     c.movementMode = 'shunt';
     expect(freightBrakemen(s, c)).toEqual([]);
     c.movementMode = 'train';

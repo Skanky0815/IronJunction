@@ -1,7 +1,13 @@
+import { interlockingPlan, viaLabel } from '../../shared/level-interlocking';
 import type { Network } from '../../shared/types';
 import type { CatalogRoute } from './route-switch-model';
 
-export type RoutePair = { forward: CatalogRoute; backward?: CatalogRoute };
+export type RoutePair = {
+  column: string;
+  row: number;
+  forward: CatalogRoute;
+  backward?: CatalogRoute;
+};
 
 function reversedPath(a: CatalogRoute, b: CatalogRoute) {
   const reversed = [...b.path].reverse();
@@ -40,39 +46,33 @@ export function pairRoutes(
         reversedPath(forward, candidate),
     );
     if (backward) remaining.delete(backward);
-    pairs.push({ forward, backward });
+    pairs.push({ forward, backward, ...layout(network, forward) });
   }
   return pairs;
 }
 
-function columnKey(route: CatalogRoute) {
-  const edges = route.path.map((leg) => leg.edgeId);
-  if (edges.includes('bwLead')) return 'yard';
-  const track =
-    edges.find((id) => /^g[0-4]$/.test(id)) ??
-    (edges.includes('goodsShed') ? 'goodsShed' : 'industry');
-  return edges.includes('ekwSlip') ? track + '-ekw' : track;
-}
-
-function rowOrder(route: CatalogRoute) {
-  if (route.edgeId === 'sawLead') return 1;
-  if (route.edgeId === 'mineLead') return 2;
-  return 0;
+function layout(network: Network, route: CatalogRoute) {
+  const plan = interlockingPlan(network);
+  const edges = route.path.map((l) => l.edgeId);
+  const separate = edges.map((id) => plan.separate?.[id]).find(Boolean);
+  const index = plan.columns?.findIndex((id) => edges.includes(id)) ?? -1;
+  const track = index < 0 ? 'other' : String(index).padStart(3, '0');
+  const column = separate ?? track + (viaLabel(network, route.path) ?? '');
+  const row = Object.keys(plan.handLimits ?? {}).indexOf(route.edgeId) + 1;
+  return { column, row };
 }
 
 export function routeColumns(pairs: RoutePair[]) {
   const groups = new Map<string, RoutePair[]>();
   for (const pair of pairs) {
-    const key = columnKey(pair.forward);
+    const key = pair.column;
     const group = groups.get(key) ?? [];
     group.push(pair);
     groups.set(key, group);
   }
   const columns: RoutePair[][] = [];
   for (const key of [...groups.keys()].sort()) {
-    const group = groups
-      .get(key)!
-      .sort((a, b) => rowOrder(a.forward) - rowOrder(b.forward));
+    const group = groups.get(key)!.sort((a, b) => a.row - b.row);
     for (let i = 0; i < group.length; i += 3)
       columns.push(group.slice(i, i + 3));
   }

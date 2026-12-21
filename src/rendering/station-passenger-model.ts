@@ -1,3 +1,4 @@
+import { PLATFORM_HEIGHT } from './platform-deck';
 import type { Network } from '../shared/types';
 import { stationPlatform, placedPlatformParts } from './platform-model';
 import { point, assemblyAnchor } from './modular/assembly';
@@ -9,10 +10,11 @@ import { placedSeatedPerson } from './station-seated-model';
 const layouts = new WeakMap<Network, ReturnType<typeof createLayout>>();
 function createLayout(network: Network) {
   const placements = stationPlatform(network);
-  const decks = placements.filter((p) => p.kind === 'gravel');
-  const center =
-    decks.reduce((n, p) => n + p.origin.x, 0) / Math.max(1, decks.length);
-  const master = point(center - 3, (decks[0]?.origin.y ?? 354) + 0.65, 0.38);
+  const decks = placements.filter(
+    (p) => p.kind === 'gravel' || p.kind === 'paved',
+  );
+  const master = masterPosition(decks);
+  if (!master) return;
   const slots = platformWaitingSlots(placements).filter((s) =>
     clearOfMaster(s.position, master),
   );
@@ -42,6 +44,7 @@ function layoutOf(network: Network) {
 }
 export function stationPeople(network: Network, count: number, seed: string) {
   const layout = layoutOf(network);
+  if (!layout) return { standing: 0, seated: 0, people: [] as StationFigure[] };
   const seated = Math.min(layout.seats.length, Math.ceil(count / 4));
   const standing = waitingPeople(layout.slots, count - seated, seed);
   const master: StationFigure = {
@@ -92,4 +95,19 @@ function seatedPeople(
         p.palette,
       ),
   }));
+}
+
+function masterPosition(decks: ReturnType<typeof stationPlatform>) {
+  const first = decks[0]?.origin;
+  if (!first) return;
+  const row = decks.filter(
+    (p) => p.origin.y === first.y && p.origin.z === first.z,
+  );
+  const center = row.reduce((n, p) => n + p.origin.x, 0) / row.length;
+  const target = center - 3;
+  const near = row.reduce((best, p) =>
+    Math.abs(p.origin.x - target) < Math.abs(best.origin.x - target) ? p : best,
+  );
+  const x = Math.max(near.origin.x - 4, Math.min(near.origin.x + 4, target));
+  return point(x, first.y + 0.65, first.z + PLATFORM_HEIGHT);
 }

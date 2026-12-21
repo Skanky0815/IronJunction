@@ -1,3 +1,4 @@
+import { staffCall } from './level-voices';
 import type { Consist, GameState, Vehicle } from '../shared/types';
 import { wearVehicles } from './engine-tick';
 import { book } from './ledger';
@@ -48,8 +49,7 @@ function fineEmptyRun(s: GameState, v: Vehicle, where: string) {
     {
       line: { id: 'fine' as const, vars: { facts, code: 'supplies' } },
       role: 'inspector' as const,
-      from: 'Albrecht von Hagen · Bahnaufsicht',
-      speaker: 'albrecht-von-hagen' as const,
+      ...staffCall(s, 'inspector'),
       targets: [{ kind: 'vehicle' as const, id: v.id }],
     },
     facts,

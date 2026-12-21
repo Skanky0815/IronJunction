@@ -15,7 +15,6 @@ import type {
   Uncoupling,
 } from './shunting-types';
 import type { Transfers } from './transfer-types';
-
 export type * from './economy-types';
 export type * from './ledger-types';
 export type * from './shunting-types';
@@ -112,6 +111,7 @@ export type Station = {
   trackIds: string[];
   freightTrackIds: string[];
   platforms?: PlatformStrip[];
+  servicePortals?: Record<'west' | 'east', { entry: string; exit: string }>;
   navigation?: import('./site-types').StationNavigation;
 };
 export type Network = {
@@ -127,7 +127,11 @@ export type Network = {
   stopMarkers: StopMarker[];
   portals: Portal[];
   lines: TrackLine[];
-  engineShed?: { stalls: 1 | 5; edgeId: string };
+  isolatedLoadingLevel?: import('./district').StationKey;
+  isolatedFacilities?: import('../levels/objects').Facilities;
+  isolatedRoads?: import('../levels/roads').RoadPlan;
+  isolatedDepot?: import('../levels/depot').Depot;
+  engineShed?: { stalls: number; edgeId: string };
   quay?: Quay;
   levels?: GroundLevel[];
 };
@@ -182,16 +186,9 @@ export type MovementMode = 'shunt' | 'train';
 export type TrainCategory =
   'S' | 'D' | 'E' | 'P' | 'Msdz' | 'Eg' | 'Dg' | 'Ng' | 'Üb' | 'Lz';
 export type TrainRun = { number: number; category: TrainCategory };
-export type TrainNumbers = {
-  day: number;
-  passenger: number;
-  freight: number;
-  express: number;
-  rapid: number;
-  goods: number;
-  special: number;
-};
-export type ThroughServiceId = 'express' | 'rapid' | 'goods' | 'special';
+export type TrainNumbers = Record<'day' | ServiceId, number>;
+export type ThroughServiceId =
+  (typeof import('./services').THROUGH_SERVICES)[number];
 export type ServiceId = 'passenger' | 'freight' | ThroughServiceId;
 export type TimetableEntry = {
   service: ServiceId;
@@ -208,7 +205,7 @@ export type TimetableEntry = {
 export type StampPenalty = 'late' | 'forgotten';
 export type Timetable = {
   entries: TimetableEntry[];
-  precedence: ServiceId | null;
+  precedence: string | null;
 };
 export type ServiceKind =
   'deslag' | 'smokebox' | 'sand' | 'coal' | 'water' | 'repair';
@@ -350,11 +347,11 @@ export type Purchase = {
   visit: number | null;
   pickup: string | null;
 };
-export type GameState = {
+export type GameState = Partial<Record<ThroughServiceId, ThroughTraffic>> & {
   turntable?: { angle: number; target: number };
-  district?: import('./district').District;
-  neighbours?: Partial<import('./district').DistrictStates>;
-  westhafenRuns?: import('./westhafen-run').WesthafenRun[];
+  levelId?: import('./district').StationKey;
+  guideTimes?: { arrival?: number; departure?: number };
+  scheduledRuns?: import('./scheduled-run').ScheduledRun[];
   passenger?: PassengerTraffic;
   counterPassenger?: PassengerTraffic;
   blockPosts: BlockPostState[];
@@ -369,14 +366,10 @@ export type GameState = {
   shuntPermits: ShuntPermit[];
   transfers: Transfers;
   freight?: FreightTraffic;
-  express?: ThroughTraffic;
-  rapid?: ThroughTraffic;
-  goods?: ThroughTraffic;
-  special?: ThroughTraffic;
   expressGoods?: ExpressGoods;
   trainNumbers: TrainNumbers;
   timetable: Timetable;
-  version: 115;
+  version: typeof import('./save-version').SAVE_VERSION;
   preparedRoutes: PreparedRoute[];
   seed: number;
   time: number;

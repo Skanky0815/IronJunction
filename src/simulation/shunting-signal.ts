@@ -1,4 +1,4 @@
-import { CHARACTERS, driverOf } from '../shared/characters';
+import { CHARACTERS } from '../shared/characters';
 import type {
   Consist,
   GameState,
@@ -30,10 +30,12 @@ function request(s: GameState, c: Consist, o: ShuntingOrder, signalId: string) {
 
   const target =
     s.network.edges[edgeId]?.name.replace(/^(Gleis [^ ]+) · .*$/, '$1') ?? '';
-  const name = CHARACTERS[driverOf(o.locomotiveId)].name.split(' ')[0];
-  const loco = s.vehicles[o.locomotiveId].number.split(' · ')[0];
-  const intro = `Hier ${name} auf der ${loco}.`;
   const call = driverCall(s, c, [{ kind: 'signal', id: signalId }]);
+  const name = call.speaker
+    ? CHARACTERS[call.speaker].name.split(' ')[0]
+    : undefined;
+  const loco = s.vehicles[o.locomotiveId].number.split(' · ')[0];
+  const intro = name ? `Hier ${name} auf der ${loco}.` : `Hier die ${loco}.`;
   const line = voiced(call, 'shunt-route', { intro, signal: signalId, target });
   radio(
     s,

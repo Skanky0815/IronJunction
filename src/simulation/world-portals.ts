@@ -1,32 +1,26 @@
+import type { Connection } from '../levels/network/rail-network';
 import type { Network, Portal } from '../shared/types';
-
-export const PORTAL_ZONE = 220;
-
-function outerEnd(network: Network, edgeId: string) {
-  return {
-    edgeId,
-    distance: network.edges[edgeId].geometry.length,
-    direction: 1 as const,
-  };
+import { networkLevel } from '../levels/catalog';
+export { PORTAL_ZONE } from '../levels/network/connections';
+export function connectionFor(n: Network, p: Portal) {
+  if (p.id === p.lineId) return lineConnection(n, p);
+}
+export function lineConnection(n: Network, p: Portal) {
+  const link = p.link;
+  if (link.kind !== 'virtual') return;
+  return networkLevel(n)?.links.connections.find(
+    (c) => c.line.id === p.lineId && c.neighbour === link.neighbourId,
+  );
 }
 
-export function buildPortals(network: Network): Portal[] {
-  return [
-    {
-      id: 'west',
-      name: 'Streckenende Westhafen',
-      position: outerEnd(network, 'lead'),
-      zone: PORTAL_ZONE,
-      lineId: 'west',
-      link: { kind: 'virtual', neighbourId: 'westhafen' },
-    },
-    {
-      id: 'east',
-      name: 'Streckenende Lindenau',
-      position: outerEnd(network, 'approachEast'),
-      zone: PORTAL_ZONE,
-      lineId: 'east',
-      link: { kind: 'virtual', neighbourId: 'lindenau' },
-    },
-  ];
+export function portalForConnection(n: Network, link: Connection) {
+  const portals = n.portals.filter(
+    (p) =>
+      p.lineId === link.line.id &&
+      p.link.kind === 'virtual' &&
+      p.link.neighbourId === link.neighbour,
+  );
+  if (portals.length > 1)
+    throw Error('Mehrdeutiges Portal für ' + link.line.id);
+  return portals[0];
 }

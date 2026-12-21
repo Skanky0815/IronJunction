@@ -1,3 +1,4 @@
+import { expressLabel } from '../../simulation/express-goods';
 import { PackagePlus } from 'lucide-react';
 import type { VehicleProps } from './derive';
 import { expressGoodsAttachReason } from '../../simulation/express-goods-attach';
@@ -17,7 +18,7 @@ export function ExpressGoodsButton({ ctx, consist }: VehicleProps) {
       }
     >
       <PackagePlus size={16} aria-hidden="true" />
-      Dem D beistellen
+      Dem {expressLabel(ctx.state)} beistellen
     </button>
   );
 }

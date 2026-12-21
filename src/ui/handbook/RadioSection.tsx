@@ -59,9 +59,10 @@ function RadioFigure() {
 function RadioPeople() {
   return (
     <p>
-      Prüfe zuerst Absender und Zugnummer. Mit den Schaltflächen unter der
-      Nachricht springst du zum betroffenen Fahrzeug oder Betrieb. Unter
-      „Optionen → Ansicht → Funk“ wechselst du zwischen Mundart und Hochdeutsch.
+      Prüfe bei Zugmeldungen den Nachbarbahnhof und die Zugnummer. Bei
+      Ladearbeiten erkennst du den Ansprechpartner aus dem Betriebsdialog
+      wieder. Über die Meldung springst du direkt zum Fahrzeug oder Betrieb.
+      Unter „Optionen → Ansicht → Funk“ wählst du Mundart oder Hochdeutsch.
     </p>
   );
 }

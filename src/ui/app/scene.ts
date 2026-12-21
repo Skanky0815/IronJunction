@@ -1,35 +1,24 @@
+import { levelData } from '../../levels/catalog';
+import { defaultStation, isStationKey } from '../../shared/district';
 import type { Region } from './regions';
 import { testLevelTitle } from '../../test-levels/catalog';
 import type { SceneTitle } from '../../test-levels/catalog';
-import {
-  requestedTestLevel,
-  tutorialActive,
-} from '../../test-levels/requested';
+import { requestedLevel, tutorialActive } from '../../test-levels/requested';
 
 type RegionalScene = SceneTitle & { region: Region };
 
-const FALKENRIED: RegionalScene = {
-  name: 'Falkenried',
-  kind: 'Rangierbahnhof',
-  region: 'preussen',
-};
-
 export { tutorialActive };
-
 export function currentScene(): RegionalScene {
-  if (requestedTestLevel() === 'kleinwalde')
-    return {
-      name: 'Kleinwalde',
-      kind: tutorialActive() ? 'Tutorial' : 'Endbahnhof',
-      region: 'preussen',
-    };
-  if (requestedTestLevel() === 'westhafen')
-    return {
-      name: 'Westhafen',
-      kind: 'Personenbahnhof und Hafenbahn',
-      region: 'preussen',
-    };
-  const level = __TEST_LEVELS__ ? requestedTestLevel() : null;
-  const title = level && testLevelTitle(level);
-  return title ? { ...title, region: FALKENRIED.region } : FALKENRIED;
+  const id = requestedLevel();
+  const level = levelData(isStationKey(id) ? id : defaultStation);
+  const region = level.menu.region;
+  if (__TEST_LEVELS__ && id && !isStationKey(id)) {
+    const title = testLevelTitle(id);
+    if (title) return { ...title, region };
+  }
+  return {
+    name: level.station.name,
+    kind: tutorialActive() ? 'Tutorial' : level.kind,
+    region,
+  };
 }

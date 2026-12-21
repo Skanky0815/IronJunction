@@ -4,7 +4,7 @@ import { createG3, G3_NUMBER } from '../rendering/g3-drawing';
 import type { G3Variant } from '../rendering/g3-model';
 import type { G3Motion } from '../rendering/g3-motion';
 import { G3 } from '../rendering/g3-spec';
-import { initialFleet } from '../simulation/world-fleet';
+import { sampleFleet } from '../test-levels/sample-fleet';
 import { comparisonTrack } from './asset-lab-g10-drawing';
 import { definition } from './asset-lab-catalogue';
 import type { Definition } from './asset-lab-catalogue';
@@ -43,7 +43,7 @@ export function g3Catalogue(): Record<string, Definition> {
         category: 'vehicle',
         object: { type: 'g3', variant },
         vehicle: () => ({
-          ...initialFleet()['lok-01'],
+          ...sampleFleet()['lok-01'],
           model: 'Preußische G 3',
           length: G3.length,
           number: G3_NUMBER,

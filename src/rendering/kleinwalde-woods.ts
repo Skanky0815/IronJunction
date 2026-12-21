@@ -1,3 +1,4 @@
+import type { Woods } from '../levels/scenery';
 import type { TrackGeometry } from '../shared/types';
 import { sample } from '../simulation/geometry';
 import type { WorldContext } from './world-view-types';
@@ -28,13 +29,12 @@ function shrub(kind: 'hazel' | 'bramble') {
 }
 
 const species = ['spruce', 'beech', 'birch', 'oak'] as const;
-function woodlandRandom() {
-  let seed = 330;
+function woodlandRandom(seed: number) {
   return () =>
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
 }
-function gardener(ctx: WorldContext) {
-  const random = woodlandRandom();
+function gardener(ctx: WorldContext, seed: number) {
+  const random = woodlandRandom(seed);
   const bushes = [shrub('bramble'), shrub('hazel')];
   function plant({ x, y, z }: Vec3, small = false, lod: TreeLod = 'mid') {
     const yaw = random() * 2 * Math.PI;
@@ -62,12 +62,12 @@ function gardener(ctx: WorldContext) {
 }
 
 function woodland(
-  ctx: WorldContext,
+  g: TrackGeometry,
+  length: number,
   { plant, random }: ReturnType<typeof gardener>,
   side: number,
 ) {
-  const g = ctx.network.edges.line.geometry;
-  for (let d = 5; d < 880; d += 3.1 + random() * 3.2) {
+  for (let d = 5; d < length; d += 3.1 + random() * 3.2) {
     const p = sample(g, d);
     const offset = (r: number) =>
       point(
@@ -85,7 +85,7 @@ function woodland(
       plant(offset(7 + random() * 5), true);
       if (random() < 0.8) plant(offset(11 + random() * 3));
     }
-    if (d < 840) backdrop(g, d, side, offset, { plant, random });
+    if (d < length - 40) backdrop(g, d, side, offset, { plant, random });
   }
 }
 
@@ -114,40 +114,25 @@ function backdrop(
   }
 }
 
-export function drawWoods(ctx: WorldContext) {
-  const group = gardener(ctx);
-  for (const side of [-1, 1]) woodland(ctx, group, side);
-  for (const x of [115, 161, 188, 211, 233, 260, 271, 296, 329, 369]) {
+export function drawWoods(ctx: WorldContext, data: Woods) {
+  const group = gardener(ctx, data.seed);
+  const g = ctx.network.edges[data.track].geometry;
+  for (const side of [-1, 1])
+    woodland(g, Math.min(data.length, g.length), group, side);
+  for (const x of data.row) {
     group.plant(point(x, -34), false, 'full');
     group.plant(point(x + 2, -32), true);
   }
-  fieldMargins(group);
-  orchard(group);
-  for (let x = 28; x < 146; x += 2 + group.random() * 3)
-    group.plant(point(x, -35 + (28 - x) * 0.094), true);
+  fieldMargins(group, data.margins);
+  orchard(group, data);
+  const [start, end, y, slope] = data.hedge;
+  for (let x = start; x < end; x += 2 + group.random() * 3)
+    group.plant(point(x, y + (start - x) * slope), true);
 }
-
-const margins = [
-  [-84, 46, 141, 16],
-  [156, 17, 223, 31],
-  [235, 32, 297, 40],
-  [310, 41, 421, 33],
-  [45, 33, 56, 123],
-  [149, 25, 160, 113],
-  [229, 39, 219, 117],
-  [303, 48, 291, 132],
-  [422, 42, 439, 120],
-  [159, -46, 215, -53],
-  [238, -52, 315, -56],
-  [157, -105, 151, -54],
-  [232, -130, 239, -62],
-  [317, -113, 315, -62],
-  [326, -47, 429, -34],
-  [425, 5, 439, 27],
-  [-76, -71, 21, -36],
-];
-
-function fieldMargins({ plant, random }: ReturnType<typeof gardener>) {
+function fieldMargins(
+  { plant, random }: ReturnType<typeof gardener>,
+  margins: number[][],
+) {
   for (const [x, y, a, b] of margins) {
     const length = Math.hypot(a - x, b - y);
     for (let d = 0; d < length; d += 2 + random() * 3) {
@@ -162,9 +147,9 @@ function fieldMargins({ plant, random }: ReturnType<typeof gardener>) {
   }
 }
 
-function orchard({ plant, random }: ReturnType<typeof gardener>) {
-  for (const x of [165, 175, 185, 244, 254, 264, 274, 284, 294]) {
-    for (const y of [-44, -51]) {
+function orchard({ plant, random }: ReturnType<typeof gardener>, data: Woods) {
+  for (const x of data.orchardX) {
+    for (const y of data.orchardY) {
       if (random() < 0.15) continue;
       plant(point(x + random() * 2, y + random() * 2), false, 'full');
     }

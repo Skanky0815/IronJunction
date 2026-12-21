@@ -7,7 +7,7 @@ import { createT3Wheel } from '../rendering/t3-wheel-drawing';
 import type { MaterialPalette } from '../rendering/coal-materials';
 import { Container } from '../rendering/scene';
 import { createT3 } from '../rendering/t3-drawing';
-import { initialFleet } from '../simulation/world-fleet';
+import { sampleFleet } from '../test-levels/sample-fleet';
 import { comparisonTrack } from './asset-lab-g10-drawing';
 import { restoreNature, retainNature } from './asset-lab-nature-cache';
 import type { Definition } from './asset-lab-catalogue';
@@ -31,7 +31,7 @@ export function t3Catalogue(): Record<string, Definition> {
           prefix: 'T3-',
           category: 'vehicle',
           object: { type: 't3', variant },
-          vehicle: () => ({ ...initialFleet()['lok-01'], length: T3.length }),
+          vehicle: () => ({ ...sampleFleet()['lok-01'], length: T3.length }),
         },
       ],
     ),

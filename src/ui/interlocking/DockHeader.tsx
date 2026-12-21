@@ -1,3 +1,4 @@
+import { shortTrack } from '../../shared/level-interlocking';
 import { Bot, Crosshair } from 'lucide-react';
 import { interlockingFocusPoint } from '../../rendering/interlocking-building-placement';
 import { locate } from '../../simulation/track';
@@ -38,7 +39,7 @@ function NavButton({
       data-automatic={automatic}
       onClick={() => {
         select({ kind: 'interlocking', id: b.id });
-        focus(interlockingFocusPoint(b));
+        focus(interlockingFocusPoint(state.network, b));
       }}
     >
       {automatic && <Bot size={11} aria-hidden="true" />}
@@ -78,7 +79,7 @@ export function BoxTitle({ state, box, focus }: Omit<NavProps, 'select'>) {
         className="box-focus icon-button secondary compact"
         aria-label={`Zu Stellwerk ${box.id} springen`}
         title="Auf der Karte zum Stellwerk springen"
-        onClick={() => focus(interlockingFocusPoint(box))}
+        onClick={() => focus(interlockingFocusPoint(state.network, box))}
       >
         <Crosshair size={14} />
       </button>
@@ -100,10 +101,7 @@ function DockRoute({
   return (
     <div className="dock-route">
       <span>
-        {r.id} ·{' '}
-        {/^g[0-4]$/.test(end.edgeId)
-          ? `Gl${Number(end.edgeId.slice(1)) + 1}`
-          : state.network.edges[end.edgeId].name.split(' · ')[0]}
+        {r.id} · {shortTrack(state.network, end.edgeId)}
       </span>
       <ReleaseRoute autoStart={!!c.journey} route={r} command={command} />
     </div>

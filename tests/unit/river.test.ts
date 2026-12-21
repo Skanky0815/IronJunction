@@ -1,15 +1,16 @@
+import { river as RIVER } from '../../src/levels/falkenried/landscape';
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import {
-  RIVER,
-  riverOuter,
+  riverOuter as outer,
   riverProfile,
   riverSamples,
 } from '../../src/rendering/terrain/river-layout';
 import { nearestSample } from '../../src/rendering/terrain/track-index';
 import { LANDSCAPE_ROADS } from '../../src/rendering/landscape-layout';
 
-const samples = riverSamples();
+const riverOuter = outer(RIVER);
+const samples = riverSamples(RIVER);
 
 describe('river layout', () => {
   it('samples the centre line evenly with unit normals', () => {
@@ -24,14 +25,14 @@ describe('river layout', () => {
 
   it('runs the bank profile continuously from the bed to the ground', () => {
     const edge = RIVER.waterHalf;
-    expect(riverProfile(0)).toBe(RIVER.bed);
-    expect(riverProfile(edge)).toBeCloseTo(RIVER.water);
-    expect(riverProfile(edge + RIVER.bank)).toBeCloseTo(0);
-    expect(riverProfile(-edge)).toBeCloseTo(RIVER.water);
+    expect(riverProfile(0, RIVER)).toBe(RIVER.bed);
+    expect(riverProfile(edge, RIVER)).toBeCloseTo(RIVER.water);
+    expect(riverProfile(edge + RIVER.bank, RIVER)).toBeCloseTo(0);
+    expect(riverProfile(-edge, RIVER)).toBeCloseTo(RIVER.water);
     for (let o = 0; o < riverOuter; o += 0.25)
-      expect(Math.abs(riverProfile(o + 0.25) - riverProfile(o))).toBeLessThan(
-        0.11,
-      );
+      expect(
+        Math.abs(riverProfile(o + 0.25, RIVER) - riverProfile(o, RIVER)),
+      ).toBeLessThan(0.11);
   });
 
   it('keeps the banks clear of roads and tracks', () => {

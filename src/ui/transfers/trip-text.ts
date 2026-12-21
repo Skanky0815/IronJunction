@@ -1,3 +1,4 @@
+import { localName } from '../../simulation/level-services';
 import type { GameState, TransferTrip } from '../../shared/types';
 import { stationById } from '../../simulation/neighbour-stock';
 import { trainLabel } from '../../simulation/train-numbers';
@@ -14,5 +15,5 @@ export function tripText(state: GameState, trip: TransferTrip) {
   if (trip.phase === 'arrived') return `${label} in ${name} angekommen`;
   if (trip.phase === 'returning')
     return `${label} kommt aus ${name}${trip.waitReason ? ` · ${trip.waitReason}` : ''}`;
-  return `${label} fährt in Falkenried ein`;
+  return `${label} fährt in ${localName(state)} ein`;
 }

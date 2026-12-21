@@ -9,7 +9,7 @@ function fill(
   commodity: Commodity,
   share: number,
 ) {
-  const capacity = industry('saw').stores.find(
+  const capacity = industry('saw', s).stores.find(
     (x) => x.commodity === commodity,
   )!.capacity;
   storeState(s, 'saw', commodity)!.amount = capacity * share;

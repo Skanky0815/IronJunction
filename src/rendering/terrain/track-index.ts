@@ -1,6 +1,6 @@
+import { memoByNetwork } from '../tracks/track3d/track3d-network-memo';
 import type { Network, Point, TrackEdge } from '../../shared/types';
 import { sample } from '../../simulation/geometry';
-import { networkMemo } from '../tracks/track3d/track3d-network-memo';
 
 export type TrackSample = Point & {
   edge: TrackEdge;
@@ -19,7 +19,7 @@ const CELL = 24;
 const key = (x: number, y: number) =>
   `${Math.floor(x / CELL)}:${Math.floor(y / CELL)}`;
 
-export const edgeLines = networkMemo((n: Network): EdgeLine[] =>
+export const edgeLines = memoByNetwork((n: Network): EdgeLine[] =>
   Object.values(n.edges).map((edge) => {
     const count = Math.max(1, Math.ceil(edge.geometry.length / STEP)),
       points = Array.from({ length: count + 1 }, (_, i) => {
@@ -36,7 +36,7 @@ export const edgeLines = networkMemo((n: Network): EdgeLine[] =>
   }),
 );
 
-const sampleGrid = networkMemo((n: Network) => {
+const sampleGrid = memoByNetwork((n: Network) => {
   const grid = new Map<string, TrackSample[]>();
   for (const line of edgeLines(n))
     for (const p of line.points) {
@@ -64,19 +64,25 @@ export function nearestSample(n: Network, p: Point) {
   return { sample: best!, gap };
 }
 
-function segmentsCross(a: Point, b: Point, c: Point, d: Point) {
+function intersection(a: Point, b: Point, c: Point, d: Point) {
   const rx = b.x - a.x,
     ry = b.y - a.y,
     sx = d.x - c.x,
     sy = d.y - c.y,
     den = rx * sy - ry * sx;
-  if (!den) return false;
+  if (!den) return;
   const t = ((c.x - a.x) * sy - (c.y - a.y) * sx) / den,
     u = ((c.x - a.x) * ry - (c.y - a.y) * rx) / den;
-  return t >= 0 && t <= 1 && u >= 0 && u <= 1;
+  if (t >= 0 && t <= 1 && u >= 0 && u <= 1)
+    return { x: a.x + t * rx, y: a.y + t * ry, u };
 }
 
-export function trackHits(n: Network, a: Point, b: Point): TrackSample[] {
+export function trackHits(
+  n: Network,
+  a: Point,
+  b: Point,
+  exact = false,
+): TrackSample[] {
   const hits: TrackSample[] = [];
   for (const { points, box } of edgeLines(n)) {
     if (
@@ -86,8 +92,27 @@ export function trackHits(n: Network, a: Point, b: Point): TrackSample[] {
       Math.min(a.y, b.y) > box[3]
     )
       continue;
-    for (let i = 1; i < points.length; i++)
-      if (segmentsCross(a, b, points[i - 1], points[i])) hits.push(points[i]);
+    for (let i = 1; i < points.length; i++) {
+      const c = points[i - 1],
+        d = points[i];
+      const hit = intersection(a, b, c, d);
+      if (!hit) continue;
+      hits.push(exact ? interpolateHit(c, d, hit) : d);
+    }
   }
   return hits;
+}
+function interpolateHit(
+  c: TrackSample,
+  d: TrackSample,
+  hit: Point & { u: number },
+): TrackSample {
+  const distance = c.distance + hit.u * (d.distance - c.distance);
+  return {
+    x: hit.x,
+    y: hit.y,
+    angle: sample(d.edge.geometry, distance).angle,
+    edge: d.edge,
+    distance,
+  };
 }

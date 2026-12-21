@@ -1,3 +1,4 @@
+import { runFeatures } from '../../simulation/operating-runs';
 import { useEffect, useRef } from 'react';
 import type { Command, GameState } from '../../shared/types';
 import { stationTimetable } from '../../simulation/station-timetable';
@@ -18,10 +19,12 @@ type Props = {
 };
 type Row = ReturnType<typeof stationTimetable>['rows'][number];
 
-function LogHead({ stamps }: { stamps: boolean }) {
-  const headings = stamps
-    ? LOG_HEADINGS
-    : [...LOG_HEADINGS.slice(0, -1), 'Gleis'];
+function LogHead({ stamps, tracks }: { stamps: boolean; tracks: boolean }) {
+  const headings = [
+    ...LOG_HEADINGS.slice(0, -1),
+    ...(tracks ? ['Gleis'] : []),
+    ...(stamps ? ['Stempel'] : []),
+  ];
   return (
     <thead>
       <tr>
@@ -42,7 +45,14 @@ function LogRow({
   command,
 }: { row: Row; next: boolean } & Props) {
   if (row.kind === 'planned')
-    return <PlannedRow train={row.train} now={state.time} next={next} />;
+    return (
+      <PlannedRow
+        train={row.train}
+        state={state}
+        command={command}
+        next={next}
+      />
+    );
   if (row.kind === 'waiting')
     return (
       <WaitingRow
@@ -91,7 +101,7 @@ export function TrainLog(props: Props) {
           data-guide-area={guide?.area}
           aria-label={`Fahrplan ${props.state.network.stations?.[0]?.name ?? ''}`}
         >
-          <LogHead stamps={stamps} />
+          <LogHead stamps={stamps} tracks={runFeatures(state).tracks} />
           <tbody ref={body}>
             {rows.map((r, i) => (
               <LogRow key={r.key} row={r} next={i === next} {...props} />

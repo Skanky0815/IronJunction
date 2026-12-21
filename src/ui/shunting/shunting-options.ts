@@ -1,3 +1,4 @@
+import { hasShuntLimit } from '../../simulation/operating-track-spans';
 import { slagPitSpan } from '../../simulation/slag-pit';
 import type { MapPick } from '../../rendering/world-view-types';
 import { cargoActionTitle } from '../../simulation/cargo-labels';
@@ -76,18 +77,18 @@ export function detachGroups(
     }));
 }
 
-export function stepTitle(step: ShuntStep, network?: Network) {
+export function stepTitle(step: ShuntStep, network: Network) {
   if (step.kind === 'smokebox') return 'Rauchkammer reinigen · ' + step.label;
-  if (step.kind === 'deslag') return 'Entschlacken auf Bw-Gleis 4';
+  if (step.kind === 'deslag') return 'Entschlacken · ' + step.label;
   if (step.kind === 'sand') return 'Besanden am Sandturm';
   if (step.kind === 'water') return `Wasser nehmen am ${step.label}`;
   if (step.kind === 'coal') return `Bekohlen an der ${step.label}`;
   if (step.kind === 'repair') return `Reparieren · ${step.label}`;
   if (step.kind === 'load' || step.kind === 'unload')
-    return `${cargoActionTitle(step.kind, step.site)} ${step.label}`;
+    return `${cargoActionTitle(step.kind, step.site, network)} ${step.label}`;
   if (step.kind === 'drive')
     return network &&
-      step.edgeId === 'line' &&
+      hasShuntLimit(network, step.edgeId) &&
       localPullOutAt(network, step.edgeId, step.distance)
       ? 'Fahren bis vor Ra 10'
       : `Fahren zu ${step.label}`;
@@ -111,16 +112,16 @@ function trackStep(
 }
 
 function workshopStep(state: GameState, edgeId: string, distance: number) {
-  const pit = slagPitSpan(state.network);
+  const pit = slagPitSpan(state.network, edgeId);
   if (
     pit &&
     edgeId === pit.edgeId &&
     distance >= pit.low &&
     distance <= pit.high
   )
-    return serviceStepFor('deslag', edgeId);
+    return serviceStepFor(state.network, 'deslag', edgeId);
   return inWorkshopSpan(state.network, edgeId, distance)
-    ? serviceStepFor(workshopKind(edgeId), edgeId)
+    ? serviceStepFor(state.network, workshopKind(edgeId, state.network), edgeId)
     : null;
 }
 
@@ -173,10 +174,14 @@ export function pickStep(
   draft: ShuntStep[],
   pick: MapPick,
 ): ShuntStep | null {
-  if (pick.kind === 'slagPit') return serviceStepFor('deslag', pick.edgeId);
-  if (pick.kind === 'sand') return serviceStepFor('sand', pick.craneId);
-  if (pick.kind === 'waterCrane') return serviceStepFor('water', pick.craneId);
-  if (pick.kind === 'coaling') return serviceStepFor('coal', pick.craneId);
+  if (pick.kind === 'slagPit')
+    return serviceStepFor(state.network, 'deslag', pick.edgeId);
+  if (pick.kind === 'sand')
+    return serviceStepFor(state.network, 'sand', pick.craneId);
+  if (pick.kind === 'waterCrane')
+    return serviceStepFor(state.network, 'water', pick.craneId);
+  if (pick.kind === 'coaling')
+    return serviceStepFor(state.network, 'coal', pick.craneId);
   if (pick.kind === 'track')
     return (
       workshopStep(state, pick.edgeId, pick.distance) ??

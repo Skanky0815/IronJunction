@@ -1,11 +1,11 @@
+import { requireNeighbourPortal } from './neighbour-connection';
+import { deliveryRoute, deliveryReason } from './delivery-route';
 import type { GameState, Purchase } from '../shared/types';
 import { emit } from './engine-events';
 import { EPSILON } from './economy-state';
 import { stationById, vehiclesAt } from './neighbour-stock';
-import { offstageAt, portalById } from './portals';
+import { offstageAt } from './portals';
 import { purchasedVehicle } from './procurement';
-
-export const PICKUP_STATION = 'lindenau';
 
 function stationOf(s: GameState, id: string) {
   const station = stationById(s.network, id);
@@ -23,7 +23,9 @@ function waiting(s: GameState, p: Purchase) {
 }
 
 export function pickupReason(s: GameState, p: Purchase, pickup: boolean) {
-  if (s.westhafenRuns) return 'Lieferung mit dem Dg aus Falkenried.';
+  const route = deliveryRoute(s);
+  if (!route) return deliveryReason(s);
+  if (!route.pickup) return 'Lieferung mit dem Dg aus ' + route.name + '.';
   if (p.visit !== null) return 'Das Fahrzeug ist bereits angeliefert.';
   if (pickup && p.pickup) return 'Das Fahrzeug wartet schon auf Abholung.';
   if (!pickup && !p.pickup)
@@ -35,7 +37,7 @@ export function pickupReason(s: GameState, p: Purchase, pickup: boolean) {
 
 function park(s: GameState, p: Purchase, station: string) {
   const v = purchasedVehicle(p);
-  const portal = portalById(s.network, stationOf(s, station).portalIds[0]);
+  const portal = requireNeighbourPortal(s.network, station, 'inbound');
   s.vehicles[v.id] = v;
   s.consists.push({
     id: `c${s.nextId++}`,
@@ -62,7 +64,10 @@ function unpark(s: GameState, p: Purchase) {
   const number = s.vehicles[p.id].number;
   delete s.vehicles[p.id];
   p.pickup = null;
-  emit(s, `${number} kommt wieder mit der nächsten Übergabe aus Lindenau.`);
+  emit(
+    s,
+    `${number} kommt wieder mit der nächsten Übergabe aus ${deliveryRoute(s)!.name}.`,
+  );
 }
 
 export function setPurchasePickup(
@@ -74,17 +79,20 @@ export function setPurchasePickup(
   if (!p) throw Error('Unbekannter Kauf.');
   const reason = pickupReason(s, p, pickup);
   if (reason) throw Error(reason);
-  if (pickup) park(s, p, PICKUP_STATION);
+  if (pickup) park(s, p, deliveryRoute(s)!.pickup!);
   else unpark(s, p);
 }
 
 export function purchaseStatus(s: GameState, p: Purchase) {
-  if (s.westhafenRuns) {
-    if (p.visit === null) return 'Wartet auf den Dg aus Falkenried · G5';
-    const run = s.westhafenRuns.find((r) => r.service === 'goods');
-    const train = s.consists.find((c) => c.id === run?.consistId);
+  const route = deliveryRoute(s);
+  if (!route) return null;
+  if (route.run) {
+    const run = route.run;
+    if (p.visit === null)
+      return 'Wartet auf den Dg aus ' + route.name + ' · ' + route.track;
+    const train = s.consists.find((c) => c.id === run.consistId);
     return train?.vehicleIds.includes(p.id)
-      ? `Unterwegs mit Dg ${run?.number} · G5`
+      ? `Unterwegs mit Dg ${run.number} · ${route.track}`
       : null;
   }
   if (p.visit !== null) return null;

@@ -1,27 +1,33 @@
+import { NEIGHBOURS } from '../levels/network/rail-network';
+import { portalSide, requireNeighbourPortal } from './neighbour-connection';
+import { handover } from './level-freight';
+import { networkLevel } from '../levels/catalog';
 import type {
-  FreightTraffic,
   GameState,
+  Network,
+  FreightTraffic,
   TravelDirection,
 } from '../shared/types';
 
 export type FreightOrigin = NonNullable<FreightTraffic['collectionOrigin']>;
-
 export function freightInboundDirection(
-  origin: FreightOrigin = 'lindenau',
+  network: Network,
+  origin = networkLevel(network)?.freight.handover,
 ): TravelDirection {
-  return origin === 'westhafen' ? 'east' : 'west';
+  if (!origin)
+    throw Error('Keine Einfahrtrichtung für die Übergabe hinterlegt.');
+  const portal = requireNeighbourPortal(network, origin, 'inbound');
+  return portalSide(network, portal) === 'east' ? 'west' : 'east';
 }
-
 export function freightOutboundDirection(
+  network: Network,
   origin?: FreightOrigin,
 ): TravelDirection {
-  return freightInboundDirection(origin) === 'west' ? 'east' : 'west';
+  return freightInboundDirection(network, origin) === 'west' ? 'east' : 'west';
 }
-
 export function freightOrigin(s: GameState): FreightOrigin {
-  return s.freight?.collectionOrigin ?? 'lindenau';
+  return s.freight?.collectionOrigin ?? handover(s);
 }
-
-export function freightOriginName(origin?: FreightOrigin) {
-  return origin === 'westhafen' ? 'Westhafen' : 'Lindenau';
+export function freightOriginName(s: GameState, origin?: FreightOrigin) {
+  return NEIGHBOURS[origin ?? handover(s)].name;
 }

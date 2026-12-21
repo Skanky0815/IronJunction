@@ -1,3 +1,4 @@
+import { runFeatures } from '../../simulation/operating-runs';
 import { useState } from 'react';
 import { navigationFor } from './navigation';
 import type { AppCtx } from './derive';
@@ -10,10 +11,10 @@ export function TrafficPanel({ ctx }: { ctx: AppCtx }) {
   const [network, setNetwork] = useState(false);
   const { timetable } = navigationFor(ctx.state);
   if (!timetable) return null;
-  const d = ctx.state.district;
+  const showNetwork = !!ctx.state.levelId && !runFeatures(ctx.state).manual;
   return (
     <>
-      {d && (
+      {showNetwork && (
         <Tabs
           label="Fahrplanansicht"
           items={[
@@ -24,8 +25,8 @@ export function TrafficPanel({ ctx }: { ctx: AppCtx }) {
           onChange={(key) => setNetwork(key === 'network')}
         />
       )}
-      {network && d ? (
-        <DistrictTimetable district={d} />
+      {network && showNetwork ? (
+        <DistrictTimetable state={ctx.state} />
       ) : (
         <TrainLog
           state={ctx.state}

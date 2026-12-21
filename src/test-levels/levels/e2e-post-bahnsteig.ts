@@ -12,7 +12,7 @@ export function postalStop() {
     locomotive: s.vehicles[p.locomotiveId].model,
     wagons: ['pw3', 'post', 'post', 'post4u', 'c4u'],
   };
-  const cars = formationWagons(s.seed, p.formation);
+  const cars = formationWagons(s, p.formation);
   cars[1].facing = 1;
   cars[2].facing = -1;
   for (const car of cars) s.vehicles[car.id] = car;

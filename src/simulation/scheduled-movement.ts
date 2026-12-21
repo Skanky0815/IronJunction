@@ -1,0 +1,265 @@
+import { slotOperation, scheduledPlatform } from './run-intent';
+import { departureNumber } from './linked-plan';
+import { scheduledStop } from './passenger-exchange';
+import { holdForDoors } from './passenger-doors';
+import { moveRun, type Movement } from './run-cycle';
+import { runAroundStop } from './station-stops';
+import { admitRun } from './run-entry';
+import { addEntry } from './timetable';
+import { exchangeAction } from './exchange-plan';
+import { duty, localName } from './level-services';
+import { neighbourAtPortal } from './neighbours';
+import { stageCounter } from './district-counter';
+
+import type { Command, Consist, GameState } from '../shared/types';
+import { attachDeliveries, goodsGoal, handleGoods } from './scheduled-exchange';
+import { nextRun } from './scheduled-plan';
+import type { ScheduledRun } from '../shared/scheduled-run';
+import { onLine } from './line-arrival';
+import { replenish } from './locomotive-classes';
+import { lineFor } from './train-services';
+
+import { emit } from './engine-events';
+import { trainLabel } from './train-numbers';
+import { dispatchCommand } from './engine-commands';
+import { locate, consistLength } from './track';
+
+function command(s: GameState, cmd: Command) {
+  dispatchCommand(s, cmd, { automatic: true, prepared: false });
+}
+
+function phase(
+  s: GameState,
+  r: ScheduledRun,
+  c: Consist,
+  next: ScheduledRun['phase'],
+  status: string,
+  delay = 0,
+) {
+  r.phase = next;
+  r.waitReason = '';
+  r.ready = s.time + delay;
+  c.status = status;
+  emit(s, trainLabel(c.train) + ' · ' + status);
+}
+
+function drive(s: GameState, c: Consist, edgeId: string, distance: number) {
+  command(s, { type: 'driveTo', consistId: c.id, edgeId, distance });
+}
+
+function approach(s: GameState, r: ScheduledRun, c: Consist) {
+  if (s.time < r.due) return;
+  if (r.counter) return stageCounter(s, r, c);
+  if (r.phase === 'scheduled') {
+    if (exchangeAction(s, r) === 'drop') attachDeliveries(s, r, c);
+    c.train = { category: lineFor(s, r.service).category, number: r.number };
+    replenish(s.vehicles[c.vehicleIds[0]]);
+    phase(
+      s,
+      r,
+      c,
+      'inbound',
+      'Von ' +
+        neighbourAtPortal(s.network, r.entry).name +
+        ' nach ' +
+        localName(s),
+    );
+  }
+  admitRun(s, c, r, {
+    service: r.service,
+    portal: r.entry,
+    label: trainLabel(c.train),
+    begin: () => {
+      phase(s, r, c, 'arriving', 'Einfahrt ' + r.track.toUpperCase());
+      drive(s, c, ...goal(s, r, c));
+    },
+  });
+}
+function hand(s: GameState, node: string, branch: string) {
+  const sw = s.network.switches.find((w) => w.nodeId === node)!;
+  if (sw.active === branch) return;
+  if (!sw.hand || !sw.branches.includes(branch))
+    throw Error('Ungültiger Umfahrweg');
+  command(s, { type: 'switch', switchId: sw.id });
+}
+
+function shunt(s: GameState, r: ScheduledRun, c: Consist) {
+  const consistId = c.id;
+  const path = duty(s, 'turn', r.service, r.consistId)!.loop;
+  if (r.phase === 'unloading') {
+    command(s, { type: 'movementMode', consistId, mode: 'shunt' });
+    for (const [node, branch] of path.unloading) hand(s, node, branch);
+    command(s, { type: 'split', consistId, after: 1 });
+    r.coachId = s.consists.at(-1)!.id;
+    phase(s, r, c, 'head', 'Lok zieht zum Prellbock vor', 10);
+  } else if (r.phase === 'head') {
+    for (const [node, branch] of path.headSwitches) hand(s, node, branch);
+    phase(
+      s,
+      r,
+      c,
+      'loop',
+      'Lok umfährt den Wagenzug über ' + path.via.toUpperCase(),
+      5,
+    );
+  } else if (r.phase === 'loop') {
+    for (const [node, branch] of path.loopSwitches) hand(s, node, branch);
+    phase(s, r, c, 'neck', 'Lok zieht über die Weiche hinaus');
+  } else if (r.phase === 'neck') {
+    for (const [node, branch] of path.returning) hand(s, node, branch);
+    phase(s, r, c, 'returning', 'Lok setzt an den Zugschluss', 5);
+  }
+}
+
+function join(s: GameState, r: ScheduledRun, c: Consist) {
+  const consistId = c.id;
+
+  if (c.vehicleIds.length === 1) {
+    command(s, { type: 'couple', consistId });
+    delete r.coachId;
+  }
+  if (s.vehicles[c.vehicleIds[0]].kind !== 'locomotive')
+    command(s, { type: 'reverse', consistId });
+  command(s, { type: 'movementMode', consistId, mode: 'train' });
+  c.train = {
+    category: lineFor(s, r.service).category,
+    number: departureNumber(s, r),
+  };
+  phase(
+    s,
+    r,
+    c,
+    'boarding',
+    'Einstieg Richtung ' + destination(s, r),
+    scheduledStop(s, c, r),
+  );
+}
+
+function goal(s: GameState, r: ScheduledRun, c: Consist): [string, number] {
+  if (slotOperation(s, r) === 'exchange' && r.phase !== 'departing')
+    return goodsGoal(s, r, c);
+  switch (r.phase) {
+    case 'arriving':
+      return [r.track, scheduledPlatform(s.network, r).distance];
+    case 'head':
+      return [...duty(s, 'turn', r.service, r.consistId)!.loop.head];
+    case 'loop': {
+      const { edgeId, distance } = runAroundStop(
+        s.network,
+        duty(s, 'turn', r.service, r.consistId)!.loop.via,
+      );
+      return [edgeId, distance];
+    }
+    case 'neck':
+      return [...duty(s, 'turn', r.service, r.consistId)!.loop.neck];
+    case 'returning': {
+      const wagons = s.consists.find((x) => x.id === r.coachId)!;
+      const end = locate(
+        s.network,
+        wagons.path,
+        wagons.head - consistLength(s, wagons),
+      );
+      return [end.edgeId, end.distance];
+    }
+    default:
+      throw Error('Kein Fahrziel für Zugphase ' + r.phase);
+  }
+}
+
+function move(
+  s: GameState,
+  r: ScheduledRun,
+  c: Consist,
+  front: ReturnType<typeof locate>,
+) {
+  if (r.phase === 'unloading') return shunt(s, r, c);
+  const [edge, distance] = goal(s, r, c);
+  if (front.edgeId !== edge || Math.abs(front.distance - distance) > 0.15)
+    return drive(s, c, edge, distance);
+  if (r.phase === 'arriving') {
+    r.arrivals[r.slot] ??= s.time;
+    r.stops[r.slot] = r.track.toUpperCase();
+  }
+  finishLeg(s, r, c);
+}
+
+function finishLeg(s: GameState, r: ScheduledRun, c: Consist) {
+  if (slotOperation(s, r) === 'exchange' && r.phase !== 'departing')
+    return handleGoods(s, r, c, phase);
+  if (r.phase === 'arriving' && slotOperation(s, r) === 'stop')
+    return phase(
+      s,
+      r,
+      c,
+      'boarding',
+      'Fahrgastwechsel',
+      scheduledStop(s, c, r),
+    );
+  if (r.phase === 'arriving')
+    return phase(
+      s,
+      r,
+      c,
+      'unloading',
+      'Endstation ' + localName(s) + ' · Ausstieg',
+      scheduledStop(s, c, r),
+    );
+  if (r.phase === 'returning') return join(s, r, c);
+  shunt(s, r, c);
+}
+
+function destination(s: GameState, r: ScheduledRun) {
+  return neighbourAtPortal(s.network, r.exit).name;
+}
+
+export function tickScheduledRun(s: GameState, r: ScheduledRun) {
+  moveRun(s, r, 0, (c) => scheduledMovement(s, r, c));
+}
+export function scheduledMovement(
+  s: GameState,
+  r: ScheduledRun,
+  c: Consist,
+): Movement {
+  return {
+    enter: () => approach(s, r, c),
+    outside: () => {
+      if (!onLine(s, c)) nextRun(s, c, r);
+    },
+    observe: () => logDeparture(s, r, c),
+    board: () =>
+      phase(s, r, c, 'departing', 'Ausfahrt nach ' + destination(s, r)),
+    exit: () => ({
+      portal: r.exit,
+      precise: true,
+      drive: (goal) => drive(s, c, goal.edgeId, goal.distance),
+      blocked: () => {
+        throw Error('Streckenblock nach ' + destination(s, r) + ' noch belegt');
+      },
+      complete: () =>
+        phase(s, r, c, 'outbound', 'Auf der Strecke nach ' + destination(s, r)),
+    }),
+    proceed: (front) => move(s, r, c, front),
+    after: () => {
+      if (r.phase === 'departing' && slotOperation(s, r) !== 'exchange')
+        holdForDoors(s, c);
+    },
+  };
+}
+
+function logDeparture(s: GameState, r: ScheduledRun, c: Consist) {
+  if (r.phase !== 'departing' || c.speed <= 0 || r.actual[r.slot] !== undefined)
+    return;
+  if (!c.train) throw Error('Zugnummer für die Abfahrt fehlt.');
+  r.actual[r.slot] = s.time;
+  addEntry(s, {
+    ...c.train,
+    service: r.service,
+    plannedArrival: r.counter ? null : r.arrival,
+    plannedDeparture: r.departure,
+    arrival: r.arrivals[r.slot] ?? null,
+    departure: s.time,
+    stamped: null,
+    stampable: null,
+    stampPenalty: null,
+  });
+}

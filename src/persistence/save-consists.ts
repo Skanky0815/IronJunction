@@ -2,11 +2,7 @@ import { MAINTENANCE } from '../simulation/maintenance';
 import { matchesAdministration } from '../simulation/world-fleet';
 import { validateCoalService } from './save-coal-service';
 import type { Consist, GameState, Leg, Vehicle } from '../shared/types';
-import {
-  canService,
-  SERVICE_DURATION,
-  legacyPlatformWaterService,
-} from '../simulation/service';
+import { canService, SERVICE_DURATION } from '../simulation/service';
 import { supplyCapacity } from '../simulation/locomotive-classes';
 import { consistLength, occupancy, pathLength } from '../simulation/track';
 import { crossingOccupants } from '../simulation/signalling';
@@ -57,23 +53,16 @@ function validateService(s: GameState, c: Consist) {
   validateCoalService(s, c);
   const copy = { ...c };
   delete copy.service;
-  const legacy =
-    c.service.kind === 'water' &&
-    legacyPlatformWaterService(s, copy) &&
-    !copy.offstage &&
-    copy.speed === 0 &&
-    copy.target === null &&
-    !s.reservations.some((r) => r.consistId === copy.id);
-  if ((canService(s, copy, c.service.kind, true) && !legacy) || c.plan)
+  if (canService(s, copy, c.service.kind, true) || c.plan)
     throw Error('Lokdienst außerhalb der Lokstation.');
 }
 
-function invalidVehicle(v: Vehicle, b: Vehicle) {
+function invalidVehicle(v: Vehicle, b: Vehicle, s: GameState) {
   return (
     v.length !== b.length ||
     v.kind !== b.kind ||
     v.homeStation !== b.homeStation ||
-    !matchesAdministration(v, b) ||
+    !matchesAdministration(v, b, s) ||
     v.model !== b.model ||
     v.brakeCab !== b.brakeCab ||
     v.livery !== b.livery ||
@@ -102,7 +91,7 @@ function validateVehicle(ctx: SaveContext, id: string, ids: Set<string>) {
   if (ids.has(id) || !ctx.knownVehicles[id])
     throw Error('Doppelte oder unbekannte Fahrzeugidentität.');
   ids.add(id);
-  if (invalidVehicle(ctx.s.vehicles[id], ctx.knownVehicles[id]))
+  if (invalidVehicle(ctx.s.vehicles[id], ctx.knownVehicles[id], ctx.s))
     throw Error('Ungültiges Fahrzeug.');
 }
 

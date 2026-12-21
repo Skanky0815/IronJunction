@@ -6,25 +6,25 @@ import { COUPLER_GAP, locate } from './track';
 
 export function wagonOrder(s: GameState, vehicleId: string) {
   return s.orders.find(
-    (o) => o.vehicleId === vehicleId && !!wagonNextAction(o),
+    (o) => o.vehicleId === vehicleId && !!wagonNextAction(o, s),
   );
 }
 
-export function wagonNextAction(order: CargoOrder) {
+export function wagonNextAction(order: CargoOrder, s: GameState) {
   if (order.phase === 'collected') return null;
   if (order.phase === 'ready') {
     return order.operation === 'load'
       ? {
           action: 'Bereit zur Übergabe',
-          place: industry(order.to).name,
+          place: industry(order.to, s).name,
           short: 'Bereit zur Übergabe',
         }
       : null;
   }
   return {
     action: order.operation === 'load' ? 'Beladen' : 'Entladen',
-    place: siteLabel(order.site),
-    short: `→ ${siteIndustry(order.site).name}`,
+    place: siteLabel(order.site, s),
+    short: `→ ${siteIndustry(order.site, s).name}`,
   };
 }
 

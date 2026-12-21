@@ -3,7 +3,7 @@ import { checkStockWait, quarryWaiting } from './stock-radio';
 import { cargoReason, cargoWaitReason, stockWaitReason } from './cargo';
 import { powered } from './engine-guards';
 import { emit } from './engine-events';
-import { openAt, siteIndustry, siteLabel } from './industries';
+import { isQuarry, openAt, siteIndustry, siteLabel } from './industries';
 import { loadingFacility } from './station-loading';
 import {
   needsGang,
@@ -22,7 +22,7 @@ export function parkedForCargo(s: GameState, o: CargoOrder) {
   const c = consistOf(s, o);
   return (
     o.phase === 'pending' &&
-    !loadingFacility(o.site)?.requiresLocomotive &&
+    !loadingFacility(o.site, s)?.requiresLocomotive &&
     !!c &&
     !c.offstage &&
     !powered(s, c) &&
@@ -40,7 +40,7 @@ export function readyForWork(s: GameState, o: CargoOrder) {
 }
 
 export function waitingForGang(s: GameState, o: CargoOrder) {
-  return needsGang(o) && readyForWork(s, o);
+  return needsGang(o, s) && readyForWork(s, o);
 }
 
 function startParked(s: GameState, o: CargoOrder) {
@@ -50,7 +50,7 @@ function startParked(s: GameState, o: CargoOrder) {
   const action = o.operation === 'load' ? 'Beladen' : 'Entladen';
   emit(
     s,
-    `Wagen ${s.vehicles[o.vehicleId].number} am ${siteLabel(o.site)} abgestellt: ${action} beginnt.`,
+    `Wagen ${s.vehicles[o.vehicleId].number} am ${siteLabel(o.site, s)} abgestellt: ${action} beginnt.`,
   );
 }
 
@@ -61,15 +61,15 @@ function trackParking(s: GameState, o: CargoOrder) {
 
 function startGangWork(s: GameState, ready: CargoOrder[]) {
   for (const o of ready.toSorted(oldestFirst)) {
-    if (gangsFree(s, siteIndustry(o.site).id) > 0) startParked(s, o);
+    if (gangsFree(s, siteIndustry(o.site, s).id) > 0) startParked(s, o);
     else consistOf(s, o)!.status = WAITING_FOR_GANG;
   }
 }
 
 function pauseBlocked(s: GameState) {
   for (const o of s.orders) {
-    if (o.phase !== 'working' || !needsGang(o)) continue;
-    if (loadingFacility(o.site)?.requiresLocomotive) continue;
+    if (o.phase !== 'working' || !needsGang(o, s)) continue;
+    if (loadingFacility(o.site, s)?.requiresLocomotive) continue;
     const reason = cargoWaitReason(s, o);
     if (!reason) continue;
     o.phase = 'pending';
@@ -87,15 +87,19 @@ export function tickParkedCargo(s: GameState, dt: number) {
     const due =
       o.parkedAt !== undefined &&
       Math.floor(s.time) - o.parkedAt >= PARKED_CARGO_DELAY;
-    const active =
-      o.site === 'mine' ? quarryWaiting(s, o) : due || o.phase === 'working';
+    const active = isQuarry(s, o.site)
+      ? quarryWaiting(s, o)
+      : due || o.phase === 'working';
     const reason =
-      active && openAt(siteIndustry(o.site).loading, s.time)
+      active && openAt(siteIndustry(o.site, s).loading, s.time)
         ? stockWaitReason(s, o)
         : null;
     checkStockWait(s, o, active, reason);
   }
   const ready = s.orders.filter((o) => readyForWork(s, o));
-  for (const o of ready) if (!needsGang(o)) startParked(s, o);
-  startGangWork(s, ready.filter(needsGang));
+  for (const o of ready) if (!needsGang(o, s)) startParked(s, o);
+  startGangWork(
+    s,
+    ready.filter((o) => needsGang(o, s)),
+  );
 }

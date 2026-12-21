@@ -5,11 +5,14 @@ import type {
   IndustryId,
   StoreState,
 } from '../shared/types';
-import { INDUSTRIES, industry, storeConfig } from './industries';
+import { type IndustryConfig, industry, storeConfig } from './industries';
 
 export const EPSILON = 1e-6;
 
-export function initialEconomy(time: number, configs = INDUSTRIES): Economy {
+export function initialEconomy(
+  time: number,
+  configs: IndustryConfig[],
+): Economy {
   return {
     industries: configs.map((config) => ({
       id: config.id,
@@ -69,19 +72,21 @@ export function inboundTo(s: GameState, id: IndustryId, c: Commodity) {
 }
 
 export function available(s: GameState, id: IndustryId, c: Commodity) {
-  const config = storeConfig(id, c);
+  const config = storeConfig(id, c, s);
   if (config?.role !== 'output') return 0;
   return Math.max(0, stock(s, id, c) - reservedAt(s, id, c));
 }
 
 export function freeCapacity(s: GameState, id: IndustryId, c: Commodity) {
-  const config = storeConfig(id, c);
+  const config = storeConfig(id, c, s);
   if (config?.role !== 'input') return 0;
   return Math.max(0, config.capacity - stock(s, id, c) - inboundTo(s, id, c));
 }
 
-export function routeAllowed(from: IndustryId, to: IndustryId) {
-  return from !== to && !(industry(from).external && industry(to).external);
+export function routeAllowed(from: IndustryId, to: IndustryId, s: GameState) {
+  return (
+    from !== to && !(industry(from, s).external && industry(to, s).external)
+  );
 }
 
 export function nextEconomyId(s: GameState, prefix: string) {

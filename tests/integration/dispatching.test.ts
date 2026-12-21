@@ -66,7 +66,9 @@ describe('Zugfolge nach Rangordnung', () => {
   it('lässt im manuellen Stellwerk den vom Fahrdienstleiter vorgelassenen Zug zuerst ein', () => {
     const s = bothWaiting('manual');
     applyCommand(s, { type: 'givePrecedence', service: 'freight' });
-    expect(s.timetable.precedence).toBe('freight');
+    expect(s.timetable.precedence).toBe(
+      waitingTrains(s).find((t) => t.service === 'freight')!.runId,
+    );
     expect(waitingTrains(s)[0].service).toBe('freight');
     expect(validateSave(structuredClone(s))).toEqual(s);
     runUntil(

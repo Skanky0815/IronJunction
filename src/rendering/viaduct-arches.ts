@@ -86,4 +86,5 @@ export function wallArch(a: Point, b: Point, height: number, outward: number) {
     OPENING,
   );
 }
-export const VIADUCT_HALF_WIDTH = 4;
+import { VIADUCT_HALF_WIDTH } from '../levels/terrain';
+export { VIADUCT_HALF_WIDTH };

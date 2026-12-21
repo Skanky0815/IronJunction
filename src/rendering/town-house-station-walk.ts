@@ -1,24 +1,30 @@
 import { box } from './platform-primitives';
-import { TOILET_SITE } from './settlement-layout';
 import { ABORT } from './village-outbuildings';
-
-export function stationWalkShapes() {
-  const left = TOILET_SITE.x - ABORT.width / 2 - 5,
-    width = ABORT.width + 10;
+import type { Settlement, TownPaving } from '../levels/scenery';
+export function stationWalkShapes({ toilet }: Settlement, plan: TownPaving) {
+  const start = plan.toiletWalkFrom;
+  const depth =
+    toilet && start !== undefined ? toilet.y + ABORT.depth + 2.5 - start : 0;
   return [
-    box(534.5, 315.5, 0.02, 69.5, 2.5, 0.1, 0xa1a8a6, 'townPaving'),
-    box(534.5, 315.5, 0.02, 69.5, 0.14, 0.14, 0x69716e, 'townPaving'),
-    box(558, 318, 0.02, 22, 11, 0.1, 0xa1a8a6, 'townPaving'),
-    box(558, 329, 0.02, 22, 0.14, 0.14, 0x69716e, 'townPaving'),
-    box(
-      left,
-      318,
-      0.02,
-      width,
-      TOILET_SITE.y + ABORT.depth / 2 + 2.5 - 318,
-      0.1,
-      0xa1a8a6,
-      'townPaving',
+    ...(plan.walks ?? []).map(([x, y, w, d]) =>
+      box(x, y, 0.02, w, d, 0.1, 0xa1a8a6, 'townPaving'),
     ),
+    ...(plan.curbs ?? []).map(([x, y, w, d]) =>
+      box(x, y, 0.02, w, d, 0.14, 0x69716e, 'townPaving'),
+    ),
+    ...(toilet && start !== undefined && depth > 0
+      ? [
+          box(
+            toilet.x - ABORT.width / 2 - 5,
+            start,
+            0.02,
+            ABORT.width + 10,
+            depth,
+            0.1,
+            0xa1a8a6,
+            'townPaving',
+          ),
+        ]
+      : []),
   ];
 }

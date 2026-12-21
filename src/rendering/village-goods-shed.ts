@@ -1,7 +1,8 @@
+import { shedRamp } from '../levels/loading';
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
-import { GOODS_SHED_TRACK } from '../simulation/world-goods-shed';
+
 import { gableWall, longWall } from './village-goods-shed-walls';
 import type { ShedFrame } from './village-goods-shed-walls';
 import { freeRampShapes, rampStockItems } from './village-goods-ramp';
@@ -17,13 +18,13 @@ const FELT = 0x55606a;
 export const GOODS_SHED = {
   width: 24,
   depth: 8,
-  floor: 1.1,
+  floor: shedRamp.floor,
   eave: 4.6,
   rise: 1.5,
   trackRamp: 2,
   roadRamp: 1.5,
   freeRamp: 30,
-  trackGap: 1.7,
+  trackGap: shedRamp.offset,
 };
 const G = GOODS_SHED;
 const HALF = { x: G.width / 2, y: G.depth / 2 };
@@ -34,11 +35,6 @@ const FRAME: ShedFrame = {
   eave: G.eave,
 };
 
-export const GOODS_SHED_SITE = {
-  x: GOODS_SHED_TRACK.endX + 28,
-  y: GOODS_SHED_TRACK.y - G.trackGap - G.trackRamp - HALF.y,
-  angle: 0,
-};
 export const GOODS_SHED_SIGNS = [
   { text: 'GÜTERABFERTIGUNG', x: 0, side: -1 },
   { text: 'GÜTERSCHUPPEN', x: 0, side: 1 },

@@ -1,26 +1,21 @@
+import { groupBlocked } from './wagon-handover';
+import { slotRuns } from './operating-runs';
 import { freightInboundDirection, freightOrigin } from './freight-direction';
 import { tickNeighbourWagonRequests } from './neighbour-wagon-requests';
 import { recordBypass } from './freight-pw';
-import { FREIGHT_BAGGAGE } from './freight-fleet';
+import { freightVanId } from './freight-fleet';
 import { freightBaggage } from './freight-fleet';
 import { stationArrival, stationOf } from './station-arrival';
 import { compositionReason, placementReason } from './freight-ready';
 import { requestFreight } from './freight-request';
 export { requestFreight } from './freight-request';
-import { THROUGH_SERVICES } from './train-services';
+import { regularRun } from './operating-runs';
 import type { Consist, GameState } from '../shared/types';
 import { emit } from './engine-events';
 import { occupancy, COUPLER_GAP } from './track';
 import { announceTrain } from './timetable';
-import { admitted } from './dispatching';
-import { entryPrecedence } from './dispatcher';
-import {
-  launchArrival,
-  releaseTraffic,
-  entryClear,
-  entryWaitReason,
-  enterTraffic,
-} from './traffic';
+import { admitRun } from './run-entry';
+import { moveRun, type Movement } from './run-cycle';
 import {
   advanceFreight,
   completeVisit,
@@ -30,22 +25,16 @@ import {
   OUTBOUND_TRACK_BLOCKED,
   transferPortal,
 } from './freight-phases';
-import { lineArrival, lineWait } from './line-arrival';
-
 export { freightLabels } from './freight-phases';
 type Freight = NonNullable<GameState['freight']>;
 export function automaticConsist(s: GameState, c: Consist) {
   return (
     !!c.offstage ||
-    !!s.westhafenRuns?.some(
-      (r) => c.id === r.consistId || c.id === r.coachId,
-    ) ||
-    c.id === s.passenger?.consistId ||
-    c.id === s.counterPassenger?.consistId ||
-    THROUGH_SERVICES.some((id) => s[id]?.consistId === c.id) ||
+    !!regularRun(s, c.id) ||
+    slotRuns(s).some((r) => c.id === r.coachId) ||
     (!!s.freight &&
       (c.vehicleIds.includes(s.freight.locomotiveId) ||
-        c.vehicleIds.includes(FREIGHT_BAGGAGE) ||
+        c.vehicleIds.includes(freightVanId(s)) ||
         (s.freight.phase !== 'complete' &&
           s.freight.outboundConsistId === c.id)))
   );
@@ -71,18 +60,13 @@ export function configureFreight(
 export function readyReason(s: GameState, c: Consist): string | null {
   if (s.freight?.phase !== 'waiting')
     return 'Die Übergabelok muss erst ihre Wagen zustellen und umsetzen.';
-  if (
-    c.speed !== 0 ||
-    c.target !== null ||
-    s.reservations.some((r) => r.consistId === c.id)
-  )
-    return 'Zuerst anhalten und Fahrstraße auflösen.';
+  if (groupBlocked(s, c)) return 'Zuerst anhalten und Fahrstraße auflösen.';
   return (
     compositionReason(
       s,
       c,
       s.vehicles[s.freight!.locomotiveId].length +
-        freightBaggage().length +
+        freightBaggage(s).length +
         COUPLER_GAP,
     ) ?? placementReason(s, c)
   );
@@ -114,29 +98,17 @@ function returnForCollection(s: GameState, f: Freight, c: Consist) {
     freightWaiting(s, OUTBOUND_TRACK_BLOCKED);
     return false;
   }
-  const side = transferPortal(s).id;
-  const arrival = lineArrival(s, c, side, f.availableAt);
-  if (!arrival.arrived) {
-    lineWait(s, f, 'Übergabelok', arrival);
-    return false;
-  }
-  const reason = entryPrecedence(s, 'freight', side);
-  if (reason || !entryClear(s, side) || !enterTraffic(s, c, side)) {
-    freightWaiting(s, reason ?? entryWaitReason(s, side, c));
-    return false;
-  }
-  admitted(s, 'freight');
-  f.pwTurnPurpose = 'collecting';
-  freightPhase(s, 'pwArriving');
-  advanceFreight(s, f, c);
-  launchArrival(s, c, side, arrival);
-  return true;
-}
-function freightCooledDown(f: Freight, dt: number) {
-  f.cooldown = Math.max(0, f.cooldown - dt);
-  if (f.cooldown > 1e-7) return false;
-  f.cooldown = 2;
-  return true;
+  admitRun(s, c, f, {
+    service: 'freight',
+    portal: transferPortal(s).id,
+    label: 'Übergabelok',
+    begin: () => {
+      f.pwTurnPurpose = 'collecting';
+      freightPhase(s, 'pwArriving');
+      advanceFreight(s, f, c);
+    },
+  });
+  return !c.offstage;
 }
 function announceFreight(s: GameState, f: Freight, c: Consist) {
   if (c.train) return;
@@ -144,7 +116,7 @@ function announceFreight(s: GameState, f: Freight, c: Consist) {
     s,
     'freight',
     c,
-    freightInboundDirection(freightOrigin(s)),
+    freightInboundDirection(s.network, freightOrigin(s)),
     f.nextDue,
   );
 }
@@ -155,45 +127,52 @@ function enterScheduledFreight(s: GameState, f: Freight, c: Consist) {
   )
     return freightWaiting(s, 'Kein freies geeignetes Bahnhofsgleis.');
   announceFreight(s, f, c);
-  const side = transferPortal(s).id;
-  const arrival = lineArrival(s, c, side, Math.max(f.nextDue, f.availableAt));
-  if (!arrival.arrived) return lineWait(s, f, freightWho(s), arrival);
-  const reason = entryPrecedence(s, 'freight', side);
-  if (reason || !enterTraffic(s, c, side)) {
-    freightWaiting(s, reason ?? entryWaitReason(s, side, c));
-    return;
-  }
-  admitted(s, 'freight');
-  f.nextDue = s.time + f.interval;
-  freightPhase(s, 'requested');
-  advanceFreight(s, f, c);
-  launchArrival(s, c, side, arrival);
+  admitRun(s, c, f, {
+    service: 'freight',
+    portal: transferPortal(s).id,
+    label: freightWho(s),
+    begin: () => {
+      f.nextDue = s.time + f.interval;
+      freightPhase(s, 'requested');
+      advanceFreight(s, f, c);
+    },
+  });
 }
 export function tickFreight(s: GameState, dt: number) {
   tickNeighbourWagonRequests(s, dt);
   advanceFreightService(s, dt);
 }
 
-function advanceFreightService(s: GameState, dt: number) {
+export function advanceFreightService(s: GameState, dt: number) {
   const f = s.freight;
-  if (!f) return;
-  if (f.phase === 'complete') {
-    if (f.enabled && s.time >= f.nextDue && s.time >= f.availableAt)
-      retryFreight(s, f);
-    return;
-  }
-  if (!freightCooledDown(f, dt)) return;
-  const c = s.consists.find((c) => c.id === f.consistId)!;
-  if (f.phase === 'scheduled') return enterScheduledFreight(s, f, c);
-  if (c.offstage && f.phase === 'departing') return completeVisit(s, f, c);
-  if (c.offstage && !returnForCollection(s, f, c)) return;
-  const reservation = s.reservations.find((r) => r.consistId === c.id);
-  if (f.phase === 'atSignal' && f.stop && reservation?.phase === 'active')
-    freightPhase(s, 'arriving');
-  if (c.target !== null && reservation?.phase === 'active') f.waitReason = '';
-  if (f.phase === 'pwBypass') recordBypass(s, c);
-  if (!releaseTraffic(s, c)) return;
-  advanceFreight(s, f, c);
+  if (f && freightReady(s, f))
+    moveRun(s, f, dt, (c) => freightMovement(s, f, c));
+}
+export function freightReady(s: GameState, f: Freight) {
+  if (f.phase !== 'complete') return true;
+  if (f.enabled && s.time >= f.nextDue && s.time >= f.availableAt)
+    retryFreight(s, f);
+  return false;
+}
+export function freightMovement(
+  s: GameState,
+  f: Freight,
+  c: Consist,
+): Movement {
+  return {
+    enter: () => enterScheduledFreight(s, f, c),
+    offstage: () => {
+      if (f.phase === 'departing') completeVisit(s, f, c);
+      else returnForCollection(s, f, c);
+    },
+    observe: () => {
+      if (f.phase === 'pwBypass') recordBypass(s, c);
+    },
+    signal: () => {
+      if (f.stop) freightPhase(s, 'arriving');
+    },
+    proceed: () => advanceFreight(s, f, c),
+  };
 }
 
 function retryFreight(s: GameState, f: Freight) {

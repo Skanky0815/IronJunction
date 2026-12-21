@@ -66,7 +66,7 @@ function ReviewContent(p: ContentProps) {
       <LineForecast
         state={p.ctx.state}
         consist={p.consist}
-        portalId={station.portalIds[0]}
+        neighbourId={p.neighbourId}
         inbound={false}
         brakemen={p.report.brakemen}
       />

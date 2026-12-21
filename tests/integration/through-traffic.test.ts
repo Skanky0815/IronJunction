@@ -8,7 +8,6 @@ import { wagonClass } from '../../src/simulation/wagon-classes';
 import { configurePassenger } from '../../src/simulation/passenger';
 import { requestFreight } from '../../src/simulation/freight';
 import { locate, occupancy, vehiclePoses } from '../../src/simulation/track';
-import { OVERTAKING_TRACKS } from '../../src/simulation/through-routes';
 import { validateSave } from '../../src/persistence/save';
 import { signalAspect } from '../../src/simulation/signalling-aspects';
 import { runUntil } from '../helpers/scenario';
@@ -125,7 +124,7 @@ describe('Durchfahrende Züge', () => {
     configureThrough(s, 'express', true, 1800);
     runUntil(s, (s) => s.goods!.phase === 'overtaking', 40000);
     const siding = s.goods!.siding!;
-    expect(OVERTAKING_TRACKS).toContain(siding);
+    expect(s.network.stations![0].freightTrackIds).toContain(siding);
     const goods = consist(s, 'goods');
     expect(
       occupancy(s)

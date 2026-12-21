@@ -1,3 +1,4 @@
+import { startStation } from '../../src/simulation/district';
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
 import { createWorld } from '../../src/simulation/world';
@@ -69,4 +70,51 @@ describe('Disposition getrennt von Zugauftrag und Sicherung', () => {
     runUntil(s, (s) => s.express!.phase === 'boarding', 20000);
     expect(locate(s.network, d.path, d.head).edgeId).toBe('g0');
   });
+});
+
+it('hält die Ausfahrt eines bereits sichtbaren Durchgangszugs für ihn frei', () => {
+  const s = createWorld();
+  parkShunterInShed(s);
+  applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
+  configureThrough(s, 'rapid', true, 7200);
+  dueNow(s, 'rapid');
+  runUntil(s, (state) => state.rapid!.phase === 'passing');
+  configurePassenger(s, true, 3600);
+  const p = s.passenger!;
+  p.direction = s.rapid!.direction === 'westbound' ? 'eastbound' : 'westbound';
+  const portal = serviceEntry(
+    s.network,
+    'passenger',
+    p.direction === 'eastbound' ? 'east' : 'west',
+  );
+  const c = consist(s, p.consistId);
+  Object.assign(c, offstageAt(portal, consistLength(s, c)));
+  dueNow(s, 'passenger');
+  expect(departureReason(s, c, portal.id)).toContain('Durchfahrt');
+  runUntil(
+    s,
+    (state) =>
+      state.rapid!.completedVisits === 1 &&
+      state.passenger!.completedVisits === 1,
+    110000,
+  );
+});
+
+it('prüft das Zielgleis der Trasse unabhängig von der parallelen Hauptstrecke', () => {
+  const s = startStation('westhafen');
+  const runs = s.scheduledRuns!;
+  const branch = runs.find((r) => r.service === 'passenger' && !r.counter)!;
+  const main = runs.find((r) => r.service === 'express')!;
+  const parked = consist(s, 'offene');
+  const original = parked.path;
+  const originalHead = parked.head;
+  parked.path = [{ edgeId: branch.track, direction: 1 }];
+  parked.head = s.network.edges[branch.track].geometry.length - 1;
+  const reason = () =>
+    departureReason(s, consist(s, branch.consistId), branch.entry);
+  expect(reason()).toContain(s.network.edges[branch.track].name);
+  expect(departureReason(s, consist(s, main.consistId), main.entry)).toBeNull();
+  parked.path = original;
+  parked.head = originalHead;
+  expect(reason()).toBeNull();
 });

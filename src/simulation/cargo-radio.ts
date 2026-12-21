@@ -1,9 +1,11 @@
+import { siteCharacter } from './level-voices';
+import { localDelivery } from './level-freight';
 import type { CargoOrder, GameState } from '../shared/types';
 import type { Commodity } from '../shared/economy-types';
-import { industry, siteIndustry, siteLabel } from './industries';
+import { isQuarry, industry, siteIndustry, siteLabel } from './industries';
 import { radio } from './radio';
 import type { VoiceLine } from '../shared/voice-lines';
-import { siteCharacter, speakerLabel } from '../shared/characters';
+import { speakerLabel } from '../shared/characters';
 
 const GOODS: Record<Commodity, [string, boolean]> = {
   Kartoffeln: ['die Kartoffeln', true],
@@ -34,7 +36,7 @@ function cargoMessage(s: GameState, orders: CargoOrder[]) {
     ? `Wagen ${s.vehicles[o.vehicleId].number}`
     : `${orders.length} Wagen`;
   return o.operation === 'load'
-    ? `${wagons} beladen, ${one ? 'ist' : 'sind'} bereit für die Übergabe nach ${industry(o.to).name}.`
+    ? `${wagons} beladen, ${one ? 'ist' : 'sind'} bereit für die Übergabe nach ${industry(o.to, s).name}.`
     : `${wagons} entladen, ${one ? 'ist' : 'sind'} leer und frei.`;
 }
 
@@ -49,22 +51,22 @@ function cargoLine(s: GameState, orders: CargoOrder[]): VoiceLine {
     vars: {
       wagons,
       count: String(orders.length),
-      to: o.operation === 'load' ? industry(o.to).name : '',
+      to: o.operation === 'load' ? industry(o.to, s).name : '',
       goods: GOODS[o.commodity][0],
       goodsMany: GOODS[o.commodity][1] ? '1' : '0',
     },
   };
 }
 
-export function cargoCall(o: CargoOrder, line: VoiceLine) {
-  const speaker = siteCharacter(o.site);
+export function cargoCall(s: GameState, o: CargoOrder, line: VoiceLine) {
+  const speaker = siteCharacter(s, o.site);
   return {
     role: 'industry' as const,
-    from: speakerLabel(speaker, siteLabel(o.site)),
+    from: speakerLabel(speaker, siteLabel(o.site, s)),
     ...(speaker ? { speaker } : {}),
     targets: [
       { kind: 'vehicle' as const, id: o.vehicleId },
-      { kind: 'industry' as const, id: siteIndustry(o.site).id },
+      { kind: 'industry' as const, id: siteIndustry(o.site, s).id },
     ],
     line,
   };
@@ -72,31 +74,32 @@ export function cargoCall(o: CargoOrder, line: VoiceLine) {
 
 export function reportLoadingStart(s: GameState, o: CargoOrder) {
   const line = cargoLine(s, [o]);
-  const call = cargoCall(o, { ...line, id: 'cargo-loading' });
+  const call = cargoCall(s, o, { ...line, id: 'cargo-loading' });
   radio(
     s,
     call,
-    `${siteLabel(o.site)} · ${line.vars.wagons} wird mit ${o.commodity} beladen.`,
+    `${siteLabel(o.site, s)} · ${line.vars.wagons} wird mit ${o.commodity} beladen.`,
   );
 }
 
 export function reportQuarryStart(s: GameState, o: CargoOrder) {
-  const call = cargoCall(o, { id: 'quarry-loading', vars: {} });
-  radio(s, call, 'Schotterwerk beginnt mit der Beladung.');
+  const site = siteIndustry(o.site, s).name;
+  const call = cargoCall(s, o, { id: 'quarry-loading', vars: { site } });
+  radio(s, call, `${site} beginnt mit der Beladung.`);
 }
 
 export function reportCargoJob(s: GameState, orders: CargoOrder[]) {
   if (!orders.length) return;
-  const call = cargoCall(orders[0], cargoLine(s, orders));
+  const call = cargoCall(s, orders[0], cargoLine(s, orders));
   radio(s, call, cargoMessage(s, orders), 'success');
 }
 
 export function reportCargo(s: GameState, finished: CargoOrder[]) {
   const reported: CargoOrder[] = [];
   for (const o of finished) {
-    if (o.site === 'mine' || reported.some((r) => sameJob(r, o))) continue;
+    if (isQuarry(s, o.site) || reported.some((r) => sameJob(r, o))) continue;
     const job = (
-      o.operation === 'unload' || o.to === 'g4' ? finished : s.orders
+      o.operation === 'unload' || localDelivery(s, o.to) ? finished : s.orders
     ).filter((x) => sameJob(x, o));
     if (o.operation === 'load' && job.some((x) => x.phase === 'working'))
       continue;
@@ -108,26 +111,26 @@ export function reportCargo(s: GameState, finished: CargoOrder[]) {
   }
 }
 
-function unloadingCall(orders: CargoOrder[]) {
+function unloadingCall(s: GameState, orders: CargoOrder[]) {
   const [o] = orders;
-  return cargoCall(o, {
+  return cargoCall(s, o, {
     id: 'cargo-unloading',
-    vars: { site: siteIndustry(o.site).name, count: String(orders.length) },
+    vars: { site: siteIndustry(o.site, s).name, count: String(orders.length) },
   });
 }
 
 export function reportUnloadStart(s: GameState, started: CargoOrder[]) {
-  const sites = [...new Set(started.map((o) => siteIndustry(o.site).id))];
+  const sites = [...new Set(started.map((o) => siteIndustry(o.site, s).id))];
   for (const id of sites) {
-    const orders = started.filter((o) => siteIndustry(o.site).id === id);
+    const orders = started.filter((o) => siteIndustry(o.site, s).id === id);
     const wagons =
       orders.length === 1
         ? `Wagen ${s.vehicles[orders[0].vehicleId].number}`
         : `${orders.length} Wagen`;
     radio(
       s,
-      unloadingCall(orders),
-      `${industry(id).name}: Entladung von ${wagons} beginnt.`,
+      unloadingCall(s, orders),
+      `${industry(id, s).name}: Entladung von ${wagons} beginnt.`,
     );
   }
 }

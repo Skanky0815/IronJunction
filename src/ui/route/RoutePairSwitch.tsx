@@ -1,3 +1,4 @@
+import { viaLabel } from '../../shared/level-interlocking';
 import type { Command, GameState } from '../../shared/types';
 import type { RouteOption } from '../../simulation/detected-routes';
 import type { RoutePair } from './route-pairs';
@@ -177,8 +178,10 @@ export function RoutePairSwitch(props: Props) {
       >
         <SwitchHandle props={props} forward={forward} backward={backward} />
         <RoutePairPlate {...plate} />
-        {props.pair.forward.path.some((leg) => leg.edgeId === 'ekwSlip') && (
-          <em className="route-switch-via">über EKW</em>
+        {viaLabel(plate.network, props.pair.forward.path) && (
+          <em className="route-switch-via">
+            über {viaLabel(plate.network, props.pair.forward.path)}
+          </em>
         )}
       </div>
     </div>

@@ -20,15 +20,27 @@ export function trainMainForGround(network: Network, signal: Signal) {
     : undefined;
 }
 
+export function distantMain(network: Network, signal: Signal) {
+  if (signal.kind !== 'distant') return undefined;
+  return network.signals.find(
+    (main) => main.kind === 'semaphore' && main.id === signal.distantFor,
+  );
+}
+
+export function controlsGroup(main: Signal, signal: Signal) {
+  return (
+    signal.kind === 'ground' &&
+    !signal.trainControlledBy &&
+    main.kind === 'semaphore' &&
+    main.interlockingId === signal.interlockingId &&
+    main.position.direction === signal.position.direction &&
+    !!main.groupEdges?.includes(signal.position.edgeId)
+  );
+}
+
 export function groupMainForGround(network: Network, signal: Signal) {
   if (signal.kind !== 'ground' || signal.trainControlledBy) return undefined;
-  return network.signals.find(
-    (main) =>
-      main.kind === 'semaphore' &&
-      main.interlockingId === signal.interlockingId &&
-      main.position.direction === signal.position.direction &&
-      !!main.groupEdges?.includes(signal.position.edgeId),
-  );
+  return network.signals.find((main) => controlsGroup(main, signal));
 }
 
 export function slotMain(network: Network, signal: Signal) {
@@ -72,9 +84,7 @@ function stationOf(network: Network, signal: Signal): SignalStation {
 function stationHead(network: Network, signal: Signal) {
   if (signal.kind === 'semaphore') return true;
   if (signal.kind === 'ground') return !slotMain(network, signal);
-  return !network.signals.some(
-    (sig) => sig.id === signal.distantFor && sig.kind === 'semaphore',
-  );
+  return !distantMain(network, signal);
 }
 
 export function signalStations(

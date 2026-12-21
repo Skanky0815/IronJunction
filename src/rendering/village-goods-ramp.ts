@@ -183,8 +183,8 @@ export function rampStockItems(r: RampSpan): Shape[][] {
 
 export type RampLevels = { freight: number; potatoes: number; grain: number };
 
-export function kleinwaldeRampStock(r: RampSpan, levels: RampLevels): Shape[] {
-  const spots = cells();
+export function freeRampStock(r: RampSpan, levels: RampLevels): Shape[] {
+  const spots = cells().filter(({ x }) => x <= r.length - 0.8);
   const section = spots.length / 3;
   const freight = shownShare(spots.slice(0, section), levels.freight);
   const potatoes = shownShare(
@@ -218,3 +218,5 @@ export function freeRampShapes(r: RampSpan): Shape[] {
     ...approach(r),
   ];
 }
+
+export { freeRampStock as kleinwaldeRampStock };

@@ -1,15 +1,12 @@
+import { forwarded } from './level-freight';
 import type {
-  CargoOrder,
   Commodity,
   GameState,
   NeighbourWagonPlacement,
   TransferTrip,
 } from '../shared/types';
-import {
-  deliverToNeighbour,
-  deliveryWait,
-  syncCargoVehicle,
-} from './economy-wagons';
+import { deliveryWait } from './economy-wagons';
+import { handOverLoads, clearDeliveredOrder } from './wagon-handover';
 import { updateTransports } from './economy-transport';
 import { yardRouteFree } from './neighbour-yard-routes';
 import { freightYardTrack, usesReceivingTrack } from './neighbour-yard';
@@ -103,12 +100,6 @@ function finishYardMoves(s: GameState) {
   }
 }
 
-function finishParkedDelivery(s: GameState, order: CargoOrder) {
-  deliverToNeighbour(s, order);
-  s.orders = s.orders.filter((candidate) => candidate !== order);
-  syncCargoVehicle(s.vehicles[order.vehicleId], null);
-}
-
 export function tickNeighbourDelivery(s: GameState) {
   finishYardMoves(s);
   let delivered = false;
@@ -119,20 +110,17 @@ export function tickNeighbourDelivery(s: GameState) {
         o.phase === 'ready' &&
         o.operation === 'load',
     );
-    if (
-      !order ||
-      (order.to !== wagon.neighbourId &&
-        !(wagon.neighbourId === 'lindenau' && order.to === 'westhafen'))
-    )
-      continue;
-    if (deliveryWait(s, wagon.neighbourId, [order])) continue;
+    if (!order || !forwarded(s, wagon.neighbourId, order.to)) continue;
+
     const track = loadingTrack(wagon.neighbourId, order.commodity);
     if (wagon.move) continue;
     if (track && wagon.track !== track.id) {
-      moveWagonToTrack(s, wagon, track.id);
+      if (!deliveryWait(s, wagon.neighbourId, [order]))
+        moveWagonToTrack(s, wagon, track.id);
       continue;
     }
-    finishParkedDelivery(s, order);
+    if (handOverLoads(s, wagon.neighbourId, [order])) continue;
+    clearDeliveredOrder(s, order);
     delivered = true;
   }
   if (delivered) updateTransports(s);

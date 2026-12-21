@@ -6,11 +6,16 @@ const steel = 0x434b47;
 const beam = (a: ReturnType<typeof point>, b: ReturnType<typeof point>) =>
   tube(a, b, 0.105, steel, 'iron');
 
-function heap() {
+export function coalHeap(share = 1) {
+  if (share <= 0) return [];
   const top = (u: number, v: number) => {
     const ridge = Math.sin(Math.PI * u) * Math.sin(Math.PI * v);
     const crest = 1 - Math.pow(1 - ridge, 1.65);
-    return point(-16.9 + 33.8 * u, -16.9 + 12.8 * v, 1.36 + 3.8 * crest);
+    return point(
+      -16.9 + 33.8 * u,
+      -16.9 + 12.8 * v,
+      0.18 + (1.18 + 3.8 * crest) * share,
+    );
   };
   return rectangularHeap(COAL, 4.8, 1.9, top, 0.18);
 }
@@ -29,7 +34,6 @@ function stockade() {
     for (let x = -15; x <= 15; x += 3)
       shapes.push(box(x - 0.13, y - 0.16, 0, 0.26, 0.32, 2.1, steel, 'iron'));
   }
-  shapes.push(...heap());
   return shapes;
 }
 
@@ -81,9 +85,10 @@ function hopper(y: number) {
   return shapes;
 }
 
-export function coalLoading(): Part[] {
+export function coalLoading(share = 1): Part[] {
   const shapes: Part['shapes'] = [
     ...stockade(),
+    ...coalHeap(share),
     ...bridge(-2),
     ...bridge(2),
     ...hopper(0),

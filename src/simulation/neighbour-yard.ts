@@ -140,13 +140,9 @@ function separateSetOut(
   receiving: string,
   length: number,
 ) {
-  const candidates =
-    trip.neighbourId === 'lindenau'
-      ? [
-          ...layout.filter((g) => g.id === 'L4'),
-          ...layout.filter((g) => g.id !== 'L4'),
-        ]
-      : layout;
+  const candidates = [...layout].sort(
+    (a, b) => Number(!!b.preferredSetOut) - Number(!!a.preferredSetOut),
+  );
   return candidates.find(
     (g) =>
       g.id !== receiving &&

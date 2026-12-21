@@ -27,7 +27,7 @@ export function seedOmkPreviewCargo(
     o.remaining = 0;
     o.phase = 'ready';
   }
-  syncCargoVehicle(v, o);
+  syncCargoVehicle(v, o, s);
   if (commodity === 'Kohle') chargeCoalPurchase(s, o);
 }
 function previewTransport(

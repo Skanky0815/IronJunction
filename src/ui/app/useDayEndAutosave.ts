@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { AppCtx } from './derive';
 import { saveGame } from '../../persistence/save';
-import { requestedTestLevel } from '../../test-levels/requested';
+import { developmentLevel, tutorialActive } from '../../test-levels/requested';
 import { SERVICE_START, dayOf, timeOfDay } from '../../simulation/service-day';
 
 const JUMP = 3600;
@@ -25,9 +25,9 @@ export function useDayEndAutosave(ctx: AppCtx) {
     last.current = time;
     if (!isDayStartJump(before, time)) return;
     if (typeof indexedDB === 'undefined') return;
-    if (requestedTestLevel() && !ctx.state.district) return;
+    if (developmentLevel() || tutorialActive()) return;
     const snapshot =
-      ctx.state.district && ctx.checkpoint
+      ctx.state.levelId && ctx.checkpoint
         ? ctx.checkpoint()
         : Promise.resolve(ctx.state);
     snapshot

@@ -1,3 +1,4 @@
+import { hasShuntLimit } from '../../simulation/operating-track-spans';
 import type { GameState, ShuntStep } from '../../shared/types';
 import type { MapPick, PointerAction } from '../../rendering/world-view-types';
 import { pickStep } from './shunting-options';
@@ -33,14 +34,14 @@ function detail(state: GameState, step: ShuntStep) {
   return { detail: `${step.label} · über ${zone?.markerId} mit Freigabe` };
 }
 
-function title(step: ShuntStep) {
+function title(step: ShuntStep, state: GameState) {
   return step.kind === 'load' || step.kind === 'unload'
-    ? cargoActionTitle(step.kind, step.site)
+    ? cargoActionTitle(step.kind, step.site, state.network)
     : TITLES[step.kind];
 }
 
 export function stepAction(state: GameState, step: ShuntStep): PointerAction {
-  return { kind: step.kind, title: title(step), ...detail(state, step) };
+  return { kind: step.kind, title: title(step, state), ...detail(state, step) };
 }
 
 export function pickAction(
@@ -69,10 +70,9 @@ export function withCargoHint(
     return {
       kind: 'pullOut',
       title: 'Ins Ausziehgleis fahren',
-      detail:
-        step.edgeId === 'line'
-          ? 'Rangierhalt Ra 10 beachten.'
-          : 'Vor dem Prellbock halten.',
+      detail: hasShuntLimit(state.network, step.edgeId)
+        ? 'Rangierhalt Ra 10 beachten.'
+        : 'Vor dem Prellbock halten.',
     };
   const hint =
     cargoHint(state, loco, draft, step.edgeId) ??

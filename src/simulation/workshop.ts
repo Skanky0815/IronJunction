@@ -1,10 +1,11 @@
+import { SHED_STAND_TRACKS, workshopPlaces } from './level-depot';
 import type { Consist, GameState } from '../shared/types';
 import { applyCommand } from './engine';
 import { driverCall, radio, voiced } from './radio';
 import { emit } from './engine-events';
 import { canService, inDepot } from './service';
 
-export const WORKSHOP_PLACES = 2;
+export const WORKSHOP_PLACES = SHED_STAND_TRACKS.length;
 
 function consistOf(s: GameState, vehicleId: string) {
   return s.consists.find((c) => c.vehicleIds.includes(vehicleId));
@@ -39,7 +40,7 @@ export function workshopPlace(s: GameState, vehicleId: string) {
 
 export function waitForWorkshop(s: GameState, c: Consist) {
   const id = c.vehicleIds[0];
-  if (workshopInUse(s) < WORKSHOP_PLACES && !ahead(s, id).length) {
+  if (workshopInUse(s) < workshopPlaces(s) && !ahead(s, id).length) {
     s.workshop.queue = s.workshop.queue.filter((x) => x !== id);
     return false;
   }
@@ -68,7 +69,7 @@ function startWaitingRepair(s: GameState, next: Consist) {
 export function tickWorkshop(s: GameState, released?: Consist) {
   const queue = s.workshop.queue.filter((id) => atWorkshop(s, id));
   s.workshop.queue = queue;
-  if (workshopInUse(s) >= WORKSHOP_PLACES) return;
+  if (workshopInUse(s) >= workshopPlaces(s)) return;
   const next = queue
     .map((id) => consistOf(s, id)!)
     .find((c) => !canService(s, c, 'repair'));
@@ -76,7 +77,7 @@ export function tickWorkshop(s: GameState, released?: Consist) {
   if (
     released &&
     !s.workshop.queue.length &&
-    workshopInUse(s) < WORKSHOP_PLACES
+    workshopInUse(s) < workshopPlaces(s)
   )
     radio(
       s,

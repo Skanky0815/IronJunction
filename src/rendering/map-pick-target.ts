@@ -34,7 +34,8 @@ export function mapPickAt(
   scale: number,
 ): MapPick | null {
   const { network } = state;
-  if (sandHit(network, p, scale)) return { kind: 'sand', craneId: 'sand' };
+  const sand = sandHit(network, p, scale);
+  if (sand) return { kind: 'sand', craneId: sand.id };
   const crane = hasWaterCrane(network) && craneHit(state, p, scale);
   if (crane) return { kind: 'waterCrane', craneId: crane.id };
   const coaling = hasCoaling(network) && coalingHit(network, p);

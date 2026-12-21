@@ -5,6 +5,7 @@ import { FOLLOW_ANCHOR } from './camera-follow';
 import { groundSquash, setViewAngle } from './modular/assembly';
 import { renderVehiclePoses as vehiclePoses } from './render-vehicle-poses';
 import type { Camera } from './world-view-camera';
+import type { Network } from '../shared/types';
 import type { CameraView, WorldContext } from './world-view-types';
 
 export const ROTATION_STEP = Math.PI / 4;
@@ -15,11 +16,20 @@ const MIN_ELEVATION = Math.PI / 15,
 export const clampElevation = (e: number) =>
   Math.min(MAX_ELEVATION, Math.max(MIN_ELEVATION, e));
 const DURATION = 320;
-const memory: { view: CameraView | null; follow: string | null } = {
+const memory: {
+  station?: string;
+  view: CameraView | null;
+  follow: string | null;
+} = {
   view: null,
   follow: null,
 };
-export const rememberedCamera = () => memory;
+export function rememberedCamera(network?: Network) {
+  const station = network?.stations?.[0]?.id;
+  if (network && memory.station !== station)
+    return { view: null, follow: null };
+  return memory;
+}
 const normalized = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 function followed(ctx: WorldContext, camera: Camera) {
@@ -63,6 +73,7 @@ export function turnView(
 export function commitRotation(ctx: WorldContext, camera: Camera) {
   camera.view.rotation = normalized(camera.view.rotation);
   camera.apply();
+  memory.station = ctx.network.stations?.[0]?.id;
   memory.view = { ...camera.view };
   memory.follow = camera.follow.id;
   const { rotation, elevation } = camera.view;

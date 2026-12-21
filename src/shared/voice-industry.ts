@@ -25,6 +25,9 @@ const one = (v: Vars) => v.count === '1';
 const is = (v: Vars, d: Dialect) =>
   one(v) ? (d === 'standard' ? 'ist' : 'is') : 'sind';
 const can = (v: Vars) => (one(v) ? 'kann' : 'könn');
+const singleWagon = (v: Vars) => Number(v.empty) + Number(v.loaded) === 1;
+const shiftPlace = (v: Vars) =>
+  `${v.site ? 'Hier ' + v.site + '. Bei uns' : 'Hier'} ${singleWagon(v) ? 'steht' : 'stehen'}`;
 const morning = (v: Vars) => Number(v.hour) < 11;
 const goods = (v: Vars, capital = true) =>
   capital ? v.goods.charAt(0).toUpperCase() + v.goods.slice(1) : v.goods;
@@ -35,23 +38,29 @@ export const INDUSTRY_LINES: LineTable = {
   'shift-start': {
     'willi-boettcher': {
       standard: (v) =>
-        `${morning(v) ? 'Guten Morgen' : 'Guten Tag'}. Am Sägewerk stehen noch ${stock(v, 'standard')} aus der letzten Schicht. Die können weg, sobald du Zeit hast.`,
+        `${morning(v) ? 'Guten Morgen' : 'Guten Tag'}. ${shiftPlace(v)} noch ${stock(v, 'standard')} aus der letzten Schicht. ${singleWagon(v) ? 'Der kann' : 'Die können'} weg, sobald du Zeit hast.`,
       falkenried: (v) =>
-        `${morning(v) ? 'Morjen' : 'Tach'}! Am Sägewerk stehen noch ${stock(v, 'falkenried')} von der letzten Schicht. Wenn de Luft hast, hol se ab.`,
+        `${morning(v) ? 'Morjen' : 'Tach'}! ${shiftPlace(v)} noch ${stock(v, 'falkenried')} von der letzten Schicht. Wenn de Luft hast, hol ${singleWagon(v) ? 'ihn' : 'se'} ab.`,
     },
     '*': {
       standard: (v) =>
-        `Am Sägewerk stehen ${stock(v, 'standard')} zur Abholung bereit.`,
+        `${shiftPlace(v)} ${stock(v, 'standard')} zur Abholung bereit.`,
       falkenried: (v) =>
-        `Am Sägewerk stehen ${stock(v, 'falkenried')} zur Abholung bereit.`,
+        `${shiftPlace(v)} ${stock(v, 'falkenried')} zur Abholung bereit.`,
     },
   },
   'quarry-loading': {
     'emil-kroll': {
-      standard: () =>
-        'Hier Emil vom Schotterwerk. Wir fangen jetzt mit dem Beladen an.',
-      falkenried: () =>
-        'Hier Emil vom Schotterwerk. Der Schotter läuft, wir legen los!',
+      standard: (v) =>
+        `Hier Emil${v.site ? ' vom ' + v.site : ''}. Wir fangen jetzt mit dem Beladen an.`,
+      falkenried: (v) =>
+        `Hier Emil${v.site ? ' vom ' + v.site : ''}. Der Schotter läuft, wir legen los!`,
+    },
+    '*': {
+      standard: (v) =>
+        `${v.site || 'Wir'} ${v.site ? 'beginnt' : 'beginnen'} mit der Beladung.`,
+      falkenried: (v) =>
+        `${v.site ? 'Hier ' + v.site + '. ' : ''}Wir legen mit dem Beladen los!`,
     },
   },
   'cargo-loading': {
@@ -202,10 +211,10 @@ export const INDUSTRY_LINES: LineTable = {
   },
   'cargo-unloading': {
     'minna-seidel': {
-      standard: () =>
-        'Minna vom Ladehof. Die Kolonne ist an G4 und fängt mit dem Entladen an.',
-      falkenried: () =>
-        'Minna vom Ladehof. Die Kolonne is an G4 und fängt mit dem Abladen an.',
+      standard: (v) =>
+        `Hier Minna${v.site ? ', ' + v.site : ''}. Die Kolonne fängt mit dem Entladen an.`,
+      falkenried: (v) =>
+        `Hier Minna${v.site ? ', ' + v.site : ''}. Die Kolonne fängt mit dem Abladen an.`,
     },
     'fritz-kroll': {
       standard: () =>
@@ -220,10 +229,10 @@ export const INDUSTRY_LINES: LineTable = {
         'Ida von der Rampe. Die Zettel stimmen. Jetzt wird abjeladen!',
     },
     'willi-boettcher': {
-      standard: () =>
-        'Hier Willi vom Sägewerk. Wir fangen jetzt mit dem Abladen an.',
-      falkenried: () =>
-        'Hier Willi vom Sägewerk. Wir fang jetzt mit dem Abladen an.',
+      standard: (v) =>
+        `Hier Willi${v.site ? ' vom ' + v.site : ''}. Wir fangen jetzt mit dem Abladen an.`,
+      falkenried: (v) =>
+        `Hier Willi${v.site ? ' vom ' + v.site : ''}. Wir fang jetzt mit dem Abladen an.`,
     },
     'paul-ebert': {
       standard: () =>

@@ -7,7 +7,7 @@ import { siteIndustry } from '../../src/simulation/industries';
 
 function finishOrder(s: GameState, o: CargoOrder) {
   const v = s.vehicles[o.vehicleId];
-  const store = storeState(s, siteIndustry(o.site).id, o.commodity)!;
+  const store = storeState(s, siteIndustry(o.site, s).id, o.commodity)!;
   const t = s.economy.transports.find((x) => x.id === o.transportId);
   const target = o.operation === 'load' ? o.amount : 0;
   const delta = target - v.load;
@@ -17,7 +17,7 @@ function finishOrder(s: GameState, o: CargoOrder) {
   if (t && delta < 0) t.delivered -= delta;
   o.phase = 'ready';
   o.remaining = 0;
-  syncCargoVehicle(v, o);
+  syncCargoVehicle(v, o, s);
 }
 
 export function finishOrders(s: GameState, vehicleIds: string[]) {

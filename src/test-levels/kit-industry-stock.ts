@@ -10,7 +10,7 @@ const EDGES = {
 
 export function industryStock(id: 'mine' | 'goodsShed', share: number) {
   const s = createWorld();
-  for (const x of industry(id).stores)
+  for (const x of industry(id, s).stores)
     storeState(s, id, x.commodity)!.amount = x.capacity * share;
   s.consists = s.consists.filter((c) =>
     c.vehicleIds.every((v) => s.vehicles[v].kind === 'locomotive'),

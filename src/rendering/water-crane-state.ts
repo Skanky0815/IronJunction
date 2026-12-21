@@ -1,22 +1,17 @@
 import { RAIL_LEVEL } from './track-style';
-import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
 import { nearestWaterAnchor } from './vehicle-service-anchors';
 import type { GameState, Point } from '../shared/types';
-import { waterCraneSites } from '../simulation/water-cranes';
+import {
+  waterCraneSites,
+  connectedWaterCrane,
+  type WaterCraneSite,
+} from '../simulation/water-cranes';
 import { vehiclePoses } from '../simulation/track';
 import { SERVICE_DURATION, WATER_CRANE_TIMING } from '../simulation/service';
 import { point } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
-import { CRANE_REACH } from './water-crane-model';
 
-export type CraneSite = {
-  id: 'platform' | 'depot';
-  edgeId: string;
-  secondEdgeId?: string;
-  reach?: number;
-  ground: Point;
-  restAngle: number;
-};
+export type CraneSite = WaterCraneSite;
 export type CraneSwingDirection = 'auto' | 'left' | 'right';
 export type CraneFrame = {
   trackAngle?: number;
@@ -82,39 +77,28 @@ export function craneLanternAspect(
 }
 
 function fillingTarget(s: GameState, site: CraneSite) {
-  const poses = vehiclePoses(s);
   for (const c of s.consists) {
     if (c.offstage || c.service?.kind !== 'water' || c.speed !== 0) continue;
-    const id = c.vehicleIds.find((id) => s.vehicles[id].kind === 'locomotive');
-    const pose = poses.find((p) => p.id === id);
-    if (
-      !id ||
-      !pose ||
-      (pose.edgeId !== site.edgeId && pose.edgeId !== site.secondEdgeId)
-    )
+    const id = c.vehicleIds[0],
+      connection = connectedWaterCrane(s, id);
+    if (!connection) {
+      const pose = vehiclePoses(s).find((p) => p.id === id && !p.offstage);
+      if (
+        pose &&
+        (pose.edgeId === site.edgeId || pose.edgeId === site.secondEdgeId)
+      )
+        return 'unreachable';
       continue;
-    const parts = Object.fromEntries(
-      vehiclePartPoses(s, id).map((p) => [p.partId, p]),
-    );
-    const anchor = nearestWaterAnchor(
-      s.vehicles[id].model,
-      pose,
-      site.ground,
-      parts,
-    );
-    if (!anchor) continue;
+    }
+    if (connection.site.id !== site.id) continue;
+    const { x, y, z } = connection.target;
     return {
       remaining: c.service.remaining,
-      target: point(
-        anchor.position.x - site.ground.x,
-        anchor.position.y - site.ground.y,
-        anchor.position.z + RAIL_LEVEL,
-      ),
+      target: point(x, y, z + RAIL_LEVEL),
     };
   }
   return null;
 }
-
 export function t3WaterTarget(
   pose: Pick<ReturnType<typeof vehiclePoses>[number], 'x' | 'y' | 'angle'>,
   ground: Point,
@@ -139,9 +123,7 @@ export function craneFrame(s: GameState, site: CraneSite): CraneFrame {
     water: false,
   };
   if (!active) return rest;
-  const radius = Math.hypot(active.target.x, active.target.y);
-  if (Math.abs(radius - (site.reach ?? CRANE_REACH)) > 0.6 + 1e-6)
-    return { ...rest, phase: 'unreachable' };
+  if (active === 'unreachable') return { ...rest, phase: 'unreachable' };
   return {
     ...craneTimeline(active.remaining, site.restAngle, active.target),
     trackAngle: site.restAngle,

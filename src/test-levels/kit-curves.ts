@@ -21,11 +21,9 @@ export const curveTrack = () => curvedSiding(CURVE_RUN, SWEEP);
 export function personnelCurveState(wagon: 'c3' | 'pw3') {
   const fleet = falkenriedFleet();
   const s = levelState(curveTrack(), fleetVehicles(fleet, CURVE_CREW), []);
-  const guest = visitingFleet(
-    [{ classKey: 'omk', brakeCab: false }],
-    1,
-    s.seed,
-  )['zug-wagen-1'];
+  const guest = visitingFleet(s, [{ classKey: 'omk', brakeCab: false }], 1)[
+    'zug-wagen-1'
+  ];
   s.vehicles[guest.id] = guest;
   const model = wagonClasses.find((c) => c.key === wagon)!.model;
   const bought = delivered(s, ['Sml (Ru) · Rungenwagen', model]);

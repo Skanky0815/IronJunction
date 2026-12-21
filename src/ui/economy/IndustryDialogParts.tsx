@@ -1,17 +1,19 @@
 import { useId } from 'react';
 import type { ReactNode } from 'react';
 import { Crosshair } from 'lucide-react';
-import type { IndustryId } from '../../shared/types';
+import type { GameState, IndustryId } from '../../shared/types';
 import { industry } from '../../simulation/industries';
 
 export function IndustryTitle({
+  state,
   id,
   onFocus,
 }: {
+  state: GameState;
   id: IndustryId;
   onFocus?: () => void;
 }) {
-  const name = industry(id).name;
+  const name = industry(id, state).name;
   return (
     <span className="industry-title">
       {name}

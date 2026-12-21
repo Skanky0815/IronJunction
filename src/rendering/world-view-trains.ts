@@ -112,7 +112,12 @@ export function drawVehicleNumbers(
       if (pose.offstage || !vehicle) continue;
       const destination = frame.s.transfers.wagonDestinations[pose.id];
       const station = destination ? NEIGHBOURS[destination]?.name : undefined;
-      const label = vehicleNumberLabel(vehicle, orders.get(pose.id), station);
+      const label = vehicleNumberLabel(
+        frame.s,
+        vehicle,
+        orders.get(pose.id),
+        station,
+      );
       const plate = pool.take(`vehicle:${pose.id}`, label, () =>
         trainPlate(label, 9),
       );

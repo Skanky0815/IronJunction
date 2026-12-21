@@ -25,7 +25,7 @@ function returnWagons(s: GameState, trip: TransferTrip, c: Consist) {
   });
   const need = trip.draft?.need;
   if (!need) return retained;
-  if (!neighbourWait(trip.neighbourId, s.time)) providePickupWagons(s, trip);
+  if (!neighbourWait(trip.neighbourId, s.time, s)) providePickupWagons(s, trip);
   const required = wagonsForNeed(s, trip, need);
   if (required.length < need.count) return null;
   return [...retained, ...required.filter((id) => !retained.includes(id))];
@@ -71,7 +71,8 @@ function offerReturn(
 ) {
   const fleet = [trip.locomotiveId, ...ids].map((id) => s.vehicles[id]);
   const brakemen =
-    manBrakesUpTo(fleet, transferBrakeRule(s, trip.neighbourId)) ?? [];
+    manBrakesUpTo(fleet, transferBrakeRule(s, trip.neighbourId, 'inbound')) ??
+    [];
   const report = returnFormation(s, trip, ids, brakemen);
   if (report.violations.length)
     return waiting(

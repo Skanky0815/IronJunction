@@ -1,3 +1,5 @@
+import { networkLevel } from '../levels/catalog';
+import type { TelegraphRun } from '../levels/scenery';
 import type { Network, Point } from '../shared/types';
 import { sample } from '../simulation/geometry';
 import { point } from './modular/assembly';
@@ -12,18 +14,13 @@ export const TELEGRAPH = {
   insulators: [-0.65, -0.25, 0.25, 0.65],
   sag: 0.35,
 };
-const RUNS: { edge: string; from: number; trim: number }[] = [
-  { edge: 'lead', from: 150, trim: 25 },
-  { edge: 'east', from: 60, trim: 0 },
-  { edge: 'approachEast', from: 0, trim: 25 },
-];
 const POLE = 0x5b4632;
 const PORCELAIN = 0xe8e4d8;
 const WIRE = 0x2a2a28;
 
 export type TelegraphPole = Point & { angle: number };
 
-function runPoles(n: Network, run: (typeof RUNS)[number]): TelegraphPole[] {
+function runPoles(n: Network, run: TelegraphRun): TelegraphPole[] {
   const edge = n.edges[run.edge];
   if (!edge) return [];
   const poles: TelegraphPole[] = [];
@@ -45,24 +42,32 @@ function runPoles(n: Network, run: (typeof RUNS)[number]): TelegraphPole[] {
   return poles;
 }
 
-function continuation(n: Network, run: (typeof RUNS)[number], after: number) {
+function continuation(n: Network, run: TelegraphRun, after: TelegraphRun) {
   const length = n.edges[run.edge]?.geometry.length ?? 0,
     last =
       run.from +
       Math.floor((length - run.trim - run.from) / TELEGRAPH.spacing) *
         TELEGRAPH.spacing;
-  return { ...RUNS[after], from: last + TELEGRAPH.spacing - length };
+  return { ...after, from: last + TELEGRAPH.spacing - length };
 }
 
 export function telegraphLines(n: Network): TelegraphPole[][] {
-  const west = runPoles(n, RUNS[0]),
-    east = [
-      ...runPoles(n, RUNS[1]),
-      ...runPoles(n, continuation(n, RUNS[1], 2)),
-    ];
-  return [west, east].filter((line) => line.length > 1);
+  const lines = networkLevel(n)?.map.scenery.telegraph ?? [];
+  return lines
+    .map((runs) => {
+      let previous: TelegraphRun | undefined;
+      const poles: TelegraphPole[] = [];
+      for (const segment of runs) {
+        const run: TelegraphRun = previous
+          ? continuation(n, previous, segment)
+          : segment;
+        poles.push(...runPoles(n, run));
+        previous = run;
+      }
+      return poles;
+    })
+    .filter((line) => line.length > 1);
 }
-
 function insulatorPoints(p: TelegraphPole): Vec3[] {
   const ax = -Math.sin(p.angle),
     ay = Math.cos(p.angle);

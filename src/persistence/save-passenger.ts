@@ -1,4 +1,8 @@
-import { counterId, CROSSING_TIMES } from '../simulation/passenger-crossings';
+import { coachPlan } from '../simulation/world-fleet';
+import { lineAllowsEngine, lineFor } from '../simulation/train-services';
+import { counterServices } from '../simulation/counter-plan';
+import { timeOfDay } from '../simulation/service-day';
+import { counterId } from '../simulation/passenger-crossings';
 import { platformStop } from '../simulation/station-stops';
 import type {
   Consist,
@@ -9,18 +13,15 @@ import type {
 import { platformTracks } from '../simulation/train-goals';
 import { locate, occupancy } from '../simulation/track';
 import { shape } from './save-shape';
-import { locomotiveAllowed } from '../simulation/locomotive-classes';
-import { PASSENGER_DWELL } from '../simulation/passenger';
+import { dwellTime } from '../simulation/run-plan';
+import { passengerIds } from '../simulation/passenger-formation';
 import { wagonClass } from '../simulation/wagon-classes';
-import { coachIdsOf, serviceCargo } from '../simulation/passenger-formation';
+import { serviceCargo } from '../simulation/passenger-formation';
 import {
   formationIssues,
   wagonClassByKey,
 } from '../simulation/service-formation';
-import {
-  PASSENGER_BAGGAGE,
-  BAGGAGE_CARGO,
-} from '../simulation/passenger-baggage';
+import { BAGGAGE_CARGO } from '../simulation/passenger-baggage';
 
 const passengerTemplate = {
   enabled: true,
@@ -74,11 +75,11 @@ function invalidSchedule(
     !['eastbound', 'westbound'].includes(p.direction) ||
     !passengerPhases.includes(p.phase) ||
     p.dwellRemaining < 0 ||
-    p.dwellRemaining > PASSENGER_DWELL ||
+    p.dwellRemaining > (dwellTime(s, 'passenger') ?? 0) ||
     p.cooldown < 0 ||
     p.cooldown > 2 ||
     !c ||
-    !locomotiveAllowed(s.vehicles[p.locomotiveId], 'P') ||
+    !lineAllowsEngine(lineFor(s, 'passenger'), s.vehicles[p.locomotiveId]) ||
     JSON.stringify(c.vehicleIds) !==
       JSON.stringify([p.locomotiveId, ...expectedWagons(s, p)])
   );
@@ -112,7 +113,7 @@ function formationMismatch(s: GameState, p: PassengerTraffic, c: Consist) {
 }
 
 function expectedWagons(s: GameState, p: PassengerTraffic) {
-  const ids = [PASSENGER_BAGGAGE, ...coachIdsOf(p)];
+  const ids = passengerIds(s, p);
   return p.consistId === s.counterPassenger?.consistId
     ? ids.map(counterId)
     : ids;
@@ -145,7 +146,9 @@ export function validatePassenger(s: GameState) {
     (!s.passenger ||
       s.counterPassenger.locomotiveId === s.passenger.locomotiveId ||
       !s.counterPassenger.locomotiveId.endsWith('-kreuzung') ||
-      !CROSSING_TIMES.includes(s.counterPassenger.nextDue % 86400))
+      !counterServices(s).some(
+        (job) => job.at === timeOfDay(s.counterPassenger!.nextDue),
+      ))
   )
     throw Error('Ungültiger Kreuzungspersonenzug.');
   for (const p of [s.passenger, s.counterPassenger])
@@ -153,6 +156,9 @@ export function validatePassenger(s: GameState) {
 }
 function validateOnePassenger(s: GameState, p: PassengerTraffic) {
   const c = s.consists.find((c) => c.id === p.consistId);
+  const id = lineFor(s, 'passenger').consistId;
+  if (p.consistId !== (p === s.counterPassenger ? counterId(id) : id))
+    throw Error('Ungültiger Personenfahrplan.');
   if (invalidFormation(s, p))
     throw Error('Ungültige Zugvorlage des Personenzugs.');
   if (invalidSchedule(s, p, c)) throw Error('Ungültiger Personenfahrplan.');
@@ -162,18 +168,24 @@ function validateOnePassenger(s: GameState, p: PassengerTraffic) {
     throw Error('Personenzug außerhalb seines Fahrplans.');
   if (p.phase === 'boarding' && boardingOutsidePlatform(s, p, c!))
     throw Error('Fahrgastwechsel außerhalb des Bahnsteigs.');
-  for (const id of expectedWagons(s, p).slice(1))
+  validateCoachLoads(s, p);
+}
+function validateCoachLoads(s: GameState, p: PassengerTraffic) {
+  const [van, ...coaches] = expectedWagons(s, p);
+  const plan = coachPlan(s);
+  for (const [i, id] of coaches.entries())
     if (
       s.vehicles[id].orderId !== null ||
       s.vehicles[id].cargo !== serviceCargo(wagonClass(s.vehicles[id].model)) ||
-      s.vehicles[id].load !== 3
+      s.vehicles[id].load !==
+        (p.formation ? plan.load : (plan.order[i].load ?? 0))
     )
       throw Error('Ungültiger Personenwagen.');
-  const post = s.vehicles[expectedWagons(s, p)[0]];
+  const post = s.vehicles[van];
   if (
     post.orderId !== null ||
     post.cargo !== BAGGAGE_CARGO ||
-    post.facing !== -1
+    post.facing !== (plan.baggage.facing ?? -1)
   )
     throw Error('Ungültiger Gepäckwagen.');
 }

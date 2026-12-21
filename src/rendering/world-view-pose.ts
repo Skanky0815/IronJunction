@@ -1,8 +1,9 @@
+import { networkLevel } from '../levels/catalog';
 import type { CameraPose } from '../shared/camera-pose';
 import { toWorld } from './camera-transform';
-import { elementMinimumScale, MAX_SCALE, overviewScale } from './camera-bounds';
+import { elementMinimumScale, MAX_SCALE, stationFrame } from './camera-bounds';
 import { DEFAULT_ELEVATION, groundSquash } from './modular/assembly';
-import { START_CENTER, type Camera } from './world-view-camera';
+import { type Camera } from './world-view-camera';
 import { DEFAULT_CAMERA_ROTATION } from './world-view-rotation';
 import { commitRotation, turnView } from './world-view-rotation';
 import type { WorldContext } from './world-view-types';
@@ -37,10 +38,19 @@ export function applyCameraPose(
 
 export function stationPose(ctx: WorldContext): CameraPose {
   const squash = groundSquash(DEFAULT_ELEVATION);
+  const frame = stationFrame(
+    ctx.network,
+    ctx.element.clientWidth,
+    ctx.element.clientHeight,
+    squash,
+    true,
+  );
   return {
-    ...START_CENTER,
-    scale: overviewScale(ctx.element.clientWidth, squash),
-    rotation: DEFAULT_CAMERA_ROTATION,
+    x: frame.point.x,
+    y: frame.point.y,
+    scale: frame.scale,
+    rotation:
+      networkLevel(ctx.network)?.camera.rotation ?? DEFAULT_CAMERA_ROTATION,
     elevation: DEFAULT_ELEVATION,
   };
 }

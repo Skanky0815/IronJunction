@@ -30,7 +30,7 @@ Die Variante `estate-house` liefert nur das Gebäude. Zwei rückwärtige Nutzgä
 
 ## Bahnhofsviertel
 
-`settlement-layout.ts` legt nach dem Bebauungsplan „Bahnhofsviertel Falkenried, Stand 1915“ das Viertel zwischen Landstraße und Empfangsgebäude fest:
+Die gemeinsamen Funktionen in `settlement-layout.ts` berechnen Hauspositionen, Zugänge und Straßenflächen aus dem Siedlungsplan des aktiven Levels. Für das Bahnhofsviertel Falkenried zwischen Landstraße und Empfangsgebäude liegen die Vorgaben in `src/levels/falkenried/scenery.ts`, `town.ts` und `town-paving.ts`.
 
 - **Straßen:** Eine 7 m breite Bahnhofstraße führt von der Landstraße auf die Achse des Empfangsgebäudes (x = 569) bis zum Bahnhofsvorplatz (68 × 22 m). Der 5 m breite Lindenweg kreuzt sie parallel zur Landstraße; an der Kreuzung liegt ein Platz von 24 × 20 m. Straßen und Plätze sind Sandflächen der Geländegewichtskarte mit eigener Detailfläche.
 - **Häuser:** 14 Häuser aus den vorhandenen Typen säumen die Südseite der Landstraße und des Lindenwegs. Sie stehen mit der Front zur Straße hinter einem 2,5 m breiten Vorgarten (beim Putzhaus 3 m), ein Kiesweg führt von jeder Tür zur Straße. Die Nutzgärten liegen hinter dem Haus: Die Varianten `single-rear` und `double-rear` hängen die Gärten wie beim Putzhaus an die Rückwand und drehen sie um 180°.

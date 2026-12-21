@@ -17,12 +17,13 @@ function HeaderItem() {
     <li>
       In Falkenried und Westhafen öffnest du über die Kopfzeile <b>Fahrplan</b>,
       <b> Aufträge</b>, <b>Strecke</b>, <b>Betriebe</b> und <b>Kasse</b>. In
-      Kleinwalde stehen Fahrplan und Betriebe zur Verfügung. Die Sprungziele auf
-      der Karte führen dich direkt zum gewünschten Ort. Klicke ein Fahrzeug an,
-      um den Inspektor zu öffnen. Mit N wechselst du zur nächsten Lok. Rechts
-      folgen Uhr und Tempo, Noträumung, Funk, Handbuch und Menü. Den
-      Fahrzeugkatalog findest du im Menü. Wie du Wagen zuweist und belädst,
-      erklärt „Wirtschaft“.
+      Kleinwalde stehen Fahrplan und Betriebe zur Verfügung. Im Tutorial bringt
+      dich „Vorsignal Va“ direkt zum einfahrenden Zug. Klicke ein Fahrzeug an,
+      um den Inspektor zu öffnen. Im Gleisinspektor führt „Lokomotive auswählen“
+      zur T 3 in Falkenried, zur T 11 in Kleinwalde und zur T 16.1 in Westhafen.
+      Mit N wechselst du zur nächsten Lok. Rechts folgen Uhr und Tempo,
+      Noträumung, Funk, Handbuch und Menü. Den Fahrzeugkatalog findest du im
+      Menü. Wie du Wagen zuweist und belädst, erklärt „Wirtschaft“.
     </li>
   );
 }
@@ -51,10 +52,11 @@ export function MapSection() {
       <WesthafenOperations />
       <ul>
         <li>
-          Karte ziehen, mit Mausrad oder I/O zoomen; das Fadenkreuz unten rechts
-          setzt die Ansicht zurück. Die Sprungziele unten hängen vom Bahnhof ab.
-          Ein Klick auf ein Stellwerk öffnet auch die Hebelbank. Die Tasten
-          belegst du unter „Optionen → Tastatur“ um.
+          Mit der Maus verschiebst du die Karte, mit Mausrad oder I/O zoomst du.
+          Das Fadenkreuz setzt die Ansicht zurück. Unten springst du zum
+          Bahnhof, zum Bw, zu Betrieben und Stellwerken. Ein Klick auf Stellwerk
+          oder Blockstelle öffnet die Hebelbank. Die Tasten änderst du je
+          Bahnhof unter „Optionen → Tastatur“.
         </li>
         <CameraTurning />
         <li>
@@ -97,17 +99,18 @@ function FormatItem() {
 function MenuOptionsItem() {
   return (
     <li>
-      Im <b>Menü</b> beginnst du ein neues Spiel. Im Tutorial und in der freien
-      Übung kannst du weder speichern noch laden. Ist „Speichern“ verfügbar,
-      sichert der Browser die Partie samt Kartenansicht lokal. Unter{' '}
-      <b>Optionen</b> wechselst du zwischen manuellem und automatischem
-      Stellwerk und schaltest Anzeigen wie Ladezonen, Betrieb und Wartung,
-      Blockabschnitte, Gleisnamen oder Auswahlrahmen um. Unter „Ansicht →
-      Oberfläche“ schaltest du einen dunklen Modus und eine FPS-Anzeige ein;
-      beides gilt für diesen Browser. Ruckelt die Karte, stelle unter „Ansicht“
-      die Bäume auf „3D nah“ oder „Flach“ oder schalte Schatten oder Dampf und
-      Rauch aus. „Schatten“ schaltet nur die Sonnenschatten um. Lampenlicht und
-      Dunst bleiben erhalten. Dort lassen sich auch alle Tasten umbelegen.
+      Im <b>Menü</b> beginnst du ein neues Spiel. An allen drei Bahnhöfen
+      sichert „Speichern“ die Partie samt Kartenansicht lokal im Browser. Im
+      Tutorial kannst du weder speichern noch laden. Unter <b>Optionen</b>{' '}
+      wechselst du zwischen manuellem und automatischem Stellwerk und schaltest
+      Anzeigen wie Ladezonen, Betrieb und Wartung, Blockabschnitte, Gleisnamen
+      oder Auswahlrahmen um. Mit „Gleisnamen“ findest du auch Umfahr- und
+      Abstellgleise am jeweiligen Bahnhof. Unter „Ansicht → Oberfläche“
+      schaltest du einen dunklen Modus und eine FPS-Anzeige ein; beides gilt für
+      diesen Browser. Ruckelt die Karte, stelle unter „Ansicht“ die Bäume auf
+      „3D nah“ oder „Flach“ oder schalte Schatten oder Dampf und Rauch aus.
+      „Schatten“ schaltet nur die Sonnenschatten um. Lampenlicht und Dunst
+      bleiben erhalten. Dort lassen sich auch alle Tasten umbelegen.
     </li>
   );
 }

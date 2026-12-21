@@ -1,6 +1,11 @@
 import type { CargoStep } from '../shared/shunting-types';
 import type { CargoOrder, Consist, GameState } from '../shared/types';
-import { ALL_INDUSTRIES, loadingSiding } from './industries';
+import {
+  loadingFacility,
+  industryTracks,
+  activeIndustries,
+  loadingSiding,
+} from './industries';
 import { cargoReason, loadingTimeReason, syncCargoVehicle } from './cargo';
 import { powered, stopped } from './engine-guards';
 import { ownVehicle } from './prices';
@@ -10,18 +15,26 @@ import { emit } from './engine-events';
 
 export const cargoStep = (step: { kind: string }): step is CargoStep =>
   step.kind === 'load' || step.kind === 'unload';
-export const loadingFacility = (site: string) =>
-  ALL_INDUSTRIES.find((i) => i.siding === loadingSiding(site))?.loadingFacility;
-
-export function supportsStep(step: CargoStep) {
-  const facility = loadingFacility(step.site);
-  if (facility?.requiresLocomotive)
-    return facility.operations.includes(step.kind);
-  return ALL_INDUSTRIES.some((i) => i.siding === loadingSiding(step.site));
+export { loadingFacility };
+export function loadingSites(s: GameState) {
+  return activeIndustries(s).flatMap(industryTracks);
 }
-
+export function supportsStep(
+  s: GameState,
+  step: Pick<CargoStep, 'site' | 'kind'>,
+) {
+  if (
+    !s.network.edges[step.site] ||
+    !loadingSites(s).some((id) => id === loadingSiding(step.site, s.network))
+  )
+    return false;
+  const facility = loadingFacility(step.site, s);
+  return (
+    !facility?.requiresLocomotive || facility.operations.includes(step.kind)
+  );
+}
 export function stationOrders(s: GameState, step: CargoStep): CargoOrder[] {
-  if (!supportsStep(step))
+  if (!supportsStep(s, step))
     throw Error(
       'Diese Ladeanlage unterstützt die gewählte Aktion mit Lok nicht.',
     );
@@ -35,7 +48,7 @@ export function stationOrders(s: GameState, step: CargoStep): CargoOrder[] {
     const o = s.orders.find((order) => order.id === id);
     if (
       !o ||
-      o.site !== loadingSiding(step.site) ||
+      o.site !== loadingSiding(step.site, s.network) ||
       o.operation !== step.kind ||
       o.phase === 'collected'
     )
@@ -72,7 +85,7 @@ export function startStationCargo(
   c.stopReason = 'destination';
   const pending = orders.filter((o) => o.phase !== 'ready');
   if (!pending.length) return;
-  if (loadingFacility(command.step.site)?.handling === 'quarry')
+  if (loadingFacility(command.step.site, s)?.handling === 'quarry')
     return startQuarryLoading(
       s,
       c,
@@ -96,6 +109,6 @@ export function stopShuntingCargo(s: GameState, c: Consist) {
     (o) => step.orderIds.includes(o.id) && o.phase === 'working',
   )) {
     o.phase = 'pending';
-    syncCargoVehicle(s.vehicles[o.vehicleId], o);
+    syncCargoVehicle(s.vehicles[o.vehicleId], o, s);
   }
 }

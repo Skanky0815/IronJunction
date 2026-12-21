@@ -1,22 +1,26 @@
-import type { GameState, Consist } from '../shared/types';
-import type { DistrictStates } from '../shared/district';
-import type { WesthafenRun } from '../shared/westhafen-run';
+import { scheduledStop } from './passenger-exchange';
 import {
-  CROSSING_TIMES,
+  counterPlatform,
+  counterServices,
   counterTrainNumber,
   nextCrossingDue,
-} from './passenger-crossings';
+} from './counter-plan';
+import { lineFor } from './train-services';
+import { neighbourAtPortal } from './neighbours';
+import type { GameState, Consist } from '../shared/types';
+import { createCounter } from './passenger-crossings';
+import type { ScheduledRun } from '../shared/scheduled-run';
 import { dayOf, DAY } from './service-day';
-import { offstageAt, portalById } from './portals';
 import { consistLength, occupancy } from './track';
 
-function crossing(r: WesthafenRun, slot: number): WesthafenRun {
+function crossing(s: GameState, r: ScheduledRun, slot: number): ScheduledRun {
+  const due = slot - counterPlatform(s).lead;
   return {
     ...r,
     slot,
-    number: counterTrainNumber(slot),
-    arrival: slot - 180,
-    due: slot - 180,
+    number: counterTrainNumber(slot, s),
+    arrival: due,
+    due,
     departure: slot,
     ready: 0,
     phase: 'scheduled',
@@ -24,62 +28,66 @@ function crossing(r: WesthafenRun, slot: number): WesthafenRun {
   };
 }
 
-export function startCounter({ falkenried: f, westhafen: w }: DistrictStates) {
-  const p = f.counterPassenger!;
-  const c = structuredClone(f.consists.find((c) => c.id === p.consistId)!);
-  for (const id of c.vehicleIds)
-    w.vehicles[id] = structuredClone(f.vehicles[id]);
-  Object.assign(
-    c,
-    offstageAt(portalById(w.network, 'east-out'), consistLength(w, c)),
-  );
-  w.consists.push(c);
-  const r = w.westhafenRuns!.find((r) => r.service === 'passenger')!;
-  w.westhafenRuns!.push(
+export function startCounter(w: GameState, train: Consist) {
+  const r = w.scheduledRuns!.find((r) => r.consistId === train.id)!;
+  const created = createCounter(w, train);
+  if (!created) return;
+  const { train: c, portal, nextDue } = created;
+  w.scheduledRuns!.push(
     crossing(
+      w,
       {
         ...r,
         counter: true,
         consistId: c.id,
-        track: 'p4',
+        track: counterPlatform(w).track,
+        exit: portal.id,
         actual: {},
         stops: {},
         arrivals: {},
       },
-      p.nextDue,
+      nextDue,
     ),
   );
 }
 
-export function counterDay(s: GameState, r: WesthafenRun) {
-  return CROSSING_TIMES.map((time) => {
+export function counterDay(s: GameState, r: ScheduledRun) {
+  return counterServices(s).map(({ at: time }) => {
     const slot = dayOf(s.time) * DAY + time;
-    return r.slot === slot ? r : crossing(r, slot);
+    return r.slot === slot ? r : crossing(s, r, slot);
   });
 }
 
-export function resetCounter(c: Consist, r: WesthafenRun, time: number) {
+export function resetCounter(
+  s: GameState,
+  c: Consist,
+  r: ScheduledRun,
+  time: number,
+) {
   delete c.train;
-  Object.assign(r, crossing(r, nextCrossingDue(time)));
+  Object.assign(r, crossing(s, r, nextCrossingDue(time, s)));
   r.visit++;
 }
 
-export function stageCounter(s: GameState, r: WesthafenRun, c: Consist) {
+export function stageCounter(s: GameState, r: ScheduledRun, c: Consist) {
   if (
-    occupancy(s).some((p) => p.edgeId === 'p4') ||
+    occupancy(s).some((p) => p.edgeId === r.track) ||
     [...s.reservations, ...s.preparedRoutes.map((p) => p.reservation)].some(
-      (x) => x.sections.some((p) => p.edgeId === 'p4'),
+      (x) => x.sections.some((p) => p.edgeId === r.track),
     )
   )
-    throw Error('Gleis P4 für den Gegenzug freihalten.');
-  const head = consistLength(s, c) + 20;
-  if (head > s.network.edges.p4.geometry.length)
-    throw Error('Gegenzug zu lang für P4.');
+    throw Error(
+      'Gleis ' + r.track.toUpperCase() + ' für den Gegenzug freihalten.',
+    );
+  const { direction, offset } = counterPlatform(s);
+  const head = consistLength(s, c) + offset;
+  if (head > s.network.edges[r.track].geometry.length)
+    throw Error('Gegenzug zu lang für ' + r.track.toUpperCase() + '.');
   delete c.offstage;
-  c.path = [{ edgeId: 'p4', direction: 1 }];
+  c.path = [{ edgeId: r.track, direction }];
   c.head = head;
-  c.train = { category: 'P', number: r.number };
-  c.status = 'Einstieg Richtung Falkenried';
+  c.train = { category: lineFor(s, 'passenger').category, number: r.number };
+  c.status = 'Einstieg Richtung ' + neighbourAtPortal(s.network, r.exit).name;
   r.phase = 'boarding';
-  r.ready = r.departure;
+  r.ready = s.time + scheduledStop(s, c, r);
 }

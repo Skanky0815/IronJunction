@@ -4,12 +4,12 @@ import type {
   ThroughServiceId,
   ThroughTraffic,
 } from '../shared/types';
-import { decideSiding, sidingConnected, sidingFits } from './overtaking';
+import { decideSiding, findSiding } from './overtaking';
 import { itinerary, moveConflict } from './station-conflicts';
 import type { Itinerary } from './station-conflicts';
-import { needsFreightTrack, stationOf } from './station-arrival';
+import { stationOf } from './station-arrival';
 import { automaticDispatch } from './dispatcher';
-import { consistLength, occupancy } from './track';
+import { occupancy } from './track';
 import { haltsAtPlatform, throughMoves } from './through-routes';
 
 const BEFORE_ENTRY = ['approaching', 'atSignal'];
@@ -89,22 +89,18 @@ type Refuge = {
 
 function refugeSiding(run: Refuge, previous: string | null) {
   const { s, service, t, c } = run;
-  if (s.interlockingMode !== 'automatic' || haltsAtPlatform(service))
+  if (s.interlockingMode !== 'automatic' || haltsAtPlatform(s.network, service))
     return null;
   if (!BEFORE_ENTRY.includes(t.phase)) return null;
   const station = stationOf(s.network).trackIds;
   if (!previous && usable(run, null, station)) return null;
-  const length = consistLength(s, c);
-  const tracks = stationOf(s.network).freightTrackIds;
-  const candidates = previous ? [previous, ...tracks] : tracks;
-  return (
-    candidates.find(
-      (id) =>
-        sidingFits(s, id, length) &&
-        !needsFreightTrack(s, id) &&
-        sidingConnected(s, service, t, id) &&
-        usable(run, id, entryPasses(s, service, t, id)),
-    ) ?? null
+  return findSiding(
+    s,
+    service,
+    t,
+    c,
+    (id) => usable(run, id, entryPasses(s, service, t, id)),
+    previous,
   );
 }
 

@@ -13,7 +13,7 @@ import {
   nextEconomyId,
   routeAllowed,
 } from './economy-state';
-import { industry, MIN_LOT } from './industries';
+import { activeIndustries, MIN_LOT } from './industries';
 
 type Partner = { id: IndustryId; amount: number };
 
@@ -40,18 +40,16 @@ function recentlyCancelled(s: GameState, d: CargoDemand, other: IndustryId) {
 }
 
 function partner(s: GameState, d: CargoDemand): Partner | null {
-  const others = s.economy.industries
-    .map((i) => industry(i.id))
-    .filter(
-      (i) =>
-        routeAllowed(i.id, d.industryId) &&
-        !recentlyCancelled(s, d, i.id) &&
-        i.stores.some(
-          (x) =>
-            x.commodity === d.commodity &&
-            x.role === (d.kind === 'receive' ? 'output' : 'input'),
-        ),
-    );
+  const others = activeIndustries(s).filter(
+    (i) =>
+      routeAllowed(i.id, d.industryId, s) &&
+      !recentlyCancelled(s, d, i.id) &&
+      i.stores.some(
+        (x) =>
+          x.commodity === d.commodity &&
+          x.role === (d.kind === 'receive' ? 'output' : 'input'),
+      ),
+  );
   return best(
     others.map((i) => ({
       id: i.id,
@@ -108,10 +106,19 @@ function addTransport(
     existing.amount += amount;
     return;
   }
-  s.economy.transports.push({
+  createTransport(s, d, p.id, amount);
+}
+
+export function createTransport(
+  s: GameState,
+  d: CargoDemand,
+  other: IndustryId,
+  amount: number,
+) {
+  const transport: TransportOrder = {
     id: nextEconomyId(s, 'T'),
     demandId: d.id,
-    ...route(d, p.id),
+    ...route(d, other),
     commodity: d.commodity,
     amount,
     assigned: 0,
@@ -121,7 +128,9 @@ function addTransport(
     cancelled: false,
     status: 'open',
     closedAt: null,
-  });
+  };
+  s.economy.transports.push(transport);
+  return transport;
 }
 
 function matchDemand(s: GameState, d: CargoDemand) {

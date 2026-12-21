@@ -280,3 +280,10 @@ export function validateMovingConsists(s: GameState, owners: Set<string>) {
         throw Error('Ungültige Bewegung oder unzureichender Bremsweg.');
     }
 }
+
+export function validateInterlocking(s: GameState) {
+  validateLineBlocks(s);
+  validateBlockPosts(s);
+  validatePreparedRoutes(s);
+  validateMovingConsists(s, validateReservations(s));
+}

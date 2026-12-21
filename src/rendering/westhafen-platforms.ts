@@ -1,45 +1,47 @@
-import { THROUGH_SPACING } from '../test-levels/westhafen-layout';
-import { HALL_TIE } from './westhafen-hall';
+import type { TerminalPlan, HallPlan } from '../levels/station-structures';
+import { hallGeometry } from './westhafen-hall';
 import { point, HEIGHT_SLANT, type Part } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { BED_TOP } from './track-style';
 import { PLATFORM_HEIGHT } from './platform-deck';
 import { benchPart } from './platform-furniture';
 import { placedStationPerson } from './station-people-model';
-import type { StationPerson } from './station-people-spec';
 import { createLegends, SIGN_BIAS } from './lettering/lettering';
 import type { ModelLayer } from './model-layer';
 
 const top = BED_TOP + PLATFORM_HEIGHT;
-const signOffset = THROUGH_SPACING / 2 + 3.45;
-const firstSigns = [-84, -48, 12, 72, 108].flatMap((x) => [
-  { x, y: -signOffset, text: 'Ia' },
-  { x, y: signOffset, text: 'Ib' },
-]);
-const stations = [-48, 12, 72];
-const signs = stations.flatMap((x) =>
-  [-1, 1].map((s) => ({
-    x,
-    y: s < 0 ? -7.65 : 8.45,
-    text: s < 0 ? 'IIa' : 'IIb',
-  })),
-);
-
-function board(x: number, y: number, hanging = false): Part {
+export function firstSigns(plan: HallPlan) {
+  const { half, pitch, count } = hallGeometry(plan);
+  const offset = plan.spacing / 2 + 3.45;
+  return plan.signFrames
+    .filter((i) => Number.isInteger(i) && i >= 0 && i <= count)
+    .flatMap((i) =>
+      plan.labels.map((text, j) => ({
+        x: i * pitch - half,
+        y: j ? offset : -offset,
+        text,
+      })),
+    );
+}
+function board(x: number, y: number, tie?: number): Part {
   return {
     id: 'platform-board:' + x + ':' + y,
     origin: point(x, y),
     shapes: [
-      ...(hanging ? hangBoard() : standBoard()),
+      ...(tie !== undefined ? hangBoard(tie) : standBoard()),
       box(-0.066, -0.9, 3.12, 0.132, 1.8, 0.86, 0xe3d3ad, 'stationPaint'),
       box(-0.08, -0.83, 3.19, 0.16, 1.66, 0.72, 0x273b34, 'platformIron'),
     ],
   };
 }
 
-export function hallSigns(layer: ModelLayer, angle: number, through = false) {
+export function hallSigns(
+  layer: ModelLayer,
+  angle: number,
+  signs: TerminalPlan['signs'],
+) {
   const legends = createLegends(layer);
-  for (const { x, y, text } of through ? firstSigns : signs)
+  for (const { x, y, text } of signs)
     for (const s of [-1, 1]) {
       legends.add(
         { text, font: 'serif', fill: 0xffedc4, anchor: [0.5, 0.5] },
@@ -55,40 +57,21 @@ export function hallSigns(layer: ModelLayer, angle: number, through = false) {
   legends.mount(angle);
 }
 
-const waiting: [StationPerson, number, number][] = [
-  ['stationmaster', -89, -0.5],
-  ['traveller', -88, 0.5],
-  ['lady', -85, 8.5],
-  ['worker', -73, -7.65],
-  ['lady', -51, -8],
-  ['child', -50, -7.8],
-  ['traveller', -44, -8.6],
-  ['worker', -39, 8],
-  ['stationmaster', -29, 8.5],
-  ['countrywoman', -22, 7.8],
-  ['traveller', -17, -8],
-  ['worker', 6, 8.8],
-  ['lady', 17, -8.6],
-  ['traveller', 18, -8.1],
-  ['countrywoman', 38, 8],
-  ['worker', 50, -8.1],
-  ['traveller', 61, 8.3],
-  ['lady', 64, 8.7],
-];
-
-export function hallFurniture(): Part[] {
+export function hallFurniture({
+  signs,
+  waiting,
+  carts,
+  seats,
+}: TerminalPlan): Part[] {
   return [
-    baggageCart(-66, 8.48, 0),
-    baggageCart(15, -8.32, Math.PI),
+    ...carts.map(([x, y, a]) => baggageCart(x, y, a)),
     ...signs.map(({ x, y }) => board(x, y)),
-    ...[-45, -10, 28, 63].flatMap((x) =>
-      [-1, 1].map((s) => ({
-        ...benchPart(),
-        id: 'seat:' + x + ':' + s,
-        origin: point(x, s < 0 ? -8.5 : 9.36, top),
-        yaw: s === 1 ? Math.PI : 0,
-      })),
-    ),
+    ...seats.map(({ x, y, yaw }, i) => ({
+      ...benchPart(),
+      id: 'seat:' + i,
+      origin: point(x, y, top),
+      yaw,
+    })),
     ...waiting.flatMap(([kind, x, y], i) =>
       placedStationPerson(
         kind,
@@ -130,33 +113,32 @@ export function concourseParts(): Part[] {
   ];
 }
 
-export function firstFurniture(): Part[] {
+export function firstFurniture(plan: HallPlan): Part[] {
+  const { tie, half } = hallGeometry(plan);
   return [
-    ...firstSigns.map(({ x, y }) => board(x, y, true)),
-    ...waiting.slice(0, 7).flatMap(([kind], i) =>
-      placedStationPerson(
-        kind,
-        point(
-          [-51, -50, -16, 9, 50, 70, 99][i],
-          i % 2 ? THROUGH_SPACING / 2 + 3.11 : -THROUGH_SPACING / 2 - 3.16,
-          top,
-        ),
-        i * 1.1,
-      ).map((p) => ({
-        id: 'guest:' + i + ':' + p.id,
-        origin: p.position,
-        yaw: p.angle,
-        shapes: p.shapes,
-      })),
-    ),
+    ...firstSigns(plan).map(({ x, y }) => board(x, y, tie)),
+    ...plan.passengers
+      .filter((p) => Math.abs(p.x) <= half)
+      .flatMap(({ kind, x, side, angle }, i) =>
+        placedStationPerson(
+          kind,
+          point(x, side * (plan.spacing / 2 + (side > 0 ? 3.11 : 3.16)), top),
+          angle,
+        ).map((p) => ({
+          id: 'guest:' + i + ':' + p.id,
+          origin: p.position,
+          yaw: p.angle,
+          shapes: p.shapes,
+        })),
+      ),
   ];
 }
 
-function hangBoard() {
+function hangBoard(tie: number) {
   return [
     tube(
-      point(0, -0.8, HALL_TIE),
-      point(0, 0.8, HALL_TIE),
+      point(0, -0.8, tie),
+      point(0, 0.8, tie),
       0.066,
       0x35433b,
       'platformIron',
@@ -164,7 +146,7 @@ function hangBoard() {
     ...[-0.63, 0.63].map((d) =>
       tube(
         point(0, d, 3.98),
-        point(0, d, HALL_TIE),
+        point(0, d, tie),
         0.041,
         0x35433b,
         'platformIron',

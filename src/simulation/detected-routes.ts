@@ -1,4 +1,10 @@
-import { INDUSTRY_LEADS, routeEndDistance } from './industry-stop';
+import {
+  handLimit,
+  interlockingPlan,
+  shuntingTrack,
+} from '../shared/level-interlocking';
+import { legTravel } from './portals';
+import { routeEndDistance } from './industry-stop';
 export { routeEndDistance } from './industry-stop';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import {
@@ -18,16 +24,16 @@ export function detectRoute(s: GameState, signalId: string) {
     edgeId: signal.position.edgeId,
     direction: signal.position.direction,
   };
-  const visited = new Set<string>();
+  const path = [leg];
   for (let i = 0; i < Object.keys(s.network.edges).length; i++) {
     const next = transitions(s.network, leg);
     if (next.length !== 1) return null;
     leg = next[0];
-    const key = leg.edgeId + leg.direction;
-    if (visited.has(key)) return null;
-    visited.add(key);
+    if (!allowedLeg(s.network, signal, path, leg)) return null;
+    path.push(leg);
     const destination = routeDestination(s.network, signal, leg);
     if (destination) {
+      if (!allowedEnd(s.network, signal, path)) return null;
       const { distance } = destination;
       try {
         return buildPreparedRoute(s, signalId, leg.edgeId, distance);
@@ -60,20 +66,12 @@ export type RouteOption = {
   points: { switchId: string; branch: string }[];
 };
 
-const ROUTE_END_TRACKS = [
-  'bwLead',
-  'shed',
-  'shedTwo',
-  'standby',
-  'coal',
-  ...INDUSTRY_LEADS,
-  'goodsShed',
-];
-
-function routeEndTrack(network: GameState['network'], edgeId: string) {
+function routeEndTrack(network: GameState['network'], leg: Leg) {
+  const { edgeId } = leg;
   return (
     network.stations?.some((station) => station.trackIds.includes(edgeId)) ||
-    ROUTE_END_TRACKS.includes(edgeId) ||
+    handLimit(network, leg) ||
+    interlockingPlan(network).ends?.includes(edgeId) ||
     network.portals.some((p) => p.position.edgeId === edgeId)
   );
 }
@@ -119,6 +117,28 @@ function routeOption(
   };
 }
 
+function allowedLeg(
+  n: GameState['network'],
+  signal: Signal,
+  path: Leg[],
+  leg: Leg,
+) {
+  if (path.some((p) => p.edgeId === leg.edgeId)) return false;
+  return (
+    signal.kind !== 'semaphore' ||
+    (!wrongWay(n, leg) && !shuntingTrack(n, leg.edgeId))
+  );
+}
+
+function allowedEnd(n: GameState['network'], signal: Signal, path: Leg[]) {
+  const leg = path.at(-1)!;
+  return (
+    !crossesStartLimit(n, signal, path) &&
+    !againstRunning(n, leg) &&
+    !crossesToOtherLine(n, signal, leg)
+  );
+}
+
 function collectOptions(
   network: GameState['network'],
   signal: Signal,
@@ -127,19 +147,14 @@ function collectOptions(
 ) {
   const previous = path[path.length - 1];
   for (const leg of transitions(network, previous, 'all')) {
-    if (path.some((p) => p.edgeId === leg.edgeId)) continue;
-    if (signal.kind === 'semaphore' && wrongWay(network, leg)) continue;
+    if (!allowedLeg(network, signal, path, leg)) continue;
     const next = [...path, leg];
     const destination = routeDestination(network, signal, leg);
     if (!destination) {
       collectOptions(network, signal, next, options);
       continue;
     }
-    if (signal.kind === 'semaphore' && network.edges[leg.edgeId].shuntOnly)
-      continue;
-    if (crossesStartLimit(network, signal, next)) continue;
-    if (againstRunning(network, leg)) continue;
-    if (crossesToOtherLine(network, signal, leg)) continue;
+    if (!allowedEnd(network, signal, next)) continue;
     options.push(routeOption(network, signal, next, destination));
   }
 }
@@ -166,7 +181,7 @@ function wrongWay(network: GameState['network'], leg: Leg) {
 function againstRunning(network: GameState['network'], leg: Leg) {
   const line = lineOf(network, leg.edgeId);
   if (!line?.running) return false;
-  return (leg.direction === 1 ? 'outbound' : 'inbound') !== line.running;
+  return legTravel(network, leg) !== line.running;
 }
 
 function crossesStartLimit(
@@ -285,7 +300,7 @@ function destinationCandidates(
         }
       : null,
     limit ? shuntLimitDestination(limit.position.distance) : null,
-    routeEndTrack(network, leg.edgeId)
+    routeEndTrack(network, leg)
       ? { distance: routeEndDistance(network, leg), signalId: undefined }
       : null,
   ];

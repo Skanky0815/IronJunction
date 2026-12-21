@@ -1,3 +1,4 @@
+import { networkLevel } from '../levels/catalog';
 import type {
   GameState,
   Network,
@@ -5,20 +6,16 @@ import type {
   ServiceId,
   Vehicle,
 } from '../shared/types';
-import { locomotiveAllowed, locomotiveClass } from './locomotive-classes';
+import { locomotiveClass } from './locomotive-classes';
 import { wagonClasses, type WagonClass } from './wagon-classes';
 import { finishedWagon } from './finished-vehicles';
-import { serviceLines } from './train-services';
+import { lineFor, lineAllowsEngine, type ServiceLine } from './train-services';
 import { platformStop } from './station-stops';
 import { manBrakes } from './brake-manning';
 import { trainBrakeRule } from './train-brakemen';
 import { purchasedVehicle } from './procurement';
-import type { TrainCategory } from './train-categories';
 
 export const FORMATION_SERVICES: ServiceId[] = ['passenger'];
-const PLATFORM_TRACKS = ['g0', 'g1'];
-const PLATFORM_OVERHANG = 40;
-
 export const wagonClassByKey = (key: string) =>
   wagonClasses.find((c) => c.key === key) ?? null;
 
@@ -29,17 +26,27 @@ export const passengerCoach = (c: WagonClass) =>
   c.group === 'Person' && c.loads.includes('Reisende');
 
 export function platformLength(network: Network) {
+  const plans = networkLevel(network)?.stock.platforms;
+  if (!plans?.length) return 0;
   return Math.min(
-    ...PLATFORM_TRACKS.map(
-      (edge) =>
+    ...plans.map((p) => {
+      if ('length' in p) return p.length;
+      if ('strip' in p) {
+        const strip = network.stations?.[0]?.platforms?.find(
+          (x) => x.id === p.strip,
+        );
+        if (!strip) throw Error('Bahnsteig fehlt: ' + p.strip);
+        return strip.east - strip.west;
+      }
+      return (
         Math.abs(
-          platformStop(network, 1, edge).distance -
-            platformStop(network, -1, edge).distance,
-        ) + PLATFORM_OVERHANG,
-    ),
+          platformStop(network, 1, p.track).distance -
+            platformStop(network, -1, p.track).distance,
+        ) + p.overhang
+      );
+    }),
   );
 }
-
 export function formationLength(f: ServiceFormation) {
   const loco = locomotiveClass(f.locomotive);
   const wagons = f.wagons.map(wagonClassByKey);
@@ -67,13 +74,13 @@ function previewVehicles(f: ServiceFormation): Vehicle[] {
   ];
 }
 
-function vehicleIssues(f: ServiceFormation, category: TrainCategory) {
+function vehicleIssues(f: ServiceFormation, line: ServiceLine) {
   const loco = locomotiveClass(f.locomotive);
   if (!loco) return ['Lok fehlt oder ist unbekannt.'];
   const issues: string[] = [];
-  if (!locomotiveAllowed({ kind: 'locomotive', model: loco.model }, category))
+  if (!lineAllowsEngine(line, { kind: 'locomotive', model: loco.model }))
     issues.push(
-      `${loco.short} ist für ${category}-Leistungen nicht zugelassen.`,
+      `${loco.short} ist für ${line.category}-Leistungen nicht zugelassen.`,
     );
   for (const key of f.wagons) {
     const c = wagonClassByKey(key);
@@ -119,10 +126,10 @@ export function formationIssues(
 ) {
   if (!FORMATION_SERVICES.includes(service))
     return ['Für diese Leistung noch nicht unterstützt.'];
-  const category = serviceLines[service].category;
+  const line = lineFor(s, service);
   const issues = [
     ...(f.name.trim() ? [] : ['Name fehlt.']),
-    ...vehicleIssues(f, category),
+    ...vehicleIssues(f, line),
   ];
   if (issues.length) return issues;
   const order = orderIssues(f);

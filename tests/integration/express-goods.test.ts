@@ -9,7 +9,6 @@ import {
   EXPRESS_GOODS_WAGON,
   expressGoodsDay,
 } from '../../src/simulation/express-goods';
-import { HALT_TRACK } from '../../src/simulation/through-routes';
 import { expressGoodsAttachReason } from '../../src/simulation/express-goods-attach';
 import { validateSave } from '../../src/persistence/save';
 import type { GameState } from '../../src/shared/types';
@@ -78,7 +77,9 @@ describe('Expressgut mit dem D', () => {
     expect(s.expressGoods!.phase).toBe('detached');
     expect(express(s).vehicleIds).not.toContain(EXPRESS_GOODS_WAGON);
     const w = wagonConsist(s);
-    expect(locate(s.network, w.path, w.head).edgeId).toBe(HALT_TRACK);
+    expect(locate(s.network, w.path, w.head).edgeId).toBe(
+      s.network.stations![0].trackIds[1],
+    );
     expect(setDowns(s)).toHaveLength(1);
     expect(setDowns(s)[0].radio!.line!.vars).toMatchObject({
       kind: 'express',

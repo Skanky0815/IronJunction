@@ -5,7 +5,7 @@ import { Container } from '../rendering/scene';
 import { createP8 } from '../rendering/p8-drawing';
 import type { P8Variant } from '../rendering/p8-model';
 import { P8 } from '../rendering/p8-spec';
-import { initialFleet } from '../simulation/world-fleet';
+import { sampleFleet } from '../test-levels/sample-fleet';
 import { comparisonTrack } from './asset-lab-g10-drawing';
 import { restoreNature, retainNature } from './asset-lab-nature-cache';
 import { definition } from './asset-lab-catalogue';
@@ -47,7 +47,7 @@ export function p8Catalogue(): Record<string, Definition> {
         category: 'vehicle',
         object: { type: 'p8', variant },
         vehicle: () => ({
-          ...initialFleet()['lok-01'],
+          ...sampleFleet()['lok-01'],
           model: 'Preußische P 8',
           length: P8.length,
           number: 'P 8 · 2424',

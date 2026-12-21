@@ -59,7 +59,7 @@ function stockTrainLength(
 ) {
   const vehicles = [
     locomotive,
-    freightBaggage(),
+    freightBaggage(s),
     ...stockIds.map((id) => s.vehicles[id]),
   ];
   const base = vehicles.reduce(

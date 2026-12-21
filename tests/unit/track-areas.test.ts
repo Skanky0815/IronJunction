@@ -6,7 +6,10 @@ import {
   SHED_STAND_LENGTH,
 } from '../../src/simulation/service-spans';
 import { sample } from '../../src/simulation/geometry';
-import { insideEngineShed } from '../../src/rendering/depot-sites';
+import {
+  insideEngineShed,
+  engineShedSite,
+} from '../../src/rendering/depot-sites';
 import { pullOutZones } from '../../src/simulation/pull-out-zones';
 import { waterCraneSites } from '../../src/simulation/water-cranes';
 import {
@@ -26,7 +29,10 @@ it('marks two indoor stands and the separate southern smokebox track', () => {
     expect(span.high - span.low).toBe(SHED_STAND_LENGTH);
     for (let d = span.low; d <= span.high; d += 0.5)
       expect(
-        insideEngineShed(sample(network.edges[span.edgeId].geometry, d)),
+        insideEngineShed(
+          sample(network.edges[span.edgeId].geometry, d),
+          engineShedSite(network)!,
+        ),
       ).toBe(!outdoor);
   }
   for (const site of [...waterCraneSites(network), ...coalCraneSites(network)])

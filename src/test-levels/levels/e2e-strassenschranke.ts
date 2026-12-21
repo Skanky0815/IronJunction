@@ -19,6 +19,18 @@ function build() {
       segments: straight(a, b),
     },
   ]);
+  network.isolatedRoads = {
+    routes: [
+      {
+        points: [
+          { x: 1160, y: 270 },
+          { x: 1160, y: 590 },
+        ],
+        width: 12,
+        crossings: [{ segment: 0, tracks: ['querung'] }],
+      },
+    ],
+  };
   return levelState(
     network,
     [falkenriedFleet()['lok-01']],

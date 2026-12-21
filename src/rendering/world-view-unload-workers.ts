@@ -1,9 +1,10 @@
 import { isEsslingen } from '../shared/esslingen';
 import { beerDimensions } from '../shared/beer-wagon';
+import { levelObjects } from './object-placement';
 import { loadingSiding } from '../simulation/industries';
 import type { MaterialPalette } from './coal-materials';
 import type { Container } from './scene';
-import type { CargoOrder, GameState } from '../shared/types';
+import type { CargoOrder, GameState, LoadingSite } from '../shared/types';
 import { sample } from '../simulation/geometry';
 import { loadingZone } from '../simulation/loading-zones';
 import { parksForCargo } from '../simulation/cargo-labels';
@@ -16,8 +17,9 @@ import { gangParts, loadingCrew } from './unload-gang-model';
 import { FILL_STEPS } from './unload-gang-model';
 import type { GangGoods } from './unload-gang-model';
 import { bedHeight } from './tracks/track3d/track3d-bed-height';
-import { RAIL_LEVEL } from './track-style';
-import { GOODS_SHED } from './village-goods-shed';
+import { loadingSection } from '../simulation/loading-siding';
+import { heightAt } from '../simulation/track-height';
+import { rampHeight } from './loading-layout';
 import type { FrameDraw } from './world-view-overlays';
 
 export const WORKER_GAP = 2.5;
@@ -41,7 +43,7 @@ export function unloadingOrders(s: GameState) {
     (o) =>
       o.phase === 'working' &&
       o.operation === 'unload' &&
-      parksForCargo(o.site),
+      parksForCargo(o.site, s),
   );
 }
 
@@ -71,7 +73,7 @@ function workerCenter(s: GameState, o: CargoOrder, pose: Pose) {
     o.commodity === 'Bier' && !isEsslingen(v)
       ? beerDimensions(v.brakeCab).center * pose.direction * v.facing
       : 0;
-  return sample(s.network.edges[o.site].geometry, pose.distance + dx);
+  return sample(s.network.edges[pose.edgeId].geometry, pose.distance + dx);
 }
 
 function doorHinge(s: GameState, o: CargoOrder, pose: Pose, side: number) {
@@ -80,34 +82,54 @@ function doorHinge(s: GameState, o: CargoOrder, pose: Pose, side: number) {
   return side * pose.direction * s.vehicles[o.vehicleId].facing;
 }
 
+export function hasShed(s: GameState, edge: string, visible: DOMStringMap) {
+  return levelObjects(s.network).some(
+    (obj) =>
+      obj.kind === 'goodsShed' &&
+      obj.tracks?.includes(edge) &&
+      visible[obj.building] === 'complete',
+  );
+}
 export function workerSpot(
   s: GameState,
   o: CargoOrder,
   pose: Pose,
   shed = true,
 ): WorkerSpot | null {
-  const side = loadingZone(s.network, o.site).side;
-  if (!side || loadingSiding(pose.edgeId) !== o.site) return null;
-  const q = workerCenter(s, o, pose),
-    ramp = o.site === 'kwRamp' || (shed && o.site === 'goodsShed'),
-    ground = {
-      x: q.x - Math.sin(q.angle) * side * WORKER_GAP,
-      y: q.y + Math.cos(q.angle) * side * WORKER_GAP,
-    };
+  const section = loadingSection(pose.edgeId, s.network);
+  if (!section) return null;
+  if ((section.main ?? pose.edgeId) !== loadingSiding(o.site, s.network))
+    return null;
+  const side = loadingZone(s.network, pose.edgeId as LoadingSite).side;
+  if (!side) return null;
+  const geometry = s.network.edges[pose.edgeId].geometry,
+    q = workerCenter(s, o, pose);
+  const ramp = section.ramp?.requiresShed && !shed ? undefined : section.ramp;
   return {
     x: q.x,
     y: q.y,
     z: ramp
-      ? GOODS_SHED.floor + (o.site === 'kwRamp' ? RAIL_LEVEL : 0)
-      : bedHeight(s.network, ground),
+      ? rampHeight(ramp) + heightAt(geometry, pose.distance)
+      : workerGround(s, q, side),
     yaw: q.angle + (side < 0 ? Math.PI : 0),
     side,
     hinge: doorHinge(s, o, pose, side),
-    ramp,
-    role: o.site === 'coal' ? 'fireman' : 'brakeman',
+    ramp: !!ramp,
+    role: section.role ?? 'brakeman',
     goods: goodsOf(o),
     fill: rampFill(o),
   };
+}
+
+function workerGround(
+  s: GameState,
+  q: ReturnType<typeof sample>,
+  side: number,
+) {
+  return bedHeight(s.network, {
+    x: q.x - Math.sin(q.angle) * side * WORKER_GAP,
+    y: q.y + Math.cos(q.angle) * side * WORKER_GAP,
+  });
 }
 
 function createGang(
@@ -136,11 +158,12 @@ export function drawUnloadWorkers(
   materials: MaterialPalette,
 ) {
   const byId = new Map(poses.filter((p) => !p.offstage).map((p) => [p.id, p]));
-  const shown: string[] = [],
-    shed = frame.element.dataset.goodsShedBuilding === 'complete';
-  for (const o of workOrders(frame.s)) {
-    const pose = byId.get(o.vehicleId),
-      spot = pose && workerSpot(frame.s, o, pose, shed);
+  const shown: string[] = [];
+  for (const o of workOrders(frame.s, byId)) {
+    const pose = byId.get(o.vehicleId);
+    if (!pose) continue;
+    const shed = hasShed(frame.s, pose.edgeId, frame.element.dataset);
+    const spot = workerSpot(frame.s, o, pose, shed);
     if (!spot) continue;
     const key = `${o.operation}/${spot.role}/${spot.goods}/${spot.ramp}/${spot.fill}/${spot.hinge}/${spot.z.toFixed(2)}`;
     const worker = pool.take(o.id, key, () =>
@@ -154,14 +177,14 @@ export function drawUnloadWorkers(
   frame.element.dataset.unloadWorkers = shown.join(',');
 }
 
-function workOrders(s: GameState) {
+export function workOrders(s: GameState, poses: ReadonlyMap<string, Pose>) {
   const orders = unloadingOrders(s);
-  return orders.concat(
-    s.orders.filter(
-      (o) =>
-        o.operation === 'load' &&
-        o.phase === 'working' &&
-        (s.network.edges.kwRamp || o.commodity === 'Bier'),
-    ),
-  );
+  for (const o of s.orders) {
+    if (o.operation !== 'load' || o.phase !== 'working') continue;
+    const edge = poses.get(o.vehicleId)?.edgeId ?? o.site;
+    const section = loadingSection(edge, s.network);
+    if (o.commodity === 'Bier' || (section?.loadingCrew ?? loadingSection(o.site, s.network)?.loadingCrew))
+      orders.push(o);
+  }
+  return orders;
 }

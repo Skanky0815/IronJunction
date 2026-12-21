@@ -1,8 +1,8 @@
 import type { Consist, GameState, Vehicle } from '../shared/types';
 import { reachable, reversedCopy } from './journey-reach';
 import { planTurns } from './journey-turns';
-import { stationById } from './neighbour-stock';
-import { atExit, exitGoal, portalById } from './portals';
+import { neighbourPortal } from './neighbour-connection';
+import { atExit, exitGoal } from './portals';
 import { locate } from './track';
 import {
   FORMATION_FINES,
@@ -31,8 +31,7 @@ function plannedOrder(
 }
 
 export function exitOrder(s: GameState, c: Consist, neighbourId: string) {
-  const station = stationById(s.network, neighbourId);
-  const portal = station && portalById(s.network, station.portalIds[0]);
+  const portal = neighbourPortal(s.network, neighbourId, 'outbound');
   if (!portal) return null;
   if (atExit(s.network, portal, locate(s.network, c.path, c.head)))
     return c.vehicleIds;

@@ -1,10 +1,10 @@
 import { T161 } from '../shared/t161-geometry';
 import { replenish } from '../simulation/locomotive-classes';
-import { initialFleet } from '../simulation/world-fleet';
+import { sampleFleet } from '../test-levels/sample-fleet';
 
 export function t161Locomotive() {
   const locomotive = {
-    ...initialFleet()['lok-01'],
+    ...sampleFleet()['lok-01'],
     id: 't161-8158',
     model: 'Preußische T 16.1',
     number: 'T 16.1 · 8158',

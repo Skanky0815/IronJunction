@@ -1,3 +1,4 @@
+import { defaultStation } from '../../shared/district';
 import { useSyncExternalStore } from 'react';
 import { ACTIONS } from './actions';
 import type { ShortcutAction } from './actions';
@@ -29,29 +30,35 @@ function persist(next: Overrides) {
   listeners.forEach((listener) => listener());
 }
 
+function bindingId(action: ShortcutAction) {
+  return action.station && action.station !== defaultStation
+    ? action.station + '/' + action.id
+    : action.id;
+}
 export function keysFor(action: ShortcutAction) {
-  return overrides[action.id] ?? action.keys;
+  return overrides[bindingId(action)] ?? action.keys;
 }
 
 export function conflictingActions(action: ShortcutAction, key: string) {
   return ACTIONS.filter(
     (other) =>
-      other !== action &&
+      other.id !== action.id &&
+      (!action.station || !other.station || action.station === other.station) &&
       other.context === action.context &&
       keysFor(other).includes(key),
   );
 }
 
 export function bindKey(action: ShortcutAction, key: string) {
-  const next: Overrides = { ...overrides, [action.id]: [key] };
+  const next: Overrides = { ...overrides, [bindingId(action)]: [key] };
   for (const other of conflictingActions(action, key))
-    next[other.id] = keysFor(other).filter((k) => k !== key);
+    next[bindingId(other)] = keysFor(other).filter((k) => k !== key);
   persist(next);
 }
 
 export function resetBinding(action: ShortcutAction) {
   const next = { ...overrides };
-  delete next[action.id];
+  delete next[bindingId(action)];
   persist(next);
 }
 

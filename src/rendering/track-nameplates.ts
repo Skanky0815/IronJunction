@@ -1,51 +1,48 @@
-export const trackNameplates = [
-  { id: 'g4', text: 'Gl5 · Übergabe III', x: 660, y: 326, group: 'harp' },
-  { id: 'g3', text: 'Gl4 · Übergabe II', x: 660, y: 334.5, group: 'harp' },
-  { id: 'g2', text: 'Gl3 · Übergabe I', x: 660, y: 339.5, group: 'harp' },
-  { id: 'g1', text: 'Gl2 · Durchfahrt', x: 660, y: 356, group: 'harp' },
-  { id: 'g0', text: 'Gl1 · Bahnsteig', x: 660, y: 364, group: 'harp' },
-  { id: 'bwLead', text: 'Bw · Zufahrt', x: 300, y: 362, group: 'depot' },
-  {
-    id: 'standby',
-    text: 'Bw · Abstellgleis',
-    x: 95,
-    y: 359,
-    group: 'bw',
-  },
-  {
-    id: 'shed',
-    text: 'Bw · Lokschuppen / Versorgung',
-    x: 160,
-    y: 371,
-    group: 'bw',
-  },
-  {
-    id: 'coal',
-    text: 'Bw · Kohle-Nachfüllgleis',
-    x: 95,
-    y: 385,
-    group: 'bw',
-  },
-  {
-    id: 'slagPit',
-    text: 'Bw · Gl 4 · Schlackengrube',
-    x: 118,
-    y: 389,
-    group: 'bw',
-  },
-  {
-    id: 'smokebox',
-    text: 'Bw · Gl 4 · Rauchkammerplatz Süd',
-    x: 93,
-    y: 395,
-    group: 'bw',
-  },
-];
+import type { Network } from '../shared/types';
+import type { TrackMark } from '../levels/markings';
+import { networkLevel } from '../levels/catalog';
+import { nearest } from '../simulation/geometry';
+import { stationTrackSpans } from '../simulation/operating-track-spans';
+import { memoByNetwork } from './tracks/track3d/track3d-network-memo';
+import { railAnchor } from './track-projection';
 
-export function trackPlateRows(screen: { x: number; y: number }[]) {
+export const trackNameplates = memoByNetwork((n: Network) => {
+  const marks: TrackMark[] = [...(networkLevel(n)?.map.markings?.tracks ?? [])];
+  const spans = new Map(stationTrackSpans(n).map((s) => [s.edgeId, s]));
+  const named = new Set(marks.map((m) => m.edge ?? m.id));
+  for (const id of spans.keys())
+    if (!named.has(id)) marks.push({ id, group: 'station' });
+  return marks.flatMap((m) => {
+    const edge = n.edges[m.edge ?? m.id];
+    if (!edge) return [];
+    const g = edge.geometry,
+      span = spans.get(edge.id);
+    const low = span?.low ?? 0,
+      high = span?.high ?? g.length;
+    const d =
+      m.x === undefined
+        ? low + (high - low) * (m.fraction ?? 0.5)
+        : nearest(g, m).distance;
+    const p = railAnchor(g, d);
+    return [
+      {
+        id: m.id,
+        text: m.text ?? edge.name,
+        group: m.group,
+        x: m.x ?? p.x,
+        y: m.y ?? p.y,
+        z: p.z,
+      },
+    ];
+  });
+});
+
+export function trackPlateRows(
+  screen: { x: number; y: number; group: string }[],
+) {
   const result = screen.map((p) => p.y);
-  for (const group of new Set(trackNameplates.map((p) => p.group))) {
-    const indices = trackNameplates
+  for (const group of new Set(screen.map((p) => p.group))) {
+    const indices = screen
       .flatMap((p, i) => (p.group === group ? [i] : []))
       .sort((i, j) => screen[i].y - screen[j].y);
     const rows: number[] = [];

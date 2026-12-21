@@ -11,7 +11,7 @@ import { industry } from '../../src/simulation/industries';
 import { COUPLER_GAP } from '../../src/simulation/track';
 
 const HOUR = 3600;
-const saw = industry('saw');
+const saw = industry('saw', createWorld());
 const sawGangs = saw.unloadGangs;
 
 afterEach(() => {

@@ -1,0 +1,118 @@
+import { street, access } from '../levels/westhafen/roads';
+import { portal } from '../levels/westhafen/terrain';
+import { arch, truss, hall, terminal } from '../levels/westhafen/structures';
+import { forecourt } from '../levels/westhafen/square';
+import type { StructureSpec } from '../levels/objects';
+import { objectKeys } from '../levels/objects';
+import type { MaterialPalette } from '../rendering/coal-materials';
+import type { Container } from '../rendering/scene';
+import {
+  createStructureModel,
+  type StructureModel,
+} from '../rendering/structure-models';
+import type { Definition } from './asset-lab-catalogue';
+
+export function structureExample(variant: StructureModel): StructureSpec {
+  switch (variant) {
+    case 'access':
+      return { variant, design: access };
+    case 'portal':
+      return { variant, design: portal };
+    case 'street':
+      return { variant, design: street };
+    case 'hall':
+      return { variant, design: terminal };
+    case 'throughHall':
+    case 'stairs':
+      return { variant, design: hall };
+    case 'steelArch':
+      return { variant, design: arch };
+    case 'steelTruss':
+      return { variant, design: truss };
+    case 'square':
+      return { variant, design: forecourt };
+    default:
+      return { variant };
+  }
+}
+const LABELS = {
+  steelTruss: 'Stahlfachwerkbrücke',
+  steelArch: 'Stahlbogenbrücke',
+  washHouse: 'Diensthaus der Wagenreinigung',
+  washing: 'Wagenreinigung · Arbeitswege mit Wasserstellen',
+  stationDiamondStudy: 'Einfache Gleiskreuzung · 1:9',
+  scissorsStudy: 'Gleiskreuzung · Hosenträger',
+  conveyor: 'Kohleförderband zum Speicher',
+  coalLoading: 'Kohleverladung',
+  coalFrame: 'Kohleverladung · leere Bansen',
+  concourse: 'Querbahnsteig mit Eingangsstufen',
+  throughHall: 'Halle der Durchgangsgleise',
+  hall: 'Offene Kopfbahnsteige · Ausstattung',
+  stairs: 'Stegabgänge zu Ia und Ib',
+  reception: 'Empfangsgebäude mit Querbau',
+  square: 'Bahnhofsvorplatz',
+  post: 'Bahnpost mit Sortierhalle',
+  parcelDock: 'Paketrampe',
+  market: 'Wochenmarkt mit Obstständen',
+  kiosk: 'Zeitungskiosk',
+  fountain: 'Brunnen am Vorplatz',
+  access: 'Ladehofzufahrt mit Schranken und Bohlenübergang',
+  row: 'Speicherzeile · 364 m',
+  gallery: 'Durchgehendes Ladedach · 340 m',
+  warehouse: 'Kaispeicher',
+  loft: 'Dreigeschossiger Speicher',
+  casks: 'Holzfässer',
+  dray: 'Beladener Rollwagen',
+  boards: 'Schnittholz',
+  fish: 'Fischkörbe mit Trägern',
+  handlers: 'Stückgutkolonne',
+  shelter: 'Ladedach auf Steinrampe',
+  cargo: 'Gestapelte Frachtkisten',
+  wharfLamp: 'Kailaterne',
+  mill: 'Getreidespeicher mit Förderbrücke',
+  landing: 'Anlegestelle mit Pollern',
+  grain: 'Getreidekahn',
+  grainLines: 'Festmacher · Getreidekahn',
+  barge: 'Lastkahn',
+  steamer: 'Küstendampfer mit Ladebäumen',
+  tug: 'Dampfschlepper',
+  craneWest: 'Portalkran mit Stückgut · West',
+  craneEast: 'Portalkran mit Stückgut · Ost',
+  sling: 'Kisten im Krangeschirr',
+  fenders: 'Kaipfähle mit Steigleiter',
+  bargeLines: 'Festmacher · Lastkahn',
+  shipLines: 'Festmacher · Küstendampfer',
+  ripples: 'Hafenwasser · Wellen',
+  portal: 'Gemauerter Straßendurchlass',
+  street: 'Kopfsteinpflasterstraße am Durchlass',
+} satisfies Record<StructureModel, string>;
+
+export function structureCatalogue(): Record<string, Definition> {
+  return Object.fromEntries(
+    Object.entries(LABELS).map(([variant, label]) => [
+      objectKeys.structure(variant),
+      {
+        label,
+        prefix: 'BA',
+        category: 'scenery',
+        object: { type: 'structure', variant },
+      },
+    ]),
+  );
+}
+
+export function drawStructureObject(
+  car: Container,
+  variant: string,
+  angle: number,
+  materials: MaterialPalette,
+) {
+  car.addChild(
+    createStructureModel(
+      structureExample(variant as StructureModel),
+      materials,
+      angle,
+      true,
+    ),
+  );
+}

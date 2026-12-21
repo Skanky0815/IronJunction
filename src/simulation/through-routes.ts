@@ -1,4 +1,4 @@
-import { buildStations } from './world-stations';
+import { platformHalt } from './run-plan';
 import { platformTracks } from './train-goals';
 import type {
   GameState,
@@ -7,13 +7,9 @@ import type {
   ThroughTraffic,
 } from '../shared/types';
 import { serviceEntry, serviceExit } from './service-portals';
-import {
-  platformStop,
-  homeStop as stationHomeStop,
-  sidingStop as stationSidingStop,
-} from './station-stops';
-import { cachedMoves } from './station-moves';
-import { movesAlong, portalStart } from './station-routes';
+import { platformStop, sidingStop as stationSidingStop } from './station-stops';
+import { plannedMoves } from './station-moves';
+
 import { neighbourOf } from './neighbours';
 import { exitGoal as portalExitGoal, portalById, travelOf } from './portals';
 import { homeSignalOf } from './line-blocks';
@@ -21,8 +17,6 @@ import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 
 export type { Move } from './station-routes';
 type Direction = ThroughTraffic['direction'];
-
-export const OVERTAKING_TRACKS = buildStations()[0].freightTrackIds;
 
 type Service = ThroughServiceId;
 
@@ -44,17 +38,13 @@ export function throughMoves(
   t: Pick<ThroughTraffic, 'direction' | 'siding'>,
   platform?: string,
 ) {
-  const key = JSON.stringify([service, t.direction, t.siding, platform]);
-  return cachedMoves(network, key, () => {
-    const travel = travelOf(t.direction);
-    const entry = serviceEntry(network, service, travel),
-      exit = serviceExit(network, service, travel);
-    return movesAlong(network, portalStart(entry), [
-      { stop: stationHomeStop(network, entry), stand: true },
-      ...middleStops(network, service, t, platform),
-      { stop: portalExitGoal(network, exit), stand: false },
-    ]);
-  });
+  const travel = travelOf(t.direction);
+  return plannedMoves(
+    network,
+    serviceEntry(network, service, travel),
+    serviceExit(network, service, travel),
+    middleStops(network, service, t, platform),
+  );
 }
 
 function middleStops(
@@ -63,7 +53,7 @@ function middleStops(
   t: Pick<ThroughTraffic, 'direction' | 'siding'>,
   platform?: string,
 ) {
-  if (haltsAtPlatform(service))
+  if (haltsAtPlatform(network, service))
     return [{ stop: haltStop(network, t.direction, platform), stand: true }];
   if (!t.siding) return [];
   const travel = t.direction === 'westbound' ? -1 : 1;
@@ -83,8 +73,7 @@ export const throughIndex: Record<ThroughTraffic['phase'], number> = {
   departing: 2,
 };
 
-export const HALT_TRACK = buildStations()[0].trackIds[1];
-export const haltsAtPlatform = (service: Service) => service === 'express';
+export const haltsAtPlatform = platformHalt;
 
 export function haltStop(network: Network, d: Direction, edgeId?: string) {
   const dir = d === 'westbound' ? -1 : 1;

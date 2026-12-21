@@ -1,3 +1,6 @@
+import { handOverLoads } from './wagon-handover';
+import { localName } from './level-services';
+import { forwarded } from './level-freight';
 import { yardRouteFree } from './neighbour-yard-routes';
 import { tickNeighbourDelivery } from './neighbour-yard-work';
 import { tryPlannedReturn } from './transfer-auto-return';
@@ -10,11 +13,7 @@ import {
   settleTransferFormation,
 } from './transfer-formation-departure';
 import type { Consist, GameState, TransferTrip } from '../shared/types';
-import {
-  deliverToNeighbour,
-  deliveryWait,
-  loadAtNeighbour,
-} from './economy-wagons';
+import { loadAtNeighbour } from './economy-wagons';
 import { updateTransports } from './economy-transport';
 import { emit } from './engine-events';
 import { driverCall, radio, voiced } from './radio';
@@ -47,19 +46,13 @@ import {
   stationHaltReached,
 } from './transfer-entry';
 
-function forwarded(neighbourId: string, to: string) {
-  return (
-    to === neighbourId || (neighbourId === 'lindenau' && to === 'westhafen')
-  );
-}
-
 function arrivingLoads(s: GameState, trip: TransferTrip, c: Consist) {
   return s.orders.filter(
     (o) =>
       c.vehicleIds.includes(o.vehicleId) &&
       o.phase === 'ready' &&
       o.operation === 'load' &&
-      forwarded(trip.neighbourId, o.to),
+      forwarded(s, trip.neighbourId, o.to),
   );
 }
 
@@ -75,7 +68,7 @@ function tryDepart(s: GameState, trip: TransferTrip, c: Consist) {
   trip.phase = 'departed';
   trip.waitReason = '';
   trip.departedAt = s.time;
-  emit(s, `${trainLabel(trip.train)} hat Falkenried verlassen.`);
+  emit(s, `${trainLabel(trip.train)} hat ${localName(s)} verlassen.`);
 }
 
 function tryArrive(s: GameState, trip: TransferTrip, c: Consist) {
@@ -93,19 +86,14 @@ function tryArrive(s: GameState, trip: TransferTrip, c: Consist) {
       'Rangierweg zum Absetzgleis belegt.',
     );
   const loads = trip.draft ? [] : arrivingLoads(s, trip, c);
-  const wait = trip.draft ? null : deliveryWait(s, trip.neighbourId, loads);
+  const wait = trip.draft ? null : handOverLoads(s, trip.neighbourId, loads);
   if (wait) return trafficWait(s, trip, trainLabel(trip.train), wait);
-  finishOutwardTrip(s, trip, c, loads);
+  finishOutwardTrip(s, trip, c);
 }
 
-function finishOutwardTrip(
-  s: GameState,
-  trip: TransferTrip,
-  c: Consist,
-  loads: ReturnType<typeof arrivingLoads>,
-) {
+function finishOutwardTrip(s: GameState, trip: TransferTrip, c: Consist) {
   trip.waitReason = '';
-  for (const o of loads) deliverToNeighbour(s, o);
+
   if (trip.tracks?.setOut) setOutWagons(s, trip, c);
   updateTransports(s);
   const name = stationById(s.network, trip.neighbourId)!.name;
@@ -118,7 +106,7 @@ function finishOutwardTrip(
 }
 
 export function provideAtNeighbour(s: GameState, trip: TransferTrip) {
-  const wait = neighbourWait(trip.neighbourId, s.time);
+  const wait = neighbourWait(trip.neighbourId, s.time, s);
   if (wait) throw Error(wait);
   if (trip.draft?.need) return providePickupWagons(s, trip);
   for (const v of vehiclesAt(s, trip.neighbourId))

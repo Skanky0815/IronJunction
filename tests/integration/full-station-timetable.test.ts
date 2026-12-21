@@ -39,6 +39,7 @@ describe('Fahrplan bei vollem Bahnhof', () => {
   it('lässt fällige Züge warten, ohne sie aus dem Fahrplan zu streichen', () => {
     const s = createGame();
     applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
+    const stock = structuredClone(s.consists.filter((c) => !c.offstage));
     fillStation(s);
     const visits = REGULAR_SERVICES.map((k) => s[k]?.completedVisits);
     let before = known(s);
@@ -49,7 +50,17 @@ describe('Fahrplan bei vollem Bahnhof', () => {
       for (const n of before) expect(now).toContain(n);
       before = now;
     }
-    expect(s.passenger!.phase).not.toBe('scheduled');
+    const train = s.passenger!;
+    expect(train.phase).toBe('scheduled');
+    expect(train.waitReason).toMatch(/Wartet beim Nachbarn.*belegt/);
+    expect(
+      s.lineBlocks
+        .flatMap((l) => l.trains)
+        .some((t) => t.consistId === train.consistId),
+    ).toBe(false);
     expect(REGULAR_SERVICES.map((k) => s[k]?.completedVisits)).toEqual(visits);
+    s.consists = [...s.consists.filter((c) => c.offstage), ...stock];
+    for (let i = 0; i < 20 * 5400 && train.phase === 'scheduled'; i++) tick(s);
+    expect(train.phase).not.toBe('scheduled');
   }, 120_000);
 });

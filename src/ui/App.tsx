@@ -16,11 +16,11 @@ const showRegions = import.meta.env.DEV && !!previewRegion();
 
 export function App() {
   const sim = useSimulation();
-  return <StationApp key={sim.state?.district?.station ?? 'local'} sim={sim} />;
+  return <StationApp key={sim.state?.levelId ?? 'local'} sim={sim} />;
 }
 function StationApp({ sim }: { sim: ReturnType<typeof useSimulation> }) {
   const { state, error } = sim;
-  const ui = useAppUi();
+  const ui = useAppUi(state);
   const controls = useRef<MapControls | null>(null);
   const keyboard = useRef<AppCtx | null>(null);
   useKeyboardShortcuts(keyboard);

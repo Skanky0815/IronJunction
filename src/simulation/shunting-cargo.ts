@@ -8,9 +8,9 @@ import {
 } from './station-loading';
 import { cargoWaitReason } from './cargo';
 
-export function validCargoStep(step: CargoStep) {
+export function validCargoStep(s: GameState, step: CargoStep) {
   return (
-    supportsStep(step) &&
+    supportsStep(s, step) &&
     Array.isArray(step.orderIds) &&
     step.orderIds.length > 0 &&
     step.orderIds.every((id) => typeof id === 'string' && id.length > 0) &&
@@ -56,7 +56,7 @@ export function shuntingOwnsLoading(
       o.status === 'running' &&
       c.vehicleIds.includes(o.locomotiveId) &&
       step?.kind === 'load' &&
-      loadingFacility(step.site)?.handling === 'quarry' &&
+      loadingFacility(step.site, s)?.handling === 'quarry' &&
       orderIds.every((id) => step.orderIds.includes(id))
     );
   });

@@ -50,6 +50,7 @@ it('runs both models in goods services and preserves the cab restrictions', () =
   }
   const visiting = Object.values(
     visitingFleet(
+      s,
       [
         { classKey: 'ommk', brakeCab: false },
         { classKey: 'otmmk', brakeCab: true },

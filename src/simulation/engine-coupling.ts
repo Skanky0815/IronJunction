@@ -93,7 +93,7 @@ function interruptLoading(s: GameState, c: Consist) {
   );
   for (const o of working) {
     o.phase = 'pending';
-    syncCargoVehicle(s.vehicles[o.vehicleId], o);
+    syncCargoVehicle(s.vehicles[o.vehicleId], o, s);
   }
   if (!working.length) return;
   c.status = 'Ladearbeiten unterbrochen';

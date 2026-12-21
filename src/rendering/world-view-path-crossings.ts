@@ -48,8 +48,9 @@ function crossingPart(c: PathCrossing, index: number): Part {
 }
 
 export function drawPathCrossings(ctx: WorldContext) {
-  const parts = pathCrossings(ctx.network).map(crossingPart),
-    layer = new Container(),
+  const parts = pathCrossings(ctx.network).map(crossingPart);
+  if (!parts.length) return;
+  const layer = new Container(),
     g = new ModelLayer();
   layer.addChild(g);
   gpuLift(RAIL_LEVEL - 0.075, () =>

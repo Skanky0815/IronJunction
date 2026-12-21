@@ -160,6 +160,10 @@ function MapNameplates({
   props: WorldViewProps;
   scene: ReturnType<typeof useWorldScene>;
 }) {
+  const tracks = useMemo(
+    () => trackNameplates(props.state.network),
+    [scene.layout],
+  );
   const plates = useMemo(() => platesOf(props.state.network), [scene.layout]);
   return (
     <>
@@ -169,6 +173,7 @@ function MapNameplates({
         visible={props.showNumbers}
       />
       <TrackNameplates
+        plates={tracks}
         visible={props.showTrackNames || props.showNumbers}
         layer={scene.trackPlateLayer}
       />
@@ -207,6 +212,7 @@ function BuildingNameplates(props: {
 }
 
 function TrackNameplates(props: {
+  plates: ReturnType<typeof trackNameplates>;
   visible: boolean;
   layer: RefObject<HTMLDivElement | null>;
 }) {
@@ -217,7 +223,7 @@ function TrackNameplates(props: {
       aria-hidden="true"
       style={{ display: props.visible ? undefined : 'none' }}
     >
-      {trackNameplates.map((track) => (
+      {props.plates.map((track) => (
         <span key={track.id} data-track-id={track.id}>
           {track.text}
         </span>

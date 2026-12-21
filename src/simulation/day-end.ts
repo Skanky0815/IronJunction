@@ -1,3 +1,5 @@
+import { initialTrainNumbers } from './service-start';
+import { slotRuns, operatingRuns, type OperatingRun } from './operating-runs';
 import type { GameState } from '../shared/types';
 import { emit } from './engine-events';
 import { book, settleUpkeep } from './ledger';
@@ -8,12 +10,10 @@ import { trainName } from './neighbours';
 import { produceOvernight } from './night-production';
 import { clearNight } from './day-end-reset';
 import { forgetOpenStamps } from './stamp-deadline';
-import {
-  REGULAR_SERVICES,
-  regularLabel,
-  restartServices,
-} from './day-end-services';
-import { dayOf, inServiceHours, nextServiceStart } from './service-day';
+import { regularLabel, restartServices } from './day-end-services';
+import { clock } from './special-trains';
+import { lineFor } from './train-services';
+import { DAY, dayOf, inServiceHours, nextServiceStart } from './service-day';
 
 const FREIGHT_IDLE = ['scheduled', 'waiting', 'complete'];
 
@@ -24,18 +24,37 @@ function waitingOffstage(s: GameState, consistId: string) {
   );
 }
 
-export function dayEndBlockers(s: GameState) {
-  const trains = REGULAR_SERVICES.filter(
-    (k) => s[k] && s[k].phase !== 'scheduled',
-  ).map((k) => regularLabel(s, k));
-  if (
-    s.freight &&
-    !FREIGHT_IDLE.includes(s.freight.phase) &&
-    !(
-      s.freight.phase === 'departing' && waitingOffstage(s, s.freight.consistId)
-    )
-  )
-    trains.push(freightWho(s));
+function activeRun(s: GameState, trip: OperatingRun) {
+  if (trip.phase === 'scheduled') return false;
+  if (trip.kind === 'transfer')
+    return (
+      !FREIGHT_IDLE.includes(trip.phase) &&
+      !(trip.phase === 'departing' && waitingOffstage(s, trip.consistId))
+    );
+  if (trip.kind !== 'manual') return true;
+  const c = s.consists.find((c) => c.id === trip.consistId)!;
+  return (
+    (c.movementMode === 'train' && !!(c.speed || c.target || c.journey)) ||
+    s.lineBlocks.some((l) => l.trains.some((t) => t.consistId === c.id))
+  );
+}
+export function runLabel(s: GameState, trip: OperatingRun) {
+  switch (trip.kind) {
+    case 'dispatch':
+      return regularLabel(s, trip.key);
+    case 'manual':
+      return trip.guide.inbound;
+    case 'transfer':
+      return freightWho(s);
+    case 'slot':
+      return trainName(s, trip.consistId);
+  }
+}
+export function activeRuns(s: GameState) {
+  return operatingRuns(s).filter((trip) => activeRun(s, trip));
+}
+export function runningTrains(s: GameState) {
+  const trains = activeRuns(s).map((trip) => runLabel(s, trip));
   for (const trip of s.transfers.trips)
     if (
       trip.phase !== 'ordered' &&
@@ -55,6 +74,35 @@ export function dayEndBlockers(s: GameState) {
   return [...new Set(trains)];
 }
 
+function pendingTrains(s: GameState) {
+  if (inServiceHours(s.time)) return [];
+  const morning = nextServiceStart(s.time);
+  return slotRuns(s)
+    .filter(
+      (r) =>
+        r.phase === 'scheduled' && r.slot >= morning - DAY && r.slot < morning,
+    )
+    .sort((a, b) => a.due - b.due)
+    .map((r) => {
+      const category = lineFor(s, r.service).category;
+      return (
+        trainLabel({ category, number: r.number }) +
+        ' (Start ' +
+        clock(r.due) +
+        ' Uhr)'
+      );
+    });
+}
+
+export function dayEndStatus(s: GameState) {
+  return { running: runningTrains(s), pending: pendingTrains(s) };
+}
+
+export function dayEndBlockers(s: GameState) {
+  const { running, pending } = dayEndStatus(s);
+  return [...running, ...pending];
+}
+
 export function nightFee(s: GameState) {
   const count = Object.values(s.vehicles).filter(
     (v) => v.kind === 'locomotive' && ownVehicle(v),
@@ -70,11 +118,18 @@ export function daySummary(s: GameState) {
   return { income, expenses, fee, result: income - expenses - fee };
 }
 
-export function dayEndReason(s: GameState) {
+export function dayEndReason(s: GameState, status = dayEndStatus(s)) {
   if (inServiceHours(s.time)) return 'Dienstende erst ab 21:00 Uhr.';
-  const trains = dayEndBlockers(s);
-  if (!trains.length) return null;
-  return `Dienstende erst, wenn kein Zug mehr auf der Strecke oder in der Einfahrt ist. Noch unterwegs: ${trains.join(', ')}.`;
+  if (s.turntable && s.turntable.angle !== s.turntable.target)
+    return 'Die Drehscheibe dreht noch.';
+  const { running, pending } = status;
+  if (!running.length && !pending.length) return null;
+  return [
+    running.length && `Noch unterwegs: ${running.join(', ')}.`,
+    pending.length && `Noch geplant: ${pending.join(', ')}.`,
+  ]
+    .filter(Boolean)
+    .join(' ');
 }
 
 function closeBooks(s: GameState) {
@@ -92,15 +147,7 @@ function closeBooks(s: GameState) {
 
 function openBooks(s: GameState) {
   s.ledger.upkeepDue = 0;
-  s.trainNumbers = {
-    day: dayOf(s.time),
-    passenger: 0,
-    freight: 0,
-    express: 0,
-    rapid: 0,
-    goods: 0,
-    special: 0,
-  };
+  s.trainNumbers = initialTrainNumbers(s.time);
 }
 
 export function endServiceDay(s: GameState) {
@@ -116,6 +163,7 @@ export function changeServiceDay(s: GameState) {
   s.time = nextServiceStart(from);
   produceOvernight(s, from, s.time);
   restartServices(s);
+
   openBooks(s);
   emit(s, `Tag ${dayOf(s.time) + 1}: Dienstbeginn 08:00 Uhr.`, 'success');
 }

@@ -1,3 +1,7 @@
+import { portalSide, requireNeighbourPortal } from './neighbour-connection';
+import { wagonReleaseReason } from './wagon-handover';
+
+import { localName } from './level-services';
 import { discardTransferDraft, transferDraft } from './transfer-drafts';
 import { dispatchTransfer } from './transfer-dispatch';
 import { lineOfPortal } from './virtual-line-dispatch';
@@ -11,12 +15,12 @@ import type {
   TravelDirection,
 } from '../shared/types';
 import { cargoBusy } from './cargo';
-import { departureReady } from './economy-wagons';
+
 import { driveTo } from './engine-drive-commands';
 import { emit } from './engine-events';
 import { automaticConsist } from './freight';
 import { stationById } from './neighbour-stock';
-import { exitGoal, portalById, portalPoint } from './portals';
+import { exitGoal, portalById } from './portals';
 import { ownVehicle } from './prices';
 import { addEntry } from './timetable';
 import { trainLabel } from './train-numbers';
@@ -36,7 +40,7 @@ export function ownLocomotive(s: GameState, c: Consist) {
 }
 
 function stateReason(s: GameState, c: Consist) {
-  if (c.offstage) return 'Der Zug steht nicht in Falkenried.';
+  if (c.offstage) return 'Der Zug steht nicht in ' + localName(s) + '.';
   if (automaticConsist(s, c)) return 'Dieser Zug gehört zum Streckendienst.';
   if (c.speed !== 0 || c.target !== null || c.journey)
     return 'Zuerst anhalten.';
@@ -62,17 +66,10 @@ export function wagonReason(s: GameState, c: Consist) {
   const wagons = c.vehicleIds.filter(
     (id) => s.vehicles[id].kind !== 'locomotive',
   );
-  if (wagons.some((id) => !departureReady(s, id)))
-    return 'Wagenaufträge zuerst abschließen; nur abholbereite oder leere Wagen.';
-  return null;
+  return wagonReleaseReason(s, wagons);
 }
-
 export function directionOf(s: GameState, portalId: string): TravelDirection {
-  const xs = s.network.portals.map((p) => portalPoint(s.network, p).x);
-  const middle = (Math.min(...xs) + Math.max(...xs)) / 2;
-  return portalPoint(s.network, portalById(s.network, portalId)).x < middle
-    ? 'west'
-    : 'east';
+  return portalSide(s.network, portalById(s.network, portalId));
 }
 
 export function nextTrain(
@@ -187,8 +184,8 @@ export function cancelTransfer(s: GameState, locomotiveId: string) {
 
 function driveTransfer(s: GameState, c: Consist, neighbourId: string) {
   const consistId = c.id;
-  const portalId = stationById(s.network, neighbourId)!.portalIds[0];
-  const goal = exitGoal(s.network, portalById(s.network, portalId));
+  const portal = requireNeighbourPortal(s.network, neighbourId, 'outbound');
+  const goal = exitGoal(s.network, portal);
   const mode = c.movementMode;
   c.movementMode = 'train';
   try {
@@ -202,7 +199,7 @@ function driveTransfer(s: GameState, c: Consist, neighbourId: string) {
     c.movementMode = mode;
     throw error;
   }
-  return portalId;
+  return portal.id;
 }
 
 export function confirmTransferFormation(

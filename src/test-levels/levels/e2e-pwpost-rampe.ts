@@ -57,7 +57,7 @@ function parcels(s: GameState): TransportOrder {
 }
 
 function unload(s: GameState, v: Vehicle) {
-  syncCargoVehicle(v, loadNeighbourOrder(s, v, parcels(s), 3));
+  syncCargoVehicle(v, loadNeighbourOrder(s, v, parcels(s), 3), s);
   startCargo(
     s,
     s.consists.find((x) => x.id === v.id)!,
@@ -79,6 +79,7 @@ function rampNetwork() {
 function ramp(keys: [string, string]) {
   const network = rampNetwork();
   const vehicles = keys.map(post);
+  network.isolatedLoadingLevel = 'falkenried';
   const high = loadingZone(network, 'goodsShed').high;
   const consists = vehicles.map((v, i) =>
     parked(

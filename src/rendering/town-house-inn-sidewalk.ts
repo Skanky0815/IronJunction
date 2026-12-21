@@ -1,14 +1,14 @@
-import { INN_SITE } from './settlement-layout';
+import type { SettlementHouse } from './settlement-layout';
 import { ESTATE } from './worker-estate-layout';
 import { box } from './platform-primitives';
 
-export function innSidewalkShapes() {
-  const front = INN_SITE.x + INN_SITE.depth / 2,
-    back = front - INN_SITE.depth;
-  const top = INN_SITE.y - ESTATE.width / 2,
+export function innSidewalkShapes(site: SettlementHouse) {
+  const front = site.x + site.depth / 2,
+    back = front - site.depth;
+  const top = site.y - ESTATE.width / 2,
     bottom = top + ESTATE.width;
   const left = back - 2.5,
-    width = INN_SITE.depth + 5,
+    width = site.depth + 5,
     p = 0xa1a8a6,
     c = 0x69716e;
   return [

@@ -1,6 +1,8 @@
 import type { Railway } from './railways';
 import type {
   Arrival,
+  IndustryId,
+  NeighbourWagonRequest,
   GameState,
   ServiceFormation,
   ServiceId,
@@ -16,12 +18,16 @@ import type { CargoStep } from './shunting-types';
 export type Command =
   | { type: 'turnTable'; stall: number }
   | { type: 'stationCargo'; consistId: string; step: CargoStep }
-  | { type: 'loadQuarry'; consistId: string }
+  | {
+      type: 'loadQuarry';
+      consistId: string;
+      track?: import('./types').LoadingSite;
+    }
   | { type: 'pullOut'; consistId: string; signalId: string }
   | { type: 'driveToCoalCrane'; vehicleId: string; craneId: string }
   | { type: 'driveToSand'; vehicleId: string; craneId: string }
   | { type: 'driveToWaterCrane'; vehicleId: string; craneId: string }
-  | { type: 'driveToSlagPit'; vehicleId: string }
+  | { type: 'driveToSlagPit'; vehicleId: string; edgeId?: string }
   | { type: 'driveToWorkshop'; vehicleId: string; edgeId?: string }
   | { type: 'lockDetectedRoute'; signalId: string; expectedEdgeId?: string }
   | {
@@ -78,7 +84,7 @@ export type Command =
       service: ServiceId;
       formation: ServiceFormation | null;
     }
-  | { type: 'givePrecedence'; service: ServiceId }
+  | { type: 'givePrecedence'; service: ServiceId; runId?: string }
   | { type: 'stampTrain'; service: ServiceId; number: number }
   | { type: 'buyVehicle'; model: string; administration?: Railway }
   | { type: 'purchasePickup'; purchaseId: string; pickup: boolean }
@@ -105,7 +111,7 @@ export type Command =
     }
   | {
       type: 'requestNeighbourWagons';
-      neighbourId: 'lindenau' | 'westhafen';
+      neighbourId: NeighbourWagonRequest['neighbourId'];
       need: WagonNeed;
     }
   | { type: 'cancelNeighbourWagonRequest'; requestId: string }
@@ -121,6 +127,7 @@ export type Command =
   | { type: 'requestPickupWagons'; locomotiveId: string }
   | {
       type: 'buyNeighbourCoal';
+      target?: IndustryId;
       locomotiveId: string;
       vehicleId: string;
       amount: number;
@@ -145,7 +152,7 @@ export type Command =
   | { type: 'move'; consistId: string; edgeId: string; distance: number }
   | { type: 'stop'; consistId: string }
   | { type: 'reverse'; consistId: string }
-  | { type: 'couple'; consistId: string; at?: 'rear' }
+  | { type: 'couple'; consistId: string; at?: 'front' | 'rear' }
   | { type: 'split'; consistId: string; after: number }
   | { type: 'attachExpressGoods'; consistId: string }
   | { type: 'switch'; switchId: string }

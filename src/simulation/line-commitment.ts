@@ -1,28 +1,23 @@
 import type { Consist, GameState } from '../shared/types';
-import { serviceExit } from './service-portals';
-import { travelOf, portalById } from './portals';
-import { transferPortal } from './freight-phases';
-import { THROUGH_SERVICES } from './train-services';
+import { runEnds, operation } from './run-intent';
+import { portalById } from './portals';
+import { transferExit } from './freight-phases';
+import { regularRun } from './operating-runs';
 import { neighbourOf, trainName } from './neighbours';
+
 import { waitingTrains } from './dispatching';
 
-function regularExit(s: GameState, c: Consist) {
-  for (const key of ['passenger', 'counterPassenger'] as const)
-    if (s[key]?.consistId === c.id)
-      return serviceExit(s.network, 'passenger', travelOf(s[key].direction));
-  for (const id of THROUGH_SERVICES)
-    if (s[id]?.consistId === c.id)
-      return serviceExit(s.network, id, travelOf(s[id].direction));
-  return null;
-}
-
 export function exitLineOf(s: GameState, c: Consist) {
-  const run = s.westhafenRuns?.find((r) => r.consistId === c.id);
-  if (run && ['boarding', 'departing'].includes(run.phase)) return run.exit;
-  if (s.freight?.consistId === c.id) return transferPortal(s).lineId;
-  return regularExit(s, c)?.lineId ?? null;
+  if (s.freight?.consistId === c.id) return transferExit(s).lineId;
+  const trip = regularRun(s, c.id);
+  if (!trip) return null;
+  if (
+    ['turn', 'exchange'].includes(operation(s, trip)) &&
+    !['boarding', 'departing'].includes(trip.phase)
+  )
+    return null;
+  return runEnds(s, trip).exit.lineId;
 }
-
 function rank(s: GameState, consistId: string) {
   const index = waitingTrains(s).findIndex((t) => t.consistId === consistId);
   return index < 0 ? Infinity : index;
@@ -58,4 +53,21 @@ export function opposingCommitment(s: GameState, c: Consist) {
   if (!ahead.length) return null;
   const names = ahead.map((t) => trainName(s, t.consistId)).join(', ');
   return `Gegenzug ${names} kommt aus ${neighbourOf(s.network, exit).name}.`;
+}
+
+export function throughCommitment(s: GameState, c: Consist, portalId: string) {
+  const line = portalById(s.network, portalId).lineId;
+  const other = s.consists.find((train) => {
+    if (train.id === c.id || train.offstage) return false;
+    const trip = regularRun(s, train.id);
+    return (
+      !!trip &&
+      operation(s, trip) === 'pass' &&
+      ['approaching', 'atSignal', 'passing'].includes(trip.phase) &&
+      exitLineOf(s, train) === line
+    );
+  });
+  return other
+    ? 'Durchfahrt von ' + trainName(s, other.id) + ' hat Vorrang.'
+    : null;
 }

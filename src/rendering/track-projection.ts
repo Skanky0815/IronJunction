@@ -10,8 +10,13 @@ export function liftPoint(p: Point, h: number) {
   const d = heightOffset(h);
   return { x: p.x + d.x, y: p.y + d.y };
 }
+export function railAnchor(g: TrackGeometry, d: number, offset = 0) {
+  const { x, y } = offsetSample(g, d, offset);
+  return { x, y, z: heightAt(g, d) + RAIL_LEVEL };
+}
 export function railPoint(g: TrackGeometry, d: number, offset = 0) {
-  return liftPoint(offsetSample(g, d, offset), heightAt(g, d) + RAIL_LEVEL);
+  const p = railAnchor(g, d, offset);
+  return liftPoint(p, p.z);
 }
 export function nearestRail(g: TrackGeometry, p: Point) {
   let h = RAIL_LEVEL + (g.profile?.[0]?.[1] ?? 0);

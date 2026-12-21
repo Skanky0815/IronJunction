@@ -1,5 +1,7 @@
+import { initialTrainNumbers } from './service-start';
+import { runNumber, nextCount } from './run-plan';
 import type { Consist, GameState, ServiceId, TrainRun } from '../shared/types';
-import { serviceLines } from './train-services';
+import { lineFor } from './train-services';
 import { trainCategories } from './train-categories';
 
 export type ServiceLineId = ServiceId;
@@ -8,16 +10,7 @@ import type { TravelDirection } from '../shared/types';
 
 function rollDay(s: GameState) {
   const day = Math.floor(s.time / 86400);
-  if (s.trainNumbers.day !== day)
-    s.trainNumbers = {
-      day,
-      passenger: 0,
-      freight: 0,
-      express: 0,
-      rapid: 0,
-      goods: 0,
-      special: 0,
-    };
+  if (s.trainNumbers.day !== day) s.trainNumbers = initialTrainNumbers(s.time);
 }
 
 export function assignTrain(
@@ -27,10 +20,9 @@ export function assignTrain(
   direction: TravelDirection,
 ): TrainRun {
   rollDay(s);
-  if (direction === 'west') s.trainNumbers[line]++;
-  const { numberBase, category } = serviceLines[line];
-  const number =
-    numberBase + 2 * s.trainNumbers[line] + (direction === 'east' ? 1 : 0);
+  s.trainNumbers[line] = nextCount(s.trainNumbers[line], direction);
+  const { category } = lineFor(s, line);
+  const number = runNumber(s, line, s.trainNumbers[line], direction);
   c.train = { number, category };
   return c.train;
 }

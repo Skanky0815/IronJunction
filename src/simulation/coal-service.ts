@@ -1,3 +1,4 @@
+import { connectedCoalCrane, type CoalCraneSite } from './coal-sites';
 import type { Consist, GameState } from '../shared/types';
 import { supplyCapacity } from './locomotive-classes';
 import { stock, storeState, transfer } from './economy-state';
@@ -7,11 +8,26 @@ export const HUNT_SECONDS = 30;
 export const COAL_POUR = { start: 20, end: 21.5 };
 type Delivery = NonNullable<NonNullable<Consist['service']>['coal']>;
 
+export function availableCoal(
+  s: GameState,
+  site: CoalCraneSite,
+  except?: string,
+) {
+  let amount = stock(s, site.store, 'Kohle') * 1000;
+  for (const c of s.consists) {
+    const coal = c.service?.coal;
+    if (!coal || c.id === except) continue;
+    if (connectedCoalCrane(s, c.vehicleIds[0])?.store === site.store)
+      amount -= coal.amount - coal.delivered;
+  }
+  return Math.max(0, amount);
+}
+
 export function planCoalService(s: GameState, c: Consist): Delivery {
   const v = s.vehicles[c.vehicleIds[0]];
   const amount = Math.min(
     supplyCapacity(v).fuel - v.fuel,
-    stock(s, 'bw', 'Kohle') * 1000,
+    availableCoal(s, connectedCoalCrane(s, v.id)!),
   );
   return {
     amount,
@@ -35,7 +51,7 @@ export function refillCoalService(s: GameState, c: Consist, dt: number) {
   const service = c.service!,
     coal = service.coal!;
   const v = s.vehicles[c.vehicleIds[0]],
-    store = storeState(s, 'bw', 'Kohle')!;
+    store = storeState(s, connectedCoalCrane(s, v.id)!.store, 'Kohle')!;
   const elapsed = coal.duration - Math.max(0, service.remaining - dt);
   const desired = coalDeliveredAt(coal, elapsed) - coal.delivered;
   const amount = Math.max(

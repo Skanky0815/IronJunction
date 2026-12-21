@@ -4,7 +4,6 @@ import { applyCommand } from '../../src/simulation/engine';
 import { configureThrough } from '../../src/simulation/through';
 import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 import { locate } from '../../src/simulation/track';
-import { HALT_TRACK } from '../../src/simulation/through-routes';
 import { validateSave } from '../../src/persistence/save';
 import type { GameState, ThroughServiceId } from '../../src/shared/types';
 import { runUntil } from '../helpers/scenario';
@@ -26,7 +25,9 @@ describe('D mit Halt und S ohne Halt', () => {
     s.express!.nextDue = s.time;
     runUntil(s, (x) => x.express!.phase === 'boarding', 40000);
     const c = consist(s, 'express');
-    expect(locate(s.network, c.path, c.head).edgeId).toBe(HALT_TRACK);
+    expect(locate(s.network, c.path, c.head).edgeId).toBe(
+      s.network.stations![0].trackIds[1],
+    );
     expect(c.speed).toBe(0);
     const departAt = s.express!.departAt;
     expect(departAt).toBeGreaterThan(s.time);

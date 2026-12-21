@@ -1,6 +1,7 @@
 import { s36Catalogue } from './asset-lab-s36';
 import { t18Catalogue } from './asset-lab-t18';
 import { beerCatalogue } from './asset-lab-beer-setup';
+import { objectKeys } from '../levels/objects';
 import { nmCatalogue } from './asset-lab-nm';
 import { goodsCatalogue } from './asset-lab-goods';
 import { townCatalogue, townDefinition } from './asset-lab-town';
@@ -39,7 +40,7 @@ import { STATION_VARIANTS } from '../rendering/station-model';
 import { quarryCatalogue } from './asset-lab-quarry';
 import { sawmillCatalogue } from './asset-lab-sawmill';
 import { signalBoxCatalogue } from './asset-lab-signal-box';
-import { westhafenCatalogue } from './asset-lab-westhafen';
+import { structureCatalogue } from './asset-lab-structures';
 import { depotCatalogue } from './asset-lab-depot';
 import { junctionCatalogue } from './asset-lab-junctions';
 import { blockPostCatalogue } from './asset-lab-block-post';
@@ -114,7 +115,7 @@ export type Definition = {
       | 'engineShed'
       | 'waterTower'
       | 'harbourCrane'
-      | 'westhafen'
+      | 'structure'
       | 'goods'
       | 'sawmill'
       | 'quarry'
@@ -167,7 +168,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...sawmillCatalogue(),
   ...signalBoxCatalogue(),
   ...depotCatalogue(),
-  ...westhafenCatalogue(),
+  ...structureCatalogue(),
   ...junctionCatalogue(),
   ...blockPostCatalogue(),
   ...vehicleCatalogue(base['lok-01']),
@@ -186,7 +187,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ),
   ...Object.fromEntries(
     Object.keys(STATION_VARIANTS).map((variant) => [
-      `station:${variant}`,
+      objectKeys.station(variant),
       {
         label: `Empfangsgebäude · ${{ porch: 'Modul · Holzvorbau', small: 'Klein', medium: 'Mittel', large: 'Groß', hall: 'Modul · Hauptbau zweigeschossig', tower: 'Modul · Hauptbau dreigeschossig', wing: 'Modul · Seitenflügel', annex: 'Modul · Anbau' }[variant as keyof typeof STATION_VARIANTS]}`,
         prefix: 'EG',
@@ -284,13 +285,13 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
     category: 'scenery',
     object: { type: 'signalBox', variant: 'standard' },
   },
-  sawmill: {
+  [objectKeys.sawmill]: {
     label: 'Sägewerk',
     prefix: 'W',
     category: 'scenery',
     object: { type: 'sawmill', variant: 'complete' },
   },
-  quarry: {
+  [objectKeys.quarry]: {
     label: 'Schotterwerk',
     prefix: 'Q',
     category: 'scenery',

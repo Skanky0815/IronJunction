@@ -10,8 +10,10 @@ import {
 } from '../../src/rendering/sawmill-stock';
 import { placedSawmillParts } from '../../src/rendering/sawmill-model';
 
-const capacity = (c: 'Rundholz' | 'Schnittholz') =>
-  industry('saw').stores.find((x) => x.commodity === c)!.capacity;
+const capacity = (
+  s: ReturnType<typeof createWorld>,
+  c: 'Rundholz' | 'Schnittholz',
+) => industry('saw', s).stores.find((x) => x.commodity === c)!.capacity;
 
 describe('Sichtbarer Lagerbestand am Sägewerk', () => {
   it('maps stock to five clear steps', () => {
@@ -25,7 +27,7 @@ describe('Sichtbarer Lagerbestand am Sägewerk', () => {
 
   it('reads only the physical store, not wagon loads or orders', () => {
     const s = createWorld();
-    storeState(s, 'saw', 'Rundholz')!.amount = capacity('Rundholz');
+    storeState(s, 'saw', 'Rundholz')!.amount = capacity(s, 'Rundholz');
     storeState(s, 'saw', 'Schnittholz')!.amount = 0;
     for (const v of Object.values(s.vehicles))
       if (v.kind === 'wagon') v.load = v.capacity;
@@ -39,7 +41,7 @@ describe('Sichtbarer Lagerbestand am Sägewerk', () => {
       (step: number) => ({ logs: 0, boards: step }),
     ]) {
       const ids = (step: number) =>
-        sawmillStockParts(n, grow(step)).map((p) => p.id);
+        sawmillStockParts(n, grow(step), 'sawLogs').map((p) => p.id);
       expect(ids(0)).toEqual([]);
       for (let step = 1; step <= 4; step++) {
         expect(ids(step).length).toBeGreaterThan(ids(step - 1).length);

@@ -1,3 +1,4 @@
+import { freightPlan } from './level-freight';
 import type {
   CargoOrder,
   Consist,
@@ -10,7 +11,9 @@ import { stopped } from './engine-guards';
 import { automaticConsist } from './freight';
 import { industry, siteLabel } from './industries';
 import { loadingZone, loadingSections } from './loading-zones';
-import { ownVehicle } from './prices';
+import { dispatchable, formationTracks, exchangeYard } from './level-shunting';
+import { loadingFacility } from './station-loading';
+import { sectionName } from './loading-siding';
 import { quarrySite } from './quarry-site';
 import {
   MAX_SHUNT_STEPS,
@@ -55,12 +58,12 @@ function assignments(
       !(
         fixed &&
         goal === 'deliver' &&
-        o.site === 'mine' &&
+        loadingFacility(o.site, s)?.handling === 'quarry' &&
         o.phase === 'ready'
       ),
   );
   if (!compatible(remaining, goal)) return null;
-  if (ids.some((id) => !ownVehicle(s.vehicles[id]))) return null;
+  if (orders.some((o) => !dispatchable(s, o, goal))) return null;
   if (fixed && orders.some((o) => !fixed.includes(o.id))) return null;
   return orders;
 }
@@ -101,12 +104,14 @@ function drive(s: GameState, edgeId: string, distance: number): ShuntStep {
 function deliveryPoint(s: GameState, train: Consist, orders: CargoOrder[]) {
   const { site } = orders[0];
   const zone = loadingZone(s.network, site);
-  const distance =
-    site === 'mine'
-      ? quarrySite(s.network).distance - 10
-      : s.network.edges.kwRamp
-        ? zone.high - 1
-        : Math.min(zone.high - 1, s.network.edges[site].geometry.length - 10);
+  const quarry = loadingFacility(site, s)?.handling === 'quarry';
+  const clearance = freightPlan(s).deliveryClearance?.[site] ?? 10;
+  const distance = quarry
+    ? quarrySite(s.network, site).distance - 10
+    : Math.min(
+        zone.high - 1,
+        s.network.edges[site].geometry.length - clearance,
+      );
   const at = project(s, train, { edgeId: site, distance });
   if (
     !at ||
@@ -115,10 +120,12 @@ function deliveryPoint(s: GameState, train: Consist, orders: CargoOrder[]) {
   )
     return null;
   const placed = projectedState(s, at);
-  if (site === 'mine') {
+  if (quarry) {
     if (
       consistLength(s, at) >
-      s.network.edges.mine.geometry.length - quarrySite(s.network).distance - 10
+      s.network.edges[site].geometry.length -
+        quarrySite(s.network, site).distance -
+        10
     )
       return null;
   } else if (!orders.every((o) => inZone(placed, o))) return null;
@@ -130,7 +137,7 @@ function delivery(
   train: Consist,
   orders: CargoOrder[],
 ): ShuntStep[] | null {
-  const sections = loadingSections(orders[0].site).filter(
+  const sections = loadingSections(orders[0].site, s.network).filter(
     (id) => s.network.edges[id],
   );
   if (sections.length === 1) return sectionDelivery(s, train, orders);
@@ -152,12 +159,16 @@ function sectionDelivery(
 ): ShuntStep[] | null {
   const { site, operation } = orders[0];
   if (!s.network.edges[site]) return null;
-  const label = siteLabel(site);
+  const label = sectionName(siteLabel(site, s), site, s.network);
   const orderIds = orders.map((o) => o.id);
   const cargo = { kind: operation, site, label, orderIds };
-  if (site !== 'mine' && orders.every((o) => inZone(s, o))) return [cargo];
   if (
-    site === 'mine' &&
+    loadingFacility(site, s)?.handling !== 'quarry' &&
+    orders.every((o) => inZone(s, o))
+  )
+    return [cargo];
+  if (
+    loadingFacility(site, s)?.handling === 'quarry' &&
     locate(s.network, train.path, train.head).edgeId === site
   )
     return [cargo];
@@ -176,6 +187,26 @@ function room(s: GameState, train: Consist, edgeId: string, distance: number) {
   );
 }
 
+function formationSteps(
+  s: GameState,
+  train: Consist,
+  orders: CargoOrder[],
+  edgeId: string,
+  distance: number,
+): ShuntStep[] {
+  const step = drive(s, edgeId, distance);
+  step.label += ` · ${industry(orders[0].to, s).name}`;
+  if (!exchangeYard(s)) return [step];
+  const detach: ShuntStep = {
+    kind: 'detach',
+    wagonIds: orders.map((o) => o.vehicleId),
+    label: step.label,
+  };
+  const front = locate(s.network, train.path, train.head);
+  return front.edgeId === edgeId && Math.abs(front.distance - distance) < 0.05
+    ? [detach]
+    : [step, detach];
+}
 function formation(
   s: GameState,
   train: Consist,
@@ -188,9 +219,7 @@ function formation(
     return null;
   const length = consistLength(s, train);
   const parts = occupancy(s);
-  for (const edgeId of s.network.stations?.flatMap(
-    (station) => station.freightTrackIds,
-  ) ?? []) {
+  for (const edgeId of formationTracks(s)) {
     const size = s.network.edges[edgeId].geometry.length;
     if (
       size - 180 < length ||
@@ -199,9 +228,7 @@ function formation(
       continue;
     for (const distance of [(size + length) / 2, (size - length) / 2]) {
       if (!room(s, train, edgeId, distance)) continue;
-      const step = drive(s, edgeId, distance);
-      step.label += ` · ${industry(orders[0].to).name}`;
-      return [step];
+      return formationSteps(s, train, orders, edgeId, distance);
     }
   }
   return null;
@@ -277,7 +304,9 @@ function search(
   if (!groups.length && c.vehicleIds.length === 1)
     throw Error(
       goal === 'form'
-        ? 'Keine freien abholreifen eigenen Wagen.'
+        ? exchangeYard(s)
+          ? 'Keine freien abholreifen Wagen für den Dg.'
+          : 'Keine freien abholreifen eigenen Wagen.'
         : 'Keine freien eigenen Wagen mit offenem Ladeauftrag.',
     );
   throw Error(
@@ -301,6 +330,8 @@ export function dispatchShunting(
   )
     throw Error('Eine freie eigene Lok auswählen.');
   stopped(s, c);
+  if (goal === 'form' && !formationTracks(s).length)
+    throw Error('Kein Übergabegleis zur Zugbildung verfügbar.');
   const { steps, orderIds } = search(s, c, locomotiveId, goal);
   planShunting(s, locomotiveId, steps);
   shuntingOrder(s, locomotiveId)!.dispatch = { goal, orderIds, retryAt: 0 };

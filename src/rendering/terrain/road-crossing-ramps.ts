@@ -1,6 +1,6 @@
 import type { Container } from '../scene';
 import type { Network, Point } from '../../shared/types';
-import { roadCrossingSite } from '../road-crossing-site';
+import { roadCrossings } from '../road-crossing-site';
 import {
   CROSSING_HALF_SPAN,
   CROSSING_RAMP_RUN,
@@ -21,8 +21,16 @@ export function addRoadCrossingRamps(
   layout: TerrainLayout,
   textures: TerrainTextures,
 ) {
-  const site = roadCrossingSite(network);
-  if (!site) return;
+  for (const { site, paving } of roadCrossings(network))
+    if (!paving) addRamps(layer, network, layout, textures, site);
+}
+function addRamps(
+  layer: Container,
+  network: Network,
+  layout: TerrainLayout,
+  textures: TerrainTextures,
+  site: RoadCrossingSite,
+) {
   const height = (p: Point) =>
     Math.max(
       plateauHeight(network, p),

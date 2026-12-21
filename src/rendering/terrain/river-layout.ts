@@ -1,16 +1,10 @@
+import { networkLevel } from '../../levels/catalog';
+import type { Network } from '../../shared/types';
+import { memoByNetwork } from '../tracks/track3d/track3d-network-memo';
 import type { Point } from '../../shared/types';
-import { LANDSCAPE_RIVER } from '../landscape-layout';
-
-export const RIVER = {
-  waterHalf: 11,
-  bed: -1.1,
-  water: -0.45,
-  bank: 2.8,
-  shore: 4,
-  step: 2,
-};
-export const riverOuter = RIVER.waterHalf + RIVER.bank + RIVER.shore;
-
+import type { River } from '../../levels/terrain';
+export const riverOuter = (river: River) =>
+  river.waterHalf + river.bank + river.shore;
 export type RiverSample = Point & { nx: number; ny: number; along: number };
 
 function bezier(c: number[], t: number): Point {
@@ -53,10 +47,14 @@ function evenPoints(dense: Point[], step: number) {
   return points;
 }
 
-export function riverSamples(
-  curves: number[][] = LANDSCAPE_RIVER,
-  step = RIVER.step,
-): RiverSample[] {
+export function riverSamples({ curves, step }: River): RiverSample[] {
+  if (!curves.length) return [];
+  if (
+    !Number.isFinite(step) ||
+    step <= 0 ||
+    curves.some((c) => c.length !== 8 || !c.every(Number.isFinite))
+  )
+    throw Error('Ungültiger Flusslauf');
   const points = evenPoints(densePoints(curves), step);
   let along = 0;
   return points.map((p, i) => {
@@ -70,20 +68,41 @@ export function riverSamples(
   });
 }
 
-export function riverProfile(offset: number) {
+export function riverProfile(offset: number, river: River) {
   const o = Math.abs(offset),
-    edge = RIVER.waterHalf,
-    top = edge + RIVER.bank;
-  if (o <= edge - 3) return RIVER.bed;
+    edge = river.waterHalf,
+    top = edge + river.bank,
+    slope = Math.min(3, edge / 2);
+  if (o <= edge - slope) return river.bed;
   if (o <= edge)
-    return RIVER.bed + ((o - edge + 3) / 3) * (RIVER.water - RIVER.bed);
-  if (o <= top) return RIVER.water * (1 - (o - edge) / RIVER.bank);
+    return river.bed + ((o - edge + slope) / slope) * (river.water - river.bed);
+  if (o <= top) return river.water * (1 - (o - edge) / river.bank);
   return 0;
 }
 
-export function riverDistance(p: Point, samples = riverSamples()) {
+export function riverDistance(p: Point, samples: RiverSample[]) {
   let best = Infinity;
   for (const s of samples)
     best = Math.min(best, Math.hypot(p.x - s.x, p.y - s.y));
   return best;
 }
+
+export function riverCourses(rivers: readonly River[]) {
+  return rivers
+    .map((river) => {
+      const { waterHalf, shore, bank, bed, water } = river;
+      if (
+        ![waterHalf, shore, bank, bed, water].every(Number.isFinite) ||
+        waterHalf <= 0 ||
+        shore <= 0 ||
+        bank <= 0 ||
+        bed >= water
+      )
+        throw Error('Ungültiges Flussprofil');
+      return { river, samples: riverSamples(river) };
+    })
+    .filter(({ samples }) => samples.length >= 2 && samples.at(-1)!.along > 0);
+}
+export const terrainRivers = memoByNetwork((n: Network) =>
+  riverCourses(networkLevel(n)?.map.terrain.rivers ?? []),
+);

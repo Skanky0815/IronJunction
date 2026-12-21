@@ -49,6 +49,14 @@ it('bucht bei später Ausfahrt die Abfahrt und schließt die Türen vor dem Anfa
   expect(c.doorHold).toBeUndefined();
   runUntil(s, () => c.target !== null);
   expect(entry.departure).toBe(s.time);
+  const restored = validateSave(JSON.parse(JSON.stringify(s)));
+  const train = restored.consists.find((x) => x.id === c.id)!;
+  expect(train.doorHold).toBe(c.doorHold);
+  runUntil(restored, () => train.speed > 0);
+  expect(restored.time).toBeGreaterThanOrEqual(s.time + DOOR_SECONDS - 1e-8);
+  const records = restored.timetable.entries.filter((e) => e.number === 803);
+  expect(records).toHaveLength(1);
+  expect(records[0].departure).toBe(s.time);
   expect(c.doorHold).toBeCloseTo(s.time + DOOR_SECONDS, 6);
   const granted = s.time;
   runUntil(s, () => c.speed > 0);

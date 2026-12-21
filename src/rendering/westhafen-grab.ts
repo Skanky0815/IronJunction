@@ -1,3 +1,5 @@
+import type { StockSource } from '../levels/stock-displays';
+import { sourceLevel, STOCK_STEPS } from './stock-levels';
 import { beltLoads } from './westhafen-conveyor';
 import { visibleNear } from './camera-transform';
 import { variation } from './bulk-surface';
@@ -11,7 +13,9 @@ import type { Point } from '../shared/types';
 
 const steel = 0x474e49;
 type Frame = ReturnType<typeof grabFrame>;
-export function grabFrame(time: number, index: number) {
+export function grabFrame(time: number, index: number, share = 1) {
+  if (share <= 0)
+    return { y: -10.5, z: 10.95, open: 1, pour: 0, loaded: false };
   const clock = time + index * 11;
   const period = 34 + index * 2;
   const cycle = Math.floor(clock / period);
@@ -23,7 +27,7 @@ export function grabFrame(time: number, index: number) {
   const target = cycle % 2 === index % 2 ? 6 : 0;
   const travel = ramp(9, 6) - ramp(20, 6);
   const y = -10.5 + (target + 10.5) * travel;
-  const z = 10.95 - 6.12 * (ramp(0, 3.8) - ramp(5, 4));
+  const z = 10.95 - (6.12 + 4.98 * (1 - share)) * (ramp(0, 3.8) - ramp(5, 4));
   const open = 1 - ramp(3.6, 1.4) + ramp(15.6, 1.4);
   const pour = Math.max(0, Math.min(1, (t - 15.9) / 1.9));
   return { y, z, open, pour, loaded: t >= 4.65 && t < 16.35 };
@@ -104,62 +108,92 @@ export function grabParts({ y, z, open, loaded, pour }: Frame): Part[] {
   return [{ id: 'grab', origin: point(0, y, z), shapes }];
 }
 
-type Loader = { layer: ModelLayer; pivot: Point; key: string };
+export type LoaderSite = Point & {
+  z: number;
+  angle: number;
+  source: StockSource;
+  kind: 'coalFrame' | 'conveyor';
+};
+type Loader = {
+  layer: ModelLayer;
+  pivot: LoaderSite;
+  key: string;
+  index: number;
+};
 const fleets = new WeakMap<WorldContext, Loader[]>();
 
-function paint(ctx: WorldContext, layer: ModelLayer, model: Part[]) {
+function paint(ctx: WorldContext, loader: Loader, model: Part[]) {
+  const { pivot, layer } = loader;
   const parts = placeAssembly({ id: 'loader', parts: model }, {});
-  paintAssemblyParts(layer, parts, true, ctx.artwork.coal, true, false);
+  gpuLift(pivot.z, () =>
+    paintAssemblyParts(layer, parts, true, ctx.artwork.coal, true, false),
+  );
 }
 
-const belts = new WeakMap<WorldContext, Pick<Loader, 'layer' | 'pivot'>>();
-
-export function mountLoaders(
-  ctx: WorldContext,
-  pivots: Point[],
-  height: number,
-) {
-  function mount(pivot: Point, model: Part[]) {
+export function mountLoaders(ctx: WorldContext, sites: LoaderSite[]) {
+  let grab = 0;
+  const fleet = sites.map((pivot) => {
     const layer = new ModelLayer();
     layer.position.set(pivot.x, pivot.y);
-    gpuLift(height, () => paint(ctx, layer, model));
+    layer.rotation = pivot.angle;
+    const index = pivot.kind === 'coalFrame' ? grab++ : 0;
+    const loader = { layer, pivot, index, key: '' };
+    paint(
+      ctx,
+      loader,
+      pivot.kind === 'conveyor' ? beltLoads() : grabParts(grabFrame(0, index)),
+    );
     ctx.layers.world.addChildAt(
       layer,
       ctx.layers.world.getChildIndex(ctx.layers.rails) + 1,
     );
-    return { layer, pivot, key: '' };
-  }
-  fleets.set(
-    ctx,
-    pivots.map((pivot, i) => mount(pivot, grabParts(grabFrame(0, i)))),
-  );
-  belts.set(ctx, mount(pivots[2], beltLoads()));
+    return loader;
+  });
+  fleets.set(ctx, fleet);
 }
 
-function moveBelt(ctx: WorldContext, view: CameraView, time: number) {
-  const belt = belts.get(ctx);
-  if (!belt || !visibleNear(view, ctx.element, belt.pivot, 40)) return false;
-  const y = belt.pivot.y + ((time * 1.35) % 2);
-  if (belt.layer.position.y === y) return false;
-  belt.layer.position.set(belt.pivot.x, y);
+export function beltPosition(pivot: Point & { angle: number }, time: number) {
+  const travel = (time * 1.35) % 2;
+  return {
+    x: pivot.x - Math.sin(pivot.angle) * travel,
+    y: pivot.y + Math.cos(pivot.angle) * travel,
+  };
+}
+function moveBelt({ layer, pivot }: Loader, time: number, active: boolean) {
+  const changed = layer.visible !== active;
+  layer.visible = active;
+  if (!active) return changed;
+  const { x, y } = beltPosition(pivot, time);
+  if (layer.position.x === x && layer.position.y === y) return changed;
+  layer.position.set(x, y);
   return true;
 }
-
 export function animateLoaders(
   ctx: WorldContext,
   view: CameraView,
   time: number,
   reduced: boolean,
 ) {
-  let changed = moveBelt(ctx, view, reduced ? 0 : time);
-  fleets.get(ctx)?.forEach((loader, i) => {
-    if (!visibleNear(view, ctx.element, loader.pivot, 40)) return;
-    const frame = grabFrame(reduced ? 0 : Math.floor(time * 24) / 24, i);
+  let changed = false;
+  for (const loader of fleets.get(ctx) ?? []) {
+    const { pivot, index } = loader;
+    if (!visibleNear(view, ctx.element, pivot, 40)) continue;
+    const share =
+      sourceLevel(ctx.props.current.state, pivot.source) / STOCK_STEPS;
+    if (pivot.kind === 'conveyor') {
+      if (moveBelt(loader, reduced ? 0 : time, share > 0)) changed = true;
+      continue;
+    }
+    const frame = grabFrame(
+      reduced ? 0 : Math.floor(time * 24) / 24,
+      index,
+      share,
+    );
     const key = JSON.stringify(frame);
-    if (key === loader.key) return;
+    if (key === loader.key) continue;
     loader.key = key;
-    paint(ctx, loader.layer, grabParts(frame));
+    paint(ctx, loader, grabParts(frame));
     changed = true;
-  });
+  }
   return changed;
 }

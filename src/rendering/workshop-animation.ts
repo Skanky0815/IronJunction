@@ -2,7 +2,7 @@ import { workshopMaterials } from './workshop-materials';
 import { type Container } from './scene';
 import { ModelLayer } from './model-layer';
 import type { GameState } from '../shared/types';
-import { SMOKEBOX_TRACK } from '../simulation/service-spans';
+import { smokeboxSpan } from '../simulation/service-spans';
 import { locate } from '../simulation/track';
 import { SERVICE_DURATION } from '../simulation/service';
 import type { MaterialPalette } from './coal-materials';
@@ -61,7 +61,7 @@ export function workshopTiming(s: GameState, id: string) {
   if (
     !train ||
     train.service?.kind !== 'smokebox' ||
-    locate(s.network, train.path, train.head).edgeId !== SMOKEBOX_TRACK
+    !smokeboxSpan(s.network, locate(s.network, train.path, train.head).edgeId)
   )
     return null;
   const service = train.service;

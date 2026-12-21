@@ -1,4 +1,4 @@
-import { passengerFleet } from '../simulation/world';
+import { sampleCoaches } from './sample-fleet';
 import { PASSENGER_COACHES } from '../simulation/passenger';
 import { PASSENGER_BAGGAGE } from '../simulation/passenger-baggage';
 import { serviceLines, serviceLocomotive } from '../simulation/train-services';
@@ -23,7 +23,7 @@ export const curveTrack = () => curvedSiding(RUN, SWEEP);
 export function passengerTrain(): Vehicle[] {
   const fleet = falkenriedFleet();
   const locomotive = serviceLocomotive(fleet, serviceLines.passenger);
-  const coaches = passengerFleet(fleet);
+  const coaches = sampleCoaches();
   coaches['personenwagen-1'].facing = 1;
   coaches['personenwagen-2'].facing = -1;
   coaches['personenwagen-3'].facing = 1;

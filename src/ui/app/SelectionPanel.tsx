@@ -1,3 +1,4 @@
+import { tablePlan } from '../../simulation/level-depot';
 import { TurntablePanel } from './TurntablePanel';
 import { InterlockingPanel } from '../InterlockingPanel';
 import type { Interlocking } from '../../shared/types';
@@ -18,14 +19,14 @@ function BoxPanel({ ctx, box }: { ctx: AppCtx; box: Interlocking }) {
       onNotice={ctx.ui.notify}
       command={ctx.command}
       select={ctx.ui.select}
-      focus={(point) => ctx.controls.current?.focus(point, 2)}
+      focus={(point) => ctx.controls.current?.focus(point)}
     />
   );
 }
 
 function InfrastructurePanel({ ctx }: { ctx: AppCtx }) {
   const { interlocking, crossing, edge } = ctx.sel;
-  if (edge?.id === 'table' && ctx.state.turntable)
+  if (ctx.state.turntable && edge?.id === tablePlan(ctx.state.network).edge)
     return <TurntablePanel ctx={ctx} />;
   return interlocking ? (
     <BoxPanel ctx={ctx} box={interlocking} />

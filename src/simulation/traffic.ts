@@ -21,7 +21,8 @@ import { blockAt, blockState, trainRouteObstruction } from './blocks';
 import { serviceHold } from './service-dispatch';
 import { exitLineOf } from './line-commitment';
 import { trainLabel } from './train-numbers';
-import { SERVICE_NAMES, SERVICES } from './train-services';
+import { SERVICE_NAMES } from './train-services';
+import { regularRun } from './operating-runs';
 
 export const MAX_VISITING_TRAIN_LENGTH = 200;
 type Controller = { waitReason: string };
@@ -66,9 +67,7 @@ export function entryClear(s: GameState, portalId: string) {
   );
 }
 function serviceName(s: GameState, c: Consist) {
-  const service = SERVICES.find(
-    (id) => id !== 'freight' && s[id]?.consistId === c.id,
-  );
+  const service = regularRun(s, c.id)?.service;
   return (
     trainLabel(c.train) || (service ? SERVICE_NAMES[service] : 'Übergabelok')
   );

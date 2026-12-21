@@ -1,14 +1,20 @@
+import {
+  lessonEngine,
+  lessonPlan,
+  lessonBox,
+  lessonModel,
+  handSwitch,
+} from './steps';
 import { UiGuide } from './UiGuide';
-import { locomotiveGuide } from './interface-guides';
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, GraduationCap } from 'lucide-react';
 import { CHARACTERS } from '../../shared/characters';
 import type { Command } from '../../shared/types';
-import { sample } from '../../simulation/geometry';
+import { destination, follow, SignalFocus } from './lesson-focus';
 import { portraitOf } from '../radio/portraits';
 import { useShortcut } from '../keyboard/useShortcut';
-import { showVehicle, type AppCtx } from '../app/derive';
-import { course, progress } from './kleinwalde';
+import { type AppCtx } from '../app/derive';
+import { course, progress } from './course';
 import { busy, locomotive } from './steps';
 import { Highlight, needsVehicle, boxActions } from './Highlight';
 import { ShuntingLesson, ShuntingTargets } from './ShuntingLesson';
@@ -17,40 +23,8 @@ import '../styles/tutorial.css';
 const albrecht = 'albrecht-von-hagen';
 const teacher = CHARACTERS[albrecht];
 
-function destination(ctx: AppCtx, action?: Command) {
-  const { network } = ctx.state;
-  const focus = ctx.controls.current?.focus;
-  if (action?.type === 'driveTo' && ctx.sel.consist?.id === action.consistId) {
-    const p = sample(network.edges[action.edgeId].geometry, action.distance);
-    return { label: 'Ziel zeigen', show: () => focus?.(p, 9) };
-  }
-  if (
-    action?.type === 'switch' &&
-    (action.switchId === 'W2' || action.switchId === 'W3')
-  ) {
-    return {
-      label: action.switchId + ' zeigen',
-      show: () =>
-        focus?.(
-          network.nodes[action.switchId === 'W2' ? 'junction' : 'east'].point,
-          20,
-        ),
-    };
-  }
-  if (action && boxActions.includes(action.type)) return null;
-  if (!action) return follow(ctx);
-  return { label: 'Zur T 11', show: () => showVehicle(ctx, 't11-01') };
-}
-
 type Props = { ctx: AppCtx };
 type Lesson = ReturnType<typeof course>[number];
-
-function follow(ctx: AppCtx) {
-  return {
-    label: 'Lok folgen',
-    show: () => ctx.controls.current?.follow('t11-01'),
-  };
-}
 
 function Navigation({ ctx, step }: { ctx: AppCtx; step: Lesson }) {
   const s = ctx.state;
@@ -83,7 +57,7 @@ function Navigation({ ctx, step }: { ctx: AppCtx; step: Lesson }) {
 }
 
 function Actions({ ctx, step }: { ctx: AppCtx; step: Lesson }) {
-  if (step.visit) return null;
+  if (step.visit) return <SignalFocus ctx={ctx} target={step.visit} />;
   const c = locomotive(ctx.state);
   if (
     !busy(ctx.state, c) &&
@@ -95,14 +69,14 @@ function Actions({ ctx, step }: { ctx: AppCtx; step: Lesson }) {
 
 function controlHint(ctx: AppCtx, action?: Command) {
   if (!action || action.type === 'interlockingMode') return;
-  if (action.type === 'switch' && ['W2', 'W3'].includes(action.switchId))
+  if (action.type === 'switch' && handSwitch(ctx.state, action.switchId))
     return 'Klicken Sie auf das Gewicht am markierten Handhebel.';
   if (boxActions.includes(action.type))
-    return ctx.sel.interlocking?.id !== 'Kwf'
-      ? 'Öffnen Sie „Stellwerk Kwf“ in der Sprungleiste.'
+    return ctx.sel.interlocking?.id !== lessonBox(ctx.state)
+      ? `Öffnen Sie „Stellwerk ${lessonBox(ctx.state)}“ in der Sprungleiste.`
       : undefined;
   if (needsVehicle(ctx, action))
-    return 'Wählen Sie die T 11 auf der Karte oder über „Zur T 11“.';
+    return `Wählen Sie die ${lessonModel(ctx.state)} auf der Karte oder über „Zur ${lessonModel(ctx.state)}“.`;
   if (action.type === 'driveTo')
     return ctx.ui.nav.mode === 'route'
       ? 'Setzen Sie das Fahrziel am goldenen Ring.'
@@ -174,13 +148,10 @@ function DrivingGuidance({ text }: { text: string }) {
   );
 }
 
-function Congratulations() {
+function Congratulations({ ctx }: Props) {
   return (
     <>
-      <p>
-        Die T 11 ist mit beiden Personenwagen auf dem Weg nach Lindenau. Die
-        drei Güterwagen stehen an der Rampe und an der Ladestraße. Gute Arbeit!
-      </p>
+      <p>{lessonPlan(ctx.state).completion}</p>
       <a className="primary" href="spiel.html?menue=haupt">
         Tutorial beenden
       </a>
@@ -237,14 +208,8 @@ function LocomotiveGuideButton({ run }: { run: () => void }) {
   );
 }
 
-function LessonCard({
-  ctx,
-  step,
-  index,
-  count,
-  collapse,
-  explainLocomotive,
-}: CardProps) {
+function LessonCard(props: CardProps) {
+  const { ctx, step, index, count, collapse, explainLocomotive } = props;
   return (
     <aside
       className="kw-lesson"
@@ -256,7 +221,11 @@ function LessonCard({
         <Heading collapse={collapse} />
         <div aria-live="polite">
           <LessonTitle step={step} />
-          {step ? <Guidance ctx={ctx} step={step} /> : <Congratulations />}
+          {step ? (
+            <Guidance ctx={ctx} step={step} />
+          ) : (
+            <Congratulations ctx={ctx} />
+          )}
         </div>
         {step && <LessonActions ctx={ctx} step={step} />}
         {explainLocomotive && <LocomotiveGuideButton run={explainLocomotive} />}
@@ -368,12 +337,13 @@ export function Albrecht({ ctx }: Props) {
   const [collapsed, setCollapsed] = useState(false);
   const { current, step, steps } = useCourse(ctx);
   const guide = useLocomotiveGuide(
-    ctx.sel.vehicle?.id === 't11-01' && !ctx.sel.consist?.offstage,
+    ctx.sel.vehicle?.id === lessonEngine(ctx.state) &&
+      !ctx.sel.consist?.offstage,
     current,
   );
   if (mapCovered(ctx, step)) return null;
-  if (guide.open)
-    return <UiGuide pages={locomotiveGuide} onClose={guide.close} />;
+  const pages = lessonPlan(ctx.state).locomotive;
+  if (guide.open) return <UiGuide pages={pages} onClose={guide.close} />;
   if (collapsed) return <CollapsedLesson expand={() => setCollapsed(false)} />;
   return (
     <>

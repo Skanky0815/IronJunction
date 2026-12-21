@@ -1,3 +1,5 @@
+import { requireNeighbourPortal } from './neighbour-connection';
+import { localName } from './level-services';
 import type {
   Consist,
   GameState,
@@ -7,7 +9,7 @@ import type {
 import { approveReport, returnFormation } from './transfer-formation';
 import { settleTransferFine } from './transfer-formation-notice';
 import { settleTransferCrew } from './transfer-crew-cost';
-import { dispatcherCall, radio, voiced } from './radio';
+import { announceTrainCall } from './radio';
 import { inboundRun } from './line-run';
 import { driveOffstage } from './line-supplies';
 import { consistsAt, stationById } from './neighbour-stock';
@@ -62,7 +64,9 @@ export function returnReason(
 }
 
 function returnRoom(s: GameState, trip: TransferTrip, ids: string[]) {
-  const portalRoom = offstageAt(portalById(s.network, trip.portalId)).head;
+  const portalRoom = offstageAt(
+    requireNeighbourPortal(s.network, trip.neighbourId, 'inbound'),
+  ).head;
   const track = trip.tracks?.receiving;
   if (!track) return portalRoom;
   const current = s.consists.find((c) => c.id === trip.consistId);
@@ -100,7 +104,7 @@ function waitForUnloading(
   trip: TransferTrip,
   wagonIds: string[],
 ) {
-  const wait = trip.draft ? null : neighbourWait(trip.neighbourId, s.time);
+  const wait = trip.draft ? null : neighbourWait(trip.neighbourId, s.time, s);
   if (
     wait &&
     tripWagons(s, trip).some(
@@ -170,7 +174,9 @@ function compose(s: GameState, trip: TransferTrip, wagonIds: string[]) {
       );
   s.consists = s.consists.filter((x) => x.vehicleIds.length);
   if (rest.length) parkRemainder(s, trip, rest);
-  Object.assign(c, offstageAt(portalById(s.network, trip.portalId)));
+  const portal = requireNeighbourPortal(s.network, trip.neighbourId, 'inbound');
+  trip.portalId = portal.id;
+  Object.assign(c, offstageAt(portal));
   c.vehicleIds = [trip.locomotiveId, ...wagonIds];
   s.transfers.parkedWagons = s.transfers.parkedWagons.filter(
     (w) => !wagonIds.includes(w.vehicleId),
@@ -197,7 +203,7 @@ export function returnTransfer(
   const back = trip!.direction === 'east' ? 'west' : 'east';
   c.train = nextTrain(s, c, back);
   const run = inboundRun(s, c, trip!.portalId);
-  if (!trip!.draft) driveOffstage(s, c, run, 'nach Falkenried');
+  if (!trip!.draft) driveOffstage(s, c, run, 'nach ' + localName(s));
   Object.assign(trip!, {
     train: c.train,
     phase: 'returning',
@@ -229,7 +235,7 @@ export function markReturnDeparture(
   trip.returnDeparted = true;
   const run = inboundRun(s, c, trip.portalId);
   trip.returnAt = s.time + run.seconds;
-  driveOffstage(s, c, run, 'nach Falkenried');
+  driveOffstage(s, c, run, 'nach ' + localName(s));
   settleReturn(s, trip, c.vehicleIds.slice(1));
   recordDeparture(s, 'freight', c);
 }
@@ -252,13 +258,5 @@ function announceReturn(s: GameState, trip: TransferTrip, c: Consist) {
   );
   const train = trainLabel(c.train),
     eta = `, Ankunft gegen ${clock(trip.returnAt!)}`;
-  radio(
-    s,
-    voiced(dispatcherCall(s, trip.neighbourId, c), 'train-announce', {
-      train,
-      via: '',
-      eta,
-    }),
-    `Ich schicke ${train} in deine Richtung${eta}.`,
-  );
+  announceTrainCall(s, trip.neighbourId, c, train, '', eta);
 }

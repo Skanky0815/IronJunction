@@ -4,15 +4,15 @@ export const NEIGHBOUR_LINES: LineTable = {
   'station-full': {
     'friedrich-lehmann': {
       standard: (v) =>
-        `Hier Lindenau. Für ${v.train} habe ich gerade kein Gleis frei. Ich melde mich, sobald Platz ist.`,
+        `Hier ${v.neighbour}. Für ${v.train} habe ich gerade kein Gleis frei. Ich melde mich, sobald Platz ist.`,
       falkenried: (v) =>
-        `Hier Lindenau. Für ${v.train} hab ick grad keen Gleis frei. Ick meld mir, sobald Platz is.`,
+        `Hier ${v.neighbour}. Für ${v.train} hab ick grad keen Gleis frei. Ick meld mir, sobald Platz is.`,
     },
     'gustav-martens': {
       standard: (v) =>
-        `Westhafen. Hier ist gerade alles voll, bis runter zum Kai. Halt mir ${v.train} noch zurück. Ich gebe dir Bescheid.`,
+        `${v.neighbour}. Hier ist gerade alles voll, bis runter zum Kai. Halt mir ${v.train} noch zurück. Ich gebe dir Bescheid.`,
       falkenried: (v) =>
-        `Westhafen. Hier is grad allet voll, bis runter zum Kai. Halt mir ${v.train} noch zurück. Ick sach dir Bescheid.`,
+        `${v.neighbour}. Hier is grad allet voll, bis runter zum Kai. Halt mir ${v.train} noch zurück. Ick sach dir Bescheid.`,
     },
     '*': {
       standard: (v) =>
@@ -24,15 +24,15 @@ export const NEIGHBOUR_LINES: LineTable = {
   'line-busy': {
     'friedrich-lehmann': {
       standard: (v) =>
-        `Hier Lindenau. Die Strecke ist noch nicht frei. Bitte behalte ${v.train} bei dir, bis ich mich melde.`,
+        `Hier ${v.neighbour}. Die Strecke ist noch nicht frei. Bitte behalte ${v.train} bei dir, bis ich mich melde.`,
       falkenried: (v) =>
-        `Hier Lindenau. Die Strecke is noch nich frei. Behalt ${v.train} bitte bei dir, bis ick mir melde.`,
+        `Hier ${v.neighbour}. Die Strecke is noch nich frei. Behalt ${v.train} bitte bei dir, bis ick mir melde.`,
     },
     'gustav-martens': {
       standard: (v) =>
-        `Westhafen. Die Strecke ist noch dicht. Lass ${v.train} stehen, ich gebe dir Bescheid.`,
+        `${v.neighbour}. Die Strecke ist noch dicht. Lass ${v.train} stehen, ich gebe dir Bescheid.`,
       falkenried: (v) =>
-        `Westhafen. Strecke is noch dicht. Lass ${v.train} stehn, ick sach dir Bescheid.`,
+        `${v.neighbour}. Strecke is noch dicht. Lass ${v.train} stehn, ick sach dir Bescheid.`,
     },
     '*': {
       standard: (v) =>
@@ -44,15 +44,15 @@ export const NEIGHBOUR_LINES: LineTable = {
   'train-accepted': {
     'friedrich-lehmann': {
       standard: (v) =>
-        `Hier Lindenau. Ich nehme ${v.train} an und halte ein Gleis frei.`,
+        `Hier ${v.neighbour}. Ich nehme ${v.train} an und halte ein Gleis frei.`,
       falkenried: (v) =>
-        `Hier Lindenau. Ick nehm ${v.train} an und halt dir ein Gleis frei.`,
+        `Hier ${v.neighbour}. Ick nehm ${v.train} an und halt dir ein Gleis frei.`,
     },
     'gustav-martens': {
       standard: (v) =>
-        `Westhafen. Für ${v.train} ist Platz am Hafen. Ich nehme ihn an.`,
+        `${v.neighbour}. Für ${v.train} ist Platz am Hafen. Ich nehme ihn an.`,
       falkenried: (v) =>
-        `Westhafen. Für ${v.train} is Platz am Kai. Den nehm ick dir ab.`,
+        `${v.neighbour}. Für ${v.train} is Platz am Kai. Den nehm ick dir ab.`,
     },
     '*': {
       standard: (v) => `Hier ${v.neighbour}. Ich nehme ${v.train} an.`,
@@ -61,14 +61,15 @@ export const NEIGHBOUR_LINES: LineTable = {
   },
   'train-offer': {
     'friedrich-lehmann': {
-      standard: (v) => `Hier Lindenau. Kann ich ${v.train} zu dir schicken?`,
+      standard: (v) =>
+        `Hier ${v.neighbour}. Kann ich ${v.train} zu dir schicken?`,
       falkenried: (v) =>
-        `Hier Lindenau. Kann ick den ${v.train} zu dir schicken?`,
+        `Hier ${v.neighbour}. Kann ick den ${v.train} zu dir schicken?`,
     },
     'gustav-martens': {
-      standard: (v) => `Westhafen. Nimmst du ${v.train} ab?`,
+      standard: (v) => `${v.neighbour}. Nimmst du ${v.train} ab?`,
       falkenried: (v) =>
-        `Westhafen. Nimmste ${v.train} ab? Der steht hier schon unter Dampf.`,
+        `${v.neighbour}. Nimmste ${v.train} ab? Der steht hier schon unter Dampf.`,
     },
     '*': {
       standard: (v) =>
@@ -99,14 +100,15 @@ export const NEIGHBOUR_LINES: LineTable = {
   'train-announce': {
     'friedrich-lehmann': {
       standard: (v) =>
-        `Hier Lindenau. Ich schicke ${v.train}${v.via} in deine Richtung${v.eta}.`,
+        `Hier ${v.neighbour}. Ich schicke ${v.train}${v.via} in deine Richtung${v.eta}.`,
       falkenried: (v) =>
-        `Hier Lindenau. Ick schick dir ${v.train}${v.via} rüber${v.eta}.`,
+        `Hier ${v.neighbour}. Ick schick dir ${v.train}${v.via} rüber${v.eta}.`,
     },
     'gustav-martens': {
-      standard: (v) => `Westhafen. ${v.train}${v.via} kommt zu dir${v.eta}.`,
+      standard: (v) =>
+        `${v.neighbour}. ${v.train}${v.via} kommt zu dir${v.eta}.`,
       falkenried: (v) =>
-        `Westhafen. ${v.train}${v.via} kommt rüber${v.eta}. Hier is wieder wat los.`,
+        `${v.neighbour}. ${v.train}${v.via} kommt rüber${v.eta}. Hier is wieder wat los.`,
     },
     '*': {
       standard: (v) =>

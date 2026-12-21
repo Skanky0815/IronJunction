@@ -1,3 +1,4 @@
+import { forwarded } from './level-freight';
 import type { Consist, GameState, TransferTrip } from '../shared/types';
 import { stationById } from './neighbour-stock';
 import { EPSILON } from './economy-state';
@@ -58,9 +59,7 @@ export function wagonNote(s: GameState, c: Consist, neighbourId: string) {
         order?.to ?? s.transfers.wagonDestinations[id] ?? null;
       const setOut =
         destination === neighbourId ||
-        (order?.operation === 'load' &&
-          neighbourId === 'lindenau' &&
-          destination === 'westhafen');
+        (order?.operation === 'load' && forwarded(s, neighbourId, destination));
       return { vehicleId: id, orderId: order?.id ?? null, destination, setOut };
     });
 }

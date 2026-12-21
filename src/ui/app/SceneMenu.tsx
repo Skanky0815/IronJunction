@@ -1,6 +1,8 @@
+import { stationLevels } from '../../levels/catalog';
+import { isStationKey } from '../../shared/district';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { testLevelTitles } from '../../test-levels/catalog';
-import { requestedTestLevel } from '../../test-levels/requested';
+import { requestedLevel } from '../../test-levels/requested';
 import type { SceneEntry, SceneGroup } from './scene-filter';
 import { filterScenes, SCENE_GROUPS, sceneGroup } from './scene-filter';
 
@@ -28,11 +30,10 @@ export function openScene(level: string) {
   const params = new URLSearchParams(window.location.search);
   params.delete('station');
   params.delete('tutorial');
-  if (level && level !== 'kleinwalde' && level !== 'westhafen')
-    params.set('testebene', level);
-  else params.delete('testebene');
-  if (level === 'kleinwalde' || level === 'westhafen')
-    params.set('station', level);
+  params.delete('menue');
+  params.delete('testebene');
+  if (isStationKey(level)) params.set('station', level);
+  else if (level) params.set('testebene', level);
   const query = params.toString();
   window.location.assign(`spiel.html${query ? `?${query}` : ''}`);
 }
@@ -80,7 +81,7 @@ function GroupToggles({
 }
 
 function SceneItem({ id, label }: { id: string; label: string }) {
-  const current = (requestedTestLevel() ?? '') === id;
+  const current = (requestedLevel() ?? '') === id;
   return (
     <li>
       <button
@@ -117,9 +118,9 @@ function SceneSection({
 function SceneList({ entries }: { entries: SceneEntry[] }) {
   return (
     <ul className="scene-menu-list" aria-label="Szenen">
-      <SceneItem id="" label="Falkenried · Rangierbahnhof" />
-      <SceneItem id="westhafen" label="Westhafen · Hafenbahn" />
-      <SceneItem id="kleinwalde" label="Kleinwalde · Endbahnhof" />
+      {stationLevels.map(({ id, menu }) => (
+        <SceneItem key={id} id={id} label={menu.title} />
+      ))}
       {SCENE_GROUPS.map(([g, label]) => (
         <SceneSection
           key={g}

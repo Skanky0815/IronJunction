@@ -7,9 +7,14 @@ function OrderItem() {
   return (
     <li>
       Im Handbetrieb bestimmst du die Reihenfolge. Prüfe bei einer Kreuzung, ob
-      für beide Züge ein passendes Gleis frei ist. Mit <b>Vorlassen</b>
-      ziehst du einen wartenden Zug beim Nachbarn vor. In der Automatik
-      übernimmt die Zuglenkung Einfahrten und Kreuzungen.
+      für beide Züge ein passendes Gleis frei ist. Wird ein Gegenzug im Bahnhof
+      bereitgestellt, halte sein Gleis schon vor der Abfahrt frei. Mit{' '}
+      <b>Vorlassen</b>
+      ziehst du einen wartenden Zug beim Nachbarn vor. In der Automatik wartet
+      ein Zug beim Nachbarn, wenn abgestellte Wagen die Einfahrt versperren und
+      kein passendes Ausweichgleis frei ist. Räume das gemeldete Gleis. Die
+      Automatik hält die Ausfahrt für einen entgegenkommenden Durchgangszug
+      frei.
     </li>
   );
 }
@@ -33,17 +38,7 @@ function LineOverviewItem() {
 export function TimetableSection() {
   return (
     <Section title="Fahrplan und Zugmeldebuch">
-      <p>
-        Du bedienst nur deinen Bahnhof. Die Nachbarbahnhöfe arbeiten im
-        Hintergrund weiter. Unter <b>Fahrplan</b> → <b>Zugläufe im Netz</b>{' '}
-        siehst du, wann ein Zug tatsächlich abgefahren und angekommen ist.
-        Verspätungen können auch die Rückfahrt verschieben. Halte das benötigte
-        Gleis und seine Zufahrt rechtzeitig frei. In Westhafen zeigt das
-        Zugmeldebuch auch den Gleiswechsel und die neue Zugnummer nach der
-        Wende. In Kleinwalde gelten Richtzeiten. Sie helfen beim Planen. Vor der
-        Abfahrt müssen die Rangierarbeiten abgeschlossen sein und das Signal
-        muss Fahrt zeigen.
-      </p>
+      <TrafficGuide />
       <TrainLogFigure />
       <ul>
         <TrainLogItem />
@@ -90,11 +85,12 @@ function EmergencyItem() {
       Haben sich Bahnhof und Strecken festgefahren, ordnet der Rettungsring
       neben der Uhr eine <b>Noträumung</b> an, auch tagsüber. Sie kostet{' '}
       {mark(EMERGENCY_CLEARANCE_PRICE, 0)}, setzt die laufenden Fahrplanfahrten
-      zurück und beendet sofort den Tag wie oben. Eigene Übergaben auf dem
-      Rückweg behalten Wagen und Ladung und stehen am Morgen auf einem freien
-      Übergabegleis, sonst vor dem Einfahrsignal. Andere eigene Fahrzeuge
-      bleiben stehen, ihre Fahraufträge enden. Die Noträumung ist jederzeit
-      erneut möglich und kostet jedes Mal.
+      zurück und beendet den Tag. Beim Lokumlauf gehen die abgehängten
+      Reisezugwagen mit der Lok zurück. Noch nicht angekuppelte Güterwagen
+      bleiben stehen. Eigene Übergaben auf dem Rückweg behalten Wagen und Ladung
+      und stehen am Morgen auf einem freien Übergabegleis, sonst vor dem
+      Einfahrsignal. Andere eigene Fahrzeuge bleiben stehen, ihre Fahraufträge
+      enden. Die Noträumung ist jederzeit erneut möglich und kostet jedes Mal.
     </li>
   );
 }
@@ -105,15 +101,15 @@ export function DayEndSection() {
       <ul>
         <li>
           Bei Tagesabrechnung fragt dich das Spiel um 21:00 Uhr, ob du den
-          Dienst beenden willst. Nachts beginnen keine planmäßigen Fahrten. Mit{' '}
-          <b>Weiterspielen</b> bleibt der Knopf <b>Dienst beenden</b> neben der
-          Uhr, bis du den Tag abschließt.
+          Dienst beenden willst. Ein Zug aus einem Nachbarbahnhof kann auch nach
+          21:00 Uhr starten. Mit <b>Weiterspielen</b> bleibt der Knopf{' '}
+          <b>Dienst beenden</b> neben der Uhr, bis du den Tag abschließt.
         </li>
         <li>
-          Beenden geht erst, wenn kein Zug mehr auf der Strecke oder in der
-          Einfahrt ist; die Meldung nennt, auf welche Züge du noch wartest, und
-          zeigt die Tagesbilanz. Danach beginnt der nächste Tag um 08:00 Uhr mit
-          dem gewohnten Fahrplan, und der Spielstand wird automatisch
+          Der Dialog zeigt die Tagesbilanz, laufende Fahrten und noch geplante
+          Züge mit Startzeit. Warte, bis alle Fahrten des Tages beendet sind und
+          die Drehscheibe stillsteht. Danach beginnt der nächste Tag um 08:00
+          Uhr mit dem gewohnten Fahrplan, und der Spielstand wird automatisch
           gespeichert.
         </li>
         <li>
@@ -149,9 +145,9 @@ function OwnTransferLine() {
 function OwnTransferReturn() {
   return (
     <p>
-      Leere Wagen werden dort mit wartender Ware beladen, und der Nachbar stellt
-      die regulären Übergabewagen für offene Transporte bereit, die sonst die
-      fremde Übergabe bringen würde. Unter <b>Strecke</b> beim Nachbarbahnhof
+      Je nach Angebot des Nachbarn kannst du leere Wagen beladen lassen oder
+      Wagen für offene Transporte abholen. Bei getrennten Streckengleisen nutzt
+      die Rückfahrt das Einfahrgleis. Unter <b>Strecke</b> beim Nachbarbahnhof
       öffnest du in der Kachel „Übergabe“ den konkreten Zug, wählst die Wagen
       für die Rückfahrt und meldest sie an; übrige eigene Wagen bleiben stehen,
       nicht gewählte Übergabewagen gehen mit ihrer Ware an den Nachbarn zurück.
@@ -216,11 +212,19 @@ export function TransferSection() {
         beim Nachbarn.
       </p>
       <p>
+        <b>Expressgut.</b> Meldet die Disposition einen Expressgutwagen, hole
+        ihn am Zugschluss ab. Stelle ihn zum Entladen an den Güterschuppen. Beim
+        nächsten Halt des gemeldeten Zuges schiebst du den leeren Wagen an den
+        Zugschluss und wählst im Wageninspektor „Dem D beistellen“. Der Wagen
+        ist für diese Rückfahrt reserviert. Verpasst du den Halt, bleibt der
+        Wagen für die nächste Fahrt stehen.
+      </p>
+      <p>
         <b>Abholung.</b> Stelle abholbereite oder leere Wagen zusammen auf ein
-        freies Übergabegleis. Halte an beiden Enden Platz für die Lok frei.
-        Kupple die Rangierlok ab und wähle im Wageninspektor „Zur Abholung
-        melden“, solange die Übergabelok wartet. Prüfe bei einer Ablehnung
-        Zuglänge und Bremsverteilung.
+        freies Übergabegleis. Halte an beiden Enden Platz für die Lok frei und
+        löse die Fahrstraße auf. Kupple die Rangierlok ab und wähle im
+        Wageninspektor „Zur Abholung melden“, solange die Übergabelok wartet.
+        Prüfe bei einer Ablehnung Zuglänge und Bremsverteilung.
       </p>
       <h3>Mit der eigenen Lok fahren</h3>
       <OwnTransferText />
@@ -254,7 +258,8 @@ export function PassengerSection() {
           Die Türen öffnen sich zum Bahnsteig, auch die Ladetüren und die
           Bremserhaustür des zweiachsigen Postwagens. Auch bei freier Ausfahrt
           wartet der Zug, bis der Fahrgastwechsel beendet ist und die Türen
-          geschlossen sind.
+          geschlossen sind. Wendet die Lok über ein Umfahrgleis, steigen die
+          Reisenden vor dem Abkuppeln aus und nach dem Ankuppeln wieder ein.
         </li>
         <li>
           Für eine Durchfahrt brauchst du einen freien Weg durch den Bahnhof.
@@ -279,5 +284,44 @@ function TrainLogItem() {
       steht, bis wann das ohne Strafe geht. Später gestempelt oder ganz
       vergessen kostet Strafe, siehe „Wirtschaft → Kassenbuch und Kosten“.
     </li>
+  );
+}
+
+function StationTraffic() {
+  return (
+    <p>
+      In Eichenfeld teilen sich die Linien Eilbach und Heide Gleis 1. Halte U2
+      für die Lok des Personenzugs aus Kleinwalde frei. Hole die Wagen von G5,
+      belade sie beim Kohlehandel und stelle sie auf G6 für den Dg nach
+      Falkenried bereit. In Rosenburg halten D- und S-Züge auf Gleis 1,
+      Personenzüge über Lindenau auf Gleis 2. In Lindenau nutzt die Talbahn nach
+      Falkenried Gleis 1 und die Waldbahn nach Kleinwalde Gleis 2. Beide Linien
+      teilen sich die Strecke nach Rosenburg. In Westhafen fahren D- und S-Züge
+      auf der Hauptstrecke nach Rosenburg. Die eingleisige Nebenstrecke nach
+      Falkenried teilen sich Personenzüge und Hafen-Dg. Warte vor der Ausfahrt
+      auf die Freigabe der Strecke. Der Personenzug endet auf P3. Halte U1 für
+      den Lokumlauf frei. Im Fahrplan steht die Zugnummer der Rückfahrt hinter
+      dem Pfeil. Nach der Abfahrt stempelst du die gemeinsame Zeile einmal. In
+      Kleinwalde dienen die Richtzeiten nur der Planung und werden nicht
+      gestempelt. Vor der Abfahrt müssen die Rangierarbeiten abgeschlossen sein
+      und das Signal muss Fahrt zeigen.
+    </p>
+  );
+}
+
+function TrafficGuide() {
+  return (
+    <>
+      <p>
+        Im <b>Fahrplan</b> erkennst du durchgehende Züge an derselben Zugnummer.
+        Halte Gleis und Zufahrt frei. Verspätungen können die Rückfahrt
+        verschieben. „Vorlassen“ gilt nur für die gewählte Zugfahrt. „Zugläufe
+        im Netz“ zeigt geplante Abfahrten und die Ankunft am Ziel. Darunter
+        stehen die Soll- und Ist-Zeiten deines Bahnhofs. Bei manuellen Fahrten
+        siehst du die Richtzeiten vor Ort. Ein Strich bedeutet, dass es für
+        diesen Streckenpunkt keine Zeitvorgabe gibt.
+      </p>
+      <StationTraffic />
+    </>
   );
 }

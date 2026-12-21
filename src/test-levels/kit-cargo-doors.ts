@@ -77,7 +77,7 @@ function start(s: GameState, v: Vehicle, index: number) {
     t.from === 'lindenau'
       ? loadNeighbourOrder(s, v, t, 6)
       : createWagonOrder(s, v, t, 6);
-  syncCargoVehicle(v, o);
+  syncCargoVehicle(v, o, s);
   startCargo(
     s,
     s.consists.find((x) => x.id === v.id)!,
@@ -117,6 +117,7 @@ export function cargoDoorState() {
   const vehicles = Array.from({ length: 8 }, (_, i) => wagon(i));
   const source = createWorld();
   const network = doorNetwork();
+  network.isolatedLoadingLevel = 'falkenried';
   const sawHigh = loadingZone(network, 'saw').high;
   const consists = vehicles.map((v, i) =>
     parked(

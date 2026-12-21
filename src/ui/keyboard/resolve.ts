@@ -1,5 +1,5 @@
 import type { AppCtx } from '../app/derive';
-import { ACTIONS } from './actions';
+import { actionsFor } from './actions';
 import type { ShortcutContext } from './actions';
 import { keysFor } from './bindings';
 
@@ -11,8 +11,9 @@ export function activeContexts(ctx: AppCtx): ShortcutContext[] {
 }
 
 export function resolveAction(ctx: AppCtx, key: string) {
+  const actions = actionsFor(ctx.state?.network);
   for (const context of activeContexts(ctx)) {
-    const action = ACTIONS.find(
+    const action = actions.find(
       (a) => a.context === context && keysFor(a).includes(key),
     );
     if (action) return action;

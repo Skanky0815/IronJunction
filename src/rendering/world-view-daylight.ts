@@ -16,6 +16,7 @@ function daylitLayers(ctx: WorldContext, scene: DynamicScene): Container[] {
     overlays = new Set<Container>([
       l.zones,
       l.trackAreas,
+      l.trackEnds,
       l.wireHighlights,
       l.labels,
       l.dynamic,

@@ -54,7 +54,7 @@ function wagonsValid(s: GameState, ids: unknown) {
 export function validStep(s: GameState, step: ShuntStep) {
   if (typeof step?.label !== 'string' || step.label.length > MAX_LABEL)
     return false;
-  if (cargoStep(step)) return validCargoStep(step);
+  if (cargoStep(step)) return validCargoStep(s, step);
   if (serviceStep(step)) return validServiceStep(s, step);
   if (step.kind === 'pullOut')
     return pullOutZones(s.network).some((z) => z.signalId === step.signalId);

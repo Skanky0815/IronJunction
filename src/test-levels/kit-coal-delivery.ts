@@ -17,11 +17,21 @@ function coalWagon(facing: 1 | -1) {
   return v;
 }
 
-export function coalDeliveryState(facing: 1 | -1 = 1) {
+function deliveryNetwork() {
   const network = falkenriedSiding('coal', 'Prellbock Kohlegleis');
   const shed = falkenriedSiding('shed', 'Prellbock Lokschuppen');
+  network.isolatedDepot = shed.isolatedDepot;
+  network.isolatedFacilities = {
+    objects: [],
+    ...network.isolatedFacilities,
+    cranes: shed.isolatedFacilities?.cranes,
+  };
   Object.assign(network.edges, shed.edges);
   Object.assign(network.nodes, shed.nodes);
+  return network;
+}
+export function coalDeliveryState(facing: 1 | -1 = 1) {
+  const network = deliveryNetwork();
   const v = coalWagon(facing);
   const zone = coalDeliveryZone(network);
   const c = parked(

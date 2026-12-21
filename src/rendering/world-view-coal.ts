@@ -1,4 +1,4 @@
-import { groundLevel } from '../simulation/track-height';
+import type { CoalCraneSite } from '../simulation/coal-sites';
 import { gpuLift } from './gpu/gpu-routing';
 import { Container } from './scene';
 import { ModelLayer } from './model-layer';
@@ -10,10 +10,23 @@ import { paintCoalInstallation } from './coal-bunker-drawing';
 import { coalingBounds, coalingOnScreen } from './coaling-visibility';
 
 export function createCoaling(ctx: WorldContext) {
-  const site = coalCraneSites(ctx.network)[0];
+  const sites = coalCraneSites(ctx.network);
+  const cranes = sites.map((site, i) =>
+    createCrane(ctx, site, sites.length === 1 ? '' : String(i)),
+  );
+  return (s: GameState, view: CameraView) => {
+    let changed = false;
+    for (const update of cranes) changed = update(s, view) || changed;
+    return changed;
+  };
+}
+function createCrane(
+  ctx: WorldContext,
+  site: CoalCraneSite,
+  keySuffix: string,
+) {
   const layers = createCoalingLayers(ctx, site);
-  const bounds = coalingBounds(site.ground, site.restAngle),
-    level = ctx.network ? groundLevel(ctx.network, site.ground) : 0;
+  const bounds = coalingBounds(site.ground, site.restAngle);
   let key = '';
   return (s: GameState, view: CameraView) => {
     const { frame, fill, amount } = coalCraneFrame(s, site);
@@ -22,14 +35,16 @@ export function createCoaling(ctx: WorldContext) {
       Math.round(fill * 1000),
       view.scale >= 3,
     ]);
-    ctx.element.dataset.coalCrane = frame.phase;
-    ctx.element.dataset.coalStock = String(Math.round(amount * 1000) / 1000);
+    ctx.element.dataset['coalCrane' + keySuffix] = frame.phase;
+    ctx.element.dataset['coalStock' + keySuffix] = String(
+      Math.round(amount * 1000) / 1000,
+    );
     const visible = coalingOnScreen(bounds, view, ctx.element);
     const changed = layers.below.visible !== visible;
     layers.below.visible = layers.above.visible = visible;
     if (!visible || next === key) return changed;
     key = next;
-    gpuLift(level, () =>
+    gpuLift(site.z ?? 0, () =>
       repaintCoaling(layers, frame, fill, site.restAngle, ctx, view.scale >= 3),
     );
     return true;

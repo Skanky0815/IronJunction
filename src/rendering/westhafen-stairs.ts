@@ -1,4 +1,4 @@
-import { THROUGH_SPACING } from '../test-levels/westhafen-layout';
+import type { HallPlan } from '../levels/station-structures';
 import { point, type Part } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { BED_TOP } from './track-style';
@@ -87,9 +87,9 @@ function landing() {
   ];
 }
 
-export function stairParts(): Part[] {
+export function stairParts({ spacing, labels }: HallPlan): Part[] {
   return sides.flatMap((side) =>
-    stairs(side < 0 ? 'Ia' : 'Ib', side * (THROUGH_SPACING / 2 + 3.55)),
+    stairs(labels[side < 0 ? 0 : 1], side * (spacing / 2 + 3.55)),
   );
 }
 

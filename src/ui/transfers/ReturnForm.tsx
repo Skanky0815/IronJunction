@@ -1,3 +1,4 @@
+import { localName } from '../../simulation/level-services';
 import type { Consist, GameState, TransferTrip } from '../../shared/types';
 import { returnFormation } from '../../simulation/transfer-formation';
 import { FormationMetrics } from './FormationMetrics';
@@ -19,8 +20,8 @@ function wagonsHere(state: GameState, trip: TransferTrip) {
   );
 }
 
-function submitLabel(count: number) {
-  return `Rückfahrt nach Falkenried anmelden · ${count ? `${count} Wagen` : 'Lz'}`;
+function submitLabel(name: string, count: number) {
+  return `Rückfahrt nach ${name} anmelden · ${count ? `${count} Wagen` : 'Lz'}`;
 }
 
 function PickupButton({ ctx, trip }: { ctx: AppCtx; trip: TransferTrip }) {
@@ -126,11 +127,10 @@ function ReturnForm({ ctx, trip, consist, choice, wagons }: ReturnProps) {
       <LineForecast
         state={ctx.state}
         consist={consist}
-        portalId={trip.portalId}
+        neighbourId={trip.neighbourId}
         inbound
       />
-      {reason && <p className="subtle">{reason}</p>}
-      <ReturnButton count={ids.length} report={report} disabled={!!reason} />
+      <ReturnButton {...{ ctx, report, reason }} count={ids.length} />
       <RecallLocomotive {...{ ctx, trip }} count={ids.length} />
     </form>
   );
@@ -159,11 +159,19 @@ function RecallLocomotive({
   );
 }
 
-function ReturnButton(p: { count: number; report: Report; disabled: boolean }) {
+function ReturnButton(p: {
+  ctx: AppCtx;
+  count: number;
+  report: Report;
+  reason: ReturnType<typeof returnReason>;
+}) {
   return (
-    <button type="submit" className="primary" disabled={p.disabled}>
-      {submitLabel(p.count)}
-      {costLabel(p.report)}
-    </button>
+    <>
+      {p.reason && <p className="subtle">{p.reason}</p>}
+      <button type="submit" className="primary" disabled={!!p.reason}>
+        {submitLabel(localName(p.ctx.state), p.count)}
+        {costLabel(p.report)}
+      </button>
+    </>
   );
 }

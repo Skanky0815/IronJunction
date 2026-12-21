@@ -1,3 +1,4 @@
+import { isQuarry } from './industries';
 import { shuntingOwnsLoading } from './shunting-cargo';
 import { ownVehicle } from './prices';
 import type { CargoOrder, Consist, GameState } from '../shared/types';
@@ -7,6 +8,8 @@ import { driveTo } from './engine-drive-commands';
 import { cargoReason, cargoWaitReason, loadingTimeReason } from './cargo';
 import { quarryGoal } from './quarry-goal';
 import {
+  quarryBusy,
+  quarryOrder,
   QUARRY_CLOSE_TIME,
   QUARRY_OPEN_TIME,
   underQuarry,
@@ -19,7 +22,7 @@ export function quarryOrders(s: GameState, c: Consist) {
     s.orders.filter(
       (o) =>
         o.vehicleId === id &&
-        o.site === 'mine' &&
+        isQuarry(s, o.site) &&
         o.operation === 'load' &&
         o.commodity === 'Schotter' &&
         o.phase === 'pending' &&
@@ -28,16 +31,17 @@ export function quarryOrders(s: GameState, c: Consist) {
   );
 }
 function current(s: GameState, c: Consist) {
-  return s.orders.find((o) => o.id === c.quarry!.orderIds[c.quarry!.index])!;
+  return quarryOrder(s, c)!;
 }
 export function startQuarryLoading(
   s: GameState,
   c: Consist,
   selected?: string[],
+  track?: string,
 ) {
   checkStart(s, c, selected);
-  const orders = selectedOrders(s, c, selected);
-  const goal = quarryGoal(s, c, orders[0].vehicleId);
+  const orders = selectedOrders(s, c, selected, track);
+  const goal = quarryGoal(s, c, orders[0].vehicleId, orders[0].site);
   driveTo(
     s,
     { type: 'driveTo', consistId: c.id, ...goal },
@@ -96,13 +100,17 @@ function next(s: GameState, c: Consist) {
   if (!o || o.phase !== 'pending') return next(s, c);
   driveTo(
     s,
-    { type: 'driveTo', consistId: c.id, ...quarryGoal(s, c, o.vehicleId) },
+    {
+      type: 'driveTo',
+      consistId: c.id,
+      ...quarryGoal(s, c, o.vehicleId, o.site),
+    },
     { automatic: true, prepared: false },
   );
 }
 function position(s: GameState, c: Consist, o: CargoOrder) {
   if (c.journey || c.target !== null || c.speed > 0) return;
-  if (c.stopReason !== 'destination' || !underQuarry(s, o.vehicleId))
+  if (c.stopReason !== 'destination' || !underQuarry(s, o.vehicleId, o.site))
     throw Error(
       'Verladung unterbrochen: Wagen hat den Auslauf nicht erreicht.',
     );
@@ -166,8 +174,7 @@ function checkStart(s: GameState, c: Consist, selected?: string[]) {
     c.movementMode !== 'shunt'
   )
     throw Error('Eigene Lok mit offenen Wagen als Rangierfahrt auswählen.');
-  if (s.consists.some((x) => x.quarry))
-    throw Error('Die Schotterverladung ist bereits belegt.');
+  if (c.quarry) throw Error('Die Schotterverladung ist bereits belegt.');
   if (
     !(selected && shuntingOwnsLoading(s, c, selected)) &&
     s.shunting.some(
@@ -177,9 +184,16 @@ function checkStart(s: GameState, c: Consist, selected?: string[]) {
     throw Error('Rangierauftrag zuerst anhalten.');
 }
 
-function selectedOrders(s: GameState, c: Consist, selected?: string[]) {
+function selectedOrders(
+  s: GameState,
+  c: Consist,
+  selected?: string[],
+  track?: string,
+) {
   const orders = quarryOrders(s, c).filter(
-    (o) => !selected || selected.includes(o.id),
+    (o) =>
+      (!selected || selected.includes(o.id)) &&
+      (track === undefined || o.site === track),
   );
   if (selected && orders.length !== selected.length)
     throw Error('Wagenaufträge passen nicht zur Einzelverladung.');
@@ -187,5 +201,10 @@ function selectedOrders(s: GameState, c: Consist, selected?: string[]) {
     throw Error(
       'Kein offener Wagen mit unerledigtem Schotterauftrag im Verband.',
     );
-  return orders;
+  const site = orders[0].site;
+  if (selected && orders.some((o) => o.site !== site))
+    throw Error('Nur Wagen für dieselbe Schütte auswählen.');
+  if (quarryBusy(s, site))
+    throw Error('Die Schotterverladung ist bereits belegt.');
+  return orders.filter((o) => o.site === site);
 }

@@ -1,3 +1,4 @@
+import { localName } from './level-services';
 import type { Consist, GameState, LineBlockState } from '../shared/types';
 import {
   lineDef,
@@ -51,7 +52,7 @@ function readyPassenger(s: GameState, line: LineBlockState) {
         line.id,
   );
   return ready
-    ? `Ausfahrt von ${trainName(s, ready.consistId)} aus Falkenried hat Vorrang.`
+    ? `Ausfahrt von ${trainName(s, ready.consistId)} aus ${localName(s)} hat Vorrang.`
     : null;
 }
 
@@ -72,7 +73,7 @@ export function inboundDepartureReason(
     return `${lineDef(s.network, line.id).name}: Blockrichtung Ausfahrt. Ausfahrterlaubnis zurückgeben oder Rückblock abwarten.${hold}`;
   }
   if (outboundBusy(s, line))
-    return `${lineDef(s.network, line.id).name}: Ausfahrt aus Falkenried hat Vorrang.`;
+    return `${lineDef(s.network, line.id).name}: Ausfahrt aus ${localName(s)} hat Vorrang.`;
   return readyPassenger(s, line);
 }
 

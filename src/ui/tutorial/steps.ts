@@ -1,10 +1,11 @@
+import { stateLevel } from '../../levels/catalog';
 import type {
   Command,
   Consist,
   GameState,
   ShuntStep,
 } from '../../shared/types';
-import { KW_LINE } from '../../simulation/kleinwalde-line';
+import { locomotiveShort } from '../../simulation/locomotive-classes';
 import { locate } from '../../simulation/track';
 import { signalAspect } from '../../simulation/signalling';
 
@@ -18,19 +19,30 @@ export type Step = {
   departureSignal?: boolean;
   command?: Action;
   shunting?: [ShuntDrive, ShuntDrive];
-  visit?:
-    | 'zoom'
-    | 'jump-station'
-    | 'jump-Va'
-    | 'industries'
-    | 'timetable'
-    | 'tempo'
-    | 'radio'
-    | 'book';
+  visit?: string;
 };
 
+export function lessonPlan(s: GameState) {
+  const plan = stateLevel(s)?.tutorial;
+  if (!plan) throw Error('Kein Lehrgang für diese Station.');
+  return plan;
+}
+export function lessonBox(s: GameState) {
+  return s.network.signals.find((x) => x.id === lessonPlan(s).signal)!
+    .interlockingId;
+}
+export function lessonModel(s: GameState) {
+  return locomotiveShort(s.vehicles[lessonEngine(s)]);
+}
+export function handSwitch(s: GameState, id: string) {
+  return s.network.switches.find((sw) => sw.id === id && sw.hand);
+}
+
+export function lessonEngine(s: GameState) {
+  return lessonPlan(s).engine;
+}
 export function locomotive(s: GameState) {
-  return s.consists.find((c) => c.vehicleIds.includes('t11-01'))!;
+  return s.consists.find((c) => c.vehicleIds.includes(lessonEngine(s)))!;
 }
 
 export const front = (s: GameState, c: Consist) =>
@@ -109,8 +121,11 @@ export function couple(count: number, text: string): Step {
   };
 }
 
-export function route(signalId: 'A' | 'P', text: string): Step {
-  const expectedEdgeId = signalId === 'A' ? 'platform' : 'line';
+export function route(
+  signalId: string,
+  text: string,
+  expectedEdgeId: string,
+): Step {
   return {
     label: 'Fahrstraße ' + signalId + ' sperren',
     text,
@@ -122,24 +137,23 @@ export function route(signalId: 'A' | 'P', text: string): Step {
   };
 }
 
-export function signal(signalId: 'A' | 'P', text: string): Step {
+export function signal(signalId: string, text: string, portal: string): Step {
   return {
     label: signalId + ' auf Fahrt',
-    departureSignal: signalId === 'P',
+    departureSignal: true,
     text,
     command: () => ({ type: 'signal', signalId, enabled: true }),
     done: (s, c) =>
-      signalAspect(s, signalId) === 'proceed' ||
-      (signalId === 'P' && c.offstage === KW_LINE),
+      signalAspect(s, signalId) === 'proceed' || c.offstage === portal,
   };
 }
 
-export function release(signalId: string): Step {
+export function release(signalId: string, text: string): Step {
   const find = (s: GameState) =>
     s.preparedRoutes.find((r) => r.signalId === signalId);
   return {
     label: 'Fahrstraße auflösen',
-    text: 'Auch der letzte Wagen hat den Fahrweg geräumt. Bringen Sie den Fahrstraßenknebel in Kwf in die Mittelstellung. Damit lösen Sie die Sperre und geben die Weiche für andere Fahrten wieder frei.',
+    text,
     command: (s) => ({ type: 'releasePreparedRoute', routeId: find(s)!.id }),
     done: (s) => !find(s),
   };
@@ -157,36 +171,39 @@ export function interlocking(mode: GameState['interlockingMode']): Step {
   };
 }
 
-export function dispatch(): Step[] {
+function permissionStep(lineId: string, permission: string): Step {
+  return {
+    label: 'Erlaubnis anfragen',
+    text: permission,
+    command: () => ({
+      type: 'requestLinePermission',
+      lineId,
+      direction: 'outbound',
+    }),
+    done: (s) =>
+      s.lineBlocks.some(
+        (l) => l.id === lineId && l.block?.kind === 'permission',
+      ),
+  };
+}
+export function dispatch(
+  lineId: string,
+  offer: string,
+  permission: string,
+): Step[] {
   return [
     {
       label: 'Zug anmelden',
-      text: 'Der Streckenblock steht neutral. Weder wir noch Lindenau dürfen einen Zug schicken. Öffnen Sie Kwf und melden Sie unseren Zug unter „Strecke Lindenau“ mit „Anfragen“ an.',
+      text: offer,
       command: (_, c) => ({
         type: 'offerService',
-        lineId: KW_LINE,
+        lineId,
         consistId: c.id,
         visit: 1,
       }),
       done: (s, c) =>
-        s.lineBlocks.some((l) => l.id === KW_LINE && l.accepted.includes(c.id)),
+        s.lineBlocks.some((l) => l.id === lineId && l.accepted.includes(c.id)),
     },
-    {
-      label: 'Erlaubnis anfragen',
-      text: 'Lindenau hat den Zug angenommen. Jetzt brauchen wir die Erlaubnis für die Strecke. Drücken Sie am Blockapparat auf „Empfang“. Das weiße Feld zeigt an, dass wir die Erlaubnis für eine Fahrt haben.',
-      command: requestPermission,
-      done: (s) =>
-        s.lineBlocks.some(
-          (l) => l.id === KW_LINE && l.block?.kind === 'permission',
-        ),
-    },
+    permissionStep(lineId, permission),
   ];
-}
-
-function requestPermission(): Command {
-  return {
-    type: 'requestLinePermission',
-    lineId: KW_LINE,
-    direction: 'outbound',
-  };
 }

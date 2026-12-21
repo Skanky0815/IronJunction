@@ -1,11 +1,12 @@
+import { networkLevel } from '../../levels/catalog';
 import type { Network, Point } from '../../shared/types';
 import { sample } from '../../simulation/geometry';
 import { coalCraneSites, coalDeliveryZone } from '../../simulation/coal-sites';
 import { yardPlateaus } from './yard-plateaus';
-import { signalBoxPlacement } from '../signal-box-placement';
+import { interlockingBuildingPlacement } from '../interlocking-building-placement';
 import { signalBoxGroundRects } from '../signal-box-drawing';
-import { blockPostPlacement } from '../block-post-placement';
-import { BLOCK_POST_GROUND, COAL_GROUND } from '../yard-grounds';
+
+import { BLOCK_POST_GROUND, COAL_GROUND, rectOutline } from '../yard-grounds';
 import type { TerrainBounds, TerrainLayout } from './terrain-weights';
 
 type Rect = { x: number; y: number; w: number; h: number };
@@ -14,17 +15,7 @@ export type Yards = Pick<TerrainLayout, 'areas' | 'spots' | 'paths'>;
 
 const DETAIL_MARGIN = 14;
 
-export function rectOutline(r: Rect, { x, y, angle }: Place): Point[] {
-  const c = Math.cos(angle),
-    s = Math.sin(angle);
-  return [
-    [r.x, r.y],
-    [r.x + r.w, r.y],
-    [r.x + r.w, r.y + r.h],
-    [r.x, r.y + r.h],
-  ].map(([px, py]) => ({ x: x + px * c - py * s, y: y + px * s + py * c }));
-}
-
+export { rectOutline };
 const sandRects = (rects: Rect[], place: Place) =>
   rects.map((r) => ({
     kind: 'track' as const,
@@ -37,19 +28,19 @@ function buildingYards(network: Network) {
       kind: 'track' as const,
       outline,
     })),
-    ...network.interlockings.flatMap((box) => interlockingYard(box)),
+    ...network.interlockings.flatMap((box) => interlockingYard(network, box)),
   ];
 }
 
-function interlockingYard(box: Network['interlockings'][number]) {
-  const signalBox = signalBoxPlacement(box);
-  if (signalBox)
-    return sandRects(signalBoxGroundRects(signalBox.variant), signalBox);
-  const blockPost = blockPostPlacement(box);
-  if (blockPost) return sandRects(BLOCK_POST_GROUND, blockPost);
-  return sandRects([{ x: -6, y: -4, w: 12, h: 8 }], { ...box.point, angle: 0 });
+function interlockingYard(n: Network, box: Network['interlockings'][number]) {
+  const p = interlockingBuildingPlacement(n, box);
+  return sandRects(
+    p.kind === 'block-post'
+      ? BLOCK_POST_GROUND
+      : signalBoxGroundRects(p.variant),
+    p,
+  );
 }
-
 function trackSpan(
   network: Network,
   edgeId: string,
@@ -57,15 +48,26 @@ function trackSpan(
   high: number,
 ) {
   const points: Point[] = [];
-  for (let d = low; d <= high; d += 2)
+  const end = Math.min(high, network.edges[edgeId].geometry.length);
+  for (let d = Math.max(0, low); d <= end; d += 2)
     points.push(sample(network.edges[edgeId].geometry, d));
   return points;
 }
 
-function coalYard(network: Network): Yards {
-  const site = coalCraneSites(network)[0],
-    place = { ...site.ground, angle: site.restAngle },
-    zone = coalDeliveryZone(network),
+function deliveryPaths(n: Network) {
+  const loading = networkLevel(n)?.loading;
+  if (!loading) return [];
+  return Object.entries(loading).flatMap(([edge, plan]) => {
+    if (plan?.bounds.kind !== 'crane' || !n.edges[edge]) return [];
+    const zone = coalDeliveryZone(n, edge);
+    return [coalPath(trackSpan(n, edge, zone.low, zone.high), 5, 0.75)];
+  });
+}
+function coalYard(
+  network: Network,
+  site: ReturnType<typeof coalCraneSites>[number],
+): Yards {
+  const place = { ...site.ground, angle: site.restAngle },
     core = rectOutline(COAL_GROUND[0], place),
     center = {
       x: core.reduce((t, p) => t + p.x, 0) / 4,
@@ -78,7 +80,6 @@ function coalYard(network: Network): Yards {
     })),
     spots: [{ kind: 'coal', ...center, radius: 12, strength: 0.6 }],
     paths: [
-      coalPath(trackSpan(network, 'coal', zone.low, zone.high), 5, 0.75),
       coalPath(
         trackSpan(network, site.edgeId, site.distance - 14, site.distance + 14),
         3.6,
@@ -96,11 +97,11 @@ const coalPath = (points: Point[], width: number, strength: number) => ({
 });
 
 export function mapYards(network: Network): Yards {
-  const coal = coalYard(network);
+  const coal = coalCraneSites(network).map((site) => coalYard(network, site));
   return {
-    areas: [...buildingYards(network), ...coal.areas],
-    spots: [...coal.spots],
-    paths: coal.paths,
+    areas: [...buildingYards(network), ...coal.flatMap((y) => y.areas)],
+    spots: coal.flatMap((y) => y.spots),
+    paths: [...deliveryPaths(network), ...coal.flatMap((y) => y.paths)],
   };
 }
 

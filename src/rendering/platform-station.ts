@@ -1,116 +1,129 @@
-import { westhafenScenery } from './westhafen-sites';
-import {
-  PLATFORM_BOARD_X,
-  PLATFORM_Y,
-} from '../simulation/world-platform-loop';
-import { sample } from '../simulation/geometry';
+import { facilities } from '../levels/catalog';
+import type { PlatformPlan, PlatformFurniture } from '../levels/platforms';
 import type { Network, PlatformStrip } from '../shared/types';
+import { groundLevel } from '../simulation/track-height';
+import { sample } from '../simulation/geometry';
 import { point } from './modular/assembly';
+import {
+  PLATFORM_HEIGHT,
+  PLATFORM_SEGMENT as STEP,
+  PLATFORM_RAMP as RAMP,
+} from './platform-deck';
 import type { PlatformKind, PlatformPlacement } from './platform-model';
+import { memoByNetwork } from './tracks/track3d/track3d-network-memo';
 
-const RECEPTION_CROSSING_X = 570;
-
-function kleinwaldePlatform() {
-  return [
-    ...Array.from({ length: 7 }, (_, i) =>
-      placement('gravel', 240 + 10 * i, -3.8),
-    ),
-    placement('ramp', 233, -3.8),
-    placement('ramp', 307, -3.8, 0, Math.PI),
-    ...[245, 295].map((x) => placement('lamp', x, -4.8, 0.38)),
-    ...[255, 285].map((x) => placement('bench', x, -4.8, 0.38)),
-  ];
-}
-
-export function stationPlatform(network?: Network): PlatformPlacement[] {
-  if (network?.stations?.some((s) => s.id === 'kw'))
-    return kleinwaldePlatform();
-  const strips = network?.stations?.flatMap((st) => st.platforms ?? []) ?? [];
-  if (strips.length) return strips.flatMap(stripPlatform);
-  const [west, east] = platformLimits(network);
-  const count = Math.floor((east - west - 8) / 10);
-  const center = (west + east) / 2,
-    start = center - count * 5;
-  const y = PLATFORM_Y;
-  return [
-    ...Array.from({ length: count }, (_, i) =>
-      platformSegment(start + 5 + i * 10, y),
-    ),
-    placement('ramp', start - 2, y),
-    placement('ramp', start + count * 10 + 2, y, 0, Math.PI),
-    placement('crossing', RECEPTION_CROSSING_X, 350),
-    placement('bench', center - 25, y - 0.8, 0.38),
-    placement('bench', center + 25, y - 0.8, 0.38),
-    placement('hut', center + 5, y - 0.3, 0.38),
-    ...[-35, -15, 15, 35].map((dx) =>
-      placement('lamp', center + dx, y - 0.9, 0.38),
-    ),
-  ];
-}
-function stripPlatform(strip: PlatformStrip): PlatformPlacement[] {
-  if (strip.id === 'Ia' || strip.id === 'Ib') return throughPlatform(strip);
-  const count = Math.floor((strip.east - strip.west - 8) / 10);
-  const start = (strip.west + strip.east) / 2 - count * 5,
-    y = strip.y;
-  const furniture = Array.from(
-    { length: Math.floor(count / 4) },
-    (_, i) => start + 20 + i * 40,
-  );
-  return [
-    ...Array.from({ length: count }, (_, i) =>
-      placement('paved', start + 5 + i * 10, y),
-    ),
-    ...westEnd(strip, start),
-    placement('ramp', start + count * 10 + 2, y, 0, Math.PI),
-    ...furniture.map((x) => placement('lamp', x, y, 0.38)),
-    ...furniture.map((x) => placement('bench', x + 8, y, 0.38)),
-  ];
-}
-
-function throughPlatform({
-  west,
-  east,
-  y,
-}: PlatformStrip): PlatformPlacement[] {
-  return [
-    ...Array.from({ length: (east - west) / 10 }, (_, i) =>
-      placement('paved', west + 5 + 10 * i, y),
-    ),
-    placement('ramp', east + 2, y, 0, Math.PI),
-    ...[20, 60, 100, 140, 180, 220].map((x) =>
-      placement('bench', x, y, 0.38, y < 0 ? 0 : Math.PI),
-    ),
-  ];
-}
-
-function platformSegment(x: number, y: number) {
-  const access = Math.abs(x - RECEPTION_CROSSING_X) < 0.001;
-  return placement(access ? 'gravel-access' : 'gravel', x, y);
-}
-
-function platformLimits(network?: Network) {
-  const points = network?.stopMarkers
-    .filter(
-      (m) => m.platform && m.kind === 'stop' && m.position.edgeId === 'g1',
-    )
-    .map((m) => sample(network.edges.g1.geometry, m.position.distance).x)
-    .sort((a, b) => a - b);
-  return points?.length === 2
-    ? points
-    : [PLATFORM_BOARD_X.west, PLATFORM_BOARD_X.east];
-}
+type Deck = { start: number; count: number; y: number; z: number };
 function placement(
   kind: PlatformKind,
   x: number,
   y: number,
-  z = 0,
+  z: number,
   angle = 0,
 ): PlatformPlacement {
   return { kind, origin: point(x, y, z), angle };
 }
 
-function westEnd(strip: PlatformStrip, start: number) {
-  if (westhafenScenery() && strip.id === 'IIb')
-    return [5, 15, 25].map((d) => placement('paved', start - d, strip.y));
-  return [placement('ramp', start - 2, strip.y)];
+function boardLimits(n: Network, edge: string, y: number) {
+  const g = n.edges[edge]?.geometry;
+  if (!g) return;
+  const xs = n.stopMarkers
+    .filter(
+      (m) => m.platform && m.kind === 'stop' && m.position.edgeId === edge,
+    )
+    .map((m) => Math.round(sample(g, m.position.distance).x * 1e6) / 1e6);
+  if (xs.length < 2) return;
+  return { west: Math.min(...xs), east: Math.max(...xs), y };
+}
+
+function dimensions(n: Network, plan: PlatformPlan, strips: PlatformStrip[]) {
+  if ('center' in plan)
+    return {
+      start: plan.center.x - (plan.segments * STEP) / 2,
+      count: plan.segments,
+      y: plan.center.y,
+    };
+  const limits =
+    'strip' in plan
+      ? strips.find((s) => s.id === plan.strip)
+      : boardLimits(n, plan.boards, plan.y);
+  if (!limits) return;
+  const { west, east, y } = limits;
+  const open = plan.westEnd === 'open' || plan.eastEnd === 'open';
+  const count = Math.floor((east - west - (open ? 0 : 2 * RAMP)) / STEP);
+  const start =
+    plan.westEnd === 'open'
+      ? west
+      : plan.eastEnd === 'open'
+        ? east - count * STEP
+        : (west + east - count * STEP) / 2;
+  return { start, count, y };
+}
+
+function furniture({ start, count, y, z }: Deck, item: PlatformFurniture) {
+  const length = count * STEP;
+  return item.offsets.flatMap((offset) => {
+    const step = item.repeat;
+    const size = step && step > 0 ? Math.ceil((length - offset) / step) : 1;
+    return Array.from({ length: size }, (_, i) => offset + i * (step ?? 0))
+      .filter((d) => d >= 0 && d < length)
+      .map((d) =>
+        placement(
+          item.kind,
+          start + d,
+          y + (item.dy ?? 0),
+          z + PLATFORM_HEIGHT,
+          item.angle,
+        ),
+      );
+  });
+}
+
+function buildDeck(deck: Deck, plan: PlatformPlan) {
+  const { start, count, y, z } = deck;
+  const end = start + count * STEP;
+  const parts: PlatformPlacement[] = [];
+  const extra = typeof plan.westEnd === 'object' ? plan.westEnd.segments : 0;
+  const after = typeof plan.eastEnd === 'object' ? plan.eastEnd.segments : 0;
+  for (let i = -extra; i < count + after; i++) {
+    const x = start + (i + 0.5) * STEP;
+    const crossing = plan.crossings?.find((c) => Math.abs(c.x - x) < 0.001);
+    const kind: PlatformKind = crossing
+      ? `${plan.surface}-access`
+      : plan.surface;
+    parts.push(placement(kind, x, y, z));
+    if (crossing) parts.push(placement('crossing', crossing.x, crossing.y, z));
+  }
+  if (!plan.westEnd) parts.push(placement('ramp', start - RAMP / 2, y, z));
+  if (!plan.eastEnd)
+    parts.push(placement('ramp', end + RAMP / 2, y, z, Math.PI));
+  for (const item of plan.furniture ?? []) parts.push(...furniture(deck, item));
+  return parts;
+}
+
+export const stationPlatform = memoByNetwork((n: Network) => {
+  const strips = n.stations?.flatMap((st) => st.platforms ?? []) ?? [];
+  const plans: PlatformPlan[] = [...(facilities(n)?.platforms ?? [])];
+  for (const s of strips)
+    if (!plans.some((p) => 'strip' in p && p.strip === s.id))
+      plans.push({ strip: s.id, surface: 'paved' });
+  return plans.flatMap((plan) => {
+    if (plan.tracks?.some((id) => !n.edges[id])) return [];
+    const d = dimensions(n, plan, strips);
+    if (!d || d.count < 1) return [];
+    const z = groundLevel(n, { x: d.start + (d.count * STEP) / 2, y: d.y });
+    return buildDeck({ ...d, z }, plan);
+  });
+});
+
+export function platformBase(network: Network) {
+  return stationPlatform(network)[0]?.origin.z ?? 0;
+}
+
+export function isBoardingSegment(p: PlatformPlacement) {
+  return (
+    p.kind === 'gravel' ||
+    p.kind === 'paved' ||
+    p.kind === 'gravel-access' ||
+    p.kind === 'paved-access'
+  );
 }

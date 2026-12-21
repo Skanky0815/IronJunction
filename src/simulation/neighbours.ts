@@ -7,15 +7,11 @@ import { trainLabel } from './train-numbers';
 import { freightYardTrack, usesReceivingTrack } from './neighbour-yard';
 import { locate } from './track';
 
-type Neighbour = { name: string; tracks: number; dwell: number };
-
-export const NEIGHBOURS: Record<string, Neighbour> = {
-  westhafen: { name: 'Westhafen', tracks: 3, dwell: 480 },
-  lindenau: { name: 'Lindenau', tracks: 3, dwell: 600 },
-  falkenried: { name: 'Falkenried', tracks: 3, dwell: 480 },
-  grossstadt: { name: 'Großstadt', tracks: 6, dwell: 600 },
-};
-
+import { NEIGHBOURS, type Neighbour } from '../levels/network/rail-network';
+export { NEIGHBOURS };
+export function neighbourAtPortal(network: Network, portalId: string) {
+  return neighbourOf(network, portalById(network, portalId).lineId);
+}
 export function neighbourOf(network: Network, lineId: string): Neighbour {
   const { link } = portalOfLine(network, lineId);
   if (link.kind !== 'virtual')
@@ -79,7 +75,7 @@ export function acceptTrain(
   if (line.accepted.includes(consistId)) return null;
   if (!s.consists.some((c) => c.id === consistId)) return null;
   line.accepted.push(consistId);
-  const station = s.network.stations?.[0]?.name ?? 'Falkenried';
+  const station = s.network.stations?.[0]?.name ?? 'Bahnhof';
   return `Zugmeldung: ${station} bietet ${trainName(s, consistId)} an, ${neighbourOf(s.network, line.id).name} nimmt an.`;
 }
 
@@ -97,15 +93,7 @@ export function arriveAtNeighbour(
     const c = s.consists.find((x) => x.id === consistId);
     if (c) delete c.train;
   }
-  if (
-    s.district?.journeys.some(
-      (j) =>
-        j.from === s.district!.station &&
-        j.sender === consistId &&
-        j.arrived === undefined,
-    )
-  )
-    return label + ' hat die Einfahrt von ' + n.name + ' erreicht.';
+
   return `Rückmeldung: ${label} in ${n.name} angekommen.`;
 }
 

@@ -4,16 +4,21 @@ import type {
   Vehicle,
   WagonNeed,
 } from '../shared/types';
-import { INDUSTRIES } from './industries';
+import { activeIndustries, type IndustryConfig } from './industries';
 import { EPSILON, routeAllowed } from './economy-state';
 import { finishedWagon } from './finished-vehicles';
 import { cargoSpec, wagonClass, wagonClasses } from './wagon-classes';
 import { consistsAt } from './neighbour-stock';
 
-export function validWagonNeed(neighbourId: string, need: WagonNeed) {
+export function validWagonNeed(
+  s: GameState,
+  neighbourId: string,
+  need: WagonNeed,
+) {
+  const sites = activeIndustries(s);
   const wagon = wagonClasses.find((c) => c.key === need?.classKey);
-  const origin = INDUSTRIES.find((i) => i.id === neighbourId && i.external);
-  const destination = INDUSTRIES.find(
+  const origin = sites.find((i) => i.id === neighbourId && i.external);
+  const destination = sites.find(
     (i) => i.id === need?.destination && !i.external,
   );
   return (
@@ -27,18 +32,27 @@ export function validWagonNeed(neighbourId: string, need: WagonNeed) {
     typeof need.loaded === 'boolean' &&
     (need.commodity === null || !!cargoSpec(wagon.model, need.commodity)) &&
     (need.loaded
-      ? !!destination &&
-        routeAllowed(origin.id, destination.id) &&
-        origin.stores.some(
-          (s) => s.role === 'output' && s.commodity === need.commodity,
-        ) &&
-        destination.stores.some(
-          (s) => s.role === 'input' && s.commodity === need.commodity,
-        )
+      ? !!destination && serves(s, origin, destination, need)
       : need.destination === null)
   );
 }
 
+function serves(
+  s: GameState,
+  origin: IndustryConfig,
+  destination: IndustryConfig,
+  need: WagonNeed,
+) {
+  return (
+    routeAllowed(origin.id, destination.id, s) &&
+    origin.stores.some(
+      (s) => s.role === 'output' && s.commodity === need.commodity,
+    ) &&
+    destination.stores.some(
+      (s) => s.role === 'input' && s.commodity === need.commodity,
+    )
+  );
+}
 function matchesNeed(s: GameState, wagon: Vehicle, need: WagonNeed) {
   if (wagonClass(wagon.model)?.key !== need.classKey) return false;
   const order = s.orders.find((o) => o.vehicleId === wagon.id);

@@ -1,30 +1,50 @@
-import type { GameState, Consist } from '../shared/types';
-export function inboundMovement(s: GameState, service: string) {
-  return s.district?.journeys.find(
-    (j) =>
-      j.service === service &&
-      j.receiver !== s.counterPassenger?.consistId &&
-      j.from !== s.district!.station &&
-      j.arrived === undefined,
+import type { Network, Portal } from '../shared/types';
+import { portalIssues } from './portals';
+import { lineIssues } from './world-lines';
+import { networkLevel } from '../levels/catalog';
+import { connectionFor } from './world-portals';
+import { NEIGHBOURS } from '../levels/network/rail-network';
+
+function validLink(network: Network, p: Portal) {
+  const c = connectionFor(network, p);
+  if (
+    !c ||
+    p.position.edgeId !== c.edge ||
+    p.position.direction !== c.direction
+  )
+    return false;
+  const { meters, sections } = c.segment;
+  const neighbour = NEIGHBOURS[c.neighbour];
+  if (
+    !neighbour ||
+    !Number.isInteger(neighbour.tracks) ||
+    neighbour.tracks < 1 ||
+    !Number.isFinite(neighbour.dwell) ||
+    neighbour.dwell < 0
+  )
+    return false;
+  return (
+    Number.isFinite(meters) &&
+    meters > 0 &&
+    Number.isInteger(sections) &&
+    sections > 0
   );
 }
-
-export function awaitingTransfer(s: GameState, c: Consist) {
-  if (s.district?.station !== 'falkenried') return false;
-  if (c.id === s.counterPassenger?.consistId)
-    return !s.district.journeys.some(
-      (j) => j.receiver === c.id && j.arrived === undefined,
-    );
-  for (const service of [
-    'passenger',
-    'express',
-    'rapid',
-    'goods',
-    'special',
-  ] as const) {
-    const t = s[service];
-    if (t?.consistId === c.id && t.direction === 'eastbound')
-      return !inboundMovement(s, service);
+export function checkStationLinks(network: Network) {
+  const issues = [
+    ...lineIssues(network),
+    ...portalIssues(
+      network,
+      network.lines.map((l) => l.id),
+    ),
+  ];
+  for (const p of network.portals) {
+    if (!validLink(network, p))
+      issues.push('Unbekannter Streckenanschluss ' + p.id);
   }
-  return false;
+  for (const c of networkLevel(network)?.links.connections ?? []) {
+    if (!network.portals.some((p) => p.id === c.line.id))
+      issues.push('Fehlender Streckenanschluss ' + c.line.id);
+  }
+  if (issues.length) throw Error(issues.join('; '));
 }

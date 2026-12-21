@@ -1,9 +1,9 @@
 import type { Consist, GameState, Vehicle } from '../shared/types';
 import { freightBaggage } from './freight-fleet';
 import { freightBrakeReason, freightBrakeRule } from './freight-brakes';
-import { serviceLocomotive, serviceLines } from './train-services';
-import { freightInboundDirection, freightOrigin } from './freight-direction';
-import { serviceEntry } from './service-portals';
+import { serviceEngine, lineFor } from './train-services';
+import { freightOrigin } from './freight-direction';
+import { requireNeighbourPortal } from './neighbour-connection';
 import { exitGoal } from './portals';
 import { locate, routeTo } from './track';
 
@@ -12,10 +12,10 @@ export function freightPickupBrakes(
   c: Consist,
   locomotive?: Vehicle,
 ) {
-  const portal = serviceEntry(
+  const portal = requireNeighbourPortal(
     s.network,
-    'freight',
-    freightInboundDirection(freightOrigin(s)),
+    freightOrigin(s),
+    'outbound',
   );
   const goal = exitGoal(s.network, portal);
   const front = locate(s.network, c.path, c.head);
@@ -25,9 +25,9 @@ export function freightPickupBrakes(
   const engine =
     locomotive ??
     (s.freight && s.vehicles[s.freight.locomotiveId]) ??
-    serviceLocomotive(s.vehicles, serviceLines.freight);
+    serviceEngine(s, lineFor(s, 'freight'));
   return freightBrakeReason(
-    [engine, freightBaggage(), ...order.map((id) => s.vehicles[id])],
+    [engine, freightBaggage(s), ...order.map((id) => s.vehicles[id])],
     freightBrakeRule(s),
   );
 }

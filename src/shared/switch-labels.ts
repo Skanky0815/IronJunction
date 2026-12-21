@@ -1,3 +1,4 @@
+import { interlockingPlan, switchOwner } from './level-interlocking';
 import type { GameState, Network } from './types';
 
 export function initialSwitchPositions(network: Network) {
@@ -19,10 +20,11 @@ function localSwitches(network: Network, ids: string[]) {
 }
 
 export function switchNumber(network: Network, id: string) {
-  const box = network.interlockings.find((b) => b.switchIds.includes(id));
+  const box = switchOwner(network, id);
   if (!box) return id;
-  if (box.id === 'Wo') return String(box.switchIds.indexOf(id) + 1);
-  if ((box.id === 'Fo' || box.id === 'Kwf') && /^W[0-9]+$/.test(id))
+  const numbering = interlockingPlan(network).numbering?.[box.id];
+  if (numbering === 'listed') return String(box.switchIds.indexOf(id) + 1);
+  if (numbering === 'identifier' && /^W[0-9]+$/.test(id))
     return String(Number(id.slice(1)));
   const index = localSwitches(network, box.switchIds).findIndex(
     (sw) => sw.id === id,
@@ -31,6 +33,6 @@ export function switchNumber(network: Network, id: string) {
 }
 
 export function switchLabel(network: Network, id: string) {
-  const box = network.interlockings.find((b) => b.switchIds.includes(id));
+  const box = switchOwner(network, id);
   return box ? `${box.id} · ${switchNumber(network, id)}` : id;
 }

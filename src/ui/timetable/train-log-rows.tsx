@@ -1,3 +1,4 @@
+import { runFeatures } from '../../simulation/operating-runs';
 import type { Command, GameState, TimetableEntry } from '../../shared/types';
 import type { WaitingTrain } from '../../simulation/dispatching';
 import type { ScheduledStop } from '../../simulation/station-timetable';
@@ -5,7 +6,7 @@ import { arrivalDelay, departureDelay } from '../../simulation/timetable';
 import { EntryStamp } from './train-log-stamp';
 import { trainCategories } from '../../simulation/train-categories';
 import { clockMinutes } from '../app/derive';
-import { serviceLines } from '../../simulation/train-services';
+import { lineFor } from '../../simulation/train-services';
 
 const HALF_HOUR = 1800;
 export const LOG_HEADINGS = [
@@ -106,7 +107,11 @@ function PrecedeButton({
       className="secondary compact"
       aria-label={`${waiting!.label} vorlassen`}
       onClick={() =>
-        command({ type: 'givePrecedence', service: waiting!.service })
+        command({
+          type: 'givePrecedence',
+          service: waiting!.service,
+          runId: waiting!.runId,
+        })
       }
     >
       Vorlassen
@@ -147,6 +152,7 @@ export function EntryRow(props: EntryProps) {
         delay={departureDelay(entry, state.time)}
       />
       <Lage entry={entry} now={state.time} waiting={waiting} />
+      {runFeatures(state).slots && <td>—</td>}
       <td>
         {canPrecede ? (
           <PrecedeButton waiting={waiting} command={command} />
@@ -167,7 +173,9 @@ function scheduleTime(actual: number | undefined, planned: number | null) {
   );
 }
 
-type PlannedProps = { train: ScheduledStop; now: number; next?: boolean };
+type PlannedProps = Pick<EntryProps, 'state' | 'command' | 'next'> & {
+  train: ScheduledStop;
+};
 
 function ServiceCell({ train }: { train: ScheduledStop }) {
   if (!train.track && train.category)
@@ -179,7 +187,24 @@ function ServiceCell({ train }: { train: ScheduledStop }) {
   );
 }
 
-export function PlannedRow({ train, now, next }: PlannedProps) {
+function PlannedStamp({ train, state, command }: PlannedProps) {
+  return (
+    <>
+      {train.track && <td>{train.track}</td>}
+      {(!train.track || runFeatures(state).slots) && (
+        <td>
+          {train.entry ? (
+            <EntryStamp state={state} entry={train.entry} command={command} />
+          ) : (
+            <Stamp at={null} />
+          )}
+        </td>
+      )}
+    </>
+  );
+}
+export function PlannedRow({ train, state, command, next }: PlannedProps) {
+  const now = state.time;
   const current =
     inCurrentSlot(now, train.plannedArrival ?? train.plannedDeparture) &&
     'current-slot';
@@ -197,7 +222,7 @@ export function PlannedRow({ train, now, next }: PlannedProps) {
       <td>{time(train.plannedDeparture)}</td>
       {scheduleTime(train.departure, train.plannedDeparture)}
       <td className="train-status">{train.status ?? 'geplant'}</td>
-      <td>{train.track ?? <Stamp at={null} />}</td>
+      <PlannedStamp train={train} state={state} command={command} />
     </tr>
   );
 }
@@ -209,23 +234,18 @@ export function WaitingRow({
   command,
   next,
 }: Omit<EntryProps, 'entry'> & { waiting: WaitingTrain }) {
-  const category = serviceLines[waiting.service].category;
+  const category = lineFor(state, waiting.service).category;
+  const entry = { plannedArrival: waiting.planned } as TimetableEntry;
   return (
-    <tr
-      {...rowInfo(
-        state,
-        { plannedArrival: waiting.planned } as TimetableEntry,
-        waiting,
-        next,
-      )}
-    >
-      <th scope="row">—</th>
+    <tr {...rowInfo(state, entry, waiting, next)}>
+      <th scope="row">{waiting.number || '—'}</th>
       <CategoryCell category={category} />
       <td>{time(waiting.planned)}</td>
       <td>—</td>
       <td>—</td>
       <td>—</td>
       <td>{waiting.preferred ? 'vorgelassen' : 'wartet'}</td>
+      {runFeatures(state).slots && <td>—</td>}
       <td>
         <StampOrPrecede {...{ waiting, canPrecede, command }} at={null} />
       </td>

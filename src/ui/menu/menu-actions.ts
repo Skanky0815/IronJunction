@@ -1,9 +1,15 @@
+import { levelData } from '../../levels/catalog';
+import type { StationKey } from '../../shared/district';
 import { hasSavedGame, loadGame, saveGame } from '../../persistence/save';
-import { createGame } from '../../simulation/fixed-timetable';
-import { createWorld } from '../../simulation/world';
+import { startStation } from '../../simulation/district';
 import type { CameraPose } from '../../shared/camera-pose';
 import type { GameState } from '../../shared/types';
-import { requestedTestLevel } from '../../test-levels/requested';
+import {
+  fixedTimetableRequested,
+  stationUrl,
+  developmentLevel,
+  tutorialActive,
+} from '../../test-levels/requested';
 import type { AppCtx } from '../app/derive';
 import type { StationChoice } from './StationPicker';
 
@@ -13,13 +19,6 @@ export const saveMark = (s: GameState) => `${s.time}|${s.nextId}`;
 export function unsaved(ctx: AppCtx) {
   const mark = ctx.ui.menu.savedMark;
   return mark !== null && mark !== saveMark(ctx.state);
-}
-
-function freshGame() {
-  const fixed = new URLSearchParams(location.search).get('fahrplan') !== 'aus';
-  const s = fixed ? createGame() : createWorld();
-  s.paused = true;
-  return s;
 }
 
 function enterGame(ctx: AppCtx, pose: CameraPose | null | undefined) {
@@ -37,12 +36,12 @@ function enterGame(ctx: AppCtx, pose: CameraPose | null | undefined) {
   }
 }
 
-export async function startNewGame(ctx: AppCtx) {
+async function startNewGame(ctx: AppCtx, id: StationKey) {
   const { menu } = ctx.ui;
   let pose: null | undefined;
   if (menu.menu === 'pause') {
     menu.setLoading('Neues Spiel wird vorbereitet');
-    const s = freshGame();
+    const s = startStation(id, fixedTimetableRequested());
     await ctx.restore(s);
     menu.setSavedMark(saveMark(s));
     pose = null;
@@ -52,25 +51,16 @@ export async function startNewGame(ctx: AppCtx) {
 }
 
 export async function startAtStation(ctx: AppCtx, station: StationChoice) {
+  const tutorial = typeof station !== 'string';
+  const level = levelData(tutorial ? station.tutorial : station);
   if (
-    station === 'falkenried' &&
-    !requestedTestLevel() &&
-    !(ctx.state.district && ctx.ui.menu.menu === 'pause')
+    !tutorial &&
+    !tutorialActive() &&
+    !developmentLevel() &&
+    ctx.state.levelId === level.id
   )
-    return startNewGame(ctx);
-  const url = new URL('spiel.html', location.href);
-  url.search = location.search;
-  for (const key of ['menue', 'station', 'tutorial'])
-    url.searchParams.delete(key);
-  if (__TEST_LEVELS__) url.searchParams.delete('testebene');
-  if (station === 'falkenried') url.searchParams.set('menue', 'spiel');
-  else
-    url.searchParams.set(
-      'station',
-      station === 'tutorial' ? 'kleinwalde' : station,
-    );
-  if (station === 'tutorial') url.searchParams.set('tutorial', 'albrecht');
-  location.assign(url.href);
+    return startNewGame(ctx, level.id);
+  location.assign(stationUrl(level.id, tutorial ? 'tutorial' : 'spiel').href);
 }
 
 export async function loadSavedGame(ctx: AppCtx) {
@@ -88,11 +78,11 @@ export async function loadSavedGame(ctx: AppCtx) {
 }
 
 export async function saveCurrentGame(ctx: AppCtx) {
-  if (requestedTestLevel() && !ctx.state.district)
+  if (developmentLevel() || tutorialActive())
     throw Error('Übungsstände können nicht gespeichert werden.');
   const running = ctx.ui.menu.resume.current;
   const snapshot =
-    ctx.state.district && ctx.checkpoint ? await ctx.checkpoint() : ctx.state;
+    ctx.state.levelId && ctx.checkpoint ? await ctx.checkpoint() : ctx.state;
   const state = running ? { ...snapshot, paused: false } : snapshot;
   await saveGame(state, ctx.controls.current?.pose() ?? null);
   ctx.ui.menu.setSavedMark(saveMark(ctx.state));

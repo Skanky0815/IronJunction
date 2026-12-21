@@ -1,19 +1,23 @@
 import earcut from 'earcut';
 import type { Point } from '../shared/types';
-import { plazaOval, plazaTreePit } from './town-house-oval-layout';
+import { ovalPoints } from './town-house-oval-layout';
+import type { TownPlaza } from '../levels/scenery';
 import { point, type MaterialKind } from './modular/assembly';
 import { surface } from './platform-primitives';
 
-export const plazaPaving = (outer: number[][]) =>
-  pavingWithHole(
-    outer.map(([x, y]) => ({ x, y })),
-    plazaOval(),
-    0.025,
-    'paving',
-    0x8e8d80,
-  );
-export const plazaIslandPaving = () =>
-  pavingWithHole(plazaOval(0.2), plazaTreePit(), 0.12, 'townPaving', 0xa1a8a6);
+export function plazaPaving({ outline, island }: TownPlaza) {
+  const outer = island ? ovalPoints(island.outer) : [];
+  const ground = pavingWithHole(outline, outer, 0.025, 'paving', 0x8e8d80);
+  if (!island) return ground;
+  const inner = ovalPoints(island.outer, 0.2);
+  const pit = island.pit ? ovalPoints(island.pit) : [];
+  return [
+    ...ground,
+    ...ringCurb(outer, inner),
+    ...(island.pit ? ringCurb(pit, ovalPoints(island.pit, 0.16), 0) : []),
+    ...pavingWithHole(inner, pit, 0.12, 'townPaving', 0xa1a8a6),
+  ];
+}
 function pavingWithHole(
   outer: Point[],
   hole: Point[],
@@ -24,7 +28,7 @@ function pavingWithHole(
   const points = [...outer, ...hole],
     indices = earcut(
       points.flatMap((p) => [p.x, p.y]),
-      [outer.length],
+      hole.length ? [outer.length] : [],
     );
   return Array.from({ length: indices.length / 3 }, (_, i) =>
     surface(
@@ -36,10 +40,6 @@ function pavingWithHole(
     ),
   );
 }
-export const plazaOvalCurb = () => [
-  ...ringCurb(plazaOval(), plazaOval(0.2)),
-  ...ringCurb(plazaTreePit(), plazaTreePit(0.16), 0),
-];
 function ringCurb(outer: Point[], inner: Point[], low = 0.025) {
   return outer.flatMap((p, i) => {
     const next = (i + 1) % outer.length,

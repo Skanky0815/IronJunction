@@ -1,3 +1,4 @@
+import { networkLevel } from '../levels/catalog';
 import type {
   Network,
   Point,
@@ -155,17 +156,7 @@ function edgeIssues(n: Network, e: TrackEdge, tight: string[]): string[] {
     Math.hypot(b.x - q.x, b.y - q.y) > 0.001
   )
     issues.push(`${e.id}: Geometrie passt nicht zur Topologie`);
-  const minimum = [
-    'sawLead',
-    'saw',
-    'mine',
-    'mineLead',
-    'works',
-    'coal',
-    ...tight,
-  ].includes(e.id)
-    ? 100
-    : 190;
+  const minimum = tight.includes(e.id) ? 100 : 190;
   if (g.minRadius !== null && g.minRadius < minimum - 0.5)
     issues.push(`${e.id}: Radius ${g.minRadius.toFixed(1)} m < ${minimum} m`);
   for (let i = tangentJumpCount(g); i > 0; i--)
@@ -199,7 +190,10 @@ function switchIssues(n: Network, sw: Switch): string[] {
     .map(() => `${sw.id}: Tangentensprung am Abzweig`);
 }
 
-export function geometryIssues(n: Network, tight: string[] = []): string[] {
+export function geometryIssues(
+  n: Network,
+  tight: string[] = networkLevel(n)?.layout.tight ?? [],
+): string[] {
   return [
     ...Object.values(n.edges).flatMap((e) => edgeIssues(n, e, tight)),
     ...n.switches.flatMap((sw) => switchIssues(n, sw)),

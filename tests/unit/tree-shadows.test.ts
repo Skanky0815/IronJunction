@@ -10,7 +10,7 @@ import { cameraBounds } from '../../src/rendering/camera-bounds';
 import { centerOn } from '../../src/rendering/camera-transform';
 import { daylightAt } from '../../src/rendering/daylight';
 import { HEIGHT_SLANT } from '../../src/rendering/modular/assembly';
-import { SETTLEMENT_TREES } from '../../src/rendering/settlement-layout';
+import { SETTLEMENT_TREES } from '../../src/levels/falkenried/scenery';
 import {
   createShadowCache,
   shadowFitKey,

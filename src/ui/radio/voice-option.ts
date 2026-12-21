@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { GameState } from '../../shared/types';
-import { regionalDialect } from '../../shared/voice-lines';
+import { stateLevel } from '../../levels/catalog';
 
 const KEY = 'ironjunction.regionalVoice';
 
@@ -31,6 +31,6 @@ export function useVoiceOption() {
 
 export function dialectOf(state: GameState, regional: boolean) {
   return regional
-    ? regionalDialect(state.network.stations?.[0]?.id)
+    ? (stateLevel(state)?.voices.dialect ?? 'standard')
     : 'standard';
 }

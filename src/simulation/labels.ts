@@ -1,3 +1,4 @@
+import { interlockingPlan, shortTrack } from '../shared/level-interlocking';
 import { signalName } from '../shared/signal-labels';
 import { switchLabel } from '../shared/switch-labels';
 import type { GameState, Network, RouteReservation } from '../shared/types';
@@ -25,32 +26,6 @@ export function routeLabel(s: GameState, r: RouteReservation) {
 export function occupantsLabel(s: GameState, consistIds: string[]) {
   return [...new Set(consistIds)].map((id) => consistLabel(s, id)).join(', ');
 }
-const SHORT_TRACKS: Record<string, string> = {
-  g0: 'Gl1',
-  g1: 'Gl2',
-  g2: 'Gl3',
-  g3: 'Gl4',
-  g4: 'Gl5',
-  lead: 'Strecke W',
-  approachEast: 'Strecke O',
-  east: 'Strecke O',
-  west: 'Zufahrt W',
-  de: 'Zufahrt O',
-  ab: 'Harfe W1',
-  ab2: 'Harfe W2',
-  cd2: 'Harfe O1',
-  cd: 'Harfe O2',
-  ef: 'Nordweiche',
-  bwLead: 'Bw',
-  g2w: 'Gl3 W',
-  ekwLead: 'EKW',
-  ekwSlip: 'EKW',
-  g1x: 'Zufahrt W',
-  shed: 'Schuppen',
-  coal: 'Kohle',
-  saw: 'Säge',
-  mine: 'Werk',
-};
 export function blockShortLabel(
   network: Network,
   block: TrackBlock,
@@ -61,7 +36,8 @@ export function blockShortLabel(
   const main = block.ranges.reduce((a, b) =>
     b.high - b.low > a.high - a.low ? b : a,
   ).edgeId;
-  const base = SHORT_TRACKS[main] ?? network.edges[main].name.split(' · ')[0];
+  const base =
+    interlockingPlan(network).blockLabels?.[main] ?? shortTrack(network, main);
   const shared = blocks.filter(
     (b) =>
       b.kind === 'track' &&

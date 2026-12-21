@@ -1,3 +1,4 @@
+import { westhafen } from '../../src/simulation/westhafen';
 import { describe, expect, it } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
 import type { TimetableEntry } from '../../src/shared/types';
@@ -103,4 +104,28 @@ describe('Zugmeldebuch', () => {
       within(at(57)).getByRole('button', { name: /stempeln$/ }),
     ).toBeTruthy();
   });
+});
+
+it('behält das Gleis an der Wendezeile und stempelt die Rückfahrt', () => {
+  const s = westhafen();
+  const r = s.scheduledRuns![0];
+  s.time = r.departure + 10;
+  r.actual[r.slot] = r.departure;
+  r.arrivals[r.slot] = r.arrival;
+  r.phase = 'outbound';
+  s.timetable.entries.push(
+    entry(803, {
+      arrival: r.arrival,
+      plannedArrival: r.arrival,
+      departure: r.departure,
+      plannedDeparture: r.departure,
+    }),
+  );
+  renderShell(s);
+  fireEvent.click(screen.getByRole('button', { name: 'Fahrplan' }));
+  const row = screen.getByRole('row', { name: /802 → 803/ });
+  expect(within(row).getByText('P3')).toBeTruthy();
+  fireEvent.click(within(row).getByRole('button', { name: 'P 803 stempeln' }));
+  expect(row.querySelector('.log-stamp.done')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'P 803 stempeln' })).toBeNull();
 });

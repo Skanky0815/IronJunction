@@ -5,25 +5,13 @@ import type {
   TimetableEntry,
 } from '../shared/types';
 import { assignTrain, type TravelDirection } from './train-numbers';
-import { serviceLines } from './train-services';
+import { plannedCall } from './run-plan';
 import { settleTrain } from './settlement';
-import { inboundRun } from './line-run';
-import { serviceEntry } from './service-portals';
+export { lineSeconds } from './run-plan';
 import { stampable } from './stamp-state';
 import { chargeLateStamp } from './stamp-deadline';
 
 export { stampable };
-
-export function lineSeconds(
-  s: GameState,
-  c: Consist | undefined,
-  service: ServiceId,
-  direction: TravelDirection,
-) {
-  if (!c) return 0;
-  return inboundRun(s, c, serviceEntry(s.network, service, direction).id)
-    .seconds;
-}
 
 export const MAX_TIMETABLE_ENTRIES = 120;
 export const LATE_THRESHOLD = 600;
@@ -41,15 +29,11 @@ export function announceTrain(
   direction: TravelDirection,
   due: number,
 ) {
-  const line = serviceLines[service];
   const train = assignTrain(s, c, service, direction);
-  const plannedArrival =
-    due + lineSeconds(s, c, service, direction) + line.runIn[direction];
   return addEntry(s, {
     service,
     ...train,
-    plannedArrival,
-    plannedDeparture: line.dwell === null ? null : plannedArrival + line.dwell,
+    ...plannedCall(s, c, service, direction, due),
     arrival: null,
     departure: null,
     stamped: null,

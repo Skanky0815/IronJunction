@@ -1,15 +1,13 @@
+import type { Basin } from '../levels/terrain';
+import { QUAY_LEVEL, WATER_LEVEL } from '../levels/quay';
+export * from '../levels/quay';
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
 import type { Point, Quay } from '../shared/types';
 import { CRANE_SPAN } from './harbour-crane-model';
 
-export const QUAY_LEVEL = 0.46;
-export const WATER_LEVEL = -2.2;
 export const BASIN_DEPTH = 70;
-export const NORTH_QUAY_LENGTH = 200;
-export const WATER_REACH = 4500;
-export const QUAY_HEAD = 10;
 export const CRANE_OFFSET = 1.5 + CRANE_SPAN / 2;
 const STONE = 0x9c9584;
 const WALL = 0x857e6e;
@@ -49,12 +47,6 @@ export function quayLocal(q: Quay, p: Point): Point {
     c = Math.cos(q.angle),
     s = Math.sin(q.angle);
   return { x: dx * c + dy * s, y: -dx * s + dy * c };
-}
-
-export function quayWorld(q: Quay, p: Point): Point {
-  const c = Math.cos(q.angle),
-    s = Math.sin(q.angle);
-  return { x: q.start.x + p.x * c - p.y * s, y: q.start.y + p.x * s + p.y * c };
 }
 
 export const quayLand = (q: QuayStrip) =>
@@ -158,10 +150,9 @@ function bollards(q: QuayStrip) {
   }).flat();
 }
 
-function openBasin(q: QuayStrip) {
-  const corner = q.east + QUAY_HEAD;
-  const reach = WATER_REACH;
-  const width = NORTH_QUAY_LENGTH;
+function openBasin(q: QuayStrip, basin: Basin) {
+  const corner = q.east + basin.head;
+  const { reach, width } = basin;
   const z = WATER_LEVEL;
   const channel = { ...q, east: corner };
   const sea = { west: corner, east: corner + reach, edge: -reach };
@@ -169,19 +160,22 @@ function openBasin(q: QuayStrip) {
     part('basin', [stone(q.east, -0.6, z, corner - q.east, 0.6, -z)]),
     part('water', [
       ...water(channel, width),
-      ...water({ west: -400, east: corner, edge: -reach }, reach - 56),
-      ...water({ west: -140, east: corner, edge: width }, reach - width),
+      ...water(
+        { west: basin.west, east: corner, edge: -reach },
+        reach - basin.inset,
+      ),
+      ...water({ west: basin.east, east: corner, edge: width }, reach - width),
       ...water(sea, reach * 2),
     ]),
   ];
 }
 
-export function quayParts(q: QuayStrip, open = false): Part[] {
+export function quayParts(q: QuayStrip, open?: Basin): Part[] {
   return [
     part('paving', paving(q)),
     part('wall', quayWall(q)),
     ...(open
-      ? openBasin(q)
+      ? openBasin(q, open)
       : [part('basin', basinWalls(q)), part('water', water(q))]),
     part('crane-rails', craneRails(q)),
     part('bollards', bollards(q)),

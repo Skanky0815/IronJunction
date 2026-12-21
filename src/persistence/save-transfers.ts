@@ -1,3 +1,5 @@
+import { freightNeighbours } from '../simulation/level-freight';
+import { neighbourPortal } from '../simulation/neighbour-connection';
 import {
   validYardAssignment,
   validateNeighbourYards,
@@ -34,11 +36,15 @@ const template = {
 
 function invalidPlace(s: GameState, t: TransferTrip) {
   const c = s.consists.find((x) => x.id === t.consistId);
-  const station = stationById(s.network, t.neighbourId);
+  const portal = neighbourPortal(
+    s.network,
+    t.neighbourId,
+    BACK.includes(t.phase) ? 'inbound' : 'outbound',
+  );
   return (
     !c ||
     !c.vehicleIds.includes(t.locomotiveId) ||
-    !station?.portalIds.includes(t.portalId) ||
+    portal?.id !== t.portalId ||
     OUTSIDE.includes(t.phase) !== (c.offstage === t.portalId)
   );
 }
@@ -107,8 +113,8 @@ function validateRequests(s: GameState) {
     if (
       !shape(request, { id: '', neighbourId: '' }) ||
       ids.has(request.id) ||
-      !stationById(s.network, request.neighbourId) ||
-      !validWagonNeed(request.neighbourId, request.need)
+      !freightNeighbours(s).includes(request.neighbourId) ||
+      !validWagonNeed(s, request.neighbourId, request.need)
     )
       throw Error('Ungültiger Wagenbedarf beim Nachbarn.');
     ids.add(request.id);

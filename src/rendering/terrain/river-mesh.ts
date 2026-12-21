@@ -16,18 +16,28 @@ import {
   RIVER_VERTEX,
   RIVER_WATER_FRAGMENT,
 } from './river-shader';
-import { RIVER, riverOuter, riverProfile, riverSamples } from './river-layout';
+import type { River } from '../../levels/terrain';
+import { riverOuter, riverProfile } from './river-layout';
 import { addShadowReceiver } from '../three/model-engine';
 import type { RiverSample } from './river-layout';
 
 const WATER_OVERLAP = 0.8;
 const WET_WIDTH = 2.8;
 
-function bankOffsets() {
-  const e = RIVER.waterHalf,
-    top = e + RIVER.bank,
-    half = [0, 4, e - 3, e - 1.5, e, e + RIVER.bank / 2, top];
-  half.push(top + RIVER.shore / 2, riverOuter);
+function bankOffsets(river: River) {
+  const e = river.waterHalf,
+    top = e + river.bank,
+    slope = Math.min(3, e / 2),
+    half = [
+      0,
+      (e - slope) / 2,
+      e - slope,
+      e - slope / 2,
+      e,
+      e + river.bank / 2,
+      top,
+    ];
+  half.push(top + river.shore / 2, riverOuter(river));
   return [
     ...half
       .slice(1)
@@ -38,6 +48,7 @@ function bankOffsets() {
 }
 
 function ribbon(
+  river: River,
   samples: RiverSample[],
   offsets: number[],
   height: (o: number) => number,
@@ -50,7 +61,7 @@ function ribbon(
     offsets.forEach((o, j) => {
       const k = i * offsets.length + j;
       position.set([s.x + s.nx * o, s.y + s.ny * o, height(o)], k * 3);
-      edge[k] = Math.abs(o) - RIVER.waterHalf;
+      edge[k] = Math.abs(o) - river.waterHalf;
       flow.set([s.ny, -s.nx], k * 2);
     }),
   );
@@ -81,7 +92,7 @@ const vec = (...v: number[]) => new Float32Array(v);
 const rgb = (c: number) =>
   vec(((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255);
 
-function riverLook() {
+function riverLook(river: River) {
   return new UniformGroup({
     uLook: {
       value: vec(
@@ -95,8 +106,8 @@ function riverLook() {
     uShore: {
       value: vec(
         WET_WIDTH,
-        RIVER.bank + RIVER.shore * 0.25,
-        RIVER.bank + RIVER.shore,
+        river.bank + river.shore * 0.25,
+        river.bank + river.shore,
         0,
       ),
       type: 'vec4<f32>',
@@ -106,8 +117,8 @@ function riverLook() {
   });
 }
 
-function bankShader(textures: TerrainTextures) {
-  const look = riverLook(),
+function bankShader(textures: TerrainTextures, river: River) {
+  const look = riverLook(river),
     meadow = textures.meadow,
     mud = textures.mud;
   if (!meadow) look.uniforms.uMeadowTint = rgb(TERRAIN_FALLBACK.meadow);
@@ -137,9 +148,9 @@ function depthMesh(
   return mesh;
 }
 
-export function riverBankGeometry(samples: RiverSample[]) {
-  const offsets = bankOffsets(),
-    geometry = ribbon(samples, offsets, riverProfile);
+export function riverBankGeometry(samples: RiverSample[], river: River) {
+  const offsets = bankOffsets(river),
+    geometry = ribbon(river, samples, offsets, (o) => riverProfile(o, river));
   addShadowReceiver({
     position: geometry.getBuffer('aPosition').data as Float32Array,
     columns: offsets.length,
@@ -151,23 +162,24 @@ export function riverBankGeometry(samples: RiverSample[]) {
 
 export function createRiver(
   textures: TerrainTextures,
-  samples: RiverSample[] = riverSamples(),
+  samples: RiverSample[],
+  river: River,
 ) {
   const root = new Container({ label: 'river' }),
-    w = RIVER.waterHalf + WATER_OVERLAP,
+    w = river.waterHalf + WATER_OVERLAP,
     water = Shader.from({
       gl: { vertex: RIVER_VERTEX, fragment: RIVER_WATER_FRAGMENT },
-      resources: { view, look: riverLook() },
+      resources: { view, look: riverLook(river) },
     });
   root.addChild(
     depthMesh(
-      riverBankGeometry(samples),
-      bankShader(textures),
+      riverBankGeometry(samples, river),
+      bankShader(textures, river),
       true,
       'river-bank',
     ),
     depthMesh(
-      ribbon(samples, [-w, -w / 2, 0, w / 2, w], () => RIVER.water),
+      ribbon(river, samples, [-w, -w / 2, 0, w / 2, w], () => river.water),
       water,
       false,
       'river-water',

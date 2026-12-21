@@ -1,6 +1,6 @@
 import type { Consist, GameState, Network, Vehicle } from '../shared/types';
 import { EPSILON } from './economy-state';
-import { SERVICES } from './train-services';
+import { operatingRuns } from './operating-runs';
 import { NEIGHBOURS } from './neighbours';
 
 export type NeighbourStation = {
@@ -36,7 +36,7 @@ export function stationById(network: Network, id: string) {
 export function consistsAt(s: GameState, neighbourId: string): Consist[] {
   const portals = stationById(s.network, neighbourId)?.portalIds ?? [];
   const services = [
-    ...SERVICES.map((id) => s[id]?.consistId),
+    ...operatingRuns(s).map((trip) => trip.consistId),
     ...s.transfers.trips
       .filter((t) => t.phase !== 'arrived')
       .map((t) => t.consistId),

@@ -87,8 +87,11 @@ function cover(points: Vec3[], d: number, j: number) {
   return face;
 }
 
-function bank(g: TrackGeometry, side: number) {
-  const rows = Array.from({ length: 221 }, (_, i) => profile(g, 4 * i, side));
+function bank(g: TrackGeometry, side: number, length: number) {
+  const rows = Array.from(
+    { length: Math.floor(Math.min(g.length, length) / 4) + 1 },
+    (_, i) => profile(g, 4 * i, side),
+  );
   return rows.slice(1).flatMap((b, i) => {
     const a = rows[i];
     return a.slice(1).map((_, j) => {
@@ -99,11 +102,11 @@ function bank(g: TrackGeometry, side: number) {
   });
 }
 
-export function drawCutting(ctx: WorldContext) {
+export function drawCutting(ctx: WorldContext, track: string, length: number) {
   const { meadow, mud, forest } = terrainTextures();
   const model = createGpuModel({ meadow, mud, forest });
   const shapes = [-1, 1].flatMap((side) =>
-    bank(ctx.network.edges.line.geometry, side),
+    bank(ctx.network.edges[track].geometry, side, length),
   );
   shapes.push(
     ground([

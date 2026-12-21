@@ -1,16 +1,15 @@
-import { hasQuarry } from './world-view-facilities';
+import { memoByNetwork } from './tracks/track3d/track3d-network-memo';
 import type { Network, Point } from '../shared/types';
-import { landscapeRoadPaths } from './landscape-layout';
+import { roadPlan } from './road-plan';
 import { CROSSING_SHOULDER } from './road-crossing-ramps';
 import { accessPaths } from './terrain/access-paths';
 import { segmentDistance } from './terrain/terrain-weights';
-import { networkMemo } from './tracks/track3d/track3d-network-memo';
 import type { WireBundle } from './wire-bundles';
 import { coveredIntervals, type Covered } from './wire-route-segments';
 
 function roadSpans(network: Network) {
   const roads = [
-    ...landscapeRoadPaths(),
+    ...roadPlan(network).routes,
     ...accessPaths(network).filter((p) => p.width > 2),
   ];
   return roads.flatMap(({ points, width }) =>
@@ -30,8 +29,7 @@ function roadSpans(network: Network) {
   );
 }
 
-export const wireRoadCover = networkMemo((network: Network): Covered => {
-  if (!hasQuarry(network)) return () => false;
+export const wireRoadCover = memoByNetwork((network: Network): Covered => {
   const spans = roadSpans(network);
   return (p: Point) =>
     spans.some(

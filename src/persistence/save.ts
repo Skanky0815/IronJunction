@@ -1,7 +1,10 @@
-import { validateDistrict } from './save-district';
+import { validateTable } from './save-district';
+import { validateRuns } from '../simulation/district-save';
+import { isStationKey } from '../shared/district';
 import { validateQuarry } from './save-quarry';
 import type { GameState } from '../shared/types';
 import {
+  type SaveContext,
   createSaveContext,
   validateNetwork,
   validateParameters,
@@ -9,13 +12,7 @@ import {
 } from './save-shape';
 import { validateConsists } from './save-consists';
 import { validateConsistStates } from './save-consist-state';
-import {
-  validateLineBlocks,
-  validateBlockPosts,
-  validateMovingConsists,
-  validatePreparedRoutes,
-  validateReservations,
-} from './save-routes';
+import { validateInterlocking } from './save-routes';
 import {
   validateFreightSchedule,
   validateFreightService,
@@ -30,7 +27,8 @@ import { validateLedger } from './save-ledger';
 import { validateShunting } from './save-shunting';
 import { validateTransfers } from './save-transfers';
 import { validatePurchases, validateWorkshop } from './save-procurement';
-export const SAVE_VERSION = 115;
+import { SAVE_VERSION } from '../shared/save-version';
+export { SAVE_VERSION };
 function validateVersion(value: unknown) {
   if (!value || typeof value !== 'object')
     throw Error('Ungültiger Spielstand.');
@@ -42,21 +40,30 @@ function validateVersion(value: unknown) {
 }
 export function validateSave(value: unknown): GameState {
   validateVersion(value);
-  if ((value as GameState).district)
-    return validateDistrict(value as GameState);
-  const ctx = createSaveContext(value);
-  const { s } = ctx;
+  const input = value as GameState;
+  if (
+    !isStationKey(input.levelId) ||
+    'district' in input ||
+    'neighbours' in input
+  )
+    throw Error('Unbekanntes Stationslevel.');
+  const ctx = createSaveContext(input, input.levelId);
+  validateGame(ctx);
+  return ctx.s;
+}
+function validateGame(ctx: SaveContext) {
+  const { s, base } = ctx;
   validateStructure(ctx);
+  validateTable(s, base);
   validateNetwork(ctx);
   validateParameters(ctx);
+  validatePurchases(s);
+  validateRuns(s, base);
   validateConsists(ctx);
   validateConsistStates(s);
-  validateLineBlocks(s);
-  validateBlockPosts(s);
-  validatePreparedRoutes(s);
-  validateMovingConsists(s, validateReservations(s));
+  validateInterlocking(s);
   validateFreightSchedule(ctx);
-  validateOrders(s);
+  validateOrders(ctx);
   validateQuarry(s);
   validateFreightService(ctx);
   validateEconomy(ctx);
@@ -65,11 +72,9 @@ export function validateSave(value: unknown): GameState {
   validateExpressGoods(s);
   validateTimetable(s);
   validateLedger(s);
-  validatePurchases(s);
   validateWorkshop(s);
   validateShunting(s);
   validateTransfers(s);
-  return structuredClone(s);
 }
 export { hasSavedGame, loadGame, saveGame } from './save-store';
 export type { SavedGame } from './save-store';

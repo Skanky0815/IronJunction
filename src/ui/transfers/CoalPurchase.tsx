@@ -1,5 +1,6 @@
+import { purchaseBunkers } from '../../simulation/coal-bunkers';
 import { useState } from 'react';
-import type { TransferTrip, Vehicle } from '../../shared/types';
+import type { TransferTrip, Vehicle, IndustryId } from '../../shared/types';
 import type { AppCtx } from '../app/derive';
 import {
   coalLimit,
@@ -34,16 +35,22 @@ function AmountInput(p: {
   );
 }
 
-function CoalWagon({ ctx, trip, v }: Props & { v: Vehicle }) {
-  const limit = coalLimit(ctx.state, trip, v);
+function CoalWagon({
+  ctx,
+  trip,
+  v,
+  target,
+}: Props & { v: Vehicle; target: IndustryId }) {
+  const limit = coalLimit(ctx.state, trip, v, target);
   const [amount, setAmount] = useState(limit);
-  const reason = coalPurchaseReason(ctx.state, trip, v.id, amount);
+  const reason = coalPurchaseReason(ctx.state, trip, v.id, amount, target);
   const buy = () =>
     ctx.command({
       type: 'buyNeighbourCoal',
       locomotiveId: trip.locomotiveId,
       vehicleId: v.id,
       amount,
+      target,
     });
   return (
     <div className="coal-purchase-row">
@@ -62,14 +69,46 @@ function CoalWagon({ ctx, trip, v }: Props & { v: Vehicle }) {
 }
 
 export function CoalPurchase({ ctx, trip }: Props) {
+  const bunkers = purchaseBunkers(ctx.state, trip.neighbourId);
+  const [chosen, select] = useState<string>();
+  const target = bunkers.find((b) => b.id === chosen) ?? bunkers[0];
   const wagons = coalWagons(ctx.state, trip);
-  if (!wagons.length) return null;
+  if (!target || !wagons.length) return null;
   return (
     <section className="coal-purchase" aria-label="Kohle kaufen">
       <h4>Kohle für das Bw · {mark(COAL_PRICE.pit, 0)} je t</h4>
+      <BunkerChoice {...{ bunkers, target, select }} />
       {wagons.map((v) => (
-        <CoalWagon key={v.id} ctx={ctx} trip={trip} v={v} />
+        <CoalWagon
+          key={target.id + ':' + v.id}
+          {...{ ctx, trip, v }}
+          target={target.id}
+        />
       ))}
     </section>
+  );
+}
+
+function BunkerChoice({
+  bunkers,
+  target,
+  select,
+}: {
+  bunkers: ReturnType<typeof purchaseBunkers>;
+  target: { id: IndustryId };
+  select: (id: string) => void;
+}) {
+  if (bunkers.length < 2) return null;
+  return (
+    <label>
+      Zielbansen
+      <select value={target.id} onChange={(e) => select(e.target.value)}>
+        {bunkers.map((b) => (
+          <option key={b.id} value={b.id}>
+            {b.name}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }

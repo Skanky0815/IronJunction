@@ -1,5 +1,5 @@
 import type { Consist, GameState, LineBlockState } from '../shared/types';
-import { dispatcherCall, radio, voiced } from './radio';
+import { announceTrainCall } from './radio';
 import { neighbourOf, trainName } from './neighbours';
 import { portalOfLine } from './portals';
 import { portalNeighbour } from './line-run';
@@ -25,13 +25,5 @@ export function announceDeparture(
   const train = trainName(s, c.id);
   const via = destination(s, line, c);
   const eta = `, Ankunft gegen ${clock(lineTrainEta(s, line.id, t))}`;
-  radio(
-    s,
-    voiced(dispatcherCall(s, neighbourId, c), 'train-announce', {
-      train,
-      via,
-      eta,
-    }),
-    `Ich schicke ${train}${via} in deine Richtung${eta}.`,
-  );
+  announceTrainCall(s, neighbourId, c, train, via, eta);
 }

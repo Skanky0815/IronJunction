@@ -25,14 +25,16 @@ function context(network: Network, f?: Context) {
   const tracks = runAround.length >= 2 ? runAround : station.trackIds;
   return {
     stationId: station.id,
-    inbound: freightInboundDirection(f?.collectionOrigin),
-    outbound: freightOutboundDirection(f?.collectionOrigin),
+    inbound: freightInboundDirection(network, f?.collectionOrigin),
+    outbound: freightOutboundDirection(network, f?.collectionOrigin),
     stop:
       f?.stop ??
       stationHalt(
         network,
         station.freightTrackIds[0],
-        f?.collectionOrigin === 'westhafen' ? 1 : -1,
+        freightInboundDirection(network, f?.collectionOrigin) === 'east'
+          ? 1
+          : -1,
       ),
     pwTurnTracks: f?.pwTurnTracks ?? {
       holding: tracks.at(-1)!,

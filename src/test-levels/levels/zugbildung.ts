@@ -69,7 +69,7 @@ function readyOpenWagons(s: GameState) {
     vehicle.load = order.amount;
     order.phase = 'ready';
     order.remaining = 0;
-    syncCargoVehicle(vehicle, order);
+    syncCargoVehicle(vehicle, order, s);
   }
   updateTransports(s);
 }

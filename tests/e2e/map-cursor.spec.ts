@@ -24,9 +24,10 @@ test('interlocking cursor and click share the compact asset bounds', async ({
   page,
 }) => {
   await openTestLevel(page, level.id);
-  const box = testgleisState().network.interlockings[0];
-  const hit = interlockingFocusPoint(box),
-    bounds = interlockingBuildingBounds(box)!;
+  const network = testgleisState().network;
+  const box = network.interlockings[0];
+  const hit = interlockingFocusPoint(network, box),
+    bounds = interlockingBuildingBounds(network, box)!;
   const canvas = page.getByTestId('world-map').locator('canvas');
   await hoverPoint(page, hit.x, hit.y);
   await expect(canvas).toHaveCSS('cursor', 'pointer');

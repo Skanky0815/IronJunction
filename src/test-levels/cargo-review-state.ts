@@ -20,13 +20,9 @@ import {
   syncCargoVehicle,
 } from '../simulation/economy-wagons';
 import { applyCommand, tick } from '../simulation/engine';
-import {
-  ALL_INDUSTRIES,
-  industry,
-  siteIndustry,
-  storeConfig,
-} from '../simulation/industries';
-import { kleinwalde } from '../simulation/kleinwalde';
+import { industry, siteIndustry, storeConfig } from '../simulation/industries';
+import { stateLevel } from '../levels/catalog';
+import { startStation } from '../simulation/district';
 import { loadingZone } from '../simulation/loading-zones';
 import {
   PARKED_CARGO_DELAY,
@@ -36,7 +32,7 @@ import { quarrySite } from '../simulation/quarry-site';
 import { standardVariant } from '../simulation/vehicle-variants';
 import { loadKind, wagonVehicle } from '../simulation/wagon-vehicles';
 import { createWorld } from '../simulation/world';
-import { initialFleet } from '../simulation/world-fleet';
+import { sampleFleet } from '../test-levels/sample-fleet';
 import type { CargoReviewCase, CargoReviewStage } from './cargo-review-cases';
 import { parked } from './kit';
 import { stateSubset } from './kit-subset';
@@ -50,18 +46,20 @@ const facilityTracks: Partial<Record<LoadingSite, string[]>> = {
   sawLogs: ['saw', 'sawLogs'],
 };
 
-function scene(site: LoadingSite) {
-  const kw = site === 'loading' || site.startsWith('kw');
-  const state = kw ? kleinwalde() : createWorld();
+function scene(c: CargoReviewCase) {
+  const kw = c.route.some((id) => id.startsWith('kw'));
+  const state = kw ? startStation('kleinwalde', false) : createWorld();
+  const site = localSite(...c.route, c.commodity, state);
   const s = kw ? state : stateSubset(state, facilityTracks[site] ?? [site]);
   s.time = LOADING_START;
-  s.economy = initialEconomy(s.time, ALL_INDUSTRIES);
+  const { sites, partners = [] } = stateLevel(s)!;
+  s.economy = initialEconomy(s.time, [...sites, ...partners]);
   s.economy.planAt = s.time + 86400;
   s.consists = [];
   s.orders = [];
   s.transfers.parkedWagons = [];
   s.paused = true;
-  return s;
+  return { s, site };
 }
 
 function zoneCenter(s: GameState, site: LoadingSite) {
@@ -94,7 +92,7 @@ function position(
   const v = reviewVehicle(c);
   v.facing = facing;
   v.kind = loadKind(c.wagon);
-  const l = site === 'mine' ? initialFleet()['lok-01'] : null;
+  const l = site === 'mine' ? sampleFleet()['lok-01'] : null;
   const head = l
     ? quarrySite(s.network).distance + v.length / 2 + l.length - 22
     : zoneCenter(s, site) +
@@ -107,7 +105,7 @@ function position(
       l ? [l.id, v.id] : [v.id],
       site,
       head,
-      `${siteIndustry(site).name} · ${c.commodity}`,
+      `${siteIndustry(site, s).name} · ${c.commodity}`,
     ),
   );
   return v;
@@ -138,9 +136,9 @@ function addDemand(
 function prepareTransport(s: GameState, c: CargoReviewCase, site: LoadingSite) {
   const [from, to] = c.route;
   const { commodity } = c;
-  const local = siteIndustry(site).id;
-  const incoming = industry(from).external;
-  const cargoLimit = storeConfig(local, commodity)!.capacity;
+  const local = siteIndustry(site, s).id;
+  const incoming = industry(from, s).external;
+  const cargoLimit = storeConfig(local, commodity, s)!.capacity;
   const amount = Math.min(c.capacity, cargoLimit);
   const demandId = nextEconomyId(s, 'D');
   addDemand(s, demandId, { local, commodity, amount, incoming });
@@ -218,14 +216,13 @@ export function cargoReviewState(
   stage: CargoReviewStage,
   facing: 1 | -1,
 ) {
-  const site = localSite(...c.route, c.commodity);
-  const s = scene(site);
+  const { s, site } = scene(c);
   const v = position(s, c, site, facing);
   const t = prepareTransport(s, c, site);
-  const o = industry(t.from).external
+  const o = industry(t.from, s).external
     ? loadNeighbourOrder(s, v, t, t.amount)
     : createWagonOrder(s, v, t, t.amount);
-  syncCargoVehicle(v, o);
+  syncCargoVehicle(v, o, s);
   progress(s, o, stage);
   updateTransports(s);
   return s;

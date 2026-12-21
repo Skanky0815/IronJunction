@@ -3,7 +3,7 @@ import { entryConflict, moveConflict } from './station-conflicts';
 import type { Itinerary } from './station-conflicts';
 import { conflictReason } from './traffic';
 import { departurePrecedence, precedenceReason } from './dispatching';
-import { opposingCommitment } from './line-commitment';
+import { opposingCommitment, throughCommitment } from './line-commitment';
 import { consentReason, lineOfPortal } from './virtual-line-dispatch';
 
 export function automaticDispatch(s: GameState) {
@@ -27,13 +27,17 @@ export function entryPrecedence(
   s: GameState,
   service: ServiceId,
   portalId: string,
+  consistId?: string,
 ) {
-  return automaticDispatch(s) ? precedenceReason(s, service, portalId) : null;
+  return automaticDispatch(s)
+    ? precedenceReason(s, service, portalId, consistId)
+    : null;
 }
 
 export function departureReason(s: GameState, c: Consist, portalId: string) {
   return (
     consentReason(s, lineOfPortal(s, portalId), c) ??
+    (automaticDispatch(s) ? throughCommitment(s, c, portalId) : null) ??
     departurePrecedence(s, c.id, portalId) ??
     entryReason(s, c)
   );

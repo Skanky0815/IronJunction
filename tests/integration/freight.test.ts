@@ -43,7 +43,7 @@ function reopen(s: GameState, o: CargoOrder) {
   o.remaining = o.duration;
   s.vehicles[o.vehicleId].load = o.operation === 'load' ? 0 : o.amount;
   s.vehicles[o.vehicleId].cargo = o.operation === 'load' ? 'Leer' : o.commodity;
-  s.vehicles[o.vehicleId].destination = orderDestination(o);
+  s.vehicles[o.vehicleId].destination = orderDestination(o, s);
 }
 function clearWest(s: GameState) {
   parkShunterInShed(s);

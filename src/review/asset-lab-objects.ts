@@ -33,7 +33,7 @@ import { drawMastSignal } from './asset-lab-mast-signals';
 import { createFlowerBox } from '../rendering/flower-box';
 import type { FlowerColor } from '../rendering/flower-box';
 import { createStationBuilding } from '../rendering/station-drawing';
-import { drawWesthafenObject } from './asset-lab-westhafen';
+import { drawStructureObject } from './asset-lab-structures';
 import { drawDepotBuilding } from './asset-lab-depot';
 import { drawSlipStudy } from './asset-lab-junctions';
 import { drawTrack } from './asset-lab-track3d';
@@ -66,7 +66,7 @@ const MODULAR_TYPES: ObjectSpec['type'][] = [
   'engineShed',
   'waterTower',
   'harbourCrane',
-  'westhafen',
+  'structure',
 ];
 export function drawLabObject(
   car: Container,
@@ -141,8 +141,8 @@ function drawIndustryBuilding(
   angle: number,
   materials: Parameters<typeof createQuarry>[1],
 ) {
-  if (spec.type === 'westhafen')
-    return drawWesthafenObject(car, spec.variant, angle, materials);
+  if (spec.type === 'structure')
+    return drawStructureObject(car, spec.variant, angle, materials);
   const drawing =
     spec.type === 'quarry'
       ? createQuarry(spec.variant as QuarryVariant, materials, angle)

@@ -1,3 +1,4 @@
+import { gpuLift } from './gpu/gpu-routing';
 import { heightOffset } from './modular/assembly';
 import { RAIL_LEVEL } from './track-style';
 import { visibleNear } from './camera-transform';
@@ -6,7 +7,7 @@ import { vehiclePoses } from '../simulation/track';
 import { Container } from './scene';
 import type { GameState } from '../shared/types';
 import type { CameraView, WorldContext } from './world-view-types';
-import { quarryPlacement } from './quarry-placement';
+import { quarryPlants, type QuarryPlant } from './quarry-placement';
 import {
   createOverheadMotion,
   createQuarryStream,
@@ -15,15 +16,27 @@ import { quarryWorldFrame } from './quarry-world-frame';
 import type { QuarryLoadingFrame } from './quarry-overhead-state';
 
 export function createQuarryAnimation(ctx: WorldContext) {
-  const { site, motion, stream } = createLayers(ctx);
+  const animations = quarryPlants(ctx.network).map((site) =>
+    animateSite(ctx, site),
+  );
+  return (s: GameState, view: CameraView) => {
+    let changed = false;
+    for (const animate of animations) changed = animate(s, view) || changed;
+    return changed;
+  };
+}
+function animateSite(ctx: WorldContext, site: QuarryPlant) {
+  const { motion, stream } = createLayers(ctx, site);
   let key = '';
   let shapeKey = '';
   return (s: GameState, view: CameraView) => {
-    const frame = quarryWorldFrame(s),
+    const frame = quarryWorldFrame(s, site),
       visible = onScreen(ctx, view, site);
     const changed = motion.visible !== visible;
     motion.visible = stream.visible = visible;
-    ctx.element.dataset.quarryPhase = frame.phase;
+    ctx.element.dataset[site.building + 'Phase'] = frame.phase;
+    if (quarryPlants(ctx.network).length === 1)
+      ctx.element.dataset.quarryPhase = frame.phase;
     const next = JSON.stringify([
       frame.gate,
       Math.round(frame.stock * 1000),
@@ -34,9 +47,9 @@ export function createQuarryAnimation(ctx: WorldContext) {
     const shape = JSON.stringify([frame.gate, Math.round(frame.stock * 1000)]);
     if (shape !== shapeKey) {
       shapeKey = shape;
-      paintMotion(ctx, motion, frame, site.angle);
+      gpuLift(site.z, () => paintMotion(ctx, motion, frame, site.angle));
     }
-    paintStream(stream, frame, site, s);
+    paintStream(stream, frame, site, s, frame.vehicleId);
     return true;
   };
 }
@@ -69,17 +82,18 @@ function paintMotion(
 function paintStream(
   stream: Container,
   frame: QuarryLoadingFrame,
-  site: { x: number; y: number; angle: number },
+  site: QuarryPlant,
   s: GameState,
+  vehicleId?: string,
 ) {
   clear(stream);
   if (!frame.flow) return;
-  const c = s.consists.find((c) => c.quarry?.phase === 'load');
-  const o =
-    c && s.orders.find((o) => o.id === c.quarry!.orderIds[c.quarry!.index]);
-  const pose = o && vehiclePoses(s).find((p) => p.id === o.vehicleId);
-  if (!pose || !o) return;
-  const p = wagonCargoPoint(s.vehicles[o.vehicleId], pose),
+  if (!vehicleId) return;
+  const pose = vehiclePoses(s).find((p) => p.id === vehicleId);
+  if (!pose) return;
+  const offset = heightOffset(site.z);
+  stream.position.set(site.x + offset.x, site.y + offset.y);
+  const p = wagonCargoPoint(s.vehicles[vehicleId], pose),
     up = heightOffset(RAIL_LEVEL);
   stream.addChild(
     createQuarryStream(frame, site.angle, {
@@ -89,16 +103,15 @@ function paintStream(
   );
 }
 
-function createLayers(ctx: WorldContext) {
-  const site = quarryPlacement(ctx.network),
-    motion = new Container(),
+function createLayers(ctx: WorldContext, site: QuarryPlant) {
+  const motion = new Container(),
     stream = new Container();
   for (const layer of [motion, stream]) layer.position.set(site.x, site.y);
   const { world, dynamic } = ctx.layers;
   world.addChildAt(stream, world.getChildIndex(dynamic) + 1);
   const foreground = world.children.find(
-    (c) => c.label === 'scenery:quarry:overhead:foreground',
+    (c) => c.label === 'scenery:quarry:overhead:foreground:' + site.building,
   )!;
   world.addChildAt(motion, world.getChildIndex(foreground));
-  return { site, motion, stream };
+  return { motion, stream };
 }

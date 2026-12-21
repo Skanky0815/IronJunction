@@ -1,5 +1,11 @@
-import { awaitingTransfer } from './district-gate';
-import { warnOnEntry } from './route-advice';
+import { neighbourOf } from './neighbours';
+import { startDirection } from './level-services';
+import {
+  completeVisit,
+  moveRun,
+  type Movement,
+  enterService,
+} from './run-cycle';
 import type {
   Consist,
   GameState,
@@ -8,11 +14,7 @@ import type {
   ThroughTraffic,
 } from '../shared/types';
 import { emit } from './engine-events';
-import {
-  bringExpressGoods,
-  EXPRESS_GOODS_WAGON,
-  keepExpressGoods,
-} from './express-goods';
+import { bringExpressGoods, keepExpressGoods } from './express-goods';
 import { expressGoodsArchived } from './express-goods-halt';
 import {
   platformUnavailable,
@@ -24,44 +26,26 @@ import {
 } from './through-halt';
 import {
   consistOf,
-  FIRST_RUN,
   at,
-  cooledDown,
   setPhase,
-  THROUGH_CONSISTS,
   throughNames,
   who,
   type Front,
   type Run,
 } from './through-run';
 export { throughLabels, throughNames, THROUGH_CONSISTS } from './through-run';
-import { replenish } from './locomotive-classes';
+import { locomotiveShort, replenish } from './locomotive-classes';
 import { trainLabel } from './train-numbers';
-import { nextSlot, recordArrival, recordDeparture } from './timetable';
-import { admitted } from './dispatching';
-import { advanceReason, entryPrecedence } from './dispatcher';
-import {
-  serviceLines,
-  serviceLocomotive,
-  type LocomotiveAssignment,
-} from './train-services';
-import { consistLength, locate } from './track';
-import {
-  approachSignal,
-  archiveTraffic,
-  dispatchTraffic,
-  enterTraffic,
-  entryWaitReason,
-  releaseTraffic,
-  launchArrival,
-  trafficWait,
-} from './traffic';
-import { throughFleet, throughWagonIds } from './through-fleet';
+import { recordArrival, recordDeparture } from './timetable';
+import { advanceReason } from './dispatcher';
+import { lineFor, type LocomotiveAssignment } from './train-services';
+import { consistLength } from './track';
+import { approachSignal, dispatchTraffic, trafficWait } from './traffic';
+import { assembleThrough } from './service-stock';
 import { arrivingFormation } from './through-formation';
-import { offstageAt } from './portals';
+import { offstageAt, travelOf } from './portals';
 import { serviceEntry } from './service-portals';
 import {
-  entrySide,
   exitGoal,
   exitSide,
   homeSignalId,
@@ -73,41 +57,44 @@ import {
 import { itinerary } from './station-conflicts';
 import { overtakeAwaited, overtaker } from './overtaking';
 import { chooseThroughSiding, mergedEntry } from './through-refuge';
-import { specialAnnounceAt, specialGap } from './special-trains';
-import { inServiceHours } from './service-day';
+import { routeFor } from './district-plan';
+import { announcementDue, specialGap, nextDispatch } from './special-trains';
 import { approachHome } from './through-approach';
-import { announce, scheduleMessage } from './through-announce';
+import { announce } from './through-announce';
 import { reportSignalHalt, targetName } from './signal-report';
-import { lineArrival, lineWait } from './line-arrival';
-import { lineTrainOf } from './virtual-line';
 
 function createThroughTrain(
   s: GameState,
   service: ThroughServiceId,
   assignment: LocomotiveAssignment,
 ) {
-  const loco = serviceLocomotive(s.vehicles, serviceLines[service], assignment);
-  Object.assign(s.vehicles, throughFleet(service), { [loco.id]: loco });
-  const vehicleIds = [loco.id, ...throughWagonIds(service)];
+  const vehicleIds = assembleThrough(s, service, assignment);
   const length = vehicleIds.reduce((sum, id) => sum + s.vehicles[id].length, 0);
+  const portal = serviceEntry(
+    s.network,
+    service,
+    travelOf(startDirection(s, service)),
+  );
   s.consists.push({
-    id: THROUGH_CONSISTS[service],
-    ...offstageAt(serviceEntry(s.network, service, 'west'), length),
+    id: lineFor(s, service).consistId,
+    ...offstageAt(portal, length),
     movementMode: 'train',
     vehicleIds,
     target: null,
     speed: 0,
     acceleration: 0,
     stopReason: 'destination',
-    status: 'Bereit · Lindenau',
+    status: 'Bereit · ' + neighbourOf(s.network, portal.lineId).name,
   });
-  return loco.id;
+  return vehicleIds[0];
 }
 
 function firstDue(s: GameState, service: ThroughServiceId, t: ThroughTraffic) {
-  return service === 'special'
-    ? s.time + specialGap(s, t)
-    : s.time + FIRST_RUN[service];
+  const plan = routeFor(s, service);
+  return (
+    s.time +
+    (plan.variable ? specialGap(s, t, service) : (plan.startDelay ?? 0))
+  );
 }
 
 function initialThrough(
@@ -123,12 +110,12 @@ function initialThrough(
     visit: 0,
     completedVisits: 0,
     overtakes: 0,
-    direction: 'westbound',
+    direction: startDirection(s, service),
     phase: 'scheduled',
     siding: null,
     awaitVisit: 0,
     awaitService: null,
-    consistId: THROUGH_CONSISTS[service],
+    consistId: lineFor(s, service).consistId,
     locomotiveId,
     cooldown: 0,
     waitReason: '',
@@ -142,7 +129,7 @@ export function configureThrough(
   service: ThroughServiceId,
   enabled: boolean,
   interval: number,
-  assignment: LocomotiveAssignment = serviceLines[service].locomotive,
+  assignment: LocomotiveAssignment = lineFor(s, service).locomotive,
 ) {
   if (!Number.isInteger(interval) || interval < 600 || interval > 43200)
     throw Error(`Ungültiger Takt für ${throughNames[service]}e.`);
@@ -154,66 +141,57 @@ export function configureThrough(
   t.enabled = enabled;
   t.interval = interval;
   if (!consistOf(s, t).train) t.nextDue = firstDue(s, service, t);
-  if (service !== 'special' && t.visit > 0) t.nextDue = s.time + interval;
+  if (!routeFor(s, service).variable && t.visit > 0)
+    t.nextDue = s.time + interval;
   emit(s, scheduleMessage(s, service, t));
+}
+
+function scheduleMessage(
+  s: GameState,
+  service: ThroughServiceId,
+  t: ThroughTraffic,
+) {
+  const name = `${throughNames[service]} mit ${locomotiveShort(s.vehicles[t.locomotiveId])}`;
+  if (!t.enabled) return `${name}: weitere Fahrten ausgesetzt.`;
+  const { variable } = routeFor(s, service);
+  if (variable)
+    return `${name}: Sonderzüge im Mittel alle ${t.interval / 60} Betriebsminuten, Ankündigung ${variable.lead / 60} min vorher.`;
+  return `${name}: Takt ${t.interval / 60} Betriebsminuten.`;
 }
 
 function beginVisit(run: Run, c: Consist) {
   const { s, service, t } = run;
-  admitted(s, service);
   const before = consistLength(s, c);
   const formation = arrivingFormation(run);
   c.vehicleIds = [
     t.locomotiveId,
     ...formation.order,
     ...keepExpressGoods(s, c),
-    ...(service === 'express' ? bringExpressGoods(s, t) : []),
+    ...bringExpressGoods(s, t),
   ];
   c.head += consistLength(s, c) - before;
   t.brakemen = formation.brakemen;
   replenish(s.vehicles[t.locomotiveId]);
   for (const id of c.vehicleIds)
-    if (id !== EXPRESS_GOODS_WAGON)
+    if (id !== s.expressGoods?.vehicleId)
       s.vehicles[id].destination = throughDestination(s, service, t);
   t.visit++;
-  t.nextDue =
-    service === 'special'
-      ? s.time + specialGap(s, t)
-      : s.district
-        ? t.nextDue + t.interval
-        : nextSlot(t.nextDue, t.interval, s.time);
+  t.nextDue = nextDispatch(s, service, t);
   setPhase(run, 'approaching');
-}
-
-function visitDue(run: Run, c: Consist) {
-  const { s, service, t } = run;
-  const train = lineTrainOf(s, c.id);
-  if (train) return train.direction === 'inbound';
-  if (!inServiceHours(s.time)) return false;
-  if (service === 'special' && t.enabled && s.time >= specialAnnounceAt(t))
-    announce(run, c);
-  return t.enabled && s.time >= t.nextDue && s.time >= t.availableAt;
 }
 
 function startVisit(run: Run, c: Consist) {
   const { s, service, t } = run;
-  if (awaitingTransfer(s, c)) return;
-  if (!visitDue(run, c)) return;
-  announce(run, c);
-  const side = entrySide(s.network, service, t.direction);
-  const arrival = lineArrival(s, c, side, Math.max(t.nextDue, t.availableAt));
-  if (!arrival.arrived) return lineWait(s, t, who(run), arrival);
-  chooseThroughSiding(s, service, t, c);
-  const reason = entryPrecedence(s, service, side);
-  if (reason || !enterTraffic(s, c, side)) {
-    trafficWait(s, t, who(run), reason ?? entryWaitReason(s, side, c));
-    return;
-  }
-  beginVisit(run, c);
-  warnOnEntry(s, c);
-  launchArrival(s, c, side, arrival);
+  enterService(s, c, t, service, {
+    early: () => {
+      if (announcementDue(s, service, t.nextDue)) announce(run, c);
+    },
+    announce: () => announce(run, c),
+    label: () => who(run),
+    prepare: () => chooseThroughSiding(s, service, t, c),
+    begin: () => beginVisit(run, c),
+  });
 }
-
 function goal(run: Run) {
   const { s, t } = run;
   const halt = heading(run);
@@ -246,7 +224,7 @@ function drive(run: Run, c: Consist) {
 }
 
 function runPhase(run: Run): ThroughPhase {
-  if (haltsAtPlatform(run.service)) return 'arriving';
+  if (haltsAtPlatform(run.s.network, run.service)) return 'arriving';
   return run.t.siding ? 'entering' : 'passing';
 }
 
@@ -284,28 +262,13 @@ function waitAtHome(run: Run, c: Consist) {
 
 function finishVisit(run: Run, c: Consist) {
   const { s, t } = run;
-  t.completedVisits++;
-  t.availableAt = s.time;
-  t.direction = t.direction === 'westbound' ? 'eastbound' : 'westbound';
+  completeVisit(s, t);
   t.siding = null;
   t.awaitVisit = 0;
   t.awaitService = null;
   expressGoodsArchived(s, c);
   setPhase(run, 'scheduled');
   c.status = 'Außerhalb · nächste Fahrt';
-}
-
-function leaveStation(run: Run, c: Consist, front: Front) {
-  const { s, t } = run;
-  if (!at(front, exitGoal(s, run.service, t.direction))) return drive(run, c);
-  if (archiveTraffic(s, c, exitSide(s.network, run.service, t.direction)))
-    return finishVisit(run, c);
-  trafficWait(
-    s,
-    t,
-    who(run),
-    'Zug muss die Streckengrenze vollständig räumen.',
-  );
 }
 
 function enterSiding(run: Run, c: Consist, front: Front) {
@@ -338,9 +301,6 @@ function advance(run: Run, c: Consist, front: Front) {
   else if (phase === 'entering') enterSiding(run, c, front);
   else if (phase === 'overtaking') awaitOvertake(run, c);
   else if (phase === 'arriving') arrive(run, c, front);
-  else if (phase === 'boarding') {
-    if (boardingDone(run, c)) drive(run, c);
-  } else leaveStation(run, c, front);
 }
 
 function arrive(run: Run, c: Consist, front: Front) {
@@ -356,7 +316,7 @@ function stationEdge(run: Run, edgeId: string) {
 
 function recordPassage(run: Run, c: Consist, front: Front) {
   const { s, service, t } = run;
-  if (stationEdge(run, front.edgeId) && !haltsAtPlatform(service))
+  if (stationEdge(run, front.edgeId) && !haltsAtPlatform(s.network, service))
     recordArrival(s, service, c);
   const exit = exitGoal(s, service, t.direction).edgeId;
   if (
@@ -373,20 +333,29 @@ export function tickThrough(
 ) {
   const t = s[service];
   if (!t) return;
-  const run = { s, service, t };
-  if (t.phase === 'departing') closeDoors(run, consistOf(s, t));
-  if (!cooledDown(t, dt)) return;
-  const c = consistOf(s, t);
-  if (t.phase === 'scheduled') return startVisit(run, c);
-  const front = locate(s.network, c.path, c.head);
-  recordPassage(run, c, front);
-  const r = s.reservations.find((r) => r.consistId === c.id);
-  if (t.phase === 'atSignal' && c.target !== null && r?.phase === 'active')
-    setPhase(run, runPhase(run));
-  if (c.target !== null) {
-    t.waitReason = '';
-    return;
-  }
-  if (!releaseTraffic(s, c)) return;
-  advance(run, c, front);
+  moveRun(s, t, dt, (c) => throughMovement({ s, service, t }, c));
+}
+
+export function throughMovement(run: Run, c: Consist): Movement {
+  const { s, t, service } = run;
+  return {
+    before: () => closeDoors(run, c),
+    board: () => boardingDone(run, c),
+    exit: () => ({
+      portal: exitSide(s.network, service, t.direction),
+      drive: () => drive(run, c),
+      complete: () => finishVisit(run, c),
+      blocked: () =>
+        trafficWait(
+          s,
+          t,
+          who(run),
+          'Zug muss die Streckengrenze vollständig räumen.',
+        ),
+    }),
+    enter: () => startVisit(run, c),
+    observe: (front) => recordPassage(run, c, front),
+    signal: () => setPhase(run, runPhase(run)),
+    proceed: (front) => advance(run, c, front),
+  };
 }

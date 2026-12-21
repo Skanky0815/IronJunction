@@ -50,7 +50,7 @@ export function NeighbourWagonRequests({ ctx, neighbourId }: Props) {
       />
       <button
         className="secondary"
-        disabled={!need || !validWagonNeed(neighbourId, need)}
+        disabled={!need || !validWagonNeed(ctx.state, neighbourId, need)}
         onClick={send}
       >
         Bedarf melden

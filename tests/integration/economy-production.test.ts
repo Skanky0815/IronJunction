@@ -87,7 +87,7 @@ describe('Produktion und Lagerbestände', () => {
           expect(amount).toBeLessThanOrEqual(x.capacity + 1e-9);
         }
     }
-    expect(industry('lindenau').external).toBe(true);
+    expect(industry('lindenau', s).external).toBe(true);
     expect(validateSave(s)).toEqual(s);
   });
 

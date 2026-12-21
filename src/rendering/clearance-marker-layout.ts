@@ -1,20 +1,22 @@
 import type { Network } from '../shared/types';
 import { clearanceMarker } from '../simulation/trackwork';
-import { scissors } from './tracks/slip/scissors';
+import { along, diamonds, onAxis } from './tracks/slip/diamond-layout';
 
 export function clearanceMarkers(network: Network) {
-  const crossings = scissors(network);
+  const crossings = diamonds(network).filter((d) => d.kind === 'scissors');
   const placed = new Set<string>();
   return network.switches.flatMap((sw) => {
-    const crossing = crossings.find((c) =>
-      c.members.some((m) => sw.branches.includes(m.edgeId)),
+    const match = crossings.find(({ crossing }) =>
+      crossing.members.some((m) => sw.branches.includes(m.edgeId)),
     );
     const p = clearanceMarker(network, sw.id);
-    if (!crossing) return [{ id: sw.id, ...p }];
-    const side = p.x < crossing.point.x ? 'west' : 'east';
-    const id = crossing.id + ':' + side;
+    if (!match) return [{ id: sw.id, ...p }];
+    const { model } = match;
+    const distance = along(model, p);
+    const id = model.id + (distance < 0 ? ':start' : ':end');
     if (placed.has(id)) return [];
     placed.add(id);
-    return [{ id, x: p.x, y: crossing.point.y, angle: Math.PI / 2 }];
+    const { x, y } = onAxis(model, distance);
+    return [{ id, x, y, angle: model.yaw + Math.PI / 2 }];
   });
 }

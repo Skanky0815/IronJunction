@@ -1,3 +1,5 @@
+import { coalBunkers } from '../../simulation/coal-bunkers';
+import { deliveryRoute } from '../../simulation/delivery-route';
 import { useState } from 'react';
 import { Dialog } from '../common/Dialog';
 import { Tabs } from '../common/Tabs';
@@ -18,14 +20,9 @@ const tabs = [
 ] as const;
 
 function availableTabs(state: AppCtx['state']) {
-  const sites = state.economy.industries;
   return tabs.filter(([key]) => {
-    if (key === 'coal') return sites.some((site) => site.id === 'bw');
-    if (key === 'purchase')
-      return (
-        state.westhafenRuns?.some((r) => r.service === 'goods') ||
-        sites.some((site) => site.id === 'lindenau')
-      );
+    if (key === 'coal') return coalBunkers(state).length > 0;
+    if (key === 'purchase') return !!deliveryRoute(state)?.active;
     return true;
   });
 }

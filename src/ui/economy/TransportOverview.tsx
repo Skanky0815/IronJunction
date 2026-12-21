@@ -72,7 +72,7 @@ function TransportCard({ state, command, t }: Props & { t: TransportOrder }) {
         </b>
         <span className="transport-status">{transportLabels[t.status]}</span>
       </header>
-      <span>{route(t)}</span>
+      <span>{route(t, state)}</span>
       <TransportProgress
         totals={{ ...t, open: unassigned(t) }}
         label={`Lieferung ${t.id}`}
@@ -118,7 +118,7 @@ function TransportGroup({
   const first = orders[0];
   if (orders.length === 1) return <TransportCard {...props} t={first} />;
   const totals = totalQuantities(orders);
-  const destination = industry(first.to).name;
+  const destination = industry(first.to, props.state).name;
   return (
     <article className="transport-card">
       <header>

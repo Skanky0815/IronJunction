@@ -1,22 +1,22 @@
-import { cacheFlat } from './gpu/gpu-routing';
+import { cacheFlat, gpuLift } from './gpu/gpu-routing';
 import { createSawmill } from './sawmill-drawing';
-import { INDUSTRY_AREAS } from './industry-areas';
+import type { BuildingSite } from './object-placement';
 import type { WorldContext } from './world-view-types';
 
-export function drawWorldSawmill(ctx: WorldContext) {
-  const area = INDUSTRY_AREAS.find((a) => a.id === 'saw')!;
-  const building = createSawmill(
-    'complete',
-    { ...ctx.artwork.coal, ...ctx.artwork.platform },
-    0,
-    false,
-    false,
+export function drawWorldSawmill(ctx: WorldContext, site: BuildingSite) {
+  const building = gpuLift(site.z, () =>
+    createSawmill(
+      'complete',
+      { ...ctx.artwork.coal, ...ctx.artwork.platform },
+      site.angle,
+      false,
+      false,
+    ),
   );
-  building.position.set(area.x + area.w / 2, area.y + area.h / 2);
+  building.position.set(site.x, site.y);
   cacheFlat(building);
   ctx.layers.world.addChildAt(
     building,
     ctx.layers.world.getChildIndex(ctx.layers.rails) + 1,
   );
-  ctx.element.dataset.sawmillBuilding = 'complete';
 }

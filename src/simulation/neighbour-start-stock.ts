@@ -1,24 +1,13 @@
+import { requireNeighbourPortal } from './neighbour-connection';
 import type { GameState } from '../shared/types';
 import { neighbourStations } from './neighbour-stock';
-import { offstageAt, portalById } from './portals';
+import { offstageAt } from './portals';
 import { wagonClasses } from './wagon-classes';
 import { wagonVehicle } from './wagon-vehicles';
 import { standardVariant } from './vehicle-variants';
 
-const stock = {
-  westhafen: [
-    { track: 'F1', key: 'nm', number: 60201 },
-    { track: 'G4', key: 'ssml', number: 60202 },
-    { track: 'G4', key: 'omk', number: 60203 },
-  ],
-  lindenau: [
-    { track: 'L5', key: 'omk', number: 60301 },
-    { track: 'L4', key: 'smlru', number: 60302 },
-    { track: 'L4', key: 'g', number: 60303 },
-  ],
-} as const;
-
-type Entry = (typeof stock)[keyof typeof stock][number];
+import type { Reserve as Entry } from '../levels/network/rail-network';
+import { stateLevel, stationLevels } from '../levels/catalog';
 type Station = ReturnType<typeof neighbourStations>[number];
 
 function reserveWagon(station: Station, entry: Entry) {
@@ -45,7 +34,7 @@ function placeWagon(s: GameState, station: Station, entry: Entry) {
   };
   const { id } = vehicle;
   s.vehicles[id] = vehicle;
-  const portal = portalById(s.network, station.portalIds[0]);
+  const portal = requireNeighbourPortal(s.network, station.id, 'inbound');
   s.consists.push({
     id: `abgestellt-${id}`,
     ...offstageAt(portal, vehicle.length),
@@ -66,7 +55,9 @@ function placeWagon(s: GameState, station: Station, entry: Entry) {
 
 export function placeInitialNeighbourStock(s: GameState) {
   for (const station of neighbourStations(s.network)) {
-    if (station.id !== 'westhafen' && station.id !== 'lindenau') continue;
-    for (const wagon of stock[station.id]) placeWagon(s, station, wagon);
+    const origin = stateLevel(s)?.id;
+    const target = stationLevels.find((l) => l.id === station.id);
+    const wagons = origin ? (target?.neighbour.reserves?.[origin] ?? []) : [];
+    for (const wagon of wagons) placeWagon(s, station, wagon);
   }
 }

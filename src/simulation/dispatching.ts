@@ -1,18 +1,23 @@
+import { lineStop } from './line-plan';
+import { stateLevel } from '../levels/catalog';
+import { plannedCall, callTiming } from './run-plan';
+import { runId, operatingRuns, type OperatingRun } from './operating-runs';
 import type { Consist, GameState, ServiceId } from '../shared/types';
 import { inboundDirection } from './service-portals';
 import { entryClear } from './traffic';
 import { lineArrived } from './line-arrival';
 import { lineTrainOf } from './virtual-line';
 import { dueAtNeighbour } from './dispatch-due';
-import { inboundRun } from './line-run';
+import { approachHold } from './departure-path';
 import { entryConflict } from './station-conflicts';
 import { emit } from './engine-events';
 import { trainCategories } from './train-categories';
 import { trainLabel } from './train-numbers';
-import { SERVICE_NAMES, SERVICES, serviceLines } from './train-services';
+import { SERVICE_NAMES, lineFor } from './train-services';
 import { currentEntry, LATE_THRESHOLD } from './timetable';
 
 export type WaitingTrain = {
+  runId: string;
   service: ServiceId;
   portal: string;
   consistId: string;
@@ -25,14 +30,17 @@ export type WaitingTrain = {
   atEntry: boolean;
 };
 
-function serviceConsist(s: GameState, service: ServiceId) {
-  const id = s[service]?.consistId;
-  return s.consists.find((c) => c.id === id);
-}
-
-function entryWish(s: GameState, service: ServiceId, c: Consist) {
+function entryWish(s: GameState, trip: OperatingRun, c: Consist) {
+  if (trip.kind === 'manual' || (trip.kind === 'slot' && trip.run.counter))
+    return null;
+  const { service } = trip;
   if (!c.offstage) return null;
   if (lineTrainOf(s, c.id)) return lineArrived(s, c) ? 'entry' : null;
+  if (trip.kind === 'slot')
+    return (trip.phase === 'scheduled' || trip.phase === 'inbound') &&
+      s.time >= trip.due
+      ? 'neighbour'
+      : null;
   return dueAtNeighbour(s, service, c) ? 'neighbour' : null;
 }
 
@@ -45,35 +53,55 @@ function plannedArrival(s: GameState, service: ServiceId, c: Consist) {
   const entry = c.train ? currentEntry(s, service, c) : undefined;
   if (entry?.plannedArrival != null) return entry.plannedArrival;
   if (service === 'freight' && s.freight!.phase === 'collecting') return s.time;
-  const runIn =
-    serviceLines[service].runIn[inboundDirection(service, c.offstage!)];
   const due =
     c.id === s.counterPassenger?.consistId
       ? s.counterPassenger.nextDue
       : s[service]!.nextDue;
-  return due + inboundRun(s, c, c.offstage!).seconds + runIn;
+  return plannedCall(
+    s,
+    c,
+    service,
+    inboundDirection(service, c.offstage!, s.network),
+    due,
+  ).plannedArrival;
 }
 
-function waitingTrain(
-  s: GameState,
-  service: ServiceId,
-  c = serviceConsist(s, service),
-): WaitingTrain | null {
-  const wish = c && entryWish(s, service, c);
+function approachTime(s: GameState, trip: OperatingRun, c: Consist) {
+  const { service } = trip;
+  const direction = inboundDirection(service, c.offstage!, s.network);
+  return trip.kind === 'slot'
+    ? callTiming(
+        stateLevel(s)!,
+        trip.run.service,
+        direction,
+        lineStop(s, trip.run.consistId)?.line.id,
+      ).runIn
+    : lineFor(s, service).runIn[direction];
+}
+function waitingTrain(s: GameState, trip: OperatingRun): WaitingTrain | null {
+  const { service, consistId } = trip;
+  const c = s.consists.find((c) => c.id === consistId);
+  const wish = c && entryWish(s, trip, c);
   if (!c || !wish) return null;
-  const line = serviceLines[service];
-  const planned = plannedArrival(s, service, c);
-  const runIn = line.runIn[inboundDirection(service, c.offstage!)];
+  const line = lineFor(s, service);
+  const planned =
+    trip.kind === 'slot' ? trip.run.arrival : plannedArrival(s, service, c);
+  const runIn = approachTime(s, trip, c);
   return {
     service,
     portal: c.offstage!,
+    runId: runId(trip),
     consistId: c.id,
-    label: trainLabel(c.train) || fallbackLabel(s, service),
+    label:
+      trainLabel(c.train) ||
+      (trip.kind === 'slot'
+        ? trainLabel({ category: line.category, number: trip.run.number })
+        : fallbackLabel(s, service)),
     rank: trainCategories[c.train?.category ?? line.category].rank,
     planned,
-    number: c.train?.number ?? 0,
+    number: c.train?.number ?? (trip.kind === 'slot' ? trip.run.number : 0),
     late: s.time + runIn - planned > LATE_THRESHOLD,
-    preferred: s.timetable.precedence === service,
+    preferred: s.timetable.precedence === runId(trip),
     atEntry: wish === 'entry',
   };
 }
@@ -89,13 +117,8 @@ function compare(a: WaitingTrain, b: WaitingTrain) {
 }
 
 export function waitingTrains(s: GameState) {
-  const counter = s.consists.find(
-    (c) => c.id === s.counterPassenger?.consistId,
-  );
-  return [
-    ...SERVICES.map((service) => waitingTrain(s, service)),
-    ...(counter ? [waitingTrain(s, 'passenger', counter)] : []),
-  ]
+  return operatingRuns(s)
+    .map((trip) => waitingTrain(s, trip))
     .filter((t): t is WaitingTrain => t !== null)
     .sort(compare);
 }
@@ -110,9 +133,11 @@ export function precedenceReason(
   s: GameState,
   service: ServiceId,
   portal: string,
+  consistId?: string,
 ) {
   for (const lead of waitingTrains(s).filter((t) => t.atEntry)) {
-    if (lead.service === service) return null;
+    if (consistId ? lead.consistId === consistId : lead.service === service)
+      return null;
     if (holdsBack(s, lead, portal)) return `${lead.label} hat Vorrang.`;
   }
   return null;
@@ -123,7 +148,7 @@ export function departurePrecedence(
   consistId: string,
   portal: string,
 ) {
-  const lead = waitingTrains(s).find(
+  const waiting = waitingTrains(s).filter(
     (t) =>
       !t.atEntry &&
       t.portal === portal &&
@@ -132,22 +157,42 @@ export function departurePrecedence(
           line.offers.some((o) => o.consistId === t.consistId && o.granted),
         )),
   );
+  const current = s.consists.find((c) => c.id === consistId)!;
+  const hold = approachHold(s, current);
+  const lead = hold
+    ? waiting[0]
+    : waiting.find(
+        (t) =>
+          t.consistId === consistId ||
+          !approachHold(
+            s,
+            s.consists.find((c) => c.id === t.consistId)!,
+          ),
+      );
   return lead && lead.consistId !== consistId
-    ? `${lead.label} hat Vorrang.`
-    : null;
+    ? [`${lead.label} hat Vorrang.`, hold].filter(Boolean).join(' ')
+    : hold;
 }
 
-export function admitted(s: GameState, service: ServiceId) {
-  if (s.timetable.precedence === service) s.timetable.precedence = null;
+export function admitted(s: GameState, consistId: string) {
+  if (!s.timetable.precedence) return;
+  const trip = operatingRuns(s).find((t) => t.consistId === consistId);
+  if (trip && s.timetable.precedence === runId(trip))
+    s.timetable.precedence = null;
 }
 
-export function givePrecedence(s: GameState, service: ServiceId) {
+export function givePrecedence(s: GameState, service: ServiceId, id?: string) {
   if (s.interlockingMode !== 'manual')
     throw Error(
       'Die Zugfolge legt der Fahrdienstleiter nur im manuellen Stellwerk fest.',
     );
-  const train = waitingTrains(s).find((t) => t.service === service);
+  const candidates = waitingTrains(s).filter(
+    (t) => t.service === service && (id === undefined || id === t.runId),
+  );
+  if (candidates.length > 1)
+    throw Error('Bitte eine einzelne Zugfahrt wählen.');
+  const train = candidates[0];
   if (!train) throw Error('Dieser Zug wartet nicht auf Einfahrt.');
-  s.timetable.precedence = service;
+  s.timetable.precedence = train.runId;
   emit(s, `Fahrdienstleiter lässt ${train.label} vor.`);
 }

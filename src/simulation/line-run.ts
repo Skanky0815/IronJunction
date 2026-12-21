@@ -1,15 +1,10 @@
+import { connectionFor } from './world-portals';
 import type { Consist, GameState, Network, Portal } from '../shared/types';
 import { accelerationLimit, brakingDistance, SERVICE_BRAKE } from './motion';
 import { consistVmax, KMH } from './speed-profile';
 import { LINE_VMAX_KMH } from './line-speed';
 
 export const LINE_VMAX = LINE_VMAX_KMH * KMH;
-export const LINE_LENGTHS: Record<string, number> = {
-  westhafen: 5000,
-  falkenried: 5000,
-  grossstadt: 5000,
-  lindenau: 9000,
-};
 export const LINE_MAX_TRAVEL_TIME = 4 * 3600;
 const STEP = 0.5;
 const MIN_SPEED = 1 * KMH;
@@ -28,10 +23,8 @@ export function portalNeighbour(portal: Portal) {
 
 export function lineLength(network: Network, portalId: string) {
   const portal = network.portals.find((p) => p.id === portalId);
-  const neighbour = portal && portalNeighbour(portal);
-  return neighbour ? (LINE_LENGTHS[neighbour] ?? 0) : 0;
+  return (portal && connectionFor(network, portal)?.segment.meters) ?? 0;
 }
-
 export function runVmax(s: GameState, c: Consist, brakemen?: string[]) {
   const own = consistVmax(s, c, 'train', brakemen);
   return own.limit < LINE_VMAX

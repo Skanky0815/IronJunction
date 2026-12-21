@@ -47,7 +47,8 @@ test('interlocking models load and the interlocking building opens its box', asy
   page,
 }) => {
   await openTestLevel(page, level.id);
-  const target = interlockingFocusPoint(level.build().network.interlockings[0]);
+  const network = level.build().network;
+  const target = interlockingFocusPoint(network, network.interlockings[0]);
   await point(page, target.x, target.y);
   await expect(page.locator('.interlocking-panel')).toContainText(
     'Testgleis West',

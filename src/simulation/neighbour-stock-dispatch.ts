@@ -33,7 +33,7 @@ function needFor(s: GameState, w: NeighbourWagonPlacement): WagonNeed | null {
     order?.operation === 'unload' &&
     order.from === w.neighbourId &&
     order.phase === 'pending' &&
-    !industry(order.to).external &&
+    !industry(order.to, s).external &&
     wagon.load > EPSILON
   ) {
     return {

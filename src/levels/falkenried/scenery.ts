@@ -1,0 +1,253 @@
+import type { Roads } from '../roads';
+import { DEPOT_APRON, millSite } from './objects';
+import { findQuarrySite } from '../../simulation/quarry-site';
+import { urban } from './town';
+import { districtPaving } from './town-paving';
+import type { Scenery, Frontage } from '../scenery';
+import type { WorkerHouseVariant } from '../../rendering/worker-house-layout';
+import type { Point } from '../../shared/types';
+import { routes, FIELD_AREAS, TOWN_AREA } from './landscape';
+import { WORKER_HOUSE_SITES, WORKER_HOUSE_AREA } from './worker-sites';
+const FIELDS = [
+  [15, 55, 390, 35, 410, 195, 32, 220],
+  [50, 630, 400, 630, 455, 865, 0, 865],
+  [880, 640, 1380, 670, 1500, 880, 820, 880],
+];
+
+export { PLAZA_OVAL } from './square';
+import { PLAZA_OVAL, PIT, TOWN_MEADOW_AREAS } from './square';
+export const SETTLEMENT = {
+  road: 231,
+  roadNorth: 219,
+  street: { x: 569, width: 7, from: 231, to: 292 },
+  lane: { y: 262, width: 5, from: 470, to: 668 },
+  yard: 2.5,
+  estateYard: 3,
+};
+
+type Rect = { left: number; top: number; right: number; bottom: number };
+export const SETTLEMENT_PLAZAS: (Rect & { id: string })[] = [
+  { id: 'kreuzung', left: 557, top: 252, right: 581, bottom: 272 },
+  { id: 'vorplatz', left: 535, top: 292, right: 603, bottom: 314 },
+  { id: 'ladestrasse', left: 603, top: 300, right: 806, bottom: 317 },
+  { id: 'bahnhofshof', left: 535, top: 314, right: 666, bottom: 329.5 },
+];
+export const SCHOOL_YARD: Rect = {
+  left: 493,
+  top: 187,
+  right: 520,
+  bottom: 204,
+};
+export const SCHOOL_AREA: Rect = {
+  left: 486,
+  top: 184,
+  right: 526,
+  bottom: 219,
+};
+export const CHURCH_AREA: Rect = {
+  left: 612,
+  top: 182,
+  right: 660,
+  bottom: 219,
+};
+export const SETTLEMENT_AREA: Rect = {
+  left: 465,
+  top: 231,
+  right: 806,
+  bottom: 316,
+};
+
+const laneSouth = SETTLEMENT.lane.y + SETTLEMENT.lane.width / 2;
+const ROAD_ROW: [WorkerHouseVariant, number][] = [
+  ['estate', 486],
+  ['single-rear', 504],
+  ['double-rear', 518],
+  ['double-rear', 534],
+  ['grocer', 553],
+  ['bakery', 585],
+  ['double-rear', 604],
+  ['single-rear', 619],
+  ['double-rear', 634],
+  ['estate', 656],
+];
+const LANE_ROW: [WorkerHouseVariant, number][] = [
+  ['smithy', 472],
+  ['single-rear', 504],
+  ['double-rear', 520],
+  ['double-rear', 534],
+  ['single-rear', 600],
+  ['double-rear', 615],
+  ['double-rear', 631],
+];
+
+const STREET_MOUTH_X = 703;
+
+export const SETTLEMENT_TREES = [
+  {
+    kind: 'maple' as const,
+    x: PIT.x,
+    y: PIT.y,
+    scale: 0.8,
+    pose: 1,
+  },
+  ...Array.from({ length: 17 }, (_, i) => ({
+    kind: 'maple' as const,
+    x: 586 + i * 13,
+    y: 297.25,
+    scale: 0.75,
+    pose: i % 3,
+  })).filter((tree) => tree.x !== STREET_MOUTH_X),
+  { kind: 'oak' as const, x: 547, y: 254, scale: 1.15, pose: 1 },
+  { kind: 'oak' as const, x: 617.5, y: 187.5, scale: 1.05, pose: 2 },
+  { kind: 'oak' as const, x: 655, y: 213, scale: 1.1, pose: 0 },
+];
+
+const LAMP_OFFSET = SETTLEMENT.street.width / 2 + 0.9;
+export const SETTLEMENT_LAMPS: Point[] = [
+  { x: SETTLEMENT.street.x - LAMP_OFFSET, y: 240 },
+  { x: SETTLEMENT.street.x + LAMP_OFFSET, y: 248 },
+  { x: SETTLEMENT.street.x - LAMP_OFFSET, y: 278 },
+  { x: SETTLEMENT.street.x + LAMP_OFFSET, y: 286 },
+  { x: 533.7, y: 313 },
+  { x: 533.7, y: 300 },
+  { x: 601, y: 312 },
+];
+
+export const fronts: Frontage[] = [
+  ...ROAD_ROW.map(([v, x]): Frontage => [v, 's', SETTLEMENT.road, x]),
+  ...LANE_ROW.map(([v, x]): Frontage => [v, 's', laneSouth, x]),
+  ['inn', 'w', 535, 306.5],
+  ['post', 'n', SETTLEMENT.lane.y - SETTLEMENT.lane.width / 2, 620],
+  ['school', 'n', SETTLEMENT.roadNorth, 506],
+  ['firehouse', 'n', SETTLEMENT.lane.y - SETTLEMENT.lane.width / 2, 661],
+];
+export const furniture: (Point & {
+  variant: WorkerHouseVariant;
+  angle: number;
+  z?: number;
+})[] = [
+  {
+    variant: 'memorial',
+    z: 0.12,
+    x: PLAZA_OVAL.x + 0.5,
+    y: PLAZA_OVAL.y,
+    angle: 0,
+  },
+  {
+    variant: 'pump',
+    z: 0.12,
+    x: PLAZA_OVAL.x - 4,
+    y: PLAZA_OVAL.y + 2,
+    angle: Math.PI,
+  },
+  {
+    variant: 'advert',
+    z: 0.12,
+    x: PLAZA_OVAL.x + 6.5,
+    y: PLAZA_OVAL.y + 0.5,
+    angle: 0,
+  },
+  { variant: 'pond', x: 814, y: 251, angle: 0 },
+  { variant: 'bar', x: 513, y: 196, angle: 0 },
+  { variant: 'flag-reich', x: 501.5, y: 217.6, angle: 0 },
+  { variant: 'flag-prussia', x: 510.5, y: 217.6, angle: 0 },
+  { variant: 'flag-prussia', x: 580.5, y: 322, angle: 0 },
+  { variant: 'flag-prussia', x: 585.5, y: 322, angle: 0 },
+  { variant: 'milk', x: 594.5, y: 233.6, angle: Math.PI },
+  { variant: 'churchyard', x: 636, y: 202.4, angle: 0 },
+];
+const YARDS = [
+  { left: 300, top: 280, right: 1100, bottom: 440 },
+  { left: -610, top: 395, right: -345, bottom: 535 },
+  { left: 1460, top: 100, right: 1690, bottom: 225 },
+  { left: 1575, top: 425, right: 1835, bottom: 570 },
+];
+const roads: Roads = (n) => {
+  const quarry = findQuarrySite(n, 'mine');
+  const apron = DEPOT_APRON;
+  const center = {
+    x: apron.reduce((t, p) => t + p.x, 0) / apron.length,
+    y: apron.reduce((t, p) => t + p.y, 0) / apron.length,
+  };
+  return {
+    routes,
+    apron,
+    footpaths: true,
+    drives: [
+      center,
+      millSite,
+      ...(quarry ? [{ x: quarry.x - 14, y: quarry.y - 12 }] : []),
+    ],
+  };
+};
+export const scenery: Scenery = {
+  forest: true,
+  telegraph: [
+    [{ edge: 'lead', from: 150, trim: 25 }],
+    [
+      { edge: 'east', from: 60, trim: 0 },
+      { edge: 'approachEast', from: 0, trim: 25 },
+    ],
+  ],
+  clearings: [
+    ...FIELD_AREAS,
+    TOWN_AREA,
+    WORKER_HOUSE_AREA,
+    SETTLEMENT_AREA,
+    SCHOOL_AREA,
+    CHURCH_AREA,
+    ...YARDS,
+  ],
+  fields: FIELDS,
+  roads,
+  settlement: {
+    meadows: TOWN_MEADOW_AREAS.map((a) => a.outline),
+    detail: {
+      left: SETTLEMENT_AREA.left - 10,
+      top: SCHOOL_AREA.top - 6,
+      right: SETTLEMENT_AREA.right + 10,
+      bottom:
+        Math.max(
+          SETTLEMENT_AREA.bottom,
+          ...TOWN_MEADOW_AREAS.flatMap((area) => area.outline.map((p) => p.y)),
+        ) + 4,
+    },
+    fronts,
+    workers: WORKER_HOUSE_SITES,
+    lamps: SETTLEMENT_LAMPS,
+    trees: SETTLEMENT_TREES,
+    furniture,
+    urban: {
+      ...urban,
+      paving: districtPaving(
+        SETTLEMENT_PLAZAS[0],
+        SETTLEMENT.street,
+        SETTLEMENT.road,
+      ),
+    },
+    views: {
+      bahnhofsplatz: { x: 569, y: 280, zoom: 6 },
+      stadt: { x: 569, y: 210, zoom: 3.2 },
+      bahnarbeiter: { x: 568, y: 210, zoom: 8 },
+    },
+    streets: districtStreets(),
+    plazas: [...SETTLEMENT_PLAZAS, SCHOOL_YARD],
+    yard: SETTLEMENT.yard,
+    estateYard: SETTLEMENT.estateYard,
+    toilet: { x: 541, y: SETTLEMENT_PLAZAS[1].bottom + SETTLEMENT.yard + 5 },
+  },
+};
+
+function districtStreets() {
+  const { street: s, lane: l } = SETTLEMENT;
+  return [
+    {
+      x: s.x - s.width / 2,
+      y: s.from,
+      width: s.width,
+      depth: s.to - s.from,
+      approach: 2,
+    },
+    { x: l.from, y: l.y - l.width / 2, width: l.to - l.from, depth: l.width },
+  ];
+}

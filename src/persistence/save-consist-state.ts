@@ -1,6 +1,7 @@
+import { validSupplyGoal } from '../simulation/supply-goal';
 import { slagPitGoal } from '../simulation/slag-pit';
 import { workshopGoal, workshopKind } from '../simulation/workshop-goal';
-import { SERVICES } from '../simulation/train-services';
+import { operatingRuns } from '../simulation/operating-runs';
 import { SIGNAL_STOP_DISTANCE } from '../simulation/stop-distance';
 import type { Consist, GameState, Signal } from '../shared/types';
 import { locate, occupancy } from '../simulation/track';
@@ -15,8 +16,7 @@ type SignalWait = NonNullable<Consist['signalWait']>;
 
 function serviceConsists(s: GameState) {
   return [
-    ...SERVICES.map((id) => s[id]?.consistId),
-    s.counterPassenger?.consistId,
+    ...operatingRuns(s).map((r) => r.consistId),
     ...transferConsists(s),
   ].filter((id) => id !== undefined);
 }
@@ -68,15 +68,18 @@ function invalidGoal(s: GameState, c: Consist, goal: Consist['journey']) {
   );
 }
 
-function validServiceGoal(s: GameState, c: Consist) {
-  const journey = c.journey;
+function validServiceGoal(
+  s: GameState,
+  c: Consist,
+  journey: Consist['journey'],
+) {
   if (!journey || journey.service === undefined) return true;
   if (c.vehicleIds.length !== 1 || c.service) return false;
   const target = journey.final ?? journey;
   if (journey.service === 'deslag') {
     const length = s.vehicles[c.vehicleIds[0]].length;
     return ([1, -1] as const).some((direction) => {
-      const pit = slagPitGoal(s.network, length, direction);
+      const pit = slagPitGoal(s.network, length, direction, target.edgeId);
       return (
         pit && target.edgeId === pit.edgeId && target.distance === pit.distance
       );
@@ -84,17 +87,25 @@ function validServiceGoal(s: GameState, c: Consist) {
   }
   if (journey.service === 'repair' || journey.service === 'smokebox')
     return (
-      workshopKind(target.edgeId) === journey.service &&
+      workshopKind(target.edgeId, s.network) === journey.service &&
       workshopGoal(s.network, target.edgeId)?.distance === target.distance
     );
-  return (
-    ['water', 'coal', 'sand'].includes(journey.service) &&
-    target.edgeId === 'shed'
+  return validSupplyGoal(
+    s,
+    s.vehicles[c.vehicleIds[0]],
+    journey.service,
+    target,
+    journey.arrival,
   );
 }
 
 function validateJourney(s: GameState, c: Consist) {
-  if (!validServiceGoal(s, c)) throw Error('Ungültiger Versorgungsauftrag.');
+  if (
+    (c.reverseGoal && Object.hasOwn(c.reverseGoal, 'final')) ||
+    !validServiceGoal(s, c, c.journey) ||
+    !validServiceGoal(s, c, c.reverseGoal)
+  )
+    throw Error('Ungültiger Versorgungsauftrag.');
   if (c.journey && invalidGoal(s, c, c.journey))
     throw Error('Ungültiger laufender Fahrauftrag.');
   if (c.journey?.final && invalidGoal(s, c, c.journey.final))

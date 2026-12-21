@@ -4,28 +4,22 @@ import type {
   LineBlockState,
   LineTrain,
 } from '../shared/types';
-import { lineRun, portalNeighbour, LINE_LENGTHS } from './line-run';
+import { lineRun } from './line-run';
 import { portalOfLine } from './portals';
 import { consistLength } from './track';
 
-export const LINE_SECTIONS: Record<string, number> = {
-  westhafen: 2,
-  falkenried: 2,
-  lindenau: 3,
-};
-
+import { connectionFor } from './world-portals';
 export type LineDirection = LineTrain['direction'];
 
 export function virtualLength(s: GameState, lineId: string) {
-  const neighbour = portalNeighbour(portalOfLine(s.network, lineId));
-  return neighbour ? (LINE_LENGTHS[neighbour] ?? 0) : 0;
+  return segment(s, lineId)?.meters ?? 0;
 }
-
 export function sectionCount(s: GameState, lineId: string) {
-  const neighbour = portalNeighbour(portalOfLine(s.network, lineId));
-  return neighbour ? (LINE_SECTIONS[neighbour] ?? 1) : 1;
+  return segment(s, lineId)?.sections ?? 1;
 }
-
+function segment(s: GameState, lineId: string) {
+  return connectionFor(s.network, portalOfLine(s.network, lineId))?.segment;
+}
 export function sectionLength(s: GameState, lineId: string) {
   return virtualLength(s, lineId) / sectionCount(s, lineId);
 }
@@ -88,7 +82,7 @@ export function opposingTrains(line: LineBlockState, direction: LineDirection) {
   return line.trains.filter((t) => t.direction !== direction);
 }
 
-export function falkenriedSection(
+export function localSection(
   s: GameState,
   lineId: string,
   direction: LineDirection,

@@ -129,7 +129,8 @@ function WagonNoteCargo({
   const order = ctx.state.orders.find((o) => o.id === orderId);
   return order ? (
     <small>
-      {tonnes(order.amount)} {order.commodity} · {industry(order.to).name}
+      {tonnes(order.amount)} {order.commodity} ·{' '}
+      {industry(order.to, ctx.state).name}
     </small>
   ) : null;
 }

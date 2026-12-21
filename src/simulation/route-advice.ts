@@ -1,3 +1,6 @@
+import { platformHalt } from './run-plan';
+import { regularRun } from './operating-runs';
+import { duty } from './level-services';
 import type {
   Consist,
   GameState,
@@ -9,33 +12,33 @@ import { driverCall, radio, voiced } from './radio';
 import { trainLabel } from './train-numbers';
 import { stopBoard } from './stop-markers';
 import { serviceExit } from './service-portals';
-import { travelOf } from './portals';
+import { portalById, travelOf } from './portals';
 import { markerFits, reachesExit } from './train-goals';
 import { voiceText } from '../shared/voice-lines';
 
 function incoming(s: GameState, c: Consist) {
-  const services = [
-    'passenger',
-    'counterPassenger',
-    'express',
-    'rapid',
-    'goods',
-    'special',
-  ] as const;
-  const key = services.find((k) => s[k]?.consistId === c.id);
-  if (!key || !c.train || c.offstage || c.movementMode !== 'train') return;
-  const t = s[key]!;
+  if (!c.train || c.offstage || c.movementMode !== 'train') return;
+  const active = regularRun(s, c.id);
+  if (!active) return;
+  const { run: t, service } = active;
   if (
     !['approaching', 'atSignal', 'arriving', 'passing', 'entering'].includes(
       t.phase,
     )
   )
     return;
-  const service = key === 'counterPassenger' ? 'passenger' : key;
-  const end = serviceExit(s.network, service, travelOf(t.direction));
+  if ('exit' in t) {
+    const turns = duty(s, 'turn', service, t.consistId);
+    return {
+      platform: !!turns || !!duty(s, 'stop', service, t.consistId),
+      exit: turns ? null : portalById(s.network, t.exit).position,
+      terminal: turns?.track,
+    };
+  }
   return {
-    platform: service === 'passenger' || service === 'express',
-    exit: end.position,
+    platform: platformHalt(s.network, service),
+    exit: serviceExit(s.network, service, travelOf(t.direction)).position,
+    terminal: undefined,
   };
 }
 
@@ -65,7 +68,12 @@ function advice(s: GameState, p: PreparedRoute) {
   const stop = order.platform && marker ? marker.position : at;
   let reason;
   if (order.platform && !marker?.platform) reason = 'platform';
-  else if (!reachesExit(s.network, at, order.exit)) reason = 'exit';
+  else if (
+    order.exit
+      ? !reachesExit(s.network, at, order.exit)
+      : order.terminal !== at.edgeId
+  )
+    reason = 'exit';
   else if (!markerFits(s, c, stop)) reason = 'length';
   if (reason) return { c, reason, station: station.name };
 }

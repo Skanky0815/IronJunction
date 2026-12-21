@@ -93,7 +93,7 @@ describe('modularer Bahnsteig', () => {
     expect(door.z).toBeCloseTo(0.56);
   });
   it('zeichnet die Oberfläche vor ihren Möbeln, auch wenn diese weiter hinten stehen', () => {
-    const ordered = orderedPlatform(stationPlatform());
+    const ordered = orderedPlatform(stationPlatform(createWorld().network));
     const firstFurniture = ordered.findIndex((p) => !isPlatformDeck(p.kind));
     expect(firstFurniture).toBe(12);
     expect(
@@ -153,7 +153,7 @@ describe('modularer Bahnsteig', () => {
     const crossing = assemblyAnchor(parts('crossing'), 'crossing', 'platform');
     expect(crossing?.y).toBeCloseTo(4);
     expect(crossing?.z).toBeCloseTo(0.063);
-    const placements = stationPlatform();
+    const placements = stationPlatform(createWorld().network);
     const crossings = placements.filter((p) => p.kind === 'crossing');
     expect(crossings.map((p) => p.origin.x)).toEqual([570]);
     expect(placements.filter((p) => p.kind === 'ramp')).toHaveLength(2);
@@ -235,7 +235,7 @@ describe('modularer Bahnsteig', () => {
 
   it('hält das Wärterhaus und alle Bahnsteigteile aus den Nachbargleisen heraus', () => {
     const n = createWorld().network;
-    const items = stationPlatform();
+    const items = stationPlatform(n);
     expect(items.filter((p) => p.kind === 'gravel')).toHaveLength(8);
     for (const p of items.filter((p) => p.kind !== 'crossing')) {
       for (const face of assemblyFaces(placedPlatformParts(p))) {

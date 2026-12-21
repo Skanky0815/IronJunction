@@ -11,7 +11,7 @@ import { vegetationExclusions } from './vegetation-exclusions';
 import { planVegetation, vegetationArea } from './vegetation-layout';
 import type { VegetationSite } from './vegetation-layout';
 import { expandForests } from './vegetation-forest';
-import { SETTLEMENT_TREES } from './settlement-layout';
+import { scenePlan } from './scene-mode';
 import { vegetationFootprint } from './vegetation-layout';
 import type { WorldContext } from './world-view-types';
 import {
@@ -36,7 +36,7 @@ export function planWoodland(ctx: WorldContext) {
 export function* plantWoodland(ctx: WorldContext, sites: VegetationSite[]) {
   const started = performance.now();
   const modelled = capturesModels() && modelTreesWanted(ctx);
-  const trees = [...expandForests(sites, modelled), ...settlementTrees()];
+  const trees = [...expandForests(sites, modelled), ...settlementTrees(ctx)];
   yield;
   yield* bakeCards(ctx, trees);
   const shown = capturesModels() ? handShadowTrees(ctx, trees, sites) : trees;
@@ -80,8 +80,8 @@ function handShadowTrees(
   ctx.element.dataset.shadowTreeCount = String(single.length);
   return woodland;
 }
-function settlementTrees(): VegetationSite[] {
-  return SETTLEMENT_TREES.map((t) => ({
+function settlementTrees(ctx: WorldContext): VegetationSite[] {
+  return (scenePlan(ctx.network)?.settlement?.trees ?? []).map((t) => ({
     ...t,
     bounds: vegetationFootprint(t.kind, t.x, t.y, t.scale),
   }));

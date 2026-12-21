@@ -1,4 +1,3 @@
-import { wagonClass } from '../simulation/wagon-classes';
 import { brakeEquipment } from '../simulation/freight-brakes';
 import type {
   Consist,
@@ -7,11 +6,19 @@ import type {
   ThroughTraffic,
 } from '../shared/types';
 import { occupancy } from '../simulation/track';
-import { locomotiveAllowed } from '../simulation/locomotive-classes';
-import { serviceLines, THROUGH_SERVICES } from '../simulation/train-services';
-import { sameWagons } from '../simulation/through-fleet';
+import {
+  lineAllowsEngine,
+  lineFor,
+  THROUGH_SERVICES,
+} from '../simulation/train-services';
+import {
+  sameWagons,
+  throughPlan,
+  throughCar,
+} from '../simulation/through-fleet';
+import { overtakingRule } from '../simulation/overtaking';
 import { haltsAtPlatform } from '../simulation/through-routes';
-import { THROUGH_CONSISTS, throughLabels } from '../simulation/through';
+import { throughLabels } from '../simulation/through';
 import { shape } from './save-shape';
 import { expressGoodsTrail } from './save-express-goods';
 
@@ -34,7 +41,6 @@ const throughTemplate = {
   departAt: 0,
 };
 
-const PASSENGER_SERVICES: ThroughServiceId[] = ['express', 'rapid'];
 const HALT_PHASES = ['arriving', 'boarding', 'departing'];
 
 const sidingPhases = ['entering', 'overtaking', 'leaving'];
@@ -62,10 +68,17 @@ function invalidTiming(t: ThroughTraffic) {
   );
 }
 
-function invalidAwait(t: ThroughTraffic) {
+function invalidAwait(
+  s: GameState,
+  service: ThroughServiceId,
+  t: ThroughTraffic,
+) {
   if (t.siding === null) return t.awaitService !== null || t.awaitVisit !== 0;
   if (t.awaitService === null) return t.awaitVisit !== 0;
-  return !['express', 'rapid', 'special'].includes(t.awaitService);
+  return (
+    t.awaitVisit < 1 ||
+    !overtakingRule(s, service)?.priority.includes(t.awaitService)
+  );
 }
 
 function invalidSiding(
@@ -73,12 +86,11 @@ function invalidSiding(
   service: ThroughServiceId,
   t: ThroughTraffic,
 ) {
-  if (invalidAwait(t)) return true;
+  if (invalidAwait(s, service, t)) return true;
   if (t.siding === null) return sidingPhases.includes(t.phase);
   if (t.siding === undefined) return true;
   return (
-    haltsAtPlatform(service) ||
-    (service !== 'goods' && t.awaitService !== null) ||
+    haltsAtPlatform(s.network, service) ||
     typeof t.siding !== 'string' ||
     !s.network.stations?.some((st) => st.freightTrackIds.includes(t.siding!))
   );
@@ -92,16 +104,15 @@ function invalidTrain(
 ) {
   return (
     !c ||
-    (!PASSENGER_SERVICES.includes(service) &&
-      invalidPackWagon(s, c, service)) ||
-    (service !== 'express' && HALT_PHASES.includes(t.phase)) ||
-    t.consistId !== THROUGH_CONSISTS[service] ||
-    !locomotiveAllowed(
-      s.vehicles[t.locomotiveId],
-      serviceLines[service].category,
-    ) ||
+    invalidPackWagon(s, c, service) ||
+    (!haltsAtPlatform(s.network, service) && HALT_PHASES.includes(t.phase)) ||
+    t.consistId !== lineFor(s, service).consistId ||
+    !lineAllowsEngine(lineFor(s, service), s.vehicles[t.locomotiveId]) ||
     c.vehicleIds[0] !== t.locomotiveId ||
-    !sameWagons(expressGoodsTrail(s, c.vehicleIds.slice(1)), service) ||
+    !sameWagons(
+      expressGoodsTrail(s, c.vehicleIds.slice(1)),
+      throughPlan(s, service),
+    ) ||
     invalidBrakemen(s, t, c)
   );
 }
@@ -159,7 +170,13 @@ export function validateThrough(s: GameState) {
 }
 
 function invalidPackWagon(s: GameState, c: Consist, service: ThroughServiceId) {
-  const wagon = s.vehicles[c.vehicleIds[1]],
-    pack = service === 'special' ? 'pw3' : 'pwg';
-  return !wagon || wagonClass(wagon.model)?.key !== pack || wagon.facing !== -1;
+  const plan = throughPlan(s, service);
+  if (plan.formation === 'passenger') return false;
+  const expected = throughCar(plan, plan.cars[0], 0);
+  const wagon = s.vehicles[c.vehicleIds[1]];
+  return (
+    wagon?.id !== expected.id ||
+    wagon.model !== expected.model ||
+    wagon.facing !== expected.facing
+  );
 }

@@ -1,5 +1,4 @@
 import { eventToWorld } from './camera-transform';
-import { groundLevel } from '../simulation/track-height';
 import { heightOffset } from './modular/assembly';
 import type { GameState, Point } from '../shared/types';
 import { waterCraneSites } from '../simulation/water-cranes';
@@ -23,7 +22,7 @@ function segmentDistance(p: Point, a: Point, b: Point) {
 export function craneHit(s: GameState, p: Point, scale: number) {
   return (
     waterCraneSites(s.network).find((site) => {
-      const offset = heightOffset(groundLevel(s.network, site.ground));
+      const offset = heightOffset(site.z);
       const base = { x: site.ground.x + offset.x, y: site.ground.y + offset.y };
       const reach = site.reach ?? CRANE_REACH;
       const radius = Math.max(0.55, 7 / scale),
@@ -74,7 +73,7 @@ export function hoverWaterCrane(
   const p = eventToWorld(camera.view, ctx.element, event);
   const hit = craneHit(props.state, p, scale);
   ctx.app.canvas.title = hit
-    ? 'Wasserkran · Lok passend zum Wasserfassen aufstellen'
+    ? (hit.label ?? 'Wasserkran') + ' · Lok passend zum Wasserfassen aufstellen'
     : '';
   if (hit) ctx.app.canvas.style.cursor = 'pointer';
   return !!hit;

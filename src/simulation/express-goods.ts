@@ -1,3 +1,6 @@
+import { parcelService } from '../levels/network/express';
+import { freightPlan, type ExpressPlan } from './level-freight';
+import { lineFor } from './train-services';
 import type {
   Consist,
   GameState,
@@ -5,7 +8,7 @@ import type {
   TransportOrder,
   Vehicle,
 } from '../shared/types';
-import { neighbourWait } from './industries';
+import { industry, neighbourWait } from './industries';
 import { emit } from './engine-events';
 import { nextEconomyId, storeState } from './economy-state';
 import { loadNeighbourOrder } from './economy-wagons';
@@ -15,29 +18,35 @@ import { variantHash } from './vehicle-variants';
 import { wagonClasses } from './wagon-classes';
 import { wagonVehicle } from './wagon-vehicles';
 
-export const EXPRESS_GOODS_WAGON = 'expressgut-1';
-const SHARE = 0.4;
-const PARCELS = 2;
-
-export const expressGoodsDay = (seed: number, day: number) =>
-  variantHash(`expressgut-${day}`, seed, 'expressgut') < SHARE;
-
-export function expressGoodsWagon(): Vehicle {
-  const c = wagonClasses.find((w) => w.key === 'iic13')!;
-  const v = wagonVehicle(c, {
-    id: EXPRESS_GOODS_WAGON,
-    number: 'G · 11190',
-    owner: 'Expressgut',
-  });
-  return { ...v, kind: 'wagon' };
+export const EXPRESS_GOODS_WAGON = parcelService.wagon.id;
+export function expressTrain(s: GameState) {
+  const plan = freightPlan(s).express;
+  return plan && s[plan.service];
 }
-
+export function expressLabel(s: GameState) {
+  return lineFor(s, freightPlan(s).express!.service).category;
+}
+export function expressSite(s: GameState) {
+  return industry(freightPlan(s).express!.destination, s).name;
+}
+export const expressGoodsDay = (
+  seed: number,
+  day: number,
+  probability: number = parcelService.probability,
+) => variantHash(`expressgut-${day}`, seed, 'expressgut') < probability;
+export function expressGoodsWagon(plan: ExpressPlan = parcelService): Vehicle {
+  const { model, ...wagon } = plan.wagon;
+  const c = wagonClasses.find((w) => w.key === model)!;
+  return { ...wagonVehicle(c, wagon), kind: 'wagon' };
+}
 export function announceExpressGoods(s: GameState) {
   const day = dayOf(s.time);
-  if (s.expressGoods || !s.express?.enabled) return;
-  if (!expressGoodsDay(s.seed, day)) return;
+  const plan = freightPlan(s).express,
+    t = expressTrain(s);
+  if (!plan || s.expressGoods || !t?.enabled) return;
+  if (!expressGoodsDay(s.seed, day, plan.probability)) return;
   s.expressGoods = {
-    vehicleId: EXPRESS_GOODS_WAGON,
+    vehicleId: plan.wagon.id,
     day,
     phase: 'announced',
     detachedVisit: 0,
@@ -45,18 +54,18 @@ export function announceExpressGoods(s: GameState) {
   };
   emit(
     s,
-    `Disposition: Der D um ${clock(s.express.nextDue)} Uhr bringt am Zugschluss einen Expressgutwagen für den Güterschuppen. Abends fährt derselbe Wagen mit dem D zurück.`,
+    `Disposition: Der ${expressLabel(s)} um ${clock(t.nextDue)} Uhr bringt am Zugschluss einen Expressgutwagen für den ${expressSite(s)}. Derselbe Wagen soll mit dem nächsten ${expressLabel(s)} zurückfahren.`,
   );
 }
 
-function parcelTransport(s: GameState): TransportOrder {
+function parcelTransport(s: GameState, plan: ExpressPlan): TransportOrder {
   const demandId = nextEconomyId(s, 'B');
   s.economy.demands.push({
     id: demandId,
-    industryId: 'goodsShed',
+    industryId: plan.destination,
     commodity: 'Expressgut',
     kind: 'receive',
-    amount: PARCELS,
+    amount: plan.amount,
     createdAt: s.time,
     status: 'open',
     closedAt: null,
@@ -64,10 +73,10 @@ function parcelTransport(s: GameState): TransportOrder {
   return {
     id: nextEconomyId(s, 'T'),
     demandId,
-    from: 'lindenau',
-    to: 'goodsShed',
+    from: plan.source,
+    to: plan.destination,
     commodity: 'Expressgut',
-    amount: PARCELS,
+    amount: plan.amount,
     assigned: 0,
     loaded: 0,
     delivered: 0,
@@ -80,15 +89,24 @@ function parcelTransport(s: GameState): TransportOrder {
 
 export function bringExpressGoods(s: GameState, t: ThroughTraffic) {
   const g = s.expressGoods;
-  if (g?.phase !== 'announced' || t.direction !== 'westbound') return [];
-  if ((storeState(s, 'lindenau', 'Expressgut')?.amount ?? 0) < PARCELS)
+  const plan = freightPlan(s).express;
+  if (
+    !plan ||
+    t !== expressTrain(s) ||
+    g?.phase !== 'announced' ||
+    t.direction !== plan.direction
+  )
     return [];
-  if (neighbourWait('lindenau', s.time)) return [];
-  const v = expressGoodsWagon();
+  if (s.vehicles[g.vehicleId])
+    throw Error('Expressgutwagen bereits vorhanden.');
+  if ((storeState(s, plan.source, 'Expressgut')?.amount ?? 0) < plan.amount)
+    return [];
+  if (neighbourWait(plan.source, s.time, s)) return [];
+  const v = expressGoodsWagon(plan);
   s.vehicles[v.id] = v;
-  const transport = parcelTransport(s);
+  const transport = parcelTransport(s, plan);
   s.economy.transports.push(transport);
-  loadNeighbourOrder(s, v, transport, PARCELS);
+  loadNeighbourOrder(s, v, transport, plan.amount);
   g.phase = 'aboard';
   return [v.id];
 }

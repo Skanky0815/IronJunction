@@ -1,3 +1,4 @@
+import { shuntingTrack } from '../shared/level-interlocking';
 import { industryStop } from './industry-stop';
 import { transferHold } from './transfer-dispatch';
 import { signalName } from '../shared/signal-labels';
@@ -88,7 +89,7 @@ function turnAround(s: GameState, c: Consist) {
   emit(s, 'Ziel liegt hinter der Lok: Fahrtrichtung gewechselt.');
 }
 function journeyGoal(s: GameState, c: Consist, goal: JourneyTarget): Journey {
-  if (c.movementMode === 'train' && s.network.edges[goal.edgeId]?.shuntOnly)
+  if (c.movementMode === 'train' && shuntingTrack(s.network, goal.edgeId))
     throw Error('Anschlüsse und Lokstation nur als Rangierfahrt befahren.');
   const plan = journeyPlan(s, c, goal);
   if (!plan) throw Error(UNREACHABLE);

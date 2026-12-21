@@ -1,10 +1,7 @@
+import { passengerStock } from '../../src/simulation/world-fleet';
 import { describe, expect, it } from 'vitest';
 import { initialWagonFacing } from '../../src/simulation/vehicle-orientation';
-import {
-  createWorld,
-  passengerFleet,
-  visitingFleet,
-} from '../../src/simulation/world';
+import { createWorld, visitingFleet } from '../../src/simulation/world';
 import { occupancy, vehiclePoses } from '../../src/simulation/track';
 import { configurePassenger } from '../../src/simulation/passenger';
 import { enterTraffic } from '../../src/simulation/traffic';
@@ -25,14 +22,14 @@ describe('persistent mixed wagon orientations', () => {
     const state = createWorld();
     const fleet = {
       ...visitingFleet(
+        state,
         [
           { classKey: 'omk', brakeCab: false },
           { classKey: 'g', brakeCab: true },
         ],
         2,
-        state.seed,
       ),
-      ...passengerFleet(state.vehicles, state.seed),
+      ...passengerStock(state),
     };
     for (const vehicle of Object.values(fleet)) {
       expect(vehicle.facing).toBe(

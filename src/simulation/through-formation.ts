@@ -1,4 +1,3 @@
-import { EXPRESS_GOODS_WAGON } from './express-goods';
 import type {
   GameState,
   ThroughServiceId,
@@ -11,8 +10,13 @@ import {
 } from './freight-brakes';
 import { capable, manBrakes, manBrakesUpTo } from './brake-manning';
 import { serviceEntry } from './service-portals';
-import { throughDrafts, throughFleet, throughWagonIds } from './through-fleet';
-import { serviceLines, serviceLocomotive } from './train-services';
+import {
+  throughDrafts,
+  throughPlan,
+  throughVehicles,
+  throughWagonIds,
+} from './through-fleet';
+import { lineFor, serviceEngine } from './train-services';
 import { classAssignment } from './locomotive-assignment';
 import type { Run } from './through-run';
 import { goodsCars } from './through-pool';
@@ -52,32 +56,24 @@ export function chooseFormation(
   return null;
 }
 
-export const goodsAlternative = {
-  id: 'g10-02',
-  model: 'Preußische G 10',
-  number: 'G 10 · 5402',
-};
-
+export { goodsAlternative } from '../levels/network/goods-pool';
 export function arrivingFormation({ s, service, t }: Run) {
-  if (s.district && (service === 'goods' || t.direction === 'eastbound')) {
-    const c = s.consists.find((c) => c.id === t.consistId)!;
-    return {
-      order: c.vehicleIds.slice(1).filter((id) => id !== EXPRESS_GOODS_WAGON),
-      brakemen: t.brakemen,
-    };
-  }
   const current = s.vehicles[t.locomotiveId];
-  const line = serviceLines[service];
-  if (service === 'special' || (service === 'goods' && t.visit > 0)) {
+  const line = lineFor(s, service);
+  const alternate =
+    !line.fixedModel && t.visit > 0
+      ? throughPlan(s, service).alternate
+      : undefined;
+  if (line.fixedModel || alternate) {
     const next =
-      service === 'goods' && current.model === line.locomotive.model
-        ? goodsAlternative
+      alternate && current.model === line.locomotive.model
+        ? alternate
         : line.locomotive;
     if (current.model !== next.model) {
       const assignment = s.vehicles[next.id]
         ? classAssignment(s, next.model)
         : next;
-      const loco = serviceLocomotive(s.vehicles, line, assignment);
+      const loco = serviceEngine(s, line, assignment);
       delete s.vehicles[current.id];
       s.vehicles[loco.id] = loco;
       t.locomotiveId = loco.id;
@@ -91,34 +87,23 @@ export function formThroughTrain(
   service: ThroughServiceId,
   t: ThroughTraffic,
 ): ThroughFormation {
-  const drafts = throughDrafts(service, s.seed, s.time);
+  const train = throughPlan(s, service);
+  const drafts = throughDrafts(train, s.seed, s.time);
   const rule = throughBrakeRule(s, service);
-  if (service === 'express' || service === 'rapid')
-    return passengerFormation(s, t, drafts[0], rule);
-  if (service === 'goods')
-    Object.assign(
-      s.vehicles,
-      throughFleet(
-        service,
-        goodsCars(s.seed, t.visit + 1, rule, s.vehicles[t.locomotiveId]),
-      ),
-    );
+  if (train.pool) {
+    const visit = t.visit + 1;
+    const loco = s.vehicles[t.locomotiveId];
+    const cars = goodsCars(train, s.seed, visit, rule, loco);
+    Object.assign(s.vehicles, throughVehicles(train, cars));
+  }
+  const order = throughWagonIds(train);
   return (
     chooseFormation(s.vehicles, t.locomotiveId, drafts, rule) ?? {
-      order: throughWagonIds(service),
-      brakemen: throughWagonIds(service).filter((id) =>
-        capable(s.vehicles[id]),
-      ),
+      order,
+      brakemen:
+        train.formation === 'passenger'
+          ? []
+          : order.filter((id) => capable(s.vehicles[id])),
     }
   );
-}
-
-function passengerFormation(
-  s: GameState,
-  t: ThroughTraffic,
-  order: string[],
-  rule: FreightBrakeRule,
-): ThroughFormation {
-  const vehicles = [t.locomotiveId, ...order].map((id) => s.vehicles[id]);
-  return { order, brakemen: manBrakesUpTo(vehicles, rule) ?? [] };
 }

@@ -1,3 +1,4 @@
+import { liftPoint } from './track-projection';
 import { eventToWorld } from './camera-transform';
 import type { Network, Point } from '../shared/types';
 import { coalCraneSites } from '../simulation/coal-sites';
@@ -9,12 +10,16 @@ function hitCoaling(ctx: WorldContext, p: Point) {
 }
 
 export function coalingHit(network: Network, p: Point) {
-  const site = coalCraneSites(network)[0];
-  const dx = p.x - site.ground.x,
-    dy = p.y - site.ground.y;
-  const x = dx * Math.cos(site.restAngle) + dy * Math.sin(site.restAngle);
-  const y = -dx * Math.sin(site.restAngle) + dy * Math.cos(site.restAngle);
-  return x >= -9 && x <= 3.2 && y >= -7.5 && y <= 3.5 ? site : null;
+  return (
+    coalCraneSites(network).find((site) => {
+      const base = liftPoint(site.ground, site.z);
+      const dx = p.x - base.x,
+        dy = p.y - base.y;
+      const x = dx * Math.cos(site.restAngle) + dy * Math.sin(site.restAngle);
+      const y = -dx * Math.sin(site.restAngle) + dy * Math.cos(site.restAngle);
+      return x >= -9 && x <= 3.2 && y >= -7.5 && y <= 3.5;
+    }) ?? null
+  );
 }
 
 export function clickCoaling(ctx: WorldContext, p: Point) {
@@ -30,7 +35,7 @@ export function clickCoaling(ctx: WorldContext, p: Point) {
       vehicleId: selection.id,
       craneId: site.id,
     });
-  else onSelect({ kind: 'industry', id: 'bw' });
+  else onSelect({ kind: 'industry', id: site.store });
   return true;
 }
 
@@ -42,7 +47,8 @@ export function hoverCoaling(
   const hit = hitCoaling(ctx, eventToWorld(camera.view, ctx.element, event));
   if (!hit) return false;
   ctx.app.canvas.title =
-    'Bekohlung · Vorrat ansehen oder ausgewählte Lok am Kran aufstellen';
+    (hit.label ?? 'Bekohlung') +
+    ' · Vorrat ansehen oder ausgewählte Lok am Kran aufstellen';
   ctx.app.canvas.style.cursor = 'pointer';
   return true;
 }

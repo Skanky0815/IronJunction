@@ -46,10 +46,11 @@ test('opening the interlocking keeps the camera, tabs and the focus button jump 
     .click();
   await expect(map).toHaveAttribute('data-hovered-lever', '');
   await expect.poll(() => cameraOf(page)).not.toEqual(camera);
-  const fo = createWorld().network.interlockings.find((b) => b.id === 'Fo')!;
+  const network = createWorld().network;
+  const fo = network.interlockings.find((b) => b.id === 'Fo')!;
   const box = (await map.boundingBox())!;
   await syncView(page);
-  const target = interlockingFocusPoint(fo);
+  const target = interlockingFocusPoint(network, fo);
   const [fx, fy] = await mapXY(page, target.x, target.y);
   const [w, h] = await map.evaluate((el) => [el.clientWidth, el.clientHeight]);
   expect(Math.abs(fx - box.x - w / 2)).toBeLessThan(2);

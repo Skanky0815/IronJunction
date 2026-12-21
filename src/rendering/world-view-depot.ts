@@ -1,3 +1,5 @@
+import { objectSite, levelObjects } from './object-placement';
+import { depot } from '../simulation/level-depot';
 import { drawRoundhouse, roundhouses } from './roundhouse';
 import { groundLevel } from '../simulation/track-height';
 import { gpuLift } from './gpu/gpu-routing';
@@ -11,44 +13,44 @@ import {
   createWaterTower,
   ENGINE_SHED_ROOF,
 } from './depot-buildings-drawing';
-import {
-  WATER_TOWER_SITE,
-  engineShedSite,
-  insideEngineShed,
-} from './depot-sites';
+import { engineShedSite, insideEngineShed } from './depot-sites';
 import type { ShedSite } from './depot-sites';
 import { depotApron } from './depot-apron';
 
 const roofs = new WeakMap<HTMLElement, { roof: Container; site: ShedSite }>();
 
 function waterTower(ctx: WorldContext) {
+  const site = objectSite(ctx.network, 'waterTower');
+  if (!site) return null;
   const materials = { ...ctx.artwork.coal, ...ctx.artwork.platform };
-  const tower = createWaterTower(
-    'complete',
-    materials,
-    WATER_TOWER_SITE.angle,
-    false,
+  const tower = gpuLift(site.z, () =>
+    createWaterTower('complete', materials, site.angle, false),
   );
-  tower.position.set(WATER_TOWER_SITE.x, WATER_TOWER_SITE.y);
+  tower.position.set(site.x, site.y);
   return tower;
 }
 
+function mountRoundhouse(ctx: WorldContext) {
+  const obj = levelObjects(ctx.network).find((o) => o.kind === 'roundhouse');
+  if (depot(ctx.network)?.table && obj?.kind === 'roundhouse')
+    drawRoundhouse(ctx, obj.apron);
+}
 export function drawDepotBuildings(ctx: WorldContext) {
-  if (ctx.network.engineShed?.stalls === 5) return drawRoundhouse(ctx);
+  mountRoundhouse(ctx);
+  const tower = waterTower(ctx);
+  const index = ctx.layers.world.getChildIndex(ctx.layers.rails) + 1;
+  if (tower) ctx.layers.world.addChildAt(tower, index);
   const site = engineShedSite(ctx.network);
   if (!site) return;
   const materials = { ...ctx.artwork.coal, ...ctx.artwork.platform };
-  const shed = gpuLift(groundLevel(ctx.network, site), () =>
+  const shed = gpuLift(site.z ?? groundLevel(ctx.network, site), () =>
     createEngineShed(site.variant, materials, site.angle, false),
   );
   shed.position.set(site.x, site.y);
-  const tower = site.variant === 'complete' ? waterTower(ctx) : null;
-  const index = ctx.layers.world.getChildIndex(ctx.layers.rails) + 1;
   ctx.layers.world.addChildAt(shed, index);
-  if (tower) ctx.layers.world.addChildAt(tower, index);
-  else
+  if (site.variant === 'single')
     ctx.layers.world.addChildAt(
-      gpuLift(groundLevel(ctx.network, site), () =>
+      gpuLift(site.z ?? groundLevel(ctx.network, site), () =>
         depotApron(ctx.network, site, materials),
       ),
       index,

@@ -1,25 +1,14 @@
 import type { CargoStep } from '../shared/shunting-types';
 import type { Consist, GameState, LoadingSite } from '../shared/types';
-import { ALL_INDUSTRIES, loadingSiding } from './industries';
 
 import { loadingZone, occupiedSection } from './loading-zones';
 import { consistLength, locate, occupancy, routeTo } from './track';
-import {
-  loadingFacility,
-  stationConsist,
-  stationOrders,
-} from './station-loading';
+import { stationConsist, stationOrders } from './station-loading';
 
 type Check = 'done' | 'interrupted' | { wait: string };
 const END_CLEARANCE = 1;
 
-export function zoneCargoSite(site: string) {
-  return (
-    !loadingFacility(site)?.requiresLocomotive &&
-    ALL_INDUSTRIES.some((i) => i.siding === loadingSiding(site))
-  );
-}
-
+export { parksForCargo as zoneCargoSite } from './cargo-labels';
 function starts(s: GameState, c: Consist) {
   const front = locate(s.network, c.path, c.head);
   const back = locate(s.network, c.path, c.head - consistLength(s, c));

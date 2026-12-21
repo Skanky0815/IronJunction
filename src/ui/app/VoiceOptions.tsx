@@ -15,9 +15,9 @@ export function VoiceOptions({ ctx }: { ctx: AppCtx }) {
         />
       </div>
       <p>
-        Persönliche Funksprüche klingen nach der Gegend der Karte, in Falkenried
-        leicht berlin-brandenburgisch. Ausgeschaltet sprechen alle Hochdeutsch.
-        Absender, Zug, Gleis und Zeiten bleiben gleich.
+        Persönliche Funksprüche klingen nach der Gegend der Karte. Ausgeschaltet
+        sprechen alle Hochdeutsch. Absender, Zug, Gleis und Zeiten bleiben
+        gleich.
       </p>
     </section>
   );

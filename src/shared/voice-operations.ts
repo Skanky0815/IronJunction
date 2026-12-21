@@ -9,17 +9,17 @@ function wagons(v: Vars, dialect: Dialect) {
 
 export const OPERATION_LINES: LineTable = {
   'pickup-ready': {
-    'friedrich-lehmann': {
+    '*': {
       standard: (v) =>
-        `Hier Lindenau. Für die Rückfahrt habe ich dir ${wagons(v, 'standard')} bereitgestellt.`,
+        `Hier ${v.neighbour}. Für die Rückfahrt habe ich dir ${wagons(v, 'standard')} bereitgestellt.`,
       falkenried: (v) =>
-        `Hier Lindenau. Für die Rückfahrt hab ick dir ${wagons(v, 'falkenried')} hingestellt.`,
+        `Hier ${v.neighbour}. Für die Rückfahrt hab ick dir ${wagons(v, 'falkenried')} hingestellt.`,
     },
     'gustav-martens': {
       standard: (v) =>
-        `Westhafen. Ich habe am Kai ${wagons(v, 'standard')} für deine Rückfahrt bereitgestellt.`,
+        `${v.neighbour}. Ich habe am Kai ${wagons(v, 'standard')} für deine Rückfahrt bereitgestellt.`,
       falkenried: (v) =>
-        `Westhafen. Hier am Kai haste ${wagons(v, 'falkenried')} für die Rückfahrt.`,
+        `${v.neighbour}. Hier am Kai haste ${wagons(v, 'falkenried')} für die Rückfahrt.`,
     },
   },
   'stock-empty': {

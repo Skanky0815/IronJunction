@@ -1,5 +1,9 @@
 import { landingCaptureScene } from '../../review/landing-capture-mode';
-import { requestedTestLevel } from '../../test-levels/requested';
+import {
+  requestedStation,
+  developmentLevel,
+  tutorialActive,
+} from '../../test-levels/requested';
 
 const KEY = 'ironjunction.startMenu';
 
@@ -10,10 +14,16 @@ export function startWithWelcome() {
 export function startMenuOnLoad() {
   if (new URLSearchParams(location.search).get('menue') === 'netz')
     return false;
-  if (landingCaptureScene() || requestedTestLevel() || startWithWelcome())
+  if (
+    landingCaptureScene() ||
+    developmentLevel() ||
+    tutorialActive() ||
+    startWithWelcome()
+  )
     return false;
   if (new URLSearchParams(location.search).get('menue') === 'haupt')
     return true;
+  if (requestedStation()) return false;
   if (
     import.meta.env.DEV &&
     new URLSearchParams(location.search).get('banner') === '1'

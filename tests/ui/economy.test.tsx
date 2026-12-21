@@ -152,7 +152,12 @@ describe('Aufträge und Betriebe', () => {
     renderShell(createGame());
     nav('Fahrplan');
     const dialog = screen.getByRole('dialog', { name: 'Fahrplan' });
-    expect(within(dialog).queryByRole('tab')).toBeNull();
+    expect(
+      within(dialog).getByRole('tab', { name: 'Zugmeldebuch', selected: true }),
+    ).toBeTruthy();
+    expect(
+      within(dialog).getByRole('tab', { name: 'Zugläufe im Netz' }),
+    ).toBeTruthy();
     const rows = within(dialog)
       .getByRole('region', { name: 'Zugmeldebuch' })
       .querySelectorAll('tbody tr');

@@ -9,7 +9,7 @@ export function outdoorAction(
 ): PointerAction | null {
   if (pick.kind === 'slagPit') return { kind: 'deslag', title: 'Entschlacken' };
   if (pick.kind !== 'track') return null;
-  const span = smokeboxSpan(network);
+  const span = smokeboxSpan(network, pick.edgeId);
   if (
     !span ||
     pick.edgeId !== span.edgeId ||
@@ -34,14 +34,17 @@ export function outdoorPointer(
     return false;
   const pick = mapPickAt(state, p, scale);
   const action = pick && outdoorAction(state.network, pick);
-  if (!action) return false;
+  if (!action || !pick || (pick.kind !== 'slagPit' && pick.kind !== 'track'))
+    return false;
+  const { edgeId } = pick;
   if (click) {
     const vehicleId = selection.id;
     if (action.kind === 'deslag')
-      onCommand({ type: 'driveToSlagPit', vehicleId });
-    else onCommand({ type: 'driveToWorkshop', vehicleId });
+      onCommand({ type: 'driveToSlagPit', vehicleId, edgeId });
+    else onCommand({ type: 'driveToWorkshop', vehicleId, edgeId });
   } else {
-    ctx.app.canvas.title = action.title + ' · Bw-Gleis 4';
+    ctx.app.canvas.title =
+      action.title + ' · ' + state.network.edges[edgeId].name;
     ctx.app.canvas.style.cursor = 'pointer';
   }
   return true;

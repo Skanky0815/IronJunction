@@ -1,3 +1,6 @@
+import { travelOf } from './portals';
+import { dailySlots, routeFor } from './district-plan';
+import { duties } from './level-services';
 import { lineTrainOf } from './virtual-line';
 import { nextCrossingDue, counterTrainNumber } from './passenger-crossings';
 import type {
@@ -9,10 +12,15 @@ import type {
   TravelDirection,
 } from '../shared/types';
 import { serviceExit } from './service-portals';
-import { lineSeconds } from './timetable';
+import {
+  alternatingDirection,
+  nextCount,
+  plannedCall,
+  runNumber,
+} from './run-plan';
 import { neighbourOf } from './neighbours';
-import { serviceLines } from './train-services';
-import { dayOf, inServiceHours } from './service-day';
+import { lineFor } from './train-services';
+import { dayOf } from './service-day';
 
 export type PlannedTrain = {
   service: ServiceId;
@@ -26,24 +34,18 @@ export type PlannedTrain = {
 };
 
 type Regular = PassengerTraffic | ThroughTraffic;
-type RegularService = 'passenger' | 'express' | 'rapid' | 'goods';
+type RegularService = import('../levels/network/timetable').LineId;
 const PREVIEW_HORIZON = 3 * 3600;
-
-function westFirst(t: Regular) {
-  const running = t.phase !== 'scheduled';
-  return (t.direction === 'westbound') !== running;
-}
 
 function plannedRun(
   s: GameState,
   service: RegularService,
   due: number,
   heading: TravelDirection,
+  consistId = s[service]?.consistId,
 ): PlannedTrain {
-  const line = serviceLines[service];
-  const c = s.consists.find((x) => x.id === s[service]?.consistId);
-  const plannedArrival =
-    due + lineSeconds(s, c, service, heading) + line.runIn[heading];
+  const line = lineFor(s, service);
+  const c = s.consists.find((x) => x.id === consistId);
   return {
     service,
     category: line.category,
@@ -52,8 +54,7 @@ function plannedRun(
     heading,
     to: neighbourOf(s.network, serviceExit(s.network, service, heading).lineId)
       .name,
-    plannedArrival,
-    plannedDeparture: line.dwell === null ? null : plannedArrival + line.dwell,
+    ...plannedCall(s, c, service, heading, due),
   };
 }
 
@@ -80,10 +81,10 @@ function regularRuns(s: GameState, service: RegularService, until: number) {
   const t = s[service];
   if (!t?.enabled) return [];
   const runs: PlannedTrain[] = [];
-  const west = westFirst(t);
-  for (let k = 0, due = t.nextDue; due <= until; k++, due += t.interval) {
-    if (!inServiceHours(due)) continue;
-    const heading = west === (k % 2 === 0) ? 'west' : 'east';
+  const offset = t.phase === 'scheduled' ? 0 : 1;
+  for (const due of dailySlots(t.nextDue, t.interval, until)) {
+    const k = Math.round((due - t.nextDue) / t.interval);
+    const heading = alternatingDirection(travelOf(t.direction), k + offset);
     const run = plannedRun(s, service, due, heading);
     run.number = announcedNumber(s, t, k);
     if (pending(s, t, due, k) || unannounced(s, run)) runs.push(run);
@@ -102,9 +103,8 @@ function numberRuns(
     if (run.number > 0) continue;
     const runDay = Math.floor(run.due / 86400);
     if (runDay !== day) [day, count] = [runDay, 0];
-    const west = run.heading === 'west';
-    if (west) count++;
-    run.number = serviceLines[service].numberBase + 2 * count + (west ? 0 : 1);
+    count = nextCount(count, run.heading);
+    run.number = runNumber(s, service, count, run.heading);
   }
   return runs;
 }
@@ -114,7 +114,12 @@ export function upcomingTrains(
   limit = 6,
   until = s.time + PREVIEW_HORIZON,
 ) {
-  return (['passenger', 'express', 'rapid', 'goods'] as const)
+  return duties(s)
+    .flatMap((d) =>
+      d.kind === 'dispatch' && !routeFor(s, d.service).variable
+        ? [d.service]
+        : [],
+    )
     .flatMap((service) =>
       numberRuns(
         s,
@@ -136,11 +141,17 @@ function crossingRuns(s: GameState, until: number) {
   for (
     let k = 0, due = p.nextDue;
     due <= until;
-    k++, due = nextCrossingDue(due)
+    k++, due = nextCrossingDue(due, s)
   ) {
     if (!pending(s, p, due, k)) continue;
-    const run = plannedRun(s, 'passenger', due, 'east');
-    runs.push({ ...run, number: counterTrainNumber(due) });
+    const run = plannedRun(
+      s,
+      'passenger',
+      due,
+      travelOf(p.direction),
+      p.consistId,
+    );
+    runs.push({ ...run, number: counterTrainNumber(due, s) });
   }
   return runs;
 }

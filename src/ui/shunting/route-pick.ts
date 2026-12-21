@@ -84,7 +84,7 @@ function cargoArrivalHint(
   const orders = cargoAtArrival(state, c, step);
   const order = orders.find((o) => o.operation === 'unload') ?? orders[0];
   if (!order) return;
-  const facility = siteIndustry(order.site)?.loadingFacility;
+  const facility = siteIndustry(order.site, state)?.loadingFacility;
   const unload = order.operation === 'unload';
   return {
     kind: order.operation,

@@ -1,3 +1,4 @@
+import { objectSite } from '../../src/rendering/object-placement';
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../../src/simulation/fixed-timetable';
 import { createWorld } from '../../src/simulation/world';
@@ -8,8 +9,7 @@ import { coalCraneSites } from '../../src/simulation/coal-sites';
 import { assemblyAnchor } from '../../src/rendering/modular/assembly';
 import { assemblyFaces } from '../../src/rendering/modular/mesh';
 import {
-  ENGINE_SHED_SITE,
-  WATER_TOWER_SITE,
+  engineShedSite,
   insideEngineShed,
 } from '../../src/rendering/depot-sites';
 import {
@@ -23,6 +23,8 @@ import { ENGINE_SHED } from '../../src/rendering/engine-shed-layout';
 
 const network = createWorld().network;
 const shed = network.edges.shed.geometry;
+const ENGINE_SHED_SITE = engineShedSite(network)!;
+const WATER_TOWER_SITE = objectSite(network, 'waterTower')!;
 
 describe('Lokschuppen im Bw', () => {
   it('setzt den Prellbock des nördlichen Abstellgleises 10 Meter vor die Anbauwand', () => {
@@ -41,7 +43,7 @@ describe('Lokschuppen im Bw', () => {
       return sample(g, g.length);
     });
     for (const end of ends) {
-      expect(insideEngineShed(end)).toBe(true);
+      expect(insideEngineShed(end, ENGINE_SHED_SITE)).toBe(true);
       expect(ENGINE_SHED_SITE.x + gate.x).toBeGreaterThan(end.x);
     }
     expect(ends.map((e) => e.y - ENGINE_SHED_SITE.y)).toEqual(
@@ -54,13 +56,13 @@ describe('Lokschuppen im Bw', () => {
     const pose = vehiclePoses(s).find(
       (p) => p.id === s.consists[0].vehicleIds[0],
     )!;
-    expect(insideEngineShed(pose)).toBe(true);
+    expect(insideEngineShed(pose, ENGINE_SHED_SITE)).toBe(true);
     for (const site of [
       ...waterCraneSites(network),
       ...coalCraneSites(network),
     ])
       if (site.edgeId === 'shed')
-        expect(insideEngineShed(site.track)).toBe(false);
+        expect(insideEngineShed(site.track, ENGINE_SHED_SITE)).toBe(false);
   });
 
   it('blendet Dach, Giebel und Rauchabzug gemeinsam aus und behält den Anbau', () => {

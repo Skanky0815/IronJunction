@@ -7,7 +7,7 @@ import {
 import { Container } from '../rendering/scene';
 import { createT161, updateT161, T161_NUMBER } from '../rendering/t161-drawing';
 import { T161 } from '../rendering/t161-gear';
-import { initialFleet } from '../simulation/world-fleet';
+import { sampleFleet } from '../test-levels/sample-fleet';
 import { comparisonTrack } from './asset-lab-g10-drawing';
 import type { Definition } from './asset-lab-catalogue';
 import type { LabView } from './asset-lab-drawing';
@@ -58,7 +58,7 @@ export function t161Catalogue(): Record<string, Definition> {
         category: 'vehicle',
         object: { type: 't161', variant },
         vehicle: () => ({
-          ...initialFleet()['lok-01'],
+          ...sampleFleet()['lok-01'],
           model: 'Preußische T 16.1',
           number: T161_NUMBER,
           length: T161.length,

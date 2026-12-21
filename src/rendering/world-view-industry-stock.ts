@@ -1,5 +1,8 @@
-import { kleinwaldeStock } from './kleinwalde';
-import { storeLevel } from './stock-levels';
+import { rampStockParts } from './loading-ramp';
+import { stateLevel } from '../levels/catalog';
+import type { StockDisplay } from '../levels/stock-displays';
+import { displayLevels } from './stock-levels';
+import { pileParts } from './stock-piles';
 import { Container } from './scene';
 import { ModelLayer } from './model-layer';
 import type { DisplayPool } from './display-pool';
@@ -7,22 +10,12 @@ import type { PlacedPart } from './modular/assembly';
 import { paintAssemblyParts } from './modular/drawing';
 import type { WorldContext } from './world-view-types';
 import type { FrameDraw } from './world-view-overlays';
-import {
-  sawmillSupplies,
-  sawmillLevels,
-  sawmillStockParts,
-} from './sawmill-stock';
-import {
-  goodsShedLevel,
-  goodsShedStockParts,
-  quarryLevel,
-  quarryStockParts,
-} from './industry-stock';
+import { sawmillSupplies, sawmillStockParts } from './sawmill-stock';
+import { goodsShedStockParts, quarryStockParts } from './industry-stock';
 
 type Artwork = WorldContext['artwork'];
 type Stock = {
   id: string;
-  building: string;
   key: string;
   parts: () => PlacedPart[];
 };
@@ -36,34 +29,48 @@ function createStock(id: string, parts: PlacedPart[], artwork: Artwork) {
   return object;
 }
 
-function stocks(frame: FrameDraw): Stock[] {
-  if (frame.s.network.edges.kwRamp) return [kleinwaldeStock(frame.s)];
-  const { s } = frame,
-    saw = sawmillLevels(s),
-    supplies = storeLevel(s, 'saw', 'Stückgut'),
-    quarry = quarryLevel(s),
-    shed = goodsShedLevel(s);
-  return [
-    {
-      id: 'sawmill',
-      building: 'sawmillBuilding',
-      key: `${saw.logs}/${saw.boards}`,
-      parts: () => sawmillStockParts(s.network, saw),
-    },
-    supplyStock(supplies),
-    {
-      id: 'quarry',
-      building: 'quarryBuilding',
-      key: String(quarry),
-      parts: () => quarryStockParts(s.network, quarry),
-    },
-    {
-      id: 'goodsShed',
-      building: 'goodsShedBuilding',
-      key: String(shed),
-      parts: () => goodsShedStockParts(shed),
-    },
-  ];
+function stockParts(
+  s: FrameDraw['s'],
+  display: StockDisplay,
+  steps: number[],
+): PlacedPart[] {
+  const [first, second] = steps;
+  switch (display.model) {
+    case 'ramp':
+      return rampStockParts(s, display, steps);
+    case 'mill':
+      return sawmillStockParts(
+        s.network,
+        { logs: first, boards: second },
+        display.logTrack,
+        display.building,
+      );
+    case 'supplies':
+      return sawmillSupplies(first, s.network, display.building);
+    case 'gravel':
+      return quarryStockParts(s.network, first, display.building);
+    case 'shed':
+      return goodsShedStockParts(first, s.network, display.building);
+    case 'piles':
+      return pileParts(s.network, display, first);
+  }
+}
+
+export function visibleStocks(
+  s: FrameDraw['s'],
+  visible: DOMStringMap,
+): Stock[] {
+  const displays = stateLevel(s)?.stockDisplays ?? [];
+  return displays
+    .filter((d) => !d.building || visible[d.building])
+    .map((d) => {
+      const steps = displayLevels(s, d);
+      return {
+        id: d.id,
+        key: steps.join('/'),
+        parts: () => stockParts(s, d, steps),
+      };
+    });
 }
 
 export function drawIndustryStock(
@@ -71,21 +78,11 @@ export function drawIndustryStock(
   pool: DisplayPool<Container>,
   artwork: Artwork,
 ) {
-  for (const stock of stocks(frame)) {
-    if (!frame.element.dataset[stock.building]) continue;
+  for (const stock of visibleStocks(frame.s, frame.element.dataset)) {
     pool.take(stock.id, stock.key, () =>
       createStock(stock.id, stock.parts(), artwork),
     );
     frame.element.dataset[`${stock.id}Stock`] = stock.key;
   }
   pool.sweep();
-}
-
-function supplyStock(level: number): Stock {
-  return {
-    id: 'sawmillSupplies',
-    building: 'sawmillBuilding',
-    key: String(level),
-    parts: () => sawmillSupplies(level),
-  };
 }

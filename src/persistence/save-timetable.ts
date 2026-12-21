@@ -1,3 +1,4 @@
+import { operatingRuns, runId } from '../simulation/operating-runs';
 import { SERVICES } from '../simulation/train-services';
 import type { GameState, TimetableEntry } from '../shared/types';
 import { validTrainRun } from '../simulation/train-numbers';
@@ -38,12 +39,16 @@ function invalidEntry(e: TimetableEntry, now: number) {
 
 export function validateTimetable(s: GameState) {
   const t = s.timetable;
+  const services = new Set(
+    operatingRuns(s)
+      .filter((r) => r.kind !== 'manual')
+      .map(runId),
+  );
   if (
     !t ||
     !Array.isArray(t.entries) ||
     t.entries.length > MAX_TIMETABLE_ENTRIES ||
-    ![null, ...SERVICES].includes(t.precedence) ||
-    (t.precedence !== null && !s[t.precedence]) ||
+    (t.precedence !== null && !services.has(t.precedence)) ||
     t.entries.some((e) => invalidEntry(e, s.time))
   )
     throw Error('Ungültiges Zugmeldebuch.');

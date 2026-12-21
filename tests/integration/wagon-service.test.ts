@@ -63,7 +63,7 @@ function assign(s: GameState, id: string, commodity: Commodity) {
   const t = s.economy.transports.find((x) => x.commodity === commodity)!;
   produce(s, commodity, v.capacity);
   t.amount += v.capacity;
-  syncCargoVehicle(v, createWagonOrder(s, v, t, wagonAmount(v, t)));
+  syncCargoVehicle(v, createWagonOrder(s, v, t, wagonAmount(v, t)), s);
 }
 
 function deliver(site: 'mine' | 'saw', keys: [string, boolean, Commodity][]) {

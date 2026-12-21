@@ -44,11 +44,11 @@ function Supply() {
         Schlepptenderloks gehen Wasser und Kohle in den Tender.
       </p>
       <p>
-        <b>Besanden</b> dauert 30 Sekunden. Die Lok übernimmt so viel Sand, wie
-        ins Fahrzeug passt und im Bw vorrätig ist. Ein Kilogramm kostet 2
-        Pfennig. „Besandung abbrechen“ beendet den Vorgang kostenfrei. Den
-        Lagerbestand findest du in der Betriebsübersicht. Beim Fahren wird kein
-        Sand verbraucht.
+        <b>Besanden</b> dauert 30 Sekunden. Alle Sandtürme eines Bahnhofs teilen
+        sich den Sandvorrat. Die Lok übernimmt so viel Sand, wie ins Fahrzeug
+        passt und im Bw vorrätig ist. Ein Kilogramm kostet 2 Pfennig. „Besandung
+        abbrechen“ beendet den Vorgang kostenfrei. Den Lagerbestand findest du
+        in der Betriebsübersicht. Beim Fahren wird kein Sand verbraucht.
       </p>
       <p>
         <b>Wasserfassen</b> dauert 45 Sekunden. Am gemeinsamen Kran von P3 und
@@ -65,10 +65,13 @@ function CoalService() {
   return (
     <p>
       <b>Bekohlen.</b> Die Kohle wandert aus dem Wagen ins Lager und von dort in
-      die Lok. Alle 30 Sekunden bringt ein Hunt bis zu 250 Kilogramm Kohle. Beim
+      die Lok. Klicke ohne ausgewählte Lok auf den Kran, um den Vorrat im
+      zugehörigen Bansen zu prüfen. Mehrere Kräne können sich einen Vorrat
+      teilen. Alle 30 Sekunden bringt ein Hunt bis zu 250 Kilogramm Kohle. Beim
       Ausschütten steigt der Kohlebalken. Die Bekohlung endet, wenn der
-      Kohlenkasten voll oder der Bansen leer ist. Prüfe bei fehlendem Vorrat
-      unter „Betriebe“, ob eine Lieferung unterwegs ist.
+      Kohlenkasten voll oder der Bansen leer ist. Unter „Kasse → Kohle“ siehst
+      du je Bansen den Vorrat und geplante Lieferungen. Wähle beim Kauf im
+      Nachbarbahnhof den Zielbansen, wenn mehrere erreichbar sind.
     </p>
   );
 }
@@ -81,12 +84,12 @@ function OutdoorService() {
         Pro Kilogramm verbrannter Kohle sammeln sich 100 g Schlacke im
         Aschkasten und 20 g Flugasche (Lösche) in der Rauchkammer. Die Balken
         haben keinen festen Grenzwert. Ihre Mitte entspricht 10 kg Schlacke oder
-        2 kg Lösche. Plane für beide Arbeiten getrennte Halte.
+        2 kg Lösche. Plane für beide Arbeiten getrennte Halte ein.
       </p>
       <ol>
         <li>
-          <b>Entschlacken.</b> Wähle die Schlackengrube. Nach 60 Sekunden ist
-          der Aschkasten leer.
+          <b>Entschlacken.</b> Wähle die gewünschte Schlackengrube auf der
+          Karte. Nach 60 Sekunden ist der Aschkasten leer.
         </li>
         <li>
           <b>Rauchkammer reinigen.</b> Wähle den Rauchkammerplatz am Gestell
@@ -107,16 +110,17 @@ function Maintenance() {
     <>
       <h3>Reparatur und fällige Wartung</h3>
       <p>
-        Im Westhafen führt Stand 3 zur Bw-Zufahrt. Fahre die Lok einzeln und
-        vollständig auf die Bühne. Löse die Fahrstraße auf, klicke auf den Rand
-        der Drehscheibe und wähle den gewünschten Stand. Warte vor der
-        Weiterfahrt auf die Verriegelung.
+        Der mit „Zufahrt“ markierte Stand verbindet die Bühne mit dem Bw-Gleis.
+        Fahre die Lok einzeln und vollständig auf die Bühne. Löse die Fahrstraße
+        auf, klicke auf den Rand der Drehscheibe und wähle den gewünschten
+        Stand. Warte vor der Weiterfahrt auf die Verriegelung.
       </p>
       <p>
         Reparatur und Wartung gibt es nur im Lokschuppen. Die Lok muss
-        vollständig im Stand stehen. Wähle den Wartungsplatz mit „Fahrziel
-        setzen“ oder starte „Reparieren“ im Lokstatus, wenn die Lok bereits dort
-        steht. Wähle die Lok im Schuppen aus, um unter das Dach zu sehen.
+        vollständig auf dem Standgleis im Wartungsbereich stehen. Wähle die
+        markierte Fläche mit „Fahrziel setzen“ oder starte „Reparieren“ im
+        Lokstatus, wenn die Lok bereits dort steht. Wähle die Lok im Schuppen
+        aus, um unter das Dach zu sehen.
       </p>
       <p>
         Nach 4 Stunden Fahrt, 80 km oder bei weniger als 70 % Zustand ist die

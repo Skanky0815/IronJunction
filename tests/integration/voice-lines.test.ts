@@ -40,11 +40,11 @@ describe('Persönliche Funksprüche mit Sprachfärbung', () => {
       from: 'Willi Böttcher · Sägewerk',
     });
     expect(call.message).toBe(
-      'Am Sägewerk stehen drei leere Wagen zur Abholung bereit.',
+      'Hier Sägewerk. Bei uns stehen drei leere Wagen zur Abholung bereit.',
     );
     const line = call.radio!.line;
     expect(voiceText(line, 'willi-boettcher', 'falkenried')).toBe(
-      'Morjen! Am Sägewerk stehen noch drei Leere von der letzten Schicht. Wenn de Luft hast, hol se ab.',
+      'Morjen! Hier Sägewerk. Bei uns stehen noch drei Leere von der letzten Schicht. Wenn de Luft hast, hol se ab.',
     );
     expect(voiceText(line, 'willi-boettcher', 'standard')).toContain(
       'drei leere Wagen',

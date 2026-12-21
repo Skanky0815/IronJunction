@@ -19,7 +19,7 @@ export type MapControls = {
   cameraView: () => Readonly<CameraView>;
   zoom: (factor: number) => void;
   fit: () => void;
-  focus: (point: Point, scale?: number) => void;
+  focus: (point: Point, scale?: number, center?: boolean) => void;
   pan: (dx: number, dy: number) => void;
   follow: (vehicleId: string | null) => void;
   rotate: (step: number) => void;
@@ -99,6 +99,7 @@ export type SceneLayers = {
   ground: Container;
   zones: Graphics;
   trackAreas: Graphics;
+  trackEnds: Graphics;
   rails: ModelLayer;
   trackRods: Container;
   trackTongues: Container;

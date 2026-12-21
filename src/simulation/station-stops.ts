@@ -1,5 +1,6 @@
+import { platformTracks } from './train-goals';
 import { stationOf } from './station-arrival';
-import { PLATFORM_TRACK } from './world-platform-loop';
+import { networkLevel } from '../levels/catalog';
 import type { Network, Portal } from '../shared/types';
 import { homeSignalOf } from './line-blocks';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
@@ -27,8 +28,9 @@ export function homeStop(network: Network, portal: Portal) {
 export function platformStop(
   network: Network,
   direction: 1 | -1,
-  edgeId = PLATFORM_TRACK,
+  edgeId = platformTracks(network, direction)[0],
 ) {
+  if (!edgeId) throw Error('Kein Bahnsteighalt in dieser Richtung.');
   return board(network, edgeId, direction);
 }
 
@@ -40,7 +42,6 @@ export function deliveryStop(
 }
 
 export const CLEAR_GAP = 5;
-export const WEST_HEAD_SIGNAL = 'SpW';
 
 export type ClearStop = Stop & {
   direction: 1 | -1;
@@ -102,8 +103,14 @@ export function clearBeyondSignal(
   return { ...stop, beyondLimit: !!limit, limitMarkerId: limit?.id };
 }
 
-export function runAroundStop(network: Network) {
-  return board(network, 'g1', 1);
+export function runAroundStop(network: Network, track?: string) {
+  const level = networkLevel(network);
+  const via = track ?? level?.duties.find((d) => d.kind === 'turn')?.loop.via;
+  if (via)
+    return { edgeId: via, distance: network.edges[via].geometry.length / 2 };
+  const stop = level?.runAround;
+  if (!stop) throw Error('Kein Umfahrhalt eingerichtet.');
+  return board(network, stop.edgeId, stop.direction);
 }
 
 export function sidingStop(network: Network, siding: string, travel: 1 | -1) {

@@ -1,3 +1,4 @@
+import { driverOf, dispatcherOf } from './level-voices';
 import type {
   Consist,
   GameState,
@@ -7,7 +8,7 @@ import type {
   TravelDirection,
   TrackLine,
 } from '../shared/types';
-import type { Portal } from '../shared/portal-types';
+import { portalNeighbour } from './line-run';
 import { emit } from './engine-events';
 import { NEIGHBOURS, neighbourOf } from './neighbours';
 import { serviceEntry } from './service-portals';
@@ -15,12 +16,7 @@ import { portalOfLine } from './portals';
 import { clock } from './special-trains';
 import { trainLabel } from './train-numbers';
 import type { VoiceLineId } from '../shared/voice-lines';
-import {
-  CHARACTERS,
-  dispatcherOf,
-  driverOf,
-  speakerLabel,
-} from '../shared/characters';
+import { speakerLabel } from '../shared/characters';
 
 type Kind = 'info' | 'success' | 'warning';
 
@@ -53,12 +49,12 @@ export function driverCall(
 ): RadioCall {
   const id = leadVehicle(s, c);
   const name = trainLabel(c.train) || `Lok ${s.vehicles[id].number}`;
-  const speaker = driverOf(id);
+  const speaker = driverOf(s, id);
   return {
     role: 'driver',
     from: speakerLabel(speaker, name),
     targets: [{ kind: 'vehicle', id }, ...extra],
-    speaker,
+    ...(speaker ? { speaker } : {}),
   };
 }
 
@@ -69,6 +65,7 @@ export function dispatcherCall(
 ): RadioCall {
   return {
     ...neighbourVoice(
+      s,
       NEIGHBOURS[neighbourId]?.name ?? neighbourId,
       neighbourId,
     ),
@@ -85,7 +82,7 @@ export function reportReturnBlock(s: GameState, line: TrackLine) {
   radio(
     s,
     {
-      ...neighbourVoice(neighbour, neighbourId),
+      ...neighbourVoice(s, neighbour, neighbourId),
       targets: line.homeSignal ? [{ kind: 'signal', id: line.homeSignal }] : [],
       line: { id: 'block-free', vars: { neighbour, route } },
     },
@@ -94,17 +91,34 @@ export function reportReturnBlock(s: GameState, line: TrackLine) {
   );
 }
 
-function neighbourVoice(name: string, neighbourId: string) {
-  const speaker = dispatcherOf(neighbourId);
+function neighbourVoice(s: GameState, name: string, neighbourId: string) {
+  const speaker = dispatcherOf(s, neighbourId);
   return {
     role: 'dispatcher' as const,
-    from: speaker ? `${CHARACTERS[speaker].name} · Fdl ${name}` : `Fdl ${name}`,
+    from: speakerLabel(speaker, `Fdl ${name}`),
     ...(speaker ? { speaker } : {}),
   };
 }
 
-function portalNeighbour(portal: Portal) {
-  return portal.link.kind === 'virtual' ? portal.link.neighbourId : null;
+export function announceTrainCall(
+  s: GameState,
+  neighbourId: string,
+  c: Consist,
+  train: string,
+  via: string,
+  eta: string,
+) {
+  const neighbour = NEIGHBOURS[neighbourId]?.name ?? neighbourId;
+  radio(
+    s,
+    voiced(dispatcherCall(s, neighbourId, c), 'train-announce', {
+      train,
+      via,
+      eta,
+      neighbour,
+    }),
+    `Ich schicke ${train}${via} in deine Richtung${eta}.`,
+  );
 }
 
 export function announceByRadio(
@@ -120,14 +134,5 @@ export function announceByRadio(
     trip.arrival === null ? '' : `, Ankunft gegen ${clock(trip.arrival)}`;
   const message = `Ich schicke ${trainLabel(c.train)}${via} in deine Richtung${eta}.`;
   if (!neighbour) return emit(s, message);
-  const train = trainLabel(c.train);
-  radio(
-    s,
-    voiced(dispatcherCall(s, neighbour, c), 'train-announce', {
-      train,
-      via,
-      eta,
-    }),
-    message,
-  );
+  announceTrainCall(s, neighbour, c, trainLabel(c.train), via, eta);
 }

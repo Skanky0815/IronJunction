@@ -1,29 +1,31 @@
+import { craneLocations, craneBase } from './crane-sites';
+import { loadingSection } from './loading-siding';
 import type { GameState, Network } from '../shared/types';
 import { nearestCoalAnchor } from '../shared/coal-service-anchors';
-import { sample, nearest } from './geometry';
+import { nearest } from './geometry';
 import { vehiclePoses } from './track';
 import { vehiclePartPoses } from './vehicle-part-poses';
 
 export const COAL_CRANE_REACH = 4.2;
 export type CoalCraneSite = ReturnType<typeof coalCraneSites>[number];
 export function coalCraneSites(network: Network) {
-  const edgeId = 'shed';
-  if (!network.edges[edgeId]) return [];
-  const distance = network.edges[edgeId].geometry.length - 39;
-  const p = sample(network.edges[edgeId].geometry, distance);
-  return [
-    {
-      id: 'bw',
-      edgeId,
-      distance,
-      track: { x: p.x, y: p.y },
-      restAngle: p.angle,
-      ground: {
-        x: p.x + Math.sin(p.angle) * 4.2,
-        y: p.y - Math.cos(p.angle) * 4.2,
-      },
-    },
-  ];
+  return craneLocations(network).flatMap(({ plan, ...site }) =>
+    plan.kind === 'coal'
+      ? [
+          {
+            ...site,
+            store: plan.store,
+            focus: plan.focus,
+            ground: craneBase(site, COAL_CRANE_REACH),
+          },
+        ]
+      : [],
+  );
+}
+export function connectedCoalCrane(s: GameState, vehicleId: string) {
+  return coalCraneSites(s.network).find((site) =>
+    coalCraneConnection(s, vehicleId, site),
+  );
 }
 
 export function coalCraneConnection(
@@ -47,11 +49,23 @@ export function coalCraneConnection(
   return { x, y, z: anchor.position.z };
 }
 
-export function coalDeliveryZone(network: Network) {
-  const site = coalCraneSites(network)[0];
-  const middle = nearest(network.edges.coal.geometry, {
+export function coalDeliveryZone(network: Network, edgeId?: string) {
+  if (edgeId === undefined) {
+    const tracks = Object.keys(network.edges).filter(
+      (edge) => loadingSection(edge, network)?.bounds.kind === 'crane',
+    );
+    if (tracks.length !== 1) throw Error('Kohle-Ladegleis auswählen.');
+    edgeId = tracks[0];
+  }
+  const bounds = loadingSection(edgeId, network)?.bounds;
+  const site =
+    bounds?.kind === 'crane' &&
+    coalCraneSites(network).find((c) => c.id === bounds.crane);
+  if (!site || !network.edges[edgeId])
+    throw Error('Kein Bekohlungskran für ' + edgeId);
+  const middle = nearest(network.edges[edgeId].geometry, {
     x: site.ground.x - Math.cos(site.restAngle) * 4.5,
-    y: site.ground.y,
+    y: site.ground.y - Math.sin(site.restAngle) * 4.5,
   }).distance;
   return { low: middle - 8, high: middle + 8 };
 }

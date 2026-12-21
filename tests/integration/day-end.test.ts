@@ -1,3 +1,4 @@
+import { throughTrains } from '../../src/levels/network/through-trains';
 import { grantOffers } from '../helpers/line-arrival';
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
@@ -192,7 +193,7 @@ describe('Dienstende und nächster Tag', () => {
     s.goods!.nextDue = s.time;
     runUntil(s, (s) => grantOffers(s) || s.goods!.phase !== 'scheduled', 40000);
     const c = s.consists.find((c) => c.id === s.goods!.consistId)!;
-    const base = throughWagonIds('goods');
+    const base = throughWagonIds(throughTrains.goods);
     expect(c.vehicleIds.slice(1)).not.toEqual(base);
     expect(c.vehicleIds.slice(1).toSorted()).toEqual(base.toSorted());
     expect(c.vehicleIds[1]).toBe(base[0]);

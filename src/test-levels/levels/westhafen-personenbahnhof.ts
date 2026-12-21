@@ -1,11 +1,13 @@
 import { lineState } from '../../simulation/line-blocks';
-import { levelState, parked } from '../kit';
+import { parked } from '../kit';
+import { stationState } from '../../simulation/world';
 import { passengerTrain } from '../kit-coaches';
-import { westhafenNetwork } from '../westhafen-network';
+import { stationDefinition } from '../../simulation/district';
 import type { TestLevel } from '../kit';
 
 function build() {
-  const network = westhafenNetwork();
+  const station = stationDefinition('westhafen');
+  const network = station.network();
   const vehicles = passengerTrain();
   const stop = network.stopMarkers.find((m) => m.id === 'H-P3')!;
   const track = network.edges.p3.geometry.length;
@@ -17,7 +19,11 @@ function build() {
     'Bereit',
   );
   train.path[0].direction = -1;
-  const s = levelState(network, vehicles, [train]);
+  const fleet = Object.fromEntries(vehicles.map((v) => [v.id, v]));
+  const s = stationState(station, network, false, {
+    vehicles: fleet,
+    consists: [train],
+  });
   s.lineBlocks = network.lines.map(({ id }) => lineState(s, id));
   s.interlockingMode = 'manual';
   return s;

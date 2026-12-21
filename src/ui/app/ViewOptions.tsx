@@ -95,7 +95,8 @@ function OptionsContent({ ctx, tab }: { ctx: AppCtx; tab: OptionTab }) {
       </div>
     );
   if (tab === 'karte') return <MapAidOptions ctx={ctx} />;
-  if (tab === 'tastatur') return <KeyboardSettings />;
+  if (tab === 'tastatur')
+    return <KeyboardSettings network={ctx.state.network} />;
   return <DisplaySections ctx={ctx} />;
 }
 

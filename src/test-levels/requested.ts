@@ -1,14 +1,53 @@
-export function requestedTestLevel(): string | null {
+import { levelData } from '../levels/catalog';
+import {
+  defaultStation,
+  isStationKey,
+  type StationKey,
+} from '../shared/district';
+export function requestedStation() {
   if (typeof window === 'undefined') return null;
-  const station = new URLSearchParams(window.location.search).get('station');
-  if (station === 'kleinwalde' || station === 'westhafen') return station;
-  if (!__TEST_LEVELS__) return null;
-  return new URLSearchParams(window.location.search).get('testebene');
+  const station = new URLSearchParams(location.search).get('station');
+  return isStationKey(station) ? station : null;
 }
+export function developmentLevel() {
+  if (!__TEST_LEVELS__ || typeof window === 'undefined' || requestedStation())
+    return null;
+  return new URLSearchParams(location.search).get('testebene');
+}
+export const requestedTestLevel = developmentLevel;
 
 export function tutorialActive() {
+  if (typeof window === 'undefined') return false;
+  const id = requestedLevel();
+  const tutorial = isStationKey(id)
+    ? levelData(id).menu.tutorial?.id
+    : undefined;
   return (
-    requestedTestLevel() === 'kleinwalde' &&
-    new URLSearchParams(window.location.search).get('tutorial') === 'albrecht'
+    !!tutorial &&
+    new URLSearchParams(location.search).get('tutorial') === tutorial
   );
+}
+
+export function requestedLevel() {
+  return requestedStation() ?? developmentLevel() ?? defaultStation;
+}
+export function stationUrl(
+  id: StationKey,
+  mode: 'spiel' | 'netz' | 'tutorial',
+) {
+  const url = new URL('spiel.html', location.href);
+  url.search = location.search;
+  for (const key of ['menue', 'tutorial', 'testebene'])
+    url.searchParams.delete(key);
+  url.searchParams.set('station', id);
+  if (mode === 'tutorial') {
+    const tutorial = levelData(id).menu.tutorial?.id;
+    if (!tutorial) throw Error('Dieser Bahnhof hat kein Tutorial.');
+    url.searchParams.set('tutorial', tutorial);
+  } else url.searchParams.set('menue', mode);
+  return url;
+}
+
+export function fixedTimetableRequested() {
+  return new URLSearchParams(location.search).get('fahrplan') !== 'aus';
 }

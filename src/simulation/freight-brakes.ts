@@ -1,11 +1,7 @@
 import type { GameState, Vehicle } from '../shared/types';
 import { wagonClass } from './wagon-classes';
-import {
-  freightInboundDirection,
-  freightOrigin,
-  type FreightOrigin,
-} from './freight-direction';
-import { serviceEntry } from './service-portals';
+import { freightOrigin, type FreightOrigin } from './freight-direction';
+import { requireNeighbourPortal } from './neighbour-connection';
 
 export type FreightBrakeRule = { speedKmh: number; gradientPermille: number };
 export type BrakeVehicle = Pick<
@@ -79,11 +75,7 @@ export function freightBrakeRule(
   s: GameState,
   origin: FreightOrigin = freightOrigin(s),
 ): FreightBrakeRule {
-  const portal = serviceEntry(
-    s.network,
-    'freight',
-    freightInboundDirection(origin),
-  );
+  const portal = requireNeighbourPortal(s.network, origin, 'inbound');
   return (
     s.network.lines.find((line) => line.id === portal.lineId)?.freightBraking ??
     DEFAULT_FREIGHT_BRAKES

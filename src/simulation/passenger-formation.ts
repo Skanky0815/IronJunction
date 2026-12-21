@@ -1,3 +1,5 @@
+import { levelStock } from '../levels/catalog';
+import { passengerOrder, type CoachPlan } from '../levels/stock';
 import type {
   Consist,
   GameState,
@@ -10,31 +12,42 @@ import type { WagonClass } from './wagon-classes';
 import { wagonVehicle } from './wagon-vehicles';
 import { standardVariant, wagonVariantOptions } from './vehicle-variants';
 import { initialWagonFacing } from './vehicle-orientation';
-import { BAGGAGE_CARGO, PASSENGER_BAGGAGE } from './passenger-baggage';
-import { passengerFleet } from './world-fleet';
-import { serviceLines, serviceLocomotive } from './train-services';
+import { BAGGAGE_CARGO } from './passenger-baggage';
+import { passengerStock, coachPlan } from './world-fleet';
+import { lineFor, serviceEngine } from './train-services';
 import { classAssignment } from './locomotive-assignment';
 import { consistLength } from './track';
 import { emit } from './engine-events';
 import { formationIssues, wagonClassByKey } from './service-formation';
 
-export const PASSENGER_COACHES = [
-  'personenwagen-1',
-  'personenwagen-2',
-  'personenwagen-4',
-  'personenwagen-3',
-];
-const OWNER = 'Personenverkehr';
-
-export const coachIdsOf = (p: Pick<PassengerTraffic, 'formation'>) =>
+export const PASSENGER_COACHES = passengerOrder.map((u) => u.id);
+function coachId(plan: CoachPlan, i: number) {
+  return `${plan.prefix}-${i + 1}`;
+}
+export const coachIdsOf = (
+  p: Pick<PassengerTraffic, 'formation'>,
+  plan: CoachPlan,
+) =>
   p.formation
-    ? p.formation.wagons.slice(1).map((_, i) => `personenwagen-${i + 1}`)
-    : PASSENGER_COACHES;
+    ? p.formation.wagons.slice(1).map((_, i) => coachId(plan, i))
+    : plan.order.map((unit) => unit.id);
+export function passengerIds(
+  s: GameState,
+  p: Pick<PassengerTraffic, 'formation'> = {},
+) {
+  const plan = coachPlan(s);
+  return [plan.baggage.id, ...coachIdsOf(p, plan)];
+}
 
-function serviceWagon(c: WagonClass, id: string, number: string) {
+function serviceWagon(
+  owner: string,
+  c: WagonClass,
+  id: string,
+  number: string,
+) {
   return wagonVehicle(
     c,
-    { id, number, owner: OWNER },
+    { id, number, owner },
     {
       ...standardVariant,
       brakeCab: wagonVariantOptions(c).brakeCab.includes(true),
@@ -46,51 +59,48 @@ export function serviceCargo(c: WagonClass | null) {
   return c?.shape === 'mail' ? 'Post' : 'Reisende';
 }
 
-function serviceNumber(coaches: WagonClass[], index: number) {
+function serviceNumber(coaches: WagonClass[], index: number, serial: number) {
   const c = coaches[index];
-  if (c.shape !== 'mail') return `${c.mark} ${32101 + index}`;
+  if (c.shape !== 'mail') return `${c.mark} ${serial + index}`;
   const previous = coaches
     .slice(0, index)
     .filter((other) => other.key === c.key);
   return String((c.key === 'post4u' ? 2874 : 1875) + previous.length);
 }
 
-export function formationWagons(seed: number, f: ServiceFormation): Vehicle[] {
+export function formationWagons(s: GameState, f: ServiceFormation): Vehicle[] {
+  const plan = coachPlan(s);
+  const { passengerDestination: destination = null, coachCondition } =
+    levelStock(s);
   const [van, ...coaches] = f.wagons.map((key) => wagonClassByKey(key)!);
-  const baggage = {
-    ...serviceWagon(van, PASSENGER_BAGGAGE, `${van.mark} · Essen 3786`),
-    facing: -1 as const,
-    cargo: BAGGAGE_CARGO,
-    load: 2,
-    capacity: van.capacity,
-    destination: 'Westhafen',
-  };
+  const baggage = formationVan(plan, van, destination);
   return [
     baggage,
     ...coaches.map((c, i) => {
-      const id = `personenwagen-${i + 1}`;
+      const id = coachId(plan, i);
       return {
-        ...serviceWagon(c, id, serviceNumber(coaches, i)),
-        facing: initialWagonFacing(id, seed),
-        capacity: c.shape === 'mail' ? c.capacity : 6,
-        load: 3,
+        ...serviceWagon(plan.owner, c, id, serviceNumber(coaches, i, plan.serial)),
+        condition: coachCondition,
+        facing: initialWagonFacing(id, s.seed),
+        capacity: c.shape === 'mail' ? c.capacity : plan.capacity,
+        load: plan.load,
         cargo: serviceCargo(c),
-        destination: 'Westhafen',
+        destination,
       };
     }),
   ];
 }
 
 function standardWagons(s: GameState): Vehicle[] {
-  const fleet = passengerFleet(s.vehicles, s.seed);
-  return [PASSENGER_BAGGAGE, ...PASSENGER_COACHES].map((id) => fleet[id]);
+  const fleet = passengerStock(s);
+  return passengerIds(s).map((id) => fleet[id]);
 }
 
 function formationLocomotive(s: GameState, p: PassengerTraffic, model: string) {
   const current = s.vehicles[p.locomotiveId];
   if (current.model === model) return current;
-  const line = serviceLines.passenger;
-  return serviceLocomotive(s.vehicles, line, classAssignment(s, model));
+  const line = lineFor(s, 'passenger');
+  return serviceEngine(s, line, classAssignment(s, model));
 }
 
 function rebuild(
@@ -103,9 +113,9 @@ function rebuild(
   const loco = formationLocomotive(
     s,
     p,
-    next?.locomotive ?? serviceLines.passenger.locomotive.model,
+    next?.locomotive ?? lineFor(s, 'passenger').locomotive.model,
   );
-  const wagons = next ? formationWagons(s.seed, next) : standardWagons(s);
+  const wagons = next ? formationWagons(s, next) : standardWagons(s);
   for (const id of c.vehicleIds) delete s.vehicles[id];
   for (const v of [loco, ...wagons]) s.vehicles[v.id] = v;
   c.vehicleIds = [loco.id, ...wagons.map((v) => v.id)];
@@ -149,4 +159,25 @@ export function assignTrainFormation(
     s,
     `Zugvorlage „${formation.name}“ für den nächsten Personenzug vorgemerkt.`,
   );
+}
+
+function formationVan(
+  plan: CoachPlan,
+  van: WagonClass,
+  destination: string | null,
+) {
+  return {
+    ...serviceWagon(
+      plan.owner,
+      van,
+      plan.baggage.id,
+      `${van.mark} · ${plan.baggageNumber}`,
+    ),
+    facing: plan.baggage.facing ?? (-1 as const),
+    condition: plan.baggage.condition ?? 100,
+    cargo: BAGGAGE_CARGO,
+    load: plan.baggage.load ?? 0,
+    capacity: van.capacity,
+    destination,
+  };
 }

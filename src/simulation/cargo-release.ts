@@ -21,7 +21,7 @@ export function releaseUnloadedWagons(s: GameState) {
       s.vehicles[o.vehicleId].load <= EPSILON &&
       !referencedLoading(s, o),
   );
-  for (const o of completed) syncCargoVehicle(s.vehicles[o.vehicleId], null);
+  for (const o of completed) syncCargoVehicle(s.vehicles[o.vehicleId], null, s);
   if (completed.length)
     s.orders = s.orders.filter((o) => !completed.includes(o));
   return completed.length;

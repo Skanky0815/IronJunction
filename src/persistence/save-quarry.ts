@@ -1,15 +1,21 @@
+import { isQuarry } from '../simulation/industries';
 import { ownVehicle } from '../simulation/prices';
 import type { Consist, GameState } from '../shared/types';
 import { shape } from './save-shape';
 import {
   underQuarry,
+  findQuarrySite,
+  quarryOrder,
   QUARRY_OPEN_TIME,
   QUARRY_CLOSE_TIME,
 } from '../simulation/quarry-site';
 
 function validQueue(s: GameState, c: Consist) {
-  const q = c.quarry!;
+  const q = c.quarry!,
+    site = quarryOrder(s, c)?.site;
   return (
+    !!site &&
+    !!findQuarrySite(s.network, site) &&
     q.orderIds.length > 0 &&
     q.orderIds.length <= c.vehicleIds.length &&
     new Set(q.orderIds).size === q.orderIds.length &&
@@ -17,7 +23,8 @@ function validQueue(s: GameState, c: Consist) {
       s.orders.some(
         (o) =>
           o.id === id &&
-          o.site === 'mine' &&
+          o.site === site &&
+          isQuarry(s, o.site) &&
           o.operation === 'load' &&
           o.commodity === 'Schotter' &&
           c.vehicleIds.includes(o.vehicleId),
@@ -42,7 +49,7 @@ function validateWork(s: GameState, c: Consist) {
     c.service ||
     c.plan ||
     s.reservations.some((r) => r.consistId === c.id) ||
-    !underQuarry(s, o.vehicleId)
+    !underQuarry(s, o.vehicleId, o.site)
   )
     throw Error('Verladung bei aktiver Fahrt oder außerhalb des Auslaufs.');
   if ((q.phase === 'load') !== (o.phase === 'working'))
@@ -60,8 +67,7 @@ function validateWork(s: GameState, c: Consist) {
 }
 export function validateQuarry(s: GameState) {
   const active = s.consists.filter((c) => c.quarry !== undefined);
-  if (active.length > 1)
-    throw Error('Mehrere Verbände an derselben Schotterverladung.');
+  const occupied = new Set<string>();
   for (const c of active) {
     if (
       invalidState(c) ||
@@ -72,10 +78,17 @@ export function validateQuarry(s: GameState) {
       )
     )
       throw Error('Ungültige Schotterverladung.');
+    const site = quarryOrder(s, c)!.site;
+    if (occupied.has(site))
+      throw Error('Mehrere Verbände an derselben Schotterverladung.');
+    occupied.add(site);
     validateWork(s, c);
   }
+  validateWorkingOrders(s, active);
+}
+function validateWorkingOrders(s: GameState, active: Consist[]) {
   for (const o of s.orders.filter(
-    (o) => o.site === 'mine' && o.phase === 'working',
+    (o) => isQuarry(s, o.site) && o.phase === 'working',
   ))
     if (
       !active.some(

@@ -1,3 +1,4 @@
+import { runFeatures } from '../../simulation/operating-runs';
 import type { GameState } from '../../shared/types';
 import { industry } from '../../simulation/industries';
 
@@ -10,11 +11,12 @@ export function navigationFor(state: GameState) {
     'cashbook',
     'templates',
   ];
-  const local = economy.industries.filter((i) => !industry(i.id).external);
+  const local = economy.industries.filter(
+    (i) => !industry(i.id, state).external,
+  );
   const first = local.find((i) => i.id === config?.firstIndustry) ?? local[0];
-  const timetable = config?.timetable ?? 'log';
   return {
-    timetable: timetable === 'runs' && !state.westhafenRuns ? null : timetable,
+    timetable: runFeatures(state).timetable,
     industry: first?.id,
     orders: sections.includes('orders') && local.length > 0,
     line:

@@ -1,6 +1,7 @@
+import { copyFacilities } from './kit-subset';
 import { createWorld } from '../simulation/world';
-import { emptyNetwork } from '../simulation/world-network';
-import { bufferStop } from '../simulation/world-stop-markers';
+import { emptyNetwork } from '../simulation/network-kit';
+import { bufferStop } from '../simulation/track-markers';
 import { waterCraneSites } from '../simulation/water-cranes';
 import { falkenriedFleet, levelState, parked } from './kit';
 
@@ -11,6 +12,7 @@ export function falkenriedSiding(edgeId: string, buffer: string) {
   network.edges[edgeId] = structuredClone(edge);
   for (const id of [edge.from, edge.to])
     network.nodes[id] = structuredClone(source.nodes[id]);
+  copyFacilities(source, network);
   network.stopMarkers = [bufferStop(network, edgeId, buffer)];
   return network;
 }

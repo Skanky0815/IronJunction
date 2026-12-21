@@ -24,17 +24,19 @@ export function localSite(
   from: IndustryId,
   to: IndustryId,
   commodity: Commodity,
+  s: GameState,
 ) {
-  return (industrySite(from, commodity) ?? industrySite(to, commodity))!;
+  return (industrySite(from, commodity, s) ?? industrySite(to, commodity, s))!;
 }
 
 export function orderDuration(
   model: string,
   o: Pick<CargoOrder, 'commodity' | 'amount' | 'operation'> &
     Partial<Pick<CargoOrder, 'site'>>,
+  s: GameState,
 ) {
   const seconds =
-    o.site && siteIndustry(o.site)?.secondsPerTonne?.[o.commodity];
+    o.site && siteIndustry(o.site, s)?.secondsPerTonne?.[o.commodity];
   if (seconds) return Math.max(1, Math.round(seconds * o.amount));
   const handled = handlingDuration(o);
   if (handled !== null) return handled;
@@ -42,28 +44,22 @@ export function orderDuration(
   return Math.max(1, Math.round((spec.duration * o.amount) / spec.amount));
 }
 
-export function existingOrderLimit(v: Vehicle, o: CargoOrder) {
+export function existingOrderLimit(v: Vehicle, o: CargoOrder, s: GameState) {
   const spec = cargoSpec(v.model, o.commodity);
   if (spec) return spec.amount;
-  if (
-    v.orderId !== o.id ||
-    o.commodity !== 'Schnittholz' ||
-    o.operation !== 'load' ||
-    o.from !== 'saw'
-  )
-    return 0;
+  if (v.orderId !== o.id || o.operation !== 'load') return 0;
   const key = wagonClass(v.model)?.key;
-  if (key === 'g') return 12;
-  return key === 'gml' || key === 'gmlcab' ? 14 : 0;
+  const limits = industry(o.from, s)?.existingLoads?.[o.commodity];
+  return key ? (limits?.[key] ?? 0) : 0;
 }
 
-export function canWorkOrder(v: Vehicle, o: CargoOrder) {
+export function canWorkOrder(v: Vehicle, o: CargoOrder, s: GameState) {
   if (v.kind !== 'wagon' || o.amount > v.capacity) return false;
   if (cargoSpec(v.model, o.commodity)) return true;
   return (
     v.load > 0 &&
     v.cargo === o.commodity &&
-    o.amount <= existingOrderLimit(v, o)
+    o.amount <= existingOrderLimit(v, o, s)
   );
 }
 
@@ -73,27 +69,42 @@ export function wagonAmount(v: Vehicle, t: TransportOrder) {
   return Math.min(t.amount - t.assigned, spec.amount, v.capacity);
 }
 
-export function orderDestination(o: CargoOrder) {
+export function orderDestination(o: CargoOrder, s: GameState) {
   if (o.phase === 'collected')
-    return o.operation === 'load' ? industry(o.to).name : 'Lindenau';
-  if (o.phase === 'ready' && o.to === 'falkenried')
-    return 'G6 · Dg nach Falkenried';
+    return o.operation === 'load'
+      ? industry(o.to, s).name
+      : industry(o.from, s).name;
+  const target = industry(o.to, s);
+  if (o.phase === 'ready' && target.collectionTrack)
+    return target.collectionTrack.toUpperCase() + ' · Dg nach ' + target.name;
   if (o.phase === 'ready')
-    return o.operation === 'load' ? `${industry(o.to).name} · Übergabe` : null;
-  return siteLabel(o.site);
+    return o.operation === 'load'
+      ? `${industry(o.to, s).name} · Übergabe`
+      : null;
+  return siteLabel(o.site, s);
 }
 
-export function syncCargoVehicle(v: Vehicle, o: CargoOrder | null) {
+export function syncCargoVehicle(v: Vehicle, o: null): void;
+export function syncCargoVehicle(
+  v: Vehicle,
+  o: CargoOrder | null,
+  s: GameState,
+): void;
+export function syncCargoVehicle(
+  v: Vehicle,
+  o: CargoOrder | null,
+  s?: GameState,
+) {
   v.cargo = o && v.load > 1e-7 ? o.commodity : 'Leer';
   v.orderId = o?.id ?? null;
-  v.destination = o ? orderDestination(o) : null;
+  v.destination = o ? orderDestination(o, s!) : null;
 }
 
-function wagonFreight(t: TransportOrder, amount: number) {
+function wagonFreight(t: TransportOrder, amount: number, s: GameState) {
   return {
     commodity: t.commodity,
     amount,
-    site: localSite(t.from, t.to, t.commodity),
+    site: localSite(t.from, t.to, t.commodity, s),
   };
 }
 
@@ -105,9 +116,9 @@ export function createWagonOrder(
 ) {
   if (!cargoSpec(v.model, t.commodity))
     throw Error('Wagenbauart passt nicht zur Ware.');
-  const operation = industry(t.from).external ? 'unload' : 'load';
-  const base = wagonFreight(t, amount);
-  const duration = orderDuration(v.model, { ...base, operation });
+  const operation = industry(t.from, s).external ? 'unload' : 'load';
+  const base = wagonFreight(t, amount, s);
+  const duration = orderDuration(v.model, { ...base, operation }, s);
   const order: CargoOrder = {
     id: nextEconomyId(s, 'W'),
     vehicleId: v.id,
@@ -129,9 +140,9 @@ export function createWagonOrder(
 export function loadAtNeighbour(s: GameState, v: Vehicle, from?: string) {
   if (v.load > EPSILON || !wagonClass(v.model)?.goods) return null;
   for (const t of s.economy.transports) {
-    if (!industry(t.from).external || t.cancelled) continue;
+    if (!industry(t.from, s).external || t.cancelled) continue;
     if (from && t.from !== from) continue;
-    if (neighbourWait(t.from, s.time)) continue;
+    if (neighbourWait(t.from, s.time, s)) continue;
     const amount = wagonAmount(v, t);
     if (amount < MIN_WAGON_LOAD - EPSILON) continue;
     return loadNeighbourOrder(s, v, t, amount);
@@ -144,11 +155,11 @@ export function deliveryWait(
   station: string,
   orders: CargoOrder[],
 ) {
-  const wait = neighbourWait(station, s.time);
+  const wait = neighbourWait(station, s.time, s);
   if (wait) return wait;
   for (const order of orders) {
     if (order.operation !== 'load' || order.to === station) continue;
-    const destination = neighbourWait(order.to, s.time);
+    const destination = neighbourWait(order.to, s.time, s);
     if (destination) return destination;
   }
   return null;
@@ -164,7 +175,7 @@ export function deliverToNeighbour(s: GameState, o: CargoOrder) {
     v.load = 0;
   }
   o.phase = 'collected';
-  syncCargoVehicle(v, o);
+  syncCargoVehicle(v, o, s);
 }
 
 export function departureReady(s: GameState, vehicleId: string) {
@@ -182,7 +193,7 @@ export function loadNeighbourOrder(
   transfer(storeState(s, t.from, t.commodity)!, -amount);
   t.loaded += amount;
   v.load = amount;
-  syncCargoVehicle(v, order);
+  syncCargoVehicle(v, order, s);
   chargeCoalPurchase(s, order);
   return order;
 }

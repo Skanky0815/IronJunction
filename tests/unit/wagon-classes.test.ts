@@ -1,3 +1,4 @@
+import { passengerStock } from '../../src/simulation/world-fleet';
 import { describe, expect, it } from 'vitest';
 import {
   cabVariant,
@@ -6,11 +7,7 @@ import {
   wagonClasses,
   wagonSpec,
 } from '../../src/simulation/wagon-classes';
-import {
-  createWorld,
-  passengerFleet,
-  visitingFleet,
-} from '../../src/simulation/world';
+import { createWorld, visitingFleet } from '../../src/simulation/world';
 
 describe('Wagenkatalog 1880–1920', () => {
   it('führt Güter- und Personenzugwagen mit plausiblen Daten', () => {
@@ -70,7 +67,8 @@ describe('Wagenkatalog 1880–1920', () => {
   });
 
   it('übernimmt Maße und Bremserhaus der Bauart in den Fahrzeugbestand', () => {
-    const { vehicles, consists } = createWorld();
+    const state = createWorld();
+    const { vehicles, consists } = state;
     const cabs = consists
       .filter((c) => !c.offstage)
       .flatMap((c) => c.vehicleIds)
@@ -84,10 +82,10 @@ describe('Wagenkatalog 1880–1920', () => {
     });
     expect(vehicles['wagen-06']).toMatchObject({ length: 9.6, weight: 10.1 });
     expect(
-      visitingFleet([{ classKey: 'g', brakeCab: true }])['zug-wagen-1']
+      visitingFleet(state, [{ classKey: 'g', brakeCab: true }])['zug-wagen-1']
         .brakeCab,
     ).toBe(true);
-    const { 'gepaeckwagen-1': post, ...coaches } = passengerFleet(vehicles);
+    const { 'gepaeckwagen-1': post, ...coaches } = passengerStock(state);
     for (const coach of Object.values(coaches))
       expect(coach).toMatchObject(wagonSpec(coach.model, true));
     expect(post).toMatchObject({

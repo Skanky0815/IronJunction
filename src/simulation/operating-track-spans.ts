@@ -1,3 +1,4 @@
+import { localTracks } from './level-shunting';
 import type { Network } from '../shared/types';
 import type { PullOutSpan } from './pull-out-zones';
 
@@ -20,7 +21,7 @@ function trackSpan(
 
 export function stationTrackSpans(n: Network): PullOutSpan[] {
   const ids = new Set(n.stations?.flatMap((station) => station.trackIds));
-  if (n.stations?.some((s) => s.id === 'kw')) ids.add('loop');
+  for (const id of localTracks(n).extra) ids.add(id);
   const lineEdges = new Set(n.lines.flatMap((line) => line.edges));
   return [...ids].flatMap((id) => {
     if (lineEdges.has(id)) return [];
@@ -35,28 +36,23 @@ export function stationTrackSpans(n: Network): PullOutSpan[] {
 }
 
 export function localPullOutSpans(n: Network): PullOutSpan[] {
-  if (!n.stations?.some((s) => s.id === 'kw')) return [];
-  const ra10 = n.stopMarkers.find((m) => m.id === 'Ra-Kw');
-  const buffer = n.stopMarkers.find((m) => m.id === 'Sh-head');
-  const east = n.edges.head;
-  return [
-    ...(ra10
-      ? trackSpan(
-          n,
-          'line',
-          ra10.position.distance,
-          switchClearance(n, 'W1', 'line'),
-        )
-      : []),
-    ...(buffer && east
-      ? trackSpan(
-          n,
-          'head',
-          switchClearance(n, 'W3', 'head'),
-          east.geometry.length - buffer.position.distance,
-        )
-      : []),
-  ];
+  return localTracks(n).pullOut.flatMap((id) => {
+    const marker = n.stopMarkers.find((m) => m.id === id);
+    if (!marker) return [];
+    const { edgeId, distance, direction } = marker.position;
+    const edge = n.edges[edgeId];
+    const node = direction === 1 ? edge.from : edge.to;
+    const sw = n.switches.find((x) => x.nodeId === node);
+    const clearance = sw ? switchClearance(n, sw.id, edgeId) : 0;
+    return direction === 1
+      ? trackSpan(n, edgeId, clearance, edge.geometry.length - distance)
+      : trackSpan(n, edgeId, distance, clearance);
+  });
+}
+export function hasShuntLimit(n: Network, edgeId: string) {
+  return n.stopMarkers.some(
+    (m) => m.kind === 'shuntLimit' && m.position.edgeId === edgeId,
+  );
 }
 
 export function stationTrackAt(n: Network, edgeId: string, at: number) {

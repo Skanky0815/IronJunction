@@ -1,3 +1,5 @@
+import { THROUGH_SERVICES } from './train-services';
+import { platformHalt } from './run-plan';
 import type {
   Consist,
   GameState,
@@ -59,11 +61,14 @@ export function beforeSignal(s: GameState, c: Consist) {
 }
 
 function throughTrain(s: GameState, c: Consist) {
-  return [s.goods, s.rapid, s.special].some(
-    (t) =>
+  return THROUGH_SERVICES.some((id) => {
+    const t = s[id];
+    return (
       t?.consistId === c.id &&
-      ['passing', 'approaching', 'atSignal'].includes(t.phase),
-  );
+      !platformHalt(s.network, id) &&
+      ['passing', 'approaching', 'atSignal'].includes(t.phase)
+    );
+  });
 }
 
 function exitSignal(s: GameState, edgeId: string, direction: 1 | -1) {
@@ -120,15 +125,15 @@ export function platformAssignment(s: GameState, c: Consist) {
   const passenger = [s.passenger, s.counterPassenger].find(
     (p) => p?.consistId === c.id && ['arriving', 'atSignal'].includes(p.phase),
   );
-  const express = s.express;
-  if (
-    !passenger &&
-    !(
-      express?.consistId === c.id &&
-      ['arriving', 'atSignal'].includes(express.phase)
-    )
-  )
-    return;
+  const stopping = THROUGH_SERVICES.some((id) => {
+    const t = s[id];
+    return (
+      t?.consistId === c.id &&
+      platformHalt(s.network, id) &&
+      ['arriving', 'atSignal'].includes(t.phase)
+    );
+  });
+  if (!passenger && !stopping) return;
   const marker = assignedStop(s, c);
   if (!marker?.platform) return;
   const { edgeId, distance } = marker.position;

@@ -3,7 +3,7 @@ import type { AppCtx } from './derive';
 import { Dialog } from '../common/Dialog';
 import { mark } from '../ledger/format';
 import { EMERGENCY_CLEARANCE_PRICE } from '../../simulation/prices';
-import { dayEndBlockers } from '../../simulation/day-end';
+import { runningTrains } from '../../simulation/day-end';
 import { dayOf, nextServiceStart } from '../../simulation/service-day';
 
 export function EmergencyButton({ ctx }: { ctx: AppCtx }) {
@@ -22,7 +22,7 @@ export function EmergencyButton({ ctx }: { ctx: AppCtx }) {
 }
 
 function Consequences({ ctx }: { ctx: AppCtx }) {
-  const trains = dayEndBlockers(ctx.state);
+  const trains = runningTrains(ctx.state);
   const day = dayOf(nextServiceStart(ctx.state.time)) + 1;
   return (
     <>

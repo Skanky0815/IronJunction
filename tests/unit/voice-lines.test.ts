@@ -48,7 +48,10 @@ const FACTS: [VoiceLine, string[]][] = [
     ['Gleis 4', 'planmäßiger Halt entfällt'],
   ],
   [
-    { id: 'shift-start', vars: { empty: '2', loaded: '1', hour: '6' } },
+    {
+      id: 'shift-start',
+      vars: { site: 'Sägewerk', empty: '2', loaded: '1', hour: '6' },
+    },
     ['Sägewerk'],
   ],
   [
@@ -137,4 +140,29 @@ it('names the freight that was handled in the completion call', () => {
   expect(voiceText(coal, 'maenne-schulze', 'standard')).toBe(
     'Die Kohle ist im Bansen. Wagen 7 ist leer und kann wieder weg.',
   );
+});
+
+it('nennt auch ohne festen Sprecher das Werk aus der Meldung', () => {
+  for (const speaker of [undefined, 'emil-kroll'] as const)
+    for (const dialect of ['standard', 'falkenried'] as const) {
+      const text = voiceText(
+        { id: 'quarry-loading', vars: { site: 'Kieswerk' } },
+        speaker,
+        dialect,
+      );
+      expect(text).toContain('Kieswerk');
+      expect(text).not.toContain('Schotterwerk');
+    }
+});
+
+it('nennt bei der Entladung den tatsächlichen Ladehof in beiden Sprachvarianten', () => {
+  for (const dialect of ['standard', 'falkenried'] as const) {
+    const text = voiceText(
+      { id: 'cargo-unloading', vars: { site: 'Nordrampe · G8', count: '1' } },
+      'minna-seidel',
+      dialect,
+    );
+    expect(text).toContain('Nordrampe · G8');
+    expect(text).not.toContain('G4');
+  }
 });

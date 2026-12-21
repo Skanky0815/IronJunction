@@ -1,4 +1,4 @@
-import type { CargoOrder } from '../../shared/types';
+import type { CargoOrder, GameState } from '../../shared/types';
 import { industry } from '../../simulation/industries';
 import { stationById } from '../../simulation/neighbour-stock';
 import {
@@ -10,8 +10,14 @@ import { tonnes } from '../economy/economy-view';
 import type { VehicleProps } from './derive';
 import { Spec } from './Spec';
 
-function FreightDetails({ order }: { order: CargoOrder }) {
-  const next = wagonNextAction(order);
+function FreightDetails({
+  order,
+  state,
+}: {
+  order: CargoOrder;
+  state: GameState;
+}) {
+  const next = wagonNextAction(order, state);
   return (
     <>
       <Spec label="Frachtauftrag">
@@ -22,7 +28,7 @@ function FreightDetails({ order }: { order: CargoOrder }) {
           {next.action} · {next.place}
         </Spec>
       )}
-      <Spec label="Frachtziel">{industry(order.to).name}</Spec>
+      <Spec label="Frachtziel">{industry(order.to, state).name}</Spec>
     </>
   );
 }
@@ -43,7 +49,7 @@ export function WagonCard({ ctx, vehicle, consist }: VehicleProps) {
       )}
       <Spec label="Standort">{wagonLocation(state, consist, vehicle.id)}</Spec>
       {order ? (
-        <FreightDetails order={order} />
+        <FreightDetails state={state} order={order} />
       ) : (
         next && <Spec label="Nächste Aktion">Leerwagen nach {next}</Spec>
       )}

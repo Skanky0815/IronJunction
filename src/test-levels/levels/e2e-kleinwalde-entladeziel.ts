@@ -1,11 +1,11 @@
-import { kleinwalde } from '../../simulation/kleinwalde';
+import { startStation } from '../../simulation/district';
 import { parked, type TestLevel } from '../kit';
 
 export const level: TestLevel = {
   id: 'e2e-kleinwalde-entladeziel',
   title: { name: 'Kleinwalde', kind: 'Fahrziel zur Kohleentladung' },
   build: () => {
-    const s = kleinwalde();
+    const s = startStation('kleinwalde', false);
     const [train] = s.consists;
     train.vehicleIds = ['wagen-03', 't11-01'];
     train.movementMode = 'shunt';

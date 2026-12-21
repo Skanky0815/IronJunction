@@ -140,7 +140,22 @@ function probe(n: Network, sw: Switch) {
   return { side, ends };
 }
 
-function build(n: Network, sw: Switch): TurnoutJunction | null {
+function branchEnds(n: Network, sw: Switch) {
+  const end = (id: string) => {
+    const edge = n.edges[id];
+    const distances = scissorsGap(n, edge).map(({ low, high }) =>
+      edge.from === sw.nodeId ? low : edge.geometry.length - high,
+    );
+    return distances.length ? Math.min(...distances) : undefined;
+  };
+  return { A: end(sw.branches[0]), C1: end(sw.branches[1]) };
+}
+
+function build(
+  n: Network,
+  sw: Switch,
+  limits: ReturnType<typeof branchEnds>,
+): TurnoutJunction | null {
   const p = probe(n, sw);
   if (!p) return null;
   const rs = routes(n, sw, p.ends),
@@ -158,10 +173,7 @@ function build(n: Network, sw: Switch): TurnoutJunction | null {
     routes: rs,
     switches: [spec],
     tongues,
-    profiles: buildProfiles(rs, tongues, frogGuides([frog]), {
-      A: scissorsGap(n, n.edges[sw.branches[0]])[0]?.low,
-      C1: scissorsGap(n, n.edges[sw.branches[1]])[0]?.low,
-    }),
+    profiles: buildProfiles(rs, tongues, frogGuides([frog]), limits),
     axis: rs[0].heading(0),
     grid: { start: 0, spacing: 0.65 },
     curved: (_, route) => route === 'C1',
@@ -178,9 +190,10 @@ export function turnoutJunction(n: Network, sw: Switch) {
   const local = direct.get(n) ?? new Map<string, TurnoutJunction | null>();
   direct.set(n, local);
   if (local.has(sw.id)) return local.get(sw.id)!;
-  const key = switchGeometryKey(n, sw);
+  const limits = branchEnds(n, sw);
+  const key = [switchGeometryKey(n, sw), limits.A, limits.C1].join('|');
   if (!cache.has(key))
-    cache.set(key, slipSwitchIds(n).has(sw.id) ? null : build(n, sw));
+    cache.set(key, slipSwitchIds(n).has(sw.id) ? null : build(n, sw, limits));
   local.set(sw.id, cache.get(key)!);
   return local.get(sw.id)!;
 }

@@ -1,3 +1,5 @@
+import type { StationKey } from '../../shared/district';
+import type { Network } from '../../shared/types';
 import type { AppCtx } from '../app/derive';
 import type { PanDirection } from './held-pan';
 import {
@@ -15,7 +17,7 @@ import {
   couple,
   speedStep,
 } from './commands';
-import { JUMP_ACTIONS } from '../jump/jump-actions';
+import { JUMP_ACTIONS, jumpActions } from '../jump/jump-actions';
 
 export type ShortcutContext = 'global' | 'vehicle' | 'interlocking';
 export type ShortcutAction = {
@@ -23,6 +25,7 @@ export type ShortcutAction = {
   label: string;
   context: ShortcutContext;
   keys: string[];
+  station?: StationKey;
   repeat?: boolean;
   hold?: PanDirection;
   turn?: number;
@@ -38,7 +41,7 @@ export const CONTEXT_LABELS: Record<ShortcutContext, string> = {
 
 const ui = (id: string) => () => trigger(id);
 
-export const ACTIONS: ShortcutAction[] = [
+const COMMON_ACTIONS: ShortcutAction[] = [
   {
     id: 'pan-up',
     label: 'Karte nach oben',
@@ -258,5 +261,12 @@ export const ACTIONS: ShortcutAction[] = [
     keys: ['X'],
     run: switchInterlocking(1),
   },
-  ...JUMP_ACTIONS,
 ];
+export const ACTIONS: ShortcutAction[] = [
+  ...COMMON_ACTIONS,
+  ...JUMP_ACTIONS.map((j) => j.action),
+];
+export function actionsFor(network?: Network): ShortcutAction[] {
+  if (!network) return COMMON_ACTIONS;
+  return [...COMMON_ACTIONS, ...jumpActions(network).map((j) => j.action)];
+}

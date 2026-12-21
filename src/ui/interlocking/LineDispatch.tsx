@@ -51,7 +51,7 @@ function offerState(
 function offerHint(granted: boolean) {
   return granted
     ? 'Die Zustimmung zurücknehmen, solange der Zug beim Nachbarn steht.'
-    : 'Der Zug fährt beim Nachbarn ab, sobald der Streckenblock auf Einfahrt steht und der erste Abschnitt frei ist. Die Einfahrt in Falkenried stellst du weiterhin selbst.';
+    : 'Der Zug fährt beim Nachbarn ab, sobald der Streckenblock auf Einfahrt steht und der erste Abschnitt frei ist. Die örtliche Einfahrt stellst du weiterhin selbst.';
 }
 
 function OfferRows({ state, line, command }: LineProps) {

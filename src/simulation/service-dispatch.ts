@@ -1,33 +1,36 @@
+import { manualExitPortal } from './service-portals';
 import { blockConflict } from './block-form-a';
-import type { GameState, LineBlockState } from '../shared/types';
-import { KW_LINE, kleinwaldeDeparture } from './kleinwalde-line';
+import type {
+  GameState,
+  LineBlockState,
+  RouteReservation,
+} from '../shared/types';
+import { manualService, operatingRuns } from './operating-runs';
+import { manualDeparture } from './manual-run';
 import { exitLineOf } from './line-commitment';
-import { THROUGH_SERVICES } from './train-services';
+
 import { acceptTrain, neighbourOf, neighbourRefusal } from './neighbours';
 import { virtualConflict } from './virtual-line-dispatch';
 import { emit } from './engine-events';
 
 export function departures(s: GameState, lineId: string) {
-  if (lineId === KW_LINE) return kleinwaldeDeparture(s);
-  const freight = s.freight;
-  const runs = [
-    ...(s.westhafenRuns ?? []),
-    s.passenger,
-    s.counterPassenger,
-    ...THROUGH_SERVICES.map((id) => s[id]),
-    freight && ['pwLeaving', 'departing'].includes(freight.phase)
-      ? freight
-      : undefined,
-  ];
-  return runs.flatMap((run) => departure(s, lineId, run));
+  return operatingRuns(s).flatMap((trip) => {
+    if (trip.kind === 'manual')
+      return manualDeparture(s, trip.guide).filter((d) => d.lineId === lineId);
+    if (
+      trip.kind === 'transfer' &&
+      !['pwLeaving', 'departing'].includes(trip.phase)
+    )
+      return [];
+    return departure(s, lineId, trip);
+  });
 }
 
 function departure(
   s: GameState,
   lineId: string,
-  run?: { consistId: string; visit: number },
+  run: { consistId: string; visit: number },
 ) {
-  if (!run) return [];
   const c = s.consists.find((c) => c.id === run.consistId);
   return c && !c.offstage && exitLineOf(s, c) === lineId
     ? [{ lineId, consistId: c.id, visit: run.visit }]
@@ -84,4 +87,22 @@ export function offerService(
     throw Error('Dieser Zug wurde bereits angeboten.');
   line.requests.push(id);
   processRequests(s, line);
+}
+
+export function outboundHold(
+  s: GameState,
+  line: LineBlockState,
+  r: RouteReservation,
+) {
+  const guide = manualService(s)?.guide;
+  if (
+    !guide ||
+    line.id !== manualExitPortal(s.network, guide).lineId ||
+    s.interlockingMode !== 'manual' ||
+    line.accepted.includes(r.consistId)
+  )
+    return serviceHold(s, line, r.consistId);
+  const train = departures(s, line.id)[0];
+  if (!train) return guide.departureHint;
+  return serviceHold(s, line, train.consistId);
 }

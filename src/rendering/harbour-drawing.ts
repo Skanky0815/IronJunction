@@ -46,7 +46,7 @@ export function createHarbourCrane(
 export function createQuay(
   quay: Quay,
   materials: MaterialPalette,
-  open = false,
+  open?: import('../levels/terrain').Basin,
 ) {
   const object = new Container({ label: 'scenery:quay' });
   const body = paint(

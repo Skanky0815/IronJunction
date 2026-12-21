@@ -1,10 +1,11 @@
+import { shuntingTrack } from '../shared/level-interlocking';
 import type { Consist, GameState, Leg, Network } from '../shared/types';
 import { cargoBusy } from './cargo';
 import { blockSignalReason } from './block-signals';
 
 export type Goal = { edgeId: string; distance: number };
 export function usesShuntingOnlyTrack(network: Network, legs: Leg[]) {
-  return legs.some((l) => network.edges[l.edgeId]?.shuntOnly);
+  return legs.some((l) => shuntingTrack(network, l.edgeId));
 }
 export function trainOnShuntingTrack(s: GameState, c: Consist, legs: Leg[]) {
   return c.movementMode === 'train' && usesShuntingOnlyTrack(s.network, legs);

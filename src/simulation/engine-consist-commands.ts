@@ -1,3 +1,4 @@
+import { occupiedPit } from './slag-pit';
 import { stopShuntingCargo } from './station-loading';
 import { dropShuntPermits } from './shunt-permits';
 import {
@@ -59,18 +60,22 @@ export function startService(
   command: CommandOf<'service'>,
 ) {
   stopped(s, c);
-  delete c.signalWait;
-  delete c.plan;
   const reason = canService(s, c, command.kind);
   if (reason) throw Error(reason);
   if (!Object.hasOwn(SERVICE_DURATION, command.kind))
     throw Error('Unbekannte Versorgung.');
+  delete c.signalWait;
+  delete c.plan;
   delete c.journey;
   if (command.kind === 'repair' && waitForWorkshop(s, c)) return;
   chargeService(s, c, command.kind);
   c.service = plannedService(s, c, command.kind);
   c.status = SERVICE_STATUS[command.kind];
-  emit(s, `${c.status} ${SERVICE_PLACE[command.kind]} begonnen.`);
+  const place =
+    command.kind === 'deslag'
+      ? 'auf ' + occupiedPit(s, c)!.label
+      : SERVICE_PLACE[command.kind];
+  emit(s, `${c.status} ${place} begonnen.`);
 }
 function plannedService(
   s: GameState,
@@ -86,7 +91,6 @@ function plannedService(
   return { kind, remaining: SERVICE_DURATION[kind] };
 }
 const SERVICE_PLACE = {
-  deslag: 'auf Bw-Gleis 4',
   smokebox: 'am Rauchkammerplatz',
   water: 'am Wasserstand',
   sand: 'am Sandturm',

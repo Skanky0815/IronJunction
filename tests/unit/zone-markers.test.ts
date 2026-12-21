@@ -13,9 +13,7 @@ import { loadingZone } from '../../src/simulation/loading-zones';
 import { quarrySite } from '../../src/simulation/quarry-site';
 import { assemblyFaces } from '../../src/rendering/modular/mesh';
 import {
-  ZONE_EDGES,
   ZONE_MARKER_OFFSET,
-  ZONE_MARKER_SITES,
   ZONE_MARKER_SPACING,
   zoneMarkerDistances,
   zoneMarkerPlacements,
@@ -77,7 +75,7 @@ describe('zone markers in Falkenried', () => {
         across = (m.x - p.x) * normal.x + (m.y - p.y) * normal.y,
         offset =
           m.style === 'edge'
-            ? ZONE_EDGES[m.site]!.offset
+            ? 1.7
             : m.site === 'mine'
               ? 3.3
               : ZONE_MARKER_OFFSET;
@@ -141,7 +139,7 @@ describe('loading plates', () => {
     for (const plate of equipmentNameplates(network).filter(
       (p) => p.kind === 'loading',
     )) {
-      const site = plate.id as (typeof ZONE_MARKER_SITES)[number],
+      const site = plate.id,
         zone = loadingZone(network, site),
         p = sample(network.edges[site].geometry, (zone.low + zone.high) / 2),
         across =

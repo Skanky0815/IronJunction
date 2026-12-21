@@ -1,6 +1,8 @@
-import { KLEINWALDE_SPAN, kleinwaldeCenter } from './kleinwalde-camera';
-import type { Network, TrackGeometry } from '../shared/types';
-import { westhafenScenery, WESTHAFEN_NORTH } from './westhafen-sites';
+import { networkLevel } from '../levels/catalog';
+import { sample } from '../simulation/geometry';
+import type { ApproachView } from '../levels/terrain';
+import { approachCenter } from './kleinwalde-camera';
+import type { Point, Network, TrackGeometry } from '../shared/types';
 import type { CameraView } from './world-view-types';
 import { centerOn, toWorld } from './camera-transform';
 import { hiddenLimits, portalEnds, sceneBox, siteBox } from './camera-scene';
@@ -13,7 +15,10 @@ export const MAX_SCALE = 96;
 export const OVERVIEW_WIDTH = 500;
 const OVERVIEW_HEIGHT = 1500;
 
-export type CameraBounds = SceneBounds & { approach?: TrackGeometry };
+export type CameraBounds = SceneBounds & {
+  approach?: TrackGeometry;
+  corridor?: ApproachView;
+};
 
 const cache = new WeakMap<Network, CameraBounds>();
 
@@ -23,17 +28,21 @@ export function cameraBounds(network: Network): CameraBounds {
   const ends = portalEnds(network, PORTAL_MARGIN);
   const site = siteBox(network, ends, SITE_MARGIN);
   const bounds: CameraBounds = sceneBox(site, hiddenLimits(site, ends));
-  if (network.stations?.[0]?.id === 'kw')
-    bounds.approach = network.edges.line.geometry;
+  const approach = networkLevel(network)?.camera.approach;
+  if (approach) {
+    bounds.approach = network.edges[approach.edge]?.geometry;
+    bounds.corridor = approach;
+  }
   if (bounds.lockX && !bounds.lockY) {
     bounds.minY += SITE_MARGIN - SIDE_MARGIN;
     bounds.maxY -= SITE_MARGIN - SIDE_MARGIN;
   }
-  if (network.quay && westhafenScenery()) {
-    bounds.minY = Math.min(bounds.minY, WESTHAFEN_NORTH);
+  const view = networkLevel(network)?.map.terrain.quayView;
+  if (network.quay && view) {
+    bounds.minY = Math.min(bounds.minY, view.north);
     bounds.maxY = Math.max(
       bounds.maxY,
-      network.quay.start.y + network.quay.length + 340,
+      network.quay.start.y + network.quay.length + view.southMargin,
     );
   }
   cache.set(network, bounds);
@@ -49,7 +58,8 @@ export function minimumScale(
   height: number,
   squash = 1,
 ) {
-  if (bounds.approach) return Math.hypot(width, height) / KLEINWALDE_SPAN;
+  if (bounds.approach && bounds.corridor)
+    return Math.hypot(width, height) / bounds.corridor.span;
   const x = width / (bounds.maxX - bounds.minX),
     y = height / (bounds.maxY - bounds.minY);
   let scale = Math.min(x, y);
@@ -83,13 +93,15 @@ export function clampView(
   const center = toWorld(flat, { x: width / 2, y: height / 2 });
   const min = minimumScale(bounds, width, height, view.squash);
   view.scale = Math.min(MAX_SCALE, Math.max(min, view.scale));
-  const { x, y } = bounds.approach
-    ? kleinwaldeCenter(
-        bounds.approach,
-        center,
-        Math.hypot(width, height) / (2 * view.scale),
-      )
-    : boundedCenter(view, bounds, width, height, center);
+  const { x, y } =
+    bounds.approach && bounds.corridor
+      ? approachCenter(
+          bounds.corridor,
+          bounds.approach,
+          center,
+          Math.hypot(width, height) / (2 * view.scale),
+        )
+      : boundedCenter(view, bounds, width, height, center);
   if (flat.scale === view.scale && x === center.x && y === center.y) return;
   flat.scale = view.scale;
   const size = { clientWidth: width, clientHeight: height };
@@ -116,6 +128,33 @@ function boundedCenter(
 
 type Sized = { clientWidth: number; clientHeight: number };
 
+export function centeredScale(
+  network: Network,
+  view: CameraView,
+  size: Sized,
+  point: Point,
+) {
+  const { scale } = view;
+  const bounds = cameraBounds(network);
+  if (bounds.approach && bounds.corridor) return scale;
+  const width = size.clientWidth,
+    height = size.clientHeight / (view.squash ?? 1);
+  const fits = (zoom: number) => {
+    const atZoom = { ...view, scale: zoom };
+    const p = boundedCenter(atZoom, bounds, width, height, point);
+    return Math.hypot(p.x - point.x, p.y - point.y) < 1e-6;
+  };
+  if (fits(scale) || !fits(MAX_SCALE)) return scale;
+  let low = scale,
+    high = MAX_SCALE;
+  for (let i = 0; i < 16; i++) {
+    const mid = (low + high) / 2;
+    if (fits(mid)) high = mid;
+    else low = mid;
+  }
+  return high;
+}
+
 export function elementMinimumScale(
   network: Network,
   element: Sized,
@@ -140,4 +179,48 @@ export function clampToElement(
     element.clientWidth,
     element.clientHeight / (view.squash ?? 1),
   );
+}
+
+export function stationFrame(
+  network: Network,
+  width: number,
+  height: number,
+  squash: number,
+  initial: boolean,
+) {
+  const camera = networkLevel(network)?.camera;
+  const start = initial && camera?.start;
+  if (start && 'point' in start)
+    return { point: start.point, scale: overviewScale(width, squash) };
+  if (start && network.edges[start.edge]) {
+    const g = network.edges[start.edge].geometry;
+    return {
+      point: sample(g, g.length - start.fromEnd),
+      scale: Math.min(width, height) / start.span,
+    };
+  }
+  return fitFrame(network, width, height, squash);
+}
+
+function fitFrame(
+  network: Network,
+  width: number,
+  height: number,
+  squash: number,
+) {
+  const bounds = cameraBounds(network);
+  const fit = networkLevel(network)?.camera.fit;
+  const scale = minimumScale(bounds, width, height, squash);
+  if (fit)
+    return {
+      point: fit.point,
+      scale: fit.width ? Math.max(fit.minimum ?? 0, width / fit.width) : scale,
+    };
+  return {
+    point: {
+      x: (bounds.minX + bounds.maxX) / 2,
+      y: (bounds.minY + bounds.maxY) / 2,
+    },
+    scale,
+  };
 }

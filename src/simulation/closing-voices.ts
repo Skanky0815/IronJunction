@@ -1,5 +1,5 @@
 import type { GameState, IndustryId } from '../shared/types';
-import { siteCharacter, speakerLabel } from '../shared/characters';
+import { speakerLabel } from '../shared/characters';
 import type { VoiceLine } from '../shared/voice-lines';
 import {
   HOUR,
@@ -20,23 +20,25 @@ export function closesForDay(hours: Hours, before: number, now: number) {
 
 export function waitingAtClose(s: GameState, id: IndustryId) {
   const at = new Map(
-    vehiclePoses(s).map((p) => [p.id, loadingSiding(p.edgeId)]),
+    vehiclePoses(s).map((p) => [p.id, loadingSiding(p.edgeId, s.network)]),
   );
   const wagons = s.orders
     .filter(
       (o) =>
         (o.phase === 'pending' || o.phase === 'working') &&
-        siteIndustry(o.site).id === id &&
-        at.get(o.vehicleId) === o.site,
+        siteIndustry(o.site, s).id === id &&
+        at.get(o.vehicleId) === loadingSiding(o.site, s.network),
     )
     .map((o) => o.vehicleId);
   return new Set(wagons).size;
 }
 
-function reportClosing(s: GameState, { id, name, siding }: IndustryConfig) {
+function reportClosing(
+  s: GameState,
+  { id, name, siding, contact: speaker }: IndustryConfig,
+) {
   if (!siding || !s.network.edges[siding]) return;
-  const count = waitingAtClose(s, id),
-    speaker = siteCharacter(siding);
+  const count = waitingAtClose(s, id);
   const line: VoiceLine = {
     id: 'closing-time',
     vars: { count: String(count), site: name },
@@ -57,7 +59,7 @@ function reportClosing(s: GameState, { id, name, siding }: IndustryConfig) {
 
 export function tickClosingVoices(s: GameState, dt: number) {
   for (const { id } of s.economy.industries) {
-    const config = industry(id);
+    const config = industry(id, s);
     if (
       config.siding &&
       s.network.edges[config.siding] &&

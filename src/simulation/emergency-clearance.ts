@@ -1,11 +1,16 @@
+import { staffCall } from './level-voices';
+import { reverseConsist } from './engine-coupling';
 import type { Consist, GameState, Portal } from '../shared/types';
 import { book } from './ledger';
 import { radio } from './radio';
 import { EMERGENCY_CLEARANCE_PRICE } from './prices';
-import { changeServiceDay } from './day-end';
-import { REGULAR_SERVICES, regularLabel } from './day-end-services';
-import { completeVisit, freightWho, transferPortal } from './freight-phases';
-import { FREIGHT_BAGGAGE } from './freight-fleet';
+import { activeRuns, runLabel, changeServiceDay } from './day-end';
+import { parkConsist } from './day-end-reset';
+import { localName, duty } from './level-services';
+import type { OperatingRun } from './operating-runs';
+import { finishTable } from './turntable';
+import { completeVisit, transferExit } from './freight-phases';
+import { freightVanId } from './freight-fleet';
 import { offstageAt } from './portals';
 import { COUPLER_GAP, consistLength } from './track';
 import { trainLabel } from './train-numbers';
@@ -18,62 +23,84 @@ function consistOf(s: GameState, id: string) {
 }
 
 function sendOffstage(s: GameState, c: Consist, portal: Portal) {
-  delete c.journey;
-  delete c.plan;
-  delete c.reverseGoal;
-  delete c.signalWait;
-  delete c.pullOut;
-  delete c.doorHold;
-  c.target = null;
-  c.speed = 0;
-  c.acceleration = 0;
+  parkConsist(s, c);
   c.stopReason = 'destination';
   const length = Math.min(consistLength(s, c), portal.zone);
   Object.assign(c, offstageAt(portal, length));
 }
 
-function recallRegular(s: GameState, recalled: string[]) {
-  for (const key of REGULAR_SERVICES) {
-    const t = s[key];
-    if (!t || t.phase === 'scheduled') continue;
-    recalled.push(regularLabel(s, key));
-    t.phase = 'scheduled';
-    t.waitReason = '';
-    if ('siding' in t) {
-      t.siding = null;
-      t.awaitVisit = 0;
-      t.awaitService = null;
-    } else {
-      delete t.stop;
-      t.dwellRemaining = 0;
-      if (t.stops === t.visit) t.completedVisits = t.visit;
-      else t.visit = t.completedVisits;
+function recallDispatch({
+  run: t,
+}: Extract<OperatingRun, { kind: 'dispatch' }>) {
+  t.phase = 'scheduled';
+  t.waitReason = '';
+  if ('siding' in t) {
+    t.siding = null;
+    t.awaitVisit = 0;
+    t.awaitService = null;
+  } else {
+    delete t.stop;
+    t.dwellRemaining = 0;
+    if (t.stops === t.visit) t.completedVisits = t.visit;
+    else t.visit = t.completedVisits;
+  }
+}
+
+function recallSlot(
+  s: GameState,
+  trip: Extract<OperatingRun, { kind: 'slot' }>,
+) {
+  const { run, consistId } = trip;
+  const c = consistOf(s, consistId)!;
+  if (
+    s.vehicles[c.vehicleIds[0]].kind !== 'locomotive' &&
+    s.vehicles[c.vehicleIds.at(-1)!].kind === 'locomotive'
+  )
+    reverseConsist(s, c);
+  if (run.coachId && duty(s, 'turn', trip.service, consistId)) {
+    const coaches = consistOf(s, run.coachId);
+    if (coaches) {
+      c.vehicleIds.push(...coaches.vehicleIds);
+      s.consists = s.consists.filter((other) => other !== coaches);
     }
   }
+  delete run.coachId;
+  run.phase = 'scheduled';
+  c.movementMode = 'train';
+}
+
+function recallRuns(s: GameState) {
+  const recalled: string[] = [];
+  for (const trip of activeRuns(s)) {
+    if (trip.kind === 'manual') continue;
+    recalled.push(runLabel(s, trip));
+    if (trip.kind === 'slot') recallSlot(s, trip);
+    else if (trip.kind === 'dispatch') recallDispatch(trip);
+    else recallFreight(s);
+  }
+  return recalled;
 }
 
 function rejoinPw(s: GameState, c: Consist) {
   const holder = s.consists.find(
-    (x) => x.id !== c.id && x.vehicleIds.includes(FREIGHT_BAGGAGE),
+    (x) => x.id !== c.id && x.vehicleIds.includes(freightVanId(s)),
   );
   if (!holder) return;
-  if (holder.vehicleIds[0] === FREIGHT_BAGGAGE)
-    holder.head -= s.vehicles[FREIGHT_BAGGAGE].length + COUPLER_GAP;
-  holder.vehicleIds = holder.vehicleIds.filter((id) => id !== FREIGHT_BAGGAGE);
+  if (holder.vehicleIds[0] === freightVanId(s))
+    holder.head -= s.vehicles[freightVanId(s)].length + COUPLER_GAP;
+  holder.vehicleIds = holder.vehicleIds.filter((id) => id !== freightVanId(s));
   if (!holder.vehicleIds.length)
     s.consists = s.consists.filter((x) => x !== holder);
-  c.vehicleIds = [...c.vehicleIds, FREIGHT_BAGGAGE];
+  c.vehicleIds = [...c.vehicleIds, freightVanId(s)];
 }
 
-function recallFreight(s: GameState, recalled: string[]) {
+function recallFreight(s: GameState) {
   const f = s.freight;
   const c = f && consistOf(s, f.consistId);
-  if (!f || !c || c.offstage) return;
-  if (['waiting', 'complete'].includes(f.phase)) return;
-  recalled.push(freightWho(s));
+  if (!f || !c) return;
   rejoinPw(s, c);
   delete f.pwTurnPurpose;
-  sendOffstage(s, c, transferPortal(s));
+  sendOffstage(s, c, transferExit(s));
   f.waitReason = '';
   if (!INBOUND_FREIGHT.includes(f.phase)) return completeVisit(s, f, c);
   f.phase = 'scheduled';
@@ -85,23 +112,21 @@ function inspectorNotice(s: GameState, recalled: string[], own: string[]) {
     ? ` Zum Nachbarn zurückgenommen: ${recalled.join(', ')}.`
     : '';
   const returners = own.length
-    ? ` Eigene Rückkehrer vor Falkenried: ${own.join(', ')}.`
+    ? ` Eigene Rückkehrer vor ${localName(s)}: ${own.join(', ')}.`
     : '';
-  const facts = `Noträumung des Bahnhofs Falkenried angeordnet.${trains}${returners} Dafür wurden ${EMERGENCY_CLEARANCE_PRICE} M im Kassenbuch gebucht.`;
+  const facts = `Noträumung des Bahnhofs ${localName(s)} angeordnet.${trains}${returners} Dafür wurden ${EMERGENCY_CLEARANCE_PRICE} M im Kassenbuch gebucht.`;
   const call = {
     line: { id: 'fine' as const, vars: { facts, code: 'clearance' } },
     role: 'inspector' as const,
-    from: 'Albrecht von Hagen · Bahnaufsicht',
-    speaker: 'albrecht-von-hagen' as const,
+    ...staffCall(s, 'inspector'),
     targets: [],
   };
   radio(s, call, facts, 'warning');
 }
 
 export function emergencyClearance(s: GameState) {
-  const recalled: string[] = [];
-  recallRegular(s, recalled);
-  recallFreight(s, recalled);
+  const recalled = recallRuns(s);
+  finishTable(s);
   const returners = returnersOnLine(s);
   book(s, 'Strafen', -EMERGENCY_CLEARANCE_PRICE, 'Noträumung des Bahnhofs');
   inspectorNotice(

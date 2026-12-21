@@ -1,65 +1,32 @@
 import { ArrowLeft } from 'lucide-react';
-import falkenried from '../../rendering/assets/promotion/falkenried-station.webp';
-import westhafen from '../../rendering/assets/promotion/westhafen.webp';
-import kleinwalde from '../../rendering/assets/promotion/kleinwalde.webp';
+import { useState } from 'react';
+import fallback from '../../rendering/assets/promotion/bahnhof.webp';
 import { railwayCodes, railways } from '../../shared/railways';
-import type { Railway } from '../../shared/railways';
+import type { StationKey } from '../../shared/district';
+import { stationLevels, type LevelData } from '../../levels/catalog';
 import { RailwayEmblem } from '../common/RailwayEmblem';
 
-export type StationChoice =
-  'tutorial' | 'kleinwalde' | 'falkenried' | 'westhafen';
-
-type Station = {
-  id: Exclude<StationChoice, 'tutorial'>;
-  name: string;
-  description: string;
-  image: string;
-  region: Railway;
-  connections: string;
-  complexity: string;
-  actions: { id: StationChoice; label: string }[];
-};
-
-const stations: Station[] = [
-  {
-    id: 'kleinwalde',
-    name: 'Kleinwalde · Endbahnhof',
-    description:
-      'Setze die T 11 um und stelle die Güterwagen an den Ladeplätzen zu. Im Tutorial begleitet dich Albrecht von Hagen von der Einfahrt bis zur Abfahrt.',
-    image: kleinwalde,
-    region: 'preussen',
-    connections: 'Laderampe, Ladestraße, Holzplatz',
-    complexity: 'Niedrig',
-    actions: [
-      { id: 'tutorial', label: 'Tutorial starten' },
-      { id: 'kleinwalde', label: 'Freie Übung starten' },
-    ],
-  },
-  {
-    id: 'falkenried',
-    name: 'Falkenried · Rangierbahnhof',
-    description:
-      'Zwischen Westhafen und Lindenau treffen Reise- und Güterzüge aufeinander. Halte den Durchgang frei und verteile die Wagen auf die Anschlüsse.',
-    image: falkenried,
-    region: 'preussen',
-    connections: 'Sägewerk, Schotterwerk, Güterschuppen, Bahnbetriebswerk',
-    complexity: 'Hoch',
-    actions: [{ id: 'falkenried', label: 'Falkenried starten' }],
-  },
-  {
-    id: 'westhafen',
-    name: 'Westhafen · Hafenbahn',
-    description:
-      'Die T 11 setzt am Kopfbahnhof über U1 um. Halte die Durchgangsgleise frei und rangiere mit der T 16.1 am Kai. Ohne Speichern.',
-    image: westhafen,
-    region: 'preussen',
-    connections: 'Kohlenlager, Fischschuppen, Frachtkai',
-    complexity: 'Hoch',
-    actions: [{ id: 'westhafen', label: 'Westhafen starten' }],
-  },
-];
-
-function StationDetails({ station }: { station: Station }) {
+export type StationChoice = StationKey | { tutorial: StationKey };
+const previews = import.meta.glob<string>(
+  '../../rendering/assets/promotion/*.webp',
+  { eager: true, import: 'default', query: '?url' },
+);
+type Station = Pick<LevelData, 'id' | 'menu' | 'station'>;
+function StationPreview({ preview }: { preview?: string }) {
+  const [failed, setFailed] = useState(false);
+  const image =
+    preview && previews['../../rendering/assets/promotion/' + preview];
+  return (
+    <img
+      src={(!failed && image) || fallback}
+      onError={() => setFailed(true)}
+      alt=""
+      width="360"
+      height="200"
+    />
+  );
+}
+function StationDetails({ station }: { station: Station['menu'] }) {
   return (
     <dl className="station-facts">
       <div>
@@ -88,36 +55,54 @@ type PickerProps = {
   onBack: () => void;
 };
 
-function StationCard({
-  station,
-  onChoose,
-}: Pick<PickerProps, 'onChoose'> & { station: Station }) {
+function StationActions({ level, onChoose, focus }: CardProps) {
+  const { menu, id, station } = level;
+  return (
+    <div className="station-actions">
+      {menu.tutorial && (
+        <button
+          type="button"
+          className="primary"
+          autoFocus={focus}
+          onClick={() => onChoose({ tutorial: id })}
+        >
+          {menu.tutorial.label}
+        </button>
+      )}
+      <button
+        type="button"
+        className="secondary"
+        autoFocus={focus && !menu.tutorial}
+        onClick={() => onChoose(id)}
+      >
+        {menu.startLabel ?? station.name + ' starten'}
+      </button>
+    </div>
+  );
+}
+type CardProps = Pick<PickerProps, 'onChoose'> & {
+  level: Station;
+  focus: boolean;
+};
+function StationCard(props: CardProps) {
+  const { menu } = props.level;
   return (
     <article className="station-card">
-      <img src={station.image} alt="" width="360" height="200" />
+      <StationPreview key={menu.preview} preview={menu.preview} />
       <div className="station-card-body">
-        <h3>{station.name}</h3>
-        <p>{station.description}</p>
-        <StationDetails station={station} />
-        <div className="station-actions">
-          {station.actions.map(({ id, label }) => (
-            <button
-              key={id}
-              type="button"
-              className={id === 'tutorial' ? 'primary' : 'secondary'}
-              autoFocus={id === 'tutorial'}
-              onClick={() => onChoose(id)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <h3>{menu.title}</h3>
+        <p>{menu.description}</p>
+        <StationDetails station={menu} />
+        <StationActions {...props} />
       </div>
     </article>
   );
 }
 
 export function StationPicker({ onChoose, onBack }: PickerProps) {
+  const stations = [...stationLevels].sort(
+    (a, b) => a.menu.order - b.menu.order,
+  );
   return (
     <>
       <div className="station-picker-heading">
@@ -128,8 +113,13 @@ export function StationPicker({ onChoose, onBack }: PickerProps) {
         </button>
       </div>
       <div className="station-grid">
-        {stations.map((station) => (
-          <StationCard key={station.id} station={station} onChoose={onChoose} />
+        {stations.map((station, index) => (
+          <StationCard
+            key={station.id}
+            level={station}
+            focus={index === 0}
+            onChoose={onChoose}
+          />
         ))}
       </div>
     </>

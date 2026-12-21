@@ -18,6 +18,8 @@ it('disponiert die fünf Hafenladungen auf sechs passende Wagen', () => {
     ['f2', 'g4', 12],
     ['k2', 'g4', 30],
     ['l1', 'g4', 10],
+    ['k2', 'bw', 0],
+    ['k2', 'falkenried', 0],
   ]);
   expect(new Set(s.orders.map((o) => o.vehicleId)).size).toBe(6);
   expect(

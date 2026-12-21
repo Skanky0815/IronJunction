@@ -1,5 +1,5 @@
 import { UiGuide } from '../tutorial/UiGuide';
-import { timetableGuide } from '../tutorial/interface-guides';
+import { lessonPlan } from '../tutorial/steps';
 import { tutorialActive } from './scene';
 import type { MapControls } from '../../rendering/WorldView';
 import type { IndustryId } from '../../shared/types';
@@ -44,7 +44,8 @@ export function ServiceDialogs({ ctx }: { ctx: AppCtx }) {
       size="large"
       belowHeader
       overlay={
-        timetable && tutorialActive() && <UiGuide pages={timetableGuide} />
+        timetable &&
+        tutorialActive() && <UiGuide pages={lessonPlan(ctx.state).timetable} />
       }
       className={`service-dialog ${timetable ? 'timetable-dialog' : 'orders-dialog'}`}
       onClose={() => setServiceDialog(null)}

@@ -1,4 +1,12 @@
-import { expressPlatform } from './train-goals';
+import { regularRun, manualService, type OperatingRun } from './operating-runs';
+import { operation, runEnds, scheduledPlatform } from './run-intent';
+import { plannedMoves } from './station-moves';
+import { goodsGoal } from './scheduled-exchange';
+import { counterPlatform } from './counter-plan';
+import { movesAlong } from './station-routes';
+import { exitGoal } from './portals';
+import { consistLength } from './track';
+import { throughPlatform } from './train-goals';
 import { stationArrival, stationOf } from './station-arrival';
 import { PW_DETACHED_PHASES } from './freight-pw';
 import { passengerTrack } from './passenger-crossings';
@@ -9,7 +17,12 @@ import {
   freightInboundMoves,
   passengerMoves,
 } from './station-moves';
-import { throughIndex, throughMoves, type Move } from './through-routes';
+import {
+  haltsAtPlatform,
+  throughIndex,
+  throughMoves,
+  type Move,
+} from './through-routes';
 import { overtakeAwaited, overtaker } from './overtaking';
 
 export type Itinerary = {
@@ -131,8 +144,8 @@ function throughItinerary(
       s.network,
       service,
       t,
-      service === 'express'
-        ? expressPlatform(s, c)?.position.edgeId
+      haltsAtPlatform(s.network, service)
+        ? throughPlatform(s, c, service)?.position.edgeId
         : undefined,
     ),
     index: throughIndex[t.phase],
@@ -141,17 +154,71 @@ function throughItinerary(
   };
 }
 
-const THROUGH: ThroughServiceId[] = ['express', 'rapid', 'goods', 'special'];
+function counterItinerary(
+  s: GameState,
+  c: Consist,
+  edgeId: string,
+  exit: import('../shared/types').Portal,
+) {
+  const { direction, offset } = counterPlatform(s);
+  const head = consistLength(s, c) + offset;
 
+  const distance =
+    direction === 1 ? head : s.network.edges[edgeId].geometry.length - head;
+  const moves = movesAlong(s.network, { edgeId, direction, distance }, [
+    { stop: exitGoal(s.network, exit), stand: false },
+  ]);
+  return { moves, index: 0, current: standing(s, c) };
+}
+
+function scheduledItinerary(
+  s: GameState,
+  c: Consist,
+  t: Extract<OperatingRun, { kind: 'slot' | 'manual' }>,
+): Itinerary | null {
+  const { phase } = t;
+  if (
+    !['scheduled', 'inbound', 'arriving', 'boarding', 'departing'].includes(
+      phase,
+    )
+  )
+    return null;
+  const { entry, exit } = runEnds(s, t);
+  if (t.kind === 'slot' && t.run.counter)
+    return counterItinerary(s, c, t.run.track, exit);
+  const stop = stationGoal(s, c, t);
+  const moves = plannedMoves(s.network, entry, exit, [{ stop, stand: true }]);
+  const index =
+    phase === 'arriving'
+      ? 1
+      : ['boarding', 'departing'].includes(phase)
+        ? 2
+        : 0;
+  return { moves, index, current: standing(s, c) };
+}
+function stationGoal(
+  s: GameState,
+  c: Consist,
+  t: Extract<OperatingRun, { kind: 'slot' | 'manual' }>,
+) {
+  if (t.kind === 'manual')
+    return scheduledPlatform(s.network, {
+      track: t.guide.platform,
+      entry: t.guide.portal,
+    });
+  if (operation(s, t) !== 'exchange')
+    return scheduledPlatform(s.network, t.run);
+  const [edgeId, distance] = goodsGoal(s, t.run, c);
+  return { edgeId, distance };
+}
 function serviceItinerary(s: GameState, c: Consist): Itinerary | null {
-  if (c.id === s.passenger?.consistId || c.id === s.counterPassenger?.consistId)
-    return passengerItinerary(s, c);
   if (c.id === s.freight?.consistId) return freightItinerary(s, c);
-  for (const id of THROUGH) {
-    const t = s[id];
-    if (t && c.id === t.consistId) return throughItinerary(s, id, c);
-  }
-  return null;
+  const t = regularRun(s, c.id) ?? manualService(s);
+  if (!t || t.consistId !== c.id) return null;
+  if (t.kind !== 'dispatch') return scheduledItinerary(s, c, t);
+  return t.service === 'passenger'
+    ? passengerItinerary(s, c)
+    : throughItinerary(s, t.service, c);
 }
 
 export function itinerary(s: GameState, c: Consist): Itinerary | null {

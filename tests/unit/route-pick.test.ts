@@ -144,7 +144,7 @@ it('offers a separate deslagging step inside the pit', () => {
   } as const;
   expect(routeAction(s, 'c1', pick)?.title).toBe('Entschlacken');
   expect(routeCommands(s, 'c1', pick)).toEqual([
-    { type: 'driveToSlagPit', vehicleId: 'lok-01' },
+    { type: 'driveToSlagPit', vehicleId: 'lok-01', edgeId: 'smokebox' },
   ]);
 });
 

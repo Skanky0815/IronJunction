@@ -1,5 +1,5 @@
 import { platformTracks } from './train-goals';
-import type { Network } from '../shared/types';
+import type { Network, Portal } from '../shared/types';
 import { exitGoal, travelOf } from './portals';
 import { serviceEntry, serviceExit } from './service-portals';
 import { movesAlong, portalStart } from './station-routes';
@@ -26,12 +26,12 @@ export function passengerMoves(
   direction: Direction,
   edgeId = platformTracks(network, direction === 'westbound' ? -1 : 1)[0],
 ) {
-  return cachedMoves(network, `passenger:${edgeId}:${direction}`, () => {
-    const travel = travelOf(direction);
-    const entry = serviceEntry(network, 'passenger', travel),
-      exit = serviceExit(network, 'passenger', travel);
-    return movesAlong(network, portalStart(entry), [
-      { stop: stops.homeStop(network, entry), stand: true },
+  const travel = travelOf(direction);
+  return plannedMoves(
+    network,
+    serviceEntry(network, 'passenger', travel),
+    serviceExit(network, 'passenger', travel),
+    [
       {
         stop: stops.platformStop(
           network,
@@ -40,9 +40,23 @@ export function passengerMoves(
         ),
         stand: true,
       },
+    ],
+  );
+}
+export function plannedMoves(
+  network: Network,
+  entry: Portal,
+  exit: Portal,
+  middle: import('./station-routes').Leg[],
+) {
+  const key = JSON.stringify([entry.id, exit.id, middle]);
+  return cachedMoves(network, key, () =>
+    movesAlong(network, portalStart(entry), [
+      { stop: stops.homeStop(network, entry), stand: true },
+      ...middle,
       { stop: exitGoal(network, exit), stand: false },
-    ]);
-  });
+    ]),
+  );
 }
 
 export {

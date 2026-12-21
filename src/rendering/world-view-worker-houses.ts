@@ -1,7 +1,8 @@
+import { streetPaths } from './worker-house-sites';
 import { withDetail } from './modular/shape-detail';
 import { addStreetLamps } from './world-view-lamps';
 import { townModelsEnabled } from './town-house-profile';
-import { URBAN_LAMPS } from './town-house-urban-blocks';
+import { urbanLamps } from './town-house-urban-blocks';
 import { drawSettlementTownHouses } from './world-view-town-settlement';
 import { townSettlementHouse } from './town-house-settlement';
 import type { WorldContext } from './world-view-types';
@@ -11,17 +12,14 @@ import type { PlacedPart } from './modular/assembly';
 import type { Camera } from './world-view-camera';
 import { HEIGHT_SLANT, placeAssembly, point } from './modular/assembly';
 import { placedWorkerHouseParts } from './worker-house-model';
-import { WORKER_HOUSE_SITES } from './worker-house-sites';
-import {
-  SETTLEMENT_FURNITURE,
-  SETTLEMENT_HOUSES,
-  SETTLEMENT_LAMPS,
-} from './settlement-layout';
+import { settlementFurniture, settlementHouses } from './settlement-layout';
+import type { Settlement } from '../levels/scenery';
+import { scenePlan } from './scene-mode';
 import { telegraphLines, telegraphParts } from './telegraph-line';
 import type { Container } from './scene';
 import { SIGN_BIAS, createLettering, wallSpec } from './lettering/lettering';
 import { villageSigns } from './village-signs';
-import { GOODS_SHED_SITE, GOODS_SHED_STOCK_ID } from './village-goods-shed';
+import { GOODS_SHED_STOCK_ID } from './village-goods-shed';
 import type { VillageSign } from './village-signs';
 import type { SettlementHouse } from './settlement-layout';
 import type { WorkerHouseVariant } from './worker-house-layout';
@@ -78,19 +76,22 @@ function addSigns(
 }
 
 export function* drawWorldWorkerHouses(ctx: WorldContext) {
+  const plan = scenePlan(ctx.network)?.settlement;
+  if (!plan) return;
+  const houses = settlementHouses(plan);
   const materials = { ...ctx.artwork.coal, ...ctx.artwork.platform };
-  for (const site of WORKER_HOUSE_SITES) {
+  for (const site of plan.workers) {
     addHouse(ctx, materials, site, streetPaths(site));
     yield;
   }
-  for (const site of SETTLEMENT_HOUSES.filter(
-    (site) => !townSettlementHouse(site),
+  for (const site of houses.filter(
+    (site) => !plan.urban || !townSettlementHouse(site, plan.urban),
   )) {
     addHouse(ctx, materials, site, frontPaths(site));
     yield;
   }
-  yield* drawSettlementTownHouses(ctx);
-  for (const site of SETTLEMENT_FURNITURE) {
+  if (plan.urban) yield* drawSettlementTownHouses(ctx, plan, plan.urban);
+  for (const site of settlementFurniture(plan)) {
     addHouse(
       ctx,
       materials,
@@ -99,13 +100,13 @@ export function* drawWorldWorkerHouses(ctx: WorldContext) {
     );
     yield;
   }
-  addLamps(ctx, materials);
+  addLamps(ctx, materials, plan);
   ctx.element.dataset.workerHouseBuildings = String(
-    WORKER_HOUSE_SITES.length + SETTLEMENT_HOUSES.length,
+    plan.workers.length + houses.length,
   );
 }
 
-const NO_PATHS: PlacedPart = {
+export const NO_PATHS: PlacedPart = {
   id: 'house:no-paths',
   origin: point(),
   position: point(),
@@ -113,10 +114,14 @@ const NO_PATHS: PlacedPart = {
   shapes: [],
 };
 
-function addLamps(ctx: WorldContext, materials: HouseMaterials) {
+function addLamps(
+  ctx: WorldContext,
+  materials: HouseMaterials,
+  plan: Settlement,
+) {
   addStreetLamps(ctx, materials, [
-    ...SETTLEMENT_LAMPS,
-    ...(townModelsEnabled() ? URBAN_LAMPS : []),
+    ...plan.lamps,
+    ...(plan.urban && townModelsEnabled() ? urbanLamps(plan.urban) : []),
   ]);
 }
 
@@ -145,35 +150,16 @@ function frontPaths(
   };
 }
 
-function streetPaths(site: (typeof WORKER_HOUSE_SITES)[number]): PlacedPart {
-  return {
-    id: 'house:street-paths',
-    origin: point(),
-    position: point(),
-    angle: 0,
-    shapes: site.paths.map((x) => ({
-      ...box(
-        x - 0.6,
-        site.gate,
-        0.008,
-        1.2,
-        225 - site.y - site.gate,
-        0.012,
-        0xb4a581,
-        'platformGravel',
-      ),
-      underlay: true,
-    })),
-  };
-}
-
-export function focusWorkerHouses(camera: Camera) {
-  if (new URLSearchParams(location.search).get('ansicht') === 'bahnhofsplatz')
-    camera.focus({ x: 569, y: 280 }, 6);
-  if (new URLSearchParams(location.search).get('ansicht') === 'stadt')
-    camera.focus({ x: 569, y: 210 }, 3.2);
-  if (new URLSearchParams(location.search).get('ansicht') === 'bahnarbeiter')
-    camera.focus({ x: 568, y: 210 }, 8);
+export function focusWorkerHouses(
+  camera: Camera,
+  network: WorldContext['network'],
+) {
+  const plan = scenePlan(network, true)?.settlement;
+  const key = new URLSearchParams(location.search).get('ansicht');
+  const views = plan?.views;
+  if (!key || !views || !Object.hasOwn(views, key)) return;
+  const view = views[key];
+  camera.focus({ x: view.x, y: view.y }, view.zoom);
 }
 
 export function* drawTelegraphLines(ctx: WorldContext) {
@@ -195,14 +181,16 @@ export function* drawTelegraphLines(ctx: WorldContext) {
   );
 }
 
-export function drawGoodsShed(ctx: WorldContext) {
+export function drawGoodsShed(
+  ctx: WorldContext,
+  site: import('./object-placement').BuildingSite,
+) {
   const materials = { ...ctx.artwork.coal, ...ctx.artwork.platform };
   addHouse(
     ctx,
     materials,
-    { variant: 'goods-shed', ...GOODS_SHED_SITE },
+    { variant: 'goods-shed', ...site },
     NO_PATHS,
     (p) => p.id !== GOODS_SHED_STOCK_ID,
   );
-  ctx.element.dataset.goodsShedBuilding = 'complete';
 }

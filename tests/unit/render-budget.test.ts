@@ -15,12 +15,12 @@ import { assemblyFaces } from '../../src/rendering/modular/mesh';
 import { placeAssembly } from '../../src/rendering/modular/assembly';
 import type { PlacedPart } from '../../src/rendering/modular/assembly';
 import { placedWorkerHouseParts } from '../../src/rendering/worker-house-model';
-import { WORKER_HOUSE_SITES } from '../../src/rendering/worker-house-sites';
+import { WORKER_HOUSE_SITES } from '../../src/levels/falkenried/worker-sites';
 import {
   SETTLEMENT_FURNITURE,
   SETTLEMENT_HOUSES,
   SETTLEMENT_TREES,
-} from '../../src/rendering/settlement-layout';
+} from '../helpers/falkenried-settlement';
 import { cameraBounds } from '../../src/rendering/camera-bounds';
 import { CANOPY } from '../../src/rendering/three/tree-cards';
 import { vegetationExclusions } from '../../src/rendering/vegetation-exclusions';

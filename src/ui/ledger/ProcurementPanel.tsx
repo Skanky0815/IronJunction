@@ -1,3 +1,4 @@
+import { deliveryRoute } from '../../simulation/delivery-route';
 import { railways } from '../../shared/railways';
 import type { Command, GameState, Purchase } from '../../shared/types';
 import { pickupReason, purchaseStatus } from '../../simulation/purchase-pickup';
@@ -29,7 +30,9 @@ function PurchaseRow({
             command({ type: 'purchasePickup', purchaseId: purchase.id, pickup })
           }
         >
-          {pickup ? 'Selbst in Lindenau abholen' : 'Doch liefern lassen'}
+          {pickup
+            ? `Selbst in ${deliveryRoute(state)!.name} abholen`
+            : 'Doch liefern lassen'}
         </button>
       )}
     </li>
@@ -49,11 +52,12 @@ function Pending(props: Props) {
           <PurchaseRow key={p.id} purchase={p} {...props} />
         ))}
       </ul>
-      {!props.state.westhafenRuns &&
+      {deliveryRoute(props.state)?.pickup &&
         pendingPurchases(props.state).length > 0 &&
         !props.state.freight?.enabled && (
           <p className="subtle">
-            Die Übergabe forderst du unter Strecke → Lindenau an.
+            Die Übergabe forderst du unter Strecke →{' '}
+            {deliveryRoute(props.state)?.name} an.
           </p>
         )}
     </section>
@@ -61,16 +65,19 @@ function Pending(props: Props) {
 }
 
 export function ProcurementPanel(props: Props) {
+  const route = deliveryRoute(props.state);
+  if (!route?.active) return null;
   return (
     <div className="procurement">
       <p className="subtle">
-        {props.state.westhafenRuns ? (
-          'Gekaufte Fahrzeuge werden sofort bezahlt. Der nächste Dg aus Falkenried mit ausreichend Platz stellt sie auf G5 ab. Halte das Gleis frei.'
+        {route.run ? (
+          `Gekaufte Fahrzeuge werden sofort bezahlt. Der nächste Dg aus ${route.name} mit ausreichend Platz stellt sie auf ${route.track} ab. Halte das Gleis frei.`
         ) : (
           <>
             Gekaufte Fahrzeuge werden sofort bezahlt und kommen mit der nächsten
-            Übergabe aus Lindenau auf Gleis 4. Wer selbst abholt, findet das
-            Fahrzeug in Lindenau bei der Rückfahrt der eigenen Übergabe.
+            Übergabe aus {route.name} auf ein freies Übergabegleis. Wer selbst
+            abholt, findet das Fahrzeug in {route.name} bei der Rückfahrt der
+            eigenen Übergabe.
           </>
         )}
       </p>

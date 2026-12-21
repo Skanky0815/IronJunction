@@ -1,7 +1,12 @@
-import { throughWagonIds } from '../simulation/through-fleet';
+import { THROUGH_SERVICES } from '../simulation/train-services';
+import { permittedRoute } from './save-economy';
+import { throughPlan, throughWagonIds } from '../simulation/through-fleet';
 import type { CargoOrder, GameState, Vehicle } from '../shared/types';
 import { cargoReason } from '../simulation/cargo';
-import { INDUSTRIES, industry } from '../simulation/industries';
+import { industry, industrySite } from '../simulation/industries';
+import { localDelivery } from '../simulation/level-freight';
+import { duty } from '../simulation/level-services';
+import type { SaveContext } from './save-shape';
 import {
   existingOrderLimit,
   localSite,
@@ -10,9 +15,9 @@ import {
 } from '../simulation/economy-wagons';
 
 const PHASES = ['pending', 'working', 'ready', 'collected'];
-const known = (id: string) => INDUSTRIES.some((i) => i.id === id);
 
 function invalidAssignment(
+  s: GameState,
   v: Vehicle | undefined,
   o: CargoOrder,
   ordered: Set<string>,
@@ -24,22 +29,27 @@ function invalidAssignment(
     v.orderId !== o.id ||
     !PHASES.includes(o.phase) ||
     (o.stockWaitReported !== undefined && o.stockWaitReported !== true) ||
-    !known(o.from) ||
-    !known(o.to) ||
-    industry(o.from).external === industry(o.to).external
+    !permittedRoute(s, o) ||
+    (industry(o.from, s).external === industry(o.to, s).external &&
+      !localDelivery(s, o.to))
   );
 }
 
-function tamperedOrder(v: Vehicle, o: CargoOrder) {
-  const limit = existingOrderLimit(v, o);
+function tamperedOrder(s: GameState, v: Vehicle, o: CargoOrder) {
+  const limit = existingOrderLimit(v, o, s);
+  const unload = localDelivery(s, o.to) && o.operation === 'unload';
   return (
     !limit ||
-    o.site !== localSite(o.from, o.to, o.commodity) ||
-    o.operation !== (industry(o.from).external ? 'unload' : 'load') ||
+    o.site !==
+      (unload
+        ? industrySite(o.to, o.commodity, s)
+        : localSite(o.from, o.to, o.commodity, s)) ||
+    o.operation !==
+      (unload || industry(o.from, s).external ? 'unload' : 'load') ||
     !(o.amount > 0) ||
     o.amount > limit + 1e-9 ||
     o.amount > v.capacity ||
-    o.duration !== orderDuration(v.model, o) ||
+    o.duration !== orderDuration(v.model, o, s) ||
     o.remaining < 0 ||
     o.remaining > o.duration
   );
@@ -117,25 +127,37 @@ function validateWork(s: GameState, v: Vehicle, o: CargoOrder) {
 
 function validateOrder(s: GameState, o: CargoOrder, ordered: Set<string>) {
   const v = s.vehicles[o.vehicleId];
-  if (invalidAssignment(v, o, ordered)) throw Error('Ungültiger Wagenauftrag.');
+  if (invalidAssignment(s, v, o, ordered))
+    throw Error('Ungültiger Wagenauftrag.');
   ordered.add(v.id);
-  if (tamperedOrder(v, o)) throw Error('Manipulierter Wagenauftrag.');
+  if (tamperedOrder(s, v, o)) throw Error('Manipulierter Wagenauftrag.');
   validateProgress(o);
   validateParked(s, o);
   validateLoad(v, o);
-  if (v.destination !== orderDestination(o))
+  if (v.destination !== orderDestination(o, s))
     throw Error('Wagenziel widerspricht Auftrag.');
   validateTransportLink(s, o);
   validateWork(s, v, o);
 }
 
 function validateFreeWagons(
-  s: GameState,
+  { s, base }: SaveContext,
   ordered: Set<string>,
   through: string[],
 ) {
   for (const v of Object.values(s.vehicles)) {
     if (v.kind !== 'wagon' || ordered.has(v.id) || through.includes(v.id))
+      continue;
+    const original = base.vehicles[v.id];
+    if (
+      original &&
+      duty(base, 'exchange')?.yard.wagons.includes(v.id) &&
+      v.orderId === null &&
+      original.orderId === null &&
+      v.load === original.load &&
+      v.cargo === original.cargo &&
+      v.destination === original.destination
+    )
       continue;
     if (
       v.orderId !== null ||
@@ -147,13 +169,29 @@ function validateFreeWagons(
   }
 }
 
-export function validateOrders(s: GameState) {
+export function validateOrders(ctx: SaveContext) {
+  const { s, base } = ctx;
   const ordered = new Set<string>();
-  const through = (['goods', 'special'] as const).flatMap((id) =>
-    s[id] ? throughWagonIds(id) : [],
+  const through = THROUGH_SERVICES.flatMap((id) =>
+    s[id] ? throughWagonIds(throughPlan(base, id)) : [],
   );
+  for (const run of base.scheduledRuns ?? []) {
+    const yard = duty(base, 'exchange', run.service)?.yard;
+    const train = base.consists.find((c) => c.id === run.consistId)!;
+    for (const id of train.vehicleIds) {
+      if (yard?.wagons.includes(id)) continue;
+      const v = s.vehicles[id],
+        ref = base.vehicles[id];
+      if (
+        v.kind === 'wagon' &&
+        (v.load !== ref.load || v.cargo !== ref.cargo || v.orderId !== null)
+      )
+        throw Error('Ungültige Zugladung.');
+      through.push(id);
+    }
+  }
   for (const o of s.orders) validateOrder(s, o, ordered);
   if (through.some((id) => ordered.has(id)))
     throw Error('Ungültiger Wagenauftrag.');
-  validateFreeWagons(s, ordered, through);
+  validateFreeWagons(ctx, ordered, through);
 }

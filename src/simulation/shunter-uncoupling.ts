@@ -1,4 +1,5 @@
 import { cabStairStand } from '../shared/wagon-stairs';
+import { staffCall } from './level-voices';
 import { baggageStep } from '../shared/baggage-steps';
 import type { Consist, GameState, Vehicle, Uncoupling } from '../shared/types';
 import { locoSlot, SHUNTER_PLATFORMS } from '../shared/shunter-platforms';
@@ -183,9 +184,8 @@ function confirm(s: GameState, c: Consist, u: Uncoupling) {
     s,
     {
       role: 'driver',
-      from: 'Fritz Mertens · Rangierer',
+      ...staffCall(s, 'shunter'),
       targets: [{ kind: 'vehicle', id: u.wagonId }],
-      speaker: 'fritz-mertens',
       notice: true,
     },
     `${joined ? 'Wagen angekuppelt' : 'Wagen abgestellt'}. Fritz ist wieder auf der Bühne.`,

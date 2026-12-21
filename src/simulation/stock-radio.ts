@@ -21,7 +21,7 @@ export function quarryWaiting(s: GameState, o: CargoOrder) {
         !c.journey &&
         c.target === null &&
         c.speed === 0 &&
-        underQuarry(s, o.vehicleId)
+        underQuarry(s, o.vehicleId, o.site)
       );
     return q.phase === 'open' || q.phase === 'load';
   });
@@ -46,7 +46,7 @@ export function checkStockWait(
   const id = o.operation === 'load' ? 'stock-empty' : 'stock-full';
   radio(
     s,
-    cargoCall(o, { id, vars: { goods: o.commodity } }),
+    cargoCall(s, o, { id, vars: { goods: o.commodity } }),
     reason,
     'warning',
   );
@@ -61,7 +61,7 @@ export function resumeStockWork(
     if (sameStock(o, other)) delete other.stockWaitReported;
   if (freshUnload) return;
   const action = o.operation === 'load' ? 'Beladen' : 'Entladen';
-  const call = cargoCall(o, {
+  const call = cargoCall(s, o, {
     id: 'stock-resumed',
     vars: { action, goods: o.commodity },
   });

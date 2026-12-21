@@ -1,3 +1,5 @@
+import { requireNeighbourPortal } from '../../simulation/neighbour-connection';
+import { lineLength } from '../../simulation/line-run';
 import type { Consist, GameState } from '../../shared/types';
 import { lineForecast } from '../../simulation/line-forecast';
 import { EMPTY_RUN_FINE, runSupplies } from '../../simulation/line-supplies';
@@ -12,7 +14,7 @@ const de = (n: number, digits = 1) =>
 type Props = {
   state: GameState;
   consist: Consist;
-  portalId: string;
+  neighbourId: string;
   inbound: boolean;
   brakemen?: string[];
 };
@@ -40,8 +42,14 @@ function supplyText(p: Props, meters: number) {
 }
 
 export function LineForecast(p: Props) {
-  const f = lineForecast(p.state, p.consist, p.portalId, p.inbound, p.brakemen);
-  const supply = f.supplies && supplyText(p, f.meters * (p.inbound ? 1 : 2));
+  const { network } = p.state;
+  const entry = requireNeighbourPortal(network, p.neighbourId, 'inbound');
+  const portal = p.inbound
+    ? entry
+    : requireNeighbourPortal(network, p.neighbourId, 'outbound');
+  const f = lineForecast(p.state, p.consist, portal.id, p.inbound, p.brakemen);
+  const meters = f.meters + (p.inbound ? 0 : lineLength(network, entry.id));
+  const supply = f.supplies && supplyText(p, meters);
   return (
     <div className="line-forecast" aria-label="Außenstrecke">
       <p>{legText(p, f)}</p>

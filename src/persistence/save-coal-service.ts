@@ -1,11 +1,12 @@
 import type { Consist, GameState } from '../shared/types';
 import {
+  availableCoal,
   coalDeliveredAt,
   HUNT_KG,
   HUNT_SECONDS,
 } from '../simulation/coal-service';
 import { supplyCapacity } from '../simulation/locomotive-classes';
-import { stock } from '../simulation/economy-state';
+import { connectedCoalCrane } from '../simulation/coal-sites';
 import { shape } from './save-shape';
 
 export function validateCoalService(s: GameState, c: Consist) {
@@ -19,6 +20,7 @@ export function validateCoalService(s: GameState, c: Consist) {
   if (!coal || !shape(coal, { amount: 0, delivered: 0, duration: 0 }))
     throw Error('Kohledienst ohne Mengenplanung.');
   const v = s.vehicles[c.vehicleIds[0]];
+  const site = connectedCoalCrane(s, v.id);
   const expected = coalDeliveredAt(coal, coal.duration - service.remaining);
   if (
     coal.amount <= 0 ||
@@ -28,7 +30,8 @@ export function validateCoalService(s: GameState, c: Consist) {
     coal.delivered > coal.amount + 1e-6 ||
     coal.delivered > v.fuel + 1e-6 ||
     Math.abs(coal.delivered - expected) > 1e-5 ||
-    coal.amount - coal.delivered > stock(s, 'bw', 'Kohle') * 1000 + 1e-5
+    !site ||
+    coal.amount - coal.delivered > availableCoal(s, site, c.id) + 1e-5
   )
     throw Error('Ungültiger Kohledienst oder Bansenvorrat.');
 }

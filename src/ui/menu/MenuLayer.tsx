@@ -1,3 +1,5 @@
+import { stateLevel } from '../../levels/catalog';
+import { localName } from '../../simulation/level-services';
 import { useEffect } from 'react';
 import type { AppCtx } from '../app/derive';
 import { LoadingScreen } from './LoadingScreen';
@@ -27,13 +29,19 @@ export function MenuLayer({ ctx }: { ctx: AppCtx }) {
   const { menu, panels } = ctx.ui;
   useMapArrival(ctx);
   useInitialMark(ctx);
+  const voices = stateLevel(ctx.state)?.voices;
   const welcome = menu.welcome && panels.mapReady && !menu.loading;
   return (
     <>
       {menu.menu && <MainMenu ctx={ctx} />}
       {menu.loading && <LoadingScreen status={menu.loading} />}
-      {welcome && !menu.menu && (
-        <WelcomeDialog onClose={() => menu.setWelcome(false)} />
+      {welcome && voices && !menu.menu && (
+        <WelcomeDialog
+          station={localName(ctx.state)}
+          speaker={voices.inspector}
+          text={voices.welcome}
+          onClose={() => menu.setWelcome(false)}
+        />
       )}
     </>
   );

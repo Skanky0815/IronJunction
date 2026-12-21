@@ -1,4 +1,3 @@
-import { SMOKEBOX_TRACK } from './service-spans';
 import { inDepot } from './service';
 import { overSlagPit } from './slag-pit';
 import { refreshDispatch } from './shunting-dispatch';
@@ -128,14 +127,18 @@ function begin(s: GameState, c: Consist, step: ShuntStep, loco: string) {
   if (
     step.kind === 'smokebox' &&
     !s.vehicles[loco].smokeboxKg &&
-    inDepot(s, c, SMOKEBOX_TRACK)
+    inDepot(s, c, step.craneId)
   )
     return null;
-  if (step.kind === 'deslag' && !s.vehicles[loco].slagKg && overSlagPit(s, c))
+  if (
+    step.kind === 'deslag' &&
+    !s.vehicles[loco].slagKg &&
+    overSlagPit(s, c, step.craneId)
+  )
     return null;
   if (serviceStep(step))
     return shunt(s, c) ?? attempt(s, serviceCommand(step, loco));
-  if (cargoStep(step) && zoneCargoSite(step.site))
+  if (cargoStep(step) && zoneCargoSite(step.site, s))
     return shunt(s, c) ?? beginZoneCargo(s, c, step);
   if (cargoStep(step))
     return (
@@ -201,8 +204,8 @@ function detached(c: Consist, wagonIds: string[]): Check {
 }
 
 function check(s: GameState, c: Consist, step: ShuntStep): Check {
-  if (serviceStep(step)) return serviceProgress(s, c, moving(c));
-  if (cargoStep(step) && zoneCargoSite(step.site))
+  if (serviceStep(step)) return serviceProgress(s, c, moving(c), step);
+  if (cargoStep(step) && zoneCargoSite(step.site, s))
     return checkZoneCargo(s, c, step, () => parkZoneWagons(s, c, step));
   if (cargoStep(step)) return checkShuntingCargo(s, c, step);
   if (step.kind === 'drive' && !moving(c) && !atDriveGoal(s, c, step))

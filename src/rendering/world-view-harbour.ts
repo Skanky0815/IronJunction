@@ -1,5 +1,7 @@
+import { networkLevel } from '../levels/catalog';
+import { scenePlan, sceneryEnabled } from './scene-mode';
 import type { WorldContext } from './world-view-types';
-import { westhafenScenery } from './westhafen-sites';
+
 import { mountCranes } from './westhafen-cranes';
 import { createQuay } from './harbour-drawing';
 import { groundLevelParts } from './ground-level-model';
@@ -10,7 +12,12 @@ import { gpuLift } from './gpu/gpu-routing';
 import { groundLevel } from '../simulation/track-height';
 
 export function drawGroundLevels(ctx: WorldContext) {
-  const parts = groundLevelParts(ctx.network, westhafenScenery());
+  const parts = groundLevelParts(
+    ctx.network,
+    sceneryEnabled()
+      ? networkLevel(ctx.network)?.map.terrain.terrace
+      : undefined,
+  );
   if (!parts.length) return;
   const layer = new ModelLayer();
   const materials = { ...ctx.artwork.coal, ...ctx.artwork.platform };
@@ -33,11 +40,16 @@ export function drawHarbour(ctx: WorldContext) {
   if (!quay) return;
   const materials = { ...ctx.artwork.coal, ...ctx.artwork.platform };
   const level = groundLevel(ctx.network, quay.start);
-  const animate = westhafenScenery();
+  const animate = scenePlan(ctx.network)?.quayCranes?.(quay);
+  const basin = sceneryEnabled()
+    ? networkLevel(ctx.network)?.map.terrain.basin
+    : undefined;
   const harbour = gpuLift(level, () =>
-    createQuay(animate ? { ...quay, cranes: [] } : quay, materials, animate),
+    createQuay(animate ? { ...quay, cranes: [] } : quay, materials, basin),
   );
-  const count = animate ? mountCranes(ctx, quay, harbour) : quay.cranes.length;
+  const count = animate
+    ? mountCranes(ctx, quay, harbour, animate)
+    : quay.cranes.length;
   ctx.layers.world.addChildAt(
     harbour,
     ctx.layers.world.getChildIndex(ctx.layers.rails) + 1,

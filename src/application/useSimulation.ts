@@ -1,7 +1,13 @@
-import type { StationKey } from '../shared/district';
 import { useEffect, useRef, useState } from 'react';
 import { checkpoint, restoreWorker } from './worker-restore';
-import { requestedTestLevel, tutorialActive } from '../test-levels/requested';
+import {
+  fixedTimetableRequested,
+  requestedLevel,
+  stationUrl,
+  requestedStation,
+  developmentLevel,
+  tutorialActive,
+} from '../test-levels/requested';
 import type {
   Command,
   GameState,
@@ -19,23 +25,19 @@ function startWorker(
   w.onmessage = (e: MessageEvent<WorkerResponse>) => {
     if (e.data.type !== 'snapshot') return onError(e.data.message);
     if ((e.data.requestId ?? 0) < 0) return;
-    const key = e.data.state.district?.station;
-    if (key && (requestedTestLevel() ?? 'falkenried') !== key) stationUrl(key);
+    const key = e.data.state.levelId;
+    if (
+      key &&
+      e.data.requestId &&
+      (requestedLevel() !== key || tutorialActive() || developmentLevel())
+    )
+      history.replaceState(null, '', stationUrl(key, 'netz'));
     onState(e.data.state);
     w.postMessage({ type: 'ack' } satisfies WorkerRequest);
   };
   w.onerror = () =>
     onError('Simulation konnte nicht gestartet werden. Bitte Seite neu laden.');
   return w;
-}
-function stationUrl(key: StationKey) {
-  const url = new URL(location.href);
-  url.searchParams.delete('menue');
-  if (key === 'falkenried') {
-    url.searchParams.delete('station');
-    url.searchParams.set('menue', 'netz');
-  } else url.searchParams.set('station', key);
-  history.replaceState(null, '', url);
 }
 export function useSimulation() {
   const [state, setState] = useState<GameState | null>(null),
@@ -44,16 +46,14 @@ export function useSimulation() {
   useEffect(() => {
     const w = startWorker(setState, setError);
     worker.current = w;
-    const fixedTimetable =
-      new URLSearchParams(window.location.search).get('fahrplan') !== 'aus';
-    const level = requestedTestLevel() ?? undefined;
     w.postMessage({
       type: 'start',
-      fixedTimetable,
-      level,
+      fixedTimetable: fixedTimetableRequested(),
+      level: requestedLevel(),
       tutorial: tutorialActive(),
     } satisfies WorkerRequest);
-    if (!level) loadPreview(w, () => worker.current === w, setError);
+    if (!requestedStation() && !developmentLevel())
+      loadPreview(w, () => worker.current === w, setError);
     return () => {
       w.terminate();
       worker.current = null;

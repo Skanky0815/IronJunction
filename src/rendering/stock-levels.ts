@@ -1,7 +1,7 @@
 import type { Commodity, IndustryId } from '../shared/economy-types';
 import type { GameState } from '../shared/types';
-import { storeState } from '../simulation/economy-state';
-import { industry } from '../simulation/industries';
+import { stateLevel } from '../levels/catalog';
+import type { StockSource, StockDisplay } from '../levels/stock-displays';
 
 export const STOCK_STEPS = 4;
 
@@ -11,20 +11,67 @@ export function stockLevel(amount: number, capacity: number) {
   return Math.min(STOCK_STEPS, Math.max(1, Math.round(share * STOCK_STEPS)));
 }
 
+function totals(s: GameState, { site, goods }: StockSource) {
+  const config = stateLevel(s)?.sites.find((i) => i.id === site);
+  const state = s.economy.industries.find((i) => i.id === site);
+  let amount = 0,
+    capacity = 0;
+  if (config && state)
+    for (const store of config.stores) {
+      if (!goods.includes(store.commodity)) continue;
+      capacity += store.capacity;
+      amount +=
+        state.stores.find((item) => item.commodity === store.commodity)
+          ?.amount ?? 0;
+    }
+  return { amount, capacity };
+}
+
+export function sourceLevel(s: GameState, source: StockSource) {
+  const { amount, capacity } = totals(s, source);
+  return stockLevel(amount, capacity);
+}
+
 export function storeLevel(
   s: GameState,
-  id: IndustryId,
-  ...commodities: Commodity[]
+  site: IndustryId,
+  ...goods: Commodity[]
 ) {
-  const configs = industry(id).stores.filter((x) =>
-    commodities.includes(x.commodity),
+  return sourceLevel(s, { site, goods });
+}
+
+export function displayLevels(s: GameState, display: StockDisplay) {
+  return display.sources.map((source) => sourceLevel(s, source));
+}
+
+function modelDisplay(
+  s: GameState,
+  model: StockDisplay['model'],
+  building?: string,
+) {
+  const matches = stateLevel(s)?.stockDisplays.filter(
+    (d) =>
+      d.model === model && (building === undefined || building === d.building),
   );
-  const amount = configs.reduce(
-    (sum, x) => sum + (storeState(s, id, x.commodity)?.amount ?? 0),
-    0,
-  );
-  const capacity = configs.reduce((sum, x) => sum + x.capacity, 0);
-  return stockLevel(amount, capacity);
+  return matches?.length === 1 ? matches[0] : undefined;
+}
+export function modelLevels(
+  s: GameState,
+  model: StockDisplay['model'],
+  building?: string,
+) {
+  const display = modelDisplay(s, model, building);
+  return display ? displayLevels(s, display) : [];
+}
+export function modelShare(
+  s: GameState,
+  model: StockDisplay['model'],
+  building?: string,
+) {
+  const source = modelDisplay(s, model, building)?.sources[0];
+  if (!source) return 0;
+  const { amount, capacity } = totals(s, source);
+  return capacity > 0 ? Math.min(1, Math.max(0, amount / capacity)) : 0;
 }
 
 export const shownShare = <T>(items: T[], step: number) =>

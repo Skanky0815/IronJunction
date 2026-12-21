@@ -4,21 +4,20 @@ import { interlockingNameplatePoint } from './interlocking-building-placement';
 import { updateVegetationVisibility } from './vegetation-visibility';
 import {
   MAX_SCALE,
-  cameraBounds,
+  centeredScale,
   clampToElement,
   elementMinimumScale,
-  minimumScale,
-  overviewScale,
+  stationFrame,
 } from './camera-bounds';
 import { trackNameplates, trackPlateRows } from './track-nameplates';
 import type { CameraView, WorldContext } from './world-view-types';
 import {
   centerOn,
-  toScreen,
+  toWorld,
   toScreenAt,
   visibleWorld,
 } from './camera-transform';
-import { RAIL_LEVEL } from './track-style';
+import { drawTrackAreas } from './world-view-track-areas';
 import { placeEquipmentPlates } from './equipment-nameplates';
 import { orientNumberPlates } from './world-view-trains';
 import { groundSquash, viewAngle, viewElevation } from './modular/assembly';
@@ -35,7 +34,7 @@ export type Camera = {
   apply: () => void;
   fit: () => void;
   zoom: (factor: number, x?: number, y?: number) => void;
-  focus: (point: Point, scale?: number) => void;
+  focus: (point: Point, scale?: number, center?: boolean) => void;
   pan: (dx: number, dy: number) => void;
   rotate: (step: number) => void;
   spin: (angle: number) => void;
@@ -69,15 +68,22 @@ function createFollow(ctx: WorldContext): Follow {
   return follow;
 }
 
-function focusOn(ctx: WorldContext, view: CameraView, point: Point, scale = 6) {
+function focusOn(
+  ctx: WorldContext,
+  view: CameraView,
+  point: Point,
+  scale = 6,
+  center = false,
+) {
   const min = elementMinimumScale(ctx.network, ctx.element, view.squash);
   view.scale = Math.max(min, scale);
+  if (center) view.scale = centeredScale(ctx.network, view, ctx.element, point);
   Object.assign(view, centerOn(view, point, ctx.element));
 }
 
 function manualMoves(
   ctx: WorldContext,
-  view: CameraView,
+  view: Required<CameraView>,
   { follow, apply }: { follow: Follow; apply: () => void },
 ) {
   const manual =
@@ -89,8 +95,8 @@ function manualMoves(
     };
   return {
     fit: manual(() => fitView(ctx, view)),
-    focus: manual((point: Point, scale?: number) =>
-      focusOn(ctx, view, point, scale),
+    focus: manual((point: Point, scale?: number, center?: boolean) =>
+      focusOn(ctx, view, point, scale, center),
     ),
     pan: manual((dx: number, dy: number) => {
       view.tx += dx;
@@ -99,8 +105,8 @@ function manualMoves(
   };
 }
 
-function initialView(): Required<CameraView> {
-  const start = { scale: 1, tx: 0, ty: 0, ...rememberedCamera().view };
+function initialView(network: WorldContext['network']): Required<CameraView> {
+  const start = { scale: 1, tx: 0, ty: 0, ...rememberedCamera(network).view };
   const elevation = viewElevation();
   return {
     ...start,
@@ -125,7 +131,7 @@ function zoomPoint(
 
 export function createCamera(ctx: WorldContext): Camera {
   const { element } = ctx;
-  const view = initialView();
+  const view = initialView(ctx.network);
   const follow = createFollow(ctx);
   const apply = () => applyCamera(ctx, view);
   const zoom = (factor: number, x?: number, y?: number) => {
@@ -149,28 +155,20 @@ export function createCamera(ctx: WorldContext): Camera {
   return camera;
 }
 
-function fitView(ctx: WorldContext, view: CameraView) {
+function fitView(
+  ctx: WorldContext,
+  view: Required<CameraView>,
+  initial = false,
+) {
   const { element, network } = ctx;
-  const bounds = cameraBounds(network);
-  const width = element.clientWidth,
-    height = element.clientHeight;
-  if (network.stations?.[0]?.id === 'westhafen')
-    return focusOn(ctx, view, { x: 85, y: 25 }, Math.max(5, width / 215));
-  if (bounds.approach) {
-    focusOn(
-      ctx,
-      view,
-      { x: 270, y: -8 },
-      elementMinimumScale(network, element, view.squash),
-    );
-    return;
-  }
-  view.scale = minimumScale(bounds, width, height, view.squash);
-  const center = {
-    x: (bounds.minX + bounds.maxX) / 2,
-    y: (bounds.minY + bounds.maxY) / 2,
-  };
-  Object.assign(view, centerOn(view, center, element));
+  const frame = stationFrame(
+    network,
+    element.clientWidth,
+    element.clientHeight,
+    view.squash,
+    initial,
+  );
+  focusOn(ctx, view, frame.point, frame.scale);
 }
 
 const degrees = (a: number) => String(Math.round((a * 180) / Math.PI));
@@ -200,6 +198,7 @@ function applyCamera(ctx: WorldContext, view: Required<CameraView>) {
   publishCamera(element, view);
   layers.labels.visible = scale <= 2;
   placeBuildingPlates(ctx, view);
+  drawTrackAreas(ctx, view);
   placeTrackPlates(ctx, view);
   placeEquipmentPlates(ctx, view);
   orientNumberPlates(view);
@@ -224,40 +223,41 @@ function placeBuildingPlates(ctx: WorldContext, view: CameraView) {
     const box = ctx.network.interlockings.find(
       (box) => box.id === (plate as HTMLElement).dataset.interlockingId,
     )!;
-    const p = toScreen(view, interlockingNameplatePoint(box));
+    const p = toScreenAt(view, interlockingNameplatePoint(ctx.network, box));
     (plate as HTMLElement).style.transform =
       `translate(${p.x}px,${p.y}px) translate(-50%,-50%)`;
   }
 }
 
 function placeTrackPlates(ctx: WorldContext, view: CameraView) {
-  const screen = trackNameplates.map((p) =>
-    toScreenAt(view, { x: p.x, y: p.y, z: RAIL_LEVEL }),
-  );
+  const screen = trackNameplates(ctx.network).map((p) => ({
+    ...toScreenAt(view, p),
+    group: p.group,
+  }));
   const rows = trackPlateRows(screen);
   for (const [i, plate] of Array.from(
     ctx.plates.tracks.current?.children ?? [],
   ).entries())
-    (plate as HTMLElement).style.transform =
-      `translate(${screen[i].x}px,${rows[i]}px) translate(-50%,-50%)`;
+    if (screen[i])
+      (plate as HTMLElement).style.transform =
+        `translate(${screen[i].x}px,${rows[i]}px) translate(-50%,-50%)`;
 }
 
-export const START_CENTER = { x: 600, y: 345 };
-
 export function watchResize(
-  element: HTMLDivElement,
+  ctx: WorldContext,
   camera: Camera,
   resizeCanvas: () => void,
 ) {
+  const { element, network } = ctx;
   let width = element.clientWidth,
     height = element.clientHeight;
-  if (!rememberedCamera().view) {
-    camera.view.scale = overviewScale(width, camera.view.squash);
-    Object.assign(camera.view, centerOn(camera.view, START_CENTER, element));
-  }
+  if (!rememberedCamera(network).view) fitView(ctx, camera.view, true);
   camera.apply();
   const observer = new ResizeObserver(() => {
     if (width !== element.clientWidth || height !== element.clientHeight) {
+      const center = toWorld(camera.view, { x: width / 2, y: height / 2 });
+      if (ctx.props.current.selection?.kind === 'interlocking')
+        Object.assign(camera.view, centerOn(camera.view, center, element));
       width = element.clientWidth;
       height = element.clientHeight;
       resizeCanvas();

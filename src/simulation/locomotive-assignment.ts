@@ -2,8 +2,8 @@ import type { GameState, ServiceId } from '../shared/types';
 import { emit } from './engine-events';
 import { locomotiveClass } from './locomotive-classes';
 import {
-  serviceLines,
-  serviceLocomotive,
+  lineFor,
+  serviceEngine,
   type LocomotiveAssignment,
 } from './train-services';
 
@@ -44,7 +44,7 @@ export function assignLocomotive(
       'Lokwechsel nur zwischen zwei Fahrten außerhalb der Betriebsstelle.',
     );
   const assignment = classAssignment(s, model);
-  const loco = serviceLocomotive(s.vehicles, serviceLines[service], assignment);
+  const loco = serviceEngine(s, lineFor(s, service), assignment);
   const c = s.consists.find((c) => c.id === t.consistId)!;
   delete s.vehicles[t.locomotiveId];
   s.vehicles[loco.id] = loco;
@@ -54,6 +54,6 @@ export function assignLocomotive(
   t.locomotiveId = loco.id;
   emit(
     s,
-    `${locomotiveClass(model)!.short} übernimmt die ${serviceLines[service].category}-Leistungen.`,
+    `${locomotiveClass(model)!.short} übernimmt die ${lineFor(s, service).category}-Leistungen.`,
   );
 }

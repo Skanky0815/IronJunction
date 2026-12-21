@@ -1,7 +1,7 @@
 import { parallelOffset } from '../simulation/geometry';
 import type { GameState, Signal } from '../shared/types';
 import { networkState } from '../simulation/world';
-import { initialFleet } from '../simulation/world-fleet';
+import { sampleFleet } from '../test-levels/sample-fleet';
 import { expressGoodsWagon } from '../simulation/express-goods';
 import { levelNetwork, parked, withTurnouts } from './kit';
 
@@ -117,7 +117,7 @@ export function signalScene(
   signals(plan);
   const c = parked('engine', ['lok-01'], plan.stem, 60, 'Bereit');
   c.path[0].direction = direction;
-  const fleet = initialFleet();
+  const fleet = sampleFleet();
   const s = networkState(
     withTurnouts(plan.network),
     { 'lok-01': fleet['lok-01'] },

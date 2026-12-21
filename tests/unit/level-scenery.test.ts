@@ -1,0 +1,119 @@
+import type { Town } from '../../src/levels/scenery';
+import { urbanLamps } from '../../src/rendering/town-house-urban-blocks';
+import { townSettlementSites } from '../../src/rendering/town-house-settlement';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { stationKeys } from '../../src/shared/district';
+import { startStation } from '../../src/simulation/district';
+import { levelData } from '../../src/levels/catalog';
+import { Layout, type Decoration } from '../../src/levels/scenery';
+import { scenePlan } from '../../src/rendering/scene-mode';
+import { mapTerrainLayout } from '../../src/rendering/terrain/map-terrain';
+import { telegraphLines } from '../../src/rendering/telegraph-line';
+import { settlementStreets } from '../../src/rendering/settlement-layout';
+
+function placement(d: Decoration) {
+  if (d.kind !== 'meadow') return d;
+  const { height, ...area } = d.area;
+  const { left, right, top, bottom } = area.bounds;
+  const samples = [left, (left + right) / 2, right].flatMap((x) =>
+    [top, (top + bottom) / 2, bottom].map((y) => height({ x, y })),
+  );
+  expect(samples.every(Number.isFinite)).toBe(true);
+  return { kind: d.kind, area, samples };
+}
+
+afterEach(() => vi.unstubAllGlobals());
+describe('Kulissen aus Leveldaten', () => {
+  it.each(stationKeys)(
+    '%s plant reproduzierbar und lässt sich abschalten',
+    (id) => {
+      const n = startStation(id, false).network;
+      const plan = scenePlan(n)!;
+      expect(plan).toBe(levelData(id).map.scenery);
+      const items = plan.layout?.(n) ?? [];
+      expect(items.map(placement)).toEqual(
+        (plan.layout?.(n) ?? []).map(placement),
+      );
+      for (const d of items) {
+        if ('p' in d) expect([d.p.x, d.p.y].every(Number.isFinite)).toBe(true);
+        if (d.kind === 'paving') expect(d.depth * d.width).toBeGreaterThan(0);
+      }
+      vi.stubGlobal('window', { location: { search: '?kulisse=aus' } });
+      expect(scenePlan(n)).toBeUndefined();
+      expect(levelData(id).map.objects.length).toBeGreaterThan(0);
+    },
+  );
+  it('hält Straßen, Siedlung und Wald von Falkenried zusammen', () => {
+    const n = startStation('falkenried', false).network;
+    const plan = scenePlan(n)!;
+    const terrain = mapTerrainLayout([], n, true);
+    expect(terrain.paths).toContainEqual(
+      expect.objectContaining({
+        width: 12,
+        points: expect.arrayContaining([{ x: -30, y: 250 }]),
+      }),
+    );
+    expect(terrain.areas).toContainEqual({
+      kind: 'track',
+      outline: settlementStreets(plan.settlement!)[0],
+    });
+    expect(plan.settlement!.trees.length).toBeGreaterThan(10);
+    expect(telegraphLines(n)).toHaveLength(2);
+    expect(
+      mapTerrainLayout([], n, false).areas.filter((a) => a.kind === 'field'),
+    ).toHaveLength(0);
+  });
+  it('platziert Kleinwaldes Höfe, Feldwege und Obstbäume ohne Stadtsiedlung', () => {
+    const n = startStation('kleinwalde', false).network;
+    const plan = scenePlan(n)!;
+    expect(plan.settlement).toBeUndefined();
+    expect(plan.layout!(n).filter((d) => d.kind === 'house')).toHaveLength(14);
+    expect(plan.farmland!.roads).toHaveLength(8);
+    expect(plan.woods!.orchardX).toContain(165);
+    expect(n.edges[plan.woods!.track]).toBeDefined();
+    expect(telegraphLines(n)).toEqual([]);
+  });
+  it('bindet die Hafenstraße und Gehölze an den Kai', () => {
+    const n = startStation('westhafen', false).network;
+    const plan = scenePlan(n)!;
+    const items = plan.layout!(n);
+    expect(items.filter((d) => d.kind === 'tree')).toHaveLength(150);
+    expect(items).toContainEqual(
+      expect.objectContaining({
+        kind: 'paving',
+        p: { x: n.quay!.start.x + 98.5, y: 155 },
+      }),
+    );
+    const dry = plan.layout!({ ...n, quay: undefined });
+    expect(dry.some((d) => d.kind === 'tree')).toBe(false);
+    expect(dry.some((d) => d.kind === 'model' && d.variant === 'street')).toBe(
+      true,
+    );
+  });
+  it('baut eine weitere Kulisse ohne ererbte Platzierungen', () => {
+    const n = startStation('falkenried', false).network;
+    const empty = { ...n, stations: [] };
+    expect(scenePlan(empty)).toBeUndefined();
+    expect(telegraphLines(empty)).toEqual([]);
+    const plan = new Layout(empty);
+    plan.pave({ x: 1, y: 2 }, 3, 4, 0.02);
+    plan.house('farm', { x: 8, y: 5 }, 0);
+    plan.plant({ x: 3, y: 9 }, 0, 0, 1);
+    expect(plan.items.map((d) => d.kind)).toEqual(['paving', 'house', 'tree']);
+  });
+});
+
+it('übernimmt für eine weitere Stadt nur eigene Häuser und Laternen', () => {
+  const town: Town = {
+    blocks: [],
+    rows: [{ x: 700, y: 30, dx: 12, count: 2, angle: 0 }],
+    buildings: [],
+    lamps: [{ x: 713, y: 25 }],
+    replace: [],
+  };
+  expect(townSettlementSites(town).map(({ x, y }) => [x, y])).toEqual([
+    [700, 30],
+    [712, 30],
+  ]);
+  expect(urbanLamps(town)).toEqual(town.lamps);
+});

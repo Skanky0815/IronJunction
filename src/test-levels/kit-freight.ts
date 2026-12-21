@@ -40,6 +40,7 @@ function turnNetwork(source: Network) {
 function turnTraffic(locomotiveId: string): FreightTraffic {
   return {
     stationId: 'umfahrprobe',
+    collectionOrigin: 'lindenau',
     phase: 'pwClearingWest',
     consistId: 'uebergabe',
     locomotiveId,
@@ -63,7 +64,7 @@ export function freightPwTurnState() {
   const source = createWorld(),
     network = turnNetwork(source.network);
   const locomotive = serviceLocomotive(source.vehicles, serviceLines.freight),
-    pw = freightBaggage();
+    pw = freightBaggage(source);
   const stop = stationHalt(network, 'g1', 1);
   const s = levelState(
     network,
@@ -106,13 +107,13 @@ export function freightBrakemanState() {
     {
       ...s.consists[0],
       head: f.stop!.distance,
-      vehicleIds: [f.locomotiveId, freightBaggage().id, wagon.id],
+      vehicleIds: [f.locomotiveId, freightBaggage(s).id, wagon.id],
       movementMode: 'train',
       train: { category: 'Üb', number: 44002 },
     },
   ];
   f.phase = 'waiting';
-  f.brakemen = [freightBaggage().id, wagon.id];
+  f.brakemen = [freightBaggage(s).id, wagon.id];
   delete f.pwTurnPurpose;
   delete f.pwTurnTracks;
   return s;

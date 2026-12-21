@@ -1,5 +1,5 @@
 import type { Consist, GameState } from '../../shared/types';
-import { FREIGHT_BAGGAGE } from '../../simulation/freight-fleet';
+import { freightVanId } from '../../simulation/freight-fleet';
 import { readyReason } from '../../simulation/freight';
 import type { VehicleProps } from '../app/derive';
 
@@ -7,7 +7,7 @@ function pickupCandidate(state: GameState, c: Consist) {
   return (
     state.freight?.phase === 'waiting' &&
     !c.offstage &&
-    !c.vehicleIds.includes(FREIGHT_BAGGAGE) &&
+    !c.vehicleIds.includes(freightVanId(state)) &&
     c.vehicleIds.every((id) => state.vehicles[id].kind === 'wagon')
   );
 }

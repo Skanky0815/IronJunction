@@ -1,4 +1,10 @@
-import type { Network, Point, Portal, TravelDirection } from '../shared/types';
+import type {
+  Leg,
+  Network,
+  Point,
+  Portal,
+  TravelDirection,
+} from '../shared/types';
 import { stopBoard } from './stop-markers';
 
 const EPS = 1e-6;
@@ -108,4 +114,11 @@ export function atExit(
   return (
     front.edgeId === goal.edgeId && Math.abs(front.distance - goal.distance) < 1
   );
+}
+
+export function legTravel(network: Network, leg: Leg) {
+  const portal = network.portals.find((p) => p.position.edgeId === leg.edgeId);
+  return leg.direction === (portal?.position.direction ?? 1)
+    ? 'outbound'
+    : 'inbound';
 }

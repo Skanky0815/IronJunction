@@ -1,6 +1,7 @@
+import { workshopPlaces } from './level-depot';
+import { tickProgram } from './service-program';
 import { tickTable } from './turntable';
-import { dispatchHarbourLoads } from './westhafen-cargo';
-import { tickWesthafen } from './westhafen-passenger';
+import { dispatchLocalLoads } from './local-delivery';
 import { reportService } from './service-radio';
 import { burnFuel } from './slag-pit';
 import { finishSand } from './sand-service';
@@ -14,7 +15,7 @@ import { tickTransfers } from './transfer-run';
 import { tickShunting } from './shunting-run';
 import { tickUncoupling } from './shunter-uncoupling';
 import { joinShunted, splitNow } from './engine-coupling';
-import { tickWorkshop, workshopInUse, WORKSHOP_PLACES } from './workshop';
+import { tickWorkshop, workshopInUse } from './workshop';
 import { completeMaintenance, wearFactor } from './maintenance';
 import { tickLedger } from './ledger';
 import { tickStamping } from './stamp-deadline';
@@ -25,15 +26,12 @@ import { tickLineBlocks } from './line-blocks';
 import { inboundEntryOpen } from './line-arrival';
 import { atSetRouteEnd, tickJourneys } from './journeys';
 import { tickReversals } from './journey-reversal';
-import { tickPassenger } from './passenger';
-import { tickThrough } from './through';
-import { THROUGH_SERVICES } from './train-services';
 import { cargoBusy, tickCargo } from './cargo';
 import { tickParkedCargo } from './parked-cargo';
 import { tickWaitingRadio } from './waiting-radio';
 import { freshUnloads, reportCargo, reportUnloadStart } from './cargo-radio';
 import { tickEconomy } from './economy';
-import { automaticConsist, tickFreight } from './freight';
+import { automaticConsist } from './freight';
 import { supplyCapacity } from './locomotive-classes';
 import { transitions } from './track';
 import { accelerationLimit, integrateMotion, speedLimit } from './motion';
@@ -199,7 +197,7 @@ function advanceFleet(s: GameState, dt: number) {
   let released: Consist | undefined;
   for (const c of s.consists) {
     const full =
-      c.service?.kind === 'repair' && workshopInUse(s) === WORKSHOP_PLACES;
+      c.service?.kind === 'repair' && workshopInUse(s) === workshopPlaces(s);
     advanceConsist(s, c, dt);
     if (full && !c.service) released = c;
   }
@@ -214,11 +212,6 @@ function tickCargoWork(s: GameState, dt: number) {
     s,
     fresh.filter((o) => o.remaining < o.duration),
   );
-}
-function tickTrains(s: GameState, dt: number) {
-  if (s.westhafenRuns) for (const run of s.westhafenRuns) tickWesthafen(s, run);
-  tickPassenger(s, dt);
-  for (const service of THROUGH_SERVICES) tickThrough(s, service, dt);
 }
 export function tick(s: GameState, dt = FIXED_DT) {
   if (s.paused) return;
@@ -235,8 +228,7 @@ export function tick(s: GameState, dt = FIXED_DT) {
   tickReversals(s);
   tickJourneys(s);
   tickPullOuts(s);
-  tickFreight(s, dt);
-  tickTrains(s, dt);
+  tickProgram(s, dt);
   tickEconomy(s, dt);
   tickShiftVoices(s, dt);
   tickClosingVoices(s, dt);
@@ -247,7 +239,7 @@ export function tick(s: GameState, dt = FIXED_DT) {
   tickQuarryLoading(s, dt);
   tickUncoupling(s, dt, { split: splitNow, join: joinShunted });
   tickShunting(s);
-  dispatchHarbourLoads(s);
+  dispatchLocalLoads(s);
   reuseUnloadedWagons(s);
   tickTransfers(s);
 }

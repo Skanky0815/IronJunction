@@ -1,3 +1,4 @@
+import { shortTrack, viaLabel } from '../../shared/level-interlocking';
 import { signalOccupancy } from '../../simulation/signalling-aspects';
 import { signalDesignation, signalName } from '../../shared/signal-labels';
 import type { Network } from '../../shared/types';
@@ -15,24 +16,6 @@ import { routeBox, switchBox } from '../../simulation/signalling-flank';
 export type CatalogRoute = ReturnType<typeof routeCatalog>[number];
 type DetectedRoute = ReturnType<typeof detectedRoutes>[number];
 
-export const shortTrack = (id: string) =>
-  /^g[0-4]$/.test(id)
-    ? `Gl${Number(id.slice(1)) + 1}`
-    : ({
-        lead: 'West',
-        approachEast: 'Ost',
-        east: 'Ost',
-        goodsShed: 'Güterschuppen',
-        bwLead: 'Bw',
-        shed: 'Schuppen',
-        coal: 'Kohle',
-        saw: 'Säge',
-        sawLead: 'Säge',
-        mine: 'Werk',
-        mineLead: 'Werk',
-        mineSiding: 'Abstell',
-      }[id] ?? id);
-
 export function routeStart(network: Network, route: CatalogRoute) {
   const name = (id: string) => {
     const signal = network.signals.find((s) => s.id === id);
@@ -44,8 +27,9 @@ export function routeStart(network: Network, route: CatalogRoute) {
 }
 
 export function routeSwitchLabel(network: Network, route: CatalogRoute) {
-  const via = route.path.some((l) => l.edgeId === 'ekwSlip') ? ' über EKW' : '';
-  return `${routeStart(network, route)} – ${route.endSignalId ? signalName(network, route.endSignalId) : shortTrack(route.edgeId)}${via}`;
+  const label = viaLabel(network, route.path);
+  const via = label ? ' über ' + label : '';
+  return `${routeStart(network, route)} – ${route.endSignalId ? signalName(network, route.endSignalId) : shortTrack(network, route.edgeId)}${via}`;
 }
 
 function matchesRoute(p: DetectedRoute, route: CatalogRoute) {
@@ -207,5 +191,5 @@ export function routeSwitchAriaLabel(
   if (m.existing) return `Vorbereitete Fahrstraße ${m.existing.id} auflösen`;
   return m.current
     ? `Fahrstraße ab ${routeStart(state.network, route)} sperren`
-    : `Fahrstraße ${routeStart(state.network, route)} nach ${route.endSignalId ? signalName(state.network, route.endSignalId) : shortTrack(route.edgeId)} nicht eingestellt`;
+    : `Fahrstraße ${routeStart(state.network, route)} nach ${route.endSignalId ? signalName(state.network, route.endSignalId) : shortTrack(state.network, route.edgeId)} nicht eingestellt`;
 }

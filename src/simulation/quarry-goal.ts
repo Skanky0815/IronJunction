@@ -1,4 +1,4 @@
-import type { Consist, GameState } from '../shared/types';
+import type { Consist, GameState, LoadingSite } from '../shared/types';
 import { reversedCopy } from './journey-reversal';
 import { consistLength, locate, routeTo } from './track';
 import { quarrySite } from './quarry-site';
@@ -12,8 +12,8 @@ function offset(s: GameState, c: Consist, id: string) {
   }
   throw Error('Wagen gehört nicht mehr zum Verband.');
 }
-function candidates(s: GameState, c: Consist, id: string) {
-  const site = quarrySite(s.network),
+function candidates(s: GameState, c: Consist, id: string, track?: LoadingSite) {
+  const site = quarrySite(s.network, track),
     along = offset(s, c, id);
   return ([1, -1] as const)
     .flatMap((direction) => {
@@ -21,29 +21,35 @@ function candidates(s: GameState, c: Consist, id: string) {
       const rear = distance - direction * consistLength(s, c);
       if (
         distance < 1 ||
-        distance > s.network.edges.mine.geometry.length - 10 ||
-        rear > s.network.edges.mine.geometry.length - 10
+        distance > s.network.edges[site.edgeId].geometry.length - 10 ||
+        rear > s.network.edges[site.edgeId].geometry.length - 10
       )
         return [];
       const route = routeTo(
         s.network,
         locate(s.network, c.path, c.head),
-        'mine',
+        site.edgeId,
         distance,
         true,
       );
       return route?.legs.at(-1)?.direction === direction
-        ? [{ edgeId: 'mine', distance, cost: route.distance }]
+        ? [{ edgeId: site.edgeId, distance, cost: route.distance }]
         : [];
     })
     .sort((a, b) => a.cost - b.cost);
 }
-export function quarryGoal(s: GameState, c: Consist, id: string) {
+export function quarryGoal(
+  s: GameState,
+  c: Consist,
+  id: string,
+  track?: LoadingSite,
+) {
   const option =
-    candidates(s, c, id)[0] ?? candidates(s, reversedCopy(s, c), id)[0];
+    candidates(s, c, id, track)[0] ??
+    candidates(s, reversedCopy(s, c), id, track)[0];
   if (!option)
     throw Error(
-      'Kein ausreichender Rangierraum oder Fahrweg zur Verladung. Handweiche W11 prüfen.',
+      'Kein ausreichender Rangierraum oder Fahrweg zur Verladung. Weichenstellung prüfen.',
     );
   return { edgeId: option.edgeId, distance: option.distance };
 }

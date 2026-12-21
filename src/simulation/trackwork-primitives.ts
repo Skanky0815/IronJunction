@@ -33,3 +33,5 @@ export function outward(
   );
   return { ...p, angle: p.angle + (forward ? 0 : Math.PI) };
 }
+
+export const DWW_STAGGER = 7.4;

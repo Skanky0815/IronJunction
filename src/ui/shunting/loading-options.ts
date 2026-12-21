@@ -1,7 +1,9 @@
+import { loadingSites, supportsStep } from '../../simulation/station-loading';
+import { sectionName } from '../../simulation/loading-siding';
 import { loadingSections } from '../../simulation/loading-zones';
 import type { CargoOrder, GameState, ShuntStep } from '../../shared/types';
 import type { CargoStep } from '../../shared/shunting-types';
-import { ALL_INDUSTRIES, loadingSiding } from '../../simulation/industries';
+import { siteLabel, loadingSiding } from '../../simulation/industries';
 import { canWorkOrder } from '../../simulation/economy-wagons';
 
 function plannedWagons(state: GameState, loco: string, draft: ShuntStep[]) {
@@ -35,17 +37,18 @@ export function cargoHint(
   draft: ShuntStep[],
   edgeId: string,
 ) {
-  const site = ALL_INDUSTRIES.find((i) => i.siding === loadingSiding(edgeId));
-  if (!site || !state.economy.industries.some((i) => i.id === site.id))
-    return null;
+  const site = loadingSites(state).find(
+    (id) => id === loadingSiding(edgeId, state.network),
+  );
+  if (!site) return null;
   if (cargoStepOn(state, loco, draft, edgeId))
-    return `${site.name}: Be- oder Entladen im Rangierauftrag wählen`;
+    return `${siteLabel(site, state)}: Be- oder Entladen im Rangierauftrag wählen`;
   const wagons = [...plannedWagons(state, loco, draft)].filter(
     (id) => state.vehicles[id]?.kind !== 'locomotive',
   );
   return wagons.length
-    ? `${site.name}: kein offener Auftrag der Wagen für diese Anlage`
-    : `${site.name}: erst Wagen ankuppeln, dann be- oder entladen`;
+    ? `${siteLabel(site, state)}: kein offener Auftrag der Wagen für diese Anlage`
+    : `${siteLabel(site, state)}: erst Wagen ankuppeln, dann be- oder entladen`;
 }
 
 export function loadingOptions(
@@ -58,40 +61,32 @@ export function loadingOptions(
   const used = new Set(
     draft.flatMap((step) => ('orderIds' in step ? step.orderIds : [])),
   );
-  return ALL_INDUSTRIES.flatMap((site) => {
-    const facility = site.loadingFacility;
-    if (
-      !site.siding ||
-      (facility?.requiresLocomotive && !facility.operations.includes(kind))
-    )
-      return [];
-    const orders = matchingOrders(state, site.siding, kind, ids, used);
+  return loadingSites(state).flatMap((site) => {
+    const orders = matchingOrders(state, site, kind, ids, used);
     if (!orders.length) return [];
-    const sections = loadingSections(site.siding).filter(
-      (id) => state.network.edges[id],
-    );
-    return sections.map((section) => {
-      const name = sectionName(site.name, section);
-      const step: CargoStep = {
-        kind,
-        site: section,
-        orderIds: orders.map((o) => o.id),
-        label: name + ' · ' + orders.length + ' Wagen',
-      };
-      return { id: section, label: step.label, step };
-    });
+    return loadingSections(site, state.network)
+      .filter((section) => supportsStep(state, { site: section, kind }))
+      .map((section) =>
+        loadingOption(state, siteLabel(site, state), section, kind, orders),
+      );
   });
 }
-
-function sectionName(name: string, section: string) {
-  if (section === 'coal2') return name + ' · Gleis 2';
-  if (section === 'k2' || section === 'k3')
-    return 'Kohleverladung · ' + section.toUpperCase();
-  if (['k1', 'k1a', 'f1', 'f1a'].includes(section))
-    return name + (section.endsWith('a') ? ' Nord' : ' Süd');
-  return name;
+function loadingOption(
+  state: GameState,
+  siteName: string,
+  section: CargoStep['site'],
+  kind: CargoStep['kind'],
+  orders: CargoOrder[],
+) {
+  const name = sectionName(siteName, section, state.network);
+  const step: CargoStep = {
+    kind,
+    site: section,
+    orderIds: orders.map((o) => o.id),
+    label: name + ' · ' + orders.length + ' Wagen',
+  };
+  return { id: section, label: step.label, step };
 }
-
 function matchingOrders(
   state: GameState,
   site: string,
@@ -108,7 +103,7 @@ function matchingOrders(
       ids.has(o.vehicleId) &&
       !used.has(o.id) &&
       v &&
-      canWorkOrder(v, o)
+      canWorkOrder(v, o, state)
     );
   });
 }

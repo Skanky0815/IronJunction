@@ -1,5 +1,8 @@
+import { dialectOf } from '../../src/ui/radio/voice-option';
+import { levelData } from '../../src/levels/catalog';
+import { startStation } from '../../src/simulation/district';
 import { westhafen } from '../../src/simulation/westhafen';
-import { siteCharacter } from '../../src/shared/characters';
+import { siteCharacter } from '../../src/simulation/level-voices';
 import { describe, expect, it } from 'vitest';
 import { act, screen, within } from '@testing-library/react';
 import { renderShell } from './harness';
@@ -53,9 +56,37 @@ it('zeigt an jedem Hafenbetrieb die zuständige Person mit Porträt und Wagenhin
       within(view).getByRole('img', { name }).getAttribute('src'),
     ).toBeTruthy();
     expect(view.textContent).toContain(word);
-    expect(industryGreeting(s, id, 'standard')?.person).toBe(siteCharacter(id));
+    expect(industryGreeting(s, id, 'standard')?.person).toBe(
+      siteCharacter(s, id),
+    );
   }
-  expect(siteCharacter('k3')).toBe(siteCharacter('k2'));
-  expect(siteCharacter('k1a')).toBe(siteCharacter('k1'));
-  expect(siteCharacter('f1a')).toBe(siteCharacter('f1'));
+  expect(siteCharacter(s, 'k3')).toBe(siteCharacter(s, 'k2'));
+  expect(siteCharacter(s, 'k1a')).toBe(siteCharacter(s, 'k1'));
+  expect(siteCharacter(s, 'f1a')).toBe(siteCharacter(s, 'f1'));
+});
+
+it('liest Dialekt und Begrüßung aus dem aktiven Level und beachtet die Funkoption', () => {
+  const level = levelData('kleinwalde');
+  const voices = level.voices;
+  const s = startStation(level.id, false);
+  expect(dialectOf(s, true)).toBe('falkenried');
+  expect(dialectOf(s, false)).toBe('standard');
+  expect(industryGreeting(s, 'kwLogs', 'standard')?.person).toBe(
+    'hannes-brink',
+  );
+  try {
+    level.voices = {
+      ...voices,
+      dialect: 'standard',
+      greetings: {
+        'hannes-brink': { ok: ['Hallo am Holzplatz', 'Tach am Holzplatz'] },
+      },
+    };
+    expect(dialectOf(s, true)).toBe('standard');
+    expect(industryGreeting(s, 'kwLogs', dialectOf(s, true))?.text).toBe(
+      'Hallo am Holzplatz',
+    );
+  } finally {
+    level.voices = voices;
+  }
 });

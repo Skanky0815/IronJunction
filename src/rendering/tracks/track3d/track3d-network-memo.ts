@@ -1,21 +1,30 @@
 import type { Network } from '../../../shared/types';
 
 const signature = (n: Network) =>
+  (n.stations?.[0]?.id ?? '') +
+  '|' +
   Object.values(n.edges)
     .map((e) => `${e.id}:${e.geometry.length.toFixed(3)}`)
     .join('|');
 
-export function networkMemo<T>(build: (n: Network) => T) {
-  const direct = new WeakMap<Network, T>();
-  let last: { key: string; value: T } | null = null;
+export function memoByNetwork<T>(build: (n: Network) => T) {
+  const cache = new WeakMap<Network, T>();
   return (n: Network): T => {
-    const known = direct.get(n);
+    const known = cache.get(n);
     if (known !== undefined) return known;
+    const result = build(n);
+    cache.set(n, result);
+    return result;
+  };
+}
+
+export function networkMemo<T>(build: (n: Network) => T) {
+  let last: { key: string; value: T } | null = null;
+  return memoByNetwork((n) => {
     const key = signature(n);
     if (last?.key !== key) last = { key, value: build(n) };
-    direct.set(n, last.value);
     return last.value;
-  };
+  });
 }
 
 export function switchGeometryKey(

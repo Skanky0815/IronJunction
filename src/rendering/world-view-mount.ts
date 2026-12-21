@@ -1,3 +1,4 @@
+import { networkLevel } from '../levels/catalog';
 import { attachWorldTicker } from './world-view-ticker';
 import type { MapControls } from './world-view-types';
 import type { CameraPose } from '../shared/camera-pose';
@@ -5,7 +6,7 @@ import { applyCameraPose, cameraPose, stationPose } from './world-view-pose';
 import { startBuildProfile, timed, timedAsync } from './build-profile';
 import { roadCrossingSite } from './road-crossing-site';
 import { focusWorkerHouses } from './world-view-worker-houses';
-import { stationPlatform } from './platform-station';
+import { stationPlatform, isBoardingSegment } from './platform-station';
 import { gpuScope } from './gpu/gpu-routing';
 import { loadThreeModels, startThreeModels } from './three/three-start';
 import { sample } from '../simulation/geometry';
@@ -121,10 +122,12 @@ function mapControls(
 }
 
 async function startWorld(ctx: WorldContext, disposed: () => boolean) {
-  if (!rememberedCamera().view) {
-    if (ctx.network.stations?.[0]?.id === 'kw') setViewAngle(0);
-    else if (runningGearLevel()) setViewAngle(0, Math.PI / 4);
-    else setViewAngle(DEFAULT_CAMERA_ROTATION);
+  if (!rememberedCamera(ctx.network).view) {
+    if (runningGearLevel()) setViewAngle(0, Math.PI / 4);
+    else
+      setViewAngle(
+        networkLevel(ctx.network)?.camera.rotation ?? DEFAULT_CAMERA_ROTATION,
+      );
   }
   const three = startThreeModels(ctx);
   try {
@@ -150,13 +153,13 @@ function connectWorld(
   three: ReturnType<typeof startThreeModels>,
   layout: Layout,
 ) {
-  const { app, element, props } = ctx;
+  const { app, props } = ctx;
   const camera = createCamera(ctx);
   three.attach(camera);
   const controls = mapControls(ctx, camera);
   props.current.controls.current = controls;
-  const observer = watchResize(element, camera, () => app.resize());
-  camera.follow.set(rememberedCamera().follow);
+  const observer = watchResize(ctx, camera, () => app.resize());
+  camera.follow.set(rememberedCamera(ctx.network).follow);
   focusStart(ctx, camera);
   attachPointerInput(ctx, camera);
   const cancelBuild = attachWorldTicker(ctx, camera, layout, three.steam);
@@ -198,12 +201,14 @@ function focusStart(
 
 export function layoutKey(network: Network) {
   return JSON.stringify({
+    station: network.stations?.[0]?.id,
     edges: Object.values(network.edges).map((e) => [
       e.id,
       e.name,
       e.from,
       e.to,
       e.geometry.segments,
+      e.geometry.profile,
     ]),
     switches: network.switches.map((sw) => [
       sw.id,
@@ -243,7 +248,7 @@ function focusG10Preview(
   const curve = ctx.network.edges[edge].geometry;
   const p =
     setup === 'fahrgaeste'
-      ? stationPreviewCenter(ctx)
+      ? (stationPreviewCenter(ctx) ?? sample(curve, curve.length / 2))
       : sample(curve, previewDistance(setup, coach, bent));
   camera.focus(p, previewZoom(ctx, setup, coach));
 }
@@ -319,7 +324,8 @@ function previewDistance(setup: string, coach: boolean, bent: boolean) {
 }
 
 function stationPreviewCenter(ctx: WorldContext) {
-  const decks = stationPlatform(ctx.network).filter((p) => p.kind === 'gravel');
+  const decks = stationPlatform(ctx.network).filter(isBoardingSegment);
+  if (!decks.length) return;
   return {
     x: decks.reduce((x, p) => x + p.origin.x, 0) / decks.length,
     y: decks[0].origin.y,
@@ -382,7 +388,7 @@ function focusArtworkPreview(
   ctx: WorldContext,
   camera: ReturnType<typeof createCamera>,
 ) {
-  focusWorkerHouses(camera);
+  focusWorkerHouses(camera, ctx.network);
   if (import.meta.env.DEV || import.meta.env.VITE_ASSET_REVIEW)
     void import('../review/dg-preview-camera').then((m) =>
       m.focusDgPreview(ctx, camera),

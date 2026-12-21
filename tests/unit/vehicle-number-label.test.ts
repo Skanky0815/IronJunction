@@ -9,6 +9,7 @@ import type { GameState } from '../../src/shared/types';
 
 function label(s: GameState, id: string) {
   return vehicleNumberLabel(
+    s,
     s.vehicles[id],
     s.orders.find((o) => o.vehicleId === id),
   );
@@ -65,12 +66,12 @@ describe('wagon Shift labels', () => {
     v.destination = 'Lindenau · Übergabe';
     for (const load of [0, v.capacity]) {
       v.load = load;
-      expect(vehicleNumberLabel(v)).toBe('G 41206');
-      expect(vehicleNumberLabel(v, s.orders[0])).toBe('G 41206');
+      expect(vehicleNumberLabel(s, v)).toBe('G 41206');
+      expect(vehicleNumberLabel(s, v, s.orders[0])).toBe('G 41206');
     }
     const locomotive = createWorld().vehicles['lok-01'];
     expect(
-      vehicleNumberLabel(locomotive, {
+      vehicleNumberLabel(s, locomotive, {
         ...s.orders[0],
         vehicleId: locomotive.id,
       }),

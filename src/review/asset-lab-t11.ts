@@ -5,7 +5,7 @@ import { Container } from '../rendering/scene';
 import { createT11 } from '../rendering/t11-drawing';
 import { T11 } from '../rendering/t11-spec';
 import { serviceLocomotive, serviceLines } from '../simulation/train-services';
-import { initialFleet } from '../simulation/world-fleet';
+import { sampleFleet } from '../test-levels/sample-fleet';
 import { comparisonTrack } from './asset-lab-g10-drawing';
 import { restoreNature, retainNature } from './asset-lab-nature-cache';
 import type { Definition } from './asset-lab-catalogue';
@@ -36,8 +36,7 @@ export function t11Catalogue(): Record<string, Definition> {
         prefix: 'T11-',
         category: 'vehicle',
         object: { type: 't11', variant },
-        vehicle: () =>
-          serviceLocomotive(initialFleet(), serviceLines.passenger),
+        vehicle: () => serviceLocomotive(sampleFleet(), serviceLines.passenger),
       },
     ]),
   );

@@ -1,3 +1,4 @@
+import { depot } from '../../simulation/level-depot';
 import { buildJob } from '../build-job';
 import { trackJob } from './track-job';
 import type { TrackJob } from './track-job';
@@ -22,9 +23,10 @@ import type { WorldContext } from '../world-view-types';
 
 function staticNetwork(ctx: WorldContext) {
   const n = ctx.network;
-  if (!n.edges.table) return n;
+  const table = depot(n)?.table;
+  if (!table) return n;
   const edges = { ...n.edges };
-  delete edges.table;
+  delete edges[table.edge];
   return { ...n, edges };
 }
 function jobs(ctx: WorldContext) {

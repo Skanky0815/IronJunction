@@ -10,9 +10,10 @@ import { storeState } from '../../src/simulation/economy-state';
 import { validateSave } from '../../src/persistence/save';
 import { underQuarry } from '../../src/simulation/quarry-site';
 
-const sawFacility = industry('saw').loadingFacility;
+const saw = industry('saw', createWorld());
+const sawFacility = saw.loadingFacility;
 afterEach(() => {
-  industry('saw').loadingFacility = sawFacility;
+  saw.loadingFacility = sawFacility;
 });
 function until(s: GameState, done: () => boolean, max = 12000) {
   for (let i = 0; i < max && !done(); i++) tick(s);
@@ -130,7 +131,7 @@ it('does not silently skip a loading step whose wagon was removed', () => {
   ).toHaveLength(1);
 });
 it('uses the same station path for unloading at a second data-defined facility', () => {
-  industry('saw').loadingFacility = {
+  saw.loadingFacility = {
     operations: ['unload'],
     requiresLocomotive: true,
     handling: 'zone',

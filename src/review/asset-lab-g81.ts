@@ -6,7 +6,7 @@ import { createG81 } from '../rendering/g81-drawing';
 import { G81 } from '../rendering/g81-spec';
 import type { G81Variant } from '../rendering/g81-model';
 import { serviceLocomotive, serviceLines } from '../simulation/train-services';
-import { initialFleet } from '../simulation/world-fleet';
+import { sampleFleet } from '../test-levels/sample-fleet';
 import { comparisonTrack } from './asset-lab-g10-drawing';
 import { restoreNature, retainNature } from './asset-lab-nature-cache';
 import { definition, type Definition } from './asset-lab-catalogue';
@@ -39,7 +39,7 @@ export function g81Catalogue(): Record<string, Definition> {
         prefix: 'G81-',
         category: 'vehicle',
         object: { type: 'g81', variant },
-        vehicle: () => serviceLocomotive(initialFleet(), serviceLines.freight),
+        vehicle: () => serviceLocomotive(sampleFleet(), serviceLines.freight),
       },
     ]),
   );

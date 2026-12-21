@@ -1,10 +1,16 @@
+import {
+  wagonReleaseReason,
+  groupBlocked,
+  groupPosition,
+} from './wagon-handover';
+import { freightPlan } from './level-freight';
 import { freightPickupBrakes } from './freight-brake-service';
 import { stationOf } from './station-arrival';
 import type { Consist, GameState, Vehicle } from '../shared/types';
-import { departureReady } from './economy-wagons';
-import { consistLength, occupancy, COUPLER_GAP } from './track';
+
+import { consistLength, COUPLER_GAP } from './track';
 import { MAX_VISITING_TRAIN_LENGTH } from './traffic';
-import { FREIGHT_BAGGAGE } from './freight-fleet';
+import { freightVanId } from './freight-fleet';
 
 export function compositionReason(
   s: GameState,
@@ -12,12 +18,12 @@ export function compositionReason(
   serviceLength: number,
   locomotive?: Vehicle,
 ): string | null {
-  if (c.vehicleIds.includes(FREIGHT_BAGGAGE))
+  if (c.vehicleIds.includes(freightVanId(s)))
     return 'Der Pw gehört zur Übergabelok und ist keine Fracht.';
   if (c.vehicleIds.some((id) => s.vehicles[id].kind === 'locomotive'))
     return 'Rangierlok abkuppeln und das Übergabegleis räumen.';
-  if (c.vehicleIds.some((id) => !departureReady(s, id)))
-    return 'Wagenaufträge zuerst durch Beladen oder Entladen am richtigen Anschluss abschließen.';
+  const reason = wagonReleaseReason(s, c.vehicleIds);
+  if (reason) return reason;
   if (
     consistLength(s, c) + serviceLength + COUPLER_GAP >
     MAX_VISITING_TRAIN_LENGTH
@@ -31,19 +37,17 @@ export function placementReason(
   stationId = s.freight?.stationId,
 ): string | null {
   if (c.offstage) return 'Wagen müssen in der Betriebsstelle stehen.';
-  const own = occupancy(s).filter((o) => o.consistId === c.id),
-    edgeId = own[0]?.edgeId;
-  if (
-    !stationOf(s.network, stationId).trackIds.includes(edgeId) ||
-    own.some(
-      (o) =>
-        o.edgeId !== edgeId ||
-        o.low < 90 ||
-        o.high > s.network.edges[edgeId].geometry.length - 90,
-    )
-  )
-    return 'Wagen vollständig zwischen den Grenzbereichen eines Übergabegleises abstellen (90 m Abstand zu beiden Enden).';
-  if (occupancy(s).some((o) => o.edgeId === edgeId && o.consistId !== c.id))
+  const margin = freightPlan(s).clearance;
+  if (margin === undefined) return 'Keine Übergabe auf Abruf vorgesehen.';
+  const reason = groupPosition(
+    s,
+    c,
+    stationOf(s.network, stationId).trackIds,
+    margin,
+  );
+  if (reason === 'outside')
+    return `Wagen vollständig zwischen den Grenzbereichen eines Übergabegleises abstellen (${margin} m Abstand zu beiden Enden).`;
+  if (reason === 'occupied')
     return 'Das Übergabegleis muss außer dem fertigen Wagenzug frei sein.';
   return null;
 }
@@ -57,9 +61,7 @@ export function hasFreightCollection(
   return s.consists.some(
     (c) =>
       c.vehicleIds.length > 0 &&
-      c.speed === 0 &&
-      c.target === null &&
-      !s.reservations.some((r) => r.consistId === c.id) &&
+      !groupBlocked(s, c) &&
       !compositionReason(s, c, serviceLength, locomotive) &&
       !placementReason(s, c, stationId),
   );

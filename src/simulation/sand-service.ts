@@ -1,3 +1,4 @@
+import { craneLocations, craneBase } from './crane-sites';
 import type { GameState, Network, Vehicle } from '../shared/types';
 import { sandFillingAnchors } from '../shared/vehicle-sand-anchors';
 import { vehicleParts } from '../shared/vehicle-parts';
@@ -8,25 +9,28 @@ import { supplyCapacity } from './locomotive-classes';
 import { book } from './ledger';
 import { ownVehicle } from './prices';
 
-export const SAND_STOCK = 1500;
+export { SAND_STOCK } from './level-depot';
 export const SAND_PRICE = 0.02;
 export const SAND_REACH = 3.6;
-export function sandSite(network: Network) {
-  const edge = network.edges.shed;
-  if (!edge || edge.geometry.length < 100) return null;
-  const distance = edge.geometry.length - 82;
-  const p = sample(edge.geometry, distance);
-  return {
-    id: 'sand' as const,
-    edgeId: edge.id,
-    distance,
-    restAngle: p.angle,
-    track: { x: p.x, y: p.y },
-    ground: {
-      x: p.x + Math.sin(p.angle) * SAND_REACH,
-      y: p.y - Math.cos(p.angle) * SAND_REACH,
-    },
-  };
+export function sandSites(n: Network) {
+  return craneLocations(n).flatMap(({ plan, ...site }) =>
+    plan.kind === 'sand'
+      ? [
+          {
+            ...site,
+            kind: plan.kind,
+            industry: plan.industry,
+            ground: craneBase(site, SAND_REACH),
+          },
+        ]
+      : [],
+  );
+}
+export function sandSite(n: Network, id?: string) {
+  const sites = sandSites(n).filter(
+    (site) => id === undefined || site.id === id,
+  );
+  return sites.length === 1 ? sites[0] : null;
 }
 type Site = NonNullable<ReturnType<typeof sandSite>>;
 function along(site: Site, p: { x: number; y: number }) {
@@ -55,24 +59,43 @@ export function sandOffset(n: Network, v: Vehicle, site: Site, sign: number) {
   }
   return site.distance - center;
 }
-export function sandConnection(s: GameState, id: string) {
-  const site = sandSite(s.network);
+export function sandConnection(s: GameState, id: string, siteId?: string) {
+  return connectedSandTower(s, id, siteId)?.position ?? null;
+}
+export function connectedSandTower(s: GameState, id: string, siteId?: string) {
   const pose = vehiclePoses(s).find((p) => p.id === id && !p.offstage);
-  if (!site || pose?.edgeId !== site.edgeId) return null;
+  if (!pose) return null;
   const parts = Object.fromEntries(
     vehiclePartPoses(s, id).map((p) => [p.partId, p]),
   );
   const anchors = sandFillingAnchors(s.vehicles[id].model, pose, parts);
-  return (
-    anchors.find(
+  for (const site of sandSites(s.network)) {
+    if (
+      site.edgeId !== pose.edgeId ||
+      (siteId !== undefined && site.id !== siteId)
+    )
+      continue;
+    const position = anchors.find(
       ({ position: p }) =>
         Math.abs(along(site, p)) <= 0.05 &&
         Math.hypot(p.x - site.track.x, p.y - site.track.y) < 0.35,
-    )?.position ?? null
-  );
+    )?.position;
+    if (position) return { site, position };
+  }
+  return null;
 }
 export function sandReason(s: GameState, v: Vehicle) {
-  if (!sandConnection(s, v.id)) return 'Lok am Sandturm ausrichten.';
+  const connected = connectedSandTower(s, v.id);
+  if (!connected) return 'Lok am Sandturm ausrichten.';
+  if (
+    s.consists.some(
+      (c) =>
+        c.service?.kind === 'sand' &&
+        c.vehicleIds[0] !== v.id &&
+        sandConnection(s, c.vehicleIds[0], connected.site.id),
+    )
+  )
+    return 'Sandturm bereits belegt.';
   if (v.sand >= supplyCapacity(v).sand) return 'Sandbehälter bereits voll.';
   if (s.workshop.sand <= 0) return 'Sandlager leer.';
   return null;

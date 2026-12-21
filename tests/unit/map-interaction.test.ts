@@ -13,17 +13,19 @@ import {
   leverMarkerRadius,
 } from '../../src/rendering/map-markers';
 import {
-  trackNameplates,
+  trackNameplates as levelPlates,
   trackPlateRows,
 } from '../../src/rendering/track-nameplates';
 
 it('selects interlockings within their rendered asset and leaves nearby empty ground unselected', () => {
   const state = createWorld();
   for (const box of state.network.interlockings) {
-    const b = interlockingBuildingBounds(box)!;
+    const b = interlockingBuildingBounds(state.network, box)!;
     expect(b.width).toBeGreaterThan(0);
     expect(b.height).toBeGreaterThan(0);
-    expect(pickSelection(state, interlockingFocusPoint(box), 8)).toEqual({
+    expect(
+      pickSelection(state, interlockingFocusPoint(state.network, box), 8),
+    ).toEqual({
       kind: 'interlocking',
       id: box.id,
     });
@@ -31,7 +33,7 @@ it('selects interlockings within their rendered asset and leaves nearby empty gr
       { x: b.x - 0.1, y: box.point.y },
       { x: box.point.x, y: b.y - 0.1 },
     ])
-      expect(containsInterlockingBuilding(box, p)).toBe(false);
+      expect(containsInterlockingBuilding(state.network, box, p)).toBe(false);
     expect(
       pickSelection(state, { x: box.point.x + 19, y: box.point.y + 20 }, 8),
     ).not.toEqual({ kind: 'interlocking', id: box.id });
@@ -47,8 +49,13 @@ it('keeps target and signal markers compact in screen pixels at every camera zoo
 
 it('spaces nearby track labels without shifting labels in unrelated station areas', () => {
   for (const scale of [0.1, 1, 8, 32]) {
+    const trackNameplates = levelPlates(createWorld().network);
     const rows = trackPlateRows(
-      trackNameplates.map((p) => ({ x: p.x * scale, y: p.y * scale + 40 })),
+      trackNameplates.map((p) => ({
+        group: p.group,
+        x: p.x * scale,
+        y: p.y * scale + 40,
+      })),
     );
     for (const group of new Set(trackNameplates.map((p) => p.group))) {
       const indices = trackNameplates.flatMap((p, i) =>

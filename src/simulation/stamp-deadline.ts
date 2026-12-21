@@ -1,3 +1,4 @@
+import { staffCall } from './level-voices';
 import type { GameState, TimetableEntry } from '../shared/types';
 import { emit } from './engine-events';
 import { book } from './ledger';
@@ -71,8 +72,7 @@ function inspectorNotice(s: GameState, e: TimetableEntry) {
   const call = {
     line: { id: 'fine' as const, vars: { facts, code: 'stamp' } },
     role: 'inspector' as const,
-    from: 'Albrecht von Hagen · Bahnaufsicht',
-    speaker: 'albrecht-von-hagen' as const,
+    ...staffCall(s, 'inspector'),
     targets: [],
   };
   radio(s, call, facts, 'warning');

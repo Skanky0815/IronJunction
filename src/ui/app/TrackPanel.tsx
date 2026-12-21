@@ -1,3 +1,4 @@
+import { primaryLocomotive } from '../../simulation/station-stock';
 import { TrainFront } from 'lucide-react';
 import type { TrackEdge } from '../../shared/types';
 import { occupancy } from '../../simulation/track';
@@ -55,18 +56,21 @@ function TrackSpecs({ ctx, edge }: Props) {
 }
 
 export function TrackPanel({ ctx, edge }: Props) {
+  const id = primaryLocomotive(ctx.state);
   return (
     <div className="panel-content">
       <span className="type-pill">GLEISINSPEKTOR</span>
       <h2>{edge.name}</h2>
       <TrackSpecs ctx={ctx} edge={edge} />
-      <button
-        className="secondary full"
-        onClick={() => ctx.ui.select({ kind: 'vehicle', id: 'lok-01' })}
-      >
-        <TrainFront size={15} />
-        Lokomotive auswählen
-      </button>
+      {id && (
+        <button
+          className="secondary full"
+          onClick={() => ctx.ui.select({ kind: 'vehicle', id })}
+        >
+          <TrainFront size={15} />
+          Lokomotive auswählen
+        </button>
+      )}
     </div>
   );
 }

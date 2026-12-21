@@ -66,7 +66,7 @@ export function renderWithGame(
   const latest: Live = { state: initial, ctx: null, set: () => {} };
   function Harness() {
     const [state, setState] = useState(initial);
-    const ui = useAppUi();
+    const ui = useAppUi(state);
     const controls = useRef<MapControls | null>({
       focus() {},
       settle() {},

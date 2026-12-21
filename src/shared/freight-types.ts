@@ -1,3 +1,6 @@
+import type { IndustryId } from './economy-types';
+import type { NeighbourId } from '../levels/network/rail-network';
+export type FreightNeighbour = Extract<NeighbourId, IndustryId>;
 export type FreightPhase =
   | 'scheduled'
   | 'requested'
@@ -23,7 +26,7 @@ export type FreightWagonSpec = {
 };
 export type FreightTraffic = {
   stationId: string;
-  collectionOrigin?: 'lindenau' | 'westhafen';
+  collectionOrigin?: FreightNeighbour;
   deliveryOnly?: boolean;
   stockIds?: string[];
   yardTrack?: string;

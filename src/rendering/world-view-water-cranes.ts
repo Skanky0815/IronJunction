@@ -1,4 +1,3 @@
-import { groundLevel } from '../simulation/track-height';
 import { gpuLift } from './gpu/gpu-routing';
 import { visibleNear } from './camera-transform';
 import { CRANE_OVERHEAD_PARTS } from './water-crane-model';
@@ -75,9 +74,7 @@ export function createWaterCranes(ctx: WorldContext) {
       if (!visible || key === crane.key) continue;
       crane.key = key;
       changed = true;
-      gpuLift(groundLevel(ctx.network, crane.site.ground), () =>
-        repaintCrane(crane, frame, detailed),
-      );
+      gpuLift(crane.site.z, () => repaintCrane(crane, frame, detailed));
     }
     ctx.element.dataset.waterCranes = phases.join(',');
     return changed;

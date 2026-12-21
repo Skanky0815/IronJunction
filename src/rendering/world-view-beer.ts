@@ -1,4 +1,6 @@
 import { beerBarrel, barrelCount } from './beer-barrel';
+import { vehiclePoses } from '../simulation/track';
+import { loadingSiding } from '../simulation/loading-siding';
 import { cargoDoorOpening, loadingDoorSide } from '../simulation/cargo-doors';
 import type { GameState, Vehicle } from '../shared/types';
 import { BEER_DISPLAY } from '../shared/beer-wagon';
@@ -41,7 +43,11 @@ function previewMotion(s: GameState, v: Vehicle) {
     c.vehicleIds.some((id) => s.vehicles[id].kind === 'locomotive')
   )
     return beerStill;
-  const side = loadingDoorSide(s, { site: 'goodsShed', vehicleId: v.id });
+  const poses = vehiclePoses(s);
+  const wagon = poses.find((p) => p.id === v.id);
+  if (!wagon) return beerStill;
+  const site = loadingSiding(wagon.edgeId, s.network);
+  const side = loadingDoorSide(s, { site, vehicleId: v.id }, poses);
   if (!side) return beerStill;
   const t = s.time % 24;
   return {

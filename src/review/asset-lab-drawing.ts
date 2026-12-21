@@ -377,6 +377,7 @@ const wagonLabels = () =>
   flatWagonsSetup();
 
 const PROJECTED_TYPES = [
+  'structure',
   'crossing',
   'sleeper',
   'bed',

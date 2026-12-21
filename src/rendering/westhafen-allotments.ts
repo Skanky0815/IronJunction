@@ -1,3 +1,4 @@
+import type { GardenRow } from '../levels/scenery';
 import { workerVegetableBed } from './worker-garden-plants';
 import { leafQuad } from './tree-map-model';
 import { understoryTexture } from './tree-study-understory';
@@ -7,49 +8,13 @@ import { createGpuStaticTemplate } from './gpu/gpu-static-template';
 import { placeAssembly, point, type Vec3, type Part } from './modular/assembly';
 import { assemblyFaces } from './modular/mesh';
 import { withDetail } from './modular/shape-detail';
-import { box, tube } from './platform-primitives';
+import { tube } from './platform-primitives';
 import { workerGarden } from './worker-garden-model';
 import { workerFence } from './worker-garden-fence';
 import { pumpPart } from './village-furniture';
 import { townMaterials } from './world-view-town-houses';
 import type { WorldContext } from './world-view-types';
 import type { Point } from '../shared/types';
-
-const starts = [464, 495, 531, 563];
-const base = 6.035;
-const path = (x: number, y: number, w: number, d: number, z = 0.05) =>
-  box(x, y, 0.005, w, d, z - 0.005, 0xbfb099, 'platformStone');
-const street = (x: number, y: number, w: number, d: number) =>
-  box(x, y, 0.005, w, d, 0.062, 0x948774, 'paving');
-
-export function gardenStreets() {
-  return [
-    path(525, -66, 75, 1.9),
-    path(529.5, -77.6, 1.5, 11.6),
-    path(591, -77.6, 1.5, 11.6),
-    street(526, -66, 73, 1.52),
-    path(529.5, -93.5, 63, 4, 0.043),
-    path(529.5, -83.5, 63, 6, 0.041),
-    path(592.5, -105.1, 9, 39.1, 0.032),
-    street(594.2, -105.1, 5.6, 39.1),
-    path(521, -44.5, 8, 29.3),
-    street(522.3, -44.5, 5.4, 26.5),
-    path(456, -22, 65, 6.8, 0.051),
-    path(457.5, -29.4, 63, 1.8, 0.046),
-    street(456, -20, 66.3, 4),
-    path(529, -18.5, 69, 3.3, 0.051),
-    box(452, -15.2, 0.005, 146, 2.1, 0.044, 0xb59f7e, 'platformGravel'),
-    ...[465, 488, 513].map((x) => path(x, -29.4, 1.5, 7.4)),
-    ...[488.4, 519.4, 555.4, 587.4].map((x) => path(x, -13.1, 2.4, 6.4)),
-  ];
-}
-
-const rows = [
-  [8, 9.8, 7.8],
-  [9.6, 7.6, 8.4],
-  [7.6, 8.8, 9.2],
-  [9, 8.8, 7.8],
-];
 
 function crown(p: Vec3, size: number, angle: number) {
   return [
@@ -166,11 +131,15 @@ function plot(n: number, width: number, center: number) {
   ];
 }
 
-function gardenRow(ctx: WorldContext, row: number) {
+function gardenRow(
+  ctx: WorldContext,
+  row: number,
+  { widths, z: base }: GardenRow,
+) {
   let edge = 3.2;
   const parts: Part[] = [
     { id: 'house', origin: point(0, 0, base), shapes: [] },
-    ...rows[row].flatMap((width, i) => {
+    ...widths.flatMap((width, i) => {
       edge -= width;
       return plot(row * 3 + i, width, edge + width / 2);
     }),
@@ -193,14 +162,18 @@ type Plant = (
   z: number,
   size: number,
 ) => void;
-export function drawAllotments(ctx: WorldContext, plant: Plant) {
-  starts.forEach((x, i) => {
-    const model = gardenRow(ctx, i)();
-    model.place(x, -3.1, Math.PI);
-    model.root.position.set(x, -3.1);
+export function drawAllotments(
+  ctx: WorldContext,
+  plant: Plant,
+  rows: GardenRow[],
+) {
+  rows.forEach(({ x, y, z: base }, i) => {
+    const model = gardenRow(ctx, i, rows[i])();
+    model.place(x, y, Math.PI);
+    model.root.position.set(x, y);
     model.root.label = 'scenery:westhafen:allotments';
     ctx.layers.scenery.addChild(model.root);
-    plant(ctx, { x: x + 24.7, y: -5.2 }, i + 1, base, 0.49);
-    plant(ctx, { x: x + 27.1, y: -11.6 }, i + 3, base, 0.39);
+    plant(ctx, { x: x + 24.7, y: y - 2.1 }, i + 1, base, 0.49);
+    plant(ctx, { x: x + 27.1, y: y - 8.5 }, i + 3, base, 0.39);
   });
 }

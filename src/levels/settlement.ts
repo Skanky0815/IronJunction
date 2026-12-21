@@ -1,0 +1,81 @@
+import {
+  Layout,
+  type Scenery,
+  type VillageSite,
+  type Farmland,
+} from './scenery';
+import { pavedLane } from './roads';
+
+type TreeRow = {
+  x: number;
+  y: number;
+  step: number;
+  count: number;
+  scale: number;
+  wave?: number;
+  stagger?: number;
+  gap?: [number, number];
+};
+type Block =
+  | { houses: VillageSite[]; ground?: number; paths?: boolean }
+  | { paving: [number, number, number, number][] }
+  | { trees: TreeRow };
+type Settlement = {
+  farmland: Farmland;
+  blocks: Block[];
+  woods?: Scenery['woods'];
+};
+
+function trees(l: Layout, row: TreeRow) {
+  for (let i = 0; i < row.count; i++) {
+    const x = row.x + i * row.step;
+    if (row.gap && Math.abs(x - row.gap[0]) <= row.gap[1]) continue;
+    const y =
+      row.y +
+      Math.sin(i) * (row.wave ?? 0) -
+      (row.stagger ? i % row.stagger : 0);
+    l.plant({ x, y }, i, 0, row.scale);
+  }
+}
+export function frontage(
+  xs: number[],
+  y: number,
+  kinds: readonly VillageSite[0][],
+): VillageSite[] {
+  if (xs.length !== kinds.length)
+    throw Error('Fehlender Haustyp in der Häuserzeile.');
+  return xs.map((x, i) => [kinds[i], x, y, 0]);
+}
+export function sideStreets(xs: number[], from: number, to: number, half = 2) {
+  return xs.map((x) => [
+    x - half,
+    from,
+    x + half,
+    from,
+    x + half,
+    to,
+    x - half,
+    to,
+  ]);
+}
+export function settlement({ farmland, blocks, woods }: Settlement): Scenery {
+  return {
+    farmland,
+    woods,
+    roads: () => ({
+      routes: farmland.roads.map(([coords]) => pavedLane(coords)),
+    }),
+    layout(network) {
+      const l = new Layout(network);
+      for (const block of blocks) {
+        if ('trees' in block) trees(l, block.trees);
+        else if ('paving' in block)
+          for (const [x, y, w, h] of block.paving) l.pave({ x, y }, w, h);
+        else
+          for (const [kind, x, y, angle] of block.houses)
+            l.house(kind, { x, y }, angle, block.ground, block.paths);
+      }
+      return l.items;
+    },
+  };
+}

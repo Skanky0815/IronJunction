@@ -1,3 +1,9 @@
+import {
+  platformDoorOpening,
+  coachPlatformDoors,
+} from '../../src/rendering/compartment-coach-platform';
+import { validateSave } from '../../src/persistence/save';
+import { platformBase } from '../../src/rendering/platform-station';
 import { it, expect } from 'vitest';
 import { westhafen } from '../../src/simulation/westhafen';
 import { tick } from '../../src/simulation/engine';
@@ -6,7 +12,7 @@ import { FIXED_TIMETABLE } from '../../src/simulation/fixed-timetable';
 
 it('P-Züge wenden bei belegtem P4 über U1 und fahren nach Falkenried zurück', () => {
   const s = westhafen();
-  const [run] = s.westhafenRuns!;
+  const [run] = s.scheduledRuns!;
   const p4 = s.consists.find((x) => x.id === 'offene')!;
   p4.path = [{ edgeId: 'p4', direction: 1 }];
   const c = s.consists.find((x) => x.id === run.consistId)!;
@@ -14,8 +20,10 @@ it('P-Züge wenden bei belegtem P4 über U1 und fahren nach Falkenried zurück',
   const departures: number[] = [],
     numbers: number[] = [];
   const loop = new Set<number>();
-  const rapidRun = s.westhafenRuns!.find((r) => r.service === 'rapid')!;
+  const rapidRun = s.scheduledRuns!.find((r) => r.service === 'rapid')!;
   const rapid = s.consists.find((x) => x.id === rapidRun.consistId)!;
+  expect(platformBase(s.network)).toBe(6);
+  let checkedDoors = false;
   const stops: string[] = [];
   let stoppedAt = 0;
   const rapidDepartures: number[] = [];
@@ -34,6 +42,23 @@ it('P-Züge wenden bei belegtem P4 über U1 und fahren nach Falkenried zurück',
     if (priorRapid === 'boarding' && rapidRun.phase === 'departing') {
       expect(s.time - stoppedAt).toBeGreaterThanOrEqual(180 - 1e-6);
       expect(s.time).toBeGreaterThanOrEqual(rapidRun.departure);
+    }
+    if (
+      !checkedDoors &&
+      run.phase === 'boarding' &&
+      run.ready - s.time < 30 &&
+      run.ready > s.time
+    ) {
+      const pose = vehiclePoses(s).find(
+        (p) => p.consistId === c.id && s.vehicles[p.id].kind === 'coach',
+      )!;
+      const doors = coachPlatformDoors(s, pose);
+      expect(doors.doorSide).not.toBe(0);
+      expect(doors.door).toBe(1);
+      expect(platformDoorOpening(validateSave(structuredClone(s)), c.id)).toBe(
+        1,
+      );
+      checkedDoors = true;
     }
     if (c.status === 'Sicherungshalt') throw Error(c.status);
     if (i % 20 === 0 && !c.offstage) {
@@ -66,13 +91,15 @@ it('P-Züge wenden bei belegtem P4 über U1 und fahren nach Falkenried zurück',
       numbers.push(c.train!.number);
     }
     if (run.phase === 'departing') {
+      expect(platformDoorOpening(s, c.id)).toBe(0);
       expect([...c.vehicleIds].sort()).toEqual(stock);
       expect(c.vehicleIds[0]).toBe('t11-01');
       expect(locate(s.network, c.path, c.head).direction).toBe(1);
       numbers.push(c.train!.number);
     }
-    if (run.phase === 'outbound') expect(c.offstage).toBe('east-out');
+    if (run.phase === 'outbound') expect(c.offstage).toBe('branch');
   }
+  expect(checkedDoors).toBe(true);
   expect(run.visit).toBe(6);
   expect(loop.size).toBe(5);
   expect(numbers).toEqual([802, 803, 804, 805, 806, 807, 808, 809, 810, 811]);
@@ -88,6 +115,10 @@ it('P-Züge wenden bei belegtem P4 über U1 und fahren nach Falkenried zurück',
   }
   expect(p4.head).toBe(105);
   expect(
-    s.westhafenRuns!.filter((x) => x.service !== 'goods').map((x) => x.visit),
+    s
+      .scheduledRuns!.filter(
+        (x) => !x.counter && x.service !== 'goods' && x.service !== 'special',
+      )
+      .map((x) => x.visit),
   ).toEqual([6, 2, 3]);
 }, 90000);

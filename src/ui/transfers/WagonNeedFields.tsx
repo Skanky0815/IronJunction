@@ -82,8 +82,14 @@ function WagonCountField({
   );
 }
 
-function CommodityField({ neighbourId, model, value, change }: CargoProps) {
-  const options = industry(neighbourId as IndustryId).stores.filter(
+function CommodityField({
+  ctx,
+  neighbourId,
+  model,
+  value,
+  change,
+}: CargoProps) {
+  const options = industry(neighbourId as IndustryId, ctx.state).stores.filter(
     (s) => s.role === 'output' && cargoSpec(model, s.commodity),
   );
   return (
@@ -112,8 +118,8 @@ function CommodityField({ neighbourId, model, value, change }: CargoProps) {
 function DestinationField({ ctx, neighbourId, value, change }: CargoProps) {
   const options = ctx.state.economy.industries.filter(
     ({ id }) =>
-      routeAllowed(neighbourId as IndustryId, id) &&
-      industry(id).stores.some(
+      routeAllowed(neighbourId as IndustryId, id, ctx.state) &&
+      industry(id, ctx.state).stores.some(
         (s) => s.role === 'input' && s.commodity === value.commodity,
       ),
   );
@@ -132,7 +138,7 @@ function DestinationField({ ctx, neighbourId, value, change }: CargoProps) {
         <option value="">Frachtziel wählen</option>
         {options.map(({ id }) => (
           <option key={id} value={id}>
-            {industry(id).name}
+            {industry(id, ctx.state).name}
           </option>
         ))}
       </TransferSelect>

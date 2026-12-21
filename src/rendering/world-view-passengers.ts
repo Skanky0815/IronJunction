@@ -39,7 +39,7 @@ export function drawWorldPassengers(
 
 const stationModels = new WeakMap<
   FrameDraw['s']['network'],
-  { key: string; model: ReturnType<typeof stationPeople> }
+  { key: string; base: number; model: ReturnType<typeof stationPeople> }
 >();
 function stationModel(s: FrameDraw['s']) {
   const population = stationPopulation(s);
@@ -48,24 +48,25 @@ function stationModel(s: FrameDraw['s']) {
     const { count, seed } = population;
     entry = {
       key: population.key,
+      base: BED_TOP,
       model: stationPeople(s.network, count, seed),
     };
     stationModels.set(s.network, entry);
   }
-  return { seed: population.seed, model: entry.model };
+  return { seed: population.seed, model: entry.model, base: entry.base };
 }
 
 function drawStationPassengers(frame: FrameDraw, pool: DisplayPool<Container>) {
-  const { seed, model } = stationModel(frame.s);
+  const { seed, model, base } = stationModel(frame.s);
   for (const person of model.people)
     pool.take(`station:${person.id}`, `${seed}/${person.id}`, () =>
-      gpuLift(BED_TOP, () =>
+      gpuLift(base, () =>
         personnelDrawing(person.parts(), 0, `station:${person.id}`),
       ),
     );
   frame.element.dataset.waitingPassengers = String(model.standing);
   frame.element.dataset.seatedBenchPassengers = String(model.seated);
-  frame.element.dataset.stationMasters = '1';
+  frame.element.dataset.stationMasters = model.people.length ? '1' : '0';
 }
 
 function coachDrawing(

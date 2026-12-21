@@ -17,18 +17,6 @@ export type Quay = {
 };
 
 export type StationNavigation = {
-  timetable?: 'guide' | 'runs' | 'log';
-  guide?: {
-    arrival: number;
-    departure: number;
-    track: string;
-    from: string;
-    inbound: string;
-    outbound: string;
-    tutorial: string;
-    note: string;
-    area: string;
-  };
   sections?: ('orders' | 'line' | 'cashbook' | 'templates')[];
   firstIndustry?: IndustryId;
   jumps?: {

@@ -44,7 +44,7 @@ function freightOriginStart(s: GameState) {
     serviceEntry(
       s.network,
       'freight',
-      freightInboundDirection(freightOrigin(s)),
+      freightInboundDirection(s.network, freightOrigin(s)),
     ),
   );
 }

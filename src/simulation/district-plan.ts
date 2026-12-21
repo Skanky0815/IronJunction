@@ -1,65 +1,63 @@
-import type { DistrictStates, PlannedLeg } from '../shared/district';
-import { dayTrains } from './timetable-preview';
-import { westhafenDay } from './westhafen-schedule';
-import { dayOf, DAY } from './service-day';
+import { serviceRoute } from './line-plan';
+import { stateLevel } from '../levels/catalog';
+import { DAY, dayOf, inServiceHours } from './service-day';
+export { LINE_SLOTS } from '../levels/network/line-slots';
+import type { GameState } from '../shared/types';
+import type { LineId, Route } from '../levels/network/timetable';
 
-export function districtPlan({
-  falkenried: f,
-  westhafen: w,
-  kleinwalde: k,
-}: DistrictStates) {
-  const trains = dayTrains(f);
-  const legs: PlannedLeg[] = [];
-  for (const r of westhafenDay(w)) addTrain(legs, trains, r);
-  addBranch(legs, k);
-  return legs.sort((a, b) => (a.start ?? a.end!) - (b.start ?? b.end!));
+export function routeFor(s: GameState, service: LineId, consistId?: string) {
+  const level = stateLevel(s);
+  const route = serviceRoute(level, service, consistId);
+  if (
+    !level ||
+    !route ||
+    !route.calls.includes(level.id) ||
+    new Set(route.calls).size !== route.calls.length
+  )
+    throw Error('Ungültiger Zuglauf für ' + service);
+  checkTiming(route, service);
+  return route;
 }
-function addTrain(
-  legs: PlannedLeg[],
-  trains: ReturnType<typeof dayTrains>,
-  r: ReturnType<typeof westhafenDay>[number],
+export function checkTiming(route: Route, service: LineId) {
+  if (!Number.isFinite(route.interval) || route.interval < 1)
+    throw Error('Ungültiger Takt für ' + service);
+  if (route.first === null && !route.variable)
+    throw Error('Fehlende erste Trasse');
+  if (
+    route.first !== null &&
+    (!(route.first >= 0 && route.first < DAY) || !inServiceHours(route.first))
+  )
+    throw Error('Ungültige erste Trasse');
+  const { variable, startDelay = 0 } = route;
+  if (
+    !Number.isFinite(startDelay) ||
+    startDelay < 0 ||
+    (variable &&
+      (route.first !== null ||
+        !variable.seed ||
+        !Number.isFinite(variable.lead) ||
+        variable.lead < 0 ||
+        !Number.isFinite(variable.spread) ||
+        variable.spread < 0 ||
+        variable.spread >= 1 ||
+        variable.restart < 0 ||
+        variable.restart >= DAY ||
+        !inServiceHours(variable.restart)))
+  )
+    throw Error('Ungültiger variabler Fahrplan für ' + service);
+}
+export function regularSlot(s: GameState, service: LineId, consistId?: string) {
+  const { first, interval } = routeFor(s, service, consistId);
+  if (first === null || !Number.isFinite(first) || first < 0 || first >= DAY)
+    throw Error('Fehlende erste Trasse für ' + service);
+  return { first, interval };
+}
+
+export function* dailySlots(
+  first: number,
+  interval: number,
+  until = (dayOf(first) + 1) * DAY - 1,
 ) {
-  const through = trains.find(
-    (t) => t.service === r.service && t.number === r.number,
-  );
-  if (!r.counter && r.entry === 'east-in' && through?.plannedDeparture != null)
-    legs.push({
-      from: 'Falkenried',
-      to: 'Westhafen',
-      service: r.service,
-      number: r.number,
-      start: through.plannedDeparture,
-      end: r.arrival,
-    });
-  const number = r.number + Number(r.service === 'passenger' && !r.counter);
-  const back = trains.find(
-    (t) => t.service === r.service && t.number === number,
-  );
-  if (r.exit === 'east-out' && back)
-    legs.push({
-      from: 'Westhafen',
-      to: 'Falkenried',
-      service: r.service,
-      number,
-      start: r.departure,
-      end: back.plannedArrival,
-    });
-}
-function addBranch(legs: PlannedLeg[], k: DistrictStates['kleinwalde']) {
-  const guide = k.network.stations![0].navigation!.guide!;
-  const day = dayOf(k.time) * DAY;
-  legs.push(
-    {
-      from: guide.from,
-      to: 'Kleinwalde',
-      label: guide.inbound,
-      end: day + guide.arrival,
-    },
-    {
-      from: 'Kleinwalde',
-      to: guide.from,
-      label: guide.outbound,
-      start: day + guide.departure,
-    },
-  );
+  for (let due = first; due <= until; due += interval)
+    if (inServiceHours(due)) yield due;
 }

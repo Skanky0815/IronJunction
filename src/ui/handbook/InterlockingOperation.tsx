@@ -7,7 +7,9 @@ export function RouteSection() {
       <p>
         Rechts neben den Hebeln findest du die Fahrstraßenschalter nach Gleis
         geordnet. Das Schild am Knebel zeigt Startsignal und Ziel. Die
-        Weichenlage bestimmt, welche Fahrstraße du sperren kannst.
+        Weichenlage bestimmt, welche Fahrstraße du sperren kannst. In Westhafen
+        enden die Rangierfahrstraßen zum Hafen, zum Bw und zur Wagenreinigung
+        vor der ersten Handweiche. Stelle sie vor der Weiterfahrt vor Ort.
       </p>
       <p>
         Passende Gegenfahrstraßen teilen einen Knebel: oben Hinweg, unten

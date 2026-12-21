@@ -1,3 +1,6 @@
+import { platformDoorOpening } from '../../src/rendering/compartment-coach-platform';
+import { stationPopulation } from '../../src/rendering/station-passenger-plan';
+import { tick } from '../../src/simulation/engine';
 import { departureState } from '../../src/test-levels/levels/e2e-kleinwalde-ausfahrt';
 import { KW_LINE } from '../../src/simulation/kleinwalde-line';
 import { expect, it } from 'vitest';
@@ -86,6 +89,11 @@ it('sichert den PmG von A bis zur H-Tafel und erkennt die Rückfahrt über P', (
   const stop = locate(s.network, c.path, c.head);
   expect(stop.edgeId).toBe('platform');
   expect(stop.distance).toBeCloseTo(136, 6);
+  const crowd = stationPopulation(s);
+  for (let i = 0; i < 60; i++) tick(s);
+  expect(platformDoorOpening(s, c.id)).toBe(1);
+  expect(stationPopulation(s).count).toBe(crowd.count);
+  expect(c.speed).toBe(0);
   applyCommand(s, {
     type: 'releasePreparedRoute',
     routeId: s.preparedRoutes[0].id,

@@ -2,6 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { expect, it } from 'vitest';
 import { kleinwalde } from '../../src/simulation/kleinwalde';
 import { westhafen } from '../../src/simulation/westhafen';
+import { createGame } from '../../src/simulation/fixed-timetable';
 import { createWorld } from '../../src/simulation/world';
 import { renderShell } from './harness';
 
@@ -50,7 +51,7 @@ it('verwendet das Angebot des Levels auch bei geändertem Stationsnamen und Kenn
   ).toBeTruthy();
 });
 
-it.each([createWorld, westhafen, kleinwalde])(
+it.each([createGame, westhafen, kleinwalde])(
   'zeigt den Tagesfahrplan des Levels im gemeinsamen Zugmeldebuch',
   (start) => {
     const state = start();
@@ -69,4 +70,7 @@ it('zeigt den Lieferweg im Westhafener Fahrzeugkatalog', () => {
   fireEvent.click(navigation().getByRole('button', { name: /^Kassenbuch/ }));
   fireEvent.click(screen.getByRole('tab', { name: 'Beschaffung' }));
   expect(screen.getByText(/Dg aus Falkenried .*auf G5/)).toBeTruthy();
+  fireEvent.click(screen.getByRole('tab', { name: 'Kohle' }));
+  expect(screen.getByText(/Kohleverladung · K2\/K3/)).toBeTruthy();
+  expect(screen.queryByText(/Zeche Lindenau/)).toBeNull();
 });

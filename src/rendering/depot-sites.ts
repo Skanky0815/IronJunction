@@ -1,3 +1,4 @@
+import { objectSite } from './object-placement';
 import { sample } from '../simulation/geometry';
 import type { Network, Point } from '../shared/types';
 import {
@@ -11,22 +12,9 @@ export type ShedSite = {
   y: number;
   angle: number;
   variant: 'complete' | 'single';
+  z?: number;
   halfLength: number;
   halfWidth: number;
-};
-
-export const ENGINE_SHED_SITE: ShedSite = {
-  x: 72.5,
-  y: 367.25,
-  angle: 0,
-  variant: 'complete',
-  halfLength: SHED_HALF_LENGTH,
-  halfWidth: SHED_HALF_WIDTH,
-};
-export const WATER_TOWER_SITE = {
-  x: 62,
-  y: 395.5,
-  angle: (200 * Math.PI) / 180,
 };
 
 export function singleShedSite(edgeId: string, network: Network): ShedSite {
@@ -44,13 +32,19 @@ export function singleShedSite(edgeId: string, network: Network): ShedSite {
   };
 }
 
-export function engineShedSite(network?: Network): ShedSite | null {
-  if (!network || network.edges.standby) return ENGINE_SHED_SITE;
-  const shed = network.engineShed;
-  return shed ? singleShedSite(shed.edgeId, network) : null;
+export function engineShedSite(network: Network): ShedSite | null {
+  const site = objectSite(network, 'engineShed');
+  if (site)
+    return {
+      ...site,
+      variant: 'complete',
+      halfLength: SHED_HALF_LENGTH,
+      halfWidth: SHED_HALF_WIDTH,
+    };
+  if (network.stations?.length || !network.engineShed) return null;
+  return singleShedSite(network.engineShed.edgeId, network);
 }
-
-export function insideEngineShed(p: Point, site = ENGINE_SHED_SITE) {
+export function insideEngineShed(p: Point, site: ShedSite) {
   const dx = p.x - site.x,
     dy = p.y - site.y,
     c = Math.cos(site.angle),
@@ -60,11 +54,3 @@ export function insideEngineShed(p: Point, site = ENGINE_SHED_SITE) {
     Math.abs(-dx * s + dy * c) < site.halfWidth
   );
 }
-
-export const DEPOT_APRON: Point[] = [
-  { x: 50, y: 355 },
-  { x: 106, y: 355 },
-  { x: 126, y: 372 },
-  { x: 126, y: 402 },
-  { x: 50, y: 402 },
-];

@@ -1,6 +1,6 @@
-import type { Vehicle } from '../shared/types';
+import type { GameState, Vehicle } from '../shared/types';
 import type { PlannedFreightWagon } from './freight-planning';
-import { visitingWagon } from './freight-fleet';
+import { visitingWagon, transferFleet } from './freight-fleet';
 import { COUPLER_GAP } from './track';
 import { wagonClasses } from './wagon-classes';
 import { wagonVariantOptions } from './vehicle-variants';
@@ -13,6 +13,7 @@ import {
 import { manBrakes } from './brake-manning';
 
 type Formation = {
+  state: GameState;
   plans: PlannedFreightWagon[];
   service: Vehicle[];
   purchases: Vehicle[];
@@ -20,16 +21,24 @@ type Formation = {
   rule: FreightBrakeRule;
 };
 
-function plannedVehicle(plan: PlannedFreightWagon, index: number) {
+function plannedVehicle(
+  s: GameState,
+  plan: PlannedFreightWagon,
+  index: number,
+) {
   return {
-    ...visitingWagon(plan.spec, 1, index + 1),
+    ...visitingWagon(plan.spec, 1, index + 1, s.seed, transferFleet(s)),
     id: `brake-plan-${index}`,
     load: plan.amount,
   };
 }
 
 function vehicles(f: Formation) {
-  return [...f.service, ...f.plans.map(plannedVehicle), ...f.purchases];
+  return [
+    ...f.service,
+    ...f.plans.map((p, i) => plannedVehicle(f.state, p, i)),
+    ...f.purchases,
+  ];
 }
 
 function length(f: Formation) {
@@ -52,9 +61,9 @@ function upgrade(f: Formation, run: string[]) {
     if (run.length && !run.includes(`brake-plan-${i}`)) continue;
     const spec = brakedSpec(plan);
     if (!spec) continue;
-    const old = plannedVehicle(plan, i);
+    const old = plannedVehicle(f.state, plan, i);
     const improved = { ...plan, spec };
-    const next = plannedVehicle(improved, i);
+    const next = plannedVehicle(f.state, improved, i);
     if (brakeEquipment(next).handWeight <= brakeEquipment(old).handWeight)
       continue;
     if (length(f) + next.length - old.length > f.limit + 1e-6) continue;
@@ -65,6 +74,7 @@ function upgrade(f: Formation, run: string[]) {
 }
 
 export function brakeFreightPlan(
+  state: GameState,
   plans: PlannedFreightWagon[],
   service: Vehicle[],
   purchases: Vehicle[],
@@ -72,6 +82,7 @@ export function brakeFreightPlan(
   rule: FreightBrakeRule,
 ) {
   const f: Formation = {
+    state,
     plans: structuredClone(plans),
     service,
     purchases,

@@ -14,15 +14,9 @@ import { tonnes } from '../economy/economy-view';
 
 const EMPTY = 1e-7;
 
-const RECIPIENT: Partial<Record<IndustryId, string>> = {
-  saw: 'fürs Sägewerk',
-  mine: 'fürs Schotterwerk',
-  goodsShed: 'für den Güterschuppen',
-  bw: 'fürs Bw',
-};
-
-export function recipientText(id: IndustryId) {
-  return RECIPIENT[id] ?? `für ${industry(id).name}`;
+export function recipientText(id: IndustryId, s: GameState) {
+  const target = industry(id, s);
+  return target.recipient ?? `für ${target.name}`;
 }
 
 export function knownVehicles(s: GameState, c: Consist | undefined) {
@@ -43,12 +37,16 @@ function orderOf(s: GameState, v: Vehicle) {
   return v.orderId ? (s.orders.find((x) => x.id === v.orderId) ?? null) : null;
 }
 
-function deliveryTarget(o: CargoOrder | null, v: Vehicle) {
+function deliveryTarget(s: GameState, o: CargoOrder | null, v: Vehicle) {
   if (!o || o.phase === 'collected') return null;
-  if (o.operation === 'unload' && !industry(o.to).external)
-    return industry(o.to).name;
-  if (o.operation === 'load' && !industry(o.from).external && v.load <= EMPTY)
-    return `${industry(o.from).name} · zum Beladen`;
+  if (o.operation === 'unload' && !industry(o.to, s).external)
+    return industry(o.to, s).name;
+  if (
+    o.operation === 'load' &&
+    !industry(o.from, s).external &&
+    v.load <= EMPTY
+  )
+    return `${industry(o.from, s).name} · zum Beladen`;
   return null;
 }
 
@@ -63,7 +61,7 @@ export function vehicleCards(
   inbound: boolean,
 ): VehicleCard[] {
   return formationVehicles(vehicles).map((v) => {
-    const delivery = inbound ? deliveryTarget(orderOf(s, v), v) : null;
+    const delivery = inbound ? deliveryTarget(s, orderOf(s, v), v) : null;
     return {
       id: v.id,
       number: v.number,
@@ -74,12 +72,16 @@ export function vehicleCards(
   });
 }
 
-function deliveryKey(o: CargoOrder, v: Vehicle) {
+function deliveryKey(s: GameState, o: CargoOrder, v: Vehicle) {
   if (o.phase === 'collected') return null;
-  if (o.operation === 'unload' && !industry(o.to).external)
-    return `${o.commodity} ${recipientText(o.to)}`;
-  if (o.operation === 'load' && !industry(o.from).external && v.load <= EMPTY)
-    return `leer zum Beladen mit ${o.commodity} ${recipientText(o.from)}`;
+  if (o.operation === 'unload' && !industry(o.to, s).external)
+    return `${o.commodity} ${recipientText(o.to, s)}`;
+  if (
+    o.operation === 'load' &&
+    !industry(o.from, s).external &&
+    v.load <= EMPTY
+  )
+    return `leer zum Beladen mit ${o.commodity} ${recipientText(o.from, s)}`;
   return null;
 }
 
@@ -91,7 +93,7 @@ export function deliveries(s: GameState, vehicles: Vehicle[]) {
   const counts = new Map<string, number>();
   for (const v of vehicles) {
     const o = orderOf(s, v);
-    const key = o ? deliveryKey(o, v) : null;
+    const key = o ? deliveryKey(s, o, v) : null;
     if (key) counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   return [...counts].map(([key, n]) => `${wagonWord(n)} ${key}`);

@@ -1,13 +1,11 @@
-import { rememberedCamera, turnView } from './world-view-rotation';
-import { sample } from '../simulation/geometry';
+import { isQuarry } from '../simulation/industries';
+import { turnView } from './world-view-rotation';
 import { focusTownStreet } from './world-view-town-street';
 import type { VehiclePose } from './vehicle-layout';
 import { vehiclePoses } from '../simulation/track';
 import { requestedTestLevel } from '../test-levels/requested';
 import type { Camera } from './world-view-camera';
 import type { WorldContext } from './world-view-types';
-
-export const falkenriedLayout = () => !requestedTestLevel();
 
 export const runningGearLevel = () => requestedTestLevel() === 'e2e-triebwerke';
 
@@ -31,14 +29,6 @@ function focusRunningGear(
 export function focusTestLevel(ctx: WorldContext, camera: Camera) {
   const level = requestedTestLevel();
   if (!level) return false;
-  if (level === 'kleinwalde') {
-    if (rememberedCamera().view) return true;
-    const g = ctx.network.edges.line.geometry;
-    const scale =
-      Math.min(ctx.element.clientWidth, ctx.element.clientHeight) / 175;
-    camera.focus(sample(g, g.length - 830), scale);
-    return true;
-  }
   if (focusTownStreet(ctx, camera)) return true;
   const poses = vehiclePoses(ctx.props.current.state).filter(
     (p) => !p.offstage,
@@ -63,7 +53,8 @@ function focusQuarryReview(
   camera: Camera,
   poses: VehiclePose[],
 ) {
-  const order = ctx.props.current.state.orders.find((o) => o.site === 'mine');
+  const { state } = ctx.props.current;
+  const order = state.orders.find((o) => isQuarry(state, o.site));
   const wagon = poses.find((pose) => pose.id === order?.vehicleId);
   if (!wagon) return false;
   const scale = Math.min(20, (ctx.element.clientWidth - 35) / 30);

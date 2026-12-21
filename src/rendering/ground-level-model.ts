@@ -8,9 +8,8 @@ import { point } from './modular/assembly';
 import type { Part, Surface } from './modular/assembly';
 import { surface } from './platform-primitives';
 import type { GroundLevel, Network, Point, TrackEdge } from '../shared/types';
-import { westhafenBanks } from './westhafen-relief';
-import { steelBridgeGap, stationTerrace } from './westhafen-sites';
-import { westhafenRoadGap } from './westhafen-underpass';
+import { stationTerrace } from './terrain/terrace';
+import type { Terrace } from '../levels/terrain';
 import { VIADUCT_HALF_WIDTH } from './viaduct-arches';
 import { archFace, wallArch } from './viaduct-arches';
 import { indexSamples, near } from './viaduct-arches';
@@ -183,7 +182,7 @@ function slice(
   tracks: SampleIndex,
   e: TrackEdge,
   d: number,
-  road: boolean,
+  plan: Terrace | undefined,
   ground: Relief,
 ) {
   if (!elevated(n, e, d)) return [];
@@ -192,25 +191,23 @@ function slice(
     next = Math.min(d + STEP, g.length);
   const center = offsetSample(g, (d + next) / 2, 0);
   const under =
-    (road &&
-      (westhafenRoadGap(center, STEP / 2) ||
-        steelBridgeGap(center, STEP / 2))) ||
+    (plan && openingAt(plan, center, STEP / 2)) ||
     near(tracks, offsetSample(g, d, 0), GAP, (q) => q.h < h - 3);
-  if (under) return [deck(e, d, road)];
+  if (under) return [deck(e, d, !!plan)];
   const walls = openSides(tracks, e, d, h).flatMap((side) => {
     const p = offsetSample(g, d, side * HALF),
       q = offsetSample(g, next, side * HALF);
     const top = (h + heightAt(g, next)) / 2;
     return exposed(p, q, top, ground) ? [wallFace(p, q, 0, top)] : [];
   });
-  return [deck(e, d, road), ...walls];
+  return [deck(e, d, !!plan), ...walls];
 }
 
 function arches(
   n: Network,
   tracks: SampleIndex,
   e: TrackEdge,
-  road: boolean,
+  plan: Terrace | undefined,
   ground: Relief,
 ): Surface[] {
   const count = Math.floor(e.geometry.length / ARCH);
@@ -219,11 +216,7 @@ function arches(
       const h = heightAt(e.geometry, d);
       if (h < 4.5 || !elevated(n, e, d)) return [];
       const center = offsetSample(e.geometry, d, 0);
-      if (
-        road &&
-        (westhafenRoadGap(center, 3) || steelBridgeGap(center, ARCH / 2))
-      )
-        return [];
+      if (plan && openingAt(plan, center, ARCH / 2, true)) return [];
       if (
         near(tracks, offsetSample(e.geometry, d, 0), ARCH, (q) => q.h < h - 3)
       )
@@ -240,12 +233,12 @@ function arches(
 function viaduct(
   n: Network,
   tracks: SampleIndex,
-  road: boolean,
+  plan: Terrace | undefined,
   ground: Relief,
 ) {
   return Object.values(n.edges).flatMap((e) =>
     Array.from({ length: Math.ceil(e.geometry.length / STEP) }, (_, i) =>
-      slice(n, tracks, e, i * STEP, road, ground),
+      slice(n, tracks, e, i * STEP, plan, ground),
     ).flat(),
   );
 }
@@ -257,24 +250,37 @@ const part = (id: string, shapes: Surface[]): Part => ({
   shapes,
 });
 
-export function groundLevelParts(n: Network, road = false): Part[] {
+export function groundLevelParts(n: Network, plan?: Terrace): Part[] {
   const levels = n.levels ?? [],
     edges = Object.values(n.edges);
   if (!levels.length && !edges.some((e) => e.geometry.profile)) return [];
-  const ground =
-    road && n.nodes.j1 && n.nodes.ju ? westhafenBanks(n).height : bare;
+  const ground = plan?.relief?.(n) ?? bare;
   const tracks = indexSamples(edges.flatMap(samplesOf));
-  const terrace = road ? stationTerrace(n) : undefined;
+  const terrace = plan ? stationTerrace(n) : undefined;
   return [
     part('floor', levels.filter((level) => level !== terrace).map(floor)),
     part(
       'walls',
       levels.flatMap((level) => boundary(n, level, tracks, ground)),
     ),
-    part('viaduct', viaduct(n, tracks, road, ground)),
+    part('viaduct', viaduct(n, tracks, plan, ground)),
     part('arches', [
-      ...edges.flatMap((e) => arches(n, tracks, e, road, ground)),
+      ...edges.flatMap((e) => arches(n, tracks, e, plan, ground)),
       ...levels.flatMap((level) => deckArches(n, level, tracks, ground)),
     ]),
   ];
+}
+
+export function openingAt(
+  terrace: Terrace,
+  p: Point,
+  margin: number,
+  arch = false,
+) {
+  return terrace.openings.some(
+    (g) =>
+      Math.abs(p.x - g.x) <
+        g.halfWidth + (arch ? (g.archMargin ?? margin) : margin) &&
+      Math.abs(p.y - g.y) < g.halfDepth,
+  );
 }

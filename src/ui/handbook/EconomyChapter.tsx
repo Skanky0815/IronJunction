@@ -20,21 +20,21 @@ function IndustrySection() {
   return (
     <Section title="Betriebe und Lagerbestände" open>
       <p>
-        Öffne <b>Betriebe</b> oder klicke einen Betrieb auf der Karte an. Zeige
-        auf die Lagerbalken, um die Mengen zu sehen. Das Fadenkreuz neben dem
-        Namen führt dich zum Betrieb.
+        Öffne <b>Betriebe</b> oder klicke den Betrieb oder seinen Ladestreifen
+        an. Stapel zeigen den Füllstand, Lagerbalken beim Überfahren die genaue
+        Menge. Das Fadenkreuz führt zum Betrieb.
       </p>
       <p>
         In Westhafen zeigt der Wagenzettel zuerst das Ladegleis und nach der
         Beladung den Ladehof an G4 oder den Dg nach Falkenried. Bringe die
         offenen Wagen von G1 mit der T 16.1 zur Kohleverladung auf K2 oder K3.
-        Beide Gleise können gleichzeitig bedient werden. Am roten Speicher auf
-        K1 lädst du Seefisch in den Kühlwagen, auf F1 Schnittholz auf den
-        Rungenwagen. Die gedeckten Wagen nehmen auf F2 Kartoffeln und auf L1
-        Stückgut auf. Stelle die Wagen zum Be- und Entladen vollständig zwischen
-        den Markierungen ab und kupple die Lok ab. Auf K1 und F1 kannst du
-        nördlich oder südlich der Weiche laden. Halte den Bereich dazwischen
-        frei.
+        Beide Gleise nutzen denselben Kohlevorrat und können gleichzeitig
+        bedient werden. Am roten Speicher auf K1 lädst du Seefisch in den
+        Kühlwagen, auf F1 Schnittholz auf den Rungenwagen. Die gedeckten Wagen
+        nehmen auf F2 Kartoffeln und auf L1 Stückgut auf. Stelle die Wagen zum
+        Be- und Entladen vollständig zwischen den Markierungen ab und kupple die
+        Lok ab. Auf K1 und F1 kannst du nördlich oder südlich der Weiche laden.
+        Halte den Bereich dazwischen frei.
       </p>
       <HarbourGoods />
       <StockFigures />

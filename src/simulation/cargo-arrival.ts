@@ -24,8 +24,8 @@ function nearbyOrders(s: GameState, c: Consist, goal: Goal) {
       !c.vehicleIds.includes(order.vehicleId)
     )
       return false;
-    if (!canWorkOrder(s.vehicles[order.vehicleId], order)) return false;
-    return loadingSections(order.site).some((site) => {
+    if (!canWorkOrder(s.vehicles[order.vehicleId], order, s)) return false;
+    return loadingSections(order.site, s.network).some((site) => {
       if (!s.network.edges[site]) return false;
       const { low, high } = loadingZone(s.network, site);
       const center = sample(s.network.edges[site].geometry, (low + high) / 2);

@@ -1,10 +1,11 @@
-import type { GameState, Network } from '../shared/types';
-import { shownShare, storeLevel } from './stock-levels';
+import type { GameState, Network, LoadingSite } from '../shared/types';
+import { shownShare, modelLevels } from './stock-levels';
 import { placeAssembly, point, transform } from './modular/assembly';
 import type { PlacedPart } from './modular/assembly';
 import { placedLogYardParts } from './sawmill-log-yard';
 import { sawmillYard } from './sawmill-yard';
-import { INDUSTRY_AREAS } from './industry-areas';
+
+import { objectSite, type BuildingSite } from './object-placement';
 
 export { STOCK_STEPS, shownShare, stockLevel } from './stock-levels';
 
@@ -25,16 +26,13 @@ export const SAWMILL_STOCK_PARTS = [
 
 export type SawmillLevels = { logs: number; boards: number };
 
-export function sawmillLevels(s: GameState): SawmillLevels {
-  return {
-    logs: storeLevel(s, 'saw', 'Rundholz'),
-    boards: storeLevel(s, 'saw', 'Schnittholz'),
-  };
+export function sawmillLevels(s: GameState, building?: string): SawmillLevels {
+  const [logs = 0, boards = 0] = modelLevels(s, 'mill', building);
+  return { logs, boards };
 }
 
-function millParts(ids: string[]) {
-  const area = INDUSTRY_AREAS.find((a) => a.id === 'saw')!,
-    centre = point(area.x + area.w / 2, area.y + area.h / 2),
+function millParts(ids: string[], site: BuildingSite) {
+  const centre = point(site.x, site.y, site.z),
     yard = sawmillYard();
   return ids.map((id) => {
     const part = {
@@ -42,7 +40,11 @@ function millParts(ids: string[]) {
       parent: undefined,
     };
     return placeAssembly({ id: 'sawmill:stock', parts: [part] }, {}).map(
-      (p) => ({ ...p, position: transform(p.position, centre, 0) }),
+      (p) => ({
+        ...p,
+        position: transform(p.position, centre, site.angle),
+        angle: p.angle + site.angle,
+      }),
     );
   });
 }
@@ -50,16 +52,22 @@ function millParts(ids: string[]) {
 export function sawmillStockParts(
   n: Network,
   levels: SawmillLevels,
+  logTrack: LoadingSite,
+  building?: string,
 ): PlacedPart[] {
+  const site = objectSite(n, 'sawmill', building);
+  if (!site) return [];
   const logs = [
-    ...millParts(LOG_PARTS),
-    ...placedLogYardParts(n).map((p) => [p]),
+    ...millParts(LOG_PARTS, site),
+    ...placedLogYardParts(n, logTrack).map((p) => [p]),
   ];
   return [
     ...shownShare(logs, levels.logs),
-    ...shownShare(millParts(BOARD_PARTS), levels.boards),
+    ...shownShare(millParts(BOARD_PARTS, site), levels.boards),
   ].flat();
 }
 
-export const sawmillSupplies = (level: number) =>
-  millParts(shownShare(SUPPLIES, level)).flat();
+export function sawmillSupplies(level: number, n: Network, building?: string) {
+  const site = objectSite(n, 'sawmill', building);
+  return site ? millParts(shownShare(SUPPLIES, level), site).flat() : [];
+}

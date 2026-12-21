@@ -17,7 +17,7 @@ import {
   FOREST_TREE_COUNT,
   FOREST_UNDERSTORY_COUNT,
 } from '../../src/rendering/tree-study-forest';
-import { DEPOT_APRON } from '../../src/rendering/depot-sites';
+import { DEPOT_APRON } from '../../src/levels/falkenried/objects';
 
 const network = createWorld().network;
 const p = (x: number, y: number) => ({ x, y });

@@ -1,3 +1,4 @@
+import { objectKeys } from '../levels/objects';
 import { createTurntable } from '../rendering/turntable-model';
 import { ENGINE_SHED_VARIANTS } from '../rendering/engine-shed-model';
 import { WATER_TOWER_VARIANTS } from '../rendering/water-tower-model';
@@ -19,6 +20,12 @@ const HARBOUR_CRANE: Definition = {
   object: { type: 'harbourCrane', variant: 'portal' },
 };
 
+const TURNTABLE: Definition = {
+  label: 'Bw · Drehscheibe 24 m',
+  prefix: 'DS',
+  category: 'scenery',
+  object: { type: 'engineShed', variant: 'turntable' },
+};
 export function depotCatalogue(): Record<string, Definition> {
   return {
     ...Object.fromEntries(
@@ -32,12 +39,7 @@ export function depotCatalogue(): Record<string, Definition> {
         },
       ]),
     ),
-    'turntable:24': {
-      label: 'Bw · Drehscheibe 24 m',
-      prefix: 'DS',
-      category: 'scenery',
-      object: { type: 'engineShed', variant: 'turntable' },
-    },
+    [objectKeys.roundhouse[0]]: TURNTABLE,
     'harbour-crane:portal': HARBOUR_CRANE,
     ...Object.fromEntries(
       Object.entries(WATER_TOWER_VARIANTS).map(([variant, label]) => [

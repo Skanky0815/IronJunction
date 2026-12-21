@@ -1,5 +1,4 @@
-import { groundLevel } from '../simulation/track-height';
-import { crossingPoint, lanternBase, liftPoint } from './track-projection';
+import { crossingPoint, lanternBase } from './track-projection';
 import { hideCrossingBadge } from './tracks/slip/scissors';
 import type { CameraView } from './world-view-types';
 import { leverMarkerRadius } from './map-markers';
@@ -125,7 +124,7 @@ function drawCrossingIndicators({ g, s, props }: FrameDraw) {
         props.selection?.kind === 'crossing' && props.selection.id === c.id;
     if (locked || selected)
       g.circle(point.x, point.y, 6).stroke({ color: 0xe9c575, width: 0.6 });
-    if (hideCrossingBadge(c)) continue;
+    if (hideCrossingBadge(s.network, c)) continue;
     g.circle(point.x, point.y - 12, 3.8)
       .fill(0xf4f0dc)
       .stroke({
@@ -188,12 +187,7 @@ export function drawInterlockingFrame({ g, s, props, scale }: FrameDraw) {
     return 0;
   const box = s.network.interlockings.find((b) => b.id === selection.id);
   if (!box) return 0;
-  const bounds = interlockingBuildingBounds(box);
-  if (!bounds) return 0;
-  const b = {
-    ...bounds,
-    ...liftPoint(bounds, groundLevel(s.network, box.point)),
-  };
+  const b = interlockingBuildingBounds(s.network, box);
   const pad = Math.min(0.35, 1.5 / scale);
   g.roundRect(
     b.x - pad,

@@ -1,4 +1,4 @@
-import { requestedTestLevel } from '../../test-levels/requested';
+import { developmentLevel, tutorialActive } from '../../test-levels/requested';
 import { useDisplayOptions } from './display-options';
 import { useStoredBoolean } from './stored-boolean';
 import { useVoiceOption } from '../radio/voice-option';
@@ -21,7 +21,12 @@ import type { TreeDetail } from '../../rendering/trees/tree-detail-option';
 import type { PauseReason } from './pause-guard';
 import { useHeldShift } from '../keyboard/useHeldShift';
 import { industry } from '../../simulation/industries';
-import type { IndustryId, Selection, LeverHover } from '../../shared/types';
+import type {
+  GameState,
+  IndustryId,
+  Selection,
+  LeverHover,
+} from '../../shared/types';
 import type { RouteOption } from '../../simulation/detected-routes';
 
 export type ServiceDialog =
@@ -176,7 +181,7 @@ function useHandbook() {
   return { handbook, setHandbook, handbookSection, setHandbookSection };
 }
 
-function usePanels() {
+function usePanels(state: GameState | null) {
   const [optionsOpen, setOptionsOpen] = useState(false),
     [debug, setDebug] = useStoredBoolean('debug', false),
     [mapScale, setMapScale] = useState(100),
@@ -200,7 +205,7 @@ function usePanels() {
     setCatalog,
     logOpen,
     setLogOpen,
-    ...useDialogs(),
+    ...useDialogs(state),
     ...useRadioPanel(),
     ...usePauseHint(),
   };
@@ -210,7 +215,8 @@ function usePauseHint() {
   const [pauseHint, setPauseHint] = useState<PauseReason | null>(null),
     [mapReady, setMapReady] = useState(false);
   const mapLoaded = (paused: boolean) => {
-    if (!mapReady && paused && !requestedTestLevel()) setPauseHint('start');
+    if (!mapReady && paused && !(developmentLevel() || tutorialActive()))
+      setPauseHint('start');
     setMapReady(true);
   };
   return { pauseHint, setPauseHint, mapReady, mapLoaded };
@@ -227,7 +233,7 @@ function useRadioPanel() {
   return { radioRead, setRadioRead, radioSeen, markRadioSeen };
 }
 
-function useDialogs() {
+function useDialogs(state: GameState | null) {
   const [transferLocomotiveId, setTransferLocomotiveId] = useState<
     string | null
   >(null);
@@ -237,10 +243,11 @@ function useDialogs() {
     [dayEnd, setDayEnd] = useState(false),
     [emergency, setEmergency] = useState(false);
   const openIndustry = (id: IndustryId | null) => {
-    if (!id || !industry(id).external) return setIndustryDialog(id);
+    const target = id && state ? industry(id, state) : null;
+    if (!target?.external) return setIndustryDialog(target?.id ?? null);
     setIndustryDialog(null);
     setServiceDialog('line');
-    setLinePick({ kind: 'station', id });
+    setLinePick({ kind: 'station', id: target.id });
   };
   return {
     industryDialog,
@@ -258,7 +265,7 @@ function useDialogs() {
   };
 }
 
-export function useAppUi() {
+export function useAppUi(state: GameState | null) {
   const view = {
       ...useViewOptions(),
       ...useCouplerMarks(),
@@ -270,7 +277,7 @@ export function useAppUi() {
     },
     hover = useHover(),
     nav = useNavigation(),
-    panels = usePanels(),
+    panels = usePanels(state),
     menu = useMenu();
   const select = (s: Selection) => {
     hover.setHoveredRoute(null);

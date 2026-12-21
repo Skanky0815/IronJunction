@@ -1,3 +1,6 @@
+import { LINE_SLOTS } from '../levels/network/line-slots';
+import { SERVICE_NAMES, THROUGH_SERVICES } from './train-services';
+import { serviceLines } from '../levels/network/service-lines';
 import type {
   GameState,
   ThroughPhase,
@@ -20,19 +23,15 @@ export const throughLabels: Record<ThroughPhase, string> = {
   boarding: 'Hält am Bahnsteig',
   departing: 'Fährt vom Bahnsteig ab',
 };
-export const throughNames: Record<ThroughServiceId, string> = {
-  express: 'Schnellzug (D)',
-  rapid: 'Schnellzug (S)',
-  goods: 'Durchgangsgüterzug',
-  special: 'Militärsonderzug',
+export const throughNames: Record<ThroughServiceId, string> = SERVICE_NAMES;
+export const FIRST_RUN = {
+  express: LINE_SLOTS.express.startDelay,
+  rapid: LINE_SLOTS.rapid.startDelay,
+  goods: 0,
 };
-export const FIRST_RUN = { express: 300, rapid: 300, goods: 0 };
-export const THROUGH_CONSISTS: Record<ThroughServiceId, string> = {
-  express: 'schnellzug',
-  rapid: 'szug',
-  goods: 'durchgangsgueterzug',
-  special: 'sonderzug',
-};
+export const THROUGH_CONSISTS = Object.fromEntries(
+  THROUGH_SERVICES.map((id) => [id, serviceLines[id].consistId]),
+) as Record<ThroughServiceId, string>;
 export type Front = ReturnType<typeof locate>;
 export type Run = {
   s: GameState;
@@ -55,7 +54,7 @@ export function setPhase(run: Run, phase: ThroughPhase) {
     emit(run.s, `${who(run)}: ${throughLabels[phase]}`);
 }
 
-export function cooledDown(t: ThroughTraffic, dt: number) {
+export function cooledDown(t: { cooldown: number }, dt: number) {
   t.cooldown = Math.max(0, t.cooldown - dt);
   if (t.cooldown > 1e-7) return false;
   t.cooldown = 2;

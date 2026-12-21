@@ -1,4 +1,4 @@
-import { requestedTestLevel } from '../../test-levels/requested';
+import { developmentLevel, tutorialActive } from '../../test-levels/requested';
 import { useEffect, useState } from 'react';
 import {
   BookOpen,
@@ -71,8 +71,7 @@ export function MenuButtons({
   const pause = ctx.ui.menu.menu === 'pause';
   const saved = useSaveExists(ctx);
   const shown = ENTRIES.filter(([id]) =>
-    !ctx.state.district &&
-    ['kleinwalde', 'westhafen'].includes(requestedTestLevel() ?? '')
+    tutorialActive() || developmentLevel()
       ? !['load', 'save'].includes(id)
       : pause || (id !== 'resume' && id !== 'save'),
   );

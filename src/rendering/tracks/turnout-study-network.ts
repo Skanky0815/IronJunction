@@ -5,7 +5,7 @@ import {
   sample,
 } from '../../simulation/geometry';
 import { buildTurnouts } from '../../simulation/trackwork';
-import { emptyNetwork } from '../../simulation/world-network';
+import { emptyNetwork } from '../../simulation/network-kit';
 import type { TrackGeometry, Network } from '../../shared/types';
 
 export function turnoutStudyNetwork(side: 1 | -1, branch = false) {

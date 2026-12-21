@@ -4,7 +4,12 @@ import type { AppCtx } from './derive';
 import type { GameState } from '../../shared/types';
 import { Dialog } from '../common/Dialog';
 import { mark } from '../ledger/format';
-import { dayEndBlockers, daySummary, nightFee } from '../../simulation/day-end';
+import {
+  dayEndStatus,
+  dayEndReason,
+  daySummary,
+  nightFee,
+} from '../../simulation/day-end';
 import {
   dayOf,
   inServiceHours,
@@ -44,10 +49,10 @@ function DayEndText({ state }: { state: GameState }) {
   return (
     <>
       <p>
-        Um 21:00 Uhr endet der Dienst. Die Nacht wird nicht gespielt: Tag{' '}
+        Ab 21:00 Uhr kannst du nach der letzten Zugfahrt den Dienst beenden. Tag{' '}
         {String(day).padStart(2, '0')} beginnt um 08:00 Uhr mit dem gewohnten
         Fahrplan. Abgestellte Fahrzeuge, Weichen und Ladungen bleiben, wie sie
-        sind; Fahraufträge, Fahrstraßen und Streckenblöcke werden aufgelöst.
+        sind. Fahraufträge, Fahrstraßen und Streckenblöcke werden aufgelöst.
       </p>
       <DaySummary state={state} locomotives={fee.count} />
     </>
@@ -97,8 +102,8 @@ function Waiting({ trains, ctx }: { trains: string[]; ctx: AppCtx }) {
   if (!trains.length) return null;
   return (
     <p className="day-end-waiting" role="status">
-      Warten auf: {trains.join(', ')}. Der Dienst endet erst, wenn kein Zug mehr
-      auf der Strecke oder in der Einfahrt ist. Geht nichts mehr, hilft die{' '}
+      Warten auf: {trains.join(', ')}. Warte, bis alle Fahrten des Tages
+      abgeschlossen sind. Geht nichts mehr, hilft die{' '}
       <button
         className="link-button"
         onClick={() => ctx.ui.panels.setEmergency(true)}
@@ -136,7 +141,8 @@ export function DayEndDialog({ ctx }: { ctx: AppCtx }) {
   const { panels } = ctx.ui;
   if (!panels.dayEnd) return null;
   const close = () => panels.setDayEnd(false);
-  const trains = dayEndBlockers(ctx.state);
+  const status = dayEndStatus(ctx.state);
+  const reason = dayEndReason(ctx.state, status);
   const end = () => {
     ctx.command({ type: 'endDay' });
     close();
@@ -150,12 +156,12 @@ export function DayEndDialog({ ctx }: { ctx: AppCtx }) {
       onClose={close}
     >
       <DayEndText state={ctx.state} />
-      <Waiting trains={trains} ctx={ctx} />
-      <Actions
-        blocked={trains.length > 0 || inServiceHours(ctx.state.time)}
-        onClose={close}
-        onEnd={end}
-      />
+      {!status.running.length && reason && <p role="status">{reason}</p>}
+      {status.running.length > 0 && status.pending.length > 0 && (
+        <p>Noch geplant: {status.pending.join(', ')}.</p>
+      )}
+      <Waiting trains={status.running} ctx={ctx} />
+      <Actions blocked={!!reason} onClose={close} onEnd={end} />
     </Dialog>
   );
 }

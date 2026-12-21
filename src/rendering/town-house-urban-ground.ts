@@ -1,30 +1,16 @@
 import { point } from './modular/assembly';
 import { box, surface } from './platform-primitives';
-import { URBAN_BLOCKS } from './town-house-urban-blocks';
-
-export function urbanGroundShapes() {
+import type { Town } from '../levels/scenery';
+export function urbanGroundShapes({ blocks, paving }: Town) {
   return [
-    ...URBAN_BLOCKS.flatMap(blockGround),
-    ...URBAN_BLOCKS.flatMap(cornerPaving),
-    ...[
-      [487.1, 99.7, 163.8, 7],
-      [487.1, 166.5, 183.9, 7],
-      [565.5, 106.7, 7, 59.8],
-      [487.1, 106.7, 7, 59.8],
-      [643.9, 106.7, 7, 59.8],
-      [664, 173.5, 7, 51.5],
-      [489.1, 264.5, 5, 30],
-      [643.9, 264.5, 5, 35.5],
-      [489.1, 289.5, 76.4, 5],
-      [572.5, 289.5, 233.5, 5],
-      [699.1, 264.5, 7, 35.5],
-      [648.9, 259.5, 157.1, 5],
-      [800.7, 231, 5.3, 69],
-      [672, 219, 134, 12],
-    ].map(([x, y, w, d]) => box(x, y, 0.008, w, d, 0.012, 0x8e8d80, 'paving')),
+    ...blocks.flatMap(blockGround),
+    ...blocks.flatMap(cornerPaving),
+    ...(paving?.roads ?? []).map(([x, y, w, d]) =>
+      box(x, y, 0.008, w, d, 0.012, 0x8e8d80, 'paving'),
+    ),
   ];
 }
-function blockGround(b: (typeof URBAN_BLOCKS)[number]) {
+function blockGround(b: Town['blocks'][number]) {
   const w = b.width,
     h = b.height,
     p = 0xa1a8a6,
@@ -50,7 +36,7 @@ function blockGround(b: (typeof URBAN_BLOCKS)[number]) {
   ];
 }
 
-function cornerPaving(b: (typeof URBAN_BLOCKS)[number]) {
+function cornerPaving(b: Town['blocks'][number]) {
   return [
     [b.left, b.top, 1, 1],
     [b.left + b.width, b.top, -1, 1],

@@ -74,8 +74,9 @@ test('the flattest tilt still opens the interlocking at its building', async ({
   await openTestLevel(page, testgleis.id);
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   expect(await tiltToLimit(page)).toBe(12);
-  const box = testgleisState().network.interlockings[0];
-  const p = interlockingFocusPoint(box);
+  const network = testgleisState().network;
+  const box = network.interlockings[0];
+  const p = interlockingFocusPoint(network, box);
   await point(page, p.x, p.y);
   await expect(
     page.getByRole('heading', { name: /Testgleis West$/ }),

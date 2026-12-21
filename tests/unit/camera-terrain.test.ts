@@ -11,7 +11,7 @@ import {
   visibleWorld,
 } from '../../src/rendering/camera-transform';
 import { groundSquash } from '../../src/rendering/modular/assembly';
-import { MAP_TERRAIN_BOUNDS } from '../../src/rendering/terrain/map-terrain';
+import { terrainRaster } from '../../src/rendering/terrain/map-terrain';
 import { vegetationArea } from '../../src/rendering/vegetation-layout';
 import {
   projectionRows,
@@ -21,7 +21,7 @@ import { clampElevation } from '../../src/rendering/world-view-rotation';
 
 const { network } = createWorld();
 const bounds = cameraBounds(network);
-const terrain = MAP_TERRAIN_BOUNDS;
+const terrain = terrainRaster(network).bounds;
 
 it('plants only the camera area and leaves the outer terrain clear', () => {
   expect(vegetationArea(bounds)).toEqual({

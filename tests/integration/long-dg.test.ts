@@ -11,10 +11,7 @@ import {
 } from '../../src/simulation/track';
 import { offstageAt } from '../../src/simulation/portals';
 import { sidingFits } from '../../src/simulation/overtaking';
-import {
-  exitGoal,
-  OVERTAKING_TRACKS,
-} from '../../src/simulation/through-routes';
+import { exitGoal } from '../../src/simulation/through-routes';
 import { trainTailPlacements } from '../../src/rendering/train-tail-placement';
 import { dgGameSetup } from '../../src/review/dg-game-setup';
 import { validateSave } from '../../src/persistence/save';
@@ -30,7 +27,7 @@ describe('langer planmäßiger Durchgangsgüterzug', () => {
     expect(length).toBeCloseTo(208.09, 6);
     expect(c.vehicleIds[1]).toBe('dg-wagen-1');
     expect(s.vehicles['dg-wagen-1'].facing).toBe(-1);
-    for (const edge of OVERTAKING_TRACKS)
+    for (const edge of s.network.stations![0].freightTrackIds)
       expect(sidingFits(s, edge, length)).toBe(true);
     for (const portal of s.network.portals) {
       const stop = exitGoal(

@@ -1,3 +1,4 @@
+import { freightPlan } from '../simulation/level-freight';
 import { expressGoodsWagon } from '../simulation/express-goods';
 import { isCharacter } from '../shared/characters';
 import { isVoiceLine } from '../shared/voice-lines';
@@ -9,23 +10,27 @@ import type {
   RouteReservation,
   Vehicle,
 } from '../shared/types';
-import { createWorld, passengerFleet } from '../simulation/world';
+import { startStation } from '../simulation/district';
+import { validateServices } from '../simulation/district-save';
+import type { StationKey } from '../shared/district';
+import { passengerStock } from '../simulation/world-fleet';
 import { formationWagons } from '../simulation/passenger-formation';
 import { wagonClassByKey } from '../simulation/service-formation';
 import {
   assignedLocomotive,
-  serviceLines,
+  lineFor,
   THROUGH_SERVICES,
+  SERVICES,
   type ServiceLine,
 } from '../simulation/train-services';
-import { throughFleet, throughWagonIds } from '../simulation/through-fleet';
+import {
+  throughPlan,
+  throughVehicles,
+  throughWagonIds,
+} from '../simulation/through-fleet';
 import { throughBrakeRule } from '../simulation/through-formation';
 import { goodsCars } from '../simulation/through-pool';
-import {
-  freightBaggage,
-  visitingFleet,
-  freightSpecsAt,
-} from '../simulation/freight-fleet';
+import { freightBaggage, fleetForVisit } from '../simulation/freight-fleet';
 import { offerFor, purchasedVehicle } from '../simulation/procurement';
 import { pickupFleet } from '../simulation/transfer-pickup';
 
@@ -86,14 +91,16 @@ function knownFleet(s: GameState, base: GameState) {
   Object.assign(knownVehicles, pickupFleet(s));
   for (const service of THROUGH_SERVICES) {
     if (!s[service]) continue;
-    addLocomotive(knownVehicles, s, base, s[service], serviceLines[service]);
+    addLocomotive(knownVehicles, s, base, s[service], lineFor(s, service));
     Object.assign(
       knownVehicles,
       knownThroughFleet(s, base, service, knownVehicles),
     );
   }
   if (s.expressGoods && s.expressGoods.phase !== 'announced') {
-    const v = expressGoodsWagon();
+    const plan = freightPlan(s).express;
+    if (!plan) throw Error('Ungültiger Expressgutwagen.');
+    const v = expressGoodsWagon(plan);
     knownVehicles[v.id] = v;
   }
   for (const p of Array.isArray(s.purchases) ? s.purchases : [])
@@ -110,20 +117,22 @@ function knownThroughFleet(
   service: ThroughServiceId,
   known: Record<string, Vehicle>,
 ) {
-  if (service !== 'goods') return throughFleet(service);
-  const t = s.goods!;
+  const train = throughPlan(base, service);
+  if (!train.pool) return throughVehicles(train);
+  const t = s[service]!;
   const models = new Set(
-    throughWagonIds(service).map((id) => s.vehicles[id]?.model),
+    throughWagonIds(train).map((id) => s.vehicles[id]?.model),
   );
   const cars = goodsCars(
+    train,
     s.seed,
     t.visit,
-    throughBrakeRule(base),
+    throughBrakeRule(base, service),
     known[t.locomotiveId as string],
-    models.has(wagonClassByKey('kessel')!.model),
-    models.has(wagonClassByKey('omku')!.model),
+    models.has(wagonClassByKey(train.pool.tank.key)!.model),
+    models.has(wagonClassByKey(train.pool.coal.key)!.model),
   );
-  return throughFleet(service, cars);
+  return throughVehicles(train, cars);
 }
 
 function knownFreightFleet(
@@ -140,13 +149,10 @@ function knownFreightFleet(
     )
       throw Error('Ungültiger Übergabeumlauf.');
     for (let i = 1; i <= s.freight.visit; i++)
-      Object.assign(
-        knownVehicles,
-        visitingFleet(freightSpecsAt(s, i), i, s.seed),
-      );
-    const baggage = freightBaggage();
+      Object.assign(knownVehicles, fleetForVisit(s, i));
+    const baggage = freightBaggage(s);
     knownVehicles[baggage.id] = baggage;
-    addLocomotive(knownVehicles, s, base, s.freight, serviceLines.freight);
+    addLocomotive(knownVehicles, s, base, s.freight, lineFor(s, 'freight'));
   }
 }
 
@@ -154,7 +160,7 @@ function knownFormationWagons(s: GameState) {
   const f = s.passenger?.formation;
   if (!shape(f, { name: '', locomotive: '', wagons: [''] })) return null;
   if (!f!.wagons.length || !f!.wagons.every(wagonClassByKey)) return null;
-  return Object.fromEntries(formationWagons(s.seed, f!).map((v) => [v.id, v]));
+  return Object.fromEntries(formationWagons(s, f!).map((v) => [v.id, v]));
 }
 
 function knownPassengerFleet(
@@ -165,25 +171,29 @@ function knownPassengerFleet(
   if (s.passenger) {
     Object.assign(
       knownVehicles,
-      knownFormationWagons(s) ?? passengerFleet(base.vehicles),
+      knownFormationWagons(s) ?? passengerStock(s),
     );
-    addLocomotive(knownVehicles, s, base, s.passenger, serviceLines.passenger);
+    addLocomotive(knownVehicles, s, base, s.passenger, lineFor(s, 'passenger'));
     if (s.counterPassenger) {
-      Object.assign(knownVehicles, counterWagons(base.vehicles, s.seed));
+      Object.assign(knownVehicles, counterWagons(s));
       addLocomotive(
         knownVehicles,
         s,
         base,
         s.counterPassenger,
-        serviceLines.passenger,
+        lineFor(s, 'passenger'),
       );
     }
   }
 }
 
-export function createSaveContext(value: unknown): SaveContext {
-  const base = createWorld();
-  const s = structuredClone(value) as GameState;
+export function createSaveContext(
+  value: GameState,
+  id: StationKey,
+): SaveContext {
+  const s = structuredClone(value);
+  const base = startStation(id, s.scheduledRuns !== undefined);
+  validateServices(s, base);
   s.switchDefaults = base.switchDefaults;
   return { s, base, knownVehicles: knownFleet(s, base) };
 }
@@ -199,6 +209,46 @@ function vehicleTemplates(knownVehicles: Record<string, Vehicle>) {
   );
 }
 
+const economyTemplate = {
+  industries: [
+    {
+      id: '',
+      stores: [{ commodity: '', amount: 0, produced: 0, consumed: 0 }],
+      recipes: [{ running: false, elapsed: 0, status: '' }],
+    },
+  ],
+  demands: [
+    {
+      id: '',
+      industryId: '',
+      commodity: '',
+      kind: '',
+      amount: 0,
+      createdAt: 0,
+      status: '',
+      closedAt: null,
+    },
+  ],
+  transports: [
+    {
+      id: '',
+      demandId: '',
+      from: '',
+      to: '',
+      commodity: '',
+      amount: 0,
+      assigned: 0,
+      loaded: 0,
+      delivered: 0,
+      createdAt: 0,
+      cancelled: false,
+      status: '',
+      closedAt: null,
+    },
+  ],
+  nextId: 0,
+  planAt: 0,
+};
 const orderTemplate = {
   id: '',
   vehicleId: '',
@@ -214,27 +264,31 @@ const orderTemplate = {
   phase: '',
 };
 
-function networkTemplate(base: GameState) {
-  return {
-    ...base.network,
-    turnouts: base.network.turnouts.map((t) => ({ ...t, clearance: {} })),
-    signals: base.network.signals.map((s) => ({
-      id: s.id,
-      name: s.name,
-      kind: s.kind,
-      position: s.position,
-      interlockingId: s.interlockingId,
-      enabled: s.enabled,
-    })),
-  };
-}
+const consistTemplate = {
+  id: '',
+  vehicleIds: [''],
+  path: [{ edgeId: '', direction: 1 }],
+  head: 0,
+  target: null,
+  speed: 0,
+  acceleration: 0,
+  stopReason: '',
+  status: '',
+  movementMode: '',
+};
+const networkTemplate = {
+  switches: [{ id: '', active: '', branches: [''] }],
+  signals: [{ id: '', enabled: false }],
+};
 
 export function validateStructure({ s, base, knownVehicles }: SaveContext) {
   const template = {
     ...base,
+    economy: economyTemplate,
     vehicles: vehicleTemplates(knownVehicles),
     orders: [orderTemplate],
-    network: networkTemplate(base),
+    network: networkTemplate,
+    consists: [consistTemplate],
     events: [{ id: 0, time: 0, message: '', kind: '' }],
     reservations: [reservationTemplate],
     preparedRoutes: [{}],
@@ -267,11 +321,14 @@ export function validateNetwork({ s, base }: SaveContext) {
       throw Error('Ungültige Weiche.');
     sw.active = original.active;
   }
-  for (const signal of copy.signals) {
-    const reference = base.network.signals.find((x) => x.id === signal.id);
-    if (!reference) throw Error('Unbekanntes Signal.');
-    signal.enabled = reference.enabled;
-  }
+  copy.signals = copy.signals.map((signal, i) => {
+    const reference = base.network.signals[i];
+    if (!reference || reference.id !== signal.id)
+      throw Error('Unbekanntes Signal.');
+    if (!Object.keys(reference).every((key) => Object.hasOwn(signal, key)))
+      throw Error('Unvollständiges Signal.');
+    return { ...reference, ...signal, enabled: reference.enabled };
+  });
   if (JSON.stringify(copy) !== JSON.stringify(base.network))
     throw Error('Unbekannte Gleisnetzversion.');
 }
@@ -311,12 +368,7 @@ export function validateParameters({ s }: SaveContext) {
     !Number.isInteger(s.nextId) ||
     ![
       s.trainNumbers.day,
-      s.trainNumbers.passenger,
-      s.trainNumbers.freight,
-      s.trainNumbers.express,
-      s.trainNumbers.rapid,
-      s.trainNumbers.goods,
-      s.trainNumbers.special,
+      ...SERVICES.map((service) => s.trainNumbers[service]),
     ].every((n) => Number.isInteger(n) && n >= 0) ||
     !s.events.length ||
     !Number.isInteger(s.radioClearedAt) ||

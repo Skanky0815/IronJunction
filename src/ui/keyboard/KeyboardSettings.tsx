@@ -1,5 +1,6 @@
+import type { Network } from '../../shared/types';
 import { useCallback, useState } from 'react';
-import { ACTIONS, CONTEXT_LABELS } from './actions';
+import { actionsFor, CONTEXT_LABELS } from './actions';
 import type { ShortcutAction, ShortcutContext } from './actions';
 import {
   keysFor,
@@ -48,24 +49,28 @@ function BindingRow({ action, editing, edit }: RowProps) {
 }
 
 function ContextGroup({
+  network,
   context,
   editing,
   edit,
 }: {
+  network: Network;
   context: ShortcutContext;
   editing: string | null;
   edit: RowProps['edit'];
 }) {
   return (
     <Section title={CONTEXT_LABELS[context]} open={context === 'global'}>
-      {ACTIONS.filter((a) => a.context === context).map((action) => (
-        <BindingRow
-          key={action.id}
-          action={action}
-          editing={editing === action.id}
-          edit={edit}
-        />
-      ))}
+      {actionsFor(network)
+        .filter((a) => a.context === context)
+        .map((action) => (
+          <BindingRow
+            key={action.id}
+            action={action}
+            editing={editing === action.id}
+            edit={edit}
+          />
+        ))}
     </Section>
   );
 }
@@ -94,7 +99,7 @@ function useRebinding() {
   return { editing, setEditing, message };
 }
 
-export function KeyboardSettings() {
+export function KeyboardSettings({ network }: { network: Network }) {
   useBindings();
   const { editing, setEditing, message } = useRebinding();
   return (
@@ -107,6 +112,7 @@ export function KeyboardSettings() {
       )}
       {CONTEXTS.map((context) => (
         <ContextGroup
+          network={network}
           key={context}
           context={context}
           editing={editing?.id ?? null}

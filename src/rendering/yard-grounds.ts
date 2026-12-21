@@ -1,3 +1,4 @@
+import type { Point } from '../shared/types';
 export type GroundRect = { x: number; y: number; w: number; h: number };
 
 export const COAL_GROUND: GroundRect[] = [
@@ -15,3 +16,17 @@ export const SAWMILL_GROUND: GroundRect[] = [
 export const BLOCK_POST_GROUND: GroundRect[] = [
   { x: -2.35, y: -2.1, w: 4.7, h: 4.8 },
 ];
+
+export function rectOutline(
+  r: GroundRect,
+  { x, y, angle }: Point & { angle: number },
+): Point[] {
+  const c = Math.cos(angle),
+    s = Math.sin(angle);
+  return [
+    [r.x, r.y],
+    [r.x + r.w, r.y],
+    [r.x + r.w, r.y + r.h],
+    [r.x, r.y + r.h],
+  ].map(([px, py]) => ({ x: x + px * c - py * s, y: y + px * s + py * c }));
+}

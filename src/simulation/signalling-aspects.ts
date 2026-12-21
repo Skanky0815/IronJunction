@@ -1,5 +1,10 @@
+import { shuntingTrack } from '../shared/level-interlocking';
 import { blockSignalAspect } from './block-signals';
-import { groupMainForGround, trainMainForGround } from './interlocking-system';
+import {
+  distantMain,
+  groupMainForGround,
+  trainMainForGround,
+} from './interlocking-system';
 import { associatedGroundSignals } from './prepared-routes';
 import type { GameState, RouteReservation, Signal } from '../shared/types';
 import { trainRouteObstruction } from './blocks';
@@ -34,7 +39,7 @@ function preparedSlotRoute(s: GameState, id: string) {
     const source = s.network.signals.find((sig) => sig.id === p.signalId);
     if (!source || groupMainForGround(s.network, source)?.id !== id)
       return false;
-    if (s.network.edges[p.edgeId].shuntOnly) return false;
+    if (shuntingTrack(s.network, p.edgeId)) return false;
     return !p.usedBy || userBeforeSignal(s, p, id);
   });
 }
@@ -63,9 +68,7 @@ export function signalLocked(s: GameState, id: string) {
 }
 
 function distantAspect(s: GameState, signal: Signal): SignalAspect {
-  const main = s.network.signals.find(
-    (sig) => sig.id === signal.distantFor && sig.kind === 'semaphore',
-  );
+  const main = distantMain(s.network, signal);
   return main && signalAspect(s, main.id) !== 'halt' ? 'proceed' : 'halt';
 }
 

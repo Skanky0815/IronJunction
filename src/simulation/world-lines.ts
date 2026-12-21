@@ -1,26 +1,4 @@
-import type { Network, TrackLine } from '../shared/types';
-
-export function buildLines(): TrackLine[] {
-  return [
-    {
-      id: 'east',
-      name: 'Strecke Lindenau',
-      freightBraking: { speedKmh: 30, gradientPermille: 0 },
-      interlockingId: 'Fo',
-      homeSignal: 'N',
-      edges: ['east', 'approachEast'],
-    },
-    {
-      id: 'west',
-      name: 'Strecke Westhafen',
-      freightBraking: { speedKmh: 30, gradientPermille: 0 },
-      interlockingId: 'Fw',
-      homeSignal: 'A',
-      edges: ['lead'],
-    },
-  ];
-}
-
+import type { Network } from '../shared/types';
 export function lineIssues(network: Network) {
   const issues: string[] = [];
   for (const line of network.lines) {

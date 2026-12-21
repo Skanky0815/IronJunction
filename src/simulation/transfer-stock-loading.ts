@@ -56,7 +56,7 @@ export function prepareNeighbourStock(
   for (const t of s.economy.transports) {
     if (
       t.from !== neighbourId ||
-      industry(t.to).external ||
+      industry(t.to, s).external ||
       t.cancelled ||
       t.amount - t.assigned < MIN_WAGON_LOAD - EPSILON
     )
@@ -93,7 +93,7 @@ export function loadRequestedStock(
   neighbourId: string,
   need: WagonNeed,
 ) {
-  if (!need.loaded || neighbourWait(neighbourId, s.time)) return 0;
+  if (!need.loaded || neighbourWait(neighbourId, s.time, s)) return 0;
   const missing =
     need.count - availableWagonsForNeed(s, neighbourId, need).length;
   if (missing <= 0) return 0;

@@ -28,7 +28,7 @@ export function validTransferDraft(
     plannedTime(draft.departure, today) &&
     (draft.need === undefined ||
       (draft.returnDeparture !== null &&
-        validWagonNeed(draft.neighbourId, draft.need))) &&
+        validWagonNeed(s, draft.neighbourId, draft.need))) &&
     (draft.returnDeparture === null ||
       (plannedTime(draft.returnDeparture, today) &&
         draft.returnDeparture >= draft.departure))

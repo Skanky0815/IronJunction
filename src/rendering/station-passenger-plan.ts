@@ -1,28 +1,28 @@
 import { passengerShare } from './seat-passengers';
-import type { GameState, PassengerTraffic } from '../shared/types';
-import { PASSENGER_DWELL } from '../simulation/passenger';
+import type { GameState } from '../shared/types';
+import { operatingRuns, type OperatingRun } from '../simulation/operating-runs';
+import { passengerCall, stopClock } from '../simulation/passenger-exchange';
+
 export function stationPopulation(s: GameState) {
-  const services = [s.passenger, s.counterPassenger].filter(
-    (p): p is PassengerTraffic => !!p,
-  );
-  const count = services.length
+  const services = operatingRuns(s).filter((trip) => passengerCall(s, trip));
+  const counts = services.map((trip) => waitingCount(s, trip));
+  const active = counts.filter((n) => n !== undefined);
+  const count = active.length
     ? Math.min(
         24,
-        services.reduce((n, p) => n + waitingCount(p), 0),
+        active.reduce((a, b) => a + b, 0),
       )
     : 8;
   const seed = `${s.seed}/${services.map((p) => p.visit).join('/')}`;
   return { count, seed, key: `${seed}/${count}` };
 }
-function waitingCount(p: PassengerTraffic) {
-  if (!p.enabled && p.phase === 'scheduled') return 0;
-  if (p.phase === 'scheduled') return 8;
-  if (p.phase === 'departing') return 2;
-  if (p.phase === 'boarding')
-    return Math.max(
-      0,
-      Math.min(16, Math.ceil((p.dwellRemaining / PASSENGER_DWELL) * 4) * 4),
-    );
-  return 16;
+function waitingCount(s: GameState, trip: OperatingRun) {
+  if (trip.phase === 'scheduled')
+    return trip.kind === 'dispatch' && !trip.run.enabled ? 0 : undefined;
+  if (trip.phase === 'outbound' || trip.phase === 'complete') return 0;
+  if (trip.phase === 'departing') return 2;
+  if (trip.phase !== 'boarding') return 16;
+  const { remaining, total } = stopClock(s, trip);
+  return total > 0 ? Math.min(16, Math.ceil((remaining / total) * 4) * 4) : 0;
 }
 export const coachPassengerCount = passengerShare(8);

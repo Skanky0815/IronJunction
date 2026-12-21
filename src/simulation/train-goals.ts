@@ -4,6 +4,7 @@ import type {
   Network,
   StopMarker,
   TrackPosition,
+  ThroughServiceId,
 } from '../shared/types';
 import { consistLength, locate, routeTo } from './track';
 import {
@@ -18,7 +19,7 @@ import { portalStart } from './station-routes';
 import { stopBoard } from './stop-markers';
 
 type Direction = 'eastbound' | 'westbound';
-type Service = 'passenger' | 'express';
+type Service = 'passenger' | ThroughServiceId;
 
 export function platformTracks(n: Network, direction: 1 | -1) {
   return stationOf(n).trackIds.filter(
@@ -42,8 +43,12 @@ export function reachesExit(
   );
 }
 
-export function expressPlatform(s: GameState, c: Consist) {
-  const t = s.express!;
+export function throughPlatform(
+  s: GameState,
+  c: Consist,
+  service: ThroughServiceId,
+) {
+  const t = s[service]!;
   const front = locate(s.network, c.path, c.head);
   const marker = stopBoard(s.network, front.edgeId, front.direction, ['stop']);
   if (
@@ -52,7 +57,7 @@ export function expressPlatform(s: GameState, c: Consist) {
     ['arriving', 'boarding', 'departing'].includes(t.phase)
   )
     return marker;
-  return availablePlatform(s, c, 'express', t.direction);
+  return availablePlatform(s, c, service, t.direction);
 }
 
 const paths = new WeakMap<Network, Map<string, StopMarker[]>>();
@@ -68,7 +73,7 @@ function pathKey(n: Network, from: TrackPosition, exit: TrackPosition) {
   ]);
 }
 
-function reachablePlatforms(
+export function reachablePlatforms(
   n: Network,
   from: TrackPosition,
   exit: TrackPosition,
@@ -138,7 +143,7 @@ export function availablePlatform(
   }
   const ids = platformTracks(s.network, d === 'eastbound' ? 1 : -1);
   const preferred =
-    service === 'express' || d === 'westbound' ? ids[1] : ids[0];
+    service !== 'passenger' || d === 'westbound' ? ids[1] : ids[0];
   const free = options.filter(
     (m) =>
       m.position.edgeId !== avoid && stationTrackFree(s, c, m.position.edgeId),

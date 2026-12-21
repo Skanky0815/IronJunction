@@ -1,3 +1,4 @@
+import { networkLevel } from '../../levels/catalog';
 import { turnoutVisualExtent } from './map-track-ranges';
 import type { Network, TrackGeometry } from '../../shared/types';
 import { offsetSample, sample } from '../../simulation/geometry';
@@ -10,54 +11,18 @@ export type BedStrip = {
   high: number;
   alpha: number;
 };
-const STATION_EDGES = new Set([
-  'g0',
-  'g1w',
-  'g1e',
-  'g1',
-  'g2',
-  'g3',
-  'g4',
-  'g4o',
-  'goodsShed',
-  'ab',
-  'ab2',
-  'cd',
-  'cd2',
-  'g1x',
-  'g2w',
-  'ekwSlip',
-  'ekwLead',
-  'bwLead',
-  'shed',
-  'shedTwo',
-  'shedLead',
-  'standby',
-  'coalLead',
-  'smokebox',
-  'dwwMid',
-  'coal',
-]);
 export const BED_COLORS = { sand: 0xb5a185, ballast: 0x8e7c68 };
 
-const kleinwalde = (n?: Network) => n?.stations?.[0]?.id === 'kw';
-
 export function edgeBedKind(edgeId: string, n?: Network): BedKind {
-  if (kleinwalde(n)) return edgeId === 'line' ? 'ballast' : 'sand';
-  return (
-    n?.edges[edgeId]?.bed ?? (STATION_EDGES.has(edgeId) ? 'sand' : 'ballast')
-  );
+  const explicit = n?.edges[edgeId]?.bed;
+  if (explicit) return explicit;
+  const bed = n && networkLevel(n)?.map.bed;
+  if (!bed) return 'ballast';
+  if (!bed.exceptions.includes(edgeId)) return bed.base;
+  return bed.base === 'sand' ? 'ballast' : 'sand';
 }
 
-function hasTransition(n: Network, id: string) {
-  return kleinwalde(n) ? id === 'line' : ['west', 'de'].includes(id);
-}
-
-function westApproachBed(
-  base: BedStrip,
-  x: number,
-  reverse: boolean,
-): BedStrip[] {
+function approachBed(base: BedStrip, x: number, reverse: boolean): BedStrip[] {
   let lo = 0,
     hi = base.high;
   for (let i = 0; i < 20; i++) {
@@ -80,17 +45,33 @@ function westApproachBed(
   ];
 }
 
-function westSandLimit(n: Network) {
-  if (!n.nodes.gh || !n.nodes.bwg || n.edges.gw?.to !== 'gh') return;
-  const fork = n.switches.find((sw) => sw.nodeId === 'gh');
-  if (!fork) return;
-  const g = n.edges.gw.geometry;
-  const end = g.length - turnoutVisualExtent(n, fork, 'gw');
-  return sample(g, end).x - 12;
+function sandLimits(n: Network) {
+  const limits = new Map<string, { x: number; reverse: boolean }>();
+  for (const rule of networkLevel(n)?.map.bed?.limits ?? []) {
+    const node = n.nodes[rule.node];
+    if (!node) continue;
+    let x = node.point.x;
+    if (rule.turnoutEdge) {
+      const edge = n.edges[rule.turnoutEdge];
+      const fork = n.switches.find((sw) => sw.nodeId === rule.node);
+      if (!fork || !edge) continue;
+      const span = turnoutVisualExtent(n, fork, edge.id);
+      x = sample(
+        edge.geometry,
+        edge.to === rule.node ? edge.geometry.length - span : span,
+      ).x;
+    }
+    for (const id of rule.edges)
+      limits.set(id, {
+        x: x + rule.offset,
+        reverse: rule.reverse?.includes(id) ?? false,
+      });
+  }
+  return limits;
 }
 
 export function trackBedPlan(n: Network): BedStrip[] {
-  const sandLimit = westSandLimit(n);
+  const limits = sandLimits(n);
   return Object.values(n.edges).flatMap((edge): BedStrip[] => {
     const base: BedStrip = {
       geometry: edge.geometry,
@@ -99,29 +80,32 @@ export function trackBedPlan(n: Network): BedStrip[] {
       high: edge.geometry.length,
       alpha: 1,
     };
-    if (n.nodes.x2a && (edge.id === 'p1wk' || edge.id === 'p2wk'))
-      return westApproachBed(base, n.nodes.x2a.point.x - 10, false);
-    if (sandLimit !== undefined && (edge.id === 'gw' || edge.id === 'gx'))
-      return westApproachBed(base, sandLimit, edge.id === 'gx');
-    if (!hasTransition(n, edge.id)) return [base];
-    const length = Math.min(12, edge.geometry.length);
-    return [
-      base,
-      ...Array.from({ length: 24 }, (_, i) => ({
-        ...base,
-        kind: 'sand' as const,
-        low:
-          edge.id === 'de'
-            ? (i * length) / 24
-            : edge.geometry.length - ((i + 1) * length) / 24,
-        high:
-          edge.id === 'de'
-            ? ((i + 1) * length) / 24
-            : edge.geometry.length - (i * length) / 24,
-        alpha: 1 - (i + 0.5) / 24,
-      })),
-    ];
+    const limit = limits.get(edge.id);
+    if (limit) return approachBed(base, limit.x, limit.reverse);
+    const transition = networkLevel(n)?.map.bed?.transitions[edge.id];
+    if (!transition) return [base];
+    return transitionStrips(base, transition);
   });
+}
+
+function transitionStrips(base: BedStrip, transition: 'start' | 'end') {
+  const length = Math.min(12, base.high);
+  return [
+    base,
+    ...Array.from({ length: 24 }, (_, i) => ({
+      ...base,
+      kind: 'sand' as const,
+      low:
+        transition === 'start'
+          ? (i * length) / 24
+          : base.high - ((i + 1) * length) / 24,
+      high:
+        transition === 'start'
+          ? ((i + 1) * length) / 24
+          : base.high - (i * length) / 24,
+      alpha: 1 - (i + 0.5) / 24,
+    })),
+  ];
 }
 
 export function trackBedPolygon(s: BedStrip, extra = 0) {

@@ -1,11 +1,12 @@
+import { settlementStreets } from '../../src/rendering/settlement-layout';
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import {
   SETTLEMENT_HOUSES,
   SETTLEMENT_PLAZAS,
   SETTLEMENT_FURNITURE,
-  settlementStreets,
-} from '../../src/rendering/settlement-layout';
+  settlement,
+} from '../helpers/falkenried-settlement';
 import { placedWorkerHouseParts } from '../../src/rendering/worker-house-model';
 import { assemblyFaces } from '../../src/rendering/modular/mesh';
 import type { SettlementHouse } from '../../src/rendering/settlement-layout';
@@ -54,7 +55,7 @@ describe('settlement layout', () => {
     const abort = SETTLEMENT_FURNITURE.find((f) => f.variant === 'abort')!;
     expect(nearestSample(network, abort).gap).toBeGreaterThan(8);
     const yard = SETTLEMENT_PLAZAS.find((p) => p.id === 'bahnhofshof')!;
-    for (const outline of settlementStreets().filter(
+    for (const outline of settlementStreets(settlement).filter(
       (o) => o[0].x !== yard.left || o[0].y !== yard.top,
     ))
       for (const p of outline)

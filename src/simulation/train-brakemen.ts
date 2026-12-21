@@ -35,7 +35,13 @@ export function trainBrakeRule(s: GameState) {
 
 export function consistBrakeRule(s: GameState, c: Consist) {
   const trip = s.transfers.trips.find((t) => t.consistId === c.id);
-  return trip ? transferBrakeRule(s, trip.neighbourId) : trainBrakeRule(s);
+  return trip
+    ? transferBrakeRule(
+        s,
+        trip.neighbourId,
+        ['returning', 'entering'].includes(trip.phase) ? 'inbound' : 'outbound',
+      )
+    : trainBrakeRule(s);
 }
 
 export function assignedBrakemen(s: GameState, c: Consist) {

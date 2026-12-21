@@ -1,3 +1,4 @@
+import { formationTracks } from '../../simulation/level-shunting';
 import { CircleHelp } from 'lucide-react';
 import { PickToggle } from './PickToggle';
 import { useState } from 'react';
@@ -215,13 +216,15 @@ function DispatchButtons({ ctx, loco, onClose }: EditorProps) {
       >
         Zustellung planen
       </button>
-      <button
-        type="button"
-        className="secondary compact"
-        onClick={() => plan('form')}
-      >
-        Zug bilden
-      </button>
+      {formationTracks(ctx.state).length > 0 && (
+        <button
+          type="button"
+          className="secondary compact"
+          onClick={() => plan('form')}
+        >
+          Zug bilden
+        </button>
+      )}
     </div>
   );
 }

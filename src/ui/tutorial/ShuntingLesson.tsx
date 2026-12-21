@@ -1,3 +1,4 @@
+import { lessonEngine, lessonModel } from './steps';
 import { useEffect } from 'react';
 import { sample } from '../../simulation/geometry';
 import { shuntingOrder } from '../../simulation/shunting-plan';
@@ -11,6 +12,7 @@ type Props = { ctx: AppCtx; targets: NonNullable<Step['shunting']> };
 
 function instructions(
   order: ShuntingOrder | null,
+  targets: Props['targets'],
   picking: boolean,
   paused: boolean,
 ) {
@@ -19,7 +21,7 @@ function instructions(
       ? 'Starten Sie oben die Uhr. Im Inspektor zeigt die Auftragsliste den aktuellen Schritt.'
       : 'In der Auftragsliste sehen Sie den aktuellen Schritt und mögliche Wartegründe.';
   if (picking)
-    return 'Klicken Sie zuerst auf Gleis 2, dann auf das Ausziehgleis vor Ra 10. Die Ziele erscheinen in der Liste. Mit „Auftrag übernehmen“ speichern Sie die Reihenfolge.';
+    return `Klicken Sie zuerst auf „${targets[0].label}“, dann auf „${targets[1].label}“. Die Ziele erscheinen in der Liste. Mit „Auftrag übernehmen“ speichern Sie die Reihenfolge.`;
   if (order?.status === 'ready')
     return 'Prüfen Sie die Reihenfolge. Erst „Auftrag starten“ setzt die Lok in Bewegung. Unter „Bearbeiten“ können Sie die Ziele vorher korrigieren.';
   if (order?.status === 'paused')
@@ -49,8 +51,8 @@ function FocusTargets({ ctx, targets }: Props) {
 }
 
 export function ShuntingLesson({ ctx, targets }: Props) {
-  const selected = ctx.sel.vehicle?.id === 't11-01';
-  const order = shuntingOrder(ctx.state, 't11-01');
+  const selected = ctx.sel.vehicle?.id === lessonEngine(ctx.state);
+  const order = shuntingOrder(ctx.state, lessonEngine(ctx.state));
   const picking = ctx.ui.nav.mode === 'pick';
   useEffect(() => {
     if (selected)
@@ -62,8 +64,8 @@ export function ShuntingLesson({ ctx, targets }: Props) {
     <div className="tutorial-shunting">
       <p className="lesson-control">
         {selected
-          ? instructions(order, picking, ctx.state.paused)
-          : 'Wählen Sie die T 11 aus.'}
+          ? instructions(order, targets, picking, ctx.state.paused)
+          : `Wählen Sie die ${lessonModel(ctx.state)} aus.`}
       </p>
       <ShuntingActions
         ctx={ctx}
@@ -83,11 +85,11 @@ function ShuntingActions({
 }: Props & { selected: boolean; running: boolean }) {
   if (selected && !running) return <FocusTargets ctx={ctx} targets={targets} />;
   const action = selected
-    ? () => ctx.controls.current?.follow('t11-01')
-    : () => showVehicle(ctx, 't11-01');
+    ? () => ctx.controls.current?.follow(lessonEngine(ctx.state))
+    : () => showVehicle(ctx, lessonEngine(ctx.state));
   return (
     <button type="button" className="secondary compact" onClick={action}>
-      {selected ? 'Lok folgen' : 'Zur T 11'}
+      {selected ? 'Lok folgen' : 'Zur ' + lessonModel(ctx.state)}
     </button>
   );
 }

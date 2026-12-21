@@ -131,7 +131,7 @@ function recipeFlow(r: RecipeConfig) {
 }
 
 export function RecipeCard({ state, id, i }: Props & { i: number }) {
-  const r = industry(id).recipes[i],
+  const r = industry(id, state).recipes[i],
     run = industryState(state, id).recipes[i];
   return (
     <div className="recipe-card" data-status={run.status}>
@@ -185,7 +185,7 @@ function TimelineRow({
 }
 
 export function DayTimeline({ state, id }: Props) {
-  const config = industry(id);
+  const config = industry(id, state);
   const now = dayHour(state.time);
   return (
     <div

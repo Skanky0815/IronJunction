@@ -1,5 +1,5 @@
 import { assignWagons } from './economy-assign';
-import { tickKleinwaldeFreight } from './kleinwalde-freight';
+import { freightPlan } from './level-freight';
 import type { GameState, TransportOrder } from '../shared/types';
 import { releaseUnloadedWagons } from './cargo-release';
 import { closeDemands, planDemands } from './economy-demand';
@@ -40,22 +40,27 @@ function pruneEconomy(s: GameState) {
 }
 
 export function planEconomy(s: GameState) {
+  const plan = freightPlan(s);
   closeDemands(s);
-  matchDemands(s);
-  planDemands(s, () => matchDemands(s));
-  if (s.economy.industries.some((i) => i.id === 'g4')) assignWagons(s);
-  else releaseUnloadedWagons(s);
+  if (plan.demand === 'stock') {
+    matchDemands(s);
+    planDemands(s, () => matchDemands(s));
+  }
+  if (plan.assignment === 'manual') releaseUnloadedWagons(s);
+  else assignWagons(s);
   updateTransports(s);
   pruneEconomy(s);
 }
 
 export function tickEconomy(s: GameState, dt: number) {
   tickProduction(s, dt);
-  if (s.network.edges.kwRamp) return tickKleinwaldeFreight(s);
+  planIfDue(s);
+}
+export function planIfDue(s: GameState) {
   updateTransports(s);
   if (s.time + EPSILON < s.economy.planAt) return;
   planEconomy(s);
-  s.economy.planAt = s.time + PLAN_INTERVAL;
+  s.economy.planAt = s.time + freightPlan(s).interval;
 }
 
 function releaseWagons(s: GameState, t: TransportOrder) {
@@ -69,7 +74,7 @@ function releaseWagons(s: GameState, t: TransportOrder) {
   );
   for (const o of released) {
     t.assigned -= o.amount;
-    syncCargoVehicle(s.vehicles[o.vehicleId], null);
+    syncCargoVehicle(s.vehicles[o.vehicleId], null, s);
   }
   s.orders = s.orders.filter((o) => !released.includes(o));
   return released.length;
@@ -98,7 +103,7 @@ export function cancelTransport(s: GameState, id: string) {
   updateTransports(s);
   emit(
     s,
-    `Transport ${t.id} ${t.commodity} ${industry(t.from).name} → ${industry(t.to).name} abgebrochen. ${wagons} Wagen freigegeben${t.amount > 0 ? `, ${t.amount.toFixed(1)} t bereits unterwegs werden zugestellt` : ''}.`,
+    `Transport ${t.id} ${t.commodity} ${industry(t.from, s).name} → ${industry(t.to, s).name} abgebrochen. ${wagons} Wagen freigegeben${t.amount > 0 ? `, ${t.amount.toFixed(1)} t bereits unterwegs werden zugestellt` : ''}.`,
     'warning',
   );
 }

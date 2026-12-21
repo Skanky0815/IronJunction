@@ -1,3 +1,4 @@
+import type { QuayCrane } from '../levels/quay';
 import { animateLoaders } from './westhafen-grab';
 import { visibleNear } from './camera-transform';
 import { cranePortal } from './harbour-crane-model';
@@ -33,28 +34,22 @@ function layer(ctx: WorldContext, parts: Part[], pivot: Point, angle: number) {
   return model;
 }
 
-export function mountCranes(ctx: WorldContext, quay: Quay, parent: Container) {
-  const [a, b, c] = quay.cranes;
-  const sites = [
-    [a, 0, 0.44, 15, 3],
-    [66, 2.38, 0.32, 19, 12],
-    [b, 0.31, 0.23, 13, 1],
-    [136, -2.38, 0.32, 17, 6],
-    [c, 0, 0.4, 21, 15],
-  ];
-  const cranes = sites.map(([x, yaw, span, period, phase], i) => {
-    const pivot = quayWorld(quay, { x, y: -CRANE_OFFSET });
-    const angle = quay.angle + yaw;
-    const base = layer(ctx, cranePortal(), pivot, quay.angle);
-    const head = layer(
-      ctx,
-      craneHead(i !== 2, i % 2 ? 4.8 : 2.2),
-      pivot,
-      angle,
-    );
-    parent.addChild(base, head);
-    return { head, pivot, angle, span, period, phase };
-  });
+export function mountCranes(
+  ctx: WorldContext,
+  quay: Quay,
+  parent: Container,
+  sites: readonly QuayCrane[],
+) {
+  const cranes = sites.map(
+    ({ distance, yaw, span, period, phase, loaded, height }) => {
+      const pivot = quayWorld(quay, { x: distance, y: -CRANE_OFFSET });
+      const angle = quay.angle + yaw;
+      const base = layer(ctx, cranePortal(), pivot, quay.angle);
+      const head = layer(ctx, craneHead(loaded, height), pivot, angle);
+      parent.addChild(base, head);
+      return { head, pivot, angle, span, period, phase };
+    },
+  );
   fleet.set(ctx, cranes);
   return cranes.length;
 }
@@ -90,9 +85,8 @@ export function animateHarbour(
   reduced: boolean,
 ) {
   const cranes = fleet.get(ctx);
-  if (!cranes) return false;
   let changed = animateLoaders(ctx, view, time, reduced);
-  for (const crane of cranes) {
+  for (const crane of cranes ?? []) {
     const angle = reduced ? crane.angle : swivel(crane, time);
     if (Math.abs(crane.head.rotation - angle) < 0.00001) continue;
     crane.head.rotation = angle;

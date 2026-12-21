@@ -10,7 +10,7 @@ export function reportParked(
   step: CargoStep,
 ) {
   const count = String(wagonIds.length),
-    site = siteLabel(step.site),
+    site = siteLabel(step.site, s),
     action = step.kind === 'load' ? 'Beladen' : 'Entladen';
   radio(
     s,

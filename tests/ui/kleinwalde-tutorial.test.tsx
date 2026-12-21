@@ -32,6 +32,7 @@ it('erklärt die Bedienung und überlässt die Einfahrt dem Spieler', () => {
   highlighted('Vergrößern');
   click('Vergrößern');
   fireEvent.click(screen.getByRole('button', { name: /Bahnhof$/ }));
+  highlighted('Vorsignal Va');
   click('Vorsignal Va');
   expect(lesson().queryByText(/Funk und Meldungen/)).toBeNull();
   highlighted('Handbuch');
@@ -43,8 +44,8 @@ it('erklärt die Bedienung und überlässt die Einfahrt dem Spieler', () => {
   highlighted('Fahrplan');
   click('Fahrplan');
   const timetable = within(screen.getByRole('dialog', { name: 'Fahrplan' }));
-  expect(timetable.getByText('Ankunft aus Lindenau')).toBeTruthy();
-  expect(timetable.getByText('Abfahrt nach Lindenau')).toBeTruthy();
+  expect(timetable.getByText('Lindenau → Kleinwalde')).toBeTruthy();
+  expect(timetable.getByText('Kleinwalde → Lindenau')).toBeTruthy();
   click('Fahrplan schließen');
   expect(game.latest.state.interlockingMode).toBe('automatic');
   highlighted('Zur T 11');

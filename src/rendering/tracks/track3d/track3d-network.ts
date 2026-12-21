@@ -1,4 +1,4 @@
-import { scissors, scissorsRails, stationDiamondRails } from '../slip/scissors';
+import { diamondRails } from '../slip/scissors';
 import type { Network, TrackEdge } from '../../../shared/types';
 import { offsetSample } from '../../../simulation/geometry';
 import { heightAt, switchHeight } from '../../../simulation/track-height';
@@ -68,8 +68,7 @@ export function networkRailParts(n: Network): Part[] {
     ...frogParts(n),
     ...junctionRailParts(n),
     ...slipRailParts(n),
-    ...stationDiamondRails(n),
-    ...scissors(n).map((c) => scissorsRails(c.point, c.id)),
+    ...diamondRails(n),
   ];
 }
 

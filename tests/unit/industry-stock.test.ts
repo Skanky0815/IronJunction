@@ -21,14 +21,17 @@ import {
 import { coalCraneFrame } from '../../src/rendering/coal-crane-state';
 import { coalCraneSites } from '../../src/simulation/coal-sites';
 
-const capacity = (id: 'mine' | 'goodsShed' | 'bw', commodity: string) =>
-  industry(id).stores.find((x) => x.commodity === commodity)!.capacity;
+const capacity = (
+  s: GameState,
+  id: 'mine' | 'goodsShed' | 'bw',
+  commodity: string,
+) => industry(id, s).stores.find((x) => x.commodity === commodity)!.capacity;
 
 function set(s: GameState, id: 'mine' | 'goodsShed', c: string, share: number) {
   const store = s.economy.industries
     .find((i) => i.id === id)!
     .stores.find((x) => x.commodity === c)!;
-  const amount = capacity(id, c) * share,
+  const amount = capacity(s, id, c) * share,
     delta = amount - store.amount;
   store.amount = amount;
   if (delta > 0) store.produced += delta;
@@ -72,8 +75,9 @@ describe('Sichtbarer Lagerbestand an Schotterwerk und Güterschuppen', () => {
   });
 
   it('adds parcels at the ramp in a fixed order', () => {
-    expect(goodsShedStockParts(0)).toEqual([]);
-    const shapes = (l: number) => goodsShedStockParts(l)[0].shapes;
+    const n = createWorld().network;
+    expect(goodsShedStockParts(0, n)).toEqual([]);
+    const shapes = (l: number) => goodsShedStockParts(l, n)[0].shapes;
     for (let l = 2; l <= 4; l++) {
       expect(shapes(l).length).toBeGreaterThan(shapes(l - 1).length);
       expect(shapes(l).slice(0, shapes(l - 1).length)).toEqual(shapes(l - 1));
@@ -104,7 +108,7 @@ describe('Sichtbarer Lagerbestand an Schotterwerk und Güterschuppen', () => {
       store = storeState(s, 'bw', 'Kohle')!;
     store.amount = 0;
     const empty = coalCraneFrame(s, site).fill;
-    store.amount = capacity('bw', 'Kohle');
+    store.amount = capacity(s, 'bw', 'Kohle');
     expect(empty).toBe(0);
     expect(coalCraneFrame(s, site).fill).toBe(1);
   });

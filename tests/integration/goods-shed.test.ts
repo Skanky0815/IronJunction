@@ -34,7 +34,7 @@ function redirectParcels(s: GameState) {
   for (const o of s.orders.filter((x) => x.transportId === t.id)) {
     o.to = 'goodsShed';
     o.site = 'goodsShed';
-    syncCargoVehicle(s.vehicles[o.vehicleId], o);
+    syncCargoVehicle(s.vehicles[o.vehicleId], o, s);
   }
 }
 

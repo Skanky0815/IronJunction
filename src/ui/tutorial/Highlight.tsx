@@ -1,3 +1,4 @@
+import { lessonEngine, lessonBox, handSwitch, lessonModel } from './steps';
 import { useLayoutEffect, useRef } from 'react';
 import { toScreen, toScreenAt } from '../../rendering/camera-transform';
 import { handSwitchHandles } from '../../rendering/hand-switch-hit';
@@ -23,7 +24,8 @@ export const boxActions: Command['type'][] = [
 export function needsVehicle(ctx: AppCtx, action: Command) {
   return (
     ctx.sel.consist?.id !== locomotive(ctx.state).id ||
-    (action.type === 'reverse' && ctx.sel.vehicle?.id !== 't11-01')
+    (action.type === 'reverse' &&
+      ctx.sel.vehicle?.id !== lessonEngine(ctx.state))
   );
 }
 
@@ -57,8 +59,7 @@ function control(ctx: AppCtx, a: Command) {
 
 type MapTarget =
   | 'lok'
-  | 'W2'
-  | 'W3'
+  | { switchId: string }
   | Pick<Extract<Command, { type: 'driveTo' }>, 'edgeId' | 'distance'>;
 type Target = { id: string | undefined; map?: MapTarget };
 
@@ -69,12 +70,15 @@ function target(ctx: AppCtx, step: Step): Target {
   if (busy(s, c) || !step.command)
     return { id: s.paused ? 'pause' : undefined };
   const a = step.command(s, c);
-  if (a.type === 'switch' && (a.switchId === 'W2' || a.switchId === 'W3'))
-    return { id: 'locate', map: a.switchId };
+  if (a.type === 'switch' && handSwitch(s, a.switchId))
+    return { id: 'locate', map: { switchId: a.switchId } };
   if (a.type === 'interlockingMode') return { id: undefined };
   const id = control(ctx, a);
   if (boxActions.includes(a.type))
-    return { id: ctx.sel.interlocking?.id === 'Kwf' ? id : 'jump-Kwf' };
+    return {
+      id:
+        ctx.sel.interlocking?.id === lessonBox(s) ? id : 'jump-' + lessonBox(s),
+    };
   if (needsVehicle(ctx, a)) return { id: 'locate', map: 'lok' };
   if (a.type === 'driveTo' && ctx.ui.nav.mode === 'route')
     return { id, map: a };
@@ -96,8 +100,8 @@ function useOutline(id?: string) {
 
 function position(ctx: AppCtx, map: MapTarget, view: CameraView) {
   const n = ctx.state.network;
-  if (map === 'W2' || map === 'W3') {
-    const sw = n.switches.find((w) => w.id === map)!;
+  if (map !== 'lok' && 'switchId' in map) {
+    const sw = n.switches.find((w) => w.id === map.switchId)!;
     const p = switchLanternPlacement(n, sw);
     const angle = p.branch ? (p.side * Math.PI) / 2 : 0;
     const { weight } = handSwitchHandles(p.side, angle, p.yaw, p.handSide);
@@ -108,7 +112,7 @@ function position(ctx: AppCtx, map: MapTarget, view: CameraView) {
   }
   const point =
     map === 'lok'
-      ? vehiclePoses(ctx.state).find((p) => p.id === 't11-01')!
+      ? vehiclePoses(ctx.state).find((p) => p.id === lessonEngine(ctx.state))!
       : sample(n.edges[map.edgeId].geometry, map.distance);
   return toScreenAt(view, {
     ...point,
@@ -174,7 +178,11 @@ export function MapMarker({
   return (
     <div ref={marker} className="lesson-marker" aria-hidden="true">
       <span>
-        {map === 'lok' ? 'T 11' : typeof map === 'string' ? map : label}
+        {map === 'lok'
+          ? lessonModel(ctx.state)
+          : 'switchId' in map
+            ? map.switchId
+            : label}
       </span>
     </div>
   );

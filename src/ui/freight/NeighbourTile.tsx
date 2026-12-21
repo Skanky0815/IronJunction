@@ -1,3 +1,4 @@
+import { freightPlan, freightNeighbours } from '../../simulation/level-freight';
 import type { GameState, IndustryId } from '../../shared/types';
 import { industry } from '../../simulation/industries';
 import { trainLabel } from '../../simulation/train-numbers';
@@ -7,8 +8,6 @@ import { openTransfer } from '../transfers/open-transfer';
 import { NeighbourYardStatus } from './NeighbourYardStatus';
 import { NeighbourWagonRequests } from './NeighbourWagonRequests';
 import { tripText } from '../transfers/trip-text';
-
-const FREIGHT_STATION: IndustryId = 'lindenau';
 
 function freightReady(state: GameState) {
   const f = state.freight;
@@ -49,16 +48,26 @@ function OwnTrips({ ctx, id }: { ctx: AppCtx; id: IndustryId }) {
 }
 
 export function NeighbourTile({ ctx, id }: { ctx: AppCtx; id: IndustryId }) {
-  const foreign = id === FREIGHT_STATION;
-  if (!industry(id).external || (id !== 'westhafen' && id !== 'lindenau'))
+  const neighbourId = freightNeighbours(ctx.state).find((n) => n === id);
+  if (!industry(id, ctx.state)?.external) return null;
+  if (
+    !neighbourId &&
+    !ctx.state.transfers.trips.some((t) => t.neighbourId === id)
+  )
     return null;
+  const foreign = id === freightPlan(ctx.state).handover;
   return (
     <div className="kpi-tile freight-request">
       <span>Übergabe</span>
-      {foreign && <ForeignFreight ctx={ctx} />}
+      {neighbourId && foreign && <ForeignFreight ctx={ctx} />}
       <OwnTrips ctx={ctx} id={id} />
-      <NeighbourWagonRequests ctx={ctx} neighbourId={id} />
-      <NeighbourYardStatus state={ctx.state} neighbourId={id} />
+      {neighbourId && (
+        <>
+          {' '}
+          <NeighbourWagonRequests ctx={ctx} neighbourId={neighbourId} />
+          <NeighbourYardStatus state={ctx.state} neighbourId={neighbourId} />
+        </>
+      )}
     </div>
   );
 }

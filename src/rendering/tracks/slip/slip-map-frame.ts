@@ -5,7 +5,7 @@ import type {
   TrackCrossing,
 } from '../../../shared/types';
 import { outward } from '../../../simulation/trackwork';
-import { DWW_STAGGER } from '../../../simulation/world-depot';
+import { DWW_STAGGER } from '../../../simulation/trackwork-primitives';
 import { offsetSample } from '../../../simulation/geometry';
 import { networkMemo } from '../track3d/track3d-network-memo';
 import { slipModel } from './slip-profiles';

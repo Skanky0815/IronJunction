@@ -27,14 +27,16 @@ function ShuntingProposal() {
   return (
     <p>
       Bei leerem Plan kannst du die verfügbaren Vorschläge nutzen. „Zustellung
-      planen“ sucht eigene Wagen mit passendem Ladeauftrag, auch Leerwagen. „Zug
+      planen“ sucht Wagen mit passendem Ladeauftrag, auch Leerwagen. „Zug
       bilden“ sammelt abholreife Wagen für dasselbe Ziel auf einem
-      Übergabegleis. Die Lok bleibt für die Anmeldung am Zug. Prüfe den
-      Vorschlag und wähle „Auftrag starten“. Bei Hindernissen wartet die Lok und
-      plant für dieselben Wagen neu. Übernimmst du eine bearbeitete Kette, legst
-      du die Schritte selbst fest. Im manuellen Stellwerk nennt der Lokführer am
-      Halt das Signal und, wenn eindeutig, das Zielgleis. Stelle die
-      Rangierstraße und gib das Signal frei.
+      Übergabegleis. In Falkenried bleibt die Lok für die Anmeldung am Zug. In
+      Westhafen kuppelt die Hafenlok die Dg-Wagen auf G6 ab. Fahre die Lok
+      danach aus G6, damit der Dg die Wagen abholen kann. Prüfe den Vorschlag
+      und wähle „Auftrag starten“. Bei Hindernissen wartet die Lok und plant für
+      dieselben Wagen neu. Übernimmst du eine bearbeitete Kette, legst du die
+      Schritte selbst fest. Im manuellen Stellwerk nennt der Lokführer am Halt
+      das Signal und, wenn eindeutig, das Zielgleis. Stelle die Rangierstraße
+      und gib das Signal frei.
     </p>
   );
 }

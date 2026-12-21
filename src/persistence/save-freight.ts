@@ -1,3 +1,5 @@
+import { lineAllowsEngine, lineFor } from '../simulation/train-services';
+import { freightNeighbours, freightPlan } from '../simulation/level-freight';
 import { capable } from '../simulation/brake-manning';
 import {
   freightBrakeReason,
@@ -8,25 +10,23 @@ import { stationOf } from '../simulation/station-arrival';
 import { PW_DETACHED_PHASES, PW_TURN_PHASES } from '../simulation/freight-pw';
 import { neighbourYard } from '../simulation/neighbour-yard-layout';
 import type { Consist, FreightTraffic, GameState } from '../shared/types';
-import {
-  visitingFleet,
-  freightSpecsAt,
-  FREIGHT_BAGGAGE,
-} from '../simulation/freight-fleet';
+import { fleetForVisit, freightVanId } from '../simulation/freight-fleet';
 import { consistLength, occupancy, COUPLER_GAP } from '../simulation/track';
 import { MAX_VISITING_TRAIN_LENGTH } from '../simulation/traffic';
 import { shape, type SaveContext } from './save-shape';
-import { locomotiveAllowed } from '../simulation/locomotive-classes';
 
 type FreightVisit = FreightTraffic['history'][number];
 
-const freightPhases = [
-  ...PW_TURN_PHASES,
+const inboundPhases = [
   'scheduled',
   'requested',
   'approaching',
   'atSignal',
   'arriving',
+];
+const freightPhases = [
+  ...PW_TURN_PHASES,
+  ...inboundPhases,
   'clearingWest',
   'returnEast',
   'waiting',
@@ -44,7 +44,7 @@ function incomingFleet({ s }: SaveContext, visit: number) {
       ? s.freight.stockIds
       : s.freight?.history?.[visit - 1]?.stockIds;
   return [
-    ...Object.keys(visitingFleet(freightSpecsAt(s, visit), visit, s.seed)),
+    ...Object.keys(fleetForVisit(s, visit)),
     ...bought,
     ...(Array.isArray(stock) ? stock : []),
   ];
@@ -85,14 +85,14 @@ function invalidVisit(
 }
 
 function validateCollected(
-  { knownVehicles }: SaveContext,
+  { knownVehicles, s }: SaveContext,
   h: FreightVisit,
   collected: Set<string>,
 ) {
   for (const id of h.stockIds ?? []) collected.delete(id);
   for (const id of h.outboundIds) {
     if (
-      id === FREIGHT_BAGGAGE ||
+      id === freightVanId(s) ||
       !knownVehicles[id] ||
       knownVehicles[id].kind === 'locomotive' ||
       collected.has(id)
@@ -133,15 +133,15 @@ function validStock(ctx: SaveContext, stock: string[] | undefined) {
         (id) =>
           typeof id === 'string' &&
           ctx.knownVehicles[id]?.kind === 'wagon' &&
-          id !== FREIGHT_BAGGAGE,
+          id !== freightVanId(ctx.s),
       ))
   );
 }
 
-function invalidOrigin(f: FreightTraffic) {
+function invalidOrigin({ s }: SaveContext, f: FreightTraffic) {
   return (
     (f.collectionOrigin !== undefined &&
-      !['lindenau', 'westhafen'].includes(f.collectionOrigin)) ||
+      !freightNeighbours(s).includes(f.collectionOrigin)) ||
     (f.deliveryOnly !== undefined &&
       (f.deliveryOnly !== true || !f.collectionOrigin))
   );
@@ -165,23 +165,29 @@ function invalidService(
   return (
     !shape(f, serviceTemplate) ||
     !freightPhases.includes(f.phase) ||
-    invalidOrigin(f) ||
+    !freightPlan(ctx.s).handover ||
+    (inboundPhases.includes(f.phase) &&
+      f.consistId !== lineFor(ctx.s, 'freight').consistId) ||
+    invalidOrigin(ctx, f) ||
     !validFreightYardTrack(f) ||
     !validStock(ctx, f.stockIds) ||
     f.cooldown < 0 ||
     f.cooldown > 2 ||
     !c?.vehicleIds.includes(f.locomotiveId) ||
     (!PW_DETACHED_PHASES.includes(f.phase) &&
-      !c?.vehicleIds.includes(FREIGHT_BAGGAGE)) ||
-    !locomotiveAllowed(ctx.s.vehicles[f.locomotiveId], 'Üb') ||
+      !c?.vehicleIds.includes(freightVanId(ctx.s))) ||
+    !lineAllowsEngine(
+      lineFor(ctx.s, 'freight'),
+      ctx.s.vehicles[f.locomotiveId],
+    ) ||
     JSON.stringify(f.incomingIds) !==
       JSON.stringify(incomingFleet(ctx, f.visit)) ||
     invalidBrakemen(ctx, f)
   );
 }
 
-function invalidBrakemen({ knownVehicles }: SaveContext, f: FreightTraffic) {
-  const train = [FREIGHT_BAGGAGE, ...f.incomingIds];
+function invalidBrakemen({ knownVehicles, s }: SaveContext, f: FreightTraffic) {
+  const train = [freightVanId(s), ...f.incomingIds];
   return (
     new Set(f.brakemen).size !== f.brakemen.length ||
     f.brakemen.some((id) => !train.includes(id) || !capable(knownVehicles[id]))
@@ -195,7 +201,7 @@ function invalidOutbound({ knownVehicles, s }: SaveContext, f: FreightTraffic) {
     new Set(f.outboundIds).size !== f.outboundIds.length ||
     f.outboundIds.some(
       (id) =>
-        id === FREIGHT_BAGGAGE ||
+        id === freightVanId(s) ||
         !knownVehicles[id] ||
         knownVehicles[id].kind === 'locomotive',
     ) ||
@@ -262,7 +268,7 @@ export function validateFreightService(ctx: SaveContext) {
 
 function validateFreightFormation(s: GameState, c: Consist, f: FreightTraffic) {
   const locomotive = c.vehicleIds.indexOf(f.locomotiveId);
-  const baggage = c.vehicleIds.indexOf(FREIGHT_BAGGAGE);
+  const baggage = c.vehicleIds.indexOf(freightVanId(s));
   const atEnd = locomotive === 0 || locomotive === c.vehicleIds.length - 1;
   if (
     !atEnd ||
@@ -272,7 +278,7 @@ function validateFreightFormation(s: GameState, c: Consist, f: FreightTraffic) {
     throw Error('Der Pw muss unmittelbar an der Übergabelok bleiben.');
   if (c.target !== null && c.movementMode === 'train' && locomotive !== 0)
     throw Error('Geschobene Zugfahrt der Übergabe ist nicht erlaubt.');
-  const load = s.vehicles[FREIGHT_BAGGAGE];
+  const load = s.vehicles[freightVanId(s)];
   if (load.load !== 0 || load.orderId !== null || load.destination !== null)
     throw Error('Der Übergabe-Pw ist kein Frachtwagen.');
   const length = c.vehicleIds.reduce(
@@ -289,7 +295,7 @@ function validatePwTurn(s: GameState, c: Consist, f: FreightTraffic) {
     throw Error('Ungültiger Umfahrablauf für den Pw.');
   if (!PW_DETACHED_PHASES.includes(f.phase)) return;
   const baggage = s.consists.find((other) =>
-    other.vehicleIds.includes(FREIGHT_BAGGAGE),
+    other.vehicleIds.includes(freightVanId(s)),
   );
   if (
     c.vehicleIds.length !== 1 ||
@@ -313,7 +319,7 @@ function validatePwTurn(s: GameState, c: Consist, f: FreightTraffic) {
 }
 
 function validateStationStop(s: GameState, f: FreightTraffic) {
-  const ids = [f.locomotiveId, FREIGHT_BAGGAGE, ...f.incomingIds];
+  const ids = [f.locomotiveId, freightVanId(s), ...f.incomingIds];
   const length = consistLength(s, { vehicleIds: ids });
   const station = stationOf(s.network, f.stationId);
   if (

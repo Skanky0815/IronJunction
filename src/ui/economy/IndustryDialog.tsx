@@ -1,3 +1,6 @@
+import { isCoalBunker } from '../../simulation/coal-bunkers';
+import { sandSites } from '../../simulation/sand-service';
+import { freightPlan, localDelivery } from '../../simulation/level-freight';
 import { UiGuide } from '../tutorial/UiGuide';
 import { industryGuide } from '../tutorial/interface-guides';
 import { tutorialActive } from '../../test-levels/requested';
@@ -58,7 +61,7 @@ function Kpis({ state, id }: Props) {
     <div className="kpi-row">
       <Tile label="Zustand" value={status.value} note={status.note} />
       <TransportTile state={state} id={id} />
-      {id === 'bw' && (
+      {sandSites(state.network).some((site) => site.industry === id) && (
         <Tile
           label="Trockensand"
           value={`${state.workshop.sand} kg`}
@@ -82,18 +85,18 @@ function TransportTile({ state, id }: Props) {
 
 function closedLabel({ state, id }: Props) {
   const hour = (state.time % 86400) / HOUR;
-  const next = industry(id).loading.find(([start]) => start > hour);
+  const next = industry(id, state).loading.find(([start]) => start > hour);
   return next ? `Ab ${String(next[0]).padStart(2, '0')}:00 Uhr` : 'Feierabend';
 }
 
 function GangTile({ state, id }: Props) {
-  const config = industry(id);
+  const config = industry(id, state);
   if (config.unloadGangs === undefined && config.workGangs === undefined)
     return null;
   const label =
     config.workGangs === undefined ? 'Entladekolonnen' : 'Ladekolonnen';
   const gangs = gangStatus(state, id, (o) => waitingForGang(state, o));
-  const count = gangCapacity(id),
+  const count = gangCapacity(id, state),
     total = `${count} ${count === 1 ? 'Kolonne' : 'Kolonnen'}`;
   if (gangs.closed)
     return (
@@ -118,7 +121,7 @@ function GangTile({ state, id }: Props) {
 }
 
 function FlowColumn({ state, id, role }: Props & { role: 'input' | 'output' }) {
-  const stores = industry(id).stores.filter((x) => x.role === role);
+  const stores = industry(id, state).stores.filter((x) => x.role === role);
   return (
     <div className="flow-column">
       <FlowTitle part={role} />
@@ -141,7 +144,7 @@ function MaterialFlow({ state, id }: Props) {
       <FlowColumn state={state} id={id} role="input" />
       <div className="flow-column">
         <FlowTitle part="process" />
-        {industry(id).recipes.map((r, i) => (
+        {industry(id, state).recipes.map((r, i) => (
           <RecipeCard key={r.name} state={state} id={id} i={i} />
         ))}
       </div>
@@ -159,13 +162,15 @@ function TransportRow({ state, id, t }: Props & { t: TransportOrder }) {
       <td>
         {tonnes(t.amount)} {t.commodity}
       </td>
-      <td>{industry(inbound ? t.from : t.to).name}</td>
+      <td>{industry(inbound ? t.from : t.to, state).name}</td>
       <td>{transportLabels[t.status]}</td>
       <td>
         <progress
           max={t.amount || 1}
           value={
-            (state.network.edges.kwRamp || t.to === 'g4') && !inbound
+            (freightPlan(state).demand === 'manifest' ||
+              localDelivery(state, t.to)) &&
+            !inbound
               ? t.loaded
               : t.delivered
           }
@@ -218,7 +223,7 @@ function IndustryTabs({
     <Tabs
       label="Betriebe"
       items={state.economy.industries
-        .map((i) => industry(i.id))
+        .map((i) => industry(i.id, state))
         .filter((i) => !i.external)
         .map((i) => [i.id, i.name] as const)}
       value={id}
@@ -249,11 +254,13 @@ export function IndustryBody(
 
 export function IndustryDialog(props: DialogProps) {
   const { state, id, onClose, onChange } = props;
-  const pages = tutorialActive() ? industryGuide(id) : [];
+  const pages = tutorialActive() ? industryGuide(id, state) : [];
   return (
     <Dialog
       label="Betriebsübersicht"
-      title={<IndustryTitle id={id} onFocus={props.onFocus} />}
+      title={
+        <IndustryTitle state={props.state} id={id} onFocus={props.onFocus} />
+      }
       size="large"
       className="industry-dialog"
       belowHeader
@@ -273,24 +280,27 @@ export function IndustryDialog(props: DialogProps) {
 
 function industryStatus(state: GameState, id: IndustryId) {
   const runs = industryState(state, id).recipes;
-  const recipes = industry(id).recipes;
+  const recipes = industry(id, state).recipes;
   if (!runs.length)
     return {
       value: 'Versorgungsstand',
-      note: id === 'bw' ? 'Kohle für Lokomotiven' : undefined,
+      note: isCoalBunker(state, id) ? 'Kohle für Lokomotiven' : undefined,
     };
   const active = runs.filter((r) => r.status === 'active').length;
   const blocked = runs.findIndex((r) => r.status !== 'active');
   if (runs.length === 1) {
     const status = runs[0].status;
     const value =
-      status === 'shortage' && state.network.edges.kwRamp
+      status === 'shortage' && recipes[0].inputs.length > 0
         ? 'Wartet auf ' + recipes[0].inputs[0].commodity
         : productionLabels[status];
     return { value, note: recipes[0].name };
   }
   if (runs.every((r) => r.status === 'closed' || r.status === 'interrupted'))
-    return { value: 'Außerhalb der Arbeitszeit', note: industry(id).name };
+    return {
+      value: 'Außerhalb der Arbeitszeit',
+      note: industry(id, state).name,
+    };
   const note =
     blocked < 0
       ? 'Alle Vorgänge laufen'

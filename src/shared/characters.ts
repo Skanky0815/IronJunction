@@ -55,62 +55,6 @@ export const CHARACTERS: Record<CharacterId, Character> = {
 export const isCharacter = (id: unknown): id is CharacterId =>
   typeof id === 'string' && Object.hasOwn(CHARACTERS, id);
 
-const LOCOMOTIVE_DRIVERS: Record<string, CharacterId> = {
-  'lok-01': 'otto-krueger',
-  'g8-01': 'karl-wendt',
-  't11-01': 'max-hoffmann',
-  'p8-01': 'ernst-vogel',
-};
-const SPARE_DRIVERS: CharacterId[] = [
-  'richard-busch',
-  'karl-wendt',
-  'max-hoffmann',
-  'ernst-vogel',
-];
-
-export function driverOf(vehicleId: string): CharacterId {
-  const known = LOCOMOTIVE_DRIVERS[vehicleId];
-  if (known) return known;
-  let hash = 0;
-  for (const ch of vehicleId) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-  return SPARE_DRIVERS[hash % SPARE_DRIVERS.length];
-}
-
-export const HARBOUR_PEOPLE = {
-  k1: 'grete-aalbers',
-  f1: 'hein-timm',
-  f2: 'lotte-wiese',
-  k2: 'bruno-fast',
-  l1: 'johann-bahr',
-  g4: 'minna-seidel',
-} as const satisfies Record<string, CharacterId>;
-
-const SITE_PEOPLE: Record<string, CharacterId> = {
-  ...HARBOUR_PEOPLE,
-  k1a: HARBOUR_PEOPLE.k1,
-  f1a: HARBOUR_PEOPLE.f1,
-  k3: HARBOUR_PEOPLE.k2,
-  kwCoal: 'fritz-kroll',
-  kwRamp: 'ida-lenz',
-  loading: 'hannes-brink',
-  saw: 'willi-boettcher',
-  sawLogs: 'willi-boettcher',
-  mine: 'emil-kroll',
-  goodsShed: 'paul-ebert',
-  coal: 'maenne-schulze',
-};
-
-export const siteCharacter = (site: string): CharacterId | undefined =>
-  SITE_PEOPLE[site];
-
-const NEIGHBOUR_DISPATCHERS: Record<string, CharacterId> = {
-  lindenau: 'friedrich-lehmann',
-  westhafen: 'gustav-martens',
-};
-
-export const dispatcherOf = (neighbourId: string): CharacterId | undefined =>
-  NEIGHBOUR_DISPATCHERS[neighbourId];
-
 export function speakerLabel(id: CharacterId | undefined, fallback: string) {
   return id ? `${CHARACTERS[id].name} · ${fallback}` : fallback;
 }

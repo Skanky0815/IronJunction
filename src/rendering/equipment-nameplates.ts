@@ -1,13 +1,15 @@
+import { loadingLayout } from './loading-layout';
+import { switchHeight } from '../simulation/track-height';
 import { signalName } from '../shared/signal-labels';
 import { switchLabel } from '../shared/switch-labels';
-import type { LoadingSite, Network, Switch } from '../shared/types';
+import type { Network, Switch } from '../shared/types';
 import {
   turnoutDriveSide,
   turnoutEquipmentAnchors,
 } from './tracks/turnout-anchors';
 import { bedHeight } from './tracks/track3d/track3d-bed-height';
-import { loadingZone, hasLoadingSite } from '../simulation/loading-zones';
-import { sample } from '../simulation/geometry';
+import { loadingZone } from '../simulation/loading-zones';
+import { railAnchor } from './track-projection';
 import { switchPoint } from '../simulation/interlocking-order';
 import { toScreenAt } from './camera-transform';
 import { signalLift, signalPoint } from './signal-placement';
@@ -21,46 +23,24 @@ export type EquipmentPlate = {
   anchor: { x: number; y: number; z: number };
 };
 
-const LOADING_SITES: Record<LoadingSite, string> = {
-  k1: 'K1 · Seefisch Süd',
-  k1a: 'K1 · Seefisch Nord',
-  f1: 'F1 · Schnittholz Süd',
-  f1a: 'F1 · Schnittholz Nord',
-  f2: 'F2 · Kartoffeln',
-  k2: 'K2 · Kohle',
-  k3: 'K3 · Kohle',
-  l1: 'L1 · Stückgut',
-  g4: 'G4 · Ladehof',
-  loading: 'Holzplatz · Rundholz',
-  kwCoal: 'Ladestraße · Kohle',
-  kwRamp: 'Laderampe · Kleinwalde',
-  saw: 'Ladestelle · Schnittholz',
-  sawLogs: 'Ladestelle · Rundholz',
-  mine: 'Ladestelle · Schotterwerk',
-  goodsShed: 'Ladestelle · Güterschuppen',
-  coal: 'Entladestelle · Bw-Kohle',
-};
-
 export const LOADING_PLATE_OFFSET = 3;
 
 function loadingPlates(n: Network): EquipmentPlate[] {
-  return (Object.keys(LOADING_SITES) as LoadingSite[])
-    .filter((site) => hasLoadingSite(n, site))
-    .map((site) => {
-      const zone = loadingZone(n, site),
-        p = sample(n.edges[site].geometry, (zone.low + zone.high) / 2),
-        side = (zone.side || 0) * LOADING_PLATE_OFFSET;
-      return {
+  return loadingLayout(n).flatMap(({ site, section }): EquipmentPlate[] => {
+    if (!section.plate) return [];
+    const zone = loadingZone(n, site),
+      distance = (zone.low + zone.high) / 2,
+      geometry = n.edges[site].geometry,
+      side = (zone.side || 0) * LOADING_PLATE_OFFSET;
+    return [
+      {
         id: site,
         kind: 'loading' as const,
-        text: LOADING_SITES[site],
-        anchor: {
-          x: p.x - Math.sin(p.angle) * side,
-          y: p.y + Math.cos(p.angle) * side,
-          z: RAIL_LEVEL,
-        },
-      };
-    });
+        text: section.plate,
+        anchor: railAnchor(geometry, distance, side),
+      },
+    ];
+  });
 }
 
 const MAST_TOP = { semaphore: 7.2, ground: 1.4, distant: 3.2 };
@@ -68,7 +48,11 @@ const SWITCH_LIFT = 1.2;
 const DRIVE_LIFT = 0.9;
 
 function switchPlateAnchor(n: Network, sw: Switch) {
-  if (sw.hand) return { ...switchPoint(n, sw), z: RAIL_LEVEL + SWITCH_LIFT };
+  if (sw.hand)
+    return {
+      ...switchPoint(n, sw),
+      z: switchHeight(n, sw) + RAIL_LEVEL + SWITCH_LIFT,
+    };
   const drive = turnoutEquipmentAnchors(n, sw, turnoutDriveSide(n, sw)).drive;
   return { x: drive.x, y: drive.y, z: bedHeight(n, drive) + DRIVE_LIFT };
 }

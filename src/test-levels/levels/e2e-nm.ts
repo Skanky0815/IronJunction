@@ -67,6 +67,7 @@ function shedTrack() {
 export function nmUnloading() {
   const n = shedTrack();
   const v = nmWagon(1);
+  n.isolatedLoadingLevel = 'falkenried';
   const zone = loadingZone(n, 'goodsShed');
   const c = parked(
     'nm-rampe',

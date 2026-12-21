@@ -4,7 +4,7 @@ import { createWorld } from '../../src/simulation/world';
 import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { configureThrough } from '../../src/simulation/through';
-import { locate, occupancy } from '../../src/simulation/track';
+import { occupancy } from '../../src/simulation/track';
 import { validateSave } from '../../src/persistence/save';
 import { runUntil } from '../helpers/scenario';
 
@@ -49,8 +49,6 @@ function refugeVisit(s: GameState, service: ThroughServiceId, visit: number) {
   expect(s[service]!.overtakes).toBe(0);
 }
 
-const STATION = ['g0', 'g1', 'g2', 'g3', 'g4'];
-
 const BLOCKED = {
   g1: ['wagen-01', 'wagen-02', 'wagen-03'],
   g2: ['wagen-04', 'wagen-05', 'wagen-06'],
@@ -79,7 +77,7 @@ describe('Durchgangszüge auf Ausweichgleisen', () => {
     refugeVisit(s, 'goods', 1);
   });
 
-  it('hält den Zug vor dem Bahnhof, wenn kein Ausweichgleis frei ist', () => {
+  it('wartet ohne freies Ausweichgleis beim Nachbarn und fährt nach Räumung weiter', () => {
     const s = station({
       g1: ['wagen-01', 'wagen-02'],
       g2: ['wagen-03', 'wagen-04'],
@@ -87,12 +85,17 @@ describe('Durchgangszüge auf Ausweichgleisen', () => {
       g4: ['wagen-06'],
     });
     configureThrough(s, 'rapid', true, 1800);
-    runUntil(s, (s) => s.rapid!.visit === 1, 40000);
-    for (let i = 0; i < 6000; i++) tick(s);
     const c = train(s, 'rapid');
+    s.rapid!.nextDue = s.time;
+    for (let i = 0; i < 6000; i++) tick(s);
     expect(s.rapid!.siding).toBeNull();
-    expect(c.speed).toBe(0);
-    expect(STATION).not.toContain(locate(s.network, c.path, c.head).edgeId);
+    expect(s.rapid!.waitReason).toContain('belegt');
+    expect(c.offstage).toBeTruthy();
+    expect(s.lineBlocks.flatMap((l) => l.trains)).toEqual([]);
+    const parked = s.consists.find((x) => x.id === 'park-g1')!;
+    parked.path = [{ edgeId: 'goodsShed', direction: 1 }];
+    parked.head = s.network.edges.goodsShed.geometry.length - 35;
+    runUntil(s, (state) => state.rapid!.completedVisits === 1, 60000);
   });
 
   it('fährt bei freier Durchfahrt weiter ohne Ausweichgleis', () => {

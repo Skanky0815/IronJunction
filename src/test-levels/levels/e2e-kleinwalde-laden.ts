@@ -1,11 +1,11 @@
-import { kleinwalde } from '../../simulation/kleinwalde';
+import { startStation } from '../../simulation/district';
 import { loadingZone } from '../../simulation/loading-zones';
 import { tick, FIXED_DT } from '../../simulation/engine-tick';
 import type { GameState } from '../../shared/types';
 import { parked, type TestLevel } from '../kit';
 
 export function unloading() {
-  const s = kleinwalde();
+  const s = startStation('kleinwalde', false);
   delete s.lineBlocks[0].block;
   s.lineBlocks[0].direction = 'neutral';
   const ids = s.consists[0].vehicleIds.splice(3);

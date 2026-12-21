@@ -1,3 +1,4 @@
+import { createWorld } from '../../src/simulation/world';
 import { expect, it } from 'vitest';
 import { coveredLoad } from '../../src/rendering/covered-cargo';
 import { g10Parts } from '../../src/rendering/g10-model';
@@ -95,8 +96,9 @@ it('uses the same stone finish for wagons and their respective stores', () => {
 });
 
 it('adds supplies independently and seats each upper crate on its own base', () => {
+  const n = createWorld().network;
   for (let level = 0; level <= 4; level++) {
-    const supplies = sawmillSupplies(level);
+    const supplies = sawmillSupplies(level, n);
     expect(supplies).toHaveLength(level);
     for (const p of supplies) expect(p.shapes).toEqual(luggageCrate('medium'));
   }

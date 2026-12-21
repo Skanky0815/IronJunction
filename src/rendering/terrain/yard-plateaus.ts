@@ -1,17 +1,20 @@
 import type { Network, Point } from '../../shared/types';
 import { sample } from '../../simulation/geometry';
 import { coalCraneSites } from '../../simulation/coal-sites';
-import { quarrySite } from '../../simulation/quarry-site';
-import { DEPOT_APRON } from '../depot-sites';
+import { quarryBuilding } from '../quarry-placement';
+import { facilities } from '../../levels/catalog';
+import type { Yard } from '../../levels/objects';
+import { objectSite } from '../object-placement';
+
 import { RAIL_LEVEL } from '../track-style';
 import { BALLAST } from '../tracks/track3d/track3d-profile';
-import { networkMemo } from '../tracks/track3d/track3d-network-memo';
+import { memoByNetwork } from '../tracks/track3d/track3d-network-memo';
 import {
   COAL_GROUND,
   QUARRY_PLANT_GROUND,
   SAWMILL_GROUND,
 } from '../yard-grounds';
-import { INDUSTRY_AREAS } from '../industry-areas';
+import { rectOutline } from '../yard-grounds';
 import type { GroundRect } from '../yard-grounds';
 import { insidePolygon, segmentDistance } from './terrain-weights';
 
@@ -19,32 +22,11 @@ export const YARD_TOP = RAIL_LEVEL + BALLAST.surface + 0.008;
 export const YARD_EDGE = 3;
 const TRACK_SIDE = 4.5;
 const MARGIN = 2.5;
-const BW_EDGES = [
-  'shed',
-  'shedTwo',
-  'shedLead',
-  'standby',
-  'coalLead',
-  'smokebox',
-  'coal',
-  'dwwMid',
-];
-
 type Plateau = { outline: Point[]; box: [number, number, number, number] };
 
-function corners(rects: GroundRect[], x: number, y: number, angle: number) {
-  const c = Math.cos(angle),
-    s = Math.sin(angle);
-  return rects.flatMap((r) =>
-    [
-      [r.x, r.y],
-      [r.x + r.w, r.y],
-      [r.x + r.w, r.y + r.h],
-      [r.x, r.y + r.h],
-    ].map(([px, py]) => ({ x: x + px * c - py * s, y: y + px * s + py * c })),
-  );
+function corners(rects: GroundRect[], site: Point & { angle: number }) {
+  return rects.flatMap((rect) => rectOutline(rect, site));
 }
-
 function trackSides(n: Network, edgeId: string, low = 0, high = Infinity) {
   const edge = n.edges[edgeId];
   if (!edge) return [];
@@ -106,52 +88,45 @@ function plateau(points: Point[]): Plateau {
   };
 }
 
-function depotPoints(n: Network) {
-  const coal = coalCraneSites(n)[0];
-  return [
-    ...(n.edges.standby ? DEPOT_APRON : []),
-    ...BW_EDGES.flatMap((id) =>
-      trackSides(n, id, 0, n.edges[id]?.geometry.length ?? 0).filter(
-        (p) => p.x < 205,
-      ),
-    ),
-    ...(coal
-      ? corners(COAL_GROUND, coal.ground.x, coal.ground.y, coal.restAngle)
-      : []),
-  ];
+function facilityPoints(n: Network, yard: Yard) {
+  switch (yard.facility) {
+    case 'coaling': {
+      const site = coalCraneSites(n).find((c) => c.id === yard.crane);
+      return site
+        ? corners(COAL_GROUND, { ...site.ground, angle: site.restAngle })
+        : [];
+    }
+    case 'quarry': {
+      const site = quarryBuilding(n, yard.building);
+      return site ? corners(QUARRY_PLANT_GROUND, site) : [];
+    }
+    case 'sawmill': {
+      const site = objectSite(n, 'sawmill', yard.building);
+      return site ? corners(SAWMILL_GROUND, site) : [];
+    }
+    default:
+      return [];
+  }
 }
-
-function quarryPoints(n: Network) {
-  const site = quarrySite(n),
-    length = n.edges.mine.geometry.length;
-  return [
-    ...corners(QUARRY_PLANT_GROUND, site.x, site.y, site.angle),
-    ...trackSides(n, 'mine', length - 130, length),
-  ];
+function yardPoints(n: Network, yard: Yard) {
+  const tracks = yard.tracks.flatMap(({ edge, last, maxX }) => {
+    const g = n.edges[edge]?.geometry;
+    if (!g) return [];
+    const low = last === undefined ? 0 : Math.max(0, g.length - last);
+    return trackSides(n, edge, low, g.length).filter(
+      (p) => maxX === undefined || p.x < maxX,
+    );
+  });
+  return [...(yard.apron ?? []), ...tracks, ...facilityPoints(n, yard)];
 }
-
-function sawmillPoints(n: Network) {
-  const saw = INDUSTRY_AREAS.find((a) => a.id === 'saw')!,
-    length = n.edges.saw.geometry.length;
-  return [
-    ...corners(SAWMILL_GROUND, saw.x + saw.w / 2, saw.y + saw.h / 2, 0),
-    ...trackSides(n, 'saw', length - 130, length),
-    ...trackSides(n, 'sawLogs', 0, Infinity),
-  ];
-}
-
-const YARDS: [string, (n: Network) => Point[]][] = [
-  ['shed', depotPoints],
-  ['mine', quarryPoints],
-  ['saw', sawmillPoints],
-];
-
-export const yardPlateaus = networkMemo((n: Network): Plateau[] =>
-  YARDS.filter(([edgeId]) => n.edges[edgeId]).map(([, points]) =>
-    plateau(points(n)),
-  ),
+export const yardPlateaus = memoByNetwork((n: Network): Plateau[] =>
+  (facilities(n)?.yards ?? []).flatMap((yard) => {
+    const points = yardPoints(n, yard);
+    if (points.length < 3) return [];
+    const result = plateau(points);
+    return result.outline.length >= 3 ? [result] : [];
+  }),
 );
-
 function edgeDistance(outline: Point[], p: Point) {
   let best = Infinity;
   for (let i = 0, j = outline.length - 1; i < outline.length; j = i++)

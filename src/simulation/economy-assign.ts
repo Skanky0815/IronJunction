@@ -1,3 +1,6 @@
+import { exchangeYard } from './level-shunting';
+import { freightPlan } from './level-freight';
+
 import { updateTransports } from './economy-transport';
 import { releaseUnloadedWagons } from './cargo-release';
 import type {
@@ -27,6 +30,7 @@ function freeOrder(s: GameState, v: Vehicle) {
 export function idleWagon(s: GameState, v: Vehicle, c: Consist | undefined) {
   return (
     v.kind === 'wagon' &&
+    s.expressGoods?.vehicleId !== v.id &&
     v.load <= EPSILON &&
     !!wagonClass(v.model)?.goods &&
     !!c &&
@@ -50,30 +54,33 @@ export function unassigned(t: TransportOrder) {
   return t.cancelled ? 0 : Math.max(0, t.amount - t.assigned);
 }
 
-function needsWagons(t: TransportOrder) {
+function needsWagons(s: GameState, t: TransportOrder) {
   return (
-    !industry(t.from).external && unassigned(t) >= MIN_WAGON_LOAD - EPSILON
+    !industry(t.from, s).external && unassigned(t) >= MIN_WAGON_LOAD - EPSILON
   );
 }
 
+export function wagonAllowed(s: GameState, t: TransportOrder, v: Vehicle) {
+  const exchange = exchangeYard(s);
+  return (
+    !exchange ||
+    (t.to === exchange.destination) === exchange.wagons.includes(v.id)
+  );
+}
 function assignTransport(s: GameState, t: TransportOrder) {
   for (const v of idleWagons(s)) {
-    if (!needsWagons(t)) return;
-    if (
-      s.westhafenRuns &&
-      (t.to === 'falkenried') !== v.id.startsWith('dg-wagen-')
-    )
-      continue;
+    if (!needsWagons(s, t)) return;
+    if (!wagonAllowed(s, t, v)) continue;
     const amount = wagonAmount(v, t);
     if (amount < MIN_WAGON_LOAD - EPSILON) continue;
-    syncCargoVehicle(v, createWagonOrder(s, v, t, amount));
+    syncCargoVehicle(v, createWagonOrder(s, v, t, amount), s);
   }
 }
 
 export function assignWagons(s: GameState) {
   releaseUnloadedWagons(s);
   for (const t of s.economy.transports)
-    if (needsWagons(t)) assignTransport(s, t);
+    if (needsWagons(s, t)) assignTransport(s, t);
 }
 
 export function missingWagons(s: GameState, t: TransportOrder) {
@@ -95,7 +102,7 @@ export function missingWagons(s: GameState, t: TransportOrder) {
 }
 
 export function scriptedWagonAssignment(s: GameState) {
-  return !!s.network.edges.kwRamp;
+  return freightPlan(s).assignment === 'automatic';
 }
 
 export function reuseUnloadedWagons(s: GameState) {

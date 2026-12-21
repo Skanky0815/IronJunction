@@ -12,7 +12,12 @@ import {
   nextEconomyId,
   stock,
 } from './economy-state';
-import { HOUR, industry, MIN_LOT, type StoreConfig } from './industries';
+import {
+  HOUR,
+  activeIndustries,
+  MIN_LOT,
+  type StoreConfig,
+} from './industries';
 
 export const CANCEL_COOLDOWN = HOUR;
 
@@ -46,14 +51,14 @@ function blockedByDemand(
   );
 }
 
-function addDemand(
+export function addDemand(
   s: GameState,
   industryId: IndustryId,
   commodity: Commodity,
   kind: DemandKind,
   amount: number,
 ) {
-  s.economy.demands.push({
+  const demand: CargoDemand = {
     id: nextEconomyId(s, 'B'),
     industryId,
     commodity,
@@ -62,7 +67,9 @@ function addDemand(
     createdAt: s.time,
     status: 'open',
     closedAt: null,
-  });
+  };
+  s.economy.demands.push(demand);
+  return demand;
 }
 
 function receiveAmount(s: GameState, id: IndustryId, x: StoreConfig) {
@@ -94,7 +101,7 @@ function planStore(
 }
 
 export function planDemands(s: GameState, match: () => void) {
-  for (const config of s.economy.industries.map((i) => industry(i.id)))
+  for (const config of activeIndustries(s))
     for (const x of config.stores)
       planStore(s, config.id, config.external, x, match);
 }

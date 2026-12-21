@@ -3,29 +3,25 @@ import type {
   Commodity,
   GameState,
   IndustryState,
+  IndustryId,
   TransportOrder,
 } from '../shared/types';
-import {
-  COMMODITIES,
-  INDUSTRIES,
-  industry,
-  storeConfig,
-} from '../simulation/industries';
+import { type IndustryConfig } from '../simulation/industries';
+import { stateLevel } from '../levels/catalog';
+import { freightPlan } from '../simulation/level-freight';
 import {
   EPSILON,
   inboundTo,
   reservedAt,
   routeAllowed,
 } from '../simulation/economy-state';
-import { PLAN_INTERVAL } from '../simulation/economy';
-import { finished } from '../simulation/economy-transport';
+import { finished, transportLabels } from '../simulation/economy-transport';
 import type { SaveContext } from './save-shape';
 
 const STATUSES = ['active', 'closed', 'shortage', 'full', 'interrupted'];
 const TOLERANCE = 1e-6;
 
-function invalidIndustry(state: IndustryState, i: number) {
-  const config = INDUSTRIES[i];
+function invalidIndustry(state: IndustryState, config: IndustryConfig) {
   return (
     !config ||
     state.id !== config.id ||
@@ -34,8 +30,7 @@ function invalidIndustry(state: IndustryState, i: number) {
   );
 }
 
-function validateStores(state: IndustryState) {
-  const config = industry(state.id);
+function validateStores(state: IndustryState, config: IndustryConfig) {
   state.stores.forEach((x, i) => {
     const c = config.stores[i];
     if (
@@ -49,8 +44,7 @@ function validateStores(state: IndustryState) {
   });
 }
 
-function validateRecipes(state: IndustryState) {
-  const config = industry(state.id);
+function validateRecipes(state: IndustryState, config: IndustryConfig) {
   state.recipes.forEach((r, i) => {
     if (
       typeof r.running !== 'boolean' ||
@@ -65,11 +59,15 @@ function validateRecipes(state: IndustryState) {
 
 function validateIndustries(s: GameState) {
   const list = s.economy.industries;
-  if (list.length !== INDUSTRIES.length || list.some(invalidIndustry))
+  const sites = stateLevel(s)!.sites;
+  if (
+    list.length !== sites.length ||
+    list.some((x, i) => invalidIndustry(x, sites[i]))
+  )
     throw Error('Unbekannte Betriebe im Spielstand.');
-  for (const state of list) {
-    validateStores(state);
-    validateRecipes(state);
+  for (const [i, state] of list.entries()) {
+    validateStores(state, sites[i]);
+    validateRecipes(state, sites[i]);
   }
 }
 
@@ -85,7 +83,12 @@ function ledger(s: GameState, commodity: Commodity) {
 }
 
 function validateLedger(s: GameState, base: GameState) {
-  for (const c of COMMODITIES)
+  const goods = new Set(
+    base.economy.industries.flatMap((i) =>
+      i.stores.map((store) => store.commodity),
+    ),
+  );
+  for (const c of goods)
     if (Math.abs(ledger(s, c) - ledger(base, c)) > TOLERANCE)
       throw Error(`Warenbilanz für ${c} stimmt nicht.`);
 }
@@ -109,10 +112,11 @@ function validateIds(s: GameState) {
 }
 
 function invalidDemand(s: GameState, d: CargoDemand) {
-  const config = INDUSTRIES.find((i) => i.id === d.industryId);
-  const store = config && storeConfig(config.id, d.commodity);
+  const config = stateLevel(s)!.sites.find((i) => i.id === d.industryId);
+  const store = config?.stores.find((x) => x.commodity === d.commodity);
   const role = d.kind === 'receive' ? 'input' : 'output';
   return (
+    !['receive', 'dispatch'].includes(d.kind) ||
     !store ||
     store.role !== role ||
     !(d.amount > 0) ||
@@ -122,19 +126,33 @@ function invalidDemand(s: GameState, d: CargoDemand) {
   );
 }
 
-function invalidRoute(t: TransportOrder) {
-  const known = (id: string) => INDUSTRIES.some((i) => i.id === id);
+type Route = Pick<TransportOrder, 'from' | 'to' | 'commodity'>;
+
+export function permittedRoute(s: GameState, t: Route) {
+  const plan = freightPlan(s);
+  if (plan.demand === 'manifest')
+    return plan.initial.some((item) => {
+      const [from, to] =
+        'wagons' in item
+          ? [item.neighbour, item.site]
+          : [item.site, item.neighbour];
+      return from === t.from && to === t.to && item.commodity === t.commodity;
+    });
+  const sites = stateLevel(s)!.sites;
+  const store = (id: IndustryId) =>
+    sites
+      .find((x) => x.id === id)
+      ?.stores.find((x) => x.commodity === t.commodity);
   return (
-    !known(t.from) ||
-    !known(t.to) ||
-    !routeAllowed(t.from, t.to) ||
-    storeConfig(t.from, t.commodity)?.role !== 'output' ||
-    storeConfig(t.to, t.commodity)?.role !== 'input'
+    store(t.from)?.role === 'output' &&
+    store(t.to)?.role === 'input' &&
+    routeAllowed(t.from, t.to, s)
   );
 }
 
 function invalidQuantities(t: TransportOrder) {
   return (
+    !Object.hasOwn(transportLabels, t.status) ||
     t.amount < 0 ||
     t.assigned < -TOLERANCE ||
     t.assigned > t.amount + TOLERANCE ||
@@ -148,9 +166,14 @@ function invalidQuantities(t: TransportOrder) {
 }
 
 function validateTransport(s: GameState, t: TransportOrder) {
-  if (!s.economy.demands.some((d) => d.id === t.demandId))
+  const demand = s.economy.demands.find((d) => d.id === t.demandId);
+  if (
+    !demand ||
+    demand.commodity !== t.commodity ||
+    demand.industryId !== (demand.kind === 'receive' ? t.to : t.from)
+  )
     throw Error('Transportauftrag ohne Warenbedarf.');
-  if (invalidRoute(t) || invalidQuantities(t) || t.createdAt > s.time)
+  if (!permittedRoute(s, t) || invalidQuantities(t) || t.createdAt > s.time)
     throw Error('Ungültiger Transportauftrag.');
   const assigned = s.orders
     .filter((o) => o.transportId === t.id)
@@ -160,7 +183,7 @@ function validateTransport(s: GameState, t: TransportOrder) {
 }
 
 function validateReservations(s: GameState) {
-  for (const config of INDUSTRIES)
+  for (const config of stateLevel(s)!.sites)
     for (const x of config.stores) {
       const amount = s.economy.industries
         .find((i) => i.id === config.id)!
@@ -175,7 +198,7 @@ function validateReservations(s: GameState) {
 
 export function validateEconomy({ s, base }: SaveContext) {
   const e = s.economy;
-  if (!Number.isFinite(e.planAt) || e.planAt > s.time + PLAN_INTERVAL)
+  if (!Number.isFinite(e.planAt) || e.planAt > s.time + freightPlan(s).interval)
     throw Error('Ungültige Warenplanung.');
   validateIndustries(s);
   validateIds(s);

@@ -35,11 +35,11 @@ function groups(orders: CargoOrder[], detailed: Set<string>) {
   return [...result.entries()];
 }
 
-function Description({ o }: { o: CargoOrder }) {
+function Description({ o, state }: { o: CargoOrder; state: GameState }) {
   return (
     <span>
       {o.operation === 'load' ? 'Beladen' : 'Entladen'} · {o.commodity} ·{' '}
-      {industry(o.from).name} → {industry(o.to).name}
+      {industry(o.from, state).name} → {industry(o.to, state).name}
     </span>
   );
 }
@@ -50,8 +50,8 @@ export function CargoSummaries({ state, consist, orders, detailed }: Props) {
     const expanded = detailed.has(o.id);
     const destination =
       o.phase === 'ready' || o.phase === 'collected'
-        ? industry(o.to).name
-        : siteIndustry(o.site).name;
+        ? industry(o.to, state).name
+        : siteIndustry(o.site, state).name;
     const count = new Set(group.map((order) => order.vehicleId)).size;
     return (
       <div className="cargo-summary" key={key}>
@@ -60,7 +60,7 @@ export function CargoSummaries({ state, consist, orders, detailed }: Props) {
             ? state.vehicles[o.vehicleId].number
             : `${count} Wagen für ${destination}`}
         </b>
-        <Description o={o} />
+        <Description state={state} o={o} />
         {!expanded && (
           <GroupVehicles state={state} consist={consist} orders={group} />
         )}

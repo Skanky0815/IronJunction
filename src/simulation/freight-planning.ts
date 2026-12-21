@@ -1,3 +1,4 @@
+import { freightPlan } from './level-freight';
 import type {
   FreightWagonSpec,
   GameState,
@@ -19,7 +20,7 @@ import {
   variantHash,
   wagonVariantOptions,
 } from './vehicle-variants';
-import { MAX_FREIGHT_WAGONS } from './freight-fleet';
+import { transferFleet } from './freight-fleet';
 import { COUPLER_GAP } from './track';
 
 export type PlannedFreightWagon = {
@@ -73,9 +74,11 @@ function candidates(p: Planning, t: TransportOrder): Candidate[] {
     });
 }
 
-function canServe(t: TransportOrder) {
-  const site = industry(t.from).external ? industry(t.to) : industry(t.from);
-  const operation = industry(t.from).external ? 'unload' : 'load';
+function canServe(p: Planning, t: TransportOrder) {
+  const site = industry(t.from, p.s).external
+    ? industry(t.to, p.s)
+    : industry(t.from, p.s);
+  const operation = industry(t.from, p.s).external ? 'unload' : 'load';
   return (
     !!site.siding &&
     (!site.loadingFacility ||
@@ -84,7 +87,7 @@ function canServe(t: TransportOrder) {
 }
 
 function planTransport(p: Planning, t: TransportOrder) {
-  if (t.cancelled || !canServe(t)) return;
+  if (t.cancelled || !canServe(p, t)) return;
   let remaining = Math.min(unassigned(t), stock(p.s, t.from, t.commodity));
   while (
     remaining >= MIN_WAGON_LOAD - EPSILON &&
@@ -103,7 +106,7 @@ function planTransport(p: Planning, t: TransportOrder) {
       spec: selected.spec,
       transportId: t.id,
       amount,
-      operation: industry(t.from).external ? 'unload' : 'load',
+      operation: industry(t.from, p.s).external ? 'unload' : 'load',
     });
     p.length += selected.length + COUPLER_GAP;
     remaining -= amount;
@@ -120,7 +123,7 @@ export function planFreightWagons(
   length: number,
   limit: number,
   serves: (t: TransportOrder) => boolean = (t) =>
-    !industry(t.from).external || t.from === 'lindenau',
+    !industry(t.from, s).external || t.from === freightPlan(s).handover,
   options?: { classKey: string; maxWagons: number },
 ) {
   const copy = structuredClone(s);
@@ -133,11 +136,11 @@ export function planFreightWagons(
     limit,
     wagons: [],
     classKey: options?.classKey,
-    maxWagons: options?.maxWagons ?? MAX_FREIGHT_WAGONS,
+    maxWagons: options?.maxWagons ?? transferFleet(s).maxWagons,
   };
   const transports = copy.economy.transports.filter(serves);
-  const incoming = transports.filter((t) => industry(t.from).external);
-  const outgoing = transports.filter((t) => !industry(t.from).external);
+  const incoming = transports.filter((t) => industry(t.from, s).external);
+  const outgoing = transports.filter((t) => !industry(t.from, s).external);
   for (const t of [...incoming, ...outgoing]) planTransport(p, t);
   return p.wagons;
 }

@@ -1,0 +1,42 @@
+import {
+  bunker,
+  QUARRY_CHUTE_REACH,
+  shedRamp,
+  type LoadingPlan,
+} from '../loading-kit';
+export const sawZone = { from: 62, to: 105 };
+export const shedZone = { from: 16, to: 64 };
+export const falkenriedLoading: LoadingPlan = {
+  saw: {
+    plate: 'Ladestelle · Schnittholz',
+    marker: 'stones',
+    bounds: { kind: 'end', ...sawZone },
+    hint: 'vor Sägehalle und Schuppen, zwischen den Steinen',
+  },
+  sawLogs: {
+    plate: 'Ladestelle · Rundholz',
+    marker: 'stones',
+    bounds: { kind: 'end', from: 2, to: 120 },
+    hint: 'in den letzten 120 m, 2 m vor Gleisende frei',
+  },
+  goodsShed: {
+    plate: 'Ladestelle · Güterschuppen',
+    ramp: shedRamp,
+    bounds: { kind: 'end', ...shedZone },
+    hint: 'am Güterschuppen oder an der Freiladerampe',
+  },
+  mine: {
+    plate: 'Ladestelle · Schotterwerk',
+    markerOffset: 3.3,
+    bounds: { kind: 'chute', offset: 100, reach: QUARRY_CHUTE_REACH },
+    hint: 'unter der Schütte',
+    message: 'Wagen unter dem mittleren Auslauf des Schotterwerks aufstellen.',
+  },
+  coal: {
+    plate: 'Entladestelle · Bw-Kohle',
+    role: 'fireman',
+    bounds: { kind: 'crane', crane: 'bw' },
+    hint: 'am Kohlekran',
+    message: bunker,
+  },
+};

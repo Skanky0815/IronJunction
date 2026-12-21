@@ -1,3 +1,4 @@
+import type { GardenLane } from '../levels/scenery';
 import { createGpuStaticTemplate } from './gpu/gpu-static-template';
 import { placeAssembly, point, type Part } from './modular/assembly';
 import { assemblyFaces } from './modular/mesh';
@@ -12,20 +13,10 @@ import {
   workerBarrel,
 } from './worker-garden-furnishings';
 import { workerVegetableBed } from './worker-garden-plants';
-import { townRow } from './westhafen-square';
+import { townRow } from './town-rows';
 import { drawTownHouses, townMaterials } from './world-view-town-houses';
 import type { WorldContext } from './world-view-types';
 import { createTreeModel } from './trees/tree-templates';
-
-const fronts = [
-  ...[-254, -184, -86, -16, 116, 186, 255, 339, 411].map((x) => ({
-    x,
-    y: 240,
-    back: false,
-  })),
-  ...[163, 274, 404].map((x) => ({ x, y: 153, back: false })),
-  ...[36, 292, 449].map((x) => ({ x, y: 250, back: true })),
-];
 
 function enclosure(): Part[] {
   return [
@@ -88,12 +79,14 @@ function courtyard(ctx: WorldContext, variant: number) {
   );
 }
 
-function gardenLane(ctx: WorldContext) {
-  const sides = [-284, -154, -116, 14, 86, 285, 309, 441];
+export function gardenLane(
+  ctx: WorldContext,
+  { x, y, width, sides, trees }: GardenLane,
+) {
   const shapes = [
-    box(-292, 208, 0.027, 769, 2.1, 0.009, 0xb7a58a, 'platformGravel'),
-    ...sides.map((x) =>
-      box(x - 1, 210.1, 0.027, 2, 13, 0.009, 0xb7a58a, 'platformGravel'),
+    box(x, y, 0.027, width, 2.1, 0.009, 0xb7a58a, 'platformGravel'),
+    ...sides.map((px) =>
+      box(px - 1, y + 2.1, 0.027, 2, 13, 0.009, 0xb7a58a, 'platformGravel'),
     ),
   ];
   const parts = [{ id: 'lane', origin: point(), shapes }];
@@ -103,25 +96,17 @@ function gardenLane(ctx: WorldContext) {
   )();
   model.place(0, 0, 0);
   ctx.layers.scenery.addChild(model.root);
-  for (let i = 0; i < 50; i++) {
-    const x = -279 + i * 15 + 2 * Math.sin(i);
-    if ([-124, 76, 293, ...sides].some((v) => Math.abs(v - x) < 5)) continue;
-    ctx.layers.scenery.addChild(
-      createTreeModel({
-        x,
-        y: i % 3 ? 212 : 205,
-        species: i % 3 ? 'maple' : 'beech',
-        scale: i % 3 ? 0.48 : 0.72,
-        yaw: i * 2.39,
-      }),
-    );
-  }
+  for (const tree of trees) ctx.layers.scenery.addChild(createTreeModel(tree));
 }
 
-export function portCourts(ctx: WorldContext) {
-  gardenLane(ctx);
+type Front = { x: number; y: number; back: boolean };
+export function portCourts(
+  ctx: WorldContext,
+  fronts: Front[],
+  shops: string[],
+) {
   const sites = fronts.flatMap(({ x, y, back }, i) =>
-    townRow(x, y, (i + 4) % 12, back),
+    townRow(x, y, (i + 4) % 12, back, shops),
   );
   drawTownHouses(ctx, sites, 0.039);
   const templates = [courtyard(ctx, 0), courtyard(ctx, 1)];
@@ -132,17 +117,27 @@ export function portCourts(ctx: WorldContext) {
     model.place(x, cy, back ? Math.PI : 0);
     model.root.position.set(x, cy);
     ctx.layers.scenery.addChild(model.root);
-    for (let j = 0; j < 4; j++) {
-      const offset = (i + j) % 2 ? 1 : -1;
-      ctx.layers.scenery.addChild(
-        createTreeModel({
-          x: x + dir * (-21 + j * 14 - offset * 3.7),
-          y: cy - dir * (10 + Math.sin(j + i)),
-          species: j % 2 ? 'maple' : 'birch',
-          scale: 0.4 + ((i + j) % 3) * 0.1,
-          yaw: i + j * 2.4,
-        }),
-      );
-    }
+    courtTrees(ctx, x, cy, dir, i);
   });
+}
+
+function courtTrees(
+  ctx: WorldContext,
+  x: number,
+  cy: number,
+  dir: number,
+  i: number,
+) {
+  for (let j = 0; j < 4; j++) {
+    const offset = (i + j) % 2 ? 1 : -1;
+    ctx.layers.scenery.addChild(
+      createTreeModel({
+        x: x + dir * (-21 + j * 14 - offset * 3.7),
+        y: cy - dir * (10 + Math.sin(j + i)),
+        species: j % 2 ? 'maple' : 'birch',
+        scale: 0.4 + ((i + j) % 3) * 0.1,
+        yaw: i + j * 2.4,
+      }),
+    );
+  }
 }

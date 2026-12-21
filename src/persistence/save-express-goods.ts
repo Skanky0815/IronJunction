@@ -1,5 +1,6 @@
 import type { GameState } from '../shared/types';
-import { EXPRESS_GOODS_WAGON } from '../simulation/express-goods';
+import { expressTrain } from '../simulation/express-goods';
+import { freightPlan } from '../simulation/level-freight';
 import { shape } from './save-shape';
 
 const template = {
@@ -12,7 +13,7 @@ const template = {
 const PHASES = ['announced', 'aboard', 'detached', 'returning'];
 
 export function expressGoodsTrail(s: GameState, ids: string[]) {
-  return ids.at(-1) === EXPRESS_GOODS_WAGON &&
+  return ids.at(-1) === freightPlan(s).express?.wagon.id &&
     ['aboard', 'returning'].includes(s.expressGoods?.phase ?? '')
     ? ids.slice(0, -1)
     : ids;
@@ -24,12 +25,18 @@ export function validateExpressGoods(s: GameState) {
   const placed = s.consists.some((c) => c.vehicleIds.includes(g.vehicleId));
   if (
     !shape(g, template) ||
-    g.vehicleId !== EXPRESS_GOODS_WAGON ||
+    g.vehicleId !== freightPlan(s).express?.wagon.id ||
     !PHASES.includes(g.phase) ||
     !Number.isInteger(g.day) ||
     !Number.isInteger(g.detachedVisit) ||
     g.detachedVisit < 0 ||
-    !s.express ||
+    !expressTrain(s) ||
+    (['aboard', 'returning'].includes(g.phase) &&
+      !s.consists.some(
+        (c) =>
+          c.id === expressTrain(s)?.consistId &&
+          c.vehicleIds.at(-1) === g.vehicleId,
+      )) ||
     (g.phase === 'announced') === placed
   )
     throw Error('Ungültiger Expressgutwagen.');

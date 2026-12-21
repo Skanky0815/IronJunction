@@ -1,4 +1,4 @@
-import { THROUGH_SPACING } from '../test-levels/westhafen-layout';
+import type { HallPlan } from '../levels/station-structures';
 import { point, type Part, type Vec3 } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
 import { BED_TOP } from './track-style';
@@ -9,30 +9,53 @@ const iron = 0x304b46,
   cream = 0xe6d4ad,
   slate = 0x505c62;
 const deck = BED_TOP + PLATFORM_HEIGHT;
-const half = 120,
-  span = THROUGH_SPACING / 2 + 5.5;
-const lift = 1.85;
-export const HALL_TIE = lift + 6.66;
-const rise = 3.2;
-const ridgeTop = 6.9 + rise + 0.85;
 const eave = 6.9;
 const sides = [-1, 1];
 const steps = 12;
-const arc = (x: number, i: number, dz = 0) => {
-  const t = (i - steps / 2) / 6;
-  return point(x, span * t, eave + rise * (1 - t * t) + dz);
-};
+function hallDimensions(plan: HallPlan) {
+  const { length, spacing, overhang, lift, rise, bayLength, entranceInset } =
+    plan;
+  const half = length / 2,
+    span = spacing / 2 + overhang;
+  const count = Math.ceil(length / bayLength),
+    pitch = length / count;
+  if (
+    ![count, pitch, spacing, span, rise, entranceInset, lift].every(
+      Number.isFinite,
+    ) ||
+    count < 1 ||
+    pitch <= 0 ||
+    spacing < 0 ||
+    span <= 0 ||
+    rise <= 0 ||
+    entranceInset < 0 ||
+    entranceInset + 2 >= pitch
+  )
+    throw new RangeError('Ungültige Hallenmaße');
+  return { half, span, lift, rise, count, pitch, entranceInset };
+}
+export function hallGeometry(plan: HallPlan) {
+  const dimensions = hallDimensions(plan);
+  const { lift, rise, span } = dimensions;
+  const ridgeTop = eave + rise + 0.85;
+  const arc = (x: number, i: number, dz = 0) => {
+    const t = (i - steps / 2) / 6;
+    return point(x, span * t, eave + rise * (1 - t * t) + dz);
+  };
+  const part = (id: string, x: number, shapes: Part['shapes']): Part => ({
+    id,
+    origin: point(x, 0, lift),
+    shapes,
+  });
+
+  return { ...dimensions, ridgeTop, arc, part, tie: lift + 6.66 };
+}
+type Roof = ReturnType<typeof hallGeometry>;
 const bar = (a: Vec3, b: Vec3, r = 0.07) => tube(a, b, r, iron, 'platformIron');
 const pane = (points: Vec3[], alpha = 0.15) => ({
   ...surface(points, 0xb6d5d4),
   alpha,
 });
-const part = (id: string, x: number, shapes: Part['shapes']): Part => ({
-  id,
-  origin: point(x, 0, lift),
-  shapes,
-});
-
 function post(y: number, base: number) {
   const foot = (w: number, z: number, h: number, color: number) =>
     box(-w / 2, y - w / 2, z, w, w, h, color, 'platformStone');
@@ -55,8 +78,9 @@ function post(y: number, base: number) {
   ];
 }
 
-function frame(i: number) {
-  const x = i * 12 - half;
+function frame(g: Roof, i: number) {
+  const { half, span, lift, arc, part, pitch } = g;
+  const x = i * pitch - half;
   return part('truss:' + i, x, [
     ...sides.flatMap((s) => (i === 0 ? [] : post(span * s, deck - lift))),
     ...Array.from({ length: steps }, (_, j) => [
@@ -71,7 +95,8 @@ function frame(i: number) {
   ]);
 }
 
-function glazing() {
+function glazing(g: Roof) {
+  const { half, arc } = g;
   return Array.from({ length: steps }, (_, j) => {
     const corners = [
       arc(-half, j),
@@ -92,25 +117,33 @@ function glazing() {
   }).flat();
 }
 
-function ridge(s: number) {
+function ridge(g: Roof, s: number) {
+  const { half, span, ridgeTop, count, pitch } = g;
   const y = (span * s) / 6;
+  const edge = Math.max(1.65, Math.abs(y) + 0.35) * s;
   return [
     pane(
       [
         point(-half, 0, ridgeTop),
         point(half, 0, ridgeTop),
-        point(half, 1.65 * s, ridgeTop - 0.42),
-        point(-half, 1.65 * s, ridgeTop - 0.42),
+        point(half, edge, ridgeTop - 0.42),
+        point(-half, edge, ridgeTop - 0.42),
       ],
       0.16,
     ),
-    ...Array.from({ length: half / 3 + 1 }, (_, i) =>
+    ...Array.from({ length: 2 * count + 1 }, (_, i) =>
       bar(
-        point(i * 6 - half, 0, ridgeTop),
-        point(i * 6 - half, 1.65 * s, ridgeTop - 0.42),
+        point((i * pitch) / 2 - half, 0, ridgeTop),
+        point((i * pitch) / 2 - half, edge, ridgeTop - 0.42),
         0.075,
       ),
     ),
+    ...ridgeSupport(g, y),
+  ];
+}
+function ridgeSupport(g: Roof, y: number) {
+  const { half, rise, ridgeTop, count, pitch } = g;
+  return [
     box(
       -half,
       y - 0.06,
@@ -121,17 +154,18 @@ function ridge(s: number) {
       steel,
       'platformIron',
     ),
-    ...Array.from({ length: half / 3 + 1 }, (_, i) =>
+    ...Array.from({ length: 2 * count + 1 }, (_, i) =>
       bar(
-        point(i * 6 - half, y, eave + rise - 0.18),
-        point(i * 6 - half, y, ridgeTop - 0.31),
+        point((i * pitch) / 2 - half, y, eave + rise - 0.18),
+        point((i * pitch) / 2 - half, y, ridgeTop - 0.31),
         0.067,
       ),
     ),
   ];
 }
 
-function sideWall(s: number) {
+function sideWall(g: Roof, s: number) {
+  const { half, span, count, pitch } = g;
   const start = -half;
   const length = half - start;
   const y = s * span;
@@ -148,13 +182,18 @@ function sideWall(s: number) {
       ],
       0.28,
     ),
-    ...Array.from({ length: length / 3 }, (_, i) =>
-      bar(point(i * 3 + start, y, 5.22), point(i * 3 + start, y, 6.56), 0.051),
+    ...Array.from({ length: 4 * count }, (_, i) =>
+      bar(
+        point((i * pitch) / 4 + start, y, 5.22),
+        point((i * pitch) / 4 + start, y, 6.56),
+        0.051,
+      ),
     ),
   ];
 }
 
-function endScreen(s: number) {
+function endScreen(g: Roof, s: number) {
+  const { half, span, arc, part } = g;
   const hub = point(0, 0, 6.88);
   return part('arch:' + s, s * half, [
     pane(
@@ -186,45 +225,65 @@ function clockFace(s: number) {
   ];
 }
 
-function pendant(y: number, height: number) {
+function pendant(g: Roof, y: number, height: number) {
+  const { pitch } = g;
   return [
-    bar(point(6, y, height), point(6, y, 4.53), 0.038),
-    tube(point(6, y, 4.53), point(6, y, 4.4), 0.35, iron, 'platformIron'),
-    tube(point(6, y, 4.4), point(6, y, 4.08), 0.2, 0xffe1ad, 'lampGlass'),
+    bar(point(pitch / 2, y, height), point(pitch / 2, y, 4.53), 0.038),
+    tube(
+      point(pitch / 2, y, 4.53),
+      point(pitch / 2, y, 4.4),
+      0.35,
+      iron,
+      'platformIron',
+    ),
+    tube(
+      point(pitch / 2, y, 4.4),
+      point(pitch / 2, y, 4.08),
+      0.2,
+      0xffe1ad,
+      'lampGlass',
+    ),
   ];
 }
-function bay(i: number) {
-  return part('bay:' + i, 12 * i - half, [
+function bay(g: Roof, i: number) {
+  const { half, span, ridgeTop, arc, part, pitch, entranceInset } = g;
+  return part('bay:' + i, pitch * i - half, [
     ...sides.flatMap((s) => [
       bar(
-        point(i === 0 ? 3.6 : 0, span * s, 4.78),
-        point(i === 0 ? 5.6 : 2, span * s, 6.62),
+        point(i === 0 ? entranceInset : 0, span * s, 4.78),
+        point(i === 0 ? entranceInset + 2 : 2, span * s, 6.62),
         0.092,
       ),
-      bar(point(12, span * s, 4.78), point(10, span * s, 6.62), 0.092),
+      bar(
+        point(pitch, span * s, 4.78),
+        point(pitch - 2, span * s, 6.62),
+        0.092,
+      ),
     ]),
-    ...pendant(0, ridgeTop),
+    ...pendant(g, 0, ridgeTop),
     ...Array.from({ length: steps }, (_, j) =>
-      bar(arc(6, j), arc(6, j + 1), 0.052),
+      bar(arc(pitch / 2, j), arc(pitch / 2, j + 1), 0.052),
     ),
   ]);
 }
 
-export function hallParts(): Part[] {
+export function hallParts(plan: HallPlan): Part[] {
+  const g = hallGeometry(plan);
+  const { half, span, lift, part, ridgeTop, count, entranceInset } = g;
   return [
     part(
       'entrance-supports',
-      3.6 - half,
+      entranceInset - half,
       sides.flatMap((s) => post(span * s, deck - lift)),
     ),
     part('roof', 0, [
-      ...glazing(),
-      ...sides.flatMap((s) => ridge(s)),
-      ...sides.flatMap((s) => sideWall(s)),
+      ...glazing(g),
+      ...sides.flatMap((s) => ridge(g, s)),
+      ...sides.flatMap((s) => sideWall(g, s)),
       bar(point(-half, 0, ridgeTop), point(half, 0, ridgeTop), 0.095),
     ]),
-    ...Array.from({ length: half / 6 + 1 }, (_, i) => frame(i)),
-    ...Array.from({ length: half / 6 }, (_, i) => bay(i)),
-    ...sides.map((s) => endScreen(s)),
+    ...Array.from({ length: count + 1 }, (_, i) => frame(g, i)),
+    ...Array.from({ length: count }, (_, i) => bay(g, i)),
+    ...sides.map((s) => endScreen(g, s)),
   ];
 }

@@ -1,4 +1,4 @@
-import { SERVICES } from './train-services';
+import { regularRun } from './operating-runs';
 import type { Consist, GameState, Leg } from '../shared/types';
 import { locate, routeTo } from './track';
 import { switchLockReason } from './signalling';
@@ -84,6 +84,6 @@ export function shuntRoute(
 export function routeOperator(s: GameState, c: Consist) {
   return (
     s.interlockingMode === 'manual' &&
-    SERVICES.some((service) => s[service]?.consistId === c.id)
+    (s.freight?.consistId === c.id || !!regularRun(s, c.id))
   );
 }

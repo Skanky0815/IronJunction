@@ -7,7 +7,7 @@ import { portalNeighbour } from './line-run';
 import { trainLabel } from './train-numbers';
 import { announceDeparture } from './line-announce';
 import {
-  falkenriedSection,
+  localSection,
   opposingTrains,
   sectionOccupants,
   type LineDirection,
@@ -78,7 +78,7 @@ export function inboundStartReason(
     : null;
 }
 
-export function falkenriedOccupants(
+export function localOccupants(
   s: GameState,
   line: LineBlockState,
   direction: LineDirection,
@@ -87,7 +87,7 @@ export function falkenriedOccupants(
     s,
     line,
     direction,
-    falkenriedSection(s, line.id, direction),
+    localSection(s, line.id, direction),
   );
 }
 

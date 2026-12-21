@@ -1,6 +1,8 @@
+import { manualExitPortal } from './service-portals';
+import { initialLineBlock } from './service-start';
 import { blockConflict, tickBlock, issuePermission } from './block-form-a';
-import { KW_LINE } from './kleinwalde-line';
-import { departures, processRequests, serviceHold } from './service-dispatch';
+import { duty } from './level-services';
+import { outboundHold, processRequests, serviceHold } from './service-dispatch';
 import { offeredRouteOwner, transferHold } from './transfer-dispatch';
 import type {
   Network,
@@ -16,7 +18,7 @@ import type { TrackBlock } from './blocks';
 import { occupantsLabel, routeLabel } from './labels';
 import { occupancy } from './track';
 import { reportReturnBlock } from './radio';
-import { portalOfLine } from './portals';
+import { legTravel, portalOfLine } from './portals';
 import { outboundRun } from './line-run';
 import { driveOffstage } from './line-supplies';
 import {
@@ -62,15 +64,8 @@ export type LineStatus = {
 
 export function lineState(s: GameState, id: LineId): LineBlockState {
   return (
-    s.lineBlocks?.find((l) => l.id === id) ?? {
-      id,
-      direction: lineDef(s.network, id).running ?? 'neutral',
-      trains: [],
-      offers: [],
-      requests: [],
-      accepted: [],
-      arrivals: [],
-    }
+    s.lineBlocks?.find((l) => l.id === id) ??
+    initialLineBlock(lineDef(s.network, id))
   );
 }
 function storedLine(s: GameState, id: LineId) {
@@ -130,14 +125,7 @@ function routeDirection(
   for (const section of r.sections) {
     if (!touchesAny(blocks, section)) continue;
     const leg = legs[section.legIndex];
-    if (leg) {
-      const portal = s.network.portals.find(
-        (p) => p.position.edgeId === leg.edgeId,
-      );
-      return leg.direction === (portal?.position.direction ?? 1)
-        ? 'outbound'
-        : 'inbound';
-    }
+    if (leg) return legTravel(s.network, leg);
   }
   return null;
 }
@@ -246,18 +234,6 @@ export function departureBlocked(
     )
   );
 }
-function outboundHold(s: GameState, line: LineBlockState, r: RouteReservation) {
-  if (
-    line.id !== KW_LINE ||
-    s.interlockingMode !== 'manual' ||
-    line.accepted.includes(r.consistId)
-  )
-    return serviceHold(s, line, r.consistId);
-  const train = departures(s, line.id)[0];
-  if (!train)
-    return 'Die T 11 muss als Zugfahrt auf Gleis 1 Richtung Lindenau stehen.';
-  return serviceHold(s, line, train.consistId);
-}
 export function lineConflict(s: GameState, r: RouteReservation, path?: Leg[]) {
   const hold = transferHold(s, r.consistId);
   if (hold) return hold;
@@ -268,7 +244,7 @@ export function lineConflict(s: GameState, r: RouteReservation, path?: Leg[]) {
     if (
       s.interlockingMode === 'manual' &&
       direction === 'outbound' &&
-      id !== KW_LINE &&
+      id !== manualLine(s) &&
       !lineState(s, id).block &&
       r.mode === 'train'
     )
@@ -403,4 +379,9 @@ export function tickLineBlocks(s: GameState, dt: number, entryOpen: EntryOpen) {
     processRequests(s, line);
   }
   return messages;
+}
+
+function manualLine(s: GameState) {
+  const guide = duty(s, 'manual')?.guide;
+  return guide && manualExitPortal(s.network, guide).lineId;
 }

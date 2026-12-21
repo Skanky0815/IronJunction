@@ -46,7 +46,7 @@ describe('Shift-Beschriftungen', () => {
       ['coal', 'goodsShed', 'mine', 'saw', 'sawLogs'].sort(),
     );
     expect(loading.map((p) => p.text)).toContain('Ladestelle · Güterschuppen');
-    expect(trackNameplates.some((p) => p.text.startsWith('Anschluss'))).toBe(
+    expect(trackNameplates(n).some((p) => p.text.startsWith('Anschluss'))).toBe(
       false,
     );
   });

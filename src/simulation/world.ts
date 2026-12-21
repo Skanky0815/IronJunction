@@ -1,100 +1,30 @@
+import { SERVICE_START as START_TIME } from './service-day';
+import { initialLineBlocks, initialTrainNumbers } from './service-start';
+import { SAVE_VERSION } from '../shared/save-version';
+import { startProgram } from './service-program';
+import { networkLevel } from '../levels/catalog';
+import type { IndustryConfig } from './industries';
+import { stationStock } from './station-stock';
 import { initialSwitchPositions } from '../shared/switch-labels';
-import { SAND_STOCK } from './sand-service';
+import { sandCapacity } from './level-depot';
+import { alignTable } from './turntable';
 import { initialLedger } from './ledger';
 import { placeInitialNeighbourStock } from './neighbour-start-stock';
 import { seedEconomy } from './world-economy';
 import { initialEconomy } from './economy-state';
 import type { Consist, GameState, Network } from '../shared/types';
-import { buildTurnouts, findCrossings, geometryIssues } from './trackwork';
-import { buildTracks, emptyNetwork } from './world-network';
-import { buildInterlockings, buildSwitches } from './world-switches';
-import { buildSignals } from './world-signals';
-import { buildStopMarkers } from './world-stop-markers';
-import { buildPortals } from './world-portals';
-import { portalIssues } from './portals';
-import { buildLines, lineIssues } from './world-lines';
-import { buildStations } from './world-stations';
-import { initialFleet } from './world-fleet';
+import { checkLevelPlan } from './level-validation';
+import { stationDefinition, type StationDefinition } from './world-stations';
+import { defaultStation } from '../shared/district';
+export type { StationDefinition } from './world-stations';
 
 export { passengerFleet, visitingFleet } from './world-fleet';
 
-const START_TIME = 8 * 3600;
-
-function createNetwork(): Network {
-  const network = emptyNetwork();
-  buildTracks(network);
-  network.switches = buildSwitches();
-  network.interlockings = buildInterlockings();
-  network.turnouts = buildTurnouts(network);
-  network.crossings = findCrossings(network).map((c) =>
-    c.members.some((m) => m.edgeId === 'ekwLead')
-      ? { ...c, name: 'EKW Westkopf', slip: 'ekwSlip' }
-      : c,
-  );
-  const issues = geometryIssues(network);
-  if (issues.length) throw Error(issues.join('; '));
-  network.signals = buildSignals(network);
-  network.stopMarkers = buildStopMarkers(network);
-  network.lines = buildLines();
-  network.portals = buildPortals(network);
-  network.stations = buildStations();
-  const linked = [
-    ...lineIssues(network),
-    ...portalIssues(
-      network,
-      network.lines.map((line) => line.id),
-    ),
-  ];
-  if (linked.length) throw Error(linked.join('; '));
-  return network;
-}
-
-function parkedConsist(
-  id: string,
-  vehicleIds: string[],
-  edgeId: string,
-  head: number,
-  status: string,
-): Consist {
-  return {
-    movementMode: 'shunt',
-    id,
-    vehicleIds,
-    path: [{ edgeId, direction: 1 }],
-    head,
-    target: null,
-    speed: 0,
-    acceleration: 0,
-    stopReason: 'destination',
-    status,
-  };
-}
-
-function initialConsists(): Consist[] {
-  return [
-    parkedConsist('c1', ['lok-01'], 'west', 160, 'Bereit'),
-    parkedConsist(
-      'c2',
-      ['wagen-01', 'wagen-02', 'wagen-03'],
-      'g2',
-      235,
-      'Abgestellt',
-    ),
-    parkedConsist(
-      'c3',
-      ['wagen-04', 'wagen-05', 'wagen-06'],
-      'g3',
-      350,
-      'Abgestellt',
-    ),
-  ];
-}
-
-function startupEvent(): GameState['events'][number] {
+function startupEvent(message: string): GameState['events'][number] {
   return {
     id: 0,
     time: START_TIME,
-    message: 'Betriebsstelle Falkenried ist betriebsbereit.',
+    message,
     kind: 'info',
   };
 }
@@ -106,38 +36,13 @@ function initialBlockPosts(network: Network) {
   return [...new Set(posts)].map((id) => ({ id, automatic: true }));
 }
 
-function initialLineBlocks(network: Network): GameState['lineBlocks'] {
-  return network.lines
-    .map((line) => line.id)
-    .sort((a, b) => a.localeCompare(b))
-    .map((id) => ({
-      id,
-      direction: 'neutral' as const,
-      trains: [],
-      offers: [],
-      requests: [],
-      accepted: [],
-      arrivals: [],
-    }));
-}
-
-function initialTrainNumbers() {
-  return {
-    day: Math.floor(START_TIME / 86400),
-    passenger: 0,
-    freight: 0,
-    express: 0,
-    rapid: 0,
-    goods: 0,
-    special: 0,
-  };
-}
-
-function operations() {
+function operations(network: Network) {
   return {
     ledger: initialLedger(),
+    radioClearedAt: -1,
+    nextId: 4,
     purchases: [],
-    workshop: { queue: [], sand: SAND_STOCK },
+    workshop: { queue: [], sand: sandCapacity(network) },
     shunting: [],
     shuntPermits: [],
     transfers: {
@@ -156,19 +61,21 @@ export function networkState(
   network: Network,
   vehicles: GameState['vehicles'],
   consists: Consist[],
+  sites: IndustryConfig[] = [],
+  message = 'Betriebsstelle bereit.',
 ): GameState {
   return {
-    version: 115,
+    version: SAVE_VERSION,
     switchDefaults: initialSwitchPositions(network),
     blockPosts: initialBlockPosts(network),
     lineBlocks: initialLineBlocks(network),
     preparedRoutes: [],
-    trainNumbers: initialTrainNumbers(),
+    trainNumbers: initialTrainNumbers(START_TIME),
     timetable: { entries: [], precedence: null },
     interlockingMode: 'manual',
     orders: [],
-    economy: initialEconomy(START_TIME),
-    ...operations(),
+    economy: initialEconomy(START_TIME, sites),
+    ...operations(network),
     seed: 294691,
     time: START_TIME,
     speed: 1,
@@ -177,15 +84,48 @@ export function networkState(
     vehicles,
     reservations: [],
     consists,
-    events: [startupEvent()],
-    radioClearedAt: -1,
-    nextId: 4,
+    events: [startupEvent(message)],
   };
 }
 
-export function createWorld(): GameState {
-  const s = networkState(createNetwork(), initialFleet(), initialConsists());
+export function stationState(
+  level: StationDefinition,
+  network: Network,
+  fixed: boolean,
+  stock?: Pick<GameState, 'vehicles' | 'consists'>,
+) {
+  if (networkLevel(network)?.id !== level.id)
+    throw Error('Gleisnetz passt nicht zum Stationslevel.');
+
+  const { vehicles, consists } =
+    stock ?? stationStock(network, level.stock, fixed);
+  const s = networkState(
+    network,
+    vehicles,
+    consists,
+    level.sites,
+    fixed ? (level.timetableMessage ?? level.message) : level.message,
+  );
+  s.levelId = level.id;
+  checkLevelPlan(level, s);
+  if (level.depot?.table) {
+    alignTable(network, 0, true);
+    s.turntable = { angle: 0, target: 0 };
+  }
+  return s;
+}
+
+export function initializeLevel(level: StationDefinition, fixed: boolean) {
+  const network = level.network();
+  const s = stationState(level, network, fixed);
+  s.interlockingMode = level.interlockingMode;
+  s.paused = level.paused;
   placeInitialNeighbourStock(s);
   seedEconomy(s);
+  startProgram(s, fixed);
   return s;
+}
+export const falkenried = () => stationDefinition(defaultStation);
+export function createWorld(): GameState {
+  return initializeLevel(stationDefinition(defaultStation), false);
 }

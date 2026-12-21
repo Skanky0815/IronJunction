@@ -1,3 +1,6 @@
+import { levelData } from '../../src/levels/catalog';
+import { coalBunkers } from '../../src/simulation/coal-bunkers';
+import { settleDelivery } from '../../src/simulation/settlement';
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -101,3 +104,51 @@ describe('Kohle in Lindenau direkt in Wagen kaufen', () => {
     },
   );
 });
+
+it('verlangt bei mehreren Bansen das Ziel und berechnet die gewählte Lieferung nur einmal', () => {
+  const s = atLindenau(),
+    level = levelData('falkenried'),
+    { map, sites } = level;
+  const bw = sites.find((i) => i.id === 'bw')!;
+  const before = coalEntries(s).length;
+  try {
+    level.sites = sites.map((i) =>
+      i.id === 'saw' ? { ...bw, id: 'saw', name: 'Bansen Süd' } : i,
+    );
+    s.economy.industries.find((i) => i.id === 'saw')!.stores = structuredClone(
+      s.economy.industries.find((i) => i.id === 'bw')!.stores,
+    );
+    level.map = {
+      ...map,
+      cranes: [
+        ...(map.cranes ?? []),
+        { id: 'south', kind: 'coal', store: 'saw', track: 'shed', offset: 70 },
+        { id: 'shared', kind: 'coal', store: 'saw', track: 'shed', offset: 95 },
+      ],
+    };
+    expect(coalBunkers(s)).toHaveLength(2);
+    expect(limitOf(s)).toBe(0);
+    buy(s, 1);
+    expect(s.vehicles['kauf-1'].load).toBe(0);
+    const command = {
+      type: 'buyNeighbourCoal',
+      locomotiveId: 'lok-01',
+      vehicleId: 'kauf-1',
+      amount: 1,
+    } as const;
+    applyCommand(s, { ...command, target: 'lindenau' });
+    expect(coalEntries(s)).toHaveLength(before);
+    applyCommand(s, { ...command, target: 'saw' });
+    const order = s.orders.find((o) => o.vehicleId === 'kauf-1')!;
+    expect(order.to).toBe('saw');
+    expect(coalEntries(s)).toHaveLength(before + 1);
+    const balance = s.ledger.balance;
+    settleDelivery(s, order, 1);
+    expect(s.ledger.balance).toBe(balance);
+    level.map = map;
+    settleDelivery(s, order, 1);
+    expect(s.ledger.balance).toBeGreaterThan(balance);
+  } finally {
+    Object.assign(level, { sites, map });
+  }
+}, 30000);

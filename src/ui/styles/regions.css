@@ -170,6 +170,10 @@
   @container (width < 1350px) {
     & .jump-bar {
       inset: 10px 16px auto;
+      flex-wrap: nowrap;
+      & button {
+        padding-inline: 5px;
+      }
       pointer-events: auto;
     }
     & .pause-hint {

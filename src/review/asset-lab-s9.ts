@@ -4,7 +4,7 @@ import { createS9, S9_NUMBER } from '../rendering/s9-drawing';
 import type { S9Variant } from '../rendering/s9-model';
 import type { S9Motion } from '../rendering/s9-motion';
 import { S9 } from '../rendering/s9-spec';
-import { initialFleet } from '../simulation/world-fleet';
+import { sampleFleet } from '../test-levels/sample-fleet';
 import { comparisonTrack } from './asset-lab-g10-drawing';
 import { definition } from './asset-lab-catalogue';
 import type { Definition } from './asset-lab-catalogue';
@@ -45,7 +45,7 @@ export function s9Catalogue(): Record<string, Definition> {
         category: 'vehicle',
         object: { type: 's9', variant },
         vehicle: () => ({
-          ...initialFleet()['lok-01'],
+          ...sampleFleet()['lok-01'],
           model: 'Preußische S 9',
           length: S9.length,
           number: S9_NUMBER,

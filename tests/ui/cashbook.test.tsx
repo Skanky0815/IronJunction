@@ -1,3 +1,4 @@
+import { startStation } from '../../src/simulation/district';
 import { describe, expect, it } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { CashbookPanel } from '../../src/ui/ledger/CashbookDialog';
@@ -179,3 +180,24 @@ it('bestellt einen Verbandswagen bei der ausgewählten Verwaltung', () => {
     screen.getByRole('region', { name: 'Bestellte Fahrzeuge' }).textContent,
   ).toContain('Bayern');
 });
+
+it.each([
+  ['kleinwalde', null],
+  ['falkenried', 'Lindenau'],
+  ['westhafen', 'Kohleverladung'],
+] as const)(
+  'zeigt nur örtliche Kohlebansen und Bezugsquellen in %s',
+  (id, source) => {
+    const state = startStation(id, false);
+    renderWithGame((ctx) => <CashbookPanel ctx={ctx} />, state);
+    if (!source) {
+      expect(screen.queryByRole('tab', { name: 'Kohle' })).toBeNull();
+      return;
+    }
+    tab('Kohle');
+    expect(
+      screen.getByText('Bw · Bekohlung').parentElement?.textContent,
+    ).toContain(source);
+  },
+  30000,
+);

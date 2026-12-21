@@ -60,7 +60,11 @@ const RIVER_PATCH: TerrainLayout = {
   spots: [],
   paths: [],
 };
-const RIVER_CURVE = [[-40, 6, -14, -18, 12, 26, 40, -4]];
+import { lowlandProfile } from '../levels/terrain';
+const river = {
+  ...lowlandProfile,
+  curves: [[-40, 6, -14, -18, 12, 26, 40, -4]],
+};
 
 export function drawTerrainObject(layer: Container, variant: string) {
   const textures = terrainTextures();
@@ -70,7 +74,7 @@ export function drawTerrainObject(layer: Container, variant: string) {
   }
   layer.addChild(
     createTerrainMesh(rasterizeTerrain(RIVER_PATCH), textures),
-    createRiver(textures, riverSamples(RIVER_CURVE)),
+    createRiver(textures, riverSamples(river), river),
   );
 }
 

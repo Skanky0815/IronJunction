@@ -20,7 +20,7 @@ import { sawHead } from '../helpers/saw-zone';
 import { coalSupplySetup } from '../helpers/coal-supply';
 
 const WAGONS = ['wagen-04', 'wagen-05', 'wagen-06'];
-const saw = industry('saw');
+const saw = industry('saw', createWorld());
 const sawGangs = saw.unloadGangs;
 
 afterEach(() => {

@@ -1,25 +1,21 @@
+import { serviceTrainAt, approachService } from './engine-service-arrival';
 import { locate } from './track';
-import { SMOKEBOX_TRACK } from './service-spans';
 import { overSlagPit, slagPitGoal } from './slag-pit';
 import type { Consist, GameState } from '../shared/types';
 import type { CommandContext, CommandOf } from './engine-command-types';
-import { driveTo } from './engine-drive-commands';
-import { automaticConsist } from './freight';
-import { stopped } from './engine-guards';
-import { startService } from './engine-consist-commands';
 import { inDepot } from './service';
 import { workshopGoal, workshopKind } from './workshop-goal';
 
-function pitApproach(s: GameState, c: Consist) {
+function pitApproach(s: GameState, c: Consist, edgeId?: string) {
   const length = s.vehicles[c.vehicleIds[0]].length;
   const center = locate(s.network, c.path, c.head - length / 2);
-  const goal = slagPitGoal(s.network, length, 1);
+  const goal = slagPitGoal(s.network, length, 1, edgeId);
   if (
     goal &&
-    center.edgeId === SMOKEBOX_TRACK &&
+    center.edgeId === goal.edgeId &&
     center.distance > goal.distance - length / 2
   )
-    return slagPitGoal(s.network, length, -1);
+    return slagPitGoal(s.network, length, -1, edgeId);
   return goal;
 }
 
@@ -28,23 +24,18 @@ export function driveToWorkshop(
   command: CommandOf<'driveToWorkshop' | 'driveToSlagPit'>,
   context: CommandContext,
 ) {
-  const c = s.consists.find((c) => c.vehicleIds.includes(command.vehicleId));
+  const c = serviceTrainAt(s, command.vehicleId, context);
   const slag = command.type === 'driveToSlagPit';
-  const kind = slag ? 'deslag' : workshopKind(command.edgeId);
-  if (!c) throw Error('Lokomotive auswählen.');
-  if (!context.automatic && automaticConsist(s, c))
-    throw Error('Dieser Zug wird vom Streckendienst geführt.');
+  const kind = slag ? 'deslag' : workshopKind(command.edgeId, s.network);
   if (c.vehicleIds.length !== 1)
     throw Error('Lok allein ohne Wagen zum Versorgungsstand fahren.');
-  stopped(s, c);
+
   const goal = slag
-    ? pitApproach(s, c)
+    ? pitApproach(s, c, command.edgeId)
     : workshopGoal(s.network, command.edgeId);
   if (!goal) throw Error('Versorgungsstand nicht vorhanden.');
-  if (slag ? overSlagPit(s, c) : inDepot(s, c, goal.edgeId))
-    return startService(s, c, { type: 'service', consistId: c.id, kind });
-  driveTo(s, { type: 'driveTo', consistId: c.id, ...goal }, context);
-  const target = c.journey?.final ?? c.journey;
-  if (target?.edgeId === goal.edgeId && target.distance === goal.distance)
-    c.journey!.service = kind;
+  const aligned = slag
+    ? overSlagPit(s, c, goal.edgeId)
+    : inDepot(s, c, goal.edgeId);
+  return approachService(s, c, context, kind, aligned ? null : goal);
 }

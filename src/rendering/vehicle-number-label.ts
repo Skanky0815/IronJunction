@@ -1,4 +1,4 @@
-import type { CargoOrder, Vehicle } from '../shared/types';
+import type { CargoOrder, GameState, Vehicle } from '../shared/types';
 import { wagonNextAction } from '../simulation/wagon-work';
 
 export function vehicleNumber(number: string) {
@@ -6,13 +6,14 @@ export function vehicleNumber(number: string) {
 }
 
 export function vehicleNumberLabel(
+  state: GameState,
   vehicle: Vehicle,
   order?: CargoOrder,
   emptyDestination?: string,
 ) {
   const number = vehicleNumber(vehicle.number);
   if (vehicle.kind !== 'wagon') return number;
-  const next = order?.vehicleId === vehicle.id && wagonNextAction(order);
+  const next = order?.vehicleId === vehicle.id && wagonNextAction(order, state);
   if (next) return `${number}\n${next.short}`;
   if (!order && emptyDestination) return `${number}\n→ ${emptyDestination}`;
   return number;

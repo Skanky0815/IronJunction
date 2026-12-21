@@ -1,31 +1,18 @@
-import { tableCenter, RADIUS } from '../simulation/turntable';
-import { groundLevel } from '../simulation/track-height';
+import { tablePlan } from '../simulation/level-depot';
+import { tableCenter } from '../simulation/turntable';
 import { nearestRail, crossingPoint, liftPoint } from './track-projection';
-import {
-  HARBOUR_SITES,
-  harbourNetwork,
-} from '../simulation/westhafen-industries';
-import { loadingSections, loadingZone } from '../simulation/loading-zones';
 import { heightOffset } from './modular/assembly';
 import { hideCrossingBadge } from './tracks/slip/scissors';
 import { containsP8Part } from './p8-vehicle';
 import { containsS36Part, containsS9Part } from './s9-vehicle';
 import { containsG3Part } from './g3-vehicle';
-import { containsQuarry } from './quarry-placement';
 import { containsInterlockingBuilding } from './interlocking-building-placement';
 import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
 import { containsG81Part } from './g81-vehicle';
 import type { GameState, Point, Selection } from '../shared/types';
-import { sample } from '../simulation/geometry';
 import { renderVehiclePoses as vehiclePoses } from './render-vehicle-poses';
-import {
-  KLEINWALDE_AREAS,
-  INDUSTRY_AREAS,
-  NEIGHBOUR_LABELS,
-} from './industry-areas';
 import { containsVehicle, isModeledVehicle } from './vehicle-layout';
-import { falkenriedLayout } from './world-view-level';
-import { hasQuarry } from './world-view-facilities';
+import { industryAt } from './industry-focus';
 
 type Picker = (s: GameState, p: Point, scale: number) => Selection;
 
@@ -57,69 +44,21 @@ const pickers = (): Picker[] => [
 
 const pickTable: Picker = (s, p) => {
   if (!s.turntable) return null;
+  const plan = tablePlan(s.network);
   const q = liftPoint(tableCenter(s.network), 0.38);
-  return Math.hypot(q.x - p.x, q.y - p.y) <= RADIUS
-    ? { kind: 'track', id: 'table' }
+  return Math.hypot(q.x - p.x, q.y - p.y) <= plan.radius
+    ? { kind: 'track', id: plan.edge }
     : null;
 };
 const pickInterlocking: Picker = (s, p) => {
   const box = s.network.interlockings.find((b) =>
-    containsInterlockingBuilding(
-      b,
-      liftPoint(p, -groundLevel(s.network, b.point)),
-    ),
+    containsInterlockingBuilding(s.network, b, p),
   );
   return box ? { kind: 'interlocking', id: box.id } : null;
 };
 
-const pickHarbour: Picker = (s, p) => {
-  for (const id of HARBOUR_SITES) {
-    if (!s.economy.industries.some((i) => i.id === id)) continue;
-    for (const site of loadingSections(id)) {
-      const edge = s.network.edges[site];
-      const { low, high, side } = loadingZone(s.network, site);
-      const start = sample(edge.geometry, low);
-      const dx = p.x - start.x,
-        dy = p.y - start.y;
-      const cos = Math.cos(start.angle),
-        sin = Math.sin(start.angle);
-      const along = dx * cos + dy * sin,
-        offset = side * (dy * cos - dx * sin);
-      if (
-        along >= 0 &&
-        along <= high - low &&
-        offset >= 2.7 &&
-        offset <= (id === 'l1' ? 3.4 : 7.5)
-      )
-        return { kind: 'industry', id };
-    }
-  }
-  return null;
-};
-
-const pickIndustry: Picker = (s, p, scale) => {
-  if (harbourNetwork(s.network)) return pickHarbour(s, p, scale);
-  if (hasQuarry(s.network) && containsQuarry(s.network, p))
-    return { kind: 'industry', id: 'mine' };
-  if (s.network.edges.kwRamp) {
-    const area = KLEINWALDE_AREAS.find(
-      (a) => p.x >= a.x && p.x <= a.x + a.w && p.y >= a.y && p.y <= a.y + a.h,
-    );
-    return area ? { kind: 'industry', id: area.id } : null;
-  }
-  if (!falkenriedLayout()) return null;
-  const area = INDUSTRY_AREAS.find(
-    (a) =>
-      a.id !== 'mine' &&
-      p.x >= a.x - a.w / 2 - 4 &&
-      p.x <= a.x + a.w + 4 &&
-      p.y >= a.y - a.h / 2 - 4 &&
-      p.y <= a.y + a.h + 4,
-  );
-  const label = NEIGHBOUR_LABELS.find(
-    (l) => Math.abs(p.x - l.x) < 50 && Math.abs(p.y - l.y) < 12,
-  );
-  const id = area?.id ?? label?.id;
+const pickIndustry: Picker = (s, p) => {
+  const id = industryAt(s, p);
   return id ? { kind: 'industry', id } : null;
 };
 
@@ -183,7 +122,7 @@ const pickCrossing: Picker = (s, p, scale) => {
     const q = crossingPoint(s.network, c);
     return (
       Math.hypot(q.x - p.x, q.y - p.y) < 10 / scale ||
-      (!hideCrossingBadge(c) &&
+      (!hideCrossingBadge(s.network, c) &&
         Math.hypot(q.x - p.x, q.y - 12 - p.y) < 10 / scale)
     );
   });

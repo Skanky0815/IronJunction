@@ -1,3 +1,4 @@
+import { river } from '../../src/levels/falkenried/landscape';
 import { describe, expect, it } from 'vitest';
 import { NotEqualStencilFunc, ReplaceStencilOp, Vector3 } from 'three';
 import {
@@ -17,7 +18,7 @@ import { riverBankGeometry } from '../../src/rendering/terrain/river-mesh';
 function capturedRiver() {
   const receivers: ShadowReceiver[] = [],
     end = beginModelCapture(receivers);
-  riverBankGeometry(riverSamples().slice(0, 400));
+  riverBankGeometry(riverSamples(river).slice(0, 400), river);
   end();
   stopModelCapture();
   return receivers;

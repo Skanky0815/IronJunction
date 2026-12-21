@@ -133,7 +133,7 @@ describe('Abgestellte Wagen an Anschlüssen', () => {
     atSaw(s);
     const store = storeState(s, 'saw', 'Stückgut')!;
     run(s, PARKED_CARGO_DELAY - 2);
-    const capacity = storeConfig('saw', 'Stückgut')!.capacity;
+    const capacity = storeConfig('saw', 'Stückgut', s)!.capacity;
     const added = capacity - store.amount;
     store.produced += added;
     store.amount = capacity;

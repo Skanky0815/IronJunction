@@ -71,7 +71,11 @@ describe('Hauptmenü', () => {
       within(picker)
         .getAllByRole('heading', { level: 3 })
         .map((h) => h.textContent),
-    ).toEqual(['Kleinwalde · Endbahnhof', 'Falkenried · Rangierbahnhof']);
+    ).toEqual([
+      'Kleinwalde · Endbahnhof',
+      'Falkenried · Rangierbahnhof',
+      'Westhafen · Hafenbahn',
+    ]);
     expect(document.activeElement).toBe(
       within(picker).getByRole('button', { name: 'Tutorial starten' }),
     );

@@ -1,3 +1,4 @@
+import { isCoalBunker } from './coal-bunkers';
 import { MAINTENANCE, maintenanceDue } from './maintenance';
 import type {
   CargoOrder,
@@ -24,29 +25,29 @@ function tonnes(amount: number) {
   return `${amount.toLocaleString('de-DE', { maximumFractionDigits: 1 })} t`;
 }
 
-function route(o: CargoOrder) {
-  return `${industry(o.from).name} → ${industry(o.to).name}`;
+function route(s: GameState, o: CargoOrder) {
+  return `${industry(o.from, s).name} → ${industry(o.to, s).name}`;
 }
 
 export function settleDelivery(s: GameState, o: CargoOrder, amount: number) {
-  if (o.to === 'bw') return;
+  if (o.commodity === 'Kohle' && isCoalBunker(s, o.to)) return;
   const v = s.vehicles[o.vehicleId];
   book(
     s,
     'Fracht',
     amount * FREIGHT_TARIFF[o.commodity],
-    `${tonnes(amount)} ${o.commodity} ${route(o)} · ${v.number}`,
+    `${tonnes(amount)} ${o.commodity} ${route(s, o)} · ${v.number}`,
     `fracht:${o.id}`,
   );
 }
 
 export function chargeCoalPurchase(s: GameState, o: CargoOrder) {
-  if (o.to !== 'bw' || o.commodity !== 'Kohle') return;
+  if (o.commodity !== 'Kohle' || !isCoalBunker(s, o.to)) return;
   book(
     s,
     'Kohle',
     -o.amount * COAL_PRICE.pit,
-    `Kohle ab Zeche ${industry(o.from).name}: ${tonnes(o.amount)} für das Bw`,
+    `Kohle ab Zeche ${industry(o.from, s).name}: ${tonnes(o.amount)} für ${industry(o.to, s).name}`,
     `zeche:${o.id}`,
   );
 }

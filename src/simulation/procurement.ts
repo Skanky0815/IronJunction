@@ -1,15 +1,16 @@
 import { workVariant } from '../shared/work-wagon-variants';
+import { deliveryRoute, deliveryReason } from './delivery-route';
 import type { Railway } from '../shared/railways';
 import { finishedLocomotive, finishedWagon } from './finished-vehicles';
 import type { GameState, Purchase, Vehicle } from '../shared/types';
 import { emit } from './engine-events';
 import { book } from './ledger';
 import { locomotiveClasses, type LocomotiveClass } from './locomotive-classes';
-import { MAINTENANCE } from './maintenance';
-import { OWN_FLEET, costFields, vehicleCosts } from './prices';
+import { locomotiveVehicle } from './locomotive-vehicle';
+import { OWN_FLEET, vehicleCosts } from './prices';
 import { COUPLER_GAP } from './track';
 import { MAX_VISITING_TRAIN_LENGTH } from './traffic';
-import { STANDARD_LIVERY } from './vehicle-variants';
+
 import { wagonClasses, type WagonClass } from './wagon-classes';
 import { wagonVehicle, loadKind } from './wagon-vehicles';
 
@@ -90,57 +91,14 @@ export function purchaseReason(
   model: string,
   administration?: Railway,
 ) {
-  if (
-    s.network.stations?.[0]?.navigation?.timetable === 'runs' &&
-    !s.westhafenRuns?.some((r) => r.service === 'goods')
-  )
-    return 'Für die Anlieferung muss der Güterfahrplan aktiv sein.';
+  const reason = deliveryReason(s);
+  if (reason) return reason;
   const o = offerFor(model);
   if (!o) return 'Diese Bauart wird nicht angeboten.';
   if (administration !== undefined && !o.suppliers.includes(administration))
     return 'Diese Verwaltung bietet die Bauart nicht an.';
   if (s.ledger.balance < o.price) return 'Kassenbestand reicht nicht.';
   return null;
-}
-
-function traction(c: LocomotiveClass) {
-  return {
-    length: c.length,
-    weight: c.weight,
-    fuel: c.fuel,
-    water: c.water,
-    sand: c.sand,
-    power: c.power,
-    tractiveEffort: c.tractiveEffort ?? 0,
-    maxSpeed: c.maxSpeed,
-  };
-}
-
-function locomotive(c: LocomotiveClass, p: Purchase): Vehicle {
-  return {
-    id: p.id,
-    number: `${c.short} · ${7100 + p.serial}`,
-    kind: 'locomotive',
-    administration: c.administration,
-    model: c.model,
-    ...traction(c),
-    load: 0,
-    capacity: 0,
-    cargo: 'Leer',
-    condition: 100,
-    mileage: 0,
-    operatingHours: 0,
-    maintenanceInterval: MAINTENANCE.hours,
-    maintained: { hours: 0, mileage: 0 },
-    ...costFields(c.model, 'locomotive'),
-    owner: OWN_FLEET,
-    destination: null,
-    orderId: null,
-    facing: 1,
-    brakeCab: false,
-    livery: STANDARD_LIVERY,
-    weathering: 0,
-  };
 }
 
 function wagon(c: WagonClass, p: Purchase): Vehicle {
@@ -155,7 +113,8 @@ function wagon(c: WagonClass, p: Purchase): Vehicle {
 
 export function purchasedVehicle(p: Purchase): Vehicle {
   const loco = locomotiveClasses.find((c) => c.model === p.model);
-  if (loco) return locomotive(loco, p);
+  if (loco)
+    return locomotiveVehicle(loco, p.id, `${loco.short} · ${7100 + p.serial}`);
   const goods = wagonClasses.find((c) => c.model === p.model);
   if (!goods) throw Error(`Unbekannte Bauart ${p.model}.`);
   return wagon(goods, p);
@@ -178,11 +137,12 @@ export function buyVehicle(
     `${v.number} gekauft`,
     `kauf:${p.id}`,
   );
+  const route = deliveryRoute(s)!;
   emit(
     s,
-    s.westhafenRuns
-      ? `${v.number} gekauft. Lieferung mit dem nächsten passenden Dg auf G5.`
-      : `${v.number} gekauft. Anlieferung mit der nächsten Übergabe aus Lindenau.`,
+    route.run
+      ? `${v.number} gekauft. Lieferung mit dem nächsten passenden Dg auf ${route.track}.`
+      : `${v.number} gekauft. Anlieferung mit der nächsten Übergabe aus ${route.name}.`,
     'success',
   );
 }

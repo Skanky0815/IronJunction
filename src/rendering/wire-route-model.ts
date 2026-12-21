@@ -10,7 +10,7 @@ import type { SleeperFootprint } from './wire-sleeper-clearance';
 import { outdoorTensionerRequired } from './wire-rules';
 import type { Network, Point } from '../shared/types';
 import {
-  interlockingBuildingBounds,
+  interlockingGroundBounds,
   interlockingWirePoint,
 } from './interlocking-building-placement';
 import { signalWirePlacement } from './signal-wire-placement';
@@ -49,13 +49,8 @@ export function wireRuns(network: Network): WireRun[] {
     reaches = trackReaches(network),
     scan = trackScan(tracks, reaches);
   return network.interlockings.flatMap((box) => {
-    const source = interlockingWirePoint(box) ?? box.point;
-    const bounds = interlockingBuildingBounds(box) ?? {
-      x: source.x - 4,
-      y: source.y - 4,
-      width: 8,
-      height: 8,
-    };
+    const source = interlockingWirePoint(network, box);
+    const bounds = interlockingGroundBounds(network, box);
     const lane = laneProfile(
       source,
       corridorY(source, bounds, tracks, reaches),

@@ -2,7 +2,7 @@ import { Graphics } from '../rendering/scene';
 import { ModelLayer } from '../rendering/model-layer';
 import type { Container } from '../rendering/scene';
 import { circularArc, composite, line, sample } from '../simulation/geometry';
-import { emptyNetwork } from '../simulation/world-network';
+import { emptyNetwork } from '../simulation/network-kit';
 import { drawTrackwork } from '../rendering/tracks/trackwork';
 import type { LabView } from './asset-lab-drawing';
 import type { LabAsset } from './asset-lab-state';

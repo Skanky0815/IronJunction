@@ -52,7 +52,7 @@ function transport(s: GameState, vehicle: Vehicle): TransportOrder {
 
 function prepare(s: GameState, vehicle: Vehicle, finish: boolean) {
   const order = createWagonOrder(s, vehicle, transport(s, vehicle), 2);
-  syncCargoVehicle(vehicle, order);
+  syncCargoVehicle(vehicle, order, s);
   startCargo(s, s.consists[0]);
   tickCargo(s, finish ? order.duration : Math.max(0, order.duration - 8));
 }
@@ -82,6 +82,7 @@ function previewWagons() {
 function build() {
   const wagons = previewWagons();
   const network = previewNetwork();
+  network.isolatedLoadingLevel = 'falkenried';
   const s = levelState(network, wagons, [
     parked(
       'auftragsprobe',

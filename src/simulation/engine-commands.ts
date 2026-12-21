@@ -1,3 +1,4 @@
+import { tablePlan } from './level-depot';
 import { turnTable } from './turntable';
 import { dispatchShunting } from './shunting-dispatch';
 import { attachExpressGoods } from './express-goods-attach';
@@ -140,7 +141,7 @@ function serviceHandlers(): Pick<
     requestFreight: requestFreightCommand,
     assignLocomotive: (s, c) => assignLocomotive(s, c.service, c.model),
     assignTrainFormation: formationCommand,
-    givePrecedence: (s, c) => givePrecedence(s, c.service),
+    givePrecedence: (s, c) => givePrecedence(s, c.service, c.runId),
     stampTrain: (s, c) => stampTrain(s, c.service, c.number),
   };
 }
@@ -160,10 +161,13 @@ function shuntingHandlers(): Pick<
     cancelShunting: (s, c) => cancelShunting(s, c.locomotiveId),
   };
 }
-function loadQuarry(s: GameState, command: { consistId: string }) {
+function loadQuarry(
+  s: GameState,
+  command: { consistId: string; track?: string },
+) {
   const c = s.consists.find((c) => c.id === command.consistId);
   if (!c) throw Error('Lokomotive auswählen.');
-  startQuarryLoading(s, c);
+  startQuarryLoading(s, c, undefined, command.track);
 }
 function transferDraftHandlers(): Pick<
   GlobalHandlers,
@@ -207,11 +211,12 @@ function transferHandlers(): Pick<
       returnTransfer(s, c.locomotiveId, c.wagonIds, c.formation),
     requestPickupWagons: (s, c) => requestPickupWagons(s, c.locomotiveId),
     buyNeighbourCoal: (s, c) =>
-      buyNeighbourCoal(s, c.locomotiveId, c.vehicleId, c.amount),
+      buyNeighbourCoal(s, c.locomotiveId, c.vehicleId, c.amount, c.target),
   };
 }
 function depotHandlers(): Pick<
   GlobalHandlers,
+  | 'turnTable'
   | 'driveToSand'
   | 'driveToWaterCrane'
   | 'driveToCoalCrane'
@@ -220,6 +225,7 @@ function depotHandlers(): Pick<
   | 'pullOut'
 > {
   return {
+    turnTable,
     driveToSand: driveToWaterCrane,
     driveToWaterCrane,
     driveToCoalCrane,
@@ -274,7 +280,6 @@ function createGlobalHandlers(): GlobalHandlers {
     attachExpressGoods: (s, c) => attachExpressGoods(s, c.consistId),
     stationCargo: startStationCargo,
     loadQuarry,
-    turnTable,
     lockDetectedRoute,
     prepareRoute,
     releasePreparedRoute,
@@ -357,7 +362,7 @@ export function dispatchCommand(
   if (
     s.turntable &&
     s.turntable.angle !== s.turntable.target &&
-    own?.path.some((p) => p.edgeId === 'table')
+    own?.path.some((p) => p.edgeId === tablePlan(s.network).edge)
   )
     throw Error('Drehscheibe dreht noch.');
   const direct = 'consistId' in command ? own : undefined;

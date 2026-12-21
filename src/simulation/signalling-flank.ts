@@ -1,3 +1,4 @@
+import { switchOwner } from '../shared/level-interlocking';
 import { signalName } from '../shared/signal-labels';
 import { switchLabel, switchPosition } from '../shared/switch-labels';
 import type { GameState, RouteReservation } from '../shared/types';
@@ -19,10 +20,7 @@ export function routeBox(s: GameState, r: RouteReservation) {
 }
 
 export function switchBox(s: GameState, switchId: string) {
-  return (
-    s.network.interlockings.find((b) => b.switchIds.includes(switchId))?.id ??
-    null
-  );
+  return switchOwner(s.network, switchId)?.id ?? null;
 }
 
 function flankSwitchConflict(s: GameState, r: RouteReservation) {

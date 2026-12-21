@@ -63,17 +63,6 @@ function stepTrain(
   open: boolean,
   dt: number,
 ) {
-  if (
-    t.direction === 'outbound' &&
-    s.district?.journeys.some(
-      (j) =>
-        j.from === s.district!.station &&
-        j.sender === t.consistId &&
-        !j.cleared &&
-        j.arrived === undefined,
-    )
-  )
-    return;
   const c = consistOfTrain(s, t);
   if (!c) return;
   const authority = authorityOf(s, line, t, open);

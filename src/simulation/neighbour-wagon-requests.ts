@@ -1,3 +1,4 @@
+import { freightNeighbours, freightPlan } from './level-freight';
 import type {
   GameState,
   NeighbourWagonRequest,
@@ -22,8 +23,9 @@ export function requestNeighbourWagons(
   need: WagonNeed,
 ) {
   if (
+    !freightNeighbours(s).includes(neighbourId) ||
     !stationById(s.network, neighbourId) ||
-    !validWagonNeed(neighbourId, need)
+    !validWagonNeed(s, neighbourId, need)
   )
     throw Error(
       'Bauart, Anzahl und Ladung für einen erreichbaren Nachbarn wählen.',
@@ -47,7 +49,7 @@ export function cancelNeighbourWagonRequest(s: GameState, requestId: string) {
 
 export function tickNeighbourWagonRequests(s: GameState, dt: number) {
   if (
-    !s.network.edges.mine ||
+    !freightPlan(s).handover ||
     !inServiceHours(s.time) ||
     Math.floor(s.time / 5) === Math.floor((s.time - dt) / 5) ||
     (s.freight &&
@@ -80,7 +82,7 @@ function offer(
 function offerRequested(s: GameState) {
   for (const request of s.transfers.wagonRequests) {
     const { neighbourId, need } = request;
-    if (neighbourWait(neighbourId, s.time)) continue;
+    if (neighbourWait(neighbourId, s.time, s)) continue;
     loadRequestedStock(s, neighbourId, need);
     const ids = availableWagonsForNeed(s, neighbourId, need);
     if (ids.length !== need.count) continue;
@@ -112,10 +114,10 @@ function hasPendingReturn(s: GameState, neighbourId: string) {
 }
 
 function offerFromStock(s: GameState) {
-  for (const id of ['westhafen', 'lindenau'] as const) {
+  for (const id of freightNeighbours(s)) {
     if (
       !stationById(s.network, id) ||
-      neighbourWait(id, s.time) ||
+      neighbourWait(id, s.time, s) ||
       hasPendingReturn(s, id)
     )
       continue;

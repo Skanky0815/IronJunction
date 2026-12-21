@@ -1,5 +1,4 @@
-import { vehiclePoses } from '../simulation/track';
-import { stationPlatform } from './platform-station';
+import { renderVehiclePoses as vehiclePoses } from './render-vehicle-poses';
 import { gpuActive } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
 import { Graphics } from './scene';
@@ -13,7 +12,10 @@ import { updatePw3Motion } from './pw3-animation';
 import { pw3VehicleBounds } from './pw3-vehicle';
 import { g10Direction } from './g10-vehicle-layout';
 import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
-import { platformDoorOpening } from './compartment-coach-platform';
+import {
+  platformDoorOpening,
+  platformDoorSide,
+} from './compartment-coach-platform';
 import type { WheelPhases } from './wheel-motion';
 
 type Entry = { object: Container; door: number; side?: 1 | -1 };
@@ -77,9 +79,10 @@ function animate(
       continue;
     }
     const c = s.consists.find((c) => c.vehicleIds.includes(id));
-    const door = platformDoorOpening(s, c?.id);
+    const opening = platformDoorOpening(s, c?.id);
+    if (opening > 0 && e.door === 0) e.side = platformSide(s, id);
+    const door = e.side ? opening : 0;
     if (door === e.door && !wheels.moved(id)) continue;
-    if (door !== e.door && e.door === 0) e.side = platformSide(s, id);
     e.door = door;
     updatePw3Motion(e.object, motion(e, v, wheels));
     changed = true;
@@ -101,17 +104,8 @@ function selection(angle: number) {
   return marker;
 }
 
-function platformSide(s: GameState, id: string): 1 | -1 {
+function platformSide(s: GameState, id: string): 1 | -1 | undefined {
   const pose = vehiclePoses(s).find((p) => p.id === id);
-  if (!pose) return 1;
-  const far = (p: { x: number; y: number }) =>
-    Math.hypot(p.x - pose.x, p.y - pose.y);
-  const nearest = stationPlatform(s.network)
-    .filter((p) => p.kind.startsWith('gravel'))
-    .map((p) => p.origin)
-    .reduce((best, p) => (far(p) < far(best) ? p : best));
-  const lateral =
-    -Math.sin(pose.angle) * (nearest.x - pose.x) +
-    Math.cos(pose.angle) * (nearest.y - pose.y);
-  return lateral >= 0 ? 1 : -1;
+  const side = pose && platformDoorSide(s, pose);
+  return side === 1 || side === -1 ? side : undefined;
 }

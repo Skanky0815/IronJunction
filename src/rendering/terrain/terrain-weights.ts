@@ -2,12 +2,7 @@ import type { Point } from '../../shared/types';
 
 export const TERRAIN_CHANNELS = ['field', 'track', 'forest', 'coal'] as const;
 export type TerrainKind = (typeof TERRAIN_CHANNELS)[number] | 'meadow';
-export type TerrainBounds = {
-  left: number;
-  top: number;
-  right: number;
-  bottom: number;
-};
+export type TerrainBounds = import('../../levels/terrain').Bounds;
 export type TerrainLayout = {
   bounds: TerrainBounds;
   metersPerPixel: number;

@@ -8,7 +8,7 @@ import { followSetBypass, pwTurnStop } from './freight-pw-route';
 import { automaticDispatch } from './dispatcher';
 import { stationOf } from './station-arrival';
 import type { Consist, GameState } from '../shared/types';
-import { FREIGHT_BAGGAGE } from './freight-fleet';
+import { freightVanId } from './freight-fleet';
 import { trafficQuiet } from './traffic';
 import { consistLength, locate, routeTo } from './track';
 import { pullOutStop } from './pull-out-goals';
@@ -77,7 +77,7 @@ export function parkFreightPw(
         s.network,
         f,
         'holding',
-        freightOutboundDirection(freightOrigin(s)),
+        freightOutboundDirection(s.network, freightOrigin(s)),
       );
   if (!stop) return;
   if (at(s, c, stop)) return detachPw(s, c);
@@ -138,7 +138,7 @@ function noWay(s: GameState, c: Consist, stop: Stop) {
 function bypass(s: GameState, c: Consist, dispatch: FreightDispatch) {
   const stop = pullOutStop(
     s.network,
-    freightOutboundDirection(freightOrigin(s)),
+    freightOutboundDirection(s.network, freightOrigin(s)),
     consistLength(s, c),
   );
   if (pastStation(s, c, stop)) return freightPhase(s, 'pwClearingEast');
@@ -152,7 +152,7 @@ function bypass(s: GameState, c: Consist, dispatch: FreightDispatch) {
 
 function reachablePw(s: GameState, c: Consist) {
   const parked = s.consists.find((other) =>
-    other.vehicleIds.includes(FREIGHT_BAGGAGE),
+    other.vehicleIds.includes(freightVanId(s)),
   );
   return (
     parked &&
@@ -167,7 +167,7 @@ function reachablePw(s: GameState, c: Consist) {
 function couplePw(s: GameState, c: Consist, dispatch: FreightDispatch) {
   const p = locate(s.network, c.path, c.head);
   const pw = s.consists.find((other) =>
-    other.vehicleIds.includes(FREIGHT_BAGGAGE),
+    other.vehicleIds.includes(freightVanId(s)),
   )!;
   const stop = locate(s.network, pw.path, pw.head - consistLength(s, pw) / 2);
   if (c.stopReason !== 'occupied' || p.edgeId !== stop.edgeId)
@@ -194,8 +194,8 @@ export function turnFreightPw(
   c: Consist,
   dispatch: FreightDispatch,
 ) {
-  const inbound = freightInboundDirection(freightOrigin(s));
-  const outbound = freightOutboundDirection(freightOrigin(s));
+  const inbound = freightInboundDirection(s.network, freightOrigin(s));
+  const outbound = freightOutboundDirection(s.network, freightOrigin(s));
   switch (s.freight!.phase) {
     case 'pwArriving':
       return parkFreightPw(s, c, dispatch);

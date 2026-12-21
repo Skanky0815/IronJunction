@@ -1,13 +1,14 @@
-import { expressPlatform } from './train-goals';
+import { expressTrain } from './express-goods';
+import { throughPlatform } from './train-goals';
 import { trafficWait } from './traffic';
 import type { Consist } from '../shared/types';
 import {
   expressGoodsAtHalt,
   expressGoodsDeparture,
 } from './express-goods-halt';
-import { holdForDoors, openDoors } from './passenger-doors';
+import { holdForDoors } from './passenger-doors';
 import { recordArrival } from './timetable';
-import { serviceLines } from './train-services';
+import { beginStop } from './passenger-exchange';
 import { haltStop, haltsAtPlatform } from './through-routes';
 import { who, consistOf, setPhase, type Front, type Run } from './through-run';
 import { automaticDispatch } from './dispatcher';
@@ -25,12 +26,16 @@ function setPlatform(run: Run) {
 export function haltTarget(run: Run) {
   const planned = haltStop(run.s.network, run.t.direction);
   if (automaticDispatch(run.s))
-    return expressPlatform(run.s, consistOf(run.s, run.t))?.position ?? planned;
+    return (
+      throughPlatform(run.s, consistOf(run.s, run.t), run.service)?.position ??
+      planned
+    );
   return setPlatform(run) ?? planned;
 }
 
 export function heading(run: Run) {
-  return haltsAtPlatform(run.service) && run.t.phase !== 'departing'
+  return haltsAtPlatform(run.s.network, run.service) &&
+    run.t.phase !== 'departing'
     ? haltTarget(run)
     : null;
 }
@@ -59,19 +64,16 @@ export function atHalt(front: Front, run: Run) {
 export function stopAtPlatform(run: Run, c: Consist) {
   const { s, service, t } = run;
   recordArrival(s, service, c);
-  t.departAt = s.time + (serviceLines[service].dwell ?? 0);
-  openDoors(c);
+  t.departAt = s.time + beginStop(s, c, service);
   setPhase(run, 'boarding');
   c.status = 'Halt am Bahnsteig · Reisende steigen ein und aus';
-  expressGoodsAtHalt(s, t, c);
+  if (t === expressTrain(s)) expressGoodsAtHalt(s, t, c);
 }
 
 export function boardingDone(run: Run, c: Consist) {
-  if (run.s.time < run.t.departAt) return false;
-  expressGoodsDeparture(run.s, run.t);
+  if (run.t === expressTrain(run.s)) expressGoodsDeparture(run.s, run.t);
   setPhase(run, 'departing');
   c.status = 'Abfahrbereit';
-  return true;
 }
 
 export function closeDoors(run: Run, c: Consist) {
@@ -80,12 +82,12 @@ export function closeDoors(run: Run, c: Consist) {
 
 export function platformUnavailable(run: Run, c: Consist) {
   if (
-    !haltsAtPlatform(run.service) ||
+    !haltsAtPlatform(run.s.network, run.service) ||
     run.t.phase === 'departing' ||
     !automaticDispatch(run.s)
   )
     return false;
-  const marker = expressPlatform(run.s, c);
+  const marker = throughPlatform(run.s, c, run.service);
   if (
     marker &&
     c.target === null &&

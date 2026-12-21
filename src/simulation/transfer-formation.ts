@@ -13,8 +13,7 @@ import {
   type FreightBrakeRule,
 } from './freight-brakes';
 import { brakeVmaxKmh, formationCapKmh } from './brake-vmax';
-import { stationById } from './neighbour-stock';
-import { portalById } from './portals';
+import { neighbourPortal, type Running } from './neighbour-connection';
 import {
   FORMATION_FINES,
   formationVehicles,
@@ -24,9 +23,12 @@ import {
 } from './transfer-formation-rules';
 import { exitOrder, pushedViolation } from './transfer-pushed';
 
-export function transferBrakeRule(s: GameState, neighbourId: string) {
-  const station = stationById(s.network, neighbourId);
-  const portal = station && portalById(s.network, station.portalIds[0]);
+export function transferBrakeRule(
+  s: GameState,
+  neighbourId: string,
+  running: Running = 'outbound',
+) {
+  const portal = neighbourPortal(s.network, neighbourId, running);
   return (
     s.network.lines.find((l) => l.id === portal?.lineId)?.freightBraking ??
     DEFAULT_FREIGHT_BRAKES
@@ -95,6 +97,7 @@ export function returnFormation(
     trip.neighbourId,
     selected,
     [],
+    'inbound',
   );
 }
 
@@ -114,9 +117,10 @@ function formationReport(
   neighbourId: string,
   selected: string[],
   extra: FormationViolation[],
+  running: Running = 'outbound',
 ) {
   const vehicles = formationVehicles(vehicleIds.map((id) => s.vehicles[id]));
-  const rule = transferBrakeRule(s, neighbourId);
+  const rule = transferBrakeRule(s, neighbourId, running);
   const brakemen = availableBrakemen(s, { vehicleIds })
     .filter((id) => selected.includes(id))
     .sort();

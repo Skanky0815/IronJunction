@@ -1,5 +1,5 @@
 import type { Commodity, IndustryId } from './economy-types';
-import type { FreightWagonSpec } from './freight-types';
+import type { FreightWagonSpec, FreightNeighbour } from './freight-types';
 import type { TrainRun, TravelDirection } from './types';
 
 export type TransferPhase =
@@ -23,7 +23,7 @@ export type WagonNeed = {
 
 export type NeighbourWagonRequest = {
   id: string;
-  neighbourId: 'westhafen' | 'lindenau';
+  neighbourId: FreightNeighbour;
   need: WagonNeed;
 };
 

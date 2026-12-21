@@ -21,15 +21,6 @@ const LINES: LineTable = {
   ...INSPECTOR_LINES,
 };
 
-const REGIONAL: Record<string, Dialect> = {
-  westhafen: 'falkenried',
-  kw: 'falkenried',
-  falkenried: 'falkenried',
-};
-
-export const regionalDialect = (stationId: string | undefined): Dialect =>
-  (stationId && REGIONAL[stationId]) || 'standard';
-
 export function voiceText(
   line: VoiceLine | undefined,
   speaker: CharacterId | undefined,
@@ -37,7 +28,9 @@ export function voiceText(
 ) {
   if (!line) return null;
   const variants = LINES[line.id] ?? {};
-  const variant = (speaker && variants[speaker]) ?? variants['*'];
+  const named =
+    line.id === 'train-announce' && !line.vars.neighbour ? undefined : speaker;
+  const variant = (named && variants[named]) ?? variants['*'];
   return variant ? variant[dialect](line.vars) : null;
 }
 

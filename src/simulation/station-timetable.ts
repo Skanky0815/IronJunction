@@ -1,12 +1,18 @@
+import { manualExitPortal } from './service-portals';
+import { departureNumber } from './linked-plan';
+import { dayOf } from './service-day';
+import { manualService, runFeatures, slotRuns } from './operating-runs';
+import { exchangeAction, exchangeRun } from './exchange-plan';
+import { duty, pickupLabel, yard } from './level-services';
 import type { GameState, TimetableEntry, TrainCategory } from '../shared/types';
-import type { WesthafenRun } from '../shared/westhafen-run';
+import type { ScheduledRun } from '../shared/scheduled-run';
 import { dayTrains } from './timetable-preview';
 import { waitingTrains, type WaitingTrain } from './dispatching';
 import { trainLabel } from './train-numbers';
-import { serviceLines } from './train-services';
-import { DAY, dayOf } from './service-day';
-import { westhafenDay } from './westhafen-schedule';
-import { neighbourOf } from './neighbours';
+import { lineFor } from './train-services';
+import { guideTimes } from './run-plan';
+import { scheduledDay } from './scheduled-plan';
+import { neighbourAtPortal } from './neighbours';
 import { pendingPurchases } from './procurement';
 
 export type ScheduledStop = {
@@ -19,6 +25,7 @@ export type ScheduledStop = {
   route: string;
   track?: string;
   status?: string;
+  entry?: TimetableEntry;
 };
 
 type Item = { at: number; key: string } & (
@@ -80,6 +87,11 @@ function logItems(s: GameState): Item[] {
   }
   queue.forEach((waiting, index) => {
     if (
+      (!manual || index === 0) &&
+      slotRuns(s).some((r) => r.consistId === waiting.consistId)
+    )
+      return;
+    if (
       entries.some((e) => e.arrival === null && trainLabel(e) === waiting.label)
     )
       return;
@@ -95,31 +107,36 @@ function logItems(s: GameState): Item[] {
 }
 
 function guideItems(s: GameState, tutorial: boolean) {
-  const guide = s.network.stations?.[0]?.navigation?.guide;
-  if (!guide) return [];
-  const day = dayOf(s.time) * DAY;
+  const trip = manualService(s);
+  if (!trip) return [];
+  const { guide, run } = trip;
+  const plan = guideTimes(s, guide);
+  const local = s.network.stations![0].name;
+  const from = neighbourAtPortal(s.network, guide.portal).name;
+  const exit = manualExitPortal(s.network, guide);
+  const to = neighbourAtPortal(s.network, exit.id).name;
   const base = { track: guide.track, category: null, status: 'Richtzeit' };
   return [
     scheduled('in', {
       ...base,
-      arrival: s.district?.branch.arrival,
+      arrival: run.arrival,
       number: guide.inbound,
-      route: guide.from + ' → ' + s.network.stations![0].name,
-      plannedArrival: day + guide.arrival,
+      route: from + ' → ' + local,
+      plannedArrival: plan.plannedArrival,
       plannedDeparture: null,
     }),
     scheduled('out', {
       ...base,
-      departure: s.district?.branch.departure,
+      departure: run.departure,
       number: tutorial ? guide.tutorial : guide.outbound,
-      route: s.network.stations![0].name + ' → ' + guide.from,
+      route: local + ' → ' + to,
       plannedArrival: null,
-      plannedDeparture: day + guide.departure,
+      plannedDeparture: plan.plannedDeparture,
     }),
   ];
 }
 
-function status(s: GameState, r: WesthafenRun, active: WesthafenRun) {
+function status(s: GameState, r: ScheduledRun, active: ScheduledRun) {
   if (r.slot < active.slot || r.phase === 'outbound') return 'Abgefahren';
   if (r.slot > active.slot || r.phase === 'scheduled') return;
   const c = s.consists.find((x) => x.id === r.consistId)!;
@@ -127,23 +144,39 @@ function status(s: GameState, r: WesthafenRun, active: WesthafenRun) {
     return r.waitReason || c.status;
   if (r.phase === 'inbound' || r.phase === 'arriving') return 'Zulauf';
   if (['head', 'loop', 'neck', 'returning'].includes(r.phase))
-    return 'Lokumlauf über U1';
+    return (
+      'Lokumlauf über ' +
+      duty(s, 'turn', r.service, r.consistId)!.loop.via.toUpperCase()
+    );
   return c.status;
 }
 
-function runStop(s: GameState, r: WesthafenRun, delivery?: WesthafenRun) {
-  const active = s.westhafenRuns!.find((x) => x.consistId === r.consistId)!;
-  const line = serviceLines[r.service];
-  const from = neighbourOf(s.network, r.entry).name;
-  const to = neighbourOf(s.network, r.exit).name;
-  const collect = r.service === 'goods' && r.exit === 'east-out';
-  const plan = collect ? 'G2 → G6' : r.track.toUpperCase();
-  const number =
-    r.service === 'passenger' && !r.counter
-      ? `${r.number} → ${r.number + 1}`
-      : r.number;
+function departureEntry(s: GameState, r: ScheduledRun, active: ScheduledRun) {
+  const at = active.actual[r.slot];
+  if (at === undefined) return;
+  return s.timetable.entries.findLast(
+    (e) =>
+      e.service === r.service &&
+      e.number === departureNumber(s, r) &&
+      e.departure === at &&
+      e.plannedDeparture === r.departure,
+  );
+}
+
+function runNumber(s: GameState, r: ScheduledRun) {
+  const number = departureNumber(s, r);
+  return number === r.number ? number : `${r.number} → ${number}`;
+}
+function runStop(s: GameState, r: ScheduledRun, delivery?: ScheduledRun) {
+  const active = slotRuns(s).find((x) => x.consistId === r.consistId)!;
+  const line = lineFor(s, r.service);
+  const from = neighbourAtPortal(s.network, r.entry).name;
+  const to = neighbourAtPortal(s.network, r.exit).name;
+  const collect = exchangeAction(s, r) === 'collect';
+  const plan = collect ? pickupLabel(s) : r.track.toUpperCase();
   return scheduled(r.consistId + '-' + r.slot, {
-    number,
+    number: runNumber(s, r),
+    entry: departureEntry(s, r, active),
     category: line.category,
     route:
       (r.counter ? '' : from + ' → ') +
@@ -154,20 +187,21 @@ function runStop(s: GameState, r: WesthafenRun, delivery?: WesthafenRun) {
     plannedDeparture: r.departure,
     arrival: active.arrivals[r.slot],
     departure: active.actual[r.slot],
-    track: active.stops[r.slot] ?? (delivery === r ? 'G5' : plan),
+    track:
+      active.stops[r.slot] ??
+      (delivery === r ? yard(s).drop.toUpperCase() : plan),
     status: delivery === r ? 'Fahrzeuglieferung' : status(s, r, active),
   });
 }
 
 function runningItems(s: GameState) {
-  const runs = westhafenDay(s);
-  const active = s.westhafenRuns?.find((r) => r.service === 'goods');
+  const runs = scheduledDay(s);
+  const active = exchangeRun(s);
   const delivery =
     active && pendingPurchases(s).length
       ? runs.find(
           (r) =>
-            r.service === 'goods' &&
-            r.entry === 'east-in' &&
+            exchangeAction(s, r) === 'drop' &&
             r.phase === 'scheduled' &&
             r.slot >= active.slot,
         )
@@ -186,17 +220,22 @@ function regularItems(s: GameState) {
 }
 
 export function stationTimetable(s: GameState, tutorial = false) {
-  const config = s.network.stations?.[0]?.navigation;
-  const source = config?.timetable ?? 'log';
-  const rows =
-    source === 'guide'
-      ? guideItems(s, tutorial)
-      : source === 'runs'
-        ? runningItems(s)
-        : regularItems(s);
+  const runs = runningItems(s);
+  const logged = new Set(
+    runs.flatMap((r) =>
+      r.kind === 'planned' && r.train.entry ? [r.train.entry] : [],
+    ),
+  );
+  const rows = [
+    ...regularItems(s).filter(
+      (r) => r.kind !== 'entry' || !logged.has(r.entry),
+    ),
+    ...runs,
+    ...guideItems(s, tutorial),
+  ];
   return {
     rows: rows.sort((a, b) => a.at - b.at),
-    stamps: source === 'log',
-    guide: config?.guide,
+    stamps: runFeatures(s).stamps,
+    guide: duty(s, 'manual')?.guide,
   };
 }

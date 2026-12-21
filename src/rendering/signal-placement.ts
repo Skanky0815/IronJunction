@@ -1,3 +1,4 @@
+import { trainMainForGround } from '../simulation/interlocking-system';
 import { bedHeight } from './tracks/track3d/track3d-bed-height';
 import { heightOffset } from './modular/assembly';
 import { distantHead } from './distant-signal-projection';
@@ -26,10 +27,7 @@ export function signalDisplayYaw(travel: number) {
   return Math.sign(turn) * Math.max(0, Math.min(SIGNAL_MAX_YAW, lean));
 }
 function combinedMain(n: Network, s: Signal) {
-  if (s.kind !== 'ground' || !s.trainControlledBy) return undefined;
-  const main = n.signals.find(
-    (c) => c.id === s.trainControlledBy && c.kind === 'semaphore',
-  );
+  const main = trainMainForGround(n, s);
   return main &&
     main.position.edgeId === s.position.edgeId &&
     main.position.direction === s.position.direction
@@ -60,14 +58,11 @@ export function signalDisplayDistance(n: Network, s: Signal) {
   const length = n.edges[s.position.edgeId].geometry.length;
   return Math.max(0, Math.min(length, shifted));
 }
-const poses = new Map<string, SignalPose>();
-function poseKey(n: Network, s: Signal) {
-  const { edgeId, distance, direction } = s.position;
-  return `${s.id}/${s.kind}/${edgeId}/${distance}/${direction}/${n.edges[edgeId].geometry.length}`;
-}
+const poses = new WeakMap<Network, WeakMap<Signal, SignalPose>>();
 export function signalPose(n: Network, s: Signal): SignalPose {
-  const key = poseKey(n, s);
-  let pose = poses.get(key);
+  const local = poses.get(n) ?? new WeakMap<Signal, SignalPose>();
+  poses.set(n, local);
+  let pose = local.get(s);
   if (pose) return pose;
   const ground = offsetSample(
     n.edges[s.position.edgeId].geometry,
@@ -76,7 +71,7 @@ export function signalPose(n: Network, s: Signal): SignalPose {
   );
   const travel = signalTravelAngle(ground.angle, s.position.direction);
   pose = { ground, travel, yaw: signalWorldYaw(travel) };
-  poses.set(key, pose);
+  local.set(s, pose);
   return pose;
 }
 export const signalPoint = (n: Network, s: Signal) => signalPose(n, s).ground;

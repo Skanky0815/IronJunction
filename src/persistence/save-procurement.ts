@@ -1,4 +1,5 @@
-import { SAND_STOCK } from '../simulation/sand-service';
+import { sandCapacity, workshopPlaces } from '../simulation/level-depot';
+import { deliveryRoute } from '../simulation/delivery-route';
 import type { GameState, Purchase } from '../shared/types';
 import { offerFor } from '../simulation/procurement';
 import { ownVehicle } from '../simulation/prices';
@@ -8,6 +9,7 @@ function invalidPickup(s: GameState, p: Purchase) {
   return (
     p.pickup !== null &&
     (typeof p.pickup !== 'string' ||
+      p.pickup !== deliveryRoute(s)?.pickup ||
       p.visit !== null ||
       !stationById(s.network, p.pickup))
   );
@@ -26,7 +28,7 @@ function invalidPurchase(s: GameState, p: Purchase, i: number) {
     (delivered &&
       (!Number.isInteger(p.visit) ||
         p.visit! < 1 ||
-        p.visit! > (s.freight?.visit ?? 0))) ||
+        p.visit! > (deliveryRoute(s)?.visit ?? 0))) ||
     (delivered || p.pickup !== null) !== !!s.vehicles[p.id]
   );
 }
@@ -37,19 +39,26 @@ function paid(s: GameState) {
 }
 
 export function validatePurchases(s: GameState) {
-  if (s.purchases.some((p, i) => invalidPurchase(s, p, i)) || !paid(s))
+  if (
+    (s.purchases.length && !deliveryRoute(s)?.active) ||
+    s.purchases.some((p, i) => invalidPurchase(s, p, i)) ||
+    !paid(s)
+  )
     throw Error('Ungültige Fahrzeugbeschaffung.');
 }
 
 export function validateWorkshop(s: GameState) {
+  const places = workshopPlaces(s);
   if (
     !Number.isFinite(s.workshop.sand) ||
     s.workshop.sand < 0 ||
-    s.workshop.sand > SAND_STOCK
+    s.workshop.sand > sandCapacity(s.network)
   )
     throw Error('Ungültiger Sandbestand im Bw.');
   const queue = s.workshop.queue;
   if (
+    (!places && queue.length > 0) ||
+    s.consists.filter((c) => c.service?.kind === 'repair').length > places ||
     new Set(queue).size !== queue.length ||
     queue.some(
       (id) =>

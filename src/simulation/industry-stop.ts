@@ -1,8 +1,7 @@
+import { handLimit } from '../shared/level-interlocking';
 import type { GameState, Leg } from '../shared/types';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import { stopBoard } from './stop-markers';
-
-export const INDUSTRY_LEADS = ['sawLead', 'mineLead'];
 
 export function routeEndDistance(network: GameState['network'], leg: Leg) {
   const marker = stopBoard(network, leg.edgeId, leg.direction);
@@ -30,9 +29,13 @@ export function industryStop(
   if (s.interlockingMode !== 'manual') return;
   let start = 0;
   for (const leg of path) {
-    if (leg.direction === 1 && INDUSTRY_LEADS.includes(leg.edgeId)) {
+    if (handLimit(s.network, leg)) {
       const distance = routeEndDistance(s.network, leg);
-      const at = start + distance;
+      const at =
+        start +
+        (leg.direction === 1
+          ? distance
+          : s.network.edges[leg.edgeId].geometry.length - distance);
       if (from < at - 0.05 && to > at + 1e-7)
         return { edgeId: leg.edgeId, distance };
     }

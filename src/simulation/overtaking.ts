@@ -11,30 +11,72 @@ import { reachesExit } from './train-goals';
 import { consistLength, occupancy, routeTo } from './track';
 import { fitsStationTrack } from './station-limits';
 import { needsFreightTrack, stationOf } from './station-arrival';
-import { sidingStop } from './through-routes';
+import { stateLevel } from '../levels/catalog';
+import { THROUGH_SERVICES } from './train-services';
+import { haltsAtPlatform, sidingStop } from './through-routes';
 
-export const OVERTAKE_WINDOW = 600;
 const SIDING_MARGIN = 10;
 
-const OVERTAKERS: ThroughServiceId[] = ['express', 'rapid', 'special'];
+export function overtakingRule(s: GameState, service: ThroughServiceId) {
+  const level = stateLevel(s);
+  const rule = level?.overtaking?.[service];
+  if (
+    !rule ||
+    !Number.isFinite(rule.windowSeconds) ||
+    rule.windowSeconds < 0 ||
+    !level?.stock.through[service] ||
+    haltsAtPlatform(s.network, service)
+  )
+    return;
+  const priority = rule.priority.filter(
+    (id) =>
+      id !== service &&
+      level.stock.through[id] &&
+      s[id] &&
+      !waitsFor(s, id, service),
+  );
+  return { windowSeconds: rule.windowSeconds, priority };
+}
+
+function waitsFor(
+  s: GameState,
+  id: ThroughServiceId,
+  service: ThroughServiceId,
+) {
+  const seen = new Set([service]);
+  let next: ThroughServiceId | null = id;
+  while (next) {
+    if (seen.has(next)) return true;
+    seen.add(next);
+    next = s[next]?.awaitService ?? null;
+  }
+  return false;
+}
 
 function serviceConsist(s: GameState, id: ThroughServiceId) {
   return s.consists.find((c) => c.id === s[id]?.consistId);
 }
 
-function pendingVisit(s: GameState, id: ThroughServiceId) {
+function pendingVisit(
+  s: GameState,
+  id: ThroughServiceId,
+  windowSeconds: number,
+) {
   const e = s[id];
   if (!e) return null;
-  if (!serviceConsist(s, id)?.offstage) return e.visit;
+  const c = serviceConsist(s, id);
+  if (!c) return null;
+  if (!c.offstage) return e.visit;
   if (!e.enabled) return null;
   const due = Math.max(e.nextDue, e.availableAt);
-  return due - s.time <= OVERTAKE_WINDOW ? e.visit + 1 : null;
+  return due - s.time <= windowSeconds ? e.visit + 1 : null;
 }
 
 export function overtakeTarget(s: GameState, service: ThroughServiceId) {
-  if (service !== 'goods') return null;
-  for (const id of OVERTAKERS) {
-    const visit = pendingVisit(s, id);
+  const rule = overtakingRule(s, service);
+  if (!rule) return null;
+  for (const id of rule.priority) {
+    const visit = pendingVisit(s, id, rule.windowSeconds);
     if (visit !== null) return { service: id, visit };
   }
   return null;
@@ -99,16 +141,45 @@ export function sidingConnected(
   );
 }
 
-export function chooseSiding(s: GameState, c: Consist) {
+export function findSiding(
+  s: GameState,
+  service: ThroughServiceId,
+  t: ThroughTraffic,
+  c: Consist,
+  available: (id: string) => boolean,
+  previous?: string | null,
+) {
+  if (haltsAtPlatform(s.network, service)) return null;
   const length = consistLength(s, c);
+  const tracks = stationOf(s.network).freightTrackIds;
+  const candidates =
+    previous && tracks.includes(previous)
+      ? [previous, ...tracks.filter((id) => id !== previous)]
+      : tracks;
   return (
-    stationOf(s.network).freightTrackIds.find(
-      (edgeId) =>
-        sidingFree(s, edgeId) &&
-        !needsFreightTrack(s, edgeId) &&
-        sidingFits(s, edgeId, length) &&
-        (!s.goods || sidingConnected(s, 'goods', s.goods, edgeId)),
+    candidates.find(
+      (id) =>
+        sidingFits(s, id, length) &&
+        !needsFreightTrack(s, id) &&
+        sidingConnected(s, service, t, id) &&
+        available(id),
     ) ?? null
+  );
+}
+
+export function chooseSiding(
+  s: GameState,
+  c: Consist,
+  service = THROUGH_SERVICES.find((id) => s[id]?.consistId === c.id),
+  reachable: (edgeId: string) => boolean = () => true,
+) {
+  if (!service || !s[service]) return null;
+  return findSiding(
+    s,
+    service,
+    s[service],
+    c,
+    (id) => sidingFree(s, id) && reachable(id),
   );
 }
 
@@ -119,7 +190,7 @@ export function decideSiding(
   c: Consist,
 ) {
   const target = overtakeTarget(s, service);
-  t.siding = target === null ? null : chooseSiding(s, c);
+  t.siding = target && chooseSiding(s, c, service);
   t.awaitVisit = t.siding === null ? 0 : target!.visit;
   t.awaitService = t.siding === null ? null : target!.service;
 }

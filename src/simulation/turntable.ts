@@ -1,44 +1,41 @@
-import type { Network, GameState, Point } from '../shared/types';
+import type { Network, GameState } from '../shared/types';
 import { geometry, line } from './geometry';
 import { occupancy, locate, consistLength } from './track';
 import { emit } from './engine-events';
 
-export const STALLS = [1, 2, 3, 4, 5];
-export const RADIUS = 12;
-export const ANGLE = Math.PI / 12;
-export function radial(center: Point, angle: number, r: number) {
-  return {
-    x: center.x - r * Math.cos(angle),
-    y: center.y - r * Math.sin(angle),
-  };
-}
+import { tablePlan } from './level-depot';
+import type { TablePlan } from '../levels/depot';
+export { STALLS, ENTRY_STALL, ANGLE, RADIUS } from '../levels/depot';
+
+import { bayAt, radial } from './table-geometry';
+export { bayAt, radial };
 export function tableCenter(n: Network) {
-  const p = n.nodes.bwe.point;
-  return { x: p.x - RADIUS, y: p.y };
+  const plan = tablePlan(n);
+  return radial(n.nodes[plan.entryNode].point, 0, plan.radius);
 }
 
 export function alignTable(n: Network, angle: number, locked: boolean) {
-  const center = tableCenter(n);
-  const e = n.edges.table;
-  const a = radial(center, angle, -RADIUS),
-    b = radial(center, angle, RADIUS);
-  const index = Math.round(angle / ANGLE);
-  const stall = 3 + index;
-  n.nodes.rotorA.point = a;
-  n.nodes.rotorB.point = b;
-  e.geometry = geometry(line(a, b));
-  e.from = locked && index === 0 ? 'bwe' : 'rotorA';
-  e.to = locked ? 'bay' + stall : 'rotorB';
+  const plan = tablePlan(n),
+    center = tableCenter(n);
+  const bay = locked ? bayAt(plan, angle) : undefined;
+  const a = radial(center, angle, -plan.radius),
+    b = radial(center, angle, plan.radius);
+  n.nodes[plan.rotorA].point = a;
+  n.nodes[plan.rotorB].point = b;
+  const edge = n.edges[plan.edge];
+  edge.geometry = geometry(line(a, b));
+  edge.from = bay?.angle === 0 ? plan.entryNode : plan.rotorA;
+  edge.to = bay?.node ?? plan.rotorB;
 }
 
-function tableOccupant(s: GameState) {
-  const touching = occupancy(s).filter((p) => p.edgeId === 'table');
+function tableOccupant(s: GameState, plan: TablePlan) {
+  const touching = occupancy(s).filter((p) => p.edgeId === plan.edge);
   if (!touching.length) return;
   const c = s.consists.find((c) => c.id === touching[0].consistId)!;
   const front = locate(s.network, c.path, c.head);
   const length = consistLength(s, c);
   const head =
-    front.direction === 1 ? front.distance : 2 * RADIUS - front.distance;
+    front.direction === 1 ? front.distance : 2 * plan.radius - front.distance;
   if (
     touching.length !== 1 ||
     c.vehicleIds.length !== 1 ||
@@ -48,9 +45,9 @@ function tableOccupant(s: GameState) {
     c.journey ||
     c.service ||
     c.uncoupling ||
-    front.edgeId !== 'table' ||
+    front.edgeId !== plan.edge ||
     head - length < 0.25 ||
-    head > 2 * RADIUS - 0.25
+    head > 2 * plan.radius - 0.25
   )
     throw Error('Nur eine stehende Lok vollständig auf die Bühne stellen.');
   return { c, head, direction: front.direction };
@@ -58,40 +55,46 @@ function tableOccupant(s: GameState) {
 
 export function turnTable(s: GameState, { stall }: { stall: number }) {
   const table = s.turntable;
-  if (!table || !STALLS.includes(stall)) throw Error('Ungültiger Stand.');
+  const plan = tablePlan(s.network);
+  const bay = plan.bays.find((b) => b.stall === stall);
+  if (!table || !bay) throw Error('Ungültiger Stand.');
   if (table.target !== table.angle) throw Error('Bühne dreht noch.');
   const routes = [
     ...s.reservations,
     ...s.preparedRoutes.map((p) => p.reservation),
   ];
-  if (routes.some((r) => r.sections.some((p) => p.edgeId === 'table')))
+  if (routes.some((r) => r.sections.some((p) => p.edgeId === plan.edge)))
     throw Error('Fahrstraße über die Drehscheibe zuerst auflösen.');
-  const occupant = tableOccupant(s);
+  const occupant = tableOccupant(s, plan);
   if (occupant) {
     const { c, head, direction } = occupant;
-    c.path = [{ edgeId: 'table', direction }];
+    c.path = [{ edgeId: plan.edge, direction }];
     c.head = head;
     delete c.plan;
   }
-  table.target = (stall - 3) * ANGLE;
+  table.target = bay.angle;
   alignTable(s.network, table.angle, table.target === table.angle);
+}
+
+export function finishTable(s: GameState) {
+  const table = s.turntable;
+  if (!table || table.angle === table.target) return;
+  table.angle = table.target;
+  alignTable(s.network, table.angle, true);
+  emit(
+    s,
+    'Drehscheibe verriegelt · Stand ' +
+      bayAt(tablePlan(s.network), table.angle).stall,
+    'success',
+  );
 }
 
 export function tickTable(s: GameState, dt: number) {
   const table = s.turntable;
   if (!table || table.target === table.angle) return;
   const delta = table.target - table.angle;
-  const step = (dt * ANGLE) / 5;
-  table.angle =
-    Math.abs(delta) <= step
-      ? table.target
-      : table.angle + Math.sign(delta) * step;
-  const locked = table.angle === table.target;
-  alignTable(s.network, table.angle, locked);
-  if (locked)
-    emit(
-      s,
-      'Drehscheibe verriegelt · Stand ' + (3 + Math.round(table.angle / ANGLE)),
-      'success',
-    );
+  const step = dt * tablePlan(s.network).speed;
+  if (Math.abs(delta) <= step) return finishTable(s);
+  table.angle += Math.sign(delta) * step;
+  alignTable(s.network, table.angle, false);
 }

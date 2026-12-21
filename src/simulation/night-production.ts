@@ -1,7 +1,13 @@
 import type { GameState, IndustryState, RecipeState } from '../shared/types';
 import { EPSILON } from './economy-state';
 import { blocked, finishBatch, startBatch } from './economy-production';
-import { HOUR, industry, type Hours, type RecipeConfig } from './industries';
+import {
+  HOUR,
+  industry,
+  type Hours,
+  type IndustryConfig,
+  type RecipeConfig,
+} from './industries';
 import { DAY, dayOf } from './service-day';
 
 export function openSeconds(hours: Hours, from: number, to: number) {
@@ -32,6 +38,7 @@ function finishRunning(
 }
 
 function runRecipe(
+  config: IndustryConfig,
   state: IndustryState,
   recipe: RecipeConfig,
   r: RecipeState,
@@ -39,7 +46,7 @@ function runRecipe(
 ) {
   const rest = finishRunning(state, recipe, r, open);
   const batches = Math.floor(rest / recipe.duration + EPSILON);
-  for (let i = 0; i < batches && !blocked(state, recipe); i++) {
+  for (let i = 0; i < batches && !blocked(state, recipe, config); i++) {
     startBatch(state, recipe, r);
     finishBatch(state, recipe, r);
   }
@@ -47,10 +54,10 @@ function runRecipe(
 
 export function produceOvernight(s: GameState, from: number, to: number) {
   for (const state of s.economy.industries) {
-    const config = industry(state.id);
+    const config = industry(state.id, s);
     const open = openSeconds(config.hours, from, to);
     config.recipes.forEach((recipe, i) =>
-      runRecipe(state, recipe, state.recipes[i], open),
+      runRecipe(config, state, recipe, state.recipes[i], open),
     );
   }
 }
