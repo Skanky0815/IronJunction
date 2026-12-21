@@ -1,3 +1,4 @@
+import { westDrives, westSites, westTrees } from './west-depot';
 import { forestBelts } from './woodlots';
 import {
   ruralFields,
@@ -192,6 +193,10 @@ const roads: Roads = (n) => {
 };
 export const scenery: Scenery = {
   views: {
+    westkopf: { x: 392, y: 370, zoom: 23 },
+    betriebswerk: { x: 90, y: 389, zoom: 10 },
+    wasserturm: { x: 80, y: 403, zoom: 15 },
+    betriebsweg: { x: 265, y: 386, zoom: 5 },
     suedstadt: { x: 615, y: 449, zoom: 3.6 },
     markt: { x: 706, y: 487, zoom: 15 },
     park: { x: 551, y: 488, zoom: 14 },
@@ -214,6 +219,7 @@ export const scenery: Scenery = {
     fields: [],
     roads: [],
     drives: [
+      ...westDrives,
       ...ruralDrives,
       ...parkPaths,
       [[181, 255, 187, 255, 186, 270, 182, 270], 0.016],
@@ -224,6 +230,7 @@ export const scenery: Scenery = {
     ],
   },
   layout: () => [
+    ...westSites,
     ...ruralSites(),
     ...market,
     { kind: 'farms', farms: [[184, 257]] },
@@ -281,6 +288,8 @@ export const scenery: Scenery = {
   clearings: [
     ...FIELD_AREAS,
     ...ruralClearings,
+    { left: 20, top: 401, right: 140, bottom: 427 },
+    { left: 128, top: 377, right: 300, bottom: 413 },
     { left: 165, top: 247, right: 300, bottom: 294 },
     { left: 386, top: 200, right: 427, bottom: 221 },
     TOWN_AREA,
@@ -309,7 +318,7 @@ export const scenery: Scenery = {
     fronts,
     workers: WORKER_HOUSE_SITES,
     lamps: SETTLEMENT_LAMPS,
-    trees: [...SETTLEMENT_TREES, ...southTrees],
+    trees: [...SETTLEMENT_TREES, ...southTrees, ...westTrees],
     furniture: [...furniture, ...southFurniture],
     urban: {
       ...urban,
