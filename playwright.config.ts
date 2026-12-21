@@ -5,6 +5,17 @@ const port = Number(env?.E2E_PORT ?? 5173);
 const ci = !!env?.CI;
 const vite = 'node node_modules/vite/bin/vite.js';
 const serve = `--host 127.0.0.1 --port ${port} --strictPort`;
+const editorPort = port + 1;
+const editorURL = 'http://127.0.0.1:' + editorPort;
+const editorSpec = '**/asset-editor.spec.ts';
+const appServer = {
+  command: ci
+    ? `E2E_BUILD=1 ${vite} build && ${vite} preview --outDir dist-e2e ${serve}`
+    : `${vite} ${serve}`,
+  url: `http://127.0.0.1:${port}`,
+  reuseExistingServer: !ci,
+  timeout: 180000,
+};
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -31,13 +42,25 @@ export default defineConfig({
     viewport: { width: 1440, height: 1000 },
     launchOptions: { args: ['--use-angle=swiftshader', '--enable-webgl'] },
   },
-  webServer: {
-    command: ci
-      ? `E2E_BUILD=1 ${vite} build && ${vite} preview --outDir dist-e2e ${serve}`
-      : `${vite} ${serve}`,
-    url: `http://127.0.0.1:${port}`,
-    reuseExistingServer: !ci,
-    timeout: 180000,
-  },
+  webServer: ci
+    ? [
+        appServer,
+        {
+          command: `${vite} --host 127.0.0.1 --port ${editorPort} --strictPort`,
+          url: editorURL + '/__asset-editor',
+          timeout: 180000,
+        },
+      ]
+    : appServer,
+  projects: ci
+    ? [
+        { name: 'preview', testIgnore: editorSpec },
+        {
+          name: 'asset-editor',
+          testMatch: editorSpec,
+          use: { baseURL: editorURL },
+        },
+      ]
+    : undefined,
   reporter: 'list',
 });
