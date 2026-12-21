@@ -1,3 +1,11 @@
+import { views } from './scenery-views';
+import {
+  freightClearings,
+  freightDrives,
+  freightSites,
+  freightTrees,
+  outskirtsFields,
+} from './freight-street';
 import { worksDrives, worksSites, worksTrees } from './works-yards';
 import { fringeDrives, fringeSites, fringeTrees } from './town-fringes';
 import { westDrives, westSites, westTrees } from './west-depot';
@@ -20,6 +28,7 @@ import type { Point } from '../../shared/types';
 import { routes, FIELD_AREAS, TOWN_AREA } from './landscape';
 import { WORKER_HOUSE_SITES, WORKER_HOUSE_AREA } from './worker-sites';
 const FIELDS = [
+  ...outskirtsFields,
   ...ruralFields,
   [234, 255, 288, 243, 295, 281, 239, 288],
   [15, 55, 390, 35, 410, 195, 32, 220],
@@ -194,43 +203,14 @@ const roads: Roads = (n) => {
   };
 };
 export const scenery: Scenery = {
-  views: {
-    trockenlager: { x: 1555, y: 146, zoom: 14 },
-    saegewerk: { x: 1560, y: 181, zoom: 6 },
-    schotterwerk: { x: 1700, y: 526, zoom: 6 },
-    holzplatz: { x: 1558, y: 207, zoom: 12 },
-    materialhof: { x: 1700, y: 501, zoom: 12 },
-    obsthof: { x: 467, y: 168, zoom: 8 },
-    ostkopf: { x: 1136, y: 370, zoom: 23 },
-    nordrand: { x: 542, y: 107, zoom: 4 },
-    suedrand: { x: 541, y: 541, zoom: 2.5 },
-    ostrand: { x: 1105, y: 422, zoom: 7 },
-    westkopf: { x: 392, y: 370, zoom: 23 },
-    betriebswerk: { x: 90, y: 389, zoom: 10 },
-    wasserturm: { x: 80, y: 403, zoom: 15 },
-    betriebsweg: { x: 265, y: 386, zoom: 5 },
-    suedstadt: { x: 615, y: 449, zoom: 3.6 },
-    markt: { x: 706, y: 487, zoom: 15 },
-    park: { x: 551, y: 488, zoom: 14 },
-    hinterhoefe: { x: 525, y: 423, zoom: 8 },
-    streckenwald: { x: -1490, y: 350, zoom: 5 },
-    telegrafWest: { x: 392, y: 357, zoom: 36 },
-    telegrafOst: { x: 1134, y: 357, zoom: 36 },
-    westdorf: { x: -1094, y: 226, zoom: 8 },
-    ostfeld: { x: 2757, y: 252, zoom: 7 },
-    suedhof: { x: 1100, y: 510, zoom: 8 },
-    hof: { x: 195, y: 273, zoom: 10 },
-    kleingaerten: { x: 405, y: 219, zoom: 13 },
-    bahnhofsplatz: { x: 569, y: 280, zoom: 6 },
-    stadt: { x: 569, y: 210, zoom: 3.2 },
-    bahnarbeiter: { x: 568, y: 210, zoom: 8 },
-  },
+  views,
   forest: true,
   forestBelts,
   farmland: {
     fields: [],
     roads: [],
     drives: [
+      ...freightDrives,
       ...worksDrives,
       ...fringeDrives,
       ...westDrives,
@@ -244,6 +224,7 @@ export const scenery: Scenery = {
     ],
   },
   layout: (network) => [
+    ...freightSites(network),
     ...worksSites(network),
     ...fringeSites,
     ...westSites,
@@ -303,6 +284,7 @@ export const scenery: Scenery = {
   ],
   clearings: [
     ...FIELD_AREAS,
+    ...freightClearings,
     ...ruralClearings,
     { left: 1485, top: 203, right: 1645, bottom: 233 },
     { left: 1685, top: 176, right: 1720, bottom: 200 },
@@ -347,6 +329,7 @@ export const scenery: Scenery = {
       ...southTrees,
       ...westTrees,
       ...fringeTrees,
+      ...freightTrees,
       ...worksTrees,
     ],
     furniture: [...furniture, ...southFurniture],
