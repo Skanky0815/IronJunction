@@ -85,8 +85,8 @@ function axis({ axis: g, width }: StreetPlan): Road {
   });
   return { points, width, modelled: true };
 }
-export const roads: Roads = (n) => {
-  const routes: Road[] = [
+function accessRoutes(): Road[] {
+  return [
     axis(access.streets[0]),
     {
       points: [
@@ -107,6 +107,9 @@ export const roads: Roads = (n) => {
       modelled: true,
     },
   ];
+}
+export const roads: Roads = (n) => {
+  const routes = accessRoutes();
   if (n.quay) {
     const start = n.quay.start;
     for (const [a, b, w, h] of streetStrips(start.x + 102, start.y - 177))

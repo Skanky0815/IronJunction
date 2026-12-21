@@ -38,43 +38,26 @@ function LogHead({ stamps, tracks }: { stamps: boolean; tracks: boolean }) {
   );
 }
 
-function LogRow({
-  row,
-  next,
-  state,
-  command,
-}: { row: Row; next: boolean } & Props) {
+function LogRow({ row, ...props }: { row: Row; next: boolean } & Props) {
   if (row.kind === 'planned')
-    return (
-      <PlannedRow
-        train={row.train}
-        state={state}
-        command={command}
-        next={next}
-      />
-    );
+    return <PlannedRow {...props} train={row.train} />;
   if (row.kind === 'waiting')
     return (
       <WaitingRow
-        state={state}
-        command={command}
-        next={next}
+        {...props}
         waiting={row.waiting}
         canPrecede={row.canPrecede}
       />
     );
   return (
     <EntryRow
-      state={state}
-      command={command}
-      next={next}
+      {...props}
       entry={row.entry}
       waiting={row.waiting}
       canPrecede={row.canPrecede}
     />
   );
 }
-
 function useScrollToNext(rows: Row[]) {
   const body = useRef<HTMLTableSectionElement>(null);
   const has = rows.length > 0;

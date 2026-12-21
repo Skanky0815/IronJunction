@@ -203,6 +203,9 @@ const eastEdges = (): EdgePlan[] => [
   edge('p1e', 'Strecke · Rosenburg (Gleis P1)', 'x4b', 'p1e', 100),
   edge('p2e', 'Strecke · Rosenburg (Gleis P2)', 'x4a', 'p2e', 100),
   edge('ga', 'Güterrampe Ost', 'gf2', 'branchMerge', 40, exitEast.segments),
+  ...branchEdges(),
+];
+const branchEdges = (): EdgePlan[] => [
   edge(
     'p5',
     'Falkenried · Bahnhofszufahrt',
@@ -228,6 +231,9 @@ const eastEdges = (): EdgePlan[] => [
     60,
     branchEast.segments,
   ),
+  underpassEast(),
+];
+const underpassEast = (): EdgePlan =>
   edge(
     'gu',
     'Güterunterführung · Einfahrt Ost',
@@ -235,8 +241,7 @@ const eastEdges = (): EdgePlan[] => [
     'ju',
     40,
     entryEast.segments,
-  ),
-];
+  );
 
 export const junctionEdges = () => [...westEdges(), ...eastEdges()];
 

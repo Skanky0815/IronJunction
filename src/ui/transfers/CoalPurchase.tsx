@@ -35,12 +35,8 @@ function AmountInput(p: {
   );
 }
 
-function CoalWagon({
-  ctx,
-  trip,
-  v,
-  target,
-}: Props & { v: Vehicle; target: IndustryId }) {
+type CoalProps = Props & { v: Vehicle; target: IndustryId };
+function CoalWagon({ ctx, trip, v, target }: CoalProps) {
   const limit = coalLimit(ctx.state, trip, v, target);
   const [amount, setAmount] = useState(limit);
   const reason = coalPurchaseReason(ctx.state, trip, v.id, amount, target);

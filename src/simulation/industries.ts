@@ -40,7 +40,8 @@ export function storeConfig(id: IndustryId, commodity: Commodity, s: Context) {
 
 export function siteIndustry(site: LoadingSite, s: Context) {
   const id = loadingSiding(site, network(s));
-  return level(s)?.sites.find(
+  const sites = level(s)?.sites ?? [];
+  return sites.find(
     (i) => i.siding === id || (i.tracks && Object.hasOwn(i.tracks, id)),
   )!;
 }

@@ -153,13 +153,11 @@ export function WorldView(props: WorldViewProps) {
   );
 }
 
-function MapNameplates({
-  props,
-  scene,
-}: {
+type NameplateProps = {
   props: WorldViewProps;
   scene: ReturnType<typeof useWorldScene>;
-}) {
+};
+function MapNameplates({ props, scene }: NameplateProps) {
   const tracks = useMemo(
     () => trackNameplates(props.state.network),
     [scene.layout],

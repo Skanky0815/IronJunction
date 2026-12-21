@@ -20,6 +20,14 @@ void main() {
   vFar = gl_Position.y * 0.5 + 0.5;
 }`;
 
+const slopeLight = (lit: boolean) =>
+  lit
+    ? `
+  vec3 normal = normalize(vec3(-aSlope, 1.0));
+  float direct = max(0.0, dot(normal, uSun.xyz));
+  vLight = 1.0 + uSun.w * clamp(0.85 * (direct - max(0.0, uSun.z)), -0.32, 0.32);
+  `
+    : 'vLight = 1.0;';
 export const reliefVertex = (lit: boolean) => `
 ${lit ? 'in vec2 aSlope; uniform vec4 uSun;' : ''}
 in vec3 aPosition;
@@ -41,15 +49,7 @@ void main() {
   mat3 mvp = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
   gl_Position = vec4((mvp * vec3(p, 1.0)).xy, worldDepth(depth), 1.0);
   vWorld = g;
-  ${
-    lit
-      ? `
-  vec3 normal = normalize(vec3(-aSlope, 1.0));
-  float direct = max(0.0, dot(normal, uSun.xyz));
-  vLight = 1.0 + uSun.w * clamp(0.85 * (direct - max(0.0, uSun.z)), -0.32, 0.32);
-  `
-      : 'vLight = 1.0;'
-  }
+  ${slopeLight(lit)}
   vFar = gl_Position.y * 0.5 + 0.5;
 }`;
 

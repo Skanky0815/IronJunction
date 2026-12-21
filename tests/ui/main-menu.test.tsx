@@ -1,3 +1,4 @@
+import { stationLevels } from '../../src/levels/catalog';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   act,
@@ -67,11 +68,15 @@ describe('Hauptmenü', () => {
     coldStart();
     click('Neues Spiel');
     const picker = screen.getByRole('dialog', { name: 'Stationsauswahl' });
-    expect(
-      within(picker)
-        .getAllByRole('heading', { level: 3 })
-        .map((h) => h.textContent),
-    ).toEqual([
+    const titles = within(picker)
+      .getAllByRole('heading', { level: 3 })
+      .map((h) => h.textContent);
+    expect(titles).toEqual(
+      [...stationLevels]
+        .sort((a, b) => a.menu.order - b.menu.order)
+        .map((level) => level.menu.title),
+    );
+    expect(titles.slice(0, 3)).toEqual([
       'Kleinwalde · Endbahnhof',
       'Falkenried · Rangierbahnhof',
       'Westhafen · Hafenbahn',

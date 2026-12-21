@@ -82,13 +82,8 @@ function WagonCountField({
   );
 }
 
-function CommodityField({
-  ctx,
-  neighbourId,
-  model,
-  value,
-  change,
-}: CargoProps) {
+function CommodityField(props: CargoProps) {
+  const { ctx, neighbourId, model, value, change } = props;
   const options = industry(neighbourId as IndustryId, ctx.state).stores.filter(
     (s) => s.role === 'output' && cargoSpec(model, s.commodity),
   );

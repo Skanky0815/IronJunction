@@ -93,6 +93,28 @@ export function drawTrainNumbers(
   frame.element.dataset.trainNumbers = labels.join(',');
 }
 
+function showVehiclePlate(
+  frame: FrameDraw,
+  pose: VehiclePose,
+  pool: DisplayPool<Container>,
+  label: string,
+) {
+  const plate = pool.take(`vehicle:${pose.id}`, label, () =>
+    trainPlate(label, 9),
+  );
+  faceCamera(plate, frame, {
+    ...pose,
+    z: VEHICLE_PLATE_HEIGHT + (pose.trackHeight ?? 0),
+  });
+}
+function vehicleOrders(frame: FrameDraw) {
+  return new Map(
+    (frame.props.showNumbers ? frame.s.orders : []).map((o) => [
+      o.vehicleId,
+      o,
+    ]),
+  );
+}
 export function drawVehicleNumbers(
   frame: FrameDraw,
   poses: VehiclePose[],
@@ -100,12 +122,7 @@ export function drawVehicleNumbers(
 ) {
   const labels: string[] = [];
   const descriptions: Record<string, string> = {};
-  const orders = new Map(
-    (frame.props.showNumbers ? frame.s.orders : []).map((o) => [
-      o.vehicleId,
-      o,
-    ]),
-  );
+  const orders = vehicleOrders(frame);
   if (frame.props.showNumbers)
     for (const pose of poses) {
       const vehicle = frame.s.vehicles[pose.id];
@@ -118,13 +135,7 @@ export function drawVehicleNumbers(
         orders.get(pose.id),
         station,
       );
-      const plate = pool.take(`vehicle:${pose.id}`, label, () =>
-        trainPlate(label, 9),
-      );
-      faceCamera(plate, frame, {
-        ...pose,
-        z: VEHICLE_PLATE_HEIGHT + (pose.trackHeight ?? 0),
-      });
+      showVehiclePlate(frame, pose, pool, label);
       labels.push(vehicleNumber(vehicle.number));
       descriptions[pose.id] = label;
     }

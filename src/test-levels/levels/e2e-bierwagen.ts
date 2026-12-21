@@ -43,6 +43,7 @@ function curveTrain() {
 }
 export function beerLevel() {
   const network = rampTrack();
+  network.isolatedLoadingLevel = 'falkenried';
   const zone = loadingZone(network, 'goodsShed');
 
   const pair = [beerVehicle(true, 1), beerVehicle(false, -1)];

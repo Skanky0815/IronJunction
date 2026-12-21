@@ -1,5 +1,5 @@
 import { applyCommand, tick } from '../simulation/engine';
-import { deliverPurchases, purchasedVehicle } from '../simulation/procurement';
+import { purchasedVehicle } from '../simulation/procurement';
 import { bufferStop } from '../simulation/track-markers';
 import {
   falkenriedFleet,
@@ -29,11 +29,20 @@ export function siding(length: number) {
 }
 
 export function delivered(s: GameState, models: string[]) {
-  for (const model of models) applyCommand(s, { type: 'buyVehicle', model });
-  const ids = deliverPurchases(s, 1, 0, Infinity);
-  if (ids.length !== models.length)
-    throw Error(`Nur ${ids.length} von ${models.length} Fahrzeugen geliefert.`);
-  return ids;
+  return models.map((model, index) => {
+    const serial = index + 1;
+    const id = 'kauf-' + serial;
+    if (s.vehicles[id]) throw Error('Doppelte Fahrzeugkennung ' + id);
+    s.vehicles[id] = purchasedVehicle({
+      id,
+      model,
+      serial,
+      time: s.time,
+      visit: null,
+      pickup: null,
+    });
+    return id;
+  });
 }
 
 export type Motion = 'geschoben' | 'gezogen' | 'halt' | 'zug';

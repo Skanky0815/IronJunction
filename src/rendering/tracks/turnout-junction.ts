@@ -151,6 +151,14 @@ function branchEnds(n: Network, sw: Switch) {
   return { A: end(sw.branches[0]), C1: end(sw.branches[1]) };
 }
 
+function turnoutSpec(id: string, side: 1 | -1): SlipSwitch {
+  return {
+    id,
+    stock: { route: 'A', at: 0, dir: 1 },
+    curve: { route: 'C1', at: 0, dir: 1 },
+    side,
+  };
+}
 function build(
   n: Network,
   sw: Switch,
@@ -160,12 +168,7 @@ function build(
   if (!p) return null;
   const rs = routes(n, sw, p.ends),
     frog = frogOf(rs, p.side)!,
-    spec: SlipSwitch = {
-      id: sw.id,
-      stock: { route: 'A', at: 0, dir: 1 },
-      curve: { route: 'C1', at: 0, dir: 1 },
-      side: p.side,
-    },
+    spec = turnoutSpec(sw.id, p.side),
     tongues = switchTongues(spec, rs);
   return {
     variant: 'ekw',

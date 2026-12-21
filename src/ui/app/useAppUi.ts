@@ -233,10 +233,10 @@ function useRadioPanel() {
   return { radioRead, setRadioRead, radioSeen, markRadioSeen };
 }
 
+type TransferSelection = string | null;
 function useDialogs(state: GameState | null) {
-  const [transferLocomotiveId, setTransferLocomotiveId] = useState<
-    string | null
-  >(null);
+  const [transferLocomotiveId, setTransferLocomotiveId] =
+    useState<TransferSelection>(null);
   const [industryDialog, setIndustryDialog] = useState<IndustryId | null>(null),
     [serviceDialog, setServiceDialog] = useState<ServiceDialog>(null),
     [linePick, setLinePick] = useState<LinePick>(null),

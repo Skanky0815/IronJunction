@@ -29,6 +29,20 @@ import type { WorldContext } from './world-view-types';
 import { developmentLevel } from '../test-levels/requested';
 import { hasStation } from './world-view-facilities';
 
+function localLayout(
+  ctx: WorldContext,
+  scenery: ReturnType<typeof scenePlan>,
+  sites: ReturnType<typeof planWoodland>,
+) {
+  const runs = gpuScope(() => drawOperations(ctx, true));
+  return {
+    runs,
+    steps:
+      scenery && (scenery.forest || scenery.settlement || scenery.telegraph)
+        ? background(ctx, () => true, sites)
+        : null,
+  };
+}
 export async function drawStaticLayout(
   ctx: WorldContext,
   disposed: () => boolean,
@@ -38,18 +52,8 @@ export async function drawStaticLayout(
   const sites = timed('vegetationPlan', () =>
     scenery?.forest && (!developmentLevel() || local) ? planWoodland(ctx) : [],
   );
-  if (developmentLevel() || local) {
-    const runs = gpuScope(() => drawOperations(ctx, true));
-    return {
-      runs,
-      steps:
-        local &&
-        scenery &&
-        (scenery.forest || scenery.settlement || scenery.telegraph)
-          ? background(ctx, () => true, sites)
-          : null,
-    };
-  }
+  if (developmentLevel() || local)
+    return localLayout(ctx, local ? scenery : undefined, sites);
   const terrain = prepareTerrain(sites, ctx.network, !!scenery);
   const runs: ReturnType<typeof drawWorldWireRoutes> = [];
   const wire = deferWires(ctx, runs);
