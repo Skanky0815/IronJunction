@@ -39,6 +39,7 @@ function build() {
     edgeId: 'strecke',
     distance: START + TRAVEL,
   });
+  s.paused = true;
   return s;
 }
 
