@@ -17,8 +17,8 @@ function outerPlots(side: number) {
     return [
       ...roadside(start, edge),
       ...roadside(stop, edge + side * 2),
-      ...roadside(stop, side * 152),
-      ...roadside(start, side * 149),
+      ...roadside(stop, side * 233),
+      ...roadside(start, side * 230),
     ];
   });
 }
@@ -51,12 +51,16 @@ export const outskirts: VillageSite[] = [
 ];
 export const outerFields = [
   ...outerPlots(-1),
+  ...strips([-94, -212, 246, 88], [4, 2, 3]),
+  ...strips([160, -218, 154, 76], [3, 5]),
+  ...strips([153, 144, 145, 66], [2, 3]),
+
   ...outerPlots(1),
   ...strips([34, -77, 77, 12], [3, 4]),
-  ...strips([318, -119, 130, 44], [4, 2, 3]),
-  ...strips([50, 79, 98, 53], [3, 2, 4]),
-  ...strips([308, 76, 108, 58], [4, 3]),
-  ...strips([447, 47, 94, 83], [3, 2]),
+  ...strips([318, -186, 168, 111], [4, 2, 3]),
+  ...strips([50, 79, 98, 123], [3, 2, 4]),
+  ...strips([308, 76, 118, 128], [4, 3]),
+  ...strips([447, 47, 156, 141], [3, 2]),
 ];
 export const paths = [
   ...forestLane(1),

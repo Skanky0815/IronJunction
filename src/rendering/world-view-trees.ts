@@ -26,11 +26,18 @@ import { woodlandFloorSites } from './terrain/map-terrain';
 export function planWoodland(ctx: WorldContext) {
   const bounds = cameraBounds(ctx.network);
   const area = vegetationArea(bounds);
-  return planVegetation(
+  const sites = planVegetation(
     ctx.props.current.state.seed,
     area,
     vegetationExclusions(ctx.network),
   );
+  for (const tree of scenePlan(ctx.network)?.forestBelts ?? [])
+    sites.push({
+      ...tree,
+      kind: 'forest',
+      bounds: vegetationFootprint('forest', tree.x, tree.y, tree.scale),
+    });
+  return sites;
 }
 
 export function* plantWoodland(ctx: WorldContext, sites: VegetationSite[]) {

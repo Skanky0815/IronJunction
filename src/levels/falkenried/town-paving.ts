@@ -1,3 +1,4 @@
+import { southRoads } from './south-town';
 import { PLAZA_OVAL, PIT } from './square';
 import type { TownPaving, TownRect } from '../scenery';
 import type { Bounds } from '../terrain';
@@ -43,7 +44,7 @@ export function districtPaving(
 ): TownPaving {
   const bakery = street.x + street.width / 2;
   return {
-    roads,
+    roads: [...roads, ...southRoads],
     junctions: [
       [470, 219, 202, 12],
       [p.left, p.top, p.right - p.left, p.bottom - p.top],

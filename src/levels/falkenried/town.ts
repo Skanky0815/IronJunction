@@ -1,3 +1,4 @@
+import { southBlocks } from './south-town';
 import type { Town } from '../scenery';
 const shops = {
   left: 'BUCHHANDLUNG',
@@ -69,7 +70,10 @@ export const TOWN_BLOCKS = [
   { x: 604, y: 237.7, count: 5, dx: 11.6, angle: Math.PI },
 ];
 export const urban: Town = {
-  blocks: URBAN_BLOCKS.map((b) => ({ ...b, lamps: blockLamps(b) })),
+  blocks: [...URBAN_BLOCKS, ...southBlocks].map((b) => ({
+    ...b,
+    lamps: blockLamps(b),
+  })),
   rows: TOWN_BLOCKS,
   infill: [237.4, 253.4].flatMap((y, row) =>
     Array.from({ length: 5 }, (_, i) => ({

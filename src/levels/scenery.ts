@@ -42,6 +42,7 @@ export type Farmland = {
   drives: [number[], number][];
 };
 export type Woods = {
+  treeSpacing?: number;
   track: string;
   seed: number;
   length: number;
@@ -134,6 +135,7 @@ export type Scenery = {
   farmland?: Farmland;
   woods?: Woods;
   forest?: boolean;
+  forestBelts?: (Point & { scale: number; pose: number })[];
   settlement?: Settlement;
   fields?: number[][];
   roads?: import('./roads').Roads;

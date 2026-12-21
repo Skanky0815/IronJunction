@@ -61,13 +61,20 @@ function gardener(ctx: WorldContext, seed: number) {
   return { plant, random };
 }
 
+function treeStep(random: number, spacing?: number) {
+  return spacing && spacing > 0
+    ? spacing * (0.66 + random * 0.68)
+    : 3.1 + random * 3.2;
+}
+
 function woodland(
   g: TrackGeometry,
   length: number,
   { plant, random }: ReturnType<typeof gardener>,
   side: number,
+  spacing?: number,
 ) {
-  for (let d = 5; d < length; d += 3.1 + random() * 3.2) {
+  for (let d = 5; d < length; d += treeStep(random(), spacing)) {
     const p = sample(g, d);
     const offset = (r: number) =>
       point(
@@ -118,7 +125,7 @@ export function drawWoods(ctx: WorldContext, data: Woods) {
   const group = gardener(ctx, data.seed);
   const g = ctx.network.edges[data.track].geometry;
   for (const side of [-1, 1])
-    woodland(g, Math.min(data.length, g.length), group, side);
+    woodland(g, Math.min(data.length, g.length), group, side, data.treeSpacing);
   for (const x of data.row) {
     group.plant(point(x, -34), false, 'full');
     group.plant(point(x + 2, -32), true);

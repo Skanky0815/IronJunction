@@ -38,7 +38,8 @@ it.each(stationKeys)(
     );
     if (id === 'falkenried') {
       const district = data.settlement!.urban!;
-      expect(urbanLamps(district)).toHaveLength(38);
+      expect(urbanLamps(district).filter((p) => p.y < 350)).toHaveLength(38);
+      expect(urbanLamps(district).filter((p) => p.y > 350)).toHaveLength(64);
       expect(
         townSettlementSites(district).filter((s) => s.sign === 'BUCHHANDLUNG'),
       ).toHaveLength(2);

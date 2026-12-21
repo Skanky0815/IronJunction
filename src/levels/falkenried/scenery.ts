@@ -1,3 +1,4 @@
+import { forestBelts } from './woodlots';
 import {
   ruralFields,
   ruralDrives,
@@ -7,6 +8,7 @@ import {
 import type { Roads } from '../roads';
 import { DEPOT_APRON, millSite } from './objects';
 import { findQuarrySite } from '../../simulation/quarry-site';
+import { southTrees, southFurniture } from './south-town';
 import { urban } from './town';
 import { districtPaving } from './town-paving';
 import type { Scenery, Frontage } from '../scenery';
@@ -190,6 +192,9 @@ const roads: Roads = (n) => {
 };
 export const scenery: Scenery = {
   views: {
+    suedstadt: { x: 615, y: 449, zoom: 3.6 },
+    markt: { x: 707, y: 465, zoom: 9 },
+    streckenwald: { x: -1490, y: 350, zoom: 5 },
     telegrafWest: { x: 392, y: 357, zoom: 36 },
     telegrafOst: { x: 1134, y: 357, zoom: 36 },
     westdorf: { x: -1094, y: 226, zoom: 8 },
@@ -202,6 +207,7 @@ export const scenery: Scenery = {
     bahnarbeiter: { x: 568, y: 210, zoom: 8 },
   },
   forest: true,
+  forestBelts,
   farmland: {
     fields: [],
     roads: [],
@@ -278,6 +284,8 @@ export const scenery: Scenery = {
     SETTLEMENT_AREA,
     SCHOOL_AREA,
     CHURCH_AREA,
+    { left: 420, top: 370, right: 840, bottom: 540 },
+    { left: 830, top: 374, right: 1160, bottom: 399 },
     ...YARDS,
   ],
   fields: FIELDS,
@@ -297,8 +305,8 @@ export const scenery: Scenery = {
     fronts,
     workers: WORKER_HOUSE_SITES,
     lamps: SETTLEMENT_LAMPS,
-    trees: SETTLEMENT_TREES,
-    furniture,
+    trees: [...SETTLEMENT_TREES, ...southTrees],
+    furniture: [...furniture, ...southFurniture],
     urban: {
       ...urban,
       paving: districtPaving(
@@ -308,7 +316,11 @@ export const scenery: Scenery = {
       ),
     },
     streets: districtStreets(),
-    plazas: [...SETTLEMENT_PLAZAS, SCHOOL_YARD],
+    plazas: [
+      ...SETTLEMENT_PLAZAS,
+      SCHOOL_YARD,
+      { left: 676, top: 463, right: 742, bottom: 515 },
+    ],
     yard: SETTLEMENT.yard,
     estateYard: SETTLEMENT.estateYard,
     toilet: { x: 541, y: SETTLEMENT_PLAZAS[1].bottom + SETTLEMENT.yard + 5 },
