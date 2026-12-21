@@ -1,3 +1,4 @@
+import { worksDrives, worksSites, worksTrees } from './works-yards';
 import { fringeDrives, fringeSites, fringeTrees } from './town-fringes';
 import { westDrives, westSites, westTrees } from './west-depot';
 import { forestBelts } from './woodlots';
@@ -194,6 +195,11 @@ const roads: Roads = (n) => {
 };
 export const scenery: Scenery = {
   views: {
+    trockenlager: { x: 1555, y: 146, zoom: 14 },
+    saegewerk: { x: 1560, y: 181, zoom: 6 },
+    schotterwerk: { x: 1700, y: 526, zoom: 6 },
+    holzplatz: { x: 1558, y: 207, zoom: 12 },
+    materialhof: { x: 1700, y: 501, zoom: 12 },
     obsthof: { x: 467, y: 168, zoom: 8 },
     ostkopf: { x: 1136, y: 370, zoom: 23 },
     nordrand: { x: 542, y: 107, zoom: 4 },
@@ -225,6 +231,7 @@ export const scenery: Scenery = {
     fields: [],
     roads: [],
     drives: [
+      ...worksDrives,
       ...fringeDrives,
       ...westDrives,
       ...ruralDrives,
@@ -236,7 +243,8 @@ export const scenery: Scenery = {
       [[414, 218, 418, 218, 418, 220, 414, 220], 0.012],
     ],
   },
-  layout: () => [
+  layout: (network) => [
+    ...worksSites(network),
     ...fringeSites,
     ...westSites,
     ...ruralSites(),
@@ -296,6 +304,8 @@ export const scenery: Scenery = {
   clearings: [
     ...FIELD_AREAS,
     ...ruralClearings,
+    { left: 1485, top: 203, right: 1645, bottom: 233 },
+    { left: 1685, top: 176, right: 1720, bottom: 200 },
     { left: 441, top: 172, right: 486, bottom: 208 },
     { left: 545, top: 599, right: 583, bottom: 631 },
     { left: 420, top: 39, right: 684, bottom: 175 },
@@ -332,7 +342,13 @@ export const scenery: Scenery = {
     fronts,
     workers: WORKER_HOUSE_SITES,
     lamps: SETTLEMENT_LAMPS,
-    trees: [...SETTLEMENT_TREES, ...southTrees, ...westTrees, ...fringeTrees],
+    trees: [
+      ...SETTLEMENT_TREES,
+      ...southTrees,
+      ...westTrees,
+      ...fringeTrees,
+      ...worksTrees,
+    ],
     furniture: [...furniture, ...southFurniture],
     urban: {
       ...urban,
