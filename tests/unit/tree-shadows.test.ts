@@ -5,8 +5,8 @@ import {
   FOREST_TREE_COUNT,
   FOREST_UNDERSTORY_COUNT,
 } from '../../src/rendering/tree-study-forest';
-import { createWorld } from '../../src/simulation/world';
-import { cameraBounds } from '../../src/rendering/camera-bounds';
+import { denseForest } from '../helpers/dense-forest';
+
 import { centerOn } from '../../src/rendering/camera-transform';
 import { daylightAt } from '../../src/rendering/daylight';
 import { HEIGHT_SLANT } from '../../src/rendering/modular/assembly';
@@ -30,13 +30,9 @@ import {
   sunCardPoint,
   treeBox,
 } from '../../src/rendering/three/tree-cards';
-import { vegetationExclusions } from '../../src/rendering/vegetation-exclusions';
+
 import { expandForests } from '../../src/rendering/vegetation-forest';
-import {
-  planVegetation,
-  vegetationArea,
-  vegetationFootprint,
-} from '../../src/rendering/vegetation-layout';
+import { vegetationFootprint } from '../../src/rendering/vegetation-layout';
 import type { VegetationSite } from '../../src/rendering/vegetation-layout';
 import {
   CARD_ALPHA,
@@ -80,12 +76,7 @@ const fitAt = (x: number, y: number, hour = 12, scale = 12) =>
     1,
   ]);
 
-const network = createWorld().network;
-const planned = planVegetation(
-  7,
-  vegetationArea(cameraBounds(network)),
-  vegetationExclusions(network),
-);
+const planned = denseForest(7);
 const settlement: VegetationSite[] = SETTLEMENT_TREES.map((tree) => ({
   ...tree,
   bounds: vegetationFootprint(tree.kind, tree.x, tree.y, tree.scale),

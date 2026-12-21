@@ -16,13 +16,17 @@ import { placeAssembly } from '../../src/rendering/modular/assembly';
 import type { PlacedPart } from '../../src/rendering/modular/assembly';
 import { placedWorkerHouseParts } from '../../src/rendering/worker-house-model';
 import { WORKER_HOUSE_SITES } from '../../src/levels/falkenried/worker-sites';
+import { scenery } from '../../src/levels/falkenried/scenery';
+import { denseForest } from '../helpers/dense-forest';
+import { townSettlementHouse } from '../../src/rendering/town-house-settlement';
 import {
   SETTLEMENT_FURNITURE,
   SETTLEMENT_HOUSES,
+  settlement as district,
   SETTLEMENT_TREES,
 } from '../helpers/falkenried-settlement';
 import { cameraBounds } from '../../src/rendering/camera-bounds';
-import { CANOPY } from '../../src/rendering/three/tree-cards';
+import { CANOPY, CANOPY_CELL } from '../../src/rendering/three/tree-cards';
 import { vegetationExclusions } from '../../src/rendering/vegetation-exclusions';
 import { expandForests } from '../../src/rendering/vegetation-forest';
 import {
@@ -87,7 +91,9 @@ const vertices = (parts: PlacedPart[]) =>
 function settlement() {
   const variants = [
     ...WORKER_HOUSE_SITES,
-    ...SETTLEMENT_HOUSES,
+    ...SETTLEMENT_HOUSES.filter(
+      (site) => !district.urban || !townSettlementHouse(site, district.urban),
+    ),
     ...SETTLEMENT_FURNITURE,
   ].map((site) => site.variant);
   const cache = new Map<string, number>();
@@ -306,12 +312,40 @@ describe('Kachelbudget der kartenweiten Modelle', () => {
 const SHADOW_TREE_BUDGET = { trees: 310, templates: 36, canopy: 8000 };
 
 describe('Schattenbudget der Bäume', () => {
-  it('lässt nur Einzelbäume werfen und den Wald als Kronendach', () => {
+  it('hält die gesamte Falkenrieder Vegetation inklusive Hecken und Waldstreifen im Schattenbudget', () => {
     const planned = planVegetation(
-        world.seed,
-        vegetationArea(cameraBounds(world.network)),
-        vegetationExclusions(world.network),
-      ),
+      world.seed,
+      vegetationArea(cameraBounds(world.network)),
+      vegetationExclusions(world.network),
+    );
+    const { single, woodland } = splitShadowTrees(expandForests(planned));
+    const canopy =
+      canopySites(planned).length / CANOPY_STRIDE +
+      (scenery.forestBelts?.length ?? 0);
+    const trees = [...single, ...district.trees];
+    const layers = CANOPY.levels.length;
+    const cells = new Map<string, number>();
+    for (const { x, y } of trees) {
+      const cell = [
+        Math.floor(x / CANOPY_CELL),
+        Math.floor(y / CANOPY_CELL),
+      ].join(',');
+      cells.set(cell, (cells.get(cell) ?? 0) + 1);
+    }
+    expect(Math.max(...cells.values())).toBeLessThanOrEqual(
+      SHADOW_TREE_BUDGET.trees,
+    );
+    expect(woodland.length).toBeGreaterThan(0);
+    expect(canopy).toBeLessThanOrEqual(SHADOW_TREE_BUDGET.canopy);
+    expect(
+      new Set(trees.map((t) => t.kind + ':' + (t.pose % 4))).size,
+    ).toBeLessThanOrEqual(SHADOW_TREE_BUDGET.templates);
+    expect(trees.length + layers * canopy).toBeLessThanOrEqual(
+      SHADOW_TREE_BUDGET.trees + layers * SHADOW_TREE_BUDGET.canopy,
+    );
+  });
+  it('lässt nur Einzelbäume werfen und den Wald als Kronendach', () => {
+    const planned = denseForest(world.seed),
       { single, woodland } = splitShadowTrees(expandForests(planned)),
       templates = new Set(
         single.map((tree) => `${tree.kind}:${tree.pose % 4}`),
