@@ -8,7 +8,7 @@ import {
 import type { Roads } from '../roads';
 import { DEPOT_APRON, millSite } from './objects';
 import { findQuarrySite } from '../../simulation/quarry-site';
-import { southTrees, southFurniture } from './south-town';
+import { southTrees, southFurniture, market, parkPaths } from './south-town';
 import { urban } from './town';
 import { districtPaving } from './town-paving';
 import type { Scenery, Frontage } from '../scenery';
@@ -193,7 +193,9 @@ const roads: Roads = (n) => {
 export const scenery: Scenery = {
   views: {
     suedstadt: { x: 615, y: 449, zoom: 3.6 },
-    markt: { x: 707, y: 465, zoom: 9 },
+    markt: { x: 706, y: 487, zoom: 15 },
+    park: { x: 551, y: 488, zoom: 14 },
+    hinterhoefe: { x: 525, y: 423, zoom: 8 },
     streckenwald: { x: -1490, y: 350, zoom: 5 },
     telegrafWest: { x: 392, y: 357, zoom: 36 },
     telegrafOst: { x: 1134, y: 357, zoom: 36 },
@@ -213,6 +215,7 @@ export const scenery: Scenery = {
     roads: [],
     drives: [
       ...ruralDrives,
+      ...parkPaths,
       [[181, 255, 187, 255, 186, 270, 182, 270], 0.016],
       [[181, 257, 230, 251, 230, 254, 181, 260], 0.013],
       [[228, 253, 231, 253, 236, 286, 233, 286], 0.012],
@@ -222,6 +225,7 @@ export const scenery: Scenery = {
   },
   layout: () => [
     ...ruralSites(),
+    ...market,
     { kind: 'farms', farms: [[184, 257]] },
     {
       kind: 'pastures',
