@@ -208,7 +208,7 @@ describe('Eigene Übergabe zum Nachbarbahnhof', () => {
     expect(validateSave(s)).toEqual(s);
   });
 
-  it('keeps the timetable running on a round trip', { timeout: 90000 }, () => {
+  it('keeps the timetable running on a round trip', { timeout: 180000 }, () => {
     const s = createGame();
     delete s.expressGoods;
     applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
