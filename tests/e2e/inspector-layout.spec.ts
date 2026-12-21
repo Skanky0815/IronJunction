@@ -7,7 +7,7 @@ async function gaps(page: Page) {
   return page.locator('.vehicle-details').evaluate((root) => {
     const nodes = [
       root.querySelector('.journey-target'),
-      root.querySelector('button.primary.full'),
+      root.querySelector('.journey-target + button.primary.full'),
       root.querySelector('.shunting-panel'),
       root.querySelector('.stop-button'),
     ];
