@@ -1,6 +1,15 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { closeOptions, openOptions, ready } from './helpers';
+import { createWorld } from '../../src/simulation/world';
+import { cameraBounds } from '../../src/rendering/camera-bounds';
+import { vegetationExclusions } from '../../src/rendering/vegetation-exclusions';
+import {
+  vegetationArea,
+  planVegetation,
+} from '../../src/rendering/vegetation-layout';
+import { castsOwnShadow } from '../../src/rendering/vegetation-shadows';
+import { scenePlan } from '../../src/rendering/scene-mode';
 import { BAKE_ELEVATIONS } from '../../src/rendering/vegetation-orientation';
 
 type Stats = {
@@ -250,11 +259,38 @@ test('casts tree and canopy shadows in the full scene and keeps them', async ({
   expect(still.treeCards).toBeGreaterThan(10);
   expect(still.treeGroups).toBeGreaterThan(0);
   expect(still.treeGroups).toBeLessThanOrEqual(36 * BAKE_ELEVATIONS.length);
-  expect(still.canopies).toBeGreaterThan(100);
-  await expect(map(page)).toHaveAttribute(
-    'data-shadow-tree-count',
-    /^[1-9]\d\d$/,
+  const { network, seed } = createWorld();
+  const sites = planVegetation(
+    seed,
+    vegetationArea(cameraBounds(network)),
+    vegetationExclusions(network),
   );
+  const planted = scenePlan(network)?.settlement?.trees.length ?? 0;
+  const expected = sites.filter(castsOwnShadow).length + planted;
+  const counts = await map(page).evaluate(({ dataset }) => ({
+    models: Number(dataset.modelTreeCount),
+    cards: Number(dataset.shadowTreeCount),
+    forest: Number(dataset.forestModelCount),
+  }));
+  expect(counts.models + counts.cards).toBe(expected);
+  expect(still.treeCards).toBeLessThanOrEqual(
+    counts.cards * BAKE_ELEVATIONS.length,
+  );
+  expect(still.canopies).toBeGreaterThan(0);
+  expect(still.canopies).toBeLessThan(counts.forest);
+});
+
+test('casts dense canopy shadows near the Falkenried sawmill', async ({
+  page,
+}) => {
+  test.slow();
+  await open(
+    page,
+    'station=falkenried&ansicht=saegewerk&uhrzeit=10&schatten=an',
+    true,
+  );
+  const still = await settled(page, 100000);
+  expect(still.canopies).toBeGreaterThan(100);
 });
 
 test('casts no shadows after sunset', async ({ page }) => {
