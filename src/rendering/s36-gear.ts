@@ -1,6 +1,10 @@
+import {
+  BAVARIAN_LOCO_PAINT as colors,
+  paintedBavarianShapes,
+} from './bavarian-loco-paint';
 import { smokeboxSaddle, insideCylinder } from './s36-front';
 import { S36, type S36Unit } from '../shared/s36-geometry';
-import { s36Enamel, type S36Paint } from './s36-paint';
+import type { S36Paint } from './s36-paint';
 import {
   point as p,
   transform,
@@ -17,15 +21,15 @@ import {
 } from './t11-kinematics';
 import { t11CrossheadShoe } from './t11-crosshead';
 import { T11 } from './t11-spec';
-import { LOCO_PAINT } from './loco-paint';
+
 import {
   COUPLING_PIVOT_INSET,
   screwCouplingPart,
 } from './screw-coupling-model';
 
-export const { black } = LOCO_PAINT;
-export const gold = 0xd4a752,
-  steel = 0x928e81,
+export const { black } = colors;
+export const gold = colors.gold,
+  steel = colors.steel,
   sides = [-1, 1],
   half = S36.half;
 export const drive = {
@@ -55,11 +59,7 @@ export function part(id: string, shapes: Part['shapes'], origin = p()): Part {
     id: 's36:' + id,
     parent: 's36',
     origin,
-    shapes: shapes.map((q) =>
-      !q.material && s36Enamel.has(q.color)
-        ? { ...q, material: 'locomotivePaint' }
-        : q,
-    ),
+    shapes: paintedBavarianShapes(shapes),
   };
 }
 export function line(points: Vec3[], color: number, r = 0.014) {

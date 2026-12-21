@@ -1,3 +1,4 @@
+import { BAVARIAN_LOCO_PAINT as colors } from './bavarian-loco-paint';
 import { S36, s36Offset, type S36Unit } from '../shared/s36-geometry';
 import { s36Lamp, s36Anchors } from './s36-anchors';
 import { servicePose, sandLid, waterLid, type S36Motion } from './s36-service';
@@ -32,8 +33,8 @@ function coal(fill: number) {
         a = at(i, j),
         b = at(i + 1, j + 1);
       return [
-        surface([a, at(i + 1, j), b], 0x212324, 'coal'),
-        surface([a, b, at(i, j + 1)], 0x292a2b, 'coal'),
+        surface([a, at(i + 1, j), b], colors.coal, 'coal'),
+        surface([a, b, at(i, j + 1)], colors.coalLight, 'coal'),
       ];
     }),
   ).flat(2);
@@ -86,7 +87,7 @@ function lamp(s: number, k: number, green: number) {
       box(-0.09, -0.105, -0.3, 0.18, 0.21, 0.23, black),
       tube(p(-0.116), p(0.116), 0.164, green),
       tube(p(s * 0.115), p(s * 0.131), 0.144, gold),
-      tube(p(s * 0.13), p(s * 0.14), 0.121, 0xdedbc8),
+      tube(p(s * 0.13), p(s * 0.14), 0.121, colors.lamp),
       tube(p(0, 0, 0.139), p(0, 0, 0.265), 0.057, gold),
       ...line(
         [
@@ -167,7 +168,7 @@ export function signs(
       labels.add(
         {
           text,
-          fill: 0xefcc80,
+          fill: colors.lettering,
           anchor: [0.5, 0.5],
           slots: text === '3673' ? 4 : undefined,
         },

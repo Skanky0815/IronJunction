@@ -1,9 +1,10 @@
-import { LOCO_PAINT } from './loco-paint';
+import { BAVARIAN_LOCO_PAINT as colors } from './bavarian-loco-paint';
+
 import { point as p } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
-const iron = 0x343638,
-  rim = 0x555754,
-  steel = 0x928e81;
+const iron = colors.iron,
+  rim = colors.rim,
+  steel = colors.steel;
 const shoulder = [
   [0.76, 1.34],
   [1.5, 1.72],
@@ -49,7 +50,7 @@ export function insideCylinder(s: number) {
   ];
 }
 function frontHandrail(s: number) {
-  const { black } = LOCO_PAINT;
+  const { black } = colors;
   const at = (u: number) =>
     p(9.1 - 0.34 * u, s * (1.33 - 0.37 * u), 1.34 + 1.61 * u);
   const bend = [
@@ -74,7 +75,7 @@ function frontHandrail(s: number) {
   ];
 }
 export function frontBraces(s: number) {
-  const { black } = LOCO_PAINT;
+  const { black } = colors;
   const y = s * 0.53;
   return [
     box(9.59, y - 0.06, 1.343, 0.22, 0.12, 0.038, black),

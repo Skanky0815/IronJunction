@@ -1,3 +1,4 @@
+import { BAVARIAN_LOCO_PAINT as colors } from './bavarian-loco-paint';
 import { frontBraces } from './s36-front';
 import type { S36Paint } from './s36-paint';
 import { point as p, type Vec3 } from './modular/assembly';
@@ -199,20 +200,21 @@ function wall(s: number, paint: S36Paint) {
       ],
       s > 0 ? 'yMin' : 'yMax',
     ),
-    { ...box(-1.435, y - 0.018, 3, 0.846, 0.036, 0.64, 0x829c9e), alpha: 0.31 },
+    {
+      ...box(-1.435, y - 0.018, 3, 0.846, 0.036, 0.64, colors.glass),
+      alpha: 0.31,
+    },
     ...(paint.lined ? cabTrim(s) : []),
     tube(p(-2.29, y, 1.66), p(-2.29, y, 3.85), 0.033, black),
-    surface(
-      [
-        p(-1.54, y, 3.87),
-        p(-0.52, y, 3.87),
-        p(-0.52, y, 3.9),
-        p(-1.54, y, 3.9),
-      ],
-      green,
-    ),
+    cabStrip(y, green),
     ...windshield(s, green),
   ]);
+}
+function cabStrip(y: number, green: number) {
+  return surface(
+    [p(-1.54, y, 3.87), p(-0.52, y, 3.87), p(-0.52, y, 3.9), p(-1.54, y, 3.9)],
+    green,
+  );
 }
 function windshield(s: number, green: number) {
   const at = (k: number, h: number) =>
@@ -341,7 +343,7 @@ function frontWindow(
         face([a.high, b.high, at(b.k, 3.87), at(a.k, 3.87)], green),
       ];
     }),
-    { ...face(rim, 0x829c9e), alpha: 0.41 },
+    { ...face(rim, colors.glass), alpha: 0.41 },
     ...line([...rim, rim[0]], black, 0.028),
   ];
 }
