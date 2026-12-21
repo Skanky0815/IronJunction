@@ -26,7 +26,7 @@ export function Hero() {
         />
         <h1 id="landing-title">
           <BrandPlaque />
-          <span>Eisenbahnbetrieb in Preußen um 1920</span>
+          <span>Eisenbahnbetrieb in Deutschland um 1920</span>
         </h1>
         <div className="landing-hero-actions">
           <PlayLink />

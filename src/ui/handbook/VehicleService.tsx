@@ -110,10 +110,12 @@ function Maintenance() {
     <>
       <h3>Reparatur und fällige Wartung</h3>
       <p>
-        Der mit „Zufahrt“ markierte Stand verbindet die Bühne mit dem Bw-Gleis.
-        Fahre die Lok einzeln und vollständig auf die Bühne. Löse die Fahrstraße
-        auf, klicke auf den Rand der Drehscheibe und wähle den gewünschten
-        Stand. Warte vor der Weiterfahrt auf die Verriegelung.
+        „Zufahrt“ verbindet die Bühne mit dem Behandlungsgleis. In Westhafen
+        führt die Umfahrung direkt zu Stand 2. Wähle Gleis 6 für die
+        Schlackegrube und den Rauchkammerplatz im Freien. Fahre die Lok einzeln
+        und vollständig auf die Bühne. Löse die Fahrstraße auf, klicke auf den
+        Rand der Drehscheibe und wähle den gewünschten Stand. Warte vor der
+        Weiterfahrt auf die Verriegelung.
       </p>
       <p>
         Reparatur und Wartung gibt es nur im Lokschuppen. Die Lok muss

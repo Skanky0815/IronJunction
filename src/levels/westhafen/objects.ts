@@ -1,4 +1,4 @@
-import { hall, terminal } from './structures';
+import { eastBridge, hall, terminal } from './structures';
 import { forecourt } from './square';
 import type { LevelObject, StructureInput, Origin } from '../objects';
 import { HALL_AXIS } from './layout';
@@ -32,17 +32,41 @@ export const objects: LevelObject[] = [
   {
     kind: 'roundhouse',
     apron: [
-      [-68, -32],
-      [8, -32],
-      [204, -6],
-      [204, 23],
-      [-68, 32],
+      [-69, -10],
+      [-66, -23],
+      [-60, -31],
+      [-49, -32],
+      [-22, -19],
+      [-6, -15],
+      [85, -15],
+      [130, -12],
+      [174, -7],
+      [202, -5],
+      [202, 5],
+      [162, 8],
+      [100, 15],
+      [68, 17],
+      [8, 17],
+      [-12, 17],
+      [-29, 26],
+      [-54, 52],
+      [-61, 54],
+      [-67, 47],
+      [-62, 37],
+      [-65, 24],
+      [-69, 10],
     ].map(([x, y]) => ({ x, y })),
   },
   building('washing', -36, 0, 6, 0, { node: 'r2e' }),
   building('washHouse', 5.25, 0, 6, Math.PI / 2, { node: 'r2e' }),
   building('concourse', -7, 20.5, 6),
-  building({ variant: 'throughHall', design: hall }, 107.4, HALL_AXIS, 6),
+  building(
+    { variant: 'throughHall', design: hall },
+    hall.length / 2 - 12.6,
+    HALL_AXIS,
+    6,
+  ),
+  building({ variant: 'footbridge', design: eastBridge }, 222, 0, 6, Math.PI),
   building({ variant: 'stairs', design: hall }, 0, HALL_AXIS, 6),
   building({ variant: 'hall', design: terminal }, hallPoint.x, hallPoint.y, 6),
   building('post', -38, 28, 6.055, Math.PI),

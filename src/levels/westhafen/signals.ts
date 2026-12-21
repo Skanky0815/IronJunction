@@ -2,7 +2,7 @@ import { bufferStop } from '../../simulation/track-markers';
 import { nearest } from '../../simulation/geometry';
 import { PLATFORM_P1, X } from './layout';
 import { NODES } from './tracks';
-import { afterStart, at, back, build } from '../signal-kit';
+import { afterStart, beforeEnd, at, back, build } from '../signal-kit';
 import { freightMarkers, freightSignals } from './freight-signals';
 import type {
   Network,
@@ -24,7 +24,7 @@ function crossingStart(n: Network, edgeId: string) {
 function lineSignals(): Signal[] {
   return (
     [
-      ['A', 'West', 'p2w', 'Aw'],
+      ['A', 'Großstadt', 'p2w', 'Aw'],
       ['B', 'Rosenburg', 'p1e', 'Ao'],
       ['C', 'Falkenried', 'p5e', 'Ao'],
     ] as const
@@ -146,12 +146,12 @@ const BUFFERED = [
   'p4k',
   'b1',
   'coal',
-  'coal2',
   'stall1',
   'stall2',
   'stall3',
   'stall4',
   'stall5',
+  'stall6',
   'k1',
   'k2',
   'k3',
@@ -163,7 +163,12 @@ const BUFFERED = [
   'ha',
 ];
 
-export function westhafenMarkers(n: Network): StopMarker[] {
+function p4East(n: Network) {
+  const end = X.platformEast - 5 - NODES.wp4.x;
+  return at('p4', Math.min(end, beforeEnd(n, 'p4').distance), 1);
+}
+
+function platformBoards(n: Network): StopMarker[] {
   const west = X.platformWest;
   return [
     board(
@@ -182,12 +187,39 @@ export function westhafenMarkers(n: Network): StopMarker[] {
     ),
     board('H-P3', 'Halttafel Gleis P3', afterStart(n, 'p3')),
     board('H-P4', 'Halttafel Gleis P4', afterStart(n, 'p4')),
+    board('H-P1-E', 'Halttafel P1 Ost', at('p1', west + 180 - NODES.x1b.x, 1)),
+    board(
+      'H-P2-W',
+      'Halttafel P2 West',
+      at('p2', west + 10 - NODES.postFork.x, -1),
+    ),
+    board('H-P3-E', 'Halttafel P3 Ost', beforeEnd(n, 'p3')),
+    board('H-P4-E', 'Halttafel P4 Ost', p4East(n)),
+  ];
+}
+export function westhafenMarkers(n: Network): StopMarker[] {
+  return [
+    ...platformBoards(n),
     shuntLimit(
       'Ra-P3',
       'Rangierhalttafel vor Kreuzung P2',
       at('p3o', crossingStart(n, 'p3o') - 3, 1),
     ),
+    shuntLimit(
+      'Ra-Post',
+      'Rangierhalttafel Bahnpost West',
+      afterStart(n, 'p2wk'),
+    ),
+    shuntLimit('Ra-P1w', 'Rangierhalttafel Westkopf P1', afterStart(n, 'p1wk')),
     shuntLimit('Ra-P4', 'Rangierhalttafel Ausfahrt P4', at('p4curve', 48, 1)),
+    {
+      ...board(
+        'H-Bw6',
+        'Rauchkammerplatz Gleis 6',
+        at('stall6', n.edges.stall6.geometry.length - 2, 1),
+      ),
+      platform: false,
+    },
     ...exitMarkers(n),
     ...BUFFERED.map((id) => bufferStop(n, id, `Prellbock ${n.edges[id].name}`)),
     ...freightMarkers(n),

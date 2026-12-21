@@ -49,11 +49,4 @@ export const westhafenLoading: LoadingPlan = {
     hint: stones,
   },
   coal: depot,
-  coal2: {
-    ...depot,
-    plate: null,
-    marker: 'none',
-    main: 'coal',
-    name: '{name} · Gleis 2',
-  },
 };

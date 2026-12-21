@@ -30,7 +30,7 @@ function underpassEnd(n: Network, edgeId: string) {
   return Math.max(0, ...distances) + UNDER_CLEAR;
 }
 
-function levelRun(n: Network, id: 'ga' | 'gu' | 'gx' | 'gw') {
+function levelRun(n: Network, id: 'ga' | 'gx' | 'gw' | 'p5link' | 'p5') {
   const edge = n.edges[id];
   const sw = n.switches.find(
     (s) => s.nodeId === (id === 'gw' ? edge.from : edge.to),
@@ -42,10 +42,7 @@ function levelRun(n: Network, id: 'ga' | 'gu' | 'gx' | 'gw') {
 
 function rampProfiles(n: Network): Record<string, [number, number][]> {
   const length = (id: string) => n.edges[id].geometry.length;
-  const climb = (id: 'gx' | 'gu'): [number, number][] => [
-    [underpassEnd(n, id), 0],
-    [length(id) - levelRun(n, id), HIGH],
-  ];
+
   return {
     gw: [
       [levelRun(n, 'gw'), HIGH],
@@ -55,8 +52,31 @@ function rampProfiles(n: Network): Record<string, [number, number][]> {
       [X.eastDive - X.eastFork, 0],
       [length('ga') - levelRun(n, 'ga'), HIGH],
     ],
-    gx: climb('gx'),
-    gu: climb('gu'),
+    gx: [
+      [underpassEnd(n, 'gx'), 0],
+      [length('gx') - levelRun(n, 'gx'), HIGH],
+    ],
+    ...branchProfiles(n),
+  };
+}
+
+function branchProfiles(n: Network): Record<string, [number, number][]> {
+  const length = (id: string) => n.edges[id].geometry.length;
+  return {
+    p5: [
+      [95, HIGH],
+      [Math.min(290, length('p5') - levelRun(n, 'p5')), 0],
+    ],
+    gu: [[0, 0]],
+    p5m: [[0, 0]],
+    p5link: [
+      [TURNOUT_CLEAR, 0],
+      [length('p5link') - levelRun(n, 'p5link'), HIGH],
+    ],
+    p5e: [
+      [TURNOUT_CLEAR, 0],
+      [TURNOUT_CLEAR + 210, HIGH],
+    ],
   };
 }
 

@@ -10,7 +10,6 @@ import { eastEdge, outerEdge } from './shore';
 import { portRoad } from './port-road';
 import {
   WEST_TRUSS,
-  BRANCH_TRUSS,
   EAST_ARCH,
   northQuayPoint,
   WESTHAFEN_ACCESS,
@@ -193,7 +192,6 @@ function layout(network: Network) {
   drawBanks(plan);
   plan.model({ variant: 'steelArch', design: arch }, EAST_ARCH);
   plan.model({ variant: 'steelTruss', design: truss }, WEST_TRUSS);
-  plan.model({ variant: 'steelTruss', design: truss }, BRANCH_TRUSS);
   plan.items.push({
     kind: 'townHouses',
     housing: { frontages: { rows: stationRows, shops } },

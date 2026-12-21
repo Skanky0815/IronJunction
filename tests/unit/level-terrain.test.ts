@@ -36,7 +36,7 @@ it('legt Ufer, Durchlässe und Hafenbecken aus den Westhafen-Daten an', () => {
   const n = startStation('westhafen', false).network;
   const { terrace, basin } = levelData('westhafen').map.terrain;
   expect(stationTerrace(n)?.height).toBe(6);
-  expect(terrace!.openings).toHaveLength(4);
+  expect(terrace!.openings).toHaveLength(3);
   for (const p of terrace!.openings)
     expect(openingAt(terrace!, p, 0)).toBe(true);
   expect(openingAt(terrace!, { x: 0, y: 500 }, 1)).toBe(false);

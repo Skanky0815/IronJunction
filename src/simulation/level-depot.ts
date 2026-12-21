@@ -22,7 +22,7 @@ export function tablePlan(n: Network) {
 
 export function shedStands(n: Network) {
   const plan = depot(n);
-  return plan?.table?.bays ?? plan?.stands ?? [];
+  return plan?.table?.bays.filter((bay) => !bay.outdoor) ?? plan?.stands ?? [];
 }
 export function shedTracks(network: Network) {
   return shedStands(network).map((s) => s.track);

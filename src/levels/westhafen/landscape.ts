@@ -18,7 +18,7 @@ import {
   stationHomes,
 } from './neighbourhood';
 import { cottages as lineCottages, species } from './line-scenery';
-import { YARD_DEPTH } from './layout';
+import { X, YARD_DEPTH } from './layout';
 import { stationGreen } from './station-green';
 type At = (x: number, y: number) => Point;
 function drawOuterSlopes(
@@ -253,9 +253,13 @@ function trackside(
       divide: 0,
       wires: [
         { from: belt.west, to: -785, y: -6 },
-        { from: 1485, to: belt.east, y: -6 },
+        { from: X.northBend, to: belt.east, y: -6 },
       ],
     },
   });
+  plan.items.push(
+    { kind: 'farms', farms: belt.farms },
+    { kind: 'pastures', paddocks: belt.paddocks, stacks: belt.stacks },
+  );
   lineBuildings(plan);
 }

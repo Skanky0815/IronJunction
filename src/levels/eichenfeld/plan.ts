@@ -59,6 +59,7 @@ export const layout = stationPlan(links, {
     ['W5', 'f', 'gn', ['ga', 'lead']],
     ['W6', 's', 'lead', ['G6', 'L']],
   ],
+  shuntExits: [['SpL', 'L', 235, 1, 'Ef', 'gn', 180]],
   signals: [
     ['A', 'mw', 1130, 1, 'Ef'],
     ['B', 'me', 120, -1, 'Ef'],

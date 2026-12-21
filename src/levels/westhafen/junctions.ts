@@ -1,4 +1,3 @@
-import { CLEANING_NODES } from './cleaning';
 import { line } from '../../simulation/geometry';
 import {
   TURNOUT_ANGLE,
@@ -91,23 +90,41 @@ function approach(
 }
 
 const forkEast = p(X.eastFork, Y.g1);
-const entryEast = chain(pose(X.eastFork, Y.g5), [
-  run(X.eastDive - X.eastFork),
-  to(Y.north, UNDERPASS_ANGLE, diveRadius),
-  ...approach(Y.north, Y.p1, 750),
+const branchDescent = p(X.branchDescent, Y.p2);
+const dive = trace(pose(X.eastFork, Y.g5), [
+  ['line', X.eastDive - X.eastFork],
+  ['arc', -UNDERPASS_ANGLE, diveRadius],
+  ['line', 18],
 ]);
-const exitEast = chain(
-  pose(X.eastFork, Y.g1),
-  approach(Y.g1, Y.branch, 1050, 1190),
+const branchMerge = dive.end.point;
+const shoulder = p(830, 28);
+const approachBranch: Cubic[] = [
+  [
+    branchDescent,
+    p(branchDescent.x + 46, Y.p2),
+    p(shoulder.x - 70, shoulder.y - 6.3),
+    shoulder,
+  ],
+  [
+    shoulder,
+    p(shoulder.x + 70, shoulder.y + 6.3),
+    p(branchMerge.x - 85, branchMerge.y + 85 * Math.tan(UNDERPASS_ANGLE)),
+    branchMerge,
+  ],
+];
+const subway = trace(dive.end, [
+  ['line', (branchMerge.y - Y.p1 + 1) / Math.sin(UNDERPASS_ANGLE)],
+]);
+const branchToe = subway.end.point;
+const rightTurn = trace(subway.end, [
+  ['arc', TURNOUT_ANGLE, TURNOUT_RADIUS],
+  ['arc', UNDERPASS_ANGLE - TURNOUT_ANGLE, 670],
+]);
+const entryEast = chain(
+  rightTurn.end,
+  approach(rightTurn.end.point.y, Y.p1, 750),
 );
-const branchLink = sCurve(p(X.eastMerge, Y.p2), false, Y.branch - Y.p2);
-const branchToe = curveEnd(branchLink);
-const branchStart = CLEANING_NODES.cleaningToe;
-const approachBranch = chain(pose(branchStart.x, Y.p3), [
-  run(660 - branchStart.x),
-  to(Y.branch, 0.07, 900),
-  (a) => [['line', exitEast.end.x - a.point.x]],
-]);
+const exitEast = chain(pose(X.eastFork, Y.g1), approach(Y.g1, Y.p2, 1600));
 const w3 = curveEnd(w12);
 const x4a = p(entryEast.end.x + X.crossoverGap, Y.p2);
 const x4 = sCurve(x4a, true, Y.p1 - Y.p2);
@@ -115,13 +132,17 @@ const x4b = curveEnd(x4);
 const westEnd = exitWest.end.x - X.lineLength;
 const eastEnd = x4b.x + X.lineLength;
 
-const branchEast = chain(pose(branchToe.x, Y.branch), [
-  run(48),
-  to(Y.falkenried, 0.265, 600),
-  (a) => [['line', eastEnd - a.point.x]],
+export const NORTH_RADIUS = 1100;
+const straightRun = 40;
+const exitRadius =
+  (branchToe.y - Y.branch - straightRun * Math.sin(UNDERPASS_ANGLE)) /
+  (1 - Math.cos(UNDERPASS_ANGLE));
+const branchEast = chain(subway.end, [
+  run(straightRun),
+  () => [['arc', UNDERPASS_ANGLE, exitRadius]],
+  (a) => [['line', X.northBend - a.point.x]],
+  () => [['arc', -Math.PI / 2, NORTH_RADIUS]],
 ]);
-export const BRANCH_CROSSING_X =
-  EAST_CROSSING_X - (Y.branch - (Y.p1 + Y.p2) / 2) / Math.tan(UNDERPASS_ANGLE);
 export const JUNCTION_NODES: Record<string, Point> = {
   p1w: p(westEnd, Y.p1),
   p2w: p(westEnd, Y.p2),
@@ -140,7 +161,8 @@ export const JUNCTION_NODES: Record<string, Point> = {
   x4a,
   x4b,
   w3,
-  branchMerge: exitEast.end,
+  branchDescent,
+  branchMerge,
   branchToe,
   p5e: branchEast.end,
   p1e: p(eastEnd, Y.p1),
@@ -197,32 +219,44 @@ const westEdges = (): EdgePlan[] => [
 const eastEdges = (): EdgePlan[] => [
   edge('p1o2', 'Ostkopf · Gleis P1 Ost', 'w2', 'ju', 60),
   edge('p1o3', 'Ostkopf · Gleis P1 Güterabzweig', 'ju', 'x4b', 60),
-  edge('p2o2', 'Ostkopf · Gleis P2 Ost', 'w3', 'je', 60),
+  edge('p2o2', 'Ostkopf · Gleis P2 Ost', 'w3', 'branchDescent', 60),
+  edge('p2o4', 'Ostkopf · Hauptgleis P2', 'branchDescent', 'je', 60),
   edge('p2o3', 'Ostkopf · Gleis P2 Güterausfahrt', 'je', 'x4a', 60),
   edge('x4', 'Gleiswechsel Ost · P2–P1', 'x4a', 'x4b', 40, x4),
   edge('p1e', 'Strecke · Rosenburg (Gleis P1)', 'x4b', 'p1e', 100),
   edge('p2e', 'Strecke · Rosenburg (Gleis P2)', 'x4a', 'p2e', 100),
-  edge('ga', 'Güterrampe Ost', 'gf2', 'branchMerge', 40, exitEast.segments),
+  edge('ga', 'Güterrampe Ost', 'gf2', 'je', 40, exitEast.segments),
+  edge(
+    'gu',
+    'Güterbahnhof · Einfahrt Ost',
+    'gfe',
+    'branchMerge',
+    40,
+    dive.segments,
+  ),
+  edge(
+    'p5',
+    'Falkenried · Rampe von P2',
+    'branchDescent',
+    'branchMerge',
+    40,
+    approachBranch,
+  ),
   ...branchEdges(),
 ];
 const branchEdges = (): EdgePlan[] => [
   edge(
-    'p5',
-    'Falkenried · Bahnhofszufahrt',
-    'cleaningToe',
+    'p5m',
+    'Güterunterführung · Abzweig Ost',
     'branchMerge',
-    60,
-    approachBranch.segments,
-  ),
-  edge('p5m', 'Falkenried · Abzweig Ost', 'branchMerge', 'branchToe', 60),
-  edge(
-    'p5link',
-    'Verbindung zur Hauptstrecke',
-    'je',
     'branchToe',
     40,
-    branchLink,
+    subway.segments,
   ),
+  edge('p5link', 'Gütereinfahrt · Anschluss P1', 'branchToe', 'ju', 40, [
+    ...rightTurn.segments,
+    ...entryEast.segments,
+  ]),
   edge(
     'p5e',
     'Nebenstrecke · Falkenried',
@@ -231,18 +265,7 @@ const branchEdges = (): EdgePlan[] => [
     60,
     branchEast.segments,
   ),
-  underpassEast(),
 ];
-const underpassEast = (): EdgePlan =>
-  edge(
-    'gu',
-    'Güterunterführung · Einfahrt Ost',
-    'gfe',
-    'ju',
-    40,
-    entryEast.segments,
-  );
 
 export const junctionEdges = () => [...westEdges(), ...eastEdges()];
-
-export const UNDERPASSES = ['gx', 'gu'];
+export const UNDERPASSES = ['gx', 'p5m'];

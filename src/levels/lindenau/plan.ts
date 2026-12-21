@@ -37,6 +37,7 @@ export const layout = stationPlan(links, {
     ['W3', 'yard', 'lead', ['L3', 'ladder']],
     ['W4', 'fork', 'ladder', ['L4', 'L5']],
   ],
+  shuntExits: [['SpL', 'lead', 60, -1, 'Lf', 'forestWest', 1150]],
   signals: [
     ['A', 'valleyWest', 1130, 1, 'Lf'],
     ['B', 'forestWest', 1130, 1, 'Lf'],

@@ -12,7 +12,7 @@ export type Region = {
   color: string;
   point: [number, number];
   badge: [number, number];
-  playable?: string;
+  playable?: boolean;
 };
 
 export const regions: Region[] = [
@@ -21,13 +21,13 @@ export const regions: Region[] = [
     name: 'Preußen',
     administration: 'Königlich Preußische Eisenbahn-Verwaltung',
     description:
-      'In Falkenried übernimmst du den Rangierdienst der K.P.E.V. Preußen und Hessen führen ihre gemeinsame Bahnverwaltung weiter.',
+      'Hier übernimmst du den Rangierdienst der K.P.E.V. Preußen und Hessen führen ihre gemeinsame Bahnverwaltung weiter.',
     mark: 'preussenLoco',
     initials: railwayCodes.preussen,
     color: '#003153',
     point: [354, 224],
     badge: [354, 224],
-    playable: 'Falkenried',
+    playable: true,
   },
   {
     id: 'bayern',
@@ -102,4 +102,4 @@ export const regions: Region[] = [
 ];
 
 export const availability = (region: Region) =>
-  region.playable ? 'Spielbar · ' + region.playable : 'Ausblick';
+  region.playable ? 'Spielbar' : 'Ausblick';

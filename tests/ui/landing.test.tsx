@@ -40,6 +40,26 @@ it('kennzeichnet den Entwicklungsstand und führt von allen Spielaufrufen zum Sp
     expect(link.getAttribute('href')).toBe('./spiel.html');
 });
 
+it('zeigt die drei Bahnhöfe mit ihrem eigenen Einstieg und beide Bierwagen', () => {
+  render(<LandingPage />);
+  for (const name of ['Kleinwalde', 'Falkenried', 'Westhafen']) {
+    expect(
+      screen
+        .getByRole('link', { name: name + ' spielen' })
+        .getAttribute('href'),
+    ).toBe('./spiel.html?station=' + name.toLowerCase());
+  }
+  fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
+  for (const model of ['Bayerischer Bierwagen', 'Esslinger Bierwagen'])
+    expect(screen.getByRole('img', { name: model })).toBeTruthy();
+  const card = within(
+    screen
+      .getByRole('heading', { name: 'Bayerischer Bierwagen' })
+      .closest('article')!,
+  );
+  fireEvent.click(card.getByRole('radio', { name: 'mit Bremserhaus' }));
+  expect(card.getByRole('img').getAttribute('data-brake-cab')).toBe('true');
+});
 it.each([
   ['G', 'g', 'g'],
   ['Gml', 'gml', 'gmlcab'],
@@ -169,7 +189,7 @@ it('zeigt Wagenfamilien mit umschaltbaren gemeinsamen Fahrzeugmodellen', () => {
 it('introduces every Falkenried person with portrait, name, role and a quote as text', () => {
   render(<LandingPage />);
   const section = screen.getByRole('region', {
-    name: 'Die Gesichter aus Falkenried.',
+    name: 'Die Stimmen im Betriebsfunk.',
   });
   const cards = within(section).getAllByRole('article');
   expect(cards).toHaveLength(8);

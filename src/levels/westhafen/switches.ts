@@ -39,7 +39,7 @@ const POSTS: Record<string, string[]> = {
     'w2',
     'w4',
     'w3',
-    'cleaningToe',
+    'branchDescent',
   ],
   Gw: ['gh', 'bwg', 'gf', 'glw0', 'glwn1', 'glwn2', 'g5w', 'gwn', 'gfw', 'gws'],
   Go: ['gle0', 'glen1', 'glen2', 'gf2', 'g5e', 'gen', 'gfe', 'ges'],
@@ -58,10 +58,10 @@ const ALL = [
   ...NORTH_SWITCHES,
   ...CLEANING_SWITCHES,
   ...WEST_EXIT,
-  ['bws', 'bwz', 'shed', 'bwCoalLead'],
-  ['bwc', 'bwCoalLead', 'coal', 'coal2'],
-  ['cleaningToe', 'p5lead', 'p5', 'rw'],
-  ['branchMerge', 'p5m', 'p5', 'ga'],
+  ['bws', 'bwz', 'bwMid', 'coal'],
+  ['bwm', 'bwMid', 'shed', 'bwBypass'],
+  ['branchDescent', 'p2o2', 'p2o4', 'p5'],
+  ['branchMerge', 'p5m', 'gu', 'p5'],
   ['branchToe', 'p5m', 'p5e', 'p5link'],
 ];
 const ids = new Map(ALL.map(([node], i) => [node, `W${i + 1}`]));
@@ -88,7 +88,7 @@ const BOXES: [id: string, name: string, x: number, y: number][] = [
     (Y.p1 + Y.p3) / 2,
   ],
   ['Aw', 'Westhafen Abzweig West', X.westMerge - 6, -9],
-  ['Ao', 'Westhafen Abzweig Ost', X.eastMerge + 6, -9],
+  ['Ao', 'Westhafen Abzweig Ost', X.eastMerge + 6, -6],
   ['Gw', 'Westhafen Güterbahnhof West', -20, 72],
   ['Go', 'Westhafen Güterbahnhof Ost', 640, 72],
 ];

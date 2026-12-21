@@ -1,3 +1,4 @@
+import { menu } from './menu';
 import { dispatchDuties } from '../network/timetable';
 import { PLATFORM_TRACK, PLATFORM_Y } from './platform-loop';
 import { markings } from './markings';
@@ -292,16 +293,7 @@ export const falkenried: LevelData = {
   interlockingMode: 'manual',
   paused: false,
   kind: 'Rangierbahnhof',
-  menu: {
-    preview: 'falkenried-station.webp',
-    order: 1,
-    title: 'Falkenried · Rangierbahnhof',
-    description:
-      'Zwischen Westhafen und Lindenau treffen Reise- und Güterzüge aufeinander. Halte den Durchgang frei und verteile die Wagen auf die Anschlüsse.',
-    region: 'preussen',
-    connections: 'Sägewerk, Schotterwerk, Güterschuppen, Bahnbetriebswerk',
-    complexity: 'Hoch',
-  },
+  menu,
   runAround: { edgeId: 'g1', direction: 1 },
   links: falkenriedLinks,
   loading: falkenriedLoading,

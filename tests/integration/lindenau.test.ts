@@ -43,7 +43,9 @@ it('prüft Zuglänge, Linien, Stellwerke und beide Anschlüsse vor Dienstbeginn'
   expect(() =>
     check({ ...a, line: { ...first, consist: second.consist } }),
   ).toThrow(/Linienzug/);
-  expect(() => check({ ...a, east: 'L2' })).toThrow(/Fahrweg/);
+  expect(() => check({ ...a, east: 'L2' })).toThrow(
+    /Fehlender Bahnsteighalt auf L2/,
+  );
   const named = level.timetable.named!;
   expect(() =>
     checkLevelPlan(

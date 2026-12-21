@@ -25,7 +25,11 @@ const cache = new WeakMap<Network, CameraBounds>();
 export function cameraBounds(network: Network): CameraBounds {
   const cached = cache.get(network);
   if (cached) return cached;
-  const ends = portalEnds(network, PORTAL_MARGIN);
+  const ends = portalEnds(
+    network,
+    PORTAL_MARGIN,
+    networkLevel(network)?.camera.portalLimits,
+  );
   const site = siteBox(network, ends, SITE_MARGIN);
   const bounds: CameraBounds = sceneBox(site, hiddenLimits(site, ends));
   const approach = networkLevel(network)?.camera.approach;

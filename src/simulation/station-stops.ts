@@ -28,7 +28,9 @@ export function homeStop(network: Network, portal: Portal) {
 export function platformStop(
   network: Network,
   direction: 1 | -1,
-  edgeId = platformTracks(network, direction)[0],
+  edgeId = networkLevel(network)?.defaultPlatforms?.[
+    direction === 1 ? 'east' : 'west'
+  ] ?? platformTracks(network, direction)[0],
 ) {
   if (!edgeId) throw Error('Kein Bahnsteighalt in dieser Richtung.');
   return board(network, edgeId, direction);

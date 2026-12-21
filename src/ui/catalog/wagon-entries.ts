@@ -184,6 +184,7 @@ function optionalVariants(c: WagonClass) {
 }
 
 function title(c: WagonClass) {
+  if (c.key === 'bierwagen' || c.key === 'esslingen') return c.model;
   if (c.key === 'smlpr') return 'Sml · II d 5';
   if (c.key === 'sml') return 'Sml · A11';
   if (c.key === 'iic13') return 'G · II c 13';
@@ -191,8 +192,13 @@ function title(c: WagonClass) {
   return c.mark;
 }
 
-export function wagonEntries(): CatalogEntry[] {
-  const finished = wagonClasses.filter(finishedWagon);
+export function wagonEntries(showcase: WagonClass[] = []): CatalogEntry[] {
+  const finished = [
+    ...wagonClasses.filter(finishedWagon),
+    ...showcase.filter(
+      (c) => !wagonClasses.some((w) => w.key === c.key && finishedWagon(w)),
+    ),
+  ];
   const alternatives = new Set(finished.map((c) => c.brakeAlternative));
   return finished
     .filter(
@@ -203,7 +209,7 @@ export function wagonEntries(): CatalogEntry[] {
       group: c.group,
       suppliers: c.suppliers,
       title: title(c),
-      subtitle: c.name,
+      subtitle: showcase.some((w) => w.key === c.key) ? c.info : c.name,
       portrait: portrait(c),
       facts: facts(c, c.length, c.weight, []),
       variants: variants(c),

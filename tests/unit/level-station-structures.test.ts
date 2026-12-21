@@ -30,12 +30,12 @@ it.each(stationKeys)('%s plant nur die eigenen Baugruppen', (id) => {
     id === 'westhafen'
       ? [
           'access',
+          'footbridge',
           'hall',
           'portal',
           'square',
           'stairs',
           'steelArch',
-          'steelTruss',
           'steelTruss',
           'street',
           'throughHall',
@@ -67,7 +67,7 @@ it('verteilt Binder, Schilder und Stegabgänge nach demselben Hallenplan', () =>
   expect(firstSigns(design)[2]).toEqual({ x: 0, y: -6.45, text: 'A' });
   const stairs = structureParts({ variant: 'stairs', design });
   expect(stairs.find((p) => p.id === 'B:walk')?.origin.y).toBeCloseTo(6.55);
-  expect(hallGeometry(hall).half).toBe(120);
+  expect(hallGeometry(hall).half).toBe(108);
   expect(() => hallGeometry({ ...design, bayLength: 0 })).toThrow(RangeError);
 });
 it.each(['steelArch', 'steelTruss'] as const)(

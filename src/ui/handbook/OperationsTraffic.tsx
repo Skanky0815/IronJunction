@@ -298,13 +298,15 @@ function StationTraffic() {
       Falkenried Gleis 1 und die Waldbahn nach Kleinwalde Gleis 2. Beide Linien
       teilen sich die Strecke nach Rosenburg. In Westhafen fahren D- und S-Züge
       auf der Hauptstrecke nach Rosenburg. Die eingleisige Nebenstrecke nach
-      Falkenried teilen sich Personenzüge und Hafen-Dg. Warte vor der Ausfahrt
-      auf die Freigabe der Strecke. Der Personenzug endet auf P3. Halte U1 für
-      den Lokumlauf frei. Im Fahrplan steht die Zugnummer der Rückfahrt hinter
-      dem Pfeil. Nach der Abfahrt stempelst du die gemeinsame Zeile einmal. In
-      Kleinwalde dienen die Richtzeiten nur der Planung und werden nicht
-      gestempelt. Vor der Abfahrt müssen die Rangierarbeiten abgeschlossen sein
-      und das Signal muss Fahrt zeigen.
+      Falkenried teilen sich Personenzüge und Hafen-Dg. Hinter der
+      Straßenunterführung zweigt die Strecke von P2 ab. Halte die gemeinsame
+      Unterführung für die Gütereinfahrt aus Rosenburg frei. Warte vor der
+      Ausfahrt auf die Freigabe der Strecke. Der Personenzug endet auf P3. Halte
+      U1 für den Lokumlauf frei. Im Fahrplan steht die Zugnummer der Rückfahrt
+      hinter dem Pfeil. Nach der Abfahrt stempelst du die gemeinsame Zeile
+      einmal. In Kleinwalde dienen die Richtzeiten nur der Planung und werden
+      nicht gestempelt. Vor der Abfahrt müssen die Rangierarbeiten abgeschlossen
+      sein und das Signal muss Fahrt zeigen.
     </p>
   );
 }

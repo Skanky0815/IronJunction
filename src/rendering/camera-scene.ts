@@ -3,13 +3,23 @@ import { portalNodeId, portalPoint } from '../simulation/portals';
 
 export type Box = { minX: number; maxX: number; minY: number; maxY: number };
 
-export type PortalEnd = { nodeId: string; point: Point; hidden: number };
+export type PortalEnd = {
+  nodeId: string;
+  point: Point;
+  hidden: number;
+  limit?: { axis: 'x' | 'y'; boundary: number };
+};
 
-export function portalEnds(network: Network, margin: number): PortalEnd[] {
+export function portalEnds(
+  network: Network,
+  margin: number,
+  limits?: Record<string, NonNullable<PortalEnd['limit']>>,
+): PortalEnd[] {
   return network.portals.map((portal) => ({
     nodeId: portalNodeId(network, portal),
     point: portalPoint(network, portal),
     hidden: portal.zone + margin,
+    limit: limits?.[portal.id],
   }));
 }
 
@@ -37,7 +47,17 @@ export function hiddenLimits(site: Box, ends: PortalEnd[]): Box {
     minY: -Infinity,
     maxY: Infinity,
   };
-  for (const { point: p, hidden } of ends) {
+  for (const { point: p, hidden, limit } of ends) {
+    if (limit) {
+      const { axis, boundary } = limit;
+      const low = axis === 'x' ? 'minX' : 'minY';
+      const high = axis === 'x' ? 'maxX' : 'maxY';
+      if (p[axis] < site[low])
+        limits[low] = Math.max(limits[low], boundary, p[axis] + hidden);
+      if (p[axis] > site[high])
+        limits[high] = Math.min(limits[high], boundary, p[axis] - hidden);
+      continue;
+    }
     if (p.x < site.minX) limits.minX = Math.max(limits.minX, p.x + hidden);
     if (p.x > site.maxX) limits.maxX = Math.min(limits.maxX, p.x - hidden);
     if (p.y < site.minY) limits.minY = Math.max(limits.minY, p.y + hidden);

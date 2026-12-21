@@ -54,7 +54,13 @@ function station(n: Network) {
 function equip(n: Network) {
   const length = n.edges.line.geometry.length;
   n.signals = build([
-    ['A', 'A', 'semaphore', at('line', length - 95, 1), 'Kwf'],
+    [
+      'A',
+      'Einfahrt aus Lindenau',
+      'semaphore',
+      at('line', length - 95, 1),
+      'Kwf',
+    ],
     [
       'Va',
       'Vorsignal der Einfahrt A',
@@ -65,7 +71,7 @@ function equip(n: Network) {
     ],
     [
       'P',
-      'P',
+      'Gleis 1 · Ausfahrt nach Lindenau',
       'semaphore',
       at('platform', 48, -1),
       'Kwf',

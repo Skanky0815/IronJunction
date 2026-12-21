@@ -76,6 +76,7 @@ export type LevelData = {
     loadingHits?: readonly { id: IndustryId; inner: number; outer: number }[];
   };
   camera: {
+    portalLimits?: Record<string, { axis: 'x' | 'y'; boundary: number }>;
     start?: { point: Point } | { edge: string; fromEnd: number; span: number };
     rotation?: number;
     fit?: { point: Point; width?: number; minimum?: number };
@@ -112,6 +113,7 @@ export type LevelData = {
     connections: string;
     complexity: string;
   };
+  defaultPlatforms?: { west: string; east: string };
   runAround?: { edgeId: string; direction: 1 | -1 };
   links: StationLinks;
   timetable: NetworkTimetable;

@@ -23,11 +23,13 @@ export function edgeBedKind(edgeId: string, n?: Network): BedKind {
 }
 
 function approachBed(base: BedStrip, x: number, reverse: boolean): BedStrip[] {
+  const decreasing =
+    sample(base.geometry, 0).x > sample(base.geometry, base.high).x;
   let lo = 0,
     hi = base.high;
   for (let i = 0; i < 20; i++) {
     const d = (lo + hi) / 2;
-    if (sample(base.geometry, d).x < x !== reverse) lo = d;
+    if (sample(base.geometry, d).x < x !== decreasing) lo = d;
     else hi = d;
   }
   const split = (lo + hi) / 2;

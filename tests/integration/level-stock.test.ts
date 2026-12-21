@@ -37,7 +37,7 @@ it.each(stationKeys)(
     expect(loaded.consists).toEqual(s.consists);
     const length = platformLength(s.network);
     if (id === 'kleinwalde') expect(length).toBe(70);
-    else if (id === 'westhafen') expect(length).toBe(165);
+    else if (id === 'westhafen') expect(length).toBe(250);
     else expect(length).toBeGreaterThan(100);
   },
   30000,

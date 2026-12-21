@@ -2,7 +2,7 @@ import type { Network, Point } from '../shared/types';
 import { levelNetwork, type EdgePlan } from '../simulation/network-kit';
 import { line, parallelOffset } from '../simulation/geometry';
 import { bufferStop } from '../simulation/track-markers';
-import { at, build } from './signal-kit';
+import { at, signal } from './signal-kit';
 import {
   interlockings,
   switches,
@@ -61,6 +61,15 @@ type Plan = {
   nodes: Record<string, [number, number]>;
   tracks: Track[];
   boxes: BoxSpec[];
+  shuntExits?: [
+    id: string,
+    edge: string,
+    distance: number,
+    direction: 1 | -1,
+    box: string,
+    limitEdge: string,
+    limitDistance: number,
+  ][];
   switches: SwitchSpec[];
   signals: [string, string, number, 1 | -1, string][];
   buffers: [string, string][];
@@ -116,6 +125,38 @@ function markers(n: Network, links: StationLinks, plan: Plan) {
         });
     }
 }
+function shuntExits(n: Network, plan: Plan) {
+  for (const [
+    id,
+    edge,
+    distance,
+    dir,
+    box,
+    limitEdge,
+    limitDistance,
+  ] of plan.shuntExits ?? []) {
+    const name = n.edges[edge].name + ' · Rangierausfahrt';
+    n.signals.push(signal(id, name, 'ground', at(edge, distance, dir), box));
+    n.stopMarkers.push({
+      id: 'Ra-' + id,
+      name: 'Rangierhalttafel · ' + n.edges[limitEdge].name,
+      kind: 'shuntLimit',
+      board: true,
+      platform: false,
+      interlockingId: box,
+      position: at(limitEdge, limitDistance, dir),
+    });
+  }
+}
+function mainSignals(n: Network, links: StationLinks, plan: Plan) {
+  return plan.signals.map(([id, edge, d, dir, box]) => {
+    const home = links.connections.find((c) => c.line.homeSignal === id);
+    const name = home
+      ? 'Einfahrt aus ' + NEIGHBOURS[home.neighbour].name
+      : n.edges[edge].name + ' · Ausfahrt ' + (dir === 1 ? 'Ost' : 'West');
+    return signal(id, name, 'semaphore', at(edge, d, dir), box);
+  });
+}
 export function stationPlan(links: StationLinks, plan: Plan) {
   return {
     tracks() {
@@ -131,16 +172,9 @@ export function stationPlan(links: StationLinks, plan: Plan) {
       return n;
     },
     equipment(n: Network) {
-      n.signals = build(
-        plan.signals.map(([id, edge, d, dir, box]) => [
-          id,
-          id,
-          'semaphore',
-          at(edge, d, dir),
-          box,
-        ]),
-      );
+      n.signals = mainSignals(n, links, plan);
       markers(n, links, plan);
+      shuntExits(n, plan);
     },
   };
 }

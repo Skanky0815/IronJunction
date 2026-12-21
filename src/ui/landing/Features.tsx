@@ -1,40 +1,24 @@
 import { ArrowRight } from 'lucide-react';
-import station from '../../rendering/assets/promotion/bahnhof.webp';
-import box from '../../rendering/assets/promotion/stellwerk.webp';
-import quarry from '../../rendering/assets/promotion/schotterwerk.webp';
+import type { LevelData } from '../../levels/catalog';
+import { StationPreview } from '../common/StationPreview';
 
-const duties = [
-  {
-    image: station,
-    title: 'Die T 11 kommt an',
-    text: 'Der nächste Personenzug ist angekündigt. Reicht die Zeit noch, um mit der T 3 die Übergabegleise zu räumen?',
-    link: 'Zum Betriebsfunk',
-    href: '#betriebsfunk',
-  },
-  {
-    image: box,
-    title: 'Einfahrt nach Falkenried',
-    text: 'Im Stellwerk West legst du die Fahrstraße zum Bahnsteig fest. Du kannst die Stellwerke auch der Automatik überlassen.',
-    link: 'Hebelbank ausprobieren',
-    href: '#signale',
-  },
-  {
-    image: quarry,
-    title: 'Schotter für Westhafen',
-    text: 'Die T 3 stellt einen offenen Wagen nach dem anderen unter den Auslauf. Welche Wagen können mit der nächsten Übergabe abfahren?',
-    link: 'Zum Warenverkehr',
-    href: '#warenverkehr',
-  },
-];
+const menus = import.meta.glob<LevelData['menu']>('../../levels/*/menu.ts', {
+  eager: true,
+  import: 'menu',
+});
+const stations = Object.entries(menus)
+  .map(([path, menu]) => ({ id: path.split('/').at(-2)!, menu }))
+  .sort((a, b) => a.menu.order - b.menu.order);
 
-function Duty({ item }: { item: (typeof duties)[number] }) {
+function StationCard({ id, menu }: (typeof stations)[number]) {
   return (
     <article className="landing-feature">
-      <img src={item.image} alt="" width="1200" height="630" loading="lazy" />
-      <h3>{item.title}</h3>
-      <p>{item.text}</p>
-      <a href={item.href}>
-        {item.link} <ArrowRight size={16} aria-hidden="true" />
+      <StationPreview preview={menu.preview} />
+      <h3>{menu.title}</h3>
+      <p>{menu.description}</p>
+      <a href={'./spiel.html?station=' + id}>
+        {menu.title.split(' · ')[0]} spielen{' '}
+        <ArrowRight size={16} aria-hidden="true" />
       </a>
     </article>
   );
@@ -48,18 +32,18 @@ export function Features() {
       aria-labelledby="features-title"
     >
       <div className="landing-section-heading">
-        <p className="landing-kicker">FALKENRIED · BETRIEBSFÜHRUNG</p>
+        <p className="landing-kicker">BETRIEBSFÜHRUNG</p>
         <h2 id="features-title">
-          Ein Bahnhof. <em>Deine Verantwortung.</em>
+          Wo beginnt <em>deine Schicht?</em>
         </h2>
         <p>
-          In Falkenried teilen sich Personenzüge, Güterzüge und die Rangierlok
-          dieselben Gleise. Du entscheidest, wer zuerst fährt.
+          Wähle deinen Bahnhof. Du stellst die Fahrstraßen, rangierst die Wagen
+          und hältst den Fahrplan ein.
         </p>
       </div>
       <div className="landing-feature-grid">
-        {duties.map((item) => (
-          <Duty key={item.href} item={item} />
+        {stations.map((item) => (
+          <StationCard key={item.id} {...item} />
         ))}
       </div>
     </section>

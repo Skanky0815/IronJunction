@@ -1,3 +1,10 @@
+import { sample } from '../../src/simulation/geometry';
+import { repairStands } from '../../src/simulation/level-depot';
+import { slagPitSpans } from '../../src/simulation/slag-pit';
+import { smokeboxSpans } from '../../src/simulation/service-spans';
+import { stationTrackSpans } from '../../src/simulation/operating-track-spans';
+import { trackBedPlan } from '../../src/rendering/tracks/track-bed-model';
+import { ROAD_PORTAL } from '../../src/levels/westhafen/landmarks';
 import { it, expect } from 'vitest';
 import { westhafen } from '../../src/simulation/westhafen';
 import { turnTable, tickTable } from '../../src/simulation/turntable';
@@ -5,15 +12,21 @@ import { transitions } from '../../src/simulation/track';
 import { railPoint, nearestRail } from '../../src/rendering/track-projection';
 import { setViewAngle } from '../../src/rendering/modular/assembly';
 
-it('verriegelt fünf Stände und sperrt die Zufahrt beim Drehen', () => {
+it('verriegelt fünf Stände und das Freigleis und sperrt die Zufahrt beim Drehen', () => {
   const s = westhafen();
   const n = s.network;
   expect(
     n.crossings.filter((c) =>
       c.members.some((m) =>
-        ['coal', 'coal2', 'bwz', 'shed', 'table', 'bwCoalLead'].includes(
-          m.edgeId,
-        ),
+        [
+          'coal',
+          'bwz',
+          'shed',
+          'table',
+          'bwMid',
+          'bwBypass',
+          'stall6',
+        ].includes(m.edgeId),
       ),
     ),
   ).toEqual([]);
@@ -22,14 +35,26 @@ it('verriegelt fünf Stände und sperrt die Zufahrt beim Drehen', () => {
   c.head = 25;
   expect(() => turnTable(s, { stall: 2 })).toThrow();
   c.head = 19;
-  for (const stall of [1, 2, 3, 4, 5]) {
+  for (const stall of [1, 2, 3, 4, 5, 6]) {
     turnTable(s, { stall });
     expect(transitions(n, c.path[0])).toEqual([]);
+    expect(transitions(n, { edgeId: 'bwBypass', direction: 1 })).toEqual([]);
+    expect(transitions(n, { edgeId: 'shed', direction: 1 })).toEqual([]);
     expect(() => turnTable(s, { stall: 1 })).toThrow();
-    for (let i = 0; i < 420; i++) tickTable(s, 0.05);
+    for (let i = 0; i < 620; i++) tickTable(s, 0.05);
     expect(transitions(n, c.path[0])).toEqual([
       { edgeId: 'stall' + stall, direction: 1 },
     ]);
+    expect(transitions(n, { edgeId: 'bwBypass', direction: 1 })).toEqual(
+      stall === 2 ? [{ edgeId: 'table', direction: 1 }] : [],
+    );
+    if (stall === 2) {
+      const end = n.edges.bwBypass.geometry;
+      const a = sample(end, end.length),
+        b = sample(n.edges.table.geometry, 0);
+      expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeLessThan(0.001);
+      expect(a.angle).toBeCloseTo(b.angle, 5);
+    }
     expect(transitions(n, { edgeId: 'shed', direction: 1 }).length).toBe(
       stall === 3 ? 1 : 0,
     );
@@ -46,5 +71,60 @@ it('trifft Hochgleise und Rampen aus beiden Richtungen', () => {
       const hit = nearestRail(g, railPoint(g, d));
       expect(hit.distance).toBeCloseTo(d, 1);
     }
+  }
+});
+
+it('trennt Reinigung und Werkstatt und hält alle drei Bw-Wege offen', () => {
+  const n = westhafen().network;
+  expect(repairStands(n).map((s) => s.edgeId)).toEqual([
+    'stall1',
+    'stall2',
+    'stall3',
+    'stall4',
+    'stall5',
+  ]);
+  const [pit] = slagPitSpans(n),
+    [place] = smokeboxSpans(n);
+  expect(pit.edgeId).toBe('stall6');
+  expect(pit.low).toBeCloseTo(8, 6);
+  expect(pit.high).toBeCloseTo(24, 6);
+  expect(place.edgeId).toBe('stall6');
+  expect(place.low).toBeCloseTo(28, 6);
+  expect(place.high).toBeCloseTo(56, 6);
+  expect(place.distance).toBeCloseTo(54, 6);
+  const paths = (edgeId: string) =>
+    transitions(n, { edgeId, direction: 1 }, 'all')
+      .map((x) => x.edgeId)
+      .sort();
+  expect(paths('bwz')).toEqual(['bwMid', 'coal']);
+  expect(paths('bwMid')).toEqual(['bwBypass', 'shed']);
+  expect(n.edges.coal.from).toBe(n.edges.bwz.to);
+  expect(n.edges.coal2).toBeUndefined();
+  expect(paths('coal')).toEqual([]);
+  const outbound = sample(n.edges.coal.geometry, 30);
+  expect(Math.abs(outbound.angle)).toBeCloseTo(Math.PI - Math.atan(1 / 9), 5);
+});
+it('begrenzt Sand an der Straße und Bahnsteigmarkierungen an beiden H-Tafeln', () => {
+  const n = westhafen().network;
+  const beds = trackBedPlan(n);
+  for (const id of ['p1o2', 'p2o2']) {
+    const g = n.edges[id].geometry;
+    const sand = beds.find(
+      (b) => b.geometry === g && b.kind === 'sand' && b.alpha === 1,
+    )!;
+    expect(sand.low).toBe(0);
+    expect(sample(g, sand.high).x).toBeCloseTo(ROAD_PORTAL.x, 2);
+  }
+  for (const edgeId of ['p1', 'p2', 'p3', 'p4']) {
+    const bounds = n.stopMarkers
+      .filter((m) => m.platform && m.board && m.position.edgeId === edgeId)
+      .map((m) => m.position.distance)
+      .sort((a, b) => a - b);
+    expect(bounds).toHaveLength(2);
+    expect(stationTrackSpans(n)).toContainEqual({
+      edgeId,
+      low: bounds[0],
+      high: bounds[1],
+    });
   }
 });

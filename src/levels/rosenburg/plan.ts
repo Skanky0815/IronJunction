@@ -28,6 +28,7 @@ export const layout = stationPlan(links, {
   ],
   boxes: [['Rf', 'Rosenburg', 36, -9, ['W1']]],
   switches: [['W1', 'c', 'sw', ['R2', 'R3']]],
+  shuntExits: [['SpR3', 'R3', 65, -1, 'Rf', 'sw', 1150]],
   signals: [
     ['A', 'rw', 1130, 1, 'Rf'],
     ['B', 're', 120, -1, 'Rf'],

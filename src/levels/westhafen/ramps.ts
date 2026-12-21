@@ -1,5 +1,5 @@
 import { lineBelt } from './line-scenery';
-import { WEST_TRUSS, BRANCH_TRUSS, EAST_ARCH, BRIDGE_HALF } from './landmarks';
+import { WEST_TRUSS, EAST_ARCH, BRIDGE_HALF, ROAD_PORTAL } from './landmarks';
 import { WESTHAFEN_NORTH } from './shore';
 import { sample } from '../../simulation/geometry';
 import { heightAt } from '../../simulation/track-height';
@@ -9,7 +9,7 @@ import type { Network, Point, TrackGeometry } from '../../shared/types';
 export const MEADOW_NORTH = WESTHAFEN_NORTH - 50;
 const left = -1220;
 const join = -145;
-const start = X.eastFork - 48;
+const start = ROAD_PORTAL.x + 7;
 const end = Math.ceil(X.eastMerge) + 360;
 const smooth = (t: number) => {
   const a = Math.max(0, Math.min(1, t));
@@ -40,17 +40,15 @@ function section(n: Network, x: number) {
       tracks.push(rampSection(n.edges.gw.geometry, x));
     return tracks;
   }
-  const branch =
-    x < n.nodes.branchMerge.point.x
-      ? 'p5'
-      : x < n.nodes.branchToe.point.x
-        ? 'p5m'
-        : 'p5e';
-  tracks.push({ ...rampSection(n.edges[branch].geometry, x), branch: true });
-  if (x >= n.nodes.branchToe.point.x && x <= n.nodes.je.point.x)
-    tracks.push(rampSection(n.edges.p5link.geometry, x, true));
-  if (x <= X.eastMerge) tracks.push(rampSection(n.edges.gu.geometry, x));
-  if (x <= n.nodes.branchMerge.point.x)
+  const merge = n.nodes.branchMerge.point.x;
+  const fork = n.nodes.branchToe.point.x;
+  const branch = x < merge ? 'p5' : x < fork ? 'p5m' : 'p5e';
+  tracks.push(rampSection(n.edges[branch].geometry, x));
+  if (x >= fork && x <= X.eastMerge)
+    tracks.push(rampSection(n.edges.p5link.geometry, x));
+  if (x >= X.eastFork && x <= merge)
+    tracks.push(rampSection(n.edges.gu.geometry, x));
+  if (x >= X.eastFork && x <= X.eastMerge)
     tracks.push(rampSection(n.edges.ga.geometry, x));
   return tracks;
 }
@@ -95,7 +93,7 @@ function rolling(x: number, y: number) {
   );
 }
 
-type Track = { y: number; z: number; branch?: boolean };
+type Track = { y: number; z: number };
 function bank(x: number, y: number, tracks: Track[]) {
   const bridge = x < join ? WEST_TRUSS : EAST_ARCH;
   const cut = smooth((BRIDGE_HALF - Math.abs(x - bridge.x)) / 15);
@@ -108,11 +106,7 @@ function bank(x: number, y: number, tracks: Track[]) {
     const d = Math.abs(y - track.y);
     const shoulder = smooth((d - 2) / 1.8);
     const slope = 1 - smooth((d - 4.8) / width);
-    const fill = track.branch
-      ? 1 - smooth((BRIDGE_HALF - Math.abs(x - BRANCH_TRUSS.x)) / 15)
-      : track.y === Y.p1 || track.y === Y.p2
-        ? 1 - cut
-        : 1;
+    const fill = track.y === Y.p1 || track.y === Y.p2 ? 1 - cut : 1;
     h = Math.max(h, (track.z + 0.075 * shoulder) * slope * fill);
     limit = Math.min(
       limit,
@@ -120,6 +114,15 @@ function bank(x: number, y: number, tracks: Track[]) {
     );
   }
   return 0.016 + Math.min(h, limit);
+}
+
+function approachBlend(x: number, y: number, ramp: Track) {
+  const broad = smooth((x - X.branchDescent) / 75);
+  const shoulder = 1 - smooth((Math.max(y - ramp.y, Y.p1 - y) - 5) / 12);
+  return Math.max(
+    broad,
+    shoulder * smooth((x - start) / (X.branchDescent - start)),
+  );
 }
 
 function landscape(n: Network, previous: (p: Point) => number) {
@@ -141,9 +144,10 @@ function landscape(n: Network, previous: (p: Point) => number) {
       return (1 - t) * previous(p) + t * (0.012 + (h - 0.012) * taper);
     }
     if (x <= start) return previous(p);
-    const t = smooth((x - start) / 75);
+    const tracks = sections[Math.min(end, Math.round(x)) - start];
+    const t = approachBlend(x, y, tracks[2]);
     const old = t === 1 ? 0 : previous(p);
-    const h = bank(x, y, sections[Math.min(end, Math.round(x)) - start]);
+    const h = bank(x, y, tracks);
     const taper =
       smooth((y - MEADOW_NORTH) / 50) * smooth((eastEnd + 90 - x) / 80);
     return old * (1 - t) + (0.012 + (h - 0.012) * taper) * t;
@@ -209,7 +213,8 @@ function depotClearance(n: Network) {
     const yard = Math.max(
       -71 - dx,
       x - start.x - 10,
-      Math.abs(y - end.y) - 35 + Math.max(0, Math.min(9, dx * 0.05)),
+      Math.max(end.y - y - 35, y - end.y - 35 - 24 * smooth(-dx / 30)) +
+        Math.max(0, Math.min(9, dx * 0.05)),
     );
     const i = Math.max(
       0,
@@ -227,7 +232,12 @@ export function rampBanks(n: Network, previous: (p: Point) => number) {
   return {
     height: (p: Point) =>
       0.008 + (height(p) - 0.008) * smooth(clearance(p) / 14),
-    trees: [...westTrees(), ...eastTrees()].filter((p) => clearance(p) > 4),
+    trees: [...westTrees(), ...eastTrees()].filter(
+      (p) =>
+        clearance(p) > 4 &&
+        (p.x < start ||
+          section(n, p.x).every((track) => Math.abs(p.y - track.y) > 8)),
+    ),
     belt: lineBelt(n),
     left,
     west: Math.floor(n.nodes.p1w.point.x) - 90,

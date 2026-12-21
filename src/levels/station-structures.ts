@@ -53,7 +53,9 @@ export type TerminalPlan = {
   carts: readonly [number, number, number][];
   seats: readonly (Point & { yaw: number })[];
 };
+export type FootbridgePlan = { landings: readonly { id: string; y: number }[] };
 export type CustomStructure =
+  | { variant: 'footbridge'; design: FootbridgePlan }
   | import('./road-structures').RoadStructure
   | { variant: 'hall'; design: TerminalPlan }
   | { variant: 'throughHall' | 'stairs'; design: HallPlan }

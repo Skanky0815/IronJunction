@@ -11,8 +11,8 @@ import type { LadderSwitch } from './ladder';
 import { X, Y } from './layout';
 import { SLIP_NODES } from './slip';
 
-const cleaningToe = { x: SLIP_NODES.ekRE.x + 44, y: Y.p3 };
-const lead = trace({ point: cleaningToe, heading: 0 }, [
+const lead = trace({ point: SLIP_NODES.ekRE, heading: 0 }, [
+  ['line', 12],
   ['arc', angle, radius],
   ['line', 6],
 ]);
@@ -23,7 +23,6 @@ const level = north.end.point.y;
 const buffer = (offset: number) => ({ x: 592, y: level + offset });
 
 export const CLEANING_NODES = {
-  cleaningToe,
   cleaningFork: { x: X.p3Bend, y: Y.p3 },
   wr1: lead.end.point,
   wr2: mid.end.point,
@@ -36,7 +35,7 @@ export const CLEANING_SWITCHES: LadderSwitch[] = [
   ['wr1', 'rw', 'rd', 'r3'],
   ['wr2', 'rd', 'r2', 'r1'],
   ['ekRS', 'p4o', 'p4curve', 'ksR'],
-  ['ekRE', 'p5lead', 'p3clean', 'ksR'],
+  ['ekRE', 'rw', 'p3clean', 'ksR'],
 ];
 
 function straighten(start: Pose, y: number) {
@@ -71,11 +70,10 @@ export function cleaningEdges(): EdgePlan[] {
   const last = straighten(south.end, CLEANING_NODES.r3e.y);
   const outer = { ...last, segments: [...south.segments, ...last.segments] };
   return [
-    approachTrack,
     {
       id: 'rw',
       name: 'Zufahrt zur Wagenreinigung',
-      from: 'cleaningToe',
+      from: 'ekRE',
       to: 'wr1',
       speed: 15,
       shuntOnly: true,
@@ -95,12 +93,3 @@ export function cleaningEdges(): EdgePlan[] {
     siding('r3', 'R3 · Wagenreinigung Süd', 'wr1', outer),
   ];
 }
-
-const approachTrack: EdgePlan = {
-  id: 'p5lead',
-  name: 'Falkenried · Zufahrt P3/P4',
-  from: 'ekRE',
-  to: 'cleaningToe',
-  speed: 40,
-  segments: [line(SLIP_NODES.ekRE, cleaningToe)],
-};

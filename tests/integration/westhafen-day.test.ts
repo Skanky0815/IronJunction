@@ -17,6 +17,7 @@ it('Westhafen fährt den Betriebstag einschließlich D 203 bis zum nächsten Die
   const seen = new Set<string>(),
     waits = new Set<string>(),
     finished = new Set<string>();
+  const eastTracks = new Set<string>();
   const planned = scheduledDay(s).map((r) =>
     [r.service, r.number, r.exit].join(' '),
   );
@@ -33,6 +34,8 @@ it('Westhafen fährt den Betriebstag einschließlich D 203 bis zum nächsten Die
     }
     const parts = occupancy(s);
     for (const a of parts) {
+      const train = runs.find((r) => r.consistId === a.consistId);
+      if (train) eastTracks.add(train.service + ' ' + a.edgeId);
       if (
         parts.some(
           (b) =>
@@ -58,6 +61,16 @@ it('Westhafen fährt den Betriebstag einschließlich D 203 bis zum nächsten Die
       }
     }
   }
+  for (const key of [
+    'goods gu',
+    'goods p5m',
+    'goods p5e',
+    'passenger p5m',
+    'passenger p5e',
+    'express p1e',
+    'express p2e',
+  ])
+    expect(eastTracks).toContain(key);
   expect([...waits]).toEqual([]);
   for (const train of planned) expect(finished).toContain(train);
   expect(runs.every((r) => r.phase === 'scheduled' && r.due >= DAY)).toBe(true);

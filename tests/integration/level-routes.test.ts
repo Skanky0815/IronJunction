@@ -96,7 +96,7 @@ it('erkennt die Ausfahrt unabhängig von der Orientierung der Streckenkante', ()
   expect(detectRoute(s, 'P')).toBeNull();
 });
 
-it('führt P3 und P4 über den Abzweig nach Falkenried ohne Belegung der Hauptgleise', () => {
+it('führt P3 und P4 über den Abzweig nach Falkenried über den gemeinsamen Ostkopf', () => {
   const s = startStation('westhafen');
   const n = s.network;
   const inbound = routeCatalog(n, 'Ao');
@@ -110,7 +110,11 @@ it('führt P3 und P4 über den Abzweig nach Falkenried ohne Belegung der Hauptgl
       expect(route, track).toBeDefined();
       const path = route!.path.map((l) => l.edgeId);
       expect(path).toContain('p5');
-      expect(path.some((id) => /^p[12]/.test(id))).toBe(false);
+      expect(path).toContain('p2o2');
+      expect(path).toContain('p5m');
+      expect(
+        path.some((id) => ['p1e', 'p2e', 'p1', 'p2', 'gu'].includes(id)),
+      ).toBe(false);
     }
   }
   const branch = s.lineBlocks.filter((l) => l.id === 'branch');

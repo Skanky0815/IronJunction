@@ -40,7 +40,7 @@ import { terminusParts } from './westhafen-station';
 import { marketParts, kioskParts, fountainParts } from './westhafen-market';
 import { squareParts } from './forecourt-model';
 
-import { stairParts } from './westhafen-stairs';
+import { footbridgeParts, stairParts } from './westhafen-stairs';
 import { hallParts } from './westhafen-hall';
 import {
   firstFurniture,
@@ -116,6 +116,8 @@ export function structureParts(spec: StructureSpec) {
       return steelTruss(spec.design);
     case 'throughHall':
       return [...hallParts(spec.design), ...firstFurniture(spec.design)];
+    case 'footbridge':
+      return footbridgeParts(spec.design);
     case 'stairs':
       return stairParts(spec.design);
     case 'square':

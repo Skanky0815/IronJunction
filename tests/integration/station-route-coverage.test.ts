@@ -1,0 +1,96 @@
+import { it, expect } from 'vitest';
+import { stationKeys } from '../../src/levels/catalog';
+import { startStation } from '../../src/simulation/district';
+import {
+  routeCatalog,
+  detectRoute,
+} from '../../src/simulation/detected-routes';
+import { signalName } from '../../src/shared/signal-labels';
+
+it.each(stationKeys)(
+  'prüft Signalbezeichnungen, Weichenzuordnung und alle angebotenen Fahrwege in %s',
+  (id) => {
+    const s = startStation(id, false);
+    s.interlockingMode = 'manual';
+    const n = s.network;
+    const routes = n.interlockings
+      .flatMap((b) => routeCatalog(n, b.id))
+      .flatMap((r) => (r.shuntRoute ? [r, r.shuntRoute] : [r]));
+    const names = n.signals.map((a) => signalName(n, a.id));
+    expect(new Set(names).size).toBe(names.length);
+    for (const a of n.signals) {
+      expect(a.name.trim(), a.id).toBeTruthy();
+      if (a.kind === 'distant' || a.blockPost) continue;
+      expect(
+        routes.some((r) => r.signalId === a.id || r.partnerSignalId === a.id),
+        a.id,
+      ).toBe(true);
+    }
+    for (const w of n.switches.filter((w) => !w.hand)) {
+      expect(
+        n.interlockings.filter((b) => b.switchIds.includes(w.id)),
+        w.id,
+      ).toHaveLength(1);
+      expect(
+        routes.some((r) => r.points.some((p) => p.switchId === w.id)),
+        w.id,
+      ).toBe(true);
+    }
+    s.consists = [];
+    const initial = n.switches.map((w) => w.active);
+    for (const r of routes) {
+      n.switches.forEach((w, i) => (w.active = initial[i]));
+      for (const p of r.points)
+        n.switches.find((w) => w.id === p.switchId)!.active = p.branch;
+      const found = detectRoute(s, r.signalId);
+      expect(found?.edgeId, r.id).toBe(r.edgeId);
+      expect(found?.distance, r.id).toBeCloseTo(r.distance, 5);
+      expect(found?.path, r.id).toEqual(r.path);
+      for (const p of r.points)
+        expect(
+          found!.reservation.switches.some(
+            (w) => w.switchId === p.switchId && w.branch === p.branch,
+          ),
+          r.id,
+        ).toBe(true);
+    }
+  },
+  60000,
+);
+it('sichert beide Zufahrten vor der Verzweigung zum Bw und zum Hafen', () => {
+  const n = startStation('westhafen', false).network;
+  const routes = routeCatalog(n, 'Gw');
+  for (const signal of ['R', 'Rn'])
+    expect(
+      routes.some(
+        (r) =>
+          r.signalId === signal &&
+          r.edgeId === 'p1w' &&
+          r.path.some((l) => l.edgeId === 'gx'),
+      ),
+    ).toBe(true);
+  for (const signal of ['S', 'Sn']) {
+    const targets = routeCatalog(n, 'Go')
+      .filter((r) => r.signalId === signal)
+      .map((r) => r.edgeId);
+    expect(targets.sort()).toEqual(['p2e', 'p5e']);
+  }
+  for (const [signal, edge] of [
+    ['SpBw', 'bwz'],
+    ['SpH', 'hz2'],
+  ]) {
+    const exits = routes.filter((r) => r.signalId === signal);
+    expect(exits.map((r) => r.edgeId).sort()).toEqual([
+      'g1',
+      'g2',
+      'g3',
+      'g4',
+      'g5',
+      'g6',
+    ]);
+    for (const r of exits) {
+      expect(r.path.slice(0, 2).map((p) => p.edgeId)).toEqual([edge, 'hz']);
+      expect(r.points.some((p) => p.branch === edge)).toBe(true);
+    }
+  }
+}, 30000);

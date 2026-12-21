@@ -1,5 +1,7 @@
+import { menu } from './menu';
+import { WESTHAFEN_NORTH } from './shore';
 import { markings } from './markings';
-import { terrain } from './terrain';
+import { bed, terrain } from './terrain';
 import { scenery } from './scenery';
 import { objects } from './objects';
 import { harbourDisplays } from './stock-displays';
@@ -19,7 +21,8 @@ import type { LevelData } from '../catalog';
 import { HARBOUR_SITES, WESTHAFEN_INDUSTRIES, FALKENRIED } from './industries';
 import { depotIndustry } from '../industry-kit';
 import { exchange } from '../network/exchange';
-import { harbourTable, treatment } from '../depot';
+import { treatment } from '../depot';
+import { harbourTable, cleaning } from './depot';
 const platforms = { west: 'p1', east: 'p2' };
 const loop = {
   head: ['p3k', 13],
@@ -162,6 +165,7 @@ export const westhafen: LevelData = {
   },
   stockDisplays: harbourDisplays,
   map: {
+    cleaning,
     cranes: [
       {
         kind: 'sand',
@@ -212,44 +216,30 @@ export const westhafen: LevelData = {
       Go: { variant: 'compact' },
     },
     objects,
-    bed: {
-      base: 'ballast',
-      exceptions: [],
-      transitions: {},
-      limits: [
-        { node: 'x2a', offset: -10, edges: ['p1wk', 'p2wk'] },
-        {
-          node: 'gh',
-          turnoutEdge: 'gw',
-          offset: -12,
-          edges: ['gw', 'gx'],
-          reverse: ['gx'],
-        },
-      ],
-    },
+    bed,
     scenery,
     platforms: [
       {
         strip: 'Ia',
         surface: 'paved',
         westEnd: 'open',
-        furniture: [{ kind: 'bench', offsets: [30], repeat: 40 }],
+        furniture: [{ kind: 'bench', offsets: [25], repeat: 37 }],
       },
       {
         strip: 'Ib',
         surface: 'paved',
         westEnd: 'open',
         furniture: [
-          { kind: 'bench', offsets: [30], repeat: 40, angle: Math.PI },
+          { kind: 'bench', offsets: [25], repeat: 37, angle: Math.PI },
         ],
       },
       {
         strip: 'IIb',
         surface: 'paved',
-        westEnd: { segments: 3 },
+        westEnd: 'open',
         furniture: [
-          { kind: 'lamp', offsets: [20, 60, 100] },
-          { kind: 'bench', offsets: [28, 68, 108] },
+          { kind: 'lamp', offsets: [45, 115, 190] },
+          { kind: 'bench', offsets: [35, 105, 180] },
         ],
       },
     ],
@@ -260,6 +250,7 @@ export const westhafen: LevelData = {
     })),
   },
   camera: {
+    portalLimits: { branch: { axis: 'y', boundary: WESTHAFEN_NORTH } },
     fit: { point: { x: 85, y: 25 }, width: 215, minimum: 5 },
     depotSite: 'bw',
     boxes: ['Ww', 'Wo', 'Aw', 'Ao', 'Gw', 'Go'],
@@ -281,17 +272,23 @@ export const westhafen: LevelData = {
         id: 'Ia',
         name: 'Bahnsteig Ia · P1',
         west: X.platformWest,
-        east: 240,
+        east: X.platformEast,
         y: PLATFORM_P1 - 4,
       },
       {
         id: 'Ib',
         name: 'Bahnsteig Ib / IIa · P2 und P3',
         west: X.platformWest,
-        east: 240,
+        east: X.platformEast,
         y: 12,
       },
-      { id: 'IIb', name: 'Bahnsteig IIb', west: 20, east: 185, y: 29 },
+      {
+        id: 'IIb',
+        name: 'Bahnsteig IIb',
+        west: X.platformWest,
+        east: X.platformEast,
+        y: 29,
+      },
     ],
 
     id: 'westhafen',
@@ -310,16 +307,8 @@ export const westhafen: LevelData = {
   interlockingMode: 'automatic',
   paused: true,
   kind: 'Personenbahnhof und Hafenbahn',
-  menu: {
-    preview: 'westhafen.webp',
-    order: 2,
-    title: 'Westhafen · Hafenbahn',
-    description:
-      'Die T 11 setzt am Kopfbahnhof über U1 um. Halte die Durchgangsgleise frei und rangiere mit der T 16.1 am Kai.',
-    region: 'preussen',
-    connections: 'Großstadt, Rosenburg und Falkenried',
-    complexity: 'Hoch',
-  },
+  menu,
+  defaultPlatforms: platforms,
   links: westhafenLinks,
   loading: westhafenLoading,
   sites: [...WESTHAFEN_INDUSTRIES, depotIndustry(8), FALKENRIED],
@@ -367,9 +356,10 @@ export const westhafen: LevelData = {
       rw: 'Reinigung',
       gx: 'GX West',
       ga: 'GA Ost',
-      p5: 'Nebenstrecke',
       p5e: 'Falkenried',
-      p5link: 'Anschluss P2',
+      p5: 'Rampe Falkenried',
+      p5link: 'Anschluss P1',
+      p5m: 'Güterunterführung Ost',
       gw: 'GW West',
       gu: 'GU Ost',
       p3o: 'P3 Ost',

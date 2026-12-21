@@ -1,31 +1,13 @@
 import { ArrowLeft } from 'lucide-react';
-import { useState } from 'react';
-import fallback from '../../rendering/assets/promotion/bahnhof.webp';
+
+import { StationPreview } from '../common/StationPreview';
 import { railwayCodes, railways } from '../../shared/railways';
 import type { StationKey } from '../../shared/district';
 import { stationLevels, type LevelData } from '../../levels/catalog';
 import { RailwayEmblem } from '../common/RailwayEmblem';
 
 export type StationChoice = StationKey | { tutorial: StationKey };
-const previews = import.meta.glob<string>(
-  '../../rendering/assets/promotion/*.webp',
-  { eager: true, import: 'default', query: '?url' },
-);
 type Station = Pick<LevelData, 'id' | 'menu' | 'station'>;
-function StationPreview({ preview }: { preview?: string }) {
-  const [failed, setFailed] = useState(false);
-  const image =
-    preview && previews['../../rendering/assets/promotion/' + preview];
-  return (
-    <img
-      src={(!failed && image) || fallback}
-      onError={() => setFailed(true)}
-      alt=""
-      width="360"
-      height="200"
-    />
-  );
-}
 function StationDetails({ station }: { station: Station['menu'] }) {
   return (
     <dl className="station-facts">

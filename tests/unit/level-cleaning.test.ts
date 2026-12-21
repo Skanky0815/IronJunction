@@ -30,7 +30,7 @@ import {
 it.each([
   ['kleinwalde', 0, 0],
   ['falkenried', 1, 1],
-  ['westhafen', 1, 0],
+  ['westhafen', 1, 1],
 ] as const)(
   'liest Sand und Reinigung in %s auch nach dem Laden',
   (id, sand, cleaning) => {

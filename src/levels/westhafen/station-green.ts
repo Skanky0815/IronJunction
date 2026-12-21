@@ -65,7 +65,7 @@ export function stationGreen(ctx: Layout) {
     bottom: Math.max(...ys),
   };
   const axis =
-    (ctx.network.nodes.cleaningToe.point.y + ctx.network.nodes.p2e.point.y) / 2;
+    (ctx.network.nodes.ekRE.point.y + ctx.network.nodes.p2e.point.y) / 2;
   const height = (p: Point) => level.height + 0.012 + ridge(p, axis);
   const spots = trees.map(([x, offset]) => verge(x, offset, axis));
   ctx.meadow(bounds, height, spots, margins(axis), [], 1, 0, true);

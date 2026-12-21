@@ -48,10 +48,11 @@ export function LeverSection() {
         bedienen Signale. Im Nahzoom liest du die Kennung von Haupt-, Block- und
         Vorsignalen vorn am Mast. Sperrsignale tragen „Hs“ mit Gleisnummer oder
         Ortskürzel. Außerhalb der Hebelbank steht bei „Hs“ das Stellwerkskürzel
-        dabei. Ein Hebel ist verriegelt, solange eine Fahrstraße, ein
-        Flankenschutz oder Fahrzeuge im Weichenbereich die Weiche beanspruchen.
-        Der Hinweis am Hebel nennt den Grund. Bei belegtem Fahrweg zeigen
-        Signalhebel und Fahrstraßenknebel den Halt an.
+        dabei. Vor der Ausfahrt aus einem Anschluss prüfst du das Sperrsignal
+        vor der ersten ferngestellten Weiche. Ein Hebel ist verriegelt, solange
+        eine Fahrstraße, ein Flankenschutz oder Fahrzeuge im Weichenbereich die
+        Weiche beanspruchen. Der Hinweis am Hebel nennt den Grund. Bei belegtem
+        Fahrweg zeigen Signalhebel und Fahrstraßenknebel den Halt an.
       </p>
       <p>
         Haupt- und Gleissperrsignal einer Signalstelle sind voneinander

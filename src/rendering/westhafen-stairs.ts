@@ -1,4 +1,4 @@
-import type { HallPlan } from '../levels/station-structures';
+import type { FootbridgePlan, HallPlan } from '../levels/station-structures';
 import { point, type Part } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { BED_TOP } from './track-style';
@@ -99,11 +99,7 @@ function stairs(id: string, y: number): Part[] {
     {
       id: id + ':steps',
       origin: point(0, y),
-      shapes: [
-        ...flight(stairStart, 5.83),
-        ...landing(),
-        ...flight(stairStart + run + 1.8, 5.83 - rise * 17),
-      ],
+      shapes: stepShapes(),
     },
   ];
 }
@@ -121,5 +117,88 @@ function step(x: number, z: number) {
   return [
     box(x, -1.12, z - rise, 0.31, 2.24, rise, stone, 'platformStone'),
     box(x + 0.25, -1.12, z - 0.032, 0.065, 2.24, 0.037, iron, 'platformIron'),
+  ];
+}
+
+function girder(x: number, y: number, length: number) {
+  const count = Math.ceil(length / 1.65),
+    pitch = length / count;
+  const rod = (a: number, b: number, z: number, h: number, r: number) =>
+    tube(point(x, y + a, z), point(x, y + b, h), r, iron, 'platformIron');
+  return [
+    box(x - 0.08, y, 5.42, 0.16, length, 0.38, iron, 'platformIron'),
+    box(x - 0.055, y, 6.84, 0.11, length, 0.09, trim, 'stationPaint'),
+    rod(0, length, 6.31, 6.31, 0.035),
+    ...Array.from({ length: count }, (_, i) => [
+      rod(i * pitch, i * pitch, 5.75, 6.87, 0.05),
+      rod(
+        i * pitch,
+        (i + 1) * pitch,
+        i % 2 ? 6.83 : 5.84,
+        i % 2 ? 5.84 : 6.83,
+        0.043,
+      ),
+    ]).flat(),
+    rod(length, length, 5.75, 6.87, 0.05),
+  ];
+}
+function bridgeSpan(y: number, next: number) {
+  const length = next - y;
+  return [
+    box(-1.25, y, 5.52, 2.5, length, 0.25, iron, 'platformIron'),
+    box(-1.24, y, 5.77, 2.48, length, 0.06, stone, 'platformStone'),
+    ...girder(-1.22, y, length),
+    ...girder(1.22, y + 1.18, length - 2.36),
+  ];
+}
+function bridgeLanding(id: string, y: number, end: number): Part {
+  const origin = point(1.25 - stairStart, y);
+  return {
+    id: id + ':landing',
+    origin,
+    shapes: [
+      ...sides.flatMap((s) => column(stairStart - 2.27, s, 5.53)),
+      ...(end === 0
+        ? []
+        : [
+            ...girder(stairStart - 2.47, Math.min(0, end * 1.18), 1.18),
+            ...railing(stairStart - 2.5, end * 1.16, 5.83, 2.5, 0, 3),
+            box(
+              stairStart - 2.5,
+              Math.min(0, end * 1.18),
+              5.52,
+              2.5,
+              1.18,
+              0.31,
+              stone,
+              'platformStone',
+            ),
+          ]),
+    ],
+  };
+}
+export function footbridgeParts({ landings }: FootbridgePlan): Part[] {
+  const rows = [...landings].sort((a, b) => a.y - b.y);
+  return rows.flatMap(({ id, y }, i) => {
+    const next = rows[i + 1];
+    return [
+      bridgeLanding(id, y, i === 0 ? -1 : next ? 0 : 1),
+      {
+        id: id + ':steps',
+        origin: point(1.25 - stairStart, y),
+        shapes: stepShapes(),
+      },
+      ...(next
+        ? [{ id: id + ':span', origin: point(), shapes: bridgeSpan(y, next.y) }]
+        : []),
+    ];
+  });
+}
+
+function stepShapes() {
+  return [
+    ...flight(stairStart, 5.83),
+    ...landing(),
+    ...flight(stairStart + run + 1.8, 5.83 - rise * 17),
   ];
 }

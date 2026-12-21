@@ -19,7 +19,7 @@ export function outerEdge(x: number, east: boolean) {
   return east ? -304 + inlet : smooth(u / 55) * (-32 + inlet);
 }
 
-export const WESTHAFEN_NORTH = -162;
+export const WESTHAFEN_NORTH = -324;
 type At = (x: number, y: number) => Point;
 function shoreDistance(x: number, y: number, end: number) {
   const across = eastEdge(y) - x;

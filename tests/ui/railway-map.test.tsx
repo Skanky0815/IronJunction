@@ -4,12 +4,12 @@ import { RailwayMap } from '../../src/ui/landing/RailwayMap';
 
 afterEach(cleanup);
 
-it('bietet nur Falkenried zum Spielen an und kennzeichnet alle Ausblicke', () => {
+it('verlinkt die Bahnhofsauswahl und kennzeichnet alle Ausblicke', () => {
   render(<RailwayMap />);
   expect(screen.getByText('Die Länderbahnen um 1920')).toBeTruthy();
   expect(screen.queryByText(/Elsaß-Lothringen/)).toBeNull();
-  const play = () => screen.queryByRole('link', { name: /Falkenried spielen/ });
-  expect(play()?.getAttribute('href')).toBe('./spiel.html');
+  const play = () => screen.queryByRole('link', { name: /Bahnhof wählen/ });
+  expect(play()?.getAttribute('href')).toBe('#spiel');
   const outlook = screen.getAllByRole('button', { name: /Ausblick/ });
   expect(outlook).toHaveLength(6);
   for (const button of outlook) {

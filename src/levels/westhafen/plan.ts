@@ -1,4 +1,4 @@
-import { harbourTable } from '../depot';
+import { harbourTable } from './depot';
 import { bayAt } from '../../simulation/table-geometry';
 import { westhafenTracks } from './tracks';
 import { HARBOUR_QUAY, HARBOUR_TIGHT_EDGES } from './harbour-tracks';
@@ -47,7 +47,7 @@ function crossings(found: Network['crossings']) {
 const RAMP_DIRECTIONS: [string, 1 | -1][] = [
   ['gw', 1],
   ['gx', 1],
-  ['gu', -1],
+  ['p5link', -1],
 ];
 
 function tracks() {
@@ -62,7 +62,7 @@ function equipment(n: Network) {
   n.stopMarkers = westhafenMarkers(n);
 
   n.engineShed = {
-    stalls: harbourTable.bays.length,
+    stalls: harbourTable.bays.filter((bay) => !bay.outdoor).length,
     edgeId: bayAt(harbourTable, 0).track,
   };
   for (const [id, direction] of RAMP_DIRECTIONS)

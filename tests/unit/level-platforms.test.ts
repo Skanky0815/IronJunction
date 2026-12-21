@@ -54,10 +54,10 @@ it('aligns the elevated platform rows, extensions, benches and lamps in Westhafe
   for (const strip of n.stations![0].platforms!) {
     const row = parts.filter((p) => p.origin.y === strip.y);
     const decks = row.filter(isBoardingSegment);
-    expect(decks).toHaveLength(strip.id === 'IIb' ? 18 : 25);
+    expect(decks).toHaveLength(25);
     expect(decks.every((p) => p.origin.z === 6)).toBe(true);
     expect(row.filter((p) => p.kind === 'bench')).toHaveLength(
-      strip.id === 'IIb' ? 3 : 6,
+      strip.id === 'IIb' ? 3 : 7,
     );
     expect(row.filter((p) => p.kind === 'ramp')).toHaveLength(1);
   }

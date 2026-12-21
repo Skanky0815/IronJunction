@@ -287,7 +287,7 @@ function ScenesHeading() {
     <div className="landing-section-heading">
       <p className="landing-kicker">AUFNAHMEN AUS DEM SPIEL</p>
       <h2 id="scenes-title">
-        Einblicke <em>in Falkenried</em>
+        Einblicke <em>in den Bahnbetrieb</em>
       </h2>
       <p>
         Drehe und neige die Kamera im Spiel, um die Weichenstraße zu überblicken

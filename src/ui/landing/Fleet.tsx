@@ -100,7 +100,7 @@ function FleetCard({ entry, number }: { entry: FleetEntry; number: number }) {
 function FleetHeading() {
   return (
     <div className="landing-fleet-heading">
-      <p className="landing-kicker">FUHRPARK · FALKENRIED</p>
+      <p className="landing-kicker">FUHRPARK</p>
       <h2 id="fleet-title">Fahrzeugverzeichnis</h2>
     </div>
   );

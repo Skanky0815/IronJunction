@@ -14,7 +14,15 @@ export type TablePlan = {
   radius: number;
   speed: number;
   standLength: number;
-  bays: (WorkshopStand & { node: string; angle: number })[];
+  bays: (WorkshopStand & {
+    node: string;
+    angle: number;
+    outdoor?: boolean;
+    name?: string;
+    length?: number;
+    entryNode?: string;
+    entryLabel?: string;
+  })[];
 };
 export const RADIUS = 12;
 export const ANGLE = Math.PI / 12;

@@ -24,7 +24,11 @@ it('ermittelt die Höfe und die Bekohlung für jedes Stationslevel getrennt', ()
   expect(mapYards(w).areas.some((a) => a.kind === 'coal')).toBe(true);
   expect([f, k, w].map(hasQuarry)).toEqual([true, false, false]);
   expect(levelObjects(w).find((o) => o.kind === 'roundhouse')).toMatchObject({
-    apron: expect.arrayContaining([{ x: -68, y: -32 }]),
+    apron: expect.arrayContaining([
+      { x: -49, y: -32 },
+      { x: -61, y: 54 },
+      { x: 202, y: 5 },
+    ]),
   });
 });
 it('erbt trotz gleicher Gleisnamen keine Gebäude, Betriebsflächen oder Vorräte', () => {

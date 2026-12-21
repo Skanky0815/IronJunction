@@ -1,6 +1,12 @@
 import { street, access } from '../levels/westhafen/roads';
 import { portal } from '../levels/westhafen/terrain';
-import { arch, truss, hall, terminal } from '../levels/westhafen/structures';
+import {
+  eastBridge,
+  arch,
+  truss,
+  hall,
+  terminal,
+} from '../levels/westhafen/structures';
 import { forecourt } from '../levels/westhafen/square';
 import type { StructureSpec } from '../levels/objects';
 import { objectKeys } from '../levels/objects';
@@ -22,6 +28,8 @@ export function structureExample(variant: StructureModel): StructureSpec {
       return { variant, design: street };
     case 'hall':
       return { variant, design: terminal };
+    case 'footbridge':
+      return { variant, design: eastBridge };
     case 'throughHall':
     case 'stairs':
       return { variant, design: hall };
@@ -48,6 +56,7 @@ const LABELS = {
   concourse: 'Querbahnsteig mit Eingangsstufen',
   throughHall: 'Halle der Durchgangsgleise',
   hall: 'Offene Kopfbahnsteige · Ausstattung',
+  footbridge: 'Bahnsteigsteg mit drei Treppen',
   stairs: 'Stegabgänge zu Ia und Ib',
   reception: 'Empfangsgebäude mit Querbau',
   square: 'Bahnhofsvorplatz',

@@ -1,3 +1,5 @@
+import { portalStart } from './station-routes';
+import { routeTo } from './track';
 import type { GameState, Network } from '../shared/types';
 import type { ScheduledRun } from '../shared/scheduled-run';
 import type { OperatingRun } from './operating-runs';
@@ -43,9 +45,13 @@ export function scheduledPlatform(
   const markers = n.stopMarkers.filter(
     (m) => m.position.edgeId === r.track && m.kind === 'stop' && m.platform,
   );
-  const dir = -portalById(n, r.entry).position.direction;
-  const marker =
-    markers.find((m) => m.position.direction === dir) ?? markers[0];
+  const start = portalStart(portalById(n, r.entry));
+  if (markers.length === 1) return markers[0].position;
+  const marker = markers.find(
+    ({ position: p }) =>
+      routeTo(n, start, p.edgeId, p.distance, true)?.legs.at(-1)?.direction ===
+      p.direction,
+  );
   if (!marker) throw Error('Fehlender Bahnsteighalt auf ' + r.track);
   return marker.position;
 }

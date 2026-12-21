@@ -40,7 +40,11 @@ function mergeGroup(options: RouteOption[], o: RouteOption, mainId: string) {
     (m) => m.signalId === mainId && endsWith(o.path, sharedLegs(m, o)),
   );
   if (covered.length) o.partnerSignalId = mainId;
-  return covered;
+  return covered.filter((main) =>
+    main.points.every((p) =>
+      o.points.some((q) => q.switchId === p.switchId && q.branch === p.branch),
+    ),
+  );
 }
 
 export function mergeStationRoutes(network: Network, options: RouteOption[]) {

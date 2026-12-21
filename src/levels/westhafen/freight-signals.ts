@@ -16,7 +16,7 @@ function entrySignals(n: Network): Signal[] {
     ],
     [
       'H',
-      'Einfahrt Güterbahnhof Falkenried',
+      'Einfahrt Güterbahnhof Hauptstrecke',
       'semaphore',
       afterStart(n, 'ga'),
       'Go',
@@ -71,7 +71,20 @@ function trackSignals(n: Network): Signal[] {
 
 function harbourLimit(n: Network): Signal[] {
   return build([
-    ['SpH', 'Grenze Hafen · Gw 1', 'ground', afterStart(n, 'hz'), 'Gw'],
+    [
+      'SpH',
+      'Hafen · Ausfahrt zum Güterbahnhof',
+      'ground',
+      afterStart(n, 'hz2'),
+      'Gw',
+    ],
+    [
+      'SpBw',
+      'Bw · Ausfahrt zum Güterbahnhof',
+      'ground',
+      afterStart(n, 'bwz'),
+      'Gw',
+    ],
   ]);
 }
 

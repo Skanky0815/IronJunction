@@ -24,7 +24,8 @@ export function alignTable(n: Network, angle: number, locked: boolean) {
   n.nodes[plan.rotorB].point = b;
   const edge = n.edges[plan.edge];
   edge.geometry = geometry(line(a, b));
-  edge.from = bay?.angle === 0 ? plan.entryNode : plan.rotorA;
+  edge.from =
+    bay?.entryNode ?? (bay?.angle === 0 ? plan.entryNode : plan.rotorA);
   edge.to = bay?.node ?? plan.rotorB;
 }
 

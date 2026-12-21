@@ -7,8 +7,7 @@ export const Y = {
   p1,
   p2,
   p3: 16,
-  branch: 22,
-  falkenried: 86,
+  branch: -19,
   u1: 20.5,
   p4: 25,
   north: p1 - 12,
@@ -18,7 +17,7 @@ export const Y = {
   g4: 68.5,
   g5: 50.5,
   g6: 46,
-  bw: 96,
+  bw: 76,
 };
 
 export const PLATFORM_P1 = Y.p1;
@@ -33,12 +32,15 @@ export const RAMP_GRADIENT = 50;
 const westCrossover = -230;
 const westThroat = -93.97392222801011;
 const westDive = westThroat - 55;
-const eastDive = 835;
+const eastDive = 900;
+const eastMerge = eastDive + 610;
+const crossoverGap = 40;
 const b1End = 320;
 
 export const X = {
   lineLength: 1600,
   platformWest: -10,
+  platformEast: 240,
   x1a: westCrossover,
   x1b: westCrossover + MAIN,
   westMerge: westDive - 583.14,
@@ -58,7 +60,9 @@ export const X = {
   ladderEast: 660,
   eastFork: 780,
   eastDive,
-  eastMerge: eastDive + 542.327,
-  crossoverGap: 40,
+  eastMerge,
+  crossoverGap,
+  branchDescent: 646,
+  northBend: eastMerge + 60,
   depotLength: 196,
 };

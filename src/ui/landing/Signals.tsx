@@ -59,7 +59,7 @@ function SignalCard({ example }: { example: SignalExample }) {
 function SignalHeading() {
   return (
     <div className="landing-section-heading">
-      <p className="landing-kicker">STELLWERK FALKENRIED WEST</p>
+      <p className="landing-kicker">STELLWERKSDIENST</p>
       <h2 id="signals-title">
         An der <em>Hebelbank</em>
       </h2>

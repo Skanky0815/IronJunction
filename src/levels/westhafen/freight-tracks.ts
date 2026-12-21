@@ -130,8 +130,8 @@ export const FREIGHT_SWITCHES: LadderSwitch[] = [
   ['glw0', 'g1w', 'g1', westLadder.firstEdge],
   ['gle0', 'g1o', 'g1', eastLadder.firstEdge],
   ['gf2', 'ga', 'eSouth', 'eToNorth'],
-  ['ju', 'p1o3', 'p1o2', 'gu'],
-  ['je', 'p2o3', 'p2o2', 'p5link'],
+  ['ju', 'p1o3', 'p1o2', 'p5link'],
+  ['je', 'p2o3', 'p2o4', 'ga'],
   ...westLadder.switches,
   ...eastLadder.switches,
 ];

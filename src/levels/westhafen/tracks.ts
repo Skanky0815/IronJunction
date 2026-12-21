@@ -104,7 +104,7 @@ const bayEdges = (): EdgePlan[] => [
   edge('p3k', 'Gleis P3 · Kopf', 'p3k', 'wp3', 25),
   edge('p3', 'Gleis P3 · Bahnsteig IIa', 'wp3', 'ep3', 40),
   edge('p3neck', 'P3 · Weichenspitze Ost', 'ep3', 'cleaningFork', 40),
-  edge('p3clean', 'P3 · Gerade zur Nebenstrecke', 'cleaningFork', 'ekRE', 40),
+  edge('p3clean', 'P3 · Gerade zur Wagenreinigung', 'cleaningFork', 'ekRE', 40),
   edge(
     'p3o',
     'Gleis P3 · Ausfahrt',
@@ -119,7 +119,7 @@ const bayEdges = (): EdgePlan[] => [
   edge('p4curve', 'Gleis P4 · Ausfahrbogen', 'ekRS', 'w4', 40, P4_EXIT.onward),
   edge(
     'ksR',
-    'EKW · P4 zur Nebenstrecke',
+    'EKW · P4 zur Wagenreinigung',
     'ekRE',
     'ekRS',
     40,

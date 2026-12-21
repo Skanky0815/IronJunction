@@ -287,6 +287,7 @@ export const eichenfeld: LevelData = {
   depot: null,
   shunting: { extra: ['G2', 'G5', 'G6'], pullOut: [] },
   interlocking: {
+    ends: ['G2', 'G5', 'G6'],
     numbering: { Ef: 'identifier' },
     columns: ['M1', 'P3', 'G2', 'G5', 'G6'],
     short: {

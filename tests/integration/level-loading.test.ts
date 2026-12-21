@@ -43,7 +43,7 @@ it('trennt gleichnamige Gleise und Bw-Daten', () => {
   expect(hasLoadingSite(a.network, 'g4')).toBe(false);
   expect(hasLoadingSite(b.network, 'g4')).toBe(true);
   expect(loadingSections('coal', a.network)).toEqual(['coal']);
-  expect(loadingSections('coal', b.network)).toEqual(['coal', 'coal2']);
+  expect(loadingSections('coal', b.network)).toEqual(['coal']);
   expect(loadingZone(b.network, 'k3').side).toBe(-1);
   for (const s of [a, b]) {
     const bw = levelData(s.levelId!).sites.find((i) => i.id === 'bw')!;

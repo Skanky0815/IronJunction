@@ -27,11 +27,11 @@ export function addRoundhouse({ nodes, edges }: Yard, plan: TablePlan) {
   };
   nodes[plan.rotorA] = { ...entry };
   nodes[plan.rotorB] = radial(center, 0, plan.radius);
-  for (const { stall, track, node, angle } of plan.bays) {
+  for (const { stall, track, node, angle, name, length } of plan.bays) {
     nodes[node] = radial(center, angle, plan.radius);
-    const distance = plan.radius + plan.standLength;
+    const distance = plan.radius + (length ?? plan.standLength);
     nodes['end' + stall] = radial(center, angle, distance);
-    add(track, 'Lokschuppen Stand ' + stall, node, 'end' + stall, 15);
+    add(track, name ?? 'Lokschuppen Stand ' + stall, node, 'end' + stall, 15);
   }
   add(plan.edge, 'Drehscheibe', plan.entryNode, bayAt(plan, 0).node, 5);
 }

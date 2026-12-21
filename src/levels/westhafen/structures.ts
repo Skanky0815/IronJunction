@@ -1,8 +1,20 @@
-import type { TerminalPlan, HallPlan, BridgePlan } from '../station-structures';
-import { THROUGH_SPACING, YARD_DEPTH } from './layout';
+import type {
+  FootbridgePlan,
+  TerminalPlan,
+  HallPlan,
+  BridgePlan,
+} from '../station-structures';
+import { PLATFORM_P1, THROUGH_SPACING, YARD_DEPTH } from './layout';
 import { BRIDGE_HALF } from './landmarks';
+export const eastBridge: FootbridgePlan = {
+  landings: [
+    { id: 'Ia', y: 4 - PLATFORM_P1 },
+    { id: 'Ib', y: -12 },
+    { id: 'IIb', y: -29 },
+  ],
+};
 export const hall: HallPlan = {
-  length: 240,
+  length: 216,
   spacing: THROUGH_SPACING,
   overhang: 5.5,
   lift: 1.85,
@@ -10,7 +22,7 @@ export const hall: HallPlan = {
   bayLength: 12,
   entranceInset: 3.6,
   labels: ['Ia', 'Ib'],
-  signFrames: [3, 6, 11, 16, 19],
+  signFrames: [3, 6, 10, 14, 17],
   passengers: (
     [
       'stationmaster',

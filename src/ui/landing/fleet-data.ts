@@ -1,3 +1,4 @@
+import { beerClass, esslingenClass } from '../../simulation/beer-class';
 import { offers } from '../../simulation/procurement';
 import type { Vehicle } from '../../shared/types';
 import { catalogEntries } from '../catalog/catalog-source';
@@ -21,7 +22,7 @@ export type FleetEntry = {
   variants: FleetVariant[];
 };
 
-const entries = catalogEntries();
+const entries = catalogEntries([beerClass, esslingenClass]);
 const suppliersByModel = new Map(offers().map((o) => [o.model, o.suppliers]));
 
 function variants(entry: CatalogEntry): FleetVariant[] {

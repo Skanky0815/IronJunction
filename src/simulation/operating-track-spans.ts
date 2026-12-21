@@ -31,7 +31,22 @@ export function stationTrackSpans(n: Network): PullOutSpan[] {
       const sw = n.switches.find((s) => s.nodeId === nodeId);
       return sw ? switchClearance(n, sw.id, id) : 0;
     });
-    return trackSpan(n, id, from, to);
+    const boards = n.stopMarkers
+      .filter(
+        (m) =>
+          m.platform &&
+          m.board &&
+          m.kind === 'stop' &&
+          m.position.edgeId === id,
+      )
+      .map((m) => m.position.distance);
+    if (boards.length < 2) return trackSpan(n, id, from, to);
+    return trackSpan(
+      n,
+      id,
+      Math.max(from, Math.min(...boards)),
+      Math.max(to, edge.geometry.length - Math.max(...boards)),
+    );
   });
 }
 

@@ -154,6 +154,9 @@ export function fieldPaths(origin: Point): TerrainLayout['paths'] {
   const join = (x: number) => [x, trail(origin, x)];
   return [
     ...rearLanes(),
+    lane([711, 240], [714, 197], [708, 166], [674, 167], [635, 169]),
+    lane([-546, 442], [-488, 442], [-421, 441], [-420, 514], [-433, 544]),
+    lane([-765, 338], [-753, 397], [-754, 459], [-823, 461], [-862, 456]),
     lane([-1, 248], [-1, 285], [1, 309], join(-1)),
     lane([85, 248], [85, 281], [85, 305], join(85)),
     lane([250, 248], [250, 285], [248, 296], join(249)),
@@ -169,9 +172,21 @@ export const farms = [
   [-31, 286],
   [343, 285.5],
   [593, 240],
+  [-690, 337],
+  [-492, 338],
+  [-224, 351],
+  [674, 167],
+  [-474, 442],
+  [-815, 460],
 ];
-export function farmPlots(): TerrainLayout['areas'] {
-  const plots: TerrainLayout['areas'] = farms.flatMap(([x, y]) => [
+export function farmPlots(
+  sites = farms,
+  pens = paddocks,
+): TerrainLayout['areas'] {
+  return [...sites.flatMap(farmGround), ...grassPlots(pens)];
+}
+function farmGround([x, y]: number[]): TerrainLayout['areas'] {
+  return [
     {
       kind: 'meadow' as const,
       outline: [
@@ -195,8 +210,7 @@ export function farmPlots(): TerrainLayout['areas'] {
         [-2, 5],
       ].map(([u, v]) => ({ x: x + u, y: y + v })),
     },
-  ]);
-  return [...plots, ...grassPlots()];
+  ];
 }
 
 export const paddocks = [
@@ -204,9 +218,15 @@ export const paddocks = [
   [302, 289, 23, 26],
   [361, 290, 24, 24],
   [610, 245, 16, 30],
+  [-670, 343, 23, 25],
+  [-470, 343, 26, 23],
+  [-262, 356, 19, 25],
+  [642, 171, 13, 22],
+  [-512, 447, 18, 31],
+  [-794, 465, 24, 28],
 ];
-export function grassPlots(): TerrainLayout['areas'] {
-  return paddocks.map(([x, y, w, d]) => ({
+export function grassPlots(pens = paddocks): TerrainLayout['areas'] {
+  return pens.map(([x, y, w, d]) => ({
     kind: 'meadow',
     outline: [
       { x: x - 1, y: y - 1 },
@@ -226,4 +246,22 @@ export const stacks = [
   [454, 314, 2],
   [569, 265, 2],
   [658, 256, 3],
+  [-251, 414, 3],
+  [-211, 457, 2],
+  [-206, 299, 2],
+  [650, 221, 2],
+  [817, 193, 3],
+  [834, 246, 2],
+  [-623, 221, 3],
+  [-654, 316, 2],
+  [-701, 429, 3],
+  [-467, 408, 2],
+  [-526, 517, 3],
+  [-626, 486, 2],
+  [-578, 524, 3],
+  [-813, 366, 3],
+  [-785, 432, 2],
+  [-850, 522, 3],
+  [-401, 292, 2],
+  [739, 300, 3],
 ];

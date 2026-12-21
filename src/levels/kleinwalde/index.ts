@@ -1,3 +1,4 @@
+import { menu } from './menu';
 import { tutorial } from './tutorial';
 import { trackGroup } from '../markings';
 import { scenery } from './scenery';
@@ -182,18 +183,7 @@ export const kleinwalde: LevelData = {
   interlockingMode: 'manual',
   paused: true,
   kind: 'Endbahnhof',
-  menu: {
-    preview: 'kleinwalde.webp',
-    order: 0,
-    tutorial: { id: 'albrecht', label: 'Tutorial starten' },
-    startLabel: 'Freie Übung starten',
-    title: 'Kleinwalde · Endbahnhof',
-    description:
-      'Setze die T 11 um und stelle die Güterwagen an den Ladeplätzen zu. Im Tutorial begleitet dich Albrecht von Hagen von der Einfahrt bis zur Abfahrt.',
-    region: 'preussen',
-    connections: 'Laderampe, Ladestraße, Holzplatz',
-    complexity: 'Niedrig',
-  },
+  menu,
   links: kleinwaldeLinks,
   loading: kleinwaldeLoading,
   sites: KLEINWALDE_INDUSTRIES,

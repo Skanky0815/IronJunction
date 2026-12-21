@@ -18,7 +18,7 @@ function Invitation() {
       <div className="landing-width">
         <BrandPlaque />
         <div>
-          <p className="landing-kicker">FALKENRIED · SPIELBARER PROTOTYP</p>
+          <p className="landing-kicker">SPIELBARER PROTOTYP</p>
           <h2 id="invitation-title">Deine Schicht beginnt.</h2>
           <p>
             Übernimm die Rangierlok oder stell die Einfahrt für den nächsten

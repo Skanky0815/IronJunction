@@ -18,13 +18,15 @@ export function drawRoundhouse(ctx: WorldContext, apron?: Point[]) {
   const table = createTurntable(materials, 0, plan.radius);
   const world = ctx.layers.world;
   const index = world.getChildIndex(ctx.layers.rails) + 1;
-  const bays = plan.bays.map(({ track, angle }) => {
-    const site = singleShedSite(track, ctx.network);
-    const shed = createEngineShed('single', materials, site.angle, false);
-    shed.position.set(site.x, site.y);
-    world.addChildAt(shed, index);
-    return { angle, site, roof: shed.getChildByLabel(ENGINE_SHED_ROOF)! };
-  });
+  const bays = plan.bays
+    .filter((bay) => !bay.outdoor)
+    .map(({ track, angle }) => {
+      const site = singleShedSite(track, ctx.network);
+      const shed = createEngineShed('single', materials, site.angle, false);
+      shed.position.set(site.x, site.y);
+      world.addChildAt(shed, index);
+      return { angle, site, roof: shed.getChildByLabel(ENGINE_SHED_ROOF)! };
+    });
   const centerBay = bays.find((b) => b.angle === 0) ?? bays[0];
   if (centerBay)
     world.addChildAt(

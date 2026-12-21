@@ -168,7 +168,7 @@ function RecordPanel({ current }: Pick<Selection, 'current'>) {
         {current.administration}
       </h3>
       <p>{current.description}</p>
-      {current.playable && <a href="./spiel.html">Falkenried spielen →</a>}
+      {current.playable && <a href="#spiel">Bahnhof wählen →</a>}
     </div>
   );
 }
@@ -222,9 +222,9 @@ function AtlasHeading() {
       <p className="atlas-story">
         Was wäre, wenn die Länderbahnen nach dem Ersten Weltkrieg eigenständig
         geblieben wären? In Dampf und Eisen fahren sie unter ihren alten Namen
-        weiter. So rangierst du im fiktiven Falkenried mit einer preußischen T 3
-        auch Wagen aus Bayern und Sachsen. Fahrzeuge, Signale und
-        Betriebsabläufe folgen historischen Vorbildern.
+        weiter. So rangierst du mit einer preußischen T 3 auch Wagen aus Bayern
+        und Sachsen. Fahrzeuge, Signale und Betriebsabläufe folgen historischen
+        Vorbildern.
       </p>
     </>
   );

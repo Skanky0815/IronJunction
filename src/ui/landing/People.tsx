@@ -67,7 +67,7 @@ export function People() {
     >
       <p className="landing-kicker">PERSONAL & BETRIEBE</p>
       <h2 id="people-title">
-        Die Gesichter <em>aus Falkenried.</em>
+        Die Stimmen <em>im Betriebsfunk.</em>
       </h2>
       <p className="landing-people-intro">
         Vom Führerstand bis zum Sägewerk hat jeder seine eigene Art, sich im
