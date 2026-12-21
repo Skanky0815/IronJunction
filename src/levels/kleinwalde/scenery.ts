@@ -1,4 +1,12 @@
 import {
+  southernFarms,
+  grazing,
+  farmLanes,
+  pastureHedges,
+  farmDetails,
+  southFields,
+} from './south-farms';
+import {
   yardBuildings,
   yardDrives,
   yardFences,
@@ -60,7 +68,7 @@ const margins = [
   [46, 44, 56, 123],
   [149, 25, 160, 113],
   [229, 39, 219, 117],
-  [303, 48, 291, 132],
+  ...pastureHedges,
   [422, 42, 439, 120],
   [159, -46, 215, -53],
   [238, -52, 315, -56],
@@ -83,6 +91,7 @@ const farmland: Farmland = {
   drives: [
     ...paths,
     ...yardDrives,
+    ...farmLanes,
     ...villageDrives,
     [[143, -40, 146, -40, 146, -74, 143, -74], 0.014],
     [[126, -74, 144, -74, 144, -71, 126, -71], 0.013],
@@ -118,7 +127,7 @@ const farmland: Farmland = {
     [452, -29, 549, -46, 554, 43, 451, 33],
     [-92, 53, 43, 29, 53, 126, -78, 134],
     [154, 22, 225, 36, 215, 119, 164, 115],
-    [233, 37, 298, 45, 285, 138, 223, 119],
+    ...southFields,
   ],
   roads: [
     [[30, -27, 388, -27, 388, -23, 30, -23], 0.015],
@@ -131,6 +140,9 @@ const farmland: Farmland = {
 };
 export const scenery: Scenery = settlement({
   views: {
+    suedhoefe: { x: 304, y: 56, zoom: 8 },
+    obstwiesen: { x: 271, y: 57, zoom: 13 },
+    pferdeweide: { x: 363, y: 84, zoom: 10 },
     ladestrasse: { x: 317, y: 25, zoom: 11 },
     holzplatz: { x: 291, y: 28, zoom: 21 },
     kohlebansen: { x: 310, y: 26, zoom: 23 },
@@ -178,6 +190,11 @@ export const scenery: Scenery = settlement({
     { houses: sites, ground: 0, paths: false },
     { houses: village, ground: 0.02, paths: false },
     { kind: 'farms', farms: farmsteads },
+    { kind: 'farms', farms: southernFarms },
+    { houses: farmDetails, ground: 0.014, paths: false },
+    { trees: { x: 233, y: 42, step: 4, count: 2, scale: 0.54 } },
+    { trees: { x: 282, y: 46, step: 4, count: 2, scale: 0.58 } },
+    { trees: { x: 389, y: 66, step: 6, count: 4, scale: 0.57, wave: 1.9 } },
     {
       kind: 'model',
       variant: 'fountain',
@@ -205,12 +222,14 @@ export const scenery: Scenery = settlement({
         [115, -71, 25, 20],
         [101, 45, 29, 25],
         [313, 48, 30, 18],
+        ...grazing,
       ],
       stacks: [
         [129, -92, 2],
         [205, 75, 3],
         [259, -79, 2],
-        [396, 94, 2],
+        [396, 123, 2],
+        [278, 94, 3],
         [63, 93, 2],
       ],
     },

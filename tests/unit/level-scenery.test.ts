@@ -1,3 +1,4 @@
+import { insideFill } from '../../src/rendering/tracks/track3d/track3d-station-fill';
 import type { Town } from '../../src/levels/scenery';
 import { urbanLamps } from '../../src/rendering/town-house-urban-blocks';
 import { townSettlementSites } from '../../src/rendering/town-house-settlement';
@@ -110,6 +111,26 @@ describe('Kulissen aus Leveldaten', () => {
     expect(plan.woods!.orchardX).toContain(178);
     expect(n.edges[plan.woods!.track]).toBeDefined();
     expect(telegraphLines(n)).toEqual([]);
+  });
+  it('schließt den Sand bis zum Ende der Kleinwalder Ladestraße und hält die südlichen Weiden frei', () => {
+    const n = startStation('kleinwalde', false).network;
+    for (let x = 279; x <= 368; x++)
+      for (const y of [19, 22, 24]) expect(insideFill(n, { x, y })).toBe(true);
+    expect(insideFill(n, { x: 329, y: 43 })).toBe(false);
+    const items = scenePlan(n)!.layout!(n);
+    const farms = items
+      .flatMap((d) => (d.kind === 'farms' ? d.farms : []))
+      .filter(([, y]) => y > 40);
+    expect(farms).toHaveLength(3);
+    const paddocks = items
+      .flatMap((d) => (d.kind === 'pastures' ? d.paddocks : []))
+      .filter(([, y]) => y > 40);
+    expect(paddocks.length).toBeGreaterThanOrEqual(5);
+    for (const [x, y, w, h] of paddocks)
+      for (const [a, b] of farms)
+        expect(
+          x + w <= a - 14 || x >= a + 14 || y + h <= b + 4 || y >= b + 26,
+        ).toBe(true);
   });
   it('hält die Dekoration des Kleinwalder Ladehofs aus den Ladegleisen und der östlichen Zufahrt heraus', () => {
     const n = startStation('kleinwalde', false).network;

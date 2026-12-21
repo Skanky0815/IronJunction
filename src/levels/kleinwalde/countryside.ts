@@ -52,7 +52,6 @@ export const outerFields = [
   ...outerPlots(1),
   ...strips([318, -186, 168, 111], [4, 2, 3]),
   ...strips([50, 79, 98, 123], [3, 2, 4]),
-  ...strips([308, 76, 118, 128], [4, 3]),
   ...strips([447, 47, 156, 141], [3, 2]),
 ];
 export const paths = [
