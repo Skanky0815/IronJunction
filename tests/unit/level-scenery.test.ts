@@ -111,6 +111,35 @@ describe('Kulissen aus Leveldaten', () => {
     expect(n.edges[plan.woods!.track]).toBeDefined();
     expect(telegraphLines(n)).toEqual([]);
   });
+  it('hält die Dekoration des Kleinwalder Ladehofs aus den Ladegleisen und der östlichen Zufahrt heraus', () => {
+    const n = startStation('kleinwalde', false).network;
+    const items = scenePlan(n)!.layout!(n);
+    const props = items
+      .filter((d) => d.kind === 'model')
+      .filter((d) => d.p.y > 0);
+    expect(props.map((d) => d.variant)).toEqual(
+      expect.arrayContaining(['boards', 'dray', 'casks']),
+    );
+    const pads = items.filter((d) => d.kind === 'paving');
+    for (const prop of props) {
+      expect(
+        pads.some(
+          ({ p, width, depth }) =>
+            prop.p.x >= p.x &&
+            prop.p.x <= p.x + width &&
+            prop.p.y >= p.y &&
+            prop.p.y <= p.y + depth,
+        ),
+      ).toBe(true);
+      expect(prop.p.y).toBeGreaterThan(22);
+    }
+    const fences = items
+      .filter((d) => d.kind === 'house')
+      .filter((d) => d.variant === 'fence');
+    expect(fences.some(({ p }) => p.x > 362 && p.x < 368 && p.y > 30)).toBe(
+      false,
+    );
+  });
   it('bindet die Hafenstraße und Gehölze an den Kai', () => {
     const n = startStation('westhafen', false).network;
     const plan = scenePlan(n)!;

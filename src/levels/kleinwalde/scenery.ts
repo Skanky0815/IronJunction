@@ -1,4 +1,12 @@
 import {
+  yardBuildings,
+  yardDrives,
+  yardFences,
+  yardLamps,
+  yardPaving,
+  yardProps,
+} from './loading-yard';
+import {
   stationHouses,
   gardenDetails,
   forecourt,
@@ -44,7 +52,10 @@ const margins = [
   [317, -72, 440, -72],
   [-84, 46, 141, 16],
   [156, 17, 223, 31],
-  [235, 32, 297, 40],
+  [235, 32, 266, 36],
+  [264, 21, 264, 34],
+  [288, 41, 301, 42],
+  [372, 31, 401, 29],
   [311, 69, 412, 70],
   [46, 44, 56, 123],
   [149, 25, 160, 113],
@@ -71,6 +82,7 @@ const driveWidths: Partial<Record<VillageSite[0], number>> = {
 const farmland: Farmland = {
   drives: [
     ...paths,
+    ...yardDrives,
     ...villageDrives,
     [[143, -40, 146, -40, 146, -74, 143, -74], 0.014],
     [[126, -74, 144, -74, 144, -71, 126, -71], 0.013],
@@ -119,6 +131,10 @@ const farmland: Farmland = {
 };
 export const scenery: Scenery = settlement({
   views: {
+    ladestrasse: { x: 317, y: 25, zoom: 11 },
+    holzplatz: { x: 291, y: 28, zoom: 21 },
+    kohlebansen: { x: 310, y: 26, zoom: 23 },
+    laderampe: { x: 341, y: 27, zoom: 17 },
     vorplatz: { x: 270, y: -19, zoom: 22 },
     bahnhofsviertel: { x: 257, y: -23, zoom: 9 },
     bahnhofstrasse: { x: 167, y: -24, zoom: 5 },
@@ -134,6 +150,15 @@ export const scenery: Scenery = settlement({
   farmland,
   blocks: [
     { paving },
+    { paving: yardPaving },
+    ...yardProps,
+    { kind: 'lamps', points: yardLamps },
+    { houses: yardBuildings, ground: 0.038, paths: false },
+    { houses: yardFences, ground: 0.01, paths: false },
+    { trees: { x: 268, y: 35.5, step: 5, count: 3, scale: 0.61, wave: 0.6 } },
+    { trees: { x: 320, y: 38, step: 5, count: 2, scale: 0.57 } },
+    { trees: { x: 357, y: 39, step: 4, count: 2, scale: 0.66 } },
+    { trees: { x: 380, y: 34, step: 6, count: 4, scale: 0.76, wave: 1.6 } },
     { kind: 'lamps', points: streetLamps },
     {
       kind: 'model',
