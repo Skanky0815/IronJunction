@@ -96,7 +96,7 @@ test('a real interlocking command drives the shared blade and reduced motion sna
     .getByRole('button', { name: 'Fahrstraße ab Hs 2 sperren', exact: true })
     .click();
   await expect(page.getByTestId('prepared-route')).toContainText(
-    'Hs 2Testgleis · Zufahrt',
+    'Hs 2Ra 10 Testgleis',
   );
   await page
     .getByRole('button', { name: 'Signalhebel Tw · Hs 2 umlegen', exact: true })
