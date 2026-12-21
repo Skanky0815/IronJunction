@@ -19,6 +19,7 @@ export const FREIGHT_TARIFF: Record<Commodity, number> = {
   Schotter: 4,
   Stückgut: 14,
   Expressgut: 22,
+  Bier: 22,
   Seefisch: 22,
   Post: 18,
   Kohle: 5,

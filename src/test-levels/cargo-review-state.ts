@@ -1,3 +1,4 @@
+import { beerNumber } from '../shared/beer-wagon';
 import type {
   CargoOrder,
   GameState,
@@ -67,23 +68,33 @@ function zoneCenter(s: GameState, site: LoadingSite) {
   return (zone.high + zone.low) / 2;
 }
 
+function reviewVehicle(c: CargoReviewCase) {
+  return wagonVehicle(
+    c.wagon,
+    {
+      id: WAGON,
+      number: c.commodity === 'Bier' ? beerNumber(c.brakeCab) : c.wagon.mark,
+      owner: 'Testebene',
+    },
+    { ...standardVariant, brakeCab: c.brakeCab },
+  );
+}
+
 function position(
   s: GameState,
   c: CargoReviewCase,
   site: LoadingSite,
   facing: 1 | -1,
 ) {
-  const v = wagonVehicle(
-    c.wagon,
-    { id: WAGON, number: c.wagon.mark, owner: 'Testebene' },
-    { ...standardVariant, brakeCab: c.brakeCab },
-  );
+  const v = reviewVehicle(c);
   v.facing = facing;
   v.kind = loadKind(c.wagon);
   const l = site === 'mine' ? initialFleet()['lok-01'] : null;
   const head = l
     ? quarrySite(s.network).distance + v.length / 2 + l.length - 22
-    : zoneCenter(s, site) + v.length / 2;
+    : zoneCenter(s, site) +
+      v.length / 2 -
+      (site === 'goodsShed' && c.commodity === 'Bier' ? 14 : 0);
   s.vehicles = l ? { [l.id]: l, [v.id]: v } : { [v.id]: v };
   s.consists.push(
     parked(

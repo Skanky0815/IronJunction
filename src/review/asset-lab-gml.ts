@@ -1,3 +1,9 @@
+import {
+  beerSetup,
+  beerDefaults,
+  beerZoom,
+  describeBeer,
+} from './asset-lab-beer-setup';
 import { a8Setup, a8Defaults, describeA8 } from './asset-lab-a8-setup';
 import { otSetup, otDefaults, describeOt } from './asset-lab-ot-setup';
 import {
@@ -24,6 +30,7 @@ import {
 } from './asset-lab-fischwagen-setup';
 import { pfwSetup, pfwDefaults, describePfw } from './asset-lab-pfw';
 export const gmlSetup = () =>
+  beerSetup() ||
   workSetup() ||
   a8Setup() ||
   otSetup() ||
@@ -32,25 +39,27 @@ export const gmlSetup = () =>
       new URLSearchParams(location.search).get('setup') ?? '',
     ));
 export const gmlStorageKey = () =>
-  a8Setup()
-    ? 'ironjunction.assetLab.a8.v3'
-    : otSetup()
-      ? 'ironjunction.assetLab.ot.v2'
-      : shortSetup()
-        ? workSetup()
-          ? 'ironjunction.assetLab.x.v5'
-          : 'ironjunction.assetLab.a6-a7.v2'
-        : kesselSetup()
-          ? 'ironjunction.assetLab.kessel.v2'
-          : nmSetup()
-            ? 'ironjunction.assetLab.nm.v2'
-            : fischwagenSetup()
-              ? 'ironjunction.assetLab.fischwagen.v1'
-              : iic13Setup()
-                ? 'ironjunction.assetLab.iic13.v1'
-                : pfwSetup()
-                  ? 'ironjunction.assetLab.pfw.v1'
-                  : 'ironjunction.assetLab.gml.v1';
+  beerSetup()
+    ? 'ironjunction.assetLab.bierwagen.v2'
+    : a8Setup()
+      ? 'ironjunction.assetLab.a8.v3'
+      : otSetup()
+        ? 'ironjunction.assetLab.ot.v2'
+        : shortSetup()
+          ? workSetup()
+            ? 'ironjunction.assetLab.x.v5'
+            : 'ironjunction.assetLab.a6-a7.v2'
+          : kesselSetup()
+            ? 'ironjunction.assetLab.kessel.v2'
+            : nmSetup()
+              ? 'ironjunction.assetLab.nm.v2'
+              : fischwagenSetup()
+                ? 'ironjunction.assetLab.fischwagen.v1'
+                : iic13Setup()
+                  ? 'ironjunction.assetLab.iic13.v1'
+                  : pfwSetup()
+                    ? 'ironjunction.assetLab.pfw.v1'
+                    : 'ironjunction.assetLab.gml.v1';
 const VIEWS = {
   model: 'Schrägansicht',
   side: 'Seitenansicht',
@@ -88,6 +97,7 @@ function labVehicle(cab: boolean) {
 }
 const defaultViews = Object.keys(VIEWS).filter((view) => view !== 'boards');
 export function gmlDefaults(): LabAsset[] {
+  if (beerSetup()) return beerDefaults();
   if (a8Setup()) return a8Defaults();
   if (otSetup()) return otDefaults();
   if (nmSetup()) return nmDefaults();
@@ -125,31 +135,34 @@ function gmlRows(): LabAsset[] {
     ]);
 }
 export const gmlZoom = () =>
-  a8Setup()
-    ? Math.min(
-        (document.querySelector('#viewport')!.clientWidth - 40) / 25,
-        (document.querySelector('#viewport')!.clientHeight - 30) / 42,
-      )
-    : otSetup() || workSetup()
+  beerSetup()
+    ? beerZoom()
+    : a8Setup()
       ? Math.min(
-          (document.querySelector('#viewport')!.clientWidth - 50) /
-            (workSetup() ? 42 : 26),
-          (document.querySelector('#viewport')!.clientHeight - 50) /
-            (workSetup() ? 22 : 26),
+          (document.querySelector('#viewport')!.clientWidth - 40) / 25,
+          (document.querySelector('#viewport')!.clientHeight - 30) / 42,
         )
-      : kesselSetup()
+      : otSetup() || workSetup()
         ? Math.min(
-            (document.querySelector('#viewport')!.clientWidth - 50) / 30,
-            (document.querySelector('#viewport')!.clientHeight - 50) / 39,
+            (document.querySelector('#viewport')!.clientWidth - 50) /
+              (workSetup() ? 42 : 26),
+            (document.querySelector('#viewport')!.clientHeight - 50) /
+              (workSetup() ? 22 : 26),
           )
-        : Math.min(
-            (document.querySelector('#viewport')!.clientWidth - 60) /
-              (nmSetup() ? 30 : 39),
-            (document.querySelector('#viewport')!.clientHeight - 60) /
-              (nmSetup() ? 34 : 55),
-          );
+        : kesselSetup()
+          ? Math.min(
+              (document.querySelector('#viewport')!.clientWidth - 50) / 30,
+              (document.querySelector('#viewport')!.clientHeight - 50) / 39,
+            )
+          : Math.min(
+              (document.querySelector('#viewport')!.clientWidth - 60) /
+                (nmSetup() ? 30 : 39),
+              (document.querySelector('#viewport')!.clientHeight - 60) /
+                (nmSetup() ? 34 : 55),
+            );
 export function describeGml() {
   if (!gmlSetup()) return;
+  if (beerSetup()) return describeBeer();
   if (a8Setup()) return describeA8();
   if (otSetup()) return describeOt();
   if (shortSetup()) return describeShort();

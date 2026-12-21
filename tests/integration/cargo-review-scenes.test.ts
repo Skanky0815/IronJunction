@@ -52,6 +52,8 @@ describe('Ladeprüfungen der spielbaren Wagen', () => {
   });
 
   it.each([
+    'bierwagen-bier-kwRamp-lindenau',
+    'bierwagen-haus-bier-westhafen-goodsShed',
     'nm-seefisch-westhafen-goodsShed',
     'ommk-kohle-lindenau-bw',
     'otmmk-kohle-lindenau-bw',

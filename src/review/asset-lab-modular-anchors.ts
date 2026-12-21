@@ -1,3 +1,4 @@
+import { drawBeerAnchors } from './asset-lab-beer';
 import { drawT161Anchors } from './asset-lab-t161-anchors';
 import { drawShortAnchors } from './asset-lab-short-anchors';
 import { drawKesselAnchors } from './asset-lab-kessel';
@@ -59,6 +60,7 @@ const STATEFUL: Record<
   kessel: drawKesselAnchors,
   v: drawA8Anchors,
   ot: drawOtAnchors,
+  bierwagen: drawBeerAnchors,
   fischwagen: drawFischwagenAnchors,
   ssml: drawSsmlAnchors,
   flatWagon: drawFlatWagonAnchors,

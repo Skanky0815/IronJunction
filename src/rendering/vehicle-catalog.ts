@@ -1,3 +1,6 @@
+import { containsBeer } from './beer-wagon-vehicle';
+import { beerAnchors } from './beer-wagon-anchors';
+import { placedBeerWagon } from './beer-wagon';
 import { containsA8, a8Anchors, placedA8 } from './a8-model';
 import { containsOt, otAnchors, placedOt } from './ot-model';
 import { containsT161 } from './t161-vehicle';
@@ -153,6 +156,12 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     anchors: MODULAR_ANCHORS,
     tailPoints: () => otAnchors(),
     contains: containsOt,
+  },
+  bierwagen: {
+    parts: (v) => placedBeerWagon(v.brakeCab),
+    anchors: MODULAR_ANCHORS,
+    tailPoints: (v) => beerAnchors(v.brakeCab),
+    contains: containsBeer,
   },
   fischwagen: {
     parts: () => placedFischwagen(),

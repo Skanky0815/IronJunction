@@ -46,6 +46,7 @@ export const COMMODITIES: Commodity[] = [
   'Stückgut',
   'Expressgut',
   'Post',
+  'Bier',
   'Seefisch',
   'Kohle',
 ];
@@ -135,6 +136,7 @@ export const INDUSTRIES: IndustryConfig[] = [
       store('Stückgut', 'input', [40, 8, 10, 30]),
       store('Expressgut', 'input', [12, 0, 0, 0]),
       store('Post', 'input', [10, 4, 3, 8]),
+      store('Bier', 'input', [30, 0, 0, 0]),
       store('Seefisch', 'input', [20, 0, 5, 15]),
     ],
     recipes: [
@@ -181,6 +183,7 @@ export const INDUSTRIES: IndustryConfig[] = [
       store('Stückgut', 'output', [100, 40, 0, 0]),
       store('Expressgut', 'output', [20, 6, 0, 0]),
       store('Post', 'output', [40, 12, 0, 0]),
+      store('Bier', 'input', [30, 0, 0, 0]),
       store('Schotter', 'input', [200, 40, 60, 160]),
     ],
     recipes: [
@@ -226,6 +229,7 @@ export const INDUSTRIES: IndustryConfig[] = [
     stores: [
       store('Schnittholz', 'input', [120, 40, 30, 90]),
       store('Schotter', 'input', [150, 60, 40, 110]),
+      store('Bier', 'output', [30, 0, 0, 0]),
       store('Seefisch', 'output', [60, 30, 0, 0]),
     ],
     recipes: [
@@ -308,6 +312,7 @@ export const KLEINWALDE_INDUSTRIES: IndustryConfig[] = [
     loadingSide: 1,
     stores: [
       store('Stückgut', 'input', [20, 0, 5, 8]),
+      store('Bier', 'output', [30, 0, 0, 0]),
       store('Kartoffeln', 'output', [20, 8, 0, 0]),
       store('Getreidesäcke', 'output', [20, 8, 0, 0]),
     ],

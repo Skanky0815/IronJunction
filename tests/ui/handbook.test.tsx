@@ -38,7 +38,10 @@ describe('Handbuch', () => {
       section(book, 'Transportaufträge und Ladearbeit').textContent,
     ).toContain('Ladezone');
     const goods = section(book, 'Warenarten und passende Wagen');
-    expect(goods.querySelectorAll('tbody tr')).toHaveLength(10);
+    expect(goods.querySelectorAll('tbody tr')).toHaveLength(11);
+    expect(
+      within(goods).getByText('Bier').closest('tr')?.textContent,
+    ).toContain('BI (15 t)');
     expect(
       within(goods).getByText('Expressgut').closest('tr')?.textContent,
     ).toContain('G II c 13 (8 t)');

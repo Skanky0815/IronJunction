@@ -4,9 +4,9 @@ import { point } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
 import { wagonPart } from './goods-wagon-primitives';
 
-export function g10BrakeCab() {
+export function g10BrakeCab(separateDoors = false) {
   return [
-    ...cabParts().map((p) => ({
+    ...cabParts(separateDoors).map((p) => ({
       ...p,
       origin: point(p.origin.x + 0.15, p.origin.y, p.origin.z),
     })),
@@ -14,11 +14,11 @@ export function g10BrakeCab() {
   ];
 }
 
-function cabParts() {
+function cabParts(separateDoors: boolean) {
   return [
     wagonPart('brake-cab', [
       box(3.05, -0.68, 2.1, 1.12, 1.36, 0.12, 0x4d4837, 'timber'),
-      ...[-1, 1].flatMap((side) => cabSide(side)),
+      ...(separateDoors ? [] : [-1, 1].flatMap(cabSide)),
       ...[3.08, 4.12].flatMap((x) => cabEnd(x)),
       ...[3.07, 4.19].map(cabGable),
     ]),
@@ -26,7 +26,7 @@ function cabParts() {
     brakeCabInterior('g10:brake-cab-interior', 'g10', point(3.6, 0, 2.22)),
   ];
 }
-function cabSide(side: number) {
+export function cabSide(side: number) {
   const y = side * 0.66 - 0.04;
   return [
     box(3.08, y, 2.22, 1.08, 0.08, 1.23, 0x86523e, 'wagonCabWood'),

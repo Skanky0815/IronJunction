@@ -1,7 +1,7 @@
 import type { Commodity, IndustryId } from '../shared/economy-types';
 import {
   cargoSpec,
-  wagonClasses,
+  cargoWagonClasses,
   type WagonClass,
 } from '../simulation/wagon-classes';
 
@@ -18,6 +18,10 @@ const routes = {
   Schotter: [['mine', 'lindenau']],
   Stückgut: [['lindenau', 'goodsShed']],
   Expressgut: [['lindenau', 'goodsShed']],
+  Bier: [
+    ['kwRamp', 'lindenau'],
+    ['westhafen', 'goodsShed'],
+  ],
   Seefisch: [['westhafen', 'goodsShed']],
   Post: [['lindenau', 'goodsShed']],
   Kohle: [
@@ -62,7 +66,7 @@ function wagonCases(wagon: WagonClass, brakeCab: boolean): CargoReviewCase[] {
 }
 
 export function cargoReviewCases() {
-  return wagonClasses.flatMap((wagon) =>
+  return cargoWagonClasses.flatMap((wagon) =>
     (wagon.cab === 'optional'
       ? [false, true]
       : [wagon.cab === 'always']

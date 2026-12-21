@@ -1,3 +1,4 @@
+import { beerCatalogue } from './asset-lab-beer-setup';
 import { nmCatalogue } from './asset-lab-nm';
 import { goodsCatalogue } from './asset-lab-goods';
 import { townCatalogue, townDefinition } from './asset-lab-town';
@@ -66,6 +67,7 @@ export type Definition = {
       | 'kessel'
       | 'v'
       | 'ot'
+      | 'bierwagen'
       | 'fischwagen'
       | 'pwpost'
       | 'cc'
@@ -148,6 +150,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...nmCatalogue(),
   ...a8Catalogue(),
   ...otCatalogue(),
+  ...beerCatalogue(),
   ...fischwagenCatalogue(),
   ...ommkCatalogue(),
   ...g10Catalogue(),

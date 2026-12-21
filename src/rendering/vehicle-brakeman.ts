@@ -1,3 +1,4 @@
+import { isBeerWagon, beerTrackPose } from './beer-wagon-vehicle';
 import { isFischwagen, fischwagenTrackPose } from './fischwagen-vehicle';
 import { isShortWagon, shortTrackPose } from './short-wagon';
 import { isNm, nmTrackPose } from './nm-vehicle';
@@ -50,6 +51,7 @@ export function vehicleBrakemanPose(
   v: Vehicle,
   pose: { x: number; y: number; angle: number },
 ) {
+  if (isBeerWagon(v)) return beerTrackPose(s, v);
   if (isFischwagen(v)) return fischwagenTrackPose(s, v);
   if (isNm(v)) return nmTrackPose(s, v);
   if (isShortWagon(v)) return shortTrackPose(s, v);

@@ -1,3 +1,4 @@
+import { beerPreview } from './asset-lab-beer-preview';
 import { fishPreviewSpec } from './asset-lab-fischwagen-preview';
 import { gmlPreviewSpec } from './asset-lab-gml-preview';
 import { iic13PreviewSpec } from './asset-lab-iic13-preview';
@@ -143,6 +144,7 @@ function vehiclePreviewSpec(kind: string): PreviewSpec | null {
     !kind.endsWith(':loaded')
   )
     return shortPreview(kind);
+  if (kind.startsWith('bierwagen:')) return beerPreview(kind);
   if (definition(kind).object?.type === 'fischwagen') return fishPreviewSpec;
   if (definition(kind).object?.type === 'gml') return gmlPreviewSpec(kind);
   if (definition(kind).object?.type === 'iic13') return iic13PreviewSpec();

@@ -1,12 +1,12 @@
 import type { Commodity } from '../../shared/types';
 import { FREIGHT_TARIFF } from '../../simulation/prices';
-import { cargoSpec, wagonClasses } from '../../simulation/wagon-classes';
+import { cargoSpec, cargoWagonClasses } from '../../simulation/wagon-classes';
 import { mark, tonnes } from '../ledger/format';
 import { Section } from './Figure';
 
 function compatibleWagons(goods: Commodity) {
   const options = new Set<string>();
-  for (const wagon of wagonClasses) {
+  for (const wagon of cargoWagonClasses) {
     const spec = cargoSpec(wagon.model, goods);
     if (!spec) continue;
     const name = [wagon.mark, wagon.pattern].filter(Boolean).join(' ');

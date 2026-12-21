@@ -1,3 +1,4 @@
+import { isBeerWagon, beerTrackPose } from './beer-wagon-vehicle';
 import { isPostVehicle } from './pwpost-vehicle';
 import { POST } from './post-model';
 import { isShortWagon, shortTrackPose } from './short-wagon';
@@ -39,6 +40,7 @@ function computeVehiclePoses(s: GameState) {
     if (isNm(v)) return { ...p, ...nmTrackPose(s, v) };
     if (isA8(v)) return { ...p, ...a8TrackPose(s, v) };
     if (isOt(v)) return { ...p, ...otTrackPose(s, v) };
+    if (isBeerWagon(v)) return { ...p, ...beerTrackPose(s, v) };
     if (isFischwagen(v)) return { ...p, ...fischwagenTrackPose(s, v) };
     return otherVehiclePose(s, p);
   });

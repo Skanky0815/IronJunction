@@ -12,6 +12,7 @@ const GOODS: Record<Commodity, [string, boolean]> = {
   Schnittholz: ['die Bretter', true],
   Stückgut: ['die Kisten', true],
   Expressgut: ['die Expresskisten', true],
+  Bier: ['die Bierfässer', true],
   Seefisch: ['die Fischkörbe', true],
   Post: ['die Postsäcke', true],
   Schotter: ['der Schotter', false],

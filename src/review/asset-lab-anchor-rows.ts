@@ -10,6 +10,9 @@ import type { LabView } from './asset-lab-drawing';
 import type { LabAsset } from './asset-lab-state';
 
 const names: Record<string, string> = {
+  ice: 'Eisfüllung',
+  lidHandle: 'Klappengriff',
+  crank: 'Bremskurbel',
   hatch: 'Klappenband',
   edge: 'Klappenkante',
   handle: 'Türgriff',

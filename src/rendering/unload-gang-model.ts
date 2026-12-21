@@ -1,3 +1,4 @@
+import { beerBarrel } from './beer-barrel';
 import { fishBasket } from './fish-basket';
 import { parcel } from './cargo-parcel';
 import { placeAssembly, point } from './modular/assembly';
@@ -16,7 +17,8 @@ import { stackedLogs } from './cargo-loads';
 import type { LoadBed } from './cargo-bed';
 import { CRATE_SIZES, luggageCrate } from './luggage-crate';
 
-export type GangGoods = 'fish' | 'crates' | 'logs' | 'coal' | 'parcels';
+export type GangGoods =
+  'beer' | 'fish' | 'crates' | 'logs' | 'coal' | 'parcels';
 export type GangMember = {
   at: Vec3;
   angle: number;
@@ -161,6 +163,12 @@ function crates(fill: number): Part['shapes'] {
   }).flat();
 }
 
+function barrels(fill: number) {
+  return Array.from({ length: Math.ceil(fill * FILL_STEPS) }, (_, i) =>
+    beerBarrel(((i % 3) - 1) * 0.71, i < 3 ? 0.09 : 0.8, 0),
+  ).flat();
+}
+
 function goodsParts(goods: GangGoods, ramp: boolean, fill: number): Part[] {
   const at = point(0, ramp ? 3.05 : goods === 'logs' ? 4.5 : 3.4);
   const part = (id: string, shapes: Part['shapes']): Part => ({
@@ -168,6 +176,7 @@ function goodsParts(goods: GangGoods, ramp: boolean, fill: number): Part[] {
     origin: at,
     shapes,
   });
+  if (goods === 'beer') return [part('barrels', barrels(fill))];
   if (goods === 'fish')
     return Array.from({ length: Math.ceil(fill * FILL_STEPS) }, (_, i) =>
       fishBasket(
@@ -199,14 +208,33 @@ export function loadingCrew(ramp: boolean) {
   });
 }
 
+function beerCrew(
+  worker: PersonnelRole,
+  ramp: boolean,
+  fill: number,
+  hinge: number,
+) {
+  const members = gangMembers(worker, ramp);
+  const row = fill > 0.5 ? 0.8 : 0.09;
+  members[0].at.x = -hinge * 1.05;
+  members[0].angle = FACE + hinge * 0.15;
+  members[1].at = point(0, (ramp ? 3.05 : 3.4) + row + 0.73);
+  members[1].angle = FACE;
+  return members;
+}
+
 export function gangParts(
   worker: PersonnelRole,
   goods: GangGoods,
   ramp: boolean,
   fill = 1,
+  hinge = 1,
 ): PlacedPart[] {
   const coal = goods === 'coal',
-    members = gangMembers(worker, ramp, coal);
+    members =
+      goods === 'beer'
+        ? beerCrew(worker, ramp, fill, hinge)
+        : gangMembers(worker, ramp, coal);
   return [
     ...members.flatMap((m, i) =>
       recolor(placedPersonnel(m.role, m.at, m.angle, m.pose), i),

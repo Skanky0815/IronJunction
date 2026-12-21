@@ -1,3 +1,4 @@
+import { isBeerWagon, beerTrackPose } from './beer-wagon-vehicle';
 import { isShortWagon, shortTrackPose } from './short-wagon';
 import { isNm, nmTrackPose } from './nm-vehicle';
 import { isKessel, kesselTrackPose } from './kessel-model';
@@ -93,6 +94,7 @@ function tailPose(
   if (isIic13Vehicle(v)) return { ...base, ...iic13TrackPose(s, v) };
   if (isA8(v)) return { ...base, ...a8TrackPose(s, v) };
   if (isOt(v)) return { ...base, ...otTrackPose(s, v) };
+  if (isBeerWagon(v)) return { ...base, ...beerTrackPose(s, v) };
   if (isFischwagen(v)) return { ...base, ...fischwagenTrackPose(s, v) };
   if (isPfwVehicle(v)) return { ...base, ...pfwTrackPose(s, v) };
   if (isSsmlVehicle(v)) return { ...base, ...ssmlTrackPose(s, v) };

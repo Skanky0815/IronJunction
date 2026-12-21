@@ -1,3 +1,4 @@
+import { BeerPortrait } from './BeerPortrait';
 import { S1Portrait } from './S1Portrait';
 import { G10lPortrait } from './G10lPortrait';
 import { T161Portrait } from './T161Portrait';
@@ -99,6 +100,7 @@ const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
     />
   ),
   ot: (v) => <OtPortrait {...v} />,
+  bierwagen: (v) => <BeerPortrait cab={!!v.brakeCab} number={v.number} />,
   fischwagen: () => <FischwagenPortrait />,
   shortWagon: (v) => <ShortPortrait {...v} />,
   kessel: (v) => <KesselPortrait cab={!!v.brakeCab} number={v.number} />,

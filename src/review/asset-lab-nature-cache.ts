@@ -132,6 +132,7 @@ const MODEL_TYPES = [
   'kessel',
   'v',
   'ot',
+  'bierwagen',
   'fischwagen',
   'ommk',
   'g10',

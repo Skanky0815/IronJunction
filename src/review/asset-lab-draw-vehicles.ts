@@ -1,3 +1,4 @@
+import { drawBeer } from './asset-lab-beer';
 import { drawLabShort } from './asset-lab-short';
 import { drawLabKessel } from './asset-lab-kessel';
 import { drawLabNm } from './asset-lab-nm-drawing';
@@ -69,6 +70,7 @@ const DRAW: Record<
   kessel: drawLabKessel,
   v: drawLabA8,
   ot: drawLabOt,
+  bierwagen: drawBeer,
   fischwagen: drawLabFischwagen,
   ommk: drawLabOmmk,
   g10: drawLabG10,

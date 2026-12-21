@@ -1,3 +1,4 @@
+import { beerLabel } from './asset-lab-beer';
 import { setGpuCamera } from '../rendering/gpu/gpu-model';
 import { drawTownAsset } from './asset-lab-town-drawing';
 import { townSetup } from './asset-lab-town';
@@ -150,6 +151,7 @@ function assetLabel(a: LabAsset, zoom: number) {
           : `${a.id} · ${LABELS[a.kind]}`,
     style: { fontSize: 12, fill: 0x405744 },
   });
+  if (a.kind.startsWith('bierwagen:')) return beerLabel(label, a);
   if (definition(a.kind).object?.type === 'shortWagon') {
     label.text =
       a.id + ' · ' + LABELS[a.kind].split(' · ').slice(-2).join(' · ');

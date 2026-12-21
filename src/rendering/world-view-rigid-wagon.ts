@@ -27,6 +27,12 @@ type Model = {
     bottom: number;
     rotation?: number;
   };
+  movable?: (id: string) => boolean;
+  animation?: (
+    object: Container,
+    parts: PlacedPart[],
+    materials: MaterialPalette,
+  ) => (s: GameState, v: Vehicle, yaw: number) => boolean;
   appearance?: (v: Vehicle) => string;
   doors?: (
     object: Container,
@@ -78,15 +84,12 @@ function build({ model, materials: palette }: Context, v: Vehicle) {
   const object = new Container({ label: 'vehicle:' + model.kind });
   const parts = model.parts(v);
   const doors = model.doors?.(object, parts, palette);
-  object.addChild(
-    omkLayer(
-      parts.filter(
-        (p) => !movingPart(p.id) && !(doors && p.id.includes(':door:')),
-      ),
-      palette,
-      false,
-    ),
-  );
+  const animate = model.animation?.(object, parts, palette);
+  const fixed = (p: PlacedPart) =>
+    !movingPart(p.id) &&
+    !model.movable?.(p.id) &&
+    !(doors && p.id.includes(':door:'));
+  object.addChild(omkLayer(parts.filter(fixed), palette, false));
   const movers = wheelLayers(object, parts, palette);
   model.lettering?.(object, v);
   const marker = object.addChild(
@@ -98,6 +101,7 @@ function build({ model, materials: palette }: Context, v: Vehicle) {
     view: '',
     movers,
     doors,
+    animate,
     phase: NaN,
     yaw: NaN,
   };
@@ -153,6 +157,7 @@ function place(
   object.position.set(pose.x, pose.y);
   const entry = c.entries.get(v.id)!;
   if (turnObject(object, pose.angle)) entry.doors?.(pose.angle);
+  entry.animate?.(s, v, pose.angle);
   roll(entry, pose.angle, c.wheels.phase(v.id));
   selection(entry, model, v, pose.angle, selected);
 }
@@ -163,6 +168,7 @@ function tick(c: Context, s: GameState, doors?: Map<string, CargoDoors>) {
     if (e.object.destroyed || !s.vehicles[id]) c.entries.delete(id);
     else {
       changed = roll(e, e.yaw, c.wheels.phase(id)) || changed;
+      changed = e.animate?.(s, s.vehicles[id], e.yaw) || changed;
       changed = e.doors?.(e.yaw, doors?.get(id)) || changed;
     }
   }

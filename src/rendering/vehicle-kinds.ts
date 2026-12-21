@@ -1,3 +1,4 @@
+import { isBeerWagon } from './beer-wagon-vehicle';
 import { isShortWagon } from './short-wagon';
 import { isNm } from './nm-vehicle';
 import { isKessel } from './kessel-model';
@@ -61,6 +62,7 @@ export const VEHICLE_KINDS = [
   ['pfw', isPfwVehicle],
   ['v', isA8],
   ['ot', isOt],
+  ['bierwagen', isBeerWagon],
   ['fischwagen', isFischwagen],
   ['g10', isG10Vehicle],
   ['omk', isOmkVehicle],

@@ -1,3 +1,4 @@
+import { createWorldBeer } from './world-view-beer';
 import { createWorldT161 } from './world-view-t161';
 import { createWorldShort } from './world-view-short-wagon';
 import { createWorldNm } from './world-view-nm';
@@ -89,6 +90,7 @@ export const WHEELED_SCENES = {
   kessel: (m, w) => stateScene(createWorldKessel(m, w)),
   v: (m, w) => stateScene(createWorldA8(m, w)),
   ot: (m, w) => stateScene(createWorldOt(m, w)),
+  bierwagen: (m, w) => stateScene(createWorldBeer(m, w)),
   fischwagen: (m, w) => stateScene(createWorldFischwagen(m, w)),
   ssml: (m, w) => stateScene(createWorldSsml(m, w)),
   'flat-wagon': (m, w) => stateScene(createWorldFlatWagon(m, w)),

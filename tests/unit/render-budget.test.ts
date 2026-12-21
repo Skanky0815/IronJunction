@@ -158,6 +158,7 @@ const VEHICLE_BUDGET: Record<string, number> = {
   shortWagon: 40_000,
   kessel: 35_000,
   nm: 30_000,
+  bierwagen: 25_000,
   fischwagen: 26_000,
   ot: 26_000,
   v: 34_000,

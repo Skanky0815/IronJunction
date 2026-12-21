@@ -7,7 +7,7 @@ export type CargoDoors = { door: number; doorSide: number };
 export const CARGO_DOOR_SECONDS = 3;
 export const CLOSED_CARGO_DOORS: CargoDoors = { door: 0, doorSide: 0 };
 
-function opening(o: CargoOrder) {
+export function cargoDoorOpening(o: CargoOrder) {
   const t = Math.max(
     0,
     Math.min(
@@ -27,6 +27,7 @@ function hasLoadingDoors(v: Vehicle, o: CargoOrder) {
       'gml',
       'gmlcab',
       'iic13',
+      'bierwagen',
       'nm',
       'pfw',
       'pwpost',
@@ -50,11 +51,11 @@ function stationary(s: GameState, vehicleId: string) {
   );
 }
 
-function doorForOrder(
+export function loadingDoorSide(
   s: GameState,
-  o: CargoOrder,
-  poses: ReturnType<typeof vehiclePoses>,
-  occupied: ReturnType<typeof occupancy>,
+  o: Pick<CargoOrder, 'site' | 'vehicleId'>,
+  poses = vehiclePoses(s),
+  occupied = occupancy(s),
 ) {
   const pose = poses.find((p) => p.id === o.vehicleId);
   if (!pose || !stationary(s, o.vehicleId) || !s.network.edges[o.site])
@@ -69,8 +70,7 @@ function doorForOrder(
     )
   )
     return null;
-  const doorSide = zone.side * pose.direction * s.vehicles[o.vehicleId].facing;
-  return { door: opening(o), doorSide };
+  return zone.side * pose.direction * s.vehicles[o.vehicleId].facing;
 }
 
 export function cargoDoorStates(s: GameState): Map<string, CargoDoors> {
@@ -82,8 +82,9 @@ export function cargoDoorStates(s: GameState): Map<string, CargoDoors> {
   const poses = vehiclePoses(s),
     occupied = occupancy(s);
   for (const o of working) {
-    const doors = doorForOrder(s, o, poses, occupied);
-    if (doors) states.set(o.vehicleId, doors);
+    const doorSide = loadingDoorSide(s, o, poses, occupied);
+    if (doorSide)
+      states.set(o.vehicleId, { door: cargoDoorOpening(o), doorSide });
   }
   return states;
 }

@@ -6,6 +6,7 @@ export type Commodity =
   | 'Schotter'
   | 'Stückgut'
   | 'Expressgut'
+  | 'Bier'
   | 'Seefisch'
   | 'Post'
   | 'Kohle';
