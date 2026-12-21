@@ -53,24 +53,23 @@ test('T 3 changes camera in the existing map and retains its driving panel', asy
   await expect(view).toHaveAttribute('data-side', '1');
   await expect
     .poll(async () => {
-      const image = await map.locator('canvas').screenshot();
+      const canvasBox = await map.locator('canvas').boundingBox();
+      if (!canvasBox) throw Error('Kartenansicht fehlt.');
+      const image = await page.screenshot({
+        clip: {
+          x: canvasBox.x + canvasBox.width * 0.76,
+          y: canvasBox.y + canvasBox.height * 0.58,
+          width: canvasBox.width * 0.18,
+          height: canvasBox.height * 0.1,
+        },
+      });
       return page.evaluate(async (data) => {
         const img = new Image();
         img.src = 'data:image/png;base64,' + data;
         await img.decode();
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d')!;
-        ctx.drawImage(
-          img,
-          img.width * 0.76,
-          img.height * 0.58,
-          img.width * 0.18,
-          img.height * 0.1,
-          0,
-          0,
-          100,
-          50,
-        );
+        ctx.drawImage(img, 0, 0, 100, 50);
         const pixels = ctx.getImageData(0, 0, 100, 50).data;
         const tones = new Set<number>();
         for (let i = 1; i < pixels.length; i += 4) tones.add(pixels[i]);
