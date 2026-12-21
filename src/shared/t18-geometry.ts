@@ -1,0 +1,27 @@
+export const T18 = {
+  shunter: { x: -4.065, y: 1.7, z: 0.788 },
+  length: 14.8,
+  radius: 0.825,
+  pivot: 4.75,
+  halfWheelbase: 1.1,
+  chimney: { x: 5.02, y: 0, z: 4.145 },
+  valve: { x: -2, y: 0, z: 3.91 },
+  cylinder: { x: 4.59, y: 1.14, z: 0.55 },
+  coal: { x: -6.26, y: 0, z: 2.75 },
+  sand: { x: 0.26, y: 0, z: 3.985 },
+  water: (s: number) => ({ x: 0.37, y: s * 1.12, z: 2.826 }),
+};
+export function t18ServicePoints(kind: 'coal' | 'water' | 'sand') {
+  const inlet = (id: string, position: typeof T18.coal) => ({
+    id,
+    position,
+    part: 'body' as const,
+    evidence: 'provisional' as const,
+  });
+  if (kind === 'water')
+    return [
+      inlet('water-left', T18.water(-1)),
+      inlet('water-right', T18.water(1)),
+    ];
+  return [inlet(kind === 'coal' ? 'coal-box' : 'sand', T18[kind])];
+}

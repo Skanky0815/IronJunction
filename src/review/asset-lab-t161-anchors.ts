@@ -1,6 +1,10 @@
 import { Container, Graphics, Text } from '../rendering/scene';
 import { placedT161Parts } from '../rendering/t161-model';
-import { assemblyAnchor, project } from '../rendering/modular/assembly';
+import {
+  assemblyAnchor,
+  project,
+  type PlacedPart,
+} from '../rendering/modular/assembly';
 import { g10SideProject } from '../rendering/g10-side-view';
 import { labT161View, rotationFor } from './asset-lab-t161';
 import type { LabView } from './asset-lab-drawing';
@@ -18,6 +22,15 @@ export function drawT161Anchors(
     asset.kind.endsWith(':chassis'),
     rotationFor(state, asset),
   );
+  drawEngineAnchors(view, asset, state, parts, side);
+}
+export function drawEngineAnchors(
+  view: LabView,
+  asset: LabAsset,
+  state: LabState,
+  parts: PlacedPart[],
+  side: boolean,
+) {
   const layer = new Container(),
     marks = new Graphics();
   layer.position.set(asset.x, asset.y);
@@ -25,7 +38,7 @@ export function drawT161Anchors(
   const labels: { x: number; y: number }[] = [];
   const scale = 1 / state.zoom;
   for (const id of Object.keys(parts[0].anchors!)) {
-    const p = assemblyAnchor(parts, 't161', id)!;
+    const p = assemblyAnchor(parts, parts[0].id, id)!;
     if (side && p.y < -0.001) continue;
     const q = (side ? g10SideProject : project)(p);
     marks

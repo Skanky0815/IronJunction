@@ -9,6 +9,7 @@ export type Ride =
   | 'coach-ladder'
   | 'door-ladder'
   | 'ladder'
+  | 't18-ladder'
   | 'ladder-wide'
   | 'tender'
   | 'free'
@@ -49,5 +50,6 @@ export function locoRide(model: string, end: 1 | -1): Ride {
   const slot = locoSlot(model, end);
   if (!slot) return 'free';
   if (slot.beam !== null) return 'tender';
+  if (model === 'Preußische T 18') return 't18-ladder';
   return model === 'Preußische T 16.1' ? 'ladder-wide' : 'ladder';
 }

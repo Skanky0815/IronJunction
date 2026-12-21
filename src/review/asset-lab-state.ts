@@ -1,3 +1,9 @@
+import {
+  t18CabSetup,
+  t18HatchSetup,
+  t18Setup,
+  t18Defaults,
+} from './asset-lab-t18';
 import { restoredAssets } from './asset-lab-restore';
 import { townSetup, townDefaults, validTownKey } from './asset-lab-town';
 import { groundDefaults } from './asset-lab-ground-defaults';
@@ -15,13 +21,7 @@ import { pw4Setup, pw4Defaults } from './asset-lab-pw4';
 import { ommkSetup, ommkDefaults } from './asset-lab-ommk';
 import { p8Setup, p8Defaults, p8Detail } from './asset-lab-p8';
 import { s9Setup, s9Defaults } from './asset-lab-s9';
-import {
-  t161HatchSetup,
-  t161CabSetup,
-  t161RearSetup,
-  t161Setup,
-  t161Defaults,
-} from './asset-lab-t161';
+import { t161Setup, t161Defaults, t161StorageKey } from './asset-lab-t161';
 import { g3Setup, g3Defaults } from './asset-lab-g3';
 import { tenderLabKey, g10lDefaults } from './asset-lab-g10l';
 import {
@@ -202,10 +202,10 @@ const KEY =
     ? `ironjunction.assetLab.p8.${p8Detail() ? 'detail' : 'matrix'}.v1`
     : null) ??
   (s9Setup() ? 'ironjunction.assetLab.s9.v1' : null) ??
-  (t161HatchSetup() ? 'ironjunction.assetLab.t161.klappen.v1' : null) ??
-  (t161CabSetup() ? 'ironjunction.assetLab.t161.stand.v1' : null) ??
-  (t161RearSetup() ? 'ironjunction.assetLab.t161.heck.v1' : null) ??
-  (t161Setup() ? 'ironjunction.assetLab.t161.v1' : null) ??
+  (t18CabSetup() ? 'ironjunction.assetLab.t18.stand.v1' : null) ??
+  (t18HatchSetup() ? 'ironjunction.assetLab.t18.klappen.v1' : null) ??
+  (t18Setup() ? 'ironjunction.assetLab.t18.v1' : null) ??
+  t161StorageKey() ??
   (g3Setup() ? 'ironjunction.assetLab.g3.v1' : null) ??
   tenderLabKey() ??
   (expressSetup() ? 'ironjunction.assetLab.express.v1' : null) ??
@@ -262,6 +262,7 @@ export function defaults(): LabAsset[] {
   if (ommkSetup()) return ommkDefaults();
   if (p8Setup()) return p8Defaults();
   if (s9Setup()) return s9Defaults();
+  if (t18Setup()) return t18Defaults();
   if (t161Setup()) return t161Defaults();
   if (g3Setup()) return g3Defaults();
   if (tenderLabKey()) return g10lDefaults();
@@ -278,8 +279,7 @@ export function defaults(): LabAsset[] {
   if (t3Setup()) return t3Defaults();
   if (pw3Setup()) return pw3Defaults();
   if (compartmentCoachSetup()) return compartmentCoachDefaults();
-  if (omkSetup()) return omkDefaults();
-  return trackDefaults();
+  return omkSetup() ? omkDefaults() : trackDefaults();
 }
 function trackDefaults(): LabAsset[] {
   if (g10Setup()) return g10Defaults();

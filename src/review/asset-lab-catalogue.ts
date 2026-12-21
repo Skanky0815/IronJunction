@@ -1,3 +1,4 @@
+import { t18Catalogue } from './asset-lab-t18';
 import { beerCatalogue } from './asset-lab-beer-setup';
 import { nmCatalogue } from './asset-lab-nm';
 import { goodsCatalogue } from './asset-lab-goods';
@@ -77,6 +78,7 @@ export type Definition = {
       | 'tail'
       | 'p8'
       | 's9'
+      | 't18'
       | 't161'
       | 'g3'
       | 's1'
@@ -131,6 +133,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...g81Catalogue(),
   ...p8Catalogue(),
   ...s9Catalogue(),
+  ...t18Catalogue(),
   ...t161Catalogue(),
   ...g3Catalogue(),
   ...g10lCatalogue(true),

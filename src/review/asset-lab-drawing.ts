@@ -111,6 +111,18 @@ function craneVehicles(a: LabAsset, state: LabState) {
         Math.hypot(x.x - a.x, x.y - a.y) - Math.hypot(y.x - a.x, y.y - a.y),
     );
 }
+const modularEngines = [
+  't3',
+  't11',
+  't18',
+  't161',
+  'g81',
+  'p8',
+  's9',
+  'g3',
+  's1',
+  'g10l',
+];
 function addMarker(view: LabView, a: LabAsset, state: LabState) {
   const marker = new Container(),
     g = new Graphics();
@@ -132,9 +144,7 @@ function addMarker(view: LabView, a: LabAsset, state: LabState) {
   else if (
     state.anchors &&
     isRailVehicle(a.kind) &&
-    !['t3', 't11', 't161', 'g81', 'p8', 's9', 'g3', 's1', 'g10l'].includes(
-      definition(a.kind).object?.type ?? '',
-    )
+    !modularEngines.includes(definition(a.kind).object?.type ?? '')
   ) {
     markLength(g, assetVehicle(a.kind).length, a.angle);
     markFillingAnchors(g, a);

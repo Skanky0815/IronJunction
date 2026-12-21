@@ -1,3 +1,4 @@
+import { anchors as t18Anchors } from './t18-anchors';
 import { s1Crew, s1DisplayOffset } from './s1-model';
 import { g10lAnchors } from './g10l-anchors';
 import { g10lDisplayOffset } from './g10l-model';
@@ -94,6 +95,7 @@ function engineAnchors(model: string) {
   if (model === 'Preußische S 1') return s1Crew();
   if (model === 'Preußische G 3') return g3CrewAnchors();
   if (model === 'Preußische T 3') return t3AttachmentAnchors();
+  if (model === 'Preußische T 18') return t18Anchors;
   if (model === 'Preußische T 16.1') return t161CrewAnchors();
   if (model === 'Preußische T 11') return t11Anchors();
   if (model !== 'Preußische G 8.1') return null;

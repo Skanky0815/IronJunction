@@ -1,3 +1,4 @@
+import { T18 } from '../../shared/t18-geometry';
 import { S1 } from '../../shared/s1-geometry';
 import { G10L } from '../../shared/g10l-geometry';
 import { T161 } from '../../shared/t161-geometry';
@@ -31,6 +32,14 @@ const POINTS: Record<string, SteamPoints> = {
     cylinder: at(2.45, 1.09, 0.42),
     valve: at(-1.15, 0, 3.22),
     radius: T3_GEOMETRY.radius,
+  },
+  'Preußische T 18': {
+    part: 'body',
+    shift: 0,
+    chimney: T18.chimney,
+    cylinder: T18.cylinder,
+    valve: T18.valve,
+    radius: T18.radius,
   },
   'Preußische T 16.1': {
     part: 'body',

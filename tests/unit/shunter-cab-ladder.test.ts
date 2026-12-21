@@ -1,3 +1,4 @@
+import { placedT18 } from '../../src/rendering/t18-model';
 import { placedG81Parts } from '../../src/rendering/g81-model';
 import { placedP8Parts } from '../../src/rendering/p8-model';
 import { placedG3Parts } from '../../src/rendering/g3-model';
@@ -21,6 +22,7 @@ it.each([
   ['Preußische T 3', placedT3Parts],
   ['Preußische T 11', placedT11Parts],
   ['Preußische T 16.1', placedT161Parts],
+  ['Preußische T 18', placedT18],
 ] as const)(
   'places both boots on the cab ladder of %s in either direction',
   (model, build) => {

@@ -68,6 +68,16 @@ function frontRide(side: number, deck: boolean, endSign: number): RigAngles {
 }
 
 function ladderRide(side: number, style: Ride): RigAngles {
+  if (style === 't18-ladder') {
+    const leg = limb(0.34, 0.15);
+    const hand = (s: number) => ({ ...limb(0.09, 2.06), wristTurn: s * 0.697 });
+    return {
+      lean: 0,
+      look: (Math.sign(side) * Math.PI) / 2,
+      legs: [leg, leg],
+      arms: [hand(-1), hand(1)],
+    };
+  }
   const wide = style === 'ladder-wide';
   const leg = wide ? limb(0.23, 0.15) : limb(0.16, 0.16);
   const hand = (s: number) =>

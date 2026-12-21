@@ -58,6 +58,7 @@ const COMPONENT_CREW = [
 const CREWED = [
   'Preußische T 3',
   'Preußische T 11',
+  'Preußische T 18',
   'Preußische T 16.1',
   ...COMPONENT_CREW,
 ];

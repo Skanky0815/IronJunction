@@ -1,3 +1,4 @@
+import { lampPosition } from './t18-anchors';
 import { t161Light } from './t161-anchors';
 import type { GameState, Vehicle } from '../shared/types';
 import { g81Lamps } from './g81-game-lamps';
@@ -36,7 +37,12 @@ function modularLamps(
   else if (isP8Vehicle(v)) p8Lamps(sink, v, mode, s, tail);
   else if (isG81Vehicle(v) || v.model === 'Preußische G 10')
     g81Lamps(sink, v, mode, s, tail);
-  else if (v.model === 'Preußische T 16.1') {
+  else if (v.model === 'Preußische T 18') {
+    for (const spot of locoLampSpots(v.facing, mode, tail)) {
+      const q = lampPosition(spot.end, spot.side);
+      lampLight(sink, pose, { ...q, x: q.x + spot.end * 0.127 }, spot);
+    }
+  } else if (v.model === 'Preußische T 16.1') {
     for (const spot of locoLampSpots(v.facing, mode, tail))
       lampLight(sink, pose, t161Light(spot.end, spot.side), spot);
   } else if (isT11Vehicle(v)) t11Lamps(sink, v, mode, pose, tail);

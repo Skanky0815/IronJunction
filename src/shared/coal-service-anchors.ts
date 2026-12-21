@@ -1,3 +1,4 @@
+import { t18ServicePoints } from './t18-geometry';
 import { s1ServicePoints } from './s1-geometry';
 import { g10lServicePoints } from './g10l-geometry';
 import { t161ServicePoints } from './t161-geometry';
@@ -13,6 +14,7 @@ import type { VehiclePartId } from './vehicle-parts';
 type Pose = { x: number; y: number; angle: number };
 const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische T 3': t3ServicePoints('coal'),
+  'Preußische T 18': t18ServicePoints('coal'),
   'Preußische T 16.1': t161ServicePoints('coal'),
   'Preußische T 11': t11ServicePoints('coal'),
   'Preußische G 8.1': g81ServicePoints('coal'),

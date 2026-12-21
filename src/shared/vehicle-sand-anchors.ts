@@ -1,3 +1,4 @@
+import { t18ServicePoints } from './t18-geometry';
 import { s1ServicePoints } from './s1-geometry';
 import { g10lServicePoints } from './g10l-geometry';
 import { t161ServicePoints } from './t161-geometry';
@@ -23,6 +24,7 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
       x: T3_SAND_INLET.x + T3_GEOMETRY.center,
     }),
   ],
+  'Preußische T 18': t18ServicePoints('sand'),
   'Preußische T 16.1': t161ServicePoints('sand'),
   'Preußische T 11': [anchor('sand:fill', 'body', T11_SAND_INLET)],
   'Preußische G 8.1': G81_SAND_BOXES.map((_, i) =>

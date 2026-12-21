@@ -35,9 +35,11 @@ export function TimetableSection() {
     <Section title="Fahrplan und Zugmeldebuch">
       <p>
         Öffne <b>Fahrplan</b> und prüfe die nächste Ankunft oder Abfahrt. Halte
-        das benötigte Gleis und seine Zufahrt rechtzeitig frei. Richtzeiten
-        helfen beim Planen. Vor der Abfahrt müssen die Rangierarbeiten
-        abgeschlossen sein und das Signal muss Fahrt zeigen.
+        das benötigte Gleis und seine Zufahrt rechtzeitig frei. Beim D-Zug
+        wechseln sich P 8 und T 18 ab. Prüfe deshalb vor dem Beistellen von
+        Expressgut die Zuglänge. Richtzeiten helfen beim Planen. Vor der Abfahrt
+        müssen die Rangierarbeiten abgeschlossen sein und das Signal muss Fahrt
+        zeigen.
       </p>
       <TrainLogFigure />
       <ul>

@@ -79,6 +79,25 @@ describe('Durchfahrende Züge', () => {
     expect(validateSave(structuredClone(s))).toEqual(s);
   });
 
+  it('wechselt beim D zwischen P 8 und T 18 und behält die Zuordnung im Spielstand', () => {
+    const s = clearWest();
+    configureThrough(s, 'express', true, 1800);
+    const count = Object.keys(s.vehicles).length;
+    for (const [index, model] of [
+      'Preußische P 8',
+      'Preußische T 18',
+      'Preußische P 8',
+    ].entries()) {
+      runUntil(s, (state) => state.express!.visit === index + 1, 50000);
+      const c = consist(s, 'express');
+      expect(c.vehicleIds[0]).toBe(s.express!.locomotiveId);
+      expect(s.vehicles[c.vehicleIds[0]].model).toBe(model);
+      expect(Object.keys(s.vehicles)).toHaveLength(count);
+      expect(noOverlaps(s)).toBe(true);
+      expect(validateSave(structuredClone(s))).toEqual(s);
+    }
+  });
+
   it('wechselt zwischen G 8.1 und G 10 mit dem Pwg jeweils zur Lok', () => {
     const s = clearWest();
     configureThrough(s, 'goods', true, 1800);

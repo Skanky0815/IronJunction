@@ -1,3 +1,5 @@
+import { T18 } from '../shared/t18-geometry';
+import { placedT18 } from './t18-model';
 import { isEsslingen } from '../shared/esslingen';
 import { containsBeer } from './beer-wagon-vehicle';
 import { beerAnchors } from './beer-wagon-anchors';
@@ -97,6 +99,11 @@ const poseHit =
     hit(pose, p, padding);
 
 export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
+  t18: {
+    contains: (_v, pose, p, padding) => containsT161(pose, p, padding, T18),
+    parts: () => placedT18(),
+    anchors: MODULAR_ANCHORS,
+  },
   t161: {
     contains: poseHit(containsT161),
     parts: () => placedT161Parts(),

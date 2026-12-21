@@ -123,7 +123,7 @@ export function t161PreviewSpec(variant: string): PreviewSpec {
     ],
   };
 }
-function hatchStates(): PreviewSpec['states'] {
+export function hatchStates(): PreviewSpec['states'] {
   return [
     { value: 'opening', label: 'Rauchkammertür öffnen' },
     { value: 'closing', label: 'Rauchkammertür schließen' },
@@ -137,6 +137,10 @@ function hatchStates(): PreviewSpec['states'] {
   ];
 }
 function previewMotion(object: Container, asset: LabAsset, state: LabState) {
+  const { water, coal, door, timing } = hatchMotion(asset, state);
+  updateT161(object, rotationFor(state, asset), { water, coal }, door, timing);
+}
+export function hatchMotion(asset: LabAsset, state: LabState) {
   const preview = objectPreview(state, asset),
     t = preview.elapsed ?? 0;
   const progress = Math.min(1, t / 2.5);
@@ -153,7 +157,13 @@ function previewMotion(object: Container, asset: LabAsset, state: LabState) {
     preview.value === 'proceed' && t > 0 && t < 11
       ? { elapsed: t, remaining: 11 - t }
       : null;
-  updateT161(object, rotationFor(state, asset), { water, coal }, door, timing);
+  return {
+    water,
+    coal,
+    door,
+    timing,
+    sand: amount('hatchOpen', 'hatchClosed'),
+  };
 }
 export function labT161View(asset: LabAsset) {
   return labT11View(
@@ -229,5 +239,15 @@ function labCouplings(view: LabView, angle: number, side: boolean) {
     parts,
     { ...view.coalMaterials, ...view.platformMaterials },
     side,
+  );
+}
+
+export function t161StorageKey() {
+  return (
+    (t161HatchSetup() ? 'ironjunction.assetLab.t161.klappen.v1' : null) ??
+    (t161CabSetup() ? 'ironjunction.assetLab.t161.stand.v1' : null) ??
+    (t161RearSetup() ? 'ironjunction.assetLab.t161.heck.v1' : null) ??
+    (t161Setup() ? 'ironjunction.assetLab.t161.v1' : null) ??
+    null
   );
 }

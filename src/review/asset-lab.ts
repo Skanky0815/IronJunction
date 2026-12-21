@@ -1,3 +1,4 @@
+import { describeT18 } from './asset-lab-t18';
 import { townSetup, townZoom, describeTown } from './asset-lab-town';
 import { gmlSetup, gmlZoom, describeGml } from './asset-lab-gml';
 import { ssmlSetup, ssmlZoom, describeSsml } from './asset-lab-ssml';
@@ -389,6 +390,7 @@ function describeStudies() {
   describeP8();
   describeS9();
   describeT161();
+  describeT18();
   describeG3();
   describeG10l();
   describeG81();

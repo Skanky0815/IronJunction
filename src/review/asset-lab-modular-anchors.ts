@@ -1,3 +1,4 @@
+import { drawT18Anchors } from './asset-lab-t18';
 import { drawBeerAnchors } from './asset-lab-beer';
 import { drawT161Anchors } from './asset-lab-t161-anchors';
 import { drawShortAnchors } from './asset-lab-short-anchors';
@@ -51,6 +52,7 @@ const STATEFUL: Record<
   string,
   (view: LabView, asset: LabAsset, state: LabState) => void
 > = {
+  t18: drawT18Anchors,
   t161: drawT161Anchors,
   gml: drawGmlAnchors,
   iic13: drawIic13Anchors,

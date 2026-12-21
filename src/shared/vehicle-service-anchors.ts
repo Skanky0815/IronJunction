@@ -1,3 +1,4 @@
+import { t18ServicePoints } from './t18-geometry';
 import { s1ServicePoints, S1 } from './s1-geometry';
 import { g10lServicePoints, G10L } from './g10l-geometry';
 import { t161ServicePoints } from './t161-geometry';
@@ -18,6 +19,7 @@ export type ServiceAnchor = {
   evidence: 'provisional' | 'verified';
 };
 const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
+  'Preußische T 18': t18ServicePoints('water'),
   'Preußische T 16.1': t161ServicePoints('water'),
   'Preußische T 11': t11ServicePoints('water'),
   'Preußische G 8.1': g81ServicePoints('water'),

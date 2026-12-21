@@ -1,3 +1,4 @@
+import { T18 } from './t18-geometry';
 import { S1 } from './s1-geometry';
 import { workVariants } from './work-wagon-variants';
 import { T3_GEOMETRY } from './t3-geometry';
@@ -76,6 +77,7 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
     1.49,
     0.915,
   ),
+  'Preußische T 18': cabLadder(T18.shunter.x, T18.shunter.y, T18.shunter.z),
   'Preußische T 16.1': cabLadder(-3.835, 1.6, 0.773),
   'Preußische T 11': cabLadder(-2.97, 1.5, 0.955),
   'Preußische G 10': slots(-3.211, 1.49, 0.905, -8.806),

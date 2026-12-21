@@ -1,3 +1,4 @@
+import { t18Preview } from './asset-lab-t18';
 import { beerPreview } from './asset-lab-beer-preview';
 import { fishPreviewSpec } from './asset-lab-fischwagen-preview';
 import { gmlPreviewSpec } from './asset-lab-gml-preview';
@@ -198,6 +199,7 @@ function locomotivePreviewSpec(
 ) {
   if (object?.type === 'p8') return p8PreviewSpec(object.variant);
   if (object?.type === 's9') return s9PreviewSpec();
+  if (object?.type === 't18') return t18Preview(object.variant);
   if (object?.type === 't161') return t161PreviewSpec(object.variant);
   if (object?.type === 'g3') return g3PreviewSpec();
   if (object?.type === 's1') return s1PreviewSpec(object.variant);

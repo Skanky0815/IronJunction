@@ -23,6 +23,10 @@ const prussianServices: Record<string, ServiceClass> = {
     tractiveEffort: 110,
     info: 'Tenderlok für den Personenverkehr, ursprünglich für die Berliner Stadtbahn gebaut. Schnell beschleunigend und für Wendezüge ohne Drehen geeignet.',
   },
+  'T 18': {
+    categories: ['D', 'E', 'P', 'Lz'],
+    info: 'Tenderlok für den Personenverkehr. Sie erreicht in beiden Fahrtrichtungen 100 km/h und teilt sich den D-Zug-Dienst mit der P 8.',
+  },
   'T 16.1': {
     categories: ['Üb', 'Lz'],
     info: 'Fünffach gekuppelte Tenderlok für den schweren Rangierdienst. Mit 172 kN Anfahrzugkraft zieht sie schwere Übergaben, erreicht aber höchstens 40 km/h.',

@@ -1,3 +1,4 @@
+import { drawLabT18 } from './asset-lab-t18';
 import { drawBeer } from './asset-lab-beer';
 import { drawLabShort } from './asset-lab-short';
 import { drawLabKessel } from './asset-lab-kessel';
@@ -49,6 +50,7 @@ const DRAW: Record<
   g81: drawLabG81,
   p8: drawLabP8,
   s9: drawLabS9,
+  t18: drawLabT18,
   t161: drawLabT161,
   g3: drawLabG3,
   s1: drawLabG10l,

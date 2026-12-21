@@ -10,7 +10,8 @@ it('wickelt den regulären Betriebstag ohne manuelle Eingriffe ab', () => {
   const s = createGame();
   delete s.expressGoods;
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
-  const vehicles = Object.keys(s.vehicles).sort();
+  const vehicles = Object.keys(s.vehicles).filter((id) => id !== 'p8-01');
+  expect(s.express!.locomotiveId).toBe('p8-01');
   for (
     let step = 0;
     s.time < SERVICE_END + 3600 && step < 15 * 3600 * 20;
@@ -43,7 +44,11 @@ it('wickelt den regulären Betriebstag ohne manuelle Eingriffe ab', () => {
   expect(served).toHaveLength(
     REGULAR_SERVICES.reduce((sum, key) => sum + s[key]!.completedVisits, 0),
   );
-  expect(s.consists.flatMap((c) => c.vehicleIds).sort()).toEqual(vehicles);
+  const lastEngine = s.express!.completedVisits % 2 === 0 ? 't18-01' : 'p8-01';
+  expect(s.express!.locomotiveId).toBe(lastEngine);
+  const expected = [...vehicles, lastEngine].sort();
+  expect(Object.keys(s.vehicles).sort()).toEqual(expected);
+  expect(s.consists.flatMap((c) => c.vehicleIds).sort()).toEqual(expected);
   expect(s.reservations).toHaveLength(0);
   expect(validateSave(s)).toEqual(s);
 }, 240000);

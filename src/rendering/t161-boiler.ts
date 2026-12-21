@@ -82,7 +82,7 @@ export function smokeboxDoor() {
     { hinge: T161.doorHinge },
   );
 }
-function steamDome() {
+export function steamDome() {
   const ring = (radius: number, z: number) =>
     Array.from({ length: 20 }, (_, i) => {
       const a = (i * Math.PI) / 10;
