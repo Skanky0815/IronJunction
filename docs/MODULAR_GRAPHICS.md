@@ -46,6 +46,20 @@ Der Editor zeigt das Modell über die gemeinsamen Bauteilflächen in einer eigen
 
 „Lokal speichern“ funktioniert nur mit `pnpm dev`: Die Vite-Middleware `review/asset-editor/editor-service.ts` (`apply: 'serve'`, nur Loopback und gleiche Herkunft) löst Asset-, Varianten-, Bauteil- und Ankerkennungen über `editor-targets.ts` in die Datei auf; der Browser sendet nie einen Pfad. Jede Änderung trägt ihren Ausgangswert; weicht die Datei davon ab, wird nichts geschrieben und ein Konflikt gemeldet. Geschrieben werden nur geänderte Felder, nicht committet. Danach lädt der Editor den gespeicherten Stand neu; die Änderung wird im git diff geprüft und wie jede Grafikänderung erst nach Abnahme gepusht. Im veröffentlichten Build fehlt der Dienst, der Editor zeigt dann „Speichern nicht verfügbar“.
 
+### Neues Fahrzeug im Asset-Editor
+
+Beispiel: T 18 (Familie `t18`) und S 3/6 mit Tender (Familie `s36`).
+
+1. Modell über `placeAssembly` mit fester Wurzelkennung bauen, die zugleich die Familie ist: `placeAssembly({ id: 't18', parts }, {})` in `src/rendering/t18-model.ts`, `placeAssembly({ id: 's36', parts }, {})` in `src/rendering/s36-model.ts`. Varianten (mit/ohne Bremserhaus, Lok/Tender) hängen unter derselben Wurzel; der Tender der S 3/6 ist Teil derselben Baugruppe.
+2. Bauteilkennungen stabil und eindeutig halten (`t18:…`, `s36:…`). Umbenannte Kopien tragen `base` (siehe HH-Paar in `hrmz-pair.ts`).
+3. Körper nur in Vielfachen von 90° drehen. Schräge Teile bleiben gesperrt; sie hier unter „Gesperrt“ nennen.
+4. Leere Parameterdatei anlegen, `src/rendering/params/t18.params.json` mit `{ "overrides": {} }`, und in `src/rendering/param-files.ts` importieren und eintragen (`t18: file('t18', t18Params)`).
+5. Im Editor-Katalog eintragen: Loks in `LOCOS` in `src/review/asset-editor/editor-scenery.ts` (`['t18', 'T 18', () => placedT18()]`). Wagen aus `wagonClasses` mit `finishedWagon` erscheinen über `wagonVehicle` und `VEHICLE_CATALOG[...].parts` von selbst; Klassen außerhalb davon (Bierwagen, Esslinger) in `editorCatalogue()` in `editor-catalogue.ts` ergänzen.
+6. Eckpunktbudget einhalten: eigener Eintrag in `VEHICLE_BUDGET` in `tests/unit/render-budget.test.ts`, sobald `VEHICLE_CATALOG` für die Bauart `parts` liefert (T 18: `t18: 72_000`); für Wagen gilt zusätzlich das Wagenbudget des Editors (`WAGON_BUDGET`).
+7. Prüfen: `tests/unit/asset-editor-catalogue.test.ts` (jedes fertige Fahrzeug im Editor, jede Variante bearbeitbar, gespeicherte Verschiebung kommt im Spielmodell an) und `tests/unit/part-overrides.test.ts` (ohne Überschreibung byte-gleiche Geometrie, alle Parameterdateien leer). Im Editor `/asset-editor.html?asset=lok:t18` öffnen und ein Teil probeweise ändern.
+
+Gesperrt bleiben derzeit nur leere Gruppenteile ohne eigene Körper (Wurzeln, `s1:engine`, `s1:tender`, `fischwagen:cab`) und die schrägen Teile der älteren Modelle (etwa die Pferdeköpfe des Pfw bei offenen Luken).
+
 ## Auswahlabhängige Animationstests
 
 Der Testbereich gehört immer zum ausgewählten Objekt. Beim Wasserkran erscheinen der 45-s-Ablauf, die Schwenkrichtung und der Gleisseitenwechsel. Signale bieten nur ihre passenden Bilder: Hp 0/Hp 1, zusätzlich Hp 2 beim zweiflügeligen Hauptsignal, Vr 0/Vr 1 beim Vorsignal und Sh 0/Sh 1 beim Sperrsignal. Haupt- und Vorsignale verwenden im Zeitregler den bisherigen linearen Stellweg über eine Sekunde. Formsperrsignale besitzen einen gemeinsamen 1,3-s-Ablauf mit Stellweg und gedämpftem Nachwippen der Blende; Abspielen prüft die Bewegung zwischen bestätigten Endbildern. Weichen und Weichenlaternen haben eine Auswahl für Gerade und Abzweig ohne künstlichen Zeitablauf. Fahrzeuge, Gebäude und Natur ohne hinterlegte Animation zeigen einen entsprechenden Hinweis.

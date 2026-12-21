@@ -77,6 +77,18 @@ Diese Datei enthält nur Arbeitsregeln, die für jede Änderung gelten. Sie wird
 - Grafikprüfungen im Testgleis ergänzen die regulären Checks. Relevante Transformations-, Richtungs-, Kurven-, Anschluss- und Zustandsinvarianten in Vitest und die tatsächliche Bedienung/Verdrahtung in Playwright absichern; Sichtprüfung vor Abschluss durchführen und Grenzen dokumentieren. Keine langen Fahrten für Browserprüfungen abwarten.
 - Entwürfe und Vorschauzustände verändern keine Spielstände oder Betriebsfreigaben. Bauteilmaße und Anker schreibt nur der Asset-Editor über „Lokal speichern“ im Dev-Server in die Parameterdatei, ohne Commit; die Änderung wird im git diff geprüft. Automatisches Schreiben ins Spiel oder Repository bleibt ausgeschlossen.
 
+## Fahrzeuge im Asset-Editor
+
+Jedes neue Fahrzeug ist ab dem ersten Commit im Asset-Editor bearbeitbar. Schritte und Dateien in `docs/MODULAR_GRAPHICS.md` („Neues Fahrzeug im Asset-Editor“).
+
+- Fahrzeuge bestehen aus modularen `Part`s und werden über `placeAssembly` platziert; Spiel, Porträt, Testgleis und Editor nutzen denselben Aufbau.
+- Eine feste Wurzelkennung ist die Familie (`t18`, `s36`, `beer`); alle Varianten und Klassen eines Modells teilen sie, keine eigene Wurzel je Variante wie früher `beer`/`beer-cab`.
+- Bauteilkennungen sind stabil und je Variante eindeutig. Werden platzierte Teile umbenannt (Paare, Kopien), tragen sie ihre Ursprungskennung in `base` wie beim HH-Paar.
+- Teile mit Körpern sind nur um Vielfache von 90° gedreht; Ausnahmen bleiben im Editor gesperrt und werden in `docs/MODULAR_GRAPHICS.md` genannt.
+- Eine leere `src/rendering/params/<familie>.params.json` ist in `src/rendering/param-files.ts` eingetragen; ein Eintrag im Editor-Katalog macht das Fahrzeug sichtbar.
+- Das Fahrzeug bleibt im Eckpunktbudget (`tests/unit/render-budget.test.ts`, Wagenbudget des Editors).
+- `tests/unit/asset-editor-catalogue.test.ts` und `tests/unit/part-overrides.test.ts` bleiben grün.
+
 ## Abnahme und Veröffentlichung von Grafikänderungen
 
 - Grafikänderungen erst nach ausdrücklicher Abnahme des konkreten Grafikstands durch den Nutzer pushen oder veröffentlichen. Frühere Push-Freigaben gelten nicht pauschal für neue Grafikänderungen.
