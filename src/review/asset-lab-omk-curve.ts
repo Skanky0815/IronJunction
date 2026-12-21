@@ -1,7 +1,7 @@
 import { Graphics } from '../rendering/scene';
 import { sample } from '../simulation/geometry';
-import {emptyNetwork} from '../simulation/network-kit';
-import {buildTracks} from '../levels/falkenried/network';
+import { emptyNetwork } from '../simulation/network-kit';
+import { buildTracks } from '../levels/falkenried/network';
 import { OMK } from '../rendering/omk-geometry';
 import type { LabAsset } from './asset-lab-state';
 

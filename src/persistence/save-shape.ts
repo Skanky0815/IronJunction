@@ -169,10 +169,7 @@ function knownPassengerFleet(
   base: GameState,
 ) {
   if (s.passenger) {
-    Object.assign(
-      knownVehicles,
-      knownFormationWagons(s) ?? passengerStock(s),
-    );
+    Object.assign(knownVehicles, knownFormationWagons(s) ?? passengerStock(s));
     addLocomotive(knownVehicles, s, base, s.passenger, lineFor(s, 'passenger'));
     if (s.counterPassenger) {
       Object.assign(knownVehicles, counterWagons(s));

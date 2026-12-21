@@ -30,6 +30,11 @@ const reisende = (load: number) => ({ cargo: 'Reisende', load });
 
 export const throughTrains: Record<ThroughServiceId, ThroughTrain> = {
   express: {
+    alternate: {
+      id: 't18-01',
+      model: 'Preußische T 18',
+      number: 'T 18 · 8404',
+    },
     formation: 'passenger',
     prefix: 'schnellzugwagen',
     owner: 'Schnellzugdienst',

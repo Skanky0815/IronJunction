@@ -5,7 +5,7 @@ import {
   parked,
   type TestLevel,
 } from '../kit';
-import { initialFleet } from '../../simulation/world-fleet';
+import { sampleFleet } from '../sample-fleet';
 import {
   locomotiveClass,
   replenish,
@@ -14,7 +14,7 @@ import {
 function build() {
   const spec = locomotiveClass('Preußische T 18')!;
   const loco = {
-    ...initialFleet()['lok-01'],
+    ...sampleFleet()['lok-01'],
     id: 't18-8404',
     model: spec.model,
     number: 'T 18 · 8404',

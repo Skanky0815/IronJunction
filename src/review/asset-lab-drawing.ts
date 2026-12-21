@@ -1,3 +1,4 @@
+import { projectedObject } from './asset-lab-projection';
 import { beerLabel } from './asset-lab-beer';
 import { setGpuCamera } from '../rendering/gpu/gpu-model';
 import { drawTownAsset } from './asset-lab-town-drawing';
@@ -344,19 +345,6 @@ function finishObject(view: LabView, a: LabAsset, car: Container) {
   view.hits.set(a.id, car);
   retainNature(view, a, car);
 }
-function projectedObject(a: LabAsset) {
-  const object = definition(a.kind).object;
-  return (
-    PROJECTED_TYPES.includes(object?.type ?? '') ||
-    object?.type === 'townHouse' ||
-    (object?.type === 'turnout' &&
-      /^(study|drive|wire|slip)-/.test(object.variant)) ||
-    (object?.type === 'signal' &&
-      (object.variant.startsWith('ground') ||
-        object.variant.startsWith('semaphore') ||
-        object.variant === 'distant'))
-  );
-}
 function drawSpecialAsset(view: LabView, a: LabAsset, state: LabState) {
   if (drawLabVehicle(view, a, state)) return true;
   if (isOverheadSilo(a.kind)) drawLabOverhead(view, a, state);
@@ -375,25 +363,3 @@ const wagonLabels = () =>
   pw4Setup() ||
   hrmzSetup() ||
   flatWagonsSetup();
-
-const PROJECTED_TYPES = [
-  'structure',
-  'crossing',
-  'sleeper',
-  'bed',
-  'board',
-  'marker',
-  'platform',
-  'station',
-  'workerHouse',
-  'blockPost',
-  'signalBox',
-  'goods',
-  'sawmill',
-  'quarry',
-  'flowers',
-  'switch',
-  'tail',
-  'tree',
-  'forest',
-];

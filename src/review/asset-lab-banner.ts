@@ -31,7 +31,7 @@ export function drawBannerTitle(layer: Container) {
   title.position.set(-23, -13);
   layer.addChild(title);
   const subtitle = new Text({
-    text: 'Preußischer Eisenbahnbetrieb · um 1920',
+    text: 'Eisenbahnbetrieb in Deutschland um 1920',
     style: {
       fontFamily: 'Arial, sans-serif',
       fontSize: 24,

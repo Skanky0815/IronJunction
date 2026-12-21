@@ -64,7 +64,11 @@ export function arrivingFormation({ s, service, t }: Run) {
     !line.fixedModel && t.visit > 0
       ? throughPlan(s, service).alternate
       : undefined;
-  if (line.fixedModel || alternate) {
+  if (
+    line.fixedModel ||
+    (alternate &&
+      [line.locomotive.model, alternate.model].includes(current.model))
+  ) {
     const next =
       alternate && current.model === line.locomotive.model
         ? alternate

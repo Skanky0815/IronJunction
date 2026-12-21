@@ -1,3 +1,10 @@
+import { transitions } from '../../src/simulation/track';
+import {
+  makeReservation,
+  switchLockReason,
+} from '../../src/simulation/signalling';
+import { preparedVehicle } from '../../src/simulation/prepared-routes';
+import type { Leg } from '../../src/shared/types';
 import { it, expect } from 'vitest';
 import { stationKeys } from '../../src/levels/catalog';
 import { startStation } from '../../src/simulation/district';
@@ -94,3 +101,42 @@ it('sichert beide Zufahrten vor der Verzweigung zum Bw und zum Hafen', () => {
     }
   }
 }, 30000);
+
+it.each(stationKeys)(
+  'verriegelt beide Äste jeder Stellwerksweiche beim Rangieren in %s',
+  (id) => {
+    const s = startStation(id, false);
+    const n = s.network;
+    for (const w of n.switches.filter((w) => !w.hand)) {
+      const stem = n.edges[w.stem];
+      const leg: Leg = {
+        edgeId: w.stem,
+        direction: stem.to === w.nodeId ? 1 : -1,
+      };
+      for (const branch of w.branches) {
+        w.active = branch;
+        const next = transitions(n, leg);
+        expect(
+          next.map((l) => l.edgeId),
+          w.id,
+        ).toEqual([branch]);
+        const c = preparedVehicle(
+          s,
+          n.signals.find((a) => !a.blockPost && a.kind !== 'distant')!.id,
+        );
+        c.path = [leg, ...next];
+        c.movementMode = 'shunt';
+        c.head = stem.geometry.length - 1;
+        c.target = c.head + 2;
+        const reservation = makeReservation(s, c, c.head);
+        expect(reservation.switches, w.id).toContainEqual(
+          expect.objectContaining({ switchId: w.id, branch }),
+        );
+        s.reservations = [reservation];
+        expect(switchLockReason(s, w.id)).toMatch(/Fahrstraße/);
+        s.reservations = [];
+      }
+    }
+  },
+  30000,
+);

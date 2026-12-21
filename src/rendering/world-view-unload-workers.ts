@@ -183,7 +183,10 @@ export function workOrders(s: GameState, poses: ReadonlyMap<string, Pose>) {
     if (o.operation !== 'load' || o.phase !== 'working') continue;
     const edge = poses.get(o.vehicleId)?.edgeId ?? o.site;
     const section = loadingSection(edge, s.network);
-    if (o.commodity === 'Bier' || (section?.loadingCrew ?? loadingSection(o.site, s.network)?.loadingCrew))
+    if (
+      o.commodity === 'Bier' ||
+      (section?.loadingCrew ?? loadingSection(o.site, s.network)?.loadingCrew)
+    )
       orders.push(o);
   }
   return orders;

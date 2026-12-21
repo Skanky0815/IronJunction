@@ -79,7 +79,12 @@ export function formationWagons(s: GameState, f: ServiceFormation): Vehicle[] {
     ...coaches.map((c, i) => {
       const id = coachId(plan, i);
       return {
-        ...serviceWagon(plan.owner, c, id, serviceNumber(coaches, i, plan.serial)),
+        ...serviceWagon(
+          plan.owner,
+          c,
+          id,
+          serviceNumber(coaches, i, plan.serial),
+        ),
         condition: coachCondition,
         facing: initialWagonFacing(id, s.seed),
         capacity: c.shape === 'mail' ? c.capacity : plan.capacity,

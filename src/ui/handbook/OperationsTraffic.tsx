@@ -316,12 +316,14 @@ function TrafficGuide() {
     <>
       <p>
         Im <b>Fahrplan</b> erkennst du durchgehende Züge an derselben Zugnummer.
-        Halte Gleis und Zufahrt frei. Verspätungen können die Rückfahrt
-        verschieben. „Vorlassen“ gilt nur für die gewählte Zugfahrt. „Zugläufe
-        im Netz“ zeigt geplante Abfahrten und die Ankunft am Ziel. Darunter
-        stehen die Soll- und Ist-Zeiten deines Bahnhofs. Bei manuellen Fahrten
-        siehst du die Richtzeiten vor Ort. Ein Strich bedeutet, dass es für
-        diesen Streckenpunkt keine Zeitvorgabe gibt.
+        Halte Gleis und Zufahrt frei. Beim D-Zug können sich P 8 und T 18
+        abwechseln. Prüfe vor dem Beistellen von Expressgut die Zuglänge.
+        Verspätungen können die Rückfahrt verschieben. „Vorlassen“ gilt nur für
+        die gewählte Zugfahrt. „Zugläufe im Netz“ zeigt geplante Abfahrten und
+        die Ankunft am Ziel. Darunter stehen die Soll- und Ist-Zeiten deines
+        Bahnhofs. Bei manuellen Fahrten siehst du die Richtzeiten vor Ort. Ein
+        Strich bedeutet, dass es für diesen Streckenpunkt keine Zeitvorgabe
+        gibt.
       </p>
       <StationTraffic />
     </>

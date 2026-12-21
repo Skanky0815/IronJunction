@@ -6,7 +6,7 @@ import { Container } from '../rendering/scene';
 import { coachLayer } from '../rendering/compartment-coach-paint';
 import { workshopMaterials } from '../rendering/workshop-materials';
 import { addLocoPlates } from '../rendering/loco-plate-lettering';
-import { initialFleet } from '../simulation/world-fleet';
+import { sampleFleet } from '../test-levels/sample-fleet';
 import { comparisonTrack } from './asset-lab-g10-drawing';
 import { drawEngineAnchors } from './asset-lab-t161-anchors';
 import { hatchMotion, hatchStates } from './asset-lab-t161';
@@ -51,7 +51,7 @@ export function t18Catalogue(): Record<string, Definition> {
         category: 'vehicle',
         object: { type: 't18', variant },
         vehicle: () => ({
-          ...initialFleet()['lok-01'],
+          ...sampleFleet()['lok-01'],
           model: 'Preußische T 18',
           number,
           length: 14.8,

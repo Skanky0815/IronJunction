@@ -14,7 +14,7 @@ export function attachPromotionExport(ctx: WorldContext) {
   const title = document.createElement('div');
   title.className = 'promotion-title';
   title.innerHTML =
-    '<strong>Dampf und Eisen</strong><span>Preußischer Eisenbahnbetrieb · um 1920</span>';
+    '<strong>Dampf und Eisen</strong><span>Eisenbahnbetrieb in Deutschland um 1920</span>';
   document.body.appendChild(title);
 }
 function exportPromotion(world: WorldContext, button: HTMLButtonElement) {
@@ -43,5 +43,5 @@ function drawPromotionTitle(ctx: CanvasRenderingContext2D) {
   ctx.font = 'bold 43px Georgia';
   ctx.fillText('Dampf und Eisen', 38, 565);
   ctx.font = '21px system-ui';
-  ctx.fillText('Preußischer Eisenbahnbetrieb · um 1920', 40, 602);
+  ctx.fillText('Eisenbahnbetrieb in Deutschland um 1920', 40, 602);
 }
