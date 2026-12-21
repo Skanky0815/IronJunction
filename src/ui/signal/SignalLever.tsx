@@ -1,3 +1,4 @@
+import { signalFlankReason } from '../../simulation/signalling-flank';
 import { signalOccupancy } from '../../simulation/signalling-aspects';
 import { signalDesignation, signalName } from '../../shared/signal-labels';
 import { MechanicalLeverGraphic } from '../MechanicalLeverGraphic';
@@ -7,11 +8,7 @@ import type {
   LeverHover,
   Signal,
 } from '../../shared/types';
-import {
-  signalFlankReason,
-  signalLocked,
-  signalHasRoute,
-} from '../../simulation/signalling';
+import { signalLocked, signalHasRoute } from '../../simulation/signalling';
 import { blockPostState } from '../../simulation/block-signals';
 import { slotLockReason } from '../../simulation/signal-slots';
 import { hoverHandlers } from '../interlocking/hover';

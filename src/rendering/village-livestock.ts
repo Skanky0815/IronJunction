@@ -7,6 +7,11 @@ const dark = 0x302721,
 const sides = [-1, 1];
 type Section = [number, number, number, number];
 
+function bodyRing([x, z, w, r]: Section, i: number) {
+  const a = (i * Math.PI) / 4;
+  return point(x, Math.sin(a) * w, z + Math.cos(a) * r);
+}
+
 function body(horse: boolean, coat: number, seed: number) {
   const h = horse ? 1.2 : 1.04;
   const sections: Section[] = [
@@ -19,16 +24,17 @@ function body(horse: boolean, coat: number, seed: number) {
     [0.69, h, 0.24, 0.31],
     [0.76, h, 0, 0],
   ];
-  const ring = ([x, z, w, r]: Section, i: number) => {
-    const a = (i * Math.PI) / 4;
-    return point(x, Math.sin(a) * w, z + Math.cos(a) * r);
-  };
   return sections.slice(1).flatMap((b, j) =>
     Array.from({ length: 8 }, (_, k) => {
       const a = sections[j];
       const patch = Math.sin(j * 2.7 + seed + k * 0.85) > 0.21;
       return surface(
-        [ring(a, k), ring(a, k + 1), ring(b, k + 1), ring(b, k)],
+        [
+          bodyRing(a, k),
+          ...(a[2] ? [bodyRing(a, k + 1)] : []),
+          bodyRing(b, k + 1),
+          ...(b[2] ? [bodyRing(b, k)] : []),
+        ],
         horse || patch ? coat : white,
       );
     }),

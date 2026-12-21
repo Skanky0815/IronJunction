@@ -50,6 +50,8 @@ function copyMapObjects(source: Network, network: Network) {
   }
 }
 export function copyFacilities(source: Network, network: Network) {
+  network.isolatedServiceLevel =
+    networkLevel(source)?.id ?? source.isolatedServiceLevel;
   network.isolatedLoadingLevel =
     networkLevel(source)?.id ?? source.isolatedLoadingLevel;
   copyMapObjects(source, network);

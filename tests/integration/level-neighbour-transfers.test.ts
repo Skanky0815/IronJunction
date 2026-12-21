@@ -7,7 +7,11 @@ import {
   consistsAt,
 } from '../../src/simulation/neighbour-stock';
 import { operatingRuns } from '../../src/simulation/operating-runs';
-import { requireNeighbourPortal } from '../../src/simulation/neighbour-connection';
+import { levelData } from '../../src/levels/catalog';
+import {
+  neighbourPortal,
+  requireNeighbourPortal,
+} from '../../src/simulation/neighbour-connection';
 import { directionOf } from '../../src/simulation/transfer-depart';
 import { transferBrakeRule } from '../../src/simulation/transfer-formation';
 import { freightPhase } from '../../src/simulation/freight-phases';
@@ -25,11 +29,19 @@ it.each(stationKeys)(
     for (const n of neighbourStations(s.network)) {
       const parked = consistsAt(s, n.id);
       expect(parked.some((c) => runs.includes(c.id))).toBe(false);
-      const entry = requireNeighbourPortal(s.network, n.id, 'inbound');
-      const exit = requireNeighbourPortal(s.network, n.id, 'outbound');
-      expect(entry.id === exit.id).toBe(
-        id !== 'westhafen' || n.id === 'falkenried',
-      );
+      for (const running of ['inbound', 'outbound'] as const) {
+        const links = levelData(id).links.connections.filter(
+          (c) =>
+            c.neighbour === n.id &&
+            (!c.line.running || c.line.running === running),
+        );
+        const link =
+          links.find((c) => c.services?.includes('freight')) ??
+          links.find((c) => !c.services);
+        expect(neighbourPortal(s.network, n.id, running)?.lineId).toBe(
+          link?.line.id,
+        );
+      }
     }
     expect(freightNeighbours(s)).toEqual(
       id === 'falkenried' ? ['westhafen', 'lindenau'] : [],

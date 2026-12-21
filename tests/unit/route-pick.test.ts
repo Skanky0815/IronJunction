@@ -66,7 +66,7 @@ describe('Fahrziel setzen mit Aktionen am Zeiger', () => {
     expect(routeAction(s, c.id, shedEnd(s))).toEqual({
       kind: 'repair',
       title: 'Reparieren',
-      detail: 'Lokschuppen',
+      detail: 'Lokschuppen · Stand 1',
     });
     expect(routeCommands(s, c.id, shedEnd(s))).toEqual([
       { type: 'driveToWorkshop', vehicleId: 'lok-01', edgeId: 'shed' },
@@ -108,7 +108,8 @@ describe('Fahrziel setzen mit Aktionen am Zeiger', () => {
     expect(routeAction(s, c.id, saw)).toEqual({
       kind: 'drive',
       title: 'Hierhin fahren',
-      detail: 'Sägewerk: erst Wagen ankuppeln, dann be- oder entladen',
+      detail:
+        'Sägewerk · Schnittholzgleis: erst Wagen ankuppeln, dann be- oder entladen',
     });
     c.vehicleIds.push('wagen-01');
     expect(routeAction(s, c.id, saw)?.detail).toContain('kein offener Auftrag');

@@ -1,3 +1,4 @@
+import { reservationConflict } from '../../simulation/signalling-conflicts';
 import { shortTrack, viaLabel } from '../../shared/level-interlocking';
 import { signalOccupancy } from '../../simulation/signalling-aspects';
 import { signalDesignation, signalName } from '../../shared/signal-labels';
@@ -9,7 +10,6 @@ import { lineConflict } from '../../simulation/line-blocks';
 import {
   admissionConflict,
   blockedRouteHint,
-  reservationConflict,
 } from '../../simulation/signalling';
 import { routeBox, switchBox } from '../../simulation/signalling-flank';
 

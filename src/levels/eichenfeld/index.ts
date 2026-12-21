@@ -145,6 +145,7 @@ export const eichenfeld: LevelData = {
   },
   stockDisplays: [],
   map: {
+    loadingHits: [{ id: 'kohle', inner: 2.7, outer: 7.5 }],
     terrain: {},
     interlockingBuildings: { Ef: { variant: 'compact' } },
     scenery: settlement({

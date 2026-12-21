@@ -1,3 +1,4 @@
+import { reservationConflict } from '../simulation/signalling-conflicts';
 import { departures } from '../simulation/service-dispatch';
 import { neighbourOf } from '../simulation/neighbours';
 import type {
@@ -12,11 +13,7 @@ import type {
 import { portalOfLine } from '../simulation/portals';
 import { virtualLength } from '../simulation/virtual-line';
 import { buildPreparedRoute } from '../simulation/prepared-routes';
-import {
-  makeReservation,
-  pruneReservation,
-  reservationConflict,
-} from '../simulation/signalling';
+import { makeReservation, pruneReservation } from '../simulation/signalling';
 import { consistLength, pathLength } from '../simulation/track';
 import { brakingDistance, speedLimit } from '../simulation/motion';
 import { reservationTemplate, shape } from './save-shape';

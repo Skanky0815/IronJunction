@@ -5,7 +5,7 @@ import type { Consist, GameState, Leg, Vehicle } from '../shared/types';
 import { canService, SERVICE_DURATION } from '../simulation/service';
 import { supplyCapacity } from '../simulation/locomotive-classes';
 import { consistLength, occupancy, pathLength } from '../simulation/track';
-import { crossingOccupants } from '../simulation/signalling';
+import { crossingOccupants } from '../simulation/signalling-conflicts';
 import { SERVICE_BRAKE } from '../simulation/motion';
 import { shape, type SaveContext } from './save-shape';
 

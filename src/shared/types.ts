@@ -127,6 +127,7 @@ export type Network = {
   stopMarkers: StopMarker[];
   portals: Portal[];
   lines: TrackLine[];
+  isolatedServiceLevel?: import('./district').StationKey;
   isolatedLoadingLevel?: import('./district').StationKey;
   isolatedFacilities?: import('../levels/objects').Facilities;
   isolatedRoads?: import('../levels/roads').RoadPlan;

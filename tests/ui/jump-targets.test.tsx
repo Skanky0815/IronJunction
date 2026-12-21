@@ -143,7 +143,9 @@ it('speichert Sprungtasten je Bahnhof', () => {
   );
   try {
     bindKey(actions[1], '2');
-    expect(actions.map((a) => keysFor(a))).toEqual([['1'], ['2'], ['1']]);
+    expect(actions.map((a) => keysFor(a))).toEqual(
+      actions.map((_, i) => [i === 1 ? '2' : '1']),
+    );
   } finally {
     resetAllBindings();
   }

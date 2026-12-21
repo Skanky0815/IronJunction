@@ -37,8 +37,9 @@ export function stationUrl(
 ) {
   const url = new URL('spiel.html', location.href);
   url.search = location.search;
-  for (const key of ['menue', 'tutorial', 'testebene'])
-    url.searchParams.delete(key);
+  url.searchParams.delete('menue');
+  url.searchParams.delete('tutorial');
+  if (__TEST_LEVELS__) url.searchParams.delete('testebene');
   url.searchParams.set('station', id);
   if (mode === 'tutorial') {
     const tutorial = levelData(id).menu.tutorial?.id;

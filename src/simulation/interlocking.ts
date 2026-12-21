@@ -41,14 +41,17 @@ export function preparePoints(
   c: Consist,
   edgeId: string,
   distance: number,
+  path?: Leg[],
 ) {
-  const route = chooseRoute(
-    s,
-    c,
-    { edgeId, distance },
-    (id) => switchLockReason(s, id),
-    pointAt,
-  );
+  const route = path
+    ? { legs: path }
+    : chooseRoute(
+        s,
+        c,
+        { edgeId, distance },
+        (id) => switchLockReason(s, id),
+        pointAt,
+      );
   if (!route)
     throw Error('Kein gerichteter Fahrweg zum Ziel. Fahrtrichtung prüfen.');
   const points = pointsOf(s, route.legs, pointAt);

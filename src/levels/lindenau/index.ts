@@ -95,6 +95,7 @@ export const lindenau: LevelData = {
   },
   stockDisplays: [],
   map: {
+    loadingHits: [{ id: 'holzplatz', inner: 2.7, outer: 7.5 }],
     terrain: {},
     interlockingBuildings: { Lf: { variant: 'compact' } },
     scenery: settlement({

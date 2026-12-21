@@ -73,7 +73,7 @@ function eastboundPassenger(s: GameState) {
   return c;
 }
 
-it('lässt die T11 trotz gekuppeltem Güterzug mit Lok hinter dem Einfahrsignal einfahren', () => {
+it('hält die T11 beim Nachbarn, wenn der Güterzug hinter dem Einfahrsignal den Fahrweg sperrt', () => {
   const s = createWorld(),
     train = composedTrainOnLead(s, RA - 10);
   const parts = occupancy(s).filter((o) => o.consistId === train.id);
@@ -87,15 +87,16 @@ it('lässt die T11 trotz gekuppeltem Güterzug mit Lok hinter dem Einfahrsignal 
   expect(entryClear(s, 'west')).toBe(true);
   const c = eastboundPassenger(s);
   const ids = s.consists.flatMap((c) => c.vehicleIds).sort();
-  for (let i = 0; i < 20000 && s.passenger!.phase !== 'atSignal'; i++) {
+  for (let i = 0; i < 20000 && !s.passenger!.waitReason; i++) {
     tick(s);
     noOverlap(s);
   }
-  expect(s.passenger!.phase).toBe('atSignal');
-  expect(c.offstage).toBeUndefined();
+  expect(s.passenger!.phase).toBe('scheduled');
+  expect(c.offstage).toBe('west');
+  expect(s.passenger!.waitReason).toContain('Wartet beim Nachbarn');
   expect(validateSave(s)).toEqual(s);
   for (let i = 0; i < 200; i++) tick(s);
-  expect(s.passenger!.phase).toBe('atSignal');
+  expect(s.passenger!.phase).toBe('scheduled');
   noOverlap(s);
   applyCommand(s, { type: 'reverse', consistId: 'c1' });
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
@@ -129,7 +130,7 @@ it('hält die T11 bei belegtem Einfahrbereich zurück und setzt nach Räumung fo
   expect(s.passenger!.phase).toBe('scheduled');
   expect(c.offstage).toBe('west');
   expect(s.passenger!.waitReason).toContain(
-    'Strecke Westhafen: besetzt durch T 3',
+    'Westliche Strecke · Westhafen belegt durch T 3',
   );
   applyCommand(s, { type: 'reverse', consistId: 'c1' });
   applyCommand(s, {

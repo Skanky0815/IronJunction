@@ -12,7 +12,7 @@ import {
   buildPreparedRoute,
   preparedVehicle,
 } from './prepared-routes';
-import { detectRoute } from './detected-routes';
+import { detectRoute, signalPath } from './detected-routes';
 import { groupMainForGround } from './interlocking-system';
 import { preparePoints, routeOperator } from './interlocking';
 import { automaticConsist } from './freight';
@@ -89,6 +89,7 @@ function buildAndAdmit(s: GameState, command: CommandOf<'prepareRoute'>) {
       preparedVehicle(s, command.signalId),
       command.edgeId,
       command.distance,
+      signalPath(s.network, command.signalId, command.edgeId, command.distance),
     );
   const route = buildPreparedRoute(
     s,

@@ -21,10 +21,11 @@ function expressHeldAtBk1() {
   parkShunterInShed(s);
   applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   configureThrough(s, 'express', true, 1800);
+  const d = s.consists.find((c) => c.id === s.express!.consistId)!;
+  runUntil(s, () => s.lineBlocks.some((l) => l.trains.length > 0));
   const wagons = s.consists[1];
   wagons.path = [{ edgeId: 'approachEast', direction: 1 }];
   wagons.head = BK - 300;
-  const d = s.consists.find((c) => c.id === s.express!.consistId)!;
   runUntil(s, () => !d.offstage && d.target === null && waitsAt(d, 'Bk1'));
   return { s, d, wagons };
 }

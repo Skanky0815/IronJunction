@@ -23,7 +23,11 @@ it.each(stationKeys)(
     expect(new Set(level.stockDisplays.map((d) => d.id)).size).toBe(
       level.stockDisplays.length,
     );
-    expect(visibleStocks(s, visible).length).toBeGreaterThan(0);
+    expect(
+      visibleStocks(s, visible)
+        .map((d) => d.id)
+        .sort(),
+    ).toEqual(level.stockDisplays.map((d) => d.id).sort());
     for (const step of [0, 1, 2, 3, 4]) {
       for (const d of level.stockDisplays)
         for (const { site, goods } of d.sources) {

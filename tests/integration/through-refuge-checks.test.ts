@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import type { GameState } from '../../src/shared/types';
-import type { Itinerary } from '../../src/simulation/station-conflicts';
+
 import { createWorld } from '../../src/simulation/world';
 import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 import { applyCommand } from '../../src/simulation/engine';
@@ -10,22 +10,22 @@ import { runUntil } from '../helpers/scenario';
 import { consistLength } from '../../src/simulation/track';
 import { sidingFits } from '../../src/simulation/overtaking';
 
-const blocking = vi.hoisted(() => ({ edges: [] as string[] }));
-
-vi.mock('../../src/simulation/station-conflicts', async (original) => {
-  const real =
-    await original<typeof import('../../src/simulation/station-conflicts')>();
-  return {
-    ...real,
-    moveConflict: (s: GameState, c: never, own?: Itinerary) => {
-      const stands = (own ?? real.itinerary(s, c))?.moves.flatMap(
-        (m) => m.stand,
-      );
+import * as conflicts from '../../src/simulation/station-conflicts';
+const blocking = { edges: [] as string[] };
+const check = conflicts.moveConflict;
+beforeEach(() => {
+  vi.spyOn(conflicts, 'moveConflict').mockImplementation(
+    (s, c, own = conflicts.itinerary(s, c)) => {
+      const stands = own?.moves.flatMap((m) => m.stand);
       if (stands?.some((e) => blocking.edges.includes(e)))
         return { other: c, edges: blocking.edges };
-      return real.moveConflict(s, c, own);
+      return check(s, c, own);
     },
-  };
+  );
+});
+afterEach(() => {
+  blocking.edges = [];
+  vi.restoreAllMocks();
 });
 
 function approaching() {
@@ -56,6 +56,7 @@ function decide(s: GameState) {
   t.siding = null;
   const c = s.consists.find((x) => x.id === t.consistId)!;
   chooseThroughSiding(s, 'rapid', t, c);
+
   return t.siding;
 }
 

@@ -203,6 +203,27 @@ function crossesStartLimit(
   );
 }
 
+function signalRoutes(network: GameState['network'], signal: Signal) {
+  const options: RouteOption[] = [];
+  const { edgeId, direction } = signal.position;
+  collectOptions(network, signal, [{ edgeId, direction }], options);
+  return options;
+}
+
+export function signalPath(
+  network: GameState['network'],
+  signalId: string,
+  edgeId: string,
+  distance: number,
+) {
+  const signal = network.signals.find((sig) => sig.id === signalId);
+  if (!signal || signal.kind === 'distant' || signal.blockPost) return;
+  const matches = shortest(network, signalRoutes(network, signal)).filter(
+    (r) => r.edgeId === edgeId && Math.abs(r.distance - distance) < 1e-6,
+  );
+  if (matches.length === 1) return matches[0].path;
+}
+
 export function routeCatalog(
   network: GameState['network'],
   interlockingId: string,
@@ -211,11 +232,7 @@ export function routeCatalog(
   for (const signal of interlockingConfiguration(network, interlockingId)
     ?.signals ?? []) {
     if (signal.kind === 'distant' || signal.blockPost) continue;
-    const start: Leg = {
-      edgeId: signal.position.edgeId,
-      direction: signal.position.direction,
-    };
-    collectOptions(network, signal, [start], options);
+    options.push(...signalRoutes(network, signal));
   }
   return sortRoutes(
     network,

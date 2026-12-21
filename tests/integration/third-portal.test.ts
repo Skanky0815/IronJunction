@@ -11,10 +11,15 @@ import {
 } from '../../src/simulation/portals';
 import { lineIssues } from '../../src/simulation/world-lines';
 import { passengerMoves } from '../../src/simulation/station-moves';
-import { serviceLines } from '../../src/simulation/train-services';
+import { levelData } from '../../src/levels/catalog';
+const links = levelData('falkenried').links;
+const original = links.connections;
+const plan = levelData('falkenried').interlocking!;
+const limits = plan.handLimits;
 
 afterEach(() => {
-  serviceLines.passenger.ends = { west: 'west', east: 'east' };
+  links.connections = original;
+  plan.handLimits = limits;
 });
 
 function parkT3(s: GameState) {
@@ -26,6 +31,8 @@ function withNorthPortal() {
   const s = createWorld();
   const { network } = s;
   network.stopMarkers = network.stopMarkers.filter((m) => m.id !== 'Sh-mine');
+  plan.handLimits = { ...limits };
+  delete plan.handLimits.mineLead;
   delete network.edges.mine.shuntOnly;
   delete network.edges.mineLead.shuntOnly;
   network.lines.push({
@@ -71,7 +78,15 @@ function withNorthPortal() {
   s.lineBlocks = [...s.lineBlocks, north].sort((a, b) =>
     a.id.localeCompare(b.id),
   );
-  serviceLines.passenger.ends = { west: 'west', east: 'north' };
+  links.connections = [
+    ...original,
+    {
+      ...original.find((c) => c.line.id === 'east')!,
+      line: network.lines.at(-1)!,
+      edge: 'mine',
+      services: ['passenger'],
+    },
+  ];
   parkT3(s);
   return s;
 }

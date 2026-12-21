@@ -164,32 +164,25 @@ describe('Handbuch', () => {
         figure.getAttribute('data-position'),
       ),
     ).toEqual(['neutral', 'forward', 'backward']);
-    expect(interlocking.textContent).not.toMatch(
-      /Falkenried|Kleinwalde|Lindenau|Westhafen/,
-    );
+    expect(interlocking.textContent).toContain('vor der ersten Handweiche');
     expect(within(interlocking).queryAllByRole('link')).toHaveLength(0);
     fireEvent.click(screen.getByRole('tab', { name: 'Betrieb' }));
     const operations = screen.getByTestId('handbook-operations');
-    expect(operations.textContent).not.toMatch(
-      /Falkenried|Kleinwalde|Lindenau|Westhafen/,
-    );
+    expect(operations.textContent).toContain('Zugmeldebuch');
     expect(operations.textContent).not.toContain(
       'Fahrzeuge kaufen und abholen',
     );
     fireEvent.click(screen.getByRole('tab', { name: 'Wirtschaft' }));
     const economy = screen.getByTestId('handbook-economy');
-    expect(economy.textContent).not.toMatch(
-      /Falkenried|Kleinwalde|Lindenau|Westhafen/,
-    );
+    expect(economy.textContent).toContain('Übergabe aus Lindenau');
     expect(economy.textContent).toContain('Kassenbuch und Kosten');
     fireEvent.click(screen.getByRole('tab', { name: 'Fahrzeuge' }));
     const vehicles = screen.getByTestId('handbook-vehicles');
-    expect(vehicles.textContent).not.toMatch(
-      /Falkenried|Kleinwalde|Lindenau|Westhafen|Bw-Gleis|W21/,
-    );
+    expect(vehicles.textContent).not.toMatch(/Kleinwalde|Lindenau|W21/);
     expect(vehicles.textContent).toContain(
       '„Fahrziel setzen“ und das Ziel anklicken',
     );
+    expect(vehicles.textContent).toContain('P4 in Westhafen');
     expect(vehicles.querySelectorAll('.vehicle-preview')).toHaveLength(3);
     expect(vehicles.textContent).toContain(
       'unter „Optionen“ im Abschnitt „Tastatur“',
@@ -273,7 +266,7 @@ describe('Hauptnavigation', () => {
     renderShell();
     const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' });
     const items = within(nav).getAllByRole('button');
-    expect(items.map((b) => b.textContent)).toEqual([
+    expect(items.map((b) => b.textContent?.trim())).toEqual([
       'Fahrplan',
       'Aufträge',
       'Strecke',

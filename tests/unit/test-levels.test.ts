@@ -44,7 +44,20 @@ describe('test levels', () => {
         ['e2e-rueckfahrt', 'nachbarbetrieb-vorschau'].includes(id) &&
         (['lok-01', 'formation-pwg'].includes(pose.id) ||
           pose.id.startsWith('abholung-'));
-      expect(pose.offstage).toBe(parkedAtNeighbour || returningFromLindenau);
+      const pending = s.scheduledRuns?.find(
+        (run) => run.consistId === pose.consistId && run.phase === 'scheduled',
+      );
+      if (pending) {
+        const train = s.consists.find((c) => c.id === pose.consistId)!;
+        expect(train.offstage).toBe(pending.entry);
+        expect(pose.edgeId).toBe(
+          s.network.portals.find((portal) => portal.id === pending.entry)!
+            .position.edgeId,
+        );
+      }
+      expect(pose.offstage, pose.id).toBe(
+        parkedAtNeighbour || returningFromLindenau || !!pending,
+      );
       expect(pose.distance - half).toBeGreaterThanOrEqual(0);
       expect(pose.distance + half).toBeLessThanOrEqual(edge.geometry.length);
     }

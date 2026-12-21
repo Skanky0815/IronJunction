@@ -12,6 +12,7 @@ vi.mock('../../src/rendering/pw3-animation', () => ({
     calls.push({ door: m.door, side: m.side }),
 }));
 vi.mock('../../src/rendering/compartment-coach-platform', () => ({
+  platformDoorSide: () => (door > 0 ? -1 : 0),
   platformDoorOpening: () => door,
 }));
 const { createWorldPw3 } = await import('../../src/rendering/world-view-pw3');
@@ -40,7 +41,7 @@ it.each([false, true])(
       place();
     }
     const side = calls.find((c) => c.door > 0)!.side;
-    expect(side === 1 || side === -1).toBe(true);
+    expect(side).toBe(-1);
     expect(calls.filter((c) => c.door > 0).every((c) => c.side === side)).toBe(
       true,
     );

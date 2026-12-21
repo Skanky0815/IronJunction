@@ -2,7 +2,12 @@ import { THROUGH_SERVICES } from '../shared/services';
 export { SERVICES, THROUGH_SERVICES } from '../shared/services';
 import { serviceLines } from '../levels/network/service-lines';
 import { locomotiveVehicle } from './locomotive-vehicle';
-import { networkLevel, stateLevel, levelStock } from '../levels/catalog';
+import {
+  levelData,
+  networkLevel,
+  stateLevel,
+  levelStock,
+} from '../levels/catalog';
 import type { GameState, Network, ServiceId, Vehicle } from '../shared/types';
 import {
   locomotiveAllowed,
@@ -84,7 +89,11 @@ function requireLine(
   return line;
 }
 export function networkLine(n: Network, service: ServiceId) {
-  return requireLine(networkLevel(n), service);
+  return requireLine(
+    networkLevel(n) ??
+      (n.isolatedServiceLevel && levelData(n.isolatedServiceLevel)),
+    service,
+  );
 }
 export function lineFor(s: GameState, service: ServiceId) {
   return requireLine(stateLevel(s), service);

@@ -91,6 +91,7 @@ describe('Folgezüge auf der Außenstrecke', () => {
 
   it('staut sich geordnet vor der gesperrten Einfahrt und löst sich nach Freigabe auf', () => {
     const s = followers();
+    runUntil(s, (x) => east(x).trains.length === 2, 20000);
     const release = blockEntry(s);
     runUntil(
       s,

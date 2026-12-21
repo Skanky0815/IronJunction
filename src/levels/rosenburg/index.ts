@@ -82,6 +82,7 @@ export const rosenburg: LevelData = {
   },
   stockDisplays: [],
   map: {
+    loadingHits: [{ id: 'rampe', inner: 2.7, outer: 7.5 }],
     terrain: {},
     interlockingBuildings: { Rf: { variant: 'compact' } },
     scenery: settlement({

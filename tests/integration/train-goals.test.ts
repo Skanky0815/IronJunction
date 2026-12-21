@@ -17,6 +17,7 @@ function approach(
   )!;
   if (problem === 'length') marker.position = at(track, 6);
   if (problem === 'platform') marker.platform = false;
+  s.network.isolatedServiceLevel = game.levelId;
   s.network.portals = structuredClone(game.network.portals);
   const outbound = direction === 1 ? 'east' : 'west';
   for (const portal of s.network.portals) {
