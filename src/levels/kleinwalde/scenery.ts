@@ -1,3 +1,4 @@
+import { signalGarden, signalPaths } from './signal-garden';
 import {
   southernFarms,
   grazing,
@@ -50,6 +51,8 @@ const margins = [
   [83, -18, 98, -16],
   [7, 15, 96, 12],
   [116, -17, 153, -18],
+  [151, -19, 162, -19],
+  [143, -14, 150, -15],
   [190, -17, 225, -17],
   [300, -16, 336, -18],
   [108, 12, 143, 12],
@@ -91,6 +94,7 @@ const farmland: Farmland = {
   drives: [
     ...paths,
     ...yardDrives,
+    ...signalPaths,
     ...farmLanes,
     ...villageDrives,
     [[143, -40, 146, -40, 146, -74, 143, -74], 0.014],
@@ -140,6 +144,9 @@ const farmland: Farmland = {
 };
 export const scenery: Scenery = settlement({
   views: {
+    stellwerk: { x: 175, y: -11, zoom: 32 },
+    einfahrt: { x: 164, y: -7, zoom: 14 },
+    stellwerksgarten: { x: 171, y: -11, zoom: 41 },
     suedhoefe: { x: 304, y: 56, zoom: 8 },
     obstwiesen: { x: 271, y: 57, zoom: 13 },
     pferdeweide: { x: 363, y: 84, zoom: 10 },
@@ -162,6 +169,9 @@ export const scenery: Scenery = settlement({
   farmland,
   blocks: [
     { paving },
+    { houses: signalGarden, ground: 0.012, paths: false },
+    { trees: { x: 154, y: -12.5, step: 2, count: 2, scale: 0.51, wave: 1.6 } },
+    { trees: { x: 191, y: -12, step: 4, count: 2, scale: 0.55, wave: 1.5 } },
     { paving: yardPaving },
     ...yardProps,
     { kind: 'lamps', points: yardLamps },
