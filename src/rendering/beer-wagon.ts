@@ -39,7 +39,7 @@ function frame({ end }: Size, cab: boolean) {
     ...sides.map((s) =>
       wagonPart(
         'end:' + s,
-        endFittings(s, cab && s > 0, true, { x: -0.06, y: 1.32 }),
+        endFittings(s, false, !cab || s < 0, { x: -0.06, y: 1.32 }),
         point(s * end),
       ),
     ),

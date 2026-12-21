@@ -1,10 +1,13 @@
 import { beerStill, type BeerMotion } from '../rendering/beer-wagon-motion';
 import { objectPreview, type PreviewSpec } from './asset-lab-preview-model';
 import type { LabAsset, LabState } from './asset-lab-state';
+const beerTitle = (ess: boolean) =>
+  ess
+    ? 'Esslinger · Türen und Fahrwerk'
+    : 'Bierwagen · Eis, Türen und Fahrwerk';
 export function beerPreview(kind: string): PreviewSpec {
+  const ess = kind.startsWith('nm:esslingen');
   const states: PreviewSpec['states'] = [
-    { value: 'hatchOpen', label: 'Beide Eisklappen öffnen' },
-    { value: 'hatchClosed', label: 'Beide Eisklappen schließen' },
     { value: 'doorOpen', label: 'Ladetüren öffnen' },
     { value: 'doorClosed', label: 'Ladetüren schließen' },
     { value: 'doorLeft', label: 'Ladetür links öffnen' },
@@ -12,7 +15,12 @@ export function beerPreview(kind: string): PreviewSpec {
     { value: 'rolling', label: 'Räder vorwärts' },
     { value: 'reverseRolling', label: 'Räder rückwärts' },
   ];
-  if (kind.includes(':cab'))
+  if (!ess)
+    states.unshift(
+      { value: 'hatchOpen', label: 'Beide Eisklappen öffnen' },
+      { value: 'hatchClosed', label: 'Beide Eisklappen schließen' },
+    );
+  if (ess || kind.includes(':cab'))
     states.push(
       { value: 'opening', label: 'Bremserhaustüren öffnen' },
       { value: 'closing', label: 'Bremserhaustüren schließen' },
@@ -21,14 +29,17 @@ export function beerPreview(kind: string): PreviewSpec {
     );
   return {
     kind: 'vehicle',
-    title: 'Bierwagen · Eis, Türen und Fahrwerk',
+    title: beerTitle(ess),
     duration: 2,
     states,
   };
 }
 export function beerMotion(a: LabAsset, state: LabState): BeerMotion {
   const { value, elapsed } = objectPreview(state, a);
-  if (elapsed === null) return beerStill;
+  if (elapsed === null)
+    return a.kind === 'nm:esslingen-open'
+      ? { ...beerStill, door: 1, side: 1 }
+      : beerStill;
   const t = Math.max(0, Math.min(1, elapsed / 2)),
     f = t * t * (3 - 2 * t);
   if (value === 'rolling' || value === 'reverseRolling')

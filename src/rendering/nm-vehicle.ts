@@ -1,3 +1,4 @@
+import { ESS, isEsslingen } from '../shared/esslingen';
 import type { VehicleHit } from './vehicle-catalog';
 import { point, project, transform } from './modular/assembly';
 import { RAIL_LEVEL } from './track-style';
@@ -7,9 +8,9 @@ import type { WagonPlate } from './goods-wagon-plates';
 import { NM } from './nm-model';
 
 export const isNm = (v: Pick<Vehicle, 'model' | 'kind'>) =>
-  v.kind === 'wagon' && v.model === NM.model;
+  v.kind === 'wagon' && (v.model === NM.model || isEsslingen(v));
 export const nmTrackPose = (s: GameState, v: Vehicle) =>
-  bogieTrackPose(s, v, NM.axleBase / 2);
+  bogieTrackPose(s, v, (isEsslingen(v) ? ESS.axleBase : NM.axleBase) / 2);
 
 export function nmPlates(number = '18713'): WagonPlate[] {
   const serial = number.replace(/^Nm\s*/, '') || '18713';

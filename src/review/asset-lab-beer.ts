@@ -1,3 +1,6 @@
+import { placedNm } from '../rendering/nm-model';
+import { esslingenPlates } from '../rendering/esslingen';
+import { wagonLegends } from '../rendering/goods-wagon-lettering';
 import { gpuScope } from '../rendering/gpu/gpu-routing';
 import { beerDimensions } from '../shared/beer-wagon';
 import { placedBeerWagon } from '../rendering/beer-wagon';
@@ -14,6 +17,15 @@ import type { LabAsset, LabState } from './asset-lab-state';
 
 const poses = new WeakMap<Container, string>();
 const moving = /:(door|cab-door|wheel-spokes|lid|crank)\b/;
+function previewParts(
+  a: LabAsset,
+  angle: number,
+  m: ReturnType<typeof beerMotion>,
+) {
+  return a.kind.startsWith('nm:esslingen')
+    ? placedNm(angle, false, a.kind === 'nm:esslingen-open', 0, true, m)
+    : placedBeerWagon(a.kind.startsWith('bierwagen:cab'), angle, m);
+}
 export function drawBeer(view: LabView, a: LabAsset, state: LabState) {
   const cached = restoreNature(view, a);
   const object = cached
@@ -32,9 +44,9 @@ function beerScene(
   a: LabAsset,
   motion: ReturnType<typeof beerMotion>,
 ) {
-  const side = a.kind.endsWith(':side'),
+  const side = a.kind.endsWith('side'),
     cab = a.kind.startsWith('bierwagen:cab');
-  const parts = placedBeerWagon(cab, a.angle, motion);
+  const parts = previewParts(a, a.angle, motion);
   const palette = omkPalette({
     ...view.coalMaterials,
     ...view.platformMaterials,
@@ -50,7 +62,11 @@ function mountBeer(
 ) {
   object.position.set(a.x, a.y);
   object.addChild(
-    comparisonTrack(a.angle, side, beerDimensions(cab).end + 1.1),
+    comparisonTrack(
+      a.angle,
+      side,
+      a.kind.startsWith('nm:esslingen') ? 4.74 : beerDimensions(cab).end + 1.1,
+    ),
   );
   if (!side)
     gpuScope(() =>
@@ -82,7 +98,9 @@ function updateBeer(
     );
     layer.label = 'motion';
     object.addChildAt(layer, 1);
-    if (!cached) beerSigns(object, a.angle, cab, side);
+    if (!cached && a.kind.startsWith('nm:esslingen'))
+      wagonLegends(object, a.angle, side, esslingenPlates()).mount();
+    else if (!cached) beerSigns(object, a.angle, cab, side);
   };
   if (side) draw();
   else gpuScope(draw);
@@ -92,14 +110,8 @@ export function drawBeerAnchors(view: LabView, a: LabAsset, state: LabState) {
     drawAnchorRows(
       view,
       a,
-      beerLabAnchors(
-        placedBeerWagon(
-          a.kind.startsWith('bierwagen:cab'),
-          0,
-          beerMotion(a, state),
-        ),
-      ),
-      a.kind.endsWith(':side'),
+      beerLabAnchors(previewParts(a, 0, beerMotion(a, state))),
+      a.kind.endsWith('side'),
     );
 }
 
@@ -108,6 +120,6 @@ export function beerLabel(label: Text, a: LabAsset) {
   label.text = a.id + ' · ' + (cab ? 'Mit' : 'Ohne') + ' Bremserhaus';
   label.anchor.set(0.5, 0);
   label.scale.set(0.026);
-  label.position.set(0, a.kind.endsWith(':side') ? 0.18 : 2.41);
+  label.position.set(0, a.kind.endsWith('side') ? 0.18 : 2.41);
   return label;
 }

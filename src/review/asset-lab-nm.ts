@@ -1,3 +1,4 @@
+import { esslingenCatalogue } from './asset-lab-esslingen';
 import { wagonClasses } from '../simulation/wagon-classes';
 import { wagonVehicle } from '../simulation/wagon-vehicles';
 import type { Definition } from './asset-lab-catalogue';
@@ -15,26 +16,29 @@ export const nmSetup = () =>
   new URLSearchParams(location.search).get('setup') === 'nm';
 
 export function nmCatalogue(): Record<string, Definition> {
-  return Object.fromEntries(
-    views.map(([key, label]) => [
-      'nm:' + key,
-      {
-        label: 'Nm · Kühlwagen · ' + label,
-        prefix: 'NM',
-        category: 'vehicle',
-        object: { type: 'nm', variant: key },
-        vehicle: () =>
-          wagonVehicle(
-            wagonClasses.find((c) => c.key === 'nm')!,
-            {
-              id: 'lab-nm',
-              number: '18713',
-              owner: 'Privatwagen',
-            },
-          ),
-      },
-    ]),
-  );
+  return {
+    ...esslingenCatalogue(),
+    ...Object.fromEntries(
+      views.map(([key, label]) => [
+        'nm:' + key,
+        {
+          label: 'Nm · Kühlwagen · ' + label,
+          prefix: 'NM',
+          category: 'vehicle',
+          object: { type: 'nm', variant: key },
+          vehicle: () =>
+            wagonVehicle(
+              wagonClasses.find((c) => c.key === 'nm')!,
+              {
+                id: 'lab-nm',
+                number: '18713',
+                owner: 'Privatwagen',
+              },
+            ),
+        },
+      ]),
+    ),
+  };
 }
 
 export function nmDefaults(): LabAsset[] {

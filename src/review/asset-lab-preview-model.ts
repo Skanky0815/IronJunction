@@ -144,7 +144,8 @@ function vehiclePreviewSpec(kind: string): PreviewSpec | null {
     !kind.endsWith(':loaded')
   )
     return shortPreview(kind);
-  if (kind.startsWith('bierwagen:')) return beerPreview(kind);
+  if (kind.startsWith('bierwagen:') || kind.startsWith('nm:esslingen'))
+    return beerPreview(kind);
   if (definition(kind).object?.type === 'fischwagen') return fishPreviewSpec;
   if (definition(kind).object?.type === 'gml') return gmlPreviewSpec(kind);
   if (definition(kind).object?.type === 'iic13') return iic13PreviewSpec();

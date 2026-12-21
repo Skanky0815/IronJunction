@@ -1,3 +1,4 @@
+import { drawBeer, drawBeerAnchors } from './asset-lab-beer';
 import { Container } from '../rendering/scene';
 import { NM, nmAnchors, placedNm } from '../rendering/nm-model';
 import { nmPlates } from '../rendering/nm-vehicle';
@@ -10,11 +11,13 @@ import { restoreNature, retainNature } from './asset-lab-nature-cache';
 import type { LabView } from './asset-lab-drawing';
 import type { LabAsset, LabState } from './asset-lab-state';
 
-export function drawLabNm(view: LabView, a: LabAsset) {
+export function drawLabNm(view: LabView, a: LabAsset, state: LabState) {
+  if (a.kind.startsWith('nm:esslingen')) return drawBeer(view, a, state);
   if (restoreNature(view, a)) return;
+
   const open = a.kind === 'nm:open';
   const section = a.kind === 'nm:section';
-  const side = a.kind === 'nm:side';
+  const side = a.kind.endsWith('side');
   const object = new Container({ label: 'vehicle:nm' });
   object.position.set(a.x, a.y);
   object.addChild(comparisonTrack(a.angle, side, NM.length / 2 + 1));
@@ -32,6 +35,7 @@ export function drawLabNm(view: LabView, a: LabAsset) {
 }
 
 export function drawNmAnchors(view: LabView, a: LabAsset, state: LabState) {
+  if (a.kind.startsWith('nm:esslingen')) return drawBeerAnchors(view, a, state);
   if (state.selected === a.id)
-    drawWagonPoints(view, a, nmAnchors(), a.kind === 'nm:side');
+    drawWagonPoints(view, a, nmAnchors(), a.kind.endsWith('side'));
 }

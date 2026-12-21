@@ -6,6 +6,8 @@ import { S9_FRONT, S9_TENDER_FRONT } from './s9-geometry';
 export const SHUNTER_PLATFORMS = new Set([
   'g',
   'nm',
+  'esslingen',
+  'bierwagen',
   'gml',
   'gmlcab',
   'omk',

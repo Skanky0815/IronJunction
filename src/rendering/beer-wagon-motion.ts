@@ -157,9 +157,15 @@ function crank(end: number) {
     anchors: { handle: point(0, 0.13, 3.2) },
   };
 }
+export function beerCabMotion(end: number, m: BeerMotion) {
+  return [...sides.map((s) => cabLeaf(s, end)), crank(end)].map((p) => ({
+    ...p,
+    yaw: hingePose(p, m),
+  }));
+}
 export function beerMovingParts(cab: boolean, m: BeerMotion) {
   const { center, half, end } = beerDimensions(cab);
-  const doors = sides.flatMap((s) => [
+  const doors = sides.map((s) =>
     hinged(
       'door:' + s,
       door(s, cab),
@@ -167,10 +173,10 @@ export function beerMovingParts(cab: boolean, m: BeerMotion) {
       center,
       point(-0.43, s * 1.54, 2),
     ),
-    ...(cab ? [cabLeaf(s, end)] : []),
-  ]);
+  );
   return [
-    ...[...doors, ...(cab ? [crank(end)] : [])].map((p) => ({
+    ...(cab ? beerCabMotion(end, m) : []),
+    ...doors.map((p) => ({
       ...p,
       yaw: hingePose(p, m),
     })),

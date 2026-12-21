@@ -1,4 +1,4 @@
-import { beerBarrel } from './beer-barrel';
+import { beerBarrel, barrelCount } from './beer-barrel';
 import { cargoDoorOpening, loadingDoorSide } from '../simulation/cargo-doors';
 import type { GameState, Vehicle } from '../shared/types';
 import { BEER_DISPLAY } from '../shared/beer-wagon';
@@ -85,13 +85,11 @@ function animation(
     return true;
   };
 }
-function barrels(v: Vehicle) {
-  return v.cargo === 'Bier' ? Math.ceil((6 * v.load) / v.capacity) : 0;
-}
+
 function wagonParts(v: Vehicle) {
   const parts = placedBeerWagon(v.brakeCab);
   const at = parts[0].anchors!.cargo;
-  parts[0].shapes = Array.from({ length: barrels(v) }, (_, i) =>
+  parts[0].shapes = Array.from({ length: barrelCount(v) }, (_, i) =>
     beerBarrel(
       at.x + [0, -0.69, 0.69][Math.floor(i / 2)],
       i % 2 ? 0.86 : -0.86,
@@ -107,7 +105,7 @@ export function createWorldBeer(
   return rigidWagonScene(omkPalette(materials), wheels, {
     kind: 'bierwagen',
     parts: wagonParts,
-    appearance: (v) => String(barrels(v)),
+    appearance: (v) => String(barrelCount(v)),
     pose: beerTrackPose,
     bounds: beerBounds,
     lettering: (object, v) => beerSigns(object, 0, v.brakeCab, false, v.number),

@@ -1,3 +1,4 @@
+import { cabStairStand } from '../shared/wagon-stairs';
 import { beerDimensions } from '../shared/beer-wagon';
 import {
   point,
@@ -5,11 +6,7 @@ import {
   type PlacedPart,
   type Vec3,
 } from './modular/assembly';
-import {
-  wagonStepAnchor,
-  wagonSideAnchor,
-  WAGON_PLATFORM_STEP_INSET,
-} from './goods-wagon-steps';
+import { wagonStepAnchor } from './goods-wagon-steps';
 import { wagonPart } from './goods-wagon-primitives';
 import { box, tube } from './platform-primitives';
 const sides = [-1, 1];
@@ -22,9 +19,7 @@ export function beerAnchors(cab: boolean) {
     a['coupling:' + s] = point(x + s * 0.45, 0, 1.04);
     a['couplingTrigger:' + s] = point(x + s * 0.65, 0, 1.04);
     a['shunter:' + s] =
-      cab && s > 0
-        ? wagonSideAnchor(s, x, s, WAGON_PLATFORM_STEP_INSET)
-        : wagonStepAnchor(s, x);
+      cab && s > 0 ? cabStairStand(s, end) : wagonStepAnchor(s, x);
     a['tail:round:' + s] = point(x + s * 0.53, -s * 0.875, 1.1);
     a['load:' + s] = point(center + s * (half - 0.22), 0, 1.235);
     a['hatch:' + s] = point(center + s * (half - 0.95), 0.49, 4.055);

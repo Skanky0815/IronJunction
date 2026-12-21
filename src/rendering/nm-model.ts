@@ -1,3 +1,9 @@
+import type { Vehicle } from '../shared/types';
+import { barrelCount } from './beer-barrel';
+import { beerCabMotion, beerStill } from './beer-wagon-motion';
+import { cabStairStand } from '../shared/wagon-stairs';
+import { ESS, isEsslingen } from '../shared/esslingen';
+import { esslingenParts, esslingenSteps } from './esslingen';
 import { point, placeAssembly, type Part, type Vec3 } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { fishBasket } from './fish-basket';
@@ -25,7 +31,10 @@ function endPoints(end: number): [string, Vec3][] {
     ['coupling:' + end, point(x + end * 0.45, 0, 1.04)],
     ['couplingTrigger:' + end, point((end * NM.length) / 2, 0, 1.04)],
     ['tail:round:' + end, point(x + end * 0.53, -end * 0.875, 1.1)],
-    ['shunter:' + end, wagonStepAnchor(end, x)],
+    [
+      'shunter:' + end,
+      end > 0 ? cabStairStand(1, frame) : wagonStepAnchor(end, x),
+    ],
     ...sides.flatMap((side): [string, Vec3][] => [
       [
         `buffer:${end}:${side}`,
@@ -36,16 +45,17 @@ function endPoints(end: number): [string, Vec3][] {
   ];
 }
 
-export function nmAnchors(): Record<string, Vec3> {
+export function nmAnchors(esslingen = false): Record<string, Vec3> {
   return Object.fromEntries([
     ...sides.flatMap(endPoints),
     ['ice-box', point(-3.29, 0, 1.3)],
     ['cargo', point(0, 0, 1.3)],
+    ...sides.map((s) => ['load:' + s, point(s < 0 ? -2.85 : 2.27, 0, 1.3)]),
     ...sides.flatMap((s) =>
       sides.map((d) => [`hinge:${s}:${d}`, point(d * 0.724, s * 1.47, 1.315)]),
     ),
     ...sides.flatMap((end, i) => {
-      const x = (end * NM.axleBase) / 2;
+      const x = (end * (esslingen ? ESS.axleBase : NM.axleBase)) / 2;
       return [
         ['axle:' + i, point(x, 0, 0.5)],
         ...sides.map((side) => [`wheel:${i}:${side}`, point(x, side * 0.75)]),
@@ -54,7 +64,7 @@ export function nmAnchors(): Record<string, Vec3> {
   ]);
 }
 
-function board(side: number) {
+function runningBoard(side: number) {
   const y = side * NM.board,
     { z, thickness } = WAGON_END_STEP;
   return [
@@ -62,6 +72,11 @@ function board(side: number) {
     ...[-3.54, -1.28, 0, 1.28, 3.54].map((x) =>
       tube(point(x, side * 1.19, 1.1), point(x, y, z), 0.032, iron),
     ),
+  ];
+}
+function board(side: number, esslingen: boolean) {
+  return [
+    ...(esslingen ? esslingenSteps(side) : runningBoard(side)),
     ...sides.flatMap((end) => {
       const p = lamp(end, side);
       return [
@@ -72,7 +87,7 @@ function board(side: number) {
   ];
 }
 
-function chassis(): Part[] {
+function chassis(esslingen: boolean): Part[] {
   return [
     {
       id: 'nm:frame',
@@ -89,28 +104,23 @@ function chassis(): Part[] {
         tube(point(-0.54, 0.39, 0.83), point(0.54, 0.39, 0.83), 0.16, iron),
       ],
     },
-    ...sides.flatMap(frameEndParts),
+    ...sides.flatMap((end) => frameEndParts(end, esslingen)),
   ];
 }
 
-function frameEndParts(end: number): Part[] {
+function frameEndParts(end: number, esslingen: boolean): Part[] {
   return [
     {
       id: 'nm:end:' + end,
       parent: 'nm',
       origin: point(end * frame),
-      shapes: endFittings(
-        end,
-        false,
-        true,
-        end > 0 ? { x: -0.08, y: 1.35 } : { x: -0.08, y: 1.33 },
-      ),
+      shapes: endFittings(end, false, end < 0, { x: -0.08, y: 1.33 }),
     },
     {
       id: 'nm:board:' + end,
       parent: 'nm',
       origin: point(),
-      shapes: board(end),
+      shapes: board(end, esslingen),
     },
   ];
 }
@@ -137,14 +147,35 @@ export function placedNm(
   cutaway = false,
   loaded = false,
   openSide = 0,
+  esslingen = false,
+  motion = beerStill,
+  barrels = loaded ? 6 : 0,
 ) {
+  const base = esslingen ? ESS.axleBase : NM.axleBase;
+  const anchors = nmAnchors(esslingen);
   const parts: Part[] = [
-    { id: 'nm', origin: point(), yaw, shapes: [], anchors: nmAnchors() },
-    ...chassis(),
-    ...adopt(wagonRunningGear(NM.axleBase, true)),
-    ...nmBody(cutaway, openSide),
-    ...(loaded ? baskets() : []),
-    ...adopt(g10BrakeCab().map(whiteCab), frame - 4.3),
+    { id: 'nm', origin: point(), yaw, shapes: [], anchors },
+    ...chassis(esslingen),
+    ...adopt(wagonRunningGear(base, true, motion.wheel)),
+    ...nmBody(cutaway, motion.side || openSide, openSide ? 1 : motion.door),
+    ...(loaded && !esslingen ? baskets() : []),
+    ...adopt(g10BrakeCab(esslingen).map(whiteCab), frame - 4.3),
+    ...(esslingen ? adopt(beerCabMotion(frame, motion)) : []),
   ];
-  return placeAssembly({ id: 'nm', parts }, {});
+  return placeAssembly(
+    { id: 'nm', parts: esslingen ? esslingenParts(parts, barrels) : parts },
+    {},
+  );
+}
+
+export function nmVehicleParts(v: Vehicle) {
+  return placedNm(
+    0,
+    false,
+    v.load > 0,
+    0,
+    isEsslingen(v),
+    beerStill,
+    barrelCount(v),
+  );
 }

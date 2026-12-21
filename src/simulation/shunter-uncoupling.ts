@@ -1,5 +1,6 @@
+import { cabStairStand } from '../shared/wagon-stairs';
 import { baggageStep } from '../shared/baggage-steps';
-import type { Consist, GameState, Uncoupling } from '../shared/types';
+import type { Consist, GameState, Vehicle, Uncoupling } from '../shared/types';
 import { locoSlot, SHUNTER_PLATFORMS } from '../shared/shunter-platforms';
 import { wagonClass } from './wagon-classes';
 import { radio } from './radio';
@@ -62,13 +63,21 @@ export function offsets(s: GameState, ids: string[]) {
   return out;
 }
 
+function wagonSlot(v: Vehicle, end: 1 | -1) {
+  const key = wagonClass(v.model)?.key;
+  if (
+    end > 0 &&
+    v.brakeCab &&
+    ['nm', 'esslingen', 'bierwagen'].includes(key ?? '')
+  )
+    return cabStairStand(1, v.length / 2 - 0.65);
+  return baggageStep(key, end);
+}
 export function mountAlong(s: GameState, ids: string[], m: Mount) {
   const at = offsets(s, ids),
     v = s.vehicles[m.id];
   const slot =
-    v.kind === 'locomotive'
-      ? locoSlot(v.model, m.end)
-      : baggageStep(wagonClass(v.model)?.key, m.end);
+    v.kind === 'locomotive' ? locoSlot(v.model, m.end) : wagonSlot(v, m.end);
   if (slot) return at[m.index] + v.length / 2 - slot.x * v.facing;
   return m.index === ids.length - 1 ? at.at(-1)! : at[m.index];
 }

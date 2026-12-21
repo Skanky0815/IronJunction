@@ -1,4 +1,9 @@
 import {
+  esslingenSetup,
+  esslingenDefaults,
+  describeEsslingen,
+} from './asset-lab-esslingen';
+import {
   beerSetup,
   beerDefaults,
   beerZoom,
@@ -30,6 +35,7 @@ import {
 } from './asset-lab-fischwagen-setup';
 import { pfwSetup, pfwDefaults, describePfw } from './asset-lab-pfw';
 export const gmlSetup = () =>
+  esslingenSetup() ||
   beerSetup() ||
   workSetup() ||
   a8Setup() ||
@@ -39,6 +45,8 @@ export const gmlSetup = () =>
       new URLSearchParams(location.search).get('setup') ?? '',
     ));
 export const gmlStorageKey = () =>
+  esslingenSetup() ? 'ironjunction.assetLab.esslingen.v1' : standardKey();
+const standardKey = () =>
   beerSetup()
     ? 'ironjunction.assetLab.bierwagen.v2'
     : a8Setup()
@@ -97,6 +105,7 @@ function labVehicle(cab: boolean) {
 }
 const defaultViews = Object.keys(VIEWS).filter((view) => view !== 'boards');
 export function gmlDefaults(): LabAsset[] {
+  if (esslingenSetup()) return esslingenDefaults();
   if (beerSetup()) return beerDefaults();
   if (a8Setup()) return a8Defaults();
   if (otSetup()) return otDefaults();
@@ -135,7 +144,7 @@ function gmlRows(): LabAsset[] {
     ]);
 }
 export const gmlZoom = () =>
-  beerSetup()
+  esslingenSetup() || beerSetup()
     ? beerZoom()
     : a8Setup()
       ? Math.min(
@@ -162,6 +171,7 @@ export const gmlZoom = () =>
             );
 export function describeGml() {
   if (!gmlSetup()) return;
+  if (esslingenSetup()) return describeEsslingen();
   if (beerSetup()) return describeBeer();
   if (a8Setup()) return describeA8();
   if (otSetup()) return describeOt();

@@ -33,7 +33,12 @@ export function rideStyle(v: Vehicle, end: 1 | -1): Ride {
       ['sml', 'flat-wagon', 'ssml', 'hrmz', 'kessel'].includes(kind)
       ? 'free'
       : 'front';
-  if (end > 0 && kind === 'g10' && v.brakeCab) return 'stair';
+  if (
+    end > 0 &&
+    (kind === 'g10' || kind === 'nm' || kind === 'bierwagen') &&
+    v.brakeCab
+  )
+    return 'stair';
   if (end > 0 && kind === 'omk') return 'deck';
   if (end > 0 && (v.brakeCab || kind === 'ssml' || kind === 'ommk'))
     return 'access';

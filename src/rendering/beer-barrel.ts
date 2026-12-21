@@ -1,3 +1,4 @@
+import type { Vehicle } from '../shared/types';
 import { point } from './modular/assembly';
 import { tube } from './platform-primitives';
 
@@ -17,4 +18,8 @@ export function beerBarrel(x: number, y: number, z: number) {
     ),
     tube(at(0.82), at(0.831), 0.238, 0xba8751, 'platformWood'),
   ];
+}
+
+export function barrelCount(v: Vehicle) {
+  return v.cargo === 'Bier' ? Math.ceil((6 * v.load) / v.capacity) : 0;
 }

@@ -1,3 +1,4 @@
+import { isEsslingen } from '../shared/esslingen';
 import { beerDimensions } from '../shared/beer-wagon';
 import type { MaterialPalette } from './coal-materials';
 import type { Container } from './scene';
@@ -66,7 +67,7 @@ function rampFill(o: CargoOrder) {
 function workerCenter(s: GameState, o: CargoOrder, pose: Pose) {
   const v = s.vehicles[o.vehicleId];
   const dx =
-    o.commodity === 'Bier'
+    o.commodity === 'Bier' && !isEsslingen(v)
       ? beerDimensions(v.brakeCab).center * pose.direction * v.facing
       : 0;
   return sample(s.network.edges[o.site].geometry, pose.distance + dx);
@@ -74,6 +75,7 @@ function workerCenter(s: GameState, o: CargoOrder, pose: Pose) {
 
 function doorHinge(s: GameState, o: CargoOrder, pose: Pose, side: number) {
   if (o.commodity !== 'Bier') return 1;
+  if (isEsslingen(s.vehicles[o.vehicleId])) return 0;
   return side * pose.direction * s.vehicles[o.vehicleId].facing;
 }
 

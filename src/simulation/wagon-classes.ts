@@ -1,4 +1,4 @@
-import { beerClass } from './beer-class';
+import { beerClass, esslingenClass } from './beer-class';
 import { workVariant } from '../shared/work-wagon-variants';
 import { railwayIds, type Railway } from '../shared/railways';
 import type { Commodity } from '../shared/types';
@@ -90,11 +90,14 @@ export const wagonClasses: WagonClass[] = [
   ...passengerWagons,
 ].map(withSpeed);
 
-export const cargoWagonClasses = [...wagonClasses, beerClass].filter(
-  (c) => c.goods?.length,
-);
+export const cargoWagonClasses = [
+  ...wagonClasses,
+  beerClass,
+  esslingenClass,
+].filter((c) => c.goods?.length);
 
 export function wagonClass(model: string) {
+  if (model === esslingenClass.model) return esslingenClass;
   if (model === beerClass.model) return beerClass;
   return wagonClasses.find((c) => c.model === model) ?? null;
 }

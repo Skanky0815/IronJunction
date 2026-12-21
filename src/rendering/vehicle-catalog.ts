@@ -1,3 +1,4 @@
+import { isEsslingen } from '../shared/esslingen';
 import { containsBeer } from './beer-wagon-vehicle';
 import { beerAnchors } from './beer-wagon-anchors';
 import { placedBeerWagon } from './beer-wagon';
@@ -8,7 +9,7 @@ import { placedT161Parts } from './t161-model';
 import { placedShort, shortAnchors, containsShort } from './short-wagon';
 import { containsKessel } from './kessel-layout';
 import { containsNm } from './nm-vehicle';
-import { placedNm, nmAnchors } from './nm-model';
+import { nmVehicleParts, nmAnchors } from './nm-model';
 import { placedKessel, kesselAnchors } from './kessel-model';
 import { containsGml } from './gml-vehicle';
 import { placedGml, gmlAnchors } from './gml-model';
@@ -128,9 +129,9 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     contains: containsSml,
   },
   nm: {
-    parts: (v) => placedNm(0, false, v.load > 0),
+    parts: nmVehicleParts,
     anchors: MODULAR_ANCHORS,
-    tailPoints: () => nmAnchors(),
+    tailPoints: (v) => nmAnchors(isEsslingen(v)),
     contains: containsNm,
   },
   gml: {

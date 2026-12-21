@@ -11,6 +11,7 @@ import type { LabAsset } from './asset-lab-state';
 
 const names: Record<string, string> = {
   ice: 'Eisfüllung',
+  'ice-box': 'Eiskasten',
   lidHandle: 'Klappengriff',
   crank: 'Bremskurbel',
   hatch: 'Klappenband',

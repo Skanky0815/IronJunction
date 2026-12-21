@@ -2,13 +2,8 @@ import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { wagonPart } from './goods-wagon-primitives';
 
-const firstStep = { x: 4.44, y: 1.3, z: 1.32, width: 0.61, thickness: 0.055 };
-const shift = -0.8;
-export function g10StairStand(side: number) {
-  const { x, y, z, width, thickness } = firstStep;
-  return point(x + shift + width / 2 + 0.085, side * y, z + thickness);
-}
-
+import { firstStep, shift } from '../shared/wagon-stairs';
+export { cabStairStand as g10StairStand } from '../shared/wagon-stairs';
 export function g10CabAccess() {
   return accessParts().map((part) => ({ ...part, origin: point(shift) }));
 }

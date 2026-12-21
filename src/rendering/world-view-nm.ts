@@ -1,9 +1,12 @@
+import { barrelCount } from './beer-barrel';
+import { isEsslingen } from '../shared/esslingen';
+import { esslingenPlates } from './esslingen';
 import { wagonDoorLayers } from './wagon-door-layers';
 import { nmHinge } from './nm-body';
 import { omkPalette } from './omk-paint';
 import type { MaterialPalette } from './coal-materials';
 import type { WheelPhases } from './wheel-motion';
-import { placedNm } from './nm-model';
+import { nmVehicleParts } from './nm-model';
 import { nmBounds, nmPlates, nmTrackPose } from './nm-vehicle';
 import { wagonLegends } from './goods-wagon-lettering';
 import { rigidWagonScene } from './world-view-rigid-wagon';
@@ -11,11 +14,17 @@ import { rigidWagonScene } from './world-view-rigid-wagon';
 export function createWorldNm(materials: MaterialPalette, wheels: WheelPhases) {
   return rigidWagonScene(omkPalette(materials), wheels, {
     kind: 'nm',
-    parts: (v) => placedNm(0, false, v.load > 0),
+    appearance: (v) => v.model + ':' + barrelCount(v),
+    parts: nmVehicleParts,
     doors: (...args) => wagonDoorLayers(nmHinge, ...args),
     pose: nmTrackPose,
     bounds: nmBounds,
     lettering: (object, v) =>
-      wagonLegends(object, 0, false, nmPlates(v.number)).mount(),
+      wagonLegends(
+        object,
+        0,
+        false,
+        isEsslingen(v) ? esslingenPlates(v.number) : nmPlates(v.number),
+      ).mount(),
   });
 }

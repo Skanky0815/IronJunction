@@ -35,8 +35,8 @@ function WagonAssignments() {
       es in der Kopfzeile „Aufträge“, öffne dort „Transporte“. Gleiche Fracht
       mit gleichem Ziel steht auf einer gemeinsamen Karte. Öffne den
       Teilauftrag, wähle über „Wagen zuweisen“ einen passenden Leerwagen und
-      bestätige die Menge. Für Bier brauchst du einen Bierwagen mit oder ohne
-      Bremserhaus. Für die Restmenge kannst du weitere Wagen einplanen.
+      bestätige die Menge. Für Bier brauchst du einen bayerischen oder Esslinger
+      Bierwagen. Für die Restmenge kannst du weitere Wagen einplanen.
     </p>
   );
 }

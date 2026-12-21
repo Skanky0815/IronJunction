@@ -152,7 +152,11 @@ function iceBox() {
   );
 }
 
-export function nmBody(cutaway: boolean, openSide: number) {
+export function nmBody(
+  cutaway: boolean,
+  openSide: number,
+  opening = openSide ? 1 : 0,
+) {
   return [
     part('floor', [
       box(-3.7, -1.395, 1.2, 6.35, 2.79, 0.1, 0x897456, 'timber'),
@@ -160,7 +164,9 @@ export function nmBody(cutaway: boolean, openSide: number) {
     part('ends', [...endWall(-3.7, -1), ...endWall(2.49, 1)]),
     ...sides.flatMap((s) => [
       part('wall:' + s, sideWall(s)),
-      ...sides.map((d) => leaf(s, d, s === openSide ? 1 : 0)),
+      ...sides.map((d) =>
+        leaf(s, d, !openSide || s === openSide ? opening : 0),
+      ),
     ]),
     iceBox(),
     ...(cutaway ? [] : [part('roof', roof())]),

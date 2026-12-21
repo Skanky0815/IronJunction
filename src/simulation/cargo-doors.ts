@@ -28,6 +28,7 @@ function hasLoadingDoors(v: Vehicle, o: CargoOrder) {
       'gmlcab',
       'iic13',
       'bierwagen',
+      'esslingen',
       'nm',
       'pfw',
       'pwpost',

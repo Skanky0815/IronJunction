@@ -1,3 +1,6 @@
+import type { Vehicle } from '../../shared/types';
+import { beerVehicle } from '../../review/beer-vehicle';
+import { esslingenVehicle } from '../../review/asset-lab-esslingen';
 import { startCargo, tickCargo } from '../../simulation/cargo';
 import { loadingZone } from '../../simulation/loading-zones';
 import { loadAtNeighbour } from '../../simulation/economy-wagons';
@@ -89,9 +92,48 @@ const level: TestLevel = {
 
 export const levels = (): TestLevel[] => [
   level,
+  stairLevel('esslingen', esslingenVehicle),
+  stairLevel('nm', () => nmWagon(1)),
+  stairLevel('bierwagen', () => beerVehicle(true, 1)),
+  {
+    id: 'e2e-esslingen',
+    title: { name: 'Esslingen', kind: 'Bierwagen · Vergleich mit Nm' },
+    build: () => {
+      const v = esslingenVehicle(),
+        nm = nmWagon(1);
+      return levelState(
+        curvedSiding(40, Math.PI / 3),
+        [v, nm],
+        [parked('esslingen', [v.id, nm.id], 'bogen', 32, 'Esslingen · Nm')],
+      );
+    },
+  },
   {
     id: 'e2e-nm-entladung',
     title: { name: 'Testebene', kind: 'Nm · Seefisch' },
     build: nmUnloading,
   },
 ];
+
+function stairLevel(key: string, make: () => Vehicle): TestLevel {
+  return {
+    id: 'e2e-' + key + '-rangierer',
+    title: { name: 'Rangierer', kind: key + ' · Bremserhaustreppe' },
+    build: () => {
+      const loco = falkenriedFleet()['lok-01'],
+        v = make();
+      const c = parked(
+        'treppe',
+        [v.id, loco.id],
+        'bogen',
+        32,
+        'Rangierer · Treppe',
+      );
+      return levelState(
+        curvedSiding(40, Math.PI / 3),
+        [v, loco],
+        [{ ...c, movementMode: 'shunt' }],
+      );
+    },
+  };
+}

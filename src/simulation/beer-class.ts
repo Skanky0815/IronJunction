@@ -1,3 +1,4 @@
+import { ESS } from '../shared/esslingen';
 import { BEER_MODEL } from '../shared/beer-wagon';
 import type { WagonClass } from './wagon-classes';
 
@@ -25,6 +26,26 @@ export const beerClass: WagonClass = {
     'Baujahr',
     'Eigengewicht',
     'Tragfähigkeit',
+    'Höchstgeschwindigkeit',
+    'Länge über Puffer',
+  ],
+};
+
+export const esslingenClass: WagonClass = {
+  ...beerClass,
+  key: 'esslingen',
+  mark: '600048 P',
+  name: ESS.model,
+  model: ESS.model,
+  axleBase: ESS.axleBase,
+  length: 8.8,
+  cab: 'always',
+  withCab: undefined,
+  suppliers: ['wuerttemberg'],
+  info: 'Isolierter Privatwagen für Bierfässer mit zweiflügeligen Ladetüren.',
+  assumed: [
+    'Baujahr',
+    'Eigengewicht',
     'Höchstgeschwindigkeit',
     'Länge über Puffer',
   ],

@@ -1,3 +1,4 @@
+import { ESS, isEsslingen } from '../shared/esslingen';
 import { beerNumber } from '../shared/beer-wagon';
 import type {
   CargoOrder,
@@ -73,7 +74,11 @@ function reviewVehicle(c: CargoReviewCase) {
     c.wagon,
     {
       id: WAGON,
-      number: c.commodity === 'Bier' ? beerNumber(c.brakeCab) : c.wagon.mark,
+      number: isEsslingen(c.wagon)
+        ? ESS.number
+        : c.commodity === 'Bier'
+          ? beerNumber(c.brakeCab)
+          : c.wagon.mark,
       owner: 'Testebene',
     },
     { ...standardVariant, brakeCab: c.brakeCab },
