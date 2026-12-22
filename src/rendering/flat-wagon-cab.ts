@@ -12,21 +12,28 @@ import {
 } from './flat-wagon-spec';
 export function flatWagonCab(s: FlatWagonSpec) {
   const x = flatDeckEnd(s, 1);
+  const recess = s.variant === 'sax15' ? 0.26 : 0;
+  const lift = s.variant === 'sax15' ? 0.135 : 0;
   return [
     part('cab-deck', [
-      box(x, -s.halfWidth, 1.24, 0.75, s.halfWidth * 2, 0.065, black),
+      box(x, -s.halfWidth, 1.24, 0.75, s.halfWidth * 2, 0.065 + lift, black),
     ]),
-    part('cab-walls', walls(), point(x)),
-    part('cab-roof', roof(), point(x)),
-    part('cab-roof-infill', flatWagonCabCap(), point(x)),
-    brakeCabInterior(
-      'flat:brake-cab-interior',
-      'flat',
-      point(x + 0.3, 0, 1.305),
-      0,
-      point(0.18, 0, 0.895),
-    ),
-    ...flatWagonCabDoors(x),
+    ...[
+      part('cab-walls', walls(), point(x)),
+      part('cab-roof', roof(), point(x)),
+      part('cab-roof-infill', flatWagonCabCap(), point(x)),
+      brakeCabInterior(
+        'flat:brake-cab-interior',
+        'flat',
+        point(x + (recess ? 0.33 : 0.3), 0, 1.305 - recess),
+        0,
+        point(recess ? 0.15 : 0.18, 0, 0.895 + recess),
+      ),
+      ...flatWagonCabDoors(x),
+    ].map((p) => ({
+      ...p,
+      origin: point(p.origin.x, p.origin.y, p.origin.z + lift),
+    })),
     ...[-1, 1].map((side) =>
       part('cab-access:' + side, access(side), point(x)),
     ),

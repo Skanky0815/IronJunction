@@ -1,5 +1,5 @@
 import { railwayCodes, type Railway } from '../shared/railways';
-import { goodsPlates, ownedPlate } from './goods-wagon-plates';
+import { flatPlates } from './goods-wagon-plates';
 import { wagonLegends } from './goods-wagon-lettering';
 import { releaseHrmzResources as releaseModelResources } from './hrmz-resources';
 import { addFlatWagonMotion } from './flat-wagon-motion';
@@ -33,9 +33,9 @@ function addLettering(
   side: boolean,
   mark: Railway,
 ) {
-  const s = flatWagonSpec(v),
-    plate = ownedPlate(goodsPlates.flat(v), mark);
-  const legends = wagonLegends(object, angle, side, plate);
+  const s = flatWagonSpec(v);
+  const legends = wagonLegends(object, angle, side, flatPlates(v, mark));
+  if (s.variant === 'sax15') return legends.mount();
   for (const sign of [-1, 1])
     for (const label of flatWagonLabels(s.rail, mark))
       legends.add(

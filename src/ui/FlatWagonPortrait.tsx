@@ -1,4 +1,4 @@
-import { goodsPlates, ownedPlate } from '../rendering/goods-wagon-plates';
+import { flatPlates } from '../rendering/goods-wagon-plates';
 import { useEffect, useRef, useState } from 'react';
 import { placedFlatWagon } from '../rendering/flat-wagon-model';
 import { mountWagonPortrait } from '../rendering/g10-portrait';
@@ -8,7 +8,7 @@ import {
 } from '../rendering/flat-wagon-vehicle';
 import type { Vehicle } from '../shared/types';
 type PortraitVehicle = Pick<Vehicle, 'model' | 'administration'> &
-  Partial<Pick<Vehicle, 'load' | 'cargo'>>;
+  Partial<Pick<Vehicle, 'load' | 'cargo' | 'livery'>>;
 export function FlatWagonPortrait({ vehicle }: { vehicle: PortraitVehicle }) {
   const host = useRef<HTMLDivElement>(null),
     [failed, setFailed] = useState(false);
@@ -23,7 +23,7 @@ export function FlatWagonPortrait({ vehicle }: { vehicle: PortraitVehicle }) {
       mountWagonPortrait(
         host.current!,
         placedFlatWagon(variant, load),
-        [ownedPlate(goodsPlates.flat(variant), vehicle.administration)],
+        flatPlates(variant, vehicle.administration),
         () => setFailed(true),
       ),
     [variant, load, vehicle.administration],

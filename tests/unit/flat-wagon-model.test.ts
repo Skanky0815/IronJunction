@@ -11,10 +11,15 @@ import {
 } from '../../src/rendering/flat-wagon-spec';
 import { assemblyAnchor } from '../../src/rendering/modular/assembly';
 import { assemblyFaces } from '../../src/rendering/modular/mesh';
+import { brakeCabPersonnel } from '../../src/rendering/brake-cab-personnel';
 import { brakeCabMount } from '../../src/rendering/brake-cab-interior';
 import { wagonCurve } from '../helpers/wagon-levels';
 import { flatWagonTrackPose } from '../../src/rendering/flat-wagon-track-pose';
-import { flatWagonVariant } from '../../src/rendering/flat-wagon-vehicle';
+import { saxonWagon } from '../../src/test-levels/saxon-wagon';
+import {
+  flatWagonLoad,
+  flatWagonVariant,
+} from '../../src/rendering/flat-wagon-vehicle';
 describe.each(['iid5', 'iid5-cab', 'a11'] as const)('%s', (variant) => {
   it('keeps buffers at real overall length and supports the deck on the frame', () => {
     const spec = flatWagonSpec(variant),
@@ -35,26 +40,31 @@ describe.each(['iid5', 'iid5-cab', 'a11'] as const)('%s', (variant) => {
       );
     }
   });
-  it('retains visible spokes on both sides and rotates around actual hinges', () => {
-    const parts = placedFlatWagon(variant, 'empty');
-    const spokes = assemblyFaces(
-      parts.filter((p) => p.id.includes('wheel-spokes:')),
-    );
-    expect(spokes.some((f) => f.normal.y > 0.9)).toBe(true);
-    expect(spokes.some((f) => f.normal.y < -0.9)).toBe(true);
-    expect(Boolean(brakeCabMount(parts))).toBe(variant === 'iid5-cab');
-    if (variant !== 'iid5-cab') return;
-    const opened = placedFlatWagon(variant, 'empty', 0, 1);
-    for (const side of [-1, 1]) {
-      const id = 'flat:cab-door:' + side;
-      expect(assemblyAnchor(opened, id, 'hinge')).toEqual(
-        assemblyAnchor(parts, id, 'hinge'),
-      );
-      const handle = assemblyAnchor(opened, id, 'handle')!;
-      expect(Math.abs(handle.y)).toBeGreaterThan(0.9);
-    }
-  });
 });
+describe.each(['iid5', 'iid5-cab', 'a11', 'sax15', 'sax15-grey'] as const)(
+  '%s',
+  (variant) => {
+    it('retains visible spokes on both sides and rotates around actual hinges', () => {
+      const parts = placedFlatWagon(variant, 'empty');
+      const spokes = assemblyFaces(
+        parts.filter((p) => p.id.includes('wheel-spokes:')),
+      );
+      expect(spokes.some((f) => f.normal.y > 0.9)).toBe(true);
+      expect(spokes.some((f) => f.normal.y < -0.9)).toBe(true);
+      expect(Boolean(brakeCabMount(parts))).toBe(flatWagonSpec(variant).cab);
+      if (!flatWagonSpec(variant).cab) return;
+      const opened = placedFlatWagon(variant, 'empty', 0, 1);
+      for (const side of [-1, 1]) {
+        const id = 'flat:cab-door:' + side;
+        expect(assemblyAnchor(opened, id, 'hinge')).toEqual(
+          assemblyAnchor(parts, id, 'hinge'),
+        );
+        const handle = assemblyAnchor(opened, id, 'handle')!;
+        expect(Math.abs(handle.y)).toBeGreaterThan(0.9);
+      }
+    });
+  },
+);
 it('places both real axle centres on the track chord in both wagon orientations', () => {
   const { s, c, vehicles } = wagonCurve('wagen-flachwagen');
   for (const v of vehicles.filter((v) => flatWagonVariant(v))) {
@@ -76,3 +86,32 @@ it('places both real axle centres on the track chord in both wagon orientations'
     expect(c.vehicleIds).toContain(v.id);
   }
 });
+
+it.each(['boards', 'logs'])('changes %s with the Saxon wagon load', (mode) => {
+  for (const grey of [true, false]) {
+    const v = saxonWagon('test', mode, grey);
+    expect(flatWagonLoad(v)).toBe(mode);
+    v.load /= 2;
+    expect(flatWagonLoad(v)).toBe(mode + '-low');
+    v.load = 0;
+    expect(flatWagonLoad(v)).toBe('empty');
+  }
+});
+
+it.each(['sax15', 'sax15-grey'] as const)(
+  'keeps the %s brakeman inside the cab with eyes at window height',
+  (variant) => {
+    const parts = placedFlatWagon(variant, 'empty');
+    const x = flatDeckEnd(flatWagonSpec(variant), 1);
+    for (const direction of [1, -1] as const) {
+      const crew = brakeCabPersonnel(parts, direction);
+      const head = assemblyAnchor(crew, 'personnel:brakeman', 'head')!;
+      expect(head.z).toBeGreaterThan(2.49);
+      expect(head.z).toBeLessThan(2.985);
+      const points = assemblyFaces(crew).flatMap((f) => f.points);
+      expect(Math.max(...points.map((p) => p.z))).toBeLessThan(3.16);
+      expect(Math.min(...points.map((p) => p.x)) - x).toBeGreaterThan(0.04);
+      expect(Math.max(...points.map((p) => p.x)) - x).toBeLessThan(0.68);
+    }
+  },
+);

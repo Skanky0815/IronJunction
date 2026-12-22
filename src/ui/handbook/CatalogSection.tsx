@@ -31,12 +31,13 @@ function FreightWagons() {
       G II c 13 nehmen dieselben trockenen Waren auf. Der Gml fasst mehr
       Leergut. Der II c 13 nimmt zusätzlich Expressgut auf. Für Maschinen,
       Fahrzeuge und kurze Stahlprofile bis 14 t eignen sich auch die Rungenwagen
-      II d 5 und A4. Der kurze Ot fährt bis zu 12,5 t Kohle oder Schotter und
-      hat keine Bremse. Alle fünf Länderbahnen bieten den Arbeitswagen X für 10
-      t Schotter ohne Bremsstand, mit Bremserhaus oder mit Handbremsbühne an.
-      Den V für Kleinvieh gibt es mit und ohne Bremserhaus. Den Fischwagen
-      kannst du bei Sachsen kaufen. Er nimmt ausschließlich Fisch auf, bis zu 15
-      t.
+      II d 5 und A4. Den sächsischen Rungenwagen mit Handbremse gibt es in Grau
+      und Rotbraun. Beide laden bis zu 14 t Rund- oder Schnittholz. Der kurze Ot
+      fährt bis zu 12,5 t Kohle oder Schotter und hat keine Bremse. Alle fünf
+      Länderbahnen bieten den Arbeitswagen X für 10 t Schotter ohne Bremsstand,
+      mit Bremserhaus oder mit Handbremsbühne an. Den V für Kleinvieh gibt es
+      mit und ohne Bremserhaus. Den Fischwagen kannst du bei Sachsen kaufen. Er
+      nimmt ausschließlich Fisch auf, bis zu 15 t.
     </li>
   );
 }

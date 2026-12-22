@@ -6,7 +6,7 @@ import { townSetup, townDefaults, validTownKey } from './asset-lab-town';
 import { groundDefaults } from './asset-lab-ground-defaults';
 import { gmlSetup, gmlDefaults, gmlStorageKey } from './asset-lab-gml';
 import { ssmlSetup, ssmlDefaults } from './asset-lab-ssml';
-import { flatWagonsSetup, flatWagonsDefaults } from './asset-lab-flat-wagons';
+import * as flat from './asset-lab-flat-wagons';
 import {
   hrmzSetup,
   hrmzDefaults,
@@ -189,7 +189,7 @@ const KEY =
   (townSetup() ? 'ironjunction.assetLab.town.v1' : null) ??
   (gmlSetup() ? gmlStorageKey() : null) ??
   (ssmlSetup() ? 'ironjunction.assetLab.ssml.v1' : null) ??
-  (flatWagonsSetup() ? 'ironjunction.assetLab.flatWagons.v1' : null) ??
+  (flat.flatWagonsSetup() ? flat.flatStorageKey() : null) ??
   (crossingSetup() ? 'ironjunction.assetLab.crossing.v1' : null) ??
   (hrmzCabSetup() ? 'ironjunction.assetLab.hrmzCab.v1' : null) ??
   (hrmzSetup() ? 'ironjunction.assetLab.hrmz.v1' : null) ??
@@ -250,7 +250,7 @@ export function defaults(): LabAsset[] {
   if (townSetup()) return townDefaults();
   if (gmlSetup()) return gmlDefaults();
   if (ssmlSetup()) return ssmlDefaults();
-  if (flatWagonsSetup()) return flatWagonsDefaults();
+  if (flat.flatWagonsSetup()) return flat.flatWagonsDefaults();
   if (hrmzCabSetup()) return hrmzCabDefaults();
   if (hrmzSetup()) return hrmzDefaults();
   if (pw4Setup()) return pw4Defaults();

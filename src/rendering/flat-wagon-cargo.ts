@@ -7,7 +7,8 @@ import {
   type FlatWagonLoad,
 } from './flat-wagon-spec';
 export function flatWagonCargo(s: FlatWagonSpec, load: FlatWagonLoad) {
-  if (load === 'empty') return [];
+  if (load === 'empty' || (s.variant === 'sax15' && load === 'steel'))
+    return [];
   const deck = {
     halfLength: s.halfDeck - 0.4,
     halfWidth: 1.1,
@@ -23,14 +24,14 @@ export function flatWagonCargo(s: FlatWagonSpec, load: FlatWagonLoad) {
         ? deckLogs(deck, part, low ? 1 : 3)
         : steel(s),
   ];
-  const shifted = parts.map((p) => ({ ...p, origin: point(-s.shift) }));
+  const shifted = parts.map((p) => ({ ...p, origin: point(-s.bodyShift) }));
   return low ? shifted : [...shifted, securing(s, load)];
 }
 function securing(s: FlatWagonSpec, load: FlatWagonLoad) {
   const top = load === 'boards' ? 2.1 : load === 'logs' ? 2.65 : 1.95;
   return part(
     'cargo-securing',
-    [-3.6, 3.6].flatMap((x) => straps(x - s.shift, top)),
+    [-3.6, 3.6].flatMap((x) => straps(x - s.bodyShift, top)),
   );
 }
 function steel(s: FlatWagonSpec) {

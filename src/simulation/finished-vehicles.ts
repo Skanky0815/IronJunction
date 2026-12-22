@@ -39,6 +39,8 @@ const WAGONS = new Set([
   'smlru',
   'smlpr',
   'smlprcab',
+  'sax15',
+  'sax15grau',
   'sml',
   'ssml',
   'hh',

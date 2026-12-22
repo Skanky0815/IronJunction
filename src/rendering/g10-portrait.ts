@@ -131,7 +131,7 @@ function paintGoodsPlate(ctx: CanvasRenderingContext2D, plate: WagonPlate) {
   if (!plate.mark) return;
   const w = markWidth(plate);
   ctx.drawImage(
-    markCanvas(plate.mark),
+    markCanvas(plate.mark, plate.emblemTint),
     plate.x - w / 2,
     -plate.z - plate.height / 2,
     w,

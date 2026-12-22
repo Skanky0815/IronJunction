@@ -275,3 +275,20 @@ it('zeigt die I TV unter Sachsen mit dem regulären Kaufpreis', () => {
   ).toBe(true);
   expect(screen.getByText('Kassenbestand reicht nicht.')).toBeTruthy();
 });
+
+it.each(['Rotbraun', 'Grau'])(
+  'bestellt den sächsischen Rungenwagen in %s',
+  (farbe) => {
+    const { latest } = open();
+    search('Sächsischer Rungenwagen');
+    const buttons = screen.getAllByRole('button', { name: / kaufen$/ });
+    expect(buttons).toHaveLength(2);
+    fireEvent.click(
+      screen.getByRole('button', { name: new RegExp(farbe + ' kaufen$') }),
+    );
+    expect(latest.state.purchases[0]).toMatchObject({
+      model: 'Sächsischer Rungenwagen · 15 t · ' + farbe,
+      administration: 'sachsen',
+    });
+  },
+);

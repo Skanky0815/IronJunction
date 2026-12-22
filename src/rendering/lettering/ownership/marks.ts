@@ -96,9 +96,10 @@ export function drawMask(
   ctx.restore();
 }
 
-const cache = new Map<Mark, HTMLCanvasElement>();
-export function markCanvas(mark: Mark) {
-  const cached = cache.get(mark);
+const cache = new Map<string, HTMLCanvasElement>();
+export function markCanvas(mark: Mark, tint?: number) {
+  const key = tint === undefined ? mark : mark + ':' + tint;
+  const cached = cache.get(key);
   if (cached) return cached;
   const { height, layers } = marks[mark];
   const canvas = document.createElement('canvas');
@@ -110,10 +111,11 @@ export function markCanvas(mark: Mark) {
   const target = canvas.getContext('2d')!;
   for (const layer of layers) {
     ctx.clearRect(0, 0, 512, 512);
-    ctx.fillStyle = ctx.strokeStyle = '#' + ink(layer).toString(16);
+    ctx.fillStyle = ctx.strokeStyle =
+      '#' + (tint ?? ink(layer)).toString(16).padStart(6, '0');
     drawMask(ctx, layer, height, 512);
     target.drawImage(mask, 0, 0, canvas.width, canvas.height);
   }
-  cache.set(mark, canvas);
+  cache.set(key, canvas);
   return canvas;
 }

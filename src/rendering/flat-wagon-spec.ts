@@ -6,20 +6,23 @@ export type FlatWagonLoad =
   'empty' | 'boards' | 'boards-low' | 'logs' | 'logs-low' | 'steel';
 export const FLAT_BLACK = 0x30362f;
 export const FLAT_RED = 0x884a3b;
-export function flatWagonSpec(variant: FlatWagonVariant) {
+export function flatWagonSpec(style: FlatWagonVariant) {
+  const variant = style === 'sax15-grey' ? 'sax15' : style;
   const rail = variant === 'a11',
-    cab = variant === 'iid5-cab';
+    saxon = variant === 'sax15',
+    cab = saxon || variant === 'iid5-cab';
   return {
     variant,
     rail,
     cab,
     length: FLAT_WAGON_VARIANTS[variant].length,
     axleBase: FLAT_WAGON_VARIANTS[variant].axleBase,
-    halfDeck: rail ? 6.5 : 5.1,
+    bodyShift: cab ? 0.35 : 0,
+    halfDeck: saxon ? 5 : rail ? 6.5 : 5.1,
     halfWidth: rail ? 1.36 : 1.3,
-    shift: cab ? 0.35 : 0,
+    shift: saxon ? 0 : cab ? 0.35 : 0,
     floor: 1.3,
-    stakes: rail ? 6 : 8,
+    stakes: saxon ? 9 : rail ? 6 : 8,
   };
 }
 export type FlatWagonSpec = ReturnType<typeof flatWagonSpec>;

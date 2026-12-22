@@ -3,10 +3,15 @@ import { objectPreview, type PreviewSpec } from './asset-lab-preview-model';
 import type { LabAsset, LabState } from './asset-lab-state';
 import type { FlatWagonMotion } from '../rendering/flat-wagon-motion';
 export function flatWagonPreviewSpec(kind: string): PreviewSpec {
-  const cab = definition(kind).object!.variant.startsWith('iid5-cab:');
+  const variant = definition(kind).object!.variant;
+  const saxon = variant.startsWith('sax15');
+  const cab = saxon || variant.startsWith('iid5-cab:');
   return {
     kind: 'vehicle',
-    title: 'Sml · Radlauf' + (cab ? ' und Bremserhaustür' : ''),
+    title:
+      (saxon ? 'Sachsen · 15 t' : 'Sml') +
+      ' · Radlauf' +
+      (cab ? ' und Bremserhaustür' : ''),
     duration: 8,
     states: [
       { value: 'rolling', label: 'Räder vorwärts' },

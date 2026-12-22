@@ -1,3 +1,4 @@
+import { levels as saxonLevels } from '../../src/test-levels/levels/sax15';
 import { expect, it } from 'vitest';
 import { consistLength } from '../../src/simulation/track';
 import { storeState } from '../../src/simulation/economy-state';
@@ -13,9 +14,20 @@ import { trainBrakemen } from '../../src/simulation/train-brakemen';
 import { validateSave } from '../../src/persistence/save';
 import { vehicleBrakemanParts } from '../../src/rendering/vehicle-brakeman';
 import { isFlatWagonVehicle } from '../../src/rendering/flat-wagon-vehicle';
+it.each(['sax15', 'sax15grau'])('limits %s to approved timber loads', (key) => {
+  const wagon = wagonClasses.find((c) => c.key === key)!;
+  expect(wagon.goods?.map((g) => g.commodity).sort()).toEqual([
+    'Rundholz',
+    'Schnittholz',
+  ]);
+  expect(wagon.loads).toEqual(['Rundholz', 'Schnittholz']);
+});
+
 it.each([
   ['smlpr', 11.5, 9.5, 5200, false],
   ['smlprcab', 12.2, 10.3, 5700, true],
+  ['sax15', 12, 10.3, 5700, true],
+  ['sax15grau', 12, 10.3, 5700, true],
   ['sml', 14.4, 9.5, 5200, false],
 ] as const)(
   'purchases, delivers and saves %s with correct brake equipment',
@@ -94,4 +106,13 @@ it('dispatches all three variants in safe demand-driven timber transfers', () =>
   }
   for (const key of ['smlpr', 'smlprcab', 'sml'])
     expect(classes.has(key)).toBe(true);
+});
+
+it('mans the rear Saxon brake cab on the I TV train', () => {
+  const state = saxonLevels()[0].build();
+  const train = state.consists[0];
+  expect(train.target).not.toBeNull();
+  expect(trainBrakemen(state, train).map((m) => m.vehicleId)).toContain(
+    'sax15-2',
+  );
 });

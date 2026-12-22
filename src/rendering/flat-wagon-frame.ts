@@ -15,10 +15,14 @@ export function flatWagonFrame(s: FlatWagonSpec, covered = false) {
       [-1, 1].flatMap((y) => beam(end, y * (s.halfWidth - 0.12))),
     ),
     part('crossbeams', crossbeams(s, end)),
-    part(
-      'bracing',
-      [-1, 1].flatMap((side) => truss(s, side)),
-    ),
+    ...(s.variant === 'sax15'
+      ? []
+      : [
+          part(
+            'bracing',
+            [-1, 1].flatMap((side) => truss(s, side)),
+          ),
+        ]),
     ...[-1, 1].map((e) =>
       part(
         'end:' + e,
@@ -26,7 +30,7 @@ export function flatWagonFrame(s: FlatWagonSpec, covered = false) {
           e,
           false,
           !(s.cab && e > 0),
-          covered ? { x: 0, y: 1.28 } : 'none',
+          covered || s.variant === 'sax15' ? { x: 0, y: 1.28 } : 'none',
         ),
         point(flatFrameEnd(s, e)),
       ),

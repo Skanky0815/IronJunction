@@ -1,3 +1,5 @@
+import { gpuScope } from '../rendering/gpu/gpu-routing';
+import { setGpuCamera } from '../rendering/gpu/gpu-model';
 import { updateFlatWagonMotion } from '../rendering/flat-wagon-motion';
 import { flatWagonPreviewMotion } from './asset-lab-flat-wagon-preview';
 import { Container } from '../rendering/scene';
@@ -25,11 +27,17 @@ export function flatWagonView(a: LabAsset) {
   };
 }
 export function drawLabFlatWagon(view: LabView, a: LabAsset, state: LabState) {
-  if (!restoreNature(view, a)) buildFlatWagon(view, a);
-  updateFlatWagonMotion(
-    view.hits.get(a.id)!.children[1] as Container,
-    flatWagonPreviewMotion(a, state),
-  );
+  const p = flatWagonView(a);
+  const draw = () => {
+    if (!restoreNature(view, a)) buildFlatWagon(view, a);
+    updateFlatWagonMotion(
+      view.hits.get(a.id)!.children[1] as Container,
+      flatWagonPreviewMotion(a, state),
+    );
+  };
+  if (p.side || flatWagonSpec(p.variant).variant !== 'sax15') return draw();
+  setGpuCamera({ scale: state.zoom, tx: view.world.x, ty: view.world.y }, 0);
+  gpuScope(draw);
 }
 function buildFlatWagon(view: LabView, a: LabAsset) {
   const p = flatWagonView(a),
@@ -49,6 +57,7 @@ function buildFlatWagon(view: LabView, a: LabAsset) {
       { ...view.coalMaterials, ...view.platformMaterials },
       p.angle,
       p.side,
+      flatWagonSpec(p.variant).variant === 'sax15' ? 'sachsen' : 'preussen',
     ),
   );
   view.cars.addChild(car);

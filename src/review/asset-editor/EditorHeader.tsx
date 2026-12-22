@@ -92,13 +92,15 @@ function SaveButton() {
 }
 
 function Title() {
+  const { asset } = useEditor();
+  const setup = asset.id === 'wagen:sax15' ? 'sax15' : 'pwpost';
   return (
     <div className="editor-title">
       <h1>Asset-Editor</h1>
       <nav aria-label="Dev-Seiten">
         <a href="/asset-lab.html">Asset Lab</a>
         <span aria-hidden="true">·</span>
-        <a href="/asset-lab.html?setup=pwpost#viewport">Testgleis</a>
+        <a href={'/asset-lab.html?setup=' + setup + '#viewport'}>Testgleis</a>
       </nav>
     </div>
   );

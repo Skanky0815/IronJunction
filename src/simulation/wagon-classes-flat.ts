@@ -1,5 +1,8 @@
 import { freightLoad, stakeFreight } from './wagon-cargo';
-import { FLAT_WAGON_VARIANTS } from '../shared/flat-wagon-variants';
+import {
+  FLAT_WAGON_VARIANTS,
+  saxonStyles,
+} from '../shared/flat-wagon-variants';
 import type { WagonDraft } from './wagon-classes';
 export const flatWagons: WagonDraft[] = [false, true].map((cab) => ({
   key: cab ? 'smlprcab' : 'smlpr',
@@ -22,6 +25,31 @@ export const flatWagons: WagonDraft[] = [false, true].map((cab) => ({
   assumed: ['Länge über Puffer', 'Eigengewicht', 'Achsstand', 'Ladegewicht'],
   info: `Älterer preußischer Rungenwagen nach II d 5. ${cab ? 'Mit besetzbarem Bremserhaus und Handbremse.' : 'Ungebremste Ausführung ohne Bühne.'} Für Holz, größere Fahrzeuge, Maschinen und kurze Stahlprofile.`,
 }));
+export const saxonWagons: WagonDraft[] = saxonStyles.map(
+  ({ key, variant, name }) => ({
+    key,
+    ...FLAT_WAGON_VARIANTS[variant],
+    mark: 'Sml',
+    name: 'Sächsischer Rungenwagen · ' + name,
+    group: 'Güter',
+    shape: 'stake',
+    since: 1914,
+    axles: 2,
+    weight: 10.3,
+    capacity: 15,
+    cab: 'always',
+    loads: ['Rundholz', 'Schnittholz'],
+    goods: stakeFreight().filter(
+      (g) => g.commodity === 'Rundholz' || g.commodity === 'Schnittholz',
+    ),
+    assumed: ['Gattungszeichen', 'Eigengewicht', 'Bremsgewicht', 'Anstrich'],
+    info:
+      'Sächsischer offener Wagen mit hölzernen Einsteckrungen und Spindelbremse. ' +
+      (key === 'sax15'
+        ? 'Rotbrauner Verbandsanstrich mit hellen Anschriften.'
+        : 'Älterer grauer Anstrich mit gelben Anschriften als angenommene Variante.'),
+  }),
+);
 export const railWagon: WagonDraft = {
   key: 'sml',
   shape: 'flat',

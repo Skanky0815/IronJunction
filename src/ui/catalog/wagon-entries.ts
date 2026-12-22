@@ -1,3 +1,4 @@
+import { saxonStyle, saxonStyles } from '../../shared/flat-wagon-variants';
 import { wagonGoods } from '../common/wagon-goods';
 import { commodityName } from '../../shared/commodity-name';
 import { localCars } from '../../shared/bay-local-spec';
@@ -94,7 +95,7 @@ function cargoFact(c: WagonClass): Fact {
 }
 
 function yearFact(c: WagonClass, assumed: string[]): Fact {
-  return c.key === 'fischwagen'
+  return c.key === 'fischwagen' || !!saxonStyle(c.key)
     ? ['Zeitgenössisch belegt', String(c.since)]
     : ['Gebaut ab', mark(String(c.since), 'Gebaut ab', assumed)];
 }
@@ -147,8 +148,8 @@ function facts(
 }
 
 function variants(c: WagonClass) {
-  if (c.key === 'x')
-    return workVariants.map(({ key, name }) => {
+  if (c.key === 'x' || c.key === 'sax15')
+    return (c.key === 'x' ? workVariants : saxonStyles).map(({ key, name }) => {
       const other = wagonClasses.find((w) => w.key === key)!;
       return {
         id: key,
@@ -206,6 +207,7 @@ function optionalVariants(c: WagonClass) {
 
 function title(c: WagonClass) {
   if (c.key === 'bierwagen' || c.key === 'esslingen') return c.model;
+  if (c.key === 'sax15') return 'Sml · Sachsen';
   if (c.key === 'smlpr') return 'Sml · II d 5';
   if (c.key === 'sml') return 'Sml · A11';
   if (c.key === 'iic13') return 'G · II c 13';
@@ -223,17 +225,25 @@ export function wagonEntries(showcase: WagonClass[] = []): CatalogEntry[] {
   const alternatives = new Set(finished.map((c) => c.brakeAlternative));
   return finished
     .filter(
-      (c) => !alternatives.has(c.key) && (!workVariant(c.key) || c.key === 'x'),
+      (c) =>
+        c.key !== 'sax15grau' &&
+        !alternatives.has(c.key) &&
+        (!workVariant(c.key) || c.key === 'x'),
     )
     .map((c) => ({
       id: c.key,
       group: c.group,
       suppliers: c.suppliers,
       title: title(c),
-      subtitle: showcase.some((w) => w.key === c.key) ? c.info : c.name,
+      subtitle: subtitle(c, showcase),
       portrait: portrait(c),
       facts: facts(c, c.length, c.weight, []),
       variants: variants(c),
       info: c.info,
     }));
+}
+
+function subtitle(c: WagonClass, showcase: WagonClass[]) {
+  if (c.key === 'sax15') return 'Sächsischer Rungenwagen · 15 t';
+  return showcase.some((w) => w.key === c.key) ? c.info : c.name;
 }

@@ -44,6 +44,7 @@ function labelled(
 export type WagonPlate = Omit<GoodsPlate, 'mark'> & {
   mark: Mark | null;
   ink?: number;
+  emblemTint?: number;
   postalTitle?: string;
 };
 export function captionRows(p: WagonPlate) {
@@ -129,4 +130,34 @@ export function plateAnchor(p: WagonPlate, side: number, depth = 1) {
 export function markWidth(p: WagonPlate) {
   if (!p.mark) return 0;
   return (p.height * 120) / marks[p.mark].height;
+}
+
+export function flatPlates(
+  v: FlatWagonVariant,
+  mark: Railway = 'preussen',
+): WagonPlate[] {
+  const plate = ownedPlate(goodsPlates.flat(v), mark);
+  if (flatWagonSpec(v).variant !== 'sax15') return [plate];
+  const base: WagonPlate = {
+    ...plate,
+    x: -4.02,
+    reverseX: 3.64,
+    y: 1.343,
+    z: 1.81,
+    height: 0.21,
+    mark: 'sachsen',
+    caption: { district: '', lines: ['15 000 kg'], size: 0.088 },
+  };
+  if (v !== 'sax15-grey') return [base];
+  return [
+    {
+      ...base,
+      x: -4.008,
+      reverseX: 3.628,
+      z: 1.8,
+      ink: 0x28251c,
+      emblemTint: 0x28251c,
+    },
+    { ...base, y: 1.346, ink: 0xffdb63, emblemTint: 0xffdb63 },
+  ];
 }

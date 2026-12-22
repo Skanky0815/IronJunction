@@ -1,3 +1,4 @@
+import { sax15Editor } from './editor-sax15';
 import { itvEditorAsset, dxiEditorAsset, r33EditorAsset } from './editor-dxi';
 import { localEditor } from './editor-local';
 import { wagonClasses } from '../../simulation/wagon-classes';
@@ -28,6 +29,7 @@ function readOnly(
 }
 
 function wagonAsset(c: WagonClass): EditorAsset {
+  if (c.key === 'sax15') return sax15Editor();
   const cabs = wagonVariantOptions(c).brakeCab;
   const variants = cabs.map((cab) => ({
     id: cab ? 'bremserhaus' : 'standard',

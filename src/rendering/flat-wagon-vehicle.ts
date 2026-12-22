@@ -29,10 +29,13 @@ export function flatWagonBounds(
   v: Pick<Vehicle, 'model' | 'length'>,
   angle: number,
 ) {
-  const halfWidth = flatWagonSpec(flatWagonVariant(v)!).halfWidth + 0.17;
+  const spec = flatWagonSpec(flatWagonVariant(v)!);
+  const halfWidth = spec.halfWidth + 0.17;
   const corners = [-v.length / 2, v.length / 2].flatMap((x) =>
     [-halfWidth, halfWidth].flatMap((y) =>
-      [0, 3.15].map((z) => project(transform(point(x, y, z), point(), angle))),
+      [0, spec.variant === 'sax15' ? 3.195 : 3.15].map((z) =>
+        project(transform(point(x, y, z), point(), angle)),
+      ),
     ),
   );
   return {

@@ -50,17 +50,25 @@ export function wagonLegends(
       if (!plate.mark) continue;
       const w = markWidth(plate);
       const spec = specAt(plate.z, w, plate.height);
-      if (legends.live) addEmblem(legends.live, plate.mark, spec);
+      if (legends.live)
+        addEmblem(legends.live, plate.mark, spec, plate.emblemTint);
       else if (flatVisible(spec, limit)) {
-        placeEmblem(object.addChild(flatEmblem(plate.mark)), spec, sideView);
+        const sign = object.addChild(flatEmblem(plate.mark));
+        if (plate.emblemTint !== undefined) sign.tint = plate.emblemTint;
+        placeEmblem(sign, spec, sideView);
       }
     }
   return legends;
 }
 
-export function addEmblem(letters: Lettering, mark: Mark, spec: DecalSpec) {
+export function addEmblem(
+  letters: Lettering,
+  mark: Mark,
+  spec: DecalSpec,
+  tint?: number,
+) {
   for (const layer of marks[mark].layers)
-    letters.quads.push(spriteQuad(layer, spec, box, ink(layer)));
+    letters.quads.push(spriteQuad(layer, spec, box, tint ?? ink(layer)));
 }
 
 export function placeEmblem(sign: Sprite, spec: DecalSpec, sideView: boolean) {

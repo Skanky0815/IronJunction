@@ -1,3 +1,4 @@
+import { saxonBody, saxonGrey } from './saxon-stake-wagon';
 import { wagonStepAnchor } from './goods-wagon-steps';
 import { flatWagonSpokes } from './flat-wagon-wheels';
 import { point, placeAssembly, transform, type Part } from './modular/assembly';
@@ -20,15 +21,16 @@ export function flatWagonParts(
   load: FlatWagonLoad = 'empty',
 ): Part[] {
   const s = flatWagonSpec(v);
-  return [
+  const parts: Part[] = [
     { id: 'flat', origin: point(), shapes: [], anchors: flatWagonAnchors(v) },
     ...flatWagonFrame(s),
     ...runningGear(s),
-    ...flatWagonBody(s),
+    ...(s.variant === 'sax15' ? saxonBody(s) : flatWagonBody(s)),
     ...(s.cab ? flatWagonCab(s) : []),
     ...flatWagonCargo(s, load),
     ...flatWagonSockets(s),
   ];
+  return v === 'sax15-grey' ? parts.map(saxonGrey) : parts;
 }
 function runningGear(s: FlatWagonSpec) {
   return wagonRunningGear(s.axleBase, s.cab).map((p) => ({
@@ -64,6 +66,7 @@ export function flatWagonAnchors(
   return Object.fromEntries(
     [-1, 1].flatMap((e) => {
       const x = flatFrameEnd(s, e);
+      const axle = (e * s.axleBase) / 2 - s.shift;
       return [
         [`coupling:${e}`, point(x + e * 0.45, 0, 1.04)],
         [`couplingTrigger:${e}`, point(x + e * 0.65, 0, 1.04)],
@@ -75,11 +78,12 @@ export function flatWagonAnchors(
         ],
         [`tail:round:${e}`, point(x + e * 0.53, -e * 0.875, 1.1)],
         ...[-1, 1].flatMap((y) => [
+          [`wheel:${e}:${y}`, point(axle, y * 0.75, 0)],
           [`buffer:${e}:${y}`, point(x + e * 0.65, y * 0.875, 1.04)],
           [`tail:${e}:${y}`, point(x - e * 0.08, y * 1.2, 1.41)],
         ]),
-        [`axle:${e}`, point((e * s.axleBase) / 2 - s.shift, 0, 0.5)],
-        [`load:${e}`, point(e * (s.halfDeck - 0.4) - s.shift, 0, 1.4)],
+        [`axle:${e}`, point(axle, 0, 0.5)],
+        [`load:${e}`, point(e * (s.halfDeck - 0.4) - s.bodyShift, 0, 1.4)],
       ];
     }),
   );

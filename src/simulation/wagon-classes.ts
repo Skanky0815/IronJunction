@@ -1,3 +1,4 @@
+import { saxonStyle } from '../shared/flat-wagon-variants';
 import { localCars } from '../shared/bay-local-spec';
 import {
   localBaggageWagon,
@@ -92,7 +93,7 @@ function withSpeed(c: WagonDraft): WagonClass {
           Object.hasOwn(bayCars, c.key) ||
           Object.hasOwn(localCars, c.key)
         ? ['bayern']
-        : c.key === 'fischwagen'
+        : c.key === 'fischwagen' || saxonStyle(c.key)
           ? ['sachsen']
           : ['preussen'];
   return { ...c, maxSpeed, assumed, suppliers };

@@ -53,9 +53,9 @@ export const WAGON_TYPES: WagonType[] = [
   goods('smlru', 'Sml (Ru)', ['smlru'], ['Rundholz', 'Schnittholz']),
   goods(
     'flachwagen',
-    'II d 5 und A11',
-    ['smlpr', 'smlprcab', 'sml'],
-    ['Rundholz', 'Schnittholz', 'Schnittholz'],
+    'II d 5, sächsische Rungenwagen und A11',
+    ['smlpr', 'smlprcab', 'sml', 'sax15', 'sax15grau'],
+    ['Rundholz', 'Schnittholz', 'Schnittholz', 'Schnittholz', 'Rundholz'],
   ),
   goods('ssml', 'SSml', ['ssml'], ['Schnittholz']),
   goods('hrmz', 'Hrmz', ['hh', 'hhcab'], ['Rundholz']),
