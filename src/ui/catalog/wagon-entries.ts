@@ -218,7 +218,9 @@ function optionalVariants(c: WagonClass) {
 
 function title(c: WagonClass) {
   if (c.key === 'bierwagen' || c.key === 'esslingen') return c.model;
-  if (c.key === 'bay310') return 'O / Oc · Bayern';
+  if (c.key === 'bay313') return 'O · Bayern · Blatt 313 I';
+  if (c.key === 'bay310') return 'O / Oc · Bayern · Blatt 310';
+  if (c.key === 'smlru') return 'Sml (Ru) · A4';
   if (c.key === 'bay351') return 'SmlRu · Bayern · Blatt 351';
   if (c.key === 'bay356') return 'Sml · Bayern · Blatt 356';
   if (c.key === 'bay349') return 'R · Bayern · Blatt 349';

@@ -19,6 +19,16 @@ export function cargoDoorOpening(o: CargoOrder) {
   return t * t * (3 - 2 * t);
 }
 
+const unloadOnly = [
+  'bay310',
+  'bay310hoch',
+  'bay313',
+  'bay313cab',
+  'omk',
+  'omku',
+  'ommk',
+  'otmmk',
+];
 function hasLoadingDoors(v: Vehicle, o: CargoOrder) {
   const key = wagonClass(v.model)?.key;
   return (
@@ -37,10 +47,7 @@ function hasLoadingDoors(v: Vehicle, o: CargoOrder) {
       'post',
       'post4u',
     ].includes(key ?? '') ||
-    (['bay310', 'bay310hoch', 'omk', 'omku', 'ommk', 'otmmk'].includes(
-      key ?? '',
-    ) &&
-      o.operation === 'unload')
+    (unloadOnly.includes(key ?? '') && o.operation === 'unload')
   );
 }
 

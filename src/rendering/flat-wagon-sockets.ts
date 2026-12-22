@@ -1,33 +1,45 @@
+import { point } from './modular/assembly';
 import { box } from './platform-primitives';
 import {
   flatFrameEnd,
   flatWagonPart as part,
   type FlatWagonSpec,
 } from './flat-wagon-spec';
+
+const atBrakePlatform = (s: FlatWagonSpec, end: number) =>
+  s.variant === 'bay313-cab' && end === 1;
+
+export function flatTailAnchor(s: FlatWagonSpec, end: number, side: number) {
+  const beam = flatFrameEnd(s, end);
+  return atBrakePlatform(s, end)
+    ? point(beam + 0.465, side * 1.2, 1.21)
+    : point(beam - end * 0.08, side * 1.2, 1.41);
+}
+
+function socket(s: FlatWagonSpec, end: number, side: number) {
+  const { x, y, z } = flatTailAnchor(s, end, side);
+  const support = atBrakePlatform(s, end)
+    ? box(
+        flatFrameEnd(s, end) + 0.07,
+        y - 0.035,
+        z - 0.13,
+        0.43,
+        0.07,
+        0.11,
+        0x30362f,
+      )
+    : box(x - 0.035, y - 0.035, z - 0.24, 0.07, 0.07, 0.24, 0x30362f);
+  return [
+    support,
+    box(x - 0.055, y - 0.055, z - 0.02, 0.11, 0.11, 0.02, 0x454c42),
+  ];
+}
+
 export function flatWagonSockets(s: FlatWagonSpec) {
-  return [-1, 1].map((e) =>
+  return [-1, 1].map((end) =>
     part(
-      'tail-sockets:' + e,
-      [-1, 1].flatMap((y) => [
-        box(
-          flatFrameEnd(s, e) - e * 0.08 - 0.035,
-          y * 1.2 - 0.035,
-          1.17,
-          0.07,
-          0.07,
-          0.24,
-          0x30362f,
-        ),
-        box(
-          flatFrameEnd(s, e) - e * 0.08 - 0.055,
-          y * 1.2 - 0.055,
-          1.39,
-          0.11,
-          0.11,
-          0.02,
-          0x454c42,
-        ),
-      ]),
+      'tail-sockets:' + end,
+      [-1, 1].flatMap((side) => socket(s, end, side)),
     ),
   );
 }

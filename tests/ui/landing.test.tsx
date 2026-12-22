@@ -67,7 +67,7 @@ it.each([
   ['G', 'g', 'g'],
   ['Gml', 'gml', 'gmlcab'],
   ['Sml (Ru)', 'smlru', 'smlru'],
-  ['Sml · II d 5', 'smlpr', 'smlprcab'],
+  ['Sml · Rungen- und Schienenwagen', 'smlpr', 'smlprcab'],
 ])(
   'behält Modell und Bremserhaus beim Variantenwechsel von %s',
   (title, plain, cab) => {
@@ -82,7 +82,7 @@ it.each([
     ] as const) {
       fireEvent.click(
         card.getByRole('radio', {
-          name: withCab ? 'mit Bremserhaus' : 'ohne Bremserhaus',
+          name: withCab ? /mit Bremserhaus$/ : /ohne Bremserhaus$/,
         }),
       );
       expect(
@@ -95,29 +95,38 @@ it.each([
     fireEvent.keyDown(group, { key: 'Home' });
     expect(
       card
-        .getByRole('radio', { name: 'ohne Bremserhaus' })
+        .getByRole('radio', { name: /ohne Bremserhaus$/ })
         .getAttribute('aria-checked'),
     ).toBe('true');
     fireEvent.keyDown(group, { key: 'ArrowRight' });
     expect(
       card
-        .getByRole('radio', { name: 'mit Bremserhaus' })
+        .getByRole('radio', { name: /mit Bremserhaus$/ })
         .getAttribute('aria-checked'),
     ).toBe('true');
     expect(screen.getAllByRole('heading', { name: title })).toHaveLength(1);
   },
 );
 
-it('belässt den A11 als eigene Bauart ohne zusätzliche Bremserhausvariante', () => {
+it('fasst die Bauarten unter Sml zusammen und zeigt den A11 nur einmal', () => {
   render(<LandingPage />);
   fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
   const card = within(
-    screen.getByRole('heading', { name: 'Sml · A11' }).closest('article')!,
+    screen
+      .getByRole('heading', { name: 'Sml · Rungen- und Schienenwagen' })
+      .closest('article')!,
   );
-  expect(card.queryByRole('radiogroup')).toBeNull();
-  expect(card.getByTestId('fleet-portrait').getAttribute('aria-label')).toBe(
-    wagonClasses.find((c) => c.key === 'sml')!.model,
-  );
+  for (const [name, key] of [
+    [/Sachsen · Grau/, 'sax15grau'],
+    [/Blatt 356/, 'bay356'],
+    [/Blatt 358 I/, 'bay358'],
+    [/A11/, 'sml'],
+  ] as const) {
+    fireEvent.click(card.getByRole('radio', { name }));
+    expect(card.getByTestId('fleet-portrait').getAttribute('aria-label')).toBe(
+      wagonClasses.find((c) => c.key === key)!.model,
+    );
+  }
 });
 
 it('zeigt den II c 13 als eigene Bauart mit Bremserhaus neben dem G', () => {
@@ -387,4 +396,27 @@ it('zeigt nur zulässige Waren und kennzeichnet die Biervorschau', () => {
   expect(loads('X').querySelector('[aria-label="Schotter"]')).toBeTruthy();
   expect(loads('Pwg')).toBeNull();
   expect(loads('Bayerischer Bierwagen').textContent).toContain('Vorschau');
+});
+
+it('zeigt beide Ostbahnwagen als Varianten der vorhandenen O-Wagen', () => {
+  render(<LandingPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
+  const card = within(
+    screen
+      .getByRole('heading', { name: 'O · Offene Güterwagen' })
+      .closest('article')!,
+  );
+  expect(card.getByRole('radio', { name: /310 I ·/ })).toBeTruthy();
+  expect(card.getByRole('radio', { name: /310 II ·/ })).toBeTruthy();
+  for (const cab of [false, true]) {
+    fireEvent.click(
+      card.getByRole('radio', {
+        name: cab ? /313 I · mit Bremserhaus/ : /313 I · ohne Bremserhaus/,
+      }),
+    );
+    expect(
+      card.getByTestId('fleet-portrait').getAttribute('data-brake-cab'),
+    ).toBe(String(cab));
+    expect(card.getByText(cab ? '7 t' : '6 t')).toBeTruthy();
+  }
 });

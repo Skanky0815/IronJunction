@@ -161,6 +161,32 @@ export const bay310Wagons: WagonDraft[] = bay310Styles.map(
       ' m. Ohne Handbremse.',
   }),
 );
+export const bay313Wagons: WagonDraft[] = [false, true].map((cab) => ({
+  key: cab ? 'bay313cab' : 'bay313',
+  ...FLAT_WAGON_VARIANTS[cab ? 'bay313-cab' : 'bay313'],
+  mark: 'O',
+  name:
+    'Ostbahn-Kohlewagen · Blatt 313 I ' +
+    (cab ? 'mit' : 'ohne') +
+    ' Bremserhaus',
+  group: 'Güter',
+  shape: 'open',
+  pattern: 'Blatt 313 I',
+  since: 1870,
+  axles: 2,
+  weight: cab ? 7 : 6,
+  capacity: 10,
+  cab: cab ? 'always' : 'none',
+  ...(cab ? {} : { brakeAlternative: 'bay313cab' }),
+  loads: ['Kohle'],
+  goods: [{ commodity: 'Kohle', amount: 10, duration: 100 }],
+  assumed: cab ? ['Bremsgewicht', 'Anstrich'] : ['Anstrich'],
+  info:
+    'Bayerischer Kohlewagen mit 80 cm hohen Blechwänden und zweiflügeligen Seitentüren. ' +
+    (cab
+      ? 'Die Handbremse wirkt bei besetztem Bremserhaus.'
+      : 'Ungebremste Ausführung.'),
+}));
 export const railWagon: WagonDraft = {
   key: 'sml',
   shape: 'flat',

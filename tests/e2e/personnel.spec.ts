@@ -178,10 +178,11 @@ test('Wagenprüfung wechselt Bauart und Richtung bei beiden Wagenenden', async (
 
 test('map crews ride Bavarian and Saxon tank locomotives', async ({ page }) => {
   for (const [level, id] of [
-    ['bay-r33', 'r33-4701'],
-    ['bay-dxi', 'dxi-2021'],
+    ['e2e-bay-r33', 'r33-4701'],
+    ['e2e-bay-dxi', 'dxi-2021'],
     ['e2e-ptl', 'ptl-4529'],
     ['e2e-sax-itv', 'itv-1'],
+    ['e2e-sax-itv-rueckwaerts', 'itv-1'],
   ]) {
     await openTestLevel(page, level);
     await expect(page.getByTestId('world-map'), level).toHaveAttribute(

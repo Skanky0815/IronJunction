@@ -1,8 +1,9 @@
-import { bayPlatformStand } from '../shared/shunter-platforms';
+import { ostbahnStand, bayPlatformStand } from '../shared/shunter-platforms';
 import { bay351Parts } from './bay351';
 import { bay349Body } from './bay349';
 import { bay356Parts } from './bay356';
 import { bay358Parts } from './bay358';
+import { bay313Parts } from './bay313';
 import { bay310Cargo } from './bay310-cargo';
 import { bay310Parts } from './bay310';
 import { saxonBody, saxonGrey } from './saxon-stake-wagon';
@@ -22,7 +23,7 @@ import { flatWagonFrame } from './flat-wagon-frame';
 import { flatWagonBody } from './flat-wagon-body';
 import { flatWagonCab } from './flat-wagon-cab';
 import { flatWagonCargo } from './flat-wagon-cargo';
-import { flatWagonSockets } from './flat-wagon-sockets';
+import { flatWagonSockets, flatTailAnchor } from './flat-wagon-sockets';
 export function flatWagonParts(
   v: FlatWagonVariant,
   load: FlatWagonLoad = 'empty',
@@ -36,6 +37,7 @@ export function flatWagonParts(
   return v === 'sax15-grey' ? parts.map(saxonGrey) : parts;
 }
 function bodyParts(s: FlatWagonSpec, load: FlatWagonLoad) {
+  if (s.ostbahn) return [...bay313Parts(s, load), ...runningGear(s)];
   if (s.variant === 'bay351')
     return [...bay351Parts(s), ...runningGear(s), ...flatWagonCargo(s, load)];
   if (s.bayCab)
@@ -96,6 +98,7 @@ export function placedFlatWagon(
   }));
 }
 function flatShunterStand(s: FlatWagonSpec, end: number) {
+  if (s.ostbahn) return ostbahnStand(s.length, end, s.cab);
   if (s.bayPlatform) return bayPlatformStand(s.length, end, s.cab);
   return s.cab && end > 0
     ? point(flatDeckEnd(s, 1) + 0.325, 1.3, 0.725)
@@ -117,7 +120,7 @@ export function flatWagonAnchors(
         ...[-1, 1].flatMap((y) => [
           [`wheel:${e}:${y}`, point(axle, y * 0.75, 0)],
           [`buffer:${e}:${y}`, point(x + e * 0.65, y * 0.875, 1.04)],
-          [`tail:${e}:${y}`, point(x - e * 0.08, y * 1.2, 1.41)],
+          [`tail:${e}:${y}`, flatTailAnchor(s, e, y)],
         ]),
         [`axle:${e}`, point(axle, 0, 0.5)],
         [`load:${e}`, loadAnchor(s, e)],
@@ -135,6 +138,6 @@ function loadAnchor(s: FlatWagonSpec, e: number) {
   return point(
     e * (s.halfDeck - 0.4) - s.bodyShift,
     0,
-    s.bavarian || s.bayPlatform ? s.floor : 1.4,
+    s.ostbahn || s.bavarian || s.bayPlatform ? s.floor : 1.4,
   );
 }

@@ -6,8 +6,9 @@ export function CatalogSection() {
       <p>
         Öffne den Fahrzeugkatalog im Haupt- oder Pausemenü. Suche nach Gattung
         oder Bauart. Mit einem Wappen filterst du nach Bahnverwaltung, mit
-        „Alle“ hebst du den Filter auf. Wähle die passende Ausführung, etwa mit
-        oder ohne Bremserhaus. Bild und Daten wechseln mit der Auswahl.
+        „Alle“ hebst du den Filter auf. Bei einer Gattung mit mehreren Bauarten
+        wählst du zuerst die Bauart und dann die Ausführung, etwa mit oder ohne
+        Bremserhaus. Bild und Daten wechseln mit der Auswahl.
       </p>
       <ul>
         <FreightWagons />
@@ -38,11 +39,12 @@ function FreightWagons() {
       Dreiachser nach Blatt 358 I sind ungebremst. Der kurze Ot und die beiden
       bayerischen Wagen nach Blatt 310 fassen jeweils 12,5 t Kohle oder
       Schotter. Alle drei sind ungebremst. Die Wagen nach Blatt 310 nehmen auch
-      12 t Rundholz auf. Alle fünf Länderbahnen bieten den Arbeitswagen X für 10
-      t Schotter ohne Bremsstand, mit Bremserhaus oder mit Handbremsbühne an.
-      Den V für Kleinvieh gibt es mit und ohne Bremserhaus. Den Fischwagen
-      kannst du bei Sachsen kaufen. Er nimmt ausschließlich Fisch auf, bis zu 15
-      t.
+      12 t Rundholz auf. Blatt 313 I lädt ausschließlich Kohle bis 10 t. Wähle
+      die Ausführung mit Bremserhaus, wenn ein Bremser mitfahren soll. Alle fünf
+      Länderbahnen bieten den Arbeitswagen X für 10 t Schotter ohne Bremsstand,
+      mit Bremserhaus oder mit Handbremsbühne an. Den V für Kleinvieh gibt es
+      mit und ohne Bremserhaus. Den Fischwagen kannst du bei Sachsen kaufen. Er
+      nimmt ausschließlich Fisch auf, bis zu 15 t.
     </li>
   );
 }

@@ -34,7 +34,7 @@ function variants(entry: CatalogEntry): FleetVariant[] {
         ...variant.portrait,
         id: variant.id,
         label:
-          entry.members && 'label' in variant
+          entry.members && member.id !== 'bay310' && 'label' in variant
             ? `${member.title} · ${label}`
             : label,
         brakeCab: 'brakeCab' in variant ? variant.brakeCab : undefined,

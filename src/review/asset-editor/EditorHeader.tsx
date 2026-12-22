@@ -93,16 +93,18 @@ function SaveButton() {
 
 function Title() {
   const { asset } = useEditor();
-  const setup = [
-    'wagen:bay351',
-    'wagen:bay349',
-    'wagen:bay356',
-    'wagen:bay358',
-    'wagen:bay310',
-    'wagen:sax15',
-  ].includes(asset.id)
-    ? asset.id.slice(6)
-    : 'pwpost';
+  const setup = asset.id.startsWith('wagen:bay313')
+    ? 'bay313'
+    : [
+          'wagen:bay351',
+          'wagen:bay349',
+          'wagen:bay356',
+          'wagen:bay358',
+          'wagen:bay310',
+          'wagen:sax15',
+        ].includes(asset.id)
+      ? asset.id.slice(6)
+      : 'pwpost';
   return (
     <div className="editor-title">
       <h1>Asset-Editor</h1>

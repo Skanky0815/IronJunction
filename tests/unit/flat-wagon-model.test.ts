@@ -65,27 +65,30 @@ describe.each(['iid5', 'iid5-cab', 'a11', 'sax15', 'sax15-grey'] as const)(
     });
   },
 );
-it('places both real axle centres on the track chord in both wagon orientations', () => {
-  const { s, c, vehicles } = wagonCurve('wagen-flachwagen');
-  for (const v of vehicles.filter((v) => flatWagonVariant(v))) {
-    const p = flatWagonTrackPose(s, v),
-      spec = flatWagonSpec(flatWagonVariant(v)!);
-    const a = flatWagonAnchors(spec.variant);
-    const rear = a['axle:-1'],
-      front = a['axle:1'];
-    expect(Math.hypot(front.x - rear.x, front.y - rear.y)).toBeCloseTo(
-      spec.axleBase,
-    );
-    for (const axle of [front, rear]) {
-      const x = p.x + Math.cos(p.angle) * axle.x,
-        y = p.y + Math.sin(p.angle) * axle.x;
-      expect(
-        nearest(s.network.edges.bogen.geometry, { x, y }).separation,
-      ).toBeLessThan(0.001);
+it.each(['wagen-flachwagen', 'wagen-o'])(
+  'places both real axle centres on the track chord in both wagon orientations',
+  (id) => {
+    const { s, c, vehicles } = wagonCurve(id);
+    for (const v of vehicles.filter((v) => flatWagonVariant(v))) {
+      const p = flatWagonTrackPose(s, v),
+        spec = flatWagonSpec(flatWagonVariant(v)!);
+      const a = flatWagonAnchors(spec.variant);
+      const rear = a['axle:-1'],
+        front = a['axle:1'];
+      expect(Math.hypot(front.x - rear.x, front.y - rear.y)).toBeCloseTo(
+        spec.axleBase,
+      );
+      for (const axle of [front, rear]) {
+        const x = p.x + Math.cos(p.angle) * axle.x,
+          y = p.y + Math.sin(p.angle) * axle.x;
+        expect(
+          nearest(s.network.edges.bogen.geometry, { x, y }).separation,
+        ).toBeLessThan(0.001);
+      }
+      expect(c.vehicleIds).toContain(v.id);
     }
-    expect(c.vehicleIds).toContain(v.id);
-  }
-});
+  },
+);
 
 it.each(['boards', 'logs'])('changes %s with the Saxon wagon load', (mode) => {
   for (const grey of [true, false]) {

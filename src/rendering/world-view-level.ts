@@ -125,7 +125,7 @@ function localLocoLevel(level: string) {
   return (
     level.startsWith('e2e-sax-itv') ||
     level.startsWith('e2e-ptl') ||
-    level === 'bay-dxi' ||
-    level === 'bay-r33'
+    level === 'e2e-bay-dxi' ||
+    level === 'e2e-bay-r33'
   );
 }

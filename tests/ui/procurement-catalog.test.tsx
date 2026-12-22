@@ -344,3 +344,23 @@ it('bestellt den Rm Bay 01 mit Bremserhaus aus Bayern', () => {
     model: 'SmlRu · Bayern Blatt 351',
   });
 });
+
+it('bietet die beiden Ostbahnwagen zusammen mit Blatt 310 unter O an', () => {
+  open();
+  search('Blatt 313');
+  const list = within(
+    screen.getByRole('list', { name: 'Varianten O · Offene Güterwagen' }),
+  );
+  expect(list.getAllByRole('button', { name: / kaufen$/ })).toHaveLength(2);
+  for (const label of ['mit', 'ohne']) {
+    expect(
+      list.getByRole('button', {
+        name: new RegExp('Blatt 313 I ' + label + ' Bremserhaus kaufen$'),
+      }),
+    ).toBeTruthy();
+  }
+  const group = catalogFamilies(offers(), 'wagon', '', 'bayern').find(
+    (g) => g.id === 'open-o',
+  )!;
+  expect(group.offers).toHaveLength(4);
+});

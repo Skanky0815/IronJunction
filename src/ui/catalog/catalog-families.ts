@@ -1,18 +1,23 @@
 import type { CatalogEntry } from './catalog-entries';
-import { coachFamily } from './coach-families';
+import { wagonFamily } from './wagon-families';
 export function groupCatalogFamilies(entries: CatalogEntry[]) {
   const seen = new Set<string>();
   return entries.flatMap((entry) => {
-    const family = coachFamily(entry.id);
+    const family = wagonFamily(entry.id);
     if (!family) return [entry];
     if (seen.has(family.id)) return [];
     seen.add(family.id);
     const members = family.keys.flatMap((id) =>
       entries.filter((e) => e.id === id),
     );
+    if (members.length === 1 && entry.group === 'Güter')
+      return [
+        { ...entry, id: family.id, title: family.title, subtitle: entry.title },
+      ];
     return [
       {
-        ...entry,
+        ...members[0],
+        variants: undefined,
         id: family.id,
         title: family.title,
         subtitle: [...new Set(members.map((m) => m.title))].join(' · '),

@@ -1,3 +1,4 @@
+import { FLAT_WAGON_VARIANTS } from '../shared/flat-wagon-variants';
 import { bayBaggage } from '../shared/bay-baggage';
 import { baggageStep, type BaggageRide } from '../shared/baggage-steps';
 import type { Vehicle } from '../shared/types';
@@ -32,6 +33,13 @@ export function rideStyle(v: Vehicle, end: 1 | -1): Ride {
   if (kind === 'express') return 'door-ladder';
   if (end > 0 && (kind === 'cc' || kind === 'compartment-coach'))
     return 'coach-ladder';
+  return freightRide(v, end, kind);
+}
+function freightRide(
+  v: Vehicle,
+  end: 1 | -1,
+  kind: ReturnType<typeof vehicleKind>,
+): Ride {
   const stand = shunterAnchor(v, end);
   if (stand?.z === FRONT_STEP.top && Math.abs(stand.y) === FRONT_STEP.y)
     return kind &&
@@ -44,6 +52,8 @@ export function rideStyle(v: Vehicle, end: 1 | -1): Ride {
     v.brakeCab
   )
     return 'stair';
+  if (end > 0 && v.model === FLAT_WAGON_VARIANTS['bay313-cab'].model)
+    return 'deck';
   if (end > 0 && kind === 'omk') return 'deck';
   if (end > 0 && (v.brakeCab || kind === 'ssml' || kind === 'ommk'))
     return 'access';

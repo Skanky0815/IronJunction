@@ -5,6 +5,7 @@ import { baggageStep } from '../shared/baggage-steps';
 import type { Consist, GameState, Vehicle, Uncoupling } from '../shared/types';
 import { localKey } from '../shared/bay-local-spec';
 import {
+  ostbahnStand,
   bayPlatformStand,
   localDeck,
   postStand,
@@ -76,6 +77,8 @@ export function offsets(s: GameState, ids: string[]) {
 
 function wagonSlot(v: Vehicle, end: 1 | -1) {
   const key = wagonClass(v.model)?.key;
+  if (key === 'bay313' || key === 'bay313cab')
+    return ostbahnStand(v.length, end, !!v.brakeCab);
   if (
     key === 'bay349' ||
     key === 'bay351' ||

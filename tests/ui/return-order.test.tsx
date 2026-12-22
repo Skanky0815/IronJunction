@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { returnState } from '../../src/test-levels/levels/e2e-rueckfahrt';
+import { brakeEquipment } from '../../src/simulation/freight-brakes';
 import { vehiclesAt } from '../../src/simulation/neighbour-stock';
 import { returnFormation } from '../../src/simulation/transfer-formation';
 import { openNeighbour, renderShell } from './harness';
@@ -79,7 +80,12 @@ it('prüft die geplante Reihung und meldet nur den ausdrücklich bestätigten Zu
 });
 
 it('entfernt mit dem Wagen auch dessen Bremser und lässt die Ladung am Bahnhof', () => {
-  const game = renderShell(returnState());
+  const state = returnState();
+  const timber = vehiclesAt(state, 'lindenau').find(
+    (v) =>
+      v.cargo === 'Rundholz' && v.load > 0 && brakeEquipment(v).handWeight > 0,
+  )!;
+  const game = renderShell(state);
   const tile = openNeighbour('Lindenau').querySelector('.freight-request')!;
   fireEvent.click(
     within(tile as HTMLElement).getByRole('button', { name: /öffnen$/ }),
@@ -89,18 +95,21 @@ it('entfernt mit dem Wagen auch dessen Bremser und lässt die Ladung am Bahnhof'
     screen.getByRole('group', { name: 'Fahrzeuge ab Lok' }),
   );
   const form = within(screen.getByRole('form', { name: /^Rückfahrt/ }));
-  const name = 'Bremser auf Sml 60102';
+  const name = 'Bremser auf ' + timber.number;
   fireEvent.click(preview.getByRole('checkbox', { name }));
   expect(
     (preview.getByRole('checkbox', { name }) as HTMLInputElement).checked,
   ).toBe(true);
   fireEvent.click(
-    preview.getByRole('button', { name: 'Sml 60102 aus der Rückfahrt nehmen' }),
+    preview.getByRole('button', {
+      name: timber.number + ' aus der Rückfahrt nehmen',
+    }),
   );
   expect(preview.queryByRole('checkbox', { name })).toBeNull();
   expect(form.getByText('0 Bremser eingeteilt')).toBeDefined();
   const wagon = form.getByRole('checkbox', {
-    name: /^Sml 60102 .*Rundholz/,
+    name: (label) =>
+      label.startsWith(timber.number + ' ') && label.includes('Rundholz'),
   }) as HTMLInputElement;
   expect(wagon.checked).toBe(false);
   fireEvent.click(wagon);

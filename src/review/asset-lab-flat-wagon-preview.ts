@@ -4,7 +4,7 @@ import type { LabAsset, LabState } from './asset-lab-state';
 import type { FlatWagonMotion } from '../rendering/flat-wagon-motion';
 export function flatWagonPreviewSpec(kind: string): PreviewSpec {
   const variant = definition(kind).object!.variant;
-  const bavarian = variant.startsWith('bay310');
+  const bavarian = variant.startsWith('bay31');
   const saxon = variant.startsWith('sax15');
   const cab =
     variant.startsWith('bay351') ||
@@ -52,6 +52,7 @@ function previewTitle(variant: string) {
   if (variant.startsWith('bay349')) return 'Bayern · R Bay 90 · Blatt 349';
   if (variant.startsWith('bay356')) return 'Bayern · Blatt 356';
   if (variant.startsWith('bay358')) return 'Bayern · Blatt 358 I';
+  if (variant.startsWith('bay313')) return 'Bayern · Blatt 313 I';
   if (variant.startsWith('bay310')) return 'Bayern · Blatt 310';
   return variant.startsWith('sax15') ? 'Sachsen · 15 t' : 'Sml';
 }

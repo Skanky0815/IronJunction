@@ -5,15 +5,28 @@ import { locomotiveClass } from '../simulation/locomotive-classes';
 import { applyCommand } from '../simulation/engine';
 import { locomotiveVehicle } from '../simulation/locomotive-vehicle';
 import { curvedSiding, levelState, parked, type TestLevel } from './kit';
+import { bay313Wagon } from './bay313-wagon';
 import { bayPlatformWagon } from './bay-platform-wagon';
 
-type BrakedPlatform = 'bay351' | 'bay356';
+const names = {
+  bay313: 'Bayern · O Blatt 313 I',
+  bay351: 'Bayern · Rm Bay 01 · Blatt 351',
+  bay356: 'Bayern · Sml Blatt 356',
+};
+type BrakedPlatform = keyof typeof names;
 function formation(key: BrakedPlatform, end?: 1 | -1) {
   const spec = locomotiveClass('Bayerische D XI')!;
   const loco = locomotiveVehicle(spec, 'dxi-1', spec.number);
-  const cars = ['empty', 'boards', 'logs'].map((mode, i) =>
-    bayPlatformWagon(key, mode, i),
-  );
+  const cars =
+    key === 'bay313'
+      ? [
+          bay313Wagon(end !== -1),
+          bay313Wagon(false, 'coal', 1),
+          bay313Wagon(true, 'coal', 2),
+        ]
+      : ['empty', 'boards', 'logs'].map((mode, i) =>
+          bayPlatformWagon(key, mode, i),
+        );
   cars[0].facing = end ?? 1;
   cars[1].facing = -1;
   cars[2].facing = -1;
@@ -33,9 +46,7 @@ function build(key: BrakedPlatform, end?: 1 | -1) {
     cars.map((c) => c.id),
     'bogen',
     124,
-    key === 'bay351'
-      ? 'Bayern · Rm Bay 01 · Blatt 351'
-      : 'Bayern · Sml Blatt 356',
+    names[key],
   );
   train.movementMode = end ? 'shunt' : 'train';
   if (end) {
@@ -60,10 +71,7 @@ export function brakedPlatformLevels(key: BrakedPlatform): TestLevel[] {
       id: key,
       title: {
         name: 'Testebene',
-        kind:
-          key === 'bay351'
-            ? 'D XI · Bayern · Rm Bay 01 · Blatt 351'
-            : 'D XI · Bayern · Sml Blatt 356',
+        kind: 'D XI · ' + names[key],
       },
       build: () => build(key),
     },

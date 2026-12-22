@@ -28,7 +28,9 @@ type Moving = {
 const motions = new WeakMap<Container, Moving>();
 const isSpokes = (p: PlacedPart) => p.id.includes(':wheel-spokes:');
 const isDoor = (p: PlacedPart) =>
-  p.id.startsWith('flat:cab-door:') || p.id.startsWith('flat:bay310:door:');
+  p.id.startsWith('flat:cab-door:') ||
+  p.id.startsWith('flat:bay313:door:') ||
+  p.id.startsWith('flat:bay310:door:');
 export function addFlatWagonMotion(
   root: Container,
   variant: FlatWagonVariant,
