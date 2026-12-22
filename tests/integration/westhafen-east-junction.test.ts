@@ -1,10 +1,10 @@
 import { it, expect } from 'vitest';
-import { westhafen } from '../../src/simulation/westhafen';
+import { freshWesthafen } from '../helpers/stations';
 import { tick } from '../../src/simulation/engine';
 import { occupancy } from '../../src/simulation/track';
 
 function check(parallel: boolean) {
-  const s = westhafen();
+  const s = freshWesthafen();
   const runs = s.scheduledRuns!;
   const p = runs.find((r) => r.service === 'passenger' && !r.counter)!;
   const express = runs.find((r) => r.service === 'express')!;

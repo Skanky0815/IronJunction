@@ -8,6 +8,7 @@ import { SERVICE_END } from '../../src/simulation/service-day';
 import { REGULAR_SERVICES } from '../../src/simulation/day-end-services';
 import { occupancy } from '../../src/simulation/track';
 import { validateSave } from '../../src/persistence/save';
+import { previewProblems } from '../helpers/timetable-preview';
 
 it('wickelt den regulären Betriebstag ohne manuelle Eingriffe ab', () => {
   const s = createGame();
@@ -22,6 +23,10 @@ it('wickelt den regulären Betriebstag ohne manuelle Eingriffe ab', () => {
   ) {
     tick(s);
     if (step % 200) continue;
+    if (step % 1200 === 0) {
+      const preview = previewProblems(s);
+      expect(preview).toEqual({ ...preview, phantoms: [], gaps: [] });
+    }
     const parts = occupancy(s);
     for (const [i, a] of parts.entries())
       for (const b of parts.slice(i + 1))

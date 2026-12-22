@@ -27,19 +27,27 @@ const inside = (s: GameState, id: string) =>
 
 function noOverlap(s: GameState) {
   const o = occupancy(s);
+  const overlaps: string[] = [];
   for (let i = 0; i < o.length; i++)
     for (let j = i + 1; j < o.length; j++)
-      if (o[i].vehicleId !== o[j].vehicleId && o[i].edgeId === o[j].edgeId)
-        expect(
-          Math.min(o[i].high, o[j].high) - Math.max(o[i].low, o[j].low),
-        ).toBeLessThanOrEqual(1e-6);
+      if (
+        o[i].vehicleId !== o[j].vehicleId &&
+        o[i].edgeId === o[j].edgeId &&
+        Math.min(o[i].high, o[j].high) - Math.max(o[i].low, o[j].low) > 1e-6
+      )
+        overlaps.push(`${s.time} ${o[i].vehicleId} ${o[j].vehicleId}`);
+  expect(overlaps).toEqual([]);
 }
 
 function run(s: GameState, done: () => boolean, seen: { both: boolean }) {
   for (let i = 0; i < 400000 && !done(); i++) {
     tick(s);
     if (i % 20 === 0) noOverlap(s);
-    if (inside(s, 'personenzug') && inside(s, s.freight!.consistId))
+    if (
+      !seen.both &&
+      inside(s, 'personenzug') &&
+      inside(s, s.freight!.consistId)
+    )
       seen.both = true;
   }
   expect(done(), JSON.stringify([s.passenger, s.freight])).toBe(true);

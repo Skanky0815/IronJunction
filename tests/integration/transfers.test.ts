@@ -227,6 +227,14 @@ describe('Eigene Übergabe zum Nachbarbahnhof', () => {
       consistId: lok(s).id,
       neighbourId: 'westhafen',
     });
+    const latest = () =>
+      Math.max(
+        0,
+        ...s.timetable.entries
+          .filter((e) => e.service === 'passenger')
+          .map((e) => e.departure ?? 0),
+      );
+    const atDeparture = latest();
     run(s, (s) => trip(s)?.phase === 'arrived', 200000);
     expect(trip(s).phase).toBe('arrived');
     applyCommand(s, {
@@ -242,27 +250,17 @@ describe('Eigene Übergabe zum Nachbarbahnhof', () => {
       edgeId: 'g4',
       distance: 300,
     });
-    const latest = () =>
-      Math.max(
-        0,
-        ...s.timetable.entries
-          .filter((e) => e.service === 'passenger')
-          .map((e) => e.departure ?? 0),
-      );
     const before = latest();
+    expect(before).toBeGreaterThan(atDeparture + 3600);
     run(
       s,
       () => {
         const shunter = lok(s);
-        return (
-          latest() > before + 3600 &&
-          !shunter.journey &&
-          shunter.target === null
-        );
+        return latest() > before && !shunter.journey && shunter.target === null;
       },
       2 * 3600 * 20,
     );
-    expect(latest()).toBeGreaterThan(before + 3600);
+    expect(latest()).toBeGreaterThan(before);
     expect(lok(s).path.at(-1)?.edgeId).toBe('g4');
     expect(validateSave(s)).toEqual(s);
   });

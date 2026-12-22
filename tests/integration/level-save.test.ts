@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { stationKeys } from '../../src/shared/district';
-import { startStation } from '../../src/simulation/district';
+import { freshStation } from '../helpers/stations';
 import { validateSave } from '../../src/persistence/save';
 import { tick } from '../../src/simulation/engine';
 import { tickCargo } from '../../src/simulation/cargo';
@@ -15,7 +15,7 @@ function stored(s: GameState) {
 it.each(stationKeys)(
   'prüft in %s Lager, Warenbilanz, Aufträge und Übergaben',
   (id) => {
-    const s = startStation(id);
+    const s = freshStation(id);
     const store = s.economy.industries[0].stores[0];
     const amount = store.amount;
     store.amount = -1;
@@ -46,7 +46,7 @@ it.each(stationKeys)(
 );
 
 it('akzeptiert im Hafen den Wechsel von Beladung zu örtlicher Entladung', () => {
-  const s = startStation('westhafen');
+  const s = freshStation('westhafen');
   const order = s.orders.find((o) => o.to === 'g4' || o.to === 'bw')!;
   order.phase = 'working';
   tickCargo(s, order.duration);
@@ -58,7 +58,7 @@ it('akzeptiert im Hafen den Wechsel von Beladung zu örtlicher Entladung', () =>
   expect(() => stored(s)).toThrow(/Wagenauftrag/);
 }, 60000);
 it('prüft in Kleinwalde den im Level festgelegten Partner und die Richtzeiten', () => {
-  const s = startStation('kleinwalde');
+  const s = freshStation('kleinwalde');
   expect(stored(s).orders).toEqual(s.orders);
   s.guideTimes = { arrival: s.time + 1 };
   expect(() => stored(s)).toThrow(/Richtzeiten/);
@@ -67,15 +67,15 @@ it('prüft in Kleinwalde den im Level festgelegten Partner und die Richtzeiten',
   expect(() => stored(s)).toThrow(/Wagenauftrag/);
 });
 it('verwirft fremde Dienste und Betriebsdaten auch ohne Fahrplan', () => {
-  const s = startStation('westhafen', false);
-  s.passenger = startStation('falkenried').passenger;
+  const s = freshStation('westhafen', false);
+  s.passenger = freshStation('falkenried').passenger;
   expect(() => stored(s)).toThrow(/Zugdienste/);
-  const other = startStation('falkenried', false);
+  const other = freshStation('falkenried', false);
   other.guideTimes = {};
   expect(() => stored(other)).toThrow(/Betriebsdaten/);
 }, 60000);
 it('lädt den getrennten Wagenzug beim Lokumlauf und erkennt falsche Verweise', () => {
-  const s = startStation('westhafen');
+  const s = freshStation('westhafen');
   const r = s.scheduledRuns!.find(
     (r) => r.service === 'passenger' && !r.counter,
   )!;

@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { stationKeys } from '../../src/shared/district';
 import { validateSave } from '../../src/persistence/save';
-import { startStation } from '../../src/simulation/district';
+import { freshStation } from '../helpers/stations';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { dayEndBlockers, dayEndReason } from '../../src/simulation/day-end';
 import { manualService, slotRuns } from '../../src/simulation/operating-runs';
@@ -31,7 +31,7 @@ function verify(s: GameState, ids = Object.keys(s.vehicles)) {
 it.each(stationKeys)(
   'startet %s nach Dienstende und Noträumung mit den örtlichen Streckenblöcken',
   (id) => {
-    const s = startStation(id);
+    const s = freshStation(id);
     const blocks = structuredClone(s.lineBlocks);
     const ids = Object.keys(s.vehicles);
     for (const run of slotRuns(s)) {
@@ -55,7 +55,7 @@ it.each(stationKeys)(
   },
 );
 it('nimmt beim Umlauf die auf dem Bahnsteiggleis abgestellten Reisezugwagen mit', () => {
-  const s = startStation('westhafen');
+  const s = freshStation('westhafen');
   const r = slotRuns(s).find((t) => t.service === 'passenger' && !t.counter)!;
   const c = s.consists.find((c) => c.id === r.consistId)!;
   const ids = [...c.vehicleIds];
@@ -77,7 +77,7 @@ it('nimmt beim Umlauf die auf dem Bahnsteiggleis abgestellten Reisezugwagen mit'
   expect([...c.vehicleIds].sort()).toEqual([...ids].sort());
 }, 90000);
 it('räumt einen bereitstehenden Gegenzug und lässt die angebotene Dg-Gruppe stehen', () => {
-  const s = startStation('westhafen');
+  const s = freshStation('westhafen');
   const r = slotRuns(s).find((t) => t.counter)!;
   const c = s.consists.find((c) => c.id === r.consistId)!;
   delete c.offstage;
@@ -96,7 +96,7 @@ it('räumt einen bereitstehenden Gegenzug und lässt die angebotene Dg-Gruppe st
   verify(s);
 });
 it('sperrt den Tagesabschluss beim Drehen und verriegelt die Bühne über Nacht', () => {
-  const s = startStation('westhafen');
+  const s = freshStation('westhafen');
   s.time = SERVICE_END;
   turnTable(s, { stall: 1 });
   expect(dayEndReason(s)).toContain('Drehscheibe');
@@ -105,7 +105,7 @@ it('sperrt den Tagesabschluss beim Drehen und verriegelt die Bühne über Nacht'
   verify(s);
 });
 it('stellt den zurückgekehrten manuellen Verband mit seinen Wagen zur Einfahrt bereit', () => {
-  const s = startStation('kleinwalde');
+  const s = freshStation('kleinwalde');
   const trip = manualService(s)!;
   const c = s.consists.find((c) => c.id === trip.consistId)!;
   const original = structuredClone(c);
@@ -123,7 +123,7 @@ it('stellt den zurückgekehrten manuellen Verband mit seinen Wagen zur Einfahrt 
 });
 
 it('wartet bei manueller Zugfahrt und hält bei der Noträumung ohne Versetzen', () => {
-  const s = startStation('kleinwalde');
+  const s = freshStation('kleinwalde');
   const c = s.consists[0];
   const position = { head: c.head, path: structuredClone(c.path) };
   s.time = SERVICE_END;
@@ -137,7 +137,7 @@ it('wartet bei manueller Zugfahrt und hält bei der Noträumung ohne Versetzen',
 });
 
 it('ordnet späte Netzfahrten auch nach Mitternacht dem Betriebstag ihrer Trasse zu', () => {
-  const s = startStation('westhafen');
+  const s = freshStation('westhafen');
   const train = slotRuns(s).find((r) => r.service === 'express')!;
   const next = slotRuns(s).find((r) => r.service === 'goods')!;
   s.scheduledRuns = [train, next];

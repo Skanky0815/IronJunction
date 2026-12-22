@@ -1,13 +1,57 @@
-import { startStation } from '../../src/simulation/district';
+import { freshStation, freshWesthafen } from '../helpers/stations';
+import type { StationKey } from '../../src/shared/district';
+import type { GameState } from '../../src/shared/types';
 import { validateSave } from '../../src/persistence/save';
 import { stationTimetable } from '../../src/simulation/station-timetable';
 import { offerFor } from '../../src/simulation/procurement';
 import { expect, it } from 'vitest';
-import { westhafen } from '../../src/simulation/westhafen';
 import { tick, applyCommand } from '../../src/simulation/engine';
 import { occupancy, locate } from '../../src/simulation/track';
 import { loadingZone } from '../../src/simulation/loading-zones';
 import { stock } from '../../src/simulation/economy-state';
+
+type Dropped = { s: GameState; ids: string[]; phases: Set<string> };
+const dropped = new Map<StationKey, Dropped>();
+
+function goodsRun(s: GameState) {
+  const r = s.scheduledRuns!.find((x) => x.service === 'goods')!;
+  return { r, c: s.consists.find((x) => x.id === r.consistId)! };
+}
+
+function checkFleet(s: GameState, consistId: string, all: string[]) {
+  expect(s.consists.flatMap((x) => x.vehicleIds).sort()).toEqual(all);
+  const parts = occupancy(s);
+  for (const p of parts.filter((p) => p.consistId === consistId))
+    if (
+      parts.some(
+        (q) =>
+          q.consistId !== consistId &&
+          q.edgeId === p.edgeId &&
+          q.low < p.high - 0.01 &&
+          q.high > p.low + 0.01,
+      )
+    )
+      throw Error('Überlappung');
+}
+
+function afterDrop(id: StationKey): Dropped {
+  if (!dropped.has(id)) {
+    const s = freshStation(id);
+    const { r, c } = goodsRun(s);
+    const ids = [...c.vehicleIds];
+    const all = Object.keys(s.vehicles).sort();
+    const phases = new Set<string>();
+    s.paused = false;
+    for (let i = 0; i < 140000 && r.visit < 2; i++) {
+      tick(s);
+      if (i % 100 === 0) checkFleet(s, c.id, all);
+      phases.add(r.phase);
+    }
+    expect(r.visit).toBe(2);
+    dropped.set(id, { s, ids, phases });
+  }
+  return structuredClone(dropped.get(id)!);
+}
 
 it.each([
   ['westhafen', 'g5', 'k3', 'g6', 6702],
@@ -15,42 +59,19 @@ it.each([
 ] as const)(
   '%s · Dg setzt Leerwagen ab und holt die beladene Gruppe mit der G 8.1 wieder ab',
   (id, drop, loader, pickup, number) => {
-    const s = startStation(id);
-    const r = s.scheduledRuns!.find((x) => x.service === 'goods')!;
-    const c = s.consists.find((x) => x.id === r.consistId)!;
-    const ids = [...c.vehicleIds];
+    const { s, ids, phases } = afterDrop(id);
+    const { r, c } = goodsRun(s);
     const all = Object.keys(s.vehicles).sort();
-    const phases = new Set<string>();
-    s.paused = false;
-    let loaded = false;
+    const placed = s.consists.find((x) => x.vehicleIds.includes(ids[5]))!;
+    expect(placed.vehicleIds).toEqual(ids.slice(5));
+    expect(locate(s.network, placed.path, placed.head).edgeId).toBe(drop);
+    placed.path = [{ edgeId: loader, direction: 1 }];
+    placed.head = loadingZone(s.network, loader).high - 2;
     for (let i = 0; i < 270000 && r.visit < 3; i++) {
       tick(s);
-
-      if (i % 100 === 0) {
-        expect(s.consists.flatMap((x) => x.vehicleIds).sort()).toEqual(all);
-        const parts = occupancy(s);
-        for (const p of parts.filter((p) => p.consistId === c.id))
-          if (
-            parts.some(
-              (q) =>
-                q.consistId !== c.id &&
-                q.edgeId === p.edgeId &&
-                q.low < p.high - 0.01 &&
-                q.high > p.low + 0.01,
-            )
-          )
-            throw Error('Überlappung');
-      }
+      if (i % 100 === 0) checkFleet(s, c.id, all);
       phases.add(r.phase);
-      if (r.visit === 2 && !loaded) {
-        const group = s.consists.find((x) => x.vehicleIds.includes(ids[5]))!;
-        expect(group.vehicleIds).toEqual(ids.slice(5));
-        expect(locate(s.network, group.path, group.head).edgeId).toBe(drop);
-        group.path = [{ edgeId: loader, direction: 1 }];
-        group.head = loadingZone(s.network, loader).high - 2;
-        loaded = true;
-      }
-      if (loaded && r.visit === 2 && !r.coachId) {
+      if (r.visit === 2 && !r.coachId) {
         const group = s.consists.find((x) => x.vehicleIds.includes(ids[5]))!;
         if (
           group.path[0].edgeId === loader &&
@@ -96,12 +117,9 @@ it.each([
 );
 
 it('lässt die Wagen auf G5 stehen, wenn G6 leer bleibt, und fährt ohne Ersatzwagen weiter', () => {
-  const s = westhafen();
-  const r = s.scheduledRuns!.find((x) => x.service === 'goods')!;
-  const c = s.consists.find((x) => x.id === r.consistId)!;
-  const ids = [...c.vehicleIds];
-  s.paused = false;
-  for (let i = 0; i < 420000 && r.visit < 4; i++) tick(s);
+  const { s, ids } = afterDrop('westhafen');
+  const { r, c } = goodsRun(s);
+  for (let i = 0; i < 300000 && r.visit < 4; i++) tick(s);
   expect(r.visit).toBe(4);
   expect(c.vehicleIds).toEqual(ids.slice(0, 5));
   expect(
@@ -117,7 +135,7 @@ it('lässt die Wagen auf G5 stehen, wenn G6 leer bleibt, und fährt ohne Ersatzw
 }, 180000);
 
 it('liefert bestellte Fahrzeuge einmalig auf G5 und meldet Istzeiten im zentralen Fahrplan', () => {
-  const s = westhafen();
+  const s = freshWesthafen();
   const r = s.scheduledRuns!.find((x) => x.service === 'goods')!;
   s.ledger.totals.Fracht = 400000 - s.ledger.balance;
   s.ledger.balance = 400000;
