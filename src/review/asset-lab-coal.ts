@@ -4,7 +4,7 @@ import type { CoalFrame } from '../rendering/coal-bunker-state';
 import { ModelLayer } from '../rendering/model-layer';
 import type { LabView } from './asset-lab-drawing';
 import type { LabAsset, LabState } from './asset-lab-state';
-import { isRailVehicle, labVehicle } from './asset-lab-catalogue';
+import { hasLabVehicle, labVehicle } from './asset-lab-catalogue';
 import { objectPreview } from './asset-lab-preview-model';
 import { coalFillingAnchors } from '../shared/coal-service-anchors';
 import { coalTimeline } from '../rendering/coal-bunker-state';
@@ -30,7 +30,7 @@ const phases = {
 export function labCoalFrame(a: LabAsset, state: LabState) {
   const preview = objectPreview(state, a);
   const anchors = state.assets
-    .filter((v) => isRailVehicle(v.kind))
+    .filter((v) => hasLabVehicle(v.kind))
     .flatMap((v) => coalFillingAnchors(labVehicle(v.kind).model, v));
   const anchor = anchors.sort(
     (x, y) =>

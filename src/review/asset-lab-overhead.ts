@@ -9,7 +9,7 @@ import { quarryLoadingFrame } from '../rendering/quarry-overhead-state';
 import type { Vehicle } from '../shared/types';
 import type { LabView } from './asset-lab-drawing';
 import type { LabAsset, LabState } from './asset-lab-state';
-import { labVehicle, isRailVehicle } from './asset-lab-catalogue';
+import { labVehicle, hasLabVehicle } from './asset-lab-catalogue';
 import { objectPreview } from './asset-lab-preview-model';
 import {
   restoreNature,
@@ -21,7 +21,7 @@ export const isOverheadSilo = (kind: string) =>
 export function overheadTarget(a: LabAsset, state: LabState) {
   return state.assets.find(
     (v) =>
-      isRailVehicle(v.kind) &&
+      hasLabVehicle(v.kind) &&
       isOmkVehicle(labVehicle(v.kind)) &&
       Math.hypot(v.x - a.x, v.y - a.y) < 0.6 &&
       Math.abs(Math.sin(v.angle - a.angle)) < 0.08,

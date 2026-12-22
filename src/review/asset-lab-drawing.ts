@@ -39,6 +39,7 @@ import {
   definition,
   isWaterCrane,
   isRailVehicle,
+  hasLabVehicle,
   labVehicle,
 } from './asset-lab-catalogue';
 import { waterFillingAnchors } from '../rendering/vehicle-service-anchors';
@@ -107,7 +108,7 @@ function craneVehicles(a: LabAsset, state: LabState) {
   return state.assets
     .filter(
       (v) =>
-        isRailVehicle(v.kind) &&
+        hasLabVehicle(v.kind) &&
         waterFillingAnchors(labVehicle(v.kind).model, { x: 0, y: 0, angle: 0 })
           .length > 0,
     )
@@ -153,7 +154,7 @@ function addMarker(view: LabView, a: LabAsset, state: LabState) {
   if (isWaterCrane(a.kind)) markCrane(g, labCraneFrame(a, state));
   else if (
     state.anchors &&
-    isRailVehicle(a.kind) &&
+    hasLabVehicle(a.kind) &&
     !modularEngines.includes(definition(a.kind).object?.type ?? '')
   ) {
     markLength(g, assetVehicle(a.kind).length, a.angle);

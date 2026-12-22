@@ -318,6 +318,8 @@ export const isWaterCrane = (kind: AssetKind) =>
   kind === 'crane' || kind === 'platformCrane';
 export const isRailVehicle = (kind: AssetKind) =>
   definition(kind).category === 'vehicle';
+export const hasLabVehicle = (kind: AssetKind) =>
+  isRailVehicle(kind) && !!definition(kind).vehicle;
 export function labVehicle(kind: AssetKind) {
   const factory = definition(kind).vehicle;
   if (!factory) throw Error('Dieses Objekt ist kein Fahrzeug.');
