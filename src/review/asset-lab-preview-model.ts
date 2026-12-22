@@ -1,5 +1,5 @@
 import { localPostSpec } from './asset-lab-local-post';
-import { ptlPreview } from './asset-lab-ptl';
+import { ptlPreview, r33Preview } from './asset-lab-ptl';
 import { s36Preview } from './asset-lab-s36';
 import { t18Preview } from './asset-lab-t18';
 import { beerPreview } from './asset-lab-beer-preview';
@@ -206,6 +206,7 @@ function locomotivePreviewSpec(
   if (object?.type === 'p8') return p8PreviewSpec(object.variant);
   if (object?.type === 's9') return s9PreviewSpec();
   if (object?.type === 's36') return s36Preview();
+  if (object?.type === 'r33') return r33Preview(object.variant);
   if (object?.type === 'dxi') return ptlPreview(object.variant, true);
   if (object?.type === 'ptl') return ptlPreview(object.variant);
   if (object?.type === 't18') return t18Preview(object.variant);

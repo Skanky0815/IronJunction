@@ -24,7 +24,7 @@ function inset(
     end: p(a + bevel * ex, y, b + bevel * ez),
   };
 }
-function lining(y: number, outline: Corner[], gap = 0.06) {
+export function lining(y: number, outline: Corner[], gap = 0.06) {
   const corners = outline.map((q, i) =>
     inset(q, outline.at(i - 1)!, outline[(i + 1) % outline.length], y, gap),
   );
@@ -35,8 +35,8 @@ function lining(y: number, outline: Corner[], gap = 0.06) {
     return [
       band([outer, next.outer, next.start, end]),
       band([outer, end, start]),
-      tube(start, end, 0.009, c.gold),
-      tube(end, next.start, 0.009, c.gold),
+      tube(start, end, 0.009, c.lining),
+      tube(end, next.start, 0.009, c.lining),
     ];
   });
 }

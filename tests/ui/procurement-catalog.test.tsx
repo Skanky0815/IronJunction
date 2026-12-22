@@ -93,6 +93,9 @@ it('filtert nach Wappen, übernimmt die Verwaltung und löst den Filter', () => 
     screen.getByRole('button', { name: /^S 3\/6 · Schlepptenderlok/ }),
   ).toBeTruthy();
   expect(
+    screen.getByRole('button', { name: /^R 3\/3 · Tenderlok R 3\/3/ }),
+  ).toBeTruthy();
+  expect(
     screen.getByRole('button', { name: /^D XI · Tenderlok D XI/ }),
   ).toBeTruthy();
   expect(

@@ -97,7 +97,7 @@ function boiler() {
     barrel(-1.55, 2.66, 0.594, green),
     ...[-1.26, -0.46, 0.86, 2.04].flatMap((x) => [
       barrel(x, x + 0.049, 0.608, shadow),
-      barrel(x + 0.019, x + 0.031, 0.61, gold),
+      barrel(x + 0.019, x + 0.031, 0.61, c.lining),
     ]),
     barrel(2.65, 3.855, 0.61, black),
     barrel(2.65, 2.72, 0.626, iron),
@@ -144,9 +144,15 @@ function door() {
     anchors: { hinge },
   };
 }
-function cap(id: string, center: Vec3, r: number, value: number) {
+export function cap(
+  id: string,
+  center: Vec3,
+  r: number,
+  value: number,
+  make = part,
+) {
   return tiltT11Part(
-    part(
+    make(
       'hatch:' + id,
       [
         tube(p(r), p(r, 0, 0.039), r, id === 'sand' ? green : black),
@@ -214,16 +220,18 @@ export function placedDxi(
     );
   return servicePose(parts, m);
 }
-function servicePose(parts: Part[], m: Service) {
-  const placed = placeAssembly({ id: 'dxi', parts }, {});
+export function servicePose(parts: Part[], m: Service, id = 'dxi') {
+  const placed = placeAssembly({ id, parts }, {});
   if (!m.cleaning && !m.door) return placed;
+  const fixedChamber = id === 'r33';
   return placed.flatMap((q) => {
-    if (q.id !== 'dxi:smokebox-door') return [q];
+    if (q.id !== id + ':smokebox-door') return [q];
     return m.cleaning
       ? workshopParts(
           q,
           workshopMotion(m.cleaning, m.remaining ?? 11 - m.cleaning),
+          fixedChamber,
         )
-      : [swivelDoor(q, m.door), exposedChamber(q)];
+      : [swivelDoor(q, m.door), ...(fixedChamber ? [] : [exposedChamber(q)])];
   });
 }

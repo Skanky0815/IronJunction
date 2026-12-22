@@ -1,3 +1,4 @@
+import r33Params from './params/r33.params.json' with { type: 'json' };
 import dxiParams from './params/dxi.params.json' with { type: 'json' };
 import gwlParams from './params/gwl.params.json' with { type: 'json' };
 import postLocalParams from './params/pwpostl.params.json' with { type: 'json' };
@@ -102,6 +103,7 @@ export const PARAM_FILES: Record<string, ParamFile> = {
   gwl: file('gwl', gwlParams),
   pwpostl: file('pwpostl', postLocalParams),
   local: file('local', localParams),
+  r33: file('r33', r33Params),
   dxi: file('dxi', dxiParams),
   ptl: file('ptl', ptlParams),
   t18: file('t18', t18Params),

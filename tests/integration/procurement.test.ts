@@ -55,6 +55,31 @@ function deliveredLocomotives(s: GameState, count: number) {
 }
 
 describe('Fahrzeugbeschaffung', () => {
+  it('liefert die R 3/3 mit den Vorräten der Rangierlok aus Bayern', () => {
+    const s = rich(),
+      model = 'Bayerische R 3/3';
+    expect(offerFor(model)).toMatchObject({
+      price: 47500,
+      upkeep: 24,
+      suppliers: ['bayern'],
+    });
+    const order = buy(s, model);
+    applyCommand(s, { type: 'requestFreight' });
+    expect(s.vehicles[order.id]).toMatchObject({
+      id: 'kauf-' + order.serial,
+      number: 'R 3/3 · ' + (7100 + order.serial),
+      model,
+      administration: 'bayern',
+      length: 9.974,
+      weight: 47.6,
+      fuel: 1500,
+      water: 4500,
+      sand: 100,
+      power: 315,
+      maxSpeed: 45,
+    });
+    expect(validateSave(s)).toEqual(s);
+  });
   it('liefert die D XI mit den Vorräten der Lokalbahnlok aus Bayern', () => {
     const s = rich(),
       model = 'Bayerische D XI';

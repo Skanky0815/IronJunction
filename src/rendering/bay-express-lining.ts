@@ -1,10 +1,11 @@
+import { BAVARIAN_LINING } from './bavarian-lining';
 import { point } from './modular/assembly';
 import { surface } from './platform-primitives';
 
 type Pane = { x: number; width: number };
 const stroke = 0.019;
 export const black = 0x101112;
-export const white = 0xfafaf5;
+export const white = BAVARIAN_LINING;
 const inset = 0.065;
 export function outline(
   y: number,

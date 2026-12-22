@@ -121,6 +121,7 @@ const modularEngines = [
   't11',
   's36',
   'local',
+  'r33',
   'dxi',
   'ptl',
   't18',

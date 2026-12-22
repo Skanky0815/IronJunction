@@ -11,7 +11,7 @@ export function describeDxi(train: boolean) {
     ? 'D XI · PwPostL Bay 06 · CL Bay 06a · beide Fahrtrichtungen'
     : 'D XI · Front und Heck, beide Seiten, Führerstand und Fahrwerk. Radlauf und Versorgung über den Animationstest.';
 }
-function consist(): LabAsset[] {
+function consist(engineHalf: number): LabAsset[] {
   return [1, -1].flatMap((s) => {
     const { length: l } = localCars.cl06a,
       b = bayPost.length;
@@ -22,22 +22,22 @@ function consist(): LabAsset[] {
       {
         id: 'P' + s,
         kind: 'local:pwpostl:side',
-        x: s * (l / 2 - half),
+        x: s * (l / 2 - engineHalf),
         y,
         angle,
       },
       {
         id: 'C' + s,
         kind: 'local:cl06a:side',
-        x: -s * (b / 2 + half),
+        x: -s * (b / 2 + engineHalf),
         y,
         angle,
       },
     ];
   });
 }
-export function dxiDefaults(train: boolean): LabAsset[] {
-  if (train) return consist();
+export function dxiDefaults(train: boolean, engineHalf = half): LabAsset[] {
+  if (train) return consist(engineHalf);
   return [
     { id: 'A1', kind: 'dxi:model', x: -5.34, y: -5.7, angle: 0.46 },
     { id: 'A2', kind: 'dxi:model', x: 5.34, y: -5.7, angle: Math.PI + 0.46 },

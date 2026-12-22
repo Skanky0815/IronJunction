@@ -1,36 +1,56 @@
+import { placedR33 } from '../../rendering/r33-model';
+import { r33Anchors } from '../../rendering/r33-gear';
 import { placedDxi } from '../../rendering/dxi-model';
 import { dxiAnchors } from '../../rendering/dxi-gear';
 import { baseAsset } from './editor-base';
 import type { EditorAsset } from './editor-assets';
 
-const preview: EditorAsset['parts'] = (v, _params, s) =>
-  placedDxi(0, (s.wheel ?? 0) * 2 * Math.PI, v, {
-    water: s.water ?? 0,
-    coal: s.coal ?? 0,
-    sand: s.sand ?? 0,
-    entry: s.entry ?? 0,
-    door: s.door ?? 0,
-    cleaning: 0,
-  });
+const preview =
+  (place: typeof placedR33): EditorAsset['parts'] =>
+  (v, _params, s) =>
+    place(0, (s.wheel ?? 0) * 2 * Math.PI, v, {
+      water: s.water ?? 0,
+      coal: s.coal ?? 0,
+      sand: s.sand ?? 0,
+      entry: s.entry ?? 0,
+      door: s.door ?? 0,
+      cleaning: 0,
+    });
 const variants = [
   { id: 'model', label: 'Gesamtmodell' },
   { id: 'cab', label: 'Führerstand' },
   { id: 'chassis', label: 'Fahrwerk' },
 ];
-export function dxiEditorAsset(): EditorAsset {
+export const dxiEditorAsset = () => localEditor(false);
+export const r33EditorAsset = () => localEditor(true);
+function localEditor(r33: boolean): EditorAsset {
+  const place = r33 ? placedR33 : placedDxi,
+    anchors = r33 ? r33Anchors : dxiAnchors;
   return {
     ...baseAsset(
       {
-        id: 'lok:dxi',
+        id: r33 ? 'lok:r33' : 'lok:dxi',
         category: 'loks',
-        label: 'Bayerische D XI · 2021',
-        mark: 'D XI',
+        label: r33 ? 'Bayerische R 3/3 · 4701' : 'Bayerische D XI · 2021',
+        mark: r33 ? 'R 3/3' : 'D XI',
         variants,
       },
-      (v) => placedDxi(0, 0, v),
+      (v) => place(0, 0, v),
     ),
-    parts: preview,
-    anchors: (_params, state) => dxiAnchors((state?.wheel ?? 0) * 2 * Math.PI),
+    parts: preview(place),
+    anchors: (_params, state) => anchors((state?.wheel ?? 0) * 2 * Math.PI),
+    ...localStates(),
+    figures: {
+      'shunter:1': ['shunter'],
+      'shunter:-1': ['shunter'],
+      'crew:driver': ['driver'],
+      'crew:fireman': ['fireman'],
+    },
+  };
+}
+
+function localStates() {
+  return {
     states: [
       { id: 'wheel', label: 'Radlauf', animated: true },
       { id: 'water', label: 'Wasserdeckel', animated: true },
@@ -39,11 +59,5 @@ export function dxiEditorAsset(): EditorAsset {
       { id: 'entry', label: 'Führerhaustüren', animated: true },
       { id: 'door', label: 'Rauchkammertür', animated: true },
     ],
-    figures: {
-      'shunter:1': ['shunter'],
-      'shunter:-1': ['shunter'],
-      'crew:driver': ['driver'],
-      'crew:fireman': ['fireman'],
-    },
   };
 }

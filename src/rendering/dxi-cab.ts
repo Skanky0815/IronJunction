@@ -97,7 +97,7 @@ function window(x: number, y: number, s: number) {
       [at(0.308, i), at(0.308, i + 1), at(0.275, i + 1), at(0.275, i)],
       black,
     ),
-    tube(at(0.275, i), at(0.275, i + 1), 0.012, gold),
+    tube(at(0.275, i), at(0.275, i + 1), 0.012, c.lining),
   ]).flat();
 }
 function end(s: number) {

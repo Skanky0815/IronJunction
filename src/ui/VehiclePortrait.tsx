@@ -91,6 +91,7 @@ export function VehiclePortrait({
 }
 type Portrait = (vehicle: PortraitVehicle) => ReactNode;
 const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
+  r33: (v) => <PtlPortrait r33 number={v.number} />,
   dxi: (v) => <PtlPortrait dxi number={v.number} />,
   ptl: (v) => <PtlPortrait number={v.number} />,
   nm: (v) => <NmPortrait model={v.model} number={v.number} />,

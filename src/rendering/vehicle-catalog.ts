@@ -1,4 +1,6 @@
+import { R33 } from '../shared/r33-geometry';
 import { DXI } from '../shared/dxi-geometry';
+import { placedR33 } from './r33-model';
 import { placedDxi } from './dxi-model';
 import { placedGwl } from './bay-gwl';
 import { placedPost } from './bay-post';
@@ -108,6 +110,11 @@ const poseHit =
     hit(pose, p, padding);
 
 export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
+  r33: {
+    parts: () => placedR33(),
+    anchors: MODULAR_ANCHORS,
+    contains: (_v, pose, p, padding) => containsT161(pose, p, padding, R33),
+  },
   dxi: {
     parts: () => placedDxi(),
     anchors: MODULAR_ANCHORS,

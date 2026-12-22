@@ -1,3 +1,5 @@
+import { placedR33, r33Signs, r33DefaultNumber } from '../rendering/r33-model';
+import { radius as r33Radius, half as r33Half } from '../rendering/r33-gear';
 import { dxiSetup, describeDxi, dxiDefaults } from './asset-lab-dxi';
 import { placedDxi } from '../rendering/dxi-model';
 import { radius as dxiRadius, half } from '../rendering/dxi-gear';
@@ -18,9 +20,20 @@ import { restoreNature, retainNature } from './asset-lab-nature-cache';
 import type { LabView } from './asset-lab-drawing';
 import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset, LabState } from './asset-lab-state';
+const r33Setup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'r33';
+function r33Number() {
+  const value = r33Setup()
+    ? new URLSearchParams(location.search).get('nummer')
+    : null;
+  return value && /^\d{1,5}$/.test(value) ? value : r33DefaultNumber;
+}
 export const ptlSetup = () =>
   typeof location !== 'undefined' &&
-  (dxiSetup() || new URLSearchParams(location.search).get('setup') === 'ptl');
+  (r33Setup() ||
+    dxiSetup() ||
+    new URLSearchParams(location.search).get('setup') === 'ptl');
 const train = () =>
   ptlSetup() && new URLSearchParams(location.search).has('zug');
 const front = () =>
@@ -29,14 +42,16 @@ const compare = () =>
   ptlSetup() && new URLSearchParams(location.search).has('lack');
 export const ptlKey = () =>
   ptlSetup()
-    ? (dxiSetup()
-        ? 'ironjunction.assetLab.dxi.v1.'
-        : 'ironjunction.assetLab.ptl.v1.') +
+    ? (r33Setup()
+        ? 'ironjunction.assetLab.r33.v1.'
+        : dxiSetup()
+          ? 'ironjunction.assetLab.dxi.v1.'
+          : 'ironjunction.assetLab.ptl.v1.') +
       (compare() ? 'lack' : front() ? 'front' : Number(train()))
     : null;
 export function ptlZoom() {
   const v = document.querySelector('#viewport')!;
-  if (dxiSetup() && !train())
+  if ((r33Setup() || dxiSetup()) && !train())
     return Math.min((v.clientWidth - 24) / 22, (v.clientHeight - 32) / 22);
   if (compare())
     return Math.min((v.clientWidth - 24) / 23, (v.clientHeight - 32) / 13);
@@ -49,6 +64,15 @@ export function ptlZoom() {
 }
 export function describePtl() {
   if (!ptlSetup()) return;
+  if (r33Setup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      r33Number() === r33DefaultNumber
+        ? 'Bayerische R 3/3 · 4701 · Krauss 1921 · 9,974 m'
+        : 'Bayerische R 3/3 · ' + r33Number() + ' · Nummernvorschau · 9,974 m';
+    document.querySelector('footer')!.textContent =
+      'R 3/3 · ' + r33Number() + ' · Beide Seiten, Führerstand und Fahrwerk';
+    return;
+  }
   if (dxiSetup()) return describeDxi(train());
   document.querySelector('.toolbar > span')!.textContent =
     'Bayerische PtL 2/2 · 4529 · Glaskasten · 7,004 m';
@@ -70,7 +94,10 @@ function localViews() {
     chassis: 'Fahrwerk',
   };
 }
-export function ptlCatalogue(dxi = false): Record<string, Definition> {
+export function ptlCatalogue(
+  dxi: boolean | 'r33' = false,
+): Record<string, Definition> {
+  if (dxi === 'r33') return r33Catalogue();
   return Object.fromEntries(
     Object.entries(localViews()).map(([variant, label]) => [
       (dxi ? 'dxi:' : 'ptl:') + variant,
@@ -94,6 +121,11 @@ export function ptlCatalogue(dxi = false): Record<string, Definition> {
   );
 }
 export function ptlDefaults(): LabAsset[] {
+  if (r33Setup())
+    return dxiDefaults(train(), r33Half).map((a) => ({
+      ...a,
+      kind: a.kind.replace('dxi:', 'r33:') as LabAsset['kind'],
+    }));
   if (dxiSetup()) return dxiDefaults(train());
   if (compare())
     return [
@@ -137,37 +169,40 @@ export function ptlPreview(variant: string, dxi = false): PreviewSpec {
 function pose(a: LabAsset, state: LabState) {
   const { elapsed, value } = objectPreview(state, a);
   const { water, coal, sand, door, entry, timing } = hatchMotion(a, state);
+  const r33 = a.kind.startsWith('r33:') || a.kind === 'loco:r33';
   const dxi = a.kind.startsWith('dxi:') || a.kind === 'loco:dxi';
   const phase =
     ((elapsed ?? 0) *
       (value === 'rolling' ? -1 : value === 'reverseRolling' ? 1 : 0) *
       6) /
     3.6 /
-    (dxi ? dxiRadius : radius);
+    (r33 ? r33Radius : dxi ? dxiRadius : radius);
   return {
     ...labT11View(
       a.kind.endsWith(':rear') && !a.angle ? { ...a, angle: -Math.PI / 2 } : a,
     ),
     phase,
     dxi,
+    r33,
+    model: r33 ? placedR33 : dxi ? placedDxi : placedPtl,
     service: { entry, water, coal, sand, door, cleaning: timing?.elapsed ?? 0 },
     variant: a.kind.startsWith('loco:') ? 'model' : a.kind.split(':')[1],
   };
 }
 export function drawPtlAnchors(view: LabView, a: LabAsset, state: LabState) {
   if (state.selected && state.selected !== a.id) return;
-  const { side, angle, phase, variant, service, dxi } = pose(a, state);
+  const { side, angle, phase, variant, service, model } = pose(a, state);
   drawEngineAnchors(
     view,
     a,
     state,
-    (dxi ? placedDxi : placedPtl)(angle, phase, variant, service),
+    model(angle, phase, variant, service),
     side,
   );
 }
 const phases = new WeakMap<Container, string>();
 export function drawLabPtl(view: LabView, a: LabAsset, state: LabState) {
-  const { angle, side, phase, variant, service, dxi } = pose(a, state);
+  const { angle, side, phase, variant, service, dxi, r33 } = pose(a, state);
   const cached = restoreNature(view, a);
   const obj = cached
     ? view.hits.get(a.id)!
@@ -180,7 +215,7 @@ export function drawLabPtl(view: LabView, a: LabAsset, state: LabState) {
       comparisonTrack(
         angle,
         side,
-        /front|rear/.test(variant) ? 1.8 : dxi ? half : 3.502,
+        /front|rear/.test(variant) ? 1.8 : r33 ? r33Half : dxi ? half : 3.502,
       ),
     );
     view.cars.addChild(obj);
@@ -192,9 +227,9 @@ export function drawLabPtl(view: LabView, a: LabAsset, state: LabState) {
   else gpuScope(draw);
   phases.set(obj, key);
 }
-function movingParts(dxi: boolean) {
+function movingParts(dxi: boolean, r33: boolean) {
   return (q: { id: string }) =>
-    !q.id.startsWith(dxi ? 'dxi:' : 'ptl:') ||
+    !q.id.startsWith(r33 ? 'r33:' : dxi ? 'dxi:' : 'ptl:') ||
     /:(rods:|entry-door:|hatch:|smokebox-door|spokes$|counterweight$)/.test(
       q.id,
     );
@@ -202,15 +237,16 @@ function movingParts(dxi: boolean) {
 function paint(
   view: LabView,
   obj: Container,
-  { side, angle, phase, variant, service, dxi }: ReturnType<typeof pose>,
+  state: ReturnType<typeof pose>,
   cached: boolean,
 ) {
+  const { side, angle, phase, variant, service, dxi, r33, model } = state;
   const palette = workshopMaterials({
     ...view.coalMaterials,
     ...view.platformMaterials,
   });
-  const parts = (dxi ? placedDxi : placedPtl)(angle, phase, variant, service);
-  const moving = movingParts(dxi);
+  const parts = model(angle, phase, variant, service);
+  const moving = movingParts(dxi, r33);
   if (!cached && !side)
     obj.addChild(
       coachLayer(
@@ -223,8 +259,10 @@ function paint(
   const layer = coachLayer(side ? parts : parts.filter(moving), palette, side);
   layer.label = 'motion';
   obj.addChildAt(layer, side ? 1 : 2);
-  if (!cached && variant !== 'chassis')
-    ptlSigns(obj, angle, side, undefined, dxi);
+  if (!cached && variant !== 'chassis') {
+    if (r33) r33Signs(obj, angle, side, r33Number());
+    else ptlSigns(obj, angle, side, undefined, dxi);
+  }
 }
 
 function ptlTrain(): LabAsset[] {
@@ -258,4 +296,32 @@ function lidStates(variant: string, dxi: boolean): PreviewSpec['states'] {
     { value: 'hatchOpen', label: 'Sanddeckel öffnen' },
     { value: 'hatchClosed', label: 'Sanddeckel schließen' },
   ];
+}
+
+function r33Catalogue(): Record<string, Definition> {
+  return Object.fromEntries(
+    Object.entries(localViews()).map(([variant, label]) => [
+      'r33:' + variant,
+      {
+        label: 'R 3/3 · ' + label,
+        prefix: 'R33-',
+        category: 'vehicle',
+        object: { type: 'r33', variant },
+        vehicle: () =>
+          locomotiveVehicle(
+            locomotiveClass('Bayerische R 3/3')!,
+            'r33-' + r33Number(),
+            'R 3/3 · ' + r33Number(),
+          ),
+      },
+    ]),
+  );
+}
+
+export function r33Preview(variant: string) {
+  const spec = ptlPreview(variant, true);
+  return {
+    ...spec,
+    title: 'R 3/3 · Fahrwerk und Klappen',
+  };
 }

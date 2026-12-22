@@ -29,7 +29,7 @@ import { createLegends, wallSpec } from './lettering/lettering';
 import type { Container } from './scene';
 const green = paint.body,
   brass = colors.gold,
-  trim = colors.gold,
+  trim = colors.lining,
   wood = colors.wood;
 const upright = (
   x: number,

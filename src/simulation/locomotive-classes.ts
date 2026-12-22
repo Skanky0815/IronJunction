@@ -5,6 +5,7 @@ import { locomotiveName, type Railway } from '../shared/railways';
 import { finishedLocomotive } from './finished-vehicles';
 import type { Vehicle } from '../shared/types';
 import type { TrainCategory } from './train-categories';
+import { R33 } from '../shared/r33-geometry';
 import type { LocomotiveRow } from './locomotive-rows';
 import { schnellzugRows } from './locomotive-rows-s';
 import { personenzugRows } from './locomotive-rows-p';
@@ -43,6 +44,7 @@ export type LocomotiveClass = {
 
 function sandCapacity(key: string) {
   const capacities: Record<string, number> = {
+    r33: 100,
     dxi: 100,
     ptl: 50,
     t3: 100,
@@ -130,6 +132,27 @@ const bavarianPacific: LocomotiveRow = {
   assumed: ['Dienstmasse', 'Anfahrzugkraft', 'Vorräte'],
   source: 'https://de.wikipedia.org/wiki/Bayerische_S_3/6',
 };
+const r33: LocomotiveRow = {
+  key: 'r33',
+  short: 'R 3/3',
+  serial: '4701',
+  tender: false,
+  axles: 'C n2t',
+  since: 1921,
+  afterPeriod: true,
+  length: R33.length,
+  weight: 47.6,
+  power: 315,
+  maxSpeed: 45,
+  tractiveEffort: null,
+  coal: 1.5,
+  water: 4.5,
+  built: 90,
+  use: 'Rangierdienst',
+  info: 'Krauss lieferte die 4701 im April 1921 an die Gruppenverwaltung Bayern.',
+  assumed: ['Vorräte'],
+  source: 'https://www.dbmuseum.de/koblenz/fahrzeuge/89-8-4701',
+};
 const dxi: LocomotiveRow = {
   key: 'dxi',
   short: 'D XI',
@@ -177,6 +200,7 @@ export const locomotiveClasses: LocomotiveClass[] = [
   ...prussianRows.map((row) => fromRow(row, 'preussen')),
   fromRow(bavarianPacific, 'bayern'),
   fromRow(glaskasten, 'bayern'),
+  fromRow(r33, 'bayern'),
   fromRow(dxi, 'bayern'),
 ];
 

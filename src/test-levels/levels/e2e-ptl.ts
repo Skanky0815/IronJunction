@@ -76,7 +76,7 @@ function localTrain(loco = glaskasten()) {
   }));
   const vehicles = [loco, ...coaches];
   const train = parked(
-    loco.id === 'dxi-2021' ? 'dxi' : 'ptl',
+    loco.id.split('-')[0],
     vehicles.map((v) => v.id),
     'bogen',
     78,
@@ -86,6 +86,14 @@ function localTrain(loco = glaskasten()) {
   state.paused = true;
   return state;
 }
+const r33Level: TestLevel = {
+  id: 'bay-r33',
+  title: { name: 'Testebene', kind: 'R 3/3 · Rangierverband' },
+  build: () => {
+    const spec = locomotiveClass('Bayerische R 3/3')!;
+    return localTrain(locomotiveVehicle(spec, 'r33-4701', spec.number));
+  },
+};
 const dxiLevel: TestLevel = {
   id: 'bay-dxi',
   title: { name: 'Testebene', kind: 'D XI · Lokalbahnzug' },
@@ -119,6 +127,7 @@ export function levels(): TestLevel[] {
       },
       build: () => localTrain(),
     },
+    r33Level,
     dxiLevel,
   ];
 }

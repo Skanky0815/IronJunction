@@ -1,3 +1,4 @@
+import { R33 } from './r33-geometry';
 import { DXI } from './dxi-geometry';
 import { gwl, bayPost, localCars, type LocalKey } from './bay-local-spec';
 import { PTL } from './ptl-geometry';
@@ -98,6 +99,10 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
     1.49,
     0.915,
   ),
+  'Bayerische R 3/3': {
+    front: { ...R33.step(1), beam: null },
+    rear: { ...R33.step(1), beam: null },
+  },
   'Bayerische D XI': {
     front: { ...DXI.step(1), beam: null },
     rear: { ...DXI.step(-1), beam: null },

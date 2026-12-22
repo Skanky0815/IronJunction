@@ -70,6 +70,11 @@ export const serviceClasses: Partial<
 > = {
   preussen: prussianServices,
   bayern: {
+    'R 3/3': {
+      categories: ['Lz'],
+      tractiveEffort: 80,
+      info: 'Die bayerische Rangierlok stellt Wagen im Bahnhof zu und holt sie ab. Mit drei gekuppelten Achsen erreicht sie in beiden Fahrtrichtungen 45 km/h.',
+    },
     'D XI': {
       categories: ['P', 'Lz'],
       tractiveEffort: 70,

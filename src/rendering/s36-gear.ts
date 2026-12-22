@@ -65,7 +65,14 @@ export function part(id: string, shapes: Part['shapes'], origin = p()): Part {
 export function line(points: Vec3[], color: number, r = 0.014) {
   return points.slice(1).map((b, i) => tube(points[i], b, r, color));
 }
-export function trim(y: number, x: number, z: number, w: number, h: number) {
+export function trim(
+  y: number,
+  x: number,
+  z: number,
+  w: number,
+  h: number,
+  color = colors.lining,
+) {
   return line(
     [
       p(x, y, z),
@@ -74,7 +81,7 @@ export function trim(y: number, x: number, z: number, w: number, h: number) {
       p(x, y, z + h),
       p(x, y, z),
     ],
-    gold,
+    color,
     0.012,
   );
 }

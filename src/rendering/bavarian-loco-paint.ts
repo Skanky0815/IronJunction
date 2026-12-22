@@ -1,3 +1,4 @@
+import { BAVARIAN_LINING } from './bavarian-lining';
 import { LOCO_PAINT } from './loco-paint';
 import type { Part } from './modular/assembly';
 
@@ -9,6 +10,7 @@ export const BAVARIAN_LOCO_PAINT = {
   green: 0x39452e,
   shadow: 0x283121,
   draftGreen: 0x203f32,
+  lining: BAVARIAN_LINING,
   gold: 0xd4a752,
   lettering: 0xefcc80,
   steel: 0x928e81,

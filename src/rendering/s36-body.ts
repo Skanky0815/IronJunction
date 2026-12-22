@@ -114,7 +114,7 @@ function boiler(paint: S36Paint) {
     ...[1.16, 2.68, 4.29, 5.94, 7.44, 8.62].flatMap((x) => [
       tube(p(x, 0, z), p(x + 0.09, 0, z), 0.876, black),
       ...(paint.lined ? [x, x + 0.078] : []).map((a) =>
-        tube(p(a, 0, z), p(a + 0.015, 0, z), 0.881, gold),
+        tube(p(a, 0, z), p(a + 0.015, 0, z), 0.881, colors.lining),
       ),
     ]),
     ...[3.48, 5.2].flatMap((x) => dome(x, green)),
@@ -146,7 +146,7 @@ function pipes(s: number, paint: S36Paint) {
       0.027,
     ),
     box(4.91, s * 0.887 - 0.024, 2.78, 0.57, 0.048, 0.228, black),
-    ...trim(s * 0.915, 4.91, 2.78, 0.57, 0.228),
+    ...trim(s * 0.915, 4.91, 2.78, 0.57, 0.228, gold),
     ...walkway(s, paint.lined),
   ]);
 }
@@ -157,7 +157,7 @@ function walkway(s: number, lined: boolean) {
       p(-0.53, s * 1.44, 1.979),
       p(7.55, s * 1.44, 1.979),
       0.021,
-      lined ? gold : black,
+      lined ? colors.lining : black,
     ),
     ...frontBraces(s),
     ...[1.3, 1.7, 2.1, 2.5].map((x) =>
@@ -243,7 +243,7 @@ function roofPoint(i: number, front: boolean) {
 }
 function cab(lined: boolean) {
   const at = roofPoint,
-    edge = lined ? gold : black;
+    edge = lined ? colors.lining : black;
   return part('cab', [
     {
       ...box(-2.49, -1.47, 1.59, 1.97, 2.94, 0.095, black),
@@ -294,7 +294,7 @@ function cabTrim(s: number) {
       [-2.2, 2.75],
       [-2.2, 1.76],
     ].map(([x, h]) => p(x, s * 1.505, h)),
-    gold,
+    colors.lining,
   );
 }
 

@@ -4,9 +4,9 @@ import { box, tube } from './platform-primitives';
 
 const BLACK = LOCO_PAINT.black;
 
-export function lampShapes(x: number, z: number) {
+export function lampShapes(x: number, z: number, sides = [-1, 1]) {
   const out = x > 0 ? 1 : -1;
-  return [-1, 1].flatMap((s) => [
+  return sides.flatMap((s) => [
     box(x - 0.06, s * 0.95 - 0.06, z, 0.12, 0.12, 0.22, BLACK),
     tube(
       point(x - 0.09, s * 0.95, z + 0.37),

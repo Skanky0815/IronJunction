@@ -5,11 +5,17 @@ import { validateSave } from '../../src/persistence/save';
 import { waterCraneGoal } from '../../src/simulation/water-crane-goal';
 import { coalCraneGoal } from '../../src/simulation/coal-crane-goal';
 import { stock, storeState } from '../../src/simulation/economy-state';
-function setup(kind: 'water' | 'coal', aligned = false) {
+import { locomotiveClass } from '../../src/simulation/locomotive-classes';
+import { locomotiveVehicle } from '../../src/simulation/locomotive-vehicle';
+function setup(kind: 'water' | 'coal', aligned = false, model?: string) {
   const s = createWorld(),
     c = s.consists[0];
   c.path = [{ edgeId: 'shed', direction: 1 }];
   c.head = 100;
+  if (model) {
+    const spec = locomotiveClass(model)!;
+    s.vehicles['lok-01'] = locomotiveVehicle(spec, 'lok-01', spec.number);
+  }
   s.vehicles['lok-01'].water = 1000;
   s.vehicles['lok-01'].fuel = 1000;
   s.interlockingMode = 'automatic';
@@ -111,3 +117,20 @@ it('refuses another coal cycle when the locomotive is full', () => {
   expect(c.service).toBeUndefined();
   expect(s.events.at(-1)?.message).toContain('bereits voll');
 });
+
+it.each(['water', 'coal'] as const)(
+  'fills the R 3/3 at its %s crane',
+  (kind) => {
+    const model = 'Bayerische R 3/3',
+      { s, c, command } = setup(kind, true, model);
+    applyCommand(s, command);
+    expect(c.service?.kind).toBe(kind);
+    for (let i = 0; i < 5000 && c.service; i++) tick(s);
+    expect(c.service).toBeUndefined();
+    const key = kind === 'water' ? 'water' : 'fuel';
+    expect(s.vehicles['lok-01'][key]).toBeCloseTo(
+      locomotiveClass(model)![key],
+      8,
+    );
+  },
+);

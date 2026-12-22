@@ -1,4 +1,4 @@
-import { dxiEditorAsset } from './editor-dxi';
+import { dxiEditorAsset, r33EditorAsset } from './editor-dxi';
 import { localEditor } from './editor-local';
 import { wagonClasses } from '../../simulation/wagon-classes';
 import { beerClass, esslingenClass } from '../../simulation/beer-class';
@@ -88,6 +88,7 @@ export function editorCatalogue(): EditorAsset[] {
     pwpostEditorAsset(),
     ...wagons,
     ...locoEditorAssets(),
+    r33EditorAsset(),
     dxiEditorAsset(),
     ...sceneryEditorAssets(),
     ...labAssets(),
