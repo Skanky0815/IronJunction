@@ -196,7 +196,13 @@ it('zeigt Wagenfamilien mit umschaltbaren gemeinsamen Fahrzeugmodellen', () => {
   ).not.toBe(previousModel);
   expect(screen.queryByRole('heading', { name: 'G 8.1' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
-  expect(screen.getByRole('heading', { name: 'Pwg' })).toBeTruthy();
+  const pg = within(
+    screen.getByRole('heading', { name: 'Pwg' }).closest('article')!,
+  );
+  fireEvent.click(pg.getByRole('radio', { name: /Pwg Bay 06/ }));
+  expect(pg.getByTestId('fleet-portrait').getAttribute('aria-label')).toContain(
+    'Blatt 243.1',
+  );
   for (const name of ['Ommk', 'Otmmk', 'SSml'])
     expect(screen.getByRole('heading', { name })).toBeTruthy();
   expect(screen.queryByRole('combobox')).toBeNull();

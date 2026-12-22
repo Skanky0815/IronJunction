@@ -93,7 +93,7 @@ function brakes(side: number) {
   ]);
 }
 
-function wheelSpokes(side: number, phase: number) {
+export function wheelSpokes(side: number, phase: number) {
   const y = side * 0.75;
   return [
     ...Array.from({ length: 16 }, (_, i) => {

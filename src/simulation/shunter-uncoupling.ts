@@ -1,3 +1,4 @@
+import { bay243Step } from '../shared/bay243';
 import {
   BAY339_STEP,
   isBay339,
@@ -91,6 +92,7 @@ function bay339Slot(v: Vehicle, end: 1 | -1) {
 }
 function wagonSlot(v: Vehicle, end: 1 | -1) {
   const key = wagonClass(v.model)?.key;
+  if (key === 'bay243') return bay243Step(end);
   if (isBay339(v.model)) return bay339Slot(v, end);
   const gable = key === 'bay309' || key === 'bay309cab';
   if (gable || key === 'bay313' || key === 'bay313cab')

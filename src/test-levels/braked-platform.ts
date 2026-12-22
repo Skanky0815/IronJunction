@@ -10,7 +10,9 @@ import { curvedSiding, levelState, parked, type TestLevel } from './kit';
 import { bay309Wagon, bay313Wagon } from './bay313-wagon';
 import { bayPlatformWagon } from './bay-platform-wagon';
 
+import { BAY243, bay243Number } from '../shared/bay243';
 const names = {
+  bay243: BAY243.model,
   bay339: BAY339_MODEL,
   bay309: 'Bayern · O Blatt 309',
   bay313: 'Bayern · O Blatt 313 I',
@@ -21,10 +23,14 @@ type BrakedPlatform = keyof typeof names;
 function formation(key: BrakedPlatform, end?: 1 | -1) {
   const spec = locomotiveClass('Bayerische D XI')!;
   const loco = locomotiveVehicle(spec, 'dxi-1', spec.number);
-  if (key === 'bay339') {
+  if (key === 'bay243' && end) return [bay243Escort(end), loco];
+  if (key === 'bay339' || key === 'bay243') {
     const cab = pair(true),
       plain = pair(false);
-    if (!end) return [loco, escort(), plain, { ...cab, facing: 1 as const }];
+    if (!end) {
+      const pg = key === 'bay243' ? bay243Escort() : escort();
+      return [loco, pg, plain, { ...cab, facing: 1 as const }];
+    }
     return end > 0 ? [cab, plain, loco] : [plain, cab, loco];
   }
   const wagon = key === 'bay309' ? bay309Wagon : bay313Wagon;
@@ -42,6 +48,18 @@ function formation(key: BrakedPlatform, end?: 1 | -1) {
   cars[1].facing = -1;
   cars[2].facing = -1;
   return end ? [...cars, loco] : [loco, escort(), ...cars];
+}
+function bay243Escort(facing: 1 | -1 = -1): Vehicle {
+  const v = wagonVehicle(
+    wagonClasses.find((w) => w.key === 'bay243')!,
+    {
+      id: 'pwg-1',
+      administration: 'bayern',
+      number: bay243Number(1),
+      owner: 'K.Bay.Sts.B.',
+    },
+  );
+  return { ...v, facing };
 }
 function escort() {
   return wagonVehicle(

@@ -57,6 +57,7 @@ const WAGONS = new Set([
   'hhcab',
   'bay339',
   'bay339cab',
+  'bay243',
   'pwg',
   'pw',
   'pw3',

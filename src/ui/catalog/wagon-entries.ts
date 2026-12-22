@@ -32,7 +32,7 @@ function gameUse(c: WagonClass) {
   if (['b4u', 'bc4u', 'c4u', 'bay01', 'bay08', 'bay11'].includes(c.key))
     return 'Beschaffbar';
   if (c.key === 'ab4u') return 'Schnellzugdienst · beschaffbar';
-  if (c.key === 'pwg')
+  if (c.key === 'pwg' || c.key === 'bay243')
     return 'Beschaffbar · Zugbegleitung für Übergaben, Durchgangs- und Militärsonderzüge';
   if (['cc', 'abc4', 'ab4'].includes(c.key)) return 'Personenzug · beschaffbar';
   if (c.group === 'Person' && !c.goods?.length)
@@ -218,6 +218,7 @@ function optionalVariants(c: WagonClass) {
 
 function title(c: WagonClass) {
   if (c.key === 'bierwagen' || c.key === 'esslingen') return c.model;
+  if (c.key === 'bay243') return 'Pg · Pwg Bay 06 · Blatt 243.1';
   if (c.key === 'bay339') return 'Hrz · Bayern · Blatt 339';
   if (c.key === 'bay309') return 'O · Bayern · Blatt 309';
   if (c.key === 'bay313') return 'O · Bayern · Blatt 313 I';

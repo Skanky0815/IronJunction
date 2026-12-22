@@ -4,7 +4,18 @@ import { objectPreview } from './asset-lab-preview-model';
 import type { LabAsset, LabState } from './asset-lab-state';
 import type { PwMotion } from '../rendering/pw-motion';
 
-export function pwPreviewSpec(): PreviewSpec {
+export function pwPreviewSpec(kind = ''): PreviewSpec {
+  if (kind.startsWith('bay243:'))
+    return {
+      kind: 'vehicle',
+      title: 'Pg · Radsätze',
+      duration: 8,
+      states: [
+        { value: 'rolling', label: 'Räder vorwärts' },
+        { value: 'reverseRolling', label: 'Räder rückwärts' },
+      ],
+    };
+
   return {
     kind: 'vehicle',
     title: 'Pw · Schiebetüren und Gepäck',

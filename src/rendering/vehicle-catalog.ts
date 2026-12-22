@@ -1,3 +1,5 @@
+import { BAY243 as B } from '../shared/bay243';
+import { placedBay243 } from './bay243';
 import { ITV } from '../shared/itv-geometry';
 import { placedItv } from './itv-model';
 import { R33 } from '../shared/r33-geometry';
@@ -297,9 +299,10 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     contains: poseHit(containsPwPost),
   },
   pw: {
-    parts: () => placedPwParts(),
+    parts: (v) => (v.model === B.model ? placedBay243() : placedPwParts()),
     anchors: MODULAR_ANCHORS,
-    contains: poseHit(containsPw),
+    contains: (v, pose, p, padding) =>
+      containsPw(pose, p, padding, v.model === B.model),
   },
   pw4: PW4_ENTRY,
   pw3: {

@@ -43,6 +43,7 @@ export const SHUNTER_PLATFORMS = new Set([
   'bay339',
   'bay339cab',
   'pwg',
+  'bay243',
   'iic13',
   'pfw',
   'omku',

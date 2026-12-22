@@ -1,3 +1,4 @@
+import bay243Params from './params/bay243.params.json' with { type: 'json' };
 import itvParams from './params/itv.params.json' with { type: 'json' };
 import r33Params from './params/r33.params.json' with { type: 'json' };
 import dxiParams from './params/dxi.params.json' with { type: 'json' };
@@ -67,6 +68,7 @@ export const PARAM_FILES: Record<string, ParamFile> = {
   ssml: file('ssml', ssmlParams),
   short: file('short', shortParams),
   nm: file('nm', nmParams),
+  bay243: file('bay243', bay243Params),
   bay339: file('bay339', bay339Params),
   hrmz: file('hrmz', hrmzParams),
   kessel: file('kessel', kesselParams),

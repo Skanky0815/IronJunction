@@ -26,3 +26,20 @@ it('zeigt den Pwg im Katalog mit gemeinsamem Portrait, Einsatzdaten und Kosten',
   ])
     expect(detail.textContent).toContain(text);
 });
+it('führt Blatt 243.1 als bayerische Bauart in der Pwg-Familie', () => {
+  renderShell();
+  fireEvent.click(screen.getByRole('button', { name: 'Menü' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Fahrzeugkatalog' }));
+  const scope = within(screen.getByRole('dialog', { name: 'Fahrzeugkatalog' }));
+  fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Güter' }));
+  fireEvent.click(scope.getByRole('button', { name: /^Pwg/ }));
+  fireEvent.change(scope.getByRole('combobox', { name: 'Bauart' }), {
+    target: { value: 'bay243' },
+  });
+  const detail = scope.getByRole('article', { name: /Pwg Bay 06/ });
+  expect(detail.textContent).toContain('8,42 m');
+  expect(detail.textContent).toContain('Kaufpreis');
+  expect(
+    within(detail).getByRole('img', { name: /Seitenansicht: Pg/ }),
+  ).toBeTruthy();
+});

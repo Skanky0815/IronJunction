@@ -1,3 +1,4 @@
+import { BAY243 } from '../shared/bay243';
 import { FLAT_WAGON_VARIANTS } from '../shared/flat-wagon-variants';
 import { bayBaggage } from '../shared/bay-baggage';
 import { baggageStep, type BaggageRide } from '../shared/baggage-steps';
@@ -23,6 +24,7 @@ export type Ride =
 
 export function rideStyle(v: Vehicle, end: 1 | -1): Ride {
   if (v.kind === 'locomotive') return locoRide(v.model, end);
+  if (v.model === BAY243.model) return 'side';
   if (v.model === bayBaggage.model) return 'door-ladder';
   const kind = vehicleKind(v);
   const entry = baggageStep(kind ?? undefined, end);

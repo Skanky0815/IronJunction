@@ -1,3 +1,5 @@
+import { BAY243 } from '../shared/bay243';
+import { bogieTrackPose } from './cc-track-pose';
 import { isBeerWagon, beerTrackPose } from './beer-wagon-vehicle';
 import { isFischwagen, fischwagenTrackPose } from './fischwagen-vehicle';
 import { isA8, a8TrackPose } from './a8-model';
@@ -41,6 +43,8 @@ type Ground = Extract<ShunterSpot, { kind: 'ground' }>;
 const GROUND = BED_TOP - RAIL_LEVEL;
 
 function shunterMount(s: GameState, v: Vehicle, end: -1 | 1, pose: Pose) {
+  if (v.model === BAY243.model)
+    return bogieTrackPose(s, v, BAY243.axleBase / 2);
   if (isA8(v)) return a8TrackPose(s, v);
   if (isOt(v)) return otTrackPose(s, v);
   if (isBeerWagon(v)) return beerTrackPose(s, v);

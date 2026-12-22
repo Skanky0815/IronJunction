@@ -116,7 +116,7 @@ export function previewSpec(kind: string): PreviewSpec {
       states: [],
     };
   if (definition(kind).object?.type === 'pw' && !kind.includes('crate:'))
-    return pwPreviewSpec();
+    return pwPreviewSpec(kind);
   if (definition(kind).object?.type === 'ommk')
     return ommkPreviewSpec(definition(kind).object!.variant);
   return animatedPreviewSpec(kind);

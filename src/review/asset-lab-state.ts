@@ -31,7 +31,7 @@ import {
 import { expressSetup, expressDefaults, expressKey } from './asset-lab-express';
 import { postKey, pwPostDefaults } from './asset-lab-pwpost';
 import { ccSetup, ab4Setup, ccDefaults } from './asset-lab-cc';
-import { pwSetup, pwDefaults } from './asset-lab-pw';
+import { pwSetup, pwKey, pwDefaults } from './asset-lab-pw';
 import { seatedPeopleSetup } from './asset-lab-seated-people';
 import { stationPeopleSetup } from './asset-lab-station-people';
 import { personnelDefaults, personnelKey } from './asset-lab-personnel';
@@ -143,7 +143,7 @@ const BUILDING_KEY = ab4Setup()
   : ccSetup()
     ? 'ironjunction.assetLab.cc.v1'
     : pwSetup()
-      ? 'ironjunction.assetLab.pw.v1'
+      ? pwKey()
       : smlSetup()
         ? 'ironjunction.assetLab.' +
           new URLSearchParams(location.search).get('setup') +

@@ -97,6 +97,7 @@ function Title() {
     ? asset.id.slice(6, 12)
     : [
           'wagen:bay351',
+          'wagen:bay243',
           'wagen:bay349',
           'wagen:bay356',
           'wagen:bay358',

@@ -1,3 +1,5 @@
+import { BAY243 as B } from '../shared/bay243';
+import { createWorldBay243 } from './world-view-bay243';
 import { createWorldLocal } from './bay-local-drawing';
 import { createWorldS36 } from './world-view-s36';
 import { createWorldPtl } from './world-view-ptl';
@@ -86,6 +88,17 @@ type WheeledScene = (materials: MaterialPalette, wheels: WheelPhases) => Scene;
 type PlainScene = (materials: MaterialPalette) => Scene;
 
 export const WHEELED_SCENES = {
+  pw: (m, w) => {
+    const pw = createWorldPw(m),
+      pg = stateScene(createWorldBay243(m, w));
+    return {
+      place: (pool, v, selected, pose, s) =>
+        v.model === B.model
+          ? pg.place(pool, v, selected, pose, s)
+          : pw.place(pool, v, selected, pose),
+      update: pg.update,
+    };
+  },
   nm: (m, w) => stateScene(createWorldNm(m, w)),
   gml: (m, w) => stateScene(createWorldGml(m, w)),
   iic13: (m, w) => stateScene(createWorldIic13(m, w)),
@@ -131,7 +144,6 @@ export const PLAIN_SCENES = {
   t161: createWorldT161,
   t11: createWorldT11,
   t3: createWorldT3,
-  pw: createWorldPw,
 } satisfies Partial<Record<VehicleKind, PlainScene>>;
 
 function worldScenes(
@@ -145,7 +157,7 @@ function worldScenes(
   ]);
   const plain = Object.entries(PLAIN_SCENES).map(([kind, make]) => [
     kind,
-    (make as PlainScene)(kind === 'pw' ? materials : locomotive),
+    (make as PlainScene)(locomotive),
   ]);
   return Object.fromEntries([...wheeled, ...plain]) as Record<
     VehicleKind,

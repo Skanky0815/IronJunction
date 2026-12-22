@@ -1,3 +1,4 @@
+import { BAY243 as B } from '../shared/bay243';
 import type { Vehicle, Point } from '../shared/types';
 import { wagonClass } from '../simulation/wagon-classes';
 import { point, transform, project } from './modular/assembly';
@@ -6,11 +7,12 @@ import { PW } from './pw-spec';
 
 export const isPwVehicle = (v: Pick<Vehicle, 'model' | 'kind'>) =>
   (v.kind === 'coach' || v.kind === 'wagon') &&
-  ['pw', 'pwg'].includes(wagonClass(v.model)?.key ?? '');
-export function pwBounds(angle: number) {
-  const corners = [-PW.length / 2, PW.length / 2].flatMap((x) =>
+  ['pw', 'pwg', 'bay243'].includes(wagonClass(v.model)?.key ?? '');
+export function pwBounds(angle: number, bay = false) {
+  const length = bay ? B.length : PW.length;
+  const corners = [-length / 2, length / 2].flatMap((x) =>
     [-1.66, 1.66].flatMap((y) =>
-      [0, 4.14].map((z) =>
+      [0, bay ? 4.39 : 4.14].map((z) =>
         project(
           transform(
             point(x, wagonDepthY(y, WAGON_ART_DEPTH), z),
@@ -32,8 +34,9 @@ export function containsPw(
   pose: Point & { angle: number },
   p: Point,
   padding: number,
+  bay = false,
 ) {
-  const b = pwBounds(pose.angle);
+  const b = pwBounds(pose.angle, bay);
   return (
     p.x >= pose.x + b.left - padding &&
     p.x <= pose.x + b.right + padding &&
@@ -43,5 +46,6 @@ export function containsPw(
 }
 
 export function pwVehicleMark(v: Pick<Vehicle, 'model'>) {
+  if (v.model === B.model) return 'Pg';
   return wagonClass(v.model)?.key === 'pwg' ? 'Pwg' : 'Pw';
 }

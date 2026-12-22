@@ -1,3 +1,4 @@
+import { placedBay243 } from '../rendering/bay243';
 import { placedExpressBogie } from '../rendering/express-coach-bogie-study';
 import { placedExpressCoach } from '../rendering/express-coach-model';
 import type { ExpressModel } from '../rendering/express-coach-spec';
@@ -60,6 +61,7 @@ function anchorView(asset: LabAsset) {
 }
 
 function anchorParts(asset: LabAsset, angle: number) {
+  if (asset.kind.startsWith('bay243:')) return placedBay243(angle);
   if (asset.kind.startsWith('express:') && asset.kind.includes(':bogie'))
     return placedExpressBogie(
       asset.kind.split(':')[1] as ExpressModel,

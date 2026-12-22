@@ -17,7 +17,7 @@ function returnWagons(s: GameState, trip: TransferTrip, c: Consist) {
     const key = wagonClass(wagon.model)?.key ?? '';
     const order = s.orders.find((o) => o.vehicleId === id);
     return (
-      ['pwg', 'pw', 'pw3'].includes(key) ||
+      ['pwg', 'bay243', 'pw', 'pw3'].includes(key) ||
       (wagon.kind === 'wagon' &&
         wagon.load > 0 &&
         order?.from === trip.neighbourId)

@@ -1,6 +1,7 @@
 import { coachFamily } from './coach-families';
 
 const freightFamilies = [
+  { id: 'freight-pwg', title: 'Pwg', keys: ['pwg', 'bay243'] },
   {
     id: 'bolster-hh',
     title: 'HH · Drehschemelwagen',

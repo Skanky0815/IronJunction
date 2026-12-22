@@ -77,6 +77,7 @@ export type WagonDraft = Omit<WagonClass, 'maxSpeed' | 'suppliers'>;
 const SPEED_FACT = 'Höchstgeschwindigkeit';
 
 const bavarianFreight = new Set([
+  'bay243',
   'bay309',
   'bay309cab',
   'bay313',

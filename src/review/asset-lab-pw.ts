@@ -1,3 +1,9 @@
+import {
+  bay243Setup,
+  bay243Defaults,
+  bay243Catalogue,
+  drawBay243,
+} from './asset-lab-bay243';
 import { updatePwMotion } from '../rendering/pw-motion';
 import { pwPreviewMotion } from './asset-lab-pw-preview';
 import { coachLayer } from '../rendering/compartment-coach-paint';
@@ -14,10 +20,15 @@ import type { LabView } from './asset-lab-drawing';
 import { wagonClasses } from '../simulation/wagon-classes';
 import { wagonVehicle } from '../simulation/wagon-vehicles';
 
+export const pwKey = () =>
+  bay243Setup()
+    ? 'ironjunction.assetLab.bay243.v1'
+    : 'ironjunction.assetLab.pw.v1';
 export function pwSetup() {
   return (
-    typeof location !== 'undefined' &&
-    new URLSearchParams(location.search).get('setup') === 'pw'
+    (typeof location !== 'undefined' &&
+      new URLSearchParams(location.search).get('setup') === 'pw') ||
+    bay243Setup()
   );
 }
 function pwViews() {
@@ -32,6 +43,7 @@ function pwViews() {
 }
 export function pwCatalogue(): Record<string, Definition> {
   return {
+    ...bay243Catalogue(),
     ...crateCatalogue(),
     ...Object.fromEntries(
       Object.entries(pwViews()).map(([variant, label]) => [
@@ -56,6 +68,7 @@ export function pwCatalogue(): Record<string, Definition> {
   };
 }
 export function pwDefaults(): LabAsset[] {
+  if (bay243Setup()) return bay243Defaults();
   return [
     { id: 'P1', kind: 'pw:model', x: -8, y: -10, angle: Math.PI / 9 },
     { id: 'P2', kind: 'pw:model', x: 8, y: -10, angle: (Math.PI * 10) / 9 },
@@ -77,9 +90,15 @@ export function pwDefaults(): LabAsset[] {
 }
 export function pwZoom() {
   const host = document.querySelector('#viewport')!;
+  if (bay243Setup())
+    return Math.min(
+      (host.clientWidth - 24) / 24,
+      (host.clientHeight - 45) / 26,
+    );
   return Math.min((host.clientWidth - 60) / 34, (host.clientHeight - 70) / 44);
 }
 export function drawLabPw(view: LabView, asset: LabAsset, state: LabState) {
+  if (asset.kind.startsWith('bay243:')) return drawBay243(view, asset, state);
   if (restoreNature(view, asset)) {
     animatePw(view, asset, state);
     return;
@@ -97,6 +116,13 @@ export function drawLabPw(view: LabView, asset: LabAsset, state: LabState) {
 }
 export function describePw() {
   if (!pwSetup()) return;
+  if (bay243Setup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Bayern · Pg · Pwg Bay 06 · Blatt 243.1 · Serie 1906';
+    document.querySelector('footer')!.textContent =
+      '8,424 m über Puffer · 5,00 m Achsstand · PG1–2 Seiten · PG3–4 Schrägansichten · PG5–6 Stirnseiten · REF Stellwerk';
+    return;
+  }
   document.querySelector('.toolbar > span')!.textContent =
     'Pw · Gepäckwagen · 2 Achsen · Entwurf nach deinen Referenzen';
   document.querySelector('footer')!.textContent =
@@ -184,7 +210,7 @@ export function pwComparisonAssets(): LabAsset[] {
   ];
 }
 export function pwComparisons(assets: LabAsset[]) {
-  if (!pwSetup()) return assets;
+  if (!pwSetup() || bay243Setup()) return assets;
   const missing = pwComparisonAssets().filter(
     (a) => !assets.some((b) => b.id === a.id),
   );

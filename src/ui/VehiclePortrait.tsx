@@ -126,7 +126,9 @@ const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
   g3: () => <G3Portrait />,
   post: (v) => <PwPostPortrait post number={v.number} load={v.load} />,
   pwpost: (v) => <PwPostPortrait load={v.load} />,
-  pw: (v) => <PwPortrait load={v.load} mark={pwVehicleMark(v)} />,
+  pw: (v) => (
+    <PwPortrait number={v.number} load={v.load} mark={pwVehicleMark(v)} />
+  ),
   hrmz: (v) => (
     <HrmzPortrait
       bayNumber={

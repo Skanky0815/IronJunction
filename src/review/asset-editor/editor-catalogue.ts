@@ -1,3 +1,4 @@
+import { bay243Editor } from './editor-bay243';
 import { bay339Editor } from './editor-bay339';
 import { bay349Editor } from './editor-bay349';
 import { bayBrakeCabEditor } from './editor-bay356';
@@ -109,6 +110,7 @@ export function editorCatalogue(): EditorAsset[] {
     pwpostEditorAsset(),
 
     ...wagons,
+    bay243Editor(),
 
     ...locoEditorAssets(),
     itvEditorAsset(),

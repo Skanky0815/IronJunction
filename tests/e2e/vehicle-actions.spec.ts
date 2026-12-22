@@ -10,6 +10,8 @@ for (const [level, shunter] of [
   ['e2e-nm-rangierer', /^treppe:nm-1:/],
   ['e2e-sax-itv-rangierer', /^itv:itv-1:1$/],
   ['e2e-sax-itv-rangierer-hinten', /^itv:itv-1:-1$/],
+  ['e2e-bay243-rangierer', /^bay243:pwg-1:1$/],
+  ['e2e-bay243-tritt', /^bay243:pwg-1:-1$/],
   ['e2e-bay339-rangierer', /^bay339:holz:-1$/],
   ['e2e-bay339-tritt', /^bay339:leer:1$/],
   ['e2e-bay309-rangierer', /^bay309:bay309cab-0:1$/],
@@ -100,6 +102,7 @@ test('e2e-ptl-rauchkammer: the PtL shows smokebox cleaning in progress', async (
 for (const [url, asset, states, view] of [
   ['/asset-lab.html?setup=abteilwagen', 'C02', ['doorOpen', 'rolling'], false],
   ['/asset-lab.html?setup=express', 'C01', ['doorOpen', 'on'], true],
+  ['/asset-lab.html?setup=bay243', 'PG1', ['rolling', 'reverseRolling'], false],
   ['/asset-lab.html?setup=bay339', 'P2', ['routeA', 'routeB'], false],
 ] as const)
   test(`${url}: lab animations redraw the model`, async ({ page }) => {

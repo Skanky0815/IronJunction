@@ -128,9 +128,9 @@ function FormationPosition() {
     <p>
       Unter <b>Übergabe vorbereiten</b> im Lokinspektor prüfst du den
       tatsächlichen Lokverband. Bei Güterwagen gehört der{' '}
-      <b>Pwg unmittelbar hinter die Lok beziehungsweise den Tender</b>.
-      Beispiel: Lok → Pwg → Güterwagen. Lok → Güterwagen → Pwg ist falsch. Eine
-      Lok allein benötigt keinen Pwg und keine Wagenbremser.
+      <b>Pwg unmittelbar hinter die Lok beziehungsweise den Tender</b>. Auch der
+      bayerische Pg (Pwg Bay 06) erfüllt diese Aufgabe. Lok → Güterwagen → Pwg
+      ist falsch. Eine Lok allein benötigt keinen Pwg und keine Wagenbremser.
     </p>
   );
 }

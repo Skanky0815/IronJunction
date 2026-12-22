@@ -1,3 +1,4 @@
+import { bay243Number } from '../shared/bay243';
 import { bay339Number, isBay339 } from '../shared/bay339';
 import { localCars } from '../shared/bay-local-spec';
 import { bayCars } from '../shared/bay-coach-step';
@@ -71,7 +72,7 @@ export function offers(): Offer[] {
           finishedWagon(c) &&
           ((c.group === 'Güter' &&
             ((c.goods?.length && !['pfw', 'kr', 'kessel'].includes(c.key)) ||
-              c.key === 'pwg')) ||
+              ['pwg', 'bay243'].includes(c.key))) ||
             PERSON_OFFERS.includes(c.key)),
       )
       .map((c) =>
@@ -109,9 +110,12 @@ function wagon(c: WagonClass, p: Purchase): Vehicle {
   const v = wagonVehicle(c, {
     administration: p.administration,
     id: p.id,
-    number: isBay339(c.model)
-      ? bay339Number(p.serial, c.cab === 'always')
-      : `${c.mark} ${43100 + p.serial}`,
+    number:
+      c.key === 'bay243'
+        ? bay243Number(p.serial)
+        : isBay339(c.model)
+          ? bay339Number(p.serial, c.cab === 'always')
+          : `${c.mark} ${43100 + p.serial}`,
     owner: OWN_FLEET,
   });
   return { ...v, kind: loadKind(c) };
