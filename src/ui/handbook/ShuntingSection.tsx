@@ -47,8 +47,8 @@ function CabDriving() {
       <p>
         <b>Selbst fahren.</b> Wähle bei einer eigenen, stehenden Lok in
         Rangierfahrt „Lok übernehmen“, wenn die Schaltfläche verfügbar ist.
-        Halte W für Schornstein voraus oder S für Rückwärtsfahrt. Bei T 3 und T
-        11 reicht die Steuerung von −75 bis +75. Bei 0 ist die Steuerung
+        Halte W für Schornstein voraus oder S für Rückwärtsfahrt. Bei T 3, T 11
+        und T 16.1 reicht die Steuerung von −75 bis +75. Bei 0 ist die Steuerung
         neutral. Je weiter du sie auslegst, desto stärker zieht die Lok.
       </p>
       <p>
@@ -69,20 +69,38 @@ function CabDriving() {
     </>
   );
 }
+function CabRadioGuide() {
+  return (
+    <p>
+      Mit F öffnest du den Funk am Fahrpult. Wähle im Stand ein Ziel per Klick
+      oder Ziffer, mit 0 blätterst du weiter. Esc schließt den Funk. Bei
+      mehreren Wegen kannst du ein Ausziehgleis wählen. Das automatische
+      Stellwerk meldet sich, sobald der Weg frei ist. Im manuellen Betrieb
+      stellst du den Weg und fragst „Wie sieht’s aus?“. Fahre selbst an. Der
+      Rangierer funkt 10, 5 und 2 Meter vor jedem Ziel und ruft dort „Stopp!“.
+      Das gilt auch für Ziele auf der Karte. Halte am Zwischenziel, bis der
+      letzte Wagen die Weiche geräumt hat. Melde mit F „Bin frei“ und lege für
+      die nächste Fahrt die Steuerung um. Im Stand kannst du den Wunsch ändern
+      oder zurücknehmen.
+    </p>
+  );
+}
 function CabGuide() {
   return (
     <>
       <CabDriving />
+      <CabRadioGuide />
       <p>
-        Bei der T 3 sitzt der Regler mittig, bei der T 11 links. Rechts findest
-        du das Handrad und die Bremsventile für Zug und Lok. Halte die linke
-        Maustaste und drehe das Handrad im Uhrzeigersinn für mehr
-        Vorwärtsauslage oder ziehe die Nabe nach oben. Zum Öffnen ziehst du den
-        Regler nach links, zum Schließen nach rechts. Ziehe den jeweiligen
-        Bremsgriff nach links zum Anlegen, nach rechts zum Lösen. Links liest du
-        den Kesseldruck ab, rechts den Bremszylinderdruck. Bei der T 3 steht das
-        Tempo darunter. Bei der T 11 zeigen die beiden mittleren Instrumente das
-        Tempo und den Druck der Hauptluftleitung.{' '}
+        Der Regler sitzt bei der T 11 links, sonst mittig. Rechts findest du das
+        Handrad und die Bremsventile für Zug und Lok. Halte die linke Maustaste
+        und drehe das Handrad im Uhrzeigersinn für mehr Vorwärtsauslage oder
+        ziehe die Nabe nach oben. Zum Öffnen ziehst du den Regler nach links,
+        zum Schließen nach rechts. Ziehe den jeweiligen Bremsgriff nach links
+        zum Anlegen, nach rechts zum Lösen. Bei der T 16.1 zeigen die großen
+        Instrumente Kesseldruck und Tempo, die kleinen links den Leitungsdruck
+        und rechts den Bremsdruck. Bei T 3 und T 11 liest du außen Kessel- und
+        Bremsdruck ab, das Tempo bei der T 3 darunter und bei der T 11 neben dem
+        Leitungsdruck in der Mitte.
       </p>
       <p>
         „Feuerbüchse“ zeigt die Feuertür von links unten. „Geradeaus“ bringt

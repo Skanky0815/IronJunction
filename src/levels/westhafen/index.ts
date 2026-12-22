@@ -346,7 +346,7 @@ export const westhafen: LevelData = {
     service: treatment,
     table: harbourTable,
   },
-  shunting: { extra: ['g1', 'g2', 'g3', 'g4', 'g5', 'g6'], pullOut: [] },
+  shunting: { extra: ['g1', 'g2', 'g3', 'g4', 'g5', 'g6'], pullOut: ['Sh-ha'] },
   interlocking: {
     numbering: { Wo: 'listed' },
     handLimits: { hz2: 1, bwz: 1, rw: 1 },

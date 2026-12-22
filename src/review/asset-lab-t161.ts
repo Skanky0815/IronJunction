@@ -1,3 +1,6 @@
+import { createT161Cutaway } from '../rendering/t161-cab-drawing';
+import { cabPreview, cabPreviewSpec } from './asset-lab-cab';
+import { t161Profile } from '../shared/cab-profile';
 import { coachLayer } from '../rendering/compartment-coach-paint';
 import { point, transform } from '../rendering/modular/assembly';
 import {
@@ -48,6 +51,7 @@ export function t161Catalogue(): Record<string, Definition> {
     chassis: 'Fahrwerk',
     front: 'Front',
     rear: 'Heck',
+    cab: 'Führerstand · Armaturen',
   };
   return Object.fromEntries(
     Object.entries(variants).map(([variant, label]) => [
@@ -104,10 +108,12 @@ function t161ExteriorDefaults(): LabAsset[] {
     { id: 'B01', kind: 't161-model:model', x: -8, y: 1, angle: Math.PI + 0.39 },
     { id: 'B02', kind: 't161-model:side', x: 8, y: 1, angle: Math.PI },
     { id: 'C01', kind: 't161-model:chassis', x: -8, y: 10, angle: 0 },
+    { id: 'K16', kind: 't161-model:cab', x: 1.6, y: 10, angle: -Math.PI / 2 },
     { id: 'S01', kind: 'interlocking', x: 8, y: 10, angle: 0 },
   ];
 }
 export function t161PreviewSpec(variant: string): PreviewSpec {
+  if (variant === 'cab') return cabPreviewSpec(t161Profile);
   return {
     kind: 'vehicle',
     title:
@@ -173,7 +179,29 @@ export function labT161View(asset: LabAsset) {
       : asset,
   );
 }
+function drawCab(view: LabView, asset: LabAsset, state: LabState) {
+  if (!restoreNature(view, asset)) {
+    const root = new Container(),
+      cab = createT161Cutaway(view.coalMaterials);
+    cab.position.set(
+      2.83 * Math.cos(asset.angle),
+      2.83 * Math.sin(asset.angle),
+    );
+    root.addChild(cab);
+    root.position.set(asset.x, asset.y);
+    root.boundsArea = root.getLocalBounds().rectangle.clone();
+    root.label = 'vehicle:' + asset.kind + ':draft';
+    view.cars.addChild(root);
+    view.hits.set(asset.id, root);
+    retainNature(view, asset, root);
+  }
+  const cab = view.hits.get(asset.id)!.children[0] as ReturnType<
+    typeof createT161Cutaway
+  >;
+  cab.updateCab(asset.angle, cabPreview(t161Profile, asset, state));
+}
 export function drawLabT161(view: LabView, asset: LabAsset, state: LabState) {
+  if (asset.kind === 't161-model:cab') return drawCab(view, asset, state);
   const { angle, side } = labT161View(asset),
     object = new Container({ label: 'vehicle:' + asset.kind + ':draft' });
   if (restoreNature(view, asset)) {
@@ -221,7 +249,7 @@ export function describeT161() {
       ? 'F01 · Führerstand mit Lokführer und Heizer · Dach und rechte Seitenwand ausgeblendet'
       : t161RearSetup()
         ? 'H01 Rückwand · H02 Schrägansicht · H03 Seitenansicht'
-        : 'A01/B01 Kartenansichten · A02/B02 Seitenporträts · C01 Fahrwerk · S01 Stellwerk';
+        : 'A01/B01 Kartenansichten · A02/B02 Seitenporträts · C01 Fahrwerk · K16 Führerstand · S01 Stellwerk';
 }
 
 function labCouplings(view: LabView, angle: number, side: boolean) {
@@ -248,7 +276,7 @@ export function t161StorageKey() {
     (t161HatchSetup() ? 'ironjunction.assetLab.t161.klappen.v1' : null) ??
     (t161CabSetup() ? 'ironjunction.assetLab.t161.stand.v1' : null) ??
     (t161RearSetup() ? 'ironjunction.assetLab.t161.heck.v1' : null) ??
-    (t161Setup() ? 'ironjunction.assetLab.t161.v1' : null) ??
+    (t161Setup() ? 'ironjunction.assetLab.t161.v2' : null) ??
     null
   );
 }

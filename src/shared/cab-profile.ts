@@ -41,7 +41,20 @@ export const t11Profile = {
   brakeBar: 3.8,
   gauges: { boilerBar: 16, brakeBar: 6, speedKmh: 100 },
 } as const satisfies CabProfile;
-const profiles = [t3Profile, t11Profile] as const;
+export const t161Profile = {
+  id: 't161',
+  model: 'Preußische T 16.1',
+  label: 'T 16.1',
+  cutoff: 75,
+  boilerBar: 12,
+  pressureDropBar: 2,
+  responseSeconds: 15,
+  drainLoss: 0.15,
+  drainDemand: 0.45,
+  brakeBar: 3.8,
+  gauges: { boilerBar: 16, brakeBar: 6, speedKmh: 60 },
+} as const satisfies CabProfile;
+const profiles = [t3Profile, t11Profile, t161Profile] as const;
 export type CabId = (typeof profiles)[number]['id'];
 export type RegisteredCab = CabProfile & { id: CabId };
 

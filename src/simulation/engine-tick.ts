@@ -1,7 +1,9 @@
+import { arriveCab, tickCabRadio } from './cab-radio';
 import { workshopPlaces } from './level-depot';
 import { tickProgram } from './service-program';
 import { tickTable } from './turntable';
 import { dispatchLocalLoads } from './local-delivery';
+import { reportApproach } from './cab-distance';
 import { extendRolling } from './cab-rolling';
 import { cabAcceleration, parkCab, tickBoiler } from './cab';
 import { reportService } from './service-radio';
@@ -99,7 +101,9 @@ function failSafeStop(s: GameState, c: Consist) {
   c.status = 'Sicherungshalt';
   holdReservation(s, c);
   if (c.cab) {
+    delete c.cab.request;
     delete c.cab.rolling;
+    delete c.cab.mapTarget;
     c.cab.throttle = 0;
     c.cab.brake = 100;
   }
@@ -140,7 +144,7 @@ function arrive(s: GameState, c: Consist, authority: RouteReservation) {
     };
   c.status = arrivalStatus(c, s.network);
   reportArrival(s, c, continuous);
-  if (c.cab) parkCab(s, c);
+  if (c.cab) arriveCab(s, c);
   if (continuous && c.stopReason !== 'signal' && !atSetRouteEnd(s, c))
     finishCraneJourney(s, c);
 }
@@ -160,6 +164,7 @@ function motionAllowed(s: GameState, c: Consist, motion: Motion) {
   return !invalid && reserved && motion.distance <= free + 1e-6;
 }
 function applyMotion(s: GameState, c: Consist, motion: Motion, dt: number) {
+  if (c.cab) reportApproach(s, c, motion.distance);
   c.head += motion.distance;
   const authority = s.reservations.find((r) => r.consistId === c.id)!;
   pruneReservation(s, c, authority);
@@ -193,6 +198,7 @@ function advanceConsist(s: GameState, c: Consist, dt: number) {
   applyMotion(s, c, motion, dt);
   if (
     c.cab &&
+    !c.cab.request &&
     c.speed === 0 &&
     c.target !== null &&
     !c.cab.throttle &&
@@ -218,6 +224,7 @@ function advanceFleet(s: GameState, dt: number) {
   for (const c of s.consists) {
     const full =
       c.service?.kind === 'repair' && workshopInUse(s) === workshopPlaces(s);
+    if (c.cab) tickCabRadio(s, c);
     tickBoiler(s, c, dt);
     advanceConsist(s, c, dt);
     if (full && !c.service) released = c;

@@ -1,3 +1,4 @@
+import { cabRadio, validRequest, review } from './cab-radio';
 import { activeProfile, cabProfile } from '../shared/cab-profile';
 import { validSteam } from './cab-motion';
 export { cabAcceleration, tickBoiler } from './cab-motion';
@@ -9,7 +10,8 @@ import { cargoBusy } from './cargo';
 import { locomotiveConsist, shuntingOrder } from './shunting-plan';
 import { reverseDirection, stopConsist } from './engine-consist-commands';
 import { moveConsist } from './engine-move';
-import { cancelReservation } from './signalling';
+import { parkCab } from './cab-stop';
+export { parkCab } from './cab-stop';
 import { beginRolling } from './cab-rolling';
 import type { CommandOf } from './engine-command-types';
 
@@ -69,21 +71,14 @@ function take(s: GameState, c: Consist, id: string) {
   };
   parkCab(s, c);
 }
-export function parkCab(s: GameState, c: Consist) {
-  delete c.cab!.rolling;
-  c.target = null;
-  c.acceleration = 0;
-  delete c.signalWait;
-  delete c.plan;
-  cancelReservation(s, c);
-  c.cab!.throttle = 0;
-  if (!c.cab!.locoBrake && !c.cab!.brake) c.cab!.brake = 100;
-  c.status = 'Angehalten';
-}
 export function guardCab(c: Consist | undefined, cmd: Command) {
   if (!c?.cab) return;
+  if (c.cab.request && (cmd.type === 'couple' || cmd.type === 'split'))
+    throw Error('Fahrwunsch zuerst zurücknehmen.');
   if (cmd.type === 'stop') {
+    delete c.cab.request;
     delete c.cab.rolling;
+    delete c.cab.mapTarget;
     c.cab.throttle = 0;
     c.cab.brake = 100;
     return;
@@ -109,6 +104,8 @@ function route(
     { type: 'move', consistId: c.id, edgeId, distance },
     { automatic: false, prepared: false },
   );
+  delete c.cab!.request;
+  c.cab!.mapTarget = true;
   c.status = 'Ziel gewählt';
 }
 function stand(s: GameState, c: Consist, a: CabAction) {
@@ -137,10 +134,12 @@ function setDirection(s: GameState, c: Consist, value: number) {
   if (reverse && c.speed) return;
   if (!value || reverse) {
     cab.throttle = 0;
-    if (!c.speed && c.target !== null) parkCab(s, c);
+    if (!c.speed && c.target !== null && (reverse || !cab.request))
+      parkCab(s, c);
   }
   if (reverse) reverseDirection(s, c);
   cab.direction = value;
+  if (reverse && cab.request?.phase === 'waiting') review(s, c);
 }
 function stepLever(
   s: GameState,
@@ -177,7 +176,10 @@ function operate(s: GameState, c: Consist, a: CabAction) {
   if (a.kind === 'throttle' && validPercent(a.value)) {
     if (a.value && (cab.brake || cab.locoBrake || !cab.direction))
       throw Error('Richtung wählen und beide Bremsen lösen.');
-    if (a.value && c.target === null) beginRolling(s, c);
+    if (a.value && c.target === null) {
+      beginRolling(s, c);
+      delete cab.request;
+    }
     cab.throttle = a.value;
     return;
   }
@@ -194,7 +196,23 @@ export function controlCab(s: GameState, cmd: CommandOf<'cab'>) {
       !eligible(s, c, id))
   )
     throw Error('Lok nicht übernommen.');
+  if (['request', 'ask', 'withdraw', 'reportFree'].includes(action.kind))
+    return cabRadio(s, c, action);
   operate(s, c, action);
+}
+function validRolling(c: Consist) {
+  const rolling = c.cab?.rolling;
+  if (c.cab?.mapTarget !== undefined)
+    return (
+      c.cab.mapTarget === true &&
+      rolling === undefined &&
+      !c.cab.request &&
+      c.target !== null
+    );
+  return (
+    rolling === undefined ||
+    (rolling === true && c.target !== null && c.stopReason === 'destination')
+  );
 }
 export function restoreCab(s: GameState) {
   const active = s.consists.filter((c) => c.cab !== undefined);
@@ -204,6 +222,7 @@ export function restoreCab(s: GameState) {
   if (
     active.length !== 1 ||
     !cab ||
+    !validRequest(s, c) ||
     !eligible(s, c, cab.locomotiveId) ||
     !Number.isInteger(cab.direction) ||
     Math.abs(cab.direction) > activeProfile(s, cab).cutoff ||
@@ -214,10 +233,7 @@ export function restoreCab(s: GameState) {
     (cab.direction &&
       Math.sign(cab.direction) !== s.vehicles[cab.locomotiveId].facing) ||
     (cab.throttle && !cab.direction) ||
-    (cab.rolling !== undefined &&
-      (cab.rolling !== true ||
-        c.target === null ||
-        c.stopReason !== 'destination')) ||
+    !validRolling(c) ||
     c.journey ||
     c.reverseGoal ||
     shuntingOrder(s, cab.locomotiveId)?.status === 'running'

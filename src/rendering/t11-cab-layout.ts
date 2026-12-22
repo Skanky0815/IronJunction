@@ -1,6 +1,6 @@
-import { regulatorAngle, drainAngle, lever } from './cab-levers';
+import { controlsFor } from './tank-cab-layout';
 export { regulatorAngle, drainAngle } from './cab-levers';
-import type { CabLayout, Project } from './cab-layout';
+import type { CabLayout } from './cab-layout';
 import { T11 } from './t11-spec';
 import { t11Profile } from '../shared/cab-profile';
 import { point as p } from './modular/assembly';
@@ -27,20 +27,19 @@ export const brakePath = [
   p(-0.148, 0, 0.043),
   p(-0.306, 0, 0.043),
 ];
-function steering(project: Project, value: number) {
-  const { x, y, z, r } = wheel,
-    a = wheelAngle(value),
-    hub = project(x, y, z),
-    edge = project(x, y + r, z);
-  const handle = (d: number) =>
-    project(x - d, y + r * Math.cos(a), z + r * Math.sin(a));
-  return {
-    hub,
-    radius: Math.hypot(edge.x - hub.x, edge.y - hub.y),
-    handle: [handle(0), handle(0.143)] as const,
-    travel,
-  };
-}
+export const t11Controls = {
+  wheel,
+  travel,
+  wheelAngle,
+  valveAngle,
+  regulator,
+  drains,
+  trainValve,
+  locoValve,
+  brakePath,
+  regulatorPath,
+  drainPath,
+};
 export const t11Layout: CabLayout = {
   center: 0,
   eyes: {
@@ -81,27 +80,5 @@ export const t11Layout: CabLayout = {
       pitch: -0.017,
     },
   },
-  controls(project, v) {
-    return {
-      wheel: steering(project, v.direction),
-      targets: [
-        lever(
-          project,
-          'throttle',
-          regulator,
-          regulatorPath,
-          regulatorAngle(v.throttle),
-        ),
-        lever(project, 'brake', trainValve, brakePath, valveAngle(v.brake)),
-        lever(
-          project,
-          'locoBrake',
-          locoValve,
-          brakePath,
-          valveAngle(v.locoBrake),
-        ),
-        lever(project, 'drains', drains, drainPath, drainAngle(v.drainsOpen)),
-      ],
-    };
-  },
+  controls: controlsFor(t11Controls),
 };

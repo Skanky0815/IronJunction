@@ -10,6 +10,7 @@ import type { MapPick } from '../../rendering/world-view-types';
 import { WorldView } from '../../rendering/WorldView';
 import type { AppCtx } from './derive';
 import { FpsCounter } from './FpsCounter';
+import { RadioToasts } from '../radio/RadioToasts';
 import { MapOverlays } from './MapOverlays';
 import { routeAction, routeCommands } from '../shunting/route-pick';
 import { promotionCapture } from '../../review/promotion-mode';
@@ -133,6 +134,7 @@ export function MapArea({ ctx }: { ctx: AppCtx }) {
       )}
       {controls && <CabPanel {...controls} />}
       {!capture && ctx.ui.view.showFps && <FpsCounter />}
+      {!capture && <RadioToasts ctx={ctx} inCab={look !== null} />}
       {!capture && look === null && <MapOverlays ctx={ctx} />}
     </section>
   );

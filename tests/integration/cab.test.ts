@@ -37,6 +37,16 @@ function start(s: GameState, distance = 100) {
     { kind: 'throttle', value: 100 },
   );
 }
+it('calls the remaining distances once each up to the chosen stop', () => {
+  const s = testgleisState();
+  start(s, 90);
+  run(s, 25);
+  expect(
+    s.events
+      .filter((e) => e.radio?.line?.id === 'shunt-distance')
+      .map((e) => e.message),
+  ).toEqual(['Noch 10 Meter!', 'Noch 5 Meter!', 'Noch 2!', 'Stopp!']);
+});
 it('coasts, rejects a moving reversal and handoff, and needs fresh input after reset', () => {
   const s = testgleisState(),
     c = s.consists[0];
@@ -263,6 +273,9 @@ it('continues beyond the shunting limit to the buffer stop', () => {
     c = s.consists[0];
   freeDrive(s, -1);
   run(s, 25);
+  expect(s.events.some((e) => e.radio?.line?.id === 'shunt-distance')).toBe(
+    false,
+  );
   expect(c.speed).toBe(0);
   expect(locate(s.network, c.path, c.head).distance).toBeCloseTo(
     bufferStopSetback(),

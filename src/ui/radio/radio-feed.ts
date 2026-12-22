@@ -31,12 +31,18 @@ export function mergeToast(
   bundle: boolean,
   now: number,
 ) {
-  const same = bundle
-    ? list.find((t) => t.event.radio?.from === event.radio?.from)
-    : undefined;
+  const distance = event.radio?.line?.id === 'shunt-distance';
+  const same =
+    bundle || distance
+      ? list.find(
+          (t) =>
+            t.event.radio?.from === event.radio?.from &&
+            (t.event.radio?.line?.id === 'shunt-distance') === distance,
+        )
+      : undefined;
   const toast = {
     event,
-    count: (same?.count ?? 0) + 1,
+    count: distance ? 1 : (same?.count ?? 0) + 1,
     until: now + TOAST_MS,
     ids: [event.id, ...(same?.ids ?? [])],
   };

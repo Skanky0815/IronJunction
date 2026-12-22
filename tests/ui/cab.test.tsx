@@ -155,3 +155,33 @@ it('keeps lever positions on keyup and cancels held keys on blur', () => {
     vi.useRealTimers();
   }
 });
+
+it('opens and closes cab radio in place and sends the selected wagon by number', () => {
+  const { commands, latest } = renderWithGame(
+    (ctx) => <View ctx={ctx} />,
+    testgleisState(),
+  );
+  const click = (name: string) =>
+    fireEvent.click(screen.getByRole('button', { name }));
+  const key = (value: string) => fireEvent.keyDown(window, { key: value });
+  click('Lok übernehmen');
+  key('f');
+  const menu = () =>
+    screen.queryByRole('region', { name: 'Funk an Stellwerk' });
+  expect(menu()).toBeTruthy();
+  key('Escape');
+  expect(menu()).toBeNull();
+  click('Führerstand');
+  click('Funk · F');
+  expect(
+    within(menu()!).getByRole('button', { name: /An den Wagen/ }),
+  ).toBeTruthy();
+  key('1');
+  expect(commands.at(-1)).toMatchObject({
+    type: 'cab',
+    action: { kind: 'request', id: 'wagon/wagen' },
+  });
+  expect(menu()).toBeNull();
+  expect(latest.state.consists[0].speed).toBe(0);
+  expect(screen.getByRole('button', { name: 'Außenansicht' })).toBeTruthy();
+});

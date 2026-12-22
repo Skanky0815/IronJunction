@@ -14,7 +14,6 @@ import {
   X,
 } from 'lucide-react';
 import type { AppCtx } from './derive';
-import { RadioToasts } from '../radio/RadioToasts';
 import { PauseHint } from './PauseHint';
 
 function MapLegend() {
@@ -165,7 +164,6 @@ function MapInstruction({ ctx }: { ctx: AppCtx }) {
 export function MapOverlays({ ctx }: { ctx: AppCtx }) {
   return (
     <>
-      <RadioToasts ctx={ctx} />
       <PauseHint ctx={ctx} />
       <MapLegend />
       <ZoomControls ctx={ctx} />

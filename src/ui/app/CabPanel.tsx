@@ -1,3 +1,4 @@
+import { CabRadio, CabReply } from './CabRadio';
 import type { CabLook } from '../../rendering/world-view-types';
 import { couplerPoints } from '../../simulation/couplers';
 import { useCabKeys } from './cab-keys';
@@ -280,6 +281,10 @@ function WorkStatus({ ctx, c }: Props) {
 function RouteControl(props: Props & { send: Send }) {
   const { c, send } = props;
   if (c.uncoupling) return <WorkStatus {...props} />;
+  if (c.cab!.request)
+    return c.target === null ? null : (
+      <span>{(c.target - c.head).toFixed(1).replace('.', ',')} m</span>
+    );
   if (c.cab!.rolling && c.speed > 0) return <span>Ohne Ziel</span>;
   const remaining =
     c.target === null ? null : (c.target - c.head).toFixed(1).replace('.', ',');
@@ -354,20 +359,33 @@ export function CabPanel(props: Props) {
       className="cab-panel"
       aria-label={'Fahrpult ' + props.profile.label}
     >
-      <div className="cab-tools">
-        <b>{props.profile.label}</b>
-        <CabCamera {...props} />
-        <Drains open={c.cab!.drainsOpen} send={send} />
-        <Couple {...props} />
-        <RouteControl {...props} send={send} />
-        {props.look && (
-          <button aria-expanded={expanded} onClick={() => expand(!expanded)}>
-            Fahrpult
-          </button>
-        )}
-        <GiveBack {...props} send={send} />
-      </div>
+      <CabReply c={c} />
+      <Tools props={props} send={send} expanded={expanded} expand={expand} />
       <PanelControls props={props} send={send} expanded={expanded} />
     </section>
+  );
+}
+function Tools({
+  props,
+  send,
+  expanded,
+  expand,
+}: PanelOptions & { expand: (value: boolean) => void }) {
+  const { c, ctx } = props;
+  return (
+    <div className="cab-tools">
+      <b>{props.profile.label}</b>
+      <CabCamera {...props} />
+      <Drains open={c.cab!.drainsOpen} send={send} />
+      <CabRadio ctx={ctx} c={c} send={send} />
+      {!c.cab!.request && <Couple {...props} />}
+      <RouteControl {...props} send={send} />
+      {props.look && (
+        <button aria-expanded={expanded} onClick={() => expand(!expanded)}>
+          Fahrpult
+        </button>
+      )}
+      <GiveBack {...props} send={send} />
+    </div>
   );
 }

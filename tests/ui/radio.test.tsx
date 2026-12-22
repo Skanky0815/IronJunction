@@ -1,3 +1,5 @@
+import { testgleisState } from '../../src/test-levels/levels/e2e-testgleis';
+import type { CabAction } from '../../src/shared/protocol';
 import { atOutdoorStand } from '../../src/test-levels/levels/e2e-bw-wartung';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { act, fireEvent, screen, within } from '@testing-library/react';
@@ -32,6 +34,22 @@ function haltAtSpW(game: ReturnType<typeof renderRadio>) {
 }
 
 describe('Funk', () => {
+  it('zeigt im Führerstand am Ziel nur den letzten Ruf des Rangierers', () => {
+    const s = testgleisState();
+    s.paused = false;
+    const game = renderWithGame((ctx) => <RadioToasts ctx={ctx} inCab />, s);
+    const send = (action: CabAction) =>
+      game.send({ type: 'cab', locomotiveId: 'lok-01', action });
+    send({ kind: 'take' });
+    send({ kind: 'direction', value: 75 });
+    send({ kind: 'route', edgeId: 'zufahrt', distance: 90 });
+    send({ kind: 'brake', value: 0 });
+    send({ kind: 'throttle', value: 100 });
+    game.run(25);
+    expect(screen.getByRole('status').textContent).toContain('Stopp!');
+    expect(screen.queryByText(/Noch /)).toBeNull();
+  });
+
   it('meldet das Entschlacken erst nach Abschluss mit Sprung zur Lok', () => {
     const s = atOutdoorStand('pit');
     s.paused = false;

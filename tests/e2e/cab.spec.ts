@@ -1,3 +1,4 @@
+import { t161Layout } from '../../src/rendering/t161-cab-layout';
 import { t11Layout } from '../../src/rendering/t11-cab-layout';
 import { t3Layout } from '../../src/rendering/t3-cab-layout';
 import { cabPosition, cabProjector } from '../../src/rendering/cab-projection';
@@ -193,4 +194,64 @@ test('T 11 takes its own camera and projects the cylinder drain lever beside the
   await click('Rückwand');
   await page.mouse.move(rect.x + p.x, rect.y + p.y);
   await expect(pan).not.toHaveAttribute('data-control', 'drains');
+});
+
+for (const level of ['e2e-rangierfunk', 'e2e-hafenfunk']) {
+  test(
+    'radio stays in view across cab cameras · ' + level,
+    async ({ page }) => {
+      await openTestLevel(page, level, false);
+      await page.keyboard.press('n');
+      const button = (name: string) =>
+        page.getByRole('button', { name, exact: true });
+      await button('Lok übernehmen').click();
+      const radio = page.getByRole('region', { name: 'Funk an Stellwerk' });
+      await page.keyboard.press('f');
+      await expect(radio).toBeInViewport({ ratio: 1 });
+      await button('Führerstand').click();
+      await expect(radio).toBeInViewport({ ratio: 1 });
+      await page.keyboard.press('Escape');
+      await expect(radio).toBeHidden();
+      await expect(button('Außenansicht')).toBeVisible();
+    },
+  );
+}
+
+test('operates the T 16.1 in Westhafen through the 3D controls', async ({
+  page,
+}) => {
+  await openTestLevel(page, 'e2e-hafenfunk', false);
+  await page.keyboard.press('n');
+  const click = (name: string) =>
+    page.getByRole('button', { name, exact: true }).click();
+  await click('Lok übernehmen');
+  await click('Führerstand');
+  const panel = page.getByRole('region', { name: 'Fahrpult T 16.1' });
+  const view = page.locator('.cab-pan'),
+    rect = (await view.boundingBox())!;
+  const project = cabProjector(t161Layout, cabPosition(t161Layout, 0), rect);
+  const { targets, wheel } = t161Layout.controls(project, {
+    locomotiveId: 'hafen-t16',
+    brake: 100,
+    locoBrake: 0,
+    boilerBar: 12,
+    direction: 0,
+    throttle: 0,
+    drainsOpen: false,
+  });
+  for (const { kind, path } of targets) {
+    const { x, y } = path.at(-1)!;
+    await page.mouse.move(rect.x + x, rect.y + y);
+    await expect(view).toHaveAttribute('data-control', kind);
+    if (kind === 'drains') await page.mouse.click(rect.x + x, rect.y + y);
+  }
+  await expect(panel).toContainText('Zylinderhähne offen');
+  const x = rect.x + wheel!.hub.x,
+    y = rect.y + wheel!.hub.y;
+  await page.mouse.move(x, y);
+  await expect(view).toHaveAttribute('data-control', 'direction');
+  await page.mouse.down();
+  await page.mouse.move(x, y - rect.height * 0.1, { steps: 5 });
+  await page.mouse.up();
+  await expect(panel).toContainText(/Steuerung \+[1-9]/);
 });

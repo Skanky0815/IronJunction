@@ -7,7 +7,15 @@ function wagons(v: Vars, dialect: Dialect) {
   return `${countWord(Number(v.count), dialect)} Wagen`;
 }
 
+export function distanceCall({ meters }: Vars) {
+  if (meters === '0') return 'Stopp!';
+  return meters === '2' ? 'Noch 2!' : `Noch ${meters} Meter!`;
+}
+
 export const OPERATION_LINES: LineTable = {
+  'shunt-distance': {
+    '*': { standard: distanceCall, falkenried: distanceCall },
+  },
   'pickup-ready': {
     '*': {
       standard: (v) =>

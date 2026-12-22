@@ -56,9 +56,21 @@ function MoreButton({ more, onOpen }: { more: number; onOpen: () => void }) {
   );
 }
 
-export function RadioToasts({ ctx }: { ctx: AppCtx }) {
+function CabCall({ toasts }: { toasts: RadioToast[] }) {
+  const call = toasts.find((t) => t.event.radio?.line?.id === 'shunt-distance');
+  if (!call) return null;
+  return (
+    <div className="cab-distance" role="status">
+      <span>{call.event.radio?.from}</span>
+      <strong>{call.event.message}</strong>
+    </div>
+  );
+}
+
+export function RadioToasts({ ctx, inCab }: { ctx: AppCtx; inCab?: boolean }) {
   const { panels } = ctx.ui;
   const feed = useRadioFeed(ctx.state, panels.setRadioRead);
+  if (inCab) return <CabCall toasts={feed.toasts} />;
   const visible = panels.logOpen ? [] : feed.toasts.slice(0, TOAST_LIMIT);
   const more = feed.toasts.length - visible.length;
   if (!visible.length) return null;

@@ -139,10 +139,12 @@ export function makeReservation(
     addSection(r, span);
     addSwitchLocks(s, r, span);
     addCrossingLocks(s, r, span);
-    if (!c.cab) addSignalAuthorizations(s, r, span, c.movementMode);
+    if (!c.cab || c.cab.request?.phase === 'granted')
+      addSignalAuthorizations(s, r, span, c.movementMode);
     coordinate += span.length;
   });
-  if (!c.cab) addFlankProtection(s, r, c.path);
+  if (!c.cab || c.cab.request?.phase === 'granted')
+    addFlankProtection(s, r, c.path);
   return r;
 }
 

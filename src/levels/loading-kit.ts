@@ -26,6 +26,7 @@ export const villageRamp: LoadingRamp = {
   base: 'rail',
 };
 export type LoadingSection = {
+  approach?: 'Zum' | 'Zur';
   plate: string | null;
   marker?: 'stones' | 'ends' | 'none';
   markerOffset?: number;

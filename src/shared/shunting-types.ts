@@ -60,7 +60,23 @@ export type Uncoupling = {
   vehicleIds: string[];
   split: boolean;
 };
+export type RadioLeg = {
+  edgeId: string;
+  distance: number;
+  label: string;
+  facing: number;
+  wagon?: string;
+};
+export type CabRequest = {
+  legs: RadioLeg[];
+  length: number;
+  phase: 'waiting' | 'granted' | 'clear';
+  message: string;
+  retry: number;
+};
 export type Cab = {
+  request?: CabRequest;
+  mapTarget?: true;
   locomotiveId: string;
   direction: number;
   throttle: number;

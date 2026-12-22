@@ -27,7 +27,7 @@ type Options = {
   send: (action: CabAction) => void;
 };
 
-function blocked(ctx: AppCtx, e: KeyboardEvent) {
+export function blocked(ctx: AppCtx, e: KeyboardEvent) {
   const { menu, loading } = ctx.ui.menu;
   return (
     menu ||

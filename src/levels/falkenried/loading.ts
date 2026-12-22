@@ -8,24 +8,28 @@ export const sawZone = { from: 62, to: 105 };
 export const shedZone = { from: 16, to: 64 };
 export const falkenriedLoading: LoadingPlan = {
   saw: {
+    approach: 'Zum',
     plate: 'Ladestelle · Schnittholz',
     marker: 'stones',
     bounds: { kind: 'end', ...sawZone },
     hint: 'vor Sägehalle und Schuppen, zwischen den Steinen',
   },
   sawLogs: {
+    approach: 'Zum',
     plate: 'Ladestelle · Rundholz',
     marker: 'stones',
     bounds: { kind: 'end', from: 2, to: 120 },
     hint: 'in den letzten 120 m, 2 m vor Gleisende frei',
   },
   goodsShed: {
+    approach: 'Zum',
     plate: 'Ladestelle · Güterschuppen',
     ramp: shedRamp,
     bounds: { kind: 'end', ...shedZone },
     hint: 'am Güterschuppen oder an der Freiladerampe',
   },
   mine: {
+    approach: 'Zum',
     plate: 'Ladestelle · Schotterwerk',
     markerOffset: 3.3,
     bounds: { kind: 'chute', offset: 100, reach: QUARRY_CHUTE_REACH },

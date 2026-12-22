@@ -4,6 +4,7 @@ export type Dialect = 'falkenried' | 'standard';
 export type VoiceLineId =
   | 'block-free'
   | 'train-announce'
+  | 'shunt-distance'
   | 'shunt-start'
   | 'shunt-done'
   | 'shunt-route'

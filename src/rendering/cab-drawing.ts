@@ -1,3 +1,4 @@
+import { createT161Cab } from './t161-cab-drawing';
 import {
   activeProfile,
   type CabId,
@@ -19,6 +20,7 @@ type DriverCab = Container & {
 const factories: Record<CabId, (materials: MaterialPalette) => DriverCab> = {
   t3: createDriverCab,
   t11: createT11Cab,
+  t161: createT161Cab,
 };
 export function drawDriverCab(
   frame: FrameDraw,

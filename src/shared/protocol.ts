@@ -16,6 +16,8 @@ import type {
 } from './types';
 import type { CargoStep } from './shunting-types';
 export type CabAction =
+  | { kind: 'request'; id: string; via?: string }
+  | { kind: 'reportFree' | 'ask' | 'withdraw' }
   | { kind: 'take' | 'return' | 'reset' }
   | { kind: 'direction' | 'throttle' | 'brake' | 'locoBrake'; value: number }
   | { kind: 'clearRoute' | 'drains' }

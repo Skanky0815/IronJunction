@@ -1,3 +1,4 @@
+import { t161Layout } from './t161-cab-layout';
 import type { Cab, Point } from '../shared/types';
 import type { CabId } from '../shared/cab-profile';
 import type { CabLook } from './world-view-types';
@@ -32,4 +33,5 @@ export type CabLayout = {
 export const cabLayouts: Record<CabId, CabLayout> = {
   t3: t3Layout,
   t11: t11Layout,
+  t161: t161Layout,
 };

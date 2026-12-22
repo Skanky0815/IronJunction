@@ -11,6 +11,22 @@ const call = (from: string, id: number, message = 'Meldung'): DomainEvent => ({
 });
 
 describe('Funkeinblendungen', () => {
+  it.each([true, false])(
+    'ersetzt nur die letzte Entfernungsansage (Zeitraffer %s)',
+    (bundle) => {
+      let list = mergeToast([], call('Rangierer', 1), bundle, 0);
+      for (const id of [2, 3]) {
+        const e = call('Rangierer', id);
+        e.radio!.line = {
+          id: 'shunt-distance',
+          vars: { meters: id === 2 ? '5' : '2' },
+        };
+        list = mergeToast(list, e, bundle, id);
+      }
+      expect(list.map((t) => t.ids)).toEqual([[3, 2], [1]]);
+      expect(list[0].count).toBe(1);
+    },
+  );
   it('erkennt einen geladenen Spielstand am fehlenden letzten Ereignis', () => {
     const events = [call('A', 1), call('A', 2)];
     expect(continues(null, events)).toBe(false);
