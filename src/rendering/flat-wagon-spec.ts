@@ -18,7 +18,7 @@ export const FLAT_RED = 0x884a3b;
 export function flatWagonSpec(style: FlatWagonVariant) {
   const variant = style === 'sax15-grey' ? 'sax15' : style;
   const threeAxle = variant === 'bay358',
-    bayCab = variant === 'bay356',
+    bayCab = variant === 'bay356' || variant === 'bay351',
     rail = variant === 'a11',
     bavarian = variant.startsWith('bay310'),
     saxon = variant === 'sax15',
@@ -42,13 +42,13 @@ export function flatWagonSpec(style: FlatWagonVariant) {
   };
 }
 function deckHalfLength(v: FlatWagonVariant) {
-  if (v === 'bay349') return 5.05;
+  if (v === 'bay349' || v === 'bay351') return 5.05;
   if (v === 'bay358' || v === 'sax15') return 5;
   if (v.startsWith('bay310')) return 3.5;
   return v === 'a11' ? 6.5 : 5.1;
 }
 function stakeCount(v: FlatWagonVariant) {
-  if (v === 'bay349') return 5;
+  if (v === 'bay349' || v === 'bay351') return 5;
   if (v === 'bay356' || v === 'bay358') return 4;
   if (v.startsWith('bay310')) return 0;
   if (v === 'sax15') return 9;
@@ -73,7 +73,7 @@ export const flatDeckEnd = (s: FlatWagonSpec, end: number) =>
   flatBodyEnd(s, end) - (s.cab && end > 0 ? 0.75 : 0);
 
 function platformWidth(v: FlatWagonVariant) {
-  if (v === 'bay349') return 1.38;
+  if (v === 'bay349' || v === 'bay351') return 1.38;
   if (v === 'bay356') return 1.369;
   if (v === 'bay358') return 1.26;
   if (v.startsWith('bay310')) return 1.245;

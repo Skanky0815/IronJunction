@@ -16,6 +16,7 @@ import {
   bay310Wagons,
   bay349WagonClass,
   bay358WagonClass,
+  bay351WagonClass,
   bay356WagonClass,
   flatWagons,
   railWagon,
@@ -157,6 +158,7 @@ export const goodsWagons: WagonDraft[] = [
   ...bay310Wagons,
   bay349WagonClass,
   bay358WagonClass,
+  bay351WagonClass,
   bay356WagonClass,
   railWagon,
   goods({

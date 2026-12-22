@@ -1,4 +1,5 @@
 import { bayPlatformStand } from '../shared/shunter-platforms';
+import { bay351Parts } from './bay351';
 import { bay349Body } from './bay349';
 import { bay356Parts } from './bay356';
 import { bay358Parts } from './bay358';
@@ -35,6 +36,8 @@ export function flatWagonParts(
   return v === 'sax15-grey' ? parts.map(saxonGrey) : parts;
 }
 function bodyParts(s: FlatWagonSpec, load: FlatWagonLoad) {
+  if (s.variant === 'bay351')
+    return [...bay351Parts(s), ...runningGear(s), ...flatWagonCargo(s, load)];
   if (s.bayCab)
     return [...bay356Parts(s), ...runningGear(s), ...flatWagonCargo(s, load)];
   if (s.threeAxle)

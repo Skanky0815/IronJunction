@@ -334,3 +334,13 @@ it('bestellt den R Bay 90 aus Bayern', () => {
     model: 'R · Bayern Blatt 349',
   });
 });
+
+it('bestellt den Rm Bay 01 mit Bremserhaus aus Bayern', () => {
+  const { latest } = open();
+  search('Blatt 351');
+  fireEvent.click(screen.getByRole('button', { name: / kaufen$/ }));
+  expect(latest.state.purchases[0]).toMatchObject({
+    administration: 'bayern',
+    model: 'SmlRu · Bayern Blatt 351',
+  });
+});

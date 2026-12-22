@@ -32,9 +32,9 @@ function FreightWagons() {
       Leergut. Der II c 13 nimmt zusätzlich Expressgut auf. Für Maschinen,
       Fahrzeuge und kurze Stahlprofile bis 14 t eignen sich auch die Rungenwagen
       II d 5 und A4. Den sächsischen Rungenwagen mit Handbremse gibt es in Grau
-      und Rotbraun. Beide laden wie die bayerischen R und Sml bis zu 14 t
-      Rundholz oder Schnittholz. Bei den Bayern braucht nur Blatt 356 einen
-      Bremser für die Handbremse. Der Zweiachser nach Blatt 349 und der
+      und Rotbraun. Beide laden wie die bayerischen Rungen- und Plattformwagen
+      bis zu 14 t Rundholz oder Schnittholz. Bei Blatt 351 und 356 wirkt die
+      Handbremse nur mit Bremser. Der Zweiachser nach Blatt 349 und der
       Dreiachser nach Blatt 358 I sind ungebremst. Der kurze Ot und die beiden
       bayerischen Wagen nach Blatt 310 fassen jeweils 12,5 t Kohle oder
       Schotter. Alle drei sind ungebremst. Die Wagen nach Blatt 310 nehmen auch

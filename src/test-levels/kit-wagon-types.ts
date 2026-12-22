@@ -65,6 +65,7 @@ export const WAGON_TYPES: WagonType[] = [
       'bay349',
       'bay358',
       'bay356',
+      'bay351',
     ],
     [
       'Rundholz',
@@ -77,6 +78,7 @@ export const WAGON_TYPES: WagonType[] = [
       'Rundholz',
       'Schnittholz',
       'Rundholz',
+      'Schnittholz',
     ],
   ),
   goods('ssml', 'SSml', ['ssml'], ['Schnittholz']),

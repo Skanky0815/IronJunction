@@ -140,6 +140,7 @@ export function flatPlates(
   mark: Railway = 'preussen',
   number?: string,
 ): WagonPlate[] {
+  if (v === 'bay351') return bay349Plates(number, flatWagonSpec(v).bodyShift);
   if (v === 'bay349') return bay349Plates(number);
   if (v === 'bay356')
     return bayPlatformPlates(

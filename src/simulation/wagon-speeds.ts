@@ -45,6 +45,7 @@ export const WAGON_SPEEDS: Record<string, number> = {
   bay310hoch: 65,
   bay349: 65,
   bay358: 65,
+  bay351: 65,
   bay356: 65,
   sax15: 65,
   sax15grau: 65,

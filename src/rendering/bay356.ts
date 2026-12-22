@@ -23,8 +23,7 @@ export function bay356Parts(s: FlatWagonSpec) {
     part('bay356:deck', deck(), point(-s.bodyShift, 0, s.floor)),
     part('bay356:bearers', bearers()),
     ...sides.flatMap((d) => bodySide(s, d)),
-    ...flatWagonCab(s).map(cabPaint),
-    part('bay356:cab-trim', cabTrim(), point(flatDeckEnd(s, 1))),
+    ...bavarianBrakeCab(s),
   ];
 }
 function bodySide(s: FlatWagonSpec, d: number) {
@@ -136,6 +135,12 @@ function head(d: number) {
           ),
         ]
       : []),
+  ];
+}
+export function bavarianBrakeCab(s: FlatWagonSpec) {
+  return [
+    ...flatWagonCab(s).map(cabPaint),
+    part(s.variant + ':cab-trim', cabTrim(), point(flatDeckEnd(s, 1))),
   ];
 }
 function cabPaint(p: Part): Part {

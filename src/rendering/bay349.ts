@@ -9,31 +9,28 @@ const posts = [-4.68, -2.36, 0, 2.36, 4.68];
 const boards = [0x39533f, 0x405e47, 0x385540];
 const edge = 0x50564a;
 
-export function bay349Body() {
+export function bay349Body(variant: 'bay349' | 'bay351' = 'bay349') {
   return [
-    part('bay349:deck', [
-      box(
-        -5.05,
-        -1.336,
-        1.26,
-        10.1,
-        2.672,
-        0.04,
-        FLAT_INTERIOR_GRAY,
-        'wagonInteriorWood',
-      ),
-    ]),
+    part(variant + ':deck', [deck()]),
     ...sides.flatMap((d) => [
-      part('bay349:wall:' + d, wall(d), point(0, d * 1.358, 1.3)),
-      part('bay349:head:' + d, head(d), point(d * 5.072, 0, 1.3)),
+      part(variant + ':wall:' + d, wall(d), point(0, d * 1.358, 1.3)),
+      part(variant + ':head:' + d, head(d), point(d * 5.072, 0, 1.3)),
       ...posts.map((x, i) =>
-        part('bay349:stake:' + d + ':' + i, stake(i), point(x, d * 1.44, 1.3)),
+        part(
+          variant + ':stake:' + d + ':' + i,
+          stake(i),
+          point(x, d * 1.44, 1.3),
+        ),
       ),
       ...sides.map((e) =>
         part(
-          'bay349:end-stake:' + d + ':' + e,
+          variant + ':end-stake:' + d + ':' + e,
           stake(e + 1),
-          point(d * 5.154, e * 0.78, 1.3),
+          point(
+            variant === 'bay351' && d > 0 ? 4.99 : d * 5.154,
+            e * 0.78,
+            1.3,
+          ),
         ),
       ),
     ]),
@@ -106,10 +103,10 @@ function stake(i: number) {
     ),
   ];
 }
-export function bay349Plates(number?: string): WagonPlate[] {
+export function bay349Plates(number?: string, shift = 0): WagonPlate[] {
   const plate = (x: number) => ({
-    x,
-    reverseX: -x,
+    x: x - shift,
+    reverseX: -x - shift,
     y: 1.386,
     z: 1.51,
     ink: 0xf2d387,
@@ -127,9 +124,23 @@ export function bay349Plates(number?: string): WagonPlate[] {
       ...plate(-3.48),
       caption: caption(
         'K.Bay.Sts.B.',
-        number?.replace(/^R\s+/, '') || 'Re 76 001',
+        number?.replace(/^(?:R|SmlRu)\s+/, '') ||
+          (shift ? 'Au 76 413' : 'Re 76 001'),
       ),
     },
-    { ...plate(3.66), caption: caption('R') },
+    { ...plate(3.66), caption: caption(shift ? 'SmlRu' : 'R') },
   ];
+}
+
+function deck() {
+  return box(
+    -5.05,
+    -1.336,
+    1.26,
+    10.1,
+    2.672,
+    0.04,
+    FLAT_INTERIOR_GRAY,
+    'wagonInteriorWood',
+  );
 }

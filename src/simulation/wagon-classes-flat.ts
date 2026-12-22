@@ -50,6 +50,24 @@ export const bay349WagonClass: WagonDraft = {
   assumed: ['Ladegewicht', 'Anstrich'],
   info: 'Ungebremster Zweiachser mit 14 Holzrungen und 40 cm hohen Bordwänden. Lädt bis zu 14 t Rundholz oder Schnittholz.',
 };
+export const bay351WagonClass: WagonDraft = {
+  key: 'bay351',
+  ...FLAT_WAGON_VARIANTS.bay351,
+  mark: 'SmlRu',
+  name: 'Bayerischer Rungenwagen Rm Bay 01 · Blatt 351 mit Bremserhaus',
+  group: 'Güter',
+  shape: 'stake',
+  pattern: 'Blatt 351',
+  since: 1901,
+  axles: 2,
+  weight: 9.9,
+  capacity: 15,
+  cab: 'always',
+  loads: ['Rundholz', 'Schnittholz'],
+  goods: timberFreight(),
+  assumed: ['Ladegewicht', 'Bremsgewicht', 'Anstrich'],
+  info: 'Zweiachser mit 14 Holzrungen und geschlossenem Bremserhaus. Die Handbremse wirkt bei besetztem Bremserhaus. Lädt bis zu 14 t Rundholz oder Schnittholz.',
+};
 export const bay356WagonClass: WagonDraft = {
   key: 'bay356',
   ...FLAT_WAGON_VARIANTS.bay356,

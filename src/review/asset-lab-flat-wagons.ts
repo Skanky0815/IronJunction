@@ -1,3 +1,4 @@
+import { bay351Wagon } from '../test-levels/levels/bay351';
 import { bay349Wagon } from '../test-levels/levels/bay349';
 import { bay356Wagon } from '../test-levels/levels/bay356';
 import { bay358Wagon } from '../test-levels/levels/bay358';
@@ -21,7 +22,12 @@ function platformSetup() {
     typeof location === 'undefined'
       ? null
       : new URLSearchParams(location.search).get('setup');
-  return key === 'bay349' || key === 'bay356' || key === 'bay358' ? key : null;
+  return key === 'bay351' ||
+    key === 'bay349' ||
+    key === 'bay356' ||
+    key === 'bay358'
+    ? key
+    : null;
 }
 const bay310Setup = () =>
   typeof location !== 'undefined' &&
@@ -49,21 +55,23 @@ const MODES = {
   'logs-low': 'Rundholz · Teilmenge',
 };
 export const flatWagonName = (v: FlatWagonVariant) =>
-  v === 'bay349'
-    ? 'Bayern · R Bay 90 · Blatt 349'
-    : v === 'bay356'
-      ? 'Bayern · Sml Blatt 356 mit Bremserhaus'
-      : v === 'bay358'
-        ? 'Bayern · Sml Blatt 358 I'
-        : v.startsWith('bay310')
-          ? 'Bayern · Blatt 310 ' +
-            (v === 'bay310' ? 'I · 1,10 m' : 'II · 1,35 m')
-          : v.startsWith('sax15')
-            ? 'Sachsen · 15 t · ' + (v === 'sax15-grey' ? 'Grau' : 'Rotbraun')
-            : v === 'a11'
-              ? 'A11 · Schienenwagen'
-              : 'II d 5 · ' +
-                (v === 'iid5-cab' ? 'mit Bremserhaus' : 'ohne Bremserhaus');
+  v === 'bay351'
+    ? 'Bayern · Rm Bay 01 · Blatt 351 mit Bremserhaus'
+    : v === 'bay349'
+      ? 'Bayern · R Bay 90 · Blatt 349'
+      : v === 'bay356'
+        ? 'Bayern · Sml Blatt 356 mit Bremserhaus'
+        : v === 'bay358'
+          ? 'Bayern · Sml Blatt 358 I'
+          : v.startsWith('bay310')
+            ? 'Bayern · Blatt 310 ' +
+              (v === 'bay310' ? 'I · 1,10 m' : 'II · 1,35 m')
+            : v.startsWith('sax15')
+              ? 'Sachsen · 15 t · ' + (v === 'sax15-grey' ? 'Grau' : 'Rotbraun')
+              : v === 'a11'
+                ? 'A11 · Schienenwagen'
+                : 'II d 5 · ' +
+                  (v === 'iid5-cab' ? 'mit Bremserhaus' : 'ohne Bremserhaus');
 export const flatStorageKey = () =>
   platformSetup()
     ? 'ironjunction.assetLab.' + platformSetup() + '.v1'
@@ -81,7 +89,8 @@ const modes = (v: FlatWagonVariant) =>
         front: MODES.front,
         ...bay310Loads,
       }
-    : v === 'bay349' ||
+    : v === 'bay351' ||
+        v === 'bay349' ||
         v === 'bay356' ||
         v === 'bay358' ||
         v.startsWith('sax15')
@@ -97,6 +106,7 @@ export function flatWagonsCatalogue(): Record<string, Definition> {
   return Object.fromEntries(
     [
       ...TYPES,
+      'bay351' as const,
       'bay349' as const,
       'bay356' as const,
       'bay358' as const,
@@ -122,6 +132,7 @@ export function flatWagonsCatalogue(): Record<string, Definition> {
   );
 }
 function flatLabVehicle(v: FlatWagonVariant, mode: string) {
+  if (v === 'bay351') return bay351Wagon(mode);
   if (v === 'bay349') return bay349Wagon(mode);
   if (v === 'bay356') return bay356Wagon(mode);
   if (v === 'bay358') return bay358Wagon(mode);
@@ -231,7 +242,7 @@ function bay310Defaults(): LabAsset[] {
   ];
 }
 function bayPlatformDefaults(
-  variant: 'bay349' | 'bay356' | 'bay358',
+  variant: 'bay351' | 'bay349' | 'bay356' | 'bay358',
 ): LabAsset[] {
   const prefix = 'flat:' + variant + ':';
   return [
@@ -243,11 +254,13 @@ function bayPlatformDefaults(
   ];
 }
 
-function describePlatform(variant: 'bay349' | 'bay356' | 'bay358') {
+function describePlatform(variant: 'bay351' | 'bay349' | 'bay356' | 'bay358') {
   document.querySelector('.toolbar > span')!.textContent =
     flatWagonName(variant);
   document.querySelector('footer')!.textContent =
     {
+      bay351:
+        '1901–1907 · 12,20 m über Puffer · 6,50 m Achsstand · 14 Holzrungen',
       bay349: '1890 · 11,424 m über Puffer · 6 m Achsstand · 14 Holzrungen',
       bay356: '1892–1896 · 12,20 m über Puffer · 6,60 m Achsstand',
       bay358: '1890 · 11,224 m über Puffer · 2 × 3,50 m Achsstand · 15 t',

@@ -6,19 +6,19 @@ import { curvedSiding, levelState, parked } from './kit';
 import { wagonClasses } from '../simulation/wagon-classes';
 import { wagonVehicle } from '../simulation/wagon-vehicles';
 export function bayPlatformWagon(
-  key: 'bay349' | 'bay356' | 'bay358',
+  key: 'bay349' | 'bay351' | 'bay356' | 'bay358',
   mode: string,
   index: number,
 ) {
   const base = wagonClasses.find((c) => c.key === key)!;
   const v = wagonVehicle(base, {
     id: key + '-' + index,
-    number:
-      key === 'bay349'
-        ? 'Re 76 ' + String(index + 1).padStart(3, '0')
-        : key === 'bay356'
-          ? '77 ' + (526 + index)
-          : 'Au 78 ' + (401 + index),
+    number: {
+      bay349: 'Re 76 ' + String(index + 1).padStart(3, '0'),
+      bay351: 'Au 76 ' + (413 + index),
+      bay356: '77 ' + (526 + index),
+      bay358: 'Au 78 ' + (401 + index),
+    }[key],
     owner: 'K.Bay.Sts.B.',
     administration: 'bayern',
   });

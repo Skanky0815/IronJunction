@@ -94,6 +94,7 @@ function SaveButton() {
 function Title() {
   const { asset } = useEditor();
   const setup = [
+    'wagen:bay351',
     'wagen:bay349',
     'wagen:bay356',
     'wagen:bay358',

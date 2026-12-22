@@ -9,7 +9,8 @@ import {
 } from './flat-wagon-spec';
 export function flatWagonFrame(s: FlatWagonSpec, covered = false) {
   const end = flatFrameEnd(s, 1);
-  const plain = s.variant === 'sax15' || s.variant === 'bay349';
+  const plain =
+    s.variant === 'sax15' || s.variant === 'bay349' || s.variant === 'bay351';
   return [
     part(
       'frame',
@@ -24,7 +25,9 @@ export function flatWagonFrame(s: FlatWagonSpec, covered = false) {
           e,
           false,
           !(s.cab && e > 0),
-          covered || plain ? { x: 0, y: 1.28 } : 'none',
+          covered || (plain && (e < 0 || s.variant !== 'bay351'))
+            ? { x: 0, y: 1.28 }
+            : 'none',
         ),
         point(flatFrameEnd(s, e)),
       ),

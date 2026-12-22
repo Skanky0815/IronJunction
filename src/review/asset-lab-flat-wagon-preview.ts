@@ -7,7 +7,10 @@ export function flatWagonPreviewSpec(kind: string): PreviewSpec {
   const bavarian = variant.startsWith('bay310');
   const saxon = variant.startsWith('sax15');
   const cab =
-    variant.startsWith('bay356') || saxon || variant.startsWith('iid5-cab:');
+    variant.startsWith('bay351') ||
+    variant.startsWith('bay356') ||
+    saxon ||
+    variant.startsWith('iid5-cab:');
   return {
     kind: 'vehicle',
     title:
@@ -45,6 +48,7 @@ export function flatWagonPreviewMotion(
 }
 
 function previewTitle(variant: string) {
+  if (variant.startsWith('bay351')) return 'Bayern · Rm Bay 01 · Blatt 351';
   if (variant.startsWith('bay349')) return 'Bayern · R Bay 90 · Blatt 349';
   if (variant.startsWith('bay356')) return 'Bayern · Blatt 356';
   if (variant.startsWith('bay358')) return 'Bayern · Blatt 358 I';
