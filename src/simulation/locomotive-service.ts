@@ -70,6 +70,11 @@ export const serviceClasses: Partial<
 > = {
   preussen: prussianServices,
   bayern: {
+    'D XI': {
+      categories: ['P', 'Lz'],
+      tractiveEffort: 70,
+      info: 'Die D XI zieht Lokalbahnzüge mit bis zu 45 km/h. Drei gekuppelte Achsen und größere Vorräte als beim Glaskasten eignen sich für schwerere Züge.',
+    },
     'PtL 2/2': {
       categories: ['P', 'Lz'],
       tractiveEffort: 40,

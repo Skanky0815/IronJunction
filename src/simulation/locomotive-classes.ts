@@ -1,3 +1,4 @@
+import { DXI } from '../shared/dxi-geometry';
 import { PTL } from '../shared/ptl-geometry';
 import type { Railway } from '../shared/railways';
 import { finishedLocomotive } from './finished-vehicles';
@@ -40,6 +41,7 @@ export type LocomotiveClass = {
 
 function sandCapacity(key: string) {
   const capacities: Record<string, number> = {
+    dxi: 100,
     ptl: 50,
     t3: 100,
     t11: 150,
@@ -133,6 +135,28 @@ const bavarianPacific: LocomotiveRow = {
   assumed: ['Dienstmasse', 'Anfahrzugkraft', 'Vorräte'],
   source: 'https://de.wikipedia.org/wiki/Bayerische_S_3/6',
 };
+const dxi: LocomotiveRow = {
+  key: 'dxi',
+  short: 'D XI',
+  serial: '2021',
+  tender: false,
+  axles: "C1' n2t",
+  since: 1898,
+  afterPeriod: false,
+  length: DXI.length,
+  weight: 40.2,
+  power: 235,
+  maxSpeed: 45,
+  tractiveEffort: null,
+  coal: 1.5,
+  water: 4.3,
+  built: 131,
+  use: 'Personenzüge auf Lokalbahnen',
+  info: 'Maffei 1954, 1898 für Amberg–Schnaittenbach geliefert.',
+  assumed: [],
+  source:
+    'https://www.bahnhof-lette.de/fileadmin/files/Monatsgeschichte_Mai_2021/Bay._Dok_skaliert.pdf#page=46',
+};
 const glaskasten: LocomotiveRow = {
   key: 'ptl',
   short: 'PtL 2/2',
@@ -158,6 +182,7 @@ export const locomotiveClasses: LocomotiveClass[] = [
   ...prussianRows.map((row) => fromRow(row, 'preussen')),
   fromRow(bavarianPacific, 'bayern'),
   fromRow(glaskasten, 'bayern'),
+  fromRow(dxi, 'bayern'),
 ];
 
 export function locomotiveClass(model: string) {

@@ -85,6 +85,7 @@ export type Definition = {
       | 's9'
       | 's36'
       | 'local'
+      | 'dxi'
       | 'ptl'
       | 't18'
       | 't161'
@@ -145,6 +146,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...s9Catalogue(),
   ...s36Catalogue(),
   ...localCatalogue(),
+  ...ptlCatalogue(true),
   ...ptlCatalogue(),
   ...t18Catalogue(),
   ...t161Catalogue(),

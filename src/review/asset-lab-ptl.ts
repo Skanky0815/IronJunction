@@ -1,3 +1,6 @@
+import { dxiSetup, describeDxi, dxiDefaults } from './asset-lab-dxi';
+import { placedDxi } from '../rendering/dxi-model';
+import { radius as dxiRadius, half } from '../rendering/dxi-gear';
 import { hatchMotion, hatchStates } from './asset-lab-t161';
 import { gpuScope } from '../rendering/gpu/gpu-routing';
 import { placedPtl, ptlSigns } from '../rendering/ptl-model';
@@ -17,7 +20,7 @@ import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset, LabState } from './asset-lab-state';
 export const ptlSetup = () =>
   typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'ptl';
+  (dxiSetup() || new URLSearchParams(location.search).get('setup') === 'ptl');
 const train = () =>
   ptlSetup() && new URLSearchParams(location.search).has('zug');
 const front = () =>
@@ -26,11 +29,15 @@ const compare = () =>
   ptlSetup() && new URLSearchParams(location.search).has('lack');
 export const ptlKey = () =>
   ptlSetup()
-    ? 'ironjunction.assetLab.ptl.v1.' +
+    ? (dxiSetup()
+        ? 'ironjunction.assetLab.dxi.v1.'
+        : 'ironjunction.assetLab.ptl.v1.') +
       (compare() ? 'lack' : front() ? 'front' : Number(train()))
     : null;
 export function ptlZoom() {
   const v = document.querySelector('#viewport')!;
+  if (dxiSetup() && !train())
+    return Math.min((v.clientWidth - 24) / 22, (v.clientHeight - 32) / 22);
   if (compare())
     return Math.min((v.clientWidth - 24) / 23, (v.clientHeight - 32) / 13);
   if (front())
@@ -42,6 +49,7 @@ export function ptlZoom() {
 }
 export function describePtl() {
   if (!ptlSetup()) return;
+  if (dxiSetup()) return describeDxi(train());
   document.querySelector('.toolbar > span')!.textContent =
     'Bayerische PtL 2/2 · 4529 · Glaskasten · 7,004 m';
   document.querySelector('footer')!.textContent = compare()
@@ -52,8 +60,8 @@ export function describePtl() {
         ? 'Lokalbahnprobe mit zwei C3 als Vergleichswagen · Gegenrichtung unten'
         : 'A · Front und Heck, B · beide Seiten, C · Führerstand und Blindwellenantrieb. Fahrwerk über den Animationstest bewegen.';
 }
-export function ptlCatalogue(): Record<string, Definition> {
-  const views = {
+function localViews() {
+  return {
     model: 'Schrägansicht',
     side: 'Seitenansicht',
     front: 'Front',
@@ -61,23 +69,32 @@ export function ptlCatalogue(): Record<string, Definition> {
     cab: 'Führerstand',
     chassis: 'Fahrwerk',
   };
+}
+export function ptlCatalogue(dxi = false): Record<string, Definition> {
   return Object.fromEntries(
-    Object.entries(views).map(([variant, label]) => [
-      'ptl:' + variant,
+    Object.entries(localViews()).map(([variant, label]) => [
+      (dxi ? 'dxi:' : 'ptl:') + variant,
       {
-        label: 'PtL 2/2 · 4529 · ' + label,
-        prefix: 'PTL-',
+        label: (dxi ? 'D XI · 2021 · ' : 'PtL 2/2 · 4529 · ') + label,
+        prefix: dxi ? 'DXI-' : 'PTL-',
         category: 'vehicle',
-        object: { type: 'ptl', variant },
+        object: { type: dxi ? 'dxi' : 'ptl', variant },
         vehicle: () => {
-          const spec = locomotiveClass('Bayerische PtL 2/2')!;
-          return locomotiveVehicle(spec, 'ptl-4529', spec.number);
+          const spec = locomotiveClass(
+            dxi ? 'Bayerische D XI' : 'Bayerische PtL 2/2',
+          )!;
+          return locomotiveVehicle(
+            spec,
+            dxi ? 'dxi-2021' : 'ptl-4529',
+            spec.number,
+          );
         },
       },
     ]),
   );
 }
 export function ptlDefaults(): LabAsset[] {
+  if (dxiSetup()) return dxiDefaults(train());
   if (compare())
     return [
       { id: 'S36', kind: 's36:side:green', x: 0, y: -1.1, angle: 0 },
@@ -100,11 +117,12 @@ export function ptlDefaults(): LabAsset[] {
     { id: 'REF', kind: 'interlocking', x: 15, y: 1, angle: 0 },
   ];
 }
-export function ptlPreview(variant: string): PreviewSpec {
+export function ptlPreview(variant: string, dxi = false): PreviewSpec {
   return {
     kind: 'vehicle',
-    title:
-      variant === 'chassis'
+    title: dxi
+      ? 'D XI · Fahrwerk und Klappen'
+      : variant === 'chassis'
         ? 'PtL 2/2 · Blindwellenantrieb'
         : 'PtL 2/2 · Fahrwerk und Klappen',
     duration: 11,
@@ -112,42 +130,44 @@ export function ptlPreview(variant: string): PreviewSpec {
       { value: 'halt', label: 'Stillstand' },
       { value: 'rolling', label: 'Vorwärts · 6 km/h' },
       { value: 'reverseRolling', label: 'Rückwärts · 6 km/h' },
-      ...lidStates(variant),
+      ...lidStates(variant, dxi),
     ],
   };
 }
 function pose(a: LabAsset, state: LabState) {
   const { elapsed, value } = objectPreview(state, a);
-  const { water, coal, sand, door, timing } = hatchMotion(a, state);
+  const { water, coal, sand, door, entry, timing } = hatchMotion(a, state);
+  const dxi = a.kind.startsWith('dxi:') || a.kind === 'loco:dxi';
   const phase =
     ((elapsed ?? 0) *
       (value === 'rolling' ? -1 : value === 'reverseRolling' ? 1 : 0) *
       6) /
     3.6 /
-    radius;
+    (dxi ? dxiRadius : radius);
   return {
     ...labT11View(
-      a.kind === 'ptl:rear' && !a.angle ? { ...a, angle: -Math.PI / 2 } : a,
+      a.kind.endsWith(':rear') && !a.angle ? { ...a, angle: -Math.PI / 2 } : a,
     ),
     phase,
-    service: { water, coal, sand, door, cleaning: timing?.elapsed ?? 0 },
-    variant: a.kind === 'loco:ptl' ? 'model' : a.kind.split(':')[1],
+    dxi,
+    service: { entry, water, coal, sand, door, cleaning: timing?.elapsed ?? 0 },
+    variant: a.kind.startsWith('loco:') ? 'model' : a.kind.split(':')[1],
   };
 }
 export function drawPtlAnchors(view: LabView, a: LabAsset, state: LabState) {
   if (state.selected && state.selected !== a.id) return;
-  const { side, angle, phase, variant, service } = pose(a, state);
+  const { side, angle, phase, variant, service, dxi } = pose(a, state);
   drawEngineAnchors(
     view,
     a,
     state,
-    placedPtl(angle, phase, variant, service),
+    (dxi ? placedDxi : placedPtl)(angle, phase, variant, service),
     side,
   );
 }
 const phases = new WeakMap<Container, string>();
 export function drawLabPtl(view: LabView, a: LabAsset, state: LabState) {
-  const { angle, side, phase, variant, service } = pose(a, state);
+  const { angle, side, phase, variant, service, dxi } = pose(a, state);
   const cached = restoreNature(view, a);
   const obj = cached
     ? view.hits.get(a.id)!
@@ -157,7 +177,11 @@ export function drawLabPtl(view: LabView, a: LabAsset, state: LabState) {
   if (!cached) {
     obj.position.set(a.x, a.y);
     obj.addChild(
-      comparisonTrack(angle, side, /front|rear/.test(variant) ? 1.8 : 3.502),
+      comparisonTrack(
+        angle,
+        side,
+        /front|rear/.test(variant) ? 1.8 : dxi ? half : 3.502,
+      ),
     );
     view.cars.addChild(obj);
     view.hits.set(a.id, obj);
@@ -168,20 +192,25 @@ export function drawLabPtl(view: LabView, a: LabAsset, state: LabState) {
   else gpuScope(draw);
   phases.set(obj, key);
 }
+function movingParts(dxi: boolean) {
+  return (q: { id: string }) =>
+    !q.id.startsWith(dxi ? 'dxi:' : 'ptl:') ||
+    /:(rods:|entry-door:|hatch:|smokebox-door|spokes$|counterweight$)/.test(
+      q.id,
+    );
+}
 function paint(
   view: LabView,
   obj: Container,
-  { side, angle, phase, variant, service }: ReturnType<typeof pose>,
+  { side, angle, phase, variant, service, dxi }: ReturnType<typeof pose>,
   cached: boolean,
 ) {
   const palette = workshopMaterials({
     ...view.coalMaterials,
     ...view.platformMaterials,
   });
-  const parts = placedPtl(angle, phase, variant, service);
-  const moving = (q: { id: string }) =>
-    !q.id.startsWith('ptl:') ||
-    /:(rods:|hatch:|smokebox-door|spokes$)/.test(q.id);
+  const parts = (dxi ? placedDxi : placedPtl)(angle, phase, variant, service);
+  const moving = movingParts(dxi);
   if (!cached && !side)
     obj.addChild(
       coachLayer(
@@ -194,7 +223,8 @@ function paint(
   const layer = coachLayer(side ? parts : parts.filter(moving), palette, side);
   layer.label = 'motion';
   obj.addChildAt(layer, side ? 1 : 2);
-  if (!cached && variant !== 'chassis') ptlSigns(obj, angle, side);
+  if (!cached && variant !== 'chassis')
+    ptlSigns(obj, angle, side, undefined, dxi);
 }
 
 function ptlTrain(): LabAsset[] {
@@ -214,11 +244,17 @@ function ptlTrain(): LabAsset[] {
   });
 }
 
-function lidStates(variant: string): PreviewSpec['states'] {
+function lidStates(variant: string, dxi: boolean): PreviewSpec['states'] {
   if (variant === 'chassis') return [];
-  if (variant === 'cab') return hatchStates();
+  const states: PreviewSpec['states'] = [...hatchStates()];
+  if (dxi)
+    states.push(
+      { value: 'entryOpen', label: 'Führerhaustüren öffnen' },
+      { value: 'entryClosed', label: 'Führerhaustüren schließen' },
+    );
+  if (variant === 'cab') return states;
   return [
-    ...hatchStates(),
+    ...states,
     { value: 'hatchOpen', label: 'Sanddeckel öffnen' },
     { value: 'hatchClosed', label: 'Sanddeckel schließen' },
   ];

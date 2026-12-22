@@ -1,3 +1,5 @@
+import { DXI } from '../shared/dxi-geometry';
+import { placedDxi } from './dxi-model';
 import { placedGwl } from './bay-gwl';
 import { placedPost } from './bay-post';
 import { LOCAL_SEATING } from './bay-local-interior';
@@ -106,6 +108,11 @@ const poseHit =
     hit(pose, p, padding);
 
 export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
+  dxi: {
+    parts: () => placedDxi(),
+    anchors: MODULAR_ANCHORS,
+    contains: (_v, pose, p, padding) => containsT161(pose, p, padding, DXI),
+  },
   ptl: {
     parts: () => placedPtl(0, 0, 'model'),
     anchors: MODULAR_ANCHORS,

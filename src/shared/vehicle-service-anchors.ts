@@ -1,3 +1,4 @@
+import { dxiServicePoints } from './dxi-geometry';
 import { ptlServicePoints } from './ptl-geometry';
 import { s36ServicePoints, S36 } from './s36-geometry';
 import { t18ServicePoints } from './t18-geometry';
@@ -21,6 +22,7 @@ export type ServiceAnchor = {
   evidence: 'provisional' | 'verified';
 };
 const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
+  'Bayerische D XI': dxiServicePoints('water'),
   'Bayerische PtL 2/2': ptlServicePoints('water'),
   'Preußische T 18': t18ServicePoints('water'),
   'Preußische T 16.1': t161ServicePoints('water'),

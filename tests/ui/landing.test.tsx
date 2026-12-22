@@ -256,6 +256,7 @@ it('zeigt die Hoheitszeichen der anbietenden Bahnen auf den Fahrzeugblättern', 
       badge.getAttribute('data-railway'),
     );
   };
+  expect(suppliers('D XI')).toEqual(['bayern']);
   expect(suppliers('PtL 2/2')).toEqual(['bayern']);
   expect(suppliers('S 3/6')).toEqual(['bayern']);
   expect(suppliers('T 3')).toEqual(['preussen']);

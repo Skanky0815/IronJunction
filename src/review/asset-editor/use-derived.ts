@@ -56,14 +56,14 @@ const facing = (id: string, at: Vec3) =>
 
 function useAnchors(asset: EditorAsset, state: EditorState) {
   return useMemo(() => {
-    const positions = asset.anchors(state.draft);
+    const positions = asset.anchors(state.draft, state.animation);
     const figures = Object.entries(state.figures).flatMap(([id, role]) =>
       positions[id]
         ? placedPersonnel(role, positions[id], facing(id, positions[id]))
         : [],
     );
     return { positions, figures };
-  }, [asset, state.draft, state.figures]);
+  }, [asset, state.draft, state.figures, state.animation]);
 }
 
 function useOverridable(asset: EditorAsset, state: EditorState) {

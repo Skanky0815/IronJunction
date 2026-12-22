@@ -34,7 +34,10 @@ export type EditorAsset = {
     params: VariantParams | null,
     state: AnimationValues,
   ) => PlacedPart[];
-  anchors: (params: VariantParams | null) => Record<string, Vec3>;
+  anchors: (
+    params: VariantParams | null,
+    state?: AnimationValues,
+  ) => Record<string, Vec3>;
   states: StateControl[];
   figures: Partial<Record<string, PersonnelRole[]>>;
 };

@@ -35,6 +35,10 @@ type Kind = Pick<Vehicle, 'model' | 'kind'>;
 
 export const VEHICLE_KINDS = [
   [
+    'dxi',
+    (v: Kind) => v.kind === 'locomotive' && v.model === 'Bayerische D XI',
+  ],
+  [
     'ptl',
     (v: Kind) => v.kind === 'locomotive' && v.model === 'Bayerische PtL 2/2',
   ],

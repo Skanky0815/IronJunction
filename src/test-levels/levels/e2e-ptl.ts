@@ -58,7 +58,7 @@ function cleaning() {
   if (c.service) c.service.remaining = SERVICE_DURATION.smokebox - 4.5;
   return s;
 }
-function localTrain() {
+function localTrain(loco = glaskasten()) {
   const coaches = Object.entries(localCars).map(([id, c]) => ({
     ...wagonVehicle(
       wagonClasses.find((w) => w.key === id)!,
@@ -74,9 +74,9 @@ function localTrain() {
     cargo: 'Reisende',
     facing: 1 as const,
   }));
-  const vehicles = [glaskasten(), ...coaches];
+  const vehicles = [loco, ...coaches];
   const train = parked(
-    'ptl',
+    loco.id === 'dxi-2021' ? 'dxi' : 'ptl',
     vehicles.map((v) => v.id),
     'bogen',
     78,
@@ -86,6 +86,14 @@ function localTrain() {
   state.paused = true;
   return state;
 }
+const dxiLevel: TestLevel = {
+  id: 'bay-dxi',
+  title: { name: 'Testebene', kind: 'D XI · Lokalbahnzug' },
+  build: () => {
+    const spec = locomotiveClass('Bayerische D XI')!;
+    return localTrain(locomotiveVehicle(spec, 'dxi-2021', spec.number));
+  },
+};
 export function levels(): TestLevel[] {
   return [
     {
@@ -109,7 +117,8 @@ export function levels(): TestLevel[] {
         name: 'Testebene',
         kind: 'PtL 2/2 · BCL Bay 05, CL Bay 06a und CL Bay 06b',
       },
-      build: localTrain,
+      build: () => localTrain(),
     },
+    dxiLevel,
   ];
 }

@@ -57,6 +57,7 @@ const STATEFUL: Record<
 > = {
   s36: drawS36Anchors,
   local: drawLocalAnchors,
+  dxi: drawPtlAnchors,
   ptl: drawPtlAnchors,
   t18: drawT18Anchors,
   t161: drawT161Anchors,

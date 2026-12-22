@@ -55,6 +55,7 @@ const DRAW: Record<
   s9: drawLabS9,
   s36: drawLabS36,
   local: drawLocal,
+  dxi: drawLabPtl,
   ptl: drawLabPtl,
   t18: drawLabT18,
   t161: drawLabT161,

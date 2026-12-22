@@ -92,7 +92,11 @@ function valveOscillator(
   );
   return { eccentric, pivot, bottom, joint };
 }
-function combination(joint: Vec3, union: Vec3, spec: HeusingerProfile) {
+export function combination(
+  joint: Vec3,
+  union: Vec3,
+  spec: Pick<HeusingerProfile, 'slideZ' | 'combinationLength'>,
+) {
   const pose = (a: number) => {
     const upperZ = spec.slideZ + 0.12 * Math.cos(a);
     const x =
@@ -131,7 +135,13 @@ function linkAngle(error: (angle: number) => number) {
   return (lo + hi) / 2;
 }
 
-function circleJoint(a: Vec3, ra: number, b: Vec3, rb: number, high: boolean) {
+export function circleJoint(
+  a: Vec3,
+  ra: number,
+  b: Vec3,
+  rb: number,
+  high: boolean,
+) {
   const dx = b.x - a.x,
     dz = b.z - a.z,
     d = Math.hypot(dx, dz);

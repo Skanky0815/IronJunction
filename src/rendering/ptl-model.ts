@@ -237,23 +237,38 @@ export function placedPtl(
     service,
   );
 }
-export const ptlLabels = (number = '4529') =>
-  [
-    [locoIdentity(number).serial, -0.33, 1.7, 0.155],
-    ['PtL 2/2', -0.33, 1.91, 0.096],
-  ] as const;
+export function ptlLabels(number?: string, dxi = false) {
+  const { serial } = locoIdentity(number ?? (dxi ? '2021' : '4529'));
+  const height = Math.min(1, 4 / serial.length);
+  return dxi
+    ? ([
+        [serial, 0, 2.034, 0.185 * height, 1.365, serial.length],
+        ['D XI', -2.13, 2.087, 0.14, 1.336, 0],
+      ] as const)
+    : ([
+        [serial, -0.33, 1.7, 0.155 * height, 1.342, serial.length],
+        ['PtL 2/2', -0.33, 1.91, 0.096, 1.342, 0],
+      ] as const);
+}
 export function ptlSigns(
   obj: Container,
   angle: number,
   side: boolean,
   number?: string,
+  dxi = false,
 ) {
   const labels = createLegends(obj, side);
+  const plates = ptlLabels(number, dxi);
   for (const s of sides)
-    for (const [text, x, z, h] of ptlLabels(number))
+    for (const [text, x, z, h, y, slots] of plates)
       labels.add(
-        { text, fill: colors.lettering, anchor: [0.5, 0.5] },
-        wallSpec(p(x, s * 1.342, z), angle, s, h / 32),
+        {
+          text,
+          fill: colors.lettering,
+          anchor: [0.5, 0.5],
+          slots: slots || undefined,
+        },
+        wallSpec(p(x, s * y, z), angle, s, h / 32),
       );
   labels.mount();
 }

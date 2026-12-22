@@ -55,6 +55,29 @@ function deliveredLocomotives(s: GameState, count: number) {
 }
 
 describe('Fahrzeugbeschaffung', () => {
+  it('liefert die D XI mit den Vorräten der Lokalbahnlok aus Bayern', () => {
+    const s = rich(),
+      model = 'Bayerische D XI';
+    expect(offerFor(model)).toMatchObject({
+      price: 40000,
+      upkeep: 20,
+      suppliers: ['bayern'],
+    });
+    const order = buy(s, model);
+    applyCommand(s, { type: 'requestFreight' });
+    expect(s.vehicles[order.id]).toMatchObject({
+      model,
+      administration: 'bayern',
+      length: 9.288,
+      weight: 40.2,
+      fuel: 1500,
+      water: 4300,
+      sand: 100,
+      power: 235,
+      maxSpeed: 45,
+    });
+    expect(validateSave(s)).toEqual(s);
+  });
   it('liefert den Glaskasten mit den Vorräten der Lokalbahnlok aus Bayern', () => {
     const s = rich(),
       model = 'Bayerische PtL 2/2';

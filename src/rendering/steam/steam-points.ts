@@ -1,3 +1,4 @@
+import { DXI } from '../../shared/dxi-geometry';
 import { PTL } from '../../shared/ptl-geometry';
 import { S36 } from '../../shared/s36-geometry';
 import { T18 } from '../../shared/t18-geometry';
@@ -27,6 +28,14 @@ export type SteamPoints = {
 const at = (x: number, y: number, z: number): Vec3 => ({ x, y, z });
 
 const POINTS: Record<string, SteamPoints> = {
+  'Bayerische D XI': {
+    part: 'body',
+    shift: 0,
+    chimney: DXI.chimney,
+    cylinder: DXI.cylinder,
+    valve: DXI.valve,
+    radius: DXI.radius,
+  },
   'Bayerische PtL 2/2': {
     part: 'body',
     shift: 0,

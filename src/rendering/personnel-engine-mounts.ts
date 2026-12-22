@@ -1,3 +1,4 @@
+import { dxiAnchors } from './dxi-gear';
 import { ptlAnchors } from './ptl-gear';
 import { s36Offset } from '../shared/s36-geometry';
 import { s36Crew } from './s36-anchors';
@@ -22,6 +23,7 @@ import { g81Anchors } from './g81-anchors';
 import { g81DisplayOffset } from './g81-model';
 import { t3AttachmentAnchors } from './t3-attachment-anchors';
 import { t11Anchors } from './t11-anchors';
+const dxi = dxiAnchors();
 const ptl = ptlAnchors(0);
 export function locomotivePersonnel(
   v: Pick<Vehicle, 'model'>,
@@ -98,6 +100,7 @@ function lookingBack(pose: PersonnelPose): PersonnelPose {
   };
 }
 function engineAnchors(model: string) {
+  if (model === 'Bayerische D XI') return dxi;
   if (model === 'Bayerische PtL 2/2') return ptl;
   if (model === 'Preußische G 10') return g10lAnchors('engine');
   if (model === 'Preußische P 8') return p8Anchors('engine');

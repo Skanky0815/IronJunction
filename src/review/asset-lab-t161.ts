@@ -162,6 +162,7 @@ export function hatchMotion(asset: LabAsset, state: LabState) {
     coal,
     door,
     timing,
+    entry: amount('entryOpen', 'entryClosed'),
     sand: amount('hatchOpen', 'hatchClosed'),
   };
 }

@@ -182,6 +182,9 @@ describe('Rangierer-Slot der Loks (#251)', () => {
         if (model === 'Bayerische PtL 2/2') {
           expect(slots.front).toEqual({ ...slots.rear, x: -slots.rear.x });
           expect(slots.front.z).toBeCloseTo(1.264);
+        } else if (model === 'Bayerische D XI') {
+          expect(slots.front.x).toBeCloseTo(2.12);
+          expect(slots.rear.x).toBeCloseTo(-2.96);
         } else expect(slots.front).toEqual(slots.rear);
         expect(slots.front.beam).toBeNull();
         continue;

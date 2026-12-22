@@ -38,7 +38,7 @@ export function focusTestLevel(ctx: WorldContext, camera: Camera) {
     focusQuarryReview(ctx, camera, poses)
   )
     return true;
-  if (level.startsWith('e2e-ptl') && poses.length) {
+  if ((level.startsWith('e2e-ptl') || level === 'bay-dxi') && poses.length) {
     focusPtl(ctx, camera, poses, level);
   } else if (runningGearLevel() && poses.length)
     focusRunningGear(ctx, camera, poses);
@@ -91,11 +91,18 @@ function focusPtl(
   poses: VehiclePose[],
   level: string,
 ) {
-  const target = poses.find((v) => v.id === 'ptl-4529') ?? poses[0];
+  const target =
+    poses.find((v) => v.id === 'ptl-4529' || v.id === 'dxi-2021') ?? poses[0];
   const rear =
     level.endsWith('-hinten') ||
     new URLSearchParams(location.search).has('heck');
-  camera.focus(target, Math.min(48, (ctx.element.clientWidth - 40) / 10));
+  camera.focus(
+    target,
+    Math.min(
+      48,
+      (ctx.element.clientWidth - 40) / (level === 'bay-dxi' ? 12 : 10),
+    ),
+  );
   turnView(
     ctx,
     camera,

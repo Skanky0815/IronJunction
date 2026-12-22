@@ -1,3 +1,6 @@
+import { DXI } from '../shared/dxi-geometry';
+import { placedDxi } from './dxi-model';
+import { bogieTrackPose } from './cc-track-pose';
 import { workshopTiming } from './workshop-animation';
 import { publishGearPhase } from './gear-phase';
 import { placedPtl, ptlSigns } from './ptl-model';
@@ -8,7 +11,7 @@ import type { DisplayPool } from './display-pool';
 import type { VehiclePose } from './vehicle-layout';
 import { Container, Graphics } from './scene';
 import { ModelLayer } from './model-layer';
-import { seatLoco } from './loco-plate-lettering';
+import { plateKey, seatLoco } from './loco-plate-lettering';
 import {
   initialT11Motion,
   t11GameMotion,
@@ -29,9 +32,10 @@ type Entry = {
   key?: string;
   sand: number;
   angle: number;
+  pose: VehiclePose;
 };
-function selection(angle: number) {
-  const x = 3.602,
+function selection(angle: number, length: number) {
+  const x = length / 2 + 0.1,
     y = 1.55;
   const corners = [
     [-x, -y],
@@ -48,7 +52,16 @@ function selection(angle: number) {
   g.label = 'ptl-selection';
   return g;
 }
-function draw(e: Entry, v: Vehicle, s: GameState, materials: MaterialPalette) {
+function dxiRear(s: GameState, v: Vehicle, pose: VehiclePose) {
+  const target = bogieTrackPose(s, v, 0.12, DXI.rear);
+  const { x, y } = transform(
+    point(target.x - pose.x, target.y - pose.y),
+    point(),
+    -pose.angle,
+  );
+  return { x, y, yaw: target.angle - pose.angle };
+}
+function serviceMotion(e: Entry, v: Vehicle, s: GameState) {
   const dt = s.paused ? 0 : Math.max(0, s.time - (e.motion.time ?? s.time));
   const m = (e.motion = t11GameMotion(e.motion, v, s, radius));
   const sand =
@@ -58,7 +71,8 @@ function draw(e: Entry, v: Vehicle, s: GameState, materials: MaterialPalette) {
     ? 0
     : Math.min(1, Math.max(0, e.sand + (sand ? dt : -dt) / 2.5));
   const timing = workshopTiming(s, v.id);
-  const service = {
+  return {
+    entry: 0,
     water: m.water,
     coal: m.coal,
     sand: e.sand,
@@ -66,24 +80,40 @@ function draw(e: Entry, v: Vehicle, s: GameState, materials: MaterialPalette) {
     cleaning: timing?.elapsed ?? 0,
     remaining: timing?.remaining,
   };
-  const key = JSON.stringify([m.phase, service]);
+}
+function draw(e: Entry, v: Vehicle, s: GameState, materials: MaterialPalette) {
+  const service = serviceMotion(e, v, s),
+    m = e.motion;
+  const rear =
+    v.model === 'Bayerische D XI' ? dxiRear(s, v, e.pose) : undefined;
+  const key = JSON.stringify([m.phase, service, rear]);
   if (e.key === key) return false;
   e.key = key;
   publishGearPhase(v.id, m.phase);
-  const parts = placedPtl(e.angle, m.phase, 'model', service);
+  const parts = rear
+    ? placedDxi(e.angle, m.phase, 'model', service, rear)
+    : placedPtl(e.angle, m.phase, 'model', service);
   if (!gpuActive() || !poseAssembly(e.layer, parts, materials))
     paintCoachLayer(e.layer, parts, materials, false);
   return true;
 }
-function build(entries: Map<string, Entry>, v: Vehicle, angle: number) {
-  const object = new Container({ label: 'vehicle:ptl' }),
+function build(
+  entries: Map<string, Entry>,
+  v: Vehicle,
+  angle: number,
+  pose: VehiclePose,
+) {
+  const object = new Container({
+      label: v.model === 'Bayerische D XI' ? 'vehicle:dxi' : 'vehicle:ptl',
+    }),
     layer = new ModelLayer();
-  object.addChild(layer, selection(angle));
-  ptlSigns(object, angle, false, v.number);
+  object.addChild(layer, selection(angle, v.length));
+  ptlSigns(object, angle, false, v.number, v.model === 'Bayerische D XI');
   entries.set(v.id, {
     object,
     layer,
     angle,
+    pose,
     sand: entries.get(v.id)?.sand ?? 0,
     motion: entries.get(v.id)?.motion ?? initialT11Motion(v),
   });
@@ -98,7 +128,8 @@ function updateEntries(
   for (const [id, e] of entries) {
     const v = s.vehicles[id];
     if (!v || e.object.destroyed) entries.delete(id);
-    else changed = draw(e, v, s, palette) || changed;
+    else if (s.consists.some((c) => c.vehicleIds.includes(id)))
+      changed = draw(e, v, s, palette) || changed;
   }
   return changed;
 }
@@ -114,15 +145,16 @@ export function createWorldPtl(materials: MaterialPalette) {
       s?: GameState,
     ) {
       const angle = gpuActive() ? 0 : pose.angle;
-      const key = 'ptl:' + angle + ':' + v.number;
-      const obj = pool.take(v.id, key, () => build(entries, v, angle));
+      const key = v.model + ':' + angle + ':' + plateKey(v.number);
+      const obj = pool.take(v.id, key, () => build(entries, v, angle, pose));
       const entry = entries.get(v.id)!;
+      entry.pose = pose;
       if (s) draw(entry, v, s, palette);
       seatLoco(obj, pose, v.number);
       if (gpuActive())
         turnObject(obj, pose.angle, {
           label: 'ptl-selection',
-          draw: selection,
+          draw: (a) => selection(a, v.length),
         });
       obj.getChildByLabel('ptl-selection')!.visible = selected;
     },

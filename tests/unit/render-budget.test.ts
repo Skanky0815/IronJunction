@@ -159,6 +159,7 @@ const BUDGET = {
 const VEHICLE_BUDGET: Record<string, number> = {
   t161: 56_000,
   t18: 72_000,
+  dxi: 48000,
   ptl: 36000,
   cc: 58_000,
   'compartment-coach': 49_500,

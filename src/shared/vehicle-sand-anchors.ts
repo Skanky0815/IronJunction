@@ -1,3 +1,4 @@
+import { dxiServicePoints } from './dxi-geometry';
 import { ptlServicePoints } from './ptl-geometry';
 import { s36ServicePoints } from './s36-geometry';
 import { t18ServicePoints } from './t18-geometry';
@@ -26,6 +27,7 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
       x: T3_SAND_INLET.x + T3_GEOMETRY.center,
     }),
   ],
+  'Bayerische D XI': dxiServicePoints('sand'),
   'Bayerische PtL 2/2': ptlServicePoints('sand'),
   'Preußische T 18': t18ServicePoints('sand'),
   'Preußische T 16.1': t161ServicePoints('sand'),

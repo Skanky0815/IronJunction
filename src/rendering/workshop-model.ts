@@ -14,6 +14,7 @@ import { P8 } from './p8-spec';
 
 const ptlFace = point(1.87, 0.46, 2.065);
 const faces: Record<string, Vec3> = {
+  dxi: point(3.86, 0.525, 2.09),
   ptl: ptlFace,
   t3: point(2.98, 0.58, T3.boilerZ),
   t18: point(5.196, Math.abs(T161.doorHinge.y), T161.boilerZ),
