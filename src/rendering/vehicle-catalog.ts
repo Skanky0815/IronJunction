@@ -1,3 +1,5 @@
+import { ITV } from '../shared/itv-geometry';
+import { placedItv } from './itv-model';
 import { R33 } from '../shared/r33-geometry';
 import { DXI } from '../shared/dxi-geometry';
 import { placedR33 } from './r33-model';
@@ -110,6 +112,11 @@ const poseHit =
     hit(pose, p, padding);
 
 export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
+  itv: {
+    parts: () => placedItv(),
+    anchors: MODULAR_ANCHORS,
+    contains: (_v, pose, p, padding) => containsT161(pose, p, padding, ITV),
+  },
   r33: {
     parts: () => placedR33(),
     anchors: MODULAR_ANCHORS,

@@ -1,3 +1,4 @@
+import { ITV, itvServicePoints } from './itv-geometry';
 import { r33ServicePoints } from './r33-geometry';
 import { dxiServicePoints } from './dxi-geometry';
 import { ptlServicePoints } from './ptl-geometry';
@@ -23,6 +24,7 @@ export type ServiceAnchor = {
   evidence: 'provisional' | 'verified';
 };
 const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
+  [ITV.model]: itvServicePoints('water'),
   'Bayerische R 3/3': r33ServicePoints('water'),
   'Bayerische D XI': dxiServicePoints('water'),
   'Bayerische PtL 2/2': ptlServicePoints('water'),

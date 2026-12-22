@@ -1,3 +1,4 @@
+import { ITV, itvServicePoints } from './itv-geometry';
 import { r33ServicePoints } from './r33-geometry';
 import { dxiServicePoints } from './dxi-geometry';
 import { ptlServicePoints } from './ptl-geometry';
@@ -28,6 +29,7 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
       x: T3_SAND_INLET.x + T3_GEOMETRY.center,
     }),
   ],
+  [ITV.model]: itvServicePoints('sand'),
   'Bayerische R 3/3': r33ServicePoints('sand'),
   'Bayerische D XI': dxiServicePoints('sand'),
   'Bayerische PtL 2/2': ptlServicePoints('sand'),

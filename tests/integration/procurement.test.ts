@@ -55,6 +55,31 @@ function deliveredLocomotives(s: GameState, count: number) {
 }
 
 describe('Fahrzeugbeschaffung', () => {
+  it('liefert die I TV mit eigener Nummer und sächsischen Vorräten', () => {
+    const s = rich(),
+      model = 'Sächsische I TV';
+    expect(offerFor(model)).toMatchObject({
+      price: 59000,
+      upkeep: 29.5,
+      suppliers: ['sachsen'],
+    });
+    const order = buy(s, model);
+    expect(s.ledger.balance).toBe(341000);
+    applyCommand(s, { type: 'requestFreight' });
+    expect(s.vehicles[order.id]).toMatchObject({
+      model,
+      number: 'I TV · ' + (7100 + order.serial),
+      administration: 'sachsen',
+      length: 11.62,
+      weight: 59,
+      water: 5000,
+      fuel: 2200,
+      sand: 200,
+      power: 400,
+      maxSpeed: 50,
+    });
+    expect(validateSave(s)).toEqual(s);
+  });
   it('liefert die R 3/3 mit den Vorräten der Rangierlok aus Bayern', () => {
     const s = rich(),
       model = 'Bayerische R 3/3';

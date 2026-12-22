@@ -1,3 +1,4 @@
+import { ITV } from '../shared/itv-geometry';
 import { trainBrakemen } from '../simulation/train-brakemen';
 import { vehicleBrakemanParts, vehicleBrakemanPose } from './vehicle-brakeman';
 import type { Container } from './scene';
@@ -57,6 +58,7 @@ const COMPONENT_CREW = [
   'Preußische G 10',
 ];
 const CREWED = [
+  ITV.model,
   'Preußische T 3',
   'Preußische T 11',
   'Preußische T 18',

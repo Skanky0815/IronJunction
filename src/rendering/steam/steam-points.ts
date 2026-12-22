@@ -1,3 +1,5 @@
+import { bogieTrackPose } from '../cc-track-pose';
+import { ITV } from '../../shared/itv-geometry';
 import { R33 } from '../../shared/r33-geometry';
 import { DXI } from '../../shared/dxi-geometry';
 import { PTL } from '../../shared/ptl-geometry';
@@ -29,6 +31,14 @@ export type SteamPoints = {
 const at = (x: number, y: number, z: number): Vec3 => ({ x, y, z });
 
 const POINTS: Record<string, SteamPoints> = {
+  [ITV.model]: {
+    part: 'body',
+    shift: 0,
+    chimney: ITV.chimney,
+    valve: ITV.valve,
+    cylinder: ITV.cylinder,
+    radius: ITV.radius,
+  },
   'Bayerische R 3/3': {
     part: 'body',
     shift: 0,
@@ -170,11 +180,34 @@ function placed(pose: Pose, shift: number, p: Vec3, side = 1): Vec3 {
   };
 }
 
+function meyerSteam(s: GameState, v: Vehicle) {
+  const pose = bogieTrackPose(s, v, ITV.pivot);
+  return {
+    axis: { x: Math.cos(pose.angle), y: Math.sin(pose.angle) },
+    chimney: placed(pose, 0, ITV.chimney),
+    valve: placed(pose, 0, ITV.valve),
+    radius: ITV.radius,
+    cylinders: [
+      ...[-1, 1].map((side) =>
+        placed(pose.front, -ITV.pivot, ITV.cylinder, side),
+      ),
+      ...[-1, 1].map((side) =>
+        placed(
+          pose.rear,
+          ITV.pivot,
+          { ...ITV.rearCylinder, x: -ITV.rearCylinder.x },
+          side,
+        ),
+      ),
+    ],
+  };
+}
 export function steamPose(s: GameState, v: Vehicle) {
   const points = steamPoints(v),
     poses = vehiclePartPoses(s, v.id),
     pose = poses.find((p) => p.partId === points.part) ?? poses[0];
   if (!pose || pose.offstage) return null;
+  if (v.model === ITV.model) return meyerSteam(s, v);
   return {
     axis: { x: Math.cos(pose.angle), y: Math.sin(pose.angle) },
     chimney: placed(pose, points.shift, points.chimney),

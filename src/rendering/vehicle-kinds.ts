@@ -1,3 +1,4 @@
+import { ITV } from '../shared/itv-geometry';
 import { gwl, bayPost, localKey } from '../shared/bay-local-spec';
 import { isBeerWagon } from './beer-wagon-vehicle';
 import { isShortWagon } from './short-wagon';
@@ -34,6 +35,7 @@ import { isG81Vehicle } from './g81-vehicle';
 type Kind = Pick<Vehicle, 'model' | 'kind'>;
 
 export const VEHICLE_KINDS = [
+  ['itv', (v: Kind) => v.kind === 'locomotive' && v.model === ITV.model],
   [
     'r33',
     (v: Kind) => v.kind === 'locomotive' && v.model === 'Bayerische R 3/3',

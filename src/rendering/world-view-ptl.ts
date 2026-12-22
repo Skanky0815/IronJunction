@@ -1,3 +1,6 @@
+import { ITV } from '../shared/itv-geometry';
+import { itvTrack } from './itv-track';
+import { placedItv, itvSigns } from './itv-model';
 import { R33 } from '../shared/r33-geometry';
 import { DXI } from '../shared/dxi-geometry';
 import { placedR33, r33Signs } from './r33-model';
@@ -69,7 +72,11 @@ function serviceMotion(e: Entry, v: Vehicle, s: GameState) {
     e.motion,
     v,
     s,
-    v.model === 'Bayerische R 3/3' ? R33.radius : radius,
+    v.model === ITV.model
+      ? ITV.radius
+      : v.model === 'Bayerische R 3/3'
+        ? R33.radius
+        : radius,
   ));
   const sand =
     s.consists.find((c) => c.vehicleIds.includes(v.id))?.service?.kind ===
@@ -93,21 +100,29 @@ function draw(e: Entry, v: Vehicle, s: GameState, materials: MaterialPalette) {
     m = e.motion;
   const rear =
     v.model === 'Bayerische D XI' ? dxiRear(s, v, e.pose) : undefined;
-  const key = JSON.stringify([m.phase, service, rear]);
+  const bend = v.model === ITV.model ? itvTrack(s, v) : undefined;
+  const key = JSON.stringify([m.phase, service, rear, bend]);
   if (e.key === key) return false;
   e.key = key;
   publishGearPhase(v.id, m.phase);
-  const parts = rear
-    ? placedDxi(e.angle, m.phase, 'model', service, rear)
-    : (v.model === 'Bayerische R 3/3' ? placedR33 : placedPtl)(
-        e.angle,
-        m.phase,
-        'model',
-        service,
-      );
+  const parts = bend
+    ? placedItv(e.angle, m.phase, 'model', bend, service)
+    : rear
+      ? placedDxi(e.angle, m.phase, 'model', service, rear)
+      : (v.model === 'Bayerische R 3/3' ? placedR33 : placedPtl)(
+          e.angle,
+          m.phase,
+          'model',
+          service,
+        );
   if (!gpuActive() || !poseAssembly(e.layer, parts, materials))
     paintCoachLayer(e.layer, parts, materials, false);
   return true;
+}
+function engineLabel(v: Vehicle) {
+  if (v.model === ITV.model) return 'vehicle:itv';
+  if (v.model === 'Bayerische R 3/3') return 'vehicle:r33';
+  return v.model === 'Bayerische D XI' ? 'vehicle:dxi' : 'vehicle:ptl';
 }
 function build(
   entries: Map<string, Entry>,
@@ -116,16 +131,13 @@ function build(
   pose: VehiclePose,
 ) {
   const object = new Container({
-      label:
-        v.model === 'Bayerische R 3/3'
-          ? 'vehicle:r33'
-          : v.model === 'Bayerische D XI'
-            ? 'vehicle:dxi'
-            : 'vehicle:ptl',
+      label: engineLabel(v),
     }),
     layer = new ModelLayer();
   object.addChild(layer, selection(angle, v.length));
-  if (v.model === 'Bayerische R 3/3') r33Signs(object, angle, false, v.number);
+  if (v.model === ITV.model) itvSigns(object, angle, false, v.number);
+  else if (v.model === 'Bayerische R 3/3')
+    r33Signs(object, angle, false, v.number);
   else ptlSigns(object, angle, false, v.number, v.model === 'Bayerische D XI');
   entries.set(v.id, {
     object,

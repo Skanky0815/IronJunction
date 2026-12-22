@@ -257,3 +257,21 @@ it('zeigt nur Fisch und bestellt den Fischwagen bei Sachsen', () => {
     administration: 'sachsen',
   });
 });
+
+it('zeigt die I TV unter Sachsen mit dem regulären Kaufpreis', () => {
+  open();
+  const badges = within(screen.getByRole('group', { name: 'Bahnverwaltung' }));
+  fireEvent.click(badges.getByRole('button', { name: 'Sachsen' }));
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: /^I TV · Tenderlok I TV/,
+      expanded: false,
+    }),
+  );
+  expect(
+    screen
+      .getByRole('button', { name: 'I TV · Tenderlok I TV kaufen' })
+      .hasAttribute('disabled'),
+  ).toBe(true);
+  expect(screen.getByText('Kassenbestand reicht nicht.')).toBeTruthy();
+});

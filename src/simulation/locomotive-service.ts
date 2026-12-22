@@ -69,6 +69,13 @@ export const serviceClasses: Partial<
   Record<Railway, Record<string, ServiceClass>>
 > = {
   preussen: prussianServices,
+  sachsen: {
+    'I TV': {
+      categories: ['P', 'Ng', 'Üb', 'Lz'],
+      tractiveEffort: 85,
+      info: 'Die sächsische Meyer-Lok bewältigt enge Kurven mit zwei beweglichen Triebwerken. Sie zieht Personen- und Nahgüterzüge und fährt in beiden Richtungen bis zu 50 km/h.',
+    },
+  },
   bayern: {
     'R 3/3': {
       categories: ['Lz'],

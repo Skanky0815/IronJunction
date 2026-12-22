@@ -48,3 +48,20 @@ export function dxiDefaults(train: boolean, engineHalf = half): LabAsset[] {
     { id: 'REF', kind: 'interlocking', x: 17, y: 1, angle: 0 },
   ];
 }
+
+export function ptlTrain(): LabAsset[] {
+  return [1, -1].flatMap((s) => {
+    const angle = s > 0 ? 0 : Math.PI,
+      y = s > 0 ? -1.35 : 5.25;
+    return [
+      { id: 'L' + s, kind: 'ptl:side', x: s * 11.3, y, angle },
+      ...[-9.152, 2.148].map((x, i) => ({
+        id: 'C' + s + i,
+        kind: 'coach-side:c3',
+        x: s * x,
+        y,
+        angle,
+      })),
+    ];
+  });
+}

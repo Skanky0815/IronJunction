@@ -1,3 +1,6 @@
+import { ITV } from '../shared/itv-geometry';
+import { itvTrack } from './itv-track';
+import { itvAnchors } from './itv-model';
 import { r33Anchors } from './r33-gear';
 import { dxiAnchors } from './dxi-gear';
 import { ptlAnchors } from './ptl-gear';
@@ -45,6 +48,26 @@ function bavarianTankLamps(
       spot,
     );
 }
+function itvLamps(
+  sink: LampSink,
+  v: Vehicle,
+  mode: string,
+  pose: Pose,
+  s: GameState,
+  tail: boolean,
+) {
+  const bend = itvTrack(s, v),
+    anchors = itvAnchors(bend);
+  for (const spot of locoLampSpots(v.facing, mode, tail)) {
+    const yaw = spot.end > 0 ? bend.front : bend.rear;
+    lampLight(
+      (p, a, r) => sink(p, a + yaw, r),
+      pose,
+      anchors['light:' + spot.end + ':' + spot.side],
+      spot,
+    );
+  }
+}
 function modularLamps(
   sink: LampSink,
   v: Vehicle,
@@ -53,7 +76,8 @@ function modularLamps(
   s: GameState,
   tail: boolean,
 ) {
-  if (tankLights[v.model]) bavarianTankLamps(sink, v, mode, pose, tail);
+  if (v.model === ITV.model) itvLamps(sink, v, mode, pose, s, tail);
+  else if (tankLights[v.model]) bavarianTankLamps(sink, v, mode, pose, tail);
   else if (isS9Vehicle(v) || v.model === 'Bayerische S 3/6')
     s9Lamps(sink, v, mode, s, tail);
   else if (isG3Vehicle(v) || v.model === 'Preußische S 1')

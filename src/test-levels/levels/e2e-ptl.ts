@@ -1,3 +1,4 @@
+import { itvLevels } from './itv';
 import { localCars } from '../../shared/bay-local-spec';
 import { wagonVehicle } from '../../simulation/wagon-vehicles';
 import { wagonClasses } from '../../simulation/wagon-classes';
@@ -127,6 +128,7 @@ export function levels(): TestLevel[] {
       },
       build: () => localTrain(),
     },
+    ...itvLevels(),
     r33Level,
     dxiLevel,
   ];

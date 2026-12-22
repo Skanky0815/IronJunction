@@ -8,6 +8,8 @@ for (const [level, shunter] of [
   ['e2e-esslingen-rangierer', /^treppe:esslingen-600048:/],
   ['e2e-bierwagen-rangierer', /^treppe:bierwagen-601787:/],
   ['e2e-nm-rangierer', /^treppe:nm-1:/],
+  ['e2e-sax-itv-rangierer', /^itv:itv-1:1$/],
+  ['e2e-sax-itv-rangierer-hinten', /^itv:itv-1:-1$/],
   ['e2e-ptl-vorn', /^ptl:ptl-4529:1$/],
   ['e2e-ptl-hinten', /^ptl:ptl-4529:-1$/],
 ] as const)

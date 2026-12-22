@@ -1,3 +1,4 @@
+import { ITV } from '../shared/itv-geometry';
 import { DXI } from '../shared/dxi-geometry';
 import { PTL } from '../shared/ptl-geometry';
 import type { RegisteredCab } from '../shared/cab-profile';
@@ -44,6 +45,7 @@ export type LocomotiveClass = {
 
 function sandCapacity(key: string) {
   const capacities: Record<string, number> = {
+    itv: 200,
     r33: 100,
     dxi: 100,
     ptl: 50,
@@ -132,6 +134,27 @@ const bavarianPacific: LocomotiveRow = {
   assumed: ['Dienstmasse', 'Anfahrzugkraft', 'Vorräte'],
   source: 'https://de.wikipedia.org/wiki/Bayerische_S_3/6',
 };
+const itv: LocomotiveRow = {
+  key: 'itv',
+  short: 'I TV',
+  serial: ITV.serial,
+  tender: false,
+  axles: "B'B' n4vt",
+  since: 1910,
+  afterPeriod: false,
+  length: ITV.length,
+  weight: 59,
+  power: 400,
+  maxSpeed: 50,
+  tractiveEffort: null,
+  coal: 2.2,
+  water: 5,
+  built: 19,
+  use: 'Personen- und Güterzüge auf Nebenbahnen',
+  info: 'Vierzylinder-Verbundlok der Bauart Meyer für die Windbergbahn.',
+  assumed: [],
+  source: 'https://de.wikipedia.org/wiki/Sächsische_I_TV',
+};
 const r33: LocomotiveRow = {
   key: 'r33',
   short: 'R 3/3',
@@ -202,6 +225,7 @@ export const locomotiveClasses: LocomotiveClass[] = [
   fromRow(glaskasten, 'bayern'),
   fromRow(r33, 'bayern'),
   fromRow(dxi, 'bayern'),
+  fromRow(itv, 'sachsen'),
 ];
 
 export function locomotiveClass(model: string) {

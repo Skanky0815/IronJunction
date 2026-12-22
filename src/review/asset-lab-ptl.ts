@@ -1,6 +1,10 @@
+import { ITV } from '../shared/itv-geometry';
+import type { ItvService } from '../rendering/itv-service';
+import { placedItv, itvSigns } from '../rendering/itv-model';
+import { half as itvHalf, radius as itvRadius } from '../rendering/itv-gear';
 import { placedR33, r33Signs, r33DefaultNumber } from '../rendering/r33-model';
 import { radius as r33Radius, half as r33Half } from '../rendering/r33-gear';
-import { dxiSetup, describeDxi, dxiDefaults } from './asset-lab-dxi';
+import { ptlTrain, dxiSetup, describeDxi, dxiDefaults } from './asset-lab-dxi';
 import { placedDxi } from '../rendering/dxi-model';
 import { radius as dxiRadius, half } from '../rendering/dxi-gear';
 import { hatchMotion, hatchStates } from './asset-lab-t161';
@@ -20,9 +24,18 @@ import { restoreNature, retainNature } from './asset-lab-nature-cache';
 import type { LabView } from './asset-lab-drawing';
 import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset, LabState } from './asset-lab-state';
+const itvSetup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'itv';
 const r33Setup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'r33';
+function itvNumber() {
+  const n = itvSetup()
+    ? new URLSearchParams(location.search).get('nummer')
+    : null;
+  return n && /^\d{1,5}$/.test(n) ? n : ITV.serial;
+}
 function r33Number() {
   const value = r33Setup()
     ? new URLSearchParams(location.search).get('nummer')
@@ -31,7 +44,8 @@ function r33Number() {
 }
 export const ptlSetup = () =>
   typeof location !== 'undefined' &&
-  (r33Setup() ||
+  (itvSetup() ||
+    r33Setup() ||
     dxiSetup() ||
     new URLSearchParams(location.search).get('setup') === 'ptl');
 const train = () =>
@@ -42,15 +56,19 @@ const compare = () =>
   ptlSetup() && new URLSearchParams(location.search).has('lack');
 export const ptlKey = () =>
   ptlSetup()
-    ? (r33Setup()
-        ? 'ironjunction.assetLab.r33.v1.'
-        : dxiSetup()
-          ? 'ironjunction.assetLab.dxi.v1.'
-          : 'ironjunction.assetLab.ptl.v1.') +
+    ? (itvSetup()
+        ? 'ironjunction.assetLab.itv.v1.'
+        : r33Setup()
+          ? 'ironjunction.assetLab.r33.v1.'
+          : dxiSetup()
+            ? 'ironjunction.assetLab.dxi.v1.'
+            : 'ironjunction.assetLab.ptl.v1.') +
       (compare() ? 'lack' : front() ? 'front' : Number(train()))
     : null;
 export function ptlZoom() {
   const v = document.querySelector('#viewport')!;
+  if (itvSetup() && !train())
+    return Math.min((v.clientWidth - 24) / 26, (v.clientHeight - 32) / 22);
   if ((r33Setup() || dxiSetup()) && !train())
     return Math.min((v.clientWidth - 24) / 22, (v.clientHeight - 32) / 22);
   if (compare())
@@ -64,6 +82,14 @@ export function ptlZoom() {
 }
 export function describePtl() {
   if (!ptlSetup()) return;
+  if (itvSetup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Sächsische I TV · ' + itvNumber() + ' · Hartmann 1910 · 11,62 m';
+    document.querySelector('footer')!.textContent =
+      itvNumber() +
+      ' · Entwurf · Zwei Meyer-Triebwerke · Drehzapfenlage geschätzt';
+    return;
+  }
   if (r33Setup()) {
     document.querySelector('.toolbar > span')!.textContent =
       r33Number() === r33DefaultNumber
@@ -95,8 +121,9 @@ function localViews() {
   };
 }
 export function ptlCatalogue(
-  dxi: boolean | 'r33' = false,
+  dxi: boolean | 'r33' | 'itv' = false,
 ): Record<string, Definition> {
+  if (dxi === 'itv') return itvCatalogue();
   if (dxi === 'r33') return r33Catalogue();
   return Object.fromEntries(
     Object.entries(localViews()).map(([variant, label]) => [
@@ -121,11 +148,7 @@ export function ptlCatalogue(
   );
 }
 export function ptlDefaults(): LabAsset[] {
-  if (r33Setup())
-    return dxiDefaults(train(), r33Half).map((a) => ({
-      ...a,
-      kind: a.kind.replace('dxi:', 'r33:') as LabAsset['kind'],
-    }));
+  if (itvSetup() || r33Setup()) return localDefaults(itvSetup());
   if (dxiSetup()) return dxiDefaults(train());
   if (compare())
     return [
@@ -169,6 +192,7 @@ export function ptlPreview(variant: string, dxi = false): PreviewSpec {
 function pose(a: LabAsset, state: LabState) {
   const { elapsed, value } = objectPreview(state, a);
   const { water, coal, sand, door, entry, timing } = hatchMotion(a, state);
+  const itv = a.kind.startsWith('itv:') || a.kind === 'loco:itv';
   const r33 = a.kind.startsWith('r33:') || a.kind === 'loco:r33';
   const dxi = a.kind.startsWith('dxi:') || a.kind === 'loco:dxi';
   const phase =
@@ -176,7 +200,7 @@ function pose(a: LabAsset, state: LabState) {
       (value === 'rolling' ? -1 : value === 'reverseRolling' ? 1 : 0) *
       6) /
     3.6 /
-    (r33 ? r33Radius : dxi ? dxiRadius : radius);
+    (itv ? itvRadius : r33 ? r33Radius : dxi ? dxiRadius : radius);
   return {
     ...labT11View(
       a.kind.endsWith(':rear') && !a.angle ? { ...a, angle: -Math.PI / 2 } : a,
@@ -184,7 +208,8 @@ function pose(a: LabAsset, state: LabState) {
     phase,
     dxi,
     r33,
-    model: r33 ? placedR33 : dxi ? placedDxi : placedPtl,
+    itv,
+    ...localModel(itv, r33, dxi),
     service: { entry, water, coal, sand, door, cleaning: timing?.elapsed ?? 0 },
     variant: a.kind.startsWith('loco:') ? 'model' : a.kind.split(':')[1],
   };
@@ -202,7 +227,8 @@ export function drawPtlAnchors(view: LabView, a: LabAsset, state: LabState) {
 }
 const phases = new WeakMap<Container, string>();
 export function drawLabPtl(view: LabView, a: LabAsset, state: LabState) {
-  const { angle, side, phase, variant, service, dxi, r33 } = pose(a, state);
+  const current = pose(a, state);
+  const { angle, side, phase, variant, service } = current;
   const cached = restoreNature(view, a);
   const obj = cached
     ? view.hits.get(a.id)!
@@ -215,21 +241,22 @@ export function drawLabPtl(view: LabView, a: LabAsset, state: LabState) {
       comparisonTrack(
         angle,
         side,
-        /front|rear/.test(variant) ? 1.8 : r33 ? r33Half : dxi ? half : 3.502,
+        /front|rear/.test(variant) ? 1.8 : current.lengthHalf,
       ),
     );
     view.cars.addChild(obj);
     view.hits.set(a.id, obj);
     retainNature(view, a, obj);
   }
-  const draw = () => paint(view, obj, pose(a, state), cached);
+  const draw = () => paint(view, obj, current, cached);
   if (side) draw();
   else gpuScope(draw);
   phases.set(obj, key);
 }
-function movingParts(dxi: boolean, r33: boolean) {
+function movingParts(dxi: boolean, r33: boolean, itv: boolean) {
+  const prefix = itv ? 'itv:' : r33 ? 'r33:' : dxi ? 'dxi:' : 'ptl:';
   return (q: { id: string }) =>
-    !q.id.startsWith(r33 ? 'r33:' : dxi ? 'dxi:' : 'ptl:') ||
+    !q.id.startsWith(prefix) ||
     /:(rods:|entry-door:|hatch:|smokebox-door|spokes$|counterweight$)/.test(
       q.id,
     );
@@ -246,7 +273,7 @@ function paint(
     ...view.platformMaterials,
   });
   const parts = model(angle, phase, variant, service);
-  const moving = movingParts(dxi, r33);
+  const moving = movingParts(dxi, r33, state.itv);
   if (!cached && !side)
     obj.addChild(
       coachLayer(
@@ -259,27 +286,15 @@ function paint(
   const layer = coachLayer(side ? parts : parts.filter(moving), palette, side);
   layer.label = 'motion';
   obj.addChildAt(layer, side ? 1 : 2);
-  if (!cached && variant !== 'chassis') {
-    if (r33) r33Signs(obj, angle, side, r33Number());
+  if (!cached) signs(obj, state);
+}
+function signs(obj: Container, state: ReturnType<typeof pose>) {
+  const { variant, angle, side, dxi, r33 } = state;
+  if (variant !== 'chassis') {
+    if (state.itv) itvSigns(obj, angle, side, itvNumber());
+    else if (r33) r33Signs(obj, angle, side, r33Number());
     else ptlSigns(obj, angle, side, undefined, dxi);
   }
-}
-
-function ptlTrain(): LabAsset[] {
-  return [1, -1].flatMap((s) => {
-    const angle = s > 0 ? 0 : Math.PI,
-      y = s > 0 ? -1.35 : 5.25;
-    return [
-      { id: 'L' + s, kind: 'ptl:side', x: s * 11.3, y, angle },
-      ...[-9.152, 2.148].map((x, i) => ({
-        id: 'C' + s + i,
-        kind: 'coach-side:c3',
-        x: s * x,
-        y,
-        angle,
-      })),
-    ];
-  });
 }
 
 function lidStates(variant: string, dxi: boolean): PreviewSpec['states'] {
@@ -323,5 +338,58 @@ export function r33Preview(variant: string) {
   return {
     ...spec,
     title: 'R 3/3 · Fahrwerk und Klappen',
+  };
+}
+
+function itvCatalogue(): Record<string, Definition> {
+  return Object.fromEntries(
+    Object.entries(localViews()).map(([variant, label]) => [
+      'itv:' + variant,
+      {
+        label: 'Sächsische I TV · ' + label,
+        prefix: 'ITV-',
+        category: 'vehicle',
+        object: { type: 'itv', variant },
+        vehicle: () =>
+          locomotiveVehicle(
+            locomotiveClass(ITV.model)!,
+            'itv-' + itvNumber(),
+            'I TV · ' + itvNumber(),
+          ),
+      },
+    ]),
+  );
+}
+
+function localDefaults(itv: boolean) {
+  return dxiDefaults(train(), itv ? itvHalf : r33Half).map((a) => ({
+    ...a,
+    kind: a.kind.replace('dxi:', itv ? 'itv:' : 'r33:'),
+    x: itv && !train() ? a.x * 1.17 : a.x,
+  }));
+}
+
+function localModel(itv: boolean, r33: boolean, dxi: boolean) {
+  if (itv)
+    return {
+      lengthHalf: itvHalf,
+      model: (
+        angle: number,
+        phase: number,
+        variant: string,
+        service: ItvService,
+      ) => placedItv(angle, phase, variant, 0, service),
+    };
+  if (r33) return { lengthHalf: r33Half, model: placedR33 };
+  return dxi
+    ? { lengthHalf: half, model: placedDxi }
+    : { lengthHalf: 3.502, model: placedPtl };
+}
+
+export function itvPreview(variant: string) {
+  const spec = ptlPreview(variant);
+  return {
+    ...spec,
+    title: 'I TV · Meyer-Triebwerke',
   };
 }

@@ -263,6 +263,7 @@ it('zeigt die Hoheitszeichen der anbietenden Bahnen auf den Fahrzeugblättern', 
       badge.getAttribute('data-railway'),
     );
   };
+  expect(suppliers('I TV')).toEqual(['sachsen']);
   expect(suppliers('R 3/3')).toEqual(['bayern']);
   expect(suppliers('D XI')).toEqual(['bayern']);
   expect(suppliers('PtL 2/2')).toEqual(['bayern']);

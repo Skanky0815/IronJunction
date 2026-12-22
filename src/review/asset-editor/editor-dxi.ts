@@ -1,3 +1,6 @@
+import { ITV } from '../../shared/itv-geometry';
+import { pivotOffset } from '../../rendering/itv-gear';
+import { placedItv, itvAnchors } from '../../rendering/itv-model';
 import { placedR33 } from '../../rendering/r33-model';
 import { r33Anchors } from '../../rendering/r33-gear';
 import { placedDxi } from '../../rendering/dxi-model';
@@ -59,5 +62,35 @@ function localStates() {
       { id: 'entry', label: 'Führerhaustüren', animated: true },
       { id: 'door', label: 'Rauchkammertür', animated: true },
     ],
+  };
+}
+
+const curve = (value = 0) => value * Math.asin(pivotOffset / 85);
+export function itvEditorAsset(): EditorAsset {
+  return {
+    ...baseAsset(
+      {
+        id: 'lok:itv',
+        label: ITV.model + ' · ' + ITV.serial,
+        mark: 'I TV',
+        category: 'loks',
+        variants,
+      },
+      (v) => placedItv(0, 0, v),
+    ),
+    parts: (v, _params, s) =>
+      placedItv(0, (s.wheel ?? 0) * 2 * Math.PI, v, curve(s.bend), s),
+    anchors: (_params, s) =>
+      itvAnchors(curve(s?.bend), (s?.wheel ?? 0) * 2 * Math.PI),
+    states: [
+      ...localStates().states.filter((s) => s.id !== 'entry'),
+      { id: 'bend', label: 'Kurvenlage bis R 85 m', animated: false },
+    ],
+    figures: {
+      'shunter:1': ['shunter'],
+      'shunter:-1': ['shunter'],
+      'crew:driver': ['driver'],
+      'crew:fireman': ['fireman'],
+    },
   };
 }

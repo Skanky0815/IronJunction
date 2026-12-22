@@ -120,7 +120,7 @@ function timers(track: Track, loco: LocoSteam, dt: number) {
 
 function drains(run: Run) {
   const { loco, track } = run,
-    rate = RATES.drain * run.view.lod;
+    rate = RATES.drain * run.view.lod * (loco.cylinders.length > 2 ? 0.5 : 1);
   if (!(
     loco.drains ??
     (track.run < DRAIN_DISTANCE && track.stood >= DRAIN_STAND)
@@ -128,7 +128,7 @@ function drains(run: Run) {
     return;
   for (const birth of ticksBetween(track.time, loco.time, rate))
     loco.cylinders.forEach((cylinder, i) => {
-      const side = i ? 1 : -1;
+      const side = i % 2 ? 1 : -1;
       send(run, 'drain', cylinder, birth, {
         x: -loco.axis.y * side * DRAIN_PUSH + loco.velocity.x * 0.6,
         y: loco.axis.x * side * DRAIN_PUSH + loco.velocity.y * 0.6,

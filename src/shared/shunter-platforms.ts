@@ -1,3 +1,4 @@
+import { ITV } from './itv-geometry';
 import { R33 } from './r33-geometry';
 import { DXI } from './dxi-geometry';
 import { gwl, bayPost, localCars, type LocalKey } from './bay-local-spec';
@@ -99,6 +100,10 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
     1.49,
     0.915,
   ),
+  [ITV.model]: {
+    front: { ...ITV.step, beam: null },
+    rear: { ...ITV.step, beam: null },
+  },
   'Bayerische R 3/3': {
     front: { ...R33.step(1), beam: null },
     rear: { ...R33.step(1), beam: null },

@@ -1,3 +1,4 @@
+import { ITV } from '../shared/itv-geometry';
 import { gangwayTrackPose } from './express-coach-track';
 import { isBeerWagon, beerTrackPose } from './beer-wagon-vehicle';
 import { isPostVehicle } from './pwpost-vehicle';
@@ -42,6 +43,8 @@ function computeVehiclePoses(s: GameState) {
     };
     if (p.offstage) return p;
     const v = s.vehicles[p.id];
+    if (v.model === ITV.model)
+      return { ...p, ...bogieTrackPose(s, v, ITV.pivot) };
     if (isPostVehicle(v))
       return { ...p, ...bogieTrackPose(s, v, POST.axleBase / 2) };
     if (isShortWagon(v)) return { ...p, ...shortTrackPose(s, v) };

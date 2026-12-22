@@ -118,19 +118,19 @@ it('refuses another coal cycle when the locomotive is full', () => {
   expect(s.events.at(-1)?.message).toContain('bereits voll');
 });
 
-it.each(['water', 'coal'] as const)(
-  'fills the R 3/3 at its %s crane',
-  (kind) => {
-    const model = 'Bayerische R 3/3',
-      { s, c, command } = setup(kind, true, model);
-    applyCommand(s, command);
-    expect(c.service?.kind).toBe(kind);
-    for (let i = 0; i < 5000 && c.service; i++) tick(s);
-    expect(c.service).toBeUndefined();
-    const key = kind === 'water' ? 'water' : 'fuel';
-    expect(s.vehicles['lok-01'][key]).toBeCloseTo(
-      locomotiveClass(model)![key],
-      8,
-    );
-  },
-);
+for (const model of ['Bayerische R 3/3', 'Sächsische I TV'])
+  it.each(['water', 'coal'] as const)(
+    'fills ' + model + ' at its %s crane',
+    (kind) => {
+      const { s, c, command } = setup(kind, true, model);
+      applyCommand(s, command);
+      expect(c.service?.kind).toBe(kind);
+      for (let i = 0; i < 5000 && c.service; i++) tick(s);
+      expect(c.service).toBeUndefined();
+      const key = kind === 'water' ? 'water' : 'fuel';
+      expect(s.vehicles['lok-01'][key]).toBeCloseTo(
+        locomotiveClass(model)![key],
+        8,
+      );
+    },
+  );
