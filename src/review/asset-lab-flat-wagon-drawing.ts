@@ -18,7 +18,7 @@ import type { LabAsset, LabState } from './asset-lab-state';
 export function flatWagonView(a: LabAsset) {
   const entry = definition(a.kind);
   const [v, mode] = entry.object!.variant.split(':');
-  const vehicle = v.startsWith('bay310') ? entry.vehicle?.() : undefined;
+  const vehicle = v.startsWith('bay') ? entry.vehicle?.() : undefined;
   return {
     variant: v as FlatWagonVariant,
     mode,
@@ -43,7 +43,7 @@ export function drawLabFlatWagon(view: LabView, a: LabAsset, state: LabState) {
   };
   if (
     p.side ||
-    (!flatWagonSpec(p.variant).bavarian &&
+    (!p.variant.startsWith('bay') &&
       flatWagonSpec(p.variant).variant !== 'sax15')
   )
     return draw();
@@ -68,7 +68,7 @@ function buildFlatWagon(view: LabView, a: LabAsset) {
       { ...view.coalMaterials, ...view.platformMaterials },
       p.angle,
       p.side,
-      flatWagonSpec(p.variant).bavarian
+      p.variant.startsWith('bay')
         ? 'bayern'
         : flatWagonSpec(p.variant).variant === 'sax15'
           ? 'sachsen'

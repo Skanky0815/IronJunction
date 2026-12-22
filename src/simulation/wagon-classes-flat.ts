@@ -27,6 +27,47 @@ export const flatWagons: WagonDraft[] = [false, true].map((cab) => ({
   assumed: ['Länge über Puffer', 'Eigengewicht', 'Achsstand', 'Ladegewicht'],
   info: `Älterer preußischer Rungenwagen nach II d 5. ${cab ? 'Mit besetzbarem Bremserhaus und Handbremse.' : 'Ungebremste Ausführung ohne Bühne.'} Für Holz, größere Fahrzeuge, Maschinen und kurze Stahlprofile.`,
 }));
+function timberFreight() {
+  return stakeFreight().filter(
+    (g) => g.commodity === 'Rundholz' || g.commodity === 'Schnittholz',
+  );
+}
+export const bay356WagonClass: WagonDraft = {
+  key: 'bay356',
+  ...FLAT_WAGON_VARIANTS.bay356,
+  mark: 'Sml',
+  name: 'Bayerischer Plattformwagen · Blatt 356 mit Bremserhaus',
+  group: 'Güter',
+  shape: 'stake',
+  pattern: 'Blatt 356',
+  since: 1892,
+  axles: 2,
+  weight: 10.3,
+  capacity: 15,
+  cab: 'always',
+  loads: ['Rundholz', 'Schnittholz'],
+  goods: timberFreight(),
+  assumed: ['Eigengewicht', 'Ladegewicht', 'Bremsgewicht', 'Anstrich'],
+  info: 'Zweiachsiger Plattformwagen mit acht eisernen Steckrungen und geschlossenem Bremserhaus. Die Handbremse wirkt bei besetztem Bremserhaus. Für bis zu 14 t Rundholz oder Schnittholz.',
+};
+export const bay358WagonClass: WagonDraft = {
+  key: 'bay358',
+  ...FLAT_WAGON_VARIANTS.bay358,
+  mark: 'Sml',
+  name: 'Bayerischer Plattformwagen · Blatt 358 I',
+  group: 'Güter',
+  shape: 'stake',
+  pattern: 'Blatt 358 I',
+  since: 1890,
+  axles: 3,
+  weight: 8.1,
+  capacity: 15,
+  cab: 'none',
+  loads: ['Rundholz', 'Schnittholz'],
+  goods: timberFreight(),
+  assumed: ['Anstrich'],
+  info: 'Dreiachsiger Plattformwagen mit acht eisernen Steckrungen und niedrigen Bordwänden. Ohne Handbremse. Für bis zu 14 t Rundholz oder Schnittholz.',
+};
 export const saxonWagons: WagonDraft[] = saxonStyles.map(
   ({ key, variant, name }) => ({
     key,
@@ -41,9 +82,7 @@ export const saxonWagons: WagonDraft[] = saxonStyles.map(
     capacity: 15,
     cab: 'always',
     loads: ['Rundholz', 'Schnittholz'],
-    goods: stakeFreight().filter(
-      (g) => g.commodity === 'Rundholz' || g.commodity === 'Schnittholz',
-    ),
+    goods: timberFreight(),
     assumed: ['Gattungszeichen', 'Eigengewicht', 'Bremsgewicht', 'Anstrich'],
     info:
       'Sächsischer offener Wagen mit hölzernen Einsteckrungen und Spindelbremse. ' +

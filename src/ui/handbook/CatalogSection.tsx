@@ -32,13 +32,16 @@ function FreightWagons() {
       Leergut. Der II c 13 nimmt zusätzlich Expressgut auf. Für Maschinen,
       Fahrzeuge und kurze Stahlprofile bis 14 t eignen sich auch die Rungenwagen
       II d 5 und A4. Den sächsischen Rungenwagen mit Handbremse gibt es in Grau
-      und Rotbraun. Beide laden bis zu 14 t Rund- oder Schnittholz. Der kurze Ot
-      und die beiden bayerischen Wagen nach Blatt 310 fassen jeweils 12,5 t
-      Kohle oder Schotter. Alle drei sind ungebremst. Die Bayern nehmen auch 12
-      t Rundholz auf. Alle fünf Länderbahnen bieten den Arbeitswagen X für 10 t
-      Schotter ohne Bremsstand, mit Bremserhaus oder mit Handbremsbühne an. Den
-      V für Kleinvieh gibt es mit und ohne Bremserhaus. Den Fischwagen kannst du
-      bei Sachsen kaufen. Er nimmt ausschließlich Fisch auf, bis zu 15 t.
+      und Rotbraun. Beide laden wie die bayerischen Sml bis zu 14 t Rund- oder
+      Schnittholz. Der Zweiachser nach Blatt 356 hat eine Handbremse, die ein
+      Bremser bedienen muss. Der Dreiachser nach Blatt 358 I ist ungebremst. Der
+      kurze Ot und die beiden bayerischen Wagen nach Blatt 310 fassen jeweils
+      12,5 t Kohle oder Schotter. Alle drei sind ungebremst. Die Wagen nach
+      Blatt 310 nehmen auch 12 t Rundholz auf. Alle fünf Länderbahnen bieten den
+      Arbeitswagen X für 10 t Schotter ohne Bremsstand, mit Bremserhaus oder mit
+      Handbremsbühne an. Den V für Kleinvieh gibt es mit und ohne Bremserhaus.
+      Den Fischwagen kannst du bei Sachsen kaufen. Er nimmt ausschließlich Fisch
+      auf, bis zu 15 t.
     </li>
   );
 }

@@ -10,13 +10,13 @@ export function flatWagonCargo(s: FlatWagonSpec, load: FlatWagonLoad) {
   if (
     typeof load !== 'string' ||
     load === 'empty' ||
-    (s.variant === 'sax15' && load === 'steel')
+    ((s.bayPlatform || s.variant === 'sax15') && load === 'steel')
   )
     return [];
   const deck = {
     halfLength: s.halfDeck - 0.4,
     halfWidth: 1.1,
-    floor: 1.42,
+    floor: s.bayPlatform ? s.floor + 0.1 : 1.42,
     supports: [-3.6, 0, 3.6],
   };
   const low = load.endsWith('-low');
@@ -32,7 +32,18 @@ export function flatWagonCargo(s: FlatWagonSpec, load: FlatWagonLoad) {
   return low ? shifted : [...shifted, securing(s, load)];
 }
 function securing(s: FlatWagonSpec, load: FlatWagonLoad) {
-  const top = load === 'boards' ? 2.1 : load === 'logs' ? 2.65 : 1.95;
+  if (s.bayPlatform && load === 'logs')
+    return part(
+      'cargo-securing',
+      [-3.6, 3.6].flatMap((x) => logStraps(x - s.bodyShift, s.floor)),
+    );
+  const top = s.bayPlatform
+    ? s.floor + 0.755
+    : load === 'boards'
+      ? 2.1
+      : load === 'logs'
+        ? 2.65
+        : 1.95;
   return part(
     'cargo-securing',
     [-3.6, 3.6].flatMap((x) => straps(x - s.bodyShift, top)),
@@ -56,5 +67,22 @@ function straps(x: number, top: number) {
     tube(point(x, -1.25, 1.1), point(x, -1.14, top), 0.016, 0x42483d),
     tube(point(x, -1.14, top), point(x, 1.14, top), 0.016, 0x42483d),
     tube(point(x, 1.14, top), point(x, 1.25, 1.1), 0.016, 0x42483d),
+  ];
+}
+
+function logStraps(x: number, z: number) {
+  const at = (y: number, h: number) => point(x, y, z + h);
+  return [
+    tube(at(-0.43, 1.315), at(0.43, 1.315), 0.016, 0x42483d),
+    ...[-1, 1].flatMap((d) => {
+      const points = [
+        at(1.23 * d, -0.09),
+        at(1.092 * d, 0.36),
+        at(0.63 * d, 1.2),
+        at(0.548 * d, 1.283),
+        at(0.43 * d, 1.315),
+      ];
+      return points.slice(1).map((p, i) => tube(points[i], p, 0.016, 0x42483d));
+    }),
   ];
 }

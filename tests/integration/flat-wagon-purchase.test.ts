@@ -16,16 +16,21 @@ import { trainBrakemen } from '../../src/simulation/train-brakemen';
 import { validateSave } from '../../src/persistence/save';
 import { vehicleBrakemanParts } from '../../src/rendering/vehicle-brakeman';
 import { isFlatWagonVehicle } from '../../src/rendering/flat-wagon-vehicle';
-it.each(['sax15', 'sax15grau'])('limits %s to approved timber loads', (key) => {
-  const wagon = wagonClasses.find((c) => c.key === key)!;
-  expect(wagon.goods?.map((g) => g.commodity).sort()).toEqual([
-    'Rundholz',
-    'Schnittholz',
-  ]);
-  expect(wagon.loads).toEqual(['Rundholz', 'Schnittholz']);
-});
+it.each(['sax15', 'sax15grau', 'bay356'])(
+  'limits %s to approved timber loads',
+  (key) => {
+    const wagon = wagonClasses.find((c) => c.key === key)!;
+    expect(wagon.goods?.map((g) => g.commodity).sort()).toEqual([
+      'Rundholz',
+      'Schnittholz',
+    ]);
+    expect(wagon.loads).toEqual(['Rundholz', 'Schnittholz']);
+  },
+);
 
 it.each([
+  ['bay356', 12.2, 10.3, 5700, true],
+  ['bay358', 11.224, 8.1, 4500, false],
   ['smlpr', 11.5, 9.5, 5200, false],
   ['smlprcab', 12.2, 10.3, 5700, true],
   ['sax15', 12, 10.3, 5700, true],
@@ -119,22 +124,29 @@ it('mans the rear Saxon brake cab on the I TV train', () => {
   );
 });
 
-it.each(bay310Styles)(
-  'delivers $key with individual numbers',
-  ({ key, variant }) => {
-    const s = loadingWorld(),
-      model = wagonClasses.find((c) => c.key === key)!.model;
-    for (let i = 0; i < 2; i++) applyCommand(s, { type: 'buyVehicle', model });
-    applyCommand(s, { type: 'requestFreight' });
-    const cars = [s.vehicles['kauf-1'], s.vehicles['kauf-2']];
-    expect(cars[0].number).not.toEqual(cars[1].number);
-    for (const v of cars) {
-      expect(v).toMatchObject({ model, capacity: 12.5, brakeCab: false });
-      expect(brakeEquipment(v).handWeight).toBe(0);
-      expect(
-        flatPlates(variant, v.administration, v.number)[0].caption?.lines,
-      ).toContain(v.number.replace(/^Oc?\s+/, ''));
-    }
-    expect(validateSave(JSON.parse(JSON.stringify(s)))).toEqual(s);
-  },
-);
+it.each([
+  ...bay310Styles,
+  { key: 'bay356', variant: 'bay356' },
+  { key: 'bay358', variant: 'bay358' },
+] as const)('delivers $key with individual numbers', ({ key, variant }) => {
+  const s = loadingWorld(),
+    model = wagonClasses.find((c) => c.key === key)!.model;
+  for (let i = 0; i < 2; i++) applyCommand(s, { type: 'buyVehicle', model });
+  applyCommand(s, { type: 'requestFreight' });
+  const cars = [s.vehicles['kauf-1'], s.vehicles['kauf-2']];
+  expect(cars[0].number).not.toEqual(cars[1].number);
+  for (const v of cars) {
+    expect(v).toMatchObject({
+      model,
+      capacity: key.startsWith('bay31') ? 12.5 : 15,
+      brakeCab: key === 'bay356',
+    });
+    expect(brakeEquipment(v).handWeight).toBe(key === 'bay356' ? 10 : 0);
+    expect(
+      flatPlates(variant, v.administration, v.number).flatMap(
+        (p) => p.caption?.lines ?? [],
+      ),
+    ).toContain(v.number.replace(/^(?:Oc?|Sml)\s+/, ''));
+  }
+  expect(validateSave(JSON.parse(JSON.stringify(s)))).toEqual(s);
+});

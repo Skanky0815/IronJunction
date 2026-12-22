@@ -1,3 +1,4 @@
+import { bayPlatformPlates } from './bay358';
 import { bay310Plates } from './bay310';
 import type { Railway } from '../shared/railways';
 import { marks, type Mark } from './lettering/ownership/marks';
@@ -138,6 +139,15 @@ export function flatPlates(
   mark: Railway = 'preussen',
   number?: string,
 ): WagonPlate[] {
+  if (v === 'bay356')
+    return bayPlatformPlates(
+      number || '77 526',
+      1.375,
+      1.56,
+      flatWagonSpec(v).bodyShift,
+    );
+  if (v === 'bay358')
+    return bayPlatformPlates(number || 'Au 78 401', 1.266, 1.49);
   if (flatWagonSpec(v).bavarian)
     return bay310Plates(v === 'bay310-high', number);
   const plate = ownedPlate(goodsPlates.flat(v), mark);

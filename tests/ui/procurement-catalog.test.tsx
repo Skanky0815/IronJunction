@@ -306,3 +306,21 @@ it.each(['O', 'Oc'])('bestellt Blatt 310 als %s', (mark) => {
     model: mark + ' · Bayern Blatt 310 ' + (mark === 'O' ? 'I' : 'II'),
   });
 });
+it('bestellt den dreiachsigen Sml aus Bayern', () => {
+  const { latest } = open();
+  search('Blatt 358');
+  fireEvent.click(screen.getByRole('button', { name: / kaufen$/ }));
+  expect(latest.state.purchases[0]).toMatchObject({
+    administration: 'bayern',
+    model: 'Sml · Bayern Blatt 358 I',
+  });
+});
+it('bestellt den gebremsten Sml aus Bayern', () => {
+  const { latest } = open();
+  search('Blatt 356');
+  fireEvent.click(screen.getByRole('button', { name: / kaufen$/ }));
+  expect(latest.state.purchases[0]).toMatchObject({
+    administration: 'bayern',
+    model: 'Sml · Bayern Blatt 356 mit Bremserhaus',
+  });
+});

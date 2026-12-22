@@ -38,7 +38,7 @@ function addLettering(
   const s = flatWagonSpec(v);
   const plates = flatPlates(v, mark, number);
   const legends = wagonLegends(object, angle, side, plates);
-  if (s.bavarian || s.variant === 'sax15') return legends.mount();
+  if (v.startsWith('bay') || s.variant === 'sax15') return legends.mount();
   for (const sign of [-1, 1])
     for (const label of flatWagonLabels(s.rail, mark))
       legends.add(

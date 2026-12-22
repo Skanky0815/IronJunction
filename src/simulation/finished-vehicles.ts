@@ -41,6 +41,8 @@ const WAGONS = new Set([
   'smlprcab',
   'bay310',
   'bay310hoch',
+  'bay358',
+  'bay356',
   'sax15',
   'sax15grau',
   'sml',

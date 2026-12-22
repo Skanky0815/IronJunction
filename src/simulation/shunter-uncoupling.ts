@@ -5,6 +5,7 @@ import { baggageStep } from '../shared/baggage-steps';
 import type { Consist, GameState, Vehicle, Uncoupling } from '../shared/types';
 import { localKey } from '../shared/bay-local-spec';
 import {
+  bayPlatformStand,
   localDeck,
   postStand,
   gwlStand,
@@ -75,6 +76,8 @@ export function offsets(s: GameState, ids: string[]) {
 
 function wagonSlot(v: Vehicle, end: 1 | -1) {
   const key = wagonClass(v.model)?.key;
+  if (key === 'bay356' || key === 'bay358')
+    return bayPlatformStand(v.length, end, key === 'bay356');
   if (key === 'gwl') return gwlStand(end);
   if (key === 'pwpostl') return postStand(end);
   const local = localKey(v.model);

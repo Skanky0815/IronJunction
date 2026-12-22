@@ -45,9 +45,18 @@ export function flatWagonBounds(
   const halfWidth = spec.halfWidth + 0.17;
   const corners = [-v.length / 2, v.length / 2].flatMap((x) =>
     [-halfWidth, halfWidth].flatMap((y) =>
-      [0, spec.bavarian ? 3.302 : spec.variant === 'sax15' ? 3.195 : 3.15].map(
-        (z) => project(transform(point(x, y, z), point(), angle)),
-      ),
+      [
+        0,
+        spec.threeAxle
+          ? 2.866
+          : spec.bavarian
+            ? 3.302
+            : spec.bayCab
+              ? 3.247
+              : spec.variant === 'sax15'
+                ? 3.195
+                : 3.15,
+      ].map((z) => project(transform(point(x, y, z), point(), angle))),
     ),
   );
   return {

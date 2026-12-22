@@ -14,6 +14,8 @@ import { pfwWagon } from './wagon-classes-pfw';
 import { SSML_GEOMETRY } from '../shared/ssml-geometry';
 import {
   bay310Wagons,
+  bay358WagonClass,
+  bay356WagonClass,
   flatWagons,
   railWagon,
   saxonWagons,
@@ -152,6 +154,8 @@ export const goodsWagons: WagonDraft[] = [
   ...flatWagons,
   ...saxonWagons,
   ...bay310Wagons,
+  bay358WagonClass,
+  bay356WagonClass,
   railWagon,
   goods({
     key: 'ssml',

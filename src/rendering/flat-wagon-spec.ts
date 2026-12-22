@@ -17,23 +17,28 @@ export const FLAT_BLACK = 0x30362f;
 export const FLAT_RED = 0x884a3b;
 export function flatWagonSpec(style: FlatWagonVariant) {
   const variant = style === 'sax15-grey' ? 'sax15' : style;
-  const rail = variant === 'a11',
+  const threeAxle = variant === 'bay358',
+    bayCab = variant === 'bay356',
+    rail = variant === 'a11',
     bavarian = variant.startsWith('bay310'),
     saxon = variant === 'sax15',
-    cab = saxon || variant === 'iid5-cab';
+    cab = bayCab || saxon || variant === 'iid5-cab';
   return {
     variant,
+    threeAxle,
+    bayCab,
+    bayPlatform: bayCab || threeAxle,
     rail,
     bavarian,
     cab,
     length: FLAT_WAGON_VARIANTS[variant].length,
     axleBase: FLAT_WAGON_VARIANTS[variant].axleBase,
-    bodyShift: cab ? 0.35 : 0,
-    halfDeck: bavarian ? 3.5 : saxon ? 5 : rail ? 6.5 : 5.1,
-    halfWidth: bavarian ? 1.245 : rail ? 1.36 : 1.3,
-    shift: saxon ? 0 : cab ? 0.35 : 0,
-    floor: bavarian ? 1.202 : 1.3,
-    stakes: bavarian ? 0 : saxon ? 9 : rail ? 6 : 8,
+    bodyShift: bayCab ? 0.375 : cab ? 0.35 : 0,
+    halfDeck: threeAxle ? 5 : bavarian ? 3.5 : saxon ? 5 : rail ? 6.5 : 5.1,
+    halfWidth: platformWidth(variant),
+    shift: bayCab || saxon ? 0 : cab ? 0.35 : 0,
+    floor: threeAxle ? 1.231 : bavarian ? 1.202 : 1.3,
+    stakes: bayCab || threeAxle ? 4 : bavarian ? 0 : saxon ? 9 : rail ? 6 : 8,
   };
 }
 export type FlatWagonSpec = ReturnType<typeof flatWagonSpec>;
@@ -53,3 +58,10 @@ export const flatBodyEnd = (s: FlatWagonSpec, end: number) =>
   flatFrameEnd(s, end) + end * 0.075;
 export const flatDeckEnd = (s: FlatWagonSpec, end: number) =>
   flatBodyEnd(s, end) - (s.cab && end > 0 ? 0.75 : 0);
+
+function platformWidth(v: FlatWagonVariant) {
+  if (v === 'bay356') return 1.369;
+  if (v === 'bay358') return 1.26;
+  if (v.startsWith('bay310')) return 1.245;
+  return v === 'a11' ? 1.36 : 1.3;
+}

@@ -12,8 +12,8 @@ import {
 } from './flat-wagon-spec';
 export function flatWagonCab(s: FlatWagonSpec) {
   const x = flatDeckEnd(s, 1);
-  const recess = s.variant === 'sax15' ? 0.26 : 0;
-  const lift = s.variant === 'sax15' ? 0.135 : 0;
+  const recess = s.bayCab ? 0.187 : s.variant === 'sax15' ? 0.26 : 0;
+  const lift = s.bayCab ? 0.187 : s.variant === 'sax15' ? 0.135 : 0;
   return [
     part('cab-deck', [
       box(x, -s.halfWidth, 1.24, 0.75, s.halfWidth * 2, 0.065 + lift, black),
@@ -35,7 +35,7 @@ export function flatWagonCab(s: FlatWagonSpec) {
       origin: point(p.origin.x, p.origin.y, p.origin.z + lift),
     })),
     ...[-1, 1].map((side) =>
-      part('cab-access:' + side, access(side), point(x)),
+      part('cab-access:' + side, access(side, s.bayCab ? lift : 0), point(x)),
     ),
   ];
 }
@@ -74,7 +74,7 @@ function roof() {
     );
   });
 }
-function access(side: number) {
+function access(side: number, lift: number) {
   return [
     ...[0, 1].map((i) =>
       box(
@@ -95,20 +95,21 @@ function access(side: number) {
         black,
       ),
     ),
-    ...handrails(side),
+    ...handrails(side, lift),
   ];
 }
-function handrails(side: number) {
+function handrails(side: number, lift: number) {
+  const x = lift ? 0.65 : 0.72;
   return [
     tube(
-      point(0.72, side * 0.65, 2.18),
-      point(0.72, side * 1.18, 1.8),
+      point(x, side * (lift ? 0.625 : 0.65), 2.18 + lift),
+      point(x, side * 1.18, 1.8 + lift),
       0.022,
       black,
     ),
     tube(
-      point(0.72, side * 1.18, 1.8),
-      point(0.72, side * 1.18, 1.3),
+      point(x, side * 1.18, 1.8 + lift),
+      point(x, side * 1.18, 1.3 + lift),
       0.022,
       black,
     ),

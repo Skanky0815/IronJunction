@@ -1,3 +1,5 @@
+import { bay356Editor } from './editor-bay356';
+import { bay358Editor } from './editor-bay358';
 import { bay310Editor } from './editor-bay310';
 import { sax15Editor } from './editor-sax15';
 import { itvEditorAsset, dxiEditorAsset, r33EditorAsset } from './editor-dxi';
@@ -30,6 +32,8 @@ function readOnly(
 }
 
 function wagonAsset(c: WagonClass): EditorAsset {
+  if (c.key === 'bay356') return bay356Editor();
+  if (c.key === 'bay358') return bay358Editor();
   if (c.key === 'bay310') return bay310Editor();
   if (c.key === 'sax15') return sax15Editor();
   const cabs = wagonVariantOptions(c).brakeCab;
@@ -90,6 +94,7 @@ export function editorCatalogue(): EditorAsset[] {
   ].map(wagonAsset);
   return (cached = [
     pwpostEditorAsset(),
+
     ...wagons,
     ...locoEditorAssets(),
     itvEditorAsset(),

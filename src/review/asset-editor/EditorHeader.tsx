@@ -94,11 +94,15 @@ function SaveButton() {
 function Title() {
   const { asset } = useEditor();
   const setup =
-    asset.id === 'wagen:bay310'
-      ? 'bay310'
-      : asset.id === 'wagen:sax15'
-        ? 'sax15'
-        : 'pwpost';
+    asset.id === 'wagen:bay356'
+      ? 'bay356'
+      : asset.id === 'wagen:bay358'
+        ? 'bay358'
+        : asset.id === 'wagen:bay310'
+          ? 'bay310'
+          : asset.id === 'wagen:sax15'
+            ? 'sax15'
+            : 'pwpost';
   return (
     <div className="editor-title">
       <h1>Asset-Editor</h1>

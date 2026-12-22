@@ -989,3 +989,15 @@ Beide Anstriche sind separat bestellbar. Das Gattungszeichen Sml ist eine Zuordn
 Der grüne Anstrich mit gelben Anschriften orientiert sich an der [Übersicht bayerischer Güterwagen](https://de.wikipedia.org/wiki/Liste_bayerischer_G%C3%BCterwagen). Das gekrönte Rautenwappen aus dem Baukasten steht für die frühe Farbgebung. Nummern und erhöhte Tragfähigkeit von 12,5 t stammen aus späteren Bestandsangaben. Diese Kombination ist für die beiden Einzelwagen um 1920 nicht belegt.
 
 Eigengewicht, Preis, Geschwindigkeit und die Höchstmengen je Ladegut sind Spielannahmen. Die Güterauswahl folgt dem Omk A1, begrenzt auf 12,5 t. Bei Zuckerrüben und Rübenschnitzeln berücksichtigt die Menge die unterschiedliche Bordwandhöhe. Die Zuordnung im Katalog erzeugt keine eigenen Transportaufträge.
+
+### Bayerischer Plattformwagen Sml, Blatt 358 I
+
+Die [Wagentabelle zu Blatt 358 I](https://de.wikipedia.org/wiki/K.B.Sts.B_Blatt_358#Wagennummern) nennt für das Baulos 1890 drei Achsen mit je 3,50 m Abstand, 11,224 m über Puffer, 10 × 2,43 m Ladefläche, 290 mm Bordhöhe, 8,1 t Eigengewicht und 15 t Ladegewicht. Bei widersprüchlichen Angaben in der Übersicht hat die Zeile des Bauloses Vorrang. Die Nummern Au 78 401 bis 403 entsprechen der späteren bayerischen Nummerngruppe.
+
+Das Modell kombiniert die ältere grüne Farbgebung mit gelben Anschriften. Anordnung und Höhe der acht Kipfstangen, Scharniere, Griffe und Anschriften sind angenähert. Der Baukasten liefert 1-m-Speichenräder und Standardpuffer. Die drei Radsätze sind im Modell fest, die Endachsen lenken nicht separat. Die Grenze von 14 t je Holzladung folgt den übrigen Rungenwagen im Spiel. Die Betriebsnummer stammt im Spiel aus dem Fahrzeugbestand.
+
+### Bayerischer Plattformwagen Sml, Blatt 356 mit Bremserhaus
+
+Die [Übersicht der bayerischen Plattformwagen](https://de.wikipedia.org/wiki/Liste_bayerischer_G%C3%BCterwagen#Übersicht_über_die_Plattform-_und_Rungenwagen) nennt für die 79 gebremsten Wagen von 1892 bis 1896 eine Länge von 12,20 m über Puffer, 6,60 m Achsstand, 3,247 m Höhe, ein geschlossenes bayerisches Bremserhaus, 300 mm Bordwände und acht Kipfstangen. Die Testebene nutzt Nummern ab 77 526 aus der gebremsten Gruppe.
+
+Die 27 m² Ladefläche sind als 10,20 × 2,648 m ausgelegt. Das grün gestrichene Haus mit gewölbtem Dach, Fensterteilung, Handläufen und Stufen ist eine Annäherung mit dem gemeinsamen Bremserhausbaukasten. Die Achsen sitzen symmetrisch zum Rahmen. Für das Spiel sind wie beim gleich langen II d 5 mit Bremserhaus 10,3 t Eigengewicht, 15 t Ladegewicht, 10 t Handbremsgewicht und 65 km/h angesetzt. Rundholz und Schnittholz sind jeweils auf 14 t begrenzt. Die 8,1 in der Wagentabelle bezeichnen den Laderaum in m³.

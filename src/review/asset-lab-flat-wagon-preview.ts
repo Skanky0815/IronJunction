@@ -6,11 +6,12 @@ export function flatWagonPreviewSpec(kind: string): PreviewSpec {
   const variant = definition(kind).object!.variant;
   const bavarian = variant.startsWith('bay310');
   const saxon = variant.startsWith('sax15');
-  const cab = saxon || variant.startsWith('iid5-cab:');
+  const cab =
+    variant.startsWith('bay356') || saxon || variant.startsWith('iid5-cab:');
   return {
     kind: 'vehicle',
     title:
-      (bavarian ? 'Bayern · Blatt 310' : saxon ? 'Sachsen · 15 t' : 'Sml') +
+      previewTitle(variant) +
       ' · Radlauf' +
       (bavarian ? ' und Ladetüren' : cab ? ' und Bremserhaustür' : ''),
     duration: 8,
@@ -41,4 +42,11 @@ export function flatWagonPreviewMotion(
     door:
       p.value === 'doorOpen' ? ease : p.value === 'doorClosed' ? 1 - ease : 0,
   };
+}
+
+function previewTitle(variant: string) {
+  if (variant.startsWith('bay356')) return 'Bayern · Blatt 356';
+  if (variant.startsWith('bay358')) return 'Bayern · Blatt 358 I';
+  if (variant.startsWith('bay310')) return 'Bayern · Blatt 310';
+  return variant.startsWith('sax15') ? 'Sachsen · 15 t' : 'Sml';
 }

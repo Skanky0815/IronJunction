@@ -26,6 +26,8 @@ export const SHUNTER_PLATFORMS = new Set([
   'smlprcab',
   'bay310',
   'bay310hoch',
+  'bay358',
+  'bay356',
   'sax15',
   'sax15grau',
   'sml',
@@ -139,4 +141,15 @@ export const locoSlot = (model: string, end: 1 | -1) =>
 
 export function localDeck(key: LocalKey, end: number) {
   return { x: end * (localCars[key].half + 0.4), y: end * 0.92, z: 1.205 };
+}
+
+export function bayPlatformStand(length: number, end: number, cab: boolean) {
+  const beam = length / 2 - 0.65;
+  return cab && end > 0
+    ? { x: beam - 0.35, y: 1.3, z: 0.725 }
+    : {
+        x: end * (beam + FRONT_STEP.reach),
+        y: end * FRONT_STEP.y,
+        z: FRONT_STEP.top,
+      };
 }

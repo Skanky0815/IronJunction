@@ -1,10 +1,13 @@
+import { bayPlatformStand } from '../shared/shunter-platforms';
+import { bay356Parts } from './bay356';
+import { bay358Parts } from './bay358';
 import { bay310Cargo } from './bay310-cargo';
 import { bay310Parts } from './bay310';
 import { saxonBody, saxonGrey } from './saxon-stake-wagon';
 import { wagonStepAnchor } from './goods-wagon-steps';
 import { flatWagonSpokes } from './flat-wagon-wheels';
 import { point, placeAssembly, transform, type Part } from './modular/assembly';
-import { wagonRunningGear } from './goods-wagon-running-gear';
+import { wagonAxle, wagonRunningGear } from './goods-wagon-running-gear';
 import {
   flatWagonSpec,
   flatFrameEnd,
@@ -31,6 +34,10 @@ export function flatWagonParts(
   return v === 'sax15-grey' ? parts.map(saxonGrey) : parts;
 }
 function bodyParts(s: FlatWagonSpec, load: FlatWagonLoad) {
+  if (s.bayCab)
+    return [...bay356Parts(s), ...runningGear(s), ...flatWagonCargo(s, load)];
+  if (s.threeAxle)
+    return [...bay358Parts(s), ...runningGear(s), ...flatWagonCargo(s, load)];
   if (s.bavarian)
     return [...bay310Parts(s), ...runningGear(s), ...bay310Cargo(s, load)];
   return [
@@ -42,7 +49,9 @@ function bodyParts(s: FlatWagonSpec, load: FlatWagonLoad) {
   ];
 }
 function runningGear(s: FlatWagonSpec) {
-  return wagonRunningGear(s.axleBase, s.cab).map((p) => ({
+  const gear = wagonRunningGear(s.axleBase, s.cab);
+  if (s.threeAxle) gear.push(...wagonAxle(0, 2, false));
+  return gear.map((p) => ({
     ...p,
     id: p.id.replace('g10:', 'flat:'),
     parent: 'flat',
@@ -78,23 +87,24 @@ export function placedFlatWagon(
     angle: p.angle + angle,
   }));
 }
+function flatShunterStand(s: FlatWagonSpec, end: number) {
+  if (s.bayPlatform) return bayPlatformStand(s.length, end, s.cab);
+  return s.cab && end > 0
+    ? point(flatDeckEnd(s, 1) + 0.325, 1.3, 0.725)
+    : wagonStepAnchor(end, flatFrameEnd(s, end));
+}
 export function flatWagonAnchors(
   v: FlatWagonVariant,
 ): Record<string, ReturnType<typeof point>> {
   const s = flatWagonSpec(v);
-  return Object.fromEntries(
+  const anchors = Object.fromEntries(
     [-1, 1].flatMap((e) => {
       const x = flatFrameEnd(s, e);
       const axle = (e * s.axleBase) / 2 - s.shift;
       return [
         [`coupling:${e}`, point(x + e * 0.45, 0, 1.04)],
         [`couplingTrigger:${e}`, point(x + e * 0.65, 0, 1.04)],
-        [
-          `shunter:${e}`,
-          s.cab && e > 0
-            ? point(flatDeckEnd(s, 1) + 0.325, 1.3, 0.725)
-            : wagonStepAnchor(e, x),
-        ],
+        [`shunter:${e}`, flatShunterStand(s, e)],
         [`tail:round:${e}`, point(x + e * 0.53, -e * 0.875, 1.1)],
         ...[-1, 1].flatMap((y) => [
           [`wheel:${e}:${y}`, point(axle, y * 0.75, 0)],
@@ -106,12 +116,17 @@ export function flatWagonAnchors(
       ];
     }),
   );
+  return s.threeAxle ? { ...anchors, ...middleAxleAnchors } : anchors;
 }
-
+const middleAxleAnchors = {
+  'axle:0': point(0, 0, 0.5),
+  'wheel:0:-1': point(0, -0.75),
+  'wheel:0:1': point(0, 0.75),
+};
 function loadAnchor(s: FlatWagonSpec, e: number) {
   return point(
     e * (s.halfDeck - 0.4) - s.bodyShift,
     0,
-    s.bavarian ? s.floor : 1.4,
+    s.bavarian || s.bayPlatform ? s.floor : 1.4,
   );
 }

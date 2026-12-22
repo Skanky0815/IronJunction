@@ -62,6 +62,8 @@ export const WAGON_TYPES: WagonType[] = [
       'sax15grau',
       'bay310',
       'bay310hoch',
+      'bay358',
+      'bay356',
     ],
     [
       'Rundholz',
