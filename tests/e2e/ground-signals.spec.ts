@@ -111,22 +111,6 @@ test('a real interlocking command drives the shared blade and reduced motion sna
   );
 });
 
-test('the handbook shows both new forms with both confirmed signal images', async ({
-  page,
-}) => {
-  await page.goto('/spiel.html?testebene=e2e-testgleis');
-  await page.getByRole('button', { name: 'Handbuch', exact: true }).click();
-  const book = page.getByRole('dialog', { name: 'Handbuch', exact: true });
-  await book.getByRole('tab', { name: 'Stellwerk', exact: true }).click();
-  await book.getByText('Signalbilder', { exact: true }).click();
-  await expect(book.getByTestId('ground-art-low')).toHaveCount(2);
-  await expect(book.getByTestId('ground-art-mast')).toHaveCount(2);
-  await expect(
-    book.locator('[data-testid=ground-art-low][data-view=front]'),
-  ).toHaveCount(2);
-  await book.getByTestId('ground-signal-figures').waitFor();
-});
-
 async function focus(page: Page, p: { x: number; y: number }) {
   await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
   const map = page.getByTestId('world-map');

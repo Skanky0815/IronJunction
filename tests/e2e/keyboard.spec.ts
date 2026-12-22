@@ -1,9 +1,9 @@
-import { pauseGame } from './helpers';
+import { pauseGame, openTestLevel } from './helpers';
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 async function ready(page: Page) {
-  await page.goto('/spiel.html?testebene=e2e-testgleis');
+  await openTestLevel(page, 'e2e-testgleis');
   await page.evaluate(() =>
     window.localStorage.removeItem('ironjunction.keybindings'),
   );

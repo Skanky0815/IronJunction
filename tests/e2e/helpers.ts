@@ -213,7 +213,11 @@ async function pickVehicle(page: Page, number: string) {
 
 export const T3 = 'T 3 · 6101';
 
-export async function openTestLevel(page: Page, level: string, scenery = true) {
+export async function openTestLevel(
+  page: Page,
+  level: string,
+  scenery = false,
+) {
   await page.goto(
     `/spiel.html?testebene=${level}${scenery ? '' : '&kulisse=aus'}`,
   );

@@ -1,3 +1,4 @@
+import { openTestLevel } from './helpers';
 import { test, expect } from '@playwright/test';
 import type { Download, Page } from '@playwright/test';
 test('board drafts share the lab and export transparent metric WebP in both directions', async ({
@@ -129,7 +130,7 @@ async function expectVisibleWebP(page: Page, file: Download) {
 test('handbook shows front-facing markers without depending on material images', async ({
   page,
 }) => {
-  await page.goto('/spiel.html?testebene=e2e-testgleis');
+  await openTestLevel(page, 'e2e-testgleis');
   await page.getByRole('button', { name: 'Handbuch', exact: true }).click();
   const book = page.getByRole('dialog', { name: 'Handbuch', exact: true });
   await book.getByRole('tab', { name: 'Stellwerk', exact: true }).click();

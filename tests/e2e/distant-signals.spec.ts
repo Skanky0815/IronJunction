@@ -69,21 +69,6 @@ test('the map draws the approved distant signal and does not select it', async (
   expect(errors).toEqual([]);
 });
 
-test('handbook replaces both distant signal figures with the shared geometry', async ({
-  page,
-}) => {
-  await page.goto('/spiel.html?testebene=e2e-testgleis');
-  await page.getByRole('button', { name: 'Handbuch', exact: true }).click();
-  const book = page.getByRole('dialog', { name: 'Handbuch', exact: true });
-  await book.getByRole('tab', { name: 'Stellwerk', exact: true }).click();
-  await book.getByText('Signalbilder', { exact: true }).click();
-  const figures = book.getByTestId('distant-signal-figures');
-  await expect(figures.getByTestId('distant-signal-art')).toHaveCount(2);
-  await expect(figures.locator('[data-aspect=halt]')).toBeVisible();
-  await expect(figures.locator('[data-aspect=proceed]')).toBeVisible();
-  expect(await figures.locator('ellipse').count()).toBe(0);
-});
-
 async function focus(page: Page, p: { x: number; y: number }) {
   await page
     .getByRole('button', { name: 'Ansicht zurücksetzen', exact: true })

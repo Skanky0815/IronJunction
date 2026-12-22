@@ -169,3 +169,32 @@ describe('Handbuch', () => {
       ).not.toBeNull();
   });
 });
+
+it('zeigt alle Haupt-, Vor- und Sperrsignalbilder im gemeinsamen Handbuchmodell', () => {
+  renderShell();
+  fireEvent.click(screen.getByRole('button', { name: 'Handbuch' }));
+  const book = screen.getByRole('dialog', { name: 'Handbuch' });
+  fireEvent.click(within(book).getByRole('tab', { name: 'Stellwerk' }));
+  fireEvent.click(
+    within(book).getByText('Signalbilder', { selector: 'summary' }),
+  );
+  const signals = section(book, 'Signalbilder');
+  expect(within(signals).getAllByTestId('main-signal-art')).toHaveLength(3);
+  expect(
+    signals
+      .querySelector(
+        '.hb-figures [data-testid=main-signal-art][data-aspect=diverging]',
+      )
+      ?.getAttribute('data-arms'),
+  ).toBe('2');
+  const figures = within(signals).getByTestId('distant-signal-figures');
+  expect(within(figures).getAllByTestId('distant-signal-art')).toHaveLength(2);
+  for (const aspect of ['halt', 'proceed'])
+    expect(figures.querySelector('[data-aspect=' + aspect + ']')).toBeTruthy();
+  expect(figures.querySelector('ellipse')).toBeNull();
+  const ground = within(signals).getByTestId('ground-signal-figures');
+  expect(
+    ground.querySelectorAll('[data-testid=ground-art-low][data-view=front]'),
+  ).toHaveLength(2);
+  expect(within(ground).getAllByTestId('ground-art-mast')).toHaveLength(2);
+});

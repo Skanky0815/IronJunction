@@ -69,23 +69,7 @@ test('one- and two-arm main signals are drawn, not selectable on the map, and se
   }
   expect(errors).toEqual([]);
 });
-test('the handbook uses the shared main signal geometry for all three aspects', async ({
-  page,
-}) => {
-  await page.goto('/spiel.html?testebene=e2e-testgleis');
-  await page.getByRole('button', { name: 'Handbuch', exact: true }).click();
-  const book = page.getByRole('dialog', { name: 'Handbuch', exact: true });
-  await book.getByRole('tab', { name: 'Stellwerk', exact: true }).click();
-  await book.getByText('Signalbilder', { exact: true }).click();
-  await expect(book.getByTestId('main-signal-art')).toHaveCount(3);
-  await expect(
-    book.locator('[data-testid=main-signal-art][data-aspect=diverging]'),
-  ).toHaveAttribute('data-arms', '2');
-  await book
-    .locator('.hb-figures')
-    .filter({ has: page.getByTestId('main-signal-art') })
-    .waitFor();
-});
+
 async function focus(page: Page, p: { x: number; y: number }) {
   await page
     .getByRole('button', { name: 'Ansicht zurücksetzen', exact: true })
