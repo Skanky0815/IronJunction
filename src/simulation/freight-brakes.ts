@@ -32,6 +32,7 @@ const HAND_BRAKES: Record<string, [number, number]> = {
   smlprcab: [0, 10],
   bay310: [0, 0],
   bay310hoch: [0, 0],
+  bay349: [0, 0],
   bay358: [0, 0],
   bay356: [0, 10],
   sax15: [0, 10],

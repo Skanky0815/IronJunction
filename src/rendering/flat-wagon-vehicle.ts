@@ -37,6 +37,13 @@ export function flatWagonLoad(
   return low ? 'boards-low' : 'boards';
 }
 
+function wagonHeight(spec: ReturnType<typeof flatWagonSpec>) {
+  if (spec.variant === 'bay349') return 2.75;
+  if (spec.threeAxle) return 2.866;
+  if (spec.bavarian) return 3.302;
+  if (spec.bayCab) return 3.247;
+  return spec.variant === 'sax15' ? 3.195 : 3.15;
+}
 export function flatWagonBounds(
   v: Pick<Vehicle, 'model' | 'length'>,
   angle: number,
@@ -45,18 +52,9 @@ export function flatWagonBounds(
   const halfWidth = spec.halfWidth + 0.17;
   const corners = [-v.length / 2, v.length / 2].flatMap((x) =>
     [-halfWidth, halfWidth].flatMap((y) =>
-      [
-        0,
-        spec.threeAxle
-          ? 2.866
-          : spec.bavarian
-            ? 3.302
-            : spec.bayCab
-              ? 3.247
-              : spec.variant === 'sax15'
-                ? 3.195
-                : 3.15,
-      ].map((z) => project(transform(point(x, y, z), point(), angle))),
+      [0, wagonHeight(spec)].map((z) =>
+        project(transform(point(x, y, z), point(), angle)),
+      ),
     ),
   );
   return {

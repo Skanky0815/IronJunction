@@ -1,3 +1,4 @@
+import { bay349Wagon } from '../test-levels/levels/bay349';
 import { bay356Wagon } from '../test-levels/levels/bay356';
 import { bay358Wagon } from '../test-levels/levels/bay358';
 import { bay310Wagon } from '../test-levels/levels/bay310';
@@ -15,12 +16,13 @@ import {
 } from '../rendering/flat-wagon-spec';
 import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset } from './asset-lab-state';
-const bay356Setup = () =>
-  typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'bay356';
-const bay358Setup = () =>
-  typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'bay358';
+function platformSetup() {
+  const key =
+    typeof location === 'undefined'
+      ? null
+      : new URLSearchParams(location.search).get('setup');
+  return key === 'bay349' || key === 'bay356' || key === 'bay358' ? key : null;
+}
 const bay310Setup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'bay310';
@@ -28,8 +30,7 @@ export const sax15Setup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'sax15';
 export const flatWagonsSetup = () =>
-  bay356Setup() ||
-  bay358Setup() ||
+  !!platformSetup() ||
   bay310Setup() ||
   sax15Setup() ||
   (typeof location !== 'undefined' &&
@@ -48,29 +49,29 @@ const MODES = {
   'logs-low': 'Rundholz · Teilmenge',
 };
 export const flatWagonName = (v: FlatWagonVariant) =>
-  v === 'bay356'
-    ? 'Bayern · Sml Blatt 356 mit Bremserhaus'
-    : v === 'bay358'
-      ? 'Bayern · Sml Blatt 358 I'
-      : v.startsWith('bay310')
-        ? 'Bayern · Blatt 310 ' +
-          (v === 'bay310' ? 'I · 1,10 m' : 'II · 1,35 m')
-        : v.startsWith('sax15')
-          ? 'Sachsen · 15 t · ' + (v === 'sax15-grey' ? 'Grau' : 'Rotbraun')
-          : v === 'a11'
-            ? 'A11 · Schienenwagen'
-            : 'II d 5 · ' +
-              (v === 'iid5-cab' ? 'mit Bremserhaus' : 'ohne Bremserhaus');
+  v === 'bay349'
+    ? 'Bayern · R Bay 90 · Blatt 349'
+    : v === 'bay356'
+      ? 'Bayern · Sml Blatt 356 mit Bremserhaus'
+      : v === 'bay358'
+        ? 'Bayern · Sml Blatt 358 I'
+        : v.startsWith('bay310')
+          ? 'Bayern · Blatt 310 ' +
+            (v === 'bay310' ? 'I · 1,10 m' : 'II · 1,35 m')
+          : v.startsWith('sax15')
+            ? 'Sachsen · 15 t · ' + (v === 'sax15-grey' ? 'Grau' : 'Rotbraun')
+            : v === 'a11'
+              ? 'A11 · Schienenwagen'
+              : 'II d 5 · ' +
+                (v === 'iid5-cab' ? 'mit Bremserhaus' : 'ohne Bremserhaus');
 export const flatStorageKey = () =>
-  bay356Setup()
-    ? 'ironjunction.assetLab.bay356.v1'
-    : bay358Setup()
-      ? 'ironjunction.assetLab.bay358.v1'
-      : bay310Setup()
-        ? 'ironjunction.assetLab.bay310.v3'
-        : sax15Setup()
-          ? 'ironjunction.assetLab.sax15.v3'
-          : 'ironjunction.assetLab.flatWagons.v1';
+  platformSetup()
+    ? 'ironjunction.assetLab.' + platformSetup() + '.v1'
+    : bay310Setup()
+      ? 'ironjunction.assetLab.bay310.v3'
+      : sax15Setup()
+        ? 'ironjunction.assetLab.sax15.v3'
+        : 'ironjunction.assetLab.flatWagons.v1';
 const modes = (v: FlatWagonVariant) =>
   v.startsWith('bay310')
     ? {
@@ -80,7 +81,10 @@ const modes = (v: FlatWagonVariant) =>
         front: MODES.front,
         ...bay310Loads,
       }
-    : v === 'bay356' || v === 'bay358' || v.startsWith('sax15')
+    : v === 'bay349' ||
+        v === 'bay356' ||
+        v === 'bay358' ||
+        v.startsWith('sax15')
       ? {
           model: MODES.model,
           side: MODES.side,
@@ -93,6 +97,7 @@ export function flatWagonsCatalogue(): Record<string, Definition> {
   return Object.fromEntries(
     [
       ...TYPES,
+      'bay349' as const,
       'bay356' as const,
       'bay358' as const,
       'bay310' as const,
@@ -117,6 +122,7 @@ export function flatWagonsCatalogue(): Record<string, Definition> {
   );
 }
 function flatLabVehicle(v: FlatWagonVariant, mode: string) {
+  if (v === 'bay349') return bay349Wagon(mode);
   if (v === 'bay356') return bay356Wagon(mode);
   if (v === 'bay358') return bay358Wagon(mode);
   if (v.startsWith('bay310')) return bay310Wagon(v === 'bay310-high', mode);
@@ -138,8 +144,8 @@ function flatLabVehicle(v: FlatWagonVariant, mode: string) {
   };
 }
 export function flatWagonsDefaults(): LabAsset[] {
-  if (bay356Setup()) return bayPlatformDefaults('bay356');
-  if (bay358Setup()) return bayPlatformDefaults('bay358');
+  const platform = platformSetup();
+  if (platform) return bayPlatformDefaults(platform);
   if (bay310Setup()) return bay310Defaults();
   if (sax15Setup()) return saxonDefaults();
   const rows = ['model', 'side', 'opposite', 'front', 'rear', 'boards'];
@@ -166,25 +172,14 @@ export function flatWagonsDefaults(): LabAsset[] {
 export const flatWagonsZoom = () =>
   Math.min(
     (document.querySelector('#viewport')!.clientWidth - 60) /
-      (bay356Setup() || bay358Setup()
-        ? 29
-        : bay310Setup()
-          ? 24
-          : sax15Setup()
-            ? 26
-            : 59),
+      (platformSetup() ? 29 : bay310Setup() ? 24 : sax15Setup() ? 26 : 59),
     (document.querySelector('#viewport')!.clientHeight - 60) /
-      (bay356Setup() || bay358Setup()
-        ? 24
-        : bay310Setup()
-          ? 17
-          : sax15Setup()
-            ? 25
-            : 54),
+      (platformSetup() ? 24 : bay310Setup() ? 17 : sax15Setup() ? 25 : 54),
   );
 export function describeFlatWagons() {
   if (!flatWagonsSetup()) return;
-  if (bay356Setup() || bay358Setup()) return describePlatform(bay356Setup());
+  const platform = platformSetup();
+  if (platform) return describePlatform(platform);
   if (bay310Setup()) {
     document.querySelector('.toolbar > span')!.textContent =
       'Bayern · Offene Güterwagen nach Blatt 310';
@@ -235,7 +230,9 @@ function bay310Defaults(): LabAsset[] {
     { id: 'REF', kind: 'interlocking', x: 6, y: 0, angle: 0 },
   ];
 }
-function bayPlatformDefaults(variant: 'bay356' | 'bay358'): LabAsset[] {
+function bayPlatformDefaults(
+  variant: 'bay349' | 'bay356' | 'bay358',
+): LabAsset[] {
   const prefix = 'flat:' + variant + ':';
   return [
     { id: 'P1', kind: prefix + 'model', x: -4, y: -8, angle: 0.16 },
@@ -246,12 +243,13 @@ function bayPlatformDefaults(variant: 'bay356' | 'bay358'): LabAsset[] {
   ];
 }
 
-function describePlatform(cab: boolean) {
+function describePlatform(variant: 'bay349' | 'bay356' | 'bay358') {
   document.querySelector('.toolbar > span')!.textContent =
-    'Bayern · Sml · Blatt ' + (cab ? '356 mit Bremserhaus' : '358 I');
+    flatWagonName(variant);
   document.querySelector('footer')!.textContent =
-    (cab
-      ? '1892–1896 · 12,20 m über Puffer · 6,60 m Achsstand'
-      : '1890 · 11,224 m über Puffer · 2 × 3,50 m Achsstand · 15 t') +
-    ' · P1 leer · P2 Seitenansicht · P3 Rundholz · P4 Schnittholz';
+    {
+      bay349: '1890 · 11,424 m über Puffer · 6 m Achsstand · 14 Holzrungen',
+      bay356: '1892–1896 · 12,20 m über Puffer · 6,60 m Achsstand',
+      bay358: '1890 · 11,224 m über Puffer · 2 × 3,50 m Achsstand · 15 t',
+    }[variant] + ' · P1 leer · P2 Seitenansicht · P3 Rundholz · P4 Schnittholz';
 }

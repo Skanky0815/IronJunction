@@ -27,19 +27,32 @@ export function flatWagonSpec(style: FlatWagonVariant) {
     variant,
     threeAxle,
     bayCab,
-    bayPlatform: bayCab || threeAxle,
+    bayPlatform: bayCab || threeAxle || variant === 'bay349',
     rail,
     bavarian,
     cab,
     length: FLAT_WAGON_VARIANTS[variant].length,
     axleBase: FLAT_WAGON_VARIANTS[variant].axleBase,
     bodyShift: bayCab ? 0.375 : cab ? 0.35 : 0,
-    halfDeck: threeAxle ? 5 : bavarian ? 3.5 : saxon ? 5 : rail ? 6.5 : 5.1,
+    halfDeck: deckHalfLength(variant),
     halfWidth: platformWidth(variant),
     shift: bayCab || saxon ? 0 : cab ? 0.35 : 0,
     floor: threeAxle ? 1.231 : bavarian ? 1.202 : 1.3,
-    stakes: bayCab || threeAxle ? 4 : bavarian ? 0 : saxon ? 9 : rail ? 6 : 8,
+    stakes: stakeCount(variant),
   };
+}
+function deckHalfLength(v: FlatWagonVariant) {
+  if (v === 'bay349') return 5.05;
+  if (v === 'bay358' || v === 'sax15') return 5;
+  if (v.startsWith('bay310')) return 3.5;
+  return v === 'a11' ? 6.5 : 5.1;
+}
+function stakeCount(v: FlatWagonVariant) {
+  if (v === 'bay349') return 5;
+  if (v === 'bay356' || v === 'bay358') return 4;
+  if (v.startsWith('bay310')) return 0;
+  if (v === 'sax15') return 9;
+  return v === 'a11' ? 6 : 8;
 }
 export type FlatWagonSpec = ReturnType<typeof flatWagonSpec>;
 export const flatWagonPart = (
@@ -60,6 +73,7 @@ export const flatDeckEnd = (s: FlatWagonSpec, end: number) =>
   flatBodyEnd(s, end) - (s.cab && end > 0 ? 0.75 : 0);
 
 function platformWidth(v: FlatWagonVariant) {
+  if (v === 'bay349') return 1.38;
   if (v === 'bay356') return 1.369;
   if (v === 'bay358') return 1.26;
   if (v.startsWith('bay310')) return 1.245;

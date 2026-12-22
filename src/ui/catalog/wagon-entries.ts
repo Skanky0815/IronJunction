@@ -220,6 +220,7 @@ function title(c: WagonClass) {
   if (c.key === 'bierwagen' || c.key === 'esslingen') return c.model;
   if (c.key === 'bay310') return 'O / Oc · Bayern';
   if (c.key === 'bay356') return 'Sml · Bayern · Blatt 356';
+  if (c.key === 'bay349') return 'R · Bayern · Blatt 349';
   if (c.key === 'bay358') return 'Sml · Bayern · Blatt 358 I';
   if (c.key === 'sax15') return 'Sml · Sachsen';
   if (c.key === 'smlpr') return 'Sml · II d 5';

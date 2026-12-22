@@ -32,6 +32,24 @@ function timberFreight() {
     (g) => g.commodity === 'Rundholz' || g.commodity === 'Schnittholz',
   );
 }
+export const bay349WagonClass: WagonDraft = {
+  key: 'bay349',
+  ...FLAT_WAGON_VARIANTS.bay349,
+  mark: 'R',
+  name: 'Bayerischer Rungenwagen R Bay 90 · Blatt 349',
+  group: 'Güter',
+  shape: 'stake',
+  pattern: 'Blatt 349',
+  since: 1890,
+  axles: 2,
+  weight: 7.3,
+  capacity: 15,
+  cab: 'none',
+  loads: ['Rundholz', 'Schnittholz'],
+  goods: timberFreight(),
+  assumed: ['Ladegewicht', 'Anstrich'],
+  info: 'Ungebremster Zweiachser mit 14 Holzrungen und 40 cm hohen Bordwänden. Lädt bis zu 14 t Rundholz oder Schnittholz.',
+};
 export const bay356WagonClass: WagonDraft = {
   key: 'bay356',
   ...FLAT_WAGON_VARIANTS.bay356,

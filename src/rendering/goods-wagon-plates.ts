@@ -1,3 +1,4 @@
+import { bay349Plates } from './bay349';
 import { bayPlatformPlates } from './bay358';
 import { bay310Plates } from './bay310';
 import type { Railway } from '../shared/railways';
@@ -139,6 +140,7 @@ export function flatPlates(
   mark: Railway = 'preussen',
   number?: string,
 ): WagonPlate[] {
+  if (v === 'bay349') return bay349Plates(number);
   if (v === 'bay356')
     return bayPlatformPlates(
       number || '77 526',

@@ -91,6 +91,7 @@ function withSpeed(c: WagonDraft): WagonClass {
       : c.key === 'pwpostl' ||
           c.key === 'gwl' ||
           bay310Style(c.key) ||
+          c.key === 'bay349' ||
           c.key === 'bay358' ||
           c.key === 'bay356' ||
           Object.hasOwn(bayCars, c.key) ||

@@ -16,7 +16,7 @@ import { trainBrakemen } from '../../src/simulation/train-brakemen';
 import { validateSave } from '../../src/persistence/save';
 import { vehicleBrakemanParts } from '../../src/rendering/vehicle-brakeman';
 import { isFlatWagonVehicle } from '../../src/rendering/flat-wagon-vehicle';
-it.each(['sax15', 'sax15grau', 'bay356'])(
+it.each(['sax15', 'sax15grau', 'bay349', 'bay356'])(
   'limits %s to approved timber loads',
   (key) => {
     const wagon = wagonClasses.find((c) => c.key === key)!;
@@ -29,6 +29,7 @@ it.each(['sax15', 'sax15grau', 'bay356'])(
 );
 
 it.each([
+  ['bay349', 11.424, 7.3, 4000, false],
   ['bay356', 12.2, 10.3, 5700, true],
   ['bay358', 11.224, 8.1, 4500, false],
   ['smlpr', 11.5, 9.5, 5200, false],
@@ -127,6 +128,7 @@ it('mans the rear Saxon brake cab on the I TV train', () => {
 it.each([
   ...bay310Styles,
   { key: 'bay356', variant: 'bay356' },
+  { key: 'bay349', variant: 'bay349' },
   { key: 'bay358', variant: 'bay358' },
 ] as const)('delivers $key with individual numbers', ({ key, variant }) => {
   const s = loadingWorld(),
@@ -146,7 +148,7 @@ it.each([
       flatPlates(variant, v.administration, v.number).flatMap(
         (p) => p.caption?.lines ?? [],
       ),
-    ).toContain(v.number.replace(/^(?:Oc?|Sml)\s+/, ''));
+    ).toContain(v.number.replace(/^(?:Oc?|Sml|R)\s+/, ''));
   }
   expect(validateSave(JSON.parse(JSON.stringify(s)))).toEqual(s);
 });

@@ -324,3 +324,13 @@ it('bestellt den gebremsten Sml aus Bayern', () => {
     model: 'Sml · Bayern Blatt 356 mit Bremserhaus',
   });
 });
+
+it('bestellt den R Bay 90 aus Bayern', () => {
+  const { latest } = open();
+  search('Blatt 349');
+  fireEvent.click(screen.getByRole('button', { name: / kaufen$/ }));
+  expect(latest.state.purchases[0]).toMatchObject({
+    administration: 'bayern',
+    model: 'R · Bayern Blatt 349',
+  });
+});

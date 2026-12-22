@@ -41,6 +41,7 @@ export const saxonStyle = (key: string) =>
   saxonStyles.find((s) => s.key === key);
 
 export const FLAT_WAGON_VARIANTS = {
+  bay349: { model: 'R · Bayern Blatt 349', length: 11.424, axleBase: 6 },
   bay356: {
     model: 'Sml · Bayern Blatt 356 mit Bremserhaus',
     length: 12.2,

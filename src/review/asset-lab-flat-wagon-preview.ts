@@ -45,6 +45,7 @@ export function flatWagonPreviewMotion(
 }
 
 function previewTitle(variant: string) {
+  if (variant.startsWith('bay349')) return 'Bayern · R Bay 90 · Blatt 349';
   if (variant.startsWith('bay356')) return 'Bayern · Blatt 356';
   if (variant.startsWith('bay358')) return 'Bayern · Blatt 358 I';
   if (variant.startsWith('bay310')) return 'Bayern · Blatt 310';

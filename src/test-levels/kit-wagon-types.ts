@@ -53,7 +53,7 @@ export const WAGON_TYPES: WagonType[] = [
   goods('smlru', 'Sml (Ru)', ['smlru'], ['Rundholz', 'Schnittholz']),
   goods(
     'flachwagen',
-    'II d 5, sächsische Rungenwagen, A11 und Bayern Blatt 310',
+    'II d 5, A11, sächsische und bayerische Flachwagen sowie Blatt 310',
     [
       'smlpr',
       'smlprcab',
@@ -62,6 +62,7 @@ export const WAGON_TYPES: WagonType[] = [
       'sax15grau',
       'bay310',
       'bay310hoch',
+      'bay349',
       'bay358',
       'bay356',
     ],
@@ -73,6 +74,9 @@ export const WAGON_TYPES: WagonType[] = [
       'Rundholz',
       'Schotter',
       'Kohle',
+      'Rundholz',
+      'Schnittholz',
+      'Rundholz',
     ],
   ),
   goods('ssml', 'SSml', ['ssml'], ['Schnittholz']),

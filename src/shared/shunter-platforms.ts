@@ -26,6 +26,7 @@ export const SHUNTER_PLATFORMS = new Set([
   'smlprcab',
   'bay310',
   'bay310hoch',
+  'bay349',
   'bay358',
   'bay356',
   'sax15',
