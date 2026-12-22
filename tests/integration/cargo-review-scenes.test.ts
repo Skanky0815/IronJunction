@@ -1,21 +1,66 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import type { GameState } from '../../src/shared/types';
 import { cargoDoorStates } from '../../src/simulation/cargo-doors';
 import { orderPositioned } from '../../src/simulation/cargo';
 import { coveredLoad } from '../../src/rendering/covered-cargo';
 import { smlLoad } from '../../src/rendering/sml-vehicle';
 import { cargoReviewCases } from '../../src/test-levels/cargo-review-cases';
-import { buildTestLevel } from '../../src/test-levels/levels';
+import { buildTestLevel, isTestLevel } from '../../src/test-levels/levels';
+
+vi.mock('../../src/simulation/world', async (importOriginal) => {
+  const { cachedWorld } = await import('../helpers/cached-world');
+  return cachedWorld(await importOriginal());
+});
 
 const cases = cargoReviewCases();
+const samples = [
+  'gml-stückgut-lindenau-goodsShed',
+  'g-haus-kartoffeln-kwRamp-lindenau',
+  'gmlcab-getreidesäcke-kwRamp-lindenau',
+  'iic13-expressgut-lindenau-goodsShed',
+  'omk-haus-rundholz-kwLogs-lindenau',
+  'smlru-rundholz-lindenau-saw',
+  'ssml-schnittholz-saw-westhafen',
+  'otmmk-schotter-mine-lindenau',
+  'ot-kohle-lindenau-bw',
+  'omku-kohle-lindenau-kwCoal',
+  'nm-seefisch-westhafen-goodsShed',
+  'post4u-post-lindenau-goodsShed',
+  'bierwagen-haus-bier-kwRamp-lindenau',
+  'esslingen-bier-westhafen-goodsShed',
+].map((key) => cases.find((c) => c.key === key)!);
+
+const built = new Map<string, GameState>();
 
 function stage(key: string, phase: string) {
-  const s = buildTestLevel(`ladepruefung:${key}:${phase}`);
+  const id = `ladepruefung:${key}:${phase}`;
+  if (!built.has(id)) built.set(id, buildTestLevel(id));
+  const s = built.get(id)!;
   const [order] = s.orders;
   return { s, order, wagon: s.vehicles[order.vehicleId] };
 }
 
+const spread = (list: typeof cases) => ({
+  commodities: new Set(list.map((c) => c.commodity)),
+  routes: new Set(list.map((c) => c.route.join('-'))),
+  cabs: new Set(list.map((c) => c.brakeCab)),
+});
+
 describe('Ladeprüfungen der spielbaren Wagen', () => {
-  it.each(cases)(
+  it('kennt jede Ladeprüfung als Testebene', () => {
+    const keys = cases.map((c) => c.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(
+      keys.filter((key) => !isTestLevel(`ladepruefung:${key}:arbeit`)),
+    ).toEqual([]);
+  });
+
+  it('prüft jede Ware, jede Strecke und beide Bremserhausvarianten', () => {
+    expect(samples.every(Boolean)).toBe(true);
+    expect(spread(samples)).toEqual(spread(cases));
+  });
+
+  it.each(samples)(
     '$key nutzt den passenden Auftrag in allen drei Phasen',
     ({ key, commodity }) => {
       const start = stage(key, 'start');

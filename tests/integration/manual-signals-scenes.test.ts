@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { GameState, Network, Signal } from '../../src/shared/types';
 import { createWorld, networkState } from '../../src/simulation/world';
+import { failures } from '../helpers/failures';
 import { takeInboundPermission } from '../../src/simulation/line-blocks';
 import { applyCommand } from '../../src/simulation/engine';
 import {
@@ -24,6 +25,11 @@ import { parked } from '../../src/test-levels/kit';
 import { expressGoodsWagon } from '../../src/simulation/express-goods';
 import { kleinwalde } from '../../src/simulation/kleinwalde';
 import { KW_LINE } from '../../src/simulation/kleinwalde-line';
+
+vi.mock('../../src/simulation/world', async (importOriginal) => {
+  const { cachedWorld } = await import('../helpers/cached-world');
+  return cachedWorld(await importOriginal());
+});
 
 const scenes = [{ id: 'Falkenried', build: createWorld }, ...testLevels()];
 
@@ -306,16 +312,51 @@ function automaticRoute(
   ).toHaveLength(0);
 }
 
-for (const scene of scenes) {
-  const { network } = scene.build();
-  if (!network.signals.length) {
-    it.skip(scene.id + ' · keine Signale', () => {});
-    continue;
+function sceneNetworks() {
+  const groups = new Map<string, { ids: string[]; network: Network }>();
+  for (const scene of scenes) {
+    const { network } = scene.build();
+    if (!network.signals.length) continue;
+    const key = JSON.stringify(network);
+    const group = groups.get(key);
+    if (group) group.ids.push(scene.id);
+    else groups.set(key, { ids: [scene.id], network });
   }
-  describe(scene.id, () => {
+  return [...groups.values()];
+}
+
+function servesPassengers(network: Network) {
+  return (
+    network.stations?.[0]?.trackIds.some((id) =>
+      network.stopMarkers.some((m) => m.platform && m.position.edgeId === id),
+    ) &&
+    ['west', 'east'].every((id) =>
+      network.portals.some((portal) => portal.id === id),
+    )
+  );
+}
+
+function occupiedTargets(network: Network, routes: RouteOption[]) {
+  return routes.flatMap((route) => {
+    const ground = network.signals.find(
+      (sig) => sig.trainControlledBy === route.signalId,
+    );
+    return ground &&
+      network.stations?.some((st) => st.trackIds.includes(route.edgeId))
+      ? [{ route, ground }]
+      : [];
+  });
+}
+
+const routeName = (route: RouteOption) => route.id;
+const targetName = ({ route }: { route: RouteOption }) => route.id;
+
+for (const { ids, network } of sceneNetworks()) {
+  describe(ids.join(', '), () => {
     const routes = network.interlockings.flatMap((box) =>
       routeCatalog(network, box.id),
     );
+    const occupied = occupiedTargets(network, routes);
     it('enthält eindeutige Signal- und Fahrstraßenkennungen', () => {
       expect(new Set(network.signals.map((x) => x.id)).size).toBe(
         network.signals.length,
@@ -329,14 +370,7 @@ for (const scene of scenes) {
       for (const sig of network.signals)
         if (!sig.blockPost && sig.kind !== 'distant') aspect(s, sig.id, false);
     });
-    if (
-      network.stations?.[0]?.trackIds.some((id) =>
-        network.stopMarkers.some((m) => m.platform && m.position.edgeId === id),
-      ) &&
-      ['west', 'east'].every((id) =>
-        network.portals.some((portal) => portal.id === id),
-      )
-    ) {
+    if (servesPassengers(network))
       it.each(['eastbound', 'westbound'] as const)(
         'findet einen erreichbaren Personenhalt mit Weiterfahrt %s',
         (direction) => {
@@ -353,26 +387,40 @@ for (const scene of scenes) {
           );
         },
       );
-    }
-    for (const sig of network.signals)
-      it('Signal ' + sig.id, () => checkSignal(network, sig));
-    for (const route of routes) {
-      it('Fahrweg ' + route.id, () => checkRoute(network, route));
-      it('Automatik ' + route.id, () => automaticRoute(network, route, routes));
-      const ground = network.signals.find(
-        (sig) => sig.trainControlledBy === route.signalId,
-      );
-      if (
-        ground &&
-        network.stations?.some((st) => st.trackIds.includes(route.edgeId))
-      ) {
-        it('Automatik belegt ' + route.id, () =>
+    it('bedient jedes Signal', () => {
+      expect(
+        failures(
+          network.signals,
+          (sig) => sig.id,
+          (sig) => checkSignal(network, sig),
+        ),
+      ).toEqual([]);
+    });
+    it('stellt jeden Fahrweg von Hand', () => {
+      expect(
+        failures(routes, routeName, (route) => checkRoute(network, route)),
+      ).toEqual([]);
+    });
+    it('stellt jeden Fahrweg automatisch', () => {
+      expect(
+        failures(routes, routeName, (route) =>
+          automaticRoute(network, route, routes),
+        ),
+      ).toEqual([]);
+    });
+    it('verweigert die Automatik bei belegtem Ziel', () => {
+      expect(
+        failures(occupied, targetName, ({ route }) =>
           automaticRoute(network, route, routes, true),
-        );
-        it('Ziel belegt ' + route.id, () =>
+        ),
+      ).toEqual([]);
+    });
+    it('gibt bei belegtem Ziel nur das Rangiersignal frei', () => {
+      expect(
+        failures(occupied, targetName, ({ route, ground }) =>
           checkOccupied(network, route, ground),
-        );
-      }
-    }
+        ),
+      ).toEqual([]);
+    });
   });
 }

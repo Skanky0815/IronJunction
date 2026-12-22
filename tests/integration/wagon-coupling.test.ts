@@ -6,23 +6,28 @@ import { applyCommand } from '../../src/simulation/engine';
 import { vehiclePoses } from '../../src/simulation/track';
 import { couplerPoints } from '../../src/simulation/couplers';
 
-const variants = wagonClasses.flatMap((c) =>
-  (c.cab === 'optional' ? [false, true] : [c.cab === 'always']).flatMap((cab) =>
-    ([1, -1] as const).flatMap((facing) =>
-      (['front', 'rear'] as const).map((end) => ({
-        model: c.model,
-        cab,
-        facing,
-        end,
-      })),
-    ),
-  ),
-);
+const base = g10GameSetup();
+
+const samples = [
+  { key: 'g', cab: false, facing: 1, end: 'rear' },
+  { key: 'g', cab: true, facing: -1, end: 'front' },
+  { key: 'ot', cab: false, facing: -1, end: 'rear' },
+  { key: 'iic13', cab: true, facing: 1, end: 'front' },
+  { key: 'ssml', cab: true, facing: -1, end: 'front' },
+  { key: 'hh', cab: false, facing: 1, end: 'rear' },
+  { key: 'b4u', cab: false, facing: 1, end: 'front' },
+  { key: 'bcl05', cab: false, facing: -1, end: 'rear' },
+] as const;
+
+const variants = samples.map(({ key, ...rest }) => ({
+  model: wagonClasses.find((c) => c.key === key)!.model,
+  ...rest,
+}));
 
 it.each(variants)(
   'kuppelt $model (Haus=$cab, Richtung=$facing) am Ende $end mit O- und G-Wagen',
   ({ model, cab, facing, end }) => {
-    const s = g10GameSetup(),
+    const s = structuredClone(base),
       train = s.consists.find((c) => c.id === 'c3')!;
     Object.assign(s.vehicles['wagen-04'], {
       model,

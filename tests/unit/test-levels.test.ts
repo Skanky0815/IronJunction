@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   buildTestLevel,
   isTestLevel,
@@ -10,57 +10,100 @@ import { vehiclePoses } from '../../src/simulation/track';
 import { vehiclePartPoses } from '../../src/simulation/vehicle-part-poses';
 import { applyCommand } from '../../src/simulation/engine';
 import { runUntil } from '../helpers/scenario';
+import { failures } from '../helpers/failures';
 import { cargoReason } from '../../src/simulation/cargo';
 import type { GameState } from '../../src/shared/types';
 
+vi.mock('../../src/simulation/world', async (importOriginal) => {
+  const { cachedWorld } = await import('../helpers/cached-world');
+  return cachedWorld(await importOriginal());
+});
+
 const ids = testLevels().map((level) => level.id);
 const built = new Map<string, GameState>();
-const levelState = (id: string) => {
-  if (!built.has(id)) built.set(id, buildTestLevel(id));
-  return built.get(id)!;
-};
+const buildErrors: string[] = [];
+const levelState = (id: string) => built.get(id)!;
+const eachLevel = (check: (id: string) => void) =>
+  failures([...built.keys()], (id) => id, check);
+
+beforeAll(() => {
+  buildErrors.push(
+    ...failures(
+      ids,
+      (id) => id,
+      (id) => built.set(id, buildTestLevel(id)),
+    ),
+  );
+}, 600_000);
+
+function checkPlacement(id: string) {
+  const s = levelState(id);
+  const placed = s.consists.flatMap((c) => c.vehicleIds);
+  expect(placed.toSorted()).toEqual(Object.keys(s.vehicles).toSorted());
+  for (const pose of vehiclePoses(s)) {
+    const edge = s.network.edges[pose.edgeId],
+      half = s.vehicles[pose.id].length / 2;
+    const parkedAtNeighbour = s.transfers.parkedWagons.some(
+      (wagon) => wagon.vehicleId === pose.id,
+    );
+    const returningFromLindenau =
+      ['e2e-rueckfahrt', 'nachbarbetrieb-vorschau'].includes(id) &&
+      (['lok-01', 'formation-pwg'].includes(pose.id) ||
+        pose.id.startsWith('abholung-'));
+    const pending = s.scheduledRuns?.find(
+      (run) => run.consistId === pose.consistId && run.phase === 'scheduled',
+    );
+    if (pending) {
+      const train = s.consists.find((c) => c.id === pose.consistId)!;
+      expect(train.offstage).toBe(pending.entry);
+      expect(pose.edgeId).toBe(
+        s.network.portals.find((portal) => portal.id === pending.entry)!
+          .position.edgeId,
+      );
+    }
+    expect(pose.offstage, pose.id).toBe(
+      parkedAtNeighbour || returningFromLindenau || !!pending,
+    );
+    expect(pose.distance - half, pose.id).toBeGreaterThanOrEqual(0);
+    expect(pose.distance + half, pose.id).toBeLessThanOrEqual(
+      edge.geometry.length,
+    );
+  }
+}
 
 describe('test levels', () => {
-  it.each(ids)('%s has consistent track geometry', (id) => {
-    const network = levelState(id).network;
-    expect(
-      geometryIssues(network).filter((issue) => !issue.includes('Radius')),
-    ).toEqual([]);
-    for (const edge of Object.values(network.edges))
-      expect(edge.geometry.minRadius ?? Infinity).toBeGreaterThan(99.5);
+  it('builds every level', () => {
+    expect(buildErrors).toEqual([]);
+    expect(built.size).toBe(ids.length);
   });
 
-  it.each(ids)('%s places every vehicle exactly once on track', (id) => {
-    const s = levelState(id);
-    const placed = s.consists.flatMap((c) => c.vehicleIds);
-    expect(placed.toSorted()).toEqual(Object.keys(s.vehicles).toSorted());
-    for (const pose of vehiclePoses(s)) {
-      const edge = s.network.edges[pose.edgeId],
-        half = s.vehicles[pose.id].length / 2;
-      const parkedAtNeighbour = s.transfers.parkedWagons.some(
-        (wagon) => wagon.vehicleId === pose.id,
-      );
-      const returningFromLindenau =
-        ['e2e-rueckfahrt', 'nachbarbetrieb-vorschau'].includes(id) &&
-        (['lok-01', 'formation-pwg'].includes(pose.id) ||
-          pose.id.startsWith('abholung-'));
-      const pending = s.scheduledRuns?.find(
-        (run) => run.consistId === pose.consistId && run.phase === 'scheduled',
-      );
-      if (pending) {
-        const train = s.consists.find((c) => c.id === pose.consistId)!;
-        expect(train.offstage).toBe(pending.entry);
-        expect(pose.edgeId).toBe(
-          s.network.portals.find((portal) => portal.id === pending.entry)!
-            .position.edgeId,
+  it('keeps track geometry consistent in every level', () => {
+    const issues = eachLevel((id) => {
+      const network = levelState(id).network;
+      expect(
+        geometryIssues(network).filter((issue) => !issue.includes('Radius')),
+      ).toEqual([]);
+      for (const edge of Object.values(network.edges))
+        expect(edge.geometry.minRadius ?? Infinity, edge.id).toBeGreaterThan(
+          99.5,
         );
+    });
+    expect(issues).toEqual([]);
+  });
+
+  it('places every vehicle exactly once on track in every level', () => {
+    expect(eachLevel(checkPlacement)).toEqual([]);
+  });
+
+  it('answers cargo questions without Falkenried sidings in every level', () => {
+    const issues = eachLevel((id) => {
+      const s = levelState(id);
+      for (const order of s.orders) {
+        expect(s.vehicles[order.vehicleId], order.id).toBeDefined();
+        expect(() => cargoReason(s, order)).not.toThrow();
       }
-      expect(pose.offstage, pose.id).toBe(
-        parkedAtNeighbour || returningFromLindenau || !!pending,
-      );
-      expect(pose.distance - half).toBeGreaterThanOrEqual(0);
-      expect(pose.distance + half).toBeLessThanOrEqual(edge.geometry.length);
-    }
+    });
+    expect(issues).toEqual([]);
   });
 
   it('starts the G8.1 with tender inside the curve', () => {
@@ -85,17 +128,6 @@ describe('test levels', () => {
     runUntil(s, (s) => s.consists[0].target === null && !s.consists[0].speed);
     expect(vehiclePoses(s)[0].distance).toBeGreaterThan(before + 30);
   });
-
-  it.each(ids)(
-    '%s answers cargo questions without Falkenried sidings',
-    (id) => {
-      const s = levelState(id);
-      for (const order of s.orders) {
-        expect(s.vehicles[order.vehicleId], order.id).toBeDefined();
-        expect(() => cargoReason(s, order)).not.toThrow();
-      }
-    },
-  );
 
   it('names every level in the header catalogue', () => {
     const titles = testLevelTitles();
