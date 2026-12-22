@@ -129,7 +129,7 @@ describe('Kassenbuch', () => {
       );
       tab('Beschaffung');
       tab('Personen- und Gepäckwagen');
-      expect(document.querySelectorAll('.catalog-family')).toHaveLength(9);
+      expect(document.querySelectorAll('.catalog-family')).toHaveLength(10);
       const c = wagonClasses.find((c) => c.key === key)!;
       const button = openVariant(`${c.mark} · ${c.name} kaufen`);
       expect(button.closest('li')!.textContent).toContain(price);

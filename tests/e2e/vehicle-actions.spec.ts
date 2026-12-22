@@ -97,15 +97,15 @@ test('e2e-ptl-rauchkammer: the PtL shows smokebox cleaning in progress', async (
   ).toHaveAttribute('aria-valuetext', /Reinigung/);
 });
 
-for (const [setup, asset, states, view] of [
-  ['abteilwagen', 'C02', ['doorOpen', 'rolling'], false],
-  ['express', 'C01', ['doorOpen', 'on'], true],
-  ['bay339', 'P2', ['routeA', 'routeB'], false],
+for (const [url, asset, states, view] of [
+  ['/asset-lab.html?setup=abteilwagen', 'C02', ['doorOpen', 'rolling'], false],
+  ['/asset-lab.html?setup=express', 'C01', ['doorOpen', 'on'], true],
+  ['/asset-lab.html?setup=bay339', 'P2', ['routeA', 'routeB'], false],
 ] as const)
-  test(`${setup}: lab animations redraw the model`, async ({ page }) => {
+  test(`${url}: lab animations redraw the model`, async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto(`/asset-lab.html?setup=${setup}`);
+    await page.goto(url);
     await expect(page.locator('html')).toHaveAttribute(
       'data-lab-ready',
       'true',

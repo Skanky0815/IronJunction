@@ -84,6 +84,7 @@ export const WAGON_TYPES: WagonType[] = [
     ],
   ),
   goods('ssml', 'SSml', ['ssml'], ['Schnittholz']),
+  goods('hrz', 'Hrz · Bayern Blatt 339', ['bay339', 'bay339cab'], ['Rundholz']),
   goods('hrmz', 'Hrmz', ['hh', 'hhcab'], ['Rundholz']),
   goods('pw', 'Pw und Pwg', ['pw', 'pwg'], ['Gepäck']),
   coaches(
