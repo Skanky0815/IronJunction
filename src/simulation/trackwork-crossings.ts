@@ -1,5 +1,12 @@
 import type { Point, TrackCrossing, TrackEdge } from '../shared/types';
-import { bezier, sample } from './geometry';
+import { sample } from './geometry';
+import {
+  type Chunk,
+  type PreparedEdge,
+  boxesApart,
+  prepareEdge,
+  segmentBox,
+} from './trackwork-crossing-bounds';
 import {
   SWITCH_MARGIN,
   cross,
@@ -8,12 +15,6 @@ import {
 } from './trackwork-primitives';
 
 type Crossed = { a: TrackEdge; b: TrackEdge; da: number; db: number };
-
-function samplePoints(edge: TrackEdge) {
-  return edge.geometry.samples.map((s) =>
-    bezier(edge.geometry.segments[s.segment], s.t),
-  );
-}
 
 function boundsApart(pa: Point[], pb: Point[], ai: number, bi: number) {
   return (
@@ -81,33 +82,67 @@ function recordCrossing(crossed: Crossed, result: TrackCrossing[]) {
   });
 }
 
-function crossingsBetween(a: TrackEdge, b: TrackEdge, result: TrackCrossing[]) {
-  const sa = a.geometry.samples,
-    sb = b.geometry.samples;
-  const pa = samplePoints(a),
-    pb = samplePoints(b);
-  for (let ai = 1; ai < sa.length; ai++)
-    for (let bi = 1; bi < sb.length; bi++) {
-      if (boundsApart(pa, pb, ai, bi)) continue;
-      const hit = intersection(pa[ai - 1], pa[ai], pb[bi - 1], pb[bi]);
-      if (!hit) continue;
-      const crossed: Crossed = {
-        a,
-        b,
-        da:
-          sa[ai - 1].distance + hit.t * (sa[ai].distance - sa[ai - 1].distance),
-        db:
-          sb[bi - 1].distance + hit.u * (sb[bi].distance - sb[bi - 1].distance),
-      };
-      refineCrossing(crossed);
-      if (!nearEdgeEnd(crossed)) recordCrossing(crossed, result);
-    }
+function testSegments(
+  a: PreparedEdge,
+  b: PreparedEdge,
+  ai: number,
+  bi: number,
+  result: TrackCrossing[],
+) {
+  const sa = a.edge.geometry.samples,
+    sb = b.edge.geometry.samples;
+  const hit = intersection(
+    a.points[ai - 1],
+    a.points[ai],
+    b.points[bi - 1],
+    b.points[bi],
+  );
+  if (!hit) return;
+  const crossed: Crossed = {
+    a: a.edge,
+    b: b.edge,
+    da: sa[ai - 1].distance + hit.t * (sa[ai].distance - sa[ai - 1].distance),
+    db: sb[bi - 1].distance + hit.u * (sb[bi].distance - sb[bi - 1].distance),
+  };
+  refineCrossing(crossed);
+  if (!nearEdgeEnd(crossed)) recordCrossing(crossed, result);
+}
+
+function segmentAgainst(
+  a: PreparedEdge,
+  b: PreparedEdge,
+  ai: number,
+  candidates: Chunk[],
+  result: TrackCrossing[],
+) {
+  const box = segmentBox(a.points, ai);
+  for (const chunk of candidates) {
+    if (boxesApart(chunk, box)) continue;
+    for (let bi = chunk.start; bi < chunk.end; bi++)
+      if (!boundsApart(a.points, b.points, ai, bi))
+        testSegments(a, b, ai, bi, result);
+  }
+}
+
+function crossingsBetween(
+  a: PreparedEdge,
+  b: PreparedEdge,
+  result: TrackCrossing[],
+) {
+  if (boxesApart(a.box, b.box)) return;
+  for (const chunk of a.chunks) {
+    const candidates = b.chunks.filter((c) => !boxesApart(c, chunk));
+    if (!candidates.length) continue;
+    for (let ai = chunk.start; ai < chunk.end; ai++)
+      segmentAgainst(a, b, ai, candidates, result);
+  }
 }
 
 export function findCrossingsIn(edges: TrackEdge[]): TrackCrossing[] {
   const result: TrackCrossing[] = [];
-  for (let i = 0; i < edges.length; i++)
-    for (let j = i + 1; j < edges.length; j++)
-      crossingsBetween(edges[i], edges[j], result);
+  const prepared = edges.map(prepareEdge);
+  for (let i = 0; i < prepared.length; i++)
+    for (let j = i + 1; j < prepared.length; j++)
+      crossingsBetween(prepared[i], prepared[j], result);
   return result;
 }
