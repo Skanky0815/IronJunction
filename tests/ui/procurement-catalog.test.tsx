@@ -364,3 +364,26 @@ it('bietet die beiden Ostbahnwagen zusammen mit Blatt 310 unter O an', () => {
   )!;
   expect(group.offers).toHaveLength(6);
 });
+
+it.each([null, 'bayern'] as const)(
+  'ordnet bayerische Packwagen im Kaufmenü eindeutig zu (Filter %s)',
+  (railway) => {
+    const all = offers();
+    const groups = catalogFamilies(all, 'coach', '', railway);
+    for (const [prefix, title] of [
+      ['Pw4ü Bay 06', 'Vierachsige Gepäckwagen'],
+      ['GwL Bay 96', 'GwL Bay 96 · Lokalbahn-Gepäckwagen'],
+      ['PwPostL Bay 06', 'Bahnpostwagen'],
+    ]) {
+      const matches = groups.flatMap((g) =>
+        g.offers
+          .filter((o) => o.model.startsWith(prefix))
+          .map((o) => [g.title, o.suppliers]),
+      );
+      expect(matches).toEqual([[title, ['bayern']]]);
+      expect(
+        catalogFamilies(all, 'coach', prefix, railway).flatMap((g) => g.offers),
+      ).toHaveLength(1);
+    }
+  },
+);

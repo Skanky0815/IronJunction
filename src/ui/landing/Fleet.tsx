@@ -1,6 +1,7 @@
 import { GoodsBadge } from '../common/WagonGoods';
 import { wagonGoods } from '../common/wagon-goods';
-import { railways } from '../../shared/railways';
+import { RailwayFilter } from '../common/RailwayFilter';
+import { type Railway, railways } from '../../shared/railways';
 import { RailwayEmblem } from '../common/RailwayEmblem';
 import { useState } from 'react';
 import { FleetPortrait } from './FleetPortrait';
@@ -157,7 +158,29 @@ function FleetFilters({
   );
 }
 
+function fleetCards(group: FleetGroup, railway: Railway | null) {
+  return fleetEntries.map((entry, index) => {
+    if (entry.group !== group) return null;
+    const variants = entry.variants.filter(
+      (v) => !railway || v.suppliers.includes(railway),
+    );
+    if (!variants.length) return null;
+    const subtitle =
+      variants.length === entry.variants.length
+        ? entry.subtitle
+        : variants.map((v) => v.label).join(' · ');
+    return (
+      <FleetCard
+        key={entry.id + '/' + railway}
+        number={index + 1}
+        entry={{ ...entry, variants, subtitle }}
+      />
+    );
+  });
+}
+
 export function Fleet() {
+  const [railway, setRailway] = useState<Railway | null>(null);
   const [group, setGroup] = useState<FleetGroup>(() =>
     new URLSearchParams(location.search).get('fuhrpark') === 'gueter'
       ? 'goods'
@@ -171,13 +194,8 @@ export function Fleet() {
     >
       <FleetHeading />
       <FleetFilters group={group} onChange={setGroup} />
-      <div className="landing-fleet-grid">
-        {fleetEntries.map((entry, index) =>
-          entry.group === group ? (
-            <FleetCard key={entry.id} number={index + 1} entry={entry} />
-          ) : null,
-        )}
-      </div>
+      <RailwayFilter railway={railway} onRailway={setRailway} />
+      <div className="landing-fleet-grid">{fleetCards(group, railway)}</div>
       <p className="landing-fleet-note">
         Die Seitenansichten sind unterschiedlich vergrößert. Kaufpreise und
         Unterhalt findest du im Fahrzeugkatalog im Spiel.

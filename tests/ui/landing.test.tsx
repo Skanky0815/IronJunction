@@ -281,7 +281,7 @@ it('zeigt die Hoheitszeichen der anbietenden Bahnen auf den Fahrzeugblättern', 
   fireEvent.click(screen.getByRole('button', { name: 'Reisezugwagen' }));
   fireEvent.click(screen.getByRole('radio', { name: /PwPostL Bay 06/ }));
   expect(screen.getByRole('img', { name: 'PwPostL Bay 06' })).toBeTruthy();
-  fireEvent.click(screen.getByRole('radio', { name: /GwL Bay 96/ }));
+  expect(suppliers('GwL Bay 96')).toEqual(['bayern']);
   expect(screen.getByRole('img', { name: 'GwL Bay 96' })).toBeTruthy();
   expect(suppliers('Bayerische Lokalbahnwagen')).toEqual(['bayern']);
   expect(suppliers('Bayerische Schnellzugwagen')).toEqual(['bayern']);
@@ -427,5 +427,32 @@ it('zeigt beide Ostbahnwagen als Varianten der vorhandenen O-Wagen', () => {
       card.getByTestId('fleet-portrait').getAttribute('data-brake-cab'),
     ).toBe(String(cab));
     expect(card.getByText(cab ? '7,3 t' : '6,2 t')).toBeTruthy();
+  }
+});
+
+it('trennt bayerische Gepäck- und Postwagen auch nach dem Länderwechsel von Sitzwagen', () => {
+  render(<LandingPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Reisezugwagen' }));
+  const card = (name: string) =>
+    within(screen.getByRole('heading', { name }).closest('article')!);
+  for (const railway of ['Alle', 'Bayern', 'Alle']) {
+    fireEvent.click(screen.getByRole('button', { name: railway }));
+    for (const family of [
+      'Bayerische Lokalbahnwagen',
+      'Bayerische Schnellzugwagen',
+    ]) {
+      expect(card(family).getAllByRole('radio')).toHaveLength(3);
+      expect(card(family).queryByRole('radio', { name: /Pw|GwL/ })).toBeNull();
+    }
+    const baggage = card('Vierachsige Gepäckwagen');
+    if (railway === 'Alle')
+      fireEvent.click(baggage.getByRole('radio', { name: /Pw4ü Bay 06/ }));
+    expect(baggage.getByRole('img', { name: /Pw4ü Bay 06/ })).toBeTruthy();
+    const mail = card('Bahnpostwagen');
+    fireEvent.click(mail.getByRole('radio', { name: /PwPostL Bay 06/ }));
+    expect(mail.getByRole('img', { name: 'PwPostL Bay 06' })).toBeTruthy();
+    expect(
+      card('GwL Bay 96').getByRole('img', { name: 'GwL Bay 96' }),
+    ).toBeTruthy();
   }
 });

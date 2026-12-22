@@ -1,21 +1,25 @@
 import { localCars } from '../../shared/bay-local-spec';
-import { bayCars } from '../../shared/bay-coach-step';
+import { bavarianCoaches } from '../../shared/bay-express';
 export const COACH_FAMILIES = [
   {
     id: 'bay-express',
     title: 'Bayerische Schnellzugwagen',
-    keys: Object.keys(bayCars),
+    keys: Object.keys(bavarianCoaches),
   },
   {
     id: 'bay-local',
     title: 'Bayerische Lokalbahnwagen',
-    keys: [...Object.keys(localCars), 'pwpostl', 'gwl'],
+    keys: Object.keys(localCars),
   },
-  { id: 'mail', title: 'Bahnpostwagen', keys: ['post', 'post4u', 'pwpost'] },
+  {
+    id: 'mail',
+    title: 'Bahnpostwagen',
+    keys: ['post', 'post4u', 'pwpost', 'pwpostl'],
+  },
   {
     id: 'baggage-four-axle',
     title: 'Vierachsige Gepäckwagen',
-    keys: ['pw4u', 'pw4'],
+    keys: ['pw4u', 'pw4', 'bay06'],
   },
   {
     id: 'corridor-four-axle',
