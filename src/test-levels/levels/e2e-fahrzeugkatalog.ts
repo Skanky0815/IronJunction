@@ -17,7 +17,7 @@ import { level as bayExpress } from './bay-schnellzug';
 import { level as coachCurve } from './personenzug-bogen';
 import { level as pw4Curve } from './pw4-kurve';
 import { postLevel } from './post';
-import { itvLevels } from './itv';
+import { parkedItv } from './itv';
 import { level as ptl } from './e2e-ptl';
 import { level as ccShunter } from './e2e-rangierer-abteilwagen';
 import { level as tenderShunter } from './e2e-rangierer-schlepptender';
@@ -70,7 +70,8 @@ const coaches = (): LevelSection[] => [
 
 const locomotives = (): LevelSection[] => [
   ...listed(g10lLevels(), ['g10l-kurve', 'g10l-kurve-rueckwaerts']),
-  ...listed(itvLevels(), ['e2e-sax-itv', 'e2e-sax-itv-rueckwaerts']),
+  { key: 'itv', build: () => parkedItv(1) },
+  { key: 'itv-rueckwaerts', build: () => parkedItv(-1) },
   ...listed(s1Levels(), ['s1-kurve', 's1-kurve-rueckwaerts']),
   { key: 'g81', build: g81Curve.build },
   { key: 't161', build: t161.build },

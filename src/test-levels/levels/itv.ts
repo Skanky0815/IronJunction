@@ -15,7 +15,7 @@ function engine(facing: 1 | -1) {
   return { ...loco, facing };
 }
 
-function build(facing: 1 | -1) {
+export function parkedItv(facing: 1 | -1) {
   const loco = engine(facing);
   const car = wagonVehicle(
     wagonClasses.find((w) => w.key === 'c3')!,
@@ -28,10 +28,13 @@ function build(facing: 1 | -1) {
     124,
     'I TV · Probefahrt',
   );
-  const state = levelState(curvedSiding(90, Math.PI / 4), [loco, car], [train]);
+  return levelState(curvedSiding(90, Math.PI / 4), [loco, car], [train]);
+}
+function build(facing: 1 | -1) {
+  const state = parkedItv(facing);
   applyCommand(state, {
     type: 'driveTo',
-    consistId: train.id,
+    consistId: state.consists[0].id,
     edgeId: 'bogen',
     distance: 243,
   });
