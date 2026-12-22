@@ -1,3 +1,5 @@
+import { GoodsBadge, hasLoadIcon } from '../common/WagonGoods';
+import { commodityName } from '../../shared/commodity-name';
 import { railwayCodes, railways } from '../../shared/railways';
 import { ownVehicle } from '../../simulation/prices';
 import { wagonClass } from '../../simulation/wagon-classes';
@@ -43,12 +45,17 @@ function MotionSpecs({ ctx, vehicle, consist }: VehicleProps) {
   );
 }
 
-function SupplySpecs({ vehicle }: Pick<VehicleProps, 'vehicle'>) {
+export function SupplySpecs({ vehicle }: Pick<VehicleProps, 'vehicle'>) {
   if (vehicle.kind === 'locomotive')
     return <LocomotiveSupplies vehicle={vehicle} />;
   return (
     <Spec label="Ladung">
-      {vehicle.cargo} · {vehicle.load.toFixed(1)} t
+      {hasLoadIcon(vehicle) ? (
+        <GoodsBadge id={vehicle.cargo} />
+      ) : (
+        commodityName(vehicle.cargo) + ' · '
+      )}
+      {vehicle.load.toFixed(1)} t
     </Spec>
   );
 }

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>IronJunction · Waren-Icons</title>
+    <style>
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font: 14px system-ui;
+      }
+      main {
+        max-width: 1040px;
+        margin: auto;
+        padding: 16px;
+      }
+      h1 {
+        font:
+          bold 26px Georgia,
+          serif;
+      }
+      nav {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      a {
+        color: inherit;
+        padding: 8px 10px;
+        text-decoration: none;
+      }
+      a[aria-current] {
+        background: var(--ink);
+        color: var(--paper);
+        border-radius: 5px;
+      }
+      label {
+        margin-left: auto;
+      }
+      nav:has(:checked) ~ :is(section, table) {
+        filter: grayscale(1);
+      }
+      .group {
+        background: var(--surface-3);
+        padding-left: 6px;
+      }
+      .planned iframe {
+        height: 1660px;
+      }
+      @media (max-width: 450px) {
+        body {
+          font-size: 12px;
+        }
+        main {
+          padding: 8px;
+        }
+      }
+      section {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+        gap: 12px;
+      }
+      iframe {
+        width: 100%;
+        height: 1510px;
+        border: none;
+        display: block;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        text-align: center;
+      }
+      td,
+      th {
+        height: 39px;
+        border-bottom: 1px solid
+          color-mix(in srgb, currentColor 18%, transparent);
+      }
+      th:first-child {
+        text-align: left;
+        width: 44%;
+      }
+      .load-links th:first-child {
+        width: 30%;
+      }
+      .load-links td {
+        text-align: left;
+      }
+      .load-links a {
+        display: inline-block;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      small {
+        font-weight: 400;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="root"></main>
+    <script type="module" src="/src/review/commodity-icons.tsx"></script>
+  </body>
+</html>

@@ -10,14 +10,7 @@ export function CatalogSection() {
         oder ohne Bremserhaus. Bild und Daten wechseln mit der Auswahl.
       </p>
       <ul>
-        <li>
-          <b>Güterwagen.</b> Prüfe Waren, Ladegewicht und Handbremse. Alle fünf
-          Länderbahnen bieten den Arbeitswagen X ohne Bremsstand, mit
-          Bremserhaus oder mit offener Handbremsbühne an. Den Verschlagwagen V
-          gibt es mit und ohne Bremserhaus. X und V kommen leer und erhalten
-          keine Ladeaufträge. Den Fischwagen findest du nur im Katalog unter
-          Sachsen.
-        </li>
+        <FreightWagons />
         <li>
           <b>Lok.</b> Prüfe Zuglast, Preis, Unterhalt und Zugarten. Die S 1 ist
           für Lokleerfahrten freigegeben.
@@ -28,5 +21,22 @@ export function CatalogSection() {
         </li>
       </ul>
     </Section>
+  );
+}
+
+function FreightWagons() {
+  return (
+    <li>
+      <b>Güterwagen.</b> Prüfe Waren, Ladegewicht und Handbremse. G A2, Gml und
+      G II c 13 nehmen dieselben trockenen Waren auf. Der Gml fasst mehr
+      Leergut. Der II c 13 nimmt zusätzlich Expressgut auf. Für Maschinen,
+      Fahrzeuge und kurze Stahlprofile bis 14 t eignen sich auch die Rungenwagen
+      II d 5 und A4. Der kurze Ot fährt bis zu 12,5 t Kohle oder Schotter und
+      hat keine Bremse. Alle fünf Länderbahnen bieten den Arbeitswagen X für 10
+      t Schotter ohne Bremsstand, mit Bremserhaus oder mit Handbremsbühne an.
+      Den V für Kleinvieh gibt es mit und ohne Bremserhaus. Den Fischwagen
+      kannst du bei Sachsen kaufen. Er nimmt ausschließlich Fisch auf, bis zu 15
+      t.
+    </li>
   );
 }

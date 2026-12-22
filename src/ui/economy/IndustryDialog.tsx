@@ -1,3 +1,5 @@
+import { CargoAmount } from './CargoAmount';
+import { commodityName } from '../../shared/commodity-name';
 import { isCoalBunker } from '../../simulation/coal-bunkers';
 import { sandSites } from '../../simulation/sand-service';
 import { freightPlan, localDelivery } from '../../simulation/level-freight';
@@ -160,7 +162,7 @@ function TransportRow({ state, id, t }: Props & { t: TransportOrder }) {
       <td>{t.id}</td>
       <td>{inbound ? 'Eingang' : 'Versand'}</td>
       <td>
-        {tonnes(t.amount)} {t.commodity}
+        <CargoAmount order={t} />
       </td>
       <td>{industry(inbound ? t.from : t.to, state).name}</td>
       <td>{transportLabels[t.status]}</td>
@@ -292,7 +294,7 @@ function industryStatus(state: GameState, id: IndustryId) {
     const status = runs[0].status;
     const value =
       status === 'shortage' && recipes[0].inputs.length > 0
-        ? 'Wartet auf ' + recipes[0].inputs[0].commodity
+        ? 'Wartet auf ' + commodityName(recipes[0].inputs[0].commodity)
         : productionLabels[status];
     return { value, note: recipes[0].name };
   }

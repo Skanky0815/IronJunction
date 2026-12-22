@@ -221,3 +221,14 @@
 .landing-fleet-railways [data-railway='wuerttemberg'] {
   color: var(--railway-wuerttemberg);
 }
+
+.landing-fleet-facts .landing-fleet-goods {
+  align-items: center;
+  padding-block: 8px;
+}
+.landing-fleet-goods dd {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 5px 12px;
+}

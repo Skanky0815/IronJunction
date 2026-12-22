@@ -37,6 +37,7 @@ export function OfferDetailDialog({
     >
       {entry ? (
         <CatalogDetail
+          compact
           entry={entry}
           query={model}
           administration={administration}

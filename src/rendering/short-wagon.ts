@@ -1,6 +1,6 @@
 import { workBody } from './work-wagon-body';
 import { workSpec, workStand, workPlates } from './work-wagon-spec';
-import type { BulkLoad } from './cargo-bed';
+import { bulkLoadOf, type BulkLoad } from './cargo-bed';
 import type { GameState, Vehicle } from '../shared/types';
 import type { VehicleHit } from './vehicle-catalog';
 import {
@@ -58,7 +58,7 @@ export const shortFill = (v: Short) =>
 
 export function shortBulkLoad(v: Short): BulkLoad {
   if (v.model === a7.model) return 'limestone';
-  return v.cargo === 'Schotter' ? 'gravel' : 'coal';
+  return bulkLoadOf(v.cargo ?? '') ?? 'coal';
 }
 
 function layout(v: Short) {

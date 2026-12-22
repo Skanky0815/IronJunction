@@ -1,3 +1,5 @@
+import { CommodityIcon } from '../common/CommodityIcon';
+import { commodityName } from '../../shared/commodity-name';
 import type { Commodity } from '../../shared/types';
 import { FREIGHT_TARIFF } from '../../simulation/prices';
 import { cargoSpec, cargoWagonClasses } from '../../simulation/wagon-classes';
@@ -17,12 +19,21 @@ function compatibleWagons(goods: Commodity) {
 }
 
 const commodities = (Object.keys(FREIGHT_TARIFF) as Commodity[])
-  .sort((a, b) => a.localeCompare(b, 'de'))
+  .sort((a, b) => commodityName(a).localeCompare(commodityName(b), 'de'))
   .map((goods) => ({
     goods,
     wagons: compatibleWagons(goods),
     rate: mark(FREIGHT_TARIFF[goods], 0),
   }));
+
+function GoodsHeading({ goods }: { goods: Commodity }) {
+  return (
+    <th scope="row">
+      <CommodityIcon id={goods} />
+      {commodityName(goods)}
+    </th>
+  );
+}
 
 function CommodityTable() {
   return (
@@ -37,7 +48,7 @@ function CommodityTable() {
       <tbody>
         {commodities.map(({ goods, wagons, rate }) => (
           <tr key={goods}>
-            <th scope="row">{goods}</th>
+            <GoodsHeading goods={goods} />
             <td>
               {wagons.map((wagon, index) => (
                 <span key={wagon}>
@@ -58,10 +69,12 @@ export function CommoditySection() {
   return (
     <Section title="Warenarten und passende Wagen">
       <p>
-        Suche die Ware aus deinem Auftrag und vergleiche die Bauarten. Die Menge
-        in Klammern gilt je Wagen, beim HH für das ganze Paar. Welche Waren und
-        Wagen du vor Ort einsetzen kannst, hängt von den Betrieben und deinem
-        Fahrzeugbestand ab.
+        Im Fahrzeugverband zeigt das Symbol die aktuelle Ladung. „Geeignet für“
+        zeigt die möglichen Waren der Bauart. Fahre mit dem Zeiger über ein
+        Symbol, um den Warennamen zu lesen. Die geladene Menge steht unter
+        „Ladung“. Die Menge in Klammern gilt je Wagen, beim HH für das ganze
+        Paar. Auch Waren ohne aktuellen Auftrag sind aufgeführt. Für die
+        Verladung brauchst du einen passenden Betrieb und einen Auftrag.
       </p>
       <CommodityTable />
       <p>

@@ -285,3 +285,11 @@
 .vehicle-details > .shunting-panel + .vehicle-action-buttons {
   margin-top: 0;
 }
+
+.wagon-goods {
+  display: inline-flex;
+  vertical-align: middle;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+}

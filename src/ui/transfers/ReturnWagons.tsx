@@ -1,3 +1,5 @@
+import { LoadIcon } from '../common/WagonGoods';
+import { commodityName } from '../../shared/commodity-name';
 import { useState, type DragEvent, type PointerEvent } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import type { Vehicle } from '../../shared/types';
@@ -6,8 +8,14 @@ import { brakeEquipment } from '../../simulation/freight-brakes';
 import { tonnes } from '../ledger/format';
 
 function loadLabel(v: Vehicle) {
-  const load = v.load > 1e-6 ? `${tonnes(v.load)} ${v.cargo}` : 'leer';
-  return v.destination ? `${load} → ${v.destination}` : load;
+  const load =
+    v.load > 1e-6 ? `${tonnes(v.load)} ${commodityName(v.cargo)}` : 'leer';
+  return (
+    <>
+      {v.load > 1e-6 && <LoadIcon vehicle={v} />}
+      {v.destination ? `${load} → ${v.destination}` : load}
+    </>
+  );
 }
 
 export function useChoice(wagons: Vehicle[]) {

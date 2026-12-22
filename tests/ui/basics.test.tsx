@@ -249,7 +249,8 @@ describe('Katalog', () => {
     });
     expect(dialog.querySelectorAll('.catalog-list li')).toHaveLength(1);
     fireEvent.click(scope.getByRole('button', { name: /^Nm/ }));
-    expect(detail().textContent).toContain('Seefisch');
+    expect(detail().textContent).toContain('Fisch');
+    expect(detail().textContent).not.toContain('Seefisch');
     expect(
       scope.getByRole('img', { name: 'Seitenansicht: Nm · Kühlwagen' }),
     ).toBeTruthy();

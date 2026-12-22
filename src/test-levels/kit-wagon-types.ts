@@ -48,7 +48,7 @@ export const WAGON_TYPES: WagonType[] = [
     ['Schwellen', 'Schotter', 'Bahnmaterial'],
   ),
   goods('ot', 'Ot · Kohlentrichterwagen', ['ot'], ['Schotter']),
-  goods('fischwagen', 'Fischwagen', ['fischwagen'], ['Lebende Fische']),
+  goods('fischwagen', 'Fischwagen', ['fischwagen'], ['Seefisch']),
   marked(goods('pfw', 'Gnfwl', ['pfw'], ['Pferde'])),
   marked(goods('omk', 'Omk', ['omk'], ['Schotter', 'Kohle'])),
   marked(

@@ -1,6 +1,5 @@
 import { localCars } from '../shared/bay-local-spec';
 import { bayCars } from '../shared/bay-coach-step';
-import { workVariant } from '../shared/work-wagon-variants';
 import { deliveryRoute, deliveryReason } from './delivery-route';
 import type { Railway } from '../shared/railways';
 import { finishedLocomotive, finishedWagon } from './finished-vehicles';
@@ -70,10 +69,8 @@ export function offers(): Offer[] {
         (c) =>
           finishedWagon(c) &&
           ((c.group === 'Güter' &&
-            (c.goods?.length ||
-              c.key === 'pwg' ||
-              c.pattern === 'A8' ||
-              workVariant(c.key))) ||
+            ((c.goods?.length && !['pfw', 'kr', 'kessel'].includes(c.key)) ||
+              c.key === 'pwg')) ||
             PERSON_OFFERS.includes(c.key)),
       )
       .map((c) =>

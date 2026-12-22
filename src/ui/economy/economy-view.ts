@@ -1,3 +1,4 @@
+import { commodityName } from '../../shared/commodity-name';
 import { freightPlan, localDelivery } from '../../simulation/level-freight';
 import { duty } from '../../simulation/level-services';
 import { inZone } from '../../simulation/cargo';
@@ -113,9 +114,9 @@ export function transportReason(s: GameState, t: TransportOrder) {
   const name = industry(site, s).name;
   const now = tonnes(stock(s, site, t.commodity));
   if (d?.kind === 'dispatch')
-    return `${name} muss ${t.commodity} abgeben (${now} von ${tonnes(config.capacity)}). Ohne Abholung läuft das Lager voll und die Produktion steht.`;
+    return `${name} muss ${commodityName(t.commodity)} abgeben (${now} von ${tonnes(config.capacity)}). Ohne Abholung läuft das Lager voll und die Produktion steht.`;
   const local = !industry(site, s).external;
-  return `${name} braucht ${t.commodity} (Bestand ${now}, Mindestbestand ${tonnes(config.minimum)}).${local ? ' Ohne Lieferung droht Rohstoffmangel.' : ''}`;
+  return `${name} braucht ${commodityName(t.commodity)} (Bestand ${now}, Mindestbestand ${tonnes(config.minimum)}).${local ? ' Ohne Lieferung droht Rohstoffmangel.' : ''}`;
 }
 
 export function readyForPickup(s: GameState, id: IndustryId) {

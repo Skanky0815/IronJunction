@@ -1,3 +1,4 @@
+import { WagonGoods } from '../common/WagonGoods';
 import type { Railway } from '../../shared/railways';
 import { RailwayFilter } from '../common/RailwayFilter';
 import { useMemo, useState } from 'react';
@@ -59,6 +60,11 @@ function SearchField({
 
 const groupTitle = Object.fromEntries(groups);
 
+function EntryGoods({ entry }: { entry: CatalogEntry }) {
+  const models = (entry.members ?? [entry]).map((e) => e.portrait.model);
+  return <WagonGoods models={models} />;
+}
+
 function EntryList({
   entries,
   selected,
@@ -80,6 +86,7 @@ function EntryList({
           >
             <b>{entry.title}</b>
             <small>{entry.subtitle}</small>
+            <EntryGoods entry={entry} />
             {showGroup && <small>{groupTitle[entry.group]}</small>}
           </button>
         </li>

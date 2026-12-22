@@ -1,3 +1,4 @@
+import { coveredFreight } from './wagon-cargo';
 import { IIC13_GEOMETRY as G } from '../shared/iic13-geometry';
 import type { WagonDraft } from './wagon-classes';
 export const iic13Wagon: WagonDraft = {
@@ -17,7 +18,7 @@ export const iic13Wagon: WagonDraft = {
   cab: 'always',
   loads: ['Stückgut', 'Eilgut', 'Expressgut', 'nässeempfindliches Gut'],
   goods: [
-    { commodity: 'Stückgut', amount: 14, duration: 100 },
+    ...coveredFreight(14, 100, 4),
     { commodity: 'Expressgut', amount: 8, duration: 60 },
   ],
   assumed: ['Länge über Puffer', 'Eigengewicht'],

@@ -16,6 +16,7 @@ vi.mock('../../src/ui/landing/FleetPortrait', () => ({
     vehicle: { model: string; brakeCab?: boolean };
   }) => (
     <span
+      data-testid="fleet-portrait"
       role="img"
       aria-label={vehicle.model}
       data-brake-cab={String(vehicle.brakeCab)}
@@ -58,7 +59,9 @@ it('zeigt die drei Bahnhöfe mit ihrem eigenen Einstieg und beide Bierwagen', ()
       .closest('article')!,
   );
   fireEvent.click(card.getByRole('radio', { name: 'mit Bremserhaus' }));
-  expect(card.getByRole('img').getAttribute('data-brake-cab')).toBe('true');
+  expect(
+    card.getByTestId('fleet-portrait').getAttribute('data-brake-cab'),
+  ).toBe('true');
 });
 it.each([
   ['G', 'g', 'g'],
@@ -82,12 +85,12 @@ it.each([
           name: withCab ? 'mit Bremserhaus' : 'ohne Bremserhaus',
         }),
       );
-      expect(card.getByRole('img').getAttribute('aria-label')).toBe(
-        wagonClasses.find((c) => c.key === key)!.model,
-      );
-      expect(card.getByRole('img').getAttribute('data-brake-cab')).toBe(
-        String(withCab),
-      );
+      expect(
+        card.getByTestId('fleet-portrait').getAttribute('aria-label'),
+      ).toBe(wagonClasses.find((c) => c.key === key)!.model);
+      expect(
+        card.getByTestId('fleet-portrait').getAttribute('data-brake-cab'),
+      ).toBe(String(withCab));
     }
     fireEvent.keyDown(group, { key: 'Home' });
     expect(
@@ -112,7 +115,7 @@ it('belässt den A11 als eigene Bauart ohne zusätzliche Bremserhausvariante', (
     screen.getByRole('heading', { name: 'Sml · A11' }).closest('article')!,
   );
   expect(card.queryByRole('radiogroup')).toBeNull();
-  expect(card.getByRole('img').getAttribute('aria-label')).toBe(
+  expect(card.getByTestId('fleet-portrait').getAttribute('aria-label')).toBe(
     wagonClasses.find((c) => c.key === 'sml')!.model,
   );
 });
@@ -124,7 +127,7 @@ it('zeigt den II c 13 als eigene Bauart mit Bremserhaus neben dem G', () => {
     screen.getByRole('heading', { name: 'G · II c 13' }).closest('article')!,
   );
   expect(card.queryByRole('radiogroup')).toBeNull();
-  expect(card.getByRole('img').getAttribute('aria-label')).toBe(
+  expect(card.getByTestId('fleet-portrait').getAttribute('aria-label')).toBe(
     wagonClasses.find((c) => c.key === 'iic13')!.model,
   );
   expect(screen.getAllByRole('heading', { name: 'G' })).toHaveLength(1);
@@ -163,7 +166,9 @@ it.each(['T 16.1', 'G 10', 'S 1'])(
     const card = within(heading.closest('article')!);
     expect(card.getByText('Erhältlich bei')).toBeTruthy();
     expect(card.getByText('Preußen')).toBeTruthy();
-    expect(card.getByRole('img').getAttribute('aria-label')).toContain(name);
+    expect(
+      card.getByTestId('fleet-portrait').getAttribute('aria-label'),
+    ).toContain(name);
   },
 );
 
@@ -173,11 +178,13 @@ it('zeigt Wagenfamilien mit umschaltbaren gemeinsamen Fahrzeugmodellen', () => {
   const variants = screen.getAllByRole('radiogroup')[0];
   const options = within(variants).getAllByRole('radio');
   const card = within(variants.closest('article')!);
-  const previousModel = card.getByRole('img').getAttribute('aria-label');
+  const previousModel = card
+    .getByTestId('fleet-portrait')
+    .getAttribute('aria-label');
   fireEvent.click(options[1]);
-  expect(card.getByRole('img').getAttribute('aria-label')).not.toBe(
-    previousModel,
-  );
+  expect(
+    card.getByTestId('fleet-portrait').getAttribute('aria-label'),
+  ).not.toBe(previousModel);
   expect(screen.queryByRole('heading', { name: 'G 8.1' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
   expect(screen.getByRole('heading', { name: 'Pwg' })).toBeTruthy();
@@ -350,4 +357,32 @@ it('öffnet Details und zeigt nach der Bildauswahl wieder das ganze Bild', () =>
   expect(quarry.getAttribute('aria-current')).toBe('true');
   expect(viewer.getByRole('button', { name: 'Details ansehen' })).toBeTruthy();
   expect(dialog.textContent).toContain('4 / 5 · Arbeit für die Rangierlok');
+});
+
+it('zeigt nur zulässige Waren und kennzeichnet die Biervorschau', () => {
+  render(<LandingPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
+  const loads = (name: string) =>
+    screen
+      .getByRole('heading', { name })
+      .closest('article')!
+      .querySelector('.landing-fleet-goods')!;
+  expect(loads('G').querySelector('[aria-label="Getreidesäcke"]')).toBeTruthy();
+  expect(loads('G').querySelector('[aria-label="Malz"]')).toBeTruthy();
+  expect(loads('Nm').querySelector('[aria-label="Fisch"]')).toBeTruthy();
+  expect(loads('Nm').textContent).not.toContain('Fisch');
+  expect(loads('Nm').textContent).not.toContain('Seefisch');
+  expect(loads('Fischwagen').querySelectorAll('svg')).toHaveLength(1);
+  expect(
+    loads('Fischwagen').querySelector('[aria-label="Fisch"] svg')?.innerHTML,
+  ).toBe(loads('Nm').querySelector('[aria-label="Fisch"] svg')!.innerHTML);
+  expect(loads('V').querySelector('[aria-label="Vieh"]')).toBeTruthy();
+  expect(
+    loads('Kr').querySelector('[aria-label="Gebrannter Kalk"]'),
+  ).toBeTruthy();
+  expect(loads('Nm').querySelector('[aria-label="Rohmilch"]')).toBeTruthy();
+  expect(loads('Ot').querySelector('[aria-label="Kohle"]')).toBeTruthy();
+  expect(loads('X').querySelector('[aria-label="Schotter"]')).toBeTruthy();
+  expect(loads('Pwg')).toBeNull();
+  expect(loads('Bayerischer Bierwagen').textContent).toContain('Vorschau');
 });

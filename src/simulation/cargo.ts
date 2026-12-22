@@ -1,3 +1,4 @@
+import { commodityName } from '../shared/commodity-name';
 import { loadingSection } from './loading-siding';
 import { freightPlan, localDelivery } from './level-freight';
 import { resumeStockWork } from './stock-radio';
@@ -97,9 +98,9 @@ export function stockWaitReason(s: GameState, o: CargoOrder) {
   const store = storeState(s, site.id, o.commodity)!;
   const config = site.stores.find((x) => x.commodity === o.commodity)!;
   if (o.operation === 'load' && store.amount <= EPSILON)
-    return `Kein ${o.commodity} im Lager des ${site.name}s.`;
+    return `Kein ${commodityName(o.commodity)} im Lager des ${site.name}s.`;
   if (o.operation === 'unload' && store.amount >= config.capacity - EPSILON)
-    return `Lager für ${o.commodity} am ${site.name} ist voll.`;
+    return `Lager für ${commodityName(o.commodity)} am ${site.name} ist voll.`;
   return null;
 }
 

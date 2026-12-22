@@ -1,3 +1,4 @@
+import { GoodsBadge } from '../common/WagonGoods';
 import { ArrowRight, Radio, TrendingUp } from 'lucide-react';
 import { RadioAvatar } from '../radio/RadioAvatar';
 import { SawmillPicture } from './SawmillPicture';
@@ -105,6 +106,18 @@ function LedgerExample() {
   );
 }
 
+function SupplyChain() {
+  return (
+    <div className="landing-supply-chain">
+      <GoodsBadge id="Rundholz" size={24} />
+      <ArrowRight size={17} aria-hidden="true" />
+      <span>Sägewerk</span>
+      <ArrowRight size={17} aria-hidden="true" />
+      <GoodsBadge id="Schnittholz" size={24} />
+    </div>
+  );
+}
+
 function EconomyExample() {
   return (
     <div
@@ -115,13 +128,7 @@ function EconomyExample() {
         <TrendingUp size={15} aria-hidden="true" /> PRODUKTION UND TRANSPORT
       </p>
       <SawmillPicture />
-      <div className="landing-supply-chain">
-        <span>Rundholz</span>
-        <ArrowRight size={17} aria-hidden="true" />
-        <span>Sägewerk</span>
-        <ArrowRight size={17} aria-hidden="true" />
-        <span>Schnittholz</span>
-      </div>
+      <SupplyChain />
       <p className="landing-supply-destination">
         Weiter nach Westhafen · Neue Fracht für deine Bahn
       </p>

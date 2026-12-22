@@ -55,7 +55,8 @@ export function existingOrderLimit(v: Vehicle, o: CargoOrder, s: GameState) {
 
 export function canWorkOrder(v: Vehicle, o: CargoOrder, s: GameState) {
   if (v.kind !== 'wagon' || o.amount > v.capacity) return false;
-  if (cargoSpec(v.model, o.commodity)) return true;
+  const spec = cargoSpec(v.model, o.commodity);
+  if (spec) return o.amount <= spec.amount + EPSILON;
   return (
     v.load > 0 &&
     v.cargo === o.commodity &&
@@ -108,14 +109,20 @@ function wagonFreight(t: TransportOrder, amount: number, s: GameState) {
   };
 }
 
+function checkLoad(v: Vehicle, commodity: Commodity, amount: number) {
+  const spec = cargoSpec(v.model, commodity);
+  if (!spec) throw Error('Wagenbauart passt nicht zur Ware.');
+  if (!(amount > 0 && amount <= Math.min(v.capacity, spec.amount) + EPSILON))
+    throw Error('Lademenge liegt außerhalb der zulässigen Grenzen.');
+}
+
 export function createWagonOrder(
   s: GameState,
   v: Vehicle,
   t: TransportOrder,
   amount: number,
 ) {
-  if (!cargoSpec(v.model, t.commodity))
-    throw Error('Wagenbauart passt nicht zur Ware.');
+  checkLoad(v, t.commodity, amount);
   const operation = industry(t.from, s).external ? 'unload' : 'load';
   const base = wagonFreight(t, amount, s);
   const duration = orderDuration(v.model, { ...base, operation }, s);

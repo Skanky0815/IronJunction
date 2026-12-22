@@ -1,3 +1,4 @@
+import { WagonGoods } from '../common/WagonGoods';
 import { RailwayBadge } from '../common/RailwayBadge';
 import {
   RailwayFilter,
@@ -39,6 +40,7 @@ function DetailButton({
     >
       <Info size={13} aria-hidden="true" />
       {offer.label}
+      <WagonGoods models={[offer.model]} />
     </button>
   );
 }
@@ -124,7 +126,9 @@ function FamilyTitle({ family }: { family: OfferFamily }) {
           <RailwayBadge railway={offer.suppliers[0]} />
         </span>
       )}
-      <b>{family.title}</b>
+      <b>
+        {family.title} <WagonGoods models={family.offers.map((o) => o.model)} />
+      </b>
     </>
   );
 }

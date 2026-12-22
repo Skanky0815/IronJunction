@@ -2,13 +2,13 @@ import { Container } from './scene';
 import { iic13Lettering } from './iic13-lettering';
 import { iic13MovingPart } from './iic13-gear';
 import { omkLayer, omkPalette, paintOmkLayer } from './omk-paint';
-import { placedIic13 } from './iic13-model';
+import { placedIic13, type Iic13Load } from './iic13-model';
 import { stillIic13, type Iic13Motion } from './iic13-spec';
 import type { MaterialPalette } from './coal-materials';
 type Drawing = {
   key: string;
   game: boolean;
-  loaded: boolean;
+  loaded: Iic13Load;
   angle: number;
   side: boolean;
   palette: MaterialPalette;
@@ -16,7 +16,7 @@ type Drawing = {
 };
 const drawings = new WeakMap<Container, Drawing>();
 export function createIic13(
-  loaded: boolean,
+  loaded: Iic13Load,
   materials: MaterialPalette,
   angle = 0,
   side = false,
@@ -57,7 +57,7 @@ export function updateIic13(root: Container, motion: Iic13Motion) {
   );
 }
 function drawingParts(
-  loaded: boolean,
+  loaded: Iic13Load,
   angle: number,
   motion: Iic13Motion,
   game: boolean,

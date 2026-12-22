@@ -28,7 +28,7 @@ const routes = {
     ['lindenau', 'bw'],
     ['lindenau', 'kwCoal'],
   ],
-} as const satisfies Record<Commodity, readonly Route[]>;
+} as const satisfies Partial<Record<Commodity, readonly Route[]>>;
 
 export type CargoReviewCase = {
   key: string;
@@ -43,26 +43,28 @@ export const cargoReviewStages = ['start', 'arbeit', 'fertig'] as const;
 export type CargoReviewStage = (typeof cargoReviewStages)[number];
 
 function wagonCases(wagon: WagonClass, brakeCab: boolean): CargoReviewCase[] {
-  return (Object.keys(routes) as Commodity[]).flatMap((commodity) => {
-    const spec = cargoSpec(wagon.model, commodity);
-    if (!spec) return [];
-    return routes[commodity].map((route) => ({
-      key: [
-        wagon.key,
-        brakeCab && wagon.cab === 'optional' ? 'haus' : '',
-        commodity.toLowerCase(),
-        route[0],
-        route[1],
-      ]
-        .filter(Boolean)
-        .join('-'),
-      wagon,
-      brakeCab,
-      commodity,
-      route,
-      capacity: spec.amount,
-    }));
-  });
+  return (Object.keys(routes) as (keyof typeof routes)[]).flatMap(
+    (commodity) => {
+      const spec = cargoSpec(wagon.model, commodity);
+      if (!spec) return [];
+      return routes[commodity].map((route) => ({
+        key: [
+          wagon.key,
+          brakeCab && wagon.cab === 'optional' ? 'haus' : '',
+          commodity.toLowerCase(),
+          route[0],
+          route[1],
+        ]
+          .filter(Boolean)
+          .join('-'),
+        wagon,
+        brakeCab,
+        commodity,
+        route,
+        capacity: spec.amount,
+      }));
+    },
+  );
 }
 
 export function cargoReviewCases() {

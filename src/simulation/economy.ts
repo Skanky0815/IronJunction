@@ -1,3 +1,4 @@
+import { commodityName } from '../shared/commodity-name';
 import { assignWagons } from './economy-assign';
 import { freightPlan } from './level-freight';
 import type { GameState, TransportOrder } from '../shared/types';
@@ -103,7 +104,7 @@ export function cancelTransport(s: GameState, id: string) {
   updateTransports(s);
   emit(
     s,
-    `Transport ${t.id} ${t.commodity} ${industry(t.from, s).name} → ${industry(t.to, s).name} abgebrochen. ${wagons} Wagen freigegeben${t.amount > 0 ? `, ${t.amount.toFixed(1)} t bereits unterwegs werden zugestellt` : ''}.`,
+    `Transport ${t.id} ${commodityName(t.commodity)} ${industry(t.from, s).name} → ${industry(t.to, s).name} abgebrochen. ${wagons} Wagen freigegeben${t.amount > 0 ? `, ${t.amount.toFixed(1)} t bereits unterwegs werden zugestellt` : ''}.`,
     'warning',
   );
 }

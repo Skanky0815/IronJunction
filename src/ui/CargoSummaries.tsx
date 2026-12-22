@@ -1,3 +1,4 @@
+import { GoodsLabel, GoodsBadge } from './common/WagonGoods';
 import type { CargoOrder, Consist, GameState } from '../shared/types';
 import { cargoWaitReason } from '../simulation/cargo';
 import { industry, siteIndustry } from '../simulation/industries';
@@ -13,6 +14,7 @@ type Props = {
   consist: Consist;
   orders: CargoOrder[];
   detailed: Set<string>;
+  compact?: boolean;
 };
 
 function groups(orders: CargoOrder[], detailed: Set<string>) {
@@ -35,16 +37,30 @@ function groups(orders: CargoOrder[], detailed: Set<string>) {
   return [...result.entries()];
 }
 
-function Description({ o, state }: { o: CargoOrder; state: GameState }) {
+function Description({
+  o,
+  state,
+  compact,
+}: {
+  o: CargoOrder;
+  state: GameState;
+  compact?: boolean;
+}) {
   return (
     <span>
-      {o.operation === 'load' ? 'Beladen' : 'Entladen'} · {o.commodity} ·{' '}
-      {industry(o.from, state).name} → {industry(o.to, state).name}
+      {o.operation === 'load' ? 'Beladen' : 'Entladen'} ·{' '}
+      {compact ? (
+        <GoodsBadge id={o.commodity} />
+      ) : (
+        <GoodsLabel id={o.commodity} />
+      )}{' '}
+      · {industry(o.from, state).name} → {industry(o.to, state).name}
     </span>
   );
 }
 
-export function CargoSummaries({ state, consist, orders, detailed }: Props) {
+export function CargoSummaries(props: Props) {
+  const { state, consist, orders, detailed } = props;
   return orderedGroups(consist, orders, detailed).map(([key, group]) => {
     const o = group[0];
     const expanded = detailed.has(o.id);
@@ -60,7 +76,7 @@ export function CargoSummaries({ state, consist, orders, detailed }: Props) {
             ? state.vehicles[o.vehicleId].number
             : `${count} Wagen für ${destination}`}
         </b>
-        <Description state={state} o={o} />
+        <Description state={state} o={o} compact={props.compact} />
         {!expanded && (
           <GroupVehicles state={state} consist={consist} orders={group} />
         )}

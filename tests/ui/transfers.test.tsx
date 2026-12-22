@@ -155,7 +155,8 @@ describe('Rückfahrt der konkreten Übergabe', () => {
         name: /^Übergabe · Lz \d+ in Westhafen$/,
       }),
     ).toBeDefined();
-    expect(dialog.textContent).toContain('Seefisch');
+    expect(dialog.textContent).toContain('Fisch');
+    expect(dialog.textContent).not.toContain('Seefisch');
     expect(within(dialog).getByLabelText('Außenstrecke').textContent).toContain(
       'begrenzt durch Bremsregel',
     );

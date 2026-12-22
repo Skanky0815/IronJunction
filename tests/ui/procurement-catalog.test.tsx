@@ -1,3 +1,4 @@
+import { FISCHWAGEN } from '../../src/shared/fischwagen-geometry';
 import { describe, expect, it } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { CashbookPanel } from '../../src/ui/ledger/CashbookDialog';
@@ -76,6 +77,8 @@ describe('Fahrzeugkatalog der Beschaffung', () => {
     const wagon = screen.getByRole('dialog', { name: 'Fahrzeugdetails' });
     expect(wagon.textContent).toContain('Ladegewicht');
     expect(wagon.textContent).toContain('Waren im Spiel');
+    const goods = wagon.querySelector('.catalog-goods [aria-label="Rundholz"]');
+    expect(goods?.parentElement?.textContent).toBe('bis 12 t');
   });
 });
 
@@ -224,4 +227,30 @@ it('bietet die drei Arbeitswagen gemeinsam an und kauft die gewählte Ausführun
       administration: 'baden',
     }),
   );
+});
+
+it('zeigt nur Fisch und bestellt den Fischwagen bei Sachsen', () => {
+  const { latest } = open();
+  search('Fischwagen');
+  fireEvent.click(
+    screen.getByRole('button', { name: /^Details zu Fischwagen/ }),
+  );
+  const dialog = screen.getByRole('dialog', { name: 'Fahrzeugdetails' });
+  expect(dialog.querySelectorAll('.catalog-goods .goods-badge')).toHaveLength(
+    1,
+  );
+  expect(
+    within(dialog).getByRole('img', { name: 'Fisch' }).parentElement
+      ?.textContent,
+  ).toBe('bis 15 t');
+  fireEvent.click(
+    within(dialog).getByRole('button', { name: 'Fahrzeugdetails schließen' }),
+  );
+  fireEvent.click(
+    screen.getByRole('button', { name: /^Fischwagen .* kaufen$/ }),
+  );
+  expect(latest.state.purchases[0]).toMatchObject({
+    model: FISCHWAGEN.model,
+    administration: 'sachsen',
+  });
 });

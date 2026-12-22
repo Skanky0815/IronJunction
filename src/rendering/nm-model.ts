@@ -172,7 +172,7 @@ export function nmVehicleParts(v: Vehicle) {
   return placedNm(
     0,
     false,
-    v.load > 0,
+    v.load > 0 && v.cargo === 'Seefisch',
     0,
     isEsslingen(v),
     beerStill,

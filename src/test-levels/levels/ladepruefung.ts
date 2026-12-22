@@ -1,3 +1,4 @@
+import { commodityName } from '../../shared/commodity-name';
 import { cargoReviewCases, cargoReviewStages } from '../cargo-review-cases';
 import { cargoReviewState } from '../cargo-review-state';
 import type { TestLevel } from '../kit';
@@ -21,7 +22,7 @@ export function resolveLevel(id: string): TestLevel | undefined {
     id,
     title: {
       name: 'Ladeprüfung',
-      kind: `${c.wagon.mark} · ${c.commodity} · ${phase}`,
+      kind: `${c.wagon.mark} · ${commodityName(c.commodity)} · ${phase}`,
     },
     build: () => cargoReviewState(c, phase, orientation ? -1 : 1),
   };

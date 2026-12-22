@@ -1,3 +1,4 @@
+import { coveredLoad } from './covered-cargo';
 import { Graphics, type Container } from './scene';
 import type { GameState, Vehicle } from '../shared/types';
 import type { DisplayPool } from './display-pool';
@@ -49,7 +50,7 @@ function place(
   s: GameState,
 ) {
   const { entries, materials, wheels } = context;
-  const object = pool.take(v.id, `iic13:${v.load > 0}`, () => {
+  const object = pool.take(v.id, `iic13:${coveredLoad(v)}`, () => {
     const e = build(v, materials);
     entries.set(v.id, e);
     return e.object;
@@ -84,7 +85,7 @@ function tick(context: Context, s: GameState, doors: Map<string, CargoDoors>) {
 }
 function build(v: Vehicle, materials: MaterialPalette): Entry {
   const object = createIic13(
-    v.load > 0,
+    coveredLoad(v),
     materials,
     0,
     false,

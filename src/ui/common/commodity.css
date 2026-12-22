@@ -1,0 +1,34 @@
+.commodity-icon {
+  margin-inline-end: 4px;
+}
+
+:root[data-theme='dark'] .commodity-icon {
+  filter: drop-shadow(0 0 0.65px var(--commodity-glow));
+}
+
+.goods-badge {
+  display: inline-flex;
+  vertical-align: middle;
+  align-items: center;
+}
+.goods-badge .commodity-icon {
+  margin-inline-end: 0;
+  pointer-events: none;
+}
+
+.goods-hint {
+  position: fixed;
+  z-index: 10000;
+  max-width: min(230px, 90vw);
+  pointer-events: none;
+  padding: 5px 9px;
+  border-radius: var(--radius-sm);
+  color: var(--paper);
+  background: var(--ink);
+  font:
+    600 13px/1.35 system-ui,
+    sans-serif;
+  text-align: center;
+  white-space: normal;
+  width: max-content;
+}

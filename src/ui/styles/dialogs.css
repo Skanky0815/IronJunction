@@ -352,3 +352,15 @@
 .catalog-list li {
   flex-shrink: 0;
 }
+
+.catalog-goods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+}
+.catalog-goods > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}

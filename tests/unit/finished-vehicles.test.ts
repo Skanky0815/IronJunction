@@ -25,14 +25,17 @@ function ready(model: string) {
 }
 
 describe('fertig modellierte Fahrzeugflotte', () => {
-  it('keeps the Saxon fish wagon exclusive to the catalogue', () => {
+  it('offers the Saxon fish wagon without adding it to the starting fleet', () => {
     const s = createGame();
     const models = [
       ...Object.values(s.vehicles).map((v) => v.model),
       ...offers().map((o) => o.model),
     ];
     for (const model of models) expect(ready(model), model).toBe(true);
-    expect(models).not.toContain(FISCHWAGEN.model);
+    expect(models).toContain(FISCHWAGEN.model);
+    expect(Object.values(s.vehicles).map((v) => v.model)).not.toContain(
+      FISCHWAGEN.model,
+    );
     expect(
       catalogEntries()
         .map((e) => e.portrait.model)
@@ -44,7 +47,7 @@ describe('fertig modellierte Fahrzeugflotte', () => {
         .find((v) => v.model === FISCHWAGEN.model),
     ).toMatchObject({
       suppliers: ['sachsen'],
-      purchasable: false,
+      purchasable: true,
     });
     expect(s.version).toBe(SAVE_VERSION);
     expect(validateSave(s)).toEqual(s);

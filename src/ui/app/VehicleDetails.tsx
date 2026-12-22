@@ -1,3 +1,4 @@
+import { LoadIcon } from '../common/WagonGoods';
 import { canTake } from '../../simulation/cab';
 import { X } from 'lucide-react';
 import { FollowControl } from './FollowControl';
@@ -53,7 +54,9 @@ function VehicleTitle({ ctx, vehicle, consist }: VehicleProps) {
         <CloseInspector ctx={ctx} />
       </div>
       <p>
-        {vehicle.number}
+        <span>
+          <LoadIcon vehicle={vehicle} standalone /> {vehicle.number}
+        </span>
         <TrainTag consist={consist} />
         <span className="status-tag">
           {consist.offstage

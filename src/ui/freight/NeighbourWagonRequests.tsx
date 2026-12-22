@@ -1,3 +1,4 @@
+import { GoodsLabel } from '../common/WagonGoods';
 import { useState } from 'react';
 import type { NeighbourWagonRequest, WagonNeed } from '../../shared/types';
 import { validWagonNeed } from '../../simulation/transfer-wagon-need';
@@ -14,7 +15,7 @@ function WaitingRequests({ ctx, neighbourId }: Props) {
     <div className="neighbour-wagon-request" key={id}>
       <span>
         Offen · {need.count} × {need.classKey.toUpperCase()} ·{' '}
-        {need.commodity ?? 'leer'}
+        <GoodsLabel id={need.commodity} />
       </span>
       <button
         className="secondary compact"

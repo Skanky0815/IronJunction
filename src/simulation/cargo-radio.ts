@@ -1,3 +1,4 @@
+import { commodityName } from '../shared/commodity-name';
 import { siteCharacter } from './level-voices';
 import { localDelivery } from './level-freight';
 import type { CargoOrder, GameState } from '../shared/types';
@@ -19,6 +20,34 @@ const GOODS: Record<Commodity, [string, boolean]> = {
   Post: ['die Postsäcke', true],
   Schotter: ['der Schotter', false],
   Kohle: ['die Kohle', false],
+  'Leere Fässer': ['die leeren Fässer', true],
+  'Leere Stückgutkisten': ['die leeren Stückgutkisten', true],
+  Malz: ['das Malz', false],
+  Mehl: ['das Mehl', false],
+  Zuckerrüben: ['die Zuckerrüben', true],
+  Zucker: ['der Zucker', false],
+  Rübenschnitzel: ['die Rübenschnitzel', true],
+  Vieh: ['das Vieh', false],
+  Pferde: ['die Pferde', true],
+  Fleisch: ['das Fleisch', false],
+  Rohmilch: ['die Rohmilch', false],
+  Trinkmilch: ['die Trinkmilch', false],
+  Käse: ['der Käse', false],
+  Eisenerz: ['das Eisenerz', false],
+  Kalkstein: ['der Kalkstein', false],
+  'Gebrannter Kalk': ['der gebrannte Kalk', false],
+  Ton: ['der Ton', false],
+  Ziegel: ['die Ziegel', true],
+  Dachpfannen: ['die Dachpfannen', true],
+  Stahlprofile: ['die Stahlprofile', true],
+  Schienen: ['die Schienen', true],
+  Maschinen: ['die Maschinen', true],
+  'Größere Fahrzeuge': ['die Fahrzeuge', true],
+  Weißblech: ['das Weißblech', false],
+  Konserven: ['die Konserven', true],
+  Salz: ['das Salz', false],
+  Petroleum: ['das Petroleum', false],
+  Teer: ['der Teer', false],
 };
 
 function sameJob(a: CargoOrder, b: CargoOrder) {
@@ -78,7 +107,7 @@ export function reportLoadingStart(s: GameState, o: CargoOrder) {
   radio(
     s,
     call,
-    `${siteLabel(o.site, s)} · ${line.vars.wagons} wird mit ${o.commodity} beladen.`,
+    `${siteLabel(o.site, s)} · ${line.vars.wagons} wird mit ${commodityName(o.commodity)} beladen.`,
   );
 }
 

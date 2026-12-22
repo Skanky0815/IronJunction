@@ -1,3 +1,4 @@
+import { coveredFreight } from './wagon-cargo';
 import { GML_GEOMETRY as G } from '../shared/gml-geometry';
 import type { WagonDraft } from './wagon-classes';
 export const gmlWagons: WagonDraft[] = [false, true].map((cab) => ({
@@ -17,7 +18,7 @@ export const gmlWagons: WagonDraft[] = [false, true].map((cab) => ({
   cab: cab ? 'always' : 'none',
   ...(cab ? {} : { brakeAlternative: 'gmlcab' }),
   loads: ['Stückgut', 'Hohlglas', 'Möbel'],
-  goods: [{ commodity: 'Stückgut', amount: 14, duration: 110 }],
+  goods: coveredFreight(14, 110, 5),
   assumed: ['Eigengewicht'],
   info:
     'Großräumiger gedeckter Wagen mit Tonnendach für leichte, sperrige und nässeempfindliche Güter. Im Spiel bis zu 14 t Stückgut. ' +

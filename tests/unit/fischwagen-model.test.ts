@@ -21,7 +21,7 @@ import { wagonClass } from '../../src/simulation/wagon-classes';
 import { fischwagenLevel } from '../../src/test-levels/levels/e2e-fischwagen';
 import { wagonEntries } from '../../src/ui/catalog/wagon-entries';
 
-it('presents the Saxon private wagon without enabling procurement or scheduled freight', () => {
+it('offers the Saxon private wagon exclusively for fish', () => {
   expect(wagonClass(G.model)).toMatchObject({
     length: 11.5,
     axleBase: 6.5,
@@ -30,6 +30,7 @@ it('presents the Saxon private wagon without enabling procurement or scheduled f
     capacity: 15,
     cab: 'always',
     suppliers: ['sachsen'],
+    loads: ['Seefisch'],
   });
   const entry = wagonEntries().find((w) => w.id === 'fischwagen');
   expect(entry?.portrait.model).toBe(G.model);
@@ -37,8 +38,13 @@ it('presents the Saxon private wagon without enabling procurement or scheduled f
   expect(fischwagenLevel().vehicles['fischwagen-1'].administration).toBe(
     'sachsen',
   );
-  expect(offerFor(G.model)).toBeNull();
-  expect(wagonClass(G.model)?.goods).toBeUndefined();
+  expect(offerFor(G.model)).toMatchObject({
+    kind: 'wagon',
+    suppliers: ['sachsen'],
+  });
+  expect(wagonClass(G.model)?.goods).toEqual([
+    { commodity: 'Seefisch', amount: 15, duration: 5760 },
+  ]);
 });
 
 it('places the white Gml cab and its grey roof on the brake end', () => {

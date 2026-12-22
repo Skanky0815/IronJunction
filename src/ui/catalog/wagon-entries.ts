@@ -1,3 +1,5 @@
+import { wagonGoods } from '../common/wagon-goods';
+import { commodityName } from '../../shared/commodity-name';
 import { localCars } from '../../shared/bay-local-spec';
 import { workVariants, workVariant } from '../../shared/work-wagon-variants';
 import { railways } from '../../shared/railways';
@@ -19,9 +21,6 @@ function mark(value: string, label: string, assumed: string[]) {
 
 function gameUse(c: WagonClass) {
   if (Object.hasOwn(localCars, c.key)) return 'Lokalbahn · beschaffbar';
-  if (workVariant(c.key)) return 'Beschaffbar · keine eigenen Ladeaufträge';
-  if (c.pattern === 'A8') return 'Beschaffbar · keine Viehtransporte im Spiel';
-  if (c.key === 'kessel') return 'Durchgangsgüterzug · Petroleum oder Spiritus';
   if (c.key === 'pw4u') return 'D-Zug · beschaffbar';
   if (c.key === 'pw4' || c.key === 'bay06')
     return 'Beschaffbar · ohne eigenen Gepäckdienst';
@@ -35,10 +34,28 @@ function gameUse(c: WagonClass) {
     return c.model.startsWith('Preußischer Abteilwagen')
       ? 'Personenzug'
       : 'nur im Katalog';
-  const work = (c.goods ?? []).map(
-    (g) => `${g.commodity} bis ${de(g.amount)} t`,
-  );
-  return work.length ? work.join(', ') : 'nur im Katalog';
+  const work = wagonGoods(c.model).map((g) => ({
+    id: g.commodity,
+    limit: `bis ${de(g.amount)} t`,
+    text: `${commodityName(g.commodity)} bis ${de(g.amount)} t`,
+  }));
+  return work.length ? work : 'nur im Katalog';
+}
+
+function loadFact(c: WagonClass): Fact {
+  const loads = c.loads.map((id) => ({ id, text: commodityName(id) }));
+  return ['Ladung', loads.map((item) => item.text).join(', '), loads];
+}
+
+function gameFact(c: WagonClass): Fact {
+  const use = gameUse(c);
+  const label =
+    c.group === 'Güter' && typeof use === 'string'
+      ? 'Einsatz'
+      : 'Waren im Spiel';
+  return typeof use === 'string'
+    ? [label, use]
+    : [label, use.map((item) => item.text).join(', '), use];
 }
 
 function supplierFacts(c: WagonClass): Fact[] {
@@ -120,11 +137,11 @@ function facts(
     ['Eigengewicht', mark(`${de(weight)} t`, 'Eigengewicht', assumed)],
     cargoFact(c),
     speedFact(c, assumed),
-    ['Ladung', c.loads.join(', ')],
-    ['Waren im Spiel', gameUse(c)],
+    ...(c.group === 'Person' ? [loadFact(c)] : []),
+    gameFact(c),
     ...brakeFacts(c, cab),
   ];
-  if (c.key !== 'fischwagen' && c.key !== 'kessel')
+  if (c.key !== 'kessel')
     rows.push(...costFacts(c.model, c.group === 'Person' ? 'coach' : 'wagon'));
   return rows;
 }

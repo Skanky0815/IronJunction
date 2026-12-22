@@ -38,10 +38,27 @@ function demand(commodity: Commodity, amount: number): GameState {
 const plan = (s: GameState, limit = 130) => planFreightWagons(s, 1, 28, limit);
 
 describe('Bedarf der Übergabe', () => {
-  it('plant einen kurzen A6 für die Bekohlung, wenn nur 8 m frei sind', () => {
+  it('plant bei nur 6 m Restlänge einen Ot mit höchstens 12,5 t Kohle', () => {
     const s = demand('Kohle', 15);
     s.economy.transports[0].to = 'bw';
-    expect(plan(s, 36)).toMatchObject([
+    expect(plan(s, 34)).toMatchObject([
+      {
+        spec: { classKey: 'ot', brakeCab: false },
+        amount: 12.5,
+        operation: 'unload',
+      },
+    ]);
+  });
+
+  it('plant einen angeforderten A6 für 15 t Kohle bei 8 m Restlänge', () => {
+    const s = demand('Kohle', 15);
+    s.economy.transports[0].to = 'bw';
+    expect(
+      planFreightWagons(s, 1, 28, 36, undefined, {
+        classKey: 'omku',
+        maxWagons: 1,
+      }),
+    ).toMatchObject([
       { spec: { classKey: 'omku' }, amount: 15, operation: 'unload' },
     ]);
   });

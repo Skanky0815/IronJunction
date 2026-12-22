@@ -1,3 +1,10 @@
+import {
+  coveredFreight,
+  freightLoad,
+  mineralFreight,
+  highSideFreight,
+  stakeFreight,
+} from './wagon-cargo';
 import { workVariants } from '../shared/work-wagon-variants';
 import { OT_GEOMETRY as OT } from '../shared/ot-geometry';
 import { gmlWagons } from './wagon-classes-gml';
@@ -39,7 +46,7 @@ export const goodsWagons: WagonDraft[] = [
     loads: ['Stückgut', 'Getreide', 'Zollgut', 'nässeempfindliches Gut'],
     cab: 'optional',
     info: 'Verbandsbauart A2, mit über 120.000 Stück der häufigste Wagen der Zeit. Für alles, was trocken und sicher reisen muss. Im Spiel transportiert er bis zu 10 t Stückgut.',
-    goods: [{ commodity: 'Stückgut', amount: 10, duration: 75 }],
+    goods: coveredFreight(10, 75, 4),
   }),
   goods({
     key: 'omk',
@@ -58,9 +65,13 @@ export const goodsWagons: WagonDraft[] = [
     cab: 'optional',
     info: 'Verbandsbauart A1 für Steine, Ziegel und Schotter. Im Spiel holt er Schotter im Schotterwerk, bringt Rundholz zum Sägewerk und Kohle zum Bw.',
     goods: [
-      { commodity: 'Schotter', amount: 15, duration: 90 },
+      ...mineralFreight(15, 90, 150),
       { commodity: 'Rundholz', amount: 12, duration: 120 },
-      { commodity: 'Kohle', amount: 15, duration: 150 },
+      freightLoad('Zuckerrüben', 15, 4),
+      freightLoad('Rübenschnitzel', 12, 4),
+      freightLoad('Ton', 15, 4),
+      freightLoad('Ziegel', 15, 7.5),
+      freightLoad('Dachpfannen', 12, 7.5),
     ],
   }),
   goods({
@@ -80,10 +91,7 @@ export const goodsWagons: WagonDraft[] = [
     withCab: { length: 9.8, weight: 10.8, assumed: ['Eigengewicht'] },
     info: 'Verbandsbauart A10 mit 20 t Ladegewicht für Massengut, ab 1913 in über 200.000 Stück gebaut. Ab 1921 als Om bezeichnet.',
     assumed: ['Eigengewicht'],
-    goods: [
-      { commodity: 'Schotter', amount: 20, duration: 120 },
-      { commodity: 'Kohle', amount: 20, duration: 180 },
-    ],
+    goods: highSideFreight(),
   }),
   goods({
     key: 'otmmk',
@@ -98,12 +106,9 @@ export const goodsWagons: WagonDraft[] = [
     capacity: 20,
     loads: ['Kohle', 'Koks', 'Schotter'],
     cab: 'always',
-    info: 'Hoher Kohlenwagen mit Bremserhaus, paarigen oberen Eisentüren und darunterliegenden Holzklappen. Für Kohle und Schotter; keine Bodenentladung.',
+    info: 'Hoher Kohlenwagen mit Bremserhaus, paarigen oberen Eisentüren und darunterliegenden Holzklappen. Für Schüttgut mit seitlicher Entladung.',
     assumed: ['Gebaut ab', 'Eigengewicht', 'Ladegewicht', 'Achsstand'],
-    goods: [
-      { commodity: 'Schotter', amount: 20, duration: 120 },
-      { commodity: 'Kohle', amount: 20, duration: 180 },
-    ],
+    goods: highSideFreight(),
   }),
   goods({
     key: 'ot',
@@ -121,7 +126,7 @@ export const goodsWagons: WagonDraft[] = [
     cab: 'none',
     info: 'Preußischer eiserner Kohlentrichterwagen ohne Bremse. Vier Bodenklappen geben das Schüttgut zwischen den Schienen frei.',
     assumed: ['Gebaut ab', 'Eigengewicht'],
-    goods: [{ commodity: 'Schotter', amount: OT.capacity, duration: 75 }],
+    goods: mineralFreight(OT.capacity, 75, 125),
   }),
   goods({
     key: 'smlru',
@@ -137,10 +142,7 @@ export const goodsWagons: WagonDraft[] = [
     loads: ['Bretter', 'Schnittholz', 'Fahrzeuge', 'Stückgut'],
     cab: 'optional',
     info: 'Verbandsbauart A4 mit Rungen für Bretter und Schnittholz. Das Gattungszeichen R gilt erst ab 1914.',
-    goods: [
-      { commodity: 'Schnittholz', amount: 14, duration: 150 },
-      { commodity: 'Rundholz', amount: 14, duration: 150 },
-    ],
+    goods: stakeFreight(),
   }),
   ...flatWagons,
   railWagon,
@@ -158,7 +160,13 @@ export const goodsWagons: WagonDraft[] = [
     weight: 17.4,
     capacity: 35,
     loads: ['Schnittholz', 'Schienen', 'Brückenträger', 'Eisen'],
-    goods: [{ commodity: 'Schnittholz', amount: 30, duration: 240 }],
+    goods: [
+      { commodity: 'Schnittholz', amount: 30, duration: 240 },
+      freightLoad('Stahlprofile', 35, 5),
+      freightLoad('Schienen', 35, 5),
+      freightLoad('Maschinen', 35, 10),
+      freightLoad('Größere Fahrzeuge', 35, 10),
+    ],
     assumed: ['Länge über Puffer', 'Eigengewicht'],
     cab: 'always',
     info: 'Verbandsbauart A3 auf zwei Drehgestellen, stets mit Bremserhaus. Im Spiel für Schnittholz; Schienen und Träger haben noch keine Warenaufträge. Länge und Eigengewicht sind vorläufige Arbeitswerte.',
@@ -178,6 +186,7 @@ export const goodsWagons: WagonDraft[] = [
       weight: cab ? 12 : 11.2,
       capacity: 15,
       loads: ['Schweine', 'Schafe', 'Geflügel'],
+      goods: [freightLoad('Vieh', 15, 10)],
       cab: cab ? 'always' : 'none',
       ...(cab ? {} : { brakeAlternative: 'vcab' }),
       info: 'Verbandsbauart A8 mit Lattenverschlägen auf zwei Böden. Großvieh reiste in gedeckten Wagen mit Luftklappen.',
@@ -197,10 +206,7 @@ export const goodsWagons: WagonDraft[] = [
     withCab: { length: 7.3, weight: 8.6, assumed: [], axleBase: 3.3 },
     capacity: 15,
     loads: ['Kohle', 'Schotter'],
-    goods: [
-      { commodity: 'Kohle', amount: 15, duration: 150 },
-      { commodity: 'Schotter', amount: 15, duration: 90 },
-    ],
+    goods: mineralFreight(15, 90, 150),
     cab: 'optional',
     info: 'Kurzer eiserner Kohlenwagen mit schwenkbaren Stirnwänden. Liefert Kohle ans Bw und holt Schotter am Schotterwerk. Die gebremste Ausführung hat ein einseitig offenes Bremserhaus.',
   }),
@@ -217,6 +223,7 @@ export const goodsWagons: WagonDraft[] = [
     weight: 9.5,
     capacity: 15,
     loads: ['Kalk', 'Zement', 'Düngesalze'],
+    goods: [freightLoad('Gebrannter Kalk', 15, 4)],
     cab: 'optional',
     withCab: { length: 7.3, weight: 10.3, assumed: [], axleBase: 3.3 },
     info: 'Verbandsbauart A7 aus der preußischen Bauart II d 4. Die Deckel schützen losen Kalk vor Nässe und Sonne.',
@@ -233,8 +240,14 @@ export const goodsWagons: WagonDraft[] = [
     capacity: 15,
     loads: ['Bier', 'Milch', 'Seefisch', 'Fleisch'],
     cab: 'always',
-    goods: [{ commodity: 'Seefisch', amount: 15, duration: 5760 }],
-    info: 'Isolierter Privatwagen mit innen befülltem Eiskasten und zweiflügeligen Ladetüren. Im Spiel bringt er Seefisch vom Westhafen zum Güterschuppen.',
+    goods: [
+      { commodity: 'Seefisch', amount: 15, duration: 5760 },
+      freightLoad('Fleisch', 15, 6),
+      freightLoad('Rohmilch', 12, 6),
+      freightLoad('Trinkmilch', 12, 6),
+      freightLoad('Käse', 12, 6),
+    ],
+    info: 'Isolierter Privatwagen mit innen befülltem Eiskasten und zweiflügeligen Ladetüren. Im Spiel bringt er Fisch vom Westhafen zum Güterschuppen.',
     assumed: ['Eigengewicht'],
   }),
   goods({
@@ -248,6 +261,7 @@ export const goodsWagons: WagonDraft[] = [
     weight: 10.1,
     capacity: 15,
     loads: ['Petroleum', 'Teer', 'Spiritus', 'Wein', 'Melasse'],
+    goods: [freightLoad('Petroleum', 15, 4), freightLoad('Teer', 15, 6)],
     cab: 'optional',
     info: 'Kesselwagen gehörten fast immer Versendern und liefen als Privatwagen. Ein eigenes Gattungszeichen gab es vor 1920 nicht.',
     assumed: ['Gebaut ab', 'Länge über Puffer'],
@@ -265,6 +279,7 @@ export const goodsWagons: WagonDraft[] = [
       weight: 6,
       capacity: 10,
       loads: ['Schotter', 'Schwellen', 'Bahnmaterial'],
+      goods: [{ commodity: 'Schotter', amount: 10, duration: 60 }],
       cab: stand === 'house' ? 'always' : 'none',
       info:
         'Kurzer Niederbordwagen für den Bahndienst. ' +

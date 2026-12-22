@@ -1,10 +1,11 @@
+import { GoodsLabel } from '../common/WagonGoods';
+import { CargoAmount } from '../economy/CargoAmount';
 import type { Consist, TransferTrip } from '../../shared/types';
 import {
   canSetWagonDestination,
   wagonNote,
 } from '../../simulation/transfer-wagon-note';
 import { wagonOrder } from '../../simulation/wagon-work';
-import { tonnes } from '../economy/economy-view';
 import { industry } from '../../simulation/industries';
 import { neighbourStations } from '../../simulation/neighbour-stock';
 import { TransferSelect } from './TransferSelect';
@@ -103,10 +104,10 @@ function WagonNoteStatus({ trip }: Pick<Props, 'trip'>) {
       {trip?.draft?.need && (
         <p>
           Mitnehmen · {trip.draft.need.count} ×{' '}
-          {trip.draft.need.classKey.toUpperCase()}
-          {trip.draft.need.loaded
-            ? ` · ${trip.draft.need.commodity}`
-            : ' · leer'}
+          {trip.draft.need.classKey.toUpperCase()} ·{' '}
+          <GoodsLabel
+            id={trip.draft.need.loaded ? trip.draft.need.commodity : null}
+          />
         </p>
       )}
       {trip?.tracks && (
@@ -129,8 +130,7 @@ function WagonNoteCargo({
   const order = ctx.state.orders.find((o) => o.id === orderId);
   return order ? (
     <small>
-      {tonnes(order.amount)} {order.commodity} ·{' '}
-      {industry(order.to, ctx.state).name}
+      <CargoAmount order={order} /> · {industry(order.to, ctx.state).name}
     </small>
   ) : null;
 }

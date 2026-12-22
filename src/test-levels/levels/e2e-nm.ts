@@ -111,7 +111,7 @@ export const levels = (): TestLevel[] => [
   },
   {
     id: 'e2e-nm-entladung',
-    title: { name: 'Testebene', kind: 'Nm · Seefisch' },
+    title: { name: 'Testebene', kind: 'Nm · Fisch' },
     build: nmUnloading,
   },
 ];

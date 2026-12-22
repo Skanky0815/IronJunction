@@ -58,6 +58,7 @@ export function CargoDetails(props: CargoDetailsProps) {
         consist={consist}
         orders={orders}
         detailed={detailed}
+        compact={compactAway}
       />
       {(detailed.size > 0 || !!consist.quarry) && (
         <CargoActions

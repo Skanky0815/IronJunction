@@ -1,3 +1,6 @@
+import { CargoAmount } from './CargoAmount';
+import { CommodityIcon } from '../common/CommodityIcon';
+import { commodityName } from '../../shared/commodity-name';
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { GameState, IndustryId } from '../../shared/types';
@@ -5,6 +8,7 @@ import { productionLabels } from '../../simulation/economy-production';
 import {
   inboundTo,
   industryState,
+  storeState,
   reservedAt,
 } from '../../simulation/economy-state';
 import {
@@ -95,9 +99,7 @@ export function GaugeBar(data: GaugeData) {
 }
 
 export function StoreGauge({ state, id, x }: Props & { x: StoreConfig }) {
-  const store = industryState(state, id).stores.find(
-    (y) => y.commodity === x.commodity,
-  )!;
+  const store = storeState(state, id, x.commodity)!;
   const input = x.role === 'input';
   const extra = input
     ? inboundTo(state, id, x.commodity)
@@ -105,7 +107,10 @@ export function StoreGauge({ state, id, x }: Props & { x: StoreConfig }) {
   return (
     <div className="store-gauge" data-role={x.role}>
       <header>
-        <b>{x.commodity}</b>
+        <b>
+          <CommodityIcon id={x.commodity} />
+          {commodityName(x.commodity)}
+        </b>
         <span>
           {tonnes(store.amount)} / {tonnes(x.capacity)}
         </span>
@@ -124,10 +129,14 @@ export function StoreGauge({ state, id, x }: Props & { x: StoreConfig }) {
   );
 }
 
-function recipeFlow(r: RecipeConfig) {
-  const list = (items: RecipeConfig['inputs']) =>
-    items.map((i) => `${tonnes(i.amount)} ${i.commodity}`).join(' + ');
-  return `${list(r.inputs) || 'ohne Rohstoff'} → ${list(r.outputs) || 'Verbrauch'}`;
+function flow(items: RecipeConfig['inputs'], fallback: string) {
+  if (!items.length) return fallback;
+  return items.map((item, index) => (
+    <span key={item.commodity}>
+      {index > 0 && ' + '}
+      <CargoAmount order={item} />
+    </span>
+  ));
 }
 
 export function RecipeCard({ state, id, i }: Props & { i: number }) {
@@ -138,7 +147,8 @@ export function RecipeCard({ state, id, i }: Props & { i: number }) {
       <b>{r.name}</b>
       <span className="recipe-status">{productionLabels[run.status]}</span>
       <small>
-        {recipeFlow(r)} je {r.duration / 60} min
+        {flow(r.inputs, 'ohne Rohstoff')} → {flow(r.outputs, 'Verbrauch')} je{' '}
+        {r.duration / 60} min
       </small>
       <BarHint part="process">
         <progress

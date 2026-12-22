@@ -1,3 +1,4 @@
+import { LoadIcon } from '../common/WagonGoods';
 import { Scissors, TrainFront, Truck } from 'lucide-react';
 import { consistLength } from '../../simulation/track';
 import { chooseVehicle, type VehicleProps } from './derive';
@@ -48,6 +49,7 @@ function EntryLabel({
       <b className="consist-entry-name">
         {entry.number.replace(/^K\.P\.E\.V\.\s*/, '')}
       </b>
+      <LoadIcon vehicle={entry} standalone />
       <small>{entry.length} m</small>
     </>
   );

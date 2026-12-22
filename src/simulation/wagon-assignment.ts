@@ -1,3 +1,4 @@
+import { commodityName } from '../shared/commodity-name';
 import type {
   Consist,
   GameState,
@@ -88,7 +89,7 @@ function reportAssignment(
 ) {
   emit(
     s,
-    `${wagon.number} für ${amount.toLocaleString('de-DE')} t ${t.commodity} zugewiesen.`,
+    `${wagon.number} für ${amount.toLocaleString('de-DE')} t ${commodityName(t.commodity)} zugewiesen.`,
     'success',
   );
 }

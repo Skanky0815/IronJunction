@@ -1,3 +1,4 @@
+import { commodityName } from '../shared/commodity-name';
 import { isCoalBunker } from './coal-bunkers';
 import { MAINTENANCE, maintenanceDue } from './maintenance';
 import type {
@@ -36,7 +37,7 @@ export function settleDelivery(s: GameState, o: CargoOrder, amount: number) {
     s,
     'Fracht',
     amount * FREIGHT_TARIFF[o.commodity],
-    `${tonnes(amount)} ${o.commodity} ${route(s, o)} · ${v.number}`,
+    `${tonnes(amount)} ${commodityName(o.commodity)} ${route(s, o)} · ${v.number}`,
     `fracht:${o.id}`,
   );
 }

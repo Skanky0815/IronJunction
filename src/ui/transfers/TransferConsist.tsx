@@ -1,3 +1,4 @@
+import { LoadIcon } from '../common/WagonGoods';
 import { ReturnPortrait, type Choice } from './ReturnWagons';
 import { TRANSFER_BRAKEMAN_COST } from '../../simulation/transfer-crew-cost';
 import { useState } from 'react';
@@ -67,7 +68,10 @@ function Portrait({
   return (
     <div className="transfer-portrait">
       <VehiclePortrait vehicle={v} caption={false} />
-      <span>{v.number}</span>
+      <span>
+        <LoadIcon vehicle={v} standalone />
+        {v.number}
+      </span>
     </div>
   );
 }

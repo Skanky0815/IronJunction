@@ -1,3 +1,4 @@
+import { freightLoad, stakeFreight } from './wagon-cargo';
 import { FLAT_WAGON_VARIANTS } from '../shared/flat-wagon-variants';
 import type { WagonDraft } from './wagon-classes';
 export const flatWagons: WagonDraft[] = [false, true].map((cab) => ({
@@ -16,13 +17,10 @@ export const flatWagons: WagonDraft[] = [false, true].map((cab) => ({
   capacity: 15,
   cab: cab ? 'always' : 'none',
   ...(cab ? {} : { brakeAlternative: 'smlprcab' }),
-  loads: ['Rundholz', 'Schnittholz'],
-  goods: [
-    { commodity: 'Rundholz', amount: 14, duration: 150 },
-    { commodity: 'Schnittholz', amount: 14, duration: 150 },
-  ],
+  loads: ['Rundholz', 'Schnittholz', 'Fahrzeuge'],
+  goods: stakeFreight(),
   assumed: ['Länge über Puffer', 'Eigengewicht', 'Achsstand', 'Ladegewicht'],
-  info: `Älterer preußischer Rungenwagen nach II d 5 für Holz. ${cab ? 'Mit besetzbarem Bremserhaus und Handbremse.' : 'Ungebremste Ausführung ohne Bühne.'} Im Spiel für Rundholz und Schnittholz.`,
+  info: `Älterer preußischer Rungenwagen nach II d 5. ${cab ? 'Mit besetzbarem Bremserhaus und Handbremse.' : 'Ungebremste Ausführung ohne Bühne.'} Für Holz, größere Fahrzeuge, Maschinen und kurze Stahlprofile.`,
 }));
 export const railWagon: WagonDraft = {
   key: 'sml',
@@ -40,7 +38,13 @@ export const railWagon: WagonDraft = {
   capacity: 15,
   loads: ['Schnittholz', 'Walzprofile', 'Maschinen'],
   cab: 'none',
-  goods: [{ commodity: 'Schnittholz', amount: 14, duration: 150 }],
+  goods: [
+    { commodity: 'Schnittholz', amount: 14, duration: 150 },
+    freightLoad('Schienen', 15, 5),
+    freightLoad('Stahlprofile', 15, 5),
+    freightLoad('Maschinen', 15, 10),
+    freightLoad('Größere Fahrzeuge', 15, 10),
+  ],
   assumed: ['Eigengewicht', 'Gebaut ab'],
   info: 'Langer Wagen der Verbandsbauart A11 mit steckbaren Stahlrungen, ohne Bordwände und ohne Handbremse. Im Spiel transportiert er Schnittholz; Walzprofile und Maschinen haben noch keine Warenaufträge.',
 };

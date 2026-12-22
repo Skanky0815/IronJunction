@@ -1,3 +1,4 @@
+import { LoadIcon } from '../common/WagonGoods';
 import { railways } from '../../shared/railways';
 import type { GameState, Vehicle } from '../../shared/types';
 import { ownVehicle } from '../../simulation/prices';
@@ -6,7 +7,10 @@ import { mark } from './format';
 function CostRow({ v }: { v: Vehicle }) {
   return (
     <tr>
-      <th scope="row">{v.number}</th>
+      <th scope="row">
+        <LoadIcon vehicle={v} standalone />
+        {v.number}
+      </th>
       <td>
         {v.model}
         {v.administration && <small> · {railways[v.administration]}</small>}

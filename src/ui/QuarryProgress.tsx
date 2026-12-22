@@ -1,3 +1,4 @@
+import { CommodityIcon } from './common/CommodityIcon';
 import type { Consist, GameState } from '../shared/types';
 
 type Props = { state: GameState; consist: Consist };
@@ -16,6 +17,7 @@ export function QuarryProgress({ state, consist }: Props) {
   return (
     <section aria-label="Schotterverladung" data-testid="quarry-progress">
       <b>
+        <CommodityIcon id={order.commodity} />
         {phases[q.phase]} · Wagen {q.index + 1}/{q.orderIds.length}
       </b>
       <p>

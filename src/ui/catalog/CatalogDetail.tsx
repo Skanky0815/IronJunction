@@ -1,16 +1,53 @@
+import { GoodsBadge } from '../common/WagonGoods';
+import { CommodityIcon, loadSymbol } from '../common/CommodityIcon';
 import { railways, type Railway } from '../../shared/railways';
 import { useEffect, useState } from 'react';
 import { VehiclePortrait } from '../VehiclePortrait';
 import type { CatalogEntry, Fact } from './catalog-entries';
 import { VariantButtons } from '../common/VariantButtons';
 
-function Facts({ facts }: { facts: Fact[] }) {
+function CompactGoods({ goods }: { goods: NonNullable<Fact[2]> }) {
+  return (
+    <span className="catalog-goods">
+      {goods.map(({ id, limit }) => (
+        <span key={id}>
+          {['Reisende', 'Zugführer', 'Reisegepäck'].includes(id) ? (
+            id
+          ) : (
+            <GoodsBadge id={id} size={20} />
+          )}
+          {limit}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+export function Facts({
+  facts,
+  compact,
+}: {
+  facts: Fact[];
+  compact?: boolean;
+}) {
   return (
     <dl className="catalog-facts">
-      {facts.map(([label, value]) => (
+      {facts.map(([label, value, goods]) => (
         <div key={label}>
           <dt>{label}</dt>
-          <dd>{value}</dd>
+          <dd>
+            {compact && goods ? (
+              <CompactGoods goods={goods} />
+            ) : (
+              (goods?.map(({ id, text }, index) => (
+                <span key={id}>
+                  {index > 0 && ', '}
+                  {loadSymbol(id) && <CommodityIcon id={id} />}
+                  {text}
+                </span>
+              )) ?? value)
+            )}
+          </dd>
         </div>
       ))}
     </dl>
@@ -33,8 +70,14 @@ function useVariant(entry: CatalogEntry, query: string) {
   return [variant, setVariant] as const;
 }
 
-type Props = { entry: CatalogEntry; query?: string; administration?: Railway };
-export function CatalogDetail({ entry, query = '', administration }: Props) {
+type Props = {
+  compact?: boolean;
+  entry: CatalogEntry;
+  query?: string;
+  administration?: Railway;
+};
+export function CatalogDetail(props: Props) {
+  const { entry, query = '', administration, compact } = props;
   const [variant, setVariant] = useVariant(entry, query);
   const chosen = entry.variants?.[variant];
   const vehicle = {
@@ -58,7 +101,7 @@ export function CatalogDetail({ entry, query = '', administration }: Props) {
           onChange={setVariant}
         />
       )}
-      <Facts facts={chosen?.facts ?? entry.facts} />
+      <Facts facts={chosen?.facts ?? entry.facts} compact={compact} />
     </article>
   );
 }

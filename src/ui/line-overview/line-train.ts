@@ -1,3 +1,4 @@
+import { commodityName } from '../../shared/commodity-name';
 import type {
   CargoOrder,
   Consist,
@@ -52,7 +53,9 @@ function deliveryTarget(s: GameState, o: CargoOrder | null, v: Vehicle) {
 
 function loadText(v: Vehicle) {
   if (v.kind !== 'wagon' || v.capacity <= 0) return null;
-  return v.load > EMPTY ? `${tonnes(v.load)} ${v.cargo}` : 'leer';
+  return v.load > EMPTY
+    ? `${tonnes(v.load)} ${commodityName(v.cargo)}`
+    : 'leer';
 }
 
 export function vehicleCards(
@@ -75,13 +78,13 @@ export function vehicleCards(
 function deliveryKey(s: GameState, o: CargoOrder, v: Vehicle) {
   if (o.phase === 'collected') return null;
   if (o.operation === 'unload' && !industry(o.to, s).external)
-    return `${o.commodity} ${recipientText(o.to, s)}`;
+    return `${commodityName(o.commodity)} ${recipientText(o.to, s)}`;
   if (
     o.operation === 'load' &&
     !industry(o.from, s).external &&
     v.load <= EMPTY
   )
-    return `leer zum Beladen mit ${o.commodity} ${recipientText(o.from, s)}`;
+    return `leer zum Beladen mit ${commodityName(o.commodity)} ${recipientText(o.from, s)}`;
   return null;
 }
 

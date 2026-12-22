@@ -29,8 +29,8 @@ const depot: LoadingSection = {
   message: bunker,
 };
 export const westhafenLoading: LoadingPlan = {
-  k1: split('K1 · Seefisch', 366),
-  k1a: split('K1 · Seefisch', 366, 'k1'),
+  k1: split('K1 · Fisch', 366),
+  k1a: split('K1 · Fisch', 366, 'k1'),
   f1: split('F1 · Schnittholz', 346),
   f1a: split('F1 · Schnittholz', 346, 'f1'),
   f2: warehouse('hlb4', 'F2 · Kartoffeln'),

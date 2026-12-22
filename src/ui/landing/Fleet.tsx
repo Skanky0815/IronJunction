@@ -1,3 +1,5 @@
+import { GoodsBadge } from '../common/WagonGoods';
+import { wagonGoods } from '../common/wagon-goods';
 import { railways } from '../../shared/railways';
 import { RailwayEmblem } from '../common/RailwayEmblem';
 import { useState } from 'react';
@@ -64,6 +66,27 @@ function FleetRailways({ vehicle }: FleetVehicle) {
   );
 }
 
+function FleetGoods({ vehicle }: FleetVehicle) {
+  const goods = wagonGoods(vehicle.model);
+  if (!goods.length) return null;
+  const preview = goods.some((g) => g.commodity === 'Bier');
+  return (
+    <div className="landing-fleet-goods">
+      <dt>{preview ? 'Vorschau' : 'Waren im Spiel'}</dt>
+      <dd>
+        {goods.map(({ commodity }) => (
+          <GoodsBadge
+            key={commodity}
+            id={commodity}
+            size={22}
+            preview={preview}
+          />
+        ))}
+      </dd>
+    </div>
+  );
+}
+
 function FleetFacts({ vehicle }: FleetVehicle) {
   return (
     <dl className="landing-fleet-facts" aria-live="polite">
@@ -75,6 +98,7 @@ function FleetFacts({ vehicle }: FleetVehicle) {
           </div>
         ) : null,
       )}
+      <FleetGoods vehicle={vehicle} />
       <FleetRailways vehicle={vehicle} />
     </dl>
   );
@@ -134,7 +158,11 @@ function FleetFilters({
 }
 
 export function Fleet() {
-  const [group, setGroup] = useState<FleetGroup>('locomotives');
+  const [group, setGroup] = useState<FleetGroup>(() =>
+    new URLSearchParams(location.search).get('fuhrpark') === 'gueter'
+      ? 'goods'
+      : 'locomotives',
+  );
   return (
     <section
       id="fuhrpark"

@@ -1,3 +1,4 @@
+import { CommodityIcon } from '../common/CommodityIcon';
 import { coalBunkers, coalSources } from '../../simulation/coal-bunkers';
 import type { Command, GameState, IndustryId } from '../../shared/types';
 import { inboundTo, stock } from '../../simulation/economy-state';
@@ -10,6 +11,7 @@ type Props = { state: GameState; command: (c: Command) => void };
 function CoalStock({ state, id }: { state: GameState; id: IndustryId }) {
   return (
     <p>
+      <CommodityIcon id="Kohle" />
       Kohlebansen im Bw: <b>{tonnes(stock(state, id, 'Kohle'))}</b> von{' '}
       {storeConfig(id, 'Kohle', state)!.capacity} t · eingeplant{' '}
       {tonnes(inboundTo(state, id, 'Kohle'))}

@@ -1,3 +1,6 @@
+import { WagonGoods, GoodsBadge } from '../common/WagonGoods';
+import { regularGoods } from '../common/wagon-goods';
+import { tonnes } from '../economy/economy-view';
 import type { CargoOrder, GameState } from '../../shared/types';
 import { industry } from '../../simulation/industries';
 import { stationById } from '../../simulation/neighbour-stock';
@@ -6,7 +9,6 @@ import {
   wagonNextAction,
   wagonOrder,
 } from '../../simulation/wagon-work';
-import { tonnes } from '../economy/economy-view';
 import type { VehicleProps } from './derive';
 import { Spec } from './Spec';
 
@@ -21,7 +23,8 @@ function FreightDetails({
   return (
     <>
       <Spec label="Frachtauftrag">
-        {tonnes(order.amount)} {order.commodity}
+        <GoodsBadge id={order.commodity} />
+        {tonnes(order.amount)}
       </Spec>
       {next && (
         <Spec label="Nächste Aktion">
@@ -30,6 +33,15 @@ function FreightDetails({
       )}
       <Spec label="Frachtziel">{industry(order.to, state).name}</Spec>
     </>
+  );
+}
+
+export function WagonSuitability({ model }: { model: string }) {
+  if (!regularGoods(model).length) return null;
+  return (
+    <Spec label="Geeignet für">
+      <WagonGoods models={[model]} />
+    </Spec>
   );
 }
 
@@ -43,6 +55,7 @@ export function WagonCard({ ctx, vehicle, consist }: VehicleProps) {
     : null;
   return (
     <>
+      <WagonSuitability model={vehicle.model} />
       <Spec label="Eigentümer">{vehicle.owner}</Spec>
       {vehicle.homeStation && (
         <Spec label="Heimatbahnhof">{vehicle.homeStation}</Spec>

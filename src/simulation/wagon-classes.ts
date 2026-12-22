@@ -120,13 +120,9 @@ export function wagonClass(model: string) {
 }
 
 export function cargoSpec(model: string, commodity: Commodity) {
-  const wagon = wagonClass(model);
-  if (
-    wagon?.key === 'g' &&
-    (commodity === 'Kartoffeln' || commodity === 'Getreidesäcke')
-  )
-    return { commodity, amount: 12, duration: 720 };
-  return wagon?.goods?.find((g) => g.commodity === commodity) ?? null;
+  return (
+    wagonClass(model)?.goods?.find((g) => g.commodity === commodity) ?? null
+  );
 }
 
 const CAB_LENGTH = 0.7;

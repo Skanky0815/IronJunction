@@ -1,5 +1,6 @@
 import { point, placeAssembly, transform, type Part } from './modular/assembly';
-import { g10Doors, g10Crates } from './g10-doors';
+import { coveredCargo, type CoveredLoad } from './covered-cargo';
+import { g10Doors } from './g10-doors';
 import { g10BrakeCab } from './g10-brake-cab';
 import { iic13Frame } from './iic13-frame';
 import { iic13RunningGear } from './iic13-gear';
@@ -15,7 +16,13 @@ import {
 } from './iic13-spec';
 
 const CAB_OFFSET = G.body / 2 - 3.64;
-export function iic13Parts(loaded = false, motion = stillIic13()): Part[] {
+export type Iic13Load = boolean | CoveredLoad;
+export function iic13Parts(
+  loaded: Iic13Load = false,
+  motion = stillIic13(),
+): Part[] {
+  const load =
+    typeof loaded === 'boolean' ? (loaded ? 'crates' : 'empty') : loaded;
   return [
     { id: 'iic13', origin: point(), shapes: [], anchors: iic13Anchors() },
     ...iic13Frame(),
@@ -25,7 +32,7 @@ export function iic13Parts(loaded = false, motion = stillIic13()): Part[] {
     ...iic13LampSockets(),
     ...iic13Roof(),
     ...iic13Adopt(g10BrakeCab(), CAB_OFFSET),
-    ...(loaded ? iic13Adopt(g10Crates()) : []),
+    ...iic13Adopt(coveredCargo(load, G.body)),
   ];
 }
 function doors(motion: Iic13Motion) {
@@ -40,7 +47,7 @@ function doors(motion: Iic13Motion) {
   });
 }
 export function placedIic13(
-  loaded = false,
+  loaded: Iic13Load = false,
   angle = 0,
   motion: Iic13Motion = stillIic13(),
 ) {

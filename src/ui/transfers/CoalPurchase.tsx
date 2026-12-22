@@ -1,3 +1,4 @@
+import { CommodityIcon } from '../common/CommodityIcon';
 import { purchaseBunkers } from '../../simulation/coal-bunkers';
 import { useState } from 'react';
 import type { TransferTrip, Vehicle, IndustryId } from '../../shared/types';
@@ -72,7 +73,10 @@ export function CoalPurchase({ ctx, trip }: Props) {
   if (!target || !wagons.length) return null;
   return (
     <section className="coal-purchase" aria-label="Kohle kaufen">
-      <h4>Kohle für das Bw · {mark(COAL_PRICE.pit, 0)} je t</h4>
+      <h4>
+        <CommodityIcon id="Kohle" />
+        Kohle für das Bw · {mark(COAL_PRICE.pit, 0)} je t
+      </h4>
       <BunkerChoice {...{ bunkers, target, select }} />
       {wagons.map((v) => (
         <CoalWagon

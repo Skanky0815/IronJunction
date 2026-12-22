@@ -90,7 +90,7 @@ describe('Kohle in Lindenau direkt in Wagen kaufen', () => {
     expect(coalEntries(s)).toHaveLength(before);
   });
 
-  it.each(['Omk · ', 'Omk[u]'])(
+  it.each(['Omk · ', 'Omk[u]', 'Ot · '])(
     'bringt die gekaufte Kohle im %s zurück',
     (prefix) => {
       const s = atLindenau(offer(prefix));

@@ -15,12 +15,13 @@ export const fischwagenWagon: WagonDraft = {
   weight: 17.5,
   capacity: 15,
   cab: 'always',
-  loads: ['Lebende Fische in Wasserbehältern'],
+  loads: ['Seefisch'],
+  goods: [{ commodity: 'Seefisch', amount: 15, duration: 5760 }],
   assumed: [
     'Länge über Puffer',
     'Achsstand',
     'Eigengewicht',
     'Höchstgeschwindigkeit',
   ],
-  info: 'Dreiachsiger Privatwagen der Fischzucht Stanislaus Kluth in Schweinfurt bei Gröditz. Bei den Königlich Sächsischen Staatseisenbahnen als 600145 P eingestellt. Nur im Katalog, ohne Kauf oder Frachtauftrag.',
+  info: 'Dreiachsiger Privatwagen der Fischzucht Stanislaus Kluth in Schweinfurt bei Gröditz. Er befördert lebende Fische in Wasserbehältern. Bei den Königlich Sächsischen Staatseisenbahnen als 600145 P eingestellt.',
 };

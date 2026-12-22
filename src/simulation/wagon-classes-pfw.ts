@@ -1,3 +1,4 @@
+import { freightLoad } from './wagon-cargo';
 import { PFW_GEOMETRY as G } from '../shared/pfw-geometry';
 import type { WagonDraft } from './wagon-classes';
 export const pfwWagon: WagonDraft = {
@@ -15,6 +16,7 @@ export const pfwWagon: WagonDraft = {
   capacity: 5,
   cab: 'always',
   loads: ['Pferde'],
+  goods: [freightLoad('Pferde', 5, 10)],
   assumed: [
     'Gattungszeichen',
     'Eigengewicht',

@@ -44,12 +44,15 @@ describe('Ladeprüfungen der spielbaren Wagen', () => {
     expect(smlLoad(stage(logs, 'fertig').wagon)).toBe('empty');
   });
 
-  it('zeichnet im G A2 braune Kartoffelsäcke und helle Getreidesäcke', () => {
-    const potatoes = stage('g-kartoffeln-kwRamp-lindenau', 'arbeit');
-    const grain = stage('g-getreidesäcke-kwRamp-lindenau', 'arbeit');
-    expect(coveredLoad(potatoes.wagon)).toBe('potatoes');
-    expect(coveredLoad(grain.wagon)).toBe('grain');
-  });
+  it.each(['g', 'gml', 'gmlcab', 'iic13'])(
+    'zeichnet in %s braune Kartoffelsäcke und helle Getreidesäcke',
+    (key) => {
+      const potatoes = stage(`${key}-kartoffeln-kwRamp-lindenau`, 'arbeit');
+      const grain = stage(`${key}-getreidesäcke-kwRamp-lindenau`, 'arbeit');
+      expect(coveredLoad(potatoes.wagon)).toBe('potatoes');
+      expect(coveredLoad(grain.wagon)).toBe('grain');
+    },
+  );
 
   it.each([
     'bierwagen-bier-kwRamp-lindenau',

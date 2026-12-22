@@ -1,3 +1,5 @@
+import { CommodityIcon } from '../common/CommodityIcon';
+import { commodityName } from '../../shared/commodity-name';
 import type { Commodity, IndustryId, WagonNeed } from '../../shared/types';
 import { finishedWagon } from '../../simulation/finished-vehicles';
 import { cargoSpec, wagonClasses } from '../../simulation/wagon-classes';
@@ -82,14 +84,20 @@ function WagonCountField({
   );
 }
 
-function CommodityField(props: CargoProps) {
-  const { ctx, neighbourId, model, value, change } = props;
-  const options = industry(neighbourId as IndustryId, ctx.state).stores.filter(
+function loadingOptions(ctx: AppCtx, neighbourId: string, model: string) {
+  return industry(neighbourId, ctx.state).stores.filter(
     (s) => s.role === 'output' && cargoSpec(model, s.commodity),
   );
+}
+
+function CommodityField(props: CargoProps) {
+  const { ctx, neighbourId, model, value, change } = props;
+  const options = loadingOptions(ctx, neighbourId, model);
   return (
     <label className="transfer-form-field">
-      <span>Ladung</span>
+      <span>
+        {value.commodity && <CommodityIcon id={value.commodity} />}Ladung
+      </span>
       <TransferSelect
         value={value.commodity ?? ''}
         onChange={(e) =>
@@ -102,8 +110,10 @@ function CommodityField(props: CargoProps) {
         }
       >
         <option value="">Leer</option>
-        {options.map((s) => (
-          <option key={s.commodity}>{s.commodity}</option>
+        {options.map(({ commodity }) => (
+          <option key={commodity} value={commodity}>
+            {commodityName(commodity)}
+          </option>
         ))}
       </TransferSelect>
     </label>

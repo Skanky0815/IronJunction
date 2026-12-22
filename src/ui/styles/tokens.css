@@ -198,6 +198,7 @@
 }
 
 :root[data-theme='dark'] {
+  --commodity-glow: #fff3d0;
   color-scheme: dark;
   --white: #2b322c;
   --surface-1: #1a1f1b;

@@ -1,3 +1,5 @@
+import { CargoAmount } from './CargoAmount';
+import { commodityName } from '../../shared/commodity-name';
 import type { Command, GameState, TransportOrder } from '../../shared/types';
 import { unassigned } from '../../simulation/economy-assign';
 import { WagonAssignment } from './WagonAssignment';
@@ -68,7 +70,7 @@ function TransportCard({ state, command, t }: Props & { t: TransportOrder }) {
     >
       <header>
         <b>
-          {t.id} · {tonnes(t.amount)} {t.commodity}
+          {t.id} · <CargoAmount order={t} />
         </b>
         <span className="transport-status">{transportLabels[t.status]}</span>
       </header>
@@ -118,17 +120,18 @@ function TransportGroup({
   const first = orders[0];
   if (orders.length === 1) return <TransportCard {...props} t={first} />;
   const totals = totalQuantities(orders);
+  const order = { commodity: first.commodity, amount: totals.amount };
   const destination = industry(first.to, props.state).name;
   return (
     <article className="transport-card">
       <header>
         <b>
-          {tonnes(totals.amount)} {first.commodity} → {destination}
+          <CargoAmount order={order} /> → {destination}
         </b>
       </header>
       <TransportProgress
         totals={totals}
-        label={`Lieferung ${first.commodity} nach ${destination}`}
+        label={`Lieferung ${commodityName(first.commodity)} nach ${destination}`}
       />
       <details className="transport-suborders">
         <summary>{orders.length} Teilaufträge</summary>

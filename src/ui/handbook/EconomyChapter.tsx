@@ -25,16 +25,15 @@ function IndustrySection() {
         Menge. Das Fadenkreuz führt zum Betrieb.
       </p>
       <p>
-        In Westhafen zeigt der Wagenzettel zuerst das Ladegleis und nach der
-        Beladung den Ladehof an G4 oder den Dg nach Falkenried. Bringe die
-        offenen Wagen von G1 mit der T 16.1 zur Kohleverladung auf K2 oder K3.
-        Beide Gleise nutzen denselben Kohlevorrat und können gleichzeitig
-        bedient werden. Am roten Speicher auf K1 lädst du Seefisch in den
-        Kühlwagen, auf F1 Schnittholz auf den Rungenwagen. Die gedeckten Wagen
-        nehmen auf F2 Kartoffeln und auf L1 Stückgut auf. Stelle die Wagen zum
-        Be- und Entladen vollständig zwischen den Markierungen ab und kupple die
-        Lok ab. Auf K1 und F1 kannst du nördlich oder südlich der Weiche laden.
-        Halte den Bereich dazwischen frei.
+        In Westhafen zeigt der Wagenzettel zuerst das Ladegleis, danach den
+        Ladehof an G4 oder den Dg nach Falkenried. Bringe offene Wagen mit der T
+        16.1 von G1 zur Kohleverladung auf K2 oder K3. Beide Gleise teilen sich
+        den Vorrat und können gleichzeitig laden. Auf K1 am roten Speicher lädst
+        du Fisch in den Nm oder den sächsischen Fischwagen, auf F1 Schnittholz
+        auf Rungenwagen. Gedeckte Wagen laden Kartoffeln auf F2 und Stückgut auf
+        L1. Stelle die Wagen vollständig zwischen die Markierungen und kupple
+        die Lok ab. Auf K1 und F1 kannst du beidseits der Weiche laden. Halte
+        die Weiche frei.
       </p>
       <HarbourGoods />
       <StockFigures />

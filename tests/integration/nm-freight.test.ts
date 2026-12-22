@@ -6,27 +6,33 @@ import { stock } from '../../src/simulation/economy-state';
 import { tickCargo } from '../../src/simulation/cargo';
 import { cargoDoorStates } from '../../src/simulation/cargo-doors';
 
-it('reserves the refrigerated load for pickup in Westhafen', () => {
-  const s = loadingWorld();
-  const plans = planFreightWagons(
-    s,
-    'west',
-    10,
-    130,
-    (t) => t.from === 'westhafen',
-  );
-  expect(plans).toMatchObject([
-    {
-      spec: { classKey: 'nm', brakeCab: true },
-      amount: 15,
-      operation: 'unload',
-    },
-  ]);
-  expect(
-    planFreightWagons(s, 1, 20, 500).some((p) => p.spec.classKey === 'nm'),
-  ).toBe(false);
-  expect(stock(s, 'westhafen', 'Seefisch')).toBe(30);
-});
+it.each(['nm', 'fischwagen'])(
+  'reserves fish for %s in Westhafen',
+  (classKey) => {
+    const s = loadingWorld();
+    const plans = planFreightWagons(
+      s,
+      'west',
+      10,
+      130,
+      (t) => t.from === 'westhafen',
+      { classKey, maxWagons: 1 },
+    );
+    expect(plans).toMatchObject([
+      {
+        spec: { classKey, brakeCab: true },
+        amount: 15,
+        operation: 'unload',
+      },
+    ]);
+    expect(
+      planFreightWagons(s, 1, 20, 500).some(
+        (p) => p.spec.classKey === classKey,
+      ),
+    ).toBe(false);
+    expect(stock(s, 'westhafen', 'Seefisch')).toBe(30);
+  },
+);
 
 it('unloads only on the ramp side and conserves the fish shipment', () => {
   const s = nmUnloading(),

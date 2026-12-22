@@ -1,3 +1,4 @@
+import { commodityName } from '../shared/commodity-name';
 import type { CargoOrder, GameState } from '../shared/types';
 import { underQuarry } from './quarry-site';
 import { cargoCall } from './cargo-radio';
@@ -46,7 +47,7 @@ export function checkStockWait(
   const id = o.operation === 'load' ? 'stock-empty' : 'stock-full';
   radio(
     s,
-    cargoCall(s, o, { id, vars: { goods: o.commodity } }),
+    cargoCall(s, o, { id, vars: { goods: commodityName(o.commodity) } }),
     reason,
     'warning',
   );
@@ -63,7 +64,12 @@ export function resumeStockWork(
   const action = o.operation === 'load' ? 'Beladen' : 'Entladen';
   const call = cargoCall(s, o, {
     id: 'stock-resumed',
-    vars: { action, goods: o.commodity },
+    vars: { action, goods: commodityName(o.commodity) },
   });
-  radio(s, call, `${action} von ${o.commodity} geht weiter.`, 'success');
+  radio(
+    s,
+    call,
+    `${action} von ${commodityName(o.commodity)} geht weiter.`,
+    'success',
+  );
 }

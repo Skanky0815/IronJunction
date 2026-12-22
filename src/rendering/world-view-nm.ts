@@ -14,7 +14,7 @@ import { rigidWagonScene } from './world-view-rigid-wagon';
 export function createWorldNm(materials: MaterialPalette, wheels: WheelPhases) {
   return rigidWagonScene(omkPalette(materials), wheels, {
     kind: 'nm',
-    appearance: (v) => v.model + ':' + barrelCount(v),
+    appearance: (v) => [v.model, v.cargo, barrelCount(v)].join(':'),
     parts: nmVehicleParts,
     doors: (...args) => wagonDoorLayers(nmHinge, ...args),
     pose: nmTrackPose,

@@ -32,7 +32,11 @@ export type CatalogEntry = {
   members?: CatalogEntry[];
 };
 
-export type Fact = [string, string];
+export type Fact = [
+  string,
+  string,
+  { id: string; text: string; limit?: string }[]?,
+];
 
 export const de = (value: number, digits = 1) =>
   value.toLocaleString('de-DE', { maximumFractionDigits: digits });
