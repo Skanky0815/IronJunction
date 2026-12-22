@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { level } from '../../src/test-levels/levels/e2e-bay-schnellzug';
+import { level } from '../../src/test-levels/levels/bay-schnellzug';
 import {
   expressTrackGangways,
   expressTrackPose,

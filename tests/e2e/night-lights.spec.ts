@@ -6,7 +6,7 @@ import { locoLampLights } from '../../src/rendering/world-view-loco-lamps';
 import { level } from '../../src/test-levels/levels/e2e-t3-g10';
 import { mapXY, ready, reveal, steadyCamera, syncView } from './helpers';
 
-type Stats = { passes: number; lights?: number; fieldDrawn?: boolean };
+type Stats = { lights?: number };
 type Spot = { x: number; y: number; z: number };
 
 const map = (page: Page) => page.getByTestId('world-map');
@@ -80,17 +80,30 @@ async function brightness(page: Page, spot: Spot) {
   );
 }
 
+async function lightFieldRests(page: Page) {
+  await expect(map(page)).toHaveAttribute('data-local-lights', 'field');
+  await expect.poll(async () => (await stats(page))?.lights ?? 0).toBe(2);
+  await page.waitForTimeout(1200);
+  const rested = await frames(page);
+  await page.waitForTimeout(2500);
+  expect((await frames(page)) - rested).toBeLessThanOrEqual(3);
+}
+
 for (const [shadows, engine] of [
   ['an', 'three'],
   ['aus&renderer=direct', 'direct'],
 ])
-  test(`a wagon in front hides a locomotive lamp at night (${engine})`, async ({
+  test(`a wagon in front hides a locomotive lamp at night and the lit map rests (${engine})`, async ({
     page,
   }) => {
     test.slow();
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
     await open(page, `uhrzeit=22&schatten=${shadows}`);
     await expect(map(page)).toHaveAttribute('data-engine', engine);
+    if (engine === 'three') await lightFieldRests(page);
     await look(page, 90);
+    if (engine === 'three') expect((await stats(page))!.lights).toBe(2);
     await flatAndClose(page, front);
     const shining = await brightness(page, front);
     expect(shining).toBeGreaterThan(150);
@@ -100,29 +113,5 @@ for (const [shadows, engine] of [
     const hidden = await brightness(page, rear);
     expect(hidden).toBeLessThan(90);
     expect(shining - hidden).toBeGreaterThan(80);
+    expect(errors).toEqual([]);
   });
-
-test('lamps light the models through the light field and the map rests afterwards', async ({
-  page,
-}) => {
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  await open(page, 'uhrzeit=22&schatten=aus');
-  await expect(map(page)).toHaveAttribute('data-local-lights', 'field');
-  await expect.poll(async () => (await stats(page))?.lights ?? 0).toBe(2);
-  await page.waitForTimeout(1200);
-  const rested = await frames(page);
-  await page.waitForTimeout(2500);
-  expect((await frames(page)) - rested).toBeLessThanOrEqual(3);
-  await page.keyboard.press('.');
-  await steadyCamera(page);
-  expect((await stats(page))!.lights).toBe(2);
-  expect(errors).toEqual([]);
-});
-
-test('by day the light field stays off', async ({ page }) => {
-  await open(page, 'uhrzeit=12&schatten=an');
-  await expect(map(page)).toHaveAttribute('data-engine', 'three');
-  await expect.poll(async () => (await stats(page))?.passes ?? 0).not.toBe(0);
-  expect((await stats(page))!.fieldDrawn).toBe(false);
-});

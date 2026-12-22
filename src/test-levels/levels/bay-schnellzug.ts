@@ -2,7 +2,7 @@ import { bayCars } from '../../shared/bay-coach-step';
 import { wagonVehicle } from '../../simulation/wagon-vehicles';
 import { wagonClasses } from '../../simulation/wagon-classes';
 import { levelState, type TestLevel } from '../kit';
-import { level as s36 } from './e2e-s36-schnellzug';
+import { level as s36 } from './s36-schnellzug';
 
 function coach(key: keyof typeof bayCars, facing: 1 | -1) {
   const spec = wagonClasses.find((c) => c.key === key)!;
@@ -40,7 +40,7 @@ function build() {
 }
 
 export const level: TestLevel = {
-  id: 'e2e-bay-schnellzug',
+  id: 'bay-schnellzug',
   title: {
     name: 'Testebene',
     kind: 'S 3/6 · Pw4ü Bay 06 · AB4ü Bay 01 / 08 · C4ü Bay 11',

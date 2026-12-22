@@ -10,7 +10,7 @@ import {
 import { placedT161Parts } from '../../src/rendering/t161-model';
 import { pins, T161 } from '../../src/rendering/t161-gear';
 import { vehiclePoses } from '../../src/simulation/track';
-import { level } from '../../src/test-levels/levels/e2e-t161-kurve';
+import { level } from '../../src/test-levels/levels/t161-kurve';
 
 it('keeps buffers and axle centres rigid on the straight and in the bend', () => {
   const curve = vehiclePoses(level.build())[0].angle;

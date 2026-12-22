@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { beerLevel } from '../../src/test-levels/levels/e2e-bierwagen';
+import { beerLevel } from '../../src/test-levels/levels/bierwagen';
 import {
   beerAnchors,
   beerLabAnchors,

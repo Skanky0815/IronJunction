@@ -46,4 +46,4 @@ const level: TestLevel = {
   build: otLevel,
 };
 
-export const levels = (): TestLevel[] => [level, { ...level, id: 'e2e-ot' }];
+export const levels = (): TestLevel[] => [level];

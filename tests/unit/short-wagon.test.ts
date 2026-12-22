@@ -86,7 +86,7 @@ it.each([false, true])('displays gravel in the A6 (cab %s)', (brakeCab) => {
 });
 
 it('places both axle pairs, steps and tail signs on the curve in either direction', () => {
-  const { s, vehicles } = wagonCurve('e2e-wagen-a6-a7');
+  const { s, vehicles } = wagonCurve('wagen-a6-a7');
   const wagons = vehicles.filter(isShortWagon);
   expect(wagons.map((v) => v.facing)).toEqual([1, -1, 1, -1]);
   for (const v of wagons) {

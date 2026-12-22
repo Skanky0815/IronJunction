@@ -11,7 +11,7 @@ import { vehicleTailAnchors } from '../../src/rendering/vehicle-tail-anchors';
 import { wagonPersonnelAnchor } from '../../src/rendering/personnel-wagon-anchors';
 import { point, transform } from '../../src/rendering/modular/assembly';
 import { assemblyFaces } from '../../src/rendering/modular/mesh';
-import { workLevel } from '../../src/test-levels/levels/e2e-x';
+import { workLevel } from '../../src/test-levels/levels/arbeitswagen';
 import { nearest } from '../../src/simulation/geometry';
 
 it.each(workVariants)(

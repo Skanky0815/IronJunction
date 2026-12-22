@@ -19,7 +19,7 @@ it('keeps buffers, bogie centres and four wheel contacts at the accepted metric 
     }
 });
 it('keeps rigid bogies over the rails in both orientations through the curve', () => {
-  const { s, vehicles } = wagonCurve('e2e-wagen-ssml');
+  const { s, vehicles } = wagonCurve('wagen-ssml');
   for (const v of vehicles.filter((v) => v.model === SSML.model)) {
     const pose = ssmlTrackPose(s, v);
     expect(
@@ -38,7 +38,7 @@ it('keeps rigid bogies over the rails in both orientations through the curve', (
   }
 });
 it('rolls the 940 mm wheels by actual distance and keeps them still while paused', () => {
-  const { s } = wagonCurve('e2e-wagen-ssml'),
+  const { s } = wagonCurve('wagen-ssml'),
     v = s.vehicles['bogen-1-ssml'];
   v.facing = 1;
   const wheels = createWheelPhases();

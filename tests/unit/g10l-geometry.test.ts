@@ -12,7 +12,7 @@ import {
   isG10lMovingPart,
 } from '../../src/rendering/g10l-model';
 import { vehiclePartPoses } from '../../src/simulation/vehicle-part-poses';
-import { levels } from '../../src/test-levels/levels/e2e-g10l';
+import { levels } from '../../src/test-levels/levels/g10l';
 import { p8Cab } from '../../src/rendering/p8-cab';
 import { vehicleKind } from '../../src/rendering/vehicle-kinds';
 

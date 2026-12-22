@@ -56,7 +56,7 @@ describe.each(['iid5', 'iid5-cab', 'a11'] as const)('%s', (variant) => {
   });
 });
 it('places both real axle centres on the track chord in both wagon orientations', () => {
-  const { s, c, vehicles } = wagonCurve('e2e-wagen-flachwagen');
+  const { s, c, vehicles } = wagonCurve('wagen-flachwagen');
   for (const v of vehicles.filter((v) => flatWagonVariant(v))) {
     const p = flatWagonTrackPose(s, v),
       spec = flatWagonSpec(flatWagonVariant(v)!);

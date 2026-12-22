@@ -86,7 +86,7 @@ export function nmUnloading() {
 }
 
 const level: TestLevel = {
-  id: 'e2e-nm',
+  id: 'nm',
   title: { name: 'Testebene', kind: 'Nm · Kühlwagen' },
   build: nmLevel,
 };
@@ -97,7 +97,7 @@ export const levels = (): TestLevel[] => [
   stairLevel('nm', () => nmWagon(1)),
   stairLevel('bierwagen', () => beerVehicle(true, 1)),
   {
-    id: 'e2e-esslingen',
+    id: 'esslingen',
     title: { name: 'Esslingen', kind: 'Bierwagen · Vergleich mit Nm' },
     build: () => {
       const v = esslingenVehicle(),

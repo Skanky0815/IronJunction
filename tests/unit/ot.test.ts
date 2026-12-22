@@ -7,7 +7,7 @@ import {
 import { brakeEquipment } from '../../src/simulation/freight-brakes';
 import { wagonEntries } from '../../src/ui/catalog/wagon-entries';
 import { expect, it } from 'vitest';
-import { otLevel } from '../../src/test-levels/levels/e2e-ot';
+import { otLevel } from '../../src/test-levels/levels/ot';
 import {
   otAnchors,
   otClass,

@@ -9,7 +9,11 @@ import type { WorldContext } from './world-view-types';
 
 const SETTLED = 0.01;
 
-function keepsTarget(s: GameState, selection: Selection, id: string) {
+export function keepsFollowTarget(
+  s: GameState,
+  selection: Selection,
+  id: string,
+) {
   if (selection === null) return true;
   if (selection.kind !== 'vehicle') return false;
   const consist = s.consists.find((c) => c.vehicleIds.includes(id));
@@ -51,7 +55,7 @@ export function createFollower(ctx: WorldContext, camera: Camera) {
     if (selection !== last) {
       last = selection;
       const id = camera.follow.id;
-      if (id && !keepsTarget(s, selection, id)) camera.follow.set(null);
+      if (id && !keepsFollowTarget(s, selection, id)) camera.follow.set(null);
     }
     if (camera.follow.id) glide(ctx, camera, s, dt);
   };

@@ -28,17 +28,15 @@ const marked = (type: WagonType): WagonType => ({ ...type, e2e: true });
 
 export const WAGON_TYPES: WagonType[] = [
   marked(goods('g', 'G 10', ['g'], ['Stückgut'])),
-  marked(goods('gml', 'Gml', ['gml', 'gmlcab'], ['Stückgut'])),
+  goods('gml', 'Gml', ['gml', 'gmlcab'], ['Stückgut']),
   marked(goods('iic13', 'II c 13', ['iic13'], ['Stückgut'])),
-  marked(
-    goods(
-      'a6-a7',
-      'A6 und A7',
-      ['omku', 'kr'],
-      ['Kohle', 'Kohle', 'Kalk', 'Kalk'],
-    ),
+  goods(
+    'a6-a7',
+    'A6 und A7',
+    ['omku', 'kr'],
+    ['Kohle', 'Kohle', 'Kalk', 'Kalk'],
   ),
-  marked(goods('kessel', 'P · Kesselwagen', ['kessel'], ['Petroleum'])),
+  goods('kessel', 'P · Kesselwagen', ['kessel'], ['Petroleum']),
   goods('nm', 'Nm · Kühlwagen', ['nm'], ['Seefisch']),
   goods('v', 'V · Verschlagwagen A8', ['v', 'vcab'], ['Schafe']),
   goods(
@@ -50,21 +48,17 @@ export const WAGON_TYPES: WagonType[] = [
   goods('ot', 'Ot · Kohlentrichterwagen', ['ot'], ['Schotter']),
   goods('fischwagen', 'Fischwagen', ['fischwagen'], ['Seefisch']),
   marked(goods('pfw', 'Gnfwl', ['pfw'], ['Pferde'])),
-  marked(goods('omk', 'Omk', ['omk'], ['Schotter', 'Kohle'])),
-  marked(
-    goods('ommk', 'Ommk / Otmmk', ['ommk', 'otmmk'], ['Kohle', 'Koks', 'Erz']),
+  goods('omk', 'Omk', ['omk'], ['Schotter', 'Kohle']),
+  goods('ommk', 'Ommk / Otmmk', ['ommk', 'otmmk'], ['Kohle', 'Koks', 'Erz']),
+  goods('smlru', 'Sml (Ru)', ['smlru'], ['Rundholz', 'Schnittholz']),
+  goods(
+    'flachwagen',
+    'II d 5 und A11',
+    ['smlpr', 'smlprcab', 'sml'],
+    ['Rundholz', 'Schnittholz', 'Schnittholz'],
   ),
-  marked(goods('smlru', 'Sml (Ru)', ['smlru'], ['Rundholz', 'Schnittholz'])),
-  marked(
-    goods(
-      'flachwagen',
-      'II d 5 und A11',
-      ['smlpr', 'smlprcab', 'sml'],
-      ['Rundholz', 'Schnittholz', 'Schnittholz'],
-    ),
-  ),
-  marked(goods('ssml', 'SSml', ['ssml'], ['Schnittholz'])),
-  marked(goods('hrmz', 'Hrmz', ['hh', 'hhcab'], ['Rundholz'])),
+  goods('ssml', 'SSml', ['ssml'], ['Schnittholz']),
+  goods('hrmz', 'Hrmz', ['hh', 'hhcab'], ['Rundholz']),
   goods('pw', 'Pw und Pwg', ['pw', 'pwg'], ['Gepäck']),
   coaches(
     'abteilwagen',
@@ -75,9 +69,9 @@ export const WAGON_TYPES: WagonType[] = [
   coaches('pw3', 'Pw3', ['pw3'], 'T 11', ['Gepäck']),
   coaches('post', 'Post', ['post'], 'T 11', ['Post']),
   coaches('post4u', 'Post4ü', ['post4u'], 'P 8', ['Post']),
-  marked(coaches('pwpost', 'PwPost', ['pwpost'], 'T 11', ['Post'])),
+  coaches('pwpost', 'PwPost', ['pwpost'], 'T 11', ['Post']),
   coaches('cc', 'CC, ABC4 und AB4', ['cc', 'abc4', 'ab4'], 'P 8'),
-  marked(coaches('d-zug', 'D-Zugwagen', ['ab4u', 'b4u', 'bc4u', 'c4u'], 'P 8')),
+  coaches('d-zug', 'D-Zugwagen', ['ab4u', 'b4u', 'bc4u', 'c4u'], 'P 8'),
   coaches(
     'bay-schnellzug',
     'Bayerische Schnellzugwagen',

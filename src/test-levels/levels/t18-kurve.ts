@@ -35,7 +35,7 @@ function build() {
   );
 }
 export const level: TestLevel = {
-  id: 'e2e-t18-kurve',
+  id: 't18-kurve',
   title: { name: 'Testebene', kind: 'T 18 im Gleisbogen' },
   build,
 };

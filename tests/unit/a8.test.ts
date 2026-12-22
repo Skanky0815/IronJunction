@@ -9,7 +9,7 @@ import { brakeEquipment } from '../../src/simulation/freight-brakes';
 import { wagonEntries } from '../../src/ui/catalog/wagon-entries';
 import { validateSave } from '../../src/persistence/save';
 import { expect, it } from 'vitest';
-import { a8Level } from '../../src/test-levels/levels/e2e-v';
+import { a8Level } from '../../src/test-levels/levels/v';
 import {
   a8Anchors,
   a8Class,

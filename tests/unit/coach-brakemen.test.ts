@@ -30,7 +30,7 @@ function train(level: string) {
 
 function mixed() {
   const a = train('wagen-abteilwagen'),
-    b = train('e2e-wagen-d-zug');
+    b = train('wagen-d-zug');
   const wagons = b.c.vehicleIds.slice(1);
   for (const id of wagons) a.s.vehicles[id] = b.s.vehicles[id];
   a.c.vehicleIds.splice(3, 0, ...wagons);
@@ -52,7 +52,7 @@ function expectConsistent(s: GameState, c: Consist) {
 describe('Bremser auf Personenwagen', () => {
   it('trennt Handbremse, durchgehende Bremse und Bremserplatz je Bauart', () => {
     const { s, c } = train('wagen-abteilwagen'),
-      d = train('e2e-wagen-d-zug');
+      d = train('wagen-d-zug');
     for (const id of c.vehicleIds.slice(1)) {
       const brake = brakeEquipment(s.vehicles[id]);
       expect(brake.handWeight).toBe(10);
@@ -75,7 +75,7 @@ describe('Bremser auf Personenwagen', () => {
   });
 
   it('lässt reine 4ü-Verbände ohne Bremser', () => {
-    const { s, c } = train('e2e-wagen-d-zug');
+    const { s, c } = train('wagen-d-zug');
     expect(expectConsistent(s, c)).toEqual([]);
   });
 

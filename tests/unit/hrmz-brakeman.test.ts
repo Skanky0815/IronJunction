@@ -18,7 +18,7 @@ import {
 } from '../../src/rendering/modular/assembly';
 
 it('hält den Bremser im Haus des einzelnen Fahrwerks im Bogen und beim Richtungswechsel', () => {
-  const { s, c } = wagonCurve('e2e-wagen-hrmz');
+  const { s, c } = wagonCurve('wagen-hrmz');
   c.movementMode = 'train';
   const cabs = c.vehicleIds.filter((id) => s.vehicles[id].brakeCab);
   s.transfers.trips.push({

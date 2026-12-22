@@ -600,7 +600,7 @@ Die tatsächliche Strafbuchung löst genau eine Bahnaufsichtsmeldung mit Zugnumm
 
 Format 103 ergänzt Lager und Rezepte für Seefisch in Westhafen und am Güterschuppen. Die reguläre Übergabe plant externe Eingänge aus Lindenau. Eigene Abholungen filtern nach Nachbarbahnhof. In Westhafen belädt die Simulation zuerst verfügbare Nm und stellt nur für die Restmenge Besuchswagen bereit. Das Eingangslager fordert unter 5 t bis zum Ziel von 15 t nach. Entladezeit und Frachtsatz orientieren sich an Expressgut. Temperatur und Eisverbrauch sind keine Zustandsgrößen.
 
-Der Nm verwendet ausschließlich die Ausführung mit Bremserhaus. Fahrwerk, Endausrüstung, Laufbretter, Kasten, Eiskasten, Türflügel, Ladung und Haus sind getrennte Teile. Der Renderer dreht die Flügel um ihre Scharniere nach dem bestätigten Ladeseitenzustand. Die Testgleisansicht ohne Dach ist ein Schnitt. Die Testebenen `e2e-nm` und `e2e-nm-entladung` zeigen Gegenorientierung im Bogen und einen laufenden Entladeauftrag.
+Der Nm verwendet ausschließlich die Ausführung mit Bremserhaus. Fahrwerk, Endausrüstung, Laufbretter, Kasten, Eiskasten, Türflügel, Ladung und Haus sind getrennte Teile. Der Renderer dreht die Flügel um ihre Scharniere nach dem bestätigten Ladeseitenzustand. Die Testgleisansicht ohne Dach ist ein Schnitt. Die Testebenen `nm` und `e2e-nm-entladung` zeigen Gegenorientierung im Bogen und einen laufenden Entladeauftrag.
 
 ### Güterverkehr der Level
 

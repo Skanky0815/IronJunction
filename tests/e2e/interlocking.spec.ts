@@ -133,10 +133,10 @@ test('interlocking levers and route switches keep their full height while a trai
   await expect(status).toBeVisible();
 });
 
-test('the map canvas follows the layout when the interlocking dock opens and closes', async ({
+test('the map canvas follows the dock, and moving a lever leaves the drum and stand fixed without an initial swing', async ({
   page,
 }) => {
-  await openTestLevel(page, level.id);
+  await openTestLevel(page, level.id, false);
   const sizes = () =>
     page.evaluate(() =>
       ['.map-area', '.world-view canvas'].map((selector) => {
@@ -151,17 +151,6 @@ test('the map canvas follows the layout when the interlocking dock opens and clo
   await expect.poll(same).toBe(true);
   await page.keyboard.press('b');
   await expect.poll(same).toBe(true);
-  await page
-    .getByRole('button', { name: 'Stellwerkleiste schließen', exact: true })
-    .click();
-  await expect.poll(same).toBe(true);
-});
-
-test('moving a lever leaves the drum and stand fixed and starts without an initial swing', async ({
-  page,
-}) => {
-  await openTestLevel(page, level.id);
-  await page.keyboard.press('b');
   const lever = page.getByRole('button', {
     name: 'Hebel Tw · 1 umlegen',
     exact: true,
@@ -183,4 +172,8 @@ test('moving a lever leaves the drum and stand fixed and starts without an initi
     await page.waitForTimeout(220);
   }
   await expect(art).toHaveAttribute('data-moving', 'false');
+  await page
+    .getByRole('button', { name: 'Stellwerkleiste schließen', exact: true })
+    .click();
+  await expect.poll(same).toBe(true);
 });

@@ -36,7 +36,7 @@ it.each([
   },
 );
 it('splits and rejoins only between complete units without moving stock or breaking a load', () => {
-  const { s, c } = wagonCurve('e2e-wagen-hrmz');
+  const { s, c } = wagonCurve('wagen-hrmz');
   const before = vehiclePoses(s),
     count = s.consists.length;
   applyCommand(s, { type: 'split', consistId: c.id, after: 2 });

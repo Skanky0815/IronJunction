@@ -22,7 +22,7 @@ export function postalStop() {
 }
 
 export const level: TestLevel = {
-  id: 'e2e-post-bahnsteig',
+  id: 'post-bahnsteig',
   title: { name: 'Bahnhof', kind: 'Postwagen beim Bahnsteighalt' },
   build: postalStop,
 };

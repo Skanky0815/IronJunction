@@ -42,7 +42,7 @@ it.each([false, true])(
 );
 
 it('aligns the wheels, steps and end signals in both directions on the curve', () => {
-  const { s, vehicles } = wagonCurve('e2e-wagen-kessel');
+  const { s, vehicles } = wagonCurve('wagen-kessel');
   const tanks = vehicles.filter((v) => v.model === KESSEL_MODEL);
   expect(tanks.map((v) => v.facing)).toEqual([1, -1]);
   for (const v of tanks) {

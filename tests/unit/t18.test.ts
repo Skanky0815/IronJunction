@@ -1,4 +1,4 @@
-import { level } from '../../src/test-levels/levels/e2e-t18-kurve';
+import { level } from '../../src/test-levels/levels/t18-kurve';
 import { vehiclePoses } from '../../src/simulation/track';
 import { t18Bogies } from '../../src/rendering/world-view-t18';
 import { assemblyFaces } from '../../src/rendering/modular/mesh';

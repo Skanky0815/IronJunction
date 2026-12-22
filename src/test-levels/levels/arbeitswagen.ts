@@ -49,7 +49,7 @@ export function workLevel() {
 }
 export const levels = (): TestLevel[] => [
   {
-    id: 'e2e-x',
+    id: 'arbeitswagen',
     title: { name: 'Testebene', kind: 'X · Arbeitswagen' },
     build: workLevel,
   },

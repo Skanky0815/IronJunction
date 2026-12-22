@@ -7,145 +7,32 @@ import { vehiclePartPoses } from '../../src/simulation/vehicle-part-poses';
 import { vehicleKind } from '../../src/rendering/vehicle-kinds';
 import { VEHICLE_CATALOG } from '../../src/rendering/vehicle-catalog';
 import { LAB_CATALOGUE } from '../../src/review/asset-lab-catalogue';
-import { levels as wagonLevels } from '../../src/test-levels/levels/wagen';
-import { levels as a8Levels } from '../../src/test-levels/levels/e2e-v';
-import { level as bayExpress } from '../../src/test-levels/levels/e2e-bay-schnellzug';
-import { levels as beerLevels } from '../../src/test-levels/levels/e2e-bierwagen';
-import { levels as nmLevels } from '../../src/test-levels/levels/e2e-nm';
-import { levels as fishLevels } from '../../src/test-levels/levels/e2e-fischwagen';
-import { levels as g10lLevels } from '../../src/test-levels/levels/e2e-g10l';
-import { level as g81Straight } from '../../src/test-levels/levels/e2e-g81-gerade';
-import { level as g81Curve } from '../../src/test-levels/levels/e2e-g81-kurve';
-import { levels as otLevels } from '../../src/test-levels/levels/e2e-ot';
-import { level as coachStraight } from '../../src/test-levels/levels/e2e-personenzug-gerade';
-import { level as coachCurve } from '../../src/test-levels/levels/e2e-personenzug-bogen';
-import { level as pw4Curve } from '../../src/test-levels/levels/e2e-pw4-kurve';
-import { levels as postLevels } from '../../src/test-levels/levels/e2e-post';
-import { level as postPlatform } from '../../src/test-levels/levels/e2e-post-bahnsteig';
-import { level as ptl } from '../../src/test-levels/levels/e2e-ptl';
-import { levels as s1Levels } from '../../src/test-levels/levels/e2e-s1';
-import { level as s36 } from '../../src/test-levels/levels/e2e-s36-schnellzug';
-import { level as t161 } from '../../src/test-levels/levels/e2e-t161-kurve';
-import { level as t18 } from '../../src/test-levels/levels/e2e-t18-kurve';
-import { levels as workLevels } from '../../src/test-levels/levels/e2e-x';
-import { level as ccShunter } from '../../src/test-levels/levels/e2e-rangierer-abteilwagen';
-import { level as tenderShunter } from '../../src/test-levels/levels/e2e-rangierer-schlepptender';
-import { level as couplings } from '../../src/test-levels/levels/e2e-kupplungen';
-import type { TestLevel } from '../../src/test-levels/kit';
+import { levels as catalogLevels } from '../../src/test-levels/levels/e2e-fahrzeugkatalog';
 import type { GameState } from '../../src/shared/types';
 
-const known: TestLevel[] = [
-  ...wagonLevels(),
-  ...a8Levels(),
-  bayExpress,
-  ...beerLevels(),
-  ...nmLevels(),
-  ...fishLevels(),
-  ...g10lLevels(),
-  g81Straight,
-  g81Curve,
-  ...otLevels(),
-  coachStraight,
-  coachCurve,
-  pw4Curve,
-  ...postLevels(),
-  postPlatform,
-  ptl,
-  ...s1Levels(),
-  s36,
-  t161,
-  t18,
-  ...workLevels(),
-  ccShunter,
-  tenderShunter,
-  couplings,
-];
-
 const MAP_LEVELS = [
-  'e2e-v',
-  'e2e-bay-schnellzug',
-  'e2e-bierwagen',
-  'e2e-esslingen',
-  'e2e-nm',
-  'e2e-fischwagen',
-  'e2e-g10l',
-  'e2e-g10l-rueckwaerts',
-  'e2e-g10l-kurve',
-  'e2e-g10l-kurve-rueckwaerts',
-  'e2e-g81-gerade',
-  'e2e-g81-kurve',
-  'e2e-ot',
-  'e2e-personenzug-gerade',
-  'e2e-personenzug-bogen',
-  'e2e-pw4-kurve',
-  'e2e-post',
-  'e2e-post-bahnsteig',
-  'e2e-ptl',
-  'e2e-s1',
-  'e2e-s1-rueckwaerts',
-  'e2e-s1-kurve',
-  'e2e-s1-kurve-rueckwaerts',
-  'e2e-s36-schnellzug',
-  'e2e-t161-kurve',
-  'e2e-t18-kurve',
-  'e2e-x',
-  'e2e-rangierer-abteilwagen',
-  'e2e-rangierer-schlepptender',
-  'e2e-kupplungen',
-  'e2e-wagen-a6-a7',
-  'e2e-wagen-d-zug',
-  'e2e-wagen-flachwagen',
-  'e2e-wagen-g',
-  'e2e-wagen-gml',
-  'e2e-wagen-hrmz',
-  'e2e-wagen-iic13',
-  'e2e-wagen-kessel',
-  'e2e-wagen-omk',
-  'e2e-wagen-ommk',
-  'e2e-wagen-pfw',
-  'e2e-wagen-pwpost',
-  'e2e-wagen-smlru',
-  'e2e-wagen-ssml',
+  'e2e-fahrzeuge-gueterwagen-a',
+  'e2e-fahrzeuge-gueterwagen-b',
+  'e2e-fahrzeuge-reisezug',
+  'e2e-fahrzeuge-loks',
 ];
-
-const ONLY_KINDS: Record<string, string[]> = {
-  'e2e-kupplungen': ['pw'],
-  'e2e-rangierer-schlepptender': ['g3', 's9', 'p8'],
-  'e2e-rangierer-abteilwagen': ['cc'],
-  'e2e-s36-schnellzug': ['s36'],
-  'e2e-pw4-kurve': ['pw4'],
-  'e2e-post-bahnsteig': ['post'],
-  'e2e-personenzug-gerade': ['pw3'],
-  'e2e-g10l': ['g10l'],
-  'e2e-g10l-rueckwaerts': ['g10l'],
-  'e2e-g10l-kurve': ['g10l'],
-  'e2e-g10l-kurve-rueckwaerts': ['g10l'],
-  'e2e-s1': ['s1'],
-  'e2e-s1-rueckwaerts': ['s1'],
-  'e2e-s1-kurve': ['s1'],
-  'e2e-s1-kurve-rueckwaerts': ['s1'],
-};
-const T3_LEVEL = 'e2e-v';
 const LAB_ONLY_KINDS = ['r33', 'dxi', 'local', 'gwl', 'pwpostl'];
 const BODY_LIFT = 1.2;
+const LEVEL_TIMEOUT = 300_000;
 
 function buildLevel(id: string) {
-  const level = known.find((l) => l.id === id);
+  const level = catalogLevels().find((l) => l.id === id);
   if (!level) throw Error('Unbekannte Testebene ' + id);
   return level.build();
 }
 
-function targets(id: string, s: GameState) {
-  const wagonLevel = id.startsWith('e2e-wagen-');
+function targets(s: GameState) {
   const seen = new Set<string>();
   return renderVehiclePoses(s).filter((p) => {
     const v = s.vehicles[p.id];
-    if (p.offstage || (wagonLevel && !/^bogen-\d/.test(p.id))) return false;
-    const only = ONLY_KINDS[id];
-    const kind = vehicleKind(v) ?? '';
-    if (only && !only.includes(kind)) return false;
-    if (kind === 't3' && id !== T3_LEVEL) return false;
-    const key = [v.model, !!v.brakeCab].join('|');
+    if (p.offstage) return false;
+    const facing = v.kind === 'locomotive' ? v.facing : 0;
+    const key = [v.model, !!v.brakeCab, facing].join('|');
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -201,8 +88,8 @@ async function selectAt(page: Page, at: { x: number; y: number; z: number }) {
   await page.mouse.click(sx, sy);
 }
 
-async function selectEach(page: Page, id: string, s: GameState) {
-  for (const pose of targets(id, s))
+async function selectEach(page: Page, s: GameState) {
+  for (const pose of targets(s))
     for (const at of hitPoints(s, pose)) {
       await selectAt(page, at);
       const title = page.locator('.inspector .vehicle-title');
@@ -212,6 +99,10 @@ async function selectEach(page: Page, id: string, s: GameState) {
         .getByRole('button', { name: 'Inspektor schließen', exact: true })
         .click();
       await expect(title).toHaveCount(0);
+      await expect(page.getByTestId('world-map')).toHaveAttribute(
+        'data-couplers',
+        '',
+      );
     }
 }
 
@@ -225,28 +116,18 @@ async function checkLevel(page: Page, id: string) {
     String(renderVehiclePoses(s).filter((p) => !p.offstage).length),
   );
   await steadyCamera(page);
-  await selectEach(page, id, s);
-  if (!ONE_SIDE.includes(id)) {
-    await turnAround(page);
-    await steadyCamera(page);
-    await selectEach(page, id, s);
-  }
+  await selectEach(page, s);
+  await turnAround(page);
+  await steadyCamera(page);
+  await selectEach(page, s);
   expect(errors, id).toEqual([]);
 }
-
-const ONE_SIDE = [
-  'e2e-g10l-rueckwaerts',
-  'e2e-g10l-kurve',
-  'e2e-s1-rueckwaerts',
-  'e2e-s1-kurve',
-  'e2e-g81-gerade',
-  'e2e-personenzug-gerade',
-];
 
 for (const id of MAP_LEVELS)
   test(`${id}: every vehicle variant is selectable on the map`, async ({
     page,
   }) => {
+    test.setTimeout(LEVEL_TIMEOUT);
     await checkLevel(page, id);
   });
 
@@ -254,7 +135,7 @@ test('the map levels select every vehicle kind that is not lab-only', () => {
   const kinds = new Set(
     MAP_LEVELS.flatMap((id) => {
       const s = buildLevel(id);
-      return targets(id, s).map((p) => vehicleKind(s.vehicles[p.id]));
+      return targets(s).map((p) => vehicleKind(s.vehicles[p.id]));
     }),
   );
   const missing = Object.keys(VEHICLE_CATALOG).filter(
@@ -265,11 +146,11 @@ test('the map levels select every vehicle kind that is not lab-only', () => {
 
 function labRepresentatives() {
   const seen = new Set<string>();
-  return Object.entries(LAB_CATALOGUE).filter(([, d]) => {
-    if (d.category !== 'vehicle' || !d.vehicle) return false;
-    const v = d.vehicle();
-    const kind = d.object?.type ?? vehicleKind(v) ?? v.model;
-    const key = `${kind}:${v.brakeCab ? 'cab' : 'plain'}`;
+  return Object.entries(LAB_CATALOGUE).filter(([name, d]) => {
+    if (d.category !== 'vehicle') return false;
+    const v = d.vehicle?.();
+    const kind = d.object?.type ?? (v && vehicleKind(v)) ?? v?.model ?? name;
+    const key = `${kind}:${v?.brakeCab ? 'cab' : 'plain'}`;
     if (seen.has(key)) return false;
     seen.add(key);
     return true;

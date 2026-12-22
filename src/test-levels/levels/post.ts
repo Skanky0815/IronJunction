@@ -48,7 +48,7 @@ export function postLevel() {
 }
 export const levels = (): TestLevel[] => [
   {
-    id: 'e2e-post',
+    id: 'post',
     title: { name: 'Testebene', kind: 'Post und Post4ü · Reichspost' },
     build: postLevel,
   },

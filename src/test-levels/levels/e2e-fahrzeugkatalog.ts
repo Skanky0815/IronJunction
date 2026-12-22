@@ -1,0 +1,95 @@
+import { combinedLevel, type LevelSection } from '../kit-combine';
+import { buildWagonLevel, CURVE_CONSIST } from '../kit-wagon-layout';
+import { WAGON_TYPES } from '../kit-wagon-types';
+import { a8Level } from './v';
+import { workLevel } from './arbeitswagen';
+import { otLevel } from './ot';
+import { fischwagenLevel } from './fischwagen';
+import { levels as nmLevels, nmLevel } from './e2e-nm';
+import { beerLevel } from './bierwagen';
+import { levels as g10lLevels } from './g10l';
+import { levels as s1Levels } from './s1';
+import { level as g81Curve } from './g81-kurve';
+import { level as t161 } from './t161-kurve';
+import { level as t18 } from './t18-kurve';
+import { level as s36 } from './s36-schnellzug';
+import { level as bayExpress } from './bay-schnellzug';
+import { level as coachCurve } from './personenzug-bogen';
+import { level as pw4Curve } from './pw4-kurve';
+import { postLevel } from './post';
+import { level as ptl } from './e2e-ptl';
+import { level as ccShunter } from './e2e-rangierer-abteilwagen';
+import { level as tenderShunter } from './e2e-rangierer-schlepptender';
+import { level as couplings } from './e2e-kupplungen';
+import type { TestLevel } from '../kit';
+
+const ROW_WIDTH = 520;
+
+function wagonCurves(keys: string[]): LevelSection[] {
+  return keys.map((key) => ({
+    key,
+    build: () => buildWagonLevel(WAGON_TYPES.find((t) => t.key === key)!),
+    consists: [CURVE_CONSIST],
+  }));
+}
+
+function listed(levels: TestLevel[], ids: string[]): LevelSection[] {
+  return ids.map((id) => ({
+    key: id,
+    build: levels.find((l) => l.id === id)!.build,
+  }));
+}
+
+const goods = (): LevelSection[] => [
+  { key: 'v', build: a8Level },
+  { key: 'x', build: workLevel },
+  { key: 'ot', build: otLevel },
+  { key: 'nm', build: nmLevel },
+  { key: 'fisch', build: fischwagenLevel },
+  { key: 'bier', build: beerLevel },
+  ...listed(nmLevels(), ['esslingen']),
+  ...wagonCurves(['g', 'gml']),
+];
+
+const freight = (): LevelSection[] => [
+  ...wagonCurves(['iic13', 'a6-a7', 'kessel', 'pfw', 'omk']),
+  ...wagonCurves(['ommk', 'smlru', 'flachwagen', 'ssml', 'hrmz']),
+];
+
+const coaches = (): LevelSection[] => [
+  { key: 'personenzug', build: coachCurve.build },
+  { key: 'pw4', build: pw4Curve.build },
+  { key: 'bay', build: bayExpress.build },
+  { key: 'post', build: postLevel },
+  { key: 'ptl', build: ptl.build },
+  { key: 'cc', build: ccShunter.build },
+  { key: 'kupplungen', build: couplings.build },
+  ...wagonCurves(['d-zug', 'pwpost']),
+];
+
+const locomotives = (): LevelSection[] => [
+  ...listed(g10lLevels(), ['g10l-kurve', 'g10l-kurve-rueckwaerts']),
+  ...listed(s1Levels(), ['s1-kurve', 's1-kurve-rueckwaerts']),
+  { key: 'g81', build: g81Curve.build },
+  { key: 't161', build: t161.build },
+  { key: 't18', build: t18.build },
+  { key: 's36', build: s36.build },
+  { key: 'schlepptender', build: tenderShunter.build },
+];
+
+const catalogLevel = (
+  id: string,
+  kind: string,
+  sections: () => LevelSection[],
+): TestLevel => ({
+  id: `e2e-fahrzeuge-${id}`,
+  title: { name: 'Fahrzeugkatalog', kind },
+  build: () => combinedLevel(sections(), ROW_WIDTH),
+});
+
+export const levels = (): TestLevel[] => [
+  catalogLevel('gueterwagen-a', 'Sonder- und gedeckte Güterwagen', goods),
+  catalogLevel('gueterwagen-b', 'Offene, Flach- und Kesselwagen', freight),
+  catalogLevel('reisezug', 'Reisezugwagen im Bogen', coaches),
+  catalogLevel('loks', 'Lokomotiven im Bogen', locomotives),
+];

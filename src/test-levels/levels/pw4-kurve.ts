@@ -43,7 +43,7 @@ function build() {
   ]);
 }
 export const level: TestLevel = {
-  id: 'e2e-pw4-kurve',
+  id: 'pw4-kurve',
   title: {
     name: 'Testebene',
     kind: 'Pw4ü-Varianten mit Durchgangswagen im Bogen',

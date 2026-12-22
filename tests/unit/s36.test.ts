@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { level } from '../../src/test-levels/levels/e2e-s36-schnellzug';
+import { level } from '../../src/test-levels/levels/s36-schnellzug';
 import { vehiclePartPoses } from '../../src/simulation/vehicle-part-poses';
 import { S36 } from '../../src/shared/s36-geometry';
 import { waterFillingAnchors } from '../../src/shared/vehicle-service-anchors';

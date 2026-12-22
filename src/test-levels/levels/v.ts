@@ -53,4 +53,4 @@ const level: TestLevel = {
   build: a8Level,
 };
 
-export const levels = (): TestLevel[] => [level, { ...level, id: 'e2e-v' }];
+export const levels = (): TestLevel[] => [level];

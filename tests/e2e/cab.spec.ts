@@ -3,11 +3,27 @@ import { t11Layout } from '../../src/rendering/t11-cab-layout';
 import { t3Layout } from '../../src/rendering/t3-cab-layout';
 import { cabPosition, cabProjector } from '../../src/rendering/cab-projection';
 import { test, expect } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { openTestLevel, selectVehicle, T3 } from './helpers';
+
+async function checkRadio(page: Page) {
+  const button = (name: string) =>
+    page.getByRole('button', { name, exact: true });
+  await button('Lok übernehmen').click();
+  const radio = page.getByRole('region', { name: 'Funk an Stellwerk' });
+  await expect(button('Funk · F')).toBeVisible();
+  await page.keyboard.press('f');
+  await expect(radio).toBeInViewport({ ratio: 1 });
+  await button('Führerstand').click();
+  await expect(radio).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Escape');
+  await expect(radio).toBeHidden();
+  await expect(button('Außenansicht')).toBeVisible();
+}
 test('T 3 changes camera in the existing map and retains its driving panel', async ({
   page,
 }) => {
-  await openTestLevel(page, 'e2e-testgleis');
+  await openTestLevel(page, 'e2e-testgleis', false);
   await selectVehicle(page, T3);
   const click = (name: string) =>
     page.getByRole('button', { name, exact: true }).click();
@@ -114,7 +130,7 @@ test('T 3 changes camera in the existing map and retains its driving panel', asy
 test('operates the moving controls in the T3 without opening the sliders', async ({
   page,
 }) => {
-  await openTestLevel(page, 'e2e-testgleis');
+  await openTestLevel(page, 'e2e-testgleis', false);
   await selectVehicle(page, T3);
   const click = (name: string) =>
     page.getByRole('button', { name, exact: true }).click();
@@ -196,37 +212,18 @@ test('T 11 takes its own camera and projects the cylinder drain lever beside the
   await expect(pan).not.toHaveAttribute('data-control', 'drains');
 });
 
-for (const level of ['e2e-rangierfunk', 'e2e-hafenfunk']) {
-  test(
-    'radio stays in view across cab cameras · ' + level,
-    async ({ page }) => {
-      await openTestLevel(page, level, false);
-      await page.keyboard.press('n');
-      const button = (name: string) =>
-        page.getByRole('button', { name, exact: true });
-      await button('Lok übernehmen').click();
-      const radio = page.getByRole('region', { name: 'Funk an Stellwerk' });
-      await expect(button('Funk · F')).toBeVisible();
-      await page.keyboard.press('f');
-      await expect(radio).toBeInViewport({ ratio: 1 });
-      await button('Führerstand').click();
-      await expect(radio).toBeInViewport({ ratio: 1 });
-      await page.keyboard.press('Escape');
-      await expect(radio).toBeHidden();
-      await expect(button('Außenansicht')).toBeVisible();
-    },
-  );
-}
+test('radio stays in view across cab cameras in the T 3', async ({ page }) => {
+  await openTestLevel(page, 'e2e-rangierfunk', false);
+  await page.keyboard.press('n');
+  await checkRadio(page);
+});
 
-test('operates the T 16.1 in Westhafen through the 3D controls', async ({
+test('keeps the radio in view and operates the T 16.1 in Westhafen through the 3D controls', async ({
   page,
 }) => {
   await openTestLevel(page, 'e2e-hafenfunk', false);
   await page.keyboard.press('n');
-  const click = (name: string) =>
-    page.getByRole('button', { name, exact: true }).click();
-  await click('Lok übernehmen');
-  await click('Führerstand');
+  await checkRadio(page);
   const panel = page.getByRole('region', { name: 'Fahrpult T 16.1' });
   const view = page.locator('.cab-pan'),
     rect = (await view.boundingBox())!;

@@ -18,7 +18,7 @@ import { assemblyFaces } from '../../src/rendering/modular/mesh';
 import { nearest } from '../../src/simulation/geometry';
 import { offerFor } from '../../src/simulation/procurement';
 import { wagonClass } from '../../src/simulation/wagon-classes';
-import { fischwagenLevel } from '../../src/test-levels/levels/e2e-fischwagen';
+import { fischwagenLevel } from '../../src/test-levels/levels/fischwagen';
 import { wagonEntries } from '../../src/ui/catalog/wagon-entries';
 
 it('offers the Saxon private wagon exclusively for fish', () => {

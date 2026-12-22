@@ -71,7 +71,7 @@ export function beerLevel() {
 }
 export const levels = (): TestLevel[] => [
   {
-    id: 'e2e-bierwagen',
+    id: 'bierwagen',
     title: { name: 'Bierwagen', kind: 'Bayern · Grafikabnahme' },
     build: beerLevel,
   },

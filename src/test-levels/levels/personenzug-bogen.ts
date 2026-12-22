@@ -8,7 +8,7 @@ import {
 import type { TestLevel } from '../kit';
 
 export const level: TestLevel = {
-  id: 'e2e-personenzug-bogen',
+  id: 'personenzug-bogen',
   title: { name: 'Testebene', kind: 'Personenzug im Gleisbogen' },
   build: () =>
     passengerLevel(

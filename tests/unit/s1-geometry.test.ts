@@ -20,7 +20,7 @@ import {
   isS1MovingPart,
 } from '../../src/rendering/s1-model';
 import { vehiclePartPoses } from '../../src/simulation/vehicle-part-poses';
-import { levels } from '../../src/test-levels/levels/e2e-s1';
+import { levels } from '../../src/test-levels/levels/s1';
 
 import { LOCO_PAINT } from '../../src/rendering/loco-paint';
 import { vehicleKind } from '../../src/rendering/vehicle-kinds';

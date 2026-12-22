@@ -53,7 +53,4 @@ const level: TestLevel = {
   build: fischwagenLevel,
 };
 
-export const levels = (): TestLevel[] => [
-  level,
-  { ...level, id: 'e2e-fischwagen' },
-];
+export const levels = (): TestLevel[] => [level];

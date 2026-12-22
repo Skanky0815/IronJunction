@@ -20,10 +20,7 @@ function build(curve: boolean, facing: 1 | -1) {
 export function levels(): TestLevel[] {
   return [false, true].flatMap((curve) =>
     ([1, -1] as const).map((facing) => ({
-      id:
-        'e2e-g10l' +
-        (curve ? '-kurve' : '') +
-        (facing < 0 ? '-rueckwaerts' : ''),
+      id: 'g10l' + (curve ? '-kurve' : '') + (facing < 0 ? '-rueckwaerts' : ''),
       title: {
         name: 'G 10 · 5401',
         kind:

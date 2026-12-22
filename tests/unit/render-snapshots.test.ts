@@ -4,7 +4,7 @@ import { SnapshotInterpolator } from '../../src/rendering/interpolation';
 import { cacheSnapshotPoses } from '../../src/rendering/pose-cache';
 import { PW4 } from '../../src/rendering/pw4-spec';
 import { renderVehiclePoses } from '../../src/rendering/render-vehicle-poses';
-import { level } from '../../src/test-levels/levels/e2e-pw4-kurve';
+import { level } from '../../src/test-levels/levels/pw4-kurve';
 
 it('teilt Kurvenpositionen nur für denselben Stand und dieselben Maße', () => {
   const s = level.build();

@@ -29,7 +29,7 @@ it.each([false, true])(
   },
 );
 it('keeps both wheelsets on each rigid frame and the shared load axis valid through reversal', () => {
-  const { s, c } = wagonCurve('e2e-wagen-hrmz');
+  const { s, c } = wagonCurve('wagen-hrmz');
   const positions = () =>
     c.vehicleIds.slice(1).map((id) => {
       const p = hrmzTrackPair(s, s.vehicles[id]);
@@ -65,7 +65,7 @@ it('increases one common stack with its actual loading fraction', () => {
 });
 
 it('keeps the end-mounted signals and shunter tied to each outer frame in the curve', () => {
-  const { s, vehicles } = wagonCurve('e2e-wagen-hrmz');
+  const { s, vehicles } = wagonCurve('wagen-hrmz');
   for (const v of vehicles.filter((v) => v.kind === 'wagon')) {
     const pair = hrmzTrackPair(s, v),
       anchors = hrmzUnitAnchors(v.brakeCab);

@@ -1,4 +1,4 @@
-import { postalStop } from '../../src/test-levels/levels/e2e-post-bahnsteig';
+import { postalStop } from '../../src/test-levels/levels/post-bahnsteig';
 import { placedPwPostDoors } from '../../src/rendering/pwpost-model';
 import {
   coachPlatformDoors,
@@ -18,7 +18,7 @@ import { assemblyFaces } from '../../src/rendering/modular/mesh';
 import { renderVehiclePoses } from '../../src/rendering/render-vehicle-poses';
 import { vehicleTailAnchors } from '../../src/rendering/vehicle-tail-anchors';
 import { wagonPersonnelAnchor } from '../../src/rendering/personnel-wagon-anchors';
-import { postLevel } from '../../src/test-levels/levels/e2e-post';
+import { postLevel } from '../../src/test-levels/levels/post';
 import { nearest } from '../../src/simulation/geometry';
 
 it('keeps the postal body, brake cabin and four door pairs on a rigid two-axle frame', () => {

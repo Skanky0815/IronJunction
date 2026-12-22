@@ -53,7 +53,7 @@ it('opens paired iron leaves independently of the bottom-hinged wooden flaps', (
 });
 
 it('reverses the curve consist without position jumps or lost wagons', () => {
-  const { s, c } = wagonCurve('e2e-wagen-ommk');
+  const { s, c } = wagonCurve('wagen-ommk');
   const before = vehiclePoses(s);
   expect(before).toHaveLength(Object.keys(s.vehicles).length);
   expect(before.some((p) => Math.abs(p.angle) > 0.1)).toBe(true);

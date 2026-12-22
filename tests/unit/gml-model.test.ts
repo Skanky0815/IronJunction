@@ -61,7 +61,7 @@ it.each([G.model, G.cabModel])(
 );
 
 it('keeps personnel on both actual steps and wheel centres on the rails in either vehicle orientation', () => {
-  const { s, vehicles } = wagonCurve('e2e-wagen-gml');
+  const { s, vehicles } = wagonCurve('wagen-gml');
   for (const v of vehicles.filter(
     (v) => v.model === G.model || v.model === G.cabModel,
   )) {

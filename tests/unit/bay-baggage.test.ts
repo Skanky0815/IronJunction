@@ -6,7 +6,7 @@ import {
 import { shunterAnchor } from '../../src/rendering/shunter-anchors';
 import { rideStyle } from '../../src/rendering/shunter-ride';
 import { expect, it } from 'vitest';
-import { level } from '../../src/test-levels/levels/e2e-bay-schnellzug';
+import { level } from '../../src/test-levels/levels/bay-schnellzug';
 import { placedPw4 } from '../../src/rendering/pw4-model';
 import { pw4VehicleVariant, pw4Pivot } from '../../src/rendering/pw4-vehicle';
 import { bayBaggageAnchors } from '../../src/rendering/bay-baggage';

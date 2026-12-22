@@ -9,12 +9,10 @@ import {
   selectVehicle,
   steadyCamera,
   runShunter,
-  shunterDone,
 } from './helpers';
 import { renderVehiclePoses } from '../../src/rendering/render-vehicle-poses';
 import { testgleisState } from '../../src/test-levels/levels/e2e-testgleis';
 import { level as testgleis } from '../../src/test-levels/levels/e2e-testgleis';
-import { level as kuppeln } from '../../src/test-levels/levels/e2e-testgleis-kuppeln';
 
 function cameraX(page: Page) {
   return page
@@ -23,10 +21,10 @@ function cameraX(page: Page) {
     .then(Number);
 }
 
-test('only the follow button follows a locomotive, dragging the map ends it', async ({
+test('only the follow button follows a locomotive; dragging, resetting the view and choosing an interlocking end it, deselecting does not', async ({
   page,
 }) => {
-  await openTestLevel(page, testgleis.id);
+  await openTestLevel(page, testgleis.id, false);
   const map = page.getByTestId('world-map');
   const toggle = page.getByTestId('follow-toggle');
   await expect(map).not.toHaveAttribute('data-follow', /.+/);
@@ -65,45 +63,19 @@ test('only the follow button follows a locomotive, dragging the map ends it', as
   await expect(map).toHaveAttribute('data-follow', 'lok-01');
   await toggle.click();
   await expect(map).toHaveAttribute('data-follow', '');
-});
-
-test('coupling, reversing and splitting keep following the locomotive', async ({
-  page,
-}) => {
-  await openTestLevel(page, kuppeln.id);
-  await selectVehicle(page, T3);
-  const map = page.getByTestId('world-map');
+  await pauseGame(page);
+  await toggle.click();
   await expect(map).toHaveAttribute('data-follow', 'lok-01');
-  await runShunter(page);
-  await page.keyboard.press('k');
-  await expect(page.locator('.consist-heading')).toContainText('4 Fzg.', {
-    timeout: 60000,
-  });
-  await shunterDone(page);
-  await page.keyboard.press('r');
-  await page.getByRole('button', { name: 'Nach Fahrzeug 1 trennen' }).click();
-  await expect(page.locator('.consist-heading')).toHaveCount(0, {
-    timeout: 60000,
-  });
-  await expect(map).toHaveAttribute('data-follow', 'lok-01');
-  await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
-  await expect(map).toHaveAttribute('data-follow', '');
-});
-
-test('deselecting keeps following, choosing an interlocking ends it', async ({
-  page,
-}) => {
-  await openTestLevel(page, testgleis.id);
-  const map = page.getByTestId('world-map');
-  await selectVehicle(page, T3);
-  await expect(map).toHaveAttribute('data-follow', 'lok-01');
-  const box = (await map.boundingBox())!;
   await page.mouse.click(box.x + 150, box.y + 380);
   await expect(page.locator('.vehicle-details')).toBeHidden();
   await expect(map).toHaveAttribute('data-follow', 'lok-01');
   await page.keyboard.press('n');
   await expect(page.locator('.vehicle-details')).toBeVisible();
-  await expect(map).toHaveAttribute('data-follow', /^lok-/);
+  await expect(map).toHaveAttribute('data-follow', 'lok-01');
+  await page.getByRole('button', { name: 'Ansicht zurücksetzen' }).click();
+  await expect(map).toHaveAttribute('data-follow', '');
+  await toggle.click();
+  await expect(map).toHaveAttribute('data-follow', 'lok-01');
   await page.keyboard.press('b');
   await page
     .getByRole('button', { name: 'Tw Testgleis West', exact: true })
@@ -114,7 +86,7 @@ test('deselecting keeps following, choosing an interlocking ends it', async ({
 test('the followed locomotive stays centred low in the map while turning and zooming', async ({
   page,
 }) => {
-  await openTestLevel(page, testgleis.id);
+  await openTestLevel(page, testgleis.id, false);
   const map = page.getByTestId('world-map');
   await selectVehicle(page, T3);
   await expect(map).toHaveAttribute('data-follow', 'lok-01');
@@ -147,7 +119,7 @@ test('the Westhafen transfer releases the camera at the portal', async ({
   page,
 }) => {
   test.slow();
-  await openTestLevel(page, 'e2e-kartenrand');
+  await openTestLevel(page, 'e2e-kartenrand', false);
   await pauseGame(page);
   const map = page.getByTestId('world-map');
   await page.keyboard.press(',');

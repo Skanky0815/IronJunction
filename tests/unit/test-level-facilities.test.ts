@@ -31,7 +31,7 @@ describe('facilities follow the network', () => {
     });
   });
 
-  it.each(['e2e-testgleis', 'e2e-g81-kurve'])('%s has no facilities', (id) => {
+  it.each(['e2e-testgleis', 'g81-kurve'])('%s has no facilities', (id) => {
     expect(facilities(buildTestLevel(id).network)).toEqual({
       waterCrane: false,
       coaling: false,

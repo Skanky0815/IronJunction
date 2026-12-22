@@ -42,7 +42,7 @@ function build() {
   return s;
 }
 export const level: TestLevel = {
-  id: 'e2e-s36-schnellzug',
+  id: 's36-schnellzug',
   title: { name: 'Testebene', kind: 'S 3/6 · Schnellzug' },
   build,
 };
