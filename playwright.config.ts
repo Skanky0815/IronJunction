@@ -62,7 +62,13 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     ...devices['Desktop Chrome'],
     viewport: { width: 1440, height: 1000 },
-    launchOptions: { args: ['--use-angle=swiftshader', '--enable-webgl'] },
+    launchOptions: {
+      args: [
+        '--use-angle=swiftshader',
+        '--enable-webgl',
+        '--disable-gpu-rasterization',
+      ],
+    },
   },
   webServer:
     !ci || linkedOnly ? [appServer, linkedServer] : [appServer, editorServer],
