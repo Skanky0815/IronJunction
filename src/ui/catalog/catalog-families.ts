@@ -1,6 +1,9 @@
+import { wagonClass } from '../../simulation/wagon-classes';
 import type { CatalogEntry } from './catalog-entries';
 import { wagonFamily } from './wagon-families';
-export function groupCatalogFamilies(entries: CatalogEntry[]) {
+import { normalize, wagonMatches } from './wagon-presentation';
+
+export function groupCatalogFamilies(entries: CatalogEntry[]): CatalogEntry[] {
   const seen = new Set<string>();
   return entries.flatMap((entry) => {
     const family = wagonFamily(entry.id);
@@ -10,35 +13,55 @@ export function groupCatalogFamilies(entries: CatalogEntry[]) {
     const members = family.keys.flatMap((id) =>
       entries.filter((e) => e.id === id),
     );
-    if (members.length === 1 && entry.group === 'Güter')
-      return [
-        { ...entry, id: family.id, title: family.title, subtitle: entry.title },
-      ];
-    return [
-      {
-        ...members[0],
-        variants: undefined,
-        id: family.id,
-        title: family.title,
-        subtitle: [...new Set(members.map((m) => m.title))].join(' · '),
-        members,
-      },
-    ];
+    return [{ ...members[0], id: family.id, members }];
   });
 }
 export function catalogMatches(entry: CatalogEntry, query: string): boolean {
-  const q = query.trim().toLocaleLowerCase('de');
-  return (
-    `${entry.id} ${entry.title} ${entry.subtitle} ${entry.facts.find(([label]) => label === 'Baumuster')?.[1] ?? ''} ${entry.variants?.map((v) => `${v.id} ${v.label} ${v.portrait.model}`).join(' ') ?? ''}`
+  if (entry.members) return entry.members.some((m) => catalogMatches(m, query));
+  if (entry.portrait.kind === 'locomotive')
+    return (entry.id + ' ' + entry.title + ' ' + entry.subtitle)
       .toLocaleLowerCase('de')
-      .includes(q) || !!entry.members?.some((m) => catalogMatches(m, q))
+      .includes(query.trim().toLocaleLowerCase('de'));
+  if (entry.variants)
+    return entry.variants.some(
+      (v) =>
+        v.id === query || wagonMatches(v.portrait.model, query, v.brakeCab),
+    );
+  return wagonMatches(entry.portrait.model, query);
+}
+export function exactCatalogMatch(entry: CatalogEntry, query: string): boolean {
+  if (entry.members)
+    return entry.members.some((m) => exactCatalogMatch(m, query));
+  const q = normalize(query);
+  return (
+    normalize(entry.title) === q ||
+    (entry.variants ?? [entry]).some(
+      (v) => normalize(wagonClass(v.portrait.model)?.mark ?? '') === q,
+    )
   );
 }
 export function matchingCatalogMember(entry: CatalogEntry, query: string) {
   if (!query.trim()) return undefined;
-  const q = query.trim().toLocaleLowerCase('de');
   return (
-    entry.members?.find((m) => m.title.toLocaleLowerCase('de') === q) ??
-    entry.members?.find((m) => catalogMatches(m, q))
+    entry.members?.find((m) => exactCatalogMatch(m, query)) ??
+    entry.members?.find((m) => catalogMatches(m, query))
+  );
+}
+export function matchingVariant(entry: CatalogEntry, query: string) {
+  const variants = entry.variants ?? [];
+  const exact = variants.findIndex((v) =>
+    [
+      v.id,
+      v.label,
+      v.portrait.model,
+      wagonClass(v.portrait.model)?.mark ?? '',
+    ].some((a) => normalize(a) === normalize(query)),
+  );
+  if (exact >= 0) return exact;
+  return Math.max(
+    0,
+    variants.findIndex((v) =>
+      wagonMatches(v.portrait.model, query, v.brakeCab),
+    ),
   );
 }

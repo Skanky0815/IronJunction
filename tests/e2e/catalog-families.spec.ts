@@ -17,7 +17,7 @@ test('coach family choice displays a shared portrait inside the catalogue layout
   expect(bounds!.x).toBeGreaterThanOrEqual(0);
   expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(737);
   await dialog.getByRole('tab', { name: 'Wagen · Person' }).click();
-  await dialog.getByRole('button', { name: /Vierachsige Abteilwagen/ }).click();
+  await dialog.getByRole('button', { name: /^CC\s+D.I.23/ }).click();
   const widths: number[] = [];
   for (const [key, title] of [
     ['cc', 'CC'],

@@ -36,7 +36,8 @@ it('führt Blatt 243.1 als bayerische Bauart in der Pwg-Familie', () => {
   fireEvent.change(scope.getByRole('combobox', { name: 'Bauart' }), {
     target: { value: 'bay243' },
   });
-  const detail = scope.getByRole('article', { name: /Pwg Bay 06/ });
+  const detail = scope.getByRole('article', { name: 'Pwg' });
+  expect(detail.textContent).toContain('Blatt 243.1');
   expect(detail.textContent).toContain('8,42 m');
   expect(detail.textContent).toContain('Kaufpreis');
   expect(

@@ -29,3 +29,15 @@
   font: inherit;
   text-align: left;
 }
+
+.catalog-detail .type-pill,
+.catalog-list button,
+.offer-detail button,
+.catalog-family .vehicle-variants button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.catalog-facts > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

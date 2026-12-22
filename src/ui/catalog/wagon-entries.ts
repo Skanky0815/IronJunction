@@ -1,3 +1,4 @@
+import { wagonPresentation } from './wagon-presentation';
 import {
   bay310Styles,
   saxonStyle,
@@ -8,7 +9,7 @@ import { commodityName } from '../../shared/commodity-name';
 import { localCars } from '../../shared/bay-local-spec';
 import { workVariants, workVariant } from '../../shared/work-wagon-variants';
 import { railways } from '../../shared/railways';
-import { offerFor } from '../../simulation/procurement';
+import { offers } from '../../simulation/procurement';
 import { finishedWagon } from '../../simulation/finished-vehicles';
 import { costFacts } from '../ledger/format';
 import {
@@ -18,7 +19,8 @@ import {
 } from '../../simulation/wagon-classes';
 import { de, type CatalogEntry, type Fact } from './catalog-entries';
 
-const cabText = { none: 'ohne', always: 'immer', optional: 'mit oder ohne' };
+const byModel = new Map(offers().map((o) => [o.model, o]));
+const cabText = { none: 'ohne', always: 'mit', optional: 'mit oder ohne' };
 
 function mark(value: string, label: string, assumed: string[]) {
   return assumed.includes(label) ? `${value} (Annahme)` : value;
@@ -27,7 +29,7 @@ function mark(value: string, label: string, assumed: string[]) {
 function gameUse(c: WagonClass) {
   if (Object.hasOwn(localCars, c.key)) return 'Lokalbahn · beschaffbar';
   if (c.key === 'pw4u') return 'D-Zug · beschaffbar';
-  if (c.key === 'pw4' || c.key === 'bay06')
+  if (['pw', 'pw3', 'pw4', 'bay06'].includes(c.key))
     return 'Beschaffbar · ohne eigenen Gepäckdienst';
   if (['b4u', 'bc4u', 'c4u', 'bay01', 'bay08', 'bay11'].includes(c.key))
     return 'Beschaffbar';
@@ -35,10 +37,7 @@ function gameUse(c: WagonClass) {
   if (c.key === 'pwg' || c.key === 'bay243')
     return 'Beschaffbar · Zugbegleitung für Übergaben, Durchgangs- und Militärsonderzüge';
   if (['cc', 'abc4', 'ab4'].includes(c.key)) return 'Personenzug · beschaffbar';
-  if (c.group === 'Person' && !c.goods?.length)
-    return c.model.startsWith('Preußischer Abteilwagen')
-      ? 'Personenzug'
-      : 'nur im Katalog';
+  if (c.seats) return 'Personenzug';
   const work = wagonGoods(c.model).map((g) => ({
     id: g.commodity,
     limit: `bis ${de(g.amount)} t`,
@@ -54,27 +53,34 @@ function loadFact(c: WagonClass): Fact {
 
 function gameFact(c: WagonClass): Fact {
   const use = gameUse(c);
-  const label =
-    c.group === 'Güter' && typeof use === 'string'
-      ? 'Einsatz'
-      : 'Waren im Spiel';
+  const label = typeof use === 'string' ? 'Einsatz' : 'Waren im Spiel';
   return typeof use === 'string'
     ? [label, use]
     : [label, use.map((item) => item.text).join(', '), use];
 }
 
-function supplierFacts(c: WagonClass): Fact[] {
-  if (!offerFor(c.model)) return [];
-  return [['Erhältlich bei', c.suppliers.map((id) => railways[id]).join(', ')]];
+function offerFacts(c: WagonClass): Fact[] {
+  const offer = byModel.get(c.model);
+  if (!offer) return [['Verfügbarkeit', 'nur im Katalog']];
+  return [
+    ...costFacts(c.model, offer.kind),
+    ['Erhältlich bei', offer.suppliers.map((id) => railways[id]).join(', ')],
+  ];
+}
+function identity(c: WagonClass): Fact[] {
+  const rows: Fact[] = [
+    [c.key === 'kessel' ? 'Privatwagenzeichen' : 'Gattungszeichen', c.mark],
+    ['Bauart', c.name],
+    ['Bahnverwaltung', c.suppliers.map((id) => railways[id]).join(', ')],
+  ];
+  if (c.pattern)
+    rows.push(['Baumuster', mark(c.pattern, 'Baumuster', c.assumed)]);
+  return rows;
 }
 function templateFacts(c: WagonClass, cab: string): Fact[] {
   const axleBase =
     cab === 'mit' ? (c.withCab?.axleBase ?? c.axleBase) : c.axleBase;
   return [
-    ...supplierFacts(c),
-    ...(c.pattern
-      ? [['Baumuster', mark(c.pattern, 'Baumuster', c.assumed)] as Fact]
-      : []),
     ...(c.bogieBase
       ? [
           [
@@ -131,23 +137,20 @@ function facts(
 ) {
   const assumed = [...c.assumed, ...extra];
   const rows: Fact[] = [
-    [c.key === 'kessel' ? 'Privatwagenzeichen' : 'Gattungszeichen', c.mark],
-    ...templateFacts(c, cab),
+    ...identity(c),
     yearFact(c, assumed),
     ['Achsen', String(c.axles)],
+    ...templateFacts(c, cab),
     [
       'Länge über Puffer',
       mark(`${de(length, 2)} m`, 'Länge über Puffer', assumed),
     ],
     ['Eigengewicht', mark(`${de(weight)} t`, 'Eigengewicht', assumed)],
-    cargoFact(c),
     speedFact(c, assumed),
-    ...(c.group === 'Person' ? [loadFact(c)] : []),
-    gameFact(c),
     ...brakeFacts(c, cab),
+    ...capacityFacts(c),
+    ...offerFacts(c),
   ];
-  if (c.key !== 'kessel')
-    rows.push(...costFacts(c.model, c.group === 'Person' ? 'coach' : 'wagon'));
   return rows;
 }
 
@@ -216,24 +219,17 @@ function optionalVariants(c: WagonClass) {
   ];
 }
 
-function title(c: WagonClass) {
-  if (c.key === 'bierwagen' || c.key === 'esslingen') return c.model;
-  if (c.key === 'bay243') return 'Pg · Pwg Bay 06 · Blatt 243.1';
-  if (c.key === 'bay339') return 'Hrz · Bayern · Blatt 339';
-  if (c.key === 'bay309') return 'O · Bayern · Blatt 309';
-  if (c.key === 'bay313') return 'O · Bayern · Blatt 313 I';
-  if (c.key === 'bay310') return 'O / Oc · Bayern · Blatt 310';
-  if (c.key === 'smlru') return 'Sml (Ru) · A4';
-  if (c.key === 'bay351') return 'SmlRu · Bayern · Blatt 351';
-  if (c.key === 'bay356') return 'Sml · Bayern · Blatt 356';
-  if (c.key === 'bay349') return 'R · Bayern · Blatt 349';
-  if (c.key === 'bay358') return 'Sml · Bayern · Blatt 358 I';
-  if (c.key === 'sax15') return 'Sml · Sachsen';
-  if (c.key === 'smlpr') return 'Sml · II d 5';
-  if (c.key === 'sml') return 'Sml · A11';
-  if (c.key === 'iic13') return 'G · II c 13';
-  if (c.key === 'pfw') return 'Gnfwl · Pferdewagen';
-  return c.mark;
+function capacityFacts(c: WagonClass): Fact[] {
+  const rows: Fact[] = [];
+  if (c.seats)
+    rows.push([
+      'Klassen',
+      c.name.match(/(?:[IV]+\.\/?)+ Klasse/)?.[0] ?? c.name,
+    ]);
+  rows.push(cargoFact(c));
+  if (c.group === 'Person') rows.push(loadFact(c));
+  if (c.goods?.length || byModel.get(c.model)) rows.push(gameFact(c));
+  return rows;
 }
 
 export function wagonEntries(showcase: WagonClass[] = []): CatalogEntry[] {
@@ -256,17 +252,11 @@ export function wagonEntries(showcase: WagonClass[] = []): CatalogEntry[] {
       id: c.key,
       group: c.group,
       suppliers: c.suppliers,
-      title: title(c),
-      subtitle: subtitle(c, showcase),
+      title: wagonPresentation(c).title,
+      subtitle: wagonPresentation(c).variant,
       portrait: portrait(c),
       facts: facts(c, c.length, c.weight, []),
       variants: variants(c),
       info: c.info,
     }));
-}
-
-function subtitle(c: WagonClass, showcase: WagonClass[]) {
-  if (c.key === 'bay310') return 'Offener Güterwagen · Blatt 310';
-  if (c.key === 'sax15') return 'Sächsischer Rungenwagen · 15 t';
-  return showcase.some((w) => w.key === c.key) ? c.info : c.name;
 }

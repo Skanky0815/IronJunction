@@ -1,3 +1,4 @@
+import { catalogSelection } from './selection';
 import { WagonGoods } from '../common/WagonGoods';
 import type { Railway } from '../../shared/railways';
 import { RailwayFilter } from '../common/RailwayFilter';
@@ -7,7 +8,11 @@ import { Tabs } from '../common/Tabs';
 import type { CatalogEntry, CatalogGroup } from './catalog-entries';
 import { catalogEntries } from './catalog-source';
 import { FamilyCatalogDetail } from './FamilyCatalogDetail';
-import { groupCatalogFamilies, catalogMatches } from './catalog-families';
+import {
+  groupCatalogFamilies,
+  catalogMatches,
+  exactCatalogMatch,
+} from './catalog-families';
 
 const groups: (readonly [CatalogGroup, string])[] = [
   ['S', 'Loks · S'],
@@ -60,41 +65,64 @@ function SearchField({
 
 const groupTitle = Object.fromEntries(groups);
 
-function EntryGoods({ entry }: { entry: CatalogEntry }) {
-  const models = (entry.members ?? [entry]).map((e) => e.portrait.model);
-  return <WagonGoods models={models} />;
-}
-
-function EntryList({
-  entries,
-  selected,
-  showGroup,
-  onSelect,
-}: {
+type ListProps = {
   entries: CatalogEntry[];
   selected?: CatalogEntry;
+  query: string;
+  choice?: Choice;
   showGroup: boolean;
   onSelect: (id: string) => void;
-}) {
+};
+function EntryList(props: ListProps) {
   return (
     <ul className="catalog-list" aria-label="Bauarten">
-      {entries.map((entry) => (
-        <li key={entry.id}>
-          <button
-            aria-pressed={entry === selected}
-            onClick={() => onSelect(entry.id)}
-          >
-            <b>{entry.title}</b>
-            <small>{entry.subtitle}</small>
-            <EntryGoods entry={entry} />
-            {showGroup && <small>{groupTitle[entry.group]}</small>}
-          </button>
-        </li>
+      {props.entries.map((entry) => (
+        <EntryRow key={entry.id} {...props} entry={entry} />
       ))}
     </ul>
   );
 }
+function EntryRow({
+  entry,
+  selected,
+  choice,
+  query,
+  onSelect,
+  showGroup,
+}: ListProps & { entry: CatalogEntry }) {
+  const picked = entry === selected ? choice : undefined;
+  const view = catalogSelection(entry, query, picked?.member, picked?.variant);
+  return (
+    <li>
+      <button
+        aria-pressed={entry === selected}
+        onClick={() => onSelect(entry.id)}
+      >
+        <b>{view.title}</b> <small>{view.subtitle}</small>
+        <WagonGoods models={[view.current.portrait.model]} />
+        {showGroup && <small>{groupTitle[entry.group]}</small>}
+      </button>
+    </li>
+  );
+}
 
+function filteredEntries(
+  catalog: CatalogEntry[],
+  query: string,
+  group: CatalogGroup,
+) {
+  const searching = !!query.trim();
+  const entries = catalog.filter((e) =>
+    searching ? catalogMatches(e, query) : e.group === group,
+  );
+  if (searching)
+    entries.sort(
+      (a, b) =>
+        Number(exactCatalogMatch(b, query)) -
+        Number(exactCatalogMatch(a, query)),
+    );
+  return entries;
+}
 function useCatalogFilter() {
   const [group, setGroup] = useState<CatalogGroup>('T');
   const [query, setQuery] = useState('');
@@ -106,9 +134,7 @@ function useCatalogFilter() {
       railway ? entries.filter((e) => e.suppliers.includes(railway)) : entries,
     );
   }, [railway]);
-  const entries = catalog.filter((e) =>
-    searching ? catalogMatches(e, query) : e.group === group,
-  );
+  const entries = filteredEntries(catalog, query, group);
   const chooseGroup = (g: CatalogGroup) => {
     setGroup(g);
     setQuery('');
@@ -143,10 +169,20 @@ function CatalogTools(f: ReturnType<typeof useCatalogFilter>) {
   );
 }
 
-function CatalogBody() {
+type Choice = { member: string; variant?: string };
+function useChoice() {
   const f = useCatalogFilter();
   const [selectedId, setSelectedId] = useState('');
   const selected = f.entries.find((e) => e.id === selectedId) ?? f.entries[0];
+  const [picked, setPicked] = useState<{ key: string; choice: Choice }>();
+  const key = JSON.stringify([selected?.id, f.query, f.railway]);
+  const choice = picked?.key === key ? picked.choice : undefined;
+  const choose = (member: string, variant?: string) =>
+    setPicked({ key, choice: { member, variant } });
+  return { f, choice, selected, setSelectedId, choose };
+}
+function CatalogBody() {
+  const { f, choice, selected, setSelectedId, choose } = useChoice();
   return (
     <div className="catalog-content">
       <CatalogTools {...f} />
@@ -154,11 +190,15 @@ function CatalogBody() {
         <EntryList
           entries={f.entries}
           selected={selected}
+          query={f.query}
+          choice={choice}
           showGroup={f.searching}
           onSelect={setSelectedId}
         />
         <CatalogSelection
           entry={selected}
+          choice={choice}
+          choose={choose}
           query={f.query}
           railway={f.railway}
         />
@@ -183,10 +223,14 @@ export function VehicleCatalog({ onClose }: { onClose: () => void }) {
 
 function CatalogSelection({
   railway,
+  choice,
+  choose,
   entry,
   query,
 }: {
   entry?: CatalogEntry;
+  choice?: Choice;
+  choose: (member: string, variant?: string) => void;
   railway: Railway | null;
   query: string;
 }) {
@@ -194,7 +238,8 @@ function CatalogSelection({
     <FamilyCatalogDetail
       key={entry.id}
       entry={entry}
-      query={query}
+      selected={catalogSelection(entry, query, choice?.member, choice?.variant)}
+      choose={choose}
       administration={railway ?? undefined}
     />
   ) : (

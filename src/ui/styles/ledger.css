@@ -264,6 +264,7 @@
 .catalog-family > button {
   width: 100%;
   justify-content: flex-start;
+  flex-wrap: wrap;
   gap: 8px;
   padding: 9px 4px;
   text-align: left;
@@ -302,6 +303,9 @@
   font: inherit;
 }
 .catalog-variant-name {
+  white-space: normal;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
   justify-content: flex-start;
   gap: 6px;
   padding: 0;

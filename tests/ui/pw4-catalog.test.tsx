@@ -8,7 +8,7 @@ it('groups both baggage coaches and changes portrait, price and service informat
   const scope = within(screen.getByRole('dialog', { name: 'Fahrzeugkatalog' }));
   fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Person' }));
   fireEvent.click(
-    scope.getByRole('button', { name: /Vierachsige Gepäckwagen/ }),
+    scope.getByRole('button', { name: /^Pw4ü\s+mit Faltenbalg/ }),
   );
   for (const [key, mark, name] of [
     ['pw4u', 'Pw4ü', 'Pw4ü mit'],

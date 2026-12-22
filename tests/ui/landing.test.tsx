@@ -54,11 +54,11 @@ it('zeigt die drei Bahnhöfe mit ihrem eigenen Einstieg und beide Bierwagen', ()
   for (const model of ['Bayerischer Bierwagen', 'Esslinger Bierwagen'])
     expect(screen.getByRole('img', { name: model })).toBeTruthy();
   const card = within(
-    screen
-      .getByRole('heading', { name: 'Bayerischer Bierwagen' })
-      .closest('article')!,
+    screen.getByRole('heading', { name: 'BI' }).closest('article')!,
   );
-  fireEvent.click(card.getByRole('radio', { name: 'mit Bremserhaus' }));
+  fireEvent.click(
+    card.getByRole('radio', { name: 'Bierwagen · mit Bremserhaus' }),
+  );
   expect(
     card.getByTestId('fleet-portrait').getAttribute('data-brake-cab'),
   ).toBe('true');
@@ -67,13 +67,13 @@ it.each([
   ['G', 'g', 'g'],
   ['Gml', 'gml', 'gmlcab'],
   ['Sml (Ru)', 'smlru', 'smlru'],
-  ['Sml · Rungen- und Schienenwagen', 'smlpr', 'smlprcab'],
+  ['Sml', 'smlpr', 'smlprcab'],
 ])(
   'behält Modell und Bremserhaus beim Variantenwechsel von %s',
   (title, plain, cab) => {
     render(<LandingPage />);
     fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
-    const heading = screen.getByRole('heading', { name: title });
+    const heading = screen.getAllByRole('heading', { name: title })[0];
     const card = within(heading.closest('article')!);
     const group = card.getByRole('radiogroup');
     for (const [withCab, key] of [
@@ -82,7 +82,9 @@ it.each([
     ] as const) {
       fireEvent.click(
         card.getByRole('radio', {
-          name: withCab ? /mit Bremserhaus$/ : /ohne Bremserhaus$/,
+          name: withCab
+            ? /^(?:A2|A9|A4|II d 5) · mit Bremserhaus$/
+            : /ohne Bremserhaus$/,
         }),
       );
       expect(
@@ -101,10 +103,12 @@ it.each([
     fireEvent.keyDown(group, { key: 'ArrowRight' });
     expect(
       card
-        .getByRole('radio', { name: /mit Bremserhaus$/ })
+        .getByRole('radio', { name: /^(?:A2|A9|A4|II d 5) · mit Bremserhaus$/ })
         .getAttribute('aria-checked'),
     ).toBe('true');
-    expect(screen.getAllByRole('heading', { name: title })).toHaveLength(1);
+    expect(screen.getAllByRole('heading', { name: title })).toHaveLength(
+      title === 'G' ? 2 : 1,
+    );
   },
 );
 
@@ -112,12 +116,10 @@ it('fasst die Bauarten unter Sml zusammen und zeigt den A11 nur einmal', () => {
   render(<LandingPage />);
   fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
   const card = within(
-    screen
-      .getByRole('heading', { name: 'Sml · Rungen- und Schienenwagen' })
-      .closest('article')!,
+    screen.getByRole('heading', { name: 'Sml' }).closest('article')!,
   );
   for (const [name, key] of [
-    [/Sachsen · Grau/, 'sax15grau'],
+    [/15 t · Grau/, 'sax15grau'],
     [/Blatt 356/, 'bay356'],
     [/Blatt 358 I/, 'bay358'],
     [/A11/, 'sml'],
@@ -133,13 +135,15 @@ it('zeigt den II c 13 als eigene Bauart mit Bremserhaus neben dem G', () => {
   render(<LandingPage />);
   fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
   const card = within(
-    screen.getByRole('heading', { name: 'G · II c 13' }).closest('article')!,
+    screen
+      .getByText('II c 13 · mit Bremserhaus', { selector: 'p' })
+      .closest('article')!,
   );
   expect(card.queryByRole('radiogroup')).toBeNull();
   expect(card.getByTestId('fleet-portrait').getAttribute('aria-label')).toBe(
     wagonClasses.find((c) => c.key === 'iic13')!.model,
   );
-  expect(screen.getAllByRole('heading', { name: 'G' })).toHaveLength(1);
+  expect(screen.getAllByRole('heading', { name: 'G' })).toHaveLength(2);
 });
 
 it('wechselt Signalbilder unabhängig für Zugfahrt und Rangierfreigabe', () => {
@@ -199,7 +203,7 @@ it('zeigt Wagenfamilien mit umschaltbaren gemeinsamen Fahrzeugmodellen', () => {
   const pg = within(
     screen.getByRole('heading', { name: 'Pwg' }).closest('article')!,
   );
-  fireEvent.click(pg.getByRole('radio', { name: /Pwg Bay 06/ }));
+  fireEvent.click(pg.getByRole('radio', { name: /Blatt 243.1/ }));
   expect(pg.getByTestId('fleet-portrait').getAttribute('aria-label')).toContain(
     'Blatt 243.1',
   );
@@ -231,21 +235,21 @@ it('introduces every Falkenried person with portrait, name, role and a quote as 
   }
 });
 
-it('übernimmt die Länge der gewählten Wagenvariante ins Fahrzeugblatt', () => {
+it('übernimmt das Ladegewicht der gewählten Wagenvariante ins Fahrzeugblatt', () => {
   render(<LandingPage />);
   fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
   const card = within(
     screen.getByRole('heading', { name: 'Gml' }).closest('article')!,
   );
   for (const [label, key] of [
-    ['mit Bremserhaus', 'gmlcab'],
-    ['ohne Bremserhaus', 'gml'],
+    ['A9 · mit Bremserhaus', 'gmlcab'],
+    ['A9 · ohne Bremserhaus', 'gml'],
   ]) {
     fireEvent.click(card.getByRole('radio', { name: label }));
-    const length = wagonClasses.find((c) => c.key === key)!.length;
-    const value = card.getByText('Länge über Puffer').nextElementSibling;
+    const capacity = wagonClasses.find((c) => c.key === key)!.capacity;
+    const value = card.getByText('Ladegewicht').nextElementSibling;
     expect(value?.textContent).toContain(
-      length.toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' m',
+      capacity.toLocaleString('de-DE') + ' t',
     );
   }
 });
@@ -271,8 +275,13 @@ it('blättert in der Galerie über beide Enden hinweg', () => {
 
 it('zeigt die Hoheitszeichen der anbietenden Bahnen auf den Fahrzeugblättern', () => {
   render(<LandingPage />);
-  const suppliers = (name: string) => {
-    const card = screen.getByRole('heading', { name }).closest('article')!;
+  const suppliers = (name: string, pattern?: string) => {
+    const card = screen
+      .getAllByRole('heading', { name })
+      .map((h) => h.closest('article')!)
+      .find(
+        (a) => !pattern || a.querySelector('p')?.textContent?.includes(pattern),
+      )!;
     const row = within(card).getByText('Erhältlich bei').nextElementSibling!;
     return Array.from(row.querySelectorAll('[data-railway]'), (badge) =>
       badge.getAttribute('data-railway'),
@@ -286,12 +295,12 @@ it('zeigt die Hoheitszeichen der anbietenden Bahnen auf den Fahrzeugblättern', 
   expect(suppliers('S 3/6')).toEqual(['bayern']);
   expect(suppliers('T 3')).toEqual(['preussen']);
   fireEvent.click(screen.getByRole('button', { name: 'Reisezugwagen' }));
-  fireEvent.click(screen.getByRole('radio', { name: /PwPostL Bay 06/ }));
+  fireEvent.click(screen.getByRole('radio', { name: /PwPostL · Blatt 606/ }));
   expect(screen.getByRole('img', { name: 'PwPostL Bay 06' })).toBeTruthy();
-  expect(suppliers('GwL Bay 96')).toEqual(['bayern']);
+  expect(suppliers('GwL')).toEqual(['bayern']);
   expect(screen.getByRole('img', { name: 'GwL Bay 96' })).toBeTruthy();
-  expect(suppliers('Bayerische Lokalbahnwagen')).toEqual(['bayern']);
-  expect(suppliers('Bayerische Schnellzugwagen')).toEqual(['bayern']);
+  expect(suppliers('BCL')).toEqual(['bayern']);
+  expect(suppliers('AB4ü', 'Blatt 77')).toEqual(['bayern']);
   fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
   expect(suppliers('G')).toEqual([
     'preussen',
@@ -300,7 +309,7 @@ it('zeigt die Hoheitszeichen der anbietenden Bahnen auf den Fahrzeugblättern', 
     'wuerttemberg',
     'baden',
   ]);
-  expect(suppliers('G · II c 13')).toEqual(['preussen']);
+  expect(suppliers('G', 'II c 13')).toEqual(['preussen']);
 });
 
 it.each([
@@ -382,7 +391,7 @@ it('zeigt nur zulässige Waren und kennzeichnet die Biervorschau', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
   const loads = (name: string) =>
     screen
-      .getByRole('heading', { name })
+      .getAllByRole('heading', { name })[0]
       .closest('article')!
       .querySelector('.landing-fleet-goods')!;
   expect(loads('G').querySelector('[aria-label="Getreidesäcke"]')).toBeTruthy();
@@ -402,16 +411,14 @@ it('zeigt nur zulässige Waren und kennzeichnet die Biervorschau', () => {
   expect(loads('Ot').querySelector('[aria-label="Kohle"]')).toBeTruthy();
   expect(loads('X').querySelector('[aria-label="Schotter"]')).toBeTruthy();
   expect(loads('Pwg')).toBeNull();
-  expect(loads('Bayerischer Bierwagen').textContent).toContain('Vorschau');
+  expect(loads('BI').textContent).toContain('Vorschau');
 });
 
 it('zeigt beide Ostbahnwagen als Varianten der vorhandenen O-Wagen', () => {
   render(<LandingPage />);
   fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
   const card = within(
-    screen
-      .getByRole('heading', { name: 'O · Offene Güterwagen' })
-      .closest('article')!,
+    screen.getByRole('heading', { name: 'O' }).closest('article')!,
   );
   expect(card.getByRole('radio', { name: /310 I ·/ })).toBeTruthy();
   expect(card.getByRole('radio', { name: /310 II ·/ })).toBeTruthy();
@@ -424,7 +431,9 @@ it('zeigt beide Ostbahnwagen als Varianten der vorhandenen O-Wagen', () => {
     expect(
       card.getByTestId('fleet-portrait').getAttribute('data-brake-cab'),
     ).toBe(String(cab));
-    expect(card.getByText(cab ? '7 t' : '6 t')).toBeTruthy();
+    expect(
+      card.getByTestId('fleet-portrait').getAttribute('aria-label'),
+    ).toContain('Blatt 313 I');
     fireEvent.click(
       card.getByRole('radio', {
         name: cab ? /309 · mit Bremserhaus/ : /309 · ohne Bremserhaus/,
@@ -433,33 +442,68 @@ it('zeigt beide Ostbahnwagen als Varianten der vorhandenen O-Wagen', () => {
     expect(
       card.getByTestId('fleet-portrait').getAttribute('data-brake-cab'),
     ).toBe(String(cab));
-    expect(card.getByText(cab ? '7,3 t' : '6,2 t')).toBeTruthy();
+    expect(
+      card.getByTestId('fleet-portrait').getAttribute('aria-label'),
+    ).toContain('Blatt 309');
   }
 });
 
 it('trennt bayerische Gepäck- und Postwagen auch nach dem Länderwechsel von Sitzwagen', () => {
   render(<LandingPage />);
   fireEvent.click(screen.getByRole('button', { name: 'Reisezugwagen' }));
-  const card = (name: string) =>
-    within(screen.getByRole('heading', { name }).closest('article')!);
+  const card = (name: string, pattern?: string) =>
+    within(
+      screen
+        .getAllByRole('heading', { name })
+        .map((h) => h.closest('article')!)
+        .find(
+          (a) =>
+            !pattern || a.querySelector('p')?.textContent?.includes(pattern),
+        )!,
+    );
   for (const railway of ['Alle', 'Bayern', 'Alle']) {
     fireEvent.click(screen.getByRole('button', { name: railway }));
-    for (const family of [
-      'Bayerische Lokalbahnwagen',
-      'Bayerische Schnellzugwagen',
-    ]) {
-      expect(card(family).getAllByRole('radio')).toHaveLength(3);
-      expect(card(family).queryByRole('radio', { name: /Pw|GwL/ })).toBeNull();
+    for (const family of ['BCL', 'AB4ü']) {
+      expect(card(family, 'Blatt').getAllByRole('radio')).toHaveLength(3);
+      expect(
+        card(family, 'Blatt').queryByRole('radio', { name: /Pw|GwL/ }),
+      ).toBeNull();
     }
-    const baggage = card('Vierachsige Gepäckwagen');
+    const baggage = card('Pw4ü');
     if (railway === 'Alle')
-      fireEvent.click(baggage.getByRole('radio', { name: /Pw4ü Bay 06/ }));
+      fireEvent.click(baggage.getByRole('radio', { name: /Pw4ü · Blatt 231/ }));
     expect(baggage.getByRole('img', { name: /Pw4ü Bay 06/ })).toBeTruthy();
-    const mail = card('Bahnpostwagen');
-    fireEvent.click(mail.getByRole('radio', { name: /PwPostL Bay 06/ }));
+    const mail = card('Post');
+    fireEvent.click(mail.getByRole('radio', { name: /PwPostL · Blatt 606/ }));
     expect(mail.getByRole('img', { name: 'PwPostL Bay 06' })).toBeTruthy();
-    expect(
-      card('GwL Bay 96').getByRole('img', { name: 'GwL Bay 96' }),
-    ).toBeTruthy();
+    expect(card('GwL').getByRole('img', { name: 'GwL Bay 96' })).toBeTruthy();
   }
+});
+
+it('zeigt nur das gewählte Muster und sechs kompakte Angaben zum Güterwagen', () => {
+  render(<LandingPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
+  const card = screen.getByRole('heading', { name: 'Sml' }).closest('article')!;
+  fireEvent.click(
+    within(card).getByRole('radio', { name: 'Blatt 356 · mit Bremserhaus' }),
+  );
+  expect(card.querySelector('p')?.textContent).toBe(
+    'Blatt 356 · mit Bremserhaus',
+  );
+  expect(
+    Array.from(card.querySelectorAll('dt'), (dt) => dt.textContent),
+  ).toEqual([
+    'Gattungszeichen',
+    'Gebaut ab',
+    'Höchstgeschwindigkeit',
+    'Ladegewicht',
+    'Waren im Spiel',
+    'Erhältlich bei',
+  ]);
+  const goods = card.querySelector('.landing-fleet-goods dd')!;
+  expect(goods.textContent).toBe('');
+  expect(goods.querySelectorAll('.goods-badge')).toHaveLength(2);
+  expect(card.querySelector('[data-railway="bayern"] svg')).toBeTruthy();
+  const kr = screen.getByRole('heading', { name: 'Kr' }).closest('article')!;
+  expect(kr.textContent).not.toContain('Erhältlich bei');
 });

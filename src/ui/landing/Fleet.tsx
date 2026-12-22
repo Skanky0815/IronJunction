@@ -1,5 +1,4 @@
 import { GoodsBadge } from '../common/WagonGoods';
-import { wagonGoods } from '../common/wagon-goods';
 import { RailwayFilter } from '../common/RailwayFilter';
 import { type Railway, railways } from '../../shared/railways';
 import { RailwayEmblem } from '../common/RailwayEmblem';
@@ -35,12 +34,22 @@ function VariantPicker({
   );
 }
 
-const displayFacts = new Set([
+const locomotiveFacts = new Set([
   'Gebaut ab',
   'Länge über Puffer',
   'Leistung',
   'Eigengewicht',
   'Höchstgeschwindigkeit',
+]);
+
+const wagonFacts = new Set([
+  'Gattungszeichen',
+  'Privatwagenzeichen',
+  'Gebaut ab',
+  'Zeitgenössisch belegt',
+  'Höchstgeschwindigkeit',
+  'Ladegewicht',
+  'Waren im Spiel',
 ]);
 
 type FleetVehicle = { vehicle: FleetEntry['variants'][number] };
@@ -67,53 +76,55 @@ function FleetRailways({ vehicle }: FleetVehicle) {
   );
 }
 
-function FleetGoods({ vehicle }: FleetVehicle) {
-  const goods = wagonGoods(vehicle.model);
-  if (!goods.length) return null;
-  const preview = goods.some((g) => g.commodity === 'Bier');
+function FleetFact({
+  vehicle,
+  row,
+}: FleetVehicle & { row: FleetEntry['variants'][number]['facts'][number] }) {
+  const [label, value, goods] = row;
+  if (label === 'Waren im Spiel' && goods)
+    return (
+      <div className="landing-fleet-goods">
+        <dt>{vehicle.purchasable ? label : 'Vorschau'}</dt>
+        <dd>
+          {goods.map(({ id }) => (
+            <GoodsBadge
+              key={id}
+              id={id}
+              size={22}
+              preview={!vehicle.purchasable}
+            />
+          ))}
+        </dd>
+      </div>
+    );
   return (
-    <div className="landing-fleet-goods">
-      <dt>{preview ? 'Vorschau' : 'Waren im Spiel'}</dt>
-      <dd>
-        {goods.map(({ commodity }) => (
-          <GoodsBadge
-            key={commodity}
-            id={commodity}
-            size={22}
-            preview={preview}
-          />
-        ))}
-      </dd>
+    <div>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
     </div>
   );
 }
-
 function FleetFacts({ vehicle }: FleetVehicle) {
+  const fields = vehicle.kind === 'locomotive' ? locomotiveFacts : wagonFacts;
+  const facts = vehicle.facts.filter(([label]) => fields.has(label));
   return (
     <dl className="landing-fleet-facts" aria-live="polite">
-      {vehicle.facts.map(([label, value]) =>
-        displayFacts.has(label) ? (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ) : null,
-      )}
-      <FleetGoods vehicle={vehicle} />
+      {facts.map((row) => (
+        <FleetFact key={row[0]} row={row} vehicle={vehicle} />
+      ))}
       <FleetRailways vehicle={vehicle} />
     </dl>
   );
 }
-
-function FleetCard({ entry, number }: { entry: FleetEntry; number: number }) {
+function FleetCard({ entry }: { entry: FleetEntry }) {
   const [index, setIndex] = useState(0);
   const vehicle = entry.variants[index];
   return (
     <article className="landing-fleet-card">
       <div className="landing-fleet-description">
-        <h3>{entry.title}</h3>
-        <span>Blatt {String(number).padStart(2, '0')}</span>
-        <p>{entry.subtitle}</p>
+        <h3>{vehicle.title}</h3>
+
+        <p>{vehicle.subtitle}</p>
       </div>
       <FleetPortrait vehicle={vehicle} />
       <VariantPicker entry={entry} index={index} onChange={setIndex} />
@@ -159,21 +170,20 @@ function FleetFilters({
 }
 
 function fleetCards(group: FleetGroup, railway: Railway | null) {
-  return fleetEntries.map((entry, index) => {
+  return fleetEntries.map((entry) => {
     if (entry.group !== group) return null;
-    const variants = entry.variants.filter(
-      (v) => !railway || v.suppliers.includes(railway),
-    );
+    const variants = entry.variants
+      .filter((v) => !railway || v.suppliers.includes(railway))
+      .map((v) =>
+        railway && v.kind !== 'locomotive'
+          ? { ...v, administration: railway }
+          : v,
+      );
     if (!variants.length) return null;
-    const subtitle =
-      variants.length === entry.variants.length
-        ? entry.subtitle
-        : variants.map((v) => v.label).join(' · ');
     return (
       <FleetCard
         key={entry.id + '/' + railway}
-        number={index + 1}
-        entry={{ ...entry, variants, subtitle }}
+        entry={{ ...entry, variants }}
       />
     );
   });
@@ -197,8 +207,7 @@ export function Fleet() {
       <RailwayFilter railway={railway} onRailway={setRailway} />
       <div className="landing-fleet-grid">{fleetCards(group, railway)}</div>
       <p className="landing-fleet-note">
-        Die Seitenansichten sind unterschiedlich vergrößert. Kaufpreise und
-        Unterhalt findest du im Fahrzeugkatalog im Spiel.
+        Die Seitenansichten sind unterschiedlich vergrößert.
       </p>
     </section>
   );

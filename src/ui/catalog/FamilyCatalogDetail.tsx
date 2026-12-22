@@ -1,64 +1,50 @@
 import type { Railway } from '../../shared/railways';
-import { useEffect, useState } from 'react';
 import { CatalogDetail } from './CatalogDetail';
 import type { CatalogEntry } from './catalog-entries';
-import { matchingCatalogMember } from './catalog-families';
+import type { catalogSelection } from './selection';
+import { memberLabel } from './wagon-presentation';
+
 type FamilyProps = {
   entry: CatalogEntry;
   administration?: Railway;
-  query: string;
+  selected: ReturnType<typeof catalogSelection>;
+  choose: (member: string, variant?: string) => void;
 };
 export function FamilyCatalogDetail({
   entry,
-  query,
+  selected,
+  choose,
   administration,
 }: FamilyProps) {
-  const requested = matchingCatalogMember(entry, query)?.id;
-  const [id, setId] = useState(requested ?? entry.members?.[0]?.id ?? entry.id);
-  useEffect(() => {
-    if (requested) setId(requested);
-  }, [requested]);
-  const chosen =
-    entry.members?.find((m) => m.id === id) ?? entry.members?.[0] ?? entry;
+  const { member, variant } = selected;
   return (
     <div className="catalog-family">
-      {entry.members && (
-        <FamilyChoice
-          members={entry.members}
-          value={chosen.id}
-          onChange={setId}
-        />
-      )}
+      <MemberPicker entry={entry} selected={selected} choose={choose} />
       <CatalogDetail
         administration={administration}
-        key={chosen.id}
-        entry={chosen}
-        query={query}
+        key={member.id}
+        entry={member}
+        variantId={variant?.id}
+        onVariant={(id) => choose(member.id, id)}
       />
     </div>
   );
 }
 
-function FamilyChoice({
-  members,
-  value,
-  onChange,
-}: {
-  members: CatalogEntry[];
-  value: string;
-  onChange: (id: string) => void;
-}) {
+function MemberPicker({ entry, selected, choose }: FamilyProps) {
+  const { member } = selected;
+  if (!entry.members || entry.members.length < 2) return null;
   return (
     <label className="catalog-bauart">
       Bauart
       <select
         aria-label="Bauart"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
+        value={member.id}
+        onChange={(e) => choose(e.target.value)}
       >
-        {members.map((m) => (
+        {entry.members.map((m) => (
           <option key={m.id} value={m.id}>
-            {m.title} · {m.subtitle}
+            {memberLabel(m.portrait.model) ?? m.subtitle}
           </option>
         ))}
       </select>

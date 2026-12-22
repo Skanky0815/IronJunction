@@ -1,6 +1,7 @@
 import { startStation } from '../../src/simulation/district';
 import { describe, expect, it } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
+import { wagonPresentation } from '../../src/ui/catalog/wagon-presentation';
 import { CashbookPanel } from '../../src/ui/ledger/CashbookDialog';
 import { wagonClasses } from '../../src/simulation/wagon-classes';
 import { book } from '../../src/simulation/ledger';
@@ -70,11 +71,11 @@ describe('Kassenbuch', () => {
     );
     search('Omk');
     fireEvent.click(
-      screen.getByRole('button', { name: /^Omk · Offener/, expanded: false }),
+      screen.getByRole('button', { name: /^Omk\s+.*A1/, expanded: false }),
     );
     fireEvent.click(
       screen.getByRole('button', {
-        name: 'Omk · Offener Güterwagen, niedrige Bordwand kaufen',
+        name: 'Omk · A1 kaufen',
       }),
     );
     expect(commands.at(-1)).toMatchObject({ type: 'buyVehicle' });
@@ -131,7 +132,8 @@ describe('Kassenbuch', () => {
       tab('Personen- und Gepäckwagen');
       expect(document.querySelectorAll('.catalog-family')).toHaveLength(10);
       const c = wagonClasses.find((c) => c.key === key)!;
-      const button = openVariant(`${c.mark} · ${c.name} kaufen`);
+      const { title, variant } = wagonPresentation(c);
+      const button = openVariant(`${title} · ${variant} kaufen`);
       expect(button.closest('li')!.textContent).toContain(price);
       fireEvent.click(button);
       expect(commands.at(-1)).toEqual({ type: 'buyVehicle', model: c.model });
@@ -173,7 +175,7 @@ it('bestellt einen Verbandswagen bei der ausgewählten Verwaltung', () => {
   tab('Beschaffung');
   search('Omk');
   fireEvent.click(
-    screen.getByRole('button', { name: /^Omk · Offener/, expanded: false }),
+    screen.getByRole('button', { name: /^Omk\s+.*A1/, expanded: false }),
   );
   fireEvent.change(
     screen.getByRole('combobox', { name: /Verwaltung für Omk/ }),

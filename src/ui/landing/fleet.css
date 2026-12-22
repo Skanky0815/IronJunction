@@ -121,12 +121,6 @@
     serif;
   margin: 0;
 }
-.landing-fleet-description span {
-  color: var(--signal);
-  font:
-    italic 15px Georgia,
-    serif;
-}
 .landing-fleet-description p {
   grid-column: 1 / -1;
   color: var(--text-muted);
@@ -169,6 +163,8 @@
   border: 1px solid var(--site-control-border);
   background: transparent;
   padding: 9px 5px;
+  white-space: normal;
+  overflow-wrap: anywhere;
   font:
     12px system-ui,
     sans-serif;
@@ -188,7 +184,7 @@
 }
 .landing-fleet-facts {
   font-size: 13px;
-  margin: auto 0 0;
+  margin: 0;
   border-top: 3px double var(--legal-border);
   padding-top: 6px;
   font-variant-numeric: tabular-nums;
@@ -207,6 +203,8 @@
 }
 .landing-fleet-facts dd {
   margin-left: auto;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font-weight: 600;
 }
 .landing-fleet-note {

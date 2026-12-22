@@ -1,3 +1,4 @@
+import { modelPresentation } from '../catalog/wagon-presentation';
 import { beerClass, esslingenClass } from '../../simulation/beer-class';
 import { offers } from '../../simulation/procurement';
 import type { Vehicle } from '../../shared/types';
@@ -9,6 +10,9 @@ export type FleetGroup = 'locomotives' | 'coaches' | 'goods';
 type FleetVariant = Pick<Vehicle, 'model' | 'kind'> & {
   id: string;
   label: string;
+  title: string;
+  subtitle: string;
+  administration?: Vehicle['administration'];
   brakeCab?: boolean;
   facts: Fact[];
   suppliers: CatalogEntry['suppliers'];
@@ -29,15 +33,15 @@ function variants(entry: CatalogEntry): FleetVariant[] {
   return (entry.members ?? [entry]).flatMap((member) =>
     (member.variants ?? [member]).map((variant) => {
       const suppliers = suppliersByModel.get(variant.portrait.model);
-      const label = 'label' in variant ? variant.label : member.title;
+      const brakeCab = 'brakeCab' in variant ? variant.brakeCab : undefined;
+      const view = modelPresentation(variant.portrait.model, brakeCab);
       return {
         ...variant.portrait,
         id: variant.id,
-        label:
-          entry.members && member.id !== 'bay310' && 'label' in variant
-            ? `${member.title} · ${label}`
-            : label,
-        brakeCab: 'brakeCab' in variant ? variant.brakeCab : undefined,
+        title: view?.title ?? member.title,
+        subtitle: view?.variant ?? member.subtitle,
+        label: view?.choice ?? member.title,
+        brakeCab,
         facts: variant.facts,
         suppliers: suppliers ?? member.suppliers,
         purchasable: !!suppliers,

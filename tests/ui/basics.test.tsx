@@ -232,14 +232,12 @@ describe('Katalog', () => {
       }),
     ).toBeTruthy();
     fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Güter' }));
-    fireEvent.click(scope.getByRole('button', { name: /^Omk\s*Offener/ }));
+    fireEvent.click(scope.getByRole('button', { name: /^Omk\s*A1/ }));
     expect(detail().textContent).toContain('8,8 m');
     fireEvent.click(scope.getByRole('radio', { name: 'mit Bremserhaus' }));
     expect(detail().textContent).toContain('9,3 t (Annahme)');
     fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Person' }));
-    fireEvent.click(
-      scope.getByRole('button', { name: /Dreiachsige Abteilwagen/ }),
-    );
+    fireEvent.click(scope.getByRole('button', { name: /^AB3\s+I 5a/ }));
     fireEvent.change(scope.getByRole('combobox', { name: 'Bauart' }), {
       target: { value: 'c3' },
     });

@@ -7,20 +7,20 @@ for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto('/');
     await page.getByRole('button', { name: 'Güterwagen', exact: true }).click();
-    for (const title of [
-      'G',
-      'Gml',
-      'Sml (Ru)',
-      'Sml · Rungen- und Schienenwagen',
-    ]) {
-      const card = page.locator('.landing-fleet-card').filter({
-        has: page.getByRole('heading', { name: title, exact: true }),
-      });
+    for (const title of ['G', 'Gml', 'Sml (Ru)', 'Sml']) {
+      const card = page
+        .locator('.landing-fleet-card')
+        .filter({
+          has: page.getByRole('heading', { name: title, exact: true }),
+        })
+        .filter({ has: page.getByRole('radiogroup') });
       await card.scrollIntoViewIfNeeded();
       const image = card.locator('.vehicle-side-image');
       await expect(image.locator('canvas')).toBeVisible();
       const before = await image.screenshot();
-      await card.getByRole('radio', { name: /mit Bremserhaus$/ }).click();
+      await card
+        .getByRole('radio', { name: /^(?:A2|A9|A4|II d 5) · mit Bremserhaus$/ })
+        .click();
       await expect
         .poll(async () => (await image.screenshot()).equals(before))
         .toBe(false);

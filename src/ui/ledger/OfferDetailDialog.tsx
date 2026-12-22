@@ -1,32 +1,31 @@
 import type { Railway } from '../../shared/railways';
+import type { Offer } from '../../simulation/procurement';
 import { Dialog } from '../common/Dialog';
+import { VariantButtons } from '../common/VariantButtons';
 import { CatalogDetail } from '../catalog/CatalogDetail';
-import type { CatalogEntry } from '../catalog/catalog-entries';
 import { catalogEntries } from '../catalog/catalog-source';
+import { offerVariant } from './offer-families';
 
-function shows(entry: CatalogEntry, model: string) {
+export function offerEntry(model: string) {
   return (
-    entry.portrait.model === model ||
-    !!entry.variants?.some((v) => v.portrait.model === model)
+    catalogEntries().find(
+      (e) =>
+        e.portrait.model === model ||
+        e.variants?.some((v) => v.portrait.model === model),
+    ) ?? null
   );
 }
 
-export function offerEntry(model: string): CatalogEntry | null {
-  const all = catalogEntries().flatMap((e) => [e, ...(e.members ?? [])]);
-  return all.find((e) => shows(e, model)) ?? null;
-}
-
 type DetailProps = {
+  children: React.ReactNode;
   model: string;
   administration?: Railway;
+  choices: Offer[];
+  onChange: (offer: Offer) => void;
   onClose: () => void;
 };
-export function OfferDetailDialog({
-  model,
-  administration,
-  onClose,
-}: DetailProps) {
-  const entry = offerEntry(model);
+export function OfferDetailDialog(props: DetailProps) {
+  const { model, administration, choices, onChange, onClose, children } = props;
   return (
     <Dialog
       label="Fahrzeugdetails"
@@ -35,18 +34,33 @@ export function OfferDetailDialog({
       className="offer-detail"
       onClose={onClose}
     >
-      {entry ? (
-        <CatalogDetail
-          compact
-          entry={entry}
-          query={model}
-          administration={administration}
+      {choices.length > 1 && (
+        <VariantButtons
+          labels={choices.map(offerVariant)}
+          value={choices.findIndex((o) => o.model === model)}
+          onChange={(i) => onChange(choices[i])}
         />
-      ) : (
-        <p className="subtle">
-          Für dieses Fahrzeug gibt es noch keine Details.
-        </p>
       )}
+      <OfferCard model={model} administration={administration} />
+      {children}
     </Dialog>
+  );
+}
+
+function OfferCard({
+  model,
+  administration,
+}: Pick<DetailProps, 'model' | 'administration'>) {
+  const entry = offerEntry(model);
+  const selected = entry?.variants?.find((v) => v.portrait.model === model);
+  return entry ? (
+    <CatalogDetail
+      compact
+      entry={entry}
+      variantId={selected?.id}
+      administration={administration}
+    />
+  ) : (
+    <p className="subtle">Für dieses Fahrzeug gibt es noch keine Details.</p>
   );
 }

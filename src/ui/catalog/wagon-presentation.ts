@@ -1,0 +1,122 @@
+import { bay310Style, saxonStyle } from '../../shared/flat-wagon-variants';
+import { workVariant } from '../../shared/work-wagon-variants';
+import { railways } from '../../shared/railways';
+import {
+  wagonClass,
+  wagonClasses,
+  type WagonClass,
+} from '../../simulation/wagon-classes';
+import { wagonFamily } from './wagon-families';
+
+export const normalize = (text: string) =>
+  text.toLocaleLowerCase('de').replace(/[\s.·()-]+/g, '');
+
+function mark(c: WagonClass) {
+  return c.mark.split(' Bay ')[0];
+}
+
+function heading(c: WagonClass) {
+  if (c.group === 'Person') return mark(c);
+  return wagonFamily(c.key)?.title ?? c.mark;
+}
+
+function coach(c: WagonClass) {
+  const pattern = c.pattern
+    ?.split(' · ')
+    .at(-1)
+    ?.replace(/ \(\d{4}\)$/, '');
+  if (c.key === 'pw4') return 'ohne Faltenbalg';
+  if (c.key === 'pw4u') return 'mit Faltenbalg';
+  return pattern ?? c.name.replace(' der Reichspost', '');
+}
+
+function construction(c: WagonClass) {
+  if (c.group === 'Person') return coach(c);
+  if (c.key === 'kessel') return 'Kesselwagen';
+  const style = saxonStyle(c.key);
+  if (style) return '15 t · ' + style.name;
+  const open = bay310Style(c.key);
+  if (open) return 'Blatt ' + open.name;
+  const work = workVariant(c.key);
+  if (work) return work.name;
+  if (c.key === 'esslingen' || c.key === 'bierwagen') return 'Bierwagen';
+  if (c.key === 'fischwagen') return 'Fischzucht Kluth';
+  return c.pattern ?? c.name;
+}
+
+const paired = new Set(wagonClasses.map((c) => c.brakeAlternative));
+function brake(c: WagonClass, cab: boolean | undefined) {
+  if (c.cab === 'optional' && cab === undefined) return '';
+  if (
+    !c.brakeAlternative &&
+    c.cab !== 'optional' &&
+    !paired.has(c.key) &&
+    !['bay356', 'bay351', 'iic13'].includes(c.key)
+  )
+    return '';
+  if (workVariant(c.key)) return '';
+  if (!(cab ?? c.cab === 'always')) return 'ohne Bremserhaus';
+  return ['omku', 'kr'].includes(c.key)
+    ? 'mit offenem Bremserhaus'
+    : 'mit Bremserhaus';
+}
+
+export function wagonPresentation(c: WagonClass, cab?: boolean) {
+  const title = heading(c);
+  const variant = [construction(c), brake(c, cab)].filter(Boolean).join(' · ');
+  const choice =
+    c.group === 'Person' && wagonFamily(c.key)
+      ? title + ' · ' + variant
+      : variant;
+  return { title, variant, choice };
+}
+
+function brakeAliases(c: WagonClass, cab?: boolean) {
+  if (workVariant(c.key)) return [];
+  if (c.cab === 'optional' && cab === undefined)
+    return ['mit Bremserhaus', 'ohne Bremserhaus'];
+  return [(cab ?? c.cab === 'always') ? 'mit Bremserhaus' : 'ohne Bremserhaus'];
+}
+
+export function wagonMatches(model: string, query: string, cab?: boolean) {
+  const c = wagonClass(model);
+  if (!c) return false;
+  const { title, variant, choice } = wagonPresentation(c, cab);
+  const region = c.suppliers.length === 1 ? railways[c.suppliers[0]] : '';
+  const q = normalize(query);
+  const family = wagonFamily(c.key);
+  const aliases = [
+    model,
+    c.key,
+    c.mark,
+    c.name,
+    c.pattern,
+    family?.title,
+    family && 'alias' in family ? (family.alias as string) : '',
+    bay310Style(c.key) ? 'O / Oc · Bayern · Blatt 310' : '',
+    title,
+    variant,
+    choice,
+    c.mark + ' ' + c.name,
+    title + ' ' + variant,
+    [c.mark, region, c.pattern].join(' '),
+    c.pattern && c.mark + ' ' + c.pattern,
+    c.key === 'pfw' ? 'Gnfwl Pferdewagen' : '',
+    workVariant(c.key) ? 'X Arbeitswagen' : '',
+    ...brakeAliases(c, cab),
+  ];
+  return aliases.some((a) => a && normalize(a).includes(q));
+}
+
+export function modelPresentation(model: string, cab?: boolean) {
+  const c = wagonClass(model);
+  return c ? wagonPresentation(c, cab) : undefined;
+}
+
+export function memberLabel(model: string) {
+  const c = wagonClass(model);
+  if (!c) return;
+  if (saxonStyle(c.key)) return '15 t';
+  if (bay310Style(c.key)) return 'Blatt 310';
+  return c.brakeAlternative ? construction(c) : wagonPresentation(c).choice;
+}

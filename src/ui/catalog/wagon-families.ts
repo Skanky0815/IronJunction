@@ -4,12 +4,14 @@ const freightFamilies = [
   { id: 'freight-pwg', title: 'Pwg', keys: ['pwg', 'bay243'] },
   {
     id: 'bolster-hh',
-    title: 'HH · Drehschemelwagen',
+    title: 'HH',
+    alias: 'HH · Drehschemelwagen',
     keys: ['hh', 'hhcab', 'bay339', 'bay339cab'],
   },
   {
     id: 'open-o',
-    title: 'O · Offene Güterwagen',
+    title: 'O',
+    alias: 'O · Offene Güterwagen',
     keys: [
       'bay310',
       'bay310hoch',
@@ -21,7 +23,8 @@ const freightFamilies = [
   },
   {
     id: 'stake-sml',
-    title: 'Sml · Rungen- und Schienenwagen',
+    title: 'Sml',
+    alias: 'Sml · Rungen- und Schienenwagen',
     keys: [
       'smlpr',
       'smlprcab',

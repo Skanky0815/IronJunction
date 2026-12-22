@@ -33,8 +33,10 @@ it('offers both complete Drehschemel pairs in one goods family with the actual p
   for (const label of ['ohne Bremserhaus', 'mit Bremserhaus']) {
     fireEvent.click(scope.getByRole('radio', { name: label }));
     const detail = scope.getByRole('article', {
-      name: 'Hrz · Bayern · Blatt 339',
+      name: 'HH',
     });
+    expect(detail.textContent).toContain('Hrz');
+    expect(detail.textContent).toContain('Blatt 339');
     expect(detail.textContent).toContain('20 t');
     expect(detail.textContent).toContain(
       label.startsWith('mit') ? '7.600 M' : '7.000 M',

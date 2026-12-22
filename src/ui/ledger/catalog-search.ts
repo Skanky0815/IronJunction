@@ -1,3 +1,5 @@
+import { normalize, wagonMatches } from '../catalog/wagon-presentation';
+import { offerTitle } from './offer-families';
 import type { Railway } from '../../shared/railways';
 import type { Offer } from '../../simulation/procurement';
 import { groupOfferFamilies, type OfferFamily } from './offer-families';
@@ -9,12 +11,10 @@ export const OFFER_KINDS: [OfferKind, string][] = [
   ['wagon', 'Güterwagen'],
 ];
 
-const normalize = (text: string) =>
-  text.toLocaleLowerCase('de').replace(/[\s.·-]+/g, '');
-
-function matches(offer: Offer, family: OfferFamily, query: string) {
-  return [offer.label, offer.model, family.title].some((t) =>
-    normalize(t).includes(query),
+function matches(offer: Offer, query: string) {
+  return (
+    wagonMatches(offer.model, query) ||
+    [offer.label, offer.model].some((t) => normalize(t).includes(query))
   );
 }
 
@@ -34,7 +34,9 @@ export function catalogFamilies(
   );
   if (!query) return families;
   return families.flatMap((family) => {
-    const hits = family.offers.filter((o) => matches(o, family, query));
-    return hits.length ? [{ ...family, offers: hits }] : [];
+    const hits = family.offers.filter((o) => matches(o, query));
+    return hits.length
+      ? [{ ...family, title: offerTitle(hits[0]), offers: hits }]
+      : [];
   });
 }

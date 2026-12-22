@@ -16,7 +16,7 @@ import {
 import { Tabs } from '../common/Tabs';
 import { mark } from './format';
 import { OfferDetailDialog } from './OfferDetailDialog';
-import type { OfferFamily } from './offer-families';
+import { offerName, offerVariant, type OfferFamily } from './offer-families';
 import { catalogFamilies, OFFER_KINDS, type OfferKind } from './catalog-search';
 
 type Props = { state: GameState; command: (c: Command) => void };
@@ -35,11 +35,19 @@ function DetailButton({
     <button
       type="button"
       className="catalog-variant-name"
-      aria-label={`Details zu ${offer.label}`}
-      onClick={() => onDetail(choice)}
+      aria-label={`Details zu ${offerName(offer)}`}
+      onClick={() =>
+        onDetail({
+          ...choice,
+          administration:
+            offer.kind === 'locomotive'
+              ? choice.administration
+              : (choice.administration ?? offer.suppliers[0]),
+        })
+      }
     >
       <Info size={13} aria-hidden="true" />
-      {offer.label}
+      {offerVariant(offer)}
       <WagonGoods models={[offer.model]} />
     </button>
   );
@@ -61,7 +69,7 @@ function Supplier({
     <label>
       Verwaltung{' '}
       <select
-        aria-label={'Verwaltung für ' + offer.label}
+        aria-label={'Verwaltung für ' + offerName(offer)}
         value={value}
         onChange={(event) => change(event.target.value as Railway)}
       >
@@ -97,7 +105,7 @@ function VariantRow(props: ItemProps & { offer: Offer }) {
         type="button"
         className="secondary compact"
         disabled={!!reason}
-        aria-label={`${offer.label} kaufen`}
+        aria-label={`${offerName(offer)} kaufen`}
         onClick={() => command({ type: 'buyVehicle', ...purchase })}
       >
         Kaufen
@@ -147,6 +155,10 @@ function FamilyItem(
       <button type="button" aria-expanded={open} onClick={onToggle}>
         <Chevron size={14} aria-hidden="true" />
         <FamilyTitle family={family} />
+        {family.offers.length === 1 &&
+          family.offers[0].kind !== 'locomotive' && (
+            <span>{offerVariant(family.offers[0])}</span>
+          )}
         <small>{familyPrice(family)}</small>
       </button>
       {open && (
@@ -288,9 +300,67 @@ export function ProcurementCatalog(props: Props) {
         onToggle={(id) => c.setOpen(c.open === id ? null : id)}
         onDetail={c.setDetail}
       />
-      {c.detail && (
-        <OfferDetailDialog {...c.detail} onClose={() => c.setDetail(null)} />
-      )}
+      {c.detail && <PurchaseDetail {...props} catalog={c} choice={c.detail} />}
     </section>
+  );
+}
+
+type DetailProps = Props & {
+  catalog: ReturnType<typeof useCatalogState>;
+  choice: Choice;
+};
+function PurchaseDetail(props: DetailProps) {
+  const { catalog, choice } = props;
+  const { model, administration } = choice;
+  const choices = catalog.families.find((f) =>
+    f.offers.some((o) => o.model === model),
+  )!.offers;
+  const offer = choices.find((o) => o.model === model)!;
+  const close = () => catalog.setDetail(null);
+  const select = (o: Offer) =>
+    catalog.setDetail({
+      model: o.model,
+      administration:
+        administration && o.suppliers.includes(administration)
+          ? administration
+          : o.suppliers[0],
+    });
+  return (
+    <OfferDetailDialog
+      {...choice}
+      choices={choices}
+      onChange={select}
+      onClose={close}
+    >
+      {offer.kind !== 'locomotive' && (
+        <DetailBuy {...props} offer={offer} close={close} />
+      )}
+    </OfferDetailDialog>
+  );
+}
+
+function DetailBuy({
+  state,
+  command,
+  offer,
+  choice,
+  close,
+}: DetailProps & { offer: Offer; close: () => void }) {
+  const { model, administration } = choice;
+  const purchase = choiceFor(offer, administration ?? offer.suppliers[0]);
+  const reason = purchaseReason(state, model, purchase.administration);
+  return (
+    <button
+      type="button"
+      className="secondary compact"
+      disabled={!!reason}
+      title={reason ?? undefined}
+      onClick={() => {
+        command({ type: 'buyVehicle', ...purchase });
+        close();
+      }}
+    >
+      {offerName(offer)} kaufen
+    </button>
   );
 }

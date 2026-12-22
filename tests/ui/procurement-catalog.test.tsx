@@ -53,7 +53,7 @@ describe('Fahrzeugkatalog der Beschaffung', () => {
       'C3 · Abteilwagen III',
     );
     expect(families).toHaveLength(1);
-    expect(families[0].title).toBe('Dreiachsige Abteilwagen');
+    expect(families[0].title).toBe('C3');
     expect(families[0].offers.map((o) => o.label)).toEqual([
       'C3 · Abteilwagen III. Klasse',
     ]);
@@ -71,7 +71,7 @@ describe('Fahrzeugkatalog der Beschaffung', () => {
     );
     search('Omk');
     fireEvent.click(
-      screen.getByRole('button', { name: /^Omk · Offener/, expanded: false }),
+      screen.getByRole('button', { name: /^Omk\s+.*A1/, expanded: false }),
     );
     fireEvent.click(screen.getByRole('button', { name: /^Details zu Omk/ }));
     const wagon = screen.getByRole('dialog', { name: 'Fahrzeugdetails' });
@@ -119,7 +119,7 @@ it('filtert nach Wappen, übernimmt die Verwaltung und löst den Filter', () => 
   expect(screen.getByText('Keine passenden Fahrzeuge gefunden.')).toBeTruthy();
   search('Omk');
   fireEvent.click(
-    screen.getByRole('button', { name: /^Omk · Offener/, expanded: false }),
+    screen.getByRole('button', { name: /^Omk\s+.*A1/, expanded: false }),
   );
   fireEvent.click(screen.getByRole('button', { name: /^Omk .* kaufen$/ }));
   expect(latest.state.purchases[0].administration).toBe('bayern');
@@ -132,23 +132,23 @@ it('unterscheidet den eisernen A6 vom A1 und bestellt ihn bei Sachsen', () => {
   const { latest } = open();
   search('Omk');
   expect(
-    screen.getByRole('button', { name: /^Omk · Offener/, expanded: false }),
+    screen.getByRole('button', { name: /^Omk\s+.*A1/, expanded: false }),
   ).toBeTruthy();
   fireEvent.click(
     screen.getByRole('button', {
-      name: /^Omk\[u\] · Eiserner/,
+      name: /^Omk\[u\]\s+.*A6/,
       expanded: false,
     }),
   );
   fireEvent.change(
     screen.getByRole('combobox', {
-      name: 'Verwaltung für Omk[u] · Eiserner Kohlenwagen',
+      name: 'Verwaltung für Omk[u] · A6',
     }),
     { target: { value: 'sachsen' } },
   );
   fireEvent.click(
     screen.getByRole('button', {
-      name: 'Omk[u] · Eiserner Kohlenwagen kaufen',
+      name: 'Omk[u] · A6 kaufen',
     }),
   );
   expect(latest.state.purchases[0]).toMatchObject({
@@ -171,7 +171,8 @@ it.each([
   );
   fireEvent.click(
     screen.getByRole('button', {
-      name: model + ' kaufen',
+      name:
+        (administration === 'bayern' ? 'Pwg · Blatt 243.1' : model) + ' kaufen',
     }),
   );
   expect(latest.state.purchases).toContainEqual(
@@ -185,14 +186,14 @@ it('bietet beide Verschlagwagen unabhängig von der Verwaltung an', () => {
   const filter = within(screen.getByRole('group', { name: 'Bahnverwaltung' }));
   fireEvent.click(filter.getByRole('button', { name: 'Bayern' }));
   const families = screen.getAllByRole('button', {
-    name: /^V · Verschlagwagen/,
+    name: /^V\s+.*A8/,
     expanded: false,
   });
   expect(families).toHaveLength(2);
   for (const button of families) fireEvent.click(button);
   fireEvent.click(
     screen.getByRole('button', {
-      name: /^Details zu V · Verschlagwagen.*mit Bremserhaus/,
+      name: /^Details zu V · A8.*mit Bremserhaus/,
     }),
   );
   const dialog = screen.getByRole('dialog', { name: 'Fahrzeugdetails' });
@@ -206,11 +207,11 @@ it('bietet die drei Arbeitswagen gemeinsam an und kauft die gewählte Ausführun
   const filter = within(screen.getByRole('group', { name: 'Bahnverwaltung' }));
   fireEvent.click(filter.getByRole('button', { name: 'Baden' }));
   expect(
-    screen.getAllByRole('button', { name: /^X · Arbeitswagen .* kaufen$/ }),
+    screen.getAllByRole('button', { name: /^X · .* kaufen$/ }),
   ).toHaveLength(3);
   fireEvent.click(
     screen.getByRole('button', {
-      name: 'Details zu X · Arbeitswagen mit Handbremsbühne',
+      name: 'Details zu X · Handbremsbühne',
     }),
   );
   const dialog = within(
@@ -224,7 +225,7 @@ it('bietet die drei Arbeitswagen gemeinsam an und kauft die gewählte Ausführun
   );
   fireEvent.click(
     screen.getByRole('button', {
-      name: 'X · Arbeitswagen mit Handbremsbühne kaufen',
+      name: 'X · Handbremsbühne kaufen',
     }),
   );
   expect(latest.state.purchases).toContainEqual(
@@ -301,7 +302,9 @@ it.each(['O', 'Oc'])('bestellt Blatt 310 als %s', (mark) => {
   search('Blatt 310');
   fireEvent.click(
     screen.getByRole('button', {
-      name: new RegExp('^' + mark + ' · .* kaufen$'),
+      name: new RegExp(
+        '^O · Blatt 310 ' + (mark === 'O' ? 'I' : 'II') + ' · .* kaufen$',
+      ),
     }),
   );
   expect(latest.state.purchases[0]).toMatchObject({
@@ -351,14 +354,12 @@ it('bestellt den Rm Bay 01 mit Bremserhaus aus Bayern', () => {
 it('bietet die beiden Ostbahnwagen zusammen mit Blatt 310 unter O an', () => {
   open();
   search('Blatt 313');
-  const list = within(
-    screen.getByRole('list', { name: 'Varianten O · Offene Güterwagen' }),
-  );
+  const list = within(screen.getByRole('list', { name: 'Varianten O' }));
   expect(list.getAllByRole('button', { name: / kaufen$/ })).toHaveLength(2);
   for (const label of ['mit', 'ohne']) {
     expect(
       list.getByRole('button', {
-        name: new RegExp('Blatt 313 I ' + label + ' Bremserhaus kaufen$'),
+        name: new RegExp('Blatt 313 I · ' + label + ' Bremserhaus kaufen$'),
       }),
     ).toBeTruthy();
   }
@@ -374,14 +375,14 @@ it.each([null, 'bayern'] as const)(
     const all = offers();
     const groups = catalogFamilies(all, 'coach', '', railway);
     for (const [prefix, title] of [
-      ['Pw4ü Bay 06', 'Vierachsige Gepäckwagen'],
-      ['GwL Bay 96', 'GwL Bay 96 · Lokalbahn-Gepäckwagen'],
-      ['PwPostL Bay 06', 'Bahnpostwagen'],
+      ['Pw4ü Bay 06', 'baggage-four-axle'],
+      ['GwL Bay 96', 'GwL Bay 96'],
+      ['PwPostL Bay 06', 'mail'],
     ]) {
       const matches = groups.flatMap((g) =>
         g.offers
           .filter((o) => o.model.startsWith(prefix))
-          .map((o) => [g.title, o.suppliers]),
+          .map((o) => [g.id, o.suppliers]),
       );
       expect(matches).toEqual([[title, ['bayern']]]);
       expect(
@@ -390,3 +391,29 @@ it.each([null, 'bayern'] as const)(
     }
   },
 );
+
+it('wechselt im Detail zwischen den Angeboten von Blatt 313 und bestellt die gewählte Variante', () => {
+  const { latest } = open();
+  search('Blatt 313');
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: 'Details zu O · Blatt 313 I · ohne Bremserhaus',
+    }),
+  );
+  const dialog = within(
+    screen.getByRole('dialog', { name: 'Fahrzeugdetails' }),
+  );
+  fireEvent.click(
+    dialog.getByRole('radio', { name: 'Blatt 313 I · mit Bremserhaus' }),
+  );
+  expect(dialog.getByRole('article').textContent).toContain('7 t');
+  fireEvent.click(
+    dialog.getByRole('button', {
+      name: 'O · Blatt 313 I · mit Bremserhaus kaufen',
+    }),
+  );
+  expect(latest.state.purchases[0]).toMatchObject({
+    model: 'O · Bayern Blatt 313 I mit Bremserhaus',
+    administration: 'bayern',
+  });
+});

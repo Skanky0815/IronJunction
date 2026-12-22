@@ -72,9 +72,10 @@ function PurchaseCatalogNote() {
   return (
     <p>
       Unter <b>Kasse → Beschaffung</b> trennen Reiter Loks, Personen- und
-      Gepäckwagen und Güterwagen; die Suche findet Bauart, Kürzel oder Variante
-      über alle Reiter. Ein Klick auf eine Familie zeigt ihre Ausführungen mit
-      Preis, Unterhalt und Kaufknopf. Ein Wappen filtert das Angebot und legt
+      Gepäckwagen und Güterwagen; die Suche findet auch frühere Bezeichnungen,
+      Gattungszeichen und Musterblätter über alle Reiter. Öffne eine Gattung und
+      wähle die Ausführung. In den Details kannst du vor dem Kauf Ladung,
+      Sitzplätze und Kosten vergleichen. Ein Wappen filtert das Angebot und legt
       die Verwaltung für den Kauf fest. Der gewählte Reiter bleibt offen, auch
       wenn die Verwaltung dort keine Bauart anbietet. Unter <b>Alle</b> siehst
       du alle Verwaltungen. Unter dem badischen Wappen findest du die VI c für
@@ -84,15 +85,13 @@ function PurchaseCatalogNote() {
       R 3/3 für den Rangierdienst, die D XI und die PtL 2/2 mit den kurzen
       Lokalbahnwagen BCL Bay 05, CL Bay 06a und CL Bay 06b sowie die S 3/6 für
       Schnellzüge mit AB4ü Bay 01 und 08 und C4ü Bay 11. Den GwL Bay 96 findest
-      du als eigenen Lokalbahn-Gepäckwagen, den Pw4ü Bay 06 unter „Vierachsige
-      Gepäckwagen“ und den PwPostL Bay 06 unter „Bahnpostwagen“. Bei
-      Verbandswagen und den Bahnpostwagen Post, Post4ü und PwPost kannst du die
-      Verwaltung wählen. Der GwL Bay 96 fasst 5 t Expressgut und benötigt zum
-      Bremsen einen Bremser. Für Postaufträge fasst der PwPostL Bay 06 bis zu 2
-      t, der PwPost bis zu 3 t, der Post 5 t und der Post4ü 6 t. Ist der Kauf
-      gesperrt, steht der Grund darunter. Ein Klick auf den Namen zeigt Bild und
-      Daten: Sitzplätze oder Ladegewicht, Waren im Spiel und bei Loks die
-      Zuglast im Spiel.
+      du als eigenen Lokalbahn-Gepäckwagen, den Pw4ü Bay 06 bei den Gepäckwagen
+      und den PwPostL Bay 06 bei den Postwagen. Bei Verbandswagen und den
+      Bahnpostwagen Post, Post4ü und PwPost kannst du die Verwaltung wählen. Der
+      GwL Bay 96 fasst 5 t Expressgut und benötigt zum Bremsen einen Bremser.
+      Für Postaufträge fasst der PwPostL Bay 06 bis zu 2 t, der PwPost bis zu 3
+      t, der Post 5 t und der Post4ü 6 t. Ist der Kauf gesperrt, steht der Grund
+      darunter. Bei Loks zeigen die Details auch die Zuglast im Spiel.
     </p>
   );
 }

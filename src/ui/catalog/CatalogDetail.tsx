@@ -1,7 +1,7 @@
 import { GoodsBadge } from '../common/WagonGoods';
 import { CommodityIcon, loadSymbol } from '../common/CommodityIcon';
 import { railways, type Railway } from '../../shared/railways';
-import { useEffect, useState } from 'react';
+import { catalogSelection, administrationFacts } from './selection';
 import { VehiclePortrait } from '../VehiclePortrait';
 import type { CatalogEntry, Fact } from './catalog-entries';
 import { VariantButtons } from '../common/VariantButtons';
@@ -54,54 +54,51 @@ export function Facts({
   );
 }
 
-function useVariant(entry: CatalogEntry, query: string) {
-  const q = query.trim().toLocaleLowerCase('de');
-  const requested =
-    entry.variants?.findIndex(
-      (v) =>
-        v.id.toLocaleLowerCase('de') === q ||
-        (entry.id === 'x' && v.label.toLocaleLowerCase('de') === q) ||
-        v.portrait.model.toLocaleLowerCase('de') === q,
-    ) ?? -1;
-  const [variant, setVariant] = useState(0);
-  useEffect(() => {
-    if (requested >= 0) setVariant(requested);
-  }, [requested]);
-  return [variant, setVariant] as const;
-}
-
 type Props = {
   compact?: boolean;
   entry: CatalogEntry;
-  query?: string;
+  variantId?: string;
+  onVariant?: (id: string) => void;
   administration?: Railway;
 };
 export function CatalogDetail(props: Props) {
-  const { entry, query = '', administration, compact } = props;
-  const [variant, setVariant] = useVariant(entry, query);
-  const chosen = entry.variants?.[variant];
-  const vehicle = {
-    ...(chosen?.portrait ?? entry.portrait),
-    brakeCab: chosen?.brakeCab,
-    administration,
-  };
+  const { entry, administration, compact, variantId } = props;
+  const { current, brakeCab, title, subtitle } = catalogSelection(
+    entry,
+    '',
+    undefined,
+    variantId,
+  );
+  const vehicle = { ...current.portrait, brakeCab, administration };
+  const loco = vehicle.kind === 'locomotive';
+  const facts = loco
+    ? current.facts
+    : administrationFacts(current.facts, administration);
   return (
-    <article className="catalog-detail" aria-label={entry.title}>
-      <span className="type-pill">{entry.subtitle.toUpperCase()}</span>
+    <article className="catalog-detail" aria-label={title}>
+      <span className="type-pill">
+        {loco ? subtitle.toUpperCase() : subtitle}
+      </span>
       <h3>
-        {entry.title}
-        {administration && ' · ' + railways[administration]}
+        {title}
+        {loco && administration && ' · ' + railways[administration]}
       </h3>
-      <VehiclePortrait vehicle={vehicle} />
-      <p className="catalog-info">{chosen?.info ?? entry.info}</p>
-      {entry.variants && (
-        <VariantButtons
-          labels={entry.variants.map((v) => v.label)}
-          value={variant}
-          onChange={setVariant}
-        />
-      )}
-      <Facts facts={chosen?.facts ?? entry.facts} compact={compact} />
+      <VehiclePortrait vehicle={vehicle} caption={loco} />
+      <p className="catalog-info">{current.info}</p>
+      <Variants {...props} />
+      <Facts facts={facts} compact={compact} />
     </article>
+  );
+}
+
+function Variants({ entry, onVariant, variantId }: Props) {
+  const variants = entry.variants;
+  if (!variants || !onVariant) return null;
+  return (
+    <VariantButtons
+      labels={variants.map((v) => v.label)}
+      value={variants.findIndex((v) => v.id === variantId)}
+      onChange={(i) => onVariant(variants[i].id)}
+    />
   );
 }
