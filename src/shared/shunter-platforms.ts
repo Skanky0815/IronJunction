@@ -1,3 +1,4 @@
+import { VIC } from './vic-geometry';
 import { ITV } from './itv-geometry';
 import { R33 } from './r33-geometry';
 import { DXI } from './dxi-geometry';
@@ -115,6 +116,10 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
     1.49,
     0.915,
   ),
+  [VIC.model]: {
+    front: { ...VIC.step, beam: null },
+    rear: { ...VIC.step, beam: null },
+  },
   [ITV.model]: {
     front: { ...ITV.step, beam: null },
     rear: { ...ITV.step, beam: null },

@@ -1,3 +1,4 @@
+import { VicPortrait } from './VicPortrait';
 import { bay339Number, isBay339 } from '../shared/bay339';
 import { PtlPortrait } from './PtlPortrait';
 import { BeerPortrait } from './BeerPortrait';
@@ -92,6 +93,7 @@ export function VehiclePortrait({
 }
 type Portrait = (vehicle: PortraitVehicle) => ReactNode;
 const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
+  vic: (v) => <VicPortrait number={v.number} />,
   itv: (v) => <PtlPortrait itv number={v.number} />,
   r33: (v) => <PtlPortrait r33 number={v.number} />,
   dxi: (v) => <PtlPortrait dxi number={v.number} />,

@@ -1,3 +1,4 @@
+import { VIC } from '../shared/vic-geometry';
 import { ITV } from '../shared/itv-geometry';
 import { gwl, bayPost, localKey } from '../shared/bay-local-spec';
 import { isBeerWagon } from './beer-wagon-vehicle';
@@ -48,6 +49,7 @@ export const VEHICLE_KINDS = [
     'ptl',
     (v: Kind) => v.kind === 'locomotive' && v.model === 'Bayerische PtL 2/2',
   ],
+  ['vic', (v: Kind) => v.kind === 'locomotive' && v.model === VIC.model],
   [
     't18',
     (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische T 18',

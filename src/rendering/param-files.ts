@@ -50,6 +50,7 @@ import beerParams from './params/beer.params.json' with { type: 'json' };
 import s1Params from './params/s1.params.json' with { type: 'json' };
 import ptlParams from './params/ptl.params.json' with { type: 'json' };
 import t18Params from './params/t18.params.json' with { type: 'json' };
+import vicParams from './params/vic.params.json' with { type: 'json' };
 import s36Params from './params/s36.params.json' with { type: 'json' };
 
 export type ParamFile = { file: string; data: unknown };
@@ -113,6 +114,7 @@ export const PARAM_FILES: Record<string, ParamFile> = {
   dxi: file('dxi', dxiParams),
   ptl: file('ptl', ptlParams),
   t18: file('t18', t18Params),
+  vic: file('vic', vicParams),
   s36: file('s36', s36Params),
 };
 export const familyOf = (assembly: string) => assembly.split(':')[0];

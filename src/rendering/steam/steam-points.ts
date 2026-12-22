@@ -1,3 +1,4 @@
+import { VIC } from '../../shared/vic-geometry';
 import { bogieTrackPose } from '../cc-track-pose';
 import { ITV } from '../../shared/itv-geometry';
 import { R33 } from '../../shared/r33-geometry';
@@ -31,6 +32,14 @@ export type SteamPoints = {
 const at = (x: number, y: number, z: number): Vec3 => ({ x, y, z });
 
 const POINTS: Record<string, SteamPoints> = {
+  [VIC.model]: {
+    part: 'body',
+    shift: 0,
+    chimney: VIC.chimney,
+    cylinder: VIC.cylinder,
+    valve: VIC.valve,
+    radius: VIC.radius,
+  },
   [ITV.model]: {
     part: 'body',
     shift: 0,

@@ -1,16 +1,11 @@
 import { T18 } from '../shared/t18-geometry';
-import { point as p, type Vec3, type Part } from './modular/assembly';
+import { point as p, type Part } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { T11 as c, t11Part } from './t11-spec';
 import { t11Wheel } from './t11-wheel';
-import {
-  t11CrankPin,
-  t11Crosshead,
-  t11ValveLink,
-  T11_MOTION,
-} from './t11-kinematics';
-import { t11CrossheadShoe } from './t11-crosshead';
-
+import { T11_MOTION } from './t11-kinematics';
+import { coupledMotion, line } from './coupled-motion';
+export { line } from './coupled-motion';
 import { wagonCoupling } from './goods-wagon-coupling';
 import { railGuards } from './p8-leading-bogie';
 import { G81 } from './g81-spec';
@@ -30,9 +25,6 @@ export const drive = {
 };
 export function part(id: string, shapes: Part['shapes'], origin = p()): Part {
   return { ...t11Part(id, shapes, origin), id: 't18:' + id, parent: 't18' };
-}
-export function line(a: Vec3[], color: number, r = 0.019) {
-  return a.slice(1).map((v, i) => tube(a[i], v, r, color));
 }
 export function lining(
   x: number,
@@ -87,30 +79,6 @@ function bogie(s: number, phase: number) {
     ]),
     ...sides.flatMap((k) => wheel(x + k * T18.halfWheelbase, phase)),
     guards(s),
-  ];
-}
-function motion(s: number, phase: number) {
-  const pins = drive.axles.map((x) => t11CrankPin(x, s, phase, drive)),
-    head = t11Crosshead(s, phase, drive);
-  const v = t11ValveLink(s, phase, drive),
-    steel = c.gearSteel;
-  return [
-    part('rods:' + s, [
-      ...line(pins, steel, 0.052),
-      ...cranks(pins, s),
-      ...pins.map((q, i) =>
-        tube(
-          p(q.x, s * (i === 1 ? 1.22 : 1.11), q.z),
-          p(q.x, s * (i === 1 ? 1.24 : 1.13), q.z),
-          0.041,
-          c.greenLight,
-        ),
-      ),
-      tube(p(pins[1].x, s * 1.14, pins[1].z), head, 0.066, steel),
-      ...t11CrossheadShoe(head),
-      tube(head, p(4.22, head.y, head.z), 0.05, steel),
-    ]),
-    valve(s, pins[1], head, v),
   ];
 }
 function cylinder(s: number) {
@@ -211,58 +179,9 @@ export function gear(phase: number, bogies?: Bogies) {
       cabSteps(s),
       frontLadder(s),
       cylinder(s),
-      ...motion(s, phase),
+      ...coupledMotion(s, phase, drive, part, 4.22),
     ]),
   ];
-}
-
-function cranks(pins: Vec3[], s: number) {
-  const steel = c.gearSteel;
-  return pins.flatMap((q, i) => [
-    tube(
-      p(drive.axles[i], s * 0.895, 0.825),
-      p(q.x, s * 0.895, q.z),
-      0.075,
-      c.red,
-    ),
-    tube(
-      p(q.x, s * 0.84, q.z),
-      p(q.x, s * (i === 1 ? 1.22 : 1.11), q.z),
-      0.085,
-      steel,
-    ),
-  ]);
-}
-
-function valve(
-  s: number,
-  pin: Vec3,
-  head: Vec3,
-  v: ReturnType<typeof t11ValveLink>,
-) {
-  const y = s * 1.2,
-    steel = c.gearSteel;
-  return part('valve:' + s, [
-    ...line(
-      [
-        p(pin.x, y, pin.z),
-        v.eccentric,
-        v.bottom,
-        v.pivot,
-        v.joint,
-        v.upper,
-        v.lower,
-        v.union,
-        head,
-      ],
-      steel,
-      0.03,
-    ),
-    tube(v.slide, p(4.25, y, v.slide.z), 0.03, steel),
-    ...Object.values(v).map((q) =>
-      tube(p(q.x, y - 0.04, q.z), p(q.x, y + 0.04, q.z), 0.05, steel),
-    ),
-  ]);
 }
 
 function buffers(s: number, k: number, x: number) {

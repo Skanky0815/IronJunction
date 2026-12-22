@@ -18,6 +18,7 @@ import { level as coachCurve } from './personenzug-bogen';
 import { level as pw4Curve } from './pw4-kurve';
 import { postLevel } from './post';
 import { parkedItv } from './itv';
+import { level as vic } from './vic';
 import { level as ptl } from './e2e-ptl';
 import { level as ccShunter } from './e2e-rangierer-abteilwagen';
 import { level as tenderShunter } from './e2e-rangierer-schlepptender';
@@ -76,6 +77,7 @@ const locomotives = (): LevelSection[] => [
   { key: 'g81', build: g81Curve.build },
   { key: 't161', build: t161.build },
   { key: 't18', build: t18.build },
+  { key: 'vic', build: vic.build },
   { key: 's36', build: s36.build },
   { key: 'schlepptender', build: tenderShunter.build },
 ];

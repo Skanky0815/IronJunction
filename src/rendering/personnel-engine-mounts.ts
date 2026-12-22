@@ -1,3 +1,5 @@
+import { VIC } from '../shared/vic-geometry';
+import { vicCrew } from './vic-anchors';
 import { ITV } from '../shared/itv-geometry';
 import { itvAnchors } from './itv-model';
 import { r33Anchors } from './r33-gear';
@@ -106,6 +108,7 @@ function lookingBack(pose: PersonnelPose): PersonnelPose {
   };
 }
 function engineAnchors(model: string) {
+  if (model === VIC.model) return vicCrew;
   if (model === ITV.model) return itvCrew;
   if (model === 'Bayerische R 3/3') return r33;
   if (model === 'Bayerische D XI') return dxi;

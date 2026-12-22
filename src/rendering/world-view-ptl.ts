@@ -1,3 +1,6 @@
+import { VIC } from '../shared/vic-geometry';
+import { placedVic } from './vic-model';
+import { vicSigns } from './vic-signs';
 import { ITV } from '../shared/itv-geometry';
 import { itvTrack } from './itv-track';
 import { placedItv, itvSigns } from './itv-model';
@@ -66,17 +69,18 @@ function dxiRear(s: GameState, v: Vehicle, pose: VehiclePose) {
   );
   return { x, y, yaw: target.angle - pose.angle };
 }
+const radii: Record<string, number> = {
+  [VIC.model]: VIC.radius,
+  [ITV.model]: ITV.radius,
+  'Bayerische R 3/3': R33.radius,
+};
 function serviceMotion(e: Entry, v: Vehicle, s: GameState) {
   const dt = s.paused ? 0 : Math.max(0, s.time - (e.motion.time ?? s.time));
   const m = (e.motion = t11GameMotion(
     e.motion,
     v,
     s,
-    v.model === ITV.model
-      ? ITV.radius
-      : v.model === 'Bayerische R 3/3'
-        ? R33.radius
-        : radius,
+    radii[v.model] ?? radius,
   ));
   const sand =
     s.consists.find((c) => c.vehicleIds.includes(v.id))?.service?.kind ===
@@ -105,21 +109,25 @@ function draw(e: Entry, v: Vehicle, s: GameState, materials: MaterialPalette) {
   if (e.key === key) return false;
   e.key = key;
   publishGearPhase(v.id, m.phase);
-  const parts = bend
-    ? placedItv(e.angle, m.phase, 'model', bend, service)
-    : rear
-      ? placedDxi(e.angle, m.phase, 'model', service, rear)
-      : (v.model === 'Bayerische R 3/3' ? placedR33 : placedPtl)(
-          e.angle,
-          m.phase,
-          'model',
-          service,
-        );
+  const parts =
+    v.model === VIC.model
+      ? placedVic(e.angle, false, m.phase, service)
+      : bend
+        ? placedItv(e.angle, m.phase, 'model', bend, service)
+        : rear
+          ? placedDxi(e.angle, m.phase, 'model', service, rear)
+          : (v.model === 'Bayerische R 3/3' ? placedR33 : placedPtl)(
+              e.angle,
+              m.phase,
+              'model',
+              service,
+            );
   if (!gpuActive() || !poseAssembly(e.layer, parts, materials))
     paintCoachLayer(e.layer, parts, materials, false);
   return true;
 }
 function engineLabel(v: Vehicle) {
+  if (v.model === VIC.model) return 'vehicle:vic';
   if (v.model === ITV.model) return 'vehicle:itv';
   if (v.model === 'Bayerische R 3/3') return 'vehicle:r33';
   return v.model === 'Bayerische D XI' ? 'vehicle:dxi' : 'vehicle:ptl';
@@ -135,7 +143,8 @@ function build(
     }),
     layer = new ModelLayer();
   object.addChild(layer, selection(angle, v.length));
-  if (v.model === ITV.model) itvSigns(object, angle, false, v.number);
+  if (v.model === VIC.model) vicSigns(object, angle, false, v.number);
+  else if (v.model === ITV.model) itvSigns(object, angle, false, v.number);
   else if (v.model === 'Bayerische R 3/3')
     r33Signs(object, angle, false, v.number);
   else ptlSigns(object, angle, false, v.number, v.model === 'Bayerische D XI');

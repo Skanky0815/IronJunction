@@ -1,3 +1,4 @@
+import { VIC, vicServicePoints } from './vic-geometry';
 import { ITV, itvServicePoints } from './itv-geometry';
 import { r33ServicePoints } from './r33-geometry';
 import { dxiServicePoints } from './dxi-geometry';
@@ -24,6 +25,7 @@ export type ServiceAnchor = {
   evidence: 'provisional' | 'verified';
 };
 const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
+  [VIC.model]: vicServicePoints('water'),
   [ITV.model]: itvServicePoints('water'),
   'Bayerische R 3/3': r33ServicePoints('water'),
   'Bayerische D XI': dxiServicePoints('water'),

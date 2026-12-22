@@ -75,6 +75,7 @@ test('edits a part of another wagon as a family override', async ({ page }) => {
 });
 
 for (const [asset, part] of [
+  ['lok:vic', 'vic:tank:1'],
   ['lok:s1', 's1:tender-tank'],
   ['wagen:bierwagen&variante=bremserhaus', 'beer:brake-cab'],
 ]) {

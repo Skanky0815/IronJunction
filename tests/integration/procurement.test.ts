@@ -55,6 +55,26 @@ function deliveredLocomotives(s: GameState, count: number) {
 }
 
 describe('Fahrzeugbeschaffung', () => {
+  it('liefert die badische VI c mit Betriebsnummer und vollen Vorräten', () => {
+    const s = rich(),
+      model = 'Badische VI c';
+    expect(offerFor(model)?.suppliers).toEqual(['baden']);
+    const order = buy(s, model);
+    applyCommand(s, { type: 'requestFreight' });
+    expect(s.vehicles[order.id]).toMatchObject({
+      model,
+      number: 'VI c · ' + (7100 + order.serial),
+      administration: 'baden',
+      length: 12.7,
+      weight: 76.2,
+      power: 580,
+      water: 10000,
+      fuel: 4000,
+      sand: 200,
+      maxSpeed: 90,
+    });
+    expect(validateSave(s)).toEqual(s);
+  });
   it('liefert die I TV mit eigener Nummer und sächsischen Vorräten', () => {
     const s = rich(),
       model = 'Sächsische I TV';

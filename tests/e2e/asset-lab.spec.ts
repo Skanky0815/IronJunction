@@ -374,3 +374,27 @@ test('vehicle catalogue entries use shared models without requesting legacy imag
   await expect(html).toHaveAttribute('data-vehicles', /vehicle:open:model/);
   expect(legacy).toEqual([]);
 });
+
+test('VI c shows both projections and runs its gear in both directions', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('/asset-lab.html?setup=vic#viewport');
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-lab-ready', 'true');
+  await expect(html).toHaveAttribute('data-vehicles', /vehicle:vic:model/);
+  await expect(html).toHaveAttribute('data-vehicles', /vehicle:vic:side/);
+  for (const [id, state] of [
+    ['A01', 'rolling'],
+    ['B02', 'reverseRolling'],
+  ]) {
+    await page.locator('#placed-assets').selectOption(id);
+    await page.locator('#preview-state').selectOption(state);
+    await page.locator('#play').click();
+    await expect(page.locator('#elapsed')).not.toHaveText('0,0 s');
+    await page.locator('#stop').click();
+    await expect(page.locator('#elapsed')).toHaveText('0,0 s');
+  }
+  expect(errors).toEqual([]);
+});

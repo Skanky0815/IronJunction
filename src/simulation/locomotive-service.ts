@@ -69,6 +69,13 @@ export const serviceClasses: Partial<
   Record<Railway, Record<string, ServiceClass>>
 > = {
   preussen: prussianServices,
+  baden: {
+    'VI c': {
+      categories: ['P', 'Ng', 'Üb', 'Lz'],
+      tractiveEffort: 110,
+      info: 'Die VI c zieht Personenzüge mit bis zu 90 km/h und übernimmt auch Nahgüterzüge und Übergaben. Am Endbahnhof kann sie ohne Drehen zurückfahren.',
+    },
+  },
   sachsen: {
     'I TV': {
       categories: ['P', 'Ng', 'Üb', 'Lz'],

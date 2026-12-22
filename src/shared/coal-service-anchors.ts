@@ -1,3 +1,4 @@
+import { VIC, vicServicePoints } from './vic-geometry';
 import { ITV, itvServicePoints } from './itv-geometry';
 import { r33ServicePoints } from './r33-geometry';
 import { dxiServicePoints } from './dxi-geometry';
@@ -19,6 +20,7 @@ import type { VehiclePartId } from './vehicle-parts';
 type Pose = { x: number; y: number; angle: number };
 const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische T 3': t3ServicePoints('coal'),
+  [VIC.model]: vicServicePoints('coal'),
   [ITV.model]: itvServicePoints('coal'),
   'Bayerische R 3/3': r33ServicePoints('coal'),
   'Bayerische D XI': dxiServicePoints('coal'),

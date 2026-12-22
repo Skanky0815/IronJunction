@@ -1,3 +1,4 @@
+import { vic, placedVic } from './vic-model';
 import { BAY243 as B } from '../shared/bay243';
 import { placedBay243 } from './bay243';
 import { ITV } from '../shared/itv-geometry';
@@ -137,6 +138,11 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
         length: v.length,
         chimney: ptlAnchors(0).chimney,
       }),
+  },
+  vic: {
+    contains: (_v, pose, p, padding) => containsT161(pose, p, padding, vic),
+    parts: () => placedVic(),
+    anchors: MODULAR_ANCHORS,
   },
   t18: {
     contains: (_v, pose, p, padding) => containsT161(pose, p, padding, T18),

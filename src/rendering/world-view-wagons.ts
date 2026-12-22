@@ -140,6 +140,7 @@ export const PLAIN_SCENES = {
   r33: createWorldPtl,
   dxi: createWorldPtl,
   ptl: createWorldPtl,
+  vic: createWorldPtl,
   t18: createWorldT18,
   t161: createWorldT161,
   t11: createWorldT11,

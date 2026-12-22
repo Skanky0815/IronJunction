@@ -127,6 +127,7 @@ const modularEngines = [
   'dxi',
   'ptl',
   't18',
+  'vic',
   't161',
   'g81',
   'p8',

@@ -90,6 +90,7 @@ export type Definition = {
       | 'dxi'
       | 'ptl'
       | 't18'
+      | 'vic'
       | 't161'
       | 'g3'
       | 's1'
@@ -153,6 +154,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...ptlCatalogue(true),
   ...ptlCatalogue(),
   ...t18Catalogue(),
+  ...t18Catalogue(true),
   ...t161Catalogue(),
   ...g3Catalogue(),
   ...g10lCatalogue(true),

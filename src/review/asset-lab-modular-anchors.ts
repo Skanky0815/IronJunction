@@ -62,6 +62,7 @@ const STATEFUL: Record<
   dxi: drawPtlAnchors,
   ptl: drawPtlAnchors,
   t18: drawT18Anchors,
+  vic: drawT18Anchors,
   t161: drawT161Anchors,
   gml: drawGmlAnchors,
   iic13: drawIic13Anchors,

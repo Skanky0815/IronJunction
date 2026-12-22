@@ -60,23 +60,31 @@ export function hatches(m: T18Service) {
     ...sides.flatMap((s) => [waterLid(s, m.water), coalLid(s, m.coal)]),
   ];
 }
-export function servicePose(parts: PlacedPart[], m: T18Service) {
+export function servicePose(
+  parts: PlacedPart[],
+  m: T18Service & { remaining?: number | undefined },
+  family = 't18',
+  depth = 0.127,
+) {
   if (!m.door && !m.cleaning) return parts;
-  const door = parts.find((q) => q.id === 't18:smokebox-door');
+  const door = parts.find((q) => q.id === family + ':smokebox-door');
   if (!door) return parts;
   const opened = m.cleaning
-    ? workshopParts(door, workshopMotion(m.cleaning, 11 - m.cleaning))
+    ? workshopParts(
+        door,
+        workshopMotion(m.cleaning, m.remaining ?? 11 - m.cleaning),
+      )
     : [swivelDoor(door, m.door)];
   return parts.flatMap((q) => {
     if (q === door) return opened;
-    if (q.id !== 't18:lamp:1:0') return [q];
+    if (q.id !== family + ':lamp:1:0') return [q];
     const { angle, position } = opened[0];
-    const offset = p(q.origin.x - doorOffset, 0, q.origin.z);
+    const offset = p(q.origin.x - door.origin.x, 0, q.origin.z - door.origin.z);
     const lamp = transform(offset, position, angle);
     const root = parts[0];
     const local = transform(lamp, p(), -root.angle);
     root.anchors!['lamp:1:0'] = local;
-    root.anchors!['light:1:0'] = transform(p(0.127), local, angle - root.angle);
+    root.anchors!['light:1:0'] = transform(p(depth), local, angle - root.angle);
     return [{ ...q, angle, position: lamp }];
   });
 }

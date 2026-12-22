@@ -121,6 +121,7 @@ const MODEL_TYPES = [
   'dxi',
   'ptl',
   't18',
+  'vic',
   't161',
   't11',
   't3',

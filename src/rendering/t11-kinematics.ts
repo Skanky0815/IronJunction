@@ -14,7 +14,9 @@ export const T11_MOTION = {
   eccentricLength: 1.2,
   combinationLength: 1.3,
 };
-export type HeusingerProfile = typeof T11_MOTION;
+export type HeusingerProfile = typeof T11_MOTION & {
+  returnCrankAdvance?: number;
+};
 export const t11Phase = (side: number, rotation = 0) =>
   0.6 + (side < 0 ? Math.PI / 2 : 0) + rotation;
 export function t11CrankPin(
@@ -70,7 +72,8 @@ function valveOscillator(
   rotation: number,
   spec: HeusingerProfile,
 ) {
-  const a = t11Phase(side, rotation) + Math.PI / 2,
+  const advance = spec.returnCrankAdvance ?? Math.PI / 2;
+  const a = t11Phase(side, rotation) + advance,
     y = side * 1.2;
   const eccentric = point(
     spec.axles[1] + 0.18 * Math.cos(a),

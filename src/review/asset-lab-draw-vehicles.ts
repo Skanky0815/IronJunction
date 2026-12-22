@@ -60,6 +60,7 @@ const DRAW: Record<
   dxi: drawLabPtl,
   ptl: drawLabPtl,
   t18: drawLabT18,
+  vic: drawLabT18,
   t161: drawLabT161,
   g3: drawLabG3,
   s1: drawLabG10l,

@@ -1,3 +1,4 @@
+import { VIC } from '../shared/vic-geometry';
 import { ITV } from '../shared/itv-geometry';
 import { DXI } from '../shared/dxi-geometry';
 import { PTL } from '../shared/ptl-geometry';
@@ -134,6 +135,27 @@ const bavarianPacific: LocomotiveRow = {
   assumed: ['Dienstmasse', 'Anfahrzugkraft', 'Vorräte'],
   source: 'https://de.wikipedia.org/wiki/Bayerische_S_3/6',
 };
+const vic: LocomotiveRow = {
+  key: 'vic',
+  short: 'VI c',
+  serial: VIC.serial,
+  tender: false,
+  axles: "1'C1' h2t",
+  since: 1914,
+  afterPeriod: false,
+  length: VIC.length,
+  weight: 76.2,
+  power: 580,
+  maxSpeed: 90,
+  tractiveEffort: null,
+  coal: 4,
+  water: 10,
+  built: 135,
+  use: 'Personenzüge und Nahgüterzüge',
+  info: 'Badische Heißdampftenderlok der ersten Lieferung von 1914.',
+  assumed: [],
+  source: 'https://de.wikipedia.org/wiki/Badische_VI_c',
+};
 const itv: LocomotiveRow = {
   key: 'itv',
   short: 'I TV',
@@ -226,6 +248,7 @@ export const locomotiveClasses: LocomotiveClass[] = [
   fromRow(r33, 'bayern'),
   fromRow(dxi, 'bayern'),
   fromRow(itv, 'sachsen'),
+  fromRow(vic, 'baden'),
 ];
 
 export function locomotiveClass(model: string) {

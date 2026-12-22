@@ -1,3 +1,5 @@
+import { VIC } from '../shared/vic-geometry';
+import { vicAnchors } from './vic-anchors';
 import { ITV } from '../shared/itv-geometry';
 import { itvTrack } from './itv-track';
 import { itvAnchors } from './itv-model';
@@ -26,6 +28,7 @@ import { t3Lamps } from './t3-game-lamps';
 import { isT3Vehicle } from './t3-vehicle';
 import { RAIL_LEVEL } from './track-style';
 const tankLights: Record<string, ReturnType<typeof r33Anchors>> = {
+  [VIC.model]: vicAnchors(),
   'Bayerische R 3/3': r33Anchors(),
   'Bayerische D XI': dxiAnchors(),
   'Bayerische PtL 2/2': ptlAnchors(0),
@@ -33,7 +36,7 @@ const tankLights: Record<string, ReturnType<typeof r33Anchors>> = {
 type Pose = ReturnType<typeof renderVehiclePoses>[number];
 const FALLBACK_HEIGHT = 1.3;
 
-function bavarianTankLamps(
+function tankLamps(
   sink: LampSink,
   v: Vehicle,
   mode: string,
@@ -77,7 +80,7 @@ function modularLamps(
   tail: boolean,
 ) {
   if (v.model === ITV.model) itvLamps(sink, v, mode, pose, s, tail);
-  else if (tankLights[v.model]) bavarianTankLamps(sink, v, mode, pose, tail);
+  else if (tankLights[v.model]) tankLamps(sink, v, mode, pose, tail);
   else if (isS9Vehicle(v) || v.model === 'Bayerische S 3/6')
     s9Lamps(sink, v, mode, s, tail);
   else if (isG3Vehicle(v) || v.model === 'Preußische S 1')

@@ -1,3 +1,7 @@
+import { VIC } from '../shared/vic-geometry';
+import { placedVic } from '../rendering/vic-model';
+import { vicSigns } from '../rendering/vic-signs';
+import { drive as vicDrive } from '../rendering/vic-gear';
 import { gpuScope } from '../rendering/gpu/gpu-routing';
 
 import { placedT18, number, t18Plates } from '../rendering/t18-model';
@@ -18,23 +22,38 @@ import type { LabView } from './asset-lab-drawing';
 import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset, LabState } from './asset-lab-state';
 
-export const t18Setup = () =>
+const vicSetup = () =>
   typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 't18';
+  new URLSearchParams(location.search).get('setup') === 'vic';
+function vicSerial() {
+  const value =
+    typeof location === 'undefined'
+      ? null
+      : new URLSearchParams(location.search).get('nummer');
+  return value && /^\d{1,5}$/.test(value) ? value : VIC.serial;
+}
+const isVic = (a: LabAsset) => a.kind.startsWith('vic:');
+const engine = (a: LabAsset) => (isVic(a) ? placedVic : placedT18);
+export const t18Setup = () =>
+  vicSetup() ||
+  (typeof location !== 'undefined' &&
+    new URLSearchParams(location.search).get('setup') === 't18');
 export const t18HatchSetup = () =>
   t18Setup() && new URLSearchParams(location.search).has('klappen');
 export const t18CabSetup = () =>
   t18Setup() && new URLSearchParams(location.search).has('stand');
 export function t18Zoom() {
   const v = document.querySelector('#viewport')!;
+  if (vicSetup() && !t18CabSetup() && !t18HatchSetup())
+    return Math.min((v.clientWidth - 30) / 30, (v.clientHeight - 20) / 18);
   if (t18CabSetup())
     return Math.min(v.clientWidth / 6, v.clientHeight / 6, 110);
   if (t18HatchSetup())
     return Math.min((v.clientWidth - 40) / 17, (v.clientHeight - 60) / 12);
   return Math.min((v.clientWidth - 24) / 34, (v.clientHeight - 30) / 19);
 }
-export function t18Catalogue(): Record<string, Definition> {
-  const variants = {
+export function t18Catalogue(baden = false): Record<string, Definition> {
+  const variants: Record<string, string> = {
     model: 'Schrägansicht',
     cab: 'Führerstand',
     side: 'Seitenansicht',
@@ -42,25 +61,38 @@ export function t18Catalogue(): Record<string, Definition> {
     front: 'Front',
     rear: 'Heck',
   };
+
   return Object.fromEntries(
     Object.entries(variants).map(([variant, label]) => [
-      't18:' + variant,
+      (baden ? 'vic:' : 't18:') + variant,
       {
-        label: 'T 18 · 8404 · ' + label,
-        prefix: 'T18-',
+        label:
+          (baden ? 'VI c · ' + vicSerial() + ' · ' : 'T 18 · 8404 · ') + label,
+        prefix: baden ? 'VIc-' : 'T18-',
         category: 'vehicle',
-        object: { type: 't18', variant },
+        object: { type: baden ? 'vic' : 't18', variant },
         vehicle: () => ({
           ...sampleFleet()['lok-01'],
-          model: 'Preußische T 18',
-          number,
-          length: 14.8,
+          model: baden ? VIC.model : 'Preußische T 18',
+          number: baden ? vicSerial() : number,
+          length: baden ? VIC.length : 14.8,
         }),
       },
     ]),
   );
 }
 export function t18Defaults(): LabAsset[] {
+  if (vicSetup() && t18CabSetup())
+    return [{ id: 'F01', kind: 'vic:cab', x: 3.38, y: 2.48, angle: 0.37 }];
+  if (vicSetup() && t18HatchSetup())
+    return [{ id: 'K01', kind: 'vic:model', x: 0, y: 1, angle: 0.36 }];
+  if (vicSetup())
+    return [
+      { id: 'A01', kind: 'vic:model', x: -7.35, y: -3.3, angle: 0.36 },
+      { id: 'A02', kind: 'vic:model', x: 7.35, y: -3.3, angle: Math.PI + 0.36 },
+      { id: 'B01', kind: 'vic:side', x: -7.35, y: 6.5, angle: 0 },
+      { id: 'B02', kind: 'vic:side', x: 7.35, y: 6.5, angle: Math.PI },
+    ];
   if (t18CabSetup())
     return [{ id: 'F01', kind: 't18:cab', x: 3.74, y: 2.48, angle: 0.37 }];
   if (t18HatchSetup())
@@ -74,6 +106,13 @@ export function t18Defaults(): LabAsset[] {
 }
 export function describeT18() {
   if (!t18Setup()) return;
+  if (vicSetup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Badische VI c · ' + vicSerial() + ' · 1′C1′ h2t · 12,70 m';
+    document.querySelector('footer')!.textContent =
+      'Vorbild Nr. 900 · Maschinenbau-Gesellschaft Karlsruhe · 1914';
+    return;
+  }
   document.querySelector('.toolbar > span')!.textContent =
     'Preußische T 18 · 8404 · 2′C2′ h2t · 14,80 m';
   document.querySelector('footer')!.textContent = t18CabSetup()
@@ -82,7 +121,7 @@ export function describeT18() {
       ? 'K01 · T 18 · Fahrwerk, Klappen und Rauchkammer'
       : 'A01 und A02 · Front und Heck in Schrägansicht · B01 und B02 · Beide Seiten der T 18';
 }
-export function t18Preview(variant: string): PreviewSpec {
+export function t18Preview(variant: string, name = 'T 18'): PreviewSpec {
   const states: PreviewSpec['states'] =
     variant === 'chassis'
       ? []
@@ -94,7 +133,9 @@ export function t18Preview(variant: string): PreviewSpec {
   return {
     kind: 'vehicle',
     title:
-      variant === 'chassis' ? 'T 18 · Fahrwerk' : 'T 18 · Fahrwerk und Klappen',
+      variant === 'chassis'
+        ? name + ' · Fahrwerk'
+        : name + ' · Fahrwerk und Klappen',
     duration: 11,
     states: [
       { value: 'halt', label: 'Stillstand' },
@@ -106,13 +147,13 @@ export function t18Preview(variant: string): PreviewSpec {
 }
 function pose(a: LabAsset) {
   return labT11View(
-    a.kind === 't18:rear' && !a.angle ? { ...a, angle: -Math.PI / 2 } : a,
+    a.kind.endsWith(':rear') && !a.angle ? { ...a, angle: -Math.PI / 2 } : a,
   );
 }
 export function drawT18Anchors(view: LabView, a: LabAsset, state: LabState) {
   const { angle, side } = pose(a);
   if (state.selected && a.id !== state.selected) return;
-  const parts = placedT18(
+  const parts = engine(a)(
     angle,
     a.kind.endsWith(':chassis'),
     phaseOf(a, state),
@@ -122,8 +163,8 @@ export function drawT18Anchors(view: LabView, a: LabAsset, state: LabState) {
 }
 const phases = new WeakMap<Container, string>();
 const moving = (id: string) =>
-  !id.startsWith('t18:') ||
-  /:(spokes|counterweight)$|^t18:(rods:|valve:|hatch:|lamp:1:0|smokebox-door)/.test(
+  !/^(vic|t18):/.test(id) ||
+  /:(spokes|counterweight)$|^(vic|t18):(rods:|valve:|hatch:|lamp:1:0|smokebox-door)/.test(
     id,
   );
 function phaseOf(a: LabAsset, state: LabState) {
@@ -133,7 +174,7 @@ function phaseOf(a: LabAsset, state: LabState) {
       (value === 'rolling' ? -1 : value === 'reverseRolling' ? 1 : 0) *
       6) /
     3.6 /
-    drive.radius
+    (isVic(a) ? vicDrive : drive).radius
   );
 }
 function mount(view: LabView, a: LabAsset, obj: Container) {
@@ -172,12 +213,9 @@ function paint(
 ) {
   const { side, angle } = pose(a),
     chassis = a.kind.endsWith(':chassis');
-  const palette = workshopMaterials({
-    ...view.coalMaterials,
-    ...view.platformMaterials,
-  });
-  const parts = placedT18(angle, chassis, phase, service).filter(
-    (q) => a.kind !== 't18:cab' || q.id !== 't18:roof',
+  const palette = materials(view);
+  const parts = engine(a)(angle, chassis, phase, service).filter(
+    (q) => !a.kind.endsWith(':cab') || !q.id.endsWith(':roof'),
   );
   const fixed = parts.filter((q) => !moving(q.id));
   if (!cached && !side) obj.addChild(coachLayer(fixed, palette, false));
@@ -189,7 +227,8 @@ function paint(
   );
   layer.label = 'motion';
   obj.addChildAt(layer, side ? 1 : 2);
-  if (!cached && !chassis)
+  if (!cached && !chassis && isVic(a)) vicSigns(obj, angle, side, vicSerial());
+  else if (!cached && !chassis)
     addLocoPlates(obj, t18Plates, number, { angle, side });
 }
 function serviceOf(a: LabAsset, state: LabState) {
@@ -198,7 +237,20 @@ function serviceOf(a: LabAsset, state: LabState) {
 }
 
 export function t18Key() {
+  if (vicSetup())
+    return (
+      'ironjunction.assetLab.vic.' +
+      (t18CabSetup() ? 'stand.' : t18HatchSetup() ? 'klappen.' : '') +
+      'v1'
+    );
   if (t18CabSetup()) return 'ironjunction.assetLab.t18.stand.v1';
   if (t18HatchSetup()) return 'ironjunction.assetLab.t18.klappen.v1';
   return t18Setup() ? 'ironjunction.assetLab.t18.v1' : null;
+}
+
+function materials(view: LabView) {
+  return workshopMaterials({
+    ...view.coalMaterials,
+    ...view.platformMaterials,
+  });
 }

@@ -213,6 +213,7 @@ function locomotivePreviewSpec(
   if (object?.type === 'dxi') return ptlPreview(object.variant, true);
   if (object?.type === 'ptl') return ptlPreview(object.variant);
   if (object?.type === 't18') return t18Preview(object.variant);
+  if (object?.type === 'vic') return t18Preview(object.variant, 'VI c');
   if (object?.type === 't161') return t161PreviewSpec(object.variant);
   if (object?.type === 'g3') return g3PreviewSpec();
   if (object?.type === 's1') return s1PreviewSpec(object.variant);

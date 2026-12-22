@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
-import { applyCommand, tick } from '../../src/simulation/engine';
+import { applyCommand, FIXED_DT, tick } from '../../src/simulation/engine';
 import { validateSave } from '../../src/persistence/save';
 import { waterCraneGoal } from '../../src/simulation/water-crane-goal';
 import { coalCraneGoal } from '../../src/simulation/coal-crane-goal';
@@ -118,14 +118,15 @@ it('refuses another coal cycle when the locomotive is full', () => {
   expect(s.events.at(-1)?.message).toContain('bereits voll');
 });
 
-for (const model of ['Bayerische R 3/3', 'Sächsische I TV'])
+for (const model of ['Bayerische R 3/3', 'Sächsische I TV', 'Badische VI c'])
   it.each(['water', 'coal'] as const)(
     'fills ' + model + ' at its %s crane',
     (kind) => {
       const { s, c, command } = setup(kind, true, model);
       applyCommand(s, command);
       expect(c.service?.kind).toBe(kind);
-      for (let i = 0; i < 5000 && c.service; i++) tick(s);
+      const ticks = Math.ceil(c.service!.remaining / FIXED_DT) + 1;
+      for (let i = 0; i < ticks && c.service; i++) tick(s);
       expect(c.service).toBeUndefined();
       const key = kind === 'water' ? 'water' : 'fuel';
       expect(s.vehicles['lok-01'][key]).toBeCloseTo(

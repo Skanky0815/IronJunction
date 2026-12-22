@@ -1,3 +1,4 @@
+import { VIC, vicServicePoints } from './vic-geometry';
 import { ITV, itvServicePoints } from './itv-geometry';
 import { r33ServicePoints } from './r33-geometry';
 import { dxiServicePoints } from './dxi-geometry';
@@ -29,6 +30,7 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
       x: T3_SAND_INLET.x + T3_GEOMETRY.center,
     }),
   ],
+  [VIC.model]: vicServicePoints('sand'),
   [ITV.model]: itvServicePoints('sand'),
   'Bayerische R 3/3': r33ServicePoints('sand'),
   'Bayerische D XI': dxiServicePoints('sand'),

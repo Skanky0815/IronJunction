@@ -21,6 +21,7 @@ const faces: Record<string, Vec3> = {
   dxi: point(3.86, 0.525, 2.09),
   ptl: ptlFace,
   t3: point(2.98, 0.58, T3.boilerZ),
+  vic: point(5.196, Math.abs(T161.doorHinge.y), T161.boilerZ),
   t18: point(5.196, Math.abs(T161.doorHinge.y), T161.boilerZ),
   t161: point(5.19, Math.abs(T161.doorHinge.y), T161.boilerZ),
   t11: point(4.5, 0.66, T11.boilerZ),
