@@ -5,6 +5,7 @@ import { goodsSetup } from './asset-lab-goods';
 import { townSetup } from './asset-lab-town';
 import { gmlSetup } from './asset-lab-gml';
 import { ssmlSetup } from './asset-lab-ssml';
+import { bay339Setup } from './asset-lab-hrmz';
 import { flatWagonsSetup } from './asset-lab-flat-wagons';
 import { p8Setup } from './asset-lab-p8';
 import { s9Setup } from './asset-lab-s9';
@@ -59,6 +60,7 @@ function suppressTrack() {
     gmlSetup() ||
     ssmlSetup() ||
     flatWagonsSetup() ||
+    bay339Setup() ||
     expressSetup() ||
     ccSetup() ||
     personnelSetup() ||

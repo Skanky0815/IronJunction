@@ -9,6 +9,8 @@ import { wagonClasses } from '../../src/simulation/wagon-classes';
 import { validateSave } from '../../src/persistence/save';
 import { isHrmzVehicle } from '../../src/rendering/hrmz-vehicle';
 it.each([
+  ['bay339', 17.648, 12.8, 7000, false],
+  ['bay339cab', 18.048, 13.85, 7600, true],
   ['hh', 18.6, 19, 10500, false],
   ['hhcab', 19.33, 19.5, 10700, true],
 ] as const)(
@@ -25,10 +27,16 @@ it.each([
       model,
       length,
       weight,
-      capacity: 30,
+      capacity: key.startsWith('bay') ? 20 : 30,
       brakeCab,
       purchaseCost: price,
     });
+    if (key.startsWith('bay')) {
+      expect(v.administration).toBe('bayern');
+      expect(v.number).toBe(
+        brakeCab ? 'Re 72 051 / Re 72 101' : 'Re 72 001 / Re 72 101',
+      );
+    }
     expect(isHrmzVehicle(v)).toBe(true);
     const c = s.consists.find((c) => c.vehicleIds.includes(v.id))!;
     expect(c.vehicleIds.filter((id) => id === v.id)).toHaveLength(1);

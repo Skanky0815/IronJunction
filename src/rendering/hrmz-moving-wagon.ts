@@ -1,3 +1,4 @@
+import { placedBay339, bay339Plates } from './bay339';
 import { type Railway } from '../shared/railways';
 import { goodsPlates, ownedPlate } from './goods-wagon-plates';
 import { wagonLegends } from './goods-wagon-lettering';
@@ -19,12 +20,15 @@ export function hrmzMovingWagon(
   palette: MaterialPalette,
   side: boolean,
   mark: Railway = 'preussen',
+  bayNumber?: string,
 ) {
   const object = new Container(),
-    parts = placedHrmz(0, 0, stowed, cab),
+    parts = bayNumber
+      ? placedBay339(stowed, 0, 0, cab)
+      : placedHrmz(0, 0, stowed, cab),
     gpu = gpuActive() && !side;
   const bodyParts = parts.filter(bodyPart);
-  const bolsterParts = parts.filter((p) => p.id === 'hrmz:bolster');
+  const bolsterParts = parts.filter((p) => p.id.endsWith(':bolster'));
   const body = coachLayer(bodyParts, palette, side),
     bolster = coachLayer(bolsterParts, palette, side);
   const layer = (part: PlacedPart) => coachLayer([part], palette, side);
@@ -32,12 +36,15 @@ export function hrmzMovingWagon(
     .filter(spokes)
     .map((part) => ({ part, layer: layer(part) }));
   object.addChild(body, bolster, ...wheels.map((w) => w.layer));
-  wagonLegends(object, 0, side, ownedPlate(goodsPlates.hrmz, mark)).mount();
+  const plates = bayNumber
+    ? bay339Plates(bayNumber, cab)
+    : ownedPlate(goodsPlates.hrmz, mark);
+  wagonLegends(object, 0, side, plates).mount();
   const fixed = { object, body, bodyParts, palette, side, gpu };
   return movingHandle({ ...fixed, bolster, bolsterParts, wheels });
 }
 function bodyPart(p: PlacedPart) {
-  return p.id !== 'hrmz:bolster' && !spokes(p);
+  return !p.id.endsWith(':bolster') && !spokes(p);
 }
 type MovingLayers = {
   object: Container;
@@ -79,7 +86,7 @@ function moveWagon(
       gpuModelOf(w.layer)?.roll(phase, w.part.position.x, 0.5);
   } else paintMoving(layers, pose.angle, relative, phase);
 }
-const spokes = (p: { id: string }) => p.id.startsWith('hrmz:wheel-spokes:');
+const spokes = (p: { id: string }) => p.id.includes(':wheel-spokes:');
 function orient(parts: PlacedPart[], angle: number, phase = 0) {
   return parts.map((p) => ({
     ...p,

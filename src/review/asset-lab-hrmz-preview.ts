@@ -1,3 +1,5 @@
+import { CURVE_RADIUS } from '../test-levels/kit';
+import { BAY339_LENGTH } from '../shared/bay339';
 import { definition } from './asset-lab-catalogue';
 import { objectPreview, type PreviewSpec } from './asset-lab-preview-model';
 import type { LabAsset, LabState } from './asset-lab-state';
@@ -8,7 +10,9 @@ export function hrmzPreviewSpec(kind: string): PreviewSpec {
     kind: 'vehicle',
     title: pair
       ? 'Langholzpaar · Räder und Schemel im Bogen'
-      : 'Hrmz · Räder und Drehschemel',
+      : kind.startsWith('bay339:')
+        ? 'Hrz · Blatt 339 · Räder und Drehschemel'
+        : 'Hrmz · Räder und Drehschemel',
     duration: 8,
     states: [
       { value: 'rolling', label: 'Räder vorwärts' },
@@ -32,7 +36,9 @@ export function hrmzPreviewMotion(a: LabAsset, state: LabState): HrmzMotion {
   const elapsed = p.elapsed ?? 0,
     t = Math.min(1, elapsed / 4),
     ease = t * t * (3 - 2 * t);
-  const bend = mode.startsWith('pair-curve') ? Math.PI / 12 : 0;
+  const limit = mode.includes(':bay339')
+    ? Math.atan(BAY339_LENGTH / (2 * CURVE_RADIUS))
+    : Math.PI / 12;
   return {
     wheelAngle: wheelPhase(p.value, elapsed),
     bolster:
@@ -46,11 +52,12 @@ export function hrmzPreviewMotion(a: LabAsset, state: LabState): HrmzMotion {
               ? Math.PI / 6
               : 0,
     bend:
-      p.value === 'routeA'
-        ? (ease * Math.PI) / 12
+      limit *
+      (p.value === 'routeA'
+        ? ease
         : p.value === 'routeB'
-          ? ((1 - ease) * Math.PI) / 12
-          : bend,
+          ? 1 - ease
+          : Number(mode.startsWith('pair-curve'))),
   };
 }
 

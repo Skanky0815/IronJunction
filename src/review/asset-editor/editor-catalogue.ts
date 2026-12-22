@@ -1,3 +1,4 @@
+import { bay339Editor } from './editor-bay339';
 import { bay349Editor } from './editor-bay349';
 import { bayBrakeCabEditor } from './editor-bay356';
 import { bay358Editor } from './editor-bay358';
@@ -35,6 +36,8 @@ function readOnly(
 
 function wagonAsset(c: WagonClass): EditorAsset {
   if (c.key === 'bay351' || c.key === 'bay356') return bayBrakeCabEditor(c.key);
+  if (c.key === 'bay339' || c.key === 'bay339cab')
+    return bay339Editor(c.cab === 'always');
   if (c.key === 'bay349') return bay349Editor();
   if (c.key === 'bay358') return bay358Editor();
   if (c.key === 'bay309' || c.key === 'bay309cab')

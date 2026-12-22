@@ -14,6 +14,7 @@ import flatParams from './params/flat.params.json' with { type: 'json' };
 import ssmlParams from './params/ssml.params.json' with { type: 'json' };
 import shortParams from './params/short.params.json' with { type: 'json' };
 import nmParams from './params/nm.params.json' with { type: 'json' };
+import bay339Params from './params/bay339.params.json' with { type: 'json' };
 import hrmzParams from './params/hrmz.params.json' with { type: 'json' };
 import kesselParams from './params/kessel.params.json' with { type: 'json' };
 import pwParams from './params/pw.params.json' with { type: 'json' };
@@ -66,6 +67,7 @@ export const PARAM_FILES: Record<string, ParamFile> = {
   ssml: file('ssml', ssmlParams),
   short: file('short', shortParams),
   nm: file('nm', nmParams),
+  bay339: file('bay339', bay339Params),
   hrmz: file('hrmz', hrmzParams),
   kessel: file('kessel', kesselParams),
   pw: file('pw', pwParams),

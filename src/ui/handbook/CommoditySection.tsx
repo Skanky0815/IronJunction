@@ -72,8 +72,8 @@ export function CommoditySection() {
         Im Fahrzeugverband zeigt das Symbol die aktuelle Ladung. „Geeignet für“
         zeigt die möglichen Waren der Bauart. Fahre mit dem Zeiger über ein
         Symbol, um den Warennamen zu lesen. Die geladene Menge steht unter
-        „Ladung“. Die Menge in Klammern gilt je Wagen, beim HH für das ganze
-        Paar. Auch Waren ohne aktuellen Auftrag sind aufgeführt. Für die
+        „Ladung“. Die Menge in Klammern gilt je Wagen, bei HH und Hrz für das
+        ganze Paar. Auch Waren ohne aktuellen Auftrag sind aufgeführt. Für die
         Verladung brauchst du einen passenden Betrieb und einen Auftrag.
       </p>
       <CommodityTable />

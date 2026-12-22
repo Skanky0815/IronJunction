@@ -1,3 +1,4 @@
+import { bay339Number, isBay339 } from '../shared/bay339';
 import { PtlPortrait } from './PtlPortrait';
 import { BeerPortrait } from './BeerPortrait';
 import { S1Portrait } from './S1Portrait';
@@ -128,6 +129,12 @@ const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
   pw: (v) => <PwPortrait load={v.load} mark={pwVehicleMark(v)} />,
   hrmz: (v) => (
     <HrmzPortrait
+      bayNumber={
+        isBay339(v.model)
+          ? (v.number ?? bay339Number(1, wagonClass(v.model)?.cab === 'always'))
+          : undefined
+      }
+      loaded={isBay339(v.model) && (v.load ?? 0) > 0}
       administration={v.administration}
       cab={v.brakeCab ?? wagonClass(v.model)?.cab === 'always'}
     />

@@ -9,6 +9,7 @@ import { ssmlSetup, ssmlDefaults } from './asset-lab-ssml';
 import * as flat from './asset-lab-flat-wagons';
 import {
   hrmzSetup,
+  hrmzStorageKey,
   hrmzDefaults,
   hrmzCabSetup,
   hrmzCabDefaults,
@@ -191,8 +192,7 @@ const KEY =
   (ssmlSetup() ? 'ironjunction.assetLab.ssml.v1' : null) ??
   (flat.flatWagonsSetup() ? flat.flatStorageKey() : null) ??
   (crossingSetup() ? 'ironjunction.assetLab.crossing.v1' : null) ??
-  (hrmzCabSetup() ? 'ironjunction.assetLab.hrmzCab.v1' : null) ??
-  (hrmzSetup() ? 'ironjunction.assetLab.hrmz.v1' : null) ??
+  hrmzStorageKey() ??
   (pw4Setup() ? 'ironjunction.assetLab.pw4.v2' : null) ??
   (ommkSetup() ? 'ironjunction.assetLab.ommk.v2' : null) ??
   p8Key() ??

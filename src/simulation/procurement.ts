@@ -1,3 +1,4 @@
+import { bay339Number, isBay339 } from '../shared/bay339';
 import { localCars } from '../shared/bay-local-spec';
 import { bayCars } from '../shared/bay-coach-step';
 import { deliveryRoute, deliveryReason } from './delivery-route';
@@ -108,7 +109,9 @@ function wagon(c: WagonClass, p: Purchase): Vehicle {
   const v = wagonVehicle(c, {
     administration: p.administration,
     id: p.id,
-    number: `${c.mark} ${43100 + p.serial}`,
+    number: isBay339(c.model)
+      ? bay339Number(p.serial, c.cab === 'always')
+      : `${c.mark} ${43100 + p.serial}`,
     owner: OWN_FLEET,
   });
   return { ...v, kind: loadKind(c) };

@@ -43,11 +43,13 @@ function FreightWagons() {
       ausschließlich Kohle bis 10 t. Bei beiden kannst du eine Ausführung mit
       Bremserhaus wählen. Die Handbremse braucht einen Bremser. Ein Teil der
       Wagen nach Blatt 309 trägt eine Plane. Sie wird beim Entladen automatisch
-      gerafft und nach dem Beladen wieder zugezogen. Alle fünf Länderbahnen
-      bieten den Arbeitswagen X für 10 t Schotter ohne Bremsstand, mit
-      Bremserhaus oder mit Handbremsbühne an. Den V für Kleinvieh gibt es mit
-      und ohne Bremserhaus. Den Fischwagen kannst du bei Sachsen kaufen. Er
-      nimmt ausschließlich Fisch auf, bis zu 15 t.
+      gerafft und nach dem Beladen wieder zugezogen. Das bayerische
+      Drehschemelpaar Hrz nach Blatt 339 trägt zusammen 20 t Rundholz. Es ist
+      mit und ohne Bremserhaus erhältlich. Alle fünf Länderbahnen bieten den
+      Arbeitswagen X für 10 t Schotter ohne Bremsstand, mit Bremserhaus oder mit
+      Handbremsbühne an. Den V für Kleinvieh gibt es mit und ohne Bremserhaus.
+      Den Fischwagen kannst du bei Sachsen kaufen. Er nimmt ausschließlich Fisch
+      auf, bis zu 15 t.
     </li>
   );
 }

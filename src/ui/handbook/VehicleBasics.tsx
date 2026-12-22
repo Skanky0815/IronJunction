@@ -112,7 +112,7 @@ export function CouplingSection({ state }: { state: GameState }) {
         Fahre als Rangierfahrt an die Wagen heran. Drücke nach dem Halt K, um
         anzukuppeln. Die Taste erkennt Wagen an beiden Enden des Verbands. Wähle
         in der Verbandsliste „Hier trennen“, um die Wagen hinter dem gewählten
-        Fahrzeug abzustellen. Ein HH-Drehschemelpaar bleibt zusammen.
+        Fahrzeug abzustellen. Ein Drehschemelpaar (HH oder Hrz) bleibt zusammen.
       </p>
       <CouplingMarks />
       <p>

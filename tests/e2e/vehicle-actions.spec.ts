@@ -10,6 +10,8 @@ for (const [level, shunter] of [
   ['e2e-nm-rangierer', /^treppe:nm-1:/],
   ['e2e-sax-itv-rangierer', /^itv:itv-1:1$/],
   ['e2e-sax-itv-rangierer-hinten', /^itv:itv-1:-1$/],
+  ['e2e-bay339-rangierer', /^bay339:holz:-1$/],
+  ['e2e-bay339-tritt', /^bay339:leer:1$/],
   ['e2e-bay309-rangierer', /^bay309:bay309cab-0:1$/],
   ['e2e-bay313-rangierer', /^bay313:bay313cab-0:1$/],
   ['e2e-bay309-tritt', /^bay309:bay309-0:-1$/],
@@ -98,10 +100,9 @@ test('e2e-ptl-rauchkammer: the PtL shows smokebox cleaning in progress', async (
 for (const [setup, asset, states, view] of [
   ['abteilwagen', 'C02', ['doorOpen', 'rolling'], false],
   ['express', 'C01', ['doorOpen', 'on'], true],
+  ['bay339', 'P2', ['routeA', 'routeB'], false],
 ] as const)
-  test(`${setup}: lab door and wheel previews redraw the model`, async ({
-    page,
-  }) => {
+  test(`${setup}: lab animations redraw the model`, async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(`/asset-lab.html?setup=${setup}`);

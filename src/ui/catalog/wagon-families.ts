@@ -2,6 +2,11 @@ import { coachFamily } from './coach-families';
 
 const freightFamilies = [
   {
+    id: 'bolster-hh',
+    title: 'HH · Drehschemelwagen',
+    keys: ['hh', 'hhcab', 'bay339', 'bay339cab'],
+  },
+  {
     id: 'open-o',
     title: 'O · Offene Güterwagen',
     keys: [

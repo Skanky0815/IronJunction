@@ -6,6 +6,7 @@ export type HrmzMotion = { wheelAngle: number; bolster: number; bend: number };
 type Moving = {
   angle: number;
   pair: boolean;
+  length?: number;
   cab: boolean;
   wagons: ReturnType<typeof hrmzMovingWagon>[];
 };
@@ -17,7 +18,7 @@ export function updateHrmzMotion(root: Container, motion: HrmzMotion) {
   const m = motions.get(root);
   if (!m) return false;
   const poses = m.pair
-    ? hrmzPairPoses(motion.bend, m.cab)
+    ? hrmzPairPoses(motion.bend, m.cab, m.length)
     : [{ x: 0, y: 0, angle: 0 }];
   return poses
     .map((p, i) => {

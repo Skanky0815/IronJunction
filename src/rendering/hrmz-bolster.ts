@@ -3,7 +3,7 @@ import { box, surface, tube } from './platform-primitives';
 import { HRMZ as H, hrmzPart } from './hrmz-spec';
 export function hrmzBolster() {
   return [
-    hrmzPart('turntable-ring', ring()),
+    hrmzPart('turntable-ring', hrmzRing()),
     {
       ...hrmzPart('bolster', bolsterShapes()),
       drive: 'bolster',
@@ -15,7 +15,7 @@ export function hrmzBolster() {
     },
   ];
 }
-function ring() {
+export function hrmzRing() {
   const at = (a: number, r: number, z: number) =>
     point(Math.cos(a) * r, Math.sin(a) * r, z);
   return Array.from({ length: 32 }, (_, i) => {
@@ -51,7 +51,7 @@ function bolsterShapes() {
     box(-0.17, -1.06, 1.55, 0.34, 2.12, 0.018, 0x8c8063, 'timber'),
     tube(point(0, 0, 1.31), point(0, 0, 1.55), 0.1, H.black),
     ...[-1, 1].flatMap(upright),
-    ...chain(),
+    ...hrmzChain(),
   ];
 }
 function upright(s: number) {
@@ -72,7 +72,7 @@ function upright(s: number) {
     ),
   ];
 }
-function chain() {
+export function hrmzChain() {
   return Array.from({ length: 24 }, (_, i) => {
     const y = -1.17 + (i * 2.34) / 23;
     const z = 2.98 + 0.065 * (y / 1.17) ** 2;

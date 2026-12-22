@@ -1,3 +1,5 @@
+import { bay339Numbers } from './bay339';
+import { BAY339_LENGTH } from '../shared/bay339';
 import { type Railway } from '../shared/railways';
 import { releaseHrmzResources } from './hrmz-resources';
 import { Container } from './scene';
@@ -5,7 +7,7 @@ import type { MaterialPalette } from './coal-materials';
 import { coachLayer } from './compartment-coach-paint';
 import { omkPalette } from './omk-paint';
 import { point } from './modular/assembly';
-import { hrmzLongLogs } from './hrmz-cargo';
+import { hrmzLongLogs, logInset } from './hrmz-cargo';
 import { hrmzMovingWagon } from './hrmz-moving-wagon';
 import { registerHrmzMotion, updateHrmzMotion } from './hrmz-motion';
 export function createHrmz(
@@ -15,24 +17,26 @@ export function createHrmz(
   mode = 'empty',
   fraction = 1,
   mark: Railway = 'preussen',
+  number?: string,
 ) {
   const object = new Container({ label: 'hrmz:' + mode }),
     pair = mode.startsWith('pair'),
     cab = mode.endsWith(':cab'),
     loaded = pair && !mode.startsWith('pair-empty');
-  const palette = {
-      ...omkPalette(materials),
-      timber: materials.timber ?? materials.sawmillBoard,
-    },
-    wagons = pair
-      ? [
-          hrmzMovingWagon(cab, loaded, palette, side, mark),
-          hrmzMovingWagon(false, loaded, palette, side, mark),
-        ]
-      : [hrmzMovingWagon(cab, false, palette, side, mark)];
+  const palette = wagonPalette(materials);
+  const bay = mode.includes(':bay339'),
+    numbers = bay ? bay339Numbers(number, cab) : [];
+  const wagon = (braked: boolean, index: number) =>
+    hrmzMovingWagon(braked, loaded, palette, side, mark, numbers[index]);
+  const wagons = pair ? [wagon(cab, 0), wagon(false, 1)] : [wagon(cab, 0)];
   object.addChild(...wagons.map((w) => w.object));
-  if (loaded) object.addChild(cargo(palette, cab, angle, side, fraction));
-  registerHrmzMotion(object, { angle, pair, cab, wagons });
+  if (loaded) {
+    const logs = cargo(palette, cab, bay, angle, side, fraction);
+    object.addChildAt(logs, side ? 0 : wagons.length);
+  }
+  const length = bay ? BAY339_LENGTH : undefined;
+  const motion = { angle, pair, cab, wagons, length };
+  registerHrmzMotion(object, motion);
   updateHrmzMotion(object, initialMotion(mode));
   return releaseHrmzResources(object);
 }
@@ -40,12 +44,13 @@ export function createHrmz(
 function cargo(
   palette: MaterialPalette,
   cab: boolean,
+  bay: boolean,
   angle: number,
   side: boolean,
   fraction: number,
 ) {
   return coachLayer(
-    hrmzLongLogs(cab ? 0.45 : 0, fraction).map((p) => ({
+    hrmzLongLogs(logInset(cab, bay), fraction, bay).map((p) => ({
       ...p,
       position: point(),
       angle,
@@ -59,6 +64,13 @@ function initialMotion(mode: string) {
   return {
     wheelAngle: 0,
     bolster: mode.startsWith('turned') ? Math.PI / 6 : 0,
-    bend: mode.startsWith('pair-curve') ? Math.PI / 12 : 0,
+    bend: 0,
+  };
+}
+
+function wagonPalette(materials: MaterialPalette) {
+  return {
+    ...omkPalette(materials),
+    timber: materials.timber ?? materials.sawmillBoard,
   };
 }

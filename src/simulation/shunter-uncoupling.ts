@@ -1,3 +1,10 @@
+import {
+  BAY339_STEP,
+  isBay339,
+  BAY339_LENGTH,
+  BAY339_EXTENSION,
+} from '../shared/bay339';
+import { FRONT_STEP } from '../shared/shunter-platforms';
 import { bayStep, hasBayEntrance } from '../shared/bay-coach-step';
 import { cabStairStand } from '../shared/wagon-stairs';
 import { staffCall } from './level-voices';
@@ -75,8 +82,16 @@ export function offsets(s: GameState, ids: string[]) {
   return out;
 }
 
+function bay339Slot(v: Vehicle, end: 1 | -1) {
+  const x =
+    end < 0 && v.brakeCab
+      ? -BAY339_LENGTH / 2 + BAY339_EXTENSION / 2 - BAY339_STEP.x
+      : end * (v.length / 2 - 0.65 + FRONT_STEP.reach);
+  return { x };
+}
 function wagonSlot(v: Vehicle, end: 1 | -1) {
   const key = wagonClass(v.model)?.key;
+  if (isBay339(v.model)) return bay339Slot(v, end);
   const gable = key === 'bay309' || key === 'bay309cab';
   if (gable || key === 'bay313' || key === 'bay313cab')
     return ostbahnStand(v.length, end, !!v.brakeCab, gable);

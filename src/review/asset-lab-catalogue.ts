@@ -16,7 +16,7 @@ import { pfwCatalogue } from './asset-lab-pfw';
 import { ssmlCatalogue } from './asset-lab-ssml';
 import { flatWagonsCatalogue } from './asset-lab-flat-wagons';
 import { crossingCatalogue } from './asset-lab-crossing';
-import { hrmzCatalogue } from './asset-lab-hrmz';
+import { bay339Catalogue, hrmzCatalogue } from './asset-lab-hrmz';
 import { pw4Catalogue } from './asset-lab-pw4';
 import { ommkCatalogue } from './asset-lab-ommk';
 import { p8Catalogue } from './asset-lab-p8';
@@ -164,6 +164,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...omkCatalogue(),
   ...pw4Catalogue(),
   ...hrmzCatalogue(),
+  ...bay339Catalogue(),
   ...flatWagonsCatalogue(),
   ...ssmlCatalogue(),
   ...gmlCatalogue(),

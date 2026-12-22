@@ -24,7 +24,7 @@ import {
   railWagon,
   saxonWagons,
 } from './wagon-classes-flat';
-import { bolsterWagons } from './wagon-classes-bolster';
+import { bolsterWagons, bay339Wagons } from './wagon-classes-bolster';
 import type { WagonDraft } from './wagon-classes';
 
 type Spec = Omit<WagonDraft, 'group' | 'assumed' | 'model'> & {
@@ -191,6 +191,7 @@ export const goodsWagons: WagonDraft[] = [
     info: 'Verbandsbauart A3 auf zwei Drehgestellen, stets mit Bremserhaus. Im Spiel für Schnittholz; Schienen und Träger haben noch keine Warenaufträge. Länge und Eigengewicht sind vorläufige Arbeitswerte.',
   }),
   ...bolsterWagons,
+  ...bay339Wagons,
   ...[false, true].map((cab) =>
     goods({
       key: cab ? 'vcab' : 'v',

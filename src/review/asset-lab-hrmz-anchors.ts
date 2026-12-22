@@ -1,4 +1,6 @@
 import { Container, Graphics, Text } from '../rendering/scene';
+import { bay339Anchors } from '../rendering/bay339';
+import { BAY339_LENGTH } from '../shared/bay339';
 import { hrmzAnchors } from '../rendering/hrmz-model';
 import { hrmzPairPoses } from '../rendering/hrmz-pair';
 import { point, transform } from '../rendering/modular/assembly';
@@ -10,18 +12,19 @@ import type { LabAsset, LabState } from './asset-lab-state';
 export function drawHrmzAnchors(view: LabView, a: LabAsset, state: LabState) {
   if (a.id !== state.selected) return;
   const variant = definition(a.kind).object!.variant,
-    mode = variant.replace(':cab', ''),
+    mode = variant.split(':')[0],
+    bay = variant.includes(':bay339'),
     cab = variant.endsWith(':cab');
   const side = ['side', 'opposite', 'front', 'rear', 'pair-side'].includes(
     mode,
   );
   const angle = viewAngle(mode, side, a.angle);
-  const poses = mode.startsWith('pair')
-    ? hrmzPairPoses(hrmzPreviewMotion(a, state).bend, cab)
-    : [{ x: 0, y: 0, angle: 0, cab }];
+  const poses = labPoses(a, state, mode, bay, cab);
   const layer = new Container();
   for (const [i, pose] of poses.entries())
-    for (const [id, p] of Object.entries(hrmzAnchors(pose.cab))) {
+    for (const [id, p] of Object.entries(
+      bay ? bay339Anchors(pose.cab) : hrmzAnchors(pose.cab),
+    )) {
       if (side && p.y * Math.cos(angle + pose.angle) < 0) continue;
       const at = transform(p, point(pose.x, pose.y), pose.angle);
       mark(
@@ -63,4 +66,20 @@ function viewAngle(mode: string, side: boolean, angle: number) {
     : side && !['front', 'rear'].includes(mode)
       ? 0
       : angle;
+}
+
+function labPoses(
+  a: LabAsset,
+  state: LabState,
+  mode: string,
+  bay: boolean,
+  cab: boolean,
+) {
+  return mode.startsWith('pair')
+    ? hrmzPairPoses(
+        hrmzPreviewMotion(a, state).bend,
+        cab,
+        bay ? BAY339_LENGTH : undefined,
+      )
+    : [{ x: 0, y: 0, angle: 0, cab }];
 }

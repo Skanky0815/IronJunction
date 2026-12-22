@@ -1,3 +1,5 @@
+import type { Vehicle } from '../shared/types';
+import { bay339Number, BAY339_MODEL } from '../shared/bay339';
 import { wagonClasses } from '../simulation/wagon-classes';
 import { wagonVehicle } from '../simulation/wagon-vehicles';
 import { locomotiveClass } from '../simulation/locomotive-classes';
@@ -9,6 +11,7 @@ import { bay309Wagon, bay313Wagon } from './bay313-wagon';
 import { bayPlatformWagon } from './bay-platform-wagon';
 
 const names = {
+  bay339: BAY339_MODEL,
   bay309: 'Bayern · O Blatt 309',
   bay313: 'Bayern · O Blatt 313 I',
   bay351: 'Bayern · Rm Bay 01 · Blatt 351',
@@ -18,6 +21,12 @@ type BrakedPlatform = keyof typeof names;
 function formation(key: BrakedPlatform, end?: 1 | -1) {
   const spec = locomotiveClass('Bayerische D XI')!;
   const loco = locomotiveVehicle(spec, 'dxi-1', spec.number);
+  if (key === 'bay339') {
+    const cab = pair(true),
+      plain = pair(false);
+    if (!end) return [loco, escort(), plain, { ...cab, facing: 1 as const }];
+    return end > 0 ? [cab, plain, loco] : [plain, cab, loco];
+  }
   const wagon = key === 'bay309' ? bay309Wagon : bay313Wagon;
   const cars =
     key === 'bay313' || key === 'bay309'
@@ -88,4 +97,22 @@ export function brakedPlatformLevels(key: BrakedPlatform): TestLevel[] {
       build: () => build(key, -1),
     },
   ];
+}
+
+function pair(loaded: boolean): Vehicle {
+  const base = wagonVehicle(
+    wagonClasses.find((c) => c.key === (loaded ? 'bay339cab' : 'bay339'))!,
+    {
+      id: loaded ? 'holz' : 'leer',
+      number: bay339Number(loaded ? 11 : 6, loaded),
+      owner: 'K.Bay.Sts.B.',
+      administration: 'bayern',
+    },
+  );
+  return {
+    ...base,
+    load: loaded ? 20 : 0,
+    cargo: loaded ? 'Rundholz' : 'Leer',
+    facing: loaded ? -1 : 1,
+  };
 }

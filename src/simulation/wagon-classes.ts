@@ -76,6 +76,19 @@ export type WagonDraft = Omit<WagonClass, 'maxSpeed' | 'suppliers'>;
 
 const SPEED_FACT = 'Höchstgeschwindigkeit';
 
+const bavarianFreight = new Set([
+  'bay309',
+  'bay309cab',
+  'bay313',
+  'bay313cab',
+  'bay339',
+  'bay339cab',
+  'bay349',
+  'bay358',
+  'bay351',
+  'bay356',
+]);
+
 function withSpeed(c: WagonDraft): WagonClass {
   const maxSpeed = WAGON_SPEEDS[c.key];
   if (!maxSpeed) throw Error(`Keine Höchstgeschwindigkeit für ${c.mark}.`);
@@ -91,11 +104,7 @@ function withSpeed(c: WagonDraft): WagonClass {
       : c.key === 'pwpostl' ||
           c.key === 'gwl' ||
           bay310Style(c.key) ||
-          ['bay309', 'bay309cab', 'bay313', 'bay313cab'].includes(c.key) ||
-          c.key === 'bay349' ||
-          c.key === 'bay358' ||
-          c.key === 'bay351' ||
-          c.key === 'bay356' ||
+          bavarianFreight.has(c.key) ||
           Object.hasOwn(bayCars, c.key) ||
           Object.hasOwn(localCars, c.key)
         ? ['bayern']

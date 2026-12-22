@@ -2,20 +2,20 @@ import { Graphics } from '../rendering/scene';
 import { point, transform } from '../rendering/modular/assembly';
 import { HRMZ } from '../rendering/hrmz-spec';
 const tracks = new WeakMap<Graphics, string>();
-export function hrmzPairTrack(angle: number, curved: boolean) {
-  const g = new Graphics();
-  updateHrmzPairTrack(g, angle, curved ? Math.PI / 12 : 0);
-  return g;
-}
-export function updateHrmzPairTrack(g: Graphics, angle: number, bend: number) {
-  const key = `${angle}/${bend}`;
+export function updateHrmzPairTrack(
+  g: Graphics,
+  angle: number,
+  bend: number,
+  length = HRMZ.length,
+) {
+  const key = `${angle}/${bend}/${length}`;
   if (tracks.get(g) === key) return;
   tracks.set(g, key);
   g.clear();
   const radius =
     Math.abs(bend) < 1e-6
       ? Infinity
-      : (HRMZ.length * Math.cos(bend)) / (2 * Math.sin(bend));
+      : (length * Math.cos(bend)) / (2 * Math.sin(bend));
   for (let x = -10; x <= 10; x += 0.65) {
     const a = railPoint(x, -1.15, radius, bend, angle),
       b = railPoint(x, 1.15, radius, bend, angle);

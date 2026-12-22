@@ -40,6 +40,8 @@ export const SHUNTER_PLATFORMS = new Set([
   'ssml',
   'hh',
   'hhcab',
+  'bay339',
+  'bay339cab',
   'pwg',
   'iic13',
   'pfw',

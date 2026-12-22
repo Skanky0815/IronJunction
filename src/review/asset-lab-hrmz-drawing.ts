@@ -1,13 +1,12 @@
+import { BAY339_LENGTH } from '../shared/bay339';
 import { updateHrmzMotion } from '../rendering/hrmz-motion';
 import { hrmzPreviewMotion } from './asset-lab-hrmz-preview';
 import { updateHrmzPairTrack } from './asset-lab-hrmz-track';
-import type { Graphics } from '../rendering/scene';
-import { Container } from '../rendering/scene';
+import { Graphics, Container } from '../rendering/scene';
 import { createHrmz } from '../rendering/hrmz-drawing';
 import { gpuScope } from '../rendering/gpu/gpu-routing';
 import { setGpuCamera } from '../rendering/gpu/gpu-model';
 import { comparisonTrack } from './asset-lab-g10-drawing';
-import { hrmzPairTrack } from './asset-lab-hrmz-track';
 import { definition } from './asset-lab-catalogue';
 import { restoreNature, retainNature } from './asset-lab-nature-cache';
 import type { LabView } from './asset-lab-drawing';
@@ -16,7 +15,7 @@ export function drawLabHrmz(view: LabView, a: LabAsset, state: LabState) {
   setGpuCamera({ scale: state.zoom, tx: view.world.x, ty: view.world.y }, 0);
   if (restoreNature(view, a)) return animate(view.hits.get(a.id)!, a, state);
   const variant = definition(a.kind).object!.variant,
-    mode = variant.replace(':cab', '');
+    mode = variant.split(':')[0];
   const side = ['side', 'opposite', 'front', 'rear', 'pair-side'].includes(
     mode,
   );
@@ -30,11 +29,11 @@ export function drawLabHrmz(view: LabView, a: LabAsset, state: LabState) {
   const pair = mode.startsWith('pair');
   build(car, view, variant, angle, side, pair);
   car.position.set(a.x, a.y);
+  animate(car, a, state);
   car.boundsArea = car.getLocalBounds().rectangle.clone();
   view.cars.addChild(car);
   view.hits.set(a.id, car);
   retainNature(view, a, car);
-  animate(car, a, state);
 }
 
 function build(
@@ -47,7 +46,7 @@ function build(
 ) {
   car.addChild(
     pair && !side
-      ? hrmzPairTrack(angle, mode.replace(':cab', '') === 'pair-curve')
+      ? new Graphics()
       : comparisonTrack(
           angle,
           side,
@@ -69,5 +68,10 @@ function animate(car: Container, a: LabAsset, state: LabState) {
     mode = definition(a.kind).object!.variant;
   updateHrmzMotion(car.children[1] as Container, motion);
   if (mode.startsWith('pair') && !mode.startsWith('pair-side'))
-    updateHrmzPairTrack(car.children[0] as Graphics, a.angle, motion.bend);
+    updateHrmzPairTrack(
+      car.children[0] as Graphics,
+      a.angle,
+      motion.bend,
+      mode.includes(':bay339') ? BAY339_LENGTH : undefined,
+    );
 }

@@ -1,3 +1,4 @@
+import { isBay339 } from '../shared/bay339';
 import { selectHrmz } from './hrmz-world-selection';
 import type { Container } from './scene';
 import type { GameState, Vehicle } from '../shared/types';
@@ -40,10 +41,10 @@ function placeVehicle(
   selected: boolean,
   s: GameState,
 ) {
-  const mode = `pair-${v.load > 0 ? 'straight' : 'empty'}${v.brakeCab ? ':cab' : ''}`;
+  const mode = `pair-${v.load > 0 ? 'straight' : 'empty'}${isBay339(v.model) ? ':bay339' : ''}${v.brakeCab ? ':cab' : ''}`;
   const object = pool.take(
     v.id,
-    `hrmz:${v.administration}:${mode}:${Math.ceil((v.load / v.capacity) * 12)}`,
+    `hrmz:${v.administration}:${v.number}:${mode}:${Math.ceil((v.load / v.capacity) * 12)}`,
     () => {
       const object = createHrmz(
         materials,
@@ -52,6 +53,7 @@ function placeVehicle(
         mode,
         v.load / v.capacity,
         v.administration,
+        v.number,
       );
       entries.set(v.id, object);
       return object;
