@@ -14,7 +14,7 @@ import { drawInterlockingBuildings } from './world-view-signal-boxes';
 import { stationPlatform } from './platform-model';
 import { addStationPlatform } from './platform-drawing';
 import { Container } from './scene';
-import { drawMapTrackwork, prepareTrackwork } from './tracks/map-trackwork';
+import { prepareTrackwork } from './tracks/map-trackwork';
 import { planWoodland, plantWoodland } from './world-view-trees';
 import { cameraBounds } from './camera-bounds';
 import { createTerrainMesh } from './terrain/terrain-mesh';
@@ -32,43 +32,29 @@ import type { WorldContext } from './world-view-types';
 import { developmentLevel } from '../test-levels/requested';
 import { hasStation } from './world-view-facilities';
 
-function localLayout(
-  ctx: WorldContext,
-  scenery: ReturnType<typeof scenePlan>,
-  sites: ReturnType<typeof planWoodland>,
-) {
-  const runs = gpuScope(() => drawOperations(ctx, true));
-  return {
-    runs,
-    steps:
-      scenery && (scenery.forest || scenery.settlement || scenery.telegraph)
-        ? background(ctx, () => true, sites)
-        : null,
-  };
-}
 export async function drawStaticLayout(
   ctx: WorldContext,
   disposed: () => boolean,
 ) {
   const scenery = scenePlan(ctx.network);
   const local = !networkLevel(ctx.network)?.map.terrain.raster;
+  const plain = local || !!developmentLevel();
   const sites = timed('vegetationPlan', () =>
     scenery?.forest && (!developmentLevel() || local) ? planWoodland(ctx) : [],
   );
-  if (developmentLevel() || local)
-    return localLayout(ctx, local ? scenery : undefined, sites);
-  const terrain = prepareTerrain(sites, ctx.network, !!scenery);
+  const terrain = plain ? null : prepareTerrain(sites, ctx.network, !!scenery);
   const runs: ReturnType<typeof drawWorldWireRoutes> = [];
   const wire = deferWires(ctx, runs);
   const tracks = prepareTrackwork(ctx);
   await tracks.started;
   if (disposed()) return null;
-  gpuScope(() => drawOperations(ctx));
+  gpuScope(() => drawOperations(ctx, plain));
   const [ground, mount] = await Promise.all([terrain, tracks.finish()]);
   if (disposed()) return null;
-  timed('terrain', () => gpuScope(() => ground(ctx.layers.ground)));
+  if (ground) timed('terrain', () => gpuScope(() => ground(ctx.layers.ground)));
   timed('trackMount', mount);
-  return { runs, steps: background(ctx, wire, scenery ? sites : null) };
+  const shown = plain && !local ? undefined : scenery;
+  return { runs, steps: background(ctx, wire, shown ? sites : null) };
 }
 
 function deferWires(
@@ -104,9 +90,9 @@ function drawOperations(ctx: WorldContext, local = false) {
   if (developmentLevel() === 'e2e-testgleis') testMeadow(ctx);
   if (!local) platform();
   timed('depot', () => withDetail('building', () => drawDepotBuildings(ctx)));
-  const runs = drawGround(ctx, local);
+  drawGround(ctx, local);
   timed('facilities', () => withDetail('building', () => drawMapObjects(ctx)));
-  if (local) drawLocalTracks(ctx, platform);
+  if (local) platform();
   timed('crossings', () => {
     if (!developmentLevel()) drawPathCrossings(ctx);
     if (hasStation(network)) drawPlatformCrossings(ctx);
@@ -115,26 +101,18 @@ function drawOperations(ctx: WorldContext, local = false) {
     withDetail('building', () => drawInterlockingBuildings(ctx)),
   );
   timed('signalSockets', () => drawSignalSockets(ctx));
-  return runs;
 }
 
 function drawMapObjects(ctx: WorldContext) {
   drawLevelScenery(ctx);
   drawFacilities(ctx);
 }
-function drawLocalTracks(ctx: WorldContext, platform: () => void) {
-  platform();
-  drawMapTrackwork(ctx);
-}
 
 function drawGround(ctx: WorldContext, local: boolean) {
   if (local && !developmentLevel()) drawRivers(ctx.layers.ground, ctx.network);
   drawGroundLevels(ctx);
   if (ctx.network.quay) withDetail('building', () => drawHarbour(ctx));
-  if (!local) return [];
-
-  drawTownStreet(ctx);
-  return drawWorldWireRoutes(ctx);
+  if (local) drawTownStreet(ctx);
 }
 
 function* background(

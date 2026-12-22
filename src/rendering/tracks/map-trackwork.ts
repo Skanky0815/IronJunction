@@ -52,22 +52,17 @@ function prepare(job: TrackJob) {
 
 export function prepareTrackwork(ctx: WorldContext) {
   const { palette, sleepers, rails } = jobs(ctx);
-  const pending = prepare(sleepers);
+  const pending = [prepare(sleepers), prepare(rails)];
   return {
-    started: pending.started,
+    started: Promise.all(pending.map((job) => job.started)),
     async finish() {
       timed('bed', () => gpuScope(() => drawBed(ctx, palette)));
-      const railModel = trackJob(rails);
-      const model = await pending.result;
-      return () => mountTracks(ctx, palette, model, railModel);
+      const [sleeperModel, railModel] = await Promise.all(
+        pending.map((job) => job.result),
+      );
+      return () => mountTracks(ctx, palette, sleeperModel, railModel);
     },
   };
-}
-
-export function drawMapTrackwork(ctx: WorldContext) {
-  const { palette, sleepers, rails } = jobs(ctx);
-  drawBed(ctx, palette);
-  mountTracks(ctx, palette, trackJob(sleepers), trackJob(rails));
 }
 
 function mountTracks(

@@ -29,7 +29,7 @@ export function prepareWires(ctx: WorldContext) {
 
 export function drawWorldWireRoutes(
   ctx: WorldContext,
-  job = wireJob(mapJob(ctx)),
+  job: ReturnType<typeof wireJob>,
 ) {
   const palette = { ...ctx.artwork.coal, ...ctx.artwork.platform };
   for (const [name, ms] of Object.entries(job.times)) recordDuration(name, ms);

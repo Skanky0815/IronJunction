@@ -62,3 +62,44 @@ test('misst die betriebsbereite Karte und die anschließend ergänzten Drahtzüg
   await expect(map).toHaveAttribute('data-wire-routes', /^[1-9]/);
   expect(warnings).toEqual([]);
 });
+
+for (const [name, url] of [
+  ['Kleinwalde', '/spiel.html?station=kleinwalde&kulisse=aus'],
+  ['die Testebene', `/spiel.html?testebene=${level.id}&kulisse=aus`],
+])
+  test(`baut Schienen, Schwellen und Drahtzüge für ${name} in Workern`, async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const created: string[] = [];
+      Object.assign(window, { mapWorkers: created });
+      window.Worker = class extends Worker {
+        constructor(url: string | URL, options?: WorkerOptions) {
+          super(url, options);
+          created.push(String(url).match(/(track|wire)-worker/)?.[0] ?? '');
+        }
+      };
+    });
+    const warnings: string[] = [];
+    page.on('console', (message) => {
+      if (message.text().includes('Map worker unavailable'))
+        warnings.push(message.text());
+    });
+    await page.goto(url);
+    const map = page.getByTestId('world-map');
+    await expect(map).toHaveAttribute('data-build-profile', /"total":/, {
+      timeout: 60000,
+    });
+    await expect(map).toHaveAttribute('data-track-sleeper-parts', /^[1-9]/);
+    await expect(map).toHaveAttribute('data-build-pending', 'false', {
+      timeout: 60000,
+    });
+    await expect(map).toHaveAttribute('data-wire-routes', /^[1-9]/);
+    const workers = await page.evaluate(() =>
+      (window as unknown as { mapWorkers: string[] }).mapWorkers
+        .filter(Boolean)
+        .sort(),
+    );
+    expect(workers).toEqual(['track-worker', 'track-worker', 'wire-worker']);
+    expect(warnings).toEqual([]);
+  });
