@@ -1,3 +1,4 @@
+import { tickCabSystems } from './cab-motion';
 import { arriveCab, tickCabRadio } from './cab-radio';
 import { workshopPlaces } from './level-depot';
 import { tickProgram } from './service-program';
@@ -5,7 +6,7 @@ import { tickTable } from './turntable';
 import { dispatchLocalLoads } from './local-delivery';
 import { reportApproach } from './cab-distance';
 import { extendRolling } from './cab-rolling';
-import { cabAcceleration, parkCab, tickBoiler } from './cab';
+import { cabAcceleration, parkCab } from './cab';
 import { reportService } from './service-radio';
 import { burnFuel } from './slag-pit';
 import { finishSand } from './sand-service';
@@ -184,14 +185,15 @@ function runningOrder(s: GameState, c: Consist) {
 function advanceConsist(s: GameState, c: Consist, dt: number) {
   if (c.service) return tickService(s, c, dt);
   if (!runningOrder(s, c)) return;
-  if (c.cab && !c.speed && (c.cab.brake || c.cab.locoBrake || !c.cab.throttle))
-    return;
+  if (c.cab && !c.speed && !c.cab.throttle) return;
+  const acceleration = cabAcceleration(s, c, accelerationLimit(s, c));
+  if (c.cab && !c.speed && acceleration <= 0) return;
   if (c.cab?.rolling) extendRolling(s, c);
   const motion = integrateMotion(
     c.speed,
     c.target! - c.head,
     speedLimit(s, c, dt),
-    cabAcceleration(s, c, accelerationLimit(s, c)),
+    acceleration,
     dt,
   );
   if (!motionAllowed(s, c, motion)) return failSafeStop(s, c);
@@ -224,8 +226,10 @@ function advanceFleet(s: GameState, dt: number) {
   for (const c of s.consists) {
     const full =
       c.service?.kind === 'repair' && workshopInUse(s) === workshopPlaces(s);
-    if (c.cab) tickCabRadio(s, c);
-    tickBoiler(s, c, dt);
+    if (c.cab) {
+      tickCabRadio(s, c);
+      tickCabSystems(s, c, dt);
+    }
     advanceConsist(s, c, dt);
     if (full && !c.service) released = c;
   }

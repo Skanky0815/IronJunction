@@ -11,6 +11,9 @@ import { point, transform } from '../../src/rendering/modular/assembly';
 
 const idle: Readings = {
   speed: 0,
+  pipeBar: 3.5,
+  trainBar: 3.8,
+  directBar: 0,
   boilerBar: 12,
   brake: 100,
   locoBrake: 0,
@@ -29,7 +32,9 @@ it('reads pressure and speed on the three physical dials', () => {
   expect(steam).toBeCloseTo(needleAngle(12 / 16));
   expect(air).toBeCloseTo(needleAngle(3.8 / 6));
   expect(speed).toBeCloseTo(0);
-  expect(instrumentAngles({ ...idle, brake: 0 })[1]).toBe(needleAngle(0));
+  expect(instrumentAngles({ ...idle, brake: 0, trainBar: 0 })[1]).toBe(
+    needleAngle(0),
+  );
 });
 it('moves only the corresponding controls and linked needles', () => {
   const pivots = cabPivots();
@@ -42,7 +47,8 @@ it('moves only the corresponding controls and linked needles', () => {
   expect(changes({ direction: -50 })).toEqual(['cutoff']);
   expect(changes({ throttle: 40 })).toEqual(['regulator']);
   expect(changes({ drainsOpen: true })).toEqual(['drains']);
-  expect(changes({ brake: 1 })).toEqual(['BREMSE', 'train-brake']);
+  expect(changes({ brake: 1 })).toEqual(['train-brake']);
+  expect(changes({ trainBar: 0 })).toEqual(['BREMSE']);
   expect(changes({ locoBrake: 1 })).toEqual(['loco-brake']);
 });
 it.each([

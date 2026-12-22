@@ -41,6 +41,24 @@ function ShuntingProposal() {
   );
 }
 
+function CabBrakes() {
+  return (
+    <>
+      <p>
+        Mit Ö löst du die Zugbremse, mit Ä ziehst du sie an. Ü und + bedienen
+        die Lokbremse. Die Zugbremse wirkt auch auf Wagen mit Druckluftbremse.
+        Der Regler bleibt beim Bremsen offen, bis du ihn mit D schließt. Bei
+        Regler oder Steuerung auf 0 rollst du mit gelösten Bremsen aus.
+      </p>
+      <p>
+        Die Bremsen reagieren verzögert. Sind beide Bremsen gelöst, zeigt die
+        Leitung 5 bar und der Bremszylinder 0 bar. Die Lokbremse ändert nur den
+        Zylinderdruck der Lok. Bei offenem Regler kann die Lok schon während des
+        Lösens anfahren.
+      </p>
+    </>
+  );
+}
 function CabDriving() {
   return (
     <>
@@ -51,14 +69,12 @@ function CabDriving() {
         und T 16.1 reicht die Steuerung von −75 bis +75. Bei 0 ist die Steuerung
         neutral. Je weiter du sie auslegst, desto stärker zieht die Lok.
       </p>
+      <CabBrakes />
       <p>
-        Mit Ö löst du die Zugbremse, mit Ä ziehst du sie an. Ü und + bedienen
-        die Lokbremse. Beide Bremsen sind stufenlos. Die Lokbremse wirkt mit
-        Wagen schwächer. Löse beide Bremsen, bis das rechte Manometer 0 bar
-        zeigt. Öffne die Zylinderhähne mit C oder per Klick auf den roten Hebel.
-        Er sitzt am Boden links neben der Feuertür. Halte A zum Öffnen des
-        Reglers. Schließe die Hähne nach dem Anrollen wieder, sonst entweicht
-        Dampf und die Lok zieht schwächer. Mit D schließt du den Regler.
+        Öffne die Zylinderhähne mit C oder per Klick auf den roten Hebel. Er
+        sitzt am Boden links neben der Feuertür. Halte A zum Öffnen des Reglers.
+        Schließe die Hähne nach dem Anrollen wieder, sonst entweicht Dampf und
+        die Lok zieht schwächer.
       </p>
       <p>
         Ohne Ziel folgt die Lok den gestellten Weichen. Für einen festen Halt

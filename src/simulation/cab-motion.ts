@@ -1,37 +1,33 @@
 import type { Cab, Consist, GameState } from '../shared/types';
 import { activeProfile, type CabProfile } from '../shared/cab-profile';
-import { SERVICE_BRAKE, RESISTANCE } from './motion-constants';
+import { brakeDeceleration, tickBrakes } from './cab-brakes';
+import { RESISTANCE } from './motion-constants';
 
 export function cabAcceleration(s: GameState, c: Consist, maximum: number) {
   const cab = c.cab;
   if (!cab) return maximum;
-  if (cab.locoBrake) {
-    const mass = c.vehicleIds.reduce(
-      (sum, id) => sum + s.vehicles[id].weight + s.vehicles[id].load,
-      0,
-    );
-    const loco = s.vehicles[cab.locomotiveId];
-    const share = (loco.weight + loco.load) / mass;
-    return (
-      (-SERVICE_BRAKE *
-        (cab.brake + share * Math.max(0, cab.locoBrake - cab.brake))) /
-      100
-    );
-  }
-  if (cab.brake) return (-SERVICE_BRAKE * cab.brake) / 100;
   const profile = activeProfile(s, cab);
-  return cab.throttle
-    ? maximum *
-        (cab.throttle / 100) *
-        (Math.abs(cab.direction) / profile.cutoff) *
-        (cab.boilerBar / profile.boilerBar) *
-        (cab.drainsOpen ? 1 - profile.drainLoss : 1)
-    : -RESISTANCE;
+  const brake = brakeDeceleration(s, c, profile.brakes.cylinderBar);
+  if (!cab.throttle) return -Math.max(RESISTANCE, brake);
+  return (
+    maximum *
+      (cab.throttle / 100) *
+      (Math.abs(cab.direction) / profile.cutoff) *
+      (cab.boilerBar / profile.boilerBar) *
+      (cab.drainsOpen ? 1 - profile.drainLoss : 1) -
+    brake
+  );
+}
+export function tickCabSystems(s: GameState, c: Consist, dt: number) {
+  if (!c.cab) return;
+  const profile = activeProfile(s, c.cab);
+  tickBrakes(c.cab, profile.brakes, dt);
+  updateBoiler(c.cab, profile, dt);
 }
 export function tickBoiler(s: GameState, c: Consist, dt: number) {
-  const cab = c.cab;
-  if (!cab) return;
-  const profile = activeProfile(s, cab);
+  if (c.cab) updateBoiler(c.cab, activeProfile(s, c.cab), dt);
+}
+function updateBoiler(cab: Cab, profile: CabProfile, dt: number) {
   const draw =
     (cab.throttle / 100) *
     (Math.abs(cab.direction) / profile.cutoff +

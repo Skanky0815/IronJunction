@@ -7,8 +7,8 @@ export function motionStatus(c: Consist, acceleration: number) {
   if (
     c.cab &&
     !c.cab.throttle &&
-    !c.cab.brake &&
-    !c.cab.locoBrake &&
+    !c.cab.trainBar &&
+    !c.cab.directBar &&
     acceleration >= -RESISTANCE - 1e-7
   )
     return 'Rollt';

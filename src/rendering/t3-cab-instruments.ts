@@ -30,7 +30,7 @@ export const scales = [
     divisions: 6,
     label: 'BREMSE',
     unit: 'bar',
-    limit: profile.brakeBar,
+    limit: profile.brakes.cylinderBar,
   },
   {
     y: 0,
@@ -40,7 +40,7 @@ export const scales = [
     divisions: 5,
     label: profile.label,
     unit: 'km/h',
-    limit: 40,
+    limit: profile.maxSpeed,
   },
 ];
 export function instrumentLettering() {
@@ -50,7 +50,7 @@ export function instrumentLettering() {
   return letters;
 }
 export function instrumentAngles(v: Readings) {
-  return [v.boilerBar, cylinderBar(profile, v), v.speed * 3.6].map((value, i) =>
+  return [v.boilerBar, cylinderBar(v), v.speed * 3.6].map((value, i) =>
     needleAngle(value / scales[i].max),
   );
 }

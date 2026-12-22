@@ -75,12 +75,12 @@ function Gauge({
   value,
   max,
   label,
-  unit,
+  unit = 'bar',
 }: {
   value: number;
   max: number;
   label: string;
-  unit: string;
+  unit?: string;
 }) {
   return (
     <div
@@ -101,26 +101,13 @@ function Gauge({
 }
 function Instruments({ c, profile }: Pick<Props, 'c' | 'profile'>) {
   const cab = c.cab!;
+  const { boilerBar, speedKmh, brakeBar } = profile.gauges;
   return (
     <div className="cab-instruments">
-      <Gauge
-        value={cab.boilerBar}
-        max={profile.gauges.boilerBar}
-        label="Kessel"
-        unit="bar"
-      />
-      <Gauge
-        value={c.speed * 3.6}
-        max={profile.gauges.speedKmh}
-        label="Tempo"
-        unit="km/h"
-      />
-      <Gauge
-        value={cylinderBar(profile, cab)}
-        max={profile.gauges.brakeBar}
-        label="Bremszyl."
-        unit="bar"
-      />
+      <Gauge value={cab.boilerBar} max={boilerBar} label="Kessel" />
+      <Gauge value={c.speed * 3.6} max={speedKmh} label="Tempo" unit="km/h" />
+      <Gauge value={cab.pipeBar} max={profile.gauges.pipeBar} label="Leitung" />
+      <Gauge value={cylinderBar(cab)} max={brakeBar} label="Bremszyl." />
     </div>
   );
 }
@@ -222,9 +209,7 @@ function Levers({ c, send, profile }: CabLeverProps) {
         labels={['Zu', '⅓', '⅔', 'Auf']}
         reading={cab.throttle + '%'}
         active={regulatorPosition(cab.throttle)}
-        disabled={
-          !!cab.brake || !!cab.locoBrake || !cab.direction || !!c.uncoupling
-        }
+        disabled={!cab.direction || !!c.uncoupling}
         onChange={(i) => send({ kind: 'throttle', value: regulator[i] })}
       />
       <Brake c={c} send={send} kind="brake" />

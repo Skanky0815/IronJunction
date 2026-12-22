@@ -162,7 +162,7 @@ test('operates the moving controls in the T3 without opening the sliders', async
   await expect(panel).toContainText(/Regler 5\d%/);
   await drag('locoBrake', project(-2.02, 1.04, 2.55), -0.05, 0);
   await expect(panel).toContainText(/Lokbremse 4\d%/);
-  await expect(panel).toContainText('Regler 0%');
+  await expect(panel).toContainText(/Regler 5\d%/);
   await click('Rückwand');
   const hub = project(-2.355, 0.701, 2.135);
   await page.mouse.move(rect.x + hub.x, rect.y + hub.y);
@@ -234,6 +234,9 @@ test('operates the T 16.1 in Westhafen through the 3D controls', async ({
     locomotiveId: 'hafen-t16',
     brake: 100,
     locoBrake: 0,
+    pipeBar: 3.5,
+    trainBar: 3.8,
+    directBar: 0,
     boilerBar: 12,
     direction: 0,
     throttle: 0,

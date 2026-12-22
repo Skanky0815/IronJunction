@@ -9,6 +9,9 @@ import type { Cab } from '../../src/shared/types';
 const cab: Cab = {
   locomotiveId: 'test',
   direction: 0,
+  pipeBar: 3.5,
+  trainBar: 3.8,
+  directBar: 0,
   boilerBar: 12,
   brake: 100,
   locoBrake: 0,
@@ -25,8 +28,10 @@ it('links the T 11 brake valves to separate needles and keeps the train line ind
     angles({ ...reading, ...patch }).flatMap((a, i) =>
       a === initial[i] ? [] : [axes[i].id],
     );
-  expect(changes({ brake: 40 })).toEqual(['LEITUNG', 'BREMSE', 'train-brake']);
-  expect(changes({ locoBrake: 40 })).toEqual(['BREMSE', 'loco-brake']);
+  expect(changes({ brake: 40 })).toEqual(['train-brake']);
+  expect(changes({ pipeBar: 4 })).toEqual(['LEITUNG']);
+  expect(changes({ trainBar: 2 })).toEqual(['BREMSE']);
+  expect(changes({ locoBrake: 40 })).toEqual(['loco-brake']);
   expect(changes({ speed: 12 })).toEqual(['T 11']);
   expect(changes({ drainsOpen: true })).toEqual(['drains']);
   expect(changes({ direction: -40 })).toEqual(['cutoff']);

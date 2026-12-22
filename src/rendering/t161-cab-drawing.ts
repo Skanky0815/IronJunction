@@ -36,7 +36,7 @@ const scales: Scale[] = [
     z: 3.39,
     r: 0.151,
     max: profile.gauges.speedKmh,
-    limit: 40,
+    limit: profile.maxSpeed,
     divisions: 6,
     label: profile.label,
     unit: 'km/h',
@@ -45,8 +45,8 @@ const scales: Scale[] = [
     y: -0.46,
     z: 3.239,
     r: 0.119,
-    max: 10,
-    limit: 5,
+    max: profile.gauges.pipeBar,
+    limit: profile.brakes.pipeBar,
     divisions: 5,
     label: 'LEITUNG',
     unit: 'bar',
@@ -56,7 +56,7 @@ const scales: Scale[] = [
     z: 3.239,
     r: 0.123,
     max: profile.gauges.brakeBar,
-    limit: profile.brakeBar,
+    limit: profile.brakes.cylinderBar,
     divisions: 6,
     label: 'BREMSE',
     unit: 'bar',
@@ -142,7 +142,7 @@ function lining() {
 const cab = (cutaway: boolean) =>
   cabModel({
     id: profile.id,
-    center: t161Layout.center,
+    layout: t161Layout,
     fixed: () => [
       ...backhead(valve),
       ...gauges(),

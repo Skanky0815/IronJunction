@@ -10,6 +10,5 @@ export function parkCab(s: GameState, c: Consist) {
   delete c.plan;
   cancelReservation(s, c);
   c.cab!.throttle = 0;
-  if (!c.cab!.locoBrake && !c.cab!.brake) c.cab!.brake = 100;
   c.status = 'Angehalten';
 }

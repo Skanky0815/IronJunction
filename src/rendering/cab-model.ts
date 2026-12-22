@@ -1,3 +1,4 @@
+import type { CabLayout } from './cab-layout';
 import { ModelMesh } from './three/model-engine';
 import { Container } from './scene';
 import { ModelLayer } from './model-layer';
@@ -20,9 +21,9 @@ export type CabPivot = {
 };
 
 type Builder = { root: Container; center: number; materials: MaterialPalette };
-type CabModel = {
-  id: CabId;
-  center: number;
+type CabModel<Id extends CabId = CabId> = {
+  id: Id;
+  layout: CabLayout;
   fixed: () => Shapes;
   lettering: () => Lettering;
   pivots: () => CabPivot[];
@@ -78,7 +79,7 @@ function movingParts(builder: Builder, pivots: CabPivot[]) {
 }
 function build(spec: CabModel, materials: MaterialPalette) {
   const root = new Container({ label: spec.id + ':driver-cab' });
-  const builder = { root, center: spec.center, materials };
+  const builder = { root, center: spec.layout.center, materials };
   const fixed = layer(builder, 'backhead', spec.fixed());
   const letters = spec.lettering().mount(root);
   const moving = movingParts(builder, spec.pivots());
@@ -91,11 +92,14 @@ function build(spec: CabModel, materials: MaterialPalette) {
     },
   });
 }
-export const cabModel = (spec: CabModel) => (materials: MaterialPalette) =>
-  gpuScope(() =>
-    build(spec, {
-      ...materials,
-      cabMetal: materials.iron,
-      cabWood: materials.timber,
-    }),
-  );
+export function cabModel<Id extends CabId>(spec: CabModel<Id>) {
+  const create = (materials: MaterialPalette) =>
+    gpuScope(() =>
+      build(spec, {
+        ...materials,
+        cabMetal: materials.iron,
+        cabWood: materials.timber,
+      }),
+    );
+  return Object.assign(create, { id: spec.id, layout: spec.layout });
+}

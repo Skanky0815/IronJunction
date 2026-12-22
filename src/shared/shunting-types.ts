@@ -82,6 +82,9 @@ export type Cab = {
   throttle: number;
   drainsOpen: boolean;
   boilerBar: number;
+  pipeBar: number;
+  trainBar: number;
+  directBar: number;
   brake: number;
   locoBrake: number;
   rolling?: boolean;

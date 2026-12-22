@@ -57,9 +57,7 @@ function atLimit(
   const cab = c?.cab;
   if (!c || !cab || c.uncoupling) return true;
   if (lever === 'throttle')
-    return delta > 0
-      ? !!(cab.brake || cab.locoBrake || !cab.direction || cab.throttle >= 100)
-      : !cab.throttle;
+    return delta > 0 ? !cab.direction || cab.throttle >= 100 : !cab.throttle;
   if (lever === 'direction')
     return (
       cab.direction * delta >= cutoff ||

@@ -23,13 +23,7 @@ export function cabPreview(
   const braking = value === 'closing';
   const power = regulator(value, t);
   return {
-    brake:
-      value === 'halt'
-        ? 100
-        : braking
-          ? Math.round(Math.max(0, 2 * t - 1) * 100)
-          : 0,
-    locoBrake: braking ? Math.round(t * 50) : 0,
+    ...previewBrakes(profile, value, t),
     throttle: power * 100,
     direction:
       value === 'halt'
@@ -46,4 +40,21 @@ export function cabPreview(
 function regulator(value: string, t: number) {
   if (value === 'closing') return Math.max(0, 1 - t * 4);
   return value === 'halt' ? 0 : Math.min(1, t * 2);
+}
+function previewBrakes({ brakes }: CabProfile, value: string, t: number) {
+  const braking = value === 'closing';
+  const brake =
+    value === 'halt'
+      ? 100
+      : braking
+        ? Math.round(Math.max(0, 2 * t - 1) * 100)
+        : 0;
+  const locoBrake = braking ? Math.round(t * 50) : 0;
+  return {
+    brake,
+    locoBrake,
+    pipeBar: brakes.pipeBar - (brakes.serviceDropBar * brake) / 100,
+    trainBar: (brakes.cylinderBar * brake) / 100,
+    directBar: (brakes.cylinderBar * locoBrake) / 100,
+  };
 }

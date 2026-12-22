@@ -1,9 +1,10 @@
 import { cabRadio, validRequest, review } from './cab-radio';
+import { brakeSetting, validBrakes } from './cab-brakes';
 import { activeProfile, cabProfile } from '../shared/cab-profile';
 import { validSteam } from './cab-motion';
 export { cabAcceleration, tickBoiler } from './cab-motion';
 import type { CabAction } from '../shared/protocol';
-import type { Command, Consist, GameState } from '../shared/types';
+import type { Cab, Command, Consist, GameState } from '../shared/types';
 import { ownVehicle } from './prices';
 import { automaticConsist } from './freight';
 import { cargoBusy } from './cargo';
@@ -48,6 +49,11 @@ function take(s: GameState, c: Consist, id: string) {
     throw Error(
       'Nur eine freie eigene Lok mit Führerstand im Stand übernehmen.',
     );
+  pauseOrder(s, c, id);
+  stopConsist(s, c);
+  assignCab(s, c, id);
+}
+function pauseOrder(s: GameState, c: Consist, id: string) {
   const o = shuntingOrder(s, id);
   if (
     o &&
@@ -59,7 +65,9 @@ function take(s: GameState, c: Consist, id: string) {
     o.reason = 'Lok übernommen · nach Rückgabe ausdrücklich fortsetzen.';
     o.beforeCab ??= [...c.vehicleIds];
   }
-  stopConsist(s, c);
+}
+function assignCab(s: GameState, c: Consist, id: string) {
+  const profile = cabProfile(s.vehicles[id])!;
   c.cab = {
     locomotiveId: id,
     direction: 0,
@@ -67,7 +75,10 @@ function take(s: GameState, c: Consist, id: string) {
     locoBrake: 0,
     throttle: 0,
     drainsOpen: false,
-    boilerBar: cabProfile(s.vehicles[id])!.boilerBar,
+    boilerBar: profile.boilerBar,
+    pipeBar: profile.brakes.pipeBar - profile.brakes.serviceDropBar,
+    trainBar: profile.brakes.cylinderBar,
+    directBar: 0,
   };
   parkCab(s, c);
 }
@@ -155,6 +166,17 @@ function stepLever(
   } else if (validPercent(value)) operate(s, c, { kind: lever, value });
 }
 const validPercent = (n: number) => Number.isInteger(n) && n >= 0 && n <= 100;
+function setThrottle(s: GameState, c: Consist, value: number) {
+  const cab = c.cab!;
+  if (value && !cab.direction) throw Error('Zuerst Richtung wählen.');
+  if (value && c.target === null) {
+    beginRolling(s, c);
+    delete cab.request;
+  }
+  cab.throttle = value;
+  if (!value && !c.speed && c.target !== null && !cab.request && !cab.mapTarget)
+    parkCab(s, c);
+}
 function operate(s: GameState, c: Consist, a: CabAction) {
   if (a.kind === 'direction') return setDirection(s, c, a.value);
   if (a.kind === 'step') return stepLever(s, c, a);
@@ -164,25 +186,19 @@ function operate(s: GameState, c: Consist, a: CabAction) {
     return;
   }
   if (a.kind === 'reset') {
-    cab.throttle = 0;
+    setThrottle(s, c, 0);
     cab.brake = 100;
     return;
   }
   if ((a.kind === 'brake' || a.kind === 'locoBrake') && validPercent(a.value)) {
-    cab[a.kind] = a.value;
-    if (a.value) cab.throttle = 0;
+    cab[a.kind] =
+      a.kind === 'brake'
+        ? brakeSetting(activeProfile(s, cab).brakes, cab.brake, a.value)
+        : a.value;
     return;
   }
-  if (a.kind === 'throttle' && validPercent(a.value)) {
-    if (a.value && (cab.brake || cab.locoBrake || !cab.direction))
-      throw Error('Richtung wählen und beide Bremsen lösen.');
-    if (a.value && c.target === null) {
-      beginRolling(s, c);
-      delete cab.request;
-    }
-    cab.throttle = a.value;
-    return;
-  }
+  if (a.kind === 'throttle' && validPercent(a.value))
+    return setThrottle(s, c, a.value);
   stand(s, c, a);
 }
 export function controlCab(s: GameState, cmd: CommandOf<'cab'>) {
@@ -214,25 +230,33 @@ function validRolling(c: Consist) {
     (rolling === true && c.target !== null && c.stopReason === 'destination')
   );
 }
+function validLevers(cab: Cab, cutoff: number) {
+  return (
+    Number.isInteger(cab.direction) &&
+    Math.abs(cab.direction) <= cutoff &&
+    validPercent(cab.brake) &&
+    validPercent(cab.locoBrake) &&
+    validPercent(cab.throttle) &&
+    (!cab.throttle || cab.direction !== 0)
+  );
+}
 export function restoreCab(s: GameState) {
   const active = s.consists.filter((c) => c.cab !== undefined);
   if (!active.length) return s;
   const c = active[0],
-    cab = c.cab;
+    cab = c.cab,
+    profile = cab && cabProfile(s.vehicles[cab.locomotiveId]);
   if (
     active.length !== 1 ||
     !cab ||
+    !profile ||
     !validRequest(s, c) ||
     !eligible(s, c, cab.locomotiveId) ||
-    !Number.isInteger(cab.direction) ||
-    Math.abs(cab.direction) > activeProfile(s, cab).cutoff ||
-    !validPercent(cab.brake) ||
-    !validPercent(cab.locoBrake) ||
-    !validPercent(cab.throttle) ||
-    !validSteam(activeProfile(s, cab), cab) ||
+    !validLevers(cab, profile.cutoff) ||
+    !validSteam(profile, cab) ||
+    !validBrakes(cab, profile.brakes) ||
     (cab.direction &&
       Math.sign(cab.direction) !== s.vehicles[cab.locomotiveId].facing) ||
-    (cab.throttle && !cab.direction) ||
     !validRolling(c) ||
     c.journey ||
     c.reverseGoal ||

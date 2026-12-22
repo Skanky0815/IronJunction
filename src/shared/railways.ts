@@ -16,3 +16,15 @@ export const railwayCodes: Record<Railway, string> = {
   baden: 'Bad.St.B.',
   wuerttemberg: 'K.W.St.E.',
 };
+
+const designations: Record<Railway, string> = {
+  preussen: 'Preußische',
+  bayern: 'Bayerische',
+  sachsen: 'Sächsische',
+  wuerttemberg: 'Württembergische',
+  baden: 'Badische',
+};
+
+export function locomotiveName(administration: Railway, short: string) {
+  return `${designations[administration]} ${short}`;
+}

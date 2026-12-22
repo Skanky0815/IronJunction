@@ -39,7 +39,7 @@ const labels = {
   locoBrake: 'Lokbremse · nach links anlegen, nach rechts lösen',
 };
 function locked(cab: Cab) {
-  return !!(cab.brake || cab.locoBrake || !cab.direction);
+  return !cab.direction;
 }
 function hint(hover: Lever | undefined, { cab }: Props) {
   if (!hover) return 'Rechte Maustaste halten und ziehen zum Umschauen';
@@ -47,8 +47,7 @@ function hint(hover: Lever | undefined, { cab }: Props) {
     return cab.drainsOpen
       ? 'Zylinderhähne schließen (C)'
       : 'Zylinderhähne öffnen (C)';
-  if (hover === 'throttle' && locked(cab))
-    return 'Regler · Richtung wählen und beide Bremsen lösen';
+  if (hover === 'throttle' && locked(cab)) return 'Regler · Richtung wählen';
   return labels[hover];
 }
 function locate(e: Event, { look, cab, profile }: Props) {

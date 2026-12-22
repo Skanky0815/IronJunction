@@ -110,7 +110,7 @@ function side(s: number) {
 const cab = (cutaway: boolean) =>
   cabModel({
     id: t11Profile.id,
-    center: t11Layout.center,
+    layout: t11Layout,
     fixed: () => [
       ...(cutaway ? [] : trim()),
       ...t11Backhead(),

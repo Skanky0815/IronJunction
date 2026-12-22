@@ -59,9 +59,11 @@ it('keeps the same controls when looking around and cuts power on blur', () => {
 });
 
 it('steps the reverser, regulator and independent brakes from the German keyboard', () => {
-  const { latest, send } = renderWithGame(
+  const state = testgleisState();
+  state.paused = false;
+  const { latest, send, run } = renderWithGame(
     (ctx) => <View ctx={ctx} />,
-    testgleisState(),
+    state,
   );
   const cab = () => latest.state.consists[0].cab!;
   const press = (key: string) => {
@@ -97,10 +99,18 @@ it('steps the reverser, regulator and independent brakes from the German keyboar
   press('+');
   press('+');
   press('ü');
-  expect(cab()).toMatchObject({ brake: 0, locoBrake: 1, throttle: 0 });
+  expect(cab()).toMatchObject({ brake: 0, locoBrake: 1, throttle: 1 });
   const slider = screen.getByRole('slider', { name: 'Lokbremse' });
   fireEvent.change(slider, { target: { value: '37' } });
   expect(cab().locoBrake).toBe(37);
+  const gauge = (name: string) =>
+    screen.getByRole('meter', { name }).getAttribute('aria-valuenow');
+  expect(gauge('Leitung')).toBe('3.5');
+  expect(gauge('Bremszyl.')).toBe('3.8');
+  press('a');
+  expect(cab().throttle).toBe(2);
+  run(4);
+  expect(gauge('Leitung')).toBe('5');
   expect(
     screen
       .getByRole('meter', { name: 'Bremszyl.' })

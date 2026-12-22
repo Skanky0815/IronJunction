@@ -51,7 +51,7 @@ it('coasts, rejects a moving reversal and handoff, and needs fresh input after r
   const s = testgleisState(),
     c = s.consists[0];
   start(s);
-  run(s, 2);
+  run(s, 4);
   const speed = c.speed;
   expect(speed).toBeGreaterThan(0);
   cab(
@@ -64,7 +64,7 @@ it('coasts, rejects a moving reversal and handoff, and needs fresh input after r
   expect(c.speed).toBeCloseTo(speed - 0.01);
   expect(c.cab?.direction).toBe(75);
   cab(s, { kind: 'throttle', value: 2 }, { kind: 'reset' });
-  run(s, 3);
+  run(s, 6);
   expect(c.speed).toBe(0);
   expect(c.cab?.throttle).toBe(0);
   expect(s.reservations).toHaveLength(0);
@@ -172,12 +172,28 @@ it('restores a secured cab without restoring power', () => {
     { kind: 'direction', value: 75 },
     { kind: 'brake', value: 0 },
   );
-  expect(validateSave(s).consists.find((c) => c.cab)?.cab).toMatchObject({
+  run(s, 1);
+  const loaded = validateSave(structuredClone(s));
+  const b = loaded.consists.find((c) => c.cab)!.cab!;
+  expect(b).toMatchObject({
+    pipeBar: s.consists.find((c) => c.cab)!.cab!.pipeBar,
+    trainBar: s.consists.find((c) => c.cab)!.cab!.trainBar,
     brake: 100,
     throttle: 0,
   });
 });
 
+it.each([
+  { pipeBar: 0 },
+  { trainBar: 3.81 },
+  { directBar: -1 },
+  { trainBar: NaN },
+])('rejects invalid pressure %o', (patch) => {
+  const s = testgleisState();
+  cab(s, { kind: 'take' });
+  Object.assign(s.consists[0].cab!, patch);
+  expect(() => restoreCab(s)).toThrow('Ungültige Loksteuerung.');
+});
 it('rejects a conflicting reservation without displacing its owner', () => {
   const s = testgleisState();
   const [c, w] = s.consists;
@@ -203,6 +219,93 @@ it('does not take over a locomotive assigned to the freight service', () => {
   expect(c.cab).toBeUndefined();
 });
 
+for (const [label, create] of [
+  ['T 3', testgleisState],
+  ['T 11 + Pw3', t11CabState],
+] as const) {
+  it(
+    label + ' builds and releases pressure in bounded steps while stationary',
+    () => {
+      const s = create(),
+        c = s.consists[0];
+      cab(s, { kind: 'take' }, { kind: 'brake', value: 0 });
+      const b = c.cab!;
+      expect(b).toMatchObject({ pipeBar: 3.5, trainBar: 3.8, directBar: 0 });
+      run(s, 1);
+      expect(b.pipeBar).toBeCloseTo(4.25);
+      expect(b.trainBar).toBeCloseTo((3.8 * 2) / 3);
+      run(s, 2);
+      expect(b).toMatchObject({ pipeBar: 5, trainBar: 0 });
+      cab(s, { kind: 'brake', value: 50 });
+      run(s, 1);
+      expect(b.pipeBar).toBeCloseTo(4.25);
+      expect(b.trainBar).toBeCloseTo(1.9);
+      expect(cabAcceleration(s, c, 0)).toBeCloseTo(-SERVICE_BRAKE / 2);
+      cab(s, { kind: 'locoBrake', value: 100 });
+      run(s, 1);
+      expect(b.pipeBar).toBeCloseTo(4.25);
+      const loco = s.vehicles[locomotiveId];
+      const mass = c.vehicleIds.reduce(
+        (sum, id) => sum + s.vehicles[id].weight + s.vehicles[id].load,
+        0,
+      );
+      expect(cabAcceleration(s, c, 0)).toBeCloseTo(
+        -SERVICE_BRAKE * (0.5 + (0.5 * (loco.weight + loco.load)) / mass),
+      );
+      cab(s, { kind: 'brake', value: 100 });
+      run(s, 2);
+      expect(b).toMatchObject({ pipeBar: 3.5, trainBar: 3.8, directBar: 3.8 });
+      expect(cabAcceleration(s, c, 0)).toBeCloseTo(-SERVICE_BRAKE);
+      expect(c.speed).toBe(0);
+    },
+  );
+}
+it('keeps both brake controls independent of power, neutral and parking', () => {
+  const s = testgleisState(),
+    c = s.consists[0];
+  cab(
+    s,
+    { kind: 'take' },
+    { kind: 'direction', value: 75 },
+    { kind: 'throttle', value: 50 },
+  );
+  run(s, 1);
+  expect(c.speed).toBe(0);
+  expect(c.cab?.throttle).toBe(50);
+  cab(s, { kind: 'brake', value: 0 }, { kind: 'locoBrake', value: 20 });
+  run(s, 5);
+  expect(c.speed).toBeGreaterThan(0);
+  expect(c.cab).toMatchObject({ brake: 0, locoBrake: 20, throttle: 50 });
+  cab(s, { kind: 'locoBrake', value: 0 }, { kind: 'throttle', value: 0 });
+  run(s, 1);
+  expect(c.cab).toMatchObject({
+    brake: 0,
+    locoBrake: 0,
+    trainBar: 0,
+    directBar: 0,
+  });
+  cab(s, { kind: 'direction', value: 0 });
+  expect(c.cab?.brake).toBe(0);
+});
+it('leaves released valves alone on reaching a stop or clearing a route', () => {
+  const s = testgleisState(),
+    c = s.consists[0];
+  start(s, 90);
+  run(s, 25);
+  expect(c.cab).toMatchObject({ brake: 0, locoBrake: 0, throttle: 0 });
+  cab(
+    s,
+    { kind: 'route', edgeId: 'zufahrt', distance: 100 },
+    { kind: 'direction', value: 0 },
+  );
+  expect(c.target).toBeNull();
+  expect(c.cab).toMatchObject({
+    brake: 0,
+    locoBrake: 0,
+    pipeBar: 5,
+    trainBar: 0,
+  });
+});
 it('scales independent braking by locomotive mass and never doubles train braking', () => {
   const s = testgleisState(),
     [c, w] = s.consists;
@@ -212,6 +315,7 @@ it('scales independent braking by locomotive mass and never doubles train brakin
     { kind: 'brake', value: 0 },
     { kind: 'locoBrake', value: 100 },
   );
+  run(s, 4);
   expect(cabAcceleration(s, c, 0)).toBeCloseTo(-SERVICE_BRAKE);
   c.vehicleIds.push(...w.vehicleIds);
   s.consists.pop();
@@ -223,7 +327,10 @@ it('scales independent braking by locomotive mass and never doubles train brakin
     (-SERVICE_BRAKE * s.vehicles[locomotiveId].weight) / mass,
   );
   cab(s, { kind: 'brake', value: 100 });
-  expect(cabAcceleration(s, c, 0)).toBeCloseTo(-SERVICE_BRAKE);
+  run(s, 3);
+  expect(cabAcceleration(s, c, 0)).toBeCloseTo(
+    (-SERVICE_BRAKE * s.vehicles[locomotiveId].weight) / mass,
+  );
 });
 
 it('applies intermediate brake percentages without adding both forces on the locomotive', () => {
@@ -235,10 +342,13 @@ it('applies intermediate brake percentages without adding both forces on the loc
     { kind: 'brake', value: 36 },
     { kind: 'locoBrake', value: 61 },
   );
+  run(s, 4);
   expect(cabAcceleration(s, c, 0)).toBeCloseTo(-SERVICE_BRAKE * 0.61);
   cab(s, { kind: 'locoBrake', value: 13 });
+  run(s, 4);
   expect(cabAcceleration(s, c, 0)).toBeCloseTo(-SERVICE_BRAKE * 0.36);
   cab(s, { kind: 'step', lever: 'brake', delta: -1 });
+  run(s, 4);
   expect(cabAcceleration(s, c, 0)).toBeCloseTo(-SERVICE_BRAKE * 0.35);
 });
 function freeDrive(s: GameState, direction: 1 | -1 = 1) {
@@ -262,7 +372,7 @@ it('renews a rolling reservation without a destination or changing points', () =
   expect(s.reservations).toHaveLength(1);
   expect(s.reservations[0].headAtStart).toBe(first.headAtStart);
   expect(s.network.switches.map((sw) => sw.active)).toEqual(points);
-  cab(s, { kind: 'brake', value: 100 });
+  cab(s, { kind: 'throttle', value: 0 }, { kind: 'brake', value: 100 });
   run(s, 14);
   expect(c.speed).toBe(0);
   expect(c.cab?.rolling).toBeUndefined();
@@ -313,7 +423,7 @@ it('adjusts cutoff under power without reversing a moving locomotive', () => {
   const s = testgleisState(),
     c = s.consists[0];
   freeDrive(s);
-  run(s, 1);
+  run(s, 4);
   cab(s, { kind: 'direction', value: 30 }, { kind: 'throttle', value: 50 });
   expect(cabAcceleration(s, c, 1)).toBeCloseTo((0.2 * c.cab!.boilerBar) / 12);
   cab(s, { kind: 'direction', value: -25 });
@@ -326,8 +436,14 @@ it('adjusts cutoff under power without reversing a moving locomotive', () => {
 it('vents steam on demand and rebuilds boiler pressure when coasting', () => {
   const s = testgleisState(),
     c = s.consists[0];
-  freeDrive(s);
-  cab(s, { kind: 'drains' });
+  cab(s, { kind: 'take' }, { kind: 'brake', value: 0 });
+  run(s, 4);
+  cab(
+    s,
+    { kind: 'direction', value: 75 },
+    { kind: 'throttle', value: 100 },
+    { kind: 'drains' },
+  );
   expect(cabAcceleration(s, c, 1)).toBeCloseTo(0.85);
   run(s, 3);
   const low = c.cab!.boilerBar;
@@ -366,13 +482,14 @@ it('drives an owned T 11 and keeps the Pw3 behind it during free running', () =>
     { kind: 'brake', value: 0 },
     { kind: 'throttle', value: 45 },
   );
-  run(s, 2);
+  run(s, 5);
   expect(c.head).toBeGreaterThan(head);
   expect(c.cab?.boilerBar).toBeLessThan(12);
   expect(c.vehicleIds).toEqual([loco.id, van.id]);
   cab(s, { kind: 'brake', value: 100 });
-  run(s, 4);
+  run(s, 6);
   expect(c.speed).toBe(0);
+  expect(c.cab?.throttle).toBe(45);
   cab(s, { kind: 'return' });
   expect(c.cab).toBeUndefined();
 });

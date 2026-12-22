@@ -128,14 +128,9 @@ function levers(parts: TankControls, rim: number, valve: number) {
 }
 export function tankAngles(
   v: CabReadings,
-  { scales, profile, parts: { wheelAngle, valveAngle } }: Panel,
+  { scales, parts: { wheelAngle, valveAngle } }: Panel,
 ) {
-  const values = [
-    v.boilerBar,
-    v.speed * 3.6,
-    5 - (1.5 * v.brake) / 100,
-    cylinderBar(profile, v),
-  ];
+  const values = [v.boilerBar, v.speed * 3.6, v.pipeBar, cylinderBar(v)];
   return [
     ...values.map((value, i) => needleAngle(value / scales[i].max)),
     wheelAngle(v.direction),

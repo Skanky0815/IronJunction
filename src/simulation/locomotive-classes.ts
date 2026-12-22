@@ -1,6 +1,7 @@
 import { DXI } from '../shared/dxi-geometry';
 import { PTL } from '../shared/ptl-geometry';
-import type { Railway } from '../shared/railways';
+import type { RegisteredCab } from '../shared/cab-profile';
+import { locomotiveName, type Railway } from '../shared/railways';
 import { finishedLocomotive } from './finished-vehicles';
 import type { Vehicle } from '../shared/types';
 import type { TrainCategory } from './train-categories';
@@ -12,6 +13,7 @@ import { tenderRows } from './locomotive-rows-t';
 import { serviceClasses } from './locomotive-service';
 
 export type LocomotiveClass = {
+  cab?: RegisteredCab;
   administration: Railway;
   suppliers: readonly Railway[];
   key: string;
@@ -59,20 +61,13 @@ function assumptions(row: LocomotiveRow, estimated: boolean) {
   ];
 }
 
-const designations: Record<Railway, string> = {
-  preussen: 'Preußische',
-  bayern: 'Bayerische',
-  sachsen: 'Sächsische',
-  wuerttemberg: 'Württembergische',
-  baden: 'Badische',
-};
-
 function designation(row: LocomotiveRow, administration: Railway) {
   return {
     key: row.key,
     administration,
     suppliers: [administration],
-    model: `${designations[administration]} ${row.short}`,
+    model: locomotiveName(administration, row.short),
+    ...(row.cab && { cab: row.cab }),
     short: row.short,
   };
 }

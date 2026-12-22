@@ -1,9 +1,9 @@
-import { t161Layout } from './t161-cab-layout';
 import type { Cab, Point } from '../shared/types';
 import type { CabId } from '../shared/cab-profile';
 import type { CabLook } from './world-view-types';
-import { t11Layout } from './t11-cab-layout';
-import { t3Layout } from './t3-cab-layout';
+import { createT161Cab } from './t161-cab-drawing';
+import { createT11Cab } from './t11-cab-drawing';
+import { createDriverCab } from './t3-cab-drawing';
 
 export type Project = (x: number, y: number, z: number) => Point;
 export type Lever = 'direction' | 'throttle' | 'brake' | 'locoBrake' | 'drains';
@@ -30,8 +30,12 @@ export type CabLayout = {
     cab: Cab,
   ) => { targets: Target[]; wheel?: Wheel };
 };
-export const cabLayouts: Record<CabId, CabLayout> = {
-  t3: t3Layout,
-  t11: t11Layout,
-  t161: t161Layout,
-};
+export const cabModels = {
+  [createDriverCab.id]: createDriverCab,
+  [createT11Cab.id]: createT11Cab,
+  [createT161Cab.id]: createT161Cab,
+} satisfies Record<CabId, { layout: CabLayout }>;
+
+export const cabLayouts = Object.fromEntries(
+  Object.values(cabModels).map((model) => [model.id, model.layout]),
+) as Record<CabId, CabLayout>;

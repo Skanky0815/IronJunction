@@ -9,7 +9,7 @@ import { cabAngles, cabPivots } from './t3-cab-levers';
 
 export const createDriverCab = cabModel({
   id: t3Profile.id,
-  center: t3Layout.center,
+  layout: t3Layout,
   fixed: () => [
     ...interiorTrim(),
     ...cabFittings(),

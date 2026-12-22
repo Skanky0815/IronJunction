@@ -1,4 +1,6 @@
+import type { RegisteredCab } from '../shared/cab-profile';
 export type LocomotiveRow = {
+  cab?: RegisteredCab;
   key: string;
   short: string;
   serial: string;
