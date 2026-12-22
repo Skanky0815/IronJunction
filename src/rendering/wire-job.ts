@@ -3,7 +3,7 @@ import { roadDucts, wireRoadCover } from './wire-road-ducts';
 import { packModel } from './gpu/packed-model';
 import type { PackOptions } from './gpu/packed-model';
 import { orderedFaces } from './modular/mesh';
-import { bedHeight, onSandPlanum } from './tracks/track3d/track3d-bed-height';
+import { bedHeight } from './tracks/track3d/track3d-bed-height';
 import { shearPart } from './wire-drape';
 import type { Network } from '../shared/types';
 import type { WireRun } from './wire-route-model';
@@ -24,9 +24,7 @@ export type WireJob = PackOptions & {
 
 function prepareStrands(ctx: WireJob, runs: WireRun[]) {
   const bundles = roadDucts(
-    wireBundles(runs, trackWireSamples(ctx.network), (p) =>
-      onSandPlanum(ctx.network, p),
-    ),
+    wireBundles(runs, trackWireSamples(ctx.network)),
     wireRoadCover(ctx.network),
   );
 
@@ -47,9 +45,7 @@ function infrastructure(ctx: WireJob, runs: WireRun[], bundles: WireBundle[]) {
       const lift = axisLift(ctx, b);
       return parts.map((p) => shearPart(p, lift));
     }),
-    ...wireCornerParts(runs, wireRoadCover(ctx.network)).map((p) =>
-      drape(ctx, p),
-    ),
+    ...wireCornerParts(runs, ctx.network).map((p) => drape(ctx, p)),
   ];
 }
 

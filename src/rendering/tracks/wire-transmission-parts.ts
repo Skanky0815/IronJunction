@@ -151,7 +151,10 @@ export function wireCornerParts(progress: number, origin = point()): Part[] {
   ];
 }
 
+export const COVER_HALF = 0.46;
 export function wireCornerCover(origin = point()): Part {
+  const half = COVER_HALF,
+    width = 2 * half;
   return {
     id: 'wire-corner-cover',
     origin,
@@ -168,8 +171,8 @@ export function wireCornerCover(origin = point()): Part {
           0x555f4d,
         );
       }),
-      box(-0.46, -0.46, 0.23, 0.92, 0.92, 0.025, 0x747a64),
-      box(-0.46, -0.008, 0.256, 0.92, 0.016, 0.005, 0x3e493b),
+      box(-half, -half, 0.23, width, width, 0.025, 0x747a64),
+      box(-half, -0.008, 0.256, width, 0.016, 0.005, 0x3e493b),
       ...[-1, 1].map((x) =>
         box(x * 0.25 - 0.025, -0.025, 0.26, 0.05, 0.05, 0.012, 0x97977f),
       ),

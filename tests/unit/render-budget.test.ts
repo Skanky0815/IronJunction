@@ -48,7 +48,6 @@ import {
 } from '../../src/rendering/wire-route-parts';
 import { wireBundles } from '../../src/rendering/wire-bundles';
 import { wireBundleParts } from '../../src/rendering/wire-bundle-parts';
-import { onSandPlanum } from '../../src/rendering/tracks/track3d/track3d-bed-height';
 import { networkRailParts } from '../../src/rendering/tracks/track3d/track3d-network';
 import { vehicleEntry } from '../../src/rendering/vehicle-catalog';
 import { vehicleKind } from '../../src/rendering/vehicle-kinds';
@@ -110,14 +109,12 @@ function settlement() {
 function wireParts() {
   const runs = wireRuns(world.network);
   const bundles = roadDucts(
-    wireBundles(runs, trackWireSamples(world.network), (p) =>
-      onSandPlanum(world.network, p),
-    ),
+    wireBundles(runs, trackWireSamples(world.network)),
     wireRoadCover(world.network),
   );
   return [
     ...bundles.flatMap((b, i) => wireBundleParts(b, i)),
-    ...wireCornerParts(runs, wireRoadCover(world.network)),
+    ...wireCornerParts(runs, world.network),
     ...runs.flatMap(wireTensionerParts),
   ];
 }

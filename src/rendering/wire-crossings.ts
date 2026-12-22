@@ -220,16 +220,43 @@ function members(segments: Segment[], tracks: Point[][]) {
   );
 }
 
+function sharedAnchor(
+  lines: Map<number, { at: Point; normal: Point }[]>,
+  cluster: Member[],
+  anchor: Point,
+  normal: Point,
+) {
+  const ids = [...new Set(cluster.flatMap((m) => m.hits.map((h) => h.track)))];
+  const shared = ids
+    .flatMap((id) => lines.get(id) ?? [])
+    .find(
+      (l) =>
+        Math.abs(l.normal.x * normal.y - l.normal.y * normal.x) < 1e-5 &&
+        Math.abs(
+          (l.at.x - anchor.x) * normal.y - (l.at.y - anchor.y) * normal.x,
+        ) < MERGE_GAP,
+    );
+  const shift = shared
+    ? (shared.at.x - anchor.x) * normal.y - (shared.at.y - anchor.y) * normal.x
+    : 0;
+  const at = point(anchor.x + shift * normal.y, anchor.y - shift * normal.x);
+  for (const id of ids)
+    lines.set(id, [...(lines.get(id) ?? []), { at, normal }]);
+  return at;
+}
+
 function planned(
   segments: Segment[],
   tracks: Point[][],
   sleepers: SleeperFootprint[],
 ) {
   const result: Planned[][] = segments.map(() => []);
+  const lines = new Map<number, { at: Point; normal: Point }[]>();
   for (const cluster of clusterMembers(members(segments, tracks))) {
     const { anchor, normal, range } = crossingLine(cluster, tracks, sleepers);
+    const at = sharedAnchor(lines, cluster, anchor, normal);
     for (const m of cluster)
-      result[m.drop].push({ anchor, normal, ...range(m), t: m.hits[0].t });
+      result[m.drop].push({ anchor: at, normal, ...range(m), t: m.hits[0].t });
   }
   return result.map((list) => list.sort((a, b) => a.t - b.t));
 }
@@ -281,6 +308,7 @@ export function planRouteCrossings(
   tracks: Point[][],
   sleepers: SleeperFootprint[],
   skip: (route: number, index: number, count: number) => boolean,
+  clear: (path: Point[]) => boolean = () => true,
 ): Point[][] {
   const segments = routes.flatMap((points, route) =>
     points
@@ -298,7 +326,9 @@ export function planRouteCrossings(
       const k = segments.findIndex(
         (s) => s.route === route && s.index === index - 1,
       );
-      return [...(k < 0 ? [] : segmentPoints(segments[k].drop, plans[k])), p];
+      if (k < 0 || !plans[k].length) return [p];
+      const via = segmentPoints(segments[k].drop, plans[k]);
+      return clear([points[index - 1], ...via, p]) ? [...via, p] : [p];
     }),
   );
 }

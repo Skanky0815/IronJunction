@@ -75,7 +75,7 @@ export function bundleStrands(bundle: WireBundle, run: WireRun, slot: number) {
   );
 }
 
-const PIECE = 0.4;
+const PIECE = 1.6;
 function channelParts(bundle: WireBundle, id: number) {
   const count = Math.max(1, Math.ceil(bundle.length / PIECE)),
     step = bundle.length / count,

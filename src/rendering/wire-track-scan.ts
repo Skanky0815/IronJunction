@@ -1,17 +1,14 @@
 import type { Network, Point } from '../shared/types';
-import { BALLAST } from './tracks/track3d/track3d-profile';
-import { edgeBedKind } from './tracks/track-bed-model';
+import { SLEEPER } from './tracks/sleeper-model';
 
 export const STEP = 4;
-const OUTSIDE_BED = 1;
+export const WIRE_OFFSET = SLEEPER.length / 2 + 1.25;
 
 export type Hit = { y: number; reach: number; slope: number };
 export type Scan = (x: number) => Hit[];
 
 export function trackReaches(n: Network) {
-  return Object.values(n.edges).map(
-    (e) => BALLAST.crest[edgeBedKind(e.id, n)] + OUTSIDE_BED,
-  );
+  return Object.keys(n.edges).map(() => WIRE_OFFSET);
 }
 
 export function trackScan(tracks: Point[][], reaches: number[]): Scan {

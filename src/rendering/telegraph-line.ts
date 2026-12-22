@@ -1,3 +1,4 @@
+import { approachPoles, clearSpans } from './telegraph-approach';
 import { networkLevel } from '../levels/catalog';
 import type { TelegraphRun } from '../levels/scenery';
 import type { Network, Point } from '../shared/types';
@@ -22,7 +23,11 @@ const POLE = 0x5b4632;
 const PORCELAIN = 0xe8e4d8;
 const WIRE = 0x2a2a28;
 
-export type TelegraphPole = Point & { angle: number; rack?: Part };
+export type TelegraphPole = Point & {
+  angle: number;
+  base?: number;
+  rack?: Part;
+};
 
 function runPoles(n: Network, run: TelegraphRun): TelegraphPole[] {
   const edge = n.edges[run.edge];
@@ -74,7 +79,13 @@ function connect(
     y,
     angle: poles[0].angle,
   }));
-  const line = [...approach, ...poles];
+  const line = approachPoles(
+    n,
+    rack.origin,
+    [...approach, ...poles],
+    TELEGRAPH.spacing,
+  );
+  if (!line) return [...approach, ...poles];
   line[0].rack = rack;
   return line;
 }
@@ -94,14 +105,16 @@ export function telegraphLines(n: Network): TelegraphPole[][] {
       }
       return connect(n, poles, runs[0]?.connection);
     })
-    .filter((line) => line.length > 1);
+    .flatMap((line) => clearSpans(n, line, TELEGRAPH.spacing))
+    .filter((line) => line.length > 1)
+    .map((line) => line.map((p) => ({ ...p, base: groundLevel(n, p) })));
 }
 function insulatorPoints(p: TelegraphPole): Vec3[] {
   const ax = -Math.sin(p.angle),
     ay = Math.cos(p.angle);
   return TELEGRAPH.arms.flatMap((z) =>
     TELEGRAPH.insulators.map((o) =>
-      point(p.x + ax * o, p.y + ay * o, z + 0.14),
+      point(p.x + ax * o, p.y + ay * o, (p.base ?? 0) + z + 0.14),
     ),
   );
 }
@@ -111,16 +124,16 @@ function poleShapes(p: TelegraphPole): Part['shapes'] {
     ay = Math.cos(p.angle),
     arm = (z: number) =>
       tube(
-        point(p.x - ax * 0.85, p.y - ay * 0.85, z),
-        point(p.x + ax * 0.85, p.y + ay * 0.85, z),
+        point(p.x - ax * 0.85, p.y - ay * 0.85, (p.base ?? 0) + z),
+        point(p.x + ax * 0.85, p.y + ay * 0.85, (p.base ?? 0) + z),
         0.05,
         POLE,
         'platformWood',
       );
   return [
     tube(
-      point(p.x, p.y, 0),
-      point(p.x, p.y, TELEGRAPH.height),
+      point(p.x, p.y, p.base ?? 0),
+      point(p.x, p.y, (p.base ?? 0) + TELEGRAPH.height),
       0.11,
       POLE,
       'platformWood',

@@ -1,4 +1,6 @@
 export const views = {
+  einzelweiche: { x: 301, y: 350, zoom: 34 },
+  weichenstrasse: { x: 376, y: 348, zoom: 18 },
   gueterschuppen: { x: 621, y: 310, zoom: 19 },
   laderampe: { x: 725, y: 310, zoom: 19 },
   uferweg: { x: 1020, y: 230, zoom: 5 },

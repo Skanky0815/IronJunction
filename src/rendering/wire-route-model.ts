@@ -1,3 +1,4 @@
+import { turnoutPaths } from './wire-turnout-path';
 import { wireBankSites } from './wire-bank-placement';
 import { planRouteCrossings } from './wire-crossings';
 import { trunkRoutes } from './wire-trunks';
@@ -39,6 +40,7 @@ type Target = Pick<WireRun, 'kind' | 'id' | 'ports'> & { approach: Point };
 type Env = {
   tracks: Point[][];
   sleepers: SleeperFootprint[];
+  paths: ReturnType<typeof turnoutPaths>;
   scan: Scan;
 };
 type Bounds = { x: number; y: number; width: number; height: number };
@@ -47,7 +49,8 @@ export function wireRuns(network: Network): WireRun[] {
   const tracks = trackWireSamples(network),
     sleepers = wireSleeperFootprints(network),
     reaches = trackReaches(network),
-    scan = trackScan(tracks, reaches);
+    scan = trackScan(tracks, reaches),
+    paths = turnoutPaths(network, tracks);
   return network.interlockings.flatMap((box) => {
     const source = interlockingWirePoint(network, box);
     const bounds = interlockingGroundBounds(network, box);
@@ -61,7 +64,7 @@ export function wireRuns(network: Network): WireRun[] {
       lane,
       box.id,
       wireTargets(network, box.id, box.switchIds),
-      { tracks, sleepers, scan },
+      { tracks, sleepers, scan, paths },
     );
   });
 }
@@ -79,16 +82,60 @@ function boxRoutes(
     draftRoutes(source, lane, targets, env.scan),
     env.tracks,
   );
+  return finishRoutes(banked, env, boxId);
+}
+
+function fromBox(points: Point[], paths: Env['paths']) {
+  if (points.length >= 3 && paths.clear(points.slice(0, 2))) {
+    const branch = paths.route(points.slice(1));
+    if (branch) return [points[0], ...branch];
+  }
+  return paths.route(points);
+}
+
+function protectedDraft(
+  d: ReturnType<typeof attachBanks>[number],
+  paths: Env['paths'],
+) {
+  const prefix = d.bank ? fromBox(d.points.slice(0, 4), paths) : [];
+  const rest = d.bank
+    ? paths.route(d.points.slice(5))
+    : fromBox(d.points, paths);
+  if (prefix && rest) {
+    const bay = d.bank ? prefix.length - 1 : -1;
+    if (d.bank) prefix.push(d.points[4]);
+    const points = [...prefix, ...straighten(rest, 1)];
+    if (paths.clear(points)) return { ...d, points, bay };
+  }
+  const direct = paths.route([d.points[0], ...d.points.slice(-2)]);
+  return direct ? { ...d, points: direct, bank: null, bay: -1 } : null;
+}
+
+function finishRoutes(
+  banked: ReturnType<typeof attachBanks>,
+  env: Env,
+  boxId: string,
+) {
+  env.paths.beginBox();
+  const drafts = banked.flatMap((d) => {
+    const draft = protectedDraft(d, env.paths);
+    return draft ? [draft] : [];
+  });
   const routes = planRouteCrossings(
-    banked.map((d) => d.points),
+    drafts.map((d) => d.points),
     env.tracks,
     env.sleepers,
     (route, index, count) =>
-      index === count - 1 || index <= (banked[route].bank ? 4 : 0),
+      index === count - 1 || index === drafts[route].bay || index === 0,
+    env.paths.clear,
   );
-  return banked.map((d, i) =>
-    makeRun(d.target, routes[i], d.bank, d.direction, boxId),
-  );
+  return drafts.map((d, i) => {
+    const { points, bay } = d;
+    const path = env.paths.clear(routes[i]) ? routes[i] : points;
+    const run = makeRun(d.target, path, d.bank, d.direction, boxId);
+    if (d.bank) run.baySegment = path.indexOf(points[bay]);
+    return run;
+  });
 }
 
 function attachBanks(
@@ -109,7 +156,7 @@ function attachBanks(
     return {
       ...d,
       bank,
-      points: bank ? bankPoints(d.points, bank, d.direction) : d.points,
+      points: bank ? bankPoints(d.points, bank, d.direction, lane) : d.points,
     };
   });
 }
@@ -178,7 +225,12 @@ function directPoints(source: Point, lane: Lane, target: Target) {
   );
 }
 
-function bankPoints(points: Point[], bank: Point, direction: number): Point[] {
+function bankPoints(
+  points: Point[],
+  bank: Point,
+  direction: number,
+  lane: Lane,
+): Point[] {
   const inlet = bank.x - direction * 2.5,
     outlet = bank.x + direction * 2.5;
   return [
@@ -187,7 +239,7 @@ function bankPoints(points: Point[], bank: Point, direction: number): Point[] {
     point(inlet, points[1].y),
     point(inlet, bank.y),
     point(outlet, bank.y),
-    point(outlet, points[1].y),
+    lane.point(outlet),
     ...points
       .slice(2)
       .filter(
@@ -197,11 +249,11 @@ function bankPoints(points: Point[], bank: Point, direction: number): Point[] {
   ];
 }
 
-function straighten(points: Point[]) {
+function straighten(points: Point[], keep = 2) {
   return points.filter((p, i) => {
     const a = points[i - 1],
       b = points[i + 1];
-    if (i < 2 || !b) return true;
+    if (i < keep || !b) return true;
     const cross = (p.x - a.x) * (b.y - p.y) - (p.y - a.y) * (b.x - p.x),
       dot = (p.x - a.x) * (b.x - p.x) + (p.y - a.y) * (b.y - p.y);
     return dot <= 0 || Math.abs(cross) > 1e-6 * Math.max(1, dot);

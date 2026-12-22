@@ -1,3 +1,4 @@
+import { clearSpans } from '../../src/rendering/telegraph-approach';
 import { transform } from '../../src/rendering/modular/assembly';
 import { interlockingBuildingPlacement } from '../../src/rendering/interlocking-building-placement';
 import {
@@ -12,7 +13,11 @@ import {
   telegraphLines,
   telegraphParts,
 } from '../../src/rendering/telegraph-line';
-import { nearestSample } from '../../src/rendering/terrain/track-index';
+import { freeCrossing } from '../../src/rendering/line-clearance';
+import {
+  trackHits,
+  nearestSample,
+} from '../../src/rendering/terrain/track-index';
 
 const network = createWorld().network;
 const lines = telegraphLines(network);
@@ -31,11 +36,21 @@ describe('telegraph line', () => {
       }
   });
 
-  it('keeps every pole north of the line and clear of the tracks', () => {
-    for (const pole of lines.flat()) {
-      const { sample, gap } = nearestSample(network, pole);
-      expect(pole.y).toBeLessThan(sample.y);
-      expect(gap).toBeGreaterThan(8);
+  it('keeps the main line north and crosses clear of turnouts before the roof', () => {
+    for (const line of lines) {
+      const roof = line[0].rack!.origin;
+      expect(trackHits(network, roof, line[0])).toHaveLength(0);
+      let crossed = false;
+      for (const [i, pole] of line.entries()) {
+        if (i && trackHits(network, line[i - 1], pole).length) {
+          expect(freeCrossing(network, line[i - 1], pole, !crossed)).toBe(true);
+          crossed = true;
+        }
+        const { sample, gap } = nearestSample(network, pole);
+        if (crossed) expect(pole.y).toBeLessThan(sample.y);
+        expect(gap).toBeGreaterThan(8);
+      }
+      expect(crossed).toBe(true);
     }
   });
 
@@ -83,4 +98,17 @@ describe('telegraph line', () => {
       expect(end.from.z).toBeGreaterThan(rack.origin.z);
     });
   });
+});
+
+it('reroutes a transverse line that would run directly above the switch', () => {
+  const a = { x: 301, y: 338, angle: 0 },
+    b = { x: 301, y: 370, angle: 0 };
+  expect(freeCrossing(network, a, b)).toBe(false);
+  const lines = clearSpans(network, [a, b], TELEGRAPH.spacing);
+  expect(lines).toHaveLength(1);
+  const [line] = lines;
+  expect(line[0]).toEqual(a);
+  expect(line.at(-1)).toEqual(b);
+  for (let i = 1; i < line.length; i++)
+    expect(freeCrossing(network, line[i - 1], line[i])).toBe(true);
 });

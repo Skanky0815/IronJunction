@@ -1,8 +1,17 @@
+import type { Network } from '../shared/types';
+import { edgeLines } from './terrain/track-index';
+import { segmentDistance } from './terrain/terrain-weights';
+import { SLEEPER } from './tracks/sleeper-model';
+import { wireRoadCover } from './wire-road-ducts';
 import { point, placeAssembly } from './modular/assembly';
 import type { Part, PlacedPart, Vec3 } from './modular/assembly';
-import type { Covered } from './wire-route-segments';
+
 import type { WireRun } from './wire-route-model';
-import { wireCornerCover, wireGuideAt } from './tracks/wire-transmission-parts';
+import {
+  COVER_HALF,
+  wireCornerCover,
+  wireGuideAt,
+} from './tracks/wire-transmission-parts';
 import { tensionerAssembly } from './tracks/wire-tensioner-kit';
 import { wireTensionerSite } from './wire-route-strands';
 
@@ -58,14 +67,41 @@ function spaced(corners: [string, Corner][]) {
   return kept;
 }
 
-export function wireCornerParts(runs: WireRun[], road?: Covered) {
+function aboveSleepers(n: Network, c: Corner) {
+  const radius = SLEEPER.length / 2 + COVER_HALF * Math.SQRT2;
+  const { x, y } = c.point;
+  for (const { points, box } of edgeLines(n)) {
+    if (
+      x < box[0] - radius ||
+      x > box[2] + radius ||
+      y < box[1] - radius ||
+      y > box[3] + radius
+    )
+      continue;
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1],
+        b = points[i];
+      const d = segmentDistance(c.point, a, b);
+      if (d > radius) continue;
+      const angle = c.yaw - Math.atan2(b.y - a.y, b.x - a.x);
+      const reach =
+        COVER_HALF * (Math.abs(Math.cos(angle)) + Math.abs(Math.sin(angle)));
+      if (d < SLEEPER.length / 2 + reach) return true;
+    }
+  }
+  return false;
+}
+
+export function wireCornerParts(runs: WireRun[], n: Network) {
+  const road = wireRoadCover(n);
   const corners = new Map<string, Corner>();
   for (const run of runs) {
     const last = run.points.length - (run.kind === 'signal' ? 2 : 1);
     for (let i = 1; i < last; i++) {
       const c = cornerAt(run.points, i),
         key = `${run.points[i].x.toFixed(3)}:${run.points[i].y.toFixed(3)}`;
-      if (c && !road?.(c.point) && !corners.has(key)) corners.set(key, c);
+      if (c && !road(c.point) && !corners.has(key) && !aboveSleepers(n, c))
+        corners.set(key, c);
     }
   }
   const kept = spaced([...corners]);

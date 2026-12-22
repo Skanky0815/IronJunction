@@ -143,8 +143,8 @@ function nearbyTrackIntervals(
     track.flatMap((p): Interval[] => {
       const along = (p.x - a.x) * x + (p.y - a.y) * y;
       const distance = Math.abs((p.x - a.x) * y - (p.y - a.y) * x);
-      if (distance > 2.3) return [];
-      const half = Math.sqrt(2.3 ** 2 - distance ** 2) + 0.5;
+      if (distance > 1.9) return [];
+      const half = Math.sqrt(1.9 ** 2 - distance ** 2) + 0.5;
       const low = Math.max(0, along - half),
         high = Math.min(length, along + half);
       return high > low ? [{ low, high }] : [];
