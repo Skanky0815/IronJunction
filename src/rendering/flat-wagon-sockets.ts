@@ -7,12 +7,12 @@ import {
 } from './flat-wagon-spec';
 
 const atBrakePlatform = (s: FlatWagonSpec, end: number) =>
-  s.variant === 'bay313-cab' && end === 1;
+  s.ostbahn && s.cab && end === 1;
 
 export function flatTailAnchor(s: FlatWagonSpec, end: number, side: number) {
   const beam = flatFrameEnd(s, end);
   return atBrakePlatform(s, end)
-    ? point(beam + 0.465, side * 1.2, 1.21)
+    ? point(beam + (s.gable ? 0.315 : 0.465), side * 1.2, 1.21)
     : point(beam - end * 0.08, side * 1.2, 1.41);
 }
 
@@ -23,7 +23,7 @@ function socket(s: FlatWagonSpec, end: number, side: number) {
         flatFrameEnd(s, end) + 0.07,
         y - 0.035,
         z - 0.13,
-        0.43,
+        x - flatFrameEnd(s, end) - 0.035,
         0.07,
         0.11,
         0x30362f,

@@ -52,7 +52,11 @@ function freightRide(
     v.brakeCab
   )
     return 'stair';
-  if (end > 0 && v.model === FLAT_WAGON_VARIANTS['bay313-cab'].model)
+  if (
+    end > 0 &&
+    (v.model === FLAT_WAGON_VARIANTS['bay313-cab'].model ||
+      v.model === FLAT_WAGON_VARIANTS['bay309-cab'].model)
+  )
     return 'deck';
   if (end > 0 && kind === 'omk') return 'deck';
   if (end > 0 && (v.brakeCab || kind === 'ssml' || kind === 'ommk'))

@@ -49,6 +49,8 @@ export type PreviewValue =
   | 'entryClosed'
   | 'doorLeft'
   | 'doorRight'
+  | 'coverOpen'
+  | 'coverClosed'
   | 'doorOpen'
   | 'hatchOpen'
   | 'hatchClosed'

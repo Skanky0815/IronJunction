@@ -39,11 +39,14 @@ function FreightWagons() {
       Dreiachser nach Blatt 358 I sind ungebremst. Der kurze Ot und die beiden
       bayerischen Wagen nach Blatt 310 fassen jeweils 12,5 t Kohle oder
       Schotter. Alle drei sind ungebremst. Die Wagen nach Blatt 310 nehmen auch
-      12 t Rundholz auf. Blatt 313 I lädt ausschließlich Kohle bis 10 t. Wähle
-      die Ausführung mit Bremserhaus, wenn ein Bremser mitfahren soll. Alle fünf
-      Länderbahnen bieten den Arbeitswagen X für 10 t Schotter ohne Bremsstand,
-      mit Bremserhaus oder mit Handbremsbühne an. Den V für Kleinvieh gibt es
-      mit und ohne Bremserhaus. Den Fischwagen kannst du bei Sachsen kaufen. Er
+      12 t Rundholz auf. Blatt 309 fasst 12,5 t Kohle oder Schotter, Blatt 313 I
+      ausschließlich Kohle bis 10 t. Bei beiden kannst du eine Ausführung mit
+      Bremserhaus wählen. Die Handbremse braucht einen Bremser. Ein Teil der
+      Wagen nach Blatt 309 trägt eine Plane. Sie wird beim Entladen automatisch
+      gerafft und nach dem Beladen wieder zugezogen. Alle fünf Länderbahnen
+      bieten den Arbeitswagen X für 10 t Schotter ohne Bremsstand, mit
+      Bremserhaus oder mit Handbremsbühne an. Den V für Kleinvieh gibt es mit
+      und ohne Bremserhaus. Den Fischwagen kannst du bei Sachsen kaufen. Er
       nimmt ausschließlich Fisch auf, bis zu 15 t.
     </li>
   );

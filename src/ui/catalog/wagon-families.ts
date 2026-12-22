@@ -4,7 +4,14 @@ const freightFamilies = [
   {
     id: 'open-o',
     title: 'O · Offene Güterwagen',
-    keys: ['bay310', 'bay310hoch', 'bay313', 'bay313cab'],
+    keys: [
+      'bay310',
+      'bay310hoch',
+      'bay309',
+      'bay309cab',
+      'bay313',
+      'bay313cab',
+    ],
   },
   {
     id: 'stake-sml',

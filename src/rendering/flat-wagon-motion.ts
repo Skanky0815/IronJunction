@@ -10,6 +10,7 @@ export type FlatWagonMotion = {
   wheel: number;
   door: number;
   doorSide?: number;
+  cover?: number;
 };
 type Moving = {
   phase: string;
@@ -22,13 +23,14 @@ type Moving = {
   body: ModelLayer;
   door: ModelLayer;
   spokes: { part: PlacedPart; layer: ModelLayer }[];
-  lastDoor: number;
-  lastSide?: number;
+  lastAttachments: string;
 };
 const motions = new WeakMap<Container, Moving>();
 const isSpokes = (p: PlacedPart) => p.id.includes(':wheel-spokes:');
-const isDoor = (p: PlacedPart) =>
+const isAttachment = (p: PlacedPart) =>
+  p.id === 'flat:bay309:cover' ||
   p.id.startsWith('flat:cab-door:') ||
+  p.id.startsWith('flat:bay309:door:') ||
   p.id.startsWith('flat:bay313:door:') ||
   p.id.startsWith('flat:bay310:door:');
 export function addFlatWagonMotion(
@@ -42,7 +44,7 @@ export function addFlatWagonMotion(
   const gpu = gpuActive() && !side,
     parts = placedFlatWagon(variant, load, angle);
   const body = omkLayer(
-    gpu ? parts.filter((p) => !isSpokes(p) && !isDoor(p)) : parts,
+    gpu ? parts.filter((p) => !isSpokes(p) && !isAttachment(p)) : parts,
     palette,
     side,
   );
@@ -63,29 +65,24 @@ function register(
   config: Pick<Moving, 'variant' | 'load' | 'palette' | 'angle' | 'side'>,
   layers: Pick<Moving, 'gpu' | 'body' | 'door' | 'spokes'>,
 ) {
-  motions.set(root, { ...config, ...layers, phase: '', lastDoor: -1 });
+  motions.set(root, { ...config, ...layers, phase: '', lastAttachments: '' });
+}
+function motionKey(m: FlatWagonMotion) {
+  return [m.door, m.doorSide ?? 0, m.cover].join('/');
 }
 export function updateFlatWagonMotion(
   root: Container,
   motion: FlatWagonMotion,
 ) {
-  const m = motions.get(root),
-    key = `${motion.wheel}/${motion.door}/${motion.doorSide ?? 0}`;
+  const m = motions.get(root);
+  const attachments = motionKey(motion);
+  const key = motion.wheel + '/' + attachments;
   if (!m || m.phase === key) return false;
   m.phase = key;
   if (m.gpu) {
-    for (const w of m.spokes)
-      gpuModelOf(w.layer)?.roll(motion.wheel, w.part.position.x, 0.5);
-    if (m.lastDoor !== motion.door || m.lastSide !== motion.doorSide)
-      paintDoor(m, motion.door, motion.doorSide);
+    updateAttachments(m, motion, attachments);
   } else {
-    const parts = placedFlatWagon(
-      m.variant,
-      m.load,
-      m.angle,
-      motion.door,
-      motion.doorSide,
-    ).map((p) =>
+    const parts = withAttachments(m, motion).map((p) =>
       isSpokes(p)
         ? { ...p, shapes: p.shapes.map((s) => rollShape(s, motion.wheel)) }
         : p,
@@ -94,17 +91,32 @@ export function updateFlatWagonMotion(
   }
   return true;
 }
-function paintDoor(m: Moving, door: number, doorSide?: number) {
-  m.lastSide = doorSide;
-  m.lastDoor = door;
-  const parts = placedFlatWagon(
+function updateAttachments(
+  m: Moving,
+  motion: FlatWagonMotion,
+  attachments: string,
+) {
+  for (const w of m.spokes)
+    gpuModelOf(w.layer)?.roll(motion.wheel, w.part.position.x, 0.5);
+  if (m.lastAttachments !== attachments) {
+    m.lastAttachments = attachments;
+    paintOmkLayer(
+      m.door,
+      withAttachments(m, motion).filter(isAttachment),
+      m.palette,
+      false,
+    );
+  }
+}
+function withAttachments(m: Moving, motion: FlatWagonMotion) {
+  return placedFlatWagon(
     m.variant,
     m.load,
     m.angle,
-    door,
-    doorSide,
-  ).filter(isDoor);
-  paintOmkLayer(m.door, parts, m.palette, false);
+    motion.door,
+    motion.doorSide,
+    motion.cover,
+  );
 }
 function rollShape(
   s: PlacedPart['shapes'][number],

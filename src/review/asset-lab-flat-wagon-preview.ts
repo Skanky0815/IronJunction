@@ -1,10 +1,11 @@
+import { CARGO_DOOR_SECONDS } from '../simulation/cargo-doors';
 import { definition } from './asset-lab-catalogue';
 import { objectPreview, type PreviewSpec } from './asset-lab-preview-model';
 import type { LabAsset, LabState } from './asset-lab-state';
 import type { FlatWagonMotion } from '../rendering/flat-wagon-motion';
 export function flatWagonPreviewSpec(kind: string): PreviewSpec {
   const variant = definition(kind).object!.variant;
-  const bavarian = variant.startsWith('bay31');
+  const bavarian = variant.startsWith('bay31') || variant.startsWith('bay309');
   const saxon = variant.startsWith('sax15');
   const cab =
     variant.startsWith('bay351') ||
@@ -19,6 +20,7 @@ export function flatWagonPreviewSpec(kind: string): PreviewSpec {
       (bavarian ? ' und Ladetüren' : cab ? ' und Bremserhaustür' : ''),
     duration: 8,
     states: [
+      ...coverStates(variant),
       { value: 'rolling', label: 'Räder vorwärts' },
       { value: 'reverseRolling', label: 'Räder rückwärts' },
       ...(cab || bavarian
@@ -30,15 +32,27 @@ export function flatWagonPreviewSpec(kind: string): PreviewSpec {
     ],
   };
 }
+function coverStates(variant: string): PreviewSpec['states'] {
+  const actions: PreviewSpec['states'] = [
+    { value: 'coverOpen', label: 'Plane raffen' },
+    { value: 'coverClosed', label: 'Plane zuziehen' },
+  ];
+  if (variant.endsWith(':gathered')) return [...actions].reverse();
+  return variant.endsWith(':covered') ? actions : [];
+}
 export function flatWagonPreviewMotion(
   a: LabAsset,
   state: LabState,
 ): FlatWagonMotion {
   const p = objectPreview(state, a),
     elapsed = p.elapsed ?? 0;
-  const t = Math.min(1, elapsed / 2),
+  const t = Math.min(
+      1,
+      elapsed / (a.kind.startsWith('flat:bay309') ? CARGO_DOOR_SECONDS : 2),
+    ),
     ease = t * t * (3 - 2 * t);
   return {
+    cover: previewCover(a.kind, p.value, ease),
     wheel: ['rolling', 'reverseRolling'].includes(p.value)
       ? elapsed * (p.value === 'rolling' ? -1.3 : 1.3)
       : 0,
@@ -52,7 +66,17 @@ function previewTitle(variant: string) {
   if (variant.startsWith('bay349')) return 'Bayern · R Bay 90 · Blatt 349';
   if (variant.startsWith('bay356')) return 'Bayern · Blatt 356';
   if (variant.startsWith('bay358')) return 'Bayern · Blatt 358 I';
+  if (variant.startsWith('bay309')) return 'Bayern · Blatt 309';
   if (variant.startsWith('bay313')) return 'Bayern · Blatt 313 I';
   if (variant.startsWith('bay310')) return 'Bayern · Blatt 310';
   return variant.startsWith('sax15') ? 'Sachsen · 15 t' : 'Sml';
+}
+
+function previewCover(kind: string, value: string, ease: number) {
+  if (!kind.endsWith(':covered') && !kind.endsWith(':gathered'))
+    return undefined;
+  if (value === 'coverClosed') return ease;
+  if (value === 'coverOpen') return 1 - ease;
+  if (kind.endsWith(':gathered')) return 0;
+  return value === 'doorOpen' ? 1 - ease : value === 'doorClosed' ? ease : 1;
 }

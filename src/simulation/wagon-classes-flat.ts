@@ -161,6 +161,31 @@ export const bay310Wagons: WagonDraft[] = bay310Styles.map(
       ' m. Ohne Handbremse.',
   }),
 );
+export const bay309Wagons: WagonDraft[] = [false, true].map((cab) => ({
+  key: cab ? 'bay309cab' : 'bay309',
+  ...FLAT_WAGON_VARIANTS[cab ? 'bay309-cab' : 'bay309'],
+  mark: 'O',
+  name: 'Ostbahnwagen · Blatt 309 ' + (cab ? 'mit' : 'ohne') + ' Bremserhaus',
+  group: 'Güter',
+  shape: 'open',
+  pattern: 'Blatt 309',
+  since: 1858,
+  axles: 2,
+  weight: cab ? 7.3 : 6.2,
+  capacity: 12.5,
+  cab: cab ? 'always' : 'none',
+  ...(cab ? {} : { brakeAlternative: 'bay309cab' }),
+  loads: ['Kohle', 'Schotter'],
+  goods: mineralFreight(12.5, 75, 125).filter(
+    (g) => g.commodity === 'Kohle' || g.commodity === 'Schotter',
+  ),
+  assumed: cab ? ['Bremsgewicht', 'Anstrich'] : ['Anstrich'],
+  info:
+    'Bayerischer Ostbahnwagen mit Giebelbalken für eine Wagendecke. Lädt bis zu 12,5 t Kohle oder Schotter. ' +
+    (cab
+      ? 'Die Handbremse wirkt bei besetztem Bremserhaus.'
+      : 'Ungebremste Ausführung.'),
+}));
 export const bay313Wagons: WagonDraft[] = [false, true].map((cab) => ({
   key: cab ? 'bay313cab' : 'bay313',
   ...FLAT_WAGON_VARIANTS[cab ? 'bay313-cab' : 'bay313'],

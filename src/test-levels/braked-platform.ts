@@ -5,10 +5,11 @@ import { locomotiveClass } from '../simulation/locomotive-classes';
 import { applyCommand } from '../simulation/engine';
 import { locomotiveVehicle } from '../simulation/locomotive-vehicle';
 import { curvedSiding, levelState, parked, type TestLevel } from './kit';
-import { bay313Wagon } from './bay313-wagon';
+import { bay309Wagon, bay313Wagon } from './bay313-wagon';
 import { bayPlatformWagon } from './bay-platform-wagon';
 
 const names = {
+  bay309: 'Bayern · O Blatt 309',
   bay313: 'Bayern · O Blatt 313 I',
   bay351: 'Bayern · Rm Bay 01 · Blatt 351',
   bay356: 'Bayern · Sml Blatt 356',
@@ -17,12 +18,13 @@ type BrakedPlatform = keyof typeof names;
 function formation(key: BrakedPlatform, end?: 1 | -1) {
   const spec = locomotiveClass('Bayerische D XI')!;
   const loco = locomotiveVehicle(spec, 'dxi-1', spec.number);
+  const wagon = key === 'bay309' ? bay309Wagon : bay313Wagon;
   const cars =
-    key === 'bay313'
+    key === 'bay313' || key === 'bay309'
       ? [
-          bay313Wagon(end !== -1),
-          bay313Wagon(false, 'coal', 1),
-          bay313Wagon(true, 'coal', 2),
+          wagon(end !== -1),
+          wagon(false, key === 'bay309' ? 'gravel' : 'coal', 1),
+          wagon(true, 'coal', 2),
         ]
       : ['empty', 'boards', 'logs'].map((mode, i) =>
           bayPlatformWagon(key, mode, i),

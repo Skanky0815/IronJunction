@@ -91,8 +91,7 @@ function withSpeed(c: WagonDraft): WagonClass {
       : c.key === 'pwpostl' ||
           c.key === 'gwl' ||
           bay310Style(c.key) ||
-          c.key === 'bay313' ||
-          c.key === 'bay313cab' ||
+          ['bay309', 'bay309cab', 'bay313', 'bay313cab'].includes(c.key) ||
           c.key === 'bay349' ||
           c.key === 'bay358' ||
           c.key === 'bay351' ||

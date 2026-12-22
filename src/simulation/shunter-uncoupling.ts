@@ -77,8 +77,9 @@ export function offsets(s: GameState, ids: string[]) {
 
 function wagonSlot(v: Vehicle, end: 1 | -1) {
   const key = wagonClass(v.model)?.key;
-  if (key === 'bay313' || key === 'bay313cab')
-    return ostbahnStand(v.length, end, !!v.brakeCab);
+  const gable = key === 'bay309' || key === 'bay309cab';
+  if (gable || key === 'bay313' || key === 'bay313cab')
+    return ostbahnStand(v.length, end, !!v.brakeCab, gable);
   if (
     key === 'bay349' ||
     key === 'bay351' ||

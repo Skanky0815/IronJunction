@@ -53,9 +53,9 @@ export const WAGON_TYPES: WagonType[] = [
   goods('smlru', 'Sml (Ru)', ['smlru'], ['Rundholz', 'Schnittholz']),
   goods(
     'o',
-    'O / Oc · Bayern Blatt 310 und 313',
-    ['bay310', 'bay310hoch', 'bay313', 'bay313cab'],
-    ['Schotter', 'Kohle', 'Kohle', 'Kohle'],
+    'O / Oc · Bayern Blatt 309, 310 und 313',
+    ['bay310', 'bay310hoch', 'bay309', 'bay309cab', 'bay313', 'bay313cab'],
+    ['Schotter', 'Kohle', 'Schotter', 'Kohle', 'Kohle', 'Kohle'],
   ),
   goods(
     'flachwagen',

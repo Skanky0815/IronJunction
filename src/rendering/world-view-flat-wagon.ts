@@ -1,3 +1,4 @@
+import { wagonCover } from './bay309-cover';
 import { cargoDoorStates, CLOSED_CARGO_DOORS } from '../simulation/cargo-doors';
 import { Container, Graphics } from './scene';
 import type { GameState, Vehicle } from '../shared/types';
@@ -36,6 +37,7 @@ export function createWorldFlatWagon(
           changed =
             updateFlatWagonMotion(root, {
               wheel: wheels.phase(id),
+              cover: wagonCover(s.vehicles[id], s.orders),
               ...(doors.get(id) ?? CLOSED_CARGO_DOORS),
             }) || changed;
       return changed;
@@ -83,7 +85,7 @@ function placeWagon(
     () => {
       const root = buildFlat(v, materials);
       root.addChild(selection(v, 0));
-      updateFlatWagonMotion(root, { wheel: wheels.phase(v.id), door: 0 });
+      updateFlatWagonMotion(root, initialMotion(v, s, wheels));
       entries.set(v.id, root);
       return root;
     },
@@ -95,4 +97,8 @@ function placeWagon(
     draw: (angle) => selection(v, angle),
   });
   object.getChildByLabel('flat-selection')!.visible = selected;
+}
+
+function initialMotion(v: Vehicle, s: GameState, wheels: WheelPhases) {
+  return { wheel: wheels.phase(v.id), door: 0, cover: wagonCover(v, s.orders) };
 }

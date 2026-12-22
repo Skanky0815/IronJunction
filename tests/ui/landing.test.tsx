@@ -418,5 +418,14 @@ it('zeigt beide Ostbahnwagen als Varianten der vorhandenen O-Wagen', () => {
       card.getByTestId('fleet-portrait').getAttribute('data-brake-cab'),
     ).toBe(String(cab));
     expect(card.getByText(cab ? '7 t' : '6 t')).toBeTruthy();
+    fireEvent.click(
+      card.getByRole('radio', {
+        name: cab ? /309 · mit Bremserhaus/ : /309 · ohne Bremserhaus/,
+      }),
+    );
+    expect(
+      card.getByTestId('fleet-portrait').getAttribute('data-brake-cab'),
+    ).toBe(String(cab));
+    expect(card.getByText(cab ? '7,3 t' : '6,2 t')).toBeTruthy();
   }
 });

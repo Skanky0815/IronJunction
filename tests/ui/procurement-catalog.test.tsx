@@ -362,5 +362,5 @@ it('bietet die beiden Ostbahnwagen zusammen mit Blatt 310 unter O an', () => {
   const group = catalogFamilies(offers(), 'wagon', '', 'bayern').find(
     (g) => g.id === 'open-o',
   )!;
-  expect(group.offers).toHaveLength(4);
+  expect(group.offers).toHaveLength(6);
 });

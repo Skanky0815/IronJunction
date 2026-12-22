@@ -26,6 +26,8 @@ export const SHUNTER_PLATFORMS = new Set([
   'smlprcab',
   'bay310',
   'bay310hoch',
+  'bay309',
+  'bay309cab',
   'bay313',
   'bay313cab',
   'bay349',
@@ -147,9 +149,14 @@ export function localDeck(key: LocalKey, end: number) {
   return { x: end * (localCars[key].half + 0.4), y: end * 0.92, z: 1.205 };
 }
 
-export function ostbahnStand(length: number, end: number, cab: boolean) {
+export function ostbahnStand(
+  length: number,
+  end: number,
+  cab: boolean,
+  gable: boolean,
+) {
   return cab && end > 0
-    ? { x: length / 2 - 0.65, y: 0.87, z: 1.2 }
+    ? { x: length / 2 - (gable ? 0.8 : 0.65), y: 0.87, z: gable ? 1.202 : 1.2 }
     : bayPlatformStand(length, end, false);
 }
 export function bayPlatformStand(length: number, end: number, cab: boolean) {

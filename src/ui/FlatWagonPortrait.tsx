@@ -1,3 +1,4 @@
+import { hasBay309Cover } from '../rendering/bay309-cover';
 import { flatPlates } from '../rendering/goods-wagon-plates';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { placedFlatWagon } from '../rendering/flat-wagon-model';
@@ -14,15 +15,18 @@ export function FlatWagonPortrait({ vehicle }: { vehicle: PortraitVehicle }) {
     [failed, setFailed] = useState(false);
   const variant = flatWagonVariant(vehicle)!,
     load = usePortraitLoad(vehicle);
+  const cover = hasBay309Cover(vehicle.model, vehicle.number)
+    ? Number(load !== 'empty')
+    : undefined;
   useEffect(
     () =>
       mountWagonPortrait(
         host.current!,
-        placedFlatWagon(variant, load),
+        placedFlatWagon(variant, load, 0, 0, 0, cover),
         flatPlates(variant, vehicle.administration, vehicle.number),
         () => setFailed(true),
       ),
-    [variant, load, vehicle.administration, vehicle.number],
+    [variant, load, cover, vehicle.administration, vehicle.number],
   );
   return (
     <div

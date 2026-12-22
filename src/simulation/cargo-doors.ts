@@ -22,6 +22,8 @@ export function cargoDoorOpening(o: CargoOrder) {
 const unloadOnly = [
   'bay310',
   'bay310hoch',
+  'bay309',
+  'bay309cab',
   'bay313',
   'bay313cab',
   'omk',

@@ -128,6 +128,8 @@ it('mans the rear Saxon brake cab on the I TV train', () => {
 
 it.each([
   ...bay310Styles,
+  { key: 'bay309', variant: 'bay309' },
+  { key: 'bay309cab', variant: 'bay309-cab' },
   { key: 'bay313', variant: 'bay313' },
   { key: 'bay313cab', variant: 'bay313-cab' },
   { key: 'bay351', variant: 'bay351' },
@@ -146,13 +148,21 @@ it.each([
       model,
       capacity: key.startsWith('bay313')
         ? 10
-        : key.startsWith('bay310')
+        : key.startsWith('bay310') || key.startsWith('bay309')
           ? 12.5
           : 15,
-      brakeCab: key === 'bay313cab' || key === 'bay351' || key === 'bay356',
+      brakeCab:
+        key === 'bay309cab' ||
+        key === 'bay313cab' ||
+        key === 'bay351' ||
+        key === 'bay356',
     });
     expect(brakeEquipment(v).handWeight).toBe(
-      key === 'bay313cab' ? 8 : key === 'bay351' || key === 'bay356' ? 10 : 0,
+      key === 'bay309cab' || key === 'bay313cab'
+        ? 8
+        : key === 'bay351' || key === 'bay356'
+          ? 10
+          : 0,
     );
     expect(
       flatPlates(variant, v.administration, v.number).flatMap(
@@ -174,4 +184,20 @@ it.each([
     suppliers: ['bayern'],
   });
   expect(c.goods).toEqual([{ commodity: 'Kohle', amount: 10, duration: 100 }]);
+});
+
+it.each([
+  ['bay309', 3400],
+  ['bay309cab', 4000],
+] as const)('verkauft %s bei Bayern für Kohle und Schotter', (key, price) => {
+  const c = wagonClasses.find((w) => w.key === key)!;
+  expect(offerFor(c.model)).toMatchObject({
+    kind: 'wagon',
+    price,
+    suppliers: ['bayern'],
+  });
+  expect(c.goods).toEqual([
+    { commodity: 'Schotter', amount: 12.5, duration: 75 },
+    { commodity: 'Kohle', amount: 12.5, duration: 125 },
+  ]);
 });

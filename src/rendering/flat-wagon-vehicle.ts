@@ -21,7 +21,8 @@ export function flatWagonLoad(
   v: Pick<Vehicle, 'model' | 'load' | 'cargo'>,
 ): FlatWagonLoad {
   if (v.load <= 0) return 'empty';
-  if (flatWagonVariant(v)?.startsWith('bay31')) {
+  const variant = flatWagonVariant(v);
+  if (variant?.startsWith('bay309') || variant?.startsWith('bay31')) {
     const bulk = bay310LoadKeys.find((key) => bay310Loads[key] === v.cargo);
     if (!bulk) return 'empty';
     const spec = cargoSpec(v.model, bay310Loads[bulk]);
@@ -40,6 +41,7 @@ export function flatWagonLoad(
 function wagonHeight(spec: ReturnType<typeof flatWagonSpec>) {
   if (spec.variant === 'bay349') return 2.75;
   if (spec.threeAxle) return 2.866;
+  if (spec.gable) return 3.26;
   if (spec.ostbahn) return spec.cab ? 3.2 : 2;
   if (spec.bavarian) return 3.302;
   if (spec.bayCab) return 3.247;

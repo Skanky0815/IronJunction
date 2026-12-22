@@ -1,7 +1,7 @@
 import { bay349Editor } from './editor-bay349';
 import { bayBrakeCabEditor } from './editor-bay356';
 import { bay358Editor } from './editor-bay358';
-import { bay313Editor } from './editor-bay313';
+import { ostbahnEditor } from './editor-bay313';
 import { bay310Editor } from './editor-bay310';
 import { sax15Editor } from './editor-sax15';
 import { itvEditorAsset, dxiEditorAsset, r33EditorAsset } from './editor-dxi';
@@ -37,8 +37,10 @@ function wagonAsset(c: WagonClass): EditorAsset {
   if (c.key === 'bay351' || c.key === 'bay356') return bayBrakeCabEditor(c.key);
   if (c.key === 'bay349') return bay349Editor();
   if (c.key === 'bay358') return bay358Editor();
+  if (c.key === 'bay309' || c.key === 'bay309cab')
+    return ostbahnEditor('bay309', c.cab === 'always');
   if (c.key === 'bay313' || c.key === 'bay313cab')
-    return bay313Editor(c.key === 'bay313cab');
+    return ostbahnEditor('bay313', c.cab === 'always');
   if (c.key === 'bay310') return bay310Editor();
   if (c.key === 'sax15') return sax15Editor();
   return defaultWagonAsset(c);

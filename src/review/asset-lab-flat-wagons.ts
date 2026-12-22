@@ -2,6 +2,7 @@ import { bay351Wagon } from '../test-levels/levels/bay351';
 import { bay349Wagon } from '../test-levels/levels/bay349';
 import { bay356Wagon } from '../test-levels/levels/bay356';
 import { bay358Wagon } from '../test-levels/levels/bay358';
+import { bay309Wagon } from '../test-levels/levels/bay309';
 import { bay313Wagon } from '../test-levels/levels/bay313';
 import { bay310Wagon } from '../test-levels/levels/bay310';
 import { saxonWagon } from '../test-levels/saxon-wagon';
@@ -30,10 +31,17 @@ function platformSetup() {
     ? key
     : null;
 }
-const ostbahn = ['bay313', 'bay313-cab'] as const;
-const bay313Setup = () =>
-  typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'bay313';
+const ostbahn = {
+  bay309: ['bay309', 'bay309-cab'],
+  bay313: ['bay313', 'bay313-cab'],
+} as const;
+function ostbahnSetup() {
+  const key =
+    typeof location === 'undefined'
+      ? null
+      : new URLSearchParams(location.search).get('setup');
+  return key === 'bay309' || key === 'bay313' ? key : null;
+}
 const bay310Setup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'bay310';
@@ -42,7 +50,7 @@ export const sax15Setup = () =>
   new URLSearchParams(location.search).get('setup') === 'sax15';
 export const flatWagonsSetup = () =>
   !!platformSetup() ||
-  bay313Setup() ||
+  !!ostbahnSetup() ||
   bay310Setup() ||
   sax15Setup() ||
   (typeof location !== 'undefined' &&
@@ -61,7 +69,7 @@ const MODES = {
   'logs-low': 'Rundholz · Teilmenge',
 };
 export const flatWagonName = (v: FlatWagonVariant) =>
-  v.startsWith('bay313')
+  v.startsWith('bay313') || v.startsWith('bay309')
     ? FLAT_WAGON_VARIANTS[v].model
     : v === 'bay351'
       ? 'Bayern · Rm Bay 01 · Blatt 351 mit Bremserhaus'
@@ -82,8 +90,10 @@ export const flatWagonName = (v: FlatWagonVariant) =>
                   : 'II d 5 · ' +
                     (v === 'iid5-cab' ? 'mit Bremserhaus' : 'ohne Bremserhaus');
 export const flatStorageKey = () =>
-  bay313Setup()
-    ? 'ironjunction.assetLab.bay313.v1'
+  ostbahnSetup()
+    ? 'ironjunction.assetLab.' +
+      ostbahnSetup() +
+      (ostbahnSetup() === 'bay309' ? '.v2' : '.v1')
     : platformSetup()
       ? 'ironjunction.assetLab.' + platformSetup() + '.v1'
       : bay310Setup()
@@ -91,15 +101,25 @@ export const flatStorageKey = () =>
         : sax15Setup()
           ? 'ironjunction.assetLab.sax15.v3'
           : 'ironjunction.assetLab.flatWagons.v1';
+function ostbahnModes(v: FlatWagonVariant) {
+  return {
+    model: MODES.model,
+    side: MODES.side,
+    opposite: MODES.opposite,
+    front: MODES.front,
+    coal: 'Kohle',
+    ...(v.startsWith('bay309')
+      ? {
+          gravel: 'Schotter',
+          covered: 'Kohle mit Plane',
+          gathered: 'Leer · Plane gerafft',
+        }
+      : {}),
+  };
+}
 const modes = (v: FlatWagonVariant) =>
-  v.startsWith('bay313')
-    ? {
-        model: MODES.model,
-        side: MODES.side,
-        opposite: MODES.opposite,
-        front: MODES.front,
-        coal: 'Kohle',
-      }
+  v.startsWith('bay313') || v.startsWith('bay309')
+    ? ostbahnModes(v)
     : v.startsWith('bay310')
       ? {
           model: MODES.model,
@@ -125,7 +145,7 @@ export function flatWagonsCatalogue(): Record<string, Definition> {
   return Object.fromEntries(
     [
       ...TYPES,
-      ...ostbahn,
+      ...Object.values(ostbahn).flat(),
       'bay351' as const,
       'bay349' as const,
       'bay356' as const,
@@ -152,6 +172,7 @@ export function flatWagonsCatalogue(): Record<string, Definition> {
   );
 }
 function flatLabVehicle(v: FlatWagonVariant, mode: string) {
+  if (v.startsWith('bay309')) return bay309Wagon(v === 'bay309-cab', mode);
   if (v.startsWith('bay313')) return bay313Wagon(v === 'bay313-cab', mode);
   if (v === 'bay351') return bay351Wagon(mode);
   if (v === 'bay349') return bay349Wagon(mode);
@@ -178,7 +199,8 @@ function flatLabVehicle(v: FlatWagonVariant, mode: string) {
 export function flatWagonsDefaults(): LabAsset[] {
   const platform = platformSetup();
   if (platform) return bayPlatformDefaults(platform);
-  if (bay313Setup()) return bay313Defaults();
+  const sheet = ostbahnSetup();
+  if (sheet) return ostbahnDefaults(sheet);
   if (bay310Setup()) return bay310Defaults();
   if (sax15Setup()) return saxonDefaults();
   const rows = ['model', 'side', 'opposite', 'front', 'rear', 'boards'];
@@ -205,7 +227,7 @@ export function flatWagonsDefaults(): LabAsset[] {
 export const flatWagonsZoom = () =>
   Math.min(
     (document.querySelector('#viewport')!.clientWidth - 60) /
-      (bay313Setup()
+      (ostbahnSetup()
         ? 31
         : platformSetup()
           ? 29
@@ -215,7 +237,7 @@ export const flatWagonsZoom = () =>
               ? 26
               : 59),
     (document.querySelector('#viewport')!.clientHeight - 60) /
-      (bay313Setup()
+      (ostbahnSetup()
         ? 20
         : platformSetup()
           ? 24
@@ -229,13 +251,7 @@ export function describeFlatWagons() {
   if (!flatWagonsSetup()) return;
   const platform = platformSetup();
   if (platform) return describePlatform(platform);
-  if (bay313Setup()) {
-    document.querySelector('.toolbar > span')!.textContent =
-      'Bayern · Ostbahn-Kohlewagen · Blatt 313 I';
-    document.querySelector('footer')!.textContent =
-      'Links ohne, rechts mit Bremserhaus · 8,224 m über Puffer · 3,59 m Achsstand · 10 t Kohle · REF Stellwerk';
-    return;
-  }
+  if (ostbahnSetup()) return describeOstbahn();
   if (bay310Setup()) {
     document.querySelector('.toolbar > span')!.textContent =
       'Bayern · Offene Güterwagen nach Blatt 310';
@@ -312,10 +328,15 @@ function describePlatform(variant: 'bay351' | 'bay349' | 'bay356' | 'bay358') {
     }[variant] + ' · P1 leer · P2 Seitenansicht · P3 Rundholz · P4 Schnittholz';
 }
 
-function bay313Defaults(): LabAsset[] {
+function sheetModes(sheet: keyof typeof ostbahn, i: number) {
+  return sheet === 'bay309'
+    ? [i ? 'gathered' : 'model', 'side', i ? 'covered' : 'gravel']
+    : ['model', 'side', 'coal'];
+}
+function ostbahnDefaults(sheet: keyof typeof ostbahn): LabAsset[] {
   return [
-    ...ostbahn.flatMap((v, i) =>
-      ['model', 'side', 'coal'].map((m, j) => ({
+    ...ostbahn[sheet].flatMap((v, i) =>
+      sheetModes(sheet, i).map((m, j) => ({
         id: (i ? 'B' : 'A') + (j + 1),
         kind: 'flat:' + v + ':' + m,
         x: -9 + i * 10,
@@ -325,4 +346,17 @@ function bay313Defaults(): LabAsset[] {
     ),
     { id: 'REF', kind: 'interlocking', x: 10, y: 0, angle: 0 },
   ];
+}
+
+function describeOstbahn() {
+  const gable = ostbahnSetup() === 'bay309';
+  document.querySelector('.toolbar > span')!.textContent = gable
+    ? 'Bayern · Ostbahnwagen mit Giebelbalken · Blatt 309'
+    : 'Bayern · Ostbahn-Kohlewagen · Blatt 313 I';
+  document.querySelector('footer')!.textContent =
+    'Links ohne, rechts mit Bremserhaus · ' +
+    (gable
+      ? '7,924 m über Puffer · 3,59 m Achsstand · 12,5 t Kohle oder Schotter'
+      : '8,224 m über Puffer · 3,59 m Achsstand · 10 t Kohle') +
+    ' · REF Stellwerk';
 }

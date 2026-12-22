@@ -59,7 +59,7 @@ function frame() {
     ),
   ];
 }
-function planks(h: number, span: number, x: number, d: number, y = 0) {
+export function planks(h: number, span: number, x: number, d: number, y = 0) {
   const rows = h > 1.2 ? 8 : 7,
     dz = h / rows;
   return Array.from({ length: rows }, (_, i) =>
@@ -78,7 +78,7 @@ function wall(d: number, h: number) {
     ...[0.637, 1.61, 2.54, 3.43].flatMap((x) => post(e * x, d, h)),
   ]);
 }
-function post(x: number, d: number, h: number) {
+export function post(x: number, d: number, h: number) {
   return [
     box(x - 0.04, d * 0.043 - 0.023, -0.055, 0.08, 0.046, h + 0.07, iron),
     box(x - 0.074, d * 0.05 - 0.025, -0.09, 0.148, 0.05, 0.128, edge),
@@ -87,7 +87,7 @@ function post(x: number, d: number, h: number) {
     ),
   ];
 }
-function headPlanks(d: number, h: number) {
+export function headPlanks(d: number, h: number) {
   const rows = h > 1.2 ? 8 : 7,
     dz = h / rows;
   return Array.from({ length: rows }, (_, i) =>

@@ -93,8 +93,8 @@ function SaveButton() {
 
 function Title() {
   const { asset } = useEditor();
-  const setup = asset.id.startsWith('wagen:bay313')
-    ? 'bay313'
+  const setup = /^wagen:bay(309|313)/.test(asset.id)
+    ? asset.id.slice(6, 12)
     : [
           'wagen:bay351',
           'wagen:bay349',

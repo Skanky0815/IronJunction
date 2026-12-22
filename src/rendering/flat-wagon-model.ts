@@ -3,6 +3,8 @@ import { bay351Parts } from './bay351';
 import { bay349Body } from './bay349';
 import { bay356Parts } from './bay356';
 import { bay358Parts } from './bay358';
+import { bay309Cover } from './bay309-cover';
+import { bay309Parts } from './bay309';
 import { bay313Parts } from './bay313';
 import { bay310Cargo } from './bay310-cargo';
 import { bay310Parts } from './bay310';
@@ -27,16 +29,19 @@ import { flatWagonSockets, flatTailAnchor } from './flat-wagon-sockets';
 export function flatWagonParts(
   v: FlatWagonVariant,
   load: FlatWagonLoad = 'empty',
+  cover?: number,
 ): Part[] {
   const s = flatWagonSpec(v);
   const parts: Part[] = [
     { id: 'flat', origin: point(), shapes: [], anchors: flatWagonAnchors(v) },
     ...bodyParts(s, load),
+    ...(s.gable && cover !== undefined ? [bay309Cover(s, cover)] : []),
     ...flatWagonSockets(s),
   ];
   return v === 'sax15-grey' ? parts.map(saxonGrey) : parts;
 }
 function bodyParts(s: FlatWagonSpec, load: FlatWagonLoad) {
+  if (s.gable) return [...bay309Parts(s, load), ...runningGear(s)];
   if (s.ostbahn) return [...bay313Parts(s, load), ...runningGear(s)];
   if (s.variant === 'bay351')
     return [...bay351Parts(s), ...runningGear(s), ...flatWagonCargo(s, load)];
@@ -78,11 +83,12 @@ export function placedFlatWagon(
   angle = 0,
   door = 0,
   doorSide = 0,
+  cover?: number,
 ) {
   const opening = (side: number) =>
     !doorSide || side === doorSide ? (door * Math.PI) / 2 : 0;
   return placeAssembly(
-    { id: 'flat', parts: flatWagonParts(v, load) },
+    { id: 'flat', parts: flatWagonParts(v, load, cover) },
     {
       'bayDoor:1:-1': opening(1),
       'bayDoor:1:1': -opening(1),
@@ -98,7 +104,7 @@ export function placedFlatWagon(
   }));
 }
 function flatShunterStand(s: FlatWagonSpec, end: number) {
-  if (s.ostbahn) return ostbahnStand(s.length, end, s.cab);
+  if (s.ostbahn) return ostbahnStand(s.length, end, s.cab, s.gable);
   if (s.bayPlatform) return bayPlatformStand(s.length, end, s.cab);
   return s.cab && end > 0
     ? point(flatDeckEnd(s, 1) + 0.325, 1.3, 0.725)

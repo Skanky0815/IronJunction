@@ -19,7 +19,7 @@ export function bay313Parts(s: FlatWagonSpec, load: FlatWagonLoad): Part[] {
   const h = s.halfDeck,
     shift = s.bodyShift;
   return [
-    part('bay313:frame', frame(s)),
+    part('bay313:frame', ostbahnFrame(s)),
     floor(s),
     ...sides.flatMap((d) => [
       part(
@@ -36,7 +36,7 @@ export function bay313Parts(s: FlatWagonSpec, load: FlatWagonLoad): Part[] {
       part('bay313:side:' + d, wall(d, h), point(-shift, d * 1.262, s.floor)),
       ...sides.map((e) => door(d, e, s)),
     ]),
-    ...(s.cab ? cab() : []),
+    ...(s.cab ? ostbahnCab(s) : []),
     ...cargo(s, load),
   ];
 }
@@ -48,17 +48,19 @@ function floor(s: FlatWagonSpec) {
     point(-shift, 0, s.floor),
   );
 }
-function frame(s: FlatWagonSpec) {
+export function ostbahnFrame(s: FlatWagonSpec) {
+  const beam = flatFrameEnd(s, 1),
+    h = s.halfDeck + s.bodyShift;
   return [
     ...sides.flatMap((d) => [
-      box(-3.462, d * 1.075 - 0.03, 0.9, 6.924, 0.06, 0.26, iron),
+      box(-beam, d * 1.075 - 0.03, 0.9, 2 * beam, 0.06, 0.26, iron),
       ...[0.9, 1.126].map((z) =>
-        box(-3.462, d * 1.095 - 0.075, z, 6.924, 0.15, 0.034, edge),
+        box(-beam, d * 1.095 - 0.075, z, 2 * beam, 0.15, 0.034, edge),
       ),
-      box(-3.47, d * 1.231 - 0.04, 1.092, 6.94, 0.08, 0.105, iron),
+      box(-h, d * 1.231 - 0.04, 1.092, 2 * h, 0.08, 0.105, iron),
     ]),
-    ...[-3.36, -s.axleBase / 2, 0, s.axleBase / 2, 3.36].map((x) =>
-      box(x - 0.055, -1.24, 0.961, 0.11, 2.48, 0.199, iron),
+    ...[0.102 - beam, -s.axleBase / 2, 0, s.axleBase / 2, beam - 0.102].map(
+      (x) => box(x - 0.055, -1.24, 0.961, 0.11, 2.48, 0.199, iron),
     ),
   ];
 }
@@ -142,7 +144,17 @@ function cargo(s: FlatWagonSpec, load: FlatWagonLoad) {
     origin: point(p.origin.x - s.bodyShift, p.origin.y, p.origin.z),
   }));
 }
-function cab() {
+export function ostbahnCab(s: FlatWagonSpec): Part[] {
+  const lower = s.gable ? 0.102 : 0;
+  const parts = cabParts(lower);
+  if (!s.gable) return parts;
+  return parts.map((p) => ({
+    ...p,
+    id: p.id.replace('bay313', 'bay309'),
+    origin: point(p.origin.x - 0.3, p.origin.y, p.origin.z + 0.002),
+  }));
+}
+function cabParts(lower: number) {
   return [
     part('bay313:platform', [
       box(3.07, -1.245, 1.16, 0.795, 2.49, 0.04, 0x8c785a, 'wagonInteriorWood'),
@@ -157,7 +169,7 @@ function cab() {
       tube(point(3.755, -0.16, 1.18), point(3.755, -0.16, 2.15), 0.028, iron),
       tube(point(3.755, -0.31, 2.15), point(3.755, 0.035, 2.15), 0.022, edge),
     ]),
-    part('bay313:cab', cabWalls(), point(3.14, -1.17, 1.2)),
+    part('bay313:cab', cabWalls(lower), point(3.14, -1.17, 1.2)),
     brakeCabInterior(
       'flat:brake-cab-interior',
       'flat',
@@ -167,22 +179,24 @@ function cab() {
     ),
   ];
 }
-function cabWalls() {
+function cabWalls(lower: number) {
   return [
-    ...sides.flatMap((d) => cabEnd(d > 0 ? 0.665 : 0)),
+    ...sides.flatMap((d) => cabEnd(d > 0 ? 0.665 : 0, lower)),
     box(0.04, 0, 0, 0.625, 0.04, 1.095, green, 'coachPaint'),
-    box(0.04, 0, 1.755, 0.625, 0.04, 0.17, green, 'coachPaint'),
+    box(0.04, 0, 1.755, 0.625, 0.04, 0.17 - lower, green, 'coachPaint'),
     ...[0.04, 0.58].map((x) => box(x, 0, 1.095, 0.085, 0.04, 0.66, iron)),
     ...brakeCabGlass(point(0.125, 0.02, 1.095), 0.455, 0.66, 'y'),
-    box(-0.065, -0.075, 1.925, 0.835, 1.255, 0.075, 0x30332e),
-    box(-0.025, 1.065, 1.81, 0.755, 0.046, 0.115, iron),
-    ...[0, 0.665].map((x) => box(x, 1.053, 0, 0.045, 0.045, 1.82, iron)),
+    box(-0.065, -0.075, 1.925 - lower, 0.835, 1.255, 0.075, 0x30332e),
+    box(-0.025, 1.065, 1.81 - lower, 0.755, 0.046, 0.115, iron),
+    ...[0, 0.665].map((x) =>
+      box(x, 1.053, 0, 0.045, 0.045, 1.82 - lower, iron),
+    ),
   ];
 }
-function cabEnd(x: number) {
+function cabEnd(x: number, lower: number) {
   return [
     box(x, 0, 0, 0.04, 1.08, 1.095, green, 'coachPaint'),
-    box(x, 0, 1.755, 0.04, 1.08, 0.17, green, 'coachPaint'),
+    box(x, 0, 1.755, 0.04, 1.08, 0.17 - lower, green, 'coachPaint'),
     ...[0, 0.89].map((y) =>
       box(x, y, 1.095, 0.04, 0.19, 0.66, green, 'coachPaint'),
     ),
