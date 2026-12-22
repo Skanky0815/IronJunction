@@ -1,3 +1,5 @@
+import { locomotiveClasses } from '../../src/simulation/locomotive-classes';
+import { finishedLocomotive } from '../../src/simulation/finished-vehicles';
 import { expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { crewToward } from '../../src/rendering/crew-direction';
@@ -29,12 +31,22 @@ it('turns only the driver, not the fireman or the locomotive', () => {
   }
 });
 
-it('keeps only the fireman on the player locomotive in both directions', () => {
-  const v = { model: 'Preußische T 3' };
-  for (const direction of [1, -1] as const) {
-    const crew = locomotivePersonnel(v, false, direction);
-    const remaining = locomotivePersonnel(v, false, direction, true);
-    expect(remaining.length).toBeGreaterThan(0);
-    expect(remaining).toEqual(crew.filter((p) => p.id.includes('fireman')));
-  }
-});
+it.each(locomotiveClasses.filter(finishedLocomotive))(
+  'seats both crew members on $model unless the player drives',
+  (v) => {
+    for (const direction of [1, -1] as const) {
+      const crew = locomotivePersonnel(v, false, direction);
+      const remaining = locomotivePersonnel(v, false, direction, true);
+      for (const role of ['driver', 'fireman']) {
+        const heads = crew.filter(
+          (p) => p.id === 'personnel:' + role + ':head',
+        );
+        expect(heads).toHaveLength(1);
+        expect(Object.values(heads[0].position).every(Number.isFinite)).toBe(
+          true,
+        );
+      }
+      expect(remaining).toEqual(crew.filter((p) => p.id.includes('fireman')));
+    }
+  },
+);

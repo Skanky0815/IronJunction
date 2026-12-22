@@ -282,8 +282,8 @@ export function r33Anchors(phase = 0) {
     'hinge:smokebox': hinge,
     'steam:valve': R33.valve,
     'motion:drive-axle': p(axles[1], 0, radius),
-    'crew:driver': p(-3.74, 0.56, 1.49),
-    'crew:fireman': p(-3.74, -0.56, 1.49),
+    'crew:driver': p(-4.01, 0.87, 1.49),
+    'crew:fireman': p(-4.01, -0.82, 1.49),
   };
   for (const s of sides) {
     addAnchors(a, s, phase);

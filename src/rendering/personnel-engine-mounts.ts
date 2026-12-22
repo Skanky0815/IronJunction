@@ -77,6 +77,7 @@ function forwardPose(driver: Vec3, rest: Vec3) {
   return pose;
 }
 const TURNED: Record<string, [number, number]> = {
+  'Bayerische R 3/3': [0.43, 0],
   'Preußische T 3': [0.85, 0.08],
   'Preußische T 16.1': [0.65, 0],
   'Preußische T 11': [0.85, 0.08],

@@ -1,4 +1,5 @@
-import { ITV } from '../shared/itv-geometry';
+import { locomotiveClasses } from '../simulation/locomotive-classes';
+import { finishedLocomotive } from '../simulation/finished-vehicles';
 import { trainBrakemen } from '../simulation/train-brakemen';
 import { vehicleBrakemanParts, vehicleBrakemanPose } from './vehicle-brakeman';
 import type { Container } from './scene';
@@ -57,14 +58,9 @@ const COMPONENT_CREW = [
   'Preußische G 3',
   'Preußische G 10',
 ];
-const CREWED = [
-  ITV.model,
-  'Preußische T 3',
-  'Preußische T 11',
-  'Preußische T 18',
-  'Preußische T 16.1',
-  ...COMPONENT_CREW,
-];
+const CREWED = new Set(
+  locomotiveClasses.filter(finishedLocomotive).map((c) => c.model),
+);
 
 function crewAnchor(
   frame: FrameDraw,
@@ -88,7 +84,7 @@ function drawCrews(
     const player = id === occupied;
     if (player && frame.props.cabLook) continue;
     const v = frame.s.vehicles[id];
-    if (!CREWED.includes(v.model)) continue;
+    if (!CREWED.has(v.model)) continue;
     const component = COMPONENT_CREW.includes(v.model);
     const toward = crewToward(frame.s, id);
     facing.push(`${id}:${toward}`);
