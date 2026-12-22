@@ -12,7 +12,7 @@ for (const width of [390, 1440]) {
         has: page.getByRole('heading', { name: title, exact: true }),
       });
       await card.scrollIntoViewIfNeeded();
-      const image = card.getByRole('img');
+      const image = card.locator('.vehicle-side-image');
       await expect(image.locator('canvas')).toBeVisible();
       const before = await image.screenshot();
       await card

@@ -206,6 +206,7 @@ for (const level of ['e2e-rangierfunk', 'e2e-hafenfunk']) {
         page.getByRole('button', { name, exact: true });
       await button('Lok übernehmen').click();
       const radio = page.getByRole('region', { name: 'Funk an Stellwerk' });
+      await expect(button('Funk · F')).toBeVisible();
       await page.keyboard.press('f');
       await expect(radio).toBeInViewport({ ratio: 1 });
       await button('Führerstand').click();
