@@ -1,3 +1,5 @@
+import { AlbrechtQuote } from './AlbrechtQuote';
+import box from '../../rendering/assets/promotion/stellwerk.webp';
 import { LeverBank } from './LeverBank';
 import { useState } from 'react';
 import { FrontSignalArtwork } from '../handbook/FrontSignalArtwork';
@@ -63,10 +65,22 @@ function SignalHeading() {
       <h2 id="signals-title">
         An der <em>Hebelbank</em>
       </h2>
+      <div className="landing-signal-intro">
+        <img
+          src={box}
+          alt="Stellwerk Falkenried West an der Weichenstraße."
+          width="1200"
+          height="630"
+          loading="lazy"
+        />
+        <AlbrechtQuote>
+          Der Zug aus Westhafen soll auf Gleis zwei. Stellen Sie die Weiche und
+          sichern Sie die Fahrstraße. Erst dann darf das Signal auf Fahrt.
+        </AlbrechtQuote>
+      </div>
       <p>
-        Ein Zug aus Westhafen wartet vor Falkenried. Auf welches Gleis soll er
-        einfahren? Mit der Kurbel am Blockapparat wechselst du bei freier
-        Strecke zur Ausfahrt nach Westhafen.
+        Probiere es an der Hebelbank aus. Bei freier Strecke wechselst du mit
+        der Kurbel zur Ausfahrt nach Westhafen.
       </p>
     </div>
   );

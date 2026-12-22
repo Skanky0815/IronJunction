@@ -1,47 +1,32 @@
-import type { LineStatus } from '../../simulation/line-blocks';
+import type { LineDirection } from '../../simulation/line-blocks';
 import { BlockApparatusFace } from './BlockApparatusFace';
 
 type Props = {
   neighbour: string;
-  line: Pick<LineStatus, 'direction' | 'state'>;
-  status: string;
+  direction: LineDirection;
+  cleared: boolean;
 };
 
-function fields(line: Pick<LineStatus, 'direction' | 'state'>, status: string) {
-  const outbound = line.direction === 'outbound';
-  const busy = line.state !== 'free';
-  return [
-    {
-      label: 'Anfangsfeld',
-      direction: '⇢ Ausfahrt',
-      blocked: busy && outbound,
-      state: busy && outbound ? status : 'frei',
-    },
-    {
-      label: 'Endfeld',
-      direction: '⇠ Einfahrt',
-      blocked: busy && !outbound,
-      state: busy && !outbound ? status : 'frei',
-    },
-    {
-      label: 'Erlaubnis',
-      direction: outbound ? '⇢ Ausfahrt' : '⇠ Einfahrt',
-      blocked: !outbound,
-      state: outbound ? 'hier' : 'beim Nachbarn',
-    },
+export function BlockApparatusFields({ neighbour, direction, cleared }: Props) {
+  const outbound = direction === 'outbound';
+  const locked = outbound && cleared;
+  const incoming = !outbound && cleared;
+  const fields: [string, boolean, string][] = [
+    ['Anfangsfeld', false, 'frei'],
+    ['Empfang', !outbound, outbound ? 'hier' : 'gesperrt'],
+    ['Rückgabe­sperre', !locked, locked ? 'wirksam' : 'Ruhe'],
+    ['Abgabe', outbound, outbound ? 'bereit' : 'erteilt'],
+    ['Endfeld', incoming, incoming ? 'besetzt' : 'frei'],
   ];
-}
-
-export function BlockApparatusFields({ neighbour, line, status }: Props) {
-  return (
-    <>
-      {fields(line, status).map((field) => (
-        <BlockApparatusFace
-          key={field.label}
-          neighbour={neighbour}
-          {...field}
-        />
-      ))}
-    </>
-  );
+  return fields.map(([label, blocked, state]) => (
+    <span className="form-a-cell" key={label}>
+      <BlockApparatusFace
+        neighbour={neighbour}
+        direction={neighbour}
+        label={label}
+        blocked={blocked}
+        state={state}
+      />
+    </span>
+  ));
 }

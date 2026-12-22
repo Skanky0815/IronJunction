@@ -1,8 +1,12 @@
+import { AlbrechtQuote } from './AlbrechtQuote';
+import { HARBOUR_GREETINGS } from '../../levels/westhafen/greetings';
 import type { CharacterId } from '../../shared/characters';
 import { CHARACTERS } from '../../shared/characters';
 import { portraitOf } from '../radio/portraits';
 
-const PEOPLE: [CharacterId, string, string][] = [
+type Person = [CharacterId, string, string];
+
+const staff: Person[] = [
   [
     'otto-krueger',
     'Ick hol erst die beiden Leeren. Die vollen rühr ick noch nich an.',
@@ -34,24 +38,50 @@ const PEOPLE: [CharacterId, string, string][] = [
     'Älterer Fahrdienstleiter mit Bart am Stellhebel',
   ],
   [
+    'fritz-mertens',
+    'Wagen angekuppelt. Ick bin wieder uff der Bühne.',
+    'Rangierer Fritz Mertens',
+  ],
+];
+
+function harbourPerson(
+  id: keyof typeof HARBOUR_GREETINGS,
+  situation: 'parked' | 'supply' | 'working',
+): Person {
+  return [
+    id,
+    HARBOUR_GREETINGS[id][situation]![1],
+    CHARACTERS[id].name + ' am Westhafen',
+  ];
+}
+
+const harbour: Person[] = [
+  [
     'gustav-martens',
     'Westhafen. Block wieder frei. Hier am Kai ist es weniger übersichtlich.',
     'Fahrdienstleiter mit Schnurrbart am Telefon vor dem Hafen',
   ],
-  [
-    'albrecht-von-hagen',
-    'Der Begleitwagen hat seinen Platz. Nur offenbar nicht in Ihrem Zug.',
-    'Ernster Beamter mit Brille vor einem Backsteingebäude',
-  ],
+  harbourPerson('grete-aalbers', 'parked'),
+  harbourPerson('hein-timm', 'parked'),
+  harbourPerson('lotte-wiese', 'supply'),
+  harbourPerson('bruno-fast', 'working'),
+  harbourPerson('johann-bahr', 'parked'),
+  harbourPerson('minna-seidel', 'supply'),
 ];
 
-function PersonCard([id, quote, alt]: (typeof PEOPLE)[number]) {
+function PersonCard([id, quote, alt]: Person) {
   const { name, role } = CHARACTERS[id];
   return (
     <article key={id} className="landing-person">
-      <img src={portraitOf(id)} alt={alt} loading="lazy" />
+      <img
+        src={portraitOf(id)}
+        alt={alt}
+        width="78"
+        height="104"
+        loading="lazy"
+      />
       <div>
-        <h3>{name}</h3>
+        <h4>{name}</h4>
         <p className="landing-person-role">{role}</p>
         <blockquote>„{quote}“</blockquote>
       </div>
@@ -62,6 +92,7 @@ function PersonCard([id, quote, alt]: (typeof PEOPLE)[number]) {
 export function People() {
   return (
     <section
+      id="personal"
       className="landing-people landing-width"
       aria-labelledby="people-title"
     >
@@ -69,11 +100,30 @@ export function People() {
       <h2 id="people-title">
         Die Stimmen <em>im Betriebsfunk.</em>
       </h2>
+      <AlbrechtQuote>
+        Wenn Frau Aalbers am Fischschuppen nach einem Kühlwagen fragt, lassen
+        Sie sie nicht warten. Der Hering richtet sich nicht nach dem Fahrplan.
+      </AlbrechtQuote>
       <p className="landing-people-intro">
-        Vom Führerstand bis zum Sägewerk hat jeder seine eigene Art, sich im
+        Vom Führerstand bis zum Westhafen hat jeder seine eigene Art, sich im
         Betriebsfunk zu melden. Auf Wunsch sprechen alle Hochdeutsch.
       </p>
-      <div className="landing-people-grid">{PEOPLE.map(PersonCard)}</div>
+      <PeopleGrid />
     </section>
+  );
+}
+
+function PeopleGrid() {
+  return (
+    <div className="landing-people-grid">
+      <div>
+        <h3>In und um Falkenried</h3>
+        {staff.map(PersonCard)}
+      </div>
+      <div>
+        <h3>Am Westhafen</h3>
+        {harbour.map(PersonCard)}
+      </div>
+    </div>
   );
 }

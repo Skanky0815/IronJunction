@@ -41,7 +41,7 @@
   padding: 10px;
   background: var(--site-map-ground);
 }
-.atlas-sheet figure {
+.atlas-sheet > figure {
   margin: 0;
   display: flex;
   flex-direction: column;
@@ -148,7 +148,7 @@
   font-size: 14px;
   line-height: 1.65;
   color: var(--text-muted);
-  min-height: 345px;
+  min-height: 470px;
 }
 .atlas-record svg {
   width: 86px;
@@ -254,4 +254,22 @@
   .atlas-badge {
     transform: scale(1.45);
   }
+}
+
+.atlas-record .shift-guide {
+  margin: 16px auto;
+  padding-top: 14px;
+  border-top: 3px double var(--legal-border);
+  color: var(--iron);
+  gap: 12px;
+}
+.atlas-record .shift-guide img {
+  width: 52px;
+  height: 66px;
+}
+.atlas-record .shift-guide strong {
+  font-size: 12px;
+}
+.atlas-record .shift-guide blockquote {
+  font-size: 16px;
 }

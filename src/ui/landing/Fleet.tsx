@@ -1,3 +1,4 @@
+import { AlbrechtQuote } from './AlbrechtQuote';
 import { GoodsBadge } from '../common/WagonGoods';
 import { RailwayFilter } from '../common/RailwayFilter';
 import { type Railway, railways } from '../../shared/railways';
@@ -133,11 +134,20 @@ function FleetCard({ entry }: { entry: FleetEntry }) {
   );
 }
 
-function FleetHeading() {
+const remarks: Record<FleetGroup, string> = {
+  locomotives:
+    'Für drei Wagen am Schuppen genügt die T 3. Die Schnellzuglok hätte dort allenfalls die bessere Aussicht.',
+  coaches:
+    'Die Reisenden sitzen schon. Sehr schön. Und wo, wenn ich fragen darf, bringen Sie das Gepäck unter?',
+  goods: 'Der Begleitwagen hat seinen Platz. Nur offenbar nicht in Ihrem Zug.',
+};
+
+function FleetHeading({ group }: { group: FleetGroup }) {
   return (
     <div className="landing-fleet-heading">
       <p className="landing-kicker">FUHRPARK</p>
       <h2 id="fleet-title">Fahrzeugverzeichnis</h2>
+      <AlbrechtQuote>{remarks[group]}</AlbrechtQuote>
     </div>
   );
 }
@@ -202,7 +212,7 @@ export function Fleet() {
       className="landing-fleet landing-width"
       aria-labelledby="fleet-title"
     >
-      <FleetHeading />
+      <FleetHeading group={group} />
       <FleetFilters group={group} onChange={setGroup} />
       <RailwayFilter railway={railway} onRailway={setRailway} />
       <div className="landing-fleet-grid">{fleetCards(group, railway)}</div>

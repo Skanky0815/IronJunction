@@ -1,3 +1,4 @@
+import { AlbrechtQuote } from './AlbrechtQuote';
 import { useEffect, useState } from 'react';
 import { markCanvas } from '../../rendering/lettering/ownership/marks';
 import { availability, regions, type Region } from './railway-regions';
@@ -168,6 +169,7 @@ function RecordPanel({ current }: Pick<Selection, 'current'>) {
         {current.administration}
       </h3>
       <p>{current.description}</p>
+      <AlbrechtQuote>{current.remark}</AlbrechtQuote>
       {current.playable && <a href="#spiel">Bahnhof wählen →</a>}
     </div>
   );

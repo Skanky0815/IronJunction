@@ -23,77 +23,91 @@
   margin: 0 auto 36px;
   text-wrap: balance;
 }
+
+.landing-people .shift-guide,
+.landing-fleet-heading .shift-guide {
+  max-width: 650px;
+  margin: 24px auto;
+}
+.landing-fleet-heading .shift-guide strong {
+  color: var(--site-fleet-label);
+}
 .landing-people-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  text-align: left;
+}
+.landing-people-grid h3 {
+  font:
+    normal 26px Georgia,
+    serif;
+  margin: 0 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 4px double var(--brass);
 }
 .landing-person {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 20px;
   background: var(--site-card);
-  padding: 14px;
+  margin-top: 12px;
+  padding: 16px;
   border: 1px solid var(--legal-border);
   box-shadow: 0 3px 6px var(--site-portrait-shadow);
 }
 .landing-person img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 3 / 4;
   object-fit: cover;
   outline: 1px solid var(--site-portrait-outline);
   outline-offset: 3px;
 }
-.landing-person h3 {
-  margin: 20px 0 0;
+.landing-person h4 {
+  margin: 0;
   font:
-    normal 22px/1.1 Georgia,
+    normal 21px/1.1 Georgia,
     serif;
 }
 .landing-person-role {
-  margin: 8px 0 12px;
-  padding-bottom: 12px;
-  border-bottom: 3px double var(--legal-border);
+  margin: 6px 0 8px;
   font-size: 11px;
   letter-spacing: 0.6px;
   text-transform: uppercase;
   color: var(--signal);
+  overflow-wrap: anywhere;
 }
 .landing-person blockquote {
-  margin: 0 4px 6px;
+  margin: 0;
   font:
-    italic 16px/1.5 Georgia,
+    italic 16px/1.4 Georgia,
     serif;
   text-wrap: pretty;
 }
-@media (max-width: 1080px) {
+@media (max-width: 840px) {
   .landing-people-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
   }
 }
-@media (max-width: 700px) {
+@media (max-width: 540px) {
   .landing-people {
     padding-block: 42px;
   }
-  .landing-people-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
   .landing-person {
-    display: grid;
-    grid-template-columns: 30% 1fr;
+    padding: 12px;
+    gap: 14px;
     align-items: start;
-    gap: 16px;
-    text-align: left;
   }
-  .landing-person h3 {
-    margin: 0;
+  .landing-person img {
+    width: 60px;
+    height: 80px;
+  }
+  .landing-person h4 {
     font-size: 19px;
   }
   .landing-person blockquote {
-    margin: 0;
     font-size: 15px;
   }
   .landing-person-role {
     font-size: 10px;
-    overflow-wrap: anywhere;
   }
 }

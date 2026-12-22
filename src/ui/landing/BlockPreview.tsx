@@ -1,6 +1,6 @@
 import { BlockApparatusFields } from '../interlocking/BlockApparatusFields';
 import { BlockPermissionControl } from '../interlocking/BlockPermissionControl';
-import type { LineDirection, LineStatus } from '../../simulation/line-blocks';
+import type { LineDirection } from '../../simulation/line-blocks';
 import '../interlocking/line-block-apparatus.css';
 import '../route/route-block-apparatus.css';
 import '../route/route-three-position.css';
@@ -14,15 +14,13 @@ export type Position = {
 export type ControlsProps = Position & { change: (next: Position) => void };
 
 function BlockFields({ branch, step, direction, change }: ControlsProps) {
-  const state: LineStatus['state'] = step === 3 ? 'reserved' : 'free';
-  const line = { state, direction };
   return (
     <div className="line-block-apparatus">
       <div className="block-apparatus-field">
         <BlockApparatusFields
           neighbour="Westhafen"
-          line={line}
-          status={state === 'free' ? 'frei' : 'vorgeblockt'}
+          direction={direction}
+          cleared={step === 3}
         />
         <BlockPermissionControl
           id="west"

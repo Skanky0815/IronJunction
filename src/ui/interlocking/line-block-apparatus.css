@@ -12,9 +12,9 @@
 .line-block-apparatus .block-apparatus-field {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 78px);
+  grid-template-columns: repeat(5, 78px);
   gap: 0;
-  width: 234px;
+  width: 390px;
   height: 100%;
   padding: 0;
   border: 0;
@@ -65,13 +65,16 @@
 .line-block-apparatus .line-permission {
   position: absolute;
   top: 0;
-  right: 0;
-  width: 78px;
+  left: 100%;
+  width: 53px;
   height: 100%;
   padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
+}
+.line-permission .block-crank-mount {
+  left: 13px;
 }
 .line-block-apparatus .line-permission:disabled {
   opacity: 1;
@@ -128,20 +131,11 @@
 .block-apparatus-cell .block-apparatus-knob {
   pointer-events: none;
 }
-.block-apparatus-cell:last-of-type .block-apparatus-knob {
-  visibility: hidden;
-}
 .block-apparatus-field > small {
   position: absolute;
   left: 6px;
   bottom: 8px;
   color: var(--lever-plate-paper);
-}
-:is(.interlocking-strip, .hb-block)
-  .line-block-apparatus
-  .block-apparatus-field {
-  grid-template-columns: repeat(5, 78px);
-  width: 390px;
 }
 .form-a-cell {
   position: relative;

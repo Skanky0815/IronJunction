@@ -1,3 +1,4 @@
+import { AlbrechtQuote } from './AlbrechtQuote';
 import { GoodsBadge } from '../common/WagonGoods';
 import { ArrowRight, Radio, TrendingUp } from 'lucide-react';
 import { RadioAvatar } from '../radio/RadioAvatar';
@@ -147,6 +148,10 @@ function EconomyCopy() {
       <h2 id="economy-title">
         Vom Rundholz <em>zum Brett.</em>
       </h2>
+      <AlbrechtQuote>
+        Die Stämme gehören ans Sägewerk. Stellen Sie den Wagen dort zu. Und
+        holen Sie ihn leer wieder ab, bevor der nächste kommt.
+      </AlbrechtQuote>
       <p>
         Aus Lindenau kommt Rundholz für Falkenried. Zwischen 6 und 18 Uhr
         verarbeitet das Sägewerk die Stämme zu Schnittholz. Am zweiten Gleis

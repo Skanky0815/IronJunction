@@ -51,3 +51,25 @@ for (const width of [390, 1440]) {
     ).toBe(width);
   });
 }
+
+for (const width of [320, 390, 1440]) {
+  test(`Rundgang und Blockapparat passen bei ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const welcome = page.locator('.landing-hero .shift-guide');
+    await expect(welcome).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.landing-hero-actions')).toBeInViewport({
+      ratio: 1,
+    });
+    const bank = page.getByRole('group', { name: 'Hebelbank' });
+    const fields = bank.locator('.form-a-cell');
+    await expect(fields).toHaveCount(5);
+    const crank = bank.locator('.block-crank-mount');
+    const last = await fields.last().boundingBox();
+    const handle = await crank.boundingBox();
+    const levers = await bank.locator('.landing-levers').boundingBox();
+    expect(handle!.x).toBeGreaterThanOrEqual(last!.x + last!.width);
+    expect(handle!.x + handle!.width).toBeLessThanOrEqual(width);
+    if (width > 850) expect(handle!.x + handle!.width).toBeLessThan(levers!.x);
+  });
+}

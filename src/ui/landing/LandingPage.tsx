@@ -1,3 +1,4 @@
+import { AlbrechtQuote, TutorialLink } from './AlbrechtQuote';
 import { useEffect } from 'react';
 import { BrandPlaque } from '../common/BrandPlaque';
 import { Hero } from './Hero';
@@ -20,14 +21,14 @@ function Invitation() {
         <div>
           <p className="landing-kicker">SPIELBARER PROTOTYP</p>
           <h2 id="invitation-title">Deine Schicht beginnt.</h2>
-          <p>
-            Übernimm die Rangierlok oder stell die Einfahrt für den nächsten
-            Zug.
-          </p>
+          <AlbrechtQuote>
+            In Kleinwalde muss die Lok ans andere Zugende. Wenn Sie möchten,
+            gehen wir das zusammen durch.
+          </AlbrechtQuote>
         </div>
         <div className="landing-start">
           <PlayLink />
-          <small>Kostenlos im Browser · Ohne Konto</small>
+          <TutorialLink />
         </div>
       </div>
     </section>
@@ -45,6 +46,7 @@ function useSectionAnchor() {
         'warenverkehr',
         'bahnverwaltungen',
         'fuhrpark',
+        'personal',
         'signale',
         'einblicke',
       ].includes(id)

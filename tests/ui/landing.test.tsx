@@ -212,13 +212,13 @@ it('zeigt Wagenfamilien mit umschaltbaren gemeinsamen Fahrzeugmodellen', () => {
   expect(screen.queryByRole('combobox')).toBeNull();
 });
 
-it('introduces every Falkenried person with portrait, name, role and a quote as text', () => {
+it('introduces Falkenried and Westhafen staff with portrait, name, role and a quote as text', () => {
   render(<LandingPage />);
   const section = screen.getByRole('region', {
     name: 'Die Stimmen im Betriebsfunk.',
   });
   const cards = within(section).getAllByRole('article');
-  expect(cards).toHaveLength(8);
+  expect(cards).toHaveLength(14);
   for (const [name, quote] of [
     ['Otto Krüger', 'Ick hol erst die beiden Leeren.'],
     ['Willi Böttcher', 'Erst muss hier was raus.'],
@@ -227,7 +227,13 @@ it('introduces every Falkenried person with portrait, name, role and a quote as 
     ['Männe Schulze', 'Kohle nehm ick gern.'],
     ['Friedrich Lehmann', 'Hier Lindenau.'],
     ['Gustav Martens', 'Westhafen.'],
-    ['Albrecht von Hagen', 'Der Begleitwagen hat seinen Platz.'],
+    ['Fritz Mertens', 'Wagen angekuppelt.'],
+    ['Grete Aalbers', 'Heringe'],
+    ['Hein Timm', 'Bleistift'],
+    ['Lotte Wiese', 'Kartoffeln'],
+    ['Bruno Fast', 'Kohle läuft'],
+    ['Johann Bahr', 'Seemannsgewohnheit'],
+    ['Minna Seidel', 'Kühlwagen zuerst'],
   ]) {
     const card = cards.find((c) => c.textContent?.includes(name))!;
     expect(card.textContent).toContain(quote);
@@ -357,7 +363,7 @@ it('wechselt mit der Kurbel die Erlaubnis und legt den Knebel zur Ausfahrt nach 
   const bank = within(screen.getByRole('group', { name: 'Hebelbank' }));
   const crank = bank.getByRole('button', { name: /Ausfahrt nach Westhafen/ });
   fireEvent.click(crank);
-  expect(bank.getByLabelText('Erlaubnis: ⇢ Ausfahrt · hier')).toBeTruthy();
+  expect(bank.getByLabelText('Empfang: Westhafen · hier')).toBeTruthy();
   const route = bank.getByRole('button', { name: 'Fahrstraße Gleis 1' });
   fireEvent.click(route);
   expect(route.getAttribute('data-position')).toBe('backward');
@@ -506,4 +512,35 @@ it('zeigt nur das gewählte Muster und sechs kompakte Angaben zum Güterwagen', 
   expect(card.querySelector('[data-railway="bayern"] svg')).toBeTruthy();
   const kr = screen.getByRole('heading', { name: 'Kr' }).closest('article')!;
   expect(kr.textContent).not.toContain('Erhältlich bei');
+});
+
+it('begleitet den Einstieg, die Hebelbank, das Sägewerk und die erste Fahrt mit Albrecht', () => {
+  render(<LandingPage />);
+  for (const [section, words] of [
+    [/Eisenbahnbetrieb in Deutschland/, /Guten Morgen/],
+    [/An der Hebelbank/, /Zug aus Westhafen/],
+    [/Vom Rundholz zum Brett/, /Stämme gehören/],
+    [/Die Stimmen im Betriebsfunk/, /Der Hering/],
+    [/Fahrzeugverzeichnis/, /genügt die T 3/],
+    [/Deine Schicht beginnt/, /andere Zugende/],
+  ]) {
+    const area = within(screen.getByRole('region', { name: section }));
+    expect(area.getByText(/Albrecht von Hagen · Bahnaufsicht/)).toBeTruthy();
+    expect(area.getByText(words)).toBeTruthy();
+  }
+  for (const link of screen.getAllByRole('link', { name: 'Mit Albrecht üben' }))
+    expect(link.getAttribute('href')).toBe(
+      './spiel.html?station=kleinwalde&tutorial=albrecht',
+    );
+});
+
+it('wechselt Albrechts Spruch mit der Fahrzeuggruppe', () => {
+  render(<LandingPage />);
+  const fleet = within(
+    screen.getByRole('region', { name: 'Fahrzeugverzeichnis' }),
+  );
+  fireEvent.click(fleet.getByRole('button', { name: 'Reisezugwagen' }));
+  expect(fleet.getByText(/das Gepäck unter/)).toBeTruthy();
+  fireEvent.click(fleet.getByRole('button', { name: 'Güterwagen' }));
+  expect(fleet.getByText(/Der Begleitwagen hat seinen Platz/)).toBeTruthy();
 });

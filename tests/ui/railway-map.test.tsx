@@ -36,6 +36,7 @@ it('verknüpft Kartenzeichen und Verzeichnis', () => {
 
 it('behält die angeklickte Verwaltung nach der Vorschau einer anderen Region', () => {
   const { container } = render(<RailwayMap />);
+  expect(screen.getByText(/Hier in Preußen beginnt/)).toBeTruthy();
   const bavaria = screen.getByRole('button', { name: /Bayern/ });
   fireEvent.click(bavaria);
   const saxony = container.querySelector(
@@ -45,7 +46,9 @@ it('behält die angeklickte Verwaltung nach der Vorschau einer anderen Region', 
   Object.defineProperty(enter, 'pointerType', { value: 'mouse' });
   fireEvent(saxony, enter);
   expect(screen.getByRole('heading', { name: /Sächsische/ })).toBeTruthy();
+  expect(screen.getByText(/Schauen Sie aufs Wappen/)).toBeTruthy();
   expect(bavaria.getAttribute('aria-pressed')).toBe('true');
   fireEvent.pointerOut(saxony);
+  expect(screen.getByText(/bayerischer Bierwagen/)).toBeTruthy();
   expect(screen.getByRole('heading', { name: /Bayerische/ })).toBeTruthy();
 });

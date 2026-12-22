@@ -44,10 +44,6 @@ export function BlockPermissionControl({
         command({ type: 'requestLinePermission', lineId: id, direction })
       }
     >
-      <span
-        className="block-apparatus-knob block-permission-knob"
-        aria-hidden="true"
-      />
       <BlockCrank />
     </button>
   );

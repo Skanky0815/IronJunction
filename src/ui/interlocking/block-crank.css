@@ -48,10 +48,6 @@
 :is(.line-permission, .form-a-crank)[data-cranking='true'] .block-crank-grip {
   animation: block-crank-counterturn 1400ms cubic-bezier(0.35, 0, 0.65, 1);
 }
-:is(.line-permission, .form-a-crank)[data-cranking='true']
-  .block-permission-knob {
-  transform: translate(-50%, 5px);
-}
 @keyframes block-crank-turn {
   from {
     transform: rotate(35deg);

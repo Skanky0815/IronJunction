@@ -7,6 +7,7 @@ export type Region = {
   name: string;
   administration: string;
   description: string;
+  remark: string;
   mark?: Mark;
   initials: string;
   color: string;
@@ -18,6 +19,8 @@ export type Region = {
 export const regions: Region[] = [
   {
     id: 'preussen',
+    remark:
+      'Hier in Preußen beginnt Ihr Dienst. Die Uhr geht richtig. Ich habe sie geprüft.',
     name: 'Preußen',
     administration: 'Königlich Preußische Eisenbahn-Verwaltung',
     description:
@@ -31,6 +34,8 @@ export const regions: Region[] = [
   },
   {
     id: 'bayern',
+    remark:
+      'Ein bayerischer Bierwagen. Das Siegel bleibt dran, auch wenn Sie Durst haben.',
     name: 'Bayern',
     administration: 'Königlich Bayerische Staatseisenbahnen',
     description:
@@ -43,6 +48,8 @@ export const regions: Region[] = [
   },
   {
     id: 'sachsen',
+    remark:
+      'Sachsen, sagen Sie? Schauen Sie aufs Wappen. Der Name allein hilft Ihnen hier wenig.',
     name: 'Sachsen',
     administration: 'Königlich Sächsische Staatseisenbahnen',
     description:
@@ -55,6 +62,8 @@ export const regions: Region[] = [
   },
   {
     id: 'wuerttemberg',
+    remark:
+      'Mitten in Württemberg ein Stück Preußen. Ja, Sie halten die Karte richtig herum.',
     name: 'Württemberg',
     administration: 'Königlich Württembergische Staats-Eisenbahnen',
     description:
@@ -67,6 +76,8 @@ export const regions: Region[] = [
   },
   {
     id: 'baden',
+    remark:
+      'Bis an den Bodensee, gewiss. Aber der Wagen ist für Mannheim bestimmt.',
     name: 'Baden',
     administration: 'Badische Staatseisenbahnen',
     description:
@@ -79,6 +90,8 @@ export const regions: Region[] = [
   },
   {
     id: 'mecklenburg',
+    remark:
+      'Schwerin oder Strelitz? Der Herr am Schalter hätte es gern etwas genauer.',
     name: 'Mecklenburg',
     administration: 'Mecklenburgische Friedrich-Franz-Eisenbahn',
     description:
@@ -90,6 +103,7 @@ export const regions: Region[] = [
   },
   {
     id: 'oldenburg',
+    remark: 'Birkenfeld finden Sie weiter südlich. Viel weiter. Ich warte.',
     name: 'Oldenburg',
     administration: 'Großherzoglich Oldenburgische Eisenbahn',
     description:
