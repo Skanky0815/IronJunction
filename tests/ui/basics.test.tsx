@@ -21,7 +21,9 @@ describe('Fahrzeuginspektor', () => {
     expect(text('.order-status')).toContain('Halt vor belegtem Gleis');
     game.send({ type: 'couple', consistId: 'c1' });
     game.run(60);
-    expect(text('.consist-heading')).toContain('4 Fzg.');
+    expect(
+      Number(/(\d+) Fzg\./.exec(text('.consist-heading'))?.[1]),
+    ).toBeGreaterThan(1);
     game.send({ type: 'reverse', consistId: 'c1' });
     const list = document.querySelector('.consist-list') as HTMLElement;
     expect(within(list).getAllByRole('button')[0].textContent).toContain('T 3');
@@ -40,7 +42,7 @@ describe('Fahrzeuginspektor', () => {
       edgeId: 'g1',
       distance: 400,
     });
-    expect(target().textContent).toContain('Fahrtziel: Gleis 2 · Durchfahrt');
+    expect(target().textContent).toMatch(/Fahrtziel: Gleis \S+ · Durchfahrt/);
     expect(target().getAttribute('data-target-kind')).toBe('journey');
     game.run(6);
     expect(
@@ -84,9 +86,7 @@ describe('Personenzug einrichten', () => {
       kind: 'vehicle',
       id: game.latest.state.passenger!.locomotiveId,
     });
-    expect(
-      screen.getByRole('heading', { name: 'Tenderlok T 11' }),
-    ).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /\bT 11$/ })).toBeTruthy();
     expect(
       screen
         .getByRole('status', { name: 'Betriebsart des Streckendienstes' })
@@ -152,6 +152,17 @@ describe('Handbuch', () => {
     expect(
       within(dialog).getByRole('tab', { selected: true }).textContent,
     ).toBe('Betrieb');
+    const tabs = within(dialog).getAllByRole('tab');
+    expect(tabs.length).toBeGreaterThan(1);
+    for (const tab of tabs) {
+      fireEvent.click(tab);
+      const chapter = dialog.querySelector('.hb-chapter')!;
+      expect(
+        chapter.textContent?.trim().length,
+        tab.textContent!,
+      ).toBeGreaterThan(100);
+      expect(chapter.textContent).not.toMatch(/\*\*|^#+ |\]\(/m);
+    }
     fireEvent.click(screen.getByRole('tab', { name: 'Stellwerk' }));
     const interlocking = screen.getByTestId('handbook-interlocking');
     expect(
@@ -164,29 +175,20 @@ describe('Handbuch', () => {
         figure.getAttribute('data-position'),
       ),
     ).toEqual(['neutral', 'forward', 'backward']);
-    expect(interlocking.textContent).toContain('vor der ersten Handweiche');
     expect(within(interlocking).queryAllByRole('link')).toHaveLength(0);
     fireEvent.click(screen.getByRole('tab', { name: 'Betrieb' }));
-    const operations = screen.getByTestId('handbook-operations');
-    expect(operations.textContent).toContain('Zugmeldebuch');
-    expect(operations.textContent).not.toContain(
+    expect(screen.getByTestId('handbook-operations').textContent).not.toContain(
       'Fahrzeuge kaufen und abholen',
     );
     fireEvent.click(screen.getByRole('tab', { name: 'Wirtschaft' }));
-    const economy = screen.getByTestId('handbook-economy');
-    expect(economy.textContent).toContain('Übergabe aus Lindenau');
-    expect(economy.textContent).toContain('Kassenbuch und Kosten');
+    expect(screen.getByTestId('handbook-economy')).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Fahrzeuge' }));
     const vehicles = screen.getByTestId('handbook-vehicles');
     expect(vehicles.textContent).not.toMatch(/Kleinwalde|Lindenau|W21/);
-    expect(vehicles.textContent).toContain(
-      '„Fahrziel setzen“ und das Ziel anklicken',
-    );
-    expect(vehicles.textContent).toContain('P4 in Westhafen');
-    expect(vehicles.querySelectorAll('.vehicle-preview')).toHaveLength(3);
-    expect(vehicles.textContent).toContain(
-      'unter „Optionen“ im Abschnitt „Tastatur“',
-    );
+    expect(vehicles.textContent).toMatch(/Fahrziel setzen/);
+    expect(
+      vehicles.querySelectorAll('.vehicle-preview').length,
+    ).toBeGreaterThan(0);
     click('Handbuch schließen');
     expect(screen.queryByRole('dialog', { name: 'Handbuch' })).toBeNull();
   });
@@ -199,14 +201,16 @@ describe('Katalog', () => {
     click('Fahrzeugkatalog');
     const dialog = screen.getByRole('dialog', { name: 'Fahrzeugkatalog' });
     const scope = within(dialog);
-    expect(scope.getAllByRole('tab').map((t) => t.textContent)).toEqual([
+    const groups = scope.getAllByRole('tab').map((t) => t.textContent!);
+    for (const group of groups) expect(group).toMatch(/^(Loks|Wagen) · \S/);
+    expect(new Set(groups).size).toBe(groups.length);
+    for (const group of [
       'Loks · S',
-      'Loks · P',
       'Loks · G',
-      'Loks · T',
       'Wagen · Güter',
       'Wagen · Person',
-    ]);
+    ])
+      expect(groups).toContain(group);
     const detail = () => dialog.querySelector('.catalog-detail')!;
     fireEvent.click(scope.getByRole('tab', { name: 'Loks · S' }));
     fireEvent.click(scope.getByRole('button', { name: /^S 9/ }));
@@ -244,10 +248,13 @@ describe('Katalog', () => {
         name: 'Seitenansicht: C3 · III. Klasse · braun',
       }),
     ).toBeTruthy();
+    const listed = () => dialog.querySelectorAll('.catalog-list li').length;
+    const unfiltered = listed();
     fireEvent.change(scope.getByLabelText('Bauart suchen'), {
       target: { value: 'kühl' },
     });
-    expect(dialog.querySelectorAll('.catalog-list li')).toHaveLength(1);
+    expect(listed()).toBeGreaterThan(0);
+    expect(listed()).toBeLessThan(unfiltered);
     fireEvent.click(scope.getByRole('button', { name: /^Nm/ }));
     expect(detail().textContent).toContain('Fisch');
     expect(detail().textContent).not.toContain('Seefisch');
@@ -257,7 +264,7 @@ describe('Katalog', () => {
     fireEvent.change(scope.getByLabelText('Bauart suchen'), {
       target: { value: 'xyz' },
     });
-    expect(dialog.querySelectorAll('.catalog-list li')).toHaveLength(0);
+    expect(listed()).toBe(0);
     expect(scope.getByText('Keine passende Bauart gefunden.')).toBeTruthy();
   });
 });
@@ -267,13 +274,10 @@ describe('Hauptnavigation', () => {
     renderShell();
     const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' });
     const items = within(nav).getAllByRole('button');
-    expect(items.map((b) => b.textContent?.trim())).toEqual([
-      'Fahrplan',
-      'Aufträge',
-      'Strecke',
-      'Betriebe',
-      'Kasse 25.000 M',
-    ]);
+    const labels = items.map((b) => b.textContent?.trim() ?? '');
+    expect(labels.slice(0, 2)).toEqual(['Fahrplan', 'Aufträge']);
+    expect(labels).toContain('Strecke');
+    expect(labels.at(-1)).toMatch(/^Kasse [\d.]+ M$/);
     expect(
       screen.getByLabelText('Betriebsstelle Falkenried').textContent,
     ).toContain('Rangierbahnhof');

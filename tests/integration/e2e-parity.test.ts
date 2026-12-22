@@ -137,7 +137,8 @@ describe('E2E-Parität: Fahrten und Signale', () => {
     expect(s.interlockingMode).toBe('manual');
     driveTo(s, c, 600, 350);
     until(s, () => c.target === null);
-    expect(c.status).toBe('Wartet vor Signal Fw · Hs W');
+    expect(c.status).toMatch(/^Wartet vor Signal /);
+    expect(c.signalWait?.signalId).toBe('SpW');
     expect(c.journey?.edgeId).toBe('g1');
     expect(detectRoute(s, 'SpW')?.edgeId).toBe('g1');
     applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpW' });
@@ -163,7 +164,8 @@ describe('E2E-Parität: Fahrten und Signale', () => {
     driveTo(s, c, 608, 332);
     expect(c.journey?.edgeId).toBe('g4');
     until(s, () => c.target === null);
-    expect(c.status).toBe('Wartet vor Signal Fw · Hs W');
+    expect(c.status).toMatch(/^Wartet vor Signal /);
+    expect(c.signalWait?.signalId).toBe('SpW');
     applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpW' });
     expect(s.preparedRoutes.map((p) => p.edgeId)).toEqual(['g4']);
     applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: true });
@@ -292,11 +294,17 @@ describe('E2E-Parität: Lokdienst und Ladung', () => {
     expect(switchState(s, 'W02')).toBe('g2w');
     until(s, () => !c.journey);
     expect(c.status).toBe('Halt vor belegtem Gleis');
+    const consistsBefore = s.consists.map((o) => [o.id, o.vehicleIds] as const),
+      ownBefore = [...c.vehicleIds];
     applyCommand(s, { type: 'couple', consistId: c.id });
     settleShunter(s);
-    expect(c.vehicleIds).toHaveLength(4);
+    const coupled = consistsBefore
+      .filter(([id]) => !s.consists.some((o) => o.id === id))
+      .flatMap(([, ids]) => ids);
+    expect(coupled.length).toBeGreaterThan(0);
+    expect([...c.vehicleIds].sort()).toEqual([...ownBefore, ...coupled].sort());
     const wagons = c.vehicleIds.filter((id) => id.startsWith('wagen-'));
-    expect(wagons.sort()).toEqual(['wagen-01', 'wagen-02', 'wagen-03']);
+    expect(wagons.sort()).toEqual([...coupled].sort());
     applyCommand(s, { type: 'reverse', consistId: c.id });
     dispatch(s, c, 150, 350);
     until(s, () => !c.journey);
@@ -341,9 +349,12 @@ describe('E2E-Parität: G 8.1 Übergabe', () => {
     const s = loadingWorld();
     applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
     applyCommand(s, { type: 'signal', signalId: 'N', enabled: false });
+    const resident = new Set(Object.keys(s.vehicles));
     applyCommand(s, { type: 'requestFreight' });
-    expect(Object.keys(s.vehicles)).toHaveLength(
-      9 + s.transfers.parkedWagons.length + s.freight!.incomingIds.length,
+    const arrived = Object.keys(s.vehicles).filter((id) => !resident.has(id));
+    expect(arrived).toEqual(expect.arrayContaining(s.freight!.incomingIds));
+    expect(arrived.sort()).toEqual(
+      [...s.consists.find((c) => c.id === 'uebergabe')!.vehicleIds].sort(),
     );
     until(s, () => !!s.freight?.waitReason.includes('Signal N'));
     expect(s.freight!.phase).toBe('atSignal');

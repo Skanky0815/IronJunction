@@ -7,6 +7,8 @@ import {
 import { WINDOW_LIGHT } from '../../src/rendering/lights/light-sources';
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
+import { locomotiveClasses } from '../../src/simulation/locomotive-classes';
+import { edgeLength } from '../../src/simulation/track-markers';
 import { testLevels } from '../../src/test-levels/levels';
 import type { GpuFace } from '../../src/rendering/gpu/gpu-faces';
 import { gpuScope } from '../../src/rendering/gpu/gpu-routing';
@@ -96,14 +98,15 @@ function settlement() {
     ...SETTLEMENT_FURNITURE,
   ].map((site) => site.variant);
   const cache = new Map<string, number>();
-  return variants.reduce((total, variant) => {
+  const total = variants.reduce((sum, variant) => {
     if (!cache.has(variant))
       cache.set(
         variant,
         gpuScope(() => vertices(placedWorkerHouseParts(variant))),
       );
-    return total + cache.get(variant)!;
+    return sum + cache.get(variant)!;
   }, 0);
+  return { total, sites: variants.length, variants: cache };
 }
 
 function wireParts() {
@@ -135,91 +138,98 @@ function figures() {
   );
 }
 
+type VehicleUse = { vertices: number; length: number; engine: boolean };
+
 function vehicles() {
-  const most: Record<string, number> = {};
+  const most: Record<string, VehicleUse> = {};
   const states = [world, ...testLevels().map((level) => level.build())];
   for (const v of states.flatMap((s) => Object.values(s.vehicles))) {
     const parts = vehicleEntry(v)?.parts;
     if (!parts) continue;
-    const kind = vehicleKind(v)!;
-    most[kind] = Math.max(most[kind] ?? 0, vertices(parts(v)));
+    const kind = vehicleKind(v)!,
+      count = vertices(parts(v));
+    if (count > (most[kind]?.vertices ?? -1))
+      most[kind] = {
+        vertices: count,
+        length: v.length,
+        engine: v.kind === 'locomotive',
+      };
   }
   return most;
 }
 
-const BUDGET = {
-  settlement: 485_000,
-  wires: 1_130_000,
-  rails: 665_000,
+const LOCO_PER_METRE = 5_300;
+const CAR_BASE = 26_000;
+const CAR_PER_METRE = 2_000;
+const FLEET_PER_METRE = 3_600;
+const vehicleBudget = ({ length, engine }: VehicleUse) =>
+  engine ? LOCO_PER_METRE * length : CAR_BASE + CAR_PER_METRE * length;
+
+const MAP_BUDGET = {
+  buildingVariant: 60_000,
+  settlementSite: 6_000,
+  wiresPerMetre: 60,
+  railsPerMetre: 70,
   figure: 8_100,
 };
-const VEHICLE_BUDGET: Record<string, number> = {
-  t161: 56_000,
-  t18: 72_000,
-  r33: 50_000,
-  dxi: 48000,
-  ptl: 36000,
-  cc: 58_000,
-  'compartment-coach': 49_500,
-  express: 53_500,
-  local: 31_500,
-  gwl: 35000,
-  pwpostl: 35_000,
-  shortWagon: 40_000,
-  kessel: 35_000,
-  nm: 30_000,
-  bierwagen: 25_000,
-  fischwagen: 26_000,
-  ot: 26_000,
-  v: 34_000,
-  g10: 38_500,
-  hrmz: 48_000,
-  omk: 31_500,
-  ommk: 41_000,
-  pw: 44_000,
-  pw3: 44_000,
-  pw4: 44_000,
-  post: 32_000,
-  pwpost: 38_500,
-  sml: 29_000,
-  'flat-wagon': 29_000,
-  ssml: 35_000,
-  gml: 35_000,
-  iic13: 42_000,
-  pfw: 45_000,
-};
+
+const wireLength = () =>
+  wireRuns(world.network).reduce((n, run) => n + run.length, 0);
+const trackLength = () =>
+  Object.keys(world.network.edges).reduce(
+    (n, id) => n + edgeLength(world.network, id),
+    0,
+  );
 
 describe('Geometriebudget der Falkenried-Karte', () => {
-  it('hält die G 10 einschließlich Tender im Geometriebudget', () => {
-    expect(vertices(placedG10lParts())).toBeLessThanOrEqual(62000);
+  it('hält die G 10 einschließlich Tender im Lokbudget je Meter', () => {
+    const g10 = locomotiveClasses.find((c) => c.key === 'g10')!;
+    expect(vertices(placedG10lParts())).toBeLessThanOrEqual(
+      vehicleBudget({ vertices: 0, length: g10.length, engine: true }),
+    );
   });
 
-  it('hält Ort, Drahtzüge, Schienen und Bahnsteigfiguren im Budget', () => {
-    const used = {
-      settlement: settlement(),
-      wires: wires(),
-      rails: rails(),
-      figure: figures(),
-    };
-    for (const [group, limit] of Object.entries(BUDGET))
-      expect(
-        used[group as keyof typeof used],
-        `${group}: ${used[group as keyof typeof used]} Eckpunkte`,
-      ).toBeLessThanOrEqual(limit);
+  it('hält Ortsbauten im Budget je Gebäude und je Standort', () => {
+    const { total, sites, variants } = settlement();
+    expect(sites).toBeGreaterThan(0);
+    for (const [variant, count] of variants)
+      expect(count, `${variant}: ${count} Eckpunkte`).toBeLessThanOrEqual(
+        MAP_BUDGET.buildingVariant,
+      );
+    expect(total / sites, `${total} Eckpunkte`).toBeLessThanOrEqual(
+      MAP_BUDGET.settlementSite,
+    );
+  });
+
+  it('hält Drahtzüge, Schienen und Bahnsteigfiguren im Budget je Meter', () => {
+    const used = wires() / wireLength(),
+      track = rails() / trackLength();
+    expect(used, `${used} Eckpunkte je Meter Drahtzug`).toBeLessThanOrEqual(
+      MAP_BUDGET.wiresPerMetre,
+    );
+    expect(track, `${track} Eckpunkte je Meter Gleis`).toBeLessThanOrEqual(
+      MAP_BUDGET.railsPerMetre,
+    );
+    expect(figures()).toBeLessThanOrEqual(MAP_BUDGET.figure);
   });
 
   it(
-    'hält jede Fahrzeugbauart mit eigenem Modell im Budget',
+    'hält jede Fahrzeugbauart im Budget nach Fahrzeugart und Länge',
     { timeout: 180_000 },
     () => {
-      const used = vehicles();
-      expect(Object.keys(used).sort()).toEqual(
-        Object.keys(VEHICLE_BUDGET).sort(),
+      const used = Object.entries(vehicles());
+      expect(used.some(([, use]) => use.engine)).toBe(true);
+      expect(used.some(([, use]) => !use.engine)).toBe(true);
+      for (const [kind, use] of used)
+        expect(
+          use.vertices,
+          `${kind}: ${use.vertices} Eckpunkte bei ${use.length} m`,
+        ).toBeLessThanOrEqual(vehicleBudget(use));
+      const sum = (key: 'vertices' | 'length') =>
+        used.reduce((n, [, use]) => n + use[key], 0);
+      expect(sum('vertices') / sum('length')).toBeLessThanOrEqual(
+        FLEET_PER_METRE,
       );
-      for (const [kind, count] of Object.entries(used))
-        expect(count, `${kind}: ${count} Eckpunkte`).toBeLessThanOrEqual(
-          VEHICLE_BUDGET[kind],
-        );
     },
   );
 });

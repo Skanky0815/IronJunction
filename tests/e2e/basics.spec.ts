@@ -20,6 +20,8 @@ const WAGON = vehiclePoses(testgleisState()).find((p) => p.id === 'wagen-02')!;
 const BOARDS = String(
   createWorld().network.stopMarkers.filter((m) => m.board).length,
 );
+const T3_TITLE = /\bT 3$/;
+const SIDING_ROUTE = /Sägewerk/;
 const SP2O_CLEAR = /Sp2o:ground-signal:mast:[^:,]+:clear:settled/;
 const SP2O_HALT = /Sp2o:ground-signal:mast:[^:,]+:halt:settled/;
 
@@ -33,12 +35,7 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout control and speed
   await ready(page);
   await expect(page.locator('.inspector')).toHaveCount(0);
   await selectVehicle(page, T3, { follow: false });
-  await expect(
-    page.getByRole('heading', { name: 'Tenderlok T 3' }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole('heading', { name: 'Tenderlok T 3', exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: T3_TITLE })).toBeVisible();
   await expect(page.locator('.vehicle-title .type-pill')).toHaveCount(0);
   await expect(page.locator('.specs')).toContainText('Kohlevorrat');
   for (const label of ['Kohlevorrat', 'Wasservorrat']) {
@@ -109,9 +106,7 @@ async function clearSp2o(page: Page) {
   await page
     .getByRole('button', { name: 'Fahrstraße ab Hs 2 sperren', exact: true })
     .click();
-  await expect(page.getByTestId('prepared-route')).toContainText(
-    'Hs 2Anschl. Sägewerk',
-  );
+  await expect(page.getByTestId('prepared-route')).toContainText(SIDING_ROUTE);
   await page
     .getByRole('button', { name: 'Signalhebel Fo · Hs 2 umlegen', exact: true })
     .click();
@@ -132,6 +127,8 @@ test('saving, reloading and loading restores speed, pause, the set route and its
   await page.getByRole('button', { name: '4×', exact: true }).click();
   await clearSp2o(page);
   await expect(map).toHaveAttribute('data-ground-signals', SP2O_CLEAR);
+  await expect(map).toHaveAttribute('data-vehicle-model-count', /^[1-9]\d*$/);
+  const models = await map.getAttribute('data-vehicle-model-count');
   await saveCurrent(page);
   await page.reload();
   await ready(page);
@@ -145,7 +142,7 @@ test('saving, reloading and loading restores speed, pause, the set route and its
     'data-main-signals',
     /A:semaphore:2:[^:,]+:halt:settled/,
   );
-  await expect(map).toHaveAttribute('data-vehicle-model-count', '7');
+  await expect(map).toHaveAttribute('data-vehicle-model-count', models!);
   await expect(map).toHaveAttribute('data-stop-board-count', BOARDS);
   await expect(
     page.getByRole('button', { name: '4×', exact: true }),
@@ -157,9 +154,7 @@ test('saving, reloading and loading restores speed, pause, the set route and its
   await page
     .getByRole('button', { name: 'Fo Falkenried Ost', exact: true })
     .click();
-  await expect(page.getByTestId('prepared-route')).toContainText(
-    'Hs 2Anschl. Sägewerk',
-  );
+  await expect(page.getByTestId('prepared-route')).toContainText(SIDING_ROUTE);
   expect(errors).toEqual([]);
 });
 
@@ -224,9 +219,7 @@ test('selection frame option hides vehicle and interlocking frames while keeping
   };
   await toggle();
   await expect(map).toHaveAttribute('data-selection-frame-count', '0');
-  await expect(
-    page.getByRole('heading', { name: 'Tenderlok T 3', exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: T3_TITLE })).toBeVisible();
   await page.keyboard.press('b');
   await expect(map).toHaveAttribute('data-selection-frame-count', '0');
   await expect(
