@@ -981,3 +981,11 @@ Der Entwurf verwendet die Regelspur, die Breite und das Fahrwerk des vorhandenen
 Die graue Variante mit grauen Langträgern, gelber Krone und schattierter gelber Schrift orientiert sich am älteren sächsischen Anstrich vor 1909. Ab 1911 galt der braune Verbandsanstrich mit weißen Anschriften. Der gemischte Verband veranschaulicht einen zeitlich gestaffelten Neuanstrich im erweiterten Darstellungszeitraum. Für genau diese Bauart ist weder ein graues Einzelexemplar noch ein bestimmter Umlackierungszeitpunkt belegt.
 
 Beide Anstriche sind separat bestellbar. Das Gattungszeichen Sml ist eine Zuordnung für das Spiel, 1914 das Quellenjahr. Eigengewicht (10,3 t), Höchstgeschwindigkeit (65 km/h) und Handbremsgewicht (10 t) orientieren sich am II d 5 mit Bremserhaus. Wie beim II d 5 sind nur Rundholz und Schnittholz mit jeweils bis zu 14 t für Transportaufträge freigegeben.
+
+### Bayerische offene Wagen nach Blatt 310
+
+[Blatt 310 im Wagenverzeichnis von 1913](https://de.wikipedia.org/wiki/K.Bay.Sts.B._Blatt_310) liefert die Maße des Wagens von 1871. Auf 8,224 m Länge über Puffer kommen 3,65 m Achsstand, 6,91 m innere Ladelänge und 2,39 m Ladebreite. Die Bordwände sind 1,10 m (I) oder 1,35 m (II) hoch. Die 1,19 m breite Ladeöffnung hat zwei nach außen schlagende Flügel. Die Spriegel reichen 2,10 m über den 1,202 m hohen Boden. Bogenform, Feldteilung, Beschläge und Tritte sind angenähert. Der gemeinsame Wagenbaukasten liefert Radsätze mit 1 m Durchmesser und die Puffergruppe, deren Einbauposition die Gesamtlänge wahrt.
+
+Der grüne Anstrich mit gelben Anschriften orientiert sich an der [Übersicht bayerischer Güterwagen](https://de.wikipedia.org/wiki/Liste_bayerischer_G%C3%BCterwagen). Das gekrönte Rautenwappen aus dem Baukasten steht für die frühe Farbgebung. Nummern und erhöhte Tragfähigkeit von 12,5 t stammen aus späteren Bestandsangaben. Diese Kombination ist für die beiden Einzelwagen um 1920 nicht belegt.
+
+Eigengewicht, Preis, Geschwindigkeit und die Höchstmengen je Ladegut sind Spielannahmen. Die Güterauswahl folgt dem Omk A1, begrenzt auf 12,5 t. Bei Zuckerrüben und Rübenschnitzeln berücksichtigt die Menge die unterschiedliche Bordwandhöhe. Die Zuordnung im Katalog erzeugt keine eigenen Transportaufträge.

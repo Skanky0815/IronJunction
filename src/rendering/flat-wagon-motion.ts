@@ -6,7 +6,11 @@ import { gpuActive, gpuModelOf } from './gpu/gpu-routing';
 import { omkLayer, paintOmkLayer } from './omk-paint';
 import { placedFlatWagon } from './flat-wagon-model';
 import type { FlatWagonVariant, FlatWagonLoad } from './flat-wagon-spec';
-export type FlatWagonMotion = { wheel: number; door: number };
+export type FlatWagonMotion = {
+  wheel: number;
+  door: number;
+  doorSide?: number;
+};
 type Moving = {
   phase: string;
   gpu: boolean;
@@ -19,10 +23,12 @@ type Moving = {
   door: ModelLayer;
   spokes: { part: PlacedPart; layer: ModelLayer }[];
   lastDoor: number;
+  lastSide?: number;
 };
 const motions = new WeakMap<Container, Moving>();
 const isSpokes = (p: PlacedPart) => p.id.includes(':wheel-spokes:');
-const isDoor = (p: PlacedPart) => p.id.startsWith('flat:cab-door:');
+const isDoor = (p: PlacedPart) =>
+  p.id.startsWith('flat:cab-door:') || p.id.startsWith('flat:bay310:door:');
 export function addFlatWagonMotion(
   root: Container,
   variant: FlatWagonVariant,
@@ -62,29 +68,40 @@ export function updateFlatWagonMotion(
   motion: FlatWagonMotion,
 ) {
   const m = motions.get(root),
-    key = `${motion.wheel}/${motion.door}`;
+    key = `${motion.wheel}/${motion.door}/${motion.doorSide ?? 0}`;
   if (!m || m.phase === key) return false;
   m.phase = key;
   if (m.gpu) {
     for (const w of m.spokes)
       gpuModelOf(w.layer)?.roll(motion.wheel, w.part.position.x, 0.5);
-    if (m.lastDoor !== motion.door) paintDoor(m, motion.door);
+    if (m.lastDoor !== motion.door || m.lastSide !== motion.doorSide)
+      paintDoor(m, motion.door, motion.doorSide);
   } else {
-    const parts = placedFlatWagon(m.variant, m.load, m.angle, motion.door).map(
-      (p) =>
-        isSpokes(p)
-          ? { ...p, shapes: p.shapes.map((s) => rollShape(s, motion.wheel)) }
-          : p,
+    const parts = placedFlatWagon(
+      m.variant,
+      m.load,
+      m.angle,
+      motion.door,
+      motion.doorSide,
+    ).map((p) =>
+      isSpokes(p)
+        ? { ...p, shapes: p.shapes.map((s) => rollShape(s, motion.wheel)) }
+        : p,
     );
     paintOmkLayer(m.body, parts, m.palette, m.side);
   }
   return true;
 }
-function paintDoor(m: Moving, door: number) {
+function paintDoor(m: Moving, door: number, doorSide?: number) {
+  m.lastSide = doorSide;
   m.lastDoor = door;
-  const parts = placedFlatWagon(m.variant, m.load, m.angle, door).filter(
-    isDoor,
-  );
+  const parts = placedFlatWagon(
+    m.variant,
+    m.load,
+    m.angle,
+    door,
+    doorSide,
+  ).filter(isDoor);
   paintOmkLayer(m.door, parts, m.palette, false);
 }
 function rollShape(

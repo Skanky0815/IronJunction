@@ -20,10 +20,11 @@ export function createFlatWagon(
   angle = 0,
   side = false,
   mark: Railway = 'preussen',
+  number?: string,
 ) {
   const object = new Container({ label: 'vehicle:flat:' + v });
   addFlatWagonMotion(object, v, load, omkPalette(materials), angle, side);
-  addLettering(object, v, angle, side, mark);
+  addLettering(object, v, angle, side, mark, number);
   return releaseModelResources(object);
 }
 function addLettering(
@@ -32,10 +33,12 @@ function addLettering(
   angle: number,
   side: boolean,
   mark: Railway,
+  number?: string,
 ) {
   const s = flatWagonSpec(v);
-  const legends = wagonLegends(object, angle, side, flatPlates(v, mark));
-  if (s.variant === 'sax15') return legends.mount();
+  const plates = flatPlates(v, mark, number);
+  const legends = wagonLegends(object, angle, side, plates);
+  if (s.bavarian || s.variant === 'sax15') return legends.mount();
   for (const sign of [-1, 1])
     for (const label of flatWagonLabels(s.rail, mark))
       legends.add(

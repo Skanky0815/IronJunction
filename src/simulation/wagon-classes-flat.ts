@@ -1,7 +1,9 @@
-import { freightLoad, stakeFreight } from './wagon-cargo';
+import { freightLoad, mineralFreight, stakeFreight } from './wagon-cargo';
 import {
   FLAT_WAGON_VARIANTS,
   saxonStyles,
+  bay310Styles,
+  bay310Loads,
 } from '../shared/flat-wagon-variants';
 import type { WagonDraft } from './wagon-classes';
 export const flatWagons: WagonDraft[] = [false, true].map((cab) => ({
@@ -48,6 +50,40 @@ export const saxonWagons: WagonDraft[] = saxonStyles.map(
       (key === 'sax15'
         ? 'Rotbrauner Verbandsanstrich mit hellen Anschriften.'
         : 'Älterer grauer Anstrich mit gelben Anschriften als angenommene Variante.'),
+  }),
+);
+function bay310Freight(high: boolean): NonNullable<WagonDraft['goods']> {
+  return [
+    ...mineralFreight(12.5, 75, 125),
+    { commodity: 'Rundholz', amount: 12, duration: 120 },
+    freightLoad('Zuckerrüben', high ? 12.5 : 10, 4),
+    freightLoad('Rübenschnitzel', high ? 10 : 8, 4),
+    freightLoad('Ton', 12.5, 4),
+    freightLoad('Ziegel', 12.5, 7.5),
+    freightLoad('Dachpfannen', 10, 7.5),
+  ];
+}
+export const bay310Wagons: WagonDraft[] = bay310Styles.map(
+  ({ key, variant, name, mark, weight }) => ({
+    key,
+    mark,
+    weight,
+    ...FLAT_WAGON_VARIANTS[variant],
+    name: 'Offener Güterwagen · Blatt ' + name,
+    group: 'Güter',
+    shape: 'open',
+    pattern: key === 'bay310' ? 'Blatt 310 I' : 'Blatt 310 II',
+    since: 1871,
+    axles: 2,
+    capacity: 12.5,
+    cab: 'none',
+    loads: Object.values(bay310Loads),
+    goods: bay310Freight(key === 'bay310hoch'),
+    assumed: ['Eigengewicht', 'Anstrich'],
+    info:
+      'Bayerischer offener Wagen mit zwei Spriegeln und zweiflügeligen Ladetüren. Bordwandhöhe ' +
+      (key === 'bay310' ? '1,10' : '1,35') +
+      ' m. Ohne Handbremse.',
   }),
 );
 export const railWagon: WagonDraft = {

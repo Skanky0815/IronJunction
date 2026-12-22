@@ -1,6 +1,10 @@
 import { point, project, transform } from './modular/assembly';
 import { flatWagonSpec } from './flat-wagon-spec';
-import { FLAT_WAGON_VARIANTS } from '../shared/flat-wagon-variants';
+import {
+  FLAT_WAGON_VARIANTS,
+  bay310LoadKeys,
+  bay310Loads,
+} from '../shared/flat-wagon-variants';
 import type { Vehicle } from '../shared/types';
 import { cargoSpec } from '../simulation/wagon-classes';
 import type { FlatWagonVariant, FlatWagonLoad } from './flat-wagon-spec';
@@ -17,6 +21,14 @@ export function flatWagonLoad(
   v: Pick<Vehicle, 'model' | 'load' | 'cargo'>,
 ): FlatWagonLoad {
   if (v.load <= 0) return 'empty';
+  if (flatWagonVariant(v)?.startsWith('bay310')) {
+    const bulk = bay310LoadKeys.find((key) => bay310Loads[key] === v.cargo);
+    if (!bulk) return 'empty';
+    const spec = cargoSpec(v.model, bay310Loads[bulk]);
+    if (!spec) return 'empty';
+    const fill = Math.min(1, Math.round((v.load / spec.amount) * 20) / 20);
+    return fill > 0 ? { bulk, fill } : 'empty';
+  }
   const logs = /rundholz/i.test(v.cargo);
   if (!logs && !/schnittholz|bretter/i.test(v.cargo)) return 'empty';
   const spec = cargoSpec(v.model, logs ? 'Rundholz' : 'Schnittholz');
@@ -33,8 +45,8 @@ export function flatWagonBounds(
   const halfWidth = spec.halfWidth + 0.17;
   const corners = [-v.length / 2, v.length / 2].flatMap((x) =>
     [-halfWidth, halfWidth].flatMap((y) =>
-      [0, spec.variant === 'sax15' ? 3.195 : 3.15].map((z) =>
-        project(transform(point(x, y, z), point(), angle)),
+      [0, spec.bavarian ? 3.302 : spec.variant === 'sax15' ? 3.195 : 3.15].map(
+        (z) => project(transform(point(x, y, z), point(), angle)),
       ),
     ),
   );

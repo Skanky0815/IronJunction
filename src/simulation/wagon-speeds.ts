@@ -41,6 +41,8 @@ export const WAGON_SPEEDS: Record<string, number> = {
   smlru: 65,
   smlpr: 65,
   smlprcab: 65,
+  bay310: 65,
+  bay310hoch: 65,
   sax15: 65,
   sax15grau: 65,
   sml: 65,

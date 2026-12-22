@@ -4,19 +4,20 @@ import type { LabAsset, LabState } from './asset-lab-state';
 import type { FlatWagonMotion } from '../rendering/flat-wagon-motion';
 export function flatWagonPreviewSpec(kind: string): PreviewSpec {
   const variant = definition(kind).object!.variant;
+  const bavarian = variant.startsWith('bay310');
   const saxon = variant.startsWith('sax15');
   const cab = saxon || variant.startsWith('iid5-cab:');
   return {
     kind: 'vehicle',
     title:
-      (saxon ? 'Sachsen · 15 t' : 'Sml') +
+      (bavarian ? 'Bayern · Blatt 310' : saxon ? 'Sachsen · 15 t' : 'Sml') +
       ' · Radlauf' +
-      (cab ? ' und Bremserhaustür' : ''),
+      (bavarian ? ' und Ladetüren' : cab ? ' und Bremserhaustür' : ''),
     duration: 8,
     states: [
       { value: 'rolling', label: 'Räder vorwärts' },
       { value: 'reverseRolling', label: 'Räder rückwärts' },
-      ...(cab
+      ...(cab || bavarian
         ? [
             { value: 'doorOpen' as const, label: 'Seitentüren öffnen' },
             { value: 'doorClosed' as const, label: 'Seitentüren schließen' },

@@ -292,3 +292,17 @@ it.each(['Rotbraun', 'Grau'])(
     });
   },
 );
+
+it.each(['O', 'Oc'])('bestellt Blatt 310 als %s', (mark) => {
+  const { latest } = open();
+  search('Blatt 310');
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: new RegExp('^' + mark + ' · .* kaufen$'),
+    }),
+  );
+  expect(latest.state.purchases[0]).toMatchObject({
+    administration: 'bayern',
+    model: mark + ' · Bayern Blatt 310 ' + (mark === 'O' ? 'I' : 'II'),
+  });
+});

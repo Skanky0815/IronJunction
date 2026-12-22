@@ -37,7 +37,9 @@ function hasLoadingDoors(v: Vehicle, o: CargoOrder) {
       'post',
       'post4u',
     ].includes(key ?? '') ||
-    (['omk', 'omku', 'ommk', 'otmmk'].includes(key ?? '') &&
+    (['bay310', 'bay310hoch', 'omk', 'omku', 'ommk', 'otmmk'].includes(
+      key ?? '',
+    ) &&
       o.operation === 'unload')
   );
 }

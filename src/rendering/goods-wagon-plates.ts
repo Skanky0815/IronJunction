@@ -1,3 +1,4 @@
+import { bay310Plates } from './bay310';
 import type { Railway } from '../shared/railways';
 import { marks, type Mark } from './lettering/ownership/marks';
 import { point } from './modular/assembly';
@@ -135,9 +136,15 @@ export function markWidth(p: WagonPlate) {
 export function flatPlates(
   v: FlatWagonVariant,
   mark: Railway = 'preussen',
+  number?: string,
 ): WagonPlate[] {
+  if (flatWagonSpec(v).bavarian)
+    return bay310Plates(v === 'bay310-high', number);
   const plate = ownedPlate(goodsPlates.flat(v), mark);
   if (flatWagonSpec(v).variant !== 'sax15') return [plate];
+  return saxonPlates(plate, v === 'sax15-grey');
+}
+function saxonPlates(plate: WagonPlate, grey: boolean): WagonPlate[] {
   const base: WagonPlate = {
     ...plate,
     x: -4.02,
@@ -148,7 +155,7 @@ export function flatPlates(
     mark: 'sachsen',
     caption: { district: '', lines: ['15 000 kg'], size: 0.088 },
   };
-  if (v !== 'sax15-grey') return [base];
+  if (!grey) return [base];
   return [
     {
       ...base,

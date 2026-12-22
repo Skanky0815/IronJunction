@@ -1,3 +1,5 @@
+import { bay310Styles } from '../../src/shared/flat-wagon-variants';
+import { flatPlates } from '../../src/rendering/goods-wagon-plates';
 import { levels as saxonLevels } from '../../src/test-levels/levels/sax15';
 import { expect, it } from 'vitest';
 import { consistLength } from '../../src/simulation/track';
@@ -116,3 +118,23 @@ it('mans the rear Saxon brake cab on the I TV train', () => {
     'sax15-2',
   );
 });
+
+it.each(bay310Styles)(
+  'delivers $key with individual numbers',
+  ({ key, variant }) => {
+    const s = loadingWorld(),
+      model = wagonClasses.find((c) => c.key === key)!.model;
+    for (let i = 0; i < 2; i++) applyCommand(s, { type: 'buyVehicle', model });
+    applyCommand(s, { type: 'requestFreight' });
+    const cars = [s.vehicles['kauf-1'], s.vehicles['kauf-2']];
+    expect(cars[0].number).not.toEqual(cars[1].number);
+    for (const v of cars) {
+      expect(v).toMatchObject({ model, capacity: 12.5, brakeCab: false });
+      expect(brakeEquipment(v).handWeight).toBe(0);
+      expect(
+        flatPlates(variant, v.administration, v.number)[0].caption?.lines,
+      ).toContain(v.number.replace(/^Oc?\s+/, ''));
+    }
+    expect(validateSave(JSON.parse(JSON.stringify(s)))).toEqual(s);
+  },
+);

@@ -1,3 +1,4 @@
+import { flatWagonLoad } from '../rendering/flat-wagon-vehicle';
 import { gpuScope } from '../rendering/gpu/gpu-routing';
 import { setGpuCamera } from '../rendering/gpu/gpu-model';
 import { updateFlatWagonMotion } from '../rendering/flat-wagon-motion';
@@ -15,15 +16,20 @@ import { definition } from './asset-lab-catalogue';
 import type { LabView } from './asset-lab-drawing';
 import type { LabAsset, LabState } from './asset-lab-state';
 export function flatWagonView(a: LabAsset) {
-  const [v, mode] = definition(a.kind).object!.variant.split(':');
+  const entry = definition(a.kind);
+  const [v, mode] = entry.object!.variant.split(':');
+  const vehicle = v.startsWith('bay310') ? entry.vehicle?.() : undefined;
   return {
     variant: v as FlatWagonVariant,
     mode,
     side: ['side', 'opposite', 'front', 'rear'].includes(mode),
     angle: a.angle,
-    load: (['boards', 'boards-low', 'steel', 'logs', 'logs-low'].includes(mode)
-      ? mode
-      : 'empty') as FlatWagonLoad,
+    number: vehicle?.number,
+    load: vehicle
+      ? flatWagonLoad(vehicle)
+      : ((['boards', 'boards-low', 'steel', 'logs', 'logs-low'].includes(mode)
+          ? mode
+          : 'empty') as FlatWagonLoad),
   };
 }
 export function drawLabFlatWagon(view: LabView, a: LabAsset, state: LabState) {
@@ -35,7 +41,12 @@ export function drawLabFlatWagon(view: LabView, a: LabAsset, state: LabState) {
       flatWagonPreviewMotion(a, state),
     );
   };
-  if (p.side || flatWagonSpec(p.variant).variant !== 'sax15') return draw();
+  if (
+    p.side ||
+    (!flatWagonSpec(p.variant).bavarian &&
+      flatWagonSpec(p.variant).variant !== 'sax15')
+  )
+    return draw();
   setGpuCamera({ scale: state.zoom, tx: view.world.x, ty: view.world.y }, 0);
   gpuScope(draw);
 }
@@ -57,7 +68,12 @@ function buildFlatWagon(view: LabView, a: LabAsset) {
       { ...view.coalMaterials, ...view.platformMaterials },
       p.angle,
       p.side,
-      flatWagonSpec(p.variant).variant === 'sax15' ? 'sachsen' : 'preussen',
+      flatWagonSpec(p.variant).bavarian
+        ? 'bayern'
+        : flatWagonSpec(p.variant).variant === 'sax15'
+          ? 'sachsen'
+          : 'preussen',
+      p.number,
     ),
   );
   view.cars.addChild(car);

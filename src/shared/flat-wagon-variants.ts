@@ -1,3 +1,37 @@
+export const bay310Styles = [
+  {
+    key: 'bay310',
+    variant: 'bay310',
+    name: '310 I · 1,10 m',
+    number: '52 096',
+    mark: 'O',
+    weight: 6.1,
+  },
+  {
+    key: 'bay310hoch',
+    variant: 'bay310-high',
+    name: '310 II · 1,35 m',
+    number: '52 077',
+    mark: 'Oc',
+    weight: 6.9,
+  },
+] as const;
+export const bay310Style = (key: string) =>
+  bay310Styles.find((s) => s.key === key);
+export const bay310Loads = {
+  gravel: 'Schotter',
+  coal: 'Kohle',
+  timber: 'Rundholz',
+  ore: 'Eisenerz',
+  limestone: 'Kalkstein',
+  beets: 'Zuckerrüben',
+  pulp: 'Rübenschnitzel',
+  clay: 'Ton',
+  bricks: 'Ziegel',
+  tiles: 'Dachpfannen',
+} as const;
+export type Bay310Load = keyof typeof bay310Loads;
+export const bay310LoadKeys = Object.keys(bay310Loads) as Bay310Load[];
 const saxonDimensions = { length: 12, axleBase: 6 };
 export const saxonStyles = [
   { key: 'sax15', variant: 'sax15', name: 'Rotbraun' },
@@ -7,6 +41,12 @@ export const saxonStyle = (key: string) =>
   saxonStyles.find((s) => s.key === key);
 
 export const FLAT_WAGON_VARIANTS = {
+  bay310: { model: 'O · Bayern Blatt 310 I', length: 8.224, axleBase: 3.65 },
+  'bay310-high': {
+    model: 'Oc · Bayern Blatt 310 II',
+    length: 8.224,
+    axleBase: 3.65,
+  },
   iid5: {
     model: 'Sml · Rungenwagen (II d 5)',
     length: 11.5,

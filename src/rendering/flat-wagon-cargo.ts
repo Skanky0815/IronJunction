@@ -7,7 +7,11 @@ import {
   type FlatWagonLoad,
 } from './flat-wagon-spec';
 export function flatWagonCargo(s: FlatWagonSpec, load: FlatWagonLoad) {
-  if (load === 'empty' || (s.variant === 'sax15' && load === 'steel'))
+  if (
+    typeof load !== 'string' ||
+    load === 'empty' ||
+    (s.variant === 'sax15' && load === 'steel')
+  )
     return [];
   const deck = {
     halfLength: s.halfDeck - 0.4,

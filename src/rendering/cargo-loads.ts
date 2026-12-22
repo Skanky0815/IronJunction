@@ -22,30 +22,44 @@ const lumps = (color: number, pieces: number[]): BulkStyle => ({
   lift: 0.045,
   jitter: [0.06, 0.06],
 });
-const BULK_STYLES: Record<BulkLoad, BulkStyle | typeof COAL | typeof GRAVEL> = {
-  coal: COAL,
-  gravel: GRAVEL,
-  coke: lumps(0x55534d, [0x4b4944, 0x6a675f, 0x7b776c]),
-  ore: {
-    ...lumps(0x4e3d38, [0x5b4038, 0x6e5247, 0x433733]),
-    size: [0.08, 0.07],
-  },
-  sand: { ...lumps(0xbfa878, []), grid: [0, 0] },
-  beets: {
-    ...lumps(0x8e845d, [0x9b9066, 0x817650, 0xa59a70]),
-    grid: [30, 12],
-    size: [0.12, 0.09],
-    lift: 0.14,
-    jitter: [0.16, 0.1],
-  },
-  limestone: {
-    ...lumps(0xb9b6a8, [0xc6c3b5, 0xa9a698, 0xd4d1c2]),
-    size: [0.1, 0.09],
-  },
-};
+type CargoHeap = BulkLoad | 'clay' | 'pulp';
+const BULK_STYLES: Record<CargoHeap, BulkStyle | typeof COAL | typeof GRAVEL> =
+  {
+    clay: {
+      ...lumps(0x926752, [0x986849, 0x93624a, 0x805038]),
+      grid: [16, 6],
+      size: [0.18, 0.12],
+      lift: 0.035,
+    },
+    pulp: {
+      ...lumps(0xc8ad76, [0xe0c492, 0xd3b782, 0xbaa16a]),
+      grid: [28, 10],
+      size: [0.09, 0.04],
+      lift: 0,
+    },
+    coal: COAL,
+    gravel: GRAVEL,
+    coke: lumps(0x55534d, [0x4b4944, 0x6a675f, 0x7b776c]),
+    ore: {
+      ...lumps(0x4e3d38, [0x5b4038, 0x6e5247, 0x433733]),
+      size: [0.08, 0.07],
+    },
+    sand: { ...lumps(0xbfa878, []), grid: [0, 0] },
+    beets: {
+      ...lumps(0x8e845d, [0x9b9066, 0x817650, 0xa59a70]),
+      grid: [30, 12],
+      size: [0.12, 0.09],
+      lift: 0.14,
+      jitter: [0.16, 0.1],
+    },
+    limestone: {
+      ...lumps(0xb9b6a8, [0xc6c3b5, 0xa9a698, 0xd4d1c2]),
+      size: [0.1, 0.09],
+    },
+  };
 export function bulkCargo(
   bed: LoadBed,
-  load: BulkLoad,
+  load: CargoHeap,
   fill: number,
   part: PartOf,
 ) {

@@ -1,3 +1,4 @@
+import { cargoDoorStates, CLOSED_CARGO_DOORS } from '../simulation/cargo-doors';
 import { Container, Graphics } from './scene';
 import type { GameState, Vehicle } from '../shared/types';
 import type { DisplayPool } from './display-pool';
@@ -27,14 +28,16 @@ export function createWorldFlatWagon(
     ) {
       placeWagon(entries, materials, wheels, pool, v, selected, s);
     },
-    update(s: GameState) {
+    update(s: GameState, _seconds: number, doors = cargoDoorStates(s)) {
       let changed = false;
       for (const [id, root] of entries)
         if (root.destroyed || !s.vehicles[id]) entries.delete(id);
-        else if (wheels.moved(id))
+        else
           changed =
-            updateFlatWagonMotion(root, { wheel: wheels.phase(id), door: 0 }) ||
-            changed;
+            updateFlatWagonMotion(root, {
+              wheel: wheels.phase(id),
+              ...(doors.get(id) ?? CLOSED_CARGO_DOORS),
+            }) || changed;
       return changed;
     },
   };
@@ -60,6 +63,7 @@ function buildFlat(v: Vehicle, materials: MaterialPalette) {
     0,
     false,
     v.administration,
+    v.number,
   );
 }
 function placeWagon(
@@ -75,10 +79,11 @@ function placeWagon(
     load = flatWagonLoad(v);
   const object = pool.take(
     v.id,
-    `flat:${v.administration}:${variant}:${load}`,
+    `flat:${v.administration}:${variant}:${v.number}:${typeof load === 'string' ? load : load.bulk + load.fill}`,
     () => {
       const root = buildFlat(v, materials);
       root.addChild(selection(v, 0));
+      updateFlatWagonMotion(root, { wheel: wheels.phase(v.id), door: 0 });
       entries.set(v.id, root);
       return root;
     },
@@ -90,5 +95,4 @@ function placeWagon(
     draw: (angle) => selection(v, angle),
   });
   object.getChildByLabel('flat-selection')!.visible = selected;
-  updateFlatWagonMotion(object, { wheel: wheels.phase(v.id), door: 0 });
 }

@@ -1,3 +1,5 @@
+import { bay310Cargo } from './bay310-cargo';
+import { bay310Parts } from './bay310';
 import { saxonBody, saxonGrey } from './saxon-stake-wagon';
 import { wagonStepAnchor } from './goods-wagon-steps';
 import { flatWagonSpokes } from './flat-wagon-wheels';
@@ -23,14 +25,21 @@ export function flatWagonParts(
   const s = flatWagonSpec(v);
   const parts: Part[] = [
     { id: 'flat', origin: point(), shapes: [], anchors: flatWagonAnchors(v) },
+    ...bodyParts(s, load),
+    ...flatWagonSockets(s),
+  ];
+  return v === 'sax15-grey' ? parts.map(saxonGrey) : parts;
+}
+function bodyParts(s: FlatWagonSpec, load: FlatWagonLoad) {
+  if (s.bavarian)
+    return [...bay310Parts(s), ...runningGear(s), ...bay310Cargo(s, load)];
+  return [
     ...flatWagonFrame(s),
     ...runningGear(s),
     ...(s.variant === 'sax15' ? saxonBody(s) : flatWagonBody(s)),
     ...(s.cab ? flatWagonCab(s) : []),
     ...flatWagonCargo(s, load),
-    ...flatWagonSockets(s),
   ];
-  return v === 'sax15-grey' ? parts.map(saxonGrey) : parts;
 }
 function runningGear(s: FlatWagonSpec) {
   return wagonRunningGear(s.axleBase, s.cab).map((p) => ({
@@ -49,10 +58,20 @@ export function placedFlatWagon(
   load: FlatWagonLoad,
   angle = 0,
   door = 0,
+  doorSide = 0,
 ) {
+  const opening = (side: number) =>
+    !doorSide || side === doorSide ? (door * Math.PI) / 2 : 0;
   return placeAssembly(
     { id: 'flat', parts: flatWagonParts(v, load) },
-    { 'cabDoor:1': (door * Math.PI) / 2, 'cabDoor:-1': (-door * Math.PI) / 2 },
+    {
+      'bayDoor:1:-1': opening(1),
+      'bayDoor:1:1': -opening(1),
+      'bayDoor:-1:-1': -opening(-1),
+      'bayDoor:-1:1': opening(-1),
+      'cabDoor:1': (door * Math.PI) / 2,
+      'cabDoor:-1': (-door * Math.PI) / 2,
+    },
   ).map((p) => ({
     ...p,
     position: transform(p.position, point(), angle),
@@ -83,8 +102,16 @@ export function flatWagonAnchors(
           [`tail:${e}:${y}`, point(x - e * 0.08, y * 1.2, 1.41)],
         ]),
         [`axle:${e}`, point(axle, 0, 0.5)],
-        [`load:${e}`, point(e * (s.halfDeck - 0.4) - s.bodyShift, 0, 1.4)],
+        [`load:${e}`, loadAnchor(s, e)],
       ];
     }),
+  );
+}
+
+function loadAnchor(s: FlatWagonSpec, e: number) {
+  return point(
+    e * (s.halfDeck - 0.4) - s.bodyShift,
+    0,
+    s.bavarian ? s.floor : 1.4,
   );
 }

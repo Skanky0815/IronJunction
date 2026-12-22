@@ -1,5 +1,9 @@
+import { bay310Wagon } from '../test-levels/levels/bay310';
 import { saxonWagon } from '../test-levels/saxon-wagon';
-import { FLAT_WAGON_VARIANTS } from '../shared/flat-wagon-variants';
+import {
+  FLAT_WAGON_VARIANTS,
+  bay310Loads,
+} from '../shared/flat-wagon-variants';
 import { wagonClasses } from '../simulation/wagon-classes';
 import { wagonVehicle } from '../simulation/wagon-vehicles';
 import { standardVariant } from '../simulation/vehicle-variants';
@@ -9,10 +13,14 @@ import {
 } from '../rendering/flat-wagon-spec';
 import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset } from './asset-lab-state';
+const bay310Setup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'bay310';
 export const sax15Setup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'sax15';
 export const flatWagonsSetup = () =>
+  bay310Setup() ||
   sax15Setup() ||
   (typeof location !== 'undefined' &&
     new URLSearchParams(location.search).get('setup') === 'flat-wagons');
@@ -30,29 +38,47 @@ const MODES = {
   'logs-low': 'Rundholz · Teilmenge',
 };
 export const flatWagonName = (v: FlatWagonVariant) =>
-  v.startsWith('sax15')
-    ? 'Sachsen · 15 t · ' + (v === 'sax15-grey' ? 'Grau' : 'Rotbraun')
-    : v === 'a11'
-      ? 'A11 · Schienenwagen'
-      : 'II d 5 · ' +
-        (v === 'iid5-cab' ? 'mit Bremserhaus' : 'ohne Bremserhaus');
+  v.startsWith('bay310')
+    ? 'Bayern · Blatt 310 ' + (v === 'bay310' ? 'I · 1,10 m' : 'II · 1,35 m')
+    : v.startsWith('sax15')
+      ? 'Sachsen · 15 t · ' + (v === 'sax15-grey' ? 'Grau' : 'Rotbraun')
+      : v === 'a11'
+        ? 'A11 · Schienenwagen'
+        : 'II d 5 · ' +
+          (v === 'iid5-cab' ? 'mit Bremserhaus' : 'ohne Bremserhaus');
 export const flatStorageKey = () =>
-  sax15Setup()
-    ? 'ironjunction.assetLab.sax15.v3'
-    : 'ironjunction.assetLab.flatWagons.v1';
+  bay310Setup()
+    ? 'ironjunction.assetLab.bay310.v3'
+    : sax15Setup()
+      ? 'ironjunction.assetLab.sax15.v3'
+      : 'ironjunction.assetLab.flatWagons.v1';
 const modes = (v: FlatWagonVariant) =>
-  v.startsWith('sax15')
+  v.startsWith('bay310')
     ? {
         model: MODES.model,
         side: MODES.side,
         opposite: MODES.opposite,
-        boards: MODES.boards,
-        logs: MODES.logs,
+        front: MODES.front,
+        ...bay310Loads,
       }
-    : MODES;
+    : v.startsWith('sax15')
+      ? {
+          model: MODES.model,
+          side: MODES.side,
+          opposite: MODES.opposite,
+          boards: MODES.boards,
+          logs: MODES.logs,
+        }
+      : MODES;
 export function flatWagonsCatalogue(): Record<string, Definition> {
   return Object.fromEntries(
-    [...TYPES, 'sax15' as const, 'sax15-grey' as const].flatMap((v) =>
+    [
+      ...TYPES,
+      'bay310' as const,
+      'bay310-high' as const,
+      'sax15' as const,
+      'sax15-grey' as const,
+    ].flatMap((v) =>
       Object.entries(modes(v)).map(([mode, label]) => [
         'flat:' + v + ':' + mode,
         {
@@ -63,13 +89,14 @@ export function flatWagonsCatalogue(): Record<string, Definition> {
           vehicle: () =>
             v.startsWith('sax15')
               ? saxonWagon('lab-flat', mode, v === 'sax15-grey')
-              : flatLabVehicle(v),
+              : flatLabVehicle(v, mode),
         },
       ]),
     ),
   );
 }
-function flatLabVehicle(v: FlatWagonVariant) {
+function flatLabVehicle(v: FlatWagonVariant, mode: string) {
+  if (v.startsWith('bay310')) return bay310Wagon(v === 'bay310-high', mode);
   const s = flatWagonSpec(v);
   return {
     ...wagonVehicle(
@@ -88,6 +115,7 @@ function flatLabVehicle(v: FlatWagonVariant) {
   };
 }
 export function flatWagonsDefaults(): LabAsset[] {
+  if (bay310Setup()) return bay310Defaults();
   if (sax15Setup()) return saxonDefaults();
   const rows = ['model', 'side', 'opposite', 'front', 'rear', 'boards'];
   return TYPES.flatMap((v, column) =>
@@ -113,12 +141,19 @@ export function flatWagonsDefaults(): LabAsset[] {
 export const flatWagonsZoom = () =>
   Math.min(
     (document.querySelector('#viewport')!.clientWidth - 60) /
-      (sax15Setup() ? 26 : 59),
+      (bay310Setup() ? 24 : sax15Setup() ? 26 : 59),
     (document.querySelector('#viewport')!.clientHeight - 60) /
-      (sax15Setup() ? 25 : 54),
+      (bay310Setup() ? 17 : sax15Setup() ? 25 : 54),
   );
 export function describeFlatWagons() {
   if (!flatWagonsSetup()) return;
+  if (bay310Setup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Bayern · Offene Güterwagen nach Blatt 310';
+    document.querySelector('footer')!.textContent =
+      'B1 und B3 · 310 I mit 1,10 m Bordwand · B2 · 310 II mit 1,35 m · 8,224 m über Puffer · 3,65 m Achsstand · REF Stellwerk';
+    return;
+  }
   if (sax15Setup()) {
     document.querySelector('.toolbar > span')!.textContent =
       'Sachsen · Offener 15-t-Wagen mit Rungen';
@@ -145,5 +180,20 @@ function saxonDefaults(): LabAsset[] {
       angle: Math.PI + 0.15,
     },
     { id: 'REF', kind: 'interlocking', x: 14, y: 0, angle: 0 },
+  ];
+}
+
+function bay310Defaults(): LabAsset[] {
+  return [
+    { id: 'B1', kind: 'flat:bay310:gravel', x: -4, y: -5, angle: 0.21 },
+    {
+      id: 'B2',
+      kind: 'flat:bay310-high:coal',
+      x: -4,
+      y: 0,
+      angle: Math.PI - 0.21,
+    },
+    { id: 'B3', kind: 'flat:bay310:side', x: -4, y: 5, angle: 0 },
+    { id: 'REF', kind: 'interlocking', x: 6, y: 0, angle: 0 },
   ];
 }

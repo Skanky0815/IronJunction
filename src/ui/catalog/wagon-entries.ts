@@ -1,4 +1,8 @@
-import { saxonStyle, saxonStyles } from '../../shared/flat-wagon-variants';
+import {
+  bay310Styles,
+  saxonStyle,
+  saxonStyles,
+} from '../../shared/flat-wagon-variants';
 import { wagonGoods } from '../common/wagon-goods';
 import { commodityName } from '../../shared/commodity-name';
 import { localCars } from '../../shared/bay-local-spec';
@@ -147,9 +151,16 @@ function facts(
   return rows;
 }
 
+function familyStyles(key: string) {
+  if (key === 'x') return workVariants;
+  if (key === 'bay310') return bay310Styles;
+  if (key === 'sax15') return saxonStyles;
+  return null;
+}
 function variants(c: WagonClass) {
-  if (c.key === 'x' || c.key === 'sax15')
-    return (c.key === 'x' ? workVariants : saxonStyles).map(({ key, name }) => {
+  const styles = familyStyles(c.key);
+  if (styles)
+    return styles.map(({ key, name }) => {
       const other = wagonClasses.find((w) => w.key === key)!;
       return {
         id: key,
@@ -207,6 +218,7 @@ function optionalVariants(c: WagonClass) {
 
 function title(c: WagonClass) {
   if (c.key === 'bierwagen' || c.key === 'esslingen') return c.model;
+  if (c.key === 'bay310') return 'O / Oc · Bayern';
   if (c.key === 'sax15') return 'Sml · Sachsen';
   if (c.key === 'smlpr') return 'Sml · II d 5';
   if (c.key === 'sml') return 'Sml · A11';
@@ -227,6 +239,7 @@ export function wagonEntries(showcase: WagonClass[] = []): CatalogEntry[] {
     .filter(
       (c) =>
         c.key !== 'sax15grau' &&
+        c.key !== 'bay310hoch' &&
         !alternatives.has(c.key) &&
         (!workVariant(c.key) || c.key === 'x'),
     )
@@ -244,6 +257,7 @@ export function wagonEntries(showcase: WagonClass[] = []): CatalogEntry[] {
 }
 
 function subtitle(c: WagonClass, showcase: WagonClass[]) {
+  if (c.key === 'bay310') return 'Offener Güterwagen · Blatt 310';
   if (c.key === 'sax15') return 'Sächsischer Rungenwagen · 15 t';
   return showcase.some((w) => w.key === c.key) ? c.info : c.name;
 }

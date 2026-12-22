@@ -1,5 +1,5 @@
 import { flatPlates } from '../rendering/goods-wagon-plates';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { placedFlatWagon } from '../rendering/flat-wagon-model';
 import { mountWagonPortrait } from '../rendering/g10-portrait';
 import {
@@ -8,25 +8,21 @@ import {
 } from '../rendering/flat-wagon-vehicle';
 import type { Vehicle } from '../shared/types';
 type PortraitVehicle = Pick<Vehicle, 'model' | 'administration'> &
-  Partial<Pick<Vehicle, 'load' | 'cargo' | 'livery'>>;
+  Partial<Pick<Vehicle, 'number' | 'load' | 'cargo' | 'livery'>>;
 export function FlatWagonPortrait({ vehicle }: { vehicle: PortraitVehicle }) {
   const host = useRef<HTMLDivElement>(null),
     [failed, setFailed] = useState(false);
   const variant = flatWagonVariant(vehicle)!,
-    load = flatWagonLoad({
-      model: vehicle.model,
-      load: vehicle.load ?? 0,
-      cargo: vehicle.cargo ?? '',
-    });
+    load = usePortraitLoad(vehicle);
   useEffect(
     () =>
       mountWagonPortrait(
         host.current!,
         placedFlatWagon(variant, load),
-        flatPlates(variant, vehicle.administration),
+        flatPlates(variant, vehicle.administration, vehicle.number),
         () => setFailed(true),
       ),
-    [variant, load, vehicle.administration],
+    [variant, load, vehicle.administration, vehicle.number],
   );
   return (
     <div
@@ -37,5 +33,17 @@ export function FlatWagonPortrait({ vehicle }: { vehicle: PortraitVehicle }) {
     >
       {failed ? 'Seitenansicht konnte nicht geladen werden.' : null}
     </div>
+  );
+}
+
+function usePortraitLoad(vehicle: PortraitVehicle) {
+  return useMemo(
+    () =>
+      flatWagonLoad({
+        model: vehicle.model,
+        load: vehicle.load ?? 0,
+        cargo: vehicle.cargo ?? '',
+      }),
+    [vehicle.model, vehicle.load, vehicle.cargo],
   );
 }

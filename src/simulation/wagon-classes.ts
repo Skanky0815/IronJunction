@@ -1,4 +1,4 @@
-import { saxonStyle } from '../shared/flat-wagon-variants';
+import { bay310Style, saxonStyle } from '../shared/flat-wagon-variants';
 import { localCars } from '../shared/bay-local-spec';
 import {
   localBaggageWagon,
@@ -90,6 +90,7 @@ function withSpeed(c: WagonDraft): WagonClass {
       ? railwayIds
       : c.key === 'pwpostl' ||
           c.key === 'gwl' ||
+          bay310Style(c.key) ||
           Object.hasOwn(bayCars, c.key) ||
           Object.hasOwn(localCars, c.key)
         ? ['bayern']
