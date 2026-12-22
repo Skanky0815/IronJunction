@@ -34,10 +34,10 @@ function haltAtSpW(game: ReturnType<typeof renderRadio>) {
 }
 
 describe('Funk', () => {
-  it('zeigt im Führerstand am Ziel nur den letzten Ruf des Rangierers', () => {
+  it('zeigt den letzten Rangiererruf als Funkkarte und alle Abstände im Funkprotokoll', () => {
     const s = testgleisState();
     s.paused = false;
-    const game = renderWithGame((ctx) => <RadioToasts ctx={ctx} inCab />, s);
+    const game = renderRadio(s);
     const send = (action: CabAction) =>
       game.send({ type: 'cab', locomotiveId: 'lok-01', action });
     send({ kind: 'take' });
@@ -46,8 +46,15 @@ describe('Funk', () => {
     send({ kind: 'brake', value: 0 });
     send({ kind: 'throttle', value: 100 });
     game.run(25);
-    expect(screen.getByRole('status').textContent).toContain('Stopp!');
-    expect(screen.queryByText(/Noch /)).toBeNull();
+    const calls = screen.getByRole('region', { name: 'Funkmeldungen' });
+    expect(within(calls).getByRole('article').textContent).toContain('Stopp!');
+    expect(within(calls).queryByText(/Noch /)).toBeNull();
+    fireEvent.click(
+      screen.getByRole('button', { name: /^Funkprotokoll öffnen/ }),
+    );
+    const log = screen.getByRole('complementary', { name: 'Funkprotokoll' });
+    for (const call of ['Noch 10 Meter!', 'Noch 5 Meter!', 'Noch 2!', 'Stopp!'])
+      expect(within(log).getByText(call, { exact: false })).toBeTruthy();
   });
 
   it('meldet das Entschlacken erst nach Abschluss mit Sprung zur Lok', () => {

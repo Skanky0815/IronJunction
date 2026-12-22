@@ -1,3 +1,6 @@
+import { RadioToasts } from '../../src/ui/radio/RadioToasts';
+import { uncouplingTimes } from '../../src/simulation/shunter-uncoupling';
+import { consistLength } from '../../src/simulation/track';
 import { activeProfile } from '../../src/shared/cab-profile';
 import type { CabLook } from '../../src/rendering/world-view-types';
 import { expect, it, vi } from 'vitest';
@@ -195,3 +198,73 @@ it('opens and closes cab radio in place and sends the selected wagon by number',
   expect(latest.state.consists[0].speed).toBe(0);
   expect(screen.getByRole('button', { name: 'Außenansicht' })).toBeTruthy();
 });
+
+it.each([
+  ['+75', '+75'],
+  ['+75', '−75'],
+  ['−75', '+75'],
+  ['−75', '−75'],
+])(
+  'fährt mit %s an drei Wagen und nach dem Ankuppeln mit %s wieder an',
+  (approach, direction) => {
+    const state = testgleisState();
+    state.paused = false;
+    const [lok, wagen] = state.consists;
+    wagen.path = structuredClone(lok.path);
+    wagen.head =
+      approach === '+75'
+        ? lok.head + consistLength(state, wagen) + 3
+        : lok.head - consistLength(state, lok) - 3;
+    const { latest, run } = renderWithGame(
+      (ctx) => (
+        <>
+          <View ctx={ctx} />
+          <RadioToasts ctx={ctx} />
+        </>
+      ),
+      state,
+    );
+    const train = () => latest.state.consists[0];
+    const click = (name: string) =>
+      fireEvent.click(screen.getByRole('button', { name }));
+    click('Lok übernehmen');
+    click(approach);
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Zugbremse' })).getByText(
+        'Lösen',
+      ),
+    );
+    click('Auf');
+    run(12);
+    expect(train().speed).toBe(0);
+    expect(train().stopReason).toBe('occupied');
+    click('Ankuppeln');
+    expect(train().uncoupling?.kind).toBe('couple');
+    run(uncouplingTimes(train().uncoupling!).split + 0.1);
+    expect(train().vehicleIds).toHaveLength(4);
+    expect(train().speed).toBe(0);
+    expect(
+      screen.getByRole('button', { name: 'Auf' }).hasAttribute('disabled'),
+    ).toBe(true);
+    const work = train().uncoupling!;
+    run(uncouplingTimes(work).total - work.elapsed + 0.05);
+    expect(train().uncoupling).toBeUndefined();
+    const calls = screen.getByRole('region', { name: 'Funkmeldungen' });
+    expect(within(calls).getByRole('article').textContent).toContain(
+      'wieder auf der Bühne',
+    );
+    expect(train().cab?.throttle).toBe(0);
+    if (direction !== approach) click(direction);
+    const head = train().head;
+    click('Auf');
+    run(4);
+    expect(train().cab).toMatchObject({
+      throttle: 100,
+      trainBar: 0,
+      directBar: 0,
+      direction: direction === '+75' ? 75 : -75,
+    });
+    expect(train().speed, train().status).toBeGreaterThan(0);
+    expect(train().head).toBeGreaterThan(head);
+  },
+);

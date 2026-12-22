@@ -94,6 +94,27 @@ describe('Rangieraufträge als Kette', () => {
     expect(validateSave(s)).toEqual(s);
   });
 
+  it('starts under cab control after completing the order', () => {
+    const s = planned();
+    const locomotiveId = 'lok-01';
+    applyCommand(s, { type: 'startShunting', locomotiveId });
+    run(s, (s) => order(s).status !== 'running');
+    expect(order(s).status).toBe('done');
+    const c = s.consists.find((c) => c.vehicleIds.includes(locomotiveId))!;
+    const head = c.head;
+    for (const action of [
+      { kind: 'take' },
+      { kind: 'direction', value: s.vehicles[locomotiveId].facing * 75 },
+      { kind: 'brake', value: 0 },
+      { kind: 'throttle', value: 100 },
+    ] as const)
+      applyCommand(s, { type: 'cab', locomotiveId, action });
+    run(s, () => c.speed > 0, 100);
+    expect(c.head).toBeGreaterThan(head);
+    expect(order(s).status).toBe('done');
+    noOverlap(s);
+  });
+
   it('pauses the return step when parked wagons block the target on track 4', () => {
     const s = planned('automatic', 200);
     applyCommand(s, { type: 'startShunting', locomotiveId: 'lok-01' });

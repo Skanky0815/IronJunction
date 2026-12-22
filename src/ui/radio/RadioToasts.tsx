@@ -2,7 +2,7 @@ import { X } from 'lucide-react';
 import type { AppCtx } from '../app/derive';
 import { RadioMessage } from './RadioMessage';
 import type { RadioToast } from './radio-feed';
-import { TOAST_LIMIT, TOAST_MS, useRadioFeed } from './radio-feed';
+import { cabCall, TOAST_LIMIT, TOAST_MS, useRadioFeed } from './radio-feed';
 
 function CloseButton({ onClose }: { onClose: () => void }) {
   return (
@@ -56,23 +56,18 @@ function MoreButton({ more, onOpen }: { more: number; onOpen: () => void }) {
   );
 }
 
-function CabCall({ toasts }: { toasts: RadioToast[] }) {
-  const call = toasts.find((t) => t.event.radio?.line?.id === 'shunt-distance');
-  if (!call) return null;
-  return (
-    <div className="cab-distance" role="status">
-      <span>{call.event.radio?.from}</span>
-      <strong>{call.event.message}</strong>
-    </div>
-  );
+function visibleCalls(ctx: AppCtx, toasts: RadioToast[]) {
+  const cab = ctx.state.consists.find((c) => c.cab);
+  if (!cab) return toasts;
+  return toasts.filter((t) => cabCall(cab, t.event));
 }
 
-export function RadioToasts({ ctx, inCab }: { ctx: AppCtx; inCab?: boolean }) {
+export function RadioToasts({ ctx }: { ctx: AppCtx }) {
   const { panels } = ctx.ui;
   const feed = useRadioFeed(ctx.state, panels.setRadioRead);
-  if (inCab) return <CabCall toasts={feed.toasts} />;
-  const visible = panels.logOpen ? [] : feed.toasts.slice(0, TOAST_LIMIT);
-  const more = feed.toasts.length - visible.length;
+  const calls = visibleCalls(ctx, feed.toasts);
+  const visible = panels.logOpen ? [] : calls.slice(0, TOAST_LIMIT);
+  const more = calls.length - visible.length;
   if (!visible.length) return null;
   return (
     <section

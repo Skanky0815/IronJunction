@@ -54,7 +54,10 @@ function CabBrakes() {
         Die Bremsen reagieren verzögert. Sind beide Bremsen gelöst, zeigt die
         Leitung 5 bar und der Bremszylinder 0 bar. Die Lokbremse ändert nur den
         Zylinderdruck der Lok. Bei offenem Regler kann die Lok schon während des
-        Lösens anfahren.
+        Lösens anfahren. Bleibt die Lok stehen, schau auf den Hinweis am
+        Fahrpult. Er zeigt auch bei gelösten Hebeln den noch wirksamen
+        Bremsdruck. Nach Dienstwechsel die Zugbremse lösen und den Regler erneut
+        öffnen.
       </p>
     </>
   );
@@ -94,10 +97,11 @@ function CabRadioGuide() {
       Stellwerk meldet sich, sobald der Weg frei ist. Im manuellen Betrieb
       stellst du den Weg und fragst „Wie sieht’s aus?“. Fahre selbst an. Der
       Rangierer funkt 10, 5 und 2 Meter vor jedem Ziel und ruft dort „Stopp!“.
-      Das gilt auch für Ziele auf der Karte. Halte am Zwischenziel, bis der
-      letzte Wagen die Weiche geräumt hat. Melde mit F „Bin frei“ und lege für
-      die nächste Fahrt die Steuerung um. Im Stand kannst du den Wunsch ändern
-      oder zurücknehmen.
+      Das gilt auch für Kartenziele. Beim Ankuppeln bleibt der Regler gesperrt,
+      bis der Rangierer per Funk meldet, dass er wieder auf der Bühne ist. Halte
+      am Zwischenziel, bis der letzte Wagen die Weiche geräumt hat. Melde mit F
+      „Bin frei“ und lege für die nächste Fahrt die Steuerung um. Im Stand
+      kannst du den Wunsch ändern oder zurücknehmen.
     </p>
   );
 }

@@ -1,3 +1,4 @@
+import { CHARACTERS } from '../../shared/characters';
 import type {
   DomainEvent,
   GameState,
@@ -10,13 +11,14 @@ import type { Dialect } from '../../shared/voice-lines';
 import { showVehicle } from '../app/derive';
 
 export type RadioCategory =
-  'driver' | 'dispatcher' | 'industry' | 'warning' | 'system';
+  'driver' | 'shunter' | 'dispatcher' | 'industry' | 'warning' | 'system';
 export type AvatarKind = RadioCategory | 'inspector';
 export type Jump = { label: string; run: () => void };
 
 export const RADIO_CATEGORIES: [RadioCategory, string][] = [
   ['driver', 'Lokführer'],
-  ['dispatcher', 'Nachbarbahnhöfe'],
+  ['shunter', 'Rangierer'],
+  ['dispatcher', 'Fahrdienstleiter'],
   ['industry', 'Ladestellen'],
   ['warning', 'Warnungen'],
   ['system', 'Betrieb'],
@@ -24,12 +26,22 @@ export const RADIO_CATEGORIES: [RadioCategory, string][] = [
 
 export function categoryOf(e: DomainEvent): RadioCategory {
   if (e.radio?.role === 'inspector') return 'warning';
+  if (isShunter(e)) return 'shunter';
   if (e.radio) return e.radio.role;
   return e.kind === 'warning' ? 'warning' : 'system';
 }
 
-export const avatarOf = (e: DomainEvent): AvatarKind =>
-  e.radio?.role === 'inspector' ? 'inspector' : categoryOf(e);
+export function isShunter(e: DomainEvent) {
+  const r = e.radio;
+  return (
+    r?.line?.id === 'shunt-distance' ||
+    (r?.speaker && CHARACTERS[r.speaker]?.role === 'Rangierer') ||
+    r?.from === 'Rangierer'
+  );
+}
+export function avatarOf(e: DomainEvent): AvatarKind {
+  return e.radio?.role === 'inspector' ? 'inspector' : categoryOf(e);
+}
 
 export function senderOf(e: DomainEvent) {
   return e.radio?.from ?? (e.kind === 'warning' ? 'Warnung' : 'Betrieb');

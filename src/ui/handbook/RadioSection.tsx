@@ -61,8 +61,11 @@ function RadioPeople() {
     <p>
       Prüfe bei Zugmeldungen den Nachbarbahnhof und die Zugnummer. Bei
       Ladearbeiten erkennst du den Ansprechpartner aus dem Betriebsdialog
-      wieder. Über die Meldung springst du direkt zum Fahrzeug oder Betrieb.
-      Unter „Optionen → Ansicht → Funk“ wählst du Mundart oder Hochdeutsch.
+      wieder. Über die Meldung springst du direkt zum Fahrzeug oder Betrieb. Bei
+      Selbstfahrt erscheint der neueste Funkspruch von Fahrdienstleiter oder
+      Rangierer für deinen Zug in beiden Kameraansichten. Alle Meldungen findest
+      du im Funkverlauf. Unter „Optionen → Ansicht → Funk“ wählst du Mundart
+      oder Hochdeutsch.
     </p>
   );
 }
@@ -77,9 +80,12 @@ function RadioSenders() {
         melden sie abgeschlossene Dienste und fehlende Vorräte.
       </li>
       <li>
-        <b>Fahrdienstleiter</b> der Nachbarbahnhöfe kündigen Züge mit der
-        erwarteten Ankunft an. Bei einer eigenen Übergabe sagen sie dir, wie
-        viele Wagen sie für die Rückfahrt bereitgestellt haben.
+        <b>Fahrdienstleiter</b> beantworten deine Fahrwünsche. Die Nachbarn
+        melden Ankunftszeiten und bereitgestellte Rückfahrwagen.
+      </li>
+      <li>
+        <b>Rangierer</b> melden den Abstand zum Ziel, den Halt und
+        abgeschlossene Kuppelarbeiten.
       </li>
       <li>
         <b>Betriebe</b> melden den Beginn der Entladung und sagen dir, wann der

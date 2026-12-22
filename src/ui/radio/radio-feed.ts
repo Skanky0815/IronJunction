@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { DomainEvent, GameState } from '../../shared/types';
+import { isShunter } from './radio-view';
+import type { Consist, DomainEvent, GameState } from '../../shared/types';
 
 export type RadioToast = {
   event: DomainEvent;
@@ -64,26 +65,55 @@ function useExpiry(setToasts: SetToasts, held: boolean) {
   }, [held, setToasts]);
 }
 
+export function cabCall(c: Consist, event: DomainEvent) {
+  const r = event.radio;
+  return (
+    r &&
+    ((r.role === 'dispatcher' && !r.notice) || isShunter(event)) &&
+    r.targets.some((t) => t.kind === 'vehicle' && c.vehicleIds.includes(t.id))
+  );
+}
+
+function addCalls(
+  state: GameState,
+  list: RadioToast[],
+  fresh: DomainEvent[],
+  now: number,
+) {
+  const cab = state.consists.find((c) => c.cab);
+  if (!cab)
+    return fresh.reduce((l, e) => mergeToast(l, e, state.speed > 1, now), list);
+  const own = fresh.findLast((e) => cabCall(cab, e));
+  const others = list.filter((t) => !cabCall(cab, t.event));
+  const rest = fresh
+    .filter((e) => !cabCall(cab, e))
+    .reduce((l, e) => mergeToast(l, e, state.speed > 1, now), others);
+  const current = own
+    ? mergeToast([], own, false, now)
+    : list.filter((t) => cabCall(cab, t.event));
+  return [...current, ...rest].slice(0, KEEP);
+}
+
 function useFreshRadio(
   state: GameState,
   onReset: (id: number) => void,
   setToasts: SetToasts,
 ) {
-  const mark = useRef<Mark>(null);
+  const mark = useRef<Mark | undefined>(undefined);
   useEffect(() => {
     const prev = mark.current;
     mark.current = markOf(state);
-    if (!continues(prev, state.events)) {
+    if (prev === undefined || (prev && !continues(prev, state.events))) {
       setToasts(() => []);
       onReset(mark.current?.id ?? -1);
       return;
     }
-    const fresh = state.events.filter((e) => e.radio && e.id > prev!.id);
+    const fresh = state.events.filter(
+      (e) => e.radio && e.id > (prev?.id ?? -1),
+    );
     if (!fresh.length) return;
     const now = Date.now();
-    setToasts((list) =>
-      fresh.reduce((l, e) => mergeToast(l, e, state.speed > 1, now), list),
-    );
+    setToasts((list) => addCalls(state, list, fresh, now));
   }, [state, onReset, setToasts]);
 }
 

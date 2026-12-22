@@ -13,6 +13,7 @@ import type { CharacterId } from '../../shared/characters';
 
 const AVATARS = {
   inspector: [BadgeCheck, 'Bahnaufsicht'],
+  shunter: [HardHat, 'Rangierer'],
   driver: [HardHat, 'Lokführer'],
   dispatcher: [Building2, 'Fahrdienstleiter'],
   industry: [Factory, 'Betrieb'],

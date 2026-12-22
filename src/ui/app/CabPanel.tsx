@@ -1,3 +1,4 @@
+import { cabStartReason } from '../../simulation/cab-start';
 import { CabRadio, CabReply } from './CabRadio';
 import type { CabLook } from '../../rendering/world-view-types';
 import { couplerPoints } from '../../simulation/couplers';
@@ -337,6 +338,7 @@ export function CabPanel(props: Props) {
     locomotiveId = c.cab!.locomotiveId;
   const send: Send = (action) =>
     ctx.command({ type: 'cab', locomotiveId, action });
+  const reason = cabStartReason(ctx.state, c);
   useCabReset(locomotiveId, ctx.command);
   useCabKeys({ ...props, send });
   return (
@@ -345,6 +347,7 @@ export function CabPanel(props: Props) {
       aria-label={'Fahrpult ' + props.profile.label}
     >
       <CabReply c={c} />
+      {reason && <output className="cab-reply">{reason}</output>}
       <Tools props={props} send={send} expanded={expanded} expand={expand} />
       <PanelControls props={props} send={send} expanded={expanded} />
     </section>

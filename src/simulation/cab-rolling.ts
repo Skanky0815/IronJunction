@@ -69,8 +69,15 @@ function reserveAhead(s: GameState, c: Consist) {
   }
 }
 export function beginRolling(s: GameState, c: Consist) {
-  stopped(s, c);
-  reserveAhead(s, c);
+  try {
+    stopped(s, c);
+    reserveAhead(s, c);
+  } catch (error) {
+    c.status =
+      'Anfahren gesperrt · ' +
+      (error instanceof Error ? error.message : 'Fahrweg prüfen.');
+    throw error;
+  }
   c.status = 'Fahrt ohne Ziel';
 }
 

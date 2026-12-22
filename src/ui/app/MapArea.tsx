@@ -134,7 +134,7 @@ export function MapArea({ ctx }: { ctx: AppCtx }) {
       )}
       {controls && <CabPanel {...controls} />}
       {!capture && ctx.ui.view.showFps && <FpsCounter />}
-      {!capture && <RadioToasts ctx={ctx} inCab={look !== null} />}
+      {!capture && <RadioToasts ctx={ctx} />}
       {!capture && look === null && <MapOverlays ctx={ctx} />}
     </section>
   );

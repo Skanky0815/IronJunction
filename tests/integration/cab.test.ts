@@ -1,3 +1,9 @@
+import {
+  radioYard,
+  harbourRadio,
+} from '../../src/test-levels/levels/cab-radio';
+import { clearNight } from '../../src/simulation/day-end-reset';
+import { cabStartReason } from '../../src/simulation/cab-start';
 import { loadingWorld } from '../../src/test-levels/loading-world';
 import { t11CabState } from '../../src/test-levels/levels/e2e-t11-cab';
 import { cabAcceleration, restoreCab } from '../../src/simulation/cab';
@@ -10,6 +16,7 @@ import type { GameState } from '../../src/shared/types';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import {
   locate,
+  occupancy,
   vehiclePoses,
   consistLength,
 } from '../../src/simulation/track';
@@ -492,4 +499,167 @@ it('drives an owned T 11 and keeps the Pw3 behind it during free running', () =>
   expect(c.cab?.throttle).toBe(45);
   cab(s, { kind: 'return' });
   expect(c.cab).toBeUndefined();
+});
+
+it('resets cab power and the old route when the night clears reservations', () => {
+  const s = testgleisState(),
+    c = s.consists[0];
+  start(s);
+  run(s, 4);
+  expect(c.speed).toBeGreaterThan(0);
+  clearNight(s);
+  expect(c.cab).toMatchObject({ throttle: 0, brake: 100 });
+  expect(c.cab?.mapTarget).toBeUndefined();
+  expect(c.target).toBeNull();
+  expect(s.reservations).toHaveLength(0);
+  const head = c.head;
+  cab(s, { kind: 'brake', value: 0 });
+  run(s, 4);
+  expect(c.head).toBe(head);
+  cab(s, { kind: 'step', lever: 'throttle', delta: 1 });
+  run(s, 1);
+  expect(c.head).toBeGreaterThan(head);
+  expect(s.reservations.find((r) => r.consistId === c.id)?.phase).toBe(
+    'active',
+  );
+});
+
+for (const [label, create] of [
+  ['T3', testgleisState],
+  ['T11 + Pw3', t11CabState],
+] as const) {
+  it(
+    label + ' restarts with the regulator held open through two brake cycles',
+    () => {
+      const s = create(),
+        c = s.consists[0];
+      freeDrive(s);
+      run(s, 4);
+      for (let cycle = 0; cycle < 2; cycle++) {
+        expect(c.speed).toBeGreaterThan(0);
+        cab(s, { kind: 'brake', value: 100 });
+        run(s, 18);
+        expect(c.speed).toBe(0);
+        expect(c.cab).toMatchObject({ throttle: 100, trainBar: 3.8 });
+        const head = c.head;
+        cab(s, { kind: 'brake', value: 0 });
+        run(s, 0.05);
+        expect(c.cab).toMatchObject({ throttle: 100, brake: 0, locoBrake: 0 });
+        expect(cabStartReason(s, c)).toContain('Druck sinkt noch');
+        run(s, 4);
+        expect(c.cab).toMatchObject({ trainBar: 0, directBar: 0 });
+        expect(c.head).toBeGreaterThan(head);
+        expect(c.speed).toBeGreaterThan(0);
+        noCabOverlap(s, c);
+      }
+    },
+  );
+  it(
+    label + ' restarts twice after full stops and reverses only at rest',
+    () => {
+      const s = create(),
+        c = s.consists[0];
+      cab(s, { kind: 'take' });
+      for (const direction of [75, 75, -75]) {
+        cab(
+          s,
+          { kind: 'direction', value: direction },
+          { kind: 'brake', value: 0 },
+        );
+        run(s, 4);
+        expect(c.cab).toMatchObject({ trainBar: 0, directBar: 0, pipeBar: 5 });
+        const head = c.head;
+        cab(s, { kind: 'throttle', value: 100 });
+        run(s, 2);
+        expect(c.head).toBeGreaterThan(head);
+        expect(c.speed).toBeGreaterThan(0);
+        expect(s.vehicles[locomotiveId].facing).toBe(Math.sign(direction));
+        cab(s, { kind: 'throttle', value: 0 }, { kind: 'brake', value: 100 });
+        run(s, 6);
+        expect(c.speed).toBe(0);
+        noCabOverlap(s, c);
+      }
+    },
+  );
+}
+function noCabOverlap(s: GameState, c: GameState['consists'][number]) {
+  expect(new Set(c.vehicleIds).size).toBe(c.vehicleIds.length);
+  expect(c.head).toBeGreaterThanOrEqual(consistLength(s, c));
+  const parts = occupancy(s);
+  for (const a of parts)
+    for (const b of parts)
+      if (a.edgeId === b.edgeId && a.vehicleId < b.vehicleId)
+        expect(
+          Math.min(a.high, b.high) - Math.max(a.low, b.low),
+        ).toBeLessThanOrEqual(1e-6);
+}
+it('explains why the independent brake still holds with the train brake released', () => {
+  const s = testgleisState(),
+    c = s.consists[0];
+  cab(
+    s,
+    { kind: 'take' },
+    { kind: 'direction', value: 75 },
+    { kind: 'brake', value: 0 },
+    { kind: 'locoBrake', value: 100 },
+  );
+  run(s, 4);
+  cab(s, { kind: 'throttle', value: 100 });
+  run(s, 1);
+  expect(c.speed).toBe(0);
+  expect(cabStartReason(s, c)).toContain('Lokbremse 3,80 bar');
+  cab(s, { kind: 'locoBrake', value: 0 });
+  expect(cabStartReason(s, c)).toContain('Druck sinkt');
+  run(s, 2);
+  expect(c.speed).toBeGreaterThan(0);
+  expect(cabStartReason(s, c)).toBeUndefined();
+});
+
+it('restarts on the same radio clearance after an intermediate stop', () => {
+  const s = radioYard(),
+    c = s.consists[0];
+  cab(
+    s,
+    { kind: 'take' },
+    { kind: 'request', id: 'track/gleis2' },
+    { kind: 'direction', value: 75 },
+    { kind: 'brake', value: 0 },
+    { kind: 'throttle', value: 100 },
+  );
+  run(s, 6);
+  expect(c.speed).toBeGreaterThan(0);
+  const target = c.target;
+  cab(s, { kind: 'throttle', value: 0 }, { kind: 'brake', value: 100 });
+  run(s, 8);
+  expect(c.speed).toBe(0);
+  expect(c.cab?.request?.phase).toBe('granted');
+  const head = c.head;
+  cab(s, { kind: 'brake', value: 0 }, { kind: 'throttle', value: 100 });
+  run(s, 5);
+  expect(c.target).toBe(target);
+  expect(c.head).toBeGreaterThan(head);
+  noCabOverlap(s, c);
+});
+
+it('restarts the Westhafen T 16.1 after a stop command', () => {
+  const s = harbourRadio();
+  const id = 'hafen-t16';
+  const c = s.consists.find((item) => item.vehicleIds.includes(id))!;
+  const send = (action: CabAction) =>
+    applyCommand(s, { type: 'cab', locomotiveId: id, action });
+  send({ kind: 'take' });
+  send({ kind: 'direction', value: 75 });
+  for (let cycle = 0; cycle < 2; cycle++) {
+    const head = c.head;
+    send({ kind: 'brake', value: 0 });
+    send({ kind: 'throttle', value: 100 });
+    run(s, 5);
+    expect(c.speed, c.status).toBeGreaterThan(0);
+    expect(c.head).toBeGreaterThan(head);
+    applyCommand(s, { type: 'stop', consistId: c.id });
+    run(s, 6);
+    expect(c.speed).toBe(0);
+    expect(c.target).toBeNull();
+    noCabOverlap(s, c);
+  }
 });

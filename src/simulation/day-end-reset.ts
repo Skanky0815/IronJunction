@@ -1,3 +1,4 @@
+import { parkCab } from './cab-stop';
 import { initialLineBlocks } from './service-start';
 import type { Consist, GameState } from '../shared/types';
 import { stopShuntingCargo } from './station-loading';
@@ -11,6 +12,10 @@ export function parkConsist(s: GameState, c: Consist) {
   stopShuntingCargo(s, c);
   stopQuarryLoading(s, c);
   const moving = c.target !== null || c.speed !== 0;
+  if (c.cab) {
+    parkCab(s, c);
+    c.cab.brake = 100;
+  }
   delete c.journey;
   delete c.plan;
   delete c.reverseGoal;

@@ -233,24 +233,3 @@
     font-size: 11px;
   }
 }
-
-.cab-distance {
-  position: absolute;
-  z-index: 6;
-  top: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  pointer-events: none;
-  padding: 8px 18px;
-  text-align: center;
-  font-size: 13px;
-  color: var(--cab-text);
-  background: var(--cab-panel-bottom);
-  border: 1px solid var(--cab-frame);
-  border-radius: 8px;
-}
-.cab-distance strong {
-  display: block;
-  font-size: 20px;
-  color: var(--cab-active);
-}
