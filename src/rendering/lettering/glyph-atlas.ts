@@ -34,10 +34,15 @@ function drawFont(ctx: Ctx, font: GlyphFont) {
     widths: number[] = [];
   ctx.font = FONT_CSS[font];
   [...GLYPH_CHARS].forEach((char, i) => {
-    inCell(ctx, base + i, (x, y) =>
-      ctx.fillText(char, x + CELL.originX, y + CELL.baseline),
-    );
-    widths.push(ctx.measureText(char).width / GLYPH_EM);
+    const small = char === '₈';
+    const glyph = small ? '8' : char;
+    const scale = small ? 0.62 : 1;
+    inCell(ctx, base + i, (x, y) => {
+      ctx.translate(x + CELL.originX, y + CELL.baseline);
+      ctx.scale(scale, scale);
+      ctx.fillText(glyph, 0, 0);
+    });
+    widths.push((ctx.measureText(glyph).width * scale) / GLYPH_EM);
   });
   setGlyphAdvances(font, widths);
 }

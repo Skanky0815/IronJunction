@@ -30,59 +30,93 @@ export const G10L_PLAQUES: Plaque[] = [
   ['emblem', tenderX, 1.35, tenderZ],
 ];
 
-export function createG10l(
+type DrawingSpec = {
+  id: string;
+  number: string;
+  signs: Plaque[];
+  joint: number;
+  placed: typeof placedG10lParts;
+  moving: typeof placedG10lMovingParts;
+  animated: typeof isG10lMovingPart;
+  offset: typeof g10lDisplayOffset;
+};
+type View = { angle: number; side: boolean; variant: G3Variant };
+function bodyLayer(
+  spec: DrawingSpec,
+  parts: ReturnType<DrawingSpec['placed']>,
   materials: MaterialPalette,
-  angle = 0,
-  side = false,
-  variant: G3Variant = 'model',
-  number = G10L_NUMBER,
+  gpu: boolean,
+  side: boolean,
 ) {
-  const object = new Container({ label: 'vehicle:g10l:modular-draft' }),
-    parts = placedG10lParts(angle, variant),
+  return coachLayer(
+    gpu ? parts.filter((w) => fixedBoilerPart(w) && !spec.animated(w)) : parts,
+    { ...materials, locomotivePaint: materials.iron },
+    side,
+    t3WheelPlanes(parts),
+  );
+}
+function drawTender(
+  spec: DrawingSpec,
+  materials: MaterialPalette,
+  view: View,
+  number: string,
+) {
+  const { angle, variant, side } = view;
+  const object = new Container({
+    label: 'vehicle:' + spec.id + ':modular-draft',
+  });
+  const parts = spec.placed(angle, variant),
     gpu = gpuActive() && !side;
-  const body = bodyLayer(parts, materials, gpu, side);
+  const body = bodyLayer(spec, parts, materials, gpu, side);
   object.addChild(body);
   if (gpu) attachWorkshop(object, parts, materials);
-  const view = { angle, side, variant };
   attachG3Animation(
     object,
     body,
     parts,
     materials,
     view,
-    placedG10lMovingParts,
-    isG10lMovingPart,
+    spec.moving,
+    spec.animated,
   );
-  if (variant === 'chassis') return object;
-  addLocoPlates(object, plaques(variant), number, {
-    ...view,
-    offset: g10lDisplayOffset(variant),
-  });
+  if (variant !== 'chassis') fitPlates(object, spec, view, number);
   return object;
 }
-
-function plaques(variant: G3Variant) {
-  return G10L_PLAQUES.filter(([, x]) =>
+function fitPlates(
+  object: Container,
+  spec: DrawingSpec,
+  view: View,
+  number: string,
+) {
+  const { variant } = view;
+  const signs = spec.signs.filter(([, x]) =>
     variant === 'engine'
-      ? x > G10L.joint
+      ? x > spec.joint
       : variant === 'tender'
-        ? x < G10L.joint
+        ? x < spec.joint
         : true,
   );
+  addLocoPlates(object, signs, number, {
+    ...view,
+    offset: spec.offset(variant),
+  });
 }
-
-function bodyLayer(
-  parts: ReturnType<typeof placedG10lParts>,
-  materials: MaterialPalette,
-  gpu: boolean,
-  side: boolean,
-) {
-  return coachLayer(
-    gpu
-      ? parts.filter((p) => fixedBoilerPart(p) && !isG10lMovingPart(p))
-      : parts,
-    { ...materials, locomotivePaint: materials.iron },
-    side,
-    t3WheelPlanes(parts),
-  );
+export function tenderDrawing(spec: DrawingSpec) {
+  return (
+    materials: MaterialPalette,
+    angle = 0,
+    side = false,
+    variant: G3Variant = 'model',
+    number = spec.number,
+  ) => drawTender(spec, materials, { angle, side, variant }, number);
 }
+export const createG10l = tenderDrawing({
+  id: 'g10l',
+  number: G10L_NUMBER,
+  signs: G10L_PLAQUES,
+  joint: G10L.joint,
+  placed: placedG10lParts,
+  moving: placedG10lMovingParts,
+  animated: isG10lMovingPart,
+  offset: g10lDisplayOffset,
+});

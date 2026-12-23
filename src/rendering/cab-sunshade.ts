@@ -5,12 +5,16 @@ import { surface, tube } from './platform-primitives';
 type Shape = Part['shapes'][number];
 export const SUNSHADE_REACH = 0.28;
 
-export function cabSunshade(rim: Vec3[], color: number): Shape[] {
+export function cabSunshade(
+  rim: Vec3[],
+  color: number,
+  reach = SUNSHADE_REACH,
+): Shape[] {
   const low = Math.min(...rim.map((p) => p.z)),
     high = Math.max(...rim.map((p) => p.z)),
     lip = rim.map((p) =>
       point(
-        p.x + 0.035 + SUNSHADE_REACH * Math.max(0, (p.z - low) / (high - low)),
+        p.x + 0.035 + reach * Math.max(0, (p.z - low) / (high - low)),
         p.y,
         p.z - 0.035,
       ),
@@ -29,6 +33,7 @@ export function ovalSunshade(
   z: number,
   color: number,
   [halfWidth, halfHeight] = [0.245, 0.375],
+  reach = SUNSHADE_REACH,
 ) {
   return cabSunshade(
     Array.from({ length: 13 }, (_, i) => {
@@ -40,5 +45,6 @@ export function ovalSunshade(
       );
     }),
     color,
+    reach,
   );
 }

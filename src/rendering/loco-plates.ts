@@ -1,3 +1,4 @@
+import type { Plaque } from './loco-plate-lettering';
 import { markCanvas } from './lettering/ownership/marks';
 import { Container, Graphics, Text, Sprite, Texture } from './scene';
 
@@ -115,14 +116,28 @@ export type PortraitPlate = {
   number: string;
   x: number;
   z: number;
+  text?: string;
+  height?: number;
+  paint?: number;
 };
 
 export function portraitPlates(
-  plaques: [PlateKind, number, number, number][],
+  plaques: Plaque[],
   number: string,
   offset = 0,
 ): PortraitPlate[] {
-  return plaques.map(([kind, x, , z]) => ({ kind, number, x: x + offset, z }));
+  return plaques
+    .filter((p) => p[4] !== 'rear')
+    .map(([kind, x, , z, label]) => {
+      const plate = { kind, number, x: x + offset, z };
+      if (typeof label !== 'object') return plate;
+      return {
+        ...plate,
+        height: label.height,
+        paint: label.paint,
+        text: label.text + (label.serial ? locoIdentity(number).serial : ''),
+      };
+    });
 }
 
 const css = (color: number) => `#${color.toString(16).padStart(6, '0')}`;
@@ -133,11 +148,12 @@ function canvasText(
   [x, y]: number[],
   size: number,
   align: CanvasTextAlign = 'center',
+  color = PLATE_COLOR,
 ) {
   ctx.font = `bold ${size}px Arial`;
   ctx.textAlign = align;
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = css(PLATE_COLOR);
+  ctx.fillStyle = css(color);
   const lines = text.split('\n');
   lines.forEach((line, i) =>
     ctx.fillText(line, x, y + (i - (lines.length - 1) / 2) * size * 1.15),
@@ -155,17 +171,19 @@ function canvasPanel(ctx: CanvasRenderingContext2D, w: number, h: number) {
 }
 
 function canvasSign(ctx: CanvasRenderingContext2D, plate: PortraitPlate) {
+  if (plate.paint !== undefined)
+    return canvasText(ctx, plate.text ?? '', [0, 0], 32, 'center', plate.paint);
   if (plate.kind === 'emblem')
     return ctx.drawImage(markCanvas('preussenLoco'), -55, -55, 110, 110);
   const { cls } = locoIdentity(plate.number);
-  if (plate.kind === 'cab' && cls) {
+  if (plate.text === undefined && plate.kind === 'cab' && cls) {
     const { letters, figures, width, letterX, figureX } = classLayout(cls);
     canvasPanel(ctx, width, CLASS_PLATE);
     canvasText(ctx, letters, [letterX, -2], 52, figures ? 'right' : 'center');
     canvasText(ctx, figures, [figureX, 10], 26, 'left');
     return;
   }
-  const text = plateText(plate.kind, plate.number),
+  const text = plate.text ?? plateText(plate.kind, plate.number),
     lines = text.split('\n');
   canvasPanel(
     ctx,
@@ -179,7 +197,7 @@ export function paintPortraitPlate(
   ctx: CanvasRenderingContext2D,
   plate: PortraitPlate,
 ) {
-  const k = PLATE_SIZE[plate.kind] / 32;
+  const k = (plate.height ?? PLATE_SIZE[plate.kind]) / 32;
   ctx.save();
   ctx.translate(plate.x, -plate.z);
   ctx.scale(k, k);

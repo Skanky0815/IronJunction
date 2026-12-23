@@ -19,3 +19,5 @@ export const LOCO_PAINT = {
   roof: black,
   motion: 0x3a3123,
 };
+
+export const saxonSteel = 0x908679;

@@ -1,0 +1,32 @@
+import type { Part } from './modular/assembly';
+import { LOCO_PAINT as c } from './loco-paint';
+import { G81 } from './g81-spec';
+export const badenPaint = [0x1c1c1d, 0x29292a, 0x733931, 0x592c27] as const;
+export const wuerttembergPaint = [
+  0x333538, 0x414345, 0x71372e, 0x542a24,
+] as const;
+export function enginePaint(
+  body: number,
+  light: number,
+  red: number,
+  dark: number,
+  lining?: number,
+) {
+  const colours = new Map([
+    [c.green, body],
+    [c.greenLight, light],
+    [c.red, red],
+    [c.darkRed, dark],
+    [G81.lining, lining],
+  ]);
+
+  return function paint(rim: boolean, shape: Part['shapes'][number]) {
+    const color =
+      shape.color === c.motion
+        ? rim
+          ? 0x94897a
+          : 0xb1aa98
+        : colours.get(shape.color);
+    return color === undefined ? shape : { ...shape, color };
+  };
+}

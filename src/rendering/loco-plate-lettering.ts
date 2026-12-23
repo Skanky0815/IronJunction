@@ -1,3 +1,4 @@
+import { layoutText } from './lettering/glyph-layout';
 import { ink, marks } from './lettering/ownership/marks';
 import type { Container } from './scene';
 import { gpuActive } from './gpu/gpu-routing';
@@ -6,6 +7,7 @@ import type { Box } from './lettering/letter-quads';
 import {
   createLettering,
   flatMatrix,
+  flatText,
   setLetteringNumber,
   wallSpec,
 } from './lettering/lettering';
@@ -18,13 +20,26 @@ import {
   PLATE_GROUND,
   PLATE_RIM,
   PLATE_SIZE,
+  plaqueText,
   plateSign,
   plateText,
 } from './loco-plates';
 import type { PlateKind } from './loco-plates';
 import { point } from './modular/assembly';
 
-export type Plaque = [PlateKind, number, number, number];
+type Inscription = {
+  text: string;
+  height: number;
+  serial?: boolean;
+  paint?: number;
+};
+export type Plaque = [
+  PlateKind,
+  number,
+  number,
+  number,
+  ('rear' | Inscription)?,
+];
 const RIM = 2;
 const centred = (half: number, tall = half): Box => ({
   left: -half,
@@ -33,8 +48,8 @@ const centred = (half: number, tall = half): Box => ({
   bottom: tall,
 });
 
-function plaque(lettering: Lettering, text: string, spec: DecalSpec) {
-  const box = centred((text.length * 19 + 22) / 2 + RIM, 23.5 + RIM),
+function plaquePanel(lettering: Lettering, length: number, spec: DecalSpec) {
+  const box = centred((length * 19 + 22) / 2 + RIM, 23.5 + RIM),
     cap = box.bottom,
     slices = [
       [box.left, box.left + cap, 0, 0.5],
@@ -49,6 +64,12 @@ function plaque(lettering: Lettering, text: string, spec: DecalSpec) {
       lettering.quads.push(
         spriteQuad(sprite, spec, { ...box, left, right }, color, [from, to]),
       );
+}
+function plaque(lettering: Lettering, text: string, spec: DecalSpec) {
+  plaquePanel(lettering, text.length, spec);
+  serialText(lettering, text, spec);
+}
+function serialText(lettering: Lettering, text: string, spec: DecalSpec) {
   lettering.add(
     { text, fill: PLATE_COLOR, anchor: [0.5, 0.5], slots: text.length },
     spec,
@@ -109,6 +130,66 @@ export function seatLoco(
   setLetteringNumber(object, locoIdentity(number).serial);
 }
 
+function paintedText(
+  lettering: Lettering,
+  prefix: string,
+  serial: string,
+  fill: number,
+  spec: DecalSpec,
+) {
+  const anchor: [number, number] = [0.5, 0.5];
+  lettering.add(
+    { text: prefix, fill, anchor },
+    shiftedSpec(spec, -layoutText(serial).width * 16, 0),
+  );
+  if (serial)
+    lettering.add(
+      { text: serial, fill, anchor, slots: serial.length },
+      shiftedSpec(spec, layoutText(prefix).width * 16, 0),
+    );
+}
+function flatInscription(
+  object: Container,
+  label: Inscription,
+  text: string,
+  spec: DecalSpec,
+  side: boolean,
+) {
+  if (Math.cos(spec.along) <= 0.15) return;
+  const sign =
+    label.paint === undefined
+      ? plaqueText(text)
+      : flatText({ text, fill: label.paint, anchor: [0.5, 0.5] });
+  sign.setFromMatrix(flatMatrix(spec, side));
+  object.addChild(sign);
+}
+function inscription(
+  object: Container,
+  lettering: Lettering | null,
+  label: Inscription,
+  number: string,
+  spec: DecalSpec,
+  side: boolean,
+) {
+  const serial = label.serial ? locoIdentity(number).serial : '';
+  const text = label.text + serial;
+  if (!lettering) return flatInscription(object, label, text, spec, side);
+  if (label.paint !== undefined)
+    return paintedText(lettering, label.text, serial, label.paint, spec);
+  if (!label.text) return plaque(lettering, serial, spec);
+  plaquePanel(lettering, text.length, spec);
+  lettering.add(
+    { text: label.text, fill: PLATE_COLOR, anchor: [0.5, 0.5] },
+    shiftedSpec(spec, -serial.length * 9.5, 0),
+  );
+  if (serial)
+    serialText(
+      lettering,
+      serial,
+      shiftedSpec(spec, label.text.length * 9.5, 0),
+    );
+}
+
 export function addLocoPlates(
   object: Container,
   plaques: Plaque[],
@@ -117,10 +198,19 @@ export function addLocoPlates(
 ) {
   const lettering = gpuActive() && !view.side ? createLettering() : null;
   for (const sign of [-1, 1])
-    for (const [kind, x, y, z] of plaques) {
+    for (const [kind, x, y, z, end] of plaques) {
+      if (end === 'rear' && sign < 0) continue;
+      const label = typeof end === 'object' ? end : undefined;
       const local = point(x + (view.offset ?? 0), sign * y, z),
-        spec = wallSpec(local, view.angle, sign, PLATE_SIZE[kind] / 32);
-      if (lettering) addPlate(lettering, kind, number, spec);
+        spec = wallSpec(
+          local,
+          view.angle,
+          sign,
+          (label?.height ?? PLATE_SIZE[kind]) / 32,
+        );
+      if (end === 'rear') spec.along += Math.PI / 2;
+      if (label) inscription(object, lettering, label, number, spec, view.side);
+      else if (lettering) addPlate(lettering, kind, number, spec);
       else if (Math.cos(spec.along) > 0.15) {
         const sign = plateSign(kind, number);
         sign.setFromMatrix(flatMatrix(spec, view.side));

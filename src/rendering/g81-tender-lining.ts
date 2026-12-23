@@ -38,7 +38,7 @@ export function g81CabLining(low = G81_CAB_LINING_LOW, start = -2.2) {
     panel(start, -0.29, side * 1.319, low, 2.37),
   );
 }
-function panel(a: number, b: number, y: number, lo: number, hi: number) {
+export function panel(a: number, b: number, y: number, lo: number, hi: number) {
   return [0, 0.035].flatMap((d) =>
     closedLine(
       [

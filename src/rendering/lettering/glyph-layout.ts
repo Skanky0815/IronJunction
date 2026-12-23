@@ -16,7 +16,7 @@ export const SPRITE_BOX = { x: CELL.originX, y: 16, size: GLYPH_EM };
 export const ATLAS = { width: 2048, height: 1536, columns: 25 };
 export const GLYPH_CHARS =
   ' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`' +
-  'abcdefghijklmnopqrstuvwxyz{|}~ÄÖÜäöüß·–—°§';
+  'abcdefghijklmnopqrstuvwxyz{|}~ÄÖÜäöüß·–—°§₈';
 export const FONT_CELLS =
   Math.ceil(GLYPH_CHARS.length / ATLAS.columns) * ATLAS.columns;
 export const SPRITE_BASE = GLYPH_FONTS.length * FONT_CELLS;

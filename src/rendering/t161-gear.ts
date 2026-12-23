@@ -27,8 +27,12 @@ export const part = (
 const steel = T11.gearSteel;
 const standardValveGear = { top: 0.2, bottom: 0.74, returnFraction: 1 };
 type Gear = Pick<typeof T161, 'axles' | 'radius' | 'stroke'> & {
+  phaseOffset?: number;
   valveGear?: typeof standardValveGear;
 };
+const sideRotation = (s: number, rotation: number, gear: Gear) =>
+  s < 0 ? rotation + (gear.phaseOffset ?? 0) : rotation;
+
 function wheelPair(
   gear: Gear,
   rotation: number,
@@ -36,7 +40,15 @@ function wheelPair(
   main: boolean,
 ) {
   return sides.flatMap((s) =>
-    t11Wheel(0, gear.radius, s, true, rotation, !moving, main),
+    t11Wheel(
+      0,
+      gear.radius,
+      s,
+      true,
+      sideRotation(s, rotation, gear),
+      !moving,
+      main,
+    ),
   );
 }
 
@@ -220,8 +232,11 @@ export function t161Gear(rotation: number, gear: Gear = T161, moving = false) {
     ...wheelsets(gear, rotation, moving),
     ...sides.flatMap((s) =>
       moving
-        ? rods(s, rotation, gear)
-        : [cylinders(s, gear), ...rods(s, rotation, gear)],
+        ? rods(s, sideRotation(s, rotation, gear), gear)
+        : [
+            cylinders(s, gear),
+            ...rods(s, sideRotation(s, rotation, gear), gear),
+          ],
     ),
   ];
 }

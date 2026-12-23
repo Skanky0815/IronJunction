@@ -6,7 +6,7 @@ import {
   type Vec3,
   type Part,
 } from './modular/assembly';
-import { LOCO_PAINT as c } from './loco-paint';
+import { LOCO_PAINT as c, saxonSteel as steel } from './loco-paint';
 import { box, tube } from './platform-primitives';
 import { t11Wheel } from './t11-wheel';
 import { t11CrankPin, t11Crosshead, t11ValveLink } from './t11-kinematics';
@@ -15,8 +15,7 @@ export const pivotOffset = ITV.pivot;
 export const sides = [-1, 1],
   radius = ITV.radius,
   half = ITV.length / 2;
-const steel = 0x908679,
-  iron = 0x534e46;
+const iron = 0x534e46;
 export const piece = (
   name: string,
   shapes: Part['shapes'],
