@@ -44,7 +44,7 @@ function endWall(x: number) {
     ),
   ];
 }
-export function t11CabEnds() {
+export function t11CabEnds(shadeReach?: number) {
   return [T11.cabRear, T11.cabFront].map((x, i) =>
     t11Part(`cab-wall:${i}`, [
       ...paintedInside(endWall(x), i === 0 ? 'xMax' : 'xMin'),
@@ -57,6 +57,7 @@ export function t11CabEnds() {
               T11_WINDOW_Z,
               T11.green,
               [0.196, 0.3],
+              shadeReach,
             )
           : []),
       ]),

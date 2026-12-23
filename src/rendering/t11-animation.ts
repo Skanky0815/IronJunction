@@ -1,3 +1,4 @@
+import type { CityVariant } from './t11-layout';
 import { gpuActive } from './gpu/gpu-routing';
 import { poseAssembly } from './gpu/gpu-pose';
 import { T11_REST } from './t11-motion';
@@ -19,6 +20,7 @@ type Drawing = {
   angle: number;
   side: boolean;
   chassis: boolean;
+  key: CityVariant;
   materials: MaterialPalette;
   fixed: Face[];
   planes: Face[];
@@ -36,6 +38,7 @@ export function attachT11Animation(
   angle: number,
   side: boolean,
   chassis: boolean,
+  key: CityVariant = 't11',
 ) {
   const moving = new ModelLayer(),
     fixed = assemblyFaces(parts.filter((p) => !isT11MovingPart(p)));
@@ -46,6 +49,7 @@ export function attachT11Animation(
     angle,
     side,
     chassis,
+    key,
     materials: { ...materials, locomotivePaint: materials.iron },
     fixed: side ? g10SideFaces(fixed) : fixed,
     planes: drivePlanes(parts),
@@ -54,8 +58,7 @@ export function attachT11Animation(
     last: '0:0:0:0',
     settled: false,
   });
-  const d = drawings.get(object)!;
-  if (d.gpu) paintGpuPose(d, T11_REST);
+  if (gpuActive() && !side) paintGpuPose(drawings.get(object)!, T11_REST);
 }
 export function updateT11Animation(
   object: Container,
@@ -77,7 +80,9 @@ export function updateT11Animation(
   paintPose(d, m);
 }
 function paintPose(d: Drawing, m: T11Motion) {
-  const faces = assemblyFaces(placedT11MovingParts(d.angle, m, d.chassis));
+  const faces = assemblyFaces(
+    placedT11MovingParts(d.angle, m, d.chassis, d.key),
+  );
   const all = [...d.fixed, ...(d.side ? g10SideFaces(faces) : faces)];
   const ordered = d.side
     ? all.sort((a, b) => a.depth - b.depth)
@@ -107,7 +112,7 @@ function setSettled(d: Drawing, settled: boolean) {
 
 function paintGpuPose(d: Drawing, motion: T11Motion) {
   d.moving.visible = true;
-  const parts = placedT11MovingParts(d.angle, motion, d.chassis);
+  const parts = placedT11MovingParts(d.angle, motion, d.chassis, d.key);
   if (!poseAssembly(d.moving, parts, d.materials))
     paintAssemblyFaces(d.moving, assemblyFaces(parts), d.materials);
 }

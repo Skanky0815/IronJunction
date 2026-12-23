@@ -1,3 +1,6 @@
+import { cityFinish } from './t9-wuerttemberg';
+import { cityBase, type CityVariant, type CityKey } from './t11-layout';
+import { cityAnchors, cityFrame, cityBody, cityHatches } from './t11-variants';
 import { t11Hatches } from './t11-hatches';
 import { T11_REST } from './t11-motion';
 import type { T11Motion } from './t11-motion';
@@ -12,21 +15,32 @@ import { t11Tanks } from './t11-tanks';
 import { t11Lamps } from './t11-lamps';
 import { t11Details } from './t11-details';
 
-export function t11Parts(chassis = false, motion: T11Motion = T11_REST) {
+export function t11Parts(
+  chassis = false,
+  motion: T11Motion = T11_REST,
+  key: CityKey = 't11',
+) {
   return [
-    { id: 't11', origin: point(), shapes: [], anchors: t11Anchors() },
-    ...t11Frame(),
-    ...t11RunningGear(motion.rotation),
-    ...t11MotionGear(motion.rotation),
+    {
+      id: 't11',
+      origin: point(),
+      shapes: [],
+      anchors: cityAnchors(key, t11Anchors()),
+    },
+    ...cityFrame(key, t11Frame(key)),
+    ...t11RunningGear(motion.rotation, key),
+    ...t11MotionGear(motion.rotation, key),
     ...(chassis
       ? []
       : [
-          ...t11Boiler(),
-          ...t11Cab(),
-          ...t11Tanks(),
-          ...t11Lamps(),
-          ...t11Details(),
-          ...t11Hatches(motion),
+          ...cityBody(key, [
+            ...t11Boiler(),
+            ...t11Cab(key === 't92' ? 0.165 : undefined),
+            ...t11Tanks(),
+            ...t11Lamps(),
+            ...t11Details(key),
+          ]),
+          ...cityHatches(key, t11Hatches(motion)),
         ]),
   ];
 }
@@ -34,12 +48,17 @@ export function placedT11Parts(
   angle = 0,
   chassis = false,
   motion: T11Motion = T11_REST,
+  variant: CityVariant = 't11',
 ) {
-  return placeAssembly({ id: 't11', parts: t11Parts(chassis, motion) }, {}).map(
-    (p) => ({
-      ...p,
-      position: transform(p.position, point(), angle),
-      angle: p.angle + angle,
-    }),
+  const key = cityBase(variant);
+  return cityFinish(
+    placeAssembly({ id: 't11', parts: t11Parts(chassis, motion, key) }, {}).map(
+      (p) => ({
+        ...p,
+        position: transform(p.position, point(), angle),
+        angle: p.angle + angle,
+      }),
+    ),
+    variant,
   );
 }

@@ -2,15 +2,19 @@ import { box } from './platform-primitives';
 import { T11, t11Part } from './t11-spec';
 
 const thickness = 0.035;
-export function t11RunningBoards() {
+export function t11RunningBoards(flat = false, front = T11.smokeboxFootFrontX) {
+  if (flat)
+    return [-1, 1].map((s) =>
+      t11Part(
+        'running-board:0:' + s,
+        board(T11.frameRear, front, T11.cabFloorZ, s),
+      ),
+    );
+  const step = T11.tankLowerStepX;
   const sections = [
     [T11.frameRear, T11.cabFront, T11.tankBottomZ],
-    [T11.cabFront, T11.tankLowerStepX, T11.tankFloorZ],
-    [
-      T11.tankLowerStepX,
-      T11.smokeboxFootRearX - 0.025,
-      T11.cylinderDeckZ + 0.065,
-    ],
+    [T11.cabFront, step, T11.tankFloorZ],
+    [step, T11.smokeboxFootRearX - 0.025, T11.cylinderDeckZ + 0.065],
     [T11.smokeboxFootRearX, T11.smokeboxFootFrontX - 0.025, T11.deckZ + 0.065],
   ];
   return [
@@ -19,28 +23,39 @@ export function t11RunningBoards() {
         t11Part(`running-board:${i}:${s}`, board(start, end, top, s)),
       ),
     ),
-    ...[-1, 1].map((s) => t11Part(`running-board-risers:${s}`, risers(s))),
+    ...[-1, 1].map((s) =>
+      t11Part(`running-board-risers:${s}`, risers(s, step)),
+    ),
   ];
 }
 function board(start: number, end: number, top: number, side: number) {
   const y = side > 0 ? 0.67 : -1.255;
   return [
-    box(start, y, top - thickness, end - start, 0.585, thickness, T11.red),
+    box(
+      start,
+      y,
+      top - thickness,
+      end - start,
+      0.585,
+      thickness - 0.009,
+      T11.red,
+    ),
+    box(start, y, top - 0.009, end - start, 0.585, 0.009, T11.black),
     box(
       start,
       side * 1.245 - 0.01,
       top - 0.04,
       end - start,
       0.02,
-      0.04,
+      0.031,
       T11.red,
     ),
   ];
 }
-function risers(side: number) {
+function risers(side: number, step: number) {
   const y = side > 0 ? 0.67 : -1.255;
   return [
-    [T11.tankLowerStepX, T11.tankFloorZ, T11.cylinderDeckZ + 0.065],
+    [step, T11.tankFloorZ, T11.cylinderDeckZ + 0.065],
     [
       T11.smokeboxFootRearX - 0.045,
       T11.deckZ + 0.065,

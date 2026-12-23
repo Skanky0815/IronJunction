@@ -36,7 +36,7 @@ export function t11TankBody(side: number) {
     ),
   ];
 }
-function extrude(
+export function extrude(
   profile: [number, number][],
   y: number,
   width: number,

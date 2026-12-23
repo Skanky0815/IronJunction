@@ -4,6 +4,7 @@ export type T11GameMotion = {
   phase: number;
   mileage: number;
   time: number | null;
+  sand: number;
   water: number;
   coal: number;
   speed: number;
@@ -12,6 +13,7 @@ export const initialT11Motion = (v: Vehicle): T11GameMotion => ({
   phase: 0,
   mileage: v.mileage,
   time: null,
+  sand: 0,
   water: 0,
   coal: 0,
   speed: 0,
@@ -36,6 +38,7 @@ export function t11GameMotion(
     mileage: v.mileage,
     time: s.time,
     speed,
+    sand: speed ? 0 : approach(old.sand, opening === 'sand' ? 1 : 0, dt / 2.5),
     water: speed
       ? 0
       : approach(old.water, opening === 'water' ? 1 : 0, dt / 2.5),

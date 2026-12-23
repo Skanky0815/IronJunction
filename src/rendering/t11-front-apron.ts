@@ -6,18 +6,21 @@ export const t11FrontSheetThickness = 0.025;
 const sheetThickness = t11FrontSheetThickness;
 export const t11FrontLampBaseZ = T11.frontBufferBeamTopZ + sheetThickness;
 export const t11FrontLampCenterZ = T11.frontBufferBeamTopZ + 0.2;
-export function t11FrontApron() {
+export function t11FrontApron(flat = false, front = t11FrontApronX) {
+  if (flat)
+    return t11Part(
+      'front-apron',
+      steppedSheet(T11.cabFloorZ - 2 * sheetThickness, front),
+    );
   return t11Part('front-apron', [
     ...steppedSheet(),
     ...upperSheet(),
     ...sideEdges(),
   ]);
 }
-function steppedSheet() {
+function steppedSheet(top = T11.deckZ + 0.065, rear = t11FrontApronX) {
   const t = sheetThickness,
     base = T11.frontBufferBeamTopZ;
-  const top = T11.deckZ + 0.065,
-    rear = t11FrontApronX;
   return [
     [rear - t, base, T11.frameFront + 0.08 - rear + t, t],
     [rear - t, base, t, top - base + 2 * t],

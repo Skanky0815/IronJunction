@@ -6,10 +6,10 @@ import { T11, t11Part } from './t11-spec';
 import { CAB_GLASS_ALPHA } from './p8-cab-front';
 import { paintedInside } from './cab-interior';
 
-export function t11Cab() {
+export function t11Cab(shadeReach?: number) {
   return [
     ...[-1, 1].map((s) => t11Part(`cab-side:${s}`, side(s))),
-    ...t11CabEnds(),
+    ...t11CabEnds(shadeReach),
     ...[-1, 1].map(t11CabDoor),
     cabFloor(),
     t11Part(

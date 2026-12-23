@@ -1,3 +1,5 @@
+import { t9Signs } from './t9-wuerttemberg';
+import type { CityVariant } from './t11-layout';
 import { attachWorkshop, fixedBoilerPart } from './workshop-animation';
 import { isT11MovingPart } from './t11-moving-parts';
 import { gpuActive } from './gpu/gpu-routing';
@@ -17,9 +19,10 @@ export function createT11(
   side = false,
   chassis = false,
   number = 'T 11 · 7510',
+  key: CityVariant = 't11',
 ) {
   const object = new Container({ label: 'vehicle:t11:modular-draft' }),
-    parts = placedT11Parts(angle, chassis);
+    parts = placedT11Parts(angle, chassis, undefined, key);
   const gpu = gpuActive() && !side;
   const body = coachLayer(
     gpu
@@ -31,13 +34,42 @@ export function createT11(
   );
   object.addChild(body);
   if (gpu) attachWorkshop(object, parts, materials);
-  attachT11Animation(object, body, parts, materials, angle, side, chassis);
-  if (!chassis) addLocoPlates(object, T11_PLAQUES, number, { angle, side });
+  attachT11Animation(object, body, parts, materials, angle, side, chassis, key);
+  if (!chassis) addLocoPlates(object, cityPlates(key), number, { angle, side });
   return object;
 }
 
+function cabSigns(x: number, y: number, centre: number): Plaque[] {
+  return [
+    ['emblem', x, y, centre + 0.17],
+    ['cab', x, y, centre - 0.17],
+  ];
+}
 export const T11_PLAQUES: Plaque[] = [
-  ['front', -0.6, 1.3, 2.1],
-  ['emblem', T11.cabFront - 0.52, 1.3, 2.2],
-  ['cab', T11.cabFront - 0.52, 1.3, 1.8],
+  ['front', -0.6, 1.3, (T11.tankBottomZ + T11.tankTopZ) / 2],
+  ...cabSigns(T11.cabFront - 0.52, 1.3, (T11.cabFloorZ + 2.67) / 2),
 ];
+export function cityPlates(key: CityVariant): Plaque[] {
+  if (key === 't92')
+    return [
+      [
+        'front',
+        3.65,
+        0.856,
+        (1.56 + 2.52) / 2,
+        { text: '', serial: true, height: 0.155 },
+      ],
+      ...cabSigns(-2.44, 1.3, (1.65 + 2.545) / 2),
+    ];
+  if (key === 't9w') return t9Signs;
+  if (key === 't11') return T11_PLAQUES;
+  if (key === 't12')
+    return [
+      ['front', -1.22, 1.26, (1.65 + 2.65) / 2],
+      ...cabSigns((-3.28 - 2.385) / 2, 1.29, (1.65 + 2.65) / 2),
+    ];
+  return [
+    ['front', 0.55, 1.26, (1.955 + 2.79) / 2],
+    ...cabSigns(-2.44, 1.3, (1.56 + 2.78) / 2),
+  ];
+}

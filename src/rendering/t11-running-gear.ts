@@ -1,26 +1,51 @@
+import { cityLayouts, type CityKey } from './t11-layout';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { t11Wheel } from './t11-wheel';
 import { T11, t11Part } from './t11-spec';
 
-export function t11RunningGear(rotation = 0) {
+export function t11RunningGear(rotation = 0, key: CityKey = 't11') {
+  const layout = cityLayouts[key];
   return [
-    ...t11WheelParts(rotation),
-    ...T11.axles.map((x) =>
+    ...t11WheelParts(rotation, false, key),
+    ...layout.axles.map((x) =>
       t11Part(`axle:${x}`, [
-        tube(point(x, -0.86, 0.75), point(x, 0.86, 0.75), 0.085, T11.darkRed),
+        tube(
+          point(x, -0.86, layout.radius),
+          point(x, 0.86, layout.radius),
+          0.085,
+          T11.darkRed,
+        ),
       ]),
     ),
-    ...[-1, 1].map((s) => t11Part(`suspension:${s}`, suspension(s))),
-    ...[-1, 1].map((s) => t11Part(`axle-guides:${s}`, axleGuides(s))),
-    t11Part('leading-truck', [
-      box(2.5, -0.43, 0.61, 1.4, 0.86, 0.16, T11.darkRed),
-      tube(point(2.3, 0, 0.64), point(3.55, 0, 0.5), 0.07, T11.red),
-    ]),
+    ...[-1, 1].map((s) =>
+      t11Part(`suspension:${s}`, suspension(s, layout.axles)),
+    ),
+    ...[-1, 1].map((s) =>
+      t11Part(`axle-guides:${s}`, axleGuides(s, layout.axles)),
+    ),
+    key === 't92'
+      ? adamsAxle(layout.leadingAxle)
+      : leadingTruck(layout.leadingAxle),
   ];
 }
-function suspension(side: number) {
-  return T11.axles.flatMap((x) => [
+function adamsAxle(x: number) {
+  return t11Part('adams-axle', [
+    tube(point(x, -0.86, 0.5), point(x, 0.86, 0.5), 0.075, T11.darkRed),
+    ...[-1, 1].flatMap((s) => [
+      box(x - 0.18, s * 0.55 - 0.07, 0.39, 0.36, 0.14, 0.38, T11.red),
+      box(x - 0.34, s * 0.55 - 0.08, 0.75, 0.68, 0.16, 0.1, T11.darkRed),
+    ]),
+  ]);
+}
+function leadingTruck(x: number) {
+  return t11Part('leading-truck', [
+    box(2.5, -0.43, 0.61, 1.4, 0.86, 0.16, T11.darkRed),
+    tube(point(2.3, 0, 0.64), point(x, 0, 0.5), 0.07, T11.red),
+  ]);
+}
+function suspension(side: number, axles: number[]) {
+  return axles.flatMap((x) => [
     box(x - 0.19, side * 0.62 - 0.12, 0.66, 0.38, 0.24, 0.31, T11.darkRed),
     ...Array.from({ length: 4 }, (_, i) =>
       box(
@@ -45,8 +70,8 @@ function suspension(side: number) {
   ]);
 }
 
-function axleGuides(side: number) {
-  return T11.axles.flatMap((x) => [
+function axleGuides(side: number, axles: number[]) {
+  return axles.flatMap((x) => [
     ...[-0.24, 0.24].map((dx) =>
       box(x + dx - 0.035, side * 0.6 - 0.07, 0.7, 0.07, 0.14, 0.87, T11.red),
     ),
@@ -61,20 +86,25 @@ function axleGuides(side: number) {
   ]);
 }
 
-export function t11WheelParts(rotation: number, movingOnly = false) {
+export function t11WheelParts(
+  rotation: number,
+  movingOnly = false,
+  key: CityKey = 't11',
+) {
+  const { axles, radius, leadingAxle } = cityLayouts[key];
   return [
-    ...T11.axles.flatMap((x) =>
+    ...axles.flatMap((x) =>
       [-1, 1].flatMap((s) =>
-        t11Wheel(x, T11.radius, s, true, rotation, !movingOnly),
+        t11Wheel(x, radius, s, true, rotation, !movingOnly, x === axles[1]),
       ),
     ),
     ...[-1, 1].flatMap((s) =>
       t11Wheel(
-        T11.leadingAxle,
+        leadingAxle,
         T11.leadingRadius,
         s,
         false,
-        (rotation * T11.radius) / T11.leadingRadius,
+        (rotation * radius) / T11.leadingRadius,
         !movingOnly,
       ),
     ),

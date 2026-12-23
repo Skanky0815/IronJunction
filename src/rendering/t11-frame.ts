@@ -1,3 +1,5 @@
+import { mainzChassis } from './t92-chassis';
+import { cityLayouts, cityExtension, type CityKey } from './t11-layout';
 import { t11FrameCheek } from './t11-frame-cheek';
 import { t11FrontApron, t11FrontBox } from './t11-front-apron';
 import { t11RunningBoards } from './t11-running-boards';
@@ -6,17 +8,33 @@ import { box, tube } from './platform-primitives';
 import { wagonCoupling } from './goods-wagon-coupling';
 import { T11, t11Part } from './t11-spec';
 
-export function t11Frame() {
+export function t11Frame(key: CityKey = 't11') {
+  const front = key === 't92' ? T11.frameFront - 0.2 : T11.smokeboxFootFrontX;
+  const flat = key === 't12' || key === 't92';
   return [
-    t11Part('frame', frameMembers()),
-    t11FrontApron(),
-    t11FrontBox(),
+    t11Part('frame', frameMembers(flat)),
+    t11FrontApron(flat, front),
+    ...(key === 't92'
+      ? [
+          t11Part('front-box', [
+            box(
+              T11.smokeboxFootFrontX,
+              -0.67,
+              1.525,
+              front - T11.smokeboxFootFrontX,
+              1.34,
+              0.035,
+              T11.black,
+            ),
+          ]),
+        ]
+      : [t11FrontBox()]),
     t11Part('rail-guards', railGuards()),
-    ...t11RunningBoards(),
+    ...t11RunningBoards(flat, front),
     ...[-1, 1].map(bufferBeam),
     ...[-1, 1].map((s) => t11Part(`steps:${s}`, steps(s))),
-    rearCabBox(),
-    ...[-4.35, T11.frameFront - 0.31].map(airReservoir),
+    rearCabBox(key === 't92' ? -4.03 : -3.6),
+    ...reservoirs(key),
   ];
 }
 function bufferBeam(end: number) {
@@ -92,37 +110,51 @@ function buffer(end: number, s: number) {
   ];
 }
 
-function frameMembers() {
+function frameMembers(flat: boolean) {
   return [
-    ...[-1, 1].flatMap(t11FrameCheek),
-    ...[-4, ...T11.axles, T11.leadingAxle].map((x) => crossMember(x)),
+    ...[-1, 1].flatMap((s) => t11FrameCheek(s, flat)),
+    ...[-4, ...T11.axles, T11.leadingAxle].map((x) => crossMember(x, flat)),
   ];
 }
 
-function airReservoir(x: number) {
-  const top = x > 0 ? T11.frontBufferBeamBottomZ + 0.03 : 0.9;
-  return t11Part(`air-reservoir:${x}`, [
-    tube(point(x, -0.83, 0.55), point(x, 0.83, 0.55), 0.23, T11.red),
-    ...[-0.55, 0.55].map((y) =>
-      tube(point(x, y, 0.77), point(x, y, top), 0.022, T11.red),
-    ),
-  ]);
+function reservoirs(key: CityKey) {
+  if (key === 't92') return mainzChassis();
+  const front = T11.frameFront - 0.31;
+  if (key === 't12')
+    return [
+      airReservoir(
+        front,
+        0.19,
+        cityLayouts.t12.leadingAxle + 0.94 - cityExtension(key) - front,
+      ),
+    ];
+  return key === 't93'
+    ? [airReservoir(front)]
+    : [airReservoir(-4.35), airReservoir(front)];
+}
+function airReservoir(x: number, radius = 0.23, dx = 0) {
+  const z = (x > 0 ? T11.frontBufferBeamBottomZ : 0.88) - radius;
+  return t11Part(
+    `air-reservoir:${x}`,
+    [tube(point(x, -0.83, z), point(x, 0.83, z), radius, T11.red)],
+    point(dx),
+  );
 }
 
-function crossMember(x: number) {
+function crossMember(x: number, flat: boolean) {
   const top =
-    x >= T11.cabRear && x < T11.cabFront
+    flat || (x >= T11.cabRear && x < T11.cabFront)
       ? T11.cabFloorZ - T11.cabFloorThickness
       : 1.78;
   return box(x, -0.7, top - 0.2, 0.08, 1.4, 0.2, T11.red);
 }
-function rearCabBox() {
+function rearCabBox(end: number) {
   const split = T11.cabRear + 0.07;
   return t11Part(
     'rear-cab-box',
     [
       [T11.frameRear, split, T11.cabFloorZ],
-      [split, -3.6, T11.cabFloorZ - T11.cabFloorThickness],
+      [split, end, T11.cabFloorZ - T11.cabFloorThickness],
     ].map(([a, b, top]) =>
       box(
         a,

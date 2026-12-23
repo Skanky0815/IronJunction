@@ -9,7 +9,7 @@ export function t11Anchors() {
   return {
     ...t11WaterAnchors(),
     'sand:fill': { ...T11_SAND_INLET },
-    'coal:fill': { ...T11_COAL_INLET, T11_SAND_INLET },
+    'coal:fill': { ...T11_COAL_INLET },
     'hatch:coal': point(T11.cabRear, 0, T11.bunkerTopZ),
     'smoke:chimney': point(4, 0, 4.2 + T11.boilerLift),
     ...cabPersonnelAnchors(),
