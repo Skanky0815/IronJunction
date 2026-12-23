@@ -11,7 +11,8 @@ function requestSnapshot(worker: Worker | null, state?: GameState) {
       worker.removeEventListener('error', error);
     };
     const message = (event: MessageEvent<WorkerResponse>) => {
-      if (event.data.requestId !== requestId) return;
+      if (event.data.type === 'update' || event.data.requestId !== requestId)
+        return;
       cleanup();
       if (event.data.type === 'snapshot') resolve(event.data.state);
       else reject(Error(event.data.message));

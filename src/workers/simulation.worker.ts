@@ -1,3 +1,4 @@
+import { snapshotWriter } from './snapshot-writer';
 import { defaultStation, isStationKey } from '../shared/district';
 import { startStation } from '../simulation/district';
 import type { GameState, WorkerRequest, WorkerResponse } from '../shared/types';
@@ -18,12 +19,9 @@ function handle(request: WorkerRequest) {
   if (request.type === 'load') state = validateSave(request.state);
   if (request.type === 'command') applyCommand(state, request.command);
 }
+const encode = snapshotWriter();
 const gate = snapshotGate((requestId) =>
-  self.postMessage({
-    type: 'snapshot',
-    state,
-    requestId,
-  } satisfies WorkerResponse),
+  self.postMessage(encode(state, requestId)),
 );
 const publish = (requestId?: number) => gate.publish(requestId);
 self.onmessage = (event: MessageEvent<WorkerRequest>) => {

@@ -4,6 +4,8 @@ import type {
   IndustryId,
   NeighbourWagonRequest,
   GameState,
+  Network,
+  TrackEdge,
   ServiceFormation,
   ServiceId,
   ServiceKind,
@@ -186,9 +188,16 @@ export type WorkerRequest =
     }
   | { type: 'snapshot' }
   | { type: 'ack' };
+export type SnapshotMessage =
+  | {
+      type: 'update';
+      state: Omit<GameState, 'network'>;
+      network: Omit<Network, 'edges'>;
+      table?: TrackEdge;
+    }
+  | { type: 'snapshot'; state: GameState; requestId?: number };
 export type WorkerResponse =
-  | { type: 'snapshot'; state: GameState; requestId?: number }
-  | { type: 'error'; message: string; requestId?: number };
+  SnapshotMessage | { type: 'error'; message: string; requestId?: number };
 export type LeverHover = { kind: 'signal' | 'switch'; id: string } | null;
 export type Selection = {
   kind: 'vehicle' | 'track' | 'interlocking' | 'crossing' | 'industry';

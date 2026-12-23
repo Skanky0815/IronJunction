@@ -1,3 +1,4 @@
+import { snapshotReader } from './snapshot-reader';
 import { useEffect, useRef, useState } from 'react';
 import { checkpoint, restoreWorker } from './worker-restore';
 import {
@@ -22,17 +23,20 @@ function startWorker(
     new URL('../workers/simulation.worker.ts', import.meta.url),
     { type: 'module' },
   );
+  const read = snapshotReader();
   w.onmessage = (e: MessageEvent<WorkerResponse>) => {
-    if (e.data.type !== 'snapshot') return onError(e.data.message);
-    if ((e.data.requestId ?? 0) < 0) return;
-    const key = e.data.state.levelId;
+    if (e.data.type === 'error') return onError(e.data.message);
+    const requestId = e.data.type === 'snapshot' ? e.data.requestId : undefined;
+    if ((requestId ?? 0) < 0) return;
+    const state = read(e.data);
+    const key = state.levelId;
     if (
       key &&
-      e.data.requestId &&
+      requestId &&
       (requestedLevel() !== key || tutorialActive() || developmentLevel())
     )
       history.replaceState(null, '', stationUrl(key, 'netz'));
-    onState(e.data.state);
+    onState(state);
     w.postMessage({ type: 'ack' } satisfies WorkerRequest);
   };
   w.onerror = () =>
