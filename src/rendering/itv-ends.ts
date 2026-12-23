@@ -1,3 +1,4 @@
+import { sideBoards } from './loco-running-boards';
 import { paintedBorder } from './itv-lining';
 import { point as p } from './modular/assembly';
 import { half, piece, sides, pivotOffset } from './itv-gear';
@@ -138,7 +139,7 @@ export function bogieEnd(s: number, parent: string) {
 }
 export function underframe() {
   return piece('deck', [
-    box(-rear, -1.41, 1.635, rear + front, 2.82, 0.085, black, 'cabMetal'),
+    ...runningBoards(),
     ...sides.map((s) =>
       box(
         -rear + 0.106,
@@ -163,4 +164,13 @@ export function underframe() {
       ),
     ),
   ]);
+}
+
+function runningBoards() {
+  return sideBoards(
+    box(-rear, -1.41, 1.635, rear + front, 2.82, 0.085, black, 'cabMetal'),
+    0.47,
+    -1.88,
+    2.77,
+  );
 }

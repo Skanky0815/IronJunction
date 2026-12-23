@@ -1,3 +1,4 @@
+import { sideBoards } from './loco-running-boards';
 import { VIC } from '../shared/vic-geometry';
 import { T11_CROSSHEAD, t11CrossheadGuide } from './t11-crosshead';
 import { point as p, type Part } from './modular/assembly';
@@ -197,9 +198,9 @@ function finish(q: Part['shapes'][number]) {
 
 function runningBoard() {
   return [
-    box(-2.84, -1.48, 1.64, 3.66, 2.96, 0.09, black),
-    box(0.82, -0.94, 1.64, 1.14, 1.88, 0.09, black),
-    box(1.96, -1.48, 1.64, 1.26, 2.96, 0.09, black),
+    ...sideBoards(box(-2.84, -1.48, 1.64, 3.66, 2.96, 0.09, black), 0.59),
+    ...sideBoards(box(0.82, -0.94, 1.64, 1.14, 1.88, 0.09, black), 0.59),
+    ...sideBoards(box(1.96, -1.48, 1.64, 1.26, 2.96, 0.09, black), 0.59),
     ...sides.flatMap((s) => [
       box(0.82, s * 1.46 - 0.02, 1.68, 1.14, 0.04, 0.05, black),
       tube(p(1.23, s * 0.94, 1.85), p(1.23, s * 1.37, 1.85), 0.033, black),

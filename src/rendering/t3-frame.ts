@@ -1,3 +1,4 @@
+import { sideBoards } from './loco-running-boards';
 import { t3BufferBeam } from './t3-buffer-beam';
 import { t3CabBoxes } from './t3-cab-boxes';
 import { t3BodyMounts } from './t3-body-mounts';
@@ -43,7 +44,10 @@ function runningBoards() {
       ...box(x0, -1.27, 1.25, x1 - x0, 2.54, 0.135, T3.red),
       faceStyles: { zMax: { color: top } },
     });
-  return [plate(rear, DECK_SPLIT, T3.red), plate(DECK_SPLIT, front, T3.black)];
+  return [
+    plate(rear, DECK_SPLIT, T3.red),
+    ...sideBoards(plate(DECK_SPLIT, front, T3.black), 0.5, DECK_SPLIT, 1.94),
+  ];
 }
 
 function airReservoir() {

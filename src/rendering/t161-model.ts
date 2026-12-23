@@ -1,3 +1,4 @@
+import { sideBoards } from './loco-running-boards';
 import { CAB_GLASS_ALPHA } from './p8-cab-front';
 import { t161Hatches, closedHatches, type HatchMotion } from './t161-hatches';
 import { boiler, smokeboxDoor, smokeboxSaddle } from './t161-boiler';
@@ -84,8 +85,8 @@ function frame() {
       box(-5.6, -0.61, 0.64, 7.94, 1.22, 0.815, c.darkRed),
       box(2.34, -0.61, 0.64, 1.63, 1.22, 0.71, c.darkRed),
       box(3.97, -0.61, 0.64, 1.63, 1.22, 0.61, c.darkRed),
-      box(-5.76, -1.39, 1.45, 8.1, 2.78, 0.11, red),
-      box(2.34, -1.23, 1.35, 1.63, 2.46, 0.06, black),
+      ...sideBoards(box(-5.76, -1.39, 1.45, 8.1, 2.78, 0.11, red), 0.59, -2.34),
+      ...sideBoards(box(2.34, -1.23, 1.35, 1.63, 2.46, 0.06, black), 0.59),
       box(3.97, -1.34, 1.25, 1.79, 2.68, 0.08, black),
       box(-5.76, -1.21, 0.83, 2.06, 2.42, 0.62, red),
       box(-2.39, -0.74, 1.55, 1.82, 1.48, boilerZ - 1.55, black),

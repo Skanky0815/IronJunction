@@ -1,3 +1,4 @@
+import { sideBoards } from './loco-running-boards';
 import { g81TenderChassis } from './g81-tender-chassis';
 import { g81Couplings } from './g81-couplings';
 import { point } from './modular/assembly';
@@ -48,15 +49,7 @@ function engineFrame() {
         box(x - 0.44, s > 0 ? 0.5 : -0.68, 1.05, 0.88, 0.18, 0.12, G81.darkRed),
       ),
     ]),
-    box(
-      -0.18,
-      -DECK_HALF,
-      G81.deckZ + 0.055,
-      DECK_STEP + 0.18,
-      2 * DECK_HALF,
-      0.015,
-      G81.black,
-    ),
+    ...runningBoards(),
     box(-2.45, -1.23, G81.cabFloorZ - 0.125, 2.27, 2.46, 0.09, G81.red),
     ...frontPlatform(),
   ];
@@ -156,4 +149,19 @@ function frontPlatform() {
       ),
     ),
   ];
+}
+
+function runningBoards() {
+  return sideBoards(
+    box(
+      -0.18,
+      -DECK_HALF,
+      G81.deckZ + 0.055,
+      DECK_STEP + 0.18,
+      2 * DECK_HALF,
+      0.015,
+      G81.black,
+    ),
+    0.57,
+  );
 }

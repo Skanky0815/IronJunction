@@ -1,3 +1,4 @@
+import { sideBoards } from './loco-running-boards';
 import { smokeboxSaddle, equipment } from './g10l-equipment';
 import { G10L as g } from '../shared/g10l-geometry';
 import { point as p, type Part } from './modular/assembly';
@@ -25,7 +26,10 @@ export function g10lFrame() {
   return [
     g81Part('frame', [
       ...[-1, 1].flatMap(frameSide),
-      box(cab, -1.37, 1.535, 8.15 - cab, 2.74, 0.025, c.black),
+      ...sideBoards(
+        box(cab, -1.37, 1.535, 8.15 - cab, 2.74, 0.025, c.black),
+        0.59,
+      ),
       box(8.15, -1.35, 1.18, front - 8.07, 2.7, 0.035, c.black),
       box(8.12, -1.35, 1.18, 0.04, 2.7, 0.38, c.black),
     ]),

@@ -1,3 +1,4 @@
+import { sideBoards } from './loco-running-boards';
 import {
   hinge,
   water,
@@ -249,7 +250,12 @@ export function lamps() {
 export function chassis(phase: number) {
   return [
     part('deck', [
-      box(-4.34, -1.32, 1.36, 8.68, 2.64, 0.077, black, 'cabMetal'),
+      ...sideBoards(
+        box(-4.34, -1.32, 1.36, 8.68, 2.64, 0.077, black, 'cabMetal'),
+        0.51,
+        -2.04,
+        2.55,
+      ),
       tube(p(-3.42, -0.57, 0.733), p(-3.42, 0.57, 0.733), 0.215, black),
       ...sides.map((s) =>
         box(-3.48, s * 0.42 - 0.045, 0.782, 0.12, 0.09, 0.59, black),

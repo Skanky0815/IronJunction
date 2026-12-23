@@ -1,3 +1,4 @@
+import { sideBoards } from './loco-running-boards';
 import { DXI } from '../shared/dxi-geometry';
 import {
   BAVARIAN_LOCO_PAINT as c,
@@ -218,7 +219,12 @@ function trailing(phase: number, pose: TrailingPose) {
 export function chassis(phase: number, pose = straightRear) {
   return [
     part('deck', [
-      box(-4.07, -1.31, 1.18, 8.14, 2.62, 0.092, black, 'cabMetal'),
+      ...sideBoards(
+        box(-4.07, -1.31, 1.18, 8.14, 2.62, 0.092, black, 'cabMetal'),
+        0.5,
+        -1.55,
+        2.65,
+      ),
       ...axles.map((x) =>
         tube(p(x, -0.86, radius), p(x, 0.86, radius), 0.071, black),
       ),
