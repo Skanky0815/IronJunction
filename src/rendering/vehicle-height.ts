@@ -5,7 +5,7 @@ import { RAIL_LEVEL } from './track-style';
 
 const original = new WeakMap<UniformGroup, number>();
 
-export function setVehicleHeight(root: Container, height: number) {
+export function setVehicleHeight(root: Container, height: number, pitch = 0) {
   if (root instanceof Mesh) {
     const group = root.shader?.resources.place;
     if (
@@ -14,7 +14,11 @@ export function setVehicleHeight(root: Container, height: number) {
     ) {
       const base = original.get(group) ?? group.uniforms.uLift;
       original.set(group, base);
-      if (group.uniforms.uLift !== base + height) {
+      if (
+        group.uniforms.uLift !== base + height ||
+        group.uniforms.uPitch !== pitch
+      ) {
+        group.uniforms.uPitch = pitch;
         group.uniforms.uLift = base + height;
         group.update();
       }
@@ -24,5 +28,5 @@ export function setVehicleHeight(root: Container, height: number) {
     const offset = heightOffset(RAIL_LEVEL + height);
     root.position.set(offset.x, offset.y);
   }
-  for (const child of root.children) setVehicleHeight(child, height);
+  for (const child of root.children) setVehicleHeight(child, height, pitch);
 }

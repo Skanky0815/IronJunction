@@ -1,6 +1,6 @@
 import { S36, type S36Unit } from '../shared/s36-geometry';
 import type { GameState, Vehicle } from '../shared/types';
-import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
+import { renderPartPoses } from './vehicle-grade';
 import { publishGearPhase } from './gear-phase';
 import { seatLoco } from './loco-plate-lettering';
 import { Container } from './scene';
@@ -23,7 +23,7 @@ import { workshopMaterials } from './workshop-materials';
 import { poseAssembly } from './gpu/gpu-pose';
 import { paintCoachLayer } from './compartment-coach-paint';
 
-type Pose = ReturnType<typeof vehiclePartPoses>[number] & { partId: S36Unit };
+type Pose = ReturnType<typeof renderPartPoses>[number] & { partId: S36Unit };
 type Entry = {
   object: Container;
   layer: ModelLayer;
@@ -33,7 +33,8 @@ type Entry = {
   motion: T11GameMotion;
   sand: number;
 };
-export function s36Bogies(s: GameState, v: Vehicle, pose: Pose) {
+type BogiePose = Pick<Pose, 'partId' | 'x' | 'y' | 'angle' | 'center'>;
+export function s36Bogies(s: GameState, v: Vehicle, pose: BogiePose) {
   const pivots =
     pose.partId === 'engine'
       ? [
@@ -159,7 +160,7 @@ export function createWorldS36(materials: MaterialPalette) {
       selected: boolean,
       s: GameState,
     ) {
-      for (const pose of vehiclePartPoses(s, v.id)) {
+      for (const pose of renderPartPoses(s, v.id)) {
         if (pose.partId === 'body' || pose.offstage) continue;
         placePart(
           pool,

@@ -1,3 +1,4 @@
+import type { renderPartPoses } from './vehicle-grade';
 import type { GameState, Vehicle } from '../shared/types';
 import type { bogieTrackPose } from './cc-track-pose';
 import type { renderVehiclePoses } from './render-vehicle-poses';
@@ -9,6 +10,7 @@ type BogieEntry = {
 };
 
 type PoseCache = {
+  parts: Map<string, ReturnType<typeof renderPartPoses>>;
   vehicles?: ReturnType<typeof renderVehiclePoses>;
   bogies: Map<Vehicle, BogieEntry>;
 };
@@ -16,7 +18,8 @@ type PoseCache = {
 const snapshots = new WeakMap<GameState, PoseCache>();
 
 export function cacheSnapshotPoses(s: GameState) {
-  if (!snapshots.has(s)) snapshots.set(s, { bogies: new Map() });
+  if (!snapshots.has(s))
+    snapshots.set(s, { bogies: new Map(), parts: new Map() });
 }
 
 export function poseCache(s: GameState): PoseCache | undefined {

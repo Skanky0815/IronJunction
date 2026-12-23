@@ -1,3 +1,4 @@
+import { incline, type Inclination } from './vehicle-grade';
 import type { Consist } from '../shared/types';
 import { point, transform } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
@@ -23,7 +24,7 @@ export function locoLampSpots(
 }
 
 export type LampSink = (at: Vec3, aim: number, red: boolean) => void;
-type Placed = { x: number; y: number; angle: number };
+type Placed = Inclination & { x: number; y: number; angle: number };
 
 export function lampLight(
   sink: LampSink,
@@ -31,7 +32,11 @@ export function lampLight(
   local: Vec3,
   { end, red }: Pick<LampSpot, 'end' | 'red'>,
 ) {
-  const p = transform(local, point(), pose.angle);
+  const p = transform(
+    { ...local, ...incline(pose, local.x, local.z) },
+    point(),
+    pose.angle,
+  );
   sink(
     { x: pose.x + p.x, y: pose.y + p.y, z: p.z },
     pose.angle + (end > 0 ? 0 : Math.PI),

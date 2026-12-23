@@ -13,7 +13,7 @@ import type { Container } from './scene';
 import type { FrameDraw } from './world-view-overlays';
 import type { DisplayPool } from './display-pool';
 import type { vehiclePoses } from '../simulation/track';
-import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
+import { renderPartPoses } from './vehicle-grade';
 import { locomotivePersonnel } from './personnel-engine-mounts';
 import { crewToward, forgetCrews } from './crew-direction';
 import { placePersonnel, type Pose } from './personnel-place';
@@ -48,8 +48,12 @@ function drawBrakemen(
         vehicle = frame.s.vehicles[id];
       if (!pose || !vehicleBrakemanParts(vehicle, toward).length) continue;
       const mount = vehicleBrakemanPose(frame.s, vehicle, pose);
-      placePersonnel(pool, vehicle, mount, `brakeman:${toward}`, () =>
-        vehicleBrakemanParts(vehicle, toward),
+      placePersonnel(
+        pool,
+        vehicle,
+        { ...pose, ...mount },
+        `brakeman:${toward}`,
+        () => vehicleBrakemanParts(vehicle, toward),
       );
       visible.push(id);
     }
@@ -78,7 +82,7 @@ function crewAnchor(
   component: boolean,
 ) {
   return component
-    ? vehiclePartPoses(frame.s, id).find((p) => p.partId === 'engine')!
+    ? renderPartPoses(frame.s, id).find((p) => p.partId === 'engine')!
     : pose;
 }
 function drawCrews(

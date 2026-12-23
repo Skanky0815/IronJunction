@@ -3,7 +3,7 @@ import { g12Extension } from '../shared/g12-geometry';
 import { g12Lamp } from './g12-anchors';
 import { G10L } from '../shared/g10l-geometry';
 import type { GameState, Vehicle } from '../shared/types';
-import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
+import { renderPartPoses } from './vehicle-grade';
 import { g81LampPosition } from './g81-details';
 import { point } from './modular/assembly';
 import { lampLight, locoLampSpots } from './loco-lamps';
@@ -15,7 +15,7 @@ export function g81Lamps(
   s: GameState,
   tail = false,
 ) {
-  const poses = vehiclePartPoses(s, v.id);
+  const poses = renderPartPoses(s, v.id);
   const extension =
     v.model === 'Preußische G 10' ? G10L.extension : g12Extension(v) / 2;
   for (const spot of locoLampSpots(v.facing, mode, tail)) {

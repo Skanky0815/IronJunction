@@ -1,3 +1,5 @@
+import type { Inclination } from './vehicle-grade';
+import { setVehicleHeight } from './vehicle-height';
 import type { Container } from './scene';
 import type { Vehicle } from '../shared/types';
 import type { DisplayPool } from './display-pool';
@@ -7,7 +9,7 @@ import { personnelDrawing } from './personnel-drawing';
 import { gpuActive, gpuLift } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
 
-export type Pose = { x: number; y: number; angle: number };
+export type Pose = Inclination & { x: number; y: number; angle: number };
 
 export function placePersonnel(
   pool: DisplayPool<Container>,
@@ -26,4 +28,6 @@ export function placePersonnel(
   );
   object.position.set(pose.x, pose.y);
   if (gpu) turnObject(object, pose.angle);
+  if (pose.trackHeight !== undefined)
+    setVehicleHeight(object, pose.trackHeight, pose.pitch);
 }

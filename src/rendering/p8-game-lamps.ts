@@ -1,6 +1,6 @@
 import { P8_ART_CENTER, P8_TENDER_GAP } from '../shared/p8-geometry';
 import type { GameState, Vehicle } from '../shared/types';
-import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
+import { renderPartPoses } from './vehicle-grade';
 import { p8LampPosition } from './p8-anchors';
 import { point } from './modular/assembly';
 import { lampLight, locoLampSpots } from './loco-lamps';
@@ -12,7 +12,7 @@ export function p8Lamps(
   s: GameState,
   tail = false,
 ) {
-  const poses = vehiclePartPoses(s, v.id);
+  const poses = renderPartPoses(s, v.id);
   for (const spot of locoLampSpots(v.facing, mode, tail)) {
     const { end, side } = spot;
     const pose = poses.find(

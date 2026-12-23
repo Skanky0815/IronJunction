@@ -1,6 +1,6 @@
 import { s36Lamp } from './s36-anchors';
 import type { GameState, Vehicle } from '../shared/types';
-import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
+import { renderPartPoses } from './vehicle-grade';
 import { lampLight, locoLampSpots } from './loco-lamps';
 import type { LampSink } from './loco-lamps';
 import { point } from './modular/assembly';
@@ -13,7 +13,7 @@ export function s9Lamps(
   s: GameState,
   tail = false,
 ) {
-  const poses = vehiclePartPoses(s, v.id);
+  const poses = renderPartPoses(s, v.id);
   for (const spot of locoLampSpots(v.facing, mode, tail)) {
     const { end, side } = spot;
     const pose = poses.find(

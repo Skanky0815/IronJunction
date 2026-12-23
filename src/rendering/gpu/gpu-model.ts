@@ -240,6 +240,7 @@ function rollModel(place: UniformGroup, angle: number, x: number, z: number) {
 export function modelPlacement(lift: number) {
   return new UniformGroup({
     uPlace: { value: new Float32Array([0, 0, 0, 1]), type: 'vec4<f32>' },
+    uPitch: { value: 0, type: 'f32' },
     uLift: { value: lift, type: 'f32' },
     uRoll: { value: new Float32Array([1, 0, 0, 0]), type: 'vec4<f32>' },
     uText: { value: 0, type: 'f32' },

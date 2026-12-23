@@ -10,7 +10,7 @@ import { point } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
 import { locoSlot } from '../shared/shunter-platforms';
 import { vehicleParts } from '../shared/vehicle-parts';
-import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
+import { renderPartPoses } from './vehicle-grade';
 import { wagonPersonnelAnchor } from './personnel-wagon-anchors';
 import { p8DisplayOffset } from './p8-model';
 import { s9DisplayOffset } from './s9-model';
@@ -53,7 +53,7 @@ export function locoSlotFrame(
     return { pose, dx: 0 };
   const unit: Unit =
     v.model === 'Bayerische S 3/6' && end === 1 ? 'engine' : 'tender';
-  const part = vehiclePartPoses(s, v.id).find((p) => p.partId === unit);
+  const part = renderPartPoses(s, v.id).find((p) => p.partId === unit);
   const total = g12Extension(v),
     extra = total - engineExtension(total);
   return part

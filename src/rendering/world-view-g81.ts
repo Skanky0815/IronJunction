@@ -7,7 +7,7 @@ import type { Container } from './scene';
 import type { GameState, Vehicle } from '../shared/types';
 import type { MaterialPalette } from './coal-materials';
 import type { DisplayPool } from './display-pool';
-import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
+import { renderPartPoses } from './vehicle-grade';
 import { createG81 } from './g81-drawing';
 import { updateG81Animation } from './g81-animation';
 import { g81Selection } from './g81-selection';
@@ -30,7 +30,7 @@ export function createWorldG81(materials: MaterialPalette) {
       selected: boolean,
       s: GameState,
     ) {
-      for (const pose of vehiclePartPoses(s, v.id)) {
+      for (const pose of renderPartPoses(s, v.id)) {
         if (pose.partId === 'body' || pose.offstage) continue;
         placePart(
           pool,
@@ -51,7 +51,7 @@ function placePart(
   pool: DisplayPool<Container>,
   v: Vehicle,
   selected: boolean,
-  pose: ReturnType<typeof vehiclePartPoses>[number] & { partId: PartId },
+  pose: ReturnType<typeof renderPartPoses>[number] & { partId: PartId },
   materials: MaterialPalette,
   entries: Map<string, Entry>,
 ) {

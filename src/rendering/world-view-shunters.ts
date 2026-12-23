@@ -1,3 +1,4 @@
+import { incline } from './vehicle-grade';
 import { BAY243 } from '../shared/bay243';
 import { bogieTrackPose } from './cc-track-pose';
 import { isBeerWagon, beerTrackPose } from './beer-wagon-vehicle';
@@ -101,6 +102,7 @@ function groundPose(
   return {
     x: pose.x + cos * ref.localX - sin * y,
     y: pose.y + sin * ref.localX + cos * y,
+    trackHeight: incline(pose, ref.localX, 0).z,
     angle: pose.angle + groundFacing(spot, facing, ySign),
   };
 }
@@ -111,6 +113,8 @@ function rigObject(id: string) {
   return object;
 }
 
+const lastRig = new WeakMap<Container, string>();
+
 function paintRig(
   object: Container,
   spot: Ground,
@@ -118,16 +122,20 @@ function paintRig(
   ground: number,
 ) {
   const g = object.children[0] as ModelLayer;
-  const parts = rigParts(spot.rig, ground);
   if (gpuActive()) {
-    gpuLift(RAIL_LEVEL, () => {
-      if (!poseAssembly(g, parts, {}))
-        paintAssemblyParts(g, parts, true, {}, true, false);
-    });
+    const key = ground + '/' + JSON.stringify(spot.rig);
+    if (lastRig.get(object) !== key) {
+      lastRig.set(object, key);
+      const parts = rigParts(spot.rig, ground);
+      gpuLift(RAIL_LEVEL, () => {
+        if (!poseAssembly(g, parts, {}))
+          paintAssemblyParts(g, parts, true, {}, true, false);
+      });
+    }
     turnObject(object, angle);
     return;
   }
-  const turned = parts.map((p) => ({
+  const turned = rigParts(spot.rig, ground).map((p) => ({
     ...p,
     position: transform(p.position, point(), angle),
     angle: p.angle + angle,
@@ -147,7 +155,7 @@ function drawGrabRail(
     return;
   const mount = shunterMount(s, v, spot.end, pose);
   const angle = stand.y < 0 ? Math.PI : 0;
-  placePersonnel(pool, v, mount, `grab:${spot.end}`, () => [
+  placePersonnel(pool, v, { ...pose, ...mount }, `grab:${spot.end}`, () => [
     personnelGrabRail(stand, angle),
   ]);
 }
@@ -163,13 +171,13 @@ function stepPoint(s: GameState, spot: Ground, poses: Map<string, Pose>) {
     stand = shunterAnchor(v, spot.end, spot.y);
   if (!pose || !stand) return null;
   const { pose: mount, dx } = slotFrame(s, v, spot.end, pose);
-  const x = stand.x + dx,
+  const { x, z } = incline({ ...pose, ...mount }, stand.x + dx, stand.z),
     cos = Math.cos(mount.angle),
     sin = Math.sin(mount.angle);
   return {
     x: mount.x + cos * x - sin * stand.y,
     y: mount.y + sin * x + cos * stand.y,
-    z: stand.z,
+    z,
     angle: mount.angle + faceAngle('in', v.facing, stand.y),
   };
 }
@@ -181,7 +189,8 @@ function climbed(
   at: Pose,
 ) {
   const top = spot.step > 0 ? stepPoint(s, spot, poses) : null;
-  if (!top) return { ...at, z: GROUND };
+  const ground = GROUND + (at.trackHeight ?? 0);
+  if (!top) return { ...at, z: ground };
   const k = spot.step;
   return {
     x: at.x + (top.x - at.x) * k,
@@ -193,7 +202,7 @@ function climbed(
           Math.sin(top.angle - at.angle),
           Math.cos(top.angle - at.angle),
         ),
-    z: GROUND + (top.z - GROUND) * k,
+    z: ground + (top.z - ground) * k,
   };
 }
 

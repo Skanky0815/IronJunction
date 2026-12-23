@@ -3,7 +3,7 @@ import { publishGearPhase } from './gear-phase';
 import { plateKey, seatLoco } from './loco-plate-lettering';
 import type { Container } from './scene';
 import type { GameState, Vehicle } from '../shared/types';
-import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
+import { renderPartPoses } from './vehicle-grade';
 import type { MaterialPalette } from './coal-materials';
 import type { DisplayPool } from './display-pool';
 import { g10Direction } from './g10-vehicle-layout';
@@ -24,7 +24,7 @@ type Entry = {
   vehicleId: string;
   partId: S9PartId;
 };
-type Pose = ReturnType<typeof vehiclePartPoses>[number] & { partId: S9PartId };
+type Pose = ReturnType<typeof renderPartPoses>[number] & { partId: S9PartId };
 
 export function createWorldS9(materials: MaterialPalette) {
   const entries = new Map<string, Entry>();
@@ -35,7 +35,7 @@ export function createWorldS9(materials: MaterialPalette) {
       selected: boolean,
       s: GameState,
     ) {
-      for (const pose of vehiclePartPoses(s, v.id)) {
+      for (const pose of renderPartPoses(s, v.id)) {
         if (pose.partId === 'body' || pose.offstage) continue;
         placePart(
           pool,

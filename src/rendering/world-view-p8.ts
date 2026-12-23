@@ -8,7 +8,7 @@ import type { Container } from './scene';
 import type { GameState, Vehicle } from '../shared/types';
 import type { MaterialPalette } from './coal-materials';
 import type { DisplayPool } from './display-pool';
-import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
+import { renderPartPoses } from './vehicle-grade';
 import { createP8 } from './p8-drawing';
 import { updateP8Animation } from './p8-animation';
 import { p8Selection } from './p8-selection';
@@ -32,7 +32,7 @@ export function createWorldP8(materials: MaterialPalette) {
       selected: boolean,
       s: GameState,
     ) {
-      for (const pose of vehiclePartPoses(s, v.id)) {
+      for (const pose of renderPartPoses(s, v.id)) {
         if (pose.partId === 'body' || pose.offstage) continue;
         placePart(
           pool,
@@ -68,7 +68,7 @@ function placePart(
   pool: DisplayPool<Container>,
   v: Vehicle,
   selected: boolean,
-  pose: ReturnType<typeof vehiclePartPoses>[number] & { partId: PartId },
+  pose: ReturnType<typeof renderPartPoses>[number] & { partId: PartId },
   materials: MaterialPalette,
   entries: Map<string, Entry>,
 ) {

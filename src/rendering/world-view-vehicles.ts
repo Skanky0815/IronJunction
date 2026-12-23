@@ -1,4 +1,5 @@
 import { setVehicleHeight } from './vehicle-height';
+import { renderPartPoses } from './vehicle-grade';
 import { heightOffset } from './modular/assembly';
 import { RAIL_LEVEL } from './track-style';
 import type { WorldVehicleScene } from './world-view-wagons';
@@ -35,13 +36,21 @@ export function drawVehicles(
     if (selected) selectionFrameCount++;
     modelCount += Number(placeModel(layer, v, selected, pose, s));
   }
-  if (s.network.levels?.length) {
-    for (const pose of poses) {
-      const item = layer.pool.item(pose.id);
-      if (item && !pose.offstage) setVehicleHeight(item, pose.trackHeight);
-    }
+  if (s.network.levels?.length || poses.some((p) => p.pitch || p.trackHeight)) {
+    for (const pose of poses)
+      if (!pose.offstage) liftVehicle(layer.pool, s, pose);
   } else liftSelections(layer.pool.layer);
   return { poses, modelCount, selectionFrameCount };
+}
+
+function liftVehicle(pool: DisplayPool<Container>, s: GameState, pose: Pose) {
+  const body = pool.item(pose.id);
+  if (body) return setVehicleHeight(body, pose.trackHeight, pose.pitch);
+  for (const part of renderPartPoses(s, pose.id)) {
+    const item = pool.item(`${pose.id}/${part.partId}`);
+    if (!item) continue;
+    setVehicleHeight(item, part.trackHeight, part.pitch);
+  }
 }
 
 function appearanceKey(v: Vehicle, selected: boolean) {

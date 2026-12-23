@@ -65,12 +65,18 @@ uniform mat3 uStageToWorld;
 uniform vec4 uPlace;
 uniform vec4 uRoll;
 uniform float uLift;
+uniform float uPitch;
+vec2 pitchXZ(vec2 p){
+ float c=cos(uPitch), s=sin(uPitch);
+ return vec2(c*p.x-s*p.y,s*p.x+c*p.y);
+}
 uniform vec4 uSun;
 uniform vec4 uDay;
 ${WORLD_DEPTH_GLSL}
 vec3 placed(vec3 local) {
   vec2 axle = local.xz - uRoll.zw;
   local.xz = vec2(axle.x * uRoll.x - axle.y * uRoll.y, axle.x * uRoll.y + axle.y * uRoll.x) + uRoll.zw;
+  local.xz=pitchXZ(local.xz);
   float c = cos(uPlace.z);
   float s = sin(uPlace.z);
   return vec3(local.x * c - local.y * s, local.x * s + local.y * c, local.z + uLift);
@@ -99,6 +105,7 @@ export const PROJECT_MAIN = `
   mat3 mvp = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
   gl_Position = vec4((mvp * vec3(p, 1.0)).xy, worldDepth(depth), 1.0);
   vec3 normal = vec3(restNormal.x * uRoll.x - restNormal.z * uRoll.y, restNormal.y, restNormal.x * uRoll.y + restNormal.z * uRoll.x);
+  normal.xz=pitchXZ(normal.xz);
   vec3 n = vec3(normal.x * c - normal.y * s, normal.x * s + normal.y * c, normal.z);
   float diffuse = max(0.0, dot(n, uSun.xyz));
   vec3 light = (aMaterial.y + aMaterial.z * mix(uDay.w, diffuse, uSun.w)) * uDay.rgb;`;

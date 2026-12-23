@@ -8,6 +8,7 @@ export type Placement = {
   uPlace: Float32Array;
   uRoll: Float32Array;
   uLift: number;
+  uPitch?: number;
   uText: number;
 };
 
@@ -51,5 +52,6 @@ export function placeModel(target: Matrix4, parent: Flat, at: Pose) {
     0, 0, 1, at.uLift,
     0, 0, 0, 1,
   );
+  if (at.uPitch) target.multiply(rollMatrix.makeRotationY(-at.uPitch));
   roll(target, at.uRoll);
 }

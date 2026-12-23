@@ -10,7 +10,7 @@ import { containsP8Part } from './p8-vehicle';
 import { containsS36Part, containsS9Part } from './s9-vehicle';
 import { containsG3Part } from './g3-vehicle';
 import { containsInterlockingBuilding } from './interlocking-building-placement';
-import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
+import { renderPartPoses } from './vehicle-grade';
 import { containsG81Part } from './g81-vehicle';
 import type { GameState, Point, Selection } from '../shared/types';
 import { renderVehiclePoses as vehiclePoses } from './render-vehicle-poses';
@@ -105,23 +105,44 @@ function g12Hit(extra: number): typeof containsS9Part {
   return (part, pose, p, padding) =>
     containsG3Part(part, pose, p, padding, 'g12', extra);
 }
+function onTrackPlane(
+  pose: Point & { angle: number; pitch: number; trackHeight: number },
+  p: Point,
+) {
+  const offset = heightOffset(pose.trackHeight);
+  const x = p.x - offset.x,
+    y = p.y - offset.y;
+  if (!pose.pitch) return { x, y };
+  const c = Math.cos(pose.angle),
+    s = Math.sin(pose.angle);
+  const rise = heightOffset(Math.sin(pose.pitch));
+  const along =
+    ((x - pose.x) * c + (y - pose.y) * s) /
+    (Math.cos(pose.pitch) + rise.x * c + rise.y * s);
+  const shift = along * (1 - Math.cos(pose.pitch));
+  return {
+    x: x - rise.x * along + c * shift,
+    y: y - rise.y * along + s * shift,
+  };
+}
+
 function vehicleContains(
   s: GameState,
   pose: ReturnType<typeof vehiclePoses>[number],
   p: Point,
   padding: number,
 ) {
-  const offset = heightOffset(pose.trackHeight);
-  p = { x: p.x - offset.x, y: p.y - offset.y };
   const v = s.vehicles[pose.id],
     partHit = hasG12Chassis(v.model)
       ? g12Hit(g12Extension(v))
       : PART_HITS[v.model];
   if (partHit)
-    return vehiclePartPoses(s, v.id).some(
+    return renderPartPoses(s, v.id).some(
       (part) =>
-        part.partId !== 'body' && partHit(part.partId, part, p, padding),
+        part.partId !== 'body' &&
+        partHit(part.partId, part, onTrackPlane(part, p), padding),
     );
+  p = onTrackPlane(pose, p);
   if (isModeledVehicle(v)) return containsVehicle(v, pose, p, padding);
   return Math.hypot(pose.x - p.x, pose.y - p.y) < padding * 4;
 }
