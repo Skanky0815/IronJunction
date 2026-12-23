@@ -84,6 +84,13 @@ describe('S 9: Baukasten nach Konstruktionszeichnung', () => {
     const moving = placedS9MovingParts(0, { rotation: 0.4 }, variant);
     expect(moving.length).toBeGreaterThan(0);
     expect(moving.every(isS9MovingPart)).toBe(true);
+    const expected = placedS9Parts(0, variant, { rotation: 0.4 }).filter(
+      (part) =>
+        part.shapes.length &&
+        isS9MovingPart(part) &&
+        !(variant === 'chassis' && part.id === 's9:reverser'),
+    );
+    expect(moving.map((p) => p.id)).toEqual(expected.map((p) => p.id));
   });
 
   it('führt Wasser, Kohle und Sand an die gezeichneten Einfüllstellen', () => {

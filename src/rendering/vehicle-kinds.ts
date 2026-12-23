@@ -103,6 +103,14 @@ export const VEHICLE_KINDS = [
 
 export type VehicleKind = (typeof VEHICLE_KINDS)[number][0];
 
+const kinds = new Map<string, VehicleKind | null>();
+
 export function vehicleKind(v: Kind): VehicleKind | null {
-  return VEHICLE_KINDS.find(([, matches]) => matches(v))?.[0] ?? null;
+  const key = v.kind + '/' + v.model;
+  const known = kinds.get(key);
+  if (known !== undefined) return known;
+  const kind = VEHICLE_KINDS.find(([, matches]) => matches(v))?.[0] ?? null;
+  if (kinds.size >= 512) kinds.clear();
+  kinds.set(key, kind);
+  return kind;
 }

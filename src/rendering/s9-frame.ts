@@ -12,7 +12,6 @@ import {
 } from './s9-wheels';
 
 export function s9Frame(rotation = 0): Part[] {
-  const small = (rotation * S9.radius) / 0.5;
   return [
     ...[-1, 1].map((s) => s9Part(`frame-cheek:${s}`, cheek(s))),
     s9Part('frame-crossmembers', crossmembers()),
@@ -21,13 +20,23 @@ export function s9Frame(rotation = 0): Part[] {
     s9Axles('driving-axles', S9.axles, S9.radius),
     s9Part('driving-boxes', S9.axles.flatMap(axleBoxes)),
     ...s9Brakes(),
-    ...s9DrivingWheels(rotation),
-    ...s9LeadingBogie(small),
-    ...s9TrailingAxle((rotation * S9.radius) / S9.trailingRadius),
-    ...s9TenderBogies(small),
+    ...s9WheelSets(rotation),
     s9Part('tender-frame', tenderFrame(), 'tender'),
     ...[-1, 1].flatMap(ends),
   ];
+}
+
+export function s9WheelSets(rotation: number, unit?: 'engine' | 'tender') {
+  const small = (rotation * S9.radius) / 0.5;
+  const parts: Part[] = [];
+  if (unit !== 'tender')
+    parts.push(
+      ...s9DrivingWheels(rotation),
+      ...s9LeadingBogie(small),
+      ...s9TrailingAxle((rotation * S9.radius) / S9.trailingRadius),
+    );
+  if (unit !== 'engine') parts.push(...s9TenderBogies(small));
+  return parts;
 }
 
 export const s9DrivingWheels = (rotation = 0) =>

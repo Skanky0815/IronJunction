@@ -15,8 +15,9 @@ export function drawWorldPassengers(
   frame: FrameDraw,
   pool: DisplayPool<Container>,
   poses: ReturnType<typeof vehiclePoses>,
+  layout = frame.s.network,
 ) {
-  drawStationPassengers(frame, pool);
+  drawStationPassengers(frame, pool, layout);
   let count = 0;
   for (const pose of poses) {
     const v = frame.s.vehicles[pose.id];
@@ -41,23 +42,27 @@ const stationModels = new WeakMap<
   FrameDraw['s']['network'],
   { key: string; base: number; model: ReturnType<typeof stationPeople> }
 >();
-function stationModel(s: FrameDraw['s']) {
+function stationModel(s: FrameDraw['s'], layout: FrameDraw['s']['network']) {
   const population = stationPopulation(s);
-  let entry = stationModels.get(s.network);
+  let entry = stationModels.get(layout);
   if (entry?.key !== population.key) {
     const { count, seed } = population;
     entry = {
       key: population.key,
       base: BED_TOP,
-      model: stationPeople(s.network, count, seed),
+      model: stationPeople(layout, count, seed),
     };
-    stationModels.set(s.network, entry);
+    stationModels.set(layout, entry);
   }
   return { seed: population.seed, model: entry.model, base: entry.base };
 }
 
-function drawStationPassengers(frame: FrameDraw, pool: DisplayPool<Container>) {
-  const { seed, model, base } = stationModel(frame.s);
+function drawStationPassengers(
+  frame: FrameDraw,
+  pool: DisplayPool<Container>,
+  layout: FrameDraw['s']['network'],
+) {
+  const { seed, model, base } = stationModel(frame.s, layout);
   for (const person of model.people)
     pool.take(`station:${person.id}`, `${seed}/${person.id}`, () =>
       gpuLift(base, () =>

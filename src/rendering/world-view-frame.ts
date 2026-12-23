@@ -189,7 +189,7 @@ function drawDynamicLayer(
   let selectionFrameCount = drawInterlockingFrame(frame);
   if (frame.props.debug) drawOccupancyDebug(frame);
   if (!frame.props.capture) drawSwitchIndicators(frame);
-  const { poses, vehicles } = paintVehicles(scene, frame, g10);
+  const { poses, vehicles } = paintVehicles(scene, frame, g10, ctx.network);
   drawDriverCab(frame, scene.vehicles, poses, ctx.artwork.coal);
   selectionFrameCount += vehicles.selectionFrameCount;
   element.dataset.selectionFrameCount = String(selectionFrameCount);
@@ -209,9 +209,10 @@ function paintVehicles(
   scene: DynamicScene,
   frame: FrameDraw,
   g10: WorldVehicleScene,
+  layout: WorldContext['network'],
 ) {
   const poses = vehiclePoses(frame.s);
-  drawWorldPassengers(frame, scene.passengers, poses);
+  drawWorldPassengers(frame, scene.passengers, poses, layout);
   const layer = { pool: scene.vehicles, g10 };
   const vehicles = gpuLift(RAIL_LEVEL, () =>
     firstFrameSection('vehicles', () => drawVehicles(frame, layer, poses)),

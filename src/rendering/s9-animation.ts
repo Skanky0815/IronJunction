@@ -15,8 +15,8 @@ import { s9Tender } from './s9-tender';
 import { assemblyFaces } from './modular/mesh';
 import type { Face } from './modular/mesh';
 import { S9_REST, type S9Motion } from './s9-motion';
-import { s9Frame } from './s9-frame';
-import { s9Gear } from './s9-gear';
+import { s9WheelSets } from './s9-frame';
+import { s9RunningGear } from './s9-gear';
 import { S9_ROOTS, placeS9, s9VariantFilter, type S9Variant } from './s9-model';
 import { t3WheelPlanes } from './t3-wheel-planes';
 
@@ -33,8 +33,13 @@ export function placedS9MovingParts(
   variant: S9Variant,
 ) {
   const moving = [
-    ...s9Frame(motion.rotation),
-    ...s9Gear(motion.rotation),
+    ...s9WheelSets(
+      motion.rotation,
+      variant === 'engine' || variant === 'tender' ? variant : undefined,
+    ),
+    ...(variant === 'tender'
+      ? []
+      : [-1, 1].flatMap((side) => s9RunningGear(side, motion.rotation))),
     ...(variant === 'chassis' ? [] : s9Hatches(lids(), motion)),
   ]
     .filter(isS9MovingPart)

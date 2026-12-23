@@ -56,6 +56,12 @@ function pivotSamples(
   at: (distance: number) => { x: number; y: number; angle: number },
   pivot: number,
 ) {
+  const front = at(pivot),
+    rear = at(-pivot);
+  if (
+    Math.abs(Math.hypot(front.x - rear.x, front.y - rear.y) - 2 * pivot) < 1e-8
+  )
+    return { front, rear };
   let low = pivot,
     high = pivot * 2;
   for (let i = 0; i < 20; i++) {

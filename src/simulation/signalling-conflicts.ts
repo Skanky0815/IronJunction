@@ -42,13 +42,29 @@ function foulsSwitch(s: GameState, sw: Switch, o: Occupation) {
     : o.high > edge.geometry.length - extent;
 }
 
+export function lockedSwitches(s: GameState) {
+  const reserved = new Set<string>();
+  for (const r of allReservations(s)) {
+    for (const lock of r.switches) reserved.add(lock.switchId);
+    for (const lock of r.flankSwitches) reserved.add(lock.switchId);
+  }
+  const occupied = occupancy(s);
+  return s.network.switches.filter(
+    (sw) =>
+      reserved.has(sw.id) || occupied.some((o) => occupiesSwitch(s, sw, o)),
+  );
+}
+
+function occupiesSwitch(s: GameState, sw: Switch, o: Occupation) {
+  return (
+    (sw.stem === o.edgeId || sw.branches.includes(o.edgeId)) &&
+    foulsSwitch(s, sw, o)
+  );
+}
+
 export function switchOccupants(s: GameState, sw: Switch, except?: string) {
-  const adjacent = [sw.stem, ...sw.branches];
   return occupancy(s).filter(
-    (o) =>
-      o.consistId !== except &&
-      adjacent.includes(o.edgeId) &&
-      foulsSwitch(s, sw, o),
+    (o) => o.consistId !== except && occupiesSwitch(s, sw, o),
   );
 }
 

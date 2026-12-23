@@ -1,3 +1,4 @@
+import { lockedSwitches } from '../simulation/signalling-conflicts';
 import { crossingPoint, lanternBase } from './track-projection';
 import { hideCrossingBadge } from './tracks/slip/scissors';
 import type { CameraView } from './world-view-types';
@@ -9,7 +10,7 @@ import type { GameState, Point } from '../shared/types';
 import type { RouteOption } from '../simulation/detected-routes';
 import { railPoint as sample } from './track-projection';
 import { trackBlocks } from '../simulation/blocks';
-import { crossingLockReason, switchLockReason } from '../simulation/signalling';
+import { crossingLockReason } from '../simulation/signalling';
 import { occupancy } from '../simulation/track';
 import { drawBlocks } from './blocks';
 import { signalHeadPoint } from './signals';
@@ -212,10 +213,16 @@ export function drawOccupancyDebug({ g, s }: FrameDraw) {
   }
 }
 
+const locked = new WeakMap<GameState, GameState['network']['switches']>();
+
 export function drawSwitchIndicators({ g, s }: Pick<FrameDraw, 'g' | 's'>) {
-  for (const sw of s.network.switches) {
+  let switches = locked.get(s);
+  if (!switches) {
+    switches = lockedSwitches(s);
+    locked.set(s, switches);
+  }
+  for (const sw of switches) {
     const p = lanternBase(s.network, sw);
-    if (switchLockReason(s, sw.id))
-      g.circle(p.x + 0.3, p.y - 0.35, 0.08).fill(0xc29d52);
+    g.circle(p.x + 0.3, p.y - 0.35, 0.08).fill(0xc29d52);
   }
 }
