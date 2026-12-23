@@ -236,7 +236,8 @@ function paintFrameSignals(
 ) {
   const { clientWidth, clientHeight } = ctx.element;
   const viewport = { clientWidth, clientHeight };
-  const options = { view: camera.view, viewport, reducedMotion };
+  const { view, cabOrigin } = camera;
+  const options = { view, cabOrigin, viewport, reducedMotion };
   const { signalLayer, signalDrawing } = ctx.layers;
   const changed = firstFrameSection('signals', () =>
     drawSignals(s, signalLayer, null, signalDrawing, dt, {

@@ -1,16 +1,15 @@
 import { gpuLift } from './gpu/gpu-routing';
 import { bedHeight } from './tracks/track3d/track3d-bed-height';
-import { visibleNear } from './camera-transform';
+import { signalVisible } from './signal-visibility';
 import type { GameState, Switch } from '../shared/types';
-import type { CameraView, WorldContext } from './world-view-types';
+import type { SignalView } from './signal-visibility';
+import type { WorldContext } from './world-view-types';
 import { createSwitchLantern } from './switch-lantern-drawing';
 import { switchLanternPlacement } from './switch-lantern-placement';
 import { lanternMotion, advanceLantern } from './switch-lantern-motion';
 import { LANTERN_DURATION } from './switch-lantern-model';
 
-type LanternView = {
-  view: CameraView;
-  viewport: { clientWidth: number; clientHeight: number };
+type LanternView = SignalView & {
   reducedMotion: boolean;
 };
 
@@ -51,12 +50,12 @@ function paintSwitch(
   scene: Map<string, Entry>,
   sw: Switch,
   dt: number,
-  { view, viewport }: LanternView,
+  options: LanternView,
   snap: boolean,
 ) {
   const e = scene.get(sw.id) ?? createEntry(ctx, scene, sw);
   const p = e.placement;
-  const visible = visibleNear(view, viewport, p.ground, 4.5),
+  const visible = signalVisible(p.ground, 4.5, options),
     changed = e.drawable.root.visible !== visible;
   e.drawable.root.visible = visible;
   advanceLantern(

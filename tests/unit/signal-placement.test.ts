@@ -147,3 +147,31 @@ it('draws nearer signals over farther ones without mirroring any model', () => {
   root.destroy({ children: true });
   aspect.mockRestore();
 });
+
+it('uses the moving cab instead of the hidden map to select signals', () => {
+  const s = createWorld();
+  const root = new Container();
+  const drawing: SignalDrawing = new Map();
+  const map = {
+    view: { scale: 16, tx: -1000000, ty: 0 },
+    viewport: { clientWidth: 1000, clientHeight: 800 },
+  };
+  const paint = (cabOrigin?: { x: number; y: number }) =>
+    drawSignals(s, root, null, drawing, 0, { ...map, cabOrigin });
+  paint();
+  for (const kind of ['semaphore', 'ground', 'distant']) {
+    const signal = s.network.signals.find((item) => item.kind === kind)!;
+    const { graphic } = drawing.get(signal.id)!;
+    const { x, y } = signalPose(s.network, signal).ground;
+    expect(graphic.visible).toBe(false);
+    paint({ x: x - 200, y });
+    expect(graphic.visible).toBe(true);
+    paint({ x: x + 1200, y });
+    expect(graphic.visible).toBe(false);
+    paint({ x, y });
+    expect(graphic.visible).toBe(true);
+    paint();
+    expect(graphic.visible).toBe(false);
+  }
+  root.destroy({ children: true, context: true });
+});

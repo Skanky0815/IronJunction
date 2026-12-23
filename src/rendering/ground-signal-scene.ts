@@ -1,4 +1,4 @@
-import { visibleNear } from './camera-transform';
+import { signalVisible } from './signal-visibility';
 import type { DistantDrawing } from './distant-signal-scene';
 import type { SemaphoreDrawing } from './semaphore-scene';
 import { Container } from './scene';
@@ -14,7 +14,7 @@ import {
 } from './ground-signal-motion';
 import type { GroundSignalMotion } from './ground-signal-motion';
 import type { MaterialPalette } from './coal-materials';
-import type { CameraView } from './world-view-types';
+import type { SignalView } from './signal-visibility';
 type Ground = {
   drawable: ReturnType<typeof createGroundSignal>;
   motion: GroundSignalMotion;
@@ -29,11 +29,9 @@ export type SignalGraphic = {
   distant?: DistantDrawing;
 };
 export type SignalDrawing = Map<string, SignalGraphic>;
-export type SignalOptions = {
+export type SignalOptions = SignalView & {
   materials?: MaterialPalette;
   reducedMotion?: boolean;
-  view?: CameraView;
-  viewport?: { clientWidth: number; clientHeight: number };
 };
 export function drawGroundSignal(
   s: GameState,
@@ -75,7 +73,7 @@ function paintGround(
   const ground = cached.ground!;
   cached.graphic.position.set(p.x, p.y);
   cached.graphic.zIndex = p.y;
-  const visible = onScreen(p, options),
+  const visible = signalVisible(p, 3.5, options),
     changed = cached.graphic.visible !== visible;
   cached.graphic.visible = visible;
   advanceGroundSignal(
@@ -116,13 +114,6 @@ function groundEntry(
     container.addChild(cached.graphic);
   }
   return cached;
-}
-function onScreen(
-  p: { x: number; y: number },
-  { view, viewport }: SignalOptions,
-) {
-  if (!view || !viewport) return true;
-  return visibleNear(view, viewport, p, 3.5);
 }
 export function publishGroundSignals(
   element: HTMLElement,

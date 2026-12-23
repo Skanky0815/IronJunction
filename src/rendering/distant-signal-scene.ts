@@ -1,5 +1,5 @@
 import { mastDesignation } from './signal-plates';
-import { visibleNear } from './camera-transform';
+import { signalVisible } from './signal-visibility';
 import { Container } from './scene';
 import type { GameState, Signal } from '../shared/types';
 import type {
@@ -50,7 +50,7 @@ function paintDistant(
   paused: boolean,
   options: SignalOptions,
 ) {
-  const visible = onScreen(p, options);
+  const visible = signalVisible(p, 4, options);
   const changed = cached.graphic.visible !== visible;
   cached.graphic.visible = visible;
   cached.graphic.position.set(p.x, p.y);
@@ -92,13 +92,6 @@ function distantEntry(
     container.addChild(cached.graphic);
   }
   return cached;
-}
-function onScreen(
-  p: { x: number; y: number },
-  { view, viewport }: SignalOptions,
-) {
-  if (!view || !viewport) return true;
-  return visibleNear(view, viewport, p, 4);
 }
 export function publishDistantSignals(
   element: HTMLElement,

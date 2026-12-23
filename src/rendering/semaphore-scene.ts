@@ -1,5 +1,5 @@
 import { mastDesignation } from './signal-plates';
-import { visibleNear } from './camera-transform';
+import { signalVisible } from './signal-visibility';
 import { semaphoreAspect } from './semaphore-model';
 import { Container } from './scene';
 import type { GameState, Signal } from '../shared/types';
@@ -65,7 +65,7 @@ function paintSemaphore(
   const rotation = options.view?.rotation ?? 0;
   cached.graphic.position.set(p.x, p.y);
   cached.graphic.zIndex = p.x * Math.sin(rotation) + p.y * Math.cos(rotation);
-  const visible = onScreen(p, options),
+  const visible = signalVisible(p, 7, options),
     changed = cached.graphic.visible !== visible;
   cached.graphic.visible = visible;
   const main = cached.semaphore!;
@@ -108,13 +108,6 @@ function semaphoreEntry(
     container.addChild(cached.graphic);
   }
   return cached;
-}
-function onScreen(
-  p: { x: number; y: number },
-  { view, viewport }: SignalOptions,
-) {
-  if (!view || !viewport) return true;
-  return visibleNear(view, viewport, p, 7);
 }
 export function publishMainSignals(
   element: HTMLElement,
