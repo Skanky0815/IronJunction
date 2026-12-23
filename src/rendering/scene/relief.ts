@@ -1,4 +1,5 @@
-import { Box3, BufferAttribute, Matrix3 } from 'three';
+import { batchSize, sections, visibleGroups } from '../terrain/relief-sections';
+import { Box3, BufferAttribute, Matrix3, type BufferGeometry } from 'three';
 import type { Mesh } from './mesh';
 import type { Frame } from './raw';
 
@@ -30,21 +31,25 @@ export function reliefVisibility(
   frame: Frame,
   local: Matrix3,
   view: Float32Array,
+  geometry: BufferGeometry,
 ) {
   if (!node.relief) return null;
-  const data = node.geometry.getBuffer('aPosition').data;
-  const bounds = new Box3().setFromBufferAttribute(
-    new BufferAttribute(data, 3),
-  );
   const transform = new Matrix3();
-  return () =>
+  const visible = (box: Box3) =>
     frame.frustum
-      ? frame.frustum.intersectsBox(bounds)
-      : intersectsRelief(
-          bounds,
-          transform
-            .multiplyMatrices(frame.projection, frame.stage)
-            .multiply(local),
-          view,
-        );
+      ? frame.frustum.intersectsBox(box)
+      : intersectsRelief(box, transform, view);
+  const grouped = geometry.index!.count >= 8 * batchSize;
+  const parts = grouped ? sections(geometry, 'aPosition') : [];
+  const bounds = grouped
+    ? null
+    : new Box3().setFromBufferAttribute(
+        new BufferAttribute(node.geometry.getBuffer('aPosition').data, 3),
+      );
+  const update = () => {
+    if (!frame.frustum)
+      transform.multiplyMatrices(frame.projection, frame.stage).multiply(local);
+    return bounds ? visible(bounds) : visibleGroups(geometry, parts, visible);
+  };
+  return { grouped, update };
 }

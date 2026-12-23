@@ -1,6 +1,6 @@
 import { river } from '../../src/levels/falkenried/landscape';
 import { fitShadow } from '../../src/rendering/three/shadow-fit';
-import { Object3D } from 'three';
+import { Frustum, Matrix4, Object3D } from 'three';
 import { describe, expect, it } from 'vitest';
 import { NotEqualStencilFunc, ReplaceStencilOp, Vector3 } from 'three';
 import {
@@ -98,4 +98,32 @@ it('selects receivers within the sun projection and keeps distant meshes availab
   receivers.cover(sun, fit(500), 'far');
   expect(receivers.selected).toHaveLength(4);
   receivers.dispose();
+});
+
+it('crops shadow and lamp receivers again when the camera moves within a cached sun projection', () => {
+  const receivers = createReceivers();
+  const columns = 65,
+    rows = 97;
+  const position = new Float32Array(columns * rows * 3);
+  for (let i = 0; i < columns * rows; i++)
+    position.set([i % columns, Math.floor(i / columns), 0], 3 * i);
+  receivers.pending.push({ columns, rows, position, curved: true });
+  receivers.adopt();
+  const [mesh, plane] = receivers.meshes;
+  const crop = (y: number) =>
+    receivers.crop(
+      new Frustum().setFromProjectionMatrix(
+        new Matrix4().makeTranslation(0, -y, 0),
+      ),
+    );
+  crop(200);
+  expect(mesh.visible).toBe(false);
+  expect(plane.visible).toBe(true);
+  crop(0);
+  expect(mesh.visible).toBe(true);
+  expect(mesh.geometry.groups).toMatchObject([{ start: 0, count: 4096 * 3 }]);
+  crop(96);
+  expect(mesh.geometry.groups).toMatchObject([
+    { start: 8192 * 3, count: 4096 * 3 },
+  ]);
 });

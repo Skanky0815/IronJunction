@@ -135,27 +135,48 @@ function material(node: Mesh, values: Record<string, T.IUniform>) {
     blending: node.blendMode === 'add' ? T.AdditiveBlending : T.NormalBlending,
   });
 }
+function prepareMesh(
+  node: Mesh,
+  frame: Frame,
+  geometry: T.InstancedBufferGeometry,
+  values: Record<string, T.IUniform>,
+) {
+  const surface = material(node, values);
+  const local = values.uTransformMatrix.value;
+  const visibility = reliefVisibility(
+    node,
+    frame,
+    local,
+    values.uView?.value,
+    geometry,
+  );
+  const mesh = new T.Mesh(geometry, visibility?.grouped ? [surface] : surface);
+  const vegetation = vegetationView(
+    node.geometry,
+    geometry,
+    frame,
+    local,
+    values.uCard?.value,
+  );
+  mesh.frustumCulled = false;
+  node.once('destroyed', () => surface.dispose());
+  return { mesh, visibility, vegetation };
+}
 function build(
   node: Mesh,
   frame: Frame,
   bound: ReturnType<typeof bindGeometry>,
 ) {
   const { values, sync } = uniforms(node, frame);
-  const mesh = new T.Mesh(bound.result, material(node, values));
-  const local = values.uTransformMatrix.value;
-  const visible = reliefVisibility(node, frame, local, values.uView?.value);
-  const vegetation = vegetationView(
-    node.geometry,
-    bound.result,
+  const { mesh, visibility, vegetation } = prepareMesh(
+    node,
     frame,
-    local,
-    values.uCard?.value,
+    bound.result,
+    values,
   );
-  mesh.frustumCulled = false;
-  node.once('destroyed', () => mesh.material.dispose());
   return () => {
     sync();
-    if (visible && !visible()) return null;
+    if (visibility && !visibility.update()) return null;
     bound.update();
     vegetation?.();
     if (!bound.result.instanceCount) return null;

@@ -1,3 +1,5 @@
+import { underpassHeight } from '../../src/rendering/wire-underpass';
+import { heightAt } from '../../src/simulation/track-height';
 import { edgeLines } from '../../src/rendering/terrain/track-index';
 import type { Network } from '../../src/shared/types';
 import type { WireBundle } from '../../src/rendering/wire-bundles';
@@ -122,11 +124,18 @@ function checkParallelClearance(n: Network, bundle: WireBundle) {
         segmentDistance(c, a, b),
         segmentDistance(d, a, b),
       );
-      if (gap < min)
+      if (gap < min) {
+        const lower = [a, b].map((p) => underpassHeight(n, p));
+        const track = Math.min(
+          heightAt(c.edge.geometry, c.distance),
+          heightAt(d.edge.geometry, d.distance),
+        );
+        if (lower.every((z) => z !== undefined && track - z >= 5)) continue;
         expect(
           gap,
           bundle.members.map((r) => r.id).join(',') + ' / ' + c.edge.id,
         ).toBeGreaterThanOrEqual(min);
+      }
     }
   }
 }

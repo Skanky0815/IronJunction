@@ -1,3 +1,4 @@
+import { followUnderpass } from './wire-underpass';
 import { turnoutPaths } from './wire-turnout-path';
 import { wireBankSites } from './wire-bank-placement';
 import { planRouteCrossings } from './wire-crossings';
@@ -19,7 +20,7 @@ import { mechanicalDriveModel } from './tracks/mechanical-drive-model';
 import { turnoutDriveSide } from './tracks/turnout-anchors';
 import { slipOfSwitch } from './tracks/slip/slip-map-frame';
 import { slipDriveModel } from './tracks/slip/slip-map-equipment';
-import { point, transform } from './modular/assembly';
+import { point, transform, withDefaultView } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
 import { sample } from '../simulation/geometry';
 
@@ -33,6 +34,7 @@ export type WireRun = {
   length: number;
   display?: Vec3[][];
   baySegment: number;
+  underpass?: number;
   ports: Vec3[];
 };
 type Target = Pick<WireRun, 'kind' | 'id' | 'ports'> & { approach: Point };
@@ -46,12 +48,16 @@ type Env = {
 type Bounds = { x: number; y: number; width: number; height: number };
 
 export function wireRuns(network: Network): WireRun[] {
+  return withDefaultView(() => buildRuns(network));
+}
+
+function buildRuns(network: Network): WireRun[] {
   const tracks = trackWireSamples(network),
     sleepers = wireSleeperFootprints(network),
     reaches = trackReaches(network),
     scan = trackScan(tracks, reaches),
     paths = turnoutPaths(network, tracks);
-  return network.interlockings.flatMap((box) => {
+  const runs = network.interlockings.flatMap((box) => {
     const source = interlockingWirePoint(network, box);
     const bounds = interlockingGroundBounds(network, box);
     const lane = laneProfile(
@@ -67,6 +73,13 @@ export function wireRuns(network: Network): WireRun[] {
       { tracks, sleepers, scan, paths },
     );
   });
+  for (const run of runs) {
+    const i = followUnderpass(network, run.id, run.points);
+    if (i === undefined) continue;
+    run.underpass = i;
+    run.length = pathLength(run.points);
+  }
+  return runs;
 }
 
 function boxRoutes(

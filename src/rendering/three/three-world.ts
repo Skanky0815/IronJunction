@@ -12,9 +12,8 @@ import type { ModelMesh } from './model-engine';
 import { createShadowCache, shadowFitKey } from './shadow-cache';
 import { createShadowFitter, shadowMapSize } from './shadow-fit';
 import type { ShadowFit } from './shadow-fit';
-import { inShadowBox, shadowBox } from './three-cull';
+import { shadowCasterFilter, type CasterFilter } from './three-cull';
 import { createLighting } from './three-lights';
-import type { ShadowBox } from './three-cull';
 import { sharedUniforms } from './three-materials';
 import { FACING_FADE, SHADOW_SHADE } from './three-shader';
 import { createModels, liveOf } from './three-models';
@@ -125,7 +124,7 @@ function cast({ frame }: Stage, live: Live, seen: number[]) {
   else frame.casters.push(live.mesh);
 }
 
-function plan(stage: Stage, box: ShadowBox | null) {
+function plan(stage: Stage, casts: CasterFilter | null) {
   const { frame, models } = stage,
     seen = stage.cache.casters();
   frame.pooled = 0;
@@ -142,12 +141,12 @@ function plan(stage: Stage, box: ShadowBox | null) {
   for (let i = 0; i < order.length; i++) {
     const live = lives[i];
     show(stage, order[i], live, list);
-    if (box && live.mesh.castShadow && inShadowBox(box, live.sphere))
+    if (casts && live.mesh.castShadow && casts(live.sphere))
       cast(stage, live, seen);
     live.list = ends.has(order[i]) ? list : null;
     if (live.list) list = nextList(stage);
   }
-  if (box) stage.trees.cast(frame.casters, seen);
+  if (casts) stage.trees.cast(frame.casters, seen);
   models.instancer.finish();
 }
 
@@ -222,7 +221,8 @@ function prepare(stage: Stage) {
     !!stage.camera?.cab,
   );
   frame.texel = shadows ? fit.texel : 0;
-  plan(stage, shadows ? shadowBox(fit) : null);
+  const view = stage.camera?.cab ? undefined : stage.frustum;
+  plan(stage, shadows ? shadowCasterFilter(fit, view) : null);
   castShadows(stage, key + '/' + modelDetailLevel());
   castLamps(stage, fit);
   if (shadows || stage.lighting?.active())
@@ -252,6 +252,7 @@ function drawGround(stage: Stage) {
   const shaded = receivers.shade(frame.shade * groundFacing(stage)),
     lit = !!stage.lighting?.active();
   if (!shaded && !lit) return;
+  receivers.crop(stage.frustum);
   if (stage.ground.length <= receivers.meshes.length)
     stage.ground = [stage.sun, ...receivers.meshes];
   const before = stage.three.info.render.triangles;

@@ -106,13 +106,13 @@ export type SceneLayers = {
   scenery: Container;
   woodland: Container;
   ground: Container;
-  zones: Graphics;
-  trackAreas: Graphics;
+  zones: Container;
+  trackAreas: Container;
   trackEnds: Graphics;
   rails: ModelLayer;
   trackRods: Container;
   trackTongues: Container;
-  wires: Graphics;
+  wires: Container;
   wireHighlights: Graphics;
   dynamic: Container;
   labels: Container;

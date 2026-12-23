@@ -1,3 +1,4 @@
+import { batchSize, sections, visibleGroups } from '../terrain/relief-sections';
 import {
   BufferAttribute,
   BufferGeometry,
@@ -10,7 +11,7 @@ import {
 } from 'three';
 import { shadowBox, inShadowBox } from './three-cull';
 import type { ShadowFit } from './shadow-fit';
-import type { Object3D, TypedArray } from 'three';
+import type { Frustum, Object3D, TypedArray } from 'three';
 import { reliefIndex } from '../terrain/relief-index';
 import type { ShadowReceiver } from './model-engine';
 import { boundingSphere } from './three-geometry';
@@ -103,6 +104,24 @@ export function blockSphere(
   ]);
 }
 
+type ReceiverMesh = Mesh & { crop?: (view: Frustum) => void };
+
+function receiverMesh(geometry: BufferGeometry, material: ShadowMaterial) {
+  const grouped = geometry.index!.count >= 2 * batchSize;
+  const mesh = new Mesh(geometry, grouped ? [material] : material);
+  mesh.position.z = RELIEF_LIFT;
+  if (grouped) {
+    const parts = sections(geometry, 'position', RELIEF_LIFT);
+    const crop = (view: Frustum) => {
+      mesh.visible = visibleGroups(geometry, parts, (box) =>
+        view.intersectsBox(box),
+      );
+    };
+    return Object.assign(freeze(mesh), { crop });
+  }
+  return freeze(mesh);
+}
+
 function reliefMeshes(relief: ShadowReceiver, material: ShadowMaterial) {
   const position = new BufferAttribute(relief.position, 3);
   position.onUpload(release);
@@ -120,9 +139,7 @@ function reliefMeshes(relief: ShadowReceiver, material: ShadowMaterial) {
       relief.columns,
       block,
     );
-    const mesh = new Mesh(geometry, material);
-    mesh.position.z = RELIEF_LIFT;
-    return freeze(mesh);
+    return receiverMesh(geometry, material);
   });
 }
 
@@ -162,16 +179,30 @@ function selectReceivers(
 function receiverPlane() {
   const material = receiverMaterial();
   const plane = new Mesh(new PlaneGeometry(2, 2), material);
-  return { material, plane, meshes: [freeze(plane)] };
+  const meshes: ReceiverMesh[] = [freeze(plane)];
+  return {
+    material,
+    plane,
+    meshes,
+    crop(view: Frustum) {
+      for (const mesh of meshes) mesh.crop?.(view);
+    },
+    dispose() {
+      for (const mesh of meshes) mesh.geometry.dispose();
+      material.dispose();
+    },
+  };
 }
 export function createReceivers() {
-  const { material, plane, meshes } = receiverPlane();
+  const { material, plane, meshes, crop, dispose } = receiverPlane();
   const pending: ShadowReceiver[] = [];
   const selected: Object3D[] = [];
   let key = '';
   return {
     selected,
     meshes,
+    crop,
+    dispose,
     pending,
     adopt() {
       if (pending.length) key = '';
@@ -187,10 +218,6 @@ export function createReceivers() {
     shade(strength: number) {
       material.opacity = strength;
       return strength > 0.002;
-    },
-    dispose() {
-      for (const mesh of meshes) mesh.geometry.dispose();
-      material.dispose();
     },
   };
 }

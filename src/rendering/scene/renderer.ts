@@ -197,5 +197,8 @@ function recordLandscape(cost: FrameCost, node: Mesh, g: T.BufferGeometry) {
   if (!node.landscape && !node.relief) return;
   const group = node.geometry.attributes.aSite ? 'trees' : 'ground';
   const n = g instanceof T.InstancedBufferGeometry ? g.instanceCount : 1;
-  cost[group] += (n * Math.min(g.drawRange.count, g.index!.count)) / 3;
+  const count = g.groups.length
+    ? g.groups.reduce((sum, part) => sum + part.count, 0)
+    : Math.min(g.drawRange.count, g.index!.count);
+  cost[group] += (n * count) / 3;
 }

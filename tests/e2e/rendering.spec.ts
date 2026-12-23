@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openTestLevel, pauseGame } from './helpers';
+import { openTestLevel, pauseGame, ready } from './helpers';
 import { level } from '../../src/test-levels/levels/e2e-testgleis';
 
 function frames(page: import('@playwright/test').Page) {
@@ -103,3 +103,23 @@ for (const [name, url] of [
     expect(workers).toEqual(['track-worker', 'track-worker', 'wire-worker']);
     expect(warnings).toEqual([]);
   });
+
+test('Westhafen draws a visible subset of its relief with scenery enabled', async ({
+  page,
+}) => {
+  await page.goto('/spiel.html?station=westhafen');
+  await ready(page);
+  const map = page.getByTestId('world-map');
+  await expect(map).toHaveAttribute('data-build-pending', 'false', {
+    timeout: 60000,
+  });
+  await page.keyboard.press('F3');
+  await expect
+    .poll(async () => {
+      const stats = await map.getAttribute('data-three-stats');
+      return stats ? JSON.parse(stats).cost?.ground : undefined;
+    })
+    .toBeGreaterThan(0);
+  const stats = JSON.parse((await map.getAttribute('data-three-stats'))!);
+  expect(stats.cost.ground).toBeLessThan(400000);
+});

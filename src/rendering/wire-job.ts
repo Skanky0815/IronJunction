@@ -1,3 +1,4 @@
+import { underpassHeight } from './wire-underpass';
 import { withDetail } from './modular/shape-detail';
 import { roadDucts, wireRoadCover } from './wire-road-ducts';
 import { packModel } from './gpu/packed-model';
@@ -13,7 +14,6 @@ import { wireBayStrands } from './wire-route-strands';
 import type { WireBundle } from './wire-bundles';
 import { wireBundles } from './wire-bundles';
 import { wireBundleParts, bundleStrands } from './wire-bundle-parts';
-import { project } from './modular/assembly';
 import type { PlacedPart, Vec3 } from './modular/assembly';
 
 export type WireJob = PackOptions & {
@@ -51,7 +51,7 @@ function infrastructure(ctx: WireJob, runs: WireRun[], bundles: WireBundle[]) {
 
 const BURY = 0.03;
 function wireLift(ctx: WireJob, p: { x: number; y: number }) {
-  const h = bedHeight(ctx.network, p);
+  const h = underpassHeight(ctx.network, p) ?? bedHeight(ctx.network, p);
   return h > BURY ? h - BURY : h;
 }
 
@@ -111,12 +111,11 @@ export function wireJob(ctx: WireJob) {
     runs.flatMap(wireTensionerParts).map((p) => drape(ctx, p)),
     ctx,
   );
-  const strands = projectStrands(ctx, runs);
+  liftStrands(ctx, runs);
   return {
     runs,
     posts,
     weights,
-    strands,
     counts: wireCounts(runs, bundles),
     times: {
       wireRuns: routed - start,
@@ -136,11 +135,10 @@ function wireCounts(runs: WireRun[], bundles: WireBundle[]) {
   };
 }
 
-function projectStrands(ctx: WireJob, runs: WireRun[]) {
-  return runs.flatMap((run) => {
+function liftStrands(ctx: WireJob, runs: WireRun[]) {
+  for (const run of runs) {
     run.display = run.display!.map((line) =>
       densify(line).map((p) => ({ ...p, z: p.z + wireLift(ctx, p) })),
     );
-    return run.display.map((line) => line.map(project));
-  });
+  }
 }

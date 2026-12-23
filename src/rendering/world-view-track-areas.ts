@@ -7,7 +7,7 @@ import { RAIL_LEVEL } from './track-style';
 import { liftedGround } from './camera-transform';
 import { memoByNetwork } from './tracks/track3d/track3d-network-memo';
 import { slagPitSpans } from '../simulation/slag-pit';
-import type { Graphics } from './scene';
+import { addStrokes } from './gpu/map-strokes';
 import type { Network } from '../shared/types';
 import { railAnchor } from './track-projection';
 import { pullOutZones, type PullOutSpan } from '../simulation/pull-out-zones';
@@ -68,24 +68,6 @@ const markings = memoByNetwork((n: Network) => {
   };
 });
 
-function drawSpans(
-  g: Graphics,
-  view: CameraView,
-  paths: ReturnType<typeof spanPoints>[],
-  color: number,
-  width = 8,
-  alpha = 0.5,
-) {
-  if (!paths.length) return;
-  for (const path of paths)
-    path.forEach((point, i) => {
-      const p = liftedGround(view, point);
-      if (!i) g.moveTo(p.x, p.y);
-      else g.lineTo(p.x, p.y);
-    });
-  g.stroke({ color, width, alpha });
-}
-
 export function drawTrackAreas(ctx: WorldContext, view: CameraView) {
   const last = angles.get(ctx);
   if (
@@ -97,13 +79,13 @@ export function drawTrackAreas(ctx: WorldContext, view: CameraView) {
   angles.set(ctx, { ...view });
   const { trackAreas: g, zones, trackEnds } = ctx.layers;
   const m = markings(ctx.network);
-  g.clear();
-  zones.clear();
+  if (!last) {
+    addStrokes(zones, m.zones, TRACK_AREA_COLORS.connection, 8, 0.6);
+    addStrokes(g, m.station, TRACK_AREA_COLORS.station, 4, 0.5);
+    addStrokes(g, m.operation, TRACK_AREA_COLORS.operation, 8, 0.5);
+    addStrokes(g, m.service, TRACK_AREA_COLORS.service, 8, 0.5);
+  }
   trackEnds.clear();
-  drawSpans(zones, view, m.zones, TRACK_AREA_COLORS.connection, 8, 0.6);
-  drawSpans(g, view, m.station, TRACK_AREA_COLORS.station, 4);
-  drawSpans(g, view, m.operation, TRACK_AREA_COLORS.operation);
-  drawSpans(g, view, m.service, TRACK_AREA_COLORS.service);
   for (const end of m.ends) {
     const p = liftedGround(view, end);
     trackEnds.rect(p.x - 2, p.y - 6, 4, 12).fill(0x6a4c39);

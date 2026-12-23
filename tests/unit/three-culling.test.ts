@@ -20,6 +20,7 @@ import {
 } from '../../src/rendering/three/shadow-fit';
 import {
   inShadowBox,
+  shadowCasterFilter,
   shadowBox,
   worldSphere,
 } from '../../src/rendering/three/three-cull';
@@ -241,4 +242,20 @@ describe('reusing the shadow map', () => {
     cache.forget();
     expect(frame(cache, key, [1, 1])).toBe(true);
   });
+});
+
+it('keeps shadows entering the camera from outside and skips rays going past it', () => {
+  const view = new Frustum().setFromProjectionMatrix(new Matrix4());
+  const fit = fitShadow([{ x: 0, y: 0, z: 0 }], [1, 0, 1]);
+  const casts = shadowCasterFilter(fit, view);
+  const ball = (x: number, y: number, z: number, radius = 0.1) => ({
+    center: { x, y, z },
+    radius,
+  });
+  expect(casts(ball(3, 0, 3))).toBe(true);
+  expect(casts(ball(3, 1.5, 3, 0.6))).toBe(true);
+  expect(casts(ball(3, 2, 3))).toBe(false);
+  expect(casts(ball(-3, 0, -3))).toBe(false);
+  expect(casts(ball(3, 0, -1))).toBe(false);
+  expect(shadowCasterFilter(fit)(ball(-3, 0, -3))).toBe(true);
 });

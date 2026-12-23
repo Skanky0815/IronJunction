@@ -1,4 +1,4 @@
-import type { Matrix4, Sphere } from 'three';
+import type { Frustum, Matrix4, Sphere } from 'three';
 import { lightAxes } from './shadow-fit';
 import type { ShadowFit, Vec3 } from './shadow-fit';
 
@@ -35,4 +35,33 @@ export function sameMatrix(a: Matrix4, b: Matrix4) {
     q = b.elements;
   for (let i = 0; i < 16; i++) if (Math.abs(p[i] - q[i]) > 1e-9) return false;
   return true;
+}
+
+export type CasterFilter = (ball: Ball) => boolean;
+
+export function shadowCasterFilter(
+  fit: ShadowFit,
+  view?: Frustum,
+): CasterFilter {
+  const box = shadowBox(fit);
+  if (!view) return (ball: Ball) => inShadowBox(box, ball);
+  const step = fit.half / 16;
+  const planes = view.planes.map(({ normal, constant }) => ({
+    normal,
+    offset: Math.ceil(constant / step) * step + 6 * fit.texel,
+    speed: -dot(normal, fit.direction),
+  }));
+  return (ball: Ball) => {
+    if (!inShadowBox(box, ball)) return false;
+    let enter = 0,
+      exit = Infinity;
+    for (const { normal, offset, speed } of planes) {
+      const distance = dot(normal, ball.center) + offset + ball.radius;
+      if (speed > 0) enter = Math.max(enter, -distance / speed);
+      else if (speed < 0) exit = Math.min(exit, -distance / speed);
+      else if (distance < 0) return false;
+      if (enter > exit) return false;
+    }
+    return true;
+  };
 }

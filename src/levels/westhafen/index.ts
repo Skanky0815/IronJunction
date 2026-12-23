@@ -206,6 +206,7 @@ export const westhafen: LevelData = {
     ],
     terrain,
     markings,
+    wireUnderpasses: { W61: { edge: 'p5m', side: -1 } },
     diamonds,
     interlockingBuildings: {
       Wo: { variant: 'bridge', angle: -Math.PI / 2 },

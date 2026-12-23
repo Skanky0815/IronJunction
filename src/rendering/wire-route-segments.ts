@@ -43,7 +43,7 @@ export function wireRouteSpans(
     const a = run.points[i];
     if (Math.hypot(b.x - a.x, b.y - a.y) < 0.01) return [];
     const end = i === 0 || i === run.points.length - 2;
-    return segmentSpans(a, b, tracks, covered, end);
+    return segmentSpans(a, b, i === run.underpass ? [] : tracks, covered, end);
   });
 }
 
