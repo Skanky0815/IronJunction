@@ -31,6 +31,7 @@ import t11Params from './params/t11.params.json' with { type: 'json' };
 import t161Params from './params/t161.params.json' with { type: 'json' };
 import g3Params from './params/g3.params.json' with { type: 'json' };
 import g81Params from './params/g81.params.json' with { type: 'json' };
+import g12Params from './params/g12.params.json' with { type: 'json' };
 import g10lParams from './params/g10l.params.json' with { type: 'json' };
 import p8Params from './params/p8.params.json' with { type: 'json' };
 import s9Params from './params/s9.params.json' with { type: 'json' };
@@ -86,6 +87,7 @@ export const PARAM_FILES: Record<string, ParamFile> = {
   t161: file('t161', t161Params),
   g3: file('g3', g3Params),
   g81: file('g81', g81Params),
+  g12: file('g12', g12Params),
   g10l: file('g10l', g10lParams),
   p8: file('p8', p8Params),
   s9: file('s9', s9Params),
