@@ -1,6 +1,6 @@
 import { ptlEntries } from '../shared/ptl-geometry';
 import { isT18 } from '../shared/t18-geometry';
-import { isG12 } from '../shared/g12-family';
+import { hasG12Chassis } from '../shared/g12-family';
 import { VIC } from '../shared/vic-geometry';
 import { vicAnchors } from './vic-anchors';
 import { ITV } from '../shared/itv-geometry';
@@ -75,7 +75,7 @@ function itvLamps(
   }
 }
 const usesG81Lamps = (v: Vehicle) =>
-  isG81Vehicle(v) || v.model === 'Preußische G 10' || isG12(v.model);
+  isG81Vehicle(v) || v.model === 'Preußische G 10' || hasG12Chassis(v.model);
 function modularLamps(
   sink: LampSink,
   v: Vehicle,

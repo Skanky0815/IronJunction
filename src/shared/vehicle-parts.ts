@@ -1,6 +1,6 @@
 import { isP8 } from './p8-geometry';
-import { isG12 } from './g12-family';
-import { g12 } from './g12-geometry';
+import { hasG12Chassis } from './g12-family';
+import { g12, engineExtension } from './g12-geometry';
 import { S36 } from './s36-geometry';
 import { S1 } from './s1-geometry';
 import {
@@ -48,8 +48,9 @@ export function vehicleParts(model: string, length: number): VehiclePart[] {
   return articulatedParts(model, length);
 }
 function articulatedParts(model: string, length: number): VehiclePart[] {
-  const tender = isG12(model)
-    ? length - (g12.length / 2 - g12.joint)
+  const tender = hasG12Chassis(model)
+    ? length -
+      (g12.length / 2 - g12.joint + engineExtension(length - g12.length))
     : length * tenderFraction(model);
   if (!tender) return [{ id: 'body', center: 0, length }];
   const engine = length - tender;

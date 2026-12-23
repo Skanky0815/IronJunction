@@ -2,7 +2,7 @@ import { p8Keys } from '../shared/p8-geometry';
 import { ptlKeys } from '../shared/ptl-geometry';
 import { locomotiveFamily } from '../shared/locomotive-families';
 import { t18Keys } from '../shared/t18-geometry';
-import { g12Keys } from '../shared/g12-family';
+import { earlyKeys, g12Keys } from '../shared/g12-family';
 import { isBayCoach } from '../shared/bay-express';
 import { workVariant } from '../shared/work-wagon-variants';
 import { addShortVariants } from './asset-lab-short-setup';
@@ -160,7 +160,7 @@ function locoObject(key: string): Pick<Definition, 'object'> {
   if (key === 't161') return { object: { type: 't161', variant: 'model' } };
   if (key === 'g3') return { object: { type: 'g3', variant: 'model' } };
   if (key === 'g10') return { object: { type: 'g10l', variant: 'model' } };
-  if (g12Keys.includes(key))
+  if (g12Keys.includes(key) || earlyKeys.some((k) => k === key))
     return { object: { type: 'g12', variant: 'model' } };
   if (key === 'g8') return { object: { type: 'g81', variant: 'model' } };
   return {};

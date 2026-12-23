@@ -1,6 +1,6 @@
 import { t9Entries } from './t11-geometry';
 import { p8Entries } from './p8-geometry';
-import { g12Entries } from './g12-family';
+import { earlyEntries, earlyTypes, g12Entries } from './g12-family';
 import { VIC, vicServicePoints } from './vic-geometry';
 import { ITV, itvServicePoints } from './itv-geometry';
 import { r33ServicePoints } from './r33-geometry';
@@ -10,7 +10,11 @@ import { s36ServicePoints, S36 } from './s36-geometry';
 import { t18Entries, t18ServicePoints } from './t18-geometry';
 import { s1ServicePoints, S1 } from './s1-geometry';
 import { g10lServicePoints, G10L } from './g10l-geometry';
-import { g12ServicePoints, g12Length } from './g12-geometry';
+import {
+  earlyServicePoints,
+  g12ServicePoints,
+  g12Length,
+} from './g12-geometry';
 import { t161ServicePoints } from './t161-geometry';
 import { p8ServicePoints, P8_LENGTH } from './p8-geometry';
 import { s9ServicePoints, S9_LENGTH } from './s9-geometry';
@@ -47,6 +51,7 @@ const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische S 9': s9ServicePoints('water'),
   'Preußische S 1': s1ServicePoints('water'),
   'Preußische G 10': g10lServicePoints('water'),
+  ...earlyEntries((k) => earlyServicePoints('water', k)),
   ...g12Entries((r) => g12ServicePoints('water', r)),
   'Preußische G 3': g3ServicePoints('water'),
   'Preußische T 3': t3ServicePoints('water'),
@@ -59,6 +64,7 @@ const MODEL_LENGTHS: Readonly<Record<string, number>> = {
   'Preußische S 9': S9_LENGTH,
   'Preußische S 1': S1.length,
   'Preußische G 10': G10L.length,
+  ...earlyEntries((k) => earlyTypes[k].length),
   ...g12Entries(g12Length),
   'Preußische G 3': G3_LENGTH,
 };

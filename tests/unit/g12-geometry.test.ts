@@ -1,5 +1,7 @@
+import { earlyParts } from '../../src/rendering/g12-drawing';
+import { steamPoints } from '../../src/rendering/steam/steam-points';
 import { vehicleParts } from '../../src/shared/vehicle-parts';
-import { regions } from '../../src/shared/g12-family';
+import { regions, earlyKeys } from '../../src/shared/g12-family';
 import { g12Railways } from '../../src/shared/g12-family';
 import { regionalModel } from '../../src/rendering/g12-liveries';
 import { g12, saxonTenderExtension } from '../../src/shared/g12-geometry';
@@ -8,7 +10,7 @@ import { sandFillingAnchors } from '../../src/shared/vehicle-sand-anchors';
 import { coalFillingAnchors } from '../../src/shared/coal-service-anchors';
 import { locomotivePersonnel } from '../../src/rendering/personnel-engine-mounts';
 import { shunterAnchor } from '../../src/rendering/shunter-anchors';
-import { g12Vehicle } from '../../src/review/g10l-vehicle';
+import { earlyVehicle, g12Vehicle } from '../../src/review/g10l-vehicle';
 import { describe, expect, it } from 'vitest';
 import { assemblyAnchor } from '../../src/rendering/modular/assembly';
 import {
@@ -199,3 +201,77 @@ it.each(regions)(
     }
   },
 );
+
+describe.each(earlyKeys)('%s', (r) => {
+  it.each([1, -1] as const)(
+    'besetzt die frühe Bauart in Richtung %i',
+    (toward) => {
+      const v = earlyVehicle(r);
+      const ids = locomotivePersonnel(v, true, toward).map((p) => p.id);
+      for (const role of ['driver', 'fireman'])
+        expect(ids.some((id) => id.startsWith('personnel:' + role))).toBe(true);
+      expect(shunterAnchor(v, toward)?.z).toBeCloseTo(
+        toward === 1 ? 0.838 : 0.6,
+        3,
+      );
+    },
+  );
+  it.each([0, Math.PI, 0.35])(
+    'richtet Füllpunkte bei %f rad an den Modellöffnungen aus',
+    (angle) => {
+      const { model } = earlyVehicle(r),
+        pose = { x: 0, y: 0, angle },
+        parts = earlyParts(r)(angle);
+      const names = [
+        'water:center',
+        'coal:fill',
+        ...(r === 'g121' ? [] : ['sand:rear']),
+        'sand:front',
+      ];
+      const entries = [
+        ...waterFillingAnchors(model, pose),
+        ...coalFillingAnchors(model, pose),
+        ...sandFillingAnchors(model, pose),
+      ];
+      expect(entries).toHaveLength(names.length);
+      entries.forEach(({ part, position }, i) => {
+        const a = assemblyAnchor(parts, 'g12:' + part, names[i])!;
+        for (const k of ['x', 'y', 'z'] as const)
+          expect(position[k]).toBeCloseTo(a[k], 6);
+      });
+    },
+  );
+  it('führt Rauch und bewegliche Teile an der geteilten Lok mit', () => {
+    const v = earlyVehicle(r),
+      points = steamPoints(v),
+      placed = earlyParts(r);
+    expect(points.chimney.x).toBeCloseTo(8.17);
+    for (const { id, center } of vehicleParts(v.model, v.length)) {
+      if (id === 'body') throw Error('Tender fehlt');
+      const parts = placed(0, id);
+      if (id === 'engine')
+        expect(
+          assemblyAnchor(parts, 'g12:engine', 'smoke:chimney')!.x,
+        ).toBeCloseTo(points.chimney.x + points.shift);
+      const end = id === 'engine' ? 'front' : 'rear';
+      expect(
+        assemblyAnchor(parts, 'g12:' + id, 'buffer:' + end + ':left')!.x +
+          center,
+      ).toBeCloseTo(((id === 'engine' ? 1 : -1) * v.length) / 2, 6);
+      const motion = { rotation: 1.2, sand: 1, water: 1 };
+      const moving = placed(0, id, motion, true).filter(isG12MovingPart);
+      expect(moving.map((p) => p.id).sort()).toEqual(
+        parts
+          .filter(isG12MovingPart)
+          .map((p) => p.id)
+          .sort(),
+      );
+      const full = placed(0, 'model', motion);
+      for (const w of moving)
+        expect(w.position.x + center).toBeCloseTo(
+          full.find((p) => p.id === w.id)!.position.x,
+          6,
+        );
+    }
+  });
+});

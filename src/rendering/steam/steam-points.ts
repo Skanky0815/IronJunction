@@ -1,8 +1,9 @@
+import { earlyEngineAnchors } from '../g12-model';
 import { cityLayouts } from '../t11-layout';
 import { t9Entries } from '../../shared/t11-geometry';
 import { p8Entries } from '../../shared/p8-geometry';
-import { g12Entries } from '../../shared/g12-family';
-import { g12 } from '../../shared/g12-geometry';
+import { earlyEntries, g12Entries } from '../../shared/g12-family';
+import { earlyEngineCenter, g12 } from '../../shared/g12-geometry';
 import { VIC } from '../../shared/vic-geometry';
 import { bogieTrackPose } from '../cc-track-pose';
 import { ITV } from '../../shared/itv-geometry';
@@ -141,6 +142,17 @@ const POINTS: Record<string, SteamPoints> = {
     valve: at(0.2, 0, 3.94),
     radius: 0.675,
   },
+  ...earlyEntries<SteamPoints>((key) => {
+    const a = earlyEngineAnchors(key);
+    return {
+      part: 'engine',
+      shift: -earlyEngineCenter,
+      chimney: a['smoke:chimney'],
+      cylinder: a['steam:cylinder:right'],
+      valve: a['fitting:valve'],
+      radius: g12.radius,
+    };
+  }),
   ...g12Entries<SteamPoints>(() => ({
     part: 'engine',
     shift: -g12.engineCenter,

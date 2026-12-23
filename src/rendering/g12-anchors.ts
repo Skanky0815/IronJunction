@@ -3,9 +3,17 @@ import { point as p, type Vec3 } from './modular/assembly';
 import { wheelAnchors } from './g81-anchors';
 import { g12 as g, sides } from './g12-spec';
 
-export const g12Lamp = (end: number, s: number) =>
-  end > 0 ? p(g.beam - 0.12, s * 1.02, 1.43) : p(-8.625, s * 1.19, 1.53);
-function endPoints(end: number, body: boolean): Record<string, Vec3> {
+export const g12Lamp = (end: number, s: number, early = false) =>
+  end < 0
+    ? p(-8.625, s * 1.19, 1.53)
+    : early
+      ? p(g.beam + 0.22, s * 0.875, 1.53)
+      : p(g.beam - 0.12, s * 1.02, 1.43);
+function endPoints(
+  end: number,
+  body: boolean,
+  early = false,
+): Record<string, Vec3> {
   const name = end > 0 ? 'front' : 'rear',
     tip = (end * g.length) / 2;
   const anchors: Record<string, Vec3> = {
@@ -16,15 +24,15 @@ function endPoints(end: number, body: boolean): Record<string, Vec3> {
     const tag = name + ':' + (s < 0 ? 'left' : 'right');
     anchors['buffer:' + tag] = p(tip, s * 0.875, 1.04);
     if (!body) continue;
-    const lamp = g12Lamp(end, s);
+    const lamp = g12Lamp(end, s, early);
     anchors['lamp:' + tag] = lamp;
     anchors['light:' + tag] = p(lamp.x + end * 0.11, lamp.y, lamp.z);
   }
   return anchors;
 }
-function engine(body: boolean) {
+function engine(body: boolean, early: boolean) {
   const base = {
-    ...endPoints(1, body),
+    ...endPoints(1, body, early),
     ...wheelAnchors(
       'engine',
       g.axles.map((x) => x + g.drive),
@@ -52,10 +60,10 @@ function engine(body: boolean) {
     'hatch:sand:front': p(g.sand[1], -0.35, 4.23),
   };
 }
-function tender(body: boolean) {
+function tender(body: boolean, axles: number[]) {
   const base = {
     ...endPoints(-1, body),
-    ...wheelAnchors('tender', g.tender),
+    ...wheelAnchors('tender', axles),
     'tender:drawbar': p(-2.85, 0, 1.04),
   };
   if (!body) return base;
@@ -71,4 +79,7 @@ function tender(body: boolean) {
 export const g12Anchors = (
   name: 'engine' | 'tender',
   body: boolean,
-): Record<string, Vec3> => (name === 'engine' ? engine(body) : tender(body));
+  axles = g.tender,
+  early = false,
+): Record<string, Vec3> =>
+  name === 'engine' ? engine(body, early) : tender(body, axles);

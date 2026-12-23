@@ -41,8 +41,9 @@ function Supply() {
       <p>
         Wähle je nach Bedarf Sandturm, Wasserkran oder Bekohlung. Bei mehreren
         Halten planst du die Reihenfolge im Rangierauftrag. Bei
-        Schlepptenderloks gehen Wasser und Kohle in den Tender. Die sächsische
-        XIII H fasst 21 m³ Wasser, die übrigen G 12 jeweils 20 m³.
+        Schlepptenderloks gehen Wasser und Kohle in den Tender. Die G 12.1 fasst
+        21,5 m³ Wasser, die G 12 nur 20 m³. Beide sächsischen XIII H fassen 21
+        m³. Die Bauart von 1917 fährt bis 60 km/h, die spätere bis 65 km/h.
       </p>
       <p>
         <b>Besanden</b> dauert 30 Sekunden. Alle Sandtürme eines Bahnhofs teilen

@@ -1,3 +1,4 @@
+import type { EarlyKey } from '../shared/g12-family';
 import { boxFaces } from './p8-hatches';
 import { part, sides } from './g12-spec';
 import { LOCO_PAINT as c } from './loco-paint';
@@ -9,13 +10,14 @@ import { g81Part } from './g81-spec';
 import { p8Component } from './p8-components';
 import { panel } from './g81-tender-lining';
 
-function tenderSide(s: number) {
+function tenderSide(s: number, extension: number) {
   const y = 1.32 * s;
   return [
-    ...panel(-8.41, -3.47, y, 1.33, 2.62),
-    ...[-7.42, -6.14, -4.78].map((x) =>
-      box(x - 0.022, y - 0.018, 1.24, 0.044, 0.036, 1.48, c.green),
-    ),
+    ...panel(-8.41 - extension, -3.47, y, 1.33, 2.62),
+    ...(extension
+      ? [-7.42 - extension, -6.14 - extension, -4.78 - extension, -4.43]
+      : [-7.42, -6.14, -4.78]
+    ).map((x) => box(x - 0.022, y - 0.018, 1.24, 0.044, 0.036, 1.48, c.green)),
     tube(p(-2.65, s * 1.36, 1.7), p(-2.65, s * 1.36, 2.77), 0.022, c.black),
     tube(p(-2.65, s * 1.36, 2.77), p(-3.03, s * 1.32, 2.77), 0.022, c.black),
     tube(p(-3.03, y, 1.68), p(-3.03, y, 2.97), 0.027, c.black),
@@ -154,7 +156,59 @@ export function waterLid(open = 0) {
     'y',
   );
 }
-export function tenderBody(extra = 0) {
+function lowBunker() {
+  const coal = p8Component([g81Part('heap', g81CoalHeap())], ({ x, y, z }) =>
+    p(x - 0.13, y, z),
+  )[0];
+  return part(
+    'coal-bunker',
+    [
+      ...coal.shapes,
+      ...sides.flatMap((s) => [
+        box(-7.42, s * 1.17 - 0.03, 2.73, 4.14, 0.06, 0.22, c.green),
+        box(-7.44, s * 1.17 - 0.05, 2.94, 4.18, 0.1, 0.036, c.greenLight),
+      ]),
+      box(-7.42, -1.15, 2.73, 0.07, 2.3, 0.22, c.green),
+      box(-3.33, -1.15, 2.73, 0.06, 2.3, 0.16, c.green),
+    ],
+    'tender',
+    { coal: p(-5.34, 0, 3.23) },
+  );
+}
+function raisedCoal(rear: number) {
+  return p8Component([g81Part('heap', g81CoalHeap())], ({ x, y, z }) =>
+    p(
+      rear + 0.06 + ((x + 7.22) * (-3.48 - rear)) / 4.02,
+      y * 0.94,
+      3.47 + (z - 2.9) * 0.69,
+    ),
+  )[0].shapes;
+}
+function raisedBunker(extra: number) {
+  const rear = -5.84 - extra / 2;
+  return part(
+    'bunker-extension',
+    [
+      box(rear, -1.12, 2.74, 0.06, 2.24, 0.8, c.green),
+      box(-3.44, -1.12, 2.74, 0.06, 2.24, 0.8, c.green),
+      ...sides.flatMap((s) => [
+        box(rear, s * 1.12 - 0.04, 2.74, -3.38 - rear, 0.08, 0.8, c.green),
+        box(
+          rear,
+          s * 1.12 - 0.055,
+          3.54,
+          -3.38 - rear,
+          0.11,
+          0.04,
+          c.greenLight,
+        ),
+      ]),
+      ...raisedCoal(rear),
+    ],
+    'tender',
+  );
+}
+export function tenderBody(extra = 0, early?: EarlyKey) {
   return [
     part(
       'water-tank',
@@ -165,13 +219,17 @@ export function tenderBody(extra = 0) {
         box(-3.39, -1.3, 1.22, 0.35, 2.6, 0.45, c.green),
         box(-3.04, -1.15, 1.22, 0.42, 2.3, 0.45, c.darkRed),
         box(-3.42, -1.31, 1.67, 0.79, 2.62, 0.045, c.black),
-        ...sides.flatMap(tenderSide),
+        ...sides.flatMap((s) => tenderSide(s, early ? extra : 0)),
       ],
       'tender',
     ),
     tenderRear(),
     ...sides.map(tenderDoor),
     ...sides.map(rearLadder),
-    bunker(),
+    early === 'g121-sachsen'
+      ? raisedBunker(extra)
+      : early
+        ? lowBunker()
+        : bunker(),
   ];
 }

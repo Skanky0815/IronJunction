@@ -1,3 +1,4 @@
+import { engineExtension } from '../shared/g12-geometry';
 import { g12 } from './g12-spec';
 import { g12DisplayOffset } from './g12-model';
 import { S1 } from '../shared/s1-geometry';
@@ -62,9 +63,11 @@ function corners(
 ) {
   const g = extents[model],
     engine = part === 'engine';
+  const extension = model === 'g12' ? engineExtension(extra) : 0;
+  const t = (extra - extension) / 2;
   const [rear, front] = engine
-    ? [g.joint, g.front]
-    : [-g.front - extra / 2, g.tender + extra / 2];
+    ? [g.joint - extension / 2, g.front + extension / 2]
+    : [-g.front - t, g.tender + t];
   const offset = g.offset(part),
     half = g.half[engine ? 0 : 1] + margin;
   return [

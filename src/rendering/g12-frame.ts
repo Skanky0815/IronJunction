@@ -1,6 +1,16 @@
+import { cassel } from '../shared/g12-geometry';
+import { earlyFront, smallCylinder } from './g121-details';
 import { sideBoards } from './loco-running-boards';
-import { g12Lamp } from './g12-anchors';
-import { g12 as g, cabFrameTop, ironBlack, part, sides } from './g12-spec';
+import { lightPair } from './g12-lights';
+import {
+  g12 as g,
+  earlyDeckTop,
+  earlyDrop,
+  cabFrameTop,
+  ironBlack,
+  part,
+  sides,
+} from './g12-spec';
 import { LOCO_PAINT as c } from './loco-paint';
 import { point as p, type Part } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
@@ -12,7 +22,6 @@ import {
   COUPLING_PIVOT_INSET,
   screwCouplingPart,
 } from './screw-coupling-model';
-import { lamp, g81LampPosition } from './g81-details';
 
 function idleAxle(x: number, rotation: number, moving: boolean) {
   const parent = x < 0 ? 'tender' : 'engine';
@@ -35,46 +44,51 @@ function idleAxle(x: number, rotation: number, moving: boolean) {
     );
   return parts;
 }
-export function g12Gear(rotation: number, moving: boolean) {
-  const parts = t161Gear(rotation, g, moving)
+export function g12Gear(rotation: number, moving: boolean, tender = g.tender) {
+  const layout = tender.length === 4 ? cassel : g;
+  const parts = t161Gear(rotation, layout, moving, tender.length === 4)
     .filter((w) => w.id !== 't161:air-tank')
     .map((w) => ({
       ...w,
       anchors: w.id.startsWith('t161:cylinder:') ? undefined : w.anchors,
       id: w.id.replace('t161:', 'g12:'),
       parent: 'g12:engine',
-      origin: p(w.origin.x + g.drive, w.origin.y, w.origin.z),
+      origin: p(w.origin.x + layout.drive, w.origin.y, w.origin.z),
     }));
   return [
     ...parts,
-    ...[g.leading, ...g.tender].flatMap((x) => idleAxle(x, rotation, moving)),
+    ...[layout.leading, ...tender].flatMap((x) =>
+      idleAxle(x, rotation, moving),
+    ),
   ];
 }
-function frameSide(s: number) {
+function frameSide(s: number, early: boolean, extension: number) {
+  const layout = extension ? cassel : g;
+  const drop = early ? earlyDrop : 0;
   const y = s * 0.59 - 0.065;
   return [
-    box(-2.4675, y, 0.99, 11.06, 0.13, 0.21, c.red),
-    box(-2.4675, y, 1.2, 9.81, 0.13, 0.29, c.darkRed),
-    box(-0.8, y, 1.48, 7.36, 0.13, 0.142, c.red),
-    tube(p(-0.78, s * 0.78, 1.76), p(5.96, s * 0.78, 1.76), 0.078, c.black),
-    ...[1.16, 2.92, 4.96].map((x) =>
-      box(x, s * 0.78 - 0.06, 1.53, 0.1, 0.12, 0.46, c.darkRed),
+    box(-2.4675, y, 0.99, 11.06 + extension, 0.13, 0.21, c.red),
+    box(-2.4675, y, 1.2, 9.81 + extension, 0.13, 0.29, c.darkRed),
+    box(-0.8, y, 1.48, 7.36 + extension, 0.13, 0.142 - drop, c.red),
+    ...boardSupports(early, s),
+    box(-1.32, y, 0.51, 7.77 + extension, 0.13, 0.12, c.red),
+    ...layout.axles.flatMap((d) => axleSupports(d + layout.drive, y, s)),
+    box(8.35 + extension, s * 0.79 - 0.04, 0.08, 0.08, 0.08, 0.89, c.red),
+    tube(
+      p(8.39 + extension, s * 0.79, 0.28),
+      p(8.09 + extension, s * 0.6, 1),
+      0.033,
+      c.red,
     ),
-    box(-1.32, y, 0.51, 7.77, 0.13, 0.12, c.red),
-    ...g.axles.flatMap((x) => [
-      box(x + g.drive - 0.18, y, 0.61, 0.36, 0.13, 0.4, c.red),
-      box(x + g.drive - 0.36, y - 0.025, 1.38, 0.72, 0.18, 0.19, c.darkRed),
-      box(x + g.drive - 0.785, s * 0.79 - 0.05, 0.45, 0.07, 0.1, 0.79, c.black),
-      tube(
-        p(x + g.drive - 0.75, s * 0.59, 1.21),
-        p(x + g.drive - 0.75, s * 0.84, 1.21),
-        0.05,
-        c.red,
-      ),
-    ]),
-    box(8.35, s * 0.79 - 0.04, 0.08, 0.08, 0.08, 0.89, c.red),
-    tube(p(8.39, s * 0.79, 0.28), p(8.09, s * 0.6, 1), 0.033, c.red),
-    box(-2.46, s * 1.22 - 0.06, 1.39, 1.67, 0.12, cabFrameTop - 1.39, c.red),
+    box(
+      -2.46,
+      s * 1.22 - 0.06,
+      1.39,
+      1.67,
+      0.12,
+      cabFrameTop - 1.39 - drop,
+      c.red,
+    ),
   ];
 }
 function leadingTruck() {
@@ -235,36 +249,31 @@ function insideCylinder() {
     ...pistonGuard(7.51, 0, 1.686, 0.67, 0.2),
   ]);
 }
-export function chassis() {
+export function chassis(early = false, extension = 0) {
   return [
     leadingTruck(),
-    ...sides.map(reservoir),
-    ...sides.map(cylinderFittings),
+    ...(early ? [] : sides.map(reservoir)),
+    ...sides.map(early ? smallCylinder : cylinderFittings),
     dragBox(),
     part('frame', [
-      ...sides.flatMap(frameSide),
-      box(-2.45, -1.23, cabFrameTop, 1.6, 2.46, 1.679 - cabFrameTop, c.black),
-      ...sideBoards(
-        runningBoard(box(-0.8, -1.4, 1.98, 8.15, 2.8, 0.06, c.red)),
-        0.74,
+      ...sides.flatMap((s) => frameSide(s, early, extension)),
+      box(
+        -2.45,
+        -1.23,
+        early ? cabFrameTop - earlyDrop : cabFrameTop,
+        1.6,
+        2.46,
+        1.679 - cabFrameTop,
+        c.black,
       ),
-      runningBoard(box(7.33, -1.36, 1.18, 1.3, 2.72, 0.05, c.red)),
-      box(7.31, -1.36, 1.22, 0.045, 2.72, 0.78, c.black),
-      box(5.85, -0.59, 1.19, 1.46, 1.18, 1.05, c.black),
-      ...sides.map((s) =>
-        tube(
-          p(8.35, s * 0.722, 1.21),
-          p(7.31, s * 0.722, 2.02),
-          0.044,
-          c.black,
-        ),
-      ),
+      ...walkway(early, extension),
+      ...frontDeck(early, extension),
       tube(p(-2.27, 0, 1.04), p(-2.85, 0, 1.04), 0.073, c.black),
     ]),
     insideCylinder(),
   ];
 }
-export function ends(end: number, lights: boolean) {
+export function ends(end: number, lights: boolean, early = false) {
   const parent = end > 0 ? 'engine' : 'tender',
     x = end * g.beam;
   const coupling = part(
@@ -273,7 +282,11 @@ export function ends(end: number, lights: boolean) {
     parent,
   );
   const result = [
-    part('beam:' + end, endBeam(x, end), parent),
+    part(
+      'beam:' + end,
+      endBeam(x, end, early ? earlyDeckTop - 0.06 - 0.9 : undefined),
+      parent,
+    ),
     {
       ...coupling,
       origin: p(end * (g.length / 2 - COUPLING_PIVOT_INSET)),
@@ -282,40 +295,9 @@ export function ends(end: number, lights: boolean) {
   ];
   if (lights)
     for (const s of sides) {
-      result.push(...lightPair(end, s, parent));
+      result.push(...lightPair(end, s, parent, early));
     }
   return result;
-}
-
-function lightPair(end: number, s: number, parent: string) {
-  const l = lamp(end, s),
-    at = g12Lamp(end, s),
-    from = g81LampPosition(end, s);
-  const bracket = part(
-    'lamp-bracket:' + end + ':' + s,
-    [
-      box(
-        at.x - 0.08,
-        at.y - 0.085,
-        at.z - 0.23,
-        end > 0 ? 0.16 : 0.33,
-        0.17,
-        0.035,
-        c.black,
-      ),
-      box(at.x - 0.054, at.y - 0.052, 1.18, 0.108, 0.104, at.z - 1.38, c.black),
-    ],
-    parent,
-  );
-  return [
-    bracket,
-    {
-      ...l,
-      parent: 'g12:' + parent,
-      id: l.id.replace('g81:', 'g12:'),
-      origin: p(at.x - from.x, at.y - from.y, at.z - from.z),
-    },
-  ];
 }
 
 function leadingSide(s: number) {
@@ -338,5 +320,57 @@ function cylinderEnd(x: number, y: number, d: number) {
       c.motion,
     ),
     box(x + d * 0.47 - 0.02, y - 0.362, 1.03, 0.04, 0.724, 0.62, c.black),
+  ];
+}
+
+function boardSupports(early: boolean, s: number) {
+  const mounts = [1.16, 2.92, 4.96].map((x) =>
+    box(
+      x,
+      s * 0.78 - (early ? 0.26 : 0.06),
+      early ? 1.53 - earlyDrop : 1.53,
+      0.1,
+      early ? 0.52 : 0.12,
+      early ? 0.09 : 0.46,
+      c.darkRed,
+    ),
+  );
+  return early
+    ? mounts
+    : [
+        tube(p(-0.78, s * 0.78, 1.76), p(5.96, s * 0.78, 1.76), 0.078, c.black),
+        ...mounts,
+      ];
+}
+
+function walkway(early: boolean, extension: number) {
+  const z = early ? earlyDeckTop - 0.06 : 1.98;
+  const length = early ? g.beam + 0.93 + extension : 8.15;
+  return sideBoards(
+    runningBoard(box(early ? -0.85 : -0.8, -1.4, z, length, 2.8, 0.06, c.red)),
+    0.74,
+    undefined,
+    early ? 7.31 + extension : undefined,
+  );
+}
+
+function axleSupports(x: number, y: number, s: number) {
+  return [
+    box(x - 0.18, y, 0.61, 0.36, 0.13, 0.4, c.red),
+    box(x - 0.36, y - 0.025, 1.38, 0.72, 0.18, 0.19, c.darkRed),
+    box(x - 0.785, s * 0.79 - 0.05, 0.45, 0.07, 0.1, 0.79, c.black),
+    tube(p(x - 0.75, s * 0.59, 1.21), p(x - 0.75, s * 0.84, 1.21), 0.05, c.red),
+  ];
+}
+
+function frontDeck(early: boolean, d: number) {
+  if (early) return earlyFront(d);
+  return [
+    runningBoard(box(7.33, -1.36, 1.18, 1.3, 2.72, 0.05, c.red)),
+    box(7.31, -1.36, 1.22, 0.045, 2.72, 0.78, c.black),
+    box(5.85, -0.59, 1.19, 1.46, 1.18, 1.05, c.black),
+    ...sides.map((s) =>
+      tube(p(8.35, s * 0.722, 1.21), p(7.31, s * 0.722, 2.02), 0.044, c.black),
+    ),
   ];
 }

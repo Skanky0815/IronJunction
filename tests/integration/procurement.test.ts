@@ -219,6 +219,8 @@ describe('Fahrzeugbeschaffung', () => {
     ['Preußische T 2 (Glaskasten)', 'preussen', 7.004, 'T 2', 2000],
     ['Badische P 8', 'baden', 19.035, 'P 8', 21500],
     ['Württembergische T 18', 'wuerttemberg', 14.8, 'T 18', 12000],
+    ['Preußische G 12.1', 'preussen', 20.34, 'G 12.1', 21500],
+    ['Sächsische XIII H (1917)', 'sachsen', 20.703, 'XIII H', 21000],
     ['Preußische G 12', 'preussen', 18.495, 'G 12', 20000],
     ['Badische G 12', 'baden', 18.475, 'G 12', 20000],
     ['Württembergische G 12', 'wuerttemberg', 18.495, 'G 12', 20000],

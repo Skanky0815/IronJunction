@@ -1,10 +1,18 @@
-import { g12Model, type G12Railway } from '../shared/g12-family';
+import {
+  earlyTypes,
+  type EarlyKey,
+  g12Model,
+  type G12Railway,
+} from '../shared/g12-family';
 import { purchasedVehicle } from '../simulation/procurement';
 import { locomotiveClass } from '../simulation/locomotive-classes';
 
 export const g10lVehicle = () => tenderVehicle('Preußische G 10', 'g10l-5401');
 export const g12Vehicle = (r: G12Railway = 'preussen') =>
   tenderVehicle(g12Model(r), r === 'preussen' ? 'g12-5593' : 'g12-' + r);
+export function earlyVehicle(id: EarlyKey) {
+  return tenderVehicle(earlyTypes[id].model, id);
+}
 function tenderVehicle(model: string, id: string) {
   const c = locomotiveClass(model)!;
   const vehicle = purchasedVehicle({

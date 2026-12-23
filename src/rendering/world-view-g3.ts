@@ -1,4 +1,4 @@
-import { isG12, g12Region } from '../shared/g12-family';
+import { hasG12Chassis, g12Region } from '../shared/g12-family';
 import { g12Extension } from '../shared/g12-geometry';
 import { g12 } from './g12-spec';
 import { createGameG12, gameG12Drawing } from './g12-drawing';
@@ -67,7 +67,7 @@ const modelKey = (v: Vehicle) =>
     ? 's1'
     : v.model === 'Preußische G 10'
       ? 'g10l'
-      : isG12(v.model)
+      : hasG12Chassis(v.model)
         ? 'g12'
         : 'g3';
 const models = {
@@ -91,7 +91,7 @@ function placePart(
     id = `${v.id}/${pose.partId}`;
   const object = pool.take(
     id,
-    `${key}:${v.administration}:${pose.partId}:${angle}:${plateKey(v.number)}`,
+    `${key}:${v.model}:${pose.partId}:${angle}:${plateKey(v.number)}`,
     () => build(v, pose.partId, angle, materials, entries),
   );
   seatLoco(object, pose, v.number);
@@ -113,7 +113,9 @@ function build(
   const id = `${v.id}/${partId}`,
     key = modelKey(v),
     draw =
-      key === 'g12' ? gameG12Drawing(g12Region(v.model)) : models[key].draw,
+      key === 'g12'
+        ? gameG12Drawing(g12Region(v.model), v.model)
+        : models[key].draw,
     object = draw(materials, angle, false, partId, v.number);
   object.addChild(g3Selection(angle, partId, key, g12Extension(v)));
   const motion = entries.get(id)?.motion ?? initialP8Motion(v);

@@ -1,5 +1,9 @@
 import { badenPaint, enginePaint, wuerttembergPaint } from './engine-paint';
-import { g12Inset, saxonTenderExtension } from '../shared/g12-geometry';
+import {
+  engineExtension,
+  g12Inset,
+  saxonTenderExtension,
+} from '../shared/g12-geometry';
 import { regions, g12Numbers } from '../shared/g12-family';
 import { lining as saxonBorder } from './itv-lining';
 import { sides, g12 } from './g12-spec';
@@ -42,21 +46,14 @@ export const liveries = {
   ),
   sachsen: { label: 'Sachsen XIII H 1185', number: g12Numbers.sachsen },
 };
-function saxonTrim(id: string) {
+function saxonTrim(id: string, extra: number) {
   if (id === 'g12:cab-lining')
     return sides.flatMap((s) =>
       saxonBorder(s, -2.445, 1.655, 1.643, 1.22, 1.316),
     );
   if (id === 'g12:water-tank')
     return sides.flatMap((s) =>
-      saxonBorder(
-        s,
-        -8.51 - saxonTenderExtension,
-        5.1 + saxonTenderExtension,
-        1.238,
-        1.45,
-        1.322,
-      ),
+      saxonBorder(s, -8.51 - extra, 5.1 + extra, 1.238, 1.45, 1.322),
     );
   if (!id.startsWith('g12:cylinder-casing:')) return [];
   const s = id.endsWith(':-1') ? -1 : 1;
@@ -67,7 +64,12 @@ function saxonTrim(id: string) {
     }),
   );
 }
-function paintPart(region: Region, id: string, original: Part['shapes']) {
+function paintPart(
+  region: Region,
+  id: string,
+  original: Part['shapes'],
+  extra: number,
+) {
   const rim = id.endsWith(':rim');
   const plain =
     region === 'baden'
@@ -82,11 +84,15 @@ function paintPart(region: Region, id: string, original: Part['shapes']) {
   const shapes = plain.map((shape) =>
     !rim && shape.color === c.motion ? { ...shape, color: saxonSteel } : shape,
   );
-  return shapes.concat(saxonTrim(id));
+  return shapes.concat(saxonTrim(id, extra));
 }
-export function regionalModel(region: Region) {
+export function regionalModel(
+  region: Region,
+  extension = saxonTenderExtension,
+) {
   const inset = g12Inset(region);
-  const extra = region === 'sachsen' ? saxonTenderExtension : 0;
+  const extra = region === 'sachsen' ? extension : 0;
+  const tail = extra - engineExtension(extra);
   const { number } = liveries[region];
   const offset = (v: G3Variant) => g12LayoutOffset(v, inset, extra);
   const shift = (x: number) =>
@@ -100,7 +106,7 @@ export function regionalModel(region: Region) {
     return g12Assembly(angle, variant, motion, moving, inset, extra).map(
       (w) => ({
         ...w,
-        shapes: paintPart(region, w.id, w.shapes),
+        shapes: paintPart(region, w.id, w.shapes, tail),
       }),
     );
   }

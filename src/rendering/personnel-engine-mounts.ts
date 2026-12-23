@@ -1,10 +1,16 @@
+import { earlyEngineCenter } from '../shared/g12-geometry';
 import { t9Entries } from '../shared/t11-geometry';
 import { cityBase, cityKey, cityLayouts } from './t11-layout';
 import { cityAnchors } from './t11-variants';
 import { isP8, p8Entries } from '../shared/p8-geometry';
 import { isPtl } from '../shared/ptl-geometry';
 import { isT18 } from '../shared/t18-geometry';
-import { isG12, g12Entries } from '../shared/g12-family';
+import {
+  earlyKey,
+  isG12,
+  earlyEntries,
+  g12Entries,
+} from '../shared/g12-family';
 import { VIC } from '../shared/vic-geometry';
 import { vicCrew } from './vic-anchors';
 import { ITV } from '../shared/itv-geometry';
@@ -19,7 +25,7 @@ import { s1Crew, s1DisplayOffset } from './s1-model';
 import { g10lAnchors } from './g10l-anchors';
 import { g12Anchors } from './g12-anchors';
 import { g10lDisplayOffset } from './g10l-model';
-import { g12DisplayOffset } from './g12-model';
+import { earlyEngineAnchors, g12DisplayOffset } from './g12-model';
 import { t161CrewAnchors } from './t161-anchors';
 import { p8Anchors } from './p8-anchors';
 import { p8DisplayOffset } from './p8-model';
@@ -70,6 +76,7 @@ export function locomotivePersonnel(
 }
 function componentOffset(model: string) {
   if (model === 'Preußische G 10') return g10lDisplayOffset('engine');
+  if (earlyKey(model)) return -earlyEngineCenter;
   if (isG12(model)) return g12DisplayOffset('engine');
   if (isP8(model)) return p8DisplayOffset('engine');
   if (model === 'Bayerische S 3/6') return s36Offset('engine');
@@ -99,6 +106,7 @@ const TURNED: Record<string, [number, number]> = {
   'Preußische T 11': [0.85, 0.08],
   'Preußische G 8.1': [0.65, 0],
   'Preußische G 10': [0.5, 0.08],
+  ...earlyEntries<[number, number]>(() => [0.5, 0.08]),
   ...g12Entries<[number, number]>(() => [0.5, 0.08]),
   ...p8Entries<[number, number]>([0.5, 0.08]),
   'Bayerische S 3/6': [0.08, 0.07],
@@ -129,6 +137,8 @@ function engineAnchors(model: string) {
   if (model === 'Bayerische D XI') return dxi;
   if (isPtl(model)) return ptl;
   if (model === 'Preußische G 10') return g10lAnchors('engine');
+  const key = earlyKey(model);
+  if (key) return earlyEngineAnchors(key);
   if (isG12(model)) return g12Anchors('engine', true);
   if (isP8(model)) return p8Anchors('engine');
   if (model === 'Bayerische S 3/6') return s36Crew;

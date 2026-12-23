@@ -1,6 +1,11 @@
 import { p8Numbers } from '../shared/p8-geometry';
 import { t18Numbers } from '../shared/t18-geometry';
-import { regions, g12Numbers, g12Short, isG12 } from '../shared/g12-family';
+import {
+  regions,
+  g12Numbers,
+  g12Short,
+  hasG12Chassis,
+} from '../shared/g12-family';
 import { g12Length } from '../shared/g12-geometry';
 import { VIC } from '../shared/vic-geometry';
 import { ITV } from '../shared/itv-geometry';
@@ -15,7 +20,7 @@ import { R33 } from '../shared/r33-geometry';
 import type { LocomotiveRow } from './locomotive-rows';
 import { schnellzugRows } from './locomotive-rows-s';
 import { personenzugRows } from './locomotive-rows-p';
-import { gueterzugRows } from './locomotive-rows-g';
+import { saxon1917, gueterzugRows } from './locomotive-rows-g';
 import { tenderRows } from './locomotive-rows-t';
 import { serviceClasses } from './locomotive-service';
 
@@ -314,6 +319,11 @@ export const locomotiveClasses: LocomotiveClass[] = [
   fromRow(dxi, 'bayern'),
   fromRow(itv, 'sachsen'),
   fromRow(vic, 'baden'),
+  {
+    ...fromRow(saxon1917, 'sachsen'),
+    short: 'XIII H',
+    number: 'XIII H · ' + saxon1917.serial,
+  },
   ...regions.map(regionalG12),
   fromRow(
     {
@@ -384,6 +394,6 @@ export type LocomotiveGroup = 'S' | 'G' | 'P' | 'T';
 
 export function locomotiveGroup(c: LocomotiveClass): LocomotiveGroup {
   if (!c.tender) return 'T';
-  if (isG12(c.model)) return 'G';
+  if (hasG12Chassis(c.model)) return 'G';
   return c.short.charAt(0) as LocomotiveGroup;
 }

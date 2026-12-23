@@ -1062,6 +1062,12 @@ Die [Maßskizze im eisenbahn magazin 8/2023, S. 13](https://s3-eu-west-1.amazona
 
 Die [Gattungsdaten der VI c](https://de.wikipedia.org/wiki/Badische_VI_c) liefern für die frühe Ausführung 76,2 t Dienstmasse, 580 kW, 90 km/h, 10 m³ Wasser und 4 t Kohle. Die Stückzahl bezieht sich auf alle Lieferserien. Anfahrzugkraft (110 kN), Sandvorrat (200 kg), Innenanstrich, Armaturen und Lage der Füllöffnungen sind Modellannahmen.
 
+## G 12.1 und sächsische XIII H von 1917 (#82, #374)
+
+Die [G 12.1](https://de.wikipedia.org/wiki/Preußische_G_12.1) und die 1917 gelieferten 20 sächsischen XIII H bilden eine eigene Familie. Die spätere XIII H ab 1919 gehört zur G 12. Für die frühe Bauart dienen die Seitenaufnahme der 5551 und die Schrägansicht der 58 104 als Formvorlagen. Die Lage der Anbauteile ist aus den Fotos angenähert.
+
+Die Tender fassen im Modell 21,5 m³ (Preußen) und 21 m³ (Sachsen). Die Gesamtmassen mit Tender sind geschätzt. Für Sachsen sind 1.203 kW und 7 t Kohle von der preußischen Ausführung übernommen. Die Anfahrzugkraft von 240 kN ist für beide eine Spielannahme.
+
 ## G 12 und sächsische XIII H ab 1919 (#83, #382)
 
 Als Vorbilder für den Länderbahnzustand um 1920 kommen vier Maschinen infrage. Die preußische G 12.1 und die sächsische XIII H von 1917 gehören zur Vorgängerbauart. Die [Bauartübersicht](https://de.wikipedia.org/wiki/Preu%C3%9Fische_G_12) unterscheidet die spätere XIII H und nennt die badischen Übernahmen aus Preußen gesondert.

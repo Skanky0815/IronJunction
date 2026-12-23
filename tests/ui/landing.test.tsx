@@ -545,6 +545,20 @@ it('wechselt Albrechts Spruch mit der Fahrzeuggruppe', () => {
   expect(fleet.getByText(/Der Begleitwagen hat seinen Platz/)).toBeTruthy();
 });
 
+it('zeigt die G 12.1 und die XIII H von 1917 auf einer eigenen Karte', () => {
+  render(<LandingPage />);
+  const card = within(
+    screen.getByRole('heading', { name: 'G 12.1' }).closest('article')!,
+  );
+  for (const [label, model] of [
+    ['Preußen', 'Preußische G 12.1'],
+    ['Sachsen', 'Sächsische XIII H (1917)'],
+  ]) {
+    fireEvent.click(card.getByRole('radio', { name: label }));
+    expect(card.getByRole('img', { name: model })).toBeTruthy();
+  }
+});
+
 it('zeigt alle vier Länderbahnen auf derselben G-12-Karte', () => {
   render(<LandingPage />);
   const card = within(

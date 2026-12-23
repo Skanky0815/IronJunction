@@ -418,9 +418,24 @@ it('wechselt im Detail zwischen den Angeboten von Blatt 313 und bestellt die gew
   });
 });
 
+it('bietet unter G 12.1 nur die beiden frühen Ausführungen an', () => {
+  open();
+  search('G 12.1');
+  const variants = within(
+    screen.getByRole('list', { name: 'Varianten G 12.1 · Schlepptenderlok' }),
+  );
+  expect(variants.getAllByRole('button', { name: / kaufen$/ })).toHaveLength(2);
+  for (const model of ['Preußische G 12.1', 'Sächsische XIII H (1917)'])
+    expect(
+      variants.getByRole('button', { name: model + ' kaufen' }),
+    ).toBeTruthy();
+});
 it('bietet die G 12 als eine Familie und jede Ausführung unter ihrem Wappen an', () => {
   open();
   search('G 12');
+  fireEvent.click(
+    screen.getByRole('button', { name: /^G 12 · Schlepptenderlok/ }),
+  );
   const variants = screen.getByRole('list', {
     name: 'Varianten G 12 · Schlepptenderlok',
   });

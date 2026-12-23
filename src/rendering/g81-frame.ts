@@ -54,9 +54,9 @@ function engineFrame() {
     ...frontPlatform(),
   ];
 }
-export function endBeam(x: number, end: number) {
+export function endBeam(x: number, end: number, height = 0.28) {
   return [
-    box(x - 0.08, -1.35, 0.9, 0.16, 2.7, 0.28, G81.red),
+    box(x - 0.08, -1.35, 0.9, 0.16, 2.7, height, G81.red),
     ...buffers(x, end),
   ];
 }

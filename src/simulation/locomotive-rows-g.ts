@@ -22,6 +22,19 @@ export const gueterzugRows: LocomotiveRow[] = [
   { key: "g83", short: "G 8.3", serial: "4116", tender: true, axles: "1'D h3", since: 1919, afterPeriod: false, length: 19.9, weight: 131.5, power: 912, maxSpeed: 65, tractiveEffort: null, coal: 6.0, water: 20.0, built: 85, use: "schwere Güterzüge", info: "Drillingsvariante der G 8.2, nur 1919/20 gebaut.", assumed: ["Dienstmasse", "Länge über Puffer", "Vorräte"], source: "https://de.wikipedia.org/wiki/Preußische_G_8.3" },
   { key: "g9", short: "G 9", serial: "4117", tender: true, axles: "D n2", since: 1908, afterPeriod: false, length: 16.758, weight: 92.0, power: 680, maxSpeed: 45, tractiveEffort: null, coal: 5.0, water: 12.0, built: 200, use: "schwere Güterzüge", info: "Verstärkte Nassdampf-D-Kuppler, parallel zur Heißdampf-G 8 gebaut, weil Heißdampf noch umstritten war.", assumed: ["Dienstmasse", "Vorräte"], source: "https://de.wikipedia.org/wiki/Preußische_G_9" },
   { key: "g10", short: "G 10", serial: "5401", tender: true, axles: "E h2", since: 1910, afterPeriod: false, length: 18.912, weight: 122.1, power: 809, maxSpeed: 60, tractiveEffort: 177, coal: 7.0, water: 16.5, built: 2615, use: "schwere Güterzüge auf Nebenbahnen und im Gebirge", info: "Fünffach gekuppelte Heißdampf-Güterzuglok mit niedriger Achslast, Kessel der P 8.", assumed: [], source: "https://de.wikipedia.org/wiki/Preußische_G_10" },
-  { key: "g121", short: "G 12.1", serial: "4118", tender: true, axles: "1'E h3", since: 1915, afterPeriod: false, length: 20.34, weight: 150.3, power: 1203, maxSpeed: 60, tractiveEffort: null, coal: 7.0, water: 21.5, built: 21, use: "schwere Güterzüge im Gebirge", info: "Erste preußische 1'E-Drillingslok, Vorläufer der G 12. Wegen zu hoher Achslast nur in kleiner Zahl beschafft.", assumed: ["Dienstmasse"], source: "https://de.wikipedia.org/wiki/Preußische_G_12.1" },
+  { key: "g121", short: "G 12.1", serial: "5551", tender: true, axles: "1'E h3", since: 1915, afterPeriod: false, length: 20.34, weight: 150.3, power: 1203, maxSpeed: 60, tractiveEffort: null, coal: 7.0, water: 21.5, built: 21, use: "schwere Güterzüge im Gebirge", info: "Erste preußische 1'E-Drillingslok, Vorläufer der G 12. Wegen zu hoher Achslast nur in kleiner Zahl beschafft.", assumed: ["Dienstmasse"], source: "https://de.wikipedia.org/wiki/Preußische_G_12.1" },
   { key: "g12", short: "G 12", serial: "5593", tender: true, axles: "1'E h3", since: 1917, afterPeriod: false, length: 18.495, weight: 141.3, power: 1133, maxSpeed: 65, tractiveEffort: 253, coal: 6.0, water: 20.0, built: 1168, use: "schwere Güterzüge im Gebirge", info: "Fünffach gekuppelte Drillingslok mit Barrenrahmen, als Kriegslok in großer Zahl gebaut. Stärkste preußische Güterzuglok.", assumed: ["Vorräte"], source: "https://de.wikipedia.org/wiki/Preußische_G_12" },
 ];
+
+export const saxon1917: LocomotiveRow = {
+  ...gueterzugRows.find((r) => r.key === 'g121')!,
+  key: 'g121-sachsen',
+  short: 'XIII H (1917)',
+  serial: '1165',
+  length: 20.703,
+  weight: 152.6,
+  water: 21,
+  since: 1917,
+  built: 20,
+  assumed: ['Dienstmasse', 'Leistung', 'Kohlevorrat'],
+};

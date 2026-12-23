@@ -1,3 +1,5 @@
+import { earlyKeys, earlyTypes } from '../../shared/g12-family';
+import { earlyParts } from '../../rendering/g12-drawing';
 import { p8Finish } from '../../rendering/p8-livery';
 import { ptlModels } from '../../shared/ptl-geometry';
 import { g12Model } from '../../shared/g12-family';
@@ -72,6 +74,11 @@ const LOCOS: [string, string, Builder][] = [
   ['t161', 'T 16.1', () => placedT161Parts()],
   ['g3', 'G 3', () => placedG3Parts()],
   ['g8', 'G 8.1', () => placedG81Parts()],
+  ...earlyKeys.map((key): [string, string, Builder] => [
+    key,
+    earlyTypes[key].model,
+    () => earlyParts(key)(),
+  ]),
   ['g12', 'Preußische G 12', () => placedG12Parts()],
   ...regions.map((r): [string, string, Builder] => [
     'g12-' + r,

@@ -1,7 +1,18 @@
-import { g12Region, g12Numbers, isG12 } from '../shared/g12-family';
+import {
+  earlyKey,
+  earlyTypes,
+  g12Region,
+  g12Numbers,
+  isG12,
+} from '../shared/g12-family';
 import { regionalModel } from '../rendering/g12-liveries';
 import { placedG12Parts } from '../rendering/g12-model';
-import { regionalSigns, G12_PLAQUES } from '../rendering/g12-drawing';
+import {
+  earlyParts,
+  earlyPlaques,
+  regionalSigns,
+  G12_PLAQUES,
+} from '../rendering/g12-drawing';
 import { useEffect, useRef, useState } from 'react';
 import { placedG10lParts } from '../rendering/g10l-model';
 import { portraitPlates } from '../rendering/loco-plates';
@@ -9,6 +20,15 @@ import { G10L_NUMBER, G10L_PLAQUES } from '../rendering/g10l-drawing';
 import { mountWagonPortrait } from '../rendering/g10-portrait';
 type Props = { model?: string; number?: string };
 function portrait(model: string, number?: string) {
+  const key = earlyKey(model);
+  if (key)
+    return {
+      parts: earlyParts(key)(),
+      plates: portraitPlates(
+        earlyPlaques(key),
+        number ?? earlyTypes[key].number,
+      ),
+    };
   const region = g12Region(model),
     g12 = isG12(model);
   const local = region ? regionalModel(region) : undefined;

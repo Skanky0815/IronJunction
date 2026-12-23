@@ -1,14 +1,22 @@
+import { cassel, engineExtension } from '../shared/g12-geometry';
 import type { G3Variant } from './g3-model';
-import { g12Numbers, regions } from '../shared/g12-family';
+import {
+  earlyKey,
+  earlyTypes,
+  type EarlyKey,
+  g12Numbers,
+  regions,
+} from '../shared/g12-family';
 import type { Railway } from '../shared/railways';
 import { regionalModel, type Region } from './g12-liveries';
 import { tenderDrawing } from './g10l-drawing';
-import { g12 } from './g12-spec';
+import { g12, earlyDrop } from './g12-spec';
 import {
   placedG12Parts,
   placedG12MovingParts,
   isG12MovingPart,
   g12DisplayOffset,
+  g12LayoutOffset,
 } from './g12-model';
 import type { Plaque } from './loco-plate-lettering';
 export const G12_PLAQUES: Plaque[] = [
@@ -39,7 +47,7 @@ export const createGameG12 = tenderDrawing({
   placed: gameParts(placedG12Parts),
 });
 
-function cabSigns(region: Region, x: number): Plaque[] {
+function cabSigns(region: Region, x: number, early: boolean): Plaque[] {
   const sign = (
     text: string,
     z: number,
@@ -57,7 +65,7 @@ function cabSigns(region: Region, x: number): Plaque[] {
   return [
     sign('K.Sächs.Sts.E.B.', 2.6, 0.0856),
     sign('XIII H', 2.3, 0.141),
-    sign('Hartmann', 1.985, 0.095),
+    early ? sign('', 1.985, 0.128, true) : sign('Hartmann', 1.985, 0.095),
   ];
 }
 
@@ -81,23 +89,74 @@ export const regionalDrawings = {
 const regionalGames = Object.fromEntries(
   regions.map((mark) => [mark, regionalDrawing(mark, true)]),
 );
-export function gameG12Drawing(railway?: Railway) {
+export function earlyParts(key: EarlyKey): typeof placedG12Parts {
+  const extra = earlyTypes[key].length - g12.length;
+  return key === 'g121-sachsen'
+    ? regionalModel('sachsen', extra).placed
+    : (a, v, m, moving) => placedG12Parts(a, v, m, moving, extra);
+}
+export function earlyPlaques(key: EarlyKey): Plaque[] {
+  const extra = earlyTypes[key].length - g12.length,
+    extension = engineExtension(extra);
+  return earlySigns(key, extra, extension).map(([kind, x, y, z, label]) => [
+    kind,
+    x,
+    y,
+    x > g12.joint + extra / 2 - extension ? z - earlyDrop : z,
+    label,
+  ]);
+}
+export function earlyDrawing(key: EarlyKey, game = false) {
+  const { number, length } = earlyTypes[key],
+    extra = length - g12.length,
+    placed = earlyParts(key);
+  const extension = engineExtension(extra);
+  return tenderDrawing({
+    ...spec,
+    number,
+    signs: earlyPlaques(key),
+    joint: g12.joint + extra / 2 - extension,
+    offset: (v) => g12LayoutOffset(v, 0, extra),
+    placed: game ? gameParts(placed) : placed,
+    moving: (a, m, v) => placed(a, v, m, true).filter(isG12MovingPart),
+  });
+}
+export function gameG12Drawing(railway?: Railway, model = '') {
+  const key = earlyKey(model);
+  if (key) return earlyDrawing(key, true);
   return railway ? (regionalGames[railway] ?? createGameG12) : createGameG12;
 }
 
 export function regionalSigns(
   mark: Region,
   shift: (x: number) => number,
+  early = false,
 ): Plaque[] {
   return [
     [
       'front',
-      shift(6.75),
+      shift(6.75) + (early ? cassel.coverShift : 0),
       1.072,
       2.98,
       { text: '', serial: true, height: 0.1495 },
     ],
     ['front', shift(-8.61), 0, 1.942, 'rear'],
-    ...cabSigns(mark, shift(-1.6)),
+    ...cabSigns(mark, shift(-1.6), early),
   ];
+}
+
+function earlySigns(key: EarlyKey, extra: number, extension: number) {
+  const shift = (x: number) =>
+    x + (x > g12.joint ? extra / 2 - extension : -extra / 2);
+  const signs: Plaque[] =
+    key === 'g121-sachsen'
+      ? regionalSigns('sachsen', shift, true)
+      : G12_PLAQUES.map(([type, x, y, z, detail]) => [
+          type,
+          x === 6.75 ? shift(x) + cassel.coverShift : shift(x),
+          y,
+          z,
+          detail,
+        ]);
+  return signs;
 }

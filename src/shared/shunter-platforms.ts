@@ -1,7 +1,7 @@
 import { t9Entries } from './t11-geometry';
 import { cityOffsets } from './t11-geometry';
 import { p8Entries } from './p8-geometry';
-import { g12Entries } from './g12-family';
+import { earlyEntries, g12Entries } from './g12-family';
 import { g12 } from './g12-geometry';
 import { VIC } from './vic-geometry';
 import { ITV } from './itv-geometry';
@@ -148,6 +148,7 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
   ...t9Entries(cabLadder(-2.97 - cityOffsets.t93.cab, 1.5, 0.955)),
 
   'Preußische T 12': cabLadder(-2.97 - cityOffsets.t12.cab, 1.5, 0.955),
+  ...earlyEntries(() => slots(-2.83, 1.41, 0.838, -g12.beam)),
   ...g12Entries(() => slots(-2.83, 1.41, 0.838, -g12.beam)),
   'Preußische G 10': slots(-3.211, 1.49, 0.905, -8.806),
   'Preußische G 8.1': slots(-2.9, 1.49, 0.905, -8.495),

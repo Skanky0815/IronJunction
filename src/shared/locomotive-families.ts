@@ -1,7 +1,7 @@
 import { isT9, t9Keys } from './t11-geometry';
 import { isP8, p8Keys } from './p8-geometry';
 import { isPtl, ptlKeys } from './ptl-geometry';
-import { isG12, g12Keys } from './g12-family';
+import { earlyKeys, earlyKey, isG12, g12Keys } from './g12-family';
 import { isT18, t18Keys } from './t18-geometry';
 const families = [
   {
@@ -16,6 +16,12 @@ const families = [
     keys: ptlKeys,
     matches: isPtl,
     title: 'PtL 2/2 · Tenderlok „Glaskasten“ · T 2',
+  },
+  {
+    id: 'g121',
+    keys: [...earlyKeys],
+    matches: (model: string) => !!earlyKey(model),
+    title: 'G 12.1 · Schlepptenderlok',
   },
   {
     id: 'g12',

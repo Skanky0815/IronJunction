@@ -1,3 +1,5 @@
+import { earlyKeys, earlyTypes } from '../../src/shared/g12-family';
+import { earlyParts } from '../../src/rendering/g12-drawing';
 import {
   placedG12Parts,
   placedG12MovingParts,
@@ -190,6 +192,15 @@ describe('Geometriebudget der Falkenried-Karte', () => {
     const g10 = locomotiveClasses.find((c) => c.key === 'g10')!;
     expect(vertices(placedG10lParts())).toBeLessThanOrEqual(
       vehicleBudget({ vertices: 0, length: g10.length, engine: true }),
+    );
+  });
+  it.each(earlyKeys)('hält %s samt vierachsigem Tender im Lokbudget', (key) => {
+    expect(vertices(earlyParts(key)())).toBeLessThanOrEqual(
+      vehicleBudget({
+        vertices: 0,
+        length: earlyTypes[key].length,
+        engine: true,
+      }),
     );
   });
   it('hält die G 12 einschließlich Tender im Lokbudget je Meter', () => {

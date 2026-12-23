@@ -1,3 +1,4 @@
+import type { Part } from './modular/assembly';
 import { locoShuntingSteps } from './loco-shunting-steps';
 import { g12 as g, part, sides } from './g12-spec';
 import { LOCO_PAINT as c } from './loco-paint';
@@ -107,12 +108,32 @@ function access(s: number) {
     box(-3.04, 1.345 * s - 0.047, 1.105, 0.42, 0.094, 0.069, c.red),
   ];
 }
-export function tenderFrame(extra = 0) {
+function bogies(axles: number[], s: number, extra: number) {
+  const y = s * web;
   return [
-    tenderChassis(extra),
+    box(-8.57 - extra, y - 0.06, 1.04, 5.94 + extra, 0.12, 0.115, c.red),
+    ...[0, 2].flatMap((i) => {
+      const x = axles[i],
+        span = axles[i + 1] - x,
+        mid = x + span / 2;
+      return [
+        box(x - 0.34, y - 0.07, 0.91, span + 0.68, 0.14, 0.12, c.red),
+        box(x - 0.24, y - 0.07, 0.52, span + 0.48, 0.14, 0.18, c.red),
+        box(mid - 0.21, y - 0.095, 0.46, 0.42, 0.19, 0.59, c.darkRed),
+        tube(p(mid, y - 0.13, 0.67), p(mid, y + 0.13, 0.67), 0.137, c.red),
+        ...sides.map((d) =>
+          box(mid + d * 0.36 - 0.06, y - 0.08, 0.38, 0.12, 0.16, 0.58, c.red),
+        ),
+      ];
+    }),
+  ];
+}
+export function tenderFrame(extra = 0, axles = g.tender) {
+  return [
+    tenderChassis(extra, axles),
     ...locoShuntingSteps('Preußische G 12', 'g12', true),
     part('tender-steps', sides.flatMap(access), 'tender'),
-    ...g.tender.map((x, i) =>
+    ...axles.map((x, i) =>
       part(
         'tender-bearing:' + i,
         sides.flatMap((s) => [
@@ -126,7 +147,7 @@ export function tenderFrame(extra = 0) {
   ];
 }
 
-function tenderChassis(extra: number) {
+function tenderChassis(extra: number, axles: number[]) {
   return part(
     'tender-frame',
     [
@@ -135,7 +156,9 @@ function tenderChassis(extra: number) {
         box(x, -0.95, 0.832, 0.146, 1.9, 0.325, c.darkRed),
       ),
       box(-3.13, -0.45, 0.875, 0.513, 0.9, 0.28, c.red),
-      ...sides.flatMap((s) => cheeks(s, extra)),
+      ...sides.flatMap((s): Part['shapes'] =>
+        axles.length === 4 ? bogies(axles, s, extra) : cheeks(s, extra),
+      ),
       ...sides.flatMap((s) => rearClearer(s, extra)),
       tube(p(-2.85, 0, 0.76), p(-2.85, 0, 1.17), 0.085, c.motion),
     ],

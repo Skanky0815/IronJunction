@@ -1,5 +1,10 @@
 import { p8Models } from '../shared/p8-geometry';
-import { g12Railways, g12Model } from '../shared/g12-family';
+import {
+  earlyKeys,
+  earlyTypes,
+  g12Railways,
+  g12Model,
+} from '../shared/g12-family';
 import { locomotiveClasses } from '../simulation/locomotive-classes';
 import { finishedLocomotive } from '../simulation/finished-vehicles';
 import { trainBrakemen } from '../simulation/train-brakemen';
@@ -59,6 +64,7 @@ const COMPONENT_CREW = [
   'Preußische S 1',
   'Preußische G 3',
   'Preußische G 10',
+  ...earlyKeys.map((k) => earlyTypes[k].model),
   ...g12Railways.map(g12Model),
 ];
 const CREWED = new Set(

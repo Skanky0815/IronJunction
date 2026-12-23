@@ -1,3 +1,4 @@
+import { earlyParts } from '../rendering/g12-drawing';
 import { regionalModel } from '../rendering/g12-liveries';
 import { placedG12Parts } from '../rendering/g12-model';
 import { placedS1Parts } from '../rendering/s1-model';
@@ -7,6 +8,7 @@ import { project, transform } from '../rendering/modular/assembly';
 import { g10SideProject } from '../rendering/g10-side-view';
 import { anchorMarker } from './asset-lab-p8-anchors';
 import {
+  labEarly,
   labRegion,
   isLabG12,
   isLabS1,
@@ -25,14 +27,17 @@ export function drawG10lAnchors(
   const layer = new Container();
   layer.position.set(asset.x, asset.y);
   const motion = g10lPreviewMotion(asset, state);
-  const region = labRegion(asset);
-  for (const part of (region
-    ? regionalModel(region).placed
-    : isLabG12(asset)
-      ? placedG12Parts
-      : isLabS1(asset)
-        ? placedS1Parts
-        : placedG10lParts)(angle, variant, motion)) {
+  const region = labRegion(asset),
+    early = labEarly(asset);
+  for (const part of (early
+    ? earlyParts(early)
+    : region
+      ? regionalModel(region).placed
+      : isLabG12(asset)
+        ? placedG12Parts
+        : isLabS1(asset)
+          ? placedS1Parts
+          : placedG10lParts)(angle, variant, motion)) {
     for (const [id, anchor] of Object.entries(part.anchors ?? {})) {
       const p = transform(anchor, part.position, part.angle);
       if (side && p.y < -1e-7) continue;

@@ -1,8 +1,19 @@
+import { cassel } from '../shared/g12-geometry';
+import { earlyDetails } from './g121-details';
+import type { EarlyKey } from '../shared/g12-family';
 import { G81 } from './g81-spec';
 import { CAB_FLOOR } from './cab-interior';
 import { boxFaces } from './p8-hatches';
 import { tenderFallPlate } from './tender-fall-plate';
-import { g12 as g, cabFrameTop, ironBlack, part, sides } from './g12-spec';
+import {
+  g12 as g,
+  lowerBody,
+  earlyDrop,
+  cabFrameTop,
+  ironBlack,
+  part,
+  sides,
+} from './g12-spec';
 import { LOCO_PAINT as c } from './loco-paint';
 import { point as p } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
@@ -42,7 +53,7 @@ function cabShell() {
     parent: 'g12:engine',
   }));
 }
-function cab() {
+function cab(drop: number) {
   return [
     ...cabShell(),
     part(
@@ -51,7 +62,7 @@ function cab() {
         hinge: -2.42,
         tip: -2.87,
         hingeZ: 1.68,
-        tipZ: 1.715,
+        tipZ: 1.715 + drop,
         half: 0.61,
       }),
     ),
@@ -112,19 +123,29 @@ function door() {
     }),
   ]);
 }
-function barrel() {
+function barrel(early?: EarlyKey) {
+  const long = !!early;
+  const seam = long ? 7.04 : 5.76,
+    end = long ? 7.55 + cassel.extension : 7.55;
+  const bands = long ? [1.6, 2.38, 4.76, 6.99] : [1.04, 2.33, 3.57, 4.7, 5.7];
   return part('boiler', [
-    tube(p(0.98, 0, 3), p(5.76, 0, 3), 0.976, c.green),
-    tube(p(5.76, 0, 3), p(7.55, 0, 3), 0.99, c.black),
-    ...[1.04, 2.33, 3.57, 4.7, 5.7].map((x) =>
-      tube(p(x, 0, 3), p(x + 0.051, 0, 3), 0.992, c.black),
-    ),
-    tube(p(2.26, 0, 4.04), p(3.43, 0, 4.04), 0.238, c.green),
-    ...[2.23, 3.4].map((x) =>
-      tube(p(x, 0, 4.04), p(x + 0.057, 0, 4.04), 0.246, c.black),
-    ),
-    tube(p(5.95, 0, 3.95), p(5.95, 0, 4.2), 0.124, c.black),
-    tube(p(5.95, 0, 4.2), p(5.95, 0, 4.27), 0.075, c.motion),
+    tube(p(0.98, 0, 3), p(seam, 0, 3), 0.976, c.green),
+    tube(p(seam, 0, 3), p(end, 0, 3), 0.99, c.black),
+    ...bands.map((x) => tube(p(x, 0, 3), p(x + 0.051, 0, 3), 0.992, c.black)),
+    ...(early
+      ? earlyDome(early)
+      : [
+          tube(p(2.26, 0, 4.04), p(3.43, 0, 4.04), 0.238, c.green),
+          ...[2.23, 3.4].map((x) =>
+            tube(p(x, 0, 4.04), p(x + 0.057, 0, 4.04), 0.246, c.black),
+          ),
+        ]),
+    ...(early
+      ? []
+      : [
+          tube(p(5.95, 0, 3.95), p(5.95, 0, 4.2), 0.124, c.black),
+          tube(p(5.95, 0, 4.2), p(5.95, 0, 4.27), 0.075, c.motion),
+        ]),
   ]);
 }
 function belpaire() {
@@ -145,9 +166,12 @@ function belpaire() {
     ),
   ]);
 }
-function sandPipe(x: number, s: number, d: number) {
-  const gap = g.drive + (x === g.sand[0] ? 0 : 3) + d * 0.75;
-  const bend = p(gap, s * (s < 0 && x === g.sand[0] ? 0.72 : 0.89), 1.98);
+function sandPipe(x: number, s: number, d: number, early: boolean) {
+  const layout = early ? cassel : g;
+  const rear = x === layout.sand[0];
+  const gap =
+    layout.drive + (rear ? 0 : layout.axles[4]) + d * (early ? 0.79 : 0.75);
+  const bend = p(gap, s * (s < 0 && rear ? 0.72 : 0.89), early ? 1.68 : 1.98);
   const shoulder = p(x + d * 0.18, s * 0.91, 3.54),
     waist = p(x + d * 0.32, s * 1.013, 3.04);
   const guide = p(gap + 0.07, s * 0.61, 1.51);
@@ -155,7 +179,7 @@ function sandPipe(x: number, s: number, d: number) {
   return [
     tube(p(x, s * 0.722, 3.88), shoulder, 0.024, c.black),
     tube(shoulder, waist, 0.024, c.black),
-    ...sandDrop(waist, bend, s, x),
+    ...sandDrop(waist, bend, s, rear),
     tube(bend, guide, 0.022, c.darkRed),
     tube(guide, tip, 0.022, c.darkRed),
     tube(tip, p(gap + d * 0.2, s * 0.72, 0.085), 0.025, c.black),
@@ -165,24 +189,24 @@ function sandDrop(
   waist: ReturnType<typeof p>,
   bend: ReturnType<typeof p>,
   s: number,
-  x: number,
+  rear: boolean,
 ) {
-  if (s > 0 || x !== g.sand[0]) return [tube(waist, bend, 0.024, c.black)];
+  if (s > 0 || !rear) return [tube(waist, bend, 0.024, c.black)];
   const knee = p((waist.x + bend.x) / 2, -0.875, 2.48);
   return [tube(waist, knee, 0.024, c.black), tube(knee, bend, 0.024, c.black)];
 }
-function sandBox(x: number) {
+function sandBox(x: number, early: boolean) {
   return part('sand:' + x, [
     box(x - 0.315, -0.44, 3.76, 0.63, 0.88, 0.46, c.green),
     box(x - 0.33, -0.452, 4.12, 0.66, 0.904, 0.046, c.black),
     ...sides.flatMap((s) => [
       tube(p(x, s * 0.42, 3.88), p(x, s * 0.745, 3.88), 0.075, c.black),
-      ...sides.flatMap((d) => sandPipe(x, s, d)),
+      ...sides.flatMap((d) => sandPipe(x, s, d, early)),
     ]),
   ]);
 }
-export function sandLids(open = 0) {
-  return g.sand.map((x) => {
+export function sandLids(open = 0, positions = g.sand) {
+  return positions.map((x) => {
     const hinge = p(x, -0.35, 4.23);
     return turned(
       part(
@@ -200,14 +224,17 @@ export function sandLids(open = 0) {
     );
   });
 }
-function pipes(s: number) {
+function pipes(s: number, long: boolean) {
+  const end = long ? 9.19 : 7.41;
+  const z = long ? 3.04 : 3.38;
   const y = s * 1.012;
   return part('pipes:' + s, [
-    tube(p(-0.78, y, 3.38), p(7.41, y, 3.38), 0.025, c.black),
-    tube(p(7.41, y, 3.38), p(7.41, s * 0.89, 3.38), 0.025, c.black),
-    ...[0.16, 1.33, 2.85, 4.15, 5.56, 6.93].map((x) =>
-      tube(p(x, s * 0.88, 3.38), p(x, y, 3.38), 0.024, c.black),
-    ),
+    tube(p(-0.78, y, z), p(end, y, z), 0.025, c.black),
+    tube(p(end, y, z), p(end, s * 0.89, z), 0.025, c.black),
+    ...(long
+      ? [0.16, 1.33, 2.85, 4.15, 5.56, 6.93, 8.52]
+      : [0.16, 1.33, 2.85, 4.15, 5.56, 6.93]
+    ).map((x) => tube(p(x, s * 0.88, z), p(x, y, z), 0.024, c.black)),
     tube(p(-0.78, s * 0.956, 2.53), p(3.68, s * 0.796, 2.28), 0.032, c.motion),
     tube(p(3.68, s * 0.796, 2.28), p(4.05, s * 0.76, 1.27), 0.032, c.motion),
   ]);
@@ -302,18 +329,43 @@ function pump() {
     tube(p(2.56, 1.18, 3.21), p(2.56, 0.928, 3.21), 0.038, c.black),
   ]);
 }
-export function g12Body() {
+function earlyDome(key: EarlyKey) {
+  if (key === 'g121') return [];
+  const x = 4.34;
   return [
-    ...cab(),
-    belpaire(),
-    barrel(),
-    door(),
-    chimney(),
-    ...g.sand.map(sandBox),
-    ...sides.map(pipes),
-    ...sides.map(pipeDetails),
-    ...sides.map(cylinderCover),
-    firemanTank(),
-    pump(),
+    tube(p(x, 0, 3.82), p(x, 0, 4.05), 0.49, c.green),
+    tube(p(x, 0, 4.04), p(x, 0, 4.33), 0.426, c.green),
+    tube(p(x, 0, 4.33), p(x, 0, 4.365), 0.438, c.black),
+    tube(p(x, 0, 4.365), p(x, 0, 4.394), 0.365, c.green),
   ];
+}
+function roundFirebox() {
+  return part('firebox', [
+    tube(p(-0.82, 0, 3), p(0.98, 0, 3), 0.976, c.green),
+    box(-0.82, -0.82, 1.54, 1.86, 1.64, 1.46, c.green),
+    box(-0.75, -0.63, 1.13, 1.89, 1.26, 0.42, c.black),
+    ...[0.26, 0.42].map((x) =>
+      tube(p(x, 0, 3.95), p(x, 0, 4.32), 0.072, c.motion),
+    ),
+    box(0.18, -0.12, 4.28, 0.34, 0.24, 0.055, c.green),
+    tube(p(-0.4, 0.4, 3.83), p(-0.4, 0.4, 4.28), 0.042, 0xaf8749),
+  ]);
+}
+export function g12Body(early?: EarlyKey) {
+  const body = [
+    ...cab(early ? earlyDrop : 0),
+    early ? roundFirebox() : belpaire(),
+    barrel(early),
+    door(),
+    ...(early
+      ? earlyDetails(early)
+      : [chimney(), firemanTank(), ...sides.map(cylinderCover)]),
+    ...(early === 'g121'
+      ? []
+      : (early ? cassel.sand : g.sand).map((x) => sandBox(x, !!early))),
+    ...sides.map((s) => pipes(s, !!early)),
+    ...(early ? [] : sides.map(pipeDetails)),
+    early ? { ...pump(), origin: p(0, 0, -0.36) } : pump(),
+  ];
+  return early ? body.map(lowerBody) : body;
 }

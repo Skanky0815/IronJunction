@@ -1,4 +1,4 @@
-import { isG12 } from '../shared/g12-family';
+import { earlyKey, hasG12Chassis } from '../shared/g12-family';
 import { g12Extension } from '../shared/g12-geometry';
 import { g12Lamp } from './g12-anchors';
 import { G10L } from '../shared/g10l-geometry';
@@ -27,13 +27,15 @@ export function g81Lamps(
       lampLight(
         sink,
         pose,
-        lampPoint(end, side, pose.center - end * extension, isG12(v.model)),
+        lampPoint(end, side, pose.center - end * extension, v.model),
         spot,
       );
   }
 }
 
-function lampPoint(end: number, side: number, center: number, isG12: boolean) {
-  const lamp = isG12 ? g12Lamp(end, side) : g81LampPosition(end, side);
+function lampPoint(end: number, side: number, center: number, model: string) {
+  const lamp = hasG12Chassis(model)
+    ? g12Lamp(end, side, !!earlyKey(model))
+    : g81LampPosition(end, side);
   return point(lamp.x + end * 0.11 - center, lamp.y, lamp.z);
 }

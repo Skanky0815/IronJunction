@@ -50,6 +50,11 @@ const prussianServices: Record<string, ServiceClass> = {
     categories: ['Msdz', 'Dg', 'Ng', 'Üb', 'Lz'],
     info: 'Heißdampf-Güterzuglok für schwere Züge. Zuverlässig und zugkräftig, später auch im schweren Rangierdienst.',
   },
+  'G 12.1': {
+    categories: ['Msdz', 'Dg'],
+    tractiveEffort: 240,
+    info: 'Fünffach gekuppelte Drillingslok für schwere Güterzüge auf Steigungen. Die Höchstgeschwindigkeit beträgt 60 km/h.',
+  },
   'G 12': {
     categories: ['Msdz', 'Dg'],
     info: 'Drillingslok für schwere Güterzüge. Ihre hohe Zugkraft hilft besonders auf Steigungen.',
@@ -107,6 +112,7 @@ export const serviceClasses: Partial<
     },
   },
   sachsen: {
+    'XIII H (1917)': prussianServices['G 12.1'],
     'XIII H': prussianServices['G 12'],
     'I TV': {
       categories: ['P', 'Ng', 'Üb', 'Lz'],

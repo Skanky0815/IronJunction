@@ -27,6 +27,7 @@ export const part = (
 const steel = T11.gearSteel;
 const standardValveGear = { top: 0.2, bottom: 0.74, returnFraction: 1 };
 type Gear = Pick<typeof T161, 'axles' | 'radius' | 'stroke'> & {
+  rodExtension?: number;
   phaseOffset?: number;
   valveGear?: typeof standardValveGear;
 };
@@ -80,20 +81,25 @@ function wheelsets(gear: Gear, rotation: number, moving: boolean) {
     return parts;
   });
 }
-function cylinders(s: number, gear: Gear) {
+function cylinders(s: number, gear: Gear, guidesOnly: boolean) {
   const pivotX = gear.axles[2] + 1.65;
+  const reach = 1.56 + (gear.rodExtension ?? 0);
   const y = s * T161.cylinder.y;
   return part(
     'cylinder:' + s,
     [
-      tube(p(4.01, y, 0.88), p(5.01, y, 0.88), 0.407, c.green),
-      box(4.01, y - 0.35, 1, 1, 0.7, 0.54, c.green),
-      ...[3.97, 5.01].flatMap((x) => [
-        tube(p(x, y, 0.88), p(x + 0.05, y, 0.88), 0.41, c.black),
-        tube(p(x, y, 1.32), p(x + 0.05, y, 1.32), 0.18, c.black),
-      ]),
-      tube(p(5.06, y, 0.88), p(5.25, y, 0.88), 0.09, c.black),
-      box(2.45, y - 0.08, 1.04, 1.56, 0.16, 0.07, steel),
+      ...(guidesOnly
+        ? []
+        : [
+            tube(p(4.01, y, 0.88), p(5.01, y, 0.88), 0.407, c.green),
+            box(4.01, y - 0.35, 1, 1, 0.7, 0.54, c.green),
+            ...[3.97, 5.01].flatMap((x) => [
+              tube(p(x, y, 0.88), p(x + 0.05, y, 0.88), 0.41, c.black),
+              tube(p(x, y, 1.32), p(x + 0.05, y, 1.32), 0.18, c.black),
+            ]),
+            tube(p(5.06, y, 0.88), p(5.25, y, 0.88), 0.09, c.black),
+          ]),
+      box(2.45, y - 0.08, 1.04, reach, 0.16, 0.07, steel),
       box(1.38, y - 0.06, 1.14, 1.15, 0.12, 0.08, c.red),
       ...[1.38, 2.44].map((x) =>
         box(x, y - 0.06, 1.22, 0.09, 0.12, 0.24, c.red),
@@ -114,7 +120,11 @@ function rods(s: number, rotation: number, gear: Gear = T161) {
   const joints = pins(s, rotation, gear),
     d = joints[2],
     y = s * 1.14;
-  const cross = p(d.x + Math.sqrt(3.04 ** 2 - (0.88 - d.z) ** 2), y, 0.88);
+  const cross = p(
+    d.x + Math.sqrt((3.04 + (gear.rodExtension ?? 0)) ** 2 - (0.88 - d.z) ** 2),
+    y,
+    0.88,
+  );
   return [
     cranks(s, joints, gear),
     part(
@@ -126,7 +136,7 @@ function rods(s: number, rotation: number, gear: Gear = T161) {
       [
         ...fluted({ ...d, y }, cross, 0.058, s),
         box(cross.x - 0.15, y - 0.09, 0.76, 0.3, 0.18, 0.28, steel),
-        tube(cross, p(4.15, y, 0.88), 0.045, steel),
+        tube(cross, p(4.15 + (gear.rodExtension ?? 0), y, 0.88), 0.045, steel),
       ],
       { cross },
     ),
@@ -206,7 +216,7 @@ function valve(s: number, rotation: number, x: number, gear: Gear) {
       ...fluted(e, foot, 0.039, s),
       tube(foot, head, 0.044, steel),
       tube(head, upper, 0.037, steel),
-      tube(slide, p(4.13, y, 1.36), 0.033, steel),
+      tube(slide, p(4.13 + (gear.rodExtension ?? 0), y, 1.36), 0.033, steel),
       tube(upper, lower, 0.039, steel),
       tube(lower, union, 0.033, steel),
       tube(union, p(x, s * 1.14, 0.88), 0.044, steel),
@@ -226,7 +236,12 @@ function airTank() {
     ...[-2.28, -1.8].map((x) => box(x, 1.1, 1.32, 0.06, 0.12, 0.14, c.darkRed)),
   ]);
 }
-export function t161Gear(rotation: number, gear: Gear = T161, moving = false) {
+export function t161Gear(
+  rotation: number,
+  gear: Gear = T161,
+  moving = false,
+  guidesOnly = false,
+) {
   return [
     ...(moving ? [] : [airTank()]),
     ...wheelsets(gear, rotation, moving),
@@ -234,7 +249,7 @@ export function t161Gear(rotation: number, gear: Gear = T161, moving = false) {
       moving
         ? rods(s, sideRotation(s, rotation, gear), gear)
         : [
-            cylinders(s, gear),
+            cylinders(s, gear, guidesOnly),
             ...rods(s, sideRotation(s, rotation, gear), gear),
           ],
     ),

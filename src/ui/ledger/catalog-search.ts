@@ -1,4 +1,4 @@
-import { isG12 } from '../../shared/g12-family';
+import { earlyKey, isG12 } from '../../shared/g12-family';
 import { normalize, wagonMatches } from '../catalog/wagon-presentation';
 import type { Railway } from '../../shared/railways';
 import type { Offer } from '../../simulation/procurement';
@@ -13,6 +13,7 @@ export const OFFER_KINDS: [OfferKind, string][] = [
 
 function matches(offer: Offer, query: string) {
   return (
+    (earlyKey(offer.model) && normalize('G 12.1').includes(query)) ||
     (isG12(offer.model) && normalize('G 12').includes(query)) ||
     wagonMatches(offer.model, query) ||
     [offer.label, offer.model].some((t) => normalize(t).includes(query))

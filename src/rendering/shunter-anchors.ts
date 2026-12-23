@@ -1,6 +1,6 @@
 import { p8Entries } from '../shared/p8-geometry';
-import { g12Entries } from '../shared/g12-family';
-import { g12Extension } from '../shared/g12-geometry';
+import { earlyEntries, g12Entries } from '../shared/g12-family';
+import { engineExtension, g12Extension } from '../shared/g12-geometry';
 import { s36Offset } from '../shared/s36-geometry';
 import { s1DisplayOffset } from './s1-model';
 import { g10lDisplayOffset } from './g10l-model';
@@ -27,6 +27,7 @@ const OFFSETS: Record<string, (unit: Unit) => number> = {
   'Preußische S 1': s1DisplayOffset,
   'Preußische G 3': g3DisplayOffset,
   'Preußische G 10': g10lDisplayOffset,
+  ...earlyEntries(() => g12DisplayOffset),
   ...g12Entries(() => g12DisplayOffset),
   'Preußische G 8.1': g81DisplayOffset,
 };
@@ -53,7 +54,8 @@ export function locoSlotFrame(
   const unit: Unit =
     v.model === 'Bayerische S 3/6' && end === 1 ? 'engine' : 'tender';
   const part = vehiclePartPoses(s, v.id).find((p) => p.partId === unit);
-  const extra = g12Extension(v);
+  const total = g12Extension(v),
+    extra = total - engineExtension(total);
   return part
     ? { pose: part, dx: offset(unit) + (extra < 0 ? -extra : end * extra) / 2 }
     : { pose, dx: 0 };

@@ -1,7 +1,12 @@
+import { earlyKeys, earlyTypes, type EarlyKey } from '../shared/g12-family';
 import { regions, liveries, type Region } from '../rendering/g12-liveries';
 import { g12 } from '../shared/g12-geometry';
 import { s1PreviewMotion } from './asset-lab-s1-preview';
-import { createG12, regionalDrawings } from '../rendering/g12-drawing';
+import {
+  earlyDrawing,
+  createG12,
+  regionalDrawings,
+} from '../rendering/g12-drawing';
 import { createS1 } from '../rendering/s1-drawing';
 import { s1Vehicle } from './s1-vehicle';
 import { Container } from '../rendering/scene';
@@ -10,7 +15,7 @@ import { createG10l } from '../rendering/g10l-drawing';
 import type { G3Variant } from '../rendering/g3-model';
 import type { G3Motion } from '../rendering/g3-motion';
 import { G10L } from '../shared/g10l-geometry';
-import { g10lVehicle, g12Vehicle } from './g10l-vehicle';
+import { earlyVehicle, g10lVehicle, g12Vehicle } from './g10l-vehicle';
 import { comparisonTrack } from './asset-lab-g10-drawing';
 import { definition } from './asset-lab-catalogue';
 import type { Definition } from './asset-lab-catalogue';
@@ -24,12 +29,17 @@ function g12Page() {
     typeof location === 'undefined'
       ? null
       : new URLSearchParams(location.search).get('setup');
-  return key === 'g12' ||
+  return key === 'g121-vergleich' ||
+    key === 'g12' ||
     key === 'g12-vergleich' ||
     regions.some((r) => key === 'g12-' + r)
     ? key
     : null;
 }
+export const labEarly = (asset: LabAsset) =>
+  earlyKeys.find(
+    (k) => asset.kind === 'loco:' + k || asset.kind.startsWith(k + '-model:'),
+  );
 export const labRegion = (asset: LabAsset) =>
   regions.find(
     (r) =>
@@ -71,21 +81,28 @@ const families = {
 export function g10lCatalogue(
   type: keyof typeof families = 'g10l',
   region?: Region,
+  early?: EarlyKey,
 ): Record<string, Definition> {
-  const family = families[type];
-  const tender = region === 'sachsen' ? 'sä 3 T 21' : family.tender;
+  const family = families[type],
+    draft = early && earlyTypes[early];
+  const tender =
+    draft?.tender ?? (region === 'sachsen' ? 'sä 3 T 21' : family.tender);
+  const name =
+    draft?.model ?? (region ? 'G 12 · ' + liveries[region].label : family.name);
+  const regular = region ? () => g12Vehicle(region) : family.vehicle;
+  const key = early ?? (region ? 'g12-' + region : type);
   return Object.fromEntries(
     Object.entries(VARIANTS).map(([variant, label]) => [
-      (region ? 'g12-' + region : type) + '-model:' + variant,
+      key + '-model:' + variant,
       {
         label:
-          (region ? 'G 12 · ' + liveries[region].label : family.name) +
+          name +
           ' · Baukasten · ' +
           (variant === 'tender' ? 'Tender ' + tender : label),
         prefix: type.toUpperCase() + '-',
         category: 'vehicle',
         object: { type, variant },
-        vehicle: region ? () => g12Vehicle(region) : family.vehicle,
+        vehicle: early ? () => earlyVehicle(early) : regular,
       },
     ]),
   );
@@ -99,12 +116,14 @@ export const tenderLabKey = () =>
       : g10lSetup()
         ? 'ironjunction.assetLab.g10l.v2'
         : null;
-function comparison(): LabAsset[] {
-  return ['g12', ...regions.map((r) => 'g12-' + r)].flatMap((key, i) =>
+function comparison(early = false): LabAsset[] {
+  return (
+    early ? earlyKeys : ['g12', ...regions.map((r) => 'g12-' + r)]
+  ).flatMap((key, i) =>
     [0, Math.PI, 0].map((angle, j) => ({
       id: 'ABS'[j] + '0' + (i + 1),
       kind: key + '-model:' + (j === 2 ? 'side' : 'model'),
-      x: 20 * i - 30,
+      x: early ? 23 * i - 11.5 : 20 * i - 30,
       y: 12 * j - 11,
       angle,
     })),
@@ -112,6 +131,7 @@ function comparison(): LabAsset[] {
 }
 export function g10lDefaults(): LabAsset[] {
   const prefix = g12Page() ?? (s1Setup() ? 's1' : 'g10l');
+  if (prefix === 'g121-vergleich') return comparison(true);
   if (prefix === 'g12-vergleich') return comparison();
   const asset = (
     id: string,
@@ -151,16 +171,19 @@ export function drawLabG10l(view: LabView, asset: LabAsset, state: LabState) {
   if (restoreNature(view, asset)) return animate(view, asset, state);
   const { variant, side, angle } = labG10lView(asset);
   const object = new Container({ label: `vehicle:${asset.kind}:draft` });
-  const region = labRegion(asset);
+  const region = labRegion(asset),
+    early = labEarly(asset);
   object.addChild(
-    comparisonTrack(angle, side, trackHalfLength(variant)),
-    (region
-      ? regionalDrawings[region]
-      : isLabG12(asset)
-        ? createG12
-        : isLabS1(asset)
-          ? createS1
-          : createG10l)(
+    comparisonTrack(angle, side, trackHalfLength(variant) + (early ? 1.4 : 0)),
+    (early
+      ? earlyDrawing(early)
+      : region
+        ? regionalDrawings[region]
+        : isLabG12(asset)
+          ? createG12
+          : isLabS1(asset)
+            ? createS1
+            : createG10l)(
       { ...view.coalMaterials, ...view.platformMaterials },
       angle,
       side,
@@ -228,6 +251,12 @@ function describeG12() {
   const page = g12Page();
   const region = regions.find((r) => page === 'g12-' + r);
   const title = document.querySelector('.toolbar > span')!;
+  if (page === 'g121-vergleich') {
+    title.textContent = 'G 12.1 · 5551 und XIII H · 1165 (1917)';
+    document.querySelector('footer')!.textContent =
+      'A/B · beide Seiten   S · Seitenansicht   ·   pr 2′2′ T 21,5 und sä 2′2′ T 21';
+    return;
+  }
   if (page === 'g12-vergleich') {
     title.textContent =
       'G 12 · Preußen 5593 · ' +

@@ -1,6 +1,6 @@
 import { isPtl } from '../shared/ptl-geometry';
 import { isT18 } from '../shared/t18-geometry';
-import { isG12 } from '../shared/g12-family';
+import { hasG12Chassis } from '../shared/g12-family';
 import { VIC } from '../shared/vic-geometry';
 import { ITV } from '../shared/itv-geometry';
 import { gwl, bayPost, localKey } from '../shared/bay-local-spec';
@@ -70,7 +70,7 @@ export const VEHICLE_KINDS = [
     'g10l',
     (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische G 10',
   ],
-  ['g12', (v: Kind) => v.kind === 'locomotive' && isG12(v.model)],
+  ['g12', (v: Kind) => v.kind === 'locomotive' && hasG12Chassis(v.model)],
   ['express', isExpressVehicle],
   ['gwl', (v: Kind) => v.kind !== 'locomotive' && v.model === gwl.name],
   ['pwpostl', (v: Kind) => v.kind !== 'locomotive' && v.model === bayPost.name],
