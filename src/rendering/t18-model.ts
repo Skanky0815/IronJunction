@@ -1,3 +1,4 @@
+import { t18Numbers } from '../shared/t18-geometry';
 import type { Plaque } from './loco-plate-lettering';
 import {
   anchors,
@@ -30,7 +31,7 @@ const { black, green } = c,
 const lampRadius = 0.154,
   lampDepth = 0.11;
 const saddleFront = 5.7;
-export const number = 'T 18 · 8404';
+export const number = t18Numbers.preussen;
 function boiler() {
   return [
     part('boiler', [

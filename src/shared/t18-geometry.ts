@@ -1,3 +1,18 @@
+export const t18Keys = ['t18', 't18-wuerttemberg'];
+export const t18Models = {
+  preussen: 'Preußische T 18',
+  wuerttemberg: 'Württembergische T 18',
+};
+export const isT18 = (model: string) =>
+  model === t18Models.preussen || model === t18Models.wuerttemberg;
+export const t18Entries = <T>(value: T) => ({
+  [t18Models.preussen]: value,
+  [t18Models.wuerttemberg]: value,
+});
+export const t18Numbers = {
+  preussen: 'T 18 · 8404',
+  wuerttemberg: 'T 18 · 1123',
+};
 export const T18 = {
   shunter: { x: -4.065, y: 1.7, z: 0.788 },
   length: 14.8,

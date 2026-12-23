@@ -1,3 +1,15 @@
+export const ptlModels = {
+  bayern: 'Bayerische PtL 2/2',
+  preussen: 'Preußische T 2 (Glaskasten)',
+};
+export const ptlKeys = ['ptl', 'ptl-preussen'];
+export const isPtl = (model: string) =>
+  model === ptlModels.bayern || model === ptlModels.preussen;
+export const ptlEntries = <const T>(value: T) => ({
+  [ptlModels.bayern]: value,
+  [ptlModels.preussen]: value,
+});
+export const altonaNumber = 'T 2 · 6081';
 export const PTL = {
   length: 7.004,
   radius: 0.503,

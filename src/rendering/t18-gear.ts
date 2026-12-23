@@ -4,11 +4,12 @@ import { box, tube } from './platform-primitives';
 import { T11 as c, t11Part } from './t11-spec';
 import { t11Wheel } from './t11-wheel';
 import { T11_MOTION } from './t11-kinematics';
-import { coupledMotion, line } from './coupled-motion';
+import { coupledMotion } from './coupled-motion';
 export { line } from './coupled-motion';
 import { wagonCoupling } from './goods-wagon-coupling';
 import { railGuards } from './p8-leading-bogie';
-import { G81 } from './g81-spec';
+import { lining } from './prussian-tank-lining';
+export { lining } from './prussian-tank-lining';
 
 export const sides = [-1, 1];
 export const drive = {
@@ -25,30 +26,6 @@ export const drive = {
 };
 export function part(id: string, shapes: Part['shapes'], origin = p()): Part {
   return { ...t11Part(id, shapes, origin), id: 't18:' + id, parent: 't18' };
-}
-export function lining(
-  x: number,
-  end: number,
-  y: number,
-  z: number,
-  top: number,
-) {
-  const d = 0.109;
-  return line(
-    [
-      [x + d, z],
-      [end - d, z],
-      [end, z + d],
-      [end, top - d],
-      [end - d, top],
-      [x + d, top],
-      [x, top - d],
-      [x, z + d],
-      [x + d, z],
-    ].map(([u, v]) => p(u, y, v)),
-    G81.lining,
-    0.013,
-  );
 }
 function wheel(x: number, phase: number) {
   const driven = drive.axles.includes(x),
@@ -196,7 +173,8 @@ function buffers(s: number, k: number, x: number) {
 function deck(z: number, top: number, color: number) {
   const h = top - z;
   return [
-    box(-6.85, -0.64, z, 13.7, 1.28, h, color),
+    box(-6.85, -0.64, z, 4.41, 1.28, h, color),
+    box(3.94, -0.64, z, 2.91, 1.28, h, color),
     ...sides.flatMap((s) => [
       box(-6.85, s * 1.22 - 0.28, z, 13.7, 0.56, h, color),
       ...[

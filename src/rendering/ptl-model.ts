@@ -39,24 +39,16 @@ const upright = (
   r: number,
   c = black,
 ) => tube(p(x, y, z), p(x, y, z + h), r, c);
-function windowBay(x: number, y: number, w: number) {
-  const at = (u: number, z: number) => p(x + u, y, z);
-  const rim = [
-    [-w, 2.4],
-    [-w + 0.054, 2.345],
-    [w - 0.054, 2.345],
-    [w, 2.4],
-    [w, 3.15],
-    [w - 0.054, 3.205],
-    [-w + 0.054, 3.205],
-    [-w, 3.15],
-  ].map(([u, z]) => at(u, z));
-  return [
-    { ...surface(rim, colors.glass), alpha: 0.135 },
-    ...rim.map((a, i) => tube(a, rim[(i + 1) % rim.length], 0.021, wood)),
+function windowBay(x: number, y: number) {
+  const pane = [
+    p(x - 0.33, y, 2.35),
+    p(x + 0.33, y, 2.35),
+    p(x + 0.33, y, 3.2),
+    p(x - 0.33, y, 3.2),
   ];
+  return { ...surface(pane, colors.glass), alpha: 0.135 };
 }
-function sideWall(s: number) {
+function sideWall(s: number, altona: boolean) {
   const y = s * 1.275;
   return part('side:' + s, [
     box(-1.68, y - 0.045, 1.26, 2.7, 0.09, 1.09, green),
@@ -64,8 +56,10 @@ function sideWall(s: number) {
     ...[-1.68, -0.84, 0, 0.84].map((x) =>
       box(x, y - 0.045, 2.34, 0.18, 0.09, 0.87, green),
     ),
-    ...[-1.17, -0.33, 0.51].flatMap((x) => windowBay(x, y + s * 0.044, 0.336)),
-    box(-0.58, y + s * 0.052 - 0.012, 1.59, 0.5, 0.024, 0.22, black),
+    ...[-1.17, -0.33, 0.51].map((x) => windowBay(x, y + s * 0.044)),
+    ...(altona
+      ? []
+      : [box(-0.58, y + s * 0.052 - 0.012, 1.59, 0.5, 0.024, 0.22, black)]),
     box(-1.69, y - 0.06, 2.185, 2.72, 0.12, 0.064, paint.frameShadow),
     ...[1.34, 2.115].map((z) =>
       box(-1.61, y + s * 0.05 - 0.009, z, 2.56, 0.018, 0.014, trim),
@@ -124,9 +118,20 @@ function roof() {
     upright(0.82, 0, 3.825, 0.105, 0.035, brass),
   ]);
 }
-function frontPump() {
+function frontPump(altona: boolean) {
   const y = 0.63;
   return [
+    ...(altona
+      ? [
+          upright(1.285, 0.65, 1.39, 0.33, 0.088),
+          ...[1.39, 1.46, 1.53, 1.6, 1.69].map((z) =>
+            upright(1.285, 0.65, z, 0.024, 0.105),
+          ),
+          tube(p(1.285, 0.65, 1.49), p(1.54, 0.63, 1.49), 0.042, black),
+          tube(p(1.285, 0.65, 1.71), p(1.285, 0.65, 1.83), 0.024, black),
+          tube(p(1.285, 0.65, 1.83), p(1.54, 0.63, 1.89), 0.024, black),
+        ]
+      : []),
     upright(1.54, y, 1.26, 0.84, 0.078),
     upright(1.54, y, 1.41, 0.28, 0.119),
     upright(1.54, y, 1.83, 0.23, 0.114),
@@ -135,9 +140,9 @@ function frontPump() {
     tube(p(1.54, y, 1.74), p(1.02, 0.78, 1.74), 0.024, black),
   ];
 }
-function boiler() {
+function boiler(altona: boolean) {
   return part('boiler', [
-    ...frontPump(),
+    ...frontPump(altona),
     tube(p(-0.99, 0, 2.065), p(1, 0, 2.065), 0.519, green),
     tube(p(0.98, 0, 2.065), p(1.87, 0, 2.065), 0.535, black),
     box(1, -0.35, 1.26, 0.84, 0.7, 0.53, black),
@@ -214,6 +219,7 @@ export function placedPtl(
   phase = 0,
   view = 'model',
   service: PtlService = closed,
+  altona = false,
 ) {
   const parts: Part[] = [
     { id: 'ptl', origin: p(), shapes: [], anchors: ptlAnchors(phase) },
@@ -222,10 +228,10 @@ export function placedPtl(
   if (view !== 'chassis')
     parts.push(
       interior(),
-      boiler(),
+      boiler(altona),
       bunker(),
       ...serviceParts(service, view !== 'cab'),
-      ...sides.flatMap((s) => [railings(s), sideWall(s), endWall(s)]),
+      ...sides.flatMap((s) => [railings(s), sideWall(s, altona), endWall(s)]),
     );
   if (view !== 'cab' && view !== 'chassis') parts.push(roof());
   return servicePose(

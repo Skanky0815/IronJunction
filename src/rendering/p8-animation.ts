@@ -1,3 +1,4 @@
+import { p8Finish } from './p8-livery';
 import { mergeG81SideFaces } from './g81-animation-faces';
 import type { P8Variant } from './p8-model';
 import { gpuActive } from './gpu/gpu-routing';
@@ -17,6 +18,7 @@ import type { P8Motion } from './p8-motion';
 import { t3WheelPlanes } from './t3-wheel-planes';
 
 type Drawing = {
+  baden: boolean;
   gpu: boolean;
   angle: number;
   side: boolean;
@@ -34,20 +36,17 @@ export function attachP8Animation(
   rest: Container,
   parts: PlacedPart[],
   materials: MaterialPalette,
-  angle: number,
-  side: boolean,
-  variant: P8Variant,
+  view: Pick<Drawing, 'angle' | 'side' | 'variant' | 'baden'>,
 ) {
+  const { side } = view;
   const moving = new ModelLayer(),
     gpu = gpuActive() && !side,
     fixed = gpu ? [] : assemblyFaces(parts.filter((p) => !isP8MovingPart(p)));
   object.addChild(moving);
   moving.visible = false;
   drawings.set(object, {
+    ...view,
     gpu,
-    angle,
-    side,
-    variant,
     materials: { ...materials, locomotivePaint: materials.iron },
     fixed: side ? g10SideFaces(fixed) : fixed,
     planes: gpu || side ? [] : drivePlanes(parts),
@@ -72,8 +71,11 @@ export function updateP8Animation(object: Container, motion: P8Motion) {
   if (rest) return;
   paintPose(d, m);
 }
+function movingPose(d: Drawing, m: P8Motion) {
+  return p8Finish(placedP8MovingParts(d.angle, m, d.variant), d.baden);
+}
 function paintPose(d: Drawing, m: P8Motion) {
-  const faces = assemblyFaces(placedP8MovingParts(d.angle, m, d.variant));
+  const faces = assemblyFaces(movingPose(d, m));
   const ordered = d.side
     ? mergeG81SideFaces(d.fixed, g10SideFaces(faces))
     : orderCoachFaces([...d.fixed, ...faces], d.planes);
@@ -94,7 +96,7 @@ function quantized(m: P8Motion): P8Motion {
 
 function paintGpuPose(d: Drawing, motion: P8Motion) {
   d.moving.visible = true;
-  const parts = placedP8MovingParts(d.angle, motion, d.variant);
+  const parts = movingPose(d, motion);
   if (!poseAssembly(d.moving, parts, d.materials))
     paintAssemblyFaces(d.moving, assemblyFaces(parts), d.materials);
 }

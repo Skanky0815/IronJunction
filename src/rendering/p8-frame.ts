@@ -1,3 +1,4 @@
+import { sideBoards } from './loco-running-boards';
 import { P8_TENDER_GAP } from '../shared/p8-geometry';
 import { p8LeadingBogie } from './p8-leading-bogie';
 import { p8Wheels } from './p8-chassis-components';
@@ -54,16 +55,19 @@ function p8FrameSection1() {
 }
 function engineFrame() {
   return [
-    blackTop(
-      box(
-        P8.cabFront,
-        -1.33,
-        P8.deckZ - 0.04,
-        8.1 - P8.cabFront,
-        2.66,
-        0.11,
-        P8.red,
+    ...sideBoards(
+      blackTop(
+        box(
+          P8.cabFront,
+          -1.33,
+          P8.deckZ - 0.04,
+          8.1 - P8.cabFront,
+          2.66,
+          0.11,
+          P8.red,
+        ),
       ),
+      0.58,
     ),
     box(-2.06, -1.3, 1.35, 1.85, 2.6, 0.055, P8.red),
     blackTop(

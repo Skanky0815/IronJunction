@@ -1,3 +1,12 @@
+export const p8Models = { preussen: 'Preußische P 8', baden: 'Badische P 8' };
+export const p8Numbers = { preussen: 'P 8 · 2424', baden: 'P 8 · 1153' };
+export const p8Keys = ['p8', 'p8-baden'];
+export const isP8 = (model: string) =>
+  model === p8Models.preussen || model === p8Models.baden;
+export const p8Entries = <const T>(value: T) => ({
+  [p8Models.preussen]: value,
+  [p8Models.baden]: value,
+});
 export const P8_TENDER_GAP = 0.2;
 export const P8_TENDER_RISE = 0.2375;
 export const P8_LENGTH = 18.835 + P8_TENDER_GAP;

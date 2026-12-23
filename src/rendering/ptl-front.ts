@@ -1,7 +1,7 @@
 import { BAVARIAN_LOCO_PAINT as colors } from './bavarian-loco-paint';
 import { point as p } from './modular/assembly';
-import { box, surface, tube } from './platform-primitives';
-import { paint, part, sides, black } from './ptl-gear';
+import { box, surface } from './platform-primitives';
+import { paint, part, sides } from './ptl-gear';
 const green = paint.body;
 function frontWindow(y: number, w: number, base: number, top: number) {
   const at = (d: number, z: number) => p(1.02, y + d, z);
@@ -17,7 +17,6 @@ function frontWindow(y: number, w: number, base: number, top: number) {
       .slice(1)
       .map((v, i) => surface([v, arch[i], cap(arch[i].y), cap(v.y)], green)),
     { ...surface(rim, colors.glass), alpha: 0.135 },
-    ...rim.map((v, i) => tube(v, rim[(i + 1) % rim.length], 0.018, black)),
   ];
 }
 export function frontWall() {

@@ -1,3 +1,4 @@
+import { isP8 } from '../shared/p8-geometry';
 import { P8_TENDER_GAP } from '../shared/p8-geometry';
 import type { Point, Vehicle } from '../shared/types';
 import type { P8Variant } from './p8-model';
@@ -5,7 +6,7 @@ import { p8DisplayOffset } from './p8-model';
 import { point, project, transform } from './modular/assembly';
 import { g10Direction } from './g10-vehicle-layout';
 export const isP8Vehicle = (v: Pick<Vehicle, 'kind' | 'model'>) =>
-  v.kind === 'locomotive' && v.model === 'Preußische P 8';
+  v.kind === 'locomotive' && isP8(v.model);
 export function p8VehicleBounds(angle: number, variant: P8Variant = 'model') {
   const ends =
     variant === 'engine'
