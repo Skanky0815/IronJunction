@@ -1,10 +1,11 @@
+import { t18Models } from '../shared/t18-geometry';
 import { VIC } from '../shared/vic-geometry';
 import { placedVic } from '../rendering/vic-model';
 import { vicSigns } from '../rendering/vic-signs';
 import { drive as vicDrive } from '../rendering/vic-gear';
 import { gpuScope } from '../rendering/gpu/gpu-routing';
 
-import { placedT18, number, t18Plates } from '../rendering/t18-model';
+import { t18Variant } from '../rendering/t18-variant';
 import { drive } from '../rendering/t18-gear';
 import { Container } from '../rendering/scene';
 import { coachLayer } from '../rendering/compartment-coach-paint';
@@ -33,8 +34,18 @@ function vicSerial() {
   return value && /^\d{1,5}$/.test(value) ? value : VIC.serial;
 }
 const isVic = (a: LabAsset) => a.kind.startsWith('vic:');
-const engine = (a: LabAsset) => (isVic(a) ? placedVic : placedT18);
+const variantOf = (a: LabAsset) =>
+  t18Variant(
+    a.kind === 'loco:t18-wuerttemberg' || a.kind.startsWith('t18-wuerttemberg:')
+      ? 'wuerttemberg'
+      : 'preussen',
+  );
+const engine = (a: LabAsset) => (isVic(a) ? placedVic : variantOf(a).placed);
+const comparison = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 't18-vergleich';
 export const t18Setup = () =>
+  comparison() ||
   vicSetup() ||
   (typeof location !== 'undefined' &&
     new URLSearchParams(location.search).get('setup') === 't18');
@@ -52,28 +63,34 @@ export function t18Zoom() {
     return Math.min((v.clientWidth - 40) / 17, (v.clientHeight - 60) / 12);
   return Math.min((v.clientWidth - 24) / 34, (v.clientHeight - 30) / 19);
 }
-export function t18Catalogue(baden = false): Record<string, Definition> {
-  const variants: Record<string, string> = {
-    model: 'Schrägansicht',
-    cab: 'Führerstand',
-    side: 'Seitenansicht',
-    chassis: 'Fahrwerk',
-    front: 'Front',
-    rear: 'Heck',
-  };
+const t18Views: Record<string, string> = {
+  model: 'Schrägansicht',
+  cab: 'Führerstand',
+  side: 'Seitenansicht',
+  chassis: 'Fahrwerk',
+  front: 'Front',
+  rear: 'Heck',
+};
 
+export function t18Catalogue(
+  region: 'preussen' | 'wuerttemberg' | 'baden' = 'preussen',
+): Record<string, Definition> {
+  const baden = region === 'baden',
+    wuerttemberg = region === 'wuerttemberg';
+  const { number } = t18Variant(region);
   return Object.fromEntries(
-    Object.entries(variants).map(([variant, label]) => [
-      (baden ? 'vic:' : 't18:') + variant,
+    Object.entries(t18Views).map(([variant, label]) => [
+      (baden ? 'vic:' : wuerttemberg ? 't18-wuerttemberg:' : 't18:') + variant,
       {
         label:
-          (baden ? 'VI c · ' + vicSerial() + ' · ' : 'T 18 · 8404 · ') + label,
+          (baden ? 'VI c · ' + vicSerial() + ' · ' : number + ' · ') + label,
         prefix: baden ? 'VIc-' : 'T18-',
         category: 'vehicle',
         object: { type: baden ? 'vic' : 't18', variant },
         vehicle: () => ({
           ...sampleFleet()['lok-01'],
-          model: baden ? VIC.model : 'Preußische T 18',
+          administration: region,
+          model: region === 'baden' ? VIC.model : t18Models[region],
           number: baden ? vicSerial() : number,
           length: baden ? VIC.length : 14.8,
         }),
@@ -81,7 +98,26 @@ export function t18Catalogue(baden = false): Record<string, Definition> {
     ]),
   );
 }
+function comparisonAssets(): LabAsset[] {
+  return ['t18', 't18-wuerttemberg'].flatMap((key, i) => [
+    {
+      id: 'A0' + (i + 1),
+      kind: key + ':model',
+      x: 16.6 * i - 8.3,
+      y: -3.8,
+      angle: 0.36,
+    },
+    {
+      id: 'B0' + (i + 1),
+      kind: key + ':side',
+      x: 16.6 * i - 8.3,
+      y: 6.5,
+      angle: Math.PI,
+    },
+  ]);
+}
 export function t18Defaults(): LabAsset[] {
+  if (comparison()) return comparisonAssets();
   if (vicSetup() && t18CabSetup())
     return [{ id: 'F01', kind: 'vic:cab', x: 3.38, y: 2.48, angle: 0.37 }];
   if (vicSetup() && t18HatchSetup())
@@ -106,6 +142,13 @@ export function t18Defaults(): LabAsset[] {
 }
 export function describeT18() {
   if (!t18Setup()) return;
+  if (comparison()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'T 18 · Preußen 8404 und Württemberg 1123';
+    document.querySelector('footer')!.textContent =
+      'A · Schrägansicht   B · Gegenseite   ·   2′C2′ h2t · 14,80 m';
+    return;
+  }
   if (vicSetup()) {
     document.querySelector('.toolbar > span')!.textContent =
       'Badische VI c · ' + vicSerial() + ' · 1′C1′ h2t · 12,70 m';
@@ -228,8 +271,10 @@ function paint(
   layer.label = 'motion';
   obj.addChildAt(layer, side ? 1 : 2);
   if (!cached && !chassis && isVic(a)) vicSigns(obj, angle, side, vicSerial());
-  else if (!cached && !chassis)
-    addLocoPlates(obj, t18Plates, number, { angle, side });
+  else if (!cached && !chassis) {
+    const { signs, number } = variantOf(a);
+    addLocoPlates(obj, signs, number, { angle, side });
+  }
 }
 function serviceOf(a: LabAsset, state: LabState) {
   const { water, coal, sand, door, timing } = hatchMotion(a, state);
@@ -237,6 +282,7 @@ function serviceOf(a: LabAsset, state: LabState) {
 }
 
 export function t18Key() {
+  if (comparison()) return 'ironjunction.assetLab.t18-vergleich.v1';
   if (vicSetup())
     return (
       'ironjunction.assetLab.vic.' +

@@ -11,7 +11,7 @@ import { p8Setup } from './asset-lab-p8';
 import { s9Setup } from './asset-lab-s9';
 import { t161Setup } from './asset-lab-t161';
 import { g3Setup } from './asset-lab-g3';
-import { s1Setup, g10lSetup } from './asset-lab-g10l';
+import { s1Setup, g12Setup, g10lSetup } from './asset-lab-g10l';
 import { expressSetup } from './asset-lab-express';
 import { ccSetup } from './asset-lab-cc';
 import { personnelSetup } from './asset-lab-personnel';
@@ -87,6 +87,7 @@ function locomotiveSetup() {
     t161Setup() ||
     g3Setup() ||
     s1Setup() ||
+    g12Setup() ||
     g10lSetup() ||
     g81Setup() ||
     t11Setup() ||

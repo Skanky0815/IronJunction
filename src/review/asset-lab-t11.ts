@@ -1,3 +1,12 @@
+import { cityLayouts, type CityVariant } from '../rendering/t11-layout';
+import {
+  compareCity,
+  compareT9,
+  compareT92,
+  comparisonCity,
+  previewCity,
+  cityAsset,
+} from './city-comparison';
 import { createT11Cutaway } from '../rendering/t11-cab-drawing';
 import { t11Profile } from '../shared/cab-profile';
 import { cabPreview } from './asset-lab-cab';
@@ -16,14 +25,17 @@ import type { LabAsset, LabState } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
 
 export const t11Setup = () =>
-  typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 't11';
+  compareCity() ||
+  (typeof location !== 'undefined' &&
+    new URLSearchParams(location.search).get('setup') === 't11');
 export const t11Zoom = () =>
   Math.min(
     (document.querySelector('#viewport')!.clientWidth - 50) / 43,
     (document.querySelector('#viewport')!.clientHeight - 45) / 31,
   );
-export function t11Catalogue(): Record<string, Definition> {
+export function t11Catalogue(
+  key: CityVariant = 't11',
+): Record<string, Definition> {
   const variants = {
     model: 'Kartenansicht',
     cab: 'Führerstand · Armaturen',
@@ -33,19 +45,25 @@ export function t11Catalogue(): Record<string, Definition> {
     chassis: 'Fahrwerk und Heusinger-Steuerung',
   };
   return Object.fromEntries(
-    Object.entries(variants).map(([variant, label]) => [
-      `t11-model:${variant}`,
-      {
-        label: `T11 · Baukastenentwurf · ${label}`,
-        prefix: 'T11-',
-        category: 'vehicle',
-        object: { type: 't11', variant },
-        vehicle: () => serviceLocomotive(sampleFleet(), serviceLines.passenger),
-      },
-    ]),
+    Object.entries(variants)
+      .filter(([v]) => key === 't11' || v !== 'cab')
+      .map(([variant, label]) => [
+        `${key}-model:${variant}`,
+        {
+          label: `${cityLayouts[key].model} · ${label}`,
+          prefix: key.toUpperCase() + '-',
+          category: 'vehicle',
+          object: { type: 't11', variant },
+          vehicle: () =>
+            key !== 't11'
+              ? previewCity(key)
+              : serviceLocomotive(sampleFleet(), serviceLines.passenger),
+        },
+      ]),
   );
 }
 export function t11Defaults(): LabAsset[] {
+  if (compareCity()) return comparisonCity();
   return [
     { id: 'A01', kind: 't11-model:model', x: -10, y: -8, angle: Math.PI / 9 },
     { id: 'A02', kind: 't11-model:side', x: 6, y: -8, angle: 0 },
@@ -79,13 +97,13 @@ export function labT11View(asset: LabAsset) {
         ? Math.PI
         : 0
       : asset.angle;
-  return { side, angle };
+  return { side, angle, key: cityAsset(asset.kind) };
 }
 export function drawLabT11(view: LabView, asset: LabAsset, state: LabState) {
   if (asset.kind === 't11-model:cab') return drawCab(view, asset, state);
   drawT11MotionLabels(view, asset, state);
   if (restoreNature(view, asset)) return refresh(view, asset, state);
-  const { side, angle } = labT11View(asset),
+  const { side, angle, key } = labT11View(asset),
     object = new Container();
   object.addChild(
     comparisonTrack(
@@ -98,6 +116,8 @@ export function drawLabT11(view: LabView, asset: LabAsset, state: LabState) {
       angle,
       side,
       asset.kind.endsWith(':chassis'),
+      cityLayouts[key].number,
+      key,
     ),
   );
   retainT11(view, asset, object);
@@ -113,6 +133,19 @@ function retainT11(view: LabView, asset: LabAsset, object: Container) {
 }
 export function describeT11() {
   if (!t11Setup()) return;
+  if (compareT9() || compareT92()) {
+    document.querySelector('.toolbar > span')!.textContent = compareT92()
+      ? 'Mainz 1832 · Halle 7081'
+      : 'Preußische T 9.3 · Württembergische T 9';
+    return;
+  }
+  if (compareCity()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'T 9.3 · T 11 · T 12';
+    document.querySelector('footer')!.textContent =
+      'Von links nach rechts stehen T 9.3, T 11 und T 12 im gleichen Maßstab. Die Reihen zeigen Schrägansicht, Gegenseite, Fahrwerk und beide Stirnseiten.';
+    return;
+  }
   document.querySelector('.toolbar > span')!.textContent =
     `T11 · animierter Baukastenentwurf · ${T11.length.toLocaleString('de-DE')} m · 1 Vorlaufachse + 3 Kuppelachsen`;
   document.querySelector('footer')!.textContent =

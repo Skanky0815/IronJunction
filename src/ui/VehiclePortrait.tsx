@@ -1,3 +1,4 @@
+import { ptlModels } from '../shared/ptl-geometry';
 import { VicPortrait } from './VicPortrait';
 import { bay339Number, isBay339 } from '../shared/bay339';
 import { PtlPortrait } from './PtlPortrait';
@@ -97,7 +98,9 @@ const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
   itv: (v) => <PtlPortrait itv number={v.number} />,
   r33: (v) => <PtlPortrait r33 number={v.number} />,
   dxi: (v) => <PtlPortrait dxi number={v.number} />,
-  ptl: (v) => <PtlPortrait number={v.number} />,
+  ptl: (v) => (
+    <PtlPortrait altona={v.model === ptlModels.preussen} number={v.number} />
+  ),
   nm: (v) => <NmPortrait model={v.model} number={v.number} />,
   gml: (v) => <GmlPortrait vehicle={v} />,
   iic13: (v) => <Iic13Portrait vehicle={v} />,
@@ -120,10 +123,11 @@ const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
   local: (v) => <ExpressPortrait vehicle={v} />,
   express: (v) => <ExpressPortrait vehicle={v} />,
   g81: () => <G81Portrait />,
-  p8: () => <P8Portrait />,
+  p8: (v) => <P8Portrait model={v.model} number={v.number} />,
   s36: () => <S9Portrait bayern />,
   s9: () => <S9Portrait />,
   s1: (v) => <S1Portrait number={v.number} />,
+  g12: (v) => <G10lPortrait model={v.model} number={v.number} />,
   g10l: (v) => <G10lPortrait number={v.number} />,
   g3: () => <G3Portrait />,
   post: (v) => <PwPostPortrait post number={v.number} load={v.load} />,
@@ -145,9 +149,9 @@ const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
   ),
   sml: (v) => smlPortrait(v),
   cc: (v) => <CcPortrait vehicle={v} />,
-  t18: (v) => <T161Portrait t18 number={v.number} />,
+  t18: (v) => <T161Portrait model={v.model} number={v.number} />,
   t161: (v) => <T161Portrait number={v.number} />,
-  t11: () => <T11Portrait />,
+  t11: (v) => <T11Portrait model={v.model} number={v.number} />,
   t3: () => <T3Portrait />,
   pw4: (v) => <Pw4Portrait vehicle={v} />,
   pw3: (v) => <Pw3Portrait load={v.load} />,

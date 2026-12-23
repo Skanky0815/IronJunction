@@ -1,3 +1,4 @@
+import { locomotiveFamily } from '../shared/locomotive-families';
 import { bay243Number } from '../shared/bay243';
 import { bay339Number, isBay339 } from '../shared/bay339';
 import { localCars } from '../shared/bay-local-spec';
@@ -61,11 +62,18 @@ const PERSON_OFFERS = [
   'c4u',
 ];
 
+function locomotiveOffer(c: LocomotiveClass) {
+  return offer(
+    c,
+    'locomotive',
+    locomotiveFamily(c.model) ? c.model : `${c.short} · ${c.name}`,
+  );
+}
 export function offers(): Offer[] {
   return [
     ...locomotiveClasses
       .filter((c) => finishedLocomotive(c) && c.categories.length)
-      .map((c) => offer(c, 'locomotive', `${c.short} · ${c.name}`)),
+      .map(locomotiveOffer),
     ...wagonClasses
       .filter(
         (c) =>

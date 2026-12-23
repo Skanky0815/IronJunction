@@ -1,3 +1,7 @@
+import { isG12, g12Region } from '../shared/g12-family';
+import { g12Extension } from '../shared/g12-geometry';
+import { g12 } from './g12-spec';
+import { createGameG12, gameG12Drawing } from './g12-drawing';
 import { S1 } from '../shared/s1-geometry';
 import type { S1Motion } from './s1-model';
 import { createS1 } from './s1-drawing';
@@ -63,8 +67,11 @@ const modelKey = (v: Vehicle) =>
     ? 's1'
     : v.model === 'Preußische G 10'
       ? 'g10l'
-      : 'g3';
+      : isG12(v.model)
+        ? 'g12'
+        : 'g3';
 const models = {
+  g12: { draw: createGameG12, radius: g12.radius },
   s1: { draw: createS1, radius: S1.radius },
   g10l: { draw: createG10l, radius: G10L.radius },
   g3: { draw: createG3, radius: G3.radius },
@@ -84,14 +91,14 @@ function placePart(
     id = `${v.id}/${pose.partId}`;
   const object = pool.take(
     id,
-    `${key}:${pose.partId}:${angle}:${plateKey(v.number)}`,
+    `${key}:${v.administration}:${pose.partId}:${angle}:${plateKey(v.number)}`,
     () => build(v, pose.partId, angle, materials, entries),
   );
   seatLoco(object, pose, v.number);
   if (gpu)
     turnObject(object, pose.angle, {
       label: key + '-selection',
-      draw: (a) => g3Selection(a, pose.partId, key),
+      draw: (a) => g3Selection(a, pose.partId, key, g12Extension(v)),
     });
   object.getChildByLabel(key + '-selection')!.visible = selected;
 }
@@ -105,8 +112,10 @@ function build(
 ) {
   const id = `${v.id}/${partId}`,
     key = modelKey(v),
-    object = models[key].draw(materials, angle, false, partId, v.number);
-  object.addChild(g3Selection(angle, partId, key));
+    draw =
+      key === 'g12' ? gameG12Drawing(g12Region(v.model)) : models[key].draw,
+    object = draw(materials, angle, false, partId, v.number);
+  object.addChild(g3Selection(angle, partId, key, g12Extension(v)));
   const motion = entries.get(id)?.motion ?? initialP8Motion(v);
   entries.set(id, { object, motion, key: '', vehicleId: v.id, partId });
   return object;
@@ -123,7 +132,7 @@ function updateEntries(entries: Map<string, Entry>, s: GameState) {
     if (updateWorkshop(e.object, s, v.id)) changed = true;
     const m = p8GameMotion(e.motion, v, s, models[modelKey(v)].radius);
     const pose =
-      modelKey(v) === 's1'
+      modelKey(v) === 's1' || modelKey(v) === 'g12'
         ? s1GamePose(s, v.id, e.partId, m)
         : { rotation: m.phase, water: m.water };
     const key = JSON.stringify(pose);

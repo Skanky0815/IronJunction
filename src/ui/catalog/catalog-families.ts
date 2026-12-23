@@ -1,3 +1,4 @@
+import { locomotiveFamily } from '../../shared/locomotive-families';
 import { wagonClass } from '../../simulation/wagon-classes';
 import type { CatalogEntry } from './catalog-entries';
 import { wagonFamily } from './wagon-families';
@@ -6,7 +7,8 @@ import { normalize, wagonMatches } from './wagon-presentation';
 export function groupCatalogFamilies(entries: CatalogEntry[]): CatalogEntry[] {
   const seen = new Set<string>();
   return entries.flatMap((entry) => {
-    const family = wagonFamily(entry.id);
+    const family =
+      locomotiveFamily(entry.portrait.model) ?? wagonFamily(entry.id);
     if (!family) return [entry];
     if (seen.has(family.id)) return [];
     seen.add(family.id);

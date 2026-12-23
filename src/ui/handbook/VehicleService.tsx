@@ -41,7 +41,8 @@ function Supply() {
       <p>
         Wähle je nach Bedarf Sandturm, Wasserkran oder Bekohlung. Bei mehreren
         Halten planst du die Reihenfolge im Rangierauftrag. Bei
-        Schlepptenderloks gehen Wasser und Kohle in den Tender.
+        Schlepptenderloks gehen Wasser und Kohle in den Tender. Die sächsische
+        XIII H fasst 21 m³ Wasser, die übrigen G 12 jeweils 20 m³.
       </p>
       <p>
         <b>Besanden</b> dauert 30 Sekunden. Alle Sandtürme eines Bahnhofs teilen

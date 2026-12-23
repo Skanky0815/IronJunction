@@ -1,10 +1,18 @@
+import { altonaSigns, placedAltona } from '../rendering/ptl-prussian';
+import {
+  bavarianDefaults,
+  glassSetup,
+  glassDefaults,
+  describeGlass,
+  localViews,
+} from './asset-lab-glaskasten';
 import { ITV } from '../shared/itv-geometry';
 import type { ItvService } from '../rendering/itv-service';
 import { placedItv, itvSigns } from '../rendering/itv-model';
 import { half as itvHalf, radius as itvRadius } from '../rendering/itv-gear';
 import { placedR33, r33Signs, r33DefaultNumber } from '../rendering/r33-model';
 import { radius as r33Radius, half as r33Half } from '../rendering/r33-gear';
-import { ptlTrain, dxiSetup, describeDxi, dxiDefaults } from './asset-lab-dxi';
+import { dxiSetup, describeDxi, dxiDefaults } from './asset-lab-dxi';
 import { placedDxi } from '../rendering/dxi-model';
 import { radius as dxiRadius, half } from '../rendering/dxi-gear';
 import { hatchMotion, hatchStates } from './asset-lab-t161';
@@ -44,7 +52,8 @@ function r33Number() {
 }
 export const ptlSetup = () =>
   typeof location !== 'undefined' &&
-  (itvSetup() ||
+  (glassSetup() ||
+    itvSetup() ||
     r33Setup() ||
     dxiSetup() ||
     new URLSearchParams(location.search).get('setup') === 'ptl');
@@ -55,16 +64,18 @@ const front = () =>
 const compare = () =>
   ptlSetup() && new URLSearchParams(location.search).has('lack');
 export const ptlKey = () =>
-  ptlSetup()
-    ? (itvSetup()
-        ? 'ironjunction.assetLab.itv.v1.'
-        : r33Setup()
-          ? 'ironjunction.assetLab.r33.v1.'
-          : dxiSetup()
-            ? 'ironjunction.assetLab.dxi.v1.'
-            : 'ironjunction.assetLab.ptl.v1.') +
-      (compare() ? 'lack' : front() ? 'front' : Number(train()))
-    : null;
+  glassSetup()
+    ? 'ironjunction.assetLab.ptl-vergleich.v1'
+    : ptlSetup()
+      ? (itvSetup()
+          ? 'ironjunction.assetLab.itv.v1.'
+          : r33Setup()
+            ? 'ironjunction.assetLab.r33.v1.'
+            : dxiSetup()
+              ? 'ironjunction.assetLab.dxi.v1.'
+              : 'ironjunction.assetLab.ptl.v1.') +
+        (compare() ? 'lack' : front() ? 'front' : Number(train()))
+      : null;
 export function ptlZoom() {
   const v = document.querySelector('#viewport')!;
   if (itvSetup() && !train())
@@ -82,14 +93,8 @@ export function ptlZoom() {
 }
 export function describePtl() {
   if (!ptlSetup()) return;
-  if (itvSetup()) {
-    document.querySelector('.toolbar > span')!.textContent =
-      'Sächsische I TV · ' + itvNumber() + ' · Hartmann 1910 · 11,62 m';
-    document.querySelector('footer')!.textContent =
-      itvNumber() +
-      ' · Entwurf · Zwei Meyer-Triebwerke · Drehzapfenlage geschätzt';
-    return;
-  }
+  if (glassSetup()) return describeGlass();
+  if (itvSetup()) return describeItv();
   if (r33Setup()) {
     document.querySelector('.toolbar > span')!.textContent =
       r33Number() === r33DefaultNumber
@@ -109,16 +114,6 @@ export function describePtl() {
       : train()
         ? 'Lokalbahnprobe mit zwei C3 als Vergleichswagen · Gegenrichtung unten'
         : 'A · Front und Heck, B · beide Seiten, C · Führerstand und Blindwellenantrieb. Fahrwerk über den Animationstest bewegen.';
-}
-function localViews() {
-  return {
-    model: 'Schrägansicht',
-    side: 'Seitenansicht',
-    front: 'Front',
-    rear: 'Heck',
-    cab: 'Führerstand',
-    chassis: 'Fahrwerk',
-  };
 }
 export function ptlCatalogue(
   dxi: boolean | 'r33' | 'itv' = false,
@@ -148,29 +143,10 @@ export function ptlCatalogue(
   );
 }
 export function ptlDefaults(): LabAsset[] {
+  if (glassSetup()) return glassDefaults();
   if (itvSetup() || r33Setup()) return localDefaults(itvSetup());
   if (dxiSetup()) return dxiDefaults(train());
-  if (compare())
-    return [
-      { id: 'S36', kind: 's36:side:green', x: 0, y: -1.1, angle: 0 },
-      { id: 'PTL', kind: 'ptl:side', x: 0, y: 5.25, angle: 0 },
-    ];
-  if (train()) return ptlTrain();
-
-  if (front())
-    return [
-      { id: 'F01', kind: 'ptl:front', x: -3.86, y: 2.1, angle: Math.PI / 2 },
-      { id: 'F02', kind: 'ptl:model', x: 1.75, y: 1.8, angle: 0.87 },
-    ];
-  return [
-    { id: 'A01', kind: 'ptl:model', x: -4.24, y: -5.5, angle: 0.46 },
-    { id: 'A02', kind: 'ptl:model', x: 4.24, y: -5.5, angle: Math.PI + 0.46 },
-    { id: 'B01', kind: 'ptl:side', x: -4.24, y: 2.6, angle: 0 },
-    { id: 'B02', kind: 'ptl:side', x: 4.24, y: 2.6, angle: Math.PI },
-    { id: 'C01', kind: 'ptl:cab', x: -4.24, y: 7.85, angle: -0.45 },
-    { id: 'C02', kind: 'ptl:chassis', x: 4.24, y: 7.85, angle: 0 },
-    { id: 'REF', kind: 'interlocking', x: 15, y: 1, angle: 0 },
-  ];
+  return bavarianDefaults(compare(), train(), front());
 }
 export function ptlPreview(variant: string, dxi = false): PreviewSpec {
   return {
@@ -189,18 +165,28 @@ export function ptlPreview(variant: string, dxi = false): PreviewSpec {
     ],
   };
 }
+function rollingPhase(
+  elapsed: number | null | undefined,
+  value: string | undefined,
+  r: number,
+) {
+  const direction =
+    value === 'rolling' ? -1 : value === 'reverseRolling' ? 1 : 0;
+  return ((elapsed ?? 0) * direction * 6) / 3.6 / r;
+}
 function pose(a: LabAsset, state: LabState) {
   const { elapsed, value } = objectPreview(state, a);
   const { water, coal, sand, door, entry, timing } = hatchMotion(a, state);
+  const altona =
+    a.kind.startsWith('ptl-preussen:') || a.kind === 'loco:ptl-preussen';
   const itv = a.kind.startsWith('itv:') || a.kind === 'loco:itv';
   const r33 = a.kind.startsWith('r33:') || a.kind === 'loco:r33';
   const dxi = a.kind.startsWith('dxi:') || a.kind === 'loco:dxi';
-  const phase =
-    ((elapsed ?? 0) *
-      (value === 'rolling' ? -1 : value === 'reverseRolling' ? 1 : 0) *
-      6) /
-    3.6 /
-    (itv ? itvRadius : r33 ? r33Radius : dxi ? dxiRadius : radius);
+  const phase = rollingPhase(
+    elapsed,
+    value,
+    itv ? itvRadius : r33 ? r33Radius : dxi ? dxiRadius : radius,
+  );
   return {
     ...labT11View(
       a.kind.endsWith(':rear') && !a.angle ? { ...a, angle: -Math.PI / 2 } : a,
@@ -209,7 +195,10 @@ function pose(a: LabAsset, state: LabState) {
     dxi,
     r33,
     itv,
-    ...localModel(itv, r33, dxi),
+    altona,
+    ...(altona
+      ? { lengthHalf: 3.502, model: placedAltona }
+      : localModel(itv, r33, dxi)),
     service: { entry, water, coal, sand, door, cleaning: timing?.elapsed ?? 0 },
     variant: a.kind.startsWith('loco:') ? 'model' : a.kind.split(':')[1],
   };
@@ -293,6 +282,7 @@ function signs(obj: Container, state: ReturnType<typeof pose>) {
   if (variant !== 'chassis') {
     if (state.itv) itvSigns(obj, angle, side, itvNumber());
     else if (r33) r33Signs(obj, angle, side, r33Number());
+    else if (state.altona) altonaSigns(obj, angle, side);
     else ptlSigns(obj, angle, side, undefined, dxi);
   }
 }
@@ -392,4 +382,12 @@ export function itvPreview(variant: string) {
     ...spec,
     title: 'I TV · Meyer-Triebwerke',
   };
+}
+
+function describeItv() {
+  document.querySelector('.toolbar > span')!.textContent =
+    'Sächsische I TV · ' + itvNumber() + ' · Hartmann 1910 · 11,62 m';
+  document.querySelector('footer')!.textContent =
+    itvNumber() +
+    ' · Entwurf · Zwei Meyer-Triebwerke · Drehzapfenlage geschätzt';
 }

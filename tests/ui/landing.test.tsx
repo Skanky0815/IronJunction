@@ -544,3 +544,54 @@ it('wechselt Albrechts Spruch mit der Fahrzeuggruppe', () => {
   fireEvent.click(fleet.getByRole('button', { name: 'Güterwagen' }));
   expect(fleet.getByText(/Der Begleitwagen hat seinen Platz/)).toBeTruthy();
 });
+
+it('zeigt alle vier Länderbahnen auf derselben G-12-Karte', () => {
+  render(<LandingPage />);
+  const card = within(
+    screen.getByRole('heading', { name: 'G 12' }).closest('article')!,
+  );
+  for (const [label, model] of [
+    ['Preußen', 'Preußische G 12'],
+    ['Baden', 'Badische G 12'],
+    ['Württemberg', 'Württembergische G 12'],
+    ['Sachsen', 'Sächsische XIII H'],
+  ]) {
+    fireEvent.click(card.getByRole('radio', { name: label }));
+    expect(card.getByRole('img', { name: model })).toBeTruthy();
+    expect(card.getByTitle(label)).toBeTruthy();
+  }
+});
+
+it('wechselt zwischen beiden T 18 auf einer Karte', () => {
+  render(<LandingPage />);
+  const card = within(
+    screen.getByRole('heading', { name: 'T 18' }).closest('article')!,
+  );
+  expect(card.getByRole('img', { name: 'Preußische T 18' })).toBeTruthy();
+  fireEvent.click(card.getByRole('radio', { name: 'Württemberg' }));
+  expect(card.getByRole('img', { name: 'Württembergische T 18' })).toBeTruthy();
+  expect(card.getByTitle('Württemberg')).toBeTruthy();
+});
+
+it('zeigt den preußischen Glaskasten bei der PtL 2/2', () => {
+  render(<LandingPage />);
+  const card = within(
+    screen.getByRole('heading', { name: 'PtL 2/2' }).closest('article')!,
+  );
+  fireEvent.click(card.getByRole('radio', { name: 'Preußen' }));
+  expect(
+    card.getByRole('img', { name: 'Preußische T 2 (Glaskasten)' }),
+  ).toBeTruthy();
+  expect(card.getByTitle('Preußen')).toBeTruthy();
+});
+
+it('wechselt zwischen beiden P 8 auf einer Karte', () => {
+  render(<LandingPage />);
+  const card = within(
+    screen.getByRole('heading', { name: 'P 8' }).closest('article')!,
+  );
+  expect(card.getByRole('img', { name: 'Preußische P 8' })).toBeTruthy();
+  fireEvent.click(card.getByRole('radio', { name: 'Baden' }));
+  expect(card.getByRole('img', { name: 'Badische P 8' })).toBeTruthy();
+  expect(card.getByTitle('Baden')).toBeTruthy();
+});

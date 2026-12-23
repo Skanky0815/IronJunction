@@ -1,3 +1,6 @@
+import { level as comparison } from '../../src/test-levels/levels/p8-vergleich';
+import { locomotivePersonnel } from '../../src/rendering/personnel-engine-mounts';
+import { shunterAnchor } from '../../src/rendering/shunter-anchors';
 import { wagonClass } from '../../src/simulation/wagon-classes';
 import { compartmentCoachGameSetup } from '../../src/review/compartment-coach-game-setup';
 import { locomotiveComparisonGameSetup } from '../../src/review/locomotive-comparison-game-setup';
@@ -39,11 +42,16 @@ describe('P8 im Spiel', () => {
     expect(vehicles.map((v) => v.length).every(Number.isFinite)).toBe(true);
   });
 
-  it.each([false, true])(
-    'teilt Versorgungspunkte mit dem getrennt geführten Tender, Kurve %s',
-    (curve) => {
+  it.each(
+    [false, true].flatMap((curve) =>
+      ['Badische P 8', 'Preußische P 8'].map((model) => ({ curve, model })),
+    ),
+  )(
+    '$model teilt Versorgungspunkte mit dem getrennt geführten Tender, Kurve $curve',
+    ({ curve, model }) => {
       const s = p8GameSetup(curve),
         v = s.vehicles[s.express!.locomotiveId];
+      v.model = model;
       const poses = vehiclePartPoses(s, v.id),
         tender = poses.find((p) => p.partId === 'tender')!;
       const parts = placedP8Parts(tender.angle, 'tender');
@@ -116,4 +124,23 @@ it('verwendet im P-Dienst ausschließlich dreiachsige Abteil- und Gepäckwagen',
       .slice(1)
       .map((id) => wagonClass(s.vehicles[id].model)!.mark),
   ).toEqual(['Pw3', 'B3', 'C3', 'C3', 'D3']);
+});
+
+it('besetzt die Badische P 8 in beiden Richtungen und trennt Lok und Tender', () => {
+  const s = comparison.build();
+  const v = s.vehicles['p8-baden'];
+  expect(v.model).toBe('Badische P 8');
+  expect(vehiclePartPoses(s, v.id).map((p) => p.partId)).toEqual([
+    'engine',
+    'tender',
+  ]);
+  for (const end of [-1, 1] as const) {
+    const ids = locomotivePersonnel(v, true, end).map((p) => p.id);
+    for (const role of ['driver', 'fireman'])
+      expect(ids.some((id) => id.startsWith('personnel:' + role))).toBe(true);
+    expect(shunterAnchor(v, end)).toBeTruthy();
+    expect(shunterAnchor(v, end)).toEqual(
+      shunterAnchor(s.vehicles['p8-preussen'], end),
+    );
+  }
 });

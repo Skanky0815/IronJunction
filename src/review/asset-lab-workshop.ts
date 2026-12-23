@@ -12,6 +12,7 @@ import { createP8 } from '../rendering/p8-drawing';
 import { createG81 } from '../rendering/g81-drawing';
 import { createG3 } from '../rendering/g3-drawing';
 import { createG10l } from '../rendering/g10l-drawing';
+import { createG12 } from '../rendering/g12-drawing';
 import { createS1 } from '../rendering/s1-drawing';
 import { updateG3Animation } from '../rendering/g3-animation';
 import { createS9 } from '../rendering/s9-drawing';
@@ -33,6 +34,7 @@ const engines = {
   g3: createG3,
   s9: createS9,
   g10l: createG10l,
+  g12: createG12,
   s1: createS1,
 };
 export const workshopSetup = () =>

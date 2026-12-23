@@ -1,3 +1,5 @@
+import { isPtl } from '../shared/ptl-geometry';
+import { isT18 } from '../shared/t18-geometry';
 import { BAY243 } from '../shared/bay243';
 import { FLAT_WAGON_VARIANTS } from '../shared/flat-wagon-variants';
 import { bayBaggage } from '../shared/bay-baggage';
@@ -68,9 +70,9 @@ function freightRide(
 
 export function locoRide(model: string, end: 1 | -1): Ride {
   const slot = locoSlot(model, end);
-  if (model === 'Bayerische PtL 2/2') return 'free';
+  if (isPtl(model)) return 'free';
   if (!slot) return 'free';
   if (slot.beam !== null) return 'tender';
-  if (model === 'Preußische T 18') return 't18-ladder';
+  if (isT18(model)) return 't18-ladder';
   return model === 'Preußische T 16.1' ? 'ladder-wide' : 'ladder';
 }

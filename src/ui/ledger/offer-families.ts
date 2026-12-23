@@ -1,3 +1,4 @@
+import { locomotiveFamily } from '../../shared/locomotive-families';
 import { workVariant } from '../../shared/work-wagon-variants';
 import type { Offer } from '../../simulation/procurement';
 import { wagonClass } from '../../simulation/wagon-classes';
@@ -11,10 +12,15 @@ export function groupOfferFamilies(list: Offer[]): OfferFamily[] {
   const groups = new Map<string, OfferFamily>();
   for (const offer of list) {
     const key = wagonClass(offer.model)?.key ?? '';
-    const id = workVariant(key) ? 'x' : (wagonFamily(key)?.id ?? offer.model);
+    const family = locomotiveFamily(offer.model);
+    const id =
+      family?.id ??
+      (workVariant(key) ? 'x' : (wagonFamily(key)?.id ?? offer.model));
     if (!groups.has(id))
       groups.set(id, { id, title: offerTitle(offer), offers: [] });
-    groups.get(id)!.offers.push(offer);
+    const group = groups.get(id)!;
+    group.offers.push(offer);
+    if (family && group.offers.length > 1) group.title = family.title;
   }
   return [...groups.values()];
 }

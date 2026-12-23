@@ -1,3 +1,4 @@
+import { altonaCatalogue } from './asset-lab-glaskasten';
 import { localCatalogue } from './asset-lab-local';
 import { ptlCatalogue } from './asset-lab-ptl';
 import { s36Catalogue } from './asset-lab-s36';
@@ -94,6 +95,7 @@ export type Definition = {
       | 't161'
       | 'g3'
       | 's1'
+      | 'g12'
       | 'g10l'
       | 'g81'
       | 't11'
@@ -146,6 +148,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...smlCatalogue(),
   ...g81Catalogue(),
   ...p8Catalogue(),
+  ...p8Catalogue('baden'),
   ...s9Catalogue(),
   ...s36Catalogue(),
   ...localCatalogue(),
@@ -153,13 +156,23 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...ptlCatalogue('r33'),
   ...ptlCatalogue(true),
   ...ptlCatalogue(),
+  ...altonaCatalogue(),
   ...t18Catalogue(),
-  ...t18Catalogue(true),
+  ...t18Catalogue('baden'),
+  ...t18Catalogue('wuerttemberg'),
   ...t161Catalogue(),
   ...g3Catalogue(),
-  ...g10lCatalogue(true),
+  ...g10lCatalogue('s1'),
+  ...g10lCatalogue('g12'),
+  ...g10lCatalogue('g12', 'baden'),
+  ...g10lCatalogue('g12', 'wuerttemberg'),
+  ...g10lCatalogue('g12', 'sachsen'),
   ...g10lCatalogue(),
   ...t11Catalogue(),
+  ...t11Catalogue('t12'),
+  ...t11Catalogue('t92'),
+  ...t11Catalogue('t93'),
+  ...t11Catalogue('t9w'),
   ...t3Catalogue(),
   ...pw3Catalogue(),
   ...compartmentCoachCatalogue(),

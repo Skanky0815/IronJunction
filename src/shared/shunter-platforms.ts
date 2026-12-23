@@ -1,12 +1,17 @@
+import { t9Entries } from './t11-geometry';
+import { cityOffsets } from './t11-geometry';
+import { p8Entries } from './p8-geometry';
+import { g12Entries } from './g12-family';
+import { g12 } from './g12-geometry';
 import { VIC } from './vic-geometry';
 import { ITV } from './itv-geometry';
 import { R33 } from './r33-geometry';
 import { DXI } from './dxi-geometry';
 import { gwl, bayPost, localCars, type LocalKey } from './bay-local-spec';
-import { PTL } from './ptl-geometry';
+import { ptlEntries, PTL } from './ptl-geometry';
 import { bayCars } from './bay-coach-step';
 import { S36 } from './s36-geometry';
-import { T18 } from './t18-geometry';
+import { t18Entries, T18 } from './t18-geometry';
 import { S1 } from './s1-geometry';
 import { workVariants } from './work-wagon-variants';
 import { T3_GEOMETRY } from './t3-geometry';
@@ -132,16 +137,21 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
     front: { ...DXI.step(1), beam: null },
     rear: { ...DXI.step(-1), beam: null },
   },
-  'Bayerische PtL 2/2': {
+  ...ptlEntries({
     front: { ...PTL.platform(1), beam: null },
     rear: { ...PTL.platform(-1), beam: null },
-  },
-  'Preußische T 18': cabLadder(T18.shunter.x, T18.shunter.y, T18.shunter.z),
+  }),
+  ...t18Entries(cabLadder(T18.shunter.x, T18.shunter.y, T18.shunter.z)),
   'Preußische T 16.1': cabLadder(-3.835, 1.6, 0.773),
   'Preußische T 11': cabLadder(-2.97, 1.5, 0.955),
+  'Preußische T 9.2': cabLadder(-2.97 - cityOffsets.t92.cab, 1.5, 0.955),
+  ...t9Entries(cabLadder(-2.97 - cityOffsets.t93.cab, 1.5, 0.955)),
+
+  'Preußische T 12': cabLadder(-2.97 - cityOffsets.t12.cab, 1.5, 0.955),
+  ...g12Entries(() => slots(-2.83, 1.41, 0.838, -g12.beam)),
   'Preußische G 10': slots(-3.211, 1.49, 0.905, -8.806),
   'Preußische G 8.1': slots(-2.9, 1.49, 0.905, -8.495),
-  'Preußische P 8': slots(-2.465, 1.56, 0.92, -8.6425),
+  ...p8Entries(slots(-2.465, 1.56, 0.92, -8.6425)),
   'Bayerische S 3/6': {
     front: { ...S36.frontStep, beam: null },
     rear: { ...S36.rearStep, beam: null },

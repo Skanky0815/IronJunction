@@ -1,3 +1,5 @@
+import { locomotiveFamily } from '../../shared/locomotive-families';
+import { railways } from '../../shared/railways';
 import { modelPresentation } from '../catalog/wagon-presentation';
 import { beerClass, esslingenClass } from '../../simulation/beer-class';
 import { offers } from '../../simulation/procurement';
@@ -40,7 +42,9 @@ function variants(entry: CatalogEntry): FleetVariant[] {
         id: variant.id,
         title: view?.title ?? member.title,
         subtitle: view?.variant ?? member.subtitle,
-        label: view?.choice ?? member.title,
+        label: locomotiveFamily(member.portrait.model)
+          ? railways[member.suppliers[0]]
+          : (view?.choice ?? member.title),
         brakeCab,
         facts: variant.facts,
         suppliers: suppliers ?? member.suppliers,

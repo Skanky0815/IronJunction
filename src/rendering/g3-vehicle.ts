@@ -1,3 +1,5 @@
+import { g12 } from './g12-spec';
+import { g12DisplayOffset } from './g12-model';
 import { S1 } from '../shared/s1-geometry';
 import { s1DisplayOffset } from './s1-model';
 import { G10L } from '../shared/g10l-geometry';
@@ -15,7 +17,7 @@ export type G3PartId = 'engine' | 'tender';
 export const isG3Vehicle = (v: Pick<Vehicle, 'kind' | 'model'>) =>
   v.kind === 'locomotive' && v.model === 'Preußische G 3';
 
-type Model = 's1' | 'g3' | 'g10l';
+type Model = 's1' | 'g3' | 'g10l' | 'g12';
 const extents = {
   s1: {
     front: S1.half,
@@ -41,6 +43,14 @@ const extents = {
     half: [1.57, 1.51],
     height: [4.16, 3.3],
   },
+  g12: {
+    front: g12.length / 2,
+    joint: g12.joint,
+    tender: g12.joint,
+    offset: g12DisplayOffset,
+    half: [1.57, 1.51],
+    height: [4.55, 3.62],
+  },
 };
 function corners(
   angle: number,
@@ -48,10 +58,13 @@ function corners(
   margin: number,
   z: number,
   model: Model,
+  extra: number,
 ) {
   const g = extents[model],
     engine = part === 'engine';
-  const [rear, front] = engine ? [g.joint, g.front] : [-g.front, g.tender];
+  const [rear, front] = engine
+    ? [g.joint, g.front]
+    : [-g.front - extra / 2, g.tender + extra / 2];
   const offset = g.offset(part),
     half = g.half[engine ? 0 : 1] + margin;
   return [
@@ -70,10 +83,11 @@ export function containsG3Part(
   p: Point,
   padding: number,
   model: Model = 'g3',
+  extra = 0,
 ) {
   const angle = g10Direction(pose.angle),
     local = [0, extents[model].height[part === 'engine' ? 0 : 1]].flatMap((z) =>
-      corners(angle, part, 0, z, model),
+      corners(angle, part, 0, z, model, extra),
     ),
     xs = local.map((c) => c.x),
     ys = local.map((c) => c.y);
@@ -89,10 +103,11 @@ export function g3Selection(
   angle: number,
   part: G3PartId,
   model: Model = 'g3',
+  extra = 0,
 ) {
   const marker = new Graphics()
     .poly(
-      corners(angle, part, 0.1, 0, model).flatMap((c) => [c.x, c.y]),
+      corners(angle, part, 0.1, 0, model, extra).flatMap((c) => [c.x, c.y]),
       true,
     )
     .stroke({ color: VEHICLE_SELECTION_COLOR, width: 0.3 });

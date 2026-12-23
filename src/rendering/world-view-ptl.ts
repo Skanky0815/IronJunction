@@ -1,3 +1,4 @@
+import { ptlModels } from '../shared/ptl-geometry';
 import { VIC } from '../shared/vic-geometry';
 import { placedVic } from './vic-model';
 import { vicSigns } from './vic-signs';
@@ -11,7 +12,8 @@ import { placedDxi } from './dxi-model';
 import { bogieTrackPose } from './cc-track-pose';
 import { workshopTiming } from './workshop-animation';
 import { publishGearPhase } from './gear-phase';
-import { placedPtl, ptlSigns } from './ptl-model';
+import { ptlModel, altonaSigns } from './ptl-prussian';
+import { ptlSigns } from './ptl-model';
 import { radius } from './ptl-gear';
 import type { GameState, Vehicle } from '../shared/types';
 import type { MaterialPalette } from './coal-materials';
@@ -38,7 +40,6 @@ type Entry = {
   layer: ModelLayer;
   motion: T11GameMotion;
   key?: string;
-  sand: number;
   angle: number;
   pose: VehiclePose;
 };
@@ -75,25 +76,18 @@ const radii: Record<string, number> = {
   'Bayerische R 3/3': R33.radius,
 };
 function serviceMotion(e: Entry, v: Vehicle, s: GameState) {
-  const dt = s.paused ? 0 : Math.max(0, s.time - (e.motion.time ?? s.time));
   const m = (e.motion = t11GameMotion(
     e.motion,
     v,
     s,
     radii[v.model] ?? radius,
   ));
-  const sand =
-    s.consists.find((c) => c.vehicleIds.includes(v.id))?.service?.kind ===
-    'sand';
-  e.sand = m.speed
-    ? 0
-    : Math.min(1, Math.max(0, e.sand + (sand ? dt : -dt) / 2.5));
   const timing = workshopTiming(s, v.id);
   return {
     entry: 0,
     water: m.water,
     coal: m.coal,
-    sand: e.sand,
+    sand: m.sand,
     door: 0,
     cleaning: timing?.elapsed ?? 0,
     remaining: timing?.remaining,
@@ -116,7 +110,7 @@ function draw(e: Entry, v: Vehicle, s: GameState, materials: MaterialPalette) {
         ? placedItv(e.angle, m.phase, 'model', bend, service)
         : rear
           ? placedDxi(e.angle, m.phase, 'model', service, rear)
-          : (v.model === 'Bayerische R 3/3' ? placedR33 : placedPtl)(
+          : (v.model === 'Bayerische R 3/3' ? placedR33 : ptlModel(v.model))(
               e.angle,
               m.phase,
               'model',
@@ -147,13 +141,14 @@ function build(
   else if (v.model === ITV.model) itvSigns(object, angle, false, v.number);
   else if (v.model === 'Bayerische R 3/3')
     r33Signs(object, angle, false, v.number);
+  else if (v.model === ptlModels.preussen)
+    altonaSigns(object, angle, false, v.number);
   else ptlSigns(object, angle, false, v.number, v.model === 'Bayerische D XI');
   entries.set(v.id, {
     object,
     layer,
     angle,
     pose,
-    sand: entries.get(v.id)?.sand ?? 0,
     motion: entries.get(v.id)?.motion ?? initialT11Motion(v),
   });
   return object;

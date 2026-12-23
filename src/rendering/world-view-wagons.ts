@@ -135,6 +135,7 @@ export const PLAIN_SCENES = {
   s9: (m) => stateScene(createWorldS9(m)),
   s1: (m) => stateScene(createWorldG3(m)),
   g10l: (m) => stateScene(createWorldG3(m)),
+  g12: (m) => stateScene(createWorldG3(m)),
   g3: (m) => stateScene(createWorldG3(m)),
   itv: createWorldPtl,
   r33: createWorldPtl,

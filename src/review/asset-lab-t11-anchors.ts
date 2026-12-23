@@ -7,8 +7,8 @@ import type { LabView } from './asset-lab-drawing';
 import type { LabAsset } from './asset-lab-state';
 
 export function drawT11Anchors(view: LabView, asset: LabAsset) {
-  const { side, angle } = labT11View(asset),
-    parts = placedT11Parts(angle),
+  const { side, angle, key } = labT11View(asset),
+    parts = placedT11Parts(angle, false, undefined, key),
     layer = new Container();
   layer.position.set(asset.x, asset.y);
   for (const id of Object.keys(parts[0].anchors!)) {

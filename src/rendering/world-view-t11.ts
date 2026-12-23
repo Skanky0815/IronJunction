@@ -1,3 +1,4 @@
+import { cityLayouts, cityKey } from './t11-layout';
 import { withDetail } from './modular/shape-detail';
 import { updateWorkshop } from './workshop-animation';
 import { publishGearPhase } from './gear-phase';
@@ -33,14 +34,14 @@ export function createWorldT11(materials: MaterialPalette) {
         angle = gpu ? 0 : g10Direction(pose.angle),
         object = pool.take(
           v.id,
-          `t11:${driven}:${angle}:${plateKey(v.number)}`,
+          `t11:${v.model}:${driven}:${angle}:${plateKey(v.number)}`,
           () => make(entries, materials, v, driven, angle),
         );
       seatLoco(object, pose, v.number);
       if (gpu)
         turnObject(object, pose.angle, {
           label: 't11-selection',
-          draw: selection,
+          draw: (a) => selection(a, v.length),
         });
       object.getChildByLabel('t11-selection')!.visible = selected;
     },
@@ -62,27 +63,31 @@ function animate(entries: Map<string, Entry>, s: GameState) {
   return changed;
 }
 function advance(e: Entry, v: Vehicle, s: GameState) {
-  const m = t11GameMotion(e.motion, v, s);
+  const m = t11GameMotion(e.motion, v, s, cityLayouts[cityKey(v.model)].radius);
   const settled =
     (s.paused || !m.speed) &&
+    m.sand === e.motion.sand &&
     m.water === e.motion.water &&
     m.coal === e.motion.coal;
   e.motion = m;
   publishGearPhase(v.id, m.phase);
-  const key = [Math.round((m.phase * 180) / Math.PI), m.coal, m.water].join(
-    ':',
-  );
+  const key = [
+    Math.round((m.phase * 180) / Math.PI),
+    m.coal,
+    m.water,
+    m.sand,
+  ].join(':');
   const changed = key !== e.key;
   e.key = key;
   updateT11Animation(
     e.object,
-    { rotation: m.phase, coal: m.coal, water: m.water, sand: 0 },
+    { rotation: m.phase, coal: m.coal, water: m.water, sand: m.sand },
     settled,
   );
   return changed;
 }
-function selection(angle: number) {
-  const b = t11VehicleBounds(angle),
+function selection(angle: number, length: number) {
+  const b = t11VehicleBounds(angle, length),
     marker = new Graphics()
       .roundRect(
         b.left - 0.1,
@@ -103,10 +108,10 @@ function make(
   angle: number,
 ) {
   const object = withDetail(driven ? undefined : 'vehicle', () =>
-      createT11(materials, angle, false, false, v.number),
+      createT11(materials, angle, false, false, v.number, cityKey(v.model)),
     ),
     motion = entries.get(v.id)?.motion ?? initialT11Motion(v);
-  object.addChild(selection(angle));
+  object.addChild(selection(angle, v.length));
   entries.set(v.id, { object, motion, key: '' });
   return object;
 }

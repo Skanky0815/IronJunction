@@ -1,12 +1,17 @@
+import { t9Entries } from './t11-geometry';
+import { citySand } from './t11-geometry';
+import { p8Entries } from './p8-geometry';
+import { g12Entries } from './g12-family';
 import { VIC, vicServicePoints } from './vic-geometry';
 import { ITV, itvServicePoints } from './itv-geometry';
 import { r33ServicePoints } from './r33-geometry';
 import { dxiServicePoints } from './dxi-geometry';
-import { ptlServicePoints } from './ptl-geometry';
+import { ptlEntries, ptlServicePoints } from './ptl-geometry';
 import { s36ServicePoints } from './s36-geometry';
-import { t18ServicePoints } from './t18-geometry';
+import { t18Entries, t18ServicePoints } from './t18-geometry';
 import { s1ServicePoints } from './s1-geometry';
 import { g10lServicePoints } from './g10l-geometry';
+import { g12ServicePoints } from './g12-geometry';
 import { t161ServicePoints } from './t161-geometry';
 import { T3_GEOMETRY, T3_SAND_INLET } from './t3-geometry';
 import { T11_SAND_INLET } from './t11-geometry';
@@ -34,10 +39,14 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   [ITV.model]: itvServicePoints('sand'),
   'Bayerische R 3/3': r33ServicePoints('sand'),
   'Bayerische D XI': dxiServicePoints('sand'),
-  'Bayerische PtL 2/2': ptlServicePoints('sand'),
-  'Preußische T 18': t18ServicePoints('sand'),
+  ...ptlEntries(ptlServicePoints('sand')),
+  ...t18Entries(t18ServicePoints('sand')),
   'Preußische T 16.1': t161ServicePoints('sand'),
   'Preußische T 11': [anchor('sand:fill', 'body', T11_SAND_INLET)],
+  'Preußische T 9.2': [anchor('sand:fill', 'body', citySand.t92)],
+  ...t9Entries([anchor('sand:fill', 'body', citySand.t93)]),
+
+  'Preußische T 12': [anchor('sand:fill', 'body', citySand.t12)],
   'Preußische G 8.1': G81_SAND_BOXES.map((_, i) =>
     anchor(`sand:${i === 0 ? 'rear' : 'front'}`, 'engine', {
       ...g81SandFill(i),
@@ -48,13 +57,14 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische S 9': s9ServicePoints('sand'),
   'Preußische S 1': s1ServicePoints('sand'),
   'Preußische G 10': g10lServicePoints('sand'),
+  ...g12Entries((r) => g12ServicePoints('sand', r)),
   'Preußische G 3': g3ServicePoints('sand'),
-  'Preußische P 8': [
+  ...p8Entries([
     anchor('sand:front', 'engine', {
       ...P8_SAND_INLET,
       x: P8_SAND_INLET.x - P8_ART_CENTER - P8_ENGINE_CENTER,
     }),
-  ],
+  ]),
 };
 
 export function sandFillingAnchors(

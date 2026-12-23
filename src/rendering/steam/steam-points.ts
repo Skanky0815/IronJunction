@@ -1,11 +1,16 @@
+import { cityLayouts } from '../t11-layout';
+import { t9Entries } from '../../shared/t11-geometry';
+import { p8Entries } from '../../shared/p8-geometry';
+import { g12Entries } from '../../shared/g12-family';
+import { g12 } from '../../shared/g12-geometry';
 import { VIC } from '../../shared/vic-geometry';
 import { bogieTrackPose } from '../cc-track-pose';
 import { ITV } from '../../shared/itv-geometry';
 import { R33 } from '../../shared/r33-geometry';
 import { DXI } from '../../shared/dxi-geometry';
-import { PTL } from '../../shared/ptl-geometry';
+import { ptlEntries, PTL } from '../../shared/ptl-geometry';
 import { S36 } from '../../shared/s36-geometry';
-import { T18 } from '../../shared/t18-geometry';
+import { t18Entries, T18 } from '../../shared/t18-geometry';
 import { S1 } from '../../shared/s1-geometry';
 import { G10L } from '../../shared/g10l-geometry';
 import { T161 } from '../../shared/t161-geometry';
@@ -64,14 +69,14 @@ const POINTS: Record<string, SteamPoints> = {
     valve: DXI.valve,
     radius: DXI.radius,
   },
-  'Bayerische PtL 2/2': {
+  ...ptlEntries({
     part: 'body',
     shift: 0,
     chimney: PTL.chimney,
     cylinder: PTL.cylinder,
     valve: PTL.valve,
     radius: PTL.radius,
-  },
+  }),
   'Preußische T 3': {
     part: 'body',
     shift: T3_GEOMETRY.center,
@@ -80,14 +85,14 @@ const POINTS: Record<string, SteamPoints> = {
     valve: at(-1.15, 0, 3.22),
     radius: T3_GEOMETRY.radius,
   },
-  'Preußische T 18': {
+  ...t18Entries<SteamPoints>({
     part: 'body',
     shift: 0,
     chimney: T18.chimney,
     cylinder: T18.cylinder,
     valve: T18.valve,
     radius: T18.radius,
-  },
+  }),
   'Preußische T 16.1': {
     part: 'body',
     shift: 0,
@@ -95,6 +100,30 @@ const POINTS: Record<string, SteamPoints> = {
     cylinder: T161.cylinder,
     valve: T161.valve,
     radius: T161.radius,
+  },
+  'Preußische T 9.2': {
+    part: 'body',
+    shift: 0,
+    chimney: at(cityLayouts.t92.chimney, 0, cityLayouts.t92.height),
+    cylinder: at(2.45, 1.12, 0.675),
+    valve: at(-1.35, 0, 3.4),
+    radius: cityLayouts.t92.radius,
+  },
+  ...t9Entries<SteamPoints>({
+    part: 'body',
+    shift: 0,
+    chimney: at(3.4, 0, 4.2),
+    cylinder: at(2.4, 1.12, 0.9),
+    valve: at(-1.61, 0, 3.5),
+    radius: 0.675,
+  }),
+  'Preußische T 12': {
+    part: 'body',
+    shift: 0,
+    chimney: at(4.12, 0, 4.26),
+    cylinder: at(2.25, 1.12, 0.9),
+    valve: at(-1.9, 0, 3.94),
+    radius: 0.75,
   },
   'Preußische T 11': {
     part: 'body',
@@ -112,6 +141,14 @@ const POINTS: Record<string, SteamPoints> = {
     valve: at(0.2, 0, 3.94),
     radius: 0.675,
   },
+  ...g12Entries<SteamPoints>(() => ({
+    part: 'engine',
+    shift: -g12.engineCenter,
+    chimney: at(g12.chimney, 0, 4.55),
+    cylinder: g12.cylinder,
+    valve: g12.valve,
+    radius: g12.radius,
+  })),
   'Preußische G 10': {
     part: 'engine',
     shift: -G10L.engineCenter,
@@ -120,14 +157,14 @@ const POINTS: Record<string, SteamPoints> = {
     valve: G10L.valve,
     radius: G10L.radius,
   },
-  'Preußische P 8': {
+  ...p8Entries({
     part: 'engine',
     shift: -P8_ART_CENTER - P8_ENGINE_CENTER,
     chimney: at(7.43, 0, 4.16),
     cylinder: at(6.55, 1.24, 0.85),
     valve: at(0.45, 0, 4.0),
     radius: 0.875,
-  },
+  }),
   'Bayerische S 3/6': {
     part: 'engine',
     shift: -S36.engineCenter,

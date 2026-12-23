@@ -1,3 +1,8 @@
+import { p8Keys } from '../shared/p8-geometry';
+import { ptlKeys } from '../shared/ptl-geometry';
+import { locomotiveFamily } from '../shared/locomotive-families';
+import { t18Keys } from '../shared/t18-geometry';
+import { g12Keys } from '../shared/g12-family';
 import { isBayCoach } from '../shared/bay-express';
 import { workVariant } from '../shared/work-wagon-variants';
 import { addShortVariants } from './asset-lab-short-setup';
@@ -16,13 +21,14 @@ import { kesselPaints, sampleNumber } from '../rendering/kessel-plate';
 import type { Definition } from './asset-lab-catalogue';
 function locoDefinition(base: Vehicle, c: LocomotiveClass): Definition {
   return {
-    label: `Lok · ${c.short}${c.afterPeriod ? ' · nach 1920' : ''}`,
+    label: `Lok · ${locomotiveFamily(c.model) ? c.model : c.short}${c.afterPeriod ? ' · nach 1920' : ''}`,
     ...locoObject(c.key),
     prefix: 'L',
     category: 'vehicle',
     vehicle: () => ({
       ...base,
       model: c.model,
+      administration: c.administration,
       number: c.number,
       length: c.length,
       weight: c.weight,
@@ -139,18 +145,23 @@ function simpleWagonObject(key: string): Pick<Definition, 'object'> {
 
 function locoObject(key: string): Pick<Definition, 'object'> {
   if (key === 't3') return { object: { type: 't3', variant: 'model' } };
-  if (key === 't11') return { object: { type: 't11', variant: 'model' } };
-  if (key === 'p8') return { object: { type: 'p8', variant: 'model' } };
+  if (['t11', 't12', 't92', 't93', 't9w'].includes(key))
+    return { object: { type: 't11', variant: 'model' } };
+  if (p8Keys.includes(key)) return { object: { type: 'p8', variant: 'model' } };
   if (key === 's1') return { object: { type: 's1', variant: 'model' } };
   if (key === 's9') return { object: { type: 's9', variant: 'model' } };
   if (key === 'itv') return { object: { type: 'itv', variant: 'model' } };
   if (key === 'r33') return { object: { type: 'r33', variant: 'model' } };
   if (key === 'dxi') return { object: { type: 'dxi', variant: 'model' } };
-  if (key === 'ptl') return { object: { type: 'ptl', variant: 'model' } };
-  if (key === 't18') return { object: { type: 't18', variant: 'model' } };
+  if (ptlKeys.includes(key))
+    return { object: { type: 'ptl', variant: 'model' } };
+  if (t18Keys.includes(key))
+    return { object: { type: 't18', variant: 'model' } };
   if (key === 't161') return { object: { type: 't161', variant: 'model' } };
   if (key === 'g3') return { object: { type: 'g3', variant: 'model' } };
   if (key === 'g10') return { object: { type: 'g10l', variant: 'model' } };
+  if (g12Keys.includes(key))
+    return { object: { type: 'g12', variant: 'model' } };
   if (key === 'g8') return { object: { type: 'g81', variant: 'model' } };
   return {};
 }

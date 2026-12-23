@@ -1,3 +1,4 @@
+import { p8Numbers } from '../shared/p8-geometry';
 import { updateP8Animation } from '../rendering/p8-animation';
 import { p8PreviewMotion } from './asset-lab-p8-preview';
 import { drawP8MotionLabels } from './asset-lab-p8-motion-labels';
@@ -5,7 +6,7 @@ import { Container } from '../rendering/scene';
 import { createP8 } from '../rendering/p8-drawing';
 import type { P8Variant } from '../rendering/p8-model';
 import { P8 } from '../rendering/p8-spec';
-import { sampleFleet } from '../test-levels/sample-fleet';
+import { previewP8, compareP8, comparisonP8 } from './p8-comparison';
 import { comparisonTrack } from './asset-lab-g10-drawing';
 import { restoreNature, retainNature } from './asset-lab-nature-cache';
 import { definition } from './asset-lab-catalogue';
@@ -14,7 +15,7 @@ import type { LabAsset, LabState } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
 export const p8Setup = () =>
   typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'p8';
+  (compareP8() || new URLSearchParams(location.search).get('setup') === 'p8');
 export const p8Detail = () =>
   typeof location !== 'undefined' &&
   ['detail', 'ansichten'].includes(
@@ -26,7 +27,9 @@ export const p8Zoom = () =>
       (p8Detail() ? 22 : 46),
     (document.querySelector('#viewport')!.clientHeight - 45) / 34,
   );
-export function p8Catalogue(): Record<string, Definition> {
+export function p8Catalogue(
+  region: keyof typeof p8Numbers = 'preussen',
+): Record<string, Definition> {
   const variants = {
     model: 'Kartenansicht',
     side: 'Seitenansicht',
@@ -40,23 +43,21 @@ export function p8Catalogue(): Record<string, Definition> {
   };
   return Object.fromEntries(
     Object.entries(variants).map(([variant, label]) => [
-      `p8-model:${variant}`,
+      (region === 'baden' ? 'p8-baden:' : 'p8-model:') + variant,
       {
-        label: `P8 · Baukasten · ${label}`,
+        label:
+          (region === 'baden' ? 'P 8 · Baden 1153 · ' : 'P8 · Baukasten · ') +
+          label,
         prefix: 'P8-',
         category: 'vehicle',
         object: { type: 'p8', variant },
-        vehicle: () => ({
-          ...sampleFleet()['lok-01'],
-          model: 'Preußische P 8',
-          length: P8.length,
-          number: 'P 8 · 2424',
-        }),
+        vehicle: () => previewP8(region),
       },
     ]),
   );
 }
 export function p8Defaults(): LabAsset[] {
+  if (compareP8()) return comparisonP8();
   if (p8Detail())
     return [
       { id: 'A01', kind: 'p8-model:model', x: 0, y: -4, angle: Math.PI / 8 },
@@ -87,21 +88,7 @@ export function drawLabP8(view: LabView, asset: LabAsset, state: LabState) {
     animateP8(view, asset, state);
     return;
   }
-  const { variant, side, angle } = labP8View(asset);
-  const object = new Container({ label: `vehicle:${asset.kind}:draft` });
-  object.addChild(
-    comparisonTrack(
-      angle,
-      side,
-      variant === 'tender' ? 3.5 : variant === 'engine' ? 6 : 10,
-    ),
-    createP8(
-      { ...view.coalMaterials, ...view.platformMaterials },
-      angle,
-      side,
-      variant,
-    ),
-  );
+  const object = buildP8(view, asset);
   object.position.set(asset.x, asset.y);
   object.boundsArea = object.getLocalBounds().rectangle.clone();
   view.cars.addChild(object);
@@ -111,6 +98,13 @@ export function drawLabP8(view: LabView, asset: LabAsset, state: LabState) {
 }
 export function describeP8() {
   if (!p8Setup()) return;
+  if (compareP8()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'P 8 · Preußen 2424 und Baden 1153';
+    document.querySelector('footer')!.textContent =
+      'Karlsruher Los 1922 · Entwurf · Schrägansicht und Gegenseite';
+    return;
+  }
   document.querySelector('.toolbar > span')!.textContent =
     `P8 · Baukasten · ${P8.length.toLocaleString('de-DE')} m · 2’C h2 + 2’2’ T21,5`;
   document.querySelector('footer')!.textContent =
@@ -155,6 +149,31 @@ function animateP8(view: LabView, asset: LabAsset, state: LabState) {
 }
 
 export const p8Key = () =>
-  p8Setup()
-    ? `ironjunction.assetLab.p8.${p8Detail() ? 'detail' : 'matrix'}.v1`
-    : null;
+  compareP8()
+    ? 'ironjunction.assetLab.p8-vergleich.v1'
+    : p8Setup()
+      ? `ironjunction.assetLab.p8.${p8Detail() ? 'detail' : 'matrix'}.v1`
+      : null;
+
+function buildP8(view: LabView, asset: LabAsset) {
+  const { variant, side, angle } = labP8View(asset);
+  const baden =
+    asset.kind.startsWith('p8-baden:') || asset.kind === 'loco:p8-baden';
+  const object = new Container({ label: `vehicle:${asset.kind}:draft` });
+  object.addChild(
+    comparisonTrack(
+      angle,
+      side,
+      variant === 'tender' ? 3.5 : variant === 'engine' ? 6 : 10,
+    ),
+    createP8(
+      { ...view.coalMaterials, ...view.platformMaterials },
+      angle,
+      side,
+      variant,
+      baden ? p8Numbers.baden : p8Numbers.preussen,
+      baden,
+    ),
+  );
+  return object;
+}

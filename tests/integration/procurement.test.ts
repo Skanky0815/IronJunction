@@ -215,6 +215,36 @@ describe('Fahrzeugbeschaffung', () => {
     expect(validateSave(s)).toEqual(s);
   });
 
+  it.each([
+    ['Preußische T 2 (Glaskasten)', 'preussen', 7.004, 'T 2', 2000],
+    ['Badische P 8', 'baden', 19.035, 'P 8', 21500],
+    ['Württembergische T 18', 'wuerttemberg', 14.8, 'T 18', 12000],
+    ['Preußische G 12', 'preussen', 18.495, 'G 12', 20000],
+    ['Badische G 12', 'baden', 18.475, 'G 12', 20000],
+    ['Württembergische G 12', 'wuerttemberg', 18.495, 'G 12', 20000],
+    ['Sächsische XIII H', 'sachsen', 18.795, 'XIII H', 21000],
+  ] as const)(
+    'liefert %s mit eigenen Betriebsnummern',
+    (model, administration, length, short, water) => {
+      const s = rich();
+      expect(offerFor(model)?.suppliers).toEqual([administration]);
+      const orders = [buy(s, model), buy(s, model)];
+      applyCommand(s, { type: 'requestFreight' });
+      const train = s.consists.find((c) => c.id === 'uebergabe')!;
+      for (const [i, o] of orders.entries()) {
+        expect(train.vehicleIds).toContain(o.id);
+        expect(s.vehicles[o.id].length).toBeCloseTo(length, 6);
+        expect(s.vehicles[o.id]).toMatchObject({
+          model,
+          kind: 'locomotive',
+          administration,
+          water,
+          number: short + ' · ' + (7101 + i),
+        });
+      }
+      expect(validateSave(s)).toEqual(s);
+    },
+  );
   it('liefert die gekaufte G 10 mit Tender aus Preußen', () => {
     const s = rich();
     const model = 'Preußische G 10';

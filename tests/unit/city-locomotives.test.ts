@@ -1,0 +1,81 @@
+import {
+  placedT11MovingParts,
+  isT11MovingPart,
+} from '../../src/rendering/t11-moving-parts';
+import { expect, it } from 'vitest';
+import { previewCity } from '../../src/review/city-comparison';
+import { offers } from '../../src/simulation/procurement';
+import { fleetEntries } from '../../src/ui/landing/fleet-data';
+import { locomotivePersonnel } from '../../src/rendering/personnel-engine-mounts';
+import { shunterAnchor } from '../../src/rendering/shunter-anchors';
+import { placedT11Parts } from '../../src/rendering/t11-model';
+import { assemblyAnchor } from '../../src/rendering/modular/assembly';
+import { waterFillingAnchors } from '../../src/shared/vehicle-service-anchors';
+import { coalFillingAnchors } from '../../src/shared/coal-service-anchors';
+import { sandFillingAnchors } from '../../src/shared/vehicle-sand-anchors';
+import { locomotiveClass } from '../../src/simulation/locomotive-classes';
+import { plateText } from '../../src/rendering/loco-plates';
+it.each(['t92', 't93', 't12', 't9w'] as const)(
+  '%s nutzt im Kauf, Fuhrpark und Betrieb dasselbe Modell',
+  (key) => {
+    const v = previewCity(key);
+    expect(locomotiveClass(v.model)?.number).toBe(v.number);
+    expect(offers().find((o) => o.model === v.model)?.suppliers).toContain(
+      key === 't9w' ? 'wuerttemberg' : 'preussen',
+    );
+    expect(
+      fleetEntries.flatMap((e) => e.variants).find((e) => e.model === v.model)
+        ?.purchasable,
+    ).toBe(true);
+    expect(plateText('front', v.number.replace(/\d{4}$/, '7890'))).toContain(
+      '7890',
+    );
+    const pose = { x: 0, y: 0, angle: 0 };
+    for (const end of [-1, 1] as const) {
+      const ids = locomotivePersonnel(v, true, end).map((p) => p.id);
+      for (const role of ['driver', 'fireman'])
+        expect(ids.some((id) => id.startsWith('personnel:' + role))).toBe(true);
+      const parts = placedT11Parts(
+        end === 1 ? 0 : Math.PI,
+        false,
+        undefined,
+        key,
+      );
+      const anchor = (id: string) => assemblyAnchor(parts, 't11', id)!;
+      expect(shunterAnchor(v, end)?.x).toBeCloseTo(
+        end * anchor('crew:' + end).x,
+      );
+      expect(anchor('buffer:1:1').x).toBeCloseTo((end * v.length) / 2);
+      pose.angle = end === 1 ? 0 : Math.PI;
+      for (const [id, p] of [
+        ['water:left', waterFillingAnchors(v.model, pose)[0]],
+        ['water:right', waterFillingAnchors(v.model, pose)[1]],
+        ['coal:fill', coalFillingAnchors(v.model, pose)[0]],
+        ['sand:fill', sandFillingAnchors(v.model, pose)[0]],
+      ] as const) {
+        for (const c of ['x', 'y', 'z'] as const)
+          expect(p.position[c]).toBeCloseTo(anchor(id)[c], 8);
+      }
+    }
+  },
+);
+
+it('gruppiert die württembergische T 9 mit der T 9.3 im Fuhrpark', () => {
+  const group = fleetEntries.find((g) =>
+    g.variants.some((v) => v.model === 'Württembergische T 9'),
+  );
+  expect(group?.variants.map((v) => v.label)).toEqual([
+    'Preußen',
+    'Württemberg',
+  ]);
+});
+
+it('führt das Gestänge und die offenen Luken der T 9.2 im Spiel wie im Gesamtmodell', () => {
+  const motion = { rotation: 1.04, coal: 0.6, sand: 1, water: 0.8 };
+  const parts = placedT11Parts(0, false, motion, 't92').filter(isT11MovingPart);
+  const moving = placedT11MovingParts(0, motion, false, 't92');
+  expect(moving.length).toBeGreaterThan(10);
+  const byId = new Map(parts.map((p) => [p.id, p]));
+  for (const part of moving) expect(part).toEqual(byId.get(part.id));
+  expect(moving.length).toBe(parts.length);
+});

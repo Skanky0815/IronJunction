@@ -12,10 +12,10 @@ import { placedPost } from './bay-post';
 import { LOCAL_SEATING } from './bay-local-interior';
 import { localKey } from '../shared/bay-local-spec';
 import { placedLocal } from './bay-local';
-import { placedPtl } from './ptl-model';
+import { ptlModel } from './ptl-prussian';
 import { ptlAnchors } from './ptl-gear';
 import { T18 } from '../shared/t18-geometry';
-import { placedT18 } from './t18-model';
+import { t18Variant } from './t18-variant';
 import { isEsslingen } from '../shared/esslingen';
 import { containsBeer } from './beer-wagon-vehicle';
 import { beerAnchors } from './beer-wagon-anchors';
@@ -131,7 +131,7 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     contains: (_v, pose, p, padding) => containsT161(pose, p, padding, DXI),
   },
   ptl: {
-    parts: () => placedPtl(0, 0, 'model'),
+    parts: (v) => ptlModel(v.model)(),
     anchors: MODULAR_ANCHORS,
     contains: (v, pose, p, padding) =>
       containsT161(pose, p, padding, {
@@ -146,7 +146,7 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
   },
   t18: {
     contains: (_v, pose, p, padding) => containsT161(pose, p, padding, T18),
-    parts: () => placedT18(),
+    parts: (v) => t18Variant(v.administration).placed(),
     anchors: MODULAR_ANCHORS,
   },
   t161: {
@@ -154,7 +154,10 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     parts: () => placedT161Parts(),
     anchors: MODULAR_ANCHORS,
   },
-  t11: { contains: poseHit(containsT11Vehicle) },
+  t11: {
+    contains: (v, pose, p, padding) =>
+      containsT11Vehicle(pose, p, padding, v.length),
+  },
   t3: { contains: poseHit(containsT3Vehicle) },
   g81: {},
   p8: {},
@@ -163,6 +166,7 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
   g3: {},
   s1: {},
   g10l: {},
+  g12: {},
   express: {
     parts: (v) => placedExpressCoach(expressVehicleVariant(v)!),
     anchors: MODULAR_ANCHORS,

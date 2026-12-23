@@ -1,3 +1,10 @@
+import { t9Entries } from '../shared/t11-geometry';
+import { cityBase, cityKey, cityLayouts } from './t11-layout';
+import { cityAnchors } from './t11-variants';
+import { isP8, p8Entries } from '../shared/p8-geometry';
+import { isPtl } from '../shared/ptl-geometry';
+import { isT18 } from '../shared/t18-geometry';
+import { isG12, g12Entries } from '../shared/g12-family';
 import { VIC } from '../shared/vic-geometry';
 import { vicCrew } from './vic-anchors';
 import { ITV } from '../shared/itv-geometry';
@@ -10,7 +17,9 @@ import { s36Crew } from './s36-anchors';
 import { anchors as t18Anchors } from './t18-anchors';
 import { s1Crew, s1DisplayOffset } from './s1-model';
 import { g10lAnchors } from './g10l-anchors';
+import { g12Anchors } from './g12-anchors';
 import { g10lDisplayOffset } from './g10l-model';
+import { g12DisplayOffset } from './g12-model';
 import { t161CrewAnchors } from './t161-anchors';
 import { p8Anchors } from './p8-anchors';
 import { p8DisplayOffset } from './p8-model';
@@ -61,7 +70,8 @@ export function locomotivePersonnel(
 }
 function componentOffset(model: string) {
   if (model === 'Preußische G 10') return g10lDisplayOffset('engine');
-  if (model === 'Preußische P 8') return p8DisplayOffset('engine');
+  if (isG12(model)) return g12DisplayOffset('engine');
+  if (isP8(model)) return p8DisplayOffset('engine');
   if (model === 'Bayerische S 3/6') return s36Offset('engine');
   if (model === 'Preußische S 9') return s9DisplayOffset('engine');
   if (model === 'Preußische S 1') return s1DisplayOffset('engine');
@@ -82,10 +92,15 @@ const TURNED: Record<string, [number, number]> = {
   'Bayerische R 3/3': [0.43, 0],
   'Preußische T 3': [0.85, 0.08],
   'Preußische T 16.1': [0.65, 0],
+  'Preußische T 9.2': [0.85, 0.08],
+  ...t9Entries<[number, number]>([0.85, 0.08]),
+
+  'Preußische T 12': [0.85, 0.08],
   'Preußische T 11': [0.85, 0.08],
   'Preußische G 8.1': [0.65, 0],
   'Preußische G 10': [0.5, 0.08],
-  'Preußische P 8': [0.5, 0.08],
+  ...g12Entries<[number, number]>(() => [0.5, 0.08]),
+  ...p8Entries<[number, number]>([0.5, 0.08]),
   'Bayerische S 3/6': [0.08, 0.07],
   'Preußische S 9': [0.5, 0.08],
   'Preußische S 1': [0.4, 0.08],
@@ -112,17 +127,19 @@ function engineAnchors(model: string) {
   if (model === ITV.model) return itvCrew;
   if (model === 'Bayerische R 3/3') return r33;
   if (model === 'Bayerische D XI') return dxi;
-  if (model === 'Bayerische PtL 2/2') return ptl;
+  if (isPtl(model)) return ptl;
   if (model === 'Preußische G 10') return g10lAnchors('engine');
-  if (model === 'Preußische P 8') return p8Anchors('engine');
+  if (isG12(model)) return g12Anchors('engine', true);
+  if (isP8(model)) return p8Anchors('engine');
   if (model === 'Bayerische S 3/6') return s36Crew;
   if (model === 'Preußische S 9') return s9CrewAnchors();
   if (model === 'Preußische S 1') return s1Crew();
   if (model === 'Preußische G 3') return g3CrewAnchors();
   if (model === 'Preußische T 3') return t3AttachmentAnchors();
-  if (model === 'Preußische T 18') return t18Anchors;
+  if (isT18(model)) return t18Anchors;
   if (model === 'Preußische T 16.1') return t161CrewAnchors();
-  if (model === 'Preußische T 11') return t11Anchors();
+  if (cityLayouts[cityKey(model)].model === model)
+    return cityAnchors(cityBase(cityKey(model)), t11Anchors());
   if (model !== 'Preußische G 8.1') return null;
   const a = g81Anchors('engine');
   return {

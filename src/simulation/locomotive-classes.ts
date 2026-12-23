@@ -1,7 +1,11 @@
+import { p8Numbers } from '../shared/p8-geometry';
+import { t18Numbers } from '../shared/t18-geometry';
+import { regions, g12Numbers, g12Short, isG12 } from '../shared/g12-family';
+import { g12Length } from '../shared/g12-geometry';
 import { VIC } from '../shared/vic-geometry';
 import { ITV } from '../shared/itv-geometry';
 import { DXI } from '../shared/dxi-geometry';
-import { PTL } from '../shared/ptl-geometry';
+import { PTL, ptlModels, altonaNumber } from '../shared/ptl-geometry';
 import type { RegisteredCab } from '../shared/cab-profile';
 import { locomotiveName, type Railway } from '../shared/railways';
 import { finishedLocomotive } from './finished-vehicles';
@@ -51,7 +55,11 @@ function sandCapacity(key: string) {
     dxi: 100,
     ptl: 50,
     t3: 100,
+    t92: 150,
+    t93: 150,
+    t9w: 150,
     t11: 150,
+    t12: 150,
     g8: 300,
     p8: 250,
   };
@@ -241,14 +249,99 @@ const glaskasten: LocomotiveRow = {
   assumed: [],
   source: 'https://www.dampflokmuseum.de/das-museum/exponate/98-307',
 };
+function prussianGlaskasten(): LocomotiveClass {
+  const base = fromRow(glaskasten, 'bayern');
+  return {
+    ...base,
+    key: 'ptl-preussen',
+    model: ptlModels.preussen,
+    short: 'T 2',
+    administration: 'preussen',
+    suppliers: ['preussen'],
+    number: altonaNumber,
+    since: 1909,
+    built: 3,
+    info: 'Die preußische Ausführung des Glaskastens mit Blindwelle zieht leichte Personenzüge. Die kleinen Vorräte eignen sich für kurze Strecken.',
+    assumed: [
+      ...base.assumed,
+      'Leistungs- und Vorratswerte nach der bayerischen PtL 2/2',
+    ],
+    source: 'https://de.wikipedia.org/wiki/Preu%C3%9Fische_T_2',
+  };
+}
+function regionalG12(r: (typeof regions)[number]) {
+  const base = gueterzugRows.find((row) => row.key === 'g12')!;
+  const saxon = r === 'sachsen';
+  return fromRow(
+    {
+      ...base,
+      key: 'g12-' + r,
+      short: g12Short(r),
+      serial: g12Numbers[r].split(' · ')[1],
+      since: r === 'baden' ? 1918 : 1919,
+      built: null,
+      length: g12Length(r),
+      water: saxon ? 21 : 20,
+      weight: base.weight + (saxon ? 1 : 0),
+      assumed: [
+        ...base.assumed,
+        'Dienstmasse',
+        ...(r === 'baden' ? [] : ['Länge über Puffer']),
+      ],
+    },
+    r,
+  );
+}
 export const locomotiveClasses: LocomotiveClass[] = [
   ...prussianRows.map((row) => fromRow(row, 'preussen')),
   fromRow(bavarianPacific, 'bayern'),
   fromRow(glaskasten, 'bayern'),
+  prussianGlaskasten(),
+  fromRow(
+    {
+      ...personenzugRows.find((row) => row.key === 'p8')!,
+      key: 'p8-baden',
+      serial: p8Numbers.baden.split(' · ')[1],
+      since: 1922,
+      afterPeriod: true,
+      built: 40,
+      source:
+        'https://www.gartenbahn-boerrstadt.de/wp-content/uploads/2020/06/Preussische_P8.pdf#page=3',
+    },
+    'baden',
+  ),
   fromRow(r33, 'bayern'),
   fromRow(dxi, 'bayern'),
   fromRow(itv, 'sachsen'),
   fromRow(vic, 'baden'),
+  ...regions.map(regionalG12),
+  fromRow(
+    {
+      ...tenderRows.find((r) => r.key === 't93')!,
+      key: 't9w',
+      short: 'T 9',
+      serial: '1102',
+      since: 1906,
+      built: 10,
+      weight: 59.61,
+      maxSpeed: 60,
+      assumed: ['Leistung', 'Vorräte'],
+      source: 'https://de.wikipedia.org/wiki/Württembergische_T_9',
+    },
+    'wuerttemberg',
+  ),
+  fromRow(
+    {
+      ...tenderRows.find((row) => row.key === 't18')!,
+      key: 't18-wuerttemberg',
+      serial: t18Numbers.wuerttemberg.split(' · ')[1],
+      since: 1919,
+      built: 20,
+      source:
+        'https://www.dampflokomotivarchiv.de/index.php?action=portrait&id=115772&nav=1406157',
+    },
+    'wuerttemberg',
+  ),
 ];
 
 export function locomotiveClass(model: string) {
@@ -291,5 +384,6 @@ export type LocomotiveGroup = 'S' | 'G' | 'P' | 'T';
 
 export function locomotiveGroup(c: LocomotiveClass): LocomotiveGroup {
   if (!c.tender) return 'T';
+  if (isG12(c.model)) return 'G';
   return c.short.charAt(0) as LocomotiveGroup;
 }

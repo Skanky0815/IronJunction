@@ -1,3 +1,5 @@
+import { g12 } from '../../src/shared/g12-geometry';
+import { placedG12Parts } from '../../src/rendering/g12-model';
 import { describe, expect, it } from 'vitest';
 import { G10L } from '../../src/shared/g10l-geometry';
 import { vehicleParts } from '../../src/shared/vehicle-parts';
@@ -225,30 +227,40 @@ describe('Preußische G 10', () => {
       }
     });
   }
+});
+describe('G 10 und G 12', () => {
   it.each(levels())(
     'richtet Füllstellen an beiden Fahrzeugteilen aus – $id',
     (level) => {
       const state = level.build();
-      const loco = state.vehicles['g10l-5401'];
-      expect(vehicleKind(loco)).toBe('g10l');
-      expect(loco.length).toBeCloseTo(G10L.length);
+      const isG12 = level.id.startsWith('g12');
+      const family = isG12 ? 'g12' : 'g10l';
+      const placed = isG12 ? placedG12Parts : placedG10lParts;
+      const length = isG12 ? g12.length : G10L.length;
+      const loco = state.vehicles[isG12 ? 'g12-5593' : 'g10l-5401'];
+      expect(vehicleKind(loco)).toBe(family);
+      expect(loco.length).toBeCloseTo(length);
       const [engine, tender] = vehiclePartPoses(state, loco.id);
       expect(Math.abs(engine.angle - tender.angle)).toBeCloseTo(
-        level.id.includes('kurve') ? G10L.length / 254 : 0,
+        level.id.includes('kurve') ? length / 254 : 0,
         2,
       );
-      for (const [pose, anchor, fill] of [
-        [engine, 'sand:front', sandFillingAnchors],
-        [tender, 'water:center', waterFillingAnchors],
-        [tender, 'coal:fill', coalFillingAnchors],
+      for (const [pose, anchor, fill, index] of [
+        [engine, 'sand:front', sandFillingAnchors, isG12 ? 1 : 0],
+        ...(isG12
+          ? [[engine, 'sand:rear', sandFillingAnchors, 0] as const]
+          : []),
+        [tender, 'water:center', waterFillingAnchors, 0],
+        [tender, 'coal:fill', coalFillingAnchors, 0],
       ] as const) {
         const part = pose.partId === 'engine' ? 'engine' : 'tender';
         const local = assemblyAnchor(
-          placedG10lParts(pose.angle, part),
-          'g10l:' + part,
+          placed(pose.angle, part),
+          family + ':' + part,
           anchor,
         )!;
-        const actual = fill(model, engine, { engine, tender })[0].position;
+        const actual = fill(loco.model, engine, { engine, tender })[index]
+          .position;
         expect(actual.x).toBeCloseTo(pose.x + local.x, 6);
         expect(actual.y).toBeCloseTo(pose.y + local.y, 6);
       }

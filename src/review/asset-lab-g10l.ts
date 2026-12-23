@@ -1,4 +1,7 @@
+import { regions, liveries, type Region } from '../rendering/g12-liveries';
+import { g12 } from '../shared/g12-geometry';
 import { s1PreviewMotion } from './asset-lab-s1-preview';
+import { createG12, regionalDrawings } from '../rendering/g12-drawing';
 import { createS1 } from '../rendering/s1-drawing';
 import { s1Vehicle } from './s1-vehicle';
 import { Container } from '../rendering/scene';
@@ -7,7 +10,7 @@ import { createG10l } from '../rendering/g10l-drawing';
 import type { G3Variant } from '../rendering/g3-model';
 import type { G3Motion } from '../rendering/g3-motion';
 import { G10L } from '../shared/g10l-geometry';
-import { g10lVehicle } from './g10l-vehicle';
+import { g10lVehicle, g12Vehicle } from './g10l-vehicle';
 import { comparisonTrack } from './asset-lab-g10-drawing';
 import { definition } from './asset-lab-catalogue';
 import type { Definition } from './asset-lab-catalogue';
@@ -16,6 +19,26 @@ import { restoreNature, retainNature } from './asset-lab-nature-cache';
 import { objectPreview, type PreviewSpec } from './asset-lab-preview-model';
 import type { LabAsset, LabState } from './asset-lab-state';
 
+function g12Page() {
+  const key =
+    typeof location === 'undefined'
+      ? null
+      : new URLSearchParams(location.search).get('setup');
+  return key === 'g12' ||
+    key === 'g12-vergleich' ||
+    regions.some((r) => key === 'g12-' + r)
+    ? key
+    : null;
+}
+export const labRegion = (asset: LabAsset) =>
+  regions.find(
+    (r) =>
+      asset.kind === 'loco:g12-' + r ||
+      asset.kind.startsWith('g12-' + r + '-model:'),
+  );
+export const g12Setup = () => !!g12Page();
+export const isLabG12 = (asset: LabAsset) =>
+  definition(asset.kind).object?.type === 'g12';
 export const s1Setup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 's1';
@@ -25,7 +48,8 @@ export const g10lSetup = () =>
 
 export const g10lZoom = () =>
   Math.min(
-    (document.querySelector('#viewport')!.clientWidth - 50) / 50,
+    (document.querySelector('#viewport')!.clientWidth - 50) /
+      (g12Page() === 'g12-vergleich' ? 80 : 50),
     (document.querySelector('#viewport')!.clientHeight - 45) / 34,
   );
 
@@ -39,31 +63,56 @@ const VARIANTS: Record<G3Variant, string> = {
   chassis: 'Fahrwerk',
 };
 
-export function g10lCatalogue(s1 = false): Record<string, Definition> {
+const families = {
+  s1: { name: 'S 1', tender: '3 T 12', vehicle: s1Vehicle },
+  g10l: { name: 'G 10', tender: '3 T 16,5', vehicle: g10lVehicle },
+  g12: { name: 'G 12', tender: '3 T 20', vehicle: g12Vehicle },
+};
+export function g10lCatalogue(
+  type: keyof typeof families = 'g10l',
+  region?: Region,
+): Record<string, Definition> {
+  const family = families[type];
+  const tender = region === 'sachsen' ? 'sä 3 T 21' : family.tender;
   return Object.fromEntries(
     Object.entries(VARIANTS).map(([variant, label]) => [
-      `${s1 ? 's1' : 'g10l'}-model:${variant}`,
+      (region ? 'g12-' + region : type) + '-model:' + variant,
       {
-        label: s1
-          ? `S 1 · Baukasten · ${variant === 'tender' ? 'Tender 3 T 12' : label}`
-          : `G 10 · Baukasten · ${label}`,
-        prefix: s1 ? 'S1-' : 'G10L-',
+        label:
+          (region ? 'G 12 · ' + liveries[region].label : family.name) +
+          ' · Baukasten · ' +
+          (variant === 'tender' ? 'Tender ' + tender : label),
+        prefix: type.toUpperCase() + '-',
         category: 'vehicle',
-        object: { type: s1 ? 's1' : 'g10l', variant },
-        vehicle: s1 ? s1Vehicle : g10lVehicle,
+        object: { type, variant },
+        vehicle: region ? () => g12Vehicle(region) : family.vehicle,
       },
     ]),
   );
 }
 
 export const tenderLabKey = () =>
-  s1Setup()
-    ? 'ironjunction.assetLab.s1.v1'
-    : g10lSetup()
-      ? 'ironjunction.assetLab.g10l.v2'
-      : null;
+  g12Setup()
+    ? 'ironjunction.assetLab.' + g12Page() + '.v1'
+    : s1Setup()
+      ? 'ironjunction.assetLab.s1.v1'
+      : g10lSetup()
+        ? 'ironjunction.assetLab.g10l.v2'
+        : null;
+function comparison(): LabAsset[] {
+  return ['g12', ...regions.map((r) => 'g12-' + r)].flatMap((key, i) =>
+    [0, Math.PI, 0].map((angle, j) => ({
+      id: 'ABS'[j] + '0' + (i + 1),
+      kind: key + '-model:' + (j === 2 ? 'side' : 'model'),
+      x: 20 * i - 30,
+      y: 12 * j - 11,
+      angle,
+    })),
+  );
+}
 export function g10lDefaults(): LabAsset[] {
-  const prefix = s1Setup() ? 's1' : 'g10l';
+  const prefix = g12Page() ?? (s1Setup() ? 's1' : 'g10l');
+  if (prefix === 'g12-vergleich') return comparison();
   const asset = (
     id: string,
     variant: G3Variant,
@@ -94,17 +143,24 @@ export function g10lDefaults(): LabAsset[] {
 export const isLabS1 = (asset: LabAsset) =>
   definition(asset.kind).object?.type === 's1';
 
+function trackHalfLength(variant: G3Variant) {
+  if (variant === 'front' || variant === 'rear') return 2;
+  return variant === 'tender' ? 3.6 : variant === 'engine' ? 6.6 : 10;
+}
 export function drawLabG10l(view: LabView, asset: LabAsset, state: LabState) {
   if (restoreNature(view, asset)) return animate(view, asset, state);
   const { variant, side, angle } = labG10lView(asset);
   const object = new Container({ label: `vehicle:${asset.kind}:draft` });
+  const region = labRegion(asset);
   object.addChild(
-    comparisonTrack(
-      angle,
-      side,
-      variant === 'tender' ? 3.6 : variant === 'engine' ? 6.6 : 10,
-    ),
-    (isLabS1(asset) ? createS1 : createG10l)(
+    comparisonTrack(angle, side, trackHalfLength(variant)),
+    (region
+      ? regionalDrawings[region]
+      : isLabG12(asset)
+        ? createG12
+        : isLabS1(asset)
+          ? createS1
+          : createG10l)(
       { ...view.coalMaterials, ...view.platformMaterials },
       angle,
       side,
@@ -134,10 +190,10 @@ function animate(view: LabView, asset: LabAsset, state: LabState) {
   );
 }
 
-export function g10lPreviewSpec(): PreviewSpec {
+export function g10lPreviewSpec(type: 'g10l' | 'g12' = 'g10l'): PreviewSpec {
   return {
     kind: 'vehicle',
-    title: 'G 10: Fahrwerk',
+    title: families[type].name + ': Fahrwerk',
     duration: 8,
     states: [
       { value: 'halt', label: 'Stillstand' },
@@ -159,7 +215,8 @@ export function g10lPreviewMotion(asset: LabAsset, state: LabState): G3Motion {
     eased = t * t * (3 - 2 * t);
   return {
     rotation: ['rolling', 'reverseRolling'].includes(p.value)
-      ? ((p.value === 'rolling' ? -1 : 1) * time * (6 / 3.6)) / G10L.radius
+      ? ((p.value === 'rolling' ? -1 : 1) * time * (6 / 3.6)) /
+        (isLabG12(asset) ? g12.radius : G10L.radius)
       : 0,
     sand: p.value === 'half' ? eased : p.value === 'straight' ? 1 - eased : 0,
     water:
@@ -167,6 +224,30 @@ export function g10lPreviewMotion(asset: LabAsset, state: LabState): G3Motion {
   };
 }
 
+function describeG12() {
+  const page = g12Page();
+  const region = regions.find((r) => page === 'g12-' + r);
+  const title = document.querySelector('.toolbar > span')!;
+  if (page === 'g12-vergleich') {
+    title.textContent =
+      'G 12 · Preußen 5593 · ' +
+      regions.map((r) => liveries[r].label).join(' · ');
+    document.querySelector('footer')!.textContent =
+      'A · Lokführerseite   B · Gegenseite   S · Seitenansicht   ·   3 T 20 · Sachsen mit sä 3 T 21 (Maße angenähert)';
+    return;
+  }
+  title.textContent =
+    region === 'sachsen'
+      ? 'XIII H · Sachsen 1185 · sä 3 T 21 · 18,795 m (Annahme)'
+      : 'G 12 · ' +
+        (region ? liveries[region].label : 'Magdeburg 5593') +
+        ' · ' +
+        (region === 'baden' ? '18,475' : '18,495') +
+        ' m · 1′E h3 + 3 T 20';
+  document.querySelector('footer')!.textContent =
+    'A01/B01 · Karte   A02/B02 · Seiten   E01 · Lok   T01 · Tender   F01/R01 · Front und Heck   P01 · Fahrwerk   S01 · Stellwerk';
+  return;
+}
 export function describeG10l() {
   if (s1Setup()) {
     document.querySelector('.toolbar > span')!.textContent =
@@ -175,6 +256,7 @@ export function describeG10l() {
       'A01/B01 · Karte   A02/B02 · Seiten   E01 · Lok   T01 · Tender   F01/R01 · Front und Heck   P01 · Fahrwerk   S01 · Stellwerk';
     return;
   }
+  if (g12Setup()) return describeG12();
   if (!g10lSetup()) return;
   document.querySelector('.toolbar > span')!.textContent =
     `G 10 · Baukasten · ${G10L.length.toLocaleString('de-DE')} m · E h2 + 3 T 16,5`;

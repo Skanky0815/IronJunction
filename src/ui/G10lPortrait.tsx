@@ -1,27 +1,46 @@
+import { g12Region, g12Numbers, isG12 } from '../shared/g12-family';
+import { regionalModel } from '../rendering/g12-liveries';
+import { placedG12Parts } from '../rendering/g12-model';
+import { regionalSigns, G12_PLAQUES } from '../rendering/g12-drawing';
 import { useEffect, useRef, useState } from 'react';
-import { placedG10lParts, g10lDisplayOffset } from '../rendering/g10l-model';
+import { placedG10lParts } from '../rendering/g10l-model';
 import { portraitPlates } from '../rendering/loco-plates';
 import { G10L_NUMBER, G10L_PLAQUES } from '../rendering/g10l-drawing';
 import { mountWagonPortrait } from '../rendering/g10-portrait';
-export function G10lPortrait({ number = G10L_NUMBER }: { number?: string }) {
+type Props = { model?: string; number?: string };
+function portrait(model: string, number?: string) {
+  const region = g12Region(model),
+    g12 = isG12(model);
+  const local = region ? regionalModel(region) : undefined;
+  const signs =
+    region && local
+      ? regionalSigns(region, local.shift)
+      : g12
+        ? G12_PLAQUES
+        : G10L_PLAQUES;
+  return {
+    parts: local ? local.placed() : g12 ? placedG12Parts() : placedG10lParts(),
+    plates: portraitPlates(
+      signs,
+      number ?? (g12 ? g12Numbers[region ?? 'preussen'] : G10L_NUMBER),
+    ),
+  };
+}
+export function G10lPortrait({ model = 'Preußische G 10', number }: Props) {
   const host = useRef<HTMLDivElement>(null),
     [failed, setFailed] = useState(false);
-  useEffect(
-    () =>
-      mountWagonPortrait(
-        host.current!,
-        placedG10lParts(),
-        portraitPlates(G10L_PLAQUES, number, g10lDisplayOffset('model')),
-        () => setFailed(true),
-      ),
-    [number],
-  );
+  useEffect(() => {
+    const { parts, plates } = portrait(model, number);
+    return mountWagonPortrait(host.current!, parts, plates, () =>
+      setFailed(true),
+    );
+  }, [number, model]);
   return (
     <div
       ref={host}
       className="vehicle-side-image"
       role="img"
-      aria-label="Seitenansicht: Preußische G 10 mit Tender"
+      aria-label={'Seitenansicht: ' + model + ' mit Tender'}
     >
       {failed ? 'Seitenansicht konnte nicht geladen werden.' : null}
     </div>

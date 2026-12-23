@@ -112,6 +112,7 @@ const MODEL_TYPES = [
   's9',
   'g3',
   's1',
+  'g12',
   'g10l',
   'g81',
   's36',

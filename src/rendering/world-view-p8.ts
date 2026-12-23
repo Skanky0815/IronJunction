@@ -49,6 +49,21 @@ export function createWorldP8(materials: MaterialPalette) {
     },
   };
 }
+function drawPart(
+  materials: MaterialPalette,
+  angle: number,
+  part: PartId,
+  v: Vehicle,
+) {
+  return createP8(
+    materials,
+    angle,
+    false,
+    part,
+    v.number,
+    v.administration === 'baden',
+  );
+}
 function placePart(
   pool: DisplayPool<Container>,
   v: Vehicle,
@@ -62,9 +77,9 @@ function placePart(
     id = `${v.id}/${pose.partId}`;
   const object = pool.take(
     id,
-    `p8:${pose.partId}:${angle}:${plateKey(v.number)}`,
+    `p8:${v.administration}:${pose.partId}:${angle}:${plateKey(v.number)}`,
     () => {
-      const object = createP8(materials, angle, false, pose.partId, v.number),
+      const object = drawPart(materials, angle, pose.partId, v),
         motion = entries.get(id)?.motion ?? initialP8Motion(v);
       object.addChild(selection(angle, pose.partId));
       entries.set(id, makeEntry(object, motion, v.id, pose.partId));

@@ -70,7 +70,12 @@ const coaches = (): LevelSection[] => [
 ];
 
 const locomotives = (): LevelSection[] => [
-  ...listed(g10lLevels(), ['g10l-kurve', 'g10l-kurve-rueckwaerts']),
+  ...listed(g10lLevels(), [
+    'g12-kurve',
+    'g12-kurve-rueckwaerts',
+    'g10l-kurve',
+    'g10l-kurve-rueckwaerts',
+  ]),
   { key: 'itv', build: () => parkedItv(1) },
   { key: 'itv-rueckwaerts', build: () => parkedItv(-1) },
   ...listed(s1Levels(), ['s1-kurve', 's1-kurve-rueckwaerts']),

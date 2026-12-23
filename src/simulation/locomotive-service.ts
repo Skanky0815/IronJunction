@@ -13,10 +13,20 @@ const prussianServices: Record<string, ServiceClass> = {
     tractiveEffort: 70,
     info: 'Dreiachsige Tenderlok für den Verschub und leichte Nebenbahnen. In Falkenried die Rangierlok, die Wagen zustellt, abholt und an die Ladestellen bringt.',
   },
+  'T 9.2': {
+    categories: ['P', 'Ng', 'Üb', 'Lz'],
+    tractiveEffort: 85,
+    info: 'Tenderlok für Personen- und Güterzüge auf Nebenbahnen. Mit vorderer Laufachse erreicht sie 60 km/h. Ihre kleineren Vorräte erfordern häufigere Versorgungsstopps als bei der T 9.3.',
+  },
   'T 9.3': {
     categories: ['P', 'Ng', 'Üb', 'Lz'],
     tractiveEffort: 95,
     info: 'Kräftige Tenderlok für Personen- und Güterzüge auf Nebenbahnen. Mit vorderer Laufachse fährt sie in beiden Richtungen gleich gut und braucht keine Drehscheibe.',
+  },
+  'T 12': {
+    tractiveEffort: 110,
+    categories: ['E', 'P', 'Ng', 'Üb', 'Lz'],
+    info: 'Heißdampf-Tenderlok für Vorortzüge mit vielen Halten. Sie erreicht in beiden Richtungen 80 km/h und kann auch Nahgüterzüge übernehmen.',
   },
   'T 11': {
     categories: ['D', 'E', 'P', 'Ng', 'Üb', 'Lz'],
@@ -39,6 +49,10 @@ const prussianServices: Record<string, ServiceClass> = {
   'G 8.1': {
     categories: ['Msdz', 'Dg', 'Ng', 'Üb', 'Lz'],
     info: 'Heißdampf-Güterzuglok für schwere Züge. Zuverlässig und zugkräftig, später auch im schweren Rangierdienst.',
+  },
+  'G 12': {
+    categories: ['Msdz', 'Dg'],
+    info: 'Drillingslok für schwere Güterzüge. Ihre hohe Zugkraft hilft besonders auf Steigungen.',
   },
   'G 10': {
     categories: ['Msdz', 'Dg'],
@@ -69,7 +83,23 @@ export const serviceClasses: Partial<
   Record<Railway, Record<string, ServiceClass>>
 > = {
   preussen: prussianServices,
+  wuerttemberg: {
+    'T 9': {
+      ...prussianServices['T 9.3'],
+      info: 'Esslingen lieferte zehn T 9 nach dem Vorbild der preußischen T 9.3. Sie zieht Personen- und Güterzüge auf Nebenbahnen mit bis zu 60 km/h.',
+    },
+    'T 18': {
+      categories: prussianServices['T 18'].categories,
+      info: 'Die württembergische T 18 erreicht in beiden Fahrtrichtungen 100 km/h und eignet sich für Schnell-, Eil- und Personenzüge.',
+    },
+    'G 12': prussianServices['G 12'],
+  },
   baden: {
+    'P 8': {
+      categories: prussianServices['P 8'].categories,
+      info: 'Die Karlsruher P 8 von 1922 zieht Personen-, Eil- und Schnellzüge. Mit dem Tender voraus ist die Geschwindigkeit begrenzt.',
+    },
+    'G 12': prussianServices['G 12'],
     'VI c': {
       categories: ['P', 'Ng', 'Üb', 'Lz'],
       tractiveEffort: 110,
@@ -77,6 +107,7 @@ export const serviceClasses: Partial<
     },
   },
   sachsen: {
+    'XIII H': prussianServices['G 12'],
     'I TV': {
       categories: ['P', 'Ng', 'Üb', 'Lz'],
       tractiveEffort: 85,

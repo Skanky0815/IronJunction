@@ -1,6 +1,10 @@
+import { p8Entries } from '../shared/p8-geometry';
+import { g12Entries } from '../shared/g12-family';
+import { g12Extension } from '../shared/g12-geometry';
 import { s36Offset } from '../shared/s36-geometry';
 import { s1DisplayOffset } from './s1-model';
 import { g10lDisplayOffset } from './g10l-model';
+import { g12DisplayOffset } from './g12-model';
 import type { GameState, Vehicle } from '../shared/types';
 import { point } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
@@ -17,12 +21,13 @@ type Pose = { x: number; y: number; angle: number };
 type Unit = 'engine' | 'tender';
 
 const OFFSETS: Record<string, (unit: Unit) => number> = {
-  'Preußische P 8': p8DisplayOffset,
+  ...p8Entries(p8DisplayOffset),
   'Bayerische S 3/6': s36Offset,
   'Preußische S 9': s9DisplayOffset,
   'Preußische S 1': s1DisplayOffset,
   'Preußische G 3': g3DisplayOffset,
   'Preußische G 10': g10lDisplayOffset,
+  ...g12Entries(() => g12DisplayOffset),
   'Preußische G 8.1': g81DisplayOffset,
 };
 
@@ -48,5 +53,8 @@ export function locoSlotFrame(
   const unit: Unit =
     v.model === 'Bayerische S 3/6' && end === 1 ? 'engine' : 'tender';
   const part = vehiclePartPoses(s, v.id).find((p) => p.partId === unit);
-  return part ? { pose: part, dx: offset(unit) } : { pose, dx: 0 };
+  const extra = g12Extension(v);
+  return part
+    ? { pose: part, dx: offset(unit) + (extra < 0 ? -extra : end * extra) / 2 }
+    : { pose, dx: 0 };
 }

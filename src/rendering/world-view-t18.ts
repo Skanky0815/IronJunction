@@ -6,7 +6,7 @@ import type { VehiclePose } from './vehicle-layout';
 import { Container, Graphics } from './scene';
 import { ModelLayer } from './model-layer';
 import { addLocoPlates, plateKey, seatLoco } from './loco-plate-lettering';
-import { placedT18, t18Plates } from './t18-model';
+import { t18Variant } from './t18-variant';
 import { closed } from './t18-service';
 import { sides, type Bogies } from './t18-gear';
 import {
@@ -68,6 +68,7 @@ function draw(e: Entry, v: Vehicle, s: GameState, materials: MaterialPalette) {
   const timing = workshopTiming(s, v.id);
   const service = {
     ...closed,
+    sand: m.sand,
     coal: m.coal,
     water: m.water,
     cleaning: timing
@@ -84,9 +85,9 @@ function draw(e: Entry, v: Vehicle, s: GameState, materials: MaterialPalette) {
   if (e.key === key) return false;
   e.key = key;
   const bogies = t18Bogies(s, v, e.pose);
-  const parts = placedT18(e.angle, false, m.phase, service, bogies).filter(
-    (q) => !q.id.startsWith('t18:hook:'),
-  );
+  const parts = t18Variant(v.administration)
+    .placed(e.angle, false, m.phase, service, bogies)
+    .filter((q) => !q.id.startsWith('t18:hook:'));
   if (!gpuActive() || !poseAssembly(e.layer, parts, materials))
     paintCoachLayer(e.layer, parts, materials, false);
   return true;
@@ -100,7 +101,10 @@ function build(
   const object = new Container({ label: 'vehicle:t18' }),
     layer = new ModelLayer();
   object.addChild(layer, selection(angle));
-  addLocoPlates(object, t18Plates, v.number, { angle, side: false });
+  addLocoPlates(object, t18Variant(v.administration).signs, v.number, {
+    angle,
+    side: false,
+  });
   entries.set(v.id, {
     object,
     layer,
@@ -136,7 +140,8 @@ export function createWorldT18(materials: MaterialPalette) {
       s?: GameState,
     ) {
       const angle = gpuActive() ? 0 : pose.angle;
-      const key = 't18:' + angle + ':' + plateKey(v.number);
+      const key =
+        't18:' + v.administration + ':' + angle + ':' + plateKey(v.number);
       const obj = pool.take(v.id, key, () => build(entries, v, angle, pose));
       const entry = entries.get(v.id)!;
       entry.pose = pose;

@@ -1,3 +1,7 @@
+import {
+  placedG12Parts,
+  placedG12MovingParts,
+} from '../../src/rendering/g12-model';
 import { roadDucts, wireRoadCover } from '../../src/rendering/wire-road-ducts';
 import { glowArrays } from '../../src/rendering/gpu/gpu-light-glows';
 import {
@@ -188,6 +192,12 @@ describe('Geometriebudget der Falkenried-Karte', () => {
       vehicleBudget({ vertices: 0, length: g10.length, engine: true }),
     );
   });
+  it('hält die G 12 einschließlich Tender im Lokbudget je Meter', () => {
+    const g12 = locomotiveClasses.find((c) => c.key === 'g12')!;
+    expect(vertices(placedG12Parts())).toBeLessThanOrEqual(
+      vehicleBudget({ vertices: 0, length: g12.length, engine: true }),
+    );
+  });
 
   it('hält Ortsbauten im Budget je Gebäude und je Standort', () => {
     const { total, sites, variants } = settlement();
@@ -245,6 +255,16 @@ const GEARS: Record<string, (rotation: number) => PlacedPart[]> = {
       },
       'model',
     ),
+  g12: (rotation) =>
+    placedG12MovingParts(
+      0,
+      {
+        rotation,
+        sand: Math.sin(rotation) ** 2,
+        water: Math.sin(rotation) ** 2,
+      },
+      'model',
+    ),
   t3: (rotation) => placedT3MovingParts(0, rotation),
   t11: (rotation) => placedT11MovingParts(0, { ...T11_REST, rotation }, false),
   g81: (rotation) =>
@@ -253,6 +273,7 @@ const GEARS: Record<string, (rotation: number) => PlacedPart[]> = {
 };
 const BONE_BUDGET: Record<string, number> = {
   g10l: 100,
+  g12: 100,
   t3: 60,
   t11: 160,
   g81: 480,

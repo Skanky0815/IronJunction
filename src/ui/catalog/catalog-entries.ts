@@ -1,3 +1,4 @@
+import { locomotiveFamily } from '../../shared/locomotive-families';
 import { railways, type Railway } from '../../shared/railways';
 import { finishedLocomotive } from '../../simulation/finished-vehicles';
 import { costFacts } from '../ledger/format';
@@ -118,7 +119,7 @@ export function locomotiveEntries(): CatalogEntry[] {
     group: locomotiveGroup(c),
     suppliers: c.suppliers,
     title: c.short,
-    subtitle: c.name,
+    subtitle: locomotiveFamily(c.model) ? c.model : c.name,
     portrait: { model: c.model, kind: 'locomotive' },
     facts: locomotiveFacts(c),
     info: c.info,

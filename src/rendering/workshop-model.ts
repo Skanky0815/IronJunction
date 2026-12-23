@@ -31,6 +31,7 @@ const faces: Record<string, Vec3> = {
   s36: S36.doorHinge,
   s9: point(S9.smokeboxFront, 0.77, S9.boilerZ),
   g10l: point(8.02, 0.73, P8.boilerZ),
+  g12: point(7.58, -0.76, 3),
   p8: point(8.02, 0.73, P8.boilerZ),
 };
 const steel = 0x565652,

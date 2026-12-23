@@ -99,7 +99,7 @@ it('filtert nach Wappen, übernimmt die Verwaltung und löst den Filter', () => 
     screen.getByRole('button', { name: /^D XI · Tenderlok D XI/ }),
   ).toBeTruthy();
   expect(
-    screen.getByRole('button', { name: /^PtL 2\/2 · Tenderlok „Glaskasten“/ }),
+    screen.getByRole('button', { name: /^Bayerische PtL 2\/2/ }),
   ).toBeTruthy();
   expect(
     screen
@@ -416,4 +416,66 @@ it('wechselt im Detail zwischen den Angeboten von Blatt 313 und bestellt die gew
     model: 'O · Bayern Blatt 313 I mit Bremserhaus',
     administration: 'bayern',
   });
+});
+
+it('bietet die G 12 als eine Familie und jede Ausführung unter ihrem Wappen an', () => {
+  open();
+  search('G 12');
+  const variants = screen.getByRole('list', {
+    name: 'Varianten G 12 · Schlepptenderlok',
+  });
+  const badges = within(screen.getByRole('group', { name: 'Bahnverwaltung' }));
+  const models = [
+    ['Preußen', 'Preußische G 12'],
+    ['Baden', 'Badische G 12'],
+    ['Württemberg', 'Württembergische G 12'],
+    ['Sachsen', 'Sächsische XIII H'],
+  ];
+  expect(
+    within(variants).getAllByRole('button', { name: / kaufen$/ }),
+  ).toHaveLength(4);
+  for (const [label, model] of models) {
+    fireEvent.click(badges.getByRole('button', { name: label }));
+    expect(
+      screen.getByRole('button', { name: model + ' kaufen' }),
+    ).toBeTruthy();
+  }
+});
+
+it('bietet die T 18 gemeinsam und nach Verwaltung getrennt an', () => {
+  open();
+  search('T 18');
+  const variants = screen.getByRole('list', {
+    name: 'Varianten T 18 · Tenderlok',
+  });
+  expect(
+    within(variants).getAllByRole('button', { name: / kaufen$/ }),
+  ).toHaveLength(2);
+  const badges = within(screen.getByRole('group', { name: 'Bahnverwaltung' }));
+  fireEvent.click(badges.getByRole('button', { name: 'Württemberg' }));
+  expect(
+    screen.getByRole('button', { name: 'Württembergische T 18 kaufen' }),
+  ).toBeTruthy();
+  expect(
+    screen.queryByRole('button', { name: 'Preußische T 18 kaufen' }),
+  ).toBeNull();
+});
+
+it('bietet die P 8 gemeinsam und nach Verwaltung getrennt an', () => {
+  open();
+  search('P 8');
+  const variants = screen.getByRole('list', {
+    name: 'Varianten P 8 · Schlepptenderlok',
+  });
+  expect(
+    within(variants).getAllByRole('button', { name: / kaufen$/ }),
+  ).toHaveLength(2);
+  const badges = within(screen.getByRole('group', { name: 'Bahnverwaltung' }));
+  fireEvent.click(badges.getByRole('button', { name: 'Baden' }));
+  expect(
+    screen.getByRole('button', { name: 'Badische P 8 kaufen' }),
+  ).toBeTruthy();
+  expect(
+    screen.queryByRole('button', { name: 'Preußische P 8 kaufen' }),
+  ).toBeNull();
 });

@@ -103,7 +103,5 @@ function makeText(text: string, fill: number) {
 }
 
 function labelledKind(kind: string) {
-  return ['p8-model:side', 'p8-model:chassis', 'p8-model:engine'].includes(
-    kind,
-  );
+  return /^p8-(model|baden):(side|chassis|engine)$/.test(kind);
 }

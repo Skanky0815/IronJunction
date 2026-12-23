@@ -1,0 +1,29 @@
+import { isT9, t9Keys } from './t11-geometry';
+import { isP8, p8Keys } from './p8-geometry';
+import { isPtl, ptlKeys } from './ptl-geometry';
+import { isG12, g12Keys } from './g12-family';
+import { isT18, t18Keys } from './t18-geometry';
+const families = [
+  {
+    id: 't93',
+    keys: [...t9Keys],
+    matches: isT9,
+    title: 'T 9.3 · T 9 · Tenderlok',
+  },
+  { id: 'p8', keys: p8Keys, matches: isP8, title: 'P 8 · Schlepptenderlok' },
+  {
+    id: 'ptl',
+    keys: ptlKeys,
+    matches: isPtl,
+    title: 'PtL 2/2 · Tenderlok „Glaskasten“ · T 2',
+  },
+  {
+    id: 'g12',
+    keys: g12Keys,
+    matches: isG12,
+    title: 'G 12 · Schlepptenderlok',
+  },
+  { id: 't18', keys: t18Keys, matches: isT18, title: 'T 18 · Tenderlok' },
+];
+export const locomotiveFamily = (model: string) =>
+  families.find((f) => f.matches(model));

@@ -1,12 +1,16 @@
+import { t9Entries } from './t11-geometry';
+import { p8Entries } from './p8-geometry';
+import { g12Entries } from './g12-family';
 import { VIC, vicServicePoints } from './vic-geometry';
 import { ITV, itvServicePoints } from './itv-geometry';
 import { r33ServicePoints } from './r33-geometry';
 import { dxiServicePoints } from './dxi-geometry';
-import { ptlServicePoints } from './ptl-geometry';
+import { ptlEntries, ptlServicePoints } from './ptl-geometry';
 import { s36ServicePoints } from './s36-geometry';
-import { t18ServicePoints } from './t18-geometry';
+import { t18Entries, t18ServicePoints } from './t18-geometry';
 import { s1ServicePoints } from './s1-geometry';
 import { g10lServicePoints } from './g10l-geometry';
+import { g12ServicePoints } from './g12-geometry';
 import { t161ServicePoints } from './t161-geometry';
 import { p8ServicePoints } from './p8-geometry';
 import { s9ServicePoints } from './s9-geometry';
@@ -24,16 +28,21 @@ const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   [ITV.model]: itvServicePoints('coal'),
   'Bayerische R 3/3': r33ServicePoints('coal'),
   'Bayerische D XI': dxiServicePoints('coal'),
-  'Bayerische PtL 2/2': ptlServicePoints('coal'),
-  'Preußische T 18': t18ServicePoints('coal'),
+  ...ptlEntries(ptlServicePoints('coal')),
+  ...t18Entries(t18ServicePoints('coal')),
   'Preußische T 16.1': t161ServicePoints('coal'),
   'Preußische T 11': t11ServicePoints('coal'),
+  'Preußische T 9.2': t11ServicePoints('coal', 't92'),
+  ...t9Entries(t11ServicePoints('coal', 't93')),
+
+  'Preußische T 12': t11ServicePoints('coal', 't12'),
   'Preußische G 8.1': g81ServicePoints('coal'),
-  'Preußische P 8': p8ServicePoints('coal'),
+  ...p8Entries(p8ServicePoints('coal')),
   'Bayerische S 3/6': s36ServicePoints('coal'),
   'Preußische S 9': s9ServicePoints('coal'),
   'Preußische S 1': s1ServicePoints('coal'),
   'Preußische G 10': g10lServicePoints('coal'),
+  ...g12Entries((r) => g12ServicePoints('coal', r)),
   'Preußische G 3': g3ServicePoints('coal'),
 };
 export function coalFillingAnchors(

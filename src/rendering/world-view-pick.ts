@@ -1,3 +1,6 @@
+import { p8Entries } from '../shared/p8-geometry';
+import { isG12 } from '../shared/g12-family';
+import { g12Extension } from '../shared/g12-geometry';
 import { tablePlan } from '../simulation/level-depot';
 import { tableCenter } from '../simulation/turntable';
 import { nearestRail, crossingPoint, liftPoint } from './track-projection';
@@ -93,10 +96,15 @@ const PART_HITS: Record<string, typeof containsS9Part | undefined> = {
   'Preußische G 3': containsG3Part,
   'Preußische G 10': (part, pose, p, padding) =>
     containsG3Part(part, pose, p, padding, 'g10l'),
-  'Preußische P 8': containsP8Part,
+
+  ...p8Entries(containsP8Part),
   'Preußische G 8.1': containsG81Part,
 };
 
+function g12Hit(extra: number): typeof containsS9Part {
+  return (part, pose, p, padding) =>
+    containsG3Part(part, pose, p, padding, 'g12', extra);
+}
 function vehicleContains(
   s: GameState,
   pose: ReturnType<typeof vehiclePoses>[number],
@@ -106,7 +114,7 @@ function vehicleContains(
   const offset = heightOffset(pose.trackHeight);
   p = { x: p.x - offset.x, y: p.y - offset.y };
   const v = s.vehicles[pose.id],
-    partHit = PART_HITS[v.model];
+    partHit = isG12(v.model) ? g12Hit(g12Extension(v)) : PART_HITS[v.model];
   if (partHit)
     return vehiclePartPoses(s, v.id).some(
       (part) =>

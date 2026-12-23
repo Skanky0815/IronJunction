@@ -1,3 +1,6 @@
+import { isPtl } from '../shared/ptl-geometry';
+import { isT18 } from '../shared/t18-geometry';
+import { isG12 } from '../shared/g12-family';
 import { VIC } from '../shared/vic-geometry';
 import { ITV } from '../shared/itv-geometry';
 import { gwl, bayPost, localKey } from '../shared/bay-local-spec';
@@ -45,15 +48,9 @@ export const VEHICLE_KINDS = [
     'dxi',
     (v: Kind) => v.kind === 'locomotive' && v.model === 'Bayerische D XI',
   ],
-  [
-    'ptl',
-    (v: Kind) => v.kind === 'locomotive' && v.model === 'Bayerische PtL 2/2',
-  ],
+  ['ptl', (v: Kind) => v.kind === 'locomotive' && isPtl(v.model)],
   ['vic', (v: Kind) => v.kind === 'locomotive' && v.model === VIC.model],
-  [
-    't18',
-    (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische T 18',
-  ],
+  ['t18', (v: Kind) => v.kind === 'locomotive' && isT18(v.model)],
   [
     't161',
     (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische T 16.1',
@@ -73,6 +70,7 @@ export const VEHICLE_KINDS = [
     'g10l',
     (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische G 10',
   ],
+  ['g12', (v: Kind) => v.kind === 'locomotive' && isG12(v.model)],
   ['express', isExpressVehicle],
   ['gwl', (v: Kind) => v.kind !== 'locomotive' && v.model === gwl.name],
   ['pwpostl', (v: Kind) => v.kind !== 'locomotive' && v.model === bayPost.name],

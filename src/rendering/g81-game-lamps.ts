@@ -1,3 +1,6 @@
+import { isG12 } from '../shared/g12-family';
+import { g12Extension } from '../shared/g12-geometry';
+import { g12Lamp } from './g12-anchors';
 import { G10L } from '../shared/g10l-geometry';
 import type { GameState, Vehicle } from '../shared/types';
 import { vehiclePartPoses } from '../simulation/vehicle-part-poses';
@@ -13,7 +16,8 @@ export function g81Lamps(
   tail = false,
 ) {
   const poses = vehiclePartPoses(s, v.id);
-  const extension = v.model === 'Preußische G 10' ? G10L.extension : 0;
+  const extension =
+    v.model === 'Preußische G 10' ? G10L.extension : g12Extension(v) / 2;
   for (const spot of locoLampSpots(v.facing, mode, tail)) {
     const { end, side } = spot;
     const pose = poses.find(
@@ -23,13 +27,13 @@ export function g81Lamps(
       lampLight(
         sink,
         pose,
-        lampPoint(end, side, pose.center - end * extension),
+        lampPoint(end, side, pose.center - end * extension, isG12(v.model)),
         spot,
       );
   }
 }
 
-function lampPoint(end: number, side: number, center: number) {
-  const lamp = g81LampPosition(end, side);
+function lampPoint(end: number, side: number, center: number, isG12: boolean) {
+  const lamp = isG12 ? g12Lamp(end, side) : g81LampPosition(end, side);
   return point(lamp.x + end * 0.11 - center, lamp.y, lamp.z);
 }

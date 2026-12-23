@@ -1,6 +1,7 @@
 import { t11Profile } from '../shared/cab-profile';
 import { cabPreviewSpec } from './asset-lab-cab';
-import { T11 } from '../rendering/t11-spec';
+import { cityLayouts } from '../rendering/t11-layout';
+import { cityAsset } from './city-comparison';
 import type { T11Motion } from '../rendering/t11-motion';
 import type { LabAsset, LabState } from './asset-lab-state';
 import { objectPreview } from './asset-lab-preview-model';
@@ -10,7 +11,7 @@ export function t11PreviewSpec(variant = 'model'): PreviewSpec {
   if (variant === 'cab') return cabPreviewSpec(t11Profile);
   return {
     kind: 'vehicle',
-    title: 'T11: Fahrwerk und Klappen',
+    title: 'Fahrwerk und Klappen',
     duration: 8,
     states: [
       { value: 'halt', label: 'Stillstand · Klappen geschlossen' },
@@ -43,7 +44,8 @@ export function t11PreviewMotion(asset: LabAsset, state: LabState): T11Motion {
   const rotating = ['rolling', 'reverseRolling'].includes(p.value);
   return {
     rotation: rotating
-      ? ((p.value === 'rolling' ? -1 : 1) * time * (6 / 3.6)) / T11.radius
+      ? ((p.value === 'rolling' ? -1 : 1) * time * (6 / 3.6)) /
+        cityLayouts[cityAsset(asset.kind)].radius
       : 0,
     water: ['on', 'off', 'full', 'empty'].includes(p.value) ? value : 0,
     coal: ['doorOpen', 'doorClosed', 'full', 'empty'].includes(p.value)

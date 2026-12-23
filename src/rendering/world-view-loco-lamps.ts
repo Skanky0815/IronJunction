@@ -1,3 +1,6 @@
+import { ptlEntries } from '../shared/ptl-geometry';
+import { isT18 } from '../shared/t18-geometry';
+import { isG12 } from '../shared/g12-family';
 import { VIC } from '../shared/vic-geometry';
 import { vicAnchors } from './vic-anchors';
 import { ITV } from '../shared/itv-geometry';
@@ -31,7 +34,7 @@ const tankLights: Record<string, ReturnType<typeof r33Anchors>> = {
   [VIC.model]: vicAnchors(),
   'Bayerische R 3/3': r33Anchors(),
   'Bayerische D XI': dxiAnchors(),
-  'Bayerische PtL 2/2': ptlAnchors(0),
+  ...ptlEntries(ptlAnchors(0)),
 };
 type Pose = ReturnType<typeof renderVehiclePoses>[number];
 const FALLBACK_HEIGHT = 1.3;
@@ -71,6 +74,8 @@ function itvLamps(
     );
   }
 }
+const usesG81Lamps = (v: Vehicle) =>
+  isG81Vehicle(v) || v.model === 'Preußische G 10' || isG12(v.model);
 function modularLamps(
   sink: LampSink,
   v: Vehicle,
@@ -86,9 +91,8 @@ function modularLamps(
   else if (isG3Vehicle(v) || v.model === 'Preußische S 1')
     g3Lamps(sink, v, mode, s, tail);
   else if (isP8Vehicle(v)) p8Lamps(sink, v, mode, s, tail);
-  else if (isG81Vehicle(v) || v.model === 'Preußische G 10')
-    g81Lamps(sink, v, mode, s, tail);
-  else if (v.model === 'Preußische T 18') {
+  else if (usesG81Lamps(v)) g81Lamps(sink, v, mode, s, tail);
+  else if (isT18(v.model)) {
     for (const spot of locoLampSpots(v.facing, mode, tail)) {
       const q = lampPosition(spot.end, spot.side);
       lampLight(sink, pose, { ...q, x: q.x + spot.end * 0.127 }, spot);

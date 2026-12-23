@@ -1,3 +1,4 @@
+import { compareCity, compareT9, compareT92 } from './city-comparison';
 import { ptlKey, ptlSetup, ptlDefaults } from './asset-lab-ptl';
 import { s36Setup, s36Defaults, s36Key } from './asset-lab-s36';
 import { t18Key, t18Setup, t18Defaults } from './asset-lab-t18';
@@ -7,13 +8,7 @@ import { groundDefaults } from './asset-lab-ground-defaults';
 import { gmlSetup, gmlDefaults, gmlStorageKey } from './asset-lab-gml';
 import { ssmlSetup, ssmlDefaults } from './asset-lab-ssml';
 import * as flat from './asset-lab-flat-wagons';
-import {
-  hrmzSetup,
-  hrmzStorageKey,
-  hrmzDefaults,
-  hrmzCabSetup,
-  hrmzCabDefaults,
-} from './asset-lab-hrmz';
+import * as hrmz from './asset-lab-hrmz';
 import { brakeCabSetup, brakeCabStorageKey } from './asset-lab-brake-cabs';
 import { pw4Setup, pw4Defaults } from './asset-lab-pw4';
 import { ommkSetup, ommkDefaults } from './asset-lab-ommk';
@@ -192,7 +187,7 @@ const KEY =
   (ssmlSetup() ? 'ironjunction.assetLab.ssml.v1' : null) ??
   (flat.flatWagonsSetup() ? flat.flatStorageKey() : null) ??
   (crossingSetup() ? 'ironjunction.assetLab.crossing.v1' : null) ??
-  hrmzStorageKey() ??
+  hrmz.hrmzStorageKey() ??
   (pw4Setup() ? 'ironjunction.assetLab.pw4.v2' : null) ??
   (ommkSetup() ? 'ironjunction.assetLab.ommk.v2' : null) ??
   p8Key() ??
@@ -213,6 +208,9 @@ const KEY =
   (brakeCabSetup() ? brakeCabStorageKey() : null) ??
   personnelKey() ??
   (g81Setup() ? 'ironjunction.assetLab.g81.v2' : null) ??
+  (compareT92() ? 'ironjunction.assetLab.t92.v1' : null) ??
+  (compareT9() ? 'ironjunction.assetLab.t9.v1' : null) ??
+  (compareCity() ? 'ironjunction.assetLab.city.v1' : null) ??
   (t11Setup() ? 'ironjunction.assetLab.t11.v1' : null) ??
   (tailSignalSetup() ? 'ironjunction.assetLab.tailSignals.v1' : null) ??
   (t3Setup() ? 'ironjunction.assetLab.t3.v3' : null) ??
@@ -251,8 +249,8 @@ export function defaults(): LabAsset[] {
   if (gmlSetup()) return gmlDefaults();
   if (ssmlSetup()) return ssmlDefaults();
   if (flat.flatWagonsSetup()) return flat.flatWagonsDefaults();
-  if (hrmzCabSetup()) return hrmzCabDefaults();
-  if (hrmzSetup()) return hrmzDefaults();
+  if (hrmz.hrmzCabSetup()) return hrmz.hrmzCabDefaults();
+  if (hrmz.hrmzSetup()) return hrmz.hrmzDefaults();
   if (pw4Setup()) return pw4Defaults();
   if (ommkSetup()) return ommkDefaults();
   const loco = locomotiveDefaults();

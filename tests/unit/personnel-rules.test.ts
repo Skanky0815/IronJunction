@@ -1,3 +1,4 @@
+import { isPtl } from '../../src/shared/ptl-geometry';
 import { rideStyle } from '../../src/rendering/shunter-ride';
 import { LOCO_PAINT } from '../../src/rendering/loco-paint';
 import { describe, expect, it } from 'vitest';
@@ -179,7 +180,7 @@ describe('Rangierer-Slot der Loks (#251)', () => {
       const parts = locoShuntingSteps(model, 'lok', false);
       if (!tender) {
         expect(parts).toHaveLength(0);
-        if (model === 'Bayerische PtL 2/2') {
+        if (isPtl(model)) {
           expect(slots.front).toEqual({ ...slots.rear, x: -slots.rear.x });
           expect(slots.front.z).toBeCloseTo(1.264);
         } else if (model === 'Bayerische D XI') {

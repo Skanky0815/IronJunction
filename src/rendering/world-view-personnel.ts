@@ -1,3 +1,5 @@
+import { p8Models } from '../shared/p8-geometry';
+import { g12Railways, g12Model } from '../shared/g12-family';
 import { locomotiveClasses } from '../simulation/locomotive-classes';
 import { finishedLocomotive } from '../simulation/finished-vehicles';
 import { trainBrakemen } from '../simulation/train-brakemen';
@@ -51,12 +53,13 @@ function drawBrakemen(
 
 const COMPONENT_CREW = [
   'Preußische G 8.1',
-  'Preußische P 8',
+  ...Object.values(p8Models),
   'Bayerische S 3/6',
   'Preußische S 9',
   'Preußische S 1',
   'Preußische G 3',
   'Preußische G 10',
+  ...g12Railways.map(g12Model),
 ];
 const CREWED = new Set(
   locomotiveClasses.filter(finishedLocomotive).map((c) => c.model),

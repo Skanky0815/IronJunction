@@ -1,3 +1,6 @@
+import { isP8 } from './p8-geometry';
+import { isG12 } from './g12-family';
+import { g12 } from './g12-geometry';
 import { S36 } from './s36-geometry';
 import { S1 } from './s1-geometry';
 import {
@@ -41,10 +44,15 @@ export function vehicleParts(model: string, length: number): VehiclePart[] {
     ];
   if (model === 'Preußische S 9') return s9Parts(length / S9_LENGTH);
   if (model === 'Preußische G 3') return g3Parts(length / G3_LENGTH);
-  const fraction = tenderFraction(model);
-  if (!fraction) return [{ id: 'body', center: 0, length }];
-  const tender = length * fraction,
-    engine = length - tender;
+
+  return articulatedParts(model, length);
+}
+function articulatedParts(model: string, length: number): VehiclePart[] {
+  const tender = isG12(model)
+    ? length - (g12.length / 2 - g12.joint)
+    : length * tenderFraction(model);
+  if (!tender) return [{ id: 'body', center: 0, length }];
+  const engine = length - tender;
   return [
     { id: 'engine', center: tender / 2, length: engine },
     { id: 'tender', center: -engine / 2, length: tender },
@@ -64,6 +72,6 @@ const g3Parts = (k: number): VehiclePart[] => [
 function tenderFraction(model: string) {
   if (model === 'Preußische G 10')
     return (G81_LENGTH * G81_TENDER_FRACTION) / G10L_LENGTH;
-  if (model === 'Preußische P 8') return P8_TENDER_LENGTH / P8_LENGTH;
+  if (isP8(model)) return P8_TENDER_LENGTH / P8_LENGTH;
   return model === 'Preußische G 8.1' ? G81_TENDER_FRACTION : 0;
 }

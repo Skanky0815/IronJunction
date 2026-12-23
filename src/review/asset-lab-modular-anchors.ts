@@ -95,7 +95,7 @@ export function drawModularAnchors(
     drawCcAnchors(view, asset, state);
     return;
   }
-  if (type === 'g10l' || type === 's1') {
+  if (type === 'g12' || type === 'g10l' || type === 's1') {
     if (asset.id === state.selected) drawG10lAnchors(view, asset, state);
     return;
   }

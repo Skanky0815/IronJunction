@@ -134,6 +134,7 @@ const modularEngines = [
   's9',
   'g3',
   's1',
+  'g12',
   'g10l',
 ];
 function addMarker(view: LabView, a: LabAsset, state: LabState) {

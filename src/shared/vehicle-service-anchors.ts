@@ -1,12 +1,16 @@
+import { t9Entries } from './t11-geometry';
+import { p8Entries } from './p8-geometry';
+import { g12Entries } from './g12-family';
 import { VIC, vicServicePoints } from './vic-geometry';
 import { ITV, itvServicePoints } from './itv-geometry';
 import { r33ServicePoints } from './r33-geometry';
 import { dxiServicePoints } from './dxi-geometry';
-import { ptlServicePoints } from './ptl-geometry';
+import { ptlEntries, ptlServicePoints } from './ptl-geometry';
 import { s36ServicePoints, S36 } from './s36-geometry';
-import { t18ServicePoints } from './t18-geometry';
+import { t18Entries, t18ServicePoints } from './t18-geometry';
 import { s1ServicePoints, S1 } from './s1-geometry';
 import { g10lServicePoints, G10L } from './g10l-geometry';
+import { g12ServicePoints, g12Length } from './g12-geometry';
 import { t161ServicePoints } from './t161-geometry';
 import { p8ServicePoints, P8_LENGTH } from './p8-geometry';
 import { s9ServicePoints, S9_LENGTH } from './s9-geometry';
@@ -29,27 +33,33 @@ const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   [ITV.model]: itvServicePoints('water'),
   'Bayerische R 3/3': r33ServicePoints('water'),
   'Bayerische D XI': dxiServicePoints('water'),
-  'Bayerische PtL 2/2': ptlServicePoints('water'),
-  'Preußische T 18': t18ServicePoints('water'),
+  ...ptlEntries(ptlServicePoints('water')),
+  ...t18Entries(t18ServicePoints('water')),
   'Preußische T 16.1': t161ServicePoints('water'),
   'Preußische T 11': t11ServicePoints('water'),
+  'Preußische T 9.2': t11ServicePoints('water', 't92'),
+  ...t9Entries(t11ServicePoints('water', 't93')),
+
+  'Preußische T 12': t11ServicePoints('water', 't12'),
   'Preußische G 8.1': g81ServicePoints('water'),
-  'Preußische P 8': p8ServicePoints('water'),
+  ...p8Entries(p8ServicePoints('water')),
   'Bayerische S 3/6': s36ServicePoints('water'),
   'Preußische S 9': s9ServicePoints('water'),
   'Preußische S 1': s1ServicePoints('water'),
   'Preußische G 10': g10lServicePoints('water'),
+  ...g12Entries((r) => g12ServicePoints('water', r)),
   'Preußische G 3': g3ServicePoints('water'),
   'Preußische T 3': t3ServicePoints('water'),
 };
 
 const MODEL_LENGTHS: Readonly<Record<string, number>> = {
   'Preußische G 8.1': 18.29,
-  'Preußische P 8': P8_LENGTH,
+  ...p8Entries(P8_LENGTH),
   'Bayerische S 3/6': S36.half * 2,
   'Preußische S 9': S9_LENGTH,
   'Preußische S 1': S1.length,
   'Preußische G 10': G10L.length,
+  ...g12Entries(g12Length),
   'Preußische G 3': G3_LENGTH,
 };
 

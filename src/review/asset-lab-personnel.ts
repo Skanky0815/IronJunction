@@ -1,3 +1,4 @@
+import { engineVariants } from './asset-lab-engine-studies';
 import {
   reviewSetup,
   reviewLabels,
@@ -72,8 +73,8 @@ const basePersonnelKey = () =>
       ? 'ironjunction.assetLab.wagenpruefung.v1'
       : tenderSetup()
         ? rearTender()
-          ? 'ironjunction.assetLab.tender.v1'
-          : 'ironjunction.assetLab.schlepptender.v1'
+          ? 'ironjunction.assetLab.tender.v2'
+          : 'ironjunction.assetLab.schlepptender.v2'
         : tankSetup()
           ? 'ironjunction.assetLab.tenderloks.v1'
           : shunterSetup()
@@ -331,49 +332,19 @@ function personnelVariants(): Record<string, string> {
     'wagon-sml': 'D · Rangierer am Sml',
     'wagon-coach': 'D · Rangierer am Abteilwagen',
     'wagon-pw3': 'D · Rangierer am Pw3',
-    ...engineVariants(),
+    ...engineVariants,
   };
 }
-function engineVariants() {
-  return {
-    's1-shunter-rear': 'S 1 · Tendertritt',
-    's1-shunter': 'S 1 mit Rangierer',
-    'g10l-shunter-rear': 'G 10 · Tendertritt',
-    'g10l-shunter': 'G 10 mit Rangierer',
-    'g10l-open': 'G 10 · Einblick',
-    'g10l-open-reverse': 'G 10 · Rückwärtsfahrt',
-    'g3-shunter-rear': 'G 3 · Tendertritt',
-    'g81-shunter-rear': 'G 8.1 · Tendertritt',
-    'p8-shunter-rear': 'P 8 · Tendertritt',
-    's9-shunter-rear': 'S 9 · Tendertritt',
-    'g3-shunter': 'G 3 mit Rangierer',
-    'g81-shunter': 'G 8.1 mit Rangierer',
-    'p8-shunter': 'P 8 mit Rangierer',
-    's9-shunter': 'S 9 mit Rangierer',
-    't11-shunter': 'E · T11 mit Rangierer',
-    't161-shunter': 'E · T 16.1 mit Rangierer',
-    't3-shunter': 'E · T3 mit Rangierer',
-    t3: 'E · T3 mit Personal',
-    t161: 'E · T 16.1 mit Personal',
-    't161-open': 'F · T 16.1 · Einblick',
-    't161-open-reverse': 'F · T 16.1 · Rückwärtsfahrt',
-    t11: 'E · T11 mit Personal',
-    cab: 'E · G8.1 mit Personal',
-    'cab-cutaway': 'F · Führerstand · Einblick',
-    'cab-cutaway-reverse': 'F · Führerstand · Einblick bei Rückwärtsfahrt',
-  };
-}
-
 function tenderDefaults(): LabAsset[] {
   return [
-    ...['g3', 'g81', 'p8', 's9', 's1'].map((k, i) => ({
+    ...['g3', 'g81', 'p8', 's9', 's1', 'g12'].map((k, i) => ({
       id: 'L0' + (i + 1),
       kind: 'personnel:' + k + (rearTender() ? '-shunter-rear' : '-shunter'),
       x: i % 2 ? 11 : -11,
-      y: -7 + Math.floor(i / 2) * 7,
+      y: -9 + Math.floor(i / 2) * 6,
       angle: 0,
     })),
-    { id: 'S01', kind: 'interlocking', x: 11, y: 9, angle: 0 },
+    { id: 'S01', kind: 'interlocking', x: 0, y: 12, angle: 0 },
   ];
 }
 
@@ -387,7 +358,7 @@ function describeTender() {
     .querySelector('.toolbar > span')!
     .replaceChildren('Fritz · Schlepptenderloks · ', link);
   document.querySelector('footer')!.textContent =
-    'L01 G 3 · L02 G 8.1 · L03 P 8 · L04 S 9 · L05 S 1 · S01 Stellwerk. Lok auswählen und drehen, um die Gegenseite zu prüfen.';
+    'L01 G 3 · L02 G 8.1 · L03 P 8 · L04 S 9 · L05 S 1 · L06 G 12 · S01 Stellwerk. Lok auswählen und drehen, um die Gegenseite zu prüfen.';
 }
 
 function tankDefaults(): LabAsset[] {

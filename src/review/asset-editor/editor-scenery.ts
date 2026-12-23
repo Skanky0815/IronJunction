@@ -1,3 +1,7 @@
+import { p8Finish } from '../../rendering/p8-livery';
+import { ptlModels } from '../../shared/ptl-geometry';
+import { g12Model } from '../../shared/g12-family';
+import { regionalModel, regions } from '../../rendering/g12-liveries';
 import { placeAssembly } from '../../rendering/modular/assembly';
 import type { PlacedPart } from '../../rendering/modular/assembly';
 import { placedT3Parts } from '../../rendering/t3-model';
@@ -5,12 +9,13 @@ import { placedT11Parts } from '../../rendering/t11-model';
 import { placedT161Parts } from '../../rendering/t161-model';
 import { placedG3Parts } from '../../rendering/g3-model';
 import { placedG81Parts } from '../../rendering/g81-model';
+import { placedG12Parts } from '../../rendering/g12-model';
 import { placedG10lParts } from '../../rendering/g10l-model';
 import { placedP8Parts } from '../../rendering/p8-model';
 import { placedS9Parts } from '../../rendering/s9-model';
 import { placedS1Parts } from '../../rendering/s1-model';
-import { placedPtl } from '../../rendering/ptl-model';
-import { placedT18 } from '../../rendering/t18-model';
+import { ptlModel } from '../../rendering/ptl-prussian';
+import { t18Variant } from '../../rendering/t18-variant';
 import { placedVic } from '../../rendering/vic-model';
 import { placedS36 } from '../../rendering/s36-model';
 import { SIGNAL_BOX_VARIANTS } from '../../rendering/signal-box-layout';
@@ -47,16 +52,45 @@ import type { EditorAsset, EditorCategory } from './editor-assets';
 type Builder = (variant: string) => PlacedPart[];
 const LOCOS: [string, string, Builder][] = [
   ['t3', 'T 3', () => placedT3Parts()],
+  [
+    't9w',
+    'Württembergische T 9',
+    () => placedT11Parts(0, false, undefined, 't9w'),
+  ],
+  ['t92', 'Preußische T 9.2', () => placedT11Parts(0, false, undefined, 't92')],
   ['t11', 'T 11', () => placedT11Parts()],
+  [
+    't12',
+    'T 12 · Berlin 8703',
+    () => placedT11Parts(0, false, undefined, 't12'),
+  ],
+  [
+    't93',
+    'T 9.3 · Halle 7081',
+    () => placedT11Parts(0, false, undefined, 't93'),
+  ],
   ['t161', 'T 16.1', () => placedT161Parts()],
   ['g3', 'G 3', () => placedG3Parts()],
   ['g8', 'G 8.1', () => placedG81Parts()],
+  ['g12', 'Preußische G 12', () => placedG12Parts()],
+  ...regions.map((r): [string, string, Builder] => [
+    'g12-' + r,
+    g12Model(r),
+    () => regionalModel(r).placed(),
+  ]),
   ['g10', 'G 10', () => placedG10lParts()],
-  ['p8', 'P 8', () => placedP8Parts()],
+  ['p8', 'Preußische P 8', () => placedP8Parts()],
+  ['p8-baden', 'Badische P 8', () => p8Finish(placedP8Parts(), true)],
   ['s9', 'S 9', () => placedS9Parts()],
   ['s1', 'S 1', () => placedS1Parts()],
-  ['ptl', 'PtL 2/2 · Glaskasten', () => placedPtl()],
-  ['t18', 'T 18', () => placedT18()],
+  ['ptl', ptlModels.bayern, () => ptlModel(ptlModels.bayern)()],
+  ['ptl-preussen', ptlModels.preussen, () => ptlModel(ptlModels.preussen)()],
+  ['t18', 'Preußische T 18', () => t18Variant('preussen').placed()],
+  [
+    't18-wuerttemberg',
+    'Württembergische T 18',
+    () => t18Variant('wuerttemberg').placed(),
+  ],
   ['vic', 'Badische VI c', () => placedVic()],
   ['s36', 'S 3/6', () => placedS36()],
 ];
