@@ -386,6 +386,7 @@ export type GameState = Partial<Record<ThroughServiceId, ThroughTraffic>> & {
   events: DomainEvent[];
   radioClearedAt: number;
   nextId: number;
+  linked?: import('./linked-types').LinkedGame;
 };
 export type { RadioCall, RadioRole, RadioTarget } from './radio-types';
 export type { ShuntPermit } from './shunting-types';

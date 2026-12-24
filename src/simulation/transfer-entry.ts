@@ -1,3 +1,4 @@
+import { linkedHalt } from './linked-trip';
 import { stopBoard } from './stop-markers';
 import type { Consist, GameState, TransferTrip } from '../shared/types';
 import { stationArrival, stationOf } from './station-arrival';
@@ -29,9 +30,11 @@ export function enterAutomatically(
   c: Consist,
 ) {
   if (c.journey) return true;
-  const stop = entryStop(s, c);
+  const stop = trip.link
+    ? linkedHalt(s, c, trip.link.arrivals)
+    : entryStop(s, c)?.position;
   if (!stop) return false;
-  const { edgeId, distance } = stop.position;
+  const { edgeId, distance } = stop;
   const error = trafficQuiet(s, {
     type: 'driveTo',
     consistId: c.id,

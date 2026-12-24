@@ -39,6 +39,7 @@ export type Connection = {
   edge: string;
   direction: 1 | -1;
   entrance?: string;
+  arrivals?: string[];
 };
 export type Reserve = { track: string; key: string; number: number };
 export type StationLinks = {
@@ -158,6 +159,7 @@ export const westhafenLinks: StationLinks = {
       direction: 1,
       segment: harbourLine,
       services: ['passenger', 'goods', 'freight'],
+      arrivals: ['g1', 'g2', 'g3', 'g4'],
     },
   ],
 };

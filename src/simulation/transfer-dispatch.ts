@@ -72,7 +72,7 @@ export function transferHold(s: GameState, consistId: string) {
   const trip = s.transfers.trips.find(
     (t) => t.phase === 'ordered' && t.consistId === consistId,
   );
-  return trip && (s.interlockingMode === 'manual' || trip.draft)
+  return trip && (s.interlockingMode === 'manual' || trip.draft || trip.link)
     ? dispatchHold(s, trip)
     : null;
 }
@@ -100,6 +100,7 @@ function response(s: GameState, trip: TransferTrip, line: LineBlockState) {
 function requestPlace(s: GameState, trip: TransferTrip, c: Consist) {
   const line = lineOfPortal(s, trip.portalId);
   if (!trip.offered || line.accepted.includes(c.id)) return null;
+  if (trip.link && !trip.link.accepted) return trip.link.wait;
   if (trip.note && !matchesWagonNote(s, trip, c)) return CHANGED_NOTE;
   if (trip.note) return requestTrackPlace(s, trip, line, c);
   const result = response(s, trip, line);
@@ -153,11 +154,11 @@ function requestTrackPlace(
 }
 
 export function offerTransfer(s: GameState, tripId: string) {
-  if (s.interlockingMode !== 'manual')
-    throw Error('Die Automatik übernimmt die Zugmeldung.');
   const trip = s.transfers.trips.find(
     (t) => t.id === tripId && t.phase === 'ordered',
   );
+  if (s.interlockingMode !== 'manual' && !trip?.link)
+    throw Error('Die Automatik übernimmt die Zugmeldung.');
   if (!trip) throw Error('Diese Fahrt ist nicht mehr angemeldet.');
   const c = s.consists.find((c) => c.id === trip.consistId);
   if (
@@ -177,7 +178,7 @@ export function dispatchTransfer(s: GameState, trip: TransferTrip, c: Consist) {
   const reason =
     trip.note && !matchesWagonNote(s, trip, c)
       ? CHANGED_NOTE
-      : s.interlockingMode === 'manual' || trip.draft
+      : s.interlockingMode === 'manual' || trip.draft || trip.link
         ? (requestPlace(s, trip, c) ?? dispatchHold(s, trip))
         : null;
   if (reason || (trip.waitReason && c.status === trip.waitReason))

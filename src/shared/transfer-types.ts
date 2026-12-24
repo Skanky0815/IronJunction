@@ -54,6 +54,7 @@ export type NeighbourWagonPlacement = {
 };
 
 export type TransferTrip = {
+  link?: import('./linked-types').TripLink;
   draft?: TransferDraft;
   note?: WagonNote[];
   tracks?: TransferTrackAssignment;

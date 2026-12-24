@@ -1,3 +1,4 @@
+import { linkedPartner } from './linked-trip';
 import { freightPlan } from './level-freight';
 import type {
   FreightWagonSpec,
@@ -123,7 +124,8 @@ export function planFreightWagons(
   length: number,
   limit: number,
   serves: (t: TransportOrder) => boolean = (t) =>
-    !industry(t.from, s).external || t.from === freightPlan(s).handover,
+    !linkedPartner(s, t.to) &&
+    (!industry(t.from, s).external || t.from === freightPlan(s).handover),
   options?: { classKey: string; maxWagons: number },
 ) {
   const copy = structuredClone(s);

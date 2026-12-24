@@ -1,3 +1,4 @@
+import { linkedPartner, tripLink } from './linked-trip';
 import { portalSide, requireNeighbourPortal } from './neighbour-connection';
 import { wagonReleaseReason } from './wagon-handover';
 
@@ -80,7 +81,10 @@ export function nextTrain(
   const category = c.vehicleIds.length > 1 ? 'Üb' : 'Lz';
   s.transfers.serial++;
   const number =
-    BASES[category] + 2 * s.transfers.serial + (direction === 'east' ? 1 : 0);
+    BASES[category] +
+    (s.linked?.numberOffset ?? 0) +
+    2 * s.transfers.serial +
+    (direction === 'east' ? 1 : 0);
   return { number, category } as TrainRun;
 }
 
@@ -142,7 +146,9 @@ function newTrip(
   direction: TravelDirection,
   formation: TransferTrip['formation'],
 ): TransferTrip {
+  const link = tripLink(s, neighbourId);
   return {
+    ...(link ? { link } : {}),
     formation,
     id: `uebergabe-${s.transfers.serial}`,
     consistId: c.id,
@@ -152,7 +158,7 @@ function newTrip(
     direction,
     train: c.train!,
     phase: 'ordered',
-    offered: false,
+    offered: !!link && s.interlockingMode === 'automatic',
     orderedAt: s.time,
     departedAt: null,
     arrivedAt: null,
@@ -193,7 +199,7 @@ function driveTransfer(s: GameState, c: Consist, neighbourId: string) {
       s,
       { type: 'driveTo', consistId, ...goal },
       CONTEXT,
-      s.interlockingMode === 'automatic',
+      s.interlockingMode === 'automatic' && !linkedPartner(s, neighbourId),
     );
   } catch (error) {
     c.movementMode = mode;

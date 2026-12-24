@@ -105,7 +105,7 @@ export function enterTraffic(s: GameState, c: Consist, portalId: string) {
   line.trains = line.trains.filter((t) => t.consistId !== c.id);
   return true;
 }
-export function archiveTraffic(s: GameState, c: Consist, portalId: string) {
+export function clearedStation(s: GameState, c: Consist, portalId: string) {
   if (
     c.target !== null ||
     c.speed !== 0 ||
@@ -114,7 +114,11 @@ export function archiveTraffic(s: GameState, c: Consist, portalId: string) {
     return false;
   const portal = portalById(s.network, portalId);
   const parts = occupancy(s).filter((o) => o.consistId === c.id);
-  if (!parts.length || parts.some((o) => !withinZone(portal, o))) return false;
+  return !!parts.length && parts.every((o) => withinZone(portal, o));
+}
+export function archiveTraffic(s: GameState, c: Consist, portalId: string) {
+  if (!clearedStation(s, c, portalId)) return false;
+  const portal = portalById(s.network, portalId);
   const line = lineState(s, portal.lineId);
   if (virtualConflict(s, line, 'outbound', c.id)) return false;
   c.offstage = portalId;

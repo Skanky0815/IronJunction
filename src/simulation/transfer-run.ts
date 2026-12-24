@@ -1,4 +1,5 @@
 import { handOverLoads } from './wagon-handover';
+import { linkedHaltReached } from './linked-trip';
 import { localName } from './level-services';
 import { forwarded } from './level-freight';
 import { yardRouteFree } from './neighbour-yard-routes';
@@ -25,6 +26,7 @@ import { recordArrival, recordDeparture } from './timetable';
 import {
   approachSignal,
   archiveTraffic,
+  clearedStation,
   enterTraffic,
   entryClear,
   entryWaitReason,
@@ -62,6 +64,10 @@ function tryDepart(s: GameState, trip: TransferTrip, c: Consist) {
   const portal = portalById(s.network, trip.portalId);
   if (!atExit(s.network, portal, locate(s.network, c.path, c.head))) return;
   if (!checkTransferFormation(s, trip, c)) return;
+  if (trip.link) {
+    trip.link.ready = clearedStation(s, c, trip.portalId);
+    return;
+  }
   if (!archiveTraffic(s, c, trip.portalId)) return;
   settleTransferFormation(s, trip, c);
   recordDeparture(s, 'freight', c);
@@ -150,9 +156,11 @@ function atHomeSignal(s: GameState, c: Consist, signalId: string) {
 }
 
 function handOverAtTrack(s: GameState, trip: TransferTrip, c: Consist) {
-  const halt = stationHaltReached(s, c);
-  if (!halt) return false;
-  const track = s.network.edges[halt.position.edgeId].name;
+  const edgeId = trip.link
+    ? linkedHaltReached(s, trip, c)
+    : stationHaltReached(s, c)?.position.edgeId;
+  if (!edgeId) return false;
+  const track = s.network.edges[edgeId].name;
   recordArrival(s, 'freight', c);
   const call = voiced(driverCall(s, c), 'transfer-track', { track });
   delete c.train;
@@ -218,6 +226,7 @@ export function tickTransfers(s: GameState) {
   tickNeighbourDelivery(s);
   for (const trip of [...s.transfers.trips]) {
     const c = s.consists.find((x) => x.id === trip.consistId);
+    if (trip.link?.departing) continue;
     if (c && (trip.phase !== 'ordered' || checkTransferFormation(s, trip, c)))
       STEPS[trip.phase](s, trip, c);
   }

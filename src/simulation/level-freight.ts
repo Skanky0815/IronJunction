@@ -53,7 +53,10 @@ const empty: FreightPlan = {
   report: [],
 };
 export function freightPlan(s: GameState) {
-  return stateLevel(s)?.freight ?? empty;
+  const plan = stateLevel(s)?.freight ?? empty;
+  return plan.pickup && plan.pickup === s.linked?.partner
+    ? { ...plan, pickup: undefined }
+    : plan;
 }
 export function localDelivery(s: GameState, to: IndustryId) {
   return freightPlan(s).local.includes(to);

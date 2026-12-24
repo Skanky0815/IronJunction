@@ -1,6 +1,7 @@
 import { tablePlan } from './level-depot';
 import { turnTable } from './turntable';
 import { controlCab, guardCab } from './cab';
+import { guardLinked } from './linked-trip';
 import { dispatchShunting } from './shunting-dispatch';
 import { attachExpressGoods } from './express-goods-attach';
 import { startStationCargo } from './station-loading';
@@ -375,6 +376,7 @@ export function dispatchCommand(
     throw Error(
       'Fritz kuppelt gerade ab. Der Zug bleibt stehen, bis er wieder auf der Bühne ist.',
     );
+  guardLinked(s, own, command);
   guardCab(own, command);
   clearPullOut(s, command);
   const handler = (
