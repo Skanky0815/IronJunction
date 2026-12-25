@@ -39,6 +39,7 @@ export function stationUrl(
   url.search = location.search;
   url.searchParams.delete('menue');
   url.searchParams.delete('tutorial');
+  url.searchParams.delete('partie');
   if (__TEST_LEVELS__) url.searchParams.delete('testebene');
   url.searchParams.set('station', id);
   if (mode === 'tutorial') {

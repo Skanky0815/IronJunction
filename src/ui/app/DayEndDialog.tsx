@@ -18,7 +18,7 @@ import {
 
 export function useDayEndPrompt(ctx: AppCtx) {
   const { time } = ctx.state;
-  const night = !inServiceHours(time);
+  const night = !ctx.state.linked && !inServiceHours(time);
   const morning = nextServiceStart(time);
   const prompted = useRef<number | null>(null);
   const { setDayEnd } = ctx.ui.panels;
@@ -30,7 +30,7 @@ export function useDayEndPrompt(ctx: AppCtx) {
 }
 
 export function DayEndButton({ ctx }: { ctx: AppCtx }) {
-  if (inServiceHours(ctx.state.time)) return null;
+  if (ctx.state.linked || inServiceHours(ctx.state.time)) return null;
   return (
     <button
       className="day-end-button primary"

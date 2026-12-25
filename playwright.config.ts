@@ -10,11 +10,18 @@ const editorURL = 'http://127.0.0.1:' + editorPort;
 const editorSpec = '**/asset-editor.spec.ts';
 const appServer = {
   command: ci
-    ? `E2E_BUILD=1 ${vite} build && ${vite} preview --outDir dist-e2e ${serve}`
+    ? `E2E_BUILD=1 VITE_LINKED_SERVER=ws://127.0.0.1:5190 ${vite} build && ${vite} preview --outDir dist-e2e ${serve}`
     : `${vite} ${serve}`,
   url: `http://127.0.0.1:${port}`,
   reuseExistingServer: !ci,
   timeout: 180000,
+};
+const linkedServer = {
+  command:
+    'LINKED_DATA=test-results/linked-matches node scripts/linked-server.mjs',
+  port: 5190,
+  reuseExistingServer: !ci,
+  timeout: 60000,
 };
 export default defineConfig({
   testDir: './tests/e2e',
@@ -45,13 +52,14 @@ export default defineConfig({
   webServer: ci
     ? [
         appServer,
+        linkedServer,
         {
           command: `${vite} --host 127.0.0.1 --port ${editorPort} --strictPort`,
           url: editorURL + '/__asset-editor',
           timeout: 180000,
         },
       ]
-    : appServer,
+    : [appServer, linkedServer],
   projects: ci
     ? [
         { name: 'preview', testIgnore: editorSpec },

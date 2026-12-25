@@ -219,5 +219,6 @@ export function answerOffer(
 }
 
 export function advanceTo(station: LinkedStation, target: number) {
+  station.state.paused = false;
   for (; station.tick < target; station.tick++) tick(station.state, FIXED_DT);
 }

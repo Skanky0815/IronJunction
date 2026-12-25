@@ -278,11 +278,14 @@ Die Anschlüsse in `links.connections` bestimmen Nachbar, Bahnhofsseite und zul�
 
 ## Gekoppelte Bahnhöfe (#14, Prototyp)
 
-Zwei Bahnhöfe laufen als getrennte Simulationen und tauschen echte Züge über eine gemeinsame Streckenstelle aus (`src/linked`). Der Prototyp läuft in einem Prozess, hat noch kein Netz, keine Oberfläche und kein eigenes Speicherformat. Ohne `GameState.linked` bleibt das Einzelspiel unverändert.
+Zwei Bahnhöfe laufen als getrennte Simulationen und tauschen echte Züge über eine gemeinsame Streckenstelle aus (`src/linked`). Jeder Browser rechnet seinen Bahnhof, ein kleiner Server führt Streckenstelle und Uhr. Ohne `GameState.linked` bleibt das Einzelspiel unverändert.
 
 - `line-office.ts` führt die verbindlichen Fahrten: angeboten, angenommen, abgefahren, eingefahren, dazu abgelehnt und zurückgezogen. Angenommen oder unterwegs ist höchstens eine Fahrt. Wer ein Fahrzeug besitzt, folgt allein aus diesen Fahrten (`holderOf`).
 - `station.ts` wiederholt jede Meldung, bis die Streckenstelle den nächsten Stand zeigt, und ignoriert ältere Stände. Verlorene, doppelte und verspätete Meldungen brauchen deshalb keine Sonderbehandlung.
-- `session.ts` sichert den Bahnhof, bevor er sich mit Angebot, Zusage, Abfahrt oder Einfahrt festlegt. Nach einem Neustart gleicht er sich mit der Streckenstelle ab und holt fehlende Takte nach.
+- Der Bahnhof wird gesichert, bevor er sich mit Angebot, Zusage, Abfahrt oder Einfahrt festlegt. Nach einem Neustart gleicht er sich mit der Streckenstelle ab und holt fehlende Takte nach. `session.ts` prüft das für zwei Bahnhöfe in einem Prozess, `src/workers/linked-game.ts` macht dasselbe im Browser.
+- `match.ts` hält Plätze, Pause und Tempo. Die Uhr läuft nur, wenn beide verbunden sind, und wartet auf den langsameren Browser. Pausieren und Verlangsamen wirken sofort, Fortsetzen und Beschleunigen erst mit beiden Zustimmungen.
+- `match-host.ts` verteilt Nachrichten ohne Bezug zum Netz. `scripts/linked-server.mjs` ergänzt WebSocket und Dateiablage. Der Server prüft Besitz, Reihenfolge und Streckenbelegung, aber nicht das Spielgeschehen im Bahnhof.
+- Spielstände gemeinsamer Partien liegen getrennt in der IndexedDB `rail-freight-linked`. Speichern, Laden, Dienstende und Noträumung sind in der gemeinsamen Partie gesperrt.
 - Fahrzeugkennungen sind auf der Strecke weltweit eindeutig (`falkenried/lok-01`). Im Heimatbahnhof entfällt der Vorsatz.
 - `train-export.ts` und `train-import.ts` übergeben Fahrzeuge, Reihung, Ladung und Wagenkarten. `linked.traded` bilanziert die Waren beider Seiten. Frachtgeld wird nicht zwischen den Bahnhöfen verrechnet.
 - Der Zug fährt erst nach der Zusage ab. Einfahrgleise nennt die Verbindung im Streckennetz (`arrivals`), sonst gelten die Gütergleise.

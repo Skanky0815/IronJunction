@@ -1,0 +1,155 @@
+import type {
+  LinkedClientMessage,
+  LinkedServerMessage,
+} from '../shared/linked-protocol';
+import { transfersFor } from './line-office';
+import {
+  advanceMatch,
+  changeClock,
+  clockFor,
+  createMatch,
+  matchRequest,
+  partnerOf,
+  reportProgress,
+  takeSeat,
+  type Match,
+} from './match';
+
+export type Peer = {
+  send(message: LinkedServerMessage): void;
+  close(): void;
+};
+type Room = { match: Match; peers: Map<string, Peer>; saved: number };
+type Hello = Extract<LinkedClientMessage, { type: 'hello' }>;
+
+export type HostOptions = {
+  newCode(): string;
+  save(match: Match): void;
+  load(code: string): Match | null;
+};
+
+const SAVE_TICKS = 200;
+const online = (room: Room) => [...room.peers.keys()];
+
+function sendClock(room: Room) {
+  for (const [station, peer] of room.peers)
+    peer.send({
+      type: 'clock',
+      clock: clockFor(room.match, station, online(room)),
+    });
+}
+
+function sendView(room: Room) {
+  for (const [station, peer] of room.peers)
+    peer.send({
+      type: 'view',
+      transfers: transfersFor(room.match.office, station),
+    });
+}
+
+function handle(
+  room: Room,
+  station: string,
+  message: LinkedClientMessage,
+  save: (room: Room) => void,
+) {
+  const { match } = room;
+  if (message.type === 'progress')
+    return reportProgress(match, station, message.tick);
+  if (message.type === 'clock') {
+    changeClock(match, station, message.action);
+    save(room);
+    return sendClock(room);
+  }
+  if (message.type !== 'requests') return;
+  const { revision } = match.office;
+  for (const request of message.requests) matchRequest(match, station, request);
+  if (match.office.revision === revision) return;
+  save(room);
+  sendView(room);
+}
+
+function advanceRoom(room: Room, steps: number, save: (room: Room) => void) {
+  advanceMatch(room.match, online(room), steps);
+  if (room.match.office.tick - room.saved >= SAVE_TICKS) save(room);
+}
+
+export function matchHost(options: HostOptions) {
+  const rooms = new Map<string, Room>();
+  const save = (room: Room) => {
+    room.saved = room.match.office.tick;
+    options.save(room.match);
+  };
+  const open = (match: Match) => {
+    const room = { match, peers: new Map<string, Peer>(), saved: 0 };
+    rooms.set(match.code, room);
+    return room;
+  };
+  const find = (hello: Hello) => {
+    if (!hello.code) return open(createMatch(options.newCode(), hello.version));
+    const room = rooms.get(hello.code);
+    if (room) return room;
+    const stored = options.load(hello.code);
+    if (!stored) throw Error('Diese Partie gibt es nicht.');
+    return open(stored);
+  };
+  return {
+    connect: (peer: Peer) => connection(peer, find, save),
+    advance(steps: number) {
+      for (const room of rooms.values()) advanceRoom(room, steps, save);
+    },
+    announce() {
+      for (const room of rooms.values()) sendClock(room);
+    },
+  };
+}
+
+function enterRoom(room: Room, hello: Hello, peer: Peer) {
+  const { match } = room;
+  if (match.version !== hello.version)
+    throw Error('Die Spielversionen passen nicht zusammen.');
+  const station = takeSeat(match, hello.token, hello.station);
+  const former = room.peers.get(station);
+  room.peers.set(station, peer);
+  former?.send({
+    type: 'refused',
+    message: 'Die Partie wurde in einem anderen Fenster geöffnet.',
+  });
+  former?.close();
+  peer.send({
+    type: 'welcome',
+    code: match.code,
+    station,
+    partner: partnerOf(match, station),
+    transfers: transfersFor(match.office, station),
+  });
+  return station;
+}
+
+function connection(
+  peer: Peer,
+  find: (hello: Hello) => Room,
+  save: (room: Room) => void,
+) {
+  let seated: { room: Room; station: string } | null = null;
+  const seat = (hello: Hello) => {
+    const room = find(hello);
+    seated = { room, station: enterRoom(room, hello, peer) };
+    save(room);
+    sendClock(room);
+  };
+  return {
+    receive(message: LinkedClientMessage) {
+      if (seated) {
+        const { room, station } = seated;
+        if (room.peers.get(station) === peer)
+          handle(room, station, message, save);
+      } else if (message.type === 'hello') seat(message);
+    },
+    leave() {
+      if (!seated || seated.room.peers.get(seated.station) !== peer) return;
+      seated.room.peers.delete(seated.station);
+      sendClock(seated.room);
+    },
+  };
+}

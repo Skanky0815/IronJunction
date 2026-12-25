@@ -12,7 +12,12 @@ import { stationLimits } from './station-limits';
 import { stationTrackFree } from './station-arrival';
 import { consistLength, locate, routeTo } from './track';
 
-const LOCAL_TIME: Command['type'][] = ['pause', 'speed', 'endDay'];
+const LOCAL_TIME: Command['type'][] = [
+  'pause',
+  'speed',
+  'endDay',
+  'emergencyClearance',
+];
 
 export function linkedPartner(s: GameState, id: string | null | undefined) {
   return !!id && s.linked?.partner === id;

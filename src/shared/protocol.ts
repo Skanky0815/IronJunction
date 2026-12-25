@@ -17,6 +17,7 @@ import type {
   WagonNeed,
 } from './types';
 import type { CargoStep } from './shunting-types';
+import type { LinkedAnswer, LinkedInfo, LinkedStart } from './linked-protocol';
 export type CabAction =
   | { kind: 'request'; id: string; via?: string }
   | { kind: 'reportFree' | 'ask' | 'withdraw' }
@@ -187,6 +188,8 @@ export type WorkerRequest =
       tutorial?: boolean;
     }
   | { type: 'snapshot' }
+  | { type: 'joinLinked'; start: LinkedStart }
+  | { type: 'answerLinked'; answer: LinkedAnswer }
   | { type: 'ack' };
 export type SnapshotMessage =
   | {
@@ -197,7 +200,9 @@ export type SnapshotMessage =
     }
   | { type: 'snapshot'; state: GameState; requestId?: number };
 export type WorkerResponse =
-  SnapshotMessage | { type: 'error'; message: string; requestId?: number };
+  | SnapshotMessage
+  | { type: 'linked'; info: LinkedInfo }
+  | { type: 'error'; message: string; requestId?: number };
 export type LeverHover = { kind: 'signal' | 'switch'; id: string } | null;
 export type Selection = {
   kind: 'vehicle' | 'track' | 'interlocking' | 'crossing' | 'industry';

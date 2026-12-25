@@ -95,6 +95,13 @@ function side(own: Side, partner: string): LinkedStation {
   return linkedStation(own.id, partner, state);
 }
 
+export function startLinkedStation(id: string) {
+  const own = FALKENRIED_WESTHAFEN.find((s) => s.id === id);
+  const partner = FALKENRIED_WESTHAFEN.find((s) => s.id !== id)!;
+  if (!own) throw Error('Dieser Bahnhof ist nicht für gemeinsame Partien.');
+  return side(own, partner.id);
+}
+
 export function startLinkedStations([a, b] = FALKENRIED_WESTHAFEN) {
   return [side(a, b.id), side(b, a.id)] as const;
 }

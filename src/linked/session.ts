@@ -44,7 +44,7 @@ export function restartStation(session: LinkedSession, id: string) {
   return restored;
 }
 
-function commitment(station: LinkedStation) {
+export function commitment(station: LinkedStation) {
   return [
     ...station.applied,
     ...station.entering,

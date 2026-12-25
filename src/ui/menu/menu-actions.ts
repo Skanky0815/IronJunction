@@ -17,6 +17,7 @@ export const MAP_BUILDING = 'Karte wird aufgebaut';
 export const saveMark = (s: GameState) => `${s.time}|${s.nextId}`;
 
 export function unsaved(ctx: AppCtx) {
+  if (ctx.state.linked) return false;
   const mark = ctx.ui.menu.savedMark;
   return mark !== null && mark !== saveMark(ctx.state);
 }
@@ -55,6 +56,7 @@ export async function startAtStation(ctx: AppCtx, station: StationChoice) {
   const level = levelData(tutorial ? station.tutorial : station);
   if (
     !tutorial &&
+    !ctx.state.linked &&
     !tutorialActive() &&
     !developmentLevel() &&
     ctx.state.levelId === level.id
@@ -91,8 +93,8 @@ export async function saveCurrentGame(ctx: AppCtx) {
 export function openPauseMenu(ctx: AppCtx) {
   const { menu } = ctx.ui;
   if (menu.menu) return;
-  menu.resume.current = !ctx.state.paused;
-  if (!ctx.state.paused) ctx.command({ type: 'pause' });
+  menu.resume.current = !ctx.state.linked && !ctx.state.paused;
+  if (menu.resume.current) ctx.command({ type: 'pause' });
   menu.setMenu('pause');
 }
 

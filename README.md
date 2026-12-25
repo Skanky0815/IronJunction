@@ -28,6 +28,14 @@ pnpm dev
 
 Mit laufendem Entwicklungsserver sind die [Startseite](http://127.0.0.1:5173/), das [Spiel](http://127.0.0.1:5173/spiel.html) und das [Testgleis](http://127.0.0.1:5173/asset-lab.html) lokal erreichbar. Vite lädt Änderungen automatisch nach. Änderungen am Worker starten die Simulation neu.
 
+## Gemeinsame Partie (Prototyp)
+
+```bash
+pnpm server
+```
+
+Der Server verbindet zwei Browser zu einer Partie Falkenried und Westhafen. Er hört auf `ws://127.0.0.1:5190` und legt Partien unter `.linked-matches/` ab. `LINKED_HOST`, `LINKED_PORT` und `LINKED_DATA` ändern Adresse und Ablage. Im Entwicklungsserver erscheint dann im Menü „Gemeinsam spielen“. Gebaute Fassungen zeigen den Eintrag nur, wenn beim Build `VITE_LINKED_SERVER` gesetzt war.
+
 ## Kartendarstellung und Testgleis
 
 Karte und Testgleis verwenden jeweils einen Three.js-Renderer mit WebGL 2. Gelände, Fahrzeuge und Gebäude teilen sich den Tiefenpuffer. Canvas 2D liefert Texturen für flache Zeichnungen und Texte. Im Testgleis lassen sich die Modelle der Karte aus verschiedenen Blickwinkeln und in unterschiedlichen Animationszuständen prüfen.

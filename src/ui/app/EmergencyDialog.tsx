@@ -7,6 +7,7 @@ import { runningTrains } from '../../simulation/day-end';
 import { dayOf, nextServiceStart } from '../../simulation/service-day';
 
 export function EmergencyButton({ ctx }: { ctx: AppCtx }) {
+  if (ctx.state.linked) return null;
   return (
     <button
       className="emergency-button danger"

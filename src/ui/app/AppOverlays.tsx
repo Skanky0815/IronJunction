@@ -1,3 +1,4 @@
+import { LinkedPanel } from '../linked/LinkedPanel';
 import { MenuLayer } from '../menu/MenuLayer';
 import { Check } from 'lucide-react';
 import type { AppCtx } from './derive';
@@ -53,6 +54,7 @@ export function AppOverlays({ ctx, error }: { ctx: AppCtx; error: string }) {
     <>
       {panels.logOpen && <RadioLog ctx={ctx} />}
       <Toasts toast={panels.toast} error={error} />
+      <LinkedPanel ctx={ctx} />
       <MenuLayer ctx={ctx} />
       {panels.handbook && <HandbookDialog ctx={ctx} />}
       {panels.optionsOpen && <ViewOptions ctx={ctx} />}

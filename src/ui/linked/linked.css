@@ -1,0 +1,62 @@
+.linked-panel {
+  position: fixed;
+  top: 128px;
+  left: 16px;
+  z-index: 8;
+  display: grid;
+  gap: 8px;
+  width: 260px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: var(--fs-md);
+}
+.linked-panel header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.linked-panel p,
+.linked-panel ul,
+.linked-menu p,
+.linked-menu h2,
+.linked-menu h3 {
+  margin: 0;
+}
+.linked-panel ul {
+  padding-left: 18px;
+}
+.linked-panel .button-row {
+  display: flex;
+  gap: 8px;
+}
+.linked-offer {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-1);
+}
+.linked-menu,
+.linked-create {
+  display: grid;
+  gap: 10px;
+}
+.linked-menu {
+  gap: 18px;
+}
+.linked-join {
+  display: grid;
+  gap: 6px;
+}
+.linked-join div {
+  display: flex;
+  gap: 8px;
+}
+.linked-join input {
+  min-width: 0;
+  flex: 1;
+  padding: 8px 10px;
+  letter-spacing: 0.15em;
+}

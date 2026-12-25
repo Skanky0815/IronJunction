@@ -26,6 +26,7 @@
 @import './styles/overlays.css';
 @import './styles/radio.css';
 @import './styles/regions.css';
+@import './linked/linked.css';
 
 .legal-links {
   position: fixed;

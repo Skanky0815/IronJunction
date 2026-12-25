@@ -16,7 +16,7 @@ Ruhige natürliche Farben, prozedurale Wiesen, Wälder, Felder, Straßen, Wasser
 
 ## Bewusste Grenzen
 
-Die Industriebauten produzieren und verbrauchen Waren nach einfachen Rezepten, jedoch ohne Vergütung. Die Lokstation bietet vereinfachte Versorgung und Reparatur. Form-/Gleissperrsignale sind als vereinfachte historische Erlaubnislogik vorhanden. Kein Bauen, kein Multiplayer und kein Backend. Die tatsächliche Betriebsmechanik hat Vorrang vor Wirtschaft und automatisierter Rangierplanung.
+Die Industriebauten produzieren und verbrauchen Waren nach einfachen Rezepten, jedoch ohne Vergütung. Die Lokstation bietet vereinfachte Versorgung und Reparatur. Form-/Gleissperrsignale sind als vereinfachte historische Erlaubnislogik vorhanden. Kein Bauen. Gemeinsame Partien zweier Bahnhöfe sind ein Prototyp (#14). Die tatsächliche Betriebsmechanik hat Vorrang vor Wirtschaft und automatisierter Rangierplanung.
 
 ## Historischer Rahmen und Gleisbau
 

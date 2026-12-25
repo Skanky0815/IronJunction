@@ -4,17 +4,38 @@ import { startStation } from '../simulation/district';
 import type { GameState, WorkerRequest, WorkerResponse } from '../shared/types';
 import { applyCommand, FIXED_DT } from '../simulation/engine';
 import { validateSave } from '../persistence/save';
+import type { LinkedStart } from '../shared/linked-protocol';
 import { snapshotGate } from './snapshot-gate';
 import { advanceStation } from '../simulation/district-traffic';
+import { LinkedGame } from './linked-game';
 import { buildTestLevel } from '../test-levels/levels';
 let state: GameState;
+let linked: LinkedGame | null = null;
+const post = (message: WorkerResponse) => self.postMessage(message);
 function start(request: Extract<WorkerRequest, { type: 'start' }>) {
   const id = request.level ?? defaultStation;
   if (isStationKey(id)) return startStation(id, request.fixedTimetable);
   if (__TEST_LEVELS__) return buildTestLevel(id);
   throw Error('Unbekannter Bahnhof.');
 }
+function join(start: LinkedStart) {
+  linked = new LinkedGame(start, {
+    state(next) {
+      state = next;
+      publish();
+    },
+    info: (info) => post({ type: 'linked', info }),
+    error: (message) => post({ type: 'error', message }),
+  });
+  linked
+    .open()
+    .catch((e) => post({ type: 'error', message: String(e.message) }));
+}
 function handle(request: WorkerRequest) {
+  if (request.type === 'joinLinked') return join(request.start);
+  if (request.type === 'answerLinked') return linked?.answer(request.answer);
+  if (linked && request.type === 'command')
+    return linked.command(request.command);
   if (request.type === 'start') state = start(request);
   if (request.type === 'load') state = validateSave(request.state);
   if (request.type === 'command') applyCommand(state, request.command);
@@ -41,7 +62,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
       return;
     }
     handle(request);
-    publish(requestId);
+    if (!linked) publish(requestId);
   } catch (e) {
     self.postMessage({
       type: 'error',
@@ -51,6 +72,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
   }
 };
 setInterval(() => {
+  if (linked) return void linked.step();
   if (!state || state.paused) return;
 
   for (let i = 0; i < state.speed; i++) {

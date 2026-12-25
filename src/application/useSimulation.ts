@@ -1,5 +1,7 @@
 import { snapshotReader } from './snapshot-reader';
 import { useEffect, useRef, useState } from 'react';
+import type { LinkedAnswer, LinkedInfo } from '../shared/linked-protocol';
+import { rememberLink, requestedLink } from './linked-request';
 import { checkpoint, restoreWorker } from './worker-restore';
 import {
   fixedTimetableRequested,
@@ -18,6 +20,7 @@ import type {
 function startWorker(
   onState: (state: GameState) => void,
   onError: (message: string) => void,
+  onLinked: (info: LinkedInfo) => void,
 ) {
   const w = new Worker(
     new URL('../workers/simulation.worker.ts', import.meta.url),
@@ -26,16 +29,14 @@ function startWorker(
   const read = snapshotReader();
   w.onmessage = (e: MessageEvent<WorkerResponse>) => {
     if (e.data.type === 'error') return onError(e.data.message);
+    if (e.data.type === 'linked') {
+      rememberLink(e.data.info);
+      return onLinked(e.data.info);
+    }
     const requestId = e.data.type === 'snapshot' ? e.data.requestId : undefined;
     if ((requestId ?? 0) < 0) return;
     const state = read(e.data);
-    const key = state.levelId;
-    if (
-      key &&
-      requestId &&
-      (requestedLevel() !== key || tutorialActive() || developmentLevel())
-    )
-      history.replaceState(null, '', stationUrl(key, 'netz'));
+    if (requestId) showStation(state.levelId);
     onState(state);
     w.postMessage({ type: 'ack' } satisfies WorkerRequest);
   };
@@ -43,20 +44,34 @@ function startWorker(
     onError('Simulation konnte nicht gestartet werden. Bitte Seite neu laden.');
   return w;
 }
+function showStation(key: GameState['levelId']) {
+  if (
+    key &&
+    (requestedLevel() !== key || tutorialActive() || developmentLevel())
+  )
+    history.replaceState(null, '', stationUrl(key, 'netz'));
+}
+function firstRequest(): WorkerRequest {
+  const start = requestedLink();
+  if (start) return { type: 'joinLinked', start };
+  return {
+    type: 'start',
+    fixedTimetable: fixedTimetableRequested(),
+    level: requestedLevel(),
+    tutorial: tutorialActive(),
+  };
+}
 export function useSimulation() {
+  const [linked, setLinked] = useState<LinkedInfo | null>(null);
   const [state, setState] = useState<GameState | null>(null),
     [error, setError] = useState('');
   const worker = useRef<Worker | null>(null);
   useEffect(() => {
-    const w = startWorker(setState, setError);
+    const w = startWorker(setState, setError, setLinked);
     worker.current = w;
-    w.postMessage({
-      type: 'start',
-      fixedTimetable: fixedTimetableRequested(),
-      level: requestedLevel(),
-      tutorial: tutorialActive(),
-    } satisfies WorkerRequest);
-    if (!requestedStation() && !developmentLevel())
+    const first = firstRequest();
+    w.postMessage(first);
+    if (first.type === 'start' && !requestedStation() && !developmentLevel())
       loadPreview(w, () => worker.current === w, setError);
     return () => {
       w.terminate();
@@ -67,6 +82,9 @@ export function useSimulation() {
   return {
     state,
     error,
+    linked,
+    answerLinked: (answer: LinkedAnswer) =>
+      send({ type: 'answerLinked', answer }),
     command: (command: Command) => send({ type: 'command', command }),
     checkpoint: () => checkpoint(worker.current),
     restore: (state: GameState) => restoreWorker(worker.current, state),

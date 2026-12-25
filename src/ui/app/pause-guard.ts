@@ -10,7 +10,7 @@ function usePauseOnce(ctx: AppCtx) {
   if (ctx.state.paused) pending.current = false;
   const pause = useRef((reason: PauseReason) => {
     const { state, command, ui } = latest.current;
-    if (state.paused || pending.current) return;
+    if (state.linked || state.paused || pending.current) return;
     pending.current = true;
     command({ type: 'pause' });
     ui.panels.setPauseHint(reason);

@@ -129,13 +129,19 @@ function TransferPlanning({
         value={destination}
         change={setDestination}
       />
-      {neighbourId && ctx.state.interlockingMode === 'manual' && (
+      {neighbourId && drafting(ctx, neighbourId) && (
         <TransferDraftForm
           {...{ ctx, neighbourId }}
           locomotiveId={vehicle.id}
         />
       )}
     </>
+  );
+}
+
+function drafting({ state }: AppCtx, neighbourId: string) {
+  return (
+    state.interlockingMode === 'manual' && state.linked?.partner !== neighbourId
   );
 }
 

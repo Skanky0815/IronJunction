@@ -1,3 +1,5 @@
+import { linkedServer } from '../../application/linked-request';
+import { LinkedSection } from './LinkedSection';
 import { TransferFormationSection } from './TransferFormationSection';
 import { RadioSection } from './RadioSection';
 import { TrackAreasSection } from './TrackAreasSection';
@@ -21,6 +23,7 @@ export function OperationsChapter() {
       <PassengerSection />
       <TransferSection />
       <TransferFormationSection />
+      {linkedServer() && <LinkedSection />}
       <DayEndSection />
       <SaveSection />
     </div>

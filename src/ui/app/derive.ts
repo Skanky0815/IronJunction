@@ -12,6 +12,7 @@ import { vehiclePoses } from '../../simulation/track';
 import { routeOperator } from '../../simulation/interlocking';
 import { automaticConsist } from '../../simulation/freight';
 import { locomotiveClass } from '../../simulation/locomotive-classes';
+import type { LinkedAnswer, LinkedInfo } from '../../shared/linked-protocol';
 import type { AppUi } from './useAppUi';
 
 export const clockMinutes = (time: number) =>
@@ -85,6 +86,8 @@ export function deriveSelection(state: GameState, selection: Selection) {
 export type SelectionInfo = ReturnType<typeof deriveSelection>;
 
 export type AppCtx = {
+  linked?: LinkedInfo | null;
+  answerLinked?: (answer: LinkedAnswer) => void;
   checkpoint?: () => Promise<GameState>;
   state: GameState;
   command: (c: Command) => void;

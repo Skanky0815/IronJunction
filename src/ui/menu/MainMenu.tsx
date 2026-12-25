@@ -2,6 +2,7 @@ import { BrandPlaque } from '../common/BrandPlaque';
 import { useState } from 'react';
 import type { AppCtx } from '../app/derive';
 import { currentScene } from '../app/scene';
+import { LinkedMenu } from '../linked/LinkedMenu';
 import { MenuButtons, type MenuChoice } from './MenuButtons';
 import { menuDialogOpen, useMenuDialog } from './useMenuDialog';
 import { StationPicker, type StationChoice } from './StationPicker';
@@ -49,6 +50,7 @@ function useMenuChoice(ctx: AppCtx) {
   const showDialog = useMenuDialog(ctx);
   const { note, run } = useMenuTask();
   const [picking, setPicking] = useState(false);
+  const [linking, setLinking] = useState(false);
   const start = useConfirmedStart(ctx, (kind) =>
     run(() =>
       kind === 'load' ? loadSavedGame(ctx) : startAtStation(ctx, kind),
@@ -58,11 +60,12 @@ function useMenuChoice(ctx: AppCtx) {
     if (choice === 'resume') return resumeGame(ctx);
     if (showDialog(choice)) return;
     if (choice === 'new') return setPicking(true);
+    if (choice === 'linked') return setLinking(true);
     if (choice === 'save')
       return run(() => saveCurrentGame(ctx), 'Spielstand gespeichert.');
     if (choice === 'load') start.chooseStart(choice);
   };
-  return { note, picking, setPicking, choose, ...start };
+  return { note, picking, setPicking, linking, setLinking, choose, ...start };
 }
 
 export function MainMenu({ ctx }: { ctx: AppCtx }) {
@@ -114,6 +117,8 @@ function MenuBody({
   choice: ReturnType<typeof useMenuChoice>;
 }) {
   if (choice.confirm) return <DiscardWarning {...choice.confirm} />;
+  if (choice.linking)
+    return <LinkedMenu ctx={ctx} onBack={() => choice.setLinking(false)} />;
   return (
     <>
       {choice.picking ? (
