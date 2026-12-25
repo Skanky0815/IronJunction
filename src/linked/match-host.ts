@@ -74,11 +74,15 @@ function advanceRoom(room: Room, steps: number, save: (room: Room) => void) {
   if (room.match.office.tick - room.saved >= SAVE_TICKS) save(room);
 }
 
-export function matchHost(options: HostOptions) {
+function roomStore(options: HostOptions) {
   const rooms = new Map<string, Room>();
   const save = (room: Room) => {
     room.saved = room.match.office.tick;
     options.save(room.match);
+  };
+  const forget = (room: Room) => {
+    save(room);
+    rooms.delete(room.match.code);
   };
   const open = (match: Match) => {
     const room = { match, peers: new Map<string, Peer>(), saved: 0 };
@@ -93,8 +97,13 @@ export function matchHost(options: HostOptions) {
     if (!stored) throw Error('Diese Partie gibt es nicht.');
     return open(stored);
   };
+  return { rooms, save, forget, find };
+}
+
+export function matchHost(options: HostOptions) {
+  const { rooms, save, forget, find } = roomStore(options);
   return {
-    connect: (peer: Peer) => connection(peer, find, save),
+    connect: (peer: Peer) => connection(peer, find, save, forget),
     advance(steps: number) {
       for (const room of rooms.values()) advanceRoom(room, steps, save);
     },
@@ -130,6 +139,7 @@ function connection(
   peer: Peer,
   find: (hello: Hello) => Room,
   save: (room: Room) => void,
+  forget: (room: Room) => void,
 ) {
   let seated: { room: Room; station: string } | null = null;
   const seat = (hello: Hello) => {
@@ -149,7 +159,8 @@ function connection(
     leave() {
       if (!seated || seated.room.peers.get(seated.station) !== peer) return;
       seated.room.peers.delete(seated.station);
-      sendClock(seated.room);
+      if (seated.room.peers.size) sendClock(seated.room);
+      else forget(seated.room);
     },
   };
 }

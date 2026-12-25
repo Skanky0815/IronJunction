@@ -125,6 +125,21 @@ it('wartet auf getrennte Spieler und ersetzt ein altes Fenster', () => {
   expect(again.tick).toBe(6);
 });
 
+it('legt eine verlassene Partie ab und öffnet sie wieder', () => {
+  const { files, start } = server();
+  const host = start();
+  const first = join(host, null, 'westhafen', 'a');
+  const second = join(host, 'ABCDEF', null, 'b');
+  host.advance(7);
+  first.connection.leave();
+  second.connection.leave();
+  expect(JSON.parse(files.get('ABCDEF')!).office.tick).toBe(7);
+  host.advance(7);
+  const again = join(host, 'ABCDEF', null, 'a');
+  expect(again.station).toBe('westhafen');
+  expect(again.tick).toBe(7);
+});
+
 it('weist unbekannte Partien und fremde Spielversionen ab', () => {
   const host = server().start();
   expect(() => join(host, 'XXXXXX', null, 'a')).toThrow('gibt es nicht');
