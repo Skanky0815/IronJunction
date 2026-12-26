@@ -11,6 +11,7 @@ import { InterlockingMode } from '../InterlockingMode';
 import { KeyboardSettings } from '../keyboard/KeyboardSettings';
 import type { AppCtx } from './derive';
 import { VoiceOptions } from './VoiceOptions';
+import { SoundOptions } from './SoundOptions';
 
 function GraphicsSection({ ctx }: { ctx: AppCtx }) {
   const v = ctx.ui.view;
@@ -65,6 +66,7 @@ function DisplaySections({ ctx }: { ctx: AppCtx }) {
         <InterfaceToggles ctx={ctx} />
       </OptionsSection>
       <GraphicsSection ctx={ctx} />
+      <SoundOptions ctx={ctx} />
       <VoiceOptions ctx={ctx} />
     </>
   );

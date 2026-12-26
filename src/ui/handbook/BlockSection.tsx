@@ -102,6 +102,12 @@ export function BlockSection() {
         anklicken. Zeige auf den Kasten, um Züge und Fahrstraßen zu sehen. Im
         Automatikbetrieb übernimmt das Stellwerk die Blockhandlungen.
       </p>
+      <p>
+        Im Handbetrieb meldet die Klingel Züge der Nachbarn: Zweimal Läuten
+        bittet um deine Zustimmung, einmal Läuten kündigt einen kommenden Zug
+        an. In der Selbstfahrt bleibt sie still. Die Lautstärke wählst du unter
+        „Optionen → Ansicht → Ton“.
+      </p>
       <DepartureBlock />
       <ArrivalBlock />
       <h3>Wenn sich die Reihenfolge ändert</h3>

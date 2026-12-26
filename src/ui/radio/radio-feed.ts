@@ -8,14 +8,14 @@ export type RadioToast = {
   until: number;
   ids: number[];
 };
-type Mark = Pick<DomainEvent, 'id' | 'time' | 'message'> | null;
+export type Mark = Pick<DomainEvent, 'id' | 'time' | 'message'> | null;
 
 export const TOAST_MS = 9000;
 export const TOAST_LIMIT = 3;
 const KEEP = 12;
 type SetToasts = (f: (list: RadioToast[]) => RadioToast[]) => void;
 
-function markOf(state: GameState): Mark {
+export function markOf(state: GameState): Mark {
   const e = state.events.at(-1);
   return e ? { id: e.id, time: e.time, message: e.message } : null;
 }
@@ -24,6 +24,11 @@ export function continues(prev: Mark, events: DomainEvent[]) {
   if (!prev) return false;
   const e = events.find((x) => x.id === prev.id);
   return !!e && e.time === prev.time && e.message === prev.message;
+}
+
+export function freshEvents(prev: Mark, state: GameState) {
+  if (prev && !continues(prev, state.events)) return null;
+  return state.events.filter((e) => e.radio && e.id > (prev?.id ?? -1));
 }
 
 export function mergeToast(
@@ -103,14 +108,12 @@ function useFreshRadio(
   useEffect(() => {
     const prev = mark.current;
     mark.current = markOf(state);
-    if (prev === undefined || (prev && !continues(prev, state.events))) {
+    const fresh = prev === undefined ? null : freshEvents(prev, state);
+    if (!fresh) {
       setToasts(() => []);
       onReset(mark.current?.id ?? -1);
       return;
     }
-    const fresh = state.events.filter(
-      (e) => e.radio && e.id > (prev?.id ?? -1),
-    );
     if (!fresh.length) return;
     const now = Date.now();
     setToasts((list) => addCalls(state, list, fresh, now));

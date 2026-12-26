@@ -11,6 +11,7 @@ import type {
   Switch,
 } from '../../shared/types';
 import { hoverHandlers } from './hover';
+import { useChangeSound } from '../sound/useSounds';
 import { switchLockReason } from '../../simulation/signalling';
 
 type LeverProps = {
@@ -30,6 +31,7 @@ function PointsLever(props: LeverProps & { sw: Switch }) {
   const { state, command, sw } = props;
   const reversed = switchPosition(state, sw.id, sw.active) === '−',
     reason = switchLockReason(state, sw.id);
+  useChangeSound(reversed, 'lever', state.interlockingMode === 'manual');
   return (
     <button
       className={`mechanical-lever ${reversed ? 'reversed' : ''} ${reason ? 'locked' : ''}`}

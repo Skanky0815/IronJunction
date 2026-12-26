@@ -17,6 +17,7 @@ import { usePauseGuard } from './pause-guard';
 import { DayEndDialog, useDayEndPrompt } from './DayEndDialog';
 import { EmergencyDialog } from './EmergencyDialog';
 import { useDayEndAutosave } from './useDayEndAutosave';
+import { useInterlockingBell } from '../sound/useSounds';
 
 function Toasts({ toast, error }: { toast: string; error: string }) {
   return (
@@ -50,6 +51,7 @@ export function AppOverlays({ ctx, error }: { ctx: AppCtx; error: string }) {
   usePauseGuard(ctx);
   useDayEndPrompt(ctx);
   useDayEndAutosave(ctx);
+  useInterlockingBell(ctx.state);
   return (
     <>
       {panels.logOpen && <RadioLog ctx={ctx} />}

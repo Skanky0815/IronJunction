@@ -12,6 +12,8 @@ import { signalLocked, signalHasRoute } from '../../simulation/signalling';
 import { blockPostState } from '../../simulation/block-signals';
 import { slotLockReason } from '../../simulation/signal-slots';
 import { hoverHandlers } from '../interlocking/hover';
+import { automaticBox } from '../interlocking/automatic';
+import { useChangeSound } from '../sound/useSounds';
 
 export type SignalLeverProps = {
   onHover?: (selection: LeverHover) => void;
@@ -74,8 +76,18 @@ function leverDisabled(signal: Signal, s: LeverState) {
 
 type ButtonProps = SignalLeverProps & { signal: Signal };
 
+function useSignalLeverSound(
+  state: GameState,
+  signal: Signal,
+  pulled: boolean,
+) {
+  const box = { id: signal.blockPost ?? '' };
+  useChangeSound(pulled, 'lever', !automaticBox(state, box));
+}
+
 function SignalLeverButton(props: ButtonProps & { lever: LeverState }) {
   const { state, signal, command, lever: s } = props;
+  useSignalLeverSound(state, signal, s.pulled);
   return (
     <button
       className={`mechanical-lever signal-lever ${s.pulled ? 'reversed' : ''}`}
