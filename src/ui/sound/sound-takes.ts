@@ -33,8 +33,8 @@ export function playTake(
   { ctx, out }: SoundTarget,
   name: TakeName,
   at: number,
+  turn = turns.get(name) ?? 0,
 ) {
-  const turn = turns.get(name) ?? 0;
   const count = takes.get(name)?.length ?? 1;
   const buffer = takeBuffer(ctx, name, turn % count);
   if (!buffer) return;

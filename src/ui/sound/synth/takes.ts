@@ -1,7 +1,10 @@
 import { bellTake } from './bell-take';
 import { crankTake } from './crank-take';
+import { crossingBellTake } from './crossing-bell-take';
 import { exhaustTakes } from './exhaust-take';
+import { guardTake } from './guard-take';
 import { leverTake } from './lever-take';
+import { pumpTake } from './pump-take';
 import { shuntingWhistleTake, trainWhistleTake } from './whistle-take';
 import { simmerTake } from './simmer-take';
 import { outdoorEcho } from './room';
@@ -34,6 +37,12 @@ const MAKERS = {
   trainWhistle: () => levelled(trainWhistleTake, [11]),
   outdoors: () => [Float32Array.from(outdoorEcho())],
   simmer: () => [simmerTake()],
+  pump: () => [11, 29].map((seed) => Float32Array.from(pumpTake(seed))),
+  crossingBell: () => [
+    ...levelled((seed) => crossingBellTake('back', seed), [11]),
+    ...levelled((seed) => crossingBellTake('forth', seed), [29]),
+  ],
+  guard: () => levelled((seed) => guardTake(seed), [11, 29]),
   goods: () => exhaustTakes('goods'),
   express: () => exhaustTakes('express'),
   tank: () => exhaustTakes('tank'),

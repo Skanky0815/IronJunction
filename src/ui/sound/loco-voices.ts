@@ -1,4 +1,5 @@
 import type { AudibleLoco } from './loco-hearing';
+import { createPump, runPump, type Pump } from './loco-pump';
 import {
   locoBus,
   locoOutput,
@@ -15,6 +16,7 @@ type Voice = {
   output: LocoOutput;
   simmer: GainNode;
   source: AudioBufferSourceNode;
+  pump: Pump;
   beat: number;
 };
 
@@ -23,8 +25,8 @@ const MAX_BEATS_PER_SECOND = 14;
 const LOOKAHEAD = 0.3;
 const LEAD = 0.02;
 const SMOOTH = 0.15;
-const SIMMER_STANDING = 0.22;
-const SIMMER_RUNNING = 0.08;
+const SIMMER_STANDING = 0.05;
+const SIMMER_RUNNING = 0.05;
 const FULL_SPEED = 14;
 const STALE_BEATS = 3;
 
@@ -42,12 +44,14 @@ function startVoice(bus: LocoBus, loco: AudibleLoco): Voice | null {
   source.loop = true;
   source.connect(simmer).connect(output.steam);
   source.start(0, Math.random() * buffer.duration);
-  const voice = { output, simmer, source, beat: beatsDone(loco) };
+  const pump = createPump(ctx, output.steam);
+  const voice = { output, simmer, source, pump, beat: beatsDone(loco) };
   voices.set(loco.id, voice);
   return voice;
 }
 
-function stopVoice(id: string, { output, source }: Voice, now: number) {
+function stopVoice(id: string, { output, source, pump }: Voice, now: number) {
+  pump.source?.stop(now + SMOOTH * 6);
   output.release();
   source.stop(now + SMOOTH * 6);
   voices.delete(id);
@@ -101,6 +105,7 @@ function soundLoco(bus: LocoBus, loco: AudibleLoco, pace: number) {
   const level = loco.speed > 0 ? SIMMER_RUNNING : SIMMER_STANDING;
   voice.output.place(loco.placement);
   voice.simmer.gain.setTargetAtTime(level, bus.ctx.currentTime, SMOOTH);
+  runPump(bus.ctx, voice.pump, loco.speed === 0);
   scheduleBeats(bus.ctx, voice, loco, pace);
 }
 

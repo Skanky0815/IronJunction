@@ -56,7 +56,7 @@ describe('Klänge im Stellwerk', () => {
     openOptions();
     fireEvent.click(screen.getByRole('tab', { name: 'Audio' }));
     const box = screen.getByRole('slider', { name: 'Stellwerk' });
-    const loco = screen.getByRole('slider', { name: 'Dampflok' });
+    const loco = screen.getByRole('slider', { name: 'Züge und Schranken' });
     expect(soundLevel('interlocking')).toBe(70);
     fireEvent.change(box, { target: { value: '0' } });
     expect(box.getAttribute('aria-valuetext')).toBe('Aus');

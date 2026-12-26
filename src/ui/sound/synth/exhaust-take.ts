@@ -1,10 +1,8 @@
 import {
   fromDecibel,
   gauss,
-  resonate,
   seededRandom,
   signal,
-  strike,
   SYNTH_RATE,
   type Random,
   type Signal,
@@ -13,99 +11,105 @@ import { drift, hiss } from './steam-noise';
 
 export type ExhaustKind = 'goods' | 'express' | 'tank';
 type Exhaust = {
-  levels: readonly number[];
-  decays: readonly number[];
-  rise: number;
-  pipes: readonly (readonly [frequency: number, ring: number, gain: number])[];
+  pitch: number;
+  pace: number;
+  bright: number;
   unevenness: number;
   crackle: number;
   gain: number;
 };
-type Beat = { exhaust: Exhaust; rise: number; decays: number[]; load: number };
+type Phase = { lag: number; rise: number; hold: number; decay: number };
+type Band = readonly [
+  frequency: number,
+  q: number,
+  level: number,
+  phase: Phase,
+];
 
-const BANDS = [70, 130, 240, 430, 800, 1500, 2900, 6000];
+const BOOM: Phase = { lag: 0.045, rise: 0.065, hold: 0.085, decay: 0.08 };
+const ROAR: Phase = { lag: 0.02, rise: 0.06, hold: 0.09, decay: 0.07 };
+const TEAR: Phase = { lag: 0, rise: 0.045, hold: 0.08, decay: 0.065 };
+const BANDS: readonly Band[] = [
+  [75, 1.3, -26, BOOM],
+  [165, 1.7, -9, BOOM],
+  [300, 1.1, -21, BOOM],
+  [680, 0.9, -25, ROAR],
+  [1400, 0.9, -26, ROAR],
+  [2800, 0.9, -26, TEAR],
+  [5600, 0.9, -25, TEAR],
+  [10500, 1, -29, TEAR],
+];
+const BRIGHT_FROM = 3;
+const FLUTTER_LOW = 0.35;
 const SIDES = [0, 0.6, 0.2, 1];
 const BEATS_PER_TEMPO = 8;
 const BEAT_GAPS = [0.6, 0.18];
+const FULL_BEAT_GAP = 0.5;
+const SHORTEST_BEAT = 0.4;
+const BEAT_SECONDS = 0.7;
 const SEED = 11;
 
 const EXHAUSTS: Record<ExhaustKind, Exhaust> = {
   goods: {
-    levels: [-13, -7, -5, -9, -15, -21, -27, -35],
-    decays: [0.13, 0.13, 0.12, 0.1, 0.08, 0.07, 0.07, 0.09],
-    rise: 0.022,
-    pipes: [
-      [62, 0.22, 0.0011],
-      [118, 0.16, 0.0031],
-      [205, 0.1, 0.0037],
-    ],
+    pitch: 0.82,
+    pace: 1.1,
+    bright: -4,
     unevenness: 0.18,
     crackle: 0.35,
-    gain: 0.187,
+    gain: 0.7,
   },
   express: {
-    levels: [-19, -12, -9, -8, -9, -12, -17, -25],
-    decays: [0.09, 0.09, 0.085, 0.075, 0.065, 0.055, 0.05, 0.06],
-    rise: 0.009,
-    pipes: [
-      [88, 0.14, 0.0011],
-      [171, 0.1, 0.0034],
-      [262, 0.08, 0.0048],
-    ],
+    pitch: 1,
+    pace: 1,
+    bright: 0,
     unevenness: 0.1,
-    crackle: 0.5,
-    gain: 0.198,
+    crackle: 0.4,
+    gain: 0.7,
   },
   tank: {
-    levels: [-26, -17, -11, -9, -10, -13, -16, -21],
-    decays: [0.06, 0.06, 0.055, 0.05, 0.045, 0.045, 0.05, 0.07],
-    rise: 0.006,
-    pipes: [
-      [145, 0.09, 0.0025],
-      [290, 0.07, 0.0086],
-    ],
+    pitch: 1.4,
+    pace: 0.75,
+    bright: 1,
     unevenness: 0.25,
-    crackle: 0.6,
-    gain: 0.31,
+    crackle: 0.5,
+    gain: 0.7,
   },
 };
 
-function envelope(length: number, rise: number, decay: number, load: number) {
-  return signal(length).map((_, i) => {
-    const t = i / SYNTH_RATE - rise;
-    if (t < 0) return load * Math.sin((Math.PI / 2) * (1 + t / rise)) ** 2;
-    const body = 0.8 * Math.exp(-t / decay);
-    return load * (body + 0.2 * Math.exp(-t / (decay * 2.2)));
-  });
+function pressure({ lag, rise, hold, decay }: Phase, t: number) {
+  if (t < lag) return 0;
+  if (t < lag + rise) return Math.sin((Math.PI / 2) * ((t - lag) / rise)) ** 2;
+  return Math.exp(-Math.max(0, t - lag - rise - hold) / decay);
 }
 
-function escapingSteam(beat: Beat, length: number, random: Random) {
-  const { levels, crackle } = beat.exhaust;
+const stretched = (phase: Phase, by: number): Phase => ({
+  lag: phase.lag * by,
+  rise: phase.rise * by,
+  hold: phase.hold * by,
+  decay: phase.decay * by,
+});
+
+function escapingSteam(
+  exhaust: Exhaust,
+  { pace, load }: { pace: number; load: number },
+  random: Random,
+) {
+  const length = Math.round(BEAT_SECONDS * pace * SYNTH_RATE);
   const out = signal(length);
-  const slow = drift(length, 45, random);
-  const fast = drift(length, 160, random);
-  BANDS.forEach((frequency, band) => {
-    const noise = hiss(length, { frequency, q: band < 2 ? 1.3 : 0.9 }, random);
-    const load = beat.load * (1 + 0.12 * gauss(random));
-    const shape = envelope(length, beat.rise, beat.decays[band], load);
-    const rough = crackle * (band < 3 ? 0.4 : 0.8);
-    const gain = fromDecibel(levels[band]);
+  const flutter = drift(length, 60, random);
+  BANDS.forEach(([frequency, q, level, phase], band) => {
+    const high = band >= BRIGHT_FROM;
+    const tuned = high ? frequency : frequency * exhaust.pitch;
+    const noise = hiss(length, { frequency: tuned, q }, random);
+    const shape = stretched(phase, pace * (0.92 + 0.16 * random()));
+    const rough = exhaust.crackle * (high ? 1 : FLUTTER_LOW);
+    const gain = load * fromDecibel(level + (high ? exhaust.bright : 0));
     for (let i = 0; i < length; i++) {
-      const flutter = 1 + rough * (0.6 * slow[i] + 0.4 * fast[i]);
-      out[i] += noise[i] * gain * shape[i] * Math.max(0.15, flutter);
+      const uneven = Math.max(0.2, 1 + rough * flutter[i]);
+      out[i] += noise[i] * gain * uneven * pressure(shape, i / SYNTH_RATE);
     }
   });
   return out;
-}
-
-function chimney(beat: Beat, length: number, random: Random) {
-  const force = signal(length);
-  const ms = (beat.rise * 1.2 + 0.012) * 1000;
-  strike(force, { at: 0, force: beat.load * 3, ms }, random);
-  const noise = hiss(length, { frequency: 160, q: 0.6 }, random);
-  const shape = envelope(length, beat.rise, beat.decays[1], beat.load);
-  for (let i = 0; i < length; i++) force[i] += noise[i] * shape[i] * 0.05;
-  return resonate(force, beat.exhaust.pipes);
 }
 
 function fadedTo(gain: number, out: Signal) {
@@ -118,25 +122,11 @@ function fadedTo(gain: number, out: Signal) {
 
 function beatTake(exhaust: Exhaust, index: number, random: Random) {
   const gap = BEAT_GAPS[Math.floor(index / BEATS_PER_TEMPO)];
-  const rise =
-    exhaust.rise *
-    (0.8 + 0.4 * random()) *
-    Math.min(1, Math.max(0.45, gap * 2.5));
-  const decays = exhaust.decays.map(
-    (decay) => Math.min(decay, gap * 0.3) * (0.85 + 0.3 * random()),
-  );
+  const pace =
+    exhaust.pace * Math.max(SHORTEST_BEAT, Math.min(1, gap / FULL_BEAT_GAP));
   const side = 1 - exhaust.unevenness * SIDES[index % SIDES.length];
-  const beat = {
-    exhaust,
-    rise,
-    decays,
-    load: side * (1 + 0.1 * gauss(random)),
-  };
-  const length = Math.round((rise + Math.max(...decays) * 7) * SYNTH_RATE);
-  const out = escapingSteam(beat, length, random);
-  const pipe = chimney(beat, length, random);
-  for (let i = 0; i < length; i++) out[i] += pipe[i];
-  return fadedTo(exhaust.gain, out);
+  const load = side * (1 + 0.08 * gauss(random));
+  return fadedTo(exhaust.gain, escapingSteam(exhaust, { pace, load }, random));
 }
 
 export function exhaustTakes(kind: ExhaustKind) {

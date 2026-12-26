@@ -1,3 +1,4 @@
+import { guardBlows } from './guard-voice';
 import { whistleOutput } from './loco-voices';
 import { runningContext } from './sound-context';
 import { soundVolume, type SoundGroup } from './sound-level';
@@ -52,9 +53,10 @@ export function playSound(name: SoundName) {
 
 export type Whistle = 'shuntingWhistle' | 'trainWhistle';
 
-export function playWhistle(name: Whistle, locoId: string) {
+export function playWhistle(name: Whistle, locoId: string, afterGuard = false) {
   const ctx = runningContext();
   const out = whistleOutput(locoId);
   if (!ctx || !out || recently(name)) return;
-  SOUNDS[name].play({ ctx, out }, ctx.currentTime + LEAD);
+  const wait = afterGuard ? guardBlows(ctx) : 0;
+  SOUNDS[name].play({ ctx, out }, ctx.currentTime + LEAD + wait);
 }

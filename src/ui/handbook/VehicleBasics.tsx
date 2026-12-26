@@ -84,8 +84,10 @@ function WhistleHelp() {
       Beim Anfahren pfeift die Lok: kurz vor einer Rangierfahrt, lang vor einer
       Zugfahrt. Mit P (kurz) und L (lang) lässt du die ausgewählte Lok selbst
       pfeifen. Je näher die Kamera, desto lauter und heller klingt sie; weit
-      außerhalb des Bildes ist sie still. Die Lautstärke wählst du unter
-      „Optionen → Audio“.
+      außerhalb des Bildes ist sie still. Pfeift der Schaffner am Bahnsteig,
+      schließen die Türen und der Personenzug fährt gleich ab. An Bahnübergängen
+      läutet eine Glocke, solange sich die Schranke schließt. Die Lautstärke
+      wählst du unter „Optionen → Audio“.
     </p>
   );
 }
