@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import type { GameState } from '../../shared/types';
 import { freshEvents, markOf, type Mark } from '../radio/radio-feed';
 import { prepareTakes } from './sound-takes';
-import { playSound, unlockSound, type SoundName } from './sound-engine';
+import { unlockSound } from './sound-context';
+import { playSound, type SoundName } from './sound-engine';
 
 const NOTICE_PAUSE_MS = 2500;
 

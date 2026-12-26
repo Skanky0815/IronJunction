@@ -3,6 +3,7 @@ import { CabRadio, CabReply } from './CabRadio';
 import type { CabLook } from '../../rendering/world-view-types';
 import { couplerPoints } from '../../simulation/couplers';
 import { useCabKeys } from './cab-keys';
+import { CabWhistle } from './CabWhistle';
 import { CabCamera } from './CabCamera';
 import { cylinderBar, type RegisteredCab } from '../../shared/cab-profile';
 import { useEffect, useState } from 'react';
@@ -365,6 +366,7 @@ function Tools({
       <b>{props.profile.label}</b>
       <CabCamera {...props} />
       <Drains open={c.cab!.drainsOpen} send={send} />
+      <CabWhistle locoId={c.cab!.locomotiveId} />
       <CabRadio ctx={ctx} c={c} send={send} />
       {!c.cab!.request && <Couple {...props} />}
       <RouteControl {...props} send={send} />

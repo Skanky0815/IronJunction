@@ -1,32 +1,34 @@
-export const SOUND_LEVELS = ['off', 'quiet', 'normal', 'loud'] as const;
-export type SoundLevel = (typeof SOUND_LEVELS)[number];
-
-const KEY = 'ironjunction.sound';
-const VOLUME: Record<SoundLevel, number> = {
-  off: 0,
-  quiet: 0.25,
-  normal: 0.55,
-  loud: 1,
+const KEYS = {
+  interlocking: 'ironjunction.sound',
+  loco: 'ironjunction.sound.loco',
 };
+export type SoundGroup = keyof typeof KEYS;
 
-const known = (value: string | null): value is SoundLevel =>
-  SOUND_LEVELS.includes(value as SoundLevel);
+export const LOUDEST = 100;
+const DEFAULT_LEVEL = 70;
+const LOUDNESS_CURVE = 1.7;
 
-export function soundLevel(): SoundLevel {
+const valid = (level: number) => level >= 0 && level <= LOUDEST;
+
+export function soundLevel(group: SoundGroup) {
   try {
-    const stored = window.localStorage.getItem(KEY);
-    return known(stored) ? stored : 'normal';
+    const stored = window.localStorage.getItem(KEYS[group]);
+    const level = stored === null ? NaN : Number(stored);
+    return valid(level) ? level : DEFAULT_LEVEL;
   } catch {
-    return 'normal';
+    return DEFAULT_LEVEL;
   }
 }
 
-export function setSoundLevel(level: SoundLevel) {
+export function setSoundLevel(group: SoundGroup, level: number) {
   try {
-    window.localStorage.setItem(KEY, level);
+    window.localStorage.setItem(KEYS[group], String(level));
   } catch {
     return;
   }
 }
 
-export const soundVolume = () => VOLUME[soundLevel()];
+export const soundVolume = (group: SoundGroup) =>
+  (soundLevel(group) / LOUDEST) ** LOUDNESS_CURVE;
+export const anySound = () =>
+  soundVolume('interlocking') > 0 || soundVolume('loco') > 0;

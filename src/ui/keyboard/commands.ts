@@ -1,4 +1,5 @@
 import { chooseVehicle, type AppCtx } from '../app/derive';
+import { playWhistle, type Whistle } from '../sound/sound-engine';
 import { TAP_DISTANCE } from './held-pan';
 import { resumeGame } from '../menu/menu-actions';
 import { mainInterlocking } from '../../simulation/interlocking-order';
@@ -73,6 +74,13 @@ export function nextLocomotive(ctx: AppCtx) {
   chooseVehicle(ctx, locos[(index + 1) % locos.length]);
   return true;
 }
+
+export const blowWhistle = (name: Whistle) => (ctx: AppCtx) => {
+  const { vehicle } = ctx.sel;
+  if (vehicle?.kind !== 'locomotive') return false;
+  playWhistle(name, vehicle.id);
+  return true;
+};
 
 export function escape(ctx: AppCtx) {
   const { menu } = ctx.ui.menu;

@@ -106,7 +106,7 @@ export function BlockSection() {
         Im Handbetrieb meldet die Klingel Züge der Nachbarn: Zweimal Läuten
         bittet um deine Zustimmung, einmal Läuten kündigt einen kommenden Zug
         an. In der Selbstfahrt bleibt sie still. Die Lautstärke wählst du unter
-        „Optionen → Ansicht → Ton“.
+        „Optionen → Audio“.
       </p>
       <DepartureBlock />
       <ArrivalBlock />

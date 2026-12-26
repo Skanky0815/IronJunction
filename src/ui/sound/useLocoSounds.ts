@@ -1,0 +1,46 @@
+import { useEffect, useRef } from 'react';
+import type { CabLook } from '../../rendering/world-view-types';
+import { vehiclePoses } from '../../simulation/track';
+import type { AppCtx } from '../app/derive';
+import { audibleLocos } from './loco-hearing';
+import { locoStarts, motionOf, type Motion, type Start } from './loco-starts';
+import { soundLocos } from './loco-voices';
+import { runningContext } from './sound-context';
+import { cabEars, mapEars, type Ears } from './sound-ears';
+import { playWhistle } from './sound-engine';
+
+const PAUSE_MS = { shuntingWhistle: 8000, trainWhistle: 30000 };
+
+function earsOf(ctx: AppCtx, look: CabLook | null): Ears | null {
+  const own = ctx.state.consists.find((c) => c.cab)?.cab?.locomotiveId;
+  const eye = look && vehiclePoses(ctx.state).find((p) => p.id === own);
+  if (look && eye) return cabEars(eye, look.yaw);
+  const view = ctx.controls.current?.cameraView();
+  const viewport = document.querySelector<HTMLElement>('.world-view');
+  return view && viewport ? mapEars(view, viewport) : null;
+}
+
+function whistle(starts: Start[], last: Map<string, number>) {
+  const now = performance.now();
+  for (const { id, whistle } of starts) {
+    if (now - (last.get(id) ?? -Infinity) < PAUSE_MS[whistle]) continue;
+    last.set(id, now);
+    playWhistle(whistle, id);
+  }
+}
+
+export function useLocoSounds(ctx: AppCtx, look: CabLook | null) {
+  const { state } = ctx;
+  const motion = useRef<Motion | undefined>(undefined);
+  const whistled = useRef(new Map<string, number>());
+  useEffect(() => {
+    const prev = motion.current;
+    motion.current = motionOf(state);
+    if (!runningContext()) return;
+    const ears = state.paused ? null : earsOf(ctx, look);
+    const locos = ears ? audibleLocos(state, ears) : [];
+    soundLocos(locos, state.speed, ctx.sel.vehicle?.id);
+    if (prev) whistle(locoStarts(prev, state), whistled.current);
+  }, [state, look]);
+  useEffect(() => () => soundLocos([], 1), []);
+}

@@ -1,5 +1,6 @@
 import {
   gauss,
+  seededRandom,
   signal,
   SYNTH_RATE,
   type Random,
@@ -79,3 +80,5 @@ export function inRoom(
     y[i] = (x[i] ?? 0) * (1 - wet * 0.3) + wet * y[i];
   return y;
 }
+
+export const outdoorEcho = () => echo(1.2, seededRandom(11));

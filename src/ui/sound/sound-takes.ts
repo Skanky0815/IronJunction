@@ -1,9 +1,10 @@
-import type { TakeMessage, TakeName } from './synth/takes';
+import type { Take, TakeMessage, TakeName } from './synth/takes';
 import { SYNTH_RATE } from './synth/resonance';
 
 export type SoundTarget = { ctx: BaseAudioContext; out: AudioNode };
 
-const takes = new Map<TakeName, TakeMessage['takes']>();
+const takes = new Map<TakeName, Take[]>();
+const buffers = new WeakMap<Take, AudioBuffer>();
 const turns = new Map<TakeName, number>();
 let started = false;
 
@@ -17,19 +18,29 @@ export function prepareTakes() {
     takes.set(data.name, data.takes);
 }
 
+export function takeBuffer(ctx: BaseAudioContext, name: TakeName, index = 0) {
+  const take = takes.get(name)?.[index];
+  if (!take) return null;
+  const known = buffers.get(take);
+  if (known) return known;
+  const buffer = ctx.createBuffer(1, take.length, SYNTH_RATE);
+  buffer.copyToChannel(take, 0);
+  buffers.set(take, buffer);
+  return buffer;
+}
+
 export function playTake(
   { ctx, out }: SoundTarget,
   name: TakeName,
   at: number,
 ) {
-  const ready = takes.get(name);
-  if (!ready) return;
   const turn = turns.get(name) ?? 0;
+  const count = takes.get(name)?.length ?? 1;
+  const buffer = takeBuffer(ctx, name, turn % count);
+  if (!buffer) return;
   turns.set(name, turn + 1);
-  const take = ready[turn % ready.length];
   const source = ctx.createBufferSource();
-  source.buffer = ctx.createBuffer(1, take.length, SYNTH_RATE);
-  source.buffer.copyToChannel(take, 0);
+  source.buffer = buffer;
   source.connect(out);
   source.start(at);
 }

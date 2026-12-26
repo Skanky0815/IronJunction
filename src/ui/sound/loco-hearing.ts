@@ -1,0 +1,56 @@
+import type { Consist, GameState, Vehicle } from '../../shared/types';
+import { steamPoints } from '../../rendering/steam/steam-points';
+import { vehiclePoses } from '../../simulation/track';
+import { placeSound, type Ears, type Placement } from './sound-ears';
+import type { ExhaustKind } from './synth/exhaust-take';
+
+export type AudibleLoco = {
+  id: string;
+  kind: ExhaustKind;
+  placement: Placement;
+  speed: number;
+  effort: number;
+  travelled: number;
+  beatMeters: number;
+};
+
+const EXPRESS_RADIUS = 0.8;
+const TANK_LENGTH = 11.5;
+const BEATS_PER_TURN = 4;
+const CRUISING_EFFORT = 0.35;
+const STEADY = 0.01;
+
+export function exhaustKind(v: Pick<Vehicle, 'model' | 'length'>): ExhaustKind {
+  if (steamPoints(v).radius >= EXPRESS_RADIUS) return 'express';
+  return v.length < TANK_LENGTH ? 'tank' : 'goods';
+}
+
+export function locoEffort(c: Consist) {
+  if (c.speed === 0) return 0;
+  if (c.cab) return c.cab.throttle / 100;
+  if (c.acceleration > STEADY) return 1;
+  return c.acceleration < -STEADY ? 0 : CRUISING_EFFORT;
+}
+
+function heard(v: Vehicle, c: Consist, placement: Placement): AudibleLoco {
+  return {
+    id: v.id,
+    kind: exhaustKind(v),
+    placement,
+    speed: c.speed,
+    effort: locoEffort(c),
+    travelled: v.mileage * 1000,
+    beatMeters: (2 * Math.PI * steamPoints(v).radius) / BEATS_PER_TURN,
+  };
+}
+
+export function audibleLocos(state: GameState, ears: Ears): AudibleLoco[] {
+  const consists = new Map(state.consists.map((c) => [c.id, c]));
+  return vehiclePoses(state).flatMap((pose) => {
+    const v = state.vehicles[pose.id];
+    if (v.kind !== 'locomotive' || pose.offstage) return [];
+    const c = consists.get(pose.consistId)!;
+    const placement = placeSound(ears, pose);
+    return placement.gain ? heard(v, c, placement) : [];
+  });
+}

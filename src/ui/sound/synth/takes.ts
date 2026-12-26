@@ -1,19 +1,14 @@
 import { bellTake } from './bell-take';
 import { crankTake } from './crank-take';
+import { exhaustTakes } from './exhaust-take';
 import { leverTake } from './lever-take';
+import { shuntingWhistleTake, trainWhistleTake } from './whistle-take';
+import { simmerTake } from './simmer-take';
+import { outdoorEcho } from './room';
 import { SYNTH_RATE, type Signal } from './resonance';
 
-const SEEDS = [11, 29];
 const PEAK = 0.8;
 const FADE_SAMPLES = 0.03 * SYNTH_RATE;
-const MAKERS = { lever: leverTake, crank: crankTake, bell: bellTake };
-
-export type TakeName = keyof typeof MAKERS;
-export type TakeMessage = {
-  name: TakeName;
-  takes: Float32Array<ArrayBuffer>[];
-};
-export const TAKE_NAMES: TakeName[] = ['lever', 'crank', 'bell'];
 
 function fadeOut(take: Signal) {
   for (let i = 0; i < FADE_SAMPLES; i++)
@@ -21,13 +16,35 @@ function fadeOut(take: Signal) {
   return take;
 }
 
-export function renderTakes(name: TakeName): TakeMessage {
-  const raw = SEEDS.map((seed) => fadeOut(MAKERS[name](seed)));
+function levelled(make: (seed: number) => Signal, seeds: number[]) {
+  const raw = seeds.map((seed) => fadeOut(make(seed)));
   let peak = 0;
   for (const take of raw)
     for (const value of take) peak = Math.max(peak, Math.abs(value));
-  const takes = raw.map((take) =>
+  return raw.map((take) =>
     Float32Array.from(take, (value) => (value * PEAK) / peak),
   );
-  return { name, takes };
 }
+
+const MAKERS = {
+  lever: () => levelled(leverTake, [11, 29]),
+  crank: () => levelled(crankTake, [11, 29]),
+  bell: () => levelled(bellTake, [11, 29]),
+  shuntingWhistle: () => levelled(shuntingWhistleTake, [11]),
+  trainWhistle: () => levelled(trainWhistleTake, [11]),
+  outdoors: () => [Float32Array.from(outdoorEcho())],
+  simmer: () => [simmerTake()],
+  goods: () => exhaustTakes('goods'),
+  express: () => exhaustTakes('express'),
+  tank: () => exhaustTakes('tank'),
+};
+
+export type TakeName = keyof typeof MAKERS;
+export type Take = Float32Array<ArrayBuffer>;
+export type TakeMessage = { name: TakeName; takes: Take[] };
+export const TAKE_NAMES = Object.keys(MAKERS) as TakeName[];
+
+export const renderTakes = (name: TakeName): TakeMessage => ({
+  name,
+  takes: MAKERS[name](),
+});

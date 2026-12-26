@@ -261,6 +261,33 @@ button svg {
   text-transform: uppercase;
   color: var(--text-soft);
 }
+.volume-choice {
+  display: grid;
+  grid-template-columns: 90px 1fr 48px;
+  align-items: center;
+  gap: 6px 14px;
+  font-size: var(--fs-base);
+}
+.volume-choice + .volume-choice {
+  margin-top: 18px;
+}
+.volume-choice input {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--green-600);
+  cursor: pointer;
+}
+.volume-choice output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.volume-choice p {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--text-soft);
+}
 button:focus-visible,
 a:focus-visible,
 [role='switch']:focus-visible,

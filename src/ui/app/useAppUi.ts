@@ -2,7 +2,6 @@ import { developmentLevel, tutorialActive } from '../../test-levels/requested';
 import { useDisplayOptions } from './display-options';
 import { useStoredBoolean } from './stored-boolean';
 import { useVoiceOption } from '../radio/voice-option';
-import { useSoundOption } from '../sound/sound-option';
 import type { MapPick, PointerAction } from '../../rendering/world-view-types';
 import { useCallback, useState } from 'react';
 import {
@@ -271,7 +270,6 @@ export function useAppUi(state: GameState | null) {
       ...useViewOptions(),
       ...useCouplerMarks(),
       ...useVoiceOption(),
-      ...useSoundOption(),
       ...useShadows(),
       ...useSteam(),
       ...useTrees(),

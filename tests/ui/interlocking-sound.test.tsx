@@ -1,14 +1,17 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { openOptions, renderShell } from './harness';
 import { createWorld } from '../../src/simulation/world';
 import { radio, voiced } from '../../src/simulation/radio';
 import { markOf } from '../../src/ui/radio/radio-feed';
 import { trainBell } from '../../src/ui/sound/useSounds';
-import { soundLevel } from '../../src/ui/sound/sound-level';
+import { soundLevel, soundVolume } from '../../src/ui/sound/sound-level';
 import type { VoiceLineId } from '../../src/shared/voice-lines';
 
-beforeEach(() => window.localStorage.removeItem('ironjunction.sound'));
+beforeEach(() => {
+  window.localStorage.removeItem('ironjunction.sound');
+  window.localStorage.removeItem('ironjunction.sound.loco');
+});
 
 function called(...lines: VoiceLineId[]) {
   const state = createWorld();
@@ -48,14 +51,18 @@ describe('Klänge im Stellwerk', () => {
     expect(trainBell({ id: -5, time: 0, message: 'fremd' }, state)).toBeNull();
   });
 
-  it('merkt sich die gewählte Lautstärke', () => {
+  it('merkt sich die Regler unter Audio getrennt', () => {
     renderShell();
     openOptions();
-    const choice = screen.getByRole('radiogroup', {
-      name: 'Lautstärke im Stellwerk',
-    });
-    expect(soundLevel()).toBe('normal');
-    fireEvent.click(within(choice).getByRole('radio', { name: 'Aus' }));
-    expect(soundLevel()).toBe('off');
+    fireEvent.click(screen.getByRole('tab', { name: 'Audio' }));
+    const box = screen.getByRole('slider', { name: 'Stellwerk' });
+    const loco = screen.getByRole('slider', { name: 'Dampflok' });
+    expect(soundLevel('interlocking')).toBe(70);
+    fireEvent.change(box, { target: { value: '0' } });
+    expect(box.getAttribute('aria-valuetext')).toBe('Aus');
+    expect(soundVolume('interlocking')).toBe(0);
+    expect(soundLevel('loco')).toBe(70);
+    fireEvent.change(loco, { target: { value: '100' } });
+    expect(soundVolume('loco')).toBe(1);
   });
 });

@@ -1,13 +1,19 @@
 import { useState } from 'react';
-import { playSound, unlockSound } from './sound-engine';
-import { setSoundLevel, soundLevel, type SoundLevel } from './sound-level';
+import { unlockSound } from './sound-context';
+import { playSound, type SoundName } from './sound-engine';
+import { setSoundLevel, soundLevel, type SoundGroup } from './sound-level';
 
-export function useSoundOption() {
-  const [sound, setState] = useState(soundLevel);
-  const setSound = (level: SoundLevel) => {
-    setSoundLevel(level);
-    setState(level);
-    void unlockSound().then(() => playSound('notice'));
+const SAMPLES: Record<SoundGroup, SoundName> = {
+  interlocking: 'notice',
+  loco: 'shuntingWhistle',
+};
+
+export function useVolume(group: SoundGroup) {
+  const [level, setState] = useState(() => soundLevel(group));
+  const setLevel = (next: number) => {
+    setSoundLevel(group, next);
+    setState(next);
   };
-  return { sound, setSound };
+  const sample = () => void unlockSound().then(() => playSound(SAMPLES[group]));
+  return { level, setLevel, sample };
 }

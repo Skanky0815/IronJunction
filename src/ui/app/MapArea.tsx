@@ -1,3 +1,4 @@
+import { useLocoSounds } from '../sound/useLocoSounds';
 import { activeProfile } from '../../shared/cab-profile';
 import { cabHorizon } from '../../rendering/cab-view';
 import type { CSSProperties } from 'react';
@@ -116,6 +117,7 @@ export function MapArea({ ctx }: { ctx: AppCtx }) {
   const c = ctx.state.consists.find((c) => c.cab);
   const profile = c?.cab && activeProfile(ctx.state, c.cab);
   const look = c ? angle : null;
+  useLocoSounds(ctx, look);
   const controls = c && profile && { c, profile, look, setLook, ctx };
   return (
     <section

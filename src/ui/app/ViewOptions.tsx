@@ -66,7 +66,6 @@ function DisplaySections({ ctx }: { ctx: AppCtx }) {
         <InterfaceToggles ctx={ctx} />
       </OptionsSection>
       <GraphicsSection ctx={ctx} />
-      <SoundOptions ctx={ctx} />
       <VoiceOptions ctx={ctx} />
     </>
   );
@@ -74,6 +73,7 @@ function DisplaySections({ ctx }: { ctx: AppCtx }) {
 
 const OPTION_TABS = [
   ['ansicht', 'Ansicht'],
+  ['audio', 'Audio'],
   ['karte', 'Karte & Hilfen'],
   ['stellwerk', 'Stellwerk'],
   ['tastatur', 'Tastatur'],
@@ -96,6 +96,7 @@ function OptionsContent({ ctx, tab }: { ctx: AppCtx; tab: OptionTab }) {
         </p>
       </div>
     );
+  if (tab === 'audio') return <SoundOptions />;
   if (tab === 'karte') return <MapAidOptions ctx={ctx} />;
   if (tab === 'tastatur')
     return <KeyboardSettings network={ctx.state.network} />;

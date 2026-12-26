@@ -16,6 +16,7 @@ import {
   reverse,
   couple,
   speedStep,
+  blowWhistle,
 } from './commands';
 import { JUMP_ACTIONS, jumpActions } from '../jump/jump-actions';
 
@@ -246,6 +247,20 @@ const COMMON_ACTIONS: ShortcutAction[] = [
     context: 'vehicle',
     keys: ['T'],
     run: ui('mode'),
+  },
+  {
+    id: 'whistle-short',
+    label: 'Kurzer Rangierpfiff',
+    context: 'vehicle',
+    keys: ['P'],
+    run: blowWhistle('shuntingWhistle'),
+  },
+  {
+    id: 'whistle-long',
+    label: 'Langer Pfiff',
+    context: 'vehicle',
+    keys: ['L'],
+    run: blowWhistle('trainWhistle'),
   },
   {
     id: 'box-prev',

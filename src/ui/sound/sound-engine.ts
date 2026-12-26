@@ -1,43 +1,37 @@
+import { whistleOutput } from './loco-voices';
+import { runningContext } from './sound-context';
+import { soundVolume, type SoundGroup } from './sound-level';
 import { playTake, type SoundTarget } from './sound-takes';
-import { soundVolume } from './sound-level';
+import type { TakeName } from './synth/takes';
+
+type Play = (target: SoundTarget, at: number) => void;
+type Sound = { play: Play; gap: number; group: SoundGroup };
 
 const RING_GAP = 1.5;
+const MASTER_GAIN = 0.7;
+const LEAD = 0.01;
 
-const leverSound = (target: SoundTarget, at: number) =>
-  playTake(target, 'lever', at);
-const crankSound = (target: SoundTarget, at: number) =>
-  playTake(target, 'crank', at);
-const ringOnce = (target: SoundTarget, at: number) =>
-  playTake(target, 'bell', at);
-const ringTwice = (target: SoundTarget, at: number) => {
+const take =
+  (name: TakeName): Play =>
+  (target, at) =>
+    playTake(target, name, at);
+const ringOnce = take('bell');
+const ringTwice: Play = (target, at) => {
   ringOnce(target, at);
   ringOnce(target, at + RING_GAP);
 };
 
 const SOUNDS = {
-  lever: { play: leverSound, gap: 60 },
-  crank: { play: crankSound, gap: 1400 },
-  notice: { play: ringOnce, gap: 1100 },
-  offer: { play: ringTwice, gap: 3000 },
-};
+  lever: { play: take('lever'), gap: 60, group: 'interlocking' },
+  crank: { play: take('crank'), gap: 1400, group: 'interlocking' },
+  notice: { play: ringOnce, gap: 1100, group: 'interlocking' },
+  offer: { play: ringTwice, gap: 3000, group: 'interlocking' },
+  shuntingWhistle: { play: take('shuntingWhistle'), gap: 250, group: 'loco' },
+  trainWhistle: { play: take('trainWhistle'), gap: 1600, group: 'loco' },
+} satisfies Record<string, Sound>;
 export type SoundName = keyof typeof SOUNDS;
 
-const MASTER_GAIN = 0.7;
-const LEAD = 0.01;
 const lastPlayed = new Map<SoundName, number>();
-let context: AudioContext | null = null;
-
-function audioContext() {
-  if (typeof AudioContext === 'undefined') return null;
-  context ??= new AudioContext();
-  return context;
-}
-
-export async function unlockSound() {
-  if (!soundVolume()) return;
-  const ctx = audioContext();
-  if (ctx && ctx.state !== 'running') await ctx.resume().catch(() => {});
-}
 
 function recently(name: SoundName) {
   const now = performance.now();
@@ -47,10 +41,20 @@ function recently(name: SoundName) {
 }
 
 export function playSound(name: SoundName) {
-  const volume = soundVolume();
-  if (!volume || context?.state !== 'running' || recently(name)) return;
-  const out = context.createGain();
+  const ctx = runningContext();
+  const volume = soundVolume(SOUNDS[name].group);
+  if (!volume || !ctx || recently(name)) return;
+  const out = ctx.createGain();
   out.gain.value = volume * MASTER_GAIN;
-  out.connect(context.destination);
-  SOUNDS[name].play({ ctx: context, out }, context.currentTime + LEAD);
+  out.connect(ctx.destination);
+  SOUNDS[name].play({ ctx, out }, ctx.currentTime + LEAD);
+}
+
+export type Whistle = 'shuntingWhistle' | 'trainWhistle';
+
+export function playWhistle(name: Whistle, locoId: string) {
+  const ctx = runningContext();
+  const out = whistleOutput(locoId);
+  if (!ctx || !out || recently(name)) return;
+  SOUNDS[name].play({ ctx, out }, ctx.currentTime + LEAD);
 }
