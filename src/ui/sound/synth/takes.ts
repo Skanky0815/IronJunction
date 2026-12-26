@@ -1,3 +1,5 @@
+import { brakeGrindTake, brakeSquealTake, curveSquealTake } from './brake-take';
+import { jointTakes, rumbleTake } from './rolling-take';
 import { bellTake } from './bell-take';
 import { crankTake } from './crank-take';
 import { crossingBellTake } from './crossing-bell-take';
@@ -43,6 +45,11 @@ const MAKERS = {
     ...levelled((seed) => crossingBellTake('forth', seed), [29]),
   ],
   guard: () => levelled((seed) => guardTake(seed), [11, 29]),
+  rumble: () => [rumbleTake()],
+  railJoint: jointTakes,
+  brakeGrind: () => [brakeGrindTake()],
+  brakeSqueal: () => [brakeSquealTake()],
+  curveSqueal: () => [curveSquealTake()],
   goods: () => exhaustTakes('goods'),
   express: () => exhaustTakes('express'),
   tank: () => exhaustTakes('tank'),

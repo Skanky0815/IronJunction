@@ -1,0 +1,99 @@
+import { RESISTANCE } from '../../simulation/motion-constants';
+import type { vehiclePoses } from '../../simulation/track';
+import type { Consist, GameState, Vehicle } from '../../shared/types';
+import { curveSqueal } from './curve-squeal';
+import { placeSound, type Ears, type Placement } from './sound-ears';
+
+export type RollingVehicle = {
+  id: string;
+  meters: number;
+  axles: readonly number[];
+  share: number;
+};
+export type RollingTrain = {
+  id: string;
+  speed: number;
+  braking: number;
+  curve: number;
+  length: number;
+  placement: Placement;
+  vehicles: RollingVehicle[];
+};
+type Pose = ReturnType<typeof vehiclePoses>[number];
+type Heard = { id: string; pose: Pose; placement: Placement };
+
+export const RAIL_METERS = 15;
+const NEAR_VEHICLES = 2;
+const FULL_BRAKE = 0.5;
+const STEADY = 0.005;
+const BOGIE_LENGTH = 15;
+const BOGIE_INSET = 3.2;
+const BOGIE_HALF_BASE = 1.1;
+const WAGON_BASE = 0.26;
+const DRIVER_SPACING = 2.6;
+
+export function axlesOf(v: Pick<Vehicle, 'kind' | 'length'>): number[] {
+  if (v.kind === 'locomotive') {
+    const count = Math.max(3, Math.round(v.length / DRIVER_SPACING) - 1);
+    const middle = (count - 1) / 2;
+    return Array.from({ length: count }, (_, i) =>
+      i === middle ? 0 : (i - middle) * DRIVER_SPACING,
+    );
+  }
+  if (v.length < BOGIE_LENGTH)
+    return [-v.length * WAGON_BASE, v.length * WAGON_BASE];
+  const bogie = v.length / 2 - BOGIE_INSET;
+  return [-bogie, bogie].flatMap((at) => [
+    at - BOGIE_HALF_BASE,
+    at + BOGIE_HALF_BASE,
+  ]);
+}
+
+export const brakeForce = (c: Pick<Consist, 'speed' | 'acceleration'>) =>
+  c.speed > 0 && c.acceleration < -RESISTANCE - STEADY
+    ? Math.min(1, -c.acceleration / FULL_BRAKE)
+    : 0;
+
+function hearTrain(state: GameState, c: Consist, heard: Heard[]): RollingTrain {
+  const near = heard
+    .toSorted((a, b) => b.placement.gain - a.placement.gain)
+    .slice(0, NEAR_VEHICLES);
+  const { placement } = near[0];
+  return {
+    id: c.id,
+    speed: c.speed,
+    braking: brakeForce(c),
+    curve: Math.max(
+      ...near.map(({ pose }) => curveSqueal(state.network, pose, c.speed)),
+    ),
+    length: c.vehicleIds.length,
+    placement,
+    vehicles: near.map(({ id, placement: { gain } }) => ({
+      id,
+      meters: state.vehicles[id].mileage * 1000,
+      axles: axlesOf(state.vehicles[id]),
+      share: gain / placement.gain,
+    })),
+  };
+}
+
+export function audibleTrains(
+  state: GameState,
+  ears: Ears,
+  poses: readonly Pose[],
+): RollingTrain[] {
+  const rolling = new Map(
+    state.consists
+      .filter((c) => c.speed > 0 && !c.offstage)
+      .map((c) => [c.id, { c, heard: [] as Heard[] }]),
+  );
+  for (const pose of poses) {
+    const train = rolling.get(pose.consistId);
+    if (!train) continue;
+    const placement = placeSound(ears, pose);
+    if (placement.gain) train.heard.push({ id: pose.id, pose, placement });
+  }
+  return [...rolling.values()]
+    .filter(({ heard }) => heard.length)
+    .map(({ c, heard }) => hearTrain(state, c, heard));
+}

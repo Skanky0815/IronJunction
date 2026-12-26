@@ -6,6 +6,7 @@ import {
   type Random,
   type Signal,
 } from './resonance';
+import { seamless } from './seamless';
 import { drift, hiss } from './steam-noise';
 
 type Layer = readonly [
@@ -50,22 +51,11 @@ function addBubble(out: Signal, at: number, gain: number, random: Random) {
   }
 }
 
-function seamless(out: Signal) {
-  const overlap = OVERLAP * SYNTH_RATE;
-  const length = out.length - overlap;
-  return Float32Array.from({ length }, (_, i) => {
-    if (i >= overlap) return out[i] * GAIN;
-    const turn = (Math.PI / 2) * (i / overlap);
-    const end = out[length + i] * Math.cos(turn);
-    return (out[i] * Math.sin(turn) + end) * GAIN;
-  });
-}
-
 export function simmerTake() {
   const random = seededRandom(11);
   const out = signal(SECONDS * SYNTH_RATE);
   for (const layer of LAYERS) addLayer(out, layer, random);
   for (let t = 0.4; t < SECONDS - 0.4; t += 0.15 + 0.5 * random())
     addBubble(out, t, fromDecibel(-22 - 8 * random()), random);
-  return seamless(out);
+  return seamless(out, OVERLAP, GAIN);
 }

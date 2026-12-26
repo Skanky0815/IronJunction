@@ -44,9 +44,13 @@ function heard(v: Vehicle, c: Consist, placement: Placement): AudibleLoco {
   };
 }
 
-export function audibleLocos(state: GameState, ears: Ears): AudibleLoco[] {
+export function audibleLocos(
+  state: GameState,
+  ears: Ears,
+  poses = vehiclePoses(state),
+): AudibleLoco[] {
   const consists = new Map(state.consists.map((c) => [c.id, c]));
-  return vehiclePoses(state).flatMap((pose) => {
+  return poses.flatMap((pose) => {
     const v = state.vehicles[pose.id];
     if (v.kind !== 'locomotive' || pose.offstage) return [];
     const c = consists.get(pose.consistId)!;

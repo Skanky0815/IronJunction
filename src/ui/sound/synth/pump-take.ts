@@ -15,10 +15,10 @@ import { hiss } from './steam-noise';
 type Partial = readonly [frequency: number, ring: number, gain: number];
 type Knock = { at: number; level: number; ms: number; partials: Partial[] };
 
-const SECONDS = 11.5;
-const CYCLE = 1.81;
-const CYCLES = 6;
-const TURN = 0.8;
+const SECONDS = 12;
+const CYCLE = 2.3;
+const CYCLES = 5;
+const TURN = 1.02;
 const KNOCK_SECONDS = 0.35;
 const BRIGHTENING = 700;
 const SNAP = { frequency: 3200, q: 0.5 };
@@ -51,7 +51,7 @@ const CLACK: Partial[] = [
 const KNOCKS: Knock[] = [
   { at: 0, level: -19, ms: 0.7, partials: DULL },
   { at: TURN, level: -17, ms: 0.5, partials: CLACK },
-  { at: TURN + 0.12, level: -14, ms: 0.5, partials: CLACK },
+  { at: TURN + 0.15, level: -14, ms: 0.5, partials: CLACK },
 ];
 
 function knock({ level, ms, partials }: Knock, random: Random) {

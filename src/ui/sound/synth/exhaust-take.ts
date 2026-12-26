@@ -26,12 +26,12 @@ type Band = readonly [
   phase: Phase,
 ];
 
-const BOOM: Phase = { lag: 0.045, rise: 0.065, hold: 0.085, decay: 0.08 };
-const ROAR: Phase = { lag: 0.02, rise: 0.06, hold: 0.09, decay: 0.07 };
-const TEAR: Phase = { lag: 0, rise: 0.045, hold: 0.08, decay: 0.065 };
+const BOOM: Phase = { lag: 0.03, rise: 0.045, hold: 0.045, decay: 0.036 };
+const ROAR: Phase = { lag: 0.015, rise: 0.045, hold: 0.045, decay: 0.034 };
+const TEAR: Phase = { lag: 0, rise: 0.035, hold: 0.045, decay: 0.034 };
 const BANDS: readonly Band[] = [
-  [75, 1.3, -26, BOOM],
-  [165, 1.7, -9, BOOM],
+  [75, 1.1, -26, BOOM],
+  [165, 1.1, -10, BOOM],
   [300, 1.1, -21, BOOM],
   [680, 0.9, -25, ROAR],
   [1400, 0.9, -26, ROAR],
@@ -46,7 +46,7 @@ const BEATS_PER_TEMPO = 8;
 const BEAT_GAPS = [0.6, 0.18];
 const FULL_BEAT_GAP = 0.5;
 const SHORTEST_BEAT = 0.4;
-const BEAT_SECONDS = 0.7;
+const BEAT_SECONDS = 0.45;
 const SEED = 11;
 
 const EXHAUSTS: Record<ExhaustKind, Exhaust> = {

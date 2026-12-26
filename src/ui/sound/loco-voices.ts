@@ -74,7 +74,7 @@ function playBeat(
   const pace = 1 - 0.45 * Math.min(1, loco.speed / FULL_SPEED);
   gain.gain.value = loco.effort * pace;
   source.buffer = buffer;
-  source.connect(gain).connect(output.steam);
+  source.connect(gain).connect(output.whistle);
   source.start(ctx.currentTime + LEAD + beat.delay);
 }
 

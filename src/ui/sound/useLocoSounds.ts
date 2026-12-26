@@ -9,6 +9,8 @@ import { runningContext } from './sound-context';
 import { cabEars, mapEars, type Ears } from './sound-ears';
 import { playWhistle } from './sound-engine';
 import { soundVolume } from './sound-level';
+import { audibleTrains } from './rolling-hearing';
+import { soundTrains } from './rolling-voices';
 import { useLineSounds } from './useLineSounds';
 
 const PAUSE_MS = { shuntingWhistle: 8000, trainWhistle: 30000 };
@@ -31,6 +33,11 @@ function whistle(starts: Start[], last: Map<string, number>) {
   }
 }
 
+function silence() {
+  soundLocos([], 1);
+  soundTrains([], 1);
+}
+
 export function useLocoSounds(ctx: AppCtx, look: CabLook | null) {
   const { state } = ctx;
   const motion = useRef<Motion | undefined>(undefined);
@@ -42,12 +49,14 @@ export function useLocoSounds(ctx: AppCtx, look: CabLook | null) {
     const ready = runningContext() && !state.paused && soundVolume('loco') > 0;
     const ears = ready ? earsOf(ctx, look) : null;
     lineSounds(state, ears);
+    const poses = ears ? vehiclePoses(state) : [];
+    soundTrains(ears ? audibleTrains(state, ears, poses) : [], state.speed);
     soundLocos(
-      ears ? audibleLocos(state, ears) : [],
+      ears ? audibleLocos(state, ears, poses) : [],
       state.speed,
       ctx.sel.vehicle?.id,
     );
     if (prev) whistle(locoStarts(prev, state), whistled.current);
   }, [state, look]);
-  useEffect(() => () => soundLocos([], 1), []);
+  useEffect(() => silence, []);
 }
