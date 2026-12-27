@@ -17,6 +17,7 @@ const MAP_LEVELS = [
   'e2e-fahrzeuge-loks',
   'e2e-fahrzeuge-loks-tender',
   'e2e-fahrzeuge-loks-schnellzug',
+  'e2e-fahrzeuge-personenzugloks',
   'e2e-fahrzeuge-s-und-t13',
 ];
 const LAB_ONLY_KINDS = ['r33', 'dxi', 'local', 'gwl', 'pwpostl'];

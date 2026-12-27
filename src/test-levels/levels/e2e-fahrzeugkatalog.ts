@@ -3,7 +3,12 @@ import { level as s4 } from './s4';
 import { level as s51 } from './s51';
 import { level as tens } from './s10';
 import { level as s6 } from './s6';
-import { level as p42 } from './p42';
+import { level as p2 } from './p2';
+import { level as p31 } from './p31';
+import { level as p32 } from './p32';
+import { level as p41 } from './p41';
+import { level as p42 } from './p42-vergleich';
+import { level as xiih2 } from './xiih2';
 import { level as s52 } from './s52';
 import { level as t13 } from './t13-vergleich';
 import { level as t131 } from './t131p';
@@ -116,8 +121,14 @@ export const levels = (): TestLevel[] => [
   catalogLevel('gueterwagen-a', 'Sonder- und gedeckte Güterwagen', goods),
   catalogLevel('gueterwagen-b', 'Offene, Flach- und Kesselwagen', freight),
   catalogLevel('reisezug', 'Reisezugwagen im Bogen', coaches),
+  catalogLevel('personenzugloks', 'Personenzugloks', () =>
+    [p2, p31, p32, p41, p42, xiih2].map(({ id, build }) => ({
+      key: id,
+      build,
+    })),
+  ),
   catalogLevel('s-und-t13', 'S 3 bis S 10.1 und T 13', () =>
-    [s3, s4, s51, p42, s52, s6, tens, t13, t131].map(({ id, build }) => ({
+    [s3, s4, s51, s52, s6, tens, t13, t131].map(({ id, build }) => ({
       key: id,
       build,
     })),
