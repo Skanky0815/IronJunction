@@ -144,7 +144,7 @@ async function zoomTo(page: Page, scale: number) {
   return (await settled(page)).triangles;
 }
 
-test('draws the map with Three.js and sun shadows, redraws them only on change, switches detail and survives a lost context', async ({
+test('draws the map with Three.js and sun shadows, redraws them only on change, and switches detail', async ({
   page,
 }) => {
   test.slow();
@@ -168,6 +168,7 @@ test('draws the map with Three.js and sun shadows, redraws them only on change, 
   expect(Math.max(...moved.map((frame) => frame.drawCalls))).toBeGreaterThan(
     still.drawCalls,
   );
+  await expect(map(page)).toHaveAttribute('data-camera-turning', 'false');
   const again = await settled(page);
   expect(again.drawCalls).toBeLessThan(220);
   expect(again.passes).toBeLessThanOrEqual(30);
@@ -177,21 +178,49 @@ test('draws the map with Three.js and sun shadows, redraws them only on change, 
     expect(await zoomTo(page, boundary - 0.001)).toBe(low);
   }
   expect(warnings).toEqual([]);
-  await map(page)
-    .locator('canvas')
-    .evaluate((element: HTMLCanvasElement) => {
-      const lose = element
-        .getContext('webgl2')!
-        .getExtension('WEBGL_lose_context')!;
-      lose.loseContext();
-      setTimeout(() => lose.restoreContext(), 200);
-    });
-  await expect(map(page)).toHaveAttribute('data-rendered-frames', /^[1-3]$/, {
-    timeout: 60000,
-  });
+});
+
+test('restores Three.js and sun shadows after losing the WebGL context', async ({
+  page,
+}) => {
+  test.slow();
+  await open(page, 'uhrzeit=12&schatten=an');
+  await expect(map(page)).toHaveAttribute('data-engine', 'three');
+  expect((await settled(page)).shadows).toBe(true);
+  const canvas = map(page).locator('canvas');
+  const previous = await canvas.evaluateHandle(
+    async (element: HTMLCanvasElement) => {
+      const extension = element
+        .getContext('webgl2')
+        ?.getExtension('WEBGL_lose_context');
+      if (!extension) throw new Error('WEBGL_lose_context unavailable');
+      await new Promise<void>((resolve) => {
+        element.addEventListener('webglcontextlost', () => resolve(), {
+          once: true,
+        });
+        extension.loseContext();
+      });
+      await new Promise(requestAnimationFrame);
+      await new Promise<void>((resolve) => {
+        element.addEventListener('webglcontextrestored', () => resolve(), {
+          once: true,
+        });
+        extension.restoreContext();
+      });
+      return element;
+    },
+  );
+  await expect
+    .poll(() => previous.evaluate((node) => node.isConnected), {
+      timeout: 60000,
+    })
+    .toBe(false);
+  await expect(canvas).toHaveCount(1, { timeout: 60000 });
   await ready(page);
   await expect(map(page)).toHaveAttribute('data-engine', 'three');
-  expect((await drawn(page)).shadows).toBe(true);
+  const restored = await drawn(page);
+  expect(restored.shadows).toBe(true);
+  expect(restored.shadowMapAllocated).toBe(true);
 });
 
 test('instances models, skips what is out of view and casts tree and canopy shadows in the full scene', async ({
@@ -286,6 +315,24 @@ test('toggles sunlight shadows in place and they only darken the map by day', as
   await closeOptions(page);
 });
 
+async function waitForPoses(page: Page, after: number) {
+  let snapshot = { poses: 0, rebuilds: 0 };
+  await expect
+    .poll(
+      async () => {
+        const value = await map(page).getAttribute('data-pose-stats');
+        if (value) snapshot = JSON.parse(value);
+        return snapshot.poses;
+      },
+      {
+        timeout: 45000,
+        message: 'Running gear should advance beyond ' + after + ' poses',
+      },
+    )
+    .toBeGreaterThan(after);
+  return snapshot;
+}
+
 for (const [mode, engine] of [
   ['an', 'three'],
   ['aus&renderer=direct', 'direct'],
@@ -293,6 +340,7 @@ for (const [mode, engine] of [
   test(`moves running gear by pose matrices with ${engine}`, async ({
     page,
   }) => {
+    test.slow();
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => {
@@ -300,25 +348,24 @@ for (const [mode, engine] of [
     });
     await open(page, `testebene=e2e-triebwerke&uhrzeit=12&schatten=${mode}`);
     await expect(map(page)).toHaveAttribute('data-engine', engine);
+    await expect(map(page)).toHaveAttribute('data-build-pending', 'false', {
+      timeout: 60000,
+    });
     const resume = page.getByRole('button', {
       name: 'Simulation fortsetzen',
       exact: true,
     });
-    if (await resume.count()) await resume.click();
-    const poses = async () =>
-      JSON.parse((await map(page).getAttribute('data-pose-stats')) ?? '{}') as {
-        rebuilds?: number;
-        poses?: number;
-      };
-    await expect
-      .poll(async () => (await poses()).poses ?? 0)
-      .toBeGreaterThan(40);
+    const running = page.getByRole('button', {
+      name: 'Simulation pausieren',
+      exact: true,
+    });
+    await expect(resume.or(running)).toBeVisible();
+    if (await resume.isVisible()) await resume.click();
+    await expect(running).toBeVisible();
     const fleetSize = 7;
-    const initial = await poses();
+    const initial = await waitForPoses(page, 40);
     expect(initial.rebuilds).toBeLessThanOrEqual(4 * fleetSize);
-    await expect
-      .poll(async () => (await poses()).poses ?? 0)
-      .toBeGreaterThan((initial.poses ?? 0) + 10 * fleetSize);
-    expect((await poses()).rebuilds).toBe(initial.rebuilds);
+    const moved = await waitForPoses(page, initial.poses + 10 * fleetSize);
+    expect(moved.rebuilds).toBe(initial.rebuilds);
     expect(errors).toEqual([]);
   });
