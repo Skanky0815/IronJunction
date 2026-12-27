@@ -6,7 +6,7 @@ type Sample = [AvatarKind, string, string, string[]];
 const SAMPLES: Sample[] = [
   [
     'driver',
-    'Lokführer',
+    'Richard Busch · D 202',
     'Ich warte am Signal. Das Fahrziel bleibt vorgemerkt.',
     ['Zum Zug', 'Stellwerk'],
   ],
@@ -27,7 +27,10 @@ const SAMPLES: Sample[] = [
 function SampleCard([kind, from, text, jumps]: Sample) {
   return (
     <div key={from} className="radio-toast hb-radio-card">
-      <RadioAvatar kind={kind} />
+      <RadioAvatar
+        kind={kind}
+        speaker={kind === 'driver' ? 'richard-busch' : undefined}
+      />
       <div className="radio-body">
         <div className="radio-head">
           <b>{from}</b>
@@ -59,13 +62,14 @@ function RadioFigure() {
 function RadioPeople() {
   return (
     <p>
-      Prüfe bei Zugmeldungen den Nachbarbahnhof und die Zugnummer. Bei
-      Ladearbeiten erkennst du den Ansprechpartner aus dem Betriebsdialog
-      wieder. Über die Meldung springst du direkt zum Fahrzeug oder Betrieb. Bei
-      Selbstfahrt erscheint der neueste Funkspruch von Fahrdienstleiter oder
-      Rangierer für deinen Zug in beiden Kameraansichten. Alle Meldungen findest
-      du im Funkverlauf. Unter „Optionen → Ansicht → Funk“ wählst du Mundart
-      oder Hochdeutsch.
+      Ein Lokführer kann verschiedene Züge fahren. Prüfe deshalb bei
+      Zugmeldungen die Zugnummer und den Nachbarbahnhof. Bei Ladearbeiten
+      erkennst du den Ansprechpartner aus dem Betriebsdialog wieder. Über die
+      Meldung springst du direkt zum Fahrzeug oder Betrieb. Bei Selbstfahrt
+      erscheint der neueste Funkspruch von Fahrdienstleiter oder Rangierer für
+      deinen Zug in beiden Kameraansichten. Alle Meldungen findest du im
+      Funkverlauf. Unter „Optionen → Ansicht → Funk“ wählst du Mundart oder
+      Hochdeutsch.
     </p>
   );
 }

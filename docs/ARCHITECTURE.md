@@ -673,7 +673,7 @@ Die Hauptnavigation nutzt für alle Karten dieselben Komponenten. `navigationFor
 
 ### Funk und Ansprechpartner
 
-`LevelData.voices` legt Dialekt, Begrüßung, Bahnaufsicht, Rangierer, Lokpersonal und Betriebsdialoge fest. Der gemeinsame Charakterkatalog enthält Namen und Rollen. `level-voices.ts` ordnet Loks ohne festen Fahrer anhand der Fahrzeugkennung deterministisch einen Fahrer aus der örtlichen Reserve zu. Der Betrieb bestimmt über `contact` die Person für Dialog, Ladeabschnitte, Schichtbeginn und Ladeschluss. Seine Begrüßung kann nach Tageszeit abgestufte Anreden enthalten.
+`LevelData.voices` legt Dialekt, Begrüßung, Bahnaufsicht, Rangierer, Lokpersonal und Betriebsdialoge fest. Der gemeinsame Charakterkatalog enthält Namen und Rollen. `level-voices.ts` wählt für nummerierte Züge anhand von Seed, Betriebstag, Gattung und Zugnummer deterministisch einen Fahrer aus der örtlichen Reserve. Bei Üb, Lz und ohne Zugnummer gilt die feste Lokbesetzung oder ersatzweise die Auswahl nach Fahrzeugkennung. Der Betrieb bestimmt über `contact` die Person für Dialog, Ladeabschnitte, Schichtbeginn und Ladeschluss. Seine Begrüßung kann nach Tageszeit abgestufte Anreden enthalten.
 
 Für angeschlossene Nachbarn gilt zuerst die Zuordnung unter `voices.dispatchers`, danach der externe Betrieb mit passender Kennung. Fehlt eine Person, bleibt der Fahrdienstleiter über seinen Bahnhof identifizierbar. Der Bahnhofsname gehört zu den Variablen der Zugmeldung und bleibt beim Laden und beim Wechsel der Sprachvariante erhalten.
 

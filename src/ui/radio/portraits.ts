@@ -9,6 +9,12 @@ import fritzKroll from '../../rendering/assets/portraits/fritz-kroll.webp';
 import ida from '../../rendering/assets/portraits/ida-lenz.webp';
 import hannes from '../../rendering/assets/portraits/hannes-brink.webp';
 import otto from '../../rendering/assets/portraits/otto-krueger.webp';
+import karl from '../../rendering/assets/portraits/karl-wendt.webp';
+import max from '../../rendering/assets/portraits/max-hoffmann.webp';
+import ernst from '../../rendering/assets/portraits/ernst-vogel.webp';
+import richard from '../../rendering/assets/portraits/richard-busch.webp';
+import wilhelm from '../../rendering/assets/portraits/wilhelm-becker.webp';
+import august from '../../rendering/assets/portraits/august-reuter.webp';
 import fritz from '../../rendering/assets/portraits/fritz-mertens.webp';
 import willi from '../../rendering/assets/portraits/willi-boettcher.webp';
 import emil from '../../rendering/assets/portraits/emil-kroll.webp';
@@ -18,7 +24,7 @@ import friedrich from '../../rendering/assets/portraits/friedrich-lehmann.webp';
 import gustav from '../../rendering/assets/portraits/gustav-martens.webp';
 import albrecht from '../../rendering/assets/portraits/albrecht-von-hagen.webp';
 
-const PORTRAITS: Partial<Record<CharacterId, string>> = {
+const PORTRAITS: Record<CharacterId, string> = {
   'grete-aalbers': grete,
   'hein-timm': hein,
   'lotte-wiese': lotte,
@@ -29,6 +35,12 @@ const PORTRAITS: Partial<Record<CharacterId, string>> = {
   'ida-lenz': ida,
   'hannes-brink': hannes,
   'otto-krueger': otto,
+  'karl-wendt': karl,
+  'max-hoffmann': max,
+  'ernst-vogel': ernst,
+  'richard-busch': richard,
+  'wilhelm-becker': wilhelm,
+  'august-reuter': august,
   'fritz-mertens': fritz,
   'willi-boettcher': willi,
   'emil-kroll': emil,

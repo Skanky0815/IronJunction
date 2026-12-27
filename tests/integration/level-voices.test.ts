@@ -106,3 +106,19 @@ it('meldet Wagen auf K3 für den zuständigen Betrieb auf K2 genau einmal', () =
     level.sites = sites;
   }
 }, 30000);
+
+it('besetzt Streckenzüge je Fahrt und behält die Stammbesetzung beim Rangieren', () => {
+  const s = startStation('falkenried', false);
+  const c = s.consists.find((c) => c.vehicleIds.includes('lok-01'))!;
+  const drivers = new Set();
+  for (const category of ['P', 'D', 'Dg', 'S'] as const) {
+    for (let number = 1; number <= 48; number++) {
+      const train = { category, number };
+      const call = driverCall(s, { ...c, train });
+      expect(call.speaker).toBe(driverOf(s, 'p8-01', train));
+      drivers.add(call.speaker);
+    }
+  }
+  expect(drivers).toEqual(new Set(levelData('falkenried').voices.relief));
+  expect(driverOf(s, 't11-01')).toBe('max-hoffmann');
+});

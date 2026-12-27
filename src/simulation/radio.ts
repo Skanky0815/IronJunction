@@ -49,7 +49,7 @@ export function driverCall(
 ): RadioCall {
   const id = leadVehicle(s, c);
   const name = trainLabel(c.train) || `Lok ${s.vehicles[id].number}`;
-  const speaker = driverOf(s, id);
+  const speaker = driverOf(s, id, c.train);
   return {
     role: 'driver',
     from: speakerLabel(speaker, name),

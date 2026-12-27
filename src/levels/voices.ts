@@ -19,5 +19,12 @@ export const regionalCrew = {
     'Sie übernehmen ab sofort den Bahnhof. Bringen Sie die Züge sicher durch, rangieren Sie die Güterwagen und bedienen Sie die Anschlüsse. Wenn der Betrieb rundläuft, höre ich nichts von Ihnen. Das wäre mir das Liebste.',
   inspector: 'albrecht-von-hagen',
   shunter: 'fritz-mertens',
-  relief: ['richard-busch', 'karl-wendt', 'max-hoffmann', 'ernst-vogel'],
+  relief: [
+    'richard-busch',
+    'karl-wendt',
+    'max-hoffmann',
+    'ernst-vogel',
+    'wilhelm-becker',
+    'august-reuter',
+  ],
 } as const satisfies Omit<StationVoices, 'drivers' | 'greetings'>;

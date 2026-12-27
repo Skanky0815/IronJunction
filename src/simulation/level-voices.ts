@@ -1,11 +1,17 @@
 import { stateLevel } from '../levels/catalog';
-import type { GameState, LoadingSite } from '../shared/types';
+import type { GameState, LoadingSite, TrainRun } from '../shared/types';
 import { speakerLabel } from '../shared/characters';
+import { variantHash } from './vehicle-variants';
 import { siteIndustry } from './industries';
 
-export function driverOf(s: GameState, vehicleId: string) {
+export function driverOf(s: GameState, vehicleId: string, train?: TrainRun) {
   const crew = stateLevel(s)?.voices;
   if (!crew) return;
+  if (train && train.category !== 'Üb' && train.category !== 'Lz') {
+    const key = `${s.trainNumbers.day}:${train.category}:${train.number}`;
+    const roll = variantHash(key, s.seed, 'driver');
+    return crew.relief[Math.floor(roll * crew.relief.length)];
+  }
   if (Object.hasOwn(crew.drivers, vehicleId)) return crew.drivers[vehicleId];
   let hash = 0;
   for (const ch of vehicleId) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;

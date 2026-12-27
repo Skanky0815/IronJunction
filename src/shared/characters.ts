@@ -14,6 +14,8 @@ export type CharacterId =
   | 'max-hoffmann'
   | 'ernst-vogel'
   | 'richard-busch'
+  | 'wilhelm-becker'
+  | 'august-reuter'
   | 'willi-boettcher'
   | 'emil-kroll'
   | 'paul-ebert'
@@ -40,6 +42,8 @@ export const CHARACTERS: Record<CharacterId, Character> = {
   'max-hoffmann': { name: 'Max Hoffmann', role: 'Lokführer' },
   'ernst-vogel': { name: 'Ernst Vogel', role: 'Lokführer' },
   'richard-busch': { name: 'Richard Busch', role: 'Lokführer' },
+  'wilhelm-becker': { name: 'Wilhelm Becker', role: 'Lokführer' },
+  'august-reuter': { name: 'August Reuter', role: 'Lokführer' },
   'willi-boettcher': { name: 'Willi Böttcher', role: 'Sägewerksmeister' },
   'emil-kroll': { name: 'Emil Kroll', role: 'Vorarbeiter Schotterwerk' },
   'fritz-kroll': { name: 'Fritz Kroll', role: 'Kohlenhändler' },
