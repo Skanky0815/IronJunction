@@ -52,6 +52,9 @@ import beerParams from './params/beer.params.json' with { type: 'json' };
 import s1Params from './params/s1.params.json' with { type: 'json' };
 import s3Params from './params/s3.params.json' with { type: 'json' };
 import s4Params from './params/s4.params.json' with { type: 'json' };
+import s6Params from './params/s6.params.json' with { type: 'json' };
+import s10Params from './params/s10.params.json' with { type: 'json' };
+import s101Params from './params/s101.params.json' with { type: 'json' };
 import s52Params from './params/s52.params.json' with { type: 'json' };
 import s51Params from './params/s51.params.json' with { type: 'json' };
 import ptlParams from './params/ptl.params.json' with { type: 'json' };
@@ -116,6 +119,9 @@ export const PARAM_FILES: Record<string, ParamFile> = {
   s1: file('s1', s1Params),
   s3: file('s3', s3Params),
   s4: file('s4', s4Params),
+  s6: file('s6', s6Params),
+  s10: file('s10', s10Params),
+  s101: file('s101', s101Params),
   s52: file('s52', s52Params),
   s51: file('s51', s51Params),
   gwl: file('gwl', gwlParams),

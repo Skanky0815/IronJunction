@@ -1,6 +1,10 @@
-import { S4 } from '../shared/s3-geometry';
+import { compoundNeck, compoundRear } from './s101-fittings';
+import { tenTenderFrame } from './s10-tender-frame';
+import { tenderPassage } from './s10-passage';
+import { lining, prussianLine } from './prussian-tank-lining';
+import { S4, tenTenderBase } from '../shared/s3-geometry';
 import { point } from './modular/assembly';
-import { box, tube } from './platform-primitives';
+import { box, tube, surface } from './platform-primitives';
 import { G3 as c, g3Part } from './g3-spec';
 import { axles } from './g3-wheels';
 import { sidePrism } from './g3-shapes';
@@ -25,7 +29,10 @@ function bogie(a: number, b: number, s: number) {
     box((a + b) / 2 - 0.13, y - 0.05, 0.35, 0.26, 0.1, 0.4, c.red),
   ];
 }
-function chassis({ rear, tenderAxles }: typeof S4) {
+function chassis(spec: typeof S4) {
+  const { rear, tenderAxles } = spec;
+  if ('drive' in spec) return tenTenderFrame(spec);
+  const span = -2.18 - rear;
   const [a, b, d, e] = tenderAxles;
   return g3Part(
     'tender-frame',
@@ -34,10 +41,10 @@ function chassis({ rear, tenderAxles }: typeof S4) {
       ...sides.flatMap((s) => [
         ...bogie(a, b, s),
         ...bogie(d, e, s),
-        box(rear, s * 1.023 - 0.06, 0.94, -2.18 - rear, 0.12, 0.2, c.red),
+        box(rear, s * 1.023 - 0.06, 0.94, span, 0.12, 0.2, c.red),
         ...steps(s),
       ]),
-      box(rear, -1.325, 1.14, -2.18 - rear, 2.65, 0.07, c.black),
+      box(rear, -1.325, 1.14, span, 2.65, 0.07, c.black),
       box(-2.36, -0.14, 0.92, 0.39, 0.28, 0.12, c.black),
     ],
     'tender',
@@ -74,6 +81,7 @@ export function erfurtTender(bare: boolean, spec = S4) {
     base = chassis(spec),
     back = rear + 0.38;
   if (bare) return [base];
+  if ('drive' in spec) return [base, ...largeTender(back, spec)];
   return [
     base,
     g3Part(
@@ -95,4 +103,135 @@ export function erfurtTender(bare: boolean, spec = S4) {
       point(rear + 7.5),
     ),
   ];
+}
+
+function largeTender(back: number, spec: typeof S4) {
+  const { rear, water, coal } = spec;
+  const top = water.z - 0.15,
+    compound = 'drive' in spec && spec.drive === 1,
+    start = compound ? -8.52 : -8.07,
+    h = coal.z - 0.01;
+  return [
+    g3Part(
+      'tender-body',
+      [
+        box(rear, -1.34, tenTenderBase, back - rear, 2.68, 0.028, c.black),
+        box(
+          back,
+          -1.367,
+          tenTenderBase,
+          -2.81 - back,
+          2.734,
+          top - tenTenderBase,
+          c.green,
+        ),
+        box(start, -1.19, top, 0.08, 2.38, h - top, c.green),
+        box(-3.01, -1.19, top, 0.08, 2.38, h - top - 0.17, c.green),
+        ...sides.flatMap((s) => tankSide(s, back, start, top, h, compound)),
+      ],
+      'tender',
+    ),
+    ...largeFittings(compound, water.x, top, rear),
+  ];
+}
+function largeFittings(
+  compound: boolean,
+  x: number,
+  top: number,
+  rear: number,
+) {
+  if (compound)
+    return [
+      g3Part('tender-water-neck', compoundNeck(), 'tender'),
+      compoundRear(),
+    ];
+  return [
+    g3Part(
+      'tender-water-neck',
+      waterNeck(),
+      'tender',
+      point(x + 6.68, 0, top - 2.64),
+    ),
+    g3Part(
+      'tender-rear',
+      [...sides.flatMap(ladder), ...rearFittings()],
+      'tender',
+      point(rear + 7.5, 0, top - 2.73),
+    ),
+  ];
+}
+
+function tankSide(
+  s: number,
+  back: number,
+  start: number,
+  top: number,
+  h: number,
+  compound: boolean,
+) {
+  const y = 1.367 * s;
+  const edges = [back, -7.33, -5.17, -2.81];
+  return [
+    tube(point(back, y, top), point(-2.81, y, top), 0.024, c.greenLight),
+    ...tenderPassage(s, compound),
+    ...edges
+      .slice(1)
+      .flatMap((x, i) =>
+        lining(
+          edges[i] + 0.074,
+          x - 0.074,
+          s * 1.38,
+          tenTenderBase + 0.09,
+          top - 0.09,
+        ),
+      ),
+    ...bunker(s, start, top, h),
+    ...coalPile(s, start, h),
+  ];
+}
+function bunker(s: number, start: number, top: number, h: number) {
+  const y = 1.19 * s;
+  return [
+    ...sidePrism(
+      [
+        [start, top],
+        [start, h],
+        [-3.61, h],
+        [-2.93, h - 0.17],
+        [-2.93, top],
+      ],
+      y - 0.042,
+      y + 0.042,
+      c.green,
+    ),
+    ...prussianLine(
+      [
+        [start + 0.09, top + 0.07],
+        [start + 0.09, h - 0.08],
+        [-3.62, h - 0.08],
+        [-3.02, h - 0.23],
+        [-3.02, top + 0.07],
+        [start + 0.09, top + 0.07],
+      ].map(([x, z]) => point(x, s * 1.244, z)),
+    ),
+    tube(point(start, y, h), point(-3.61, y, h), 0.02, c.black),
+    tube(point(-3.61, y, h), point(-2.93, y, h - 0.17), 0.02, c.black),
+  ];
+}
+function coalPile(s: number, start: number, h: number) {
+  const rows = [
+    [start + 0.01, h - 0.12, h - 0.17],
+    [-6.66, h - 0.04, h - 0.13],
+    [-5.54, h + 0.01, h - 0.13],
+    [-3.71, h - 0.08, h - 0.17],
+    [-2.97, h - 0.25, h - 0.28],
+  ];
+  const peak = (i: number) => point(rows[i][0], 0, rows[i][1]);
+  const edge = (i: number) => point(rows[i][0], s * 1.16, rows[i][2]);
+  return rows
+    .slice(1)
+    .flatMap((_, i) => [
+      surface([peak(i), peak(i + 1), edge(i)], c.black),
+      surface([edge(i), peak(i + 1), edge(i + 1)], c.black),
+    ]);
 }

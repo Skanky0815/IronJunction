@@ -3,10 +3,18 @@ import { g12Extension } from '../shared/g12-geometry';
 import { g12 } from './g12-spec';
 import { createGameG12, gameG12Drawing } from './g12-drawing';
 import { S1 } from '../shared/s1-geometry';
-import { S3 } from '../shared/s3-geometry';
+import { S3, S6, S10, S101 } from '../shared/s3-geometry';
 import type { S1Motion } from './s1-model';
 import { createS1 } from './s1-drawing';
-import { createS3, createS4, createS51, createS52 } from './s3-drawing';
+import {
+  createS3,
+  createS4,
+  createS51,
+  createS52,
+  createS6,
+  createS10,
+  createS101,
+} from './s3-drawing';
 import { createG10l } from './g10l-drawing';
 import { G10L } from '../shared/g10l-geometry';
 import { SERVICE_DURATION } from '../simulation/service';
@@ -65,24 +73,33 @@ export function createWorldG3(materials: MaterialPalette) {
 }
 
 const modelKey = (v: Vehicle) =>
-  v.model === 'Preußische S 5.2'
-    ? 's52'
-    : v.model === 'Preußische S 5.1'
-      ? 's51'
-      : v.model === 'Preußische S 4'
-        ? 's4'
-        : v.model === 'Preußische S 3'
-          ? 's3'
-          : v.model === 'Preußische S 1'
-            ? 's1'
-            : v.model === 'Preußische G 10'
-              ? 'g10l'
-              : hasG12Chassis(v.model)
-                ? 'g12'
-                : 'g3';
+  v.model === 'Preußische S 6'
+    ? 's6'
+    : v.model === 'Preußische S 10'
+      ? 's10'
+      : v.model === 'Preußische S 10.1'
+        ? 's101'
+        : v.model === 'Preußische S 5.2'
+          ? 's52'
+          : v.model === 'Preußische S 5.1'
+            ? 's51'
+            : v.model === 'Preußische S 4'
+              ? 's4'
+              : v.model === 'Preußische S 3'
+                ? 's3'
+                : v.model === 'Preußische S 1'
+                  ? 's1'
+                  : v.model === 'Preußische G 10'
+                    ? 'g10l'
+                    : hasG12Chassis(v.model)
+                      ? 'g12'
+                      : 'g3';
 const models = {
   g12: { draw: createGameG12, radius: g12.radius },
   s1: { draw: createS1, radius: S1.radius },
+  s6: { draw: createS6, radius: S6.radius },
+  s10: { draw: createS10, radius: S10.radius },
+  s101: { draw: createS101, radius: S101.radius },
   s52: { draw: createS52, radius: S3.radius },
   s51: { draw: createS51, radius: S3.radius },
   s4: { draw: createS4, radius: S3.radius },
@@ -147,9 +164,10 @@ function updateEntries(entries: Map<string, Entry>, s: GameState) {
     }
     if (updateWorkshop(e.object, s, v.id)) changed = true;
     const m = p8GameMotion(e.motion, v, s, models[modelKey(v)].radius);
-    const pose = ['s1', 's3', 's4', 's51', 's52', 'g12'].includes(modelKey(v))
-      ? s1GamePose(s, v.id, e.partId, m)
-      : { rotation: m.phase, water: m.water };
+    const pose =
+      modelKey(v).startsWith('s') || modelKey(v) === 'g12'
+        ? s1GamePose(s, v.id, e.partId, m)
+        : { rotation: m.phase, water: m.water };
     const key = JSON.stringify(pose);
     changed ||= key !== e.key;
     e.key = key;

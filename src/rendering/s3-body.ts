@@ -1,3 +1,7 @@
+import { compoundLid } from './s101-fittings';
+import { tenCab } from './s10-details';
+import { tenEngine } from './s10-boiler';
+import { cologneEngine } from './s6-boiler';
 import { chimney, dome } from './s3-domes';
 import { halleFittings } from './s52-fittings';
 import { pump, s4Fittings } from './s4-smokebox';
@@ -18,79 +22,41 @@ import { uprightRevolve } from './g3-shapes';
 import { line } from './s3-frame';
 import { smokeboxFittings } from './g3-smokebox';
 import { squareHandleLamp } from './loco-lamp-shapes';
-import { CAB_GLASS_ALPHA } from './p8-cab-front';
+import { cabWindow, cabWindowZ } from './s3-cab-window';
 import { turned } from './s9-hatches';
 const sides = [-1, 1];
-const glass = { color: c.glass, alpha: CAB_GLASS_ALPHA };
-function window(x: number, s: number, front: boolean, glazed: boolean) {
-  const y = s * 1.35;
-  const at = (u: number, z: number) =>
-    front ? point(-0.32, s * (0.976 + u), z) : point(x + u, y, z);
-  const ring = windowRing(at, front);
-  const corner = (i: number) =>
-    at(
-      (i < 6 || i >= 18 ? 1 : -1) * (front ? 0.282 : 0.295),
-      2.85 + (i < 12 ? 0.403 : -0.403),
-    );
-  return [
-    ...(glazed
-      ? [{ ...surface(ring.slice(0, -1), glass.color), alpha: glass.alpha }]
-      : []),
-    ...ring
-      .slice(1)
-      .flatMap((p, i) => [
-        tube(ring[i], p, 0.018, c.greenLight),
-        ...(!front && i % 6 === 5
-          ? []
-          : [surface([corner(i), ring[i], p], c.green)]),
-      ]),
-  ];
-}
-function windowRing(
-  at: (u: number, z: number) => ReturnType<typeof point>,
-  front: boolean,
-) {
-  const circle = Array.from({ length: 25 }, (_, i) => {
-    const a = (i * Math.PI) / 12;
-    return at(0.282 * Math.cos(a), 2.85 + 0.403 * Math.sin(a));
-  });
-  const ring = front
-    ? circle
-    : Array.from({ length: 24 }, (_, i) => {
-        const a = (Math.floor(i / 6) * Math.PI) / 2 + ((i % 6) * Math.PI) / 10;
-        return at(
-          (i < 6 || i >= 18 ? 0.18 : -0.18) + 0.115 * Math.cos(a),
-          2.85 + (i < 12 ? 0.288 : -0.288) + 0.115 * Math.sin(a),
-        );
-      });
-  if (!front) ring.push(ring[0]);
-  return ring;
-}
-function wall(s: number, hot: boolean) {
+function wall(s: number, shortFrontWindow: boolean) {
   const y = s * 1.33;
   const panel = (x: number, w: number, z: number, h: number) =>
     box(x, y - 0.02, z, w, 0.04, h, c.green);
+  return paintedInside(
+    [
+      panel(-2.04, 1.72, 1.61, 0.837),
+      panel(-2.04, 0.59, 1.22, 0.39),
+      panel(-2.04, 1.72, 3.253, 0.13),
+      ...(shortFrontWindow
+        ? [panel(-1.14, 0.59, cabWindowZ(3.253), 3.253 - cabWindowZ(3.253))]
+        : []),
+      ...[-2.04, -1.23, -0.55].map((x, i) =>
+        panel(x, [0.22, 0.09, 0.23][i], 2.447, 0.806),
+      ),
+    ],
+    s > 0 ? 'yMin' : 'yMax',
+  );
+}
+function wallShapes(s: number, hot: boolean, shortFrontWindow: boolean) {
+  const y = s * 1.33;
   return g3Part('cab-wall:' + s, [
-    ...paintedInside(
-      [
-        panel(-2.04, 1.72, 1.61, 0.837),
-        panel(-2.04, 0.59, 1.22, 0.39),
-        panel(-2.04, 1.72, 3.253, 0.13),
-        ...[-2.04, -1.23, -0.55].map((x, i) =>
-          panel(x, [0.22, 0.09, 0.23][i], 2.447, 0.806),
-        ),
-      ],
-      s > 0 ? 'yMin' : 'yMax',
-    ),
-    ...window(-1.525, s, false, false),
-    ...window(-0.845, s, false, true),
+    ...wall(s, shortFrontWindow),
+    ...cabWindow(-1.525, s, false, false),
+    ...cabWindow(-0.845, s, false, true, shortFrontWindow),
     ...(hot ? [] : cabLining(s)),
     surface(
       [point(-1.45, y, 1.21), point(-1.45, y, 1.61), point(-0.91, y, 1.61)],
       c.green,
     ),
     box(-0.38, s * 1.302 - 0.044, 2.447, 0.06, 0.088, 0.806, c.green),
-    ...window(0, s, true, true),
+    ...cabWindow(0, s, true, true),
     tube(point(-2.04, y, 1.3), point(-2.04, y, 2.39), 0.022, c.brass),
   ]);
 }
@@ -147,9 +113,9 @@ function roof() {
     ...[-3.04, -0.23].map((x) => tube(at(i, x), at(i + 1, x), 0.026, c.black)),
   ]).flat();
 }
-function cab(hot: boolean) {
+function cab(hot: boolean, shortFrontWindow = false) {
   return [
-    ...sides.map((s) => wall(s, hot)),
+    ...sides.map((s) => wallShapes(s, hot, shortFrontWindow)),
     ...interior(),
     g3Part('cab', [
       ...paintedInside(
@@ -277,6 +243,12 @@ function rail(s: number) {
   ];
 }
 export function engine(family: ExpressKey) {
+  if (family === 's10' || family === 's101')
+    return [
+      ...tenCab(cab(true, true), family === 's101'),
+      ...tenEngine(family),
+    ];
+  if (family === 's6') return [...cab(true), ...cologneEngine()];
   const hot = family === 's4',
     hannover = family === 's51',
     halle = family === 's52';
@@ -312,24 +284,31 @@ function s3Pump() {
 }
 export function lids(sand = 0, water = 0, family: ExpressKey = 's3') {
   const { x, z } = expressGeometry[family].sand,
-    w = family === 's3' ? -7.075 : -8.035;
+    w = expressGeometry[family].water.x - 0.355,
+    waterZ = expressGeometry[family].water.z - 0.025;
   return [
     turned(
       sandLid(family, x, z),
-      point(x, family === 's51' ? -0.307 : -0.345, z - 0.045),
+      point(
+        x,
+        family === 's51' || family.startsWith('s10') ? -0.307 : -0.345,
+        z - 0.045,
+      ),
       sand * 1.49,
       'x',
     ),
-    turned(
-      g3Part(
-        'water-lid',
-        [box(w, -0.65, 2.765, 0.79, 1.3, 0.03, c.black)],
-        'tender',
-      ),
-      point(w, 0, 2.765),
-      water * 1.49,
-      'y',
-    ),
+    family === 's101'
+      ? compoundLid(water)
+      : turned(
+          g3Part(
+            'water-lid',
+            [box(w, -0.65, waterZ, 0.79, 1.3, 0.03, c.black)],
+            'tender',
+          ),
+          point(w, 0, waterZ),
+          water * 1.49,
+          'y',
+        ),
   ];
 }
 
@@ -362,7 +341,7 @@ function sandBox(hot: boolean, hannover: boolean, halle: boolean) {
 function sandLid(family: ExpressKey, x: number, z: number) {
   return g3Part(
     'sand-lid',
-    family === 's51'
+    family === 's51' || family.startsWith('s10')
       ? uprightRevolve(
           x,
           0,

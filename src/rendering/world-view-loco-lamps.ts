@@ -81,6 +81,9 @@ const expressLamps = new Set([
   'Preußische S 3',
   'Preußische S 4',
   'Preußische S 5.2',
+  'Preußische S 6',
+  'Preußische S 10',
+  'Preußische S 10.1',
   'Preußische S 5.1',
 ]);
 function modularLamps(

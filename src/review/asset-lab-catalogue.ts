@@ -97,6 +97,9 @@ export type Definition = {
       | 's1'
       | 's3'
       | 's4'
+      | 's6'
+      | 's10'
+      | 's101'
       | 's52'
       | 's51'
       | 'g12'
@@ -169,6 +172,9 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...g10lCatalogue('s1'),
   ...g10lCatalogue('s3'),
   ...g10lCatalogue('s4'),
+  ...g10lCatalogue('s6'),
+  ...g10lCatalogue('s10'),
+  ...g10lCatalogue('s101'),
   ...g10lCatalogue('s52'),
   ...g10lCatalogue('s51'),
   ...g10lCatalogue('g12', undefined, 'g121'),

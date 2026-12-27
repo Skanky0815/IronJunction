@@ -3,7 +3,7 @@ import { hasG12Chassis } from './g12-family';
 import { g12, engineExtension } from './g12-geometry';
 import { S36 } from './s36-geometry';
 import { S1 } from './s1-geometry';
-import { S3, S4, S51, S52 } from './s3-geometry';
+import { S3, S4, S51, S52, S6, S10, S101 } from './s3-geometry';
 import {
   G3_ENGINE_CENTER,
   G3_ENGINE_LENGTH,
@@ -35,6 +35,9 @@ const expressParts = new Map<
   ['Preußische S 1', S1],
   ['Preußische S 3', S3],
   ['Preußische S 4', S4],
+  ['Preußische S 6', S6],
+  ['Preußische S 10', S10],
+  ['Preußische S 10.1', S101],
   ['Preußische S 5.2', S52],
   ['Preußische S 5.1', S51],
 ]);

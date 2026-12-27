@@ -5,6 +5,9 @@ import { placedS1Parts } from '../rendering/s1-model';
 import {
   placedS3Parts,
   placedS4Parts,
+  placedS6Parts,
+  placedS10Parts,
+  placedS101Parts,
   placedS52Parts,
   placedS51Parts,
 } from '../rendering/s3-model';
@@ -20,6 +23,7 @@ import {
   isLabS1,
   isLabS3,
   isLabS4,
+  isLabS6,
   isLabS52,
   isLabS51,
   labG10lView,
@@ -53,6 +57,9 @@ function labParts(asset: LabAsset) {
   if (early) return earlyParts(early);
   if (region) return regionalModel(region).placed;
   if (isLabG12(asset)) return placedG12Parts;
+  if (asset.kind.startsWith('s10-model:')) return placedS10Parts;
+  if (asset.kind.startsWith('s101-model:')) return placedS101Parts;
+  if (isLabS6(asset)) return placedS6Parts;
   if (isLabS52(asset)) return placedS52Parts;
   if (isLabS51(asset)) return placedS51Parts;
   if (isLabS4(asset)) return placedS4Parts;

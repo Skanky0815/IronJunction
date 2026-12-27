@@ -107,6 +107,21 @@ const prussianServices: Record<string, ServiceClass> = {
     tractiveEffort: 65,
     info: 'Zweizylinder-Verbundlok für Schnell- und Eilzüge im Flachland. Der Tender fasst 16 m³ Wasser.',
   },
+  'S 6': {
+    categories: ['S', 'D', 'E', 'Lz'],
+    tractiveEffort: 75,
+    info: 'Für schnelle und leichte Züge im Flachland. Der Tender fasst 21,5 m³ Wasser. Bei schweren Zügen begrenzen die zwei Kuppelachsen die Zugkraft.',
+  },
+  'S 10': {
+    categories: ['S', 'D', 'E', 'Lz'],
+    tractiveEffort: 110,
+    info: 'Vierlingslok für schwere Schnell- und Eilzüge bis 110 km/h. Drei Kuppelachsen helfen beim Anfahren mit schweren Zügen.',
+  },
+  'S 10.1': {
+    categories: ['S', 'D', 'E', 'Lz'],
+    tractiveEffort: 115,
+    info: 'Vierzylinder-Verbundlok für schwere Schnell- und Eilzüge bis 120 km/h. Sie ist leistungsstärker und mit Tender etwas länger als die S 10.',
+  },
   'S 9': {
     categories: ['S', 'D', 'E', 'Lz'],
     tractiveEffort: 100,

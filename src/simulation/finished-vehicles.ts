@@ -31,8 +31,11 @@ const LOCOMOTIVES = new Set([
   's3',
   's4',
   's52',
+  's6',
   's51',
   's9',
+  's10',
+  's101',
   's36',
 ]);
 const WAGONS = new Set([

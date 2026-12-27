@@ -24,8 +24,17 @@ import { s36Offset } from '../shared/s36-geometry';
 import { s36Crew } from './s36-anchors';
 import { anchors as t18Anchors } from './t18-anchors';
 import { s1Crew, s1DisplayOffset } from './s1-model';
-import { S4, S51, S52 } from '../shared/s3-geometry';
-import { s3Crew, s3DisplayOffset } from './s3-model';
+import {
+  S3,
+  S4,
+  S51,
+  S52,
+  S6,
+  S10,
+  S101,
+  tenCabLift,
+} from '../shared/s3-geometry';
+import { s3Crew } from './s3-model';
 import { g10lAnchors } from './g10l-anchors';
 import { g12Anchors } from './g12-anchors';
 import { g10lDisplayOffset } from './g10l-model';
@@ -78,6 +87,15 @@ export function locomotivePersonnel(
     ...placedPersonnel('fireman', { ...fireman, x: fireman.x + offset }),
   ];
 }
+const expressCabs = new Map([
+  ['Preußische S 3', S3],
+  ['Preußische S 4', S4],
+  ['Preußische S 5.1', S51],
+  ['Preußische S 5.2', S52],
+  ['Preußische S 6', S6],
+  ['Preußische S 10', S10],
+  ['Preußische S 10.1', S101],
+]);
 function componentOffset(model: string) {
   if (model === 'Preußische G 10') return g10lDisplayOffset('engine');
   if (earlyKey(model)) return -earlyEngineCenter;
@@ -86,10 +104,8 @@ function componentOffset(model: string) {
   if (model === 'Bayerische S 3/6') return s36Offset('engine');
   if (model === 'Preußische S 9') return s9DisplayOffset('engine');
   if (model === 'Preußische S 1') return s1DisplayOffset('engine');
-  if (model === 'Preußische S 4') return -S4.engineCenter;
-  if (model === 'Preußische S 5.2') return -S52.engineCenter;
-  if (model === 'Preußische S 5.1') return -S51.engineCenter;
-  if (model === 'Preußische S 3') return s3DisplayOffset('engine');
+  const express = expressCabs.get(model);
+  if (express) return -express.engineCenter;
   if (model === 'Preußische G 3') return g3DisplayOffset('engine');
   return g81DisplayOffset('engine');
 }
@@ -124,6 +140,9 @@ const TURNED: Record<string, [number, number]> = {
   'Preußische S 3': [0.4, 0.08],
   'Preußische S 4': [0.4, 0.08],
   'Preußische S 5.2': [0.4, 0.08],
+  'Preußische S 6': [0.4, 0.08],
+  'Preußische S 10': [0.4, 0.08],
+  'Preußische S 10.1': [0.4, 0.08],
   'Preußische S 5.1': [0.4, 0.08],
   'Preußische G 3': [0.4, 0.08],
 };
@@ -157,10 +176,8 @@ function engineAnchors(model: string) {
   if (model === 'Bayerische S 3/6') return s36Crew;
   if (model === 'Preußische S 9') return s9CrewAnchors();
   if (model === 'Preußische S 1') return s1Crew();
-  if (model === 'Preußische S 4') return s3Crew(S4.shift);
-  if (model === 'Preußische S 5.2') return s3Crew(S52.shift);
-  if (model === 'Preußische S 5.1') return s3Crew(S51.shift);
-  if (model === 'Preußische S 3') return s3Crew();
+  const express = expressCabs.get(model);
+  if (express) return s3Crew(express.shift, 'deck' in express ? tenCabLift : 0);
   if (model === 'Preußische G 3') return g3CrewAnchors();
   if (model === 'Preußische T 3') return t3AttachmentAnchors();
   if (isT18(model)) return t18Anchors;

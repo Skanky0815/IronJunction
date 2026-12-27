@@ -14,8 +14,8 @@ export function CatalogSection() {
         <FreightWagons />
         <li>
           <b>Lok.</b> Prüfe Zuglast, Preis, Unterhalt und Zugarten. Die S 1 ist
-          für Lokleerfahrten freigegeben. Die S 3, S 4, S 5.1 und S 5.2 kannst
-          du auch vor Schnell- und Eilzügen einsetzen.
+          für Lokleerfahrten freigegeben. Die S 3, S 4, S 5.1, S 5.2, S 6, S 10
+          und S 10.1 kannst du auch vor Schnell- und Eilzügen einsetzen.
         </li>
         <li>
           <b>Zuglänge.</b> Rechne Lok und gegebenenfalls Tender mit ein, wenn du

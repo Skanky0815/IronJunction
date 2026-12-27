@@ -1,6 +1,8 @@
 import { level as s3 } from './s3';
 import { level as s4 } from './s4';
 import { level as s51 } from './s51';
+import { level as tens } from './s10';
+import { level as s6 } from './s6';
 import { level as s52 } from './s52';
 import { level as t13 } from './t13-vergleich';
 import { level as t131 } from './t131p';
@@ -113,8 +115,11 @@ export const levels = (): TestLevel[] => [
   catalogLevel('gueterwagen-a', 'Sonder- und gedeckte Güterwagen', goods),
   catalogLevel('gueterwagen-b', 'Offene, Flach- und Kesselwagen', freight),
   catalogLevel('reisezug', 'Reisezugwagen im Bogen', coaches),
-  catalogLevel('s-und-t13', 'S 3 bis S 5.2 und T 13', () =>
-    [s3, s4, s51, s52, t13, t131].map(({ id, build }) => ({ key: id, build })),
+  catalogLevel('s-und-t13', 'S 3 bis S 10.1 und T 13', () =>
+    [s3, s4, s51, s52, s6, tens, t13, t131].map(({ id, build }) => ({
+      key: id,
+      build,
+    })),
   ),
   catalogLevel('loks', 'Güterzugloks im Bogen', locomotives),
   catalogLevel('loks-tender', 'Tenderloks im Bogen', tankLocos),

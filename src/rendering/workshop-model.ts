@@ -1,3 +1,4 @@
+import { S6, S10, S101 } from '../shared/s3-geometry';
 import { ITV } from '../shared/itv-geometry';
 import { hinge as r33Face } from './r33-points';
 import { S36 } from '../shared/s36-geometry';
@@ -29,6 +30,9 @@ const faces: Record<string, Vec3> = {
   g3: point(G3.smokeboxFront + 0.02, 0.63, G3.boilerZ),
   s1: point(G3.smokeboxFront + 0.02, 0.63, G3.boilerZ),
   s4: point(6.52, 0.63, 2.26),
+  s6: point(7.72, 0.8, S6.boilerZ),
+  s10: point(S10.doorX + 0.02, 0.8, S10.boilerZ),
+  s101: point(S101.doorX + 0.02, 0.8, S101.boilerZ),
   s52: point(6.52, 0.63, 2.26),
   s51: point(6.52, 0.63, 2.26),
   s3: point(6.52, 0.63, 2.26),

@@ -171,19 +171,27 @@ it('wechselt Signalbilder unabhängig für Zugfahrt und Rangierfreigabe', () => 
   ).toBe('true');
 });
 
-it.each(['T 16.1', 'G 10', 'S 1', 'S 3', 'S 4', 'S 5.1', 'S 5.2'])(
-  'zeigt die %s mit Bezugsquelle im Fuhrpark',
-  (name) => {
-    render(<LandingPage />);
-    const heading = screen.getByRole('heading', { name });
-    const card = within(heading.closest('article')!);
-    expect(card.getByText('Erhältlich bei')).toBeTruthy();
-    expect(card.getByText('Preußen')).toBeTruthy();
-    expect(
-      card.getByTestId('fleet-portrait').getAttribute('aria-label'),
-    ).toContain(name);
-  },
-);
+it.each([
+  'T 16.1',
+  'G 10',
+  'S 1',
+  'S 3',
+  'S 4',
+  'S 5.1',
+  'S 5.2',
+  'S 6',
+  'S 10',
+  'S 10.1',
+])('zeigt die %s mit Bezugsquelle im Fuhrpark', (name) => {
+  render(<LandingPage />);
+  const heading = screen.getByRole('heading', { name });
+  const card = within(heading.closest('article')!);
+  expect(card.getByText('Erhältlich bei')).toBeTruthy();
+  expect(card.getByText('Preußen')).toBeTruthy();
+  expect(
+    card.getByTestId('fleet-portrait').getAttribute('aria-label'),
+  ).toContain(name);
+});
 
 it('zeigt Wagenfamilien mit umschaltbaren gemeinsamen Fahrzeugmodellen', () => {
   render(<LandingPage />);

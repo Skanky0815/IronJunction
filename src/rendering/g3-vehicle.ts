@@ -2,7 +2,7 @@ import { engineExtension } from '../shared/g12-geometry';
 import { g12 } from './g12-spec';
 import { g12DisplayOffset } from './g12-model';
 import { S1 } from '../shared/s1-geometry';
-import { S3, S4, S51, S52 } from '../shared/s3-geometry';
+import { S3, S4, S51, S52, S6, S10, S101 } from '../shared/s3-geometry';
 import { s1DisplayOffset } from './s1-model';
 import { s3DisplayOffset } from './s3-model';
 import { G10L } from '../shared/g10l-geometry';
@@ -20,7 +20,18 @@ export type G3PartId = 'engine' | 'tender';
 export const isG3Vehicle = (v: Pick<Vehicle, 'kind' | 'model'>) =>
   v.kind === 'locomotive' && v.model === 'Preußische G 3';
 
-type Model = 's52' | 's51' | 's4' | 's3' | 's1' | 'g3' | 'g10l' | 'g12';
+type Model =
+  | 's10'
+  | 's101'
+  | 's6'
+  | 's52'
+  | 's51'
+  | 's4'
+  | 's3'
+  | 's1'
+  | 'g3'
+  | 'g10l'
+  | 'g12';
 const extents = {
   s1: {
     front: S1.half,
@@ -38,6 +49,33 @@ const extents = {
       part === 'engine' ? -S52.engineCenter : -S52.tenderCenter,
     half: [1.55, 1.52],
     height: [S52.chimney.z, S52.water.z + 0.035],
+  },
+  s6: {
+    front: S6.half,
+    joint: S6.joint,
+    tender: S6.tenderFront,
+    offset: (part: string) =>
+      part === 'engine' ? -S6.engineCenter : -S6.tenderCenter,
+    half: [1.55, 1.52],
+    height: [S6.chimney.z, S6.water.z + 0.035],
+  },
+  s10: {
+    front: S10.half,
+    joint: S10.joint,
+    tender: S10.tenderFront,
+    offset: (part: string) =>
+      part === 'engine' ? -S10.engineCenter : -S10.tenderCenter,
+    half: [1.55, 1.52],
+    height: [S10.chimney.z, S10.coal.z],
+  },
+  s101: {
+    front: S101.half,
+    joint: S101.joint,
+    tender: S101.tenderFront,
+    offset: (part: string) =>
+      part === 'engine' ? -S101.engineCenter : -S101.tenderCenter,
+    half: [1.55, 1.52],
+    height: [S101.chimney.z, S101.coal.z],
   },
   s51: {
     front: S51.half,

@@ -10,7 +10,16 @@ import { ptlEntries, ptlServicePoints } from './ptl-geometry';
 import { s36ServicePoints, S36 } from './s36-geometry';
 import { t18Entries, t18ServicePoints } from './t18-geometry';
 import { s1ServicePoints, S1 } from './s1-geometry';
-import { s3ServicePoints, S3, S4, S51, S52 } from './s3-geometry';
+import {
+  s3ServicePoints,
+  S3,
+  S4,
+  S51,
+  S52,
+  S6,
+  S10,
+  S101,
+} from './s3-geometry';
 import { g10lServicePoints, G10L } from './g10l-geometry';
 import {
   earlyServicePoints,
@@ -56,6 +65,9 @@ const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische S 3': s3ServicePoints('water'),
   'Preußische S 4': s3ServicePoints('water', 's4'),
   'Preußische S 5.2': s3ServicePoints('water', 's52'),
+  'Preußische S 6': s3ServicePoints('water', 's6'),
+  'Preußische S 10': s3ServicePoints('water', 's10'),
+  'Preußische S 10.1': s3ServicePoints('water', 's101'),
   'Preußische S 5.1': s3ServicePoints('water', 's51'),
   'Preußische G 10': g10lServicePoints('water'),
   ...earlyEntries((k) => earlyServicePoints('water', k)),
@@ -73,6 +85,9 @@ const MODEL_LENGTHS: Readonly<Record<string, number>> = {
   'Preußische S 3': S3.length,
   'Preußische S 4': S4.half * 2,
   'Preußische S 5.2': S52.half * 2,
+  'Preußische S 6': S6.half * 2,
+  'Preußische S 10': S10.half * 2,
+  'Preußische S 10.1': S101.half * 2,
   'Preußische S 5.1': S51.half * 2,
   'Preußische G 10': G10L.length,
   ...earlyEntries((k) => earlyTypes[k].length),

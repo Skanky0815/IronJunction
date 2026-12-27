@@ -15,7 +15,7 @@ import { ptlEntries, PTL } from '../../shared/ptl-geometry';
 import { S36 } from '../../shared/s36-geometry';
 import { t18Entries, T18 } from '../../shared/t18-geometry';
 import { S1 } from '../../shared/s1-geometry';
-import { S3, S4, S51, S52 } from '../../shared/s3-geometry';
+import { S3, S4, S51, S52, S6, S10, S101 } from '../../shared/s3-geometry';
 import { G10L } from '../../shared/g10l-geometry';
 import { T161 } from '../../shared/t161-geometry';
 import { G81_ENGINE_CENTER } from '../../shared/g81-geometry';
@@ -203,6 +203,30 @@ const POINTS: Record<string, SteamPoints> = {
     cylinder: at(8.3, 1.15, 0.9),
     valve: at(0.55, 0, 3.8),
     radius: 0.99,
+  },
+  'Preußische S 6': {
+    part: 'engine',
+    shift: S6.shift - S6.engineCenter,
+    chimney: S6.chimney,
+    cylinder: S6.cylinder,
+    valve: S6.valve,
+    radius: S6.radius,
+  },
+  'Preußische S 10': {
+    part: 'engine',
+    shift: S10.shift - S10.engineCenter,
+    chimney: S10.chimney,
+    cylinder: S10.cylinder,
+    valve: S10.valve,
+    radius: S10.radius,
+  },
+  'Preußische S 10.1': {
+    part: 'engine',
+    shift: S101.shift - S101.engineCenter,
+    chimney: S101.chimney,
+    cylinder: S101.cylinder,
+    valve: S101.valve,
+    radius: S101.radius,
   },
   'Preußische S 4': {
     part: 'engine',

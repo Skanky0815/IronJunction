@@ -3,7 +3,7 @@ import { earlyEntries, g12Entries } from '../shared/g12-family';
 import { engineExtension, g12Extension } from '../shared/g12-geometry';
 import { s36Offset } from '../shared/s36-geometry';
 import { s1DisplayOffset } from './s1-model';
-import { S4, S51, S52 } from '../shared/s3-geometry';
+import { S4, S51, S52, S6, S10, S101 } from '../shared/s3-geometry';
 import { s3DisplayOffset } from './s3-model';
 import { g10lDisplayOffset } from './g10l-model';
 import { g12DisplayOffset } from './g12-model';
@@ -30,6 +30,9 @@ const OFFSETS: Record<string, (unit: Unit) => number> = {
   'Preußische S 3': s3DisplayOffset,
   'Preußische S 4': () => -S4.tenderCenter,
   'Preußische S 5.2': () => -S52.tenderCenter,
+  'Preußische S 6': () => -S6.tenderCenter,
+  'Preußische S 10': () => -S10.tenderCenter,
+  'Preußische S 10.1': () => -S101.tenderCenter,
   'Preußische S 5.1': () => -S51.tenderCenter,
   'Preußische G 3': g3DisplayOffset,
   'Preußische G 10': g10lDisplayOffset,

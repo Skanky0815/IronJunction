@@ -219,6 +219,9 @@ describe('Fahrzeugbeschaffung', () => {
     ['Preußische T 2 (Glaskasten)', 'preussen', 7.004, 'T 2', 2000],
     ['Preußische S 4', 'preussen', 18.21, 'S 4', 16000],
     ['Preußische S 5.2', 'preussen', 17.761, 'S 5.2', 16000],
+    ['Preußische S 6', 'preussen', 18.35, 'S 6', 21500],
+    ['Preußische S 10', 'preussen', 20.75, 'S 10', 31500],
+    ['Preußische S 10.1', 'preussen', 21.11, 'S 10.1', 31500],
     ['Preußische S 5.1', 'preussen', 17.65, 'S 5.1', 16000],
     ['Preußische S 3', 'preussen', 16.3, 'S 3', 15000],
     ['Badische P 8', 'baden', 19.035, 'P 8', 21500],
@@ -329,7 +332,7 @@ describe('Fahrzeugbeschaffung', () => {
     applyCommand(s, { type: 'buyVehicle', model: T11 });
     expect(s.purchases).toHaveLength(0);
     expect(s.events.at(-1)?.message).toContain('Kassenbestand');
-    applyCommand(s, { type: 'buyVehicle', model: 'Preußische S 10' });
+    applyCommand(s, { type: 'buyVehicle', model: 'Preußische S 10.2' });
     expect(s.events.at(-1)?.message).toContain('nicht angeboten');
     const r = rich();
     for (let i = 0; i < 20; i++) buy(r, OM);

@@ -4,6 +4,9 @@ import {
   placedS4Parts,
   placedS51Parts,
   placedS52Parts,
+  placedS6Parts,
+  placedS10Parts,
+  placedS101Parts,
 } from './s3-model';
 import { placedG10lParts } from './g10l-model';
 import { placedG12Parts } from './g12-model';
@@ -140,6 +143,9 @@ const CREW_STUDIES: Record<string, [string, () => PlacedPart[]]> = {
   s1: ['Preußische S 1', () => placedS1Parts()],
   s4: ['Preußische S 4', () => placedS4Parts()],
   s52: ['Preußische S 5.2', () => placedS52Parts()],
+  s6: ['Preußische S 6', () => placedS6Parts()],
+  s10: ['Preußische S 10', () => placedS10Parts()],
+  s101: ['Preußische S 10.1', () => placedS101Parts()],
   s51: ['Preußische S 5.1', () => placedS51Parts()],
   s3: ['Preußische S 3', () => placedS3Parts()],
   g3: ['Preußische G 3', () => placedG3Parts()],

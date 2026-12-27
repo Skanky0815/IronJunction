@@ -14,7 +14,7 @@ import { bayCars } from './bay-coach-step';
 import { S36 } from './s36-geometry';
 import { t18Entries, T18 } from './t18-geometry';
 import { S1 } from './s1-geometry';
-import { S3, S4, S51, S52 } from './s3-geometry';
+import { S3, S4, S51, S52, S6, S10, S101 } from './s3-geometry';
 import { workVariants } from './work-wagon-variants';
 import { T3_GEOMETRY } from './t3-geometry';
 import { G3_FRONT, G3_TENDER_FRONT } from './g3-geometry';
@@ -174,6 +174,19 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
     1.344,
     0.798,
     S52.rear + S52.shift,
+  ),
+  'Preußische S 6': slots(-2.415 + S6.shift, 1.344, 0.798, S6.rear + S6.shift),
+  'Preußische S 10': slots(
+    -2.385 + S10.shift,
+    1.35,
+    0.715,
+    S10.rear + S10.shift,
+  ),
+  'Preußische S 10.1': slots(
+    -2.385 + S101.shift,
+    1.35,
+    0.715,
+    S101.rear + S101.shift,
   ),
   'Preußische S 3': slots(-2.415, 1.344, 0.798, S3.rear),
   'Preußische G 3': slots(G3_TENDER_FRONT - 0.35, 1.45, 0.88, -G3_FRONT + 0.62),

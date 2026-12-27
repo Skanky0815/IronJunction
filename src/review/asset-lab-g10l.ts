@@ -12,10 +12,21 @@ import {
   createS3,
   createS4,
   createS51,
+  createS6,
+  createS10,
+  createS101,
   createS52,
 } from '../rendering/s3-drawing';
 import { s1Vehicle } from './s1-vehicle';
-import { s3Vehicle, s4Vehicle, s51Vehicle, s52Vehicle } from './s3-vehicle';
+import {
+  s3Vehicle,
+  s4Vehicle,
+  s51Vehicle,
+  s52Vehicle,
+  s6Vehicle,
+  s10Vehicle,
+  s101Vehicle,
+} from './s3-vehicle';
 import { Container } from '../rendering/scene';
 import { updateG3Animation } from '../rendering/g3-animation';
 import { createG10l } from '../rendering/g10l-drawing';
@@ -56,23 +67,30 @@ export const labRegion = (asset: LabAsset) =>
 export const g12Setup = () => !!g12Page();
 export const isLabG12 = (asset: LabAsset) =>
   definition(asset.kind).object?.type === 'g12';
-export const s1Setup = () =>
-  s52Setup() ||
-  s51Setup() ||
-  s4Setup() ||
-  s3Setup() ||
-  (typeof location !== 'undefined' &&
-    new URLSearchParams(location.search).get('setup') === 's1');
+function expressPage() {
+  const k =
+    typeof location === 'undefined'
+      ? null
+      : new URLSearchParams(location.search).get('setup');
+  const keys = ['s1', 's3', 's4', 's51', 's52', 's6', 's10', 's101'];
+  return k && (keys.includes(k) || k === 's10-vergleich') ? k : null;
+}
+export const s1Setup = () => !!expressPage();
 export const g10lSetup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'g10l';
 
 export const g10lZoom = () =>
-  Math.min(
-    (document.querySelector('#viewport')!.clientWidth - 50) /
-      (g12Page() === 'g12-vergleich' ? 80 : 50),
-    (document.querySelector('#viewport')!.clientHeight - 45) / 34,
-  );
+  expressPage() === 's10-vergleich'
+    ? Math.min(
+        (document.querySelector('#viewport')!.clientWidth - 48) / 22,
+        (document.querySelector('#viewport')!.clientHeight - 30) / 12.6,
+      )
+    : Math.min(
+        (document.querySelector('#viewport')!.clientWidth - 50) /
+          (g12Page() === 'g12-vergleich' ? 80 : 50),
+        (document.querySelector('#viewport')!.clientHeight - 45) / 34,
+      );
 
 const VARIANTS: Record<G3Variant, string> = {
   model: 'Kartenansicht',
@@ -84,20 +102,11 @@ const VARIANTS: Record<G3Variant, string> = {
   chassis: 'Fahrwerk',
 };
 
-const s52Setup = () =>
-  typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 's52';
-const s51Setup = () =>
-  typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 's51';
-const s4Setup = () =>
-  typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 's4';
-const s3Setup = () =>
-  typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 's3';
 const families = {
   s3: { name: 'S 3', tender: '3 T 15', vehicle: s3Vehicle },
+  s6: { name: 'S 6', tender: '2’2’ T 21,5', vehicle: s6Vehicle },
+  s10: { name: 'S 10', tender: '2’2’ T 31,5', vehicle: s10Vehicle },
+  s101: { name: 'S 10.1', tender: '2’2’ T 31,5', vehicle: s101Vehicle },
   s52: { name: 'S 5.2', tender: '2’2’ T 16', vehicle: s52Vehicle },
   s51: { name: 'S 5.1', tender: '4 T 16', vehicle: s51Vehicle },
   s4: { name: 'S 4', tender: '2’2’ T 16', vehicle: s4Vehicle },
@@ -157,25 +166,20 @@ function comparison(early = false): LabAsset[] {
   );
 }
 function tenderPrefix() {
-  return (
-    g12Page() ??
-    (s52Setup()
-      ? 's52'
-      : s51Setup()
-        ? 's51'
-        : s4Setup()
-          ? 's4'
-          : s3Setup()
-            ? 's3'
-            : s1Setup()
-              ? 's1'
-              : 'g10l')
-  );
+  return g12Page() ?? expressPage() ?? 'g10l';
 }
 export function g10lDefaults(): LabAsset[] {
   const prefix = tenderPrefix();
+  if (prefix === 's10-vergleich')
+    return [
+      { id: 'A02', kind: 's10-model:side', x: 0, y: -1, angle: 0 },
+      { id: 'B02', kind: 's101-model:side', x: 0, y: 5.25, angle: Math.PI },
+    ];
   if (prefix === 'g121-vergleich') return comparison(true);
   if (prefix === 'g12-vergleich') return comparison();
+  return defaultViews(prefix);
+}
+function defaultViews(prefix: string) {
   const asset = (
     id: string,
     variant: G3Variant,
@@ -205,6 +209,8 @@ export function g10lDefaults(): LabAsset[] {
 
 export const isLabS1 = (asset: LabAsset) =>
   definition(asset.kind).object?.type === 's1';
+export const isLabS6 = (asset: LabAsset) =>
+  definition(asset.kind).object?.type === 's6';
 export const isLabS52 = (asset: LabAsset) =>
   definition(asset.kind).object?.type === 's52';
 export const isLabS51 = (asset: LabAsset) =>
@@ -224,6 +230,9 @@ function labDrawing(asset: LabAsset) {
   if (early) return earlyDrawing(early);
   if (region) return regionalDrawings[region];
   if (isLabG12(asset)) return createG12;
+  if (isLabS6(asset)) return createS6;
+  if (asset.kind.startsWith('s10-model:')) return createS10;
+  if (asset.kind.startsWith('s101-model:')) return createS101;
   if (isLabS52(asset)) return createS52;
   if (isLabS51(asset)) return createS51;
   if (isLabS4(asset)) return createS4;
@@ -236,7 +245,12 @@ export function drawLabG10l(view: LabView, asset: LabAsset, state: LabState) {
   const object = new Container({ label: `vehicle:${asset.kind}:draft` });
   const early = labEarly(asset);
   object.addChild(
-    comparisonTrack(angle, side, trackHalfLength(variant) + (early ? 1.4 : 0)),
+    comparisonTrack(
+      angle,
+      side,
+      trackHalfLength(variant) +
+        (early || asset.kind.startsWith('s10') ? 1.4 : 0),
+    ),
     labDrawing(asset)(
       { ...view.coalMaterials, ...view.platformMaterials },
       angle,
@@ -268,7 +282,7 @@ function animate(view: LabView, asset: LabAsset, state: LabState) {
 }
 
 export function g10lPreviewSpec(
-  type: 'g10l' | 'g12' | 's3' | 's4' | 's51' | 's52' = 'g10l',
+  type: keyof typeof families = 'g10l',
 ): PreviewSpec {
   return {
     kind: 'vehicle',
@@ -295,11 +309,17 @@ export function g10lPreviewMotion(asset: LabAsset, state: LabState): G3Motion {
   return {
     rotation: ['rolling', 'reverseRolling'].includes(p.value)
       ? ((p.value === 'rolling' ? -1 : 1) * time * (6 / 3.6)) /
-        (isLabS52(asset) || isLabS51(asset) || isLabS4(asset) || isLabS3(asset)
-          ? 0.99
-          : isLabG12(asset)
-            ? g12.radius
-            : G10L.radius)
+        (isLabS6(asset)
+          ? 1.05
+          : asset.kind.startsWith('s10') ||
+              isLabS52(asset) ||
+              isLabS51(asset) ||
+              isLabS4(asset) ||
+              isLabS3(asset)
+            ? 0.99
+            : isLabG12(asset)
+              ? g12.radius
+              : G10L.radius)
       : 0,
     sand: p.value === 'half' ? eased : p.value === 'straight' ? 1 - eased : 0,
     water:
@@ -338,16 +358,17 @@ function describeG12() {
   return;
 }
 export function describeG10l() {
-  if (s1Setup()) {
-    document.querySelector('.toolbar > span')!.textContent = s52Setup()
-      ? 'S 5.2 · Halle 502 · 2′B n2v + 2′2′ T 16'
-      : s51Setup()
-        ? 'S 5.1 · Hannover 505 · von Borries · 2′B n4v'
-        : s4Setup()
-          ? 'S 4 · Erfurt 52 · Serienausführung · 2′B h2'
-          : s3Setup()
-            ? 'S 3 · Frankfurt 233 · 2′B n2v + 3 T 15 · Fotomaß ca. 16,3 m'
-            : 'S 1 · Normalbauart · 14,892 m · 1B n2 + 3 T 12';
+  if (expressPage() === 's10-vergleich') {
+    document.querySelector('.toolbar > span')!.textContent =
+      'S 10 und S 10.1 · Seitenvergleich';
+    document.querySelector('footer')!.textContent =
+      'A02 · S 10 oben     B02 · S 10.1 unten';
+    return;
+  }
+  const name = expressPage();
+  if (name) {
+    document.querySelector('.toolbar > span')!.textContent =
+      expressTitles[name];
     document.querySelector('footer')!.textContent =
       'A01/B01 · Karte   A02/B02 · Seiten   E01 · Lok   T01 · Tender   F01/R01 · Front und Heck   P01 · Fahrwerk   S01 · Stellwerk';
     return;
@@ -363,8 +384,16 @@ export function describeG10l() {
 export function isTenderPreview(
   k: unknown,
 ): k is NonNullable<Parameters<typeof g10lPreviewSpec>[0]> {
-  return (
-    typeof k === 'string' &&
-    ['g10l', 'g12', 's3', 's4', 's51', 's52'].includes(k)
-  );
+  return typeof k === 'string' && Object.hasOwn(families, k);
 }
+
+const expressTitles: Record<string, string> = {
+  s10: 'S 10 · 1008 · 2′C h4 + 2′2′ T 31,5',
+  s101: 'S 10.1 · 1108 · 2′C h4v + 2′2′ T 31,5',
+  s6: 'S 6 · Cöln 624 · 2′B h2 + 2′2′ T 21,5',
+  s52: 'S 5.2 · Halle 502 · 2′B n2v + 2′2′ T 16',
+  s51: 'S 5.1 · Hannover 505 · von Borries · 2′B n4v',
+  s4: 'S 4 · Erfurt 52 · Serienausführung · 2′B h2',
+  s3: 'S 3 · Frankfurt 233 · 2′B n2v + 3 T 15 · Fotomaß ca. 16,3 m',
+  s1: 'S 1 · Normalbauart · 14,892 m · 1B n2 + 3 T 12',
+};

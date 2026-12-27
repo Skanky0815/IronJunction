@@ -1,4 +1,4 @@
-import { S3, S4, S51, S52 } from '../../shared/s3-geometry';
+import { S3, S4, S51, S52, S6, S10, S101 } from '../../shared/s3-geometry';
 import { t13Model, t13Layouts } from '../../shared/t13-layout';
 import { RESISTANCE } from '../../simulation/motion-constants';
 import { COUPLER_GAP, type vehiclePoses } from '../../simulation/track';
@@ -39,6 +39,9 @@ const express = new Map([
   ['Preußische S 4', S4],
   ['Preußische S 5.1', S51],
   ['Preußische S 5.2', S52],
+  ['Preußische S 6', S6],
+  ['Preußische S 10', S10],
+  ['Preußische S 10.1', S101],
 ]);
 
 function modelAxles(model: string, facing: number) {

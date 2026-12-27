@@ -19,6 +19,9 @@ import { placedS1Parts } from '../../rendering/s1-model';
 import {
   placedS3Parts,
   placedS4Parts,
+  placedS6Parts,
+  placedS10Parts,
+  placedS101Parts,
   placedS52Parts,
   placedS51Parts,
 } from '../../rendering/s3-model';
@@ -119,6 +122,9 @@ const LOCOS: [string, string, Builder][] = [
   ['s1', 'S 1', () => placedS1Parts()],
   ['s3', 'S 3', () => placedS3Parts()],
   ['s4', 'S 4', () => placedS4Parts()],
+  ['s6', 'S 6', () => placedS6Parts()],
+  ['s10', 'S 10', () => placedS10Parts()],
+  ['s101', 'S 10.1', () => placedS101Parts()],
   ['s52', 'S 5.2', () => placedS52Parts()],
   ['s51', 'S 5.1', () => placedS51Parts()],
   ['ptl', ptlModels.bayern, () => ptlModel(ptlModels.bayern)()],

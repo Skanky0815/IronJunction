@@ -95,24 +95,27 @@ export function ends(
   beam?: number,
   reach?: number,
   lamps = lampShapes,
+  plateTop?: number,
 ): Part[] {
   const x = beam ?? (end > 0 ? G3.front : G3.rear),
     parent = end > 0 ? 'engine' : 'tender',
     buffer = reach ?? (end > 0 ? 0.65 : 0.62);
   return [
-    g3Part(`buffer-beam:${end}`, endBeam(x, end, buffer), parent),
+    g3Part(`buffer-beam:${end}`, endBeam(x, end, buffer, plateTop), parent),
     g3Part(`coupling:${end}`, wagonCoupling(), parent, point(x)),
     g3Part(`lamps:${end}`, lamps(x, G3_LAMP_Z - 0.37), parent),
   ];
 }
 
-function endBeam(x: number, end: number, buffer: number) {
+function endBeam(x: number, end: number, buffer: number, plateTop?: number) {
   const z = G3.bufferZ;
   return [
-    {
-      ...box(x - 0.08, -1.35, z - 0.14, 0.16, 2.7, 0.28, G3.red),
-      faceStyles: { zMax: { color: G3.black } },
-    },
+    plateTop !== undefined
+      ? box(x + 0.035, -1.35, 0.79, 0.045, 2.7, plateTop - 0.79, G3.red)
+      : {
+          ...box(x - 0.08, -1.35, z - 0.14, 0.16, 2.7, 0.28, G3.red),
+          faceStyles: { zMax: { color: G3.black } },
+        },
     ...[-1, 1].flatMap((s) => bufferShapes(x, s * 0.875, end, buffer)),
   ];
 }
