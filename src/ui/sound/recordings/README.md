@@ -1,0 +1,27 @@
+# Dampfschläge
+
+`exhaust.pcm` enthält acht Ausschnitte zu je 300 ms, mono, 48 kHz, vorzeichenbehaftetes PCM16 Little Endian ohne Header. Die Reihenfolge entspricht zweimal vier Auspuffschlägen je Radumdrehung. Die Zuordnung zu den Loktypen ist eine klangliche Annäherung.
+
+Neue Fahrzeuge mit `kind: 'locomotive'` verwenden die Aufnahmen automatisch. `loco-hearing.ts` wählt ab 0,8 m Treibradradius die Schnellzuggruppe, sonst unter 11,5 m Fahrzeuglänge die kleine Tenderlok und für längere Loks die Güterzuggruppe. Der Radius aus `steamPoints` bestimmt auch den Abstand der vier Schläge pro Radumdrehung. Modelle ohne Eintrag verwenden 0,7 m Radius.
+
+- [South Australian Railways Garratt 406 starts off](https://commons.wikimedia.org/wiki/File:South_Australian_Railways_Garratt_406_starts_off.ogg), Südaustralien, 1969, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Aus dem Bereich 14,67–18,35 s stammt der tiefe Anteil der Schläge.
+- [Steam engine](https://commons.wikimedia.org/wiki/File:Steam_engine.ogg), David Lawrence (aradlaw), Huntsville, Ontario, 2008, PDSounds Nr. 632, vom Urheber gemeinfrei freigegeben. Aus dem Bereich 32,65–34,49 s stammt das Ausströmgeräusch.
+
+Beide Aufnahmen wurden in einzelne Schläge geschnitten, auf Mono und 48 kHz gebracht, frequenzgefiltert, im Pegel angeglichen, gemischt und an den Schnittkanten ein- und ausgeblendet. Der Sound-Worker passt die Tonhöhe an die Lokgruppe an und verkürzt das Ausklingen mit zunehmendem Tempo. Die Dampfschläge enthalten ausschließlich die bearbeiteten Aufnahmen. Fehlt die Datei, bleiben die Dampfschläge stumm.
+
+## Rollgeräusche, Kesselrauschen, Bremsen, Luftpumpe und Kupplungen
+
+`running.pcm` enthält Mono-PCM16 Little Endian mit 24 kHz. Auf sechs Sekunden Dampf folgen acht Sekunden Rollgeräusch und sechs einzeln ausgelöste Schienenstöße zu je 160 ms. Anschließend folgen sechs Sekunden Bremsenschleifen und sieben Sekunden Bremsenquietschen. Es folgen zwei Pumpenläufe von 7 und 9,4 Sekunden, je zwei Sekunden An- und Abkuppeln und drei Pufferstöße zu je 320 ms. Die Schleifen werden an ihren Enden überblendet. Die Quellenangaben stehen auch im Impressum.
+
+- [WWS SteamlocomotiveS06-018Steamrelease](https://commons.wikimedia.org/wiki/File:WWS_SteamlocomotiveS06-018Steamrelease.ogg), Boštjan Troha, Work With Sounds / Technical Museum of Slovenia, 2014, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ausströmender Dampf der 06-018 ab Sekunde 22, verlangsamt, gefiltert und im Pegel angepasst, dient als Annäherung an das Kesselrauschen.
+- [Стук колёс поезда](https://commons.wikimedia.org/wiki/File:Стук_колёс_поезда.ogg), Ural-66, 2014, [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Tiefpassgefilterte Wageninnenaufnahme von Sekunde 163 bis 172 mit ausgeglichenem Pegel. Die einzelnen Radstöße stammen aus dem Abschnitt zwischen Sekunde 158 und 216 und wurden gefiltert, zeitlich gedehnt und ausgeblendet.
+- [G47-16-Steam Train In Stop.wav](https://freesound.org/people/craigsmith/sounds/438765/), craigsmith, [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Aus der Einfahrt eines Dampfzugs stammen die Reibgeräusche (55,25–62,25 s) und das Quietschen (63,15–70,85 s). Beide Ausschnitte sind frequenzgefiltert und im Pegel angepasst. Das Quietschen um 1,1 kHz ist abgesenkt.
+- [WWS Airpumpsteamlocomotive](https://commons.wikimedia.org/wiki/File:WWS_Airpumpsteamlocomotive.ogg), Konrad Gutkowski und Julian Blaschke, Work With Sounds, 2014, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Die Luftpumpe der preußischen P 8 38 2267 dient für alle Lokgruppen. Zwei Ausschnitte (3–10 s und 25,2–34,6 s) wurden auf Mono gebracht, gefiltert, im Pegel angepasst und an den Schnittkanten ein- und ausgeblendet. Die Abspielgeschwindigkeit bleibt unverändert.
+- [Train car coupling sounds](https://freesound.org/people/toam/sounds/198605/), toam, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Die Arbeit an der Kupplung liefert das Klacken beim Ankuppeln (17,50–18,98 s) und die beiden Ausschnitte für das Abkuppeln (19,92–21,44 s und 28,42–28,96 s).
+- [Rail Cars Slam Hard and Couple Together Air Released](https://freesound.org/people/WeenyBeany/sounds/750751/), WeenyBeany, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Der tiefe Stoß (0,07–1,21 s) ist nur beim Ankuppeln beigemischt. Die Pufferstöße beim Anfahren stammen aus derselben Aufnahme ab 0,102, 0,476 und 0,668 s. Alle Puffer- und Kupplungsausschnitte wurden gefiltert, im Pegel angepasst und mit kurzen Blenden gemischt.
+
+Bei fehlender oder unvollständiger Datei bleiben Puffer und Kupplungen stumm. Für die übrigen sechs Geräusche verwendet der Worker die prozedurale Ersatzdarstellung.
+
+## Zylinderentwässerung
+
+`drain.pcm` enthält 2,8 Sekunden Mono-PCM16 Little Endian mit 24 kHz. Die Aufnahme [Amos gas engine – Thinktank](https://commons.wikimedia.org/wiki/File:Amos_gas_engine_-_Thinktank_-_Andy_Mabbett_-_2015-02-12_-01.flac) von Andy Mabbett (2015) dokumentiert das Anwärmen einer stationären Dampfmaschine mit offenen Entwässerungshähnen. Der Ausschnitt (43,93–46,73 s) wurde auf Mono gebracht, gefiltert, im Pegel angepasst und an den Schnittkanten ein- und ausgeblendet. Original und Bearbeitung stehen unter [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Fehlt die Datei, entfällt das Zischen.

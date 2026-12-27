@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen } from '@testing-library/react';
 import { openOptions, renderShell } from './harness';
 import { createWorld } from '../../src/simulation/world';
@@ -11,6 +11,7 @@ import type { VoiceLineId } from '../../src/shared/voice-lines';
 beforeEach(() => {
   window.localStorage.removeItem('ironjunction.sound');
   window.localStorage.removeItem('ironjunction.sound.loco');
+  window.dispatchEvent(new StorageEvent('storage'));
 });
 
 function called(...lines: VoiceLineId[]) {
@@ -65,4 +66,20 @@ describe('Klänge im Stellwerk', () => {
     fireEvent.change(loco, { target: { value: '100' } });
     expect(soundVolume('loco')).toBe(1);
   });
+});
+
+it('liest die Lautstärke erst nach einer externen Änderung erneut', () => {
+  const get = vi.spyOn(Storage.prototype, 'getItem');
+  try {
+    expect(soundVolume('loco')).toBeGreaterThan(0);
+    soundVolume('loco');
+    expect(get).toHaveBeenCalledTimes(1);
+    const key = 'ironjunction.sound.loco';
+    localStorage.setItem(key, '0');
+    window.dispatchEvent(new StorageEvent('storage', { key }));
+    expect(soundVolume('loco')).toBe(0);
+    expect(get).toHaveBeenCalledTimes(2);
+  } finally {
+    get.mockRestore();
+  }
 });

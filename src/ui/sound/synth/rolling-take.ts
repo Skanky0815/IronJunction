@@ -33,16 +33,18 @@ const JOINT_SECONDS = 0.32;
 const JOINT_SEEDS = [11, 17, 23, 29, 41, 53];
 const JOINT_PEAK = 0.8;
 const BODY = [
-  [82, 0.2, 0.7],
-  [131, 0.18, 0.9],
-  [214, 0.14, 1],
-  [368, 0.11, 1.1],
-  [545, 0.08, 1.1],
+  [82, 0.16, 0.9],
+  [131, 0.115, 0.88],
+  [214, 0.09, 0.88],
+  [368, 0.052, 0.66],
+  [545, 0.043, 0.78],
   [830, 0.05, 1],
   [1290, 0.03, 0.7],
+  [1780, 0.055, 0.22],
+  [2640, 0.04, 0.16],
 ] as const;
 
-export function rumbleTake(brighter = 0) {
+export function rumbleTake(brighter = 2.5) {
   const random = seededRandom(11);
   const out = signal(RUMBLE_SECONDS * SYNTH_RATE);
   LAYERS.forEach(([frequency, q, level, depth, rate], layer) => {
@@ -59,9 +61,11 @@ export function rumbleTake(brighter = 0) {
 function jointTake(seed: number) {
   const random = seededRandom(seed);
   const force = signal(JOINT_SECONDS * SYNTH_RATE);
-  const heavy = { force: 1, ms: 1.1, rough: 0.2 };
+  const heavy = { force: 1, ms: 1, rough: 0.28 };
   strike(force, { at: 0.001, ...heavy }, random);
   strike(force, { at: 0.009, ...heavy, force: 0.55 }, random);
+  const contact = 0.008 + 0.002 * random();
+  strike(force, { at: contact, force: 0.22, ms: 0.28, rough: 0.45 }, random);
   const out = resonate(
     force,
     BODY.map(([frequency, ring, gain]) => [

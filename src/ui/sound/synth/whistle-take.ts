@@ -7,7 +7,7 @@ import {
   type Signal,
 } from './resonance';
 import { inRoom } from './room';
-import { drift } from './steam-noise';
+import { drift, hiss } from './steam-noise';
 
 type Whistle = {
   frequency: number;
@@ -66,9 +66,25 @@ function blow(part: Whistle, pressure: Signal, random: Random) {
   });
 }
 
+function valveSteam(out: Signal, part: Whistle, random: Random) {
+  const jet = hiss(out.length, { frequency: 3200, q: 0.8 }, random);
+  const air = hiss(out.length, { frequency: 950, q: 1.2 }, random);
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SYNTH_RATE;
+    const after = Math.max(0, t - part.seconds);
+    const opening = Math.exp(-t / 0.065);
+    const closing = 1 - Math.exp(-after / 0.016);
+    const flow = Math.min(1, t / 0.012) * Math.exp(-after / 0.09);
+    const breath = 0.034 + 0.13 * opening + 0.09 * closing;
+    out[i] += flow * breath * (0.7 * jet[i] + 0.45 * air[i]);
+  }
+}
+
 function whistleTake(part: Whistle, seed: number) {
   const random = seededRandom(seed);
-  return inRoom(blow(part, steamPressure(part), random), part.room, random);
+  const out = blow(part, steamPressure(part), random);
+  valveSteam(out, part, seededRandom(seed + 1));
+  return inRoom(out, part.room, random);
 }
 
 export const shuntingWhistleTake = (seed: number) =>

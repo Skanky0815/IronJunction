@@ -1,3 +1,4 @@
+import { openDrain, closeDrain, type CabDrain } from './cab-drains';
 import type { AudibleLoco } from './loco-hearing';
 import { createPump, runPump, type Pump } from './loco-pump';
 import {
@@ -9,7 +10,7 @@ import {
 } from './loco-output';
 import { runningContext } from './sound-context';
 import { soundVolume } from './sound-level';
-import { takeBuffer } from './sound-takes';
+import { playTake, takeBuffer } from './sound-takes';
 import { exhaustTakeIndex } from './synth/exhaust-take';
 
 type Voice = {
@@ -17,6 +18,9 @@ type Voice = {
   simmer: GainNode;
   source: AudioBufferSourceNode;
   pump: Pump;
+  standing: boolean;
+  nextDrain: number;
+  drain?: CabDrain;
   beat: number;
 };
 
@@ -26,7 +30,7 @@ const LOOKAHEAD = 0.3;
 const LEAD = 0.02;
 const SMOOTH = 0.15;
 const SIMMER_STANDING = 0.05;
-const SIMMER_RUNNING = 0.05;
+const STARTING_STEAM = 0.07;
 const FULL_SPEED = 14;
 const STALE_BEATS = 3;
 
@@ -45,12 +49,22 @@ function startVoice(bus: LocoBus, loco: AudibleLoco): Voice | null {
   source.connect(simmer).connect(output.steam);
   source.start(0, Math.random() * buffer.duration);
   const pump = createPump(ctx, output.steam);
-  const voice = { output, simmer, source, pump, beat: beatsDone(loco) };
+  const voice = {
+    output,
+    simmer,
+    source,
+    pump,
+    standing: loco.speed === 0,
+    nextDrain: 0,
+    beat: beatsDone(loco),
+  };
   voices.set(loco.id, voice);
   return voice;
 }
 
-function stopVoice(id: string, { output, source, pump }: Voice, now: number) {
+function stopVoice(id: string, voice: Voice, now: number) {
+  const { output, source, pump, drain } = voice;
+  if (drain) closeDrain(drain, now);
   pump.source?.stop(now + SMOOTH * 6);
   output.release();
   source.stop(now + SMOOTH * 6);
@@ -99,12 +113,39 @@ function scheduleBeats(
   }
 }
 
+function drainCylinders(ctx: AudioContext, voice: Voice, loco: AudibleLoco) {
+  const started = voice.standing && loco.speed > 0;
+  voice.standing = loco.speed === 0;
+  if (loco.drainThrottle) {
+    voice.drain ??= openDrain(ctx, voice.output.steam);
+    voice.drain?.gain.gain.setTargetAtTime(
+      0.36 * Math.sqrt(loco.drainThrottle),
+      ctx.currentTime,
+      0.06,
+    );
+    return;
+  }
+  if (voice.drain) {
+    closeDrain(voice.drain, ctx.currentTime);
+    delete voice.drain;
+  }
+  if (loco.drainThrottle !== undefined) return;
+  if (!started || !loco.effort || ctx.currentTime < voice.nextDrain) return;
+  const gain = ctx.createGain();
+  gain.gain.value = 0.36 * Math.sqrt(loco.effort);
+  gain.connect(voice.output.steam);
+  playTake({ ctx, out: gain }, 'drain', ctx.currentTime + LEAD);
+  voice.nextDrain = ctx.currentTime + 12;
+}
+
 function soundLoco(bus: LocoBus, loco: AudibleLoco, pace: number) {
   const voice = voices.get(loco.id) ?? startVoice(bus, loco);
   if (!voice) return;
-  const level = loco.speed > 0 ? SIMMER_RUNNING : SIMMER_STANDING;
+  const starting = Math.max(0, 1 - loco.speed / 7);
+  const level = SIMMER_STANDING + STARTING_STEAM * starting * loco.effort;
   voice.output.place(loco.placement);
   voice.simmer.gain.setTargetAtTime(level, bus.ctx.currentTime, SMOOTH);
+  drainCylinders(bus.ctx, voice, loco);
   runPump(bus.ctx, voice.pump, loco.speed === 0);
   scheduleBeats(bus.ctx, voice, loco, pace);
 }

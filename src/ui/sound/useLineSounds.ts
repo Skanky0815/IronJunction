@@ -7,7 +7,8 @@ import {
 } from './crossing-closing';
 import { ringCrossings } from './crossing-voices';
 import { guardCalls, type Boarded } from './guard-calls';
-import { playGuardWhistle } from './guard-voice';
+import { bufferSounds, couplingSounds } from './coupling-sounds';
+import { playGuardWhistle, playLineSound } from './guard-voice';
 import { placeSound, type Ears } from './sound-ears';
 
 const CROSSING_MS = 250;
@@ -20,12 +21,30 @@ function watchCrossings(last: Watch, state: GameState): Watch {
   return { at, ...closingBarriers(last.barriers, state) };
 }
 
+function playBuffers(prev: GameState, state: GameState, ears: Ears) {
+  const nearby = bufferSounds(prev, state)
+    .map(({ at, delay }) => ({ placement: placeSound(ears, at), delay }))
+    .filter(({ placement }) => placement.gain > 0)
+    .sort((a, b) => b.placement.gain - a.placement.gain)
+    .slice(0, 6);
+  for (const { placement, delay } of nearby.sort((a, b) => a.delay - b.delay))
+    playLineSound('buffer', placement, delay);
+}
+
 export function useLineSounds() {
+  const previous = useRef<GameState | null>(null);
   const boarded = useRef<Boarded | undefined>(undefined);
   const watch = useRef<Watch>({ at: -Infinity, barriers: [], closing: [] });
   useEffect(() => () => ringCrossings([], null), []);
   return (state: GameState, ears: Ears | null) => {
+    const prev = previous.current;
+    previous.current = ears ? state : null;
     if (!ears) return ringCrossings([], null);
+    if (prev) {
+      playBuffers(prev, state, ears);
+      for (const { name, at } of couplingSounds(prev, state))
+        playLineSound(name, placeSound(ears, at));
+    }
     const guard = guardCalls(boarded.current, state);
     boarded.current = guard.boarded;
     watch.current = watchCrossings(watch.current, state);

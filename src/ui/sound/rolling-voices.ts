@@ -4,12 +4,12 @@ import {
   type LocoBus,
   type LocoOutput,
 } from './loco-output';
+import { JOINT_TAKES } from './recorded-running';
 import { railKnocks } from './rolling-joints';
 import type { RollingTrain } from './rolling-hearing';
 import { runningContext } from './sound-context';
 import { soundVolume } from './sound-level';
 import { takeBuffer } from './sound-takes';
-import type { TakeName } from './synth/takes';
 
 type Loop = { source: AudioBufferSourceNode; gain: GainNode };
 type Voice = {
@@ -26,14 +26,14 @@ const MAX_TRAINS = 4;
 const SMOOTH = 0.15;
 const LEAD = 0.02;
 const FULL_SPEED = 14;
-const JOINT_TAKES = 6;
 const LONG_TRAIN = 12;
 const RUMBLE_LEVEL = 0.16;
 const JOINT_LEVEL = 0.8;
 const GRIND_LEVEL = 0.12;
-const SQUEAL_LEVEL = 0.34;
+const SQUEAL_LEVEL = 0.18;
 const CURVE_LEVEL = 0.22;
-const SQUEAL_BELOW = 8;
+const SQUEAL_BELOW = 5.5;
+const CURVE_FULL_SPEED = 8;
 const SQUEAL_PEAK = 2.5;
 
 const voices = new Map<string, Voice>();
@@ -44,9 +44,7 @@ function temperOf(id: string) {
   return hash / 997;
 }
 
-function loop(ctx: AudioContext, name: TakeName, out: AudioNode): Loop | null {
-  const buffer = takeBuffer(ctx, name);
-  if (!buffer) return null;
+function loop(ctx: AudioContext, buffer: AudioBuffer, out: AudioNode): Loop {
   const source = ctx.createBufferSource();
   const gain = ctx.createGain();
   gain.gain.value = 0;
@@ -58,13 +56,19 @@ function loop(ctx: AudioContext, name: TakeName, out: AudioNode): Loop | null {
 }
 
 function startVoice(bus: LocoBus, id: string): Voice | null {
-  const output = locoOutput(bus);
-  const [rumble, grind, squeal, curve] = (
-    ['rumble', 'brakeGrind', 'brakeSqueal', 'curveSqueal'] as const
-  ).map((name) => loop(bus.ctx, name, output.steam));
+  const rumble = takeBuffer(bus.ctx, 'rumble');
+  const grind = takeBuffer(bus.ctx, 'brakeGrind');
+  const squeal = takeBuffer(bus.ctx, 'brakeSqueal');
+  const curve = takeBuffer(bus.ctx, 'curveSqueal');
   if (!rumble || !grind || !squeal || !curve) return null;
+  const output = locoOutput(bus);
   const heard = new Map<string, number>();
-  const loops = { rumble, grind, squeal, curve };
+  const loops = {
+    rumble: loop(bus.ctx, rumble, output.steam),
+    grind: loop(bus.ctx, grind, output.steam),
+    squeal: loop(bus.ctx, squeal, output.steam),
+    curve: loop(bus.ctx, curve, output.steam),
+  };
   const voice = { output, ...loops, temper: temperOf(id), heard };
   voices.set(id, voice);
   return voice;
@@ -83,8 +87,9 @@ function stopVoice(id: string, voice: Voice, now: number) {
 }
 
 export function squealAt(speed: number) {
-  if (speed >= SQUEAL_BELOW) return 0;
-  if (speed < SQUEAL_PEAK) return 0.4 + 0.6 * (speed / SQUEAL_PEAK);
+  if (speed <= 0 || speed >= SQUEAL_BELOW) return 0;
+  if (speed < SQUEAL_PEAK)
+    return Math.min(1, speed / 0.22) * (0.65 + 0.35 * (speed / SQUEAL_PEAK));
   return ((SQUEAL_BELOW - speed) / (SQUEAL_BELOW - SQUEAL_PEAK)) ** 1.5;
 }
 
@@ -99,8 +104,8 @@ function shapeLoops(ctx: AudioContext, v: Voice, train: RollingTrain) {
   const squeal = squealAt(train.speed) * (0.65 + 0.35 * v.temper);
   set(v.rumble, RUMBLE_LEVEL * size * pace ** 0.8, 0.75 + 0.45 * pace);
   set(v.grind, GRIND_LEVEL * size * braking, 0.7 + 0.5 * pace);
-  const bend = Math.min(1, train.speed / SQUEAL_BELOW);
-  const pitch = (0.92 + 0.16 * v.temper) * (0.94 + 0.08 * bend);
+  const bend = Math.min(1, train.speed / CURVE_FULL_SPEED);
+  const pitch = (0.92 + 0.16 * v.temper) * (0.985 + 0.025 * bend);
   set(v.squeal, SQUEAL_LEVEL * squeal * braking, pitch);
   set(v.curve, CURVE_LEVEL * train.curve, 0.9 + 0.2 * v.temper);
 }

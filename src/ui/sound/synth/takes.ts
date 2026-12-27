@@ -55,12 +55,14 @@ const MAKERS = {
   tank: () => exhaustTakes('tank'),
 };
 
-export type TakeName = keyof typeof MAKERS;
+type GeneratedName = keyof typeof MAKERS;
+export type TakeName =
+  GeneratedName | 'couple' | 'uncouple' | 'buffer' | 'drain';
 export type Take = Float32Array<ArrayBuffer>;
 export type TakeMessage = { name: TakeName; takes: Take[] };
-export const TAKE_NAMES = Object.keys(MAKERS) as TakeName[];
+export const TAKE_NAMES = Object.keys(MAKERS) as GeneratedName[];
 
-export const renderTakes = (name: TakeName): TakeMessage => ({
+export const renderTakes = (name: GeneratedName): TakeMessage => ({
   name,
   takes: MAKERS[name](),
 });

@@ -10,7 +10,16 @@ const LOUDNESS_CURVE = 1.7;
 
 const valid = (level: number) => level >= 0 && level <= LOUDEST;
 
-export function soundLevel(group: SoundGroup) {
+const levels = new Map<SoundGroup, number>();
+
+if (typeof window !== 'undefined')
+  window.addEventListener('storage', ({ key }) => {
+    if (key === null) levels.clear();
+    else if (key === KEYS.loco) levels.delete('loco');
+    else if (key === KEYS.interlocking) levels.delete('interlocking');
+  });
+
+function readLevel(group: SoundGroup) {
   try {
     const stored = window.localStorage.getItem(KEYS[group]);
     const level = stored === null ? NaN : Number(stored);
@@ -20,7 +29,17 @@ export function soundLevel(group: SoundGroup) {
   }
 }
 
+export function soundLevel(group: SoundGroup) {
+  const cached = levels.get(group);
+  if (cached !== undefined) return cached;
+  const level = readLevel(group);
+  levels.set(group, level);
+  return level;
+}
+
 export function setSoundLevel(group: SoundGroup, level: number) {
+  if (!valid(level)) return;
+  levels.set(group, level);
   try {
     window.localStorage.setItem(KEYS[group], String(level));
   } catch {

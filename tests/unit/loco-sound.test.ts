@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { exhaustKind, locoEffort } from '../../src/ui/sound/loco-hearing';
+import {
+  audibleLocos,
+  exhaustKind,
+  locoEffort,
+} from '../../src/ui/sound/loco-hearing';
 import { locoStarts, motionOf } from '../../src/ui/sound/loco-starts';
+import {
+  exhaustTakeIndex,
+  exhaustTakes,
+} from '../../src/ui/sound/synth/exhaust-take';
+import { SYNTH_RATE } from '../../src/ui/sound/synth/resonance';
+import { vehiclePoses } from '../../src/simulation/track';
 import { createWorld } from '../../src/simulation/world';
 import { cabEars, mapEars, placeSound } from '../../src/ui/sound/sound-ears';
 
@@ -19,6 +29,39 @@ function standingLoco() {
 }
 
 describe('Klänge der Dampflok', () => {
+  it('verkürzt die Dampfschläge beim Anfahren in vier Stufen', () => {
+    const takes = exhaustTakes('express');
+    const gaps = [0.8, 0.4, 0.26, 0.16];
+    for (let beat = 0; beat < 8; beat++) {
+      const lengths = gaps.map(
+        (gap) => takes[exhaustTakeIndex(beat, gap)].length,
+      );
+      for (let i = 1; i < lengths.length; i++)
+        expect(lengths[i]).toBeLessThan(lengths[i - 1]);
+    }
+  });
+
+  it('setzt bei jedem Anfahrschlag kräftig ein und begrenzt Spitzen', () => {
+    const count = Math.round(SYNTH_RATE * 0.02);
+    for (const take of exhaustTakes('express').slice(0, 8)) {
+      const onset = take.subarray(0, count);
+      const power = onset.reduce((sum, sample) => sum + sample ** 2, 0) / count;
+      expect(Math.sqrt(power)).toBeGreaterThan(0.13);
+      expect(take.every((sample) => Math.abs(sample) <= 0.95)).toBe(true);
+    }
+  });
+
+  it('variiert die Schläge über mehrere Radumdrehungen im Vierteltakt', () => {
+    const sequence = Array.from({ length: 32 }, (_, beat) =>
+      exhaustTakeIndex(beat, 0.6),
+    );
+    expect(sequence.slice(8, 16)).not.toEqual(sequence.slice(0, 8));
+    for (const [beat, take] of sequence.entries()) {
+      expect(take % 4).toBe(beat % 4);
+      expect(take).toBeLessThan(8);
+    }
+  });
+
   it('unterscheidet Güterzug-, Schnellzug- und kleine Tenderlok', () => {
     const kind = (model: string, length: number) =>
       exhaustKind({ model, length });
@@ -26,6 +69,26 @@ describe('Klänge der Dampflok', () => {
     expect(kind('Preußische P 8', 18.59)).toBe('express');
     expect(kind('Preußische T 3', 8.59)).toBe('tank');
   });
+
+  it.each([
+    [10, 'tank'],
+    [16, 'goods'],
+  ] as const)(
+    'vertont eine neue Lok ohne Modelleintrag bei %i m Länge als %s',
+    (length, kind) => {
+      const { state, id } = standingLoco();
+      const loco = state.vehicles[id];
+      loco.model = 'Neue Dampflok';
+      loco.length = length;
+      const eye = vehiclePoses(state).find((p) => p.id === id)!;
+      const heard = audibleLocos(state, cabEars(eye, 0)).find(
+        (v) => v.id === id,
+      );
+      expect(heard?.kind).toBe(kind);
+      expect(heard?.beatMeters).toBeCloseTo((2 * Math.PI * 0.7) / 4);
+      expect(heard?.placement.gain).toBeGreaterThan(0);
+    },
+  );
 
   it('pfeift beim Anfahren kurz im Rangieren und lang vor der Zugfahrt', () => {
     const { state, consist, id } = standingLoco();
@@ -73,6 +136,11 @@ describe('Klänge der Dampflok', () => {
     }
     expect(heard[0].gain).toBeGreaterThan(0.8);
     expect(placed(8, 300).gain).toBeLessThan(0.2);
+  });
+
+  it('erhält bei mittlerem Zoom die Höhen der Schienenstöße', () => {
+    expect(placed(4).cutoff).toBeGreaterThan(4500);
+    expect(placed(1).cutoff).toBeLessThan(2500);
   });
 
   it('blendet außerhalb des Bildes weich bis zur Stille aus', () => {

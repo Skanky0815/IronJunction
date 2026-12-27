@@ -14,7 +14,7 @@ type Tone = readonly [frequency: number, gain: number, rate: number];
 const SECONDS = 6;
 const OVERLAP = 0.6;
 const GRIND_GAIN = 1.4;
-const SQUEAL_GAIN = 2;
+const SQUEAL_GAIN = 1.55;
 const CHATTER = 0.7;
 const DARK_ABOVE = 900;
 const GRIND = [
@@ -74,6 +74,14 @@ function squealing(tones: readonly Tone[], seed: number) {
   const random = seededRandom(seed);
   const out = signal(SECONDS * SYNTH_RATE);
   for (const tone of tones) addTone(out, tone, random);
+  const slip = drift(out.length, 2.4, random);
+  let contact = 0;
+  const follow = 1 - Math.exp(-1 / (0.035 * SYNTH_RATE));
+  for (let i = 0; i < out.length; i++) {
+    const grip = Math.min(1, Math.max(0, 0.72 + 0.65 * slip[i]));
+    contact += (grip - contact) * follow;
+    out[i] = Math.tanh(out[i]) * (0.18 + 0.82 * contact);
+  }
   return seamless(out, OVERLAP, SQUEAL_GAIN);
 }
 

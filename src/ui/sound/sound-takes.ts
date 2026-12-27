@@ -1,7 +1,11 @@
 import type { Take, TakeMessage, TakeName } from './synth/takes';
 import { SYNTH_RATE } from './synth/resonance';
 
-export type SoundTarget = { ctx: BaseAudioContext; out: AudioNode };
+export type SoundTarget = {
+  ctx: BaseAudioContext;
+  out: AudioNode;
+  cents?: number;
+};
 
 const takes = new Map<TakeName, Take[]>();
 const buffers = new WeakMap<Take, AudioBuffer>();
@@ -30,7 +34,7 @@ export function takeBuffer(ctx: BaseAudioContext, name: TakeName, index = 0) {
 }
 
 export function playTake(
-  { ctx, out }: SoundTarget,
+  { ctx, out, cents = 0 }: SoundTarget,
   name: TakeName,
   at: number,
   turn = turns.get(name) ?? 0,
@@ -41,6 +45,7 @@ export function playTake(
   turns.set(name, turn + 1);
   const source = ctx.createBufferSource();
   source.buffer = buffer;
+  if (cents) source.detune.value = cents;
   source.connect(out);
   source.start(at);
 }

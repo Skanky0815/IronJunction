@@ -76,8 +76,8 @@ function CabDriving() {
       <p>
         Öffne die Zylinderhähne mit C oder per Klick auf den roten Hebel. Er
         sitzt am Boden links neben der Feuertür. Halte A zum Öffnen des Reglers.
-        Schließe die Hähne nach dem Anrollen wieder, sonst entweicht Dampf und
-        die Lok zieht schwächer.
+        Solange Regler und Hähne offen sind, hörst du Dampf entweichen. Schließe
+        die Hähne nach dem Anrollen, damit die Lok wieder kräftiger zieht.
       </p>
       <p>
         Ohne Ziel folgt die Lok den gestellten Weichen. Für einen festen Halt

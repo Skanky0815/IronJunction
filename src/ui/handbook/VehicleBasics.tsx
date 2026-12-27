@@ -83,13 +83,17 @@ function WhistleHelp() {
     <p>
       Beim Anfahren pfeift die Lok: kurz vor einer Rangierfahrt, lang vor einer
       Zugfahrt. Mit P (kurz) und L (lang) lässt du die ausgewählte Lok selbst
-      pfeifen. Je näher die Kamera, desto lauter und heller klingt sie; weit
-      außerhalb des Bildes ist sie still. Fahrende Wagen hörst du an den
-      Schienenstößen, bremsende am Schleifen der Klötze; auf Weichen und in
-      engen Bögen quietschen die Räder. Pfeift der Schaffner am Bahnsteig,
-      schließen die Türen und der Personenzug fährt gleich ab. An Bahnübergängen
-      läutet eine Glocke, solange sich die Schranke schließt. Die Lautstärke
-      wählst du unter „Optionen → Audio“.
+      pfeifen, auch wenn gerade eine andere Lok pfeift. Je näher die Kamera,
+      desto lauter und heller klingt sie; weit außerhalb des Bildes ist sie
+      still. Im Stand hörst du gelegentlich die Luftpumpe. Beim Anfahren zischt
+      die Zylinderentwässerung und die Puffer der Wagen schlagen nacheinander
+      an. Unter Last hörst du die Dampfschläge. Beim Ausrollen bleiben die
+      Schienenstöße hörbar. Beim Bremsen schleifen die Klötze und können kurz
+      vor dem Halt quietschen. Auch auf Weichen und in engen Bögen quietschen
+      die Räder. Pfeift der Schaffner am Bahnsteig, schließen die Türen und der
+      Personenzug fährt gleich ab. An Bahnübergängen läutet eine Glocke, solange
+      sich die Schranke schließt. Die Lautstärke wählst du unter „Optionen →
+      Audio“.
     </p>
   );
 }
@@ -139,9 +143,9 @@ export function CouplingSection({ state }: { state: GameState }) {
         Kupplungen bleiben anklickbar.
       </p>
       <p>
-        Steigt der Rangierer zum Kuppeln ab, warte auf seine Meldung. Erst dann
-        nimmt der Zug wieder Fahrbefehle an. Die Fahrzeugnummern bleiben beim
-        Kuppeln und Trennen erhalten.
+        In der Nähe hörst du die Kupplung beim Verbinden und Trennen klacken.
+        Steigt der Rangierer ab, warte mit dem nächsten Fahrbefehl auf seine
+        Rückmeldung. Die Fahrzeugnummern bleiben erhalten.
       </p>
     </Section>
   );

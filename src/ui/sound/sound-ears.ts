@@ -20,9 +20,9 @@ export type Placement = {
 const HEIGHT_PER_SHOWN_METER = 0.6;
 const CAB_HEIGHT = 4;
 const HALF_LOUD_METERS = 35;
-const DULL_METERS = 35;
+const DULL_METERS = 60;
 const BRIGHTEST = 18000;
-const DULLEST = 350;
+const DULLEST = 900;
 const WIDEST = 0.7;
 const ECHO_METERS = 150;
 const MOST_ECHO = 4;
@@ -82,7 +82,8 @@ export function placeSound(ears: Ears, p: Point): Placement {
   const side = ears.side(p);
   return {
     gain: presence(ears, p) / (1 + (distance / HALF_LOUD_METERS) ** 1.3),
-    cutoff: Math.max(DULLEST, BRIGHTEST / (1 + distance / DULL_METERS) ** 1.3),
+    cutoff:
+      DULLEST + (BRIGHTEST - DULLEST) / (1 + distance / DULL_METERS) ** 1.3,
     pan: (WIDEST * side) / Math.hypot(1, side),
     echo: Math.min(MOST_ECHO, 1 + distance / ECHO_METERS),
   };

@@ -10,6 +10,7 @@ export type AudibleLoco = {
   placement: Placement;
   speed: number;
   effort: number;
+  drainThrottle?: number;
   travelled: number;
   beatMeters: number;
 };
@@ -39,6 +40,11 @@ function heard(v: Vehicle, c: Consist, placement: Placement): AudibleLoco {
     placement,
     speed: c.speed,
     effort: locoEffort(c),
+    drainThrottle: c.cab
+      ? c.cab.drainsOpen
+        ? c.cab.throttle / 100
+        : 0
+      : undefined,
     travelled: v.mileage * 1000,
     beatMeters: (2 * Math.PI * steamPoints(v).radius) / BEATS_PER_TURN,
   };

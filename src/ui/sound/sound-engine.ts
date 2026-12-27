@@ -33,11 +33,12 @@ const SOUNDS = {
 export type SoundName = keyof typeof SOUNDS;
 
 const lastPlayed = new Map<SoundName, number>();
+const whistles = new WeakMap<AudioNode, Map<SoundName, number>>();
 
-function recently(name: SoundName) {
+function recently(name: SoundName, history = lastPlayed) {
   const now = performance.now();
-  if (now - (lastPlayed.get(name) ?? -Infinity) < SOUNDS[name].gap) return true;
-  lastPlayed.set(name, now);
+  if (now - (history.get(name) ?? -Infinity) < SOUNDS[name].gap) return true;
+  history.set(name, now);
   return false;
 }
 
@@ -53,10 +54,20 @@ export function playSound(name: SoundName) {
 
 export type Whistle = 'shuntingWhistle' | 'trainWhistle';
 
+export function whistleCents(id: string) {
+  let hash = 0;
+  for (const letter of id) hash = (hash * 31 + letter.charCodeAt(0)) % 151;
+  return ((hash * 59) % 151) - 75;
+}
+
 export function playWhistle(name: Whistle, locoId: string, afterGuard = false) {
   const ctx = runningContext();
   const out = whistleOutput(locoId);
-  if (!ctx || !out || recently(name)) return;
+  if (!ctx || !out) return;
+  const history = whistles.get(out) ?? new Map<SoundName, number>();
+  if (recently(name, history)) return;
+  whistles.set(out, history);
   const wait = afterGuard ? guardBlows(ctx) : 0;
-  SOUNDS[name].play({ ctx, out }, ctx.currentTime + LEAD + wait);
+  const cents = whistleCents(locoId);
+  SOUNDS[name].play({ ctx, out, cents }, ctx.currentTime + LEAD + wait);
 }

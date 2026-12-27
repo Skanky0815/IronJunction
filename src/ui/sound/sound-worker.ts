@@ -1,9 +1,47 @@
-import { renderTakes, TAKE_NAMES } from './synth/takes';
+import { loadRunning, loadDrain } from './recorded-running';
+import { loadExhaust, recordedExhaust } from './recorded-exhaust';
+import { renderTakes, TAKE_NAMES, type TakeMessage } from './synth/takes';
 
-for (const name of TAKE_NAMES) {
-  const message = renderTakes(name);
+function send(message: TakeMessage) {
   self.postMessage(message, {
     transfer: message.takes.map((take) => take.buffer),
   });
 }
-self.close();
+
+async function prepareRunning() {
+  const takes = await loadRunning();
+  if (takes) {
+    send({ name: 'buffer', takes: takes.buffer });
+    send({ name: 'couple', takes: takes.couple });
+    send({ name: 'uncouple', takes: takes.uncouple });
+  }
+  return takes;
+}
+
+async function prepare() {
+  const recording = loadExhaust();
+  const running = prepareRunning();
+  const drain = loadDrain().then((takes) => {
+    if (takes) send({ name: 'drain', takes });
+  });
+  for (const name of TAKE_NAMES) {
+    if (name === 'goods' || name === 'express' || name === 'tank') {
+      const data = await recording;
+      if (data) send(recordedExhaust(name, data));
+    } else if (
+      name === 'pump' ||
+      name === 'rumble' ||
+      name === 'simmer' ||
+      name === 'railJoint' ||
+      name === 'brakeGrind' ||
+      name === 'brakeSqueal'
+    ) {
+      const takes = (await running)?.[name];
+      send(takes ? { name, takes } : renderTakes(name));
+    } else send(renderTakes(name));
+  }
+  await drain;
+  self.close();
+}
+
+void prepare();

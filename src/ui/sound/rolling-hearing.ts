@@ -1,5 +1,5 @@
 import { RESISTANCE } from '../../simulation/motion-constants';
-import type { vehiclePoses } from '../../simulation/track';
+import { COUPLER_GAP, type vehiclePoses } from '../../simulation/track';
 import type { Consist, GameState, Vehicle } from '../../shared/types';
 import { curveSqueal } from './curve-squeal';
 import { placeSound, type Ears, type Placement } from './sound-ears';
@@ -54,6 +54,27 @@ export const brakeForce = (c: Pick<Consist, 'speed' | 'acceleration'>) =>
     ? Math.min(1, -c.acceleration / FULL_BRAKE)
     : 0;
 
+function rollingVehicles(state: GameState, c: Consist, near: Heard[]) {
+  const first = state.vehicles[c.vehicleIds[0]];
+  let front = first.mileage * 1000 + first.length / 2;
+  const vehicles: RollingVehicle[] = [];
+  for (const id of c.vehicleIds) {
+    const vehicle = state.vehicles[id];
+    const heard = near.find((entry) => entry.id === id);
+    if (heard) {
+      vehicles.push({
+        id,
+        meters: front - vehicle.length / 2,
+        axles: axlesOf(vehicle),
+        share: heard.placement.gain / near[0].placement.gain,
+      });
+      if (vehicles.length === near.length) break;
+    }
+    front -= vehicle.length + COUPLER_GAP;
+  }
+  return vehicles;
+}
+
 function hearTrain(state: GameState, c: Consist, heard: Heard[]): RollingTrain {
   const near = heard
     .toSorted((a, b) => b.placement.gain - a.placement.gain)
@@ -68,12 +89,7 @@ function hearTrain(state: GameState, c: Consist, heard: Heard[]): RollingTrain {
     ),
     length: c.vehicleIds.length,
     placement,
-    vehicles: near.map(({ id, placement: { gain } }) => ({
-      id,
-      meters: state.vehicles[id].mileage * 1000,
-      axles: axlesOf(state.vehicles[id]),
-      share: gain / placement.gain,
-    })),
+    vehicles: rollingVehicles(state, c, near),
   };
 }
 

@@ -27,7 +27,7 @@ export function railKnocks(
       if (joint % stride === 0)
         found.push({
           delay: (joint * RAIL_METERS - axle - meters) / metersPerSecond,
-          index: joint + index,
+          index: Math.abs(joint + index),
         });
     return found;
   });

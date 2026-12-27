@@ -10,7 +10,7 @@ import { curveSqueal, radiusAt } from '../../src/ui/sound/curve-squeal';
 import { squealAt } from '../../src/ui/sound/rolling-voices';
 import { startStation } from '../../src/simulation/district';
 import { stationKeys } from '../../src/shared/district';
-import { vehiclePoses } from '../../src/simulation/track';
+import { COUPLER_GAP, vehiclePoses } from '../../src/simulation/track';
 
 const everywhere = {
   at: { x: 0, y: 0 },
@@ -47,6 +47,33 @@ describe('Rollen und Bremsen', () => {
       if (i > 1) expect(t - times[i - 2]).toBeCloseTo(1.5);
   });
 
+  it('versetzt die Schläge um den Abstand der Wagenmitten', () => {
+    const state = startStation('falkenried');
+    const train = state.consists.find(
+      (c) => !c.offstage && c.vehicleIds.length >= 2,
+    )!;
+    const [a, b] = train.vehicleIds.map((id) => state.vehicles[id]);
+    train.speed = 10;
+    a.mileage = 0;
+    b.mileage = 12;
+    const poses = vehiclePoses(state).filter(
+      (p) => p.id === a.id || p.id === b.id,
+    );
+    const ears = { ...everywhere, at: poses[1] };
+    const [front, back] = audibleTrains(state, ears, poses)[0].vehicles;
+    expect(front.meters).toBeCloseTo(0);
+    expect(back.meters).toBeCloseTo(-((a.length + b.length) / 2 + COUPLER_GAP));
+    expect(back.share).toBe(1);
+  });
+
+  it('spielt auch hinter dem ersten Schienenstoß gültige Klangvarianten', () => {
+    const vehicle = { id: 'w', meters: -16, axles: [0], share: 1 };
+    const { knocks } = railKnocks(vehicle, 10, undefined);
+    expect(knocks).toHaveLength(1);
+    expect(knocks[0].delay).toBeCloseTo(0.1);
+    expect(knocks[0].index).toBeGreaterThanOrEqual(0);
+  });
+
   it('begrenzt die Schläge im Zeitraffer', () => {
     expect(ride(110, 10, [0]).length).toBeLessThanOrEqual(52);
   });
@@ -71,6 +98,8 @@ describe('Rollen und Bremsen', () => {
   });
 
   it('quietscht nur bei langsamer Fahrt', () => {
+    expect(squealAt(0)).toBe(0);
+    expect(squealAt(5.5)).toBe(0);
     expect(squealAt(8)).toBe(0);
     expect(squealAt(2.5)).toBeCloseTo(1);
     expect(squealAt(0.1)).toBeLessThan(squealAt(2.5));
