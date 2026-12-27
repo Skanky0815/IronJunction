@@ -36,3 +36,7 @@ Bei fehlender oder unvollständiger Datei bleiben Puffer und Kupplungen stumm. F
 ## Sägewerk und Schotterwerk
 
 `industry.pcm` enthält Mono-PCM16 Little Endian mit 24 kHz. Die Reihenfolge und Dauer stehen in `recorded-industry.ts`. Die sechs Ausgangsgeräusche (Gattersäge, Brecher, Holz- und Stahltür, Bretter und Schotter) wurden mit OpenAI Sound erzeugt, geschnitten und im Pegel angeglichen. Maschinen und Verladung sind überblendet, dem Brecher ist verlangsamter Schotter beigemischt. Aus den Türgeräuschen stammen auch die Schließgeräusche und das Ticken der Uhr.
+
+## Ladeplätze und Hafen
+
+`yards.pcm` enthält acht weitere Geräusche aus OpenAI Sound, ebenfalls in Mono-PCM16 Little Endian mit 24 kHz. Handkarren, Kisten, Säcke, Kohleschaufel, Wasser am Kai, Winde und Pferdegespann sind zugeschnitten, im Pegel angepasst und für die Wiederholung überblendet. Die Ladenglocke ist ein einzelner Ausschnitt. Die Zuordnung zu den örtlichen Betrieben und Waren steht in `industry-profiles.ts`.

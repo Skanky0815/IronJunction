@@ -13,20 +13,38 @@ const clips = [
   ['clock', 2],
 ] as const;
 
-export type IndustryTake = (typeof clips)[number][0];
+const yards = [
+  ['cart', 9],
+  ['crates', 9],
+  ['sacks', 8],
+  ['coalwork', 9],
+  ['waterfront', 10],
+  ['winch', 11],
+  ['horse', 9],
+  ['bellshop', 1.8],
+] as const;
 
-export function industryTakes(data: DataView) {
-  const lengths = clips.map(([, seconds]) =>
+export type IndustryTake = (typeof clips | typeof yards)[number][0];
+
+function decode(data: DataView, entries: typeof clips | typeof yards) {
+  const lengths = entries.map(([, seconds]) =>
     Math.round((seconds * SYNTH_RATE) / 2),
   );
   if (data.byteLength !== 2 * lengths.reduce((a, b) => a + b)) return null;
   let offset = 0;
-  return clips.map(([name], i) => {
+  return entries.map(([name], i) => {
     const take = read(data, offset, lengths[i]);
     offset += lengths[i];
     return { name, takes: [take] };
   });
 }
 
+export const industryTakes = (data: DataView) => decode(data, clips);
+
 export const loadIndustry = () =>
   load(new URL('./recordings/industry.pcm', import.meta.url), industryTakes);
+
+export const loadYards = () =>
+  load(new URL('./recordings/yards.pcm', import.meta.url), (data) =>
+    decode(data, yards),
+  );

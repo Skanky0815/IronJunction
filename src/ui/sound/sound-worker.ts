@@ -1,4 +1,4 @@
-import { loadIndustry } from './recorded-industry';
+import { loadIndustry, loadYards } from './recorded-industry';
 import { loadRunning, loadDrain, loadDepot } from './recorded-running';
 import { loadExhaust, recordedExhaust } from './recorded-exhaust';
 import { renderTakes, TAKE_NAMES, type TakeMessage } from './synth/takes';
@@ -27,8 +27,12 @@ async function prepareDepot() {
 }
 
 async function prepareIndustry() {
-  const messages = await loadIndustry();
-  messages?.forEach(send);
+  await Promise.all(
+    [loadIndustry(), loadYards()].map(async (request) => {
+      const messages = await request;
+      messages?.forEach(send);
+    }),
+  );
 }
 
 async function prepare() {

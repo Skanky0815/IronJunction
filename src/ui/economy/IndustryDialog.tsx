@@ -7,7 +7,7 @@ import { UiGuide } from '../tutorial/UiGuide';
 import { industryGuide } from '../tutorial/interface-guides';
 import { tutorialActive } from '../../test-levels/requested';
 import { officeDoor } from '../sound/industry-voices';
-import { works } from '../sound/industry-hearing';
+import { works } from '../sound/industry-profiles';
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { GameState, IndustryId, TransportOrder } from '../../shared/types';
 import { Dialog } from '../common/Dialog';

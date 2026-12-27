@@ -34,7 +34,8 @@ export function focusTestLevel(ctx: WorldContext, camera: Camera) {
     (p) => !p.offstage,
   );
   if (
-    level.split(':')[0] === 'ladepruefung' &&
+    (level.split(':')[0] === 'ladepruefung' ||
+      level === 'hoerprobe-schotterwerk') &&
     focusQuarryReview(ctx, camera, poses)
   )
     return true;
