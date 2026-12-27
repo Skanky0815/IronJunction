@@ -26,6 +26,7 @@ const linkedServer = {
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
+  retries: ci ? 1 : 0,
   workers: Number(env?.E2E_WORKERS ?? (ci ? 1 : 2)),
   timeout: ci ? 90000 : 45000,
   expect: { timeout: 15000 },

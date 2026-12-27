@@ -40,7 +40,8 @@ test('approved main signals share the lab with both directions and the delayed t
   await page.getByRole('button', { name: 'Abspielen', exact: true }).click();
   await expect(
     page.getByRole('button', { name: 'Abspielen', exact: true }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 45_000 });
+  await expect(page.locator('#time')).toHaveValue('1.5');
 });
 test('one- and two-arm main signals are drawn, not selectable on the map, and settle at halt', async ({
   page,

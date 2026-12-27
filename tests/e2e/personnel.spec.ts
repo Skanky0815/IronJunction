@@ -28,37 +28,31 @@ test('map personnel follow movement conditions and survive camera rotation', asy
     .getByRole('button', { name: 'Ansicht nach rechts drehen', exact: true })
     .click();
   await expect(map).toHaveAttribute('data-shunters', onPlatform);
-  for (const level of ['e2e-personal-gezogen', 'e2e-personal-halt']) {
-    await openTestLevel(page, level);
-    await expect(map).toHaveAttribute('data-shunters', onPlatform);
-  }
-  await openTestLevel(page, 'e2e-personal-zug');
-  await expect(map).toHaveAttribute('data-shunters', '');
-  await openTestLevel(page, 'e2e-rangierer-steigt');
-  await expect(map).toHaveAttribute('data-shunters', /^c1:wagen-04:-?1:climb$/);
-  await openTestLevel(page, 'e2e-rangierer-geht');
-  await expect(map).toHaveAttribute('data-shunters', /^c1:wagen-04:-?1:walk$/);
-  await openTestLevel(page, 'e2e-rangierer-bueckt');
-  await expect(map).toHaveAttribute('data-shunters', /^c1:wagen-04:-?1:duck$/);
-  await openTestLevel(page, 'e2e-rangierer-aufstehen');
-  await expect(map).toHaveAttribute(
-    'data-shunters',
-    /^c\d+:wagen-04:-?1:stand$/,
-  );
-  await openTestLevel(page, 'e2e-rangierer-lok');
-  await expect(map).toHaveAttribute('data-shunters', /^c\d+:lok-01:-?1:climb$/);
-  await openTestLevel(page, 'e2e-rangierer-loks');
-  await expect(map).toHaveAttribute(
-    'data-shunters',
-    /^(c\d:rangierlok-\d:-?1,?){6}$/,
-  );
-  await openTestLevel(page, 'e2e-rangierer-kuppelt');
-  await expect(map).toHaveAttribute(
-    'data-shunters',
-    /^c1:wagen-04:-?1:couple$/,
-  );
   expect(errors).toEqual([]);
 });
+
+for (const [level, expected] of [
+  ['e2e-personal-gezogen', /^c1:wagen-04:-?1$/],
+  ['e2e-personal-halt', /^c1:wagen-04:-?1$/],
+  ['e2e-personal-zug', ''],
+  ['e2e-rangierer-steigt', /^c1:wagen-04:-?1:climb$/],
+  ['e2e-rangierer-geht', /^c1:wagen-04:-?1:walk$/],
+  ['e2e-rangierer-bueckt', /^c1:wagen-04:-?1:duck$/],
+  ['e2e-rangierer-aufstehen', /^c\d+:wagen-04:-?1:stand$/],
+  ['e2e-rangierer-lok', /^c\d+:lok-01:-?1:climb$/],
+  ['e2e-rangierer-loks', /^(c\d:rangierlok-\d:-?1,?){6}$/],
+  ['e2e-rangierer-kuppelt', /^c1:wagen-04:-?1:couple$/],
+] as const)
+  test(`${level} shows the expected shunter state`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await openTestLevel(page, level);
+    await expect(page.getByTestId('world-map')).toHaveAttribute(
+      'data-shunters',
+      expected,
+    );
+    expect(errors).toEqual([]);
+  });
 
 test('passenger and baggage vehicles receive the leading shunter in a curve', async ({
   page,
