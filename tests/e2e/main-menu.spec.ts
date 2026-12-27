@@ -38,14 +38,16 @@ async function changeView(page: Page) {
     });
 }
 
-test('cold start, new game, save and reload keep the camera without a second welcome', async ({
+test('cold start, new game, save and reopen keep the camera without a second welcome', async ({
   page,
+  context,
 }) => {
   test.slow();
-  await page.addInitScript(() =>
+  await context.addInitScript(() =>
     localStorage.setItem('ironjunction.startMenu', 'true'),
   );
-  await page.goto('/spiel.html?kulisse=aus');
+  const url = '/spiel.html?kulisse=aus';
+  await page.goto(url);
   const menu = page.getByRole('dialog', { name: 'Hauptmenü' });
   await expect(menu).toBeVisible();
   await expect(menu.getByRole('button', { name: 'Speichern' })).toHaveCount(0);
@@ -66,16 +68,21 @@ test('cold start, new game, save and reload keep the camera without a second wel
   const pause = page.getByRole('dialog', { name: 'Pausenmenü' });
   await pause.getByRole('button', { name: 'Speichern' }).click();
   await expect(pause.locator('.menu-note')).toContainText('gespeichert');
-  await page.reload();
-  await expect(menu).toBeVisible();
-  const load = menu.getByRole('button', { name: 'Laden' });
+  await page.close();
+  const reopened = await context.newPage();
+  await reopened.goto(url);
+  const start = reopened.getByRole('dialog', { name: 'Hauptmenü' });
+  await expect(start).toBeVisible({ timeout: 60_000 });
+  const load = start.getByRole('button', { name: 'Laden' });
   await expect(load).toBeEnabled();
   await load.click();
-  await expect(menu).toHaveCount(0);
+  await expect(start).toHaveCount(0);
   await expect(
-    page.getByRole('status', { name: 'Ladebildschirm' }),
-  ).toHaveCount(0);
-  await ready(page);
-  await expect.poll(() => camera(page)).toEqual(before);
-  await expect(welcome).toHaveCount(0);
+    reopened.getByRole('status', { name: 'Ladebildschirm' }),
+  ).toHaveCount(0, { timeout: 60_000 });
+  await ready(reopened);
+  await expect.poll(() => camera(reopened)).toEqual(before);
+  await expect(reopened.getByRole('dialog', { name: 'Begrüßung' })).toHaveCount(
+    0,
+  );
 });

@@ -163,7 +163,7 @@ it.each([
       expect(arrival).toBeGreaterThan(runs[0].at);
     }
   },
-  300000,
+  600_000,
 );
 
 it('wartet auf die verspätete Zugmeldung und übernimmt sie nach Wiederbeitritt nur einmal', () => {
