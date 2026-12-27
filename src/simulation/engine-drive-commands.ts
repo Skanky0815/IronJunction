@@ -1,5 +1,5 @@
 import { shuntingTrack } from '../shared/level-interlocking';
-import { industryStop } from './industry-stop';
+import { switchApproach } from './industry-stop';
 import { transferHold } from './transfer-dispatch';
 import { signalName } from '../shared/signal-labels';
 import { UNREACHABLE } from './switch-radio';
@@ -53,20 +53,20 @@ function guardOperator(s: GameState, c: Consist, automatic: boolean) {
   if (!automatic && automaticConsist(s, c) && !routeOperator(s, c))
     throw Error('Dieser Zug wird vom Streckendienst geführt.');
 }
-function checkJourneyPath(s: GameState, c: Consist, goal: Goal): Goal {
+function checkJourneyPath(
+  s: GameState,
+  c: Consist,
+  goal: Goal,
+  points: true | 'all' = true,
+): Goal {
   const front = locate(s.network, c.path, c.head);
-  const path = routeTo(s.network, front, goal.edgeId, goal.distance, true);
+  const path = routeTo(s.network, front, goal.edgeId, goal.distance, points);
   if (!path) throw Error(UNREACHABLE);
   if (c.movementMode === 'train' && usesShuntingOnlyTrack(s.network, path.legs))
     throw Error('Anschlüsse und Lokstation nur als Rangierfahrt befahren.');
   const legs = [...c.path.slice(0, front.index), ...path.legs];
   const end = c.head + path.distance;
   const limit = limitAhead(s, legs, c.head, end, c.movementMode, c.id);
-  const approach = industryStop(s, legs, c.head, limit?.at ?? end);
-  if (approach) {
-    emit(s, 'Halt vor der Handweiche. Weiterfahrt mit neuem Rangierauftrag.');
-    return approach;
-  }
   if (!limit) return { edgeId: goal.edgeId, distance: goal.distance };
   if (limit.at <= c.head + 0.05) throw Error(limitMessage(limit.marker));
   const stop = locate(s.network, legs, limit.at);
@@ -88,11 +88,21 @@ function turnAround(s: GameState, c: Consist) {
   reverseConsist(s, c);
   emit(s, 'Ziel liegt hinter der Lok: Fahrtrichtung gewechselt.');
 }
+function approachSwitch(s: GameState, c: Consist, goal: JourneyTarget) {
+  if (goal.arrival) throw Error(UNREACHABLE);
+  for (const candidate of [c, reversedCopy(s, c)]) {
+    if (!switchApproach(s, candidate, goal)) continue;
+    const checked = checkJourneyPath(s, candidate, goal, 'all');
+    if (candidate !== c) turnAround(s, c);
+    return checked;
+  }
+  throw Error(UNREACHABLE);
+}
 function journeyGoal(s: GameState, c: Consist, goal: JourneyTarget): Journey {
   if (c.movementMode === 'train' && shuntingTrack(s.network, goal.edgeId))
     throw Error('Anschlüsse und Lokstation nur als Rangierfahrt befahren.');
   const plan = journeyPlan(s, c, goal);
-  if (!plan) throw Error(UNREACHABLE);
+  if (!plan) return approachSwitch(s, c, goal);
   const waypoint = plan.turns[0];
   const checked = checkJourneyPath(
     s,

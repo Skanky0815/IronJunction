@@ -13,3 +13,7 @@ Am Ziel und Kuppelhalt enden Auftrag und Fahrzeugfahrstraße. Manuelles Anhalten
 Die G8.1- und T11-Fahrer benutzen denselben laufenden Auftrag für ihre Fahrtabschnitte. Umläufe, Wendezeit und Fahrgastwechsel bleiben eigene Zustände. Die alten expliziten Fahrbefehle bleiben für historische Stände und Kernprüfungen erhalten, werden für neue Kartenaufträge aber nicht benötigt.
 
 Format v9 speichert laufende Aufträge. Vorgemerkte Ziele und vorbereitete/aktive v8-Fahrzeugfahrten werden ohne Positionssprung übernommen. Ältere historische Profile werden mit der bisherigen Migration weiter unterstützt.
+
+## Rangierziele hinter Handweichen
+
+Die Grenze der Stellwerksfahrstraße vor einer Handweiche beschränkt nur die Vorbereitung im Stellwerk. Der Fahrauftrag behält das gewählte Rangierziel. Bei passender Lage sichert die Fahrzeugreservierung auch die Handweiche und den anschließenden Abschnitt. So entfällt ein zweiter Auftrag für einen bereits freien Weg. Im Handbetrieb begrenzt die erste falsch liegende Weiche die Rangierfahrt. Der Zwischenhalt ergibt sich aus dem Freimeldebereich der Weiche und dem Halteabstand. Damit gilt dieselbe Regel auch auf Gleisen ohne festgelegte Fahrstraßengrenze. Die Weiterfahrt benötigt dieselben Signal-, Weichen- und Belegungsprüfungen wie die erste Buchung.

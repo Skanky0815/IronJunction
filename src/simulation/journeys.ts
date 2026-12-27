@@ -1,3 +1,4 @@
+import { switchApproach } from './industry-stop';
 import { shuntingHalt } from './shunting-signal';
 import { transferHold } from './transfer-dispatch';
 import {
@@ -163,6 +164,24 @@ function extendRunningOrder(
   else delete c.signalWait;
   delete c.plan;
 }
+function continueThroughPoints(s: GameState, c: Consist) {
+  const journey = c.journey;
+  if (!journey || s.interlockingMode !== 'manual' || c.movementMode !== 'shunt')
+    return;
+  const end = c.path.at(-1)!;
+  if (end.edgeId === journey.edgeId) return;
+  const front = locate(s.network, c.path, c.head);
+  const goal = journeyGoal(s, c, journey);
+  const route = routeTo(s.network, front, goal.edgeId, goal.distance);
+  if (!route || c.head + route.distance <= c.target! + 1e-6) return;
+  const blocked = signalAhead(s, c, goal, true);
+  const rollback = captureRollback(s);
+  try {
+    extendRunningOrder(s, c, front, goal, blocked);
+  } catch {
+    restoreRollback(s, rollback);
+  }
+}
 function continueThroughSignal(s: GameState, c: Consist) {
   const waiting = c.signalWait;
   if (c.stopReason !== 'signal' || !waiting || c.target === null) return;
@@ -297,9 +316,10 @@ export function atSetRouteEnd(s: GameState, c: Consist) {
     edgeId === front.edgeId && Math.abs(distance - front.distance) < 0.05;
   return (
     !near(goal.edgeId, goal.distance) &&
-    s.preparedRoutes.some(
-      (p) => p.usedBy === c.id && near(p.edgeId, p.distance),
-    )
+    (c.movementMode === 'shunt' ||
+      s.preparedRoutes.some(
+        (p) => p.usedBy === c.id && near(p.edgeId, p.distance),
+      ))
   );
 }
 function preparedRouteAhead(s: GameState, front: Front, p: PreparedRoute) {
@@ -334,7 +354,9 @@ function setRouteToward(s: GameState, c: Consist, goal: Goal) {
         true,
       ),
   );
-  return set ? { edgeId: set.edgeId, distance: set.distance } : null;
+  return set
+    ? { edgeId: set.edgeId, distance: set.distance }
+    : switchApproach(s, c, goal);
 }
 function journeyGoal(s: GameState, c: Consist, journey: Goal) {
   if (s.interlockingMode !== 'manual') return journey;
@@ -360,7 +382,10 @@ export function driveJourney(s: GameState, c: Consist) {
   const current = s.reservations.find((r) => r.consistId === c.id);
   if (c.speed === 0 && transferHold(s, c.id)) return;
   if (current?.phase === 'set') return startSetJourney(s, current);
-  if (c.target !== null && c.speed > 0) return continueThroughSignal(s, c);
+  if (c.target !== null && c.speed > 0)
+    return c.stopReason === 'destination' && current?.phase === 'active'
+      ? continueThroughPoints(s, c)
+      : continueThroughSignal(s, c);
   if (c.target !== null || c.speed > 0) return;
   if (current) cancelReservation(s, c);
   const assignment = platformAssignment(s, c);

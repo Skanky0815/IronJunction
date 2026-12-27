@@ -1,6 +1,8 @@
 import { handLimit } from '../shared/level-interlocking';
-import type { GameState, Leg } from '../shared/types';
+import type { Consist, GameState, Leg } from '../shared/types';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
+import type { Goal } from './engine-guards';
+import { locate, routeTo } from './track';
 import { stopBoard } from './stop-markers';
 
 export function routeEndDistance(network: GameState['network'], leg: Leg) {
@@ -40,5 +42,37 @@ export function industryStop(
         return { edgeId: leg.edgeId, distance };
     }
     start += s.network.edges[leg.edgeId].geometry.length;
+  }
+}
+
+function blockedClearance(s: GameState, leg: Leg, next: Leg) {
+  const edge = s.network.edges[leg.edgeId];
+  const node = leg.direction === 1 ? edge.to : edge.from;
+  const sw = s.network.switches.find((point) => point.nodeId === node);
+  if (!sw) return;
+  const branch = leg.edgeId === sw.stem ? next.edgeId : leg.edgeId;
+  if (sw.active === branch) return;
+  return s.network.turnouts.find((t) => t.switchId === sw.id)!.clearance[
+    leg.edgeId
+  ];
+}
+
+export function switchApproach(s: GameState, c: Consist, goal: Goal) {
+  if (s.interlockingMode !== 'manual' || c.movementMode !== 'shunt') return;
+  const front = locate(s.network, c.path, c.head);
+  const route =
+    routeTo(s.network, front, goal.edgeId, goal.distance, true) ??
+    routeTo(s.network, front, goal.edgeId, goal.distance, 'all');
+  if (!route) return;
+  let end = 0;
+  for (let i = 0; i < route.legs.length - 1; i++) {
+    const leg = route.legs[i];
+    end += s.network.edges[leg.edgeId].geometry.length;
+    const clearance = blockedClearance(s, leg, route.legs[i + 1]);
+    if (clearance === undefined) continue;
+    const stop = end - clearance - SIGNAL_STOP_DISTANCE;
+    if (stop <= c.head - front.start + 0.05) return;
+    const { edgeId, distance } = locate(s.network, route.legs, stop);
+    return { edgeId, distance };
   }
 }

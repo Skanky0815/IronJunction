@@ -1,3 +1,4 @@
+import { routeEndDistance } from '../../src/simulation/industry-stop';
 import { SIGNAL_STOP_DISTANCE } from '../../src/simulation/stop-distance';
 import { expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
@@ -81,18 +82,12 @@ it.each(['saw', 'mine'])(
     for (let i = 0; i < 6000 && c.journey; i++) tick(s);
     expect(c.journey).toBeUndefined();
     const stop = locate(s.network, c.path, c.head);
-    expect(stop.edgeId).toBe(approach.edgeId);
-    expect(stop.distance).toBeCloseTo(approach.distance);
+    expect(stop.edgeId).toBe(edgeId);
+    expect(stop.distance).toBeCloseTo(
+      s.network.edges[edgeId].geometry.length - 20,
+    );
     applyCommand(s, { type: 'releasePreparedRoute', routeId: approach.id });
     expect(s.preparedRoutes).toHaveLength(0);
-    applyCommand(s, {
-      type: 'driveTo',
-      consistId: c.id,
-      edgeId,
-      distance: s.network.edges[edgeId].geometry.length - 20,
-    });
-    for (let i = 0; i < 6000 && c.journey; i++) tick(s);
-    expect(locate(s.network, c.path, c.head).edgeId).toBe(edgeId);
     expect(c.movementMode).toBe('shunt');
     expect(validateSave(s)).toEqual(s);
   },
@@ -133,13 +128,67 @@ it.each(['saw', 'mine'])(
       edgeId,
       distance: s.network.edges[edgeId].geometry.length - 20,
     });
-    expect(c.journey?.edgeId).toBe(edgeId + 'Lead');
+    expect(c.journey?.edgeId).toBe(edgeId);
     const locked = s.reservations.flatMap((r) =>
       r.switches.map((sw) => sw.switchId),
     );
     expect(locked).toContain('W13');
+    expect(locked).toContain(edgeId === 'saw' ? 'W19' : 'W11');
     if (edgeId === 'mine') expect(locked).toContain('W18');
     for (let i = 0; i < 6000 && c.journey; i++) tick(s);
-    expect(locate(s.network, c.path, c.head).edgeId).toBe(edgeId + 'Lead');
+    expect(locate(s.network, c.path, c.head).edgeId).toBe(edgeId);
+  },
+);
+
+it.each(['vor Abfahrt', 'unterwegs', 'nach Halt'])(
+  'schiebt die Wagen mit einem Zielauftrag zum Schnittholzgleis (W19 gestellt %s)',
+  (when) => {
+    const s = createWorld();
+    s.interlockingMode = 'manual';
+    const c = s.consists[0];
+    const [wagons] = s.consists.splice(1, 1);
+    c.vehicleIds.unshift(...wagons.vehicleIds);
+    const ids = [...c.vehicleIds];
+    c.path = [{ edgeId: 'sawLead', direction: 1 }];
+    const stop = routeEndDistance(s.network, c.path[0]);
+    c.head = stop - 40;
+    const goal = {
+      edgeId: 'saw',
+      distance: s.network.edges.saw.geometry.length - 70,
+    };
+    const toggle = () => applyCommand(s, { type: 'switch', switchId: 'W19' });
+    if (when !== 'vor Abfahrt') toggle();
+    applyCommand(s, { type: 'driveTo', consistId: c.id, ...goal });
+    expect(c.journey).toMatchObject(goal);
+    if (when === 'unterwegs') {
+      expect(c.target).toBeCloseTo(stop);
+      for (let i = 0; i < 60; i++) tick(s);
+      expect(c.speed).toBeGreaterThan(0);
+      toggle();
+      tick(s);
+      expect(c.path.at(-1)?.edgeId).toBe('saw');
+    }
+    if (when === 'nach Halt') {
+      expect(c.target).toBeCloseTo(stop);
+      for (let i = 0; i < 2000 && c.target !== null; i++) tick(s);
+      expect(c.head).toBeCloseTo(stop);
+      expect(c.speed).toBe(0);
+      expect(c.journey).toMatchObject(goal);
+      toggle();
+      tick(s);
+    }
+    expect(s.reservations.flatMap((r) => r.switches)).toContainEqual(
+      expect.objectContaining({ switchId: 'W19', branch: 'saw' }),
+    );
+    toggle();
+    expect(s.network.switches.find((sw) => sw.id === 'W19')?.active).toBe(
+      'saw',
+    );
+    for (let i = 0; i < 6000 && c.journey; i++) tick(s);
+    const tip = locate(s.network, c.path, c.head);
+    expect(tip.edgeId).toBe(goal.edgeId);
+    expect(tip.distance).toBeCloseTo(goal.distance);
+    expect(c.vehicleIds).toEqual(ids);
+    expect(c.journey).toBeUndefined();
   },
 );

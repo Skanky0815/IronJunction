@@ -1,4 +1,3 @@
-import { industryStop } from './industry-stop';
 import { preparedMatches, associatedGroundSignals } from './prepared-routes';
 import type {
   Consist,
@@ -161,8 +160,6 @@ function admitRoute(
   reservation: RouteReservation,
   prepared: boolean,
 ) {
-  if (industryStop(s, c.path, c.head, reservation.end))
-    throw Error('Fahrstraße endet vor der Handweiche.');
   if (prepared) reservation.phase = 'set';
   const matching = (s.preparedRoutes ?? []).filter((p) =>
     preparedMatches(s, c, reservation, p),

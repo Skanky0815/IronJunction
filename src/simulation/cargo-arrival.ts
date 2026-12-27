@@ -6,7 +6,6 @@ import { sample } from './geometry';
 import { pointAt } from './interlocking';
 import { chooseRoute } from './route-choice';
 import { limitAhead } from './stop-markers';
-import { industryStop } from './industry-stop';
 import { journeyPlan } from './journey-plan';
 import { reversedCopy } from './journey-reach';
 import { loadingSections, loadingZone } from './loading-zones';
@@ -47,7 +46,6 @@ function positionedAt(s: GameState, c: Consist, goal: Goal) {
   const path = [...c.path.slice(0, front.index), ...route.legs];
   const end = c.head + route.distance;
   if (limitAhead(s, path, c.head, end, c.movementMode, c.id)) return null;
-  if (industryStop(s, path, c.head, end)) return null;
   const proposed = { ...c, path };
   if (clearance(s, proposed) < route.distance - 1e-7) return null;
   return { ...proposed, head: end };

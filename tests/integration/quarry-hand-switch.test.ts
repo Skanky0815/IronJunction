@@ -43,7 +43,7 @@ it('requires local operation of W11 and locks it while a route uses the siding',
 });
 
 it.each(['direct', 'plan', 'plan with detach'])(
-  'keeps the T3 coupled before W11 on the way to mineSiding (%s)',
+  'keeps the T3 coupled across W11 until mineSiding (%s)',
   (mode) => {
     const s = createWorld();
     s.interlockingMode = 'manual';
@@ -85,20 +85,12 @@ it.each(['direct', 'plan', 'plan with detach'])(
       });
       start();
     }
-    for (let i = 0; i < 2000; i++) tick(s);
-    expect(locate(s.network, c.path, c.head).edgeId).toBe('mineLead');
-    expect(c.head).toBeGreaterThan(
-      s.network.edges.mineLead.geometry.length - 110,
-    );
+    if (mode === 'direct') expect(c.journey?.edgeId).toBe(goal.edgeId);
     expect(c.vehicleIds).toEqual(ids);
     expect(c.uncoupling).toBeUndefined();
-    if (mode !== 'direct')
-      expect(s.shunting[0]).toMatchObject({ status: 'paused', current: 0 });
-    if (mode === 'direct') drive();
-    else start();
     for (
       let i = 0;
-      i < 3000 && !c.uncoupling && c.vehicleIds.length === ids.length;
+      i < 5000 && !c.uncoupling && c.vehicleIds.length === ids.length;
       i++
     )
       tick(s);

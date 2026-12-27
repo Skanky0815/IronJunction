@@ -145,10 +145,14 @@ function arrive(s: GameState, c: Consist, authority: RouteReservation) {
       distance: c.signalWait.distance,
     };
   c.status = arrivalStatus(c, s.network);
+  if (continuous && atSetRouteEnd(s, c)) {
+    c.status = 'Zwischenhalt. Fahrziel bleibt vorgemerkt.';
+    emit(s, c.status);
+    return;
+  }
   reportArrival(s, c, continuous);
   if (c.cab) arriveCab(s, c);
-  if (continuous && c.stopReason !== 'signal' && !atSetRouteEnd(s, c))
-    finishCraneJourney(s, c);
+  if (continuous && c.stopReason !== 'signal') finishCraneJourney(s, c);
 }
 function reportArrival(s: GameState, c: Consist, continuous: boolean) {
   const message = arrivalMessage(c, continuous, s.network);
