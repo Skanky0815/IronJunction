@@ -60,7 +60,7 @@ export function useLocoSounds(ctx: AppCtx, look: CabLook | null) {
       industry ? industrySounds(state, listener, poses, office) : [],
     );
     const ears = trains ? listener : null;
-    lineSounds(state, ears);
+    lineSounds(state, ears, poses);
     soundTrains(ears ? audibleTrains(state, ears, poses) : []);
     soundLocos(
       ears ? audibleLocos(state, ears, poses) : [],

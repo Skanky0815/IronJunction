@@ -26,7 +26,20 @@ const yards = [
 
 export type IndustryTake = (typeof clips | typeof yards)[number][0];
 
-function decode(data: DataView, entries: typeof clips | typeof yards) {
+const platform = [
+  ['coachOpen', 0.48],
+  ['coachShut', 0.7],
+  ['steps', 5.6],
+  ['case', 0.9],
+  ['trolley', 4.8],
+] as const;
+
+export type PlatformTake = (typeof platform)[number][0];
+
+function decode<T extends IndustryTake | PlatformTake>(
+  data: DataView,
+  entries: readonly (readonly [T, number])[],
+) {
   const lengths = entries.map(([, seconds]) =>
     Math.round((seconds * SYNTH_RATE) / 2),
   );
@@ -47,4 +60,9 @@ export const loadIndustry = () =>
 export const loadYards = () =>
   load(new URL('./recordings/yards.pcm', import.meta.url), (data) =>
     decode(data, yards),
+  );
+
+export const loadPlatform = () =>
+  load(new URL('./recordings/platform.pcm', import.meta.url), (data) =>
+    decode(data, platform),
   );
