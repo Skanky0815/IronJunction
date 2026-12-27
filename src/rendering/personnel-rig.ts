@@ -1,6 +1,7 @@
 import { point } from './modular/assembly';
 import type { PlacedPart, Vec3 } from './modular/assembly';
 import type { Shape } from './modular/shape-frames';
+import { boxFaces } from './p8-hatches';
 import { personnelBone, personnelOval } from './personnel-mesh';
 import {
   personnelHead,
@@ -65,9 +66,15 @@ function torsoShapes(): Shape[] {
 
 const down = (length: number) => point(0, 0, -length);
 
+function tiltable(shapes: Shape[]) {
+  return shapes.flatMap<Shape>((shape) =>
+    shape.kind === 'box' ? boxFaces(shape) : [shape],
+  );
+}
+
 const segments = {
-  torso: torsoShapes(),
-  head: personnelHead(restPose(), 'shunter'),
+  torso: tiltable(torsoShapes()),
+  head: tiltable(personnelHead(restPose(), 'shunter')),
   thigh: [
     ...personnelBone(
       point(),
