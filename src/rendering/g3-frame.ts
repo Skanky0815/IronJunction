@@ -90,14 +90,19 @@ function railGuards() {
   ]);
 }
 
-export function ends(end: number, beam?: number, reach?: number): Part[] {
+export function ends(
+  end: number,
+  beam?: number,
+  reach?: number,
+  lamps = lampShapes,
+): Part[] {
   const x = beam ?? (end > 0 ? G3.front : G3.rear),
     parent = end > 0 ? 'engine' : 'tender',
     buffer = reach ?? (end > 0 ? 0.65 : 0.62);
   return [
     g3Part(`buffer-beam:${end}`, endBeam(x, end, buffer), parent),
     g3Part(`coupling:${end}`, wagonCoupling(), parent, point(x)),
-    g3Part(`lamps:${end}`, lampShapes(x, G3_LAMP_Z - 0.37), parent),
+    g3Part(`lamps:${end}`, lamps(x, G3_LAMP_Z - 0.37), parent),
   ];
 }
 

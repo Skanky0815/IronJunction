@@ -1,3 +1,4 @@
+import { isTenderPreview } from './asset-lab-g10l';
 import { drawLocalAnchors } from './asset-lab-local';
 import { drawPtlAnchors } from './asset-lab-ptl';
 import { drawS36Anchors } from './asset-lab-s36';
@@ -95,7 +96,7 @@ export function drawModularAnchors(
     drawCcAnchors(view, asset, state);
     return;
   }
-  if (type === 'g12' || type === 'g10l' || type === 's1') {
+  if (type === 's1' || isTenderPreview(type)) {
     if (asset.id === state.selected) drawG10lAnchors(view, asset, state);
     return;
   }

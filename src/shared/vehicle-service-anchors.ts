@@ -1,3 +1,4 @@
+import { t13Entries } from './t13-layout';
 import { t9Entries } from './t11-geometry';
 import { p8Entries } from './p8-geometry';
 import { earlyEntries, earlyTypes, g12Entries } from './g12-family';
@@ -9,6 +10,7 @@ import { ptlEntries, ptlServicePoints } from './ptl-geometry';
 import { s36ServicePoints, S36 } from './s36-geometry';
 import { t18Entries, t18ServicePoints } from './t18-geometry';
 import { s1ServicePoints, S1 } from './s1-geometry';
+import { s3ServicePoints, S3, S4, S51, S52 } from './s3-geometry';
 import { g10lServicePoints, G10L } from './g10l-geometry';
 import {
   earlyServicePoints,
@@ -42,6 +44,7 @@ const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische T 16.1': t161ServicePoints('water'),
   'Preußische T 11': t11ServicePoints('water'),
   'Preußische T 9.2': t11ServicePoints('water', 't92'),
+  ...t13Entries(t11ServicePoints('water', 't93')),
   ...t9Entries(t11ServicePoints('water', 't93')),
 
   'Preußische T 12': t11ServicePoints('water', 't12'),
@@ -50,6 +53,10 @@ const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Bayerische S 3/6': s36ServicePoints('water'),
   'Preußische S 9': s9ServicePoints('water'),
   'Preußische S 1': s1ServicePoints('water'),
+  'Preußische S 3': s3ServicePoints('water'),
+  'Preußische S 4': s3ServicePoints('water', 's4'),
+  'Preußische S 5.2': s3ServicePoints('water', 's52'),
+  'Preußische S 5.1': s3ServicePoints('water', 's51'),
   'Preußische G 10': g10lServicePoints('water'),
   ...earlyEntries((k) => earlyServicePoints('water', k)),
   ...g12Entries((r) => g12ServicePoints('water', r)),
@@ -63,6 +70,10 @@ const MODEL_LENGTHS: Readonly<Record<string, number>> = {
   'Bayerische S 3/6': S36.half * 2,
   'Preußische S 9': S9_LENGTH,
   'Preußische S 1': S1.length,
+  'Preußische S 3': S3.length,
+  'Preußische S 4': S4.half * 2,
+  'Preußische S 5.2': S52.half * 2,
+  'Preußische S 5.1': S51.half * 2,
   'Preußische G 10': G10L.length,
   ...earlyEntries((k) => earlyTypes[k].length),
   ...g12Entries(g12Length),

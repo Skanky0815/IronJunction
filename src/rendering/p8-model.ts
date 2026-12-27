@@ -19,8 +19,7 @@ import { p8Cab } from './p8-cab';
 import { p8Tender } from './p8-tender';
 import { p8Gear } from './p8-gear';
 import { p8Part } from './p8-spec';
-import { box, tube } from './platform-primitives';
-import { P8 } from './p8-spec';
+import { squareHandleLamp } from './loco-lamp-shapes';
 export type P8Variant =
   | 'model'
   | 'side'
@@ -74,34 +73,10 @@ function bodyParts(variant: P8Variant) {
       ];
 }
 function lamps(end: number) {
-  return [-1, 1].flatMap((s) => {
-    const x = p8LampPosition(end, s).x;
-    return [
-      box(x - 0.06, s * 0.99 - 0.06, 1.18, 0.12, 0.12, 0.22, P8.black),
-      tube(
-        point(x - 0.09, s * 0.99, 1.55),
-        point(x + 0.09, s * 0.99, 1.55),
-        0.14,
-        P8.black,
-      ),
-      tube(
-        point(x + (x > 0 ? 0.1 : -0.1), s * 0.99, 1.55),
-        point(x + (x > 0 ? 0.105 : -0.105), s * 0.99, 1.55),
-        0.105,
-        0xe7eadf,
-      ),
-      ...squareHandle(x, s * 0.99, 1.55),
-    ];
+  return [-1, 1].flatMap((side) => {
+    const { x, y, z } = p8LampPosition(end, side);
+    return squareHandleLamp(x, y, z);
   });
-}
-function squareHandle(x: number, y: number, z: number) {
-  const low = z + 0.12,
-    high = z + 0.24;
-  return [
-    tube(point(x, y - 0.07, low), point(x, y - 0.07, high), 0.012, P8.black),
-    tube(point(x, y - 0.07, high), point(x, y + 0.07, high), 0.012, P8.black),
-    tube(point(x, y + 0.07, high), point(x, y + 0.07, low), 0.012, P8.black),
-  ];
 }
 export function placedP8Parts(
   angle = 0,

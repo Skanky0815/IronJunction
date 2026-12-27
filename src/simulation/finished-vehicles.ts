@@ -1,3 +1,4 @@
+import { t13Keys } from '../shared/t13-layout';
 import { t9Keys } from '../shared/t11-geometry';
 import { p8Keys } from '../shared/p8-geometry';
 import { ptlKeys } from '../shared/ptl-geometry';
@@ -10,6 +11,7 @@ const LOCOMOTIVES = new Set([
   't3',
   't92',
   ...t9Keys,
+  ...t13Keys,
   't11',
   't12',
   't161',
@@ -26,6 +28,10 @@ const LOCOMOTIVES = new Set([
   ...g12Keys,
   ...p8Keys,
   's1',
+  's3',
+  's4',
+  's52',
+  's51',
   's9',
   's36',
 ]);

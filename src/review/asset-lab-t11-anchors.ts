@@ -12,7 +12,7 @@ export function drawT11Anchors(view: LabView, asset: LabAsset) {
     layer = new Container();
   layer.position.set(asset.x, asset.y);
   for (const id of Object.keys(parts[0].anchors!)) {
-    const p = assemblyAnchor(parts, 't11', id)!;
+    const p = assemblyAnchor(parts, parts[0].id, id)!;
     if (side && p.y < 0) continue;
     const q = (side ? g10SideProject : project)(p),
       marker = new Container();

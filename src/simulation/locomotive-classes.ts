@@ -21,7 +21,7 @@ import type { LocomotiveRow } from './locomotive-rows';
 import { schnellzugRows } from './locomotive-rows-s';
 import { personenzugRows } from './locomotive-rows-p';
 import { saxon1917, gueterzugRows } from './locomotive-rows-g';
-import { tenderRows } from './locomotive-rows-t';
+import { tenderRows, unionRows } from './locomotive-rows-t';
 import { serviceClasses } from './locomotive-service';
 
 export type LocomotiveClass = {
@@ -325,6 +325,7 @@ export const locomotiveClasses: LocomotiveClass[] = [
     number: 'XIII H · ' + saxon1917.serial,
   },
   ...regions.map(regionalG12),
+  ...unionRows.map(([row, id]) => fromRow(row, id)),
   fromRow(
     {
       ...tenderRows.find((r) => r.key === 't93')!,

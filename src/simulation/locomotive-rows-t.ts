@@ -21,7 +21,7 @@ export const tenderRows: LocomotiveRow[] = [
   { key: "t10", short: "T 10", serial: "6213", tender: false, axles: "2'C h2t", since: 1909, afterPeriod: false, length: 11.8, weight: 76.1, power: 721, maxSpeed: 100, tractiveEffort: null, coal: 3.0, water: 7.5, built: 12, use: "Personenzüge auf Nebenstrecken mit Wendebetrieb", info: "Schnellfahrende Heißdampf-Tenderlok für den Raum Mainz, wegen knapper Vorräte nur in kleiner Zahl gebaut.", assumed: [], source: "https://de.wikipedia.org/wiki/Preußische_T_10" },
   { ...cabEngine("t11"), serial: "7510", tender: false, axles: "1'C n2t", since: 1903, afterPeriod: false, length: 11.19, weight: 62.3, power: 382, tractiveEffort: null, coal: 2.5, water: 7.4, built: 470, use: "Stadt- und Vorortzüge", info: "Nassdampf-Tenderlok für die Berliner Stadt- und Ringbahn und den Vorortverkehr.", assumed: [], source: "https://de.wikipedia.org/wiki/Preußische_T_11" },
   { key: "t12", short: "T 12", serial: "8703", tender: false, axles: "1'C h2t", since: 1902, afterPeriod: false, length: 11.8, weight: 65.9, power: 640, maxSpeed: 80, tractiveEffort: null, coal: 2.5, water: 7.0, built: 974, use: "Stadt- und Vorortzüge", info: "Heißdampf-Variante der T 11 und lange die Standardlok der Berliner Stadtbahn.", assumed: [], source: "https://de.wikipedia.org/wiki/Preußische_T_12" },
-  { key: "t13", short: "T 13", serial: "6215", tender: false, axles: "D n2t", since: 1910, afterPeriod: false, length: 11.1, weight: 59.9, power: 370, maxSpeed: 45, tractiveEffort: null, coal: 2.0, water: 6.0, built: 585, use: "Rangier- und Güterzüge auf Nebenbahnen", info: "Vierfach gekuppelte Nassdampf-Tenderlok der Bauart Union für Rangierdienst und schwere Nebenbahnen.", assumed: ["Vorräte"], source: "https://de.wikipedia.org/wiki/Preußische_T_13_(Bauart_Union)" },
+  { key: "t13", short: "T 13", serial: "7901", tender: false, axles: "D n2t", since: 1910, afterPeriod: false, length: 11.1, weight: 59.9, power: 370, maxSpeed: 45, tractiveEffort: null, coal: 2.0, water: 6.0, built: 585, use: "Rangier- und Güterzüge auf Nebenbahnen", info: "Vierfach gekuppelte Nassdampf-Tenderlok der Bauart Union für Rangierdienst und schwere Nebenbahnen.", assumed: ["Vorräte"], source: "https://de.wikipedia.org/wiki/Preußische_T_13_(Bauart_Union)" },
   { key: "t14", short: "T 14", serial: "6216", tender: false, axles: "1'D1' h2t", since: 1914, afterPeriod: false, length: 13.8, weight: 97.6, power: 734, maxSpeed: 65, tractiveEffort: null, coal: 4.0, water: 11.0, built: 547, use: "Güterzüge im Vorortbereich", info: "Schwere Heißdampf-Tenderlok für den Güterverkehr in Ballungsräumen.", assumed: [], source: "https://de.wikipedia.org/wiki/Preußische_T_14" },
   { key: "t141", short: "T 14.1", serial: "6217", tender: false, axles: "1'D1' h2t", since: 1918, afterPeriod: false, length: 14.5, weight: 104.0, power: 736, maxSpeed: 70, tractiveEffort: 166, coal: 4.5, water: 14.0, built: 729, use: "Güter- und Personenzüge im Vorortbereich", info: "Verlängerte T 14 mit größeren Vorräten, ab 1918 gebaut.", assumed: [], source: "https://de.wikipedia.org/wiki/Preußische_T_14.1" },
   { key: "t15", short: "T 15", serial: "6218", tender: false, axles: "CB' n2t", since: 1896, afterPeriod: false, length: 11.91, weight: 71.5, power: 440, maxSpeed: 40, tractiveEffort: 80, coal: 2.5, water: 7.0, built: 92, use: "Güterzüge auf Steilstrecken", info: "Gelenklok der Bauart Hagans für kurvenreiche Steilstrecken.", assumed: ["Leistung", "Vorräte"], source: "https://de.wikipedia.org/wiki/Preußische_T_15" },
@@ -30,3 +30,51 @@ export const tenderRows: LocomotiveRow[] = [
   { key: "t18", short: "T 18", serial: "6221", tender: false, axles: "2'C2' h2t", since: 1912, afterPeriod: false, length: 14.8, weight: 105.0, power: 838, maxSpeed: 100, tractiveEffort: 145, coal: 4.5, water: 12.0, built: 460, use: "Personen- und Eilzüge im Wendebetrieb", info: "Symmetrische Personenzug-Tenderlok mit Leistung ähnlich der P 8, fährt vorwärts und rückwärts gleich gut.", assumed: [], source: "https://de.wikipedia.org/wiki/Preußische_T_18" },
   { key: "t20", short: "T 20", serial: "6222", tender: false, axles: "1'E1' h2t", since: 1922, afterPeriod: true, length: 15.1, weight: 122.1, power: 1191, maxSpeed: 65, tractiveEffort: 254, coal: 4.0, water: 12.0, built: 45, use: "Güter- und Personenzüge auf Steilstrecken", info: "Schwerste preußische Tenderlok für Steilstrecken wie die Rübelandbahn, erst ab 1922 gebaut.", assumed: [], source: "https://de.wikipedia.org/wiki/DR-Baureihe_95" },
 ];
+
+const hotUnion: LocomotiveRow = {
+  ...tenderRows.find((r) => r.key === 't13')!,
+  key: 't131',
+  short: 'T 13.1',
+  serial: '286',
+  axles: 'D h2t',
+  weight: 65.4,
+  power: 440,
+  coal: 2.5,
+  water: 7,
+  since: 1921,
+  afterPeriod: true,
+  built: 4,
+  assumed: [],
+  info: 'Heißdampflok mit Lentz-Ventilsteuerung für schweren Rangierdienst und Güterzüge.',
+  source: 'https://de.wikipedia.org/wiki/Preußische_T_13.1',
+};
+
+export const unionRows: [LocomotiveRow, 'oldenburg' | 'elsass' | 'preussen'][] =
+  [
+    [
+      {
+        ...tenderRows.find((r) => r.key === 't13')!,
+        key: 't13o',
+        serial: '219',
+        since: 1911,
+        built: 10,
+        source:
+          'https://de.wikipedia.org/wiki/Liste_der_Lokomotiven_und_Triebwagen_der_Großherzoglich_Oldenburgischen_Eisenbahn',
+      },
+      'oldenburg',
+    ],
+    [
+      {
+        ...tenderRows.find((r) => r.key === 't13')!,
+        key: 't13el',
+        serial: '7902',
+        since: 1914,
+        built: 65,
+        source:
+          'https://de.wikipedia.org/wiki/Liste_der_Lokomotiven_in_Elsaß-Lothringen_1871–1938',
+      },
+      'elsass',
+    ],
+    [hotUnion, 'oldenburg'],
+    [{ ...hotUnion, key: 't131p', serial: '7910', built: 10 }, 'preussen'],
+  ];

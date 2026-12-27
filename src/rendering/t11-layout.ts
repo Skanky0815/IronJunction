@@ -1,3 +1,4 @@
+import { isT13, t13Layouts } from '../shared/t13-layout';
 import { t9Models } from '../shared/t11-geometry';
 import { T11 } from './t11-spec';
 const baseLayouts = {
@@ -46,6 +47,7 @@ const baseLayouts = {
 export type CityKey = keyof typeof baseLayouts;
 export const cityLayouts = {
   ...baseLayouts,
+  ...t13Layouts,
   t9w: {
     ...baseLayouts.t93,
     model: t9Models.t9w,
@@ -54,7 +56,7 @@ export const cityLayouts = {
 };
 export type CityVariant = keyof typeof cityLayouts;
 export const cityBase = (key: CityVariant): CityKey =>
-  key === 't9w' ? 't93' : key;
+  isT13(key) ? 't11' : key === 't9w' ? 't93' : key;
 export const cityVariants = Object.keys(cityLayouts) as CityVariant[];
 export const cityKey = (model: string | undefined): CityVariant =>
   cityVariants.find((k) => cityLayouts[k].model === model) ?? 't11';

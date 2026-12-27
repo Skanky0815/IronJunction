@@ -31,6 +31,14 @@ export type FleetEntry = {
 const entries = catalogEntries([beerClass, esslingenClass]);
 const suppliersByModel = new Map(offers().map((o) => [o.model, o.suppliers]));
 
+function locoLabel(member: CatalogEntry) {
+  const region = railways[member.suppliers[0]];
+  if (member.id === 't131' || member.id === 't131p')
+    return region + ' · T 13.1';
+  return member.id === 't13o' || member.id === 't13'
+    ? region + ' · T 13'
+    : region;
+}
 function variants(entry: CatalogEntry): FleetVariant[] {
   return (entry.members ?? [entry]).flatMap((member) =>
     (member.variants ?? [member]).map((variant) => {
@@ -43,7 +51,7 @@ function variants(entry: CatalogEntry): FleetVariant[] {
         title: view?.title ?? member.title,
         subtitle: view?.variant ?? member.subtitle,
         label: locomotiveFamily(member.portrait.model)
-          ? railways[member.suppliers[0]]
+          ? locoLabel(member)
           : (view?.choice ?? member.title),
         brakeCab,
         facts: variant.facts,

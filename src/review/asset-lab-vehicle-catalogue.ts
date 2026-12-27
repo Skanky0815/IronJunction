@@ -1,3 +1,4 @@
+import { cityLayouts } from '../rendering/t11-layout';
 import { p8Keys } from '../shared/p8-geometry';
 import { ptlKeys } from '../shared/ptl-geometry';
 import { locomotiveFamily } from '../shared/locomotive-families';
@@ -145,7 +146,7 @@ function simpleWagonObject(key: string): Pick<Definition, 'object'> {
 
 function locoObject(key: string): Pick<Definition, 'object'> {
   if (key === 't3') return { object: { type: 't3', variant: 'model' } };
-  if (['t11', 't12', 't92', 't93', 't9w'].includes(key))
+  if (Object.hasOwn(cityLayouts, key))
     return { object: { type: 't11', variant: 'model' } };
   if (p8Keys.includes(key)) return { object: { type: 'p8', variant: 'model' } };
   if (key === 's1') return { object: { type: 's1', variant: 'model' } };

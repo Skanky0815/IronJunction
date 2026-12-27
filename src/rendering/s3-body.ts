@@ -1,0 +1,377 @@
+import { chimney, dome } from './s3-domes';
+import { halleFittings } from './s52-fittings';
+import { pump, s4Fittings } from './s4-smokebox';
+import { boilerRing, BOILER_RING_WIDTH } from './boiler-ring';
+import { paintedInside } from './cab-interior';
+import { interior } from './s3-interior';
+import {
+  S4,
+  S51,
+  type ExpressKey,
+  expressGeometry,
+  s3LampStand,
+} from '../shared/s3-geometry';
+import { point } from './modular/assembly';
+import { box, tube, surface } from './platform-primitives';
+import { G3 as c, g3Part } from './g3-spec';
+import { uprightRevolve } from './g3-shapes';
+import { line } from './s3-frame';
+import { smokeboxFittings } from './g3-smokebox';
+import { squareHandleLamp } from './loco-lamp-shapes';
+import { CAB_GLASS_ALPHA } from './p8-cab-front';
+import { turned } from './s9-hatches';
+const sides = [-1, 1];
+const glass = { color: c.glass, alpha: CAB_GLASS_ALPHA };
+function window(x: number, s: number, front: boolean, glazed: boolean) {
+  const y = s * 1.35;
+  const at = (u: number, z: number) =>
+    front ? point(-0.32, s * (0.976 + u), z) : point(x + u, y, z);
+  const ring = windowRing(at, front);
+  const corner = (i: number) =>
+    at(
+      (i < 6 || i >= 18 ? 1 : -1) * (front ? 0.282 : 0.295),
+      2.85 + (i < 12 ? 0.403 : -0.403),
+    );
+  return [
+    ...(glazed
+      ? [{ ...surface(ring.slice(0, -1), glass.color), alpha: glass.alpha }]
+      : []),
+    ...ring
+      .slice(1)
+      .flatMap((p, i) => [
+        tube(ring[i], p, 0.018, c.greenLight),
+        ...(!front && i % 6 === 5
+          ? []
+          : [surface([corner(i), ring[i], p], c.green)]),
+      ]),
+  ];
+}
+function windowRing(
+  at: (u: number, z: number) => ReturnType<typeof point>,
+  front: boolean,
+) {
+  const circle = Array.from({ length: 25 }, (_, i) => {
+    const a = (i * Math.PI) / 12;
+    return at(0.282 * Math.cos(a), 2.85 + 0.403 * Math.sin(a));
+  });
+  const ring = front
+    ? circle
+    : Array.from({ length: 24 }, (_, i) => {
+        const a = (Math.floor(i / 6) * Math.PI) / 2 + ((i % 6) * Math.PI) / 10;
+        return at(
+          (i < 6 || i >= 18 ? 0.18 : -0.18) + 0.115 * Math.cos(a),
+          2.85 + (i < 12 ? 0.288 : -0.288) + 0.115 * Math.sin(a),
+        );
+      });
+  if (!front) ring.push(ring[0]);
+  return ring;
+}
+function wall(s: number, hot: boolean) {
+  const y = s * 1.33;
+  const panel = (x: number, w: number, z: number, h: number) =>
+    box(x, y - 0.02, z, w, 0.04, h, c.green);
+  return g3Part('cab-wall:' + s, [
+    ...paintedInside(
+      [
+        panel(-2.04, 1.72, 1.61, 0.837),
+        panel(-2.04, 0.59, 1.22, 0.39),
+        panel(-2.04, 1.72, 3.253, 0.13),
+        ...[-2.04, -1.23, -0.55].map((x, i) =>
+          panel(x, [0.22, 0.09, 0.23][i], 2.447, 0.806),
+        ),
+      ],
+      s > 0 ? 'yMin' : 'yMax',
+    ),
+    ...window(-1.525, s, false, false),
+    ...window(-0.845, s, false, true),
+    ...(hot ? [] : cabLining(s)),
+    surface(
+      [point(-1.45, y, 1.21), point(-1.45, y, 1.61), point(-0.91, y, 1.61)],
+      c.green,
+    ),
+    box(-0.38, s * 1.302 - 0.044, 2.447, 0.06, 0.088, 0.806, c.green),
+    ...window(0, s, true, true),
+    tube(point(-2.04, y, 1.3), point(-2.04, y, 2.39), 0.022, c.brass),
+  ]);
+}
+function cabLining(s: number) {
+  return [
+    ...[0, 0.035].flatMap((d) =>
+      line(
+        [
+          [-1.96 + d, 1.32 + d],
+          [-1.96 + d, 2.37 - d],
+          [-0.4 - d, 2.37 - d],
+          [-0.4 - d, 1.68 + d],
+          [-0.95 - d * 0.2, 1.68 + d],
+          [-1.12 - d * 0.6, 1.61 + d * 0.84],
+          [-1.41 - d * 0.42, 1.32 + d],
+          [-1.96 + d, 1.32 + d],
+        ],
+        s * 1.354,
+        c.lining,
+        0.007,
+      ),
+    ),
+    ...line(
+      [
+        [-2.04, 2.405],
+        [-0.32, 2.405],
+      ],
+      s * 1.354,
+      c.black,
+      0.023,
+    ),
+  ];
+}
+function roof() {
+  const z = (y: number) => 3.68 - 0.31 * (y / 1.41) ** 2;
+  const at = (i: number, x: number) => {
+    const y = (i * 2.82) / 16 - 1.41;
+    return point(x, y, z(y));
+  };
+  return Array.from({ length: 16 }, (_, i) => [
+    surface(
+      [at(i, -3.04), at(i, -0.23), at(i + 1, -0.23), at(i + 1, -3.04)],
+      c.roof,
+    ),
+    surface(
+      [
+        at(i, -0.32),
+        at(i + 1, -0.32),
+        point(-0.32, at(i + 1, 0).y, 3.25),
+        point(-0.32, at(i, 0).y, 3.25),
+      ],
+      c.green,
+    ),
+    ...[-3.04, -0.23].map((x) => tube(at(i, x), at(i + 1, x), 0.026, c.black)),
+  ]).flat();
+}
+function cab(hot: boolean) {
+  return [
+    ...sides.map((s) => wall(s, hot)),
+    ...interior(),
+    g3Part('cab', [
+      ...paintedInside(
+        [
+          box(-0.38, -1.33, 1.6, 0.06, 2.66, 0.847, c.green),
+          box(-0.38, -0.694, 2.447, 0.06, 1.388, 0.806, c.green),
+        ],
+        'xMin',
+      ),
+      ...roof(),
+      ...sides.flatMap(bracket),
+      tube(point(-1.25, 0, 3.6), point(-1.25, 0, 3.89), 0.049, c.black),
+    ]),
+  ];
+}
+function bracket(s: number) {
+  return [
+    box(-3.01, s * 1.327 - 0.027, 3.33, 2.74, 0.054, 0.084, c.green),
+    tube(
+      point(-2.03, s * 1.32, 3.02),
+      point(-2.56, s * 1.32, 3.355),
+      0.045,
+      c.green,
+    ),
+  ];
+}
+function boiler(family: ExpressKey) {
+  const hot = family === 's4',
+    halle = family === 's52',
+    radius = halle ? 0.771 : 0.704,
+    smoke = halle ? 0.788 : 0.72;
+  const seam = hot ? 4.97 : halle ? 5.19 : 5.36,
+    front = hot ? 7.0 : 6.5;
+  const at = (x: number) => point(x, 0, 2.26);
+  return g3Part('boiler', [
+    tube(at(-0.34), at(seam), radius, c.green),
+    tube(at(seam), at(front), smoke, c.black),
+    box(-0.32, -0.646, 1.24, 1.82, 1.292, 1.04, c.green),
+    ...[0.57, 1.55, 2.77, 4.05, seam - 0.02, front - 0.03].map((x) =>
+      boilerRing(x - BOILER_RING_WIDTH / 2, {
+        boilerZ: 2.26,
+        boilerRadius: x > 4.7 ? smoke : radius,
+      }),
+    ),
+    ...boilerTop(family),
+  ]);
+}
+function boilerTop(family: ExpressKey) {
+  const hot = family === 's4',
+    hannover = family === 's51',
+    halle = family === 's52';
+  return [
+    ...chimney(expressGeometry[family].chimney.x),
+    ...dome(halle ? 4.46 : hannover ? 2.26 : hot ? 4.22 : 3.38),
+    ...sandBox(hot, hannover, halle),
+    ...[-0.11, 0.1].map((y) =>
+      tube(point(0.04, y, 3.09), point(0.04, y, 3.57), 0.048, c.brass),
+    ),
+    tube(point(0.04, -0.145, 3.55), point(0.04, 0.145, 3.55), 0.033, c.black),
+    tube(point(0.04, 0, 2.89), point(0.04, 0, 3.12), 0.173, c.green),
+    ...squareHandleLamp(
+      hot ? 6.93 : 6.42,
+      0,
+      (halle ? 3.045 : 2.975) + 0.15 + s3LampStand,
+      s3LampStand,
+    ),
+  ];
+}
+function pipes(s: number, hot: boolean) {
+  const y = s * 0.747;
+  return g3Part('pipes:' + s, [
+    ...line(
+      [
+        [-0.32, 2.75],
+        ...(hot
+          ? [[4.89, 2.75]]
+          : [
+              [5.3, 2.75],
+              [5.46, 2.81],
+              [6.36, 2.81],
+            ]),
+      ],
+      y,
+      c.black,
+      0.019,
+    ),
+    ...feed(s),
+    ...rail(s),
+    ...[0.13, 1.31, 2.07, 3.45, 4.63, ...(hot ? [] : [5.24, 6.22])].map((x) =>
+      tube(point(x, s * 0.48, 2.69), point(x, y, 2.75), 0.017, c.black),
+    ),
+  ]);
+}
+function feed(s: number) {
+  return [
+    ...line(
+      [
+        [-0.32, 2.64],
+        [-0.04, 2.51],
+        [3.21, 2.51],
+        [3.5, 2.42],
+        [4.41, 2.42],
+        [4.61, 2.31],
+        [4.68, 1.81],
+      ],
+      s * 0.761,
+      c.black,
+      0.021,
+    ),
+  ];
+}
+function rail(s: number) {
+  return [
+    ...line(
+      [
+        [-0.31, 1.97],
+        [2.2, 1.97],
+        [2.7, 1.81],
+        [3.59, 1.81],
+      ],
+      s * 0.69,
+      c.greenLight,
+      0.042,
+    ),
+  ];
+}
+export function engine(family: ExpressKey) {
+  const hot = family === 's4',
+    hannover = family === 's51',
+    halle = family === 's52';
+  return [
+    ...cab(family !== 's3'),
+    boiler(family),
+    ...(halle
+      ? halleFittings()
+      : hannover
+        ? []
+        : sides.map((s) => pipes(s, hot))),
+    ...smokeboxFittings().map((p) => ({
+      ...p,
+      origin: point(hot ? 0.5 : 0, 0, 0.38),
+    })),
+    ...(halle
+      ? []
+      : hot
+        ? s4Fittings()
+        : [hannover ? { ...pump(), origin: point(0, 0, -0.21) } : s3Pump()]),
+  ];
+}
+function s3Pump() {
+  return g3Part('pump', [
+    box(5.48, 0.61, 1.86, 0.38, 0.45, 0.071, c.black),
+    ...[1.92, 2.29].map((z) =>
+      tube(point(5.7, 0.98, z), point(5.7, 0.98, z + 0.31), 0.125, c.black),
+    ),
+    ...[1.93, 2.2, 2.32, 2.6].map((z) =>
+      tube(point(5.7, 0.98, z), point(5.7, 0.98, z + 0.03), 0.145, c.black),
+    ),
+  ]);
+}
+export function lids(sand = 0, water = 0, family: ExpressKey = 's3') {
+  const { x, z } = expressGeometry[family].sand,
+    w = family === 's3' ? -7.075 : -8.035;
+  return [
+    turned(
+      sandLid(family, x, z),
+      point(x, family === 's51' ? -0.307 : -0.345, z - 0.045),
+      sand * 1.49,
+      'x',
+    ),
+    turned(
+      g3Part(
+        'water-lid',
+        [box(w, -0.65, 2.765, 0.79, 1.3, 0.03, c.black)],
+        'tender',
+      ),
+      point(w, 0, 2.765),
+      water * 1.49,
+      'y',
+    ),
+  ];
+}
+
+function sandBox(hot: boolean, hannover: boolean, halle: boolean) {
+  return hannover
+    ? uprightRevolve(
+        S51.sand.x,
+        0,
+        [
+          [2.88, 0.36],
+          [3, 0.31],
+          [3.46, 0.31],
+          [3.51, 0.29],
+        ],
+        c.green,
+      )
+    : [
+        box(
+          hot || halle ? S4.sand.x - 0.31 : 1.84,
+          -0.32,
+          2.86,
+          0.62,
+          0.64,
+          halle ? 0.51 : 0.36,
+          c.green,
+        ),
+      ];
+}
+
+function sandLid(family: ExpressKey, x: number, z: number) {
+  return g3Part(
+    'sand-lid',
+    family === 's51'
+      ? uprightRevolve(
+          x,
+          0,
+          [
+            [z - 0.045, 0.307],
+            [z, 0.28],
+          ],
+          c.green,
+        )
+      : [box(x - 0.335, -0.345, z - 0.045, 0.67, 0.69, 0.045, c.green)],
+  );
+}

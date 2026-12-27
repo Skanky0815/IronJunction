@@ -1,3 +1,4 @@
+import { unionNumber } from '../shared/t13-layout';
 import { locomotiveFamily } from '../shared/locomotive-families';
 import { bay243Number } from '../shared/bay243';
 import { bay339Number, isBay339 } from '../shared/bay339';
@@ -132,7 +133,11 @@ function wagon(c: WagonClass, p: Purchase): Vehicle {
 export function purchasedVehicle(p: Purchase): Vehicle {
   const loco = locomotiveClasses.find((c) => c.model === p.model);
   if (loco)
-    return locomotiveVehicle(loco, p.id, `${loco.short} · ${7100 + p.serial}`);
+    return locomotiveVehicle(
+      loco,
+      p.id,
+      unionNumber(loco.model, p.serial) ?? `${loco.short} · ${7100 + p.serial}`,
+    );
   const goods = wagonClasses.find((c) => c.model === p.model);
   if (!goods) throw Error(`Unbekannte Bauart ${p.model}.`);
   return wagon(goods, p);

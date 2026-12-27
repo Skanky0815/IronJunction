@@ -1,3 +1,4 @@
+import { t13Entries, t13Ladder } from './t13-layout';
 import { t9Entries } from './t11-geometry';
 import { cityOffsets } from './t11-geometry';
 import { p8Entries } from './p8-geometry';
@@ -13,6 +14,7 @@ import { bayCars } from './bay-coach-step';
 import { S36 } from './s36-geometry';
 import { t18Entries, T18 } from './t18-geometry';
 import { S1 } from './s1-geometry';
+import { S3, S4, S51, S52 } from './s3-geometry';
 import { workVariants } from './work-wagon-variants';
 import { T3_GEOMETRY } from './t3-geometry';
 import { G3_FRONT, G3_TENDER_FRONT } from './g3-geometry';
@@ -145,6 +147,7 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
   'Preußische T 16.1': cabLadder(-3.835, 1.6, 0.773),
   'Preußische T 11': cabLadder(-2.97, 1.5, 0.955),
   'Preußische T 9.2': cabLadder(-2.97 - cityOffsets.t92.cab, 1.5, 0.955),
+  ...t13Entries(cabLadder(t13Ladder.x, t13Ladder.y, t13Ladder.z)),
   ...t9Entries(cabLadder(-2.97 - cityOffsets.t93.cab, 1.5, 0.955)),
 
   'Preußische T 12': cabLadder(-2.97 - cityOffsets.t12.cab, 1.5, 0.955),
@@ -159,6 +162,20 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
   },
   'Preußische S 9': slots(S9_TENDER_FRONT - 0.22, 1.65, 0.94, 0.65 - S9_FRONT),
   'Preußische S 1': slots(-1.54, 1.36, 0.88, S1.rear),
+  'Preußische S 4': slots(-2.415 + S4.shift, 1.344, 0.798, S4.rear + S4.shift),
+  'Preußische S 5.1': slots(
+    -2.415 + S51.shift,
+    1.344,
+    0.798,
+    S51.rear + S51.shift,
+  ),
+  'Preußische S 5.2': slots(
+    -2.415 + S52.shift,
+    1.344,
+    0.798,
+    S52.rear + S52.shift,
+  ),
+  'Preußische S 3': slots(-2.415, 1.344, 0.798, S3.rear),
   'Preußische G 3': slots(G3_TENDER_FRONT - 0.35, 1.45, 0.88, -G3_FRONT + 0.62),
 };
 export const locoSlot = (model: string, end: 1 | -1) =>

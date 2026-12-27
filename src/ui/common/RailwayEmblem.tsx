@@ -89,6 +89,25 @@ function Baden() {
 }
 
 const badges = {
+  oldenburg: [
+    'Großherzoglich Oldenburgische Eisenbahn',
+    <Shield>
+      <rect width="40" height="40" fill="var(--badge-gold)" />
+      <path stroke="var(--badge-red)" strokeWidth="6" d="M4 13H36M4 25H36" />
+    </Shield>,
+  ],
+  elsass: [
+    'Reichseisenbahnen in Elsaß-Lothringen',
+    <Shield>
+      <rect width="40" height="40" fill="var(--badge-red)" />
+      <path stroke="white" strokeWidth="6" d="M5 32L35 2" />
+      <path
+        stroke="var(--badge-gold)"
+        strokeWidth="2"
+        d="M3 27L30 0M10 35L37 8"
+      />
+    </Shield>,
+  ],
   preussen: ['K.P.E.V. · Königlich Preußische Eisenbahn-Verwaltung', <Eagle />],
   bayern: [
     'Bayerische Staatsbahn',

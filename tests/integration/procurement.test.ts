@@ -217,6 +217,10 @@ describe('Fahrzeugbeschaffung', () => {
 
   it.each([
     ['Preußische T 2 (Glaskasten)', 'preussen', 7.004, 'T 2', 2000],
+    ['Preußische S 4', 'preussen', 18.21, 'S 4', 16000],
+    ['Preußische S 5.2', 'preussen', 17.761, 'S 5.2', 16000],
+    ['Preußische S 5.1', 'preussen', 17.65, 'S 5.1', 16000],
+    ['Preußische S 3', 'preussen', 16.3, 'S 3', 15000],
     ['Badische P 8', 'baden', 19.035, 'P 8', 21500],
     ['Württembergische T 18', 'wuerttemberg', 14.8, 'T 18', 12000],
     ['Preußische G 12.1', 'preussen', 20.34, 'G 12.1', 21500],

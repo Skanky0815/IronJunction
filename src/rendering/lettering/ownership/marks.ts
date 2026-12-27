@@ -15,6 +15,8 @@ import { badenGold, badenInk, badenRed, saxonInk } from './states';
 const black = 0x191917;
 const ivory = 0xe9e6d9;
 const layers = {
+  oldenburgInk: [ivory, (ctx: Pen) => text(ctx, 'G.O.E.', 60, 32, 31, 116)],
+  elsassInk: [ivory, (ctx: Pen) => text(ctx, 'E.L.', 60, 32, 31, 116)],
   postField: [0xd9e1df, postField],
   postInk: [0x141923, postInk],
   locoField: [0x202126, (ctx: Pen) => dot(ctx, 60, 60, 59)],
@@ -37,6 +39,8 @@ const layers = {
 } as const;
 
 export const marks = {
+  oldenburg: { name: 'Oldenburg', height: 42, layers: ['oldenburgInk'] },
+  elsass: { name: 'Elsaß-Lothringen', height: 42, layers: ['elsassInk'] },
   reichspost: {
     name: 'Reichspost',
     height: 154,

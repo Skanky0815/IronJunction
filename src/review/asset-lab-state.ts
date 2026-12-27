@@ -1,4 +1,4 @@
-import { compareCity, compareT9, compareT92 } from './city-comparison';
+import { cityStorage } from './city-comparison';
 import { ptlKey, ptlSetup, ptlDefaults } from './asset-lab-ptl';
 import { s36Setup, s36Defaults, s36Key } from './asset-lab-s36';
 import { t18Key, t18Setup, t18Defaults } from './asset-lab-t18';
@@ -208,9 +208,7 @@ const KEY =
   (brakeCabSetup() ? brakeCabStorageKey() : null) ??
   personnelKey() ??
   (g81Setup() ? 'ironjunction.assetLab.g81.v2' : null) ??
-  (compareT92() ? 'ironjunction.assetLab.t92.v1' : null) ??
-  (compareT9() ? 'ironjunction.assetLab.t9.v1' : null) ??
-  (compareCity() ? 'ironjunction.assetLab.city.v1' : null) ??
+  cityStorage() ??
   (t11Setup() ? 'ironjunction.assetLab.t11.v1' : null) ??
   (tailSignalSetup() ? 'ironjunction.assetLab.tailSignals.v1' : null) ??
   (t3Setup() ? 'ironjunction.assetLab.t3.v3' : null) ??

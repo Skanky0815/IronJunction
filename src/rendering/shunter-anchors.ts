@@ -3,6 +3,8 @@ import { earlyEntries, g12Entries } from '../shared/g12-family';
 import { engineExtension, g12Extension } from '../shared/g12-geometry';
 import { s36Offset } from '../shared/s36-geometry';
 import { s1DisplayOffset } from './s1-model';
+import { S4, S51, S52 } from '../shared/s3-geometry';
+import { s3DisplayOffset } from './s3-model';
 import { g10lDisplayOffset } from './g10l-model';
 import { g12DisplayOffset } from './g12-model';
 import type { GameState, Vehicle } from '../shared/types';
@@ -25,6 +27,10 @@ const OFFSETS: Record<string, (unit: Unit) => number> = {
   'Bayerische S 3/6': s36Offset,
   'Preußische S 9': s9DisplayOffset,
   'Preußische S 1': s1DisplayOffset,
+  'Preußische S 3': s3DisplayOffset,
+  'Preußische S 4': () => -S4.tenderCenter,
+  'Preußische S 5.2': () => -S52.tenderCenter,
+  'Preußische S 5.1': () => -S51.tenderCenter,
   'Preußische G 3': g3DisplayOffset,
   'Preußische G 10': g10lDisplayOffset,
   ...earlyEntries(() => g12DisplayOffset),

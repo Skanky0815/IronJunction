@@ -1,3 +1,4 @@
+import { s3Lamp, s4Lamp, s51Lamp, s52Lamp } from '../shared/s3-geometry';
 import { s1Lamp } from './s1-model';
 import type { GameState, Vehicle } from '../shared/types';
 import { renderPartPoses } from './vehicle-grade';
@@ -20,10 +21,7 @@ export function g3Lamps(
       (p) => p.partId === (end > 0 ? 'engine' : 'tender'),
     );
     if (!pose) continue;
-    const lamp = (v.model === 'Preußische S 1' ? s1Lamp : g3LampPosition)(
-      end,
-      side,
-    );
+    const lamp = lampPosition(v.model)(end, side);
     lampLight(
       sink,
       pose,
@@ -31,4 +29,12 @@ export function g3Lamps(
       spot,
     );
   }
+}
+
+function lampPosition(model: string) {
+  if (model === 'Preußische S 4') return s4Lamp;
+  if (model === 'Preußische S 5.2') return s52Lamp;
+  if (model === 'Preußische S 5.1') return s51Lamp;
+  if (model === 'Preußische S 3') return s3Lamp;
+  return model === 'Preußische S 1' ? s1Lamp : g3LampPosition;
 }

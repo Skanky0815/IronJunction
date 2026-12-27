@@ -1,9 +1,16 @@
+import { t13Keys, t13Model } from './t13-layout';
 import { isT9, t9Keys } from './t11-geometry';
 import { isP8, p8Keys } from './p8-geometry';
 import { isPtl, ptlKeys } from './ptl-geometry';
 import { earlyKeys, earlyKey, isG12, g12Keys } from './g12-family';
 import { isT18, t18Keys } from './t18-geometry';
 const families = [
+  {
+    id: 't13',
+    keys: [...t13Keys],
+    matches: (model: string) => !!t13Model(model),
+    title: 'T 13 · T 13.1 · Tenderlok',
+  },
   {
     id: 't93',
     keys: [...t9Keys],

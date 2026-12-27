@@ -1,3 +1,5 @@
+import { isT13 } from '../shared/t13-layout';
+import { placedUnion } from './t13-model';
 import { cityFinish } from './t9-wuerttemberg';
 import { cityBase, type CityVariant } from './t11-layout';
 import { cityHatches } from './t11-variants';
@@ -9,19 +11,16 @@ import type { T11Motion } from './t11-motion';
 
 export const isT11MovingPart = (p: { id: string }) =>
   /:(spokes|counterweight)$/.test(p.id) ||
-  /^t11:(coupling-rod|connecting-rod|heusinger-gear|hatch):/.test(p.id);
+  /^t1[13]:(coupling-rod|connecting-rod|heusinger-gear|hatch):/.test(p.id);
 export function placedT11MovingParts(
   angle: number,
   motion: T11Motion,
   chassis: boolean,
   variant: CityVariant = 't11',
 ) {
-  const key = cityBase(variant);
-  const components = [
-    ...t11WheelParts(motion.rotation, true, key),
-    ...[-1, 1].flatMap((side) => t11MovingGear(side, motion.rotation, key)),
-    ...(!chassis ? cityHatches(key, t11Hatches(motion)) : []),
-  ];
+  if (isT13(variant))
+    return placedUnion(variant, angle, motion, chassis, true).slice(1);
+  const components = cityComponents(variant, motion, chassis);
   return cityFinish(
     placeAssembly(
       {
@@ -38,4 +37,17 @@ export function placedT11MovingParts(
       })),
     variant,
   );
+}
+
+function cityComponents(
+  variant: CityVariant,
+  motion: T11Motion,
+  chassis: boolean,
+) {
+  const key = cityBase(variant);
+  return [
+    ...t11WheelParts(motion.rotation, true, key),
+    ...[-1, 1].flatMap((side) => t11MovingGear(side, motion.rotation, key)),
+    ...(!chassis ? cityHatches(key, t11Hatches(motion)) : []),
+  ];
 }

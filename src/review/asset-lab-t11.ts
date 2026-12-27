@@ -1,6 +1,9 @@
 import { cityLayouts, type CityVariant } from '../rendering/t11-layout';
 import {
   compareCity,
+  compareT131P,
+  compareT131,
+  compareT13,
   compareT9,
   compareT92,
   comparisonCity,
@@ -133,6 +136,7 @@ function retainT11(view: LabView, asset: LabAsset, object: Container) {
 }
 export function describeT11() {
   if (!t11Setup()) return;
+  if (compareT131P() || compareT131() || compareT13()) return describeUnion();
   if (compareT9() || compareT92()) {
     document.querySelector('.toolbar > span')!.textContent = compareT92()
       ? 'Mainz 1832 · Halle 7081'
@@ -170,4 +174,23 @@ function refresh(view: LabView, asset: LabAsset, state: LabState) {
     view.hits.get(asset.id)!.children[1] as Container,
     t11PreviewMotion(asset, state),
   );
+}
+
+function describeUnion() {
+  if (compareT131P()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'T 13.1 · Oldenburg und Preußen';
+    document.querySelector('footer')!.textContent =
+      'Links Oldenburg 286, rechts Königsberg 7910. Beide im Maßstab 1:1.';
+    return;
+  }
+  if (compareT131() || compareT13()) {
+    document.querySelector('.toolbar > span')!.textContent = compareT131()
+      ? 'Oldenburg · T 13 und T 13.1'
+      : 'T 13 · Bauart Union · 11,10 m';
+    document.querySelector('footer')!.textContent = compareT131()
+      ? 'Links die Nassdampflok 219, rechts die Heißdampflok 286.'
+      : 'Preußen · Oldenburg · Elsaß-Lothringen. Schrägansicht, Gegenseite, Fahrwerk, Front und Heck.';
+    return;
+  }
 }

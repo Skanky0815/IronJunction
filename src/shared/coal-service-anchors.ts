@@ -1,3 +1,4 @@
+import { t13Entries, t13Coal } from './t13-layout';
 import { t9Entries } from './t11-geometry';
 import { p8Entries } from './p8-geometry';
 import { earlyEntries, g12Entries } from './g12-family';
@@ -9,6 +10,7 @@ import { ptlEntries, ptlServicePoints } from './ptl-geometry';
 import { s36ServicePoints } from './s36-geometry';
 import { t18Entries, t18ServicePoints } from './t18-geometry';
 import { s1ServicePoints } from './s1-geometry';
+import { s3ServicePoints } from './s3-geometry';
 import { g10lServicePoints } from './g10l-geometry';
 import { earlyServicePoints, g12ServicePoints } from './g12-geometry';
 import { t161ServicePoints } from './t161-geometry';
@@ -33,6 +35,14 @@ const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische T 16.1': t161ServicePoints('coal'),
   'Preußische T 11': t11ServicePoints('coal'),
   'Preußische T 9.2': t11ServicePoints('coal', 't92'),
+  ...t13Entries([
+    {
+      id: 'coal-box',
+      part: 'body' as const,
+      evidence: 'provisional' as const,
+      position: t13Coal,
+    },
+  ]),
   ...t9Entries(t11ServicePoints('coal', 't93')),
 
   'Preußische T 12': t11ServicePoints('coal', 't12'),
@@ -41,6 +51,10 @@ const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Bayerische S 3/6': s36ServicePoints('coal'),
   'Preußische S 9': s9ServicePoints('coal'),
   'Preußische S 1': s1ServicePoints('coal'),
+  'Preußische S 3': s3ServicePoints('coal'),
+  'Preußische S 4': s3ServicePoints('coal', 's4'),
+  'Preußische S 5.2': s3ServicePoints('coal', 's52'),
+  'Preußische S 5.1': s3ServicePoints('coal', 's51'),
   'Preußische G 10': g10lServicePoints('coal'),
   ...earlyEntries((k) => earlyServicePoints('coal', k)),
   ...g12Entries((r) => g12ServicePoints('coal', r)),

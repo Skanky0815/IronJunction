@@ -1,3 +1,5 @@
+import { isT13 } from '../shared/t13-layout';
+import { unionPlates } from './t13-model';
 import { t9Signs } from './t9-wuerttemberg';
 import type { CityVariant } from './t11-layout';
 import { attachWorkshop, fixedBoilerPart } from './workshop-animation';
@@ -50,6 +52,7 @@ export const T11_PLAQUES: Plaque[] = [
   ...cabSigns(T11.cabFront - 0.52, 1.3, (T11.cabFloorZ + 2.67) / 2),
 ];
 export function cityPlates(key: CityVariant): Plaque[] {
+  if (isT13(key)) return unionPlates(key);
   if (key === 't92')
     return [
       [

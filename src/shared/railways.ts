@@ -1,4 +1,4 @@
-export const railways = {
+const wagonRailways = {
   preussen: 'Preußen',
   bayern: 'Bayern',
   sachsen: 'Sachsen',
@@ -6,10 +6,18 @@ export const railways = {
   baden: 'Baden',
 };
 
+export const railways = {
+  ...wagonRailways,
+  oldenburg: 'Oldenburg',
+  elsass: 'Elsaß-Lothringen',
+};
+export const supplierIds = Object.keys(railways) as Railway[];
 export type Railway = keyof typeof railways;
 
-export const railwayIds = Object.keys(railways) as Railway[];
+export const railwayIds = Object.keys(wagonRailways) as Railway[];
 export const railwayCodes: Record<Railway, string> = {
+  oldenburg: 'G.O.E.',
+  elsass: 'E.L.',
   preussen: 'K.P.E.V.',
   bayern: 'K.Bay.Sts.B.',
   sachsen: 'K.Sächs.Sts.E.B.',
@@ -18,6 +26,8 @@ export const railwayCodes: Record<Railway, string> = {
 };
 
 const designations: Record<Railway, string> = {
+  oldenburg: 'Oldenburgische',
+  elsass: 'Elsaß-Lothringische',
   preussen: 'Preußische',
   bayern: 'Bayerische',
   sachsen: 'Sächsische',

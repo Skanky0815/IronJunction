@@ -1,4 +1,4 @@
-import { railwayIds, railways, type Railway } from '../../shared/railways';
+import { supplierIds, railways, type Railway } from '../../shared/railways';
 import { RailwayBadge } from './RailwayBadge';
 
 export type RailwayFilterProps = {
@@ -9,7 +9,7 @@ export type RailwayFilterProps = {
 export function RailwayFilter({ railway, onRailway }: RailwayFilterProps) {
   return (
     <div className="railway-filter" role="group" aria-label="Bahnverwaltung">
-      {[null, ...railwayIds].map((id) => {
+      {[null, ...supplierIds].map((id) => {
         const name = id ? railways[id] : 'Alle';
         return (
           <button

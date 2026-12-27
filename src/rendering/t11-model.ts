@@ -1,3 +1,5 @@
+import { isT13 } from '../shared/t13-layout';
+import { placedUnion } from './t13-model';
 import { cityFinish } from './t9-wuerttemberg';
 import { cityBase, type CityVariant, type CityKey } from './t11-layout';
 import { cityAnchors, cityFrame, cityBody, cityHatches } from './t11-variants';
@@ -50,6 +52,7 @@ export function placedT11Parts(
   motion: T11Motion = T11_REST,
   variant: CityVariant = 't11',
 ) {
+  if (isT13(variant)) return placedUnion(variant, angle, motion, chassis);
   const key = cityBase(variant);
   return cityFinish(
     placeAssembly({ id: 't11', parts: t11Parts(chassis, motion, key) }, {}).map(

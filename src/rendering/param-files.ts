@@ -1,3 +1,4 @@
+import t13Params from './params/t13.params.json' with { type: 'json' };
 import bay243Params from './params/bay243.params.json' with { type: 'json' };
 import itvParams from './params/itv.params.json' with { type: 'json' };
 import r33Params from './params/r33.params.json' with { type: 'json' };
@@ -49,6 +50,10 @@ import fischwagenParams from './params/fischwagen.params.json' with { type: 'jso
 import postParams from './params/post.params.json' with { type: 'json' };
 import beerParams from './params/beer.params.json' with { type: 'json' };
 import s1Params from './params/s1.params.json' with { type: 'json' };
+import s3Params from './params/s3.params.json' with { type: 'json' };
+import s4Params from './params/s4.params.json' with { type: 'json' };
+import s52Params from './params/s52.params.json' with { type: 'json' };
+import s51Params from './params/s51.params.json' with { type: 'json' };
 import ptlParams from './params/ptl.params.json' with { type: 'json' };
 import t18Params from './params/t18.params.json' with { type: 'json' };
 import vicParams from './params/vic.params.json' with { type: 'json' };
@@ -83,6 +88,7 @@ export const PARAM_FILES: Record<string, ParamFile> = {
   pw4: file('pw4', pw4Params),
   pw3: file('pw3', pw3Params),
   t3: file('t3', t3Params),
+  t13: file('t13', t13Params),
   t11: file('t11', t11Params),
   t161: file('t161', t161Params),
   g3: file('g3', g3Params),
@@ -108,6 +114,10 @@ export const PARAM_FILES: Record<string, ParamFile> = {
   post: file('post', postParams),
   beer: file('beer', beerParams),
   s1: file('s1', s1Params),
+  s3: file('s3', s3Params),
+  s4: file('s4', s4Params),
+  s52: file('s52', s52Params),
+  s51: file('s51', s51Params),
   gwl: file('gwl', gwlParams),
   pwpostl: file('pwpostl', postLocalParams),
   local: file('local', localParams),

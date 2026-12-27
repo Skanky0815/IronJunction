@@ -1,3 +1,4 @@
+import { t13Entries, t13Sand } from './t13-layout';
 import { t9Entries } from './t11-geometry';
 import { citySand } from './t11-geometry';
 import { p8Entries } from './p8-geometry';
@@ -10,6 +11,7 @@ import { ptlEntries, ptlServicePoints } from './ptl-geometry';
 import { s36ServicePoints } from './s36-geometry';
 import { t18Entries, t18ServicePoints } from './t18-geometry';
 import { s1ServicePoints } from './s1-geometry';
+import { s3ServicePoints } from './s3-geometry';
 import { g10lServicePoints } from './g10l-geometry';
 import { earlyServicePoints, g12ServicePoints } from './g12-geometry';
 import { t161ServicePoints } from './t161-geometry';
@@ -44,6 +46,7 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische T 16.1': t161ServicePoints('sand'),
   'Preußische T 11': [anchor('sand:fill', 'body', T11_SAND_INLET)],
   'Preußische T 9.2': [anchor('sand:fill', 'body', citySand.t92)],
+  ...t13Entries([anchor('sand:fill', 'body', t13Sand)]),
   ...t9Entries([anchor('sand:fill', 'body', citySand.t93)]),
 
   'Preußische T 12': [anchor('sand:fill', 'body', citySand.t12)],
@@ -56,6 +59,10 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Bayerische S 3/6': s36ServicePoints('sand'),
   'Preußische S 9': s9ServicePoints('sand'),
   'Preußische S 1': s1ServicePoints('sand'),
+  'Preußische S 3': s3ServicePoints('sand'),
+  'Preußische S 4': s3ServicePoints('sand', 's4'),
+  'Preußische S 5.2': s3ServicePoints('sand', 's52'),
+  'Preußische S 5.1': s3ServicePoints('sand', 's51'),
   'Preußische G 10': g10lServicePoints('sand'),
   ...earlyEntries((k) => earlyServicePoints('sand', k)),
   ...g12Entries((r) => g12ServicePoints('sand', r)),

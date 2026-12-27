@@ -76,6 +76,13 @@ function itvLamps(
 }
 const usesG81Lamps = (v: Vehicle) =>
   isG81Vehicle(v) || v.model === 'Preußische G 10' || hasG12Chassis(v.model);
+const expressLamps = new Set([
+  'Preußische S 1',
+  'Preußische S 3',
+  'Preußische S 4',
+  'Preußische S 5.2',
+  'Preußische S 5.1',
+]);
 function modularLamps(
   sink: LampSink,
   v: Vehicle,
@@ -88,7 +95,7 @@ function modularLamps(
   else if (tankLights[v.model]) tankLamps(sink, v, mode, pose, tail);
   else if (isS9Vehicle(v) || v.model === 'Bayerische S 3/6')
     s9Lamps(sink, v, mode, s, tail);
-  else if (isG3Vehicle(v) || v.model === 'Preußische S 1')
+  else if (isG3Vehicle(v) || expressLamps.has(v.model))
     g3Lamps(sink, v, mode, s, tail);
   else if (isP8Vehicle(v)) p8Lamps(sink, v, mode, s, tail);
   else if (usesG81Lamps(v)) g81Lamps(sink, v, mode, s, tail);

@@ -134,6 +134,10 @@ const modularEngines = [
   's9',
   'g3',
   's1',
+  's3',
+  's4',
+  's52',
+  's51',
   'g12',
   'g10l',
 ];

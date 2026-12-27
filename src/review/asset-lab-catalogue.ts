@@ -95,6 +95,10 @@ export type Definition = {
       | 't161'
       | 'g3'
       | 's1'
+      | 's3'
+      | 's4'
+      | 's52'
+      | 's51'
       | 'g12'
       | 'g10l'
       | 'g81'
@@ -163,6 +167,10 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...t161Catalogue(),
   ...g3Catalogue(),
   ...g10lCatalogue('s1'),
+  ...g10lCatalogue('s3'),
+  ...g10lCatalogue('s4'),
+  ...g10lCatalogue('s52'),
+  ...g10lCatalogue('s51'),
   ...g10lCatalogue('g12', undefined, 'g121'),
   ...g10lCatalogue('g12', undefined, 'g121-sachsen'),
   ...g10lCatalogue('g12'),
@@ -174,6 +182,11 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...t11Catalogue('t12'),
   ...t11Catalogue('t92'),
   ...t11Catalogue('t93'),
+  ...t11Catalogue('t13'),
+  ...t11Catalogue('t131'),
+  ...t11Catalogue('t131p'),
+  ...t11Catalogue('t13o'),
+  ...t11Catalogue('t13el'),
   ...t11Catalogue('t9w'),
   ...t3Catalogue(),
   ...pw3Catalogue(),

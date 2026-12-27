@@ -24,7 +24,7 @@ import { s9PreviewSpec } from './asset-lab-s9';
 import { t161PreviewSpec } from './asset-lab-t161';
 import { g3PreviewSpec } from './asset-lab-g3';
 import { s1PreviewSpec } from './asset-lab-s1-preview';
-import { g10lPreviewSpec } from './asset-lab-g10l';
+import { g10lPreviewSpec, isTenderPreview } from './asset-lab-g10l';
 import { g81PreviewSpec } from './asset-lab-g81-preview';
 import { t11PreviewSpec } from './asset-lab-t11-preview';
 import { t3PreviewSpec } from './asset-lab-t3-preview';
@@ -202,9 +202,8 @@ function animatedPreviewSpec(kind: string): PreviewSpec {
   if (isWaterCrane(kind)) return cranePreviewSpec();
   return trackPreviewSpec(object);
 }
-function locomotivePreviewSpec(
-  object: ReturnType<typeof definition>['object'],
-) {
+type LabObject = ReturnType<typeof definition>['object'];
+function locomotivePreviewSpec(object: LabObject) {
   if (object?.type === 'p8') return p8PreviewSpec(object.variant);
   if (object?.type === 's9') return s9PreviewSpec();
   if (object?.type === 's36') return s36Preview();
@@ -217,14 +216,14 @@ function locomotivePreviewSpec(
   if (object?.type === 't161') return t161PreviewSpec(object.variant);
   if (object?.type === 'g3') return g3PreviewSpec();
   if (object?.type === 's1') return s1PreviewSpec(object.variant);
-  if (object?.type === 'g10l' || object?.type === 'g12')
-    return g10lPreviewSpec(object.type);
+  const k = object?.type;
+  if (isTenderPreview(k)) return g10lPreviewSpec(k);
   if (object?.type === 'g81') return g81PreviewSpec(object.variant);
   if (object?.type === 't11') return t11PreviewSpec(object.variant);
   if (object?.type === 't3') return t3PreviewSpec(object.variant);
   return null;
 }
-function trackPreviewSpec(object: ReturnType<typeof definition>['object']) {
+function trackPreviewSpec(object: LabObject) {
   if (object?.type === 'signal') return signalSpec(object.variant);
   if (object?.type === 'turnout' && object.variant.startsWith('slip-'))
     return slipPreviewSpec(object.variant);

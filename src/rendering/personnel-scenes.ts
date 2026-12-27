@@ -1,4 +1,10 @@
 import { placedS1Parts } from './s1-model';
+import {
+  placedS3Parts,
+  placedS4Parts,
+  placedS51Parts,
+  placedS52Parts,
+} from './s3-model';
 import { placedG10lParts } from './g10l-model';
 import { placedG12Parts } from './g12-model';
 import { locoRide, rideStyle } from './shunter-ride';
@@ -132,6 +138,10 @@ const CREW_STUDIES: Record<string, [string, () => PlacedPart[]]> = {
   g10l: ['Preußische G 10', () => placedG10lParts()],
   g12: ['Preußische G 12', () => placedG12Parts()],
   s1: ['Preußische S 1', () => placedS1Parts()],
+  s4: ['Preußische S 4', () => placedS4Parts()],
+  s52: ['Preußische S 5.2', () => placedS52Parts()],
+  s51: ['Preußische S 5.1', () => placedS51Parts()],
+  s3: ['Preußische S 3', () => placedS3Parts()],
   g3: ['Preußische G 3', () => placedG3Parts()],
 };
 const OPEN_CAB =

@@ -23,6 +23,16 @@ const prussianServices: Record<string, ServiceClass> = {
     tractiveEffort: 95,
     info: 'Kräftige Tenderlok für Personen- und Güterzüge auf Nebenbahnen. Mit vorderer Laufachse fährt sie in beiden Richtungen gleich gut und braucht keine Drehscheibe.',
   },
+  'T 13': {
+    categories: ['Ng', 'Üb', 'Lz'],
+    tractiveEffort: 115,
+    info: 'Vier gekuppelte Achsen machen die T 13 für schweren Verschub, Übergaben und Nahgüterzüge geeignet. Sie erreicht in beiden Richtungen 45 km/h.',
+  },
+  'T 13.1': {
+    categories: ['Ng', 'Üb', 'Lz'],
+    tractiveEffort: 115,
+    info: 'Die Heißdampflok zieht Nahgüterzüge und Übergaben mit bis zu 45 km/h. Gegenüber der T 13 hat sie mehr Leistung und größere Wasser- und Kohlevorräte.',
+  },
   'T 12': {
     tractiveEffort: 110,
     categories: ['E', 'P', 'Ng', 'Üb', 'Lz'],
@@ -77,6 +87,26 @@ const prussianServices: Record<string, ServiceClass> = {
     tractiveEffort: 55,
     info: 'Frühe Schnellzuglok für das Flachland. Die Normalbauart hat zwei gleich große Zylinder und einen dreiachsigen Schlepptender.',
   },
+  'S 3': {
+    categories: ['S', 'D', 'E', 'Lz'],
+    tractiveEffort: 60,
+    info: 'Zweizylinder-Verbundlok für leichte Schnell- und Eilzüge im Flachland. Der dreiachsige Tender fasst 15 m³ Wasser.',
+  },
+  'S 4': {
+    categories: ['S', 'D', 'E', 'Lz'],
+    tractiveEffort: 65,
+    info: 'Heißdampflok für Schnell- und Eilzüge im Flachland. Der vierachsige Tender fasst 16 m³ Wasser.',
+  },
+  'S 5.1': {
+    categories: ['S', 'D', 'E', 'Lz'],
+    tractiveEffort: 62.8,
+    info: 'Vierzylinder-Verbundlok für Schnell- und Eilzüge im Flachland. Der Tender fasst 16 m³ Wasser.',
+  },
+  'S 5.2': {
+    categories: ['S', 'D', 'E', 'Lz'],
+    tractiveEffort: 65,
+    info: 'Zweizylinder-Verbundlok für Schnell- und Eilzüge im Flachland. Der Tender fasst 16 m³ Wasser.',
+  },
   'S 9': {
     categories: ['S', 'D', 'E', 'Lz'],
     tractiveEffort: 100,
@@ -88,6 +118,11 @@ export const serviceClasses: Partial<
   Record<Railway, Record<string, ServiceClass>>
 > = {
   preussen: prussianServices,
+  oldenburg: {
+    'T 13': prussianServices['T 13'],
+    'T 13.1': prussianServices['T 13.1'],
+  },
+  elsass: { 'T 13': prussianServices['T 13'] },
   wuerttemberg: {
     'T 9': {
       ...prussianServices['T 9.3'],

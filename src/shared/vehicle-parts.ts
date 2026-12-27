@@ -3,6 +3,7 @@ import { hasG12Chassis } from './g12-family';
 import { g12, engineExtension } from './g12-geometry';
 import { S36 } from './s36-geometry';
 import { S1 } from './s1-geometry';
+import { S3, S4, S51, S52 } from './s3-geometry';
 import {
   G3_ENGINE_CENTER,
   G3_ENGINE_LENGTH,
@@ -23,24 +24,26 @@ export const G10L_LENGTH = 18.912;
 export const G81_LENGTH = 18.29;
 export const G81_TENDER_FRACTION = 0.356;
 export type VehiclePart = { id: VehiclePartId; center: number; length: number };
+const expressParts = new Map<
+  string,
+  Pick<
+    typeof S3,
+    'engineCenter' | 'tenderCenter' | 'half' | 'joint' | 'tenderFront'
+  >
+>([
+  ['Bayerische S 3/6', S36],
+  ['Preußische S 1', S1],
+  ['Preußische S 3', S3],
+  ['Preußische S 4', S4],
+  ['Preußische S 5.2', S52],
+  ['Preußische S 5.1', S51],
+]);
 export function vehicleParts(model: string, length: number): VehiclePart[] {
-  if (model === 'Bayerische S 3/6')
+  const g = expressParts.get(model);
+  if (g)
     return [
-      { id: 'engine', center: S36.engineCenter, length: S36.half - S36.joint },
-      {
-        id: 'tender',
-        center: S36.tenderCenter,
-        length: S36.half + S36.tenderFront,
-      },
-    ];
-  if (model === 'Preußische S 1')
-    return [
-      { id: 'engine', center: S1.engineCenter, length: S1.half - S1.joint },
-      {
-        id: 'tender',
-        center: S1.tenderCenter,
-        length: S1.half + S1.tenderFront,
-      },
+      { id: 'engine', center: g.engineCenter, length: g.half - g.joint },
+      { id: 'tender', center: g.tenderCenter, length: g.half + g.tenderFront },
     ];
   if (model === 'Preußische S 9') return s9Parts(length / S9_LENGTH);
   if (model === 'Preußische G 3') return g3Parts(length / G3_LENGTH);

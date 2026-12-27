@@ -1,3 +1,4 @@
+import { t13Entries } from '../../shared/t13-layout';
 import { incline, type Inclination } from '../vehicle-grade';
 import { earlyEngineAnchors } from '../g12-model';
 import { cityLayouts } from '../t11-layout';
@@ -14,6 +15,7 @@ import { ptlEntries, PTL } from '../../shared/ptl-geometry';
 import { S36 } from '../../shared/s36-geometry';
 import { t18Entries, T18 } from '../../shared/t18-geometry';
 import { S1 } from '../../shared/s1-geometry';
+import { S3, S4, S51, S52 } from '../../shared/s3-geometry';
 import { G10L } from '../../shared/g10l-geometry';
 import { T161 } from '../../shared/t161-geometry';
 import { G81_ENGINE_CENTER } from '../../shared/g81-geometry';
@@ -111,6 +113,14 @@ const POINTS: Record<string, SteamPoints> = {
     valve: at(-1.35, 0, 3.4),
     radius: cityLayouts.t92.radius,
   },
+  ...t13Entries<SteamPoints>({
+    part: 'body',
+    shift: 0,
+    chimney: at(3.88, 0, 4.2),
+    cylinder: at(4.14, 1.14, 0.74),
+    valve: at(-1.57, 0, 3.76),
+    radius: 0.625,
+  }),
   ...t9Entries<SteamPoints>({
     part: 'body',
     shift: 0,
@@ -193,6 +203,38 @@ const POINTS: Record<string, SteamPoints> = {
     cylinder: at(8.3, 1.15, 0.9),
     valve: at(0.55, 0, 3.8),
     radius: 0.99,
+  },
+  'Preußische S 4': {
+    part: 'engine',
+    shift: S4.shift - S4.engineCenter,
+    chimney: S4.chimney,
+    cylinder: S3.cylinder,
+    valve: S3.valve,
+    radius: S3.radius,
+  },
+  'Preußische S 5.2': {
+    part: 'engine',
+    shift: S52.shift - S52.engineCenter,
+    chimney: S52.chimney,
+    cylinder: S3.cylinder,
+    valve: S3.valve,
+    radius: S3.radius,
+  },
+  'Preußische S 5.1': {
+    part: 'engine',
+    shift: S51.shift - S51.engineCenter,
+    chimney: S51.chimney,
+    cylinder: S3.cylinder,
+    valve: S3.valve,
+    radius: S3.radius,
+  },
+  'Preußische S 3': {
+    part: 'engine',
+    shift: -S3.engineCenter,
+    chimney: S3.chimney,
+    cylinder: S3.cylinder,
+    valve: S3.valve,
+    radius: S3.radius,
   },
   'Preußische S 1': {
     part: 'engine',

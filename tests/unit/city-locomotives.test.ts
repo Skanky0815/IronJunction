@@ -1,3 +1,4 @@
+import { t13Keys, isT13 } from '../../src/shared/t13-layout';
 import {
   placedT11MovingParts,
   isT11MovingPart,
@@ -15,19 +16,25 @@ import { coalFillingAnchors } from '../../src/shared/coal-service-anchors';
 import { sandFillingAnchors } from '../../src/shared/vehicle-sand-anchors';
 import { locomotiveClass } from '../../src/simulation/locomotive-classes';
 import { plateText } from '../../src/rendering/loco-plates';
-it.each(['t92', 't93', 't12', 't9w'] as const)(
+it.each(['t92', 't93', 't12', 't9w', ...t13Keys] as const)(
   '%s nutzt im Kauf, Fuhrpark und Betrieb dasselbe Modell',
   (key) => {
     const v = previewCity(key);
     expect(locomotiveClass(v.model)?.number).toBe(v.number);
     expect(offers().find((o) => o.model === v.model)?.suppliers).toContain(
-      key === 't9w' ? 'wuerttemberg' : 'preussen',
+      key === 't13o' || key === 't131'
+        ? 'oldenburg'
+        : key === 't13el'
+          ? 'elsass'
+          : key === 't9w'
+            ? 'wuerttemberg'
+            : 'preussen',
     );
     expect(
       fleetEntries.flatMap((e) => e.variants).find((e) => e.model === v.model)
         ?.purchasable,
     ).toBe(true);
-    expect(plateText('front', v.number.replace(/\d{4}$/, '7890'))).toContain(
+    expect(plateText('front', v.number.replace(/\d+$/, '7890'))).toContain(
       '7890',
     );
     const pose = { x: 0, y: 0, angle: 0 };
@@ -41,7 +48,8 @@ it.each(['t92', 't93', 't12', 't9w'] as const)(
         undefined,
         key,
       );
-      const anchor = (id: string) => assemblyAnchor(parts, 't11', id)!;
+      const anchor = (id: string) =>
+        assemblyAnchor(parts, isT13(key) ? 't13' : 't11', id)!;
       expect(shunterAnchor(v, end)?.x).toBeCloseTo(
         end * anchor('crew:' + end).x,
       );
@@ -70,12 +78,15 @@ it('gruppiert die württembergische T 9 mit der T 9.3 im Fuhrpark', () => {
   ]);
 });
 
-it('führt das Gestänge und die offenen Luken der T 9.2 im Spiel wie im Gesamtmodell', () => {
-  const motion = { rotation: 1.04, coal: 0.6, sand: 1, water: 0.8 };
-  const parts = placedT11Parts(0, false, motion, 't92').filter(isT11MovingPart);
-  const moving = placedT11MovingParts(0, motion, false, 't92');
-  expect(moving.length).toBeGreaterThan(10);
-  const byId = new Map(parts.map((p) => [p.id, p]));
-  for (const part of moving) expect(part).toEqual(byId.get(part.id));
-  expect(moving.length).toBe(parts.length);
-});
+it.each(['t92', ...t13Keys] as const)(
+  'führt das Gestänge und die offenen Luken von %s im Spiel wie im Gesamtmodell',
+  (key) => {
+    const motion = { rotation: 1.04, coal: 0.6, sand: 1, water: 0.8 };
+    const parts = placedT11Parts(0, false, motion, key).filter(isT11MovingPart);
+    const moving = placedT11MovingParts(0, motion, false, key);
+    expect(moving.length).toBeGreaterThan(10);
+    const byId = new Map(parts.map((p) => [p.id, p]));
+    for (const part of moving) expect(part).toEqual(byId.get(part.id));
+    expect(moving.length).toBe(parts.length);
+  },
+);

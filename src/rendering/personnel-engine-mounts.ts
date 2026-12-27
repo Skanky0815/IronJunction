@@ -1,3 +1,5 @@
+import { t13Entries, t13Model } from '../shared/t13-layout';
+import { unionAnchors } from './t13-model';
 import { earlyEngineCenter } from '../shared/g12-geometry';
 import { t9Entries } from '../shared/t11-geometry';
 import { cityBase, cityKey, cityLayouts } from './t11-layout';
@@ -22,6 +24,8 @@ import { s36Offset } from '../shared/s36-geometry';
 import { s36Crew } from './s36-anchors';
 import { anchors as t18Anchors } from './t18-anchors';
 import { s1Crew, s1DisplayOffset } from './s1-model';
+import { S4, S51, S52 } from '../shared/s3-geometry';
+import { s3Crew, s3DisplayOffset } from './s3-model';
 import { g10lAnchors } from './g10l-anchors';
 import { g12Anchors } from './g12-anchors';
 import { g10lDisplayOffset } from './g10l-model';
@@ -82,6 +86,10 @@ function componentOffset(model: string) {
   if (model === 'Bayerische S 3/6') return s36Offset('engine');
   if (model === 'Preußische S 9') return s9DisplayOffset('engine');
   if (model === 'Preußische S 1') return s1DisplayOffset('engine');
+  if (model === 'Preußische S 4') return -S4.engineCenter;
+  if (model === 'Preußische S 5.2') return -S52.engineCenter;
+  if (model === 'Preußische S 5.1') return -S51.engineCenter;
+  if (model === 'Preußische S 3') return s3DisplayOffset('engine');
   if (model === 'Preußische G 3') return g3DisplayOffset('engine');
   return g81DisplayOffset('engine');
 }
@@ -100,6 +108,7 @@ const TURNED: Record<string, [number, number]> = {
   'Preußische T 3': [0.85, 0.08],
   'Preußische T 16.1': [0.65, 0],
   'Preußische T 9.2': [0.85, 0.08],
+  ...t13Entries<[number, number]>([0.85, 0.08]),
   ...t9Entries<[number, number]>([0.85, 0.08]),
 
   'Preußische T 12': [0.85, 0.08],
@@ -112,6 +121,10 @@ const TURNED: Record<string, [number, number]> = {
   'Bayerische S 3/6': [0.08, 0.07],
   'Preußische S 9': [0.5, 0.08],
   'Preußische S 1': [0.4, 0.08],
+  'Preußische S 3': [0.4, 0.08],
+  'Preußische S 4': [0.4, 0.08],
+  'Preußische S 5.2': [0.4, 0.08],
+  'Preußische S 5.1': [0.4, 0.08],
   'Preußische G 3': [0.4, 0.08],
 };
 function turnedSpot(model: string, at: Vec3) {
@@ -144,13 +157,21 @@ function engineAnchors(model: string) {
   if (model === 'Bayerische S 3/6') return s36Crew;
   if (model === 'Preußische S 9') return s9CrewAnchors();
   if (model === 'Preußische S 1') return s1Crew();
+  if (model === 'Preußische S 4') return s3Crew(S4.shift);
+  if (model === 'Preußische S 5.2') return s3Crew(S52.shift);
+  if (model === 'Preußische S 5.1') return s3Crew(S51.shift);
+  if (model === 'Preußische S 3') return s3Crew();
   if (model === 'Preußische G 3') return g3CrewAnchors();
   if (model === 'Preußische T 3') return t3AttachmentAnchors();
   if (isT18(model)) return t18Anchors;
   if (model === 'Preußische T 16.1') return t161CrewAnchors();
+  const union = t13Model(model);
+  if (union) return unionAnchors(union);
   if (cityLayouts[cityKey(model)].model === model)
     return cityAnchors(cityBase(cityKey(model)), t11Anchors());
-  if (model !== 'Preußische G 8.1') return null;
+  return model === 'Preußische G 8.1' ? g81Crew() : null;
+}
+function g81Crew() {
   const a = g81Anchors('engine');
   return {
     'crew:driver': a['crew:right'],

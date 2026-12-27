@@ -16,6 +16,12 @@ import { placedG10lParts } from '../../rendering/g10l-model';
 import { placedP8Parts } from '../../rendering/p8-model';
 import { placedS9Parts } from '../../rendering/s9-model';
 import { placedS1Parts } from '../../rendering/s1-model';
+import {
+  placedS3Parts,
+  placedS4Parts,
+  placedS52Parts,
+  placedS51Parts,
+} from '../../rendering/s3-model';
 import { ptlModel } from '../../rendering/ptl-prussian';
 import { t18Variant } from '../../rendering/t18-variant';
 import { placedVic } from '../../rendering/vic-model';
@@ -60,6 +66,27 @@ const LOCOS: [string, string, Builder][] = [
     () => placedT11Parts(0, false, undefined, 't9w'),
   ],
   ['t92', 'Preußische T 9.2', () => placedT11Parts(0, false, undefined, 't92')],
+  [
+    't131p',
+    'Preußische T 13.1 · Königsberg 7910',
+    () => placedT11Parts(0, false, undefined, 't131p'),
+  ],
+  [
+    't131',
+    'Oldenburgische T 13.1',
+    () => placedT11Parts(0, false, undefined, 't131'),
+  ],
+  ['t13', 'Preußische T 13', () => placedT11Parts(0, false, undefined, 't13')],
+  [
+    't13o',
+    'Oldenburgische T 13',
+    () => placedT11Parts(0, false, undefined, 't13o'),
+  ],
+  [
+    't13el',
+    'Elsaß-Lothringische T 13',
+    () => placedT11Parts(0, false, undefined, 't13el'),
+  ],
   ['t11', 'T 11', () => placedT11Parts()],
   [
     't12',
@@ -90,6 +117,10 @@ const LOCOS: [string, string, Builder][] = [
   ['p8-baden', 'Badische P 8', () => p8Finish(placedP8Parts(), true)],
   ['s9', 'S 9', () => placedS9Parts()],
   ['s1', 'S 1', () => placedS1Parts()],
+  ['s3', 'S 3', () => placedS3Parts()],
+  ['s4', 'S 4', () => placedS4Parts()],
+  ['s52', 'S 5.2', () => placedS52Parts()],
+  ['s51', 'S 5.1', () => placedS51Parts()],
   ['ptl', ptlModels.bayern, () => ptlModel(ptlModels.bayern)()],
   ['ptl-preussen', ptlModels.preussen, () => ptlModel(ptlModels.preussen)()],
   ['t18', 'Preußische T 18', () => t18Variant('preussen').placed()],

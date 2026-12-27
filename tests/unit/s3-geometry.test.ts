@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import {
+  placedS4Parts,
+  placedS4MovingParts,
+  placedS52Parts,
+  placedS51Parts,
+  placedS52MovingParts,
+  placedS51MovingParts,
+  placedS3Parts,
+  placedS3MovingParts,
+  isS3MovingPart,
+} from '../../src/rendering/s3-model';
+import { S3, S4, S51, S52 } from '../../src/shared/s3-geometry';
+import { waterFillingAnchors } from '../../src/shared/vehicle-service-anchors';
+import { sandFillingAnchors } from '../../src/shared/vehicle-sand-anchors';
+import { coalFillingAnchors } from '../../src/shared/coal-service-anchors';
+
+describe.each([
+  ['Preußische S 3', S3, 0, placedS3Parts, placedS3MovingParts],
+  ['Preußische S 4', S4, S4.shift, placedS4Parts, placedS4MovingParts],
+  ['Preußische S 5.2', S52, S52.shift, placedS52Parts, placedS52MovingParts],
+  ['Preußische S 5.1', S51, S51.shift, placedS51Parts, placedS51MovingParts],
+] as const)('%s', (model, spec, shift, parts, movingParts) => {
+  it.each([0, Math.PI])(
+    'dreht die Versorgungsanschlüsse bei %s mit',
+    (angle) => {
+      for (const [anchors, at] of [
+        [waterFillingAnchors, spec.water],
+        [coalFillingAnchors, spec.coal],
+        [sandFillingAnchors, spec.sand],
+      ] as const) {
+        const [a] = anchors(model, { x: 10, y: 2, angle });
+        expect(a.position.x).toBeCloseTo(10 + Math.cos(angle) * (at.x + shift));
+        expect(a.position.z).toBe(at.z);
+      }
+    },
+  );
+  it.each(['engine', 'tender'] as const)(
+    'animiert alle beweglichen Teile am %s',
+    (unit) => {
+      const rest = parts(0, unit).filter(isS3MovingPart);
+      const moving = movingParts(0, { rotation: 1, water: 1, sand: 1 }, unit);
+      expect(moving.map((p) => p.id)).toEqual(rest.map((p) => p.id));
+      expect(moving.some((p) => p.id.endsWith(':spokes'))).toBe(true);
+      for (const suffix of unit === 'engine'
+        ? ['sand-lid', 'connecting-rod:1', 'coupling-rods:-1']
+        : ['water-lid']) {
+        const idx = rest.findIndex((p) => p.id.endsWith(suffix));
+        expect(idx).toBeGreaterThanOrEqual(0);
+        expect(moving[idx]).not.toEqual(rest[idx]);
+      }
+    },
+  );
+});
