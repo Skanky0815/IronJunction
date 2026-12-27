@@ -1,3 +1,8 @@
+import { levels as previews } from '../../src/test-levels/levels/hoerprobe';
+import { levelData, stationKeys } from '../../src/levels/catalog';
+import { quayWorld } from '../../src/levels/quay';
+import { startStation } from '../../src/simulation/district';
+import { cargoSound, works } from '../../src/ui/sound/industry-profiles';
 import { describe, expect, it } from 'vitest';
 import { industryFocusPoint } from '../../src/rendering/industry-focus';
 import { industryState, storeState } from '../../src/simulation/economy-state';
@@ -64,3 +69,59 @@ describe('Betriebsgeräusche', () => {
     expect(pouring()).toBe(false);
   });
 });
+
+describe('Betriebe aller Stationen', () => {
+  it.each(stationKeys)(
+    'ordnet in %s jedem örtlichen Betrieb einen Klang zu',
+    (station) => {
+      const s = startStation(station, false);
+      s.paused = false;
+      for (const site of levelData(station).sites) {
+        if (site.external) continue;
+        const id = works(site.id);
+        expect(id).toBe(site.id);
+        expect(industrySounds(s, null, [], id).map((x) => x.name)).toContain(
+          'clock',
+        );
+      }
+    },
+  );
+
+  it('unterscheidet Ladegeräusche am selben Gleis nach Ware', () => {
+    expect(cargoSound('Kartoffeln')).toBe('sacks');
+    expect(cargoSound('Kohle')).toBe('coalwork');
+    expect(cargoSound('Schnittholz')).toBe('timber');
+    expect(cargoSound('Seefisch')).toBe('crates');
+  });
+
+  it('folgt der Kaikante auch bei stillstehender Produktion', () => {
+    const s = startStation('westhafen', false);
+    s.paused = false;
+    for (const site of s.economy.industries)
+      for (const r of site.recipes) r.status = 'closed';
+    const quay = s.network.quay!;
+    for (const x of [0, quay.length / 2, quay.length]) {
+      const ears = cabEars({ ...quayWorld(quay, { x, y: 0 }), angle: 0 }, 0);
+      expect(industrySounds(s, ears, [], null).map((x) => x.name)).toEqual([
+        'waterfront',
+      ]);
+    }
+  });
+});
+
+it.each(previews())(
+  '$id startet pausiert mitten in den Ladearbeiten',
+  ({ build }) => {
+    const state = build();
+    const [order] = state.orders;
+    expect(state.paused).toBe(true);
+    expect(order.phase).toBe('working');
+    const poses = vehiclePoses(state);
+    const wagon = poses.find((v) => v.id === order.vehicleId)!;
+    const ears = cabEars(wagon, 0);
+    expect(industrySounds(state, ears, poses, null)).toEqual([]);
+    state.paused = false;
+    const playing = industrySounds(state, ears, poses, null);
+    expect(playing.map((x) => x.name)).toContain(cargoSound(order.commodity));
+  },
+);

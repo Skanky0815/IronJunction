@@ -45,7 +45,7 @@ export function SoundOptions() {
       <VolumeSlider
         group="industry"
         title="Industrie &amp; Gewerbe"
-        hint="Maschinen und Verladung am Sägewerk und Schotterwerk sowie die Geräusche im Betriebsfenster."
+        hint="Geräusche der Betriebe, Ladearbeiten am Wagen, Hafenwasser und Türen im Betriebsfenster."
       />
     </OptionsSection>
   );

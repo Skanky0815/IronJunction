@@ -21,7 +21,7 @@ import {
 } from '../simulation/economy-wagons';
 import { applyCommand, tick } from '../simulation/engine';
 import { industry, siteIndustry, storeConfig } from '../simulation/industries';
-import { stateLevel } from '../levels/catalog';
+import { stateLevel, type StationKey } from '../levels/catalog';
 import { startStation } from '../simulation/district';
 import { loadingZone } from '../simulation/loading-zones';
 import {
@@ -46,11 +46,16 @@ const facilityTracks: Partial<Record<LoadingSite, string[]>> = {
   sawLogs: ['saw', 'sawLogs'],
 };
 
-function scene(c: CargoReviewCase) {
-  const kw = c.route.some((id) => id.startsWith('kw'));
-  const state = kw ? startStation('kleinwalde', false) : createWorld();
+function scene(c: CargoReviewCase, station?: StationKey) {
+  const local =
+    station ??
+    (c.route.some((id) => id.startsWith('kw')) ? 'kleinwalde' : undefined);
+  const state = local ? startStation(local, false) : createWorld();
   const site = localSite(...c.route, c.commodity, state);
-  const s = kw ? state : stateSubset(state, facilityTracks[site] ?? [site]);
+  const s =
+    local === 'kleinwalde' || local === 'westhafen'
+      ? state
+      : stateSubset(state, facilityTracks[site] ?? [site]);
   s.time = LOADING_START;
   const { sites, partners = [] } = stateLevel(s)!;
   s.economy = initialEconomy(s.time, [...sites, ...partners]);
@@ -215,8 +220,9 @@ export function cargoReviewState(
   c: CargoReviewCase,
   stage: CargoReviewStage,
   facing: 1 | -1,
+  station?: StationKey,
 ) {
-  const { s, site } = scene(c);
+  const { s, site } = scene(c, station);
   const v = position(s, c, site, facing);
   const t = prepareTransport(s, c, site);
   const o = industry(t.from, s).external

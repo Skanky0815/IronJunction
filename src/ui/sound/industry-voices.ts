@@ -1,7 +1,8 @@
 import { runningContext } from './sound-context';
 import { soundVolume } from './sound-level';
 import { playTake, takeBuffer } from './sound-takes';
-import type { IndustrySound, Works } from './industry-hearing';
+import type { IndustrySound } from './industry-hearing';
+import { profile, type Activity, type Works } from './industry-profiles';
 
 type Voice = {
   source: AudioBufferSourceNode;
@@ -15,6 +16,33 @@ const lastVisit = new Map<Works, number>();
 let turn = 0;
 let lastDoor = -Infinity;
 
+const entryOffset: Partial<Record<Activity, number>> = {
+  horse: 4.65,
+  cart: 0.1,
+  timber: 0.1,
+  crates: 0.1,
+  sacks: 2.85,
+  coalwork: 0.38,
+  winch: 0.6,
+};
+
+function entry(ctx: AudioContext, id: Works, out: GainNode) {
+  const { work } = profile(id);
+  const offset = entryOffset[work];
+  if (offset === undefined) return;
+  const buffer = takeBuffer(ctx, work);
+  if (!buffer) return;
+  const sound = ctx.createBufferSource();
+  const envelope = ctx.createGain();
+  const at = ctx.currentTime + 0.32;
+  envelope.gain.setValueAtTime(0, at);
+  envelope.gain.linearRampToValueAtTime(0.38, at + 0.16);
+  envelope.gain.linearRampToValueAtTime(0, at + 1.65);
+  sound.buffer = buffer;
+  sound.connect(envelope).connect(out);
+  sound.start(at, offset, 1.65);
+}
+
 export function officeDoor(id: Works, opening: boolean, closed: boolean) {
   const ctx = runningContext();
   const volume = soundVolume('industry');
@@ -25,13 +53,15 @@ export function officeDoor(id: Works, opening: boolean, closed: boolean) {
   if (opening && repeated) return;
   if (opening) lastVisit.set(id, now);
   lastDoor = now;
-  const door = id === 'saw' ? 'woodDoor' : 'ironDoor';
-  const shut = id === 'saw' ? 'latch' : 'slam';
+  const { door, pitch } = profile(id);
+  const shut = door === 'ironDoor' ? 'slam' : 'latch';
   const out = ctx.createGain();
-  out.gain.value = volume * (id === 'saw' ? 0.84 : 0.56) * (opening ? 1 : 0.58);
+  out.gain.value =
+    volume * (door === 'ironDoor' ? 0.56 : 0.84) * (opening ? 1 : 0.58);
   out.connect(ctx.destination);
-  const cents = [-65, 38, 0, -28][turn++ % 4];
+  const cents = pitch + [-65, 38, 0, -28][turn++ % 4];
   playTake({ ctx, out, cents }, opening && !closed ? door : shut, now);
+  if (opening && !closed) entry(ctx, id, out);
 }
 
 function start(ctx: AudioContext, name: IndustrySound['name']) {
