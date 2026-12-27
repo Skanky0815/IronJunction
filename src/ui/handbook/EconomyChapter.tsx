@@ -38,11 +38,20 @@ function IndustrySection() {
       <HarbourGoods />
       <StockFigures />
       <StockNotes />
-      <p>
-        Vergleiche die Betriebszeit mit der Zeile <b>Verladung</b> im
-        Tagesablauf. Ein Betrieb kann produzieren, während die Verladung ruht.
-      </p>
+      <ProductionHours />
     </Section>
+  );
+}
+
+function ProductionHours() {
+  return (
+    <p>
+      Vergleiche die Betriebszeit mit der Zeile <b>Verladung</b> im Tagesablauf.
+      Ein Betrieb kann produzieren, während die Verladung ruht. In Falkenried
+      hörst du Säge und Brecher nur bei laufender Produktion, auch gedämpft im
+      Betriebsfenster. Die Lautstärke für Maschinen, Verladung und Türen regelst
+      du unter „Optionen → Audio → Industrie &amp; Gewerbe“.
+    </p>
   );
 }
 

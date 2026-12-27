@@ -1,3 +1,4 @@
+import { loadIndustry } from './recorded-industry';
 import { loadRunning, loadDrain, loadDepot } from './recorded-running';
 import { loadExhaust, recordedExhaust } from './recorded-exhaust';
 import { renderTakes, TAKE_NAMES, type TakeMessage } from './synth/takes';
@@ -25,7 +26,13 @@ async function prepareDepot() {
   send({ name: 'coal', takes: takes.coal });
 }
 
+async function prepareIndustry() {
+  const messages = await loadIndustry();
+  messages?.forEach(send);
+}
+
 async function prepare() {
+  const industry = prepareIndustry();
   const depot = prepareDepot();
   const recording = loadExhaust();
   const running = prepareRunning();
@@ -48,7 +55,7 @@ async function prepare() {
       send(takes ? { name, takes } : renderTakes(name));
     } else send(renderTakes(name));
   }
-  await Promise.all([drain, depot]);
+  await Promise.all([drain, depot, industry]);
   self.close();
 }
 

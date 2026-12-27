@@ -6,7 +6,9 @@ import { freightPlan, localDelivery } from '../../simulation/level-freight';
 import { UiGuide } from '../tutorial/UiGuide';
 import { industryGuide } from '../tutorial/interface-guides';
 import { tutorialActive } from '../../test-levels/requested';
-import type { ReactNode } from 'react';
+import { officeDoor } from '../sound/industry-voices';
+import { works } from '../sound/industry-hearing';
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { GameState, IndustryId, TransportOrder } from '../../shared/types';
 import { Dialog } from '../common/Dialog';
 import { Tabs } from '../common/Tabs';
@@ -15,7 +17,7 @@ import type { Dialect } from '../../shared/voice-lines';
 import { productionLabels } from '../../simulation/economy-production';
 import { industryState } from '../../simulation/economy-state';
 import { finished, transportLabels } from '../../simulation/economy-transport';
-import { HOUR, industry } from '../../simulation/industries';
+import { HOUR, industry, openAt } from '../../simulation/industries';
 import { FlowTitle, IndustryTitle } from './IndustryDialogParts';
 import { DayTimeline, RecipeCard, StoreGauge } from './IndustryGauges';
 import { gangCapacity, gangStatus } from '../../simulation/unload-gangs';
@@ -254,8 +256,25 @@ export function IndustryBody(
   );
 }
 
+function useOfficeDoor(state: GameState, id: IndustryId) {
+  const current = useRef<ReturnType<typeof works>>(null);
+  useEffect(() => {
+    const site = works(id);
+    current.current = site;
+    if (site)
+      officeDoor(site, true, !openAt(industry(id, state).hours, state.time));
+  }, [id]);
+  useEffect(
+    () => () => {
+      if (current.current) officeDoor(current.current, false, false);
+    },
+    [],
+  );
+}
+
 export function IndustryDialog(props: DialogProps) {
   const { state, id, onClose, onChange } = props;
+  useOfficeDoor(state, id);
   const pages = tutorialActive() ? industryGuide(id, state) : [];
   return (
     <Dialog

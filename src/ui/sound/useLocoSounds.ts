@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import type { CabLook } from '../../rendering/world-view-types';
 import { vehiclePoses } from '../../simulation/track';
 import type { AppCtx } from '../app/derive';
+import { industrySounds, works } from './industry-hearing';
+import { soundIndustries } from './industry-voices';
 import { audibleLocos } from './loco-hearing';
 import { locoStarts, motionOf, type Motion, type Start } from './loco-starts';
 import { soundLocos } from './loco-voices';
@@ -34,22 +36,30 @@ function whistle(starts: Start[], last: Map<string, number>) {
 }
 
 function silence() {
+  soundIndustries([]);
   soundLocos([], 1);
   soundTrains([]);
 }
 
 export function useLocoSounds(ctx: AppCtx, look: CabLook | null) {
   const { state } = ctx;
+  const office = works(ctx.ui.panels.industryDialog);
   const motion = useRef<Motion | undefined>(undefined);
   const whistled = useRef(new Map<string, number>());
   const lineSounds = useLineSounds();
   useEffect(() => {
     const prev = motion.current;
     motion.current = motionOf(state);
-    const ready = runningContext() && !state.paused && soundVolume('loco') > 0;
-    const ears = ready ? earsOf(ctx, look) : null;
+    const ready = runningContext() && !state.paused;
+    const industry = ready && soundVolume('industry') > 0;
+    const trains = ready && soundVolume('loco') > 0;
+    const listener = trains || industry ? earsOf(ctx, look) : null;
+    const poses = listener ? vehiclePoses(state) : [];
+    soundIndustries(
+      industry ? industrySounds(state, listener, poses, office) : [],
+    );
+    const ears = trains ? listener : null;
     lineSounds(state, ears);
-    const poses = ears ? vehiclePoses(state) : [];
     soundTrains(ears ? audibleTrains(state, ears, poses) : []);
     soundLocos(
       ears ? audibleLocos(state, ears, poses) : [],
@@ -57,6 +67,6 @@ export function useLocoSounds(ctx: AppCtx, look: CabLook | null) {
       ctx.sel.vehicle?.id,
     );
     if (prev) whistle(locoStarts(prev, state), whistled.current);
-  }, [state, look]);
+  }, [state, look, office]);
   useEffect(() => silence, []);
 }

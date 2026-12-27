@@ -32,3 +32,7 @@ Bei fehlender oder unvollständiger Datei bleiben Puffer und Kupplungen stumm. F
 
 - [hot water gushing out of a metal tap.aif](https://freesound.org/people/Tomlija/sounds/110103/), Tomlija, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Aus einem Metallrohr strömendes Wasser in Temerin, Serbien. Ausschnitt ab Sekunde 12 auf 94 % Geschwindigkeit verlangsamt, gefiltert, im Pegel angepasst und mit einer Sekunde Überblendung geloopt.
 - [Forge – Adding coal](https://freesound.org/people/ldezem/sounds/386143/), ldezem, und [SpadeCoal.wav](https://freesound.org/people/Hotlavaman/sounds/108676/), Hotlavaman, beide [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Für die beiden Schüttgeräusche wurden Kohle beim Nachlegen in der Schmiede und mit einer Schaufel bewegte Holzkohle geschnitten, verlangsamt, gefiltert, im Pegel angepasst und gemischt.
+
+## Sägewerk und Schotterwerk
+
+`industry.pcm` enthält Mono-PCM16 Little Endian mit 24 kHz. Die Reihenfolge und Dauer stehen in `recorded-industry.ts`. Die sechs Ausgangsgeräusche (Gattersäge, Brecher, Holz- und Stahltür, Bretter und Schotter) wurden mit OpenAI Sound erzeugt, geschnitten und im Pegel angeglichen. Maschinen und Verladung sind überblendet, dem Brecher ist verlangsamter Schotter beigemischt. Aus den Türgeräuschen stammen auch die Schließgeräusche und das Ticken der Uhr.

@@ -17,7 +17,7 @@ const BUFFER_LENGTH = 0.32 * RATE;
 const END = BUFFER_START + 3 * BUFFER_LENGTH;
 const DRAIN_LENGTH = 2.8 * RATE;
 
-function read(data: DataView, start: number, frames: number): Take {
+export function read(data: DataView, start: number, frames: number): Take {
   const out = new Float32Array(frames * 2);
   for (let i = 0; i < frames; i++) {
     const next = (i + 1) % frames;
@@ -57,7 +57,7 @@ export function drainTakes(data: DataView) {
     : null;
 }
 
-async function load<T>(url: URL, decode: (data: DataView) => T) {
+export async function load<T>(url: URL, decode: (data: DataView) => T) {
   try {
     const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
     if (!response.ok) return null;

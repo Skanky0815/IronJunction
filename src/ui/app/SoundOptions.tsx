@@ -42,6 +42,11 @@ export function SoundOptions() {
         title="Züge und Schranken"
         hint="Dampfloks, Rollen und Bremsen, Schaffnerpfiff und Schrankenglocken. Folgt der Kamera: nah laut und hell, fern leise und dumpf, links und rechts im Stereobild."
       />
+      <VolumeSlider
+        group="industry"
+        title="Industrie &amp; Gewerbe"
+        hint="Maschinen und Verladung am Sägewerk und Schotterwerk sowie die Geräusche im Betriebsfenster."
+      />
     </OptionsSection>
   );
 }

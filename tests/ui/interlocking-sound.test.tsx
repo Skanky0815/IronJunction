@@ -11,6 +11,7 @@ import type { VoiceLineId } from '../../src/shared/voice-lines';
 beforeEach(() => {
   window.localStorage.removeItem('ironjunction.sound');
   window.localStorage.removeItem('ironjunction.sound.loco');
+  window.localStorage.removeItem('ironjunction.sound.industry');
   window.dispatchEvent(new StorageEvent('storage'));
 });
 
@@ -64,6 +65,10 @@ describe('Klänge im Stellwerk', () => {
     expect(soundVolume('interlocking')).toBe(0);
     expect(soundLevel('loco')).toBe(70);
     fireEvent.change(loco, { target: { value: '100' } });
+    const works = screen.getByRole('slider', { name: 'Industrie & Gewerbe' });
+    fireEvent.change(works, { target: { value: '35' } });
+    expect(soundLevel('industry')).toBe(35);
+    expect(localStorage.getItem('ironjunction.sound.industry')).toBe('35');
     expect(soundVolume('loco')).toBe(1);
   });
 });

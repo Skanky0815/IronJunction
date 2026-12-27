@@ -6,6 +6,7 @@ import { setSoundLevel, soundLevel, type SoundGroup } from './sound-level';
 const SAMPLES: Record<SoundGroup, SoundName> = {
   interlocking: 'notice',
   loco: 'shuntingWhistle',
+  industry: 'woodDoor',
 };
 
 export function useVolume(group: SoundGroup) {
