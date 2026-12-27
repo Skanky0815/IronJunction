@@ -13,13 +13,18 @@ export type GlyphSprite = (typeof GLYPH_SPRITES)[number];
 export const GLYPH_EM = 64;
 export const CELL = { width: 80, height: 96, originX: 8, baseline: 69 };
 export const SPRITE_BOX = { x: CELL.originX, y: 16, size: GLYPH_EM };
-export const ATLAS = { width: 2048, height: 1536, columns: 25 };
+const columns = 25;
 export const GLYPH_CHARS =
   ' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`' +
   'abcdefghijklmnopqrstuvwxyz{|}~ÄÖÜäöüß·–—°§₈';
-export const FONT_CELLS =
-  Math.ceil(GLYPH_CHARS.length / ATLAS.columns) * ATLAS.columns;
+export const FONT_CELLS = Math.ceil(GLYPH_CHARS.length / columns) * columns;
 export const SPRITE_BASE = GLYPH_FONTS.length * FONT_CELLS;
+export const ATLAS = {
+  width: 2048,
+  height:
+    Math.ceil((SPRITE_BASE + GLYPH_SPRITES.length) / columns) * CELL.height,
+  columns,
+};
 export const LINE_HEIGHT = 1.156;
 export const ASCENT = 0.92;
 export const FONT_CSS: Record<GlyphFont, string> = {
