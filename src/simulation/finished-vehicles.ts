@@ -1,3 +1,4 @@
+import { p42Keys } from '../shared/p42-family';
 import { t13Keys } from '../shared/t13-layout';
 import { t9Keys } from '../shared/t11-geometry';
 import { p8Keys } from '../shared/p8-geometry';
@@ -17,6 +18,7 @@ const LOCOMOTIVES = new Set([
   't161',
   ...t18Keys,
   'itv',
+  'xiih2',
   'vic',
   'r33',
   'dxi',
@@ -30,6 +32,11 @@ const LOCOMOTIVES = new Set([
   's1',
   's3',
   's4',
+  'p2',
+  'p31',
+  'p32',
+  'p41',
+  ...p42Keys,
   's52',
   's6',
   's51',

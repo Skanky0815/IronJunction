@@ -1,3 +1,4 @@
+import { p42Keys, isP42 } from './p42-family';
 import { t13Keys, t13Model } from './t13-layout';
 import { isT9, t9Keys } from './t11-geometry';
 import { isP8, p8Keys } from './p8-geometry';
@@ -5,6 +6,12 @@ import { isPtl, ptlKeys } from './ptl-geometry';
 import { earlyKeys, earlyKey, isG12, g12Keys } from './g12-family';
 import { isT18, t18Keys } from './t18-geometry';
 const families = [
+  {
+    id: 'p42',
+    keys: [...p42Keys],
+    matches: isP42,
+    title: 'P 4.2 · VII · Schlepptenderlok',
+  },
   {
     id: 't13',
     keys: [...t13Keys],

@@ -19,7 +19,7 @@ import type { TrainCategory } from './train-categories';
 import { R33 } from '../shared/r33-geometry';
 import type { LocomotiveRow } from './locomotive-rows';
 import { schnellzugRows } from './locomotive-rows-s';
-import { personenzugRows } from './locomotive-rows-p';
+import { personenzugRows, passengerRows, rollwagen } from './locomotive-rows-p';
 import { saxon1917, gueterzugRows } from './locomotive-rows-g';
 import { tenderRows, unionRows } from './locomotive-rows-t';
 import { serviceClasses } from './locomotive-service';
@@ -70,7 +70,6 @@ function sandCapacity(key: string) {
   };
   return capacities[key] ?? 200;
 }
-
 function assumptions(row: LocomotiveRow, estimated: boolean) {
   return [
     ...row.assumed,
@@ -317,6 +316,7 @@ export const locomotiveClasses: LocomotiveClass[] = [
   ),
   fromRow(r33, 'bayern'),
   fromRow(dxi, 'bayern'),
+  fromRow(rollwagen, 'sachsen'),
   fromRow(itv, 'sachsen'),
   fromRow(vic, 'baden'),
   {
@@ -325,6 +325,7 @@ export const locomotiveClasses: LocomotiveClass[] = [
     number: 'XIII H · ' + saxon1917.serial,
   },
   ...regions.map(regionalG12),
+  ...passengerRows.map(([row, id]) => fromRow(row, id)),
   ...unionRows.map(([row, id]) => fromRow(row, id)),
   fromRow(
     {
@@ -354,7 +355,6 @@ export const locomotiveClasses: LocomotiveClass[] = [
     'wuerttemberg',
   ),
 ];
-
 export function locomotiveClass(model: string) {
   return locomotiveClasses.find((c) => c.model === model) ?? null;
 }
@@ -390,11 +390,11 @@ export function classesFor(category: TrainCategory) {
     (c) => finishedLocomotive(c) && c.categories.includes(category),
   );
 }
-
 export type LocomotiveGroup = 'S' | 'G' | 'P' | 'T';
 
 export function locomotiveGroup(c: LocomotiveClass): LocomotiveGroup {
   if (!c.tender) return 'T';
   if (hasG12Chassis(c.model)) return 'G';
+  if (c.key === 'xiih2' || c.key === 'p42m') return 'P';
   return c.short.charAt(0) as LocomotiveGroup;
 }

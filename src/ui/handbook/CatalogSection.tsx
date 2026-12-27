@@ -15,7 +15,12 @@ export function CatalogSection() {
         <li>
           <b>Lok.</b> Prüfe Zuglast, Preis, Unterhalt und Zugarten. Die S 1 ist
           für Lokleerfahrten freigegeben. Die S 3, S 4, S 5.1, S 5.2, S 6, S 10
-          und S 10.1 kannst du auch vor Schnell- und Eilzügen einsetzen.
+          und S 10.1 kannst du auch vor Schnell- und Eilzügen einsetzen. Die P 2
+          zieht Personenzüge bis 80 km/h, die sächsische XII H2 auch Eilzüge bis
+          80 km/h. P 3.1, P 3.2, P 4.1, P 4.2 und die mecklenburgische VII
+          ziehen auch leichte Eilzüge bis 90 km/h. P 2 und P 3.2 führen je 10,5
+          m³ Wasser mit, P 3.1 12 m³ und P 4.1 15 m³. XII H2, preußische P 4.2
+          und VII fassen je 16 m³, die oldenburgische P 4.2 20 m³.
         </li>
         <li>
           <b>Zuglänge.</b> Rechne Lok und gegebenenfalls Tender mit ein, wenn du

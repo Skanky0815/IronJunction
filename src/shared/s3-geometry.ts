@@ -91,6 +91,18 @@ export function tenLamp(key: 's10' | 's101') {
 export function s6Lamp(end: number, side: number) {
   return { ...s3Lamp(end, side), x: (end > 0 ? S6.front : S6.rear) + S6.shift };
 }
+export function p42Lamp(end: number, side: number) {
+  return {
+    ...s3Lamp(end, side),
+    x: (end > 0 ? P42.front : P42.rear) + P42.shift,
+  };
+}
+export function p41Lamp(end: number, side: number) {
+  return {
+    ...s3Lamp(end, side),
+    x: (end > 0 ? P41.front : P41.rear) + P41.shift,
+  };
+}
 export function s52Lamp(end: number, side: number) {
   return {
     ...s3Lamp(end, side),
@@ -138,6 +150,44 @@ export const S52 = {
   rear: -halleHalf + 0.65 - halleShift,
   chimney: { x: 5.92, y: 0, z: 4.2 },
   sand: { x: 3.08, y: 0, z: 3.41 },
+};
+const casselHalf = 16.411 / 2;
+const casselShift = half - casselHalf;
+export const P41 = {
+  ...S3,
+  length: 2 * casselHalf,
+  half: casselHalf,
+  shift: casselShift,
+  front: casselHalf - 0.65 - casselShift,
+  joint: joint + casselShift,
+  tenderFront: tenderFront + casselShift,
+  engineCenter: (casselHalf + joint + casselShift) / 2,
+  tenderCenter: (tenderFront + casselShift - casselHalf) / 2,
+  runningBoardZ: 1.53,
+  drivers: [-0.5, 2.04],
+  leading: [4.84, 6.84],
+  radius: 0.875,
+  cylinder: { ...S3.cylinder, x: 6.21, z: 0.505 },
+  chimney: { ...S3.chimney, x: 5.9 },
+  sand: { ...S3.sand, x: 2.38 },
+};
+const passengerHalf = 17.611 / 2;
+const passengerShift = passengerHalf - half;
+export const P42 = {
+  ...S52,
+  radius: 0.875,
+  half: passengerHalf,
+  shift: passengerShift,
+  joint: joint + passengerShift,
+  tenderFront: tenderFront + passengerShift,
+  engineCenter: (passengerHalf + joint + passengerShift) / 2,
+  tenderCenter: (tenderFront + passengerShift - passengerHalf) / 2,
+  rear: -passengerHalf + 0.65 - passengerShift,
+  cylinder: { ...S3.cylinder, z: 0.505 },
+  sand: { ...S3.sand, x: 2.46 },
+  coal: { ...S4.coal, z: 2.98 },
+  tenderAxles: [-7.87, -6.45, -4.91, -3.49],
+  chimney: { ...S3.chimney, x: 5.97 },
 };
 const cologneHalf = 18.35 / 2,
   cologneShift = cologneHalf - 8.87;
@@ -226,6 +276,44 @@ function tenGeometry(compound: boolean) {
 }
 export const S10 = tenGeometry(false);
 export const S101 = tenGeometry(true);
+const saxonHalf = 18.971 / 2,
+  saxonShift = saxonHalf - 0.6 - 1.225 - 7,
+  saxonJoint = saxonShift - 2.1,
+  saxonTender = saxonJoint - 0.222;
+export const XIIH2 = {
+  shift: saxonShift,
+  half: saxonHalf,
+  joint: saxonJoint,
+  tenderFront: saxonTender,
+  engineCenter: (saxonHalf + saxonJoint) / 2,
+  tenderCenter: (saxonTender - saxonHalf) / 2,
+  bufferReach: 0.6,
+  cabLift: 0.18,
+  front: 8.225,
+  rear: -9.546,
+  drivers: [-0.2, 1.55, 3.3],
+  leading: [4.85, 7],
+  leadingRadius: 0.5325,
+  rodLength: 2.8,
+  spokes: 16,
+  pistonInset: 0.42,
+  drive: 1,
+  radius: 0.785,
+  stroke: 0.6,
+  tenderAxles: [-8.536, -6.936, -5.036, -3.436],
+  chimney: { x: 6.84, y: 0, z: 4.24 },
+  cylinder: { x: 5.95, y: 1.15, z: 0.405 },
+  valve: { x: 0.45, y: 0.12, z: 3.72 },
+  water: { x: -8.78, y: 0, z: 2.84 },
+  coal: { x: -5.05, y: 0, z: 3.39 },
+  sand: { x: 4, y: 0, z: 3.87 },
+};
+export function xiih2Lamp(end: number, side: number) {
+  return {
+    ...s3Lamp(end, side),
+    x: (end > 0 ? XIIH2.front : XIIH2.rear) + saxonShift,
+  };
+}
 export const expressGeometry = {
   s10: S10,
   s101: S101,
@@ -233,6 +321,9 @@ export const expressGeometry = {
   s3: S3,
   s4: S4,
   s51: S51,
+  xiih2: XIIH2,
+  p41: P41,
+  p42: P42,
   s52: S52,
 };
 export type ExpressKey = keyof typeof expressGeometry;

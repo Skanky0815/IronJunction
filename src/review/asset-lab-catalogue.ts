@@ -94,12 +94,18 @@ export type Definition = {
       | 'vic'
       | 't161'
       | 'g3'
+      | 'p31'
+      | 'p2'
+      | 'p32'
       | 's1'
       | 's3'
       | 's4'
       | 's6'
       | 's10'
       | 's101'
+      | 'p42'
+      | 'xiih2'
+      | 'p41'
       | 's52'
       | 's51'
       | 'g12'
@@ -169,12 +175,20 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...t18Catalogue('wuerttemberg'),
   ...t161Catalogue(),
   ...g3Catalogue(),
+  ...g10lCatalogue('p31'),
+  ...g10lCatalogue('p2'),
+  ...g10lCatalogue('p32'),
   ...g10lCatalogue('s1'),
   ...g10lCatalogue('s3'),
   ...g10lCatalogue('s4'),
   ...g10lCatalogue('s6'),
   ...g10lCatalogue('s10'),
   ...g10lCatalogue('s101'),
+  ...g10lCatalogue('p42'),
+  ...g10lCatalogue('p42', undefined, undefined, 'p42m'),
+  ...g10lCatalogue('p42', undefined, undefined, 'p42o'),
+  ...g10lCatalogue('xiih2'),
+  ...g10lCatalogue('p41'),
   ...g10lCatalogue('s52'),
   ...g10lCatalogue('s51'),
   ...g10lCatalogue('g12', undefined, 'g121'),

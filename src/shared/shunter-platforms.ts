@@ -1,3 +1,4 @@
+import { p42Entries } from './p42-family';
 import { t13Entries, t13Ladder } from './t13-layout';
 import { t9Entries } from './t11-geometry';
 import { cityOffsets } from './t11-geometry';
@@ -13,8 +14,19 @@ import { ptlEntries, PTL } from './ptl-geometry';
 import { bayCars } from './bay-coach-step';
 import { S36 } from './s36-geometry';
 import { t18Entries, T18 } from './t18-geometry';
-import { S1 } from './s1-geometry';
-import { S3, S4, S51, S52, S6, S10, S101 } from './s3-geometry';
+import { S1, P2, P32 } from './s1-geometry';
+import {
+  S3,
+  S4,
+  S51,
+  P41,
+  XIIH2,
+  S52,
+  P42,
+  S6,
+  S10,
+  S101,
+} from './s3-geometry';
 import { workVariants } from './work-wagon-variants';
 import { T3_GEOMETRY } from './t3-geometry';
 import { G3_FRONT, G3_TENDER_FRONT } from './g3-geometry';
@@ -161,6 +173,9 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
     rear: { ...S36.rearStep, beam: null },
   },
   'Preußische S 9': slots(S9_TENDER_FRONT - 0.22, 1.65, 0.94, 0.65 - S9_FRONT),
+  'Preußische P 3.1': slots(-1.54, 1.36, 0.88, S1.rear),
+  'Preußische P 2': slots(P2.tenderFront - 0.341, 1.36, 0.88, P2.rear),
+  'Preußische P 3.2': slots(-1.7, 1.36, 0.88, P32.rear),
   'Preußische S 1': slots(-1.54, 1.36, 0.88, S1.rear),
   'Preußische S 4': slots(-2.415 + S4.shift, 1.344, 0.798, S4.rear + S4.shift),
   'Preußische S 5.1': slots(
@@ -168,6 +183,19 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
     1.344,
     0.798,
     S51.rear + S51.shift,
+  ),
+  ...p42Entries(slots(-2.415 + P42.shift, 1.344, 0.798, P42.rear + P42.shift)),
+  'Sächsische XII H2': slots(
+    -2.585 + XIIH2.shift,
+    1.344,
+    0.798,
+    XIIH2.rear + XIIH2.shift,
+  ),
+  'Preußische P 4.1': slots(
+    -2.415 + P41.shift,
+    1.344,
+    0.798,
+    P41.rear + P41.shift,
   ),
   'Preußische S 5.2': slots(
     -2.415 + S52.shift,

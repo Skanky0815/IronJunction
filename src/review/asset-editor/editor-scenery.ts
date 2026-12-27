@@ -1,3 +1,4 @@
+import { passengerDrawing } from '../../rendering/p42-liveries';
 import { earlyKeys, earlyTypes } from '../../shared/g12-family';
 import { earlyParts } from '../../rendering/g12-drawing';
 import { p8Finish } from '../../rendering/p8-livery';
@@ -15,13 +16,21 @@ import { placedG12Parts } from '../../rendering/g12-model';
 import { placedG10lParts } from '../../rendering/g10l-model';
 import { placedP8Parts } from '../../rendering/p8-model';
 import { placedS9Parts } from '../../rendering/s9-model';
-import { placedS1Parts } from '../../rendering/s1-model';
+import {
+  placedS1Parts,
+  placedP31Parts,
+  placedP2Parts,
+  placedP32Parts,
+} from '../../rendering/s1-model';
 import {
   placedS3Parts,
   placedS4Parts,
   placedS6Parts,
   placedS10Parts,
   placedS101Parts,
+  placedP42Parts,
+  placedXIIH2Parts,
+  placedP41Parts,
   placedS52Parts,
   placedS51Parts,
 } from '../../rendering/s3-model';
@@ -119,12 +128,20 @@ const LOCOS: [string, string, Builder][] = [
   ['p8', 'Preußische P 8', () => placedP8Parts()],
   ['p8-baden', 'Badische P 8', () => p8Finish(placedP8Parts(), true)],
   ['s9', 'S 9', () => placedS9Parts()],
+  ['p31', 'P 3.1', () => placedP31Parts()],
+  ['p2', 'P 2', () => placedP2Parts()],
+  ['p32', 'P 3.2', () => placedP32Parts()],
   ['s1', 'S 1', () => placedS1Parts()],
   ['s3', 'S 3', () => placedS3Parts()],
   ['s4', 'S 4', () => placedS4Parts()],
   ['s6', 'S 6', () => placedS6Parts()],
   ['s10', 'S 10', () => placedS10Parts()],
   ['s101', 'S 10.1', () => placedS101Parts()],
+  ['p42', 'P 4.2', () => placedP42Parts()],
+  ['p42m', 'Mecklenburgische VII', () => passengerDrawing('p42m')[0]()],
+  ['p42o', 'Oldenburgische P 4.2', () => passengerDrawing('p42o')[0]()],
+  ['xiih2', 'XII H2', () => placedXIIH2Parts()],
+  ['p41', 'P 4.1', () => placedP41Parts()],
   ['s52', 'S 5.2', () => placedS52Parts()],
   ['s51', 'S 5.1', () => placedS51Parts()],
   ['ptl', ptlModels.bayern, () => ptlModel(ptlModels.bayern)()],

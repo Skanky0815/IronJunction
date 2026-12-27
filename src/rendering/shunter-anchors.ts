@@ -1,9 +1,21 @@
+import { P2, P32 } from '../shared/s1-geometry';
+import { p42Entries } from '../shared/p42-family';
 import { p8Entries } from '../shared/p8-geometry';
 import { earlyEntries, g12Entries } from '../shared/g12-family';
 import { engineExtension, g12Extension } from '../shared/g12-geometry';
 import { s36Offset } from '../shared/s36-geometry';
 import { s1DisplayOffset } from './s1-model';
-import { S4, S51, S52, S6, S10, S101 } from '../shared/s3-geometry';
+import {
+  S4,
+  S51,
+  P41,
+  XIIH2,
+  S52,
+  P42,
+  S6,
+  S10,
+  S101,
+} from '../shared/s3-geometry';
 import { s3DisplayOffset } from './s3-model';
 import { g10lDisplayOffset } from './g10l-model';
 import { g12DisplayOffset } from './g12-model';
@@ -26,9 +38,15 @@ const OFFSETS: Record<string, (unit: Unit) => number> = {
   ...p8Entries(p8DisplayOffset),
   'Bayerische S 3/6': s36Offset,
   'Preußische S 9': s9DisplayOffset,
+  'Preußische P 3.1': s1DisplayOffset,
+  'Preußische P 2': (unit) => s1DisplayOffset(unit, P2),
+  'Preußische P 3.2': (unit) => s1DisplayOffset(unit, P32),
   'Preußische S 1': s1DisplayOffset,
   'Preußische S 3': s3DisplayOffset,
   'Preußische S 4': () => -S4.tenderCenter,
+  ...p42Entries(() => -P42.tenderCenter),
+  'Sächsische XII H2': () => -XIIH2.tenderCenter,
+  'Preußische P 4.1': () => -P41.tenderCenter,
   'Preußische S 5.2': () => -S52.tenderCenter,
   'Preußische S 6': () => -S6.tenderCenter,
   'Preußische S 10': () => -S10.tenderCenter,

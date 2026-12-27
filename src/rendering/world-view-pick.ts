@@ -1,3 +1,4 @@
+import { p42Entries } from '../shared/p42-family';
 import { p8Entries } from '../shared/p8-geometry';
 import { hasG12Chassis } from '../shared/g12-family';
 import { g12Extension } from '../shared/g12-geometry';
@@ -91,8 +92,21 @@ export function pickVehicle(
 const PART_HITS: Record<string, typeof containsS9Part | undefined> = {
   'Bayerische S 3/6': containsS36Part,
   'Preußische S 9': containsS9Part,
+  'Preußische P 3.1': (part, pose, p, padding) =>
+    containsG3Part(part, pose, p, padding, 'p31'),
+  'Preußische P 2': (part, pose, p, padding) =>
+    containsG3Part(part, pose, p, padding, 'p2'),
+  'Preußische P 3.2': (part, pose, p, padding) =>
+    containsG3Part(part, pose, p, padding, 'p32'),
   'Preußische S 1': (part, pose, p, padding) =>
     containsG3Part(part, pose, p, padding, 's1'),
+  ...p42Entries<typeof containsS9Part>((part, pose, p, padding) =>
+    containsG3Part(part, pose, p, padding, 'p42'),
+  ),
+  'Sächsische XII H2': (part, pose, p, padding) =>
+    containsG3Part(part, pose, p, padding, 'xiih2'),
+  'Preußische P 4.1': (part, pose, p, padding) =>
+    containsG3Part(part, pose, p, padding, 'p41'),
   'Preußische S 5.2': (part, pose, p, padding) =>
     containsG3Part(part, pose, p, padding, 's52'),
   'Preußische S 6': (part, pose, p, padding) =>

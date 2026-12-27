@@ -1,7 +1,12 @@
+import { P2, P32 } from '../shared/s1-geometry';
+import { isP42 } from '../shared/p42-family';
 import {
   s3Lamp,
   s4Lamp,
   s51Lamp,
+  p42Lamp,
+  xiih2Lamp,
+  p41Lamp,
   s52Lamp,
   s6Lamp,
   tenLamp,
@@ -40,11 +45,20 @@ export function g3Lamps(
 
 function lampPosition(model: string) {
   if (model === 'Preußische S 4') return s4Lamp;
+  if (isP42(model)) return p42Lamp;
+  if (model === 'Sächsische XII H2') return xiih2Lamp;
+  if (model === 'Preußische P 4.1') return p41Lamp;
   if (model === 'Preußische S 5.2') return s52Lamp;
   if (model === 'Preußische S 10') return tenLamp('s10');
   if (model === 'Preußische S 10.1') return tenLamp('s101');
   if (model === 'Preußische S 6') return s6Lamp;
   if (model === 'Preußische S 5.1') return s51Lamp;
   if (model === 'Preußische S 3') return s3Lamp;
-  return model === 'Preußische S 1' ? s1Lamp : g3LampPosition;
+  if (model === 'Preußische P 2')
+    return (end: number, s: number) => s1Lamp(end, s, P2);
+  if (model === 'Preußische P 3.2')
+    return (end: number, s: number) => s1Lamp(end, s, P32);
+  return model === 'Preußische S 1' || model === 'Preußische P 3.1'
+    ? s1Lamp
+    : g3LampPosition;
 }

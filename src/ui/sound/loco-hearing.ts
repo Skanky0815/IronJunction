@@ -22,7 +22,11 @@ const CRUISING_EFFORT = 0.35;
 const STEADY = 0.01;
 
 export function exhaustKind(v: Pick<Vehicle, 'model' | 'length'>): ExhaustKind {
-  if (steamPoints(v).radius >= EXPRESS_RADIUS) return 'express';
+  if (
+    v.model === 'Sächsische XII H2' ||
+    steamPoints(v).radius >= EXPRESS_RADIUS
+  )
+    return 'express';
   return v.length < TANK_LENGTH ? 'tank' : 'goods';
 }
 
@@ -46,7 +50,9 @@ function heard(v: Vehicle, c: Consist, placement: Placement): AudibleLoco {
         : 0
       : undefined,
     travelled: v.mileage * 1000,
-    beatMeters: (2 * Math.PI * steamPoints(v).radius) / BEATS_PER_TURN,
+    beatMeters:
+      (2 * Math.PI * steamPoints(v).radius) /
+      (v.model === 'Preußische P 3.2' ? 2 : BEATS_PER_TURN),
   };
 }
 

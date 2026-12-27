@@ -1,3 +1,14 @@
+import {
+  expressStates,
+  expressRadius,
+  expressTitles,
+  trackHalfLength,
+  VARIANTS,
+} from './express-titles';
+import {
+  passengerLiveries,
+  type PassengerKey,
+} from '../rendering/p42-liveries';
 import { earlyKeys, earlyTypes, type EarlyKey } from '../shared/g12-family';
 import { regions, liveries, type Region } from '../rendering/g12-liveries';
 import { g12 } from '../shared/g12-geometry';
@@ -7,7 +18,7 @@ import {
   createG12,
   regionalDrawings,
 } from '../rendering/g12-drawing';
-import { createS1 } from '../rendering/s1-drawing';
+import * as single from '../rendering/s1-drawing';
 import {
   createS3,
   createS4,
@@ -15,6 +26,9 @@ import {
   createS6,
   createS10,
   createS101,
+  regionalP42,
+  createXIIH2,
+  createP41,
   createS52,
 } from '../rendering/s3-drawing';
 import { s1Vehicle } from './s1-vehicle';
@@ -22,6 +36,13 @@ import {
   s3Vehicle,
   s4Vehicle,
   s51Vehicle,
+  regionalPassenger,
+  p42Vehicle,
+  p31Vehicle,
+  p2Vehicle,
+  p32Vehicle,
+  xiih2Vehicle,
+  p41Vehicle,
   s52Vehicle,
   s6Vehicle,
   s10Vehicle,
@@ -35,18 +56,18 @@ import type { G3Motion } from '../rendering/g3-motion';
 import { G10L } from '../shared/g10l-geometry';
 import { earlyVehicle, g10lVehicle, g12Vehicle } from './g10l-vehicle';
 import { comparisonTrack } from './asset-lab-g10-drawing';
-import { definition } from './asset-lab-catalogue';
-import type { Definition } from './asset-lab-catalogue';
+import { definition, type Definition } from './asset-lab-catalogue';
 import type { LabView } from './asset-lab-drawing';
 import { restoreNature, retainNature } from './asset-lab-nature-cache';
 import { objectPreview, type PreviewSpec } from './asset-lab-preview-model';
 import type { LabAsset, LabState } from './asset-lab-state';
-
+function setupKey() {
+  return typeof location === 'undefined'
+    ? null
+    : new URLSearchParams(location.search).get('setup');
+}
 function g12Page() {
-  const key =
-    typeof location === 'undefined'
-      ? null
-      : new URLSearchParams(location.search).get('setup');
+  const key = setupKey();
   return key === 'g121-vergleich' ||
     key === 'g12' ||
     key === 'g12-vergleich' ||
@@ -68,45 +89,36 @@ export const g12Setup = () => !!g12Page();
 export const isLabG12 = (asset: LabAsset) =>
   definition(asset.kind).object?.type === 'g12';
 function expressPage() {
-  const k =
-    typeof location === 'undefined'
-      ? null
-      : new URLSearchParams(location.search).get('setup');
-  const keys = ['s1', 's3', 's4', 's51', 's52', 's6', 's10', 's101'];
-  return k && (keys.includes(k) || k === 's10-vergleich') ? k : null;
+  const k = setupKey();
+  const keys = Object.keys(families).filter((key) => /^[spx]/.test(key));
+  return k &&
+    (Object.hasOwn(passengerLiveries, k) ||
+      keys.includes(k) ||
+      k === 's10-vergleich')
+    ? k
+    : null;
 }
 export const s1Setup = () => !!expressPage();
-export const g10lSetup = () =>
-  typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'g10l';
-
-export const g10lZoom = () =>
-  expressPage() === 's10-vergleich'
-    ? Math.min(
-        (document.querySelector('#viewport')!.clientWidth - 48) / 22,
-        (document.querySelector('#viewport')!.clientHeight - 30) / 12.6,
-      )
-    : Math.min(
-        (document.querySelector('#viewport')!.clientWidth - 50) /
-          (g12Page() === 'g12-vergleich' ? 80 : 50),
-        (document.querySelector('#viewport')!.clientHeight - 45) / 34,
-      );
-
-const VARIANTS: Record<G3Variant, string> = {
-  model: 'Kartenansicht',
-  side: 'Seitenansicht',
-  front: 'Frontansicht',
-  rear: 'Rückansicht',
-  engine: 'Lok einzeln',
-  tender: 'Tender 3 T 16,5',
-  chassis: 'Fahrwerk',
-};
-
+export const g10lSetup = () => setupKey() === 'g10l';
+export function g10lZoom() {
+  const { clientWidth: w, clientHeight: h } =
+    document.querySelector('#viewport')!;
+  if (expressPage() === 's10-vergleich')
+    return Math.min((w - 48) / 22, (h - 30) / 12.6);
+  const width = g12Page() === 'g12-vergleich' ? 80 : 50;
+  return Math.min((w - 50) / width, (h - 45) / 34);
+}
 const families = {
   s3: { name: 'S 3', tender: '3 T 15', vehicle: s3Vehicle },
   s6: { name: 'S 6', tender: '2’2’ T 21,5', vehicle: s6Vehicle },
   s10: { name: 'S 10', tender: '2’2’ T 31,5', vehicle: s10Vehicle },
   s101: { name: 'S 10.1', tender: '2’2’ T 31,5', vehicle: s101Vehicle },
+  p42: { name: 'P 4.2', tender: '2’2’ T 16', vehicle: p42Vehicle },
+  p2: { name: 'P 2', tender: '3 T 10,5', vehicle: p2Vehicle },
+  p32: { name: 'P 3.2', tender: '3 T 10,5', vehicle: p32Vehicle },
+  p31: { name: 'P 3.1', tender: '3 T 12', vehicle: p31Vehicle },
+  xiih2: { name: 'XII H2', tender: 'sä 2′2′ T16', vehicle: xiih2Vehicle },
+  p41: { name: 'P 4.1', tender: '3 T 15', vehicle: p41Vehicle },
   s52: { name: 'S 5.2', tender: '2’2’ T 16', vehicle: s52Vehicle },
   s51: { name: 'S 5.1', tender: '4 T 16', vehicle: s51Vehicle },
   s4: { name: 'S 4', tender: '2’2’ T 16', vehicle: s4Vehicle },
@@ -118,15 +130,34 @@ export function g10lCatalogue(
   type: keyof typeof families = 'g10l',
   region?: Region,
   early?: EarlyKey,
+  passenger?: PassengerKey,
 ): Record<string, Definition> {
   const family = families[type],
     draft = early && earlyTypes[early];
   const tender =
-    draft?.tender ?? (region === 'sachsen' ? 'sä 3 T 21' : family.tender);
-  const name =
-    draft?.model ?? (region ? 'G 12 · ' + liveries[region].label : family.name);
-  const regular = region ? () => g12Vehicle(region) : family.vehicle;
-  const key = early ?? (region ? 'g12-' + region : type);
+    passenger === 'p42o'
+      ? '2’2’ T 20'
+      : (draft?.tender ?? (region === 'sachsen' ? 'sä 3 T 21' : family.tender));
+  const name = passenger
+    ? passengerLiveries[passenger].title
+    : (draft?.model ??
+      (region ? 'G 12 · ' + liveries[region].label : family.name));
+  const regular = passenger
+    ? () => regionalPassenger(passenger)
+    : region
+      ? () => g12Vehicle(region)
+      : family.vehicle;
+  const key = passenger ?? early ?? (region ? 'g12-' + region : type);
+  const vehicle = early ? () => earlyVehicle(early) : regular;
+  return tenderCatalogue(type, key, name, tender, vehicle);
+}
+function tenderCatalogue(
+  type: keyof typeof families,
+  key: string,
+  name: string,
+  tender: string,
+  vehicle: Definition['vehicle'],
+): Record<string, Definition> {
   return Object.fromEntries(
     Object.entries(VARIANTS).map(([variant, label]) => [
       key + '-model:' + variant,
@@ -138,12 +169,11 @@ export function g10lCatalogue(
         prefix: type.toUpperCase() + '-',
         category: 'vehicle',
         object: { type, variant },
-        vehicle: early ? () => earlyVehicle(early) : regular,
+        vehicle,
       },
     ]),
   );
 }
-
 export const tenderLabKey = () =>
   g12Setup()
     ? 'ironjunction.assetLab.' + g12Page() + '.v1'
@@ -206,11 +236,12 @@ function defaultViews(prefix: string) {
     { id: 'S01', kind: 'interlocking', x: 19, y: 11, angle: 0 },
   ];
 }
-
 export const isLabS1 = (asset: LabAsset) =>
   definition(asset.kind).object?.type === 's1';
 export const isLabS6 = (asset: LabAsset) =>
   definition(asset.kind).object?.type === 's6';
+export const isLabP42 = (asset: LabAsset) =>
+  definition(asset.kind).object?.type === 'p42';
 export const isLabS52 = (asset: LabAsset) =>
   definition(asset.kind).object?.type === 's52';
 export const isLabS51 = (asset: LabAsset) =>
@@ -219,25 +250,26 @@ export const isLabS4 = (asset: LabAsset) =>
   definition(asset.kind).object?.type === 's4';
 export const isLabS3 = (asset: LabAsset) =>
   definition(asset.kind).object?.type === 's3';
-
-function trackHalfLength(variant: G3Variant) {
-  if (variant === 'front' || variant === 'rear') return 2;
-  return variant === 'tender' ? 3.6 : variant === 'engine' ? 6.6 : 10;
-}
 function labDrawing(asset: LabAsset) {
   const region = labRegion(asset),
     early = labEarly(asset);
   if (early) return earlyDrawing(early);
   if (region) return regionalDrawings[region];
   if (isLabG12(asset)) return createG12;
+  if (definition(asset.kind).object?.type === 'p2') return single.createP2;
+  if (definition(asset.kind).object?.type === 'p32') return single.createP32;
+  if (definition(asset.kind).object?.type === 'p31') return single.createP31;
   if (isLabS6(asset)) return createS6;
   if (asset.kind.startsWith('s10-model:')) return createS10;
   if (asset.kind.startsWith('s101-model:')) return createS101;
+  if (asset.kind.startsWith('xiih2-model:')) return createXIIH2;
+  if (asset.kind.startsWith('p41-model:')) return createP41;
+  if (isLabP42(asset)) return regionalP42(asset.kind.split('-')[0]);
   if (isLabS52(asset)) return createS52;
   if (isLabS51(asset)) return createS51;
   if (isLabS4(asset)) return createS4;
   if (isLabS3(asset)) return createS3;
-  return isLabS1(asset) ? createS1 : createG10l;
+  return isLabS1(asset) ? single.createS1 : createG10l;
 }
 export function drawLabG10l(view: LabView, asset: LabAsset, state: LabState) {
   if (restoreNature(view, asset)) return animate(view, asset, state);
@@ -265,7 +297,6 @@ export function drawLabG10l(view: LabView, asset: LabAsset, state: LabState) {
   retainNature(view, asset, object);
   animate(view, asset, state);
 }
-
 export function labG10lView(asset: LabAsset) {
   const variant = definition(asset.kind).object!.variant as G3Variant;
   const side = ['side', 'front', 'rear', 'engine', 'chassis'].includes(variant);
@@ -273,14 +304,12 @@ export function labG10lView(asset: LabAsset) {
   const angle = !flat ? asset.angle : Math.cos(asset.angle) < 0 ? Math.PI : 0;
   return { variant, side, angle };
 }
-
 function animate(view: LabView, asset: LabAsset, state: LabState) {
   updateG3Animation(
     view.hits.get(asset.id)!.children[1] as Container,
     g10lPreviewMotion(asset, state),
   );
 }
-
 export function g10lPreviewSpec(
   type: keyof typeof families = 'g10l',
 ): PreviewSpec {
@@ -288,18 +317,15 @@ export function g10lPreviewSpec(
     kind: 'vehicle',
     title: families[type].name + ': Fahrwerk',
     duration: 8,
-    states: [
-      { value: 'halt', label: 'Stillstand' },
-      { value: 'rolling', label: 'Fahrwerk vorwärts · 6 km/h' },
-      { value: 'reverseRolling', label: 'Fahrwerk rückwärts · 6 km/h' },
-      { value: 'half', label: 'Sanddeckel öffnen' },
-      { value: 'straight', label: 'Sanddeckel schließen' },
-      { value: 'doorOpen', label: 'Wasserdeckel öffnen' },
-      { value: 'doorClosed', label: 'Wasserdeckel schließen' },
-    ],
+    states: expressStates(),
   };
 }
-
+function labRadius(asset: LabAsset) {
+  return expressRadius(
+    definition(asset.kind).object?.type,
+    isLabG12(asset) ? g12.radius : G10L.radius,
+  );
+}
 export function g10lPreviewMotion(asset: LabAsset, state: LabState): G3Motion {
   if (isLabS1(asset)) return s1PreviewMotion(asset, state);
   const p = objectPreview(state, asset),
@@ -308,25 +334,13 @@ export function g10lPreviewMotion(asset: LabAsset, state: LabState): G3Motion {
     eased = t * t * (3 - 2 * t);
   return {
     rotation: ['rolling', 'reverseRolling'].includes(p.value)
-      ? ((p.value === 'rolling' ? -1 : 1) * time * (6 / 3.6)) /
-        (isLabS6(asset)
-          ? 1.05
-          : asset.kind.startsWith('s10') ||
-              isLabS52(asset) ||
-              isLabS51(asset) ||
-              isLabS4(asset) ||
-              isLabS3(asset)
-            ? 0.99
-            : isLabG12(asset)
-              ? g12.radius
-              : G10L.radius)
+      ? ((p.value === 'rolling' ? -1 : 1) * time * (6 / 3.6)) / labRadius(asset)
       : 0,
     sand: p.value === 'half' ? eased : p.value === 'straight' ? 1 - eased : 0,
     water:
       p.value === 'doorOpen' ? eased : p.value === 'doorClosed' ? 1 - eased : 0,
   };
 }
-
 function describeG12() {
   const page = g12Page();
   const region = regions.find((r) => page === 'g12-' + r);
@@ -380,20 +394,6 @@ export function describeG10l() {
   document.querySelector('footer')!.textContent =
     'A01/B01: beide schrägen Ansichten · A02/B02: beide Seiten · E01: Lok · T01: Tender · F01/R01: Front/Heck · P01: Fahrwerk · S01: Stellwerk. Alle fünf Achsen sind gekuppelt.';
 }
-
-export function isTenderPreview(
-  k: unknown,
-): k is NonNullable<Parameters<typeof g10lPreviewSpec>[0]> {
+export function isTenderPreview(k: unknown): k is keyof typeof families {
   return typeof k === 'string' && Object.hasOwn(families, k);
 }
-
-const expressTitles: Record<string, string> = {
-  s10: 'S 10 · 1008 · 2′C h4 + 2′2′ T 31,5',
-  s101: 'S 10.1 · 1108 · 2′C h4v + 2′2′ T 31,5',
-  s6: 'S 6 · Cöln 624 · 2′B h2 + 2′2′ T 21,5',
-  s52: 'S 5.2 · Halle 502 · 2′B n2v + 2′2′ T 16',
-  s51: 'S 5.1 · Hannover 505 · von Borries · 2′B n4v',
-  s4: 'S 4 · Erfurt 52 · Serienausführung · 2′B h2',
-  s3: 'S 3 · Frankfurt 233 · 2′B n2v + 3 T 15 · Fotomaß ca. 16,3 m',
-  s1: 'S 1 · Normalbauart · 14,892 m · 1B n2 + 3 T 12',
-};

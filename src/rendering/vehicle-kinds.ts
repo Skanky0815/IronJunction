@@ -1,3 +1,4 @@
+import { isP42 } from '../shared/p42-family';
 import { isPtl } from '../shared/ptl-geometry';
 import { isT18 } from '../shared/t18-geometry';
 import { hasG12Chassis } from '../shared/g12-family';
@@ -64,12 +65,30 @@ export const VEHICLE_KINDS = [
     (v: Kind) => v.kind === 'locomotive' && v.model === 'Bayerische S 3/6',
   ],
   ['s9', isS9Vehicle],
+  ['p2', (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische P 2'],
+  [
+    'p32',
+    (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische P 3.2',
+  ],
+  [
+    'p31',
+    (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische P 3.1',
+  ],
   ['s1', (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische S 1'],
   ['s3', (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische S 3'],
   ['s4', (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische S 4'],
   [
     's51',
     (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische S 5.1',
+  ],
+  ['p42', (v: Kind) => v.kind === 'locomotive' && isP42(v.model)],
+  [
+    'xiih2',
+    (v: Kind) => v.kind === 'locomotive' && v.model === 'Sächsische XII H2',
+  ],
+  [
+    'p41',
+    (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische P 4.1',
   ],
   [
     's52',

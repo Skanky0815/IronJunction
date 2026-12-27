@@ -1,3 +1,4 @@
+import { p42Models, p42Entries, oldenburgCoal } from './p42-family';
 import { t13Entries, t13Coal } from './t13-layout';
 import { t9Entries } from './t11-geometry';
 import { p8Entries } from './p8-geometry';
@@ -9,7 +10,7 @@ import { dxiServicePoints } from './dxi-geometry';
 import { ptlEntries, ptlServicePoints } from './ptl-geometry';
 import { s36ServicePoints } from './s36-geometry';
 import { t18Entries, t18ServicePoints } from './t18-geometry';
-import { s1ServicePoints } from './s1-geometry';
+import { s1ServicePoints, P2, P32 } from './s1-geometry';
 import { s3ServicePoints } from './s3-geometry';
 import { g10lServicePoints } from './g10l-geometry';
 import { earlyServicePoints, g12ServicePoints } from './g12-geometry';
@@ -50,9 +51,19 @@ const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   ...p8Entries(p8ServicePoints('coal')),
   'Bayerische S 3/6': s36ServicePoints('coal'),
   'Preußische S 9': s9ServicePoints('coal'),
+  'Preußische P 3.1': s1ServicePoints('coal'),
+  'Preußische P 2': s1ServicePoints('coal', P2),
+  'Preußische P 3.2': s1ServicePoints('coal', P32),
   'Preußische S 1': s1ServicePoints('coal'),
   'Preußische S 3': s3ServicePoints('coal'),
   'Preußische S 4': s3ServicePoints('coal', 's4'),
+  ...p42Entries(s3ServicePoints('coal', 'p42')),
+  [p42Models.p42o]: s3ServicePoints('coal', 'p42').map((a) => ({
+    ...a,
+    position: { ...a.position, z: oldenburgCoal.z },
+  })),
+  'Sächsische XII H2': s3ServicePoints('coal', 'xiih2'),
+  'Preußische P 4.1': s3ServicePoints('coal', 'p41'),
   'Preußische S 5.2': s3ServicePoints('coal', 's52'),
   'Preußische S 6': s3ServicePoints('coal', 's6'),
   'Preußische S 10': s3ServicePoints('coal', 's10'),

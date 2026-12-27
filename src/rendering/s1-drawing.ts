@@ -8,12 +8,18 @@ import type { Plaque } from './loco-plate-lettering';
 import { attachG3Animation } from './g3-animation';
 import {
   placedS1Parts,
+  placedP2Parts,
+  placedP2MovingParts,
+  placedP32Parts,
+  placedP32MovingParts,
+  placedP31Parts,
+  placedP31MovingParts,
   placedS1MovingParts,
   isS1MovingPart,
   s1DisplayOffset,
 } from './s1-model';
 import { type G3Variant } from './g3-model';
-import { S1 } from '../shared/s1-geometry';
+import { S1, p2TenderShift, singleLeading } from '../shared/s1-geometry';
 import { t3WheelPlanes } from './t3-wheel-planes';
 
 export const S1_NUMBER = 'S 1 · 501';
@@ -24,38 +30,54 @@ export const S1_PLAQUES: Plaque[] = [
   ['emblem', -4.1, 1.345, 1.93],
 ];
 
+export const P32_PLAQUES: Plaque[] = [
+  ...S1_PLAQUES.slice(0, 3),
+  ['emblem', -4.26, 1.345, 1.86],
+];
+export const P2_PLAQUES: Plaque[] = [
+  ...S1_PLAQUES.slice(0, 3),
+  ['emblem', -4.26 + p2TenderShift, 1.345, 1.86],
+];
+const assemblies = {
+  s1: [placedS1Parts, placedS1MovingParts],
+  p31: [placedP31Parts, placedP31MovingParts],
+  p2: [placedP2Parts, placedP2MovingParts],
+  p32: [placedP32Parts, placedP32MovingParts],
+} as const;
 export function createS1(
   materials: MaterialPalette,
   angle = 0,
   side = false,
   variant: G3Variant = 'model',
   number = S1_NUMBER,
+  key: keyof typeof assemblies = 's1',
 ) {
-  const object = new Container({ label: 'vehicle:s1:modular-draft' }),
-    parts = placedS1Parts(angle, variant),
+  const [place, moving] = assemblies[key];
+  const object = new Container({ label: 'vehicle:' + key + ':modular-draft' }),
+    parts = place(angle, variant),
     gpu = gpuActive() && !side;
-  const body = bodyLayer(parts, materials, gpu, side);
+  const body = bodyLayer(parts, materials, gpu, side),
+    view = { angle, side, variant };
   object.addChild(body);
-  const view = { angle, side, variant };
   attachG3Animation(
     object,
     body,
     parts,
     workshopMaterials(materials),
     view,
-    placedS1MovingParts,
+    moving,
     isS1MovingPart,
   );
   if (variant === 'chassis') return object;
-  addLocoPlates(object, plaques(variant), number, {
-    ...view,
-    offset: s1DisplayOffset(variant),
-  });
+  const offset = s1DisplayOffset(variant, singleLeading[key]);
+  addLocoPlates(object, plaques(variant, key), number, { ...view, offset });
   return object;
 }
 
-function plaques(variant: G3Variant) {
-  return S1_PLAQUES.filter(([, x]) =>
+function plaques(variant: G3Variant, key: keyof typeof assemblies) {
+  const plates: Plaque[] =
+    key === 'p2' ? P2_PLAQUES : key === 'p32' ? P32_PLAQUES : S1_PLAQUES;
+  return plates.filter(([, x]) =>
     variant === 'engine'
       ? x > S1.joint
       : variant === 'tender'
@@ -76,4 +98,32 @@ function bodyLayer(
     side,
     t3WheelPlanes(parts),
   );
+}
+
+export function createP31(
+  materials: MaterialPalette,
+  angle = 0,
+  side = false,
+  variant: G3Variant = 'model',
+  number = 'P 3.1 · 1601',
+) {
+  return createS1(materials, angle, side, variant, number, 'p31');
+}
+export function createP32(
+  materials: MaterialPalette,
+  angle = 0,
+  side = false,
+  variant: G3Variant = 'model',
+  number = 'P 3.2 · 1731',
+) {
+  return createS1(materials, angle, side, variant, number, 'p32');
+}
+export function createP2(
+  materials: MaterialPalette,
+  angle = 0,
+  side = false,
+  variant: G3Variant = 'model',
+  number = 'P 2 · 1501',
+) {
+  return createS1(materials, angle, side, variant, number, 'p2');
 }

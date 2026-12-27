@@ -1,0 +1,54 @@
+import type { PreviewSpec } from './asset-lab-preview-model';
+import { P31, P2, P32 } from '../shared/s1-geometry';
+import { expressGeometry } from '../shared/s3-geometry';
+import type { G3Variant } from '../rendering/g3-model';
+export const VARIANTS: Record<G3Variant, string> = {
+  model: 'Kartenansicht',
+  side: 'Seitenansicht',
+  front: 'Frontansicht',
+  rear: 'Rückansicht',
+  engine: 'Lok einzeln',
+  tender: 'Tender 3 T 16,5',
+  chassis: 'Fahrwerk',
+};
+export const expressTitles: Record<string, string> = {
+  s10: 'S 10 · 1008 · 2′C h4 + 2′2′ T 31,5',
+  s101: 'S 10.1 · 1108 · 2′C h4v + 2′2′ T 31,5',
+  s6: 'S 6 · Cöln 624 · 2′B h2 + 2′2′ T 21,5',
+  p42m: 'Mecklenburg · VII 204',
+  p42o: 'Oldenburg · P 4.2 175 · 2′2′ T 20',
+  p42: 'P 4.2 · Hannover 1903 · 2′B n2v + 2′2′ T 16',
+  p2: 'P 2 · 1501 · 1B n2 + 3 T 10,5',
+  p32: 'P 3.2 · Hannover 1731 · 1B n2v + 3 T 10,5',
+  p31: 'P 3.1 · 1601 · 1B n2 + 3 T 12',
+  xiih2: 'XII H2 · 651 · 2′C h2 + sä 2′2′ T16',
+  p41: 'P 4.1 · Cassel 1827 · 2′B n2 + 3 T 15',
+  s52: 'S 5.2 · Halle 502 · 2′B n2v + 2′2′ T 16',
+  s51: 'S 5.1 · Hannover 505 · von Borries · 2′B n4v',
+  s4: 'S 4 · Erfurt 52 · Serienausführung · 2′B h2',
+  s3: 'S 3 · Frankfurt 233 · 2′B n2v + 3 T 15 · Fotomaß ca. 16,3 m',
+  s1: 'S 1 · Normalbauart · 14,892 m · 1B n2 + 3 T 12',
+};
+export function trackHalfLength(variant: G3Variant) {
+  if (variant === 'front' || variant === 'rear') return 2;
+  return variant === 'tender' ? 3.6 : variant === 'engine' ? 6.6 : 10;
+}
+
+export function expressRadius(key: string | undefined, fallback: number) {
+  if (key === 'p31') return P31.radius;
+  if (key === 'p2') return P2.radius;
+  if (key === 'p32') return P32.radius;
+  return key && Object.hasOwn(expressGeometry, key)
+    ? expressGeometry[key as keyof typeof expressGeometry].radius
+    : fallback;
+}
+
+export const expressStates = (): PreviewSpec['states'] => [
+  { value: 'halt', label: 'Stillstand' },
+  { value: 'rolling', label: 'Fahrwerk vorwärts · 6 km/h' },
+  { value: 'reverseRolling', label: 'Fahrwerk rückwärts · 6 km/h' },
+  { value: 'half', label: 'Sanddeckel öffnen' },
+  { value: 'straight', label: 'Sanddeckel schließen' },
+  { value: 'doorOpen', label: 'Wasserdeckel öffnen' },
+  { value: 'doorClosed', label: 'Wasserdeckel schließen' },
+];

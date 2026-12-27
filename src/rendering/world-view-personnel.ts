@@ -1,3 +1,4 @@
+import { p42Models } from '../shared/p42-family';
 import { p8Models } from '../shared/p8-geometry';
 import {
   earlyKeys,
@@ -65,9 +66,15 @@ const COMPONENT_CREW = [
   ...Object.values(p8Models),
   'Bayerische S 3/6',
   'Preußische S 9',
+  'Preußische P 3.1',
+  'Preußische P 2',
+  'Preußische P 3.2',
   'Preußische S 1',
   'Preußische S 3',
   'Preußische S 4',
+  ...Object.values(p42Models),
+  'Sächsische XII H2',
+  'Preußische P 4.1',
   'Preußische S 5.2',
   'Preußische S 6',
   'Preußische S 10',

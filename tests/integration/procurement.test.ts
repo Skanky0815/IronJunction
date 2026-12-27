@@ -218,6 +218,11 @@ describe('Fahrzeugbeschaffung', () => {
   it.each([
     ['Preußische T 2 (Glaskasten)', 'preussen', 7.004, 'T 2', 2000],
     ['Preußische S 4', 'preussen', 18.21, 'S 4', 16000],
+    ['Preußische P 3.1', 'preussen', 14.892, 'P 3.1', 12000],
+    ['Preußische P 2', 'preussen', 14.823, 'P 2', 10500],
+    ['Preußische P 3.2', 'preussen', 15.218, 'P 3.2', 10500],
+    ['Preußische P 4.1', 'preussen', 16.411, 'P 4.1', 15000],
+    ['Preußische P 4.2', 'preussen', 17.611, 'P 4.2', 16000],
     ['Preußische S 5.2', 'preussen', 17.761, 'S 5.2', 16000],
     ['Preußische S 6', 'preussen', 18.35, 'S 6', 21500],
     ['Preußische S 10', 'preussen', 20.75, 'S 10', 31500],
@@ -231,6 +236,7 @@ describe('Fahrzeugbeschaffung', () => {
     ['Preußische G 12', 'preussen', 18.495, 'G 12', 20000],
     ['Badische G 12', 'baden', 18.475, 'G 12', 20000],
     ['Württembergische G 12', 'wuerttemberg', 18.495, 'G 12', 20000],
+    ['Sächsische XII H2', 'sachsen', 18.971, 'XII H2', 16000],
     ['Sächsische XIII H', 'sachsen', 18.795, 'XIII H', 21000],
   ] as const)(
     'liefert %s mit eigenen Betriebsnummern',
@@ -248,7 +254,7 @@ describe('Fahrzeugbeschaffung', () => {
           kind: 'locomotive',
           administration,
           water,
-          number: short + ' · ' + (7101 + i),
+          number: short + ' · ' + ((short === 'XII H2' ? 651 : 7101) + i),
         });
       }
       expect(validateSave(s)).toEqual(s);

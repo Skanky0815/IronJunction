@@ -18,16 +18,21 @@ function tenderSide(s: number) {
     ...steps(s),
   ];
 }
-export function steps(s: number) {
+export function steps(s: number, dx = 0) {
   const y = s * 1.344;
   return [
     ...[-2.62, -2.23].map((x) =>
-      box(x - 0.022, y - 0.032, 0.36, 0.044, 0.064, 0.85, c.red),
+      box(x + dx - 0.022, y - 0.032, 0.36, 0.044, 0.064, 0.85, c.red),
     ),
     ...[0.35, 0.75, 1.16].map((z) =>
-      box(-2.68, y - 0.136, z, 0.53, 0.272, 0.048, c.darkRed),
+      box(-2.68 + dx, y - 0.136, z, 0.53, 0.272, 0.048, c.darkRed),
     ),
-    tube(point(-2.64, y, 1.21), point(-2.64, y, 2.42), 0.021, c.black),
+    tube(
+      point(-2.64 + dx, y, 1.21),
+      point(-2.64 + dx, y, 2.42),
+      0.021,
+      c.black,
+    ),
   ];
 }
 const bunkerEdge: [number, number][] = [

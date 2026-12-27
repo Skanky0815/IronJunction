@@ -1,3 +1,4 @@
+import { p42Entries } from '../../shared/p42-family';
 import { t13Entries } from '../../shared/t13-layout';
 import { incline, type Inclination } from '../vehicle-grade';
 import { earlyEngineAnchors } from '../g12-model';
@@ -14,8 +15,19 @@ import { DXI } from '../../shared/dxi-geometry';
 import { ptlEntries, PTL } from '../../shared/ptl-geometry';
 import { S36 } from '../../shared/s36-geometry';
 import { t18Entries, T18 } from '../../shared/t18-geometry';
-import { S1 } from '../../shared/s1-geometry';
-import { S3, S4, S51, S52, S6, S10, S101 } from '../../shared/s3-geometry';
+import { S1, P31, P2, P32 } from '../../shared/s1-geometry';
+import {
+  S3,
+  S4,
+  S51,
+  XIIH2,
+  P41,
+  S52,
+  P42,
+  S6,
+  S10,
+  S101,
+} from '../../shared/s3-geometry';
 import { G10L } from '../../shared/g10l-geometry';
 import { T161 } from '../../shared/t161-geometry';
 import { G81_ENGINE_CENTER } from '../../shared/g81-geometry';
@@ -236,6 +248,30 @@ const POINTS: Record<string, SteamPoints> = {
     valve: S3.valve,
     radius: S3.radius,
   },
+  ...p42Entries({
+    part: 'engine',
+    shift: P42.shift - P42.engineCenter,
+    chimney: P42.chimney,
+    cylinder: P42.cylinder,
+    valve: P42.valve,
+    radius: P42.radius,
+  }),
+  'Sächsische XII H2': {
+    part: 'engine',
+    shift: XIIH2.shift - XIIH2.engineCenter,
+    chimney: XIIH2.chimney,
+    cylinder: XIIH2.cylinder,
+    valve: XIIH2.valve,
+    radius: XIIH2.radius,
+  },
+  'Preußische P 4.1': {
+    part: 'engine',
+    shift: P41.shift - P41.engineCenter,
+    chimney: P41.chimney,
+    cylinder: P41.cylinder,
+    valve: P41.valve,
+    radius: P41.radius,
+  },
   'Preußische S 5.2': {
     part: 'engine',
     shift: S52.shift - S52.engineCenter,
@@ -260,6 +296,9 @@ const POINTS: Record<string, SteamPoints> = {
     valve: S3.valve,
     radius: S3.radius,
   },
+  'Preußische P 3.1': singlePoints(P31),
+  'Preußische P 2': singlePoints(P2),
+  'Preußische P 3.2': singlePoints(P32),
   'Preußische S 1': {
     part: 'engine',
     shift: -S1.engineCenter,
@@ -341,5 +380,17 @@ export function steamPose(s: GameState, v: Vehicle) {
     ),
     valve: placed(pose, points.shift, points.valve),
     radius: points.radius,
+  };
+}
+
+function singlePoints(g: typeof P31 | typeof P2 | typeof P32) {
+  const { chimney, cylinder, valve, radius } = g;
+  return {
+    part: 'engine' as const,
+    shift: -g.engineCenter,
+    chimney,
+    cylinder,
+    valve,
+    radius,
   };
 }

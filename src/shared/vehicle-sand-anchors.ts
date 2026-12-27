@@ -1,3 +1,4 @@
+import { p42Entries } from './p42-family';
 import { t13Entries, t13Sand } from './t13-layout';
 import { t9Entries } from './t11-geometry';
 import { citySand } from './t11-geometry';
@@ -10,7 +11,7 @@ import { dxiServicePoints } from './dxi-geometry';
 import { ptlEntries, ptlServicePoints } from './ptl-geometry';
 import { s36ServicePoints } from './s36-geometry';
 import { t18Entries, t18ServicePoints } from './t18-geometry';
-import { s1ServicePoints } from './s1-geometry';
+import { P2, P32, s1ServicePoints } from './s1-geometry';
 import { s3ServicePoints } from './s3-geometry';
 import { g10lServicePoints } from './g10l-geometry';
 import { earlyServicePoints, g12ServicePoints } from './g12-geometry';
@@ -58,9 +59,15 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   ),
   'Bayerische S 3/6': s36ServicePoints('sand'),
   'Preußische S 9': s9ServicePoints('sand'),
+  'Preußische P 3.1': s1ServicePoints('sand'),
+  'Preußische P 2': s1ServicePoints('sand', P2),
+  'Preußische P 3.2': s1ServicePoints('sand', P32),
   'Preußische S 1': s1ServicePoints('sand'),
   'Preußische S 3': s3ServicePoints('sand'),
   'Preußische S 4': s3ServicePoints('sand', 's4'),
+  ...p42Entries(s3ServicePoints('sand', 'p42')),
+  'Sächsische XII H2': s3ServicePoints('sand', 'xiih2'),
+  'Preußische P 4.1': s3ServicePoints('sand', 'p41'),
   'Preußische S 5.2': s3ServicePoints('sand', 's52'),
   'Preußische S 6': s3ServicePoints('sand', 's6'),
   'Preußische S 10': s3ServicePoints('sand', 's10'),

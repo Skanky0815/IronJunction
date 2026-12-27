@@ -1,8 +1,9 @@
+import { passengerTender } from './p42-tender';
 import { compoundNeck, compoundRear } from './s101-fittings';
 import { tenTenderFrame } from './s10-tender-frame';
 import { tenderPassage } from './s10-passage';
 import { lining, prussianLine } from './prussian-tank-lining';
-import { S4, tenTenderBase } from '../shared/s3-geometry';
+import { P42, S4, tenTenderBase } from '../shared/s3-geometry';
 import { point } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
 import { G3 as c, g3Part } from './g3-spec';
@@ -19,7 +20,7 @@ import {
 } from './s3-tender';
 
 const sides = [-1, 1];
-function bogie(a: number, b: number, s: number) {
+export function bogie(a: number, b: number, s: number) {
   const y = s * 1.04;
   return [
     box(a - 0.34, y - 0.045, 0.72, b - a + 0.68, 0.09, 0.15, c.red),
@@ -84,17 +85,19 @@ export function erfurtTender(bare: boolean, spec = S4) {
   if ('drive' in spec) return [base, ...largeTender(back, spec)];
   return [
     base,
-    g3Part(
-      'tender-body',
-      [
-        box(back, -1.321, 1.21, -2.65 - back, 2.642, 1.16, c.green),
-        box(back, -1.27, 2.37, -7.02 - back, 2.54, 0.27, c.green),
-        box(-3.19, -1.27, 2.37, 0.54, 2.54, 0.12, c.green),
-        ...sides.flatMap((s) => wall(s, back)),
-        ...sides.flatMap((s) => coal(s, true)),
-      ],
-      'tender',
-    ),
+    spec === P42
+      ? passengerTender()
+      : g3Part(
+          'tender-body',
+          [
+            box(back, -1.321, 1.21, -2.65 - back, 2.642, 1.16, c.green),
+            box(back, -1.27, 2.37, -7.02 - back, 2.54, 0.27, c.green),
+            box(-3.19, -1.27, 2.37, 0.54, 2.54, 0.12, c.green),
+            ...sides.flatMap((s) => wall(s, back)),
+            ...sides.flatMap((s) => coal(s, true)),
+          ],
+          'tender',
+        ),
     g3Part('tender-water-neck', waterNeck(), 'tender', point(-0.96)),
     g3Part(
       'tender-rear',

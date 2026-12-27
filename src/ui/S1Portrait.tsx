@@ -1,8 +1,18 @@
+import { p42Models } from '../shared/p42-family';
 import { useEffect, useRef, useState } from 'react';
-import { placedS1Parts, s1DisplayOffset } from '../rendering/s1-model';
+import {
+  placedP2Parts,
+  placedP32Parts,
+  placedP31Parts,
+  placedS1Parts,
+  s1DisplayOffset,
+} from '../rendering/s1-model';
 import {
   placedS3Parts,
   placedS4Parts,
+  placedXIIH2Parts,
+  placedP41Parts,
+  placedP42Parts,
   placedS52Parts,
   placedS6Parts,
   placedS10Parts,
@@ -12,16 +22,26 @@ import {
   s3DisplayOffset,
 } from '../rendering/s3-model';
 import { portraitPlates } from '../rendering/loco-plates';
-import { S1_NUMBER, S1_PLAQUES } from '../rendering/s1-drawing';
+import {
+  P2_PLAQUES,
+  P32_PLAQUES,
+  S1_NUMBER,
+  S1_PLAQUES,
+} from '../rendering/s1-drawing';
 import {
   S3_NUMBER,
   S3_PLAQUES,
   S4_NUMBER,
+  XIIH2_PLAQUES,
+  P41_NUMBER,
+  P42_NUMBER,
   S52_NUMBER,
   S6_NUMBER,
   S10_NUMBER,
   S101_NUMBER,
   S51_NUMBER,
+  P41_PLAQUES,
+  P42_PLAQUES,
   S52_PLAQUES,
   S6_PLAQUES,
   S10_PLAQUES,
@@ -30,9 +50,44 @@ import {
   S4_PLAQUES,
 } from '../rendering/s3-drawing';
 import { mountWagonPortrait } from '../rendering/g10-portrait';
+import {
+  passengerDrawing,
+  passengerLiveries,
+  type PassengerKey,
+} from '../rendering/p42-liveries';
+function passengerView(key: PassengerKey) {
+  const [parts, , plates] = passengerDrawing(key);
+  return [
+    parts,
+    plates,
+    passengerLiveries[key].number,
+    expressOffset('model', 'p42'),
+  ] as const;
+}
+const passengerNames = {
+  ...p42Models,
+  p31: 'Preußische P 3.1',
+  p2: 'Preußische P 2',
+  p32: 'Preußische P 3.2',
+  xiih2: 'Sächsische XII H2',
+  p41: 'Preußische P 4.1',
+};
 const views = {
+  p42m: passengerView('p42m'),
+  p42o: passengerView('p42o'),
   1: [placedS1Parts, S1_PLAQUES, S1_NUMBER, s1DisplayOffset('model')],
   3: [placedS3Parts, S3_PLAQUES, S3_NUMBER, s3DisplayOffset('model')],
+  p31: [placedP31Parts, S1_PLAQUES, 'P 3.1 · 1601', s1DisplayOffset('model')],
+  p2: [placedP2Parts, P2_PLAQUES, 'P 2 · 1501', 0],
+  p32: [placedP32Parts, P32_PLAQUES, 'P 3.2 · 1731', 0],
+  xiih2: [
+    placedXIIH2Parts,
+    XIIH2_PLAQUES,
+    'XII H2 · 651',
+    expressOffset('model', 'xiih2'),
+  ],
+  p41: [placedP41Parts, P41_PLAQUES, P41_NUMBER, expressOffset('model', 'p41')],
+  p42: [placedP42Parts, P42_PLAQUES, P42_NUMBER, expressOffset('model', 'p42')],
   5.2: [placedS52Parts, S52_PLAQUES, S52_NUMBER, expressOffset('model', 's52')],
   6: [placedS6Parts, S6_PLAQUES, S6_NUMBER, expressOffset('model', 's6')],
   10: [placedS10Parts, S10_PLAQUES, S10_NUMBER, expressOffset('model', 's10')],
@@ -68,7 +123,7 @@ export function S1Portrait({
       ref={host}
       className="vehicle-side-image"
       role="img"
-      aria-label={`Seitenansicht: Preußische S ${series} mit Tender`}
+      aria-label={`Seitenansicht: ${typeof series === 'string' ? passengerNames[series] : 'Preußische S ' + series} mit Tender`}
     >
       {failed ? 'Seitenansicht konnte nicht geladen werden.' : null}
     </div>

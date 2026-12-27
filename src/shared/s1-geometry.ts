@@ -45,9 +45,12 @@ export const S1 = {
   valve: { x: 0.73, y: 0.12, z: 3.07 },
 };
 
-export function s1ServicePoints(kind: 'coal' | 'water' | 'sand') {
+export function s1ServicePoints(
+  kind: 'coal' | 'water' | 'sand',
+  gear: SingleLeadingGear = S1,
+) {
   const sand = kind === 'sand';
-  const inlet = S1[kind];
+  const inlet = gear[kind];
   return [
     {
       id: sand ? 'sand:front' : 'tender-' + kind,
@@ -55,8 +58,73 @@ export function s1ServicePoints(kind: 'coal' | 'water' | 'sand') {
       evidence: 'provisional' as const,
       position: {
         ...inlet,
-        x: inlet.x - (sand ? S1.engineCenter : S1.tenderCenter),
+        x: inlet.x - (sand ? gear.engineCenter : gear.tenderCenter),
       },
     },
   ];
 }
+
+export const P31 = {
+  ...S1,
+  radius: 0.875,
+  stroke: 0.56,
+  cylinders: [0.4, 0.4],
+  cylinder: { ...S1.cylinder, z: 0.545 },
+};
+const compoundHalf = 15.218 / 2;
+const compoundJoint = compoundHalf - 8.868;
+const compoundFront = compoundJoint - 0.1;
+const first = compoundJoint + 1.25;
+const tankHeight = 2.5;
+export const P32 = {
+  ...P31,
+  length: 2 * compoundHalf,
+  half: compoundHalf,
+  front: compoundHalf - 0.65,
+  rear: 0.65 - compoundHalf,
+  joint: compoundJoint,
+  tenderFront: compoundFront,
+  engineCenter: (compoundHalf + compoundJoint) / 2,
+  tenderCenter: (compoundFront - compoundHalf) / 2,
+  tenderAxles: [1.1, 2.75, 4.4].map((d) => 0.65 - compoundHalf + d),
+  tankTop: tankHeight,
+  water: { x: -6.08, y: 0, z: tankHeight + 0.085 },
+  coal: { x: -4.24, y: 0, z: 2.66 },
+  drivers: [first, first + 2.3],
+  sand: { ...P31.sand, x: 1.6 },
+  layout: '1B n2v',
+  radius: 0.865,
+  leadingRadius: 0.575,
+  leading: first + 5,
+  cylinders: [0.42, 0.6],
+  stroke: 0.58,
+  cylinder: { x: 3.9, y: 1.14, z: 0.53 },
+};
+const earlyHalf = 14.823 / 2;
+export const p2TenderShift = P32.half - earlyHalf;
+const earlyFront = P32.tenderFront + p2TenderShift;
+export const P2 = {
+  ...P31,
+  length: 2 * earlyHalf,
+  half: earlyHalf,
+  front: earlyHalf - 0.65,
+  rear: 0.65 - earlyHalf,
+  joint: earlyFront + 0.1,
+  tenderFront: earlyFront,
+  engineCenter: (earlyHalf + earlyFront + 0.1) / 2,
+  tenderCenter: (earlyFront - earlyHalf) / 2,
+  drivers: [0.35, 2.85],
+  leading: 4.85,
+  radius: 0.79,
+  leadingRadius: 0.49,
+  stroke: 0.6,
+  cylinders: [0.42, 0.42],
+  cylinder: { ...P31.cylinder, z: 0.46 },
+  tankTop: P32.tankTop,
+  water: { ...P32.water, x: P32.water.x + p2TenderShift },
+  coal: { ...P32.coal, x: P32.coal.x + p2TenderShift },
+  tenderAxles: P32.tenderAxles.map((x) => x + p2TenderShift),
+};
+export const singleLeading = { s1: S1, p2: P2, p31: P31, p32: P32 };
+export type SingleFamily = keyof typeof singleLeading;
+export type SingleLeadingGear = (typeof singleLeading)[SingleFamily];

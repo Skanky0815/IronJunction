@@ -1,15 +1,20 @@
+import { isP42, p42Key } from '../shared/p42-family';
 import { hasG12Chassis, g12Region } from '../shared/g12-family';
 import { g12Extension } from '../shared/g12-geometry';
 import { g12 } from './g12-spec';
 import { createGameG12, gameG12Drawing } from './g12-drawing';
-import { S1 } from '../shared/s1-geometry';
-import { S3, S6, S10, S101 } from '../shared/s3-geometry';
+import { S1, P31, P2, P32 } from '../shared/s1-geometry';
+import { P41, XIIH2, P42, S3, S6, S10, S101 } from '../shared/s3-geometry';
 import type { S1Motion } from './s1-model';
-import { createS1 } from './s1-drawing';
+import { createS1, createP31, createP2, createP32 } from './s1-drawing';
 import {
   createS3,
   createS4,
   createS51,
+  createP42,
+  regionalP42,
+  createXIIH2,
+  createP41,
   createS52,
   createS6,
   createS10,
@@ -72,34 +77,39 @@ export function createWorldG3(materials: MaterialPalette) {
   };
 }
 
-const modelKey = (v: Vehicle) =>
-  v.model === 'Preußische S 6'
-    ? 's6'
-    : v.model === 'Preußische S 10'
-      ? 's10'
-      : v.model === 'Preußische S 10.1'
-        ? 's101'
-        : v.model === 'Preußische S 5.2'
-          ? 's52'
-          : v.model === 'Preußische S 5.1'
-            ? 's51'
-            : v.model === 'Preußische S 4'
-              ? 's4'
-              : v.model === 'Preußische S 3'
-                ? 's3'
-                : v.model === 'Preußische S 1'
-                  ? 's1'
-                  : v.model === 'Preußische G 10'
-                    ? 'g10l'
-                    : hasG12Chassis(v.model)
-                      ? 'g12'
-                      : 'g3';
+const modelKeys = {
+  'Preußische P 2': 'p2',
+  'Preußische P 3.2': 'p32',
+  'Preußische P 3.1': 'p31',
+  'Preußische S 6': 's6',
+  'Preußische S 10': 's10',
+  'Preußische S 10.1': 's101',
+  'Sächsische XII H2': 'xiih2',
+  'Preußische P 4.1': 'p41',
+  'Preußische S 5.2': 's52',
+  'Preußische S 5.1': 's51',
+  'Preußische S 4': 's4',
+  'Preußische S 3': 's3',
+  'Preußische S 1': 's1',
+  'Preußische G 10': 'g10l',
+} as const;
+function modelKey(v: Vehicle) {
+  if (isP42(v.model)) return 'p42';
+  if (hasG12Chassis(v.model)) return 'g12';
+  return modelKeys[v.model as keyof typeof modelKeys] ?? 'g3';
+}
 const models = {
   g12: { draw: createGameG12, radius: g12.radius },
+  p31: { draw: createP31, radius: P31.radius },
+  p2: { draw: createP2, radius: P2.radius },
+  p32: { draw: createP32, radius: P32.radius },
   s1: { draw: createS1, radius: S1.radius },
   s6: { draw: createS6, radius: S6.radius },
   s10: { draw: createS10, radius: S10.radius },
   s101: { draw: createS101, radius: S101.radius },
+  p42: { draw: createP42, radius: P42.radius },
+  xiih2: { draw: createXIIH2, radius: XIIH2.radius },
+  p41: { draw: createP41, radius: P41.radius },
   s52: { draw: createS52, radius: S3.radius },
   s51: { draw: createS51, radius: S3.radius },
   s4: { draw: createS4, radius: S3.radius },
@@ -146,7 +156,9 @@ function build(
     draw =
       key === 'g12'
         ? gameG12Drawing(g12Region(v.model), v.model)
-        : models[key].draw,
+        : key === 'p42'
+          ? regionalP42(p42Key(v.model) ?? 'p42')
+          : models[key].draw,
     object = draw(materials, angle, false, partId, v.number);
   object.addChild(g3Selection(angle, partId, key, g12Extension(v)));
   const motion = entries.get(id)?.motion ?? initialP8Motion(v);
@@ -164,10 +176,9 @@ function updateEntries(entries: Map<string, Entry>, s: GameState) {
     }
     if (updateWorkshop(e.object, s, v.id)) changed = true;
     const m = p8GameMotion(e.motion, v, s, models[modelKey(v)].radius);
-    const pose =
-      modelKey(v).startsWith('s') || modelKey(v) === 'g12'
-        ? s1GamePose(s, v.id, e.partId, m)
-        : { rotation: m.phase, water: m.water };
+    const pose = !['g3', 'g10l'].includes(modelKey(v))
+      ? s1GamePose(s, v.id, e.partId, m)
+      : { rotation: m.phase, water: m.water };
     const key = JSON.stringify(pose);
     changed ||= key !== e.key;
     e.key = key;

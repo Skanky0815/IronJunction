@@ -2,11 +2,17 @@ import { describe, expect, it } from 'vitest';
 import {
   placedS4Parts,
   placedS4MovingParts,
+  placedXIIH2Parts,
+  placedXIIH2MovingParts,
+  placedP41Parts,
+  placedP42Parts,
   placedS52Parts,
   placedS6Parts,
   placedS10Parts,
   placedS101Parts,
   placedS51Parts,
+  placedP41MovingParts,
+  placedP42MovingParts,
   placedS52MovingParts,
   placedS6MovingParts,
   placedS10MovingParts,
@@ -16,7 +22,18 @@ import {
   placedS3MovingParts,
   isS3MovingPart,
 } from '../../src/rendering/s3-model';
-import { S3, S4, S51, S52, S6, S10, S101 } from '../../src/shared/s3-geometry';
+import {
+  S3,
+  S4,
+  S51,
+  XIIH2,
+  P41,
+  P42,
+  S52,
+  S6,
+  S10,
+  S101,
+} from '../../src/shared/s3-geometry';
 import { waterFillingAnchors } from '../../src/shared/vehicle-service-anchors';
 import { sandFillingAnchors } from '../../src/shared/vehicle-sand-anchors';
 import { coalFillingAnchors } from '../../src/shared/coal-service-anchors';
@@ -24,6 +41,15 @@ import { coalFillingAnchors } from '../../src/shared/coal-service-anchors';
 describe.each([
   ['Preußische S 3', S3, 0, placedS3Parts, placedS3MovingParts],
   ['Preußische S 4', S4, S4.shift, placedS4Parts, placedS4MovingParts],
+  [
+    'Sächsische XII H2',
+    XIIH2,
+    XIIH2.shift,
+    placedXIIH2Parts,
+    placedXIIH2MovingParts,
+  ],
+  ['Preußische P 4.1', P41, P41.shift, placedP41Parts, placedP41MovingParts],
+  ['Preußische P 4.2', P42, P42.shift, placedP42Parts, placedP42MovingParts],
   ['Preußische S 5.2', S52, S52.shift, placedS52Parts, placedS52MovingParts],
   ['Preußische S 6', S6, S6.shift, placedS6Parts, placedS6MovingParts],
   ['Preußische S 10', S10, S10.shift, placedS10Parts, placedS10MovingParts],

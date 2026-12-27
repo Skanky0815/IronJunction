@@ -1,9 +1,21 @@
+import { p42Entries } from './p42-family';
 import { isP8 } from './p8-geometry';
 import { hasG12Chassis } from './g12-family';
 import { g12, engineExtension } from './g12-geometry';
 import { S36 } from './s36-geometry';
-import { S1 } from './s1-geometry';
-import { S3, S4, S51, S52, S6, S10, S101 } from './s3-geometry';
+import { S1, P2, P32 } from './s1-geometry';
+import {
+  S3,
+  S4,
+  S51,
+  P41,
+  XIIH2,
+  S52,
+  P42,
+  S6,
+  S10,
+  S101,
+} from './s3-geometry';
 import {
   G3_ENGINE_CENTER,
   G3_ENGINE_LENGTH,
@@ -32,12 +44,18 @@ const expressParts = new Map<
   >
 >([
   ['Bayerische S 3/6', S36],
+  ['Preußische P 3.1', S1],
+  ['Preußische P 2', P2],
+  ['Preußische P 3.2', P32],
   ['Preußische S 1', S1],
   ['Preußische S 3', S3],
   ['Preußische S 4', S4],
   ['Preußische S 6', S6],
   ['Preußische S 10', S10],
   ['Preußische S 10.1', S101],
+  ...Object.entries(p42Entries(P42)),
+  ['Sächsische XII H2', XIIH2],
+  ['Preußische P 4.1', P41],
   ['Preußische S 5.2', S52],
   ['Preußische S 5.1', S51],
 ]);

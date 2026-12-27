@@ -8,6 +8,7 @@ const wagonRailways = {
 
 export const railways = {
   ...wagonRailways,
+  mecklenburg: 'Mecklenburg',
   oldenburg: 'Oldenburg',
   elsass: 'Elsaß-Lothringen',
 };
@@ -16,6 +17,7 @@ export type Railway = keyof typeof railways;
 
 export const railwayIds = Object.keys(wagonRailways) as Railway[];
 export const railwayCodes: Record<Railway, string> = {
+  mecklenburg: 'M.F.F.E.',
   oldenburg: 'G.O.E.',
   elsass: 'E.L.',
   preussen: 'K.P.E.V.',
@@ -26,6 +28,7 @@ export const railwayCodes: Record<Railway, string> = {
 };
 
 const designations: Record<Railway, string> = {
+  mecklenburg: 'Mecklenburgische',
   oldenburg: 'Oldenburgische',
   elsass: 'Elsaß-Lothringische',
   preussen: 'Preußische',

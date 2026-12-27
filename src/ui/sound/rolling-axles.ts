@@ -1,5 +1,17 @@
-import { S1 } from '../../shared/s1-geometry';
-import { S3, S4, S51, S52, S6, S10, S101 } from '../../shared/s3-geometry';
+import { P31, P2, P32, S1 } from '../../shared/s1-geometry';
+import { p42Entries } from '../../shared/p42-family';
+import {
+  S3,
+  S4,
+  S51,
+  XIIH2,
+  P41,
+  P42,
+  S52,
+  S6,
+  S10,
+  S101,
+} from '../../shared/s3-geometry';
 import { cityLayouts } from '../../rendering/t11-layout';
 import { G81 } from '../../rendering/g81-spec';
 import { G3 } from '../../rendering/g3-spec';
@@ -30,6 +42,9 @@ const express = new Map([
   ['Preußische S 3', S3],
   ['Preußische S 4', S4],
   ['Preußische S 5.1', S51],
+  ['Sächsische XII H2', XIIH2],
+  ['Preußische P 4.1', P41],
+  ...Object.entries(p42Entries(P42)),
   ['Preußische S 5.2', S52],
   ['Preußische S 6', S6],
   ['Preußische S 10', S10],
@@ -65,7 +80,13 @@ for (const [model, g] of express)
     model,
     [...g.tenderAxles, ...g.drivers, ...g.leading].map((x) => x + g.shift),
   );
-layouts.set('Preußische S 1', [...S1.tenderAxles, ...S1.drivers, S1.leading]);
+for (const [model, g] of Object.entries({
+  'Preußische S 1': S1,
+  'Preußische P 3.1': P31,
+  'Preußische P 2': P2,
+  'Preußische P 3.2': P32,
+}))
+  layouts.set(model, [...g.tenderAxles, ...g.drivers, g.leading]);
 
 function modelAxles(model: string, length: number) {
   if (isPtl(model)) return [-1.515, 1.685];

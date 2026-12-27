@@ -1,4 +1,9 @@
-import type { expressGeometry, ExpressKey } from '../shared/s3-geometry';
+import {
+  P41,
+  P42,
+  type expressGeometry,
+  type ExpressKey,
+} from '../shared/s3-geometry';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { G3 as c, g3Part } from './g3-spec';
@@ -17,12 +22,14 @@ export function wheels(rotation: number, moving: boolean, spec: RunningGear) {
         drive,
         (rotation * spec.radius) / r - 1.86,
         !moving,
-        drive ? 20 : 10,
+        drive ? ('spokes' in spec ? spec.spokes : 20) : 10,
       ).map((p) => ({ ...p, parent: 'g3:' + parent })),
     );
   return [
     ...spec.drivers.flatMap((x) => wheel(x, spec.radius, 'engine', true)),
-    ...spec.leading.flatMap((x) => wheel(x, 0.5, 'engine')),
+    ...spec.leading.flatMap((x) =>
+      wheel(x, 'leadingRadius' in spec ? spec.leadingRadius : 0.5, 'engine'),
+    ),
     ...spec.tenderAxles.flatMap((x) => wheel(x, 0.5, 'tender')),
     ...[-1, 1].flatMap((s) => motion(s, rotation, spec)),
   ];
@@ -39,9 +46,10 @@ function points(s: number, rotation: number, spec: RunningGear) {
     point(x + crank * Math.cos(a), s * 0.988, radius + crank * Math.sin(a)),
   );
   const pin = pins[drive];
+  const rodLength =
+    'rodLength' in spec ? spec.rodLength : 4.38 + dx - drivers[drive];
   const shoe = point(
-    pin.x +
-      Math.sqrt((4.38 + dx - drivers[drive]) ** 2 - (pin.z - radius) ** 2),
+    pin.x + Math.sqrt(rodLength ** 2 - (pin.z - radius) ** 2),
     y,
     radius,
   );
@@ -51,11 +59,15 @@ function points(s: number, rotation: number, spec: RunningGear) {
     pin.z - 0.18 * Math.cos(a),
   );
   const link = point(3.47 + dx + 0.09 * Math.sin(a), lever.y, 1.31);
-  return { pins, pin, y, shoe, lever, link, dx };
+  const hangerZ =
+    spec === P41 ? P41.runningBoardZ - 0.06 : spec === P42 ? 1.53 : 1.64;
+  return { pins, pin, y, shoe, lever, link, dx, hangerZ };
 }
 function motion(s: number, rotation: number, spec: RunningGear) {
   const pose = points(s, rotation, spec);
   const { pins, pin, y, shoe, dx } = pose;
+  const pistonX =
+    'pistonInset' in spec ? spec.cylinder.x - spec.pistonInset : 5.32 + dx;
   return [
     g3Part(
       'coupling-rods:' + s,
@@ -72,16 +84,23 @@ function motion(s: number, rotation: number, spec: RunningGear) {
         ),
       ),
       box(shoe.x - 0.125, y - 0.08, shoe.z - 0.09, 0.25, 0.16, 0.18, steel),
-      tube(shoe, point(5.32 + dx, y, shoe.z), 0.042, steel),
+      tube(shoe, point(pistonX, y, shoe.z), 0.042, steel),
       ...valveGear(pose),
     ]),
   ];
 }
-function valveGear({ pin, shoe, lever, link, dx }: ReturnType<typeof points>) {
+function valveGear({
+  pin,
+  shoe,
+  lever,
+  link,
+  dx,
+  hangerZ,
+}: ReturnType<typeof points>) {
   return [
     tube({ ...pin, y: lever.y }, lever, 0.052, steel),
     tube(lever, link, 0.035, steel),
-    tube(link, point(3.47 + dx, lever.y, 1.64), 0.043, steel),
+    tube(link, point(3.47 + dx, lever.y, hangerZ), 0.043, steel),
     tube(link, point(5.4 + dx, lever.y, 1.42), 0.03, steel),
     tube(shoe, point(shoe.x, lever.y, 0.72), 0.032, steel),
     tube(

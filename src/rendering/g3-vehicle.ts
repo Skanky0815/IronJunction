@@ -1,8 +1,19 @@
 import { engineExtension } from '../shared/g12-geometry';
 import { g12 } from './g12-spec';
 import { g12DisplayOffset } from './g12-model';
-import { S1 } from '../shared/s1-geometry';
-import { S3, S4, S51, S52, S6, S10, S101 } from '../shared/s3-geometry';
+import { S1, P2, P32 } from '../shared/s1-geometry';
+import {
+  S3,
+  S4,
+  S51,
+  XIIH2,
+  P41,
+  S52,
+  P42,
+  S6,
+  S10,
+  S101,
+} from '../shared/s3-geometry';
 import { s1DisplayOffset } from './s1-model';
 import { s3DisplayOffset } from './s3-model';
 import { G10L } from '../shared/g10l-geometry';
@@ -24,22 +35,73 @@ type Model =
   | 's10'
   | 's101'
   | 's6'
+  | 'p42'
+  | 'xiih2'
+  | 'p41'
   | 's52'
   | 's51'
   | 's4'
   | 's3'
+  | 'p31'
+  | 'p2'
+  | 'p32'
   | 's1'
   | 'g3'
   | 'g10l'
   | 'g12';
+const singleLeadingExtent = {
+  front: S1.half,
+  joint: S1.joint,
+  tender: S1.tenderFront,
+  offset: s1DisplayOffset,
+  half: [1.47, 1.52],
+  height: [S1.chimney.z, S1.water.z + 0.035],
+};
 const extents = {
-  s1: {
-    front: S1.half,
-    joint: S1.joint,
-    tender: S1.tenderFront,
-    offset: s1DisplayOffset,
-    half: [1.47, 1.52],
-    height: [S1.chimney.z, S1.water.z + 0.035],
+  s1: singleLeadingExtent,
+  p31: singleLeadingExtent,
+  p2: {
+    ...singleLeadingExtent,
+    front: P2.half,
+    joint: P2.joint,
+    tender: P2.tenderFront,
+    offset: (part: 'engine' | 'tender') => s1DisplayOffset(part, P2),
+    height: [P2.chimney.z, P2.water.z + 0.035],
+  },
+  p32: {
+    ...singleLeadingExtent,
+    front: P32.half,
+    joint: P32.joint,
+    tender: P32.tenderFront,
+    offset: (part: 'engine' | 'tender') => s1DisplayOffset(part, P32),
+    height: [P32.chimney.z, P32.water.z + 0.035],
+  },
+  p42: {
+    front: P42.half,
+    joint: P42.joint,
+    tender: P42.tenderFront,
+    offset: (part: string) =>
+      part === 'engine' ? -P42.engineCenter : -P42.tenderCenter,
+    half: [1.55, 1.52],
+    height: [P42.chimney.z, P42.water.z + 0.035],
+  },
+  xiih2: {
+    front: XIIH2.half,
+    joint: XIIH2.joint,
+    tender: XIIH2.tenderFront,
+    offset: (part: string) =>
+      part === 'engine' ? -XIIH2.engineCenter : -XIIH2.tenderCenter,
+    half: [1.55, 1.52],
+    height: [XIIH2.chimney.z, XIIH2.coal.z],
+  },
+  p41: {
+    front: P41.half,
+    joint: P41.joint,
+    tender: P41.tenderFront,
+    offset: (part: string) =>
+      part === 'engine' ? -P41.engineCenter : -P41.tenderCenter,
+    half: [1.55, 1.52],
+    height: [P41.chimney.z, P41.water.z + 0.035],
   },
   s52: {
     front: S52.half,

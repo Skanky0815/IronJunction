@@ -1,3 +1,4 @@
+import { p42Entries } from './p42-family';
 import { t13Entries } from './t13-layout';
 import { t9Entries } from './t11-geometry';
 import { p8Entries } from './p8-geometry';
@@ -9,12 +10,15 @@ import { dxiServicePoints } from './dxi-geometry';
 import { ptlEntries, ptlServicePoints } from './ptl-geometry';
 import { s36ServicePoints, S36 } from './s36-geometry';
 import { t18Entries, t18ServicePoints } from './t18-geometry';
-import { s1ServicePoints, S1 } from './s1-geometry';
+import { s1ServicePoints, S1, P2, P32 } from './s1-geometry';
 import {
   s3ServicePoints,
   S3,
   S4,
   S51,
+  P42,
+  XIIH2,
+  P41,
   S52,
   S6,
   S10,
@@ -61,9 +65,15 @@ const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   ...p8Entries(p8ServicePoints('water')),
   'Bayerische S 3/6': s36ServicePoints('water'),
   'Preußische S 9': s9ServicePoints('water'),
+  'Preußische P 3.1': s1ServicePoints('water'),
+  'Preußische P 2': s1ServicePoints('water', P2),
+  'Preußische P 3.2': s1ServicePoints('water', P32),
   'Preußische S 1': s1ServicePoints('water'),
   'Preußische S 3': s3ServicePoints('water'),
   'Preußische S 4': s3ServicePoints('water', 's4'),
+  ...p42Entries(s3ServicePoints('water', 'p42')),
+  'Sächsische XII H2': s3ServicePoints('water', 'xiih2'),
+  'Preußische P 4.1': s3ServicePoints('water', 'p41'),
   'Preußische S 5.2': s3ServicePoints('water', 's52'),
   'Preußische S 6': s3ServicePoints('water', 's6'),
   'Preußische S 10': s3ServicePoints('water', 's10'),
@@ -81,9 +91,15 @@ const MODEL_LENGTHS: Readonly<Record<string, number>> = {
   ...p8Entries(P8_LENGTH),
   'Bayerische S 3/6': S36.half * 2,
   'Preußische S 9': S9_LENGTH,
+  'Preußische P 3.1': S1.length,
+  'Preußische P 2': P2.length,
+  'Preußische P 3.2': P32.length,
   'Preußische S 1': S1.length,
   'Preußische S 3': S3.length,
   'Preußische S 4': S4.half * 2,
+  ...p42Entries(P42.half * 2),
+  'Sächsische XII H2': XIIH2.half * 2,
+  'Preußische P 4.1': P41.half * 2,
   'Preußische S 5.2': S52.half * 2,
   'Preußische S 6': S6.half * 2,
   'Preußische S 10': S10.half * 2,

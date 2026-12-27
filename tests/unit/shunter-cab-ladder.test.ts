@@ -3,10 +3,18 @@ import { placedT18 } from '../../src/rendering/t18-model';
 import { placedG81Parts } from '../../src/rendering/g81-model';
 import { placedP8Parts } from '../../src/rendering/p8-model';
 import { placedG3Parts } from '../../src/rendering/g3-model';
-import { placedS1Parts } from '../../src/rendering/s1-model';
+import {
+  placedP2Parts,
+  placedP32Parts,
+  placedP31Parts,
+  placedS1Parts,
+} from '../../src/rendering/s1-model';
 import {
   placedS3Parts,
   placedS4Parts,
+  placedXIIH2Parts,
+  placedP41Parts,
+  placedP42Parts,
   placedS52Parts,
   placedS6Parts,
   placedS10Parts,
@@ -28,6 +36,14 @@ it.each([
   ['Preußische G 8.1', placedG81Parts],
   ['Preußische S 1', placedS1Parts],
   ['Preußische S 4', placedS4Parts],
+  ['Preußische P 3.1', placedP31Parts],
+  ['Preußische P 2', placedP2Parts],
+  ['Preußische P 3.2', placedP32Parts],
+  ['Sächsische XII H2', placedXIIH2Parts],
+  ['Preußische P 4.1', placedP41Parts],
+  ['Preußische P 4.2', placedP42Parts],
+  ['Oldenburgische P 4.2', placedP42Parts],
+  ['Mecklenburgische VII', placedP42Parts],
   ['Preußische S 5.2', placedS52Parts],
   ['Preußische S 6', placedS6Parts],
   ['Preußische S 10', placedS10Parts],

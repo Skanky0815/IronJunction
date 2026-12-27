@@ -1,4 +1,5 @@
-import { S1 as g } from '../shared/s1-geometry';
+import { compactTender, deckShift } from './p32-tender';
+import { S1 as g, P32, type SingleLeadingGear } from '../shared/s1-geometry';
 import { point, transform } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
 import { G3 as c, g3Part } from './g3-spec';
@@ -12,6 +13,8 @@ const bend = -4.8;
 const front = -1.95;
 const floor = 1.24;
 export const waterHinge = point(w.x - 0.25, 0, w.z - 0.04);
+export const waterHingeFor = (gear: SingleLeadingGear) =>
+  point(gear.water.x - 0.25, 0, gear.water.z - 0.04);
 function oval(z: number, inset = 0) {
   return Array.from({ length: 28 }, (_, i) => {
     const a = (2 * Math.PI * i) / 28;
@@ -53,12 +56,12 @@ function waterNeck() {
   ];
 }
 
-function waterTank() {
+function waterTank(bottom = floor) {
   const z = tankTop - 0.1;
   const slab = (x: number, y: number, width: number, depth: number) =>
     box(x, y, z, width, depth, 0.1, c.green);
   return [
-    box(rear, -1.28, floor, bend - rear, 2.56, z - floor, c.green),
+    box(rear, -1.28, bottom, bend - rear, 2.56, z - bottom, c.green),
     slab(rear, -1.28, bend - rear, 0.72),
     slab(rear, 0.56, bend - rear, 0.72),
     slab(rear, -0.56, w.x - 0.26 - rear, 1.12),
@@ -67,7 +70,7 @@ function waterTank() {
   ];
 }
 
-export function waterLid(open = 0) {
+export function waterLid(open = 0, gear: SingleLeadingGear = g) {
   const base = oval(waterHinge.z),
     edge = oval(w.z - 0.012),
     top = oval(w.z, 0.018);
@@ -84,7 +87,7 @@ export function waterLid(open = 0) {
   );
   const raised = turned(lid, waterHinge, open * Math.PI * 0.48, 'y');
   if (open > 0) raised.shapes.push(surface(oval(waterHinge.z, 0.047), c.black));
-  return raised;
+  return gear === P32 ? { ...raised, origin: deckShift } : raised;
 }
 
 function springs(x: number, y: number) {
@@ -106,42 +109,63 @@ function springs(x: number, y: number) {
   ];
 }
 
-function tenderSide(s: number) {
+function tenderSide(s: number, g: SingleLeadingGear) {
+  const dx = g === P32 ? -0.16 : 0;
   const y = s * 1.08;
   return [
-    box(g.rear, y - 0.045, 0.78, 5.55, 0.09, floor - 0.78, c.red),
+    box(
+      g.rear,
+      y - 0.045,
+      g === P32 ? 0.94 : 0.78,
+      g.tenderFront - g.rear - 0.05,
+      0.09,
+      g === P32 ? 0.3 : floor - 0.78,
+      c.red,
+    ),
     ...g.tenderAxles.flatMap((x) => [
       box(x - 0.18, y - 0.11, 0.36, 0.36, 0.22, 0.44, c.red),
       box(x - 0.115, y + s * 0.14 - 0.05, 0.4, 0.23, 0.1, 0.22, c.red),
       ...springs(x, y + s * 0.09 - 0.05),
     ]),
     ...[0.52, 0.88, 1.22].map((z) =>
-      box(-1.78, s * 1.36 - 0.16, z - 0.05, 0.48, 0.32, 0.05, c.red),
+      box(-1.78 + dx, s * 1.36 - 0.16, z - 0.05, 0.48, 0.32, 0.05, c.red),
     ),
     ...[-1.76, -1.36].map((x) =>
-      box(x, s * 1.36 - 0.025, 0.47, 0.04, 0.05, 0.75, c.red),
+      box(x + dx, s * 1.36 - 0.025, 0.47, 0.04, 0.05, 0.75, c.red),
     ),
   ];
 }
 
-export function tenderFrame() {
+export function tenderFrame(gear: SingleLeadingGear = g) {
   return g3Part(
     'tender-frame',
     [
-      ...axles(g.tenderAxles, g.tenderRadius, 1.15),
-      ...[-1, 1].flatMap(tenderSide),
-      box(front, -1.34, floor - 0.06, g.tenderFront - front, 2.68, 0.06, c.red),
-      box(g.rear, -1.28, 1.04, rear - g.rear, 2.56, 0.15, c.red),
-      box(-1.55, -0.13, 0.91, 0.63, 0.26, 0.12, c.black),
+      ...axles(gear.tenderAxles, gear.tenderRadius, 1.15),
+      ...[-1, 1].flatMap((s) => tenderSide(s, gear)),
+      ...(gear === P32
+        ? []
+        : [
+            box(
+              front,
+              -1.34,
+              floor - 0.06,
+              g.tenderFront - front,
+              2.68,
+              0.06,
+              c.red,
+            ),
+            box(g.rear, -1.28, 1.04, rear - g.rear, 2.56, 0.15, c.red),
+          ]),
+      box(gear.tenderFront - 0.354, -0.13, 0.91, 0.63, 0.26, 0.12, c.black),
     ],
     'tender',
   );
 }
 
-function wall(s: number) {
+function wall(s: number, passenger: boolean) {
   const y = s * 1.31;
   return [
-    ...tankWall(y, s),
+    ...tankWall(y, s, passenger),
     ...[1.38, 2.36].map((z) =>
       box(
         rear + 0.1,
@@ -190,19 +214,20 @@ function rearLadder() {
   ];
 }
 
-export const tenderHinge = (s: number) => point(front + 0.015, s * 1.29, 1.46);
+export const tenderHinge = (s: number, gear: SingleLeadingGear = g) =>
+  point(front + 0.015 + (gear === P32 ? -0.16 : 0), s * 1.29, 1.46);
 
-export function tenderDoors(open = 0) {
+export function tenderDoors(open = 0, gear: SingleLeadingGear = g) {
   return [-1, 1].map((s) => {
-    const { x, y } = tenderHinge(s);
+    const { x, y } = tenderHinge(s, gear);
     const yaw = (s * open * Math.PI) / 2;
     const origin = transform(point(-x, -y), point(x, y), yaw);
-    return { ...door(s), origin, yaw };
+    return { ...door(s, gear), origin, yaw };
   });
 }
 
-function door(s: number) {
-  const { x, y } = tenderHinge(s);
+function door(s: number, g: SingleLeadingGear) {
+  const { x, y } = tenderHinge(s, g);
   const length = g.tenderFront - x - 0.045;
   return g3Part(
     'tender-door:' + s,
@@ -212,7 +237,7 @@ function door(s: number) {
         box(x, y - 0.045, z, length, 0.09, 0.035, c.greenLight),
       ),
       ...[1.46, 2.16].map((z) =>
-        box(front - 0.04, y - 0.06, z, 0.13, 0.12, 0.055, c.black),
+        box(x - 0.055, y - 0.06, z, 0.13, 0.12, 0.055, c.black),
       ),
       box(x + length - 0.13, y - 0.055, 2.13, 0.13, 0.11, 0.045, c.black),
     ],
@@ -220,44 +245,70 @@ function door(s: number) {
   );
 }
 
-function tank() {
+function tank(passenger: boolean) {
   return [
     ...waterTank(),
     box(bend, -1.28, floor, front - bend, 2.56, 2.48 - floor, c.green),
-    box(-2.08, -1.28, 2.48, 0.08, 2.56, 0.07, c.green),
-    ...[-1, 1].flatMap(wall),
+    box(-2.08, -1.28, 2.48, 0.08, 2.56, passenger ? 0.15 : 0.07, c.green),
+    ...[-1, 1].flatMap((s) => wall(s, passenger)),
   ];
 }
 
-export function tenderBody() {
+export function tenderBody(gear: SingleLeadingGear = g) {
+  const brake = g3Part(
+    'tender-brakes',
+    [-1, 1].flatMap((s) => brakes(s, gear)),
+    'tender',
+  );
+  if (gear === P32)
+    return [
+      ...compactTender(),
+      g3Part(
+        'tender-water',
+        waterTank(floor - deckShift.z),
+        'tender',
+        deckShift,
+      ),
+      brake,
+    ];
+  const passenger = gear !== g;
   return [
-    g3Part('tender-tank', tank(), 'tender'),
+    g3Part('tender-tank', tank(passenger), 'tender'),
     g3Part('tender-ladder', rearLadder(), 'tender'),
     g3Part('tender-coal', heap(), 'tender'),
-    g3Part('tender-brakes', [-1, 1].flatMap(brakes), 'tender'),
+    brake,
   ];
 }
 
-function tankWall(y: number, s: number) {
+function tankWall(y: number, s: number, passenger: boolean) {
+  const shoulder: [number, number][] = passenger
+    ? [
+        [front, 2.61],
+        [front - 0.04, 2.69],
+        [front - 0.13, tankTop],
+      ]
+    : [
+        [front, 2.48],
+        [-2.08, 2.55],
+        [bend, tankTop],
+      ];
   return sidePrism(
-    [
-      [rear, floor],
-      [front, floor],
-      [front, 2.48],
-      [-2.08, 2.55],
-      [bend, tankTop],
-      [rear, tankTop],
-    ],
+    [[rear, floor], [front, floor], ...shoulder, [rear, tankTop]],
     y - s * 0.03,
     y + s * 0.03,
     c.green,
   );
 }
 
-function brakes(s: number) {
+function brakes(s: number, g: SingleLeadingGear) {
   const at = (x: number, z: number) => point(x, s * 0.97, z);
   return [
-    tube(at(-6.19, 0.25), at(-1.95, 0.25), 0.024, c.darkRed),
+    tube(
+      at(g.tenderAxles[0] - 0.484, 0.25),
+      at(g.tenderAxles[2] + 0.456, 0.25),
+      0.024,
+      c.darkRed,
+    ),
     ...g.tenderAxles.flatMap((x) =>
       [-1, 1].flatMap((d) => [
         tube(at(x + d * 0.46, 0.25), at(x + d * 0.61, 0.93), 0.022, c.darkRed),

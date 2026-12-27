@@ -13,20 +13,22 @@ const corners = [
   [1, 1],
   [-1, 1],
 ];
-function windowCorners(x: number, s: number) {
+function windowCorners(x: number, s: number, openRear = false) {
   const y = s * 1.35;
-  return corners.map(([dx, dz], i) => {
-    const arc = Array.from({ length: 5 }, (_, k) => {
-      const a = Math.PI + ((i + k / 4) * Math.PI) / 2;
-      return point(
-        x + width / 2 + dx * 0.095 + 0.085 * Math.cos(a),
-        y,
-        (sill + head) / 2 + dz * 0.28 + 0.085 * Math.sin(a),
-      );
-    });
-    const corner = point(x + (dx > 0 ? width : 0), y, dz > 0 ? head : sill);
-    return surface([corner, ...arc], c.green);
-  });
+  return corners
+    .map(([dx, dz], i) => {
+      const arc = Array.from({ length: 5 }, (_, k) => {
+        const a = Math.PI + ((i + k / 4) * Math.PI) / 2;
+        return point(
+          x + width / 2 + dx * 0.095 + 0.085 * Math.cos(a),
+          y,
+          (sill + head) / 2 + dz * 0.28 + 0.085 * Math.sin(a),
+        );
+      });
+      const corner = point(x + (dx > 0 ? width : 0), y, dz > 0 ? head : sill);
+      return surface([corner, ...arc], c.green);
+    })
+    .filter((_, i) => !openRear || corners[i][0] > 0);
 }
 
 function frontGlass(s: number) {
@@ -40,16 +42,16 @@ function frontGlass(s: number) {
   ];
 }
 
-function side(s: number) {
+function side(s: number, passenger: boolean) {
   const wall = (x: number, w: number, z: number, h: number) =>
     box(x, s * 1.33 - 0.02, z, w, 0.04, h, c.green);
   return g3Part('cab-side:' + s, [
     wall(-1.04, 1.486, 1.23, sill - 1.23),
     wall(-1.04, 1.486, head, 3.49 - cabDrop - head),
-    wall(-1.04, 0.24, sill, head - sill),
+    ...(passenger ? [] : [wall(-1.04, 0.24, sill, head - sill)]),
     wall(-0.44, 0.35, sill, head - sill),
     wall(0.27, 0.176, sill, head - sill),
-    ...windowCorners(-0.8, s),
+    ...windowCorners(-0.8, s, passenger),
     ...windowCorners(-0.09, s),
     ...frontGlass(s),
     ...[-1.01, 0.41].flatMap((x) =>
@@ -65,10 +67,10 @@ function side(s: number) {
   ]);
 }
 
-export function cabSides() {
+export function cabSides(passenger = false) {
   return [
-    side(-1),
-    side(1),
+    side(-1, passenger),
+    side(1, passenger),
     g3Part('whistle', [
       tube(
         point(0.56, 0.2, 2.6),

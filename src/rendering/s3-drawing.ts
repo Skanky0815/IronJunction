@@ -1,3 +1,9 @@
+import {
+  passengerDrawing,
+  passengerLiveries,
+  type PassengerKey,
+} from './p42-liveries';
+import { passengerEmblemX } from './p42-tender';
 import { workshopMaterials } from './workshop-materials';
 import { Container } from './scene';
 import type { MaterialPalette } from './coal-materials';
@@ -9,7 +15,13 @@ import { attachG3Animation } from './g3-animation';
 import {
   placedS3Parts,
   placedS51Parts,
+  placedXIIH2Parts,
+  placedXIIH2MovingParts,
+  placedP41Parts,
+  placedP41MovingParts,
+  placedP42Parts,
   placedS52Parts,
+  placedP42MovingParts,
   placedS52MovingParts,
   placedS6Parts,
   placedS10Parts,
@@ -55,6 +67,18 @@ export const S51_PLAQUES: Plaque[] = [
   ['front', 5.85, 0.716, 2.625],
   ...S4_PLAQUES.slice(1),
 ];
+export const P42_NUMBER = 'P 4.2 · 1903';
+export const P42_PLAQUES: Plaque[] = [
+  ['front', 5.95, 0.738, 2.35],
+  ['emblem', -1.19, 1.362, 2.085],
+  ['cab', -1.19, 1.362, 1.825],
+  ['emblem', passengerEmblemX, 1.38, 1.99],
+];
+export const P41_NUMBER = 'P 4.1 · 1827';
+export const P41_PLAQUES: Plaque[] = [
+  ...P42_PLAQUES.slice(0, 3),
+  ['emblem', -5.144, 1.38, 1.86],
+];
 export const S52_NUMBER = 'S 5.2 · 502';
 export const S52_PLAQUES: Plaque[] = [
   ['front', 6.01, 0.802, 2.52],
@@ -79,12 +103,30 @@ export const S101_PLAQUES: Plaque[] = [
   ['cab', -1.182, 1.362, 1.855],
   ['emblem', -6.25, 1.38, tenEmblemZ],
 ];
+export const XIIH2_PLAQUES: Plaque[] = [
+  ['front', 6.9, 0.809, 3.165, { text: '', serial: true, height: 0.151 }],
+  ['cab', -1.18, 1.36, 2.29, { text: 'K.Sächs.Sts.E.B.', height: 0.086 }],
+  ['cab', -1.18, 1.36, 2.07, { text: 'XII H2', height: 0.103 }],
+  ['cab', -1.18, 1.36, 1.85, { text: 'Hartmann', height: 0.074 }],
+];
+export function createXIIH2(
+  materials: MaterialPalette,
+  angle = 0,
+  side = false,
+  variant: G3Variant = 'model',
+  number = 'XII H2 · 651',
+) {
+  return createS3(materials, angle, side, variant, number, 'xiih2');
+}
 const drawings = {
   s6: [placedS6Parts, placedS6MovingParts, S6_PLAQUES],
   s10: [placedS10Parts, placedS10MovingParts, S10_PLAQUES],
   s101: [placedS101Parts, placedS101MovingParts, S101_PLAQUES],
   s3: [placedS3Parts, placedS3MovingParts, S3_PLAQUES],
   s4: [placedS4Parts, placedS4MovingParts, S4_PLAQUES],
+  xiih2: [placedXIIH2Parts, placedXIIH2MovingParts, XIIH2_PLAQUES],
+  p41: [placedP41Parts, placedP41MovingParts, P41_PLAQUES],
+  p42: [placedP42Parts, placedP42MovingParts, P42_PLAQUES],
   s52: [placedS52Parts, placedS52MovingParts, S52_PLAQUES],
   s51: [placedS51Parts, placedS51MovingParts, S51_PLAQUES],
 } as const;
@@ -124,6 +166,46 @@ export function createS101(
 ) {
   return createS3(materials, angle, side, variant, number, 's101');
 }
+export function regionalP42(key: string) {
+  if (key !== 'p42o' && key !== 'p42m') return createP42;
+  return passengerView(key);
+}
+function passengerView(key: PassengerKey) {
+  return (
+    materials: MaterialPalette,
+    angle = 0,
+    side = false,
+    variant: G3Variant = 'model',
+    number = passengerLiveries[key].number,
+  ) =>
+    createS3(
+      materials,
+      angle,
+      side,
+      variant,
+      number,
+      'p42',
+      passengerDrawing(key),
+    );
+}
+export function createP42(
+  materials: MaterialPalette,
+  angle = 0,
+  side = false,
+  variant: G3Variant = 'model',
+  number = P42_NUMBER,
+) {
+  return createS3(materials, angle, side, variant, number, 'p42');
+}
+export function createP41(
+  materials: MaterialPalette,
+  angle = 0,
+  side = false,
+  variant: G3Variant = 'model',
+  number = P41_NUMBER,
+) {
+  return createS3(materials, angle, side, variant, number, 'p41');
+}
 export function createS52(
   materials: MaterialPalette,
   angle = 0,
@@ -149,8 +231,8 @@ export function createS3(
   variant: G3Variant = 'model',
   number = S3_NUMBER,
   family: ExpressKey = 's3',
+  [placed, moving, signs]: (typeof drawings)[ExpressKey] = drawings[family],
 ) {
-  const [placed, moving, signs] = drawings[family];
   const label = 'vehicle:' + family + ':modular';
   const object = new Container({ label }),
     parts = placed(angle, variant),

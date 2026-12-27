@@ -22,15 +22,15 @@ export function line(path: number[][], y: number, color: number, r: number) {
   return path.slice(1).map((_, i) => tube(at(i), at(i + 1), r, color));
 }
 export { wheels } from './s3-motion';
-function cylinder(s: number, hot: boolean, compound: boolean, ten: boolean) {
+function cylinder(s: number, equal: boolean, compound: boolean, ten: boolean) {
   const at = (x: number) => point(x, s * 1.155, 0.99),
-    r = compound ? 0.395 : hot ? 0.354 : s > 0 ? 0.31 : 0.404;
+    r = compound ? 0.395 : equal ? 0.354 : s > 0 ? 0.31 : 0.404;
   return g3Part('cylinder:' + s, [
     tube(at(5.17), at(6.02), r, c.green),
     ...[5.16, 5.98].map((x) => tube(at(x), at(x + 0.055), r + 0.015, c.black)),
     tube(at(6.03), at(6.1), r * 0.84, c.black),
     tube(at(6.09), at(6.17), 0.09, c.gearSteel),
-    box(5.22, s * 1.15 - 0.235, 1.17, 0.73, 0.47, hot ? 0.34 : 0.45, c.green),
+    box(5.22, s * 1.15 - 0.235, 1.17, 0.73, 0.47, equal ? 0.34 : 0.45, c.green),
     ...[0.855, 1.11].map((z) =>
       box(3.89, s * 1.155 - 0.055, z, 1.31, 0.11, 0.036, c.gearSteel),
     ),
@@ -91,6 +91,20 @@ const stepped = [
   [7.2, 1.23],
   [7.5, 1.19],
 ];
+const passengerFront: [number, number][] = [
+  [6.99, 1.59],
+  [7.03, 1.54],
+  [7.12, 1.3],
+  [7.22, 1.19],
+  [7.5, 1.19],
+];
+const passenger = [...stepped.slice(0, 5), ...passengerFront];
+const passengerApron: [number, number][] = [
+  [6.465, 1.05],
+  [6.465, 1.576],
+  ...passengerFront.map(([x, z]): [number, number] => [x, z - 0.014]),
+  [7.5, 1.05],
+];
 const halle = [
   ...stepped.slice(0, 6),
   [3.34, 1.59],
@@ -126,16 +140,24 @@ const hannover = [
   [7.32, 1.19],
   [7.5, 1.19],
 ];
+function casselProfile([x, z]: number[]): [number, number] {
+  const { front, runningBoardZ } = expressGeometry.p41;
+  return [x === 7.5 ? front : x, z > 1.4 ? z + runningBoardZ - 1.59 : z];
+}
+const boardEdges = {
+  p41: passenger.map(casselProfile),
+  p42: passenger,
+  s3: stepped,
+  s4: straight,
+  s51: hannover,
+  s52: halle,
+  s6: cologne,
+};
 function boards(s: number, family: ExpressKey) {
   if (family === 's10' || family === 's101')
     return tenBoard(expressGeometry[family], s);
-  const edge = {
-    s3: stepped,
-    s4: straight,
-    s51: hannover,
-    s52: halle,
-    s6: cologne,
-  }[family];
+  if (family === 'xiih2') return [];
+  const edge = boardEdges[family];
   const p = (i: number, y: number, d = 0) =>
     point(edge[i][0], s * y, edge[i][1] + d);
   return edge
@@ -156,16 +178,18 @@ function boards(s: number, family: ExpressKey) {
       ),
     ]);
 }
+const frameExtension: Partial<Record<ExpressKey, number>> = {
+  s101: 0.25,
+  s6: 1.66,
+  s4: 1.3,
+  p41: 1.1,
+};
 function frameSide(s: number, family: ExpressKey) {
   const { drivers, front, leading } = expressGeometry[family];
-  const y = s * 0.53;
-  const length = family.startsWith('s10')
-    ? front - 6.56
-    : family === 's6'
-      ? 1.66
-      : family === 's4'
-        ? 1.3
-        : 0.94;
+  const y = s * 0.53,
+    span = leading[1] - leading[0] + 0.98;
+  const length =
+    family === 's10' ? front - 6.56 : (frameExtension[family] ?? 0.94);
   const guard = family === 's4' ? 7.63 : front - 0.27;
   return [
     box(g.joint, y - 0.065, 1.1, 5.25, 0.13, 0.32, c.red),
@@ -173,16 +197,8 @@ function frameSide(s: number, family: ExpressKey) {
       box(x - 0.18, y - 0.065, 0.8, 0.36, 0.13, 0.31, c.darkRed),
     ),
     box(3.17, y - 0.065, 1.08, 3.34, 0.13, 0.32, c.red),
-    box(
-      6.51,
-      y - 0.065,
-      1.08,
-      family === 's101' ? 0.25 : length,
-      0.13,
-      0.08,
-      c.red,
-    ),
-    box(leading[0] - 0.55, y - 0.06, 0.51, 3.18, 0.12, 0.21, c.darkRed),
+    box(6.51, y - 0.065, 1.08, length, 0.13, 0.08, c.red),
+    box(leading[0] - 0.55, y - 0.06, 0.51, span, 0.12, 0.21, c.darkRed),
     box(guard, s * 0.76 - 0.045, 0.11, 0.085, 0.09, 1, c.red),
   ];
 }
@@ -242,7 +258,7 @@ function lamps(x: number, family?: ExpressKey) {
 
 export function frame(family: ExpressKey) {
   const ten = family.startsWith('s10'),
-    hot = family === 's4' || family === 's6' || ten,
+    equal = family === 's4' || family === 's6' || family === 'p41' || ten,
     compound = family === 's51';
   const { drivers, rear, front, leading, radius } = expressGeometry[family],
     dx = ten ? expressGeometry[family].cylinder.x - 5.6 : leading[0] - 4.5;
@@ -254,40 +270,38 @@ export function frame(family: ExpressKey) {
       ...[-1, 1].flatMap((s) => side(s, family)),
       ...(family === 's10' || family === 's101'
         ? tenApron(expressGeometry[family])
-        : frontApron(hot, compound, family === 's6')),
+        : frontApron(family)),
       ten
         ? box(front - 2.43, -0.5, 1.26, 0.94, 1, 1.1, c.black)
-        : saddle(5.2 + dx, dx),
+        : saddle(family === 'p41' ? 0 : dx),
       box(-2.11, -0.145, 0.92, 0.35, 0.29, 0.12, c.black),
     ]),
     ...[-1, 1].map((s) => ({
-      ...cylinder(s, hot, compound || family === 's101', ten),
+      ...cylinder(s, equal, compound || family === 's101', ten),
       origin: point(dx, 0, radius - 0.99),
     })),
     ...frameEnds(family, front, rear),
   ];
 }
-function frameEnds(family: ExpressKey, front: number, rear: number) {
+export function frameEnds(
+  family: ExpressKey,
+  front: number,
+  rear: number,
+  reach = 0.65,
+) {
   return [
     ...ends(
       1,
       front,
-      0.65,
+      reach,
       (x) => lamps(x, family),
       family === 's101' ? compoundApronZ - 0.014 : undefined,
     ),
-    ...ends(-1, rear, 0.65, (x) => lamps(x)),
+    ...ends(-1, rear, reach, (x) => lamps(x)),
   ];
 }
-
-function frontApron(hot: boolean, compound: boolean, cologne: boolean) {
-  const profile = cologne
-    ? cologneApron
-    : compound
-      ? hannoverApron
-      : hot
-        ? erfurtApron
-        : frankfurtApron;
+function frontApron(family: ExpressKey) {
+  const profile = apronProfiles[family] ?? frankfurtApron;
   return sidePrism(profile, -1.17, 1.17, c.red).map((face) => {
     const [a, b] = face.points;
     const top = b.x > a.x && face.points.some((p) => p.y !== a.y);
@@ -335,6 +349,13 @@ const frankfurtApron: [number, number][] = [
   [7.46, 1.05],
 ];
 
+const apronProfiles: Partial<Record<ExpressKey, [number, number][]>> = {
+  p41: passengerApron.map(casselProfile),
+  p42: passengerApron,
+  s6: cologneApron,
+  s51: hannoverApron,
+  s4: erfurtApron,
+};
 type TenSpec = typeof expressGeometry.s10;
 function tenBoard({ front, deck, drive, drivers }: TenSpec, s: number) {
   const high = drive === 2,
@@ -374,6 +395,6 @@ function tenApron(spec: TenSpec) {
     ),
   ];
 }
-function saddle(x: number, dx: number) {
-  return box(x, -0.68, 1.26, 1.23, 1.36, dx ? 0.98 : 0.63, c.black);
+function saddle(dx: number) {
+  return box(5.2 + dx, -0.68, 1.26, 1.23, 1.36, dx ? 0.98 : 0.63, c.black);
 }

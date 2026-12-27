@@ -89,6 +89,21 @@ function Baden() {
 }
 
 const badges = {
+  mecklenburg: [
+    'Großherzoglich Mecklenburgische Friedrich-Franz-Eisenbahn',
+    <Shield>
+      <rect width="40" height="40" fill="var(--badge-gold)" />
+      <path
+        fill="#211e1a"
+        d="M13 14Q6 13 8 7Q9 11 15 11H25Q31 11 32 7Q34 13 27 14L32 16L26 19L24 28L20 30L16 28L14 19L8 16Z"
+      />
+      <path
+        fill="var(--badge-red)"
+        d="M14 11L13 6L17 9L20 5L23 9L27 6L26 11ZM18 28H22V32H18Z"
+      />
+      <path stroke="white" d="M15 16L18 17M25 16L22 17M17 25H23" />
+    </Shield>,
+  ],
   oldenburg: [
     'Großherzoglich Oldenburgische Eisenbahn',
     <Shield>

@@ -29,6 +29,14 @@ function standingLoco() {
 }
 
 describe('Klänge der Dampflok', () => {
+  it('gibt der P 3.2 zwei Auspuffschläge je Radumdrehung', () => {
+    const { state, id } = standingLoco();
+    state.vehicles[id].model = 'Preußische P 3.2';
+    const eye = vehiclePoses(state).find((p) => p.id === id)!;
+    expect(
+      audibleLocos(state, cabEars(eye, 0)).find((v) => v.id === id)?.beatMeters,
+    ).toBeCloseTo(Math.PI * 0.865);
+  });
   it('verkürzt die Dampfschläge beim Anfahren in vier Stufen', () => {
     const takes = exhaustTakes('express');
     const gaps = [0.8, 0.4, 0.26, 0.16];
@@ -66,6 +74,7 @@ describe('Klänge der Dampflok', () => {
     const kind = (model: string, length: number) =>
       exhaustKind({ model, length });
     expect(kind('Preußische G 8.1', 18.29)).toBe('goods');
+    expect(kind('Sächsische XII H2', 18.971)).toBe('express');
     expect(kind('Preußische P 8', 18.59)).toBe('express');
     expect(kind('Preußische T 3', 8.59)).toBe('tank');
   });

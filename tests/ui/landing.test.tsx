@@ -178,6 +178,10 @@ it.each([
   'S 3',
   'S 4',
   'S 5.1',
+  'P 3.1',
+  'P 2',
+  'P 3.2',
+  'P 4.1',
   'S 5.2',
   'S 6',
   'S 10',
@@ -616,4 +620,33 @@ it('wechselt zwischen beiden P 8 auf einer Karte', () => {
   fireEvent.click(card.getByRole('radio', { name: 'Baden' }));
   expect(card.getByRole('img', { name: 'Badische P 8' })).toBeTruthy();
   expect(card.getByTitle('Baden')).toBeTruthy();
+});
+
+it('zeigt die XII H2 mit Sachsen als Bezugsquelle', () => {
+  render(<LandingPage />);
+  const card = within(
+    screen.getByRole('heading', { name: 'XII H2' }).closest('article')!,
+  );
+  expect(card.getByText('Sachsen')).toBeTruthy();
+  expect(
+    card.getByTestId('fleet-portrait').getAttribute('aria-label'),
+  ).toContain('XII H2');
+});
+
+it('wechselt die P 4.2 zwischen drei Verwaltungen', () => {
+  render(<LandingPage />);
+  const card = within(
+    screen.getByRole('heading', { name: 'P 4.2' }).closest('article')!,
+  );
+  for (const [name, model] of [
+    ['Mecklenburg', 'Mecklenburgische VII'],
+    ['Oldenburg', 'Oldenburgische P 4.2'],
+    ['Preußen', 'Preußische P 4.2'],
+  ]) {
+    fireEvent.click(card.getByRole('radio', { name }));
+    expect(
+      card.getByTestId('fleet-portrait').getAttribute('aria-label'),
+    ).toContain(model);
+    expect(card.getByTitle(name)).toBeTruthy();
+  }
 });

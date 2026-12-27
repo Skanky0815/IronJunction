@@ -1,3 +1,4 @@
+import { passengerBands, passengerFittings } from './p42-fittings';
 import { compoundLid } from './s101-fittings';
 import { tenCab } from './s10-details';
 import { tenEngine } from './s10-boiler';
@@ -9,7 +10,6 @@ import { boilerRing, BOILER_RING_WIDTH } from './boiler-ring';
 import { paintedInside } from './cab-interior';
 import { interior } from './s3-interior';
 import {
-  S4,
   S51,
   type ExpressKey,
   expressGeometry,
@@ -160,28 +160,38 @@ function boiler(family: ExpressKey) {
         boilerRadius: x > 4.7 ? smoke : radius,
       }),
     ),
+    ...(family === 'p42' || family === 'p41' ? passengerBands() : []),
     ...boilerTop(family),
   ]);
 }
+const domeX: Partial<Record<ExpressKey, number>> = {
+  p41: 3.61,
+  p42: 3.78,
+  s52: 4.46,
+  s51: 2.26,
+  s4: 4.22,
+};
 function boilerTop(family: ExpressKey) {
   const hot = family === 's4',
     hannover = family === 's51',
     halle = family === 's52';
   return [
     ...chimney(expressGeometry[family].chimney.x),
-    ...dome(halle ? 4.46 : hannover ? 2.26 : hot ? 4.22 : 3.38),
-    ...sandBox(hot, hannover, halle),
+    ...dome(domeX[family] ?? 3.38),
+    ...sandBox(family, hannover, halle),
     ...[-0.11, 0.1].map((y) =>
       tube(point(0.04, y, 3.09), point(0.04, y, 3.57), 0.048, c.brass),
     ),
     tube(point(0.04, -0.145, 3.55), point(0.04, 0.145, 3.55), 0.033, c.black),
     tube(point(0.04, 0, 2.89), point(0.04, 0, 3.12), 0.173, c.green),
-    ...squareHandleLamp(
-      hot ? 6.93 : 6.42,
-      0,
-      (halle ? 3.045 : 2.975) + 0.15 + s3LampStand,
-      s3LampStand,
-    ),
+    ...(family === 'p42' || family === 'p41'
+      ? []
+      : squareHandleLamp(
+          hot ? 6.93 : 6.42,
+          0,
+          (halle ? 3.045 : 2.975) + 0.15 + s3LampStand,
+          s3LampStand,
+        )),
   ];
 }
 function pipes(s: number, hot: boolean) {
@@ -249,6 +259,7 @@ export function engine(family: ExpressKey) {
       ...tenEngine(family),
     ];
   if (family === 's6') return [...cab(true), ...cologneEngine()];
+  if (family === 'p42' || family === 'p41') return passengerEngine(family);
   const hot = family === 's4',
     hannover = family === 's51',
     halle = family === 's52';
@@ -260,16 +271,16 @@ export function engine(family: ExpressKey) {
       : hannover
         ? []
         : sides.map((s) => pipes(s, hot))),
-    ...smokeboxFittings().map((p) => ({
-      ...p,
-      origin: point(hot ? 0.5 : 0, 0, 0.38),
-    })),
+    ...door(hot ? 0.5 : 0),
     ...(halle
       ? []
       : hot
         ? s4Fittings()
         : [hannover ? { ...pump(), origin: point(0, 0, -0.21) } : s3Pump()]),
   ];
+}
+function door(dx: number) {
+  return smokeboxFittings().map((p) => ({ ...p, origin: point(dx, 0, 0.38) }));
 }
 function s3Pump() {
   return g3Part('pump', [
@@ -312,7 +323,7 @@ export function lids(sand = 0, water = 0, family: ExpressKey = 's3') {
   ];
 }
 
-function sandBox(hot: boolean, hannover: boolean, halle: boolean) {
+function sandBox(family: ExpressKey, hannover: boolean, halle: boolean) {
   return hannover
     ? uprightRevolve(
         S51.sand.x,
@@ -327,7 +338,7 @@ function sandBox(hot: boolean, hannover: boolean, halle: boolean) {
       )
     : [
         box(
-          hot || halle ? S4.sand.x - 0.31 : 1.84,
+          expressGeometry[family].sand.x - 0.31,
           -0.32,
           2.86,
           0.62,
@@ -352,5 +363,25 @@ function sandLid(family: ExpressKey, x: number, z: number) {
           c.green,
         )
       : [box(x - 0.335, -0.345, z - 0.045, 0.67, 0.69, 0.045, c.green)],
+  );
+}
+
+function passengerEngine(family: 'p41' | 'p42') {
+  return [
+    ...cab(false),
+    ...(family === 'p41' ? [casselSill()] : []),
+    boiler(family),
+    ...passengerFittings(family === 'p41'),
+    ...door(0),
+  ];
+}
+
+function casselSill() {
+  const z = expressGeometry.p41.runningBoardZ;
+  return g3Part(
+    'cab-sill',
+    sides.map((s) =>
+      box(-1.03, s * 1.33 - 0.02, z, 0.71, 0.04, 1.61 - z, c.green),
+    ),
   );
 }

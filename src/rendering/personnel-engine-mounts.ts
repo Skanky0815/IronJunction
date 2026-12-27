@@ -1,3 +1,5 @@
+import { P2, P32 } from '../shared/s1-geometry';
+import { p42Entries } from '../shared/p42-family';
 import { t13Entries, t13Model } from '../shared/t13-layout';
 import { unionAnchors } from './t13-model';
 import { earlyEngineCenter } from '../shared/g12-geometry';
@@ -28,13 +30,15 @@ import {
   S3,
   S4,
   S51,
+  P42,
+  XIIH2,
+  P41,
   S52,
   S6,
   S10,
   S101,
-  tenCabLift,
 } from '../shared/s3-geometry';
-import { s3Crew } from './s3-model';
+import { expressCrew } from './s3-model';
 import { g10lAnchors } from './g10l-anchors';
 import { g12Anchors } from './g12-anchors';
 import { g10lDisplayOffset } from './g10l-model';
@@ -91,6 +95,9 @@ const expressCabs = new Map([
   ['Preußische S 3', S3],
   ['Preußische S 4', S4],
   ['Preußische S 5.1', S51],
+  ...Object.entries(p42Entries(P42)),
+  ['Sächsische XII H2', XIIH2],
+  ['Preußische P 4.1', P41],
   ['Preußische S 5.2', S52],
   ['Preußische S 6', S6],
   ['Preußische S 10', S10],
@@ -103,7 +110,9 @@ function componentOffset(model: string) {
   if (isP8(model)) return p8DisplayOffset('engine');
   if (model === 'Bayerische S 3/6') return s36Offset('engine');
   if (model === 'Preußische S 9') return s9DisplayOffset('engine');
-  if (model === 'Preußische S 1') return s1DisplayOffset('engine');
+  if (model === 'Preußische P 2') return -P2.engineCenter;
+  if (model === 'Preußische P 3.2') return -P32.engineCenter;
+  if (singleCab.has(model)) return s1DisplayOffset('engine');
   const express = expressCabs.get(model);
   if (express) return -express.engineCenter;
   if (model === 'Preußische G 3') return g3DisplayOffset('engine');
@@ -136,9 +145,15 @@ const TURNED: Record<string, [number, number]> = {
   ...p8Entries<[number, number]>([0.5, 0.08]),
   'Bayerische S 3/6': [0.08, 0.07],
   'Preußische S 9': [0.5, 0.08],
+  'Preußische P 3.1': [0.4, 0.08],
+  'Preußische P 2': [0.4, 0.08],
+  'Preußische P 3.2': [0.4, 0.08],
   'Preußische S 1': [0.4, 0.08],
   'Preußische S 3': [0.4, 0.08],
   'Preußische S 4': [0.4, 0.08],
+  ...p42Entries<[number, number]>([0.4, 0.08]),
+  'Sächsische XII H2': [0.4, 0.08],
+  'Preußische P 4.1': [0.4, 0.08],
   'Preußische S 5.2': [0.4, 0.08],
   'Preußische S 6': [0.4, 0.08],
   'Preußische S 10': [0.4, 0.08],
@@ -175,9 +190,9 @@ function engineAnchors(model: string) {
   if (isP8(model)) return p8Anchors('engine');
   if (model === 'Bayerische S 3/6') return s36Crew;
   if (model === 'Preußische S 9') return s9CrewAnchors();
-  if (model === 'Preußische S 1') return s1Crew();
+  if (singleCab.has(model)) return s1Crew();
   const express = expressCabs.get(model);
-  if (express) return s3Crew(express.shift, 'deck' in express ? tenCabLift : 0);
+  if (express) return expressCrew(express, express.shift);
   if (model === 'Preußische G 3') return g3CrewAnchors();
   if (model === 'Preußische T 3') return t3AttachmentAnchors();
   if (isT18(model)) return t18Anchors;
@@ -196,3 +211,10 @@ function g81Crew() {
     'crew:driver-rest': point(a['crew:right'].x + 0.45, 1.31, 2.51),
   };
 }
+
+const singleCab = new Set([
+  'Preußische S 1',
+  'Preußische P 3.1',
+  'Preußische P 2',
+  'Preußische P 3.2',
+]);

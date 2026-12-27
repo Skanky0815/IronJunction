@@ -1,3 +1,4 @@
+import { p42Key } from '../shared/p42-family';
 import { ptlModels } from '../shared/ptl-geometry';
 import { VicPortrait } from './VicPortrait';
 import { bay339Number, isBay339 } from '../shared/bay339';
@@ -126,6 +127,14 @@ const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
   p8: (v) => <P8Portrait model={v.model} number={v.number} />,
   s36: () => <S9Portrait bayern />,
   s9: () => <S9Portrait />,
+  p31: (v) => <S1Portrait series="p31" number={v.number} />,
+  p2: (v) => <S1Portrait series="p2" number={v.number} />,
+  p32: (v) => <S1Portrait series="p32" number={v.number} />,
+  xiih2: (v) => <S1Portrait series="xiih2" number={v.number} />,
+  p41: (v) => <S1Portrait series="p41" number={v.number} />,
+  p42: (v) => (
+    <S1Portrait series={p42Key(v.model) ?? 'p42'} number={v.number} />
+  ),
   s52: (v) => <S1Portrait series={5.2} number={v.number} />,
   s6: (v) => <S1Portrait series={6} number={v.number} />,
   s10: (v) => <S1Portrait series={10} number={v.number} />,

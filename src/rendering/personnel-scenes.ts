@@ -1,8 +1,16 @@
-import { placedS1Parts } from './s1-model';
+import {
+  placedS1Parts,
+  placedP31Parts,
+  placedP2Parts,
+  placedP32Parts,
+} from './s1-model';
 import {
   placedS3Parts,
   placedS4Parts,
   placedS51Parts,
+  placedP42Parts,
+  placedXIIH2Parts,
+  placedP41Parts,
   placedS52Parts,
   placedS6Parts,
   placedS10Parts,
@@ -140,8 +148,14 @@ const CREW_STUDIES: Record<string, [string, () => PlacedPart[]]> = {
   s9: ['Preußische S 9', () => placedS9Parts()],
   g10l: ['Preußische G 10', () => placedG10lParts()],
   g12: ['Preußische G 12', () => placedG12Parts()],
+  p31: ['Preußische P 3.1', () => placedP31Parts()],
+  p2: ['Preußische P 2', () => placedP2Parts()],
+  p32: ['Preußische P 3.2', () => placedP32Parts()],
   s1: ['Preußische S 1', () => placedS1Parts()],
   s4: ['Preußische S 4', () => placedS4Parts()],
+  p42: ['Preußische P 4.2', () => placedP42Parts()],
+  xiih2: ['Sächsische XII H2', () => placedXIIH2Parts()],
+  p41: ['Preußische P 4.1', () => placedP41Parts()],
   s52: ['Preußische S 5.2', () => placedS52Parts()],
   s6: ['Preußische S 6', () => placedS6Parts()],
   s10: ['Preußische S 10', () => placedS10Parts()],

@@ -1,3 +1,4 @@
+import { compoundPipes } from './p32-compound';
 import { S1 as g } from '../shared/s1-geometry';
 import { point, type Vec3 } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
@@ -27,7 +28,7 @@ function sandBox() {
   ]);
 }
 
-export function sandLid(open = 0) {
+export function sandLid(open = 0, x = sand.x) {
   const z = sandHinge.z;
   const corners = [
     [-1, -1],
@@ -41,19 +42,21 @@ export function sandLid(open = 0) {
     ...corners.map((p, i) => surface([p, corners[(i + 1) % 4], peak], c.green)),
     tube(peak, point(sand.x, 0, z + 0.15), 0.025, c.green),
   ]);
-  return turned(lid, sandHinge, open * Math.PI * 0.48, 'x');
+  const part = turned(lid, sandHinge, open * Math.PI * 0.48, 'x');
+  return { ...part, origin: { ...part.origin, x: part.origin.x + x - sand.x } };
 }
 
-function saddle() {
+function saddle(passenger: boolean) {
+  const base = passenger ? 1.23 : 1.29;
   const profile = [
-    [1.1, 1.29],
+    [1.1, base],
     [0.69, 1.94],
     [-0.69, 1.94],
-    [-1.1, 1.29],
+    [-1.1, base],
   ];
   const end = (x: number) => profile.map(([y, z]) => point(x, y, z));
-  const rear = end(5.56),
-    front = end(6.37);
+  const rear = end(passenger ? 5.65 : 5.56),
+    front = end(passenger ? 6.22 : 6.37);
   return [
     surface(front, c.black),
     surface([...rear].reverse(), c.black),
@@ -64,25 +67,25 @@ function saddle() {
   ];
 }
 
-function boiler() {
+function boiler(passenger: boolean) {
   return [
     tube(at(1.95), at(5.55), 0.69, c.green),
     ...[1.99, 2.98, 4.59, 5.51].map((x) =>
       tube(at(x), at(x + 0.034), 0.704, c.lining),
     ),
     tube(at(5.55), at(6.39), 0.715, c.black),
-    ...saddle(),
+    ...saddle(passenger),
     box(-0.15, -0.62, 1.22, 2.12, 1.24, 0.85, c.green),
     tube(point(-0.15, 0, 2.07), point(1.97, 0, 2.07), 0.62, c.green),
     box(0.52, -0.42, 0.44, 1.43, 0.84, 0.78, c.black),
   ];
 }
 
-function fittingsOnTop() {
+function fittingsOnTop(passenger: boolean, compound: boolean, early: boolean) {
   return [
-    stack(),
-    dome(),
-    sandBox(),
+    stack(early),
+    dome(passenger && !compound, early),
+    compound ? { ...sandBox(), origin: point(-2.39, 0, 0) } : sandBox(),
     g3Part(
       'safety-valve',
       [-1, 1].map((s) =>
@@ -97,7 +100,7 @@ function fittingsOnTop() {
   ];
 }
 
-function pipes(s: number) {
+function pipes(s: number, x: number) {
   const p = (x: number, z: number, y = 0.73) => point(x, s * y, z);
   return [
     tube(p(0.44, 2.52), p(5.47, 2.52), 0.024, c.green),
@@ -107,8 +110,8 @@ function pipes(s: number) {
     tube(p(0.44, 2.18), p(3.22, 2.18), 0.029, c.copper),
     tube(p(3.22, 2.18), p(3.89, 2.03), 0.029, c.copper),
     tube(p(3.89, 2.03), p(4.36, 1.74), 0.029, c.copper),
-    tube(p(sand.x, 2.81, 0.31), p(sand.x, 2.39), 0.025, c.green),
-    tube(p(3.99, 2.39), p(4.02, 0.18), 0.025, c.black),
+    tube(p(x, 2.81, 0.31), p(x, 2.39), 0.025, c.green),
+    tube(p(x, 2.39), p(x + 0.03, 0.18), 0.025, c.black),
     ...[0.77, 1.43].flatMap((x) =>
       [x - 0.11, x + 0.11].map((a) =>
         tube(p(a, 2.31, 0.55), p(a, 2.31, 0.608), 0.075, c.greenLight),
@@ -131,10 +134,10 @@ function pump() {
   ];
 }
 
-function cab() {
+function cab(passenger: boolean) {
   const top = cabPoint(point(0, 0, -cabDrop));
   return [
-    ...cabSides(),
+    ...cabSides(passenger),
     g3Part('cab-front', g3CabFront(c.deckZ + cabDrop), 'engine', top),
     g3Part('cab-roof', cabRoof(), 'engine', top),
     g3Part('cab-floor', [
@@ -162,12 +165,12 @@ export const chamberDoor = chamber.find((p) =>
   p.id.endsWith(':smokebox-door'),
 )!;
 
-export function engineBody() {
+export function engineBody(passenger = false, compound = false, early = false) {
   return [
-    ...cab(),
-    ...fittingsOnTop(),
+    ...cab(passenger),
+    ...fittingsOnTop(passenger, compound, early),
     ...chamber.filter((p) => p !== chamberDoor),
-    g3Part('boiler', boiler()),
+    g3Part('boiler', boiler(passenger)),
     g3Part('backhead', [
       fireboxBackhead({
         x: -0.155,
@@ -177,12 +180,30 @@ export function engineBody() {
         top: crown,
       }),
     ]),
-    g3Part('pump', pump()),
-    g3Part('feed-pipes', [-1, 1].flatMap(pipes)),
+    ...(compound
+      ? [compoundPipes()]
+      : [g3Part('pump', pump(), 'engine', point(0, 0, passenger ? -0.06 : 0))]),
+    ...(passenger && !compound ? [passengerReservoir()] : []),
+    g3Part(
+      'feed-pipes',
+      [-1, 1].flatMap((s) => pipes(s, compound ? 1.6 : sand.x)),
+    ),
   ];
 }
 
-function stack() {
+function passengerReservoir() {
+  const at = (x: number) => point(x, 1.09, 1.64);
+  return g3Part('air-reservoir', [
+    tube(at(1.19), at(2.21), 0.14, c.black),
+    ...[1.32, 2.03].flatMap((x) => [
+      tube(at(x), at(x + 0.05), 0.152, c.green),
+      box(x, 0.99, 1.46, 0.05, 0.2, 0.09, c.black),
+    ]),
+  ]);
+}
+
+function stack(early: boolean) {
+  const rim = early ? 0.245 : 0.315;
   return g3Part(
     'chimney',
     uprightRevolve(
@@ -193,30 +214,31 @@ function stack() {
         [2.76, 0.32],
         [2.86, 0.22],
         [3.02, 0.18],
-        [4.1, 0.29],
-        [4.1, 0.315],
-        [chimney.z, 0.315],
-        [chimney.z, 0.25],
+        [4.1, rim - 0.025],
+        [4.1, rim],
+        [chimney.z, rim],
+        [chimney.z, rim - 0.065],
       ],
       c.black,
     ),
   );
 }
 
-function dome() {
+function dome(passenger: boolean, early: boolean) {
+  const dz = early ? -0.28 : passenger ? -0.16 : 0;
   return g3Part(
     'steam-dome',
     uprightRevolve(
-      2.73,
+      early ? 2.16 : passenger ? 2.58 : 2.73,
       0,
       [
         [2.54, 0.47],
         [2.66, 0.42],
-        [3.26, 0.42],
-        [3.35, 0.38],
-        [3.4, 0.28],
-        [3.41, 0.04],
-        [3.49, 0.04],
+        [3.26 + dz, 0.42],
+        [3.35 + dz, 0.38],
+        [3.4 + dz, 0.28],
+        [3.41 + dz, 0.04],
+        [3.49 + dz, 0.04],
       ],
       c.green,
     ),

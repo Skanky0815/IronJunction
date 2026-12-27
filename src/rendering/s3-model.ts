@@ -1,3 +1,4 @@
+import { rollwagenParts } from './xiih2-model';
 import { hannoverFittings } from './s51-fittings';
 import { erfurtTender } from './s4-tender';
 import {
@@ -21,9 +22,20 @@ const models = {
   s3: 'Preußische S 3',
   s4: 'Preußische S 4',
   s51: 'Preußische S 5.1',
+  xiih2: 'Sächsische XII H2',
+  p41: 'Preußische P 4.1',
+  p42: 'Preußische P 4.2',
   s52: 'Preußische S 5.2',
   s6: 'Preußische S 6',
 };
+export function expressCrew(
+  spec: (typeof expressGeometry)[ExpressKey],
+  dx = 0,
+) {
+  const lift =
+    'cabLift' in spec ? spec.cabLift : 'deck' in spec ? tenCabLift : 0;
+  return s3Crew(dx, lift);
+}
 export function s3Crew(dx = 0, lift = 0) {
   return {
     'crew:driver': point(dx - 1.4, 0.43, 1.21 + lift),
@@ -44,26 +56,28 @@ function tenderAnchors(family: ExpressKey) {
     'shunter:-1': point(rear.x - spec.shift, -rear.y, rear.z),
   };
 }
+function leadingRadius(spec: (typeof expressGeometry)[ExpressKey]) {
+  return 'leadingRadius' in spec ? spec.leadingRadius : 0.5;
+}
 function chassisAnchors(front: boolean, family: ExpressKey) {
   const spec = expressGeometry[family];
   const end = front ? 'front' : 'rear',
     x = front ? spec.front : spec.rear,
-    endX = x + (front ? 0.65 : -0.65);
-  const axles = front ? [...spec.drivers, ...spec.leading] : spec.tenderAxles;
+    reach = 'bufferReach' in spec ? spec.bufferReach : 0.65,
+    endX = x + (front ? reach : -reach);
   return {
-    ...Object.fromEntries(
-      axles.map((a, i) => [
-        'axle:' + i,
-        point(a, 0, front && i < spec.drivers.length ? spec.radius : 0.5),
-      ]),
-    ),
+    ...axleAnchors(front, family),
     ['buffer:' + end + ':left']: point(endX, -0.875, 1.04),
     ['buffer:' + end + ':right']: point(endX, 0.875, 1.04),
     ['coupling:' + end]: point(x + (front ? 0.46 : -0.46), 0, 1.04),
     ['couplingTrigger:' + end]: point(endX, 0, 1.04),
     ['lamp:' + end + ':left']: { ...s3Lamp(front ? 1 : -1, -1, family), x },
     ['lamp:' + end + ':right']: { ...s3Lamp(front ? 1 : -1, 1, family), x },
-    ['drawbar:' + (front ? 'engine' : 'tender')]: point(-2.13, 0, 0.98),
+    ['drawbar:' + (front ? 'engine' : 'tender')]: point(
+      (spec.joint + spec.tenderFront) / 2 - spec.shift,
+      0,
+      0.98,
+    ),
   };
 }
 function root(id: string, front: boolean, family: ExpressKey): Part {
@@ -93,7 +107,8 @@ function expressPieces(
   moving: boolean,
   family: ExpressKey,
 ) {
-  const four = family !== 's3',
+  if (family === 'xiih2') return rollwagenParts(variant, m, moving);
+  const four = family !== 's3' && family !== 'p41',
     bare = variant === 'chassis';
   const spec = expressGeometry[family];
   const pieces = wheels(m.rotation, moving, spec) as Part[];
@@ -152,10 +167,12 @@ export function placedS3Parts(
   m: G3Motion = { rotation: 0 },
   moving = false,
   family: ExpressKey = 's3',
+  adapt?: (parts: Part[]) => Part[],
 ) {
+  const parts = s3Parts(variant, m, moving, family);
   const offset = expressOffset(variant, family);
   return placeAssembly(
-    { id: family, parts: s3Parts(variant, m, moving, family) },
+    { id: family, parts: adapt ? adapt(parts) : parts },
     {},
   ).map((p) => ({
     ...p,
@@ -191,6 +208,36 @@ export function placedS51Parts(
 }
 export const placedS51MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
   placedS51Parts(a, v, m, true).filter((p) => p.shapes.length);
+export function placedP42Parts(
+  angle = 0,
+  variant: G3Variant = 'model',
+  m: G3Motion = { rotation: 0 },
+  moving = false,
+) {
+  return placedS3Parts(angle, variant, m, moving, 'p42');
+}
+export const placedP42MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
+  placedP42Parts(a, v, m, true).filter((p) => p.shapes.length);
+export function placedXIIH2Parts(
+  angle = 0,
+  variant: G3Variant = 'model',
+  m: G3Motion = { rotation: 0 },
+  moving = false,
+) {
+  return placedS3Parts(angle, variant, m, moving, 'xiih2');
+}
+export const placedXIIH2MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
+  placedXIIH2Parts(a, v, m, true).filter((p) => p.shapes.length);
+export function placedP41Parts(
+  angle = 0,
+  variant: G3Variant = 'model',
+  m: G3Motion = { rotation: 0 },
+  moving = false,
+) {
+  return placedS3Parts(angle, variant, m, moving, 'p41');
+}
+export const placedP41MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
+  placedP41Parts(a, v, m, true).filter((p) => p.shapes.length);
 export function placedS52Parts(
   angle = 0,
   variant: G3Variant = 'model',
@@ -240,10 +287,35 @@ function engineAnchors(spec: (typeof expressGeometry)[ExpressKey]) {
     'smoke:chimney': spec.chimney,
     'sand:front': spec.sand,
     'motion:drive-axle': point(axle, 0, spec.radius),
-    'bogie:front': point((spec.leading[0] + spec.leading[1]) / 2, 0, 0.5),
-    ...s3Crew(0, 'deck' in spec ? tenCabLift : 0),
+    'bogie:front': point(
+      (spec.leading[0] + spec.leading[1]) / 2,
+      0,
+      leadingRadius(spec),
+    ),
+    ...expressCrew(spec),
     'steam:valve': spec.valve,
     'steam:cylinder:left': vent(-1, 0.58),
     'steam:cylinder:right': vent(1, 0.67),
+  };
+}
+
+function axleAnchors(front: boolean, family: ExpressKey) {
+  const spec = expressGeometry[family];
+  const axles = front ? [...spec.drivers, ...spec.leading] : spec.tenderAxles;
+  return {
+    ...Object.fromEntries(
+      axles.map((a, i) => [
+        'axle:' + i,
+        point(
+          a,
+          0,
+          !front
+            ? 0.5
+            : i < spec.drivers.length
+              ? spec.radius
+              : leadingRadius(spec),
+        ),
+      ]),
+    ),
   };
 }

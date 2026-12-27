@@ -49,12 +49,18 @@ import otParams from './params/ot.params.json' with { type: 'json' };
 import fischwagenParams from './params/fischwagen.params.json' with { type: 'json' };
 import postParams from './params/post.params.json' with { type: 'json' };
 import beerParams from './params/beer.params.json' with { type: 'json' };
+import p31Params from './params/p31.params.json' with { type: 'json' };
+import p2Params from './params/p2.params.json' with { type: 'json' };
+import p32Params from './params/p32.params.json' with { type: 'json' };
 import s1Params from './params/s1.params.json' with { type: 'json' };
 import s3Params from './params/s3.params.json' with { type: 'json' };
 import s4Params from './params/s4.params.json' with { type: 'json' };
 import s6Params from './params/s6.params.json' with { type: 'json' };
 import s10Params from './params/s10.params.json' with { type: 'json' };
 import s101Params from './params/s101.params.json' with { type: 'json' };
+import p42Params from './params/p42.params.json' with { type: 'json' };
+import xiih2Params from './params/xiih2.params.json' with { type: 'json' };
+import p41Params from './params/p41.params.json' with { type: 'json' };
 import s52Params from './params/s52.params.json' with { type: 'json' };
 import s51Params from './params/s51.params.json' with { type: 'json' };
 import ptlParams from './params/ptl.params.json' with { type: 'json' };
@@ -116,12 +122,18 @@ export const PARAM_FILES: Record<string, ParamFile> = {
   fischwagen: file('fischwagen', fischwagenParams),
   post: file('post', postParams),
   beer: file('beer', beerParams),
+  p31: file('p31', p31Params),
+  p2: file('p2', p2Params),
+  p32: file('p32', p32Params),
   s1: file('s1', s1Params),
   s3: file('s3', s3Params),
   s4: file('s4', s4Params),
   s6: file('s6', s6Params),
   s10: file('s10', s10Params),
   s101: file('s101', s101Params),
+  p42: file('p42', p42Params),
+  xiih2: file('xiih2', xiih2Params),
+  p41: file('p41', p41Params),
   s52: file('s52', s52Params),
   s51: file('s51', s51Params),
   gwl: file('gwl', gwlParams),

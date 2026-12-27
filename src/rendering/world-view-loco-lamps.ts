@@ -1,3 +1,4 @@
+import { p42Models } from '../shared/p42-family';
 import { ptlEntries } from '../shared/ptl-geometry';
 import { isT18 } from '../shared/t18-geometry';
 import { hasG12Chassis } from '../shared/g12-family';
@@ -77,9 +78,15 @@ function itvLamps(
 const usesG81Lamps = (v: Vehicle) =>
   isG81Vehicle(v) || v.model === 'Preußische G 10' || hasG12Chassis(v.model);
 const expressLamps = new Set([
+  'Preußische P 3.1',
+  'Preußische P 2',
+  'Preußische P 3.2',
   'Preußische S 1',
   'Preußische S 3',
   'Preußische S 4',
+  ...Object.values(p42Models),
+  'Sächsische XII H2',
+  'Preußische P 4.1',
   'Preußische S 5.2',
   'Preußische S 6',
   'Preußische S 10',
