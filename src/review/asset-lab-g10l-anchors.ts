@@ -15,6 +15,7 @@ import {
   placedS10Parts,
   placedS101Parts,
   placedP42Parts,
+  placedVIIIV1Parts,
   placedXIIH2Parts,
   placedP41Parts,
   placedS52Parts,
@@ -71,6 +72,7 @@ function labParts(asset: LabAsset) {
   if (asset.kind.startsWith('s101-model:')) return placedS101Parts;
   if (isLabS6(asset)) return placedS6Parts;
   if (asset.kind.startsWith('p42o-model:')) return passengerDrawing('p42o')[0];
+  if (asset.kind.startsWith('viiiv1-model:')) return placedVIIIV1Parts;
   if (asset.kind.startsWith('xiih2-model:')) return placedXIIH2Parts;
   if (asset.kind.startsWith('p41-model:')) return placedP41Parts;
   if (isLabP42(asset)) return placedP42Parts;

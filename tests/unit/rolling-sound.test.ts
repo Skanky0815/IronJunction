@@ -200,6 +200,7 @@ it.each([
   ['Preußische P 3.1', 6],
   ['Preußische P 2', 6],
   ['Preußische P 3.2', 6],
+  ['Sächsische VIII V1', 7],
   ['Sächsische XII H2', 9],
   ['Preußische P 4.1', 7],
   ['Preußische P 4.2', 8],

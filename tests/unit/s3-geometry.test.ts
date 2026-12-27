@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   placedS4Parts,
   placedS4MovingParts,
+  placedVIIIV1Parts,
+  placedVIIIV1MovingParts,
   placedXIIH2Parts,
   placedXIIH2MovingParts,
   placedP41Parts,
@@ -26,6 +28,7 @@ import {
   S3,
   S4,
   S51,
+  VIIIV1,
   XIIH2,
   P41,
   P42,
@@ -41,6 +44,13 @@ import { coalFillingAnchors } from '../../src/shared/coal-service-anchors';
 describe.each([
   ['Preußische S 3', S3, 0, placedS3Parts, placedS3MovingParts],
   ['Preußische S 4', S4, S4.shift, placedS4Parts, placedS4MovingParts],
+  [
+    'Sächsische VIII V1',
+    VIIIV1,
+    VIIIV1.shift,
+    placedVIIIV1Parts,
+    placedVIIIV1MovingParts,
+  ],
   [
     'Sächsische XII H2',
     XIIH2,

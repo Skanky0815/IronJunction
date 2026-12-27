@@ -236,11 +236,12 @@ describe('Fahrzeugbeschaffung', () => {
     ['Preußische G 12', 'preussen', 18.495, 'G 12', 20000],
     ['Badische G 12', 'baden', 18.475, 'G 12', 20000],
     ['Württembergische G 12', 'wuerttemberg', 18.495, 'G 12', 20000],
-    ['Sächsische XII H2', 'sachsen', 18.971, 'XII H2', 16000],
+    ['Sächsische VIII V1', 'sachsen', 16.792, 'VIII V1', 15000, 146],
+    ['Sächsische XII H2', 'sachsen', 18.971, 'XII H2', 16000, 651],
     ['Sächsische XIII H', 'sachsen', 18.795, 'XIII H', 21000],
   ] as const)(
     'liefert %s mit eigenen Betriebsnummern',
-    (model, administration, length, short, water) => {
+    (model, administration, length, short, water, first: number = 7101) => {
       const s = rich();
       expect(offerFor(model)?.suppliers).toEqual([administration]);
       const orders = [buy(s, model), buy(s, model)];
@@ -254,7 +255,7 @@ describe('Fahrzeugbeschaffung', () => {
           kind: 'locomotive',
           administration,
           water,
-          number: short + ' · ' + ((short === 'XII H2' ? 651 : 7101) + i),
+          number: short + ' · ' + (first + i),
         });
       }
       expect(validateSave(s)).toEqual(s);

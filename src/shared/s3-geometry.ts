@@ -314,6 +314,36 @@ export function xiih2Lamp(end: number, side: number) {
     x: (end > 0 ? XIIH2.front : XIIH2.rear) + saxonShift,
   };
 }
+const hartmannHalf = 16.792 / 2,
+  hartmannShift = hartmannHalf - S3.half;
+export const VIIIV1 = {
+  ...S3,
+  length: 16.792,
+  half: hartmannHalf,
+  shift: hartmannShift,
+  joint: S3.joint + hartmannShift,
+  tenderFront: S3.tenderFront + hartmannShift,
+  engineCenter: S3.engineCenter + hartmannShift,
+  tenderCenter: S3.tenderCenter,
+  rear: -hartmannHalf + 0.65 - hartmannShift,
+  drivers: [-0.7, 1.8],
+  leading: [4.2, 6.45],
+  leadingRadius: 0.6225,
+  radius: 0.9425,
+  stroke: 0.63,
+  tenderAxles: [-6.86, -5.11, -3.36],
+  chimney: { x: 5.97, y: 0, z: 4.2 },
+  sand: { x: 2.72, y: 0, z: 3.58 },
+  cylinder: { x: 5.57, y: 1.15, z: 0.56 },
+  water: { x: -7.21, y: 0, z: 2.79 },
+  coal: { x: -4.7, y: 0, z: 3.04 },
+};
+export function viiiv1Lamp(end: number, side: number) {
+  return {
+    ...s3Lamp(end, side),
+    x: (end > 0 ? VIIIV1.front : VIIIV1.rear) + hartmannShift,
+  };
+}
 export const expressGeometry = {
   s10: S10,
   s101: S101,
@@ -321,6 +351,7 @@ export const expressGeometry = {
   s3: S3,
   s4: S4,
   s51: S51,
+  viiiv1: VIIIV1,
   xiih2: XIIH2,
   p41: P41,
   p42: P42,

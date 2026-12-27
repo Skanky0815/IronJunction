@@ -5,6 +5,7 @@ import {
   s4Lamp,
   s51Lamp,
   p42Lamp,
+  viiiv1Lamp,
   xiih2Lamp,
   p41Lamp,
   s52Lamp,
@@ -46,6 +47,7 @@ export function g3Lamps(
 function lampPosition(model: string) {
   if (model === 'Preußische S 4') return s4Lamp;
   if (isP42(model)) return p42Lamp;
+  if (model === 'Sächsische VIII V1') return viiiv1Lamp;
   if (model === 'Sächsische XII H2') return xiih2Lamp;
   if (model === 'Preußische P 4.1') return p41Lamp;
   if (model === 'Preußische S 5.2') return s52Lamp;

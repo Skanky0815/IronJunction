@@ -1,4 +1,4 @@
-import { XIIH2 } from '../shared/s3-geometry';
+import { VIIIV1, XIIH2 } from '../shared/s3-geometry';
 import { P8_LENGTH } from '../shared/p8-geometry';
 import type { LocomotiveRow } from './locomotive-rows';
 
@@ -66,3 +66,26 @@ export const rollwagen: LocomotiveRow = {
   assumed: ['Dienstmasse', 'Länge über Puffer'],
   source: 'https://dingler.bbaw.de/articles/ar326055.html',
 };
+
+const hartmann: LocomotiveRow = {
+  key: 'viiiv1',
+  short: 'VIII V1',
+  serial: '146',
+  tender: true,
+  axles: '2′B n2v',
+  since: 1896,
+  afterPeriod: false,
+  length: VIIIV1.length,
+  weight: 91,
+  power: 500,
+  maxSpeed: 85,
+  tractiveEffort: null,
+  coal: 5,
+  water: 15,
+  built: 32,
+  use: 'Schnell- und Eilzüge',
+  info: 'Zweizylinder-Verbundlok von Hartmann mit dreiachsigem Tender.',
+  assumed: ['Dienstmasse', 'Leistung', 'Vorräte'],
+  source: 'https://de.wikipedia.org/wiki/Sächsische_VIII_V_1',
+};
+export const saxonRows = [hartmann, rollwagen];

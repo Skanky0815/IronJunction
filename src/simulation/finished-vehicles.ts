@@ -18,6 +18,7 @@ const LOCOMOTIVES = new Set([
   't161',
   ...t18Keys,
   'itv',
+  'viiiv1',
   'xiih2',
   'vic',
   'r33',

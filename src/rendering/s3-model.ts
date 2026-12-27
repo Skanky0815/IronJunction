@@ -1,3 +1,4 @@
+import { hartmannParts } from './viiiv1-model';
 import { rollwagenParts } from './xiih2-model';
 import { hannoverFittings } from './s51-fittings';
 import { erfurtTender } from './s4-tender';
@@ -22,6 +23,7 @@ const models = {
   s3: 'Preußische S 3',
   s4: 'Preußische S 4',
   s51: 'Preußische S 5.1',
+  viiiv1: 'Sächsische VIII V1',
   xiih2: 'Sächsische XII H2',
   p41: 'Preußische P 4.1',
   p42: 'Preußische P 4.2',
@@ -107,6 +109,7 @@ function expressPieces(
   moving: boolean,
   family: ExpressKey,
 ) {
+  if (family === 'viiiv1') return hartmannParts(variant, m, moving);
   if (family === 'xiih2') return rollwagenParts(variant, m, moving);
   const four = family !== 's3' && family !== 'p41',
     bare = variant === 'chassis';
@@ -218,6 +221,16 @@ export function placedP42Parts(
 }
 export const placedP42MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
   placedP42Parts(a, v, m, true).filter((p) => p.shapes.length);
+export function placedVIIIV1Parts(
+  angle = 0,
+  variant: G3Variant = 'model',
+  m: G3Motion = { rotation: 0 },
+  moving = false,
+) {
+  return placedS3Parts(angle, variant, m, moving, 'viiiv1');
+}
+export const placedVIIIV1MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
+  placedVIIIV1Parts(a, v, m, true).filter((p) => p.shapes.length);
 export function placedXIIH2Parts(
   angle = 0,
   variant: G3Variant = 'model',

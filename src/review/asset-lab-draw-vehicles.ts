@@ -73,6 +73,7 @@ const DRAW: Record<
   s10: drawLabG10l,
   s101: drawLabG10l,
   p42: drawLabG10l,
+  viiiv1: drawLabG10l,
   xiih2: drawLabG10l,
   p41: drawLabG10l,
   s52: drawLabG10l,

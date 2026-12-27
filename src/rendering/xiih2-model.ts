@@ -14,13 +14,12 @@ import { lids } from './s3-body';
 import { saxonBody } from './xiih2-body';
 import type { G3Motion } from './g3-motion';
 import type { G3Variant } from './g3-model';
-import { saxonSteel } from './loco-paint';
+import { bareSaxonSteel } from './loco-paint';
 const sides = [-1, 1];
-function paint(rim: boolean, shape: Part['shapes'][number]) {
+function paint(shape: Part['shapes'][number]) {
   if (shape.color === c.green) return { ...shape, color: 0x35432f };
   if (shape.color === c.greenLight) return { ...shape, color: 0x48583f };
-  if (!rim && shape.color === c.motion) return { ...shape, color: saxonSteel };
-  return shape;
+  return bareSaxonSteel(shape);
 }
 export function rollwagenParts(
   variant: G3Variant,
@@ -42,7 +41,7 @@ export function rollwagenParts(
   if (!bare) parts.push(lids(m.sand, 0, 'xiih2')[0], waterLid(m.water));
   return parts.map((part) => ({
     ...part,
-    shapes: part.shapes.map((shape) => paint(part.id.endsWith(':rim'), shape)),
+    shapes: part.shapes.map(paint),
   }));
 }
 function frame() {

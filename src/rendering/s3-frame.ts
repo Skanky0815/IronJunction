@@ -1,3 +1,4 @@
+import { hannoverApron, erfurtApron, frankfurtApron } from './s3-aprons';
 import {
   S3 as g,
   S4,
@@ -47,11 +48,12 @@ function cylinder(s: number, equal: boolean, compound: boolean, ten: boolean) {
         ]),
   ]);
 }
-function cover(x: number, s: number, r: number) {
+function cover(x: number, s: number, r: number, saxon: boolean) {
   const arc = Array.from({ length: 19 }, (_, i): [number, number] => {
     const a = 0.54 + (i * (Math.PI - 1.08)) / 18;
     return [x + (r + 0.1) * Math.cos(a), r + (r + 0.1) * Math.sin(a)];
   });
+  if (saxon && s > 0) arc.reverse();
   const p = (i: number, y: number) => point(arc[i][0], y * s, arc[i][1]);
   return [
     ...(x < 0
@@ -67,7 +69,9 @@ function cover(x: number, s: number, r: number) {
       .slice(1)
       .map((_, i) =>
         surface(
-          [p(i, 0.66), p(i, 0.893), p(i + 1, 0.893), p(i + 1, 0.66)],
+          saxon
+            ? [p(i, 0.893), p(i, 0.66), p(i + 1, 0.66), p(i + 1, 0.893)]
+            : [p(i, 0.66), p(i, 0.893), p(i + 1, 0.893), p(i + 1, 0.66)],
           c.green,
         ),
       ),
@@ -147,6 +151,7 @@ function casselProfile([x, z]: number[]): [number, number] {
 const boardEdges = {
   p41: passenger.map(casselProfile),
   p42: passenger,
+  viiiv1: passenger,
   s3: stepped,
   s4: straight,
   s51: hannover,
@@ -207,7 +212,9 @@ function side(s: number, family: ExpressKey) {
   return [
     ...frameSide(s, family),
     ...boards(s, family),
-    ...(family === 's10' ? [] : drivers.flatMap((x) => cover(x, s, radius))),
+    ...(family === 's10'
+      ? []
+      : drivers.flatMap((x) => cover(x, s, radius, family === 'viiiv1'))),
     ...(family === 's10' || family === 's101'
       ? tenFrame(s, expressGeometry[family])
       : underCab(s)),
@@ -265,7 +272,10 @@ export function frame(family: ExpressKey) {
   return [
     g3Part('frame', [
       ...axles(drivers, radius),
-      ...axles(leading, 0.5),
+      ...axles(
+        leading,
+        family === 'viiiv1' ? expressGeometry.viiiv1.leadingRadius : 0.5,
+      ),
       box(5.36 + dx, -0.62, 0.7, 0.48, 1.24, 0.4, c.darkRed),
       ...[-1, 1].flatMap((s) => side(s, family)),
       ...(family === 's10' || family === 's101'
@@ -319,37 +329,8 @@ const cologneApron: [number, number][] = [
   [8.18, 1.18],
   [8.18, 1.05],
 ];
-const hannoverApron: [number, number][] = [
-  [6.465, 1.05],
-  [6.465, 1.37],
-  [7.24, 1.37],
-  [7.32, 1.18],
-  [7.46, 1.18],
-  [7.46, 1.05],
-];
-const erfurtApron: [number, number][] = [
-  [6.465, 1.05],
-  [6.465, 1.58],
-  [7.06, 1.58],
-  [7.08, 1.29],
-  [7.12, 1.22],
-  [7.19, 1.18],
-  [7.82, 1.18],
-  [7.82, 1.05],
-];
-const frankfurtApron: [number, number][] = [
-  [6.465, 1.05],
-  [6.465, 1.84],
-  [6.58, 1.84],
-  [6.63, 1.52],
-  [6.74, 1.425],
-  [7.12, 1.425],
-  [7.2, 1.225],
-  [7.46, 1.18],
-  [7.46, 1.05],
-];
-
 const apronProfiles: Partial<Record<ExpressKey, [number, number][]>> = {
+  viiiv1: passengerApron,
   p41: passengerApron.map(casselProfile),
   p42: passengerApron,
   s6: cologneApron,

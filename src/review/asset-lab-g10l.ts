@@ -19,18 +19,7 @@ import {
   regionalDrawings,
 } from '../rendering/g12-drawing';
 import * as single from '../rendering/s1-drawing';
-import {
-  createS3,
-  createS4,
-  createS51,
-  createS6,
-  createS10,
-  createS101,
-  regionalP42,
-  createXIIH2,
-  createP41,
-  createS52,
-} from '../rendering/s3-drawing';
+import * as express from '../rendering/s3-drawing';
 import { s1Vehicle } from './s1-vehicle';
 import {
   s3Vehicle,
@@ -41,6 +30,7 @@ import {
   p31Vehicle,
   p2Vehicle,
   p32Vehicle,
+  viiiv1Vehicle,
   xiih2Vehicle,
   p41Vehicle,
   s52Vehicle,
@@ -90,7 +80,7 @@ export const isLabG12 = (asset: LabAsset) =>
   definition(asset.kind).object?.type === 'g12';
 function expressPage() {
   const k = setupKey();
-  const keys = Object.keys(families).filter((key) => /^[spx]/.test(key));
+  const keys = Object.keys(families).filter((key) => /^[spxv]/.test(key));
   return k &&
     (Object.hasOwn(passengerLiveries, k) ||
       keys.includes(k) ||
@@ -117,6 +107,7 @@ const families = {
   p2: { name: 'P 2', tender: '3 T 10,5', vehicle: p2Vehicle },
   p32: { name: 'P 3.2', tender: '3 T 10,5', vehicle: p32Vehicle },
   p31: { name: 'P 3.1', tender: '3 T 12', vehicle: p31Vehicle },
+  viiiv1: { name: 'VIII V1', tender: 'sä 3 T15', vehicle: viiiv1Vehicle },
   xiih2: { name: 'XII H2', tender: 'sä 2′2′ T16', vehicle: xiih2Vehicle },
   p41: { name: 'P 4.1', tender: '3 T 15', vehicle: p41Vehicle },
   s52: { name: 'S 5.2', tender: '2’2’ T 16', vehicle: s52Vehicle },
@@ -259,16 +250,17 @@ function labDrawing(asset: LabAsset) {
   if (definition(asset.kind).object?.type === 'p2') return single.createP2;
   if (definition(asset.kind).object?.type === 'p32') return single.createP32;
   if (definition(asset.kind).object?.type === 'p31') return single.createP31;
-  if (isLabS6(asset)) return createS6;
-  if (asset.kind.startsWith('s10-model:')) return createS10;
-  if (asset.kind.startsWith('s101-model:')) return createS101;
-  if (asset.kind.startsWith('xiih2-model:')) return createXIIH2;
-  if (asset.kind.startsWith('p41-model:')) return createP41;
-  if (isLabP42(asset)) return regionalP42(asset.kind.split('-')[0]);
-  if (isLabS52(asset)) return createS52;
-  if (isLabS51(asset)) return createS51;
-  if (isLabS4(asset)) return createS4;
-  if (isLabS3(asset)) return createS3;
+  if (isLabS6(asset)) return express.createS6;
+  if (asset.kind.startsWith('s10-model:')) return express.createS10;
+  if (asset.kind.startsWith('s101-model:')) return express.createS101;
+  if (asset.kind.startsWith('viiiv1-model:')) return express.createVIIIV1;
+  if (asset.kind.startsWith('xiih2-model:')) return express.createXIIH2;
+  if (asset.kind.startsWith('p41-model:')) return express.createP41;
+  if (isLabP42(asset)) return express.regionalP42(asset.kind.split('-')[0]);
+  if (isLabS52(asset)) return express.createS52;
+  if (isLabS51(asset)) return express.createS51;
+  if (isLabS4(asset)) return express.createS4;
+  if (isLabS3(asset)) return express.createS3;
   return isLabS1(asset) ? single.createS1 : createG10l;
 }
 export function drawLabG10l(view: LabView, asset: LabAsset, state: LabState) {

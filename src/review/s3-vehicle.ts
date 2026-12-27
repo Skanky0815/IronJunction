@@ -50,3 +50,6 @@ export function regionalPassenger(key: PassengerKey) {
     passengerLiveries[key].number,
   );
 }
+
+export const viiiv1Vehicle = () =>
+  preview('Sächsische VIII V1', 'viiiv1-146', 'VIII V1 · 146');

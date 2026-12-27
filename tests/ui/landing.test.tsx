@@ -622,16 +622,19 @@ it('wechselt zwischen beiden P 8 auf einer Karte', () => {
   expect(card.getByTitle('Baden')).toBeTruthy();
 });
 
-it('zeigt die XII H2 mit Sachsen als Bezugsquelle', () => {
-  render(<LandingPage />);
-  const card = within(
-    screen.getByRole('heading', { name: 'XII H2' }).closest('article')!,
-  );
-  expect(card.getByText('Sachsen')).toBeTruthy();
-  expect(
-    card.getByTestId('fleet-portrait').getAttribute('aria-label'),
-  ).toContain('XII H2');
-});
+it.each(['XII H2', 'VIII V1'])(
+  'zeigt die %s mit Sachsen als Bezugsquelle',
+  (name) => {
+    render(<LandingPage />);
+    const card = within(
+      screen.getByRole('heading', { name }).closest('article')!,
+    );
+    expect(card.getByText('Sachsen')).toBeTruthy();
+    expect(
+      card.getByTestId('fleet-portrait').getAttribute('aria-label'),
+    ).toContain(name);
+  },
+);
 
 it('wechselt die P 4.2 zwischen drei Verwaltungen', () => {
   render(<LandingPage />);

@@ -15,7 +15,9 @@ import { attachG3Animation } from './g3-animation';
 import {
   placedS3Parts,
   placedS51Parts,
+  placedVIIIV1Parts,
   placedXIIH2Parts,
+  placedVIIIV1MovingParts,
   placedXIIH2MovingParts,
   placedP41Parts,
   placedP41MovingParts,
@@ -103,6 +105,20 @@ export const S101_PLAQUES: Plaque[] = [
   ['cab', -1.182, 1.362, 1.855],
   ['emblem', -6.25, 1.38, tenEmblemZ],
 ];
+export const VIIIV1_PLAQUES: Plaque[] = [
+  ['front', 4.38, 0.74, 2.49, { text: 'K.Sächs.Sts.E.B.', height: 0.096 }],
+  ['cab', -1.54, 1.36, 1.94, { text: '', serial: true, height: 0.132 }],
+  ['cab', -1.54, 1.36, 1.72, { text: 'VIII V1', height: 0.09 }],
+];
+export function createVIIIV1(
+  materials: MaterialPalette,
+  angle = 0,
+  side = false,
+  variant: G3Variant = 'model',
+  number = 'VIII V1 · 146',
+) {
+  return createS3(materials, angle, side, variant, number, 'viiiv1');
+}
 export const XIIH2_PLAQUES: Plaque[] = [
   ['front', 6.9, 0.809, 3.165, { text: '', serial: true, height: 0.151 }],
   ['cab', -1.18, 1.36, 2.29, { text: 'K.Sächs.Sts.E.B.', height: 0.086 }],
@@ -124,6 +140,7 @@ const drawings = {
   s101: [placedS101Parts, placedS101MovingParts, S101_PLAQUES],
   s3: [placedS3Parts, placedS3MovingParts, S3_PLAQUES],
   s4: [placedS4Parts, placedS4MovingParts, S4_PLAQUES],
+  viiiv1: [placedVIIIV1Parts, placedVIIIV1MovingParts, VIIIV1_PLAQUES],
   xiih2: [placedXIIH2Parts, placedXIIH2MovingParts, XIIH2_PLAQUES],
   p41: [placedP41Parts, placedP41MovingParts, P41_PLAQUES],
   p42: [placedP42Parts, placedP42MovingParts, P42_PLAQUES],

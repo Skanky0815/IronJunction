@@ -20,6 +20,7 @@ import {
   S3,
   S4,
   S51,
+  VIIIV1,
   XIIH2,
   P41,
   S52,
@@ -216,30 +217,9 @@ const POINTS: Record<string, SteamPoints> = {
     valve: at(0.55, 0, 3.8),
     radius: 0.99,
   },
-  'Preußische S 6': {
-    part: 'engine',
-    shift: S6.shift - S6.engineCenter,
-    chimney: S6.chimney,
-    cylinder: S6.cylinder,
-    valve: S6.valve,
-    radius: S6.radius,
-  },
-  'Preußische S 10': {
-    part: 'engine',
-    shift: S10.shift - S10.engineCenter,
-    chimney: S10.chimney,
-    cylinder: S10.cylinder,
-    valve: S10.valve,
-    radius: S10.radius,
-  },
-  'Preußische S 10.1': {
-    part: 'engine',
-    shift: S101.shift - S101.engineCenter,
-    chimney: S101.chimney,
-    cylinder: S101.cylinder,
-    valve: S101.valve,
-    radius: S101.radius,
-  },
+  'Preußische S 6': expressSteam(S6),
+  'Preußische S 10': expressSteam(S10),
+  'Preußische S 10.1': expressSteam(S101),
   'Preußische S 4': {
     part: 'engine',
     shift: S4.shift - S4.engineCenter,
@@ -256,22 +236,9 @@ const POINTS: Record<string, SteamPoints> = {
     valve: P42.valve,
     radius: P42.radius,
   }),
-  'Sächsische XII H2': {
-    part: 'engine',
-    shift: XIIH2.shift - XIIH2.engineCenter,
-    chimney: XIIH2.chimney,
-    cylinder: XIIH2.cylinder,
-    valve: XIIH2.valve,
-    radius: XIIH2.radius,
-  },
-  'Preußische P 4.1': {
-    part: 'engine',
-    shift: P41.shift - P41.engineCenter,
-    chimney: P41.chimney,
-    cylinder: P41.cylinder,
-    valve: P41.valve,
-    radius: P41.radius,
-  },
+  'Sächsische VIII V1': expressSteam(VIIIV1),
+  'Sächsische XII H2': expressSteam(XIIH2),
+  'Preußische P 4.1': expressSteam(P41),
   'Preußische S 5.2': {
     part: 'engine',
     shift: S52.shift - S52.engineCenter,
@@ -392,5 +359,21 @@ function singlePoints(g: typeof P31 | typeof P2 | typeof P32) {
     cylinder,
     valve,
     radius,
+  };
+}
+
+function expressSteam(
+  g: Pick<
+    typeof S3,
+    'shift' | 'engineCenter' | 'chimney' | 'valve' | 'cylinder' | 'radius'
+  >,
+): SteamPoints {
+  return {
+    part: 'engine',
+    shift: g.shift - g.engineCenter,
+    chimney: g.chimney,
+    valve: g.valve,
+    cylinder: g.cylinder,
+    radius: g.radius,
   };
 }

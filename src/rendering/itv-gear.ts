@@ -6,7 +6,11 @@ import {
   type Vec3,
   type Part,
 } from './modular/assembly';
-import { LOCO_PAINT as c, saxonSteel as steel } from './loco-paint';
+import {
+  LOCO_PAINT as c,
+  saxonSteel as steel,
+  bareSaxonSteel,
+} from './loco-paint';
 import { box, tube } from './platform-primitives';
 import { t11Wheel } from './t11-wheel';
 import { t11CrankPin, t11Crosshead, t11ValveLink } from './t11-kinematics';
@@ -175,7 +179,7 @@ export function bogie(end: number, rotation: number, bend: number) {
       child('rods:' + s, rods(s, phase)),
       ...sides.flatMap((x) =>
         t11Wheel(x, radius, s, true, phase, true, x === -1).map((q) =>
-          child(q.id.slice(4), q.shapes, q.origin),
+          child(q.id.slice(4), q.shapes.map(bareSaxonSteel), q.origin),
         ),
       ),
     ]),

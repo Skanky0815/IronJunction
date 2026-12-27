@@ -12,6 +12,7 @@ import {
 import {
   placedS3Parts,
   placedS4Parts,
+  placedVIIIV1Parts,
   placedXIIH2Parts,
   placedP41Parts,
   placedP42Parts,
@@ -39,6 +40,7 @@ it.each([
   ['Preußische P 3.1', placedP31Parts],
   ['Preußische P 2', placedP2Parts],
   ['Preußische P 3.2', placedP32Parts],
+  ['Sächsische VIII V1', placedVIIIV1Parts],
   ['Sächsische XII H2', placedXIIH2Parts],
   ['Preußische P 4.1', placedP41Parts],
   ['Preußische P 4.2', placedP42Parts],

@@ -4,7 +4,16 @@ import { g12Extension } from '../shared/g12-geometry';
 import { g12 } from './g12-spec';
 import { createGameG12, gameG12Drawing } from './g12-drawing';
 import { S1, P31, P2, P32 } from '../shared/s1-geometry';
-import { P41, XIIH2, P42, S3, S6, S10, S101 } from '../shared/s3-geometry';
+import {
+  P41,
+  VIIIV1,
+  XIIH2,
+  P42,
+  S3,
+  S6,
+  S10,
+  S101,
+} from '../shared/s3-geometry';
 import type { S1Motion } from './s1-model';
 import { createS1, createP31, createP2, createP32 } from './s1-drawing';
 import {
@@ -13,6 +22,7 @@ import {
   createS51,
   createP42,
   regionalP42,
+  createVIIIV1,
   createXIIH2,
   createP41,
   createS52,
@@ -84,6 +94,7 @@ const modelKeys = {
   'Preußische S 6': 's6',
   'Preußische S 10': 's10',
   'Preußische S 10.1': 's101',
+  'Sächsische VIII V1': 'viiiv1',
   'Sächsische XII H2': 'xiih2',
   'Preußische P 4.1': 'p41',
   'Preußische S 5.2': 's52',
@@ -108,6 +119,7 @@ const models = {
   s10: { draw: createS10, radius: S10.radius },
   s101: { draw: createS101, radius: S101.radius },
   p42: { draw: createP42, radius: P42.radius },
+  viiiv1: { draw: createVIIIV1, radius: VIIIV1.radius },
   xiih2: { draw: createXIIH2, radius: XIIH2.radius },
   p41: { draw: createP41, radius: P41.radius },
   s52: { draw: createS52, radius: S3.radius },

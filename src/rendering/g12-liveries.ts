@@ -7,7 +7,7 @@ import {
 import { regions, g12Numbers } from '../shared/g12-family';
 import { lining as saxonBorder } from './itv-lining';
 import { sides, g12 } from './g12-spec';
-import { LOCO_PAINT as c, saxonSteel } from './loco-paint';
+import { bareSaxonSteel } from './loco-paint';
 import { G81 } from './g81-spec';
 import { tube } from './platform-primitives';
 import { point as p, type Part } from './modular/assembly';
@@ -81,9 +81,7 @@ function paintPart(
     if (id === 'g12:boiler') shapes.push(...bands);
     return shapes;
   }
-  const shapes = plain.map((shape) =>
-    !rim && shape.color === c.motion ? { ...shape, color: saxonSteel } : shape,
-  );
+  const shapes = plain.map(bareSaxonSteel);
   return shapes.concat(saxonTrim(id, extra));
 }
 export function regionalModel(

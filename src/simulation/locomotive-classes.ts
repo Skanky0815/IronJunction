@@ -19,7 +19,7 @@ import type { TrainCategory } from './train-categories';
 import { R33 } from '../shared/r33-geometry';
 import type { LocomotiveRow } from './locomotive-rows';
 import { schnellzugRows } from './locomotive-rows-s';
-import { personenzugRows, passengerRows, rollwagen } from './locomotive-rows-p';
+import { personenzugRows, passengerRows, saxonRows } from './locomotive-rows-p';
 import { saxon1917, gueterzugRows } from './locomotive-rows-g';
 import { tenderRows, unionRows } from './locomotive-rows-t';
 import { serviceClasses } from './locomotive-service';
@@ -316,7 +316,7 @@ export const locomotiveClasses: LocomotiveClass[] = [
   ),
   fromRow(r33, 'bayern'),
   fromRow(dxi, 'bayern'),
-  fromRow(rollwagen, 'sachsen'),
+  ...saxonRows.map((row) => fromRow(row, 'sachsen')),
   fromRow(itv, 'sachsen'),
   fromRow(vic, 'baden'),
   {
@@ -376,7 +376,6 @@ export function supplyCapacity(vehicle: Pick<Vehicle, 'model'>) {
   const c = locomotiveClass(vehicle.model);
   return { fuel: c?.fuel ?? 0, water: c?.water ?? 0, sand: c?.sand ?? 0 };
 }
-
 export function replenish(vehicle: Vehicle) {
   const c = locomotiveClass(vehicle.model);
   if (!c) return;
@@ -394,6 +393,7 @@ export type LocomotiveGroup = 'S' | 'G' | 'P' | 'T';
 
 export function locomotiveGroup(c: LocomotiveClass): LocomotiveGroup {
   if (!c.tender) return 'T';
+  if (c.key === 'viiiv1') return 'S';
   if (hasG12Chassis(c.model)) return 'G';
   if (c.key === 'xiih2' || c.key === 'p42m') return 'P';
   return c.short.charAt(0) as LocomotiveGroup;

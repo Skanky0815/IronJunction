@@ -1,3 +1,5 @@
+import type { Part } from './modular/assembly';
+
 const shade = (color: number, factor: number) =>
   [16, 8, 0].reduce(
     (out, shift) =>
@@ -21,3 +23,9 @@ export const LOCO_PAINT = {
 };
 
 export const saxonSteel = 0x908679;
+
+export function bareSaxonSteel(shape: Part['shapes'][number]) {
+  return shape.color === LOCO_PAINT.motion
+    ? { ...shape, color: saxonSteel }
+    : shape;
+}

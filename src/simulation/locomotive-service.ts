@@ -191,6 +191,11 @@ export const serviceClasses: Partial<
     },
   },
   sachsen: {
+    'VIII V1': {
+      categories: ['S', 'D', 'E', 'Lz'],
+      tractiveEffort: 55,
+      info: 'Die sächsische VIII V1 zieht leichte Schnell- und Eilzüge mit bis zu 85 km/h. Der dreiachsige Tender fasst 15 m³ Wasser und 5 t Kohle.',
+    },
     'XII H2': {
       categories: ['E', 'P', 'Lz'],
       info: 'Der sächsische Rollwagen zieht Personen- und Eilzüge im Hügelland mit bis zu 80 km/h. Der vierachsige Tender fasst 16 m³ Wasser und 5 t Kohle.',

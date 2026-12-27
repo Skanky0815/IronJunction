@@ -1,3 +1,4 @@
+import { saxonRows } from './locomotive-rows-p';
 import { passengerNumber } from '../shared/p42-family';
 import { unionNumber } from '../shared/t13-layout';
 import { locomotiveFamily } from '../shared/locomotive-families';
@@ -133,16 +134,18 @@ function wagon(c: WagonClass, p: Purchase): Vehicle {
 
 export function purchasedVehicle(p: Purchase): Vehicle {
   const loco = locomotiveClasses.find((c) => c.model === p.model);
-  if (loco)
+  if (loco) {
+    const saxon = saxonRows.find((row) => row.key === loco.key);
     return locomotiveVehicle(
       loco,
       p.id,
-      loco.key === 'xiih2'
-        ? loco.short + ' · ' + (650 + p.serial)
+      saxon
+        ? loco.short + ' · ' + (Number(saxon.serial) + p.serial - 1)
         : (passengerNumber(loco.model, p.serial) ??
             unionNumber(loco.model, p.serial) ??
             `${loco.short} · ${7100 + p.serial}`),
     );
+  }
   const goods = wagonClasses.find((c) => c.model === p.model);
   if (!goods) throw Error(`Unbekannte Bauart ${p.model}.`);
   return wagon(goods, p);

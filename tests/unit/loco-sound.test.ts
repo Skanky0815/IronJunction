@@ -74,6 +74,7 @@ describe('Klänge der Dampflok', () => {
     const kind = (model: string, length: number) =>
       exhaustKind({ model, length });
     expect(kind('Preußische G 8.1', 18.29)).toBe('goods');
+    expect(kind('Sächsische VIII V1', 16.792)).toBe('express');
     expect(kind('Sächsische XII H2', 18.971)).toBe('express');
     expect(kind('Preußische P 8', 18.59)).toBe('express');
     expect(kind('Preußische T 3', 8.59)).toBe('tank');

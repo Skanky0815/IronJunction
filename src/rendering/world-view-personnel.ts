@@ -73,6 +73,7 @@ const COMPONENT_CREW = [
   'Preußische S 3',
   'Preußische S 4',
   ...Object.values(p42Models),
+  'Sächsische VIII V1',
   'Sächsische XII H2',
   'Preußische P 4.1',
   'Preußische S 5.2',

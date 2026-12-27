@@ -1,3 +1,4 @@
+import { hartmannFirebox, hartmannJoint } from './viiiv1-firebox';
 import { passengerBands, passengerFittings } from './p42-fittings';
 import { compoundLid } from './s101-fittings';
 import { tenCab } from './s10-details';
@@ -150,11 +151,16 @@ function boiler(family: ExpressKey) {
   const seam = hot ? 4.97 : halle ? 5.19 : 5.36,
     front = hot ? 7.0 : 6.5;
   const at = (x: number) => point(x, 0, 2.26);
+  const saxon = family === 'viiiv1';
+  const rings = [1.55, 2.77, 4.05, seam - 0.02, front - 0.03];
+  if (!saxon) rings.unshift(0.57);
   return g3Part('boiler', [
-    tube(at(-0.34), at(seam), radius, c.green),
+    tube(at(saxon ? hartmannJoint : -0.34), at(seam), radius, c.green),
     tube(at(seam), at(front), smoke, c.black),
-    box(-0.32, -0.646, 1.24, 1.82, 1.292, 1.04, c.green),
-    ...[0.57, 1.55, 2.77, 4.05, seam - 0.02, front - 0.03].map((x) =>
+    ...(saxon
+      ? hartmannFirebox(radius)
+      : [box(-0.32, -0.646, 1.24, 1.82, 1.292, 1.04, c.green)]),
+    ...rings.map((x) =>
       boilerRing(x - BOILER_RING_WIDTH / 2, {
         boilerZ: 2.26,
         boilerRadius: x > 4.7 ? smoke : radius,
@@ -165,6 +171,7 @@ function boiler(family: ExpressKey) {
   ]);
 }
 const domeX: Partial<Record<ExpressKey, number>> = {
+  viiiv1: 4.38,
   p41: 3.61,
   p42: 3.78,
   s52: 4.46,
@@ -268,7 +275,7 @@ export function engine(family: ExpressKey) {
     boiler(family),
     ...(halle
       ? halleFittings()
-      : hannover
+      : hannover || family === 'viiiv1'
         ? []
         : sides.map((s) => pipes(s, hot))),
     ...door(hot ? 0.5 : 0),
@@ -343,7 +350,7 @@ function sandBox(family: ExpressKey, hannover: boolean, halle: boolean) {
           2.86,
           0.62,
           0.64,
-          halle ? 0.51 : 0.36,
+          family === 'viiiv1' ? 0.72 : halle ? 0.51 : 0.36,
           c.green,
         ),
       ];
