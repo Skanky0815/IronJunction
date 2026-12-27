@@ -15,6 +15,7 @@ const MAP_LEVELS = [
   'e2e-fahrzeuge-gueterwagen-b',
   'e2e-fahrzeuge-reisezug',
   'e2e-fahrzeuge-loks',
+  'e2e-fahrzeuge-s-und-t13',
 ];
 const LAB_ONLY_KINDS = ['r33', 'dxi', 'local', 'gwl', 'pwpostl'];
 const BODY_LIFT = 1.2;
