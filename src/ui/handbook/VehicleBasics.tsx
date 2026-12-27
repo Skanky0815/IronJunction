@@ -87,13 +87,13 @@ function WhistleHelp() {
       desto lauter und heller klingt sie; weit außerhalb des Bildes ist sie
       still. Im Stand hörst du gelegentlich die Luftpumpe. Beim Anfahren zischt
       die Zylinderentwässerung und die Puffer der Wagen schlagen nacheinander
-      an. Unter Last hörst du die Dampfschläge. Beim Ausrollen bleiben die
-      Schienenstöße hörbar. Beim Bremsen schleifen die Klötze und können kurz
-      vor dem Halt quietschen. Auch auf Weichen und in engen Bögen quietschen
-      die Räder. Pfeift der Schaffner am Bahnsteig, schließen die Türen und der
-      Personenzug fährt gleich ab. An Bahnübergängen läutet eine Glocke, solange
-      sich die Schranke schließt. Die Lautstärke wählst du unter „Optionen →
-      Audio“.
+      an. Unter Last hörst du die Dampfschläge. An Doppelschwellen hörst du jede
+      Achse einzeln klacken, auch beim Ausrollen. Beim Bremsen schleifen die
+      Klötze und können kurz vor dem Halt quietschen. Auch auf Weichen und in
+      engen Bögen quietschen die Räder. Pfeift der Schaffner am Bahnsteig,
+      schließen die Türen und der Personenzug fährt gleich ab. An Bahnübergängen
+      läutet eine Glocke, solange sich die Schranke schließt. Die Lautstärke
+      wählst du unter „Optionen → Audio“.
     </p>
   );
 }

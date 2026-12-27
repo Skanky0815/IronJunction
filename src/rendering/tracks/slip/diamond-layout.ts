@@ -58,7 +58,10 @@ export const diamonds = memoByNetwork((n: Network) => {
   });
 });
 
-export function along({ origin, yaw }: Frame, p: Point) {
+export function along(
+  { origin, yaw }: Pick<Frame, 'origin' | 'yaw'>,
+  p: Point,
+) {
   return (p.x - origin.x) * Math.cos(yaw) + (p.y - origin.y) * Math.sin(yaw);
 }
 

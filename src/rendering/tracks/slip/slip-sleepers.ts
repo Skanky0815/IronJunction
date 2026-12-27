@@ -24,6 +24,10 @@ const pairedIndices = () => {
   ];
 };
 
+export function slipJointGrid() {
+  return { pairs: pairedIndices(), grid: ROD_GAP, yaw: BISECTOR };
+}
+
 export type SlipTimber = {
   id: string;
   origin: { x: number; y: number };

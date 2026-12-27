@@ -44,19 +44,18 @@ it('startet erst mit vollständigen Puffern und beendet alle Schleifen', () => {
     curve: 0,
     length: 1,
     placement: { gain: 1, cutoff: 1000, pan: 0, echo: 1 },
-    vehicles: [],
   };
   const buffer = { duration: 1 } as AudioBuffer;
   vi.mocked(takeBuffer).mockImplementation((_, name) =>
     name === 'curveSqueal' ? null : buffer,
   );
-  soundTrains([train], 1);
+  soundTrains([train]);
   expect(start).not.toHaveBeenCalled();
   vi.mocked(takeBuffer).mockReturnValue(buffer);
-  soundTrains([train], 1);
-  soundTrains([train], 1);
+  soundTrains([train]);
+  soundTrains([train]);
   expect(start).toHaveBeenCalledTimes(4);
-  soundTrains([], 1);
+  soundTrains([]);
   expect(stop).toHaveBeenCalledTimes(4);
 });
 

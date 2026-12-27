@@ -63,46 +63,51 @@ function rails({ id, origin, yaw, half, reach, offset }: Frame): Part {
   };
 }
 
-function timberPositions(reach: number, angle: number) {
-  const count = Math.floor(reach / SLEEPER.spacing),
-    frog = Math.round(HALF_GAUGE / Math.sin(angle) / SLEEPER.spacing),
-    delta = (SLEEPER.width + SLEEPER.pairGap) / 2;
-  return Array.from({ length: 2 * count + 1 }, (_, i) => i - count).flatMap(
-    (index) => {
-      const x = index * SLEEPER.spacing;
-      return index === 0 || Math.abs(index) === frog
-        ? [x - delta, x + delta]
-        : [x];
-    },
+export function diamondStations({ offset, reach, half }: Frame) {
+  const count = Math.floor(
+    (offset ? reach : reach * Math.cos(half)) / SLEEPER.spacing,
+  );
+  const frog = Math.round(HALF_GAUGE / Math.sin(half) / SLEEPER.spacing);
+  return Array.from({ length: 2 * count + 1 }, (_, i) => {
+    const index = i - count;
+    return {
+      x: index * SLEEPER.spacing,
+      paired: index === 0 || Math.abs(index) === frog,
+    };
+  });
+}
+
+function timberPositions(model: Frame) {
+  const delta = (SLEEPER.width + SLEEPER.pairGap) / 2;
+  return diamondStations(model).flatMap(({ x, paired }) =>
+    paired ? [x - delta, x + delta] : [x],
   );
 }
 
 function timbers(model: Frame) {
-  const { id, yaw, half, reach, offset } = model;
+  const { id, yaw, half, offset } = model;
   const h = HALF_GAUGE / Math.cos(half);
-  return timberPositions(offset ? reach : reach * Math.cos(half), half).map(
-    (x, i) => {
-      const y = Math.abs(x * Math.tan(half));
-      const seats = [-y - h, -y + h, y - h, y + h];
-      if (offset) {
-        for (const d of [-offset, offset])
-          seats.push(d - HALF_GAUGE, d + HALF_GAUGE);
-      }
-      seats.sort((a, b) => a - b);
-      const end = offset ? offset + 1.3 : y + SLEEPER.length / 2;
-      return compactSleeper(
-        'diamond-sleeper:' + id + ':' + i,
-        onAxis(model, x),
-        yaw,
-        -end,
-        end,
-        seats.filter((v, j) => !j || v - seats[j - 1] > (offset ? 0 : 0.14)),
-      );
-    },
-  );
+  return timberPositions(model).map((x, i) => {
+    const y = Math.abs(x * Math.tan(half));
+    const seats = [-y - h, -y + h, y - h, y + h];
+    if (offset) {
+      for (const d of [-offset, offset])
+        seats.push(d - HALF_GAUGE, d + HALF_GAUGE);
+    }
+    seats.sort((a, b) => a - b);
+    const end = offset ? offset + 1.3 : y + SLEEPER.length / 2;
+    return compactSleeper(
+      'diamond-sleeper:' + id + ':' + i,
+      onAxis(model, x),
+      yaw,
+      -end,
+      end,
+      seats.filter((v, j) => !j || v - seats[j - 1] > (offset ? 0 : 0.14)),
+    );
+  });
 }
 
-function inside(m: Frame, p: Part['origin']) {
+export function insideScissors(m: Frame, p: Part['origin']) {
   const across =
     (p.y - m.origin.y) * Math.cos(m.yaw) - (p.x - m.origin.x) * Math.sin(m.yaw);
   return (
@@ -117,7 +122,7 @@ export function scissorsSleepers(n: Network, parts: Part[]) {
   if (!models.length) return parts;
   return [
     ...parts.filter(
-      (p) => !models.some(({ model }) => inside(model, p.origin)),
+      (p) => !models.some(({ model }) => insideScissors(model, p.origin)),
     ),
     ...models.flatMap(({ model }) => timbers(model)),
   ];

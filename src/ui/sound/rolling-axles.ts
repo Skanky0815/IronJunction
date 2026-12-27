@@ -1,0 +1,141 @@
+import { S1 } from '../../shared/s1-geometry';
+import { S3, S4, S51, S52, S6, S10, S101 } from '../../shared/s3-geometry';
+import { cityLayouts } from '../../rendering/t11-layout';
+import { G81 } from '../../rendering/g81-spec';
+import { G3 } from '../../rendering/g3-spec';
+import { S9 } from '../../rendering/s9-spec';
+import { P8 } from '../../rendering/p8-spec';
+import { axles as s36Axles } from '../../rendering/s36-gear';
+import { T3_GEOMETRY } from '../../shared/t3-geometry';
+import { T161 } from '../../shared/t161-geometry';
+import { G10L } from '../../shared/g10l-geometry';
+import { ITV } from '../../shared/itv-geometry';
+import { VIC } from '../../shared/vic-geometry';
+import { DXI } from '../../shared/dxi-geometry';
+import { isP8, P8_ART_CENTER, P8_TENDER_GAP } from '../../shared/p8-geometry';
+import { isPtl } from '../../shared/ptl-geometry';
+import { isT18, T18 } from '../../shared/t18-geometry';
+import { earlyKey, isG12 } from '../../shared/g12-family';
+import { cassel, g12 } from '../../shared/g12-geometry';
+import { wagonClass } from '../../simulation/wagon-classes';
+import type { Vehicle } from '../../shared/types';
+
+const BOGIE_LENGTH = 15;
+const BOGIE_INSET = 3.2;
+const BOGIE_HALF_BASE = 1.1;
+const WAGON_BASE = 0.26;
+const DRIVER_SPACING = 2.6;
+
+const express = new Map([
+  ['Preußische S 3', S3],
+  ['Preußische S 4', S4],
+  ['Preußische S 5.1', S51],
+  ['Preußische S 5.2', S52],
+  ['Preußische S 6', S6],
+  ['Preußische S 10', S10],
+  ['Preußische S 10.1', S101],
+]);
+
+const layouts = new Map<string, readonly number[]>([
+  ['Preußische T 3', T3_GEOMETRY.axles],
+  ['Preußische T 16.1', T161.axles],
+  ['Preußische G 3', [...G3.tenderAxles, ...G3.axles]],
+  ['Preußische G 8.1', [...G81.tenderAxles, ...G81.axles]],
+  [
+    'Preußische G 10',
+    [...G81.tenderAxles.map((x) => x - G10L.extension), ...G10L.axles],
+  ],
+  [
+    'Preußische S 9',
+    [...S9.tenderAxles, S9.trailing, ...S9.axles, ...S9.leading],
+  ],
+  ['Bayerische S 3/6', s36Axles],
+  ['Bayerische R 3/3', [-1.87, -0.07, 1.73]],
+  ['Bayerische D XI', [DXI.rear, -0.53, 0.57, 2.32]],
+  [VIC.model, [-4.2, -1.75, 0.1, 2.25, 4.7]],
+  [ITV.model, [-ITV.pivot, ITV.pivot].flatMap((x) => [x - 1, x + 1])],
+]);
+for (const city of Object.values(cityLayouts))
+  layouts.set(
+    city.model,
+    'leadingAxle' in city ? [...city.axles, city.leadingAxle] : city.axles,
+  );
+for (const [model, g] of express)
+  layouts.set(
+    model,
+    [...g.tenderAxles, ...g.drivers, ...g.leading].map((x) => x + g.shift),
+  );
+layouts.set('Preußische S 1', [...S1.tenderAxles, ...S1.drivers, S1.leading]);
+
+function modelAxles(model: string, length: number) {
+  if (isPtl(model)) return [-1.515, 1.685];
+  if (isT18(model))
+    return [
+      ...[-T18.pivot, T18.pivot].flatMap((x) => [
+        x - T18.halfWheelbase,
+        x + T18.halfWheelbase,
+      ]),
+      -2.05,
+      0,
+      2.05,
+    ];
+  if (isP8(model))
+    return [
+      ...P8.tenderAxles.map((x) => x - P8_TENDER_GAP),
+      ...P8.axles,
+      ...P8.leading,
+    ].map((x) => x - P8_ART_CENTER);
+  if (isG12(model) || earlyKey(model))
+    return freightAxles(length, !!earlyKey(model));
+  return layouts.get(model);
+}
+
+function freightAxles(length: number, early: boolean) {
+  const g = early ? cassel : g12;
+  const extra = Math.max(0, length - g12.length);
+  const inset = Math.max(0, g12.length - length) / 2;
+  const extension = early ? cassel.extension : 0;
+  const shift = extra / 2 - extension;
+  const tail = early ? extra - extension : 0;
+  const tender = g.tender.map((x, i) => x + shift + inset - (i < 2 ? tail : 0));
+  return [
+    ...tender,
+    ...g.axles.map((x) => x + g.drive + shift - inset),
+    g.leading + shift - inset,
+  ];
+}
+
+type Stock = Pick<Vehicle, 'kind' | 'length'> &
+  Partial<Pick<Vehicle, 'model' | 'facing' | 'brakeCab'>>;
+export function axlesOf(v: Stock): number[] {
+  if (v.kind === 'locomotive') {
+    const actual = v.model && modelAxles(v.model, v.length);
+    if (actual) return actual.map((x) => x * (v.facing ?? 1));
+    const count = Math.max(3, Math.round(v.length / DRIVER_SPACING) - 1);
+    const middle = (count - 1) / 2;
+    return Array.from({ length: count }, (_, i) =>
+      i === middle ? 0 : (i - middle) * DRIVER_SPACING,
+    );
+  }
+
+  return wagonAxles(v);
+}
+
+function wagonAxles(v: Stock) {
+  const spec = v.model ? wagonClass(v.model) : null;
+  const count = spec?.axles ?? (v.length < BOGIE_LENGTH ? 2 : 4);
+  const base =
+    (v.brakeCab ? spec?.withCab?.axleBase : undefined) ?? spec?.axleBase;
+  if (count === 4) {
+    const bogie = spec?.bogieBase
+      ? spec.bogieBase / 2
+      : v.length / 2 - BOGIE_INSET;
+    const half = base ? base / 2 : BOGIE_HALF_BASE;
+    return [-bogie, bogie].flatMap((x) => [x - half, x + half]);
+  }
+  const span = base ?? v.length * 2 * WAGON_BASE;
+  return Array.from(
+    { length: count },
+    (_, i) => span * (i / (count - 1) - 0.5),
+  );
+}

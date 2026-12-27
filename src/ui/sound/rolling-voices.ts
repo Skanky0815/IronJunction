@@ -4,8 +4,6 @@ import {
   type LocoBus,
   type LocoOutput,
 } from './loco-output';
-import { JOINT_TAKES } from './recorded-running';
-import { railKnocks } from './rolling-joints';
 import type { RollingTrain } from './rolling-hearing';
 import { runningContext } from './sound-context';
 import { soundVolume } from './sound-level';
@@ -19,16 +17,13 @@ type Voice = {
   squeal: Loop;
   curve: Loop;
   temper: number;
-  heard: Map<string, number>;
 };
 
 const MAX_TRAINS = 4;
 const SMOOTH = 0.15;
-const LEAD = 0.02;
 const FULL_SPEED = 14;
 const LONG_TRAIN = 12;
 const RUMBLE_LEVEL = 0.16;
-const JOINT_LEVEL = 0.8;
 const GRIND_LEVEL = 0.12;
 const SQUEAL_LEVEL = 0.18;
 const CURVE_LEVEL = 0.22;
@@ -62,14 +57,13 @@ function startVoice(bus: LocoBus, id: string): Voice | null {
   const curve = takeBuffer(bus.ctx, 'curveSqueal');
   if (!rumble || !grind || !squeal || !curve) return null;
   const output = locoOutput(bus);
-  const heard = new Map<string, number>();
   const loops = {
     rumble: loop(bus.ctx, rumble, output.steam),
     grind: loop(bus.ctx, grind, output.steam),
     squeal: loop(bus.ctx, squeal, output.steam),
     curve: loop(bus.ctx, curve, output.steam),
   };
-  const voice = { output, ...loops, temper: temperOf(id), heard };
+  const voice = { output, ...loops, temper: temperOf(id) };
   voices.set(id, voice);
   return voice;
 }
@@ -110,31 +104,7 @@ function shapeLoops(ctx: AudioContext, v: Voice, train: RollingTrain) {
   set(v.curve, CURVE_LEVEL * train.curve, 0.9 + 0.2 * v.temper);
 }
 
-function knockJoints(
-  ctx: AudioContext,
-  v: Voice,
-  train: RollingTrain,
-  pace: number,
-) {
-  const force = Math.min(1, 0.25 + train.speed / FULL_SPEED);
-  for (const vehicle of train.vehicles) {
-    const last = v.heard.get(vehicle.id);
-    const { knocks, until } = railKnocks(vehicle, train.speed * pace, last);
-    v.heard.set(vehicle.id, until);
-    for (const { delay, index } of knocks) {
-      const buffer = takeBuffer(ctx, 'railJoint', index % JOINT_TAKES);
-      if (!buffer) continue;
-      const source = ctx.createBufferSource();
-      const gain = ctx.createGain();
-      gain.gain.value = JOINT_LEVEL * force * vehicle.share;
-      source.buffer = buffer;
-      source.connect(gain).connect(v.output.steam);
-      source.start(ctx.currentTime + LEAD + delay);
-    }
-  }
-}
-
-export function soundTrains(trains: RollingTrain[], pace: number) {
+export function soundTrains(trains: RollingTrain[]) {
   const ctx = runningContext();
   const bus = ctx && locoBus(ctx);
   if (!bus) return;
@@ -150,6 +120,5 @@ export function soundTrains(trains: RollingTrain[], pace: number) {
     if (!voice) continue;
     voice.output.place(train.placement);
     shapeLoops(ctx, voice, train);
-    knockJoints(ctx, voice, train, pace);
   }
 }

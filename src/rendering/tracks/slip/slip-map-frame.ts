@@ -175,7 +175,7 @@ function edgeFootprint(e: Network['edges'][string], m: MapSlip) {
   return ranges;
 }
 
-function slipEdges(n: Network, m: MapSlip) {
+export function slipEdges(n: Network, m: MapSlip) {
   const nodes = [m.s1.nodeId, m.s2.nodeId];
   return new Set([
     ...(m.crossing?.members.map((x) => x.edgeId) ?? []),

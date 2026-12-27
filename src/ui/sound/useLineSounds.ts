@@ -6,6 +6,7 @@ import {
   type Closing,
 } from './crossing-closing';
 import { ringCrossings } from './crossing-voices';
+import { soundJoints } from './joint-voice';
 import { soundDepot, stopDepot } from './depot-voices';
 import { guardCalls, type Boarded } from './guard-calls';
 import { bufferSounds, couplingSounds } from './coupling-sounds';
@@ -49,6 +50,7 @@ export function useLineSounds() {
     previous.current = ears ? state : null;
     if (!ears) return ringCrossings([], null);
     if (prev) {
+      soundJoints(prev, state, ears);
       playBuffers(prev, state, ears);
       for (const { name, at } of couplingSounds(prev, state))
         playLineSound(name, placeSound(ears, at));

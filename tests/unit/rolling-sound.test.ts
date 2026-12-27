@@ -3,8 +3,11 @@ import {
   audibleTrains,
   axlesOf,
   brakeForce,
-  type RollingVehicle,
 } from '../../src/ui/sound/rolling-hearing';
+import { railJoints } from '../../src/rendering/tracks/map-rail-joints';
+import { sleeperLayout } from '../../src/rendering/tracks/map-sleeper-parts';
+import { jointTone } from '../../src/ui/sound/joint-tone';
+import { wagonClasses } from '../../src/simulation/wagon-classes';
 import { railKnocks } from '../../src/ui/sound/rolling-joints';
 import { curveSqueal, radiusAt } from '../../src/ui/sound/curve-squeal';
 import { squealAt } from '../../src/ui/sound/rolling-voices';
@@ -20,70 +23,123 @@ const everywhere = {
   fadeMeters: 100,
 };
 
-function ride(speed: number, seconds: number, axles: number[]) {
-  const step = 0.05;
-  const times: number[] = [];
-  let until: number | undefined;
-  for (let i = 0; i * step < seconds; i++) {
-    const vehicle: RollingVehicle = {
-      id: 'w',
-      meters: 1000 + i * step * speed,
-      axles,
-      share: 1,
+function passage(direction: 1 | -1) {
+  const state = startStation('falkenried');
+  const { edge, joints } = sleeperLayout(state.network).bands.find(
+    (b) => b.joints.length >= 4,
+  )!;
+  const distance = joints[1];
+  const at = direction === 1 ? distance : edge.geometry.length - distance;
+  const train = state.consists.find((c) => !c.offstage)!;
+  const id = train.vehicleIds[0];
+  const v = state.vehicles[id];
+  Object.assign(v, {
+    kind: 'wagon',
+    model: 'test',
+    length: 10,
+    mileage: 123.456,
+  });
+  state.consists = [train];
+  train.vehicleIds = [id];
+  train.path = [{ edgeId: edge.id, direction }];
+  train.head = at + 2;
+  train.speed = 10;
+  state.speed = 1;
+  const advance = (meters: number) => {
+    const prev = {
+      ...state,
+      vehicles: Object.fromEntries(
+        train.vehicleIds.map((key) => [key, { ...state.vehicles[key] }]),
+      ),
     };
-    const now = railKnocks(vehicle, speed, until);
-    until = now.until;
-    for (const { delay } of now.knocks) times.push(i * step + delay);
-  }
-  return times.sort((a, b) => a - b);
+    train.head += meters;
+    for (const key of train.vehicleIds)
+      state.vehicles[key].mileage += meters / 1000;
+    state.time += meters / 10;
+    return railKnocks(prev, state);
+  };
+  return { advance, distance, v, state, train };
 }
 
 describe('Rollen und Bremsen', () => {
-  it('schlägt je Achse an jedem Schienenstoß genau einmal', () => {
-    const times = ride(10, 30, [-2.5, 2.5]);
-    expect(times.length).toBeGreaterThanOrEqual(40);
-    expect(times.length).toBeLessThanOrEqual(41);
-    for (const [i, t] of times.entries())
-      if (i > 1) expect(t - times[i - 2]).toBeCloseTo(1.5);
+  it.each([1, -1] as const)(
+    'schlägt in Richtung %i pro Achse genau einmal am selben Gleispunkt',
+    (direction) => {
+      const { advance, distance } = passage(direction);
+      const first = advance(0.4);
+      expect(first).toHaveLength(1);
+      expect(first[0].joint.distance).toBe(distance);
+      expect(first[0].delay).toBeCloseTo(0.04);
+      expect(advance(0)).toEqual([]);
+      expect(advance(4)).toEqual([]);
+      const second = advance(2);
+      expect(second).toHaveLength(1);
+      expect(second[0].joint).toBe(first[0].joint);
+      expect(second[0].delay).toBeCloseTo(0.12);
+    },
+  );
+  it('lässt auch den dritten Wagen am festen Stoß klacken', () => {
+    const { train, v, state, advance, distance } = passage(1);
+    for (const id of ['a', 'b']) {
+      state.vehicles[id] = { ...v, id, mileage: 17 };
+      train.vehicleIds.unshift(id);
+      train.head += v.length + COUPLER_GAP;
+    }
+    const hits = advance(0.5).filter((hit) => hit.joint.distance === distance);
+    expect(hits.map((hit) => hit.vehicle.id)).toEqual([v.id]);
   });
-
-  it('versetzt die Schläge um den Abstand der Wagenmitten', () => {
-    const state = startStation('falkenried');
-    const train = state.consists.find(
-      (c) => !c.offstage && c.vehicleIds.length >= 2,
-    )!;
-    const [a, b] = train.vehicleIds.map((id) => state.vehicles[id]);
-    train.speed = 10;
-    a.mileage = 0;
-    b.mileage = 12;
-    const poses = vehiclePoses(state).filter(
-      (p) => p.id === a.id || p.id === b.id,
+  it('überspringt im Zeitraffer keine Achse und holt nach Zeitsprüngen nichts nach', () => {
+    const { state, advance } = passage(1);
+    state.speed = 4;
+    const hits = advance(6);
+    expect(hits).toHaveLength(2);
+    expect(hits[1].delay - hits[0].delay).toBeCloseTo(0.13);
+    expect(advance(100)).toEqual([]);
+  });
+  it('nutzt die Mitte der gemeinsamen Doppelschwelle auf beiden Weichenästen', () => {
+    const { network } = startStation('falkenried');
+    const plans = sleeperLayout(network).plans;
+    const pair = [...plans.values()]
+      .map((plan) =>
+        plan.filter((s) => s.paired && Object.keys(s.contacts).length === 2),
+      )
+      .find((p) => p.length >= 2)!;
+    for (const [id, d] of Object.entries(pair[0].contacts)) {
+      const center = (d + pair[1].contacts[id]) / 2;
+      expect(
+        railJoints(network)[id].filter(
+          (j) => Math.abs(j.distance - center) < 0.2,
+        ),
+      ).toHaveLength(1);
+      expect(railJoints(network)[id].some((j) => j.distance === center)).toBe(
+        true,
+      );
+    }
+  });
+  it('nutzt die Achszahl der Wagenbauart', () => {
+    for (const c of wagonClasses)
+      expect(
+        axlesOf({ kind: 'wagon', model: c.model, length: c.length }),
+        c.model,
+      ).toHaveLength(c.axles);
+  });
+  it('färbt beladene Wagen dunkler und die Lok tiefer als ihren Tender', () => {
+    const { v } = passage(1);
+    const empty = jointTone({ ...v, load: 0, capacity: 10 }, 2, 17, 8);
+    const full = jointTone({ ...v, load: 10, capacity: 10 }, 2, 17, 8);
+    expect(full.rate).toBeLessThan(empty.rate);
+    expect(full.treble).toBeLessThan(empty.treble);
+    const loco = {
+      ...v,
+      kind: 'locomotive' as const,
+      model: 'Preußische G 8.1',
+      length: 18.29,
+      facing: 1 as const,
+    };
+    expect(jointTone(loco, 1, 17, 8).rate).toBeLessThan(
+      jointTone(loco, -6, 17, 8).rate,
     );
-    const ears = { ...everywhere, at: poses[1] };
-    const [front, back] = audibleTrains(state, ears, poses)[0].vehicles;
-    expect(front.meters).toBeCloseTo(0);
-    expect(back.meters).toBeCloseTo(-((a.length + b.length) / 2 + COUPLER_GAP));
-    expect(back.share).toBe(1);
   });
-
-  it('spielt auch hinter dem ersten Schienenstoß gültige Klangvarianten', () => {
-    const vehicle = { id: 'w', meters: -16, axles: [0], share: 1 };
-    const { knocks } = railKnocks(vehicle, 10, undefined);
-    expect(knocks).toHaveLength(1);
-    expect(knocks[0].delay).toBeCloseTo(0.1);
-    expect(knocks[0].index).toBeGreaterThanOrEqual(0);
-  });
-
-  it('begrenzt die Schläge im Zeitraffer', () => {
-    expect(ride(110, 10, [0]).length).toBeLessThanOrEqual(52);
-  });
-
-  it('holt nach einem Sprung keine Schläge nach', () => {
-    const vehicle = { id: 'w', meters: 90000, axles: [0], share: 1 };
-    expect(railKnocks(vehicle, 10, 100).knocks.length).toBeLessThan(2);
-    expect(railKnocks(vehicle, 10, 200000).until).toBeCloseTo(90003);
-  });
-
   it('kennt Achsen von Wagen, Drehgestellwagen und Loks', () => {
     expect(axlesOf({ kind: 'wagon', length: 9 })).toHaveLength(2);
     expect(axlesOf({ kind: 'coach', length: 19 })).toHaveLength(4);

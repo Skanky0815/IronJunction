@@ -13,18 +13,24 @@ function slideRange(model: JunctionModel) {
   ];
 }
 
-export function dwwTimbers(model: JunctionModel): SlipTimber[] {
+export function dwwGrid(model: JunctionModel) {
   const { grid, routes } = model,
     main = routes[0],
     count = Math.floor((main.start + main.length - grid.start) / grid.spacing),
-    slide = slideRange(model),
     index = (t: number) => Math.round((t - grid.start) / grid.spacing),
     pairs = [
       0,
       count,
       ...dwwFrogs(routes).map((f) => index(f.a.route.point(f.sa).x)),
-    ],
-    delta = (SLEEPER.width + SLEEPER.pairGap) / 2;
+    ];
+  return { pairs, count, grid };
+}
+
+export function dwwTimbers(model: JunctionModel): SlipTimber[] {
+  const { pairs, count, grid } = dwwGrid(model);
+  const { routes } = model;
+  const slide = slideRange(model);
+  const delta = (SLEEPER.width + SLEEPER.pairGap) / 2;
   return Array.from(
     { length: count + 1 },
     (_, i) => grid.start + i * grid.spacing,

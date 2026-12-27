@@ -35,7 +35,7 @@ function whistle(starts: Start[], last: Map<string, number>) {
 
 function silence() {
   soundLocos([], 1);
-  soundTrains([], 1);
+  soundTrains([]);
 }
 
 export function useLocoSounds(ctx: AppCtx, look: CabLook | null) {
@@ -50,7 +50,7 @@ export function useLocoSounds(ctx: AppCtx, look: CabLook | null) {
     const ears = ready ? earsOf(ctx, look) : null;
     lineSounds(state, ears);
     const poses = ears ? vehiclePoses(state) : [];
-    soundTrains(ears ? audibleTrains(state, ears, poses) : [], state.speed);
+    soundTrains(ears ? audibleTrains(state, ears, poses) : []);
     soundLocos(
       ears ? audibleLocos(state, ears, poses) : [],
       state.speed,
