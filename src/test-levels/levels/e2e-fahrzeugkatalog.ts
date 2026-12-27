@@ -82,13 +82,19 @@ const locomotives = (): LevelSection[] => [
     'g10l-kurve',
     'g10l-kurve-rueckwaerts',
   ]),
+  { key: 'g81', build: g81Curve.build },
+];
+
+const tankLocos = (): LevelSection[] => [
   { key: 'itv', build: () => parkedItv(1) },
   { key: 'itv-rueckwaerts', build: () => parkedItv(-1) },
-  ...listed(s1Levels(), ['s1-kurve', 's1-kurve-rueckwaerts']),
-  { key: 'g81', build: g81Curve.build },
   { key: 't161', build: t161.build },
   { key: 't18', build: t18.build },
   { key: 'vic', build: vic.build },
+];
+
+const expressLocos = (): LevelSection[] => [
+  ...listed(s1Levels(), ['s1-kurve', 's1-kurve-rueckwaerts']),
   { key: 's36', build: s36.build },
   { key: 'schlepptender', build: tenderShunter.build },
 ];
@@ -110,5 +116,11 @@ export const levels = (): TestLevel[] => [
   catalogLevel('s-und-t13', 'S 3 bis S 5.2 und T 13', () =>
     [s3, s4, s51, s52, t13, t131].map(({ id, build }) => ({ key: id, build })),
   ),
-  catalogLevel('loks', 'Lokomotiven im Bogen', locomotives),
+  catalogLevel('loks', 'Güterzugloks im Bogen', locomotives),
+  catalogLevel('loks-tender', 'Tenderloks im Bogen', tankLocos),
+  catalogLevel(
+    'loks-schnellzug',
+    'Schnellzugloks und Schlepptender',
+    expressLocos,
+  ),
 ];
