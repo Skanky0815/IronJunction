@@ -107,10 +107,10 @@ export function RadioSection() {
       <RadioSenders />
       <ul>
         <li>
-          Meldungen erscheinen oben links auf der Karte und verschwinden nach
-          einigen Sekunden; mit der Maus darauf bleiben sie stehen. „Zum Zug“,
-          „Zur Lok“ oder „Zum Wagen“ springt zum Fahrzeug, „Stellwerk …“ öffnet
-          das Stellwerk des genannten Signals.
+          Meldungen verschwinden nach neun Sekunden. Solange der Mauszeiger über
+          einer Meldung steht, bleiben alle sichtbar. „Zum Zug“, „Zur Lok“ oder
+          „Zum Wagen“ springt zum Fahrzeug, „Stellwerk …“ öffnet das Stellwerk
+          des genannten Signals.
         </li>
         <li>
           Im Zeitraffer fasst eine Karte die Meldungen desselben Absenders

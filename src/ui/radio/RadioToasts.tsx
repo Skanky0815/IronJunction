@@ -74,8 +74,8 @@ export function RadioToasts({ ctx }: { ctx: AppCtx }) {
       className="radio-toasts"
       aria-label="Funkmeldungen"
       aria-live="polite"
-      onMouseEnter={() => feed.hold(true)}
-      onMouseLeave={() => feed.hold(false)}
+      ref={feed.region}
+      onMouseLeave={feed.resume}
     >
       {visible.map((t) => (
         <ToastCard

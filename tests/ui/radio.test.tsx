@@ -1,9 +1,10 @@
 import { testgleisState } from '../../src/test-levels/levels/e2e-testgleis';
 import type { CabAction } from '../../src/shared/protocol';
 import { atOutdoorStand } from '../../src/test-levels/levels/e2e-bw-wartung';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { renderWithGame, Shell, openOptions } from './harness';
+import { TOAST_MS } from '../../src/ui/radio/radio-feed';
 import { RadioToasts } from '../../src/ui/radio/RadioToasts';
 import { validateSave } from '../../src/persistence/save';
 import { storeState } from '../../src/simulation/economy-state';
@@ -33,7 +34,42 @@ function haltAtSpW(game: ReturnType<typeof renderRadio>) {
   game.run(240);
 }
 
+function setStock(game: ReturnType<typeof renderRadio>, amount: number) {
+  act(() =>
+    game.latest.set((prev) => {
+      const next = structuredClone(prev);
+      storeState(next, 'mine', 'Schotter')!.amount = amount;
+      return next;
+    }),
+  );
+}
+
 describe('Funk', () => {
+  it('blendet neue Meldungen nach dem Schließen unter der Maus wieder aus', () => {
+    vi.useFakeTimers();
+    try {
+      const game = renderRadio(quarryGameSetup());
+      game.send({ type: 'loadQuarry', consistId: 'c1' });
+      game.send({ type: 'pause' });
+      game.run(3);
+      const calls = () =>
+        screen.queryByRole('region', { name: 'Funkmeldungen' });
+      const close = screen.getByRole('button', { name: 'Meldung schließen' });
+      fireEvent.mouseOver(close);
+      fireEvent.click(close);
+      expect(calls()).toBeNull();
+      setStock(game, 0);
+      game.run(3);
+      expect(calls()?.textContent).toContain('Bunker is leer');
+      act(() => {
+        vi.advanceTimersByTime(TOAST_MS + 250);
+      });
+      expect(calls()).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('zeigt den letzten Rangiererruf als Funkkarte und alle Abstände im Funkprotokoll', () => {
     const s = testgleisState();
     s.paused = false;
@@ -88,18 +124,10 @@ describe('Funk', () => {
     game.send({ type: 'loadQuarry', consistId: 'c1' });
     game.send({ type: 'pause' });
     game.run(3);
-    const setStock = (amount: number) =>
-      act(() =>
-        game.latest.set((prev) => {
-          const next = structuredClone(prev);
-          storeState(next, 'mine', 'Schotter')!.amount = amount;
-          return next;
-        }),
-      );
-    setStock(0);
+    setStock(game, 0);
     game.run(3);
     expect(screen.getAllByText(/Bunker is leer/)).toHaveLength(1);
-    setStock(10);
+    setStock(game, 10);
     game.run(1);
     expect(screen.getAllByText(/Schotter läuft wieder/)).toHaveLength(1);
   });

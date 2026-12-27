@@ -55,10 +55,11 @@ export function mergeToast(
   return [toast, ...list.filter((t) => t !== same)].slice(0, KEEP);
 }
 
-function useExpiry(setToasts: SetToasts, held: boolean) {
+function useExpiry(setToasts: SetToasts) {
+  const region = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (held) return;
     const timer = window.setInterval(() => {
+      if (region.current?.matches(':hover')) return;
       const now = Date.now();
       setToasts((list) =>
         list.some((t) => t.until <= now)
@@ -67,7 +68,8 @@ function useExpiry(setToasts: SetToasts, held: boolean) {
       );
     }, 250);
     return () => window.clearInterval(timer);
-  }, [held, setToasts]);
+  }, [setToasts]);
+  return region;
 }
 
 export function cabCall(c: Consist, event: DomainEvent) {
@@ -122,20 +124,15 @@ function useFreshRadio(
 
 export function useRadioFeed(state: GameState, onReset: (id: number) => void) {
   const [toasts, setToasts] = useState<RadioToast[]>([]);
-  const [held, setHeld] = useState(false);
   useFreshRadio(state, onReset, setToasts);
-  useExpiry(setToasts, held);
-  const hold = (on: boolean) => {
-    setHeld(on);
-    if (!on)
-      setToasts((list) =>
-        list.map((t) => ({
-          ...t,
-          until: Math.max(t.until, Date.now() + 3000),
-        })),
-      );
+  const region = useExpiry(setToasts);
+  const resume = () => {
+    const until = Date.now() + 3000;
+    setToasts((list) =>
+      list.map((t) => ({ ...t, until: Math.max(t.until, until) })),
+    );
   };
   const dismiss = (t: RadioToast) =>
     setToasts((list) => list.filter((x) => x !== t));
-  return { toasts, hold, dismiss, clear: () => setToasts([]) };
+  return { toasts, region, resume, dismiss, clear: () => setToasts([]) };
 }
