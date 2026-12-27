@@ -13,7 +13,8 @@ function OrderItem() {
       <b>Vorlassen</b> ziehst du einen wartenden Zug beim Nachbarn vor. In der
       Automatik wartet ein Zug beim Nachbarn, wenn abgestellte Wagen die
       Einfahrt versperren und kein passendes Ausweichgleis frei ist. Räume das
-      gemeldete Gleis. Für eine fällige Rückfahrt vom Wendebahnhof kann die
+      gemeldete Gleis. Die Automatik hält die Strecke für die Rückfahrt der
+      Übergabelok frei. Für eine fällige Rückfahrt vom Wendebahnhof kann die
       Automatik einen Durchgangszug ins Ausweichgleis leiten. Bei der letzten
       Fahrt eines Takts kann der Personenzug schon am Bahnsteig warten, während
       der Gegenzug durchfährt. Halte dafür ein separates Bahnsteiggleis frei.

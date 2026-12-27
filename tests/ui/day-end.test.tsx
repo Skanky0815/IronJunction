@@ -131,6 +131,10 @@ it('zeigt den späteren Fahrtbeginn ohne eine Noträumung vorzuschlagen', () => 
   const train = s.scheduledRuns!.find((r) => r.service === 'goods')!;
   s.scheduledRuns = [train];
   train.number = 6712;
+  s.consists.find((c) => c.id === train.consistId)!.train = {
+    category: 'Dg',
+    number: train.number,
+  };
   train.due = s.time + 17 * 60;
   train.slot = s.time - 60;
   renderShell(s, null);

@@ -1,7 +1,8 @@
 import { it, expect } from 'vitest';
 import { freshWesthafen } from '../helpers/stations';
 import { tick } from '../../src/simulation/engine';
-import { occupancy } from '../../src/simulation/track';
+import { loadingZone } from '../../src/simulation/loading-zones';
+import { locate, occupancy } from '../../src/simulation/track';
 
 function check(parallel: boolean) {
   const s = freshWesthafen();
@@ -14,8 +15,12 @@ function check(parallel: boolean) {
     express.arrival -= shift;
     express.departure -= shift;
   }
-  s.time = p.due - 1;
+  if (parallel) s.time = p.due - 1;
   s.paused = false;
+  const goods = runs.find((r) => r.service === 'goods')!;
+  const wagons = s.consists
+    .find((c) => c.id === goods.consistId)!
+    .vehicleIds.slice(-2);
   const seen = new Set<string>(),
     completed = new Set<string>(),
     released = new Set<string>();
@@ -27,6 +32,20 @@ function check(parallel: boolean) {
   for (let i = 0; i < steps; i++) {
     tick(s);
     if (i % 10) continue;
+    if (!parallel && goods.visit === 2 && !goods.coachId) {
+      const group = s.consists.find((c) => c.vehicleIds.includes(wagons[0]))!;
+      if (locate(s.network, group.path, group.head).edgeId === 'g5') {
+        group.path = [{ edgeId: 'k3', direction: 1 }];
+        group.head = loadingZone(s.network, 'k3').high - 2;
+      }
+      if (
+        group.path[0]?.edgeId === 'k3' &&
+        wagons.every((id) => s.vehicles[id].load === 15)
+      ) {
+        group.path = [{ edgeId: 'g6', direction: 1 }];
+        group.head = s.network.edges.g6.geometry.length / 2;
+      }
+    }
     const parts = occupancy(s).filter((q) => edges.includes(q.edgeId));
     if (
       parts.some((q) => q.edgeId === 'p5e') &&

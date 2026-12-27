@@ -657,7 +657,7 @@ Die Einfahrt der Übergabelok verwendet wie die übrigen Streckendienste `admitR
 
 ### Bedarfsverkehr und Wagenwechsel
 
-Die Linie definiert in `demand` den Vorlauf, den Abstand zum Regelverkehr und die Mindestzahl der Wagen. Der erste Termin begrenzt die früheste Anforderung. Die Disposition prüft den Verband, aktive Gegenfahrten und zeitlich benachbarte Regelzüge auf den betroffenen Strecken. Erst die Buchung vergibt eine Zugnummer und macht die Fahrt für Fahrplan, Disposition und Dienstende verbindlich. Die normalen Regeln für Fahrstraßen und Blockbelegung gelten weiterhin.
+Die Linie definiert in `demand` den Vorlauf, den Abstand zum Regelverkehr und die Mindestzahl der Wagen. Der erste Termin begrenzt die früheste Anforderung. Die Disposition prüft den Verband, aktive Gegenfahrten und zeitlich benachbarte Regelzüge einschließlich der Abfahrten bereitgestellter Gegenzüge. Die Automatik hält bei einer laufenden Übergabe den Rückweg auf derselben Strecke schon vor der Abfahrt des nächsten Zuges beim Nachbarn frei. Erst die Buchung vergibt eine Zugnummer und macht die Fahrt für Fahrplan, Disposition und Dienstende verbindlich. Die normalen Regeln für Fahrstraßen und Blockbelegung gelten weiterhin.
 
 Bei durchfahrenden Zügen mit virtuellem Ursprung dient der beladene Bestand als Tagesladung. In gemeinsamen Partien übernimmt der Empfänger die tatsächliche Zugmeldung mit Zugnummer, Fahrzeugen und Ladung. Die Zuordnung verwendet Linie, Laufweg, Besuch und Zugnummer. Abweichende Übergabezeiten erzeugen keine zweite Fahrt.
 

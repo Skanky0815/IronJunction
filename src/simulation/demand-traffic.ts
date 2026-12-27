@@ -93,7 +93,15 @@ function pathAvailable(s: GameState, c: Consist, due: number, rule: Rule) {
     if (other.consistId === c.id) return false;
     const ends = runEnds(s, other);
     if (other.phase !== 'scheduled') return ends.exit.lineId === entry.lineId;
+    if (idleDemand(s, other.consistId)) return false;
     if (other.kind === 'dispatch' && !other.run.enabled) return false;
+    if (
+      other.kind === 'slot' &&
+      ends.exit.lineId === entry.lineId &&
+      other.run.departure >= s.time &&
+      other.run.departure <= due + rule.separation
+    )
+      return true;
     if (Math.abs(other.due - due) >= rule.separation) return false;
     const route = serviceRoute(stateLevel(s), other.service, other.consistId);
     if (route?.demand || route?.variable) return false;

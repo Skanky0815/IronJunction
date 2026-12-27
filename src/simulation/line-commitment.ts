@@ -69,8 +69,21 @@ export function opposingCommitment(s: GameState, c: Consist) {
   return `Gegenzug ${names} kommt aus ${neighbourOf(s.network, exit).name}.`;
 }
 
+function returningTransfer(s: GameState, c: Consist, line: string) {
+  const f = s.freight;
+  if (!f || f.consistId === c.id || ['waiting', 'complete'].includes(f.phase))
+    return false;
+  const train = s.consists.find((t) => t.id === f.consistId);
+  if (!train || (train.offstage && !committed(s, train.id))) return false;
+  return transferExit(s).lineId === line;
+}
+
 export function throughCommitment(s: GameState, c: Consist, portalId: string) {
   const line = portalById(s.network, portalId).lineId;
+  if (returningTransfer(s, c, line))
+    return (
+      'Rückfahrt von ' + trainName(s, s.freight!.consistId) + ' hat Vorrang.'
+    );
   const other = s.consists.find((train) => {
     if (train.id === c.id || train.offstage) return false;
     const trip = regularRun(s, train.id);

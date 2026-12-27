@@ -11,7 +11,7 @@ import { locate, occupancy, vehiclePoses } from '../../src/simulation/track';
 import { validateSave } from '../../src/persistence/save';
 import { signalAspect } from '../../src/simulation/signalling-aspects';
 import { runUntil } from '../helpers/scenario';
-import { grantOffers } from '../helpers/line-arrival';
+import { dueNow, grantOffers } from '../helpers/line-arrival';
 import { LINE_LAYOUT, eastLine } from '../../src/simulation/world-line-layout';
 
 const VN = eastLine(LINE_LAYOUT.entryDistant, true);
@@ -102,6 +102,12 @@ describe('Durchfahrende Züge', () => {
     configureThrough(s, 'goods', true, 1800);
     const directions = new Set<string>();
     for (let visit = 1; visit <= 3; visit++) {
+      runUntil(
+        s,
+        (s) => s.goods!.phase === 'scheduled' && !consist(s, 'goods').train,
+        40000,
+      );
+      dueNow(s, 'goods');
       runUntil(s, (s) => s.goods!.phase === 'passing', 40000);
       directions.add(s.goods!.direction);
       expect(s.goods!.siding).toBeNull();
@@ -122,6 +128,7 @@ describe('Durchfahrende Züge', () => {
     const s = clearWest();
     configureThrough(s, 'goods', true, 1800);
     configureThrough(s, 'express', true, 1800);
+    dueNow(s, 'goods');
     runUntil(s, (s) => s.goods!.phase === 'overtaking', 40000);
     const siding = s.goods!.siding!;
     expect(s.network.stations![0].freightTrackIds).toContain(siding);
@@ -166,10 +173,9 @@ describe('Durchfahrende Züge', () => {
     expect(c.status).toContain('Signal N');
   });
 
-  it(
-    'verklemmt im Mischbetrieb aller Streckendienste nicht',
-    { timeout: 150000 },
-    () => {
+  it.each([false, true])(
+    'hält den Mischbetrieb mit weiteren Dg-Anforderungen (%s) frei',
+    (repeat) => {
       const s = clearWest();
       configurePassenger(s, true, 900);
       requestFreight(s);
@@ -180,6 +186,13 @@ describe('Durchfahrende Züge', () => {
       const fleet = Object.keys(s.vehicles).length;
       for (let i = 0; i < 3 * 3600 * 20; i++) {
         tick(s);
+        if (
+          repeat &&
+          i % 36000 === 0 &&
+          s.goods!.phase === 'scheduled' &&
+          !consist(s, 'goods').train
+        )
+          dueNow(s, 'goods');
         if (i % 200 === 0) expect(noOverlaps(s)).toBe(true);
       }
       expect(Object.keys(s.vehicles)).toHaveLength(fleet);
@@ -189,10 +202,12 @@ describe('Durchfahrende Züge', () => {
       );
       expect(s.passenger!.completedVisits).toBeGreaterThanOrEqual(3);
       expect(s.express!.completedVisits).toBeGreaterThanOrEqual(3);
-      expect(s.goods!.completedVisits).toBeGreaterThanOrEqual(3);
+      if (repeat) expect(s.goods!.completedVisits).toBeGreaterThanOrEqual(3);
+      else expect(s.goods!.completedVisits).toBe(1);
       expect(s.freight!.phase).toBe('waiting');
       expect(validateSave(structuredClone(s))).toEqual(s);
     },
+    150000,
   );
 
   it('weist ungültige Durchgangsfahrpläne im Spielstand ab', () => {

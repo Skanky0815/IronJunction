@@ -11,7 +11,8 @@ it('fährt Eichenfeld über einen vollständigen Dienst', () => {
   const plan = scheduledDay(s)
     .map((t) => departureNumber(s, t))
     .sort();
-  expect(plan).toHaveLength(46);
+  expect(plan).toHaveLength(39);
+  expect(scheduledDay(s).some((t) => t.service === 'goods')).toBe(false);
   expect(plan).toContain(1003);
   expect(plan).toContain(1027);
   expect(
@@ -24,7 +25,9 @@ it('fährt Eichenfeld über einen vollständigen Dienst', () => {
   for (let i = 0; i < 14 * 3600 * 20 && s.time < 22 * 3600; i++) tick(s);
 
   expect(s.scheduledRuns!.map((t) => t.waitReason).filter(Boolean)).toEqual([]);
-  expect(s.timetable.entries.map((t) => t.number).sort()).toEqual(plan);
+  expect(s.timetable.entries.map((t) => t.number).sort()).toEqual(
+    [...plan, 6802].sort(),
+  );
   expect(s.reservations).toHaveLength(0);
   expect(s.lineBlocks.flatMap((l) => l.trains)).toHaveLength(0);
   validateSave(JSON.parse(JSON.stringify(s)));

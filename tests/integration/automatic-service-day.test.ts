@@ -1,3 +1,4 @@
+import { idleDemand } from '../../src/simulation/demand-traffic';
 import { loadingZone } from '../../src/simulation/loading-zones';
 import { dayEndBlockers } from '../../src/simulation/day-end';
 import { runUntil } from '../helpers/scenario';
@@ -45,7 +46,10 @@ it('wickelt den regulären Betriebstag ohne manuelle Eingriffe ab', () => {
     expect(service.phase, key).toBe('scheduled');
     expect(service.completedVisits, key).toBeGreaterThan(0);
     expect(service.completedVisits, key).toBe(service.visit);
-    expect(service.nextDue, key).toBeGreaterThanOrEqual(SERVICE_END);
+    if (key === 'goods') {
+      expect(service.completedVisits).toBe(1);
+      expect(idleDemand(s, service.consistId)).toBe(true);
+    } else expect(service.nextDue, key).toBeGreaterThanOrEqual(SERVICE_END);
   }
   expect(s.passenger!.completedVisits).toBeGreaterThanOrEqual(18);
   expect(s.counterPassenger!.completedVisits).toBe(2);
@@ -77,7 +81,10 @@ it('löst den Rückstau nach später Räumung der Durchfahrt ohne Noträumung au
     const train = s[key]!;
     expect(train.phase, key).toBe('scheduled');
     expect(train.completedVisits, key).toBeGreaterThan(0);
-    expect(train.nextDue, key).toBeGreaterThanOrEqual(SERVICE_END);
+    if (key === 'goods') {
+      expect(train.completedVisits).toBe(1);
+      expect(idleDemand(s, train.consistId)).toBe(true);
+    } else expect(train.nextDue, key).toBeGreaterThanOrEqual(SERVICE_END);
   }
   expect(dayEndBlockers(s)).toEqual([]);
   expect(s.reservations).toHaveLength(0);

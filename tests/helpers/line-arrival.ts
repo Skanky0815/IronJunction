@@ -1,5 +1,6 @@
 import type { GameState, ServiceId } from '../../src/shared/types';
-import { portalById } from '../../src/simulation/portals';
+import { announceTrain } from '../../src/simulation/timetable';
+import { travelOf, portalById } from '../../src/simulation/portals';
 import { virtualLength } from '../../src/simulation/virtual-line';
 import { consistLength } from '../../src/simulation/track';
 
@@ -7,8 +8,7 @@ export function arrivedNow(s: GameState, service: ServiceId) {
   const t = s[service];
   const c = s.consists.find((c) => c.id === t?.consistId);
   if (!t || !c?.offstage) return;
-  t.nextDue = Math.min(t.nextDue, s.time - 1);
-  t.availableAt = Math.min(t.availableAt, s.time - 1);
+  dueNow(s, service);
   const lineId = portalById(s.network, c.offstage).lineId;
   const line = s.lineBlocks.find((l) => l.id === lineId)!;
   line.offers = line.offers.filter((o) => o.consistId !== c.id);
@@ -36,6 +36,11 @@ export function dueNow(s: GameState, service: ServiceId) {
   if (!t) return;
   t.nextDue = Math.min(t.nextDue, s.time - 1);
   t.availableAt = Math.min(t.availableAt, s.time - 1);
+  if (service === 'goods') {
+    const c = s.consists.find((c) => c.id === t.consistId)!;
+    if (!c.train)
+      announceTrain(s, service, c, travelOf(s.goods!.direction), t.nextDue);
+  }
 }
 
 export function grantOffers(s: GameState) {
