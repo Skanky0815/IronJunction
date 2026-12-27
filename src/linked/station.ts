@@ -1,4 +1,9 @@
-import type { LineRequest, LineTransfer } from '../shared/linked-types';
+import { receivePassages } from '../simulation/linked-schedule';
+import type {
+  Passage,
+  LineRequest,
+  LineTransfer,
+} from '../shared/linked-types';
 import type { GameState, TransferTrip } from '../shared/types';
 import { FIXED_DT, tick } from '../simulation/engine';
 import { linkedArrivals, linkedHalt } from '../simulation/linked-trip';
@@ -48,10 +53,14 @@ export function linkedStation(
 }
 
 function learn(station: LinkedStation, view: LineTransfer[]) {
+  const index = new Map(station.known.map((t) => [t.id, t]));
   for (const t of view) {
-    const known = station.known.find((x) => x.id === t.id);
-    if (!known) station.known.push(structuredClone(t));
-    else if (t.revision > known.revision)
+    const known = index.get(t.id);
+    if (!known) {
+      const copy = structuredClone(t);
+      station.known.push(copy);
+      index.set(t.id, copy);
+    } else if (t.revision > known.revision)
       Object.assign(known, structuredClone(t));
   }
 }
@@ -71,13 +80,14 @@ function applyEntry(station: LinkedStation, t: LineTransfer) {
 }
 
 function applyMoves(station: LinkedStation) {
+  const applied = new Set(station.applied);
   const due = station.known
     .filter((t) =>
       t.from === station.id
         ? t.phase === 'departed' || t.phase === 'entered'
         : t.phase === 'entered',
     )
-    .filter((t) => !station.applied.includes(t.id))
+    .filter((t) => !applied.has(t.id))
     .sort((a, b) => a.order - b.order);
   for (const t of due) {
     if (t.from === station.id) applyDeparture(station, t);
@@ -188,11 +198,16 @@ function incomingRequest(
 export function exchange(
   station: LinkedStation,
   view: LineTransfer[],
+  passages: Passage[] = [],
 ): LineRequest[] {
-  learn(station, view);
-  applyMoves(station);
+  receivePassages(station.state, passages);
+  if (view.length) {
+    learn(station, view);
+    applyMoves(station);
+  }
   offerTrips(station);
   return [
+    ...(station.state.linked?.pending ?? []),
     ...[...station.outgoing].flatMap((o) => outgoingRequest(station, o)),
     ...station.known
       .filter((t) => t.to === station.id)

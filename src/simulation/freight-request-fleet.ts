@@ -1,3 +1,4 @@
+import { pruneEmptyConsists } from './track';
 import { lineFor } from './train-services';
 import { handover } from './level-freight';
 import type { GameState } from '../shared/types';
@@ -35,7 +36,7 @@ export function collectStock(s: GameState, ids: string[]) {
   if (!ids.length) return;
   for (const c of s.consists)
     c.vehicleIds = c.vehicleIds.filter((id) => !ids.includes(id));
-  s.consists = s.consists.filter((c) => c.vehicleIds.length);
+  pruneEmptyConsists(s);
   s.transfers.parkedWagons = s.transfers.parkedWagons.filter(
     (w) => !ids.includes(w.vehicleId),
   );

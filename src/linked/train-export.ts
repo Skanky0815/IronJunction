@@ -13,7 +13,11 @@ import { lineOfPortal } from '../simulation/virtual-line-dispatch';
 import { globalId, localId } from './vehicle-ids';
 import { trade } from './trade';
 
-function cargoOf(s: GameState, id: string, station: string): LinkedCargo[] {
+export function cargoOf(
+  s: GameState,
+  id: string,
+  station: string,
+): LinkedCargo[] {
   const order = s.orders.find((o) => o.vehicleId === id);
   const { load } = s.vehicles[id];
   return order && load > EPSILON
@@ -46,18 +50,14 @@ export function exportTrain(
   };
 }
 
-export function sameTrain(a: LinkedTrain, b: LinkedTrain) {
-  const key = (t: LinkedTrain) =>
-    JSON.stringify([t.train, t.vehicles.map((v) => v.id), t.cargo]);
-  return key(a) === key(b);
-}
+export { sameTrain } from './train-identity';
 
 export function revokeAcceptance(s: GameState, trip: TransferTrip) {
   const line = lineOfPortal(s, trip.portalId);
   line.accepted = line.accepted.filter((id) => id !== trip.consistId);
 }
 
-function dropOrder(s: GameState, vehicleId: string) {
+export function dropOrder(s: GameState, vehicleId: string) {
   const order = s.orders.find((o) => o.vehicleId === vehicleId);
   if (!order) return;
   const { load } = s.vehicles[vehicleId];

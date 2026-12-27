@@ -1,3 +1,4 @@
+import { demandRule } from './demand-traffic';
 import { stateLevel } from '../levels/catalog';
 import { dailyPattern } from './run-plan';
 import { exchangeAction } from './exchange-plan';
@@ -45,7 +46,10 @@ function schedule(
   slot: number,
   visit: number,
 ): ScheduledRun {
-  const train = duty(s, 'exchange', service, c.id) ? plannedTrain(s, c) : c;
+  const train =
+    !s.linked?.plans?.[c.id] && duty(s, 'exchange', service, c.id)
+      ? plannedTrain(s, c)
+      : c;
   return {
     ...initialRunState(),
     ...linkedSchedule(s, train, service, slot, visit),
@@ -115,7 +119,35 @@ function today<T>(s: GameState, values: Record<number, T>) {
   );
 }
 
+function demandDay(s: GameState, r: ScheduledRun) {
+  const c = s.consists.find((c) => c.id === r.consistId)!;
+  const slots = Object.keys(r.actual)
+    .map(Number)
+    .filter((at) => at < r.slot)
+    .sort((a, b) => a - b);
+  const past = slots.flatMap((at, i) => {
+    const log = s.timetable.entries.find(
+      (e) => e.service === r.service && e.departure === r.actual[at],
+    );
+    if (!log || log.plannedArrival === null || log.plannedDeparture === null)
+      return [];
+    const prior = schedule(s, c, r.service, at, r.visit - slots.length + i);
+    return [
+      {
+        ...prior,
+        due: at,
+        arrival: log.plannedArrival,
+        departure: log.plannedDeparture,
+        number: log.number,
+      },
+    ];
+  });
+  return c.train ? [...past, r] : past;
+}
+
 function followingSlot(s: GameState, r: ScheduledRun) {
+  const demand = demandRule(s, r.service, r.consistId);
+  if (demand) return s.time + demand.lead;
   if (routeFor(s, r.service, r.consistId).variable)
     return variableSlot(s, r.service, r.visit + 1, r.slot);
   const next = r.slot + step(s, r.service, r.consistId);
@@ -137,6 +169,7 @@ export function nextRun(s: GameState, c: Consist, r: ScheduledRun) {
 export function scheduledDay(s: GameState) {
   return slotRuns(s)
     .flatMap((r) => {
+      if (demandRule(s, r.service, r.consistId)) return demandDay(s, r);
       if (routeFor(s, r.service, r.consistId).variable)
         return announcementDue(s, r.service, r.due) ? [r] : [];
       if (r.counter) return counterDay(s, r);
@@ -162,6 +195,14 @@ export function resetScheduledRuns(s: GameState) {
         offstageAt(portalById(s.network, r.exit), consistLength(s, c)),
       );
       resetCounter(s, c, r, s.time);
+      r.actual = {};
+      r.stops = {};
+      r.arrivals = {};
+      continue;
+    }
+    if (demandRule(s, r.service, r.consistId)) {
+      r.slot = initialSlot(s, r.service, r.consistId);
+      r.ready = 0;
       r.actual = {};
       r.stops = {};
       r.arrivals = {};

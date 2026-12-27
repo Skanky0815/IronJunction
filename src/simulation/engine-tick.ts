@@ -1,3 +1,4 @@
+import { rollingRoom, continueExit } from './rolling-exit';
 import { tickCabSystems } from './cab-motion';
 import { arriveCab, tickCabRadio } from './cab-radio';
 import { workshopPlaces } from './level-depot';
@@ -189,15 +190,30 @@ function advanceConsist(s: GameState, c: Consist, dt: number) {
   const acceleration = cabAcceleration(s, c, accelerationLimit(s, c));
   if (c.cab && !c.speed && acceleration <= 0) return;
   if (c.cab?.rolling) extendRolling(s, c);
+  const left = c.target! - c.head;
+  const room = rollingRoom(s, c);
   const motion = integrateMotion(
     c.speed,
-    c.target! - c.head,
+    left + room,
     speedLimit(s, c, dt),
     acceleration,
     dt,
   );
+  const crossing = room > 0 && motion.distance >= left - 1e-7;
+  if (crossing) motion.distance = left;
   if (!motionAllowed(s, c, motion)) return failSafeStop(s, c);
   applyMotion(s, c, motion, dt);
+  if (crossing && c.target !== null) {
+    arrive(
+      s,
+      c,
+      s.reservations.find((r) => r.consistId === c.id)!,
+    );
+    return continueExit(s, c, motion.speed);
+  }
+  parkIfIdle(s, c, motion);
+}
+function parkIfIdle(s: GameState, c: Consist, motion: Motion) {
   if (
     c.cab &&
     !c.cab.request &&
@@ -223,6 +239,7 @@ function waitsForSignal(s: GameState, c: Consist) {
 }
 function advanceFleet(s: GameState, dt: number) {
   let released: Consist | undefined;
+  const exits: (() => void)[] = [];
   for (const c of s.consists) {
     const full =
       c.service?.kind === 'repair' && workshopInUse(s) === workshopPlaces(s);
@@ -230,10 +247,11 @@ function advanceFleet(s: GameState, dt: number) {
       tickCabRadio(s, c);
       tickCabSystems(s, c, dt);
     }
-    advanceConsist(s, c, dt);
+    const exit = advanceConsist(s, c, dt);
+    if (exit) exits.push(exit);
     if (full && !c.service) released = c;
   }
-  return released;
+  return { released, exits };
 }
 
 function tickCargoWork(s: GameState, dt: number) {
@@ -252,15 +270,14 @@ export function tick(s: GameState, dt = FIXED_DT) {
   for (const message of tickLineBlocks(s, dt, inboundEntryOpen))
     emit(s, message, 'success');
   tickCargoWork(s, dt);
-  const released = advanceFleet(s, dt);
+  const { released, exits } = advanceFleet(s, dt);
   tickShuntPermits(s);
-  if (s.interlockingMode === 'automatic')
-    for (const c of s.consists)
-      if (waitsForSignal(s, c)) resumeAfterSignal(s, c);
+  resumeTrains(s);
   tickReversals(s);
   tickJourneys(s);
   tickPullOuts(s);
   tickProgram(s, dt);
+  for (const exit of exits) exit();
   tickEconomy(s, dt);
   tickShiftVoices(s, dt);
   tickClosingVoices(s, dt);
@@ -274,4 +291,10 @@ export function tick(s: GameState, dt = FIXED_DT) {
   dispatchLocalLoads(s);
   reuseUnloadedWagons(s);
   tickTransfers(s);
+}
+
+function resumeTrains(s: GameState) {
+  if (s.interlockingMode === 'automatic')
+    for (const c of s.consists)
+      if (waitsForSignal(s, c)) resumeAfterSignal(s, c);
 }

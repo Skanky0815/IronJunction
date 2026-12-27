@@ -34,7 +34,7 @@ Mit laufendem Entwicklungsserver sind die [Startseite](http://127.0.0.1:5173/), 
 pnpm server
 ```
 
-Der Server verbindet zwei Browser zu einer Partie Falkenried und Westhafen. Er hört auf `ws://127.0.0.1:5190` und legt Partien unter `.linked-matches/` ab. `LINKED_HOST`, `LINKED_PORT` und `LINKED_DATA` ändern Adresse und Ablage. Im Entwicklungsserver erscheint dann im Menü „Gemeinsam spielen“. Gebaute Fassungen zeigen den Eintrag nur, wenn beim Build `VITE_LINKED_SERVER` gesetzt war.
+Der Server verbindet zwei Browser zu einer Partie auf zwei benachbarten Stationsleveln. Er hört auf `ws://127.0.0.1:5190` und legt Partien unter `.linked-matches/` ab. `LINKED_HOST`, `LINKED_PORT` und `LINKED_DATA` ändern Adresse und Ablage. Im Entwicklungsserver erscheint dann im Menü „Gemeinsam spielen“. Gebaute Fassungen zeigen den Eintrag nur, wenn beim Build `VITE_LINKED_SERVER` gesetzt war.
 
 `pnpm build:server` erzeugt `dist-server/server.mjs`, eine einzelne Datei ohne weitere Abhängigkeiten für Node 22. Für den Betrieb im Internet braucht sie einen vorgeschalteten Webserver mit TLS (`wss://`) und einen dauerhaften Ordner.
 

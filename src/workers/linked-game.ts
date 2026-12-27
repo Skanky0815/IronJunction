@@ -6,7 +6,7 @@ import type {
   LinkedStart,
 } from '../shared/linked-protocol';
 import { LINKED_PROTOCOL } from '../shared/linked-protocol';
-import type { LineTransfer } from '../shared/linked-types';
+import type { Passage, LineTransfer } from '../shared/linked-types';
 import { SAVE_VERSION } from '../shared/save-version';
 import type { Command, GameState } from '../shared/types';
 import { commitment } from '../linked/session';
@@ -39,6 +39,7 @@ export class LinkedGame {
   private code: string | null;
   private token: string;
   private clock: LinkedClock | null = null;
+  private passages: Passage[] = [];
   private view: LineTransfer[] = [];
   private status: Pick<LinkedInfo, 'connection' | 'message'> = {
     connection: 'lost',
@@ -60,13 +61,15 @@ export class LinkedGame {
 
   async open() {
     const { code, station } = this.start;
-    if (code && station) await this.restore(code, station);
+    if (code) await this.restore(code, station);
     this.socket = linkedSocket(this.start.server, {
       hello: () => ({
         type: 'hello',
         code: this.code,
         station: this.game?.id ?? station,
         token: this.token,
+        partner: this.game?.partner ?? this.start.partner,
+        hasState: !!this.game,
         version: VERSION,
       }),
       receive: (message) => this.receive(message),
@@ -74,11 +77,17 @@ export class LinkedGame {
     });
   }
 
-  private async restore(code: string, station: string) {
+  private async restore(code: string, station: string | null) {
     const record = await loadLinked(code, station);
     if (!record) return;
     if (record.version !== VERSION)
       throw Error('Diese Partie stammt aus einer anderen Spielversion.');
+    if (
+      record.code !== code ||
+      record.station !== record.game.id ||
+      (station && station !== record.station)
+    )
+      throw Error('Der Spielstand passt nicht zum Bahnhof.');
     this.game = record.game;
     this.token = record.token;
     this.publish();
@@ -105,6 +114,8 @@ export class LinkedGame {
 
   private receive(message: LinkedServerMessage) {
     if (message.type === 'refused') return this.end(message.message);
+    if (message.type === 'welcome' || message.type === 'view')
+      this.passages = message.passages ?? [];
     if (message.type === 'view') this.view = message.transfers;
     if (message.type === 'clock') {
       this.clock = message.clock;
@@ -115,17 +126,29 @@ export class LinkedGame {
   }
 
   private welcome(message: Extract<LinkedServerMessage, { type: 'welcome' }>) {
-    if (!this.game && message.transfers.length) return this.end(MISSING);
+    if (!this.game && (message.transfers.length || message.passages?.length))
+      return this.end(MISSING);
+    if (
+      this.game &&
+      (this.game.id !== message.station ||
+        this.game.partner !== message.partner ||
+        this.code !== message.code)
+    )
+      return this.end('Der Bahnhof passt nicht zur Partie.');
     this.code = message.code;
     this.view = message.transfers;
-    this.game ??= startLinkedStation(message.station);
+    if (!this.game) {
+      this.game = startLinkedStation(message.station, message.partner);
+      this.savedAt = 0;
+    }
     this.status = { connection: 'online', message: '' };
     this.output.error('');
-    void this.save();
-    this.publish();
+    if (this.savedAt) this.publish();
   }
 
+  private savedCommitment = '';
   private async save() {
+    this.savedCommitment = commitment(this.game!);
     this.savedAt = Date.now();
     await saveLinked({
       code: this.code!,
@@ -155,7 +178,8 @@ export class LinkedGame {
     this.busy = true;
     try {
       await this.exchange(this.game);
-      if (this.clock) this.advance(this.game, this.clock);
+      if (!this.clock) return;
+      this.advance(this.game, this.clock);
       if (Date.now() - this.savedAt >= SAVE_INTERVAL) await this.save();
     } catch (error) {
       this.end(error instanceof Error ? error.message : String(error));
@@ -165,9 +189,12 @@ export class LinkedGame {
   }
 
   private async exchange(game: LinkedStation) {
-    const before = commitment(game);
-    const requests = exchange(game, this.view);
-    if (commitment(game) !== before) await this.save();
+    const requests = exchange(game, this.view, this.passages);
+    this.passages = [];
+    this.view = [];
+    if (!this.savedAt || commitment(game) !== this.savedCommitment)
+      await this.save();
+    if (!this.clock || !this.savedAt) return;
     const due = this.outbox.due(requests, Date.now());
     if (due.length) this.socket!.send({ type: 'requests', requests: due });
   }

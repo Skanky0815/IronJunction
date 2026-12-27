@@ -126,7 +126,8 @@ export function duty<K extends Duty['kind']>(
   );
 }
 export function yard(s: GameState) {
-  return duty(s, 'exchange')!.yard;
+  const plan = duty(s, 'exchange')!.yard;
+  return s.linked?.yardWagons ? { ...plan, wagons: s.linked.yardWagons } : plan;
 }
 export function localName(s: GameState) {
   return s.network.stations![0].name;

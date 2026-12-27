@@ -1,3 +1,4 @@
+import { pruneEmptyConsists } from '../../src/simulation/track';
 import type { LineRequest, LineTransfer } from '../../src/shared/linked-types';
 import type { GameState } from '../../src/shared/types';
 import { holderOf } from '../../src/linked/line-office';
@@ -54,7 +55,7 @@ export function advanceUntil(
 function takeOut(s: GameState, vehicleId: string) {
   const c = s.consists.find((x) => x.vehicleIds.includes(vehicleId))!;
   c.vehicleIds = c.vehicleIds.filter((id) => id !== vehicleId);
-  s.consists = s.consists.filter((x) => x.vehicleIds.length);
+  pruneEmptyConsists(s);
 }
 
 export function sendTrain(

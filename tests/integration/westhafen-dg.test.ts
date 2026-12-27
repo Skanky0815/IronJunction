@@ -116,11 +116,16 @@ it.each([
   180000,
 );
 
-it('lässt die Wagen auf G5 stehen, wenn G6 leer bleibt, und fährt ohne Ersatzwagen weiter', () => {
+it('lässt die Wagen auf G5 stehen, wenn G6 leer bleibt, und bestellt keine leere Abholung', () => {
   const { s, ids } = afterDrop('westhafen');
   const { r, c } = goodsRun(s);
   for (let i = 0; i < 300000 && r.visit < 4; i++) tick(s);
-  expect(r.visit).toBe(4);
+  expect(r.visit).toBe(2);
+  expect(c.train).toBeUndefined();
+  expect(r.phase).toBe('scheduled');
+  expect(s.timetable.entries.filter((e) => e.service === 'goods')).toHaveLength(
+    1,
+  );
   expect(c.vehicleIds).toEqual(ids.slice(0, 5));
   expect(
     occupancy(s)
@@ -150,6 +155,10 @@ it('liefert bestellte Fahrzeuge einmalig auf G5 und meldet Istzeiten im zentrale
     stationTimetable(s).rows.find(
       (row) => row.kind === 'planned' && row.train.number === 6702,
     );
+  expect(stop()).toBeUndefined();
+  s.paused = false;
+  const { c } = goodsRun(s);
+  for (let i = 0; i < 70000 && !c.train; i++) tick(s);
   expect(stop()).toMatchObject({
     train: { status: 'Fahrzeuglieferung', track: 'G5' },
   });

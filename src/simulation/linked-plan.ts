@@ -26,7 +26,8 @@ function indexOf(
   visit: number,
   consistId?: string,
 ) {
-  if (routeFor(s, service, consistId).variable) return visit - 1;
+  const route = routeFor(s, service, consistId);
+  if (route.variable || route.demand) return visit - 1;
   const { first, interval } = regularSlot(s, service, consistId);
   return Math.round((timeOfDay(slot) - first) / interval);
 }

@@ -13,8 +13,12 @@ export function baggageWagon(s: GameState) {
 export function exchangeBaggage(s: GameState, p: PassengerTraffic) {
   const c = s.consists.find((c) => c.id === p.consistId);
   const base = coachPlan(s).baggage.id;
-  const id =
+  const baseId =
     p.consistId === s.counterPassenger?.consistId ? counterId(base) : base;
+  const id = s.linked?.plans?.[p.consistId]
+    ? (c?.vehicleIds.find((id) => s.vehicles[id].cargo === BAGGAGE_CARGO) ??
+      baseId)
+    : baseId;
   const wagon = s.vehicles[id];
   if (!c?.vehicleIds.includes(id) || wagon?.cargo !== BAGGAGE_CARGO)
     throw Error('Gepäckwagen fehlt im Personenzug.');

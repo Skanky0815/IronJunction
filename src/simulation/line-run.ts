@@ -1,3 +1,4 @@
+import { planningFleet } from './linked-fleet';
 import { connectionFor } from './world-portals';
 import type { Consist, GameState, Network, Portal } from '../shared/types';
 import { accelerationLimit, brakingDistance, SERVICE_BRAKE } from './motion';
@@ -69,6 +70,8 @@ export function lineRun(
   stop: boolean,
   brakemen?: string[],
 ): LineRun {
+  const plan = planningFleet(s, c);
+  if (plan) return lineRun(plan.state, plan.train, meters, stop, brakemen);
   const limit = runLimit(s, c, brakemen);
   const key = runKey(s, c, limit, `${meters}|${stop}`);
   const known = cache.get(key);

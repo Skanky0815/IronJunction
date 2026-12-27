@@ -67,7 +67,7 @@ function command(s: GameState, cmd: Command) {
   dispatchCommand(s, cmd, { automatic: true, prepared: false });
 }
 
-function pickup(s: GameState, c: Consist) {
+export function pickup(s: GameState, c: Consist) {
   const { pickup, clearance } = yard(s);
   const part = occupancy(s).find(
     (o) => o.edgeId === pickup && o.consistId !== c.id,
@@ -137,7 +137,7 @@ function collect(s: GameState, r: ScheduledRun, c: Consist, phase: Phase) {
     command(s, { type: 'couple', consistId, at: 'front' });
     delete r.coachId;
   }
-  if (c.vehicleIds[0] !== lineFor(s, r.service).locomotive.id)
+  if (s.vehicles[c.vehicleIds[0]].kind !== 'locomotive')
     command(s, { type: 'reverse', consistId });
   command(s, { type: 'movementMode', consistId, mode: 'train' });
   phase(

@@ -64,3 +64,34 @@ it('weist fremde Fahrzeuge, falsche Bahnhöfe und zu frühe Einfahrt ab', () => 
   expect(holderOf(office, 'a/lok')).toBe('b');
   expect(handleRequest(office, offer('a-3', 'a', 'b', 'a/lok')).ok).toBe(false);
 });
+
+it('bindet die Abfahrt an den angenommenen Zug und lässt Verbrauch zu', () => {
+  const request = offer('a-1', 'a', 'b', 'a/lok');
+  request.train.vehicles.push(train('a/wagen').vehicles[0]);
+  request.train.cargo.push({
+    vehicleId: 'a/wagen',
+    commodity: 'Seefisch',
+    amount: 3,
+  });
+  const { office } = run(request, act('accept', 'a-1', 'b'));
+  const send = (payload: LinkedTrain) =>
+    handleRequest(office, {
+      type: 'depart',
+      id: request.id,
+      station: 'a',
+      train: payload,
+    });
+  const changed = structuredClone(request.train);
+  changed.cargo[0].amount++;
+  expect(send(changed).ok).toBe(false);
+  const swapped = structuredClone(request.train);
+  swapped.vehicles.reverse();
+  expect(send(swapped).ok).toBe(false);
+  const other = structuredClone(request.train);
+  other.vehicles[0].id = 'a/ersatz';
+  expect(send(other).ok).toBe(false);
+  expect(office.transfers[0].phase).toBe('accepted');
+  expect(holderOf(office, 'a/lok')).toBe('a');
+  request.train.vehicles[0].water = 4;
+  expect(send(request.train).ok).toBe(true);
+});

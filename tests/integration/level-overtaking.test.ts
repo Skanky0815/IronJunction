@@ -1,3 +1,5 @@
+import { SERVICE_END } from '../../src/simulation/service-day';
+import { arrivedNow } from '../helpers/line-arrival';
 import { expect, it } from 'vitest';
 import { levelData } from '../../src/levels/catalog';
 import { stationKeys } from '../../src/shared/district';
@@ -6,6 +8,7 @@ import { startStation } from '../../src/simulation/district';
 import {
   decideSiding,
   overtakeTarget,
+  overtakeAwaited,
   overtakingRule,
 } from '../../src/simulation/overtaking';
 import { configureThrough } from '../../src/simulation/through';
@@ -90,3 +93,17 @@ it('wählt ohne Dg ein erreichbares Gleis und prüft beim Laden dieselbe Vorrang
     level.overtaking = previous;
   }
 }, 30000);
+
+it('wartet nach Dienstschluss nur auf eine noch mögliche Überholung', () => {
+  const s = example();
+  const t = s.rapid!;
+  t.awaitService = 'express';
+  t.awaitVisit = 1;
+  s.time = SERVICE_END - 60;
+  s.express!.nextDue = s.time;
+  expect(overtakeAwaited(s, t)).toBe(true);
+  s.time = SERVICE_END + 60;
+  expect(overtakeAwaited(s, t)).toBe(false);
+  arrivedNow(s, 'express');
+  expect(overtakeAwaited(s, t)).toBe(true);
+});

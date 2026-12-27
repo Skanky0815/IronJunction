@@ -1,3 +1,4 @@
+import { linkedStart } from './linked-start';
 import { menu } from './menu';
 import { dispatchDuties } from '../network/timetable';
 import { PLATFORM_TRACK, PLATFORM_Y } from './platform-loop';
@@ -24,6 +25,7 @@ import { crossingServices } from '../network/line-slots';
 
 export const falkenried: LevelData = {
   id: 'falkenried',
+  linkedStart,
   neighbour: { tracks: 3, dwell: 480 },
   voices: {
     ...regionalCrew,

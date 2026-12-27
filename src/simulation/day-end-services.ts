@@ -1,3 +1,4 @@
+import { rotationOffset } from './linked-rotation';
 import { startManual } from './manual-run';
 import { operatingRuns } from './operating-runs';
 import { resetScheduledRuns } from './scheduled-plan';
@@ -22,17 +23,24 @@ export function lineService(key: RegularService) {
   return key === 'counterPassenger' ? 'passenger' : key;
 }
 
-export function regularLabel(s: GameState, key: RegularService) {
-  const t = s[key]!;
-  const c = s.consists.find((c) => c.id === t.consistId);
+export function regularLabel(
+  s: GameState,
+  key: RegularService,
+  id = s[key]!.consistId,
+) {
+  const c = s.consists.find((c) => c.id === id);
   const name =
     key === 'counterPassenger' ? 'Kreuzungspersonenzug' : SERVICE_NAMES[key];
   return trainLabel(c?.train) || name;
 }
 
-function resetService(s: GameState, key: RegularService) {
-  const t: PassengerTraffic | ThroughTraffic = s[key]!;
-  const c = s.consists.find((c) => c.id === t.consistId)!;
+function resetService(
+  s: GameState,
+  key: RegularService,
+  t: PassengerTraffic | ThroughTraffic,
+) {
+  const id = t.consistId;
+  const c = s.consists.find((c) => c.id === id)!;
   t.direction = startDirection(s, lineService(key), key === 'counterPassenger');
   t.availableAt = s.time;
   t.cooldown = 0;
@@ -62,9 +70,12 @@ export function restartServices(s: GameState) {
   if (trips.some((r) => r.kind === 'slot')) resetScheduledRuns(s);
   for (const trip of trips) {
     if (trip.kind === 'manual') startManual(s, trip.guide);
-    if (trip.kind === 'dispatch') resetService(s, trip.key);
+    if (trip.kind === 'dispatch') resetService(s, trip.key, trip.run);
   }
   if (fixedTimetable(s)) quietly(s, () => startTimetable(s));
+  for (const p of s.linked?.reliefs ?? [])
+    p.nextDue =
+      s.passenger!.nextDue + rotationOffset(s, p.consistId, p.interval);
   announceExpressGoods(s);
   if (s.counterPassenger)
     s.counterPassenger.nextDue = nextCrossingDue(s.time, s);

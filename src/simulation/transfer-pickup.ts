@@ -1,3 +1,4 @@
+import { pruneEmptyConsists } from './track';
 import { requireNeighbourPortal } from './neighbour-connection';
 import { freightNeighbours } from './level-freight';
 import { loadRequestedStock } from './transfer-stock-loading';
@@ -171,7 +172,7 @@ export function releasePickupWagons(
   for (const p of s.transfers.pickups)
     p.wagons = p.wagons.filter((w) => s.vehicles[pickupWagonId(p.id, w.slot)]);
   s.transfers.pickups = s.transfers.pickups.filter((p) => p.wagons.length);
-  s.consists = s.consists.filter((c) => c.vehicleIds.length);
+  pruneEmptyConsists(s);
   updateTransports(s);
 }
 

@@ -70,6 +70,11 @@ export function resetCounter(
 }
 
 export function stageCounter(s: GameState, r: ScheduledRun, c: Consist) {
+  if (!c.vehicleIds.length) {
+    r.waitReason = 'Wartet auf den Rücklauf des Gegenzugs.';
+    return;
+  }
+  r.waitReason = '';
   if (
     occupancy(s).some((p) => p.edgeId === r.track) ||
     [...s.reservations, ...s.preparedRoutes.map((p) => p.reservation)].some(

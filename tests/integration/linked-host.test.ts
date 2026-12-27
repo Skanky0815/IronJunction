@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import type { LinkedServerMessage } from '../../src/shared/linked-protocol';
-import type { LineTransfer } from '../../src/shared/linked-types';
+import { startLinkedStation } from '../../src/linked/start';
+import type { Passage, LineTransfer } from '../../src/shared/linked-types';
 import { matchHost } from '../../src/linked/match-host';
 import { linkedSession } from '../../src/linked/session';
 import {
@@ -145,4 +146,105 @@ it('weist unbekannte Partien und fremde Spielversionen ab', () => {
   expect(() => join(host, 'XXXXXX', null, 'a')).toThrow('gibt es nicht');
   join(host, null, 'westhafen', 'a');
   expect(() => join(host, 'ABCDEF', null, 'b', '2')).toThrow('Spielversionen');
+});
+
+it('schützt einen belegten Platz auch vor der ersten Übergabe vor einem Neustart ohne Spielstand', () => {
+  const host = server().start();
+  const first = join(host, null, 'westhafen', 'a');
+  const client = host.connect({ send() {}, close() {} });
+  const hello = {
+    type: 'hello',
+    code: 'ABCDEF',
+    version: '1',
+    station: 'westhafen',
+    token: 'a',
+  } as const;
+  expect(() => client.receive({ ...hello, hasState: false })).toThrow(
+    'Spielstand',
+  );
+  expect(first.refused).toBe('');
+  client.receive({ ...hello, hasState: true });
+  expect(first.refused).toContain('anderen Fenster');
+});
+
+it('meldet eine abweichende Abfahrt dem Absender und behält den angenommenen Zug', () => {
+  const host = server().start();
+  const a = join(host, null, 'falkenried', 'a');
+  const b = join(host, 'ABCDEF', null, 'b');
+  const session = linkedSession();
+  sendTimber(session);
+  const game = stationOf(session, a.station);
+  const [offer] = exchange(game, []);
+  if (offer?.type !== 'offer') throw Error('Angebot fehlt');
+  a.connection.receive({ type: 'requests', requests: [offer] });
+  b.connection.receive({
+    type: 'requests',
+    requests: [{ type: 'accept', station: b.station, id: offer.id }],
+  });
+  const train = structuredClone(offer.train);
+  train.train.number++;
+  a.connection.receive({
+    type: 'requests',
+    requests: [{ type: 'depart', station: a.station, id: offer.id, train }],
+  });
+  expect(a.refused).toContain('Angebot');
+  expect(b.view[0].phase).toBe('accepted');
+  expect(b.view[0].train.train.number).toBe(offer.train.train.number);
+});
+
+it('behält das gewählte Bahnhofspaar und die erste Zugmeldung über einen Serverneustart', () => {
+  const { start } = server();
+  const host = start();
+  const messages: LinkedServerMessage[] = [];
+  const first = host.connect({
+    send: (m) => messages.push(structuredClone(m)),
+    close() {},
+  });
+  first.receive({
+    type: 'hello',
+    code: null,
+    station: 'rosenburg',
+    partner: 'lindenau',
+    version: '2',
+    token: 'a',
+  });
+  expect(messages[0]).toMatchObject({ type: 'welcome', partner: 'lindenau' });
+  const other = join(host, 'ABCDEF', null, 'b', '2');
+  expect(other.station).toBe('lindenau');
+  const { state } = startLinkedStation('rosenburg', 'lindenau');
+  const c = state.consists.find((c) => c.id === 'rtal')!;
+  const passage: Passage = {
+    to: 'lindenau',
+    train: { category: 'P', number: 1202 },
+    vehicles: c.vehicleIds.map((id) => ({
+      ...state.vehicles[id],
+      id: 'rosenburg/' + id,
+    })),
+    cargo: [],
+    brakes: [],
+    type: 'passage',
+    id: 'rosenburg:fahrt',
+    station: 'rosenburg',
+    at: 32000,
+  };
+  first.receive({
+    type: 'requests',
+    requests: [passage, { ...passage, at: 32001 }],
+  });
+  const restarted = start().connect({
+    send: (m) => messages.push(structuredClone(m)),
+    close() {},
+  });
+  restarted.receive({
+    type: 'hello',
+    code: 'ABCDEF',
+    station: 'lindenau',
+    version: '2',
+    token: 'b',
+    hasState: true,
+  });
+  expect(messages.filter((m) => m.type === 'welcome').at(-1)).toMatchObject({
+    partner: 'rosenburg',
+    passages: [passage],
+  });
 });

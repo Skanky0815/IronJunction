@@ -16,8 +16,18 @@ export type Route = {
     >
   >;
   numberBase?: number;
+  demand?: { lead: number; separation: number; minimumWagons: number };
+  minimumDwell?: number;
+  reliefs?: readonly string[];
   startDelay?: number;
-  variable?: { lead: number; spread: number; seed: string; restart: number };
+  partnerInterval?: { end: 'origin' | 'destination'; seconds: number };
+  variable?: {
+    lead: number;
+    spread: number;
+    seed: string;
+    restart: number;
+    reserved?: readonly { from: number; until: number }[];
+  };
   interval: number;
   first: number | null;
 };
@@ -74,11 +84,15 @@ const passenger = {
   ...branch,
   destination: 'falkenried',
   ...LINE_SLOTS.passenger,
+  reliefs: ['II'],
+  minimumDwell: 60,
 } as const;
+export const freightDemand = { lead: 300, separation: 240, minimumWagons: 1 };
 const goods = {
   ...branch,
   destination: 'grossstadt',
   ...LINE_SLOTS.goods,
+  demand: freightDemand,
   runningTimes: { falkenried: { lindenau: { meters: 9000, seconds: 1057 } } },
 } as const;
 const eastern = {
@@ -95,9 +109,24 @@ const main = {
 export const easternTimetable = {
   passenger,
   goods,
-  express: { ...eastern, ...LINE_SLOTS.express },
+  express: {
+    ...eastern,
+    ...LINE_SLOTS.express,
+    interval: LINE_SLOTS.express.interval + 20 * 60,
+    partnerInterval: {
+      end: 'destination',
+      seconds: LINE_SLOTS.express.interval + 5 * 60,
+    },
+  },
   rapid: { ...eastern, ...LINE_SLOTS.rapid },
-  special: { ...eastern, ...LINE_SLOTS.special },
+  special: {
+    ...eastern,
+    ...LINE_SLOTS.special,
+    variable: {
+      ...LINE_SLOTS.special.variable,
+      reserved: [{ from: 18 * 3600 + 15 * 60, until: 19 * 3600 + 35 * 60 }],
+    },
+  },
 } satisfies NetworkTimetable;
 const trunk = {
   origin: 'oststadt',

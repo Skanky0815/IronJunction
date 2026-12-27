@@ -1,3 +1,5 @@
+import { bookThrough } from './demand-traffic';
+import { returningTrain } from './line-commitment';
 import { neighbourOf } from './neighbours';
 import { startDirection } from './level-services';
 import {
@@ -58,7 +60,12 @@ import { itinerary } from './station-conflicts';
 import { overtakeAwaited, overtaker } from './overtaking';
 import { chooseThroughSiding, mergedEntry } from './through-refuge';
 import { routeFor } from './district-plan';
-import { announcementDue, specialGap, nextDispatch } from './special-trains';
+import {
+  announcementDue,
+  specialGap,
+  nextDispatch,
+  variableDispatch,
+} from './special-trains';
 import { approachHome } from './through-approach';
 import { announce } from './through-announce';
 import { reportSignalHalt, targetName } from './signal-report';
@@ -91,10 +98,9 @@ function createThroughTrain(
 
 function firstDue(s: GameState, service: ThroughServiceId, t: ThroughTraffic) {
   const plan = routeFor(s, service);
-  return (
-    s.time +
-    (plan.variable ? specialGap(s, t, service) : (plan.startDelay ?? 0))
-  );
+  if (!plan.variable) return s.time + (plan.startDelay ?? 0);
+  const due = s.time + specialGap(s, t, service);
+  return variableDispatch(s, service, travelOf(t.direction), due);
 }
 
 function initialThrough(
@@ -153,13 +159,21 @@ function scheduleMessage(
 ) {
   const name = `${throughNames[service]} mit ${locomotiveShort(s.vehicles[t.locomotiveId])}`;
   if (!t.enabled) return `${name}: weitere Fahrten ausgesetzt.`;
-  const { variable } = routeFor(s, service);
+  const { variable, demand } = routeFor(s, service);
+  if (demand) return name + ' fährt auf Anforderung.';
   if (variable)
     return `${name}: Sonderzüge im Mittel alle ${t.interval / 60} Betriebsminuten, Ankündigung ${variable.lead / 60} min vorher.`;
   return `${name}: Takt ${t.interval / 60} Betriebsminuten.`;
 }
 
 function beginVisit(run: Run, c: Consist) {
+  const { s, service, t } = run;
+  if (!s.linked?.plans?.[c.id]) prepareVisit(run, c);
+  t.visit++;
+  t.nextDue = nextDispatch(s, service, t);
+  setPhase(run, 'approaching');
+}
+function prepareVisit(run: Run, c: Consist) {
   const { s, service, t } = run;
   const before = consistLength(s, c);
   const formation = arrivingFormation(run);
@@ -175,13 +189,11 @@ function beginVisit(run: Run, c: Consist) {
   for (const id of c.vehicleIds)
     if (id !== s.expressGoods?.vehicleId)
       s.vehicles[id].destination = throughDestination(s, service, t);
-  t.visit++;
-  t.nextDue = nextDispatch(s, service, t);
-  setPhase(run, 'approaching');
 }
 
 function startVisit(run: Run, c: Consist) {
   const { s, service, t } = run;
+  if (!bookThrough(s, c, t, service)) return;
   enterService(s, c, t, service, {
     early: () => {
       if (announcementDue(s, service, t.nextDue)) announce(run, c);
@@ -288,6 +300,14 @@ function awaitOvertake(run: Run, c: Consist) {
     trafficWait(s, t, who(run), `Wartet auf Überholung durch ${name}.`);
     return;
   }
+  const returning = returningTrain(s, c, t.siding);
+  if (returning)
+    return trafficWait(
+      s,
+      t,
+      who(run),
+      'Wartet auf Rückfahrt von ' + returning + '.',
+    );
   t.awaitService = null;
   t.awaitVisit = 0;
   setPhase(run, 'leaving');

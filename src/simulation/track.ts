@@ -16,7 +16,7 @@ export function consistLength(
 ) {
   return (
     c.vehicleIds.reduce((s, id) => s + state.vehicles[id].length, 0) +
-    (c.vehicleIds.length - 1) * COUPLER_GAP
+    Math.max(0, c.vehicleIds.length - 1) * COUPLER_GAP
   );
 }
 export function locate(
@@ -194,5 +194,11 @@ export function routeTo(
       [edgeId, distance],
       planSwitches,
     )
+  );
+}
+
+export function pruneEmptyConsists(s: GameState) {
+  s.consists = s.consists.filter(
+    (c) => c.vehicleIds.length || s.linked?.plans?.[c.id],
   );
 }

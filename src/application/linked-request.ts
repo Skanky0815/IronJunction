@@ -16,11 +16,16 @@ export function linkedCode(input: string) {
   return CODE.test(code) ? code : null;
 }
 
-export function linkedUrl(code: string | null, station: string | null) {
+export function linkedUrl(
+  code: string | null,
+  station: string | null,
+  partner?: string,
+) {
   const url = new URL('spiel.html', location.href);
   url.searchParams.set('partie', code ?? 'neu');
   url.searchParams.set('menue', 'netz');
   if (station) url.searchParams.set('station', station);
+  if (partner) url.searchParams.set('partner', partner);
   const scenery = new URLSearchParams(location.search).get('kulisse');
   if (scenery) url.searchParams.set('kulisse', scenery);
   return url;
@@ -41,7 +46,14 @@ export function requestedLink(): LinkedStart | null {
   if (!wanted || !server) return null;
   const code = wanted === 'neu' ? null : linkedCode(wanted);
   if (!code && wanted !== 'neu') return null;
-  return { server, code, station: requestedStation(), token: tabToken() };
+  const partner = new URLSearchParams(location.search).get('partner');
+  return {
+    server,
+    code,
+    partner,
+    station: requestedStation(),
+    token: tabToken(),
+  };
 }
 
 export function rememberLink({ code, station }: LinkedInfo) {

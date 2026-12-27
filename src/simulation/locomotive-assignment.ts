@@ -25,7 +25,7 @@ export function classAssignment(
 export function locomotiveChangeAllowed(s: GameState, service: ServiceId) {
   const t = s[service]!;
   const c = s.consists.find((c) => c.id === t.consistId);
-  if (!c?.offstage) return false;
+  if (!c?.offstage || s.linked?.plans?.[c.id]) return false;
   return service === 'freight'
     ? ['scheduled', 'waiting', 'complete'].includes(t.phase)
     : t.phase === 'scheduled';
@@ -38,7 +38,7 @@ export function assignLocomotive(
 ) {
   const t = s[service];
   if (!t) throw Error('Die Leistung ist noch nicht eingerichtet.');
-  if (s.vehicles[t.locomotiveId].model === model) return;
+  if (s.vehicles[t.locomotiveId]?.model === model) return;
   if (!locomotiveChangeAllowed(s, service))
     throw Error(
       'Lokwechsel nur zwischen zwei Fahrten außerhalb der Betriebsstelle.',

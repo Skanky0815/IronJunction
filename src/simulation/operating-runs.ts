@@ -122,9 +122,21 @@ export function operatingRuns(s: GameState): OperatingRun[] {
     const dispatch = dispatchRun(s, key);
     if (dispatch) runs.push(dispatch);
   }
+  for (const run of s.linked?.reliefs ?? [])
+    runs.push(
+      timed({ kind: 'dispatch', service: 'passenger', key: 'passenger', run }),
+    );
   return runs;
 }
 export function regularRun(s: GameState, consistId: string) {
+  const run = s.linked?.reliefs?.find((r) => r.consistId === consistId);
+  if (run)
+    return timed({
+      kind: 'dispatch' as const,
+      service: 'passenger' as const,
+      key: 'passenger' as const,
+      run,
+    });
   const slot = slotRuns(s).find((r) => r.consistId === consistId);
   if (slot)
     return timed({ kind: 'slot' as const, service: slot.service, run: slot });

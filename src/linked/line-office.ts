@@ -1,16 +1,21 @@
 import type {
+  Passage,
   LinkedTrain,
   LineRequest,
   LineTransfer,
   TransferPhase,
 } from '../shared/linked-types';
+import { LINE_VMAX_KMH } from '../simulation/line-speed';
+import { KMH } from '../simulation/motion-constants';
 import { FIXED_DT } from '../simulation/engine';
+import { sameTrain } from './train-identity';
 import { homeOf } from './vehicle-ids';
 
 export type LineOffice = {
   tick: number;
   revision: number;
   transfers: LineTransfer[];
+  passages: Passage[];
 };
 
 export type Verdict = { ok: boolean; reason: string | null };
@@ -20,7 +25,7 @@ const reject = (reason: string): Verdict => ({ ok: false, reason });
 const HOLDS_LINE: TransferPhase[] = ['accepted', 'departed'];
 
 export function lineOffice(): LineOffice {
-  return { tick: 0, revision: 0, transfers: [] };
+  return { tick: 0, revision: 0, transfers: [], passages: [] };
 }
 
 export function holderOf(office: LineOffice, vehicleId: string) {
@@ -31,6 +36,11 @@ export function holderOf(office: LineOffice, vehicleId: string) {
         t.train.vehicles.some((v) => v.id === vehicleId),
     )
     .sort((a, b) => b.order - a.order)[0];
+  const scheduled = office.passages.findLast((p) =>
+    p.vehicles.some((v) => v.id === vehicleId),
+  );
+  if (scheduled && (scheduled.order ?? 0) > (last?.order ?? 0))
+    return scheduled.to;
   if (!last) return homeOf(vehicleId);
   return last.phase === 'departed' ? `line:${last.id}` : last.to;
 }
@@ -41,11 +51,19 @@ function advance(office: LineOffice, t: LineTransfer, phase: TransferPhase) {
   return OK;
 }
 
-function trainIssue(office: LineOffice, station: string, train: LinkedTrain) {
+function trainIssue(
+  office: LineOffice,
+  station: string,
+  train: LinkedTrain | Passage,
+) {
   const ids = train.vehicles.map((v) => v.id);
   if (!ids.length || new Set(ids).size !== ids.length)
     return 'Ungültige Fahrzeugliste.';
-  if (!(train.seconds > 0)) return 'Ungültige Fahrzeit.';
+  if (
+    !('type' in train) &&
+    (!Number.isFinite(train.seconds) || train.seconds <= 0)
+  )
+    return 'Ungültige Fahrzeit.';
   if (train.cargo.some((c) => !ids.includes(c.vehicleId)))
     return 'Ladung ohne Wagen.';
   const foreign = ids.find((id) => holderOf(office, id) !== station);
@@ -90,6 +108,8 @@ function depart(office: LineOffice, t: LineTransfer, train: LinkedTrain) {
   if (t.phase !== 'accepted') return reject('Fahrt nicht angenommen.');
   const issue = trainIssue(office, t.from, train);
   if (issue) return reject(issue);
+  if (!sameTrain(t.train, train))
+    return reject('Der Zug stimmt nicht mit dem angenommenen Angebot überein.');
   t.train = structuredClone(train);
   t.arrivesAt = office.tick + Math.ceil(train.seconds / FIXED_DT);
   t.order = office.revision + 1;
@@ -110,10 +130,71 @@ const RESULT = {
   enter: ['entered'],
 } satisfies Record<string, TransferPhase[]>;
 
+function invalidManifest(request: Passage) {
+  const { speed = 0 } = request;
+  if (
+    !Number.isFinite(speed) ||
+    speed < 0 ||
+    speed > LINE_VMAX_KMH * KMH ||
+    (request.returnFor && speed > 0)
+  )
+    return reject('Ungültige Übergabegeschwindigkeit.');
+  if (
+    new Set(request.cargo.map((x) => x.vehicleId)).size !== request.cargo.length
+  )
+    return reject('Doppelte Wagenkarte.');
+  if (request.brakes.some((id) => !request.vehicles.some((v) => v.id === id)))
+    return reject('Bremser ohne Wagen.');
+  if (
+    request.cargo.some(
+      (load) =>
+        !request.vehicles.some(
+          (v) =>
+            v.id === load.vehicleId &&
+            v.load === load.amount &&
+            v.cargo === load.commodity,
+        ),
+    )
+  )
+    return reject('Abweichende Ladung.');
+  return null;
+}
+
+function recordPassage(office: LineOffice, request: Passage) {
+  if (
+    !request.id.startsWith(request.station + ':') ||
+    !Number.isFinite(request.at)
+  )
+    return reject('Ungültige Zugmeldung.');
+  const known = office.passages.find((p) => p.id === request.id);
+  if (known)
+    return known.to === request.to &&
+      (known.speed ?? 0) === (request.speed ?? 0) &&
+      sameTrain(known, request) &&
+      known.returnFor === request.returnFor
+      ? OK
+      : reject('Abweichende Zugmeldung.');
+  const invalid = invalidManifest(request);
+  if (invalid) return invalid;
+  const issue = trainIssue(office, request.station, request);
+  if (issue) return reject(issue);
+  if (
+    request.vehicles[0].kind !== 'locomotive' ||
+    request.station === request.to
+  )
+    return reject('Ungültiger Fahrplanverband.');
+  office.passages.push({
+    ...structuredClone(request),
+    order: ++office.revision,
+  });
+  return OK;
+}
+
 export function handleRequest(
   office: LineOffice,
   request: LineRequest,
 ): Verdict {
+  if (request.type === 'passage') return recordPassage(office, request);
   if (request.type === 'offer') return offer(office, request);
   const t = office.transfers.find((x) => x.id === request.id);
   if (!t) return reject('Unbekannte Fahrt.');

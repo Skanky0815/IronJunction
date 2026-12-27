@@ -1,3 +1,6 @@
+import { currentEntry } from './timetable';
+import { serviceRoute } from './line-plan';
+import { stateLevel } from '../levels/catalog';
 import { operation } from './run-intent';
 
 import type {
@@ -14,6 +17,23 @@ import { dwellTime, platformHalt } from './run-plan';
 import { DOOR_SECONDS, openDoors } from './passenger-doors';
 import type { OperatingRun } from './operating-runs';
 
+function stopDelay(s: GameState, id: string) {
+  const slot = s.scheduledRuns?.find((r) => r.consistId === id);
+  if (slot) return (slot.arrivals[slot.slot] ?? slot.arrival) - slot.arrival;
+  const c = s.consists.find((c) => c.id === id);
+  const entry = c && currentEntry(s, 'passenger', c);
+  if (entry?.arrival == null || entry.plannedArrival == null) return 0;
+  return entry.arrival - entry.plannedArrival;
+}
+
+function recoverDwell(s: GameState, id: string, seconds: number) {
+  if (!s.linked?.plans?.[id] || s.counterPassenger?.consistId === id)
+    return seconds;
+  const minimum = serviceRoute(stateLevel(s), 'passenger', id)?.minimumDwell;
+  if (!minimum || minimum >= seconds) return seconds;
+  return Math.max(minimum, seconds - Math.max(0, stopDelay(s, id)));
+}
+
 function duration(
   s: GameState,
   service: ServiceId,
@@ -22,9 +42,9 @@ function duration(
 ) {
   if (counter) return counterPlatform(s).lead;
   const seconds = dwellTime(s, service, consistId) ?? 0;
-  return service !== 'freight' && duty(s, 'turn', service, consistId)
-    ? seconds / 2
-    : seconds;
+  if (service !== 'passenger') return seconds;
+  const actual = recoverDwell(s, consistId, seconds);
+  return duty(s, 'turn', service, consistId) ? actual / 2 : actual;
 }
 
 export function beginStop(

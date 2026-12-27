@@ -45,6 +45,16 @@ const loop = {
 
 import { yard, neighbour } from './yard';
 export const westhafen: LevelData = {
+  linkedStart: {
+    falkenried: {
+      shipment: {
+        from: 'k1',
+        commodity: 'Seefisch',
+        amount: 15,
+        wagon: 'hafen-nm',
+      },
+    },
+  },
   yard,
   id: 'westhafen',
   neighbour,

@@ -1,3 +1,4 @@
+import { activeRoute } from './district-plan';
 import { levelData, stationLevels } from '../levels/catalog';
 import { NEIGHBOURS } from '../levels/network/rail-network';
 import type { Route, LineId } from '../levels/network/timetable';
@@ -179,12 +180,13 @@ export function networkTrains(s: GameState) {
         continue;
       }
       const route = jobRoute(level, job);
-      if (!route || !('interval' in route) || route.variable) continue;
+      if (!route || !('interval' in route) || route.variable || route.demand)
+        continue;
       const key = job.service + routeKey(route);
       if (seen.has(key) || level.id !== (route.reference ?? route.calls[0]))
         continue;
       seen.add(key);
-      rows.push(...dailyTrains(s, level, job, route));
+      rows.push(...dailyTrains(s, level, job, activeRoute(s, route)));
       if (job.kind === 'dispatch' && job.service === 'passenger')
         rows.push(...counterRows(s, level, route));
     }

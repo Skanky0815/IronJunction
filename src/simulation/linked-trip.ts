@@ -5,6 +5,7 @@ import type {
   TransferTrip,
 } from '../shared/types';
 import type { TripLink } from '../shared/linked-types';
+import { connectionForService } from '../levels/network/connections';
 import { networkLevel } from '../levels/catalog';
 import { NEIGHBOURS } from '../levels/network/rail-network';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
@@ -24,12 +25,25 @@ export function linkedPartner(s: GameState, id: string | null | undefined) {
 }
 
 export function linkedArrivals(s: GameState, neighbourId: string) {
-  return (
-    networkLevel(s.network)?.links.connections.find(
-      (c) => c.neighbour === neighbourId,
-    )?.arrivals ??
-    s.network.stations?.[0]?.freightTrackIds ??
-    []
+  const n = s.network;
+  const level = networkLevel(n);
+  const station = n.stations?.[0];
+  if (!level || !station) return [];
+  const connection = connectionForService(
+    level.links,
+    { neighbour: neighbourId },
+    'inbound',
+    'freight',
+  );
+  if (!connection) return [];
+  const defaults = station.freightTrackIds.length
+    ? station.freightTrackIds
+    : station.trackIds;
+  return (connection.arrivals ?? defaults).filter(
+    (id) =>
+      n.edges[id] &&
+      !n.edges[id].shuntOnly &&
+      !n.lines.some((line) => line.edges.includes(id)),
   );
 }
 
@@ -47,12 +61,26 @@ export function tripLink(
   };
 }
 
+function sharedSchedule(s: GameState, command: Command) {
+  switch (command.type) {
+    case 'passengerSchedule':
+      return s.passenger?.consistId;
+    case 'throughSchedule':
+    case 'assignLocomotive':
+    case 'assignTrainFormation':
+      return s[command.service]?.consistId;
+  }
+}
+
 export function guardLinked(
   s: GameState,
   own: Consist | undefined,
   command: Command,
 ) {
   if (!s.linked) return;
+  const service = sharedSchedule(s, command);
+  if (service && s.linked.plans?.[service])
+    throw Error('Fahrplan und Zugbildung sind für beide Bahnhöfe festgelegt.');
   if (LOCAL_TIME.includes(command.type))
     throw Error('Im gemeinsamen Spiel gilt die gemeinsame Uhr.');
   if (
@@ -75,7 +103,8 @@ function haltOn(s: GameState, c: Consist, edgeId: string) {
   const front = locate(s.network, c.path, c.head);
   const middle = s.network.edges[edgeId].geometry.length / 2;
   const route = routeTo(s.network, front, edgeId, middle, true);
-  if (!route) return null;
+  if (!route || route.legs.some((leg) => s.network.edges[leg.edgeId].shuntOnly))
+    return null;
   const direction = route.legs.at(-1)!.direction;
   const { low, high } = stationLimits(s.network, edgeId);
   if (high - low < consistLength(s, c) + 2 * SIGNAL_STOP_DISTANCE) return null;

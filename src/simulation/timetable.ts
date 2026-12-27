@@ -5,7 +5,10 @@ import type {
   TimetableEntry,
 } from '../shared/types';
 import { assignTrain, type TravelDirection } from './train-numbers';
-import { plannedCall } from './run-plan';
+import { stateLevel } from '../levels/catalog';
+import { jobForConsist } from './level-services';
+import { routeFor } from './district-plan';
+import { dailyPattern, plannedCall } from './run-plan';
 import { settleTrain } from './settlement';
 export { lineSeconds } from './run-plan';
 import { stampable } from './stamp-state';
@@ -22,6 +25,27 @@ export function addEntry(s: GameState, entry: TimetableEntry) {
   return entry;
 }
 
+export function linkedTrainAt(
+  s: GameState,
+  service: ServiceId,
+  consistId: string,
+  due: number,
+) {
+  if (
+    service === 'freight' ||
+    !s.linked?.plans?.[consistId] ||
+    consistId === s.counterPassenger?.consistId
+  )
+    return;
+  if (routeFor(s, service, consistId).demand) return;
+  const level = stateLevel(s)!;
+  const job = jobForConsist(level, service, consistId);
+  if (job?.kind !== 'dispatch') return;
+  return dailyPattern(level, job, routeFor(s, service, consistId), due).find(
+    (x) => x.slot === due,
+  );
+}
+
 export function announceTrain(
   s: GameState,
   service: ServiceId,
@@ -30,6 +54,7 @@ export function announceTrain(
   due: number,
 ) {
   const train = assignTrain(s, c, service, direction);
+  train.number = linkedTrainAt(s, service, c.id, due)?.number ?? train.number;
   return addEntry(s, {
     service,
     ...train,

@@ -80,3 +80,20 @@ it('pausiert beim Öffnen des Menüs nicht und bietet kein Speichern an', () => 
   });
   expect((join as HTMLButtonElement).disabled).toBe(false);
 });
+
+it('bietet nach der Streckenauswahl genau die beiden beteiligten Bahnhöfe an', () => {
+  const { commands } = renderShell(startLinkedStation('westhafen').state, null);
+  fireEvent.click(screen.getByRole('button', { name: 'Menü' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Gemeinsam spielen' }));
+  const select = screen.getByRole('combobox', { name: 'Strecke' });
+  const route = screen.getByRole('option', {
+    name: 'Lindenau ↔ Rosenburg',
+  }) as HTMLOptionElement;
+  fireEvent.change(select, { target: { value: route.value } });
+  expect(
+    screen
+      .getAllByRole('button', { name: /übernehmen/ })
+      .map((b) => b.textContent),
+  ).toEqual(['Lindenau übernehmen', 'Rosenburg übernehmen']);
+  expect(commands).toEqual([]);
+});

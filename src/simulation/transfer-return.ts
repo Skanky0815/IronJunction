@@ -1,3 +1,4 @@
+import { pruneEmptyConsists } from './track';
 import { requireNeighbourPortal } from './neighbour-connection';
 import { localName } from './level-services';
 import type {
@@ -172,7 +173,7 @@ function compose(s: GameState, trip: TransferTrip, wagonIds: string[]) {
       other.vehicleIds = other.vehicleIds.filter(
         (id) => !wagonIds.includes(id),
       );
-  s.consists = s.consists.filter((x) => x.vehicleIds.length);
+  pruneEmptyConsists(s);
   if (rest.length) parkRemainder(s, trip, rest);
   const portal = requireNeighbourPortal(s.network, trip.neighbourId, 'inbound');
   trip.portalId = portal.id;

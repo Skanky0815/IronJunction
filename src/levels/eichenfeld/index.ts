@@ -1,3 +1,4 @@
+import { freightDemand } from '../network/timetable';
 import { regionalLines } from '../network/regional';
 import type { LevelData } from '../catalog';
 import { sharedGreetings } from '../greetings';
@@ -98,6 +99,7 @@ export const eichenfeld: LevelData = {
       calls: ['eichenfeld'],
       destination: 'grossstadt',
       numberBase: 6800,
+      demand: freightDemand,
       first: 31500,
       interval: 7200,
     },

@@ -1,3 +1,4 @@
+import { pruneEmptyConsists } from './track';
 import { requireNeighbourPortal } from './neighbour-connection';
 import { deliveryRoute, deliveryReason } from './delivery-route';
 import type { GameState, Purchase } from '../shared/types';
@@ -60,7 +61,7 @@ function park(s: GameState, p: Purchase, station: string) {
 function unpark(s: GameState, p: Purchase) {
   for (const c of s.consists)
     c.vehicleIds = c.vehicleIds.filter((id) => id !== p.id);
-  s.consists = s.consists.filter((c) => c.vehicleIds.length);
+  pruneEmptyConsists(s);
   const number = s.vehicles[p.id].number;
   delete s.vehicles[p.id];
   p.pickup = null;

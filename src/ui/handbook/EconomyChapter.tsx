@@ -72,9 +72,9 @@ function HarbourGoods() {
     <p>
       Im Fahrplanbetrieb bringt der Dg leere Kohlewagen nach G5. Lade sie auf K2
       oder K3 und stelle die Wagen mit Ziel Falkenried zusammengekuppelt in die
-      Mitte von G6. Ziehe die T 16.1 vor Ankunft des Gegenzugs ab. Der Dg hält
-      auf G2, zieht nach Osten vor und setzt an die Gruppe zurück. Ist sie noch
-      nicht bereit, bleibt sie für den nächsten Dg stehen.
+      Mitte von G6. Ziehe die T 16.1 ab. Sobald die Gruppe abholbereit ist,
+      sucht die Disposition eine freie Trasse für den Gegenzug. Der Dg hält auf
+      G2, zieht nach Osten vor und setzt an die Gruppe zurück.
     </p>
   );
 }

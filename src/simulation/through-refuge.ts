@@ -1,3 +1,5 @@
+import { routeFor } from './district-plan';
+import { expectedReturn } from './line-commitment';
 import type {
   Consist,
   GameState,
@@ -87,13 +89,20 @@ type Refuge = {
   foreign: Set<string>;
 };
 
+function needsCrossing({ s, service, c }: Refuge) {
+  if (!s.linked || s.linked.plans?.[c.id] || !expectedReturn(s, c))
+    return false;
+  return !routeFor(s, service, c.id).variable;
+}
+
 function refugeSiding(run: Refuge, previous: string | null) {
   const { s, service, t, c } = run;
   if (s.interlockingMode !== 'automatic' || haltsAtPlatform(s.network, service))
     return null;
   if (!BEFORE_ENTRY.includes(t.phase)) return null;
   const station = stationOf(s.network).trackIds;
-  if (!previous && usable(run, null, station)) return null;
+  if (!previous && usable(run, null, station) && !needsCrossing(run))
+    return null;
   return findSiding(
     s,
     service,

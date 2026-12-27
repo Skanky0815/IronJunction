@@ -1,3 +1,6 @@
+import { idleDemand } from './demand-traffic';
+import { passengerFor } from './linked-rotation';
+import { receivedPassage, waitsForPassage } from './linked-schedule';
 import { lineStop } from './line-plan';
 import { stateLevel } from '../levels/catalog';
 import { plannedCall, callTiming } from './run-plan';
@@ -36,6 +39,7 @@ function entryWish(s: GameState, trip: OperatingRun, c: Consist) {
   const { service } = trip;
   if (!c.offstage) return null;
   if (lineTrainOf(s, c.id)) return lineArrived(s, c) ? 'entry' : null;
+  if (waitsForPassage(s, c, c.offstage)) return null;
   if (trip.kind === 'slot')
     return (trip.phase === 'scheduled' || trip.phase === 'inbound') &&
       s.time >= trip.due
@@ -54,8 +58,8 @@ function plannedArrival(s: GameState, service: ServiceId, c: Consist) {
   if (entry?.plannedArrival != null) return entry.plannedArrival;
   if (service === 'freight' && s.freight!.phase === 'collecting') return s.time;
   const due =
-    c.id === s.counterPassenger?.consistId
-      ? s.counterPassenger.nextDue
+    service === 'passenger'
+      ? passengerFor(s, c.id)!.nextDue
       : s[service]!.nextDue;
   return plannedCall(
     s,
@@ -83,6 +87,7 @@ function waitingTrain(s: GameState, trip: OperatingRun): WaitingTrain | null {
   const c = s.consists.find((c) => c.id === consistId);
   const wish = c && entryWish(s, trip, c);
   if (!c || !wish) return null;
+  if (!c.train && idleDemand(s, c.id)) return null;
   const line = lineFor(s, service);
   const planned =
     trip.kind === 'slot' ? trip.run.arrival : plannedArrival(s, service, c);
@@ -143,11 +148,7 @@ export function precedenceReason(
   return null;
 }
 
-export function departurePrecedence(
-  s: GameState,
-  consistId: string,
-  portal: string,
-) {
+function departureQueue(s: GameState, portal: string) {
   const waiting = waitingTrains(s).filter(
     (t) =>
       !t.atEntry &&
@@ -157,6 +158,26 @@ export function departurePrecedence(
           line.offers.some((o) => o.consistId === t.consistId && o.granted),
         )),
   );
+
+  if (!s.linked || s.interlockingMode !== 'automatic' || waiting.length < 2)
+    return waiting;
+  const first = waiting[0];
+  const received = waiting.find((t) => {
+    if (t.rank !== first.rank || t.preferred !== first.preferred) return false;
+    const train = s.consists.find((c) => c.id === t.consistId)!;
+    return receivedPassage(s, train, portal) && !entryConflict(s, train);
+  });
+  return received
+    ? [received, ...waiting.filter((t) => t !== received)]
+    : waiting;
+}
+
+export function departurePrecedence(
+  s: GameState,
+  consistId: string,
+  portal: string,
+) {
+  const waiting = departureQueue(s, portal);
   const current = s.consists.find((c) => c.id === consistId)!;
   const hold = approachHold(s, current);
   const lead = hold

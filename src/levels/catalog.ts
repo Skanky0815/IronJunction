@@ -41,6 +41,12 @@ export type CounterPlan = {
 };
 export type LevelData = {
   neighbour: VirtualStation;
+  linkedStart?: Partial<
+    Record<
+      StationKey,
+      Pick<import('./network/linked-pair').Side, 'shipment' | 'extra'>
+    >
+  >;
   yard?: import('./network/virtual-yards').Yard;
   tutorial?: import('./tutorial').TutorialPlan;
   voices: StationVoices;

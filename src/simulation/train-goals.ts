@@ -1,3 +1,5 @@
+import { currentEntry, LATE_THRESHOLD } from './timetable';
+import { pathRestrictions, consistVmax } from './speed-profile';
 import type {
   Consist,
   GameState,
@@ -120,14 +122,50 @@ function platformOptions(
   );
 }
 
-export function availablePlatform(
+function entryCost(
   s: GameState,
   c: Consist,
-  service: Service,
+  from: TrackPosition,
+  marker: StopMarker,
+) {
+  const { edgeId, distance } = marker.position;
+  const route = routeTo(s.network, from, edgeId, distance, true);
+  if (!route) return Infinity;
+  const speed = consistVmax(s, c, 'train').limit;
+  let seconds = route.distance / speed;
+  for (const r of pathRestrictions(s.network, route.legs)) {
+    if (r.reason === 'abzweigende Weiche' && r.limit < speed)
+      seconds +=
+        (r.to - r.from + consistLength(s, c)) * (1 / r.limit - 1 / speed);
+  }
+  return seconds;
+}
+
+function quickEntry(
+  s: GameState,
+  c: Consist,
   d: Direction,
-  avoid?: string,
-): StopMarker | undefined {
-  const options = platformOptions(s, c, service, d);
+  free: StopMarker[],
+  preferred: StopMarker,
+) {
+  if (
+    s.interlockingMode !== 'automatic' ||
+    !s.linked?.plans?.[c.id] ||
+    !c.vehicleIds.length ||
+    free.length < 2 ||
+    s.preparedRoutes.length
+  )
+    return preferred;
+  const planned = currentEntry(s, 'passenger', c)?.plannedArrival;
+  if (planned == null || s.time - planned <= LATE_THRESHOLD) return preferred;
+  const from = c.offstage
+    ? portalStart(serviceEntry(s.network, 'passenger', travelOf(d)))
+    : locate(s.network, c.path, c.head);
+  const cost = (m: StopMarker) => entryCost(s, c, from, m);
+  return free.reduce((best, m) => (cost(m) < cost(best) ? m : best), preferred);
+}
+
+function committedPlatform(s: GameState, c: Consist, options: StopMarker[]) {
   const own = options.find(
     (m) => m.position.edgeId === c.journey?.edgeId && c.target !== null,
   );
@@ -141,6 +179,18 @@ export function availablePlatform(
     )
       return prepared;
   }
+}
+
+export function availablePlatform(
+  s: GameState,
+  c: Consist,
+  service: Service,
+  d: Direction,
+  avoid?: string,
+): StopMarker | undefined {
+  const options = platformOptions(s, c, service, d);
+  const fixed = committedPlatform(s, c, options);
+  if (fixed) return fixed;
   const ids = platformTracks(s.network, d === 'eastbound' ? 1 : -1);
   const preferred =
     service !== 'passenger' || d === 'westbound' ? ids[1] : ids[0];
@@ -148,5 +198,8 @@ export function availablePlatform(
     (m) =>
       m.position.edgeId !== avoid && stationTrackFree(s, c, m.position.edgeId),
   );
-  return free.find((m) => m.position.edgeId === preferred) ?? free[0];
+  const chosen = free.find((m) => m.position.edgeId === preferred) ?? free[0];
+  return chosen && service === 'passenger'
+    ? quickEntry(s, c, d, free, chosen)
+    : chosen;
 }

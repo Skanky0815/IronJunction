@@ -54,10 +54,11 @@ export function setPhase(run: Run, phase: ThroughPhase) {
     emit(run.s, `${who(run)}: ${throughLabels[phase]}`);
 }
 
+export const DISPATCH_INTERVAL = 2;
 export function cooledDown(t: { cooldown: number }, dt: number) {
   t.cooldown = Math.max(0, t.cooldown - dt);
   if (t.cooldown > 1e-7) return false;
-  t.cooldown = 2;
+  t.cooldown = DISPATCH_INTERVAL;
   return true;
 }
 

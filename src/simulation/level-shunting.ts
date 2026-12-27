@@ -1,6 +1,6 @@
 import { exchangeRun } from './exchange-plan';
 import type { Network, GameState, CargoOrder } from '../shared/types';
-import { duty } from './level-services';
+import { yard } from './level-services';
 import { ownVehicle } from './prices';
 
 import { networkLevel } from '../levels/catalog';
@@ -8,7 +8,7 @@ export function localTracks(n: Network) {
   return networkLevel(n)?.shunting ?? { extra: [], pullOut: [] };
 }
 export function exchangeYard(s: GameState) {
-  return exchangeRun(s) ? duty(s, 'exchange')?.yard : undefined;
+  return exchangeRun(s) ? yard(s) : undefined;
 }
 export function formationTracks(s: GameState) {
   const yard = exchangeYard(s);

@@ -38,11 +38,11 @@ it('startet Personen- und Durchgangszüge nach festem Takt, die Übergabe nur au
 it('plant die kommenden Züge des festen Fahrplans mit wechselnder Richtung', () => {
   const s = createGame();
   const rows = upcomingTrains(s).map((t) => [t.category, t.due / 3600, t.to]);
-  expect(rows.slice(0, 3)).toEqual([
+  expect(rows.slice(0, 2)).toEqual([
     ['P', 8.25, 'Westhafen'],
     ['P', 8.75, 'Lindenau'],
-    ['Dg', 8.75, 'Westhafen'],
   ]);
+  expect(rows.some(([category]) => category === 'Dg')).toBe(false);
   expect(rows).toContainEqual(['D', 9.25, 'Westhafen']);
   const first = upcomingTrains(s)[0];
   expect(first.plannedDeparture! - first.plannedArrival).toBe(120);

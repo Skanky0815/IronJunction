@@ -1,10 +1,13 @@
+import { idleDemand } from './demand-traffic';
 import { initialTrainNumbers } from './service-start';
-import { slotRuns, operatingRuns, type OperatingRun } from './operating-runs';
+import { withinDispatchWindow } from './dispatch-due';
+import { operatingRuns, type OperatingRun } from './operating-runs';
 import type { GameState } from '../shared/types';
 import { emit } from './engine-events';
 import { book, settleUpkeep } from './ledger';
 import { NIGHT_FEE, ownVehicle } from './prices';
 import { freightWho } from './freight-phases';
+import { linkedTrainAt } from './timetable';
 import { trainLabel } from './train-numbers';
 import { trainName } from './neighbours';
 import { produceOvernight } from './night-production';
@@ -41,7 +44,7 @@ function activeRun(s: GameState, trip: OperatingRun) {
 export function runLabel(s: GameState, trip: OperatingRun) {
   switch (trip.kind) {
     case 'dispatch':
-      return regularLabel(s, trip.key);
+      return regularLabel(s, trip.key, trip.consistId);
     case 'manual':
       return trip.guide.inbound;
     case 'transfer':
@@ -77,21 +80,32 @@ export function runningTrains(s: GameState) {
 function pendingTrains(s: GameState) {
   if (inServiceHours(s.time)) return [];
   const morning = nextServiceStart(s.time);
-  return slotRuns(s)
-    .filter(
-      (r) =>
-        r.phase === 'scheduled' && r.slot >= morning - DAY && r.slot < morning,
-    )
-    .sort((a, b) => a.due - b.due)
-    .map((r) => {
+  return operatingRuns(s)
+    .flatMap((r) => {
+      if (r.phase !== 'scheduled') return [];
+      if (idleDemand(s, r.consistId)) return [];
+      if (
+        r.kind === 'dispatch' &&
+        r.run.enabled &&
+        withinDispatchWindow(s, r.run)
+      ) {
+        const due = r.run.nextDue;
+        const planned = linkedTrainAt(s, r.service, r.consistId, due);
+        return [{ label: trainLabel(planned) || runLabel(s, r), due }];
+      }
+      if (
+        r.kind !== 'slot' ||
+        r.run.slot < morning - DAY ||
+        r.run.slot >= morning
+      )
+        return [];
       const category = lineFor(s, r.service).category;
-      return (
-        trainLabel({ category, number: r.number }) +
-        ' (Start ' +
-        clock(r.due) +
-        ' Uhr)'
-      );
-    });
+      return [
+        { label: trainLabel({ category, number: r.run.number }), due: r.due },
+      ];
+    })
+    .sort((a, b) => a.due - b.due)
+    .map(({ label, due }) => label + ' (Start ' + clock(due) + ' Uhr)');
 }
 
 export function dayEndStatus(s: GameState) {

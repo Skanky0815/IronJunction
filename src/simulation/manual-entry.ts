@@ -122,7 +122,11 @@ export function throughApproach(s: GameState, c: Consist) {
 
 export function platformAssignment(s: GameState, c: Consist) {
   if (s.interlockingMode !== 'manual' || !c.signalWait) return;
-  const passenger = [s.passenger, s.counterPassenger].find(
+  const passenger = [
+    s.passenger,
+    s.counterPassenger,
+    ...(s.linked?.reliefs ?? []),
+  ].find(
     (p) => p?.consistId === c.id && ['arriving', 'atSignal'].includes(p.phase),
   );
   const stopping = THROUGH_SERVICES.some((id) => {

@@ -1,6 +1,7 @@
 import type { GameState, LineBlockState, LineTrain } from '../shared/types';
-import { accelerationLimit, integrateMotion } from './motion';
-import { runLimit } from './line-run';
+import { brakingDistance, accelerationLimit, integrateMotion } from './motion';
+import { rollingPassage } from './linked-schedule';
+import { LINE_VMAX, runLimit } from './line-run';
 import {
   consistOfTrain,
   headSection,
@@ -52,8 +53,22 @@ function endAuthority(
   open: boolean,
 ) {
   const length = virtualLength(s, line.id);
-  if (t.direction === 'outbound') return length + trainLength(s, t.consistId);
+  if (t.direction === 'outbound') {
+    const end = length + trainLength(s, t.consistId);
+    if (end - t.position > brakingDistance(LINE_VMAX) + 10) return end;
+    const c = s.linked && consistOfTrain(s, t);
+    return c && rollingPassage(s, c, line.id) ? end + OPEN_END : end;
+  }
   return open ? length + OPEN_END : length;
+}
+
+function waitingAtPortal(s: GameState, line: LineBlockState, t: LineTrain) {
+  return (
+    s.linked?.plans?.[t.consistId] &&
+    t.direction === 'inbound' &&
+    t.position >= virtualLength(s, line.id) &&
+    !t.speed
+  );
 }
 
 function stepTrain(
@@ -65,6 +80,7 @@ function stepTrain(
 ) {
   const c = consistOfTrain(s, t);
   if (!c) return;
+  if (waitingAtPortal(s, line, t)) return;
   const authority = authorityOf(s, line, t, open);
   const train = { ...c, movementMode: 'train' as const, speed: t.speed };
   const motion = integrateMotion(

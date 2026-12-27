@@ -6,15 +6,17 @@ import { mark } from '../ledger/format';
 function OrderItem() {
   return (
     <li>
-      Im Handbetrieb bestimmst du die Reihenfolge. Prüfe bei einer Kreuzung, ob
-      für beide Züge ein passendes Gleis frei ist. Wird ein Gegenzug im Bahnhof
-      bereitgestellt, halte sein Gleis schon vor der Abfahrt frei. Mit{' '}
-      <b>Vorlassen</b>
-      ziehst du einen wartenden Zug beim Nachbarn vor. In der Automatik wartet
-      ein Zug beim Nachbarn, wenn abgestellte Wagen die Einfahrt versperren und
-      kein passendes Ausweichgleis frei ist. Räume das gemeldete Gleis. Die
-      Automatik hält die Ausfahrt für einen entgegenkommenden Durchgangszug
-      frei.
+      Im Handbetrieb bestimmst du die Reihenfolge. Halte für eine Zugkreuzung
+      zwei ausreichend lange Bahnsteiggleise frei. Die Automatik kann dann beide
+      Züge gleichzeitig auf den Bahnhof zufahren lassen. Wird ein Gegenzug im
+      Bahnhof bereitgestellt, halte sein Gleis schon vor der Abfahrt frei. Mit{' '}
+      <b>Vorlassen</b> ziehst du einen wartenden Zug beim Nachbarn vor. In der
+      Automatik wartet ein Zug beim Nachbarn, wenn abgestellte Wagen die
+      Einfahrt versperren und kein passendes Ausweichgleis frei ist. Räume das
+      gemeldete Gleis. Für eine fällige Rückfahrt vom Wendebahnhof kann die
+      Automatik einen Durchgangszug ins Ausweichgleis leiten. Bei der letzten
+      Fahrt eines Takts kann der Personenzug schon am Bahnsteig warten, während
+      der Gegenzug durchfährt. Halte dafür ein separates Bahnsteiggleis frei.
     </li>
   );
 }
@@ -101,8 +103,8 @@ export function DayEndSection() {
       <ul>
         <li>
           Bei Tagesabrechnung fragt dich das Spiel um 21:00 Uhr, ob du den
-          Dienst beenden willst. Ein Zug aus einem Nachbarbahnhof kann auch nach
-          21:00 Uhr starten. Mit <b>Weiterspielen</b> bleibt der Knopf{' '}
+          Dienst beenden willst. Bereits gemeldete Züge können auch nach 21:00
+          Uhr beim Nachbarn abfahren. Mit <b>Weiterspielen</b> bleibt der Knopf{' '}
           <b>Dienst beenden</b> neben der Uhr, bis du den Tag abschließt.
         </li>
         <li>
@@ -249,10 +251,11 @@ export function PassengerSection() {
     <Section title="Bahnsteighalt und Durchfahrt">
       <ul>
         <li>
-          Prüfe vor der Einfahrt, ob der Zug am Bahnhof halten soll. Wähle für
-          den Fahrgastwechsel ein Bahnsteiggleis, auf das der ganze Zug passt.
-          Achte auch darauf, ob der Zug von dort weiterfahren kann. Bei
-          ungeeigneter Einfahrt meldet sich der Lokführer über Funk.
+          Wähle für einen Halt ein Bahnsteiggleis, auf das der Zug passt und von
+          dem er weiterfahren kann. Bei falscher Einfahrt funkt der Lokführer.
+          Im Mehrspielerbetrieb kann die Automatik stark verspätete Personenzüge
+          über ein schnelleres Gleis einfahren lassen. Je nach Linie lässt sich
+          der Halt bis zur Mindesthaltezeit verkürzen.
         </li>
         <li>
           Die Türen öffnen sich zum Bahnsteig, auch die Ladetüren und die
@@ -316,14 +319,19 @@ function TrafficGuide() {
     <>
       <p>
         Im <b>Fahrplan</b> erkennst du durchgehende Züge an derselben Zugnummer.
-        Halte Gleis und Zufahrt frei. Beim D-Zug können sich P 8 und T 18
-        abwechseln. Prüfe vor dem Beistellen von Expressgut die Zuglänge.
-        Verspätungen können die Rückfahrt verschieben. „Vorlassen“ gilt nur für
-        die gewählte Zugfahrt. „Zugläufe im Netz“ zeigt geplante Abfahrten und
-        die Ankunft am Ziel. Darunter stehen die Soll- und Ist-Zeiten deines
-        Bahnhofs. Bei manuellen Fahrten siehst du die Richtzeiten vor Ort. Ein
-        Strich bedeutet, dass es für diesen Streckenpunkt keine Zeitvorgabe
-        gibt.
+        Durchgangsgüterzüge erscheinen erst bei Bedarf. Achte auf die
+        Ankündigung und halte in gemeinsamen Partien die Einfahrt frühzeitig
+        frei, damit der Zug ohne Zwischenhalt einfahren kann. Die Zeiten der
+        Gegenzüge hängen vom besetzten Nachbarbahnhof ab. Sonderzüge können für
+        den Regelverkehr später oder vor der letzten Zugübergabe früher
+        eingeplant werden. Achte auf die angekündigte Zeit und halte die
+        Durchfahrt frei. Beim D-Zug können sich P 8 und T 18 abwechseln. Prüfe
+        vor dem Beistellen von Expressgut die Zuglänge. Verspätungen können die
+        Rückfahrt verschieben. „Vorlassen“ gilt nur für die gewählte Zugfahrt.
+        „Zugläufe im Netz“ zeigt geplante Abfahrten und die Ankunft am Ziel.
+        Darunter stehen die Soll- und Ist-Zeiten deines Bahnhofs. Bei manuellen
+        Fahrten siehst du die Richtzeiten vor Ort. Ein Strich bedeutet, dass es
+        für diesen Streckenpunkt keine Zeitvorgabe gibt.
       </p>
       <StationTraffic />
     </>

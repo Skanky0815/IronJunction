@@ -1,3 +1,5 @@
+import { inServiceHours } from './service-day';
+import { passengerFor } from './linked-rotation';
 import { regularRun, manualService, type OperatingRun } from './operating-runs';
 import { operation, runEnds, scheduledPlatform } from './run-intent';
 import { plannedMoves } from './station-moves';
@@ -6,8 +8,8 @@ import { counterPlatform } from './counter-plan';
 import { movesAlong } from './station-routes';
 import { exitGoal } from './portals';
 import { consistLength } from './track';
-import { throughPlatform } from './train-goals';
-import { stationArrival, stationOf } from './station-arrival';
+import { throughPlatform, markerFits, availablePlatform } from './train-goals';
+import { stationArrival, stationOf, stationTrackFree } from './station-arrival';
 import { PW_DETACHED_PHASES } from './freight-pw';
 import { passengerTrack } from './passenger-crossings';
 import type { Consist, GameState, ThroughServiceId } from '../shared/types';
@@ -54,8 +56,7 @@ const passengerIndex = {
 };
 
 function passengerItinerary(s: GameState, c: Consist): Itinerary {
-  const p =
-    c.id === s.counterPassenger?.consistId ? s.counterPassenger : s.passenger!;
+  const p = passengerFor(s, c.id)!;
   return {
     moves: passengerMoves(s.network, p.direction, passengerTrack(s, p)),
     index: passengerIndex[p.phase],
@@ -340,4 +341,48 @@ export function entryConflict(s: GameState, newcomer: Consist) {
   if (!own) return null;
   const entry = own.moves[0].passes[0];
   return conflictFrom(s, newcomer, { ...own, index: 0, current: [entry] });
+}
+
+function meetingStop(s: GameState, c: Consist) {
+  const trip = regularRun(s, c.id);
+  if (!trip || operation(s, trip) !== 'stop' || !c.vehicleIds.length) return;
+  const path = itinerary(s, c);
+  const track = path?.moves[1]?.stand[0];
+  if (!path || !track || !stationTrackFree(s, c, track)) return;
+  const stop =
+    trip.kind === 'slot'
+      ? scheduledPlatform(s.network, trip.run)
+      : availablePlatform(s, c, trip.service, trip.run.direction)?.position;
+  if (!stop || stop.edgeId !== track || !markerFits(s, c, stop)) return;
+  return { ...path, current: path.moves[0].stand, index: 1, track };
+}
+
+function finalCrossing(s: GameState, c: Consist, other: Consist) {
+  const trip = regularRun(s, c.id);
+  if (!trip || trip.kind !== 'dispatch' || !inServiceHours(trip.run.nextDue))
+    return;
+  if (inServiceHours(trip.run.nextDue + trip.run.interval)) return;
+  const pass = regularRun(s, other.id);
+  if (!pass || operation(s, pass) !== 'pass') return;
+  const path = itinerary(s, other);
+  if (!path || path.index !== 0 || path.moves.length !== 2) return;
+  return { ...path, current: path.moves[0].stand, index: 1 };
+}
+
+export function canMeetAtStation(s: GameState, c: Consist, other: Consist) {
+  if (s.interlockingMode !== 'automatic') return false;
+  const first = meetingStop(s, c);
+  const second = meetingStop(s, other);
+  if (!first && !second) return false;
+  const a = first ?? finalCrossing(s, other, c);
+  const b = second ?? finalCrossing(s, c, other);
+  if (!a || !b) return false;
+  if (first && second && first.track === second.track) return false;
+  if (first && !second && b.moves[1].passes.includes(first.track)) return false;
+  if (second && !first && a.moves[1].passes.includes(second.track))
+    return false;
+  const active = activeItineraries(s, c, a).filter(
+    (t) => t.other.id !== other.id,
+  );
+  return completableAll([a, b, ...active.map((t) => t.theirs)]);
 }

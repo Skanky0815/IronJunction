@@ -1,7 +1,31 @@
 import type { Commodity } from './economy-types';
-import type { TrainRun, Vehicle } from './types';
+import type { TrainRun, Vehicle, PassengerTraffic } from './types';
+
+export type Passage = {
+  type: 'passage';
+  speed?: number;
+  train: TrainRun;
+  vehicles: Vehicle[];
+  cargo: LinkedCargo[];
+  brakes: string[];
+  to: string;
+  order?: number;
+  returnFor?: string;
+  station: string;
+  id: string;
+  at: number;
+};
 
 export type LinkedGame = {
+  pending?: Passage[];
+  counterOrigin?: string;
+  awaiting?: Record<string, string>;
+  transit?: Record<string, Commodity>;
+  yardWagons?: string[];
+  reliefs?: PassengerTraffic[];
+  plans?: Record<string, Vehicle[]>;
+  inbox?: Record<string, Passage>;
+  receipts?: Record<string, number>;
   partner: string;
   numberOffset: number;
   traded: Partial<Record<Commodity, number>>;
@@ -43,6 +67,7 @@ export type LineTransfer = {
 };
 
 export type LineRequest =
+  | Passage
   | {
       type: 'offer';
       id: string;

@@ -1,3 +1,4 @@
+import { selectPair } from '../levels/network/linked-pair';
 import type { LineRequest } from '../shared/linked-types';
 import type {
   ClockAction,
@@ -17,21 +18,27 @@ export type Match = {
   seats: Record<string, Seat>;
 };
 
-export const MATCH_STATIONS = ['falkenried', 'westhafen'];
 const SPEEDS = [1, 2, 4, 8];
 const MAX_LAG = 400;
 
 const noWish = (): ClockWish => ({ resume: false, speed: null });
 const seat = (): Seat => ({ token: null, tick: 0, wish: noWish() });
 
-export function createMatch(code: string, version: string): Match {
+export function createMatch(
+  code: string,
+  version: string,
+  station?: string | null,
+  partner?: string | null,
+): Match {
   return {
     code,
     version,
     paused: false,
     speed: 1,
     office: lineOffice(),
-    seats: Object.fromEntries(MATCH_STATIONS.map((id) => [id, seat()])),
+    seats: Object.fromEntries(
+      selectPair(station, partner).map(({ id }) => [id, seat()]),
+    ),
   };
 }
 
@@ -108,7 +115,10 @@ export function matchRequest(
   request: LineRequest,
 ) {
   if (request.station !== station) throw Error('Falscher Bahnhof.');
-  if (request.type === 'offer' && request.to !== partnerOf(match, station))
+  if (
+    (request.type === 'offer' || request.type === 'passage') &&
+    request.to !== partnerOf(match, station)
+  )
     throw Error('Unbekanntes Ziel.');
   return handleRequest(match.office, request);
 }

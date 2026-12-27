@@ -1,6 +1,6 @@
-import type { LineRequest, LineTransfer } from './linked-types';
+import type { Passage, LineRequest, LineTransfer } from './linked-types';
 
-export const LINKED_PROTOCOL = 1;
+export const LINKED_PROTOCOL = 3;
 
 export type ClockAction =
   { kind: 'pause' } | { kind: 'resume' } | { kind: 'speed'; speed: number };
@@ -10,7 +10,9 @@ export type LinkedClientMessage =
       type: 'hello';
       code: string | null;
       station: string | null;
+      partner?: string | null;
       token: string;
+      hasState?: boolean;
       version: string;
     }
   | { type: 'requests'; requests: LineRequest[] }
@@ -36,9 +38,10 @@ export type LinkedServerMessage =
       code: string;
       station: string;
       partner: string;
+      passages?: Passage[];
       transfers: LineTransfer[];
     }
-  | { type: 'view'; transfers: LineTransfer[] }
+  | { type: 'view'; passages?: Passage[]; transfers: LineTransfer[] }
   | { type: 'clock'; clock: LinkedClock }
   | { type: 'refused'; message: string };
 
@@ -64,6 +67,7 @@ export type LinkedStart = {
   server: string;
   code: string | null;
   station: string | null;
+  partner?: string | null;
   token: string;
 };
 

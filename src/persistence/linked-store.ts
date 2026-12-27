@@ -46,7 +46,17 @@ export function saveLinked(record: LinkedRecord) {
   );
 }
 
-export function loadLinked(code: string, station: string) {
+export async function loadLinked(code: string, station: string | null) {
+  if (!station) {
+    const prefix = keyOf(code, '');
+    const range = IDBKeyRange.bound(prefix, prefix + '\uffff');
+    const records = await run<LinkedRecord[]>('readonly', (store) =>
+      store.getAll(range, 2),
+    );
+    if (records.length > 1)
+      throw Error('Bitte wähle den Bahnhof unter „Fortsetzen“.');
+    return records[0];
+  }
   return run<LinkedRecord | undefined>('readonly', (store) =>
     store.get(keyOf(code, station)),
   );
@@ -57,6 +67,5 @@ export async function linkedMatches(): Promise<LinkedMatch[]> {
   const all = await run<LinkedRecord[]>('readonly', (store) => store.getAll());
   return all
     .map(({ code, station, savedAt }) => ({ code, station, savedAt }))
-    .sort((a, b) => b.savedAt - a.savedAt)
-    .slice(0, 3);
+    .sort((a, b) => b.savedAt - a.savedAt);
 }

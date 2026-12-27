@@ -21,16 +21,15 @@ it('verknüpft die Trassen beider Richtungen über dieselbe Zugnummer und Überg
       trips.filter((t) => t.service === service).map((t) => t.number),
     ).not.toContain(train.number);
   }
-  for (const service of ['passenger', 'goods'] as const) {
-    const [out, back] = trips.filter((t) => t.service === service);
-    const local = runs.filter((t) => t.service === service && !t.counter);
-    expect(local[0].number).toBe(out.number);
-    expect(local[0].entry).toBe('branch');
-    expect(local[0].due).toBe(out.plannedDeparture);
-    const returning = service === 'passenger' ? local[0] : local[1];
-    expect(returning.exit).toBe('branch');
-    expect(returning.departure).toBe(back.due);
-  }
+  expect(trips.some((r) => r.service === 'goods')).toBe(false);
+  expect(runs.some((r) => r.service === 'goods')).toBe(false);
+  const [out, back] = trips.filter((t) => t.service === 'passenger');
+  const local = runs.find((t) => t.service === 'passenger' && !t.counter)!;
+  expect(local.number).toBe(out.number);
+  expect(local.entry).toBe('branch');
+  expect(local.due).toBe(out.plannedDeparture);
+  expect(local.exit).toBe('branch');
+  expect(local.departure).toBe(back.due);
 }, 30000);
 
 it('berücksichtigt den Vorlauf nur bei tatsächlich durchfahrenen Stationen', () => {

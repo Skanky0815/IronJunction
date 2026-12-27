@@ -1,3 +1,6 @@
+import { imminentMeeting } from './line-commitment';
+import { runLimit } from './line-run';
+import { takePassage, waitsForPassage } from './linked-schedule';
 import { localName } from './level-services';
 import type { Consist, GameState, LineBlockState } from '../shared/types';
 import {
@@ -37,20 +40,30 @@ function outboundBusy(s: GameState, line: LineBlockState) {
   );
 }
 
-function readyPassenger(s: GameState, line: LineBlockState) {
-  if (s.interlockingMode !== 'automatic' || line.trains.length) return null;
+function readyPassenger(s: GameState, line: LineBlockState, c: Consist) {
+  if (s.interlockingMode !== 'automatic') return null;
   const freight = s.freight;
   if (
-    !freight ||
-    !s.consists.some((c) => c.id === freight.consistId && !c.offstage)
+    !s.linked?.reliefs?.length &&
+    (line.trains.length ||
+      !freight ||
+      !s.consists.some((c) => c.id === freight.consistId && !c.offstage))
   )
     return null;
-  const ready = [s.passenger, s.counterPassenger].find(
+  const ready = [
+    s.passenger,
+    s.counterPassenger,
+    ...(s.linked?.reliefs ?? []),
+  ].find(
     (p) =>
-      p?.phase === 'departing' &&
+      p &&
+      (p.phase === 'departing' ||
+        (s.linked?.reliefs?.length && p.phase === 'boarding')) &&
       serviceExit(s.network, 'passenger', travelOf(p.direction)).lineId ===
         line.id,
   );
+  const other = ready && s.consists.find((x) => x.id === ready.consistId);
+  if (other && imminentMeeting(s, other, c)) return null;
   return ready
     ? `Ausfahrt von ${trainName(s, ready.consistId)} aus ${localName(s)} hat Vorrang.`
     : null;
@@ -74,7 +87,7 @@ export function inboundDepartureReason(
   }
   if (outboundBusy(s, line))
     return `${lineDef(s.network, line.id).name}: Ausfahrt aus ${localName(s)} hat Vorrang.`;
-  return readyPassenger(s, line);
+  return readyPassenger(s, line, c);
 }
 
 function arrivedAtEnd(s: GameState, lineId: string, t: LineTrain) {
@@ -107,10 +120,33 @@ export function lineArrival(
       reason: null,
     };
   if (s.time < departAt) return WAITING;
+  if (waitsForPassage(s, c, portalId))
+    return {
+      ...WAITING,
+      reason: 'Zug hat den Nachbarbahnhof noch nicht verlassen.',
+    };
+  return startArrival(s, c, portalId, line, announce);
+}
+function startArrival(
+  s: GameState,
+  c: Consist,
+  portalId: string,
+  line: LineBlockState,
+  announce: boolean,
+): LineArrival {
+  const received = takePassage(s, c, portalId);
   const reason =
     departureReason(s, c, portalId) ?? inboundDepartureReason(s, line, c);
-  if (!reason) departInbound(s, line, c, announce);
-  return { ...WAITING, reason };
+  if (reason) return { ...WAITING, reason };
+  departInbound(s, line, c, announce);
+  if (!received) return WAITING;
+  line.trains.at(-1)!.position = virtualLength(s, line.id);
+  if (!(received.speed > 0)) return WAITING;
+  return {
+    arrived: true,
+    speed: Math.min(received.speed, runLimit(s, c)),
+    reason: null,
+  };
 }
 
 export function inboundEntryOpen(s: GameState, lineId: string, t: LineTrain) {

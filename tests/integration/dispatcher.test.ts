@@ -1,3 +1,4 @@
+import { passengerPlatform } from '../../src/simulation/passenger-crossings';
 import { startStation } from '../../src/simulation/district';
 import { describe, expect, it } from 'vitest';
 import type { GameState } from '../../src/shared/types';
@@ -117,4 +118,24 @@ it('prüft das Zielgleis der Trasse unabhängig von der parallelen Hauptstrecke'
   parked.path = original;
   parked.head = originalHead;
   expect(reason()).toBeNull();
+});
+
+it('lässt Gegenzüge nur bei zwei passenden freien Bahnsteigen gleichzeitig anfahren', () => {
+  const s = createWorld();
+  parkShunterInShed(s);
+  applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
+  configurePassenger(s, true, 1800);
+  arrivedNow(s, 'passenger');
+  const counter = consist(s, s.counterPassenger!.consistId);
+  const first = consist(s, s.passenger!.consistId);
+  expect(entryReason(s, counter)).toBeNull();
+  const engine = s.vehicles[counter.vehicleIds[0]];
+  engine.length += 1000;
+  expect(entryReason(s, counter)).toContain('Gegenzug');
+  engine.length -= 1000;
+  const stop = passengerPlatform(s, s.passenger!)!.position;
+  const blocker = s.consists.find((c) => c.id !== first.id && !c.offstage)!;
+  blocker.path = [{ edgeId: stop.edgeId, direction: 1 }];
+  blocker.head = s.network.edges[stop.edgeId].geometry.length / 2;
+  expect(entryReason(s, counter)).toContain('Gegenzug');
 });

@@ -1,20 +1,21 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { linkedCode, linkedUrl } from '../../application/linked-request';
+import { throughCategories } from '../../simulation/linked-schedule';
 import { levelData } from '../../levels/catalog';
 import {
   linkedMatches,
   type LinkedMatch,
 } from '../../persistence/linked-store';
-import { isStationKey, type StationKey } from '../../shared/district';
+import { linkedPairs, type LinkedPair } from '../../levels/network/linked-pair';
+import { isStationKey } from '../../shared/district';
 import type { AppCtx } from '../app/derive';
 import { unsaved } from '../menu/menu-actions';
 
-const STATIONS: StationKey[] = ['falkenried', 'westhafen'];
 const nameOf = (id: string) =>
   isStationKey(id) ? levelData(id).station.name : id;
-const go = (code: string | null, station: string | null) =>
-  location.assign(linkedUrl(code, station).href);
+const go = (code: string | null, station: string | null, partner?: string) =>
+  location.assign(linkedUrl(code, station, partner).href);
 
 function useMatches() {
   const [matches, setMatches] = useState<LinkedMatch[]>([]);
@@ -52,20 +53,57 @@ function JoinForm() {
   );
 }
 
+function StationButtons({ pair }: { pair: LinkedPair }) {
+  return pair.map(({ id }, i) => (
+    <button
+      key={id}
+      type="button"
+      className="secondary"
+      onClick={() => go(null, id, pair[1 - i].id)}
+    >
+      {nameOf(id)} übernehmen
+    </button>
+  ));
+}
+
+function Services({ pair }: { pair: LinkedPair }) {
+  const categories = throughCategories(
+    levelData(pair[0].id),
+    levelData(pair[1].id),
+  );
+  return (
+    <p>
+      {categories.length
+        ? 'Eigene Übergaben und durchgehende Züge (' +
+          categories.join(', ') +
+          ')'
+        : 'Eigene Übergaben, getrennte Fahrpläne'}
+    </p>
+  );
+}
+
 function CreateButtons() {
+  const pairs = linkedPairs();
+  const [index, setIndex] = useState(0);
+  const pair = pairs[index];
+  if (!pair) return null;
   return (
     <div className="linked-create">
       <h3>Neue Partie</h3>
-      {STATIONS.map((id) => (
-        <button
-          key={id}
-          type="button"
-          className="secondary"
-          onClick={() => go(null, id)}
-        >
-          {nameOf(id)} übernehmen
-        </button>
-      ))}
+      <label htmlFor="linked-pair">Strecke</label>
+      <select
+        id="linked-pair"
+        value={index}
+        onChange={(event) => setIndex(Number(event.target.value))}
+      >
+        {pairs.map(([a, b], i) => (
+          <option key={a.id + '-' + b.id} value={i}>
+            {nameOf(a.id)} ↔ {nameOf(b.id)}
+          </option>
+        ))}
+      </select>
+      <Services pair={pair} />
+      <StationButtons pair={pair} />
     </div>
   );
 }
@@ -102,8 +140,7 @@ export function LinkedMenu({
     <div className="linked-menu">
       <h2>Gemeinsam spielen</h2>
       <p>
-        Zwei Spieler führen Falkenried und Westhafen und schicken sich echte
-        Züge.
+        Wähle die gemeinsame Strecke und übernimm einen der beiden Bahnhöfe.
       </p>
       {pause && unsaved(ctx) && (
         <p role="status">

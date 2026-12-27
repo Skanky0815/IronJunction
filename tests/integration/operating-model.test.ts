@@ -86,7 +86,7 @@ it('verknüpft Regelzüge, Wende, Dg und Richtzeiten ohne Verweisgleichheit', ()
     const rows = networkTrains(w);
     expect(rows.filter((r) => r.number === 202)).toHaveLength(1);
     const local = dayTrains(f);
-    for (const n of [802, 803, 6702, 6703, 102, 12]) {
+    for (const n of [802, 803, 102, 12]) {
       const run = rows.find((r) => r.number === n)!;
       const station = run.calls.find((c) => c.id === 'falkenried')!;
       const train = local.find((r) => r.number === n)!;
@@ -94,16 +94,10 @@ it('verknüpft Regelzüge, Wende, Dg und Richtzeiten ohne Verweisgleichheit', ()
       if (train.plannedDeparture !== null)
         expect(station.departure).toBe(train.plannedDeparture);
     }
-    for (const run of scheduledDay(w).filter((r) => r.service === 'goods')) {
-      const stop = rows
-        .find((r) => r.number === run.number)!
-        .calls.find((c) => c.id === 'westhafen');
-      expect(stop).toMatchObject({
-        due: run.due,
-        arrival: run.arrival,
-        departure: run.departure,
-      });
-    }
+    expect(rows.some((r) => r.number === 6702 || r.number === 6703)).toBe(
+      false,
+    );
+    expect(scheduledDay(w).some((r) => r.service === 'goods')).toBe(false);
     const wende = scheduledDay(w).find((r) => r.number === 802)!;
     expect(rows.find((r) => r.number === 802)!.calls.at(-1)!.arrival).toBe(
       wende.arrival,

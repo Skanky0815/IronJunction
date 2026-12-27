@@ -1,3 +1,5 @@
+import { linkedTrainAt } from './timetable';
+import { nextRotation } from './linked-rotation';
 import { travelOf } from './portals';
 import { dailySlots, routeFor } from './district-plan';
 import { duties } from './level-services';
@@ -80,14 +82,34 @@ function announcedNumber(s: GameState, t: Regular, k: number) {
 function regularRuns(s: GameState, service: RegularService, until: number) {
   const t = s[service];
   if (!t?.enabled) return [];
+  const others = service === 'passenger' ? (s.linked?.reliefs ?? []) : [];
+  return [t, ...others].flatMap((train) =>
+    previewRuns(s, service, train, until),
+  );
+}
+
+function previewRuns(
+  s: GameState,
+  service: RegularService,
+  t: Regular,
+  until: number,
+) {
   const runs: PlannedTrain[] = [];
+  if (!t.enabled) return runs;
   const offset = t.phase === 'scheduled' ? 0 : 1;
+  let next = t.nextDue;
   for (const due of dailySlots(t.nextDue, t.interval, until)) {
+    if (due < next) continue;
     const k = Math.round((due - t.nextDue) / t.interval);
     const heading = alternatingDirection(travelOf(t.direction), k + offset);
-    const run = plannedRun(s, service, due, heading);
-    run.number = announcedNumber(s, t, k);
+    const run = plannedRun(s, service, due, heading, t.consistId);
+    run.number =
+      linkedTrainAt(s, service, t.consistId, due)?.number ??
+      announcedNumber(s, t, k);
     if (pending(s, t, due, k) || unannounced(s, run)) runs.push(run);
+    next =
+      nextRotation(s, { consistId: t.consistId, nextDue: due }) ??
+      due + t.interval;
   }
   return runs;
 }
@@ -116,7 +138,9 @@ export function upcomingTrains(
 ) {
   return duties(s)
     .flatMap((d) =>
-      d.kind === 'dispatch' && !routeFor(s, d.service).variable
+      d.kind === 'dispatch' &&
+      !routeFor(s, d.service).variable &&
+      !routeFor(s, d.service).demand
         ? [d.service]
         : [],
     )

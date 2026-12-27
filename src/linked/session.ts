@@ -6,6 +6,7 @@ import {
   type LineOffice,
 } from './line-office';
 import { advanceTo, exchange, type LinkedStation } from './station';
+import type { LinkedPair } from '../levels/network/linked-pair';
 import { startLinkedStations } from './start';
 
 export type Link = {
@@ -27,8 +28,11 @@ export const directLink: Link = {
   online: () => true,
 };
 
-export function linkedSession(link: Link = directLink): LinkedSession {
-  const stations = [...startLinkedStations()];
+export function linkedSession(
+  link: Link = directLink,
+  pair?: LinkedPair,
+): LinkedSession {
+  const stations = [...startLinkedStations(pair)];
   const session = { office: lineOffice(), stations, checkpoints: {}, link };
   for (const station of stations) saveCheckpoint(session, station);
   return session;
@@ -45,20 +49,22 @@ export function restartStation(session: LinkedSession, id: string) {
 }
 
 export function commitment(station: LinkedStation) {
-  return [
-    ...station.applied,
-    ...station.entering,
-    ...station.outgoing.map((o) => `${o.id}:${o.request.type}`),
-    ...Object.keys(station.answers),
-  ].join();
+  return JSON.stringify([
+    (station.state.linked?.pending ?? []).map((p) => p.id),
+    station.state.linked?.receipts,
+    station.applied,
+    station.entering,
+    station.outgoing.map((o) => `${o.id}:${o.request.type}`),
+    station.answers,
+  ]);
 }
 
 function stepStation(session: LinkedSession, station: LinkedStation) {
   const { office, link } = session;
   if (!link.online(station.id)) return;
-  const before = commitment(station);
+  const before = commitment(session.checkpoints[station.id]);
   const view = link.view(station.id, transfersFor(office, station.id));
-  const requests = exchange(station, view);
+  const requests = exchange(station, view, office.passages);
   if (commitment(station) !== before) saveCheckpoint(session, station);
   for (const request of link.requests(station.id, requests))
     handleRequest(office, request);

@@ -1,3 +1,4 @@
+import { bookExchange } from './demand-traffic';
 import { slotOperation, scheduledPlatform } from './run-intent';
 import { departureNumber } from './linked-plan';
 import { scheduledStop } from './passenger-exchange';
@@ -48,23 +49,13 @@ function drive(s: GameState, c: Consist, edgeId: string, distance: number) {
 }
 
 function approach(s: GameState, r: ScheduledRun, c: Consist) {
+  if (r.phase === 'scheduled' && !bookExchange(s, c, r)) {
+    r.ready = s.time + 2;
+    return;
+  }
   if (s.time < r.due) return;
   if (r.counter) return stageCounter(s, r, c);
-  if (r.phase === 'scheduled') {
-    if (exchangeAction(s, r) === 'drop') attachDeliveries(s, r, c);
-    c.train = { category: lineFor(s, r.service).category, number: r.number };
-    replenish(s.vehicles[c.vehicleIds[0]]);
-    phase(
-      s,
-      r,
-      c,
-      'inbound',
-      'Von ' +
-        neighbourAtPortal(s.network, r.entry).name +
-        ' nach ' +
-        localName(s),
-    );
-  }
+  if (r.phase === 'scheduled') startInbound(s, r, c);
   admitRun(s, c, r, {
     service: r.service,
     portal: r.entry,
@@ -74,6 +65,23 @@ function approach(s: GameState, r: ScheduledRun, c: Consist) {
       drive(s, c, ...goal(s, r, c));
     },
   });
+}
+function startInbound(s: GameState, r: ScheduledRun, c: Consist) {
+  if (c.vehicleIds.length && exchangeAction(s, r) === 'drop')
+    attachDeliveries(s, r, c);
+  c.train = { category: lineFor(s, r.service).category, number: r.number };
+  if (c.vehicleIds.length && !s.linked?.plans?.[c.id])
+    replenish(s.vehicles[c.vehicleIds[0]]);
+  phase(
+    s,
+    r,
+    c,
+    'inbound',
+    'Von ' +
+      neighbourAtPortal(s.network, r.entry).name +
+      ' nach ' +
+      localName(s),
+  );
 }
 function hand(s: GameState, node: string, branch: string) {
   const sw = s.network.switches.find((w) => w.nodeId === node)!;

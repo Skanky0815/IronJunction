@@ -85,6 +85,8 @@ function jobNumbers(level: LevelData, job: Duty) {
   if ('arrival' in route) return checkGuide(route);
   if (job.kind === 'manual') throw Error('Fehlende Richtzeiten');
   checkTiming(route, job.service);
+  if (route.demand && (job.kind === 'turn' || job.service === 'passenger'))
+    throw Error('Bedarfstrasse nur für Güterverkehr');
   if (route.reference && !route.calls.includes(route.reference))
     throw Error('Ungültiger Fahrplanbezug');
   if (job.kind === 'stop' && !(job.dwell >= 0 && job.dwell < route.interval))

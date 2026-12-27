@@ -1,3 +1,4 @@
+import { recordPassage } from './linked-schedule';
 import { manualExitPortal } from './service-portals';
 import { initialLineBlock } from './service-start';
 import { blockConflict, tickBlock, issuePermission } from './block-form-a';
@@ -361,6 +362,7 @@ function finishOutbound(s: GameState, line: LineBlockState) {
   const messages: string[] = [];
   for (const t of arrivedOutbound(s, line)) {
     line.trains = line.trains.filter((x) => x !== t);
+    if (s.linked) recordPassage(s, t.consistId, line.id, t.speed);
     messages.push(arriveAtNeighbour(s, line, t.consistId));
     if (!line.trains.length && !line.block) {
       if (lineStatus(s, line.id).state === 'free') line.direction = 'neutral';

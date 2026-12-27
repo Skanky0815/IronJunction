@@ -1,3 +1,4 @@
+import { imminentMeeting } from './line-commitment';
 import { addServiceFleet } from './service-stock';
 import { beginStop } from './passenger-exchange';
 import { startDirection } from './level-services';
@@ -169,7 +170,7 @@ function announcePassenger(s: GameState, p: Passenger, c: Consist) {
 function startPassengerVisit(s: GameState, p: Passenger, c: Consist) {
   const announce = () => {
     if (c.train) return;
-    applyNextFormation(s, p);
+    if (c.vehicleIds.length) applyNextFormation(s, p);
     announcePassenger(s, p, c);
   };
   enterService(s, c, p, 'passenger', {
@@ -188,7 +189,7 @@ function beginPassengerVisit(
   c: Consist,
   side: string,
 ) {
-  preparePassengerVehicles(s, p, c);
+  if (!s.linked?.plans?.[c.id]) preparePassengerVehicles(s, p, c);
   p.visit++;
   p.nextDue =
     p.consistId === s.counterPassenger?.consistId
@@ -347,8 +348,20 @@ export function passengerMovement(
 function passengerExit(s: GameState, p: Passenger, c: Consist) {
   return {
     portal: serviceExit(s.network, 'passenger', travelOf(p.direction)).id,
-    drive: (goal: { edgeId: string; distance: number }) =>
-      dispatchTraffic(s, c, p, who(s, p), goal.edgeId, goal.distance, 'train'),
+    drive: (goal: { edgeId: string; distance: number }) => {
+      if (
+        s.interlockingMode === 'automatic' &&
+        s.linked?.reliefs?.length &&
+        s.consists.some((other) => other !== c && imminentMeeting(s, c, other))
+      )
+        return trafficWait(
+          s,
+          p,
+          who(s, p),
+          'Wartet auf Zugkreuzung am Bahnsteig.',
+        );
+      dispatchTraffic(s, c, p, who(s, p), goal.edgeId, goal.distance, 'train');
+    },
     blocked: () =>
       trafficWait(
         s,

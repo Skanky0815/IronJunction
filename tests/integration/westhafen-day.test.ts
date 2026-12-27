@@ -26,11 +26,10 @@ it('Westhafen fährt den Betriebstag einschließlich D 203 bis zum nächsten Die
     tick(s);
     if (i % 20) continue;
     if (i === (SERVICE_END - SERVICE_START) / FIXED_DT) {
-      expect(dayEndBlockers(s)).toEqual(['Dg 6708 (Start 21:08 Uhr)']);
-      const evening = structuredClone(s);
-      applyCommand(evening, { type: 'endDay' });
-      expect(evening.time).toBe(s.time);
-      expect(evening.events.at(-1)?.message).toContain('Dg 6708');
+      expect(dayEndBlockers(s)).toEqual([]);
+      expect(
+        s.timetable.entries.filter((e) => e.service === 'goods'),
+      ).toHaveLength(1);
     }
     const parts = occupancy(s);
     for (const a of parts) {
@@ -73,7 +72,13 @@ it('Westhafen fährt den Betriebstag einschließlich D 203 bis zum nächsten Die
     expect(eastTracks).toContain(key);
   expect([...waits]).toEqual([]);
   for (const train of planned) expect(finished).toContain(train);
-  expect(runs.every((r) => r.phase === 'scheduled' && r.due >= DAY)).toBe(true);
+  expect(
+    runs.every(
+      (r) =>
+        r.phase === 'scheduled' &&
+        (r.service === 'goods' ? r.visit === 2 : r.due >= DAY),
+    ),
+  ).toBe(true);
   expect(s.timetable.entries).toHaveLength(finished.size);
   expect(seen).toContain('p2w');
   expect(finished).toContain('express 203 east-out');

@@ -43,6 +43,7 @@ function sendView(room: Room) {
   for (const [station, peer] of room.peers)
     peer.send({
       type: 'view',
+      passages: room.match.office.passages,
       transfers: transfersFor(room.match.office, station),
     });
 }
@@ -63,7 +64,13 @@ function handle(
   }
   if (message.type !== 'requests') return;
   const { revision } = match.office;
-  for (const request of message.requests) matchRequest(match, station, request);
+  for (const request of message.requests) {
+    const verdict = matchRequest(match, station, request);
+    if (!verdict.ok && ['offer', 'depart', 'passage'].includes(request.type))
+      room.peers
+        .get(station)
+        ?.send({ type: 'refused', message: verdict.reason! });
+  }
   if (match.office.revision === revision) return;
   save(room);
   sendView(room);
@@ -90,10 +97,12 @@ function roomStore(options: HostOptions) {
     return room;
   };
   const find = (hello: Hello) => {
-    if (!hello.code) return open(createMatch(options.newCode(), hello.version));
-    const room = rooms.get(hello.code);
+    const { code, version, station, partner } = hello;
+    if (!code)
+      return open(createMatch(options.newCode(), version, station, partner));
+    const room = rooms.get(code);
     if (room) return room;
-    const stored = options.load(hello.code);
+    const stored = options.load(code);
     if (!stored) throw Error('Diese Partie gibt es nicht.');
     return open(stored);
   };
@@ -113,10 +122,24 @@ export function matchHost(options: HostOptions) {
   };
 }
 
-function enterRoom(room: Room, hello: Hello, peer: Peer) {
-  const { match } = room;
+function checkSeat(match: Match, hello: Hello) {
   if (match.version !== hello.version)
     throw Error('Die Spielversionen passen nicht zusammen.');
+  const returning = Object.values(match.seats).some(
+    (s) => s.token === hello.token,
+  );
+  if (hello.hasState === false && returning)
+    throw Error('Der Spielstand dieser Partie fehlt in diesem Browser.');
+  if (
+    hello.hasState &&
+    (!hello.station || match.seats[hello.station]?.token !== hello.token)
+  )
+    throw Error('Der Spielstand gehört nicht zu diesem Platz.');
+}
+
+function enterRoom(room: Room, hello: Hello, peer: Peer) {
+  const { match } = room;
+  checkSeat(match, hello);
   const station = takeSeat(match, hello.token, hello.station);
   const former = room.peers.get(station);
   room.peers.set(station, peer);
@@ -130,6 +153,7 @@ function enterRoom(room: Room, hello: Hello, peer: Peer) {
     code: match.code,
     station,
     partner: partnerOf(match, station),
+    passages: match.office.passages,
     transfers: transfersFor(match.office, station),
   });
   return station;

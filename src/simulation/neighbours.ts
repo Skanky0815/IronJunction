@@ -89,7 +89,10 @@ export function arriveAtNeighbour(
   const n = neighbourOf(s.network, line.id);
   if (!s.transfers.trips.some((t) => t.consistId === consistId && t.tracks))
     line.arrivals.push({ label, until: s.time + n.dwell });
-  if (REGULAR_SERVICES.some((id) => s[id]?.consistId === consistId)) {
+  if (
+    s.linked?.reliefs?.some((r) => r.consistId === consistId) ||
+    REGULAR_SERVICES.some((id) => s[id]?.consistId === consistId)
+  ) {
     const c = s.consists.find((x) => x.id === consistId);
     if (c) delete c.train;
   }

@@ -3,7 +3,11 @@ import { manualService } from '../../src/simulation/operating-runs';
 import { expect, it } from 'vitest';
 import { levelData } from '../../src/levels/catalog';
 import { startStation } from '../../src/simulation/district';
-import { linkedRoute, departureNumber } from '../../src/simulation/linked-plan';
+import {
+  linkedSchedule,
+  linkedRoute,
+  departureNumber,
+} from '../../src/simulation/linked-plan';
 import {
   manualExitPortal,
   serviceEntry,
@@ -102,9 +106,14 @@ it('wechselt die Richtung zwischen Trassen und beginnt den Folgetag in der vorge
     expect(linkedRoute(s, 'special', first, 1).entry).toBe('west-in');
     expect(linkedRoute(s, 'special', first, 2).entry).toBe('east-in');
     const goods = scheduledDay(s).filter((r) => r.service === 'goods');
-    expect(goods.slice(0, 2).map((r) => r.departure - r.arrival)).toEqual([
-      600, 180,
-    ]);
+    expect(goods).toEqual([]);
+    const g = s.scheduledRuns!.find((r) => r.service === 'goods')!;
+    const c = s.consists.find((x) => x.id === g.consistId)!;
+    expect(
+      [1, 2]
+        .map((visit) => linkedSchedule(s, c, g.service, g.slot, visit))
+        .map((r) => r.departure - r.arrival),
+    ).toEqual([600, 180]);
   } finally {
     level.timing = timing;
     level.timetable.passenger = passenger;

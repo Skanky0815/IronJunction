@@ -8,7 +8,7 @@ import type {
 } from '../shared/types';
 import type { ScheduledRun } from '../shared/scheduled-run';
 import { lineTrainOf } from './virtual-line';
-import { inServiceHours } from './service-day';
+import { withinDispatchWindow } from './dispatch-due';
 import { lineArrival, lineWait } from './line-arrival';
 import { entryPrecedence } from './dispatcher';
 import { admitted } from './dispatching';
@@ -24,7 +24,7 @@ type Regular = PassengerTraffic | ThroughTraffic;
 export function dispatchDue(s: GameState, t: Regular, announce?: () => void) {
   const train = lineTrainOf(s, t.consistId);
   if (train) return train.direction === 'inbound';
-  if (!t.enabled || !inServiceHours(s.time)) return false;
+  if (!t.enabled || !withinDispatchWindow(s, t)) return false;
   announce?.();
   return s.time >= Math.max(t.nextDue, t.availableAt);
 }

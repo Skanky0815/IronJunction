@@ -1,3 +1,6 @@
+import { idleDemand } from './demand-traffic';
+import { withinDispatchWindow } from './dispatch-due';
+import { lineTrainOf } from './virtual-line';
 import type {
   Consist,
   GameState,
@@ -57,6 +60,12 @@ function serviceConsist(s: GameState, id: ThroughServiceId) {
   return s.consists.find((c) => c.id === s[id]?.consistId);
 }
 
+function canStillRun(s: GameState, t: ThroughTraffic) {
+  if (lineTrainOf(s, t.consistId)?.direction === 'inbound') return true;
+  if (!t.enabled || idleDemand(s, t.consistId)) return false;
+  return withinDispatchWindow(s, t, Math.max(s.time, t.nextDue, t.availableAt));
+}
+
 function pendingVisit(
   s: GameState,
   id: ThroughServiceId,
@@ -67,7 +76,7 @@ function pendingVisit(
   const c = serviceConsist(s, id);
   if (!c) return null;
   if (!c.offstage) return e.visit;
-  if (!e.enabled) return null;
+  if (!canStillRun(s, e)) return null;
   const due = Math.max(e.nextDue, e.availableAt);
   return due - s.time <= windowSeconds ? e.visit + 1 : null;
 }
@@ -87,7 +96,8 @@ export function overtakeAwaited(s: GameState, t: ThroughTraffic) {
   const e = id ? s[id] : undefined;
   if (!id || !e || e.completedVisits >= t.awaitVisit) return false;
   if (t.siding && needsFreightTrack(s, t.siding)) return false;
-  return !serviceConsist(s, id)?.offstage || e.enabled;
+  const c = serviceConsist(s, id);
+  return !!c && (!c.offstage || canStillRun(s, e));
 }
 
 export function overtaker(s: GameState, t: ThroughTraffic) {
