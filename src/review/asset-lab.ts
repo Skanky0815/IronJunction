@@ -1,3 +1,4 @@
+import { depotSetup, depotZoom } from './asset-lab-depot';
 import { describeEngines } from './asset-lab-engines';
 import { townSetup, townZoom, describeTown } from './asset-lab-town';
 import { gmlSetup, gmlZoom, describeGml } from './asset-lab-gml';
@@ -152,6 +153,7 @@ function labZoom() {
   if (quarrySetup()) return quarryZoom();
   if (sawmillSetup()) return sawmillZoom();
   if (signalBoxSetup()) return signalBoxZoom();
+  if (depotSetup()) return depotZoom();
   if (blockPostSetup()) return blockPostZoom();
   if (turnoutSleeperSetup()) return turnoutZoom();
   if (junctionSetup() || track3dSetup()) return track3dSetup() ? 48 : 30;
@@ -317,6 +319,7 @@ const GRID_FREE_SETUPS = [
   distantSignalsSetup,
   switchLanternSetup,
   crossingSetup,
+  depotSetup,
   blockPostSetup,
   signalBoxSetup,
   sawmillSetup,

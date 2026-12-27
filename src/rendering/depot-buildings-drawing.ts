@@ -1,3 +1,5 @@
+import { roundhouseBays, roundhouseParts } from './roundhouse-model';
+import type { TablePlan } from '../levels/depot';
 import { Container } from './scene';
 import { ModelLayer } from './model-layer';
 import type { PlacedPart } from './modular/assembly';
@@ -73,4 +75,24 @@ function paint(
   paintAssemblyParts(g, parts, true, materials, true, false);
   object.addChild(g);
   return g;
+}
+
+export function createRoundhouse(
+  plan: TablePlan,
+  materials: MaterialPalette,
+  angle = 0,
+) {
+  const root = new Container({ label: 'scenery:engine-shed:roundhouse' });
+  const bays = roundhouseBays(plan).map((bay, i) => {
+    const parts = roundhouseParts(plan, i, angle);
+    paint(
+      root,
+      parts.filter((p) => !isShedRoof(p)),
+      materials,
+    );
+    const roof = paint(root, parts.filter(isShedRoof), materials);
+    roof.label = ENGINE_SHED_ROOF + '-' + bay.stall;
+    return { ...bay, roof };
+  });
+  return { root, bays };
 }

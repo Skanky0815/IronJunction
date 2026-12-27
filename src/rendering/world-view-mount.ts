@@ -1,3 +1,5 @@
+import { depot } from '../simulation/level-depot';
+import { tableCenter } from '../simulation/turntable';
 import { networkLevel } from '../levels/catalog';
 import { setCabCards } from './gpu/card-levels';
 import { attachWorldTicker } from './world-view-ticker';
@@ -188,14 +190,7 @@ function focusStart(
     );
     return;
   }
-  if (
-    import.meta.env.DEV &&
-    new URLSearchParams(location.search).get('ansicht') === 'schranke'
-  ) {
-    const site = roadCrossingSite(ctx.network);
-    if (site) camera.focus({ x: site.x - 2, y: site.y - 2 }, 14);
-    return;
-  }
+  if (import.meta.env.DEV && focusSite(ctx, camera)) return;
   if (focusTestLevel(ctx, camera)) return;
   focusG10Preview(ctx, camera);
   focusArtworkPreview(ctx, camera);
@@ -369,4 +364,20 @@ function focusArtworkPreview(
     void import('../review/promotion').then((m) =>
       m.mountPromotion(ctx, camera),
     );
+}
+
+function focusSite(ctx: WorldContext, camera: ReturnType<typeof createCamera>) {
+  const view = new URLSearchParams(location.search).get('ansicht');
+  if (view === 'schranke') {
+    const site = roadCrossingSite(ctx.network);
+    if (site) camera.focus({ x: site.x - 2, y: site.y - 2 }, 14);
+    return true;
+  }
+  if (view !== 'bw' || !depot(ctx.network)?.table) return false;
+  const c = tableCenter(ctx.network);
+  camera.focus(
+    { x: c.x - 20, y: c.y },
+    Math.min(ctx.element.clientWidth / 90, ctx.element.clientHeight / 86),
+  );
+  return true;
 }

@@ -56,7 +56,7 @@ export const objectKeys = {
   engineShed: 'engine-shed:complete',
   waterTower: 'water-tower:complete',
   quarry: 'quarry',
-  roundhouse: ['turntable:24', 'engine-shed:single'] as const,
+  roundhouse: ['turntable:24', 'engine-shed:roundhouse'] as const,
   ramp: 'goods:kwRamp',
 };
 export function catalogueKeys(object: LevelObject) {

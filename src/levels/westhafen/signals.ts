@@ -151,7 +151,6 @@ const BUFFERED = [
   'stall3',
   'stall4',
   'stall5',
-  'stall6',
   'k1',
   'k2',
   'k3',

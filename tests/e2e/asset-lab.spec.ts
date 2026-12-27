@@ -398,3 +398,18 @@ test('VI c shows both projections and runs its gear in both directions', async (
   }
   expect(errors).toEqual([]);
 });
+
+test('Bw zeigt die Drehbrücke und den drehbaren Ringlokschuppen neben dem Stellwerk', async ({
+  page,
+}) => {
+  await page.goto('/asset-lab.html?setup=bw#viewport');
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-lab-ready', 'true');
+  await expect(html).toHaveAttribute(
+    'data-scenery',
+    /scenery:engine-shed:roundhouse/,
+  );
+  await expect(html).toHaveAttribute('data-scenery', /scenery:turntable:24/);
+  await page.getByRole('button', { name: '180° drehen' }).click();
+  await expect(page.locator('#angle')).toHaveValue(/^-?180$/);
+});

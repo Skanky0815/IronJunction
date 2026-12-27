@@ -1,3 +1,4 @@
+import { depot } from '../../../simulation/level-depot';
 import { networkLevel } from '../../../levels/catalog';
 import { groundLevel, heightAt } from '../../../simulation/track-height';
 import type { Network, Point } from '../../../shared/types';
@@ -86,8 +87,10 @@ function stripFills(tracks: Track[], own: BedStrip): Point[][] {
 }
 
 export const stationFills = networkMemo((n: Network): Point[][] => {
+  const table = depot(n)?.table;
+  const bridge = table && n.edges[table.edge]?.geometry;
   const strips = trackBedPlan(n).filter(
-      (s) => s.alpha >= 1 && s.kind === 'sand',
+      (s) => s.geometry !== bridge && s.alpha >= 1 && s.kind === 'sand',
     ),
     tracks = tracksOf(strips),
     fills = strips.flatMap((own) => stripFills(tracks, own));

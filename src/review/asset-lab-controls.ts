@@ -1,3 +1,4 @@
+import { depotSetup, depotZoom } from './asset-lab-depot';
 import {
   attachTownControls,
   publishTownControls,
@@ -181,6 +182,7 @@ function attachSwing(state: LabState, change: () => void, update: () => void) {
 }
 
 function resetZoom() {
+  if (depotSetup()) return depotZoom();
   if (townSetup()) return townZoom();
   if (gmlSetup()) return gmlZoom();
   if (ssmlSetup()) return ssmlZoom();

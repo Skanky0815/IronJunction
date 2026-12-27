@@ -237,7 +237,7 @@ function louvre(p: Vec3, length: number, side: number) {
   );
 }
 
-function smokeStack() {
+export function smokeStack() {
   return [
     tube(point(0, 0, 0), point(0, 0, 2.6), 0.34, SHED_IRON, 'platformIron'),
     tube(point(0, 0, 0), point(0, 0, 0.35), 0.48, SHED_IRON, 'platformIron'),

@@ -24,6 +24,7 @@ const PROJECTED_TYPES = [
   'station',
   'workerHouse',
   'blockPost',
+  'engineShed',
   'signalBox',
   'goods',
   'sawmill',

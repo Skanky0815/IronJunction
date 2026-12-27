@@ -1,3 +1,4 @@
+import { depotSetup, depotDefaults } from './asset-lab-depot';
 import { cityStorage } from './city-comparison';
 import { ptlKey, ptlSetup, ptlDefaults } from './asset-lab-ptl';
 import { s36Setup, s36Defaults, s36Key } from './asset-lab-s36';
@@ -182,6 +183,7 @@ const TRACK_KEY = wireSetup()
             ? 'ironjunction.assetLab.sleepers.v1'
             : null;
 const KEY =
+  (depotSetup() ? 'ironjunction.assetLab.bw.v2' : null) ??
   (townSetup() ? 'ironjunction.assetLab.town.v1' : null) ??
   (gmlSetup() ? gmlStorageKey() : null) ??
   (ssmlSetup() ? 'ironjunction.assetLab.ssml.v1' : null) ??
@@ -282,6 +284,7 @@ function sceneryDefaults(): LabAsset[] {
   if (quarrySetup()) return quarryDefaults();
   if (sawmillSetup()) return sawmillDefaults();
   if (signalBoxSetup()) return signalBoxDefaults();
+  if (depotSetup()) return depotDefaults();
   if (blockPostSetup()) return blockPostDefaults();
   if (treeStudySetup()) return treeStudyDefaults();
   if (switchLanternSetup()) return switchLanternDefaults();

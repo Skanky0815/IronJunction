@@ -1,3 +1,6 @@
+import { gpuScope } from '../rendering/gpu/gpu-routing';
+import { harbourTable } from '../levels/depot';
+import type { LabAsset } from './asset-lab-state';
 import { objectKeys } from '../levels/objects';
 import { createTurntable } from '../rendering/turntable-model';
 import { ENGINE_SHED_VARIANTS } from '../rendering/engine-shed-model';
@@ -6,6 +9,7 @@ import type { Container } from '../rendering/scene';
 import type { Definition } from './asset-lab-catalogue';
 import type { MaterialPalette } from '../rendering/coal-materials';
 import {
+  createRoundhouse,
   createEngineShed,
   createWaterTower,
 } from '../rendering/depot-buildings-drawing';
@@ -26,6 +30,12 @@ const TURNTABLE: Definition = {
   category: 'scenery',
   object: { type: 'engineShed', variant: 'turntable' },
 };
+const ROUNDHOUSE: Definition = {
+  label: 'Bw · Ringlokschuppen · fünfständig',
+  prefix: 'RS',
+  category: 'scenery',
+  object: { type: 'engineShed', variant: 'roundhouse' },
+};
 export function depotCatalogue(): Record<string, Definition> {
   return {
     ...Object.fromEntries(
@@ -40,6 +50,7 @@ export function depotCatalogue(): Record<string, Definition> {
       ]),
     ),
     [objectKeys.roundhouse[0]]: TURNTABLE,
+    [objectKeys.roundhouse[1]]: ROUNDHOUSE,
     'harbour-crane:portal': HARBOUR_CRANE,
     ...Object.fromEntries(
       Object.entries(WATER_TOWER_VARIANTS).map(([variant, label]) => [
@@ -63,20 +74,40 @@ export function drawDepotBuilding(
 ) {
   const drawing =
     spec.variant === 'turntable'
-      ? createTurntable(materials, angle).root
-      : spec.type === 'harbourCrane'
-        ? createHarbourCrane(materials, angle)
-        : spec.type === 'engineShed'
-          ? createEngineShed(
-              spec.variant as EngineShedVariant,
-              materials,
-              angle,
-            )
-          : createWaterTower(
-              spec.variant as WaterTowerVariant,
-              materials,
-              angle,
-            );
+      ? gpuScope(() => createTurntable(materials, angle).root)
+      : spec.variant === 'roundhouse'
+        ? gpuScope(() => createRoundhouse(harbourTable, materials, angle).root)
+        : spec.type === 'harbourCrane'
+          ? createHarbourCrane(materials, angle)
+          : spec.type === 'engineShed'
+            ? createEngineShed(
+                spec.variant as EngineShedVariant,
+                materials,
+                angle,
+              )
+            : createWaterTower(
+                spec.variant as WaterTowerVariant,
+                materials,
+                angle,
+              );
+  if (spec.variant === 'roundhouse')
+    drawing.position.set(40 * Math.cos(angle), 40 * Math.sin(angle));
   car.label = drawing.label;
   car.addChild(drawing);
+}
+
+export const depotSetup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'bw';
+export function depotDefaults(): LabAsset[] {
+  return [
+    { id: 'RS01', kind: objectKeys.roundhouse[1], x: -20, y: 0, angle: 0 },
+    { id: 'DS01', kind: objectKeys.roundhouse[0], x: 20, y: 0, angle: 0 },
+    { id: 'S01', kind: 'interlocking', x: 10, y: -19, angle: 0 },
+  ];
+}
+
+export function depotZoom() {
+  const viewport = document.querySelector('#viewport')!;
+  return Math.min(viewport.clientHeight / 76, viewport.clientWidth / 82);
 }

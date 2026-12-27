@@ -1,8 +1,9 @@
+import { roundhouseHalfLength } from './roundhouse-model';
 import { tablePlan } from '../simulation/level-depot';
 import { tableCenter } from '../simulation/turntable';
 import { createTurntable } from './turntable-model';
 import { singleShedSite, insideEngineShed } from './depot-sites';
-import { createEngineShed, ENGINE_SHED_ROOF } from './depot-buildings-drawing';
+import { createRoundhouse } from './depot-buildings-drawing';
 import type { WorldContext } from './world-view-types';
 import type { FrameDraw } from './world-view-overlays';
 import type { Point } from '../shared/types';
@@ -18,15 +19,10 @@ export function drawRoundhouse(ctx: WorldContext, apron?: Point[]) {
   const table = createTurntable(materials, 0, plan.radius);
   const world = ctx.layers.world;
   const index = world.getChildIndex(ctx.layers.rails) + 1;
-  const bays = plan.bays
-    .filter((bay) => !bay.outdoor)
-    .map(({ track, angle }) => {
-      const site = singleShedSite(track, ctx.network);
-      const shed = createEngineShed('single', materials, site.angle, false);
-      shed.position.set(site.x, site.y);
-      world.addChildAt(shed, index);
-      return { angle, site, roof: shed.getChildByLabel(ENGINE_SHED_ROOF)! };
-    });
+  const shed = createRoundhouse(plan, materials);
+  shed.root.position.set(center.x, center.y);
+  world.addChildAt(shed.root, index);
+  const bays = baySites(ctx, center, shed);
   const centerBay = bays.find((b) => b.angle === 0) ?? bays[0];
   if (centerBay)
     world.addChildAt(
@@ -60,4 +56,20 @@ function updateRoofs(
     );
   }
   setShedOccupied(occupied);
+}
+function baySites(
+  ctx: WorldContext,
+  center: Point,
+  shed: ReturnType<typeof createRoundhouse>,
+) {
+  return shed.bays.map(({ track, angle, radius, roof }) => ({
+    angle,
+    roof,
+    site: {
+      ...singleShedSite(track, ctx.network),
+      halfLength: roundhouseHalfLength,
+      x: center.x - radius * Math.cos(angle),
+      y: center.y - radius * Math.sin(angle),
+    },
+  }));
 }

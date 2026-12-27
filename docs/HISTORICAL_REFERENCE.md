@@ -150,6 +150,8 @@ Die Dreiwegweiche (`junctionModel('dww')`, Testgleis `setup=junctions`) nutzt de
 
 ## Lokschuppen und Wasserturm im Bw
 
+Westhafen ist ein freier Entwurf nach dem örtlichen Gleisplan. Die 24-m-Bühne mit seitlichem Bedienhaus und der fünfständige Ringlokschuppen mit 15° Teilung und 28 m tiefen Ständen sind für die Fahrzeuge im Spiel ausgelegt. Die Grubentiefe ist wegen der durchgehenden Geländeoberfläche verkürzt. Für diese Kombination wurde kein konkretes historisches Vorbild zugrunde gelegt.
+
 Für preußische einständige Rechteckschuppen und kleine Bw-Wassertürme wurden keine frei zugänglichen Normalmaße gefunden; Recherchen lieferten fast nur Modellbahnbausätze und Einzelangaben (Wasserturm Altona 1905, Bauart Intze, 150 m³, Modell 1:10 mit etwa 1,2 × 3,8 m; Hinweise auf Backstein-, Fachwerk- oder reine Holzausführung preußischer Türme um 1880). Die Maße sind daher plausibel gewählt:
 
 - Lokschuppen 32 × 8 m, Traufe 6,2 m, Tor 4 × 5 m lichte Weite mit zwei geöffneten Holzflügeln, Backstein mit Lisenen, eisernen Sprossenfenstern, Holzgiebeln, Pappdach mit Rauchlaterne und zwei Rauchschloten. Er deckt das Ende des Schuppengleises und die Abstellposition der Rangierlok; Wasserkran und Bekohlung bleiben im Vorfeld. Seit dem Umbau steht das Bw südlich des Westkopfs, erreichbar über die EKW aus Übergabe I. Das Nachfüllgleis biegt hinter W10 mit R = 140 m steiler ab, damit Bansen und Kran wie zuvor zwischen zwei 14 m auseinanderliegenden Gleisen Platz finden; der kleinere Halbmesser ist für ein reines Rangiergleis im Bw eine bewusste Vereinfachung. Ein eingeschossiger Anbau mit Pultdach steht an der Nordseite.

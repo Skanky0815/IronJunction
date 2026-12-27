@@ -1,15 +1,14 @@
+import { depot } from '../simulation/level-depot';
 import type { Network } from '../shared/types';
 export function layoutKey(network: Network) {
+  const table = depot(network)?.table;
+  const edges = Object.values(network.edges).filter(
+    (e) => e.id !== table?.edge,
+  );
   return JSON.stringify({
+    table,
     station: network.stations?.[0]?.id,
-    edges: Object.values(network.edges).map((e) => [
-      e.id,
-      e.name,
-      e.from,
-      e.to,
-      e.geometry.segments,
-      e.geometry.profile,
-    ]),
+    edges: edges.map(edgeKey),
     switches: network.switches.map((sw) => [
       sw.id,
       sw.nodeId,
@@ -27,4 +26,8 @@ export function layoutKey(network: Network) {
     boxes: network.interlockings,
     stopMarkers: network.stopMarkers,
   });
+}
+
+function edgeKey(e: Network['edges'][string]) {
+  return [e.id, e.name, e.from, e.to, e.geometry.segments, e.geometry.profile];
 }

@@ -1,5 +1,11 @@
+import { layoutKey } from '../../src/rendering/world-layout-key';
+import {
+  roundhouseBays,
+  roundhouseParts,
+} from '../../src/rendering/roundhouse-model';
+import { trackEndPoints } from '../../src/rendering/world-view-track-areas';
 import { sample } from '../../src/simulation/geometry';
-import { repairStands } from '../../src/simulation/level-depot';
+import { repairStands, tablePlan } from '../../src/simulation/level-depot';
 import { slagPitSpans } from '../../src/simulation/slag-pit';
 import { smokeboxSpans } from '../../src/simulation/service-spans';
 import { stationTrackSpans } from '../../src/simulation/operating-track-spans';
@@ -7,10 +13,14 @@ import { trackBedPlan } from '../../src/rendering/tracks/track-bed-model';
 import { ROAD_PORTAL } from '../../src/levels/westhafen/landmarks';
 import { it, expect } from 'vitest';
 import { westhafen } from '../../src/simulation/westhafen';
-import { turnTable, tickTable } from '../../src/simulation/turntable';
+import {
+  turnTable,
+  tickTable,
+  tableCenter,
+} from '../../src/simulation/turntable';
 import { transitions } from '../../src/simulation/track';
 import { railPoint, nearestRail } from '../../src/rendering/track-projection';
-import { setViewAngle } from '../../src/rendering/modular/assembly';
+import { setViewAngle, transform } from '../../src/rendering/modular/assembly';
 
 it('verriegelt fünf Stände und das Freigleis und sperrt die Zufahrt beim Drehen', () => {
   const s = westhafen();
@@ -35,8 +45,11 @@ it('verriegelt fünf Stände und das Freigleis und sperrt die Zufahrt beim Drehe
   c.head = 25;
   expect(() => turnTable(s, { stall: 2 })).toThrow();
   c.head = 19;
+  const layout = layoutKey(n);
   for (const stall of [1, 2, 3, 4, 5, 6]) {
     turnTable(s, { stall });
+    tickTable(s, 0.05);
+    expect(layoutKey(n)).toEqual(layout);
     expect(transitions(n, c.path[0])).toEqual([]);
     expect(transitions(n, { edgeId: 'bwBypass', direction: 1 })).toEqual([]);
     expect(transitions(n, { edgeId: 'shed', direction: 1 })).toEqual([]);
@@ -127,4 +140,24 @@ it('begrenzt Sand an der Straße und Bahnsteigmarkierungen an beiden H-Tafeln', 
       high: bounds[1],
     });
   }
+});
+
+it('richtet die fünf Tore am Gleis aus und hält Bühne und Reinigungsplatz frei', () => {
+  const n = westhafen().network,
+    plan = tablePlan(n),
+    center = tableCenter(n);
+  const bays = roundhouseBays(plan);
+  expect(bays.map((b) => b.stall)).toEqual([1, 2, 3, 4, 5]);
+  bays.forEach(({ track }, i) => {
+    const [root] = roundhouseParts(plan, i);
+    const gate = transform(root.anchors!.gate, root.position, root.angle);
+    const at = sample(n.edges[track].geometry, 14.5);
+    expect(gate.x + center.x).toBeCloseTo(at.x, 5);
+    expect(gate.y + center.y).toBeCloseTo(at.y, 5);
+  });
+  const markers = n.stopMarkers.filter((m) => m.position.edgeId === 'stall6');
+  expect(markers.map((m) => m.id)).toEqual(['H-Bw6']);
+  const ends = trackEndPoints(n);
+  for (const id of ['end6', plan.entryNode, ...plan.bays.map((b) => b.node)])
+    expect(ends).not.toContainEqual(expect.objectContaining(n.nodes[id].point));
 });
