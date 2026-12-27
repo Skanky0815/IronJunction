@@ -25,3 +25,10 @@ Bei fehlender oder unvollständiger Datei bleiben Puffer und Kupplungen stumm. F
 ## Zylinderentwässerung
 
 `drain.pcm` enthält 2,8 Sekunden Mono-PCM16 Little Endian mit 24 kHz. Die Aufnahme [Amos gas engine – Thinktank](https://commons.wikimedia.org/wiki/File:Amos_gas_engine_-_Thinktank_-_Andy_Mabbett_-_2015-02-12_-01.flac) von Andy Mabbett (2015) dokumentiert das Anwärmen einer stationären Dampfmaschine mit offenen Entwässerungshähnen. Der Ausschnitt (43,93–46,73 s) wurde auf Mono gebracht, gefiltert, im Pegel angepasst und an den Schnittkanten ein- und ausgeblendet. Original und Bearbeitung stehen unter [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Fehlt die Datei, entfällt das Zischen.
+
+## Wasserkran und Bekohlung
+
+`depot.pcm` enthält Mono-PCM16 Little Endian mit 24 kHz. Auf zehn Sekunden Wasser folgen zwei Ausschnitte von je 1,5 Sekunden für das Auskippen des Hunts. Bei fehlender Datei bleiben beide Vorgänge stumm.
+
+- [hot water gushing out of a metal tap.aif](https://freesound.org/people/Tomlija/sounds/110103/), Tomlija, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Aus einem Metallrohr strömendes Wasser in Temerin, Serbien. Ausschnitt ab Sekunde 12 auf 94 % Geschwindigkeit verlangsamt, gefiltert, im Pegel angepasst und mit einer Sekunde Überblendung geloopt.
+- [Forge – Adding coal](https://freesound.org/people/ldezem/sounds/386143/), ldezem, und [SpadeCoal.wav](https://freesound.org/people/Hotlavaman/sounds/108676/), Hotlavaman, beide [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Für die beiden Schüttgeräusche wurden Kohle beim Nachlegen in der Schmiede und mit einer Schaufel bewegte Holzkohle geschnitten, verlangsamt, gefiltert, im Pegel angepasst und gemischt.

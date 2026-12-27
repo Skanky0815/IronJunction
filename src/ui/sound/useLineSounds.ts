@@ -6,6 +6,7 @@ import {
   type Closing,
 } from './crossing-closing';
 import { ringCrossings } from './crossing-voices';
+import { soundDepot, stopDepot } from './depot-voices';
 import { guardCalls, type Boarded } from './guard-calls';
 import { bufferSounds, couplingSounds } from './coupling-sounds';
 import { playGuardWhistle, playLineSound } from './guard-voice';
@@ -35,8 +36,15 @@ export function useLineSounds() {
   const previous = useRef<GameState | null>(null);
   const boarded = useRef<Boarded | undefined>(undefined);
   const watch = useRef<Watch>({ at: -Infinity, barriers: [], closing: [] });
-  useEffect(() => () => ringCrossings([], null), []);
+  useEffect(
+    () => () => {
+      ringCrossings([], null);
+      stopDepot();
+    },
+    [],
+  );
   return (state: GameState, ears: Ears | null) => {
+    soundDepot(state, ears);
     const prev = previous.current;
     previous.current = ears ? state : null;
     if (!ears) return ringCrossings([], null);

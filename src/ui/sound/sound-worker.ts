@@ -1,4 +1,4 @@
-import { loadRunning, loadDrain } from './recorded-running';
+import { loadRunning, loadDrain, loadDepot } from './recorded-running';
 import { loadExhaust, recordedExhaust } from './recorded-exhaust';
 import { renderTakes, TAKE_NAMES, type TakeMessage } from './synth/takes';
 
@@ -18,7 +18,15 @@ async function prepareRunning() {
   return takes;
 }
 
+async function prepareDepot() {
+  const takes = await loadDepot();
+  if (!takes) return;
+  send({ name: 'water', takes: takes.water });
+  send({ name: 'coal', takes: takes.coal });
+}
+
 async function prepare() {
+  const depot = prepareDepot();
   const recording = loadExhaust();
   const running = prepareRunning();
   const drain = loadDrain().then((takes) => {
@@ -40,7 +48,7 @@ async function prepare() {
       send(takes ? { name, takes } : renderTakes(name));
     } else send(renderTakes(name));
   }
-  await drain;
+  await Promise.all([drain, depot]);
   self.close();
 }
 

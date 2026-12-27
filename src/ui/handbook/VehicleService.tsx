@@ -53,11 +53,12 @@ function Supply() {
         in der Betriebsübersicht. Beim Fahren wird kein Sand verbraucht.
       </p>
       <p>
-        <b>Wasserfassen</b> dauert 45 Sekunden. Am gemeinsamen Kran von P3 und
-        P4 in Westhafen stellst du die Handweichen zum gewünschten Gleis. Der
-        Kran bedient jeweils eine Lok. Die Laterne am Kran zeigt Rot, solange
-        der Ausleger über dem Gleis steht, und Weiß, sobald er wieder parallel
-        zum Gleis steht.
+        <b>Wasserfassen</b> dauert 45 Sekunden. Du hörst das Wasser, sobald der
+        Ausleger eingeschwenkt ist. Am gemeinsamen Kran von P3 und P4 in
+        Westhafen stellst du die Handweichen zum gewünschten Gleis. Der Kran
+        bedient jeweils eine Lok. Die Laterne am Kran zeigt Rot, solange der
+        Ausleger über dem Gleis steht, und Weiß, sobald er wieder parallel zum
+        Gleis steht.
       </p>
     </>
   );
@@ -70,10 +71,11 @@ function CoalService() {
       die Lok. Klicke ohne ausgewählte Lok auf den Kran, um den Vorrat im
       zugehörigen Bansen zu prüfen. Mehrere Kräne können sich einen Vorrat
       teilen. Alle 30 Sekunden bringt ein Hunt bis zu 250 Kilogramm Kohle. Beim
-      Ausschütten steigt der Kohlebalken. Die Bekohlung endet, wenn der
-      Kohlenkasten voll oder der Bansen leer ist. Unter „Kasse → Kohle“ siehst
-      du je Bansen den Vorrat und geplante Lieferungen. Wähle beim Kauf im
-      Nachbarbahnhof den Zielbansen, wenn mehrere erreichbar sind.
+      Ausschütten hörst du die Kohle poltern und der Kohlebalken steigt. Die
+      Bekohlung endet, wenn der Kohlenkasten voll oder der Bansen leer ist.
+      Unter „Kasse → Kohle“ siehst du je Bansen den Vorrat und geplante
+      Lieferungen. Wähle beim Kauf im Nachbarbahnhof den Zielbansen, wenn
+      mehrere erreichbar sind.
     </p>
   );
 }

@@ -71,3 +71,16 @@ export const loadRunning = () =>
   load(new URL('./recordings/running.pcm', import.meta.url), runningTakes);
 export const loadDrain = () =>
   load(new URL('./recordings/drain.pcm', import.meta.url), drainTakes);
+
+export function depotTakes(data: DataView) {
+  const water = 10 * RATE;
+  const coal = 1.5 * RATE;
+  if (data.byteLength !== 2 * (water + 2 * coal)) return null;
+  return {
+    water: [read(data, 0, water)],
+    coal: [read(data, water, coal), read(data, water + coal, coal)],
+  };
+}
+
+export const loadDepot = () =>
+  load(new URL('./recordings/depot.pcm', import.meta.url), depotTakes);

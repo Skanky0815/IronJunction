@@ -57,7 +57,7 @@ const MAKERS = {
 
 type GeneratedName = keyof typeof MAKERS;
 export type TakeName =
-  GeneratedName | 'couple' | 'uncouple' | 'buffer' | 'drain';
+  GeneratedName | 'couple' | 'uncouple' | 'buffer' | 'drain' | 'water' | 'coal';
 export type Take = Float32Array<ArrayBuffer>;
 export type TakeMessage = { name: TakeName; takes: Take[] };
 export const TAKE_NAMES = Object.keys(MAKERS) as GeneratedName[];
