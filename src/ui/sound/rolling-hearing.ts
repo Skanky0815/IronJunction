@@ -1,3 +1,5 @@
+import { S3, S4, S51, S52 } from '../../shared/s3-geometry';
+import { t13Model, t13Layouts } from '../../shared/t13-layout';
 import { RESISTANCE } from '../../simulation/motion-constants';
 import { COUPLER_GAP, type vehiclePoses } from '../../simulation/track';
 import type { Consist, GameState, Vehicle } from '../../shared/types';
@@ -32,8 +34,30 @@ const BOGIE_HALF_BASE = 1.1;
 const WAGON_BASE = 0.26;
 const DRIVER_SPACING = 2.6;
 
-export function axlesOf(v: Pick<Vehicle, 'kind' | 'length'>): number[] {
+const express = new Map([
+  ['Preußische S 3', S3],
+  ['Preußische S 4', S4],
+  ['Preußische S 5.1', S51],
+  ['Preußische S 5.2', S52],
+]);
+
+function modelAxles(model: string, facing: number) {
+  const key = t13Model(model);
+  if (key) return t13Layouts[key].axles.map((x) => x * facing);
+  const g = express.get(model);
+  if (g)
+    return [...g.tenderAxles, ...g.drivers, ...g.leading].map(
+      (x) => (x + g.shift) * facing,
+    );
+}
+
+export function axlesOf(
+  v: Pick<Vehicle, 'kind' | 'length'> &
+    Partial<Pick<Vehicle, 'model' | 'facing'>>,
+): number[] {
   if (v.kind === 'locomotive') {
+    const actual = v.model && modelAxles(v.model, v.facing ?? 1);
+    if (actual) return actual;
     const count = Math.max(3, Math.round(v.length / DRIVER_SPACING) - 1);
     const middle = (count - 1) / 2;
     return Array.from({ length: count }, (_, i) =>

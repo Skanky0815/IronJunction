@@ -136,3 +136,23 @@ describe('Rollen und Bremsen', () => {
     expect(hear().map((t) => t.id)).toEqual([train.id]);
   });
 });
+
+it.each([
+  ['Preußische S 3', 7],
+  ['Preußische S 4', 8],
+  ['Preußische S 5.1', 8],
+  ['Preußische S 5.2', 8],
+  ['Preußische T 13', 4],
+  ['Oldenburgische T 13', 4],
+  ['Elsaß-Lothringische T 13', 4],
+  ['Preußische T 13.1', 4],
+  ['Oldenburgische T 13.1', 4],
+] as const)(
+  'legt Schienenstöße von %s auf die tatsächlichen Achsen beider Fahrtrichtungen',
+  (model, count) => {
+    const loco = { kind: 'locomotive' as const, model, length: 11.1 };
+    const forward = axlesOf({ ...loco, facing: 1 });
+    expect(forward).toHaveLength(count);
+    expect(axlesOf({ ...loco, facing: -1 })).toEqual(forward.map((x) => -x));
+  },
+);
