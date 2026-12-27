@@ -148,15 +148,23 @@ export function signal(signalId: string, text: string, portal: string): Step {
   };
 }
 
-export function release(signalId: string, text: string): Step {
+export function release(signalId: string, text: string): Step[] {
   const find = (s: GameState) =>
     s.preparedRoutes.find((r) => r.signalId === signalId);
-  return {
-    label: 'Fahrstraße auflösen',
-    text,
-    command: (s) => ({ type: 'releasePreparedRoute', routeId: find(s)!.id }),
-    done: (s) => !find(s),
-  };
+  return [
+    {
+      label: signalId + ' auf Halt',
+      text: `Legen Sie den roten Signalhebel ${signalId} zurück. Erst wenn das Signal Halt zeigt, können Sie die Fahrstraße auflösen.`,
+      command: () => ({ type: 'signal', signalId, enabled: false }),
+      done: (s) => !s.network.signals.find((x) => x.id === signalId)?.enabled,
+    },
+    {
+      label: 'Fahrstraße auflösen',
+      text,
+      command: (s) => ({ type: 'releasePreparedRoute', routeId: find(s)!.id }),
+      done: (s) => !find(s),
+    },
+  ];
 }
 
 export function interlocking(mode: GameState['interlockingMode']): Step {

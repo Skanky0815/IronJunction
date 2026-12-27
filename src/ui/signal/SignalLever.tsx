@@ -1,3 +1,5 @@
+import { hpLockReason, type Hp } from '../../simulation/signal-hp';
+import { heldSignalRoute } from '../../simulation/route-levers';
 import { signalFlankReason } from '../../simulation/signalling-flank';
 import { signalOccupancy } from '../../simulation/signalling-aspects';
 import { signalDesignation, signalName } from '../../shared/signal-labels';
@@ -33,7 +35,10 @@ type LeverState = {
 
 function leverState(state: GameState, signal: Signal): LeverState {
   const block = !!signal.blockPost;
-  const hasRoute = block || signalHasRoute(state, signal.id);
+  const hasRoute =
+    block ||
+    signalHasRoute(state, signal.id) ||
+    !!heldSignalRoute(state, signal);
   return {
     selfBlock: block && !!blockPostState(state, signal.blockPost!)?.automatic,
     missing: state.interlockingMode === 'manual' && !hasRoute,
@@ -60,7 +65,7 @@ function leverTitle(signal: Signal, s: LeverState) {
     );
   if (s.slot) return s.slot;
   return signal.enabled
-    ? 'Halt anfordern'
+    ? 'Auf Halt stellen'
     : 'Freigabe bei gültiger Fahrstraße anfordern';
 }
 
@@ -85,36 +90,59 @@ function useSignalLeverSound(
   useChangeSound(pulled, 'lever', !automaticBox(state, box));
 }
 
-function SignalLeverButton(props: ButtonProps & { lever: LeverState }) {
-  const { state, signal, command, lever: s } = props;
-  useSignalLeverSound(state, signal, s.pulled);
+type HandleProps = ButtonProps & { lever: LeverState; hp?: Hp };
+
+function moveLever({ command, signal, hp }: HandleProps) {
+  command({
+    type: 'signal',
+    signalId: signal.id,
+    enabled: !signal.enabled,
+    hp,
+  });
+}
+
+function SignalLeverButton(props: HandleProps) {
+  const { state, signal, lever: s, hp } = props;
+  const reason = hp && hpLockReason(state, signal, hp);
+  const pulled = s.pulled && !reason;
+  const suffix = hp === 2 ? '(2)' : '';
+  const name = signalName(state.network, signal.id) + suffix;
+  useSignalLeverSound(state, signal, pulled);
   return (
     <button
-      className={`mechanical-lever signal-lever ${s.pulled ? 'reversed' : ''}`}
-      disabled={leverDisabled(signal, s)}
-      data-guide={`signal-${signal.id}`}
-      aria-label={`Signalhebel ${signalName(state.network, signal.id)} umlegen`}
-      aria-pressed={s.pulled}
-      aria-description={s.hold?.reason}
-      title={leverTitle(signal, s)}
-      onClick={() =>
-        command({
-          type: 'signal',
-          signalId: signal.id,
-          enabled: !signal.enabled,
-        })
-      }
+      className={`mechanical-lever signal-lever ${pulled ? 'reversed' : ''}`}
+      disabled={!!reason || leverDisabled(signal, s)}
+      data-guide={!reason ? `signal-${signal.id}` : undefined}
+      aria-label={`Signalhebel ${name} umlegen`}
+      aria-pressed={pulled}
+      aria-description={reason ?? s.hold?.reason}
+      title={reason ?? leverTitle(signal, s)}
+      onClick={() => moveLever(props)}
     >
       <MechanicalLeverGraphic
         color="#a14f3a"
-        reversed={s.pulled}
-        label={signalDesignation(signal)}
+        reversed={pulled}
+        label={signalDesignation(signal) + suffix}
       />
     </button>
   );
 }
 
-export function SignalLever(props: SignalLeverProps & { signal: Signal }) {
+function Handles(props: ButtonProps & { paired: boolean; lever: LeverState }) {
+  if (!props.paired) return <SignalLeverButton {...props} />;
+  return (
+    <div
+      className="signal-pair"
+      role="group"
+      aria-label={`Doppelhebel ${props.signal.id}`}
+    >
+      <SignalLeverButton {...props} hp={1} />
+      <SignalLeverButton {...props} hp={2} />
+    </div>
+  );
+}
+
+export function SignalLever(props: ButtonProps & { paired: boolean }) {
   const { signal, onHover } = props;
   const lever = leverState(props.state, signal);
   const hold = lever.hold;
@@ -125,7 +153,7 @@ export function SignalLever(props: SignalLeverProps & { signal: Signal }) {
         () => onHover?.(null),
       )}
     >
-      <SignalLeverButton {...props} lever={lever} />
+      <Handles {...props} lever={lever} />
       {hold && (
         <span
           className="signal-occupancy"

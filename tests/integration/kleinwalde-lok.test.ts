@@ -97,8 +97,8 @@ it('fährt mit der T 11 ein, setzt um, bedient Gleis 3 und fährt mit der Rückf
   function release(signalId: string) {
     const route = s.preparedRoutes.find((r) => r.signalId === signalId)!;
     expect(route.usedBy).toBe(loco().id);
-    send({ type: 'releasePreparedRoute', routeId: route.id });
     send({ type: 'signal', signalId, enabled: false });
+    send({ type: 'releasePreparedRoute', routeId: route.id });
     expect(signalAspect(s, signalId)).toBe('halt');
   }
   function setSwitch(switchId: string, branch: string) {

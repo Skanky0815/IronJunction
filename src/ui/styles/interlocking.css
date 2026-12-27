@@ -266,3 +266,11 @@
 .interlocking-strip .mechanical-lever > .lever-mini {
   flex-shrink: 0;
 }
+.signal-pair {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.signal-pair + .signal-occupancy {
+  width: 108px;
+}

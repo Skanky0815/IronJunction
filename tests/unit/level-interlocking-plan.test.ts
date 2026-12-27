@@ -1,3 +1,6 @@
+import { doubleSignals } from '../../src/simulation/signal-hp';
+import { routeCatalog } from '../../src/simulation/detected-routes';
+import { switchLabel, switchPosition } from '../../src/shared/switch-labels';
 import { expect, it } from 'vitest';
 import { stationKeys } from '../../src/levels/catalog';
 import { interlockings, switches } from '../../src/levels/interlocking-kit';
@@ -144,3 +147,31 @@ it('behält Kleinwaldes anfängliche Freigabe nur für die Einfahrt', () => {
   const n = startStation('kleinwalde').network;
   expect(n.signals.filter((s) => s.enabled).map((s) => s.id)).toEqual(['A']);
 });
+
+it.each(stationKeys)(
+  'zeigt in %s bei Stellwerksweichen den geraden Strang als Plus und den Abzweig als Minus',
+  (id) => {
+    const state = startStation(id);
+    for (const sw of state.network.switches.filter((sw) => !sw.hand)) {
+      const label = switchLabel(state.network, sw.id);
+      expect(switchPosition(state, sw.id, sw.branches[0]), label).toBe('+');
+      expect(switchPosition(state, sw.id, sw.branches[1]), label).toBe('−');
+    }
+  },
+);
+
+it.each([
+  ['falkenried', 'Fw', ['A']],
+  ['falkenried', 'Fo', ['N']],
+  ['lindenau', 'Lf', ['C']],
+  ['kleinwalde', 'Kwf', []],
+  ['rosenburg', 'Rf', []],
+] as const)(
+  'leitet Doppelhebel in %s aus den Fahrstraßen von %s ab',
+  (id, box, expected) => {
+    const { network } = startStation(id);
+    expect([...doubleSignals(network, routeCatalog(network, box))]).toEqual(
+      expected,
+    );
+  },
+);

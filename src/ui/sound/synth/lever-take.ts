@@ -132,3 +132,24 @@ export function leverTake(seed: number) {
   for (const part of parts) mix(out, contact(part, random), 0.005 + part.at);
   return inRoom(out, { wet: 0.12, seconds: 0.35 }, random);
 }
+
+export function routeSwitchTake(seed: number) {
+  const random = seededRandom(seed);
+  const out = signal(SYNTH_RATE);
+  const latch: Contact = {
+    ...BOLT_IN,
+    ms: 0.65,
+    taps: [
+      [0, 1],
+      [0.018, 0.32],
+    ],
+    rings: DULL,
+    tones: [
+      [510, 0.16, -29],
+      [1260, 0.11, -34],
+    ],
+  };
+  mix(out, contact(BOLT_OUT, random), 0.005);
+  mix(out, contact(latch, random), 0.35);
+  return inRoom(out, { wet: 0.1, seconds: 0.25 }, random);
+}

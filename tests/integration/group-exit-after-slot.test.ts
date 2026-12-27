@@ -58,7 +58,8 @@ it.each(tracks)(
       edgeId: 'de',
       distance: 140,
     });
-    expect(signalAspect(s, 'P')).toBe('halt');
+    expect(signalAspect(s, 'P')).toBe('proceed');
+    expect(signalAspect(s, slot)).toBe('proceed');
     expect(validateSave(s)).toEqual(s);
   },
 );
@@ -86,7 +87,9 @@ it('gibt P nach Vorbeifahrt des Zuges nicht erneut frei', () => {
   const { s, c } = beforeP('g2', 'Sp3o');
   applyCommand(s, { type: 'signal', signalId: 'P', enabled: true });
   until(s, () => !c.journey);
-  expect(signalAspect(s, 'P')).toBe('halt');
+  expect(signalAspect(s, 'P')).toBe('proceed');
+  applyCommand(s, { type: 'signal', signalId: 'Sp3o', enabled: false });
+  expect(s.events.at(-1)?.message).toContain('verschlossen');
   applyCommand(s, { type: 'signal', signalId: 'P', enabled: false });
   applyCommand(s, { type: 'signal', signalId: 'P', enabled: true });
   expect(s.events.at(-1)?.message).toContain('Zuerst den eingestellten');

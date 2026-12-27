@@ -151,11 +151,10 @@ describe('E2E-Parität: Fahrten und Signale', () => {
     expect(locate(s.network, c.path, c.head).distance).toBeCloseTo(220, 3);
   });
 
-  it('übernimmt nach Umstellen von W01, W08 und der Schutzweiche W15 die Fahrstraße SpW–Gl5 beim Rangieren und lässt A auf Hp0', () => {
+  it('übernimmt nach Umstellen von W01 und der Schutzweiche W15 die Fahrstraße SpW–Gl5 beim Rangieren und lässt A auf Hp0', () => {
     const s = createWorld(),
       c = s.consists[0];
     applyCommand(s, { type: 'switch', switchId: 'W01' });
-    applyCommand(s, { type: 'switch', switchId: 'W08' });
     applyCommand(s, { type: 'switch', switchId: 'W15' });
     expect([switchState(s, 'W01'), switchState(s, 'W08')]).toEqual([
       'ab',
@@ -389,7 +388,6 @@ describe('E2E-Parität: G 8.1 Übergabe', () => {
     const train = s.consists.find((c) => c.id === 'uebergabe')!;
     expect(switchState(s, 'W09')).toBe('g1e');
     applyCommand(s, { type: 'switch', switchId: 'W09' });
-    applyCommand(s, { type: 'switch', switchId: 'W04' });
     expect([switchState(s, 'W09'), switchState(s, 'W04')]).toEqual([
       'cd2',
       'g4o',

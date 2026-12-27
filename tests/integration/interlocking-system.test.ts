@@ -135,8 +135,7 @@ it('führt die manuelle G8.1 mit N direkt in Gleis 5', () => {
     expect(done(), c.status).toBe(true);
   };
   until(() => s.freight?.phase === 'atSignal' && c.target === null);
-  for (const switchId of ['W09', 'W04'])
-    applyCommand(s, { type: 'switch', switchId });
+  applyCommand(s, { type: 'switch', switchId: 'W09' });
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'N' });
   applyCommand(s, { type: 'signal', signalId: 'N', enabled: true });
   until(() => s.freight?.phase === 'clearingWest');

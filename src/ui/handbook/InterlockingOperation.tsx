@@ -15,12 +15,13 @@ export function RouteSection() {
       </p>
       <p>
         Passende Gegenfahrstraßen teilen einen Knebel: oben Hinweg, unten
-        Rückweg. Ein Klick in die Mitte löst die Sperre; erst danach kann die
-        Gegenrichtung eingelegt werden. Fehlt ein Gegenweg, bleibt seine
-        Stellung unbenutzbar. Bei gekoppelten Signalen ergibt das
-        Gleissperrsignal allein eine Rangierfahrt, danach zusätzlich das
-        Hauptsignal eine Zugfahrt. Zeigt der Knebel „Ra 10“, gilt die Sperre nur
-        für die Rangierfahrt bis zur Rangierhalttafel.
+        Rückweg. Im Handbetrieb hörst du den Knebel bei jedem Stellungswechsel
+        einrasten. Ein Klick in die Mitte löst die Sperre und gibt die
+        Gegenrichtung frei. Fehlt ein Gegenweg, bleibt seine Stellung
+        unbenutzbar. Bei gekoppelten Signalen ergibt das Gleissperrsignal allein
+        eine Rangierfahrt, danach zusätzlich das Hauptsignal eine Zugfahrt.
+        Zeigt der Knebel „Ra 10“, gilt die Sperre nur für die Rangierfahrt bis
+        zur Rangierhalttafel.
       </p>
       <RouteSwitchFigures />
     </Section>
@@ -53,8 +54,10 @@ export function FlankSection() {
       <p>
         Jede Fahrstraße schützt die Weichen, die sie befährt: Zur Weiche
         zeigende Gleissperrsignale müssen Halt zeigen, Schutzweichen müssen
-        abweisend liegen. Geschützte Signale zeigen am Hebel FLANKE und lassen
-        sich nicht auf Fahrt stellen, bis die geschützte Weiche geräumt ist.
+        abweisend liegen. In Falkenried schützt Fw 3 in Stellung − die Fahrten
+        über Fw 1 zu den Gleisen 3 bis 5 vor Fahrten aus den Bahnsteiggleisen.
+        Geschützte Signale zeigen am Hebel FLANKE und lassen sich nicht auf
+        Fahrt stellen, bis die geschützte Weiche geräumt ist.
       </p>
       <p>
         Gehört ein Schutzelement einem anderen Stellwerk, steht „Zustimmung …“
@@ -75,8 +78,10 @@ export function MovementSection() {
         wählst du an der Lok, solange keine Fahrt festgelegt ist.
       </p>
       <p>
-        Manuell bleibt eine befahrene Fahrstraße gesperrt (BEFAHREN), bis du sie
-        zurücklegst. Automatisch löst sie sich hinter dem letzten Wagen auf.
+        Im Handbetrieb bleiben die Signale nach der Durchfahrt auf Fahrt. Lege
+        alle gezogenen Signalhebel zurück, auch bei einer abgebrochenen Fahrt.
+        Erst dann kannst du den Knebel in die Mitte stellen. Im Automatikbetrieb
+        löst sich die Fahrstraße hinter dem letzten Wagen auf.
       </p>
     </Section>
   );

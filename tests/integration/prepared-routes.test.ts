@@ -35,6 +35,7 @@ it('bereitet ohne Lokauftrag eine Signal-Gleis-Fahrstraße vor und verriegelt de
   for (let i = 0; i < 100; i++) tick(s);
   expect(c.head).toBe(160);
   expect(validateSave(s)).toEqual(s);
+  applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: false });
   applyCommand(s, { type: 'releasePreparedRoute', routeId: 'V-SpW' });
   expect(switchLockReason(s, 'W01')).toBeNull();
   expect(signalAspect(s, 'SpW')).toBe('halt');

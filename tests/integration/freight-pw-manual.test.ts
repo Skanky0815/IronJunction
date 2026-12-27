@@ -161,6 +161,7 @@ it('löst den Konflikt zwischen Üb vor P2 und D 102 und lässt P 803 auf Gleis 
   );
   expect(c.speed).toBe(0);
   const routeId = s.preparedRoutes.find((r) => r.signalId === 'A')!.id;
+  applyCommand(s, { type: 'signal', signalId: 'A', enabled: false });
   applyCommand(s, { type: 'releasePreparedRoute', routeId });
   setRoute(s, 'A', 'g0');
   runUntil(s, () => p.phase === 'boarding');

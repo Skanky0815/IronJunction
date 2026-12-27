@@ -1,0 +1,51 @@
+.interlocking-workspace {
+  position: relative;
+}
+.interlocking-panel .box-track-plan {
+  pointer-events: auto;
+  user-select: none;
+  position: absolute;
+  z-index: 4;
+  bottom: calc(var(--dock-height) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1050px, 96%);
+  max-height: calc(100% - var(--dock-height) - 62px);
+  border: 5px double var(--plan-rule);
+  border-radius: 3px;
+  box-shadow: 0 3px 14px var(--plan-shadow);
+}
+.box-track-plan {
+  background: var(--plan-paper);
+  color: var(--plan-ink);
+  fill: currentColor;
+  font:
+    600 15px Arial,
+    sans-serif;
+  text-anchor: middle;
+}
+.box-track-plan text {
+  stroke: var(--plan-paper);
+  stroke-width: 6;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.box-track-plan .plan-title {
+  font:
+    bold 21px Georgia,
+    serif;
+  letter-spacing: 0.6px;
+}
+.box-track-plan .plan-position {
+  stroke: none;
+  font:
+    bold 18px Arial,
+    sans-serif;
+}
+.hb-figure .box-track-plan {
+  max-height: none;
+  border: 1px solid var(--plan-rule);
+}
+.interlocking-workspace:has(.box-track-plan) .pause-hint {
+  display: none;
+}

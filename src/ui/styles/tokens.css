@@ -1,4 +1,11 @@
 :root {
+  --plan-rule: #88816d;
+  --plan-paper: #f9f5e8;
+  --plan-ink: #24231f;
+  --plan-shadow: #201b1340;
+  --plan-context: #898779;
+  --plan-platform: #cecbbc;
+  --plan-edge: #797568;
   --fps-border: #ffffff36;
   --fps-background: #101a1eed;
   --fps-text: #d5ddde;

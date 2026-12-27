@@ -1,3 +1,5 @@
+import { routeHp } from './signal-hp';
+import { heldSignalRoute } from './route-levers';
 import { shuntingTrack } from '../shared/level-interlocking';
 import { blockSignalAspect } from './block-signals';
 import {
@@ -115,17 +117,7 @@ function routeAspect(
   signal: Signal,
   route: RouteReservation,
 ): SignalAspect {
-  if (signal.kind === 'ground' || signal.groupEdges || signal.arms === 1)
-    return 'proceed';
-  const box = s.network.interlockings.find(
-    (b) => b.id === signal.interlockingId,
-  )!;
-  return route.switches.some(
-    (l) =>
-      box.switchIds.includes(l.switchId) &&
-      s.network.switches.find((sw) => sw.id === l.switchId)!.branches[1] ===
-        l.branch,
-  )
+  return routeHp(s.network, signal, route.switches) === 2
     ? 'diverging'
     : 'proceed';
 }
@@ -145,6 +137,9 @@ function ownAspect(s: GameState, signal: Signal): SignalAspect {
   const route = routeBeforeSignal(s, signal.id);
   if (route && occupiedTrainBlock(s, signal, route)) return 'halt';
   if (route) return routeAspect(s, signal, route);
+  const held = heldSignalRoute(s, signal);
+  if (held && (!signal.groupEdges || !userBeforeSignal(s, held, signal.id)))
+    return routeAspect(s, signal, held.reservation);
   if (signal.kind === 'semaphore') return slotRouteAspect(s, signal);
   return preparedTrainRouteReleasesGround(s, signal.id) ? 'proceed' : 'halt';
 }

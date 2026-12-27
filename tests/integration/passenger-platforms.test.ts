@@ -51,7 +51,7 @@ describe('Personenhalt am Bahnsteig der gestellten Fahrstraße', () => {
 
   it('verbucht einen verfehlten Halt auf einem Gleis ohne Bahnsteig genau einmal', () => {
     const s = waitingAtN();
-    enter(s, ['W09', 'W04']);
+    enter(s, ['W09']);
     runUntil(s, (s) => s.passenger!.phase === 'departing', 20000);
     expect(front(s).edgeId).toBe('g4');
     expect(s.passenger!.stops).toBe(0);
@@ -135,8 +135,7 @@ it('warnt vor Gleis 3 einmal, behält P 802 beim Laden und akzeptiert die korrig
 it('meldet eine bereits vorbereitete falsche Einfahrt beim Eintreffen auch vor Fahrtfreigabe', () => {
   const s = createWorld();
   parkShunterInShed(s);
-  for (const switchId of ['W09', 'W04'])
-    applyCommand(s, { type: 'switch', switchId });
+  applyCommand(s, { type: 'switch', switchId: 'W09' });
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'N' });
   const calls = () =>
     s.events.filter((e) => e.radio?.line?.id === 'route-mismatch');

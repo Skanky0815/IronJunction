@@ -1,3 +1,4 @@
+import { hpLockReason } from './signal-hp';
 import { signalName } from '../shared/signal-labels';
 import { switchLabel } from '../shared/switch-labels';
 import { signalOccupancy } from './signalling-aspects';
@@ -69,6 +70,19 @@ export function setSignal(s: GameState, command: CommandOf<'signal'>) {
       `Vorsignal ${signalName(s.network, signal.id)} folgt automatisch ${signal.distantFor}.`,
     );
   if (signal.blockPost) return setBlockSignal(s, signal, command.enabled);
+  checkSignalLever(s, signal, command);
+  signal.enabled = command.enabled;
+  reportSignalRequest(s, signal);
+}
+
+function checkSignalLever(
+  s: GameState,
+  signal: Signal,
+  command: CommandOf<'signal'>,
+) {
+  const reason =
+    command.hp === undefined ? null : hpLockReason(s, signal, command.hp);
+  if (reason) throw Error(reason);
   if (signalLocked(s, signal.id))
     throw Error(
       `Signal ${signalName(s.network, signal.id)}: Signalhebel durch Fahrstraße verriegelt.`,
@@ -84,8 +98,6 @@ export function setSignal(s: GameState, command: CommandOf<'signal'>) {
     !signalHasRoute(s, signal.id)
   )
     throw Error('Zuerst den eingestellten Fahrweg als Fahrstraße sperren.');
-  signal.enabled = command.enabled;
-  reportSignalRequest(s, signal);
 }
 
 function reportSignalRequest(s: GameState, signal: Signal) {

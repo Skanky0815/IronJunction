@@ -141,7 +141,9 @@ function sidingSignals(network: Network): Signal[] {
 function shuntingSignals(): Signal[] {
   return [
     signal('SpD', 'Bw · Ausfahrt', 'ground', at('bwLead', 34, -1), 'Fw'),
-    signal('SpW', 'Westkopf · Rangieren', 'ground', at('west', 180, 1), 'Fw'),
+    signal('SpW', 'Westkopf · Rangieren', 'ground', at('west', 180, 1), 'Fw', {
+      shuntOnly: true,
+    }),
     signal('SpO', 'Ostkopf · Rangieren', 'ground', at('de', 60, -1), 'Fo', {
       shuntOnly: true,
     }),

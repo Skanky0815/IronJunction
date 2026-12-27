@@ -24,6 +24,7 @@ const ringTwice: Play = (target, at) => {
 
 const SOUNDS = {
   lever: { play: take('lever'), gap: 60, group: 'interlocking' },
+  routeSwitch: { play: take('routeSwitch'), gap: 60, group: 'interlocking' },
   crank: { play: take('crank'), gap: 1400, group: 'interlocking' },
   notice: { play: ringOnce, gap: 1100, group: 'interlocking' },
   offer: { play: ringTwice, gap: 3000, group: 'interlocking' },

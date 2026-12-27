@@ -1,3 +1,4 @@
+import { routeLevers } from '../../src/simulation/route-levers';
 import type { GameState } from '../../src/shared/types';
 import { applyCommand } from '../../src/simulation/engine';
 import { detectRoute } from '../../src/simulation/detected-routes';
@@ -21,8 +22,16 @@ function trial(s: GameState): GameState {
 }
 
 export function releaseUsed(s: GameState) {
-  for (const p of s.preparedRoutes.filter((p) => p.usedBy))
+  for (const p of s.preparedRoutes.filter((p) => p.usedBy)) {
+    for (const signal of routeLevers(s, p))
+      if (signal.enabled)
+        applyCommand(s, {
+          type: 'signal',
+          signalId: signal.id,
+          enabled: false,
+        });
     applyCommand(s, { type: 'releasePreparedRoute', routeId: p.id });
+  }
 }
 
 export function setRoute(s: GameState, signalId: string, edgeId?: string) {

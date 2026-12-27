@@ -7,13 +7,9 @@ import type {
   RouteReservation,
 } from '../shared/types';
 import { lineConflict, takeLinePermission } from './line-blocks';
-import {
-  associatedGroundSignals,
-  buildPreparedRoute,
-  preparedVehicle,
-} from './prepared-routes';
+import { buildPreparedRoute, preparedVehicle } from './prepared-routes';
 import { detectRoute, signalPath } from './detected-routes';
-import { groupMainForGround } from './interlocking-system';
+import { releaseSignalReason, routeLevers } from './route-levers';
 import { preparePoints, routeOperator } from './interlocking';
 import { automaticConsist } from './freight';
 import { locate } from './track';
@@ -64,12 +60,7 @@ export function lockDetectedRoute(
 ) {
   const route = detectedRouteFor(s, command);
   const notice = admitPreparedRoute(s, route);
-  const signal = s.network.signals.find((sig) => sig.id === command.signalId)!;
-  signal.enabled = false;
-  for (const sig of associatedGroundSignals(s, command.signalId))
-    sig.enabled = false;
-  const group = groupMainForGround(s.network, signal);
-  if (group) group.enabled = false;
+  for (const signal of routeLevers(s, route)) signal.enabled = false;
   const locked = `Signal ${signalName(s.network, route.signalId)} → ${s.network.edges[route.edgeId].name}: Fahrstraße gesperrt.`;
   emit(
     s,
@@ -123,6 +114,8 @@ export function releasePreparedRoute(
 ) {
   const route = s.preparedRoutes.find((p) => p.id === command.routeId);
   if (!route) throw Error('Vorbereitete Fahrstraße nicht gefunden.');
+  const reason = releaseSignalReason(s, route);
+  if (reason) throw Error(reason);
   s.preparedRoutes = s.preparedRoutes.filter((p) => p !== route);
   emit(
     s,

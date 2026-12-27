@@ -10,7 +10,7 @@ export function yard(s: GameState, edge: 'g0' | 'g1' | 'g2' | 'g3' | 'g4') {
         W02: edge === 'g2' ? 'g2w' : 'ab2',
         W06: edge === 'g2' ? 'g2' : 'cd',
         W08: edge === 'g4' ? 'g4' : 'g3',
-        W04: edge === 'g4' ? 'g4' : 'g3',
+        W04: edge === 'g4' ? 'g4o' : 'g3',
       };
   for (const [id, branch] of Object.entries(positions)) {
     if (s.network.switches.find((sw) => sw.id === id)!.active !== branch)

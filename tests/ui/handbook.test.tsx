@@ -63,6 +63,10 @@ describe('Handbuch', () => {
       'Rangieraufträge',
     );
     chapter('Stellwerk');
+    const plan = within(book).getByRole('img', { name: 'Gleisplan Lindenau' });
+    expect(plan.querySelectorAll('.plan-position')).toHaveLength(4);
+    expect(plan.textContent).toContain('+');
+    expect(plan.textContent).toContain('−');
     const block = section(book, 'Streckenblock · Vorblocken und Rückblocken');
     expect(block.querySelectorAll('.line-block-apparatus')).toHaveLength(2);
     expect(block.querySelectorAll('.block-apparatus-cell')).toHaveLength(10);

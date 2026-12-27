@@ -1,3 +1,5 @@
+import { useChangeSound } from '../sound/useSounds';
+import { releaseSignalReason } from '../../simulation/route-levers';
 import { viaLabel } from '../../shared/level-interlocking';
 import type { Command, GameState } from '../../shared/types';
 import type { RouteOption } from '../../simulation/detected-routes';
@@ -109,6 +111,7 @@ function NeutralButton({
   props: Props;
 }) {
   const existing = selected?.model.existing;
+  const reason = existing && releaseSignalReason(props.state, existing);
   return (
     <button
       data-guide={existing && `release-${existing.id}`}
@@ -119,8 +122,8 @@ function NeutralButton({
           : 'Fahrstraßenknebel in Mittelstellung'
       }
       aria-pressed={!selected}
-      disabled={!existing || !!selected?.model.active}
-      title="Mittelstellung: Fahrstraße auflösen"
+      disabled={!existing || !!selected?.model.active || !!reason}
+      title={reason ?? 'Mittelstellung: Fahrstraße auflösen'}
       onClick={() =>
         existing &&
         props.command({ type: 'releasePreparedRoute', routeId: existing.id })
@@ -157,14 +160,17 @@ function held(choice?: Choice) {
   return !!(choice?.model.existing || choice?.model.active);
 }
 
+function switchPosition(forward: Choice, backward?: Choice) {
+  if (held(forward)) return 'forward';
+  return held(backward) ? 'backward' : 'neutral';
+}
+
 export function RoutePairSwitch(props: Props) {
   const [forward, backward] = choices(props);
   const plate = { network: props.state.network, forward, backward };
-  const position = held(forward)
-    ? 'forward'
-    : held(backward)
-      ? 'backward'
-      : 'neutral';
+  const position = switchPosition(forward, backward);
+  const manual = props.state.interlockingMode === 'manual';
+  useChangeSound(position, 'routeSwitch', manual);
   return (
     <div className="detected-route">
       <div

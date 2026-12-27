@@ -36,6 +36,8 @@ it('stellt die Einfahrt A ohne Gleissperrsignal und führt SpW als eigenes Rangi
 it('fährt eine Zugfahrt über A nach Gl2 ohne Halt vor SpW', () => {
   const s = createWorld(),
     c = t3BeforeA(s);
+  pull(s, 'SpW', false);
+  expect(sig(s, 'SpW').enabled).toBe(false);
   applyCommand(s, { type: 'movementMode', consistId: c.id, mode: 'train' });
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'A' });
   pull(s, 'A');

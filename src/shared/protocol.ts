@@ -172,7 +172,7 @@ export type Command =
   | { type: 'split'; consistId: string; after: number }
   | { type: 'attachExpressGoods'; consistId: string }
   | { type: 'switch'; switchId: string }
-  | { type: 'signal'; signalId: string; enabled: boolean }
+  | { type: 'signal'; signalId: string; enabled: boolean; hp?: 1 | 2 }
   | { type: 'releaseRoute'; routeId: string }
   | { type: 'planMove'; consistId: string; edgeId: string; distance: number }
   | { type: 'setRoute'; consistId: string }

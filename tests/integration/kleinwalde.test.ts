@@ -94,6 +94,9 @@ it('sichert den PmG von A bis zur H-Tafel und erkennt die Rückfahrt über P', (
   expect(platformDoorOpening(s, c.id)).toBe(1);
   expect(stationPopulation(s).count).toBe(crowd.count);
   expect(c.speed).toBe(0);
+  expect(signalAspect(s, 'Va')).toBe('proceed');
+  applyCommand(s, { type: 'signal', signalId: 'A', enabled: false });
+  expect(signalAspect(s, 'Va')).toBe('halt');
   applyCommand(s, {
     type: 'releasePreparedRoute',
     routeId: s.preparedRoutes[0].id,

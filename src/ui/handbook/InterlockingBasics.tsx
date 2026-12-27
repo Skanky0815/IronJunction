@@ -1,36 +1,73 @@
+import { useState } from 'react';
+import { stationDefinition } from '../../simulation/world-stations';
+import { initialSwitchPositions } from '../../shared/switch-labels';
+import { StaticPlan } from '../interlocking/plan/TrackPlan';
 import { Section } from './Figure';
 import { LeverFigures, TurnoutFigures } from './LeverFigures';
 import { DistantAndGroundFigures, MainSignalFigures } from './SignalFigures';
 import { MarkerFigures } from './MarkerFigures';
 import { SwitchEquipmentFigures } from './SwitchEquipmentFigures';
 
+function PlanHelp() {
+  const [network] = useState(() => stationDefinition('lindenau').network());
+  return (
+    <>
+      <p>
+        Mit M oder dem Kartensymbol blendest du den Gleisplan ein und aus. Die
+        Zahlen entsprechen den Weichenhebeln. + zeigt den Weg in Grundstellung,
+        − den Weg bei umgelegtem Hebel. Die Pfeile geben die Fahrtrichtung der
+        Signale an. Belegung und aktuelle Stellungen bleiben im Plan unsichtbar.
+      </p>
+      <figure className="hb-figure">
+        <StaticPlan
+          network={network}
+          box={network.interlockings[0]}
+          switchDefaults={initialSwitchPositions(network)}
+        />
+        <figcaption>
+          Von Rosenburg führt Weiche 1 mit + auf Gleis 1 und mit − auf Gleis 2.
+        </figcaption>
+      </figure>
+    </>
+  );
+}
+
 export function OverviewSection() {
   return (
     <Section title="Ablauf auf einen Blick" open>
-      <ol>
-        <li>Prüfe die Freimeldelampen und stelle die Weichen.</li>
-        <li>
-          Lege den grünen Fahrstraßenknebel um. Bei belegtem Zielgleis bleibt
-          das Hauptsignal auch mit gezogenem Hebel auf Halt. Nach Räumung kann
-          es selbsttätig Fahrt zeigen. Stelle den Hebel zurück, um die
-          Anforderung zurückzunehmen.
-        </li>
-        <li>
-          Für eine Zugfahrt ziehst du das Hauptsignal. Steht davor ein
-          Gleissperrsignal, ziehe dieses zuerst. Zum Rangieren genügt dort das
-          Gleissperrsignal. Du darfst bis zum ersten Wagen im Gleis fahren.
-        </li>
-        <li>Vor Halt wartet die Lok mit vorgemerktem Ziel.</li>
-        <li>
-          Löse nach der Fahrt die Fahrstraße auf. Beachte bei Fahrten auf die
-          Strecke auch „Vorblocken und Rückblocken“.
-        </li>
-      </ol>
+      <PlanHelp />
+      <OperatingSteps />
       <p>
         Im Automatikbetrieb übernimmt das Stellwerk diese Schritte. Handweichen
         stellst du selbst.
       </p>
     </Section>
+  );
+}
+
+function OperatingSteps() {
+  return (
+    <ol>
+      <li>Prüfe die Freimeldelampen und stelle die Weichen.</li>
+      <li>
+        Lege den grünen Fahrstraßenknebel um. Bei belegtem Zielgleis bleibt das
+        Hauptsignal auch mit gezogenem Hebel auf Halt. Nach Räumung kann es
+        selbsttätig Fahrt zeigen. Stelle den Hebel zurück, um die Anforderung
+        zurückzunehmen.
+      </li>
+      <li>
+        Ziehe zuerst das Gleissperrsignal, falls vorhanden. Zum Rangieren genügt
+        das. Für eine Zugfahrt ziehst du danach das Hauptsignal. Beim
+        Doppelhebel ist nur der zur Fahrstraße passende Hebel frei.
+      </li>
+      <li>Vor Halt wartet die Lok mit vorgemerktem Ziel.</li>
+      <li>
+        Sobald der letzte Wagen das Signal passiert hat, stelle zuerst das
+        Hauptsignal und dann das Gleissperrsignal auf Halt. Löse danach die
+        Fahrstraße am Knebel auf. Beachte bei Streckenfahrten auch „Vorblocken
+        und Rückblocken“.
+      </li>
+    </ol>
   );
 }
 
@@ -43,14 +80,15 @@ export function LeverSection() {
       <p>
         Außerhalb der Hebelbank steht bei ferngestellten Weichen das
         Stellwerkskürzel dabei. Blaue Weichenhebel stehen zu Spielbeginn rechts
-        oben (+). Diese Grundstellung kann auch in den Abzweig führen. Ein Klick
-        legt den Hebel nach links unten (−), ein weiterer zurück. Rote Hebel
-        bedienen Signale. Im Nahzoom liest du die Kennung von Haupt-, Block- und
-        Vorsignalen vorn am Mast. Sperrsignale tragen „Hs“ mit Gleisnummer oder
-        Ortskürzel. Außerhalb der Hebelbank steht bei „Hs“ das Stellwerkskürzel
-        dabei. Vor der Ausfahrt aus einem Anschluss prüfst du das Sperrsignal
-        vor der ersten ferngestellten Weiche. Ein Hebel ist verriegelt, solange
-        eine Fahrstraße, ein Flankenschutz oder Fahrzeuge im Weichenbereich die
+        oben (+). Ein Klick legt den Hebel nach links unten (−), ein weiterer
+        zurück. In Falkenried führen Fw 6 und Fo 4 in Grundstellung geradeaus zu
+        Gleis 5 und in Stellung − zu Gleis 4. Rote Hebel bedienen Signale. Im
+        Nahzoom liest du die Kennung von Haupt-, Block- und Vorsignalen vorn am
+        Mast. Sperrsignale tragen „Hs“ mit Gleisnummer oder Ortskürzel.
+        Außerhalb der Hebelbank steht bei „Hs“ das Stellwerkskürzel dabei. Vor
+        der Ausfahrt aus einem Anschluss prüfst du das Sperrsignal vor der
+        ersten ferngestellten Weiche. Ein Hebel ist verriegelt, solange eine
+        Fahrstraße, ein Flankenschutz oder Fahrzeuge im Weichenbereich die
         Weiche beanspruchen. Der Hinweis am Hebel nennt den Grund. Bei belegtem
         Fahrweg zeigen Signalhebel und Fahrstraßenknebel den Halt an.
       </p>
@@ -69,8 +107,11 @@ export function SignalSection() {
     <Section title="Signalbilder">
       <MainSignalFigures />
       <p>
-        Formhauptsignale gelten für Zugfahrten. Hp 2 mit zweitem Flügel zeigt
-        eine Fahrt in den Abzweig. Rangierfahrten lassen Hauptsignale auf Halt.
+        Beide Hebel eines Doppelhebels bedienen dasselbe Signal. Für Hp 1
+        (Fahrt) ziehst du den Hebel ohne Zusatz, etwa <b>N</b>. Für Hp 2
+        (Langsamfahrt über einen Abzweig) ziehst du <b>N(2)</b>. Der andere
+        Hebel bleibt gesperrt. Lege den gezogenen Hebel nach der Durchfahrt
+        zurück. Bei Rangierfahrten bleiben beide in Grundstellung.
       </p>
       <DistantAndGroundFigures />
       <p>

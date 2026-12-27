@@ -263,6 +263,13 @@ const COMMON_ACTIONS: ShortcutAction[] = [
     run: blowWhistle('trainWhistle'),
   },
   {
+    id: 'track-plan',
+    label: 'Gleisplan ein- und ausblenden',
+    context: 'interlocking',
+    keys: ['M'],
+    run: ui('track-plan'),
+  },
+  {
     id: 'box-prev',
     label: 'Vorheriges Stellwerk',
     context: 'interlocking',

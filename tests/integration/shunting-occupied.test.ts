@@ -48,8 +48,8 @@ it('sperrt eine Rangierfahrstraße in den belegten Gleisblock bis an den Kuppelp
   expect(s.events.at(-1)?.message).toContain('Hinweis');
   applyCommand(s, { type: 'signal', signalId: 'A', enabled: true });
   expect(signalAspect(s, 'A')).toBe('halt');
-  applyCommand(s, { type: 'releasePreparedRoute', routeId: 'V-A' });
   applyCommand(s, { type: 'signal', signalId: 'A', enabled: false });
+  applyCommand(s, { type: 'releasePreparedRoute', routeId: 'V-A' });
   applyCommand(s, {
     type: 'prepareRoute',
     signalId: 'A',
@@ -71,6 +71,7 @@ it('sperrt eine Rangierfahrstraße in den belegten Gleisblock bis an den Kuppelp
   const g2 = route.reservation.sections.find((x) => x.edgeId === 'g2')!;
   expect(g2.high).toBeCloseTo(couplingPosition(s), 6);
   expect(validateSave(s)).toEqual(s);
+  applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: false });
   applyCommand(s, { type: 'releasePreparedRoute', routeId: route.id });
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpW' });
   applyCommand(s, { type: 'signal', signalId: 'A', enabled: true });

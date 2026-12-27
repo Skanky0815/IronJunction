@@ -51,6 +51,7 @@ it('berechnet den Fahrweg beim Sperren neu und hält dessen Signal bis zur ausdr
   applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: true });
   expect(signalAspect(s, 'SpW')).toBe('proceed');
   expect(validateSave(s)).toEqual(s);
+  applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: false });
   applyCommand(s, { type: 'releasePreparedRoute', routeId: 'V-SpW' });
   expect(signalHasRoute(s, 'SpW')).toBe(false);
   expect(signalAspect(s, 'SpW')).toBe('halt');
@@ -142,6 +143,7 @@ it('stellt A–Gl5 ohne Gleissperrsignal und leitet das Abzweigbild ab', () => {
   expect(validateSave(s)).toEqual(s);
   applyCommand(s, { type: 'signal', signalId: 'A', enabled: true });
   expect(signalAspect(s, 'A')).toBe('diverging');
+  applyCommand(s, { type: 'signal', signalId: 'A', enabled: false });
   applyCommand(s, { type: 'releasePreparedRoute', routeId: 'V-A' });
   expect(signalAspect(s, 'A')).toBe('halt');
 });
@@ -231,6 +233,7 @@ it('führt alle möglichen Fahrstraßen je Stellwerk dauerhaft und unabhängig v
   expect(s.events.at(-1)?.message).toContain('belegt');
   applyCommand(s, { type: 'signal', signalId: 'A', enabled: true });
   expect(signalAspect(s, 'A')).toBe('halt');
+  applyCommand(s, { type: 'signal', signalId: 'A', enabled: false });
   applyCommand(s, { type: 'releasePreparedRoute', routeId: 'V-A' });
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpW' });
   expect(routeCatalog(s.network, 'Fw')).toEqual(before);
@@ -270,4 +273,22 @@ it('weist veraltete Fahrstraßenschalter atomar ab statt einen anderen Fahrweg z
   });
   expect(s.preparedRoutes[0].edgeId).toBe('g4');
   expect(validateSave(s)).toEqual(s);
+});
+
+it('weist den falschen Signalhebel beim Ziehen und Zurücklegen im Worker ab', () => {
+  const s = createWorld();
+  t3BeforeA(s);
+  yard(s, 'g4');
+  applyCommand(s, { type: 'lockDetectedRoute', signalId: 'A' });
+  const pull = (hp: 1 | 2, enabled: boolean) =>
+    applyCommand(s, { type: 'signal', signalId: 'A', enabled, hp });
+  pull(1, true);
+  expect(s.events.at(-1)?.message).toContain('Hebel A(2) bedienen');
+  expect(signalAspect(s, 'A')).toBe('halt');
+  pull(2, true);
+  expect(signalAspect(s, 'A')).toBe('diverging');
+  pull(1, false);
+  expect(signalAspect(s, 'A')).toBe('diverging');
+  pull(2, false);
+  expect(signalAspect(s, 'A')).toBe('halt');
 });

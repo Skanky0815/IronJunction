@@ -86,6 +86,7 @@ it.each(['saw', 'mine'])(
     expect(stop.distance).toBeCloseTo(
       s.network.edges[edgeId].geometry.length - 20,
     );
+    applyCommand(s, { type: 'signal', signalId: 'Sp2o', enabled: false });
     applyCommand(s, { type: 'releasePreparedRoute', routeId: approach.id });
     expect(s.preparedRoutes).toHaveLength(0);
     expect(c.movementMode).toBe('shunt');

@@ -54,10 +54,11 @@ a {
 .workspace.interlocking-workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(150px, 1fr) min(300px, 44dvh);
+  --dock-height: min(300px, 44dvh);
+  grid-template-rows: minmax(150px, 1fr) var(--dock-height);
 }
 @media (max-width: 800px) {
   .workspace.interlocking-workspace {
-    grid-template-rows: minmax(130px, 1fr) min(300px, 44dvh);
+    grid-template-rows: minmax(130px, 1fr) var(--dock-height);
   }
 }

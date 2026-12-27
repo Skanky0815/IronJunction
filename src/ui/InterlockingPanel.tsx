@@ -1,6 +1,7 @@
+import { TrackPlan } from './interlocking/plan/TrackPlan';
 import { LineBlockApparatus } from './interlocking/LineBlockApparatus';
 import { interlockingConfiguration } from '../simulation/interlocking-system';
-import type { RouteOption } from '../simulation/detected-routes';
+import { routeCatalog, type RouteOption } from '../simulation/detected-routes';
 import { RoutePreparation } from './RoutePreparation';
 import { TrackDetection } from './TrackDetection';
 import { ShuntLimitPermits } from './interlocking/ShuntLimitPermits';
@@ -51,10 +52,12 @@ function localRoutes(state: GameState, box: Interlocking) {
 function DockHeader(props: Props) {
   const { state, box, command, select, focus, onBlockHover } = props;
   const { routes } = localRoutes(state, box);
+  const plan = { network: state.network, switchDefaults: state.switchDefaults };
   return (
     <header className="interlocking-dock-header">
       <BoxTitle state={state} box={box} focus={focus} />
       <InterlockingNav state={state} box={box} select={select} focus={focus} />
+      <TrackPlan {...plan} box={box} />
       <TrackDetection
         state={state}
         box={box}
@@ -86,18 +89,21 @@ export function InterlockingPanel(props: Props) {
   );
 }
 
+type StripProps = Props & { catalog: RouteOption[] };
+
 function LeverStrip(props: Props) {
   const { state, box, command } = props;
+  const catalog = routeCatalog(state.network, box.id);
   return (
     <div className="interlocking-strip" aria-label="Horizontale Hebelbank">
-      <CombinedLeverBank {...props} />
-      <BlockAndRoutes {...props} />
+      <CombinedLeverBank {...props} catalog={catalog} />
+      <BlockAndRoutes {...props} catalog={catalog} />
       <Requests state={state} boxId={box.id} command={command} />
     </div>
   );
 }
 
-function BlockAndRoutes(props: Props) {
+function BlockAndRoutes(props: StripProps) {
   const { state, box, command, onRouteHover, onNotice } = props;
   return (
     <section
@@ -105,6 +111,7 @@ function BlockAndRoutes(props: Props) {
       aria-label="Blockapparat und Fahrstraßensperren"
     >
       <RoutePreparation
+        catalog={props.catalog}
         state={state}
         box={box}
         command={command}
@@ -116,7 +123,7 @@ function BlockAndRoutes(props: Props) {
   );
 }
 
-function CombinedLeverBank(props: Props) {
+function CombinedLeverBank(props: StripProps) {
   const { state, box, command, onHover } = props;
   const { switches } = localRoutes(state, box);
   return (
@@ -129,6 +136,7 @@ function CombinedLeverBank(props: Props) {
       )}
       <section className="signals-unit">
         <SignalLeverBank
+          catalog={props.catalog}
           onHover={onHover}
           state={state}
           interlockingId={box.id}

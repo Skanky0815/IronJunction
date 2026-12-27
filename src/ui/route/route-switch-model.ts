@@ -1,3 +1,4 @@
+import { releaseSignalReason } from '../../simulation/route-levers';
 import { reservationConflict } from '../../simulation/signalling-conflicts';
 import { shortTrack, viaLabel } from '../../shared/level-interlocking';
 import { signalOccupancy } from '../../simulation/signalling-aspects';
@@ -140,10 +141,15 @@ export function routeSwitchModel(
   return { ...base, status: routeStatus(base, !!route.partnerSignalId) };
 }
 
-function stateText(m: RouteSwitchModel) {
+function stateText(state: GameState, m: RouteSwitchModel) {
+  const reason = m.existing && releaseSignalReason(state, m.existing);
   if (m.existing?.usedBy)
-    return `Befahren durch ${m.existing.usedBy}; bleibt gesperrt bis zum Auflösen (klicken)`;
-  if (m.hold) return 'Fahrstraße festgelegt · ' + m.hold.reason;
+    return `Befahren durch ${m.existing.usedBy} · ${reason ?? 'In Mittelstellung auflösen'}`;
+  if (m.hold)
+    return ['Fahrstraße festgelegt', m.hold.reason, reason]
+      .filter(Boolean)
+      .join(' · ');
+  if (reason) return reason;
   if (m.existing) return 'Gesperrt; klicken zum Auflösen';
   if (m.active) return 'Fahrt hat den Fahrweg übernommen';
   return (
@@ -162,7 +168,7 @@ export function routeSwitchTitle(
   const detail = `Signal ${routeStart(state.network, route)} → ${route.endSignalId ? `Signal ${signalName(state.network, route.endSignalId)}` : state.network.edges[route.edgeId].name}`;
   const points = route.points.map((p) => pointLabel(state, p)).join(', ');
   const flank = flankText(state, m);
-  return `${detail} · ${points}${flank ? ` · ${flank}` : ''} · ${stateText(m)}`;
+  return `${detail} · ${points}${flank ? ` · ${flank}` : ''} · ${stateText(state, m)}`;
 }
 
 function flankText(state: GameState, m: RouteSwitchModel) {

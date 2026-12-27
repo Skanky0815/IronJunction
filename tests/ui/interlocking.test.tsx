@@ -1,7 +1,8 @@
 import { expressGoodsWagon } from '../../src/simulation/express-goods';
 import { signalAspect } from '../../src/simulation/signalling';
 import { parked } from '../../src/test-levels/kit';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import * as sound from '../../src/ui/sound/sound-engine';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { renderShell } from './harness';
 import { createWorld } from '../../src/simulation/world';
@@ -56,8 +57,13 @@ describe('Hebelbank', () => {
       w01.querySelector('.mechanical-lever-art')?.getAttribute('data-reversed'),
     ).toBe('false');
     expect(w01.querySelector('.mechanical-lever-plate')?.textContent).toBe('1');
+    expect(button('Fahrstraße ab A sperren').disabled).toBe(false);
     click('Hebel Fw · 1 umlegen');
+    const entry = button('Fahrstraße ab A sperren');
+    expect(entry.disabled).toBe(true);
+    expect(entry.title).toContain('Flankenschutz: Fw · 3 in Lage − stellen');
     click('Hebel Fw · 3 umlegen');
+    click('Hebel Fw · 6 umlegen');
     expect(
       w01.querySelector('.mechanical-lever-art')?.getAttribute('data-reversed'),
     ).toBe('true');
@@ -94,6 +100,11 @@ describe('Hebelbank', () => {
     click('Signalhebel Fo · Hs 2 umlegen');
     expect(pressed('Signalhebel Fo · Hs 2 umlegen')).toBe('true');
     expect(button('Hebel Fo · 13 umlegen').disabled).toBe(true);
+    expect(button('Vorbereitete Fahrstraße V-Sp2o auflösen').disabled).toBe(
+      true,
+    );
+    expect(pressed('Signalhebel Fo · Hs 2 umlegen')).toBe('true');
+    click('Signalhebel Fo · Hs 2 umlegen');
     click('Vorbereitete Fahrstraße V-Sp2o auflösen');
     expect(button('Signalhebel Fo · Hs 2 umlegen').disabled).toBe(true);
   });
@@ -115,7 +126,7 @@ describe('Hebelbank', () => {
     ).toBe('true');
     expect(within(routes()).queryAllByRole('combobox')).toHaveLength(0);
     const route = () => button('Fahrstraße ab A sperren');
-    const main = () => button('Signalhebel A umlegen');
+    const main = () => button('Signalhebel A(2) umlegen');
     expect(routeText(route())).toContain('A2');
     expect(main().disabled).toBe(true);
     for (const label of ['A2', 'A3', 'A4', 'A5'])
@@ -135,6 +146,8 @@ describe('Hebelbank', () => {
     ).toHaveLength(2);
     click('Hebel Fw · 1 umlegen');
     click('Hebel Fw · 3 umlegen');
+    expect(routeText(route())).toContain('A5');
+    click('Hebel Fw · 6 umlegen');
     expect(routeText(route())).toContain('A4');
     fireEvent.click(route());
     expect(main().disabled).toBe(false);
@@ -155,6 +168,7 @@ describe('Fahrstraßen und Signale', () => {
   it('requires neutral before selecting the opposing route on the same knebel', () => {
     const game = openInterlocking();
     click('Hebel Fw · 7 umlegen');
+    const play = vi.spyOn(sound, 'playSound');
     click('Fahrstraße ab Hs D sperren');
     const pair = screen.getByTestId('prepared-route');
     expect(pair.getAttribute('data-position')).toBe('forward');
@@ -163,6 +177,7 @@ describe('Fahrstraßen und Signale', () => {
     }) as HTMLButtonElement;
     expect(reverse.disabled).toBe(true);
     fireEvent.click(reverse);
+    expect(play.mock.calls).toEqual([['routeSwitch']]);
     expect(
       game.latest.state.preparedRoutes.map((route) => route.signalId),
     ).toEqual(['SpD']);
@@ -175,6 +190,8 @@ describe('Fahrstraßen und Signale', () => {
     ).toEqual(['Sp3w']);
     expect(button('Hebel Fw · 7 umlegen').disabled).toBe(true);
     click('Vorbereitete Fahrstraße V-Sp3w auflösen');
+    expect(play.mock.calls).toEqual(Array(4).fill(['routeSwitch']));
+    play.mockRestore();
     expect(pair.getAttribute('data-position')).toBe('neutral');
     expect(button('Hebel Fw · 7 umlegen').disabled).toBe(false);
   });
@@ -473,6 +490,11 @@ it.each(['Strecke', 'Bahnhof'])(
     expect(end.path.at(-1)?.edgeId, end.status).toBe('west');
     expect(end.speed).toBe(0);
     expect(end.signalWait).toBeUndefined();
+    expect(button('Vorbereitete Fahrstraße V-Sp2w auflösen').disabled).toBe(
+      true,
+    );
+    expect(pressed('Signalhebel Fw · Hs 2 umlegen')).toBe('true');
+    click('Signalhebel Fw · Hs 2 umlegen');
     click('Vorbereitete Fahrstraße V-Sp2w auflösen');
     expect(game.latest.state.preparedRoutes).toHaveLength(0);
   },
@@ -494,7 +516,7 @@ function entryFromN(occupied: boolean) {
 it('erklärt den Halt von N bei belegtem Gleis 3 auch nach der Fahrtanforderung', () => {
   const game = entryFromN(true);
   const reason = 'Gleis 3 belegt · Signal N bleibt auf Halt';
-  const lever = button('Signalhebel N umlegen');
+  const lever = button('Signalhebel N(2) umlegen');
   expect(prepared()).toContain('Gleis 3 belegt');
   expect(lever.title).toContain(reason);
   fireEvent.click(lever);
@@ -518,6 +540,33 @@ it('gibt N bei freiem Gleis 3 nach dem Ziehen des Hebels frei', () => {
     screen.queryByRole('status', { name: /Signal N bleibt auf Halt/ }),
   ).toBeNull();
   expect(signalAspect(game.latest.state, 'N')).toBe('halt');
-  click('Signalhebel N umlegen');
+  click('Signalhebel N(2) umlegen');
   expect(signalAspect(game.latest.state, 'N')).not.toBe('halt');
+});
+
+it('verriegelt den Gegenhebel und stellt N(2) nach Hp 2 wieder zurück', () => {
+  const game = entryFromN(false);
+  const straight = button('Signalhebel N umlegen');
+  const branch = button('Signalhebel N(2) umlegen');
+  expect(straight.disabled).toBe(true);
+  expect(straight.title).toContain('Hebel N(2) bedienen');
+  fireEvent.click(branch);
+  expect(signalAspect(game.latest.state, 'N')).toBe('diverging');
+  expect(straight.getAttribute('aria-pressed')).toBe('false');
+  expect(branch.getAttribute('aria-pressed')).toBe('true');
+  fireEvent.click(branch);
+  expect(signalAspect(game.latest.state, 'N')).toBe('halt');
+  expect(straight.disabled).toBe(true);
+  click('Vorbereitete Fahrstraße V-N auflösen');
+  expect(branch.disabled).toBe(true);
+});
+
+it('gibt für die gerade Einfahrt nur A frei und lässt einflügelige Signale einzeln', () => {
+  openInterlocking();
+  click('Fahrstraße ab A sperren');
+  expect(button('Signalhebel A(2) umlegen').disabled).toBe(true);
+  click('Signalhebel A umlegen');
+  expect(pressed('Signalhebel A umlegen')).toBe('true');
+  expect(pressed('Signalhebel A(2) umlegen')).toBe('false');
+  expect(screen.queryByRole('group', { name: 'Doppelhebel Q2' })).toBeNull();
 });

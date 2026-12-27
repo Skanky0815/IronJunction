@@ -56,6 +56,34 @@ function modeButton(name: string) {
 }
 
 describe('Tastatur', () => {
+  it('blendet mit M nur im Stellwerk den statischen Gleisplan ein und aus', () => {
+    const game = renderKeys();
+    const plan = () => screen.queryByRole('img', { name: /^Gleisplan / });
+    press('m');
+    expect(plan()).toBeNull();
+    game.select({ kind: 'interlocking', id: 'Fw' });
+    expect(plan()).toBeNull();
+    const count = game.commands.length;
+    press('m');
+    expect(plan()?.getAttribute('aria-label')).toBe(
+      'Gleisplan Falkenried West',
+    );
+    const ink = plan()?.innerHTML;
+    press('m', { repeat: true });
+    expect(game.commands).toHaveLength(count);
+    game.run(1);
+    expect(plan()?.innerHTML).toBe(ink);
+    game.select({ kind: 'interlocking', id: 'Fo' });
+    expect(plan()?.getAttribute('aria-label')).toBe('Gleisplan Falkenried Ost');
+    press('m');
+    expect(plan()).toBeNull();
+    press('m');
+    game.select(null);
+    expect(plan()).toBeNull();
+    game.select({ kind: 'interlocking', id: 'Fw' });
+    expect(plan()).toBeNull();
+  });
+
   it('uses the same locks as the buttons and ignores form fields and key repeat', () => {
     renderKeys();
     expect(modeButton('Rangierfahrt').getAttribute('aria-pressed')).toBe(

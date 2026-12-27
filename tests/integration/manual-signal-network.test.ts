@@ -39,12 +39,19 @@ describe.each([1, -1] as const)(
         true,
       );
       advanceTo(s, () => c.head > 121);
-      expect(signalAspect(s, main)).toBe('halt');
+      expect(signalAspect(s, main)).toBe('proceed');
       expect(signalLocked(s, main)).toBe(true);
       advanceTo(s, () => !c.journey);
       expect(locate(s.network, c.path, c.head)).toMatchObject(at(track, 160));
       expect(signalLocked(s, main)).toBe(false);
       expect(s.preparedRoutes[0].usedBy).toBe(c.id);
+      pull(ground, false);
+      expect(s.events.at(-1)?.message).toContain('verschlossen');
+      pull(main, false);
+      expect(signalAspect(s, main)).toBe('halt');
+      expect(signalAspect(s, ground)).toBe('proceed');
+      pull(ground, false);
+      expect(signalAspect(s, ground)).toBe('halt');
       expect(switchLockReason(s, point)).toBeTruthy();
       applyCommand(s, {
         type: 'releasePreparedRoute',
@@ -78,6 +85,21 @@ describe.each([1, -1] as const)(
       const front = locate(s.network, c.path, c.head);
       expect(front.edgeId).toBe(side);
       expect(front.distance).toBeCloseTo(at(side, 160).distance);
+      expect(signalAspect(s, main)).toBe('diverging');
+      applyCommand(s, {
+        type: 'signal',
+        signalId: main,
+        hp: 1,
+        enabled: false,
+      });
+      expect(signalAspect(s, main)).toBe('diverging');
+      applyCommand(s, {
+        type: 'signal',
+        signalId: main,
+        hp: 2,
+        enabled: false,
+      });
+      expect(signalAspect(s, main)).toBe('halt');
     });
 
     it('hält eine Zugfahrt auch nach dem Ziehen des Sperrsignals vor dem belegten Gleis', () => {

@@ -5,7 +5,7 @@ import { crankTake } from './crank-take';
 import { crossingBellTake } from './crossing-bell-take';
 import { exhaustTakes } from './exhaust-take';
 import { guardTake } from './guard-take';
-import { leverTake } from './lever-take';
+import { leverTake, routeSwitchTake } from './lever-take';
 import { pumpTake } from './pump-take';
 import { shuntingWhistleTake, trainWhistleTake } from './whistle-take';
 import { simmerTake } from './simmer-take';
@@ -33,6 +33,7 @@ function levelled(make: (seed: number) => Signal, seeds: number[]) {
 
 const MAKERS = {
   lever: () => levelled(leverTake, [11, 29]),
+  routeSwitch: () => levelled(routeSwitchTake, [11, 29]),
   crank: () => levelled(crankTake, [11, 29]),
   bell: () => levelled(bellTake, [11, 29]),
   shuntingWhistle: () => levelled(shuntingWhistleTake, [11]),

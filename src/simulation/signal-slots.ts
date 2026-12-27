@@ -1,3 +1,4 @@
+import { heldSignalRoute } from './route-levers';
 import { trainRouteObstruction } from './blocks';
 import { signalName } from '../shared/signal-labels';
 import type { GameState, Signal } from '../shared/types';
@@ -12,14 +13,16 @@ export function requiredSlots(s: GameState, main: Signal): Signal[] {
   if (main.kind !== 'semaphore' || main.blockPost) return [];
   return [
     ...jointShuntSignals(s.network, main.id),
-    ...groupShuntSignals(s.network, main.id).filter((sig) =>
-      signalHasRoute(s, sig.id),
+    ...groupShuntSignals(s.network, main.id).filter(
+      (sig) => signalHasRoute(s, sig.id) || !!heldSignalRoute(s, sig),
     ),
   ];
 }
 
 function mainPulled(s: GameState, main: Signal) {
-  return main.enabled && signalHasRoute(s, main.id);
+  return (
+    main.enabled && (signalHasRoute(s, main.id) || !!heldSignalRoute(s, main))
+  );
 }
 
 export function slotLockReason(

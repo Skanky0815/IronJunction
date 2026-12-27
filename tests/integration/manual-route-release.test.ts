@@ -43,7 +43,7 @@ it('hält die Fahrstraße im manuellen Modus nach vollständiger Durchfahrt bis 
   const route = s.preparedRoutes[0];
   expect(route.usedBy).toBe(c.id);
   expect(switchLockReason(s, 'W01')).toContain(route.id);
-  expect(signalAspect(s, 'SpW')).toBe('halt');
+  expect(signalAspect(s, 'SpW')).toBe('proceed');
   const before = s.network.switches.map((sw) => sw.active);
   applyCommand(s, { type: 'switch', switchId: 'W01' });
   expect(s.network.switches.map((sw) => sw.active)).toEqual(before);
@@ -54,6 +54,12 @@ it('hält die Fahrstraße im manuellen Modus nach vollständiger Durchfahrt bis 
   for (let i = 0; i < 200; i++) tick(s);
   expect(s.preparedRoutes[0].usedBy).toBe(c.id);
   expect(validateSave(JSON.parse(JSON.stringify(s)))).toEqual(s);
+  applyCommand(s, { type: 'releasePreparedRoute', routeId: route.id });
+  expect(s.events.at(-1)?.message).toContain('auf Halt stellen');
+  expect(s.preparedRoutes).toHaveLength(1);
+  expect(switchLockReason(s, 'W01')).toContain(route.id);
+  applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: false });
+  expect(signalAspect(s, 'SpW')).toBe('halt');
   applyCommand(s, { type: 'releasePreparedRoute', routeId: route.id });
   expect(s.preparedRoutes).toHaveLength(0);
   expect(switchLockReason(s, 'W01')).toBeNull();

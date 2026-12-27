@@ -5,7 +5,11 @@ export function initialSwitchPositions(network: Network) {
   return Object.fromEntries(network.switches.map((sw) => [sw.id, sw.active]));
 }
 
-export function switchPosition(state: GameState, id: string, branch: string) {
+export function switchPosition(
+  state: Pick<GameState, 'switchDefaults'>,
+  id: string,
+  branch: string,
+) {
   return branch === state.switchDefaults[id] ? '+' : '−';
 }
 
