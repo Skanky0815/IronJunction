@@ -6,10 +6,10 @@ import {
   screen,
   within,
 } from '@testing-library/react';
-import { LandingPage } from '../../src/ui/landing/LandingPage';
+import { LandingPage } from '../../src/site/landing/LandingPage';
 import { wagonClasses } from '../../src/simulation/wagon-classes';
 
-vi.mock('../../src/ui/landing/FleetPortrait', () => ({
+vi.mock('../../src/site/landing/FleetPortrait', () => ({
   FleetPortrait: ({
     vehicle,
   }: {
@@ -23,7 +23,7 @@ vi.mock('../../src/ui/landing/FleetPortrait', () => ({
     />
   ),
 }));
-vi.mock('../../src/ui/landing/SawmillPicture', () => ({
+vi.mock('../../src/site/landing/SawmillPicture', () => ({
   SawmillPicture: () => <span>Sägewerkansicht</span>,
 }));
 afterEach(cleanup);

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { LockKeyhole } from 'lucide-react';
-import { TurnoutDiagram } from '../TurnoutDiagram';
-import { FrontSignalArtwork } from '../handbook/FrontSignalArtwork';
-import { MechanicalLeverGraphic } from '../MechanicalLeverGraphic';
+import { TurnoutDiagram } from '../../ui/TurnoutDiagram';
+import { FrontSignalArtwork } from '../../ui/handbook/FrontSignalArtwork';
+import { MechanicalLeverGraphic } from '../../ui/MechanicalLeverGraphic';
 import {
   BlockPreview,
   type ControlsProps,

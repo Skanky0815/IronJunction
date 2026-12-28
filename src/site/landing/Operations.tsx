@@ -1,9 +1,9 @@
 import { AlbrechtQuote } from './AlbrechtQuote';
-import { GoodsBadge } from '../common/WagonGoods';
+import { GoodsBadge } from '../../ui/common/WagonGoods';
 import { ArrowRight, Radio, TrendingUp } from 'lucide-react';
-import { RadioAvatar } from '../radio/RadioAvatar';
+import { RadioAvatar } from '../../ui/radio/RadioAvatar';
 import { SawmillPicture } from './SawmillPicture';
-import type { AvatarKind } from '../radio/radio-view';
+import type { AvatarKind } from '../../ui/radio/radio-view';
 import type { CharacterId } from '../../shared/characters';
 
 const MESSAGES: {

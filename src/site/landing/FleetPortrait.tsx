@@ -3,7 +3,9 @@ import { usePreviewVisibility } from './usePreviewVisibility';
 import type { FleetEntry } from './fleet-data';
 
 const Portrait = lazy(() =>
-  import('../VehiclePortrait').then((m) => ({ default: m.VehiclePortrait })),
+  import('../../ui/VehiclePortrait').then((m) => ({
+    default: m.VehiclePortrait,
+  })),
 );
 
 export function FleetPortrait({

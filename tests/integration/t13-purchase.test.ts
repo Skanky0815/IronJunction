@@ -3,7 +3,7 @@ import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand } from '../../src/simulation/engine';
 import { purchasedVehicle } from '../../src/simulation/procurement';
 import { t13Keys, t13Layouts } from '../../src/shared/t13-layout';
-import { fleetEntries } from '../../src/ui/landing/fleet-data';
+import { fleetEntries } from '../../src/site/landing/fleet-data';
 import { validateSave } from '../../src/persistence/save';
 it.each(t13Keys)('bestellt %s zweimal bei der passenden Verwaltung', (key) => {
   const s = loadingWorld();

@@ -2,7 +2,7 @@ import { AlbrechtQuote } from './AlbrechtQuote';
 import box from '../../rendering/assets/promotion/stellwerk.webp';
 import { LeverBank } from './LeverBank';
 import { useState } from 'react';
-import { FrontSignalArtwork } from '../handbook/FrontSignalArtwork';
+import { FrontSignalArtwork } from '../../ui/handbook/FrontSignalArtwork';
 import { signalExamples, type SignalExample } from './signal-examples';
 
 type SignalSwitchProps = {

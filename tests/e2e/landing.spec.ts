@@ -22,6 +22,15 @@ test('Landingpage bleibt ohne Simulation und führt zum eigenständigen Spiel', 
   ).toBeVisible();
 });
 
+test('Startseite leitet alte Direktlinks mit allen Angaben zum Spiel weiter', async ({
+  page,
+}) => {
+  await page.goto('/?fahrplan=aus&kulisse=aus#karte');
+  await expect(page).toHaveURL(
+    /\/spiel\.html\?fahrplan=aus&kulisse=aus#karte$/,
+  );
+});
+
 for (const width of [390, 1440]) {
   test(`Landingpage passt mit Entwicklungskennzeichnung und fünf unterschiedlichen Szenen bei ${width}px`, async ({
     page,

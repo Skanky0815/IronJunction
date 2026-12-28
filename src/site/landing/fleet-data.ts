@@ -1,12 +1,12 @@
 import { locomotiveFamily } from '../../shared/locomotive-families';
 import { railways } from '../../shared/railways';
-import { modelPresentation } from '../catalog/wagon-presentation';
+import { modelPresentation } from '../../ui/catalog/wagon-presentation';
 import { beerClass, esslingenClass } from '../../simulation/beer-class';
 import { offers } from '../../simulation/procurement';
 import type { Vehicle } from '../../shared/types';
-import { catalogEntries } from '../catalog/catalog-source';
-import { groupCatalogFamilies } from '../catalog/catalog-families';
-import type { CatalogEntry, Fact } from '../catalog/catalog-entries';
+import { catalogEntries } from '../../ui/catalog/catalog-source';
+import { groupCatalogFamilies } from '../../ui/catalog/catalog-families';
+import type { CatalogEntry, Fact } from '../../ui/catalog/catalog-entries';
 
 export type FleetGroup = 'locomotives' | 'coaches' | 'goods';
 type FleetVariant = Pick<Vehicle, 'model' | 'kind'> & {

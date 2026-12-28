@@ -12,7 +12,7 @@ test('Falkenried loads its full scenery without errors or legacy tree images', a
     if (/\/forests\/|\/trees\/[^/]+-(top|oblique)@/.test(request.url()))
       legacy.push(request.url());
   });
-  await page.goto('/?fahrplan=aus');
+  await page.goto('/spiel.html?fahrplan=aus');
   await ready(page);
   const map = page.getByTestId('world-map');
   await expect(map).toHaveAttribute('data-vegetation-model', 'spatial');

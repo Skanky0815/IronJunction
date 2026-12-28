@@ -1,6 +1,6 @@
 import { AlbrechtQuote, TutorialLink } from './AlbrechtQuote';
 import { useEffect } from 'react';
-import { BrandPlaque } from '../common/BrandPlaque';
+import { BrandPlaque } from '../../ui/common/BrandPlaque';
 import { Hero } from './Hero';
 import { Features } from './Features';
 import { Signals } from './Signals';

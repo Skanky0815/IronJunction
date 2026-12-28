@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import type { LevelData } from '../../levels/catalog';
-import { StationPreview } from '../common/StationPreview';
+import { StationPreview } from '../../ui/common/StationPreview';
 
 const menus = import.meta.glob<LevelData['menu']>('../../levels/*/menu.ts', {
   eager: true,

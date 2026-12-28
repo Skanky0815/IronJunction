@@ -1,9 +1,9 @@
-import { BlockApparatusFields } from '../interlocking/BlockApparatusFields';
-import { BlockPermissionControl } from '../interlocking/BlockPermissionControl';
+import { BlockApparatusFields } from '../../ui/interlocking/BlockApparatusFields';
+import { BlockPermissionControl } from '../../ui/interlocking/BlockPermissionControl';
 import type { LineDirection } from '../../simulation/line-blocks';
-import '../interlocking/line-block-apparatus.css';
-import '../route/route-block-apparatus.css';
-import '../route/route-three-position.css';
+import '../../ui/interlocking/line-block-apparatus.css';
+import '../../ui/route/route-block-apparatus.css';
+import '../../ui/route/route-three-position.css';
 
 export type Position = {
   branch: boolean;

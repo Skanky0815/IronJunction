@@ -3,7 +3,7 @@ import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand } from '../../src/simulation/engine';
 import { purchasedVehicle } from '../../src/simulation/procurement';
 import { p42Models } from '../../src/shared/p42-family';
-import { fleetEntries } from '../../src/ui/landing/fleet-data';
+import { fleetEntries } from '../../src/site/landing/fleet-data';
 import { validateSave } from '../../src/persistence/save';
 import {
   locomotiveClass,

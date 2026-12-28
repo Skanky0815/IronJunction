@@ -48,7 +48,7 @@ test('interlocking cursor and click share the compact asset bounds', async ({
 test('Shift exposes Bw and industry track labels with the common track name style', async ({
   page,
 }) => {
-  await page.goto('/?kulisse=aus&fahrplan=aus');
+  await page.goto('/spiel.html?kulisse=aus&fahrplan=aus');
   await ready(page);
   const map = page.getByTestId('world-map');
   const options = await openOptions(page, 'Karte & Hilfen');

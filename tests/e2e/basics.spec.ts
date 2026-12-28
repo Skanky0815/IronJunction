@@ -31,7 +31,7 @@ test('smoke: canvas, camera, inspector, rolling stock, turnout control and speed
   test.slow();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?fahrplan=aus&kulisse=aus');
+  await page.goto('/spiel.html?fahrplan=aus&kulisse=aus');
   await ready(page);
   await expect(page.locator('.inspector')).toHaveCount(0);
   await selectVehicle(page, T3, { follow: false });
@@ -118,7 +118,7 @@ test('saving, reloading and loading restores speed, pause, the set route and its
   test.slow();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?fahrplan=aus&kulisse=aus');
+  await page.goto('/spiel.html?fahrplan=aus&kulisse=aus');
   await ready(page);
   const map = page.getByTestId('world-map');
   await expect(
@@ -161,7 +161,7 @@ test('saving, reloading and loading restores speed, pause, the set route and its
 test('route locks form three rows before the line block apparatus', async ({
   page,
 }) => {
-  await page.goto('/?fahrplan=aus&kulisse=aus');
+  await page.goto('/spiel.html?fahrplan=aus&kulisse=aus');
   await ready(page);
   await page.keyboard.press('b');
   for (const name of ['Fw Falkenried West', 'Fo Falkenried Ost']) {

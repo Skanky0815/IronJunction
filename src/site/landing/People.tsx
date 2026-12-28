@@ -2,7 +2,7 @@ import { AlbrechtQuote } from './AlbrechtQuote';
 import { HARBOUR_GREETINGS } from '../../levels/westhafen/greetings';
 import type { CharacterId } from '../../shared/characters';
 import { CHARACTERS } from '../../shared/characters';
-import { portraitOf } from '../radio/portraits';
+import { portraitOf } from '../../ui/radio/portraits';
 
 type Person = [CharacterId, string, string];
 

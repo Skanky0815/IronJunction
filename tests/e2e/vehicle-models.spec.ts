@@ -59,7 +59,7 @@ test('material fallback keeps the model scene usable', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.route('**/*-materials/*.webp*', (route) => route.abort());
-  await page.goto('/?fahrplan=aus&kulisse=aus');
+  await page.goto('/spiel.html?fahrplan=aus&kulisse=aus');
   const map = page.getByTestId('world-map');
   await ready(page);
   await expect(map).toHaveAttribute('data-vehicle-model-count', '7');

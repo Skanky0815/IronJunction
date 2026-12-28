@@ -1,5 +1,5 @@
 import { railwayIds } from '../../src/shared/railways';
-import { fleetEntries } from '../../src/ui/landing/fleet-data';
+import { fleetEntries } from '../../src/site/landing/fleet-data';
 import { FISCHWAGEN } from '../../src/shared/fischwagen-geometry';
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../../src/simulation/fixed-timetable';

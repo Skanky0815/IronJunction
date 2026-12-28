@@ -65,4 +65,19 @@ export default ts.config(
       'max-lines-per-function': [sizeSeverity, { max: 30, IIFEs: true }],
     },
   },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/site/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            ':matches(ImportDeclaration, ImportExpression, ExportNamedDeclaration, ExportAllDeclaration)[source.value=/\\/site\\//]',
+          message:
+            'Das Spiel importiert nichts aus src/site (docs/ARCHITECTURE.md).',
+        },
+      ],
+    },
+  },
 );

@@ -1,6 +1,6 @@
 import { afterEach, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { RailwayMap } from '../../src/ui/landing/RailwayMap';
+import { RailwayMap } from '../../src/site/landing/RailwayMap';
 
 afterEach(cleanup);
 

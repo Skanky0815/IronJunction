@@ -6,7 +6,7 @@ import {
 import { expect, it } from 'vitest';
 import { previewCity } from '../../src/review/city-comparison';
 import { offers } from '../../src/simulation/procurement';
-import { fleetEntries } from '../../src/ui/landing/fleet-data';
+import { fleetEntries } from '../../src/site/landing/fleet-data';
 import { locomotivePersonnel } from '../../src/rendering/personnel-engine-mounts';
 import { shunterAnchor } from '../../src/rendering/shunter-anchors';
 import { placedT11Parts } from '../../src/rendering/t11-model';

@@ -1,11 +1,11 @@
 import { AlbrechtQuote } from './AlbrechtQuote';
-import { GoodsBadge } from '../common/WagonGoods';
-import { RailwayFilter } from '../common/RailwayFilter';
+import { GoodsBadge } from '../../ui/common/WagonGoods';
+import { RailwayFilter } from '../../ui/common/RailwayFilter';
 import { type Railway, railways } from '../../shared/railways';
-import { RailwayEmblem } from '../common/RailwayEmblem';
+import { RailwayEmblem } from '../../ui/common/RailwayEmblem';
 import { useState } from 'react';
 import { FleetPortrait } from './FleetPortrait';
-import { VariantButtons } from '../common/VariantButtons';
+import { VariantButtons } from '../../ui/common/VariantButtons';
 import { fleetEntries, type FleetEntry, type FleetGroup } from './fleet-data';
 
 const GROUPS: [FleetGroup, string][] = [

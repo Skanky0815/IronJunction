@@ -26,7 +26,7 @@ function cameraOf(page: Page) {
 test('opening the interlocking keeps the camera, tabs and the focus button jump to the box, lever hover identifies the field equipment', async ({
   page,
 }) => {
-  await page.goto('/?fahrplan=aus&kulisse=aus');
+  await page.goto('/spiel.html?fahrplan=aus&kulisse=aus');
   const map = page.getByTestId('world-map');
   await ready(page);
   await page.getByRole('button', { name: 'Vergrößern', exact: true }).click();
@@ -80,7 +80,7 @@ test('opening the interlocking keeps the camera, tabs and the focus button jump 
 test('interlocking levers and route switches keep their full height while a train runs (#17)', async ({
   page,
 }) => {
-  await page.goto('/?fahrplan=aus&kulisse=aus');
+  await page.goto('/spiel.html?fahrplan=aus&kulisse=aus');
   await page
     .getByRole('button', { name: 'Simulation fortsetzen', exact: true })
     .click();

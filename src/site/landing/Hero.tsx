@@ -1,6 +1,6 @@
 import scene from '../../rendering/assets/promotion/falkenried.webp';
 import { AlbrechtQuote, TutorialLink } from './AlbrechtQuote';
-import { BrandPlaque } from '../common/BrandPlaque';
+import { BrandPlaque } from '../../ui/common/BrandPlaque';
 import { PlayLink } from './links';
 
 function DevelopmentNotice() {

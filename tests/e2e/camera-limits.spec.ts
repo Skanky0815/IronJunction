@@ -82,7 +82,7 @@ test('the flattest tilt still opens the interlocking at its building', async ({
 test('Falkenried stops drag and keyboard pan at all four edges and releases inward', async ({
   page,
 }) => {
-  await page.goto('/?fahrplan=aus&kulisse=aus');
+  await page.goto('/spiel.html?fahrplan=aus&kulisse=aus');
   await ready(page);
   const map = page.getByTestId('world-map');
   const box = (await map.boundingBox())!;

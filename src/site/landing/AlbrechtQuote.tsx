@@ -1,6 +1,6 @@
 import { menu } from '../../levels/kleinwalde/menu';
 import { CHARACTERS } from '../../shared/characters';
-import { portraitOf } from '../radio/portraits';
+import { portraitOf } from '../../ui/radio/portraits';
 
 const guide = 'albrecht-von-hagen';
 
