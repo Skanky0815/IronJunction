@@ -135,6 +135,30 @@ for (const id of MAP_LEVELS)
     await checkLevel(page, id);
   });
 
+test('the map takes clicks where the inspector was as soon as it closes', async ({
+  page,
+}) => {
+  const id = 'e2e-fahrzeuge-loks-tender';
+  const s = buildLevel(id);
+  await openTestLevel(page, id, false);
+  await steadyCamera(page);
+  await selectAt(page, hitPoints(s, targets(s)[0])[0]);
+  await expect(page.locator('.inspector')).toBeVisible();
+  const hit = await page.evaluate(async () => {
+    const box = document.querySelector('.inspector')!.getBoundingClientRect();
+    document.querySelector<HTMLElement>('.inspector-close')!.click();
+    await Promise.resolve();
+    return {
+      open: !!document.querySelector('.inspector'),
+      target: document.elementFromPoint(
+        box.x + box.width / 4,
+        box.y + box.height / 2,
+      )?.tagName,
+    };
+  });
+  expect(hit).toEqual({ open: false, target: 'CANVAS' });
+});
+
 test('the map levels select every vehicle kind that is not lab-only', () => {
   const kinds = new Set(
     MAP_LEVELS.flatMap((id) => {

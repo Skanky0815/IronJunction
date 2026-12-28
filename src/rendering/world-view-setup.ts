@@ -18,7 +18,6 @@ export async function createApplication(element: HTMLDivElement) {
       background: '#9bac82',
       antialias: true,
       resolution: Math.min(devicePixelRatio, 2),
-      autoDensity: true,
     });
   } catch (error) {
     throw new RendererStartError('WebGL renderer initialization failed', {
