@@ -7,7 +7,7 @@ const vite = 'node node_modules/vite/bin/vite.js';
 const serve = `--host 127.0.0.1 --port ${port} --strictPort`;
 const editorPort = port + 1;
 const editorURL = 'http://127.0.0.1:' + editorPort;
-const editorSpec = '**/asset-editor.spec.ts';
+const devSpecs = ['**/asset-editor.spec.ts', '**/economy-planner.spec.ts'];
 const appServer = {
   command: ci
     ? `E2E_BUILD=1 VITE_LINKED_SERVER=ws://127.0.0.1:5190 ${vite} build && ${vite} preview --outDir dist-e2e ${serve}`
@@ -63,10 +63,10 @@ export default defineConfig({
     : [appServer, linkedServer],
   projects: ci
     ? [
-        { name: 'preview', testIgnore: editorSpec },
+        { name: 'preview', testIgnore: devSpecs },
         {
-          name: 'asset-editor',
-          testMatch: editorSpec,
+          name: 'dev-pages',
+          testMatch: devSpecs,
           use: { baseURL: editorURL },
         },
       ]

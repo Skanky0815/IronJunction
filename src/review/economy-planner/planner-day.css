@@ -1,0 +1,84 @@
+.main-tab:not([hidden]) {
+  display: contents;
+}
+.planner main > .tabs {
+  display: flex;
+  background: var(--surface-3);
+  border-bottom: 1px solid var(--border-2);
+}
+.planner main > .tabs .tab {
+  flex: none;
+  padding: 8px 14px;
+}
+.day-view {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  overflow: auto;
+  padding: 12px;
+}
+.day-clock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.day-clock input {
+  flex: 1;
+  accent-color: var(--green-700);
+}
+.day-clock strong {
+  min-width: 70px;
+  font-variant-numeric: tabular-nums;
+}
+.day-view table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.day-view :is(td, th) {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--border-1);
+  text-align: left;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+.day-view thead th {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.site-days {
+  table-layout: fixed;
+}
+.site-days thead th:first-child {
+  width: 19%;
+}
+.day-view tbody th small {
+  display: block;
+}
+.day-view .day-station th {
+  background: var(--surface-4);
+}
+.day-view td ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.day-view li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 4px;
+}
+.day-view progress {
+  grid-column: 2 / -1;
+  width: 100%;
+  height: 7px;
+  accent-color: var(--green-700);
+}
+.day-view progress.is-short {
+  accent-color: var(--rust-700);
+}
+.day-view .commodity-icon {
+  position: static;
+}
