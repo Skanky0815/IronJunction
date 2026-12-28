@@ -154,7 +154,8 @@ function locoObject(key: string): Pick<Definition, 'object'> {
   if (key === 's1' || key === 'p31' || key === 'p32' || key === 'p2')
     return { object: { type: key, variant: 'model' } };
   if (key === 's9') return { object: { type: 's9', variant: 'model' } };
-  if (key === 'itv') return { object: { type: 'itv', variant: 'model' } };
+  if (key === 'itv' || key === 'gt44')
+    return { object: { type: key, variant: 'model' } };
   if (key === 'r33') return { object: { type: 'r33', variant: 'model' } };
   if (key === 'dxi') return { object: { type: 'dxi', variant: 'model' } };
   if (ptlKeys.includes(key))

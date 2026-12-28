@@ -118,6 +118,24 @@ function timers(track: Track, loco: LocoSteam, dt: number) {
   track.run += loco.speed * dt;
 }
 
+function drainPush(loco: LocoSteam, i: number) {
+  const outlet = loco.cylinders[i];
+  const side = i % 2 ? 1 : -1;
+  const opposite = loco.cylinders[i - side];
+  const dx = outlet.x - opposite.x;
+  const dy = outlet.y - opposite.y;
+  const span = Math.hypot(dx, dy);
+  return {
+    x:
+      (span ? dx / span : -side * loco.axis.y) * DRAIN_PUSH +
+      loco.velocity.x * 0.6,
+    y:
+      (span ? dy / span : side * loco.axis.x) * DRAIN_PUSH +
+      loco.velocity.y * 0.6,
+    z: 0,
+  };
+}
+
 function drains(run: Run) {
   const { loco, track } = run,
     rate = RATES.drain * run.view.lod * (loco.cylinders.length > 2 ? 0.5 : 1);
@@ -128,12 +146,7 @@ function drains(run: Run) {
     return;
   for (const birth of ticksBetween(track.time, loco.time, rate))
     loco.cylinders.forEach((cylinder, i) => {
-      const side = i % 2 ? 1 : -1;
-      send(run, 'drain', cylinder, birth, {
-        x: -loco.axis.y * side * DRAIN_PUSH + loco.velocity.x * 0.6,
-        y: loco.axis.x * side * DRAIN_PUSH + loco.velocity.y * 0.6,
-        z: 0,
-      });
+      send(run, 'drain', cylinder, birth, drainPush(loco, i));
     });
 }
 

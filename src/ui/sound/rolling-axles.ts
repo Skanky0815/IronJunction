@@ -22,6 +22,7 @@ import { axles as s36Axles } from '../../rendering/s36-gear';
 import { T3_GEOMETRY } from '../../shared/t3-geometry';
 import { T161 } from '../../shared/t161-geometry';
 import { G10L } from '../../shared/g10l-geometry';
+import { GT44 } from '../../shared/gt44-geometry';
 import { ITV } from '../../shared/itv-geometry';
 import { VIC } from '../../shared/vic-geometry';
 import { DXI } from '../../shared/dxi-geometry';
@@ -70,6 +71,7 @@ const layouts = new Map<string, readonly number[]>([
   ['Bayerische R 3/3', [-1.87, -0.07, 1.73]],
   ['Bayerische D XI', [DXI.rear, -0.53, 0.57, 2.32]],
   [VIC.model, [-4.2, -1.75, 0.1, 2.25, 4.7]],
+  [GT44.model, [...GT44.axles, ...GT44.axles.map((x) => x + GT44.spacing)]],
   [ITV.model, [-ITV.pivot, ITV.pivot].flatMap((x) => [x - 1, x + 1])],
 ]);
 for (const city of Object.values(cityLayouts))

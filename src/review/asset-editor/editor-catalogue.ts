@@ -1,3 +1,4 @@
+import { gt44EditorAsset } from './editor-gt44';
 import { studies, studyCoach } from '../sax-express-preview';
 import { bay243Editor } from './editor-bay243';
 import { bay339Editor } from './editor-bay339';
@@ -115,6 +116,7 @@ export function editorCatalogue(): EditorAsset[] {
     bay243Editor(),
     ...locoEditorAssets(),
     itvEditorAsset(),
+    gt44EditorAsset(),
     r33EditorAsset(),
     dxiEditorAsset(),
     ...sceneryEditorAssets(),

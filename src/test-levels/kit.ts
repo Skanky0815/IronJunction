@@ -43,11 +43,15 @@ export const falkenriedFleet = () => createWorld().vehicles;
 
 export const CURVE_RADIUS = 127;
 
-export function curvedSiding(run: number, sweep: number): Network {
+export function curvedSiding(
+  run: number,
+  sweep: number,
+  radius = CURVE_RADIUS,
+): Network {
   const start: Point = { x: 0, y: 0 },
     bend: Point = { x: run, y: 0 };
-  const centre = { x: run, y: -CURVE_RADIUS };
-  const arc = circularArc(centre, CURVE_RADIUS, Math.PI / 2, -sweep);
+  const centre = { x: run, y: -radius };
+  const arc = circularArc(centre, radius, Math.PI / 2, -sweep);
   const exit = arc[arc.length - 1][3];
   const end: Point = {
     x: exit.x + run * Math.cos(-sweep),

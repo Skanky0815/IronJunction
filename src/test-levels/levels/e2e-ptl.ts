@@ -1,3 +1,4 @@
+import { gt44DriveLevel, gt44Level } from './gt44';
 import { itvLevels } from './itv';
 import { localCars } from '../../shared/bay-local-spec';
 import { wagonVehicle } from '../../simulation/wagon-vehicles';
@@ -103,6 +104,14 @@ const dxiLevel: TestLevel = {
     return localTrain(locomotiveVehicle(spec, 'dxi-2021', spec.number));
   },
 };
+const localLevel: TestLevel = {
+  id: 'bay-lokal',
+  title: {
+    name: 'Testebene',
+    kind: 'PtL 2/2 · BCL Bay 05, CL Bay 06a und CL Bay 06b',
+  },
+  build: () => localTrain(),
+};
 export function levels(): TestLevel[] {
   return [
     {
@@ -120,14 +129,10 @@ export function levels(): TestLevel[] {
       title: { name: 'Testebene', kind: 'PtL 2/2 · Rauchkammer reinigen' },
       build: cleaning,
     },
-    {
-      id: 'bay-lokal',
-      title: {
-        name: 'Testebene',
-        kind: 'PtL 2/2 · BCL Bay 05, CL Bay 06a und CL Bay 06b',
-      },
-      build: () => localTrain(),
-    },
+    localLevel,
+    gt44Level,
+    gt44DriveLevel(1),
+    gt44DriveLevel(-1),
     ...itvLevels(),
     r33Level,
     dxiLevel,

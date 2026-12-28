@@ -118,7 +118,12 @@ it('refuses another coal cycle when the locomotive is full', () => {
   expect(s.events.at(-1)?.message).toContain('bereits voll');
 });
 
-for (const model of ['Bayerische R 3/3', 'Sächsische I TV', 'Badische VI c'])
+for (const model of [
+  'Bayerische Gt 2×4/4',
+  'Bayerische R 3/3',
+  'Sächsische I TV',
+  'Badische VI c',
+])
   it.each(['water', 'coal'] as const)(
     'fills ' + model + ' at its %s crane',
     (kind) => {

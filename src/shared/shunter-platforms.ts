@@ -7,6 +7,7 @@ import { p8Entries } from './p8-geometry';
 import { earlyEntries, g12Entries } from './g12-family';
 import { g12 } from './g12-geometry';
 import { VIC } from './vic-geometry';
+import { GT44 } from './gt44-geometry';
 import { ITV } from './itv-geometry';
 import { R33 } from './r33-geometry';
 import { DXI } from './dxi-geometry';
@@ -150,6 +151,10 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
   [VIC.model]: {
     front: { ...VIC.step, beam: null },
     rear: { ...VIC.step, beam: null },
+  },
+  [GT44.model]: {
+    front: { ...GT44.step, beam: null },
+    rear: { ...GT44.step, beam: null },
   },
   [ITV.model]: {
     front: { ...ITV.step, beam: null },

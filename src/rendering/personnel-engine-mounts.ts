@@ -17,6 +17,8 @@ import {
 } from '../shared/g12-family';
 import { VIC } from '../shared/vic-geometry';
 import { vicCrew } from './vic-anchors';
+import { GT44 } from '../shared/gt44-geometry';
+import { gt44Anchors } from './gt44-gear';
 import { ITV } from '../shared/itv-geometry';
 import { itvAnchors } from './itv-model';
 import { r33Anchors } from './r33-gear';
@@ -61,6 +63,7 @@ import { g81Anchors } from './g81-anchors';
 import { g81DisplayOffset } from './g81-model';
 import { t3AttachmentAnchors } from './t3-attachment-anchors';
 import { t11Anchors } from './t11-anchors';
+const gt44Crew = gt44Anchors();
 const itvCrew = itvAnchors();
 const r33 = r33Anchors();
 const dxi = dxiAnchors();
@@ -182,6 +185,7 @@ function lookingBack(pose: PersonnelPose): PersonnelPose {
 }
 function engineAnchors(model: string) {
   if (model === VIC.model) return vicCrew;
+  if (model === GT44.model) return gt44Crew;
   if (model === ITV.model) return itvCrew;
   if (model === 'Bayerische R 3/3') return r33;
   if (model === 'Bayerische D XI') return dxi;

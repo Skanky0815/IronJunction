@@ -1,3 +1,4 @@
+import { gt44Catalogue } from './asset-lab-gt44';
 import { altonaCatalogue } from './asset-lab-glaskasten';
 import { localCatalogue } from './asset-lab-local';
 import { ptlCatalogue } from './asset-lab-ptl';
@@ -86,6 +87,7 @@ export type Definition = {
       | 's9'
       | 's36'
       | 'local'
+      | 'gt44'
       | 'itv'
       | 'r33'
       | 'dxi'
@@ -166,6 +168,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...s9Catalogue(),
   ...s36Catalogue(),
   ...localCatalogue(),
+  ...gt44Catalogue(),
   ...ptlCatalogue('itv'),
   ...ptlCatalogue('r33'),
   ...ptlCatalogue(true),

@@ -1,3 +1,4 @@
+import { placedGt44, gt44Labels } from '../rendering/gt44-model';
 import { altonaNumber, ptlModels } from '../shared/ptl-geometry';
 import { placedAltona, altonaPlates } from '../rendering/ptl-prussian';
 import { portraitPlates } from '../rendering/loco-plates';
@@ -11,60 +12,62 @@ import { mountWagonPortrait } from '../rendering/g10-portrait';
 
 function labels(
   ctx: CanvasRenderingContext2D,
-  dxi: boolean,
-  r33: boolean,
-  itv: boolean,
-  number?: string,
+  { gt44, itv, r33, dxi = false, number }: Props,
 ) {
   ctx.save();
   ctx.fillStyle = '#' + BAVARIAN_LOCO_PAINT.lettering.toString(16);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  for (const [text, x, z, h] of itv
-    ? itvLabels(number).map(([text, x, , z, h]) => [text, x, z, h] as const)
-    : r33
-      ? r33Labels(number).map(([text, z, h]) => [text, -0.895, z, h] as const)
-      : ptlLabels(number, dxi)) {
+  for (const [text, x, z, h] of gt44
+    ? gt44Labels(number).map(([text, x, , z, h]) => [text, x, z, h] as const)
+    : itv
+      ? itvLabels(number).map(([text, x, , z, h]) => [text, x, z, h] as const)
+      : r33
+        ? r33Labels(number).map(([text, z, h]) => [text, -0.895, z, h] as const)
+        : ptlLabels(number, dxi)) {
     ctx.font = 'bold ' + h + 'px Arial';
     ctx.fillText(text, x, -z);
   }
   ctx.restore();
 }
 type Props = {
+  gt44?: boolean;
   altona?: boolean;
   itv?: boolean;
   number?: string;
   r33?: boolean;
   dxi?: boolean;
 };
-function portraitLabel({ altona, itv, r33, dxi, number }: Props) {
+function portraitLabel({ gt44, altona, itv, r33, dxi, number }: Props) {
+  if (gt44) return 'Seitenansicht: Bayerische ' + (number || 'Gt 2×4/4 · 5751');
   if (altona) return 'Seitenansicht: ' + ptlModels.preussen;
   if (itv) return 'Seitenansicht: Sächsische ' + (number || 'I TV');
   return (
     'Seitenansicht: Bayerische ' + (r33 ? 'R 3/3' : dxi ? 'D XI' : 'PtL 2/2')
   );
 }
-function buildPortrait({ altona, itv, r33, dxi }: Props) {
+function buildPortrait({ gt44, altona, itv, r33, dxi }: Props) {
+  if (gt44) return placedGt44();
   if (altona) return placedAltona();
   if (itv) return placedItv();
   if (r33) return placedR33();
   return dxi ? placedDxi() : placedPtl();
 }
 export function PtlPortrait(props: Props) {
-  const { altona, itv = false, r33 = false, dxi = false, number } = props;
+  const { gt44, altona, itv, r33, dxi, number } = props;
   const host = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
   useEffect(
     () =>
       mountWagonPortrait(
         host.current!,
-        buildPortrait({ altona, itv, r33, dxi }),
+        buildPortrait({ gt44, altona, itv, r33, dxi }),
         altona
           ? portraitPlates(altonaPlates, number ?? altonaNumber)
-          : [(ctx) => labels(ctx, dxi, r33, itv, number)],
+          : [(ctx) => labels(ctx, { gt44, itv, r33, dxi, number })],
         () => setFailed(true),
       ),
-    [altona, number, dxi, r33, itv],
+    [gt44, altona, number, dxi, r33, itv],
   );
   return (
     <div

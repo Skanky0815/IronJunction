@@ -36,13 +36,23 @@ describe('Fahrzeugkatalog der Beschaffung', () => {
 
   it('findet Varianten über alle Kategorien und meldet leere Treffer', () => {
     open();
-    search('bc3');
+    search('bc3 · i 14');
     const variants = screen.getAllByRole('button', { name: / kaufen$/ });
     expect(variants).toHaveLength(1);
     expect(variants[0].getAttribute('aria-label')).toMatch(/^BC3 · /);
     search('kein solches fahrzeug');
     expect(
       screen.getByText('Keine passenden Fahrzeuge gefunden.'),
+    ).toBeTruthy();
+  });
+
+  it('findet die Mallet auch mit dem x der Tastatur', () => {
+    open();
+    search('Gt 2x4/4');
+    expect(
+      screen.getByRole('button', {
+        name: 'Gt 2×4/4 · Tenderlok Gt 2×4/4 kaufen',
+      }),
     ).toBeTruthy();
   });
 
@@ -115,7 +125,7 @@ it('filtert nach Wappen, übernimmt die Verwaltung und löst den Filter', () => 
   expect(
     screen.queryByRole('button', { name: /Preußischer Rungenwagen/ }),
   ).toBeNull();
-  search('BC3');
+  search('BC3 · I 14');
   expect(screen.getByText('Keine passenden Fahrzeuge gefunden.')).toBeTruthy();
   search('Omk');
   fireEvent.click(
@@ -124,7 +134,7 @@ it('filtert nach Wappen, übernimmt die Verwaltung und löst den Filter', () => 
   fireEvent.click(screen.getByRole('button', { name: /^Omk .* kaufen$/ }));
   expect(latest.state.purchases[0].administration).toBe('bayern');
   fireEvent.click(badges.getByRole('button', { name: 'Alle' }));
-  search('BC3');
+  search('BC3 · I 14');
   expect(screen.getByRole('button', { name: /^BC3 .* kaufen$/ })).toBeTruthy();
 });
 
@@ -262,19 +272,23 @@ it('zeigt nur Fisch und bestellt den Fischwagen bei Sachsen', () => {
   });
 });
 
-it('zeigt die I TV unter Sachsen mit dem regulären Kaufpreis', () => {
+it.each([
+  ['I TV', 'Sachsen'],
+  ['Gt 2×4/4', 'Bayern'],
+])('zeigt die %s unter %s mit dem regulären Kaufpreis', (engine, region) => {
+  const label = engine + ' · Tenderlok ' + engine;
   open();
   const badges = within(screen.getByRole('group', { name: 'Bahnverwaltung' }));
-  fireEvent.click(badges.getByRole('button', { name: 'Sachsen' }));
+  fireEvent.click(badges.getByRole('button', { name: region }));
   fireEvent.click(
     screen.getByRole('button', {
-      name: /^I TV · Tenderlok I TV/,
+      name: (name) => name.startsWith(label),
       expanded: false,
     }),
   );
   expect(
     screen
-      .getByRole('button', { name: 'I TV · Tenderlok I TV kaufen' })
+      .getByRole('button', { name: label + ' kaufen' })
       .hasAttribute('disabled'),
   ).toBe(true);
   expect(screen.getByText('Kassenbestand reicht nicht.')).toBeTruthy();

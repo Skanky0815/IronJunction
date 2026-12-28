@@ -209,6 +209,11 @@ export const serviceClasses: Partial<
     },
   },
   bayern: {
+    'Gt 2×4/4': {
+      categories: ['Dg', 'Ng', 'Üb', 'Lz'],
+      tractiveEffort: 200,
+      info: 'Die Mallet-Tenderlok von Maffei verteilt ihre Zugkraft auf zwei Triebwerke mit je vier angetriebenen Achsen. Sie zieht schwere Güterzüge und fährt in beiden Richtungen bis zu 50 km/h.',
+    },
     'R 3/3': {
       categories: ['Lz'],
       tractiveEffort: 80,

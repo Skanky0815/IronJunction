@@ -88,6 +88,12 @@ function levelZoom(
   );
 }
 
+function localLocoWidth(level: string) {
+  if (level === 'e2e-bay-gt44') return 21;
+  if (level.startsWith('e2e-sax-itv')) return 14;
+  return level.startsWith('bay-') ? 12 : 10;
+}
+
 function focusPtl(
   ctx: WorldContext,
   camera: Camera,
@@ -99,11 +105,8 @@ function focusPtl(
   const rear =
     level.endsWith('-hinten') ||
     new URLSearchParams(location.search).has('heck');
-  const width = level.startsWith('e2e-sax-itv')
-    ? 14
-    : level.startsWith('bay-')
-      ? 12
-      : 10;
+  const drive = level.startsWith('e2e-bay-gt44-fahrt');
+  const width = drive ? 26 : localLocoWidth(level);
   camera.focus(target, Math.min(48, (ctx.element.clientWidth - 40) / width));
   turnView(
     ctx,
@@ -112,6 +115,7 @@ function focusPtl(
     target,
     0.32,
   );
+  if (drive) camera.follow.set(target.id);
 }
 
 function focusLocalTrain(
@@ -128,6 +132,7 @@ function localLocoLevel(level: string) {
   return (
     level.startsWith('e2e-sax-itv') ||
     level.startsWith('e2e-ptl') ||
+    level.startsWith('e2e-bay-gt44') ||
     level === 'e2e-bay-dxi' ||
     level === 'e2e-bay-r33'
   );

@@ -1,4 +1,5 @@
 import { S6, S10, S101 } from '../shared/s3-geometry';
+import { GT44 } from '../shared/gt44-geometry';
 import { ITV } from '../shared/itv-geometry';
 import { hinge as r33Face } from './r33-points';
 import { S36 } from '../shared/s36-geometry';
@@ -17,6 +18,7 @@ import { P8 } from './p8-spec';
 
 const ptlFace = point(1.87, 0.46, 2.065);
 const faces: Record<string, Vec3> = {
+  gt44: GT44.doorHinge,
   itv: ITV.doorHinge,
   r33: r33Face,
   dxi: point(3.86, 0.525, 2.09),
@@ -72,7 +74,11 @@ export function swivelDoor(door: PlacedPart, opening: number) {
   const pivot = door.anchors?.hinge;
   const hinge = pivot ? point(pivot.x, pivot.y) : point(face.x + 0.12, face.y);
   const travel =
-    face === r33Face || face === ITV.doorHinge ? 1.43 : pivot ? 2.08 : 1.72;
+    face === GT44.doorHinge || face === r33Face || face === ITV.doorHinge
+      ? 1.43
+      : pivot
+        ? 2.08
+        : 1.72;
   const yaw = Math.sign(hinge.y) * opening * travel;
   const offset = transform(point(-hinge.x, -hinge.y), hinge, yaw);
   return {

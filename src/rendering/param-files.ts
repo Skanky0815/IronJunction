@@ -1,3 +1,4 @@
+import gt44Params from './params/gt44.params.json' with { type: 'json' };
 import t13Params from './params/t13.params.json' with { type: 'json' };
 import bay243Params from './params/bay243.params.json' with { type: 'json' };
 import itvParams from './params/itv.params.json' with { type: 'json' };
@@ -141,6 +142,7 @@ export const PARAM_FILES: Record<string, ParamFile> = {
   gwl: file('gwl', gwlParams),
   pwpostl: file('pwpostl', postLocalParams),
   local: file('local', localParams),
+  gt44: file('gt44', gt44Params),
   itv: file('itv', itvParams),
   r33: file('r33', r33Params),
   dxi: file('dxi', dxiParams),

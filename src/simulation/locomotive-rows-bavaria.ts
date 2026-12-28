@@ -1,0 +1,46 @@
+import { GT44 } from '../shared/gt44-geometry';
+import type { LocomotiveRow } from './locomotive-rows';
+
+export const bavarianPacific: LocomotiveRow = {
+  key: 's36',
+  short: 'S 3/6',
+  serial: '3673',
+  tender: true,
+  axles: "2'C1' h4v",
+  since: 1908,
+  afterPeriod: false,
+  length: 21.396,
+  weight: 135,
+  power: 1300,
+  maxSpeed: 120,
+  tractiveEffort: 110,
+  coal: 8,
+  water: 26.2,
+  built: 89,
+  use: 'schwere Schnellzüge',
+  info: 'Bayerische Vierzylinder-Verbundlok mit Windschneidenführerhaus und vierachsigem Tender.',
+  assumed: ['Dienstmasse', 'Anfahrzugkraft', 'Vorräte'],
+  source: 'https://de.wikipedia.org/wiki/Bayerische_S_3/6',
+};
+
+export const gt44: LocomotiveRow = {
+  key: 'gt44',
+  short: GT44.short,
+  serial: GT44.serial,
+  tender: false,
+  axles: "D'D h4vt",
+  since: 1913,
+  afterPeriod: false,
+  length: GT44.length,
+  weight: 123.2,
+  power: 1080,
+  maxSpeed: 50,
+  tractiveEffort: null,
+  coal: 4,
+  water: 11,
+  built: 15,
+  use: 'Schwere Güterzüge und Schiebedienst auf Steilstrecken',
+  info: 'Maffei lieferte die 15 Maschinen der ersten Serie 1913 und 1914 an die bayerische Staatsbahn.',
+  assumed: [],
+  source: 'https://de.wikipedia.org/wiki/Bayerische_Gt_2%C3%974/4',
+};

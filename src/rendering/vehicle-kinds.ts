@@ -1,3 +1,4 @@
+import { GT44 } from '../shared/gt44-geometry';
 import { isP42 } from '../shared/p42-family';
 import { isPtl } from '../shared/ptl-geometry';
 import { isT18 } from '../shared/t18-geometry';
@@ -40,6 +41,7 @@ import { isG81Vehicle } from './g81-vehicle';
 type Kind = Pick<Vehicle, 'model' | 'kind'>;
 
 export const VEHICLE_KINDS = [
+  ['gt44', (v: Kind) => v.kind === 'locomotive' && v.model === GT44.model],
   ['itv', (v: Kind) => v.kind === 'locomotive' && v.model === ITV.model],
   [
     'r33',

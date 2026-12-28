@@ -9,6 +9,8 @@ import { earlyEntries, g12Entries } from '../../shared/g12-family';
 import { earlyEngineCenter, g12 } from '../../shared/g12-geometry';
 import { VIC } from '../../shared/vic-geometry';
 import { bogieTrackPose } from '../cc-track-pose';
+import { GT44 } from '../../shared/gt44-geometry';
+import { malletPose } from '../gt44-track';
 import { ITV } from '../../shared/itv-geometry';
 import { R33 } from '../../shared/r33-geometry';
 import { DXI } from '../../shared/dxi-geometry';
@@ -61,6 +63,14 @@ const POINTS: Record<string, SteamPoints> = {
     cylinder: VIC.cylinder,
     valve: VIC.valve,
     radius: VIC.radius,
+  },
+  [GT44.model]: {
+    part: 'body',
+    shift: 0,
+    chimney: GT44.chimney,
+    valve: at(-1.92, 0, 4.36),
+    cylinder: GT44.cylinder,
+    radius: GT44.radius,
   },
   [ITV.model]: {
     part: 'body',
@@ -339,13 +349,23 @@ export function steamPose(s: GameState, v: Vehicle) {
     pose = poses.find((p) => p.partId === points.part) ?? poses[0];
   if (!pose || pose.offstage) return null;
   if (v.model === ITV.model) return meyerSteam(s, v);
+  const mallet = v.model === GT44.model ? malletPose(s, v) : null;
+  const body = mallet ?? pose;
+  const front = mallet
+    ? { ...mallet, angle: mallet.angle + mallet.joint }
+    : pose;
   return {
-    axis: { x: Math.cos(pose.angle), y: Math.sin(pose.angle) },
-    chimney: placed(pose, points.shift, points.chimney),
-    cylinders: [-1, 1].map((side) =>
-      placed(pose, points.shift, points.cylinder, side),
-    ),
-    valve: placed(pose, points.shift, points.valve),
+    axis: { x: Math.cos(body.angle), y: Math.sin(body.angle) },
+    chimney: placed(body, points.shift, points.chimney),
+    cylinders: [
+      ...[-1, 1].map((side) =>
+        placed(front, points.shift, points.cylinder, side),
+      ),
+      ...(mallet
+        ? [-1, 1].map((side) => placed(body, 0, GT44.rearCylinder, side))
+        : []),
+    ],
+    valve: placed(body, points.shift, points.valve),
     radius: points.radius,
   };
 }

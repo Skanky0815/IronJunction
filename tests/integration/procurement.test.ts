@@ -1,3 +1,4 @@
+import { locomotiveAllowed } from '../../src/simulation/locomotive-classes';
 import { loadingWorld } from '../../src/test-levels/loading-world';
 import { settleShunter } from '../helpers/uncouple';
 import { describe, expect, it } from 'vitest';
@@ -73,6 +74,39 @@ describe('Fahrzeugbeschaffung', () => {
       sand: 200,
       maxSpeed: 90,
     });
+    expect(validateSave(s)).toEqual(s);
+  });
+  it('bucht und liefert die bayerische Gt mit den Vorräten der ersten Serie', () => {
+    const s = rich(),
+      model = 'Bayerische Gt 2×4/4';
+    expect(offerFor(model)).toMatchObject({
+      price: 123000,
+      upkeep: 61.5,
+      suppliers: ['bayern'],
+    });
+    const order = buy(s, model);
+    expect(s.ledger.balance).toBe(277000);
+    applyCommand(s, { type: 'requestFreight' });
+    expect(s.vehicles[order.id]).toMatchObject({
+      model,
+      number: 'Gt 2×4/4 · ' + (7100 + order.serial),
+      administration: 'bayern',
+      weight: 123.2,
+      length: 17.5,
+      maxSpeed: 50,
+      power: 1080,
+      tractiveEffort: 200,
+      fuel: 4000,
+      water: 11000,
+      sand: 200,
+      purchaseCost: 123000,
+      operatingCost: 61.5,
+    });
+    const engine = s.vehicles[order.id];
+    for (const kind of ['Dg', 'Ng', 'Üb', 'Lz'] as const) {
+      expect(locomotiveAllowed(engine, kind)).toBe(true);
+    }
+    expect(locomotiveAllowed(engine, 'P')).toBe(false);
     expect(validateSave(s)).toEqual(s);
   });
   it('liefert die I TV mit eigener Nummer und sächsischen Vorräten', () => {

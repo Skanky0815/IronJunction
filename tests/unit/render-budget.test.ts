@@ -1,3 +1,5 @@
+import { placedGt44 } from '../../src/rendering/gt44-model';
+import { GT44 } from '../../src/shared/gt44-geometry';
 import { earlyKeys, earlyTypes } from '../../src/shared/g12-family';
 import { earlyParts } from '../../src/rendering/g12-drawing';
 import {
@@ -188,6 +190,11 @@ const trackLength = () =>
   );
 
 describe('Geometriebudget der Falkenried-Karte', () => {
+  it('hält die Gt 2×4/4 mit beiden Triebwerken im Lokbudget', () => {
+    expect(vertices(placedGt44())).toBeLessThanOrEqual(
+      vehicleBudget({ vertices: 0, length: GT44.length, engine: true }),
+    );
+  });
   it('hält die G 10 einschließlich Tender im Lokbudget je Meter', () => {
     const g10 = locomotiveClasses.find((c) => c.key === 'g10')!;
     expect(vertices(placedG10lParts())).toBeLessThanOrEqual(

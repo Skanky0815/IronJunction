@@ -307,6 +307,7 @@ it('zeigt die Hoheitszeichen der anbietenden Bahnen auf den Fahrzeugblättern', 
   };
   expect(suppliers('VI c')).toEqual(['baden']);
   expect(suppliers('I TV')).toEqual(['sachsen']);
+  expect(suppliers('Gt 2×4/4')).toEqual(['bayern']);
   expect(suppliers('R 3/3')).toEqual(['bayern']);
   expect(suppliers('D XI')).toEqual(['bayern']);
   expect(suppliers('PtL 2/2')).toEqual(['bayern']);

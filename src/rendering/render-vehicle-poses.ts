@@ -1,3 +1,5 @@
+import { GT44 } from '../shared/gt44-geometry';
+import { malletPose } from './gt44-track';
 import { ITV } from '../shared/itv-geometry';
 import { gangwayTrackPose } from './express-coach-track';
 import { isBeerWagon, beerTrackPose } from './beer-wagon-vehicle';
@@ -44,6 +46,7 @@ function computeVehiclePoses(s: GameState) {
 function alignedPose(s: GameState, p: ReturnType<typeof vehiclePoses>[number]) {
   if (p.offstage) return p;
   const v = s.vehicles[p.id];
+  if (v.model === GT44.model) return { ...p, ...malletPose(s, v) };
   if (v.model === ITV.model)
     return { ...p, ...bogieTrackPose(s, v, ITV.pivot) };
   if (isPostVehicle(v))

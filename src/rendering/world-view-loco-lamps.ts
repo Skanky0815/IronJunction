@@ -4,6 +4,9 @@ import { isT18 } from '../shared/t18-geometry';
 import { hasG12Chassis } from '../shared/g12-family';
 import { VIC } from '../shared/vic-geometry';
 import { vicAnchors } from './vic-anchors';
+import { GT44 } from '../shared/gt44-geometry';
+import { gt44Anchors } from './gt44-gear';
+import { malletPose } from './gt44-track';
 import { ITV } from '../shared/itv-geometry';
 import { itvTrack } from './itv-track';
 import { itvAnchors } from './itv-model';
@@ -55,7 +58,7 @@ function tankLamps(
       spot,
     );
 }
-function itvLamps(
+function articulatedLamps(
   sink: LampSink,
   v: Vehicle,
   mode: string,
@@ -63,8 +66,11 @@ function itvLamps(
   s: GameState,
   tail: boolean,
 ) {
-  const bend = itvTrack(s, v),
-    anchors = itvAnchors(bend);
+  const mallet = v.model === GT44.model;
+  const bend = mallet
+    ? { front: malletPose(s, v).joint, rear: 0 }
+    : itvTrack(s, v);
+  const anchors = mallet ? gt44Anchors(0, bend.front) : itvAnchors(bend);
   for (const spot of locoLampSpots(v.facing, mode, tail)) {
     const yaw = spot.end > 0 ? bend.front : bend.rear;
     lampLight(
@@ -102,7 +108,8 @@ function modularLamps(
   s: GameState,
   tail: boolean,
 ) {
-  if (v.model === ITV.model) itvLamps(sink, v, mode, pose, s, tail);
+  if (v.model === ITV.model || v.model === GT44.model)
+    articulatedLamps(sink, v, mode, pose, s, tail);
   else if (tankLights[v.model]) tankLamps(sink, v, mode, pose, tail);
   else if (isS9Vehicle(v) || v.model === 'Bayerische S 3/6')
     s9Lamps(sink, v, mode, s, tail);

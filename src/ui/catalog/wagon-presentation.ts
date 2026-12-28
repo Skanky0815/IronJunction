@@ -9,7 +9,10 @@ import {
 import { wagonFamily } from './wagon-families';
 
 export const normalize = (text: string) =>
-  text.toLocaleLowerCase('de').replace(/[\s.·()-]+/g, '');
+  text
+    .toLocaleLowerCase('de')
+    .replace(/×/g, 'x')
+    .replace(/[\s.·()-]+/g, '');
 
 function mark(c: WagonClass) {
   return c.mark.split(' Bay ')[0];

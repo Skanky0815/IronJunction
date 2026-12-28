@@ -1,4 +1,3 @@
-import { localPostSpec } from './asset-lab-local-post';
 import { itvPreview, ptlPreview, r33Preview } from './asset-lab-ptl';
 import { s36Preview } from './asset-lab-s36';
 import { t18Preview } from './asset-lab-t18';
@@ -29,7 +28,7 @@ import { g81PreviewSpec } from './asset-lab-g81-preview';
 import { t11PreviewSpec } from './asset-lab-t11-preview';
 import { t3PreviewSpec } from './asset-lab-t3-preview';
 import { pw3PreviewSpec } from './asset-lab-pw3-preview';
-import { coachPreviewSpec } from './asset-lab-coach-preview';
+import { coachPreviewSpec, localPreviewSpec } from './asset-lab-coach-preview';
 import { omkPreviewSpec } from './asset-lab-omk-preview';
 import { g10PreviewSpec } from './asset-lab-g10-preview';
 import { TONGUE_DURATION } from '../rendering/tracks/tongue-motion';
@@ -207,6 +206,11 @@ function locomotivePreviewSpec(object: LabObject) {
   if (object?.type === 'p8') return p8PreviewSpec(object.variant);
   if (object?.type === 's9') return s9PreviewSpec();
   if (object?.type === 's36') return s36Preview();
+  if (object?.type === 'gt44')
+    return {
+      ...ptlPreview(object.variant),
+      title: 'Gt 2×4/4 · Mallet-Triebwerke',
+    };
   if (object?.type === 'itv') return itvPreview(object.variant);
   if (object?.type === 'r33') return r33Preview(object.variant);
   if (object?.type === 'dxi') return ptlPreview(object.variant, true);
@@ -380,20 +384,5 @@ function workPreview(kind: string): PreviewSpec | null {
       { value: 'doorOpen', label: 'Seitentüren öffnen' },
       { value: 'doorClosed', label: 'Seitentüren schließen' },
     ],
-  };
-}
-
-function localPreviewSpec(variant: string): PreviewSpec {
-  if (variant.startsWith('gwl:')) return localPostSpec(true);
-  if (variant.startsWith('pwpostl:')) return localPostSpec();
-  const spec = coachPreviewSpec();
-  if (variant.startsWith('cl06b:'))
-    spec.states.push(
-      { value: 'hatchOpen', label: 'Dienstabteil öffnen' },
-      { value: 'hatchClosed', label: 'Dienstabteil schließen' },
-    );
-  return {
-    ...spec,
-    title: 'Lokalbahnwagen · Schiebetüren, Bühnengitter und Radlauf',
   };
 }

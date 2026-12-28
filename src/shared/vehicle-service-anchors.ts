@@ -4,6 +4,7 @@ import { t9Entries } from './t11-geometry';
 import { p8Entries } from './p8-geometry';
 import { earlyEntries, earlyTypes, g12Entries } from './g12-family';
 import { VIC, vicServicePoints } from './vic-geometry';
+import { GT44, gt44ServicePoints } from './gt44-geometry';
 import { ITV, itvServicePoints } from './itv-geometry';
 import { r33ServicePoints } from './r33-geometry';
 import { dxiServicePoints } from './dxi-geometry';
@@ -50,6 +51,7 @@ export type ServiceAnchor = {
 };
 const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   [VIC.model]: vicServicePoints('water'),
+  [GT44.model]: gt44ServicePoints('water'),
   [ITV.model]: itvServicePoints('water'),
   'Bayerische R 3/3': r33ServicePoints('water'),
   'Bayerische D XI': dxiServicePoints('water'),

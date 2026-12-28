@@ -1,3 +1,12 @@
+import { r33Catalogue, itvCatalogue } from './asset-lab-local-engines';
+import {
+  gt44Setup,
+  gt44Model,
+  gt44Defaults,
+  describeGt44,
+} from './asset-lab-gt44';
+import { gt44Signs } from '../rendering/gt44-model';
+import { GT44 } from '../shared/gt44-geometry';
 import { altonaSigns, placedAltona } from '../rendering/ptl-prussian';
 import {
   bavarianDefaults,
@@ -52,7 +61,8 @@ function r33Number() {
 }
 export const ptlSetup = () =>
   typeof location !== 'undefined' &&
-  (glassSetup() ||
+  (gt44Setup() ||
+    glassSetup() ||
     itvSetup() ||
     r33Setup() ||
     dxiSetup() ||
@@ -64,20 +74,24 @@ const front = () =>
 const compare = () =>
   ptlSetup() && new URLSearchParams(location.search).has('lack');
 export const ptlKey = () =>
-  glassSetup()
-    ? 'ironjunction.assetLab.ptl-vergleich.v1'
-    : ptlSetup()
-      ? (itvSetup()
-          ? 'ironjunction.assetLab.itv.v1.'
-          : r33Setup()
-            ? 'ironjunction.assetLab.r33.v1.'
-            : dxiSetup()
-              ? 'ironjunction.assetLab.dxi.v1.'
-              : 'ironjunction.assetLab.ptl.v1.') +
-        (compare() ? 'lack' : front() ? 'front' : Number(train()))
-      : null;
+  gt44Setup()
+    ? 'ironjunction.assetLab.gt44.v2'
+    : glassSetup()
+      ? 'ironjunction.assetLab.ptl-vergleich.v1'
+      : ptlSetup()
+        ? (itvSetup()
+            ? 'ironjunction.assetLab.itv.v1.'
+            : r33Setup()
+              ? 'ironjunction.assetLab.r33.v1.'
+              : dxiSetup()
+                ? 'ironjunction.assetLab.dxi.v1.'
+                : 'ironjunction.assetLab.ptl.v1.') +
+          (compare() ? 'lack' : front() ? 'front' : Number(train()))
+        : null;
 export function ptlZoom() {
   const v = document.querySelector('#viewport')!;
+  if (gt44Setup())
+    return Math.min((v.clientWidth - 24) / 21, (v.clientHeight - 32) / 26);
   if (itvSetup() && !train())
     return Math.min((v.clientWidth - 24) / 26, (v.clientHeight - 32) / 22);
   if ((r33Setup() || dxiSetup()) && !train())
@@ -93,6 +107,7 @@ export function ptlZoom() {
 }
 export function describePtl() {
   if (!ptlSetup()) return;
+  if (gt44Setup()) return describeGt44();
   if (glassSetup()) return describeGlass();
   if (itvSetup()) return describeItv();
   if (r33Setup()) {
@@ -118,8 +133,8 @@ export function describePtl() {
 export function ptlCatalogue(
   dxi: boolean | 'r33' | 'itv' = false,
 ): Record<string, Definition> {
-  if (dxi === 'itv') return itvCatalogue();
-  if (dxi === 'r33') return r33Catalogue();
+  if (dxi === 'itv') return itvCatalogue(itvNumber);
+  if (dxi === 'r33') return r33Catalogue(r33Number);
   return Object.fromEntries(
     Object.entries(localViews()).map(([variant, label]) => [
       (dxi ? 'dxi:' : 'ptl:') + variant,
@@ -143,6 +158,7 @@ export function ptlCatalogue(
   );
 }
 export function ptlDefaults(): LabAsset[] {
+  if (gt44Setup()) return gt44Defaults();
   if (glassSetup()) return glassDefaults();
   if (itvSetup() || r33Setup()) return localDefaults(itvSetup());
   if (dxiSetup()) return dxiDefaults(train());
@@ -177,29 +193,45 @@ function rollingPhase(
 function pose(a: LabAsset, state: LabState) {
   const { elapsed, value } = objectPreview(state, a);
   const { water, coal, sand, door, entry, timing } = hatchMotion(a, state);
+  const view = localView(a);
+  const { gt44, itv, r33, dxi } = view;
+  const wheel = gt44
+    ? GT44.radius
+    : itv
+      ? itvRadius
+      : r33
+        ? r33Radius
+        : dxi
+          ? dxiRadius
+          : radius;
+  return {
+    ...view,
+    phase: rollingPhase(elapsed, value, wheel),
+    service: { entry, water, coal, sand, door, cleaning: timing?.elapsed ?? 0 },
+  };
+}
+function localView(a: LabAsset) {
+  const gt44 = a.kind.startsWith('gt44:') || a.kind === 'loco:gt44';
   const altona =
     a.kind.startsWith('ptl-preussen:') || a.kind === 'loco:ptl-preussen';
   const itv = a.kind.startsWith('itv:') || a.kind === 'loco:itv';
   const r33 = a.kind.startsWith('r33:') || a.kind === 'loco:r33';
   const dxi = a.kind.startsWith('dxi:') || a.kind === 'loco:dxi';
-  const phase = rollingPhase(
-    elapsed,
-    value,
-    itv ? itvRadius : r33 ? r33Radius : dxi ? dxiRadius : radius,
-  );
   return {
     ...labT11View(
       a.kind.endsWith(':rear') && !a.angle ? { ...a, angle: -Math.PI / 2 } : a,
     ),
-    phase,
+    gt44,
     dxi,
     r33,
     itv,
     altona,
-    ...(altona
-      ? { lengthHalf: 3.502, model: placedAltona }
-      : localModel(itv, r33, dxi)),
-    service: { entry, water, coal, sand, door, cleaning: timing?.elapsed ?? 0 },
+    ...(gt44
+      ? gt44Model
+      : altona
+        ? { lengthHalf: 3.502, model: placedAltona }
+        : localModel(itv, r33, dxi)),
+
     variant: a.kind.startsWith('loco:') ? 'model' : a.kind.split(':')[1],
   };
 }
@@ -242,11 +274,19 @@ export function drawLabPtl(view: LabView, a: LabAsset, state: LabState) {
   else gpuScope(draw);
   phases.set(obj, key);
 }
-function movingParts(dxi: boolean, r33: boolean, itv: boolean) {
-  const prefix = itv ? 'itv:' : r33 ? 'r33:' : dxi ? 'dxi:' : 'ptl:';
+function movingParts({ gt44, itv, r33, dxi }: ReturnType<typeof pose>) {
+  const prefix = gt44
+    ? 'gt44:'
+    : itv
+      ? 'itv:'
+      : r33
+        ? 'r33:'
+        : dxi
+          ? 'dxi:'
+          : 'ptl:';
   return (q: { id: string }) =>
     !q.id.startsWith(prefix) ||
-    /:(rods:|entry-door:|hatch:|smokebox-door|spokes$|counterweight$)/.test(
+    /:(rods:|entry-door:|coal-lid:|hatch:|smokebox-door|spokes$|counterweight$)/.test(
       q.id,
     );
 }
@@ -256,13 +296,13 @@ function paint(
   state: ReturnType<typeof pose>,
   cached: boolean,
 ) {
-  const { side, angle, phase, variant, service, dxi, r33, model } = state;
+  const { side, angle, phase, variant, service, model } = state;
   const palette = workshopMaterials({
     ...view.coalMaterials,
     ...view.platformMaterials,
   });
   const parts = model(angle, phase, variant, service);
-  const moving = movingParts(dxi, r33, state.itv);
+  const moving = movingParts(state);
   if (!cached && !side)
     obj.addChild(
       coachLayer(
@@ -280,7 +320,8 @@ function paint(
 function signs(obj: Container, state: ReturnType<typeof pose>) {
   const { variant, angle, side, dxi, r33 } = state;
   if (variant !== 'chassis') {
-    if (state.itv) itvSigns(obj, angle, side, itvNumber());
+    if (state.gt44) gt44Signs(obj, angle, side);
+    else if (state.itv) itvSigns(obj, angle, side, itvNumber());
     else if (r33) r33Signs(obj, angle, side, r33Number());
     else if (state.altona) altonaSigns(obj, angle, side);
     else ptlSigns(obj, angle, side, undefined, dxi);
@@ -303,52 +344,12 @@ function lidStates(variant: string, dxi: boolean): PreviewSpec['states'] {
   ];
 }
 
-function r33Catalogue(): Record<string, Definition> {
-  return Object.fromEntries(
-    Object.entries(localViews()).map(([variant, label]) => [
-      'r33:' + variant,
-      {
-        label: 'R 3/3 · ' + label,
-        prefix: 'R33-',
-        category: 'vehicle',
-        object: { type: 'r33', variant },
-        vehicle: () =>
-          locomotiveVehicle(
-            locomotiveClass('Bayerische R 3/3')!,
-            'r33-' + r33Number(),
-            'R 3/3 · ' + r33Number(),
-          ),
-      },
-    ]),
-  );
-}
-
 export function r33Preview(variant: string) {
   const spec = ptlPreview(variant, true);
   return {
     ...spec,
     title: 'R 3/3 · Fahrwerk und Klappen',
   };
-}
-
-function itvCatalogue(): Record<string, Definition> {
-  return Object.fromEntries(
-    Object.entries(localViews()).map(([variant, label]) => [
-      'itv:' + variant,
-      {
-        label: 'Sächsische I TV · ' + label,
-        prefix: 'ITV-',
-        category: 'vehicle',
-        object: { type: 'itv', variant },
-        vehicle: () =>
-          locomotiveVehicle(
-            locomotiveClass(ITV.model)!,
-            'itv-' + itvNumber(),
-            'I TV · ' + itvNumber(),
-          ),
-      },
-    ]),
-  );
 }
 
 function localDefaults(itv: boolean) {

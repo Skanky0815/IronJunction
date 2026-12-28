@@ -5,6 +5,7 @@ import { citySand } from './t11-geometry';
 import { p8Entries } from './p8-geometry';
 import { earlyEntries, g12Entries } from './g12-family';
 import { VIC, vicServicePoints } from './vic-geometry';
+import { GT44, gt44ServicePoints } from './gt44-geometry';
 import { ITV, itvServicePoints } from './itv-geometry';
 import { r33ServicePoints } from './r33-geometry';
 import { dxiServicePoints } from './dxi-geometry';
@@ -39,6 +40,7 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
     }),
   ],
   [VIC.model]: vicServicePoints('sand'),
+  [GT44.model]: gt44ServicePoints('sand'),
   [ITV.model]: itvServicePoints('sand'),
   'Bayerische R 3/3': r33ServicePoints('sand'),
   'Bayerische D XI': dxiServicePoints('sand'),

@@ -1,3 +1,4 @@
+import { localPostSpec } from './asset-lab-local-post';
 import type { CoachMotion } from '../rendering/compartment-coach-motion';
 import type { LabAsset, LabState } from './asset-lab-state';
 import { objectPreview } from './asset-lab-preview-model';
@@ -29,5 +30,20 @@ export function coachPreviewMotion(
     wheelAngle:
       preview.value === 'rolling' ? -((preview.elapsed ?? 0) * 0.65) / 0.5 : 0,
     doorSide: (Math.cos(asset.angle) >= 0 ? 1 : -1) * (opposite ? -1 : 1),
+  };
+}
+
+export function localPreviewSpec(variant: string): PreviewSpec {
+  if (variant.startsWith('gwl:')) return localPostSpec(true);
+  if (variant.startsWith('pwpostl:')) return localPostSpec();
+  const spec = coachPreviewSpec();
+  if (variant.startsWith('cl06b:'))
+    spec.states.push(
+      { value: 'hatchOpen', label: 'Dienstabteil öffnen' },
+      { value: 'hatchClosed', label: 'Dienstabteil schließen' },
+    );
+  return {
+    ...spec,
+    title: 'Lokalbahnwagen · Schiebetüren, Bühnengitter und Radlauf',
   };
 }

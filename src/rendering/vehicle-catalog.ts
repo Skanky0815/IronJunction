@@ -1,3 +1,5 @@
+import { GT44 } from '../shared/gt44-geometry';
+import { placedGt44 } from './gt44-model';
 import { vic, placedVic } from './vic-model';
 import { BAY243 as B } from '../shared/bay243';
 import { placedBay243 } from './bay243';
@@ -115,6 +117,11 @@ const poseHit =
     hit(pose, p, padding);
 
 export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
+  gt44: {
+    parts: () => placedGt44(),
+    anchors: MODULAR_ANCHORS,
+    contains: (_v, pose, p, padding) => containsT161(pose, p, padding, GT44),
+  },
   itv: {
     parts: () => placedItv(),
     anchors: MODULAR_ANCHORS,

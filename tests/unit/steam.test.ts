@@ -1,3 +1,8 @@
+import { gt44Level } from '../../src/test-levels/levels/gt44';
+import { gt44Anchors } from '../../src/rendering/gt44-gear';
+import { malletPose } from '../../src/rendering/gt44-track';
+import { point, transform } from '../../src/rendering/modular/assembly';
+import { RAIL_LEVEL } from '../../src/rendering/track-style';
 import { describe, expect, it } from 'vitest';
 import { createEmitters } from '../../src/rendering/steam/steam-emitters';
 import type {
@@ -180,6 +185,39 @@ describe('Auspuffschläge', () => {
 describe('Zylinderhähne', () => {
   const drains = (rec: ReturnType<typeof recorder>) =>
     rec.puffs.filter((p) => kindOf(p) === 'drain');
+
+  it('bläst an allen vier Hähnen der Gt im Bogen nach außen', () => {
+    const state = gt44Level.build();
+    const v = state.vehicles['gt44-5751'];
+    const pose = malletPose(state, v);
+    const anchors = gt44Anchors(0, pose.joint);
+    const rec = recorder();
+    const source = locoSteam(state, v, 0, () => true)!;
+    rec.emitters.step(0, [source], BARE);
+    rec.emitters.step(
+      0.25,
+      [{ ...source, time: 0.25, speed: 0.1, drains: true }],
+      BARE,
+    );
+    expect(drains(rec)).toHaveLength(4);
+    for (const end of [1, -1]) {
+      const angle = pose.angle + (end > 0 ? pose.joint : 0);
+      for (const side of [-1, 1]) {
+        const q = transform(
+          anchors['drain:' + end + ':' + side],
+          point(pose.x, pose.y, RAIL_LEVEL),
+          pose.angle,
+        );
+        const jet = drains(rec).find(
+          (p) => Math.hypot(p.x - q.x, p.y - q.y) < 0.001,
+        )!;
+        expect(jet.z).toBeCloseTo(q.z);
+        expect(
+          side * (jet.vy * Math.cos(angle) - jet.vx * Math.sin(angle)),
+        ).toBeGreaterThan(0);
+      }
+    }
+  });
 
   it('blasen beim Anfahren aus dem Stand auf den ersten Metern', () => {
     const rec = recorder();

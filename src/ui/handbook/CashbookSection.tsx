@@ -84,17 +84,17 @@ function PurchaseCatalogNote() {
       Plätze in drei Klassen. Der ABCCü von 1910 führt alle drei Klassen, der
       von 1914 bietet neben der II. und III. Klasse vier Schlafplätze. Der C4ü
       Sa 07 bietet 72 Plätze der III. Klasse. Bayern liefert die R 3/3 für den
-      Rangierdienst, die D XI und die PtL 2/2 mit den kurzen Lokalbahnwagen BCL
-      Bay 05, CL Bay 06a und CL Bay 06b sowie die S 3/6 für Schnellzüge mit AB4ü
-      Bay 01 und 08 und C4ü Bay 11. GwL Bay 96 und Pw4ü Bay 06 sind Gepäckwagen,
-      der PwPostL Bay 06 ist ein Postwagen. Den Glaskasten gibt es als
-      bayerische PtL 2/2 und als preußische T 2 für kurze Personenzüge. Bei
-      Verbandswagen und den Bahnpostwagen Post, Post4ü und PwPost kannst du die
-      Verwaltung wählen. Der GwL Bay 96 fasst 5 t Expressgut und benötigt zum
-      Bremsen einen Bremser. Für Postaufträge fasst der PwPostL Bay 06 bis zu 2
-      t, der PwPost bis zu 3 t, der Post 5 t und der Post4ü 6 t. Ist der Kauf
-      gesperrt, steht der Grund darunter. Bei Loks zeigen die Details auch die
-      Zuglast im Spiel.
+      Rangierdienst, die Gt 2×4/4 für schwere Güterzüge und Übergaben bis 50
+      km/h, die D XI und die PtL 2/2 mit den kurzen Lokalbahnwagen BCL Bay 05,
+      CL Bay 06a und CL Bay 06b sowie die S 3/6 für Schnellzüge mit AB4ü Bay 01
+      und 08 und C4ü Bay 11. GwL Bay 96 und Pw4ü Bay 06 sind Gepäckwagen, der
+      PwPostL Bay 06 ist ein Postwagen. Den Glaskasten gibt es als bayerische
+      PtL 2/2 und als preußische T 2 für kurze Personenzüge. Bei Verbandswagen
+      und den Bahnpostwagen Post, Post4ü und PwPost kannst du die Verwaltung
+      wählen. Der GwL Bay 96 fasst 5 t Expressgut und benötigt zum Bremsen einen
+      Bremser. Für Postaufträge fasst der PwPostL Bay 06 bis zu 2 t, der PwPost
+      bis zu 3 t, der Post 5 t und der Post4ü 6 t. Ist der Kauf gesperrt, steht
+      der Grund darunter. Bei Loks zeigen die Details auch die Zuglast im Spiel.
     </p>
   );
 }

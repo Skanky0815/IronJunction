@@ -23,6 +23,7 @@ const LOCOMOTIVES = new Set([
   'xiih2',
   'vic',
   'r33',
+  'gt44',
   'dxi',
   ...ptlKeys,
   'g3',
