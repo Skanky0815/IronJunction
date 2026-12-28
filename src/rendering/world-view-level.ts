@@ -89,7 +89,7 @@ function levelZoom(
 }
 
 function localLocoWidth(level: string) {
-  if (level === 'e2e-bay-gt44') return 21;
+  if (level === 'bay-gt44') return 21;
   if (level.startsWith('sax-itv')) return 14;
   return 10;
 }
@@ -105,7 +105,7 @@ function focusPtl(
   const rear =
     level.endsWith('-hinten') ||
     new URLSearchParams(location.search).has('heck');
-  const drive = level.startsWith('e2e-bay-gt44-fahrt');
+  const drive = level.startsWith('bay-gt44-fahrt');
   const width = drive ? 26 : localLocoWidth(level);
   camera.focus(target, Math.min(48, (ctx.element.clientWidth - 40) / width));
   turnView(
@@ -134,7 +134,7 @@ function localLocoLevel(level: string) {
     level.startsWith('e2e-ptl') ||
     level === 'ptl-vorn' ||
     level === 'ptl-hinten' ||
-    level.startsWith('e2e-bay-gt44') ||
+    level.startsWith('bay-gt44') ||
     level === 'bay-dxi' ||
     level === 'bay-r33'
   );
