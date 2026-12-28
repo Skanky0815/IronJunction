@@ -12,6 +12,7 @@ beforeEach(() => {
   window.localStorage.removeItem('ironjunction.sound');
   window.localStorage.removeItem('ironjunction.sound.loco');
   window.localStorage.removeItem('ironjunction.sound.industry');
+  window.localStorage.removeItem('ironjunction.sound.nature');
   window.dispatchEvent(new StorageEvent('storage'));
 });
 
@@ -67,6 +68,10 @@ describe('Klänge im Stellwerk', () => {
     fireEvent.change(loco, { target: { value: '100' } });
     const works = screen.getByRole('slider', { name: 'Industrie & Gewerbe' });
     fireEvent.change(works, { target: { value: '35' } });
+    const nature = screen.getByRole('slider', { name: 'Umgebung & Natur' });
+    fireEvent.change(nature, { target: { value: '20' } });
+    expect(localStorage.getItem('ironjunction.sound.nature')).toBe('20');
+    expect(soundLevel('nature')).toBe(20);
     expect(soundLevel('industry')).toBe(35);
     expect(localStorage.getItem('ironjunction.sound.industry')).toBe('35');
     expect(soundVolume('loco')).toBe(1);

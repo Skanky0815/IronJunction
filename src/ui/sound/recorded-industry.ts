@@ -1,5 +1,4 @@
-import { load, read } from './recorded-running';
-import { SYNTH_RATE } from './synth/resonance';
+import { load, decodeClips as decode } from './recorded-running';
 
 const clips = [
   ['saw', 10],
@@ -35,22 +34,6 @@ const platform = [
 ] as const;
 
 export type PlatformTake = (typeof platform)[number][0];
-
-function decode<T extends IndustryTake | PlatformTake>(
-  data: DataView,
-  entries: readonly (readonly [T, number])[],
-) {
-  const lengths = entries.map(([, seconds]) =>
-    Math.round((seconds * SYNTH_RATE) / 2),
-  );
-  if (data.byteLength !== 2 * lengths.reduce((a, b) => a + b)) return null;
-  let offset = 0;
-  return entries.map(([name], i) => {
-    const take = read(data, offset, lengths[i]);
-    offset += lengths[i];
-    return { name, takes: [take] };
-  });
-}
 
 export const industryTakes = (data: DataView) => decode(data, clips);
 

@@ -1,3 +1,4 @@
+import { silenceNature, soundNature } from './nature-voices';
 import { useEffect, useRef } from 'react';
 import type { CabLook } from '../../rendering/world-view-types';
 import { vehiclePoses } from '../../simulation/track';
@@ -37,6 +38,7 @@ function whistle(starts: Start[], last: Map<string, number>) {
 }
 
 function silence() {
+  silenceNature();
   soundIndustries([]);
   soundLocos([], 1);
   soundTrains([]);
@@ -54,19 +56,18 @@ export function useLocoSounds(ctx: AppCtx, look: CabLook | null) {
     const ready = runningContext() && !state.paused;
     const industry = ready && soundVolume('industry') > 0;
     const trains = ready && soundVolume('loco') > 0;
-    const listener = trains || industry ? earsOf(ctx, look) : null;
-    const poses = listener ? vehiclePoses(state) : [];
+    const nature = ready && soundVolume('nature') > 0;
+    const listener = trains || industry || nature ? earsOf(ctx, look) : null;
+    soundNature(state, nature ? listener : null);
+    const poses = listener && (trains || industry) ? vehiclePoses(state) : [];
     soundIndustries(
       industry ? industrySounds(state, listener, poses, office) : [],
     );
     const ears = trains ? listener : null;
     lineSounds(state, ears, poses);
     soundTrains(ears ? audibleTrains(state, ears, poses) : []);
-    soundLocos(
-      ears ? audibleLocos(state, ears, poses) : [],
-      state.speed,
-      ctx.sel.vehicle?.id,
-    );
+    const nearby = ears ? audibleLocos(state, ears, poses) : [];
+    soundLocos(nearby, state.speed, ctx.sel.vehicle?.id);
     if (prev) whistle(locoStarts(prev, state), whistled.current);
   }, [state, look, office]);
   useEffect(() => silence, []);

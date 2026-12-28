@@ -1,4 +1,5 @@
 const KEYS = {
+  nature: 'ironjunction.sound.nature',
   interlocking: 'ironjunction.sound',
   loco: 'ironjunction.sound.loco',
   industry: 'ironjunction.sound.industry',
@@ -16,6 +17,7 @@ const levels = new Map<SoundGroup, number>();
 if (typeof window !== 'undefined')
   window.addEventListener('storage', ({ key }) => {
     if (key === null) levels.clear();
+    else if (key === KEYS.nature) levels.delete('nature');
     else if (key === KEYS.industry) levels.delete('industry');
     else if (key === KEYS.loco) levels.delete('loco');
     else if (key === KEYS.interlocking) levels.delete('interlocking');
@@ -54,4 +56,5 @@ export const soundVolume = (group: SoundGroup) =>
 export const anySound = () =>
   soundVolume('interlocking') > 0 ||
   soundVolume('loco') > 0 ||
-  soundVolume('industry') > 0;
+  soundVolume('industry') > 0 ||
+  soundVolume('nature') > 0;

@@ -1,3 +1,4 @@
+import { loadNature } from './recorded-nature';
 import { loadIndustry, loadPlatform, loadYards } from './recorded-industry';
 import { loadRunning, loadDrain, loadDepot } from './recorded-running';
 import { loadExhaust, recordedExhaust } from './recorded-exhaust';
@@ -28,10 +29,12 @@ async function prepareDepot() {
 
 async function prepareStations() {
   await Promise.all(
-    [loadPlatform(), loadIndustry(), loadYards()].map(async (request) => {
-      const messages = await request;
-      messages?.forEach(send);
-    }),
+    [loadPlatform(), loadIndustry(), loadYards(), loadNature()].map(
+      async (request) => {
+        const messages = await request;
+        messages?.forEach(send);
+      },
+    ),
   );
 }
 

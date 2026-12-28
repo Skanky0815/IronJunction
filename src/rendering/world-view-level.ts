@@ -1,3 +1,4 @@
+import { natureScenes, natureView } from '../test-levels/nature-scenes';
 import { isQuarry } from '../simulation/industries';
 import { turnView } from './world-view-rotation';
 import { focusTownStreet } from './world-view-town-street';
@@ -39,10 +40,8 @@ export function focusTestLevel(ctx: WorldContext, camera: Camera) {
     focusQuarryReview(ctx, camera, poses)
   )
     return true;
-  if (level === 'hoerprobe-bahnsteig') {
-    const coach = poses.find((p) => p.id === 'personenwagen-2');
-    if (coach) camera.focus(coach, 15);
-  } else if (poses.length && localLocoLevel(level)) {
+  if (focusHearing(ctx, camera, poses, level)) return true;
+  if (poses.length && localLocoLevel(level)) {
     focusPtl(ctx, camera, poses, level);
   } else if (runningGearLevel() && poses.length)
     focusRunningGear(ctx, camera, poses);
@@ -132,4 +131,22 @@ function localLocoLevel(level: string) {
     level === 'e2e-bay-dxi' ||
     level === 'e2e-bay-r33'
   );
+}
+
+function focusHearing(
+  ctx: WorldContext,
+  camera: Camera,
+  poses: VehiclePose[],
+  level: string,
+) {
+  const scene = natureScenes.find((x) => x.id === level);
+  const view = scene && natureView(ctx.network, scene.view);
+  const coach =
+    level === 'hoerprobe-bahnsteig' &&
+    poses.find((p) => p.id === 'personenwagen-2');
+  if (view) camera.focus(view, view.zoom);
+  else if (coach) camera.focus(coach, 15);
+  else return false;
+  ctx.element.dataset.testLevel = level;
+  return true;
 }

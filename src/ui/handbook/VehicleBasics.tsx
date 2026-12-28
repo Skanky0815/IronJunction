@@ -93,8 +93,9 @@ function WhistleHelp() {
       engen Bögen quietschen die Räder. Am Bahnsteig hörst du beim
       Fahrgastwechsel Türen, Schritte und Gepäckkarren. Schaffnerpfiff und
       zuschlagende Türen kündigen die Abfahrt an. An Bahnübergängen läutet eine
-      Glocke, solange sich die Schranke schließt. Die Lautstärke wählst du unter
-      „Optionen → Audio“.
+      Glocke, solange sich die Schranke schließt. Nahe der Kirche hörst du zur
+      vollen Stunde die Uhr schlagen. Unter „Optionen → Audio“ regelst du Züge
+      und Schranken getrennt von Umgebung und Natur.
     </p>
   );
 }

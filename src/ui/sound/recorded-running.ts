@@ -84,3 +84,19 @@ export function depotTakes(data: DataView) {
 
 export const loadDepot = () =>
   load(new URL('./recordings/depot.pcm', import.meta.url), depotTakes);
+
+export function decodeClips<T extends string>(
+  data: DataView,
+  entries: readonly (readonly [T, number])[],
+) {
+  const lengths = entries.map(([, seconds]) =>
+    Math.round((seconds * SYNTH_RATE) / 2),
+  );
+  if (data.byteLength !== 2 * lengths.reduce((a, b) => a + b)) return null;
+  let offset = 0;
+  return entries.map(([name], i) => {
+    const take = read(data, offset, lengths[i]);
+    offset += lengths[i];
+    return { name, takes: [take] };
+  });
+}

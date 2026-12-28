@@ -23,6 +23,7 @@ const ringTwice: Play = (target, at) => {
 };
 
 const SOUNDS = {
+  pigeon: { play: take('pigeon'), gap: 3800, group: 'nature' },
   woodDoor: { play: take('woodDoor'), gap: 350, group: 'industry' },
   lever: { play: take('lever'), gap: 60, group: 'interlocking' },
   routeSwitch: { play: take('routeSwitch'), gap: 60, group: 'interlocking' },

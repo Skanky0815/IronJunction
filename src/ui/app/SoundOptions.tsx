@@ -47,6 +47,11 @@ export function SoundOptions() {
         title="Industrie &amp; Gewerbe"
         hint="Geräusche der Betriebe, Ladearbeiten am Wagen, Hafenwasser und Türen im Betriebsfenster."
       />
+      <VolumeSlider
+        group="nature"
+        title="Umgebung &amp; Natur"
+        hint="Wind, Tierlaute, Fuhrwerke und Hafen. Die Kirchturmuhr schlägt zur vollen Stunde."
+      />
     </OptionsSection>
   );
 }

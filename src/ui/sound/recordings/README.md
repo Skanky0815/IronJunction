@@ -44,3 +44,11 @@ Bei fehlender oder unvollständiger Datei bleiben Puffer und Kupplungen stumm. F
 ## Bahnsteig
 
 `platform.pcm` enthält fünf Ausschnitte in Mono-PCM16 Little Endian mit 24 kHz. Die vier Aufnahmen aus OpenAI Sound liefern das Öffnen und Schließen der Abteiltür, Schritte auf dem Bahnsteig, das Absetzen eines Koffers und den Gepäckkarren. Die Ausschnitte sind geschnitten, im Pegel angepasst und an den Rändern ausgeblendet. Schritte und Karren sind zusätzlich dynamisch komprimiert.
+
+## Umgebung und Natur
+
+`nature.pcm` enthält 18 Mono-Ausschnitte mit 24 kHz in PCM16 Little Endian. Die ersten elf Ausschnitte aus zehn mit OpenAI Sound erzeugten Aufnahmen wurden gefiltert, geschnitten und im Pegel angepasst. Aus der Feldaufnahme stammen sowohl der ruhige Wiesenausschnitt als auch das kurze Trommeln. Wind, Wiese und Grillen sind an den Enden überblendet. Vogelrufe und Hundegebell erklingen einzeln in wechselnden Abständen. Reihenfolge und Längen stehen in `recorded-nature.ts`.
+
+Die sechs weiteren Ausschnitte in derselben Datei stammen aus OpenAI Sound. Schiffshorn, Möwen und Festmacher sind am Hafen verortet. Aus der Fuhrwerksaufnahme wurde eine Vorbeifahrt mit leiser werdendem Ausklang geschnitten. Ladenglocke, Tür und Geschirr sind aus den Geräuschen einer Ladenfront und eines Innenhofs isoliert. Das Hafenwasser bleibt Teil der Betriebsgeräusche.
+
+Am Ende der Datei steht ein einzelner, gefilterter und ausgeblendeter Bronzeglockenschlag aus OpenAI Sound. Die Kirchturmuhr setzt daraus den Stundenschlag zusammen. Die Ortsdaten kommen von den Kirchenmodellen in Kleinwalde und Falkenried.

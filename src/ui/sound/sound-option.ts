@@ -7,6 +7,7 @@ const SAMPLES: Record<SoundGroup, SoundName> = {
   interlocking: 'notice',
   loco: 'shuntingWhistle',
   industry: 'woodDoor',
+  nature: 'pigeon',
 };
 
 export function useVolume(group: SoundGroup) {
