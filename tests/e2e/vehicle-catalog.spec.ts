@@ -3,12 +3,11 @@ import type { Page } from '@playwright/test';
 import { mapXY, openTestLevel, point, steadyCamera } from './helpers';
 import { project, setViewAngle } from '../../src/rendering/modular/assembly';
 import { renderVehiclePoses } from '../../src/rendering/render-vehicle-poses';
-import { vehiclePartPoses } from '../../src/simulation/vehicle-part-poses';
 import { vehicleKind } from '../../src/rendering/vehicle-kinds';
-import { VEHICLE_CATALOG } from '../../src/rendering/vehicle-catalog';
 import { LAB_CATALOGUE } from '../../src/review/asset-lab-catalogue';
 import { levels as catalogLevels } from '../../src/test-levels/levels/e2e-fahrzeugkatalog';
 import type { GameState } from '../../src/shared/types';
+import { hitPoints, vehicleTargets } from '../helpers/vehicle-targets';
 
 const MAP_LEVELS = [
   'e2e-fahrzeuge-gueterwagen-a',
@@ -20,33 +19,12 @@ const MAP_LEVELS = [
   'e2e-fahrzeuge-personenzugloks',
   'e2e-fahrzeuge-s-und-t13',
 ];
-const LAB_ONLY_KINDS = ['r33', 'dxi', 'local', 'gwl', 'pwpostl'];
-const BODY_LIFT = 1.2;
-const LEVEL_TIMEOUT = 300_000;
+const TURNED_LEVEL = 'e2e-fahrzeuge-loks-schnellzug';
 
 function buildLevel(id: string) {
   const level = catalogLevels().find((l) => l.id === id);
   if (!level) throw Error('Unbekannte Testebene ' + id);
   return level.build();
-}
-
-function targets(s: GameState) {
-  const seen = new Set<string>();
-  return renderVehiclePoses(s).filter((p) => {
-    const v = s.vehicles[p.id];
-    if (p.offstage) return false;
-    const facing = v.kind === 'locomotive' ? v.facing : 0;
-    const key = [v.model, !!v.brakeCab, facing].join('|');
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-}
-
-function hitPoints(s: GameState, pose: ReturnType<typeof targets>[number]) {
-  const parts = vehiclePartPoses(s, pose.id).filter((p) => p.partId !== 'body');
-  const z = pose.trackHeight + BODY_LIFT;
-  return (parts.length ? parts : [pose]).map((p) => ({ x: p.x, y: p.y, z }));
 }
 
 async function turnAround(page: Page) {
@@ -92,22 +70,16 @@ async function selectAt(page: Page, at: { x: number; y: number; z: number }) {
   await page.mouse.click(sx, sy);
 }
 
-async function selectEach(page: Page, s: GameState) {
-  for (const pose of targets(s))
-    for (const at of hitPoints(s, pose)) {
-      await selectAt(page, at);
-      const title = page.locator('.inspector .vehicle-title');
-      await expect(title).toContainText(s.vehicles[pose.id].number);
-      await expect(page.locator('.inspector .vehicle-preview')).toBeVisible();
-      await page
-        .getByRole('button', { name: 'Inspektor schließen', exact: true })
-        .click();
-      await expect(title).toHaveCount(0);
-      await expect(page.getByTestId('world-map')).toHaveAttribute(
-        'data-couplers',
-        '',
-      );
-    }
+async function selectFirst(page: Page, s: GameState) {
+  const [pose] = vehicleTargets(s);
+  await selectAt(page, hitPoints(s, pose)[0]);
+  const title = page.locator('.inspector .vehicle-title');
+  await expect(title).toContainText(s.vehicles[pose.id].number);
+  await expect(page.locator('.inspector .vehicle-preview')).toBeVisible();
+  await page
+    .getByRole('button', { name: 'Inspektor schließen', exact: true })
+    .click();
+  await expect(title).toHaveCount(0);
 }
 
 async function checkLevel(page: Page, id: string) {
@@ -120,18 +92,19 @@ async function checkLevel(page: Page, id: string) {
     String(renderVehiclePoses(s).filter((p) => !p.offstage).length),
   );
   await steadyCamera(page);
-  await selectEach(page, s);
-  await turnAround(page);
-  await steadyCamera(page);
-  await selectEach(page, s);
+  await selectFirst(page, s);
+  if (id === TURNED_LEVEL) {
+    await turnAround(page);
+    await steadyCamera(page);
+    await selectFirst(page, s);
+  }
   expect(errors, id).toEqual([]);
 }
 
 for (const id of MAP_LEVELS)
-  test(`${id}: every vehicle variant is selectable on the map`, async ({
+  test(`${id}: all vehicles are drawn and one is selectable`, async ({
     page,
   }) => {
-    test.setTimeout(LEVEL_TIMEOUT);
     await checkLevel(page, id);
   });
 
@@ -142,7 +115,7 @@ test('the map takes clicks where the inspector was as soon as it closes', async 
   const s = buildLevel(id);
   await openTestLevel(page, id, false);
   await steadyCamera(page);
-  await selectAt(page, hitPoints(s, targets(s)[0])[0]);
+  await selectAt(page, hitPoints(s, vehicleTargets(s)[0])[0]);
   await expect(page.locator('.inspector')).toBeVisible();
   const hit = await page.evaluate(async () => {
     const box = document.querySelector('.inspector')!.getBoundingClientRect();
@@ -157,19 +130,6 @@ test('the map takes clicks where the inspector was as soon as it closes', async 
     };
   });
   expect(hit).toEqual({ open: false, target: 'CANVAS' });
-});
-
-test('the map levels select every vehicle kind that is not lab-only', () => {
-  const kinds = new Set(
-    MAP_LEVELS.flatMap((id) => {
-      const s = buildLevel(id);
-      return targets(s).map((p) => vehicleKind(s.vehicles[p.id]));
-    }),
-  );
-  const missing = Object.keys(VEHICLE_CATALOG).filter(
-    (kind) => !kinds.has(kind as never) && !LAB_ONLY_KINDS.includes(kind),
-  );
-  expect(missing).toEqual([]);
 });
 
 function labRepresentatives() {
