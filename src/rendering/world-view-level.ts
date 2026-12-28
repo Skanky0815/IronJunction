@@ -39,7 +39,10 @@ export function focusTestLevel(ctx: WorldContext, camera: Camera) {
     focusQuarryReview(ctx, camera, poses)
   )
     return true;
-  if (poses.length && localLocoLevel(level)) {
+  if (level === 'hoerprobe-bahnsteig') {
+    const coach = poses.find((p) => p.id === 'personenwagen-2');
+    if (coach) camera.focus(coach, 15);
+  } else if (poses.length && localLocoLevel(level)) {
     focusPtl(ctx, camera, poses, level);
   } else if (runningGearLevel() && poses.length)
     focusRunningGear(ctx, camera, poses);

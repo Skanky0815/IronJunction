@@ -40,7 +40,7 @@ export function SoundOptions() {
       <VolumeSlider
         group="loco"
         title="Züge und Schranken"
-        hint="Dampfloks, Rollen und Bremsen, Schaffnerpfiff und Schrankenglocken. Folgt der Kamera: nah laut und hell, fern leise und dumpf, links und rechts im Stereobild."
+        hint="Dampfloks, Rollen und Bremsen, Bahnsteiggeräusche, Schaffnerpfiff und Schrankenglocken. Folgt der Kamera: nah laut und hell, fern leise und dumpf, links und rechts im Stereobild."
       />
       <VolumeSlider
         group="industry"

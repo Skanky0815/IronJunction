@@ -59,6 +59,7 @@ const MAKERS = {
 type GeneratedName = keyof typeof MAKERS;
 export type TakeName =
   | import('../recorded-industry').IndustryTake
+  | import('../recorded-industry').PlatformTake
   | GeneratedName
   | 'couple'
   | 'uncouple'

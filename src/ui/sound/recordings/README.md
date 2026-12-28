@@ -40,3 +40,7 @@ Bei fehlender oder unvollständiger Datei bleiben Puffer und Kupplungen stumm. F
 ## Ladeplätze und Hafen
 
 `yards.pcm` enthält acht weitere Geräusche aus OpenAI Sound, ebenfalls in Mono-PCM16 Little Endian mit 24 kHz. Handkarren, Kisten, Säcke, Kohleschaufel, Wasser am Kai, Winde und Pferdegespann sind zugeschnitten, im Pegel angepasst und für die Wiederholung überblendet. Die Ladenglocke ist ein einzelner Ausschnitt. Die Zuordnung zu den örtlichen Betrieben und Waren steht in `industry-profiles.ts`.
+
+## Bahnsteig
+
+`platform.pcm` enthält fünf Ausschnitte in Mono-PCM16 Little Endian mit 24 kHz. Die vier Aufnahmen aus OpenAI Sound liefern das Öffnen und Schließen der Abteiltür, Schritte auf dem Bahnsteig, das Absetzen eines Koffers und den Gepäckkarren. Die Ausschnitte sind geschnitten, im Pegel angepasst und an den Rändern ausgeblendet. Schritte und Karren sind zusätzlich dynamisch komprimiert.

@@ -1,3 +1,5 @@
+import type { vehiclePoses } from '../../simulation/track';
+import { soundPlatform, stopPlatform } from './platform-voices';
 import { useEffect, useRef } from 'react';
 import type { GameState } from '../../shared/types';
 import {
@@ -33,6 +35,13 @@ function playBuffers(prev: GameState, state: GameState, ears: Ears) {
     playLineSound('buffer', placement, delay);
 }
 
+function playMovement(prev: GameState, state: GameState, ears: Ears) {
+  soundJoints(prev, state, ears);
+  playBuffers(prev, state, ears);
+  for (const { name, at } of couplingSounds(prev, state))
+    playLineSound(name, placeSound(ears, at));
+}
+
 export function useLineSounds() {
   const previous = useRef<GameState | null>(null);
   const boarded = useRef<Boarded | undefined>(undefined);
@@ -41,20 +50,21 @@ export function useLineSounds() {
     () => () => {
       ringCrossings([], null);
       stopDepot();
+      stopPlatform();
     },
     [],
   );
-  return (state: GameState, ears: Ears | null) => {
+  return (
+    state: GameState,
+    ears: Ears | null,
+    poses: ReturnType<typeof vehiclePoses>,
+  ) => {
     soundDepot(state, ears);
     const prev = previous.current;
+    soundPlatform(prev, state, ears, poses);
     previous.current = ears ? state : null;
     if (!ears) return ringCrossings([], null);
-    if (prev) {
-      soundJoints(prev, state, ears);
-      playBuffers(prev, state, ears);
-      for (const { name, at } of couplingSounds(prev, state))
-        playLineSound(name, placeSound(ears, at));
-    }
+    if (prev) playMovement(prev, state, ears);
     const guard = guardCalls(boarded.current, state);
     boarded.current = guard.boarded;
     watch.current = watchCrossings(watch.current, state);
