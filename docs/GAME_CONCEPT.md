@@ -1,6 +1,6 @@
 # Spielkonzept: Iron Junction
 
-Diese Seite hält die Designentscheidungen fest, an denen sich neue Karten und Systeme orientieren. Sie ist weder Spielanleitung noch Funktionsliste. Für die technische Umsetzung siehe [Technische Architektur](ARCHITECTURE.md).
+Diese Seite hält die Designentscheidungen fest, an denen sich neue Karten und Systeme orientieren. Sie ist weder Spielanleitung noch Funktionsliste. Für die technische Umsetzung siehe [Technische Architektur](ARCHITECTURE.md). Wie Güter zwischen den Stationen laufen sollen, steht im [Güterkonzept](FREIGHT_CONCEPT.md).
 
 ## Eine Bahnhofsschicht um 1920
 
