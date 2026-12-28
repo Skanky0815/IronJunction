@@ -7,9 +7,8 @@ test('zwei Browser teilen Partie, Uhr und Pause und finden nach dem Neuladen zur
   browser,
 }) => {
   test.setTimeout(120000);
-  const [east, west] = await Promise.all(
-    [0, 1].map(async () => (await browser.newContext()).newPage()),
-  );
+  const contexts = await Promise.all([0, 1].map(() => browser.newContext()));
+  const [east, west] = await Promise.all(contexts.map((c) => c.newPage()));
   await east.goto('/spiel.html?partie=neu&station=falkenried&kulisse=aus');
   await expect(panel(east)).toContainText('Wartet auf den Mitspieler');
   const code = new URL(east.url()).searchParams.get('partie')!;
@@ -33,4 +32,5 @@ test('zwei Browser teilen Partie, Uhr und Pause und finden nach dem Neuladen zur
   await west.goBack();
   await expect(panel(west)).toContainText('Verbunden mit Falkenried');
   expect(new URL(west.url()).searchParams.get('station')).toBe('westhafen');
+  await Promise.all(contexts.map((c) => c.close()));
 });
