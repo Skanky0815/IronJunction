@@ -72,12 +72,12 @@ export function levels(): TestLevel[] {
       build: () => build(),
     },
     {
-      id: 'e2e-sax15-rangierer',
+      id: 'sax15-rangierer',
       title: { name: 'Testebene', kind: 'Rangierer am Bremserhaus' },
       build: () => build(1),
     },
     {
-      id: 'e2e-sax15-tritt',
+      id: 'sax15-tritt',
       title: { name: 'Testebene', kind: 'Rangierer am Endtritt' },
       build: () => build(-1),
     },

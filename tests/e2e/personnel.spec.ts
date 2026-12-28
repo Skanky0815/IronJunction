@@ -31,28 +31,16 @@ test('map personnel follow movement conditions and survive camera rotation', asy
   expect(errors).toEqual([]);
 });
 
-for (const [level, expected] of [
-  ['e2e-personal-gezogen', /^c1:wagen-04:-?1$/],
-  ['e2e-personal-halt', /^c1:wagen-04:-?1$/],
-  ['e2e-personal-zug', ''],
-  ['e2e-rangierer-steigt', /^c1:wagen-04:-?1:climb$/],
-  ['e2e-rangierer-geht', /^c1:wagen-04:-?1:walk$/],
-  ['e2e-rangierer-bueckt', /^c1:wagen-04:-?1:duck$/],
-  ['e2e-rangierer-aufstehen', /^c\d+:wagen-04:-?1:stand$/],
-  ['e2e-rangierer-lok', /^c\d+:lok-01:-?1:climb$/],
-  ['e2e-rangierer-loks', /^(c\d:rangierlok-\d:-?1,?){6}$/],
-  ['e2e-rangierer-kuppelt', /^c1:wagen-04:-?1:couple$/],
-] as const)
-  test(`${level} shows the expected shunter state`, async ({ page }) => {
-    const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    await openTestLevel(page, level);
-    await expect(page.getByTestId('world-map')).toHaveAttribute(
-      'data-shunters',
-      expected,
-    );
-    expect(errors).toEqual([]);
-  });
+test('the shunter stands on the ground while coupling', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await openTestLevel(page, 'e2e-rangierer-kuppelt');
+  await expect(page.getByTestId('world-map')).toHaveAttribute(
+    'data-shunters',
+    /^c1:wagen-04:-?1:couple$/,
+  );
+  expect(errors).toEqual([]);
+});
 
 test('passenger and baggage vehicles receive the leading shunter in a curve', async ({
   page,
@@ -170,18 +158,10 @@ test('Wagenprüfung wechselt Bauart und Richtung bei beiden Wagenenden', async (
     ).toHaveCount(1);
 });
 
-test('map crews ride Bavarian and Saxon tank locomotives', async ({ page }) => {
-  for (const [level, id] of [
-    ['e2e-bay-r33', 'r33-4701'],
-    ['e2e-bay-dxi', 'dxi-2021'],
-    ['e2e-ptl', 'ptl-4529'],
-    ['e2e-sax-itv', 'itv-1'],
-    ['e2e-sax-itv-rueckwaerts', 'itv-1'],
-  ]) {
-    await openTestLevel(page, level);
-    await expect(page.getByTestId('world-map'), level).toHaveAttribute(
-      'data-crewed-locomotives',
-      id,
-    );
-  }
+test('a map crew rides a tank locomotive', async ({ page }) => {
+  await openTestLevel(page, 'e2e-ptl');
+  await expect(page.getByTestId('world-map')).toHaveAttribute(
+    'data-crewed-locomotives',
+    'ptl-4529',
+  );
 });

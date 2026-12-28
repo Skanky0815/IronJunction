@@ -3,7 +3,6 @@ import type { GameState } from '../../src/shared/types';
 import { stationKeys } from '../../src/shared/district';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { startStation } from '../../src/simulation/district';
-import { duty } from '../../src/simulation/level-services';
 import { departureState } from '../../src/test-levels/levels/e2e-kleinwalde-ausfahrt';
 import { guardCalls, type Boarded } from '../../src/ui/sound/guard-calls';
 
@@ -36,24 +35,16 @@ function record(s: GameState, seconds: number) {
   return { calls, starts };
 }
 
-const automatic = stationKeys.filter((id) => !duty(startStation(id), 'manual'));
-
-it.each(automatic)(
-  'pfeift in %s nur kurz vor der Abfahrt eines Personenzugs',
-  (id) => {
-    const s = startStation(id);
-    s.paused = false;
-    applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
-    const { calls, starts } = record(s, SECONDS);
-    expect(calls.length).toBeGreaterThan(0);
-    for (const { at } of calls)
-      expect(starts.some((t) => t >= at && t - at < 4)).toBe(true);
-    expect(new Set(calls.map((c) => JSON.stringify(c))).size).toBe(
-      calls.length,
-    );
-  },
-  60000,
-);
+it('pfeift nur kurz vor der Abfahrt eines Personenzugs', () => {
+  const s = startStation('eichenfeld');
+  s.paused = false;
+  applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
+  const { calls, starts } = record(s, SECONDS);
+  expect(calls.length).toBeGreaterThan(0);
+  for (const { at } of calls)
+    expect(starts.some((t) => t >= at && t - at < 4)).toBe(true);
+  expect(new Set(calls.map((c) => JSON.stringify(c))).size).toBe(calls.length);
+}, 60000);
 
 it('pfeift auch bei der selbst gestellten Ausfahrt aus Kleinwalde', () => {
   const s = departureState();

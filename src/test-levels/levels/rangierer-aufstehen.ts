@@ -4,7 +4,7 @@ import type { TestLevel } from '../kit';
 import { personnelState } from '../kit-vehicles-b';
 
 export const level: TestLevel = {
-  id: 'e2e-rangierer-aufstehen',
+  id: 'rangierer-aufstehen',
   title: {
     name: 'Testebene',
     kind: 'Rangierer richtet sich nach dem Ankuppeln auf',

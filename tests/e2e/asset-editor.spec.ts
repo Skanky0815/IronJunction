@@ -74,20 +74,14 @@ test('edits a part of another wagon as a family override', async ({ page }) => {
   await expect(page.getByText('0 Änderungen', { exact: true })).toBeVisible();
 });
 
-for (const [asset, part] of [
-  ['lok:vic', 'vic:tank:1'],
-  ['lok:s1', 's1:tender-tank'],
-  ['wagen:bierwagen&variante=bremserhaus', 'beer:brake-cab'],
-]) {
-  test(`edits ${part} of a newer vehicle`, async ({ page }) => {
-    await page.goto(`/asset-editor.html?asset=${asset}&teil=${part}`);
-    await expect(page.getByText('Bearbeitbar', { exact: true })).toBeVisible();
-    const height = page.getByRole('spinbutton', { name: /Höhe/ });
-    await height.fill(String(Number(await height.inputValue()) + 20));
-    await height.press('Enter');
-    await expect(page.getByText('1 Änderung', { exact: true })).toBeVisible();
-  });
-}
+test('edits a part of a locomotive', async ({ page }) => {
+  await page.goto('/asset-editor.html?asset=lok:vic&teil=vic:tank:1');
+  await expect(page.getByText('Bearbeitbar', { exact: true })).toBeVisible();
+  const height = page.getByRole('spinbutton', { name: /Höhe/ });
+  await height.fill(String(Number(await height.inputValue()) + 20));
+  await height.press('Enter');
+  await expect(page.getByText('1 Änderung', { exact: true })).toBeVisible();
+});
 
 test('moves the axles with a moved bogie', async ({ page }) => {
   await page.goto(

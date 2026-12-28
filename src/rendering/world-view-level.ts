@@ -90,8 +90,8 @@ function levelZoom(
 
 function localLocoWidth(level: string) {
   if (level === 'e2e-bay-gt44') return 21;
-  if (level.startsWith('e2e-sax-itv')) return 14;
-  return level.startsWith('bay-') ? 12 : 10;
+  if (level.startsWith('sax-itv')) return 14;
+  return 10;
 }
 
 function focusPtl(
@@ -130,11 +130,13 @@ function focusLocalTrain(
 
 function localLocoLevel(level: string) {
   return (
-    level.startsWith('e2e-sax-itv') ||
+    level.startsWith('sax-itv') ||
     level.startsWith('e2e-ptl') ||
+    level === 'ptl-vorn' ||
+    level === 'ptl-hinten' ||
     level.startsWith('e2e-bay-gt44') ||
-    level === 'e2e-bay-dxi' ||
-    level === 'e2e-bay-r33'
+    level === 'bay-dxi' ||
+    level === 'bay-r33'
   );
 }
 

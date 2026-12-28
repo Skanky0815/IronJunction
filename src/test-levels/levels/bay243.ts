@@ -5,7 +5,6 @@ export function levels() {
       ? l
       : {
           ...l,
-          id: 'e2e-' + l.id,
           title: {
             ...l.title,
             kind: l.id.endsWith('tritt')

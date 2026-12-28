@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { coachState } from '../../src/test-levels/levels/e2e-rangierer-abteilwagen';
+import { coachState } from '../../src/test-levels/levels/rangierer-abteilwagen';
 import { DisplayPool } from '../../src/rendering/display-pool';
 import { gpuModelOf, gpuScope } from '../../src/rendering/gpu/gpu-routing';
 import type { Mesh } from '../../src/rendering/scene';

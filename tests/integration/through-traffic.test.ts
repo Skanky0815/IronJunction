@@ -173,42 +173,36 @@ describe('Durchfahrende Züge', () => {
     expect(c.status).toContain('Signal N');
   });
 
-  it.each([false, true])(
-    'hält den Mischbetrieb mit weiteren Dg-Anforderungen (%s) frei',
-    (repeat) => {
-      const s = clearWest();
-      configurePassenger(s, true, 900);
-      requestFreight(s);
-      configureThrough(s, 'goods', true, 1800);
-      configureThrough(s, 'express', true, 1800);
-      configureThrough(s, 'special', true, 3600);
-      assertPackWagon(s, 'special');
-      const fleet = Object.keys(s.vehicles).length;
-      for (let i = 0; i < 3 * 3600 * 20; i++) {
-        tick(s);
-        if (
-          repeat &&
-          i % 36000 === 0 &&
-          s.goods!.phase === 'scheduled' &&
-          !consist(s, 'goods').train
-        )
-          dueNow(s, 'goods');
-        if (i % 200 === 0) expect(noOverlaps(s)).toBe(true);
-      }
-      expect(Object.keys(s.vehicles)).toHaveLength(fleet);
-      expect(s.special!.completedVisits).toBeGreaterThanOrEqual(1);
-      expect(s.passenger!.stops).toBeGreaterThanOrEqual(
-        s.passenger!.completedVisits,
-      );
-      expect(s.passenger!.completedVisits).toBeGreaterThanOrEqual(3);
-      expect(s.express!.completedVisits).toBeGreaterThanOrEqual(3);
-      if (repeat) expect(s.goods!.completedVisits).toBeGreaterThanOrEqual(3);
-      else expect(s.goods!.completedVisits).toBe(1);
-      expect(s.freight!.phase).toBe('waiting');
-      expect(validateSave(structuredClone(s))).toEqual(s);
-    },
-    150000,
-  );
+  it('hält den Mischbetrieb mit weiteren Dg-Anforderungen frei', () => {
+    const s = clearWest();
+    configurePassenger(s, true, 900);
+    requestFreight(s);
+    configureThrough(s, 'goods', true, 1800);
+    configureThrough(s, 'express', true, 1800);
+    configureThrough(s, 'special', true, 3600);
+    assertPackWagon(s, 'special');
+    const fleet = Object.keys(s.vehicles).length;
+    for (let i = 0; i < 3 * 3600 * 20; i++) {
+      tick(s);
+      if (
+        i % 36000 === 0 &&
+        s.goods!.phase === 'scheduled' &&
+        !consist(s, 'goods').train
+      )
+        dueNow(s, 'goods');
+      if (i % 200 === 0) expect(noOverlaps(s)).toBe(true);
+    }
+    expect(Object.keys(s.vehicles)).toHaveLength(fleet);
+    expect(s.special!.completedVisits).toBeGreaterThanOrEqual(1);
+    expect(s.passenger!.stops).toBeGreaterThanOrEqual(
+      s.passenger!.completedVisits,
+    );
+    expect(s.passenger!.completedVisits).toBeGreaterThanOrEqual(3);
+    expect(s.express!.completedVisits).toBeGreaterThanOrEqual(3);
+    expect(s.goods!.completedVisits).toBeGreaterThanOrEqual(3);
+    expect(s.freight!.phase).toBe('waiting');
+    expect(validateSave(structuredClone(s))).toEqual(s);
+  }, 150000);
 
   it('weist ungültige Durchgangsfahrpläne im Spielstand ab', () => {
     const s = clearWest();

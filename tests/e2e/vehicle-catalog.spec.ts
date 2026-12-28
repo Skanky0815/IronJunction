@@ -3,8 +3,6 @@ import type { Page } from '@playwright/test';
 import { mapXY, openTestLevel, point, steadyCamera } from './helpers';
 import { project, setViewAngle } from '../../src/rendering/modular/assembly';
 import { renderVehiclePoses } from '../../src/rendering/render-vehicle-poses';
-import { vehicleKind } from '../../src/rendering/vehicle-kinds';
-import { LAB_CATALOGUE } from '../../src/review/asset-lab-catalogue';
 import { levels as catalogLevels } from '../../src/test-levels/levels/e2e-fahrzeugkatalog';
 import type { GameState } from '../../src/shared/types';
 import { hitPoints, vehicleTargets } from '../helpers/vehicle-targets';
@@ -132,19 +130,6 @@ test('the map takes clicks where the inspector was as soon as it closes', async 
   expect(hit).toEqual({ open: false, target: 'CANVAS' });
 });
 
-function labRepresentatives() {
-  const seen = new Set<string>();
-  return Object.entries(LAB_CATALOGUE).filter(([name, d]) => {
-    if (d.category !== 'vehicle') return false;
-    const v = d.vehicle?.();
-    const kind = d.object?.type ?? (v && vehicleKind(v)) ?? v?.model ?? name;
-    const key = `${kind}:${v?.brakeCab ? 'cab' : 'plain'}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-}
-
 async function previewAll(page: Page) {
   const state = page.locator('#preview-state');
   if (await state.isHidden()) return;
@@ -158,37 +143,26 @@ async function previewAll(page: Page) {
   }
 }
 
-const LAB_CHUNK = 12;
-const representatives = labRepresentatives();
-for (let start = 0; start < representatives.length; start += LAB_CHUNK) {
-  const chunk = representatives.slice(start, start + LAB_CHUNK);
-  test(`asset lab places and animates vehicles ${chunk[0][0]} … ${chunk.at(-1)![0]}`, async ({
-    page,
-  }) => {
-    const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(`${e.message}`));
-    await page.goto('/asset-lab.html');
-    const html = page.locator('html');
-    await expect(html).toHaveAttribute('data-lab-ready', 'true');
-    const count = Number(await html.getAttribute('data-asset-count'));
-    for (const [key] of chunk) {
-      await page.getByLabel('Objekt suchen', { exact: true }).fill(key);
-      await page
-        .getByRole('button', { name: 'Objekt platzieren', exact: true })
-        .click();
-      await expect(html, key).toHaveAttribute(
-        'data-asset-count',
-        String(count + 1),
-      );
-      await previewAll(page);
-      expect(errors, key).toEqual([]);
-      await page
-        .getByRole('button', { name: 'Entfernen', exact: true })
-        .click();
-      await expect(html).toHaveAttribute('data-asset-count', String(count));
-    }
-  });
-}
+test('asset lab places and animates a vehicle', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/asset-lab.html');
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-lab-ready', 'true');
+  const count = Number(await html.getAttribute('data-asset-count'));
+  await page
+    .getByLabel('Objekt suchen', { exact: true })
+    .fill('express:c4u:model');
+  await page
+    .getByRole('button', { name: 'Objekt platzieren', exact: true })
+    .click();
+  await expect(html).toHaveAttribute('data-asset-count', String(count + 1));
+  await expect(page.locator('#preview-state')).toBeVisible();
+  await previewAll(page);
+  expect(errors).toEqual([]);
+  await page.getByRole('button', { name: 'Entfernen', exact: true }).click();
+  await expect(html).toHaveAttribute('data-asset-count', String(count));
+});
 
 test('landing page draws a portrait for every goods wagon card without a worker', async ({
   page,

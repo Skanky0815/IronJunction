@@ -118,7 +118,7 @@ export const levels = (): TestLevel[] => [
 
 function stairLevel(key: string, make: () => Vehicle): TestLevel {
   return {
-    id: 'e2e-' + key + '-rangierer',
+    id: key + '-rangierer',
     title: { name: 'Rangierer', kind: key + ' · Bremserhaustreppe' },
     build: () => {
       const loco = falkenriedFleet()['lok-01'],

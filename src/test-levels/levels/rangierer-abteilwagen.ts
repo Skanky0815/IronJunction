@@ -4,7 +4,7 @@ import { wagonClasses } from '../../simulation/wagon-classes';
 import { wagonVehicle } from '../../simulation/wagon-vehicles';
 
 export const level: TestLevel = {
-  id: 'e2e-rangierer-abteilwagen',
+  id: 'rangierer-abteilwagen',
   title: { name: 'Testebene', kind: 'Fritz auf der Bremserhaustreppe des CC' },
   build: () => coachState('cc'),
 };

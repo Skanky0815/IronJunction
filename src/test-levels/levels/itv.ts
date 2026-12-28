@@ -43,7 +43,7 @@ function build(facing: 1 | -1) {
 }
 const trains = (): TestLevel[] =>
   ([1, -1] as const).map((facing) => ({
-    id: facing === 1 ? 'e2e-sax-itv' : 'e2e-sax-itv-rueckwaerts',
+    id: facing === 1 ? 'sax-itv' : 'sax-itv-rueckwaerts',
     title: {
       name: 'Testebene',
       kind: identification(facing) + ' mit C3',
@@ -53,7 +53,7 @@ const trains = (): TestLevel[] =>
 
 function solo(side: 1 | -1): TestLevel {
   return {
-    id: side === 1 ? 'e2e-sax-itv-rangierer' : 'e2e-sax-itv-rangierer-hinten',
+    id: side === 1 ? 'sax-itv-rangierer' : 'sax-itv-rangierer-hinten',
     title: { name: 'Testebene', kind: 'I TV · Rangierer' },
     build: () => {
       const loco = engine(1);

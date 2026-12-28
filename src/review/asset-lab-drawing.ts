@@ -263,7 +263,7 @@ function markLength(g: Graphics, length: number, angle: number) {
     g.circle(x, y, 0.1).stroke({ color: 0xa36f38, width: 0.03 });
   }
 }
-function drawAsset(view: LabView, a: LabAsset, state: LabState) {
+export function drawLabAsset(view: LabView, a: LabAsset, state: LabState) {
   if (drawSpecialAsset(view, a, state)) return;
   if (!isRailVehicle(a.kind)) return drawScenery(view, a, state);
   const v = overheadVehicle(assetVehicle(a.kind), a, state);
@@ -329,7 +329,7 @@ export function drawLab(view: LabView, state: LabState) {
   const track = new Graphics({ label: 'lab-base-track' });
   view.below.addChild(track);
   drawLabBed(view.bed, state.grid, track);
-  state.assets.forEach((a) => drawAsset(view, a, state));
+  state.assets.forEach((a) => drawLabAsset(view, a, state));
   state.assets.forEach((a) => addMarker(view, a, state));
   if (bannerSetup()) drawBannerTitle(view.marks);
   publishDrawn(view);

@@ -89,7 +89,7 @@ function localTrain(loco = glaskasten()) {
   return state;
 }
 const r33Level: TestLevel = {
-  id: 'e2e-bay-r33',
+  id: 'bay-r33',
   title: { name: 'Testebene', kind: 'R 3/3 · Rangierverband' },
   build: () => {
     const spec = locomotiveClass('Bayerische R 3/3')!;
@@ -97,7 +97,7 @@ const r33Level: TestLevel = {
   },
 };
 const dxiLevel: TestLevel = {
-  id: 'e2e-bay-dxi',
+  id: 'bay-dxi',
   title: { name: 'Testebene', kind: 'D XI · Lokalbahnzug' },
   build: () => {
     const spec = locomotiveClass('Bayerische D XI')!;
@@ -115,12 +115,12 @@ const localLevel: TestLevel = {
 export function levels(): TestLevel[] {
   return [
     {
-      id: 'e2e-ptl-vorn',
+      id: 'ptl-vorn',
       title: { name: 'Testebene', kind: 'PtL 2/2 · Rangierer vorn' },
       build: () => solo(1),
     },
     {
-      id: 'e2e-ptl-hinten',
+      id: 'ptl-hinten',
       title: { name: 'Testebene', kind: 'PtL 2/2 · Rangierer hinten' },
       build: () => solo(-1),
     },

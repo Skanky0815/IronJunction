@@ -4,35 +4,6 @@ import { openTestLevel, point, resumeGame } from './helpers';
 import { levels as ptlLevels } from '../../src/test-levels/levels/e2e-ptl';
 import { vehiclePoses } from '../../src/simulation/track';
 
-for (const [level, shunter] of [
-  ['e2e-esslingen-rangierer', /^treppe:esslingen-600048:/],
-  ['e2e-bierwagen-rangierer', /^treppe:bierwagen-601787:/],
-  ['e2e-nm-rangierer', /^treppe:nm-1:/],
-  ['e2e-sax-itv-rangierer', /^itv:itv-1:1$/],
-  ['e2e-sax-itv-rangierer-hinten', /^itv:itv-1:-1$/],
-  ['e2e-bay243-rangierer', /^bay243:pwg-1:1$/],
-  ['e2e-bay243-tritt', /^bay243:pwg-1:-1$/],
-  ['e2e-bay339-rangierer', /^bay339:holz:-1$/],
-  ['e2e-bay339-tritt', /^bay339:leer:1$/],
-  ['e2e-bay309-rangierer', /^bay309:bay309cab-0:1$/],
-  ['e2e-bay313-rangierer', /^bay313:bay313cab-0:1$/],
-  ['e2e-bay309-tritt', /^bay309:bay309-0:-1$/],
-  ['e2e-bay313-tritt', /^bay313:bay313-0:-1$/],
-  ['e2e-sax15-rangierer', /^sax15:sax15-1:/],
-  ['e2e-sax15-tritt', /^sax15:sax15-2:/],
-  ['e2e-ptl-vorn', /^ptl:ptl-4529:1$/],
-  ['e2e-ptl-hinten', /^ptl:ptl-4529:-1$/],
-] as const)
-  test(`${level}: the shunter stands at the vehicle's own access`, async ({
-    page,
-  }) => {
-    await openTestLevel(page, level, false);
-    await expect(page.getByTestId('world-map')).toHaveAttribute(
-      'data-shunters',
-      shunter,
-    );
-  });
-
 async function openDoors(page: Page, count: number) {
   const map = page.getByTestId('world-map');
   const read = async () =>

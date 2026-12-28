@@ -36,7 +36,7 @@ import { postLevel } from './post';
 import { parkedItv } from './itv';
 import { level as vic } from './vic';
 import { level as ptl } from './e2e-ptl';
-import { level as ccShunter } from './e2e-rangierer-abteilwagen';
+import { level as ccShunter } from './rangierer-abteilwagen';
 import { level as tenderShunter } from './e2e-rangierer-schlepptender';
 import { level as couplings } from './e2e-kupplungen';
 import type { TestLevel } from '../kit';
