@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { ready } from './helpers';
 
 const panel = (page: Page) =>
   page.getByRole('complementary', { name: 'Gemeinsame Partie' });
@@ -30,6 +31,7 @@ test('zwei Browser teilen Partie, Uhr und Pause und finden nach dem Neuladen zur
   await west.goto('about:blank');
   await expect(panel(east)).toContainText('nicht verbunden');
   await west.goBack();
+  await ready(west);
   await expect(panel(west)).toContainText('Verbunden mit Falkenried');
   expect(new URL(west.url()).searchParams.get('station')).toBe('westhafen');
   await Promise.all(contexts.map((c) => c.close()));
