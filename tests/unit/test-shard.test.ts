@@ -7,7 +7,7 @@ import {
 } from '../../scripts/test-shard.mjs';
 
 const suites = [
-  ['e2e', 6],
+  ['e2e', 8],
   ['logic', 4],
 ] as const;
 
@@ -38,7 +38,7 @@ describe('test shards', () => {
   });
 
   it('rejects unknown jobs', () => {
-    expect(() => shardFiles('e2e', 7, 6)).toThrow();
+    expect(() => shardFiles('e2e', 9, 8)).toThrow();
     expect(() => shardFiles('logic', 0, 4)).toThrow();
   });
 });

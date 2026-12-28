@@ -81,14 +81,14 @@ jobs:
           pnpm test --project logic $files
 
   e2e:
-    name: e2e (${{ matrix.shard }}/6)
+    name: e2e (${{ matrix.shard }}/8)
     needs: changes
     if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
       options: --user 1001
@@ -109,7 +109,7 @@ jobs:
           fi
       - name: Run browser tests
         run: |
-          files="$(node scripts/test-shard.mjs e2e ${{ matrix.shard }}/6)"
+          files="$(node scripts/test-shard.mjs e2e ${{ matrix.shard }}/8)"
           pnpm test:e2e $files
       - name: Upload browser failure diagnostics
         if: failure()
