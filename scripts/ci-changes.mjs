@@ -5,6 +5,7 @@ const appPatterns = [
   /^src\//,
   /^tests\/e2e\//,
   /^tests\/helpers\//,
+  /^tests\/durations\.json$/,
   /^[^/]+\.html$/,
   /^package\.json$/,
   /^pnpm-lock\.yaml$/,
@@ -13,7 +14,7 @@ const appPatterns = [
   /^playwright\.config\.ts$/,
   /^tsconfig\.json$/,
   /^\.github\/workflows\//,
-  /^scripts\/ci-changes\.mjs$/,
+  /^scripts\/(ci-changes|test-shard)\.mjs$/,
 ];
 
 function changedFiles(base) {

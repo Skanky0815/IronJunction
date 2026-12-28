@@ -61,12 +61,12 @@ jobs:
       - run: pnpm test --project ui
 
   test-logic:
-    name: vitest logic (${{ matrix.shard }}/2)
+    name: vitest logic (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -75,17 +75,20 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test --project logic --shard=${{ matrix.shard }}/2
+      - name: Run logic tests
+        run: |
+          files="$(node scripts/test-shard.mjs logic ${{ matrix.shard }}/4)"
+          pnpm test --project logic $files
 
   e2e:
-    name: e2e (${{ matrix.shard }}/4)
+    name: e2e (${{ matrix.shard }}/6)
     needs: changes
     if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
       options: --user 1001
@@ -104,7 +107,10 @@ jobs:
             echo "Playwright $installed installed, image provides $PLAYWRIGHT_VERSION. Update the image tag and PLAYWRIGHT_VERSION in pages.yml." >&2
             exit 1
           fi
-      - run: pnpm test:e2e --shard=${{ matrix.shard }}/4
+      - name: Run browser tests
+        run: |
+          files="$(node scripts/test-shard.mjs e2e ${{ matrix.shard }}/6)"
+          pnpm test:e2e $files
       - name: Upload browser failure diagnostics
         if: failure()
         uses: actions/upload-artifact@v7
