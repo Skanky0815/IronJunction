@@ -64,7 +64,37 @@ Ein Zug mit 20 Wagen zu 15 t braucht 300 t Ladung. Zwei heutige Werte passen noc
 
 ### Tagesmengen der Rohstofferzeuger
 
-Offen. Zu klären ist, wie viele Tonnen je Betriebstag eine Zeche und die übrigen Rohstoffbetriebe erzeugen und wie viele Ganzzüge daraus entstehen. Die Werte werden mit dem Wirtschaftsplaner ([#411](https://github.com/Skanky0815/IronJunction/issues/411)) ermittelt und hier ergänzt.
+Diese Werte sind Planungswerte aus dem Wirtschaftsplaner ([#411](https://github.com/Skanky0815/IronJunction/issues/411)), im Spiel gelten sie noch nicht. Jahresmengen sind auf 300 Arbeitstage umgerechnet, Rüben auf rund 85 Kampagnentage. Die Wagen sind mit 15 t gerechnet, bei Rundholz mit 12 t.
+
+| Erzeuger                      | Planung (t/Tag) | Wagen | Vergleich um 1920 (t/Tag)          |
+| ----------------------------- | --------------- | ----- | ---------------------------------- |
+| Kohlezeche                    | 300             | 20    | kleine Zeche etwa 170              |
+| Großzeche                     | 1.200           | 80    | große Ruhrzechen 865 bis 1.600     |
+| Erzgrube                      | 90              | 6     | etwa 85                            |
+| Steinbruch, Schotter          | 150             | 10    | etwa 340, schwach belegt           |
+| Steinbruch, Kalkstein         | 60              | 4     | geschätzt                          |
+| Forst, Rundholz               | 72              | 6     | etwa 70                            |
+| Saline, Salz                  | 24              | 2     | etwa 25 bis 30                     |
+| Fischanlandung                | 45              | 3     | etwa 160 im größten Hafen          |
+| Rübenanbau, nur Kampagne      | 120             | 8     | eine Zuckerfabrik braucht etwa 290 |
+| Ackerbau, Getreide/Kartoffeln | je 24           | je 2  | nur Hektarerträge bekannt          |
+| Tongrube                      | 45              | 3     | geschätzt                          |
+| Viehhaltung, Vieh/Rohmilch    | 15 / 12         | je 1  | geschätzt                          |
+
+Eine Kohlezeche füllt damit einen Ganzzug mit 20 Wagen am Tag, eine Großzeche vier. Die übrigen Rohstoffbetriebe liefern Wagengruppen, die erst ein Verteiler zu Ganzzügen sammelt.
+
+Quellen:
+
+- **Kohle:** Ruhrzechen [1908/09](https://digi.bib.uni-mannheim.de/fileadmin/gb/1700721860/pdf/1700721860_0018.pdf) und [1909/10](https://digi.bib.uni-mannheim.de/fileadmin/gb/1700721860/pdf/1700721860_0050.pdf), klein: [Zeche Klosterbusch](https://de.wikipedia.org/wiki/Zeche_Klosterbusch) 1920
+- **Eisenerz:** [Reichsdurchschnitt 1925](https://digi.bib.uni-mannheim.de/fileadmin/statjahrb/514401303_1927/pdf/514401303_0149.pdf)
+- **Salz:** [Durchschnitt je Saline 1913 und 1924](https://digi.bib.uni-mannheim.de/fileadmin/statjahrb/514401303_1927/pdf/514401303_0151.pdf)
+- **Rüben:** [Zuckerfabriken 1920/21](https://digi.bib.uni-mannheim.de/fileadmin/statjahrb/514401303_1924/pdf/514401303_0135.pdf)
+- **Rundholz:** [Waldbahn Pfalzdorf 1922](https://www.kuladig.de/Objektansicht/O-CW-20120420-0001), mit angenommenen 0,8 t je Festmeter
+- **Fisch:** [Geestemünde 1913](<https://de.wikipedia.org/wiki/Fischereihafen_(Bremerhaven)>), Auktionsumsatz
+- **Getreide und Kartoffeln:** [Erträge 1920](https://digi.bib.uni-mannheim.de/fileadmin/statjahrb/514401303_1921/pdf/514401303_0104.pdf)
+- **Schotter:** [zwei Werke 1933](https://digi.bib.uni-mannheim.de/~jkamlah/Handbuch_dt_AG_old/Auflage_25-45/1006345701_193300383/pdf/1006345701_0855.pdf), nur aus einem Suchtreffer bekannt und nicht geprüft
+
+Bei Fisch, Schotter, Getreide und Kartoffeln ist die Menge frei auf eine spielbare Größe gesetzt.
 
 ## Vorschläge, noch nicht entschieden
 
