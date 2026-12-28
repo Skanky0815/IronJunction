@@ -4,6 +4,7 @@ dist-e2e
 playwright-report
 test-results
 pnpm-lock.yaml
+server
 
 src/persistence/fixtures/*.json
 

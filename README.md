@@ -45,6 +45,17 @@ Der Server verbindet zwei Browser zu einer Partie auf zwei benachbarten Stations
 | `LINKED_KEEP_DAYS`   | Tage, nach denen unbenutzte Partien gelöscht werden, sonst 30   |
 | `PORT`               | Port, wenn `LINKED_PORT` fehlt; viele Anbieter geben ihn so vor |
 
+### Server in Laravel
+
+Unter `server/` liegt dieselbe Streckenstelle als Laravel-Anwendung. Sie spricht dasselbe Protokoll, hört auf derselben Adresse und versteht dieselben Variablen, legt Partien aber in einer Datenbank ab (`DB_CONNECTION`, `DB_DATABASE`, sonst SQLite in `server/database/`). Partien aus `.linked-matches/` übernimmt sie nicht. Nötig sind PHP 8.4 und Composer. Es läuft immer nur einer der beiden Server.
+
+```bash
+composer --working-dir=server setup
+pnpm server:laravel
+```
+
+`match:serve` ist ein dauerhaft laufender Prozess. Im Betrieb braucht er eine Prozessüberwachung, die ihn nach einem Abbruch neu startet, und wie der Node-Server einen vorgeschalteten Webserver mit TLS. `composer --working-dir=server test` führt die Tests aus.
+
 ## Kartendarstellung und Testgleis
 
 Karte und Testgleis verwenden jeweils einen Three.js-Renderer mit WebGL 2. Gelände, Fahrzeuge und Gebäude teilen sich den Tiefenpuffer. Canvas 2D liefert Texturen für flache Zeichnungen und Texte. Im Testgleis lassen sich die Modelle der Karte aus verschiedenen Blickwinkeln und in unterschiedlichen Animationszuständen prüfen.

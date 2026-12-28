@@ -36,6 +36,7 @@ export default ts.config(
       'dist',
       'dist-e2e',
       'dist-server',
+      'server',
       'node_modules',
       'playwright-report',
       'test-results',

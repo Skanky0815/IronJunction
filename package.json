@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "server": "node scripts/linked-server.mjs",
+    "server:laravel": "php server/artisan match:serve",
     "build:server": "node scripts/build-linked-server.mjs",
     "build": "tsc -b && vite build",
     "typecheck": "tsc --noEmit",

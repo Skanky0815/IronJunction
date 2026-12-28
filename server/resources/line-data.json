@@ -1,0 +1,26 @@
+{
+  "fixedStep": 0.05,
+  "maxSpeed": 27.77777777777778,
+  "pairs": [
+    [
+      "falkenried",
+      "westhafen"
+    ],
+    [
+      "falkenried",
+      "lindenau"
+    ],
+    [
+      "kleinwalde",
+      "lindenau"
+    ],
+    [
+      "westhafen",
+      "rosenburg"
+    ],
+    [
+      "lindenau",
+      "rosenburg"
+    ]
+  ]
+}

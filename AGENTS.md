@@ -99,4 +99,4 @@ Jedes neue Fahrzeug ist ab dem ersten Commit im Asset-Editor bearbeitbar. Schrit
 
 - Reversible Detailentscheidungen selbst treffen.
 - Kein vollständiger Gleiseditor in diesem Vertical Slice.
-- Einziger Server ist die Streckenstelle für gemeinsame Partien (`scripts/linked-server.mjs`, #14). Keine Konten, kein Chat, kein Matchmaking. Das Einzelspiel läuft ohne Server und bleibt davon unberührt.
+- Einziger Server ist die Streckenstelle für gemeinsame Partien (`scripts/linked-server.mjs`, als Nachfolger in Laravel unter `server/`, #14). Keine Konten, kein Chat, kein Matchmaking. Das Einzelspiel läuft ohne Server und bleibt davon unberührt.

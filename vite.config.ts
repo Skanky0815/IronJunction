@@ -30,6 +30,9 @@ export default defineConfig(({ command }) => ({
     'import.meta.env.VITE_ASSET_REVIEW': JSON.stringify(e2e),
     __TEST_LEVELS__: JSON.stringify(command === 'serve' || e2e),
   },
+  server: {
+    watch: { ignored: ['**/server/{vendor,storage,database}/**'] },
+  },
   build: {
     outDir: e2e ? 'dist-e2e' : 'dist',
     rollupOptions: {
