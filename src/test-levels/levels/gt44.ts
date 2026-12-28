@@ -9,7 +9,7 @@ export function gt44Vehicle() {
   return locomotiveVehicle(engine, 'gt44-5751', engine.number);
 }
 export const gt44Level: TestLevel = {
-  id: 'e2e-bay-gt44',
+  id: 'bay-gt44',
   title: { name: 'Testebene', kind: 'Gt 2×4/4 · 5751' },
   build: () => {
     const loco = gt44Vehicle();
@@ -26,7 +26,7 @@ export const gt44Level: TestLevel = {
 
 export function gt44DriveLevel(facing: 1 | -1): TestLevel {
   return {
-    id: 'e2e-bay-gt44-fahrt' + (facing < 0 ? '-rueckwaerts' : ''),
+    id: 'bay-gt44-fahrt' + (facing < 0 ? '-rueckwaerts' : ''),
     title: { name: 'Testebene', kind: 'Gt 2×4/4 · Probefahrt' },
     build: () => {
       const loco = gt44Vehicle();

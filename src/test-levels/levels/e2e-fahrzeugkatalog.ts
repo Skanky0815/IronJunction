@@ -16,6 +16,7 @@ import { level as t131 } from './t131p';
 import { combinedLevel, type LevelSection } from '../kit-combine';
 import { buildWagonLevel, CURVE_CONSIST } from '../kit-wagon-layout';
 import { WAGON_TYPES } from '../kit-wagon-types';
+import { gt44Level } from './gt44';
 import { a8Level } from './v';
 import { workLevel } from './arbeitswagen';
 import { otLevel } from './ot';
@@ -100,6 +101,7 @@ const tankLocos = (): LevelSection[] => [
   { key: 't161', build: t161.build },
   { key: 't18', build: t18.build },
   { key: 'vic', build: vic.build },
+  { key: 'gt44', build: gt44Level.build },
 ];
 
 const expressLocos = (): LevelSection[] => [
