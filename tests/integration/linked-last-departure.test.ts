@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { levelData } from '../../src/levels/catalog';
 import { selectPair } from '../../src/levels/network/linked-pair';
-import { linkedSession } from '../../src/linked/session';
+import { linkedSession } from '../helpers/linked-session';
 import { stationOf } from '../helpers/linked';
 import { variableDispatch } from '../../src/simulation/special-trains';
 import { DAY } from '../../src/simulation/service-day';

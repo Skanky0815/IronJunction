@@ -53,7 +53,7 @@ Diese Datei enthält nur Arbeitsregeln, die für jede Änderung gelten. Sie wird
 - Oberflächen (Panels, Dialoge, Inspektor, Stellwerksleiste, Handbuch, Editor) mit Vitest und React Testing Library in `tests/ui` prüfen. `tests/ui/harness.tsx` rendert Kopfzeile, Inspektor und Dialoge ohne Karte und wendet Commands synchron mit der echten Simulation an; Zustände aus `tests/helpers/scenarios.ts`, Zeit über `run`.
 - Playwright (`tests/e2e`) nur für das, was einen echten Browser braucht: Karte und Kamera, Klicks in die Karte, Layout und Größen, Grafik im Asset-Lab, Speichern im Browser und ein Smoke-Test. Keine Panel-Logik im Browser testen, keine Bildschirmfotos ohne Prüfung, keine langen Fahrten abwarten: Ausgangszustände als kleine Testebene (`src/test-levels`, `openTestLevel`) herstellen; echtes Speichern und Laden bleibt ein eigener Integrationsfall. Browsertests öffnen das Spiel mit `?kulisse=aus`; nur Tests, die Kulisse prüfen, laden die volle Szene. Schatten sind in Browsertests ausgeschaltet (`ironjunction.shadows` in `playwright.config.ts`); nur Tests, die Schatten oder die Three.js-Kopplung prüfen, schalten sie mit `?schatten=an` ein. Reine Kulisse ohne Betriebs- oder Bedienfunktion (Wald, Vegetation, künftig Ortsbebauung, Straßen- und Gartendekor) hängt immer an `sceneryEnabled()`; Gebäude und Anlagen mit Spielfunktion (Stellwerke, Bahnhof, Bw, Betriebe) bleiben sichtbar.
 - Automatisierte Tests erst nach ausdrücklicher Abnahme des aktuellen Stands durch den Nutzer und vor dem Pushen ausführen, außer der Nutzer fordert einen Testlauf ausdrücklich an. Zwischenstände lokal im Browser zur Sichtprüfung bereitstellen; nicht bei jeder Anpassung Tests starten.
-- Nach Abnahme und vor dem Pushen: `pnpm format`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:e2e`. Betroffene Dokumentation und Handbuchabschnitte aktuell halten.
+- Nach Abnahme und vor dem Pushen: `pnpm format`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:e2e`, bei Änderungen am Mehrspieler auch `composer --working-dir=server test`. Betroffene Dokumentation und Handbuchabschnitte aktuell halten.
 
 ## Wagentiefe
 
@@ -99,4 +99,4 @@ Jedes neue Fahrzeug ist ab dem ersten Commit im Asset-Editor bearbeitbar. Schrit
 
 - Reversible Detailentscheidungen selbst treffen.
 - Kein vollständiger Gleiseditor in diesem Vertical Slice.
-- Einziger Server ist die Streckenstelle für gemeinsame Partien (`scripts/linked-server.mjs`, als Nachfolger in Laravel unter `server/`, #14). Keine Konten, kein Chat, kein Matchmaking. Das Einzelspiel läuft ohne Server und bleibt davon unberührt.
+- Einziger Server ist die Streckenstelle für gemeinsame Partien (Laravel unter `server/`, #14). Keine Konten, kein Chat, kein Matchmaking. Das Einzelspiel läuft ohne Server und bleibt davon unberührt.

@@ -3,8 +3,10 @@ import { LinkedGame } from '../../src/workers/linked-game';
 import { linkedSocket } from '../../src/workers/linked-socket';
 import { loadLinked, saveLinked } from '../../src/persistence/linked-store';
 import { startLinkedStation } from '../../src/linked/start';
-import { createMatch, clockFor } from '../../src/linked/match';
-import { LINKED_PROTOCOL } from '../../src/shared/linked-protocol';
+import {
+  LINKED_PROTOCOL,
+  type LinkedClock,
+} from '../../src/shared/linked-protocol';
 import { SAVE_VERSION } from '../../src/shared/save-version';
 
 vi.mock('../../src/workers/linked-socket', () => ({ linkedSocket: vi.fn() }));
@@ -25,6 +27,17 @@ const welcome = {
   transfers: [],
 } as const;
 
+const clock: LinkedClock = {
+  tick: 0,
+  running: false,
+  paused: false,
+  speed: 1,
+  partnerJoined: false,
+  partnerOnline: false,
+  own: { resume: false, speed: null },
+  partner: { resume: false, speed: null },
+};
+
 beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(saveLinked).mockResolvedValue('saved');
@@ -40,7 +53,6 @@ async function open() {
   );
   await game.open();
   const [, handlers] = vi.mocked(linkedSocket).mock.calls[0];
-  const clock = clockFor(createMatch(code, version), station, [station]);
   handlers.receive({ ...welcome, transfers: [] });
   handlers.receive({ type: 'clock', clock });
   return { game, socket, output, handlers };

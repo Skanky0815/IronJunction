@@ -1,13 +1,18 @@
-import type { LineRequest, LineTransfer } from '../shared/linked-types';
+import type { LineRequest, LineTransfer } from '../../src/shared/linked-types';
 import {
   handleRequest,
   lineOffice,
   transfersFor,
   type LineOffice,
 } from './line-office';
-import { advanceTo, exchange, type LinkedStation } from './station';
-import type { LinkedPair } from '../levels/network/linked-pair';
-import { startLinkedStations } from './start';
+import {
+  advanceTo,
+  commitment,
+  exchange,
+  type LinkedStation,
+} from '../../src/linked/station';
+import type { LinkedPair } from '../../src/levels/network/linked-pair';
+import { startLinkedStations } from '../../src/linked/start';
 
 export type Link = {
   requests(station: string, requests: LineRequest[]): LineRequest[];
@@ -46,17 +51,6 @@ export function restartStation(session: LinkedSession, id: string) {
   const restored = structuredClone(session.checkpoints[id]);
   session.stations = session.stations.map((s) => (s.id === id ? restored : s));
   return restored;
-}
-
-export function commitment(station: LinkedStation) {
-  return JSON.stringify([
-    (station.state.linked?.pending ?? []).map((p) => p.id),
-    station.state.linked?.receipts,
-    station.applied,
-    station.entering,
-    station.outgoing.map((o) => `${o.id}:${o.request.type}`),
-    station.answers,
-  ]);
 }
 
 function stepStation(session: LinkedSession, station: LinkedStation) {

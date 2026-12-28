@@ -4,12 +4,12 @@ import type {
   LineRequest,
   LineTransfer,
   TransferPhase,
-} from '../shared/linked-types';
-import { LINE_VMAX_KMH } from '../simulation/line-speed';
-import { KMH } from '../simulation/motion-constants';
-import { FIXED_DT } from '../simulation/engine';
-import { sameTrain } from './train-identity';
-import { homeOf } from './vehicle-ids';
+} from '../../src/shared/linked-types';
+import { LINE_VMAX_KMH } from '../../src/simulation/line-speed';
+import { KMH } from '../../src/simulation/motion-constants';
+import { FIXED_DT } from '../../src/simulation/engine';
+import { sameTrain } from '../../src/linked/train-identity';
+import { homeOf } from '../../src/linked/vehicle-ids';
 
 export type LineOffice = {
   tick: number;

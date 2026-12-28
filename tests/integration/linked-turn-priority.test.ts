@@ -7,7 +7,7 @@ import {
 } from '../../src/simulation/district-plan';
 import { easternTimetable } from '../../src/levels/network/timetable';
 import { expect, it } from 'vitest';
-import { linkedSession } from '../../src/linked/session';
+import { linkedSession } from '../helpers/linked-session';
 import { selectPair } from '../../src/levels/network/linked-pair';
 import { returningTrain } from '../../src/simulation/line-commitment';
 import { serviceEntry } from '../../src/simulation/service-portals';

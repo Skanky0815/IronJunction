@@ -9,13 +9,13 @@ import { LINKED_PROTOCOL } from '../shared/linked-protocol';
 import type { Passage, LineTransfer } from '../shared/linked-types';
 import { SAVE_VERSION } from '../shared/save-version';
 import type { Command, GameState } from '../shared/types';
-import { commitment } from '../linked/session';
 import { startLinkedStation } from '../linked/start';
 import {
   advanceTo,
   answerOffer,
   exchange,
   type LinkedStation,
+  commitment,
 } from '../linked/station';
 import { loadLinked, saveLinked } from '../persistence/linked-store';
 import { applyCommand } from '../simulation/engine';

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { linkedSession } from '../../src/linked/session';
+import { linkedSession } from '../helpers/linked-session';
 import { selectPair } from '../../src/levels/network/linked-pair';
 import { stationOf } from '../helpers/linked';
 import { announceTrain, LATE_THRESHOLD } from '../../src/simulation/timetable';

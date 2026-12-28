@@ -1,0 +1,133 @@
+[
+  {
+    "name": "nimmt jede Meldung genau einmal wirksam entgegen",
+    "steps": [
+      {"request":{"type":"offer","id":"a:1","station":"a","to":"b","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"seconds":1}},"reason":null},
+      {"request":{"type":"offer","id":"a:1","station":"a","to":"b","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"seconds":1}},"reason":null},
+      {"request":{"type":"accept","id":"a:1","station":"b"},"reason":null},
+      {"request":{"type":"accept","id":"a:1","station":"b"},"reason":null},
+      {"request":{"type":"depart","id":"a:1","station":"a","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"seconds":1}},"reason":null},
+      {"request":{"type":"depart","id":"a:1","station":"a","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"seconds":1}},"reason":null},
+      {"request":{"type":"accept","id":"a:1","station":"b"},"reason":null}
+    ],
+    "revision": 3,
+    "phases": {"a:1":"departed"},
+    "holders": {"a/lok":"line:a:1"}
+  },
+  {
+    "name": "gibt die eingleisige Strecke nur einem von zwei Gegenzügen",
+    "steps": [
+      {"request":{"type":"offer","id":"a:1","station":"a","to":"b","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"seconds":1}},"reason":null},
+      {"request":{"type":"offer","id":"b:1","station":"b","to":"a","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"b/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"seconds":1}},"reason":null},
+      {"request":{"type":"accept","id":"a:1","station":"b"},"reason":null},
+      {"request":{"type":"accept","id":"b:1","station":"a"},"reason":"Strecke belegt."}
+    ],
+    "revision": 3,
+    "phases": {"a:1":"accepted","b:1":"offered"},
+    "holders": {"a/lok":"a","b/lok":"b"}
+  },
+  {
+    "name": "weist fremde Fahrzeuge, falsche Bahnhöfe und zu frühe Einfahrt ab",
+    "steps": [
+      {"request":{"type":"offer","id":"a:1","station":"a","to":"b","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"b/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"seconds":1}},"reason":"b/lok gehört nicht zu a."},
+      {"request":{"type":"offer","id":"a:2","station":"a","to":"b","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"seconds":1}},"reason":null},
+      {"request":{"type":"accept","id":"a:2","station":"a"},"reason":"Falscher Bahnhof."},
+      {"request":{"type":"accept","id":"fremd","station":"b"},"reason":"Unbekannte Fahrt."},
+      {"request":{"type":"enter","id":"a:2","station":"b"},"reason":"Kein Zug auf der Strecke."},
+      {"request":{"type":"accept","id":"a:2","station":"b"},"reason":null},
+      {"request":{"type":"depart","id":"a:2","station":"a","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"seconds":1.02}},"reason":null},
+      {"request":{"type":"enter","id":"a:2","station":"b"},"tick":20,"reason":"Zug noch unterwegs."},
+      {"request":{"type":"enter","id":"a:2","station":"b"},"tick":21,"reason":null},
+      {"request":{"type":"offer","id":"a:3","station":"a","to":"b","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"seconds":1}},"reason":"a/lok gehört nicht zu a."},
+      {"request":{"type":"offer","id":"b:1","station":"b","to":"a","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"seconds":1}},"reason":null}
+    ],
+    "revision": 5,
+    "phases": {"a:2":"entered","b:1":"offered"},
+    "holders": {"b/lok":"b","a/lok":"b"}
+  },
+  {
+    "name": "bindet die Abfahrt an den angenommenen Zug und lässt Verbrauch zu",
+    "steps": [
+      {"request":{"type":"offer","id":"a:1","station":"a","to":"b","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0},{"id":"a/wagen","kind":"wagon","model":"m","number":"1","length":9.5,"capacity":20,"load":3,"cargo":"Seefisch"}],"cargo":[{"vehicleId":"a/wagen","commodity":"Seefisch","amount":3}],"seconds":1}},"reason":null},
+      {"request":{"type":"depart","id":"a:1","station":"a","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0},{"id":"a/wagen","kind":"wagon","model":"m","number":"1","length":9.5,"capacity":20,"load":3,"cargo":"Seefisch"}],"cargo":[{"vehicleId":"a/wagen","commodity":"Seefisch","amount":3}],"seconds":1}},"reason":"Fahrt nicht angenommen."},
+      {"request":{"type":"accept","id":"a:1","station":"b"},"reason":null},
+      {"request":{"type":"depart","id":"a:1","station":"a","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0},{"id":"a/wagen","kind":"wagon","model":"m","number":"1","length":9.5,"capacity":20,"load":3,"cargo":"Seefisch"}],"cargo":[{"vehicleId":"a/wagen","commodity":"Seefisch","amount":4}],"seconds":1}},"reason":"Der Zug stimmt nicht mit dem angenommenen Angebot überein."},
+      {"request":{"type":"depart","id":"a:1","station":"a","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"a/wagen","kind":"wagon","model":"m","number":"1","length":9.5,"capacity":20,"load":3,"cargo":"Seefisch"},{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[{"vehicleId":"a/wagen","commodity":"Seefisch","amount":3}],"seconds":1}},"reason":"Der Zug stimmt nicht mit dem angenommenen Angebot überein."},
+      {"request":{"type":"depart","id":"a:1","station":"a","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"a/ersatz","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0},{"id":"a/wagen","kind":"wagon","model":"m","number":"1","length":9.5,"capacity":20,"load":3,"cargo":"Seefisch"}],"cargo":[{"vehicleId":"a/wagen","commodity":"Seefisch","amount":3}],"seconds":1}},"reason":"Der Zug stimmt nicht mit dem angenommenen Angebot überein."},
+      {"request":{"type":"depart","id":"a:1","station":"a","train":{"train":{"number":2,"category":"Üb"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0},{"id":"a/wagen","kind":"wagon","model":"m","number":"1","length":9.5,"capacity":20,"load":3,"cargo":"Seefisch"}],"cargo":[{"vehicleId":"a/wagen","commodity":"Seefisch","amount":3}],"seconds":1}},"reason":"Der Zug stimmt nicht mit dem angenommenen Angebot überein."},
+      {"request":{"type":"depart","id":"a:1","station":"a","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0,"water":4},{"id":"a/wagen","kind":"wagon","model":"m","number":"1","length":9.5,"capacity":20,"load":3,"cargo":"Seefisch"}],"cargo":[{"vehicleId":"a/wagen","commodity":"Seefisch","amount":3}],"seconds":2}},"reason":null}
+    ],
+    "revision": 3,
+    "phases": {"a:1":"departed"},
+    "holders": {"a/lok":"line:a:1","a/wagen":"line:a:1","a/ersatz":"a"}
+  },
+  {
+    "name": "nimmt Angebote zurück, lehnt ab und kennt den Endstand",
+    "steps": [
+      {"request":{"type":"offer","id":"a:1","station":"a","to":"b","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"seconds":1}},"reason":null},
+      {"request":{"type":"refuse","id":"a:1","station":"b"},"reason":null},
+      {"request":{"type":"accept","id":"a:1","station":"b"},"reason":"Angebot nicht mehr offen."},
+      {"request":{"type":"withdraw","id":"a:1","station":"a"},"reason":"Fahrt nicht mehr rücknehmbar."},
+      {"request":{"type":"offer","id":"a:2","station":"a","to":"b","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"seconds":1}},"reason":null},
+      {"request":{"type":"accept","id":"a:2","station":"b"},"reason":null},
+      {"request":{"type":"refuse","id":"a:2","station":"b"},"reason":"Angebot nicht mehr offen."},
+      {"request":{"type":"withdraw","id":"a:2","station":"a"},"reason":null},
+      {"request":{"type":"withdraw","id":"a:2","station":"a"},"reason":null},
+      {"request":{"type":"depart","id":"a:2","station":"a","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"seconds":1}},"reason":"Fahrt nicht angenommen."}
+    ],
+    "revision": 5,
+    "phases": {"a:1":"refused","a:2":"withdrawn"},
+    "holders": {"a/lok":"a"}
+  },
+  {
+    "name": "prüft Fahrzeugliste, Fahrzeit und Ladung",
+    "steps": [
+      {"request":{"type":"offer","id":"a:1","station":"a","to":"b","train":{"train":{"number":1,"category":"Üb"},"vehicles":[],"cargo":[],"seconds":1}},"reason":"Ungültige Fahrzeugliste."},
+      {"request":{"type":"offer","id":"a:2","station":"a","to":"b","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0},{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"seconds":1}},"reason":"Ungültige Fahrzeugliste."},
+      {"request":{"type":"offer","id":"a:3","station":"a","to":"b","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"seconds":0}},"reason":"Ungültige Fahrzeit."},
+      {"request":{"type":"offer","id":"a:4","station":"a","to":"b","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[{"vehicleId":"a/wagen","commodity":"Seefisch","amount":3}],"seconds":1}},"reason":"Ladung ohne Wagen."},
+      {"request":{"type":"offer","id":"a:5","station":"a","to":"a","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"seconds":1}},"reason":"Unbekanntes Ziel."}
+    ],
+    "revision": 0,
+    "phases": {},
+    "holders": {"a/lok":"a"}
+  },
+  {
+    "name": "führt Fahrplanübergaben in derselben Reihenfolge wie Spielerfahrten",
+    "steps": [
+      {"request":{"type":"passage","id":"a:p1","station":"a","to":"b","train":{"number":7,"category":"P"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0},{"id":"a/wagen","kind":"wagon","model":"m","number":"1","length":9.5,"capacity":20,"load":3,"cargo":"Seefisch"}],"cargo":[{"vehicleId":"a/wagen","commodity":"Seefisch","amount":3}],"brakes":["a/wagen"],"at":100,"speed":12.5},"reason":null},
+      {"request":{"type":"passage","id":"a:p1","station":"a","to":"b","train":{"number":7,"category":"P"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0},{"id":"a/wagen","kind":"wagon","model":"m","number":"1","length":9.5,"capacity":20,"load":3,"cargo":"Seefisch"}],"cargo":[{"vehicleId":"a/wagen","commodity":"Seefisch","amount":3}],"brakes":["a/wagen"],"at":101,"speed":12.5},"reason":null},
+      {"request":{"type":"passage","id":"a:p1","station":"a","to":"b","train":{"number":7,"category":"P"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0},{"id":"a/wagen","kind":"wagon","model":"m","number":"1","length":9.5,"capacity":20,"load":3,"cargo":"Seefisch"}],"cargo":[{"vehicleId":"a/wagen","commodity":"Seefisch","amount":3}],"brakes":[],"at":100,"speed":3},"reason":"Abweichende Zugmeldung."},
+      {"request":{"type":"offer","id":"a:1","station":"a","to":"b","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"seconds":1}},"reason":"a/lok gehört nicht zu a."},
+      {"request":{"type":"offer","id":"b:1","station":"b","to":"a","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"seconds":1}},"reason":null},
+      {"request":{"type":"accept","id":"b:1","station":"a"},"reason":null},
+      {"request":{"type":"depart","id":"b:1","station":"b","train":{"train":{"number":1,"category":"Üb"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"seconds":1}},"reason":null},
+      {"request":{"type":"enter","id":"b:1","station":"a"},"tick":500,"reason":null},
+      {"request":{"type":"passage","id":"a:p2","station":"a","to":"b","train":{"number":7,"category":"P"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"brakes":[],"at":100},"reason":null}
+    ],
+    "revision": 6,
+    "phases": {"b:1":"entered"},
+    "holders": {"a/lok":"b","a/wagen":"b"}
+  },
+  {
+    "name": "weist fehlerhafte Fahrplanübergaben ab",
+    "steps": [
+      {"request":{"type":"passage","id":"b:p","station":"a","to":"b","train":{"number":7,"category":"P"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"brakes":[],"at":100},"reason":"Ungültige Zugmeldung."},
+      {"request":{"type":"passage","id":"a:1","station":"a","to":"b","train":{"number":7,"category":"P"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"brakes":[],"at":null},"reason":"Ungültige Zugmeldung."},
+      {"request":{"type":"passage","id":"a:2","station":"a","to":"b","train":{"number":7,"category":"P"},"vehicles":[{"id":"a/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"brakes":[],"at":100,"speed":27.77777777777778},"reason":null},
+      {"request":{"type":"passage","id":"a:3","station":"a","to":"b","train":{"number":7,"category":"P"},"vehicles":[{"id":"a/x","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"brakes":[],"at":100,"speed":27.8},"reason":"Ungültige Übergabegeschwindigkeit."},
+      {"request":{"type":"passage","id":"a:4","station":"a","to":"b","train":{"number":7,"category":"P"},"vehicles":[{"id":"a/x","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"brakes":[],"at":100,"speed":-1},"reason":"Ungültige Übergabegeschwindigkeit."},
+      {"request":{"type":"passage","id":"a:5","station":"a","to":"b","train":{"number":7,"category":"P"},"vehicles":[{"id":"a/x","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"brakes":[],"at":100,"speed":5,"returnFor":"b:1"},"reason":"Ungültige Übergabegeschwindigkeit."},
+      {"request":{"type":"passage","id":"a:6","station":"a","to":"b","train":{"number":7,"category":"P"},"vehicles":[{"id":"a/x","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0},{"id":"a/wagen","kind":"wagon","model":"m","number":"1","length":9.5,"capacity":20,"load":3,"cargo":"Seefisch"}],"cargo":[{"vehicleId":"a/wagen","commodity":"Seefisch","amount":3},{"vehicleId":"a/wagen","commodity":"Seefisch","amount":3}],"brakes":[],"at":100},"reason":"Doppelte Wagenkarte."},
+      {"request":{"type":"passage","id":"a:7","station":"a","to":"b","train":{"number":7,"category":"P"},"vehicles":[{"id":"a/x","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"brakes":["a/wagen"],"at":100},"reason":"Bremser ohne Wagen."},
+      {"request":{"type":"passage","id":"a:8","station":"a","to":"b","train":{"number":7,"category":"P"},"vehicles":[{"id":"a/x","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0},{"id":"a/wagen","kind":"wagon","model":"m","number":"1","length":9.5,"capacity":20,"load":3,"cargo":"Seefisch"}],"cargo":[{"vehicleId":"a/wagen","commodity":"Seefisch","amount":1}],"brakes":[],"at":100},"reason":"Abweichende Ladung."},
+      {"request":{"type":"passage","id":"a:9","station":"a","to":"b","train":{"number":7,"category":"P"},"vehicles":[{"id":"a/wagen","kind":"wagon","model":"m","number":"1","length":9.5,"capacity":20,"load":3,"cargo":"Seefisch"}],"cargo":[],"brakes":[],"at":100},"reason":"Ungültiger Fahrplanverband."},
+      {"request":{"type":"passage","id":"a:10","station":"a","to":"a","train":{"number":7,"category":"P"},"vehicles":[{"id":"a/x","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"brakes":[],"at":100},"reason":"Ungültiger Fahrplanverband."},
+      {"request":{"type":"passage","id":"a:11","station":"a","to":"b","train":{"number":7,"category":"P"},"vehicles":[{"id":"b/lok","kind":"locomotive","model":"m","number":"1","length":9.5,"capacity":20,"load":0}],"cargo":[],"brakes":[],"at":100},"reason":"b/lok gehört nicht zu a."},
+      {"request":{"type":"passage","id":"a:12","station":"a","to":"b","train":{"number":7,"category":"P"},"vehicles":[],"cargo":[],"brakes":[],"at":100},"reason":"Ungültige Fahrzeugliste."}
+    ],
+    "revision": 1,
+    "phases": {},
+    "holders": {"a/lok":"b","a/x":"a","a/wagen":"a","b/lok":"b"}
+  }
+]

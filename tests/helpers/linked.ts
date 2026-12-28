@@ -1,7 +1,7 @@
 import { pruneEmptyConsists } from '../../src/simulation/track';
 import type { LineRequest, LineTransfer } from '../../src/shared/linked-types';
 import type { GameState } from '../../src/shared/types';
-import { holderOf } from '../../src/linked/line-office';
+import { holderOf } from './line-office';
 import {
   directLink,
   linkedSession,
@@ -9,7 +9,7 @@ import {
   stepSession,
   type Link,
   type LinkedSession,
-} from '../../src/linked/session';
+} from './linked-session';
 import { answerOffer, openOffers } from '../../src/linked/station';
 import { globalId, localId } from '../../src/linked/vehicle-ids';
 import { applyCommand } from '../../src/simulation/engine';

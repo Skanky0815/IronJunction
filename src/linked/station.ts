@@ -237,3 +237,14 @@ export function advanceTo(station: LinkedStation, target: number) {
   station.state.paused = false;
   for (; station.tick < target; station.tick++) tick(station.state, FIXED_DT);
 }
+
+export function commitment(station: LinkedStation) {
+  return JSON.stringify([
+    (station.state.linked?.pending ?? []).map((p) => p.id),
+    station.state.linked?.receipts,
+    station.applied,
+    station.entering,
+    station.outgoing.map((o) => `${o.id}:${o.request.type}`),
+    station.answers,
+  ]);
+}

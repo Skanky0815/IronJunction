@@ -30,31 +30,25 @@ Mit laufendem Entwicklungsserver sind die [Startseite](http://127.0.0.1:5173/), 
 
 ## Gemeinsame Partie (Prototyp)
 
-```bash
-pnpm server
-```
-
-Der Server verbindet zwei Browser zu einer Partie auf zwei benachbarten Stationsleveln. Er hört auf `ws://127.0.0.1:5190` und legt Partien unter `.linked-matches/` ab. `LINKED_HOST`, `LINKED_PORT` und `LINKED_DATA` ändern Adresse und Ablage. Im Entwicklungsserver erscheint dann im Menü „Gemeinsam spielen“. Gebaute Fassungen zeigen den Eintrag nur, wenn beim Build `VITE_LINKED_SERVER` gesetzt war.
-
-`pnpm build:server` erzeugt `dist-server/server.mjs`, eine einzelne Datei ohne weitere Abhängigkeiten für Node 22. Für den Betrieb im Internet braucht sie einen vorgeschalteten Webserver mit TLS (`wss://`) und einen dauerhaften Ordner.
-
-| Variable             | Bedeutung                                                       |
-| -------------------- | --------------------------------------------------------------- |
-| `LINKED_ORIGINS`     | Erlaubte Herkunft der Spielseite, mehrere durch Komma getrennt  |
-| `LINKED_MAX_PLAYERS` | Höchstzahl gleichzeitiger Verbindungen, sonst 100               |
-| `LINKED_KEEP_DAYS`   | Tage, nach denen unbenutzte Partien gelöscht werden, sonst 30   |
-| `PORT`               | Port, wenn `LINKED_PORT` fehlt; viele Anbieter geben ihn so vor |
-
-### Server in Laravel
-
-Unter `server/` liegt dieselbe Streckenstelle als Laravel-Anwendung. Sie spricht dasselbe Protokoll, hört auf derselben Adresse und versteht dieselben Variablen, legt Partien aber in einer Datenbank ab (`DB_CONNECTION`, `DB_DATABASE`, sonst SQLite in `server/database/`). Partien aus `.linked-matches/` übernimmt sie nicht. Nötig sind PHP 8.4 und Composer. Es läuft immer nur einer der beiden Server.
+Der Mehrspieler-Server liegt als Laravel-Anwendung unter `server/`. Nötig sind PHP 8.4 und Composer.
 
 ```bash
 composer --working-dir=server setup
-pnpm server:laravel
+pnpm server
 ```
 
-`match:serve` ist ein dauerhaft laufender Prozess. Im Betrieb braucht er eine Prozessüberwachung, die ihn nach einem Abbruch neu startet, und wie der Node-Server einen vorgeschalteten Webserver mit TLS. `composer --working-dir=server test` führt die Tests aus.
+Der Server verbindet zwei Browser zu einer Partie auf zwei benachbarten Stationsleveln. Er hört auf `ws://127.0.0.1:5190`. Im Entwicklungsserver erscheint dann im Menü „Gemeinsam spielen“. Gebaute Fassungen zeigen den Eintrag nur, wenn beim Build `VITE_LINKED_SERVER` gesetzt war.
+
+| Variable                       | Bedeutung                                                        |
+| ------------------------------ | ---------------------------------------------------------------- |
+| `LINKED_HOST`, `LINKED_PORT`   | Adresse, sonst `127.0.0.1` und 5190                              |
+| `PORT`                         | Port, wenn `LINKED_PORT` fehlt; viele Anbieter geben ihn so vor  |
+| `LINKED_ORIGINS`               | Erlaubte Herkunft der Spielseite, mehrere durch Komma getrennt   |
+| `LINKED_MAX_PLAYERS`           | Höchstzahl gleichzeitiger Verbindungen, sonst 100                |
+| `LINKED_KEEP_DAYS`             | Tage, nach denen unbenutzte Partien gelöscht werden, sonst 30    |
+| `DB_CONNECTION`, `DB_DATABASE` | Datenbank für die Partien, sonst SQLite unter `server/database/` |
+
+`pnpm server` startet `php artisan match:serve`, einen dauerhaft laufenden Prozess. Im Internet braucht er eine Prozessüberwachung, die ihn nach einem Abbruch neu startet, und einen vorgeschalteten Webserver mit TLS (`wss://`). `composer --working-dir=server test` führt die Servertests aus.
 
 ## Kartendarstellung und Testgleis
 

@@ -1,14 +1,12 @@
 node_modules/
 dist/
 dist-e2e/
-dist-server/
 test-results/
 playwright-report/
 *.tsbuildinfo
 .DS_Store
 .pnpm-store/
 work/
-.linked-matches/
 outputs/
 .env
 .env.*

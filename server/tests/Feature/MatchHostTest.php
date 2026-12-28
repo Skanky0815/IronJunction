@@ -146,6 +146,24 @@ class MatchHostTest extends TestCase
         $this->assertSame(45001, $transfer->train->train->number);
     }
 
+    public function test_behaelt_bahnhofspaar_und_erste_zugmeldung_ueber_einen_neustart(): void
+    {
+        [$a, $peerA, $code] = $this->join($this->host(), ['code' => null, 'station' => 'rosenburg', 'partner' => 'lindenau', 'token' => 'a']);
+        $this->assertSame('lindenau', $peerA->last('welcome')->partner);
+        $passage = [
+            'type' => 'passage', 'id' => 'rosenburg:fahrt', 'station' => 'rosenburg', 'to' => 'lindenau', 'at' => 32000,
+            'train' => ['category' => 'P', 'number' => 1202], 'cargo' => [], 'brakes' => [],
+            'vehicles' => [[...self::TRAIN['vehicles'][0], 'id' => 'rosenburg/lok']],
+        ];
+        $this->request($a, $passage);
+        $this->request($a, [...$passage, 'at' => 32001]);
+        [, $peerB] = $this->join($this->host(), ['code' => $code, 'token' => 'b']);
+        $welcome = $peerB->last('welcome');
+        $this->assertSame(['lindenau', 'rosenburg'], [$welcome->station, $welcome->partner]);
+        $this->assertCount(1, $welcome->passages);
+        $this->assertSame(32000, $welcome->passages[0]->at);
+    }
+
     public function test_loescht_partien_nach_ablauf_der_frist(): void
     {
         $host = $this->host();

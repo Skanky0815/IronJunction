@@ -5,7 +5,7 @@ import {
   linkedSession,
   stepSession,
   restartStation,
-} from '../../src/linked/session';
+} from '../helpers/linked-session';
 import { globalId } from '../../src/linked/vehicle-ids';
 import { linkedArrivals } from '../../src/simulation/linked-trip';
 import { ownLocomotive } from '../../src/simulation/transfer-depart';

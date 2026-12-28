@@ -21,6 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       app: ${{ steps.filter.outputs.app }}
+      linked: ${{ steps.filter.outputs.linked }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -116,6 +117,44 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: playwright-failures-${{ matrix.shard }}
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  server:
+    name: laravel server and shared game
+    needs: changes
+    if: needs.changes.outputs.linked == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pcntl, pdo_sqlite
+          tools: composer
+      - name: Install server
+        run: composer --working-dir=server setup
+      - run: vendor/bin/pint --test
+        working-directory: server
+      - run: php artisan test
+        working-directory: server
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Play a shared game in two browsers
+        run: pnpm test:e2e
+        env:
+          E2E_LINKED: '1'
+      - name: Upload browser failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-failures-linked
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7

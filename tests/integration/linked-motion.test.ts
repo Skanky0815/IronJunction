@@ -3,8 +3,8 @@ import {
   linkedSession,
   stepSession,
   directLink,
-} from '../../src/linked/session';
-import { handleRequest, lineOffice } from '../../src/linked/line-office';
+} from '../helpers/linked-session';
+import { handleRequest, lineOffice } from '../helpers/line-office';
 import { selectPair } from '../../src/levels/network/linked-pair';
 import { stationOf } from '../helpers/linked';
 import { lineTrainOf } from '../../src/simulation/virtual-line';

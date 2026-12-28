@@ -12,10 +12,9 @@ import {
   linkedSession,
   stepSession,
   restartStation,
-} from '../../src/linked/session';
+} from '../helpers/linked-session';
 import { operatingRuns } from '../../src/simulation/operating-runs';
 import { startStation } from '../../src/simulation/district';
-import { createMatch } from '../../src/linked/match';
 
 it('startet alle gegenseitigen Verbindungen mit den örtlichen Zugdiensten', () => {
   const pairs = linkedPairs();
@@ -30,10 +29,7 @@ it('startet alle gegenseitigen Verbindungen mit den örtlichen Zugdiensten', () 
   );
   for (const pair of pairs) {
     const [a, b] = startLinkedStations(pair);
-    expect(Object.keys(createMatch('ABCDEF', '1', b.id, a.id).seats)).toEqual([
-      a.id,
-      b.id,
-    ]);
+    expect(selectPair(b.id, a.id).map(({ id }) => id)).toEqual([a.id, b.id]);
     for (const station of [a, b]) {
       const runs = operatingRuns(station.state);
       expect(runs.length).toBeGreaterThan(0);

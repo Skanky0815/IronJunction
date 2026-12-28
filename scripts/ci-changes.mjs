@@ -32,10 +32,11 @@ function changedFiles(base) {
 const files = changedFiles(process.env.BASE);
 const app =
   files === null || files.some((f) => appPatterns.some((p) => p.test(f)));
+const linked = app || files.some((f) => /^server\//.test(f));
 console.log(
   files === null
     ? 'Vergleichsbasis fehlt: alle Prüfungen laufen.'
-    : `${files.length} geänderte Dateien, App betroffen: ${app}`,
+    : `${files.length} geänderte Dateien, App betroffen: ${app}, Mehrspieler betroffen: ${linked}`,
 );
 if (process.env.GITHUB_OUTPUT)
-  appendFileSync(process.env.GITHUB_OUTPUT, `app=${app}\n`);
+  appendFileSync(process.env.GITHUB_OUTPUT, `app=${app}\nlinked=${linked}\n`);

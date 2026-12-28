@@ -6,7 +6,7 @@ import {
   saveCheckpoint,
   stepSession,
   type LinkedSession,
-} from '../../src/linked/session';
+} from '../helpers/linked-session';
 import { answerOffer, openOffers } from '../../src/linked/station';
 import { startStation } from '../../src/simulation/district';
 import { applyCommand } from '../../src/simulation/engine';

@@ -3,10 +3,12 @@ const env = (globalThis as { process?: { env: Record<string, string> } })
   .process?.env;
 const port = Number(env?.E2E_PORT ?? 5173);
 const ci = !!env?.CI;
+const linkedOnly = env?.E2E_LINKED === '1';
 const vite = 'node node_modules/vite/bin/vite.js';
 const serve = `--host 127.0.0.1 --port ${port} --strictPort`;
 const editorPort = port + 1;
 const editorURL = 'http://127.0.0.1:' + editorPort;
+const linkedSpec = '**/linked.spec.ts';
 const devSpecs = ['**/asset-editor.spec.ts', '**/economy-planner.spec.ts'];
 const appServer = {
   command: ci
@@ -18,11 +20,23 @@ const appServer = {
 };
 const linkedServer = {
   command:
-    'LINKED_DATA=test-results/linked-matches node scripts/linked-server.mjs',
+    'touch database/e2e.sqlite && php artisan migrate:fresh --force && php artisan match:serve',
+  cwd: 'server',
+  env: { DB_CONNECTION: 'sqlite', DB_DATABASE: 'database/e2e.sqlite' },
   port: 5190,
   reuseExistingServer: !ci,
   timeout: 60000,
 };
+const editorServer = {
+  command: `${vite} --host 127.0.0.1 --port ${editorPort} --strictPort`,
+  url: editorURL + '/__asset-editor',
+  timeout: 180000,
+};
+const linkedProjects = [{ name: 'linked', testMatch: linkedSpec }];
+const ciProjects = [
+  { name: 'preview', testIgnore: [...devSpecs, linkedSpec] },
+  { name: 'dev-pages', testMatch: devSpecs, use: { baseURL: editorURL } },
+];
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -50,26 +64,8 @@ export default defineConfig({
     viewport: { width: 1440, height: 1000 },
     launchOptions: { args: ['--use-angle=swiftshader', '--enable-webgl'] },
   },
-  webServer: ci
-    ? [
-        appServer,
-        linkedServer,
-        {
-          command: `${vite} --host 127.0.0.1 --port ${editorPort} --strictPort`,
-          url: editorURL + '/__asset-editor',
-          timeout: 180000,
-        },
-      ]
-    : [appServer, linkedServer],
-  projects: ci
-    ? [
-        { name: 'preview', testIgnore: devSpecs },
-        {
-          name: 'dev-pages',
-          testMatch: devSpecs,
-          use: { baseURL: editorURL },
-        },
-      ]
-    : undefined,
+  webServer:
+    !ci || linkedOnly ? [appServer, linkedServer] : [appServer, editorServer],
+  projects: linkedOnly ? linkedProjects : ci ? ciProjects : undefined,
   reporter: 'list',
 });
