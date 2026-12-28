@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent } from 'react';
+import { useEffectEvent, useLayoutEffect } from 'react';
 import type { CabLook } from '../../rendering/world-view-types';
 import type { CabAction } from '../../shared/protocol';
 import type { AppCtx } from './derive';
@@ -119,7 +119,7 @@ function heldKeys(press: (e: KeyboardEvent) => string | undefined) {
 }
 export function useCabKeys(options: Options) {
   const press = useEffectEvent((e: KeyboardEvent) => cabKey(options, e));
-  useEffect(() => {
+  useLayoutEffect(() => {
     const { down, up, clear } = heldKeys((e) => press(e));
     window.addEventListener('keydown', down, true);
     window.addEventListener('keyup', up, true);

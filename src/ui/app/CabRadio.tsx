@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffectEvent, useLayoutEffect, useState } from 'react';
 import {
   cabOptions,
   type RadioOption,
@@ -32,7 +32,7 @@ function useRadioKeys(
     else if (k === '0') next();
     else rows[Number(k) - 1]?.select();
   });
-  useEffect(() => {
+  useLayoutEffect(() => {
     const press = (e: KeyboardEvent) => key(e);
     window.addEventListener('keydown', press, true);
     return () => window.removeEventListener('keydown', press, true);
