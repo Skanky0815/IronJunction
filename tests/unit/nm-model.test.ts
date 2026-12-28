@@ -103,7 +103,7 @@ it('unloads the same iced fish baskets from the Nm onto the ramp', () => {
 it.each(['esslingen', 'nm', 'bierwagen'])(
   '%s nutzt die unterste Bremserhaustreppe und hinten den Rangiertritt',
   (key) => {
-    const s = buildTestLevel('e2e-' + key + '-rangierer');
+    const s = buildTestLevel(key + '-rangierer');
     const c = s.consists.find((c) => c.id === 'treppe')!;
     const mount = shunterWagon(s, c)!;
     const v = s.vehicles[mount.id];
