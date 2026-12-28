@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { commodityName } from '../../shared/commodity-name';
 import type { Commodity } from '../../shared/types';
 import { CommodityIcon } from '../../ui/common/CommodityIcon';
@@ -27,8 +28,14 @@ function GoodsChip({ planner, id }: { planner: Planner; id: Commodity }) {
   );
 }
 
+const FEW = 10;
+
 export function FilterBar({ planner }: { planner: Planner }) {
   const goods = [...new Set(planner.analysis.flows.map((f) => f.commodity))];
+  const [all, setAll] = useState(false);
+  const many = goods.length > FEW;
+  const shown =
+    many && !all ? goods.filter((g) => planner.filter.includes(g)) : goods;
   return (
     <div className="filter-bar" role="group" aria-label="Waren filtern">
       <button
@@ -37,9 +44,14 @@ export function FilterBar({ planner }: { planner: Planner }) {
       >
         Alle Waren
       </button>
-      {goods.map((id) => (
+      {shown.map((id) => (
         <GoodsChip key={id} planner={planner} id={id} />
       ))}
+      {many && (
+        <button aria-expanded={all} onClick={() => setAll(!all)}>
+          {all ? 'Weniger Waren zeigen' : `Alle ${goods.length} Waren zeigen`}
+        </button>
+      )}
       {!goods.length && (
         <span>Noch keine Warenläufe. Betrieb wählen und Ziel zuordnen.</span>
       )}

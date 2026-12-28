@@ -4,7 +4,7 @@ import { TOWN_SIZES, TOWNS, type TownSize } from './towns';
 import { SPARE_PARTS, type Port, type Ramp, type Site } from './model';
 
 export type Category = 'producer' | 'processor' | 'consumer' | 'town';
-type Amounts = Partial<Record<GoodsId | typeof SPARE_PARTS, number>>;
+export type Amounts = Partial<Record<GoodsId | typeof SPARE_PARTS, number>>;
 export type Template = {
   id: string;
   name: string;
@@ -82,19 +82,20 @@ const farm = { ramp: 'needs' } as const;
 const outside = { noSpareParts: true };
 
 export const TEMPLATES: readonly Template[] = [
-  producer('forst', 'Forst · Waldverladung', { Rundholz: 30 }),
-  producer('zeche', 'Kohlezeche', { Kohle: 60 }),
-  producer('erzgrube', 'Erzgrube', { Eisenerz: 40 }),
-  producer('steinbruch', 'Steinbruch', { Kalkstein: 20, Schotter: 40 }),
-  producer('tongrube', 'Tongrube', { Ton: 20 }),
-  producer('saline', 'Saline', { Salz: 10 }),
-  producer('fisch', 'Fischanlandung', { Seefisch: 20 }),
-  producer('acker', 'Ackerbau', { Getreidesäcke: 20, Kartoffeln: 10 }, farm),
-  producer('rueben', 'Rübenanbau', { Zuckerrüben: 40 }, farm),
+  producer('forst', 'Forst · Waldverladung', { Rundholz: 72 }),
+  producer('zeche', 'Kohlezeche', { Kohle: 300 }),
+  producer('grosszeche', 'Großzeche', { Kohle: 1200 }),
+  producer('erzgrube', 'Erzgrube', { Eisenerz: 90 }),
+  producer('steinbruch', 'Steinbruch', { Kalkstein: 60, Schotter: 150 }),
+  producer('tongrube', 'Tongrube', { Ton: 45 }),
+  producer('saline', 'Saline', { Salz: 24 }),
+  producer('fisch', 'Fischanlandung', { Seefisch: 45 }),
+  producer('acker', 'Ackerbau', { Getreidesäcke: 24, Kartoffeln: 24 }, farm),
+  producer('rueben', 'Rübenanbau', { Zuckerrüben: 120 }, farm),
   producer(
     'vieh',
     'Viehhaltung',
-    { Vieh: 10, Rohmilch: 12 },
+    { Vieh: 15, Rohmilch: 12 },
     {
       ...farm,
       inputs: { Getreidesäcke: 4 },
@@ -161,8 +162,8 @@ export const TEMPLATES: readonly Template[] = [
   processor(
     'huettenwerk',
     'Hütten- und Walzwerk',
-    { Eisenerz: 40, Kohle: 40, 'Gebrannter Kalk': 5 },
-    { Stahlprofile: 8, Schienen: 5, Weißblech: 2 },
+    { Eisenerz: 300, Kohle: 300, Kalkstein: 60 },
+    { Stahlprofile: 75, Schienen: 30, Weißblech: 15 },
   ),
   processor(
     'konserven',
@@ -177,6 +178,8 @@ export const TEMPLATES: readonly Template[] = [
     { Maschinen: 4, [SPARE_PARTS]: 4 },
   ),
   consumer('bw', 'Bw · Bekohlung', { Kohle: 10 }),
+  consumer('gaswerk', 'Gaswerk', { Kohle: 150 }),
+  consumer('kraftwerk', 'Kraftwerk', { Kohle: 150 }),
   consumer('bekohlung', 'Hafenbekohlung', { Kohle: 30 }),
   consumer('holzhandel', 'Holzhandel', { Schnittholz: 8 }),
   consumer('bahnbau', 'Bahnbau', { Schotter: 40, Schienen: 5 }),
@@ -210,7 +213,7 @@ export function port(id: string, amount: number): Port {
   return { id, commodity, amount };
 }
 
-function ports(amounts: Amounts) {
+export function ports(amounts: Amounts) {
   return Object.entries(amounts).map(([id, amount]) => port(id, amount));
 }
 

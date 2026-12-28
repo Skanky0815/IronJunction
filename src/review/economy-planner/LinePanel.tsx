@@ -1,4 +1,5 @@
 import { releaseLine, removeLine, setLine } from './draft';
+import { InsertStop } from './InsertStop';
 import { FlowList } from './FlowList';
 import type { Line, LineKind } from './model';
 import { LINE_NAMES } from './names';
@@ -70,6 +71,7 @@ export function LinePanel({ planner, id }: { planner: Planner; id: string }) {
       <SectionSummary planner={planner} section={section} />
       <Facts line={line} />
       <Settings planner={planner} line={line} />
+      {line.planned && <InsertStop planner={planner} id={id} />}
       <h3>Warenläufe</h3>
       <FlowList
         planner={planner}

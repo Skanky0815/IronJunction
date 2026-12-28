@@ -51,9 +51,17 @@ export type Portal = {
 };
 export type PortalState = Portal & { line: string | null };
 export type LineSetting = { kind?: LineKind; closed?: boolean };
+export type Region = {
+  hub: string;
+  name: string;
+  at: Point;
+  stations: string[];
+};
 export type Draft = {
   id: string;
   name: string;
+  standalone?: boolean;
+  regions?: Region[];
   sites: Site[];
   flows: Flow[];
   stations: PlannedStation[];

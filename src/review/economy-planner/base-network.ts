@@ -88,7 +88,8 @@ function plannedLine(line: PlannedLine, use: PortalUse): Line {
 }
 
 function linesOf(draft: Draft, use: PortalUse) {
-  const kept = BASE_LINES.filter((l) => !draft.released.includes(l.id));
+  const base = draft.standalone ? [] : BASE_LINES;
+  const kept = base.filter((l) => !draft.released.includes(l.id));
   const complete = kept.filter((l) => !l.incomplete);
   for (const line of complete) use.occupy(line);
   const known = new Set(complete.map((l) => l.id));
@@ -100,6 +101,10 @@ function linesOf(draft: Draft, use: PortalUse) {
     (l) => l.incomplete && !replaced.has(l.id) && !use.blocked(l),
   );
   return [...complete, ...open, ...planned];
+}
+
+export function baseStations({ standalone }: Pick<Draft, 'standalone'>) {
+  return standalone ? [] : BASE_STATIONS;
 }
 
 export function networkOf(draft: Draft): PlanNetwork {
@@ -115,12 +120,14 @@ export function networkOf(draft: Draft): PlanNetwork {
     ...draft.lineSettings[l.id],
   }));
   return {
-    stations: [...BASE_STATIONS, ...planned].map((s) => ({
+    stations: [...baseStations(draft), ...planned].map((s) => ({
       ...s,
       ...draft.positions[s.id],
       administration: draft.administrations[s.id] ?? s.administration,
     })),
     lines,
-    portals: PORTALS.map((p) => ({ ...p, line: use.lines.get(p.id) ?? null })),
+    portals: draft.standalone
+      ? []
+      : PORTALS.map((p) => ({ ...p, line: use.lines.get(p.id) ?? null })),
   };
 }

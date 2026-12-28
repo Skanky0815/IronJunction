@@ -23,8 +23,13 @@ function Selected({ planner }: { planner: Planner }) {
 }
 
 function Content({ planner, view }: { planner: Planner; view: View }) {
-  if (view === 'flows')
-    return <FlowList planner={planner} flows={planner.analysis.flows} />;
+  if (view === 'flows') {
+    const { analysis, inScope } = planner;
+    const flows = analysis.flows.filter(
+      (f) => inScope(f.from.station) || inScope(f.to.station),
+    );
+    return <FlowList planner={planner} flows={flows} />;
+  }
   if (view === 'goods') return <GoodsTable planner={planner} />;
   if (view === 'traffic') return <TrafficTable planner={planner} />;
   if (view === 'warnings') return <WarningList planner={planner} />;

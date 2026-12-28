@@ -154,7 +154,8 @@ function Head({ first }: { first: string }) {
 }
 
 export function SiteDays({ planner, day, share }: Props) {
-  const { filter } = planner;
+  const { filter, analysis, inScope } = planner;
+  const stations = analysis.network.stations.filter((s) => inScope(s.id));
   const shown = day.sites.filter(
     ({ site }) =>
       !filter.length ||
@@ -165,7 +166,7 @@ export function SiteDays({ planner, day, share }: Props) {
   return (
     <table className="site-days">
       <Head first="Betrieb" />
-      {planner.analysis.network.stations.map((station) => {
+      {stations.map((station) => {
         const own = shown.filter((d) => d.site.station === station.id);
         if (!own.length) return null;
         return (

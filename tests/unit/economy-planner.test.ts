@@ -14,7 +14,24 @@ import {
   chainShortages,
   requestMaximum,
 } from '../../src/review/economy-planner/request';
+import {
+  countriesOf,
+  tradesOf,
+  trainRhythm,
+} from '../../src/review/economy-planner/countries';
+import { regionAt, sceneOf } from '../../src/review/economy-planner/regions';
+import { lineId } from '../../src/review/economy-planner/model';
+import {
+  insertNewStop,
+  insertStop,
+} from '../../src/review/economy-planner/insert';
+import { hasOldStates } from '../../src/review/economy-planner/new-states';
+import { statesDraft } from '../../src/review/economy-planner/states-draft';
 import { wagonFor, wagonPace } from '../../src/review/economy-planner/goods';
+import {
+  connectSupplier,
+  shareEvenly,
+} from '../../src/review/economy-planner/share';
 import { NEED_IDS, NEEDS } from '../../src/review/economy-planner/needs';
 import { TOWN_SIZES, TOWNS } from '../../src/review/economy-planner/towns';
 import type { Draft } from '../../src/review/economy-planner/model';
@@ -56,6 +73,7 @@ function load(draft: Draft, from: string, to: string) {
 function coal(station: string) {
   let d = edit.emptyDraft('d', 'Kohle');
   d = site(d, 'zeche', station);
+  d = edit.setPort(d, { site: 'zeche', port: 'Kohle' }, 'outputs', 60);
   d = site(d, 'bw', 'falkenried');
   d = site(d, 'bekohlung', 'westhafen');
   d = link(d, 'Kohle', 'zeche', 'bw', 10);
@@ -440,6 +458,41 @@ describe('Maximalmenge anfordern', () => {
   });
 });
 
+describe('mehrere Lieferanten', () => {
+  function sawmill(supplies: number[]) {
+    let d = site(edit.emptyDraft('d', 'P'), 'saegewerk', 'falkenried', 'ziel');
+    supplies.forEach((amount, i) => {
+      const id = `forst${i}`;
+      d = site(d, 'forst', 'lindenau', id);
+      d = edit.setPort(d, { site: id, port: 'Rundholz' }, 'outputs', amount);
+    });
+    return edit.setPort(d, wood('ziel'), 'inputs', 24);
+  }
+  const wood = (id: string) => ({ site: id, port: 'Rundholz' });
+  const loads = (d: Draft) =>
+    Object.fromEntries(analyse(d).flows.map((f) => [f.from.id, f.assigned]));
+
+  it('fordert die Maximalmenge bei mehreren Forsten an', () => {
+    const d = requestMaximum(sawmill([10, 10, 10]), 'ziel', 'Rundholz');
+    expect(loads(d)).toEqual({ forst0: 10, forst1: 10, forst2: 4 });
+    expect(kinds(d).filter((k) => k.startsWith('bottleneck'))).toEqual([]);
+    const short = requestMaximum(sawmill([10, 10]), 'ziel', 'Rundholz');
+    expect(loads(short)).toEqual({ forst0: 10, forst1: 10 });
+    expect(kinds(short)).toContain('uncovered:ziel');
+  });
+
+  it('teilt einen gedeckten Bedarf beim Zuordnen neu auf', () => {
+    let d = sawmill([30, 30, 4]);
+    d = connectSupplier(d, wood('forst0'), wood('ziel'));
+    expect(loads(d)).toEqual({ forst0: 24 });
+    d = connectSupplier(d, wood('forst1'), wood('ziel'));
+    expect(loads(d)).toEqual({ forst0: 12, forst1: 12 });
+    d = connectSupplier(d, wood('forst2'), wood('ziel'));
+    expect(loads(d)).toEqual({ forst0: 10, forst1: 10, forst2: 4 });
+    expect(shareEvenly(d, wood('ziel'))).toEqual(d);
+  });
+});
+
 describe('Städte', () => {
   function city() {
     let d = site(
@@ -556,7 +609,7 @@ describe('Tagessimulation', () => {
     const { factor, limits, inputs } = of(d, 'konserven');
     expect([factor, limits.map((p) => p.id)]).toEqual([0, ['Weißblech']]);
     expect(inputs[0]).toMatchObject({ delivered: 10, used: 0, left: 10 });
-    expect(of(d, 'fisch').outputs[0]).toMatchObject({ shipped: 10, left: 10 });
+    expect(of(d, 'fisch').outputs[0]).toMatchObject({ shipped: 10, left: 35 });
   });
 
   it('hält je Ware die Menge und lässt den Bestand unverändert laufen', () => {
@@ -660,5 +713,143 @@ describe('Entwürfe speichern', () => {
     expect(storage.getItem('ironjunction.wirtschaftsplaner.unlesbar')).toBe(
       '{"version":9}',
     );
+  });
+});
+
+describe('Länderentwurf', () => {
+  const draft = statesDraft('l', 'Länder');
+  const analysis = analyse(draft);
+
+  it('steht ohne Levelstationen und übersteht das Speichern', () => {
+    expect(analysis.network.stations).toHaveLength(102);
+    expect(analysis.network.portals).toEqual([]);
+    expect(importDraft(exportDraft(draft))).toEqual(draft);
+  });
+
+  it('deckt jeden Bedarf und lässt alle Betriebe voll laufen', () => {
+    const open = analysis.ports.filter(
+      (p) => p.direction === 'inputs' && p.open > 0,
+    );
+    expect(open).toEqual([]);
+    const { sites } = simulateDay(draft.sites, analysis);
+    expect(sites.filter((s) => s.factor < 1)).toEqual([]);
+  });
+
+  it('gleicht Lieferungen und Bezüge der Länder aus', () => {
+    const countries = countriesOf(draft, analysis);
+    expect(countries).toHaveLength(8);
+    const sum = (side: 'exports' | 'imports') =>
+      countries.flatMap((c) => c[side]).reduce((all, t) => all + t.tonnes, 0);
+    expect(sum('exports')).toBeCloseTo(sum('imports'), 3);
+    const trades = tradesOf(draft, analysis);
+    expect(trades.every((t) => t.from !== t.to)).toBe(true);
+    const top = countries.map((c) => [c.railway, c.exports[0].commodity]);
+    expect(Object.fromEntries(top)).toMatchObject({
+      preussen: 'Kohle',
+      bayern: 'Bier',
+      baden: 'Schnittholz',
+      mecklenburg: 'Seefisch',
+    });
+  });
+
+  const scene = (open: string | null, d = draft, a = analysis) =>
+    sceneOf(d, open, stationLoads(a), sectionLoads(a));
+
+  it('zeigt erst die Länder und beim Öffnen alle Orte mit Anschlüssen', () => {
+    const map = scene(null);
+    expect(map.nodes).toHaveLength(10);
+    expect(map.sections).toHaveLength(13);
+    const saxony = scene('ort-Dresden');
+    const border = saxony.nodes.filter((n) => n.border).map((n) => n.id);
+    expect(border.sort()).toEqual(['ort-Berlin', 'ort-München']);
+    expect(saxony.nodes).toHaveLength(15);
+    expect(saxony.sections).toHaveLength(14);
+  });
+
+  it('erkennt ältere Länder-Entwürfe', () => {
+    expect(hasOldStates(draft)).toBe(false);
+    expect(hasOldStates({ ...draft, regions: undefined })).toBe(true);
+    expect(hasOldStates(edit.baseDraft('b', 'Bestand'))).toBe(false);
+  });
+
+  const link = (a: string, b: string) => lineId(`ort-${a}`, `ort-${b}`);
+  const lineIds = (d = draft) => d.lines.map((l) => lineId(l.a, l.b));
+
+  it('führt Strecken über Zwischenstationen und lässt jeden Lauf ankommen', () => {
+    expect(lineIds()).toEqual(
+      expect.arrayContaining([
+        link('Berlin', 'Burg (Spreewald)'),
+        link('Burg (Spreewald)', 'Cottbus'),
+        link('Cottbus', 'Moritzburg'),
+      ]),
+    );
+    expect(lineIds()).not.toContain(link('Berlin', 'Cottbus'));
+    expect(analysis.flows.filter((f) => !f.route)).toEqual([]);
+  });
+
+  it('fügt vorhandene und neue Orte in eine Strecke ein', () => {
+    const id = link('Berlin', 'Eberswalde');
+    const moved = insertStop(draft, id, 'ort-Chorin');
+    expect(lineIds(moved)).not.toContain(id);
+    expect(lineIds(moved)).toEqual(
+      expect.arrayContaining([
+        link('Berlin', 'Chorin'),
+        link('Chorin', 'Eberswalde'),
+      ]),
+    );
+    expect(moved.lines).toHaveLength(draft.lines.length);
+    expect(analyse(moved).flows.filter((f) => !f.route)).toEqual([]);
+    const added = insertNewStop(draft, id, 'Bernau');
+    expect(added.lines).toHaveLength(draft.lines.length + 1);
+    expect(regionAt(added, added.stations.at(-1)!.id)?.hub).toBe('ort-Berlin');
+    expect(insertStop(draft, id, 'ort-Dresden')).toBe(draft);
+  });
+
+  it('behält einen festen Laufweg beim Einfügen bei', () => {
+    const id = link('Berlin', 'Eberswalde');
+    const flow = analysis.flows.find((f) =>
+      f.route?.some((s) => s.line === id),
+    )!;
+    const route = flow.route!.map((s) => s.line);
+    const fixed = edit.updateFlow(draft, flow.flow.id, { route });
+    const added = insertNewStop(fixed, id, 'Bernau');
+    const result = analyse(added).flows.find(
+      (f) => f.flow.id === flow.flow.id,
+    )!;
+    expect(result.route?.map((s) => s.line)).toEqual(
+      added.flows.find((f) => f.id === flow.flow.id)!.route,
+    );
+    expect(result.route).toHaveLength(route.length + 1);
+  });
+
+  it('übernimmt Änderungen aus dem Landesnetz in die Länderbilanz', () => {
+    const mine = draft.sites.find(
+      (s) => s.station === 'ort-Zwickau' && s.icon === 'Kohle' && s.outputs[0],
+    )!;
+    const coal = { site: mine.id, port: 'Kohle' };
+    const less = edit.setPort(draft, coal, 'outputs', 600);
+    const saxony = countriesOf(less, analyse(less)).find(
+      (c) => c.railway === 'sachsen',
+    )!;
+    expect(saxony.exports.map((t) => t.commodity)).not.toContain('Kohle');
+  });
+
+  it('ordnet neue Orte dem geöffneten Land zu und schützt die Hauptstadt', () => {
+    const d = edit.addStation(draft, 'Neudorf', 'ort-Dresden');
+    const { id } = d.stations.at(-1)!;
+    expect(regionAt(d, id)?.hub).toBe('ort-Dresden');
+    expect(d.administrations[id]).toBe('sachsen');
+    expect(regionAt(edit.removeStation(d, id), id)).toBeUndefined();
+    expect(edit.removeStation(d, 'ort-Dresden')).toBe(d);
+  });
+
+  it('nennt den Takt der Ganzzüge', () => {
+    expect([51, 20, 10, 9, 0.5].map(trainRhythm)).toEqual([
+      '3 je Tag',
+      '1 je Tag',
+      '1 je Tag',
+      'alle 2 Tage',
+      'einzelne Wagen',
+    ]);
   });
 });

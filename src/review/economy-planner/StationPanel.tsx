@@ -63,6 +63,7 @@ export function StationPanel(props: { planner: Planner; id: string }) {
   const load = planner.stations.find((s) => s.station.id === id);
   if (!load) return null;
   const { station } = load;
+  const hub = planner.draft.regions?.some((r) => r.hub === id);
   return (
     <>
       <h2>{station.name}</h2>
@@ -77,7 +78,7 @@ export function StationPanel(props: { planner: Planner; id: string }) {
           [f.from.station, f.to.station].includes(id),
         )}
       />
-      {station.kind === 'planned' && (
+      {station.kind === 'planned' && !hub && (
         <button onClick={() => remove(planner, station)}>
           Station entfernen
         </button>

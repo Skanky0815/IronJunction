@@ -1,15 +1,24 @@
 import { useRef, type PointerEvent } from 'react';
-import { placeStation } from './draft';
+import { placeRegion, placeStation } from './draft';
 import { cardHeight, rowsAt } from './map-geometry';
 import { MapLegend } from './MapLegend';
 import { MapLines, type Place } from './MapLines';
-import type { Point, StationNode } from './model';
+import type { Point } from './model';
+import {
+  BORDER_ROWS,
+  BorderCard,
+  REGION_ROWS,
+  RegionCard,
+} from './RegionCards';
+import { RegionBar } from './RegionBar';
+import type { SceneNode } from './regions';
 import { StationCard } from './StationCard';
-import { useMapView } from './use-map-view';
+import { MIN_SCALE, useMapView, type Extent } from './use-map-view';
 import type { StartDrag } from './use-drag';
 import type { Planner } from './use-planner';
 
 const MARGIN = 100;
+const SLIP = 6;
 
 type Props = {
   planner: Planner;
@@ -17,9 +26,21 @@ type Props = {
   target: string | null;
 };
 
+function put(planner: Planner, { id, region }: SceneNode, to: Point) {
+  const x = Math.max(MARGIN, Math.round(to.x));
+  const y = Math.max(40, Math.round(to.y));
+  const place = region ? placeRegion : placeStation;
+  planner.update((d) => place(d, id, { x, y }));
+}
+
 function useStationMove(planner: Planner, scale: number) {
-  const grip = useRef<{ x: number; y: number; at: StationNode } | null>(null);
-  return (at: StationNode) => ({
+  const grip = useRef<{
+    x: number;
+    y: number;
+    at: SceneNode;
+    moved?: boolean;
+  } | null>(null);
+  return (at: SceneNode) => ({
     onPointerDown: (e: PointerEvent<HTMLElement>) => {
       if (e.button !== 0) return;
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -30,12 +51,15 @@ function useStationMove(planner: Planner, scale: number) {
       if (!g) return;
       const dx = (e.clientX - g.x) / scale;
       const dy = (e.clientY - g.y) / scale;
-      if (Math.hypot(dx, dy) < 4) return;
-      const x = Math.max(MARGIN, Math.round(g.at.x + dx));
-      const y = Math.max(40, Math.round(g.at.y + dy));
-      planner.update((d) => placeStation(d, at.id, { x, y }));
+      g.moved ||= Math.hypot(dx, dy) * scale >= SLIP;
+      if (!g.moved) return;
+      put(planner, g.at, { x: g.at.x + dx, y: g.at.y + dy });
     },
-    onPointerUp: () => (grip.current = null),
+    onPointerUp: () => {
+      if (at.region && grip.current && !grip.current.moved)
+        planner.openRegion(at.id);
+      grip.current = null;
+    },
     onPointerCancel: () => (grip.current = null),
   });
 }
@@ -47,7 +71,7 @@ function Zoom(props: {
 }) {
   const { scale, set, reset } = props;
   const step = (by: number) => () =>
-    set(Math.min(1.4, Math.max(0.5, Math.round((scale + by) * 10) / 10)));
+    set(Math.min(1.4, Math.max(MIN_SCALE, Math.round((scale + by) * 10) / 10)));
   return (
     <div className="map-zoom" role="group" aria-label="Kartengröße">
       <button aria-label="Verkleinern" onClick={step(-0.1)}>
@@ -62,40 +86,58 @@ function Zoom(props: {
   );
 }
 
-function extent(stations: StationNode[], place: Place) {
-  const width = Math.max(...stations.map((s) => s.x)) + MARGIN;
-  const height =
-    Math.max(...stations.map((s) => s.y + place(s.id).height / 2)) + 20;
-  return { width, height };
+function extent(nodes: SceneNode[], place: Place): Extent {
+  const width = Math.max(0, ...nodes.map((s) => s.x)) + MARGIN;
+  const bottom = nodes.map((s) => s.y + place(s.id).height / 2);
+  return { width, height: Math.max(0, ...bottom) + 20 };
+}
+
+function rowsOf(planner: Planner, { id, load, region, border }: SceneNode) {
+  if (border) return BORDER_ROWS;
+  if (region) return REGION_ROWS;
+  return rowsAt(planner.draft.sites, id, load?.local ?? 0);
 }
 
 function placeOf(planner: Planner) {
-  const { stations } = planner.analysis.network;
-  const nodes = new Map(
-    stations.map((s, i) => {
-      const { local } = planner.stations[i];
-      const rows = rowsAt(planner.draft.sites, s.id, local);
-      return [s.id, { x: s.x, y: s.y, height: cardHeight(rows) }];
+  const { nodes, nodeOf } = planner.scene;
+  const places = new Map(
+    nodes.map((n) => {
+      const height = cardHeight(rowsOf(planner, n));
+      return [n.id, { x: n.x, y: n.y, height }];
     }),
   );
-  return (id: string) => nodes.get(id)!;
+  return (station: string) => places.get(nodeOf(station))!;
+}
+
+type CardProps = Props & { node: SceneNode; place: Place; scale: number };
+
+function Card(props: CardProps) {
+  const { planner, start, target, node, place, scale } = props;
+  const grip = useStationMove(planner, scale)(node);
+  const { height } = place(node.id);
+  const { load, region } = node;
+  const card = { planner, node, height, target: target === node.id };
+  if (node.border) return <BorderCard {...card} />;
+  if (region) return <RegionCard {...card} {...{ region, grip }} />;
+  if (!load) return null;
+  return <StationCard {...{ planner, load, start, target, height, grip }} />;
 }
 
 function Canvas(props: Props & { view: Point & { scale: number } }) {
-  const { planner, start, target, view } = props;
-  const move = useStationMove(planner, view.scale);
+  const { planner, view } = props;
+  const { nodes } = planner.scene;
   const place = placeOf(planner);
-  const { width, height } = extent(planner.analysis.network.stations, place);
+  const { width, height } = extent(nodes, place);
   const transform = `translate(${view.x}px, ${view.y}px) scale(${view.scale})`;
   return (
     <div className="map-canvas" style={{ width, height, transform }}>
       <MapLines planner={planner} place={place} size={[width, height]} />
-      {planner.stations.map((load) => (
-        <StationCard
-          key={load.station.id}
-          {...{ planner, load, start, target }}
-          height={place(load.station.id).height}
-          grip={move(load.station)}
+      {nodes.map((node) => (
+        <Card
+          key={node.id}
+          {...props}
+          {...{ node, place }}
+          scale={view.scale}
         />
       ))}
     </div>
@@ -103,9 +145,16 @@ function Canvas(props: Props & { view: Point & { scale: number } }) {
 }
 
 export function NetworkMap(props: Props) {
-  const { frame, view, zoom, reset, panning, handlers } = useMapView();
+  const { planner } = props;
+  const size = extent(planner.scene.nodes, placeOf(planner));
+  const whole = !!planner.draft.regions;
+  const { frame, view, zoom, reset, panning, handlers } = useMapView(
+    size,
+    whole,
+  );
   return (
     <div className="map-frame">
+      <RegionBar planner={planner} />
       <div
         ref={frame}
         className={`map-view ${panning ? 'is-panning' : ''}`}
@@ -114,7 +163,7 @@ export function NetworkMap(props: Props) {
         <Canvas {...props} view={view} />
       </div>
       <Zoom scale={view.scale} set={zoom} reset={reset} />
-      <MapLegend />
+      <MapLegend planned={!!planner.draft.standalone} />
     </div>
   );
 }

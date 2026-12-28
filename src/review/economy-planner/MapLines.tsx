@@ -104,7 +104,8 @@ export function MapLines(props: {
   size: [number, number];
 }) {
   const { planner, place, size } = props;
-  const { filter, sections } = planner;
+  const { filter } = planner;
+  const { sections } = planner.scene;
   const shown = (id: Commodity) => !filter.length || filter.includes(id);
   const drawn = sections.flatMap((section) =>
     lanes(section, place, shown).map((lane) => ({

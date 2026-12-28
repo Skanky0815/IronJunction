@@ -59,11 +59,26 @@ test('places and moves a coal mine and updates its goods flows', async ({
   expect(after.y - before.y).toBeCloseTo(30, 0);
 
   await page.getByRole('tab', { name: 'Tagessimulation' }).click();
-  await expect(page.getByTestId('day-Kohle')).toContainText('60 t');
+  await expect(page.getByTestId('day-Kohle')).toContainText('300 t');
   await page.getByRole('slider', { name: 'Uhrzeit' }).fill('12');
-  await expect(page.getByTestId('day-Kohle')).toContainText('30 t');
+  await expect(page.getByTestId('day-Kohle')).toContainText('150 t');
 
   await page.reload();
   await expect(arrow('lindenau', 'falkenried~lindenau')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('opens the network of a country in a small window', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 680 });
+  await page.goto('/wirtschaftsplaner.html');
+  await page.getByRole('button', { name: 'Neu mit Ländern' }).click();
+  const map = (await page.locator('.map-view').boundingBox())!;
+  const saxony = page.locator('[data-station="ort-Dresden"]');
+  const card = (await saxony.boundingBox())!;
+  expect(card.x + card.width).toBeLessThanOrEqual(map.x + map.width);
+  expect(card.y + card.height).toBeLessThanOrEqual(map.y + map.height);
+  await saxony.click();
+  await expect(page.locator('[data-station="ort-Zwickau"]')).toBeVisible();
+  await page.getByRole('button', { name: '← Länderkarte' }).click();
+  await expect(page.locator('[data-station="ort-Zwickau"]')).toHaveCount(0);
 });

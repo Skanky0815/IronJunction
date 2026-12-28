@@ -82,3 +82,9 @@
 .day-view .commodity-icon {
   position: static;
 }
+.country-view li {
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+}
+.country-view tbody th small + small {
+  margin-top: 4px;
+}

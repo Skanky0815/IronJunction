@@ -53,19 +53,26 @@ export function SectionSummary(props: {
   );
 }
 
+function StationHeads() {
+  return (
+    <thead>
+      <tr>
+        <th>Station</th>
+        <th>Eingang</th>
+        <th>Ausgang</th>
+        <th>örtlich</th>
+      </tr>
+    </thead>
+  );
+}
+
 function Stations({ planner }: { planner: Planner }) {
+  const shown = planner.stations.filter((s) => planner.inScope(s.station.id));
   return (
     <table>
-      <thead>
-        <tr>
-          <th>Station</th>
-          <th>Eingang</th>
-          <th>Ausgang</th>
-          <th>örtlich</th>
-        </tr>
-      </thead>
+      <StationHeads />
       <tbody>
-        {planner.stations.map((s) => (
+        {shown.map((s) => (
           <tr key={s.station.id}>
             <th scope="row">{s.station.name}</th>
             <td>
@@ -85,7 +92,7 @@ function Stations({ planner }: { planner: Planner }) {
 }
 
 export function TrafficTable({ planner }: { planner: Planner }) {
-  const used = planner.sections.filter((s) => s.flows > 0);
+  const used = planner.scene.sections.filter((s) => s.flows > 0);
   return (
     <>
       <p className="note">

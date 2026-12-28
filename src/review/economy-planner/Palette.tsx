@@ -55,9 +55,9 @@ function stationName(id: string) {
 }
 
 function Removed(props: Props) {
-  const { sites } = props.planner.draft;
+  const { sites, standalone } = props.planner.draft;
   const missing = BASE_SITES.filter((b) => !sites.some((s) => s.id === b.id));
-  if (!missing.length) return null;
+  if (standalone || !missing.length) return null;
   return (
     <details>
       <summary>Entfernter Bestand ({missing.length})</summary>
@@ -84,8 +84,9 @@ function StationForm({ planner }: { planner: Planner }) {
       onSubmit={(e) => {
         e.preventDefault();
         if (!name.trim()) return;
+        const hub = planner.region?.hub ?? null;
         const id = nextId('knoten-', planner.draft.stations);
-        planner.update((d) => addStation(d, name.trim()));
+        planner.update((d) => addStation(d, name.trim(), hub));
         planner.select({ kind: 'station', id });
         setName('');
       }}

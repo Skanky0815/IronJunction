@@ -4,10 +4,12 @@ import { tonnes } from '../../ui/ledger/format';
 import { AmountInput } from './AmountInput';
 import type { PortBalance } from './analysis';
 import { ChainRequest } from './ChainRequest';
-import { addFlow, removePort, setPort } from './draft';
+import { removePort, setPort } from './draft';
 import { pieces, RELEASE_NAMES, releaseOf, wagonFor, wagonPace } from './goods';
 import { accepts, goodsOf, isNeed } from './needs';
 import { portName, type PortRef } from './model';
+import { connectSupplier, suppliersOf } from './share';
+import { Suppliers } from './Suppliers';
 import type { Planner } from './use-planner';
 
 const refOf = (b: PortBalance): PortRef => ({
@@ -39,10 +41,23 @@ function partnersOf(planner: Planner, balance: PortBalance) {
 function connect(planner: Planner, own: PortBalance, partner: PortBalance) {
   const [from, to] =
     own.direction === 'outputs' ? [own, partner] : [partner, own];
-  const amount =
-    Math.min(own.open, partner.open) ||
-    Math.min(own.port.amount, partner.port.amount);
-  planner.update((d) => addFlow(d, refOf(from), refOf(to), amount));
+  planner.update((d) => connectSupplier(d, refOf(from), refOf(to)));
+}
+
+function promptOf({ analysis }: Planner, balance: PortBalance) {
+  if (balance.direction === 'outputs') return 'Ziel';
+  const linked = suppliersOf(analysis, refOf(balance)).length > 0;
+  return linked ? 'Weiteren Lieferanten' : 'Lieferant';
+}
+
+function Supply(props: { planner: Planner; balance: PortBalance }) {
+  if (props.balance.direction === 'outputs') return null;
+  return (
+    <>
+      <Suppliers {...props} />
+      <ChainRequest {...props} />
+    </>
+  );
 }
 
 function Assign(props: { planner: Planner; balance: PortBalance }) {
@@ -60,7 +75,7 @@ function Assign(props: { planner: Planner; balance: PortBalance }) {
         if (partner) connect(planner, balance, partner);
       }}
     >
-      <option value="">{outgoing ? 'Ziel' : 'Lieferant'} zuordnen …</option>
+      <option value="">{promptOf(planner, balance)} zuordnen …</option>
       {partners.map((p) => (
         <option key={refKey(p)} value={refKey(p)}>
           {p.port.id !== balance.port.id && `${portName(p.port)} · `}
@@ -117,9 +132,7 @@ export function PortRow(props: { planner: Planner; balance: PortBalance }) {
         ×
       </button>
       <Status planner={planner} balance={balance} />
-      {direction === 'inputs' && (
-        <ChainRequest planner={planner} balance={balance} />
-      )}
+      <Supply planner={planner} balance={balance} />
       <Assign planner={planner} balance={balance} />
     </div>
   );

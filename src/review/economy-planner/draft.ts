@@ -10,6 +10,7 @@ import {
   type PlannedLine,
   type Point,
   type PortRef,
+  type Region,
   type Site,
 } from './model';
 import { accepts, isNeed, NEED_IDS } from './needs';
@@ -147,7 +148,8 @@ export function addFlow(
     (f) =>
       f.from.site === from.site &&
       f.from.port === from.port &&
-      f.to.site === to.site,
+      f.to.site === to.site &&
+      f.to.port === to.port,
   );
   if (exists || !accepts(to.port, from.port) || from.site === to.site)
     return draft;
@@ -166,15 +168,39 @@ export function removeFlow(draft: Draft, id: string): Draft {
   return { ...draft, flows: draft.flows.filter((f) => f.id !== id) };
 }
 
-export function addStation(draft: Draft, name: string): Draft {
-  const station = { id: nextId('knoten-', draft.stations), name };
-  return { ...draft, stations: [...draft.stations, station] };
+function editRegions(draft: Draft, change: (region: Region) => Region): Draft {
+  return draft.regions
+    ? { ...draft, regions: draft.regions.map(change) }
+    : draft;
+}
+
+export function placeRegion(draft: Draft, hub: string, at: Point): Draft {
+  return editRegions(draft, (r) => (r.hub === hub ? { ...r, at } : r));
+}
+
+export function addStation(
+  draft: Draft,
+  name: string,
+  hub: string | null = null,
+): Draft {
+  const id = nextId('knoten-', draft.stations);
+  const next = { ...draft, stations: [...draft.stations, { id, name }] };
+  if (!hub) return next;
+  const joined = editRegions(next, (r) =>
+    r.hub === hub ? { ...r, stations: [...r.stations, id] } : r,
+  );
+  return setAdministration(joined, id, draft.administrations[hub] ?? null);
 }
 
 export function removeStation(draft: Draft, id: string): Draft {
   if (!draft.stations.some((s) => s.id === id)) return draft;
+  if (draft.regions?.some((r) => r.hub === id)) return draft;
+  const left = editRegions(draft, (r) => ({
+    ...r,
+    stations: r.stations.filter((s) => s !== id),
+  }));
   return prune({
-    ...draft,
+    ...left,
     positions: without(draft.positions, id),
     administrations: without(draft.administrations, id),
     stations: draft.stations.filter((s) => s.id !== id),

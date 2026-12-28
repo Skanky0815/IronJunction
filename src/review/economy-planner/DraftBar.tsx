@@ -1,14 +1,10 @@
 import { useRef, useState } from 'react';
-import { baseDraft, emptyDraft, nextId } from './draft';
+import { baseDraft, emptyDraft } from './draft';
 import { exportDraft, importDraft } from './draft-format';
-import type { Library } from './draft-store';
+import { addDraft, type Library } from './draft-store';
 import type { Draft } from './model';
+import { openNewStates } from './new-states';
 import type { Planner } from './use-planner';
-
-function add(library: Library, make: (id: string) => Draft): Library {
-  const draft = make(nextId('entwurf-', library.drafts));
-  return { drafts: [...library.drafts, draft], current: draft.id };
-}
 
 function remove(library: Library, id: string): Library {
   const drafts = library.drafts.filter((d) => d.id !== id);
@@ -68,7 +64,7 @@ function DraftName({ planner }: { planner: Planner }) {
 function NewDrafts({ planner }: { planner: Planner }) {
   const { changeLibrary, draft } = planner;
   const create = (make: (id: string) => Draft) => () =>
-    changeLibrary((l) => add(l, make));
+    changeLibrary((l) => addDraft(l, make));
   return (
     <>
       <button onClick={create((id) => baseDraft(id, 'Neuer Entwurf'))}>
@@ -77,6 +73,7 @@ function NewDrafts({ planner }: { planner: Planner }) {
       <button onClick={create((id) => emptyDraft(id, 'Leeres Netz'))}>
         Neu ohne Betriebe
       </button>
+      <button onClick={() => openNewStates(planner)}>Neu mit Ländern</button>
       <button
         onClick={create((id) => ({
           ...structuredClone(draft),
@@ -112,7 +109,7 @@ async function readFile(
 ) {
   try {
     const draft = importDraft(await file.text());
-    planner.changeLibrary((l) => add(l, (id) => ({ ...draft, id })));
+    planner.changeLibrary((l) => addDraft(l, (id) => ({ ...draft, id })));
     report(null);
   } catch (error) {
     report((error as Error).message);

@@ -1,6 +1,7 @@
 import type { Need } from './needs';
 
-export type TownSize = 'grossstadt' | 'kreisstadt' | 'stadt' | 'dorf';
+export type TownSize =
+  'grossstadt' | 'provinz' | 'kreisstadt' | 'stadt' | 'dorf';
 export type Town = {
   name: string;
   residents: string;
@@ -21,6 +22,11 @@ export const TOWNS: Record<TownSize, Town> = {
     'Großstadt',
     '500.000 bis 1 Mio. Einwohner',
     [120, 240, 60, 56],
+  ),
+  provinz: town(
+    'Provinzhauptstadt',
+    '100.000 bis 500.000 Einwohner',
+    [84, 150, 45, 42],
   ),
   kreisstadt: town(
     'Kreisstadt',

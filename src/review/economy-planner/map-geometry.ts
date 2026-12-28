@@ -3,10 +3,23 @@ import type { Point, Site } from './model';
 import type { SectionLoad } from './traffic';
 
 export const CARD_WIDTH = 164;
+export const COLUMN = 250;
+export const ROW_GAP = 84;
 const HEADER = 26;
 const ROW = 21;
 const FOOTER = 8;
 const LANE = 13;
+const LABEL = 18;
+
+export type Box = Point & { height: number };
+const SPACE = 12;
+
+export function overlaps(a: Box, b: Box) {
+  return (
+    Math.abs(a.x - b.x) < CARD_WIDTH + SPACE &&
+    Math.abs(a.y - b.y) < (a.height + b.height) / 2 + SPACE
+  );
+}
 
 export type Lane = {
   key: string;
@@ -42,6 +55,13 @@ function between(a: Point, b: Point, t: number): Point {
   return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
 }
 
+function course(a: Point, b: Point) {
+  const [dx, dy] = [b.x - a.x, b.y - a.y];
+  const length = Math.hypot(dx, dy) || 1;
+  const normal = { x: -dy / length, y: dx / length };
+  return { normal, flat: Math.abs(dx) > 2 * Math.abs(dy) };
+}
+
 export function lanes(
   section: SectionLoad,
   place: (station: string) => Point & { height: number },
@@ -49,13 +69,12 @@ export function lanes(
 ): Lane[] {
   const { a, b } = section.line;
   const [pa, pb] = [place(a), place(b)];
-  const length = Math.hypot(pb.x - pa.x, pb.y - pa.y) || 1;
-  const normal = { x: -(pb.y - pa.y) / length, y: (pb.x - pa.x) / length };
+  const { normal, flat } = course(pa, pb);
   const loads = section.directions.flatMap((d) =>
     d.goods.filter((g) => shown(g.commodity)).map((g) => ({ ...g, d })),
   );
   return loads.map(({ d, ...goods }, i) => {
-    const shift = (i - (loads.length - 1) / 2) * LANE;
+    const shift = (i - (loads.length - 1) / 2) * (flat ? LABEL : LANE);
     const moved = (p: Point) => ({
       x: p.x + normal.x * shift,
       y: p.y + normal.y * shift,
@@ -68,7 +87,7 @@ export function lanes(
       ...goods,
       start: forward ? nearA : nearB,
       end: forward ? nearB : nearA,
-      label: between(nearA, nearB, (i + 1) / (loads.length + 1)),
+      label: between(nearA, nearB, flat ? 0.5 : (i + 1) / (loads.length + 1)),
     };
   });
 }

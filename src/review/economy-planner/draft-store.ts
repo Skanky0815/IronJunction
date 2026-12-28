@@ -1,4 +1,4 @@
-import { baseDraft } from './draft';
+import { baseDraft, nextId } from './draft';
 import { DRAFT_VERSION, readDraft } from './draft-format';
 import type { Draft } from './model';
 
@@ -54,4 +54,12 @@ export function saveLibrary(storage: Storage, { drafts, current }: Library) {
   } catch {
     return false;
   }
+}
+
+export function addDraft(
+  library: Library,
+  make: (id: string) => Draft,
+): Library {
+  const draft = make(nextId('entwurf-', library.drafts));
+  return { drafts: [...library.drafts, draft], current: draft.id };
 }

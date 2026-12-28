@@ -61,7 +61,9 @@ function Head({ planner, load, grip }: Props) {
         <RailwayEmblem region={station.administration} />
       )}
       <strong>{station.name}</strong>
-      <small>{free ? `${free} frei` : STATION_NAMES[station.kind]}</small>
+      {!planner.draft.standalone && (
+        <small>{free ? `${free} frei` : STATION_NAMES[station.kind]}</small>
+      )}
     </button>
   );
 }

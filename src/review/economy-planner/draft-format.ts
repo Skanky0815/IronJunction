@@ -3,7 +3,7 @@ import { isCommodity } from './goods';
 import { accepts, isNeed } from './needs';
 import { port } from './templates';
 import { TOWN_SIZES } from './towns';
-import { BASE_STATIONS } from './base-network';
+import { baseStations } from './base-network';
 import {
   SPARE_PARTS,
   type Draft,
@@ -12,6 +12,7 @@ import {
   type PlannedLine,
   type Point,
   type Port,
+  type Region,
   type PortRef,
   type Site,
 } from './model';
@@ -130,6 +131,23 @@ function readPoint(value: unknown): Point {
   return { x: quantity(x, 'Position'), y: quantity(y, 'Position') };
 }
 
+function readRegion(r: Data): Region {
+  return {
+    hub: text(r.hub, 'Land'),
+    name: text(r.name, 'Name des Landes'),
+    at: readPoint(r.at),
+    stations: names(r.stations, 'Orte des Landes'),
+  };
+}
+
+function checkRegions({ regions = [], stations }: Draft) {
+  const known = new Set(stations.map((s) => s.id));
+  const members = regions.flatMap((r) => r.stations);
+  unique(members, 'Ort eines Landes');
+  if (members.some((id) => !known.has(id))) fail('Land ohne Station');
+  if (regions.some((r) => !r.stations.includes(r.hub))) fail('Hauptstadt');
+}
+
 function readRailway(value: unknown) {
   return supplierIds.find((id) => id === value) ?? fail('Bahnverwaltung');
 }
@@ -151,7 +169,7 @@ function checkReferences(draft: Draft) {
     draft.flows.map((f) => f.id),
     'Warenlauf',
   );
-  const stations = [...BASE_STATIONS, ...draft.stations].map((s) => s.id);
+  const stations = [...baseStations(draft), ...draft.stations].map((s) => s.id);
   unique(stations, 'Stationskennung');
   const has = (ref: PortRef, side: 'inputs' | 'outputs') =>
     draft.sites.some(
@@ -167,6 +185,7 @@ function checkReferences(draft: Draft) {
   for (const l of draft.lines)
     if (l.a === l.b || !stations.includes(l.a) || !stations.includes(l.b))
       fail('Strecke ohne Station');
+  checkRegions(draft);
   return draft;
 }
 
@@ -175,6 +194,10 @@ export function readDraft(value: unknown): Draft {
   return checkReferences({
     id: text(d.id, 'Kennung'),
     name: text(d.name, 'Name'),
+    ...(d.standalone === true && { standalone: true }),
+    ...(d.regions !== undefined && {
+      regions: list(d.regions, 'Länder', readRegion),
+    }),
     sites: list(d.sites, 'Betriebe', readSite),
     flows: list(d.flows, 'Warenläufe', readFlow),
     stations: list(d.stations, 'Stationen', (s) => ({
