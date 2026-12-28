@@ -4,6 +4,7 @@ import { surface, tube } from './platform-primitives';
 import { bavarianCoaches, type BayVariant } from '../shared/bay-express';
 const black = 0x303733;
 const roof = 0x393a39;
+export { roof as bayRoofColor };
 function roofProfile(crown: number, x: number, half: number, edge: number) {
   return Array.from({ length: 17 }, (_, i) => {
     const a = ((i - 8) * Math.PI) / 16;

@@ -1,3 +1,4 @@
+import { isThreeAxle } from '../shared/three-axle-coaches';
 import { expressPivot } from './express-coach-layout';
 import { expressIsAxle, expressWheelLayers } from './express-coach-wheels';
 import type { Container } from './scene';
@@ -17,7 +18,7 @@ export function expressArticulation(
 ) {
   const parts = placedExpressCoach(variant, angle);
   const { bogies, wheels } =
-    variant === 'sax503'
+    isThreeAxle(variant) || variant === 'sax503' || variant === 'sax122'
       ? { bogies: [], wheels: [expressWheelLayers(car, parts, palette)] }
       : makeBogies(parts, palette);
   const gangway = new ModelLayer({ label: 'express-gangways' });

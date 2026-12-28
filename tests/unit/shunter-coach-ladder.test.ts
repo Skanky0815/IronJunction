@@ -76,27 +76,40 @@ it.each(['ab3', 'b3', 'bc3', 'c3', 'd3', 'cc', 'abc4', 'ab4'])(
   },
 );
 
-it.each(['ab4u', 'b4u', 'bc4u', 'c4u', 'sax09', 'sax10', 'sax503', 'sax250'])(
-  'uses the door stairs at both ends of %s',
-  (key) => {
-    const v = wagonVehicle(
-      wagonClasses.find((c) => c.key === key)!,
-      { id: key, number: '1', owner: 'K.P.E.V.' },
-    );
-    const frame = modeledWagon(v)!.parts.find((p) => p.id === 'express:frame')!;
-    for (const end of [-1, 1] as const) {
-      const stand = wagonPersonnelAnchor(v, end)!;
-      expect(rideStyle(v, end)).toBe('door-ladder');
-      expect(stand.x * end).toBeGreaterThan(0);
-      expect(
-        frame.shapes.some(
-          (s) =>
-            s.kind === 'box' &&
-            Math.abs(s.from.z + s.size.z - stand.z) < 1e-6 &&
-            Math.abs(stand.x - s.from.x - s.size.x / 2) < s.size.x / 2 &&
-            Math.abs(stand.y - s.from.y - s.size.y / 2) < s.size.y / 2,
-        ),
-      ).toBe(true);
-    }
-  },
-);
+it.each([
+  'ab4u',
+  'b4u',
+  'bc4u',
+  'c4u',
+  'sax09',
+  'sax10',
+  'sax503',
+  'sax250',
+  'sax1808',
+  'sax64',
+  'sax1047',
+  'sax24',
+  'sax959',
+  'pr1184',
+  'bay1270',
+])('uses the door stairs at both ends of %s', (key) => {
+  const v = wagonVehicle(
+    wagonClasses.find((c) => c.key === key)!,
+    { id: key, number: '1', owner: 'K.P.E.V.' },
+  );
+  const frame = modeledWagon(v)!.parts.find((p) => p.id === 'express:frame')!;
+  for (const end of [-1, 1] as const) {
+    const stand = wagonPersonnelAnchor(v, end)!;
+    expect(rideStyle(v, end)).toBe('door-ladder');
+    expect(stand.x * end).toBeGreaterThan(0);
+    expect(
+      frame.shapes.some(
+        (s) =>
+          s.kind === 'box' &&
+          Math.abs(s.from.z + s.size.z - stand.z) < 1e-6 &&
+          Math.abs(stand.x - s.from.x - s.size.x / 2) < s.size.x / 2 &&
+          Math.abs(stand.y - s.from.y - s.size.y / 2) < s.size.y / 2,
+      ),
+    ).toBe(true);
+  }
+});

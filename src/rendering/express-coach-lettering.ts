@@ -1,3 +1,5 @@
+import { emblemX } from './prussian-platform-coach';
+import { threeAxle, isThreeAxle } from '../shared/three-axle-coaches';
 import {
   isSaxCoach,
   saxCoaches,
@@ -32,6 +34,9 @@ export function expressLettering(
   sideView: boolean,
   vehicleNumber?: string,
 ) {
+  if (isThreeAxle(variant)) {
+    return regionalLabels(object, variant, angle, sideView, vehicleNumber);
+  }
   if (isSaxCoach(variant))
     return saxLettering(object, variant, angle, sideView, vehicleNumber);
   if (isBayCoach(variant))
@@ -118,20 +123,21 @@ function saxLettering(
   number?: string,
 ) {
   const serial = number?.match(/\d+$/)?.[0] ?? saxCoaches[key].number;
-  const legends = wagonLegends(car, angle, flat, []);
+  const enamel = hasEnamel(key);
+  const plates = saxMarks(key);
+  const legends = wagonLegends(car, angle, flat, plates);
   const panels = saxPanels(key, serial);
-  const enamel = key === 'sax503' || key === 'sax250';
   for (const s of [-1, 1]) {
     for (const [text, x, z, h] of panels)
       legends.add(
-        saxLabel(text, enamel && text === serial),
+        saxPanelLabel(key, text, serial, enamel),
         wallSpec(point(x, s * 1.505, z), angle, s, h / 32),
       );
     const x = expressModelX(key, 9.18) + 0.05;
     for (const [text, y, z, h] of [
       ['K.Sächs.Sts.E.B.', 0, 3.64, 0.095],
       [serial, 0.72, 3.36, 0.123],
-      [key === 'sax10' ? 'ABCCü' : 'ABBü', 0.72, 3.205, 0.087],
+      [saxCoaches[key].model.split(' · ')[0], 0.72, 3.205, 0.087],
     ] as const) {
       const spec = wallSpec(point(s * x, s * y, z), angle, s, h / 32);
       legends.add(saxLabel(text), { ...spec, along: spec.along - Math.PI / 2 });
@@ -156,9 +162,100 @@ function saxPanels(key: SaxCoach, serial: string) {
         [
           label,
           x,
-          key === 'sax503' || key === 'sax250' ? 1.94 : 1.75,
-          0.215,
+          hasEnamel(key) ? 1.94 : 1.75,
+          label === 'Schlafabteilung' ? 0.176 : 0.215,
         ] as const,
     ),
   ] as const;
+}
+
+function regionalLabels(
+  object: Container,
+  variant: keyof typeof threeAxle,
+  angle: number,
+  sideView: boolean,
+  vehicleNumber?: string,
+) {
+  const pr = variant === 'pr1184';
+  const y = pr ? 1.495 : 1.555;
+  const legends = wagonLegends(object, angle, sideView, regionalPlate(pr, y));
+  for (const s of [-1, 1]) {
+    const number =
+      vehicleNumber?.match(/\d+$/)?.[0] ?? threeAxle[variant].number;
+    for (const [text, x, z, h] of [
+      [pr ? '2' : 'I', pr ? -3.8 : -2.6, 1.765, 0.235],
+      [pr ? '3' : 'II', pr ? 3.8 : 3.64, 1.765, 0.235],
+      [number, pr ? emblemX(s) : -0.52, pr ? 3.015 : 1.49, pr ? 0.086 : 0.12],
+    ] as const)
+      legends.add(
+        {
+          ...saxLabel(text),
+          fill: pr && text !== number ? 0xfafafa : 0xe6ca86,
+        },
+        wallSpec(point(x, s * y, z), angle, s, h / 32),
+      );
+  }
+  legends.mount();
+}
+
+function regionalPlate(pr: boolean, y: number) {
+  return {
+    mark: pr ? 'preussenCoach' : 'bayern',
+    x: pr ? emblemX(1) : -0.52,
+    reverseX: pr ? emblemX(-1) : -0.52,
+    y,
+    z: pr ? 1.7 : 1.815,
+    height: pr ? 0.46 : 0.49,
+  } as const;
+}
+function coachArms(key: 'sax1808' | 'sax64') {
+  return saxSigns[key].classes.map(([, x]) => ({
+    mark: 'sachsen' as const,
+    x: key === 'sax64' ? (x < 0 ? -4.5 : 6.06) : x - Math.sign(x) * 0.37,
+    y: 1.482,
+    z: 1.75,
+    height: 0.31,
+  }));
+}
+function hasEnamel(key: SaxCoach) {
+  return (
+    key === 'sax122' ||
+    key === 'sax503' ||
+    key === 'sax250' ||
+    key === 'sax24' ||
+    key === 'sax959'
+  );
+}
+function crownPlates(key: 'sax122' | 'sax503' | 'sax250' | 'sax24' | 'sax959') {
+  return saxSigns[key].classes.map(([, x]) => ({
+    mark: 'saxonCrown' as const,
+    x,
+    y: 1.477,
+    z: 1.66,
+    height: 0.175,
+  }));
+}
+
+function saxMarks(key: SaxCoach) {
+  if (key === 'sax1047')
+    return [-5.9, 6.88].map((x) => ({
+      mark: 'sachsen' as const,
+      x,
+      y: 1.482,
+      z: 1.75,
+      height: 0.36,
+    }));
+  if (hasEnamel(key)) return crownPlates(key);
+  return key === 'sax1808' || key === 'sax64' ? coachArms(key) : [];
+}
+function saxPanelLabel(
+  key: SaxCoach,
+  text: string,
+  serial: string,
+  enamel: boolean,
+) {
+  return (key === 'sax1808' || key === 'sax64' || key === 'sax1047') &&
+    text !== serial
+    ? { ...saxLabel(text), fill: 0xfff9ec }
+    : saxLabel(text, enamel && text === serial);
 }

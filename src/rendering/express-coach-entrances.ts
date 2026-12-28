@@ -15,7 +15,7 @@ export function expressEntrances(variant: ExpressVariant) {
     ]),
   );
 }
-function door(variant: ExpressVariant, end: number, side: number) {
+export function door(variant: ExpressVariant, end: number, side: number) {
   const hinge = point(end * 9.16, side * (E.entranceHalfWidth + 0.03));
   return {
     ...expressPart(

@@ -25,6 +25,15 @@ function coach(c: WagonClass) {
     ?.split(' · ')
     .at(-1)
     ?.replace(/ \(\d{4}\)$/, '');
+  if (c.key === 'pr1184') return 'Preußen · Ic3 · II./III. Klasse';
+  if (c.key === 'bay1270') return 'Bayern · Blatt 65 · I./II. Klasse';
+  if (c.key === 'sax959')
+    return 'Görlitz 1903 · I.–III. Klasse mit Mitteleinstieg';
+  if (c.key === 'sax24') return 'Görlitz 1901 · Gesellschaftswagen I. Klasse';
+  if (c.key === 'sax1047')
+    return 'Görlitz 1914 · II./III. Klasse mit Schlafabteilung';
+  if (c.key === 'sax64') return 'Görlitz 1913 · I./II. Klasse';
+  if (c.key === 'sax1808') return 'Sachsen · C4ü Sa 07 · III. Klasse';
   if (c.key === 'sax250') return 'Sachsen 1896 · Vierachser mit Oberlicht';
   if (c.key === 'sax503') return 'Sachsen · Dreiachser mit Oberlicht';
   if (c.key === 'sax10') return 'Sachsen um 1910 · I.–III. Klasse';

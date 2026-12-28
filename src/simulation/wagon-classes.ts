@@ -1,3 +1,4 @@
+import { threeAxle, type ThreeAxle } from '../shared/three-axle-coaches';
 import { isSaxCoach, saxCoaches } from '../shared/sax-express';
 import { bay310Style, saxonStyle } from '../shared/flat-wagon-variants';
 import { localCars } from '../shared/bay-local-spec';
@@ -94,16 +95,18 @@ const bavarianFreight = new Set([
 function withSpeed(c: WagonDraft): WagonClass {
   const maxSpeed = WAGON_SPEEDS[c.key];
   if (!maxSpeed) throw Error(`Keine Höchstgeschwindigkeit für ${c.mark}.`);
-  const assumed = c.assumed.includes(SPEED_FACT)
-    ? c.assumed
-    : [...c.assumed, SPEED_FACT];
+  const assumed =
+    c.key === 'pr1184' || c.assumed.includes(SPEED_FACT)
+      ? c.assumed
+      : [...c.assumed, SPEED_FACT];
   const suppliers: readonly Railway[] =
     c.shape === 'mail' ||
     c.key === 'pwpost' ||
     workVariant(c.key) ||
     /^A(?:[1-9]|10|11)$/.test(c.pattern ?? '')
       ? railwayIds
-      : c.key === 'pwpostl' ||
+      : c.key === 'bay1270' ||
+          c.key === 'pwpostl' ||
           c.key === 'gwl' ||
           bay310Style(c.key) ||
           bavarianFreight.has(c.key) ||
@@ -117,6 +120,27 @@ function withSpeed(c: WagonDraft): WagonClass {
 }
 
 const saxData = {
+  sax959: {
+    since: 1903,
+    pattern: 'Görlitz · ABC4ü Sa 03 · lfd. Nr. 34a',
+    seats: '4 I. · 12 II. · 32 III. Klasse',
+  },
+  sax24: { since: 1901, pattern: 'Görlitz · A4ü 1901', seats: '16 I. Klasse' },
+  sax1047: {
+    since: 1914,
+    pattern: 'Görlitz · ABCCü 1914',
+    seats: '18 II. · 24 III. Klasse · 4 Schlafplätze',
+  },
+  sax64: {
+    since: 1913,
+    pattern: 'Görlitz · ABBü 1913',
+    seats: '8 I. · 30 II. Klasse',
+  },
+  sax1808: {
+    since: 1907,
+    pattern: 'Sachsen · C4ü Sa 07 · Blatt 132a',
+    seats: '72 III. Klasse',
+  },
   sax250: {
     since: 1896,
     pattern: 'Sachsen · Vierachser mit Oberlicht',
@@ -133,10 +157,8 @@ const saxData = {
     seats: '8 I. · 30 II. Klasse',
   },
 };
-function saxWagon(key: 'sax09' | 'sax10' | 'sax250'): WagonDraft {
-  const car = saxCoaches[key],
-    mixed = key === 'sax10',
-    early = key === 'sax250';
+function saxWagon(key: keyof typeof saxData): WagonDraft {
+  const car = saxCoaches[key];
   const [mark, name] = car.model.split(' · ');
   return {
     key,
@@ -154,12 +176,39 @@ function saxWagon(key: 'sax09' | 'sax10' | 'sax250'): WagonDraft {
     capacity: 0,
     loads: ['Reisende'],
     info:
-      'Sächsischer Schnellzugwagen mit ' +
-      (early ? 'sechs' : mixed ? 'acht' : 'sieben') +
-      ' Abteilen, Seitengang und geschlossenen Faltenbalgübergängen.',
-    assumed: early
-      ? [...saxEstimates(false), 'Eigengewicht']
-      : saxEstimates(mixed),
+      key === 'sax24'
+        ? 'Gesellschaftswagen der I. Klasse mit zwei Salons und zwei Abteilen.'
+        : `Sächsischer Schnellzugwagen mit ${car.centers.length} Abteilen, Seitengang und geschlossenen Faltenbalgübergängen.`,
+    assumed:
+      key !== 'sax09' && key !== 'sax10'
+        ? [...saxEstimates(false), 'Eigengewicht']
+        : saxEstimates(key === 'sax10'),
+  };
+}
+function regionalWagon(key: ThreeAxle): WagonDraft {
+  const car = threeAxle[key],
+    pr = key === 'pr1184';
+  const [mark, name] = car.model.split(' · ');
+  return {
+    key,
+    mark,
+    name,
+    model: car.model,
+    group: 'Person',
+    shape: 'corridor',
+    since: pr ? 1914 : 1899,
+    pattern: pr ? 'Preußen · Ic3' : 'Bayern · Blatt 65',
+    length: car.length,
+    weight: pr ? 20 : 21,
+    axles: 3,
+    axleBase: 2 * car.pivot,
+    seats: pr ? '16 II. · 26 III. Klasse' : '9 I. · 18 II. Klasse',
+    capacity: 0,
+    loads: ['Reisende'],
+    info: pr
+      ? 'Preußischer Nebenbahnwagen mit offener Bühne und geschlossenem Einstieg.'
+      : 'Bayerischer Durchgangswagen mit Seitengang und Tonnendach.',
+    assumed: ['Eigengewicht'],
   };
 }
 export const wagonClasses: WagonClass[] = [
@@ -168,6 +217,11 @@ export const wagonClasses: WagonClass[] = [
   ...bayWagons,
   saxWagon('sax09'),
   saxWagon('sax250'),
+  saxWagon('sax1808'),
+  saxWagon('sax64'),
+  saxWagon('sax1047'),
+  saxWagon('sax24'),
+  saxWagon('sax959'),
   saxWagon('sax10'),
   {
     key: 'sax503',
@@ -194,6 +248,8 @@ export const wagonClasses: WagonClass[] = [
       'Gebaut ab',
     ],
   } satisfies WagonDraft,
+  regionalWagon('pr1184'),
+  regionalWagon('bay1270'),
   ...localWagons,
   localBaggageWagon,
   localPostWagon,

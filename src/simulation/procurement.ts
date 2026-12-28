@@ -1,3 +1,4 @@
+import { threeAxle, isThreeAxle } from '../shared/three-axle-coaches';
 import { isSaxCoach, saxCoaches } from '../shared/sax-express';
 import { saxonRows } from './locomotive-rows-p';
 import { passengerNumber } from '../shared/p42-family';
@@ -62,8 +63,14 @@ const PERSON_OFFERS = [
   ...Object.keys(localCars),
   'sax09',
   'sax10',
+  ...Object.keys(threeAxle),
   'sax503',
   'sax250',
+  'sax1808',
+  'sax64',
+  'sax1047',
+  'sax24',
+  'sax959',
   'ab4u',
   'b4u',
   'bc4u',
@@ -126,13 +133,15 @@ function wagon(c: WagonClass, p: Purchase): Vehicle {
   const v = wagonVehicle(c, {
     administration: p.administration,
     id: p.id,
-    number: isSaxCoach(c.key)
-      ? c.mark + ' ' + (Number(saxCoaches[c.key].number) + p.serial - 1)
-      : c.key === 'bay243'
-        ? bay243Number(p.serial)
-        : isBay339(c.model)
-          ? bay339Number(p.serial, c.cab === 'always')
-          : `${c.mark} ${43100 + p.serial}`,
+    number: isThreeAxle(c.key)
+      ? c.mark + ' ' + (Number(threeAxle[c.key].number) + p.serial - 1)
+      : isSaxCoach(c.key)
+        ? c.mark + ' ' + (Number(saxCoaches[c.key].number) + p.serial - 1)
+        : c.key === 'bay243'
+          ? bay243Number(p.serial)
+          : isBay339(c.model)
+            ? bay339Number(p.serial, c.cab === 'always')
+            : `${c.mark} ${43100 + p.serial}`,
     owner: OWN_FLEET,
   });
   return { ...v, kind: loadKind(c) };

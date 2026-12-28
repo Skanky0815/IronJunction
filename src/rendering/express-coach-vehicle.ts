@@ -1,4 +1,16 @@
-import { sax09, sax10, sax250, sax503 } from '../shared/sax-express';
+import { threeAxle } from '../shared/three-axle-coaches';
+import {
+  sax122,
+  sax959,
+  sax24,
+  sax1047,
+  sax64,
+  sax1808,
+  sax09,
+  sax10,
+  sax250,
+  sax503,
+} from '../shared/sax-express';
 import { bavarianCoaches } from '../shared/bay-express';
 import { CORRIDOR_COACH_TEMPLATES } from '../shared/corridor-coach-templates';
 import type { Vehicle } from '../shared/types';
@@ -6,6 +18,14 @@ import type { ExpressModel, ExpressVariant } from './express-coach-spec';
 export function expressVehicleVariant(
   v: Pick<Vehicle, 'model'>,
 ): ExpressModel | undefined {
+  if (v.model === threeAxle.pr1184.model) return 'pr1184';
+  if (v.model === threeAxle.bay1270.model) return 'bay1270';
+  if (v.model === sax122.model) return 'sax122';
+  if (v.model === sax959.model) return 'sax959';
+  if (v.model === sax24.model) return 'sax24';
+  if (v.model === sax1047.model) return 'sax1047';
+  if (v.model === sax64.model) return 'sax64';
+  if (v.model === sax1808.model) return 'sax1808';
   if (v.model === sax250.model) return 'sax250';
   if (v.model === sax503.model) return 'sax503';
   if (v.model === sax10.model) return 'sax10';

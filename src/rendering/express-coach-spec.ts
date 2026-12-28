@@ -1,4 +1,11 @@
+import { threeAxle, type ThreeAxle } from '../shared/three-axle-coaches';
 import {
+  sax122,
+  sax959,
+  sax24,
+  sax1047,
+  sax64,
+  sax1808,
   sax09,
   sax10,
   sax250,
@@ -9,7 +16,7 @@ import { bavarianCoaches, type BayVariant } from '../shared/bay-express';
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
 export type ExpressVariant = 'c4u' | 'bc4u' | 'ab4u' | 'b4u';
-export type ExpressModel = ExpressVariant | BayVariant | SaxCoach;
+export type ExpressModel = ExpressVariant | BayVariant | SaxCoach | ThreeAxle;
 export const EXPRESS = {
   length: 19.775,
   bodyEnd: 9.18,
@@ -55,6 +62,14 @@ export const expressWindows = (variant: ExpressVariant) =>
 
 export const expressVariantLabel = (variant: ExpressModel) =>
   ({
+    sax122: sax122.model,
+    sax959: sax959.model,
+    sax24: sax24.model,
+    sax1047: sax1047.model,
+    sax64: sax64.model,
+    sax1808: sax1808.model,
+    pr1184: threeAxle.pr1184.model,
+    bay1270: threeAxle.bay1270.model,
     sax09: sax09.model,
     sax10: sax10.model,
     sax503: sax503.model,

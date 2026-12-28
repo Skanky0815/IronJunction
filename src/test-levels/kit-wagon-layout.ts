@@ -92,11 +92,12 @@ function looseConsists(wagons: Vehicle[], edgeId: string, status: string) {
 
 export function buildWagonLevel(type: WagonType) {
   const { loose, train, turned, curve } = vehicleSets(type);
+  const arcLength = Math.max(CURVE_ARC, totalLength(curve) + 2 * CURVE_END_GAP);
   const span = totalLength(loose) + GAP * (loose.length - 1);
   const length = Math.max(span, totalLength(train)) + 2 * MARGIN;
   const ids = (vehicles: Vehicle[]) => vehicles.map((v) => v.id);
   return levelState(
-    wagonTracks(length),
+    wagonTracks(length, arcLength),
     [...loose, ...train, ...turned, ...curve],
     [
       ...looseConsists(loose, VARIANT_TRACK, 'Variantenvergleich'),
@@ -112,7 +113,7 @@ export function buildWagonLevel(type: WagonType) {
         CURVE_CONSIST,
         ids(curve),
         CURVE_TRACK,
-        CURVE_RUN + CURVE_ARC - CURVE_END_GAP,
+        CURVE_RUN + arcLength - CURVE_END_GAP,
         'Bogen',
       ),
     ],

@@ -1,3 +1,4 @@
+import { isThreeAxle } from '../../shared/three-axle-coaches';
 import { isSaxCoach } from '../../shared/sax-express';
 import { wagonPresentation } from './wagon-presentation';
 import {
@@ -34,6 +35,7 @@ function gameUse(c: WagonClass) {
     return 'Beschaffbar · ohne eigenen Gepäckdienst';
   if (
     ['b4u', 'bc4u', 'c4u', 'bay01', 'bay08', 'bay11'].includes(c.key) ||
+    isThreeAxle(c.key) ||
     isSaxCoach(c.key)
   )
     return 'Beschaffbar';

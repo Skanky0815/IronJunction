@@ -1,3 +1,4 @@
+import { threeAxle } from '../shared/three-axle-coaches';
 import { p42Keys } from '../shared/p42-family';
 import { t13Keys } from '../shared/t13-layout';
 import { t9Keys } from '../shared/t11-geometry';
@@ -108,8 +109,14 @@ const WAGONS = new Set([
   ...Object.keys(localCars),
   'sax09',
   'sax10',
+  ...Object.keys(threeAxle),
   'sax503',
   'sax250',
+  'sax1808',
+  'sax64',
+  'sax1047',
+  'sax24',
+  'sax959',
   'ab4u',
   'b4u',
   'bc4u',

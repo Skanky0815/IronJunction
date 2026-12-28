@@ -24,12 +24,25 @@ export const COACH_FAMILIES = [
   {
     id: 'corridor-three-axle',
     title: 'Dreiachsige Durchgangswagen',
-    keys: ['sax503'],
+    keys: ['sax503', 'pr1184', 'bay1270'],
   },
   {
     id: 'corridor-four-axle',
     title: 'Vierachsige Durchgangswagen',
-    keys: ['ab4u', 'b4u', 'bc4u', 'c4u', 'sax09', 'sax10', 'sax250'],
+    keys: [
+      'ab4u',
+      'b4u',
+      'bc4u',
+      'c4u',
+      'sax09',
+      'sax10',
+      'sax250',
+      'sax1808',
+      'sax64',
+      'sax1047',
+      'sax24',
+      'sax959',
+    ],
   },
   {
     id: 'compartment-three-axle',

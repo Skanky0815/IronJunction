@@ -1,3 +1,4 @@
+import { lining, windowLining } from './coach-lining';
 import {
   sax503 as car,
   saxCoaches,
@@ -5,7 +6,7 @@ import {
   saxCompartments,
 } from '../shared/sax-express';
 import { point as p, type Part } from './modular/assembly';
-import { box, tube } from './platform-primitives';
+import { box, tube, surface } from './platform-primitives';
 import { expressPart, EXPRESS as E } from './express-coach-spec';
 import { expressRoof } from './express-coach-roof';
 import { expressFrame } from './express-coach-frame';
@@ -18,7 +19,7 @@ import { saxEnd } from './sax-express-roof';
 
 const sides = [-1, 1],
   brass = 0xd0a76a;
-type Early = 'sax503' | 'sax250';
+type Early = 'sax122' | 'sax503' | 'sax250';
 export function earlyCoachParts(
   key: Early,
   wall: (s: number, key: Early) => Part['shapes'],
@@ -44,15 +45,15 @@ export function earlyCoachParts(
   ];
 }
 function runningGear(key: Early) {
-  return key === 'sax503'
-    ? [gasTank(), ...[-1, 0, 1].flatMap(axle)]
+  return key === 'sax503' || key === 'sax122'
+    ? [gasTank(), ...[-1, 0, 1].flatMap((i) => fixedAxle(i, car.pivot))]
     : coachBogies(sax250.pivot, sax250.base, true);
 }
-function axle(i: number): Part[] {
-  const at = p(i * car.pivot);
+export function fixedAxle(i: number, pivot: number, prussian = false): Part[] {
+  const at = p(i * pivot);
   return [
     {
-      ...expressPart('axle:' + i, expressWheels(true), at),
+      ...expressPart('axle:' + i, expressWheels(true, prussian), at),
       anchors: { center: p(0, 0, 0.5), left: p(0, -0.75), right: p(0, 0.75) },
     },
     expressPart(
@@ -86,25 +87,74 @@ export function earlyTrim(
   key: Early,
   s: number,
   end: number,
-  crown: (x: number, s: number) => Part['shapes'],
+  panes: { x: number; w: number }[],
 ) {
-  const y = s * 1.465;
+  if (key === 'sax122') return pairedTrim(s, end, panes);
+  const y = s * 1.459,
+    rows = saxCompartments(key);
+  const edges = [
+    -end + 0.04,
+    ...rows.map((c) => c.left),
+    rows[rows.length - 1].right,
+    end - 0.04,
+  ];
   return [
-    ...[1.37, 2.14, 3.35].map((z) =>
-      box(-end, y - 0.012, z, 2 * end, 0.024, 0.016, brass),
+    ...[1.37, 2.07, 3.35].map((z) =>
+      lining(y, edges[0], z, 2 * end - 0.08, 0.015, brass),
     ),
-    ...[
-      -end + 0.04,
-      ...saxCompartments(key).map((c) => c.left),
-      end - 0.04,
-    ].map((x) => box(x - 0.009, y - 0.012, 1.37, 0.018, 0.024, 1.98, brass)),
-    ...sides.flatMap((d) =>
-      crown(d * saxCoaches[key].centers.at(-1)!, s).map((shape) =>
-        lowerCrown(shape),
+    ...edges.map((x) =>
+      lining(y, x - 0.0075, 1.385, 0.015, x === 0 ? 1.725 : 1.965, brass),
+    ),
+    ...panes.flatMap(({ x, w }) => windowLining(y, x, w, brass)),
+    ...numberPlate(s * 1.465),
+  ];
+}
+function pairedTrim(s: number, end: number, panes: { x: number; w: number }[]) {
+  const y = s * 1.459,
+    black = 0x211c19;
+  const edges = [-end, -1.95, 0, 1.95, 3.9, end];
+  return [
+    ...[1.33, 2.1, 3.34].map((z) => lining(y, -end, z, 2 * end, 0.048, black)),
+    ...edges
+      .slice(1)
+      .flatMap((b, i) => [
+        lining(y, b - 0.045, 1.35, 0.045, b === 0 ? 1.77 : 1.99, black),
+        ...roundedPanel(s * 1.463, edges[i] + 0.054, b - 0.065, 1.405, 2.069),
+      ]),
+    ...panes.flatMap(({ x, w }) =>
+      roundedPanel(
+        s * 1.463,
+        x - w / 2 - 0.046,
+        x + w / 2 + 0.046,
+        2.154,
+        3.18,
       ),
     ),
-    ...numberPlate(y),
+    ...numberPlate(s * 1.47),
   ];
+}
+function roundedPanel(y: number, l: number, r: number, b: number, t: number) {
+  const corners = [
+    [l, b + 0.052],
+    [l + 0.052, b],
+    [r - 0.052, b],
+    [r, b + 0.052],
+    [r, t - 0.052],
+    [r - 0.052, t],
+    [l + 0.052, t],
+    [l, t - 0.052],
+  ];
+  const inset = (x: number, z: number) =>
+    p(
+      x + Math.sign(l + r - 2 * x) * 0.012,
+      y,
+      z + Math.sign(t + b - 2 * z) * 0.012,
+    );
+  return corners.map(([x, z], i) => {
+    const [u, v] = corners[(i + 1) % corners.length];
+    const points = [p(x, y, z), p(u, y, v), inset(u, v), inset(x, z)];
+    return surface(y > 0 ? points.reverse() : points, brass);
+  });
 }
 function numberPlate(y: number) {
   return [
@@ -119,13 +169,6 @@ function numberPlate(y: number) {
     ),
   ];
 }
-function lowerCrown(shape: Part['shapes'][number]) {
-  const lower = (a: ReturnType<typeof p>) => ({ ...a, z: a.z - 0.24 });
-  return shape.kind === 'surface'
-    ? { ...shape, points: shape.points.map(lower) }
-    : { ...shape, from: lower(shape.from) };
-}
-
 function fittings(key: Early) {
   return coachLayoutParts(saxCoaches[key].length, [
     ...(key === 'sax250'

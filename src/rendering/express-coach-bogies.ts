@@ -36,7 +36,7 @@ export function coachBogies(
     ];
   });
 }
-export function expressWheels(spoked: boolean) {
+export function expressWheels(spoked: boolean, prussian = false) {
   return [
     tube(point(0, -1.02, 0.5), point(0, 1.02, 0.5), 0.065, E.black),
     ...[-1, 1].flatMap((side) => [
@@ -49,7 +49,7 @@ export function expressWheels(spoked: boolean) {
         0.135,
         0x454a43,
       ),
-      ...(spoked ? spokes(side) : []),
+      ...(spoked ? spokes(side, prussian) : []),
       ...wheelRing(
         0,
         side * 0.75 - side * 0.065,
@@ -87,11 +87,12 @@ function bogieRoot(end: number, base: number, center: number) {
 }
 
 export const coachSpokeColor = 0xe0e1dc;
-function spokes(side: number) {
-  return Array.from({ length: 6 }, (_, i) => {
-    const a = (i * Math.PI) / 6;
+function spokes(side: number, prussian: boolean) {
+  const count = prussian ? 8 : 6;
+  return Array.from({ length: count }, (_, i) => {
+    const a = (i * Math.PI) / count;
     const rim = (s: number) =>
       point(s * 0.44 * Math.cos(a), side * 0.75, 0.5 + s * 0.44 * Math.sin(a));
-    return tube(rim(-1), rim(1), 0.027, coachSpokeColor);
+    return tube(rim(-1), rim(1), 0.027, prussian ? 0x343b34 : coachSpokeColor);
   });
 }

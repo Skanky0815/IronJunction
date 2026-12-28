@@ -1,3 +1,4 @@
+import { isThreeAxle } from '../shared/three-axle-coaches';
 import { isSaxCoach } from '../shared/sax-express';
 import { cityLayouts } from '../rendering/t11-layout';
 import { p8Keys } from '../shared/p8-geometry';
@@ -106,11 +107,7 @@ function addKesselVariants(result: Record<string, Definition>) {
 function wagonObject(key: string, cab: boolean): Pick<Definition, 'object'> {
   if (['ab3', 'b3', 'bc3', 'c3', 'd3'].includes(key))
     return { object: { type: 'coach', variant: key } };
-  if (
-    isBayCoach(key) ||
-    isSaxCoach(key) ||
-    ['ab4u', 'b4u', 'bc4u', 'c4u'].includes(key)
-  )
+  if (isExpressKey(key))
     return { object: { type: 'expressCoach', variant: key + ':model' } };
   if (['cc', 'abc4', 'ab4'].includes(key))
     return {
@@ -171,4 +168,13 @@ function locoObject(key: string): Pick<Definition, 'object'> {
     return { object: { type: 'g12', variant: 'model' } };
   if (key === 'g8') return { object: { type: 'g81', variant: 'model' } };
   return {};
+}
+
+function isExpressKey(key: string) {
+  return (
+    isBayCoach(key) ||
+    isThreeAxle(key) ||
+    isSaxCoach(key) ||
+    ['ab4u', 'b4u', 'bc4u', 'c4u'].includes(key)
+  );
 }

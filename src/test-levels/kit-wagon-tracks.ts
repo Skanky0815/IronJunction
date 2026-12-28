@@ -27,12 +27,13 @@ function straightPlans(length: number, nodes: Record<string, Point>) {
   });
 }
 
-function curvePlan(nodes: Record<string, Point>): EdgePlan {
+function curvePlan(nodes: Record<string, Point>, arcLength: number): EdgePlan {
+  const radius = arcLength / SWEEP;
   const y = -TRACK_SPACING;
   const start = { x: 0, y },
     bend = { x: CURVE_RUN, y };
-  const centre = { x: CURVE_RUN, y: y - CURVE_RADIUS };
-  const arc = circularArc(centre, CURVE_RADIUS, Math.PI / 2, -SWEEP);
+  const centre = { x: CURVE_RUN, y: y - radius };
+  const arc = circularArc(centre, radius, Math.PI / 2, -SWEEP);
   nodes[`${CURVE_TRACK}-w`] = start;
   nodes[`${CURVE_TRACK}-o`] = arc[arc.length - 1][3];
   return {
@@ -46,8 +47,8 @@ function curvePlan(nodes: Record<string, Point>): EdgePlan {
   };
 }
 
-export function wagonTracks(length: number) {
+export function wagonTracks(length: number, arcLength = CURVE_ARC) {
   const nodes: Record<string, Point> = {};
-  const edges = [...straightPlans(length, nodes), curvePlan(nodes)];
+  const edges = [...straightPlans(length, nodes), curvePlan(nodes, arcLength)];
   return levelNetwork(nodes, edges);
 }

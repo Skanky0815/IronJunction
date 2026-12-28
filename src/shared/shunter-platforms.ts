@@ -1,3 +1,4 @@
+import { threeAxle } from './three-axle-coaches';
 import { p42Entries } from './p42-family';
 import { t13Entries, t13Ladder } from './t13-layout';
 import { t9Entries } from './t11-geometry';
@@ -87,8 +88,14 @@ export const SHUNTER_PLATFORMS = new Set([
   ...Object.keys(localCars),
   'sax09',
   'sax10',
+  ...Object.keys(threeAxle),
   'sax503',
   'sax250',
+  'sax1808',
+  'sax64',
+  'sax1047',
+  'sax24',
+  'sax959',
   'ab4u',
   'b4u',
   'bc4u',

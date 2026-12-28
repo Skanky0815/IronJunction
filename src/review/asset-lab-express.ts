@@ -31,21 +31,7 @@ export const expressSetup = () =>
     new URLSearchParams(location.search).get('setup') === 'express');
 export function expressCatalogue(): Record<string, Definition> {
   return Object.fromEntries(
-    (
-      [
-        'c4u',
-        'bc4u',
-        'ab4u',
-        'b4u',
-        'bay01',
-        'bay08',
-        'bay11',
-        'sax09',
-        'sax10',
-        'sax503',
-        'sax250',
-      ] as const
-    ).flatMap((variant) =>
+    expressVariants().flatMap((variant) =>
       expressViews().map((view) => [
         `express:${variant}:${view}`,
         {
@@ -213,15 +199,10 @@ export function expressZoom() {
 export function describeExpress() {
   if (localSetup()) return describeLocal();
   if (!expressSetup()) return;
-  if (saxSetup()) {
+  const key = saxSetup();
+  if (key) {
     document.querySelector('.toolbar > span')!.textContent =
-      saxSetup() === 'sax250'
-        ? 'ABBü 250 · 1896 · Vierachser mit Oberlicht'
-        : saxSetup() === 'sax503'
-          ? 'ABBü 503 · Dreiachser mit Oberlicht'
-          : saxSetup() === 'sax10'
-            ? 'ABCCü 911 · um 1910 · I.–III. Klasse'
-            : 'ABBü 113 · Görlitz 1909 · I./II. Klasse';
+      expressVariantLabel(key) + ' · ' + saxDefaults()[0].id.split('-')[0];
     return;
   }
   if (baySetup()) return bayDescription();
@@ -264,4 +245,28 @@ function expressViews() {
     'bogie',
     'bogie-side',
   ];
+}
+
+function expressVariants() {
+  return [
+    'c4u',
+    'bc4u',
+    'ab4u',
+    'b4u',
+    'bay01',
+    'bay08',
+    'bay11',
+    'sax09',
+    'sax10',
+    'sax503',
+    'sax250',
+    'sax1808',
+    'sax64',
+    'sax1047',
+    'sax24',
+    'sax959',
+    'sax122',
+    'bay1270',
+    'pr1184',
+  ] as const;
 }

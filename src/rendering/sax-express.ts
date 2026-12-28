@@ -1,5 +1,5 @@
 import {
-  sax09 as g,
+  salonWalls,
   saxCompartments,
   saxSigns,
   saxCoaches,
@@ -15,6 +15,7 @@ import { expressEndFittings } from './express-coach-ends';
 import { coachBogies } from './express-coach-bogies';
 import { expressAnchors } from './express-coach-anchors';
 import { expressWindow } from './express-coach-windows';
+import { middleWall, middleEntry } from './sax-middle-entry';
 import { earlyCoachParts, earlyTrim } from './sax-early';
 import { saxRoof, saxEnd } from './sax-express-roof';
 
@@ -22,11 +23,11 @@ const sides = [-1, 1];
 const brown = 0x79442d,
   moulding = 0x502e20,
   gilt = 0xd0a76a;
-const wallEnd = coachLayoutX(g.length, E.doorBayStart);
 
 export function saxCoachParts(key: SaxCoach): Part[] {
-  if (key === 'sax503' || key === 'sax250')
+  if (key === 'sax122' || key === 'sax503' || key === 'sax250')
     return earlyCoachParts(key, wall, interior(key), brown);
+  const g = saxCoaches[key];
   const fittings = coachLayoutParts(g.length, [
     ...expressFrame(false),
     ...expressEntrances('ab4u'),
@@ -39,31 +40,32 @@ export function saxCoachParts(key: SaxCoach): Part[] {
       shapes: [],
       anchors: expressAnchors(key),
     },
-    ...fittings.map((a) => ({
-      ...a,
-      shapes: a.shapes.map((s) =>
-        s.color === E.green ? { ...s, color: brown } : s,
-      ),
-    })),
+    ...paint(fittings),
+    ...(key === 'sax959' ? paint(middleEntry(brown)) : []),
     ...coachBogies(g.pivot, g.base, false),
     ...sides.map((s) => expressPart('wall:' + s, wall(s, key))),
-    ...sides.map((s) => expressPart('end-wall:' + s, saxEnd(s, brown))),
-    expressPart('roof', saxRoof(brown, saxCoaches[key].centers)),
+    ...sides.map((s) =>
+      expressPart(
+        'end-wall:' + s,
+        saxEnd(s, brown, coachLayoutX(g.length, E.bodyEnd)),
+      ),
+    ),
+    expressPart('roof', saxRoof(brown, g.centers, g.length)),
     expressPart('interior', interior(key)),
   ];
 }
 
 function wall(s: number, key: SaxCoach) {
   const wallEnd = coachLayoutX(saxCoaches[key].length, E.doorBayStart);
-  const last = key === 'sax503' ? 4.47 : key === 'sax250' ? 6.45 : 7.65;
-  const panes = [-last, ...saxCoaches[key].centers, last];
+  if (key === 'sax959') return middleWall(s, wallEnd, brown);
+  const panes = sideWindows(key, s);
   const y = s * E.halfWidth;
   const panel = (a: number, b: number, z: number, h: number) =>
     box(a, y - (s > 0 ? 0.085 : 0), z, b - a, 0.085, h, brown, 'coachPaint');
   let edge = -wallEnd;
-  const windows = panes.flatMap((x) => {
-    const wc = Math.abs(x) === last;
-    const w = wc ? 0.66 : s > 0 ? 1.06 : 1.24;
+  const windows = panes.flatMap(({ x, w }, i) => {
+    const wc = i === 0 || i === panes.length - 1;
+
     const post = panel(edge, x - w / 2, 2.18, 0.93);
     edge = x + w / 2;
     return [post, ...expressWindow(x, w, s, wc && s > 0, E.halfWidth - 0.045)];
@@ -73,14 +75,68 @@ function wall(s: number, key: SaxCoach) {
     panel(-wallEnd, wallEnd, 3.11, E.eaves - 3.11),
     ...windows,
     panel(edge, wallEnd, 2.18, 0.93),
-    ...(key === 'sax503' || key === 'sax250'
-      ? earlyTrim(key, s, wallEnd, crown)
+    ...(key === 'sax122' || key === 'sax503' || key === 'sax250'
+      ? earlyTrim(key, s, wallEnd, panes)
       : sideTrim(s, key)),
   ];
 }
+function sideWindows(key: SaxCoach, s: number) {
+  if (key === 'sax122')
+    return [
+      -4.47,
+      ...saxCoaches.sax122.centers.flatMap((x) => [x - 0.355, x + 0.355]),
+      4.47,
+    ].map((x) => ({ x, w: 0.59 }));
+  if (key === 'sax24') return salonWindows(s);
+  if (key === 'sax1047') return sleeperWindows();
+  const last = endWindow(key);
+  return key === 'sax64'
+    ? windows64(s)
+    : [-last, ...saxCoaches[key].centers, last].map((x) => ({
+        x,
+        w: Math.abs(x) === last ? 0.66 : s > 0 ? 1.06 : 1.24,
+      }));
+}
+function salonWindows(side: number) {
+  const groups =
+    side > 0
+      ? [-6.3, -5.27, -3.97, -3.03, -1.55, -0.13, 1.31, 2.98, 4.36, 5.84]
+      : [
+          -6.3, -5.27, -3.97, -3.03, -1.55, -0.57, 0.41, 1.39, 2.98, 3.96, 4.94,
+          5.92,
+        ];
+  return [-7.47, ...groups, 7.36].map((x) => ({
+    x,
+    w: side > 0 && (x === -0.13 || x === 4.36) ? 1.26 : 0.71,
+  }));
+}
+function sleeperWindows() {
+  return [
+    { x: -8.13, w: 0.68 },
+    ...saxCoaches.sax1047.centers
+      .slice(0, 5)
+      .map((x, i) => ({ x, w: i < 3 ? 1.1 : 0.99 })),
+    ...[2.45, 3.58, 5.2, 6.3, 7.36, 8.28].map((x, i) => ({
+      x,
+      w: i < 3 ? 0.65 : 0.55,
+    })),
+  ];
+}
+function windows64(s: number) {
+  return [
+    { x: -7.48, w: 0.72 },
+    ...saxCoaches.sax64.centers.map((x, i) => ({
+      x,
+      w: (i < 3 ? 1.13 : 0.99) + (s < 0 ? 0.08 : 0),
+    })),
+    { x: 8.24, w: 0.54 },
+  ];
+}
 function sideTrim(s: number, key: SaxCoach) {
+  if (key === 'sax24') return salonTrim(s);
   const { classes, plate, height } = saxSigns[key];
-  const divisions = key === 'sax09' ? [-3.075, 3.075] : [-2.975, 1.375];
+  const wallEnd = coachLayoutX(saxCoaches[key].length, E.doorBayStart);
+  const divisions = borders(key);
   const y = s * E.halfWidth;
   return [
     ...[1.34, 2.14, 3.37].map((z) =>
@@ -100,8 +156,32 @@ function sideTrim(s: number, key: SaxCoach) {
       : divisions.map((x) =>
           box(x, y + s * 0.015 - 0.016, 1.38, 0.037, 0.032, 0.76, moulding),
         )),
-    ...classes.flatMap(([, x]) => crown(x, s)),
+    ...(key === 'sax1808' || key === 'sax64' || key === 'sax1047'
+      ? []
+      : classes.flatMap(([, x]) => crown(x, s))),
     ...numberPlate(plate, height, s),
+  ];
+}
+function salonTrim(s: number) {
+  const y = 1.46 * s,
+    end = coachLayoutX(saxCoaches.sax24.length, E.doorBayStart);
+  return [
+    ...[1.34, 2.14, 3.37].map((z) =>
+      box(-end, y - 0.018, z, 2 * end, 0.036, 0.04, moulding),
+    ),
+    ...lines(s, [-end, ...salonWalls, end]),
+    ...salonWalls.map((x) =>
+      box(x - 0.02, y - 0.016, 1.38, 0.04, 0.032, 1.99, moulding),
+    ),
+    box(
+      saxSigns.sax24.plate - 0.195,
+      y - 0.021,
+      3.137,
+      0.39,
+      0.042,
+      0.188,
+      0xe5dfc7,
+    ),
   ];
 }
 function numberPlate(plate: number, height: number, s: number) {
@@ -173,31 +253,50 @@ function crown(x: number, s: number) {
   ];
 }
 
+const partition = (x: number) =>
+  box(x, -0.73, 1.3, 0.044, 2.09, 2.08, moulding);
 function interior(key: SaxCoach) {
   return [
+    ...(key === 'sax959' ? [partition(-1)] : []),
     ...saxCompartments(key).flatMap(({ left, right, third, first }) => {
       const fabric = third ? 0x966437 : first ? 0x6a3641 : 0x35534e;
       return [
-        box(left, -0.73, 1.3, 0.044, 2.09, 2.08, moulding),
+        partition(left),
         box(left, -0.73, 1.3, right - left, 0.045, 0.83, brown),
-        ...sides.flatMap((s) => {
-          const end = s < 0 ? left + 0.07 : right - 0.07;
-          return bench(end, s, third, fabric);
-        }),
+        ...(key === 'sax24' && right - left > 4
+          ? salonTable((left + right) / 2)
+          : []),
+        ...(key === 'sax1047' && first
+          ? sleepingBerths(left, right)
+          : sides.flatMap((s) => {
+              const end = s < 0 ? left + 0.07 : right - 0.07;
+              return bench(end, s, third, fabric);
+            })),
       ];
     }),
-    box(
-      key === 'sax503' ? 3.9 : key === 'sax250' ? 5.85 : 7.175,
-      -0.73,
-      1.3,
-      0.044,
-      2.09,
-      2.08,
-      moulding,
-    ),
+    partition(saxCompartments(key).at(-1)!.right),
   ];
 }
 
+function salonTable(x: number) {
+  return [
+    box(x - 0.74, -0.19, 2.02, 1.48, 1.12, 0.072, 0xa57443),
+    ...sides.map((d) =>
+      box(x + d * 0.52 - 0.055, 0.31, 1.3, 0.11, 0.11, 0.72, moulding),
+    ),
+    ...sides.map((d) =>
+      box(x + d * 0.49 - 0.29, 1.33, 2.18, 0.58, 0.045, 0.9, 0x762e2b),
+    ),
+  ];
+}
+function sleepingBerths(left: number, right: number) {
+  const width = right - left - 0.14;
+  return [1.71, 2.61].flatMap((z) => [
+    box(left + 0.07, -0.63, z, width, 0.72, 0.085, moulding),
+    box(left + 0.07, -0.63, z + 0.085, width, 0.7, 0.085, 0xcac0a6),
+    box(right - 0.43, -0.56, z + 0.17, 0.33, 0.55, 0.08, 0xeee7d6),
+  ]);
+}
 function bench(end: number, s: number, third: boolean, fabric: number) {
   return [
     box(
@@ -219,4 +318,37 @@ function bench(end: number, s: number, third: boolean, fabric: number) {
       fabric,
     ),
   ];
+}
+
+function paint(fittings: Part[]) {
+  return fittings.map((a) => ({
+    ...a,
+    shapes: a.shapes.map((s) =>
+      s.color === E.green ? { ...s, color: brown } : s,
+    ),
+  }));
+}
+
+function endWindow(key: SaxCoach) {
+  const last =
+    key === 'sax503'
+      ? 4.47
+      : key === 'sax250'
+        ? 6.45
+        : key === 'sax1808'
+          ? 7.05
+          : 7.65;
+  return last;
+}
+
+function borders(key: SaxCoach) {
+  if (key === 'sax1047') return [-1.94, 3.22];
+  if (key === 'sax64') return [-2.14, 4.15];
+  const divisions =
+    key === 'sax1808'
+      ? []
+      : key === 'sax09'
+        ? [-3.075, 3.075]
+        : [-2.975, 1.375];
+  return divisions;
 }

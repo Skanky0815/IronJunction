@@ -1,4 +1,6 @@
+import { isThreeAxle } from '../shared/three-axle-coaches';
 import { isSaxCoach } from '../shared/sax-express';
+import { regionalCoach } from './regional-coach';
 import { saxCoachParts } from './sax-express';
 import { isBayCoach } from '../shared/bay-express';
 import { bayCoachParts } from './bay-express';
@@ -20,21 +22,23 @@ export function expressCoachParts(variant: ExpressModel) {
   if (isBayCoach(variant)) return bayCoachParts(variant);
   const saved = cache.get(variant);
   if (saved) return saved;
-  const parts = isSaxCoach(variant)
-    ? saxCoachParts(variant)
-    : expressLayoutParts(variant, [
-        {
-          id: 'express',
-          origin: point(),
-          shapes: [],
-          anchors: expressAnchors(variant),
-        },
-        ...expressFrame(),
-        ...expressBogies(variant),
-        ...expressBody(variant),
-        ...expressEnds(variant),
-        ...expressRoof(variant),
-      ]);
+  const parts = isThreeAxle(variant)
+    ? regionalCoach(variant)
+    : isSaxCoach(variant)
+      ? saxCoachParts(variant)
+      : expressLayoutParts(variant, [
+          {
+            id: 'express',
+            origin: point(),
+            shapes: [],
+            anchors: expressAnchors(variant),
+          },
+          ...expressFrame(),
+          ...expressBogies(variant),
+          ...expressBody(variant),
+          ...expressEnds(variant),
+          ...expressRoof(variant),
+        ]);
   cache.set(variant, parts);
   return parts;
 }

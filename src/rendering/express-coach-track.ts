@@ -1,3 +1,4 @@
+import { isThreeAxle } from '../shared/three-axle-coaches';
 import { expressPivot } from './express-coach-layout';
 import { pw4Pivot, isPw4Vehicle, pw4VehicleVariant } from './pw4-vehicle';
 
@@ -38,7 +39,8 @@ export function expressTrackGangways(
 
 function hasGangway(v: Vehicle) {
   return (
-    isExpressVehicle(v) || (isPw4Vehicle(v) && pw4VehicleVariant(v) !== 'plain')
+    (isExpressVehicle(v) && !isThreeAxle(expressVehicleVariant(v)!)) ||
+    (isPw4Vehicle(v) && pw4VehicleVariant(v) !== 'plain')
   );
 }
 export function gangwayTrackPose(s: GameState, v: Vehicle) {

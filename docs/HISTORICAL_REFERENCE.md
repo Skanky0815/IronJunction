@@ -1200,3 +1200,41 @@ Das [Albumfoto der 503](https://ksaechsstseb.de/farbenseite/img/hartenberger/ab3
 ### Sächsischer ABBü 250 mit Oberlicht
 
 Die [Anstrichübersicht](https://ksaechsstseb.de/farbenseite/pax_k.html) nennt den Vierachser 250 von 1896 mit hellem Dach und dunkler Oberlichtverkleidung. Ohne Maßzeichnung sind 17,60 m über Puffer, 11,50 m Drehzapfenabstand, 2,50 m Drehgestellachsstand und sechs Abteile Näherungen.
+
+Für den 250 sind 32 t, 90 km/h und 8 Plätze erster sowie 24 Plätze zweiter Klasse Spielannahmen.
+
+### Sächsischer C4ü 1808
+
+Die [sächsische Anstrichübersicht](https://ksaechsstseb.de/farbenseite/pax_k.html) zeigt den Wagen 1913. Die Länge von rund 18,8 m folgt aus dem [Modell mit 216 mm in H0](https://saxonia-modellbau.de/products/87195-h0-2er-set-personenwagen-c4u-sa-07-dr-ep-iv). Die [ISEG](https://der-letzte-sachse.de/fahrzeuge/c4ue-sa-07-der-letzte-sachse/index.html) führt die Bauart unter Blatt 132a ab 1907. Neun Abteile mit je acht Plätzen, Drehzapfenabstand, Achsstand und Dachlüfter sind angenähert. Gewicht und Geschwindigkeit sind für die Spielrechnung vom ABBü 113 übernommen.
+
+### Sächsischer ABBü 64
+
+Das [Görlitzer Werksfoto FS 34672 von 1913](https://sachsen.museum-digital.de/object/55258) aus dem Verkehrsmuseum Dresden zeigt sieben große Fenster, drei abgerundet eingefasste Felder, arabische Klassenzeichen neben den Hoheitszeichen und die Nummer zwischen dem vierten und fünften Fenster. Anstrich nach der [sächsischen Anstrichübersicht](https://ksaechsstseb.de/farbenseite/pax_k.html). Die 20,8 m Länge, 13,6 m Drehzapfenabstand, Gangseite und Abteilgrenzen sind aus den Bildproportionen und dem ABBü 113 angenähert. Die 38 Plätze, 42,37 t und 110 km/h folgen als Spielannahmen dem ABBü 113.
+
+### Sächsischer ABCCü 1047
+
+Das [Görlitzer Werksfoto FS 34791](https://sachsen.museum-digital.de/object/55303) des Verkehrsmuseums Dresden von 1914 zeigt die Ziffern 3 und 2 sowie die Aufschrift „Schlafabteilung“. Die [Anstrichübersicht](https://ksaechsstseb.de/farbenseite/pax_k.html) bezeichnet den Wagen als ABCCü, der dort zitierte Museumstext nennt die II. und III. Klasse mit Schlafabteilen. Die Ansicht übernimmt die sichtbaren Anschriften. Die beiden Schlafräume mit jeweils zwei übereinanderliegenden Liegen, die Gangseite und das Fahrgestell nach dem Modell der 64 sind Annäherungen.
+
+Für 1047 sind 18 Sitzplätze der II. und 24 der III. Klasse sowie vier Schlafplätze angenommen. Gewicht und Geschwindigkeit folgen dem ABBü 64. Die Schlafplätze sind Teil der Ausstattung, ein eigener Nachtzugtarif entfällt.
+
+### Sächsischer Gesellschaftswagen 24
+
+Die [sächsische Anstrichübersicht](https://ksaechsstseb.de/farbenseite/pax_k.html) führt den A4ü 24 von 1901 mit Gusskronen. Die asymmetrischen Fenstergruppen und das Dach orientieren sich an der [Darstellung der Görlitzer Salonwagen](https://petermodelbouw.nl/salon-4u-sa-01a/). Gangseite, Salonmöbel und Abteilgrenzen sind rekonstruiert. Die Maße des ABBü 113 dienen vorläufig als Näherung.
+
+Für den A4ü 24 werden nach den vier Sitzgruppen 16 Plätze der I. Klasse angenommen. Gewicht und Geschwindigkeit folgen dem ABBü 113.
+
+### Sächsischer ABC4ü 959
+
+Die [Vorbildbeschreibung mit Foto der Reihe 959–963](https://petermodelbouw.nl/saksische-d-treinwagon-lfd-nr-34a-abc4u-sa-03/) zeigt den zurückgesetzten Mitteleinstieg und die Lüftungslamellen. Der Entwurf stellt die erste Lieferung von 1903 mit Gasbeleuchtung dar. Die Maße folgen vorläufig dem ABBü 113. Klassenaufteilung, Gangseite und Innenraum sind angenähert.
+
+Für 959 werden vier Plätze der I., zwölf der II. und 32 der III. Klasse angenommen. Gewicht und Geschwindigkeit folgen dem ABBü 113.
+
+### Sächsischer ABBü 122
+
+Die [Anstrichübersicht und das Görlitzer Werksfoto von 1894](https://ksaechsstseb.de/farbenseite/pax_k.html) zeigen am Dreiachser 122 vier Fensterpaare, ein mittiges Emailschild, Kronen und gelbe Linien nach preußischem Muster. Die Gegenseite, das Fahrgestell und die Abteilmaße sind nach dem ABBü 503 angenähert.
+
+### Dreiachsige Durchgangswagen im Vergleich
+
+Für den [BC3i Bromberg 1184](https://www.vvm-museumsbahn.de/?id=vv-C241) gelten 12,80 m über Puffer, 7,50 m Gesamtachsstand und 1 m Raddurchmesser. Fensterteilung und Klassenfarben des Nebenbahnwagens sind angenähert. Der [bayerische ABi nach Blatt 65](https://de.wikipedia.org/wiki/B3i_Bay_99) trägt ein Tonnendach und hat 13,574 m über Puffer und 9,25 m Gesamtachsstand. Die Fenster folgen einer angenäherten Aufteilung mit Seitengang. Die gemeinsamen Radsätze haben 1 m statt 988 mm Durchmesser. Beide Wagen verwenden vereinfachte Innenräume und Anschriften. Für die Kostenrechnung sind 20 t für den BC3i und 21 t für den ABi angenommen. Die 80 km/h des BC3i sowie 16 und 26 Sitzplätze folgen dem VVM. Beim ABi sind 80 km/h eine Annahme. Blatt 65 ist mit 9 und 18 Sitzplätzen angesetzt.
+
+Das vom Nutzer bereitgestellte Modellfoto des Preußen zeigt dunkle Leisten, messingfarbene Rahmen und fünf Fensterpaare. Die Zeichnung mit abweichender Teilung und einem geschlossenen Einstieg wird als Gegenseite interpretiert. Die Zuordnung beider Ansichten zum selben Wagen ist unsicher. Für den ABi ist der [bayerische Anschriftenstand um 1910–1918](https://www.1zu220-shop.de/media/content/trainini/Trainini_2018-01.pdf#page=17) mit gekröntem Rautenschild gewählt, die weißen Zierfelder und das Grün sind an den AB4ü Bay 01 angelehnt. Die [sächsischen Oberlichtwagen 503 und 250](https://ksaechsstseb.de/farbenseite/pax_k.html) tragen helle eckige Zierlinien um die Fenster und römische Klassenzeichen über der Krone.

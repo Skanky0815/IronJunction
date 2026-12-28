@@ -88,7 +88,20 @@ it('groups the corridor coaches and identifies provisional B4ü reference values
   fireEvent.click(scope.getByRole('button', { name: /^AB4ü\s+I.a.2a/ }));
   expect(
     scope.getAllByRole('option').map((o) => o.getAttribute('value')),
-  ).toEqual(['ab4u', 'b4u', 'bc4u', 'c4u', 'sax09', 'sax10', 'sax250']);
+  ).toEqual([
+    'ab4u',
+    'b4u',
+    'bc4u',
+    'c4u',
+    'sax09',
+    'sax10',
+    'sax250',
+    'sax1808',
+    'sax64',
+    'sax1047',
+    'sax24',
+    'sax959',
+  ]);
   fireEvent.change(scope.getByRole('combobox', { name: 'Bauart' }), {
     target: { value: 'b4u' },
   });
@@ -111,6 +124,11 @@ it.each([
   ['b4u', 'B4ü', 'II. Klasse'],
   ['bc4u', 'BC4ü', 'II./III. Klasse'],
   ['c4u', 'C4ü', 'III. Klasse'],
+  ['sax959', 'ABC4ü', 'Sächsischer Schnellzugwagen mit Mitteleinstieg'],
+  ['sax24', 'A4ü', 'Sächsischer Gesellschaftswagen 1901'],
+  ['sax1047', 'ABCCü', 'Sächsischer Schnellzugwagen mit Schlafabteilung'],
+  ['sax64', 'ABBü', 'Sächsischer Schnellzugwagen I./II. Klasse 1913'],
+  ['sax1808', 'C4ü', 'Sächsischer Schnellzugwagen III. Klasse'],
 ])(
   'uses the shared modular portrait for corridor family member %s',
   (key, mark, classes) => {
@@ -125,7 +143,7 @@ it.each([
     });
     expect(portrait.querySelector('canvas')).not.toBeNull();
     expect(portrait.tagName).toBe('DIV');
-    expect(scope.getAllByRole('option')).toHaveLength(7);
+    expect(scope.getAllByRole('option')).toHaveLength(12);
   },
 );
 

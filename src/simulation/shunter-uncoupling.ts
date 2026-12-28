@@ -1,3 +1,4 @@
+import { isThreeAxle } from '../shared/three-axle-coaches';
 import { isSaxCoach } from '../shared/sax-express';
 import { bay243Step } from '../shared/bay243';
 import {
@@ -44,7 +45,7 @@ const locoIndex = (s: GameState, ids: string[]) =>
 export function hasPlatform(s: GameState, id: string | undefined) {
   const v = id ? s.vehicles[id] : undefined;
   if (!v || v.kind === 'locomotive') return false;
-  const key = wagonClass(v.model)?.key;
+  const key = wagonClass(v.model)?.key ?? '';
   return !!key && SHUNTER_PLATFORMS.has(key);
 }
 
@@ -92,7 +93,7 @@ function bay339Slot(v: Vehicle, end: 1 | -1) {
   return { x };
 }
 function wagonSlot(v: Vehicle, end: 1 | -1) {
-  const key = wagonClass(v.model)?.key;
+  const key = wagonClass(v.model)?.key ?? '';
   if (key === 'bay243') return bay243Step(end);
   if (isBay339(v.model)) return bay339Slot(v, end);
   const gable = key === 'bay309' || key === 'bay309cab';
@@ -109,7 +110,7 @@ function wagonSlot(v: Vehicle, end: 1 | -1) {
   if (key === 'pwpostl') return postStand(end);
   const local = localKey(v.model);
   if (local) return localDeck(local, end);
-  if (isSaxCoach(key ?? '') || hasBayEntrance(v.model))
+  if (isThreeAxle(key) || isSaxCoach(key) || hasBayEntrance(v.model))
     return bayStep(v.length, end);
   if (
     end > 0 &&

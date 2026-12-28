@@ -1,3 +1,4 @@
+import { threeAxle, isThreeAxle } from '../shared/three-axle-coaches';
 import { isSaxCoach, saxCompartments } from '../shared/sax-express';
 import { bayStep } from '../shared/bay-coach-step';
 import {
@@ -16,11 +17,19 @@ import type { ExpressModel } from './express-coach-spec';
 export function expressAnchors(variant: ExpressModel) {
   return Object.fromEntries([
     ...[-1, 1].flatMap((end) =>
-      endAnchors(end)
-        .filter(([id]) => variant !== 'sax503' || !id.startsWith('bogie:'))
+      coachEndAnchors(variant, end)
+        .filter(
+          ([id]) =>
+            (!isThreeAxle(variant) &&
+              variant !== 'sax503' &&
+              variant !== 'sax122') ||
+            !id.startsWith('bogie:'),
+        )
         .map(([id, p]) => [
           id,
-          (isSaxCoach(variant) || isBayCoach(variant)) &&
+          (isThreeAxle(variant) ||
+            isSaxCoach(variant) ||
+            isBayCoach(variant)) &&
           id.startsWith('shunter:')
             ? bayStep(expressLength(variant), end)
             : id.startsWith('bogie:')
@@ -28,8 +37,24 @@ export function expressAnchors(variant: ExpressModel) {
               : { ...p, x: expressModelX(variant, p.x) },
         ]),
     ),
+    ...middleAnchors(variant),
     ...expressSeatSlots(variant).map((s) => [s.id, s.position]),
   ]);
+}
+function coachEndAnchors(variant: ExpressModel, end: number) {
+  const anchors = endAnchors(end);
+  if (variant !== 'pr1184') return anchors;
+  for (const [id, p] of anchors) {
+    if (id.startsWith('boarding:')) {
+      p.x = end * (E.doorBayStart + 0.5);
+      p.y = Math.sign(p.y) * 1.36;
+    }
+    if (end < 0 && id.startsWith('tail:')) {
+      p.y = Math.sign(p.y) * 1.28;
+      p.z = 2.32;
+    }
+  }
+  return anchors;
 }
 export function endAnchors(end: number): [string, ReturnType<typeof point>][] {
   const stepY = E.entranceHalfWidth + E.bottomStep.offset + 0.09;
@@ -58,19 +83,18 @@ export function endAnchors(end: number): [string, ReturnType<typeof point>][] {
   ];
 }
 export function expressSeatSlots(variant: ExpressModel) {
-  if (isSaxCoach(variant))
-    return saxCompartments(variant).flatMap(({ left, right }, i) =>
-      [-1, 1].flatMap((b) =>
-        [-1, 1].map((r) => ({
-          id: 'seat:' + i + ':' + b + ':' + r,
-          position: point(
-            b < 0 ? left + 0.365 : right - 0.365,
-            0.34 + r * 0.5,
-            1.76,
-          ),
-          angle: b > 0 ? Math.PI : 0,
-        })),
-      ),
+  if (isSaxCoach(variant)) return saxSeats(variant);
+  if (isThreeAxle(variant))
+    return threeAxle[variant].centers.flatMap((x, i) =>
+      [-1, 1].map((s) => ({
+        id: 'seat:' + i + ':' + s,
+        position: point(
+          x + s * 0.4,
+          variant === 'pr1184' ? (i % 2 ? 0.82 : -0.82) : 0.32,
+          1.76,
+        ),
+        angle: s > 0 ? Math.PI : 0,
+      })),
     );
   if (isBayCoach(variant)) return baySeats(variant);
   return expressWindows(variant).flatMap(({ x }, compartment) =>
@@ -111,4 +135,31 @@ function baySeats(variant: BayVariant) {
       })),
     ),
   );
+}
+
+function saxSeats(variant: import('../shared/sax-express').SaxCoach) {
+  return saxCompartments(variant)
+    .filter((c) => variant !== 'sax1047' || !c.first)
+    .flatMap(({ left, right }, i) =>
+      [-1, 1].flatMap((b) =>
+        [-1, 1].map((r) => ({
+          id: 'seat:' + i + ':' + b + ':' + r,
+          position: point(
+            b < 0 ? left + 0.365 : right - 0.365,
+            0.34 + r * 0.5,
+            1.76,
+          ),
+          angle: b > 0 ? Math.PI : 0,
+        })),
+      ),
+    );
+}
+
+function middleAnchors(variant: ExpressModel) {
+  return variant === 'sax959'
+    ? [-1, 1].map((side) => [
+        'boarding:0:' + side,
+        point(0, side * (E.entranceHalfWidth + 0.03), E.floor),
+      ])
+    : [];
 }

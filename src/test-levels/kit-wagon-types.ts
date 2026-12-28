@@ -93,6 +93,12 @@ export const WAGON_TYPES: WagonType[] = [
     ['c3', 'b3', 'd3', 'ab3', 'bc3'],
     'T 11',
   ),
+  coaches(
+    'regional-drei',
+    'Dreiachsige Durchgangswagen',
+    ['pr1184', 'bay1270'],
+    'T 11',
+  ),
   coaches('pw3', 'Pw3', ['pw3'], 'T 11', ['Gepäck']),
   coaches('post', 'Post', ['post'], 'T 11', ['Post']),
   coaches('post4u', 'Post4ü', ['post4u'], 'P 8', ['Post']),
@@ -102,7 +108,17 @@ export const WAGON_TYPES: WagonType[] = [
   coaches(
     'sax-schnellzug',
     'Sächsische Schnellzugwagen',
-    ['sax09', 'sax10', 'sax503', 'sax250'],
+    [
+      'sax09',
+      'sax10',
+      'sax503',
+      'sax250',
+      'sax1808',
+      'sax64',
+      'sax1047',
+      'sax24',
+      'sax959',
+    ],
     'P 8',
   ),
   coaches(

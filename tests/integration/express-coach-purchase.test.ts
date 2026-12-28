@@ -12,7 +12,14 @@ it.each([
   ['cl06a', 9100, 2.5],
   ['cl06b', 9100, 2.5],
   ['bay01', 39500, 12],
+  ['sax959', 46600, 14],
+  ['sax24', 46600, 14],
+  ['sax1047', 46600, 14],
+  ['sax64', 46600, 14],
+  ['sax1808', 46600, 14],
   ['sax250', 35200, 10.5],
+  ['pr1184', 22000, 6.5],
+  ['bay1270', 23100, 7],
   ['sax503', 24200, 7.5],
   ['sax10', 46600, 14],
   ['sax09', 46600, 14],
@@ -64,15 +71,24 @@ it.each([
 );
 
 it.each([
+  ['pr1184', 'BC3i 1184', 'BC3i 1185'],
+  ['bay1270', 'ABi 1270', 'ABi 1271'],
   ['sax09', 'ABBü 113', 'ABBü 114'],
+  ['sax959', 'ABC4ü 959', 'ABC4ü 960'],
+  ['sax24', 'A4ü 24', 'A4ü 25'],
+  ['sax1047', 'ABCCü 1047', 'ABCCü 1048'],
+  ['sax64', 'ABBü 64', 'ABBü 65'],
+  ['sax1808', 'C4ü 1808', 'C4ü 1809'],
   ['sax250', 'ABBü 250', 'ABBü 251'],
   ['sax503', 'ABBü 503', 'ABBü 504'],
   ['sax10', 'ABCCü 911', 'ABCCü 912'],
 ])(
-  'assigns consecutive %s numbers and restricts the offer to Saxony',
+  'assigns consecutive %s numbers and restricts the offer to the respective railway',
   (key, first, second) => {
     const model = wagonClasses.find((c) => c.key === key)!.model;
-    expect(offerFor(model)?.suppliers).toEqual(['sachsen']);
+    expect(offerFor(model)?.suppliers).toEqual([
+      key === 'pr1184' ? 'preussen' : key === 'bay1270' ? 'bayern' : 'sachsen',
+    ]);
     const s = loadingWorld();
     book(s, 'Fracht', 200000, 'Testguthaben');
     for (let i = 0; i < 2; i++) applyCommand(s, { type: 'buyVehicle', model });

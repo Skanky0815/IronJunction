@@ -8,19 +8,23 @@ import { WAGON_GLASS_ALPHA } from './wagon-glass';
 const sides = [-1, 1],
   edge = 0x383630,
   felt = 0x928e84;
-const layout = (x: number) => coachLayoutX(g.length, x);
-const end = layout(E.bodyEnd);
-function profile(x: number) {
+const end = coachLayoutX(g.length, E.bodyEnd);
+function profile(x: number, length: number) {
   const half = expressRoofHalf(x) - 0.055;
   return Array.from({ length: 17 }, (_, i) => {
     const t = (i - 8) / 8;
-    return p(layout(x), half * t, 3.945 - (3.945 - expressEave(x)) * t * t);
+    return p(
+      coachLayoutX(length, x),
+      half * t,
+      3.945 - (3.945 - expressEave(x)) * t * t,
+    );
   });
 }
-export function saxRoof(brown: number, centers: number[]) {
+export function saxRoof(brown: number, centers: number[], length: number) {
   const rows = [
     -9.31, -9.18, -8.84, -8.48, -8.14, 8.14, 8.48, 8.84, 9.18, 9.31,
-  ].map(profile);
+  ].map((x) => profile(x, length));
+  const last = length / 2 - 2.35;
   return [
     ...rows.slice(1).flatMap((b, k) => {
       const a = rows[k];
@@ -34,16 +38,14 @@ export function saxRoof(brown: number, centers: number[]) {
     }),
     ...sides.map((s) =>
       surface(
-        s > 0 ? profile(E.bodyEnd).reverse() : profile(-E.bodyEnd),
+        s > 0
+          ? profile(E.bodyEnd, length).reverse()
+          : profile(-E.bodyEnd, length),
         brown,
         'coachPaint',
       ),
     ),
-    ...[-7.65, ...centers, 7.65].flatMap((x) => [
-      tube(p(x, 0, 3.93), p(x, 0, 4.055), 0.075, edge),
-      tube(p(x, 0, 4.055), p(x, 0, 4.091), 0.111, 0x67665f),
-    ]),
-    tube(p(-8.54, 0.23, 3.961), p(8.54, 0.23, 3.961), 0.018, edge),
+    ...vents(last, centers),
   ];
 }
 
@@ -85,4 +87,19 @@ function endGlass(x: number, i: number) {
     ),
     alpha: WAGON_GLASS_ALPHA,
   }));
+}
+
+function vents(last: number, centers: number[]) {
+  return [
+    ...[-last, ...centers, last].flatMap((x) => [
+      tube(p(x, 0, 3.93), p(x, 0, 4.055), 0.075, edge),
+      tube(p(x, 0, 4.055), p(x, 0, 4.091), 0.111, 0x67665f),
+    ]),
+    tube(
+      p(-last - 0.89, 0.23, 3.961),
+      p(last + 0.89, 0.23, 3.961),
+      0.018,
+      edge,
+    ),
+  ];
 }

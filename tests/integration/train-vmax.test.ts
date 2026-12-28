@@ -146,7 +146,10 @@ describe('Fahrzeug-Vmax aus den Stammdaten', () => {
     for (const c of wagonClasses) {
       expect(c.maxSpeed).toBe(WAGON_SPEEDS[c.key]);
       expect(c.maxSpeed).toBeGreaterThan(0);
-      expect(c.assumed).toContain('Höchstgeschwindigkeit');
+      if (c.key === 'pr1184') {
+        expect(c.maxSpeed).toBe(80);
+        expect(c.assumed).not.toContain('Höchstgeschwindigkeit');
+      } else expect(c.assumed).toContain('Höchstgeschwindigkeit');
     }
     expect(wagonClasses.find((c) => c.key === 'c3')!.maxSpeed).toBe(90);
     expect(wagonClasses.find((c) => c.key === 'c4u')!.maxSpeed).toBe(110);

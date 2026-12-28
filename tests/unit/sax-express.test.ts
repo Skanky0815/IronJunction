@@ -6,8 +6,22 @@ import {
 import { expressAnchors } from '../../src/rendering/express-coach-anchors';
 import { axlesOf } from '../../src/ui/sound/rolling-axles';
 import { saxCoaches } from '../../src/shared/sax-express';
-for (const key of ['sax09', 'sax10', 'sax503', 'sax250'] as const) {
-  const car = saxCoaches[key];
+import { threeAxle, isThreeAxle } from '../../src/shared/three-axle-coaches';
+for (const key of [
+  'pr1184',
+  'bay1270',
+  'sax09',
+  'sax10',
+  'sax503',
+  'sax250',
+  'sax1808',
+  'sax64',
+  'sax1047',
+  'sax24',
+  'sax959',
+] as const) {
+  const car = isThreeAxle(key) ? threeAxle[key] : saxCoaches[key];
+  const fixed = key === 'sax503' || isThreeAxle(key);
   it(
     key + ' matches the rail joints to the wheelsets and coupling anchors',
     () => {
@@ -16,7 +30,7 @@ for (const key of ['sax09', 'sax10', 'sax503', 'sax250'] as const) {
         .filter((p) => p.id.includes(':axle:'))
         .map((p) => p.position.x)
         .sort((a, b) => a - b);
-      expect(xs).toHaveLength(key === 'sax503' ? 3 : 4);
+      expect(xs).toHaveLength(fixed ? 3 : 4);
       expect(
         axlesOf({ kind: 'coach', model: car.model, length: car.length }),
       ).toEqual(xs);
@@ -28,17 +42,33 @@ for (const key of ['sax09', 'sax10', 'sax503', 'sax250'] as const) {
         expect(anchors['couplingTrigger:' + end]).toEqual(
           anchors['coupling:' + end],
         );
-        if (key === 'sax503') expect(anchors['bogie:' + end]).toBeUndefined();
+        if (fixed) expect(anchors['bogie:' + end]).toBeUndefined();
         else expect(anchors['bogie:' + end].x).toBeCloseTo(end * car.pivot);
       }
     },
   );
-  it.each([-1, 1])(key + ' opens just the two doors on side %i', (side) => {
-    const doors = placedExpressDoors(key, 0, 1, side);
-    expect(doors).toHaveLength(4);
-    for (const d of doors)
-      expect(Math.abs(d.angle)).toBeCloseTo(
-        d.id.endsWith(':' + side) ? 0.48 * Math.PI : 0,
+  it.each([-1, 1])(
+    key + ' opens only the available doors on side %i',
+    (side) => {
+      const doors = placedExpressDoors(key, 0, 1, side);
+      expect(doors).toHaveLength(
+        key === 'pr1184' ? 2 : key === 'sax959' ? 6 : 4,
       );
-  });
+      if (key === 'sax959') {
+        const middle = doors.find(
+          (d) => d.id === 'express:entry-door:middle:' + side,
+        )!;
+        const anchor = expressAnchors(key)['boarding:0:' + side];
+        expect(anchor.x).toBeCloseTo(
+          middle.position.x + middle.anchors!.threshold.x,
+        );
+        expect(anchor.y).toBeCloseTo(middle.position.y);
+        expect(anchor.z).toBeCloseTo(1.3);
+      }
+      for (const d of doors)
+        expect(Math.abs(d.angle)).toBeCloseTo(
+          d.id.endsWith(':' + side) ? 0.48 * Math.PI : 0,
+        );
+    },
+  );
 }

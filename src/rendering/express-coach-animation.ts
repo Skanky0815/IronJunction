@@ -107,7 +107,7 @@ function finishExpress(object: Container, e: Entry, vehicleNumber?: string) {
 }
 function expressPalette(materials: MaterialPalette, variant: ExpressModel) {
   const palette = pwPostPalette(materials);
-  return isBayCoach(variant)
+  return isBayCoach(variant) || variant === 'bay1270'
     ? { ...palette, roofingFelt: palette.coachRoof }
     : palette;
 }

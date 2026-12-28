@@ -1,3 +1,4 @@
+import { crown } from './crown';
 import {
   bavarianBlue,
   bavarianGold,
@@ -15,6 +16,7 @@ import { badenGold, badenInk, badenRed, saxonInk } from './states';
 const black = 0x191917;
 const ivory = 0xe9e6d9;
 const layers = {
+  saxonCrown: [0xe6c184, (c: Pen) => crown(c, 1, 116)],
   mecklenburgInk: [ivory, (ctx: Pen) => text(ctx, 'M.F.F.E.', 60, 32, 31, 116)],
   oldenburgInk: [ivory, (ctx: Pen) => text(ctx, 'G.O.E.', 60, 32, 31, 116)],
   elsassInk: [ivory, (ctx: Pen) => text(ctx, 'E.L.', 60, 32, 31, 116)],
@@ -40,6 +42,11 @@ const layers = {
 } as const;
 
 export const marks = {
+  saxonCrown: {
+    name: 'Sachsen · Wagenkrone',
+    height: 68,
+    layers: ['saxonCrown'],
+  },
   mecklenburg: { name: 'Mecklenburg', height: 42, layers: ['mecklenburgInk'] },
   oldenburg: { name: 'Oldenburg', height: 42, layers: ['oldenburgInk'] },
   elsass: { name: 'Elsaß-Lothringen', height: 42, layers: ['elsassInk'] },
