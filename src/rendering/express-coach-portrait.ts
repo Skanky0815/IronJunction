@@ -14,6 +14,7 @@ export function mountExpressPortrait(
   host: HTMLElement,
   variant: ExpressModel | LocalKey | 'pwpostl' | 'gwl',
   onError: () => void,
+  number?: string,
 ) {
   const canvas = document.createElement('canvas'),
     app = new Application();
@@ -24,7 +25,7 @@ export function mountExpressPortrait(
     .then((materials) => {
       life.ready();
       if (life.disposed()) return life.release();
-      draw(app, canvas, variant, materials);
+      draw(app, canvas, variant, materials, number);
     })
     .catch(() => {
       life.release();
@@ -59,18 +60,9 @@ function draw(
   canvas: HTMLCanvasElement,
   variant: ExpressModel | LocalKey | 'pwpostl' | 'gwl',
   materials: MaterialPalette,
+  number?: string,
 ) {
-  app.stage.addChild(
-    withoutGpu(() =>
-      variant === 'gwl'
-        ? createGwl(materials, 0, true, false)
-        : variant === 'pwpostl'
-          ? createPost(materials, 0, true, false)
-          : isLocalKey(variant)
-            ? createLocal(variant, materials, 0, true)
-            : createAnimatedExpress(variant, materials, 0, true),
-    ),
-  );
+  app.stage.addChild(withoutGpu(() => portrait(variant, materials, number)));
   app.stage.scale.set(55);
   app.stage.position.set(576, 255);
   app.render();
@@ -92,4 +84,24 @@ async function prepare(app: Application, canvas: HTMLCanvasElement) {
     loadPlatformMaterials(),
   ]);
   return { ...coal, ...platform };
+}
+
+function portrait(
+  variant: ExpressModel | LocalKey | 'pwpostl' | 'gwl',
+  materials: MaterialPalette,
+  number?: string,
+) {
+  if (variant === 'gwl') return createGwl(materials, 0, true, false);
+  if (variant === 'pwpostl') return createPost(materials, 0, true, false);
+  if (isLocalKey(variant)) return createLocal(variant, materials, 0, true);
+  return createAnimatedExpress(
+    variant,
+    materials,
+    0,
+    true,
+    [0, 0],
+    'none',
+    false,
+    number,
+  );
 }

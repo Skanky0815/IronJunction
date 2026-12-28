@@ -28,7 +28,7 @@ export function coachBogies(
       ...[-1, 1].map((axle) =>
         expressPart(
           `bogie:${end}:axle:${axle}`,
-          wheels(spoked),
+          expressWheels(spoked),
           point((axle * wheelbase) / 2),
           id,
         ),
@@ -36,7 +36,7 @@ export function coachBogies(
     ];
   });
 }
-function wheels(spoked: boolean) {
+export function expressWheels(spoked: boolean) {
   return [
     tube(point(0, -1.02, 0.5), point(0, 1.02, 0.5), 0.065, E.black),
     ...[-1, 1].flatMap((side) => [

@@ -13,19 +13,20 @@ import { mountExpressPortrait } from '../rendering/express-coach-portrait';
 export function ExpressPortrait({
   vehicle,
 }: {
-  vehicle: Pick<Vehicle, 'model'>;
+  vehicle: Pick<Vehicle, 'model'> & { number?: string };
 }) {
   const host = useRef<HTMLDivElement>(null),
     [failed, setFailed] = useState(false);
-  const variant =
-    vehicle.model === gwl.name
-      ? 'gwl'
-      : vehicle.model === bayPost.name
-        ? 'pwpostl'
-        : (localKey(vehicle.model) ?? expressVehicleVariant(vehicle)!);
+  const variant = portraitKey(vehicle);
   useEffect(
-    () => mountExpressPortrait(host.current!, variant, () => setFailed(true)),
-    [variant],
+    () =>
+      mountExpressPortrait(
+        host.current!,
+        variant,
+        () => setFailed(true),
+        vehicle.number,
+      ),
+    [variant, vehicle.number],
   );
   return (
     <div
@@ -37,4 +38,12 @@ export function ExpressPortrait({
       {failed ? 'Seitenansicht konnte nicht geladen werden.' : null}
     </div>
   );
+}
+
+function portraitKey(vehicle: Pick<Vehicle, 'model'>) {
+  return vehicle.model === gwl.name
+    ? 'gwl'
+    : vehicle.model === bayPost.name
+      ? 'pwpostl'
+      : (localKey(vehicle.model) ?? expressVehicleVariant(vehicle)!);
 }

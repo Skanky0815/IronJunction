@@ -1,3 +1,4 @@
+import { isSaxCoach } from '../shared/sax-express';
 import { isBayCoach } from '../shared/bay-express';
 import { expressPassengerParts } from './express-coach-passengers';
 import { point, transform } from './modular/assembly';
@@ -43,7 +44,8 @@ function fittings(variant: ExpressModel) {
   ];
 }
 function interior(variant: ExpressModel): PlacedPart[] {
-  if (isBayCoach(variant)) return expressPassengerParts(variant, 12);
+  if (isSaxCoach(variant) || isBayCoach(variant))
+    return expressPassengerParts(variant, 12);
   return compartmentInterior(variant);
 }
 function compartmentInterior(variant: ExpressModel): PlacedPart[] {

@@ -25,6 +25,10 @@ function coach(c: WagonClass) {
     ?.split(' · ')
     .at(-1)
     ?.replace(/ \(\d{4}\)$/, '');
+  if (c.key === 'sax250') return 'Sachsen 1896 · Vierachser mit Oberlicht';
+  if (c.key === 'sax503') return 'Sachsen · Dreiachser mit Oberlicht';
+  if (c.key === 'sax10') return 'Sachsen um 1910 · I.–III. Klasse';
+  if (c.key === 'sax09') return 'Görlitz 1909 · I./II. Klasse';
   if (c.key === 'pw4') return 'ohne Faltenbalg';
   if (c.key === 'pw4u') return 'mit Faltenbalg';
   return pattern ?? c.name.replace(' der Reichspost', '');

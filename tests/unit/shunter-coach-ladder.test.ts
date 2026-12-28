@@ -76,7 +76,7 @@ it.each(['ab3', 'b3', 'bc3', 'c3', 'd3', 'cc', 'abc4', 'ab4'])(
   },
 );
 
-it.each(['ab4u', 'b4u', 'bc4u', 'c4u'])(
+it.each(['ab4u', 'b4u', 'bc4u', 'c4u', 'sax09', 'sax10', 'sax503', 'sax250'])(
   'uses the door stairs at both ends of %s',
   (key) => {
     const v = wagonVehicle(

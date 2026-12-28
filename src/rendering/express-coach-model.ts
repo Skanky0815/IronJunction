@@ -1,3 +1,5 @@
+import { isSaxCoach } from '../shared/sax-express';
+import { saxCoachParts } from './sax-express';
 import { isBayCoach } from '../shared/bay-express';
 import { bayCoachParts } from './bay-express';
 import { expressLayoutParts } from './express-coach-layout';
@@ -16,24 +18,24 @@ import type { ExpressModel } from './express-coach-spec';
 const cache = new Map<ExpressModel, Part[]>();
 export function expressCoachParts(variant: ExpressModel) {
   if (isBayCoach(variant)) return bayCoachParts(variant);
-  let parts = cache.get(variant);
-  if (!parts) {
-    parts = [
-      {
-        id: 'express',
-        origin: point(),
-        shapes: [],
-        anchors: expressAnchors(variant),
-      },
-      ...expressFrame(),
-      ...expressBogies(variant),
-      ...expressBody(variant),
-      ...expressEnds(variant),
-      ...expressRoof(variant),
-    ];
-    parts = expressLayoutParts(variant, parts);
-    cache.set(variant, parts);
-  }
+  const saved = cache.get(variant);
+  if (saved) return saved;
+  const parts = isSaxCoach(variant)
+    ? saxCoachParts(variant)
+    : expressLayoutParts(variant, [
+        {
+          id: 'express',
+          origin: point(),
+          shapes: [],
+          anchors: expressAnchors(variant),
+        },
+        ...expressFrame(),
+        ...expressBogies(variant),
+        ...expressBody(variant),
+        ...expressEnds(variant),
+        ...expressRoof(variant),
+      ]);
+  cache.set(variant, parts);
   return parts;
 }
 export function placedExpressCoach(

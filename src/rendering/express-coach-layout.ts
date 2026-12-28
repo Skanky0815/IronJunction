@@ -1,14 +1,21 @@
+import { saxCoaches, isSaxCoach } from '../shared/sax-express';
 import { bavarianCoaches, isBayCoach } from '../shared/bay-express';
 import { CORRIDOR_COACH_TEMPLATES } from '../shared/corridor-coach-templates';
 import type { ExpressModel } from './express-coach-spec';
 import { EXPRESS } from './express-coach-spec';
 import type { Part, Vec3 } from './modular/assembly';
 export const expressLength = (variant: ExpressModel) =>
-  isBayCoach(variant)
-    ? bavarianCoaches[variant].length
-    : CORRIDOR_COACH_TEMPLATES[variant].length;
+  isSaxCoach(variant)
+    ? saxCoaches[variant].length
+    : isBayCoach(variant)
+      ? bavarianCoaches[variant].length
+      : CORRIDOR_COACH_TEMPLATES[variant].length;
 export const expressPivot = (variant: ExpressModel) =>
-  isBayCoach(variant) ? bavarianCoaches[variant].pivot : EXPRESS.bogieCenter;
+  isSaxCoach(variant)
+    ? saxCoaches[variant].pivot
+    : isBayCoach(variant)
+      ? bavarianCoaches[variant].pivot
+      : EXPRESS.bogieCenter;
 export function expressModelX(variant: ExpressModel, x: number) {
   return coachLayoutX(expressLength(variant), x);
 }

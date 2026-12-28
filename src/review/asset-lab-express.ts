@@ -1,3 +1,4 @@
+import { saxSetup, saxDefaults } from './sax-express-preview';
 import {
   localSetup,
   packSetup,
@@ -23,6 +24,7 @@ import type { LabAsset, LabState } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
 import type { ExpressModel } from '../rendering/express-coach-spec';
 export const expressSetup = () =>
+  !!saxSetup() ||
   localSetup() ||
   baySetup() ||
   (typeof location !== 'undefined' &&
@@ -30,7 +32,19 @@ export const expressSetup = () =>
 export function expressCatalogue(): Record<string, Definition> {
   return Object.fromEntries(
     (
-      ['c4u', 'bc4u', 'ab4u', 'b4u', 'bay01', 'bay08', 'bay11'] as const
+      [
+        'c4u',
+        'bc4u',
+        'ab4u',
+        'b4u',
+        'bay01',
+        'bay08',
+        'bay11',
+        'sax09',
+        'sax10',
+        'sax503',
+        'sax250',
+      ] as const
     ).flatMap((variant) =>
       expressViews().map((view) => [
         `express:${variant}:${view}`,
@@ -119,7 +133,8 @@ const DEFAULT_ASSETS: LabAsset[] = [
   { id: 'C3', kind: 'coach-model:c3', x: 0, y: 25, angle: 0 },
 ];
 export function expressComparisons(assets: LabAsset[]) {
-  if (!expressSetup() || baySetup() || localSetup()) return assets;
+  if (!expressSetup() || saxSetup() || baySetup() || localSetup())
+    return assets;
   const additions = [AB_ASSETS, B4_ASSETS].flatMap((group) => {
     const variant = group[0].kind.split(':')[1];
     return assets.some((a) => a.kind.startsWith(`express:${variant}:`))
@@ -131,6 +146,7 @@ export function expressComparisons(assets: LabAsset[]) {
     : [...assets, ...additions.map((a) => ({ ...a }))];
 }
 export function expressDefaults() {
+  if (saxSetup()) return saxDefaults();
   if (localSetup()) return localDefaults();
   if (baySetup()) return bayDefaults();
   return DEFAULT_ASSETS.map((a) => ({ ...a }));
@@ -182,6 +198,11 @@ function labCar(view: LabView, asset: LabAsset) {
 export function expressZoom() {
   if (localSetup()) return localZoom();
   const host = document.querySelector('#viewport')!;
+  if (saxSetup())
+    return Math.min(
+      (host.clientWidth - 48) / 25,
+      (host.clientHeight - 50) / 27,
+    );
   if (baySetup())
     return Math.min(
       (host.clientWidth - 60) / 45,
@@ -192,6 +213,17 @@ export function expressZoom() {
 export function describeExpress() {
   if (localSetup()) return describeLocal();
   if (!expressSetup()) return;
+  if (saxSetup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      saxSetup() === 'sax250'
+        ? 'ABBü 250 · 1896 · Vierachser mit Oberlicht'
+        : saxSetup() === 'sax503'
+          ? 'ABBü 503 · Dreiachser mit Oberlicht'
+          : saxSetup() === 'sax10'
+            ? 'ABCCü 911 · um 1910 · I.–III. Klasse'
+            : 'ABBü 113 · Görlitz 1909 · I./II. Klasse';
+    return;
+  }
   if (baySetup()) return bayDescription();
   document.querySelector('.toolbar > span')!.textContent =
     'Preußische D-Zugwagen · C4ü / B4ü / BC4ü / AB4ü · Baukastenentwurf';
@@ -210,6 +242,7 @@ function animate(view: LabView, asset: LabAsset, state: LabState) {
   );
 }
 export function expressKey() {
+  if (saxSetup()) return 'ironjunction.assetLab.' + saxSetup() + '.v1';
   if (gwlSetup()) return 'ironjunction.assetLab.bay-gwl.v1';
   if (packSetup()) return 'ironjunction.assetLab.bay-pack.v2';
   if (localSetup()) return 'ironjunction.assetLab.bay-lokal.v2';

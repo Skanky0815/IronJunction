@@ -1,8 +1,15 @@
+import {
+  sax09,
+  sax10,
+  sax250,
+  sax503,
+  type SaxCoach,
+} from '../shared/sax-express';
 import { bavarianCoaches, type BayVariant } from '../shared/bay-express';
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
 export type ExpressVariant = 'c4u' | 'bc4u' | 'ab4u' | 'b4u';
-export type ExpressModel = ExpressVariant | BayVariant;
+export type ExpressModel = ExpressVariant | BayVariant | SaxCoach;
 export const EXPRESS = {
   length: 19.775,
   bodyEnd: 9.18,
@@ -48,6 +55,10 @@ export const expressWindows = (variant: ExpressVariant) =>
 
 export const expressVariantLabel = (variant: ExpressModel) =>
   ({
+    sax09: sax09.model,
+    sax10: sax10.model,
+    sax503: sax503.model,
+    sax250: sax250.model,
     bay01: bavarianCoaches.bay01.model,
     bay08: bavarianCoaches.bay08.model,
     bay11: bavarianCoaches.bay11.model,

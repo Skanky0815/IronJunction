@@ -12,14 +12,19 @@ import type { ExpressVariant } from './express-coach-spec';
 export function expressEnds(variant: ExpressVariant) {
   return [-1, 1].flatMap((end) => [
     endWall(variant, end),
-    expressPart(`gangway:${end}`, expressGangway(end)),
-    expressPart(`end-details:${end}`, details(end)),
-    expressPart(`gangway-roof-step:${end}`, gangwayRoofStep(end)),
+    ...expressEndFittings(end),
   ]);
 }
-function details(end: number) {
+export function expressEndFittings(end: number, singleLadder = false) {
+  return [
+    expressPart(`gangway:${end}`, expressGangway(end)),
+    expressPart(`end-details:${end}`, details(end, singleLadder)),
+    expressPart(`gangway-roof-step:${end}`, gangwayRoofStep(end)),
+  ];
+}
+function details(end: number, singleLadder: boolean) {
   return [-1, 1].flatMap((side) => [
-    ...expressEndLadders(end, side),
+    ...(singleLadder && side === end ? [] : expressEndLadders(end, side)),
     box(
       end * 9.25 - 0.04,
       side * (E.entranceHalfWidth - 0.06) - 0.04,

@@ -1,24 +1,32 @@
+import { isSaxCoach, saxCompartments } from '../shared/sax-express';
 import { bayStep } from '../shared/bay-coach-step';
 import {
   bavarianCoaches,
   isBayCoach,
   type BayVariant,
 } from '../shared/bay-express';
-import { expressModelX, expressPivot } from './express-coach-layout';
+import {
+  expressLength,
+  expressModelX,
+  expressPivot,
+} from './express-coach-layout';
 import { point } from './modular/assembly';
 import { EXPRESS as E, expressWindows } from './express-coach-spec';
 import type { ExpressModel } from './express-coach-spec';
 export function expressAnchors(variant: ExpressModel) {
   return Object.fromEntries([
     ...[-1, 1].flatMap((end) =>
-      endAnchors(end).map(([id, p]) => [
-        id,
-        isBayCoach(variant) && id.startsWith('shunter:')
-          ? bayStep(bavarianCoaches[variant].length, end)
-          : id.startsWith('bogie:')
-            ? { ...p, x: end * expressPivot(variant) }
-            : { ...p, x: expressModelX(variant, p.x) },
-      ]),
+      endAnchors(end)
+        .filter(([id]) => variant !== 'sax503' || !id.startsWith('bogie:'))
+        .map(([id, p]) => [
+          id,
+          (isSaxCoach(variant) || isBayCoach(variant)) &&
+          id.startsWith('shunter:')
+            ? bayStep(expressLength(variant), end)
+            : id.startsWith('bogie:')
+              ? { ...p, x: end * expressPivot(variant) }
+              : { ...p, x: expressModelX(variant, p.x) },
+        ]),
     ),
     ...expressSeatSlots(variant).map((s) => [s.id, s.position]),
   ]);
@@ -50,6 +58,20 @@ export function endAnchors(end: number): [string, ReturnType<typeof point>][] {
   ];
 }
 export function expressSeatSlots(variant: ExpressModel) {
+  if (isSaxCoach(variant))
+    return saxCompartments(variant).flatMap(({ left, right }, i) =>
+      [-1, 1].flatMap((b) =>
+        [-1, 1].map((r) => ({
+          id: 'seat:' + i + ':' + b + ':' + r,
+          position: point(
+            b < 0 ? left + 0.365 : right - 0.365,
+            0.34 + r * 0.5,
+            1.76,
+          ),
+          angle: b > 0 ? Math.PI : 0,
+        })),
+      ),
+    );
   if (isBayCoach(variant)) return baySeats(variant);
   return expressWindows(variant).flatMap(({ x }, compartment) =>
     [-1, 1].flatMap((bench) =>

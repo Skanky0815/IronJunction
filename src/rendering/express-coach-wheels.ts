@@ -4,7 +4,8 @@ import type { MaterialPalette } from './coal-materials';
 import { coachLayer } from './compartment-coach-paint';
 import { gpuModelOf } from './gpu/gpu-routing';
 export const expressIsAxle = (p: { id: string }) =>
-  p.id.startsWith('express:bogie:') && p.id.includes(':axle:');
+  p.id.startsWith('express:axle:') ||
+  (p.id.startsWith('express:bogie:') && p.id.includes(':axle:'));
 export function expressWheelLayers(
   parent: Container,
   parts: PlacedPart[],

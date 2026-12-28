@@ -37,7 +37,7 @@ export function createWorldExpress(
     ) {
       const variant = expressVehicleVariant(v)!,
         pose = expressTrackPose(s, v);
-      const object = pool.take(v.id, `express:${variant}`, () =>
+      const object = pool.take(v.id, `express:${variant}:${v.number}`, () =>
         buildExpress(v, pose, materials, entries),
       );
       const e = entries.get(v.id)!;
@@ -102,7 +102,7 @@ function buildExpress(
   entries: Map<string, Entry>,
 ) {
   const variant = expressVehicleVariant(v)!;
-  const object = animatedVehicle(variant, materials);
+  const object = animatedVehicle(variant, materials, v.number);
   entries.set(v.id, {
     object,
     pose,
@@ -120,6 +120,7 @@ function buildExpress(
 function animatedVehicle(
   variant: NonNullable<ReturnType<typeof expressVehicleVariant>>,
   materials: MaterialPalette,
+  number: string,
 ) {
   return createAnimatedExpress(
     variant,
@@ -129,5 +130,6 @@ function animatedVehicle(
     [0, 0],
     'none',
     true,
+    number,
   );
 }

@@ -3,7 +3,11 @@ import { expressEndProgress } from './express-coach-roof-profile';
 import { box, tube } from './platform-primitives';
 import { point } from './modular/assembly';
 import { EXPRESS as E, expressPart } from './express-coach-spec';
-export function expressFrame(endSteps = true, singleTank = false) {
+export function expressFrame(
+  endSteps = true,
+  singleTank = false,
+  braced = true,
+) {
   return [
     floor(),
     expressPart(
@@ -11,7 +15,7 @@ export function expressFrame(endSteps = true, singleTank = false) {
       [-1, 1].flatMap((side) => [
         ...frameBeam(side),
         ...[-1, 1].flatMap((end) => steps(end, side)),
-        ...truss(side),
+        ...(braced ? truss(side) : []),
       ]),
     ),
     gasTanks(singleTank),

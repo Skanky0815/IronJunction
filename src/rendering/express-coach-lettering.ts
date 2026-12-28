@@ -1,4 +1,10 @@
 import {
+  isSaxCoach,
+  saxCoaches,
+  saxSigns,
+  type SaxCoach,
+} from '../shared/sax-express';
+import {
   bavarianCoaches,
   isBayCoach,
   type BayVariant,
@@ -24,9 +30,20 @@ export function expressLettering(
   variant: ExpressModel,
   angle: number,
   sideView: boolean,
+  vehicleNumber?: string,
 ) {
+  if (isSaxCoach(variant))
+    return saxLettering(object, variant, angle, sideView, vehicleNumber);
   if (isBayCoach(variant))
     return bayLettering(object, variant, angle, sideView);
+  return prussianLettering(object, variant, angle, sideView);
+}
+function prussianLettering(
+  object: Container,
+  variant: ExpressVariant,
+  angle: number,
+  sideView: boolean,
+) {
   const plate = coachPlates.express(variant);
   const legends = wagonLegends(object, angle, sideView, plate);
   for (const side of [-1, 1])
@@ -91,4 +108,57 @@ function bayLettering(
       );
     }
   legends.mount();
+}
+
+function saxLettering(
+  car: Container,
+  key: SaxCoach,
+  angle: number,
+  flat: boolean,
+  number?: string,
+) {
+  const serial = number?.match(/\d+$/)?.[0] ?? saxCoaches[key].number;
+  const legends = wagonLegends(car, angle, flat, []);
+  const panels = saxPanels(key, serial);
+  const enamel = key === 'sax503' || key === 'sax250';
+  for (const s of [-1, 1]) {
+    for (const [text, x, z, h] of panels)
+      legends.add(
+        saxLabel(text, enamel && text === serial),
+        wallSpec(point(x, s * 1.505, z), angle, s, h / 32),
+      );
+    const x = expressModelX(key, 9.18) + 0.05;
+    for (const [text, y, z, h] of [
+      ['K.Sächs.Sts.E.B.', 0, 3.64, 0.095],
+      [serial, 0.72, 3.36, 0.123],
+      [key === 'sax10' ? 'ABCCü' : 'ABBü', 0.72, 3.205, 0.087],
+    ] as const) {
+      const spec = wallSpec(point(s * x, s * y, z), angle, s, h / 32);
+      legends.add(saxLabel(text), { ...spec, along: spec.along - Math.PI / 2 });
+    }
+  }
+  legends.mount();
+}
+const saxLabel = (text: string, enamel = false) => ({
+  text,
+  fill: enamel ? 0x201e1a : 0xf2dfac,
+  align: 'center' as const,
+  anchor: [0.5, 0.5] as [number, number],
+});
+
+function saxPanels(key: SaxCoach, serial: string) {
+  const { plate, height, classes } = saxSigns[key];
+
+  return [
+    [serial, plate, height, Math.min(0.155, 0.56 / serial.length)],
+    ...classes.map(
+      ([label, x]) =>
+        [
+          label,
+          x,
+          key === 'sax503' || key === 'sax250' ? 1.94 : 1.75,
+          0.215,
+        ] as const,
+    ),
+  ] as const;
 }

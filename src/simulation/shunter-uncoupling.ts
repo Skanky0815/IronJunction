@@ -1,3 +1,4 @@
+import { isSaxCoach } from '../shared/sax-express';
 import { bay243Step } from '../shared/bay243';
 import {
   BAY339_STEP,
@@ -108,7 +109,8 @@ function wagonSlot(v: Vehicle, end: 1 | -1) {
   if (key === 'pwpostl') return postStand(end);
   const local = localKey(v.model);
   if (local) return localDeck(local, end);
-  if (hasBayEntrance(v.model)) return bayStep(v.length, end);
+  if (isSaxCoach(key ?? '') || hasBayEntrance(v.model))
+    return bayStep(v.length, end);
   if (
     end > 0 &&
     v.brakeCab &&

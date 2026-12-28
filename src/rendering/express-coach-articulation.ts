@@ -16,7 +16,10 @@ export function expressArticulation(
   angle: number,
 ) {
   const parts = placedExpressCoach(variant, angle);
-  const { bogies, wheels } = makeBogies(parts, palette);
+  const { bogies, wheels } =
+    variant === 'sax503'
+      ? { bogies: [], wheels: [expressWheelLayers(car, parts, palette)] }
+      : makeBogies(parts, palette);
   const gangway = new ModelLayer({ label: 'express-gangways' });
   car.addChild(...bogies, gangway);
   let last = '';
@@ -26,7 +29,7 @@ export function expressArticulation(
     phase = 0,
   ) => {
     wheels.forEach((update) => update(phase));
-    placeBogies(bogies, pose, expressPivot(variant));
+    if (bogies.length) placeBogies(bogies, pose, expressPivot(variant));
     const key = JSON.stringify(connections);
     if (key === last) return;
     last = key;

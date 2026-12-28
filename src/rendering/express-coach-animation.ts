@@ -37,6 +37,7 @@ export function createAnimatedExpress(
   bogies = [0, 0],
   study: ExpressStudy = 'none',
   articulated = false,
+  vehicleNumber?: string,
 ) {
   const object = new Container({ label: `vehicle:express:${variant}` });
   const drawing = new ModelLayer({ label: 'express-moving-doors' });
@@ -55,7 +56,7 @@ export function createAnimatedExpress(
   addStaticBody(object, e);
   object.addChild(drawing);
   entries.set(object, e);
-  finishExpress(object, e);
+  finishExpress(object, e, vehicleNumber);
   return object;
 }
 export function updateExpressMotion(object: Container, motion: ExpressMotion) {
@@ -80,7 +81,8 @@ function studyParts(e: Entry, door: number, side: number) {
       (p) =>
         expressStudyVisible(p, e.study) &&
         (!e.articulated ||
-          (!p.id.startsWith('express:bogie:') &&
+          (!p.id.startsWith('express:axle:') &&
+            !p.id.startsWith('express:bogie:') &&
             !p.id.startsWith('express:gangway:'))),
     ),
     ...expressStudyParts(e.variant, e.study, e.angle),
@@ -98,10 +100,10 @@ function addStaticBody(object: Container, e: Entry) {
   );
 }
 
-function finishExpress(object: Container, e: Entry) {
+function finishExpress(object: Container, e: Entry, vehicleNumber?: string) {
   updateExpressMotion(object, { door: 0, side: 1 });
   if (!e.gpu) e.drawing.cacheAsTexture({ resolution: 64, antialias: true });
-  expressLettering(object, e.variant, e.angle, e.sideView);
+  expressLettering(object, e.variant, e.angle, e.sideView, vehicleNumber);
 }
 function expressPalette(materials: MaterialPalette, variant: ExpressModel) {
   const palette = pwPostPalette(materials);

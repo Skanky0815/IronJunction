@@ -1178,3 +1178,25 @@ Das [Hanomag-Werksblatt der Neptun](https://commons.wikimedia.org/wiki/File:Hano
 ### Sächsische VIII V1 · 146
 
 [Hartmann-Werkfoto des dritten Loses, 1900](https://commons.wikimedia.org/wiki/File:Sa_VIII_V1.jpg) und [Baureihendaten](https://de.wikipedia.org/wiki/Sächsische_VIII_V_1). Das Modell übernimmt 16,792 m über Puffer, 1,885 m Treibrad- und 1,245 m Laufraddurchmesser sowie 630 mm Kolbenhub. Die Achsstände und Kesselaufbauten sind anhand der Seitenansicht geschätzt. Auf der Aufnahme fehlt der Tender. Der dreiachsige sä 3 T 15 ist eine für die Baureihe belegte Möglichkeit, die Zuordnung zur 146 und die Anschlussmaße bleiben vorläufig. Die Farbgebung folgt der I TV und der XIII H im Spiel. 91 t mit Tender, 500 kW, 55 kN und 5 t Kohle sind Spielannahmen. Die Betriebsnummern laufen ab 146 fort.
+
+### Sächsischer ABBü 113 · Görlitz 1909 (#357)
+
+Das Bildarchiv Waggonbau Görlitz im Verkehrsmuseum Dresden dokumentiert Auftrag 5444 mit zwei Schrägansichten ([FS 34489](https://sachsen.museum-digital.de/object/55539), [FS 34490](https://sachsen.museum-digital.de/object/55540)) und der [Stirnansicht FS 34491](https://sachsen.museum-digital.de/object/55541). Die Aufnahmen zeigen die sieben großen Abteilfenster, die schmalen Endfenster und den Übergang. Das Eigengewicht beträgt 42,37 t. Grundlage für den braunen Anstrich und die Klassenzeichen sind die [Anstrichangaben und Fotoausschnitte](https://ksaechsstseb.de/farbenseite/pax_k.html).
+
+Ohne bemaßte Zeichnung sind 20,00 m über Puffer, 13,10 m Drehzapfenabstand, 2,50 m Achsstand im Drehgestell und 2,90 m Wagenkastenbreite vorläufige Modellannahmen. Beide Schrägaufnahmen zeigen die Abteilseite. Gangseite, Inneneinteilung, Dachfarbe und genaue Farbtöne sind rekonstruiert.
+
+Für den Spielzeitraum um 1920 bleibt der braune Wagen als angenommener Altbestand in Sachsen verfügbar. Der tatsächliche Umlackierungszeitpunkt ist offen. 8 Plätze erster und 30 Plätze zweiter Klasse sowie 110 km/h sind Spielannahmen. Die Nummernfolge ab 113 bildet die Kaufreihenfolge im Spiel ab. Die vier Achsen liegen für Darstellung und Schienenstoßgeräusch bei ±5,30 und ±7,80 m ab Wagenmitte.
+
+### Sächsischer ABCCü 911 · um 1910 (#357)
+
+Der [Scan aus der Illustrirten Zeitung vom 17. Februar 1910](https://ksaechsstseb.de/farbenseite/imgillzei/abc4u.html) zeigt die unterschiedlichen Fensterabstände, das hoch zwischen den Fenstern sitzende Nummernschild und die drei Klassen. Die [Quellenübersicht](https://ksaechsstseb.de/farbenseite/pax_k.html) datiert die 911 nur ungefähr. Die gesonderte Aufnahme vom September 1910 ist der 911 nicht sicher zuzuordnen. Der Entwurf übernimmt vorläufig die Hauptmaße und Drehgestelle der 113. Abteilgrenzen, Sitze, Gangseite und Dachdetails sind aus Foto und Vergleichswagen abgeleitet. Die hellen Zierlinien an den drei Seitenfeldern folgen der 113. Ihr genauer Verlauf und Farbton sind für die 911 auf dem Zeitungsfoto nicht sicher erkennbar. Sämtliche Fotos dienen nur als Referenz.
+
+Für den ABCCü sind die 42,37 t des ABBü, 110 km/h und die Aufteilung in 4, 18 und 32 Plätze der Klassen I bis III Spielannahmen. Die sächsische Beschaffung im Spiel behandelt ihn als erhaltenen Altbestand. Seine Nummern beginnen im Spiel mit 911 und folgen der Kaufreihenfolge.
+
+### Sächsischer ABBü 503 mit Oberlicht (#357)
+
+Das [Albumfoto der 503](https://ksaechsstseb.de/farbenseite/img/hartenberger/ab3u_503_800.jpg) zeigt drei einzelne Achsen, vier große Abteilfenster, zwei schmale Endfenster, ein langes Oberlicht und ein helles Nummernschild. In der [Anstrichübersicht](https://ksaechsstseb.de/farbenseite/pax_k.html) stehen 1897 in der Bildunterschrift und 1893 in der Tabelle. Eine sichere Datierung fehlt. Für die Beschaffung gelten 1893, 22 t, 90 km/h und 8/12 Plätze als Annahmen. Das Modell verwendet geschätzte 13,60 m über Puffer und 8,30 m zwischen den äußeren Achsen. Die Gegenseite und die Inneneinrichtung sind angenähert.
+
+### Sächsischer ABBü 250 mit Oberlicht
+
+Die [Anstrichübersicht](https://ksaechsstseb.de/farbenseite/pax_k.html) nennt den Vierachser 250 von 1896 mit hellem Dach und dunkler Oberlichtverkleidung. Ohne Maßzeichnung sind 17,60 m über Puffer, 11,50 m Drehzapfenabstand, 2,50 m Drehgestellachsstand und sechs Abteile Näherungen.

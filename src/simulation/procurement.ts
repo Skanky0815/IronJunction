@@ -1,3 +1,4 @@
+import { isSaxCoach, saxCoaches } from '../shared/sax-express';
 import { saxonRows } from './locomotive-rows-p';
 import { passengerNumber } from '../shared/p42-family';
 import { unionNumber } from '../shared/t13-layout';
@@ -59,6 +60,10 @@ const PERSON_OFFERS = [
   'ab4',
   ...Object.keys(bayCars),
   ...Object.keys(localCars),
+  'sax09',
+  'sax10',
+  'sax503',
+  'sax250',
   'ab4u',
   'b4u',
   'bc4u',
@@ -121,8 +126,9 @@ function wagon(c: WagonClass, p: Purchase): Vehicle {
   const v = wagonVehicle(c, {
     administration: p.administration,
     id: p.id,
-    number:
-      c.key === 'bay243'
+    number: isSaxCoach(c.key)
+      ? c.mark + ' ' + (Number(saxCoaches[c.key].number) + p.serial - 1)
+      : c.key === 'bay243'
         ? bay243Number(p.serial)
         : isBay339(c.model)
           ? bay339Number(p.serial, c.cab === 'always')

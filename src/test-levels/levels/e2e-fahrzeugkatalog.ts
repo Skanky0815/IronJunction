@@ -81,7 +81,7 @@ const coaches = (): LevelSection[] => [
   { key: 'ptl', build: ptl.build },
   { key: 'cc', build: ccShunter.build },
   { key: 'kupplungen', build: couplings.build },
-  ...wagonCurves(['d-zug', 'pwpost']),
+  ...wagonCurves(['d-zug', 'sax-schnellzug', 'pwpost']),
 ];
 
 const locomotives = (): LevelSection[] => [

@@ -88,7 +88,7 @@ it('groups the corridor coaches and identifies provisional B4ü reference values
   fireEvent.click(scope.getByRole('button', { name: /^AB4ü\s+I.a.2a/ }));
   expect(
     scope.getAllByRole('option').map((o) => o.getAttribute('value')),
-  ).toEqual(['ab4u', 'b4u', 'bc4u', 'c4u']);
+  ).toEqual(['ab4u', 'b4u', 'bc4u', 'c4u', 'sax09', 'sax10', 'sax250']);
   fireEvent.change(scope.getByRole('combobox', { name: 'Bauart' }), {
     target: { value: 'b4u' },
   });
@@ -125,7 +125,7 @@ it.each([
     });
     expect(portrait.querySelector('canvas')).not.toBeNull();
     expect(portrait.tagName).toBe('DIV');
-    expect(scope.getAllByRole('option')).toHaveLength(4);
+    expect(scope.getAllByRole('option')).toHaveLength(7);
   },
 );
 

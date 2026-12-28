@@ -22,9 +22,14 @@ export const COACH_FAMILIES = [
     keys: ['pw4u', 'pw4', 'bay06'],
   },
   {
+    id: 'corridor-three-axle',
+    title: 'Dreiachsige Durchgangswagen',
+    keys: ['sax503'],
+  },
+  {
     id: 'corridor-four-axle',
     title: 'Vierachsige Durchgangswagen',
-    keys: ['ab4u', 'b4u', 'bc4u', 'c4u'],
+    keys: ['ab4u', 'b4u', 'bc4u', 'c4u', 'sax09', 'sax10', 'sax250'],
   },
   {
     id: 'compartment-three-axle',

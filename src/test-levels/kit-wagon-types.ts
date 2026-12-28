@@ -100,6 +100,12 @@ export const WAGON_TYPES: WagonType[] = [
   coaches('cc', 'CC, ABC4 und AB4', ['cc', 'abc4', 'ab4'], 'P 8'),
   coaches('d-zug', 'D-Zugwagen', ['ab4u', 'b4u', 'bc4u', 'c4u'], 'P 8'),
   coaches(
+    'sax-schnellzug',
+    'Sächsische Schnellzugwagen',
+    ['sax09', 'sax10', 'sax503', 'sax250'],
+    'P 8',
+  ),
+  coaches(
     'bay-schnellzug',
     'Bayerische Schnellzugwagen',
     ['bay01', 'bay08', 'bay11'],

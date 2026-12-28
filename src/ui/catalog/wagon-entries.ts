@@ -1,3 +1,4 @@
+import { isSaxCoach } from '../../shared/sax-express';
 import { wagonPresentation } from './wagon-presentation';
 import {
   bay310Styles,
@@ -31,7 +32,10 @@ function gameUse(c: WagonClass) {
   if (c.key === 'pw4u') return 'D-Zug · beschaffbar';
   if (['pw', 'pw3', 'pw4', 'bay06'].includes(c.key))
     return 'Beschaffbar · ohne eigenen Gepäckdienst';
-  if (['b4u', 'bc4u', 'c4u', 'bay01', 'bay08', 'bay11'].includes(c.key))
+  if (
+    ['b4u', 'bc4u', 'c4u', 'bay01', 'bay08', 'bay11'].includes(c.key) ||
+    isSaxCoach(c.key)
+  )
     return 'Beschaffbar';
   if (c.key === 'ab4u') return 'Schnellzugdienst · beschaffbar';
   if (c.key === 'pwg' || c.key === 'bay243')
