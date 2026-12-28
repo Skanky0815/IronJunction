@@ -12,7 +12,8 @@ export const NO_ENTRY_TRACK = 'Kein freies Übergabegleis.';
 export function stationHaltReached(s: GameState, c: Consist) {
   const station = stationOf(s.network);
   const front = locate(s.network, c.path, c.head);
-  if (!station.trackIds.includes(front.edgeId) || c.journey) return null;
+  const tracks = [...station.trackIds, ...station.freightTrackIds];
+  if (!tracks.includes(front.edgeId) || c.journey) return null;
   const marker = stopBoard(s.network, front.edgeId, front.direction, ['stop']);
   const halt = marker && arrivalMarker(s.network, marker, consistLength(s, c));
   return halt && Math.abs(halt.position.distance - front.distance) < 1

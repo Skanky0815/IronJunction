@@ -83,7 +83,24 @@ export type TransferPickup = {
   neighbourId: string;
   wagons: TransferPickupWagon[];
 };
+export type LineEngineJob = {
+  locomotiveId: string;
+  neighbourId: string;
+  wagonIds: string[];
+  phase: 'coupling' | 'brakeTest' | 'away' | 'home';
+  until: number;
+  waitReason: string;
+};
+export type LineEngine = {
+  locomotiveId: string;
+  home: { edgeId: string; distance: number };
+};
+export type LineEngines = {
+  engines: LineEngine[];
+  jobs: LineEngineJob[];
+};
 export type Transfers = {
+  lineEngines?: LineEngines;
   serial: number;
   drafts: TransferDraft[];
   wagonRequests: NeighbourWagonRequest[];

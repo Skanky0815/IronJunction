@@ -1,6 +1,6 @@
 import { commodityName } from '../../shared/commodity-name';
 import { freightPlan, localDelivery } from '../../simulation/level-freight';
-import { duty } from '../../simulation/level-services';
+import { exchangeYard } from '../../simulation/level-shunting';
 import { inZone } from '../../simulation/cargo';
 import type {
   CargoOrder,
@@ -56,7 +56,7 @@ function localHint(s: GameState, orders: CargoOrder[]) {
 }
 
 function collectionHint(s: GameState, t: TransportOrder) {
-  const exchange = duty(s, 'exchange')?.yard;
+  const exchange = exchangeYard(s);
   if (exchange && exchange.destination === t.to)
     return (
       'Wagen für den Dg nach ' +

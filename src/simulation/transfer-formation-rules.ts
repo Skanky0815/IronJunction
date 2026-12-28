@@ -26,16 +26,16 @@ export function formationVehicles(vehicles: Vehicle[]) {
     : reverse;
 }
 
+export function isGuardVan(v: Vehicle) {
+  return ['pwg', 'bay243', 'pw', 'pw3'].includes(
+    wagonClass(v.model)?.key ?? '',
+  );
+}
+
 export function pwgViolation(vehicles: Vehicle[]): FormationViolation[] {
   if (!vehicles.some((v) => wagonClass(v.model)?.group === 'Güter')) return [];
   const firstWagon = vehicles.findIndex((v) => v.kind !== 'locomotive');
-  if (
-    firstWagon > 0 &&
-    ['pwg', 'bay243', 'pw', 'pw3'].includes(
-      wagonClass(vehicles[firstWagon].model)?.key ?? '',
-    )
-  )
-    return [];
+  if (firstWagon > 0 && isGuardVan(vehicles[firstWagon])) return [];
   return [
     {
       code: 'pwg',

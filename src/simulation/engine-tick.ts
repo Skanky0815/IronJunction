@@ -18,6 +18,7 @@ import { tickPullOuts } from './engine-pull-out';
 import { tickShiftVoices } from './shift-voices';
 import { tickClosingVoices } from './closing-voices';
 import { tickTransfers } from './transfer-run';
+import { tickLineEngines } from './line-engine';
 import { tickShunting } from './shunting-run';
 import { tickUncoupling } from './shunter-uncoupling';
 import { joinShunted, splitNow } from './engine-coupling';
@@ -295,6 +296,7 @@ export function tick(s: GameState, dt = FIXED_DT) {
   dispatchLocalLoads(s);
   reuseUnloadedWagons(s);
   tickTransfers(s);
+  tickLineEngines(s);
 }
 
 function resumeTrains(s: GameState) {

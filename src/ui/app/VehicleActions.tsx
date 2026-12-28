@@ -1,5 +1,6 @@
 import { TransferButton } from '../transfers/TransferButton';
 import { ExpressGoodsButton } from './ExpressGoodsButton';
+import { LineEngineRequest } from '../transfers/LineEngineRequest';
 import { PickupButton } from '../freight/FreightWagons';
 import { Square } from 'lucide-react';
 import type { VehicleProps } from './derive';
@@ -46,6 +47,9 @@ export function VehicleActions(props: VehicleProps) {
       <StopButton ctx={props.ctx} consist={props.consist} />
     </div>
   ) : (
-    <PickupButton ctx={props.ctx} consist={props.consist} />
+    <>
+      <PickupButton ctx={props.ctx} consist={props.consist} />
+      <LineEngineRequest {...props} />
+    </>
   );
 }

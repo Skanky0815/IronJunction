@@ -39,7 +39,7 @@ import { reportRefusedPoints } from './switch-radio';
 
 type Check = 'done' | 'interrupted' | { wait: string };
 
-function attempt(s: GameState, command: Command) {
+export function attempt(s: GameState, command: Command) {
   const events = s.events,
     nextId = s.nextId;
   s.events = [...events];

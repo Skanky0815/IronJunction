@@ -110,6 +110,12 @@ export type Command =
   | { type: 'pauseShunting'; locomotiveId: string }
   | { type: 'cancelShunting'; locomotiveId: string }
   | {
+      type: 'handToLineEngine';
+      locomotiveId: string;
+      vehicleId: string;
+      neighbourId: string;
+    }
+  | {
       type: 'departTransfer';
       consistId: string;
       neighbourId: string;

@@ -1,6 +1,8 @@
 import { tablePlan } from './level-depot';
 import { turnTable } from './turntable';
 import { controlCab, guardCab } from './cab';
+import { transferDraftHandlers } from './transfer-draft-commands';
+import { handToLineEngine } from './line-engine';
 import { guardLinked } from './linked-trip';
 import { dispatchShunting } from './shunting-dispatch';
 import { attachExpressGoods } from './express-goods-attach';
@@ -32,12 +34,6 @@ import { endServiceDay } from './day-end';
 import { emergencyClearance } from './emergency-clearance';
 import { offerService } from './service-dispatch';
 import { offerTransfer } from './transfer-dispatch';
-import {
-  cancelNeighbourWagonRequest,
-  requestNeighbourWagons,
-} from './neighbour-wagon-requests';
-import { setTransferWagonDestination } from './transfer-wagon-note';
-import { discardTransferDraft, saveTransferDraft } from './transfer-drafts';
 import { operateBlock, releasePermission } from './block-form-a';
 import { grantDispatch, revokeDispatch } from './virtual-line-dispatch';
 import type { Command, Consist, GameState, ServiceId } from '../shared/types';
@@ -173,30 +169,12 @@ function loadQuarry(
   if (!c) throw Error('Lokomotive auswählen.');
   startQuarryLoading(s, c, undefined, command.track);
 }
-function transferDraftHandlers(): Pick<
-  GlobalHandlers,
-  | 'setTransferWagonDestination'
-  | 'saveTransferDraft'
-  | 'discardTransferDraft'
-  | 'requestNeighbourWagons'
-  | 'cancelNeighbourWagonRequest'
-> {
-  return {
-    setTransferWagonDestination: (s, c) =>
-      setTransferWagonDestination(s, c.wagonIds, c.neighbourId),
-    requestNeighbourWagons: (s, c) =>
-      requestNeighbourWagons(s, c.neighbourId, c.need),
-    cancelNeighbourWagonRequest: (s, c) =>
-      cancelNeighbourWagonRequest(s, c.requestId),
-    saveTransferDraft: (s, c) => saveTransferDraft(s, c.draft),
-    discardTransferDraft: (s, c) => discardTransferDraft(s, c.locomotiveId),
-  };
-}
 function transferHandlers(): Pick<
   GlobalHandlers,
   | 'offerService'
   | 'offerTransfer'
   | 'departTransfer'
+  | 'handToLineEngine'
   | 'cancelTransfer'
   | 'returnTransfer'
   | 'requestPickupWagons'
@@ -206,6 +184,7 @@ function transferHandlers(): Pick<
   return {
     offerService: (s, c) => offerService(s, c.lineId, c.consistId, c.visit),
     offerTransfer: (s, c) => offerTransfer(s, c.tripId),
+    handToLineEngine,
     departTransfer: (s, c) =>
       departTransfer(s, c.consistId, c.neighbourId, c.formation),
     confirmTransferFormation: (s, c) =>

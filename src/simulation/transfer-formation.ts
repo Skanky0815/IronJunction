@@ -111,7 +111,7 @@ function formationVmax(
   return { kmh: Math.min(kmh, cap), braked: kmh < cap };
 }
 
-function formationReport(
+export function formationReport(
   s: GameState,
   vehicleIds: string[],
   neighbourId: string,

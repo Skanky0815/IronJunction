@@ -15,6 +15,7 @@ import {
   siteLabel,
 } from './industries';
 import { handlingDuration } from './cargo-handling';
+import { exchangeWagon } from './level-shunting';
 import { cargoSpec, wagonClass } from './wagon-classes';
 import { chargeCoalPurchase, settleDelivery } from './settlement';
 
@@ -76,7 +77,7 @@ export function orderDestination(o: CargoOrder, s: GameState) {
       ? industry(o.to, s).name
       : industry(o.from, s).name;
   const target = industry(o.to, s);
-  if (o.phase === 'ready' && target.collectionTrack)
+  if (o.phase === 'ready' && target.collectionTrack && exchangeWagon(s, o))
     return target.collectionTrack.toUpperCase() + ' · Dg nach ' + target.name;
   if (o.phase === 'ready')
     return o.operation === 'load'
