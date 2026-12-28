@@ -1,5 +1,4 @@
 import { gt44EditorAsset } from './editor-gt44';
-import { studies, studyCoach } from '../sax-express-preview';
 import { bay243Editor } from './editor-bay243';
 import { bay339Editor } from './editor-bay339';
 import { bay349Editor } from './editor-bay349';
@@ -111,7 +110,7 @@ export function editorCatalogue(): EditorAsset[] {
   ].map(wagonAsset);
   return (cached = [
     pwpostEditorAsset(),
-    ...studyAssets(),
+
     ...wagons,
     bay243Editor(),
     ...locoEditorAssets(),
@@ -125,19 +124,3 @@ export function editorCatalogue(): EditorAsset[] {
 }
 export const editorAsset = (id: string) =>
   editorCatalogue().find((a) => a.id === id) ?? editorCatalogue()[0];
-
-function studyAssets() {
-  return studies.map((key) => {
-    const v = studyCoach(key);
-    return readOnly(
-      {
-        id: 'wagen:' + key,
-        label: v.model + ' · ' + v.number,
-        mark: v.model.split(' · ')[0],
-        category: 'wagen',
-        variants: [{ id: 'standard', label: v.number }],
-      },
-      () => v,
-    );
-  });
-}

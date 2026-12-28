@@ -11,7 +11,7 @@ import { ssmlSetup, ssmlDefaults } from './asset-lab-ssml';
 import * as flat from './asset-lab-flat-wagons';
 import * as hrmz from './asset-lab-hrmz';
 import { brakeCabSetup, brakeCabStorageKey } from './asset-lab-brake-cabs';
-import { pw4Setup, pw4Defaults } from './asset-lab-pw4';
+import { pw4Storage, pw4Setup, pw4Defaults } from './asset-lab-pw4';
 import { ommkSetup, ommkDefaults } from './asset-lab-ommk';
 import { p8Setup, p8Defaults, p8Key } from './asset-lab-p8';
 import { s9Setup, s9Defaults } from './asset-lab-s9';
@@ -26,7 +26,7 @@ import {
 } from './asset-lab-worker-houses';
 import { expressSetup, expressDefaults, expressKey } from './asset-lab-express';
 import { postKey, pwPostDefaults } from './asset-lab-pwpost';
-import { ccSetup, ab4Setup, ccDefaults } from './asset-lab-cc';
+import { ccSetup, ccStorage, ccDefaults } from './asset-lab-cc';
 import { pwSetup, pwKey, pwDefaults } from './asset-lab-pw';
 import { seatedPeopleSetup } from './asset-lab-seated-people';
 import { stationPeopleSetup } from './asset-lab-station-people';
@@ -134,41 +134,39 @@ export const groundSetup = () =>
   ['ground', 'gelaende'].includes(
     new URLSearchParams(location.search).get('setup') ?? '',
   );
-const BUILDING_KEY = ab4Setup()
-  ? 'ironjunction.assetLab.ab4.v1'
-  : ccSetup()
-    ? 'ironjunction.assetLab.cc.v1'
-    : pwSetup()
-      ? pwKey()
-      : smlSetup()
-        ? 'ironjunction.assetLab.' +
-          new URLSearchParams(location.search).get('setup') +
-          '.v1'
-        : compartmentCoachSetup()
-          ? coachCurveSetup()
-            ? 'ironjunction.assetLab.compartmentCoachCurve.v1'
-            : 'ironjunction.assetLab.compartmentCoach.v1'
-          : omkCurveSetup()
-            ? 'ironjunction.assetLab.omkCurve20.v2'
-            : wagonDepthSetup()
-              ? 'ironjunction.assetLab.wagonDepth.v3'
-              : omkSetup()
-                ? omkStorageKey()
-                : g10Setup()
-                  ? g10SideSetup()
-                    ? 'ironjunction.assetLab.g10Side.v2'
-                    : 'ironjunction.assetLab.g10.v2'
-                  : overheadSetup()
-                    ? 'ironjunction.assetLab.quarryLoading.v3'
-                    : quarrySetup()
-                      ? 'ironjunction.assetLab.quarry.v1'
-                      : sawmillSetup()
-                        ? sawmillKey()
-                        : signalBoxSetup()
-                          ? 'ironjunction.assetLab.signalBox.v1'
-                          : blockPostSetup()
-                            ? 'ironjunction.assetLab.blockPost.v2'
-                            : null;
+const BUILDING_KEY = ccSetup()
+  ? ccStorage()
+  : pwSetup()
+    ? pwKey()
+    : smlSetup()
+      ? 'ironjunction.assetLab.' +
+        new URLSearchParams(location.search).get('setup') +
+        '.v1'
+      : compartmentCoachSetup()
+        ? coachCurveSetup()
+          ? 'ironjunction.assetLab.compartmentCoachCurve.v1'
+          : 'ironjunction.assetLab.compartmentCoach.v1'
+        : omkCurveSetup()
+          ? 'ironjunction.assetLab.omkCurve20.v2'
+          : wagonDepthSetup()
+            ? 'ironjunction.assetLab.wagonDepth.v3'
+            : omkSetup()
+              ? omkStorageKey()
+              : g10Setup()
+                ? g10SideSetup()
+                  ? 'ironjunction.assetLab.g10Side.v2'
+                  : 'ironjunction.assetLab.g10.v2'
+                : overheadSetup()
+                  ? 'ironjunction.assetLab.quarryLoading.v3'
+                  : quarrySetup()
+                    ? 'ironjunction.assetLab.quarry.v1'
+                    : sawmillSetup()
+                      ? sawmillKey()
+                      : signalBoxSetup()
+                        ? 'ironjunction.assetLab.signalBox.v1'
+                        : blockPostSetup()
+                          ? 'ironjunction.assetLab.blockPost.v2'
+                          : null;
 const TRACK_KEY = wireSetup()
   ? 'ironjunction.assetLab.wireTransmission.v1'
   : bedSetup()
@@ -190,7 +188,7 @@ const KEY =
   (flat.flatWagonsSetup() ? flat.flatStorageKey() : null) ??
   (crossingSetup() ? 'ironjunction.assetLab.crossing.v1' : null) ??
   hrmz.hrmzStorageKey() ??
-  (pw4Setup() ? 'ironjunction.assetLab.pw4.v2' : null) ??
+  pw4Storage() ??
   (ommkSetup() ? 'ironjunction.assetLab.ommk.v2' : null) ??
   p8Key() ??
   (s9Setup() ? 'ironjunction.assetLab.s9.v1' : null) ??

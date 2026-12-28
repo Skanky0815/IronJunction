@@ -64,7 +64,29 @@ const B4_ASSETS: LabAsset[] = [
   },
   { id: 'B4-02', kind: 'express:b4u:side', x: 12, y: -37, angle: 0 },
 ];
+const AB6_ASSETS: LabAsset[] = [
+  {
+    id: 'A6-01',
+    kind: 'express:ab6u:model',
+    x: 36,
+    y: -24,
+    angle: Math.PI / 12,
+  },
+  { id: 'A6-02', kind: 'express:ab6u:opposite', x: 36, y: -11, angle: 0 },
+];
+const WL6_ASSETS: LabAsset[] = [
+  {
+    id: 'W6-01',
+    kind: 'express:wl6u:model',
+    x: 36,
+    y: 1,
+    angle: Math.PI / 12,
+  },
+  { id: 'W6-02', kind: 'express:wl6u:opposite', x: 36, y: 13, angle: 0 },
+];
 const DEFAULT_ASSETS: LabAsset[] = [
+  ...WL6_ASSETS,
+  ...AB6_ASSETS,
   ...AB_ASSETS,
   ...B4_ASSETS,
   {
@@ -121,12 +143,14 @@ const DEFAULT_ASSETS: LabAsset[] = [
 export function expressComparisons(assets: LabAsset[]) {
   if (!expressSetup() || saxSetup() || baySetup() || localSetup())
     return assets;
-  const additions = [AB_ASSETS, B4_ASSETS].flatMap((group) => {
-    const variant = group[0].kind.split(':')[1];
-    return assets.some((a) => a.kind.startsWith(`express:${variant}:`))
-      ? []
-      : group.filter((a) => !assets.some((b) => b.id === a.id));
-  });
+  const additions = [AB_ASSETS, B4_ASSETS, AB6_ASSETS, WL6_ASSETS].flatMap(
+    (group) => {
+      const variant = group[0].kind.split(':')[1];
+      return assets.some((a) => a.kind.startsWith(`express:${variant}:`))
+        ? []
+        : group.filter((a) => !assets.some((b) => b.id === a.id));
+    },
+  );
   return assets.length + additions.length > 24
     ? assets
     : [...assets, ...additions.map((a) => ({ ...a }))];
@@ -207,7 +231,7 @@ export function describeExpress() {
   }
   if (baySetup()) return bayDescription();
   document.querySelector('.toolbar > span')!.textContent =
-    'Preußische D-Zugwagen · C4ü / B4ü / BC4ü / AB4ü · Baukastenentwurf';
+    'Preußische D-Zugwagen · C4ü / B4ü / BC4ü / AB4ü / AB6ü / WL6ü · Baukastenentwurf';
   document.querySelector('footer')!.textContent =
     'B4-01/B4-02: B4ü · II. Klasse · A01/A02: grüner AB4ü · Schräg-/Seitenansicht · C06/B06: Drehgestelle einzeln · C05: Rangierer und Schlusszeichen · B05: offene Sitzprobe · C01/B01: beide Ausrichtungen · C02/B02: Seiten · C03/B03: Übergänge · C04/B04: ausgeschwenkte Drehgestelle · Animationstest: Türen beider Seiten · Katalog: fittings (Rangierer/Schlusszeichen), passengers (offene Sitzprobe) · Anker und Maße einschalten · REF Stellwerk und C3 im selben Maßstab · 19,775 m Arbeitslänge, weitere Maße als Annahmen dokumentiert. Nur Entwurf; keine Tests und kein Push vor Abnahme.';
 }
@@ -252,6 +276,8 @@ function expressVariants() {
     'c4u',
     'bc4u',
     'ab4u',
+    'ab6u',
+    'wl6u',
     'b4u',
     'bay01',
     'bay08',
@@ -265,6 +291,7 @@ function expressVariants() {
     'sax1047',
     'sax24',
     'sax959',
+    'sax961',
     'sax122',
     'bay1270',
     'pr1184',

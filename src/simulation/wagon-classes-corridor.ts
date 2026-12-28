@@ -11,7 +11,7 @@ export const corridorWagons: WagonDraft[] = (
     key,
     group: 'Person',
     shape: 'corridor',
-    axles: 4,
+    axles: 'bogieBase' in spec ? 6 : 4,
     model: `${spec.mark} · ${spec.name}`,
     capacity: 0,
     loads: ['Reisende'],

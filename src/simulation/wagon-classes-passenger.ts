@@ -18,6 +18,30 @@ const coach = (spec: Spec): WagonDraft => ({
   assumed: spec.assumed ?? [],
 });
 
+function saxonC4(key: 'sax3322' | 'saxOne' | 'saxC13') {
+  const one = key === 'saxOne',
+    short = key === 'saxC13';
+  return coach({
+    key,
+    ...COACH_TEMPLATES[short ? 'saxC13' : 'sax3322'],
+    cab: 'always',
+    shape: 'compartment',
+    mark: short ? 'C4 Sa 13' : 'C4 Sa 11',
+    name:
+      'Sächsischer Abteilwagen III. Klasse' +
+      (one ? ' mit einem Zwischenabteil' : ''),
+    axles: 4,
+    weight: 34,
+    capacity: 0,
+    seats: short ? '72 III. Klasse' : '80 III. Klasse',
+    info: short
+      ? 'Sächsischer Vierachser mit Bremserhaus, neun Abteilen und zwei Aborten.'
+      : 'Sächsischer Vierachser mit Bremserhaus und zehn Abteilen, davon ' +
+        (one ? 'eins' : 'zwei') +
+        ' zwischen den Aborten.',
+    assumed: ['Eigengewicht', 'Sitzplätze'],
+  });
+}
 export const passengerWagons: WagonDraft[] = [
   coach({
     key: 'ab3',
@@ -133,6 +157,67 @@ export const passengerWagons: WagonDraft[] = [
     seats: '10 I. · 31 II. Klasse',
     info: 'Polsterklasse-Drehgestellwagen nach Musterblatt D.I.21 mit drei Aborten. Die sieben Türen der Spielgrafik sind eine vereinfachte Aufteilung nach Modellreferenz.',
     assumed: ['Eigengewicht'],
+  }),
+  saxonC4('sax3322'),
+  saxonC4('saxOne'),
+  saxonC4('saxC13'),
+  coach({
+    key: 'saxAB97',
+    ...COACH_TEMPLATES.saxAB97,
+    cab: 'always',
+    shape: 'compartment',
+    mark: 'ABB',
+    model: 'B4 Sa 97 · Sächsischer Abteilwagen I./II. Klasse',
+    name: 'Sächsischer Abteilwagen I./II. Klasse von 1897',
+    axles: 4,
+    weight: 34,
+    capacity: 0,
+    seats: '6 I. · 30 II. Klasse',
+    info: 'Vierachsiger Abteilwagen mit einem Abteil der I. Klasse, fünf der II. Klasse und sechs Aborten.',
+    assumed: ['Eigengewicht', 'Sitzplätze'],
+  }),
+  coach({
+    key: 'saxBC97',
+    ...COACH_TEMPLATES.saxBC97,
+    cab: 'always',
+    shape: 'compartment',
+    mark: 'BCC',
+    model: 'BC4 Sa 97 · Sächsischer Abteilwagen II./III. Klasse',
+    name: 'Sächsischer Abteilwagen II./III. Klasse von 1897',
+    axles: 4,
+    weight: 34,
+    capacity: 0,
+    seats: '18 II. · 40 III. Klasse',
+    info: 'Vierachsiger Abteilwagen mit drei Abteilen der II. Klasse, fünf der III. Klasse und sechs Aborten.',
+    assumed: ['Eigengewicht', 'Sitzplätze'],
+  }),
+  coach({
+    key: 'saxBC',
+    ...COACH_TEMPLATES.saxBC,
+    cab: 'always',
+    shape: 'compartment',
+    mark: 'BCC',
+    name: 'Sächsischer Abteilwagen II./III. Klasse',
+    axles: 4,
+    weight: 34,
+    capacity: 0,
+    seats: '24 II. · 40 III. Klasse',
+    info: 'Vierachsiger Abteilwagen mit vier Abteilen der II. Klasse, fünf der III. Klasse und zwei Aborten.',
+    assumed: ['Eigengewicht', 'Sitzplätze'],
+  }),
+  coach({
+    key: 'saxAB',
+    ...COACH_TEMPLATES.saxAB,
+    cab: 'always',
+    shape: 'compartment',
+    mark: 'ABB',
+    name: 'Sächsischer Abteilwagen I./II. Klasse',
+    axles: 4,
+    weight: 34,
+    capacity: 0,
+    seats: '12 I. · 36 II. Klasse',
+    info: 'Vierachsiger Abteilwagen mit zwei Abteilen der I. Klasse, sechs der II. Klasse und zwei Aborten.',
+    assumed: ['Eigengewicht', 'Sitzplätze'],
   }),
   ...corridorWagons,
   ...pw4Wagons,

@@ -1,3 +1,5 @@
+import { axlesOf } from '../../src/ui/sound/rolling-axles';
+import { saxBaggagePreview } from '../../src/review/sax-baggage-preview';
 import { describe, expect, it } from 'vitest';
 import { placedPw4 } from '../../src/rendering/pw4-model';
 import {
@@ -13,7 +15,7 @@ import { level } from '../../src/test-levels/levels/pw4-kurve';
 import { PW4 } from '../../src/rendering/pw4-spec';
 import { pw4BodyHalf, pw4RoofHalf } from '../../src/rendering/pw4-roof-profile';
 describe('Pw4ü construction and track connections', () => {
-  it.each(['gangway', 'plain'] as const)(
+  it.each(['gangway', 'plain', 'sax241a', 'sax241b'] as const)(
     'has usable anchors and four independently moving doors for %s',
     (v) => {
       const closed = placedPw4(v),
@@ -43,7 +45,7 @@ describe('Pw4ü construction and track connections', () => {
       }
       expect(
         closed.filter((p) => p.id.startsWith('pw4:gangway:')),
-      ).toHaveLength(v === 'gangway' ? 2 : 0);
+      ).toHaveLength(v === 'plain' ? 0 : 2);
     },
   );
   it('shares each curved gangway seam with its actual neighbour and excludes the plain van', () => {
@@ -95,3 +97,17 @@ describe('Pw4ü construction and track connections', () => {
     expect(pw4RoofHalf(0)).toBeGreaterThan(pw4RoofHalf(PW4.end));
   });
 });
+
+it.each(['sax241a', 'sax241b'] as const)(
+  'matches %s rail joint sounds to the four model axles',
+  (key) => {
+    const wheels = placedPw4(key)
+      .filter((p) => p.id.includes(':axle:'))
+      .map((p) => p.position.x)
+      .sort((a, b) => a - b);
+    expect(wheels).toEqual([-7.25, -4.75, 4.75, 7.25]);
+    expect(axlesOf(saxBaggagePreview(key)).sort((a, b) => a - b)).toEqual(
+      wheels,
+    );
+  },
+);

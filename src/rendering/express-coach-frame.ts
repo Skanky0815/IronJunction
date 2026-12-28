@@ -7,6 +7,7 @@ export function expressFrame(
   endSteps = true,
   singleTank = false,
   braced = true,
+  braceEnd = 5.3,
 ) {
   return [
     floor(),
@@ -15,7 +16,7 @@ export function expressFrame(
       [-1, 1].flatMap((side) => [
         ...frameBeam(side),
         ...[-1, 1].flatMap((end) => steps(end, side)),
-        ...(braced ? truss(side) : []),
+        ...(braced ? truss(side, braceEnd) : []),
       ]),
     ),
     gasTanks(singleTank),
@@ -55,12 +56,12 @@ function steps(end: number, side: number) {
     ),
   ];
 }
-function truss(side: number) {
+function truss(side: number, end: number) {
   const y = side * 1.05;
   return [
-    tube(point(-5.3, y, 1.08), point(-3.2, y, 0.44), 0.028, E.black),
+    tube(point(-end, y, 1.08), point(-3.2, y, 0.44), 0.028, E.black),
     tube(point(-3.2, y, 0.44), point(3.2, y, 0.44), 0.028, E.black),
-    tube(point(3.2, y, 0.44), point(5.3, y, 1.08), 0.028, E.black),
+    tube(point(3.2, y, 0.44), point(end, y, 1.08), 0.028, E.black),
     ...[-3.2, 3.2].map((x) =>
       tube(point(x, y, 0.44), point(x, y, 1.2), 0.026, E.black),
     ),

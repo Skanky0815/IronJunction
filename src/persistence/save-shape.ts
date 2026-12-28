@@ -117,7 +117,7 @@ function knownThroughFleet(
   service: ThroughServiceId,
   known: Record<string, Vehicle>,
 ) {
-  const train = throughPlan(base, service);
+  const train = throughPlan(base, service, s.vehicles);
   if (!train.pool) return throughVehicles(train);
   const t = s[service]!;
   const models = new Set(
@@ -184,12 +184,23 @@ function knownPassengerFleet(
   }
 }
 
+function matchScheduledSpecial(base: GameState, saved: GameState) {
+  const run = base.scheduledRuns?.find((r) => r.service === 'special');
+  if (!run) return;
+  const plan = throughPlan(base, 'special', saved.vehicles);
+  if (plan.cars === throughPlan(base, 'special').cars) return;
+  const consist = base.consists.find((c) => c.id === run.consistId)!;
+  const cars = throughVehicles(plan);
+  consist.vehicleIds = [consist.vehicleIds[0], ...Object.keys(cars)];
+  Object.assign(base.vehicles, cars);
+}
 export function createSaveContext(
   value: GameState,
   id: StationKey,
 ): SaveContext {
   const s = structuredClone(value);
   const base = startStation(id, s.scheduledRuns !== undefined);
+  matchScheduledSpecial(base, s);
   validateServices(s, base);
   s.switchDefaults = base.switchDefaults;
   return { s, base, knownVehicles: knownFleet(s, base) };

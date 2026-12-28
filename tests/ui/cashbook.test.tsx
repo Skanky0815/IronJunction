@@ -96,6 +96,8 @@ describe('Kassenbuch', () => {
     ['c3', '18.700 M', 18700],
     ['d3', '18.700 M', 18700],
     ['pw3', '15.800 M', 15800],
+    ['sax241a', '35.800 M', 35800],
+    ['sax241b', '35.800 M', 35800],
     ['pw4u', '35.800 M', 35800],
     ['pw4', '35.800 M', 35800],
     ['pwpost', '17.400 M', 17400],
@@ -112,6 +114,7 @@ describe('Kassenbuch', () => {
     ['cl06b', '9.100 M', 9100],
     ['bay01', '39.500 M', 39500],
     ['sax959', '46.600 M', 46600],
+    ['sax961', '46.600 M', 46600],
     ['sax24', '46.600 M', 46600],
     ['sax1047', '46.600 M', 46600],
     ['sax64', '46.600 M', 46600],
@@ -120,11 +123,14 @@ describe('Kassenbuch', () => {
     ['pr1184', '22.000 M', 22000],
     ['bay1270', '23.100 M', 23100],
     ['sax503', '24.200 M', 24200],
+    ['sax122', '24.200 M', 24200],
     ['sax10', '46.600 M', 46600],
     ['sax09', '46.600 M', 46600],
     ['bay08', '46.200 M', 46200],
     ['bay11', '44.600 M', 44600],
     ['bay06', '32.100 M', 32100],
+    ['ab6u', '52.800 M', 52800],
+    ['wl6u', '62.500 M', 62500],
     ['ab4u', '46.200 M', 46200],
     ['b4u', '46.200 M', 46200],
     ['bc4u', '44.000 M', 44000],
@@ -141,7 +147,7 @@ describe('Kassenbuch', () => {
       );
       tab('Beschaffung');
       tab('Personen- und Gepäckwagen');
-      expect(document.querySelectorAll('.catalog-family')).toHaveLength(11);
+      expect(document.querySelectorAll('.catalog-family')).toHaveLength(12);
       const c = wagonClasses.find((c) => c.key === key)!;
       const { title, variant } = wagonPresentation(c);
       const button = openVariant(`${title} · ${variant} kaufen`);

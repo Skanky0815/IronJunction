@@ -1,4 +1,5 @@
 import { point } from './modular/assembly';
+import { stripePanel } from './prussian-stripe';
 import { tube } from './platform-primitives';
 import { G81 } from './g81-spec';
 const LOW = 1.35,
@@ -19,23 +20,33 @@ export const fullTenderPanel = {
   low: LOW,
   high: HIGH,
 };
-export function g81TenderLining(layout: 'single' | 'triple' = 'triple') {
+export function g81TenderLining(
+  layout: 'single' | 'triple' = 'triple',
+  project?: (p: ReturnType<typeof point>) => ReturnType<typeof point>,
+) {
   if (layout === 'single')
     return [-1, 1].flatMap((side) =>
-      panel(fullTenderPanel.from, fullTenderPanel.to, side * 1.319, LOW, HIGH),
+      stripePanel(
+        fullTenderPanel.from,
+        fullTenderPanel.to,
+        side * 1.319,
+        LOW,
+        HIGH,
+        project,
+      ),
     );
   return [-1, 1].flatMap((side) => [
     ...[
       [fullTenderPanel.from, -6.41],
       [G81_TENDER_PANEL.from, G81_TENDER_PANEL.to],
       [-4.77, fullTenderPanel.to],
-    ].flatMap(([a, b]) => panel(a, b, side * 1.319, LOW, HIGH)),
+    ].flatMap(([a, b]) => stripePanel(a, b, side * 1.319, LOW, HIGH, project)),
   ]);
 }
 export const G81_CAB_LINING_LOW = G81.cabFloorZ + 0.07;
 export function g81CabLining(low = G81_CAB_LINING_LOW, start = -2.2) {
   return [-1, 1].flatMap((side) =>
-    panel(start, -0.29, side * 1.319, low, 2.37),
+    stripePanel(start, -0.29, side * 1.319, low, 2.37),
   );
 }
 export function panel(a: number, b: number, y: number, lo: number, hi: number) {

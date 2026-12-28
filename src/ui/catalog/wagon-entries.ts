@@ -1,3 +1,4 @@
+import { fourAxleCompartments } from '../../shared/coach-templates';
 import { isThreeAxle } from '../../shared/three-axle-coaches';
 import { isSaxCoach } from '../../shared/sax-express';
 import { wagonPresentation } from './wagon-presentation';
@@ -31,7 +32,7 @@ function mark(value: string, label: string, assumed: string[]) {
 function gameUse(c: WagonClass) {
   if (Object.hasOwn(localCars, c.key)) return 'Lokalbahn · beschaffbar';
   if (c.key === 'pw4u') return 'D-Zug · beschaffbar';
-  if (['pw', 'pw3', 'pw4', 'bay06'].includes(c.key))
+  if (['pw', 'pw3', 'pw4', 'bay06', 'sax241a', 'sax241b'].includes(c.key))
     return 'Beschaffbar · ohne eigenen Gepäckdienst';
   if (
     ['b4u', 'bc4u', 'c4u', 'bay01', 'bay08', 'bay11'].includes(c.key) ||
@@ -39,10 +40,12 @@ function gameUse(c: WagonClass) {
     isSaxCoach(c.key)
   )
     return 'Beschaffbar';
-  if (c.key === 'ab4u') return 'Schnellzugdienst · beschaffbar';
+  if (c.key === 'wl6u') return 'Militärsonderzug · beschaffbar';
+  if (c.key === 'ab4u' || c.key === 'ab6u')
+    return 'Schnellzugdienst · beschaffbar';
   if (c.key === 'pwg' || c.key === 'bay243')
     return 'Beschaffbar · Zugbegleitung für Übergaben, Durchgangs- und Militärsonderzüge';
-  if (['cc', 'abc4', 'ab4'].includes(c.key)) return 'Personenzug · beschaffbar';
+  if (fourAxleCompartments.includes(c.key)) return 'Personenzug · beschaffbar';
   if (c.seats) return 'Personenzug';
   const work = wagonGoods(c.model).map((g) => ({
     id: g.commodity,
@@ -106,6 +109,7 @@ function templateFacts(c: WagonClass, cab: string): Fact[] {
   ];
 }
 function cargoFact(c: WagonClass): Fact {
+  if (c.key === 'wl6u') return ['Schlafplätze', '20'];
   if (c.seats) return ['Sitzplätze', mark(c.seats, 'Sitzplätze', c.assumed)];
   return ['Ladegewicht', mark(`${de(c.capacity)} t`, 'Ladegewicht', c.assumed)];
 }

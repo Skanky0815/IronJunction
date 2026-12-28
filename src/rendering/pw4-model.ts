@@ -1,3 +1,4 @@
+import { saxBaggageParts } from './sax-baggage';
 import { expressDoorDrives } from './express-coach-motion';
 import { bayBaggageParts } from './bay-baggage';
 import { postalParts } from './post4-model';
@@ -19,6 +20,14 @@ export function pw4Parts(
   connections: ExpressGangways = {},
   doorSide = 0,
 ) {
+  if (v === 'sax241a' || v === 'sax241b')
+    return saxBaggageParts(
+      open,
+      loaded,
+      connections,
+      doorSide,
+      v === 'sax241b',
+    );
   if (v === 'bay06')
     return bayBaggageParts(open, loaded, connections, doorSide);
   if (v === 'postal') return postalParts(open, loaded, connections);

@@ -67,8 +67,9 @@ function build(
   materials: MaterialPalette,
   loaded: boolean,
   pose: ReturnType<typeof bogieTrackPose>,
+  number: string,
 ): Entry {
-  const object = createPw4(v, materials, 0, false, 0, loaded, true);
+  const object = createPw4(v, materials, 0, false, 0, loaded, true, number);
   const parts = placedPw4(v),
     palette = omkPalette(materials);
   const bogies = [-1, 1].map((e) =>
@@ -149,8 +150,8 @@ function place(
 ) {
   const variant = pw4VehicleVariant(v)!;
   const pose = bogieTrackPose(s, v, pw4Pivot(v));
-  const car = pool.take(v.id, `pw4:${variant}`, () => {
-    const entry = build(variant, materials, v.load > 0, pose);
+  const car = pool.take(v.id, `pw4:${variant}:${v.number}`, () => {
+    const entry = build(variant, materials, v.load > 0, pose, v.number);
     entries.set(v.id, entry);
     return entry.object;
   });

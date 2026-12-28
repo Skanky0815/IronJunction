@@ -1,3 +1,4 @@
+import { saxonCc } from './cc-spec';
 import { Container } from './scene';
 import { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
@@ -45,6 +46,7 @@ function doorLabels(variant: CcVariant) {
           `cc:door:${side}:${c.index}`,
           c.class,
           plates.find((p) => p.index === c.index),
+          saxonCc(variant),
         ]),
     ),
   );

@@ -18,14 +18,14 @@ export function ccDoorDrives(variant: CcVariant, motion: CoachMotion) {
     ),
   );
 }
-export function ccWheelParts(parts: PlacedPart[], phase: number) {
+export function ccWheelParts(parts: PlacedPart[], phase: number, base = 2.5) {
   return parts
     .filter((p) => /^cc:bogie:(front|rear)$/.test(p.id))
     .map((p) => ({
       ...p,
       id: p.id + ':animated-spokes',
       anchors: undefined,
-      shapes: spokePart([-1.25, 1.25], phase, 0).shapes,
+      shapes: spokePart([-base / 2, base / 2], phase, 0).shapes,
     }));
 }
 export const closedCcMotion = () => ({ door: 0, doorSide: 0, wheelAngle: 0 });

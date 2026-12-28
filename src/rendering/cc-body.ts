@@ -4,7 +4,7 @@ import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { ccWindow } from './cc-window';
 import { ccDoor } from './cc-doors';
-import { ccPart, ccCells, ccColor, ccDimensions } from './cc-spec';
+import { ccPart, ccCells, ccDimensions } from './cc-spec';
 import type { CcCell, CcVariant } from './cc-spec';
 
 export function ccBody(variant: CcVariant) {
@@ -91,19 +91,10 @@ function endPanel(
   side: number,
   x: number,
   width: number,
-  klass: string,
+  color: number,
 ) {
   return ccPart(id + '-panel:' + side, [
-    box(
-      x,
-      side * 1.4 - 0.045,
-      1.47,
-      width,
-      0.09,
-      1.89,
-      ccColor(klass),
-      'coachPaint',
-    ),
+    box(x, side * 1.4 - 0.045, 1.47, width, 0.09, 1.89, color, 'coachPaint'),
   ]);
 }
 
@@ -126,7 +117,7 @@ function bodyEnds(cells: CcCell[], side: number, extra: number) {
       side,
       -8.55 - extra,
       first.start + 8.55 + extra,
-      first.class,
+      first.color,
     ),
     ...(7.74 + extra - last.start - last.width > 1e-6
       ? [
@@ -135,7 +126,7 @@ function bodyEnds(cells: CcCell[], side: number, extra: number) {
             side,
             last.start + last.width,
             7.74 + extra - last.start - last.width,
-            last.class,
+            last.color,
           ),
         ]
       : []),

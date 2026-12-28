@@ -1,3 +1,5 @@
+import { saxonCc } from './cc-spec';
+import { saxonFinish } from './sax-c4';
 import { coachLadderStand } from './compartment-coach-access';
 import { wagonStepAnchor } from './goods-wagon-steps';
 import { ccRearAccess } from './cc-rear-access';
@@ -28,9 +30,10 @@ export function ccParts(variant: CcVariant) {
       ...ends(variant),
       ccRearAccess(variant),
       ...ccRoofs(variant),
-      ...ccBogie('rear', -spec.pivot),
-      ...ccBogie('front', spec.pivot),
+      ...ccBogie('rear', -spec.pivot, 'cc', spec.axleBase),
+      ...ccBogie('front', spec.pivot, 'cc', spec.axleBase),
     ];
+    if (saxonCc(variant)) parts = saxonFinish(parts);
     cached.set(variant, parts);
   }
   return parts;

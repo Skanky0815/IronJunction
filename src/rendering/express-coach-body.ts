@@ -2,6 +2,7 @@ import {
   expressPanelLines,
   expressWaistLine,
 } from './express-coach-panel-lines';
+import { sleeperInterior } from './express-sleeper';
 import { expressWallPanels } from './express-coach-wall-panels';
 import { expressWindow } from './express-coach-windows';
 import { expressEntrances } from './express-coach-entrances';
@@ -17,7 +18,7 @@ export function expressBody(variant: ExpressVariant) {
     ...[-1, 1].map((side) =>
       expressPart(`wall:${side}`, [
         ...expressWallPanels(variant, side),
-        ...expressBadges(side),
+        ...expressBadges(side, variant),
         ...expressPanelLines(variant, side),
         ...expressWindows(variant).flatMap(({ x, width }) =>
           expressWindow(x, width, side),
@@ -28,6 +29,7 @@ export function expressBody(variant: ExpressVariant) {
         ),
       ]),
     ),
-    ...expressEntrances(variant),
+    ...(variant === 'wl6u' ? [sleeperInterior()] : []),
+    ...expressEntrances(variant, variant !== 'b4u'),
   ];
 }

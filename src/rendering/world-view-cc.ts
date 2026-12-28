@@ -31,7 +31,7 @@ export function createWorldCc(materials: MaterialPalette, wheels: WheelPhases) {
         gpu = gpuActive();
       const angle = gpu ? 0 : g10Direction(pose.angle),
         variant = ccVehicleVariant(v);
-      const object = pool.take(v.id, `cc:${variant}:${angle}`, () =>
+      const object = pool.take(v.id, `cc:${variant}:${angle}:${v.number}`, () =>
         buildCc(v, pose, angle, materials, entries),
       );
       entries.get(v.id)!.pose = { ...pose, id: v.id, offstage: false };
@@ -88,7 +88,14 @@ function buildCc(
   materials: MaterialPalette,
   entries: Map<string, Entry>,
 ) {
-  const car = createCc(ccVehicleVariant(v), materials, angle);
+  const car = createCc(
+    ccVehicleVariant(v),
+    materials,
+    angle,
+    false,
+    false,
+    v.number,
+  );
   car.addChild(selection(angle, v.length));
   entries.set(v.id, {
     object: car,

@@ -173,7 +173,7 @@ export function validateOrders(ctx: SaveContext) {
   const { s, base } = ctx;
   const ordered = new Set<string>();
   const through = THROUGH_SERVICES.flatMap((id) =>
-    s[id] ? throughWagonIds(throughPlan(base, id)) : [],
+    s[id] ? throughWagonIds(throughPlan(base, id, s.vehicles)) : [],
   );
   for (const run of base.scheduledRuns ?? []) {
     const yard = duty(base, 'exchange', run.service)?.yard;

@@ -1,3 +1,4 @@
+import { stripeLayers } from './prussian-stripe';
 import { g81SandLids, G81_SAND_BOXES } from './g81-sand-lids';
 import { g81RightTank } from './g81-right-tank';
 import { g81FireboxUnderbody } from './g81-firebox-underbody';
@@ -142,14 +143,6 @@ function boilerBody() {
       G81.boilerRadius,
       G81.green,
     ),
-    ...[-0.1, 1.6, 3.3, 5.0, 6.45].map((x) =>
-      tube(
-        point(x, 0, G81.boilerZ),
-        point(x + 0.035, 0, G81.boilerZ),
-        G81.boilerRadius + 0.018,
-        G81.lining,
-      ),
-    ),
     ...[-1, 1].map((s) =>
       tube(
         point(-0.3, s * 0.77, 3.0),
@@ -190,12 +183,14 @@ function sandPipes(side: number) {
 }
 
 function boilerLining() {
-  return [-0.1, 1.6, 3.3, 5.0, 6.45].map((x) =>
-    tube(
-      point(x + 0.012, 0, G81.boilerZ),
-      point(x + 0.024, 0, G81.boilerZ),
-      G81.boilerRadius + 0.021,
-      G81.lining,
+  return [-0.1, 1.6, 3.3, 5, 6.45].flatMap((x) =>
+    stripeLayers.map(({ offset, width, color }) =>
+      tube(
+        point(x + offset, 0, G81.boilerZ),
+        point(x + offset + width, 0, G81.boilerZ),
+        G81.boilerRadius + 0.018,
+        color,
+      ),
     ),
   );
 }

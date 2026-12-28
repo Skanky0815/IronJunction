@@ -1,3 +1,5 @@
+import { CORRIDOR_COACH_TEMPLATES } from '../shared/corridor-coach-templates';
+
 import { threeAxle, isThreeAxle } from '../shared/three-axle-coaches';
 import { isSaxCoach, saxCoaches } from '../shared/sax-express';
 import { saxonRows } from './locomotive-rows-p';
@@ -49,6 +51,8 @@ const PERSON_OFFERS = [
   'd3',
   'pw3',
   'pw4u',
+  'sax241a',
+  'sax241b',
   'pw4',
   'pw',
   'pwpost',
@@ -59,19 +63,30 @@ const PERSON_OFFERS = [
   'cc',
   'abc4',
   'ab4',
+  'sax3322',
+  'saxOne',
+  'saxAB97',
+  'saxBC97',
+  'saxBC',
+  'saxAB',
+  'saxC13',
   ...Object.keys(bayCars),
   ...Object.keys(localCars),
   'sax09',
   'sax10',
   ...Object.keys(threeAxle),
   'sax503',
+  'sax122',
   'sax250',
   'sax1808',
   'sax64',
   'sax1047',
   'sax24',
   'sax959',
+  'sax961',
   'ab4u',
+  'ab6u',
+  'wl6u',
   'b4u',
   'bc4u',
   'c4u',
@@ -129,19 +144,49 @@ export function purchaseReason(
   return null;
 }
 
+function saxonNumber(key: keyof typeof saxCoaches, serial: number) {
+  if (key === 'sax959' && serial > 2) return 964 + 2 * (serial - 3);
+  if (key === 'sax961' && serial > 3) return 965 + 2 * (serial - 4);
+  return Number(saxCoaches[key].number) + serial - 1;
+}
+const saxonStarts: Partial<Record<string, number>> = {
+  saxAB97: 101,
+  saxBC97: 1101,
+  saxBC: 1201,
+  saxAB: 201,
+  saxC13: 3501,
+};
+function wagonNumber(c: WagonClass, p: Purchase) {
+  const start = saxonStarts[c.key];
+  const serial =
+    c.key === 'ab6u' || c.key === 'wl6u'
+      ? CORRIDOR_COACH_TEMPLATES[c.key].number
+      : undefined;
+  return serial
+    ? c.mark +
+        ' ' +
+        String(Number(serial) + p.serial - 1).padStart(serial.length, '0')
+    : start !== undefined
+      ? c.mark + ' ' + (start + p.serial - 1)
+      : c.key === 'sax3322' || c.key === 'saxOne'
+        ? c.mark +
+          ' ' +
+          ((c.key === 'saxOne' ? 3323 : 3322) + 2 * (p.serial - 1))
+        : isThreeAxle(c.key)
+          ? c.mark + ' ' + (Number(threeAxle[c.key].number) + p.serial - 1)
+          : isSaxCoach(c.key)
+            ? c.mark + ' ' + saxonNumber(c.key, p.serial)
+            : c.key === 'bay243'
+              ? bay243Number(p.serial)
+              : isBay339(c.model)
+                ? bay339Number(p.serial, c.cab === 'always')
+                : `${c.mark} ${43100 + p.serial}`;
+}
 function wagon(c: WagonClass, p: Purchase): Vehicle {
   const v = wagonVehicle(c, {
     administration: p.administration,
     id: p.id,
-    number: isThreeAxle(c.key)
-      ? c.mark + ' ' + (Number(threeAxle[c.key].number) + p.serial - 1)
-      : isSaxCoach(c.key)
-        ? c.mark + ' ' + (Number(saxCoaches[c.key].number) + p.serial - 1)
-        : c.key === 'bay243'
-          ? bay243Number(p.serial)
-          : isBay339(c.model)
-            ? bay339Number(p.serial, c.cab === 'always')
-            : `${c.mark} ${43100 + p.serial}`,
+    number: wagonNumber(c, p),
     owner: OWN_FLEET,
   });
   return { ...v, kind: loadKind(c) };

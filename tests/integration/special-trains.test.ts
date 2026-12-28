@@ -1,3 +1,7 @@
+import { westhafen } from '../../src/simulation/westhafen';
+import { previousMilitaryCars } from '../../src/levels/network/through-trains';
+import { levelData } from '../../src/levels/catalog';
+import { axlesOf } from '../../src/ui/sound/rolling-axles';
 import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
 import { dueNow } from '../helpers/line-arrival';
 import { describe, expect, it } from 'vitest';
@@ -33,6 +37,52 @@ function dueTimes(seed: number) {
 }
 
 describe('Sonderzüge', () => {
+  it('reiht den Sechsachser zwischen ABC4 und Pferdewagen ein', () => {
+    const s = clearWest();
+    configureThrough(s, 'special', true, 3600);
+    const cars = special(s).vehicleIds.map((id) => s.vehicles[id]);
+    expect(cars.slice(4, 8).map((v) => v.number.split(' ')[0])).toEqual([
+      'ABC4',
+      'WL6ü',
+      'Gnfwl',
+      'Gnfwl',
+    ]);
+    expect(cars[5]).toMatchObject({
+      length: 21.5,
+      weight: 56.8,
+      cargo: 'Reisende',
+      load: 2,
+    });
+    expect(axlesOf(cars[5]).map((x) => Math.round(x * 100))).toEqual([
+      -840, -680, -520, 520, 680, 840,
+    ]);
+    expect(cars.reduce((sum, c) => sum + c.length, 0)).toBeLessThanOrEqual(210);
+    expect(validateSave(structuredClone(s))).toEqual(s);
+  });
+  it.each(['falkenried', 'westhafen'] as const)(
+    'lädt den bisherigen Militärzug in %s',
+    (station) => {
+      const level = levelData(station);
+      const stock = level.stock;
+      const plan = { ...stock.through.special!, cars: previousMilitaryCars };
+      let s: GameState;
+      try {
+        level.stock = {
+          ...stock,
+          through: { ...stock.through, special: plan },
+        };
+        s = station === 'westhafen' ? westhafen() : clearWest();
+        if (station === 'falkenried')
+          configureThrough(s, 'special', true, 3600);
+      } finally {
+        level.stock = stock;
+      }
+      expect(
+        Object.values(s.vehicles).filter((v) => v.cargo.startsWith('Geschütz')),
+      ).toHaveLength(5);
+      expect(validateSave(structuredClone(s))).toEqual(s);
+    },
+  );
   it('lässt beim Militärsonderzug keinen Wechsel zur G 8.1 zu', () => {
     const s = clearWest();
     configureThrough(s, 'special', true, 3600);

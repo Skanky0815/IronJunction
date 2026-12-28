@@ -33,7 +33,12 @@ export function expressCoachParts(variant: ExpressModel) {
             shapes: [],
             anchors: expressAnchors(variant),
           },
-          ...expressFrame(),
+          ...expressFrame(
+            true,
+            false,
+            true,
+            variant === 'ab6u' ? 4.03 : variant === 'wl6u' ? 4.26 : undefined,
+          ),
           ...expressBogies(variant),
           ...expressBody(variant),
           ...expressEnds(variant),

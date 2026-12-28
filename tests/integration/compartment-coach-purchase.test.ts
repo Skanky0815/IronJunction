@@ -19,6 +19,13 @@ const variants = [
   ['cc', 37400, 11],
   ['abc4', 37400, 11],
   ['ab4', 37400, 11],
+  ['sax3322', 37400, 11],
+  ['saxOne', 37400, 11],
+  ['saxC13', 37400, 11],
+  ['saxAB97', 37400, 11],
+  ['saxBC97', 37400, 11],
+  ['saxBC', 37400, 11],
+  ['saxAB', 37400, 11],
 ] as const;
 
 function richWorld() {
@@ -28,7 +35,7 @@ function richWorld() {
 }
 
 describe('Beschaffung der Abteilwagen', () => {
-  it('offers all eight supported coach types at coach prices', () => {
+  it('offers all supported coach types at coach prices', () => {
     const list = offers().filter(
       (o) =>
         o.kind === 'coach' &&
@@ -78,6 +85,42 @@ describe('Beschaffung der Abteilwagen', () => {
     },
   );
 
+  it.each([
+    ['saxAB97', 'ABB 101', 'ABB 102'],
+    ['saxBC97', 'BCC 1101', 'BCC 1102'],
+    ['saxBC', 'BCC 1201', 'BCC 1202'],
+    ['saxAB', 'ABB 201', 'ABB 202'],
+    ['saxC13', 'C4 Sa 13 3501', 'C4 Sa 13 3502'],
+  ])('delivers two numbered %s coaches', (key, first, second) => {
+    const s = richWorld(),
+      c = wagonClasses.find((c) => c.key === key)!;
+    expect(offerFor(c.model)?.suppliers).toEqual(['sachsen']);
+    for (let i = 0; i < 2; i++)
+      applyCommand(s, { type: 'buyVehicle', model: c.model });
+    applyCommand(s, { type: 'requestFreight' });
+    expect([1, 2].map((i) => s.vehicles['kauf-' + i].number)).toEqual([
+      first,
+      second,
+    ]);
+  });
+  it('numbers Saxon C4 coaches individually', () => {
+    const s = richWorld();
+    for (const key of ['saxOne', 'sax3322', 'saxOne']) {
+      const c = wagonClasses.find((c) => c.key === key)!;
+      expect(offerFor(c.model)?.suppliers).toEqual(['sachsen']);
+      applyCommand(s, {
+        type: 'buyVehicle',
+        model: c.model,
+        administration: 'sachsen',
+      });
+    }
+    applyCommand(s, { type: 'requestFreight' });
+    expect([1, 2, 3].map((i) => s.vehicles['kauf-' + i].number)).toEqual([
+      'C4 Sa 11 3323',
+      'C4 Sa 11 3324',
+      'C4 Sa 11 3327',
+    ]);
+  });
   it('refuses another coach once the remaining money is insufficient', () => {
     const s = loadingWorld(),
       model = wagonClasses.find((c) => c.key === 'b3')!.model;

@@ -1,3 +1,5 @@
+import { saxonCc } from '../rendering/cc-spec';
+import { saxMarks } from '../rendering/cc-lettering';
 import { coachPlates } from '../rendering/coach-plates';
 import { useEffect, useRef, useState } from 'react';
 import type { Vehicle } from '../shared/types';
@@ -32,9 +34,23 @@ export function CcPortrait({ vehicle }: { vehicle: Pick<Vehicle, 'model'> }) {
   );
 }
 function ccLabels(variant: Parameters<typeof ccCells>[0]) {
+  const cells = ccCells(variant);
+  const sax = saxonCc(variant);
+  if (sax)
+    return [
+      ...saxMarks(cells),
+      (ctx: CanvasRenderingContext2D) => {
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = 'bold .16px Arial';
+        for (const c of cells) if (!c.abort) ctx.fillText(c.class, c.x, -1.795);
+        ctx.restore();
+      },
+    ];
   return [
     ...coachPlates.cc(variant),
-    ...ccCells(variant)
+    ...cells
       .filter((c) => !c.abort)
       .map((c): [string, number, number] => [c.class, c.x, 2.01]),
   ];

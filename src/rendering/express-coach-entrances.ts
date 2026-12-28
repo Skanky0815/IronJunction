@@ -1,3 +1,4 @@
+import { prussianDoorLining } from './express-coach-lining';
 import { expressDoorWaistLine } from './express-coach-panel-lines';
 import { box, tube, surface } from './platform-primitives';
 import { point } from './modular/assembly';
@@ -7,20 +8,28 @@ import { expressWindow } from './express-coach-windows';
 import { sideWallWithOpening } from './wagon-glass';
 import { EXPRESS as E, expressPart, expressColor } from './express-coach-spec';
 import type { ExpressVariant } from './express-coach-spec';
-export function expressEntrances(variant: ExpressVariant) {
+export function expressEntrances(variant: ExpressVariant, lined = false) {
   return [-1, 1].flatMap((end) =>
     [-1, 1].flatMap((side) => [
       expressPart(`entrance-bay:${end}:${side}`, bay(variant, end, side)),
-      door(variant, end, side),
+      door(variant, end, side, lined),
     ]),
   );
 }
-export function door(variant: ExpressVariant, end: number, side: number) {
+export function door(
+  variant: ExpressVariant,
+  end: number,
+  side: number,
+  lined = false,
+) {
   const hinge = point(end * 9.16, side * (E.entranceHalfWidth + 0.03));
   return {
     ...expressPart(
       `entry-door:${end}:${side}`,
-      doorShapes(variant, end, side).map((s) => relativePostShape(s, hinge)),
+      [
+        ...doorShapes(variant, end, side),
+        ...(lined ? prussianDoorLining(variant, end * E.doorCenter, side) : []),
+      ].map((s) => relativePostShape(s, hinge)),
       hinge,
     ),
     drive: `entry:${end}:${side}`,

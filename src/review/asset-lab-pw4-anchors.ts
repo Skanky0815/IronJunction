@@ -1,3 +1,4 @@
+import { saxBaggage } from '../shared/sax-baggage';
 import { bayBaggageAnchors } from '../rendering/bay-baggage';
 import { Container, Graphics, Text } from '../rendering/scene';
 import { postalAnchors } from '../rendering/post4-model';
@@ -52,6 +53,7 @@ function anchorLabel(
 }
 
 function anchors(a: LabAsset) {
+  if (a.kind.startsWith('pw4:sax241')) return pw4Anchors(saxBaggage.pivot);
   return a.kind.startsWith('pw4:bay06:')
     ? bayBaggageAnchors()
     : a.kind.startsWith('pw4:postal:')

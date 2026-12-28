@@ -197,6 +197,37 @@ it.each([
   ).toContain(name);
 });
 
+it.each([
+  /^BCC .*BC4 Sa 97/,
+  /^BCC .*BC4 Sa 13/,
+  /^ABB .*B4 Sa 97/,
+  /^ABB .*B4 Sa 11/,
+])('zeigt %s bei den vierachsigen Abteilwagen', (name) => {
+  render(<LandingPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Reisezugwagen' }));
+  const option = screen.getByRole('radio', { name });
+  expect(option.closest('article')).toBe(
+    screen.getByRole('radio', { name: /^BCC .*BC4 Sa 13/ }).closest('article'),
+  );
+  fireEvent.click(option);
+  expect(option.getAttribute('aria-checked')).toBe('true');
+  expect(within(option.closest('article')!).getByText('Sachsen')).toBeTruthy();
+});
+it('zeigt alle drei sächsischen C4 auf derselben Karte', () => {
+  render(<LandingPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Reisezugwagen' }));
+  const one = screen.getByRole('radio', {
+    name: /C4 Sa 11 .*ein Zwischenabteil/,
+  });
+  const two = screen.getByRole('radio', {
+    name: /C4 Sa 11 .*zwei Zwischenabteile/,
+  });
+  const short = screen.getByRole('radio', { name: /C4 Sa 13 .*neun Abteile/ });
+  expect(short.closest('article')).toBe(two.closest('article'));
+  expect(one.closest('article')).toBe(two.closest('article'));
+  fireEvent.click(one);
+  expect(one.getAttribute('aria-checked')).toBe('true');
+});
 it('zeigt Wagenfamilien mit umschaltbaren gemeinsamen Fahrzeugmodellen', () => {
   render(<LandingPage />);
   fireEvent.click(screen.getByRole('button', { name: 'Reisezugwagen' }));
@@ -492,6 +523,12 @@ it('trennt bayerische Gepäck- und Postwagen auch nach dem Länderwechsel von Si
     if (railway === 'Alle')
       fireEvent.click(baggage.getByRole('radio', { name: /Pw4ü · Blatt 231/ }));
     expect(baggage.getByRole('img', { name: /Pw4ü Bay 06/ })).toBeTruthy();
+    if (railway === 'Alle') {
+      fireEvent.click(baggage.getByRole('radio', { name: /Pw4ü · Sa 07/ }));
+      expect(baggage.getByRole('img', { name: /Pw4ü Sa 07/ })).toBeTruthy();
+      fireEvent.click(baggage.getByRole('radio', { name: /Pw4ü · Sa 18/ }));
+      expect(baggage.getByRole('img', { name: /Pw4ü Sa 18/ })).toBeTruthy();
+    }
     const mail = card('Post');
     fireEvent.click(mail.getByRole('radio', { name: /PwPostL · Blatt 606/ }));
     expect(mail.getByRole('img', { name: 'PwPostL Bay 06' })).toBeTruthy();

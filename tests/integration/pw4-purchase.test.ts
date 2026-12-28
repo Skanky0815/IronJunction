@@ -5,7 +5,7 @@ import { offerFor } from '../../src/simulation/procurement';
 import { wagonClasses } from '../../src/simulation/wagon-classes';
 import { validateSave } from '../../src/persistence/save';
 import { book } from '../../src/simulation/ledger';
-it.each(['pw4u', 'pw4'])(
+it.each(['pw4u', 'pw4', 'sax241a', 'sax241b'])(
   'buys and delivers %s with its actual dimensions and costs',
   (key) => {
     const s = loadingWorld(),

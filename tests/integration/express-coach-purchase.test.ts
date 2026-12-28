@@ -13,6 +13,7 @@ it.each([
   ['cl06b', 9100, 2.5],
   ['bay01', 39500, 12],
   ['sax959', 46600, 14],
+  ['sax961', 46600, 14],
   ['sax24', 46600, 14],
   ['sax1047', 46600, 14],
   ['sax64', 46600, 14],
@@ -21,12 +22,15 @@ it.each([
   ['pr1184', 22000, 6.5],
   ['bay1270', 23100, 7],
   ['sax503', 24200, 7.5],
+  ['sax122', 24200, 7.5],
   ['sax10', 46600, 14],
   ['sax09', 46600, 14],
   ['bay08', 46200, 14],
   ['bay11', 44600, 13.5],
   ['bay06', 32100, 9.5],
   ['ab4u', 46200, 14],
+  ['ab6u', 52800, 16],
+  ['wl6u', 62500, 19],
   ['b4u', 46200, 14],
   ['bc4u', 44000, 13],
   ['c4u', 44000, 13],
@@ -75,12 +79,16 @@ it.each([
   ['bay1270', 'ABi 1270', 'ABi 1271'],
   ['sax09', 'ABBü 113', 'ABBü 114'],
   ['sax959', 'ABC4ü 959', 'ABC4ü 960'],
+  ['sax961', 'ABC4ü 961', 'ABC4ü 962'],
   ['sax24', 'A4ü 24', 'A4ü 25'],
   ['sax1047', 'ABCCü 1047', 'ABCCü 1048'],
   ['sax64', 'ABBü 64', 'ABBü 65'],
   ['sax1808', 'C4ü 1808', 'C4ü 1809'],
   ['sax250', 'ABBü 250', 'ABBü 251'],
+  ['sax241a', 'Pw4ü 43101', 'Pw4ü 43102'],
+  ['sax241b', 'Pw4ü 43101', 'Pw4ü 43102'],
   ['sax503', 'ABBü 503', 'ABBü 504'],
+  ['sax122', 'ABBü 122', 'ABBü 123'],
   ['sax10', 'ABCCü 911', 'ABCCü 912'],
 ])(
   'assigns consecutive %s numbers and restricts the offer to the respective railway',
@@ -98,3 +106,19 @@ it.each([
     ]);
   },
 );
+
+it('keeps gas and electric ABC4ü numbers distinct in mixed orders', () => {
+  const s = loadingWorld();
+  book(s, 'Fracht', 500000, 'Testguthaben');
+  for (const key of ['sax961', 'sax961', 'sax959', 'sax959', 'sax961']) {
+    const model = wagonClasses.find((c) => c.key === key)!.model;
+    applyCommand(s, { type: 'buyVehicle', model });
+  }
+  expect(s.purchases.map((p) => purchasedVehicle(p).number)).toEqual([
+    'ABC4ü 961',
+    'ABC4ü 962',
+    'ABC4ü 964',
+    'ABC4ü 966',
+    'ABC4ü 967',
+  ]);
+});

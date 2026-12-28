@@ -13,15 +13,17 @@ for (const key of [
   'sax09',
   'sax10',
   'sax503',
+  'sax122',
   'sax250',
   'sax1808',
   'sax64',
   'sax1047',
   'sax24',
   'sax959',
+  'sax961',
 ] as const) {
   const car = isThreeAxle(key) ? threeAxle[key] : saxCoaches[key];
-  const fixed = key === 'sax503' || isThreeAxle(key);
+  const fixed = key === 'sax503' || key === 'sax122' || isThreeAxle(key);
   it(
     key + ' matches the rail joints to the wheelsets and coupling anchors',
     () => {
@@ -52,9 +54,9 @@ for (const key of [
     (side) => {
       const doors = placedExpressDoors(key, 0, 1, side);
       expect(doors).toHaveLength(
-        key === 'pr1184' ? 2 : key === 'sax959' ? 6 : 4,
+        key === 'pr1184' ? 2 : key === 'sax959' || key === 'sax961' ? 6 : 4,
       );
-      if (key === 'sax959') {
+      if (key === 'sax959' || key === 'sax961') {
         const middle = doors.find(
           (d) => d.id === 'express:entry-door:middle:' + side,
         )!;

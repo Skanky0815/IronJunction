@@ -41,12 +41,14 @@ export function createCc(
   angle = 0,
   side = false,
   bogieOnly = false,
+  number?: string,
 ) {
   const car = new Container({ label: 'vehicle:cc:' + variant }),
     palette = coachPalette(materials);
   const d = makeDrawing(variant, angle, side, palette);
   car.addChild(d.front, d.rear);
-  if (!bogieOnly) addBody(car, d.parts, palette, side, variant, angle, d.doors);
+  if (!bogieOnly)
+    addBody(car, d.parts, palette, side, variant, angle, d.doors, number);
   drawings.set(car, d);
   updateCcBogies(car, { front: 0, rear: 0 }, bogieOnly);
   if (!bogieOnly) updateCcMotion(car, closedCcMotion());
@@ -106,6 +108,7 @@ function addBody(
   variant: CcVariant,
   angle: number,
   doors: ReturnType<typeof ccDoorAnimation>,
+  number?: string,
 ) {
   const body = new ModelLayer();
   paintCoachLayer(
@@ -115,7 +118,7 @@ function addBody(
     side,
   );
   car.addChild(doors.far, body, doors.near, doors.labels);
-  addCcLettering(car, variant, angle, side);
+  addCcLettering(car, variant, angle, side, number);
 }
 export function updateCcMotion(car: Container, motion: CoachMotion) {
   const d = drawings.get(car);
@@ -133,9 +136,11 @@ function paintWheels(d: Drawing, bogieOnly: boolean) {
     const layer = d[name === 'front' ? 'frontSpokes' : 'rearSpokes'];
     layer.clear();
     if (bogieOnly && name === 'rear') continue;
-    const parts = ccWheelParts(d.parts, d.phase).filter((p) =>
-      p.id.startsWith('cc:bogie:' + name),
-    );
+    const parts = ccWheelParts(
+      d.parts,
+      d.phase,
+      ccDimensions(d.variant).axleBase,
+    ).filter((p) => p.id.startsWith('cc:bogie:' + name));
     if (bogieOnly)
       for (const p of parts)
         p.position = {

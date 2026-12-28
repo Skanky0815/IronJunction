@@ -156,7 +156,7 @@ function saxSeats(variant: import('../shared/sax-express').SaxCoach) {
 }
 
 function middleAnchors(variant: ExpressModel) {
-  return variant === 'sax959'
+  return variant === 'sax959' || variant === 'sax961'
     ? [-1, 1].map((side) => [
         'boarding:0:' + side,
         point(0, side * (E.entranceHalfWidth + 0.03), E.floor),

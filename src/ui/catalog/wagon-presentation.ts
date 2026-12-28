@@ -23,13 +23,24 @@ function heading(c: WagonClass) {
   return wagonFamily(c.key)?.title ?? c.mark;
 }
 
+function saxonCompartment(c: WagonClass) {
+  if (c.key === 'saxAB97') return 'Sachsen · B4 Sa 97 · I./II. Klasse';
+  if (c.key === 'saxBC97') return 'Sachsen · BC4 Sa 97 · II./III. Klasse';
+  if (c.key === 'saxBC') return 'Sachsen · BC4 Sa 13 · II./III. Klasse';
+  if (c.key === 'saxAB') return 'Sachsen · B4 Sa 11 · I./II. Klasse';
+  if (c.key === 'saxC13') return 'Sachsen · neun Abteile · III. Klasse';
+  if (c.key === 'sax3322')
+    return 'Sachsen · 141a · zwei Zwischenabteile · III. Klasse';
+  if (c.key === 'saxOne')
+    return 'Sachsen · 141a · ein Zwischenabteil · III. Klasse';
+}
 function coach(c: WagonClass) {
-  const pattern = c.pattern
-    ?.split(' · ')
-    .at(-1)
-    ?.replace(/ \(\d{4}\)$/, '');
+  const saxon = saxonCompartment(c);
+  if (saxon) return saxon;
   if (c.key === 'pr1184') return 'Preußen · Ic3 · II./III. Klasse';
   if (c.key === 'bay1270') return 'Bayern · Blatt 65 · I./II. Klasse';
+  if (c.key === 'sax961')
+    return 'Görlitz 1904 · Mitteleinstieg · elektrische Beleuchtung';
   if (c.key === 'sax959')
     return 'Görlitz 1903 · I.–III. Klasse mit Mitteleinstieg';
   if (c.key === 'sax24') return 'Görlitz 1901 · Gesellschaftswagen I. Klasse';
@@ -38,12 +49,24 @@ function coach(c: WagonClass) {
   if (c.key === 'sax64') return 'Görlitz 1913 · I./II. Klasse';
   if (c.key === 'sax1808') return 'Sachsen · C4ü Sa 07 · III. Klasse';
   if (c.key === 'sax250') return 'Sachsen 1896 · Vierachser mit Oberlicht';
+  if (c.key === 'sax122') return 'Görlitz 1894 · Dreiachser mit Doppelfenstern';
   if (c.key === 'sax503') return 'Sachsen · Dreiachser mit Oberlicht';
   if (c.key === 'sax10') return 'Sachsen um 1910 · I.–III. Klasse';
   if (c.key === 'sax09') return 'Görlitz 1909 · I./II. Klasse';
   if (c.key === 'pw4') return 'ohne Faltenbalg';
+  if (c.key === 'sax241b') return 'Sa 18 · Lfd. Nr. 241b';
+  if (c.key === 'sax241a') return 'Sa 07 · Lfd. Nr. 241a';
   if (c.key === 'pw4u') return 'mit Faltenbalg';
-  return pattern ?? c.name.replace(' der Reichspost', '');
+  return patternLabel(c);
+}
+
+function patternLabel(c: WagonClass) {
+  return (
+    c.pattern
+      ?.split(' · ')
+      .at(-1)
+      ?.replace(/ \(\d{4}\)$/, '') ?? c.name.replace(' der Reichspost', '')
+  );
 }
 
 function construction(c: WagonClass) {

@@ -4,11 +4,16 @@ import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { expressBogies } from './express-coach-bogies';
 import { PW4 as P, pw4Part } from './pw4-spec';
-export function pw4Frame(postal = false) {
+export function pw4Frame(
+  postal = false,
+  pivot = P.bogie,
+  half = pw4BodyHalf,
+  taper = P.taperStart,
+) {
   return [
     pw4Part(
       'frame',
-      [-1, 1].flatMap((side) => frameSide(side, postal)),
+      [-1, 1].flatMap((side) => frameSide(side, postal, half, taper)),
     ),
     pw4Part(
       'gas-tanks',
@@ -23,7 +28,7 @@ export function pw4Frame(postal = false) {
         point(e * P.frameEnd),
       ),
     ),
-    ...bogies(),
+    ...bogies(pivot),
   ];
 }
 function truss(side: number) {
@@ -37,31 +42,29 @@ function truss(side: number) {
     ),
   ];
 }
-function bogies() {
+function bogies(pivot: number) {
   return expressBogies('c4u').map((p) => ({
     ...p,
     id: p.id.replace('express:', 'pw4:'),
     parent: p.parent?.replace('express', 'pw4'),
     origin: p.drive?.startsWith('bogie:')
-      ? point(Math.sign(p.origin.x) * P.bogie)
+      ? point(Math.sign(p.origin.x) * pivot)
       : p.origin,
   }));
 }
 
-function frameSide(s: number, postal: boolean) {
+function frameSide(
+  s: number,
+  postal: boolean,
+  half: typeof pw4BodyHalf,
+  taper: number,
+) {
   const inset = postal ? 0.065 : 0.12;
   return [
     ...profileRibbon(
-      [
-        -P.frameEnd,
-        -P.taperEnd,
-        -P.taperStart,
-        P.taperStart,
-        P.taperEnd,
-        P.frameEnd,
-      ],
-      (x) => s * (pw4BodyHalf(x) - inset) - 0.065,
-      (x) => s * (pw4BodyHalf(x) - inset) + 0.065,
+      [-P.frameEnd, -P.taperEnd, -taper, taper, P.taperEnd, P.frameEnd],
+      (x) => s * (half(x) - inset) - 0.065,
+      (x) => s * (half(x) - inset) + 0.065,
       postal ? P.floor : 1.27,
       postal ? 0.28 : 0.24,
       postal ? 0x232528 : P.black,

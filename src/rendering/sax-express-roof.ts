@@ -20,22 +20,18 @@ function profile(x: number, length: number) {
     );
   });
 }
-export function saxRoof(brown: number, centers: number[], length: number) {
+export function saxRoof(
+  brown: number,
+  centers: number[],
+  length: number,
+  electric = false,
+) {
   const rows = [
     -9.31, -9.18, -8.84, -8.48, -8.14, 8.14, 8.48, 8.84, 9.18, 9.31,
   ].map((x) => profile(x, length));
   const last = length / 2 - 2.35;
   return [
-    ...rows.slice(1).flatMap((b, k) => {
-      const a = rows[k];
-      return [
-        surface([a[0], a[16], b[16], b[0]], edge),
-        ...a
-          .slice(1)
-          .map((q, i) => surface([a[i], b[i], b[i + 1], q], felt, 'coachRoof')),
-        ...[0, 16].map((i) => tube(a[i], b[i], 0.027, edge)),
-      ];
-    }),
+    ...roofSheets(rows),
     ...sides.map((s) =>
       surface(
         s > 0
@@ -45,7 +41,7 @@ export function saxRoof(brown: number, centers: number[], length: number) {
         'coachPaint',
       ),
     ),
-    ...vents(last, centers),
+    ...vents(last, centers, electric),
   ];
 }
 
@@ -89,17 +85,34 @@ function endGlass(x: number, i: number) {
   }));
 }
 
-function vents(last: number, centers: number[]) {
+function vents(last: number, centers: number[], electric: boolean) {
   return [
     ...[-last, ...centers, last].flatMap((x) => [
       tube(p(x, 0, 3.93), p(x, 0, 4.055), 0.075, edge),
       tube(p(x, 0, 4.055), p(x, 0, 4.091), 0.111, 0x67665f),
     ]),
-    tube(
-      p(-last - 0.89, 0.23, 3.961),
-      p(last + 0.89, 0.23, 3.961),
-      0.018,
-      edge,
-    ),
+    ...(electric
+      ? []
+      : [
+          tube(
+            p(-last - 0.89, 0.23, 3.961),
+            p(last + 0.89, 0.23, 3.961),
+            0.018,
+            edge,
+          ),
+        ]),
   ];
+}
+
+function roofSheets(rows: ReturnType<typeof profile>[]) {
+  return rows.slice(1).flatMap((b, k) => {
+    const a = rows[k];
+    return [
+      surface([a[0], a[16], b[16], b[0]], edge),
+      ...a
+        .slice(1)
+        .map((q, i) => surface([a[i], b[i], b[i + 1], q], felt, 'coachRoof')),
+      ...[0, 16].map((i) => tube(a[i], b[i], 0.027, edge)),
+    ];
+  });
 }

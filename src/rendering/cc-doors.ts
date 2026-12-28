@@ -1,7 +1,7 @@
 import { point } from './modular/assembly';
 import { box } from './platform-primitives';
 import { ccWindow } from './cc-window';
-import { ccPart } from './cc-spec';
+import { ccPart, sax3322Green } from './cc-spec';
 import type { CcCell } from './cc-spec';
 
 export function ccDoor(c: CcCell, side: number) {
@@ -10,13 +10,18 @@ export function ccDoor(c: CcCell, side: number) {
     ...s,
     from: point(s.from.x - hinge.x, s.from.y - hinge.y, s.from.z - hinge.z),
   }));
+  const sax = c.color === sax3322Green;
+  if (sax)
+    shapes.push(
+      box(0.21, side * 0.024 - 0.012, 0.2, 0.26, 0.024, 0.25, 0x151814),
+    );
   return {
     ...ccPart('door:' + side + ':' + c.index, shapes, hinge),
     drive: 'ccDoor:' + side + ':' + c.index,
     anchors: {
       hinge: point(),
       handle: point(0.63, side * 0.037, 0.58),
-      class: point(0.34, side * 0.047, 0.54),
+      class: point(0.34, side * (sax ? 0.038 : 0.047), sax ? 0.325 : 0.54),
     },
   };
 }

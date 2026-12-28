@@ -12,10 +12,17 @@ import {
 import { EXPRESS } from './express-coach-spec';
 import { pw4WindowBay } from './pw4-windows';
 import { PW4 as P, pw4Part, type Pw4Variant } from './pw4-spec';
-export function pw4Ends(variant: Pw4Variant) {
+export function pw4Ends(
+  variant: Pw4Variant,
+  taper = P.taperStart,
+  half = 1.445,
+  cab?: (s: number) => ReturnType<typeof pw4Part>['shapes'],
+) {
   return [-1, 1].flatMap((e) => [
     endWall(e, variant),
-    ...[-1, 1].map((s) => entrance(e, s)),
+    ...[-1, 1].map((s) =>
+      entrance(e, s, taper, half, e < 0 ? cab?.(s) : undefined),
+    ),
     pw4Part(
       'end-fittings:' + e,
       [
@@ -27,13 +34,19 @@ export function pw4Ends(variant: Pw4Variant) {
     ),
   ]);
 }
-function entrance(e: number, s: number) {
+function entrance(
+  e: number,
+  s: number,
+  taper: number,
+  half: number,
+  panel?: ReturnType<typeof pw4Part>['shapes'],
+) {
   const a = e > 0 ? P.taperEnd : -P.end,
     b = e > 0 ? P.end : -P.taperEnd;
   const shapes = pw4WindowBay(a, b, s, (a + b) / 2, 0.42, false);
   return pw4Part(`entry:${e}:${s}`, [
     ...entryShapes(shapes, a, b, s),
-    ...entryTaper(e, s),
+    ...(panel ?? entryTaper(e, s, taper, half)),
     ...entryFittings(e, s),
   ]);
 }
@@ -83,13 +96,13 @@ function endWall(e: number, variant: Pw4Variant) {
   ]);
 }
 
-function entryTaper(e: number, s: number) {
-  return sidePanel(
+function entryTaper(e: number, s: number, taper: number, half: number) {
+  return pw4SidePanel(
     [
-      point(e * P.taperStart, s * 1.445, P.floor),
+      point(e * taper, s * half, P.floor),
       point(e * P.taperEnd, s * (P.endHalfWidth + 0.045), P.floor),
       point(e * P.taperEnd, s * (P.endHalfWidth + 0.045), pw4Eave()),
-      point(e * P.taperStart, s * 1.445, P.eaves),
+      point(e * taper, s * half, P.eaves),
     ],
     s,
   );
@@ -141,7 +154,7 @@ function entryShapes(
           ? { ...shape, from: { ...shape.from, y: shape.from.y - s * shift } }
           : shape,
       ),
-    ...sidePanel(
+    ...pw4SidePanel(
       [
         point(a, s * (P.endHalfWidth + 0.045), 3.08),
         point(b, s * (P.endHalfWidth + 0.045), 3.08),
@@ -153,7 +166,7 @@ function entryShapes(
   ];
 }
 
-function sidePanel(points: Vec3[], side: number) {
+export function pw4SidePanel(points: Vec3[], side: number) {
   const a = points[0],
     b = points[1],
     c = points[2];

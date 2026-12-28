@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
 import { applyCommand } from '../../src/simulation/engine';
 import { configurePassenger } from '../../src/simulation/passenger';
-import { PASSENGER_BAGGAGE } from '../../src/simulation/passenger-baggage';
+import { formationWagons } from '../../src/simulation/passenger-formation';
+import { placedPw4 } from '../../src/rendering/pw4-model';
+import {
+  exchangeBaggage,
+  PASSENGER_BAGGAGE,
+} from '../../src/simulation/passenger-baggage';
 import { validateSave } from '../../src/persistence/save';
 import { runUntil } from '../helpers/scenario';
 
@@ -29,3 +34,33 @@ describe('Gepäckwagen im Personenzug', () => {
     expect(() => validateSave(tampered)).toThrow('Ungültiger Gepäckwagen.');
   });
 });
+
+it.each(['sax241a', 'sax241b'] as const)(
+  'loads %s at the passenger stop and shows parcels at both doors',
+  (key) => {
+    const s = createWorld();
+    configurePassenger(s, true, 900);
+    const [van] = formationWagons(s, {
+      name: 'Sachsen',
+      locomotive: 'P 8',
+      wagons: [key, 'sax09'],
+    });
+    expect(van).toMatchObject({
+      id: PASSENGER_BAGGAGE,
+      cargo: 'Gepäck',
+      capacity: 10,
+    });
+    van.load = 0;
+    s.vehicles[van.id] = van;
+    const parcels = () =>
+      placedPw4(key, 0, 1, van.load > 0).filter((p) =>
+        p.id.includes(':parcel:'),
+      );
+    expect(parcels()).toHaveLength(0);
+    exchangeBaggage(s, s.passenger!);
+    expect(van.load).toBeGreaterThan(0);
+    expect(new Set(parcels().map((p) => Math.sign(p.position.x)))).toEqual(
+      new Set([-1, 1]),
+    );
+  },
+);

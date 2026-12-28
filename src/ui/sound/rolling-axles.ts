@@ -151,12 +151,14 @@ function wagonAxles(v: Stock) {
   const count = spec?.axles ?? (v.length < BOGIE_LENGTH ? 2 : 4);
   const base =
     (v.brakeCab ? spec?.withCab?.axleBase : undefined) ?? spec?.axleBase;
-  if (count === 4) {
+  if (count === 4 || count === 6) {
     const bogie = spec?.bogieBase
       ? spec.bogieBase / 2
       : v.length / 2 - BOGIE_INSET;
     const half = base ? base / 2 : BOGIE_HALF_BASE;
-    return [-bogie, bogie].flatMap((x) => [x - half, x + half]);
+    return [-bogie, bogie].flatMap((x) =>
+      count === 6 ? [x - half, x, x + half] : [x - half, x + half],
+    );
   }
   const span = base ?? v.length * 2 * WAGON_BASE;
   return Array.from(

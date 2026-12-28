@@ -1,7 +1,12 @@
 import { solidPanel } from './profile-solids';
 import { box, tube, surface } from './platform-primitives';
 import { point } from './modular/assembly';
-import { EXPRESS as E, expressPart, expressColor } from './express-coach-spec';
+import {
+  EXPRESS as E,
+  expressWindows,
+  expressPart,
+  expressColor,
+} from './express-coach-spec';
 import type { ExpressVariant } from './express-coach-spec';
 import {
   expressEndProgress,
@@ -27,16 +32,24 @@ export function expressRoof(variant: ExpressVariant) {
     ),
     expressPart(
       'roof-vents',
-      Array.from({ length: 12 }, (_, i) =>
-        tube(
-          point(-8.1 + i * 1.47, 0, 4.06),
-          point(-8.1 + i * 1.47, 0, 4.17),
-          0.045,
-          E.black,
-        ),
-      ),
+      variant === 'wl6u'
+        ? sleeperVents()
+        : Array.from({ length: 12 }, (_, i) =>
+            tube(
+              point(-8.1 + i * 1.47, 0, 4.06),
+              point(-8.1 + i * 1.47, 0, 4.17),
+              0.045,
+              E.black,
+            ),
+          ),
     ),
   ];
+}
+function sleeperVents() {
+  return expressWindows('wl6u').flatMap(({ x }) => [
+    tube(point(x, 0, 4.04), point(x, 0, 4.17), 0.058, E.black),
+    tube(point(x, 0, 4.16), point(x, 0, 4.2), 0.082, 0x353933),
+  ]);
 }
 function roofPoint(x: number, t: number, upper: boolean) {
   const y = t * (upper ? 0.64 : expressRoofHalf(x));

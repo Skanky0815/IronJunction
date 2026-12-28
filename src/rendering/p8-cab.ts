@@ -1,5 +1,5 @@
 import { g81Cab } from './g81-cab';
-import { g81CabLining } from './g81-tender-lining';
+import { stripePanel } from './prussian-stripe';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { p8Component } from './p8-components';
@@ -48,8 +48,11 @@ export function p8Cab() {
     ]),
     fallPlate(),
     ...p8Component([p8Part('cab-front', p8CabFront())], cabPoint),
-    ...p8Component([p8Part('cab-lining', g81CabLining(1.67))], (p) =>
-      cabPoint({ ...p, z: p.z < 1.71 ? p.z - 0.38 : p.z }),
+    p8Part(
+      'cab-lining',
+      [-1, 1].flatMap((s) =>
+        stripePanel(-2.2, -0.29, s * 1.319, 1.29, 2.37, cabPoint),
+      ),
     ),
     roofVent(),
     ...p8Component([p8Part('cab-access', access())], entrancePoint),

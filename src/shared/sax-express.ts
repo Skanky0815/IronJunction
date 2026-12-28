@@ -64,6 +64,11 @@ export const sax959 = {
   number: '959',
   centers: [-6, -4, -2, 1.58, 3.37, 5.16, 6.95],
 };
+export const sax961 = {
+  ...sax959,
+  model: 'ABC4ü · Sächsischer Mitteleinstieg mit elektrischer Beleuchtung',
+  number: '961',
+};
 export const sax122 = {
   ...sax503,
   model: 'ABBü · Sächsischer Dreiachser mit Doppelfenstern 1894',
@@ -72,6 +77,7 @@ export const sax122 = {
 export const saxCoaches = {
   sax122,
   sax959,
+  sax961,
   sax24,
   sax1047,
   sax64,
@@ -104,7 +110,7 @@ function middleCompartments() {
   }));
 }
 export function saxCompartments(key: SaxCoach) {
-  if (key === 'sax959') return middleCompartments();
+  if (key === 'sax959' || key === 'sax961') return middleCompartments();
   if (key === 'sax24') return salonCompartments();
   if (key === 'sax64' || key === 'sax1047') return laterCompartments(key);
   const edges =
@@ -141,6 +147,15 @@ function laterCompartments(key: 'sax64' | 'sax1047') {
     first: sleeper ? i >= 6 : i >= 5,
   }));
 }
+const middleSigns = {
+  plate: -1.35,
+  height: 3.235,
+  classes: [
+    ['II', -6],
+    ['I', -2],
+    ['III', 5.16],
+  ],
+} as const;
 export const saxSigns = {
   sax122: {
     plate: 0,
@@ -150,15 +165,8 @@ export const saxSigns = {
       ['II', 2.925],
     ],
   },
-  sax959: {
-    plate: -1.35,
-    height: 3.235,
-    classes: [
-      ['II', -6],
-      ['I', -2],
-      ['III', 5.16],
-    ],
-  },
+  sax959: middleSigns,
+  sax961: middleSigns,
   sax24: {
     plate: -0.13,
     height: 3.231,

@@ -14,7 +14,14 @@ import { point } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
 import { P8, p8Part } from './p8-spec';
 export function p8Tender() {
-  return p8Component(tenderParts(), raiseTenderPoint, 'tender');
+  return [
+    ...p8Component(tenderParts(), raiseTenderPoint, 'tender'),
+    p8Part(
+      'tender-lining',
+      g81TenderLining('triple', (p) => raiseTenderPoint(p8TenderPoint(p))),
+      'tender',
+    ),
+  ];
 }
 function tenderParts() {
   return [
@@ -23,7 +30,7 @@ function tenderParts() {
     p8Part('tender-coal', coal(), 'tender'),
     ...p8Component(g81WaterHatch(), p8TenderPoint, 'tender'),
     ...p8Component(g81TenderDoors(), p8TenderDoorPoint, 'tender'),
-    ...p8Component([tenderLining()], p8TenderPoint, 'tender'),
+
     ...p8Component(
       [
         p8Part(
@@ -38,14 +45,6 @@ function tenderParts() {
     p8Part('tender-rear-chest', rearChest(), 'tender'),
     p8Part('tender-details', details(), 'tender'),
   ];
-}
-function tenderLining() {
-  return p8Part(
-    'tender-lining',
-    g81TenderLining().filter(
-      (s) => s.kind === 'tube' && Math.max(s.from.z, s.to.z) < 2.5,
-    ),
-  );
 }
 function tenderTank() {
   return p8Part(

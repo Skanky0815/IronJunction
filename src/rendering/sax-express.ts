@@ -29,7 +29,7 @@ export function saxCoachParts(key: SaxCoach): Part[] {
     return earlyCoachParts(key, wall, interior(key), brown);
   const g = saxCoaches[key];
   const fittings = coachLayoutParts(g.length, [
-    ...expressFrame(false),
+    ...saxonFrame(key),
     ...expressEntrances('ab4u'),
     ...sides.flatMap((end) => expressEndFittings(end, true)),
   ]);
@@ -41,7 +41,7 @@ export function saxCoachParts(key: SaxCoach): Part[] {
       anchors: expressAnchors(key),
     },
     ...paint(fittings),
-    ...(key === 'sax959' ? paint(middleEntry(brown)) : []),
+    ...(key === 'sax959' || key === 'sax961' ? paint(middleEntry(brown)) : []),
     ...coachBogies(g.pivot, g.base, false),
     ...sides.map((s) => expressPart('wall:' + s, wall(s, key))),
     ...sides.map((s) =>
@@ -50,14 +50,15 @@ export function saxCoachParts(key: SaxCoach): Part[] {
         saxEnd(s, brown, coachLayoutX(g.length, E.bodyEnd)),
       ),
     ),
-    expressPart('roof', saxRoof(brown, g.centers, g.length)),
+    expressPart('roof', saxRoof(brown, g.centers, g.length, key === 'sax961')),
     expressPart('interior', interior(key)),
   ];
 }
 
 function wall(s: number, key: SaxCoach) {
   const wallEnd = coachLayoutX(saxCoaches[key].length, E.doorBayStart);
-  if (key === 'sax959') return middleWall(s, wallEnd, brown);
+  if (key === 'sax959' || key === 'sax961')
+    return middleWall(s, wallEnd, brown);
   const panes = sideWindows(key, s);
   const y = s * E.halfWidth;
   const panel = (a: number, b: number, z: number, h: number) =>
@@ -257,7 +258,7 @@ const partition = (x: number) =>
   box(x, -0.73, 1.3, 0.044, 2.09, 2.08, moulding);
 function interior(key: SaxCoach) {
   return [
-    ...(key === 'sax959' ? [partition(-1)] : []),
+    ...(key === 'sax959' || key === 'sax961' ? [partition(-1)] : []),
     ...saxCompartments(key).flatMap(({ left, right, third, first }) => {
       const fabric = third ? 0x966437 : first ? 0x6a3641 : 0x35534e;
       return [
@@ -351,4 +352,30 @@ function borders(key: SaxCoach) {
         ? [-3.075, 3.075]
         : [-2.975, 1.375];
   return divisions;
+}
+
+function saxonFrame(key: SaxCoach) {
+  const frame = expressFrame(false);
+  if (key !== 'sax961') return frame;
+  return [
+    ...frame.filter((part) => part.id !== 'express:gas-tanks'),
+    ...sides.map((e) =>
+      expressPart('accumulator:' + e, batteryCase(), p(e * 2.08)),
+    ),
+  ];
+}
+function batteryCase() {
+  return [
+    box(-0.88, -0.94, 0.57, 1.76, 1.88, 0.55, E.black),
+    box(-0.92, -0.98, 1.12, 1.84, 1.96, 0.09, 0x383b35),
+    ...sides.flatMap((s) => [
+      box(-0.81, s * 0.955 - 0.015, 0.625, 1.62, 0.03, 0.43, 0x444740),
+      ...[-0.68, 0, 0.68].map((x) =>
+        box(x - 0.035, s * 0.98 - 0.018, 0.55, 0.07, 0.036, 0.66, E.black),
+      ),
+      ...[-0.34, 0.34].map((x) =>
+        box(x - 0.08, s * 0.99 - 0.018, 0.84, 0.16, 0.036, 0.045, 0x79776b),
+      ),
+    ]),
+  ];
 }

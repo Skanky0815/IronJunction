@@ -92,6 +92,17 @@ const bavarianFreight = new Set([
   'bay356',
 ]);
 
+const saxonPassengerKeys = new Set([
+  'sax241a',
+  'sax241b',
+  'sax3322',
+  'saxOne',
+  'saxAB97',
+  'saxBC97',
+  'saxBC',
+  'saxAB',
+  'saxC13',
+]);
 function withSpeed(c: WagonDraft): WagonClass {
   const maxSpeed = WAGON_SPEEDS[c.key];
   if (!maxSpeed) throw Error(`Keine Höchstgeschwindigkeit für ${c.mark}.`);
@@ -113,13 +124,21 @@ function withSpeed(c: WagonDraft): WagonClass {
           Object.hasOwn(bayCars, c.key) ||
           Object.hasOwn(localCars, c.key)
         ? ['bayern']
-        : isSaxCoach(c.key) || c.key === 'fischwagen' || saxonStyle(c.key)
+        : isSaxCoach(c.key) ||
+            saxonPassengerKeys.has(c.key) ||
+            c.key === 'fischwagen' ||
+            saxonStyle(c.key)
           ? ['sachsen']
           : ['preussen'];
   return { ...c, maxSpeed, assumed, suppliers };
 }
 
 const saxData = {
+  sax961: {
+    since: 1904,
+    pattern: 'Görlitz · ABC4ü Sa 03 · lfd. Nr. 34a · elektrische Beleuchtung',
+    seats: '4 I. · 12 II. · 32 III. Klasse',
+  },
   sax959: {
     since: 1903,
     pattern: 'Görlitz · ABC4ü Sa 03 · lfd. Nr. 34a',
@@ -211,6 +230,37 @@ function regionalWagon(key: ThreeAxle): WagonDraft {
     assumed: ['Eigengewicht'],
   };
 }
+const threeAxleAssumptions = [
+  'Länge über Puffer',
+  'Achsstand',
+  'Sitzplätze',
+  'Eigengewicht',
+];
+function saxThreeAxle(key: 'sax503' | 'sax122'): WagonDraft {
+  const car = saxCoaches[key],
+    paired = key === 'sax122';
+  return {
+    key,
+    mark: 'ABBü',
+    name: car.model.split(' · ')[1],
+    model: car.model,
+    group: 'Person',
+    shape: 'corridor',
+    since: paired ? 1894 : 1893,
+    pattern: paired
+      ? 'Görlitz · AB3ü 1894'
+      : 'Sachsen · Dreiachser mit Oberlicht',
+    length: car.length,
+    weight: car.weight,
+    axles: 3,
+    axleBase: 2 * car.pivot,
+    seats: '8 I. · 12 II. Klasse',
+    capacity: 0,
+    loads: ['Reisende'],
+    info: 'Kurzer sächsischer Durchgangswagen mit vier Abteilen, Oberlicht und drei festen Radsätzen.',
+    assumed: [...threeAxleAssumptions, ...(paired ? [] : ['Gebaut ab'])],
+  };
+}
 export const wagonClasses: WagonClass[] = [
   ...goodsWagons,
   ...passengerWagons,
@@ -222,32 +272,10 @@ export const wagonClasses: WagonClass[] = [
   saxWagon('sax1047'),
   saxWagon('sax24'),
   saxWagon('sax959'),
+  saxWagon('sax961'),
   saxWagon('sax10'),
-  {
-    key: 'sax503',
-    mark: 'ABBü',
-    name: saxCoaches.sax503.model.split(' · ')[1],
-    model: saxCoaches.sax503.model,
-    group: 'Person',
-    shape: 'corridor',
-    since: 1893,
-    pattern: 'Sachsen · Dreiachser mit Oberlicht',
-    length: saxCoaches.sax503.length,
-    weight: saxCoaches.sax503.weight,
-    axles: 3,
-    axleBase: 2 * saxCoaches.sax503.pivot,
-    seats: '8 I. · 12 II. Klasse',
-    capacity: 0,
-    loads: ['Reisende'],
-    info: 'Kurzer sächsischer Durchgangswagen mit vier Abteilen, Oberlicht und drei festen Radsätzen.',
-    assumed: [
-      'Länge über Puffer',
-      'Achsstand',
-      'Sitzplätze',
-      'Eigengewicht',
-      'Gebaut ab',
-    ],
-  } satisfies WagonDraft,
+  saxThreeAxle('sax503'),
+  saxThreeAxle('sax122'),
   regionalWagon('pr1184'),
   regionalWagon('bay1270'),
   ...localWagons,

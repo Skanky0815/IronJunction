@@ -5,7 +5,12 @@ import { box, tube } from './platform-primitives';
 import { wagonRunningGear } from './goods-wagon-running-gear';
 import { CC } from './cc-spec';
 
-export function ccBogie(id: string, x: number, parent = 'cc'): Part[] {
+export function ccBogie(
+  id: string,
+  x: number,
+  parent = 'cc',
+  base = CC.axleBase,
+): Part[] {
   const root = 'cc:bogie:' + id;
   return [
     {
@@ -13,10 +18,10 @@ export function ccBogie(id: string, x: number, parent = 'cc'): Part[] {
       parent,
       origin: point(x),
       drive: 'ccBogie:' + id,
-      shapes: bogieFrame(),
+      shapes: bogieFrame(base),
       anchors: { pivot: point(0, 0, 1.18) },
     },
-    ...wagonRunningGear(CC.axleBase)
+    ...wagonRunningGear(base)
       .filter((p) => !p.id.includes('suspension'))
       .map((p) => ({
         ...p,
@@ -30,11 +35,11 @@ export function ccBogie(id: string, x: number, parent = 'cc'): Part[] {
       })),
   ];
 }
-function bogieFrame() {
+function bogieFrame(base: number) {
   return [
     ...[-1, 1].flatMap((side) => [
       ...ccBogiePlates(side),
-      ...[-1.25, 1.25].flatMap((x) => axleBox(x, side)),
+      ...[-base / 2, base / 2].flatMap((x) => axleBox(x, side)),
       ...[-0.3, 0.3].flatMap((x) => spring(x, side)),
     ]),
     ...[-1.5, 0, 1.5].map((x) =>

@@ -1,3 +1,15 @@
+export const fourAxleCompartments = [
+  'cc',
+  'abc4',
+  'ab4',
+  'sax3322',
+  'saxOne',
+  'saxAB97',
+  'saxBC97',
+  'saxBC',
+  'saxAB',
+  'saxC13',
+];
 export const COACH_TEMPLATES = {
   ab3: {
     pattern: 'AB3 Pr 89 · I 5a',
@@ -19,6 +31,48 @@ export const COACH_TEMPLATES = {
   },
   c3: { pattern: 'C3 Pr 91 · I 18', since: 1891, length: 11.3, axleBase: 7 },
   d3: { pattern: 'D3 Pr 04 · Ib 11', since: 1904, length: 12.2, axleBase: 7.5 },
+  saxC13: {
+    pattern: 'CC · C4 Sa 13',
+    since: 1913,
+    length: 18.37,
+    axleBase: 2.15,
+    bogieBase: 11,
+  },
+  saxAB97: {
+    pattern: 'ABB · B4 Sa 97',
+    since: 1897,
+    length: 16.01,
+    axleBase: 2.5,
+    bogieBase: 9.5,
+  },
+  saxBC97: {
+    pattern: 'BCC · BC4 Sa 97',
+    since: 1897,
+    length: 17.83,
+    axleBase: 2.5,
+    bogieBase: 11.5,
+  },
+  saxAB: {
+    pattern: 'ABB · B4 Sa 11',
+    since: 1911,
+    length: 20.33,
+    axleBase: 2.15,
+    bogieBase: 13.9,
+  },
+  saxBC: {
+    pattern: 'BCC · BC4 Sa 13',
+    since: 1913,
+    length: 20.11,
+    axleBase: 2.15,
+    bogieBase: 12.5,
+  },
+  sax3322: {
+    pattern: 'C4 Sa 11 · Lfd. Nr. 141a',
+    since: 1911,
+    length: 20,
+    axleBase: 2.15,
+    bogieBase: 13.5,
+  },
   cc: {
     pattern: 'CC · D.I.23',
     since: 1902,

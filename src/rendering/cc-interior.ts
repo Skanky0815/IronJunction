@@ -1,14 +1,19 @@
+import { saxonCc, sax3322Green } from './cc-spec';
 import { ccCells, ccPart } from './cc-spec';
 import type { CcCell, CcVariant } from './cc-spec';
 import { point } from './modular/assembly';
 import { box } from './platform-primitives';
 import { COACH_SEAT_HEIGHT } from './compartment-coach-seats';
 export function ccSeatSlots(variant: CcVariant) {
+  const rows =
+    saxonCc(variant) && variant !== 'saxAB' && variant !== 'saxAB97'
+      ? [-1.5, -0.5, 0.5, 1.5]
+      : [-1, 0, 1];
   return ccCells(variant)
     .filter((c) => !c.abort)
     .flatMap((c) =>
       [-1, 1].flatMap((side) =>
-        [-1, 0, 1].map((row) => ({
+        (c.class === '2' ? [-1, 0, 1] : rows).map((row) => ({
           id: `seat:${c.index}:${side}:${row}`,
           compartment: c.index,
           klass: c.class,
@@ -39,7 +44,12 @@ function seatX(c: CcCell, side: number) {
 function bench(c: CcCell, side: number) {
   const x = seatX(c, side),
     top = 1.3 + COACH_SEAT_HEIGHT;
-  const color = c.class === '3' ? 0x8c7856 : 0x75634f;
+  const color =
+    c.class === '1' && c.color === sax3322Green
+      ? 0x723e37
+      : c.class === '3'
+        ? 0x8c7856
+        : 0x75634f;
   return [
     ...supports(x),
     ...Array.from({ length: 4 }, (_, i) =>

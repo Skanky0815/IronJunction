@@ -11,7 +11,7 @@ function openCatalog() {
   return scope;
 }
 
-it('groups the eight compartment coaches into two families and changes the complete detail', () => {
+it('groups the compartment coaches into two families and changes the complete detail', () => {
   const scope = openCatalog();
   const list = within(scope.getByRole('list', { name: 'Bauarten' }));
   fireEvent.click(list.getByRole('button', { name: /^CC\s+D.I.23/ }));
@@ -46,6 +46,7 @@ it.each([
   ['BC3', 'bc3'],
   ['ABC4', 'abc4'],
   ['CC', 'cc'],
+  ['C4 Sa 11', 'sax3322'],
   ['AB4', 'ab4'],
   ['AB4ü', 'ab4u'],
   ['B4ü', 'b4u'],
@@ -101,6 +102,7 @@ it('groups the corridor coaches and identifies provisional B4ü reference values
     'sax1047',
     'sax24',
     'sax959',
+    'sax961',
   ]);
   fireEvent.change(scope.getByRole('combobox', { name: 'Bauart' }), {
     target: { value: 'b4u' },
@@ -124,6 +126,11 @@ it.each([
   ['b4u', 'B4ü', 'II. Klasse'],
   ['bc4u', 'BC4ü', 'II./III. Klasse'],
   ['c4u', 'C4ü', 'III. Klasse'],
+  [
+    'sax961',
+    'ABC4ü',
+    'Sächsischer Mitteleinstieg mit elektrischer Beleuchtung',
+  ],
   ['sax959', 'ABC4ü', 'Sächsischer Schnellzugwagen mit Mitteleinstieg'],
   ['sax24', 'A4ü', 'Sächsischer Gesellschaftswagen 1901'],
   ['sax1047', 'ABCCü', 'Sächsischer Schnellzugwagen mit Schlafabteilung'],
@@ -143,7 +150,7 @@ it.each([
     });
     expect(portrait.querySelector('canvas')).not.toBeNull();
     expect(portrait.tagName).toBe('DIV');
-    expect(scope.getAllByRole('option')).toHaveLength(12);
+    expect(scope.getAllByRole('option')).toHaveLength(13);
   },
 );
 

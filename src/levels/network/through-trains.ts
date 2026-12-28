@@ -28,6 +28,21 @@ export type ThroughTrain = FormationRule & {
 
 const reisende = (load: number) => ({ cargo: 'Reisende', load });
 
+export const previousMilitaryCars: Car[] = [
+  { mark: 'Pw3', cargo: 'Gepäck', load: 2, facing: -1 },
+  { mark: 'C3', key: 'c3', ...reisende(4) },
+  { mark: 'C3', key: 'c3', ...reisende(4), facing: -1 },
+  { mark: 'ABC4', key: 'abc4', ...reisende(3) },
+  { mark: 'Gnfwl', cargo: 'Pferde', load: 5, facing: 1 },
+  { mark: 'Gnfwl', cargo: 'Pferde', load: 5, facing: -1 },
+  { mark: 'G', cargo: 'Munition', load: 6, brakeCab: true },
+  { mark: 'Sml (Ru)', cargo: 'Geschütz', load: 3, brakeCab: true },
+  { mark: 'Sml (Ru)', cargo: 'Geschütz verdeckt', load: 3 },
+  { mark: 'Sml (Ru)', cargo: 'Geschütz', load: 3, facing: -1 },
+  { mark: 'Sml (Ru)', cargo: 'Geschütz verdeckt', load: 3 },
+  { mark: 'Sml (Ru)', cargo: 'Geschütz', load: 3, brakeCab: true },
+];
+
 export const throughTrains: Record<ThroughServiceId, ThroughTrain> = {
   express: {
     alternate: {
@@ -69,18 +84,10 @@ export const throughTrains: Record<ThroughServiceId, ThroughTrain> = {
     owner: 'Militärverwaltung',
     serial: 71400,
     cars: [
-      { mark: 'Pw3', cargo: 'Gepäck', load: 2, facing: -1 },
-      { mark: 'C3', key: 'c3', ...reisende(4) },
-      { mark: 'C3', key: 'c3', ...reisende(4), facing: -1 },
-      { mark: 'ABC4', key: 'abc4', ...reisende(3) },
-      { mark: 'Gnfwl', cargo: 'Pferde', load: 5, facing: 1 },
-      { mark: 'Gnfwl', cargo: 'Pferde', load: 5, facing: -1 },
-      { mark: 'G', cargo: 'Munition', load: 6, brakeCab: true },
-      { mark: 'Sml (Ru)', cargo: 'Geschütz', load: 3, brakeCab: true },
-      { mark: 'Sml (Ru)', cargo: 'Geschütz verdeckt', load: 3 },
-      { mark: 'Sml (Ru)', cargo: 'Geschütz', load: 3, facing: -1 },
-      { mark: 'Sml (Ru)', cargo: 'Geschütz verdeckt', load: 3 },
-      { mark: 'Sml (Ru)', cargo: 'Geschütz', load: 3, brakeCab: true },
+      ...previousMilitaryCars.slice(0, 4),
+      { mark: 'WL6ü', key: 'wl6u', ...reisende(2) },
+      ...previousMilitaryCars.slice(4, 9),
+      ...previousMilitaryCars.slice(-1),
     ],
   },
   goods: {

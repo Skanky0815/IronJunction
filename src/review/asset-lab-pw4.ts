@@ -1,11 +1,20 @@
+import { saxBaggagePreview, saxLatePreview } from './sax-baggage-preview';
 import { bayBaggage } from '../shared/bay-baggage';
 import { wagonClasses } from '../simulation/wagon-classes';
 import { wagonVehicle } from '../simulation/wagon-vehicles';
 import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset } from './asset-lab-state';
-export const pw4Setup = () =>
+export const latePwSetup = () =>
   typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'pw4';
+  new URLSearchParams(location.search).get('setup') === 'sax241b';
+export const saxPwSetup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'sax241a';
+export const pw4Setup = () =>
+  latePwSetup() ||
+  saxPwSetup() ||
+  (typeof location !== 'undefined' &&
+    new URLSearchParams(location.search).get('setup') === 'pw4');
 const views = {
   model: 'Schrägansicht',
   side: 'Seitenansicht',
@@ -16,17 +25,21 @@ const views = {
 };
 export function pw4Catalogue(): Record<string, Definition> {
   return Object.fromEntries(
-    ['gangway', 'plain', 'postal', 'bay06'].flatMap((v) =>
+    ['gangway', 'plain', 'postal', 'bay06', 'sax241a', 'sax241b'].flatMap((v) =>
       Object.entries(views).map(([view, label]) => [
         `pw4:${v}:${view}`,
         {
           label:
-            v === 'bay06'
-              ? 'Pw4ü Bay 06 · ' + label
-              : v === 'postal'
-                ? 'Post4ü · Halle 2874 · ' +
-                  (view === 'open' ? 'Posttüren offen · Pakete' : label)
-                : `${v === 'gangway' ? 'Pw4ü · Faltenbalg' : 'Pw4 · ohne Faltenbalg · Studie'} · ${label}`,
+            v === 'sax241b'
+              ? 'Pw4ü Sa 18 · ' + label
+              : v === 'sax241a'
+                ? 'Pw4ü Sa 07 · ' + label
+                : v === 'bay06'
+                  ? 'Pw4ü Bay 06 · ' + label
+                  : v === 'postal'
+                    ? 'Post4ü · Halle 2874 · ' +
+                      (view === 'open' ? 'Posttüren offen · Pakete' : label)
+                    : `${v === 'gangway' ? 'Pw4ü · Faltenbalg' : 'Pw4 · ohne Faltenbalg · Studie'} · ${label}`,
           prefix: 'PW4',
           category: 'vehicle',
           object: { type: 'pw4', variant: `${v}:${view}` },
@@ -37,6 +50,8 @@ export function pw4Catalogue(): Record<string, Definition> {
   );
 }
 function labVehicle(v: string) {
+  if (v === 'sax241b') return saxLatePreview();
+  if (v === 'sax241a') return saxBaggagePreview();
   const key =
     v === 'bay06'
       ? v
@@ -61,7 +76,13 @@ function labVehicle(v: string) {
   return vehicle;
 }
 export function pw4Defaults(): LabAsset[] {
-  return ['gangway', 'plain']
+  return (
+    latePwSetup()
+      ? ['sax241b', 'sax241a']
+      : saxPwSetup()
+        ? ['sax241a', 'gangway']
+        : ['gangway', 'plain']
+  )
     .flatMap((v, i) => pw4Column(v, i))
     .concat([
       { id: 'REF', kind: 'interlocking', x: 27, y: 10, angle: 0 },
@@ -99,6 +120,20 @@ export const pw4Zoom = () =>
   );
 export function describePw4() {
   if (!pw4Setup()) return;
+  if (latePwSetup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Pw4ü Sa 18 · Lfd. Nr. 241b';
+    document.querySelector('footer')!.textContent =
+      'A · Sachsen 1918 mit Endkanzel · B · Sachsen 1907 mit Mittelkanzel · REF · Stellwerk';
+    return;
+  }
+  if (saxPwSetup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Pw4ü Sa 07 · Lfd. Nr. 241a';
+    document.querySelector('footer')!.textContent =
+      'A: Sachsen 1907 · B: Preußen 1904 · REF: Stellwerk · 18,59 m über Puffer · Drehzapfenabstand 12 m (Sachsen) und 11,40 m (Preußen)';
+    return;
+  }
   document.querySelector('.toolbar > span')!.textContent =
     'Pw4ü pr04 · Baukastenentwurf · mit und ohne Faltenbalg';
   document.querySelector('footer')!.textContent =
@@ -129,3 +164,8 @@ export function post4Defaults(): LabAsset[] {
     { id: 'REF', kind: 'interlocking', x: 11, y: 9, angle: 0 },
   ];
 }
+
+export const pw4Storage = () =>
+  (latePwSetup() ? 'ironjunction.assetLab.sax241b.v1' : null) ??
+  (saxPwSetup() ? 'ironjunction.assetLab.sax241a.v1' : null) ??
+  (pw4Setup() ? 'ironjunction.assetLab.pw4.v2' : null);

@@ -1,3 +1,4 @@
+import { stripeLayers } from './prussian-stripe';
 import { p8SmokeboxSaddle } from './p8-smokebox-saddle';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
@@ -160,35 +161,25 @@ function dome(x: number) {
   ];
 }
 function bands() {
-  return [0.15, 1.65, 3.6, 5.85, P8.smokeboxRear - 0.04].flatMap((x) => [
-    tube(
-      point(x, 0, P8.boilerZ),
-      point(x + 0.035, 0, P8.boilerZ),
-      P8.boilerRadius + 0.012,
-      P8.lining,
-    ),
-    tube(
-      point(x + 0.01, 0, P8.boilerZ),
-      point(x + 0.024, 0, P8.boilerZ),
-      P8.boilerRadius + 0.016,
-      P8.lining,
-    ),
-    ...(x <= P8.axles[1] ? fireboxBands(x) : []),
-  ]);
+  return [0.15, 1.65, 3.6, 5.85, P8.smokeboxRear - 0.042].flatMap((x) =>
+    stripeLayers.flatMap(({ offset, width, color }) => {
+      const start = x + offset;
+      return [
+        tube(
+          point(start, 0, P8.boilerZ),
+          point(start + width, 0, P8.boilerZ),
+          P8.boilerRadius + 0.012,
+          color,
+        ),
+        ...(x <= P8.axles[1] ? fireboxBands(start, width, color) : []),
+      ];
+    }),
+  );
 }
-function fireboxBands(x: number) {
+function fireboxBands(x: number, width: number, color: number) {
   const bottom = P8.deckZ + 0.07;
   const top = P8.boilerZ - Math.sqrt(P8.boilerRadius ** 2 - 0.7 ** 2) + 0.02;
-  return [-1, 1].flatMap((s) => [
-    box(x, s * 0.706 - 0.006, bottom, 0.035, 0.012, top - bottom, P8.lining),
-    box(
-      x + 0.01,
-      s * 0.714 - 0.003,
-      bottom,
-      0.014,
-      0.006,
-      top - bottom,
-      P8.lining,
-    ),
-  ]);
+  return [-1, 1].map((s) =>
+    box(x, s * 0.706 - 0.006, bottom, width, 0.012, top - bottom, color),
+  );
 }

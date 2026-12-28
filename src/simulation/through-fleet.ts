@@ -1,3 +1,4 @@
+import { PFW_GEOMETRY } from '../shared/pfw-geometry';
 import { levelStock } from '../levels/catalog';
 import type { GameState } from '../shared/types';
 import { finishedWagon } from './finished-vehicles';
@@ -8,15 +9,27 @@ import { wagonClasses } from './wagon-classes';
 import { wagonVehicle } from './wagon-vehicles';
 
 import {
+  previousMilitaryCars,
   throughTrains,
   type Car,
   type ThroughTrain,
 } from '../levels/network/through-trains';
 export { throughTrains, type Car };
-export function throughPlan(s: GameState, service: ThroughServiceId) {
+export function throughPlan(
+  s: GameState,
+  service: ThroughServiceId,
+  fleet = s.vehicles,
+) {
   const plan = levelStock(s).through[service];
   if (!plan) throw Error('Keine Zugbildung für ' + service);
   if (!plan.cars.length) throw Error('Leere Zugbildung für ' + service);
+  if (
+    service === 'special' &&
+    plan.prefix === throughTrains.special.prefix &&
+    plan.cars[4]?.key === 'wl6u' &&
+    fleet[plan.prefix + '-5']?.model === PFW_GEOMETRY.model
+  )
+    return { ...plan, cars: previousMilitaryCars };
   return plan;
 }
 export function throughWagonIds(t: ThroughTrain) {

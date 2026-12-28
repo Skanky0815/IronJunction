@@ -1,3 +1,4 @@
+import { fourAxleCompartments } from '../shared/coach-templates';
 import { isThreeAxle } from '../shared/three-axle-coaches';
 import { isSaxCoach } from '../shared/sax-express';
 import { cityLayouts } from '../rendering/t11-layout';
@@ -109,7 +110,7 @@ function wagonObject(key: string, cab: boolean): Pick<Definition, 'object'> {
     return { object: { type: 'coach', variant: key } };
   if (isExpressKey(key))
     return { object: { type: 'expressCoach', variant: key + ':model' } };
-  if (['cc', 'abc4', 'ab4'].includes(key))
+  if (fourAxleCompartments.includes(key))
     return {
       object: {
         type: 'cc',
@@ -132,6 +133,8 @@ function wagonObject(key: string, cab: boolean): Pick<Definition, 'object'> {
 }
 
 function simpleWagonObject(key: string): Pick<Definition, 'object'> {
+  if (key === 'sax241a' || key === 'sax241b')
+    return { object: { type: 'pw4', variant: key + ':model' } };
   if (key === 'bay06')
     return { object: { type: 'pw4', variant: 'bay06:model' } };
   if (
@@ -176,6 +179,6 @@ function isExpressKey(key: string) {
     isBayCoach(key) ||
     isThreeAxle(key) ||
     isSaxCoach(key) ||
-    ['ab4u', 'b4u', 'bc4u', 'c4u'].includes(key)
+    ['ab4u', 'ab6u', 'wl6u', 'b4u', 'bc4u', 'c4u'].includes(key)
   );
 }

@@ -1,3 +1,4 @@
+import { saxDoorLabels } from './sax-baggage';
 import { expressDoorDrives } from './express-coach-motion';
 import { baggagePlate } from './bay-baggage';
 import { bayBaggage } from '../shared/bay-baggage';
@@ -23,6 +24,7 @@ export function createPw4(
   open = 0,
   loaded = false,
   separateBogies = false,
+  number?: string,
 ) {
   const object = new Container({ label: 'pw4:' + v });
   const palette = omkPalette(materials),
@@ -32,7 +34,7 @@ export function createPw4(
   const cargo = coachLayer(parts.filter(parcel), palette, side);
   const doors = parts
     .filter(door)
-    .map((p) => doorObject(p, v, palette, angle, side));
+    .map((p) => doorObject(p, v, palette, angle, side, number));
   const fixed = parts.filter((p) => body(p) && !pw4IsAxle(p));
   const shell = coachLayer(fixed, palette, side);
   if (side && Math.cos(angle) < 0) doors.reverse();
@@ -50,13 +52,16 @@ function doorObject(
   materials: MaterialPalette,
   angle: number,
   side: boolean,
+  number?: string,
 ) {
   const object = new Container();
   const tokens = p.id.split(':'),
     s = Number(tokens[2]),
     x = pw4Doors[Number(tokens[3])];
   object.addChild(coachLayer([p], materials, side));
-  if (v !== 'bay06') lettering(object, v, x, s, angle, side);
+  if (v === 'sax241a' || v === 'sax241b')
+    saxDoorLabels(object, angle, side, Number(tokens[3]), s, number);
+  else if (v !== 'bay06') lettering(object, v, x, s, angle, side);
   return { object, side: s };
 }
 

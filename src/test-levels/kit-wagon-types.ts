@@ -104,7 +104,18 @@ export const WAGON_TYPES: WagonType[] = [
   coaches('post4u', 'Post4ü', ['post4u'], 'P 8', ['Post']),
   coaches('pwpost', 'PwPost', ['pwpost'], 'T 11', ['Post']),
   coaches('cc', 'CC, ABC4 und AB4', ['cc', 'abc4', 'ab4'], 'P 8'),
-  coaches('d-zug', 'D-Zugwagen', ['ab4u', 'b4u', 'bc4u', 'c4u'], 'P 8'),
+  coaches(
+    'sax-abteil',
+    'Sächsische Abteilwagen',
+    ['sax3322', 'saxOne', 'saxBC', 'saxAB', 'saxC13', 'saxBC97', 'saxAB97'],
+    'P 8',
+  ),
+  coaches(
+    'd-zug',
+    'D-Zugwagen',
+    ['ab4u', 'ab6u', 'wl6u', 'b4u', 'bc4u', 'c4u'],
+    'P 8',
+  ),
   coaches(
     'sax-schnellzug',
     'Sächsische Schnellzugwagen',
@@ -112,12 +123,14 @@ export const WAGON_TYPES: WagonType[] = [
       'sax09',
       'sax10',
       'sax503',
+      'sax122',
       'sax250',
       'sax1808',
       'sax64',
       'sax1047',
       'sax24',
       'sax959',
+      'sax961',
     ],
     'P 8',
   ),
@@ -136,5 +149,7 @@ export const WAGON_TYPES: WagonType[] = [
   coaches('gwl', 'GwL Bay 96', ['gwl'], 'T 11', ['Expressgut']),
   coaches('pwpostl', 'PwPostL Bay 06', ['pwpostl'], 'T 11', ['Post']),
   coaches('bay-gepaeck', 'Pw4ü Bay 06', ['bay06'], 'P 8', ['Gepäck']),
-  coaches('pw4', 'Pw4ü und Pw4', ['pw4u', 'pw4'], 'P 8', ['Gepäck']),
+  coaches('pw4', 'Pw4ü und Pw4', ['pw4u', 'pw4', 'sax241a', 'sax241b'], 'P 8', [
+    'Gepäck',
+  ]),
 ];

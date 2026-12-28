@@ -351,7 +351,7 @@ export const westhafen: LevelData = {
     { kind: 'stop', service: 'express', ...platforms, dwell: 180 },
     { kind: 'stop', service: 'rapid', ...platforms, dwell: 180 },
     { kind: 'exchange', service: 'goods', yard: exchange },
-    { kind: 'stop', service: 'special', ...platforms, dwell: 60 },
+    { kind: 'stop', service: 'special', ...platforms, dwell: 30 },
   ],
   depot: {
     service: treatment,

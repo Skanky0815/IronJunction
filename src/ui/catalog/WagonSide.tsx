@@ -9,11 +9,17 @@ type Side = { c: WagonClass; w: number; cab: boolean };
 
 function wheels({ c, w }: Side) {
   const positions =
-    c.axles === 4
-      ? [0.14, 0.24, 0.76, 0.86]
-      : c.axles === 3
-        ? [0.2, 0.5, 0.8]
-        : [0.27, 0.73];
+    c.axles === 6 && c.bogieBase && c.axleBase
+      ? [-1, 1].flatMap((s) =>
+          [-1, 0, 1].map(
+            (a) => 0.5 + (s * c.bogieBase! + a * c.axleBase!) / (2 * c.length),
+          ),
+        )
+      : c.axles === 4
+        ? [0.14, 0.24, 0.76, 0.86]
+        : c.axles === 3
+          ? [0.2, 0.5, 0.8]
+          : [0.27, 0.73];
   return positions.map((p) => (
     <circle key={p} cx={10 + w * p} cy={RAIL - 5} r={4.6} fill="#2b2a26" />
   ));

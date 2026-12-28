@@ -13,7 +13,19 @@ import type { DecalSpec } from './lettering/lettering';
 import { transform } from './modular/assembly';
 import type { PlacedPart } from './modular/assembly';
 
-export type DoorLabel = [id: string, text: string, plate?: GoodsPlate];
+export type DoorLabel = [
+  id: string,
+  text: string,
+  plate?: GoodsPlate,
+  centered?: boolean,
+];
+function classText(text: string, centered = false) {
+  return {
+    ...COACH_TEXT,
+    text,
+    anchor: centered ? ([0.5, 0.5] as [number, number]) : COACH_TEXT.anchor,
+  };
+}
 const lists = new WeakMap<Container, DoorLabel[]>();
 const SIZE = 0.16 / 32;
 const sideOf = (id: string) => Number(id.split(':')[2]);
@@ -44,8 +56,8 @@ function shieldSpec(spec: DecalSpec, p: GoodsPlate): DecalSpec {
 }
 
 function makeFlatLabels(layer: Container, labels: DoorLabel[]) {
-  return labels.map(([id, text, plate]) => {
-    const label = layer.addChild(flatText({ ...COACH_TEXT, text }));
+  return labels.map(([id, text, plate, centered]) => {
+    const label = layer.addChild(flatText(classText(text, centered)));
     label.label = id;
     const sign =
       plate && typeof document !== 'undefined'
@@ -65,9 +77,9 @@ export function updateDoorLabels(
   const labels = lists.get(layer) ?? [];
   if (gpuActive() && !sideView) {
     const lettering = createLettering();
-    for (const [id, text, plate] of labels) {
+    for (const [id, text, plate, centered] of labels) {
       const spec = doorSpec(parts, id);
-      lettering.add({ ...COACH_TEXT, text }, spec);
+      lettering.add(classText(text, centered), spec);
       if (plate) addEmblem(lettering, plate.mark, shieldSpec(spec, plate));
     }
     return relayLettering(layer, lettering);

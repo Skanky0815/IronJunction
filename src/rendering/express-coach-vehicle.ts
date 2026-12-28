@@ -2,6 +2,7 @@ import { threeAxle } from '../shared/three-axle-coaches';
 import {
   sax122,
   sax959,
+  sax961,
   sax24,
   sax1047,
   sax64,
@@ -14,13 +15,14 @@ import {
 import { bavarianCoaches } from '../shared/bay-express';
 import { CORRIDOR_COACH_TEMPLATES } from '../shared/corridor-coach-templates';
 import type { Vehicle } from '../shared/types';
-import type { ExpressModel, ExpressVariant } from './express-coach-spec';
+import type { ExpressModel } from './express-coach-spec';
 export function expressVehicleVariant(
   v: Pick<Vehicle, 'model'>,
 ): ExpressModel | undefined {
   if (v.model === threeAxle.pr1184.model) return 'pr1184';
   if (v.model === threeAxle.bay1270.model) return 'bay1270';
   if (v.model === sax122.model) return 'sax122';
+  if (v.model === sax961.model) return 'sax961';
   if (v.model === sax959.model) return 'sax959';
   if (v.model === sax24.model) return 'sax24';
   if (v.model === sax1047.model) return 'sax1047';
@@ -33,12 +35,14 @@ export function expressVehicleVariant(
   if (v.model === bavarianCoaches.bay11.model) return 'bay11';
   if (v.model === bavarianCoaches.bay01.model) return 'bay01';
   if (v.model === bavarianCoaches.bay08.model) return 'bay08';
-  return (Object.keys(CORRIDOR_COACH_TEMPLATES) as ExpressVariant[]).find(
-    (key) => {
-      const spec = CORRIDOR_COACH_TEMPLATES[key];
-      return v.model === `${spec.mark} · ${spec.name}`;
-    },
-  );
+  return (
+    Object.keys(
+      CORRIDOR_COACH_TEMPLATES,
+    ) as (keyof typeof CORRIDOR_COACH_TEMPLATES)[]
+  ).find((key) => {
+    const spec = CORRIDOR_COACH_TEMPLATES[key];
+    return v.model === `${spec.mark} · ${spec.name}`;
+  });
 }
 export const isExpressVehicle = (v: Pick<Vehicle, 'model' | 'kind'>) =>
   v.kind === 'coach' && expressVehicleVariant(v) !== undefined;

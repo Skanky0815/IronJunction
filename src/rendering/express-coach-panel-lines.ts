@@ -1,3 +1,4 @@
+import { prussianLining } from './express-coach-lining';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import {
@@ -7,20 +8,27 @@ import {
 } from './express-coach-spec';
 import type { ExpressVariant } from './express-coach-spec';
 export function expressPanelLines(variant: ExpressVariant, side: number) {
-  return panelPositions(variant).map((x) =>
-    box(
-      x - 0.016,
-      side * 1.515 - 0.008,
-      1.35,
-      0.032,
-      0.016,
-      2.09 - 1.35,
-      E.black,
+  const positions = panelPositions(variant);
+  return [
+    ...prussianLining(variant, side, positions),
+    ...positions.map((x) =>
+      box(
+        x - 0.016,
+        side * 1.515 - 0.008,
+        1.35,
+        0.032,
+        0.016,
+        2.09 - 1.35,
+        E.black,
+      ),
     ),
-  );
+  ];
 }
 
 function panelPositions(variant: ExpressVariant) {
+  if (variant === 'wl6u') return [-4.54, -0.48, 3.54];
+  if (variant === 'ab6u')
+    return [-3, -1, 1, 3].map((i) => (i * E.doorBayStart) / 5);
   const windows = [
     ...expressSmallWindows(variant),
     ...expressWindows(variant),

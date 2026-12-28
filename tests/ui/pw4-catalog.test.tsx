@@ -11,6 +11,8 @@ it('groups both baggage coaches and changes portrait, price and service informat
     scope.getByRole('button', { name: /^Pw4ü\s+mit Faltenbalg/ }),
   );
   for (const [key, mark, name] of [
+    ['sax241a', 'Pw4ü', 'Pw4ü Sa 07 mit'],
+    ['sax241b', 'Pw4ü', 'Pw4ü Sa 18 mit'],
     ['pw4u', 'Pw4ü', 'Pw4ü mit'],
     ['pw4', 'Pw4', 'Pw4 ohne'],
   ]) {

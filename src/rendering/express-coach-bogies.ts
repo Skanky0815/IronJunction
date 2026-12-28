@@ -1,10 +1,14 @@
-import { expressBogieFrame } from './express-coach-bogie-frame';
+import { axleHousing, expressBogieFrame } from './express-coach-bogie-frame';
 import { box, tube } from './platform-primitives';
 import { point } from './modular/assembly';
 import { wheelRing } from './goods-wagon-primitives';
-import { EXPRESS as E, expressPart } from './express-coach-spec';
+import { AB6, WL6, EXPRESS as E, expressPart } from './express-coach-spec';
 import type { ExpressVariant } from './express-coach-spec';
 export function expressBogies(variant: ExpressVariant) {
+  if (variant === 'ab6u' || variant === 'wl6u') {
+    const { pivot, base } = variant === 'wl6u' ? WL6 : AB6;
+    return coachBogies(pivot, base, false, sixAxleFrame, [-1, 0, 1]);
+  }
   return coachBogies(E.bogieCenter, variant === 'c4u' ? 2.5 : 2.15, false);
 }
 export function coachBogies(
@@ -12,11 +16,12 @@ export function coachBogies(
   wheelbase: number,
   spoked: boolean,
   frame = expressBogieFrame,
+  axles = [-1, 1],
 ) {
   return [-1, 1].flatMap((end) => {
     const id = `express:bogie:${end}`;
     return [
-      bogieRoot(end, wheelbase, center),
+      bogieRoot(end, wheelbase, center, axles),
       ...[-1, 1].map((side) =>
         expressPart(
           `bogie:${end}:frame:${side}`,
@@ -25,7 +30,7 @@ export function coachBogies(
           id,
         ),
       ),
-      ...[-1, 1].map((axle) =>
+      ...axles.map((axle) =>
         expressPart(
           `bogie:${end}:axle:${axle}`,
           expressWheels(spoked),
@@ -35,6 +40,40 @@ export function coachBogies(
       ),
     ];
   });
+}
+function sixAxleFrame(side: number, base: number) {
+  const y = side * 1.06,
+    axle = base / 2;
+  return [
+    box(-axle - 0.24, y - 0.065, 0.97, base + 0.48, 0.13, 0.16, E.black),
+    ...[-axle, 0, axle].flatMap((x) => axleHousing(x, y, side)),
+    ...[-1, 1].flatMap((s) => bogieSpring((s * base) / 4, y)),
+  ];
+}
+function bogieSpring(x: number, y: number) {
+  return [
+    box(x - 0.5, y - 0.06, 0.43, 1, 0.12, 0.08, E.black),
+    ...[-1, 1].map((d) =>
+      tube(
+        point(x + d * 0.45, y, 0.5),
+        point(x + d * 0.65, y, 0.98),
+        0.06,
+        E.black,
+      ),
+    ),
+    ...Array.from({ length: 5 }, (_, i) =>
+      box(
+        x - 0.31 + i * 0.025,
+        y - 0.07,
+        0.77 - i * 0.055,
+        0.62 - i * 0.05,
+        0.14,
+        0.042,
+        0x383e38,
+      ),
+    ),
+    box(x - 0.055, y - 0.08, 0.5, 0.11, 0.16, 0.47, E.black),
+  ];
 }
 export function expressWheels(spoked: boolean, prussian = false) {
   return [
@@ -62,7 +101,7 @@ export function expressWheels(spoked: boolean, prussian = false) {
     ]),
   ];
 }
-function bogieRoot(end: number, base: number, center: number) {
+function bogieRoot(end: number, base: number, center: number, axles: number[]) {
   return {
     ...expressPart(
       `bogie:${end}`,
@@ -72,10 +111,11 @@ function bogieRoot(end: number, base: number, center: number) {
     drive: `bogie:${end}`,
     anchors: {
       bolster: point(0, 0, 1.08),
-      'axle:-1': point(-base / 2, 0, 0.5),
-      'axle:1': point(base / 2, 0, 0.5),
       ...Object.fromEntries(
-        [-1, 1].flatMap((a) =>
+        axles.map((a) => ['axle:' + a, point((a * base) / 2, 0, 0.5)]),
+      ),
+      ...Object.fromEntries(
+        axles.flatMap((a) =>
           [-1, 1].map((s) => [
             `rail:${a}:${s}`,
             point((a * base) / 2, s * 0.75, 0),

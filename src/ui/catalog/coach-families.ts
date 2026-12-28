@@ -1,3 +1,4 @@
+import { fourAxleCompartments } from '../../shared/coach-templates';
 import { localCars } from '../../shared/bay-local-spec';
 import { bavarianCoaches } from '../../shared/bay-express';
 export const COACH_FAMILIES = [
@@ -19,12 +20,17 @@ export const COACH_FAMILIES = [
   {
     id: 'baggage-four-axle',
     title: 'Vierachsige Gepäckwagen',
-    keys: ['pw4u', 'pw4', 'bay06'],
+    keys: ['pw4u', 'pw4', 'bay06', 'sax241a', 'sax241b'],
   },
   {
     id: 'corridor-three-axle',
     title: 'Dreiachsige Durchgangswagen',
-    keys: ['sax503', 'pr1184', 'bay1270'],
+    keys: ['sax503', 'sax122', 'pr1184', 'bay1270'],
+  },
+  {
+    id: 'corridor-six-axle',
+    title: 'Sechsachsige Durchgangswagen',
+    keys: ['ab6u', 'wl6u'],
   },
   {
     id: 'corridor-four-axle',
@@ -42,6 +48,7 @@ export const COACH_FAMILIES = [
       'sax1047',
       'sax24',
       'sax959',
+      'sax961',
     ],
   },
   {
@@ -52,7 +59,7 @@ export const COACH_FAMILIES = [
   {
     id: 'compartment-four-axle',
     title: 'Vierachsige Abteilwagen',
-    keys: ['cc', 'abc4', 'ab4'],
+    keys: fourAxleCompartments,
   },
 ];
 export const coachFamily = (key: string) =>

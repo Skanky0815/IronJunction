@@ -4,6 +4,8 @@ export const PW4_ENTRY_X = 8.15;
 export function baggageStep(key: string | undefined, end: number, side = end) {
   switch (key) {
     case 'pw4':
+    case 'sax241b':
+    case 'sax241a':
     case 'pw4u':
     case 'post4u':
       return bogieStep(end, side);

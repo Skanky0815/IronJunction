@@ -1,3 +1,4 @@
+import { saxonCc } from './cc-spec';
 import { expressWindows, type ExpressVariant } from './express-coach-spec';
 import { expressModelX } from './express-coach-layout';
 import { ccCells, type CcVariant } from './cc-spec';
@@ -8,6 +9,7 @@ function coach(x: number, y: number, z: number, height = 0.48): GoodsPlate {
 }
 
 function secondDoors(variant: CcVariant) {
+  if (saxonCc(variant)) return [];
   const doors = ccCells(variant).filter((c) => !c.abort);
   return [doors[1], doors[doors.length - 2]].map((c) => ({
     ...coach(c.x, 1.52, 1.71, 0.33),
@@ -16,6 +18,10 @@ function secondDoors(variant: CcVariant) {
 }
 
 function secondWindows(variant: ExpressVariant) {
+  if (variant === 'wl6u')
+    return [-5.47, 5.29].map((x) =>
+      coach(expressModelX(variant, x), 1.515, 1.74, 0.48),
+    );
   const windows = expressWindows(variant);
   return [windows[1], windows[windows.length - 2]].map(({ x }) =>
     coach(expressModelX(variant, x), 1.515, 1.76, 0.5),

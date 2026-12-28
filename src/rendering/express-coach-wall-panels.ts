@@ -14,17 +14,17 @@ export function expressWallPanels(variant: ExpressVariant, side: number) {
   const starts = [-E.doorBayStart, ...holes.map((h) => h.x + h.width / 2)];
   const ends = [...holes.map((h) => h.x - h.width / 2), E.doorBayStart];
   return [
-    ...band(variant, side, -E.doorBayStart, E.doorBayStart, E.floor, 2.18),
+    ...band(variant, side, -E.doorBayStart, E.doorBayStart, 1.4, 2.18),
     ...band(variant, side, -E.doorBayStart, E.doorBayStart, 3.11, E.eaves),
     ...starts.flatMap((a, i) => band(variant, side, a, ends[i], 2.18, 3.11)),
     box(
       -E.doorBayStart,
-      side * 1.455 - 0.018,
-      1.35,
+      side * E.halfWidth - 0.051,
+      E.floor,
       E.doorBayStart * 2,
-      0.036,
-      0.055,
-      E.black,
+      0.102,
+      1.4 - E.floor,
+      0x191919,
     ),
   ];
 }
