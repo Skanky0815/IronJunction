@@ -2,6 +2,7 @@ import { shuntingTrack } from '../shared/level-interlocking';
 import type { Consist, GameState, Leg, Network } from '../shared/types';
 import { cargoBusy } from './cargo';
 import { blockSignalReason } from './block-signals';
+import { winched, winchReaches, working } from './locomotive-condition';
 
 export type Goal = { edgeId: string; distance: number };
 export function usesShuntingOnlyTrack(network: Network, legs: Leg[]) {
@@ -10,8 +11,26 @@ export function usesShuntingOnlyTrack(network: Network, legs: Leg[]) {
 export function trainOnShuntingTrack(s: GameState, c: Consist, legs: Leg[]) {
   return c.movementMode === 'train' && usesShuntingOnlyTrack(s.network, legs);
 }
-export function powered(s: GameState, c: Consist) {
+export function hasLocomotive(s: GameState, c: Consist) {
   return c.vehicleIds.some((id) => s.vehicles[id].kind === 'locomotive');
+}
+export function powered(s: GameState, c: Consist) {
+  return c.vehicleIds.some((id) => working(s.vehicles[id]));
+}
+export function requireDrive(s: GameState, c: Consist, edgeId: string) {
+  if (winched(s, c)) {
+    if (winchReaches(s, c, edgeId)) return;
+    throw Error('Die Winde zieht nur zwischen Drehscheibe und Lokstand.');
+  }
+  requireSteam(s, c);
+}
+export function requireSteam(s: GameState, c: Consist) {
+  if (powered(s, c) || winched(s, c)) return;
+  throw Error(
+    hasLocomotive(s, c)
+      ? 'Die Lok ist liegen geblieben und muss geschleppt werden.'
+      : 'Dieser Verband benötigt eine Lokomotive.',
+  );
 }
 export function stopped(s: GameState, c: Consist, duringCargo = false) {
   if (c.offstage)

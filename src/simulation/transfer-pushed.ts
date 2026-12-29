@@ -3,6 +3,7 @@ import { reachable, reversedCopy } from './journey-reach';
 import { planTurns } from './journey-turns';
 import { neighbourPortal } from './neighbour-connection';
 import { atExit, exitGoal } from './portals';
+import { working } from './locomotive-condition';
 import { locate } from './track';
 import {
   FORMATION_FINES,
@@ -41,8 +42,9 @@ export function exitOrder(s: GameState, c: Consist, neighbourId: string) {
 export function pushedViolation(
   vehicles: Vehicle[] | null,
 ): FormationViolation[] {
-  const lead = vehicles?.findIndex((v) => v.kind === 'locomotive') ?? -1;
-  return lead > 0
+  const lead = vehicles?.findIndex(working) ?? -1;
+  const wagons = vehicles?.some((v) => v.kind !== 'locomotive');
+  return lead > 0 && wagons
     ? [
         {
           code: 'pushed',

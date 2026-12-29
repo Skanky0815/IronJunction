@@ -30,6 +30,8 @@ export type VoiceLineId =
   | 'service-deslag'
   | 'service-repair'
   | 'service-smokebox'
+  | 'engine-warning'
+  | 'engine-dead'
   | 'workshop-free'
   | 'workshop-start'
   | 'quarry-loading'

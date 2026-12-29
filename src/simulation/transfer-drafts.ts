@@ -24,6 +24,7 @@ export function validTransferDraft(
   return (
     loco?.kind === 'locomotive' &&
     ownVehicle(loco) &&
+    !loco.loan &&
     !!stationById(s.network, draft.neighbourId) &&
     plannedTime(draft.departure, today) &&
     (draft.need === undefined ||

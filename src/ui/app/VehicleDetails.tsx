@@ -4,6 +4,8 @@ import { X } from 'lucide-react';
 import { FollowControl } from './FollowControl';
 import { ShuntingPanel } from '../shunting/ShuntingPanel';
 import { ownVehicle } from '../../simulation/prices';
+import { defectOf, working } from '../../simulation/locomotive-condition';
+import { Breakdown } from './Breakdown';
 import { VehiclePortrait } from '../VehiclePortrait';
 import { CargoDetails } from '../CargoPanel';
 import type { VehicleProps } from './derive';
@@ -41,6 +43,15 @@ function CloseInspector({ ctx }: Pick<VehicleProps, 'ctx'>) {
   );
 }
 
+function statusText(
+  vehicle: VehicleProps['vehicle'],
+  consist: VehicleProps['consist'],
+) {
+  if (consist.offstage) return 'Außerhalb';
+  if (defectOf(vehicle)) return 'Liegen geblieben';
+  return consist.speed > 0 ? 'In Fahrt' : 'Bereit';
+}
+
 function VehicleTitle({ ctx, vehicle, consist }: VehicleProps) {
   return (
     <div className="vehicle-title">
@@ -58,13 +69,7 @@ function VehicleTitle({ ctx, vehicle, consist }: VehicleProps) {
           <LoadIcon vehicle={vehicle} standalone /> {vehicle.number}
         </span>
         <TrainTag consist={consist} />
-        <span className="status-tag">
-          {consist.offstage
-            ? 'Außerhalb'
-            : consist.speed > 0
-              ? 'In Fahrt'
-              : 'Bereit'}
-        </span>
+        <span className="status-tag">{statusText(vehicle, consist)}</span>
       </p>
     </div>
   );
@@ -92,6 +97,7 @@ function VehicleBody(props: VehicleProps) {
   return (
     <div className="panel-content vehicle-details">
       <Take {...props} />
+      <Breakdown {...props} />
       <VehicleSpecs {...props} />
       <CargoDetails
         state={ctx.state}
@@ -102,7 +108,7 @@ function VehicleBody(props: VehicleProps) {
       {!consist.cab && vehicle.kind === 'locomotive' && (
         <VehicleOrder {...props} />
       )}
-      {!consist.cab && vehicle.kind === 'locomotive' && ownVehicle(vehicle) && (
+      {!consist.cab && working(vehicle) && ownVehicle(vehicle) && (
         <ShuntingPanel ctx={ctx} loco={vehicle.id} />
       )}
       {!consist.cab && <VehicleActions {...props} />}

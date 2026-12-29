@@ -354,6 +354,9 @@
   display: grid;
   gap: 4px;
 }
+.breakdown {
+  margin-bottom: 16px;
+}
 .pickup-request small {
   color: var(--text-muted);
 }

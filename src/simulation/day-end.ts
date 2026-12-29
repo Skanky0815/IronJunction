@@ -119,7 +119,7 @@ export function dayEndBlockers(s: GameState) {
 
 export function nightFee(s: GameState) {
   const count = Object.values(s.vehicles).filter(
-    (v) => v.kind === 'locomotive' && ownVehicle(v),
+    (v) => v.kind === 'locomotive' && ownVehicle(v) && !v.loan,
   ).length;
   return { count, amount: count * NIGHT_FEE };
 }

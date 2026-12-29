@@ -29,6 +29,12 @@ import { tickLedger } from './ledger';
 import { tickStamping } from './stamp-deadline';
 import type { Consist, GameState, RouteReservation } from '../shared/types';
 import { finishCraneJourney } from './crane-service-journey';
+import {
+  judgeCylinders,
+  judgeLocomotives,
+  mendAfter,
+} from './locomotive-damage';
+import { working } from './locomotive-condition';
 import { refillService } from './service-refill';
 import { tickLineBlocks } from './line-blocks';
 import { inboundEntryOpen } from './line-arrival';
@@ -69,6 +75,7 @@ function finishService(s: GameState, c: Consist) {
   if (c.service!.kind === 'sand') finishSand(s, v);
   if (c.service!.kind === 'water') v.water = capacity.water;
   if (c.service!.kind === 'repair') v.condition = 100;
+  mendAfter(v, c.service!.kind);
   if (c.service!.maintenance) completeMaintenance(v);
   reportService(s, c, v);
   delete c.service;
@@ -127,7 +134,7 @@ export function wearVehicles(
     const v = s.vehicles[id];
     v.mileage += distance / 1000;
     v.operatingHours += dt / 3600;
-    if (v.kind !== 'locomotive') continue;
+    if (!working(v) || v.loan) continue;
     burnFuel(v, distance * 0.01);
     v.water = Math.max(0, v.water - distance * 0.08);
     v.condition = Math.max(0, v.condition - distance * 0.00001 * wearFactor(v));
@@ -182,6 +189,8 @@ function applyMotion(s: GameState, c: Consist, motion: Motion, dt: number) {
   c.acceleration = motion.acceleration;
   c.status = motionStatus(c, motion.acceleration);
   wearVehicles(s, c, motion.distance, dt);
+  judgeCylinders(s, c, motion.distance);
+  judgeLocomotives(s, c, motion.distance);
   if (c.target! - c.head <= 1e-7 && c.speed <= 1e-7) arrive(s, c, authority);
 }
 function runningOrder(s: GameState, c: Consist) {

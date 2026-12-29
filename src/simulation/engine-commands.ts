@@ -11,6 +11,7 @@ import { startQuarryLoading } from './quarry-loading';
 import { setShuntPermit } from './shunt-permits';
 import { returnTransfer } from './transfer-return';
 import { requestPickupWagons } from './transfer-pickup-command';
+import { requestRescue } from './rescue';
 import { buyNeighbourCoal } from './neighbour-coal';
 import {
   cancelTransfer,
@@ -176,6 +177,7 @@ function transferHandlers(): Pick<
   | 'departTransfer'
   | 'handToLineEngine'
   | 'cancelTransfer'
+  | 'requestRescue'
   | 'returnTransfer'
   | 'requestPickupWagons'
   | 'buyNeighbourCoal'
@@ -189,6 +191,7 @@ function transferHandlers(): Pick<
       departTransfer(s, c.consistId, c.neighbourId, c.formation),
     confirmTransferFormation: (s, c) =>
       confirmTransferFormation(s, c.locomotiveId, c.formation),
+    requestRescue: (s, c) => requestRescue(s, c.neighbourId),
     cancelTransfer: (s, c) => cancelTransfer(s, c.locomotiveId),
     returnTransfer: (s, c) =>
       returnTransfer(s, c.locomotiveId, c.wagonIds, c.formation),

@@ -82,7 +82,10 @@ function CabDriving() {
         Öffne die Zylinderhähne mit C oder per Klick auf den roten Hebel. Er
         sitzt am Boden links neben der Feuertür. Halte A zum Öffnen des Reglers.
         Solange Regler und Hähne offen sind, hörst du Dampf entweichen. Schließe
-        die Hähne nach dem Anrollen, damit die Lok wieder kräftiger zieht.
+        die Hähne nach dem Anrollen, damit die Lok wieder kräftiger zieht. Nach
+        zwei Minuten Stand zeigt das Fahrpult „Wasser im Zylinder“. Fahre dann
+        mindestens 25 m mit offenen Hähnen. Sonst schlägt es im Zylinder, beim
+        zweiten Mal bricht der Zylinderdeckel.
       </p>
       <p>
         Ohne Ziel folgt die Lok den gestellten Weichen. Für einen festen Halt

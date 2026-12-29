@@ -18,7 +18,7 @@ export function maintenanceLeft(v: Vehicle) {
 }
 
 export function maintenanceDue(v: Vehicle) {
-  if (v.kind !== 'locomotive' || !ownVehicle(v)) return false;
+  if (v.kind !== 'locomotive' || !ownVehicle(v) || v.loan) return false;
   const left = maintenanceLeft(v);
   return left.hours <= 0 || left.km <= 0 || v.condition < MAINTENANCE.condition;
 }

@@ -36,14 +36,21 @@ function TripStatus({ ctx, trip, review }: TripProps) {
 
 type DestinationProps = {
   ctx: AppCtx;
+  home?: string;
   value: string;
   change: (id: string) => void;
 };
-function DestinationChoice({ ctx, value, change }: DestinationProps) {
+function stationsFor(ctx: AppCtx, home?: string) {
+  return neighbourStations(ctx.state.network).filter(
+    (station) => !home || station.id === home,
+  );
+}
+
+function DestinationChoice({ ctx, home, value, change }: DestinationProps) {
   return (
     <fieldset className="transfer-destination">
       <legend>Zielbahnhof</legend>
-      {neighbourStations(ctx.state.network).map((station) => (
+      {stationsFor(ctx, home).map((station) => (
         <label
           key={station.id}
           className={value === station.id ? 'is-selected' : undefined}
@@ -126,10 +133,11 @@ function TransferPlanning({
     <>
       <DestinationChoice
         ctx={ctx}
+        home={vehicle.loan}
         value={destination}
         change={setDestination}
       />
-      {neighbourId && drafting(ctx, neighbourId) && (
+      {neighbourId && !vehicle.loan && drafting(ctx, neighbourId) && (
         <TransferDraftForm
           {...{ ctx, neighbourId }}
           locomotiveId={vehicle.id}
@@ -154,6 +162,7 @@ function useDestination(ctx: AppCtx, locomotiveId: string) {
   const trip = openTrip(ctx.state, locomotiveId);
   const [destination, setDestination] = useState(
     () =>
+      ctx.state.vehicles[locomotiveId]?.loan ??
       transferDraft(ctx.state, locomotiveId)?.neighbourId ??
       neighbourStations(ctx.state.network)[0]?.id ??
       '',

@@ -151,7 +151,7 @@ export function setOutWagons(s: GameState, trip: TransferTrip, c: Consist) {
   }
 }
 
-function parkRemainder(s: GameState, trip: TransferTrip, ids: string[]) {
+export function parkRemainder(s: GameState, trip: TransferTrip, ids: string[]) {
   s.consists.push(parked(s, trip, ids));
   const track = trip.tracks?.receiving;
   if (track)

@@ -1,6 +1,7 @@
 import type { Cab, Consist, GameState } from '../shared/types';
 import { activeProfile, type CabProfile } from '../shared/cab-profile';
 import { brakeDeceleration, tickBrakes } from './cab-brakes';
+import { collectCondensate } from './locomotive-damage';
 import { RESISTANCE } from './motion-constants';
 
 export function cabAcceleration(s: GameState, c: Consist, maximum: number) {
@@ -23,6 +24,7 @@ export function tickCabSystems(s: GameState, c: Consist, dt: number) {
   const profile = activeProfile(s, c.cab);
   tickBrakes(c.cab, profile.brakes, dt);
   updateBoiler(c.cab, profile, dt);
+  collectCondensate(c, dt);
 }
 export function tickBoiler(s: GameState, c: Consist, dt: number) {
   if (c.cab) updateBoiler(c.cab, activeProfile(s, c.cab), dt);

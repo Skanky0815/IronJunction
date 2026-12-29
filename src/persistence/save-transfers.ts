@@ -59,6 +59,8 @@ function invalidTimes(s: GameState, t: TransferTrip) {
     arrived !== (t.arrivedAt !== null) ||
     back !== (t.returnAt !== null) ||
     (back && t.returnAt! > s.time + LINE_MAX_TRAVEL_TIME + 1e-6) ||
+    (t.readyAt !== undefined &&
+      (!back || !(t.readyAt >= t.orderedAt && t.readyAt <= t.returnAt!))) ||
     (t.departedAt ?? t.orderedAt) < t.orderedAt ||
     (t.arrivedAt ?? s.time) > s.time
   );

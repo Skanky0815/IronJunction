@@ -1,6 +1,8 @@
 import type { Cab, Consist, GameState } from '../shared/types';
 import { cabAcceleration } from './cab-motion';
 import { accelerationLimit } from './motion';
+import { defectOf } from './locomotive-condition';
+import { DEFECTS } from './locomotive-damage';
 import { doorsHold } from './passenger-doors';
 
 function pressure(value: number) {
@@ -10,6 +12,8 @@ function pressure(value: number) {
 export function cabStartReason(s: GameState, c: Consist) {
   const cab = c.cab;
   if (!cab || c.speed || c.uncoupling) return;
+  const defect = defectOf(s.vehicles[cab.locomotiveId]);
+  if (defect) return `${DEFECTS[defect].name} · Lok zurückgeben.`;
   if (!cab.throttle) {
     if (
       c.status.startsWith('Anfahren gesperrt') ||

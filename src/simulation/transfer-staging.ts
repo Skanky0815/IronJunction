@@ -5,11 +5,14 @@ export function onTransferTrack(s: GameState, c: Consist) {
   if (c.offstage) return false;
   const occupied = occupancy(s).filter((o) => o.consistId === c.id);
   const edgeId = occupied[0]?.edgeId;
+  const loan = c.vehicleIds.some((id) => s.vehicles[id].loan);
   return (
     occupied.length > 0 &&
     occupied.every((o) => o.edgeId === edgeId) &&
     !!s.network.stations?.some((station) =>
-      station.freightTrackIds.includes(edgeId),
+      [...station.freightTrackIds, ...(loan ? station.trackIds : [])].includes(
+        edgeId,
+      ),
     )
   );
 }

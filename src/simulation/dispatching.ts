@@ -13,6 +13,7 @@ import { lineTrainOf } from './virtual-line';
 import { dueAtNeighbour } from './dispatch-due';
 import { approachHold } from './departure-path';
 import { entryConflict } from './station-conflicts';
+import { isRescue, rescueAhead, rescueAtEntry } from './rescue-precedence';
 import { emit } from './engine-events';
 import { trainCategories } from './train-categories';
 import { trainLabel } from './train-numbers';
@@ -140,6 +141,11 @@ export function precedenceReason(
   portal: string,
   consistId?: string,
 ) {
+  const rescue = rescueAtEntry(s, portal);
+  const c = rescue && s.consists.find((x) => x.id === rescue.consistId);
+  if (c && lineArrived(s, c) && entryClear(s, rescue.portalId))
+    if (!entryConflict(s, c))
+      return `Abschlepplok ${trainLabel(rescue.train)} hat Vorrang.`;
   for (const lead of waitingTrains(s).filter((t) => t.atEntry)) {
     if (consistId ? lead.consistId === consistId : lead.service === service)
       return null;
@@ -177,9 +183,12 @@ export function departurePrecedence(
   consistId: string,
   portal: string,
 ) {
+  const rescue = rescueAhead(s, consistId, portal);
+  if (rescue) return rescue;
   const waiting = departureQueue(s, portal);
   const current = s.consists.find((c) => c.id === consistId)!;
   const hold = approachHold(s, current);
+  if (isRescue(s, consistId)) return hold;
   const lead = hold
     ? waiting[0]
     : waiting.find(

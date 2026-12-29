@@ -32,6 +32,22 @@ const QUIPS: Record<string, string | string[]> = {
     'Sie waren schnell. Meine Feder war schneller.',
     'Eile ist kein Dienstgrad. Auch nicht im Führerstand.',
   ],
+  'defect-boiler': [
+    'Eine Dampflok ohne Wasser ist ein Ofen auf Rädern. Ihrer ist nun auch noch kaputt.',
+    'Der Kubikmeter Wasser kostet 1,20 M. Sie haben sich für den Kessel entschieden.',
+  ],
+  'defect-clinker': [
+    'Auf Ihrem Rost liegt mehr Schlacke als Kohle. Das Feuer hat daraus seine Schlüsse gezogen.',
+    'Eine Schlackengrube beißt nicht. Man darf sie auch besuchen.',
+  ],
+  'defect-smokebox': [
+    'Rauch gehört durch den Schornstein. Sie haben ihm den Weg verbaut.',
+    'In dieser Rauchkammer könnte man Kartoffeln anbauen.',
+  ],
+  'defect-cylinder': [
+    'Wasser lässt sich nicht zusammendrücken. Ihr Zylinderdeckel hat es trotzdem versucht.',
+    'Sie wollten die Hähne nicht öffnen. Nun ist der ganze Zylinder offen.',
+  ],
   clearance:
     'Ein Bahnhof, in dem sich nichts mehr bewegt, ist ein Museum. Den Eintritt bezahlen Sie.',
 };

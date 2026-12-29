@@ -21,6 +21,8 @@ import { driveTo } from './engine-drive-commands';
 import { emit } from './engine-events';
 import { automaticConsist } from './freight';
 import { stationById } from './neighbour-stock';
+import { hasLocomotive } from './engine-guards';
+import { working } from './locomotive-condition';
 import { exitGoal, portalById } from './portals';
 import { ownVehicle } from './prices';
 import { addEntry } from './timetable';
@@ -35,9 +37,10 @@ export function openTrip(s: GameState, locomotiveId: string) {
 }
 
 export function ownLocomotive(s: GameState, c: Consist) {
-  return c.vehicleIds.find(
-    (id) => s.vehicles[id].kind === 'locomotive' && ownVehicle(s.vehicles[id]),
+  const own = c.vehicleIds.filter(
+    (id) => working(s.vehicles[id]) && ownVehicle(s.vehicles[id]),
   );
+  return own.find((id) => s.vehicles[id].loan) ?? own[0];
 }
 
 function stateReason(s: GameState, c: Consist) {
@@ -53,7 +56,13 @@ export function transferReason(s: GameState, c: Consist, neighbourId: string) {
   if (!stationById(s.network, neighbourId))
     return 'Unbekannter Nachbarbahnhof.';
   const loco = ownLocomotive(s, c);
-  if (!loco) return 'Übergaben fahren nur mit einer eigenen Lok.';
+  if (!loco)
+    return hasLocomotive(s, c)
+      ? 'Übergaben fahren nur mit einer eigenen, betriebsfähigen Lok.'
+      : 'Übergaben fahren nur mit einer eigenen Lok.';
+  const home = s.vehicles[loco].loan;
+  if (home && home !== neighbourId)
+    return `Die Abschlepplok gehört nach ${stationById(s.network, home)!.name}.`;
   if (openTrip(s, loco)) return 'Diese Lok fährt bereits eine Übergabe.';
   if (
     s.interlockingMode !== 'manual' &&
@@ -78,7 +87,10 @@ export function nextTrain(
   c: Consist,
   direction: TravelDirection,
 ) {
-  const category = c.vehicleIds.length > 1 ? 'Üb' : 'Lz';
+  const wagons = c.vehicleIds.some(
+    (id) => s.vehicles[id].kind !== 'locomotive',
+  );
+  const category = wagons ? 'Üb' : 'Lz';
   s.transfers.serial++;
   const number =
     BASES[category] +

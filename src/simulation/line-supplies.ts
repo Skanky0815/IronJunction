@@ -3,7 +3,7 @@ import type { Consist, GameState, Vehicle } from '../shared/types';
 import { wearVehicles } from './engine-tick';
 import { book } from './ledger';
 import type { LineRun } from './line-run';
-import { ownVehicle } from './prices';
+import { wearsOut, working } from './locomotive-condition';
 import { radio } from './radio';
 
 export const COAL_PER_METER = 0.01;
@@ -13,7 +13,7 @@ export const EMPTY_RUN_FINE = 50;
 const ownLocos = (s: GameState, c: Consist) =>
   c.vehicleIds
     .map((id) => s.vehicles[id])
-    .filter((v) => v.kind === 'locomotive' && ownVehicle(v));
+    .filter((v) => wearsOut(v) && working(v));
 
 export function runSupplies(v: Vehicle, meters: number) {
   const fuel = v.fuel - meters * COAL_PER_METER,

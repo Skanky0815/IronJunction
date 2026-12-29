@@ -60,6 +60,7 @@ export type TransferTrip = {
   tracks?: TransferTrackAssignment;
   nextPickupCheck?: number;
   returnDeparted?: boolean;
+  readyAt?: number;
   formation: TransferFormationReview;
   id: string;
   consistId: string;

@@ -1,6 +1,7 @@
 import { REGULAR_SERVICES } from './train-services';
 import { departures } from './service-dispatch';
 import type { GameState, LineBlockState, Network } from '../shared/types';
+import { serveAtNeighbour } from './neighbour-depot';
 import { portalById, portalOfLine } from './portals';
 import { occupantsLabel } from './labels';
 import { trainLabel } from './train-numbers';
@@ -87,6 +88,7 @@ export function arriveAtNeighbour(
   const label = trainName(s, consistId);
   line.accepted = line.accepted.filter((id) => id !== consistId);
   const n = neighbourOf(s.network, line.id);
+  serveAtNeighbour(s, consistId);
   if (!s.transfers.trips.some((t) => t.consistId === consistId && t.tracks))
     line.arrivals.push({ label, until: s.time + n.dwell });
   if (

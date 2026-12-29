@@ -20,6 +20,7 @@ import {
   inboundStartReason,
   lineOfPortal,
 } from './virtual-line-dispatch';
+import { isRescue } from './rescue-precedence';
 import type { LineTrain } from '../shared/types';
 
 export type LineArrival = {
@@ -87,7 +88,7 @@ export function inboundDepartureReason(
   }
   if (outboundBusy(s, line))
     return `${lineDef(s.network, line.id).name}: Ausfahrt aus ${localName(s)} hat Vorrang.`;
-  return readyPassenger(s, line, c);
+  return isRescue(s, c.id) ? null : readyPassenger(s, line, c);
 }
 
 function arrivedAtEnd(s: GameState, lineId: string, t: LineTrain) {

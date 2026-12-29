@@ -1,5 +1,6 @@
 import { CabLimit } from './CabLimit';
 import { cabStartReason } from '../../simulation/cab-start';
+import { CONDENSATE } from '../../simulation/locomotive-damage';
 import { CabRadio, CabReply } from './CabRadio';
 import type { CabLook } from '../../rendering/world-view-types';
 import { couplerPoints } from '../../simulation/couplers';
@@ -114,10 +115,19 @@ function Instruments({ c, profile }: Pick<Props, 'c' | 'profile'>) {
     </div>
   );
 }
-function Drains({ open, send }: { open: boolean; send: Send }) {
+function Drains({
+  cab,
+  send,
+}: {
+  cab: NonNullable<Consist['cab']>;
+  send: Send;
+}) {
+  const open = cab.drainsOpen;
+  const wet = (cab.condensate ?? 0) >= CONDENSATE.limit;
   return (
     <button aria-pressed={open} onClick={() => send({ kind: 'drains' })}>
       C · Zylinderhähne {open ? 'offen' : 'zu'}
+      {wet && ' · Wasser im Zylinder'}
     </button>
   );
 }
@@ -366,7 +376,7 @@ function Tools({
     <div className="cab-tools">
       <b>{props.profile.label}</b>
       <CabCamera {...props} />
-      <Drains open={c.cab!.drainsOpen} send={send} />
+      <Drains cab={c.cab!} send={send} />
       <CabWhistle locoId={c.cab!.locomotiveId} />
       <CabRadio ctx={ctx} c={c} send={send} />
       {!c.cab!.request && <Couple {...props} />}

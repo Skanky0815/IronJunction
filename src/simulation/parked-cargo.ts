@@ -1,7 +1,7 @@
 import type { CargoOrder, GameState } from '../shared/types';
 import { checkStockWait, quarryWaiting } from './stock-radio';
 import { cargoReason, cargoWaitReason, stockWaitReason } from './cargo';
-import { powered } from './engine-guards';
+import { hasLocomotive } from './engine-guards';
 import { emit } from './engine-events';
 import { isQuarry, openAt, siteIndustry, siteLabel } from './industries';
 import { loadingFacility } from './station-loading';
@@ -25,7 +25,7 @@ export function parkedForCargo(s: GameState, o: CargoOrder) {
     !loadingFacility(o.site, s)?.requiresLocomotive &&
     !!c &&
     !c.offstage &&
-    !powered(s, c) &&
+    !hasLocomotive(s, c) &&
     !cargoReason(s, o)
   );
 }

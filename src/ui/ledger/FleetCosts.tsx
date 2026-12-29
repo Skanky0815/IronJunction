@@ -60,7 +60,9 @@ function CostTotal({ own }: { own: Vehicle[] }) {
 }
 
 export function FleetCosts({ state }: { state: GameState }) {
-  const own = Object.values(state.vehicles).filter(ownVehicle);
+  const own = Object.values(state.vehicles).filter(
+    (v) => ownVehicle(v) && !v.loan,
+  );
   return (
     <>
       <table className="ledger-table" aria-label="Kosten eigener Fahrzeuge">

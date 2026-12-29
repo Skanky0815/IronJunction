@@ -9,7 +9,7 @@ import { locate, routeTo } from './track';
 import { acquireReservation, clearance } from './signalling';
 import { emit } from './engine-events';
 import {
-  powered,
+  requireDrive,
   signalWaitText,
   stopped,
   usesShuntingOnlyTrack,
@@ -141,7 +141,7 @@ export function moveConsist(
   command: CommandOf<'move'>,
   { prepared }: CommandContext,
 ) {
-  if (!powered(s, c)) throw Error('Dieser Verband benötigt eine Lokomotive.');
+  requireDrive(s, c, command.edgeId);
   stopped(s, c);
   const edge = validTarget(s, command);
   const originalGoal = { edgeId: command.edgeId, distance: command.distance };

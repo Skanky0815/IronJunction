@@ -1,6 +1,7 @@
 import { planningFleet } from './linked-fleet';
 import { connectionFor } from './world-portals';
 import type { Consist, GameState, Network, Portal } from '../shared/types';
+import { steaming } from './locomotive-condition';
 import { accelerationLimit, brakingDistance, SERVICE_BRAKE } from './motion';
 import { consistVmax } from './speed-profile';
 import { KMH } from './motion-constants';
@@ -58,7 +59,7 @@ const CACHE_SIZE = 256;
 function runKey(s: GameState, c: Consist, limit: number, legKey: string) {
   const vehicles = c.vehicleIds.map((id) => {
     const v = s.vehicles[id];
-    return `${id}:${v.load}:${v.facing}:${v.maxSpeed}`;
+    return `${id}:${v.load}:${v.facing}:${v.maxSpeed}:${steaming(v).toFixed(3)}`;
   });
   return `${limit}|${legKey}|${vehicles.join(',')}`;
 }

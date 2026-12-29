@@ -16,6 +16,8 @@ import type {
   Uncoupling,
 } from './shunting-types';
 import type { Transfers } from './transfer-types';
+import type { LocomotiveTrouble } from './damage-types';
+export type * from './damage-types';
 export type * from './economy-types';
 export type * from './ledger-types';
 export type * from './shunting-types';
@@ -165,6 +167,8 @@ export type Vehicle = {
   fuel: number;
   slagKg?: number;
   smokeboxKg?: number;
+  trouble?: LocomotiveTrouble;
+  loan?: string;
   water: number;
   sand: number;
   power: number;

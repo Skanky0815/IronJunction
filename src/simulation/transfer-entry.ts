@@ -22,7 +22,12 @@ export function stationHaltReached(s: GameState, c: Consist) {
 }
 
 function entryStop(s: GameState, c: Consist) {
-  return stationArrival(s, c, stationOf(s.network));
+  const station = stationOf(s.network);
+  const single = c.vehicleIds.length === 1;
+  return (
+    stationArrival(s, c, station) ??
+    (single ? stationArrival(s, c, station, station.trackIds) : undefined)
+  );
 }
 
 export function enterAutomatically(

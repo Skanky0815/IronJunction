@@ -81,6 +81,7 @@ export type Cab = {
   direction: number;
   throttle: number;
   drainsOpen: boolean;
+  condensate?: number;
   boilerBar: number;
   pipeBar: number;
   trainBar: number;

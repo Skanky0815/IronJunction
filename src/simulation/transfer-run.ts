@@ -6,6 +6,12 @@ import { yardRouteFree } from './neighbour-yard-routes';
 import { tickNeighbourDelivery } from './neighbour-yard-work';
 import { tryPlannedReturn } from './transfer-auto-return';
 import { markReturnDeparture, setOutWagons } from './transfer-return';
+import { releaseLocomotives, retireLoan } from './neighbour-depot';
+import {
+  acceptRescue,
+  blockedRescue,
+  handOverAtSignal,
+} from './rescue-arrival';
 import { neighbourWait } from './industries';
 import { dispatchTransfer } from './transfer-dispatch';
 import { signalName } from '../shared/signal-labels';
@@ -92,13 +98,16 @@ function tryArrive(s: GameState, trip: TransferTrip, c: Consist) {
       'Rangierweg zum Absetzgleis belegt.',
     );
   const loads = trip.draft ? [] : arrivingLoads(s, trip, c);
-  const wait = trip.draft ? null : handOverLoads(s, trip.neighbourId, loads);
+  const light = !!s.vehicles[trip.locomotiveId].loan && !loads.length;
+  const wait =
+    trip.draft || light ? null : handOverLoads(s, trip.neighbourId, loads);
   if (wait) return trafficWait(s, trip, trainLabel(trip.train), wait);
   finishOutwardTrip(s, trip, c);
 }
 
 function finishOutwardTrip(s: GameState, trip: TransferTrip, c: Consist) {
   trip.waitReason = '';
+  releaseLocomotives(s, trip, c);
 
   if (trip.tracks?.setOut) setOutWagons(s, trip, c);
   updateTransports(s);
@@ -108,6 +117,7 @@ function finishOutwardTrip(s: GameState, trip: TransferTrip, c: Consist) {
   trip.arrivedAt = s.time;
   if (trip.draft) recordArrival(s, 'freight', c);
   emit(s, `${trainLabel(trip.train)} in ${name} angekommen.`, 'success');
+  if (s.vehicles[trip.locomotiveId].loan) return retireLoan(s, trip, c);
   if (!trip.draft) provideAtNeighbour(s, trip);
 }
 
@@ -123,7 +133,7 @@ export function provideAtNeighbour(s: GameState, trip: TransferTrip) {
 }
 
 function tryEnter(s: GameState, trip: TransferTrip, c: Consist) {
-  const arrival = lineArrival(s, c, trip.portalId, 0, false);
+  const arrival = lineArrival(s, c, trip.portalId, trip.readyAt ?? 0, false);
   if (trip.draft) markReturnDeparture(s, trip, c, arrival.arrived);
   if (!arrival.arrived)
     return lineWait(s, trip, trainLabel(trip.train), arrival);
@@ -155,17 +165,22 @@ function atHomeSignal(s: GameState, c: Consist, signalId: string) {
   );
 }
 
+function endTrip(s: GameState, trip: TransferTrip, c: Consist) {
+  recordArrival(s, 'freight', c);
+  delete c.train;
+  c.status = 'Ziel erreicht';
+  s.transfers.trips = s.transfers.trips.filter((t) => t !== trip);
+}
+
 function handOverAtTrack(s: GameState, trip: TransferTrip, c: Consist) {
   const edgeId = trip.link
     ? linkedHaltReached(s, trip, c)
     : stationHaltReached(s, c)?.position.edgeId;
   if (!edgeId) return false;
   const track = s.network.edges[edgeId].name;
-  recordArrival(s, 'freight', c);
   const call = voiced(driverCall(s, c), 'transfer-track', { track });
-  delete c.train;
-  c.status = 'Ziel erreicht';
-  s.transfers.trips = s.transfers.trips.filter((t) => t !== trip);
+  if (s.vehicles[trip.locomotiveId].loan) acceptRescue(s, c);
+  else endTrip(s, trip, c);
   radio(
     s,
     call,
@@ -203,7 +218,8 @@ function tryApproach(s: GameState, trip: TransferTrip, c: Consist) {
     return followSetRouteFrom(s, c, signalId);
   if (handOverAtTrack(s, trip, c)) return;
   const automatic = s.interlockingMode === 'automatic';
-  if (automatic && enterAutomatically(s, trip, c)) return;
+  if (automatic && !blockedRescue(s, trip, c))
+    if (enterAutomatically(s, trip, c)) return;
   if (!automatic) {
     if (c.journey || c.stopReason === 'manual') return;
     const signal = beforeSignal(s, c);
@@ -211,6 +227,7 @@ function tryApproach(s: GameState, trip: TransferTrip, c: Consist) {
   }
   if (!atHomeSignal(s, c, signalId))
     return void approachSignal(s, c, trip, trainLabel(trip.train), signalId);
+  if (handOverAtSignal(s, trip, c, signalId)) return;
   trafficWait(s, trip, trainLabel(trip.train), NO_ENTRY_TRACK);
 }
 

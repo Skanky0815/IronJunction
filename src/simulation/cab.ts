@@ -13,6 +13,9 @@ import { reverseDirection, stopConsist } from './engine-consist-commands';
 import { moveConsist } from './engine-move';
 import { parkCab } from './cab-stop';
 export { parkCab } from './cab-stop';
+import { working } from './locomotive-condition';
+import { validCondensate } from './locomotive-damage';
+import { acceptRescue, rescueWaits } from './rescue-arrival';
 import { beginRolling } from './cab-rolling';
 import type { CommandOf } from './engine-command-types';
 
@@ -22,8 +25,7 @@ function eligible(s: GameState, c: Consist, id: string) {
     !!cabProfile(v) &&
     ownVehicle(v) &&
     c.vehicleIds.includes(id) &&
-    c.vehicleIds.filter((x) => s.vehicles[x].kind === 'locomotive').length ===
-      1 &&
+    !c.vehicleIds.some((x) => x !== id && working(s.vehicles[x])) &&
     c.movementMode === 'shunt' &&
     !automaticConsist(s, c) &&
     !c.service &&
@@ -40,7 +42,8 @@ export function canTake(s: GameState, c: Consist, id: string) {
     !c.speed &&
     !c.uncoupling &&
     !s.consists.some((x) => x.cab) &&
-    eligible(s, c, id) &&
+    working(s.vehicles[id]) &&
+    (eligible(s, c, id) || rescueWaits(s, c, id)) &&
     !s.reservations.some((r) => r.consistId === c.id && r.phase === 'set')
   );
 }
@@ -49,6 +52,7 @@ function take(s: GameState, c: Consist, id: string) {
     throw Error(
       'Nur eine freie eigene Lok mit Führerstand im Stand übernehmen.',
     );
+  if (rescueWaits(s, c, id)) acceptRescue(s, c);
   pauseOrder(s, c, id);
   stopConsist(s, c);
   assignCab(s, c, id);
@@ -168,6 +172,8 @@ function stepLever(
 const validPercent = (n: number) => Number.isInteger(n) && n >= 0 && n <= 100;
 function setThrottle(s: GameState, c: Consist, value: number) {
   const cab = c.cab!;
+  if (value && !working(s.vehicles[cab.locomotiveId]))
+    throw Error('Die Lok ist liegen geblieben und muss geschleppt werden.');
   if (value && !cab.direction) throw Error('Zuerst Richtung wählen.');
   if (value && c.target === null) {
     beginRolling(s, c);
@@ -254,6 +260,7 @@ export function restoreCab(s: GameState) {
     !eligible(s, c, cab.locomotiveId) ||
     !validLevers(cab, profile.cutoff) ||
     !validSteam(profile, cab) ||
+    !validCondensate(cab) ||
     !validBrakes(cab, profile.brakes) ||
     (cab.speeding !== undefined && cab.speeding !== true) ||
     (cab.direction &&

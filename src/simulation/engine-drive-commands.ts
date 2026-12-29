@@ -25,7 +25,8 @@ import { reverseConsist } from './engine-coupling';
 import { stopConsist } from './engine-consist-commands';
 import { restorePoints } from './engine-rollback';
 import {
-  powered,
+  hasLocomotive,
+  requireSteam,
   signalEnabled,
   signalWaitText,
   stopped,
@@ -44,7 +45,8 @@ export function locomotiveFor(
   automatic: boolean,
 ) {
   const c = s.consists.find((c) => c.id === consistId);
-  if (!c || !powered(s, c)) throw Error('Lokomotive auswählen.');
+  if (!c || !hasLocomotive(s, c)) throw Error('Lokomotive auswählen.');
+  requireSteam(s, c);
   if (!automatic && automaticConsist(s, c))
     throw Error('Dieser Zug wird vom Streckendienst geführt.');
   return c;

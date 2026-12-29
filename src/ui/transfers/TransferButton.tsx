@@ -10,7 +10,8 @@ export function TransferButton({ ctx, vehicle, consist }: VehicleProps) {
   if (vehicle.kind !== 'locomotive' || !ownVehicle(vehicle)) return null;
   const trip = openTrip(ctx.state, vehicle.id);
   if (!trip && !transferStaged(ctx.state, consist)) return null;
-  const station = neighbourStations(ctx.state.network)[0];
+  const stations = neighbourStations(ctx.state.network);
+  const station = stations.find((x) => x.id === vehicle.loan) ?? stations[0];
   if (!station) return null;
   const reason = trip ? null : transferReason(ctx.state, consist, station.id);
   return (

@@ -1,5 +1,6 @@
 import { commodityName } from '../shared/commodity-name';
 import { isCoalBunker } from './coal-bunkers';
+import { defectCost } from './locomotive-damage';
 import { MAINTENANCE, maintenanceDue } from './maintenance';
 import type {
   CargoOrder,
@@ -7,6 +8,7 @@ import type {
   GameState,
   ServiceKind,
   TimetableEntry,
+  Vehicle,
 } from '../shared/types';
 import { book } from './ledger';
 import { industry } from './industries';
@@ -53,16 +55,20 @@ export function chargeCoalPurchase(s: GameState, o: CargoOrder) {
   );
 }
 
+export function repairCost(v: Vehicle) {
+  return (100 - v.condition) * v.purchaseCost * REPAIR_RATE + defectCost(v);
+}
+
 function serviceCost(s: GameState, c: Consist, kind: ServiceKind) {
   const id = c.vehicleIds.find((id) => s.vehicles[id].kind === 'locomotive');
   const v = id ? s.vehicles[id] : null;
-  if (!v || !ownVehicle(v)) return null;
+  if (!v || !ownVehicle(v) || v.loan) return null;
   if (kind === 'water') {
     const litres = supplyCapacity(v).water - v.water;
     return { v, amount: (litres / 1000) * WATER_PRICE, what: 'Wasser' };
   }
   if (kind === 'repair') {
-    const repair = (100 - v.condition) * v.purchaseCost * REPAIR_RATE;
+    const repair = repairCost(v);
     if (!maintenanceDue(v)) return { v, amount: repair, what: 'Reparatur' };
     const amount = repair + v.purchaseCost * MAINTENANCE.rate;
     return { v, amount, what: 'Wartung und Reparatur' };

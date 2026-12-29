@@ -14,7 +14,7 @@ it('shows both residues independently of the maintenance interval', () => {
   renderShell(state);
   expect(gauge(/Schlacke/).getAttribute('aria-valuetext')).toContain('250 g');
   expect(gauge(/Rauchkammer/).value).toBe(0);
-  expect(screen.getAllByText('Kein Grenzwert')).toHaveLength(2);
+  expect(screen.queryByText('Kein Grenzwert')).toBeNull();
   expect(screen.getByTestId('workshop-info').textContent).toContain(
     'oder 1 km',
   );

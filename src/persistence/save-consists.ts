@@ -7,6 +7,7 @@ import { supplyCapacity } from '../simulation/locomotive-classes';
 import { consistLength, occupancy, pathLength } from '../simulation/track';
 import { crossingOccupants } from '../simulation/signalling-conflicts';
 import { SERVICE_BRAKE } from '../simulation/motion';
+import { validTrouble } from './save-damage';
 import { shape, type SaveContext } from './save-shape';
 
 function invalidConsist(c: Consist, seen: Set<string>) {
@@ -62,6 +63,7 @@ function invalidVehicle(v: Vehicle, b: Vehicle, s: GameState) {
     v.length !== b.length ||
     v.kind !== b.kind ||
     v.homeStation !== b.homeStation ||
+    !validTrouble(v, b) ||
     !matchesAdministration(v, b, s) ||
     v.model !== b.model ||
     v.brakeCab !== b.brakeCab ||

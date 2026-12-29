@@ -1,4 +1,5 @@
 import type { Consist, GameState } from '../shared/types';
+import { steaming, winchAcceleration } from './locomotive-condition';
 import { RESISTANCE, SERVICE_BRAKE } from './motion-constants';
 export { RESISTANCE, SERVICE_BRAKE } from './motion-constants';
 export { SHUNTING_LIMIT, speedLimit } from './speed-profile';
@@ -21,6 +22,8 @@ export function hauledLoad(
 }
 
 export function accelerationLimit(s: GameState, c: Consist) {
+  const winch = winchAcceleration(s, c);
+  if (winch) return winch;
   const vehicles = c.vehicleIds.map((id) => s.vehicles[id]);
   const mass = vehicles.reduce((sum, v) => sum + v.weight + v.load, 0) * 1000;
   const force = vehicles
@@ -28,10 +31,11 @@ export function accelerationLimit(s: GameState, c: Consist) {
     .reduce(
       (sum, v) =>
         sum +
-        Math.min(
-          v.tractiveEffort * 1000,
-          (v.power * 1000) / Math.max(c.speed, 1),
-        ),
+        steaming(v) *
+          Math.min(
+            v.tractiveEffort * 1000,
+            (v.power * 1000) / Math.max(c.speed, 1),
+          ),
       0,
     );
   return Math.max(

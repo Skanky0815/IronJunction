@@ -93,13 +93,15 @@ function addToPeriods(l: Ledger, time: number, value: number) {
 
 export function upkeepRate(s: GameState) {
   return Object.values(s.vehicles)
-    .filter(ownVehicle)
+    .filter((v) => ownVehicle(v) && !v.loan)
     .reduce((sum, v) => sum + v.operatingCost, 0);
 }
 
 export function settleUpkeep(s: GameState) {
   const l = s.ledger,
-    count = Object.values(s.vehicles).filter(ownVehicle).length;
+    count = Object.values(s.vehicles).filter(
+      (v) => ownVehicle(v) && !v.loan,
+    ).length;
   book(
     s,
     'Unterhalt',

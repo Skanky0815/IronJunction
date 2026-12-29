@@ -140,6 +140,7 @@ export type Command =
   | { type: 'saveTransferDraft'; draft: TransferDraft }
   | { type: 'discardTransferDraft'; locomotiveId: string }
   | { type: 'cancelTransfer'; locomotiveId: string }
+  | { type: 'requestRescue'; neighbourId: string }
   | {
       type: 'returnTransfer';
       locomotiveId: string;

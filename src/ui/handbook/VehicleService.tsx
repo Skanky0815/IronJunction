@@ -1,3 +1,4 @@
+import { Damage, Rescue } from './DamageSection';
 import { SupplyGauge } from '../app/LocomotiveSupplies';
 import { Section } from './Figure';
 
@@ -15,6 +16,8 @@ export function ServiceSection() {
       <CoalService />
       <OutdoorService />
       <Maintenance />
+      <Damage />
+      <Rescue />
     </Section>
   );
 }
@@ -87,8 +90,9 @@ function OutdoorService() {
       <p>
         Pro Kilogramm verbrannter Kohle sammeln sich 100 g Schlacke im
         Aschkasten und 20 g Flugasche (Lösche) in der Rauchkammer. Die Balken
-        haben keinen festen Grenzwert. Ihre Mitte entspricht 10 kg Schlacke oder
-        2 kg Lösche. Plane für beide Arbeiten getrennte Halte ein.
+        reichen bis zur Grenze von 40 kg Schlacke oder 8 kg Lösche. Ab der
+        Hälfte zieht die Lok schlechter, an der Grenze bleibt sie liegen. Plane
+        für beide Arbeiten getrennte Halte ein.
       </p>
       <ol>
         <li>

@@ -1,5 +1,9 @@
 import type { Consist, Vehicle } from '../../shared/types';
 import { maintenanceDue, maintenanceLeft } from '../../simulation/maintenance';
+import {
+  SLAG_LIMITS,
+  SMOKEBOX_LIMITS,
+} from '../../simulation/locomotive-condition';
 import { SERVICE_DURATION } from '../../simulation/service';
 
 const de = (value: number) =>
@@ -11,35 +15,42 @@ type GaugeProps = {
 };
 
 const cleaning = {
-  deslag: { name: 'Schlacke', midpoint: 10, action: 'Entschlacken läuft' },
-  smokebox: { name: 'Rauchkammer', midpoint: 2, action: 'Reinigung läuft' },
+  deslag: {
+    name: 'Schlacke',
+    limits: SLAG_LIMITS,
+    action: 'Entschlacken läuft',
+  },
+  smokebox: {
+    name: 'Rauchkammer',
+    limits: SMOKEBOX_LIMITS,
+    action: 'Reinigung läuft',
+  },
 };
 
 type CleaningProps = GaugeProps & { kind: keyof typeof cleaning };
 
 function Gauge({ vehicle, service, kind }: CleaningProps) {
-  const { name, midpoint, action } = cleaning[kind];
+  const { name, limits, action } = cleaning[kind];
   const kg = (kind === 'deslag' ? vehicle.slagKg : vehicle.smokeboxKg) ?? 0;
   const amount = kg < 1 ? Math.round(kg * 1000) + ' g' : de(kg) + ' kg';
   const active = service?.kind === kind;
+  const limit = `${kg < limits.warn ? '' : 'Zieht schlechter · '}Grenze ${limits.stop} kg`;
   const fraction = active ? service.remaining / SERVICE_DURATION[kind] : 1;
   return (
     <div className="maintenance-gauge">
       <span>
         {name} · {amount}
       </span>
-      <small>{active ? action : 'Kein Grenzwert'}</small>
+      <small>{active ? action : limit}</small>
       <meter
         aria-label={name}
         aria-valuetext={
-          active
-            ? action + ' · anfangs ' + amount
-            : amount + ' · kein Grenzwert'
+          active ? action + ' · anfangs ' + amount : amount + ' · ' + limit
         }
-        value={(kg / (kg + midpoint)) * fraction}
+        value={Math.min(1, kg / limits.stop) * fraction}
         title={
-          midpoint +
-          ' kg entsprechen der Balkenmitte. Es gibt keine feste Grenze.'
+          `Ab ${limits.warn} kg zieht die Lok schlechter, ` +
+          `bei ${limits.stop} kg bleibt sie liegen.`
         }
       />
     </div>

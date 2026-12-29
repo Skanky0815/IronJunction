@@ -20,7 +20,7 @@ function limitOf(
 function supplies(s: GameState, c: Consist, meters: number) {
   const loco = c.vehicleIds
     .map((id) => s.vehicles[id])
-    .find((v) => v.kind === 'locomotive' && ownVehicle(v));
+    .find((v) => v.kind === 'locomotive' && ownVehicle(v) && !v.loan);
   return loco ? runSupplies(loco, meters) : null;
 }
 

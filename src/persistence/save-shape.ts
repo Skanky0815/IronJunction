@@ -1,3 +1,5 @@
+import { rescueEngine } from '../simulation/rescue';
+import { stationById } from '../simulation/neighbour-stock';
 import { freightPlan } from '../simulation/level-freight';
 import { expressGoodsWagon } from '../simulation/express-goods';
 import { isCharacter } from '../shared/characters';
@@ -88,7 +90,7 @@ function knownFleet(s: GameState, base: GameState) {
   const knownVehicles = { ...base.vehicles };
   knownFreightFleet(knownVehicles, s, base);
   knownPassengerFleet(knownVehicles, s, base);
-  Object.assign(knownVehicles, pickupFleet(s));
+  Object.assign(knownVehicles, pickupFleet(s), loanFleet(s));
   for (const service of THROUGH_SERVICES) {
     if (!s[service]) continue;
     addLocomotive(knownVehicles, s, base, s[service], lineFor(s, service));
@@ -109,6 +111,15 @@ function knownFleet(s: GameState, base: GameState) {
       knownVehicles[v.id] = v;
     }
   return knownVehicles;
+}
+
+function loanFleet(s: GameState) {
+  return Object.fromEntries(
+    Object.values(s.vehicles)
+      .filter((v) => v?.loan && stationById(s.network, v.loan))
+      .map((v) => rescueEngine(v.loan!))
+      .map((v) => [v.id, v]),
+  );
 }
 
 function knownThroughFleet(
