@@ -44,14 +44,7 @@ export function cityNumber(
     const start = key === 't14' ? 8504 : 8521;
     return 'T 14 · ' + (start + 2 * (index - 1) + (use === 'service' ? 1 : 0));
   }
-  if (key === 't51o') {
-    const n = 2 * (index - 1) + (use === 'service' ? 1 : 0);
-    const numbers = [
-      185, 186, 187, 207, 208, 216, 217, 218, 226, 227, 228, 236, 256, 257, 258,
-      269, 270, 271, 279, 280,
-    ];
-    return 'T 5.1 · ' + (numbers[n] ?? 281 + n - numbers.length);
-  }
+  if (key === 't51o') return t51oNumber(index, use);
   if (key === 't10')
     return 'T 10 · ' + (6213 + 2 * (index - 1) + (use === 'service' ? 1 : 0));
   if (key === 't8')
@@ -61,6 +54,14 @@ export function cityNumber(
   if (key === 't6') return t6Number(index, use);
   if (key === 't51' || key === 't52') return t5Number(key, index, use);
   if (key === 't91') return t91Number(index, use);
+}
+function t51oNumber(index: number, use: 'purchase' | 'service') {
+  const n = 2 * (index - 1) + (use === 'service' ? 1 : 0);
+  const numbers = [
+    185, 186, 187, 207, 208, 216, 217, 218, 226, 227, 228, 236, 256, 257, 258,
+    269, 270, 271, 279, 280,
+  ];
+  return 'T 5.1 · ' + (numbers[n] ?? 281 + n - numbers.length);
 }
 export function t5Number(
   key: 't51' | 't52',

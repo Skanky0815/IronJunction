@@ -64,10 +64,8 @@ export function berlinCatalogue() {
     ...t11Catalogue('t92'),
   };
 }
-export function t11Catalogue(
-  key: CityVariant = 't11',
-): Record<string, Definition> {
-  const variants = {
+function cityViews(key: CityVariant) {
+  return {
     model: 'Kartenansicht',
     cab: 'Führerstand · Armaturen',
     side: 'Seitenansicht',
@@ -78,8 +76,12 @@ export function t11Catalogue(
         ? 'Fahrwerk und Hagans-Gestänge'
         : `Fahrwerk und ${key === 't7' ? 'Allan' : 'Heusinger'}-Steuerung`,
   };
+}
+export function t11Catalogue(
+  key: CityVariant = 't11',
+): Record<string, Definition> {
   return Object.fromEntries(
-    Object.entries(variants)
+    Object.entries(cityViews(key))
       .filter(([v]) => key === 't11' || v !== 'cab')
       .map(([variant, label]) => [
         `${key}-model:${variant}`,
