@@ -3,7 +3,8 @@ import { ArrowLeft } from 'lucide-react';
 import { StationPreview } from '../common/StationPreview';
 import { railwayCodes, railways } from '../../shared/railways';
 import type { StationKey } from '../../shared/district';
-import { stationLevels, type LevelData } from '../../levels/catalog';
+import type { LevelData } from '../../levels/catalog';
+import { playableLevels } from '../../levels/playable';
 import { RailwayEmblem } from '../common/RailwayEmblem';
 
 export type StationChoice = StationKey | { tutorial: StationKey };
@@ -82,9 +83,7 @@ function StationCard(props: CardProps) {
 }
 
 export function StationPicker({ onChoose, onBack }: PickerProps) {
-  const stations = [...stationLevels].sort(
-    (a, b) => a.menu.order - b.menu.order,
-  );
+  const stations = playableLevels().sort((a, b) => a.menu.order - b.menu.order);
   return (
     <>
       <div className="station-picker-heading">

@@ -1,4 +1,5 @@
 import { levelData } from '../levels/catalog';
+import { isPlayable } from '../levels/playable';
 import {
   defaultStation,
   isStationKey,
@@ -7,7 +8,7 @@ import {
 export function requestedStation() {
   if (typeof window === 'undefined') return null;
   const station = new URLSearchParams(location.search).get('station');
-  return isStationKey(station) ? station : null;
+  return isStationKey(station) && isPlayable(station) ? station : null;
 }
 export function developmentLevel() {
   if (!__TEST_LEVELS__ || typeof window === 'undefined' || requestedStation())

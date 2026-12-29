@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import { linkedCode, linkedUrl } from '../../application/linked-request';
 import { throughCategories } from '../../simulation/linked-schedule';
 import { levelData } from '../../levels/catalog';
+import { playableLevels } from '../../levels/playable';
 import {
   linkedMatches,
   type LinkedMatch,
@@ -83,7 +84,7 @@ function Services({ pair }: { pair: LinkedPair }) {
 }
 
 function CreateButtons() {
-  const pairs = linkedPairs();
+  const pairs = linkedPairs(playableLevels());
   const [index, setIndex] = useState(0);
   const pair = pairs[index];
   if (!pair) return null;

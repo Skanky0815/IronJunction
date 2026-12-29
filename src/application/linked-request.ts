@@ -1,6 +1,7 @@
 import type { LinkedInfo, LinkedStart } from '../shared/linked-protocol';
 import { requestedStation, stationUrl } from '../test-levels/requested';
 import { isStationKey } from '../shared/district';
+import { isPlayable } from '../levels/playable';
 
 const TOKEN = 'ironjunction.linkedToken';
 const CODE = /^[A-Z2-9]{6}$/;
@@ -47,6 +48,7 @@ export function requestedLink(): LinkedStart | null {
   const code = wanted === 'neu' ? null : linkedCode(wanted);
   if (!code && wanted !== 'neu') return null;
   const partner = new URLSearchParams(location.search).get('partner');
+  if (isStationKey(partner) && !isPlayable(partner)) return null;
   return {
     server,
     code,

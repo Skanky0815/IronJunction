@@ -162,6 +162,7 @@ export const lindenau: LevelData = {
   kind: 'Abzweigbahnhof',
   menu: {
     order: 3,
+    unfinished: true,
     title: 'Lindenau · Abzweigbahnhof',
     description:
       'Die Talbahn nach Falkenried und die Waldbahn nach Kleinwalde teilen sich die Strecke nach Rosenburg.',

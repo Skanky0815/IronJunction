@@ -222,6 +222,7 @@ export const eichenfeld: LevelData = {
   kind: 'Anschlussbahnhof',
   menu: {
     order: 5,
+    unfinished: true,
     title: 'Eichenfeld · Anschlussbahnhof',
     description:
       'Halte Gleis 1 für beide Linien frei. Auf Gleis 3 setzt die Lok um. Stelle Kohlewagen auf G6 bereit.',

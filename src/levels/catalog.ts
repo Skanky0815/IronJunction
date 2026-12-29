@@ -111,6 +111,7 @@ export type LevelData = {
   kind: string;
   menu: {
     order: number;
+    unfinished?: true;
     preview?: `${string}.webp`;
     startLabel?: string;
     tutorial?: { id: string; label: string };

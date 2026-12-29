@@ -157,6 +157,7 @@ export const rosenburg: LevelData = {
   kind: 'Umsteigebahnhof',
   menu: {
     order: 4,
+    unfinished: true,
     title: 'Rosenburg · Umsteigebahnhof',
     description:
       'Halte die Hauptbahn nach Westhafen und den Anschluss nach Lindenau frei. Bediene die Güterrampe auf Gleis 3.',
