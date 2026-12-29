@@ -7,18 +7,19 @@ function openCatalog() {
   fireEvent.click(screen.getByRole('button', { name: 'Menü' }));
   fireEvent.click(screen.getByRole('button', { name: 'Fahrzeugkatalog' }));
   const scope = within(screen.getByRole('dialog', { name: 'Fahrzeugkatalog' }));
-  fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Person' }));
+  fireEvent.click(scope.getByRole('tab', { name: 'Reisezugwagen' }));
   return scope;
 }
 
-it('groups the compartment coaches into two families and changes the complete detail', () => {
+const optionValues = (scope: ReturnType<typeof openCatalog>) =>
+  scope.getAllByRole('option').map((o) => o.getAttribute('value'));
+
+it('gliedert die Reisezugwagen nach Bauform und wechselt die vollständigen Angaben', () => {
   const scope = openCatalog();
-  const list = within(scope.getByRole('list', { name: 'Bauarten' }));
-  fireEvent.click(list.getByRole('button', { name: /^CC\s+D.I.23/ }));
-  expect(scope.getByRole('article', { name: 'CC' })).toBeTruthy();
-  fireEvent.change(scope.getByRole('combobox', { name: 'Bauart' }), {
-    target: { value: 'abc4' },
-  });
+  const section = (name: string) => within(scope.getByRole('list', { name }));
+  const compartments = section('Abteilwagen');
+  expect(compartments.getByRole('button', { name: /^C3 .*I 18/ })).toBeTruthy();
+  fireEvent.click(compartments.getByRole('button', { name: /^ABC4 / }));
   const detail = scope.getByRole('article', { name: 'ABC4' });
   expect(
     within(detail).getByRole('img', {
@@ -34,11 +35,9 @@ it('groups the compartment coaches into two families and changes the complete de
     '37.400 M',
   ])
     expect(detail.textContent).toContain(text);
-  expect(scope.queryByRole('article', { name: 'CC' })).toBeNull();
-  fireEvent.click(list.getByRole('button', { name: /^AB3\s+I 5a/ }));
   expect(
-    scope.getAllByRole('option').map((o) => o.getAttribute('value')),
-  ).toEqual(['ab3', 'b3', 'bc3', 'c3', 'd3']);
+    section('Schlaf- und Gesellschaftswagen').getAllByRole('button'),
+  ).toHaveLength(2);
 });
 
 it.each([
@@ -46,7 +45,6 @@ it.each([
   ['BC3', 'bc3'],
   ['ABC4', 'abc4'],
   ['CC', 'cc'],
-  ['C4 Sa 11', 'sax3322'],
   ['AB4', 'ab4'],
   ['AB4ü', 'ab4u'],
   ['B4ü', 'b4u'],
@@ -57,13 +55,8 @@ it.each([
   fireEvent.change(scope.getByRole('searchbox', { name: 'Bauart suchen' }), {
     target: { value: query },
   });
-  expect(
-    (
-      scope.getByRole('combobox', {
-        name: 'Bauart',
-      }) as HTMLSelectElement
-    ).value,
-  ).toBe(key);
+  const picker = scope.queryByRole('combobox', { name: 'Bauart' });
+  if (picker) expect(optionValues(scope)).toContain(key);
   expect(scope.getByRole('article', { name: query })).toBeTruthy();
 });
 
@@ -84,29 +77,11 @@ it('keeps the existing portrait canvas when the query still selects the same mod
   ).toBe(canvas);
 });
 
-it('groups the corridor coaches and identifies provisional B4ü reference values', () => {
+it('führt die AB4ü mehrerer Bahnen als Varianten und kennzeichnet Annahmen beim B4ü', () => {
   const scope = openCatalog();
-  fireEvent.click(scope.getByRole('button', { name: /^AB4ü\s+I.a.2a/ }));
-  expect(
-    scope.getAllByRole('option').map((o) => o.getAttribute('value')),
-  ).toEqual([
-    'ab4u',
-    'b4u',
-    'bc4u',
-    'c4u',
-    'sax09',
-    'sax10',
-    'sax250',
-    'sax1808',
-    'sax64',
-    'sax1047',
-    'sax24',
-    'sax959',
-    'sax961',
-  ]);
-  fireEvent.change(scope.getByRole('combobox', { name: 'Bauart' }), {
-    target: { value: 'b4u' },
-  });
+  fireEvent.click(scope.getByRole('button', { name: /^AB4ü / }));
+  expect(optionValues(scope)).toEqual(['bay01', 'bay08', 'ab4u']);
+  fireEvent.click(scope.getByRole('button', { name: /^B4ü / }));
   const detail = scope.getByRole('article', { name: 'B4ü' });
   expect(detail.textContent).toContain('B4ü Pr 20');
   expect(detail.textContent).toContain('20,4 m (Annahme)');
@@ -140,29 +115,29 @@ it.each([
   'uses the shared modular portrait for corridor family member %s',
   (key, mark, classes) => {
     const scope = openCatalog();
-    fireEvent.click(scope.getByRole('button', { name: /^AB4ü\s+I.a.2a/ }));
-    fireEvent.change(scope.getByRole('combobox', { name: 'Bauart' }), {
-      target: { value: key },
-    });
+    fireEvent.click(
+      scope.getByRole('button', { name: new RegExp(`^${mark} `) }),
+    );
+    const picker = scope.queryByRole('combobox', { name: 'Bauart' });
+    if (picker) fireEvent.change(picker, { target: { value: key } });
     const detail = scope.getByRole('article', { name: mark });
     const portrait = within(detail).getByRole('img', {
       name: `Seitenansicht: ${mark} · ${classes}`,
     });
     expect(portrait.querySelector('canvas')).not.toBeNull();
     expect(portrait.tagName).toBe('DIV');
-    expect(scope.getAllByRole('option')).toHaveLength(13);
   },
 );
 
 it('behält beim Länderwechsel die Lokgruppe im Katalog bei', () => {
   const scope = openCatalog();
-  const tab = scope.getByRole('tab', { name: 'Loks · T' });
-  fireEvent.click(tab);
+  const loks = () => scope.getByRole('tab', { name: 'Loks · T' });
+  fireEvent.click(loks());
   fireEvent.click(scope.getByRole('button', { name: 'Baden' }));
-  expect(tab.getAttribute('aria-selected')).toBe('true');
+  expect(loks().getAttribute('aria-selected')).toBe('true');
   expect(scope.getByRole('article').textContent).toMatch(/VI [bc]\b/);
   fireEvent.click(scope.getByRole('button', { name: 'Württemberg' }));
-  expect(tab.getAttribute('aria-selected')).toBe('true');
+  expect(loks().getAttribute('aria-selected')).toBe('true');
   expect(scope.getByRole('article').textContent).toMatch(/T (5|9|18)\b/);
   fireEvent.click(scope.getByRole('button', { name: 'Preußen' }));
   expect(scope.getByText('Bahnverwaltung')).toBeTruthy();
@@ -188,5 +163,30 @@ it('findet frühere Sml-Bezeichnungen und trennt A4 von II d 5', () => {
   search('Oc');
   expect(scope.getByRole('article', { name: 'O' }).textContent).toContain(
     'Blatt 310 II',
+  );
+});
+
+it('blendet leere Fahrzeuggruppen je Bahnverwaltung aus und behält die Wahl', () => {
+  const scope = openCatalog();
+  const tabs = () => scope.getAllByRole('tab').map((t) => t.textContent);
+  fireEvent.click(scope.getByRole('button', { name: 'Elsaß-Lothringen' }));
+  expect(tabs()).toEqual(['Loks · T']);
+  expect(scope.getByRole('article').textContent).toContain('T 13');
+  fireEvent.click(scope.getByRole('button', { name: 'Alle' }));
+  expect(tabs()).toHaveLength(9);
+  expect(
+    scope
+      .getByRole('tab', { name: 'Reisezugwagen' })
+      .getAttribute('aria-selected'),
+  ).toBe('true');
+});
+
+it('findet einen Wagen über die gezeigte Kurzbezeichnung', () => {
+  const scope = openCatalog();
+  fireEvent.change(scope.getByRole('searchbox', { name: 'Bauart suchen' }), {
+    target: { value: 'C4ü Bay 11' },
+  });
+  expect(scope.getByRole('article', { name: 'C4ü' }).textContent).toContain(
+    'Blatt 179',
   );
 });

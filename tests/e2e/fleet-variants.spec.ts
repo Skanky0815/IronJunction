@@ -35,3 +35,42 @@ for (const width of [390, 1440]) {
     ).toBe(width);
   });
 }
+
+test('Variantenwechsel lässt die Bilder der übrigen Reisezugwagen stehen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/');
+  await page
+    .getByRole('button', { name: 'Reisezugwagen', exact: true })
+    .click();
+  const cards = page.locator('.landing-fleet-card');
+  for (const card of await cards.all()) await card.scrollIntoViewIfNeeded();
+  const drawn = page.locator(
+    '.landing-fleet-card canvas[data-portrait-ready="true"]',
+  );
+  const express = page
+    .getByRole('region', { name: 'Durchgangs- und Schnellzugwagen' })
+    .locator('.landing-fleet-card');
+  const count = await express.count();
+  await expect.poll(() => drawn.count()).toBeGreaterThanOrEqual(count);
+  const radios = express.first().getByRole('radio');
+  for (let i = 1; i <= 9; i++) await radios.nth(i % 3).click();
+  await expect(express.first().locator('canvas')).toHaveAttribute(
+    'data-portrait-ready',
+    'true',
+  );
+  const blank = await express.locator('canvas').evaluateAll(
+    (all) =>
+      all.filter((source) => {
+        const copy = document.createElement('canvas');
+        copy.width = 60;
+        copy.height = 20;
+        const ctx = copy.getContext('2d')!;
+        ctx.drawImage(source as HTMLCanvasElement, 0, 0, 60, 20);
+        const { data } = ctx.getImageData(0, 0, 60, 20);
+        return !data.some((v, i) => i % 4 === 3 && v > 20);
+      }).length,
+  );
+  expect(blank).toBe(0);
+});

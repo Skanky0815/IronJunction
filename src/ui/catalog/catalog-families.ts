@@ -1,25 +1,17 @@
-import { locomotiveFamily } from '../../shared/locomotive-families';
 import { wagonClass } from '../../simulation/wagon-classes';
 import type { CatalogEntry } from './catalog-entries';
-import { wagonFamily } from './wagon-families';
 import { normalize, wagonMatches } from './wagon-presentation';
 
-export function groupCatalogFamilies(entries: CatalogEntry[]): CatalogEntry[] {
-  const seen = new Set<string>();
-  return entries.flatMap((entry) => {
-    const family =
-      locomotiveFamily(entry.portrait.model) ?? wagonFamily(entry.id);
-    if (!family) return [entry];
-    if (seen.has(family.id)) return [];
-    seen.add(family.id);
-    const members = family.keys.flatMap((id) =>
-      entries.filter((e) => e.id === id),
-    );
-    return [{ ...members[0], id: family.id, members }];
-  });
+function viewMatches(entry: CatalogEntry, query: string) {
+  return [entry, ...(entry.variants ?? [])].some(
+    ({ view }) =>
+      view &&
+      normalize(view.title + ' ' + view.variant).includes(normalize(query)),
+  );
 }
 export function catalogMatches(entry: CatalogEntry, query: string): boolean {
   if (entry.members) return entry.members.some((m) => catalogMatches(m, query));
+  if (viewMatches(entry, query)) return true;
   if (entry.portrait.kind === 'locomotive')
     return (entry.id + ' ' + entry.title + ' ' + entry.subtitle)
       .toLocaleLowerCase('de')
@@ -37,9 +29,10 @@ export function exactCatalogMatch(entry: CatalogEntry, query: string): boolean {
   const q = normalize(query);
   return (
     normalize(entry.title) === q ||
-    (entry.variants ?? [entry]).some(
-      (v) => normalize(wagonClass(v.portrait.model)?.mark ?? '') === q,
-    )
+    (entry.variants ?? [entry]).some((v) => {
+      const c = wagonClass(v.portrait.model);
+      return [c?.mark, c?.pattern].some((t) => normalize(t ?? '') === q);
+    })
   );
 }
 export function matchingCatalogMember(entry: CatalogEntry, query: string) {

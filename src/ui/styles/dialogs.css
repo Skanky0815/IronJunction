@@ -343,7 +343,16 @@
   }
   .catalog-body {
     grid-template-columns: 1fr;
-    grid-template-rows: 160px 1fr;
+    grid-template-rows: 220px auto;
+  }
+  .catalog-content {
+    height: auto;
+  }
+  .catalog-body .catalog-detail {
+    overflow: visible;
+  }
+  .catalog-toolbar .tab {
+    padding-inline: 8px;
   }
   .catalog-facts {
     grid-template-columns: 1fr;
@@ -363,4 +372,22 @@
   align-items: center;
   gap: 4px;
   white-space: nowrap;
+}
+.catalog-section ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.catalog-section h4 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 6px 0;
+  background: var(--paper);
+  color: var(--text-muted);
+  font-size: var(--fs-md);
 }

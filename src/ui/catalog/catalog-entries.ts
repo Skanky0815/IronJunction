@@ -13,7 +13,10 @@ import { hauledLoad } from '../../simulation/motion';
 
 export type CatalogGroup = 'S' | 'P' | 'G' | 'T' | 'Güter' | 'Person';
 
+export type CatalogView = { title: string; variant: string; label: string };
+
 export type CatalogEntry = {
+  view?: CatalogView;
   suppliers: readonly Railway[];
   id: string;
   group: CatalogGroup;
@@ -22,6 +25,7 @@ export type CatalogEntry = {
   portrait: Pick<Vehicle, 'model' | 'kind'>;
   facts: Fact[];
   variants?: {
+    view?: CatalogView;
     id: string;
     label: string;
     portrait: CatalogEntry['portrait'];

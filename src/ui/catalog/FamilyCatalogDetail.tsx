@@ -2,7 +2,6 @@ import type { Railway } from '../../shared/railways';
 import { CatalogDetail } from './CatalogDetail';
 import type { CatalogEntry } from './catalog-entries';
 import type { catalogSelection } from './selection';
-import { memberLabel } from './wagon-presentation';
 
 type FamilyProps = {
   entry: CatalogEntry;
@@ -44,7 +43,7 @@ function MemberPicker({ entry, selected, choose }: FamilyProps) {
       >
         {entry.members.map((m) => (
           <option key={m.id} value={m.id}>
-            {memberLabel(m.portrait.model) ?? m.subtitle}
+            {m.view?.label ?? m.subtitle}
           </option>
         ))}
       </select>

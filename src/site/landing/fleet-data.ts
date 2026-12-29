@@ -1,14 +1,21 @@
-import { locomotiveFamily } from '../../shared/locomotive-families';
-import { railways } from '../../shared/railways';
-import { modelPresentation } from '../../ui/catalog/wagon-presentation';
+import type { Railway } from '../../shared/railways';
 import { beerClass, esslingenClass } from '../../simulation/beer-class';
 import { offers } from '../../simulation/procurement';
 import type { Vehicle } from '../../shared/types';
 import { catalogEntries } from '../../ui/catalog/catalog-source';
-import { groupCatalogFamilies } from '../../ui/catalog/catalog-families';
+import {
+  cardsBySection,
+  catalogCards,
+  type CatalogCard,
+} from '../../ui/catalog/catalog-groups';
+import {
+  CATALOG_DIVISIONS,
+  type CatalogDivisionId,
+  type CatalogSectionId,
+} from '../../ui/catalog/catalog-taxonomy';
 import type { CatalogEntry, Fact } from '../../ui/catalog/catalog-entries';
 
-export type FleetGroup = 'locomotives' | 'coaches' | 'goods';
+export type FleetGroup = CatalogDivisionId;
 type FleetVariant = Pick<Vehicle, 'model' | 'kind'> & {
   id: string;
   label: string;
@@ -29,54 +36,58 @@ export type FleetEntry = {
 };
 
 const entries = catalogEntries([beerClass, esslingenClass]);
-const suppliersByModel = new Map(offers().map((o) => [o.model, o.suppliers]));
+const offered = new Set(offers().map((o) => o.model));
 
-function locoLabel(member: CatalogEntry) {
-  const region = railways[member.suppliers[0]];
-  if (member.id === 't131' || member.id === 't131p')
-    return region + ' · T 13.1';
-  return member.id === 't13o' || member.id === 't13'
-    ? region + ' · T 13'
-    : region;
-}
-function variants(entry: CatalogEntry): FleetVariant[] {
-  return (entry.members ?? [entry]).flatMap((member) =>
-    (member.variants ?? [member]).map((variant) => {
-      const suppliers = suppliersByModel.get(variant.portrait.model);
-      const brakeCab = 'brakeCab' in variant ? variant.brakeCab : undefined;
-      const view = modelPresentation(variant.portrait.model, brakeCab);
-      return {
-        ...variant.portrait,
-        id: variant.id,
-        title: view?.title ?? member.title,
-        subtitle: view?.variant ?? member.subtitle,
-        label: locomotiveFamily(member.portrait.model)
-          ? locoLabel(member)
-          : (view?.choice ?? member.title),
-        brakeCab,
-        facts: variant.facts,
-        suppliers: suppliers ?? member.suppliers,
-        purchasable: !!suppliers,
-      };
-    }),
-  );
+function memberVariants(
+  member: CatalogEntry,
+  railway: Railway | null,
+): FleetVariant[] {
+  return (member.variants ?? [member]).map((variant) => {
+    const view = variant.view!;
+    return {
+      ...variant.portrait,
+      id: variant.id,
+      title: view.title,
+      subtitle: view.variant,
+      label: member.variants ? view.variant : view.label,
+      brakeCab: 'brakeCab' in variant ? variant.brakeCab : undefined,
+      facts: variant.facts,
+      suppliers: member.suppliers,
+      purchasable: offered.has(variant.portrait.model),
+      ...(railway &&
+        variant.portrait.kind !== 'locomotive' && { administration: railway }),
+    };
+  });
 }
 
-const families: FleetEntry[] = groupCatalogFamilies(entries).map((entry) => ({
-  id: entry.id,
-  group:
-    entry.portrait.kind === 'locomotive'
-      ? 'locomotives'
-      : entry.group === 'Güter'
-        ? 'goods'
-        : 'coaches',
-  title: entry.title,
-  subtitle: entry.subtitle,
-  variants: variants(entry),
-}));
+const divisionOf = (section: CatalogSectionId) =>
+  CATALOG_DIVISIONS.find((d) => d.sections.some((s) => s.id === section))!.id;
 
-const groupOrder: FleetGroup[] = ['locomotives', 'coaches', 'goods'];
+function fleetEntry(card: CatalogCard, railway: Railway | null): FleetEntry {
+  return {
+    id: card.id,
+    group: divisionOf(card.section),
+    title: card.title,
+    subtitle: card.subtitle,
+    variants: card.members.flatMap((m) => memberVariants(m, railway)),
+  };
+}
 
-export const fleetEntries = groupOrder.flatMap((group) =>
-  families.filter((entry) => entry.group === group),
+export function fleetSections(group: FleetGroup, railway: Railway | null) {
+  return cardsBySection(catalogCards(entries, railway))
+    .filter((section) => divisionOf(section.id) === group)
+    .map(({ id, title, cards }) => ({
+      id,
+      title,
+      entries: cards.map((card) => fleetEntry(card, railway)),
+    }));
+}
+
+export const fleetGroups = (railway: Railway | null) =>
+  CATALOG_DIVISIONS.filter(
+    ({ id }) => fleetSections(id, railway).length > 0,
+  ).map(({ id, title }) => ({ id, title }));
+
+export const fleetEntries = catalogCards(entries).map((card) =>
+  fleetEntry(card, null),
 );

@@ -10,6 +10,9 @@ it('zeigt den Pwg im Katalog mit gemeinsamem Portrait, Einsatzdaten und Kosten',
   fireEvent.change(scope.getByLabelText('Bauart suchen'), {
     target: { value: 'Pwg' },
   });
+  fireEvent.change(scope.getByRole('combobox', { name: 'Bauart' }), {
+    target: { value: 'pwg' },
+  });
   const detail = scope.getByRole('article', { name: 'Pwg' });
   expect(
     within(detail).getByRole('img', {
@@ -31,7 +34,7 @@ it('führt Blatt 243.1 als bayerische Bauart in der Pwg-Familie', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Menü' }));
   fireEvent.click(screen.getByRole('button', { name: 'Fahrzeugkatalog' }));
   const scope = within(screen.getByRole('dialog', { name: 'Fahrzeugkatalog' }));
-  fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Güter' }));
+  fireEvent.click(scope.getByRole('tab', { name: 'Gepäckwagen' }));
   fireEvent.click(scope.getByRole('button', { name: /^Pwg/ }));
   fireEvent.change(scope.getByRole('combobox', { name: 'Bauart' }), {
     target: { value: 'bay243' },

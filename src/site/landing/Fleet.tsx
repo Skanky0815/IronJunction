@@ -6,13 +6,12 @@ import { RailwayEmblem } from '../../ui/common/RailwayEmblem';
 import { useState } from 'react';
 import { FleetPortrait } from './FleetPortrait';
 import { VariantButtons } from '../../ui/common/VariantButtons';
-import { fleetEntries, type FleetEntry, type FleetGroup } from './fleet-data';
-
-const GROUPS: [FleetGroup, string][] = [
-  ['locomotives', 'Lokomotiven'],
-  ['coaches', 'Reisezugwagen'],
-  ['goods', 'Güterwagen'],
-];
+import {
+  fleetGroups,
+  fleetSections,
+  type FleetEntry,
+  type FleetGroup,
+} from './fleet-data';
 
 function VariantPicker({
   entry,
@@ -123,8 +122,7 @@ function FleetCard({ entry }: { entry: FleetEntry }) {
   return (
     <article className="landing-fleet-card">
       <div className="landing-fleet-description">
-        <h3>{vehicle.title}</h3>
-
+        <h4>{vehicle.title}</h4>
         <p>{vehicle.subtitle}</p>
       </div>
       <FleetPortrait vehicle={vehicle} />
@@ -140,6 +138,11 @@ const remarks: Record<FleetGroup, string> = {
   coaches:
     'Die Reisenden sitzen schon. Sehr schön. Und wo, wenn ich fragen darf, bringen Sie das Gepäck unter?',
   goods: 'Der Begleitwagen hat seinen Platz. Nur offenbar nicht in Ihrem Zug.',
+  baggage:
+    'Erst das Gepäck, dann die Abfahrt. Die umgekehrte Reihenfolge hat sich nicht bewährt.',
+  mail: 'Die Post fährt mit dem Zug. Hinterherlaufen darf sie nicht.',
+  service:
+    'Ein Arbeitswagen darf schmutzig sein. Im Weg stehen darf er trotzdem nicht.',
 };
 
 function FleetHeading({ group }: { group: FleetGroup }) {
@@ -153,9 +156,11 @@ function FleetHeading({ group }: { group: FleetGroup }) {
 }
 
 function FleetFilters({
+  groups,
   group,
   onChange,
 }: {
+  groups: ReturnType<typeof fleetGroups>;
   group: FleetGroup;
   onChange: (group: FleetGroup) => void;
 }) {
@@ -165,47 +170,49 @@ function FleetFilters({
       role="group"
       aria-label="Fahrzeuggruppe"
     >
-      {GROUPS.map(([id, label]) => (
+      {groups.map(({ id, title }) => (
         <button
           key={id}
           type="button"
           aria-pressed={group === id}
           onClick={() => onChange(id)}
         >
-          {label}
+          {title}
         </button>
       ))}
     </div>
   );
 }
 
-function fleetCards(group: FleetGroup, railway: Railway | null) {
-  return fleetEntries.map((entry) => {
-    if (entry.group !== group) return null;
-    const variants = entry.variants
-      .filter((v) => !railway || v.suppliers.includes(railway))
-      .map((v) =>
-        railway && v.kind !== 'locomotive'
-          ? { ...v, administration: railway }
-          : v,
-      );
-    if (!variants.length) return null;
-    return (
-      <FleetCard
-        key={entry.id + '/' + railway}
-        entry={{ ...entry, variants }}
-      />
-    );
-  });
+function FleetSections({
+  group,
+  railway,
+}: {
+  group: FleetGroup;
+  railway: Railway | null;
+}) {
+  const sections = fleetSections(group, railway);
+  return sections.map(({ id, title, entries }) => (
+    <section key={id} className="landing-fleet-section" aria-label={title}>
+      {sections.length > 1 && <h3>{title}</h3>}
+      <div className="landing-fleet-grid">
+        {entries.map((entry) => (
+          <FleetCard key={entry.id + '/' + railway} entry={entry} />
+        ))}
+      </div>
+    </section>
+  ));
 }
 
 export function Fleet() {
   const [railway, setRailway] = useState<Railway | null>(null);
-  const [group, setGroup] = useState<FleetGroup>(() =>
+  const [chosen, setGroup] = useState<FleetGroup>(() =>
     new URLSearchParams(location.search).get('fuhrpark') === 'gueter'
       ? 'goods'
       : 'locomotives',
   );
+  const groups = fleetGroups(railway);
+  const { id: group } = groups.find((g) => g.id === chosen) ?? groups[0];
   return (
     <section
       id="fuhrpark"
@@ -213,9 +220,9 @@ export function Fleet() {
       aria-labelledby="fleet-title"
     >
       <FleetHeading group={group} />
-      <FleetFilters group={group} onChange={setGroup} />
+      <FleetFilters groups={groups} group={group} onChange={setGroup} />
       <RailwayFilter railway={railway} onRailway={setRailway} />
-      <div className="landing-fleet-grid">{fleetCards(group, railway)}</div>
+      <FleetSections group={group} railway={railway} />
       <p className="landing-fleet-note">
         Die Seitenansichten sind unterschiedlich vergrößert.
       </p>

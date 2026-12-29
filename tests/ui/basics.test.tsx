@@ -202,14 +202,9 @@ describe('Katalog', () => {
     const dialog = screen.getByRole('dialog', { name: 'Fahrzeugkatalog' });
     const scope = within(dialog);
     const groups = scope.getAllByRole('tab').map((t) => t.textContent!);
-    for (const group of groups) expect(group).toMatch(/^(Loks|Wagen) · \S/);
+    expect(groups.every(Boolean)).toBe(true);
     expect(new Set(groups).size).toBe(groups.length);
-    for (const group of [
-      'Loks · S',
-      'Loks · G',
-      'Wagen · Güter',
-      'Wagen · Person',
-    ])
+    for (const group of ['Loks · S', 'Loks · G', 'Güterwagen', 'Reisezugwagen'])
       expect(groups).toContain(group);
     const detail = () => dialog.querySelector('.catalog-detail')!;
     fireEvent.click(scope.getByRole('tab', { name: 'Loks · S' }));
@@ -224,23 +219,20 @@ describe('Katalog', () => {
     fireEvent.click(scope.getByRole('button', { name: /^G 8.1/ }));
     expect(detail().textContent).toContain('55 km/h');
     expect(detail().textContent).toContain('Kaufpreis');
-    fireEvent.click(scope.getByRole('button', { name: /^G 3\s+Schlepp/ }));
+    fireEvent.click(scope.getByRole('button', { name: /^G 3 Preu/ }));
     expect(detail().textContent).toContain('45 km/h');
     expect(
       within(detail() as HTMLElement).getByRole('img', {
         name: 'Seitenansicht: Preußische G 3 mit Tender',
       }),
     ).toBeTruthy();
-    fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Güter' }));
+    fireEvent.click(scope.getByRole('tab', { name: 'Güterwagen' }));
     fireEvent.click(scope.getByRole('button', { name: /^Omk\s*A1/ }));
     expect(detail().textContent).toContain('8,8 m');
     fireEvent.click(scope.getByRole('radio', { name: 'mit Bremserhaus' }));
     expect(detail().textContent).toContain('9,3 t (Annahme)');
-    fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Person' }));
-    fireEvent.click(scope.getByRole('button', { name: /^AB3\s+I 5a/ }));
-    fireEvent.change(scope.getByRole('combobox', { name: 'Bauart' }), {
-      target: { value: 'c3' },
-    });
+    fireEvent.click(scope.getByRole('tab', { name: 'Reisezugwagen' }));
+    fireEvent.click(scope.getByRole('button', { name: /^C3 / }));
     expect(
       within(detail() as HTMLElement).getByRole('img', {
         name: 'Seitenansicht: C3 · III. Klasse · braun',

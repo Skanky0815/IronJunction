@@ -27,7 +27,8 @@ export function catalogSelection(
     member.variants?.[matchingVariant(member, query)];
   const current = variant ?? member;
   const brakeCab = variant?.brakeCab;
-  const presentation = modelPresentation(current.portrait.model, brakeCab);
+  const presentation =
+    current.view ?? modelPresentation(current.portrait.model, brakeCab);
   return {
     member,
     variant,

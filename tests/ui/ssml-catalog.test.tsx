@@ -7,7 +7,7 @@ it('shows the SSml with its real portrait, accepted length and purchasing price'
   fireEvent.click(screen.getByRole('button', { name: 'Menü' }));
   fireEvent.click(screen.getByRole('button', { name: 'Fahrzeugkatalog' }));
   const scope = within(screen.getByRole('dialog', { name: 'Fahrzeugkatalog' }));
-  fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Güter' }));
+  fireEvent.click(scope.getByRole('tab', { name: 'Güterwagen' }));
   fireEvent.click(scope.getByRole('button', { name: /SSml/ }));
   expect(scope.getByRole('article').textContent).toContain('9.600 M');
   expect(scope.getByRole('article').textContent).toContain('17,1');

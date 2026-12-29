@@ -12,7 +12,7 @@ it.each([false, true])(
     const scope = within(
       screen.getByRole('dialog', { name: 'Fahrzeugkatalog' }),
     );
-    fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Güter' }));
+    fireEvent.click(scope.getByRole('tab', { name: 'Güterwagen' }));
     const buttons = scope.getAllByRole('button', { name: /Gml/ });
     expect(buttons).toHaveLength(1);
     fireEvent.click(buttons[0]);

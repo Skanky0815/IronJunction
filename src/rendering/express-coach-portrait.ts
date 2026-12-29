@@ -14,75 +14,40 @@ import { createAnimatedExpress } from './express-coach-animation';
 import { withoutGpu } from './gpu/gpu-routing';
 import type { ExpressModel } from './express-coach-spec';
 
+type PortraitVariant = ExpressModel | LocalKey | 'pwpostl' | 'gwl';
+
+const WIDTH = 1152;
+const HEIGHT = 280;
+let queue: Promise<void> = Promise.resolve();
+
 export function mountExpressPortrait(
   host: HTMLElement,
-  variant: ExpressModel | LocalKey | 'pwpostl' | 'gwl',
+  variant: PortraitVariant,
   onError: () => void,
   number?: string,
 ) {
-  const canvas = document.createElement('canvas'),
-    app = new Application();
+  let disposed = false;
+  const canvas = document.createElement('canvas');
+  canvas.width = WIDTH;
+  canvas.height = HEIGHT;
   canvas.style.cssText = 'width:100%;height:100%;object-fit:contain';
   host.appendChild(canvas);
-  const life = lifetime(app, canvas);
-  void prepare(app, canvas)
-    .then((materials) => {
-      life.ready();
-      if (life.disposed()) return life.release();
-      draw(app, canvas, variant, materials, number);
-    })
-    .catch(() => {
-      life.release();
-      if (!life.disposed()) onError();
-    });
-  return life.close;
-}
-function lifetime(app: Application, canvas: HTMLCanvasElement) {
-  let disposed = false,
-    initialized = false;
-  const release = () => {
+  const paint = async () => {
+    if (disposed) return;
+    const materials = await loadMaterials();
+    if (!disposed) await paintPortrait(canvas, variant, materials, number);
+  };
+  queue = queue.then(paint).catch(() => {
     canvas.remove();
-    if (initialized) {
-      app.destroy({ removeView: true }, { children: true, context: true });
-      initialized = false;
-    }
+    if (!disposed) onError();
+  });
+  return () => {
+    disposed = true;
+    canvas.remove();
   };
-  return {
-    ready: () => {
-      initialized = true;
-    },
-    disposed: () => disposed,
-    release,
-    close: () => {
-      disposed = true;
-      release();
-    },
-  };
-}
-function draw(
-  app: Application,
-  canvas: HTMLCanvasElement,
-  variant: ExpressModel | LocalKey | 'pwpostl' | 'gwl',
-  materials: MaterialPalette,
-  number?: string,
-) {
-  app.stage.addChild(withoutGpu(() => portrait(variant, materials, number)));
-  app.stage.scale.set(55);
-  app.stage.position.set(576, 255);
-  app.render();
-  canvas.dataset.portraitReady = 'true';
 }
 
-async function prepare(app: Application, canvas: HTMLCanvasElement) {
-  await app.init({
-    canvas,
-    width: 1152,
-    height: 280,
-    backgroundAlpha: 0,
-    autoStart: false,
-    antialias: true,
-    resolution: 1,
-  });
+async function loadMaterials() {
   const [coal, platform] = await Promise.all([
     loadCoalMaterials(),
     loadPlatformMaterials(),
@@ -90,8 +55,37 @@ async function prepare(app: Application, canvas: HTMLCanvasElement) {
   return { ...coal, ...platform };
 }
 
+async function paintPortrait(
+  canvas: HTMLCanvasElement,
+  variant: PortraitVariant,
+  materials: MaterialPalette,
+  number?: string,
+) {
+  const app = new Application();
+  await app.init({
+    width: WIDTH,
+    height: HEIGHT,
+    backgroundAlpha: 0,
+    autoStart: false,
+    antialias: true,
+    resolution: 1,
+  });
+  try {
+    app.stage.addChild(withoutGpu(() => portrait(variant, materials, number)));
+    app.stage.scale.set(55);
+    app.stage.position.set(WIDTH / 2, 255);
+    app.render();
+    canvas.getContext('2d')!.drawImage(app.canvas, 0, 0);
+    canvas.dataset.portraitReady = 'true';
+  } finally {
+    const { device } = app.renderer;
+    app.destroy(true, { children: true, context: true });
+    device.forceContextLoss();
+  }
+}
+
 function portrait(
-  variant: ExpressModel | LocalKey | 'pwpostl' | 'gwl',
+  variant: PortraitVariant,
   materials: MaterialPalette,
   number?: string,
 ) {

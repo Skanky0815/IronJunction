@@ -8,7 +8,7 @@ it('shows the horse wagon in the catalogue with its portrait', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Menü' }));
   fireEvent.click(screen.getByRole('button', { name: 'Fahrzeugkatalog' }));
   const scope = within(screen.getByRole('dialog', { name: 'Fahrzeugkatalog' }));
-  fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Güter' }));
+  fireEvent.click(scope.getByRole('tab', { name: 'Güterwagen' }));
   const buttons = scope.getAllByRole('button', { name: /Gnfwl/ });
   expect(buttons).toHaveLength(1);
   fireEvent.click(buttons[0]);

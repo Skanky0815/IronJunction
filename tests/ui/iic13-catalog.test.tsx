@@ -3,13 +3,13 @@ import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { renderShell } from './harness';
 import { IIC13_GEOMETRY as G } from '../../src/shared/iic13-geometry';
 afterEach(cleanup);
-it('shows the II c 13 as its own catalogue entry with portrait and price', () => {
+it('shows the II c 13 as a variant of the G with portrait and price', () => {
   renderShell();
   fireEvent.click(screen.getByRole('button', { name: 'Menü' }));
   fireEvent.click(screen.getByRole('button', { name: 'Fahrzeugkatalog' }));
   const scope = within(screen.getByRole('dialog', { name: 'Fahrzeugkatalog' }));
-  fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Güter' }));
-  const buttons = scope.getAllByRole('button', { name: /II c 13/ });
+  fireEvent.click(scope.getByRole('tab', { name: 'Güterwagen' }));
+  const buttons = scope.getAllByRole('button', { name: /^G / });
   expect(buttons).toHaveLength(1);
   fireEvent.click(buttons[0]);
   const article = scope.getByRole('article');

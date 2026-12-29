@@ -16,20 +16,11 @@ test('coach family choice displays a shared portrait inside the catalogue layout
   const bounds = await dialog.boundingBox();
   expect(bounds!.x).toBeGreaterThanOrEqual(0);
   expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(737);
-  await dialog.getByRole('tab', { name: 'Wagen · Person' }).click();
-  await dialog.getByRole('button', { name: /^CC\s+D.I.23/ }).click();
+  await dialog.getByRole('tab', { name: 'Reisezugwagen' }).click();
+  await dialog.getByRole('button', { name: /^CC / }).click();
   const widths: number[] = [];
-  for (const [key, title] of [
-    ['cc', 'CC'],
-    ['abc4', 'ABC4'],
-    ['ab4', 'AB4'],
-    ['ab3', 'AB3'],
-    ['c3', 'C3'],
-  ]) {
+  for (const title of ['CC', 'ABC4', 'AB4', 'AB3', 'C3']) {
     await dialog.getByRole('searchbox', { name: 'Bauart suchen' }).fill(title);
-    await dialog
-      .getByRole('combobox', { name: 'Bauart', exact: true })
-      .selectOption(key);
     const detail = dialog.getByRole('article', { name: title, exact: true });
     const canvas = detail.locator('canvas');
     await expect(canvas).toBeVisible();

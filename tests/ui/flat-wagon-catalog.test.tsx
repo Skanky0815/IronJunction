@@ -7,8 +7,11 @@ it('shows both Prussian variants together with their own prices and actual portr
   fireEvent.click(screen.getByRole('button', { name: 'Menü' }));
   fireEvent.click(screen.getByRole('button', { name: 'Fahrzeugkatalog' }));
   const scope = within(screen.getByRole('dialog', { name: 'Fahrzeugkatalog' }));
-  fireEvent.click(scope.getByRole('tab', { name: 'Wagen · Güter' }));
-  fireEvent.click(scope.getByRole('button', { name: /II d 5/ }));
+  fireEvent.click(scope.getByRole('tab', { name: 'Güterwagen' }));
+  fireEvent.click(scope.getByRole('button', { name: /^Sml Blatt/ }));
+  fireEvent.change(scope.getByRole('combobox', { name: 'Bauart' }), {
+    target: { value: 'smlpr' },
+  });
   for (const [key, variant, price] of [
     ['smlpr', 'iid5', '5.200 M'],
     ['smlprcab', 'iid5-cab', '5.700 M'],

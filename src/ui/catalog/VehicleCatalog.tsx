@@ -5,39 +5,56 @@ import { RailwayFilter } from '../common/RailwayFilter';
 import { useMemo, useState } from 'react';
 import { Dialog } from '../common/Dialog';
 import { Tabs } from '../common/Tabs';
-import type { CatalogEntry, CatalogGroup } from './catalog-entries';
+import type { CatalogEntry } from './catalog-entries';
+import {
+  cardsBySection,
+  catalogCards,
+  type CatalogCard,
+} from './catalog-groups';
+import {
+  CATALOG_DIVISIONS,
+  CATALOG_SECTIONS,
+  type CatalogDivisionId,
+  type CatalogSectionId,
+} from './catalog-taxonomy';
 import { catalogEntries } from './catalog-source';
 import { FamilyCatalogDetail } from './FamilyCatalogDetail';
-import {
-  groupCatalogFamilies,
-  catalogMatches,
-  exactCatalogMatch,
-} from './catalog-families';
+import { catalogMatches, exactCatalogMatch } from './catalog-families';
 
-const groups: (readonly [CatalogGroup, string])[] = [
-  ['S', 'Loks · S'],
-  ['P', 'Loks · P'],
-  ['G', 'Loks · G'],
-  ['T', 'Loks · T'],
-  ['Güter', 'Wagen · Güter'],
-  ['Person', 'Wagen · Person'],
-];
+type CatalogTab = 'S' | 'P' | 'G' | 'T' | CatalogDivisionId;
+
+type TabSpec = {
+  id: CatalogTab;
+  title: string;
+  sections: readonly CatalogSectionId[];
+};
+const tabs = CATALOG_DIVISIONS.flatMap(({ id, title, sections }): TabSpec[] =>
+  id === 'locomotives'
+    ? sections.map((s) => ({
+        id: s.id,
+        title: 'Loks · ' + s.id,
+        sections: [s.id],
+      }))
+    : [{ id, title, sections: sections.map((s) => s.id) }],
+);
+const usedTabs = (catalog: CatalogCard[]) =>
+  tabs.filter((t) => catalog.some((c) => t.sections.includes(c.section)));
 
 function GroupTabs({
+  available,
   value,
   active,
   onChange,
 }: {
-  value: CatalogGroup;
+  available: TabSpec[];
+  value: CatalogTab;
   active: boolean;
-  onChange: (g: CatalogGroup) => void;
+  onChange: (g: CatalogTab) => void;
 }) {
   return (
     <Tabs
       label="Fahrzeuggruppe"
-      items={groups.filter(([group]) =>
-        catalogEntries().some((e) => e.group === group),
-      )}
+      items={available.map(({ id, title }) => [id, title] as const)}
       value={active ? value : null}
       onChange={onChange}
     />
@@ -63,24 +80,41 @@ function SearchField({
   );
 }
 
-const groupTitle = Object.fromEntries(groups);
+const sectionTitle = Object.fromEntries(
+  CATALOG_SECTIONS.map(({ id, title }) => [id, title]),
+);
 
 type ListProps = {
-  entries: CatalogEntry[];
-  selected?: CatalogEntry;
+  entries: CatalogCard[];
+  selected?: CatalogCard;
   query: string;
   choice?: Choice;
   showGroup: boolean;
   onSelect: (id: string) => void;
 };
 function EntryList(props: ListProps) {
+  const sections = props.showGroup ? [] : cardsBySection(props.entries);
   return (
     <ul className="catalog-list" aria-label="Bauarten">
-      {props.entries.map((entry) => (
-        <EntryRow key={entry.id} {...props} entry={entry} />
-      ))}
+      {sections.length > 1 ? (
+        sections.map((section) => (
+          <li key={section.id} className="catalog-section">
+            <h4>{section.title}</h4>
+            <ul aria-label={section.title}>
+              <EntryRows {...props} entries={section.cards} />
+            </ul>
+          </li>
+        ))
+      ) : (
+        <EntryRows {...props} />
+      )}
     </ul>
   );
+}
+function EntryRows(props: ListProps) {
+  return props.entries.map((entry) => (
+    <EntryRow key={entry.id} {...props} entry={entry} />
+  ));
 }
 function EntryRow({
   entry,
@@ -89,7 +123,7 @@ function EntryRow({
   query,
   onSelect,
   showGroup,
-}: ListProps & { entry: CatalogEntry }) {
+}: ListProps & { entry: CatalogCard }) {
   const picked = entry === selected ? choice : undefined;
   const view = catalogSelection(entry, query, picked?.member, picked?.variant);
   return (
@@ -100,20 +134,21 @@ function EntryRow({
       >
         <b>{view.title}</b> <small>{view.subtitle}</small>
         <WagonGoods models={[view.current.portrait.model]} />
-        {showGroup && <small>{groupTitle[entry.group]}</small>}
+        {showGroup && <small>{sectionTitle[entry.section]}</small>}
       </button>
     </li>
   );
 }
 
 function filteredEntries(
-  catalog: CatalogEntry[],
+  catalog: CatalogCard[],
   query: string,
-  group: CatalogGroup,
+  group: CatalogTab,
 ) {
   const searching = !!query.trim();
+  const { sections } = tabs.find((t) => t.id === group)!;
   const entries = catalog.filter((e) =>
-    searching ? catalogMatches(e, query) : e.group === group,
+    searching ? catalogMatches(e, query) : sections.includes(e.section),
   );
   if (searching)
     entries.sort(
@@ -124,22 +159,23 @@ function filteredEntries(
   return entries;
 }
 function useCatalogFilter() {
-  const [group, setGroup] = useState<CatalogGroup>('T');
+  const [chosen, setGroup] = useState<CatalogTab>('T');
   const [query, setQuery] = useState('');
   const searching = query.trim().length > 0;
   const [railway, setRailway] = useState<Railway | null>(null);
-  const catalog = useMemo(() => {
-    const entries = catalogEntries();
-    return groupCatalogFamilies(
-      railway ? entries.filter((e) => e.suppliers.includes(railway)) : entries,
-    );
-  }, [railway]);
+  const catalog = useMemo(
+    () => catalogCards(catalogEntries(), railway),
+    [railway],
+  );
+  const available = usedTabs(catalog);
+  const { id: group } = available.find((t) => t.id === chosen) ?? available[0];
   const entries = filteredEntries(catalog, query, group);
-  const chooseGroup = (g: CatalogGroup) => {
+  const chooseGroup = (g: CatalogTab) => {
     setGroup(g);
     setQuery('');
   };
   return {
+    available,
     group,
     chooseGroup,
     query,
@@ -156,6 +192,7 @@ function CatalogTools(f: ReturnType<typeof useCatalogFilter>) {
     <>
       <div className="catalog-toolbar">
         <GroupTabs
+          available={f.available}
           value={f.group}
           active={!f.searching}
           onChange={f.chooseGroup}

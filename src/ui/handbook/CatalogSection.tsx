@@ -3,13 +3,7 @@ import { Section } from './Figure';
 export function CatalogSection() {
   return (
     <Section title="Fahrzeugkatalog">
-      <p>
-        Öffne den Fahrzeugkatalog im Haupt- oder Pausemenü. Suche nach Gattung
-        oder Bauart. Mit einem Wappen filterst du nach Bahnverwaltung, mit
-        „Alle“ hebst du den Filter auf. Bei einer Gattung mit mehreren Bauarten
-        wählst du zuerst die Bauart und dann die Ausführung, etwa mit oder ohne
-        Bremserhaus. Bild und Daten wechseln mit der Auswahl.
-      </p>
+      <CatalogNavigation />
       <ul>
         <FreightWagons />
         <li>
@@ -28,6 +22,21 @@ export function CatalogSection() {
         </li>
       </ul>
     </Section>
+  );
+}
+
+function CatalogNavigation() {
+  return (
+    <p>
+      Öffne den Fahrzeugkatalog im Haupt- oder Pausemenü. Die Reiter trennen
+      Loks nach S, P, G und T sowie Reisezug-, Güter-, Gepäck-, Post- und
+      Bahndienstwagen. Pwg und Pg findest du bei den Gepäckwagen, den
+      Arbeitswagen X bei den Bahndienstwagen. Die Suche nach Gattung oder Bauart
+      durchsucht alle Reiter. Mit einem Wappen filterst du nach Bahnverwaltung,
+      mit „Alle“ hebst du den Filter auf. Bei einer Gattung mit mehreren
+      Bauarten wählst du zuerst die Bauart und dann die Ausführung, etwa mit
+      oder ohne Bremserhaus. Bild und Daten wechseln mit der Auswahl.
+    </p>
   );
 }
 
