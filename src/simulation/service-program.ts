@@ -1,6 +1,6 @@
 import { moveRun } from './run-cycle';
 import { freightReady, freightMovement } from './freight';
-import { tickNeighbourWagonRequests } from './neighbour-wagon-requests';
+import { tickNeighbourStock } from './neighbour-wagon-requests';
 import { operatingRuns, type OperatingRun } from './operating-runs';
 import type { GameState } from '../shared/types';
 import { duties, firstSlot, type LineId } from './level-services';
@@ -32,7 +32,7 @@ export function startProgram(s: GameState, fixed: boolean) {
   if (fixed) announceExpressGoods(s);
 }
 function advanceRun(s: GameState, trip: OperatingRun, dt: number) {
-  if (trip.kind === 'transfer' && !freightReady(s, trip.run)) return;
+  if (trip.kind === 'transfer' && !freightReady(trip.run)) return;
   const state = trip.kind === 'manual' ? trip : trip.run;
   moveRun(s, state, dt, (c) => {
     if (trip.kind === 'transfer') return freightMovement(s, trip.run, c);
@@ -43,6 +43,6 @@ function advanceRun(s: GameState, trip: OperatingRun, dt: number) {
   });
 }
 export function tickProgram(s: GameState, dt: number) {
-  tickNeighbourWagonRequests(s, dt);
+  tickNeighbourStock(s, dt);
   for (const trip of operatingRuns(s)) advanceRun(s, trip, dt);
 }

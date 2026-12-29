@@ -1,3 +1,4 @@
+import { transferBusyReason } from '../../src/simulation/freight-request';
 import { orderDestination } from '../../src/simulation/economy-wagons';
 import { storeState } from '../../src/simulation/economy-state';
 import { parkShunterInShed } from '../../src/simulation/fixed-timetable';
@@ -129,8 +130,14 @@ describe('automatische Übergabe mit G 8.1', () => {
     const store = storeState(s, 'saw', 'Rundholz')!;
     store.consumed += store.amount;
     store.amount = 0;
-    applyCommand(s, { type: 'freightSchedule', enabled: true, interval: 1800 });
-    until(s, () => s.freight!.visit === 2);
+    s.freight!.enabled = true;
+    s.freight!.interval = 60;
+    s.freight!.nextDue = s.time;
+    const next = s.time + 120;
+    until(s, () => s.time >= next && !transferBusyReason(s));
+    expect(s.freight).toMatchObject({ visit: 1, phase: 'complete' });
+    applyCommand(s, { type: 'requestFreight' });
+    expect(s.freight).toMatchObject({ visit: 2, enabled: false });
     expect(s.freight!.incomingIds.every((id) => !firstIds.includes(id))).toBe(
       true,
     );

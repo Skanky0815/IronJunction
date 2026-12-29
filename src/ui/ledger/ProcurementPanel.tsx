@@ -53,8 +53,7 @@ function Pending(props: Props) {
         ))}
       </ul>
       {deliveryRoute(props.state)?.pickup &&
-        pendingPurchases(props.state).length > 0 &&
-        !props.state.freight?.enabled && (
+        pendingPurchases(props.state).length > 0 && (
           <p className="subtle">
             Die Übergabe forderst du unter Strecke →{' '}
             {deliveryRoute(props.state)?.name} an.

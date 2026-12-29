@@ -15,10 +15,8 @@ import {
 import { directionOf } from '../../src/simulation/transfer-depart';
 import { transferBrakeRule } from '../../src/simulation/transfer-formation';
 import { freightPhase } from '../../src/simulation/freight-phases';
-import {
-  tickNeighbourWagonRequests,
-  requestNeighbourWagons,
-} from '../../src/simulation/neighbour-wagon-requests';
+import { requestNeighbourWagons } from '../../src/simulation/neighbour-wagon-requests';
+import { requestStockTransfer } from '../../src/simulation/neighbour-stock-dispatch';
 import { validateSave } from '../../src/persistence/save';
 
 it.each(stationKeys)(
@@ -78,7 +76,7 @@ it('wählt Einfahrt und Ausfahrt unabhängig von der Portalreihenfolge', () => {
 it('nennt bei der Rückfahrt den tatsächlichen Nachbarn', () => {
   const s = startStation('falkenried', false);
   s.time = 36000;
-  tickNeighbourWagonRequests(s, 0.05);
+  requestStockTransfer(s, 'westhafen', ['reserve-westhafen-60202']);
   expect(s.freight?.collectionOrigin).toBe('westhafen');
   freightPhase(s, 'pwLeaving');
   expect(s.events.at(-1)?.message).toContain('nach Westhafen');

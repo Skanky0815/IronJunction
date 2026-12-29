@@ -1,3 +1,4 @@
+import { watchNeighbourStock } from './neighbour-stock-notice';
 import { pruneEmptyConsists } from './track';
 import { requireNeighbourPortal } from './neighbour-connection';
 import { localName } from './level-services';
@@ -141,26 +142,26 @@ export function setOutWagons(s: GameState, trip: TransferTrip, c: Consist) {
   const track = trip.tracks.setOut;
   c.vehicleIds = c.vehicleIds.filter((id) => !ids.includes(id));
   s.consists.push(parked(s, trip, ids));
-  for (const vehicleId of ids) {
-    delete s.transfers.wagonDestinations[vehicleId];
-    s.transfers.parkedWagons.push({
-      neighbourId: trip.neighbourId,
-      track,
-      vehicleId,
-    });
-  }
+  for (const vehicleId of ids) delete s.transfers.wagonDestinations[vehicleId];
+  placeWagons(s, trip.neighbourId, track, ids);
+}
+
+function placeWagons(
+  s: GameState,
+  neighbourId: string,
+  track: string,
+  ids: string[],
+) {
+  watchNeighbourStock(s, neighbourId, () => {
+    for (const vehicleId of ids)
+      s.transfers.parkedWagons.push({ neighbourId, track, vehicleId });
+  });
 }
 
 export function parkRemainder(s: GameState, trip: TransferTrip, ids: string[]) {
   s.consists.push(parked(s, trip, ids));
   const track = trip.tracks?.receiving;
-  if (track)
-    for (const vehicleId of ids)
-      s.transfers.parkedWagons.push({
-        neighbourId: trip.neighbourId,
-        track,
-        vehicleId,
-      });
+  if (track) placeWagons(s, trip.neighbourId, track, ids);
 }
 
 function compose(s: GameState, trip: TransferTrip, wagonIds: string[]) {

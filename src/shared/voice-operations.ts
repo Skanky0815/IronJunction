@@ -30,6 +30,22 @@ export const OPERATION_LINES: LineTable = {
         `${v.neighbour}. Hier am Kai haste ${wagons(v, 'falkenried')} für die Rückfahrt.`,
     },
   },
+  'stock-worthwhile': {
+    '*': {
+      standard: (v) =>
+        `Hier ${v.neighbour}. Bei mir warten ${wagons(v, 'standard')} auf dich. Eine Übergabe würde sich lohnen.`,
+      falkenried: (v) =>
+        `Hier ${v.neighbour}. Bei mir stehn ${wagons(v, 'falkenried')} für dich rum. Da lohnt sich 'ne Übergabe.`,
+    },
+  },
+  'yard-crowded': {
+    '*': {
+      standard: (v) =>
+        `Hier ${v.neighbour}. Auf Gleis ${v.track} wird der Platz knapp. Bitte hol Wagen ab.`,
+      falkenried: (v) =>
+        `Hier ${v.neighbour}. Uff Gleis ${v.track} wird's eng. Hol mal Wagen ab.`,
+    },
+  },
   'stock-empty': {
     'emil-kroll': {
       standard: () =>

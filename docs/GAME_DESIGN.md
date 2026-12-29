@@ -36,7 +36,7 @@ Die globale Stellwerkswahl trennt Fahrdienstleitung und Lokführer. Automatisch 
 
 ## Wiederkehrender Verkehr (0.7)
 
-Die G8.1 stellt neue Auftragswagen zu und übernimmt fertig gemeldete Abholzüge. Ein konfigurierbarer Takt beginnt nach abgeschlossenem Umlauf und Wendezeit erneut. Eine T11 mit drei Abteilwagen hält regelmäßig 60 Betriebssekunden am Bahnsteig und fährt in wechselnder Richtung weiter. Außerhalb warten Besuchszüge auf freie Infrastruktur; der Spieler bleibt für Rangierarbeit und Fertigmeldung zuständig. Fahrpläne sind vereinfachte Betriebsintervalle ohne Offline-Nachlauf.
+Die G8.1 stellt neue Auftragswagen zu und übernimmt fertig gemeldete Abholzüge. Jeder Umlauf wird einzeln angefordert, einen Wiederholungstakt gibt es nicht. Eine T11 mit drei Abteilwagen hält regelmäßig 60 Betriebssekunden am Bahnsteig und fährt in wechselnder Richtung weiter. Außerhalb warten Besuchszüge auf freie Infrastruktur; der Spieler bleibt für Rangierarbeit und Fertigmeldung zuständig. Fahrpläne sind vereinfachte Betriebsintervalle ohne Offline-Nachlauf.
 
 Die T3 fährt bei einem Ziel bis zum nächsten zuständigen Halt zeigenden Signal vor und merkt ihr ursprüngliches Ziel. Manuell kann der Bediener die vorbereitete Fahrstraße anschließend am Signalhebel freigeben. Automatische Weiterfahrt prüft Fahrweg und Belegung erneut.
 

@@ -73,6 +73,17 @@ export function dispatcherCall(
   };
 }
 
+export function stationCall(s: GameState, neighbourId: string): RadioCall {
+  return {
+    ...neighbourVoice(
+      s,
+      NEIGHBOURS[neighbourId]?.name ?? neighbourId,
+      neighbourId,
+    ),
+    targets: [{ kind: 'industry', id: neighbourId }],
+  };
+}
+
 export function reportReturnBlock(s: GameState, line: TrackLine) {
   const neighbour = neighbourOf(s.network, line.id).name;
   const station = s.network.stations?.[0]?.name;

@@ -44,7 +44,7 @@ export function remainingYardLength(
   );
 }
 
-function parkedLength(s: GameState, neighbourId: string, track: string) {
+export function parkedLength(s: GameState, neighbourId: string, track: string) {
   return s.transfers.parkedWagons
     .filter(
       (w) =>

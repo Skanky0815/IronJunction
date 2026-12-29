@@ -22,6 +22,8 @@ export type VoiceLineId =
   | 'stock-full'
   | 'stock-resumed'
   | 'pickup-ready'
+  | 'stock-worthwhile'
+  | 'yard-crowded'
   | 'shunt-blocked'
   | 'shunt-resumed'
   | 'service-water'

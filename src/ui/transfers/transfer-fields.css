@@ -137,6 +137,24 @@
   min-width: 0;
 }
 
+.neighbour-stock,
+.neighbour-stock > div {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.neighbour-stock {
+  gap: 12px;
+}
+
+.neighbour-stock-wagon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
 .neighbour-wagon-requests > summary {
   cursor: pointer;
   color: var(--text-strong);

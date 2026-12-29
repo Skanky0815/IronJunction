@@ -169,8 +169,8 @@ function TransferDraftInstructions() {
       Abfahrtsprognose. Der Nachbar meldet den Rückzug nach dem Rangieren mit
       seiner tatsächlichen Wagenreihung an. Du kannst die Lok als <b>Lz</b>
       zurückholen. Unter <b>Strecke</b> meldest du auch ohne eigene Fahrt
-      Wagenbedarf. Der Nachbar bietet bei fertiger Ladung oder Platzbedarf
-      selbstständig eine Übergabe an.
+      Wagenbedarf. Der Nachbar stellt die Wagen bereit, schickt sie aber erst,
+      wenn du die Übergabe anforderst.
     </p>
   );
 }
@@ -204,9 +204,9 @@ function OwnTransferText() {
   );
 }
 
-export function TransferSection() {
+function TransferRequest() {
   return (
-    <Section title="Übergaben mit Nachbarbahnhöfen">
+    <>
       <p>
         Wenn du unter <b>Strecke</b> einen Nachbarbahnhof auswählst, siehst du
         dort seine Gleise und Transporte. Prüfe in der Kachel „Übergabe“, ob du
@@ -214,6 +214,23 @@ export function TransferSection() {
         offene Aufträge und bestellte Fahrzeuge. Fehlt Ware, prüfe den Vorrat
         beim Nachbarn.
       </p>
+      <p>
+        <b>Bereitstehende Wagen.</b> Beladene Wagen und Leerwagen sammeln sich
+        beim Nachbarn, bis du sie holst. Von selbst schickt er keine Übergabe.
+        Ab fünf beladenen oder gekauften Wagen oder wenn ein Gleis zu drei
+        Vierteln belegt ist, meldet er sich über Funk. Wähle in der Kachel die
+        Wagen aus, auch für verschiedene Betriebe, und fordere sie gemeinsam mit
+        einer Übergabe an. Gekaufte Fahrzeuge kommen aus Lindenau mit, soweit
+        Zuglänge und Bremsen reichen. Je Anforderung kommt genau ein Zug.
+      </p>
+    </>
+  );
+}
+
+export function TransferSection() {
+  return (
+    <Section title="Übergaben mit Nachbarbahnhöfen">
+      <TransferRequest />
       <p>
         <b>Expressgut.</b> Meldet die Disposition einen Expressgutwagen, hole
         ihn am Zugschluss ab. Stelle ihn zum Entladen an den Güterschuppen. Beim

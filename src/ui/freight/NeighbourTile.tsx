@@ -6,6 +6,7 @@ import { serviceTrain } from '../../simulation/train-services';
 import type { AppCtx } from '../app/derive';
 import { openTransfer } from '../transfers/open-transfer';
 import { NeighbourYardStatus } from './NeighbourYardStatus';
+import { NeighbourStock } from './NeighbourStock';
 import { NeighbourWagonRequests } from './NeighbourWagonRequests';
 import { tripText } from '../transfers/trip-text';
 
@@ -63,7 +64,7 @@ export function NeighbourTile({ ctx, id }: { ctx: AppCtx; id: IndustryId }) {
       <OwnTrips ctx={ctx} id={id} />
       {neighbourId && (
         <>
-          {' '}
+          <NeighbourStock ctx={ctx} neighbourId={neighbourId} />
           <NeighbourWagonRequests ctx={ctx} neighbourId={neighbourId} />
           <NeighbourYardStatus state={ctx.state} neighbourId={neighbourId} />
         </>

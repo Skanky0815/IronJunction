@@ -1,7 +1,12 @@
 import { handover, freightNeighbours } from './level-freight';
 import { addFreightTrain, collectStock } from './freight-request-fleet';
 import { freightOriginName, type FreightOrigin } from './freight-direction';
-import { freightNeedPlan } from './freight-need-plan';
+import {
+  assignmentFor,
+  freightLengthLimit,
+  stockTrain,
+  type StockTransfer,
+} from './freight-stock-train';
 import { neighbourWait } from './industries';
 import { freightBrakeRule } from './freight-brakes';
 import { capable, manBrakes, manBrakesUpTo } from './brake-manning';
@@ -11,7 +16,6 @@ import type {
   FreightTraffic,
   FreightWagonSpec,
   GameState,
-  NeighbourWagonRequest,
 } from '../shared/types';
 import { freightVanId, freightBaggage, visitingFleet } from './freight-fleet';
 import {
@@ -32,36 +36,30 @@ import {
   type LocomotiveAssignment,
 } from './train-services';
 import { COUPLER_GAP } from './track';
-import { MAX_VISITING_TRAIN_LENGTH } from './traffic';
-import { transferPortal } from './freight-phases';
 import { emit } from './engine-events';
 
 type Freight = FreightTraffic;
 
+export function transferBusyReason(s: GameState) {
+  const previous = s.freight;
+  if (!previous) return null;
+  if (
+    previous.phase !== 'complete' ||
+    s.lineBlocks.some((line) =>
+      line.trains.some((train) => train.consistId === previous.consistId),
+    )
+  )
+    return 'Die Übergabe ist bereits angefordert.';
+  if (s.time < previous.availableAt)
+    return `${locomotiveShort(s.vehicles[previous.locomotiveId])} wird in ${freightOriginName(s, previous.collectionOrigin)} für den nächsten Umlauf vorbereitet.`;
+  return null;
+}
+
 function checkRequest(s: GameState, origin: FreightOrigin) {
   if (!freightNeighbours(s).includes(origin))
     throw Error('Keine Übergabe von diesem Nachbarn.');
-  const previous = s.freight;
-  if (
-    previous &&
-    (previous.phase !== 'complete' ||
-      s.lineBlocks.some((line) =>
-        line.trains.some((train) => train.consistId === previous.consistId),
-      ))
-  )
-    throw Error('Die Übergabe ist bereits angefordert.');
-  if (previous && s.time < previous.availableAt)
-    throw Error(
-      `${locomotiveShort(s.vehicles[previous.locomotiveId])} wird in ${freightOriginName(s, previous.collectionOrigin)} für den nächsten Umlauf vorbereitet.`,
-    );
-}
-
-function assignmentFor(s: GameState, assignment?: LocomotiveAssignment) {
-  const v = s.freight && s.vehicles[s.freight.locomotiveId];
-  if (assignment) return assignment;
-  return v
-    ? { id: v.id, model: v.model, number: v.number }
-    : lineFor(s, 'freight').locomotive;
+  const reason = transferBusyReason(s);
+  if (reason) throw Error(reason);
 }
 
 function retireLocomotive(s: GameState, previous: Freight, keep: string) {
@@ -216,13 +214,12 @@ type NewState = {
   specs: FreightWagonSpec[];
   stockIds: string[];
   stationId: string;
-  yardTrack?: string;
-  request?: NeighbourWagonRequest;
+  transfer?: StockTransfer;
 };
 
 function newState(s: GameState, p: NewState): Freight {
   const previous = s.freight;
-  const { locomotiveId, incomingIds, request } = p;
+  const { locomotiveId, incomingIds, transfer } = p;
   return {
     ...deliverySource(p),
     stationId: p.stationId,
@@ -234,14 +231,14 @@ function newState(s: GameState, p: NewState): Freight {
       s,
       locomotiveId,
       incomingIds,
-      request?.neighbourId,
+      transfer?.neighbourId,
     ),
     wagons: p.specs,
     cooldown: 0,
     waitReason: '',
     visit: p.visit,
     history: previous?.history ?? [],
-    enabled: previous?.enabled ?? false,
+    enabled: false,
     interval: previous?.interval ?? 1800,
     nextDue: s.time,
     availableAt: s.time,
@@ -250,11 +247,11 @@ function newState(s: GameState, p: NewState): Freight {
 
 function deliverySource(p: NewState) {
   return (
-    p.request && {
-      collectionOrigin: p.request.neighbourId,
+    p.transfer && {
+      collectionOrigin: p.transfer.neighbourId,
       deliveryOnly: true,
       stockIds: p.stockIds,
-      ...(p.yardTrack ? { yardTrack: p.yardTrack } : {}),
+      yardTrack: p.transfer.yardTrack,
     }
   );
 }
@@ -263,31 +260,30 @@ export function requestFreight(
   s: GameState,
   assignment?: LocomotiveAssignment,
   stationId?: string,
-  request?: NeighbourWagonRequest,
-  requestedStock?: { ids: string[]; track: string },
+  transfer?: StockTransfer,
 ) {
-  checkRequest(s, request?.neighbourId ?? handover(s));
+  checkRequest(s, transfer?.neighbourId ?? handover(s));
   const station = stationOf(s.network, stationId ?? s.freight?.stationId);
   const visit = (s.freight?.visit ?? 0) + 1;
   const assigned = assignmentFor(s, assignment);
-  const plan = request
-    ? specialDelivery(s, assigned, request, requestedStock?.ids ?? [])
+  const plan = transfer
+    ? stockTrain(s, transfer.neighbourId, transfer.stockIds, assigned)
     : deliveryPlan(s, visit, assigned, station.id);
   retirePrevious(s, s.freight, plan.locomotive.id);
   prepareService(s, plan.locomotive);
   const { visiting, purchases, incoming } = installDelivery(s, visit, plan);
-  addFreightTrain(s, plan.locomotive.id, incoming, request?.neighbourId);
+  addFreightTrain(s, plan.locomotive.id, incoming, transfer?.neighbourId);
   s.freight = newState(s, {
     visit,
     locomotiveId: plan.locomotive.id,
     incomingIds: incoming,
     specs: plan.specs,
     stockIds: plan.stockIds,
-    yardTrack: requestedStock?.track,
     stationId: station.id,
-    request,
+    transfer,
   });
-  reportRequest(s, plan, visit, visiting.length, purchases.length);
+  if (transfer) reportStock(s, plan.stockIds, visit, purchases.length);
+  else reportRequest(s, plan, visit, visiting.length, purchases.length);
 }
 
 function retirePrevious(
@@ -315,19 +311,18 @@ function installDelivery(
   };
 }
 
-function specialDelivery(
+function reportStock(
   s: GameState,
-  assignment: LocomotiveAssignment,
-  request: NeighbourWagonRequest,
-  stockIds: string[],
+  ids: string[],
+  visit: number,
+  purchases: number,
 ) {
-  const locomotive = serviceEngine(s, lineFor(s, 'freight'), assignment);
-  const limit = freightLengthLimit(s, request.neighbourId);
-  return freightNeedPlan(s, locomotive, limit, request, stockIds);
-}
-
-function freightLengthLimit(s: GameState, origin: FreightOrigin) {
-  return Math.min(MAX_VISITING_TRAIN_LENGTH, transferPortal(s, origin).zone);
+  const loaded = ids.filter((id) => s.vehicles[id].load > 0).length;
+  emit(
+    s,
+    `Übergabe ${visit} aus ${freightOriginName(s, s.freight?.collectionOrigin)}: ${loaded} beladene und ${ids.length - loaded} leere Wagen, ${purchases} gekaufte Fahrzeuge.`,
+    'success',
+  );
 }
 
 function reportRequest(

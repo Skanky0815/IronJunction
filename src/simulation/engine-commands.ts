@@ -25,6 +25,7 @@ import {
   startShunting,
 } from './shunting-plan';
 import { buyVehicle } from './procurement';
+import { watchPurchases } from './neighbour-stock-notice';
 import { setPurchasePickup } from './purchase-pickup';
 import { driveToCoalCrane } from './engine-coal-crane';
 import { driveToWaterCrane } from './engine-water-crane';
@@ -44,7 +45,7 @@ import { givePrecedence } from './dispatching';
 import { stampTrain } from './timetable';
 import { assignLocomotive, classAssignment } from './locomotive-assignment';
 import { assignTrainFormation } from './passenger-formation';
-import { automaticConsist, configureFreight, requestFreight } from './freight';
+import { automaticConsist, requestFreight } from './freight';
 import { foreignFreightModel } from './freight-locomotive';
 import { assignTransportWagon } from './wagon-assignment';
 import { cancelTransport } from './economy';
@@ -118,7 +119,6 @@ const formationCommand: GlobalHandlers['assignTrainFormation'] = (s, c) =>
   assignTrainFormation(s, c.service, c.formation);
 function serviceHandlers(): Pick<
   GlobalHandlers,
-  | 'freightSchedule'
   | 'passengerSchedule'
   | 'throughSchedule'
   | 'requestFreight'
@@ -128,7 +128,6 @@ function serviceHandlers(): Pick<
   | 'stampTrain'
 > {
   return {
-    freightSchedule: (s, c) => configureFreight(s, c.enabled, c.interval),
     passengerSchedule: (s, c) =>
       configurePassenger(
         s,
@@ -225,8 +224,10 @@ function procurementHandlers(): Pick<
   'buyVehicle' | 'purchasePickup'
 > {
   return {
-    buyVehicle: (s, c) => buyVehicle(s, c.model, c.administration),
-    purchasePickup: (s, c) => setPurchasePickup(s, c.purchaseId, c.pickup),
+    buyVehicle: (s, c) =>
+      watchPurchases(s, () => buyVehicle(s, c.model, c.administration)),
+    purchasePickup: (s, c) =>
+      watchPurchases(s, () => setPurchasePickup(s, c.purchaseId, c.pickup)),
   };
 }
 function lineHandlers(): Pick<

@@ -2,21 +2,52 @@ import { GoodsLabel } from '../common/WagonGoods';
 import { useState } from 'react';
 import type { NeighbourWagonRequest, WagonNeed } from '../../shared/types';
 import { validWagonNeed } from '../../simulation/transfer-wagon-need';
+import { requestedWagons } from '../../simulation/neighbour-wagon-requests';
+import { stockTransferReason } from '../../simulation/neighbour-stock-dispatch';
 import type { AppCtx } from '../app/derive';
 import { WagonNeedFields } from '../transfers/WagonNeedFields';
 
 type Props = { ctx: AppCtx; neighbourId: NeighbourWagonRequest['neighbourId'] };
 
+function RequestTransfer(p: Props & { request: NeighbourWagonRequest }) {
+  const { ctx, neighbourId, request } = p;
+  const wagonIds = requestedWagons(ctx.state, request);
+  if (wagonIds.length < request.need.count) return null;
+  const reason = stockTransferReason(ctx.state, neighbourId, wagonIds);
+  return (
+    <button
+      className="secondary compact"
+      disabled={!!reason}
+      title={reason ?? undefined}
+      onClick={() =>
+        ctx.command({ type: 'requestStockTransfer', neighbourId, wagonIds })
+      }
+    >
+      Übergabe dafür anfordern
+    </button>
+  );
+}
+
 function WaitingRequests({ ctx, neighbourId }: Props) {
   const requests = ctx.state.transfers.wagonRequests.filter(
     (r) => r.neighbourId === neighbourId,
   );
-  return requests.map(({ id, need }) => (
-    <div className="neighbour-wagon-request" key={id}>
+  return requests.map((request) => (
+    <WaitingRequest key={request.id} {...{ ctx, neighbourId, request }} />
+  ));
+}
+
+function WaitingRequest(p: Props & { request: NeighbourWagonRequest }) {
+  const { ctx, request } = p;
+  const { id, need } = request;
+  const ready = requestedWagons(ctx.state, request).length;
+  return (
+    <div className="neighbour-wagon-request">
       <span>
-        Offen · {need.count} × {need.classKey.toUpperCase()} ·{' '}
-        <GoodsLabel id={need.commodity} />
+        {ready}/{need.count} bereit · {need.classKey.toUpperCase()} ·{' '}
+        <GoodsLabel id={need.loaded ? need.commodity : null} />
       </span>
+      <RequestTransfer {...p} />
       <button
         className="secondary compact"
         onClick={() =>
@@ -26,7 +57,7 @@ function WaitingRequests({ ctx, neighbourId }: Props) {
         Stornieren
       </button>
     </div>
-  ));
+  );
 }
 
 export function NeighbourWagonRequests({ ctx, neighbourId }: Props) {
@@ -40,10 +71,6 @@ export function NeighbourWagonRequests({ ctx, neighbourId }: Props) {
     <details className="neighbour-wagon-requests">
       <summary>Wagenbedarf melden</summary>
       <WaitingRequests {...{ ctx, neighbourId }} />
-      {ctx.state.freight?.collectionOrigin === neighbourId &&
-        ctx.state.freight.phase !== 'complete' && (
-          <p>Übergabe für Wagenbedarf gebildet.</p>
-        )}
       <WagonNeedFields
         {...{ ctx, neighbourId }}
         value={need}

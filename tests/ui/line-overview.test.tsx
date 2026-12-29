@@ -209,6 +209,28 @@ describe('Streckenübersicht', () => {
     );
   });
 
+  it('fordert bereitstehende Wagen erst auf Knopfdruck gemeinsam an', () => {
+    const s = createWorld();
+    s.time = 10 * 3600;
+    const game = renderShell(s, null);
+    game.run(6);
+    openOverview();
+    fireEvent.click(screen.getByRole('button', { name: 'Bahnhof Westhafen' }));
+    const stock = within(detail()).getByRole('region', {
+      name: 'Bereitstehende Wagen',
+    });
+    expect(game.latest.state.freight).toBeUndefined();
+    fireEvent.click(within(stock).getByRole('checkbox', { name: /SSml/ }));
+    fireEvent.click(
+      within(stock).getByRole('button', {
+        name: 'Übergabe mit 2 Wagen anfordern',
+      }),
+    );
+    expect(game.latest.state.freight?.stockIds).toHaveLength(2);
+    fireEvent.click(within(stock).getByRole('checkbox', { name: /Omk/ }));
+    expect(stock.textContent).toContain('bereits angefordert');
+  });
+
   it('zeigt die Nachbarbahnhöfe unter der Karte statt in Betriebe', () => {
     const s = createWorld();
     const { tracks } = neighbourOf(s.network, 'east');

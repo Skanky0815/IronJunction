@@ -85,7 +85,8 @@ function RadioSenders() {
       </li>
       <li>
         <b>Fahrdienstleiter</b> beantworten deine Fahrwünsche. Die Nachbarn
-        melden Ankunftszeiten und bereitgestellte Rückfahrwagen.
+        melden Ankunftszeiten und bereitgestellte Rückfahrwagen. Sie sagen auch
+        Bescheid, wenn sich eine Übergabe lohnt oder ein Gleis voll wird.
       </li>
       <li>
         <b>Rangierer</b> melden den Abstand zum Ziel, den Halt und

@@ -3,6 +3,7 @@ import {
   cancelNeighbourWagonRequest,
   requestNeighbourWagons,
 } from './neighbour-wagon-requests';
+import { requestStockTransfer } from './neighbour-stock-dispatch';
 import { setTransferWagonDestination } from './transfer-wagon-note';
 import { discardTransferDraft, saveTransferDraft } from './transfer-drafts';
 
@@ -13,6 +14,7 @@ export function transferDraftHandlers(): Pick<
   | 'discardTransferDraft'
   | 'requestNeighbourWagons'
   | 'cancelNeighbourWagonRequest'
+  | 'requestStockTransfer'
 > {
   return {
     setTransferWagonDestination: (s, c) =>
@@ -21,6 +23,8 @@ export function transferDraftHandlers(): Pick<
       requestNeighbourWagons(s, c.neighbourId, c.need),
     cancelNeighbourWagonRequest: (s, c) =>
       cancelNeighbourWagonRequest(s, c.requestId),
+    requestStockTransfer: (s, c) =>
+      requestStockTransfer(s, c.neighbourId, c.wagonIds),
     saveTransferDraft: (s, c) => saveTransferDraft(s, c.draft),
     discardTransferDraft: (s, c) => discardTransferDraft(s, c.locomotiveId),
   };

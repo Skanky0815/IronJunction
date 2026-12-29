@@ -137,6 +137,11 @@ export type Command =
       need: WagonNeed;
     }
   | { type: 'cancelNeighbourWagonRequest'; requestId: string }
+  | {
+      type: 'requestStockTransfer';
+      neighbourId: NeighbourWagonRequest['neighbourId'];
+      wagonIds: string[];
+    }
   | { type: 'saveTransferDraft'; draft: TransferDraft }
   | { type: 'discardTransferDraft'; locomotiveId: string }
   | { type: 'cancelTransfer'; locomotiveId: string }
@@ -155,7 +160,6 @@ export type Command =
       vehicleId: string;
       amount: number;
     }
-  | { type: 'freightSchedule'; enabled: boolean; interval: number }
   | {
       type: 'passengerSchedule';
       enabled: boolean;

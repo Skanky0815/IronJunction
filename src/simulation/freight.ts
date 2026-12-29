@@ -1,13 +1,12 @@
 import { groupBlocked } from './wagon-handover';
 import { slotRuns } from './operating-runs';
 import { freightInboundDirection, freightOrigin } from './freight-direction';
-import { tickNeighbourWagonRequests } from './neighbour-wagon-requests';
+import { tickNeighbourStock } from './neighbour-wagon-requests';
 import { recordBypass } from './freight-pw';
 import { freightVanId } from './freight-fleet';
 import { freightBaggage } from './freight-fleet';
 import { stationArrival, stationOf } from './station-arrival';
 import { compositionReason, placementReason } from './freight-ready';
-import { requestFreight } from './freight-request';
 export { requestFreight } from './freight-request';
 import { regularRun } from './operating-runs';
 import type { Consist, GameState } from '../shared/types';
@@ -37,24 +36,6 @@ export function automaticConsist(s: GameState, c: Consist) {
         c.vehicleIds.includes(freightVanId(s)) ||
         (s.freight.phase !== 'complete' &&
           s.freight.outboundConsistId === c.id)))
-  );
-}
-export function configureFreight(
-  s: GameState,
-  enabled: boolean,
-  interval: number,
-) {
-  if (!Number.isInteger(interval) || interval < 60 || interval > 7200)
-    throw Error('Ungültiger Übergabetakt.');
-  if (!s.freight) throw Error('Zuerst den Übergabedienst anfordern.');
-  s.freight.enabled = enabled;
-  s.freight.interval = interval;
-  s.freight.nextDue = s.time + interval;
-  emit(
-    s,
-    enabled
-      ? `Wiederkehrende Übergaben: alle ${interval / 60} Betriebsminuten.`
-      : 'Weitere Übergaben ausgesetzt; der laufende Umlauf wird beendet.',
   );
 }
 export function readyReason(s: GameState, c: Consist): string | null {
@@ -139,20 +120,16 @@ function enterScheduledFreight(s: GameState, f: Freight, c: Consist) {
   });
 }
 export function tickFreight(s: GameState, dt: number) {
-  tickNeighbourWagonRequests(s, dt);
+  tickNeighbourStock(s, dt);
   advanceFreightService(s, dt);
 }
 
 export function advanceFreightService(s: GameState, dt: number) {
   const f = s.freight;
-  if (f && freightReady(s, f))
-    moveRun(s, f, dt, (c) => freightMovement(s, f, c));
+  if (f && freightReady(f)) moveRun(s, f, dt, (c) => freightMovement(s, f, c));
 }
-export function freightReady(s: GameState, f: Freight) {
-  if (f.phase !== 'complete') return true;
-  if (f.enabled && s.time >= f.nextDue && s.time >= f.availableAt)
-    retryFreight(s, f);
-  return false;
+export function freightReady(f: Freight) {
+  return f.phase !== 'complete';
 }
 export function freightMovement(
   s: GameState,
@@ -173,16 +150,4 @@ export function freightMovement(
     },
     proceed: () => advanceFreight(s, f, c),
   };
-}
-
-function retryFreight(s: GameState, f: Freight) {
-  try {
-    requestFreight(s);
-  } catch (error) {
-    freightWaiting(
-      s,
-      error instanceof Error ? error.message : 'Übergabe nicht verfügbar.',
-    );
-    f.nextDue = s.time + 60;
-  }
 }

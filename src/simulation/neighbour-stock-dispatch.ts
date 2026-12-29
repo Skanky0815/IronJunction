@@ -2,82 +2,76 @@ import type {
   GameState,
   NeighbourWagonPlacement,
   NeighbourWagonRequest,
-  WagonNeed,
 } from '../shared/types';
 import { neighbourYard, type YardTrack } from './neighbour-yard-layout';
 import { legacyOccupancy } from './neighbour-yard';
 import { remainingYardLength } from './neighbour-yard-work';
-import { allowedStock } from './transfer-wagon-need';
-import { EPSILON } from './economy-state';
-import { industry } from './industries';
+import { readyStock } from './ready-stock';
+import { neighbourWait } from './industries';
 import { yardRouteFree } from './neighbour-yard-routes';
-import { wagonClass } from './wagon-classes';
+import { freightNeighbours } from './level-freight';
+import { linkedPartner } from './linked-trip';
+import { stationById } from './neighbour-stock';
+import { requestFreight, transferBusyReason } from './freight-request';
+import { stockTrain } from './freight-stock-train';
+import {
+  cancelNeighbourWagonRequest,
+  coveredRequests,
+} from './neighbour-wagon-requests';
+
+export { readyStock } from './ready-stock';
 
 type Station = NeighbourWagonRequest['neighbourId'];
 
-function spaceNeeded(s: GameState, w: NeighbourWagonPlacement) {
-  const track = neighbourYard(w.neighbourId).find((g) => g.id === w.track);
-  return (
-    !!track &&
-    track.roles.some((role) => role === 'park' || role === 'setOut') &&
-    remainingYardLength(s, w, w.track) <= track.length * 0.15
-  );
-}
-
-function needFor(s: GameState, w: NeighbourWagonPlacement): WagonNeed | null {
-  const wagon = s.vehicles[w.vehicleId];
-  const kind = wagonClass(wagon.model);
-  if (!kind?.goods || w.move) return null;
-  const order = s.orders.find((o) => o.vehicleId === w.vehicleId);
+function transferPlan(s: GameState, neighbourId: Station, ids: string[]) {
   if (
-    order?.operation === 'unload' &&
-    order.from === w.neighbourId &&
-    order.phase === 'pending' &&
-    !industry(order.to, s).external &&
-    wagon.load > EPSILON
-  ) {
-    return {
-      count: 1,
-      classKey: kind.key,
-      commodity: order.commodity,
-      destination: order.to,
-      loaded: true,
-    };
-  }
-  if (order || wagon.load > EPSILON || !spaceNeeded(s, w)) return null;
-  return {
-    count: 1,
-    classKey: kind.key,
-    commodity: null,
-    destination: null,
-    loaded: false,
-  };
+    !freightNeighbours(s).includes(neighbourId) ||
+    linkedPartner(s, neighbourId)
+  )
+    throw Error('Keine Übergabe von diesem Nachbarn.');
+  const ready = readyStock(s, neighbourId).map((w) => w.vehicle.id);
+  if (
+    !ids.length ||
+    new Set(ids).size !== ids.length ||
+    ids.some((id) => !ready.includes(id))
+  )
+    throw Error('Bereitstehende Wagen für die Übergabe wählen.');
+  const reason = neighbourWait(neighbourId, s.time, s) ?? transferBusyReason(s);
+  if (reason) throw Error(reason);
+  const { stockIds } = stockTrain(s, neighbourId, ids);
+  const yardTrack = departureTrack(s, neighbourId, ids);
+  if (!yardTrack)
+    throw Error(
+      `Kein freies Aufnahmegleis in ${stationById(s.network, neighbourId)!.name}.`,
+    );
+  return { neighbourId, stockIds, yardTrack };
 }
 
-export function stockDeparture(s: GameState, neighbourId: Station) {
-  for (const w of s.transfers.parkedWagons) {
-    if (
-      w.neighbourId !== neighbourId ||
-      !allowedStock(s, neighbourId, w.vehicleId)
-    )
-      continue;
-    const need = needFor(s, w);
-    const track = need && departureTrack(s, neighbourId, [w.vehicleId]);
-    if (need && track)
-      return {
-        request: { id: '', neighbourId, need },
-        ids: [w.vehicleId],
-        track,
-      };
-  }
-  return null;
-}
-
-export function departureTrack(
+export function stockTransferReason(
   s: GameState,
   neighbourId: Station,
   ids: string[],
 ) {
+  try {
+    transferPlan(s, neighbourId, ids);
+    return null;
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+}
+
+export function requestStockTransfer(
+  s: GameState,
+  neighbourId: Station,
+  ids: string[],
+) {
+  const plan = transferPlan(s, neighbourId, ids);
+  const covered = coveredRequests(s, neighbourId, ids);
+  requestFreight(s, undefined, undefined, plan);
+  for (const { id } of covered) cancelNeighbourWagonRequest(s, id);
+}
+
+function departureTrack(s: GameState, neighbourId: Station, ids: string[]) {
   const positions = s.transfers.parkedWagons.filter(
     (w) =>
       w.neighbourId === neighbourId && !w.move && ids.includes(w.vehicleId),

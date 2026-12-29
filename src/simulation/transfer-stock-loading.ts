@@ -53,6 +53,7 @@ export function prepareNeighbourStock(
   s: GameState,
   neighbourId: NeighbourWagonRequest['neighbourId'],
 ) {
+  const held = heldEmpties(s, neighbourId);
   for (const t of s.economy.transports) {
     if (
       t.from !== neighbourId ||
@@ -65,6 +66,7 @@ export function prepareNeighbourStock(
       (w) =>
         w.neighbourId === neighbourId &&
         !w.move &&
+        !held.has(w.vehicleId) &&
         canLoadFull(s, t, s.vehicles[w.vehicleId]),
     );
     if (candidate && loadStockWagon(s, t, s.vehicles[candidate.vehicleId])) {
@@ -72,6 +74,14 @@ export function prepareNeighbourStock(
       return;
     }
   }
+}
+
+function heldEmpties(s: GameState, neighbourId: string) {
+  return new Set(
+    s.transfers.wagonRequests
+      .filter((r) => r.neighbourId === neighbourId && !r.need.loaded)
+      .flatMap((r) => availableWagonsForNeed(s, neighbourId, r.need)),
+  );
 }
 
 function canLoadFull(s: GameState, t: TransportOrder, wagon: Vehicle) {

@@ -89,7 +89,8 @@ export function guardLinked(
   )
     throw Error('Zum Mitspieler fahren Übergaben ohne Entwurf.');
   if (
-    command.type === 'requestNeighbourWagons' &&
+    (command.type === 'requestNeighbourWagons' ||
+      command.type === 'requestStockTransfer') &&
     linkedPartner(s, command.neighbourId)
   )
     throw Error('Wagen vom Mitspieler kommen nur mit seinen Zügen.');

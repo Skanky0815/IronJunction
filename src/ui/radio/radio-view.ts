@@ -1,3 +1,4 @@
+import { NEIGHBOURS } from '../../simulation/neighbours';
 import { CHARACTERS } from '../../shared/characters';
 import type {
   DomainEvent,
@@ -92,7 +93,7 @@ function signalJump(ctx: AppCtx, id: string): Jump | null {
 
 function industryJump(ctx: AppCtx, id: string): Jump {
   return {
-    label: 'Betrieb öffnen',
+    label: NEIGHBOURS[id] ? 'Bahnhof öffnen' : 'Betrieb öffnen',
     run: () => {
       ctx.ui.select({ kind: 'industry', id });
       ctx.ui.panels.setIndustryDialog(id as IndustryId);
