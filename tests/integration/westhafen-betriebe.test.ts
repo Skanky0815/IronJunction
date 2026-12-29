@@ -45,7 +45,7 @@ it('führt den Fischwagen nach der Beladung mit demselben Auftrag bis zur Entlad
   });
   expect(v.load).toBe(15);
   expect(stock(s, 'k1', 'Seefisch')).toBe(0);
-  expect(stock(s, 'g4', 'Seefisch')).toBe(0);
+  const before = stock(s, 'g4', 'Seefisch');
   train.path = [{ edgeId: 'g4', direction: 1 }];
   train.head = loadingZone(s.network, 'g4').high - 2;
   s.time++;
@@ -54,7 +54,7 @@ it('führt den Fischwagen nach der Beladung mit demselben Auftrag bis zur Entlad
   tickParkedCargo(s, 1);
   tickCargo(s, o.duration);
   releaseUnloadedWagons(s);
-  expect(stock(s, 'g4', 'Seefisch')).toBe(15);
+  expect(stock(s, 'g4', 'Seefisch')).toBeCloseTo(before + 15);
   expect(v.load).toBe(0);
   expect(v.orderId).toBeNull();
   expect(
@@ -129,7 +129,8 @@ it('belädt auf K2 und K3 gleichzeitig aus demselben Bansen', () => {
   s.time += PARKED_CARGO_DELAY;
   tickParkedCargo(s, 1);
   expect(orders.map((o) => o.phase)).toEqual(['working', 'working']);
+  const before = stock(s, 'k2', 'Kohle');
   tickCargo(s, orders[0].duration);
-  expect(stock(s, 'k2', 'Kohle')).toBe(30);
+  expect(stock(s, 'k2', 'Kohle')).toBeCloseTo(before - 30);
   expect(orders.map((o) => s.vehicles[o.vehicleId].load)).toEqual([15, 15]);
 });

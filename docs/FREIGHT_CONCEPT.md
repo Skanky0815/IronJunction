@@ -41,7 +41,7 @@ Vorschlag für die Gleise:
 
 Die Nutzlänge ist der Abstand zwischen den Rangiersignalen an beiden Gleisenden.
 
-Einen zweiten Verteiler gibt es noch nicht. Bis dahin dient Falkenried als Ziel, weil von den Nachbarn nur dieser Bahnhof Ladung aus Westhafen annimmt.
+Einen zweiten Verteiler gibt es noch nicht. Ziele ab Westhafen sind Falkenried mit seinem Bedarf an Kohle und Seefisch sowie die Großstadt, die jede dorthin geschickte Hafenware abnimmt (#417).
 
 Mögliche Engpässe:
 
@@ -57,10 +57,19 @@ Mögliche Engpässe:
 
 ## Mengen und Verbrauch
 
-Ein Zug mit 20 Wagen zu 15 t braucht 300 t Ladung. Zwei heutige Werte passen noch nicht dazu:
+Ein Zug mit 20 Wagen zu 15 t braucht 300 t Ladung. Das Kohlelager in Westhafen fasst 270 t, startet mit 135 t und erhält 150 t am Tag, ein voller Ganzzug passt damit noch nicht.
 
-- Das Kohlelager in Westhafen fasst 180 t und erhält 10 t Nachschub je Stunde.
-- Falkenried nimmt aus Westhafen nur Kohle an, höchstens 60 t. Das sind vier Wagen.
+Westhafen verbraucht als Kreisstadt 196 t am Tag (#417). Alles kommt über den Hafen und wird am Ladehof G4 entladen:
+
+| Ware        | Bedarf (t/Tag) | Quelle | Aufkommen (t/Tag) | Wagen je Tag |
+| ----------- | -------------- | ------ | ----------------- | ------------ |
+| Kohle       | 90             | K2/K3  | 150               | 6            |
+| Seefisch    | 18             | K1     | 45                | 1 bis 2      |
+| Kartoffeln  | 30             | F2     | 36                | 2            |
+| Schnittholz | 30             | F1     | 36                | 2 bis 3      |
+| Stückgut    | 28             | L1     | 36                | 3            |
+
+Falkenried bezieht davon 30 t Kohle und 6 t Seefisch am Tag, das Bw seine Lokkohle. Den Rest kann der Spieler in die Großstadt schicken. Engpass sind die Wagen: Mit den zwei offenen Wagen vom Spielbeginn kommen bei drei Umläufen am Tag rechnerisch etwa 60 bis 75 t Kohle am Ladehof an.
 
 ### Tagesmengen der Rohstofferzeuger
 

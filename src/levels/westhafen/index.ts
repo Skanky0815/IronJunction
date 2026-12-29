@@ -18,8 +18,7 @@ import { throughTrains } from '../network/through-trains';
 import { serviceLines } from '../network/service-lines';
 import { passengerEngine, passengerOrder, baggage } from '../stock';
 import type { LevelData } from '../catalog';
-import { HARBOUR_SITES, WESTHAFEN_INDUSTRIES, FALKENRIED } from './industries';
-import { depotIndustry } from '../industry-kit';
+import { HARBOUR_SITES, westhafenSites } from './industries';
 import { exchange } from '../network/exchange';
 import { treatment } from '../depot';
 import { harbourTable, cleaning } from './depot';
@@ -322,7 +321,7 @@ export const westhafen: LevelData = {
   defaultPlatforms: platforms,
   links: westhafenLinks,
   loading: westhafenLoading,
-  sites: [...WESTHAFEN_INDUSTRIES, depotIndustry(8), FALKENRIED],
+  sites: westhafenSites,
   freight: {
     initial: [],
     demand: 'stock',

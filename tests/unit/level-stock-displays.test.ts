@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { levelData } from '../../src/levels/catalog';
 import { stationKeys } from '../../src/shared/district';
 import { startStation } from '../../src/simulation/district';
-import { storeState } from '../../src/simulation/economy-state';
+import { industryState, storeState } from '../../src/simulation/economy-state';
 import { visibleStocks } from '../../src/rendering/world-view-industry-stock';
 import {
   modelShare,
@@ -64,10 +64,11 @@ it('gewichtet den gemeinsamen Lagerplatz nach Kapazitäten und trennt gleiche Wa
   const get = (id: string) =>
     visibleStocks(s, visible).find((v) => v.id === id)!;
   const before = get('fish').key;
+  for (const store of industryState(s, 'g4').stores) store.amount = 0;
   expect(get('yard').key).toBe('0');
   storeState(s, 'g4', 'Seefisch')!.amount = 30;
   expect(get('yard').key).toBe('1');
-  storeState(s, 'g4', 'Kohle')!.amount = 60;
+  storeState(s, 'g4', 'Kohle')!.amount = 120;
   expect(get('yard').key).toBe('2');
   expect(get('fish').key).toBe(before);
   expect(visibleStocks(s, {})).toEqual([]);

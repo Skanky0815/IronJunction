@@ -1,1 +1,1 @@
-export const SAVE_VERSION = 123;
+export const SAVE_VERSION = 124;

@@ -56,6 +56,7 @@ it('isoliert die Hafenflotte und die virtuellen Nachbarn', () => {
     'f2',
     'falkenried',
     'g4',
+    'grossstadt',
     'k1',
     'k2',
     'l1',

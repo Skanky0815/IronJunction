@@ -37,6 +37,7 @@ function IndustrySection() {
       </p>
       <HarbourGoods />
       <TownSupply />
+      <HarbourTownSupply />
       <StockFigures />
       <StockNotes />
       <ProductionHours />
@@ -88,6 +89,21 @@ function TownSupply() {
       Stückgut, Post, Fisch und Kartoffeln gehören an den Güterschuppen, dort
       arbeiten zwei Kolonnen. Lindenau nimmt Schotter und Schnittholz auch über
       den eigenen Bedarf hinaus ab.
+    </p>
+  );
+}
+
+function HarbourTownSupply() {
+  return (
+    <p>
+      Westhafen ist eine Kreisstadt und braucht fast dreimal so viel wie
+      Falkenried. Rechne am Tag mit sechs Wagen Kohle und acht bis zehn Wagen
+      Fisch, Kartoffeln, Schnittholz und Stückgut. Alles entlädst du am Ladehof
+      G4, die Ware kommt von K1, K2, K3, F1, F2 und L1. Wer G4 nur mit einzelnen
+      Wagen bedient, kommt nicht nach: Sammle Gruppen und kaufe bei Bedarf Wagen
+      zu. Was im Hafen übrig bleibt, nimmt die Großstadt jederzeit ab. Wähle sie
+      bei „Beladen bei …“ als Ziel und schicke den Wagen als eigene Übergabe
+      dorthin.
     </p>
   );
 }

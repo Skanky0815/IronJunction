@@ -1,10 +1,10 @@
 import type { CharacterId } from '../../shared/characters';
 import { exchange } from '../network/exchange';
 import type { Commodity } from '../../shared/types';
-import type {
-  IndustryConfig,
-  StoreConfig,
-} from '../../simulation/industry-config';
+import type { Hours, IndustryConfig } from '../../simulation/industry-config';
+import { ALL_DAY, depotIndustry, store } from '../industry-kit';
+import { townRecipes, townSupply } from '../town-supply';
+import { FALKENRIED_SUPPLY } from '../falkenried/industries';
 
 export const HARBOUR_PEOPLE = {
   k1: 'grete-aalbers',
@@ -18,16 +18,14 @@ export const HARBOUR_PEOPLE = {
 export const HARBOUR_SITES = ['k1', 'f1', 'f2', 'k2', 'l1', 'g4'] as const;
 type HarbourSite = (typeof HARBOUR_SITES)[number];
 
-function supply(commodity: Commodity, initial: number): StoreConfig {
-  return {
-    commodity,
-    role: 'output',
-    capacity: initial * 3,
-    initial,
-    minimum: 0,
-    target: 0,
-  };
-}
+export const WESTHAFEN_SUPPLY = townSupply('kreisstadt', {
+  Seefisch: 18,
+  Kartoffeln: 30,
+  Kohle: 90,
+  Schnittholz: 30,
+  Stückgut: 28,
+});
+const TOWN_HOURS: Hours = [[6, 20]];
 
 function batchRecipe(name: string, commodity: Commodity, amount: number) {
   return { name, inputs: [], outputs: [{ commodity, amount }], duration: 3600 };
@@ -38,8 +36,7 @@ function source(
   loadingSide: 1 | -1,
   commodity: Commodity,
   batch: string,
-  tonnes: number,
-  rate: number,
+  [capacity, initial, rate]: number[],
 ): IndustryConfig {
   return {
     id: siding,
@@ -49,7 +46,7 @@ function source(
     name,
     external: false,
     loadingSide,
-    stores: [supply(commodity, tonnes)],
+    stores: [store(commodity, 'output', [capacity, initial, 0, 0])],
     recipes: [batchRecipe(batch, commodity, rate)],
     hours: [[6, 18]],
     loading: [[6, 20]],
@@ -58,23 +55,12 @@ function source(
   };
 }
 
-function demand(commodity: Commodity, target: number): StoreConfig {
-  return {
-    commodity,
-    role: 'input',
-    capacity: target * 2,
-    initial: 0,
-    minimum: 5,
-    target,
-  };
-}
-
 const deliveries = [
-  demand('Seefisch', 15),
-  demand('Schnittholz', 14),
-  demand('Kartoffeln', 12),
-  demand('Kohle', 30),
-  demand('Stückgut', 10),
+  store('Seefisch', 'input', [40, 7, 8, 22]),
+  store('Schnittholz', 'input', [60, 12, 15, 42]),
+  store('Kartoffeln', 'input', [60, 12, 15, 45]),
+  store('Kohle', 'input', [180, 40, 45, 135]),
+  store('Stückgut', 'input', [50, 10, 12, 40]),
 ];
 
 export const FALKENRIED: IndustryConfig = {
@@ -83,30 +69,53 @@ export const FALKENRIED: IndustryConfig = {
   name: 'Falkenried',
   external: true,
   siding: null,
-  stores: [demand('Kohle', 30)],
-  recipes: [
-    {
-      name: 'Kohle verteilen',
-      inputs: [{ commodity: 'Kohle', amount: 10 }],
-      outputs: [],
-      duration: 3600,
-    },
+  stores: [
+    store('Kohle', 'input', [60, 0, 5, 30]),
+    store('Seefisch', 'input', [20, 15, 5, 15]),
   ],
-  hours: [[0, 24]],
-  loading: [[0, 24]],
+  recipes: townRecipes(FALKENRIED_SUPPLY, ALL_DAY, ['Kohle', 'Seefisch']),
+  hours: ALL_DAY,
+  loading: ALL_DAY,
+};
+
+export const CITY: IndustryConfig = {
+  id: 'grossstadt',
+  name: 'Großstadt',
+  external: true,
+  openDemand: true,
+  siding: null,
+  stores: deliveries.map(({ commodity }) =>
+    store(commodity, 'input', [20, 0, 0, 0]),
+  ),
+  recipes: [],
+  hours: ALL_DAY,
+  loading: ALL_DAY,
 };
 
 export const WESTHAFEN_INDUSTRIES: IndustryConfig[] = [
-  source('k1', 'Fischschuppen · K1', -1, 'Seefisch', 'Fischanlandung', 15, 2),
-  source('f1', 'Holzlager · F1', 1, 'Schnittholz', 'Bretter stapeln', 14, 2),
+  source(
+    'k1',
+    'Fischschuppen · K1',
+    -1,
+    'Seefisch',
+    'Fischanlandung',
+    [90, 15, 3.75],
+  ),
+  source(
+    'f1',
+    'Holzlager · F1',
+    1,
+    'Schnittholz',
+    'Bretter stapeln',
+    [60, 14, 3],
+  ),
   source(
     'f2',
     'Lebensmittelschuppen · F2',
     -1,
     'Kartoffeln',
     'Kartoffeln sortieren',
-    12,
-    2,
+    [60, 12, 3],
   ),
   source(
     'k2',
@@ -114,10 +123,9 @@ export const WESTHAFEN_INDUSTRIES: IndustryConfig[] = [
     1,
     'Kohle',
     'Bansen auffüllen',
-    60,
-    10,
+    [270, 135, 12.5],
   ),
-  source('l1', 'Frachtkai · L1', 1, 'Stückgut', 'Schiff löschen', 10, 1),
+  source('l1', 'Frachtkai · L1', 1, 'Stückgut', 'Schiff löschen', [60, 10, 3]),
   {
     id: 'g4',
     report: 'receiving',
@@ -127,13 +135,12 @@ export const WESTHAFEN_INDUSTRIES: IndustryConfig[] = [
     external: false,
     loadingSide: 1,
     stores: deliveries,
-    recipes: deliveries.map(({ commodity, target }) => ({
-      name: commodity + ' ausliefern',
-      inputs: [{ commodity, amount: Math.ceil(target / 8) }],
-      outputs: [],
-      duration: 3600,
-    })),
-    hours: [[6, 20]],
+    recipes: townRecipes(
+      WESTHAFEN_SUPPLY,
+      TOWN_HOURS,
+      deliveries.map((d) => d.commodity),
+    ),
+    hours: TOWN_HOURS,
     loading: [[6, 20]],
     unloadGangs: 8,
     secondsPerTonne: {
@@ -144,4 +151,11 @@ export const WESTHAFEN_INDUSTRIES: IndustryConfig[] = [
       Stückgut: 60,
     },
   },
+];
+
+export const westhafenSites: IndustryConfig[] = [
+  ...WESTHAFEN_INDUSTRIES,
+  depotIndustry(8),
+  FALKENRIED,
+  CITY,
 ];
