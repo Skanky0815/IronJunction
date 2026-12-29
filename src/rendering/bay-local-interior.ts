@@ -31,10 +31,10 @@ function closet(h: number, service: boolean) {
   const y = service ? 0.495 : -1.47;
   const x = -h + (service ? 1.49 : 1.04);
   return [
-    box(x, y, 1.205, 0.052, 0.975, 1.88, partition),
+    box(x, y, 1.205, 0.052, service ? 0.975 : 0.925, 1.88, partition),
     box(
       -h + 0.08,
-      service ? 0.49 : -0.545,
+      service ? 0.49 : -0.6,
       1.205,
       service ? 0.7 : x + h - 0.08,
       0.055,

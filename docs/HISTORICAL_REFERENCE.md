@@ -992,7 +992,7 @@ Für die [Bauart 1908/09 mit Blindwelle](https://de.wikipedia.org/wiki/Bayerisch
 
 ### Bayerische Lokalbahnwagen im Testgleis (#352)
 
-Die Typenzeichnungen zu [BCL Bay 05](https://de.wikipedia.org/wiki/Datei:BCL_Bay_05.tif), [CL Bay 06a](https://de.wikipedia.org/wiki/Datei:CL_Bay_06a.tif) und [CL Bay 06b](https://de.wikipedia.org/wiki/Datei:CL_Bay_06b.tif) bestimmen Fensterachsen, Bühnen, Dachaufbauten und Abteilaufteilung. Alle drei haben 5 m Achsstand. Für den CL Bay 06b folgt der Kasten mit 5,85 m der [Einzelbeschreibung](https://de.wikipedia.org/wiki/CL_Bay_06b). Die [Spalter Übersicht](https://www.spalter-bockl.info/wagen.html) nennt für beide CL 5,81 m. Die Länge über Puffer bleibt bei beiden 8,834 m.
+Die Typenzeichnungen zu [BCL Bay 05](https://de.wikipedia.org/wiki/Datei:BCL_Bay_05.tif), [CL Bay 06a](https://de.wikipedia.org/wiki/Datei:CL_Bay_06a.tif) und [CL Bay 06b](https://de.wikipedia.org/wiki/Datei:CL_Bay_06b.tif) bestimmen Fensterachsen, Bühnen, Dachaufbauten und Abteilaufteilung. Alle drei haben 5 m Achsstand. Für den CL Bay 06b folgt der Kasten mit 5,85 m der [Einzelbeschreibung](https://de.wikipedia.org/wiki/CL_Bay_06b). Die [Spalter Übersicht](https://www.spalter-bockl.info/wagen.html) nennt für beide CL 5,81 m. Die Länge über Puffer bleibt bei beiden 8,834 m. Die Stirntüren sind nach den Typenzeichnungen 580 mm breite, aus der Mitte versetzte Schiebetüren, deren Blatt in der Wand läuft.
 
 Die Vorschau zeigt die Länderbahnzeit um 1910 mit zweiter und dritter Klasse im BCL. Farbton und Anschriften sind Annäherungen anhand der bayerischen Wagen im Projekt und der Modellaufnahmen in [Trainini 12/2015, S. 11](https://www.trainini.de/fileadmin/media/Magazin/2015/Trainini_2015-12.pdf#page=11). Bänke und Beschläge sind vereinfacht.
 

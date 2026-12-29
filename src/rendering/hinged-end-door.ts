@@ -15,6 +15,8 @@ const part = (id: string, shapes: Part['shapes'], origin = p()): Part => ({
 export type EndDoorway = { half: number; stile: number };
 export const LUGGAGE_DOORWAY: EndDoorway = { half: 0.56, stile: 0.146 };
 export const AISLE_DOORWAY: EndDoorway = { half: 0.32, stile: 0.1 };
+export const endDoorway = (v: string) =>
+  v === 'wueGep' ? LUGGAGE_DOORWAY : AISLE_DOORWAY;
 export const doorLeafWidth = (d: EndDoorway) => 2 * d.half - 0.004;
 
 function leafPanels(e: number, d: EndDoorway) {

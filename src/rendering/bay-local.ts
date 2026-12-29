@@ -1,9 +1,11 @@
 import { cap, gables, roofZ, roofPaint } from './local-roof-cap';
+import { endDoorway, hingedEndDoor } from './hinged-end-door';
 import {
-  AISLE_DOORWAY,
-  hingedEndDoor,
-  LUGGAGE_DOORWAY,
-} from './hinged-end-door';
+  pocketCar,
+  pocketCenter,
+  pocketEndDoor,
+  pocketOpening,
+} from './pocket-end-door';
 import * as baggage from './swabian-baggage';
 import * as gear from './swabian-bogies';
 import { serviceDoor } from './local-service-door';
@@ -230,10 +232,17 @@ function wall(v: LocalKey, s: number) {
   if (swabian(v)) return part(v + ':wall:' + s, swabianWall(v, s));
   return part(v + ':wall:' + s, [...boards(v, s), ...localLining(v, s)]);
 }
+function endOpening(v: LocalKey, e: number) {
+  if (pocketCar(v)) return pocketOpening(v, e);
+  const half = american(v) ? endDoorway(v).half : 0.56;
+  return { from: -half, to: half, bottom: 1.19, top: 3.08 };
+}
+function endLeaf(v: LocalKey, e: number, h: number) {
+  if (pocketCar(v)) return pocketEndDoor(v, e, h);
+  return american(v) ? hingedEndDoor(e, h, endDoorway(v)) : [door(e, h)];
+}
 function end(v: LocalKey, e: number, h: number) {
   const x = e * (h - 0.043);
-  const way = v === 'wueGep' ? LUGGAGE_DOORWAY : AISLE_DOORWAY;
-  const half = american(v) ? way.half : 0.56;
   const parts = endWallWithOpening(
     {
       at: x - 0.04,
@@ -245,10 +254,9 @@ function end(v: LocalKey, e: number, h: number) {
       color: green,
       material: 'coachPaint',
     },
-    { from: -half, to: half, bottom: 1.19, top: 3.08 },
+    endOpening(v, e),
   );
-  const leaf = american(v) ? hingedEndDoor(e, h, way) : [door(e, h)];
-  return [endPanel(e, h, x, parts), ...leaf];
+  return [endPanel(e, h, x, parts), ...endLeaf(v, e, h)];
 }
 function endPanel(e: number, h: number, x: number, parts: Part['shapes']) {
   const handrail = (s: number) =>
@@ -316,7 +324,7 @@ function anchors(v: LocalKey) {
     a['couplingTrigger:' + e] = p((e * length) / 2, 0, COUPLING_PIN_Z);
     a['gangway:' + e] = p(e * (length / 2 - 0.2), 0, 1.26);
     a['tailDisc:' + e] = p((e * length) / 2, e * 0.875, 1.04);
-    a['door:' + e] = p(e * h, 0, 1.21);
+    a['door:' + e] = p(e * h, pocketCar(v) ? pocketCenter(v, e) : 0, 1.21);
     a['shunter:' + e] = localDeck(v, e);
     for (const s of ends) {
       a['boarding:' + e + ':' + s] = p(e * (h + 0.4), s * 1.295, 1.205);

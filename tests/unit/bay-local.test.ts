@@ -3,6 +3,8 @@ import { brakeEquipment } from '../../src/simulation/freight-brakes';
 import { vehicleBrakemanParts } from '../../src/rendering/vehicle-brakeman';
 import { expect, it } from 'vitest';
 import { placedLocal, localCars } from '../../src/rendering/bay-local';
+import { POCKET_TRAVEL, pocketCar } from '../../src/rendering/pocket-end-door';
+import { partBounds } from '../../src/review/asset-editor/editor-geometry';
 import { american } from '../../src/shared/bay-local-spec';
 import {
   AISLE_DOORWAY,
@@ -103,7 +105,13 @@ for (const key of [
                 p.position.x - original.position.x,
                 p.position.y - original.position.y,
               ),
-            ).toBeCloseTo(p.id === 'local:service' ? 0.66 : 0.68);
+            ).toBeCloseTo(
+              p.id === 'local:service'
+                ? 0.66
+                : pocketCar(key)
+                  ? POCKET_TRAVEL
+                  : 0.68,
+            );
         }
         expect(localDoors(parts, { ...motion, door: 0 })).toEqual(
           parts.filter((p) => opened.some((q) => q.id === p.id)),
@@ -157,3 +165,12 @@ it.each([
       }
     }
 });
+
+it.each(['bcl05', 'cl06a', 'cl06b'] as const)(
+  'keeps the window panes of %s upright in the side walls',
+  (key) => {
+    const bounds = partBounds(placedLocal(key));
+    const { min, max } = bounds.get('local:' + key + ':wall:1')!;
+    expect(max.y - min.y).toBeLessThan(0.15);
+  },
+);

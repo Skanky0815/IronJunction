@@ -1,3 +1,4 @@
+import { POCKET_TRAVEL } from './pocket-end-door';
 import type { CargoDoors } from '../simulation/cargo-doors';
 import { point, transform, type PlacedPart } from './modular/assembly';
 import {
@@ -23,6 +24,8 @@ const entry = (p: PlacedPart) =>
   p.id.startsWith('local:door:') ||
   p.id.startsWith('local:gate:');
 function passageTravel(parts: PlacedPart[]) {
+  if (parts.some((p) => p.id === 'local:door-track:1'))
+    return (e: number) => e * POCKET_TRAVEL;
   if (parts.some((p) => p.id === 'local:partition'))
     return (e: number) => (e > 0 ? 0.74 : 0.58);
   const travel = parts.some((p) => p.id === 'local:load:1') ? 0.81 : 0.68;

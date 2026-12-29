@@ -19,8 +19,8 @@ function windowFrame(x: number, s: number, r: number) {
     s * 1.53 - 0.006,
     windowSill + 0.045,
     2 * r - 0.08,
-    2.962 - windowSill - 0.045,
     0.012,
+    2.962 - windowSill - 0.045,
     r < 0.4 ? 0xf2eee3 : WAGON_GLASS,
   );
   return [
