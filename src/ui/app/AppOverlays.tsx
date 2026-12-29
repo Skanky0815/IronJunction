@@ -1,3 +1,4 @@
+import { OfficePreview } from '../dev/OfficePreview';
 import { LinkedPanel } from '../linked/LinkedPanel';
 import { MenuLayer } from '../menu/MenuLayer';
 import { Check } from 'lucide-react';
@@ -65,6 +66,7 @@ export function AppOverlays({ ctx, error }: { ctx: AppCtx; error: string }) {
       <TransfersDialog ctx={ctx} />
       <LineOverviewDialog ctx={ctx} />
       {DEV_TOOLS && <TrainTemplatesDialog ctx={ctx} />}
+      {DEV_TOOLS && <OfficePreview />}
       <DayDialogs ctx={ctx} />
       {panels.industryDialog && (
         <IndustryOverlay ctx={ctx} id={panels.industryDialog} />

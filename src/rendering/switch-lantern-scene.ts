@@ -1,3 +1,4 @@
+import { lineStop } from './line-motion';
 import { gpuLift } from './gpu/gpu-routing';
 import { bedHeight } from './tracks/track3d/track3d-bed-height';
 import { signalVisible } from './signal-visibility';
@@ -58,13 +59,14 @@ function paintSwitch(
   const visible = signalVisible(p.ground, 4.5, options),
     changed = e.drawable.root.visible !== visible;
   e.drawable.root.visible = visible;
-  advanceLantern(
-    e.motion,
-    p.side,
-    sw.active === sw.branches[1],
-    dt,
-    snap || !visible,
-  );
+  const branch = sw.active === sw.branches[1];
+  if (
+    sw.hand &&
+    !ctx.props.current.state.paused &&
+    branch !== Boolean(e.motion.target)
+  )
+    lineStop(branch ? 'handBranch' : 'handStraight', p.ground);
+  advanceLantern(e.motion, p.side, branch, dt, snap || !visible);
   if (!visible || e.painted === e.motion.angle) return changed;
   e.drawable.paint(e.motion.angle);
   e.painted = e.motion.angle;

@@ -1,3 +1,8 @@
+import { loadOffice } from './recorded-office';
+import { loadCab } from './recorded-cab';
+import { loadVillage } from './recorded-village';
+import { loadHandSwitch, loadLine } from './recorded-line';
+import { loadWorkshop } from './recorded-workshop';
 import { loadNature } from './recorded-nature';
 import { loadIndustry, loadPlatform, loadYards } from './recorded-industry';
 import { loadRunning, loadDrain, loadDepot } from './recorded-running';
@@ -30,12 +35,21 @@ async function prepareDepot() {
 
 async function prepareStations() {
   await Promise.all(
-    [loadPlatform(), loadIndustry(), loadYards(), loadNature()].map(
-      async (request) => {
-        const messages = await request;
-        messages?.forEach(send);
-      },
-    ),
+    [
+      loadPlatform(),
+      loadIndustry(),
+      loadYards(),
+      loadNature(),
+      loadVillage(),
+      loadCab(),
+      loadOffice(),
+      loadWorkshop(),
+      loadLine(),
+      loadHandSwitch(),
+    ].map(async (request) => {
+      const messages = await request;
+      messages?.forEach(send);
+    }),
   );
 }
 

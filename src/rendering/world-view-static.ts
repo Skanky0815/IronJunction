@@ -38,9 +38,10 @@ export async function drawStaticLayout(
 ) {
   const scenery = scenePlan(ctx.network);
   const local = !networkLevel(ctx.network)?.map.terrain.raster;
-  const plain = local || !!developmentLevel();
+  const level = developmentLevel();
+  const plain = local || (!!level && level !== 'hoerprobe-schulhof');
   const sites = timed('vegetationPlan', () =>
-    scenery?.forest && (!developmentLevel() || local) ? planWoodland(ctx) : [],
+    scenery?.forest && (!plain || local) ? planWoodland(ctx) : [],
   );
   const terrain = plain ? null : prepareTerrain(sites, ctx.network, !!scenery);
   const runs: ReturnType<typeof drawWorldWireRoutes> = [];

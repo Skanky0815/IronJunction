@@ -1,3 +1,5 @@
+import { officeLevels } from './office-sounds';
+import type { OfficeTake } from './recorded-office';
 import { guardBlows } from './guard-voice';
 import { whistleOutput } from './loco-voices';
 import { runningContext } from './sound-context';
@@ -6,7 +8,7 @@ import { playTake, type SoundTarget } from './sound-takes';
 import type { TakeName } from './synth/takes';
 
 type Play = (target: SoundTarget, at: number) => void;
-type Sound = { play: Play; gap: number; group: SoundGroup };
+type Sound = { play: Play; gap: number; group: SoundGroup; gain?: number };
 
 const RING_GAP = 1.5;
 const MASTER_GAIN = 0.7;
@@ -22,7 +24,17 @@ const ringTwice: Play = (target, at) => {
   ringOnce(target, at + RING_GAP);
 };
 
+function office(name: OfficeTake, gap: number): Sound {
+  return { group: 'office', gap, play: take(name), gain: officeLevels[name] };
+}
+
 const SOUNDS = {
+  ledger: office('ledger', 600),
+  page: office('page', 320),
+  stamp: office('stamp', 180),
+  pen: office('pen', 1250),
+  telegraph: office('telegraph', 1300),
+  boxClock: office('boxClock', 4000),
   pigeon: { play: take('pigeon'), gap: 3800, group: 'nature' },
   woodDoor: { play: take('woodDoor'), gap: 350, group: 'industry' },
   lever: { play: take('lever'), gap: 60, group: 'interlocking' },
@@ -47,12 +59,13 @@ function recently(name: SoundName, history = lastPlayed) {
 
 export function playSound(name: SoundName) {
   const ctx = runningContext();
-  const volume = soundVolume(SOUNDS[name].group);
+  const sound: Sound = SOUNDS[name];
+  const volume = soundVolume(sound.group);
   if (!volume || !ctx || recently(name)) return;
   const out = ctx.createGain();
-  out.gain.value = volume * MASTER_GAIN;
+  out.gain.value = volume * (sound.gain ?? MASTER_GAIN);
   out.connect(ctx.destination);
-  SOUNDS[name].play({ ctx, out }, ctx.currentTime + LEAD);
+  sound.play({ ctx, out }, ctx.currentTime + LEAD);
 }
 
 export type Whistle = 'shuntingWhistle' | 'trainWhistle';

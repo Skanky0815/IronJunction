@@ -14,6 +14,7 @@ type Voice = {
   pan: StereoPannerNode;
   level: GainNode;
 };
+let motorMinute: number | undefined;
 const playing = new Map<NatureTake, Voice>();
 const next = new Map<NatureTake, number>();
 const turns = new Map<NatureTake, number>();
@@ -32,8 +33,9 @@ export function silenceNature() {
   turns.clear();
 }
 
-function start(ctx: AudioContext, sound: NatureSound) {
+function start(ctx: AudioContext, sound: NatureSound, minute: number) {
   const { name, gap, delay } = sound;
+  if (name === 'motorcar' && motorMinute === minute) return;
   if (!next.has(name)) next.set(name, ctx.currentTime + delay);
   if (ctx.currentTime < next.get(name)!) return;
   const buffer = takeBuffer(ctx, name);
@@ -53,6 +55,7 @@ function start(ctx: AudioContext, sound: NatureSound) {
     if (playing.get(name) === voice) playing.delete(name);
   };
   source.start();
+  if (name === 'motorcar') motorMinute = minute;
   turns.set(name, turn + 1);
   next.set(
     name,
@@ -61,18 +64,27 @@ function start(ctx: AudioContext, sound: NatureSound) {
   return voice;
 }
 
-function mix(ctx: AudioContext, sounds: NatureSound[], volume: number) {
+function passing(name: NatureTake, age: number) {
+  if (name === 'carriage') return 0.39 * Math.tanh((age - 8) / 2.5);
+  if (name === 'motorcar') return -0.5 * Math.tanh((age - 2.7) / 1.45);
+  if (name === 'bicycle') return 0.26 * Math.tanh((age - 0.65) / 0.55);
+  return 0;
+}
+
+function mix(
+  ctx: AudioContext,
+  sounds: NatureSound[],
+  volume: number,
+  minute: number,
+) {
   for (const [name, voice] of playing) {
     if (!sounds.some((s) => s.name === name)) stop(name, voice);
   }
   for (const sound of sounds) {
-    const voice = playing.get(sound.name) ?? start(ctx, sound);
+    const voice = playing.get(sound.name) ?? start(ctx, sound, minute);
     if (!voice) continue;
     const gain = sound.gain * volume;
-    const pass =
-      sound.name === 'carriage'
-        ? 0.39 * Math.tanh((ctx.currentTime - voice.since - 8) / 2.5)
-        : 0;
+    const pass = passing(sound.name, ctx.currentTime - voice.since);
     voice.pan.pan.setTargetAtTime(
       Math.max(-1, Math.min(1, sound.pan + pass)),
       ctx.currentTime,
@@ -89,9 +101,11 @@ function mix(ctx: AudioContext, sounds: NatureSound[], volume: number) {
 export function soundNature(state: GameState, ears: Ears | null) {
   const ctx = runningContext();
   const sites = ears && natureSites(state.network);
-  const volume = soundVolume('nature');
+  const volume = soundVolume('nature') * (ears?.exterior ?? 1);
   if (!ctx || !ears || !sites || !volume || state.paused)
     return silenceNature();
   churchClock(ctx, state.time, ears, sites.towers, volume);
-  mix(ctx, natureSounds(sites, ears, state.time), volume);
+  const minute = Math.floor(state.time / 60);
+  if (minute !== motorMinute) motorMinute = undefined;
+  mix(ctx, natureSounds(sites, ears, state.time), volume, minute);
 }

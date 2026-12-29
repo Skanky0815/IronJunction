@@ -1,3 +1,5 @@
+import { settlementHouses } from '../../rendering/settlement-layout';
+import { pastureKind } from '../../levels/scenery';
 import {
   isBoardingSegment,
   stationPlatform,
@@ -19,6 +21,12 @@ export type Habitats = {
   harbour: Point[];
   steamer: Point[];
   towers: Point[];
+  cows: Point[];
+  sheep: Point[];
+  ponds: Point[];
+  gardens: Point[];
+  smithies: Point[];
+  schools: Point[];
 };
 
 function fields(sites: Point[], polygons: number[][]) {
@@ -35,7 +43,15 @@ function fields(sites: Point[], polygons: number[][]) {
   }
 }
 
-function church(sites: Habitats, p: Point, angle: number, variant: string) {
+function building(sites: Habitats, p: Point, angle: number, variant: string) {
+  if (variant === 'pond') sites.ponds.push(p);
+  if (variant === 'garden') sites.gardens.push(p);
+  if (variant === 'smithy') sites.smithies.push(p);
+  if (variant === 'school')
+    sites.schools.push({
+      x: p.x + 13 * Math.sin(angle),
+      y: p.y - 13 * Math.cos(angle),
+    });
   if (variant !== 'church' && variant !== 'churchyard') return;
   const x = (CHURCH.tower.x0 + CHURCH.tower.x1) / 2;
   sites.towers.push({
@@ -47,13 +63,20 @@ function church(sites: Habitats, p: Point, angle: number, variant: string) {
 function landscape(n: Network, sites: Habitats) {
   const plan = scenePlan(n);
   if (!plan) return;
-  for (const item of plan.settlement?.furniture ?? [])
-    church(sites, item, item.angle, item.variant);
+  if (plan.settlement) {
+    for (const item of [
+      ...plan.settlement.furniture,
+      ...settlementHouses(plan.settlement),
+    ])
+      building(sites, item, item.angle, item.variant);
+  }
   sites.wood.push(...(plan.forestBelts ?? []));
   sites.village.push(...(plan.settlement?.workers ?? []));
   fields(sites.field, plan.farmland?.fields ?? []);
   fields(sites.field, plan.fields ?? []);
   if (plan.woods) {
+    for (const x of plan.woods.orchardX)
+      for (const y of plan.woods.orchardY) sites.gardens.push({ x, y });
     const g = n.edges[plan.woods.track]?.geometry;
     if (g)
       for (let d = 0; d < Math.min(g.length, plan.woods.length); d += 45)
@@ -88,12 +111,23 @@ function decorations(sites: Habitats, items: Decoration[]) {
       for (const [x, y] of item.farms) sites.village.push({ x, y });
     if (item.kind === 'house') {
       sites.village.push(item.p);
-      church(sites, item.p, item.angle, item.variant);
+      building(sites, item.p, item.angle, item.variant);
     }
     if (item.kind === 'meadow') sites.field.push(...item.area.spots);
-    if (item.kind === 'pastures')
-      for (const [x, y] of item.paddocks) sites.field.push({ x, y });
+    if (item.kind === 'allotments') sites.gardens.push(...item.rows);
+    if (item.kind === 'gardenLane') sites.gardens.push(...item.lane.trees);
+    if (item.kind === 'pastures') pastures(sites, item.paddocks);
   }
+}
+
+function pastures(sites: Habitats, paddocks: number[][]) {
+  paddocks.forEach(([x, y, w, d], i) => {
+    sites.field.push({ x, y });
+    const center = { x: x + w / 2, y: y + d / 2 };
+    const kind = pastureKind(i);
+    if (kind === 'pasture-sheep') sites.sheep.push(center);
+    if (kind === 'pasture-cow') sites.cows.push(center);
+  });
 }
 
 const sitesOf = networkMemo((n: Network) => {
@@ -109,6 +143,12 @@ const sitesOf = networkMemo((n: Network) => {
     harbour: [],
     steamer: [],
     towers: [],
+    cows: [],
+    sheep: [],
+    ponds: [],
+    gardens: [],
+    smithies: [],
+    schools: [],
   };
   if (n.quay)
     for (let x = 0; x <= n.quay.length; x += 20)

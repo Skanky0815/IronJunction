@@ -1,3 +1,5 @@
+import { onLineStop, type LineStop } from '../../rendering/line-motion';
+import { lineCues } from './line-hearing';
 import type { vehiclePoses } from '../../simulation/track';
 import { soundPlatform, stopPlatform } from './platform-voices';
 import { useEffect, useRef } from 'react';
@@ -9,7 +11,7 @@ import {
 } from './crossing-closing';
 import { ringCrossings } from './crossing-voices';
 import { soundJoints } from './joint-voice';
-import { soundDepot, stopDepot } from './depot-voices';
+import { soundEquipment, stopEquipment } from './depot-voices';
 import { guardCalls, type Boarded } from './guard-calls';
 import { bufferContacts } from './buffer-contact';
 import { bufferSounds, couplingSounds } from './coupling-sounds';
@@ -18,7 +20,12 @@ import { placeSound, type Ears } from './sound-ears';
 
 const CROSSING_MS = 250;
 
-type Watch = { at: number; barriers: Barriers; closing: Closing[] };
+type Watch = {
+  at: number;
+  barriers: Barriers;
+  closing: Closing[];
+  moving: Closing[];
+};
 
 function watchCrossings(last: Watch, state: GameState): Watch {
   const at = performance.now();
@@ -47,24 +54,48 @@ function playMovement(prev: GameState, state: GameState, ears: Ears) {
     playLineSound(name, placeSound(ears, at));
 }
 
-export function useLineSounds() {
+function stopLineSounds() {
+  ringCrossings([], null);
+  stopEquipment();
+  stopPlatform();
+}
+
+function useTrackWatch() {
   const previous = useRef<GameState | null>(null);
-  const boarded = useRef<Boarded | undefined>(undefined);
-  const watch = useRef<Watch>({ at: -Infinity, barriers: [], closing: [] });
+  const watch = useRef<Watch>({
+    at: -Infinity,
+    barriers: [],
+    closing: [],
+    moving: [],
+  });
+  const stops = useRef<LineStop[]>([]);
   useEffect(
-    () => () => {
-      ringCrossings([], null);
-      stopDepot();
-      stopPlatform();
-    },
+    () =>
+      onLineStop((stop) => {
+        if (previous.current) stops.current.push(stop);
+      }),
     [],
   );
+  return { watch, stops, previous };
+}
+
+export function useLineSounds() {
+  const { watch, stops, previous } = useTrackWatch();
+  const depotState = useRef<GameState | null>(null);
+  const boarded = useRef<Boarded | undefined>(undefined);
+  useEffect(() => stopLineSounds, []);
   return (
     state: GameState,
     ears: Ears | null,
     poses: ReturnType<typeof vehiclePoses>,
   ) => {
-    soundDepot(state, ears);
+    watch.current = watchCrossings(watch.current, state);
+    const events = stops.current.splice(0);
+    const line = ears
+      ? lineCues(state, poses, watch.current.moving, events)
+      : [];
+    soundEquipment(depotState.current, state, ears, poses, line);
+    depotState.current = state;
     const prev = previous.current;
     soundPlatform(prev, state, ears, poses);
     previous.current = ears ? state : null;
@@ -72,7 +103,6 @@ export function useLineSounds() {
     if (prev) playMovement(prev, state, ears);
     const guard = guardCalls(boarded.current, state);
     boarded.current = guard.boarded;
-    watch.current = watchCrossings(watch.current, state);
     ringCrossings(watch.current.closing, ears);
     for (const at of guard.calls) playGuardWhistle(placeSound(ears, at));
   };

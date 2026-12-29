@@ -1,4 +1,8 @@
-import { churchPlacement, hourStrikes } from '../../src/ui/sound/church-clock';
+import {
+  churchPlacement,
+  churchRinging,
+  hourStrikes,
+} from '../../src/ui/sound/church-clock';
 import { createWorld } from '../../src/simulation/world';
 import { describe, expect, it } from 'vitest';
 import { levels } from '../../src/test-levels/levels/hoerprobe-natur';
@@ -10,6 +14,15 @@ import { cabEars } from '../../src/ui/sound/sound-ears';
 describe('Umgebungsgeräusche', () => {
   it.each([
     ['hoerprobe-natur', 'rooster'],
+    ['hoerprobe-kuehe', 'cow'],
+    ['hoerprobe-schafe', 'sheep'],
+    ['hoerprobe-enten', 'duck'],
+    ['hoerprobe-froesche', 'frogs'],
+    ['hoerprobe-bienen', 'bees'],
+    ['hoerprobe-schulhof', 'schoolyard'],
+    ['hoerprobe-schmiede', 'smith'],
+    ['hoerprobe-stadt', 'bicycle'],
+    ['hoerprobe-automobil', 'motorcar'],
     ['hoerprobe-wald', 'drumming'],
     ['hoerprobe-tauben', 'pigeon'],
     ['hoerprobe-abend', 'crow'],
@@ -29,6 +42,35 @@ describe('Umgebungsgeräusche', () => {
     expect(cues.map((c) => c.name)).toContain(sound);
     expect(cues.every((c) => c.gain > 0 && Math.abs(c.pan) <= 1)).toBe(true);
     expect(natureSounds(sites, ears, state.time + 86400)).toEqual(cues);
+  });
+  it.each([
+    ['hoerprobe-schulhof', 'schoolyard', 12],
+    ['hoerprobe-schmiede', 'smith', 19],
+    ['hoerprobe-bienen', 'bees', 23],
+    ['hoerprobe-enten', 'frogs', 11],
+    ['hoerprobe-stadt', 'motorcar', 10],
+  ] as const)('lässt bei %s den Klang %s um %i Uhr aus', (id, name, hour) => {
+    const state = levels()
+      .find((l) => l.id === id)!
+      .build();
+    const scene = natureScenes.find((s) => s.id === id)!;
+    const at = natureView(state.network, scene.view)!;
+    const cues = natureSounds(
+      natureSites(state.network)!,
+      cabEars({ ...at, angle: 0 }, 0),
+      hour * 3600,
+    );
+    expect(cues.map((c) => c.name)).not.toContain(name);
+  });
+  it('setzt auf der Pferdekoppel in Kleinwalde keine Kuh- oder Schaflaute ein', () => {
+    const state = levels()
+      .find((l) => l.id === 'hoerprobe-abend')!
+      .build();
+    const sites = natureSites(state.network)!;
+    const ears = cabEars({ x: 404, y: 93, angle: 0 }, 0);
+    const names = natureSounds(sites, ears, 10 * 3600).map((c) => c.name);
+    expect(names).not.toContain('cow');
+    expect(names).not.toContain('sheep');
   });
   it('blendet zwischen Tag und Nacht über', () => {
     expect(sky(12 * 3600).night).toBe(0);
@@ -68,6 +110,18 @@ describe('Kirchturmuhr', () => {
     expect(hourStrikes(at, at + 0.1)).toBe(0);
     expect(hourStrikes(at - 1, at)).toBe(count);
   });
+  it.each([12, 18, 36, 42])(
+    'trennt das Geläut vom Schlag um %i Uhr',
+    (hour) => {
+      const at = hour * 3600;
+      expect(churchRinging(at - 1, at)).toBe(false);
+      expect(churchRinging(at + 59, at + 60)).toBe(true);
+      expect(hourStrikes(at + 59, at + 60)).toBe(0);
+      expect(churchRinging(at + 60, at + 61)).toBe(false);
+      expect(churchRinging(at, at + 60)).toBe(false);
+      expect(churchRinging(undefined, at + 60)).toBe(false);
+    },
+  );
   it('holt beim Laden oder einem Zeitsprung keine Schläge nach', () => {
     expect(hourStrikes(undefined, 3600)).toBe(0);
     expect(hourStrikes(100, 7200)).toBe(0);

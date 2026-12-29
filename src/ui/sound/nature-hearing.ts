@@ -32,7 +32,27 @@ function surroundings(sites: Habitats, at: Point) {
   const harbour = nearest(at, sites.harbour, 110);
   const steamer = nearest(at, sites.steamer, 195);
   const town = nearest(at, sites.town, 78);
-  return { wood, field, village, station, harbour, steamer, town };
+  const cows = nearest(at, sites.cows, 67);
+  const sheep = nearest(at, sites.sheep, 54);
+  const pond = nearest(at, sites.ponds, 49);
+  const flowers = nearest(at, sites.gardens, 18);
+  const smith = nearest(at, sites.smithies, 61);
+  const school = nearest(at, sites.schools, 49);
+  return {
+    wood,
+    field,
+    village,
+    station,
+    harbour,
+    steamer,
+    town,
+    cows,
+    sheep,
+    pond,
+    flowers,
+    smith,
+    school,
+  };
 }
 
 function mixer(ears: Ears) {
@@ -78,16 +98,25 @@ function animals(
   add('owl', 0.064 * night * wood.weight, wood.point, 94, 4.5);
 }
 
+const motorMinutes = [10 * 60 + 17, 14 * 60 + 37];
+
 function streetsAndQuay(
   add: Add,
   { harbour, steamer, town }: Places,
   { day }: Light,
+  hour: number,
 ) {
   add('gulls', 0.138 * harbour.weight * day, harbour.point, 42, 0.65);
   add('mooring', 0.19 * harbour.weight, harbour.point, 34, 4.7);
   add('horn', 0.073 * steamer.weight, steamer.point, 153, 12);
-  add('carriage', 0.22 * town.weight * day, town.point, 48, 0.5);
   add('shop', 0.115 * town.weight * day, town.point, 78, 4);
+  if (motorMinutes.includes(Math.floor(hour * 60))) {
+    add('motorcar', 0.12 * town.weight, town.point, 900, 1.6);
+    return;
+  }
+  add('bicycle', 0.095 * town.weight * day, town.point, 138, 6.6);
+  add('carriage', 0.22 * town.weight * day, town.point, 48, 0.5);
+
   add(
     'dishes',
     0.076 * town.weight * (0.28 + 0.72 * day),
@@ -95,6 +124,43 @@ function streetsAndQuay(
     59,
     15.5,
   );
+}
+
+function livestock(add: Add, { cows, sheep }: Places, day: number) {
+  add(
+    'cow',
+    0.085 * cows.weight * day,
+    cows.point,
+    93,
+    sheep.weight > cows.weight ? 13 : 0.65,
+  );
+  add(
+    'sheep',
+    0.135 * sheep.weight * day,
+    sheep.point,
+    76,
+    cows.weight > sheep.weight ? 13 : 0.85,
+  );
+}
+
+function villageLife(add: Add, places: Places, light: Light, hour: number) {
+  const { pond, flowers, smith, school } = places;
+  livestock(add, places, light.day);
+  const { day, evening } = light;
+  add(
+    'duck',
+    0.14 * pond.weight * day,
+    pond.point,
+    84,
+    evening > 0.5 ? 16 : 0.65,
+  );
+  add('frogs', 0.12 * pond.weight * evening, pond.point, 19, 0.6);
+  if (hour >= 8 && hour < 18) {
+    add('bees', 0.055 * flowers.weight * day, flowers.point, 18, 0.8);
+    add('smith', 0.11 * smith.weight, smith.point, 49, 1.1);
+  }
+  if (hour >= 9 && hour < 12)
+    add('schoolyard', 0.19 * school.weight, school.point, 65, 0.95);
 }
 
 export function natureSounds(sites: Habitats, ears: Ears, time: number) {
@@ -110,7 +176,8 @@ export function natureSounds(sites: Habitats, ears: Ears, time: number) {
     (0.04 + 0.07 * field.weight) * (night + 0.55 * evening),
     field.point,
   );
+  villageLife(add, places, light, hourOfDay(time));
   animals(add, places, light);
-  streetsAndQuay(add, places, light);
+  streetsAndQuay(add, places, light, hourOfDay(time));
   return sounds;
 }

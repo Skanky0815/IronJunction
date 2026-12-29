@@ -1,7 +1,8 @@
 import type { Container } from './scene';
 import type { FrameDraw } from './world-view-overlays';
 import type { DisplayPool } from './display-pool';
-import type { vehiclePoses } from '../simulation/track';
+import type { renderVehiclePoses } from './render-vehicle-poses';
+import { setVehicleHeight } from './vehicle-height';
 import { personnelDrawing } from './personnel-drawing';
 import { BED_TOP, RAIL_LEVEL } from './track-style';
 import { gpuLift } from './gpu/gpu-routing';
@@ -14,7 +15,7 @@ import type { Seating } from './seat-passengers';
 export function drawWorldPassengers(
   frame: FrameDraw,
   pool: DisplayPool<Container>,
-  poses: ReturnType<typeof vehiclePoses>,
+  poses: ReturnType<typeof renderVehiclePoses>,
   layout = frame.s.network,
 ) {
   drawStationPassengers(frame, pool, layout);
@@ -33,6 +34,7 @@ export function drawWorldPassengers(
     );
     object.position.set(pose.x, pose.y);
     if (gpuActive()) turnObject(object, pose.angle);
+    setVehicleHeight(object, pose.trackHeight, pose.pitch);
   }
   frame.element.dataset.coachPassengers = String(count);
   pool.sweep((object) => !!frame.s.vehicles[object.label]);

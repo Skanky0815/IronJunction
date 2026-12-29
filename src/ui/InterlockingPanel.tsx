@@ -1,3 +1,4 @@
+import { useBoxClock } from './sound/office-sounds';
 import { TrackPlan } from './interlocking/plan/TrackPlan';
 import { LineBlockApparatus } from './interlocking/LineBlockApparatus';
 import { interlockingConfiguration } from '../simulation/interlocking-system';
@@ -81,6 +82,7 @@ function DockHeader(props: Props) {
 }
 
 export function InterlockingPanel(props: Props) {
+  useBoxClock(props.state.paused);
   return (
     <div className="panel-content interlocking-panel">
       <DockHeader {...props} />

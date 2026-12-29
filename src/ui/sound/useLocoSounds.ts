@@ -1,3 +1,4 @@
+import { silenceCab, soundCab } from './cab-voices';
 import { silenceNature, soundNature } from './nature-voices';
 import { useEffect, useRef } from 'react';
 import type { CabLook } from '../../rendering/world-view-types';
@@ -22,7 +23,7 @@ const PAUSE_MS = { shuntingWhistle: 8000, trainWhistle: 30000 };
 function earsOf(ctx: AppCtx, look: CabLook | null): Ears | null {
   const own = ctx.state.consists.find((c) => c.cab)?.cab?.locomotiveId;
   const eye = look && vehiclePoses(ctx.state).find((p) => p.id === own);
-  if (look && eye) return cabEars(eye, look.yaw);
+  if (look && eye) return cabEars(eye, look.yaw, look.side !== 0);
   const view = ctx.controls.current?.cameraView();
   const viewport = document.querySelector<HTMLElement>('.world-view');
   return view && viewport ? mapEars(view, viewport) : null;
@@ -38,6 +39,7 @@ function whistle(starts: Start[], last: Map<string, number>) {
 }
 
 function silence() {
+  silenceCab();
   silenceNature();
   soundIndustries([]);
   soundLocos([], 1);
@@ -58,6 +60,7 @@ export function useLocoSounds(ctx: AppCtx, look: CabLook | null) {
     const trains = ready && soundVolume('loco') > 0;
     const nature = ready && soundVolume('nature') > 0;
     const listener = trains || industry || nature ? earsOf(ctx, look) : null;
+    soundCab(state, look);
     soundNature(state, nature ? listener : null);
     const poses = listener && (trains || industry) ? vehiclePoses(state) : [];
     soundIndustries(

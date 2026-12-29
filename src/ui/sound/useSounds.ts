@@ -6,18 +6,20 @@ import { unlockSound } from './sound-context';
 import { playSound, type SoundName } from './sound-engine';
 
 const NOTICE_PAUSE_MS = 2500;
+const TELEGRAPH_PAUSE_MS = 18000;
 
 export function useChangeSound(
   value: unknown,
   name: SoundName,
   audible: boolean,
+  scope?: string,
 ) {
-  const previous = useRef(value);
+  const previous = useRef({ value, scope });
   useEffect(() => {
-    if (previous.current === value) return;
-    previous.current = value;
-    if (audible) playSound(name);
-  }, [value, name, audible]);
+    const old = previous.current;
+    previous.current = { value, scope };
+    if (audible && old.scope === scope && old.value !== value) playSound(name);
+  }, [value, scope, name, audible]);
 }
 
 function useSoundUnlock() {
@@ -40,8 +42,24 @@ export function trainBell(prev: Mark, state: GameState): SoundName | null {
   return lines.includes('train-announce') ? 'notice' : null;
 }
 
+export function telegraphNotice(prev: Mark, state: GameState) {
+  if (state.paused || state.consists.some((c) => c.cab)) return false;
+  return (
+    freshEvents(prev, state)?.some((e) => {
+      const id = e.radio?.line?.id;
+      return (
+        id === 'block-free' ||
+        id === 'train-accepted' ||
+        id === 'line-busy' ||
+        id === 'train-announce'
+      );
+    }) ?? false
+  );
+}
+
 export function useInterlockingBell(state: GameState) {
   const mark = useRef<Mark | undefined>(undefined);
+  const lastTelegram = useRef(-Infinity);
   const lastBell = useRef(-Infinity);
   useSoundUnlock();
   useEffect(() => {
@@ -50,7 +68,19 @@ export function useInterlockingBell(state: GameState) {
     const bell = prev === undefined ? null : trainBell(prev, state);
     const now = performance.now();
     const repeated = now - lastBell.current < NOTICE_PAUSE_MS;
-    if (!bell || (bell === 'notice' && repeated)) return;
+    if (!bell) {
+      if (
+        prev !== undefined &&
+        !repeated &&
+        now - lastTelegram.current >= TELEGRAPH_PAUSE_MS &&
+        telegraphNotice(prev, state)
+      ) {
+        lastTelegram.current = now;
+        playSound('telegraph');
+      }
+      return;
+    }
+    if (bell === 'notice' && repeated) return;
     lastBell.current = now;
     playSound(bell);
   }, [state]);

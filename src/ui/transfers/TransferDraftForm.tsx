@@ -1,3 +1,4 @@
+import { useChangeSound } from '../sound/useSounds';
 import { useState } from 'react';
 import type { WagonNeed } from '../../shared/types';
 import { WagonNeedFields } from './WagonNeedFields';
@@ -109,6 +110,12 @@ function ClockField({
 
 export function TransferDraftForm(p: Props) {
   const form = useDraftForm(p);
+  useChangeSound(
+    JSON.stringify(form.saved),
+    'pen',
+    !!form.saved,
+    p.locomotiveId,
+  );
   return (
     <fieldset className="transfer-plan">
       <legend>Einmalige Fahrt planen</legend>

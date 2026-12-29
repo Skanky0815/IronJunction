@@ -105,8 +105,9 @@ export function BlockSection() {
       <p>
         Im Handbetrieb meldet die Klingel Züge der Nachbarn: Zweimal Läuten
         bittet um deine Zustimmung, einmal Läuten kündigt einen kommenden Zug
-        an. In der Selbstfahrt bleibt sie still. Die Lautstärke wählst du unter
-        „Optionen → Audio“.
+        an. In der Selbstfahrt bleibt sie still. Unter „Optionen → Audio“
+        regelst du die Klingel über „Stellwerk“. Die Uhr im geöffneten Stellwerk
+        und der Telegraph gehören zu „Büro &amp; Meldungen“.
       </p>
       <DepartureBlock />
       <ArrivalBlock />

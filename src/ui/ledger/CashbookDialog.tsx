@@ -1,3 +1,4 @@
+import { useChangeSound } from '../sound/useSounds';
 import { coalBunkers } from '../../simulation/coal-bunkers';
 import { deliveryRoute } from '../../simulation/delivery-route';
 import { useState } from 'react';
@@ -30,6 +31,7 @@ function availableTabs(state: AppCtx['state']) {
 export function CashbookPanel({ ctx }: { ctx: AppCtx }) {
   const [tab, setTab] = useState<CashbookTab>('journal');
   const { state, command } = ctx;
+  useChangeSound(tab, 'page', true);
   const available = availableTabs(state);
   return (
     <div className="cashbook">
@@ -52,7 +54,9 @@ export function CashbookPanel({ ctx }: { ctx: AppCtx }) {
 
 export function CashbookDialog({ ctx }: { ctx: AppCtx }) {
   const { serviceDialog, setServiceDialog } = ctx.ui.panels;
-  if (serviceDialog !== 'cashbook') return null;
+  const open = serviceDialog === 'cashbook';
+  useChangeSound(open, 'ledger', open);
+  if (!open) return null;
   return (
     <Dialog
       label="Kassenbuch"

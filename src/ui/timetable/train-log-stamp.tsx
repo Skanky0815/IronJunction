@@ -1,3 +1,4 @@
+import { useChangeSound } from '../sound/useSounds';
 import type { Command, GameState, TimetableEntry } from '../../shared/types';
 import { stampDeadline } from '../../simulation/stamp-state';
 import { trainLabel } from '../../simulation/train-numbers';
@@ -27,7 +28,16 @@ function StampNote({ state, entry }: Omit<Props, 'command'>) {
   );
 }
 
+function useStampSound(entry: TimetableEntry) {
+  useChangeSound(
+    entry.stamped,
+    'stamp',
+    entry.stamped !== null,
+    entry.service + '-' + entry.number,
+  );
+}
 export function EntryStamp({ state, entry, command }: Props) {
+  useStampSound(entry);
   if (entry.stamped !== null || stampDeadline(state, entry) === null)
     return (
       <>

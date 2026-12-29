@@ -8,10 +8,12 @@ export function levels(): TestLevel[] {
     id,
     title: { name: 'Hörprobe', kind },
     build: () => {
-      const state =
-        view === 'dampfer' || view === 'geschaefte'
-          ? westhafen.build()
-          : startStation('kleinwalde', false);
+      const state = ['dampfer', 'geschaefte', 'schmiede'].includes(view)
+        ? westhafen.build()
+        : startStation(
+            view === 'schulhof' ? 'falkenried' : 'kleinwalde',
+            false,
+          );
       state.paused = true;
       state.time = hour * 3600;
       state.speed = 1;

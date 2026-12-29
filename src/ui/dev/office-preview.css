@@ -1,0 +1,15 @@
+.app-dialog.office-preview {
+  height: auto;
+}
+.office-samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 0.65rem;
+}
+.office-samples button {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.8rem;
+}

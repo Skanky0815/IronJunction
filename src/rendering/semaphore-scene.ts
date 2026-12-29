@@ -1,3 +1,5 @@
+import { GROUND_SIGNAL_TRAVEL } from './ground-signal-motion';
+import { lineStop } from './line-motion';
 import { mastDesignation } from './signal-plates';
 import { signalVisible } from './signal-visibility';
 import { semaphoreAspect } from './semaphore-model';
@@ -69,11 +71,13 @@ function paintSemaphore(
     changed = cached.graphic.visible !== visible;
   cached.graphic.visible = visible;
   const main = cached.semaphore!;
-  advanceSemaphore(
+  moveArms(
     main.motion,
     target,
     dt,
-    paused || options.reducedMotion || !visible,
+    paused,
+    options.reducedMotion || !visible,
+    p,
   );
   if (!visible || main.motion.angles.every((a, i) => a === main.painted[i]))
     return changed;
@@ -143,4 +147,22 @@ function semaphoreCache(drawing: SignalDrawing, id: string, key: string) {
     return undefined;
   }
   return cached;
+}
+
+function moveArms(
+  motion: SemaphoreMotion,
+  target: SemaphoreMotion['aspect'],
+  dt: number,
+  paused: boolean,
+  snap: boolean,
+  p: { x: number; y: number },
+) {
+  const before = motion.aspect === target ? motion.elapsed : 0;
+  advanceSemaphore(motion, target, dt, paused || snap);
+  if (
+    !paused &&
+    before < GROUND_SIGNAL_TRAVEL &&
+    motion.elapsed >= GROUND_SIGNAL_TRAVEL
+  )
+    lineStop('arm', p);
 }

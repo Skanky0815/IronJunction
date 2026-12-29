@@ -5,6 +5,8 @@ import { takeBuffer } from './sound-takes';
 
 const INTERVAL = 2.15;
 type Peal = {
+  follow: boolean;
+  strength: number;
   gain: GainNode;
   pan: StereoPannerNode;
   filter: BiquadFilterNode;
@@ -20,6 +22,15 @@ export function hourStrikes(before: number | undefined, time: number) {
   return Math.floor(before / 3600) === hour ? 0 : hour % 12 || 12;
 }
 
+export function churchRinging(before: number | undefined, time: number) {
+  if (before === undefined || time <= before || time - before > 5) return false;
+  const minute = Math.floor(time / 60);
+  return (
+    Math.floor(before / 60) !== minute &&
+    [12 * 60 + 1, 18 * 60 + 1].includes(minute % 1440)
+  );
+}
+
 export function silenceChurch() {
   last = undefined;
   if (!peal) return;
@@ -29,7 +40,7 @@ export function silenceChurch() {
   peal = undefined;
 }
 
-function begin(ctx: AudioContext, count: number) {
+function begin(ctx: AudioContext, count: number, ringing: boolean) {
   const buffer = takeBuffer(ctx, 'churchBell');
   if (!buffer) return;
   const gain = ctx.createGain();
@@ -39,15 +50,18 @@ function begin(ctx: AudioContext, count: number) {
   filter.Q.value = -3;
   filter.connect(pan).connect(gain).connect(ctx.destination);
   const start = ctx.currentTime + 0.06;
+  const interval = ringing ? 1.32 : INTERVAL;
   const strikes = Array.from({ length: count }, (_, i) => {
     const source = ctx.createBufferSource();
     source.buffer = buffer;
+    if (ringing) source.playbackRate.value = 1.16;
     source.connect(filter);
-    source.start(start + i * INTERVAL);
+    source.start(start + i * interval + (ringing && i % 2 ? 0.09 : 0));
     return source;
   });
-  const end = start + (count - 1) * INTERVAL + buffer.duration;
-  return { gain, pan, filter, strikes, end };
+  const end = start + (count - 1) * interval + buffer.duration;
+  const strength = ringing ? 0.62 : 1;
+  return { gain, pan, filter, strength, strikes, end, follow: false };
 }
 
 export function churchPlacement(ears: Ears, towers: Point[]) {
@@ -65,6 +79,19 @@ export function churchPlacement(ears: Ears, towers: Point[]) {
   };
 }
 
+function advanceClock(ctx: AudioContext, time: number) {
+  const count = hourStrikes(last, time);
+  const ring = churchRinging(last, time);
+  last = time;
+  if (peal && ctx.currentTime < peal.end) {
+    if (ring) peal.follow = true;
+    return;
+  }
+  if (count) peal = begin(ctx, count, false);
+  else if (ring || peal?.follow) peal = begin(ctx, 8, true);
+  else peal = undefined;
+}
+
 export function churchClock(
   ctx: AudioContext,
   time: number,
@@ -74,18 +101,16 @@ export function churchClock(
 ) {
   if (!towers.length || !volume) return silenceChurch();
   if (last !== undefined && (time < last || time - last > 5)) silenceChurch();
-  const count = hourStrikes(last, time);
-  last = time;
-  if (count) peal = begin(ctx, count);
+  advanceClock(ctx, time);
   if (!peal) return;
   const now = ctx.currentTime;
-  if (now >= peal.end) {
-    peal = undefined;
-    return;
-  }
   const placement = churchPlacement(ears, towers);
   if (!placement) return silenceChurch();
-  peal.gain.gain.setTargetAtTime(placement.gain * volume, now, 0.05);
+  peal.gain.gain.setTargetAtTime(
+    peal.strength * placement.gain * volume,
+    now,
+    0.05,
+  );
   peal.pan.pan.setTargetAtTime(placement.pan, now, 0.1);
   peal.filter.frequency.setTargetAtTime(placement.cutoff, now, 0.08);
 }

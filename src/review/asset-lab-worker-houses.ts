@@ -51,13 +51,18 @@ const houseAsset = (
   y: number,
   angle = Math.PI / 10,
 ): LabAsset => ({ id, kind: `worker-house:${variant}`, x, y, angle });
+function ruralDefaults(): LabAsset[] {
+  return [
+    houseAsset('BH01', 'farm', -8, -7, 0),
+    houseAsset('BH02', 'croft', 10, -7, 0),
+    houseAsset('BH03', 'pasture-sheep', 6, 8, 0),
+    houseAsset('BH04', 'pasture-sheep', 8, 7, Math.PI),
+    houseAsset('BH05', 'pasture-sheep', 7, 9.5, Math.PI / 3),
+    { id: 'S01', kind: 'signal-box:standard', x: 0, y: 7, angle: 0 },
+  ];
+}
 export function workerHouseDefaults(): LabAsset[] {
-  if (ruralSetup())
-    return [
-      houseAsset('BH01', 'farm', -8, -7, 0),
-      houseAsset('BH02', 'croft', 10, -7, 0),
-      { id: 'S01', kind: 'signal-box:standard', x: 0, y: 7, angle: 0 },
-    ];
+  if (ruralSetup()) return ruralDefaults();
   if (workerEstateSetup()) return estateDefaults();
   return [
     houseAsset('BH01', 'double', -9, -9),

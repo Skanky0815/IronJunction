@@ -1,3 +1,9 @@
+import { setViewAngle } from './modular/assembly';
+import { handSwitchHandles } from './hand-switch-hit';
+import { lanternBase } from './track-projection';
+import { switchLanternPlacement } from './switch-lantern-placement';
+import { EAST_ARCH } from '../levels/westhafen/landmarks';
+import { tableCenter } from '../simulation/turntable';
 import { natureScenes, natureView } from '../test-levels/nature-scenes';
 import { isQuarry } from '../simulation/industries';
 import { turnView } from './world-view-rotation';
@@ -181,6 +187,17 @@ function localLocoLevel(level: string) {
   );
 }
 
+function focusHandSwitch(ctx: WorldContext, camera: Camera) {
+  const sw = ctx.network.switches[0];
+  const p = switchLanternPlacement(ctx.network, sw);
+  setViewAngle(-Math.PI / 2, 0.72);
+  const base = lanternBase(ctx.network, sw);
+  const { pivot } = handSwitchHandles(p.side, 0, p.yaw, p.handSide);
+  const center = { x: base.x + pivot.x, y: base.y + pivot.y };
+  camera.focus(center, 48);
+  turnView(ctx, camera, -Math.PI / 2, center, 0.72);
+}
+
 function focusHearing(
   ctx: WorldContext,
   camera: Camera,
@@ -192,7 +209,19 @@ function focusHearing(
   const coach =
     level === 'hoerprobe-bahnsteig' &&
     poses.find((p) => p.id === 'personenwagen-2');
-  if (level === 'hoerprobe-kuppeln' && poses.length) camera.focus(poses[0], 24);
+  if (level === 'hoerprobe-strecke-bruecke') camera.focus(EAST_ARCH, 5);
+  else if (level === 'hoerprobe-strecke-handweiche')
+    focusHandSwitch(ctx, camera);
+  else if (level === 'hoerprobe-strecke-weiche')
+    camera.focus({ x: 161, y: 0 }, 9);
+  else if (level === 'hoerprobe-strecke-schranke')
+    camera.focus({ x: 155, y: 0 }, 15);
+  else if (level === 'hoerprobe-strecke-herzstueck')
+    camera.focus(ctx.network.turnouts[0].frog, 15);
+  else if (level === 'hoerprobe-bw-drehscheibe')
+    camera.focus(tableCenter(ctx.network), 14);
+  else if (level === 'hoerprobe-kuppeln' && poses.length)
+    camera.focus(poses[0], 24);
   else if (view) camera.focus(view, view.zoom);
   else if (coach) camera.focus(coach, 15);
   else return false;

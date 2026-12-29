@@ -32,6 +32,7 @@ export const WORKER_HOUSE_VARIANTS = {
   bakery: 'Bäckerei mit Backstube',
   inn: 'Bahnhofswirtschaft „Zum Bahnhof“',
   post: 'Kaiserliches Postamt',
+  'pasture-sheep': 'Weide · Schaf',
   'pasture-cow': 'Weide · Kuh',
   'pasture-horse': 'Weide · Pferd',
   haystack: 'Feld · Heuhaufen',

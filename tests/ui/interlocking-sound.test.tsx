@@ -4,12 +4,13 @@ import { openOptions, renderShell } from './harness';
 import { createWorld } from '../../src/simulation/world';
 import { radio, voiced } from '../../src/simulation/radio';
 import { markOf } from '../../src/ui/radio/radio-feed';
-import { trainBell } from '../../src/ui/sound/useSounds';
+import { telegraphNotice, trainBell } from '../../src/ui/sound/useSounds';
 import { soundLevel, soundVolume } from '../../src/ui/sound/sound-level';
 import type { VoiceLineId } from '../../src/shared/voice-lines';
 
 beforeEach(() => {
   window.localStorage.removeItem('ironjunction.sound');
+  window.localStorage.removeItem('ironjunction.sound.office');
   window.localStorage.removeItem('ironjunction.sound.loco');
   window.localStorage.removeItem('ironjunction.sound.industry');
   window.localStorage.removeItem('ironjunction.sound.nature');
@@ -41,6 +42,18 @@ describe('Klänge im Stellwerk', () => {
     expect(bell('train-announce', 'train-offer')).toBe('offer');
     expect(bell('block-free')).toBeNull();
     expect(bell()).toBeNull();
+  });
+
+  it('beschränkt den Telegraphen auf neue Streckenmeldungen im laufenden Betrieb', () => {
+    const { state, mark } = called('block-free');
+    state.paused = false;
+    expect(telegraphNotice(mark, state)).toBe(true);
+    expect(telegraphNotice(markOf(state), state)).toBe(false);
+    state.paused = true;
+    expect(telegraphNotice(mark, state)).toBe(false);
+    const local = called('shunt-distance', 'cargo-loaded');
+    local.state.paused = false;
+    expect(telegraphNotice(local.mark, local.state)).toBe(false);
   });
 
   it('bleibt im Automatikbetrieb still', () => {
@@ -75,6 +88,11 @@ describe('Klänge im Stellwerk', () => {
     expect(soundLevel('industry')).toBe(35);
     expect(localStorage.getItem('ironjunction.sound.industry')).toBe('35');
     expect(soundVolume('loco')).toBe(1);
+    const office = screen.getByRole('slider', { name: 'Büro & Meldungen' });
+    expect(soundLevel('office')).toBe(70);
+    fireEvent.change(office, { target: { value: '0' } });
+    expect(soundVolume('office')).toBe(0);
+    expect(localStorage.getItem('ironjunction.sound.office')).toBe('0');
   });
 });
 

@@ -98,6 +98,11 @@ export type LandscapeItem =
   | { kind: 'townHouses'; housing: TownHousing; z: number }
   | { kind: 'lightPools'; points: (Point & { z: number })[] }
   | { kind: 'gardenLane'; lane: GardenLane };
+export function pastureKind(index: number) {
+  if (index % 6 === 3) return 'pasture-sheep';
+  return index % 2 ? 'pasture-horse' : 'pasture-cow';
+}
+
 export type Decoration =
   | LandscapeItem
   | {

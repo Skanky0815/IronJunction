@@ -5,6 +5,7 @@ import { setSoundLevel, soundLevel, type SoundGroup } from './sound-level';
 
 const SAMPLES: Record<SoundGroup, SoundName> = {
   interlocking: 'notice',
+  office: 'page',
   loco: 'shuntingWhistle',
   industry: 'woodDoor',
   nature: 'pigeon',

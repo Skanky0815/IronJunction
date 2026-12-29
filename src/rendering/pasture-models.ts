@@ -1,3 +1,4 @@
+import { pastureKind } from '../levels/scenery';
 import { createGpuStaticTemplate } from './gpu/gpu-static-template';
 import { placeAssembly, point, type Part } from './modular/assembly';
 import { assemblyFaces } from './modular/mesh';
@@ -67,9 +68,9 @@ function fence(w: number, d: number) {
 }
 
 function stock(w: number, d: number, i: number) {
-  const kind: PastureKind = i % 2 ? 'pasture-horse' : 'pasture-cow';
+  const kind: PastureKind = pastureKind(i);
   const herd =
-    i % 2
+    kind === 'pasture-horse'
       ? [
           [0.29, 0.29, 0.45],
           [0.63, 0.43, 2.1],

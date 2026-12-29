@@ -18,8 +18,9 @@ export function SwitchEquipmentFigures() {
       <p>
         Klicke direkt auf den Handhebel oder das Gegengewicht auf der Karte, um
         die Weiche umzustellen. Gegengewicht und Laterne bewegen sich gemeinsam.
-        Belegung und Fahrstraßensperren gelten auch für die Handweiche; beim
-        Überfahren des Hebels mit der Maus wird ein Sperrgrund angezeigt.
+        Beim Umlegen hörst du den Hebel am Stellbock einrasten. Belegung und
+        Fahrstraßensperren gelten auch für die Handweiche; beim Überfahren des
+        Hebels mit der Maus wird ein Sperrgrund angezeigt.
       </p>
     </>
   );

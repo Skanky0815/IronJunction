@@ -1,5 +1,8 @@
+import { requestedTestLevel } from '../../test-levels/requested';
+import { cabPosition } from '../../rendering/cab-projection';
+import { cabLayouts } from '../../rendering/cab-layout';
 import { useLocoSounds } from '../sound/useLocoSounds';
-import { activeProfile } from '../../shared/cab-profile';
+import { activeProfile, type RegisteredCab } from '../../shared/cab-profile';
 import { cabHorizon } from '../../rendering/cab-view';
 import type { CSSProperties } from 'react';
 import type { CabLook } from '../../rendering/world-view-types';
@@ -111,11 +114,17 @@ function skyStyle(look: CabLook | null) {
     ? ({ '--cab-horizon': cabHorizon(look) + '%' } as CSSProperties)
     : undefined;
 }
+function previewSeat(profile?: RegisteredCab) {
+  if (!profile || !requestedTestLevel()?.startsWith('hoerprobe-fuehrerstand-'))
+    return null;
+  return cabPosition(cabLayouts[profile.id], 0);
+}
+
 export function MapArea({ ctx }: { ctx: AppCtx }) {
   const capture = promotionCapture();
-  const [angle, setLook] = useState<CabLook | null>(null);
   const c = ctx.state.consists.find((c) => c.cab);
   const profile = c?.cab && activeProfile(ctx.state, c.cab);
+  const [angle, setLook] = useState<CabLook | null>(() => previewSeat(profile));
   const look = c ? angle : null;
   useLocoSounds(ctx, look);
   const controls = c && profile && { c, profile, look, setLook, ctx };
@@ -127,12 +136,7 @@ export function MapArea({ ctx }: { ctx: AppCtx }) {
     >
       <MapView ctx={ctx} capture={capture} look={look} />
       {controls && look && (
-        <CabPan
-          {...controls}
-          cab={controls.c.cab!}
-          command={ctx.command}
-          look={look}
-        />
+        <CabPan {...controls} cab={c.cab!} command={ctx.command} look={look} />
       )}
       {controls && <CabPanel {...controls} />}
       {!capture && ctx.ui.view.showFps && <FpsCounter />}

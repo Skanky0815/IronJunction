@@ -6,6 +6,7 @@ type Viewport = { clientWidth: number; clientHeight: number };
 export type Ears = {
   at: Point;
   height: number;
+  exterior?: number;
   side: (p: Point) => number;
   beyond: (p: Point) => number;
   fadeMeters: number;
@@ -51,13 +52,18 @@ export function mapEars(view: CameraView, viewport: Viewport): Ears {
   };
 }
 
-export function cabEars(eye: Point & { angle: number }, yaw: number): Ears {
+export function cabEars(
+  eye: Point & { angle: number },
+  yaw: number,
+  leaning = false,
+): Ears {
   const right = {
     x: -Math.sin(eye.angle + yaw),
     y: Math.cos(eye.angle + yaw),
   };
   return {
     at: eye,
+    exterior: leaning ? 0.91 : 0.57,
     height: CAB_HEIGHT,
     side: (p) => {
       const dx = p.x - eye.x;
@@ -81,9 +87,13 @@ export function placeSound(ears: Ears, p: Point): Placement {
   const distance = Math.hypot(ground, ears.height);
   const side = ears.side(p);
   return {
-    gain: presence(ears, p) / (1 + (distance / HALF_LOUD_METERS) ** 1.3),
+    gain:
+      ((ears.exterior ?? 1) * presence(ears, p)) /
+      (1 + (distance / HALF_LOUD_METERS) ** 1.3),
     cutoff:
-      DULLEST + (BRIGHTEST - DULLEST) / (1 + distance / DULL_METERS) ** 1.3,
+      DULLEST +
+      (BRIGHTEST * (ears.exterior ?? 1) ** 2 - DULLEST) /
+        (1 + distance / DULL_METERS) ** 1.3,
     pan: (WIDEST * side) / Math.hypot(1, side),
     echo: Math.min(MOST_ECHO, 1 + distance / ECHO_METERS),
   };

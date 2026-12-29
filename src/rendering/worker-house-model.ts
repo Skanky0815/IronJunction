@@ -43,6 +43,7 @@ function villageBuilding(variant: WorkerHouseVariant): Part[] | null {
     return villageShopParts(variant);
   if (variant === 'inn') return villageInnParts();
   if (
+    variant === 'pasture-sheep' ||
     variant === 'pasture-cow' ||
     variant === 'pasture-horse' ||
     variant === 'haystack'

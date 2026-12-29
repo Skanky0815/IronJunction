@@ -1,3 +1,4 @@
+import { useChangeSound } from '../sound/useSounds';
 import { GoodsLabel } from '../common/WagonGoods';
 import { CargoAmount } from '../economy/CargoAmount';
 import type { Consist, TransferTrip } from '../../shared/types';
@@ -23,11 +24,13 @@ function choose(ctx: AppCtx, wagonIds: string[], neighbourId: string | null) {
 }
 
 function WagonDestination({ ctx, id }: { ctx: AppCtx; id: string }) {
+  const destination = ctx.state.transfers.wagonDestinations[id];
+  useChangeSound(destination, 'stamp', !!destination, id);
   const stations = neighbourStations(ctx.state.network);
   return (
     <TransferSelect
       aria-label={`Ziel ${ctx.state.vehicles[id].number}`}
-      value={ctx.state.transfers.wagonDestinations[id] ?? ''}
+      value={destination ?? ''}
       onChange={(e) => choose(ctx, [id], e.target.value || null)}
     >
       <option value="">Kein Wagenziel</option>

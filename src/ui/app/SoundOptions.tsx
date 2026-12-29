@@ -29,29 +29,39 @@ function VolumeSlider({ group, title, hint }: VolumeProps) {
   );
 }
 
+const choices: VolumeProps[] = [
+  {
+    group: 'interlocking',
+    title: 'Stellwerk',
+    hint: 'Nur im Handbetrieb: Hebel und Kurbel hörst du bei geöffnetem Stellwerk, die Klingel auch bei geschlossenem.',
+  },
+  {
+    group: 'office',
+    title: 'Büro & Meldungen',
+    hint: 'Kassenbuch, Stempel, Schreibfeder, Telegraph und die Uhr im geöffneten Stellwerk.',
+  },
+  {
+    group: 'loco',
+    title: 'Züge und Schranken',
+    hint: 'Dampfloks, Führerstand, Bahnbetriebswerk, Rollen und Bremsen, Bahnsteiggeräusche, Schaffnerpfiff, Weichen, Formsignale und Schranken samt Glocken. Folgt der Kamera: nah laut und hell, fern leise und dumpf, links und rechts im Stereobild.',
+  },
+  {
+    group: 'industry',
+    title: 'Industrie & Gewerbe',
+    hint: 'Geräusche der Betriebe, Ladearbeiten am Wagen, Hafenwasser und Türen im Betriebsfenster.',
+  },
+  {
+    group: 'nature',
+    title: 'Umgebung & Natur',
+    hint: 'Wind, Tierlaute, Ortsleben, Hafen und Kirchenglocken.',
+  },
+];
 export function SoundOptions() {
   return (
     <OptionsSection title="Lautstärke">
-      <VolumeSlider
-        group="interlocking"
-        title="Stellwerk"
-        hint="Nur im Handbetrieb: Hebel und Kurbel hörst du bei geöffnetem Stellwerk, die Klingel auch bei geschlossenem."
-      />
-      <VolumeSlider
-        group="loco"
-        title="Züge und Schranken"
-        hint="Dampfloks, Rollen und Bremsen, Bahnsteiggeräusche, Schaffnerpfiff und Schrankenglocken. Folgt der Kamera: nah laut und hell, fern leise und dumpf, links und rechts im Stereobild."
-      />
-      <VolumeSlider
-        group="industry"
-        title="Industrie &amp; Gewerbe"
-        hint="Geräusche der Betriebe, Ladearbeiten am Wagen, Hafenwasser und Türen im Betriebsfenster."
-      />
-      <VolumeSlider
-        group="nature"
-        title="Umgebung &amp; Natur"
-        hint="Wind, Tierlaute, Fuhrwerke und Hafen. Die Kirchturmuhr schlägt zur vollen Stunde."
-      />
+      {choices.map((choice) => (
+        <VolumeSlider key={choice.group} {...choice} />
+      ))}
     </OptionsSection>
   );
 }

@@ -21,7 +21,8 @@ const clips = [
   ['churchBell', 8.8],
 ] as const;
 
-export type NatureTake = (typeof clips)[number][0];
+export type NatureTake =
+  import('./recorded-village').VillageTake | (typeof clips)[number][0];
 
 export const natureTakes = (data: DataView) => decodeClips(data, clips);
 export const loadNature = () =>

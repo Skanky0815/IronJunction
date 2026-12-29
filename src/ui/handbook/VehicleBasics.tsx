@@ -89,13 +89,18 @@ function WhistleHelp() {
       die Zylinderentwässerung und die Puffer der Wagen schlagen nacheinander
       an. Unter Last hörst du die Dampfschläge. An Doppelschwellen hörst du jede
       Achse einzeln klacken, auch beim Ausrollen. Beim Bremsen schleifen die
-      Klötze und können kurz vor dem Halt quietschen. Auch auf Weichen und in
-      engen Bögen quietschen die Räder. Am Bahnsteig hörst du beim
-      Fahrgastwechsel Türen, Schritte und Gepäckkarren. Schaffnerpfiff und
-      zuschlagende Türen kündigen die Abfahrt an. An Bahnübergängen läutet eine
-      Glocke, solange sich die Schranke schließt. Die Kirchturmuhr schlägt zur
-      vollen Stunde. Du hörst sie auch am Kartenrand. Unter „Optionen → Audio“
-      regelst du Züge und Schranken getrennt von Umgebung und Natur.
+      Klötze und können kurz vor dem Halt quietschen. Auf Weichen und in engen
+      Bögen können die Räder quietschen. Am Herzstück einer Weiche schlägt jede
+      Achse kräftiger an. Auf Stahlbrücken dröhnt das Gleis, bis die letzte
+      Achse die Brücke verlässt. Am Bahnsteig hörst du beim Fahrgastwechsel
+      Türen, Schritte und Gepäckkarren. Schaffnerpfiff und zuschlagende Türen
+      kündigen die Abfahrt an. Weichenzungen und Signalflügel schlagen in der
+      Endlage an. Den Schrankenantrieb hörst du in beiden Richtungen, die Glocke
+      nur beim Schließen. Die Kirchturmuhr hörst du auch am Kartenrand. Sie
+      schlägt zur vollen Stunde. Mittags und um 18 Uhr folgt nach einer kurzen
+      Pause das Geläut. Unter „Optionen → Audio“ regelst du Kirchenglocken und
+      Ortsgeräusche mit „Umgebung &amp; Natur“. „Züge und Schranken“ regelt auch
+      die Lautstärke im Bahnbetriebswerk.
     </p>
   );
 }

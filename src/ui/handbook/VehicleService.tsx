@@ -129,9 +129,9 @@ function Maintenance() {
         „Zufahrt“ verbindet die Bühne mit dem Behandlungsgleis. In Westhafen
         führt die Umfahrung direkt zu Stand 2 des Ringlokschuppens. Auf Gleis 6
         liegt hinter der Schlackegrube der Rauchkammerplatz an der H-Tafel.
-        Fahre die Lok einzeln und vollständig auf die Bühne. Löse die Fahrstraße
-        auf, klicke auf den Rand der Drehscheibe und wähle den gewünschten
-        Stand. Warte vor der Weiterfahrt auf die Verriegelung.
+        Fahre die Lok allein ganz auf die Bühne. Löse die Fahrstraße auf und
+        wähle am Bühnenrand den Stand. Beim Einrasten hörst du den Riegel. Warte
+        auf die Meldung „Drehscheibe verriegelt“.
       </p>
       <p>
         Reparatur und Wartung gibt es nur im Lokschuppen. Die Lok muss

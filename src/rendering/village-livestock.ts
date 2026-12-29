@@ -179,14 +179,19 @@ function hay() {
   return shapes;
 }
 
-export type PastureKind = 'pasture-horse' | 'pasture-cow' | 'haystack';
+export type PastureKind =
+  'pasture-horse' | 'pasture-cow' | 'pasture-sheep' | 'haystack';
 export function pastureObject(kind: PastureKind, seed = 0): Part {
   return {
     id: 'house',
     origin: point(),
     anchors: { ground: point() },
     shapes:
-      kind === 'haystack' ? hay() : animal(kind === 'pasture-horse', seed),
+      kind === 'haystack'
+        ? hay()
+        : kind === 'pasture-sheep'
+          ? sheep(seed)
+          : animal(kind === 'pasture-horse', seed),
   };
 }
 
@@ -197,4 +202,59 @@ function mane(poll: Vec3) {
     0.054,
     dark,
   );
+}
+
+function fleece(seed: number) {
+  const wool = [0xe8dfc7, 0xd7cbb2, 0xe1d6be][seed % 3];
+  const sections: Section[] = [
+    [-0.56, 0.64, 0, 0],
+    [-0.46, 0.64, 0.21, 0.21],
+    [-0.28, 0.62, 0.26, 0.29],
+    [0.09, 0.6, 0.28, 0.29],
+    [0.33, 0.64, 0.24, 0.26],
+    [0.5, 0.66, 0, 0],
+  ];
+  return sections.slice(1).flatMap((b, j) =>
+    Array.from({ length: 8 }, (_, k) => {
+      const a = sections[j];
+      return surface(
+        [
+          bodyRing(a, k),
+          ...(a[2] ? [bodyRing(a, k + 1)] : []),
+          bodyRing(b, k + 1),
+          ...(b[2] ? [bodyRing(b, k)] : []),
+        ],
+        k === 3 || k === 4 ? 0xb7aa90 : wool,
+      );
+    }),
+  );
+}
+
+function sheep(seed: number) {
+  const grazing = seed % 2 === 1;
+  const poll = point(0.61, 0, grazing ? 0.34 : 0.94);
+  const nose = point(grazing ? 0.69 : 0.81, 0, grazing ? 0.095 : 0.78);
+  const face = seed % 3 === 2 ? 0x695343 : 0x40342c;
+  const shapes: Shapes = [
+    ...fleece(seed),
+    tube(point(0.31, 0, 0.65), poll, 0.14, white),
+    tube(poll, nose, 0.098, face),
+    tube(nose, point(nose.x + 0.052, 0, nose.z - 0.045), 0.065, dark),
+    tube(point(-0.49, 0, 0.72), point(-0.58, 0, 0.49), 0.068, white),
+  ];
+  for (const side of sides) {
+    shapes.push(
+      tube(poll, point(0.54, side * 0.21, poll.z - 0.045), 0.038, face),
+    );
+    for (const dir of sides) {
+      const knee = point(dir * 0.32, side * 0.135, 0.24);
+      const hoof = point(knee.x + side * dir * 0.045, knee.y, 0.052);
+      shapes.push(
+        tube(point(dir * 0.31, knee.y, 0.52), knee, 0.068, white),
+        tube(knee, hoof, 0.034, face),
+        tube(hoof, point(hoof.x + 0.026, hoof.y, 0.008), 0.04, dark),
+      );
+    }
+  }
+  return shapes;
 }

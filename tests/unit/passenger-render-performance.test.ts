@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { Container } from '../../src/rendering/scene';
 import { compartmentCoachGameSetup } from '../../src/review/compartment-coach-game-setup';
-import { vehiclePoses } from '../../src/simulation/track';
+import { renderVehiclePoses } from '../../src/rendering/render-vehicle-poses';
 import { DisplayPool } from '../../src/rendering/display-pool';
 import { drawWorldPassengers } from '../../src/rendering/world-view-passengers';
 import { personnelDrawing } from '../../src/rendering/personnel-drawing';
@@ -26,7 +26,7 @@ it('reuses passenger geometry while coaches move, turn and temporarily leave the
   const state = compartmentCoachGameSetup();
   const frame = { s: state, element: { dataset: {} } } as unknown as FrameDraw;
   const pool = new DisplayPool<Container>();
-  const poses = vehiclePoses(state);
+  const poses = renderVehiclePoses(state);
   gpuScope(() => drawWorldPassengers(frame, pool, poses));
   const first = [...pool.layer.children];
   const { count, seed } = stationPopulation(state);

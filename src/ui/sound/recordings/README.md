@@ -33,6 +33,10 @@ Bei fehlender oder unvollständiger Datei bleiben Puffer und Kupplungen stumm. F
 - [hot water gushing out of a metal tap.aif](https://freesound.org/people/Tomlija/sounds/110103/), Tomlija, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Aus einem Metallrohr strömendes Wasser in Temerin, Serbien. Ausschnitt ab Sekunde 12 auf 94 % Geschwindigkeit verlangsamt, gefiltert, im Pegel angepasst und mit einer Sekunde Überblendung geloopt.
 - [Forge – Adding coal](https://freesound.org/people/ldezem/sounds/386143/), ldezem, und [SpadeCoal.wav](https://freesound.org/people/Hotlavaman/sounds/108676/), Hotlavaman, beide [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Für die beiden Schüttgeräusche wurden Kohle beim Nachlegen in der Schmiede und mit einer Schaufel bewegte Holzkohle geschnitten, verlangsamt, gefiltert, im Pegel angepasst und gemischt.
 
+## Mechanik im Bahnbetriebswerk
+
+`workshop.pcm` enthält zehn Mono-Ausschnitte in PCM16 Little Endian mit 24 kHz. Die Reihenfolge und Länge stehen in `recorded-workshop.ts`. Die Geräusche stammen aus OpenAI Sound. Für Sand, Schlacke, Rauchkammertür, Kran und Ventil wurden auch Schüttgut, Tür, Schaufel und Winde aus `industry.pcm` und `yards.pcm` geschnitten, im Tempo angepasst und zugemischt. Die Drehscheibe hat einen einmaligen Anlauf vor der überblendeten Rollschleife. Der Riegel ist ein eigener Anschlag.
+
 ## Sägewerk und Schotterwerk
 
 `industry.pcm` enthält Mono-PCM16 Little Endian mit 24 kHz. Die Reihenfolge und Dauer stehen in `recorded-industry.ts`. Die sechs Ausgangsgeräusche (Gattersäge, Brecher, Holz- und Stahltür, Bretter und Schotter) wurden mit OpenAI Sound erzeugt, geschnitten und im Pegel angeglichen. Maschinen und Verladung sind überblendet, dem Brecher ist verlangsamter Schotter beigemischt. Aus den Türgeräuschen stammen auch die Schließgeräusche und das Ticken der Uhr.
@@ -52,3 +56,21 @@ Bei fehlender oder unvollständiger Datei bleiben Puffer und Kupplungen stumm. F
 Die sechs weiteren Ausschnitte in derselben Datei stammen aus OpenAI Sound. Schiffshorn, Möwen und Festmacher sind am Hafen verortet. Aus der Fuhrwerksaufnahme wurde eine Vorbeifahrt mit leiser werdendem Ausklang geschnitten. Ladenglocke, Tür und Geschirr sind aus den Geräuschen einer Ladenfront und eines Innenhofs isoliert. Das Hafenwasser bleibt Teil der Betriebsgeräusche.
 
 Am Ende der Datei steht ein einzelner, gefilterter und ausgeblendeter Bronzeglockenschlag aus OpenAI Sound. Die Kirchturmuhr setzt daraus den Stundenschlag zusammen. Die Ortsdaten kommen von den Kirchenmodellen in Kleinwalde und Falkenried.
+
+`line.pcm` enthält sechs mit OpenAI Sound erzeugte, geschnittene und im Pegel angepasste Geräusche in Mono (24 kHz, PCM16 Little Endian). Weichenzunge, Drahtzug und Flügelanschlag folgen der Bewegung auf der Karte. Schrankenantrieb und Stahlbrücke sind an den Enden überblendet. Der einzelne Herzstückschlag wird pro Achse ausgelöst. Die Schnittlängen stehen in `recorded-line.ts`.
+
+## Handweichen
+
+`hand-switch.pcm` enthält zwei Ausschnitte der Freesound-Vorschau von [Rautatievaihde, vaihde](https://freesound.org/people/YleArkisto/sounds/334138/) von YleArkisto, aufgenommen am 8. Dezember 1971 in Nummela, Finnland ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Für den Abzweig wurden 20,00–21,10 s und für den geraden Strang 22,15–23,25 s gewählt. Die Zuordnung zu den Stellungen ist eine Spielentscheidung. Beide Ausschnitte sind in Mono (24 kHz, PCM16 Little Endian), im Pegel angepasst und an den Schnittkanten ein- und ausgeblendet. Das Originaltempo bleibt erhalten.
+
+## Tiere und Ortsleben
+
+`village.pcm` enthält neun mit OpenAI Sound erzeugte Geräusche in Mono (24 kHz, PCM16 Little Endian). Die Reihenfolge und Längen stehen in `recorded-village.ts`. Die Ausschnitte wurden geschnitten, im Pegel angepasst und an den Rändern ein- und ausgeblendet. Die Schafe und das Froschkonzert bestehen aus mehreren Rufen mit leicht unterschiedlichen Tonhöhen. Auf dem Schulhof liegen Schritte und kurzes Lachen über den Ballgeräuschen. Die Vorbeifahrt des Automobils ist eine klangliche Annäherung. Das Mittags- und Abendgeläut verwendet den Glockenschlag aus `nature.pcm`.
+
+## Führerstand
+
+`cab.pcm` enthält sieben für das Spiel mit OpenAI Sound erzeugte und bearbeitete Geräusche in Mono (24 kHz, PCM16 Little Endian). Feuer, Fahrtwind und Armaturen laufen mit überblendeten Schleifenenden. Für das Nachlegen sind Öffnen der Feuertür, Schaufel, Kohlestücke, Feuer und Schließen zu einer Folge geschnitten. Regler, Raste der Steuerung und Luftventil sind einzelne Ausschnitte. Reihenfolge und Längen stehen in `recorded-cab.ts`. Die Simulation erfasst laufenden Kohleverbrauch. Als akustische Annäherung entspricht jede verbrauchte Portion von 3 kg einem Schaufelvorgang. Die Unterschiede zwischen T 3, T 11 und T 16.1 sind gestalterische Entscheidungen.
+
+## Bahnhofsbüro und Stellwerk
+
+`office.pcm` enthält sechs mit OpenAI Sound erzeugte Geräusche in Mono (24 kHz, PCM16 Little Endian). Die Reihenfolge und Längen stehen in `recorded-office.ts`. Die Ausschnitte sind geschnitten, im Pegel angepasst und an den Rändern ein- und ausgeblendet. Das Aufschlagen des Kassenbuchs verbindet Einband und Papier. Beim Umblättern gehen kurze Reibegeräusche in das Aufschlagen des Blatts über. Klangreferenz war [Flipping Book Page von DRAGON-STUDIO](https://pixabay.com/de/sound-effects/film-spezialeffekte-flipping-book-page-499646/). Alle verwendeten Ausschnitte stammen aus den eigenen Sound-Erzeugnissen. Die Feder setzt sich aus einzelnen Schreibbewegungen zusammen. Der Telegraph deutet einen Empfang an und übermittelt keinen kodierten Text. Die Stellwerksuhr wechselt in einer viersekündigen Schleife zwischen zwei Schlägen.

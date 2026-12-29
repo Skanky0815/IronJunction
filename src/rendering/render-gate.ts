@@ -15,6 +15,7 @@ export function visualKey(s: GameState) {
     key = JSON.stringify([
       stationPopulation(s).key,
       s.consists,
+      s.turntable?.angle,
       s.vehicles,
       s.reservations,
       s.preparedRoutes,

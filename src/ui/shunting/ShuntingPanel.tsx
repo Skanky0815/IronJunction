@@ -1,3 +1,4 @@
+import { useChangeSound } from '../sound/useSounds';
 import { useReducer, useState } from 'react';
 import type {
   Network,
@@ -128,10 +129,15 @@ function OrderView(props: {
   );
 }
 
+function useOrderSound(order: ShuntingOrder | null, loco: string) {
+  const steps = order?.status === 'ready' ? order.steps : undefined;
+  useChangeSound(JSON.stringify(steps), 'pen', !!steps, loco);
+}
 export function ShuntingPanel({ ctx, loco }: { ctx: AppCtx; loco: string }) {
   const [editing, setEditing] = useState(false);
   const [pickRequest, requestPick] = useReducer((n: number) => n + 1, 0);
   const order = shuntingOrder(ctx.state, loco);
+  useOrderSound(order, loco);
   const keep = order && (order.status === 'ready' || order.status === 'paused');
   return (
     <details

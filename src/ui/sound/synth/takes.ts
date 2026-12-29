@@ -58,6 +58,10 @@ const MAKERS = {
 
 type GeneratedName = keyof typeof MAKERS;
 export type TakeName =
+  | import('../recorded-office').OfficeTake
+  | import('../recorded-cab').CabTake
+  | import('../recorded-workshop').WorkshopTake
+  | import('../recorded-line').LineTake
   | import('../recorded-nature').NatureTake
   | import('../recorded-industry').IndustryTake
   | import('../recorded-industry').PlatformTake

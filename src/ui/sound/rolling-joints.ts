@@ -2,12 +2,33 @@ import {
   railJoints,
   type RailJoint,
 } from '../../rendering/tracks/map-rail-joints';
-import type { Consist, GameState, Vehicle } from '../../shared/types';
+import { networkMemo } from '../../rendering/tracks/track3d/track3d-network-memo';
+import type { Consist, GameState, Network, Vehicle } from '../../shared/types';
 import { COUPLER_GAP, locate } from '../../simulation/track';
 import { axlesOf } from './rolling-axles';
 
+type Contact = RailJoint & { frog?: boolean };
+
+export const trackContacts = networkMemo((n: Network) => {
+  const contacts: Record<string, Contact[]> = { ...railJoints(n) };
+  for (const sw of n.switches) {
+    const layout = n.turnouts.find((t) => t.switchId === sw.id);
+    if (!layout) continue;
+    sw.branches.forEach((id, i) => {
+      const edge = n.edges[id];
+      const d = layout.frogDistances[i];
+      const distance = edge.from === sw.nodeId ? d : edge.geometry.length - d;
+      if (distance < 0 || distance > edge.geometry.length) return;
+      const at = layout.frog;
+      const seed = Math.abs(Math.round(at.x * 37 + at.y * 17));
+      contacts[id] = [...contacts[id], { at, distance, seed, frog: true }];
+    });
+  }
+  return contacts;
+});
+
 export type Knock = {
-  joint: RailJoint;
+  joint: Contact;
   vehicle: Vehicle;
   axle: number;
   delay: number;
@@ -30,7 +51,7 @@ function cross(
 ) {
   const { network } = state;
   const pos = locate(network, train.path, end);
-  const joints = railJoints(network);
+  const joints = trackContacts(network);
   let start = pos.start;
   for (let i = pos.index; i >= 0; i--) {
     const { edgeId, direction } = train.path[i];

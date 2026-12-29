@@ -147,17 +147,23 @@ function CabGuide() {
         Bremsdruck ab, das Tempo bei der T 3 darunter und bei der T 11 neben dem
         Leitungsdruck in der Mitte.
       </p>
-      <p>
-        „Feuerbüchse“ zeigt die Feuertür von links unten. „Geradeaus“ bringt
-        dich ans Fenster. „Rückwand“ zeigt den Blick nach hinten. „Fahrpult“
-        öffnet die Schieberegler. In der Außenansicht kehrt der Inspektor
-        zurück. Mit ← oder → lehnst du dich hinaus. Dieselbe Taste holt dich
-        zurück. Halte die rechte Maustaste und ziehe zum Umschauen. Nach einem
-        Tabwechsel musst du die Bremse lösen und erneut Leistung geben. Wechsle
-        die Richtung oder gib die Lok nur im Stand zurück. „Fortsetzen“
-        berücksichtigt bereits angekuppelte Zielwagen.
-      </p>
+      <CabViews />
     </>
+  );
+}
+function CabViews() {
+  return (
+    <p>
+      „Feuerbüchse“ zeigt die Feuertür von links unten und macht das Feuer
+      deutlicher hörbar. „Geradeaus“ bringt dich ans Fenster. „Rückwand“ zeigt
+      den Blick nach hinten. „Fahrpult“ öffnet die Schieberegler. In der
+      Außenansicht kehrt der Inspektor zurück. Mit ← oder → lehnst du dich
+      hinaus und hörst die Strecke deutlicher. Erneut drücken holt dich zurück.
+      Halte die rechte Maustaste und ziehe zum Umschauen. Nach einem Tabwechsel
+      musst du die Bremse lösen und erneut Leistung geben. Wechsle die Richtung
+      oder gib die Lok nur im Stand zurück. „Fortsetzen“ berücksichtigt bereits
+      angekuppelte Zielwagen.
+    </p>
   );
 }
 export function ShuntingSection() {

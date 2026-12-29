@@ -1,3 +1,4 @@
+import { lineStop } from '../line-motion';
 import { switchHeight } from '../../simulation/track-height';
 import { ModelLayer } from '../model-layer';
 import {
@@ -68,14 +69,7 @@ function paint(
   dt: number,
   snap: boolean,
 ) {
-  const target = sw.active === sw.branches[1];
-  if (target !== e.target) {
-    e.elapsed = TONGUE_DURATION - e.elapsed;
-    e.target = target;
-  }
-  e.elapsed = snap
-    ? TONGUE_DURATION
-    : Math.min(TONGUE_DURATION, e.elapsed + Math.max(0, Math.min(0.1, dt)));
+  const target = advanceTurnout(s, sw, e, dt, snap);
   const props = ctx.props.current;
   const highlighted =
     props.showSignals &&
@@ -183,4 +177,28 @@ function driveLift(ctx: WorldContext, sw: Switch) {
     mapStretcherSide(ctx, sw),
   ).drive;
   return bedHeight(ctx.network, drive);
+}
+
+function advanceTurnout(
+  s: GameState,
+  sw: Switch,
+  e: Entry,
+  dt: number,
+  snap: boolean,
+) {
+  const target = sw.active === sw.branches[1];
+  const moving = target !== e.target || e.elapsed < TONGUE_DURATION;
+  if (target !== e.target) {
+    e.elapsed = TONGUE_DURATION - e.elapsed;
+    e.target = target;
+  }
+  e.elapsed = snap
+    ? TONGUE_DURATION
+    : Math.min(TONGUE_DURATION, e.elapsed + Math.max(0, Math.min(0.1, dt)));
+  if (!sw.hand && moving && e.elapsed === TONGUE_DURATION && !s.paused) {
+    const at = s.network.nodes[sw.nodeId].point;
+    lineStop('tongue', at);
+    lineStop('wire', at);
+  }
+  return target;
 }
