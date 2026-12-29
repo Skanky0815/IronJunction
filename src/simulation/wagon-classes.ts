@@ -1,7 +1,8 @@
+import { swabianWagons } from './wagon-classes-swabian';
 import { threeAxle, type ThreeAxle } from '../shared/three-axle-coaches';
 import { isSaxCoach, saxCoaches } from '../shared/sax-express';
 import { bay310Style, saxonStyle } from '../shared/flat-wagon-variants';
-import { localCars } from '../shared/bay-local-spec';
+import { localCars, swabianModels } from '../shared/bay-local-spec';
 import {
   localBaggageWagon,
   localPostWagon,
@@ -102,6 +103,8 @@ const saxonPassengerKeys = new Set([
   'saxBC',
   'saxAB',
   'saxC13',
+  'saxC95',
+  'saxBC01',
 ]);
 function withSpeed(c: WagonDraft): WagonClass {
   const maxSpeed = WAGON_SPEEDS[c.key];
@@ -110,27 +113,30 @@ function withSpeed(c: WagonDraft): WagonClass {
     c.key === 'pr1184' || c.assumed.includes(SPEED_FACT)
       ? c.assumed
       : [...c.assumed, SPEED_FACT];
-  const suppliers: readonly Railway[] =
-    c.shape === 'mail' ||
+  return { ...c, maxSpeed, assumed, suppliers: suppliersFor(c) };
+}
+function suppliersFor(c: WagonDraft): readonly Railway[] {
+  return c.shape === 'mail' ||
     c.key === 'pwpost' ||
     workVariant(c.key) ||
     /^A(?:[1-9]|10|11)$/.test(c.pattern ?? '')
-      ? railwayIds
-      : c.key === 'bay1270' ||
-          c.key === 'pwpostl' ||
-          c.key === 'gwl' ||
-          bay310Style(c.key) ||
-          bavarianFreight.has(c.key) ||
-          Object.hasOwn(bayCars, c.key) ||
-          Object.hasOwn(localCars, c.key)
-        ? ['bayern']
-        : isSaxCoach(c.key) ||
-            saxonPassengerKeys.has(c.key) ||
-            c.key === 'fischwagen' ||
-            saxonStyle(c.key)
-          ? ['sachsen']
+    ? railwayIds
+    : c.key === 'bay1270' ||
+        c.key === 'pwpostl' ||
+        c.key === 'gwl' ||
+        bay310Style(c.key) ||
+        bavarianFreight.has(c.key) ||
+        Object.hasOwn(bayCars, c.key) ||
+        Object.hasOwn(localCars, c.key)
+      ? ['bayern']
+      : isSaxCoach(c.key) ||
+          saxonPassengerKeys.has(c.key) ||
+          c.key === 'fischwagen' ||
+          saxonStyle(c.key)
+        ? ['sachsen']
+        : Object.hasOwn(swabianModels, c.key)
+          ? ['wuerttemberg']
           : ['preussen'];
-  return { ...c, maxSpeed, assumed, suppliers };
 }
 
 const saxData = {
@@ -279,6 +285,7 @@ export const wagonClasses: WagonClass[] = [
   regionalWagon('pr1184'),
   regionalWagon('bay1270'),
   ...localWagons,
+  ...swabianWagons,
   localBaggageWagon,
   localPostWagon,
 ].map(withSpeed);

@@ -1,3 +1,6 @@
+import { axlesOf } from '../../src/ui/sound/rolling-axles';
+import { brakeEquipment } from '../../src/simulation/freight-brakes';
+import { vehicleBrakemanParts } from '../../src/rendering/vehicle-brakeman';
 import { expect, it } from 'vitest';
 import { placedLocal, localCars } from '../../src/rendering/bay-local';
 import { localDoors } from '../../src/rendering/bay-local-motion';
@@ -9,7 +12,17 @@ import { wagonVehicle } from '../../src/simulation/wagon-vehicles';
 import { wagonClass } from '../../src/simulation/wagon-classes';
 import { localDeck } from '../../src/shared/shunter-platforms';
 
-for (const key of ['bcl05', 'cl06a', 'cl06b'] as const) {
+for (const key of [
+  'wueBC39',
+  'wueC72',
+  'wueE',
+  'wueE4',
+  'ci05',
+  'di08',
+  'bcl05',
+  'cl06a',
+  'cl06b',
+] as const) {
   const c = localCars[key];
   it(
     key + ' assigns a unique anchor to each passenger seat and both decks',
@@ -29,6 +42,33 @@ for (const key of ['bcl05', 'cl06a', 'cl06b'] as const) {
         number: c.number,
         owner: 'Bayern',
       });
+      if (key === 'wueBC39' || key === 'wueC72') {
+        expect(axlesOf(v)).toEqual(
+          [-1, 1].flatMap((e) =>
+            [-1, 1].map((d) => a['axle:' + e + ':' + d].x),
+          ),
+        );
+        expect(brakeEquipment(v)).toMatchObject({
+          axles: 4,
+          handWeight: 10,
+          openStand: true,
+        });
+        expect(vehicleBrakemanParts(v, 1).length).toBeGreaterThan(0);
+      }
+      if (
+        key === 'wueE' ||
+        key === 'wueE4' ||
+        key === 'ci05' ||
+        key === 'di08'
+      ) {
+        expect(axlesOf(v)).toEqual([-4, 4]);
+        expect(brakeEquipment(v)).toMatchObject({
+          handWeight: 10,
+          openStand: true,
+        });
+        expect(vehicleBrakemanParts(v, 1).length).toBeGreaterThan(0);
+        expect(a['axle:1'].x).toBe(4);
+      }
       expect(LOCAL_SEATING.count(v)).toBe(0);
       expect(
         LOCAL_SEATING.count({ ...v, capacity: c.seats, load: c.seats }),

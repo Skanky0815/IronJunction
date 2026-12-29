@@ -691,3 +691,40 @@ it('wechselt die P 4.2 zwischen drei Verwaltungen', () => {
     expect(card.getByTitle(name)).toBeTruthy();
   }
 });
+it('zeigt die beiden sächsischen Zweiachser auf einer Karte', () => {
+  render(<LandingPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Reisezugwagen' }));
+  const c = screen.getByRole('radio', { name: /^C Sa 95 .*1895/ });
+  const bc = screen.getByRole('radio', { name: /^BC .*1901/ });
+  expect(c.closest('article')).toBe(bc.closest('article'));
+  fireEvent.click(bc);
+  expect(within(bc.closest('article')!).getByText('Sachsen')).toBeTruthy();
+});
+
+it('zeigt Ci und Di gemeinsam mit württembergischem Wappen', () => {
+  render(<LandingPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Reisezugwagen' }));
+  const ci = screen.getByRole('radio', { name: /^Ci wü 05/ });
+  const di = screen.getByRole('radio', { name: /^Di wü 08/ });
+  expect(ci.closest('article')).toBe(di.closest('article'));
+  const older = screen.getByRole('radio', { name: /^Litera E ·/ });
+  const converted = screen.getByRole('radio', { name: /^Litera E4 ·/ });
+  for (const option of [older, converted, di, ci]) {
+    expect(option.closest('article')).toBe(ci.closest('article'));
+    fireEvent.click(option);
+    expect(option.getAttribute('aria-checked')).toBe('true');
+    expect(
+      within(option.closest('article')!).getByText('Württemberg'),
+    ).toBeTruthy();
+  }
+});
+
+it('zeigt beide württembergischen Vierachser als Varianten', () => {
+  render(<LandingPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Reisezugwagen' }));
+  const bc = screen.getByRole('radio', { name: /^BC 39/ });
+  const c = screen.getByRole('radio', { name: /^C4 72/ });
+  expect(bc.closest('article')).toBe(c.closest('article'));
+  fireEvent.click(c);
+  expect(within(c.closest('article')!).getByText('Württemberg')).toBeTruthy();
+});

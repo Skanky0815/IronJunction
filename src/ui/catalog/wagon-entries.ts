@@ -1,4 +1,7 @@
-import { fourAxleCompartments } from '../../shared/coach-templates';
+import {
+  twoAxleCompartments,
+  fourAxleCompartments,
+} from '../../shared/coach-templates';
 import { isThreeAxle } from '../../shared/three-axle-coaches';
 import { isSaxCoach } from '../../shared/sax-express';
 import { wagonPresentation } from './wagon-presentation';
@@ -9,7 +12,7 @@ import {
 } from '../../shared/flat-wagon-variants';
 import { wagonGoods } from '../common/wagon-goods';
 import { commodityName } from '../../shared/commodity-name';
-import { localCars } from '../../shared/bay-local-spec';
+import { localCars, swabianModels } from '../../shared/bay-local-spec';
 import { workVariants, workVariant } from '../../shared/work-wagon-variants';
 import { railways } from '../../shared/railways';
 import { offers } from '../../simulation/procurement';
@@ -30,6 +33,8 @@ function mark(value: string, label: string, assumed: string[]) {
 }
 
 function gameUse(c: WagonClass) {
+  if (c.key === 'wueGep') return 'Expressgut · beschaffbar';
+  if (Object.hasOwn(swabianModels, c.key)) return 'Personenzug · beschaffbar';
   if (Object.hasOwn(localCars, c.key)) return 'Lokalbahn · beschaffbar';
   if (c.key === 'pw4u') return 'D-Zug · beschaffbar';
   if (['pw', 'pw3', 'pw4', 'bay06', 'sax241a', 'sax241b'].includes(c.key))
@@ -45,8 +50,16 @@ function gameUse(c: WagonClass) {
     return 'Schnellzugdienst · beschaffbar';
   if (c.key === 'pwg' || c.key === 'bay243')
     return 'Beschaffbar · Zugbegleitung für Übergaben, Durchgangs- und Militärsonderzüge';
-  if (fourAxleCompartments.includes(c.key)) return 'Personenzug · beschaffbar';
+  if (
+    twoAxleCompartments.includes(c.key) ||
+    fourAxleCompartments.includes(c.key)
+  )
+    return 'Personenzug · beschaffbar';
   if (c.seats) return 'Personenzug';
+  return freightUse(c);
+}
+
+function freightUse(c: WagonClass) {
   const work = wagonGoods(c.model).map((g) => ({
     id: g.commodity,
     limit: `bis ${de(g.amount)} t`,

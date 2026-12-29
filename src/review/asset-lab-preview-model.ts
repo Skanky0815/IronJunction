@@ -180,7 +180,7 @@ function animatedPreviewSpec(kind: string): PreviewSpec {
   if (object?.type === 'expressCoach' && !object.variant.includes(':bogie'))
     return expressPreviewSpec();
   if (object?.type === 'local') return localPreviewSpec(object.variant);
-  if (object?.type === 'cc') return ccPreviewSpec();
+  if (object?.type === 'cc') return ccPreviewSpec(object.variant);
   if (object?.type === 'sml') return smlPreviewSpec();
   const locomotive = locomotivePreviewSpec(object);
   if (locomotive) return locomotive;

@@ -15,6 +15,7 @@ export const normalize = (text: string) =>
     .replace(/[\s.·()-]+/g, '');
 
 function mark(c: WagonClass) {
+  if (c.key === 'wueBC39' || c.key === 'wueC72') return c.model;
   return c.mark.split(' Bay ')[0];
 }
 
@@ -24,6 +25,8 @@ function heading(c: WagonClass) {
 }
 
 function saxonCompartment(c: WagonClass) {
+  if (c.key === 'saxC95') return 'Sachsen · 1895 · III. Klasse';
+  if (c.key === 'saxBC01') return 'Sachsen · 1901 · II./III. Klasse';
   if (c.key === 'saxAB97') return 'Sachsen · B4 Sa 97 · I./II. Klasse';
   if (c.key === 'saxBC97') return 'Sachsen · BC4 Sa 97 · II./III. Klasse';
   if (c.key === 'saxBC') return 'Sachsen · BC4 Sa 13 · II./III. Klasse';

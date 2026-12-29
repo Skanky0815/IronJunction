@@ -1,3 +1,4 @@
+import { swabianModels } from '../../src/shared/bay-local-spec';
 import { describe, expect, it } from 'vitest';
 import type { Vehicle } from '../../src/shared/types';
 import { createWorld } from '../../src/simulation/world';
@@ -79,6 +80,11 @@ describe('Fahrzeugkatalog', () => {
       const empty = { ...full, load: 0 };
       expect(seating.count(empty)).toBe(0);
       expect(seating.parts(empty, 0)).toEqual([]);
+      if (v.model === swabianModels.wueGep.name) {
+        expect(seating.count(full)).toBe(0);
+        expect(seating.parts(full, 0)).toEqual([]);
+        continue;
+      }
       expect(seating.count(full), v.model).toBeGreaterThan(0);
       expect(seating.parts(full, seating.count(full)).length).toBeGreaterThan(
         0,

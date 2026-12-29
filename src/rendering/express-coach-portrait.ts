@@ -1,6 +1,10 @@
 import { createGwl } from './bay-gwl';
 import { createPost } from './bay-post-drawing';
-import { isLocalKey, type LocalKey } from '../shared/bay-local-spec';
+import {
+  localModels,
+  isLocalKey,
+  type LocalKey,
+} from '../shared/bay-local-spec';
 import { createLocal } from './bay-local-drawing';
 import { Application } from './scene';
 import type { MaterialPalette } from './coal-materials';
@@ -93,7 +97,15 @@ function portrait(
 ) {
   if (variant === 'gwl') return createGwl(materials, 0, true, false);
   if (variant === 'pwpostl') return createPost(materials, 0, true, false);
-  if (isLocalKey(variant)) return createLocal(variant, materials, 0, true);
+  if (isLocalKey(variant))
+    return createLocal(
+      variant,
+      materials,
+      0,
+      true,
+      false,
+      number?.replace(localModels[variant].name, '').trim() || undefined,
+    );
   return createAnimatedExpress(
     variant,
     materials,

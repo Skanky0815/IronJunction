@@ -1,4 +1,4 @@
-import { saxonCc } from './cc-spec';
+import { saxTwo, saxonCc } from './cc-spec';
 import { wagonLegends } from './goods-wagon-lettering';
 import { ccCells } from './cc-spec';
 import type { Container } from './scene';
@@ -8,6 +8,8 @@ import { createLegends, wallSpec } from './lettering/lettering';
 import type { CcVariant } from './cc-spec';
 
 const NUMBERS: Record<CcVariant, string> = {
+  saxC95: '1785',
+  saxBC01: '1189',
   sax3322: '3322',
   saxOne: '3323',
   saxBC: '1201',
@@ -28,6 +30,9 @@ export function addCcLettering(
   number?: string,
 ) {
   const sax = saxonCc(variant) ? ccCells(variant) : null;
+  const x = saxTwo(variant)
+    ? sax![2].start
+    : (sax?.find((c) => c.abort)?.x ?? 0);
   const legends = sax
     ? wagonLegends(car, angle, sideView, saxMarks(sax))
     : createLegends(car, sideView);
@@ -37,12 +42,7 @@ export function addCcLettering(
         ...COACH_TEXT,
         text: (sax && number?.match(/\d+$/)?.[0]) || NUMBERS[variant],
       },
-      wallSpec(
-        point(sax?.find((c) => c.abort)?.x ?? 0, side * 1.52, 3.22),
-        angle,
-        side,
-        0.12 / 32,
-      ),
+      wallSpec(point(x, side * 1.52, 3.22), angle, side, 0.12 / 32),
     );
   legends.mount();
 }

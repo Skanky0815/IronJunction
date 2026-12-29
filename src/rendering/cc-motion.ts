@@ -25,7 +25,8 @@ export function ccWheelParts(parts: PlacedPart[], phase: number, base = 2.5) {
       ...p,
       id: p.id + ':animated-spokes',
       anchors: undefined,
-      shapes: spokePart([-base / 2, base / 2], phase, 0).shapes,
+      shapes: spokePart(base === 0 ? [0] : [-base / 2, base / 2], phase, 0)
+        .shapes,
     }));
 }
 export const closedCcMotion = () => ({ door: 0, doorSide: 0, wheelAngle: 0 });

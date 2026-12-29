@@ -22,6 +22,8 @@ const variants = [
   ['sax3322', 37400, 11],
   ['saxOne', 37400, 11],
   ['saxC13', 37400, 11],
+  ['saxC95', 13200, 4],
+  ['saxBC01', 14300, 4.5],
   ['saxAB97', 37400, 11],
   ['saxBC97', 37400, 11],
   ['saxBC', 37400, 11],
@@ -69,7 +71,7 @@ describe('Beschaffung der Abteilwagen', () => {
         kind: 'coach',
         length: c.length,
         weight: c.weight,
-        brakeCab: true,
+        brakeCab: key !== 'saxC95' && key !== 'saxBC01',
         owner: 'Rail & Freight',
         load: 0,
         capacity: 0,
@@ -86,6 +88,8 @@ describe('Beschaffung der Abteilwagen', () => {
   );
 
   it.each([
+    ['saxC95', 'C Sa 95 1785', 'C Sa 95 1786'],
+    ['saxBC01', 'BC 1189', 'BC 1190'],
     ['saxAB97', 'ABB 101', 'ABB 102'],
     ['saxBC97', 'BCC 1101', 'BCC 1102'],
     ['saxBC', 'BCC 1201', 'BCC 1202'],

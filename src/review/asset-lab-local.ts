@@ -22,7 +22,19 @@ export const gwlSetup = () =>
 export const packSetup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'bay-pack';
+export const americanSetup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'wue99';
+export const olderSetup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'wue-alt';
+export const swabianSetup = () =>
+  americanSetup() ||
+  olderSetup() ||
+  (typeof location !== 'undefined' &&
+    new URLSearchParams(location.search).get('setup') === 'wue08');
 export const localSetup = () =>
+  swabianSetup() ||
   gwlSetup() ||
   packSetup() ||
   (typeof location !== 'undefined' &&
@@ -79,6 +91,17 @@ function packDefaults(): LabAsset[] {
     { id: 'REF', kind: 'interlocking', x: 15, y: 0, angle: 0 },
   ];
 }
+function localSelection(k: LocalKey) {
+  if (americanSetup())
+    return k === 'wueGep' || k === 'wueBC39' || k === 'wueC72';
+  if (olderSetup()) return k === 'wueE' || k === 'wueE4';
+  if (swabianSetup()) return k === 'ci05' || k === 'di08';
+  return k === 'cl06a' || k === 'cl06b' || k === 'bcl05';
+}
+function localOffset(j: number) {
+  if (americanSetup()) return (j - 1) * 15.6;
+  return swabianSetup() ? (j - 0.5) * 14 : (j - 1) * 10.25;
+}
 export function localDefaults(): LabAsset[] {
   if (gwlSetup())
     return packDefaults().map((a) => ({
@@ -87,6 +110,9 @@ export function localDefaults(): LabAsset[] {
         a.id === 'P2' ? 'local:pwpostl:back' : a.kind.replace('pwpostl', 'gwl'),
     }));
   if (packSetup()) return packDefaults();
+  return localRows();
+}
+function localRows(): LabAsset[] {
   const rows = [
     ['side', -8.1, 0],
     ['model', -3.4, 0.24],
@@ -95,15 +121,21 @@ export function localDefaults(): LabAsset[] {
   ] as const;
   return [
     ...rows.flatMap(([mode, y, angle], i) =>
-      cars.map((key, j) => ({
+      cars.filter(localSelection).map((key, j) => ({
         id: 'L' + i + j,
         kind: 'local:' + key + ':' + mode,
-        x: (j - 1) * 10.25,
+        x: localOffset(j),
         y,
         angle,
       })),
     ),
-    { id: 'REF', kind: 'interlocking', x: 21, y: -8.3, angle: 0 },
+    {
+      id: 'REF',
+      kind: 'interlocking',
+      x: americanSetup() ? 28 : 21,
+      y: -8.3,
+      angle: 0,
+    },
   ];
 }
 export function localZoom() {
@@ -113,9 +145,22 @@ export function localZoom() {
       (host.clientWidth - 22) / 22,
       (host.clientHeight - 32) / 23,
     );
-  return Math.min((host.clientWidth - 22) / 31, (host.clientHeight - 32) / 25);
+  return Math.min(
+    (host.clientWidth - 22) / (americanSetup() ? 48 : 31),
+    (host.clientHeight - 32) / 25,
+  );
 }
 export function describeLocal() {
+  if (swabianSetup()) {
+    document.querySelector('.toolbar > span')!.textContent = americanSetup()
+      ? 'Württemberg · BC 39, C4 72 und GEP 13'
+      : olderSetup()
+        ? 'Württemberg · Litera E und Umzeichnung E4'
+        : 'Württemberg · Ci wü 05 und Di wü 08';
+    document.querySelector('footer')!.textContent =
+      'Durchgangswagen mit offenen Bühnen · Seitenansicht, Schrägansicht, Gegenseite und Innenraum.';
+    return;
+  }
   if (gwlSetup()) {
     document.querySelector('.toolbar > span')!.textContent =
       'Bayern · GwL Bay 96 · Blatt 631';
@@ -184,7 +229,7 @@ function applyMotion(
   v: LocalKey | 'pwpostl' | 'gwl',
 ) {
   const motion = coachPreviewMotion({ ...a, angle }, state);
-  if (v === 'pwpostl' || v === 'gwl')
+  if (v === 'pwpostl' || v === 'gwl' || v === 'wueGep')
     return previewLocalPost(object, { ...a, angle }, state, motion);
   const { value } = objectPreview(state, a);
   if (v === 'cl06b' && (value === 'hatchOpen' || value === 'hatchClosed'))

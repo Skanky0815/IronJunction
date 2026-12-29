@@ -2,7 +2,10 @@ import { black, outline, white } from './bay-express-lining';
 import { point } from './modular/assembly';
 import { box, surface } from './platform-primitives';
 import { glazed, WAGON_GLASS } from './wagon-glass';
-import { localCars, type LocalKey } from '../shared/bay-local-spec';
+import {
+  localModels as localCars,
+  type LocalKey,
+} from '../shared/bay-local-spec';
 
 export const windowSill = 2.116;
 const wood = 0xc17b39;

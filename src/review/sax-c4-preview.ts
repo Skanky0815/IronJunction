@@ -1,6 +1,6 @@
 import { wagonVehicle } from '../simulation/wagon-vehicles';
 import { wagonClasses } from '../simulation/wagon-classes';
-function saxC4(key: string, number: string) {
+export function saxC4(key: string, number: string) {
   return wagonVehicle(
     wagonClasses.find((c) => c.key === key)!,
     { id: key, number, administration: 'sachsen', owner: 'K.Sächs.Sts.E.B.' },

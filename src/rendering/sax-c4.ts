@@ -3,12 +3,16 @@ import { ccPart, sax3322Green, type CcCell } from './cc-spec';
 import { point as p, type Part } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 const dark = 0x2d352d;
-export function saxonFinish(parts: Part[]) {
+export function saxonFinish(parts: Part[], brown = false) {
   return parts.map((part) => ({
     ...part,
     shapes: [
       ...part.shapes.map((shape) => {
         const color = shape.color;
+        if (brown && (color === 0xc9c5af || color === 0x343e31))
+          return { ...shape, color: 0x362b24 };
+        if (brown && color === sax3322Green)
+          return { ...shape, color: 0x805337 };
         if (color === COACH_LIVERIES.c3.color)
           return { ...shape, color: sax3322Green };
         if (color === 0xc9ae61) return { ...shape, color: dark };

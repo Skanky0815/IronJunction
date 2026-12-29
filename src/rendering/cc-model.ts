@@ -1,4 +1,5 @@
-import { saxonCc } from './cc-spec';
+import { saxFixedAxle, saxTwoEnds } from './sax-two-axle';
+import { saxTwo, saxonCc } from './cc-spec';
 import { saxonFinish } from './sax-c4';
 import { coachLadderStand } from './compartment-coach-access';
 import { wagonStepAnchor } from './goods-wagon-steps';
@@ -30,16 +31,21 @@ export function ccParts(variant: CcVariant) {
       ...ends(variant),
       ccRearAccess(variant),
       ...ccRoofs(variant),
-      ...ccBogie('rear', -spec.pivot, 'cc', spec.axleBase),
-      ...ccBogie('front', spec.pivot, 'cc', spec.axleBase),
+      ...['rear', 'front'].flatMap((name, i) => {
+        const x = i ? spec.pivot : -spec.pivot;
+        return saxTwo(variant)
+          ? saxFixedAxle(name, x)
+          : ccBogie(name, x, 'cc', spec.axleBase);
+      }),
     ];
-    if (saxonCc(variant)) parts = saxonFinish(parts);
+    if (saxonCc(variant)) parts = saxonFinish(parts, saxTwo(variant));
     cached.set(variant, parts);
   }
   return parts;
 }
 function ends(variant: CcVariant) {
   const spec = ccDimensions(variant);
+  if (saxTwo(variant)) return saxTwoEnds(spec.halfBody);
   return [
     ...coachEnds(variant === 'ab4' ? 'b3' : 'c3').filter(
       (p) => p.id !== 'coach:rear-access',
@@ -62,7 +68,7 @@ function ends(variant: CcVariant) {
 function anchors(variant: CcVariant) {
   const spec = ccDimensions(variant);
   const stand = (end: number, side = end) =>
-    end > 0
+    end > 0 && !saxTwo(variant)
       ? coachLadderStand(spec.cabShift, side)
       : wagonStepAnchor(end, end * (spec.length / 2 - 0.65), side);
   return Object.fromEntries(

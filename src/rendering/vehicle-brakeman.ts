@@ -38,7 +38,8 @@ export function vehicleBrakemanParts(v: Vehicle, toward: 1 | -1) {
             model.some(
               (p) =>
                 p.id.endsWith(':brake-shelter-interior') ||
-                p.id === 'short:brake-platform',
+                p.id === 'short:brake-platform' ||
+                p.id === 'local:hand-brake',
             ),
         )
       : [];

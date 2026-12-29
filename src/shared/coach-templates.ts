@@ -10,7 +10,15 @@ export const fourAxleCompartments = [
   'saxAB',
   'saxC13',
 ];
+export const twoAxleCompartments = ['saxC95', 'saxBC01'];
 export const COACH_TEMPLATES = {
+  saxC95: { pattern: 'C Sa 95', since: 1895, length: 9.725, axleBase: 5.5 },
+  saxBC01: {
+    pattern: 'BC · Sachsen 1901',
+    since: 1901,
+    length: 10.16,
+    axleBase: 5.5,
+  },
   ab3: {
     pattern: 'AB3 Pr 89 · I 5a',
     since: 1889,

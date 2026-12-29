@@ -1,4 +1,4 @@
-import { saxonCc } from './cc-spec';
+import { saxTwo, saxonCc } from './cc-spec';
 import { saxonRoof } from './sax-c4';
 import { point } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
@@ -9,15 +9,12 @@ import type { CcCell, CcVariant } from './cc-spec';
 export function ccRoofs(variant: CcVariant) {
   const cells = ccCells(variant),
     extra = ccDimensions(variant).extension;
+  const front = (saxTwo(variant) ? 8.68 : 7.74) + extra;
+  const roof = barrel(-8.68 - extra, front, 1.52, 3.36, 0.28);
   if (saxonCc(variant))
-    return saxonRoof(
-      cells,
-      barrel(-8.68 - extra, 7.74 + extra, 1.52, 3.36, 0.28),
-      variant === 'saxOne',
-      extra,
-    );
+    return saxonRoof(cells, roof, variant === 'saxOne', extra);
   return [
-    ccPart('roof', barrel(-8.68 - extra, 7.74 + extra, 1.52, 3.36, 0.28)),
+    ccPart('roof', roof),
     ccPart(
       'clerestory-roof',
       barrel(-8.68 - extra, 7.74 + extra, 0.57, 3.92, 0.06),

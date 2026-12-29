@@ -3,28 +3,33 @@ import { point } from './modular/assembly';
 import { endFittings } from './goods-wagon-frame';
 import { COACH_CAB } from './compartment-coach-spec';
 import { coachGasTanks } from './compartment-coach-gas-tanks';
-import { ccPart, ccCells, ccDimensions } from './cc-spec';
+import { saxTwoFrame } from './sax-two-axle';
+import { saxTwo, ccPart, ccCells, ccDimensions } from './cc-spec';
 import type { CcCell, CcVariant } from './cc-spec';
 
 export function ccChassis(variant: CcVariant) {
   const spec = ccDimensions(variant),
     extra = spec.extension;
   return [
-    ccFrame(extra),
+    saxTwo(variant) ? saxTwoFrame(spec.halfBody) : ccFrame(extra),
     ...coachGasTanks().map((p) => ({
       ...p,
+      origin: saxTwo(variant) ? point(Math.sign(p.origin.x) * 1.25) : p.origin,
       parent: 'cc',
       id: p.id.replace('coach:', 'cc:'),
     })),
     ...[-1, 1].map((end) =>
       ccPart(
         'end:' + end,
-        endFittings(end, false, true, { x: -0.12, y: 1.1 }),
+        endFittings(end, saxTwo(variant), true, { x: -0.12, y: 1.1 }),
         point(end * (spec.length / 2 - 0.65)),
       ),
     ),
     ...[-1, 1].map((s) =>
-      ccPart('running-board:' + s, boards(s, ccCells(variant), extra)),
+      ccPart(
+        'running-board:' + s,
+        boards(s, ccCells(variant), extra, saxTwo(variant)),
+      ),
     ),
   ];
 }
@@ -77,7 +82,7 @@ function truss(side: number, extra: number) {
     ),
   ];
 }
-function boards(side: number, cells: CcCell[], extra: number) {
+function boards(side: number, cells: CcCell[], extra: number, short: boolean) {
   const pitch = Math.min(8.4, 8.4 + extra) / 8;
   return [
     box(
@@ -89,7 +94,7 @@ function boards(side: number, cells: CcCell[], extra: number) {
       0.065,
       0x252a27,
     ),
-    ...upperSteps(side, cells, extra),
+    ...upperSteps(side, cells, extra).slice(short ? 1 : 0),
     ...Array.from({ length: 17 }, (_, i) =>
       tube(
         point((i - 8) * pitch, side * 1.47, 1.2),

@@ -1,5 +1,11 @@
 import { point } from './modular/assembly';
-import { localKey, localCars } from '../shared/bay-local-spec';
+import {
+  american,
+  localKey,
+  localModels as localCars,
+  swabian,
+  type SwabianKey,
+} from '../shared/bay-local-spec';
 import { passengerShare, randomSeats, type Seating } from './seat-passengers';
 import type { LocalKey } from '../shared/bay-local-spec';
 import { box } from './platform-primitives';
@@ -43,9 +49,39 @@ function closet(h: number, service: boolean) {
       : [box(-h + 0.26, -1.34, 1.22, 0.44, 0.47, 0.42, 0xc4beac)]),
   ];
 }
+function centralCloset(v: SwabianKey) {
+  const car = localCars[v];
+  const x = car.centers[car.toilet];
+  return [
+    ...[-0.52, 0.47].map((d) =>
+      box(x + d, -1.47, 1.205, 0.05, 0.975, 1.88, partition),
+    ),
+    box(x - 0.52, -0.545, 1.205, 1.04, 0.055, 1.88, timber),
+    box(x - 0.22, -1.34, 1.22, 0.44, 0.47, 0.42, 0xc4beac),
+  ];
+}
+function seatBays(v: LocalKey, s: number) {
+  if (american(v)) {
+    const xs =
+      v === 'wueBC39'
+        ? [-5.08, -3.67, -2.22, -0.8, 0.65, 2.1, 3.55, 5.0]
+        : [-5.12, -3.8, -2.48, -1.16, 1.16, 2.48, 3.8, 5.12];
+    return xs.filter((x) => s > 0 || x !== -2.22);
+  }
+  return v === 'di08'
+    ? [-4.18, -2.4, -0.76, 2.1, 4.18]
+    : localCars[v].centers.filter((x) => s > 0 || x !== 0);
+}
 function rows(v: LocalKey, s: number) {
   const group = (xs: number[], n: number, depth: number, soft = false) =>
     xs.map((x, i) => ({ x, n, depth, soft, direction: i % 2 ? 1 : -1 }));
+  if (swabian(v)) {
+    return group(
+      seatBays(v, s).flatMap((x) => [x - 0.4, x + 0.4]),
+      2,
+      1.13,
+    ).map((r) => ({ ...r, soft: v === 'wueBC39' && r.x > 2.7 }));
+  }
   if (v === 'bcl05')
     return [
       ...(s < 0
@@ -64,6 +100,7 @@ function rows(v: LocalKey, s: number) {
   return group(v === 'cl06b' ? xs.slice(2) : xs, 3, 1.39);
 }
 export function localSeats(v: LocalKey) {
+  if (v === 'wueGep') return [];
   return [-1, 1].flatMap((s) =>
     rows(v, s).flatMap(({ x, n, depth, direction }, i) =>
       Array.from({ length: n }, (_, j) => ({
@@ -87,7 +124,7 @@ export const LOCAL_SEATING: Seating = {
 export function localInterior(v: LocalKey, h: number) {
   return [
     box(-h, -1.48, 1.126, 2 * h, 2.96, 0.093, timber, 'timber'),
-    ...closet(h, false),
+    ...(swabian(v) ? centralCloset(v) : closet(h, false)),
     ...(v === 'cl06b' ? closet(h, true) : []),
     ...[-1, 1].flatMap((s) => [
       ...rows(v, s).flatMap((r) => bench(r.x, s, r.depth, r.direction, r.soft)),

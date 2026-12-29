@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { vehicleKind } from '../../src/rendering/vehicle-kinds';
 import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand } from '../../src/simulation/engine';
 import { book, upkeepRate } from '../../src/simulation/ledger';
@@ -6,6 +7,13 @@ import { offerFor, purchasedVehicle } from '../../src/simulation/procurement';
 import { wagonClasses } from '../../src/simulation/wagon-classes';
 import { validateSave } from '../../src/persistence/save';
 it.each([
+  ['wueGep', 17600, 5.5],
+  ['wueBC39', 22000, 6.5],
+  ['wueC72', 22000, 6.5],
+  ['wueE', 16500, 5],
+  ['wueE4', 16500, 5],
+  ['ci05', 16500, 5],
+  ['di08', 16500, 5],
   ['gwl', 9900, 3],
   ['pwpostl', 9000, 2.5],
   ['bcl05', 9200, 3],
@@ -55,12 +63,15 @@ it.each([
     );
     expect(s.vehicles['kauf-1']).toMatchObject({
       model: spec.model,
-      administration: key.startsWith('sax')
-        ? 'sachsen'
-        : key.startsWith('bay') ||
-            ['bcl05', 'cl06a', 'cl06b', 'gwl', 'pwpostl'].includes(key)
-          ? 'bayern'
-          : 'preussen',
+      administration:
+        key.startsWith('wue') || key === 'ci05' || key === 'di08'
+          ? 'wuerttemberg'
+          : key.startsWith('sax')
+            ? 'sachsen'
+            : key.startsWith('bay') ||
+                ['bcl05', 'cl06a', 'cl06b', 'gwl', 'pwpostl'].includes(key)
+              ? 'bayern'
+              : 'preussen',
       length: spec.length,
       weight: spec.weight,
       load: 0,
@@ -120,5 +131,28 @@ it('keeps gas and electric ABC4ü numbers distinct in mixed orders', () => {
     'ABC4ü 964',
     'ABC4ü 966',
     'ABC4ü 967',
+  ]);
+});
+
+it.each([
+  ['wueGep', 13],
+  ['wueBC39', 39],
+  ['wueC72', 72],
+  ['wueE', 2401],
+  ['wueE4', 2704],
+  ['ci05', 2914],
+  ['di08', 11082],
+] as const)('numbers %s from Württemberg on every purchase', (key, start) => {
+  const c = wagonClasses.find((w) => w.key === key)!;
+  expect(offerFor(c.model)?.suppliers).toEqual(['wuerttemberg']);
+  const s = loadingWorld();
+  book(s, 'Fracht', 50000, 'Testguthaben');
+  for (let i = 0; i < 2; i++)
+    applyCommand(s, { type: 'buyVehicle', model: c.model });
+  const cars = s.purchases.map((p) => purchasedVehicle(p));
+  expect(cars.map(vehicleKind)).toEqual(['local', 'local']);
+  expect(cars.map((v) => v.number)).toEqual([
+    c.mark + ' ' + start,
+    c.mark + ' ' + (start + 1),
   ]);
 });

@@ -160,10 +160,10 @@ it('behält beim Länderwechsel die Lokgruppe im Katalog bei', () => {
   fireEvent.click(tab);
   fireEvent.click(scope.getByRole('button', { name: 'Baden' }));
   expect(tab.getAttribute('aria-selected')).toBe('true');
-  expect(scope.getByRole('article').textContent).toContain('VI c');
+  expect(scope.getByRole('article').textContent).toMatch(/VI [bc]\b/);
   fireEvent.click(scope.getByRole('button', { name: 'Württemberg' }));
   expect(tab.getAttribute('aria-selected')).toBe('true');
-  expect(scope.getByRole('article').textContent).toMatch(/T (9|18)\b/);
+  expect(scope.getByRole('article').textContent).toMatch(/T (5|9|18)\b/);
   fireEvent.click(scope.getByRole('button', { name: 'Preußen' }));
   expect(scope.getByText('Bahnverwaltung')).toBeTruthy();
   expect(scope.getByRole('article').textContent).toContain('Preußen');

@@ -45,6 +45,7 @@ function hasLoadingDoors(v: Vehicle, o: CargoOrder) {
       'pfw',
       'pwpost',
       'pwpostl',
+      'wueGep',
       'gwl',
       'post',
       'post4u',

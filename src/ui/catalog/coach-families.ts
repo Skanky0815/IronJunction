@@ -1,5 +1,12 @@
-import { fourAxleCompartments } from '../../shared/coach-templates';
-import { localCars } from '../../shared/bay-local-spec';
+import {
+  twoAxleCompartments,
+  fourAxleCompartments,
+} from '../../shared/coach-templates';
+import {
+  localCars,
+  americanCars,
+  swabianCars,
+} from '../../shared/bay-local-spec';
 import { bavarianCoaches } from '../../shared/bay-express';
 export const COACH_FAMILIES = [
   {
@@ -13,6 +20,16 @@ export const COACH_FAMILIES = [
     keys: Object.keys(localCars),
   },
   {
+    id: 'wue-american',
+    title: 'Württembergische Vierachser',
+    keys: Object.keys(americanCars),
+  },
+  {
+    id: 'wue-local',
+    title: 'Württembergische Durchgangswagen',
+    keys: Object.keys(swabianCars),
+  },
+  {
     id: 'mail',
     title: 'Bahnpostwagen',
     keys: ['post', 'post4u', 'pwpost', 'pwpostl'],
@@ -20,7 +37,7 @@ export const COACH_FAMILIES = [
   {
     id: 'baggage-four-axle',
     title: 'Vierachsige Gepäckwagen',
-    keys: ['pw4u', 'pw4', 'bay06', 'sax241a', 'sax241b'],
+    keys: ['pw4u', 'pw4', 'bay06', 'sax241a', 'sax241b', 'wueGep'],
   },
   {
     id: 'corridor-three-axle',
@@ -50,6 +67,11 @@ export const COACH_FAMILIES = [
       'sax959',
       'sax961',
     ],
+  },
+  {
+    id: 'compartment-two-axle',
+    title: 'Zweiachsige Abteilwagen',
+    keys: twoAxleCompartments,
   },
   {
     id: 'compartment-three-axle',

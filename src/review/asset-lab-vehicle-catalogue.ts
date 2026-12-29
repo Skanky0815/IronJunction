@@ -1,4 +1,7 @@
-import { fourAxleCompartments } from '../shared/coach-templates';
+import {
+  twoAxleCompartments,
+  fourAxleCompartments,
+} from '../shared/coach-templates';
 import { isThreeAxle } from '../shared/three-axle-coaches';
 import { isSaxCoach } from '../shared/sax-express';
 import { cityLayouts } from '../rendering/t11-layout';
@@ -110,7 +113,7 @@ function wagonObject(key: string, cab: boolean): Pick<Definition, 'object'> {
     return { object: { type: 'coach', variant: key } };
   if (isExpressKey(key))
     return { object: { type: 'expressCoach', variant: key + ':model' } };
-  if (fourAxleCompartments.includes(key))
+  if (twoAxleCompartments.includes(key) || fourAxleCompartments.includes(key))
     return {
       object: {
         type: 'cc',

@@ -4,7 +4,12 @@ import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
 import { COACH_LIVERIES } from './compartment-coach-spec';
 
+export type SaxTwo = 'saxC95' | 'saxBC01';
+export function saxTwo(v: CcVariant): v is SaxTwo {
+  return v === 'saxC95' || v === 'saxBC01';
+}
 export type CcVariant =
+  | SaxTwo
   | 'cc'
   | 'abcc'
   | 'ab4'
@@ -18,8 +23,16 @@ export type CcVariant =
 export function saxonCc(
   v: CcVariant,
 ): v is
-  'sax3322' | 'saxOne' | 'saxBC' | 'saxAB' | 'saxC13' | 'saxBC97' | 'saxAB97' {
+  | SaxTwo
+  | 'sax3322'
+  | 'saxOne'
+  | 'saxBC'
+  | 'saxAB'
+  | 'saxC13'
+  | 'saxBC97'
+  | 'saxAB97' {
   return (
+    saxTwo(v) ||
     v === 'sax3322' ||
     v === 'saxOne' ||
     v === 'saxBC' ||
@@ -37,10 +50,15 @@ export const CC = {
   cabShift: 3.275,
 };
 export function ccDimensions(variant: CcVariant) {
-  const prototype =
-    COACH_TEMPLATES[
-      variant === 'saxOne' ? 'sax3322' : variant === 'abcc' ? 'abc4' : variant
-    ];
+  const prototype = saxTwo(variant)
+    ? {
+        length: COACH_TEMPLATES[variant].length,
+        bogieBase: COACH_TEMPLATES[variant].axleBase,
+        axleBase: 0,
+      }
+    : COACH_TEMPLATES[
+        variant === 'saxOne' ? 'sax3322' : variant === 'abcc' ? 'abc4' : variant
+      ];
   const extension = (prototype.length - 18.6) / 2;
   return {
     ...CC,
@@ -54,6 +72,14 @@ export function ccDimensions(variant: CcVariant) {
 }
 export const sax3322Green = 0x46533f;
 export const CC_VARIANTS = {
+  saxC95: {
+    label: 'C Sa 95 · Sachsen 1785 · III. Klasse',
+    classes: ['3', '3', '3', '3', '3'],
+  },
+  saxBC01: {
+    label: 'BC · Sachsen 1189 · II./III. Klasse',
+    classes: ['2', '2', '3', '3', '3'],
+  },
   saxAB97: {
     label: 'B4 Sa 97 · Sachsen 101 · I./II. Klasse',
     classes: ['2', '2', '1', '2', '2', '2'],
@@ -109,7 +135,31 @@ const ABC4_LAYOUT = CC_VARIANTS.abcc.classes.map((klass, index) => ({
 }));
 const pitch = (16.24 - 2 * 0.275 - 1.26) / 10;
 const first = -CC.halfBody + 0.275 + 0.63;
+function twoCells(v: SaxTwo) {
+  const half = ccDimensions(v).halfBody;
+  let edge = -half + 0.12;
+  const third =
+    (2 * half - 0.24 - (v === 'saxC95' ? 0 : 3.72)) / (v === 'saxC95' ? 5 : 3);
+  return CC_VARIANTS[v].classes.map((klass, index) => {
+    const start = edge,
+      width = klass === '2' ? 1.86 : third;
+    edge += width;
+    return {
+      index,
+      abort: false,
+      start,
+      width,
+      x: start + width / 2,
+      class: klass,
+      color: sax3322Green,
+      separators: true,
+      windowLeft: true,
+      windowRight: true,
+    };
+  });
+}
 export function ccCells(variant: CcVariant) {
+  if (saxTwo(variant)) return twoCells(variant);
   if (variant === 'saxAB' || variant === 'saxBC97' || variant === 'saxAB97')
     return mixedSaxonCells(variant);
   if (saxonCc(variant))

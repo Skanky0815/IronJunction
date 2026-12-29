@@ -1,6 +1,13 @@
+import { baggageLegends } from './swabian-baggage';
 import { createGwl } from './bay-gwl';
 
-import { gwl, bayPost, localKey } from '../shared/bay-local-spec';
+import {
+  gwl,
+  bayPost,
+  localKey,
+  swabian,
+  swabianModels,
+} from '../shared/bay-local-spec';
 import { createPost, updatePost } from './bay-post-drawing';
 import { CLOSED_CARGO_DOORS, type CargoDoors } from '../simulation/cargo-doors';
 import { white } from './bay-express-lining';
@@ -26,6 +33,20 @@ import type { DisplayPool } from './display-pool';
 import type { Vehicle } from '../shared/types';
 import type { VehiclePose } from './vehicle-layout';
 
+const bayPlate = {
+  mark: 'bayern' as const,
+  x: 0,
+  y: 1.58,
+  z: 2.77,
+  height: 0.39,
+};
+const wuePlate = {
+  mark: 'wuerttemberg' as const,
+  x: 0,
+  y: 1.571,
+  z: 1.76,
+  height: 0.43,
+};
 export function localLegends(
   car: Container,
   v: LocalKey,
@@ -33,14 +54,13 @@ export function localLegends(
   flat: boolean,
   number = localCars[v].number,
 ) {
+  if (v === 'wueGep') return baggageLegends(car, angle, flat, number);
+  if (swabian(v)) {
+    const serial = number.replace(/^(BC|C4)\s+/, '');
+    return swabianSigns(car, v, angle, flat, serial);
+  }
   const { half } = localCars[v];
-  const plate = {
-    mark: 'bayern' as const,
-    x: 0,
-    y: 1.58,
-    z: 2.77,
-    height: 0.39,
-  };
+  const plate = bayPlate;
   const labels = wagonLegends(car, angle, flat, plate);
   for (const side of [-1, 1]) {
     const lines: [string, number, number, number][] = [
@@ -68,14 +88,14 @@ export function createLocal(
   const object = new Container({ label: 'local:' + key });
   mountLocal(
     object,
-    placedLocal(key, angle, inside).filter(
+    placedLocal(key, angle, inside, 0, key === 'wueGep').filter(
       (p) => number === undefined || !p.id.startsWith('local:hook:'),
     ),
     coachPalette(materials),
     flat,
   );
   localLegends(object, key, angle, flat, number);
-  if (inside)
+  if (inside && key !== 'wueGep')
     object.addChild(
       personnelDrawing(localPassengers(key, 9, key), angle, 'guests:' + key),
     );
@@ -110,7 +130,7 @@ function animate(
     const cargo = doors.get(id) ?? CLOSED_CARGO_DOORS;
     const loaded = vanLoaded(s, v, doors.has(id));
     const updated =
-      v.model === gwl.name
+      v.model === gwl.name || v.model === swabianModels.wueGep.name
         ? updateLocal(car, { ...motion, loaded, cargo })
         : v.model === bayPost.name
           ? updatePost(car, motion, loaded, cargo)
@@ -166,4 +186,38 @@ function buildCar(v: Vehicle, materials: MaterialPalette, angle: number) {
           );
   object.addChild(coachMarker(v.length).draw(angle));
   return object;
+}
+
+function classLabel(v: keyof typeof swabianModels, x: number) {
+  if (v === 'wueBC39') return x > 0 ? '2' : '3';
+  return v === 'ci05' || v === 'wueE' ? '3' : '4';
+}
+function swabianSigns(
+  car: Container,
+  v: keyof typeof swabianModels,
+  angle: number,
+  flat: boolean,
+  number: string,
+) {
+  const labels = wagonLegends(car, angle, flat, wuePlate);
+  for (const side of [-1, 1]) {
+    const outer = swabianModels[v].centers[0];
+    for (const x of [outer, 0, -outer]) {
+      const text = x === 0 ? number : classLabel(v, x);
+      labels.add(
+        {
+          text,
+          fill: v === 'di08' || v === 'wueC72' ? 0x171816 : 0xf1d28d,
+          anchor: [0.5, 0.5],
+        },
+        wallSpec(
+          point(x, side * 1.578, x === 0 ? 1.43 : 1.65),
+          angle,
+          side,
+          (x === 0 ? 0.12 : 0.23) / 32,
+        ),
+      );
+    }
+  }
+  labels.mount();
 }

@@ -38,7 +38,7 @@ function commonControls() {
 }
 function controls(key: Key) {
   const states = commonControls();
-  if (!isLocalKey(key))
+  if (!isLocalKey(key) || key === 'wueGep')
     states.push(
       { id: 'cargo', label: 'Ladeschiebetür', animated: true },
       {
@@ -62,7 +62,7 @@ function model(key: Key, s: AnimationValues) {
   const inside = !!s.inside;
   if (key === 'gwl') return placedGwl(0, inside, !!s.loaded);
   if (key === 'pwpostl') return placedPost(0, inside, !!s.loaded);
-  return placedLocal(key, 0, inside);
+  return placedLocal(key, 0, inside, 0, !!s.loaded);
 }
 function preview(key: Key, s: AnimationValues) {
   const parts = model(key, s);

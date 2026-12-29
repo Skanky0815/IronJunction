@@ -11,7 +11,14 @@ import { GT44 } from './gt44-geometry';
 import { ITV } from './itv-geometry';
 import { R33 } from './r33-geometry';
 import { DXI } from './dxi-geometry';
-import { gwl, bayPost, localCars, type LocalKey } from './bay-local-spec';
+import {
+  gwl,
+  bayPost,
+  localCars,
+  swabianModels,
+  localModels,
+  type LocalKey,
+} from './bay-local-spec';
 import { ptlEntries, PTL } from './ptl-geometry';
 import { bayCars } from './bay-coach-step';
 import { S36 } from './s36-geometry';
@@ -92,8 +99,11 @@ export const SHUNTER_PLATFORMS = new Set([
   'saxBC',
   'saxAB',
   'saxC13',
+  'saxC95',
+  'saxBC01',
   ...Object.keys(bayCars),
   ...Object.keys(localCars),
+  ...Object.keys(swabianModels),
   'sax09',
   'sax10',
   ...Object.keys(threeAxle),
@@ -259,7 +269,7 @@ export const locoSlot = (model: string, end: 1 | -1) =>
   SHUNTER_LOCO_SLOTS[model]?.[end > 0 ? 'front' : 'rear'] ?? null;
 
 export function localDeck(key: LocalKey, end: number) {
-  return { x: end * (localCars[key].half + 0.4), y: end * 0.92, z: 1.205 };
+  return { x: end * (localModels[key].half + 0.4), y: end * 0.92, z: 1.205 };
 }
 
 export function ostbahnStand(

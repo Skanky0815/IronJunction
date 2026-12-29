@@ -34,6 +34,11 @@ export function coachPreviewMotion(
 }
 
 export function localPreviewSpec(variant: string): PreviewSpec {
+  if (variant.startsWith('wueGep:'))
+    return {
+      ...localPostSpec(true),
+      title: 'GEP · Expressgut, Bühnen und Radlauf',
+    };
   if (variant.startsWith('gwl:')) return localPostSpec(true);
   if (variant.startsWith('pwpostl:')) return localPostSpec();
   const spec = coachPreviewSpec();

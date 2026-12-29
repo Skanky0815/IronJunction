@@ -13,7 +13,20 @@ import { buildParts } from '../../src/review/asset-editor/editor-build';
 import { targetOfAsset } from '../../src/review/asset-editor/editor-targets';
 import { vehicleEntry } from '../../src/rendering/vehicle-catalog';
 
-it.each(['bcl05', 'cl06a', 'cl06b', 'pwpostl', 'gwl'])(
+it.each([
+  'wueGep',
+  'wueBC39',
+  'wueC72',
+  'wueE',
+  'wueE4',
+  'ci05',
+  'di08',
+  'bcl05',
+  'cl06a',
+  'cl06b',
+  'pwpostl',
+  'gwl',
+])(
   'previews %s with game parts, working doors, wheels and staff anchors',
   (key) => {
     const asset = editorAsset('wagen:' + key),
@@ -44,7 +57,14 @@ it.each(['bcl05', 'cl06a', 'cl06b', 'pwpostl', 'gwl'])(
       expect(b).toBeDefined();
       return [a, b];
     };
-    for (const id of ['door:1', 'door:-1', 'wheel-spokes:0:1', 'gate:1:-1']) {
+    for (const id of [
+      'door:1',
+      'door:-1',
+      key === 'wueGep' || key === 'wueBC39' || key === 'wueC72'
+        ? 'wheel-spokes:bogie:1:axle:1'
+        : 'wheel-spokes:0:1',
+      'gate:1:-1',
+    ]) {
       const [a, b] = changed(id);
       expect(a).not.toEqual(b);
     }
@@ -55,7 +75,7 @@ it.each(['bcl05', 'cl06a', 'cl06b', 'pwpostl', 'gwl'])(
     expect(targetOfAsset(asset)?.file).toBe(
       'src/rendering/params/' + (van ? key : 'local') + '.params.json',
     );
-    if (van) {
+    if (van || key === 'wueGep') {
       expect(
         moving.filter((p) => p.id.startsWith('local:parcels:')),
       ).toHaveLength(4);
@@ -65,22 +85,32 @@ it.each(['bcl05', 'cl06a', 'cl06b', 'pwpostl', 'gwl'])(
   },
 );
 
-it.each(['bcl05', 'cl06a', 'cl06b', 'pwpostl', 'gwl'])(
-  'keeps %s clear through the opening cycle on either side',
-  (key) => {
-    const asset = editorAsset('wagen:' + key);
-    const params = assetParams(asset, 'standard');
-    const build = (state: Record<string, number>) =>
-      buildParts(asset, 'standard', params, state);
-    const rest = build({}),
-      before = partBounds(rest);
-    for (const side of [-1, 1])
-      for (const t of [0.25, 0.5, 0.87, 1]) {
-        const parts = build({ door: t, cargo: t, service: t, side, loaded: 1 });
-        expect(
-          newCollisions(partBounds(parts), before, movedParts(parts, rest)),
-          key + ' ' + side + ' ' + t,
-        ).toEqual([]);
-      }
-  },
-);
+it.each([
+  'wueGep',
+  'wueBC39',
+  'wueC72',
+  'wueE',
+  'wueE4',
+  'ci05',
+  'di08',
+  'bcl05',
+  'cl06a',
+  'cl06b',
+  'pwpostl',
+  'gwl',
+])('keeps %s clear through the opening cycle on either side', (key) => {
+  const asset = editorAsset('wagen:' + key);
+  const params = assetParams(asset, 'standard');
+  const build = (state: Record<string, number>) =>
+    buildParts(asset, 'standard', params, state);
+  const rest = build({}),
+    before = partBounds(rest);
+  for (const side of [-1, 1])
+    for (const t of [0.25, 0.5, 0.87, 1]) {
+      const parts = build({ door: t, cargo: t, service: t, side, loaded: 1 });
+      expect(
+        newCollisions(partBounds(parts), before, movedParts(parts, rest)),
+        key + ' ' + side + ' ' + t,
+      ).toEqual([]);
+    }
+});

@@ -1,5 +1,7 @@
 import type { Vehicle } from '../shared/types';
 import type { CcVariant } from './cc-spec';
+export const SAX_C95_MODEL = 'C Sa 95 · Sächsischer Zweiachser';
+export const SAX_BC01_MODEL = 'BC · Sächsischer Zweiachser';
 export const SAX_C13_MODEL = 'C4 Sa 13 · Sächsischer Abteilwagen III. Klasse';
 export const SAX_AB97_MODEL =
   'B4 Sa 97 · Sächsischer Abteilwagen I./II. Klasse';
@@ -17,6 +19,8 @@ export function isCcVehicle(v: Pick<Vehicle, 'kind' | 'model'>) {
   return (
     v.kind === 'coach' &&
     [
+      SAX_C95_MODEL,
+      SAX_BC01_MODEL,
       CC_MODEL,
       ABC4_MODEL,
       AB4_MODEL,
@@ -31,6 +35,8 @@ export function isCcVehicle(v: Pick<Vehicle, 'kind' | 'model'>) {
   );
 }
 export function ccVehicleVariant(v: Pick<Vehicle, 'model'>): CcVariant {
+  if (v.model === SAX_C95_MODEL) return 'saxC95';
+  if (v.model === SAX_BC01_MODEL) return 'saxBC01';
   if (v.model === SAX_C13_MODEL) return 'saxC13';
   if (v.model === SAX_AB97_MODEL) return 'saxAB97';
   if (v.model === SAX_BC97_MODEL) return 'saxBC97';

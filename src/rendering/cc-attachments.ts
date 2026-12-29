@@ -1,6 +1,6 @@
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
-import { ccPart, ccDimensions } from './cc-spec';
+import { saxTwo, ccPart, ccDimensions } from './cc-spec';
 
 import type { CcVariant } from './cc-spec';
 export function ccTailAnchor(
@@ -9,7 +9,11 @@ export function ccTailAnchor(
   variant: CcVariant = 'cc',
 ) {
   const extra = ccDimensions(variant).extension;
-  return point(end < 0 ? -8.55 - extra : 7.66 + extra, side * 1.35, 3.26);
+  return point(
+    end < 0 ? -8.55 - extra : (saxTwo(variant) ? 8.55 : 7.66) + extra,
+    side * 1.35,
+    3.26,
+  );
 }
 export function ccTailMount(
   end: number,

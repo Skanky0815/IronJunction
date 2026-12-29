@@ -3,7 +3,7 @@ import {
   gwl,
   localKey,
   isLocalKey,
-  localCars,
+  localModels as localCars,
 } from '../shared/bay-local-spec';
 import { useEffect, useRef, useState } from 'react';
 import type { Vehicle } from '../shared/types';

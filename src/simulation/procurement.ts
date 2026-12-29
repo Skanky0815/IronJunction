@@ -8,7 +8,7 @@ import { unionNumber } from '../shared/t13-layout';
 import { locomotiveFamily } from '../shared/locomotive-families';
 import { bay243Number } from '../shared/bay243';
 import { bay339Number, isBay339 } from '../shared/bay339';
-import { localCars } from '../shared/bay-local-spec';
+import { localCars, swabianModels } from '../shared/bay-local-spec';
 import { bayCars } from '../shared/bay-coach-step';
 import { deliveryRoute, deliveryReason } from './delivery-route';
 import type { Railway } from '../shared/railways';
@@ -70,8 +70,11 @@ const PERSON_OFFERS = [
   'saxBC',
   'saxAB',
   'saxC13',
+  'saxC95',
+  'saxBC01',
   ...Object.keys(bayCars),
   ...Object.keys(localCars),
+  ...Object.keys(swabianModels),
   'sax09',
   'sax10',
   ...Object.keys(threeAxle),
@@ -149,15 +152,20 @@ function saxonNumber(key: keyof typeof saxCoaches, serial: number) {
   if (key === 'sax961' && serial > 3) return 965 + 2 * (serial - 4);
   return Number(saxCoaches[key].number) + serial - 1;
 }
-const saxonStarts: Partial<Record<string, number>> = {
+const wagonStarts: Partial<Record<string, number>> = {
+  ...Object.fromEntries(
+    Object.entries(swabianModels).map(([id, c]) => [id, Number(c.number)]),
+  ),
   saxAB97: 101,
   saxBC97: 1101,
   saxBC: 1201,
   saxAB: 201,
   saxC13: 3501,
+  saxC95: 1785,
+  saxBC01: 1189,
 };
 function wagonNumber(c: WagonClass, p: Purchase) {
-  const start = saxonStarts[c.key];
+  const start = wagonStarts[c.key];
   const serial =
     c.key === 'ab6u' || c.key === 'wl6u'
       ? CORRIDOR_COACH_TEMPLATES[c.key].number

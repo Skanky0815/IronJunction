@@ -2,10 +2,17 @@ import { poseCache } from './pose-cache';
 import type { GameState, Vehicle } from '../shared/types';
 import { locate } from '../simulation/track';
 import { sample } from '../simulation/geometry';
-import { ccDimensions } from './cc-spec';
+import { saxTwo, ccDimensions } from './cc-spec';
 import { ccVehicleVariant } from './cc-vehicle';
 export function ccTrackPose(s: GameState, v: Vehicle) {
-  return bogieTrackPose(s, v, ccDimensions(ccVehicleVariant(v)).pivot);
+  const variant = ccVehicleVariant(v),
+    pose = bogieTrackPose(s, v, ccDimensions(variant).pivot);
+  if (!saxTwo(variant)) return pose;
+  return {
+    ...pose,
+    front: { ...pose.front, angle: pose.angle },
+    rear: { ...pose.rear, angle: pose.angle },
+  };
 }
 export function bogieTrackPose(
   s: GameState,

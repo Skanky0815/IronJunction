@@ -85,16 +85,21 @@ function BavarianFleet() {
 function SaxonSeats() {
   return (
     <>
-      In der III. Klasse bieten der C4ü Sa 07 und der C4 Sa 13 je 72 Plätze,
-      beide Ausführungen des C4 Sa 11 mit Bremserhaus je 80. Beide sächsischen
-      BCC bieten 40 Plätze der III. Klasse. In der II. Klasse hat der BCC von
-      1897 zusätzlich 18 Plätze, der von 1913 dagegen 24. Der ABB von 1897
-      bietet 6 Plätze der I. und 30 der II. Klasse, der von 1911 entsprechend 12
-      und 36.
+      Die württembergischen Durchgangswagen fahren bis 60 km/h. Der BC 39 bietet
+      16 Plätze der II. und 44 der III. Klasse, der C4 72 nach der Umzeichnung
+      64 Plätze der IV. Klasse. Litera E und Ci wü 05 haben je 52 Plätze der
+      III. Klasse. In der IV. Klasse bietet der umgezeichnete E4 ebenfalls 52
+      Plätze, der Di wü 08 hat 40. Die sächsischen Zweiachser fahren bis 65
+      km/h. Der C Sa 95 bietet 40 Plätze der III. Klasse, der BC von 1901 hat 12
+      Plätze der II. und 24 der III. Klasse. In der III. Klasse bieten der C4ü
+      Sa 07 und der C4 Sa 13 je 72 Plätze, beide Ausführungen des C4 Sa 11 mit
+      Bremserhaus je 80. Beide sächsischen BCC bieten 40 Plätze der III. Klasse.
+      In der II. Klasse hat der BCC von 1897 zusätzlich 18 Plätze, der von 1913
+      dagegen 24. Der ABB von 1897 bietet 6 Plätze der I. und 30 der II. Klasse,
+      der von 1911 entsprechend 12 und 36.
     </>
   );
 }
-
 function PurchaseCatalogNote() {
   return (
     <p>
@@ -118,9 +123,10 @@ function PurchaseCatalogNote() {
       preußische T 2 für kurze Personenzüge. Bei Verbandswagen und den
       Bahnpostwagen Post, Post4ü und PwPost kannst du die Verwaltung wählen. Der
       GwL Bay 96 fasst 5 t Expressgut und benötigt zum Bremsen einen Bremser.
-      Für Postaufträge fasst der PwPostL Bay 06 bis zu 2 t, der PwPost bis zu 3
-      t, der Post 5 t und der Post4ü 6 t. Ist der Kauf gesperrt, steht der Grund
-      darunter. Bei Loks zeigen die Details auch die Zuglast im Spiel.
+      Der württembergische GEP fasst ebenfalls 5 t Expressgut und fährt bis 60
+      km/h. Für Postaufträge fasst der PwPostL Bay 06 bis zu 2 t, der PwPost bis
+      zu 3 t, der Post 5 t und der Post4ü 6 t. Ist der Kauf gesperrt, steht der
+      Grund darunter. Bei Loks zeigen die Details auch die Zuglast im Spiel.
     </p>
   );
 }

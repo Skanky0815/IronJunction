@@ -54,3 +54,34 @@ describe.each([
     },
   );
 });
+
+import { saxTwoPreview } from '../../src/review/sax-two-preview';
+import { rideStyle } from '../../src/rendering/shunter-ride';
+import { wagonPersonnelAnchor } from '../../src/rendering/personnel-wagon-anchors';
+import { assemblyAnchor } from '../../src/rendering/modular/assembly';
+import { ccWheelParts } from '../../src/rendering/cc-motion';
+it.each(['saxC95', 'saxBC01'] as const)(
+  'uses fixed axles, end steps and five doors per side for %s',
+  (key) => {
+    const v = saxTwoPreview(key);
+    expect(axlesOf(v)).toEqual([-2.75, 2.75]);
+    expect(v.brakeCab).toBe(false);
+    expect(ccSeatSlots(key)).toHaveLength(key === 'saxC95' ? 40 : 36);
+    for (const end of [-1, 1] as const) {
+      const parts = placedCcParts(
+        key,
+        0,
+        ccDoorDrives(key, { door: 1, doorSide: end, wheelAngle: 0 }),
+      );
+      expect(
+        assemblyAnchor(parts, 'cc', 'couplingTrigger:' + end)?.x,
+      ).toBeCloseTo((end * v.length) / 2);
+      expect(rideStyle(v, end)).toBe('front');
+      expect(wagonPersonnelAnchor(v, end)?.z).toBeCloseTo(0.6);
+      expect(
+        parts.filter((p) => p.id.startsWith('cc:door:') && p.angle !== 0),
+      ).toHaveLength(5);
+      expect(ccWheelParts(parts, 1, 0)).toHaveLength(2);
+    }
+  },
+);

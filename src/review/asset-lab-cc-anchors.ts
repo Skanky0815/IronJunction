@@ -38,14 +38,15 @@ function markPivots(
   side: boolean,
 ) {
   for (const name of bogie ? ['front'] : ['rear', 'front']) {
-    const p = assemblyAnchor(parts, 'cc:bogie:' + name, 'pivot')!;
+    const pivot = assemblyAnchor(parts, 'cc:bogie:' + name, 'pivot');
+    const p = pivot ?? assemblyAnchor(parts, 'cc:bogie:' + name, 'center')!;
     if (bogie) {
       const offset = transform(point(CC.pivot), point(), angle);
       p.x -= offset.x;
       p.y -= offset.y;
     }
     const q = (side ? g10SideProject : project)(p);
-    layer.addChild(marker('Drehzapfen ' + name, q.x, q.y));
+    layer.addChild(marker((pivot ? 'Drehzapfen ' : 'Achse ') + name, q.x, q.y));
   }
 }
 function markTailAnchors(

@@ -118,7 +118,7 @@ export const VEHICLE_KINDS = [
   ['express', isExpressVehicle],
   ['gwl', (v: Kind) => v.kind !== 'locomotive' && v.model === gwl.name],
   ['pwpostl', (v: Kind) => v.kind !== 'locomotive' && v.model === bayPost.name],
-  ['local', (v: Kind) => v.kind === 'coach' && !!localKey(v.model)],
+  ['local', (v: Kind) => v.kind !== 'locomotive' && !!localKey(v.model)],
   ['cc', isCcVehicle],
   ['hrmz', isHrmzVehicle],
   ['sml', isSmlVehicle],

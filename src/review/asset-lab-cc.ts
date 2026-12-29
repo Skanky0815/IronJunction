@@ -1,3 +1,5 @@
+import { saxTwoPreview } from './sax-two-preview';
+import { saxTwo } from '../rendering/cc-spec';
 import {
   saxC13Preview,
   saxAB97Preview,
@@ -28,6 +30,9 @@ import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset, LabState } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
 
+const sax95Setup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'sax95';
 const saxAB97Setup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'saxab97';
@@ -48,9 +53,16 @@ export const ab4Setup = () =>
   new URLSearchParams(location.search).get('setup') === 'ab4';
 export const ccSetup = () =>
   typeof location !== 'undefined' &&
-  ['cc', 'ab4', 'sax3322', 'saxab', 'saxc13', 'saxbc97', 'saxab97'].includes(
-    new URLSearchParams(location.search).get('setup') ?? '',
-  );
+  [
+    'cc',
+    'ab4',
+    'sax3322',
+    'saxab',
+    'saxc13',
+    'saxbc97',
+    'saxab97',
+    'sax95',
+  ].includes(new URLSearchParams(location.search).get('setup') ?? '');
 export function ccCatalogue(): Record<string, Definition> {
   const entries = Object.entries(CC_VARIANTS).flatMap(([variant, v]) =>
     ['model', 'side', 'opposite'].map((view) => [
@@ -58,7 +70,9 @@ export function ccCatalogue(): Record<string, Definition> {
       {
         label:
           v.label +
-          ' · Vierachser · ' +
+          (saxTwo(variant as CcVariant)
+            ? ' · Zweiachser · '
+            : ' · Vierachser · ') +
           { model: 'Modell', side: 'Seitenansicht', opposite: 'Gegenseite' }[
             view
           ],
@@ -80,6 +94,7 @@ export function ccCatalogue(): Record<string, Definition> {
   };
 }
 export function ccStorage() {
+  if (sax95Setup()) return 'ironjunction.assetLab.sax95.v1';
   return (
     'ironjunction.assetLab.' +
     (saxAB97Setup()
@@ -99,6 +114,7 @@ export function ccStorage() {
   );
 }
 function ccPrototype(variant: CcVariant): ReturnType<typeof wagonVehicle> {
+  if (saxTwo(variant)) return saxTwoPreview(variant);
   if (variant === 'saxC13') return saxC13Preview();
   if (variant === 'saxAB97') return saxAB97Preview();
   if (variant === 'saxBC97') return saxBC97Preview();
@@ -124,6 +140,7 @@ function saxDefaults(id: string, variant: CcVariant, comparison: CcVariant) {
   }));
 }
 export function ccDefaults(): LabAsset[] {
+  if (sax95Setup()) return saxDefaults('1785', 'saxC95', 'saxBC01');
   if (saxAB97Setup()) return saxDefaults('101', 'saxAB97', 'saxBC97');
   if (saxBC97Setup()) return saxDefaults('1101', 'saxBC97', 'saxBC');
   if (saxC13Setup()) return saxDefaults('3501', 'saxC13', 'saxAB');
@@ -193,6 +210,11 @@ function describeSaxon(title: string, details: string) {
 }
 const saxonDescriptions = [
   [
+    sax95Setup,
+    'C Sa 95 und BC 1189',
+    'Sachsen · fünf Abteile · 5,50 m Achsstand · C 1785 und BC 1189 ohne Bremserhaus',
+  ],
+  [
     saxAB97Setup,
     'ABB · B4 Sa 97',
     'Sachsen · 16,01 m · ein Abteil I. und fünf II. Klasse · BCC von 1897 zum Vergleich',
@@ -254,6 +276,7 @@ function ccSideComparison(): LabAsset {
 export function ccComparisons(assets: LabAsset[]) {
   if (
     !ccSetup() ||
+    sax95Setup() ||
     saxAB97Setup() ||
     saxBC97Setup() ||
     saxC13Setup() ||

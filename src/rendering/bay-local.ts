@@ -1,3 +1,7 @@
+import { cap, gables, roofZ, roofPaint } from './local-roof-cap';
+import { luggageSpace, luggageWall, baggageMarks } from './swabian-baggage';
+import * as gear from './swabian-bogies';
+import { serviceDoor } from './local-service-door';
 import { localDeck } from '../shared/shunter-platforms';
 import {
   placeAssembly,
@@ -29,9 +33,16 @@ import {
 } from './wagon-glass';
 import { localInterior, localSeats } from './bay-local-interior';
 
-import { localCars, type LocalKey } from '../shared/bay-local-spec';
+import { swabianWall, swabianPaint } from './swabian-local';
+import {
+  localModels as localCars,
+  american,
+  localBase,
+  swabian,
+  type LocalKey,
+} from '../shared/bay-local-spec';
 export { localCars, type LocalKey };
-const roofPaint = 0xc0cbbd;
+
 const ends = [-1, 1],
   black = 0x202322,
   iron = 0x393e3b,
@@ -43,13 +54,6 @@ const part = (id: string, shapes: Part['shapes'], origin = p()): Part => ({
   shapes,
   origin,
 });
-function dark(shapes: Part['shapes']) {
-  return shapes.map((q) => ({
-    ...q,
-    color:
-      q.color === 0x62655d ? 0x777975 : q.color === 0x525647 ? iron : black,
-  }));
-}
 function chassis(beam: number, base: number) {
   return part('frame', [
     box(-beam, -1.32, 1.13, beam * 2, 2.64, 0.075, black),
@@ -67,18 +71,21 @@ function chassis(beam: number, base: number) {
     ),
   ]);
 }
-function frame(beam: number, phase: number, base = 5) {
+function localGear(base: number, phase: number) {
+  return wagonRunningGear(base, true, phase).map((q) => {
+    const id = q.id.slice(4);
+    const shapes = id.startsWith('wheel-spokes:')
+      ? q.shapes.map((shape) => ({ ...shape, color: coachSpokeColor }))
+      : gear.dark(q.shapes);
+    return part(id, shapes, q.origin);
+  });
+}
+function frame(beam: number, phase: number, base = 5, four = false) {
   return [
     chassis(beam, base),
-    ...wagonRunningGear(base, true, phase).map((q) => {
-      const id = q.id.slice(4);
-      const shapes = id.startsWith('wheel-spokes:')
-        ? q.shapes.map((shape) => ({ ...shape, color: coachSpokeColor }))
-        : dark(q.shapes);
-      return part(id, shapes, q.origin);
-    }),
+    ...(four ? gear.americanGear() : localGear(base, phase)),
     ...ends.flatMap((e) => [
-      part('beam:' + e, dark(endFittings(e, false, false)), p(e * beam)),
+      part('beam:' + e, gear.dark(endFittings(e, false, false)), p(e * beam)),
       {
         ...part(
           'hook:' + e,
@@ -214,6 +221,8 @@ function boards(v: LocalKey, s: number) {
   );
 }
 function wall(v: LocalKey, s: number) {
+  if (v === 'wueGep') return part('hold:wall:' + s, luggageWall(s));
+  if (swabian(v)) return part(v + ':wall:' + s, swabianWall(v, s));
   return part(v + ':wall:' + s, [...boards(v, s), ...localLining(v, s)]);
 }
 function end(e: number, h: number) {
@@ -263,30 +272,7 @@ function door(e: number, h: number) {
     p(e * (h + 0.035)),
   );
 }
-const roofZ = (y: number) => 3.557 - 0.158 * y * y;
-function gables(e: number, l: number, half: number, a: number, b: number) {
-  const at = (x: number, y: number) => p(x, y, roofZ(y));
-  return [
-    surface(
-      [
-        at(e * l, a),
-        at(e * l, b),
-        p(e * l, b, roofZ(b) - 0.06),
-        p(e * l, a, roofZ(a) - 0.06),
-      ],
-      roofPaint,
-    ),
-    surface(
-      [
-        at(e * half, a),
-        at(e * half, b),
-        p(e * half, b, 3.12),
-        p(e * half, a, 3.12),
-      ],
-      green,
-    ),
-  ];
-}
+
 function roof(v: LocalKey, beam: number) {
   const { lamps, vents, half } = localCars[v];
   const l = beam + 0.105;
@@ -301,29 +287,19 @@ function roof(v: LocalKey, beam: number) {
   });
   return part(v + ':roof', [
     ...strips.flat(),
+    ...(american(v) ? gear.americanBraces(half) : []),
     ...ends.map((s) =>
       box(-l, s * 1.584 - 0.025, 3.085, 2 * l, 0.05, 0.078, roofPaint),
     ),
-    ...lamps.flatMap((x) => cap(x, true)),
+    ...(american(v) ? [] : lamps.flatMap((x) => cap(x, true))),
     ...vents.flatMap((x) => cap(x, false)),
   ]);
-}
-function cap(x: number, lamp: boolean) {
-  const h = lamp ? 0.26 : 0.154;
-  return [
-    tube(p(x, 0, 3.54), p(x, 0, 3.6), lamp ? 0.132 : 0.09, black),
-    ...[0.61, 0.66, 0.71].map((z) =>
-      tube(p(x, 0, 3 + z), p(x, 0, 3.021 + z), lamp ? 0.093 : 0.08, black),
-    ),
-    tube(p(x, 0, 3.59), p(x, 0, 3.56 + h), lamp ? 0.045 : 0.057, iron),
-    tube(p(x, 0, 3.55 + h), p(x, 0, 3.6 + h), lamp ? 0.062 : 0.065, black),
-  ];
 }
 function anchors(v: LocalKey) {
   const { length, half: h } = localCars[v];
   const a: Record<string, Vec3> = {};
+  gear.localAxles(v, a);
   for (const e of ends) {
-    a['axle:' + e] = p(e * 2.5, 0, 0.5);
     a['coupling:' + e] = p(
       e * (length / 2 - COUPLING_PIVOT_INSET),
       0,
@@ -342,25 +318,41 @@ function anchors(v: LocalKey) {
       a['tail:' + e + ':' + s] = p(e * (length / 2 - 0.65), s * 1.29, 2.1);
     }
   }
+  bodyAnchors(v, a, h);
+  return a;
+}
+function bodyAnchors(v: LocalKey, a: Record<string, Vec3>, h: number) {
   localCars[v].lamps.forEach((x, i) => {
     a['lamp:' + i] = p(x, 0, 3.39);
   });
   if (v === 'cl06b') a.serviceDoor = p(-h + 1.135, 0.46, 1.205);
-  for (const seat of localSeats(v)) a[seat.id] = seat.position;
-  return a;
+  if (v === 'wueGep') baggageMarks(a);
+  else for (const seat of localSeats(v)) a[seat.id] = seat.position;
 }
-export function placedLocal(v: LocalKey, yaw = 0, open = false, phase = 0) {
+function insideParts(v: LocalKey, half: number, loaded: boolean) {
+  if (v === 'wueGep') return luggageSpace(loaded);
+  return [
+    part(v + ':inside', localInterior(v, half)),
+    ...(v === 'cl06b' ? [serviceDoor(half)] : []),
+  ];
+}
+function roofLamps(v: LocalKey) {
+  return american(v)
+    ? localCars[v].lamps.map((x, i) => part('lamp:' + i, cap(0, true), p(x)))
+    : [];
+}
+export function placedLocal(
+  v: LocalKey,
+  yaw = 0,
+  open = false,
+  phase = 0,
+  loaded = false,
+) {
   const { half, length } = localCars[v],
     beam = length / 2 - 0.65;
   const parts: Part[] = [
-    {
-      id: 'local',
-      origin: p(),
-      yaw,
-      shapes: [],
-      anchors: anchors(v),
-    },
-    ...frame(beam, phase),
+    { id: 'local', origin: p(), yaw, shapes: [], anchors: anchors(v) },
+    ...frame(beam, phase, localBase(v), american(v)),
     platformBrake(beam),
     ...ends.flatMap((s) => [
       wall(v, s),
@@ -368,21 +360,12 @@ export function placedLocal(v: LocalKey, yaw = 0, open = false, phase = 0) {
       platform(s, half, beam),
       ...ends.map((side) => entryGate(s, side, half, beam)),
     ]),
-    part(v + ':inside', localInterior(v, half)),
-    ...(v === 'cl06b' ? [serviceDoor(half)] : []),
-    ...(open ? [] : [roof(v, beam)]),
+    ...insideParts(v, half, loaded),
+    ...(open ? [] : [roof(v, beam), ...roofLamps(v)]),
   ];
-  return placeAssembly({ id: 'local', parts }, {});
-}
-
-function serviceDoor(half: number) {
-  return part(
-    'service',
-    [
-      box(0, 0, 0, 0.71, 0.041, 1.88, wood),
-      box(0.61, -0.028, 0.84, 0.025, 0.03, 0.19, gold),
-    ],
-    p(-half + 0.78, 0.445, 1.205),
+  return placeAssembly(
+    { id: 'local', parts: swabian(v) ? swabianPaint(parts, v) : parts },
+    {},
   );
 }
 

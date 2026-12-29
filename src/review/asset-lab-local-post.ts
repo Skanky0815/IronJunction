@@ -52,7 +52,7 @@ export function previewLocalPost(
   previewCrew(car, a, count, side);
   const doors = { door: entryDoor, doorSide: side, wheelAngle },
     cargo = { door, doorSide: side };
-  if (a.kind.startsWith('local:gwl:'))
+  if (!a.kind.startsWith('local:pwpostl:'))
     updateLocal(car, { ...doors, loaded, cargo });
   else updatePost(car, doors, loaded, cargo);
 }
@@ -79,7 +79,7 @@ function previewCrew(car: Container, a: LabAsset, count: number, side: number) {
       : gpuScope(draw);
   crew.label = 'post-crew';
   const center = transform(
-    point(a.kind.startsWith('local:gwl:') ? 0 : bayPost.door),
+    point(!a.kind.startsWith('local:pwpostl:') ? 0 : bayPost.door),
     point(),
     a.angle,
   );

@@ -1,6 +1,9 @@
 import { saxSetup, saxDefaults } from './sax-express-preview';
 import {
   localSetup,
+  swabianSetup,
+  americanSetup,
+  olderSetup,
   packSetup,
   gwlSetup,
   localDefaults,
@@ -250,6 +253,9 @@ export function expressKey() {
   if (saxSetup()) return 'ironjunction.assetLab.' + saxSetup() + '.v1';
   if (gwlSetup()) return 'ironjunction.assetLab.bay-gwl.v1';
   if (packSetup()) return 'ironjunction.assetLab.bay-pack.v2';
+  if (americanSetup()) return 'ironjunction.assetLab.wue99.v2';
+  if (olderSetup()) return 'ironjunction.assetLab.wue-alt.v1';
+  if (swabianSetup()) return 'ironjunction.assetLab.wue08.v1';
   if (localSetup()) return 'ironjunction.assetLab.bay-lokal.v2';
   return baySetup()
     ? 'ironjunction.assetLab.bay-ab.v7'
