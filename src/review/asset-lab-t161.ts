@@ -18,6 +18,7 @@ import type { LabAsset, LabState } from './asset-lab-state';
 import { objectPreview, type PreviewSpec } from './asset-lab-preview-model';
 import { restoreNature, retainNature } from './asset-lab-nature-cache';
 import { labT11View } from './asset-lab-t11';
+import { hatchStates } from './asset-lab-hatch-states';
 
 export const t161Setup = () =>
   typeof location !== 'undefined' &&
@@ -128,19 +129,6 @@ export function t161PreviewSpec(variant: string): PreviewSpec {
       ...(variant === 'chassis' ? [] : hatchStates()),
     ],
   };
-}
-export function hatchStates(): PreviewSpec['states'] {
-  return [
-    { value: 'opening', label: 'Rauchkammertür öffnen' },
-    { value: 'closing', label: 'Rauchkammertür schließen' },
-    { value: 'doorOpen', label: 'Kohleklappe öffnen' },
-    { value: 'doorClosed', label: 'Kohleklappe schließen' },
-    { value: 'on', label: 'Wasserklappen öffnen' },
-    { value: 'off', label: 'Wasserklappen schließen' },
-    { value: 'full', label: 'Alle öffnen' },
-    { value: 'empty', label: 'Alle schließen' },
-    { value: 'proceed', label: 'Rauchkammer reinigen' },
-  ];
 }
 function previewMotion(object: Container, asset: LabAsset, state: LabState) {
   const { water, coal, door, timing } = hatchMotion(asset, state);

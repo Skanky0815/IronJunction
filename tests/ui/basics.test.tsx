@@ -224,7 +224,7 @@ describe('Katalog', () => {
     fireEvent.click(scope.getByRole('button', { name: /^G 8.1/ }));
     expect(detail().textContent).toContain('55 km/h');
     expect(detail().textContent).toContain('Kaufpreis');
-    fireEvent.click(scope.getByRole('button', { name: /^G 3/ }));
+    fireEvent.click(scope.getByRole('button', { name: /^G 3\s+Schlepp/ }));
     expect(detail().textContent).toContain('45 km/h');
     expect(
       within(detail() as HTMLElement).getByRole('img', {

@@ -25,7 +25,8 @@ const entry = (p: PlacedPart) =>
 function passageTravel(parts: PlacedPart[]) {
   if (parts.some((p) => p.id === 'local:partition'))
     return (e: number) => (e > 0 ? 0.74 : 0.58);
-  const travel = parts.some((p) => p.id === 'local:load:1') ? 0.81 : 0.68;
+  const has = (id: string) => parts.some((p) => p.id === id);
+  const travel = has('local:load:1') && !has('local:hold') ? 0.81 : 0.68;
   return () => travel;
 }
 export function localDoors(parts: PlacedPart[], motion: LocalMotion) {

@@ -1,5 +1,9 @@
+import { BAY55 } from '../../shared/bay55-geometry';
 import { DII } from '../../shared/dii-geometry';
+import { G34H } from '../../shared/g34h-geometry';
 import { P35N } from '../../shared/p35n-geometry';
+import { VIB } from '../../shared/vib-geometry';
+import { WT5 } from '../../shared/wt5-geometry';
 import { level as s3 } from './s3';
 import { level as s4 } from './s4';
 import { level as s51 } from './s51';
@@ -95,6 +99,8 @@ const locomotives = (): LevelSection[] => [
     'g10l-kurve-rueckwaerts',
   ]),
   { key: 'g81', build: g81Curve.build },
+  { key: 'bay55', build: () => parkedBavarian(BAY55.model, 'bay55-5801') },
+  { key: 'g34h', build: () => parkedBavarian(G34H.model, 'g34h-7055') },
 ];
 
 const tankLocos = (): LevelSection[] => [
@@ -105,6 +111,8 @@ const tankLocos = (): LevelSection[] => [
   { key: 'vic', build: vic.build },
   { key: 'gt44', build: gt44Level.build },
   { key: 'dii', build: () => parkedBavarian(DII.model, DII.id) },
+  { key: 'vib', build: () => parkedBavarian(VIB.model, 'vib-279') },
+  { key: 'wt5', build: () => parkedBavarian(WT5.model, 'wt5-1205') },
 ];
 
 const expressLocos = (): LevelSection[] => [

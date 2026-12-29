@@ -1,5 +1,5 @@
 import { DII } from '../shared/dii-geometry';
-import { hatchStates } from './asset-lab-t161';
+import { hatchStates } from './asset-lab-hatch-states';
 import type { PreviewSpec } from './asset-lab-preview-model';
 import { ITV } from '../shared/itv-geometry';
 import { locomotiveVehicle } from '../simulation/locomotive-vehicle';
