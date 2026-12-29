@@ -182,10 +182,12 @@ function TenderChoice() {
       km/h bieten Preußen und Elsaß-Lothringen die T 14 mit 11.000 Litern Wasser
       und 4 t Kohle an. Die preußische T 14.1 fährt bis 70 km/h, zieht auch
       Personenzüge und führt 14.000 Liter Wasser sowie 4,5 t Kohle mit. Für
-      Nahgüterzüge und Übergaben bis 40 km/h gibt es die preußische T 15 mit
-      7.000 Litern Wasser und 2,5 t Kohle. Die badische VI b fährt bis 80 km/h,
-      die VI c bis 90 km/h. Beide ziehen Personenzüge, Nahgüterzüge und
-      Übergaben. Die sächsische I TV übernimmt auch Rangierfahrten.{' '}
+      Nahgüterzüge und Übergaben bis 40 km/h bieten die preußischen T 15 und T
+      16 jeweils 7.000 Liter Wasser und 2,5 t Kohle. Die T 16 hat mit 172 kN
+      mehr als doppelt so viel Anfahrzugkraft wie die T 15. Die badische VI b
+      fährt bis 80 km/h, die VI c bis 90 km/h. Beide ziehen Personenzüge,
+      Nahgüterzüge und Übergaben. Die sächsische I TV übernimmt auch
+      Rangierfahrten.{' '}
     </>
   );
 }

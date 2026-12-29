@@ -68,6 +68,7 @@ const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   ...t18Entries(t18ServicePoints('water')),
   'Preußische T 16.1': t161ServicePoints('water'),
   'Preußische T 11': t11ServicePoints('water'),
+  'Preußische T 16': t11ServicePoints('water', 't16'),
   'Preußische T 15': t11ServicePoints('water', 't15'),
   'Preußische T 14.1': t11ServicePoints('water', 't141'),
   'Preußische T 14': t11ServicePoints('water', 't14'),

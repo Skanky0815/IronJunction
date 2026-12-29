@@ -17,6 +17,7 @@ import { sandFillingAnchors } from '../../src/shared/vehicle-sand-anchors';
 import { locomotiveClass } from '../../src/simulation/locomotive-classes';
 import { plateText } from '../../src/rendering/loco-plates';
 it.each([
+  't16',
   't15',
   't141',
   't14',
@@ -105,6 +106,7 @@ it('gruppiert die württembergische T 9 mit der T 9.3 im Fuhrpark', () => {
 });
 
 it.each([
+  't16',
   't15',
   't141',
   't14',

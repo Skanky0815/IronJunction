@@ -4,6 +4,7 @@ import { point as at, type Vec3 } from '../modular/assembly';
 import type { SteamPoints } from './steam-points';
 function citySteam(
   key:
+    | 't16'
     | 't15'
     | 't141'
     | 't14'
@@ -31,6 +32,11 @@ function citySteam(
 const t51Steam = citySteam('t51', at(2.41, 1.12, 0.94), at(-1.78, 0, 3.35));
 const t14Steam = citySteam('t14', at(3.96, 1.12, 0.83), at(-1.91, 0, 4.08));
 export const citySteamPoints = {
+  [cityLayouts.t16.model]: citySteam(
+    't16',
+    at(4.66, 1.14, 0.47),
+    at(-1.72, 0, 3.8),
+  ),
   [cityLayouts.t15.model]: citySteam(
     't15',
     at(4.09, 1.12, 0.6),

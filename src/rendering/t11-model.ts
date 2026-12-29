@@ -1,3 +1,4 @@
+import { erfurtBody, erfurtGear } from './t16-model';
 import { hagansBody } from './t15-model';
 import { hagansGear } from './t15-gear';
 import { t141Body } from './t141-model';
@@ -52,12 +53,14 @@ export function t11Parts(
       anchors: modelAnchors(key),
     },
     ...cityFrame(key, t11Frame(key)),
-    ...(key === 't15'
-      ? hagansGear(motion)
-      : [
-          ...t11RunningGear(motion.rotation, key),
-          ...t11MotionGear(motion.rotation, key),
-        ]),
+    ...(key === 't16'
+      ? erfurtGear(motion.rotation, false)
+      : key === 't15'
+        ? hagansGear(motion)
+        : [
+            ...t11RunningGear(motion.rotation, key),
+            ...t11MotionGear(motion.rotation, key),
+          ]),
     ...(chassis
       ? []
       : [...upperBody(key), ...cityHatches(key, t11Hatches(motion, key))]),
@@ -84,6 +87,7 @@ export function placedT11Parts(
 }
 
 function upperBody(key: CityKey) {
+  if (key === 't16') return erfurtBody();
   if (key === 't15') return hagansBody();
   if (key === 't141') return t141Body();
   if (key === 't14') return t14Body();

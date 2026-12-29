@@ -127,7 +127,11 @@ function ownFrame(key: CityKey, id: string) {
   return (key === 't51' || key === 't52') && id === 't11:frame';
 }
 const separateFrame = (key: CityKey) =>
-  key === 't15' || key === 't141' || key === 't14' || key === 't10';
+  key === 't16' ||
+  key === 't15' ||
+  key === 't141' ||
+  key === 't14' ||
+  key === 't10';
 export function cityFrame(key: CityKey, parts: Part[]) {
   if (key === 't11') return parts;
   if (key === 't8' || key === 't7' || separateFrame(key)) return parts;

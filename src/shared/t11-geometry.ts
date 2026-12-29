@@ -36,6 +36,8 @@ export function cityNumber(
   index: number,
   use: 'purchase' | 'service',
 ) {
+  if (key === 't16')
+    return 'T 16 · ' + (8115 + 2 * (index - 1) + Number(use === 'service'));
   if (key === 't15')
     return 'T 15 · ' + (8004 + 2 * (index - 1) + Number(use === 'service'));
   if (key === 't141')
@@ -106,6 +108,7 @@ export const t15CoalPoint = {
   z: T15_COAL.top + 0.045 - T15_DROP,
 };
 export const cityOffsets = {
+  t16: { extension: 0.655, water: 0.075, cab: 1.245 },
   t15: { extension: 0.36, water: 0.055 - T15_DROP, cab: 1.24 },
   t141: { extension: 1.655, water: 0.175, cab: 1.23 },
   t14: { extension: 1.305, water: 0.095, cab: 1.16 },
@@ -123,6 +126,7 @@ export const cityOffsets = {
 };
 export const T14_COAL = { start: -6.22, half: 0.59, top: 3.41 };
 export const citySand = {
+  t16: { x: -0.23, y: 0, z: 3.74 },
   t15: { x: -0.02, y: 0, z: 3.575 - T15_DROP },
   t141: { x: 0.21, y: 0, z: 4.07 },
   t14: { x: 0.34, y: 0, z: 4.145 },

@@ -1,3 +1,4 @@
+import { erfurtFrame } from './t16-model';
 import { hagansFrame } from './t15-model';
 import { t14Frame } from './t14-frame';
 import { t10Frame } from './t10-model';
@@ -17,6 +18,7 @@ import { wagonCoupling } from './goods-wagon-coupling';
 import { T11, t11Part } from './t11-spec';
 
 export function t11Frame(key: CityKey = 't11') {
+  if (key === 't16') return erfurtFrame(bufferBeam, steps);
   if (key === 't15') return hagansFrame(bufferBeam, steps);
   if (key === 't14' || key === 't141')
     return t14Frame(bufferBeam, steps, key === 't141');

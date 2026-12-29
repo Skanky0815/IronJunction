@@ -27,6 +27,8 @@ export const part = (
 const steel = T11.gearSteel;
 const standardValveGear = { top: 0.2, bottom: 0.74, returnFraction: 1 };
 type Gear = Pick<typeof T161, 'axles' | 'radius' | 'stroke'> & {
+  driveIndex?: number;
+  cylinderOffset?: number;
   rodExtension?: number;
   phaseOffset?: number;
   valveGear?: typeof standardValveGear;
@@ -53,10 +55,14 @@ function wheelPair(
   );
 }
 
+const drivenIndex = (gear: Gear) => gear.driveIndex ?? 2;
 function wheelsets(gear: Gear, rotation: number, moving: boolean) {
   const coupled = wheelPair(gear, rotation, moving, false);
   return gear.axles.flatMap((x, i) => {
-    const wheels = i === 2 ? wheelPair(gear, rotation, moving, true) : coupled;
+    const wheels =
+      i === drivenIndex(gear)
+        ? wheelPair(gear, rotation, moving, true)
+        : coupled;
     const parts: Part[] = wheels.map((w) => ({
       ...w,
       origin: p(x),
@@ -81,9 +87,16 @@ function wheelsets(gear: Gear, rotation: number, moving: boolean) {
     return parts;
   });
 }
+function steamOutlet(gear: Gear, y: number) {
+  return {
+    ...T161.cylinder,
+    x: T161.cylinder.x + (gear.cylinderOffset ?? 0),
+    y,
+  };
+}
 function cylinders(s: number, gear: Gear, guidesOnly: boolean) {
   const pivotX = gear.axles[2] + 1.65;
-  const reach = 1.56 + (gear.rodExtension ?? 0);
+  const reach = 1.56 + (gear.cylinderOffset ?? gear.rodExtension ?? 0);
   const y = s * T161.cylinder.y;
   return part(
     'cylinder:' + s,
@@ -106,7 +119,7 @@ function cylinders(s: number, gear: Gear, guidesOnly: boolean) {
       ),
       tube(p(pivotX, y, 1.23), p(pivotX, s * 1.32, 1.23), 0.065, steel),
     ],
-    { steam: { ...T161.cylinder, y } },
+    { steam: steamOutlet(gear, y) },
   );
 }
 export function pins(s: number, rotation: number, gear: Gear = T161) {
@@ -118,13 +131,10 @@ export function pins(s: number, rotation: number, gear: Gear = T161) {
 }
 function rods(s: number, rotation: number, gear: Gear = T161) {
   const joints = pins(s, rotation, gear),
-    d = joints[2],
+    d = joints[drivenIndex(gear)],
     y = s * 1.14;
-  const cross = p(
-    d.x + Math.sqrt((3.04 + (gear.rodExtension ?? 0)) ** 2 - (0.88 - d.z) ** 2),
-    y,
-    0.88,
-  );
+  const reach = 3.04 + (gear.rodExtension ?? 0) + driveOffset(gear);
+  const cross = p(d.x + Math.sqrt(reach ** 2 - (0.88 - d.z) ** 2), y, 0.88);
   return [
     cranks(s, joints, gear),
     part(
@@ -136,7 +146,12 @@ function rods(s: number, rotation: number, gear: Gear = T161) {
       [
         ...fluted({ ...d, y }, cross, 0.058, s),
         box(cross.x - 0.15, y - 0.09, 0.76, 0.3, 0.18, 0.28, steel),
-        tube(cross, p(4.15 + (gear.rodExtension ?? 0), y, 0.88), 0.045, steel),
+        tube(
+          cross,
+          p(4.15 + (gear.cylinderOffset ?? gear.rodExtension ?? 0), y, 0.88),
+          0.045,
+          steel,
+        ),
       ],
       { cross },
     ),
@@ -150,6 +165,8 @@ function fluted(from: Vec3, to: Vec3, r: number, s: number) {
     tube({ ...from, y }, { ...to, y }, r * 0.4, c.red),
   ];
 }
+const driveOffset = (gear: Gear) =>
+  gear.axles[2] - gear.axles[drivenIndex(gear)];
 function rocker(s: number, rotation: number, gear: Gear = T161) {
   const a = t11Phase(s, rotation),
     y = s * 1.26;
@@ -157,7 +174,7 @@ function rocker(s: number, rotation: number, gear: Gear = T161) {
   const along = ((1 - fraction) * gear.stroke) / 2,
     across = fraction * 0.17;
   const e = p(
-    gear.axles[2] + along * Math.cos(a) - across * Math.sin(a),
+    gear.axles[drivenIndex(gear)] + along * Math.cos(a) - across * Math.sin(a),
     y,
     gear.radius + along * Math.sin(a) + across * Math.cos(a),
   );
@@ -166,10 +183,11 @@ function rocker(s: number, rotation: number, gear: Gear = T161) {
     dz = pivot.z - e.z;
   const distance = Math.hypot(dx, dz),
     r = 0.56;
+  const length = 1.68 + driveOffset(gear);
   const b =
     Math.atan2(dz, dx) -
-    Math.acos((distance ** 2 + 1.68 ** 2 - r * r) / (2 * distance * 1.68));
-  const foot = p(e.x + 1.68 * Math.cos(b), y, e.z + 1.68 * Math.sin(b));
+    Math.acos((distance ** 2 + length ** 2 - r * r) / (2 * distance * length));
+  const foot = p(e.x + length * Math.cos(b), y, e.z + length * Math.sin(b));
   const head = p(
     pivot.x + (pivot.x - foot.x) * 0.22,
     y,
@@ -206,7 +224,7 @@ function combination(
 function valve(s: number, rotation: number, x: number, gear: Gear) {
   const { e, foot, pivot, head } = rocker(s, rotation, gear);
   const y = head.y,
-    d = pins(s, rotation, gear)[2];
+    d = pins(s, rotation, gear)[drivenIndex(gear)];
   const union = p(x - 0.045, y, 0.655);
   const { upper, slide, lower } = combination(head, union, gear.valveGear);
   return part(
@@ -216,7 +234,12 @@ function valve(s: number, rotation: number, x: number, gear: Gear) {
       ...fluted(e, foot, 0.039, s),
       tube(foot, head, 0.044, steel),
       tube(head, upper, 0.037, steel),
-      tube(slide, p(4.13 + (gear.rodExtension ?? 0), y, 1.36), 0.033, steel),
+      tube(
+        slide,
+        p(4.13 + (gear.cylinderOffset ?? gear.rodExtension ?? 0), y, 1.36),
+        0.033,
+        steel,
+      ),
       tube(upper, lower, 0.039, steel),
       tube(lower, union, 0.033, steel),
       tube(union, p(x, s * 1.14, 0.88), 0.044, steel),
@@ -268,7 +291,7 @@ function cranks(s: number, joints: ReturnType<typeof pins>, gear: Gear) {
       ),
       tube(
         p(j.x, s * 0.85, j.z),
-        p(j.x, i === 2 ? s * 1.25 : s * 1.09, j.z),
+        p(j.x, i === drivenIndex(gear) ? s * 1.25 : s * 1.09, j.z),
         0.078,
         steel,
       ),
