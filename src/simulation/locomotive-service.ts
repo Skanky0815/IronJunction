@@ -63,6 +63,11 @@ const prussianServices: Record<string, ServiceClass> = {
     tractiveEffort: 115,
     info: 'Die Heißdampflok zieht Nahgüterzüge und Übergaben mit bis zu 45 km/h. Gegenüber der T 13 hat sie mehr Leistung und größere Wasser- und Kohlevorräte.',
   },
+  'T 10': {
+    categories: ['D', 'E', 'P', 'Lz'],
+    tractiveEffort: 110,
+    info: 'Die T 10 erreicht 100 km/h und eignet sich für schnelle Personenzüge mit kurzen Wendezeiten. Auf längeren Strecken braucht sie regelmäßige Versorgungshalte.',
+  },
   'T 12': {
     tractiveEffort: 110,
     categories: ['E', 'P', 'Ng', 'Üb', 'Lz'],

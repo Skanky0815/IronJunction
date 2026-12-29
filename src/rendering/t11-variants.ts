@@ -1,3 +1,4 @@
+import { t10Pivot } from './t10-gear';
 import { wittfeldBody } from './t6-model';
 import { wannseeLampLift } from './t11-lamps';
 import { wannseeBody, wannseePivot } from './t52-model';
@@ -40,6 +41,7 @@ function anchorOffset(key: CityKey, id: string, p: Vec3) {
 }
 export function cityAnchors(key: CityKey, anchors: Record<string, Vec3>) {
   if (key === 't11') return anchors;
+  if (key === 't10') anchors = { ...anchors, 'bogie:front': t10Pivot };
   if (key === 't52') anchors = { ...anchors, 'bogie:front': wannseePivot };
   const layout = cityLayouts[key];
   const d = cityExtension(key);
@@ -102,7 +104,7 @@ function ownFrame(key: CityKey, id: string) {
 }
 export function cityFrame(key: CityKey, parts: Part[]) {
   if (key === 't11') return parts;
-  if (key === 't7' || key === 't8') return parts;
+  if (key === 't10' || key === 't7' || key === 't8') return parts;
   const d = cityExtension(key),
     lead = cityLayouts[key].leadingAxle - T11.leadingAxle;
   const frameX = mapFrameX(key, d, lead);
@@ -138,7 +140,7 @@ export function cityHatches(key: CityKey, parts: Part[]) {
       return shift(p, -cityExtension(key), -cityDrop(key));
     if (p.id.startsWith('t11:hatch:water'))
       return shift(p, waterShift(key), cityOffsets[key].water);
-    if (key === 't7' || key === 't8')
+    if (key === 't10' || key === 't7' || key === 't8')
       return shift(
         p,
         citySand[key].x - 0.225,

@@ -36,6 +36,8 @@ export function cityNumber(
   index: number,
   use: 'purchase' | 'service',
 ) {
+  if (key === 't10')
+    return 'T 10 · ' + (6213 + 2 * (index - 1) + (use === 'service' ? 1 : 0));
   if (key === 't8')
     return 'T 8 · ' + (6210 + 2 * (index - 1) + (use === 'service' ? 1 : 0));
   if (key === 't7')
@@ -60,23 +62,27 @@ export function t6Number(index: number, use: 'purchase' | 'service') {
 export function t91Number(index: number, use: 'purchase' | 'service') {
   return 'T 9.1 · ' + (7270 + 2 * (index - 1) + (use === 'service' ? 1 : 0));
 }
+export const T10_LIFT = 0.28;
 export const T8_CAB = { front: -2.05, rear: -4.06, door: -3.32 };
 export const T7_LOWER = 0.16;
 export const T7_CAB = { front: -1.76, rear: -3.83, door: -3.14 };
 export const T91_DROP = 0.21;
 export const T51_DROP = 0.16;
 export const cityDrop = (key: string) =>
-  key === 't7'
-    ? 0.1 + T7_LOWER
-    : key === 't51' || key === 't52'
-      ? T51_DROP
-      : key === 't91'
-        ? T91_DROP
-        : 0;
+  key === 't10'
+    ? -T10_LIFT
+    : key === 't7'
+      ? 0.1 + T7_LOWER
+      : key === 't51' || key === 't52'
+        ? T51_DROP
+        : key === 't91'
+          ? T91_DROP
+          : 0;
 export const waterShift = (key: string) =>
   key === 't51' ? -0.18 : key === 't52' ? 1.31 : 0;
 const berlinExtension = (11.685 - 11.19) / 2;
 export const cityOffsets = {
+  t10: { extension: 0.305, water: 0.195, cab: 1.01 },
   t8: { extension: -0.865, water: 0.065, cab: -2.97 - T8_CAB.door },
   t7: { extension: -0.815, water: -0.105 - T7_LOWER, cab: -2.97 - T7_CAB.door },
   t6: { extension: (13.4 - 11.19) / 2, water: 0.075, cab: 1.52 },
@@ -89,6 +95,7 @@ export const cityOffsets = {
   t12: { extension: (11.8 - 11.19) / 2, water: 0.115, cab: 0.78 },
 };
 export const citySand = {
+  t10: { x: -0.17, y: 0, z: 3.945 },
   t8: { x: 0.02, y: 0, z: 3.475 },
   t7: { x: 0.64, y: 0, z: 3.085 - T7_LOWER },
   t6: { x: -0.105, y: 0, z: 3.625 },
@@ -100,11 +107,13 @@ export const citySand = {
   t12: { x: -1.33, y: 0, z: 3.635 },
 };
 export const cabExtension = (key: string) =>
-  key === 't7'
-    ? T11_GEOMETRY.cabRear - cityOffsets.t7.extension - T7_CAB.rear
-    : key === 't52'
-      ? 0.22
-      : 0;
+  key === 't10'
+    ? 0.24
+    : key === 't7'
+      ? T11_GEOMETRY.cabRear - cityOffsets.t7.extension - T7_CAB.rear
+      : key === 't52'
+        ? 0.22
+        : 0;
 export function t11ServicePoints(
   kind: 'water' | 'coal',
   key: keyof typeof cityOffsets = 't11',

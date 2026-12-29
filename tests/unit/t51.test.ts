@@ -10,7 +10,7 @@ import { t5Number, cityNumber } from '../../src/shared/t11-geometry';
 
 const purchase = (
   serial: number,
-  key: 't51' | 't52' | 't6' | 't7' | 't8' = 't51',
+  key: 't51' | 't52' | 't6' | 't7' | 't8' | 't10' = 't51',
 ) =>
   purchasedVehicle({
     id: 'kauf-' + serial,
@@ -68,7 +68,19 @@ it('trennt Kauf- und Dienstnummern der T 8 und verwendet den Takt der 1,35-m-Rä
   expect(exhaustKind(v)).toBe('tank');
   expect(steamPoints(v).radius).toBe(0.675);
 });
+it('trennt Kauf- und Dienstnummern der T 10 und verwendet den Takt der 1,75-m-Räder', () => {
+  const v = purchase(1, 't10');
+  expect(v.number).toBe('T 10 · 6213');
+  expect(cityNumber('t10', 1, 'service')).toBe('T 10 · 6214');
+  expect(purchase(2, 't10').number).toBe('T 10 · 6215');
+  expect(v.purchaseCost).toBe(76000);
+  expect(v.operatingCost).toBe(38);
+  expect(exhaustKind(v)).toBe('express');
+  expect(steamPoints(v).radius).toBe(0.875);
+});
 it.each([
+  ['t10', 1, 8],
+  ['t10', -1, 8],
   ['t8', 1, 3.4],
   ['t8', -1, 3.4],
   ['t7', 1, 3.7],
@@ -90,7 +102,7 @@ it.each([
     );
     const axes = axlesOf({ ...purchase(1, key), facing });
     expect(axes).toHaveLength(
-      key === 't8' || key === 't7' ? 3 : key === 't6' ? 5 : 4,
+      key === 't8' || key === 't7' ? 3 : key === 't6' || key === 't10' ? 5 : 4,
     );
     for (const [i, x] of axes.entries())
       expect(assemblyAnchor(parts, 't11', 'wheel:' + i + ':1')!.x).toBeCloseTo(

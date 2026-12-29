@@ -1,3 +1,4 @@
+import { t10Cranks, t10Gear, t10Guide, t10Drive } from './t10-gear';
 import { t8Cranks, t8Drive, t8Guide, t8Gear } from './t8-gear';
 import { t7Cylinders, t7Motion } from './t7-motion';
 import { wannseeDeckZ } from './t11-lamps';
@@ -49,6 +50,11 @@ const t12Guide = {
   deck: 1.525,
 };
 export function t11MotionGear(rotation = 0, key: CityKey = 't11'): Part[] {
+  if (key === 't10')
+    return [-1, 1].flatMap((s) => [
+      ...t10Gear(s),
+      ...t11MovingGear(s, rotation, key),
+    ]);
   if (key === 't8')
     return [-1, 1].flatMap((s) => [
       ...t8Gear(s),
@@ -116,6 +122,7 @@ function t12Cylinder(side: number) {
 function couplingRod(side: number, rotation: number, spec: typeof T11_MOTION) {
   const pins = spec.axles.map((x) => pin(x, side, rotation, spec));
   return [
+    ...(spec === t10Drive ? t10Cranks(side, pins) : []),
     ...(spec === t8Drive ? t8Cranks(side, pins) : []),
     ...pins.slice(1).map((p, i) => tube(pins[i], p, 0.043, T11.gearSteel)),
     ...pins.map((p) =>
@@ -140,13 +147,15 @@ function connectingRod(
     tube(point(p.x, y, p.z), cross, 0.052, T11.gearSteel),
     ...t11CrossheadShoe(
       cross,
-      spec === t8Drive
-        ? t8Guide
-        : spec === mainzMotion
-          ? mainzGuide
-          : spec === t12Motion
-            ? t12Guide
-            : undefined,
+      spec === t10Drive
+        ? t10Guide
+        : spec === t8Drive
+          ? t8Guide
+          : spec === mainzMotion
+            ? mainzGuide
+            : spec === t12Motion
+              ? t12Guide
+              : undefined,
     ),
     tube(
       cross,
@@ -155,6 +164,9 @@ function connectingRod(
       T11.gearSteel,
     ),
   ];
+}
+function valveEnd(spec: typeof T11_MOTION) {
+  return spec === t8Drive || spec === t10Drive ? 2.48 : 2.2;
 }
 function valveGear(side: number, rotation: number, spec: typeof T11_MOTION) {
   const y = side * 1.2,
@@ -169,7 +181,7 @@ function valveGear(side: number, rotation: number, spec: typeof T11_MOTION) {
     [v.upper, v.lower],
     [v.lower, v.union],
     [point(cross.x, y, cross.z), v.union],
-    [v.slide, point(spec === t8Drive ? 2.48 : 2.2, y, v.slide.z)],
+    [v.slide, point(valveEnd(spec), y, v.slide.z)],
     [point(spec === berlinMotion ? -2.13 : -1.6, y, h), point(0.12, y, h)],
     [point(0.12, y, h), v.joint],
   ];
@@ -342,6 +354,7 @@ function guideFor(key: CityKey) {
 }
 
 function driveSpec(key: CityKey) {
+  if (key === 't10') return t10Drive;
   if (key === 't8') return t8Drive;
   if (key === 't51') return berlinMotion;
   if (key === 't92') return mainzMotion;

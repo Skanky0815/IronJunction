@@ -2,28 +2,29 @@ import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { T11 } from './t11-spec';
 
-export function t11SmokeboxDoor() {
+export function t11SmokeboxDoor(scale = 1) {
+  const boltCircle = 0.65 * scale;
   return [
     tube(
       point(4.5, 0, T11.boilerZ),
       point(4.555, 0, T11.boilerZ),
-      0.68,
+      0.68 * scale,
       T11.black,
     ),
     tube(
       point(4.555, 0, T11.boilerZ),
       point(4.59, 0, T11.boilerZ),
-      0.59,
+      0.59 * scale,
       T11.black,
     ),
     ...Array.from({ length: 24 }, (_, i) => {
       const a = (i * Math.PI) / 12,
-        y = 0.65 * Math.cos(a),
-        z = T11.boilerZ + 0.65 * Math.sin(a);
+        y = boltCircle * Math.cos(a),
+        z = T11.boilerZ + boltCircle * Math.sin(a);
       return tube(point(4.555, y, z), point(4.577, y, z), 0.013, T11.steel);
     }),
     ...[2.15, 2.66].map((z) =>
-      box(4.58, 0.44, z - 0.025, 0.055, 0.22, 0.05, T11.black),
+      box(4.58, 0.44 * scale, z - 0.025, 0.055, 0.22 * scale, 0.05, T11.black),
     ),
     ...handle(),
   ];

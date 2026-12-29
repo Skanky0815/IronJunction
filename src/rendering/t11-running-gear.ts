@@ -1,3 +1,4 @@
+import { t10Truck } from './t10-gear';
 import { t8AxleBoxes } from './t8-gear';
 import { t7Suspension, t7Guides } from './t7-frame-side';
 import { wannseeTruck } from './t52-model';
@@ -28,6 +29,7 @@ export function t11RunningGear(rotation = 0, key: CityKey = 't11') {
 function runningTrucks(key: CityKey) {
   const layout = cityLayouts[key];
   if (!('leadingAxle' in layout)) return [];
+  if (key === 't10') return [t10Truck()];
   if (key === 't52') return [wannseeTruck()];
   const front = ['t6', 't51', 't91', 't92'].includes(key)
     ? adamsAxle(layout.leadingAxle)
