@@ -1370,3 +1370,11 @@ Der [Eintrag 65022 der Spur-N-Datenbank](https://www.spur-n-datenbank.de/cbliste
 Der Entwurf orientiert sich am preußischen Dreikuppler des Musterblatts III-4c ab 1881. [Gattungsübersicht mit Lieferfoto](https://de.wikipedia.org/wiki/Preu%C3%9Fische_T_7) und [Loco-Info](https://www.loco-info.com/locomotive/12325?lng=de) liefern 9,56 m Länge über Puffer, 3,70 m Radstand, 1,33 m Raddurchmesser und 630 mm Kolbenhub. Die gleichmäßige Aufteilung des Radstands, Kesselhöhe und Lage der Füllöffnungen sind Annäherungen. Das äußere Allan-Gestänge ist vereinfacht.
 
 Für Fensterteilung, Wasserkästen und Schornstein dient das [PMT-Modell 30201](https://fischer-modell.de/Hersteller/PMT/Spur-H0/Lokomotiven/Dampflok/PMT-30201-Dampflok-Preussische-T-7-Ep-I) als Formvergleich. Keine Bildübernahme. Die 6209 ist die vorhandene Katalognummer im Spiel, keine Zuordnung zum fotografierten Exemplar. Kauf und Dienst zählen ab 6209 bzw. 6210 in Zweierschritten. 80 kN Anfahrzugkraft sind ein Spielwert für den Verschub und kurze Übergaben.
+
+### Preußische T 8 (#94)
+
+Die [Bauartbeschreibung der T 8](https://de.wikipedia.org/wiki/Preu%C3%9Fische_T_8) nennt 9,46 m Länge über Puffer, 3,40 m Gesamtachsstand, 1,35 m Raddurchmesser, 600 mm Kolbenhub und die Heusinger-Steuerung mit Antrieb auf der zweiten Achse. Die Federn liegen unter den Achslagern, der Hauptluftbehälter quer unter dem Führerhaus. Die Einzelachsstände von je 1,70 m sind eine Annahme.
+
+Für die kurzen Seitenkästen, das Führerhaus mit Dachlüfter und die grüne Zylinderverkleidung dient das [Modellfoto der 7012](https://www.osterthun.com/2.Static/89~B40501-Lv.JPG) als Formvergleich. Keine Bildübernahme. Die Spielnummer 6210 stammt aus dem Katalog. Kesselhöhe, Füllpunkte und Gestängemaße sind angenähert.
+
+Die [Führerstandsaufnahme der 89 1004 mit Beschreibung von Falk2](https://commons.wikimedia.org/wiki/File%3AL05_527_F%C3%BChrerstand_89_1004.jpg) belegt zwei seitliche Kohlenbehälter vor dem Führerhaus. Die Aufteilung der Seitenkästen und die Scharniere der beiden Deckel sind angenähert. Die Anfahrzugkraft von 85 kN ist ein Spielwert in Anlehnung an die T 9.1.

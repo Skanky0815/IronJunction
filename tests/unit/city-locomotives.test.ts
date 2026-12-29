@@ -17,6 +17,7 @@ import { sandFillingAnchors } from '../../src/shared/vehicle-sand-anchors';
 import { locomotiveClass } from '../../src/simulation/locomotive-classes';
 import { plateText } from '../../src/rendering/loco-plates';
 it.each([
+  't8',
   't7',
   't6',
   't52',
@@ -65,7 +66,13 @@ it.each([
     for (const [id, p] of [
       ['water:left', waterFillingAnchors(v.model, pose)[0]],
       ['water:right', waterFillingAnchors(v.model, pose)[1]],
-      ['coal:fill', coalFillingAnchors(v.model, pose)[0]],
+      ...coalFillingAnchors(v.model, pose).map(
+        (a, i) =>
+          [
+            key === 't8' ? 'coal:fill:' + (i === 0 ? -1 : 1) : 'coal:fill',
+            a,
+          ] as const,
+      ),
       ['sand:fill', sandFillingAnchors(v.model, pose)[0]],
     ] as const) {
       for (const c of ['x', 'y', 'z'] as const)
@@ -84,7 +91,7 @@ it('gruppiert die württembergische T 9 mit der T 9.3 im Fuhrpark', () => {
   ]);
 });
 
-it.each(['t7', 't6', 't52', 't51', 't92', ...t13Keys] as const)(
+it.each(['t8', 't7', 't6', 't52', 't51', 't92', ...t13Keys] as const)(
   'führt das Gestänge und die offenen Luken von %s im Spiel wie im Gesamtmodell',
   (key) => {
     const motion = { rotation: 1.04, coal: 0.6, sand: 1, water: 0.8 };

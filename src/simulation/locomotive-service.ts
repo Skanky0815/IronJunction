@@ -33,6 +33,11 @@ const prussianServices: Record<string, ServiceClass> = {
     tractiveEffort: 80,
     info: 'Die T 7 rangiert und zieht kurze Übergaben mit bis zu 45 km/h. Drei gekuppelte Achsen und 9,56 m Länge eignen sich für kurze Bahnhofsgleise.',
   },
+  'T 8': {
+    categories: ['P', 'Ng', 'Üb', 'Lz'],
+    tractiveEffort: 85,
+    info: 'Die T 8 zieht kurze Personen- und Güterzüge mit bis zu 60 km/h. Mit nur 1,4 t Kohle braucht sie auf längeren Diensten regelmäßige Bekohlung.',
+  },
   'T 9.1': {
     categories: ['P', 'Ng', 'Üb', 'Lz'],
     tractiveEffort: 85,

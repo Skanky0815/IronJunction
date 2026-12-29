@@ -16,6 +16,7 @@ export const T11_MOTION = {
 };
 export type HeusingerProfile = typeof T11_MOTION & {
   returnCrankAdvance?: number;
+  crankRadius?: number;
 };
 export const t11Phase = (side: number, rotation = 0) =>
   0.6 + (side < 0 ? Math.PI / 2 : 0) + rotation;
@@ -23,19 +24,19 @@ export function t11CrankPin(
   x: number,
   side: number,
   rotation = 0,
-  spec = T11_MOTION,
+  spec: HeusingerProfile = T11_MOTION,
 ) {
   const a = t11Phase(side, rotation);
   return point(
-    x + 0.315 * Math.cos(a),
+    x + (spec.crankRadius ?? 0.315) * Math.cos(a),
     side * 1.04,
-    spec.radius + 0.315 * Math.sin(a),
+    spec.radius + (spec.crankRadius ?? 0.315) * Math.sin(a),
   );
 }
 export function t11Crosshead(
   side: number,
   rotation: number,
-  spec = T11_MOTION,
+  spec: HeusingerProfile = T11_MOTION,
 ) {
   const p = t11CrankPin(spec.axles[1], side, rotation, spec);
   const length = spec.connectingLength;
@@ -48,7 +49,7 @@ export function t11Crosshead(
 export function t11ValveLink(
   side: number,
   rotation: number,
-  spec = T11_MOTION,
+  spec: HeusingerProfile = T11_MOTION,
 ) {
   const { eccentric, pivot, bottom, joint } = valveOscillator(
     side,

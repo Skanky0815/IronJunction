@@ -1,3 +1,4 @@
+import { t8AxleBoxes } from './t8-gear';
 import { t7Suspension, t7Guides } from './t7-frame-side';
 import { wannseeTruck } from './t52-model';
 import { cityRunners, cityLayouts, type CityKey } from './t11-layout';
@@ -20,18 +21,7 @@ export function t11RunningGear(rotation = 0, key: CityKey = 't11') {
         ),
       ]),
     ),
-    ...[-1, 1].map((s) =>
-      t11Part(
-        `suspension:${s}`,
-        key === 't7' ? t7Suspension(s) : suspension(s, layout.axles),
-      ),
-    ),
-    ...[-1, 1].map((s) =>
-      t11Part(
-        `axle-guides:${s}`,
-        key === 't7' ? t7Guides(s) : axleGuides(s, layout.axles),
-      ),
-    ),
+    ...springsAndGuides(key, layout.axles),
     ...runningTrucks(key),
   ];
 }
@@ -127,6 +117,25 @@ export function t11WheelParts(
           (rotation * radius) / runnerRadius,
           !movingOnly,
         ),
+      ),
+    ),
+  ];
+}
+
+function springsAndGuides(key: CityKey, axles: number[]) {
+  const sides = [-1, 1];
+  if (key === 't8') return sides.flatMap(t8AxleBoxes);
+  return [
+    ...sides.map((s) =>
+      t11Part(
+        'suspension:' + s,
+        key === 't7' ? t7Suspension(s) : suspension(s, axles),
+      ),
+    ),
+    ...sides.map((s) =>
+      t11Part(
+        'axle-guides:' + s,
+        key === 't7' ? t7Guides(s) : axleGuides(s, axles),
       ),
     ),
   ];

@@ -96,6 +96,7 @@ function localLocoWidth(level: string) {
   )
     return 23;
   if (
+    level.startsWith('t8') ||
     level.startsWith('t7') ||
     level.startsWith('t6') ||
     level.startsWith('t52') ||
@@ -152,6 +153,7 @@ function focusLocalTrain(
 
 function localLocoLevel(level: string) {
   return (
+    level.startsWith('t8') ||
     level.startsWith('t7') ||
     level.startsWith('t6') ||
     level.startsWith('t52') ||
@@ -193,6 +195,8 @@ function focusHearing(
 }
 
 const localIds = [
+  't8-6210',
+  't8-6211',
   't7-6209',
   't6-2201',
   't7-6210',

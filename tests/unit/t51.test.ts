@@ -8,7 +8,10 @@ import { axlesOf } from '../../src/ui/sound/rolling-axles';
 import { steamPoints } from '../../src/rendering/steam/steam-points';
 import { t5Number, cityNumber } from '../../src/shared/t11-geometry';
 
-const purchase = (serial: number, key: 't51' | 't52' | 't6' | 't7' = 't51') =>
+const purchase = (
+  serial: number,
+  key: 't51' | 't52' | 't6' | 't7' | 't8' = 't51',
+) =>
   purchasedVehicle({
     id: 'kauf-' + serial,
     model: cityLayouts[key].model,
@@ -55,7 +58,19 @@ it('vergibt für die T 7 eigene Nummern und taktet den Tenderlokauspuff nach den
   expect(exhaustKind(first)).toBe('tank');
   expect(steamPoints(first).radius).toBe(0.665);
 });
+it('trennt Kauf- und Dienstnummern der T 8 und verwendet den Takt der 1,35-m-Räder', () => {
+  const v = purchase(1, 't8');
+  expect(v.number).toBe('T 8 · 6210');
+  expect(cityNumber('t8', 1, 'service')).toBe('T 8 · 6211');
+  expect(purchase(2, 't8').number).toBe('T 8 · 6212');
+  expect(v.purchaseCost).toBe(45500);
+  expect(v.operatingCost).toBe(23);
+  expect(exhaustKind(v)).toBe('tank');
+  expect(steamPoints(v).radius).toBe(0.675);
+});
 it.each([
+  ['t8', 1, 3.4],
+  ['t8', -1, 3.4],
   ['t7', 1, 3.7],
   ['t7', -1, 3.7],
   ['t6', 1, 9],
@@ -74,7 +89,9 @@ it.each([
       key,
     );
     const axes = axlesOf({ ...purchase(1, key), facing });
-    expect(axes).toHaveLength(key === 't7' ? 3 : key === 't6' ? 5 : 4);
+    expect(axes).toHaveLength(
+      key === 't8' || key === 't7' ? 3 : key === 't6' ? 5 : 4,
+    );
     for (const [i, x] of axes.entries())
       expect(assemblyAnchor(parts, 't11', 'wheel:' + i + ':1')!.x).toBeCloseTo(
         x,

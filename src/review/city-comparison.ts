@@ -12,6 +12,9 @@ export function previewCity(key: CityVariant) {
   return locomotiveVehicle(locomotiveClass(model)!, 'probe-' + key, number);
 }
 export const t92Keys: CityVariant[] = ['t92', 't93'];
+export const compareT8 = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 't8';
 export const compareT7 = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 't7';
@@ -47,6 +50,7 @@ export const compareCity = () =>
   compareT131P() ||
   compareT131() ||
   compareT13() ||
+  compareT8() ||
   compareT7() ||
   compareT6() ||
   compareT52() ||
@@ -57,6 +61,7 @@ export const compareCity = () =>
   (typeof location !== 'undefined' &&
     new URLSearchParams(location.search).get('setup') === 't12-vergleich');
 function comparisonKeys(): CityVariant[] {
+  if (compareT8()) return ['t8'];
   if (compareT7()) return ['t7'];
   if (compareT6()) return ['t6'];
   if (compareT52()) return ['t52'];
@@ -108,6 +113,7 @@ export function cityAsset(kind: string): CityVariant {
 }
 
 export const cityStorage = () =>
+  (compareT8() ? 'ironjunction.assetLab.t8.v1' : null) ??
   (compareT7() ? 'ironjunction.assetLab.t7.v1' : null) ??
   (compareT6() ? 'ironjunction.assetLab.t6.v1' : null) ??
   (compareT52() ? 'ironjunction.assetLab.t52.v1' : null) ??

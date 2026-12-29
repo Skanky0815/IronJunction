@@ -1,3 +1,5 @@
+import { t8Anchors } from './t8-coal';
+import { t8Body } from './t8-model';
 import { t7Body } from './t7-model';
 import { cityLining } from './t11-lining';
 import { isT13 } from '../shared/t13-layout';
@@ -26,10 +28,11 @@ import { t11Lamps } from './t11-lamps';
 import { t11Details } from './t11-details';
 
 function modelAnchors(key: CityKey) {
-  return cityAnchors(
+  const anchors = cityAnchors(
     key,
     t11Anchors([...cityLayouts[key].axles, ...cityRunners(key)]),
   );
+  return key === 't8' ? t8Anchors(anchors) : anchors;
 }
 export function t11Parts(
   chassis = false,
@@ -72,6 +75,7 @@ export function placedT11Parts(
 }
 
 function upperBody(key: CityKey) {
+  if (key === 't8') return t8Body();
   if (key === 't7') return t7Body();
   return cityBody(key, [
     ...(key === 't51' || key === 't52' ? [] : t11Boiler()),
