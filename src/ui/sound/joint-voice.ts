@@ -22,7 +22,7 @@ function strike({ ctx, dry, wet }: LocoBus, p: Placement, hit: Knock) {
   distance.Q.value = -3;
   distance.frequency.value = p.cutoff;
   const gain = ctx.createGain();
-  gain.gain.value = p.gain * tone.level;
+  gain.gain.value = p.gain * tone.level * 10 ** (-3 / 20);
   const pan = ctx.createStereoPanner();
   pan.pan.value = p.pan;
   const send = ctx.createGain();

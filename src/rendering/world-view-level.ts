@@ -182,7 +182,8 @@ function focusHearing(
   const coach =
     level === 'hoerprobe-bahnsteig' &&
     poses.find((p) => p.id === 'personenwagen-2');
-  if (view) camera.focus(view, view.zoom);
+  if (level === 'hoerprobe-kuppeln' && poses.length) camera.focus(poses[0], 24);
+  else if (view) camera.focus(view, view.zoom);
   else if (coach) camera.focus(coach, 15);
   else return false;
   ctx.element.dataset.testLevel = level;

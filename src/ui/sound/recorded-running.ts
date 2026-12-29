@@ -29,6 +29,21 @@ export function read(data: DataView, start: number, frames: number): Take {
   return out;
 }
 
+function couplingClip(data: DataView, start: number, duration: number) {
+  const clip = read(
+    data,
+    COUPLE_START + Math.round(start * RATE),
+    Math.round(duration * RATE),
+  );
+  const fade = Math.round(0.012 * 2 * RATE);
+  for (let i = 0; i < fade; i++) {
+    clip[i] *= i / fade;
+    clip[clip.length - 1 - i] *= i / fade;
+  }
+  clip[0] = clip[clip.length - 1] = 0;
+  return clip;
+}
+
 export function runningTakes(data: DataView) {
   if (data.byteLength !== 2 * END) return null;
   return {
@@ -41,7 +56,8 @@ export function runningTakes(data: DataView) {
     buffer: Array.from({ length: 3 }, (_, i) =>
       read(data, BUFFER_START + i * BUFFER_LENGTH, BUFFER_LENGTH),
     ),
-    couple: [read(data, COUPLE_START, COUPLE_LENGTH)],
+    impact: [couplingClip(data, 0.28, 0.68)],
+    couple: [couplingClip(data, 1, 1)],
     uncouple: [read(data, COUPLE_START + COUPLE_LENGTH, COUPLE_LENGTH)],
     simmer: [read(data, 0, STEAM)],
     rumble: [read(data, STEAM, ROLL)],

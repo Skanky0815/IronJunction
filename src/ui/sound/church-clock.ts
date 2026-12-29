@@ -50,6 +50,21 @@ function begin(ctx: AudioContext, count: number) {
   return { gain, pan, filter, strikes, end };
 }
 
+export function churchPlacement(ears: Ears, towers: Point[]) {
+  const { point } = nearest(ears.at, towers, Infinity);
+  if (!point) return null;
+  const distance = Math.hypot(
+    point.x - ears.at.x,
+    point.y - ears.at.y,
+    ears.height,
+  );
+  return {
+    gain: 0.08 + 0.28 / (1 + distance / 140),
+    pan: 0.68 * Math.tanh(ears.side(point)),
+    cutoff: 1600 + 7900 / (1 + distance / 100),
+  };
+}
+
 export function churchClock(
   ctx: AudioContext,
   time: number,
@@ -57,23 +72,20 @@ export function churchClock(
   towers: Point[],
   volume: number,
 ) {
+  if (!towers.length || !volume) return silenceChurch();
   if (last !== undefined && (time < last || time - last > 5)) silenceChurch();
   const count = hourStrikes(last, time);
   last = time;
-  if (count && towers.length) peal = begin(ctx, count);
+  if (count) peal = begin(ctx, count);
   if (!peal) return;
   const now = ctx.currentTime;
   if (now >= peal.end) {
     peal = undefined;
     return;
   }
-  const { point, weight } = nearest(ears.at, towers, 750);
-  const pan = point ? 0.68 * Math.tanh(ears.side(point)) : 0;
-  const distance = point
-    ? Math.hypot(point.x - ears.at.x, point.y - ears.at.y, ears.height)
-    : 750;
-  const gain = (0.36 * volume * weight) / (1 + distance / 180);
-  peal.gain.gain.setTargetAtTime(gain, now, 0.05);
-  peal.pan.pan.setTargetAtTime(pan, now, 0.1);
-  peal.filter.frequency.setTargetAtTime(9500 / (1 + distance / 120), now, 0.08);
+  const placement = churchPlacement(ears, towers);
+  if (!placement) return silenceChurch();
+  peal.gain.gain.setTargetAtTime(placement.gain * volume, now, 0.05);
+  peal.pan.pan.setTargetAtTime(placement.pan, now, 0.1);
+  peal.filter.frequency.setTargetAtTime(placement.cutoff, now, 0.08);
 }

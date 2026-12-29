@@ -15,7 +15,7 @@ export const guardBlows = (ctx: AudioContext) =>
   Math.max(0, blowsUntil - ctx.currentTime);
 
 export function playLineSound(
-  name: 'guard' | 'couple' | 'uncouple' | 'buffer',
+  name: 'guard' | 'couple' | 'uncouple' | 'buffer' | 'impact',
   placement: Placement,
   delay = 0,
 ) {
@@ -24,9 +24,13 @@ export function playLineSound(
   if (!bus || !placement.gain || !soundVolume('loco')) return;
   setBusVolume(bus);
   const output = locoOutput(bus);
-  const level = { guard: LEVEL, couple: 0.8, uncouple: 0.8, buffer: 0.34 }[
-    name
-  ];
+  const level = {
+    guard: LEVEL,
+    couple: 0.8,
+    uncouple: 0.8,
+    buffer: 0.34,
+    impact: 0.68,
+  }[name];
   output.place({ ...placement, gain: placement.gain * level });
   playTake(
     { ctx, out: name === 'guard' ? output.whistle : output.steam },

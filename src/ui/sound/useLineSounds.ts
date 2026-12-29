@@ -11,6 +11,7 @@ import { ringCrossings } from './crossing-voices';
 import { soundJoints } from './joint-voice';
 import { soundDepot, stopDepot } from './depot-voices';
 import { guardCalls, type Boarded } from './guard-calls';
+import { bufferContacts } from './buffer-contact';
 import { bufferSounds, couplingSounds } from './coupling-sounds';
 import { playGuardWhistle, playLineSound } from './guard-voice';
 import { placeSound, type Ears } from './sound-ears';
@@ -38,6 +39,10 @@ function playBuffers(prev: GameState, state: GameState, ears: Ears) {
 function playMovement(prev: GameState, state: GameState, ears: Ears) {
   soundJoints(prev, state, ears);
   playBuffers(prev, state, ears);
+  for (const { at, strength } of bufferContacts(prev, state)) {
+    const p = placeSound(ears, at);
+    playLineSound('impact', { ...p, gain: p.gain * strength });
+  }
   for (const { name, at } of couplingSounds(prev, state))
     playLineSound(name, placeSound(ears, at));
 }

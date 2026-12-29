@@ -56,11 +56,14 @@ it('verwirft unvollständige Aufnahmen', () => {
 
 it('liefert getrennte Aufnahmen für An- und Abkuppeln', () => {
   const {
+    impact: [impact],
     couple: [hit],
     uncouple: [release],
   } = runningTakes(data)!;
-  for (const take of [hit, release]) {
-    expect(take).toHaveLength(2 * SYNTH_RATE);
+  expect(impact).toHaveLength(Math.round(0.68 * SYNTH_RATE));
+  expect(hit).toHaveLength(SYNTH_RATE);
+  expect(release).toHaveLength(2 * SYNTH_RATE);
+  for (const take of [impact, hit, release]) {
     expect(take[0]).toBe(0);
     expect(take.at(-1)).toBe(0);
     expect(take.some((v) => Math.abs(v) > 0.1)).toBe(true);

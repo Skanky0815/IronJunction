@@ -90,7 +90,8 @@ function CabDriving() {
       <p>
         Ohne Ziel folgt die Lok den gestellten Weichen. Für einen festen Halt
         wähle über „Fahrweg“ ein Gleis oder einen Wagen. Die Lok hält bei
-        Pufferkontakt. Kupple im Stand.
+        Pufferkontakt. Nach dem dumpfen Stoß kupple im Stand. Erst das
+        metallische Klacken zeigt an, dass die Fahrzeuge verbunden sind.
       </p>
       <CabRules />
     </>

@@ -64,6 +64,7 @@ export type TakeName =
   | GeneratedName
   | 'couple'
   | 'uncouple'
+  | 'impact'
   | 'buffer'
   | 'drain'
   | 'water'

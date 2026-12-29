@@ -14,6 +14,7 @@ async function prepareRunning() {
   const takes = await loadRunning();
   if (takes) {
     send({ name: 'buffer', takes: takes.buffer });
+    send({ name: 'impact', takes: takes.impact });
     send({ name: 'couple', takes: takes.couple });
     send({ name: 'uncouple', takes: takes.uncouple });
   }

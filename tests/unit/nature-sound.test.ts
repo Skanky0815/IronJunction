@@ -1,4 +1,4 @@
-import { hourStrikes } from '../../src/ui/sound/church-clock';
+import { churchPlacement, hourStrikes } from '../../src/ui/sound/church-clock';
 import { createWorld } from '../../src/simulation/world';
 import { describe, expect, it } from 'vitest';
 import { levels } from '../../src/test-levels/levels/hoerprobe-natur';
@@ -38,6 +38,23 @@ describe('Umgebungsgeräusche', () => {
 });
 
 describe('Kirchturmuhr', () => {
+  it('hält die nächste Kirche am Kartenrand und in der Übersicht hörbar', () => {
+    const ears = cabEars({ x: 0, y: 0, angle: 0 }, 0);
+    const tower = { x: 0, y: 10 };
+    const far = { x: 0, y: -3000 };
+    const near = churchPlacement(ears, [far, tower])!;
+    const edge = churchPlacement(ears, [far])!;
+    const overview = churchPlacement({ ...ears, height: 8000 }, [far])!;
+    expect(churchPlacement(ears, [])).toBeNull();
+    expect(near.pan).toBeGreaterThan(0);
+    expect(edge.pan).toBeLessThan(0);
+    expect(near.gain).toBeGreaterThan(edge.gain);
+    expect(edge.gain).toBeGreaterThan(overview.gain);
+    expect(overview.gain).toBeGreaterThanOrEqual(0.08);
+    expect(overview.cutoff).toBeLessThan(near.cutoff);
+    expect(overview.cutoff).toBeGreaterThan(1600);
+  });
+
   it.each([
     [1, 1],
     [12, 12],
