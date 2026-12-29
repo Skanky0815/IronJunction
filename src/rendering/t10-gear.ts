@@ -89,15 +89,3 @@ function cylinder(s: number) {
     tube(at(3.38), at(3.426), 0.34, black),
   ]);
 }
-export function t10Cranks(s: number, pins: ReturnType<typeof p>[]) {
-  return pins.flatMap(({ x, z }, i) => [
-    tube(p(g.axles[i], s * 0.92, g.radius), p(x, s * 0.92, z), 0.095, red),
-    tube(p(x, s * 0.865, z), p(x, s * 1.045, z), 0.084, darkRed),
-    tube(
-      p(x, s * 1.14, z),
-      p(x, s * (i === 1 ? 1.21 : 1.17), z),
-      0.059,
-      T11.gearSteel,
-    ),
-  ]);
-}

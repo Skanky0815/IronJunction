@@ -17,6 +17,8 @@ import { sandFillingAnchors } from '../../src/shared/vehicle-sand-anchors';
 import { locomotiveClass } from '../../src/simulation/locomotive-classes';
 import { plateText } from '../../src/rendering/loco-plates';
 it.each([
+  't14',
+  't14el',
   't10',
   't8',
   't7',
@@ -36,7 +38,7 @@ it.each([
   expect(offers().find((o) => o.model === v.model)?.suppliers).toContain(
     key === 't51o' || key === 't13o' || key === 't131'
       ? 'oldenburg'
-      : key === 't13el'
+      : key === 't13el' || key === 't14el'
         ? 'elsass'
         : key === 't9w'
           ? 'wuerttemberg'
@@ -87,10 +89,7 @@ it('gruppiert beide T 5.1 im Fuhrpark', () => {
   const group = fleetEntries.find((g) =>
     g.variants.some((v) => v.model === 'Oldenburgische T 5.1'),
   );
-  expect(group?.variants.map((v) => v.label)).toEqual([
-    'Preußen',
-    'Oldenburg',
-  ]);
+  expect(group?.variants.map((v) => v.label)).toEqual(['Preußen', 'Oldenburg']);
 });
 
 it('gruppiert die württembergische T 9 mit der T 9.3 im Fuhrpark', () => {
@@ -104,6 +103,8 @@ it('gruppiert die württembergische T 9 mit der T 9.3 im Fuhrpark', () => {
 });
 
 it.each([
+  't14',
+  't14el',
   't10',
   't8',
   't7',

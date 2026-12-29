@@ -1,18 +1,24 @@
-import { cityExtension, cityKey, type CityVariant } from './t11-layout';
+import {
+  cityBase,
+  cityExtension,
+  cityKey,
+  type CityVariant,
+} from './t11-layout';
 import type { Vehicle } from '../shared/types';
 import type { VehiclePose } from './vehicle-layout';
 import { point, project, transform } from './modular/assembly';
-import { wannseeLampLift, t11LampPosition } from './t11-lamps';
+import { t14LampLift, wannseeLampLift, t11LampPosition } from './t11-lamps';
 import { lampLight, locoLampSpots } from './loco-lamps';
 import type { LampSink, LampSpot } from './loco-lamps';
 function spotOffsets(spots: LampSpot[], key: CityVariant = 't11') {
+  const lift =
+    cityBase(key) === 't14' ? t14LampLift : key === 't52' ? wannseeLampLift : 0;
   return spots.map(({ end, side }) => {
     const lamp = t11LampPosition(end, side);
-    const lift = key === 't52' && end === 1 ? wannseeLampLift : 0;
     return point(
       lamp.x + end * (0.11 + cityExtension(key)),
       lamp.y,
-      lamp.z + lift,
+      lamp.z + (end === 1 ? lift : 0),
     );
   });
 }

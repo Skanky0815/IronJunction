@@ -1,4 +1,5 @@
-import { t10Cranks, t10Gear, t10Guide, t10Drive } from './t10-gear';
+import { t14Drive, t14Gear, t14Guide } from './t14-frame';
+import { t10Gear, t10Guide, t10Drive } from './t10-gear';
 import { t8Cranks, t8Drive, t8Guide, t8Gear } from './t8-gear';
 import { t7Cylinders, t7Motion } from './t7-motion';
 import { wannseeDeckZ } from './t11-lamps';
@@ -50,9 +51,9 @@ const t12Guide = {
   deck: 1.525,
 };
 export function t11MotionGear(rotation = 0, key: CityKey = 't11'): Part[] {
-  if (key === 't10')
+  if (key === 't10' || key === 't14')
     return [-1, 1].flatMap((s) => [
-      ...t10Gear(s),
+      ...(key === 't14' ? t14Gear(s) : t10Gear(s)),
       ...t11MovingGear(s, rotation, key),
     ]);
   if (key === 't8')
@@ -122,7 +123,9 @@ function t12Cylinder(side: number) {
 function couplingRod(side: number, rotation: number, spec: typeof T11_MOTION) {
   const pins = spec.axles.map((x) => pin(x, side, rotation, spec));
   return [
-    ...(spec === t10Drive ? t10Cranks(side, pins) : []),
+    ...(spec === t10Drive || spec === t14Drive
+      ? wheelCranks(side, pins, spec)
+      : []),
     ...(spec === t8Drive ? t8Cranks(side, pins) : []),
     ...pins.slice(1).map((p, i) => tube(pins[i], p, 0.043, T11.gearSteel)),
     ...pins.map((p) =>
@@ -135,6 +138,34 @@ function couplingRod(side: number, rotation: number, spec: typeof T11_MOTION) {
     ),
   ];
 }
+function wheelCranks(
+  s: number,
+  pins: ReturnType<typeof point>[],
+  g: typeof T11_MOTION,
+) {
+  return pins.flatMap(({ x, z }, i) => [
+    tube(
+      point(g.axles[i], s * 0.92, g.radius),
+      point(x, s * 0.92, z),
+      0.095,
+      T11.red,
+    ),
+    tube(point(x, s * 0.865, z), point(x, s * 1.045, z), 0.084, T11.darkRed),
+    tube(
+      point(x, s * 1.14, z),
+      point(x, s * (i === 1 ? 1.21 : 1.17), z),
+      0.059,
+      T11.gearSteel,
+    ),
+  ]);
+}
+function shoeGuide(spec: typeof T11_MOTION) {
+  if (spec === t14Drive) return t14Guide;
+  if (spec === t10Drive) return t10Guide;
+  if (spec === t8Drive) return t8Guide;
+  if (spec === mainzMotion) return mainzGuide;
+  if (spec === t12Motion) return t12Guide;
+}
 function connectingRod(
   side: number,
   rotation: number,
@@ -145,35 +176,34 @@ function connectingRod(
     cross = t11Crosshead(side, rotation, spec);
   return [
     tube(point(p.x, y, p.z), cross, 0.052, T11.gearSteel),
-    ...t11CrossheadShoe(
-      cross,
-      spec === t10Drive
-        ? t10Guide
-        : spec === t8Drive
-          ? t8Guide
-          : spec === mainzMotion
-            ? mainzGuide
-            : spec === t12Motion
-              ? t12Guide
-              : undefined,
-    ),
+    ...t11CrossheadShoe(cross, shoeGuide(spec)),
     tube(
       cross,
-      point(spec === t8Drive ? 2.48 : 2.4, y, spec.pistonZ),
+      point(
+        spec === t14Drive ? 3.46 : spec === t8Drive ? 2.48 : 2.4,
+        y,
+        spec.pistonZ,
+      ),
       0.048,
       T11.gearSteel,
     ),
   ];
 }
 function valveEnd(spec: typeof T11_MOTION) {
+  if (spec === t14Drive) return 3.46;
   return spec === t8Drive || spec === t10Drive ? 2.48 : 2.2;
+}
+function reachHeight(spec: typeof T11_MOTION) {
+  if (spec === t14Drive) return 1.52;
+  if (spec === t8Drive) return 1.4;
+  return spec === berlinMotion ? 1.32 : 1.68;
 }
 function valveGear(side: number, rotation: number, spec: typeof T11_MOTION) {
   const y = side * 1.2,
     crank = pin(spec.axles[1], side, rotation, spec);
   const v = t11ValveLink(side, rotation, spec);
   const cross = t11Crosshead(side, rotation, spec);
-  const h = spec === t8Drive ? 1.4 : spec === berlinMotion ? 1.32 : 1.68;
+  const h = reachHeight(spec);
   const rods = [
     [point(crank.x, y, crank.z), v.eccentric],
     [v.eccentric, v.bottom],
@@ -354,6 +384,7 @@ function guideFor(key: CityKey) {
 }
 
 function driveSpec(key: CityKey) {
+  if (key === 't14') return t14Drive;
   if (key === 't10') return t10Drive;
   if (key === 't8') return t8Drive;
   if (key === 't51') return berlinMotion;

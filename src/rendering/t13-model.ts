@@ -6,7 +6,7 @@ import {
   type Part,
   type Vec3,
 } from './modular/assembly';
-import { enginePaint, oldenburgPaint } from './engine-paint';
+import { enginePaint, elsassPaint, oldenburgPaint } from './engine-paint';
 import {
   t13Coal,
   t13Sand,
@@ -22,7 +22,7 @@ import { unionDrive, unionFrame } from './t13-drive';
 import { unionHatches, unionBody } from './t13-body';
 const paint = {
   t13o: enginePaint(...oldenburgPaint),
-  t13el: enginePaint(0x24352a, 0x354a39, 0x812d22, 0x61231d, 0xc67839),
+  t13el: enginePaint(...elsassPaint),
 };
 export function unionPlates(key: UnionKey): Plaque[] {
   const front: Plaque = [

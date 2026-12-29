@@ -1,0 +1,59 @@
+import { it, expect } from 'vitest';
+import { loadingWorld } from '../../src/test-levels/loading-world';
+import { applyCommand } from '../../src/simulation/engine';
+import { purchasedVehicle } from '../../src/simulation/procurement';
+import { cityNumber } from '../../src/shared/t11-geometry';
+import { cityLayouts } from '../../src/rendering/t11-layout';
+import { fleetEntries } from '../../src/site/landing/fleet-data';
+import { validateSave } from '../../src/persistence/save';
+import { exhaustKind } from '../../src/ui/sound/loco-hearing';
+import { axlesOf } from '../../src/ui/sound/rolling-axles';
+import { steamPoints } from '../../src/rendering/steam/steam-points';
+import { plateText } from '../../src/rendering/loco-plates';
+
+it.each([
+  ['t14', 'preussen', 8504],
+  ['t14el', 'elsass', 8521],
+] as const)(
+  'bestellt %s zweimal mit getrennten Kauf- und Dienstnummern',
+  (key, administration, start) => {
+    const s = loadingWorld();
+    s.ledger.balance = 400000;
+    s.ledger.totals.Fracht = 375000;
+    const { model } = cityLayouts[key];
+    for (let i = 0; i < 2; i++)
+      applyCommand(s, { type: 'buyVehicle', model, administration });
+    const vehicles = s.purchases.map(purchasedVehicle);
+    expect(vehicles.map((v) => v.number)).toEqual([
+      'T 14 · ' + start,
+      'T 14 · ' + (start + 2),
+    ]);
+    expect(cityNumber(key, 1, 'service')).toBe('T 14 · ' + (start + 1));
+    expect(plateText('front', vehicles[1].number)).toContain(String(start + 2));
+    for (const v of vehicles) {
+      expect(v).toMatchObject({
+        model,
+        administration,
+        length: 13.8,
+        maxSpeed: 65,
+        fuel: 4000,
+        water: 11000,
+      });
+      expect(v.purchaseCost).toBeGreaterThan(0);
+      expect(v.operatingCost).toBeGreaterThan(0);
+      expect(exhaustKind(v)).toBe('goods');
+      expect(steamPoints(v).radius).toBe(0.675);
+      expect(axlesOf(v)).toHaveLength(6);
+    }
+    expect(validateSave(s)).toEqual(s);
+  },
+);
+it('gruppiert beide T 14 im Fuhrpark', () => {
+  const group = fleetEntries.find((g) =>
+    g.variants.some((v) => v.model === cityLayouts.t14.model),
+  );
+  expect(group?.variants.map((v) => v.label)).toEqual([
+    'Preußen',
+    'Elsaß-Lothringen',
+  ]);
+});

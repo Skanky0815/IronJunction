@@ -63,6 +63,11 @@ const prussianServices: Record<string, ServiceClass> = {
     tractiveEffort: 115,
     info: 'Die Heißdampflok zieht Nahgüterzüge und Übergaben mit bis zu 45 km/h. Gegenüber der T 13 hat sie mehr Leistung und größere Wasser- und Kohlevorräte.',
   },
+  'T 14': {
+    categories: ['Dg', 'Ng', 'Üb', 'Lz'],
+    tractiveEffort: 160,
+    info: 'Die T 14 zieht schwere Güterzüge mit bis zu 65 km/h. Sie führt 11.000 Liter Wasser und 4 t Kohle mit.',
+  },
   'T 10': {
     categories: ['D', 'E', 'P', 'Lz'],
     tractiveEffort: 110,
@@ -202,7 +207,10 @@ export const serviceClasses: Partial<
     'T 13': prussianServices['T 13'],
     'T 13.1': prussianServices['T 13.1'],
   },
-  elsass: { 'T 13': prussianServices['T 13'] },
+  elsass: {
+    'T 13': prussianServices['T 13'],
+    'T 14': prussianServices['T 14'],
+  },
   wuerttemberg: {
     'T 5': {
       categories: ['P', 'E', 'Lz'],

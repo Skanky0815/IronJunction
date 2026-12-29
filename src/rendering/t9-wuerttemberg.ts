@@ -1,9 +1,15 @@
-import { enginePaint, oldenburgPaint, wuerttembergPaint } from './engine-paint';
+import {
+  enginePaint,
+  elsassPaint,
+  oldenburgPaint,
+  wuerttembergPaint,
+} from './engine-paint';
 import type { PlacedPart } from './modular/assembly';
 import type { CityVariant } from './t11-layout';
 import type { Plaque } from './loco-plate-lettering';
 import { panelPaint } from './prussian-panel';
 const paints = {
+  t14el: enginePaint(...elsassPaint),
   t9w: enginePaint(...wuerttembergPaint),
   t51o: enginePaint(...oldenburgPaint),
 };
@@ -20,7 +26,8 @@ export const t9Signs: Plaque[] = [
   ['tender', -2.44, 1.3, 1.91],
 ];
 export function cityFinish(parts: PlacedPart[], variant: CityVariant) {
-  if (variant !== 't9w' && variant !== 't51o') return parts;
+  if (variant !== 't14el' && variant !== 't9w' && variant !== 't51o')
+    return parts;
   const paint = paints[variant];
   return parts.map((part) => ({
     ...part,

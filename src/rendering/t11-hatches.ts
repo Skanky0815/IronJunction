@@ -1,3 +1,4 @@
+import { t14Lid } from './t14-cab';
 import { t8CoalLids } from './t8-coal';
 import { cabExtension } from '../shared/t11-geometry';
 import { t11BunkerRear } from './t11-bunker-profile';
@@ -14,7 +15,9 @@ export function t11Hatches(motion: T11Motion = T11_REST, key = 't11') {
     ...[-1, 1].map((s) => t11WaterLid(s, motion.water)),
     ...(key === 't8'
       ? t8CoalLids(motion.coal)
-      : [coalLid(motion.coal, cabExtension(key))]),
+      : key === 't14'
+        ? [t14Lid(motion.coal)]
+        : [coalLid(motion.coal, cabExtension(key))]),
     sandLid(motion.sand),
   ];
 }

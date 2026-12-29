@@ -96,6 +96,7 @@ function localLocoWidth(level: string) {
   )
     return 23;
   if (
+    level.startsWith('t14') ||
     level.startsWith('t10') ||
     level.startsWith('t8') ||
     level.startsWith('t7') ||
@@ -154,6 +155,7 @@ function focusLocalTrain(
 
 function localLocoLevel(level: string) {
   return (
+    level.startsWith('t14') ||
     level.startsWith('t10') ||
     level.startsWith('t8') ||
     level.startsWith('t7') ||
@@ -197,6 +199,10 @@ function focusHearing(
 }
 
 const localIds = [
+  't14-8504',
+  't14-8505',
+  't14el-8521',
+  't14el-8522',
   't10-6213',
   't10-6214',
   't8-6210',

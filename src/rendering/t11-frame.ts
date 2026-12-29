@@ -1,3 +1,4 @@
+import { t14Frame } from './t14-frame';
 import { t10Frame } from './t10-model';
 import { t8Frame } from './t8-model';
 import { t7Frame } from './t7-model';
@@ -15,6 +16,7 @@ import { wagonCoupling } from './goods-wagon-coupling';
 import { T11, t11Part } from './t11-spec';
 
 export function t11Frame(key: CityKey = 't11') {
+  if (key === 't14') return t14Frame(bufferBeam, steps);
   if (key === 't10') return t10Frame(bufferBeam, steps);
   if (key === 't8') return t8Frame(bufferBeam, steps);
   if (key === 't7') return t7Frame(bufferBeam, steps);
