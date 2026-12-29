@@ -152,6 +152,7 @@ const TURNED: Record<string, [number, number]> = {
   'Bayerische R 3/3': [0.43, 0],
   'Preußische T 3': [0.85, 0.08],
   'Preußische T 16.1': [0.65, 0],
+  'Preußische T 15': [0.85, 0.08],
   'Preußische T 14.1': [0.85, 0.08],
   'Preußische T 14': [0.85, 0.08],
   'Elsaß-Lothringische T 14': [0.85, 0.08],

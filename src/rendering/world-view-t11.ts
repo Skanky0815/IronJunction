@@ -1,3 +1,4 @@
+import { bogieTrackPose } from './cc-track-pose';
 import { cityLayouts, cityKey } from './t11-layout';
 import { withDetail } from './modular/shape-detail';
 import { updateWorkshop } from './workshop-animation';
@@ -71,7 +72,9 @@ function advance(e: Entry, v: Vehicle, s: GameState) {
     m.coal === e.motion.coal;
   e.motion = m;
   publishGearPhase(v.id, m.phase);
+  const joint = v.model === cityLayouts.t15.model ? hagansJoint(s, v) : 0;
   const key = [
+    joint,
     Math.round((m.phase * 180) / Math.PI),
     m.coal,
     m.water,
@@ -81,10 +84,20 @@ function advance(e: Entry, v: Vehicle, s: GameState) {
   e.key = key;
   updateT11Animation(
     e.object,
-    { rotation: m.phase, coal: m.coal, water: m.water, sand: m.sand },
+    { joint, rotation: m.phase, coal: m.coal, water: m.water, sand: m.sand },
     settled,
   );
   return changed;
+}
+function hagansJoint(s: GameState, v: Vehicle) {
+  const [a, b, c, , e] = cityLayouts.t15.axles;
+  const rear = (a + b) / 2,
+    front = (c + e) / 2;
+  const pose = bogieTrackPose(s, v, (front - rear) / 2, (front + rear) / 2);
+  const delta = pose.rear.angle - pose.angle;
+  return (
+    Math.round(Math.atan2(Math.sin(delta), Math.cos(delta)) * 10000) / 10000
+  );
 }
 function selection(angle: number, length: number) {
   const b = t11VehicleBounds(angle, length),

@@ -63,6 +63,10 @@ const prussianServices: Record<string, ServiceClass> = {
     tractiveEffort: 115,
     info: 'Die Heißdampflok zieht Nahgüterzüge und Übergaben mit bis zu 45 km/h. Gegenüber der T 13 hat sie mehr Leistung und größere Wasser- und Kohlevorräte.',
   },
+  'T 15': {
+    categories: ['Ng', 'Üb', 'Lz'],
+    info: 'Die T 15 der Bauart Hagans zieht Nahgüterzüge und Übergaben mit bis zu 40 km/h. Sie führt 7.000 Liter Wasser und 2,5 t Kohle mit.',
+  },
   'T 14.1': {
     categories: ['Dg', 'Ng', 'Üb', 'P', 'Lz'],
     info: 'Die T 14.1 zieht Güter- und Personenzüge mit bis zu 70 km/h. Gegenüber der T 14 hat sie 3.000 Liter Wasser und 500 kg Kohle mehr an Bord.',

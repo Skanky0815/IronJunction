@@ -6,6 +6,9 @@ import { berlinBody } from './t51-model';
 import { cologneFrame, cologneBody } from './t91-model';
 import { mainzBody } from './t92-body';
 import {
+  T15_DROP,
+  T15_COAL,
+  t15CoalPoint,
   cabExtension,
   t141CoalPoint,
   t14CoalPoint,
@@ -31,6 +34,7 @@ function shift(part: Part, dx: number, dz = 0) {
   return { ...part, origin: point(x + dx, y, z + dz) };
 }
 function anchorOffset(key: CityKey, id: string, p: Vec3) {
+  if (key === 't15') return hagansAnchor(id, p);
   if (key === 't141' || key === 't14') {
     const coal = key === 't141' ? t141CoalPoint : t14CoalPoint;
     if (id === 'coal:fill')
@@ -59,8 +63,7 @@ function anchorOffset(key: CityKey, id: string, p: Vec3) {
 }
 export function cityAnchors(key: CityKey, anchors: Record<string, Vec3>) {
   if (key === 't11') return anchors;
-  if (key === 't10') anchors = { ...anchors, 'bogie:front': t10Pivot };
-  if (key === 't52') anchors = { ...anchors, 'bogie:front': wannseePivot };
+  anchors = bogieAnchors(key, anchors);
   const layout = cityLayouts[key];
   const d = cityExtension(key);
   const wheels = [...layout.axles, ...cityRunners(key)];
@@ -80,7 +83,10 @@ export function cityAnchors(key: CityKey, anchors: Record<string, Vec3>) {
         return [id, { ...p, x: p.x - cityOffsets[key].cab }];
       if (id === 'smoke:chimney') return [id, point(chimney, 0, layout.height)];
       if (id === 'motion:drive-axle')
-        return [id, point(layout.axles[1], 0, layout.radius)];
+        return [
+          id,
+          point(layout.axles[key === 't15' ? 2 : 1], 0, layout.radius),
+        ];
       return [id, { ...p, x: p.x + (p.x < -1.4 ? -d : p.x > 3.1 ? d : 0) }];
     }),
   );
@@ -121,7 +127,7 @@ function ownFrame(key: CityKey, id: string) {
   return (key === 't51' || key === 't52') && id === 't11:frame';
 }
 const separateFrame = (key: CityKey) =>
-  key === 't141' || key === 't14' || key === 't10';
+  key === 't15' || key === 't141' || key === 't14' || key === 't10';
 export function cityFrame(key: CityKey, parts: Part[]) {
   if (key === 't11') return parts;
   if (key === 't8' || key === 't7' || separateFrame(key)) return parts;
@@ -155,8 +161,13 @@ export function cityFrame(key: CityKey, parts: Part[]) {
 export function cityHatches(key: CityKey, parts: Part[]) {
   if (key === 't11') return parts;
   return parts.map((p) => {
-    if (key === 't141' && p.id === 't11:hatch:sand:front') return p;
-    if (p.id.startsWith('t11:hatch:coal:')) return p;
+    if (p.id === 't11:hatch:sand:front')
+      return key === 't15' ? shift(p, 0.51, -0.495 - T15_DROP) : p;
+    if (
+      (key === 't15' && p.id === 't11:hatch:coal') ||
+      p.id.startsWith('t11:hatch:coal:')
+    )
+      return p;
     if (p.id === 't11:hatch:coal')
       return shift(p, -cityExtension(key), -cityDrop(key));
     if (p.id.startsWith('t11:hatch:water'))
@@ -274,4 +285,25 @@ function t12Chimney() {
     tube(at(3.49), at(4.17), 0.183, T11.black),
     tube(at(4.17), at(cityLayouts.t12.height), 0.219, T11.black),
   ]);
+}
+
+function bogieAnchors(key: CityKey, anchors: Record<string, Vec3>) {
+  if (key === 't15')
+    anchors = {
+      ...anchors,
+      'bogie:rear': point(cityLayouts.t15.pivot, 0, 0.6),
+    };
+  if (key === 't10') anchors = { ...anchors, 'bogie:front': t10Pivot };
+  if (key === 't52') anchors = { ...anchors, 'bogie:front': wannseePivot };
+  return anchors;
+}
+
+function hagansAnchor(id: string, p: Vec3) {
+  const d = cityOffsets.t15.extension;
+  if (id === 'coal:fill') return point(t15CoalPoint.x + d, 0, t15CoalPoint.z);
+  if (id === 'hatch:coal')
+    return point(T15_COAL.rear + d, 0, T15_COAL.top - T15_DROP);
+  if (id === 'crew:bunker-rear') return point(-5.61 + d, 0, 2.5 - T15_DROP);
+  if (/^(crew|door):/.test(id)) return { ...p, z: p.z - T15_DROP };
+  return p;
 }

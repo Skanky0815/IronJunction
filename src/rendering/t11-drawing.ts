@@ -1,5 +1,5 @@
 import { t14Signs } from './t14-model';
-import { T91_DROP, T7_LOWER, T7_CAB } from '../shared/t11-geometry';
+import { T15_DROP, T91_DROP, T7_LOWER, T7_CAB } from '../shared/t11-geometry';
 import { isT13 } from '../shared/t13-layout';
 import { unionPlates } from './t13-model';
 import { t9Signs } from './t9-wuerttemberg';
@@ -79,7 +79,19 @@ const wannseePlates: Plaque[] = [
   ['front', 0.86, 1.27, 2.16, { text: '', serial: true, height: 0.155 }],
   ...cabSigns(-2.66, 1.3, 1.96),
 ];
+const hagansPlates: Plaque[] = [
+  [
+    'front',
+    3.99,
+    0.75,
+    2.59 - T15_DROP,
+    { text: '', serial: true, height: 0.185 },
+  ],
+  ['emblem', -3.13, 1.28, 2.12 - T15_DROP],
+  ['cab', -3.13, 1.28, 1.84 - T15_DROP, { text: 'T 15', height: 0.13 }],
+];
 export function cityPlates(key: CityVariant): Plaque[] {
+  if (key === 't15') return hagansPlates;
   if (key === 't141') return t14Signs(false, true);
   if (key === 't14' || key === 't14el') return t14Signs(key === 't14el');
   if (isT13(key)) return unionPlates(key);

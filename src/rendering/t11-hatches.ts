@@ -1,3 +1,4 @@
+import { hagansLid } from './t15-cab';
 import { t141Lid } from './t141-model';
 import { t14Lid } from './t14-cab';
 import { t8CoalLids } from './t8-coal';
@@ -14,15 +15,17 @@ import type { T11Motion } from './t11-motion';
 export function t11Hatches(motion: T11Motion = T11_REST, key = 't11') {
   return [
     ...[-1, 1].map((s) => t11WaterLid(s, motion.water)),
-    ...(key === 't141'
-      ? [t141Lid(motion.coal)]
-      : key === 't8'
-        ? t8CoalLids(motion.coal)
-        : key === 't14'
-          ? [t14Lid(motion.coal)]
-          : [coalLid(motion.coal, cabExtension(key))]),
+    ...(key === 't15'
+      ? [hagansLid(motion.coal)]
+      : key === 't141'
+        ? [t141Lid(motion.coal)]
+        : key === 't8'
+          ? t8CoalLids(motion.coal)
+          : key === 't14'
+            ? [t14Lid(motion.coal)]
+            : [coalLid(motion.coal, cabExtension(key))]),
     sandLid(motion.sand),
-    ...(key === 't141' ? [sandLid(motion.sand, true)] : []),
+    ...(key === 't141' || key === 't15' ? [sandLid(motion.sand, true)] : []),
   ];
 }
 function coalLid(opening: number, extra: number) {

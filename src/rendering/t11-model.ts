@@ -1,3 +1,5 @@
+import { hagansBody } from './t15-model';
+import { hagansGear } from './t15-gear';
 import { t141Body } from './t141-model';
 import { t14Body } from './t14-model';
 import { t10Body } from './t10-model';
@@ -50,8 +52,12 @@ export function t11Parts(
       anchors: modelAnchors(key),
     },
     ...cityFrame(key, t11Frame(key)),
-    ...t11RunningGear(motion.rotation, key),
-    ...t11MotionGear(motion.rotation, key),
+    ...(key === 't15'
+      ? hagansGear(motion)
+      : [
+          ...t11RunningGear(motion.rotation, key),
+          ...t11MotionGear(motion.rotation, key),
+        ]),
     ...(chassis
       ? []
       : [...upperBody(key), ...cityHatches(key, t11Hatches(motion, key))]),
@@ -78,6 +84,7 @@ export function placedT11Parts(
 }
 
 function upperBody(key: CityKey) {
+  if (key === 't15') return hagansBody();
   if (key === 't141') return t141Body();
   if (key === 't14') return t14Body();
   if (key === 't10') return t10Body();

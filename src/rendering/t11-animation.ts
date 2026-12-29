@@ -55,7 +55,7 @@ export function attachT11Animation(
     planes: drivePlanes(parts),
     rest,
     moving,
-    last: '0:0:0:0',
+    last: '0:0:0:0:0',
     settled: false,
   });
   if (gpuActive() && !side) paintGpuPose(drawings.get(object)!, T11_REST);
@@ -69,7 +69,7 @@ export function updateT11Animation(
   if (!d) return;
   if (!d.gpu) setSettled(d, settled);
   const m = quantized(motion),
-    key = [m.rotation, m.water, m.coal, m.sand].join(':');
+    key = [m.rotation, m.water, m.coal, m.sand, m.joint ?? 0].join(':');
   if (key === d.last) return;
   d.last = key;
   if (d.gpu) return paintGpuPose(d, m);
@@ -96,6 +96,7 @@ function quantized(m: T11Motion): T11Motion {
   return {
     rotation:
       ((Math.round((m.rotation * 180) / Math.PI) % 720) * Math.PI) / 180,
+    joint: m.joint ?? 0,
     water: Math.round(m.water * 60) / 60,
     coal: Math.round(m.coal * 60) / 60,
     sand: Math.round(m.sand * 60) / 60,

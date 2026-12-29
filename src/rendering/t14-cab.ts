@@ -14,7 +14,7 @@ const d = cityOffsets.t14;
 export const rear = T11.cabRear - d.extension - cabExtension('t14');
 export const front = -2.3;
 
-function windowPane(s: number, x: number, w: number, h: number) {
+export function windowPane(s: number, x: number, w: number, h: number) {
   const y = s * 1.235;
   const z = 2.8;
   const r = 0.075;

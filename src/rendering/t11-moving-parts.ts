@@ -1,3 +1,4 @@
+import { hagansGear } from './t15-gear';
 import { isT13 } from '../shared/t13-layout';
 import { placedUnion } from './t13-model';
 import { cityFinish } from './t9-wuerttemberg';
@@ -10,6 +11,7 @@ import { t11Hatches } from './t11-hatches';
 import type { T11Motion } from './t11-motion';
 
 export const isT11MovingPart = (p: { id: string }) =>
+  p.id.startsWith('t11:hagans:') ||
   /:(spokes|counterweight)$/.test(p.id) ||
   /^t1[13]:(coupling-rod|connecting-rod|allan-gear|heusinger-gear|hatch):/.test(
     p.id,
@@ -48,8 +50,14 @@ function cityComponents(
 ) {
   const key = cityBase(variant);
   return [
-    ...t11WheelParts(motion.rotation, true, key),
-    ...[-1, 1].flatMap((side) => t11MovingGear(side, motion.rotation, key)),
+    ...(key === 't15'
+      ? hagansGear(motion)
+      : [
+          ...t11WheelParts(motion.rotation, true, key),
+          ...[-1, 1].flatMap((side) =>
+            t11MovingGear(side, motion.rotation, key),
+          ),
+        ]),
     ...(!chassis ? cityHatches(key, t11Hatches(motion, key)) : []),
   ];
 }

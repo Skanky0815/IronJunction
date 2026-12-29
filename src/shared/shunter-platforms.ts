@@ -6,7 +6,14 @@ import { threeAxle } from './three-axle-coaches';
 import { p42Entries } from './p42-family';
 import { t13Entries, t13Ladder } from './t13-layout';
 import { t9Entries } from './t11-geometry';
-import { cityOffsets, T10_LIFT, T8_CAB, T7_CAB, T7_LOWER } from './t11-geometry';
+import {
+  cityOffsets,
+  T15_DROP,
+  T10_LIFT,
+  T8_CAB,
+  T7_CAB,
+  T7_LOWER,
+} from './t11-geometry';
 import { p8Entries } from './p8-geometry';
 import { earlyEntries, g12Entries } from './g12-family';
 import { g12 } from './g12-geometry';
@@ -216,6 +223,11 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
   ...t18Entries(cabLadder(T18.shunter.x, T18.shunter.y, T18.shunter.z)),
   'Preußische T 16.1': cabLadder(-3.835, 1.6, 0.773),
   'Preußische T 11': cabLadder(-2.97, 1.5, 0.955),
+  'Preußische T 15': cabLadder(
+    -2.97 - cityOffsets.t15.cab,
+    1.5,
+    0.955 - T15_DROP,
+  ),
   'Preußische T 14.1': cabLadder(-2.97 - cityOffsets.t141.cab, 1.5, 0.955),
   'Preußische T 14': cabLadder(-2.97 - cityOffsets.t14.cab, 1.5, 0.955),
   'Elsaß-Lothringische T 14': cabLadder(-2.97 - cityOffsets.t14.cab, 1.5, 0.955),

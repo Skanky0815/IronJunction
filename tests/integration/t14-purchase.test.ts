@@ -12,6 +12,7 @@ import { steamPoints } from '../../src/rendering/steam/steam-points';
 import { plateText } from '../../src/rendering/loco-plates';
 
 it.each([
+  ['t15', 'preussen', 8004],
   ['t141', 'preussen', 8930],
   ['t14', 'preussen', 8504],
   ['t14el', 'elsass', 8521],
@@ -19,7 +20,8 @@ it.each([
   'bestellt %s zweimal mit getrennten Kauf- und Dienstnummern',
   (key, administration, start) => {
     const long = key === 't141';
-    const prefix = long ? 'T 14.1 · ' : 'T 14 · ';
+    const hagans = key === 't15';
+    const prefix = hagans ? 'T 15 · ' : long ? 'T 14.1 · ' : 'T 14 · ';
     const s = loadingWorld();
     s.ledger.balance = 400000;
     s.ledger.totals.Fracht = 375000;
@@ -37,16 +39,16 @@ it.each([
       expect(v).toMatchObject({
         model,
         administration,
-        length: long ? 14.5 : 13.8,
-        maxSpeed: long ? 70 : 65,
-        fuel: long ? 4500 : 4000,
-        water: long ? 14000 : 11000,
+        length: hagans ? 11.91 : long ? 14.5 : 13.8,
+        maxSpeed: hagans ? 40 : long ? 70 : 65,
+        fuel: hagans ? 2500 : long ? 4500 : 4000,
+        water: hagans ? 7000 : long ? 14000 : 11000,
       });
       expect(v.purchaseCost).toBeGreaterThan(0);
       expect(v.operatingCost).toBeGreaterThan(0);
       expect(exhaustKind(v)).toBe('goods');
-      expect(steamPoints(v).radius).toBe(0.675);
-      expect(axlesOf(v)).toHaveLength(6);
+      expect(steamPoints(v).radius).toBe(hagans ? 0.6 : 0.675);
+      expect(axlesOf(v)).toHaveLength(hagans ? 5 : 6);
     }
     expect(validateSave(s)).toEqual(s);
   },

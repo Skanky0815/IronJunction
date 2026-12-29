@@ -1,4 +1,5 @@
 export type T11Motion = {
+  joint?: number;
   rotation: number;
   water: number;
   coal: number;

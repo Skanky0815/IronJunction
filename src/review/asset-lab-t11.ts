@@ -5,6 +5,7 @@ import {
   compareT131,
   compareT13,
   compareT9,
+  compareT15,
   compareT141,
   compareT14,
   compareT10,
@@ -48,6 +49,7 @@ export const t11Zoom = () =>
   );
 export function berlinCatalogue() {
   return {
+    ...t11Catalogue('t15'),
     ...t11Catalogue('t141'),
     ...t11Catalogue('t14'),
     ...t11Catalogue('t14el'),
@@ -71,7 +73,10 @@ export function t11Catalogue(
     side: 'Seitenansicht',
     front: 'Frontansicht',
     rear: 'Rückansicht',
-    chassis: `Fahrwerk und ${key === 't7' ? 'Allan' : 'Heusinger'}-Steuerung`,
+    chassis:
+      key === 't15'
+        ? 'Fahrwerk und Hagans-Gestänge'
+        : `Fahrwerk und ${key === 't7' ? 'Allan' : 'Heusinger'}-Steuerung`,
   };
   return Object.fromEntries(
     Object.entries(variants)
@@ -161,6 +166,7 @@ function retainT11(view: LabView, asset: LabAsset, object: Container) {
   retainNature(view, asset, object);
 }
 function berlinTitle() {
+  if (compareT15()) return 'Preußen · T 15 · Hagans';
   if (compareT141()) return 'Preußen · T 14.1 und T 14';
   if (compareT14()) return 'T 14 · Preußen 8504 und Elsaß-Lothringen 8521';
   if (compareT10()) return 'Preußische T 10 · 6213';

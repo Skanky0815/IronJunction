@@ -17,6 +17,7 @@ import { sandFillingAnchors } from '../../src/shared/vehicle-sand-anchors';
 import { locomotiveClass } from '../../src/simulation/locomotive-classes';
 import { plateText } from '../../src/rendering/loco-plates';
 it.each([
+  't15',
   't141',
   't14',
   't14el',
@@ -104,6 +105,7 @@ it('gruppiert die württembergische T 9 mit der T 9.3 im Fuhrpark', () => {
 });
 
 it.each([
+  't15',
   't141',
   't14',
   't14el',
@@ -126,5 +128,31 @@ it.each([
     const byId = new Map(parts.map((p) => [p.id, p]));
     for (const part of moving) expect(part).toEqual(byId.get(part.id));
     expect(moving.length).toBe(parts.length);
+  },
+);
+
+it.each([-0.04, 0.04])(
+  'dreht bei der T 15 nur die hinteren beiden Achsen um das Rahmengelenk (%s)',
+  (joint) => {
+    const parts = placedT11MovingParts(
+      0,
+      { rotation: 0.5, joint, water: 0, coal: 0, sand: 0 },
+      false,
+      't15',
+    );
+    const rims = parts.filter((q) => q.id.endsWith(':1:rim'));
+    expect(rims).toHaveLength(5);
+    const pivot = assemblyAnchor(
+      placedT11Parts(0, false, undefined, 't15'),
+      't11',
+      'bogie:rear',
+    )!;
+    for (const [i, rim] of rims.entries()) {
+      const yaw = i < 2 ? joint : 0;
+      expect(rim.angle).toBeCloseTo(yaw);
+      expect(rim.position.y).toBeCloseTo(
+        (rim.position.x - pivot.x) * Math.tan(yaw),
+      );
+    }
   },
 );
