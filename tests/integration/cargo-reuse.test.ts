@@ -55,7 +55,7 @@ describe('Wagen nach der Entladung', () => {
     expect(entries).toHaveLength(1);
     expect(
       s.economy.transports.find((t) => t.id === order.transportId)?.delivered,
-    ).toBe(8);
+    ).toBeCloseTo(8);
     run(s, 3);
     expect(
       s.ledger.entries.filter((e) => e.ref === `fracht:${order.id}`),

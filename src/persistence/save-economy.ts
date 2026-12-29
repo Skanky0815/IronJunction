@@ -8,13 +8,9 @@ import type {
 } from '../shared/types';
 import { type IndustryConfig } from '../simulation/industries';
 import { stateLevel } from '../levels/catalog';
+import { fillable } from '../simulation/wagon-fill';
 import { freightPlan } from '../simulation/level-freight';
-import {
-  EPSILON,
-  inboundTo,
-  reservedAt,
-  routeAllowed,
-} from '../simulation/economy-state';
+import { reservedAt, routeAllowed } from '../simulation/economy-state';
 import { finished, transportLabels } from '../simulation/economy-transport';
 import type { SaveContext } from './save-shape';
 
@@ -161,6 +157,7 @@ function invalidQuantities(t: TransportOrder) {
     t.delivered < -TOLERANCE ||
     t.delivered > t.loaded + TOLERANCE ||
     (t.cancelled && Math.abs(t.amount - t.assigned) > TOLERANCE) ||
+    (t.awaiting !== undefined && t.awaiting !== true) ||
     (t.closedAt === null) === finished(t)
   );
 }
@@ -180,6 +177,9 @@ function validateTransport(s: GameState, t: TransportOrder) {
     .reduce((sum, o) => sum + o.amount, 0);
   if (assigned > t.assigned + TOLERANCE)
     throw Error('Wagenzuordnung widerspricht Transportauftrag.');
+  const awaiting = s.orders.some((o) => o.transportId === t.id && fillable(o));
+  if (awaiting !== !!t.awaiting)
+    throw Error('Offene Wagenfüllung widerspricht Transportauftrag.');
 }
 
 function validateReservations(s: GameState) {
@@ -188,11 +188,8 @@ function validateReservations(s: GameState) {
       const amount = s.economy.industries
         .find((i) => i.id === config.id)!
         .stores.find((y) => y.commodity === x.commodity)!.amount;
-      if (
-        reservedAt(s, config.id, x.commodity) > amount + TOLERANCE ||
-        amount + inboundTo(s, config.id, x.commodity) > x.capacity + EPSILON
-      )
-        throw Error('Reservierungen übersteigen Bestand oder Lager.');
+      if (reservedAt(s, config.id, x.commodity) > amount + TOLERANCE)
+        throw Error('Reservierungen übersteigen den Bestand.');
     }
 }
 

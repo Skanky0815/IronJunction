@@ -47,6 +47,8 @@ import { assignTrainFormation } from './passenger-formation';
 import { automaticConsist, requestFreight } from './freight';
 import { foreignFreightModel } from './freight-locomotive';
 import { assignTransportWagon } from './wagon-assignment';
+import { assignWagonSource } from './wagon-source';
+import { finishLoading, holdUnloading } from './cargo-finish';
 import { cancelTransport } from './economy';
 import {
   lockDetectedRoute,
@@ -256,6 +258,23 @@ function dayHandlers(): Pick<
     speed: setSimulationSpeed,
   };
 }
+function cargoHandlers(): Pick<
+  GlobalHandlers,
+  | 'assignTransportWagon'
+  | 'assignWagonSource'
+  | 'finishLoading'
+  | 'holdUnloading'
+  | 'cancelTransport'
+> {
+  return {
+    assignTransportWagon: (s, c) =>
+      assignTransportWagon(s, c.transportId, c.vehicleId, c.amount),
+    assignWagonSource,
+    finishLoading: (s, c) => finishLoading(s, c.orderId),
+    holdUnloading: (s, c) => holdUnloading(s, c.orderId, c.held),
+    cancelTransport: (s, c) => cancelTransport(s, c.transportId),
+  };
+}
 function createGlobalHandlers(): GlobalHandlers {
   return {
     attachExpressGoods: (s, c) => attachExpressGoods(s, c.consistId),
@@ -269,9 +288,7 @@ function createGlobalHandlers(): GlobalHandlers {
     ...lineHandlers(),
     interlockingMode: setInterlockingMode,
     ...serviceHandlers(),
-    assignTransportWagon: (s, c) =>
-      assignTransportWagon(s, c.transportId, c.vehicleId, c.amount),
-    cancelTransport: (s, c) => cancelTransport(s, c.transportId),
+    ...cargoHandlers(),
     releaseRoute,
     driveTo,
     ...depotHandlers(),

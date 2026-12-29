@@ -5,14 +5,11 @@ import type {
   Vehicle,
   WagonNeed,
 } from '../shared/types';
+import { bulkGoods } from './bulk-goods';
 import { cargoSpec } from './wagon-classes';
 import { industry } from './industries';
 import { EPSILON, stock } from './economy-state';
-import {
-  loadNeighbourOrder,
-  MIN_WAGON_LOAD,
-  wagonAmount,
-} from './economy-wagons';
+import { loadNeighbourOrder, wagonAmount } from './economy-wagons';
 import { updateTransports } from './economy-transport';
 import { neighbourWait } from './industries';
 import { loadingTrack, moveWagonToTrack } from './neighbour-yard-work';
@@ -25,7 +22,7 @@ function sourceTransport(s: GameState, neighbourId: string, need: WagonNeed) {
       t.to === need.destination &&
       t.commodity === need.commodity &&
       !t.cancelled &&
-      t.amount - t.assigned >= MIN_WAGON_LOAD - EPSILON,
+      t.amount - t.assigned > EPSILON,
   );
 }
 
@@ -44,7 +41,7 @@ export function loadStockWagon(
     return false;
   }
   const amount = Math.min(wagonAmount(wagon, t), stock(s, t.from, t.commodity));
-  if (amount < MIN_WAGON_LOAD - EPSILON) return false;
+  if (amount <= EPSILON) return false;
   loadNeighbourOrder(s, wagon, t, amount);
   return true;
 }
@@ -59,7 +56,7 @@ export function prepareNeighbourStock(
       t.from !== neighbourId ||
       industry(t.to, s).external ||
       t.cancelled ||
-      t.amount - t.assigned < MIN_WAGON_LOAD - EPSILON
+      t.amount - t.assigned <= EPSILON
     )
       continue;
     const candidate = s.transfers.parkedWagons.find(
@@ -67,7 +64,7 @@ export function prepareNeighbourStock(
         w.neighbourId === neighbourId &&
         !w.move &&
         !held.has(w.vehicleId) &&
-        canLoadFull(s, t, s.vehicles[w.vehicleId]),
+        canPrepare(s, t, s.vehicles[w.vehicleId]),
     );
     if (candidate && loadStockWagon(s, t, s.vehicles[candidate.vehicleId])) {
       updateTransports(s);
@@ -84,17 +81,18 @@ function heldEmpties(s: GameState, neighbourId: string) {
   );
 }
 
-function canLoadFull(s: GameState, t: TransportOrder, wagon: Vehicle) {
+function canPrepare(s: GameState, t: TransportOrder, wagon: Vehicle) {
   const capacity = Math.min(
     wagon.capacity,
     cargoSpec(wagon.model, t.commodity)?.amount ?? 0,
   );
+  const amount = bulkGoods(t.commodity) ? capacity : wagonAmount(wagon, t);
   return (
-    capacity > EPSILON &&
+    amount > EPSILON &&
     wagon.load <= EPSILON &&
     !wagon.orderId &&
-    wagonAmount(wagon, t) >= capacity - EPSILON &&
-    stock(s, t.from, t.commodity) >= capacity - EPSILON
+    wagonAmount(wagon, t) >= amount - EPSILON &&
+    stock(s, t.from, t.commodity) >= amount - EPSILON
   );
 }
 

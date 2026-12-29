@@ -1,6 +1,9 @@
 import type { CargoOrder, GameState } from '../shared/types';
 import { checkStockWait, quarryWaiting } from './stock-radio';
-import { cargoReason, cargoWaitReason, stockWaitReason } from './cargo';
+import { cargoReason, cargoWaitReason } from './cargo';
+import { releaseHeldWagons } from './cargo-finish';
+import { reportableWait } from './cargo-stock';
+import { settleUnloaded } from './settlement';
 import { hasLocomotive } from './engine-guards';
 import { emit } from './engine-events';
 import { isQuarry, openAt, siteIndustry, siteLabel } from './industries';
@@ -22,6 +25,7 @@ export function parkedForCargo(s: GameState, o: CargoOrder) {
   const c = consistOf(s, o);
   return (
     o.phase === 'pending' &&
+    !o.held &&
     !loadingFacility(o.site, s)?.requiresLocomotive &&
     !!c &&
     !c.offstage &&
@@ -72,6 +76,7 @@ function pauseBlocked(s: GameState) {
     if (loadingFacility(o.site, s)?.requiresLocomotive) continue;
     const reason = cargoWaitReason(s, o);
     if (!reason) continue;
+    if (o.operation === 'unload') settleUnloaded(s, o);
     o.phase = 'pending';
     o.parkedAt = Math.floor(s.time) - PARKED_CARGO_DELAY;
     consistOf(s, o)!.status = `Ladearbeiten pausiert: ${reason}`;
@@ -80,6 +85,7 @@ function pauseBlocked(s: GameState) {
 
 export function tickParkedCargo(s: GameState, dt: number) {
   if (Math.floor(s.time) === Math.floor(s.time - dt)) return;
+  releaseHeldWagons(s);
   pauseBlocked(s);
   for (const o of s.orders)
     if (o.phase === 'pending' || o.parkedAt !== undefined) trackParking(s, o);
@@ -92,7 +98,7 @@ export function tickParkedCargo(s: GameState, dt: number) {
       : due || o.phase === 'working';
     const reason =
       active && openAt(siteIndustry(o.site, s).loading, s.time)
-        ? stockWaitReason(s, o)
+        ? reportableWait(s, o)
         : null;
     checkStockWait(s, o, active, reason);
   }

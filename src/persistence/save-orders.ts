@@ -6,6 +6,7 @@ import { cargoReason } from '../simulation/cargo';
 import { industry, industrySite } from '../simulation/industries';
 import { localDelivery } from '../simulation/level-freight';
 import { duty } from '../simulation/level-services';
+import { fillable } from '../simulation/wagon-fill';
 import type { SaveContext } from './save-shape';
 import {
   existingOrderLimit,
@@ -35,6 +36,26 @@ function invalidAssignment(
   );
 }
 
+function invalidPlan(v: Vehicle, o: CargoOrder, limit: number) {
+  if (o.plan === undefined) return false;
+  return (
+    !fillable(o) ||
+    !(o.plan <= Math.min(limit, v.capacity) + 1e-9) ||
+    o.operation !== 'load' ||
+    !['pending', 'working'].includes(o.phase)
+  );
+}
+
+function invalidUnloading(v: Vehicle, o: CargoOrder) {
+  const unload = o.operation === 'unload';
+  return (
+    (o.held !== undefined &&
+      (o.held !== true || !unload || o.phase !== 'pending')) ||
+    (o.settled !== undefined &&
+      (!unload || !(o.settled > 0) || o.settled > o.amount - v.load + 1e-6))
+  );
+}
+
 function tamperedOrder(s: GameState, v: Vehicle, o: CargoOrder) {
   const limit = existingOrderLimit(v, o, s);
   const unload = localDelivery(s, o.to) && o.operation === 'unload';
@@ -46,7 +67,9 @@ function tamperedOrder(s: GameState, v: Vehicle, o: CargoOrder) {
         : localSite(o.from, o.to, o.commodity, s)) ||
     o.operation !==
       (unload || industry(o.from, s).external ? 'unload' : 'load') ||
-    !(o.amount > 0) ||
+    !(o.amount > 0 || (o.amount === 0 && fillable(o))) ||
+    invalidPlan(v, o, limit) ||
+    invalidUnloading(v, o) ||
     o.amount > limit + 1e-9 ||
     o.amount > v.capacity ||
     o.duration !== orderDuration(v.model, o, s) ||
@@ -67,7 +90,7 @@ function validateParked(s: GameState, o: CargoOrder) {
 }
 
 function validateProgress(o: CargoOrder) {
-  if (o.phase === 'pending' && !(o.remaining > 0))
+  if (o.phase === 'pending' && !(o.remaining > 0 || fillable(o)))
     throw Error('Ungültiger Auftragsfortschritt.');
   if (['ready', 'collected'].includes(o.phase) && o.remaining !== 0)
     throw Error('Unfertiger Wagenauftrag.');

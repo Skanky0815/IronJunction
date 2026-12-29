@@ -6,7 +6,6 @@ import type {
   TransportOrder,
 } from '../shared/types';
 import { assignWagons, unassigned } from './economy-assign';
-import { MIN_WAGON_LOAD } from './economy-wagons';
 import { EPSILON, stock, storeState } from './economy-state';
 import { industry } from './industries';
 import { finishedWagon } from './finished-vehicles';
@@ -23,6 +22,8 @@ import {
 } from './vehicle-variants';
 import { transferFleet } from './freight-fleet';
 import { COUPLER_GAP } from './track';
+
+export const MIN_PLANNED_LOAD = 1;
 
 export type PlannedFreightWagon = {
   spec: FreightWagonSpec;
@@ -91,7 +92,7 @@ function planTransport(p: Planning, t: TransportOrder) {
   if (t.cancelled || !canServe(p, t)) return;
   let remaining = Math.min(unassigned(t), stock(p.s, t.from, t.commodity));
   while (
-    remaining >= MIN_WAGON_LOAD - EPSILON &&
+    remaining >= MIN_PLANNED_LOAD - EPSILON &&
     p.wagons.length < p.maxWagons
   ) {
     const eligible = candidates(p, t);

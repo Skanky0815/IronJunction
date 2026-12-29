@@ -85,6 +85,7 @@ export type TransportOrder = {
   cancelled: boolean;
   status: TransportStatus;
   closedAt: number | null;
+  awaiting?: true;
 };
 export type Economy = {
   industries: IndustryState[];
@@ -103,9 +104,12 @@ export type CargoOrder = {
   operation: 'load' | 'unload';
   commodity: Commodity;
   amount: number;
+  plan?: number;
   duration: number;
   remaining: number;
   phase: 'pending' | 'working' | 'ready' | 'collected';
   parkedAt?: number;
   stockWaitReported?: true;
+  held?: true;
+  settled?: number;
 };

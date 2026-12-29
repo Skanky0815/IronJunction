@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Command, GameState, TransportOrder } from '../../shared/types';
-import { unassigned } from '../../simulation/economy-assign';
+import { bulkGoods } from '../../simulation/bulk-goods';
 import {
   assignableWagons,
   canAssignTransport,
@@ -32,11 +32,11 @@ function useAssignment({ state, t }: Props) {
   const [amount, setAmount] = useState('');
   const options = assignableWagons(state, t);
   const selected = options.find((o) => o.vehicle.id === id);
-  const max = Math.min(unassigned(t), selected?.capacity ?? 0);
+  const max = selected?.capacity ?? 0;
   function choose(vehicleId: string) {
     const next = options.find((o) => o.vehicle.id === vehicleId);
     setId(vehicleId);
-    setAmount(next ? String(Math.min(unassigned(t), next.capacity)) : '');
+    setAmount(next ? String(next.capacity) : '');
   }
   return {
     options,
@@ -51,6 +51,7 @@ function useAssignment({ state, t }: Props) {
 function AssignmentForm(p: Props) {
   const { options, max, amount, setAmount, choose, id } = useAssignment(p);
   const value = Number(amount);
+  const fixed = !id || bulkGoods(p.t.commodity);
   const canConfirm = !!id && value > 0 && value <= max;
   if (!options.length)
     return <p>Kein geeigneter freier Leerwagen im Bahnhof.</p>;
@@ -69,7 +70,7 @@ function AssignmentForm(p: Props) {
       }}
     >
       <WagonChoice state={p.state} options={options} id={id} choose={choose} />
-      <AssignmentAmount {...{ max, amount, setAmount }} disabled={!id} />
+      <AssignmentAmount {...{ max, amount, setAmount }} disabled={fixed} />
       <button type="submit" className="primary compact" disabled={!canConfirm}>
         Zuweisung bestätigen
       </button>
@@ -90,7 +91,7 @@ function AssignmentAmount({
 }) {
   return (
     <label className="transfer-form-field">
-      <span>Menge in t</span>
+      <span>Höchstmenge in t</span>
       <input
         type="number"
         step="any"

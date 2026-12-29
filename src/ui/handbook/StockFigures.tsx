@@ -8,7 +8,7 @@ function InboundStock() {
         Eingang · <GoodsLabel id="Rundholz" />
       </b>
       <GaugeBar
-        x={{ role: 'input', capacity: 40, minimum: 12, target: 0 }}
+        x={{ role: 'input', capacity: 40, minimum: 12 }}
         amount={8}
         extra={16}
       />
@@ -29,7 +29,7 @@ export function StockFigures() {
           Ausgang · <GoodsLabel id="Schnittholz" />
         </b>
         <GaugeBar
-          x={{ role: 'output', capacity: 40, minimum: 0, target: 20 }}
+          x={{ role: 'output', capacity: 40, minimum: 0 }}
           amount={32}
           extra={8}
         />

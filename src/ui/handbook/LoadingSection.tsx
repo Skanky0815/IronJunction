@@ -23,6 +23,7 @@ export function LoadingSection() {
         sind Bewegen und Trennen gesperrt. Wie du fertige Wagen übergibst, steht
         unter „Betrieb → Übergaben mit Nachbarbahnhöfen“.
       </p>
+      <PartialLoads />
       <LoadingDelays />
     </Section>
   );
@@ -37,8 +38,25 @@ function WagonAssignments() {
       Gibt es in der Kopfzeile „Aufträge“, öffne dort „Transporte“. Gleiche
       Fracht mit gleichem Ziel steht auf einer gemeinsamen Karte. Öffne den
       Teilauftrag, wähle über „Wagen zuweisen“ einen passenden Leerwagen und
-      bestätige die Menge. Für Bier brauchst du einen bayerischen oder Esslinger
-      Bierwagen. Für die Restmenge kannst du weitere Wagen einplanen.
+      bestätige die Höchstmenge. Oder wähle einen freien Leerwagen und lege im
+      Inspektor unter „Beladen bei …“ Betrieb, Ware und Abnehmer fest. Das geht
+      auch, wenn das Lager noch leer ist. Für Bier brauchst du einen bayerischen
+      oder Esslinger Bierwagen. Für die Restmenge kannst du weitere Wagen
+      einplanen.
+    </p>
+  );
+}
+
+function PartialLoads() {
+  return (
+    <p>
+      <b>Teilmengen.</b> Ein bereitgestellter Wagen lädt, was im Lager liegt,
+      und wird mit neuer Ware weiter gefüllt. Reicht dir die Ladung, wähle im
+      Inspektor „Beladung abschließen“. Der Rest wird für andere Wagen frei.
+      Schüttgut wie Kohle und Schotter lädt der Betrieb erst, wenn der Vorrat
+      für den ganzen Wagen reicht. Ist beim Empfänger nur wenig Platz, wird so
+      viel entladen, wie passt. Mit „Entladung unterbrechen“ bekommst du den
+      Wagen samt Restladung frei und kannst ihn später erneut zustellen.
     </p>
   );
 }

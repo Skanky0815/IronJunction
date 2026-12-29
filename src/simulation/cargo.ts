@@ -1,10 +1,12 @@
-import { commodityName } from '../shared/commodity-name';
+import { PARKED_CARGO_DELAY } from './parked-cargo';
+import { stockWaitReason } from './cargo-stock';
+import { fillable } from './wagon-fill';
 import { loadingSection } from './loading-siding';
 import { freightPlan, localDelivery } from './level-freight';
 import { resumeStockWork } from './stock-radio';
 import { reportLoadingStart, reportQuarryStart } from './cargo-radio';
 import { underQuarry } from './quarry-site';
-import { settleDelivery } from './settlement';
+import { settleUnloaded } from './settlement';
 import { occupiedSection, loadingZoneHint } from './loading-zones';
 import type { CargoOrder, Consist, GameState } from '../shared/types';
 import { EPSILON, storeState, transfer } from './economy-state';
@@ -18,6 +20,7 @@ import {
 } from './industries';
 import { occupancy } from './track';
 
+export { stockWaitReason } from './cargo-stock';
 export { syncCargoVehicle } from './economy-wagons';
 
 export function cargoBusy(s: GameState, c: Consist) {
@@ -93,36 +96,30 @@ export function cargoWaitReason(s: GameState, o: CargoOrder): string | null {
   return loadingTimeReason(s, o) ?? stockWaitReason(s, o);
 }
 
-export function stockWaitReason(s: GameState, o: CargoOrder) {
+function targetLoad(o: CargoOrder, remaining: number) {
+  const share = remaining > 1e-7 ? remaining / o.duration : 0;
+  return o.amount * (o.operation === 'load' ? 1 - share : share);
+}
+
+function remainingAt(o: CargoOrder, load: number) {
+  const share = load / o.amount;
+  return o.duration * (o.operation === 'load' ? 1 - share : share);
+}
+
+function moveGoods(s: GameState, o: CargoOrder, dt: number) {
+  const v = s.vehicles[o.vehicleId];
   const site = siteIndustry(o.site, s);
   const store = storeState(s, site.id, o.commodity)!;
   const config = site.stores.find((x) => x.commodity === o.commodity)!;
-  if (o.operation === 'load' && store.amount <= EPSILON)
-    return `Kein ${commodityName(o.commodity)} im Lager des ${site.name}s.`;
-  if (o.operation === 'unload' && store.amount >= config.capacity - EPSILON)
-    return `Lager für ${commodityName(o.commodity)} am ${site.name} ist voll.`;
-  return null;
-}
-
-function targetLoad(o: CargoOrder) {
-  const progress = 1 - o.remaining / o.duration;
-  return o.operation === 'load'
-    ? o.amount * progress
-    : o.amount * (1 - progress);
-}
-
-function moveGoods(s: GameState, o: CargoOrder, remaining: number) {
-  const v = s.vehicles[o.vehicleId];
-  const store = storeState(s, siteIndustry(o.site, s).id, o.commodity)!;
-  const config = siteIndustry(o.site, s).stores.find(
-    (x) => x.commodity === o.commodity,
-  )!;
-  const delta = targetLoad({ ...o, remaining }) - v.load;
-  const limit = delta > 0 ? store.amount : config.capacity - store.amount;
-  if (Math.abs(delta) > limit + EPSILON) return false;
+  const remaining = Math.max(0, o.remaining - dt);
+  const wanted = targetLoad(o, remaining) - v.load;
+  const limit = wanted > 0 ? store.amount : config.capacity - store.amount;
+  const short = Math.abs(wanted) > limit + EPSILON;
+  if (short && limit <= EPSILON) return false;
+  const delta = short ? Math.sign(wanted) * limit : wanted;
   transfer(store, -delta);
-  v.load =
-    remaining > 1e-7 ? v.load + delta : o.operation === 'load' ? o.amount : 0;
+  v.load = short ? v.load + delta : targetLoad(o, remaining);
+  o.remaining = short ? remainingAt(o, v.load) : remaining;
   const t = s.economy.transports.find((x) => x.id === o.transportId);
   if (t && delta > 0) t.loaded += delta;
   if (t && delta < 0) t.delivered -= delta;
@@ -132,23 +129,29 @@ function moveGoods(s: GameState, o: CargoOrder, remaining: number) {
 function finishOrder(s: GameState, o: CargoOrder) {
   o.remaining = 0;
   o.phase = 'ready';
-  if (o.operation === 'unload') settleDelivery(s, o, o.amount);
+  if (o.operation === 'unload') settleUnloaded(s, o);
   return o;
+}
+
+function waitForGoods(s: GameState, o: CargoOrder) {
+  o.remaining = 0;
+  o.phase = 'pending';
+  o.parkedAt = Math.max(0, Math.floor(s.time) - PARKED_CARGO_DELAY);
+  return null;
 }
 
 function progressOrder(s: GameState, o: CargoOrder, dt: number) {
   if (isQuarry(s, o.site) && !quarryPouring(s, o)) return null;
   if (cargoWaitReason(s, o)) return null;
-  const remaining = Math.max(0, o.remaining - dt);
-  if (!moveGoods(s, o, remaining)) return null;
+  const starting = o.operation === 'load' && o.remaining === o.duration;
+  if (!moveGoods(s, o, dt)) return null;
   if (
-    o.operation === 'load' &&
-    o.remaining === o.duration &&
+    starting &&
     (freightPlan(s).report.includes(o.site) || localDelivery(s, o.to))
   )
     reportLoadingStart(s, o);
-  o.remaining = remaining;
-  return remaining <= 1e-7 ? finishOrder(s, o) : null;
+  if (o.remaining > 1e-7) return null;
+  return fillable(o) ? waitForGoods(s, o) : finishOrder(s, o);
 }
 
 export function tickCargo(s: GameState, dt: number): CargoOrder[] {
@@ -172,7 +175,11 @@ export function tickCargo(s: GameState, dt: number): CargoOrder[] {
       c.quarry.startReported = true;
       reportQuarryStart(s, o);
     }
-    if (!cargoBusy(s, c)) c.status = 'Ladearbeiten abgeschlossen';
+    if (!cargoBusy(s, c))
+      c.status =
+        o.operation === 'load' && fillable(o)
+          ? 'Wartet auf weitere Ware'
+          : 'Ladearbeiten abgeschlossen';
   }
   return finished;
 }

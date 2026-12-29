@@ -1,7 +1,13 @@
 import { CargoSummaries } from './CargoSummaries';
 import { quarryOrders } from '../simulation/quarry-loading';
 import type { CargoOrder, Command, Consist, GameState } from '../shared/types';
-import { cargoBusy, cargoReason, orderPositioned } from '../simulation/cargo';
+import { LoadingControls } from './LoadingControls';
+import {
+  cargoBusy,
+  cargoReason,
+  cargoWaitReason,
+  orderPositioned,
+} from '../simulation/cargo';
 import {
   parkedForCargo,
   PARKED_CARGO_DELAY,
@@ -103,6 +109,11 @@ function parkedHint(state: GameState, orders: CargoOrder[]) {
     (o) => o.phase === 'pending' && parkedForCargo(state, o),
   );
   if (!parked) return null;
+  const waiting = orders
+    .filter((o) => o.parkedAt !== undefined)
+    .map((o) => cargoWaitReason(state, o))
+    .find(Boolean);
+  if (waiting) return waiting;
   if (orders.some((o) => waitingForGang(state, o)))
     return `${WAITING_FOR_GANG}: Alle Kolonnen am Anschluss sind beschäftigt.`;
   const left =
@@ -149,6 +160,7 @@ function CargoActions({
         start={() => command({ type: 'cargo', consistId: consist.id })}
         onSelect={onSelect}
       />
+      <LoadingControls state={state} orders={orders} command={command} />
       {hint && <p className="subtle">{hint}</p>}
     </>
   );

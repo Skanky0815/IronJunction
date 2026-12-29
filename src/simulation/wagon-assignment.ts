@@ -16,6 +16,8 @@ import { finished, updateTransports } from './economy-transport';
 import { createWagonOrder, syncCargoVehicle } from './economy-wagons';
 import { emit } from './engine-events';
 import { industry, industrySite } from './industries';
+import { bulkGoods } from './bulk-goods';
+import { growOrder } from './wagon-fill';
 import { cargoSpec } from './wagon-classes';
 
 export function canAssignTransport(s: GameState, t: TransportOrder) {
@@ -70,15 +72,25 @@ export function assignTransportWagon(
   if (
     !Number.isFinite(amount) ||
     amount <= EPSILON ||
-    amount > Math.min(capacity, unassigned(t))
+    amount > capacity + EPSILON
   )
-    throw Error(
-      'Die Menge muss in den Wagen und in die offene Transportmenge passen.',
-    );
-  syncCargoVehicle(wagon, createWagonOrder(s, wagon, t, amount), s);
-  delete s.transfers.wagonDestinations[vehicleId];
+    throw Error('Die Menge muss in den Wagen passen.');
+  bindWagon(s, wagon, t, bulkGoods(t.commodity) ? capacity : amount);
+}
+
+export function bindWagon(
+  s: GameState,
+  wagon: Vehicle,
+  t: TransportOrder,
+  plan: number,
+) {
+  const booked = Math.min(plan, unassigned(t));
+  const order = createWagonOrder(s, wagon, t, booked, plan);
+  growOrder(s, order);
+  syncCargoVehicle(wagon, order, s);
+  delete s.transfers.wagonDestinations[wagon.id];
   updateTransports(s);
-  reportAssignment(s, wagon, t, amount);
+  reportAssignment(s, wagon, t, plan);
 }
 
 function reportAssignment(
@@ -89,7 +101,7 @@ function reportAssignment(
 ) {
   emit(
     s,
-    `${wagon.number} für ${amount.toLocaleString('de-DE')} t ${commodityName(t.commodity)} zugewiesen.`,
+    `${wagon.number} für bis zu ${amount.toLocaleString('de-DE')} t ${commodityName(t.commodity)} zugewiesen.`,
     'success',
   );
 }

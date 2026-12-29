@@ -32,6 +32,7 @@ describe('Warenbedarfe und Transportaufträge', () => {
     expect(summary).toEqual([
       ['lindenau', 'saw', 'Stückgut', 24],
       ['lindenau', 'saw', 'Rundholz', 50],
+      ['saw', 'westhafen', 'Schnittholz', 8],
       ['mine', 'lindenau', 'Schotter', 45],
       ['lindenau', 'goodsShed', 'Stückgut', 22],
       ['westhafen', 'goodsShed', 'Seefisch', 15],
@@ -47,6 +48,7 @@ describe('Warenbedarfe und Transportaufträge', () => {
     ).toEqual([
       ['saw', 'Stückgut', 'receive', 24],
       ['saw', 'Rundholz', 'receive', 50],
+      ['saw', 'Schnittholz', 'dispatch', 8],
       ['mine', 'Schotter', 'dispatch', 45],
       ['goodsShed', 'Stückgut', 'receive', 22],
       ['goodsShed', 'Seefisch', 'receive', 15],

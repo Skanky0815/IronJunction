@@ -12,7 +12,7 @@ import type {
 } from '../shared/types';
 import { dispatcherCall, radio, voiced } from './radio';
 import { EPSILON, storeState, transfer } from './economy-state';
-import { MIN_WAGON_LOAD, loadNeighbourOrder } from './economy-wagons';
+import { loadNeighbourOrder } from './economy-wagons';
 import { updateTransports } from './economy-transport';
 import {
   freightWagonClass,
@@ -20,6 +20,7 @@ import {
   transferFleet,
 } from './freight-fleet';
 import {
+  MIN_PLANNED_LOAD,
   planFreightWagons,
   type PlannedFreightWagon,
 } from './freight-planning';
@@ -182,6 +183,6 @@ export function pickupDemand(s: GameState, neighbourId: string) {
     (t) =>
       !t.cancelled &&
       (t.from === neighbourId || t.to === neighbourId) &&
-      t.amount - t.assigned >= MIN_WAGON_LOAD - EPSILON,
+      t.amount - t.assigned >= MIN_PLANNED_LOAD - EPSILON,
   );
 }

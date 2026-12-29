@@ -1,6 +1,9 @@
 import { exchangeYard } from './level-shunting';
 import { freightPlan } from './level-freight';
 
+import { bulkGoods } from './bulk-goods';
+import { demandMatched } from './economy-demand';
+import { plannedFor } from './wagon-fill';
 import { updateTransports } from './economy-transport';
 import { releaseUnloadedWagons } from './cargo-release';
 import type {
@@ -12,7 +15,6 @@ import type {
 import { cargoBusy } from './cargo';
 import { EPSILON } from './economy-state';
 import {
-  MIN_WAGON_LOAD,
   createWagonOrder,
   syncCargoVehicle,
   wagonAmount,
@@ -56,24 +58,40 @@ export function unassigned(t: TransportOrder) {
 
 function needsWagons(s: GameState, t: TransportOrder) {
   return (
-    !industry(t.from, s).external && unassigned(t) >= MIN_WAGON_LOAD - EPSILON
+    !industry(t.from, s).external && unassigned(t) - plannedFor(s, t) > EPSILON
   );
 }
 
-export function wagonAllowed(s: GameState, t: TransportOrder, v: Vehicle) {
+export function wagonAllowed(
+  s: GameState,
+  t: Pick<TransportOrder, 'to'>,
+  v: Vehicle,
+) {
   const exchange = exchangeYard(s);
   return (
     !exchange ||
     (t.to === exchange.destination) === exchange.wagons.includes(v.id)
   );
 }
+
+function automaticPlan(s: GameState, t: TransportOrder, v: Vehicle) {
+  const limit = Math.min(cargoSpec(v.model, t.commodity)!.amount, v.capacity);
+  if (freightPlan(s).demand !== 'stock') return undefined;
+  if (bulkGoods(t.commodity)) return limit;
+  const d = s.economy.demands.find((x) => x.id === t.demandId);
+  const unmatched = d ? Math.max(0, d.amount - demandMatched(s, d)) : 0;
+  const open = unassigned(t) + unmatched - plannedFor(s, t);
+  return Math.min(limit, Math.max(open, wagonAmount(v, t)));
+}
+
 function assignTransport(s: GameState, t: TransportOrder) {
   for (const v of idleWagons(s)) {
     if (!needsWagons(s, t)) return;
     if (!wagonAllowed(s, t, v)) continue;
     const amount = wagonAmount(v, t);
-    if (amount < MIN_WAGON_LOAD - EPSILON) continue;
-    syncCargoVehicle(v, createWagonOrder(s, v, t, amount), s);
+    if (amount <= EPSILON) continue;
+    const order = createWagonOrder(s, v, t, amount, automaticPlan(s, t, v));
+    syncCargoVehicle(v, order, s);
   }
 }
 
@@ -85,7 +103,7 @@ export function assignWagons(s: GameState) {
 
 export function missingWagons(s: GameState, t: TransportOrder) {
   const open = unassigned(t);
-  if (open < MIN_WAGON_LOAD - EPSILON) return null;
+  if (open <= EPSILON) return null;
   const models = [...new Set(Object.values(s.vehicles).map((v) => v.model))];
   const fits = models
     .map((m) => ({

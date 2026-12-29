@@ -24,7 +24,9 @@ function FreightDetails({
     <>
       <Spec label="Frachtauftrag">
         <GoodsBadge id={order.commodity} />
-        {tonnes(order.amount)}
+        {order.plan
+          ? `${tonnes(order.amount)} von ${tonnes(order.plan)}`
+          : tonnes(order.amount)}
       </Spec>
       {next && (
         <Spec label="Nächste Aktion">

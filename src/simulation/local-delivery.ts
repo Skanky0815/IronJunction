@@ -21,6 +21,7 @@ export function dispatchLocalLoads(s: GameState) {
     o.duration = orderDuration(v.model, o, s);
     o.remaining = o.duration;
     delete o.parkedAt;
+    delete o.settled;
     syncCargoVehicle(v, o, s);
   }
 }

@@ -1,6 +1,7 @@
 import type { Railway } from './railways';
 import type {
   Arrival,
+  Commodity,
   IndustryId,
   NeighbourWagonRequest,
   GameState,
@@ -87,6 +88,15 @@ export type Command =
       vehicleId: string;
       amount: number;
     }
+  | {
+      type: 'assignWagonSource';
+      vehicleId: string;
+      from: IndustryId;
+      to: IndustryId;
+      commodity: Commodity;
+    }
+  | { type: 'finishLoading'; orderId: string }
+  | { type: 'holdUnloading'; orderId: string; held: boolean }
   | { type: 'cancelTransport'; transportId: string }
   | {
       type: 'requestFreight';

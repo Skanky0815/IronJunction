@@ -13,7 +13,8 @@ import {
   nextEconomyId,
   routeAllowed,
 } from './economy-state';
-import { activeIndustries, MIN_LOT } from './industries';
+import { fillable } from './wagon-fill';
+import { activeIndustries, industry, MIN_LOT } from './industries';
 
 type Partner = { id: IndustryId; amount: number };
 
@@ -70,13 +71,13 @@ function route(d: CargoDemand, other: IndustryId) {
 function lotSize(s: GameState, d: CargoDemand, p: Partner) {
   const open = d.amount - demandMatched(s, d);
   const { from, to } = route(d, p.id);
-  const amount = Math.floor(
-    Math.min(
-      open,
-      available(s, from, d.commodity),
-      freeCapacity(s, to, d.commodity),
-    ) + EPSILON,
+  const free = Math.min(
+    open,
+    available(s, from, d.commodity),
+    freeCapacity(s, to, d.commodity),
   );
+  if (!industry(from, s).external) return free > EPSILON ? free : 0;
+  const amount = Math.floor(free + EPSILON);
   return amount >= MIN_LOT || (amount > 0 && amount >= open - EPSILON)
     ? amount
     : 0;
@@ -148,18 +149,21 @@ export function matchDemands(s: GameState) {
 
 function computeStatus(t: TransportOrder): TransportStatus {
   if (t.cancelled) return 'cancelled';
-  if (t.delivered >= t.amount - EPSILON) return 'fulfilled';
+  if (finished(t)) return 'fulfilled';
   if (t.delivered > EPSILON) return 'partial';
   if (t.loaded > EPSILON) return 'inTransit';
   return t.assigned > EPSILON ? 'dispatched' : 'open';
 }
 
 export function finished(t: TransportOrder) {
-  return t.delivered >= t.amount - EPSILON;
+  return !t.awaiting && t.delivered >= t.amount - EPSILON;
 }
 
 export function updateTransports(s: GameState) {
   for (const t of s.economy.transports) {
+    if (s.orders.some((o) => o.transportId === t.id && fillable(o)))
+      t.awaiting = true;
+    else delete t.awaiting;
     t.status = computeStatus(t);
     if (t.closedAt === null && finished(t)) t.closedAt = s.time;
   }

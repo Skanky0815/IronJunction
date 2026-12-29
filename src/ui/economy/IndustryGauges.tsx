@@ -29,7 +29,7 @@ const pct = (value: number, total: number) =>
 type Segment = { cls: string; style: CSSProperties; tip: string };
 
 type GaugeData = {
-  x: Pick<StoreConfig, 'role' | 'capacity' | 'minimum' | 'target'>;
+  x: Pick<StoreConfig, 'role' | 'capacity' | 'minimum'>;
   amount: number;
   extra: number;
 };
@@ -62,13 +62,10 @@ function segments({ x, amount, extra }: GaugeData) {
 }
 
 function markSegment(x: GaugeData['x']): Segment[] {
-  const mark = x.role === 'input' ? x.minimum : x.target;
-  if (mark <= 0) return [];
-  const tip =
-    x.role === 'input'
-      ? `Mindestbestand ${tonnes(mark)}: darunter fehlt Nachschub`
-      : `Ab ${tonnes(mark)} steht Ware zur Abholung`;
-  return [{ cls: 'gauge-mark', style: { left: pct(mark, x.capacity) }, tip }];
+  if (x.role !== 'input' || x.minimum <= 0) return [];
+  const tip = `Mindestbestand ${tonnes(x.minimum)}: darunter fehlt Nachschub`;
+  const style = { left: pct(x.minimum, x.capacity) };
+  return [{ cls: 'gauge-mark', style, tip }];
 }
 
 export function GaugeBar(data: GaugeData) {
@@ -119,7 +116,7 @@ export function StoreGauge({ state, id, x }: Props & { x: StoreConfig }) {
       <small>
         {input
           ? `unterwegs ${tonnes(extra)} · Mindestbestand ${tonnes(x.minimum)}`
-          : `reserviert ${tonnes(extra)}${x.target > 0 ? ` · Abholung ab ${tonnes(x.target)}` : ''}`}
+          : `reserviert ${tonnes(extra)}`}
       </small>
       <small>
         {input ? 'verbraucht' : 'erzeugt'}{' '}

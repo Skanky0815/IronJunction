@@ -26,7 +26,7 @@ export function quarryOrders(s: GameState, c: Consist) {
         o.operation === 'load' &&
         o.commodity === 'Schotter' &&
         o.phase === 'pending' &&
-        s.vehicles[id].load < o.amount - 1e-7,
+        s.vehicles[id].load < (o.plan ?? o.amount) - 1e-7,
     ),
   );
 }
@@ -142,7 +142,7 @@ function advance(s: GameState, c: Consist, dt: number) {
   const wait = q.phase === 'load' ? cargoWaitReason(s, o) : null;
   c.status =
     wait ??
-    `Schotterverladung · Wagen ${q.index + 1}/${q.orderIds.length} · ${s.vehicles[o.vehicleId].load.toFixed(1)}/${o.amount} t`;
+    `Schotterverladung · Wagen ${q.index + 1}/${q.orderIds.length} · ${s.vehicles[o.vehicleId].load.toFixed(1)}/${o.plan ?? o.amount} t`;
 }
 export function tickQuarryLoading(s: GameState, dt: number) {
   for (const c of s.consists) {

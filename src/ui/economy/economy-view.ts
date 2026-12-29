@@ -76,7 +76,10 @@ function wagonBlocker(s: GameState, t: TransportOrder) {
     (o) => o.phase === 'pending' || o.phase === 'working',
   );
   const waiting = pending.map((o) => cargoWaitReason(s, o)).find(Boolean);
-  if (orders.some((o) => o.phase === 'working') && waiting) return waiting;
+  const placed = orders.some(
+    (o) => o.phase === 'working' || o.parkedAt !== undefined,
+  );
+  if (placed && waiting) return waiting;
   if (localDelivery(s, t.to) && pending.length) return localHint(s, pending);
   if (pending[0] && isQuarry(s, pending[0].site))
     return 'Lok mit offenen Wagen auswählen und Schotterwerk anklicken; Wagen werden einzeln beladen.';

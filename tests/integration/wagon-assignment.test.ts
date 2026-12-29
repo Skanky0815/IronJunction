@@ -6,12 +6,10 @@ import { assignableWagons } from '../../src/simulation/wagon-assignment';
 import { validateSave } from '../../src/persistence/save';
 import { wagonNote } from '../../src/simulation/transfer-wagon-note';
 
-it('lässt 20 t Schotter offen, bis der Spieler einem passenden Wagen 15 t zuweist', () => {
+it('lässt 45 t Schotter offen, bis der Spieler einem passenden Wagen 15 t zuweist', () => {
   const state = createWorld();
   const t = state.economy.transports.find((o) => o.commodity === 'Schotter')!;
-  t.amount = 20;
-  const demand = state.economy.demands.find((d) => d.id === t.demandId)!;
-  demand.amount = 20;
+  expect(t.amount).toBe(45);
   planEconomy(state);
   expect(t.assigned).toBe(0);
   expect(
@@ -39,9 +37,9 @@ it('lässt 20 t Schotter offen, bis der Spieler einem passenden Wagen 15 t zuwei
     other.vehicleIds.includes('wagen-01'),
   )!;
   send('wagen-01', 15);
-  expect(t.amount - t.assigned).toBe(5);
+  expect(t.amount - t.assigned).toBe(30);
   send('wagen-01', 5);
-  expect(t.amount - t.assigned).toBe(5);
+  expect(t.amount - t.assigned).toBe(30);
   expect(c.target).toBeNull();
   expect(state.reservations).toHaveLength(0);
   const order = state.orders.find((o) => o.vehicleId === 'wagen-01');

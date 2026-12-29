@@ -33,7 +33,7 @@ export function demandDelivered(s: GameState, d: CargoDemand) {
   return demandTransports(s, d).reduce((sum, t) => sum + t.delivered, 0);
 }
 
-function blockedByDemand(
+function coolingDown(
   s: GameState,
   id: IndustryId,
   commodity: Commodity,
@@ -44,10 +44,19 @@ function blockedByDemand(
       d.industryId === id &&
       d.commodity === commodity &&
       d.kind === kind &&
-      (d.status === 'open' ||
-        (d.status === 'cancelled' &&
-          d.closedAt !== null &&
-          s.time < d.closedAt + CANCEL_COOLDOWN)),
+      d.status === 'cancelled' &&
+      d.closedAt !== null &&
+      s.time < d.closedAt + CANCEL_COOLDOWN,
+  );
+}
+
+function awaitingDelivery(s: GameState, id: IndustryId, commodity: Commodity) {
+  return s.economy.demands.some(
+    (d) =>
+      d.status === 'open' &&
+      d.kind === 'receive' &&
+      d.industryId === id &&
+      d.commodity === commodity,
   );
 }
 
@@ -78,9 +87,42 @@ function receiveAmount(s: GameState, id: IndustryId, x: StoreConfig) {
   return Math.floor(Math.min(x.target, x.capacity) - covered);
 }
 
-function dispatchAmount(s: GameState, id: IndustryId, x: StoreConfig) {
+function collecting(s: GameState, d: CargoDemand) {
+  const transports = demandTransports(s, d);
+  return (
+    d.amount - demandMatched(s, d) > EPSILON ||
+    transports.some((t) => t.awaiting || t.amount - t.assigned > EPSILON)
+  );
+}
+
+function openDispatches(s: GameState, id: IndustryId, commodity: Commodity) {
+  return s.economy.demands.filter(
+    (d) =>
+      d.status === 'open' &&
+      d.kind === 'dispatch' &&
+      d.industryId === id &&
+      d.commodity === commodity,
+  );
+}
+
+function planDispatch(
+  s: GameState,
+  id: IndustryId,
+  x: StoreConfig,
+  match: () => void,
+) {
+  const open = openDispatches(s, id, x.commodity);
+  const current = open.find((d) => collecting(s, d));
   const free = available(s, id, x.commodity);
-  return free >= x.target ? Math.floor(free) : 0;
+  if (current) {
+    const amount = demandMatched(s, current) + free;
+    if (amount > EPSILON) current.amount = amount;
+    return match();
+  }
+  if (x.target <= 0 || free <= EPSILON) return;
+  if (coolingDown(s, id, x.commodity, 'dispatch')) return;
+  addDemand(s, id, x.commodity, 'dispatch', free);
+  match();
 }
 
 function planStore(
@@ -90,13 +132,15 @@ function planStore(
   x: StoreConfig,
   match: () => void,
 ) {
-  const kind: DemandKind = x.role === 'input' ? 'receive' : 'dispatch';
-  if (kind === 'dispatch' && (external || x.target <= 0)) return;
-  if (blockedByDemand(s, id, x.commodity, kind)) return;
-  const amount =
-    kind === 'receive' ? receiveAmount(s, id, x) : dispatchAmount(s, id, x);
+  if (x.role === 'output') {
+    if (!external) planDispatch(s, id, x, match);
+    return;
+  }
+  if (awaitingDelivery(s, id, x.commodity)) return;
+  if (coolingDown(s, id, x.commodity, 'receive')) return;
+  const amount = receiveAmount(s, id, x);
   if (amount < MIN_LOT) return;
-  addDemand(s, id, x.commodity, kind, amount);
+  addDemand(s, id, x.commodity, 'receive', amount);
   match();
 }
 
@@ -109,6 +153,7 @@ export function planDemands(s: GameState, match: () => void) {
 export function closeDemands(s: GameState) {
   for (const d of s.economy.demands) {
     if (d.status !== 'open') continue;
+    if (demandTransports(s, d).some((t) => t.awaiting)) continue;
     if (demandDelivered(s, d) >= d.amount - EPSILON) {
       d.status = 'fulfilled';
       d.closedAt = s.time;

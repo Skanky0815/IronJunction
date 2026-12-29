@@ -19,8 +19,6 @@ import { exchangeWagon } from './level-shunting';
 import { cargoSpec, wagonClass } from './wagon-classes';
 import { chargeCoalPurchase, settleDelivery } from './settlement';
 
-export const MIN_WAGON_LOAD = 1;
-
 export function localSite(
   from: IndustryId,
   to: IndustryId,
@@ -122,8 +120,9 @@ export function createWagonOrder(
   v: Vehicle,
   t: TransportOrder,
   amount: number,
+  plan = amount,
 ) {
-  checkLoad(v, t.commodity, amount);
+  checkLoad(v, t.commodity, Math.max(amount, plan));
   const operation = industry(t.from, s).external ? 'unload' : 'load';
   const base = wagonFreight(t, amount, s);
   const duration = orderDuration(v.model, { ...base, operation }, s);
@@ -135,6 +134,7 @@ export function createWagonOrder(
     to: t.to,
     operation,
     ...base,
+    ...(plan > amount + EPSILON ? { plan } : {}),
     duration,
     remaining: duration,
     phase: 'pending',
@@ -152,7 +152,7 @@ export function loadAtNeighbour(s: GameState, v: Vehicle, from?: string) {
     if (from && t.from !== from) continue;
     if (neighbourWait(t.from, s.time, s)) continue;
     const amount = wagonAmount(v, t);
-    if (amount < MIN_WAGON_LOAD - EPSILON) continue;
+    if (amount <= EPSILON) continue;
     return loadNeighbourOrder(s, v, t, amount);
   }
   return null;

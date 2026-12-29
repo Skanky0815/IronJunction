@@ -40,8 +40,16 @@ export function settleDelivery(s: GameState, o: CargoOrder, amount: number) {
     'Fracht',
     amount * FREIGHT_TARIFF[o.commodity],
     `${tonnes(amount)} ${commodityName(o.commodity)} ${route(s, o)} · ${v.number}`,
-    `fracht:${o.id}`,
+    o.settled ? `fracht:${o.id}:${s.ledger.nextId}` : `fracht:${o.id}`,
   );
+}
+
+export function settleUnloaded(s: GameState, o: CargoOrder) {
+  const unloaded = o.amount - s.vehicles[o.vehicleId].load;
+  const due = unloaded - (o.settled ?? 0);
+  if (due <= 1e-6) return;
+  settleDelivery(s, o, due);
+  o.settled = unloaded;
 }
 
 export function chargeCoalPurchase(s: GameState, o: CargoOrder) {

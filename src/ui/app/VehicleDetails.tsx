@@ -7,6 +7,7 @@ import { ownVehicle } from '../../simulation/prices';
 import { defectOf, working } from '../../simulation/locomotive-condition';
 import { Breakdown } from './Breakdown';
 import { VehiclePortrait } from '../VehiclePortrait';
+import { LoadingSourceChoice } from './LoadingSourceChoice';
 import { CargoDetails } from '../CargoPanel';
 import type { VehicleProps } from './derive';
 import { locomotiveName, wagonVariant } from './derive';
@@ -99,6 +100,7 @@ function VehicleBody(props: VehicleProps) {
       <Take {...props} />
       <Breakdown {...props} />
       <VehicleSpecs {...props} />
+      <LoadingSourceChoice ctx={ctx} vehicle={vehicle} />
       <CargoDetails
         state={ctx.state}
         consist={consist}

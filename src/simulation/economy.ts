@@ -1,3 +1,6 @@
+import { bulkGoods } from './bulk-goods';
+import { orderPositioned } from './cargo';
+import { fillable, growOrder } from './wagon-fill';
 import { commodityName } from '../shared/commodity-name';
 import { assignWagons } from './economy-assign';
 import { freightPlan } from './level-freight';
@@ -43,6 +46,7 @@ function pruneEconomy(s: GameState) {
 export function planEconomy(s: GameState) {
   const plan = freightPlan(s);
   closeDemands(s);
+  fillWaitingWagons(s);
   if (plan.demand === 'stock') {
     matchDemands(s);
     planDemands(s, () => matchDemands(s));
@@ -62,6 +66,26 @@ export function planIfDue(s: GameState) {
   if (s.time + EPSILON < s.economy.planAt) return;
   planEconomy(s);
   s.economy.planAt = s.time + freightPlan(s).interval;
+}
+
+function fillWaitingWagons(s: GameState) {
+  const waiting = s.orders
+    .filter(fillable)
+    .map((o) => ({ o, placed: orderPositioned(s, o) }))
+    .filter(({ o, placed }) => placed || bulkGoods(o.commodity))
+    .sort((a, b) => Number(b.placed) - Number(a.placed));
+  for (const { o } of waiting) growOrder(s, o);
+}
+
+function closePlans(s: GameState, t: TransportOrder) {
+  for (const o of s.orders) {
+    if (o.transportId !== t.id || !fillable(o)) continue;
+    delete o.plan;
+    if (o.remaining > 0) continue;
+    o.phase = 'ready';
+    delete o.parkedAt;
+    syncCargoVehicle(s.vehicles[o.vehicleId], o, s);
+  }
 }
 
 function releaseWagons(s: GameState, t: TransportOrder) {
@@ -93,6 +117,7 @@ export function cancelTransport(s: GameState, id: string) {
   )
     throw Error('Zuerst die angebotene Übergabe abmelden.');
   const wagons = releaseWagons(s, t);
+  closePlans(s, t);
   t.amount = Math.max(0, t.assigned);
   if (t.amount < EPSILON) t.amount = 0;
   t.cancelled = true;

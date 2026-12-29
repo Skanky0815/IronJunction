@@ -1,0 +1,94 @@
+.choice-list {
+  position: relative;
+}
+
+.choice-list > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 11px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+  text-align: start;
+  cursor: pointer;
+}
+
+.choice-list > button:hover {
+  border-color: var(--text-muted);
+}
+
+.choice-list > button:focus-visible {
+  outline: 2px solid var(--green-700);
+  outline-offset: 2px;
+}
+
+.choice-list > button > span {
+  min-width: 0;
+}
+
+.choice-list > button > svg {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.choice-list > ul {
+  position: absolute;
+  z-index: 5;
+  inset: calc(100% + 4px) 0 auto;
+  max-height: 264px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--ink);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--shadow) 22%, transparent);
+  font-weight: 400;
+  list-style: none;
+}
+
+.choice-list li {
+  padding: 7px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.choice-list li[aria-selected='true'] {
+  font-weight: 600;
+}
+
+.choice-list li[data-active] {
+  background: var(--surface-3);
+}
+
+.goods-choice {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.goods-choice > .commodity-icon {
+  grid-column: 1;
+  margin: 0;
+}
+
+.goods-choice > span {
+  grid-column: 2;
+}
+
+.goods-choice small {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+}

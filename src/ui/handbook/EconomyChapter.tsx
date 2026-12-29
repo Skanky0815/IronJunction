@@ -68,9 +68,9 @@ function StockNotes() {
         Rohstoff fehlt oder das Lager für die fertige Ware voll ist.
       </li>
       <li>
-        <b>Ausgang.</b> Ab der Markierung steht Ware zur Abholung bereit. Der
-        Balken unterscheidet frei verfügbare und bereits für Transporte
-        reservierte Mengen.
+        <b>Ausgang.</b> Jede Menge steht zur Abholung bereit. Der Balken
+        unterscheidet frei verfügbare und bereits für Transporte reservierte
+        Mengen.
       </li>
     </ul>
   );
