@@ -4,7 +4,7 @@ import { regionalCrew } from '../../src/levels/voices';
 import { CHARACTERS } from '../../src/shared/characters';
 import { RadioAvatar } from '../../src/ui/radio/RadioAvatar';
 
-it('zeigt für jeden Streckenlokführer ein eigenes Funkporträt', () => {
+it('zeigt für jeden Streckenlokführer ein eigenes Porträt', () => {
   render(
     <>
       {regionalCrew.relief.map((speaker) => (

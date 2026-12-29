@@ -67,13 +67,13 @@ export function WaitingSection() {
           an stehende Wagen brauchst du eine Rangierfahrt.
         </li>
         <li>
-          <b>Signal auf Halt?</b> Öffne das Stellwerk über die Funkmeldung.
-          Zeige auf den gesperrten Hebel, um den Grund zu lesen. Prüfe bei einer
+          <b>Signal auf Halt?</b> Öffne das Stellwerk über die Meldung. Zeige
+          auf den gesperrten Hebel, um den Grund zu lesen. Prüfe bei einer
           Ausfahrt auch die Erlaubnis am Blockapparat. Die Reihenfolge erklärt
           „Stellwerk → Streckenblock“.
         </li>
         <li>
-          <b>Auftrag unterbrochen?</b> Öffne das Funkprotokoll und prüfe den
+          <b>Auftrag unterbrochen?</b> Öffne „Meldungen“ und prüfe den
           betroffenen Schritt. Stelle eine fehlende Handweiche am Gleis und
           setze den pausierten Rangierauftrag fort.
         </li>
@@ -217,7 +217,7 @@ function TransferRequest() {
         Beladene Wagen und Leerwagen sammeln sich beim Nachbarn, bis du sie
         holst. Von selbst schickt er keine Übergabe. Ab fünf beladenen oder
         gekauften Wagen oder wenn ein Gleis zu drei Vierteln belegt ist, meldet
-        er sich über Funk.
+        er sich bei dir.
       </p>
       <p>
         Hake in der Liste an, was kommen soll: beladene Wagen, Leerwagen und
@@ -274,10 +274,10 @@ export function PassengerSection() {
       <ul>
         <li>
           Wähle für einen Halt ein Bahnsteiggleis, auf das der Zug passt und von
-          dem er weiterfahren kann. Bei falscher Einfahrt funkt der Lokführer.
-          Im Mehrspielerbetrieb kann die Automatik stark verspätete Personenzüge
-          über ein schnelleres Gleis einfahren lassen. Je nach Linie lässt sich
-          der Halt bis zur Mindesthaltezeit verkürzen.
+          dem er weiterfahren kann. Bei falscher Einfahrt meldet sich der
+          Lokführer. Im Mehrspielerbetrieb kann die Automatik stark verspätete
+          Personenzüge über ein schnelleres Gleis einfahren lassen. Je nach
+          Linie lässt sich der Halt bis zur Mindesthaltezeit verkürzen.
         </li>
         <li>
           Die Türen öffnen sich zum Bahnsteig, auch die Ladetüren und die

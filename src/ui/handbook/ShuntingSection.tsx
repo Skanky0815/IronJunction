@@ -103,29 +103,30 @@ function CabRules() {
       Bei Signalen, Rangiergrenzen und Tempo bremst dich niemand. Die
       Bahnaufsicht schreibt aber mit: Ein Signal bei Halt zu überfahren kostet{' '}
       {mark(CAB_FINES['cab-signal'], 0)}, eine Rangierhalttafel ohne Zustimmung{' '}
-      {mark(CAB_FINES['cab-limit'], 0)}. Am Signal holst du dir die Zustimmung
-      per Funk. Die Freigabe über die Tafel gibst du im Stellwerk, nachdem du
-      die Fahrtrichtung gewählt hast. Fährst du mehr als {SPEED_TOLERANCE_KMH}{' '}
-      km/h zu schnell, zahlst du {mark(CAB_FINES['cab-speed'], 0)}, erneut erst
-      nach dem Abbremsen. Das Fahrpult zeigt das erlaubte Tempo und kündigt ein
-      niedrigeres auf dem Fahrweg an.
+      {mark(CAB_FINES['cab-limit'], 0)}. Am Signal fragst du mit F beim
+      Fahrdienstleiter an. Die Freigabe über die Tafel gibst du im Stellwerk,
+      nachdem du die Fahrtrichtung gewählt hast. Fährst du mehr als{' '}
+      {SPEED_TOLERANCE_KMH} km/h zu schnell, zahlst du{' '}
+      {mark(CAB_FINES['cab-speed'], 0)}, erneut erst nach dem Abbremsen. Das
+      Fahrpult zeigt das erlaubte Tempo und kündigt ein niedrigeres auf dem
+      Fahrweg an.
     </p>
   );
 }
 function CabRadioGuide() {
   return (
     <p>
-      Mit F öffnest du den Funk am Fahrpult. Wähle im Stand ein Ziel per Klick
-      oder Ziffer, mit 0 blätterst du weiter. Esc schließt den Funk. Bei
-      mehreren Wegen kannst du ein Ausziehgleis wählen. Das automatische
-      Stellwerk meldet sich, sobald der Weg frei ist. Im manuellen Betrieb
-      stellst du den Weg und fragst „Wie sieht’s aus?“. Fahre selbst an. Der
-      Rangierer funkt 10, 5 und 2 Meter vor jedem Ziel und ruft dort „Stopp!“.
-      Das gilt auch für Kartenziele. Beim Ankuppeln bleibt der Regler gesperrt,
-      bis der Rangierer per Funk meldet, dass er wieder auf der Bühne ist. Halte
-      am Zwischenziel, bis der letzte Wagen die Weiche geräumt hat. Melde mit F
-      „Bin frei“ und lege für die nächste Fahrt die Steuerung um. Im Stand
-      kannst du den Wunsch ändern oder zurücknehmen.
+      Mit F öffnest du am Fahrpult die „Anfrage ans Stellwerk“. Wähle im Stand
+      ein Ziel per Klick oder Ziffer, mit 0 blätterst du weiter. Esc schließt
+      die Anfrage. Bei mehreren Wegen kannst du ein Ausziehgleis wählen. Das
+      automatische Stellwerk meldet sich, sobald der Weg frei ist. Im manuellen
+      Betrieb stellst du den Weg und fragst „Wie sieht’s aus?“. Fahre selbst an.
+      Der Rangierer meldet die Abstände 10, 5 und 2 Meter vor jedem Ziel und
+      ruft dort „Stopp!“. Das gilt auch für Kartenziele. Beim Ankuppeln bleibt
+      der Regler gesperrt, bis der Rangierer meldet, dass er wieder auf der
+      Bühne ist. Halte am Zwischenziel, bis der letzte Wagen die Weiche geräumt
+      hat. Melde mit F „Bin frei“ und lege für die nächste Fahrt die Steuerung
+      um. Im Stand kannst du den Wunsch ändern oder zurücknehmen.
     </p>
   );
 }

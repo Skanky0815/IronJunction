@@ -22,8 +22,8 @@ function HeaderItem() {
       um den Inspektor zu öffnen. Im Gleisinspektor führt „Lokomotive auswählen“
       zur T 3 in Falkenried, zur T 11 in Kleinwalde und zur T 16.1 in Westhafen.
       Mit N wechselst du zur nächsten Lok. Rechts folgen Uhr und Tempo,
-      Noträumung, Funk, Handbuch und Menü. Den Fahrzeugkatalog findest du im
-      Menü. Wie du Wagen zuweist und belädst, erklärt „Wirtschaft“.
+      Noträumung, Meldungen, Handbuch und Menü. Den Fahrzeugkatalog findest du
+      im Menü. Wie du Wagen zuweist und belädst, erklärt „Wirtschaft“.
     </li>
   );
 }

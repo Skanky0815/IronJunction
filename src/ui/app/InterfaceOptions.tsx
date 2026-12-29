@@ -9,7 +9,7 @@ export function InterfaceToggles({ ctx }: { ctx: AppCtx }) {
         label="Dunkler Modus"
         text="Dunkler Modus"
         checked={v.darkMode}
-        title="Dunkle Farben für Kopfzeile, Fenster, Inspektor und Funk. Tageslicht und Karte bleiben unverändert."
+        title="Dunkle Farben für Kopfzeile, Fenster, Inspektor und Meldungen. Tageslicht und Karte bleiben unverändert."
         onToggle={() => v.setDarkMode(!v.darkMode)}
       />
       <ViewToggle

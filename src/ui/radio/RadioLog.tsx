@@ -82,7 +82,7 @@ function LogHead({
 }) {
   return (
     <div className="radio-log-head">
-      <h2>FUNKPROTOKOLL</h2>
+      <h2>BETRIEBSMELDUNGEN</h2>
       <button
         type="button"
         className="secondary compact"
@@ -149,7 +149,7 @@ export function RadioLog({ ctx }: { ctx: AppCtx }) {
   const kept = loggedEvents(ctx.state);
   const shown = visibleRadioEvents(ctx.state, categories).toReversed();
   return (
-    <aside className="radio-log" aria-label="Funkprotokoll">
+    <aside className="radio-log" aria-label="Betriebsmeldungen">
       <LogHead
         onClose={() => panels.setLogOpen(false)}
         onClear={

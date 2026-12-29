@@ -1,7 +1,8 @@
 import scene from '../../rendering/assets/promotion/falkenried.webp';
 import { AlbrechtQuote, TutorialLink } from './AlbrechtQuote';
 import { BrandPlaque } from '../../ui/common/BrandPlaque';
-import { PlayLink } from './links';
+import { SAVE_VERSION } from '../../shared/save-version';
+import { APP_VERSION, PlayLink } from './links';
 
 function DevelopmentNotice() {
   return (
@@ -9,7 +10,8 @@ function DevelopmentNotice() {
       <span>Kostenlos im Browser · Ohne Konto</span>
       <strong>In Entwicklung · Spielbarer Prototyp</strong>
       <span>
-        Fehler sind möglich. Spielstände können nach Updates inkompatibel sein.
+        Ältere Spielstände lassen sich nach einem Formatwechsel nicht mehr
+        laden. {!APP_VERSION && <>Vorschau · Spielstandformat {SAVE_VERSION}</>}
       </span>
     </aside>
   );

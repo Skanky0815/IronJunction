@@ -258,7 +258,7 @@ it('zeigt Wagenfamilien mit umschaltbaren gemeinsamen Fahrzeugmodellen', () => {
 it('introduces Falkenried and Westhafen staff with portrait, name, role and a quote as text', () => {
   render(<LandingPage />);
   const section = screen.getByRole('region', {
-    name: 'Die Stimmen im Betriebsfunk.',
+    name: 'Die Menschen hinter den Meldungen.',
   });
   const cards = within(section).getAllByRole('article');
   expect(cards).toHaveLength(14);
@@ -578,7 +578,7 @@ it('begleitet den Einstieg, die Hebelbank, das Sägewerk und die erste Fahrt mit
     [/Eisenbahnbetrieb in Deutschland/, /Guten Morgen/],
     [/An der Hebelbank/, /Zug aus Westhafen/],
     [/Vom Rundholz zum Brett/, /Stämme gehören/],
-    [/Die Stimmen im Betriebsfunk/, /Der Hering/],
+    [/Die Menschen hinter den Meldungen/, /Der Hering/],
     [/Fahrzeugverzeichnis/, /genügt die T 3/],
     [/Deine Schicht beginnt/, /andere Zugende/],
   ]) {

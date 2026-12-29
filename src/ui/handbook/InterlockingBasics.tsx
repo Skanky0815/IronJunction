@@ -134,10 +134,10 @@ export function MarkerSection() {
         ganzen Verband hinter das Signal.
       </p>
       <p>
-        Passt der Verband nicht vor die Tafel, kann die Lok per Funk eine
-        Freigabe anfordern. Unter „Rangierhalt“ in der Hebelleiste erlaubst du
-        diesem Verband eine Fahrt über die Tafel. Beim Richtungswechsel verfällt
-        die Freigabe. Streckenblock, Belegung und Fahrstraßen gelten weiterhin.
+        Passt der Verband nicht vor die Tafel, kann der Lokführer eine Freigabe
+        anfordern. Unter „Rangierhalt“ in der Hebelleiste erlaubst du diesem
+        Verband eine Fahrt über die Tafel. Beim Richtungswechsel verfällt die
+        Freigabe. Streckenblock, Belegung und Fahrstraßen gelten weiterhin.
       </p>
       <p>
         Der Prellbock mit Haltscheibe beendet jedes Stumpfgleis. Das rot-weiße

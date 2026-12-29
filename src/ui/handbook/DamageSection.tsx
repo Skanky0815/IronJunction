@@ -41,10 +41,9 @@ export function Damage() {
     <>
       <h3>Wenn die Lok liegen bleibt</h3>
       <p>
-        Schäden kommen nie zufällig. Der Lokführer warnt dich vorher über Funk.
-        Hörst du nicht darauf, bremst die Lok ab, sobald sie frei von Weichen
-        steht, und fährt nicht mehr aus eigener Kraft. Dampf und Geräusche
-        verstummen.
+        Schäden kommen nie zufällig. Der Lokführer warnt dich vorher. Hörst du
+        nicht darauf, bremst die Lok ab, sobald sie frei von Weichen steht, und
+        fährt nicht mehr aus eigener Kraft. Dampf und Geräusche verstummen.
       </p>
       <DamageList />
       <p>

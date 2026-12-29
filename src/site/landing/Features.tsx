@@ -1,3 +1,4 @@
+import { menuAvailable } from '../../levels/menu-availability';
 import { ArrowRight } from 'lucide-react';
 import type { LevelData } from '../../levels/catalog';
 import { StationPreview } from '../../ui/common/StationPreview';
@@ -7,6 +8,7 @@ const menus = import.meta.glob<LevelData['menu']>('../../levels/*/menu.ts', {
   import: 'menu',
 });
 const stations = Object.entries(menus)
+  .filter(([, menu]) => menuAvailable(menu))
   .map(([path, menu]) => ({ id: path.split('/').at(-2)!, menu }))
   .sort((a, b) => a.menu.order - b.menu.order);
 

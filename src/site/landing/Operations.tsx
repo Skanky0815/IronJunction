@@ -1,6 +1,6 @@
 import { AlbrechtQuote } from './AlbrechtQuote';
 import { GoodsBadge } from '../../ui/common/WagonGoods';
-import { ArrowRight, Radio, TrendingUp } from 'lucide-react';
+import { ArrowRight, ClipboardList, TrendingUp } from 'lucide-react';
 import { RadioAvatar } from '../../ui/radio/RadioAvatar';
 import { SawmillPicture } from './SawmillPicture';
 import type { AvatarKind } from '../../ui/radio/radio-view';
@@ -16,7 +16,7 @@ const MESSAGES: {
     kind: 'dispatcher',
     speaker: 'friedrich-lehmann',
     from: 'Friedrich Lehmann · Fdl Lindenau',
-    text: 'Hier Lindenau. Ick schick dir Üg 6705 rüber, Ankunft gegen 08:31.',
+    text: 'Hier Lindenau. Deine Üg 6705 is unterwegs. Gegen 08:31 isse bei dir.',
   },
   {
     kind: 'driver',
@@ -36,10 +36,10 @@ function RadioExamples() {
   return (
     <div
       className="landing-radio-examples"
-      aria-label="Beispiele für Funkmeldungen"
+      aria-label="Beispiele für Betriebsmeldungen"
     >
       <p className="landing-kicker">
-        <Radio size={15} aria-hidden="true" /> BETRIEBSFUNK · MELDUNGSBEISPIELE
+        <ClipboardList size={15} aria-hidden="true" /> EINGEGANGENE MELDUNGEN
       </p>
       {MESSAGES.map((message) => (
         <article key={message.from} className="landing-radio-message">
@@ -57,19 +57,23 @@ function RadioExamples() {
 function RadioCopy() {
   return (
     <div className="landing-operation-copy">
-      <p className="landing-kicker">BETRIEBLICHE KOMMUNIKATION</p>
+      <p className="landing-kicker">BETRIEBSMELDUNGEN · FALKENRIED</p>
       <h2 id="radio-title">
         „Hier Lindenau. <em>Übergabe kommt.“</em>
       </h2>
+      <AlbrechtQuote>
+        Nehmen Sie die drei Leeren gleich mit. Aber halten Sie mir die Einfahrt
+        frei!
+      </AlbrechtQuote>
       <p>
-        Um 08:31 Uhr soll der Güterzug aus Lindenau eintreffen. Die T 3 wartet
-        noch vor Signal A und im Sägewerk stehen drei leere Wagen zur Abholung
-        bereit. Was lässt sich vor der Einfahrt noch erledigen?
+        Du hast in Lindenau die Wagen mit Rundholz ausgewählt und eine Übergabe
+        angefordert. Um 08:31 Uhr soll sie eintreffen. Schafft die T 3 es vorher
+        noch, die leeren Wagen vom Sägewerk zu holen?
       </p>
       <p>
-        Im Betriebsfunk melden sich die Nachbarbahnhöfe, die Lokführer und die
-        Betriebe. Aus der Meldung springst du direkt zur Lok, zum Wagen oder ins
-        zuständige Stellwerk.
+        Der Fahrdienstleiter kündigt den Zug an, der Lokführer wartet vor Signal
+        A und das Sägewerk meldet die Wagen frei. Jede Meldung führt dich direkt
+        zur Lok, zum Wagen oder ins zuständige Stellwerk.
       </p>
     </div>
   );
@@ -79,7 +83,7 @@ export function RadioFeature() {
   return (
     <section
       className="landing-operation landing-width"
-      id="betriebsfunk"
+      id="meldungen"
       aria-labelledby="radio-title"
     >
       <RadioCopy />
@@ -144,7 +148,7 @@ function EconomyExample() {
 function EconomyCopy() {
   return (
     <div className="landing-operation-copy">
-      <p className="landing-kicker">WAREN, WAGEN UND MARK</p>
+      <p className="landing-kicker">GÜTERVERKEHR · SÄGEWERK</p>
       <h2 id="economy-title">
         Vom Rundholz <em>zum Brett.</em>
       </h2>
@@ -153,15 +157,15 @@ function EconomyCopy() {
         holen Sie ihn leer wieder ab, bevor der nächste kommt.
       </AlbrechtQuote>
       <p>
-        Aus Lindenau kommt Rundholz für Falkenried. Zwischen 6 und 18 Uhr
-        verarbeitet das Sägewerk die Stämme zu Schnittholz. Am zweiten Gleis
-        warten die Wagen für Westhafen. Fehlt der Nachschub, steht die Säge
-        still.
+        In Falkenried sägt das Werk die Stämme zu Brettern. Auf der
+        Auftragskarte weist du dem Schnittholz einen leeren Rungenwagen zu.
+        Wartest du auf die volle Ladung oder schickst du die ersten Bretter
+        gleich nach Westhafen?
       </p>
       <p>
-        Fracht und abgefertigte Züge bringen Geld in die Kasse. Kohle, Wasser,
-        Reparaturen und Fahrzeugunterhalt kosten Geld. Behalte das Kassenbuch im
-        Blick und investiere in zusätzliche Loks und Wagen.
+        Prüfe am Wagenzettel das Ziel, stelle deine Übergabe zusammen und plane
+        die Rückfahrt der Leerwagen. Im Kassenbuch siehst du, ob nach den
+        laufenden Kosten genug für einen weiteren Wagen bleibt.
       </p>
     </div>
   );

@@ -68,7 +68,7 @@ it('blendet im Westhafen fremde Meldungen nur während der Selbstfahrt aus', () 
   expect(screen.getByText(/other/)).toBeTruthy();
 });
 
-it('zeigt Strafen der Bahnaufsicht auch während der Selbstfahrt neben dem Funk', () => {
+it('zeigt Strafen der Bahnaufsicht auch während der Selbstfahrt neben den Meldungen', () => {
   const s = radioYard();
   const signal = s.network.signals.find((x) => x.id === 'Sp2')!;
   const { length } = s.network.edges.gleis1.geometry;

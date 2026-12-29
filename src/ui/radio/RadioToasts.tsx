@@ -74,7 +74,7 @@ export function RadioToasts({ ctx }: { ctx: AppCtx }) {
   return (
     <section
       className="radio-toasts"
-      aria-label="Funkmeldungen"
+      aria-label="Betriebsmeldungen"
       aria-live="polite"
       ref={feed.region}
       onMouseLeave={feed.resume}

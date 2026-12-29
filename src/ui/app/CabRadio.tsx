@@ -100,10 +100,10 @@ type ListProps = {
 };
 function List({ title, rows, page, pages, next, toggle }: ListProps) {
   return (
-    <section className="cab-radio" aria-label="Funk an Stellwerk">
+    <section className="cab-radio" aria-label="Anfrage ans Stellwerk">
       <header>
-        <b>Funk an Stellwerk</b>
-        <button onClick={toggle} aria-label="Funk schließen">
+        <b>Anfrage ans Stellwerk</b>
+        <button onClick={toggle} aria-label="Anfrage schließen">
           Esc ×
         </button>
       </header>
@@ -160,7 +160,7 @@ export function CabRadio(props: Props) {
   return (
     <>
       <button aria-expanded={!!menu} onClick={toggle}>
-        Funk · F
+        Anfrage · F
       </button>
       {menu && (
         <List

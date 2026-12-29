@@ -1,4 +1,4 @@
-import { Pause, Play, RadioTower } from 'lucide-react';
+import { Pause, Play, ClipboardList } from 'lucide-react';
 import type { AppCtx } from './derive';
 import { clock } from './derive';
 import { useShortcut } from '../keyboard/useShortcut';
@@ -83,14 +83,14 @@ export function HeaderOperations({ ctx }: { ctx: AppCtx }) {
         className={`radio-button secondary ${panels.logOpen ? 'active' : ''}`}
         aria-label={
           unread
-            ? `Funkprotokoll öffnen, ${unread} neue Meldungen`
-            : 'Funkprotokoll öffnen'
+            ? `Betriebsmeldungen öffnen, ${unread} neue ${unread === 1 ? 'Meldung' : 'Meldungen'}`
+            : 'Betriebsmeldungen öffnen'
         }
         aria-pressed={panels.logOpen}
         onClick={() => panels.setLogOpen(!panels.logOpen)}
       >
-        <RadioTower size={16} />
-        <span>Funk</span>
+        <ClipboardList size={16} />
+        <span>Meldungen</span>
         {unread > 0 && <span className="radio-badge">{unread}</span>}
       </button>
     </div>

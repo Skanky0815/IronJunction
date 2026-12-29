@@ -80,7 +80,7 @@ function FormationDecision() {
         Gebucht wird einmalig beim tatsächlichen Verlassen des Bahnhofs, nicht
         beim Anmelden. Bei einer Strafbuchung meldet sich der Beamte der
         Bahnaufsicht mit Zugnummer, Verstößen und Betrag; die Meldung findest du
-        im Funkprotokoll unter Warnungen. Abbrechen und Abmelden kosten nichts;
+        unter „Meldungen → Warnungen“. Abbrechen und Abmelden kosten nichts;
         sind die Verstöße bis zur Ausfahrt behoben, entfällt die Strafe.
       </p>
       <p>

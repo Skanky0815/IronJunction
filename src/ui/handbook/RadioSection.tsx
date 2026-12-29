@@ -49,11 +49,11 @@ function SampleCard([kind, from, text, jumps]: Sample) {
 function RadioFigure() {
   return (
     <figure className="hb-figure hb-radio-figure">
-      <div role="img" aria-label="Beispiele für Funkmeldungen">
+      <div role="img" aria-label="Beispiele für Betriebsmeldungen">
         {SAMPLES.map(SampleCard)}
       </div>
       <figcaption>
-        Funkmeldungen von Lokführer, Nachbarbahnhof und Betrieb
+        Betriebsmeldungen von Lokführer, Nachbarbahnhof und Betrieb
       </figcaption>
     </figure>
   );
@@ -66,10 +66,9 @@ function RadioPeople() {
       Zugmeldungen die Zugnummer und den Nachbarbahnhof. Bei Ladearbeiten
       erkennst du den Ansprechpartner aus dem Betriebsdialog wieder. Über die
       Meldung springst du direkt zum Fahrzeug oder Betrieb. Bei Selbstfahrt
-      erscheint der neueste Funkspruch von Fahrdienstleiter oder Rangierer für
-      deinen Zug in beiden Kameraansichten. Alle Meldungen findest du im
-      Funkverlauf. Unter „Optionen → Ansicht → Funk“ wählst du Mundart oder
-      Hochdeutsch.
+      siehst du in beiden Kameraansichten die letzte Meldung des
+      Fahrdienstleiters oder Rangierers für deinen Zug. Unter „Optionen →
+      Ansicht → Betriebsmeldungen“ wählst du Mundart oder Hochdeutsch.
     </p>
   );
 }
@@ -105,7 +104,7 @@ function RadioSenders() {
 
 export function RadioSection() {
   return (
-    <Section title="Funkmeldungen">
+    <Section title="Betriebsmeldungen">
       <RadioFigure />
       <h3>Absender und Meldungen</h3>
       <RadioPeople />
@@ -119,12 +118,12 @@ export function RadioSection() {
         </li>
         <li>
           Im Zeitraffer fasst eine Karte die Meldungen desselben Absenders
-          zusammen. Der Knopf <b>Funk</b> in der Kopfzeile zählt ungelesene
+          zusammen. Der Knopf <b>Meldungen</b> in der Kopfzeile zählt ungelesene
           Meldungen und öffnet das Protokoll. Dort schaltest du Kategorien ein
-          und aus; allgemeine Betriebsmeldungen (<b>Betrieb</b>) sind zunächst
+          und aus. Allgemeine Hinweise (<b>Betrieb</b>) sind zunächst
           ausgeblendet, deine Auswahl bleibt erhalten. <b>Protokoll leeren</b>{' '}
           entfernt die bisherigen Meldungen dauerhaft aus dem Protokoll, auch im
-          Spielstand; neue Meldungen erscheinen wie gewohnt.
+          Spielstand. Neue Meldungen erscheinen wie gewohnt.
         </li>
       </ul>
     </Section>

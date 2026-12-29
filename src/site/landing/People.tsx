@@ -98,15 +98,15 @@ export function People() {
     >
       <p className="landing-kicker">PERSONAL & BETRIEBE</p>
       <h2 id="people-title">
-        Die Stimmen <em>im Betriebsfunk.</em>
+        Die Menschen <em>hinter den Meldungen.</em>
       </h2>
       <AlbrechtQuote>
         Wenn Frau Aalbers am Fischschuppen nach einem Kühlwagen fragt, lassen
         Sie sie nicht warten. Der Hering richtet sich nicht nach dem Fahrplan.
       </AlbrechtQuote>
       <p className="landing-people-intro">
-        Vom Führerstand bis zum Westhafen hat jeder seine eigene Art, sich im
-        Betriebsfunk zu melden. Auf Wunsch sprechen alle Hochdeutsch.
+        Vom Führerstand bis zum Fischschuppen hat jeder seinen eigenen Ton. Auf
+        Wunsch sprechen alle Hochdeutsch.
       </p>
       <PeopleGrid />
     </section>

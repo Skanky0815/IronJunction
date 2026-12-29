@@ -180,12 +180,12 @@ it('opens and closes cab radio in place and sends the selected wagon by number',
   click('Lok übernehmen');
   key('f');
   const menu = () =>
-    screen.queryByRole('region', { name: 'Funk an Stellwerk' });
+    screen.queryByRole('region', { name: 'Anfrage ans Stellwerk' });
   expect(menu()).toBeTruthy();
   key('Escape');
   expect(menu()).toBeNull();
   click('Führerstand');
-  click('Funk · F');
+  click('Anfrage · F');
   expect(
     within(menu()!).getByRole('button', { name: /An den Wagen/ }),
   ).toBeTruthy();
@@ -249,7 +249,7 @@ it.each([
     const work = train().uncoupling!;
     run(uncouplingTimes(work).total - work.elapsed + 0.05);
     expect(train().uncoupling).toBeUndefined();
-    const calls = screen.getByRole('region', { name: 'Funkmeldungen' });
+    const calls = screen.getByRole('region', { name: 'Betriebsmeldungen' });
     expect(within(calls).getByRole('article').textContent).toContain(
       'wieder auf der Bühne',
     );

@@ -12,6 +12,25 @@ test('Landingpage bleibt ohne Simulation und führt zum eigenständigen Spiel', 
   );
   await expect(page.getByLabel('Entwicklungsstand')).toBeInViewport();
   await expect(page.getByTestId('world-map')).toHaveCount(0);
+  const sections = await page
+    .locator('main > section[id], #fuehrerstand')
+    .evaluateAll((items) => items.map((item) => item.id));
+  const links = [];
+  for (const nav of ['Seitennavigation', 'Stationen des Betriebstags']) {
+    const targets = await page
+      .getByRole('navigation', { name: nav })
+      .locator('a[href^="#"]')
+      .evaluateAll((items) =>
+        items.map((link) => link.getAttribute('href')!.slice(1)),
+      );
+    expect(targets).toEqual(sections.filter((id) => targets.includes(id)));
+    links.push(...targets);
+  }
+  expect(links.sort()).toEqual(sections.sort());
+  await page.getByRole('link', { name: 'Betriebstag', exact: true }).click();
+  await expect(page.locator('#shift-title')).toBeInViewport();
+  await page.getByRole('link', { name: 'Bergung', exact: true }).click();
+  await expect(page.locator('#rescue-title')).toBeInViewport();
   expect(workers).toEqual([]);
   await page.getByRole('link', { name: 'Spielen', exact: true }).click();
   await expect(page).toHaveURL(/\/spiel.html$/);
@@ -42,6 +61,15 @@ for (const width of [390, 1440]) {
     const bounds = await notice.boundingBox();
     expect(bounds!.x).toBeGreaterThanOrEqual(0);
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
+    const shift = page.locator('#betriebstag, #lokdienst, #bergung, #abend');
+    const photos = shift.locator('img[loading="lazy"]');
+    await expect(photos).toHaveCount(7);
+    for (const photo of await photos.all()) {
+      await photo.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .toBeGreaterThan(0);
+    }
     const images = page.locator('.landing-scenes img');
     await page.locator('#einblicke').scrollIntoViewIfNeeded();
     await expect(images).toHaveCount(5);

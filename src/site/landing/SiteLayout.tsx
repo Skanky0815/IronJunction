@@ -7,14 +7,17 @@ export function Header({ home = '' }: { home?: string }) {
         <a className="landing-nav-link" href={`${home}#spiel`}>
           Das Spiel
         </a>
-        <a className="landing-nav-link" href={`${home}#signale`}>
-          Stellwerk
+        <a className="landing-nav-link" href={`${home}#betriebstag`}>
+          Betriebstag
         </a>
         <a className="landing-nav-link" href={`${home}#bahnverwaltungen`}>
           Länderbahnen
         </a>
         <a className="landing-nav-link" href={`${home}#fuhrpark`}>
           Fuhrpark
+        </a>
+        <a className="landing-nav-link" href={`${home}#personal`}>
+          Personal
         </a>
         <a className="landing-nav-link" href={`${home}#einblicke`}>
           Einblicke

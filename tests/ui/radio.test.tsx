@@ -44,7 +44,7 @@ function setStock(game: ReturnType<typeof renderRadio>, amount: number) {
   );
 }
 
-describe('Funk', () => {
+describe('Betriebsmeldungen', () => {
   it('blendet neue Meldungen nach dem Schließen unter der Maus wieder aus', () => {
     vi.useFakeTimers();
     try {
@@ -53,7 +53,7 @@ describe('Funk', () => {
       game.send({ type: 'pause' });
       game.run(3);
       const calls = () =>
-        screen.queryByRole('region', { name: 'Funkmeldungen' });
+        screen.queryByRole('region', { name: 'Betriebsmeldungen' });
       const close = screen.getByRole('button', { name: 'Meldung schließen' });
       fireEvent.mouseOver(close);
       fireEvent.click(close);
@@ -70,7 +70,7 @@ describe('Funk', () => {
     }
   });
 
-  it('zeigt den letzten Rangiererruf als Funkkarte und alle Abstände im Funkprotokoll', () => {
+  it('zeigt den letzten Rangiererruf als Einblendung und alle Abstände im Protokoll', () => {
     const s = testgleisState();
     s.paused = false;
     const game = renderRadio(s);
@@ -82,13 +82,15 @@ describe('Funk', () => {
     send({ kind: 'brake', value: 0 });
     send({ kind: 'throttle', value: 100 });
     game.run(25);
-    const calls = screen.getByRole('region', { name: 'Funkmeldungen' });
+    const calls = screen.getByRole('region', { name: 'Betriebsmeldungen' });
     expect(within(calls).getByRole('article').textContent).toContain('Stopp!');
     expect(within(calls).queryByText(/Noch /)).toBeNull();
     fireEvent.click(
-      screen.getByRole('button', { name: /^Funkprotokoll öffnen/ }),
+      screen.getByRole('button', { name: /^Betriebsmeldungen öffnen/ }),
     );
-    const log = screen.getByRole('complementary', { name: 'Funkprotokoll' });
+    const log = screen.getByRole('complementary', {
+      name: 'Betriebsmeldungen',
+    });
     for (const call of ['Noch 10 Meter!', 'Noch 5 Meter!', 'Noch 2!', 'Stopp!'])
       expect(within(log).getByText(call, { exact: false })).toBeTruthy();
   });
@@ -99,22 +101,24 @@ describe('Funk', () => {
     const game = renderRadio(s);
     game.send({ type: 'service', kind: 'deslag', consistId: 'c1' });
     game.run(59);
-    expect(screen.queryByRole('region', { name: 'Funkmeldungen' })).toBeNull();
+    expect(
+      screen.queryByRole('region', { name: 'Betriebsmeldungen' }),
+    ).toBeNull();
     game.run(2);
-    const calls = screen.getByRole('region', { name: 'Funkmeldungen' });
+    const calls = screen.getByRole('region', { name: 'Betriebsmeldungen' });
     expect(calls.textContent).toContain('Otto Krüger');
     expect(calls.textContent).toContain('Aschkasten');
     expect(within(calls).getByRole('button', { name: 'Zur Lok' })).toBeTruthy();
   });
 
-  it('zeigt Emil Kroll beim ersten Schotter im Wagen im Funkfenster', () => {
+  it('zeigt Emil Kroll beim ersten Schotter im Wagen im Meldungsfenster', () => {
     const game = renderRadio(quarryGameSetup());
     game.send({ type: 'loadQuarry', consistId: 'c1' });
     game.send({ type: 'pause' });
     game.run(1);
     expect(screen.queryByText(/Emil vom Schotterwerk/)).toBeNull();
     game.run(2);
-    const toasts = screen.getByRole('region', { name: 'Funkmeldungen' });
+    const toasts = screen.getByRole('region', { name: 'Betriebsmeldungen' });
     expect(toasts.textContent).toContain('Emil Kroll');
     expect(toasts.textContent).toContain('Der Schotter läuft');
   });
@@ -132,18 +136,20 @@ describe('Funk', () => {
     expect(screen.getAllByText(/Schotter läuft wieder/)).toHaveLength(1);
   });
 
-  it('zeigt beim Start keine alten Meldungen und kein ungelesenes Funkzeichen', () => {
+  it('zeigt beim Start keine alten Meldungen und keine ungelesenen Meldungen', () => {
     renderRadio();
-    expect(screen.queryByRole('region', { name: 'Funkmeldungen' })).toBeNull();
     expect(
-      screen.getByRole('button', { name: 'Funkprotokoll öffnen' }),
+      screen.queryByRole('region', { name: 'Betriebsmeldungen' }),
+    ).toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Betriebsmeldungen öffnen' }),
     ).toBeTruthy();
   });
 
   it('blendet den Halt vor einem Signal ein und springt zu Lok und Stellwerk', () => {
     const game = renderRadio();
     haltAtSpW(game);
-    const toasts = screen.getByRole('region', { name: 'Funkmeldungen' });
+    const toasts = screen.getByRole('region', { name: 'Betriebsmeldungen' });
     expect(toasts.textContent).toMatch(
       /„Steh vor Signal Fw · Hs W\. Ick will nach [^“]+\.“/,
     );
@@ -173,12 +179,16 @@ describe('Funk', () => {
     haltAtSpW(game);
     fireEvent.click(
       screen.getByRole('button', {
-        name: 'Funkprotokoll öffnen, 1 neue Meldungen',
+        name: 'Betriebsmeldungen öffnen, 1 neue Meldung',
       }),
     );
-    const log = screen.getByRole('complementary', { name: 'Funkprotokoll' });
+    const log = screen.getByRole('complementary', {
+      name: 'Betriebsmeldungen',
+    });
     expect(within(log).getByRole('region', { name: 'Neu · 1' })).toBeTruthy();
-    expect(screen.queryByRole('region', { name: 'Funkmeldungen' })).toBeNull();
+    expect(
+      screen.queryByRole('region', { name: 'Betriebsmeldungen' }),
+    ).toBeNull();
     expect(log.textContent).toContain('Steh vor Signal Fw · Hs W');
     fireEvent.click(within(log).getByRole('button', { name: 'Lokführer' }));
     expect(log.textContent).not.toContain('Steh vor Signal Fw · Hs W');
@@ -186,11 +196,11 @@ describe('Funk', () => {
       within(log).getByRole('button', { name: 'Protokoll schließen' }),
     );
     expect(
-      screen.getByRole('button', { name: 'Funkprotokoll öffnen' }),
+      screen.getByRole('button', { name: 'Betriebsmeldungen öffnen' }),
     ).toBeTruthy();
   });
 
-  it('leert nur das Funkprotokoll, auch über Speichern und Laden hinweg', () => {
+  it('leert nur das Protokoll, auch über Speichern und Laden hinweg', () => {
     const game = renderRadio();
     game.send({
       type: 'planShunting',
@@ -201,10 +211,10 @@ describe('Funk', () => {
     game.run(1);
     const ledger = structuredClone(game.latest.state.ledger);
     fireEvent.click(
-      screen.getByRole('button', { name: /^Funkprotokoll öffnen/ }),
+      screen.getByRole('button', { name: /^Betriebsmeldungen öffnen/ }),
     );
     const log = () =>
-      screen.getByRole('complementary', { name: 'Funkprotokoll' });
+      screen.getByRole('complementary', { name: 'Betriebsmeldungen' });
     const clear = () =>
       within(log()).getByRole('button', { name: 'Protokoll leeren' });
     expect(log().textContent).toContain('Ziel: Gleis 5');
@@ -228,7 +238,7 @@ describe('Funk', () => {
     haltAtSpW(game);
     const open = () =>
       fireEvent.click(
-        screen.getByRole('button', { name: /^Funkprotokoll öffnen/ }),
+        screen.getByRole('button', { name: /^Betriebsmeldungen öffnen/ }),
       );
     const close = () =>
       fireEvent.click(
@@ -236,7 +246,7 @@ describe('Funk', () => {
       );
     open();
     const log = () =>
-      screen.getByRole('complementary', { name: 'Funkprotokoll' });
+      screen.getByRole('complementary', { name: 'Betriebsmeldungen' });
     const system = () => within(log()).getByRole('button', { name: 'Betrieb' });
     expect(system().getAttribute('aria-pressed')).toBe('false');
     expect(log().textContent).not.toContain('Fahrstraße');
@@ -262,14 +272,17 @@ describe('Funk', () => {
     });
     game.send({ type: 'startShunting', locomotiveId: 'lok-01' });
     game.run(1);
-    const toasts = () => screen.getByRole('region', { name: 'Funkmeldungen' });
+    const toasts = () =>
+      screen.getByRole('region', { name: 'Betriebsmeldungen' });
     expect(toasts().textContent).toContain(
       '„Ick fang jetzt an, Ziel: Gleis 5.“',
     );
     openOptions();
     fireEvent.click(screen.getByRole('tab', { name: 'Ansicht' }));
     fireEvent.click(
-      screen.getByRole('switch', { name: 'Regionale Sprachfärbung im Funk' }),
+      screen.getByRole('switch', {
+        name: 'Regionale Sprachfärbung in Meldungen',
+      }),
     );
     expect(toasts().textContent).toContain(
       '„Ich fange jetzt mit dem Rangierauftrag an, Ziel: Gleis 5.“',
@@ -286,19 +299,23 @@ describe('Funk', () => {
   it('zählt eine per Knopf oder X bestätigte Meldung nicht mehr als neu', () => {
     const game = renderRadio();
     haltAtSpW(game);
-    const toasts = screen.getByRole('region', { name: 'Funkmeldungen' });
+    const toasts = screen.getByRole('region', { name: 'Betriebsmeldungen' });
     fireEvent.click(within(toasts).getByRole('button', { name: 'Zur Lok' }));
     expect(
-      screen.getByRole('button', { name: 'Funkprotokoll öffnen' }),
+      screen.getByRole('button', { name: 'Betriebsmeldungen öffnen' }),
     ).toBeTruthy();
     fireEvent.click(
       within(toasts).getByRole('button', { name: 'Meldung schließen' }),
     );
-    expect(screen.queryByRole('region', { name: 'Funkmeldungen' })).toBeNull();
+    expect(
+      screen.queryByRole('region', { name: 'Betriebsmeldungen' }),
+    ).toBeNull();
     fireEvent.click(
-      screen.getByRole('button', { name: 'Funkprotokoll öffnen' }),
+      screen.getByRole('button', { name: 'Betriebsmeldungen öffnen' }),
     );
-    const log = screen.getByRole('complementary', { name: 'Funkprotokoll' });
+    const log = screen.getByRole('complementary', {
+      name: 'Betriebsmeldungen',
+    });
     expect(within(log).queryByRole('region', { name: /^Neu/ })).toBeNull();
     expect(
       within(log).getByRole('region', { name: 'Früher' }).textContent,

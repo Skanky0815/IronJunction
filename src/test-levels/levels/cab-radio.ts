@@ -32,12 +32,12 @@ export function radioYard() {
 export const levels = (): TestLevel[] => [
   {
     id: 'e2e-hafenfunk',
-    title: { name: 'Westhafen', kind: 'Funk · T 16.1' },
+    title: { name: 'Westhafen', kind: 'Anfrage · T 16.1' },
     build: harbourRadio,
   },
   {
     id: 'e2e-rangierfunk',
-    title: { name: 'Mühlgrund', kind: 'Funk · Umsetzen' },
+    title: { name: 'Mühlgrund', kind: 'Anfrage · Umsetzen' },
     build: radioYard,
   },
 ];

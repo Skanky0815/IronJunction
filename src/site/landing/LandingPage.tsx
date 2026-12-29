@@ -1,6 +1,7 @@
 import { AlbrechtQuote, TutorialLink } from './AlbrechtQuote';
 import { useEffect } from 'react';
 import { BrandPlaque } from '../../ui/common/BrandPlaque';
+import { ShiftStart, Depot, Rescue, Evening } from './Shift';
 import { Hero } from './Hero';
 import { Features } from './Features';
 import { Signals } from './Signals';
@@ -37,17 +38,23 @@ function Invitation() {
 
 function useSectionAnchor() {
   useEffect(() => {
-    const id = location.hash.slice(1);
+    const id =
+      location.hash === '#betriebsfunk' ? 'meldungen' : location.hash.slice(1);
     if (
       [
         'inhalt',
         'spiel',
-        'betriebsfunk',
+        'betriebstag',
+        'fuehrerstand',
+        'signale',
+        'meldungen',
         'warenverkehr',
+        'lokdienst',
+        'bergung',
+        'abend',
         'bahnverwaltungen',
         'fuhrpark',
         'personal',
-        'signale',
         'einblicke',
       ].includes(id)
     )
@@ -66,9 +73,13 @@ export function LandingPage() {
       <main id="inhalt">
         <Hero />
         <Features />
+        <ShiftStart />
         <Signals />
         <RadioFeature />
         <EconomyFeature />
+        <Depot />
+        <Rescue />
+        <Evening />
         <RailwayMap />
         <Fleet />
         <People />

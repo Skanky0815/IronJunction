@@ -73,7 +73,7 @@ it('zeigt an jedem Hafenbetrieb die zuständige Person mit Porträt und Wagenhin
   expect(siteCharacter(s, 'f1a')).toBe(siteCharacter(s, 'f1'));
 });
 
-it('liest Dialekt und Begrüßung aus dem aktiven Level und beachtet die Funkoption', () => {
+it('liest Dialekt und Begrüßung aus dem aktiven Level und beachtet die Sprachoption', () => {
   const level = levelData('kleinwalde');
   const voices = level.voices;
   const s = startStation(level.id, false);

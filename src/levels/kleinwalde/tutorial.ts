@@ -140,8 +140,8 @@ export const tutorial: TutorialPlan = {
         {
           kind: 'visit',
           target: 'radio',
-          label: 'Funk und Meldungen',
-          text: 'Öffnen Sie „Funk“. Im Protokoll stehen Meldungen der Mannschaft und Hinweise, etwa warum eine Fahrt wartet. Schließen Sie das Protokoll danach wieder.',
+          label: 'Betriebsmeldungen',
+          text: 'Öffnen Sie „Meldungen“. Im Protokoll stehen Meldungen der Mannschaft und Hinweise, etwa warum eine Fahrt wartet. Schließen Sie das Protokoll danach wieder.',
         },
         {
           kind: 'turnout',

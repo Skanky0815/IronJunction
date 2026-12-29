@@ -113,7 +113,7 @@ describe('Handbuch', () => {
       'Entschlacken',
       'Rauchkammer reinigen',
       'Lore',
-      'Funk',
+      'Meldung vom Lokführer',
     ])
       expect(service.textContent).toContain(word);
     expect(service.textContent).not.toContain('Ladearbeiten starten');
@@ -124,9 +124,11 @@ describe('Handbuch', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Handbuch' }));
     const book = screen.getByRole('dialog', { name: 'Handbuch' });
     fireEvent.click(within(book).getByRole('tab', { name: 'Betrieb' }));
-    const radio = section(book, 'Funkmeldungen');
+    const radio = section(book, 'Betriebsmeldungen');
     expect(
-      within(radio).getByRole('img', { name: 'Beispiele für Funkmeldungen' }),
+      within(radio).getByRole('img', {
+        name: 'Beispiele für Betriebsmeldungen',
+      }),
     ).toBeTruthy();
     expect(radio.querySelectorAll('.radio-avatar')).toHaveLength(3);
     expect(radio.textContent).toContain(

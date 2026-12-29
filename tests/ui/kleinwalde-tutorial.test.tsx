@@ -34,7 +34,7 @@ it('erklärt die Bedienung und überlässt die Einfahrt dem Spieler', () => {
   fireEvent.click(screen.getByRole('button', { name: /Bahnhof$/ }));
   highlighted('Vorsignal Va');
   click('Vorsignal Va');
-  expect(lesson().queryByText(/Funk und Meldungen/)).toBeNull();
+  expect(lesson().queryByText(/Betriebsmeldungen/)).toBeNull();
   highlighted('Handbuch');
   click('Handbuch');
   click('Handbuch schließen');
@@ -92,8 +92,10 @@ it('erklärt die Bedienung und überlässt die Einfahrt dem Spieler', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Rangierfahrt' }));
   click('Nach Fahrzeug 1 trennen');
   game.run(120);
-  expect(lesson().getByText(/Funk und Meldungen/)).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: /Funkprotokoll öffnen/ }));
+  expect(lesson().getByText(/Betriebsmeldungen/)).toBeTruthy();
+  fireEvent.click(
+    screen.getByRole('button', { name: /Betriebsmeldungen öffnen/ }),
+  );
   expect(screen.queryByText('Keine Meldungen.')).toBeNull();
   expect(
     screen.queryByText('Keine Meldungen in diesen Kategorien.'),

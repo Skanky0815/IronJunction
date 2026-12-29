@@ -33,8 +33,8 @@ async function checkRadio(page: Page) {
   const button = (name: string) =>
     page.getByRole('button', { name, exact: true });
   await button('Lok übernehmen').click();
-  const radio = page.getByRole('region', { name: 'Funk an Stellwerk' });
-  await expect(button('Funk · F')).toBeVisible();
+  const radio = page.getByRole('region', { name: 'Anfrage ans Stellwerk' });
+  await expect(button('Anfrage · F')).toBeVisible();
   await page.keyboard.press('f');
   await expect(radio).toBeInViewport({ ratio: 1 });
   await button('Führerstand').click();
