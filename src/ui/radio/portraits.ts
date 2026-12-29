@@ -19,6 +19,7 @@ import fritz from '../../rendering/assets/portraits/fritz-mertens.webp';
 import willi from '../../rendering/assets/portraits/willi-boettcher.webp';
 import emil from '../../rendering/assets/portraits/emil-kroll.webp';
 import paul from '../../rendering/assets/portraits/paul-ebert.webp';
+import frieda from '../../rendering/assets/portraits/frieda-noack.webp';
 import maenne from '../../rendering/assets/portraits/maenne-schulze.webp';
 import friedrich from '../../rendering/assets/portraits/friedrich-lehmann.webp';
 import gustav from '../../rendering/assets/portraits/gustav-martens.webp';
@@ -45,6 +46,7 @@ const PORTRAITS: Partial<Record<CharacterId, string>> = {
   'willi-boettcher': willi,
   'emil-kroll': emil,
   'paul-ebert': paul,
+  'frieda-noack': frieda,
   'maenne-schulze': maenne,
   'friedrich-lehmann': friedrich,
   'gustav-martens': gustav,

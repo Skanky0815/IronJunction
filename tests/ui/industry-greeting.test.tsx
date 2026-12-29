@@ -19,6 +19,14 @@ describe('Begrüßung im Betriebsdialog', () => {
     expect(within(greeting).getByRole('img', { name: 'Willi Böttcher' }));
   });
 
+  it('zeigt Frieda Noack an der Falkenrieder Freiladerampe', () => {
+    const game = renderShell();
+    act(() => game.latest.ctx!.ui.panels.setIndustryDialog('freeRamp'));
+    const greeting = within(screen.getByTestId('industry-greeting'));
+    const image = greeting.getByRole('img', { name: 'Frieda Noack' });
+    expect(image.getAttribute('src')).toContain('frieda-noack.webp');
+  });
+
   it('follows the facts and the chosen dialect', () => {
     const s = createWorld();
     s.time = 23 * 3600;
