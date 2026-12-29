@@ -58,15 +58,20 @@ function Supply() {
         abbrechen“ beendet den Vorgang kostenfrei. Den Lagerbestand findest du
         in der Betriebsübersicht. Beim Fahren wird kein Sand verbraucht.
       </p>
-      <p>
-        <b>Wasserfassen</b> dauert 45 Sekunden. Du hörst das Wasser, sobald der
-        Ausleger eingeschwenkt ist. Am gemeinsamen Kran von P3 und P4 in
-        Westhafen stellst du die Handweichen zum gewünschten Gleis. Der Kran
-        bedient jeweils eine Lok. Die Laterne am Kran zeigt Rot, solange der
-        Ausleger über dem Gleis steht, und Weiß, sobald er wieder parallel zum
-        Gleis steht.
-      </p>
+      <WaterService />
     </>
+  );
+}
+
+function WaterService() {
+  return (
+    <p>
+      <b>Wasserfassen</b> dauert 45 Sekunden. Du hörst das Wasser, sobald der
+      Ausleger eingeschwenkt ist. Am gemeinsamen Kran von P3 und P4 in Westhafen
+      stellst du die Handweichen zum gewünschten Gleis. Der Kran bedient jeweils
+      eine Lok. Die Laterne am Kran zeigt Rot, solange der Ausleger über dem
+      Gleis steht, und Weiß, sobald er wieder parallel zum Gleis steht.
+    </p>
   );
 }
 

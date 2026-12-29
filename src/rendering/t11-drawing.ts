@@ -103,6 +103,10 @@ export function cityPlates(key: CityVariant): Plaque[] {
       ['cab', -2.75, 1.3, 1.79, { text: 'T 5.1', height: 0.12 }],
     ];
   if (key === 't51') return berlinPlates;
+  return t9AndLaterPlates(key);
+}
+
+function t9AndLaterPlates(key: CityVariant): Plaque[] {
   if (key === 't91') return colognePlates;
   if (key === 't92')
     return [

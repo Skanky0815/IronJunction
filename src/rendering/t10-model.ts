@@ -292,6 +292,7 @@ function cabSide(s: number) {
   ]);
 }
 function cabDoor(s: number) {
+  const handle = (offset: number) => p(door + offset, s * 1.29, 2.61);
   const y = s * 1.235;
   return t11Part('cab-door:' + s, [
     box(door - 0.35, y - 0.04, deck, 0.7, 0.08, 0.94, green),
@@ -304,12 +305,7 @@ function cabDoor(s: number) {
       ),
     ),
     tube(p(door - 0.34, y, 2.78), p(door + 0.34, y, 2.78), 0.021, greenLight),
-    tube(
-      p(door + 0.14, s * 1.29, 2.61),
-      p(door + 0.29, s * 1.29, 2.61),
-      0.019,
-      black,
-    ),
+    tube(handle(0.14), handle(0.29), 0.019, black),
     ...sides.map((k) =>
       surface(
         [
