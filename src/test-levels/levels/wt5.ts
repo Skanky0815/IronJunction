@@ -15,6 +15,7 @@ export const levels = () =>
     tankLevel(f, cityLayouts.t91),
     tankLevel(f, cityLayouts.t51),
     tankLevel(f, cityLayouts.t52),
+    tankLevel(f, cityLayouts.t7),
     tankLevel(f, cityLayouts.t6),
   ]);
 function tankLevel(facing: 1 | -1, g: { model: string }): TestLevel {

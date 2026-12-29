@@ -32,7 +32,7 @@ function ServiceApproach() {
       automatischem Stellwerk selbst. Im Handbetrieb musst du den Fahrweg
       freigeben. „Anhalten“ oder ein neues Ziel hebt den vorgemerkten Dienst
       auf. Während der Arbeit sind Fahren, Richtungswechsel und Kuppeln
-      gesperrt. Der Lokführer meldet den Abschluss jedes Dienstes über Funk.
+      gesperrt. Nach jedem Dienst erhältst du eine Meldung vom Lokführer.
     </p>
   );
 }
@@ -43,10 +43,11 @@ function Supply() {
       <h3>Sand, Wasser und Kohle</h3>
       <p>
         Wähle je nach Bedarf Sandturm, Wasserkran oder Bekohlung. Bei mehreren
-        Halten planst du die Reihenfolge im Rangierauftrag. Bei
-        Schlepptenderloks gehen Wasser und Kohle in den Tender. Die G 12.1 fasst
-        21,5 m³ Wasser, die G 12 nur 20 m³. Beide sächsischen XIII H fassen 21
-        m³. Die Bauart von 1917 fährt bis 60 km/h, die spätere bis 65 km/h.
+        Halten planst du die Reihenfolge im Rangierauftrag. Die T 7 führt 5 m³
+        Wasser und 1,5 t Kohle auf der Lok mit. Bei Schlepptenderloks gehen
+        Wasser und Kohle in den Tender. Die G 12.1 fasst 21,5 m³ Wasser, die G
+        12 nur 20 m³. Beide sächsischen XIII H fassen 21 m³. Die Bauart von 1917
+        fährt bis 60 km/h, die spätere bis 65 km/h.
       </p>
       <p>
         <b>Besanden</b> dauert 30 Sekunden. Alle Sandtürme eines Bahnhofs teilen

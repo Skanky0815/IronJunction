@@ -78,7 +78,8 @@ function sandPipes(side: number, key: CityKey) {
 
 function cylinderSupply(side: number, key: CityKey) {
   const layout = cityLayouts[key];
-  const start = layout.leadingAxle - 0.12;
+  const start =
+    ('leadingAxle' in layout ? layout.leadingAxle : layout.chimney) - 0.12;
   const end = 2.84 + (layout.axles[1] - T11.axles[1]);
   const path = [
     point(start, side * 0.48, 1.5),

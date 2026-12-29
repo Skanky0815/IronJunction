@@ -1,3 +1,4 @@
+import { t7Cylinders, t7Motion } from './t7-motion';
 import { wannseeDeckZ } from './t11-lamps';
 import { mainzGuide, mainzMotion, mainzCylinder } from './t92-chassis';
 import { lining } from './prussian-tank-lining';
@@ -47,6 +48,11 @@ const t12Guide = {
   deck: 1.525,
 };
 export function t11MotionGear(rotation = 0, key: CityKey = 't11'): Part[] {
+  if (key === 't7')
+    return [-1, 1].flatMap((s) => [
+      ...t7Cylinders(s),
+      ...t7Motion(s, rotation),
+    ]);
   if (key === 't6')
     return wittfeldGear(baseGear(rotation, 't11', 1.72), rotation);
   if (key === 't52')
@@ -282,6 +288,7 @@ export function t11MovingGear(
   rotation: number,
   key: CityKey = 't11',
 ): Part[] {
+  if (key === 't7') return t7Motion(side, rotation);
   if (key === 't6')
     return wittfeldGear(t11MovingGear(side, rotation, 't11'), rotation);
   if (key === 't52')

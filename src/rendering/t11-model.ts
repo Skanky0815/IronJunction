@@ -1,3 +1,4 @@
+import { t7Body } from './t7-model';
 import { cityLining } from './t11-lining';
 import { isT13 } from '../shared/t13-layout';
 import { placedUnion } from './t13-model';
@@ -47,17 +48,7 @@ export function t11Parts(
     ...t11MotionGear(motion.rotation, key),
     ...(chassis
       ? []
-      : [
-          ...cityBody(key, [
-            ...(key === 't51' || key === 't52' ? [] : t11Boiler()),
-            ...t11Cab(key === 't91' || key === 't92' ? 0.165 : undefined),
-            ...t11Tanks(),
-            ...t11Lamps(),
-            ...(key === 't51' || key === 't52' ? [] : t11Details(key)),
-            ...cityLining(key),
-          ]),
-          ...cityHatches(key, t11Hatches(motion, key)),
-        ]),
+      : [...upperBody(key), ...cityHatches(key, t11Hatches(motion, key))]),
   ];
 }
 export function placedT11Parts(
@@ -78,4 +69,16 @@ export function placedT11Parts(
     ),
     variant,
   );
+}
+
+function upperBody(key: CityKey) {
+  if (key === 't7') return t7Body();
+  return cityBody(key, [
+    ...(key === 't51' || key === 't52' ? [] : t11Boiler()),
+    ...t11Cab(key === 't91' || key === 't92' ? 0.165 : undefined),
+    ...t11Tanks(),
+    ...t11Lamps(),
+    ...(key === 't51' || key === 't52' ? [] : t11Details(key)),
+    ...cityLining(key),
+  ]);
 }

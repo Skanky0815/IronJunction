@@ -11,7 +11,9 @@ import type { T11Motion } from './t11-motion';
 
 export const isT11MovingPart = (p: { id: string }) =>
   /:(spokes|counterweight)$/.test(p.id) ||
-  /^t1[13]:(coupling-rod|connecting-rod|heusinger-gear|hatch):/.test(p.id);
+  /^t1[13]:(coupling-rod|connecting-rod|allan-gear|heusinger-gear|hatch):/.test(
+    p.id,
+  );
 export function placedT11MovingParts(
   angle: number,
   motion: T11Motion,

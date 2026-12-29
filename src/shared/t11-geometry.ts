@@ -36,6 +36,8 @@ export function cityNumber(
   index: number,
   use: 'purchase' | 'service',
 ) {
+  if (key === 't7')
+    return 'T 7 · ' + (6209 + 2 * (index - 1) + (use === 'service' ? 1 : 0));
   if (key === 't6') return t6Number(index, use);
   if (key === 't51' || key === 't52') return t5Number(key, index, use);
   if (key === 't91') return t91Number(index, use);
@@ -56,14 +58,23 @@ export function t6Number(index: number, use: 'purchase' | 'service') {
 export function t91Number(index: number, use: 'purchase' | 'service') {
   return 'T 9.1 · ' + (7270 + 2 * (index - 1) + (use === 'service' ? 1 : 0));
 }
+export const T7_LOWER = 0.16;
+export const T7_CAB = { front: -1.76, rear: -3.83, door: -3.14 };
 export const T91_DROP = 0.21;
 export const T51_DROP = 0.16;
 export const cityDrop = (key: string) =>
-  key === 't51' || key === 't52' ? T51_DROP : key === 't91' ? T91_DROP : 0;
+  key === 't7'
+    ? 0.1 + T7_LOWER
+    : key === 't51' || key === 't52'
+      ? T51_DROP
+      : key === 't91'
+        ? T91_DROP
+        : 0;
 export const waterShift = (key: string) =>
   key === 't51' ? -0.18 : key === 't52' ? 1.31 : 0;
 const berlinExtension = (11.685 - 11.19) / 2;
 export const cityOffsets = {
+  t7: { extension: -0.815, water: -0.105 - T7_LOWER, cab: -2.97 - T7_CAB.door },
   t6: { extension: (13.4 - 11.19) / 2, water: 0.075, cab: 1.52 },
   t52: { extension: (10.856 - 11.19) / 2, water: 0.035, cab: 0.61 },
   t51: { extension: berlinExtension, water: -0.42, cab: 0.88 },
@@ -74,6 +85,7 @@ export const cityOffsets = {
   t12: { extension: (11.8 - 11.19) / 2, water: 0.115, cab: 0.78 },
 };
 export const citySand = {
+  t7: { x: 0.64, y: 0, z: 3.085 - T7_LOWER },
   t6: { x: -0.105, y: 0, z: 3.625 },
   t52: { x: -0.4, y: 0, z: 3.145 },
   t51: { x: 1.05, y: 0, z: 3.145 },
@@ -82,7 +94,12 @@ export const citySand = {
   t93: { x: -0.94, y: 0, z: 3.55 },
   t12: { x: -1.33, y: 0, z: 3.635 },
 };
-export const cabExtension = (key: string) => (key === 't52' ? 0.22 : 0);
+export const cabExtension = (key: string) =>
+  key === 't7'
+    ? T11_GEOMETRY.cabRear - cityOffsets.t7.extension - T7_CAB.rear
+    : key === 't52'
+      ? 0.22
+      : 0;
 export function t11ServicePoints(
   kind: 'water' | 'coal',
   key: keyof typeof cityOffsets = 't11',

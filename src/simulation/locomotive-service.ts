@@ -28,6 +28,11 @@ const prussianServices: Record<string, ServiceClass> = {
     tractiveEffort: 95,
     info: 'Dreizylindrige Stadtbahnlok für Personenzüge bis 75 km/h. Sie beschleunigt schwerere Züge besser als die T 5.2, braucht aber mehr Platz im Gleis.',
   },
+  'T 7': {
+    categories: ['Üb', 'Lz'],
+    tractiveEffort: 80,
+    info: 'Die T 7 rangiert und zieht kurze Übergaben mit bis zu 45 km/h. Drei gekuppelte Achsen und 9,56 m Länge eignen sich für kurze Bahnhofsgleise.',
+  },
   'T 9.1': {
     categories: ['P', 'Ng', 'Üb', 'Lz'],
     tractiveEffort: 85,

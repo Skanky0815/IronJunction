@@ -1,3 +1,4 @@
+import { t7Frame } from './t7-model';
 import { wittfeldFrame } from './t6-model';
 import { wannseeDeck, wannseeFrame } from './t52-model';
 import { berlinFrame } from './t51-model';
@@ -12,6 +13,7 @@ import { wagonCoupling } from './goods-wagon-coupling';
 import { T11, t11Part } from './t11-spec';
 
 export function t11Frame(key: CityKey = 't11') {
+  if (key === 't7') return t7Frame(bufferBeam, steps);
   if (key === 't6')
     return [
       ...wittfeldFrame(),

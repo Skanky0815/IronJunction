@@ -1,4 +1,4 @@
-import { T91_DROP } from '../shared/t11-geometry';
+import { T91_DROP, T7_LOWER, T7_CAB } from '../shared/t11-geometry';
 import { isT13 } from '../shared/t13-layout';
 import { unionPlates } from './t13-model';
 import { t9Signs } from './t9-wuerttemberg';
@@ -80,6 +80,7 @@ const wannseePlates: Plaque[] = [
 ];
 export function cityPlates(key: CityVariant): Plaque[] {
   if (isT13(key)) return unionPlates(key);
+  if (key === 't7') return t7Plates;
   if (key === 't6') return wittfeldPlates;
   if (key === 't52') return wannseePlates;
   if (key === 't51') return berlinPlates;
@@ -107,3 +108,14 @@ export function cityPlates(key: CityVariant): Plaque[] {
     ...cabSigns(-2.44, 1.3, (1.56 + 2.78) / 2),
   ];
 }
+
+const t7Plates: Plaque[] = [
+  [
+    'front',
+    T7_CAB.front + 0.8,
+    1.28,
+    2.025 - T7_LOWER,
+    { text: '', serial: true, height: 0.18 },
+  ],
+  ...cabSigns(T7_CAB.front - 0.51, 1.28, 2.02 - T7_LOWER),
+];

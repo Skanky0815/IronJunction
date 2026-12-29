@@ -102,6 +102,7 @@ function ownFrame(key: CityKey, id: string) {
 }
 export function cityFrame(key: CityKey, parts: Part[]) {
   if (key === 't11') return parts;
+  if (key === 't7') return parts;
   const d = cityExtension(key),
     lead = cityLayouts[key].leadingAxle - T11.leadingAxle;
   const frameX = mapFrameX(key, d, lead);
@@ -136,6 +137,12 @@ export function cityHatches(key: CityKey, parts: Part[]) {
       return shift(p, -cityExtension(key), -cityDrop(key));
     if (p.id.startsWith('t11:hatch:water'))
       return shift(p, waterShift(key), cityOffsets[key].water);
+    if (key === 't7')
+      return shift(
+        p,
+        citySand.t7.x - 0.225,
+        citySand.t7.z - 0.045 - 3.53 - T11.boilerLift,
+      );
     if (key === 't6')
       return shift(p, -0.33, 2.52 - T11.boilerZ - T11.boilerLift);
     if (key === 't91')

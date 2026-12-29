@@ -98,7 +98,7 @@ export function twinWindows(side: number, hot: boolean) {
     ),
   ]);
 }
-function roundedWindow(x: number, y: number) {
+export function roundedWindow(x: number, y: number) {
   const corners = [
     [x + 0.275, 3.37],
     [x + 0.1, 3.37],

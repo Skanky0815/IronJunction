@@ -1,8 +1,9 @@
+import { T7_CAB, T7_LOWER } from '../../shared/t11-geometry';
 import { cityLayouts } from '../t11-layout';
 import { point as at, type Vec3 } from '../modular/assembly';
 import type { SteamPoints } from './steam-points';
 function citySteam(
-  key: 't6' | 't52' | 't51' | 't91' | 't92',
+  key: 't7' | 't6' | 't52' | 't51' | 't91' | 't92',
   cylinder: Vec3,
   valve = at(-1.35, 0, 3.4),
 ): SteamPoints {
@@ -17,6 +18,11 @@ function citySteam(
   };
 }
 export const citySteamPoints = {
+  [cityLayouts.t7.model]: citySteam(
+    't7',
+    at(3.12, 1.14, 0.73),
+    at(T7_CAB.front + 0.195, 0, 3.3 - T7_LOWER),
+  ),
   [cityLayouts.t6.model]: citySteam(
     't6',
     at(2.81, 1.12, 0.94),

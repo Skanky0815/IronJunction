@@ -1364,3 +1364,9 @@ Die Nummern beginnen für Käufe bei 2201 und für Dienstloks bei 2202. Die Zwei
 ### Württembergischer Gepäckwagen GEP 13
 
 Der [Eintrag 65022 der Spur-N-Datenbank](https://www.spur-n-datenbank.de/cbliste_1.php?kat=BRA018) ordnet den grünen GEP 13 den württembergischen Amerikanern zu. Die [BRAWA-Modellübersicht](https://www.brawa.de/fileadmin/user_upload/produkte/downloads/bedienungsanleitungen/65023_BRAWA_BA.pdf) dient zur Einordnung der mittigen Schiebetür. Der Entwurf übernimmt Länge und Drehgestelle vom BC 39. Die einflügeligen Stirntüren schlagen nach innen auf, wie im Grundriss des [amerikanischen Musterwagens von 1846](https://commons.wikimedia.org/wiki/File:KWSTE_amerikanischer_Musterwagen_von_1846.jpg). Für den GEP 13 selbst liegt kein Grundriss vor, Türbreite und Anschlagseite bleiben Annahmen. Fenster, Innenausstattung, 1865 als Baujahr, 16 t Eigengewicht, 5 t Expressgut, 60 km/h, 10 t Handbremsgewicht und fortlaufende Nummern ab 13 sind Annahmen.
+
+### Preußische T 7 (#93)
+
+Der Entwurf orientiert sich am preußischen Dreikuppler des Musterblatts III-4c ab 1881. [Gattungsübersicht mit Lieferfoto](https://de.wikipedia.org/wiki/Preu%C3%9Fische_T_7) und [Loco-Info](https://www.loco-info.com/locomotive/12325?lng=de) liefern 9,56 m Länge über Puffer, 3,70 m Radstand, 1,33 m Raddurchmesser und 630 mm Kolbenhub. Die gleichmäßige Aufteilung des Radstands, Kesselhöhe und Lage der Füllöffnungen sind Annäherungen. Das äußere Allan-Gestänge ist vereinfacht.
+
+Für Fensterteilung, Wasserkästen und Schornstein dient das [PMT-Modell 30201](https://fischer-modell.de/Hersteller/PMT/Spur-H0/Lokomotiven/Dampflok/PMT-30201-Dampflok-Preussische-T-7-Ep-I) als Formvergleich. Keine Bildübernahme. Die 6209 ist die vorhandene Katalognummer im Spiel, keine Zuordnung zum fotografierten Exemplar. Kauf und Dienst zählen ab 6209 bzw. 6210 in Zweierschritten. 80 kN Anfahrzugkraft sind ein Spielwert für den Verschub und kurze Übergaben.

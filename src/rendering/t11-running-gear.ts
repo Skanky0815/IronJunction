@@ -1,3 +1,4 @@
+import { t7Suspension, t7Guides } from './t7-frame-side';
 import { wannseeTruck } from './t52-model';
 import { cityRunners, cityLayouts, type CityKey } from './t11-layout';
 import { point } from './modular/assembly';
@@ -20,20 +21,30 @@ export function t11RunningGear(rotation = 0, key: CityKey = 't11') {
       ]),
     ),
     ...[-1, 1].map((s) =>
-      t11Part(`suspension:${s}`, suspension(s, layout.axles)),
+      t11Part(
+        `suspension:${s}`,
+        key === 't7' ? t7Suspension(s) : suspension(s, layout.axles),
+      ),
     ),
     ...[-1, 1].map((s) =>
-      t11Part(`axle-guides:${s}`, axleGuides(s, layout.axles)),
+      t11Part(
+        `axle-guides:${s}`,
+        key === 't7' ? t7Guides(s) : axleGuides(s, layout.axles),
+      ),
     ),
-    ...('trailingAxle' in layout
-      ? [adamsAxle(layout.trailingAxle, 'rear-adams-axle')]
-      : []),
-    key === 't52'
-      ? wannseeTruck()
-      : key === 't6' || key === 't51' || key === 't91' || key === 't92'
-        ? adamsAxle(layout.leadingAxle)
-        : leadingTruck(layout.leadingAxle),
+    ...runningTrucks(key),
   ];
+}
+function runningTrucks(key: CityKey) {
+  const layout = cityLayouts[key];
+  if (!('leadingAxle' in layout)) return [];
+  if (key === 't52') return [wannseeTruck()];
+  const front = ['t6', 't51', 't91', 't92'].includes(key)
+    ? adamsAxle(layout.leadingAxle)
+    : leadingTruck(layout.leadingAxle);
+  return 'trailingAxle' in layout
+    ? [adamsAxle(layout.trailingAxle, 'rear-adams-axle'), front]
+    : [front];
 }
 function adamsAxle(x: number, id = 'adams-axle') {
   return t11Part(id, [

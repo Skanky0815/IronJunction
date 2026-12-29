@@ -1,7 +1,16 @@
 import { isT13, t13Layouts } from '../shared/t13-layout';
-import { t9Models } from '../shared/t11-geometry';
+import { t9Models, T7_LOWER } from '../shared/t11-geometry';
 import { T11 } from './t11-spec';
 const baseLayouts = {
+  t7: {
+    model: 'Preußische T 7',
+    number: 'T 7 · 6209',
+    length: 9.56,
+    axles: [-2.28, -0.43, 1.42],
+    radius: 0.665,
+    chimney: 3.42,
+    height: 4.12 - T7_LOWER,
+  },
   t6: {
     model: 'Preußische T 6',
     number: 'T 6 · 2201',
@@ -91,6 +100,7 @@ const baseLayouts = {
 export type CityKey = keyof typeof baseLayouts;
 export function cityRunners(key: CityKey) {
   const g = baseLayouts[key];
+  if (!('leadingAxle' in g)) return [];
   if ('bogieRear' in g) return [g.leadingAxle, g.bogieRear];
   return 'trailingAxle' in g
     ? [g.leadingAxle, g.trailingAxle]
