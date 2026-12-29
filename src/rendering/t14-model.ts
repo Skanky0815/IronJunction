@@ -20,16 +20,33 @@ const move = (q: Part, x: number, z = 0) => ({
   ...q,
   origin: p(q.origin.x + x, q.origin.y, q.origin.z + z),
 });
-export function t14Signs(el: boolean): Plaque[] {
+export function t14Signs(el: boolean, long = false): Plaque[] {
   return [
     ['front', 0.28, 1.31, 2.32, { text: '', serial: true, height: 0.195 }],
     el
       ? ['cab', -3.04, 1.28, 2.29, { text: 'E.L.', height: 0.15 }]
       : ['emblem', -3.04, 1.28, 2.29],
-    ['cab', -3.04, 1.28, 1.97, { text: 'T 14', height: 0.125 }],
+    [
+      'cab',
+      -3.04,
+      1.28,
+      1.97,
+      { text: long ? 'T 14.1' : 'T 14', height: 0.125 },
+    ],
   ];
 }
-function cab() {
+function raisedRoof() {
+  return t11Part('ventilator', [
+    box(rear, -0.56, 3.97, front - rear, 1.12, 0.3, black),
+    ...t11CabRoof(rear - 0.04, front + 0.04, 0.64, 4.27, 0.055),
+    ...sides.flatMap((s) =>
+      [-4.98, -4.29, -3.39, -2.74].map((x) =>
+        box(x, s * 0.565 - 0.015, 4.07, 0.36, 0.03, 0.12, greenLight),
+      ),
+    ),
+  ]);
+}
+export function cab(long = false) {
   const [back, face] = t11CabEnds(0.13);
   return [
     move(back, rear - T11.cabRear, 0.12),
@@ -38,10 +55,12 @@ function cab() {
       'cab-roof',
       t11CabRoof(rear - 0.09, front + 0.15, 1.39, 3.77, 0.25),
     ),
-    t11Part('ventilator', [
-      box(-4.04, -0.43, 3.97, 0.63, 0.86, 0.12, black),
-      ...t11CabRoof(-4.1, -3.35, 0.49, 4.09, 0.05),
-    ]),
+    long
+      ? raisedRoof()
+      : t11Part('ventilator', [
+          box(-4.04, -0.43, 3.97, 0.63, 0.86, 0.12, black),
+          ...t11CabRoof(-4.1, -3.35, 0.49, 4.09, 0.05),
+        ]),
     t11Part('cab-floor', [
       box(rear, -1.25, 1.56, front - rear, 2.5, 0.12, green),
     ]),
@@ -108,7 +127,7 @@ function tank(s: number) {
     ...tankTrim(s),
   ]);
 }
-function boiler() {
+export function boiler(long = false) {
   const axis = (x: number) => p(x, 0, g.boilerZ);
   return [
     t11Part('boiler', [
@@ -126,11 +145,16 @@ function boiler() {
     t11Part('chimney', [
       tube(p(g.chimney, 0, 3.55), p(g.chimney, 0, 3.77), 0.31, black),
       tube(p(g.chimney, 0, 3.74), p(g.chimney, 0, 4.12), 0.219, black),
-      tube(p(g.chimney, 0, 4.1), p(g.chimney, 0, g.height), 0.249, black),
+      tube(
+        p(g.chimney, 0, 4.1),
+        p(g.chimney, 0, long ? 4.25 : g.height),
+        0.249,
+        black,
+      ),
     ]),
   ];
 }
-function fittings() {
+export function fittings() {
   const x = citySand.t14.x;
   const dome = (z: number) => p(1.38, 0, z);
   return [
@@ -190,7 +214,7 @@ const pipePath = [
   [5.22, 2.12],
   [5.55, 2.12],
 ];
-function pipes(s: number) {
+export function pipes(s: number, long = false) {
   const at = (x: number, z: number) => {
     const radius = x < 4.14 ? 0.848 : 0.911;
     return p(x, s * (Math.sqrt(radius ** 2 - (z - g.boilerZ) ** 2) + 0.045), z);
@@ -212,7 +236,7 @@ function pipes(s: number) {
     ...(s > 0
       ? [tube(at(5.55, 2.12), p(5.62, s * 0.9, 2.12), 0.022, steel)]
       : []),
-    ...sandPipes(s),
+    ...(long ? [] : sandPipes(s)),
   ]);
 }
 

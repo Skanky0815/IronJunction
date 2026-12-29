@@ -36,6 +36,8 @@ export function cityNumber(
   index: number,
   use: 'purchase' | 'service',
 ) {
+  if (key === 't141')
+    return 'T 14.1 · ' + (8930 + 2 * (index - 1) + Number(use === 'service'));
   if (key === 't14' || key === 't14el') {
     const start = key === 't14' ? 8504 : 8521;
     return 'T 14 · ' + (start + 2 * (index - 1) + (use === 'service' ? 1 : 0));
@@ -94,6 +96,7 @@ export const waterShift = (key: string) =>
   key === 't51' ? -0.18 : key === 't52' ? 1.31 : 0;
 const berlinExtension = (11.685 - 11.19) / 2;
 export const cityOffsets = {
+  t141: { extension: 1.655, water: 0.175, cab: 1.23 },
   t14: { extension: 1.305, water: 0.095, cab: 1.16 },
   t10: { extension: 0.305, water: 0.195, cab: 1.01 },
   t8: { extension: -0.865, water: 0.065, cab: -2.97 - T8_CAB.door },
@@ -109,6 +112,7 @@ export const cityOffsets = {
 };
 export const T14_COAL = { start: -6.22, half: 0.59, top: 3.41 };
 export const citySand = {
+  t141: { x: 0.21, y: 0, z: 4.07 },
   t14: { x: 0.34, y: 0, z: 4.145 },
   t10: { x: -0.17, y: 0, z: 3.945 },
   t8: { x: 0.02, y: 0, z: 3.475 },
@@ -122,15 +126,18 @@ export const citySand = {
   t12: { x: -1.33, y: 0, z: 3.635 },
 };
 export const cabExtension = (key: string) =>
-  key === 't14'
-    ? -0.245
-    : key === 't10'
-      ? 0.24
-      : key === 't7'
-        ? T11_GEOMETRY.cabRear - cityOffsets.t7.extension - T7_CAB.rear
-        : key === 't52'
-          ? 0.22
-          : 0;
+  key === 't141'
+    ? -0.67
+    : key === 't14'
+      ? -0.245
+      : key === 't10'
+        ? 0.24
+        : key === 't7'
+          ? T11_GEOMETRY.cabRear - cityOffsets.t7.extension - T7_CAB.rear
+          : key === 't52'
+            ? 0.22
+            : 0;
+export const t141CoalPoint = { x: -5.875, y: 0, z: 3.64 };
 export const t14CoalPoint = {
   x:
     (T14_COAL.start +
@@ -148,19 +155,21 @@ export function t11ServicePoints(
   if (kind === 'coal' && key === 't8') return t8CoalPoints();
   const d = cityOffsets[key];
   const inlet =
-    key === 't14' && kind === 'coal'
-      ? t14CoalPoint
-      : kind === 'water'
-        ? {
-            ...T11_WATER_INLET,
-            x: T11_WATER_INLET.x + waterShift(key),
-            z: T11_WATER_INLET.z + d.water,
-          }
-        : {
-            ...T11_COAL_INLET,
-            x: T11_COAL_INLET.x - d.extension - cabExtension(key) / 2,
-            z: T11_COAL_INLET.z - cityDrop(key),
-          };
+    key === 't141' && kind === 'coal'
+      ? t141CoalPoint
+      : key === 't14' && kind === 'coal'
+        ? t14CoalPoint
+        : kind === 'water'
+          ? {
+              ...T11_WATER_INLET,
+              x: T11_WATER_INLET.x + waterShift(key),
+              z: T11_WATER_INLET.z + d.water,
+            }
+          : {
+              ...T11_COAL_INLET,
+              x: T11_COAL_INLET.x - d.extension - cabExtension(key) / 2,
+              z: T11_COAL_INLET.z - cityDrop(key),
+            };
   return (kind === 'water' ? [-1, 1] : [1]).map((side) => ({
     id: kind === 'coal' ? 'coal-box' : `water-${side < 0 ? 'left' : 'right'}`,
     part: 'body' as const,

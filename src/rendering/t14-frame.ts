@@ -1,3 +1,4 @@
+import { t141End, t141Board, t141Reservoirs } from './t141-frame';
 import { t14End, cylinderCover, rearTank } from './t14-front';
 import { point as p, type Part } from './modular/assembly';
 import { box, tube } from './platform-primitives';
@@ -37,12 +38,21 @@ export const t14Guide = {
   piston: 0.705,
   deck: 1.63,
 };
-export function t14Gear(s: number) {
+export function t141Gear(
+  rotation: number,
+  moving: (side: number, rotation: number, key: 't141') => Part[],
+) {
+  return sides.flatMap((s) => [
+    ...t14Gear(s, true).map(shiftDrive),
+    ...moving(s, rotation, 't141'),
+  ]);
+}
+export function t14Gear(s: number, long = false) {
   const y = s * 1.12;
   const at = (x: number, z = 0.83) => p(x, y, z);
   const { pivotX: x, pivotZ: z } = t14Drive;
   return [
-    t11Part('cylinder:' + s, cylinderCover(s)),
+    t11Part('cylinder:' + s, cylinderCover(s, long)),
     t11Part('piston-tail:' + s, [
       tube(at(4.47), at(4.63), 0.12, black),
       tube(at(4.6), at(5.43), 0.046, black),
@@ -54,7 +64,9 @@ export function t14Gear(s: number) {
     ]),
   ];
 }
-function cheek(s: number) {
+function cheek(s: number, long: boolean) {
+  const beam = T11.frameFront + (long ? cityOffsets.t141 : d).extension;
+  const g = long ? cityLayouts.t141 : cityLayouts.t14;
   const y = s * 0.58 - 0.07;
   const a = g.trailingAxle,
     b = g.leadingAxle,
@@ -72,10 +84,7 @@ function cheek(s: number) {
     box(-beam, y, 1.12, beam + 4.77, 0.14, 0.34, red),
     box(4.77, y, 1.12, 0.81, 0.14, 0.4, red),
     box(4.24, y, 1.46, 0.53, 0.14, 0.38, black),
-    ...sides.flatMap((a) => [
-      box(a * 5.96 - 0.045, s * 0.82 - 0.04, 0.09, 0.09, 0.08, 0.95, red),
-      box(a * 5.96 - 0.11, s * 0.82 - 0.07, 0.07, 0.22, 0.14, 0.065, black),
-    ]),
+    ...railGuards(s, long),
   ];
 }
 const boardPath = [
@@ -93,7 +102,8 @@ const boardPath = [
   [5.01, 1.57],
   [beam + 0.08, 1.57],
 ];
-function board(s: number) {
+function board(s: number, long: boolean) {
+  if (long) return t141Board(s);
   const path = boardPath;
   return t11Part(
     'running-board:' + s,
@@ -118,6 +128,8 @@ function board(s: number) {
     }),
   );
 }
+export const shiftDrive = (part: Part) =>
+  mount(part, cityLayouts.t141.leadingAxle - g.leadingAxle);
 function mount(part: Part, x: number) {
   return {
     ...part,
@@ -127,25 +139,54 @@ function mount(part: Part, x: number) {
 export function t14Frame(
   buffer: (s: number) => Part,
   steps: (s: number) => Part['shapes'],
+  long = false,
 ) {
+  const d = long ? cityOffsets.t141 : cityOffsets.t14;
+  const g = long ? cityLayouts.t141 : cityLayouts.t14;
+  const beam = T11.frameFront + d.extension;
   return [
-    t14End(),
+    long ? t141End() : t14End(beam),
     t11Part('frame', [
-      ...sides.flatMap(cheek),
+      ...sides.flatMap((s) => cheek(s, long)),
       ...[g.trailingAxle, ...g.axles, g.leadingAxle].map((x) =>
         box(x - 0.06, -0.6, 1.12, 0.12, 1.2, 0.23, darkRed),
       ),
       box(-beam - 0.08, -1.29, 0.9, 0.16, 2.58, 0.28, red),
-      box(-beam, -1.29, 1.46, 3.98, 2.58, 0.1, black),
-      ...rearTank(),
+      box(-beam, -1.29, 1.46, long ? 4.405 : 3.98, 2.58, 0.1, black),
+      ...(long ? t141Reservoirs() : rearTank(beam)),
       box(-2.33, -0.8, 1.46, 6.65, 1.6, 0.19, black),
 
       box(4.21, -0.55, 1.46, 1.09, 1.1, 0.59, black),
     ]),
     ...sides.flatMap((s) => [
-      board(s),
+      board(s, long),
       mount(buffer(s), s * d.extension),
       mount(t11Part('steps:' + s, steps(s)), -d.cab),
+    ]),
+  ];
+}
+
+function railGuards(s: number, long: boolean) {
+  return [
+    ...sides.flatMap((a) => [
+      box(
+        a * (long ? 6.26 : 5.96) - 0.045,
+        s * 0.82 - 0.04,
+        0.09,
+        0.09,
+        0.08,
+        0.95,
+        red,
+      ),
+      box(
+        a * (long ? 6.26 : 5.96) - 0.11,
+        s * 0.82 - 0.07,
+        0.07,
+        0.22,
+        0.14,
+        0.065,
+        black,
+      ),
     ]),
   ];
 }

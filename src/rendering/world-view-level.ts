@@ -199,6 +199,8 @@ function focusHearing(
 }
 
 const localIds = [
+  't141-8930',
+  't141-8931',
   't14-8504',
   't14-8505',
   't14el-8521',

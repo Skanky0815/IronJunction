@@ -12,11 +12,14 @@ import { steamPoints } from '../../src/rendering/steam/steam-points';
 import { plateText } from '../../src/rendering/loco-plates';
 
 it.each([
+  ['t141', 'preussen', 8930],
   ['t14', 'preussen', 8504],
   ['t14el', 'elsass', 8521],
 ] as const)(
   'bestellt %s zweimal mit getrennten Kauf- und Dienstnummern',
   (key, administration, start) => {
+    const long = key === 't141';
+    const prefix = long ? 'T 14.1 · ' : 'T 14 · ';
     const s = loadingWorld();
     s.ledger.balance = 400000;
     s.ledger.totals.Fracht = 375000;
@@ -25,19 +28,19 @@ it.each([
       applyCommand(s, { type: 'buyVehicle', model, administration });
     const vehicles = s.purchases.map(purchasedVehicle);
     expect(vehicles.map((v) => v.number)).toEqual([
-      'T 14 · ' + start,
-      'T 14 · ' + (start + 2),
+      prefix + start,
+      prefix + (start + 2),
     ]);
-    expect(cityNumber(key, 1, 'service')).toBe('T 14 · ' + (start + 1));
+    expect(cityNumber(key, 1, 'service')).toBe(prefix + (start + 1));
     expect(plateText('front', vehicles[1].number)).toContain(String(start + 2));
     for (const v of vehicles) {
       expect(v).toMatchObject({
         model,
         administration,
-        length: 13.8,
-        maxSpeed: 65,
-        fuel: 4000,
-        water: 11000,
+        length: long ? 14.5 : 13.8,
+        maxSpeed: long ? 70 : 65,
+        fuel: long ? 4500 : 4000,
+        water: long ? 14000 : 11000,
       });
       expect(v.purchaseCost).toBeGreaterThan(0);
       expect(v.operatingCost).toBeGreaterThan(0);

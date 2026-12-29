@@ -2,6 +2,18 @@ import { isT13, t13Layouts } from '../shared/t13-layout';
 import { t9Models, T7_LOWER } from '../shared/t11-geometry';
 import { T11 } from './t11-spec';
 const baseLayouts = {
+  t141: {
+    model: 'Preußische T 14.1',
+    number: 'T 14.1 · 8930',
+    length: 14.5,
+    axles: [-1.8, -0.3, 1.2, 2.7],
+    leadingAxle: 5.1,
+    trailingAxle: -4.2,
+    radius: 0.675,
+    chimney: 5.155,
+    boilerZ: 2.79,
+    height: 4.25,
+  },
   t14: {
     model: 'Preußische T 14',
     number: 'T 14 · 8504',

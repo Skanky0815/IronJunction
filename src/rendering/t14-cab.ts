@@ -2,6 +2,7 @@ import { point as p } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
 import { T11, t11Part } from './t11-spec';
 import { CAB_GLASS_ALPHA } from './p8-cab-front';
+import { extrude } from './t11-tank-body';
 import { lining } from './prussian-tank-lining';
 import { cityOffsets, cabExtension, T14_COAL } from '../shared/t11-geometry';
 import { tiltT11Part } from './t11-hinge';
@@ -12,7 +13,7 @@ const sides = [-1, 1];
 const d = cityOffsets.t14;
 export const rear = T11.cabRear - d.extension - cabExtension('t14');
 export const front = -2.3;
-const door = -2.97 - d.cab;
+
 function windowPane(s: number, x: number, w: number, h: number) {
   const y = s * 1.235;
   const z = 2.8;
@@ -41,33 +42,55 @@ function windowPane(s: number, x: number, w: number, h: number) {
     }),
   ];
 }
-export function cabSide(s: number) {
+function windowShade(s: number) {
+  return [
+    ...extrude(
+      [
+        [-3.72, 3.65],
+        [-3.68, 3.71],
+        [-3.09, 3.71],
+        [-3.07, 3.65],
+      ],
+      s * 1.34 - 0.12,
+      0.24,
+      green,
+    ),
+    ...[-4.59, -3.81].flatMap((x) =>
+      Array.from({ length: 8 }, (_, i) => {
+        const ring = (j: number) =>
+          p(
+            x + 0.066 * Math.cos((j * Math.PI) / 4),
+            s * 1.325,
+            2.84 + 0.066 * Math.sin((j * Math.PI) / 4),
+          );
+        return tube(ring(i), ring(i + 1), 0.012, greenLight);
+      }),
+    ),
+  ];
+}
+export function cabSide(s: number, long = false) {
+  const door = -2.97 - (long ? cityOffsets.t141 : d).cab;
+  const shift = long ? 0.075 : 0;
   const y = s * 1.235;
   const wall = (a: number, b: number, z: number, h: number) =>
     box(a, y - 0.035, z, b - a, 0.07, h, green);
   return t11Part('cab-side:' + s, [
-    wall(rear, door - 0.36, 1.56, 2.21),
-    wall(door + 0.36, front, 1.56, 1.24),
-    wall(door - 0.36, front, 3.66, 0.11),
+    wall(rear + shift, door - 0.36, 1.56, 2.21),
+    wall(door + 0.36, front + shift, 1.56, 1.24),
+    wall(door - 0.36, front + shift, 3.66, 0.11),
     wall(door + 0.36, -3.66, 2.8, 0.86),
     wall(-3.11, -3.02, 2.8, 0.86),
-    wall(-2.46, front, 2.8, 0.86),
+    wall(-2.46, front + shift, 2.8, 0.86),
     wall(-3.02, -2.46, 3.45, 0.21),
     ...windowPane(s, -3.66, 0.55, 0.86),
     ...windowPane(s, -3.02, 0.56, 0.65),
-    box(-3.66, y - 0.024, 3.42, 0.55, 0.048, 0.035, greenLight),
-    box(-3.405, y - 0.024, 2.8, 0.039, 0.048, 0.62, green),
-    ...sides.map((a) =>
-      tube(
-        p(door + a * 0.39, s * 1.325, 1.52),
-        p(door + a * 0.39, s * 1.325, 2.78),
-        0.019,
-        black,
-      ),
-    ),
-    ...lining(door + 0.45, front - 0.08, s * 1.277, 1.67, 2.67),
-    box(door + 0.36, y - 0.06, 2.73, front - door - 0.36, 0.12, 0.05, black),
-    box(rear - 0.03, y - 0.115, 3.746, front - rear + 0.12, 0.23, 0.048, black),
+    ...(long
+      ? windowShade(s)
+      : [
+          box(-3.66, y - 0.024, 3.42, 0.55, 0.048, 0.035, greenLight),
+          box(-3.405, y - 0.024, 2.8, 0.039, 0.048, 0.62, green),
+        ]),
+    ...cabTrim(s, door, shift, y),
   ]);
 }
 const { start, half, top } = T14_COAL;
@@ -121,5 +144,29 @@ export function bunker() {
         'coal',
       ),
     ]),
+  ];
+}
+
+function cabTrim(s: number, door: number, shift: number, y: number) {
+  return [
+    ...sides.map((a) =>
+      tube(
+        p(door + a * 0.39, s * 1.325, 1.52),
+        p(door + a * 0.39, s * 1.325, 2.78),
+        0.019,
+        black,
+      ),
+    ),
+    ...lining(door + 0.45, front + shift - 0.08, s * 1.277, 1.67, 2.67),
+    box(
+      door + 0.36,
+      y - 0.06,
+      2.73,
+      front + shift - door - 0.36,
+      0.12,
+      0.05,
+      black,
+    ),
+    box(rear + shift - 0.03, y - 0.115, 3.746, 3.06, 0.23, 0.048, black),
   ];
 }

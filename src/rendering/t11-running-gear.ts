@@ -31,7 +31,7 @@ function runningTrucks(key: CityKey) {
   if (!('leadingAxle' in layout)) return [];
   if (key === 't10') return [t10Truck()];
   if (key === 't52') return [wannseeTruck()];
-  const front = ['t14', 't6', 't51', 't91', 't92'].includes(key)
+  const front = ['t141', 't14', 't6', 't51', 't91', 't92'].includes(key)
     ? adamsAxle(layout.leadingAxle)
     : leadingTruck(layout.leadingAxle);
   return 'trailingAxle' in layout

@@ -1,4 +1,4 @@
-import { t14Drive, t14Gear, t14Guide } from './t14-frame';
+import { t141Gear, shiftDrive, t14Drive, t14Gear, t14Guide } from './t14-frame';
 import { t10Gear, t10Guide, t10Drive } from './t10-gear';
 import { t8Cranks, t8Drive, t8Guide, t8Gear } from './t8-gear';
 import { t7Cylinders, t7Motion } from './t7-motion';
@@ -51,16 +51,14 @@ const t12Guide = {
   deck: 1.525,
 };
 export function t11MotionGear(rotation = 0, key: CityKey = 't11'): Part[] {
-  if (key === 't10' || key === 't14')
+  if (key === 't141') return t141Gear(rotation, t11MovingGear);
+  if (key === 't10' || key === 't14' || key === 't8') {
+    const gear = key === 't14' ? t14Gear : key === 't8' ? t8Gear : t10Gear;
     return [-1, 1].flatMap((s) => [
-      ...(key === 't14' ? t14Gear(s) : t10Gear(s)),
+      ...gear(s),
       ...t11MovingGear(s, rotation, key),
     ]);
-  if (key === 't8')
-    return [-1, 1].flatMap((s) => [
-      ...t8Gear(s),
-      ...t11MovingGear(s, rotation, key),
-    ]);
+  }
   if (key === 't7')
     return [-1, 1].flatMap((s) => [
       ...t7Cylinders(s),
@@ -344,6 +342,8 @@ export function t11MovingGear(
   rotation: number,
   key: CityKey = 't11',
 ): Part[] {
+  if (key === 't141')
+    return t11MovingGear(side, rotation, 't14').map(shiftDrive);
   if (key === 't7') return t7Motion(side, rotation);
   if (key === 't6')
     return wittfeldGear(t11MovingGear(side, rotation, 't11'), rotation);

@@ -3,6 +3,7 @@ import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { T11, t11Part } from './t11-spec';
 
+export const t141Lamp = { x: 0.215, lift: 1.45 - t11FrontLampBaseZ };
 export const t14LampLift = 1.57 - t11FrontLampBaseZ;
 export const wannseeDeckZ = 1.4;
 export const wannseeLampLift = wannseeDeckZ - t11FrontLampBaseZ;

@@ -80,6 +80,7 @@ const wannseePlates: Plaque[] = [
   ...cabSigns(-2.66, 1.3, 1.96),
 ];
 export function cityPlates(key: CityVariant): Plaque[] {
+  if (key === 't141') return t14Signs(false, true);
   if (key === 't14' || key === 't14el') return t14Signs(key === 't14el');
   if (isT13(key)) return unionPlates(key);
   if (key === 't10')

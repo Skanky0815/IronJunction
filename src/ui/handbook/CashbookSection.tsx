@@ -180,9 +180,11 @@ function TenderChoice() {
       Preußen und Oldenburg hat bei gleichem Tempo mehr Leistung und führt 1.000
       Liter Wasser und 500 kg Kohle zusätzlich mit. Für schwere Güterzüge bis 65
       km/h bieten Preußen und Elsaß-Lothringen die T 14 mit 11.000 Litern Wasser
-      und 4 t Kohle an. Die badische VI b fährt bis 80 km/h, die VI c bis 90
-      km/h. Beide ziehen Personenzüge, Nahgüterzüge und Übergaben. Die
-      sächsische I TV übernimmt auch Rangierfahrten.{' '}
+      und 4 t Kohle an. Die preußische T 14.1 fährt bis 70 km/h, zieht auch
+      Personenzüge und führt 14.000 Liter Wasser sowie 4,5 t Kohle mit. Die
+      badische VI b fährt bis 80 km/h, die VI c bis 90 km/h. Beide ziehen
+      Personenzüge, Nahgüterzüge und Übergaben. Die sächsische I TV übernimmt
+      auch Rangierfahrten.{' '}
     </>
   );
 }

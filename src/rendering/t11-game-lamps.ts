@@ -7,16 +7,29 @@ import {
 import type { Vehicle } from '../shared/types';
 import type { VehiclePose } from './vehicle-layout';
 import { point, project, transform } from './modular/assembly';
-import { t14LampLift, wannseeLampLift, t11LampPosition } from './t11-lamps';
+import {
+  t141Lamp,
+  t14LampLift,
+  wannseeLampLift,
+  t11LampPosition,
+} from './t11-lamps';
 import { lampLight, locoLampSpots } from './loco-lamps';
 import type { LampSink, LampSpot } from './loco-lamps';
 function spotOffsets(spots: LampSpot[], key: CityVariant = 't11') {
   const lift =
-    cityBase(key) === 't14' ? t14LampLift : key === 't52' ? wannseeLampLift : 0;
+    key === 't141'
+      ? t141Lamp.lift
+      : cityBase(key) === 't14'
+        ? t14LampLift
+        : key === 't52'
+          ? wannseeLampLift
+          : 0;
   return spots.map(({ end, side }) => {
     const lamp = t11LampPosition(end, side);
     return point(
-      lamp.x + end * (0.11 + cityExtension(key)),
+      lamp.x +
+        (key === 't141' && end === 1 ? t141Lamp.x : 0) +
+        end * (0.11 + cityExtension(key)),
       lamp.y,
       lamp.z + (end === 1 ? lift : 0),
     );

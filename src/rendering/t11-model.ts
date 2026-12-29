@@ -1,3 +1,4 @@
+import { t141Body } from './t141-model';
 import { t14Body } from './t14-model';
 import { t10Body } from './t10-model';
 import { t8Anchors } from './t8-coal';
@@ -77,6 +78,7 @@ export function placedT11Parts(
 }
 
 function upperBody(key: CityKey) {
+  if (key === 't141') return t141Body();
   if (key === 't14') return t14Body();
   if (key === 't10') return t10Body();
   if (key === 't8') return t8Body();

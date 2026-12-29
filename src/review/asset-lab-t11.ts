@@ -5,6 +5,7 @@ import {
   compareT131,
   compareT13,
   compareT9,
+  compareT141,
   compareT14,
   compareT10,
   compareT8,
@@ -47,6 +48,7 @@ export const t11Zoom = () =>
   );
 export function berlinCatalogue() {
   return {
+    ...t11Catalogue('t141'),
     ...t11Catalogue('t14'),
     ...t11Catalogue('t14el'),
     ...t11Catalogue('t10'),
@@ -159,6 +161,7 @@ function retainT11(view: LabView, asset: LabAsset, object: Container) {
   retainNature(view, asset, object);
 }
 function berlinTitle() {
+  if (compareT141()) return 'Preußen · T 14.1 und T 14';
   if (compareT14()) return 'T 14 · Preußen 8504 und Elsaß-Lothringen 8521';
   if (compareT10()) return 'Preußische T 10 · 6213';
   if (compareT8()) return 'Preußische T 8 · 6210';

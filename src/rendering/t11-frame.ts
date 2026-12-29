@@ -16,7 +16,8 @@ import { wagonCoupling } from './goods-wagon-coupling';
 import { T11, t11Part } from './t11-spec';
 
 export function t11Frame(key: CityKey = 't11') {
-  if (key === 't14') return t14Frame(bufferBeam, steps);
+  if (key === 't14' || key === 't141')
+    return t14Frame(bufferBeam, steps, key === 't141');
   if (key === 't10') return t10Frame(bufferBeam, steps);
   if (key === 't8') return t8Frame(bufferBeam, steps);
   if (key === 't7') return t7Frame(bufferBeam, steps);
