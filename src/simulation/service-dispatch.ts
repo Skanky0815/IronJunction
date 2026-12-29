@@ -93,13 +93,14 @@ export function outboundHold(
   s: GameState,
   line: LineBlockState,
   r: RouteReservation,
+  owner = r.consistId,
 ) {
   const guide = manualService(s)?.guide;
   if (
     !guide ||
     line.id !== manualExitPortal(s.network, guide).lineId ||
     s.interlockingMode !== 'manual' ||
-    line.accepted.includes(r.consistId)
+    line.accepted.includes(owner)
   )
     return serviceHold(s, line, r.consistId);
   const train = departures(s, line.id)[0];

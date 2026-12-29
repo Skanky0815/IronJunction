@@ -18,6 +18,18 @@ export function serviceTrainAt(
   stopped(s, c);
   return c;
 }
+function approachCoupled(
+  s: GameState,
+  c: Consist,
+  context: CommandContext,
+  goal: Goal | null,
+) {
+  if (!goal)
+    throw Error(
+      'Die Lok steht richtig. Loks trennen, dann den Dienst starten.',
+    );
+  driveTo(s, { type: 'driveTo', consistId: c.id, ...goal }, context);
+}
 export function approachService(
   s: GameState,
   c: Consist,
@@ -25,6 +37,7 @@ export function approachService(
   kind: ServiceKind,
   goal: Goal | null,
 ) {
+  if (c.vehicleIds.length > 1) return approachCoupled(s, c, context, goal);
   if (!goal)
     return startService(s, c, { type: 'service', consistId: c.id, kind });
   driveTo(s, { type: 'driveTo', consistId: c.id, ...goal }, context);

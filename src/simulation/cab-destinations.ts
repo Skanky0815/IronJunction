@@ -1,6 +1,6 @@
 import type { Consist, GameState } from '../shared/types';
 import type { RadioLeg } from '../shared/shunting-types';
-import type { Goal } from './engine-guards';
+import { powered, type Goal } from './engine-guards';
 import { legRoute, planTurns } from './journey-turns';
 import { reversedCopy } from './journey-reach';
 import { consistLength, locate } from './track';
@@ -111,7 +111,7 @@ export function parkedWagon(s: GameState, group: Consist) {
     group.speed ||
     group.target !== null ||
     automaticConsist(s, group) ||
-    group.vehicleIds.some((id) => s.vehicles[id].kind === 'locomotive')
+    powered(s, group)
   )
     return;
   const v = s.vehicles[group.vehicleIds[0]];
@@ -123,7 +123,11 @@ export function parkedWagon(s: GameState, group: Consist) {
   return {
     edgeId,
     distance,
-    label: 'Wagen ' + v.number + ' auf ' + s.network.edges[edgeId].name,
+    label:
+      (v.kind === 'locomotive' ? 'Lok ' : 'Wagen ') +
+      v.number +
+      ' auf ' +
+      s.network.edges[edgeId].name,
     id: 'wagon/' + group.id,
     wagon: group.id,
   };
@@ -243,7 +247,8 @@ function planningState(s: GameState) {
 }
 
 function phrase(goal: Destination) {
-  if (goal.wagon) return 'An den ' + goal.label;
+  if (goal.wagon)
+    return (goal.label.startsWith('Lok ') ? 'An die ' : 'An den ') + goal.label;
   if (goal.approach) return goal.approach + ' ' + goal.label;
   if (goal.id.startsWith('track/')) return 'Nach ' + goal.label;
   return 'Bitte Rangierfahrt bis ' + goal.label;

@@ -2,13 +2,14 @@ import { shuntingTrack } from '../shared/level-interlocking';
 import type { Arrival, Consist, GameState } from '../shared/types';
 import type { Goal } from './engine-guards';
 import { needsReversal, reachable, reversedCopy } from './journey-reach';
+import { arrivalFacing } from './locomotive-condition';
 import { clearance } from './signalling';
 import { directDirection, legRoute, planTurns } from './journey-turns';
 
 export type JourneyTarget = Goal & { arrival?: Arrival };
 
 function arrivalAccept(s: GameState, c: Consist, arrival?: Arrival) {
-  const facing = s.vehicles[c.vehicleIds[0]].facing;
+  const facing = arrivalFacing(s, c);
   return (offset: number) => (direction: 1 | -1, turns: number) =>
     !arrival ||
     (direction === arrival.direction &&

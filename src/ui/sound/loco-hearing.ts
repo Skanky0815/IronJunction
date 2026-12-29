@@ -2,6 +2,7 @@ import { VIB } from '../../shared/vib-geometry';
 import { WT5 } from '../../shared/wt5-geometry';
 import type { Consist, GameState, Vehicle } from '../../shared/types';
 import { steamPoints } from '../../rendering/steam/steam-points';
+import { working } from '../../simulation/locomotive-condition';
 import { vehiclePoses } from '../../simulation/track';
 import { placeSound, type Ears, type Placement } from './sound-ears';
 import type { ExhaustKind } from './synth/exhaust-take';
@@ -78,7 +79,7 @@ export function audibleLocos(
   const consists = new Map(state.consists.map((c) => [c.id, c]));
   return poses.flatMap((pose) => {
     const v = state.vehicles[pose.id];
-    if (v.kind !== 'locomotive' || pose.offstage) return [];
+    if (!working(v) || pose.offstage) return [];
     const c = consists.get(pose.consistId)!;
     const placement = placeSound(ears, pose);
     return placement.gain ? heard(v, c, placement) : [];

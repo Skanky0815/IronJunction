@@ -6,7 +6,8 @@ import { connectedCoalCrane } from './coal-sites';
 import { availableCoal } from './coal-service';
 import { supplyCapacity } from './locomotive-classes';
 import { connectedWaterCrane, waterCraneSites } from './water-cranes';
-import type { Consist, GameState, ServiceKind } from '../shared/types';
+import type { Consist, GameState, Network, ServiceKind } from '../shared/types';
+import { servedEngine } from './locomotive-condition';
 import { vehiclePoses } from './track';
 
 export const WATER_CRANE_TIMING = { swing: 3, return: 5 };
@@ -57,21 +58,21 @@ function waterReason(s: GameState, c: Consist) {
     ? 'Lok passend am Wasserkran abstellen.'
     : 'Kein Wasserkran vorhanden.';
 }
+export function standRange(n: Network, edgeId: string, outdoors = true) {
+  const outdoor = outdoors ? smokeboxSpan(n, edgeId) : null;
+  if (outdoor) return { low: outdoor.low, high: outdoor.high };
+  const stand = repairStands(n).find((x) => x.edgeId === edgeId);
+  return stand ? { low: stand.serviceLow, high: stand.high } : null;
+}
 export function inDepot(s: GameState, c: Consist, edgeId?: string) {
   const pose = vehiclePoses(s).find((p) => p.id === c.vehicleIds[0])!;
   const length = s.vehicles[pose.id].length;
   if (edgeId && pose.edgeId !== edgeId) return false;
-  const outdoor = edgeId ? smokeboxSpan(s.network, edgeId) : null;
-  const stand = outdoor
-    ? null
-    : repairStands(s.network).find((x) => x.edgeId === pose.edgeId);
-  const low = outdoor?.low ?? stand?.serviceLow;
-  const high = outdoor?.high ?? stand?.high;
+  const stand = standRange(s.network, pose.edgeId, !!edgeId);
   return (
-    low !== undefined &&
-    high !== undefined &&
-    pose.distance - length / 2 >= low &&
-    pose.distance + length / 2 <= high
+    !!stand &&
+    pose.distance - length / 2 >= stand.low &&
+    pose.distance + length / 2 <= stand.high
   );
 }
 
@@ -90,11 +91,9 @@ export function canService(
     return c.journey
       ? 'Ankunft am Versorgungsstand abwarten. Der Fahrweg wird am Halt automatisch freigegeben.'
       : 'Anhalten und Fahrstraße auflösen.';
-  if (
-    c.vehicleIds.length !== 1 ||
-    s.vehicles[c.vehicleIds[0]].kind !== 'locomotive'
-  )
-    return 'Lok allein ohne Wagen zum Versorgungsstand fahren.';
+  if (!servedEngine(s, c)) return 'Lok ohne Wagen zum Versorgungsstand fahren.';
+  if (c.vehicleIds.length !== 1)
+    return 'Loks zuerst trennen, dann den Dienst starten.';
   return serviceReason(s, c, kind, continuing);
 }
 

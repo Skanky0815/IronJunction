@@ -42,6 +42,28 @@ export function leadLocomotive(s: GameState, ids: string[]) {
   );
 }
 
+function servicePriority(v: Vehicle) {
+  if (defectOf(v)) return 0;
+  return v.loan ? 2 : 1;
+}
+
+export function servedEngine(s: GameState, c: Consist) {
+  const engines = c.vehicleIds.map((id) => s.vehicles[id]);
+  if (engines.some((v) => v.kind !== 'locomotive')) return null;
+  return engines.toSorted(
+    (a, b) => servicePriority(a) - servicePriority(b) || (a.id < b.id ? -1 : 1),
+  )[0];
+}
+
+export function servedAlone(s: GameState, c: Consist): Consist {
+  const engine = servedEngine(s, c);
+  return engine ? { ...c, vehicleIds: [engine.id] } : c;
+}
+
+export function arrivalFacing(s: GameState, c: Consist) {
+  return (servedEngine(s, c) ?? s.vehicles[c.vehicleIds[0]]).facing;
+}
+
 function winchTracks(s: GameState) {
   const table = depot(s.network)?.table;
   return [

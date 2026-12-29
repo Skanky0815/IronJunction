@@ -1,7 +1,7 @@
 import type { GameState, Vehicle } from '../shared/types';
 import { nearestCoalAnchor } from '../shared/coal-service-anchors';
-import { craneOptions, craneArrivals } from './crane-approach';
-import { turnArrival } from './journey-turns';
+import { craneOptions, engineArrival } from './crane-approach';
+import { servedEngine } from './locomotive-condition';
 import {
   COAL_CRANE_REACH,
   coalCraneConnection,
@@ -36,21 +36,19 @@ export function coalCraneGoal(
   vehicleId: string,
   craneId: string,
 ): Goal | null {
-  const v = s.vehicles[vehicleId],
+  const selected = s.vehicles[vehicleId],
     c = s.consists.find((c) => c.vehicleIds.includes(vehicleId));
   const site = coalCraneSites(s.network).find((site) => site.id === craneId);
-  if (!v || v.kind !== 'locomotive' || !c) throw Error('Lokomotive auswählen.');
+  if (selected?.kind !== 'locomotive' || !c)
+    throw Error('Lokomotive auswählen.');
+  const v = servedEngine(s, c);
   if (!site) throw Error('Bekohlungskran auswählen.');
-  if (c.vehicleIds.length !== 1)
-    throw Error('Lok allein zum Bekohlungskran fahren.');
+  if (!v) throw Error('Lok ohne Wagen zum Bekohlungskran fahren.');
   if (!nearestCoalAnchor(v.model, { x: 0, y: 0, angle: 0 }, site.ground))
     throw Error('Für diese Lok ist noch kein Kohlefüllpunkt hinterlegt.');
-  if (coalCraneConnection(s, vehicleId, site)) return null;
+  if (coalCraneConnection(s, v.id, site)) return null;
   const options = coalOptions(s, v, site);
-  const option =
-    craneArrivals(s, c, v, options, false)[0]?.goal ??
-    craneArrivals(s, c, v, options, true)[0]?.goal ??
-    turnArrival(s, c, options);
+  const option = engineArrival(s, c, v, options);
   if (!option)
     throw Error('Bekohlungskran in dieser Gleisverbindung nicht erreichbar.');
   return option;

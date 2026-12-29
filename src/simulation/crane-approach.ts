@@ -1,10 +1,18 @@
 import type { Consist, GameState, Vehicle } from '../shared/types';
-import type { TurnOption } from './journey-turns';
-import { locate, routeTo } from './track';
+import { turnArrival, type TurnOption } from './journey-turns';
+import { COUPLER_GAP, locate, routeTo } from './track';
 import { reversedCopy } from './journey-reversal';
 
 type Stop = { edgeId: string; distance: number };
 const signs = [1, -1] as const;
+export function coupledAhead(s: GameState, v: Vehicle, facing: number) {
+  const ids = s.consists.find((c) => c.vehicleIds.includes(v.id))?.vehicleIds;
+  if (!ids) return 0;
+  const at = ids.indexOf(v.id);
+  const ahead = facing === v.facing ? ids.slice(0, at) : ids.slice(at + 1);
+  return ahead.reduce((n, id) => n + s.vehicles[id].length + COUPLER_GAP, 0);
+}
+
 export function craneOptions(
   s: GameState,
   v: Vehicle,
@@ -17,7 +25,8 @@ export function craneOptions(
     signs.flatMap((facing): TurnOption[] => {
       const along = offset(direction * facing);
       if (along === null) return [];
-      const distance = site.distance - along + (direction * v.length) / 2;
+      const reach = v.length / 2 + coupledAhead(s, v, facing);
+      const distance = site.distance - along + direction * reach;
       if (distance < 0 || distance > length) return [];
       return [{ goal: { edgeId, distance }, direction, facing }];
     }),
@@ -43,4 +52,17 @@ export function craneArrivals(
         : [];
     })
     .sort((a, b) => a.cost - b.cost);
+}
+
+export function engineArrival(
+  s: GameState,
+  c: Consist,
+  v: Vehicle,
+  options: TurnOption[],
+) {
+  return (
+    craneArrivals(s, c, v, options, false)[0]?.goal ??
+    craneArrivals(s, c, v, options, true)[0]?.goal ??
+    turnArrival(s, c, options)
+  );
 }

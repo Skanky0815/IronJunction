@@ -1,9 +1,14 @@
 import { serviceTrainAt, approachService } from './engine-service-arrival';
+import { coupledAhead, craneOptions, engineArrival } from './crane-approach';
+import type { TurnOption } from './journey-turns';
+import { servedAlone, servedEngine } from './locomotive-condition';
 import { locate } from './track';
-import { overSlagPit, slagPitGoal } from './slag-pit';
-import type { Consist, GameState } from '../shared/types';
+import { overSlagPit, slagPitGoal, slagPitSpan } from './slag-pit';
+import type { Consist, GameState, Vehicle } from '../shared/types';
 import type { CommandContext, CommandOf } from './engine-command-types';
-import { inDepot } from './service';
+import type { Goal } from './engine-guards';
+import { UNREACHABLE } from './switch-radio';
+import { inDepot, standRange } from './service';
 import { workshopGoal, workshopKind } from './workshop-goal';
 
 function pitApproach(s: GameState, c: Consist, edgeId?: string) {
@@ -19,6 +24,55 @@ function pitApproach(s: GameState, c: Consist, edgeId?: string) {
   return goal;
 }
 
+function pitOptions(s: GameState, v: Vehicle, edgeId?: string) {
+  const pit = slagPitSpan(s.network, edgeId);
+  if (!pit) return [];
+  const site = { edgeId: pit.edgeId, distance: (pit.low + pit.high) / 2 };
+  return craneOptions(s, v, site, () => 0);
+}
+
+function standOptions(s: GameState, v: Vehicle, edgeId?: string) {
+  const goal = workshopGoal(s.network, edgeId);
+  const stand = goal && standRange(s.network, goal.edgeId);
+  if (!goal || !stand) return [];
+  return ([1, -1] as const).flatMap((facing): TurnOption[] => {
+    const rear = goal.distance - coupledAhead(s, v, facing) - v.length;
+    return rear >= stand.low ? [{ goal, direction: 1, facing }] : [];
+  });
+}
+
+function coupledGoal(s: GameState, c: Consist, v: Vehicle, all: TurnOption[]) {
+  const pushed = all.filter((o) => !coupledAhead(s, v, o.facing));
+  const goal = engineArrival(s, c, v, pushed) ?? engineArrival(s, c, v, all);
+  if (goal) return goal;
+  throw Error(
+    s.turntable
+      ? 'Auf die Drehscheibe passt nur eine Lok. Loks davor trennen.'
+      : UNREACHABLE,
+  );
+}
+
+function servicePoint(
+  s: GameState,
+  c: Consist,
+  v: Vehicle,
+  slag: boolean,
+  edgeId?: string,
+): Goal | null {
+  const goal = slag
+    ? pitApproach(s, servedAlone(s, c), edgeId)
+    : workshopGoal(s.network, edgeId);
+  if (!goal) throw Error('Versorgungsstand nicht vorhanden.');
+  const engine = servedAlone(s, c);
+  const aligned = slag
+    ? overSlagPit(s, engine, goal.edgeId)
+    : inDepot(s, engine, goal.edgeId);
+  if (aligned) return null;
+  if (c.vehicleIds.length === 1) return goal;
+  const options = slag ? pitOptions(s, v, edgeId) : standOptions(s, v, edgeId);
+  return coupledGoal(s, c, v, options);
+}
+
 export function driveToWorkshop(
   s: GameState,
   command: CommandOf<'driveToWorkshop' | 'driveToSlagPit'>,
@@ -27,15 +81,8 @@ export function driveToWorkshop(
   const c = serviceTrainAt(s, command.vehicleId, context);
   const slag = command.type === 'driveToSlagPit';
   const kind = slag ? 'deslag' : workshopKind(command.edgeId, s.network);
-  if (c.vehicleIds.length !== 1)
-    throw Error('Lok allein ohne Wagen zum Versorgungsstand fahren.');
-
-  const goal = slag
-    ? pitApproach(s, c, command.edgeId)
-    : workshopGoal(s.network, command.edgeId);
-  if (!goal) throw Error('Versorgungsstand nicht vorhanden.');
-  const aligned = slag
-    ? overSlagPit(s, c, goal.edgeId)
-    : inDepot(s, c, goal.edgeId);
-  return approachService(s, c, context, kind, aligned ? null : goal);
+  const v = servedEngine(s, c);
+  if (!v) throw Error('Lok ohne Wagen zum Versorgungsstand fahren.');
+  const goal = servicePoint(s, c, v, slag, command.edgeId);
+  return approachService(s, c, context, kind, goal);
 }

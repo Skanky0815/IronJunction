@@ -3,6 +3,8 @@ import { slagPitSpan } from '../../simulation/slag-pit';
 import type { MapPick } from '../../rendering/world-view-types';
 import { cargoActionTitle } from '../../simulation/cargo-labels';
 import type { GameState, Network, ShuntStep } from '../../shared/types';
+import { powered } from '../../simulation/engine-guards';
+import { working } from '../../simulation/locomotive-condition';
 import { automaticConsist } from '../../simulation/freight';
 import { cargoStepOn } from './loading-options';
 import { serviceStepFor } from './service-options';
@@ -19,16 +21,17 @@ function shortNumber(state: GameState, id: string) {
 export function groupLabel(state: GameState, wagonIds: string[]) {
   const first = shortNumber(state, wagonIds[0]);
   if (wagonIds.length === 1) return first;
-  return `${first} – ${shortNumber(state, wagonIds.at(-1)!)} (${wagonIds.length} Wagen)`;
+  const engine = wagonIds.some(
+    (id) => state.vehicles[id].kind === 'locomotive',
+  );
+  const kind = engine ? 'Fahrzeuge' : 'Wagen';
+  return `${first} – ${shortNumber(state, wagonIds.at(-1)!)} (${wagonIds.length} ${kind})`;
 }
 
 export function parkedGroups(state: GameState): WagonGroup[] {
   return state.consists
     .filter(
-      (c) =>
-        !c.offstage &&
-        !automaticConsist(state, c) &&
-        c.vehicleIds.every((id) => state.vehicles[id].kind !== 'locomotive'),
+      (c) => !c.offstage && !automaticConsist(state, c) && !powered(state, c),
     )
     .map((c) => ({
       id: c.id,
@@ -189,6 +192,7 @@ export function pickStep(
       pullOutStep(state, pick.edgeId, pick.distance) ??
       trackStep(state, pick.edgeId, pick.distance)
     );
-  if (state.vehicles[pick.id]?.kind === 'locomotive') return null;
+  const v = state.vehicles[pick.id];
+  if (v?.kind === 'locomotive' && working(v)) return null;
   return wagonStep(state, loco, draft, pick.id);
 }

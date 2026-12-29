@@ -1,4 +1,5 @@
 import { connectedSandTower } from './sand-service';
+import { servedAlone } from './locomotive-condition';
 import { overSlagPit } from './slag-pit';
 import { inDepot } from './service';
 import { connectedWaterCrane } from './water-cranes';
@@ -44,7 +45,8 @@ export function serviceProgress(
     : ('done' as const);
 }
 
-function atServiceSite(s: GameState, c: Consist, step: ServiceStep) {
+function atServiceSite(s: GameState, train: Consist, step: ServiceStep) {
+  const c = servedAlone(s, train);
   const id = c.vehicleIds[0],
     target = step.craneId;
   switch (step.kind) {

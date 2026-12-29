@@ -4,6 +4,7 @@ import { RAIL_LEVEL } from './track-style';
 import { COUPLING_PIN_Z } from './screw-coupling-model';
 import { Graphics } from './scene';
 import type { Consist, GameState, Point, Selection } from '../shared/types';
+import { hasLocomotive } from '../simulation/engine-guards';
 import { cargoBusy } from '../simulation/cargo';
 import { automaticConsist } from '../simulation/freight';
 import { couplerPoints } from '../simulation/couplers';
@@ -132,7 +133,11 @@ export function couplerAction(
     const c = s.consists.find((x) => x.id === id);
     return !!c && handleable(s, c);
   });
-  return ready ? { kind: 'couple', title: 'Wagen ankuppeln' } : null;
+  const engines = point.consistIds.every((id) =>
+    s.consists.some((x) => x.id === id && hasLocomotive(s, x)),
+  );
+  const title = engines ? 'Lok ankuppeln' : 'Wagen ankuppeln';
+  return ready ? { kind: 'couple', title } : null;
 }
 
 export function hoveredCouplerAction(

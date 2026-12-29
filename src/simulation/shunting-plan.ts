@@ -10,6 +10,7 @@ import type {
 } from '../shared/types';
 import { applyCommand } from './engine';
 import { emit } from './engine-events';
+import { wearsOut } from './locomotive-condition';
 import { ownVehicle } from './prices';
 import { pullOutZones } from './pull-out-zones';
 
@@ -47,7 +48,7 @@ function wagonsValid(s: GameState, ids: unknown) {
       (id) =>
         typeof id === 'string' &&
         !!s.vehicles[id] &&
-        s.vehicles[id].kind !== 'locomotive',
+        (s.vehicles[id].kind !== 'locomotive' || wearsOut(s.vehicles[id])),
     )
   );
 }

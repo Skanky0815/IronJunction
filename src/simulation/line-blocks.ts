@@ -253,7 +253,7 @@ export function lineConflict(s: GameState, r: RouteReservation, path?: Leg[]) {
     const line = lineState(s, id);
     const conflict =
       (direction === 'outbound' && r.mode === 'train'
-        ? outboundHold(s, line, r)
+        ? outboundHold(s, line, r, offeredRouteOwner(s, line, r, path))
         : null) ??
       linePermissionConflict(s, id, direction, r.consistId) ??
       (direction === 'outbound' && r.mode === 'train'

@@ -1,4 +1,5 @@
 import type { Consist, GameState } from '../../shared/types';
+import { working } from '../../simulation/locomotive-condition';
 import type { Whistle } from './sound-engine';
 
 export type Motion = { time: number; standing: ReadonlySet<string> };
@@ -7,9 +8,7 @@ export type Start = { id: string; whistle: Whistle };
 const MAX_STEP_SECONDS = 5;
 
 function locomotives(state: GameState, consist: Consist) {
-  return consist.vehicleIds.filter(
-    (id) => state.vehicles[id].kind === 'locomotive',
-  );
+  return consist.vehicleIds.filter((id) => working(state.vehicles[id]));
 }
 
 export function motionOf(state: GameState): Motion {

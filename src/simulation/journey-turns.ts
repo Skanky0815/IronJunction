@@ -2,6 +2,7 @@ import type { Consist, GameState, Leg, Network } from '../shared/types';
 import { consistLength, locate, routeTo, transitions } from './track';
 import { limitAhead } from './stop-markers';
 import { usesShuntingOnlyTrack, type Goal } from './engine-guards';
+import { arrivalFacing } from './locomotive-condition';
 import { reversedCopy } from './journey-reach';
 
 const TURN_COST = 250;
@@ -162,7 +163,7 @@ function turnAccepts(option: TurnOption, facing: number, offset: number) {
 }
 
 export function turnArrival(s: GameState, c: Consist, options: TurnOption[]) {
-  const facing = s.vehicles[c.vehicleIds[0]].facing,
+  const facing = arrivalFacing(s, c),
     back = reversedCopy(s, c);
   const option = options.find(
     (o) =>

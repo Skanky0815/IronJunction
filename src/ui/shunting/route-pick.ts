@@ -3,6 +3,7 @@ import type { Command, GameState, ShuntStep } from '../../shared/types';
 import type { MapPick, PointerAction } from '../../rendering/world-view-types';
 import { serviceCommand, serviceStep } from '../../simulation/shunting-service';
 import { cargoStep } from '../../simulation/station-loading';
+import { leadLocomotive } from '../../simulation/locomotive-condition';
 import { pickStep } from './shunting-options';
 import { cargoAtArrival } from '../../simulation/cargo-arrival';
 import { siteIndustry } from '../../simulation/industries';
@@ -12,9 +13,8 @@ import type { StopMarker } from '../../shared/types';
 
 function routeLoco(state: GameState, consistId: string | undefined) {
   const c = state.consists.find((c) => c.id === consistId);
-  const loco = c?.vehicleIds.find(
-    (id) => state.vehicles[id].kind === 'locomotive',
-  );
+  const loco =
+    c?.cab?.locomotiveId ?? leadLocomotive(state, c?.vehicleIds ?? []);
   return c && loco ? { c, loco } : null;
 }
 

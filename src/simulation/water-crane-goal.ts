@@ -2,6 +2,7 @@ import { supplyCapacity } from './locomotive-classes';
 import type { Consist, GameState, Vehicle } from '../shared/types';
 import { nearestWaterAnchor } from '../shared/vehicle-service-anchors';
 import { craneOptions, craneArrivals } from './crane-approach';
+import { servedEngine } from './locomotive-condition';
 import { turnArrival } from './journey-turns';
 import {
   craneStops,
@@ -38,22 +39,24 @@ export function waterCraneGoal(
   craneId: string,
   kind: 'water' | 'sand' = 'water',
 ): Goal | null {
-  const v = s.vehicles[vehicleId],
+  const selected = s.vehicles[vehicleId],
     c = s.consists.find((c) => c.vehicleIds.includes(vehicleId));
   const site =
     kind === 'sand'
       ? sandSite(s.network, craneId)
       : waterCraneSites(s.network).find((site) => site.id === craneId);
-  if (!v || v.kind !== 'locomotive' || !c) throw Error('Lokomotive auswählen.');
+  if (selected?.kind !== 'locomotive' || !c)
+    throw Error('Lokomotive auswählen.');
   if (!site || site.id !== craneId)
     throw Error('Versorgungsstand im Bw auswählen.');
-  if (c.vehicleIds.length !== 1)
+  const v = servedEngine(s, c);
+  if (!v)
     throw Error(
       kind === 'water'
         ? site.kind === 'water' && site.secondEdgeId
-          ? 'Lok allein zum Bahnhofskran fahren.'
-          : 'Lok allein zum Wasserkran fahren.'
-        : 'Lok allein zum Sandturm fahren.',
+          ? 'Lok ohne Wagen zum Bahnhofskran fahren.'
+          : 'Lok ohne Wagen zum Wasserkran fahren.'
+        : 'Lok ohne Wagen zum Sandturm fahren.',
     );
   const stops = site.kind === 'sand' ? [site] : craneStops(s.network, site);
   if (stops.some((stop) => alreadyAligned(s, v, stop))) return null;

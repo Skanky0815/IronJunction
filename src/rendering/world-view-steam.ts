@@ -4,6 +4,7 @@ import { visibleNear } from './camera-transform';
 import { insideEngineShed } from './depot-sites';
 import type { ShedSite } from './depot-sites';
 import { depotShedSite } from './world-view-depot';
+import { working } from '../simulation/locomotive-condition';
 import { forgetGearPhase, gearPhase } from './gear-phase';
 import { sceneryEnabled } from './scene-mode';
 import { createEmitters } from './steam/steam-emitters';
@@ -28,7 +29,7 @@ export function locoSteam(
 ): LocoSteam | null {
   const consist = s.consists.find((c) => c.vehicleIds.includes(v.id)),
     pose = consist && !consist.offstage ? steamPose(s, v) : null;
-  if (!consist || !pose) return null;
+  if (!consist || !pose || !working(v)) return null;
   const { axis, radius, ...points } = pose,
     forward = v.facing * consist.speed;
   return {
