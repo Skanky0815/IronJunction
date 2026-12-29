@@ -1,3 +1,4 @@
+import { panelFrame } from './prussian-panel';
 import { locoIdentity } from './loco-plates';
 import {
   serviceParts,
@@ -48,6 +49,18 @@ function windowBay(x: number, y: number) {
   ];
   return { ...surface(pane, colors.glass), alpha: 0.135 };
 }
+function sideTrim(s: number, altona: boolean) {
+  const y = s * 1.275;
+  if (altona) return panelFrame(-1.59, 0.93, s * 1.327, 1.36, 2.1);
+  return [
+    ...[1.34, 2.115].map((z) =>
+      box(-1.61, y + s * 0.05 - 0.009, z, 2.56, 0.018, 0.014, trim),
+    ),
+    ...[-1.61, 0.95].map((x) =>
+      box(x, y + s * 0.05 - 0.009, 1.34, 0.014, 0.018, 0.78, trim),
+    ),
+  ];
+}
 function sideWall(s: number, altona: boolean) {
   const y = s * 1.275;
   return part('side:' + s, [
@@ -61,12 +74,7 @@ function sideWall(s: number, altona: boolean) {
       ? []
       : [box(-0.58, y + s * 0.052 - 0.012, 1.59, 0.5, 0.024, 0.22, black)]),
     box(-1.69, y - 0.06, 2.185, 2.72, 0.12, 0.064, paint.frameShadow),
-    ...[1.34, 2.115].map((z) =>
-      box(-1.61, y + s * 0.05 - 0.009, z, 2.56, 0.018, 0.014, trim),
-    ),
-    ...[-1.61, 0.95].map((x) =>
-      box(x, y + s * 0.05 - 0.009, 1.34, 0.014, 0.018, 0.78, trim),
-    ),
+    ...sideTrim(s, altona),
     ...[-1.65, -0.76, 0.097, 0.986].flatMap((x) =>
       [1.4, 1.75, 2.1, 3.265].map((z) =>
         tube(p(x, y, z), p(x, y + s * 0.056, z), 0.015, paint.frameShadow),

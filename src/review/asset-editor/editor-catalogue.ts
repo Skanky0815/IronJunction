@@ -7,7 +7,12 @@ import { bay358Editor } from './editor-bay358';
 import { ostbahnEditor } from './editor-bay313';
 import { bay310Editor } from './editor-bay310';
 import { sax15Editor } from './editor-sax15';
-import { itvEditorAsset, dxiEditorAsset, r33EditorAsset } from './editor-dxi';
+import {
+  itvEditorAsset,
+  dxiEditorAsset,
+  diiEditorAsset,
+  r33EditorAsset,
+} from './editor-dxi';
 import { localEditor } from './editor-local';
 
 import { wagonClasses } from '../../simulation/wagon-classes';
@@ -110,12 +115,12 @@ export function editorCatalogue(): EditorAsset[] {
   ].map(wagonAsset);
   return (cached = [
     pwpostEditorAsset(),
-
     ...wagons,
     bay243Editor(),
     ...locoEditorAssets(),
     itvEditorAsset(),
     gt44EditorAsset(),
+    diiEditorAsset(),
     r33EditorAsset(),
     dxiEditorAsset(),
     ...sceneryEditorAssets(),

@@ -1,3 +1,6 @@
+import { wittfeldFrame } from './t6-model';
+import { wannseeDeck, wannseeFrame } from './t52-model';
+import { berlinFrame } from './t51-model';
 import { mainzChassis } from './t92-chassis';
 import { cityLayouts, cityExtension, type CityKey } from './t11-layout';
 import { t11FrameCheek } from './t11-frame-cheek';
@@ -9,32 +12,57 @@ import { wagonCoupling } from './goods-wagon-coupling';
 import { T11, t11Part } from './t11-spec';
 
 export function t11Frame(key: CityKey = 't11') {
-  const front = key === 't92' ? T11.frameFront - 0.2 : T11.smokeboxFootFrontX;
-  const flat = key === 't12' || key === 't92';
+  if (key === 't6')
+    return [
+      ...wittfeldFrame(),
+      t11Part('rail-guards', railGuards(0.72)),
+      ...[-1, 1].map(bufferBeam),
+      ...[-1, 1].map((s) => t11Part('steps:' + s, steps(s))),
+    ];
+  if (key === 't51' || key === 't52') return berlinChassis(key);
+  const low = key === 't92' || key === 't91';
+  const front = low ? T11.frameFront - 0.2 : T11.smokeboxFootFrontX;
+  const flat = key === 't12' || low;
   return [
     t11Part('frame', frameMembers(flat)),
     t11FrontApron(flat, front),
-    ...(key === 't92'
-      ? [
-          t11Part('front-box', [
-            box(
-              T11.smokeboxFootFrontX,
-              -0.67,
-              1.525,
-              front - T11.smokeboxFootFrontX,
-              1.34,
-              0.035,
-              T11.black,
-            ),
-          ]),
-        ]
-      : [t11FrontBox()]),
+    ...frontBoxParts(low, front),
     t11Part('rail-guards', railGuards()),
     ...t11RunningBoards(flat, front),
     ...[-1, 1].map(bufferBeam),
     ...[-1, 1].map((s) => t11Part(`steps:${s}`, steps(s))),
     rearCabBox(key === 't92' ? -4.03 : -3.6),
     ...reservoirs(key),
+  ];
+}
+function berlinDeck() {
+  const front = 3.88;
+  return [
+    t11Part('front-apron', [
+      box(
+        front,
+        -1.27,
+        1.18,
+        T11.frameFront + 0.08 - front,
+        2.54,
+        0.025,
+        T11.black,
+      ),
+      box(front - 0.03, -1.27, 1.18, 0.03, 2.54, 0.22, T11.black),
+    ]),
+    ...t11RunningBoards(false, front, true),
+  ];
+}
+function berlinChassis(key: 't51' | 't52') {
+  return [
+    key === 't52' ? wannseeFrame() : berlinFrame(),
+    ...(key === 't52' ? wannseeDeck() : berlinDeck()),
+    t11Part('rail-guards', railGuards()),
+    ...[-1, 1].map(bufferBeam),
+    ...[-1, 1].map((s) => t11Part('steps:' + s, steps(s))),
+    t11Part('rear-cab-box', [
+      box(-4.945, -1.29, 0.9, 0.83, 2.58, 0.46, T11.red),
+    ]),
   ];
 }
 function bufferBeam(end: number) {
@@ -118,6 +146,7 @@ function frameMembers(flat: boolean) {
 }
 
 function reservoirs(key: CityKey) {
+  if (key === 't91') return [];
   if (key === 't92') return mainzChassis();
   const front = T11.frameFront - 0.31;
   if (key === 't12')
@@ -169,10 +198,28 @@ function rearCabBox(end: number) {
   );
 }
 
-function railGuards() {
-  const x = T11.leadingAxle + T11.leadingRadius + 0.13;
+function railGuards(clearance = 0.13) {
+  const x = T11.leadingAxle + T11.leadingRadius + clearance;
   return [-1, 1].flatMap((s) => [
     box(x - 0.035, s > 0 ? 0.67 : -0.83, 0.17, 0.07, 0.16, 0.73, T11.red),
     box(x - 0.035, s > 0 ? 0.65 : -0.85, 0.17, 0.15, 0.2, 0.055, T11.red),
   ]);
+}
+
+function frontBoxParts(low: boolean, front: number) {
+  return low
+    ? [
+        t11Part('front-box', [
+          box(
+            T11.smokeboxFootFrontX,
+            -0.67,
+            1.525,
+            front - T11.smokeboxFootFrontX,
+            1.34,
+            0.035,
+            T11.black,
+          ),
+        ]),
+      ]
+    : [t11FrontBox()];
 }

@@ -1,7 +1,21 @@
-import { point as p, type Vec3 } from './modular/assembly';
+import { panelContour } from './prussian-panel';
+import { point as p, type Part, type Vec3 } from './modular/assembly';
 import { line } from './coupled-motion';
 import { G81 } from './g81-spec';
-export function prussianLine(points: Vec3[]) {
+export function prussianLine(points: Vec3[], single = false): Part['shapes'] {
+  const first = points[0],
+    last = points[points.length - 1];
+  if (
+    !single &&
+    points.length > 3 &&
+    first.x === last.x &&
+    first.z === last.z &&
+    points.every((q) => q.y === first.y)
+  )
+    return panelContour(
+      points.slice(0, -1).map((q) => [q.x, q.z]),
+      first.y,
+    );
   return line(points, G81.lining, 0.013);
 }
 export function lining(
@@ -10,6 +24,7 @@ export function lining(
   y: number,
   z: number,
   top: number,
+  single = false,
 ) {
   const d = 0.109;
   return prussianLine(
@@ -24,5 +39,6 @@ export function lining(
       [x, z + d],
       [x + d, z],
     ].map(([u, v]) => p(u, y, v)),
+    single,
   );
 }

@@ -3,6 +3,8 @@ import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { T11, t11Part } from './t11-spec';
 
+export const wannseeDeckZ = 1.4;
+export const wannseeLampLift = wannseeDeckZ - t11FrontLampBaseZ;
 export const t11LampPosition = (end: number, side: number) =>
   point(
     end > 0 ? T11.frameFront : T11.frameRear - 0.1,
@@ -19,6 +21,11 @@ function lamp(end: number, side: number) {
     z = p.z;
   return t11Part(`lamp:${end}:${side}`, [
     ...mount(end, p),
+    ...t11Lantern(x, y, z, end),
+  ]);
+}
+export function t11Lantern(x: number, y: number, z: number, end = 1) {
+  return [
     tube(point(x - 0.085, y, z), point(x + 0.085, y, z), 0.145, T11.black),
     tube(
       point(x + end * 0.086, y, z),
@@ -28,7 +35,7 @@ function lamp(end: number, side: number) {
     ),
     tube(point(x, y, z + 0.13), point(x, y, z + 0.23), 0.04, T11.black),
     ...carryHandle(x, y, z),
-  ]);
+  ];
 }
 function carryHandle(x: number, y: number, z: number) {
   return [

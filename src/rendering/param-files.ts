@@ -1,3 +1,7 @@
+import diiParams from './params/dii.params.json' with { type: 'json' };
+import bay55Params from './params/bay55.params.json' with { type: 'json' };
+import g34hParams from './params/g34h.params.json' with { type: 'json' };
+import p35nParams from './params/p35n.params.json' with { type: 'json' };
 import gt44Params from './params/gt44.params.json' with { type: 'json' };
 import t13Params from './params/t13.params.json' with { type: 'json' };
 import bay243Params from './params/bay243.params.json' with { type: 'json' };
@@ -67,6 +71,8 @@ import s52Params from './params/s52.params.json' with { type: 'json' };
 import s51Params from './params/s51.params.json' with { type: 'json' };
 import ptlParams from './params/ptl.params.json' with { type: 'json' };
 import t18Params from './params/t18.params.json' with { type: 'json' };
+import vibParams from './params/vib.params.json' with { type: 'json' };
+import wt5Params from './params/wt5.params.json' with { type: 'json' };
 import vicParams from './params/vic.params.json' with { type: 'json' };
 import s36Params from './params/s36.params.json' with { type: 'json' };
 
@@ -144,11 +150,17 @@ export const PARAM_FILES: Record<string, ParamFile> = {
   local: file('local', localParams),
   gt44: file('gt44', gt44Params),
   itv: file('itv', itvParams),
+  dii: file('dii', diiParams),
   r33: file('r33', r33Params),
   dxi: file('dxi', dxiParams),
   ptl: file('ptl', ptlParams),
   t18: file('t18', t18Params),
+  vib: file('vib', vibParams),
+  wt5: file('wt5', wt5Params),
   vic: file('vic', vicParams),
+  bay55: file('bay55', bay55Params),
+  g34h: file('g34h', g34hParams),
+  p35n: file('p35n', p35nParams),
   s36: file('s36', s36Params),
 };
 export const familyOf = (assembly: string) => assembly.split(':')[0];

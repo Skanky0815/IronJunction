@@ -31,17 +31,58 @@ export const T11_COAL_INLET = {
   y: 0,
   z: T11_GEOMETRY.bunkerTopZ + 0.045,
 };
+export function cityNumber(
+  key: string,
+  index: number,
+  use: 'purchase' | 'service',
+) {
+  if (key === 't6') return t6Number(index, use);
+  if (key === 't51' || key === 't52') return t5Number(key, index, use);
+  if (key === 't91') return t91Number(index, use);
+}
+export function t5Number(
+  key: 't51' | 't52',
+  index: number,
+  use: 'purchase' | 'service',
+) {
+  const offset = 4 * (index - 1) + (use === 'service' ? 2 : 0);
+  return key === 't51'
+    ? 'T 5.1 · ' + (6206 + offset)
+    : 'T 5.2 · ' + (6207 + offset);
+}
+export function t6Number(index: number, use: 'purchase' | 'service') {
+  return 'T 6 · ' + (2201 + 2 * (index - 1) + (use === 'service' ? 1 : 0));
+}
+export function t91Number(index: number, use: 'purchase' | 'service') {
+  return 'T 9.1 · ' + (7270 + 2 * (index - 1) + (use === 'service' ? 1 : 0));
+}
+export const T91_DROP = 0.21;
+export const T51_DROP = 0.16;
+export const cityDrop = (key: string) =>
+  key === 't51' || key === 't52' ? T51_DROP : key === 't91' ? T91_DROP : 0;
+export const waterShift = (key: string) =>
+  key === 't51' ? -0.18 : key === 't52' ? 1.31 : 0;
+const berlinExtension = (11.685 - 11.19) / 2;
 export const cityOffsets = {
+  t6: { extension: (13.4 - 11.19) / 2, water: 0.075, cab: 1.52 },
+  t52: { extension: (10.856 - 11.19) / 2, water: 0.035, cab: 0.61 },
+  t51: { extension: berlinExtension, water: -0.42, cab: 0.88 },
   t11: { extension: 0, water: 0, cab: 0 },
+  t91: { extension: (11.32 - 11.19) / 2, water: 0.005 - T91_DROP, cab: 0.38 },
   t92: { extension: (10.65 - 11.19) / 2, water: 0.005, cab: 0.38 },
   t93: { extension: (10.7 - 11.19) / 2, water: 0.165, cab: 0.38 },
   t12: { extension: (11.8 - 11.19) / 2, water: 0.115, cab: 0.78 },
 };
 export const citySand = {
+  t6: { x: -0.105, y: 0, z: 3.625 },
+  t52: { x: -0.4, y: 0, z: 3.145 },
+  t51: { x: 1.05, y: 0, z: 3.145 },
+  t91: { x: 1.04, y: 0, z: 3.16 },
   t92: { x: 0.225, y: 0, z: 3.16 },
   t93: { x: -0.94, y: 0, z: 3.55 },
   t12: { x: -1.33, y: 0, z: 3.635 },
 };
+export const cabExtension = (key: string) => (key === 't52' ? 0.22 : 0);
 export function t11ServicePoints(
   kind: 'water' | 'coal',
   key: keyof typeof cityOffsets = 't11',
@@ -49,8 +90,16 @@ export function t11ServicePoints(
   const d = cityOffsets[key];
   const inlet =
     kind === 'water'
-      ? { ...T11_WATER_INLET, z: T11_WATER_INLET.z + d.water }
-      : { ...T11_COAL_INLET, x: T11_COAL_INLET.x - d.extension };
+      ? {
+          ...T11_WATER_INLET,
+          x: T11_WATER_INLET.x + waterShift(key),
+          z: T11_WATER_INLET.z + d.water,
+        }
+      : {
+          ...T11_COAL_INLET,
+          x: T11_COAL_INLET.x - d.extension - cabExtension(key) / 2,
+          z: T11_COAL_INLET.z - cityDrop(key),
+        };
   return (kind === 'water' ? [-1, 1] : [1]).map((side) => ({
     id: kind === 'coal' ? 'coal-box' : `water-${side < 0 ? 'left' : 'right'}`,
     part: 'body' as const,

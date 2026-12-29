@@ -1,3 +1,4 @@
+import { panelFrame } from './prussian-panel';
 import { compactTender, deckShift } from './p32-tender';
 import { S1 as g, P32, type SingleLeadingGear } from '../shared/s1-geometry';
 import { point, transform } from './modular/assembly';
@@ -166,20 +167,7 @@ function wall(s: number, passenger: boolean) {
   const y = s * 1.31;
   return [
     ...tankWall(y, s, passenger),
-    ...[1.38, 2.36].map((z) =>
-      box(
-        rear + 0.1,
-        y + s * 0.032 - 0.006,
-        z,
-        front - rear - 0.2,
-        0.012,
-        0.016,
-        c.lining,
-      ),
-    ),
-    ...[rear + 0.1, front - 0.1].map((x) =>
-      box(x, y + s * 0.032 - 0.006, 1.38, 0.016, 0.012, 0.98, c.lining),
-    ),
+    ...panelFrame(rear + 0.1, front - 0.1, s * 1.345, 1.38, 2.36),
   ];
 }
 

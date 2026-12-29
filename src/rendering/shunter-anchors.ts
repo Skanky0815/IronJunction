@@ -1,3 +1,6 @@
+import { BAY55, bay55Offset } from '../shared/bay55-geometry';
+import { G34H, g34hOffset } from '../shared/g34h-geometry';
+import { P35N, p35nOffset } from '../shared/p35n-geometry';
 import { P2, P32 } from '../shared/s1-geometry';
 import { p42Entries } from '../shared/p42-family';
 import { p8Entries } from '../shared/p8-geometry';
@@ -37,6 +40,9 @@ type Unit = 'engine' | 'tender';
 
 const OFFSETS: Record<string, (unit: Unit) => number> = {
   ...p8Entries(p8DisplayOffset),
+  [BAY55.model]: bay55Offset,
+  [G34H.model]: g34hOffset,
+  [P35N.model]: p35nOffset,
   'Bayerische S 3/6': s36Offset,
   'Preußische S 9': s9DisplayOffset,
   'Preußische P 3.1': s1DisplayOffset,
@@ -81,7 +87,13 @@ export function locoSlotFrame(
   if (!offset || vehicleParts(v.model, v.length).length < 2)
     return { pose, dx: 0 };
   const unit: Unit =
-    v.model === 'Bayerische S 3/6' && end === 1 ? 'engine' : 'tender';
+    (v.model === 'Bayerische S 3/6' ||
+      v.model === BAY55.model ||
+      v.model === G34H.model ||
+      v.model === P35N.model) &&
+    end === 1
+      ? 'engine'
+      : 'tender';
   const part = renderPartPoses(s, v.id).find((p) => p.partId === unit);
   const total = g12Extension(v),
     extra = total - engineExtension(total);

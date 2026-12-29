@@ -16,57 +16,62 @@ import { coalFillingAnchors } from '../../src/shared/coal-service-anchors';
 import { sandFillingAnchors } from '../../src/shared/vehicle-sand-anchors';
 import { locomotiveClass } from '../../src/simulation/locomotive-classes';
 import { plateText } from '../../src/rendering/loco-plates';
-it.each(['t92', 't93', 't12', 't9w', ...t13Keys] as const)(
-  '%s nutzt im Kauf, Fuhrpark und Betrieb dasselbe Modell',
-  (key) => {
-    const v = previewCity(key);
-    expect(locomotiveClass(v.model)?.number).toBe(v.number);
-    expect(offers().find((o) => o.model === v.model)?.suppliers).toContain(
-      key === 't13o' || key === 't131'
-        ? 'oldenburg'
-        : key === 't13el'
-          ? 'elsass'
-          : key === 't9w'
-            ? 'wuerttemberg'
-            : 'preussen',
+it.each([
+  't6',
+  't52',
+  't51',
+  't91',
+  't92',
+  't93',
+  't12',
+  't9w',
+  ...t13Keys,
+] as const)('%s nutzt im Kauf, Fuhrpark und Betrieb dasselbe Modell', (key) => {
+  const v = previewCity(key);
+  expect(locomotiveClass(v.model)?.number).toBe(v.number);
+  expect(offers().find((o) => o.model === v.model)?.suppliers).toContain(
+    key === 't13o' || key === 't131'
+      ? 'oldenburg'
+      : key === 't13el'
+        ? 'elsass'
+        : key === 't9w'
+          ? 'wuerttemberg'
+          : 'preussen',
+  );
+  expect(
+    fleetEntries.flatMap((e) => e.variants).find((e) => e.model === v.model)
+      ?.purchasable,
+  ).toBe(true);
+  expect(plateText('front', v.number.replace(/\d+$/, '7890'))).toContain(
+    '7890',
+  );
+  const pose = { x: 0, y: 0, angle: 0 };
+  for (const end of [-1, 1] as const) {
+    const ids = locomotivePersonnel(v, true, end).map((p) => p.id);
+    for (const role of ['driver', 'fireman'])
+      expect(ids.some((id) => id.startsWith('personnel:' + role))).toBe(true);
+    const parts = placedT11Parts(
+      end === 1 ? 0 : Math.PI,
+      false,
+      undefined,
+      key,
     );
-    expect(
-      fleetEntries.flatMap((e) => e.variants).find((e) => e.model === v.model)
-        ?.purchasable,
-    ).toBe(true);
-    expect(plateText('front', v.number.replace(/\d+$/, '7890'))).toContain(
-      '7890',
-    );
-    const pose = { x: 0, y: 0, angle: 0 };
-    for (const end of [-1, 1] as const) {
-      const ids = locomotivePersonnel(v, true, end).map((p) => p.id);
-      for (const role of ['driver', 'fireman'])
-        expect(ids.some((id) => id.startsWith('personnel:' + role))).toBe(true);
-      const parts = placedT11Parts(
-        end === 1 ? 0 : Math.PI,
-        false,
-        undefined,
-        key,
-      );
-      const anchor = (id: string) =>
-        assemblyAnchor(parts, isT13(key) ? 't13' : 't11', id)!;
-      expect(shunterAnchor(v, end)?.x).toBeCloseTo(
-        end * anchor('crew:' + end).x,
-      );
-      expect(anchor('buffer:1:1').x).toBeCloseTo((end * v.length) / 2);
-      pose.angle = end === 1 ? 0 : Math.PI;
-      for (const [id, p] of [
-        ['water:left', waterFillingAnchors(v.model, pose)[0]],
-        ['water:right', waterFillingAnchors(v.model, pose)[1]],
-        ['coal:fill', coalFillingAnchors(v.model, pose)[0]],
-        ['sand:fill', sandFillingAnchors(v.model, pose)[0]],
-      ] as const) {
-        for (const c of ['x', 'y', 'z'] as const)
-          expect(p.position[c]).toBeCloseTo(anchor(id)[c], 8);
-      }
+    const anchor = (id: string) =>
+      assemblyAnchor(parts, isT13(key) ? 't13' : 't11', id)!;
+    expect(shunterAnchor(v, end)?.x).toBeCloseTo(end * anchor('crew:' + end).x);
+    expect(anchor('buffer:1:1').x).toBeCloseTo((end * v.length) / 2);
+    pose.angle = end === 1 ? 0 : Math.PI;
+    for (const [id, p] of [
+      ['water:left', waterFillingAnchors(v.model, pose)[0]],
+      ['water:right', waterFillingAnchors(v.model, pose)[1]],
+      ['coal:fill', coalFillingAnchors(v.model, pose)[0]],
+      ['sand:fill', sandFillingAnchors(v.model, pose)[0]],
+    ] as const) {
+      for (const c of ['x', 'y', 'z'] as const)
+        expect(p.position[c]).toBeCloseTo(anchor(id)[c], 8);
     }
-  },
-);
+  }
+});
 
 it('gruppiert die württembergische T 9 mit der T 9.3 im Fuhrpark', () => {
   const group = fleetEntries.find((g) =>
@@ -78,7 +83,7 @@ it('gruppiert die württembergische T 9 mit der T 9.3 im Fuhrpark', () => {
   ]);
 });
 
-it.each(['t92', ...t13Keys] as const)(
+it.each(['t6', 't52', 't51', 't92', ...t13Keys] as const)(
   'führt das Gestänge und die offenen Luken von %s im Spiel wie im Gesamtmodell',
   (key) => {
     const motion = { rotation: 1.04, coal: 0.6, sand: 1, water: 0.8 };

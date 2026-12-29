@@ -1,6 +1,31 @@
+import { DII } from '../shared/dii-geometry';
+import { BAY55 } from '../shared/bay55-geometry';
+import { G34H } from '../shared/g34h-geometry';
+import { P35N } from '../shared/p35n-geometry';
 import { GT44 } from '../shared/gt44-geometry';
 import type { LocomotiveRow } from './locomotive-rows';
 
+export const dii: LocomotiveRow = {
+  key: 'dii',
+  short: 'D II',
+  serial: DII.serial,
+  axles: 'C n2t',
+  tender: false,
+  since: 1898,
+  afterPeriod: false,
+  length: DII.length,
+  weight: 44.8,
+  power: 315,
+  maxSpeed: 45,
+  tractiveEffort: 78,
+  coal: 1.2,
+  water: 4,
+  built: 73,
+  use: 'Rangierdienst',
+  info: 'Krauss lieferte die 2419 mit der Fabriknummer 3618 im Jahr 1898.',
+  assumed: ['Vorräte', 'Anfahrzugkraft'],
+  source: 'https://www.dampflokomotivarchiv.de/index.php?nav=1413140',
+};
 export const bavarianPacific: LocomotiveRow = {
   key: 's36',
   short: 'S 3/6',
@@ -43,4 +68,70 @@ export const gt44: LocomotiveRow = {
   info: 'Maffei lieferte die 15 Maschinen der ersten Serie 1913 und 1914 an die bayerische Staatsbahn.',
   assumed: [],
   source: 'https://de.wikipedia.org/wiki/Bayerische_Gt_2%C3%974/4',
+};
+
+export const p35n: LocomotiveRow = {
+  key: 'p35n',
+  short: P35N.short,
+  serial: P35N.serial,
+  tender: true,
+  axles: "2'C n4v",
+  since: 1905,
+  afterPeriod: false,
+  length: P35N.half * 2,
+  weight: 116,
+  power: 700,
+  maxSpeed: 90,
+  tractiveEffort: 84.8,
+  coal: 6.5,
+  water: 18.2,
+  built: 36,
+  use: 'Personen- und Eilzüge auf Hauptstrecken',
+  info: 'Maffei lieferte 36 Vierzylinder-Verbundlokomotiven dieser Reihe an die bayerische Staatsbahn.',
+  assumed: ['Dienstmasse mit Tender', 'Leistung'],
+  source: 'https://www.loco-info.com/locomotive/13837?lng=de&t=Country',
+};
+
+export const g34h: LocomotiveRow = {
+  key: 'g34h',
+  short: G34H.short,
+  serial: G34H.serial,
+  tender: true,
+  axles: "1'C h2",
+  since: 1919,
+  afterPeriod: false,
+  length: G34H.half * 2,
+  weight: 105,
+  power: 765,
+  maxSpeed: 65,
+  tractiveEffort: 110,
+  coal: 6,
+  water: 18.2,
+  built: 225,
+  use: 'Güterzüge und Übergaben',
+  info: 'Die bayerische Heißdampflok zieht Güterzüge mit bis zu 65 km/h. Ihr dreiachsiger Tender fasst 18,2 m³ Wasser.',
+  assumed: ['Dienstmasse mit Tender', 'Anfahrzugkraft'],
+  source: 'https://de.wikipedia.org/wiki/Bayerische_G_3/4_H',
+};
+
+export const bay55: LocomotiveRow = {
+  key: 'bay55',
+  short: BAY55.short,
+  serial: BAY55.serial,
+  tender: true,
+  axles: 'E h4v',
+  since: 1911,
+  afterPeriod: false,
+  length: BAY55.half * 2,
+  weight: 128.3,
+  power: 1180,
+  maxSpeed: 60,
+  tractiveEffort: 167.7,
+  coal: 7.5,
+  water: 22,
+  built: 15,
+  use: 'Schwere Güterzüge auf Rampen',
+  info: 'Die Erstserie von Maffei treibt mit vier Zylindern die mittlere der fünf Kuppelachsen an.',
+  assumed: ['Leistung'],
+  source: 'https://www.loco-info.com/compare/9437_0?lng=en',
 };

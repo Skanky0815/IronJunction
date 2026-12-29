@@ -1,3 +1,4 @@
+import { panelFrame, panelContour } from './prussian-panel';
 import { sideBoards } from './loco-running-boards';
 import { CAB_GLASS_ALPHA } from './p8-cab-front';
 import { t161Hatches, closedHatches, type HatchMotion } from './t161-hatches';
@@ -104,6 +105,18 @@ function tank(s: number) {
       box(-2.27, s * 1.02 - 0.38, 1.56, 3.15, 0.76, 1.19, green),
       box(-2.27, s * 1.02 - 0.4, 2.75, 3.15, 0.8, 0.053, green),
       ...tankSlope(s),
+      ...panelContour(
+        [
+          [-2.15, 1.67],
+          [1.08, 1.67],
+          [1.08, 1.85],
+          [2.23, 1.85],
+          [2.23, 2.53],
+          [0.88, 2.64],
+          [-2.15, 2.64],
+        ],
+        s * 1.405,
+      ),
       box(0.88, s * 1.02 - 0.38, 1.56, 0.32, 0.76, 0.18, green),
       box(2.06, s * 1.02 - 0.38, 1.56, 0.28, 0.76, 0.18, green),
       ...waterHatch(s),
@@ -163,6 +176,7 @@ function cabSide(s: number) {
         alpha: CAB_GLASS_ALPHA,
       },
       box(-4.06, y - 0.055, 1.57, 0.54, 0.11, 1.14, green),
+      ...panelFrame(-3.43, -2.36, s * 1.469, 1.66, 2.65),
       ...entrySteps(s),
     ],
     { crew: p(-3.83, s * 1.42, 1.56), 'door:hinge': p(-4.06, y, 1.57) },

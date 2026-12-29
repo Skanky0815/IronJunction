@@ -89,6 +89,21 @@ function levelZoom(
 }
 
 function localLocoWidth(level: string) {
+  if (
+    level === 'bay-p35n' ||
+    level.startsWith('bay-g34h') ||
+    level.startsWith('bay-g55')
+  )
+    return 23;
+  if (
+    level.startsWith('t6') ||
+    level.startsWith('t52') ||
+    level.startsWith('t51') ||
+    level.startsWith('t91')
+  )
+    return 15;
+  if (level.startsWith('vib')) return 15;
+  if (level.startsWith('wt5')) return 15;
   if (level === 'bay-gt44') return 21;
   if (level.startsWith('sax-itv')) return 14;
   return 10;
@@ -100,8 +115,7 @@ function focusPtl(
   poses: VehiclePose[],
   level: string,
 ) {
-  const ids = ['itv-1', 'r33-4701', 'ptl-4529', 'dxi-2021'];
-  const target = poses.find((v) => ids.includes(v.id)) ?? poses[0];
+  const target = poses.find((v) => localIds.includes(v.id)) ?? poses[0];
   const rear =
     level.endsWith('-hinten') ||
     new URLSearchParams(location.search).has('heck');
@@ -115,7 +129,14 @@ function focusPtl(
     target,
     0.32,
   );
-  if (drive) camera.follow.set(target.id);
+  if (
+    drive ||
+    level.startsWith('bay-dii') ||
+    level === 'bay-p35n' ||
+    level.startsWith('bay-g34h') ||
+    level.startsWith('bay-g55')
+  )
+    camera.follow.set(target.id);
 }
 
 function focusLocalTrain(
@@ -130,12 +151,22 @@ function focusLocalTrain(
 
 function localLocoLevel(level: string) {
   return (
+    level.startsWith('t6') ||
+    level.startsWith('t52') ||
+    level.startsWith('t51') ||
+    level.startsWith('t91') ||
+    level.startsWith('vib') ||
+    level.startsWith('wt5') ||
     level.startsWith('sax-itv') ||
     level.startsWith('e2e-ptl') ||
     level === 'ptl-vorn' ||
     level === 'ptl-hinten' ||
+    level === 'bay-p35n' ||
+    level.startsWith('bay-g34h') ||
+    level.startsWith('bay-g55') ||
     level.startsWith('bay-gt44') ||
     level === 'bay-dxi' ||
+    level.startsWith('bay-dii') ||
     level === 'bay-r33'
   );
 }
@@ -157,3 +188,23 @@ function focusHearing(
   ctx.element.dataset.testLevel = level;
   return true;
 }
+
+const localIds = [
+  't6-2201',
+  't6-2202',
+  't52-6207',
+  't52-6209',
+  't51-6206',
+  't51-6208',
+  't91-test',
+  'vib-279',
+  'wt5-1205',
+  'dii-2419',
+  'bay55-5801',
+  'g34h-7055',
+  'p35n-3801',
+  'itv-1',
+  'r33-4701',
+  'ptl-4529',
+  'dxi-2021',
+];

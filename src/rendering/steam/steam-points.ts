@@ -1,12 +1,18 @@
+import { DII } from '../../shared/dii-geometry';
+import { BAY55 } from '../../shared/bay55-geometry';
+import { G34H } from '../../shared/g34h-geometry';
+import { P35N } from '../../shared/p35n-geometry';
 import { p42Entries } from '../../shared/p42-family';
 import { t13Entries } from '../../shared/t13-layout';
 import { incline, type Inclination } from '../vehicle-grade';
 import { earlyEngineAnchors } from '../g12-model';
-import { cityLayouts } from '../t11-layout';
+import { citySteamPoints } from './city-steam';
 import { t9Entries } from '../../shared/t11-geometry';
 import { p8Entries } from '../../shared/p8-geometry';
 import { earlyEntries, g12Entries } from '../../shared/g12-family';
 import { earlyEngineCenter, g12 } from '../../shared/g12-geometry';
+import { VIB } from '../../shared/vib-geometry';
+import { WT5 } from '../../shared/wt5-geometry';
 import { VIC } from '../../shared/vic-geometry';
 import { bogieTrackPose } from '../cc-track-pose';
 import { GT44 } from '../../shared/gt44-geometry';
@@ -56,14 +62,9 @@ export type SteamPoints = {
 const at = (x: number, y: number, z: number): Vec3 => ({ x, y, z });
 
 const POINTS: Record<string, SteamPoints> = {
-  [VIC.model]: {
-    part: 'body',
-    shift: 0,
-    chimney: VIC.chimney,
-    cylinder: VIC.cylinder,
-    valve: VIC.valve,
-    radius: VIC.radius,
-  },
+  [VIB.model]: tankSteam(VIB),
+  [WT5.model]: tankSteam(WT5),
+  [VIC.model]: tankSteam(VIC),
   [GT44.model]: {
     part: 'body',
     shift: 0,
@@ -72,30 +73,10 @@ const POINTS: Record<string, SteamPoints> = {
     cylinder: GT44.cylinder,
     radius: GT44.radius,
   },
-  [ITV.model]: {
-    part: 'body',
-    shift: 0,
-    chimney: ITV.chimney,
-    valve: ITV.valve,
-    cylinder: ITV.cylinder,
-    radius: ITV.radius,
-  },
-  'Bayerische R 3/3': {
-    part: 'body',
-    shift: 0,
-    chimney: R33.chimney,
-    cylinder: R33.cylinder,
-    valve: R33.valve,
-    radius: R33.radius,
-  },
-  'Bayerische D XI': {
-    part: 'body',
-    shift: 0,
-    chimney: DXI.chimney,
-    cylinder: DXI.cylinder,
-    valve: DXI.valve,
-    radius: DXI.radius,
-  },
+  [ITV.model]: tankSteam(ITV),
+  [DII.model]: tankSteam(DII),
+  'Bayerische R 3/3': tankSteam(R33),
+  'Bayerische D XI': tankSteam(DXI),
   ...ptlEntries({
     part: 'body',
     shift: 0,
@@ -128,14 +109,7 @@ const POINTS: Record<string, SteamPoints> = {
     valve: T161.valve,
     radius: T161.radius,
   },
-  'Preußische T 9.2': {
-    part: 'body',
-    shift: 0,
-    chimney: at(cityLayouts.t92.chimney, 0, cityLayouts.t92.height),
-    cylinder: at(2.45, 1.12, 0.675),
-    valve: at(-1.35, 0, 3.4),
-    radius: cityLayouts.t92.radius,
-  },
+  ...citySteamPoints,
   ...t13Entries<SteamPoints>({
     part: 'body',
     shift: 0,
@@ -211,14 +185,10 @@ const POINTS: Record<string, SteamPoints> = {
     valve: at(0.45, 0, 4.0),
     radius: 0.875,
   }),
-  'Bayerische S 3/6': {
-    part: 'engine',
-    shift: -S36.engineCenter,
-    chimney: S36.chimney,
-    cylinder: S36.cylinder,
-    valve: S36.valve,
-    radius: S36.radius,
-  },
+  [BAY55.model]: singlePoints(BAY55),
+  [G34H.model]: singlePoints(G34H),
+  [P35N.model]: singlePoints(P35N),
+  'Bayerische S 3/6': singlePoints(S36),
   'Preußische S 9': {
     part: 'engine',
     shift: -S9_ENGINE_CENTER,
@@ -370,7 +340,12 @@ export function steamPose(s: GameState, v: Vehicle) {
   };
 }
 
-function singlePoints(g: typeof P31 | typeof P2 | typeof P32) {
+function singlePoints(
+  g: Pick<
+    typeof P31,
+    'engineCenter' | 'chimney' | 'valve' | 'cylinder' | 'radius'
+  >,
+) {
   const { chimney, cylinder, valve, radius } = g;
   return {
     part: 'engine' as const,
@@ -396,4 +371,13 @@ function expressSteam(
     cylinder: g.cylinder,
     radius: g.radius,
   };
+}
+
+function tankSteam({
+  chimney,
+  cylinder,
+  valve,
+  radius,
+}: Omit<SteamPoints, 'part' | 'shift'>): SteamPoints {
+  return { part: 'body', shift: 0, chimney, cylinder, valve, radius };
 }

@@ -1026,7 +1026,9 @@ Im Spiel gehört diese Serie mit 90 Maschinen ab 1921 zum bayerischen Angebot. 8
 
 ### Bayerische D II (zweite Besetzung)
 
-Die [D II von 1898](https://de.wikipedia.org/wiki/Bayerische_D_II_%282._Besetzung%29) war eine dreifach gekuppelte Rangierlok mit 44,8 t Dienstmasse. Von 73 Maschinen gingen 70 in die Reihe 89.6 ein. Die gleiche Achsfolge und der gleiche Kolbenhub belegen keine identische Bauform. Kontur und Fassungsvermögen von Wasserkästen und Kohlenbunker, Rahmenüberhänge und Gelenklagen der Steuerung bleiben für diese Serie offen. Die Geometrie der 4701 wird dafür nicht übernommen.
+Die [D II von 1898](https://de.wikipedia.org/wiki/Bayerische_D_II_%282._Besetzung%29) war eine dreifach gekuppelte Rangierlok mit 44,8 t Dienstmasse. Von 73 Maschinen gingen 70 in die Reihe 89.6 ein. Das [Dampflokomotivarchiv](https://www.dampflokomotivarchiv.de/index.php?nav=1413140) nennt für die 2419 Krauss, Fabriknummer 3618, Baujahr 1898. Die Länge über Puffer beträgt 9,408 m, der Raddurchmesser 1,216 m und der Hub 610 mm. [Loco-Info](https://www.loco-info.com/locomotive/10785?lng=de) beschreibt den Kohlenbunker links vor dem Führerhaus.
+
+Das Modell zeigt die 2419 mit Länderbahnanschrift. Die bereitgestellten Modellfotos der 2419 und der Gegenseite dienen als Vorlage für das einzelne Bogenfenster auf der Lokführerseite, die geschlossene Wand auf der Heizerseite, ovale Stirnfenster, gestufte Wasserkästen und Messingdeckel an den Zylindern. Der Anstrich folgt der bayerischen Fahrzeugfamilie. Klappen, die beiden Achsstände von je 1,80 m, Rahmenüberhänge und Gelenklagen sind angenähert. Die Steuerung nutzt eine 1,90 m lange Treibstange. Im Spiel gelten geschätzte 78 kN Anfahrzugkraft, 4 m³ Wasser, 1,2 t Kohle und 100 kg Sand.
 
 ## Sächsische I TV 1394
 
@@ -1243,6 +1245,28 @@ Für den [BC3i Bromberg 1184](https://www.vvm-museumsbahn.de/?id=vv-C241) gelten
 
 Das vom Nutzer bereitgestellte Modellfoto des Preußen zeigt dunkle Leisten, messingfarbene Rahmen und fünf Fensterpaare. Die Zeichnung mit abweichender Teilung und einem geschlossenen Einstieg wird als Gegenseite interpretiert. Die Zuordnung beider Ansichten zum selben Wagen ist unsicher. Für den ABi ist der [bayerische Anschriftenstand um 1910–1918](https://www.1zu220-shop.de/media/content/trainini/Trainini_2018-01.pdf#page=17) mit gekröntem Rautenschild gewählt, die weißen Zierfelder und das Grün sind an den AB4ü Bay 01 angelehnt. Die [sächsischen Oberlichtwagen 503 und 250](https://ksaechsstseb.de/farbenseite/pax_k.html) tragen helle eckige Zierlinien um die Fenster und römische Klassenzeichen über der Krone.
 
+### Bayerische G 5/5 · Erstserie 1911
+
+Die [Baureihenübersicht](https://de.wikipedia.org/wiki/Bayerische_G_5/5) unterscheidet 15 Maffei-Maschinen von 1911 (5801–5815) und 80 verstärkte Nachbauten ab 1920. Das Spiel zeigt 5801 als Beispiel für die Erstserie. Die [Lokomotivgeschichte](https://www.lokomotive.de/lokomotivgeschichte/dokumente/cfr/d_cfr.html) nennt Maffei 3234 und den späteren Verbleib in Rumänien. Die Probefahrt auf der 10-‰-Rampe ist fiktiv. Die Lok steht für den schweren Güterverkehr auf nordbayerischen Rampen. Ein Einsatz der 5801 dort um 1920 ist damit nicht belegt.
+
+Das [Datenblatt für 1911](https://www.loco-info.com/compare/9437_0?lng=en) liefert 19,34 m Länge, 15,21 m Gesamtradstand, 6 m Lokradstand, 3,20 m festen Radstand, 1,27 m Raddurchmesser, 128,3 t Gesamtmasse, 22 m³ Wasser, 7,5 t Kohle, 60 km/h und 167,7 kN Anfahrzugkraft. Die 1180 kW sind geschätzt. Die [Baubeschreibung](https://modellbahninfo.org/modelle-20151110-02/) begründet den Antrieb auf der mittleren Achse, die Kesselmitte bei 2,75 m, die Lage von Dom und Sandkasten sowie die offenen Sicherheitsventile. Die Innensteuerung ist vereinfacht. Das bereitgestellte Schwarzweißfoto zeigt das nach hinten offene Führerhaus mit einem Seitenfenster, das runde Schild, zwei runde Kesselaufbauten, die schräge Zylinderverkleidung und die Tenderanschrift „K. BAY. STS. B.“. Schildinhalt und genaue Maße sind angenähert. Grün und goldene Schrift folgen der Spielpalette. Der Turiner Ausstellungsanstrich ist nicht dargestellt.
+
+### Bayerische G 3/4 H · 7055
+
+Die [Baureihendaten](https://de.wikipedia.org/wiki/Bayerische_G_3/4_H) nennen 7001–7225, Baujahre 1919–1923, 1′C h2, 17,50 m über Puffer, 14,05 m Gesamtradstand, 6,70 m Lokradstand und 4,00 m festen Radstand. Lauf- und Kuppelräder messen 950 und 1350 mm. Das Modell übernimmt 765 kW indizierte Leistung, 65 km/h und den dreiachsigen bay 3 T 18,2. Nummer 7055, Kesselschild, grüne Rauchkammer und eckiger Dom folgen dem bereitgestellten Modellfoto.
+
+Die Tenderanschrift „K. Bay. St. B.“ ist eine bewusst gewählte Spielvariante. Die [königliche Zeit endete 1918](https://www.bahnstatistik.de/Direktionen/BD_Muenchen.htm), vor dem Baubeginn der Reihe. Für die konkrete Maschine sind Farbton, Armaturen, genaue Tenderachslagen und Bedienpunkte angenähert. Das Führerhaus folgt der P 3/5 N im Spiel. Das [spätere Reichsbahnfoto der 54 1554](<https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-15765-0027,_Dampflok_54_1554_(BR_54).jpg>) belegt diesen frühen Zustand nicht. Als Spielannahmen gelten 105 t mit Tender, 110 kN Anfahrzugkraft und 6 t Kohle.
+
+### Bayerische P 3/5 N · 3801
+
+Die Form der Führerhausfenster, die kegelförmige grüne Rauchkammertür, die schrägen Griffstangen und das Paar Messinglaternen auf der Pufferbohle folgen der bereitgestellten Modellaufnahme. Die Maße dieser Details sind aus dem Foto geschätzt. Die zwei getrennten Seitenfenster und der hintere Dachüberstand orientieren sich an der zweiten Modellaufnahme der [P 3/5 H 3894](https://www.km-1.de/baureihe-38.4-1-32-3894-ep.-iia-gv-bayern-muenchen-i/113801) und sind für die 3801 eine gestalterische Annäherung. Länge und Wölbung des Führerhausdachs, die halbhohen Einstiegstüren und die hinteren Dachstützen sind für das Spiel geschätzt. Dass beide Türen beim Reinigen der Rauchkammer nach innen öffnen, ist eine Annahme für die Animation.
+
+Das Modell zeigt die Nassdampfversion von Maffei ab 1905. Die [Baureihenübersicht](https://de.wikipedia.org/wiki/Bayerische_P_3/5_N) nennt 36 bayerische Maschinen, 18,524 m Länge über Puffer, 4,55 m Höhe und 16,012 m Radstand mit dem vierachsigen Tender bay 2′2′ T 18,2. Der feste Radstand beträgt 3,80 m, der Radstand des Vorlaufdrehgestells 2,20 m. Die Treibräder messen 1,64 m, die Laufräder 0,85 m. Die [Nummernliste](https://wiki.3rail.nl/page/Bayerische_P_3/5_N) beginnt mit 3801.
+
+[Loco-Info](https://www.loco-info.com/locomotive/13837?lng=de&t=Country) liefert 90 km/h, 18,2 m³ Wasser, 6,5 t Kohle und 84,8 kN Zugkraft. Die Leistung von 700 kW ist dort geschätzt. Zu den 68,8 t Dienstmasse der Lok kommen im Spiel geschätzte 47,2 t für den gefüllten Tender. Das Spiel setzt die Lok für Personen- und Eilzüge sowie Leerfahrten ein.
+
+Die Lage der Drehzapfen am Tender, die Aufteilung zwischen Lok und Tender, die Kesselaufbauten, die Leitungen und die Beschriftung sind angenähert. Der Anstrich folgt der bayerischen Fahrzeugfamilie im Spiel. Das gemeinsame Außentriebwerk nutzt einen Kurbelradius von 315 mm gegenüber 320 mm beim Vorbild. Die Innenzylinder sind nur durch ihre Deckel dargestellt.
+
 ### Bayerische Gt 2×4/4 · 5751
 
 Die [Baureihenübersicht mit technischen Daten](https://de.wikipedia.org/wiki/Bayerische_Gt_2%C3%974/4) ordnet 5751 der ersten Maffei-Serie von 1913/14 zu. Für das Modell gelten 17,50 m über Puffer, 1,216 m Raddurchmesser, je 4,50 m fester Radstand und 12,20 m Gesamtradstand. Die Bogenprobe verwendet 180 m Radius. Am Kesselrahmen sitzt das hintere Hochdrucktriebwerk. Das vordere Niederdrucktriebwerk schwenkt mit seiner Pufferbohle aus.
@@ -1281,6 +1305,24 @@ Die [Übersicht der sächsischen Vierachser](https://de.wikipedia.org/wiki/Abtei
 
 Für den C4 Sa 13 nennt die Übersicht 18,37 m Länge über Puffer, 11 m Drehzapfenabstand und 2,15 m Drehgestellachsstand bei neun Abteilen und zwei Aborten. Die Musteranschrift 3501, die Abteilfolge 4 + 1 + 4 und das Bremserhaus nach dem C4 Sa 11 sind Annahmen.
 
+### Württembergische T 5 · 1205
+
+Das [Esslinger Werkfoto von 1910](https://commons.wikimedia.org/wiki/File:W%C3%BCrttembergische_T_5_1205_1910.png) benennt die 1205. Die [Baureihendaten](https://de.wikipedia.org/wiki/W%C3%BCrttembergische_T_5) belegen den Einsatz im Personenverkehr ab 1910, 12,20 m Länge, 8,70 m Gesamtachsstand, 4 m festen Achsstand, 1,45 m Kuppelräder und 943 mm Laufräder. Die Vorschau verwendet 69,5 t, 647 kW und 75 km/h. Die Vorräte von 8,66 m³ Wasser und 3 t Kohle folgen der [Beschreibung bei Loco-Info](https://loco-info.com/locomotive/16495?lng=en&t=Type). Die Anfahrzugkraft von 95 kN ist geschätzt.
+
+1919 gingen drei Maschinen an die [französische Nordbahn](https://www.modellbau-wiki.de/wiki/W%C3%BCrttembergische_T_5), 93 an die spätere Reichsbahn (75 001–093). Im Spiel liefert nur Württemberg. Für eindeutige Schilder ohne zusätzliche Spielstanddaten erhalten Käufe ungerade Nummern ab 1205 anhand der Bestellnummer und Gastloks gerade Nummern ab 1206. Diese Spielregel kann über die historischen Nummern hinausführen.
+
+Die Anordnung der Zwischenachsen, Führerhaus, Vorratsbehälter, Leitungen und Bedienpunkte sind angenähert. Der Aufbau verwendet die württembergische Spielpalette. Die Probefahrt mit preußischen Abteilwagen ist fiktiv und belegt keinen Einsatz der 1205 im dargestellten Bahnhof.
+
+### Badische VI b
+
+Das Modell orientiert sich am [Werkfoto der Nr. 279](https://www.loco-info.com/locomotive/16324?lng=de&t=Type) mit verbundenen Dampfdomen, drei hohen Rückfenstern und niedrigem Kohlenkasten. Die [Seriendaten](https://de.wikipedia.org/wiki/Badische_VI_b) beziehen sich auf die frühe Ausführung. Die genaue Position der Aufbauten, Bedienpunkte und Zwischenachsen ist angenähert. Schwarzoliv, dunkelrotes Fahrwerk und rote Zierlinien folgen der Rekonstruktion der VI c. Das Schwarzweißfoto der 279 belegt diese Farbtöne nicht. Die 75 160 dient als ergänzende Formreferenz für die Front. Die Spielnummern beginnen für Käufe bei 279 und Gastloks bei 280 und steigen in Zweierschritten mit dem jeweiligen Index. Sie können den historischen Bestand überschreiten. Die Probefahrt mit preußischen Abteilwagen ist fiktiv.
+
+### Preußische T 9.1 (#95)
+
+Die Vorschau zeigt Cöln 7270. Formvorlage ist die [restaurierte Museumslok in Bochum](https://hellertal.startbilder.de/name/galerie/kategorie/deutschland~dampfloks~br-900-2-preussische-t-91.html). Die [Gattungsdaten](https://de.wikipedia.org/wiki/Preu%C3%9Fische_T_9#T_9.1) liefern 11,32 m über Puffer, 1,35 m Kuppelraddurchmesser und 1 m für das hintere Laufrad. Der gemeinsame Baukasten führt die Laufachse im Feld `leadingAxle` mit negativer Längskoordinate. Die Achsstände und die Steuerung sind anhand der T 9.2 angenähert. Der abfallende Wasserkasten, die Lage des Luftbehälters und die Schilder orientieren sich am Museumszustand. Die Höhen von Umlauf und Aufbau sind anhand der Fotos der 7270 angenähert. Die Lackierung folgt der gemeinsamen preußischen Spielpalette. Die rückwärts aufgestellte Lok trägt zur Prüfung der dynamischen Beschriftung die Katalognummer 6211.
+
+Die Anfahrzugkraft von 85 kN ist wie bei der T 9.2 eine Spielannahme. Ab 7270 erhalten Käufe gerade, Dienstloks ungerade Betriebsnummern. Diese Aufteilung ist eine Spielkonvention. Der Tenderlokton folgt mit vier Dampfschlägen pro Umdrehung dem Kuppelraddurchmesser von 1,35 m.
+
 ### Sächsische Zweiachser C Sa 95 und BC 1189
 
 Als Maßgrundlage dient die [Übersicht der sächsischen Abteilwagen](https://de.wikipedia.org/wiki/Abteilwagen#Entwicklung_in_Sachsen) als Maßgrundlage. Beim C Sa 95 sind 9,725 m über Puffer angesetzt. Beim BC 1189 wird die Länge von 10,16 m vom BC Sa 99 übernommen, bis ein Maßblatt für den Wagen von 1901 vorliegt. Der braune Anstrich orientiert sich an der [Übersicht zu Personenwagen der sächsischen Staatsbahnen](https://ksaechsstseb.de/farbenseite/pax_k.html). Beide Modelle haben fünf Abteile und einen festen Achsstand von 5,50 m. Die braune Lackierung bleibt als übernommener Länderbahnanstrich im Spiel. Eigengewichte (12 und 13 t), Höchstgeschwindigkeit (65 km/h) und Platzangebot (40 bzw. 36) sind Spielannahmen.
@@ -1291,11 +1333,33 @@ Die [BRAWA-Anleitung zum württembergischen Zweiachser](https://www.brawa.de/fil
 
 Die Fensterteilung folgt [BRAWA-Modellansichten](https://www.brawa.de/fanwelt/online-museum/h0-museum/personenwagen-h0) der Nummern 2169 und 45105 (Ci, sieben Felder) sowie 2164 und 2168 (IV. Klasse, acht schmalere Felder). Die Lage des matten Fensters im vierten beziehungsweise fünften Feld von derselben Wagenseite aus, die Einzelmaße und der Innenraum sind rekonstruiert. Braunrot und Grau bleiben die Ansätze aus #362. Sitzplatzzahlen und Anschriften sind vorläufig.
 
+Für die Spielwerte der württembergischen Zweiachser sind 15 t Eigengewicht, 10 t Handbremsgewicht, 60 km/h sowie 52 bzw. 40 Sitzplätze Modellannahmen. Die Startnummern 2914 (E) und 11082 (E4) folgen dem [Modellverzeichnis](https://www.modellbau-wiki.de/wiki/W%C3%BCrttemberger_Durchgangswagen). Fortlaufende Nummern sind spielintern vergeben. Die Lackierungen um 1910 bleiben im Spiel um 1920 als Altbestand erhalten.
+
+Die beiden älteren Studien stellen denselben Wagen vor und nach einer Rückstufung dar. [BRAWA](https://www.manualslib.de/manual/1248523/Brawa-1850-Serie.html) beschreibt kleine Doppelfenster der Vorgänger. Die [Bahnwelt](https://bahnwelt.de/das-museum/fahrzeuge/cid-wue-12/) nennt die Rückstufung von Drittklasswagen vor den Neubauten. Die Zuordnung zu einem konkreten Wagen, das Beibehalten des braunroten Anstrichs, die sechs Fensterpaare, Dachausstattung und die Übernahme der Maße vom Ci sind Rekonstruktionsannahmen.
+
+### Preußische T 5.1 (#90)
+
+Die [Seitenaufnahme der preußischen 2027](https://www.loco-info.com/data/photos/preussische_T5.1_2.jpg) aus „Die Lokomotive“, April 1924, ist die Formvorlage für den tiefen Umlauf, die Radkästen, die freiliegenden Kesselleitungen und die Nummer an der Rauchkammer. Das [Modell der späteren 71 009](https://www.osterthun.com/2.Static/Wo312/47.T5-71009-Lv_9262.jpg) dient der räumlichen Einordnung von Tritten und Dampfleitungen. Die Abbildungen bleiben bei den verlinkten Quellen.
+
+[Loco-Info](https://www.loco-info.com/locomotive/14514?lng=de) nennt 6,80 m Gesamtradstand und 2,00 m festen Radstand. Die Achsmitten liegen im Entwurf symmetrisch zur Fahrzeugmitte bei ±3,40 m und ±1,00 m. Die [Raddurchmesser](https://de.wikipedia.org/wiki/Preu%C3%9Fische_T_5#Technische_Daten) betragen 1,00 und 1,60 m. Federung und Führung der Adamsachsen sind vereinfacht und seitlich starr. Kesselhöhe, Armaturen und Gestänge sind nach den Ansichten angenähert. Die 6206 stammt aus dem Spielkatalog. Für den Betrieb sind 70 kN Anfahrzugkraft und 150 kg Sand als Spielwerte angesetzt. Käufe beginnen bei 6206 und Dienstloks bei 6208. Beide Nummernfolgen steigen in Viererschritten, damit die ungeraden Nummern für die T 5.2 frei bleiben.
+
+### Preußische T 5.2 (#91)
+
+Der Entwurf zeigt die Nassdampf-Ausführung der Wannseebahn ab 1899. Die [Seitenaufnahme der 2064](https://www.loco-info.com/data/photos/preussische_T5.2.jpg) aus „Die Lokomotive“, April 1924, ist die Vorlage für die zwei Ausschnitte der Wasserkästen und die Lage des Nummernschilds. Das [Modell bei Osterthun](https://www.osterthun.com/2d.models60-79/pics~60-79/72.0/72.0~kpev.jpg) dient als räumlicher Vergleich. Die Fotos bleiben bei den verlinkten Quellen.
+
+Der [Gesamtradstand von 6,95 m](https://loco-info.com/locomotive/13981?lng=de) verteilt sich im Entwurf auf 2,50 m, 2,35 m und 2,10 m. Die Einzelabstände sind aus dem Foto geschätzt. Die [Raddurchmesser](https://de.wikipedia.org/wiki/Preu%C3%9Fische_T_5#Technische_Daten) betragen 1,60 m und 0,80 m. Die Vorlaufachsen haben einen gemeinsamen Drehgestellrahmen mit festem Winkel zum Lokrahmen. Steuerung und Kesselarmaturen sind angenähert. Die 6207 folgt dem Spielkatalog. 70 kN Anfahrzugkraft und 150 kg Sand sind Spielwerte. Die ungeraden Nummern beginnen bei 6207 für Käufe und 6209 für Dienstloks. Beide Reihen steigen in Viererschritten.
+
 ### Württembergische Durchgangswagen
 
 Die Spielvarianten Litera E und E4 führen 52 Plätze mit demselben Wagenkasten. 1899 als Baujahr des E und 1907 als Beginn der Umzeichnung sind Spielannahmen. Die Startnummer 2401 ist frei gewählt, 2704 orientiert sich am [Modell E4](https://www.spur-n-datenbank.de/cbliste_1.php?kat=BRA018).
 
 Die württembergischen Vierachser nach amerikanischem Vorbild orientieren sich an [BRAWA 2007, S. 27](https://www.vlacky.com/katalog/katalogy/200705.pdf#page=27) und den [Modellansichten 2330 und 2332](https://www.brawa.de/fanwelt/online-museum/h0-museum/personenwagen-h0). BC 39 erhält 14 schmale Fenster und II./III. Klasse. C4 72 zeigt den Doppelfensterumbau ab 1899 in der späteren grauen IV.-Klasse-Ausführung. 14,72 m sind aus [92 mm in Spur N](https://www.spur-n-datenbank.de/cb_detail.php?nr=5080) hochgerechnet. Die gemeinsame Länge, Drehzapfenabstand 8,52 m, Achsstand 1,80 m im Drehgestell, Fensterraster und Bestuhlung bleiben Näherungen. Als Spielwerte gelten 20 t, 10 t Handbremsgewicht und 60 km/h, für BC 39 das angenommene Baujahr 1865. Die Nummernfolgen beginnen bei 39 und 72.
+
+### Preußische T 6 (#92)
+
+Vorlage für die Dreizylinderausführung von 1902 ist die [Seitenaufnahme Berlin 2201](https://www.loco-info.com/data/photos/preussische_T6.jpg). [Loco-Info](https://www.loco-info.com/locomotive/12978?lng=de) nennt 9 m Gesamtradstand. Die einzelnen Achslagen, das Lüfterdach, die abgestuften Wasserkästen und die Lage des Schilds sind nach dem Foto angenähert. Länge über Puffer 13,40 m, Kuppelräder 1,50 m, Laufräder 1,00 m und Dienstmasse 79 t folgen den [technischen Daten der T 6](https://de.wikipedia.org/wiki/Preu%C3%9Fische_T_6).
+
+Die Nummern beginnen für Käufe bei 2201 und für Dienstloks bei 2202. Die Zweierschritte sind eine Spielkonvention. 95 kN Anfahrzugkraft und 200 kg Sand sind Spielwerte. Die Außentriebwerke nutzen die vereinfachte Stadtbahnsteuerung. Der Innenzylinder ist als Gehäuse dargestellt. Der Ton verwendet sechs Auspuffschläge je Kuppelradumdrehung.
 
 ### Württembergischer Gepäckwagen GEP 13
 

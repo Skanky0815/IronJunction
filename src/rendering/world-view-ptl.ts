@@ -1,3 +1,9 @@
+import { VIB } from '../shared/vib-geometry';
+import { WT5 } from '../shared/wt5-geometry';
+import { placedVib, vibSigns } from './vib-model';
+import { placedWt5, wt5Signs } from './wt5-model';
+import { DII } from '../shared/dii-geometry';
+import { placedDii, diiSigns } from './dii-model';
 import { GT44 } from '../shared/gt44-geometry';
 import { placedGt44, gt44Signs } from './gt44-model';
 import { malletPose } from './gt44-track';
@@ -74,9 +80,12 @@ function dxiRear(s: GameState, v: Vehicle, pose: VehiclePose) {
   return { x, y, yaw: target.angle - pose.angle };
 }
 const radii: Record<string, number> = {
+  [VIB.model]: VIB.radius,
+  [WT5.model]: WT5.radius,
   [VIC.model]: VIC.radius,
   [GT44.model]: GT44.radius,
   [ITV.model]: ITV.radius,
+  [DII.model]: DII.radius,
   'Bayerische R 3/3': R33.radius,
 };
 function serviceMotion(e: Entry, v: Vehicle, s: GameState) {
@@ -98,7 +107,11 @@ function serviceMotion(e: Entry, v: Vehicle, s: GameState) {
   };
 }
 const local = (model: string) =>
-  model === 'Bayerische R 3/3' ? placedR33 : ptlModel(model);
+  model === DII.model
+    ? placedDii
+    : model === 'Bayerische R 3/3'
+      ? placedR33
+      : ptlModel(model);
 function draw(e: Entry, v: Vehicle, s: GameState, materials: MaterialPalette) {
   const service = serviceMotion(e, v, s),
     m = e.motion;
@@ -113,23 +126,43 @@ function draw(e: Entry, v: Vehicle, s: GameState, materials: MaterialPalette) {
   const parts =
     joint !== undefined
       ? placedGt44(e.angle, m.phase, 'model', joint, service)
-      : v.model === VIC.model
-        ? placedVic(e.angle, false, m.phase, service)
-        : bend
-          ? placedItv(e.angle, m.phase, 'model', bend, service)
-          : rear
-            ? placedDxi(e.angle, m.phase, 'model', service, rear)
-            : local(v.model)(e.angle, m.phase, 'model', service);
+      : v.model === VIB.model
+        ? placedVib(e.angle, false, m.phase, service)
+        : v.model === WT5.model
+          ? placedWt5(e.angle, false, m.phase, service)
+          : v.model === VIC.model
+            ? placedVic(e.angle, false, m.phase, service)
+            : bend
+              ? placedItv(e.angle, m.phase, 'model', bend, service)
+              : rear
+                ? placedDxi(e.angle, m.phase, 'model', service, rear)
+                : local(v.model)(e.angle, m.phase, 'model', service);
   if (!gpuActive() || !poseAssembly(e.layer, parts, materials))
     paintCoachLayer(e.layer, parts, materials, false);
   return true;
 }
 function engineLabel(v: Vehicle) {
   if (v.model === GT44.model) return 'vehicle:gt44';
+  if (v.model === VIB.model) return 'vehicle:vib';
+  if (v.model === WT5.model) return 'vehicle:wt5';
   if (v.model === VIC.model) return 'vehicle:vic';
   if (v.model === ITV.model) return 'vehicle:itv';
+  if (v.model === DII.model) return 'vehicle:dii';
   if (v.model === 'Bayerische R 3/3') return 'vehicle:r33';
   return v.model === 'Bayerische D XI' ? 'vehicle:dxi' : 'vehicle:ptl';
+}
+function addSigns(object: Container, angle: number, v: Vehicle) {
+  if (v.model === GT44.model) gt44Signs(object, angle, false, v.number);
+  else if (v.model === VIB.model) vibSigns(object, angle, false, v.number);
+  else if (v.model === WT5.model) wt5Signs(object, angle, false, v.number);
+  else if (v.model === VIC.model) vicSigns(object, angle, false, v.number);
+  else if (v.model === ITV.model) itvSigns(object, angle, false, v.number);
+  else if (v.model === DII.model) diiSigns(object, angle, false, v.number);
+  else if (v.model === 'Bayerische R 3/3')
+    r33Signs(object, angle, false, v.number);
+  else if (v.model === ptlModels.preussen)
+    altonaSigns(object, angle, false, v.number);
+  else ptlSigns(object, angle, false, v.number, v.model === 'Bayerische D XI');
 }
 function build(
   entries: Map<string, Entry>,
@@ -142,14 +175,7 @@ function build(
     }),
     layer = new ModelLayer();
   object.addChild(layer, selection(angle, v.length));
-  if (v.model === GT44.model) gt44Signs(object, angle, false, v.number);
-  else if (v.model === VIC.model) vicSigns(object, angle, false, v.number);
-  else if (v.model === ITV.model) itvSigns(object, angle, false, v.number);
-  else if (v.model === 'Bayerische R 3/3')
-    r33Signs(object, angle, false, v.number);
-  else if (v.model === ptlModels.preussen)
-    altonaSigns(object, angle, false, v.number);
-  else ptlSigns(object, angle, false, v.number, v.model === 'Bayerische D XI');
+  addSigns(object, angle, v);
   entries.set(v.id, {
     object,
     layer,

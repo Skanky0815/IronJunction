@@ -1,0 +1,73 @@
+import { expect, it } from 'vitest';
+import { placedT11Parts } from '../../src/rendering/t11-model';
+import { assemblyAnchor } from '../../src/rendering/modular/assembly';
+import { cityLayouts } from '../../src/rendering/t11-layout';
+import { purchasedVehicle } from '../../src/simulation/procurement';
+import { exhaustKind } from '../../src/ui/sound/loco-hearing';
+import { axlesOf } from '../../src/ui/sound/rolling-axles';
+import { steamPoints } from '../../src/rendering/steam/steam-points';
+import { t5Number, cityNumber } from '../../src/shared/t11-geometry';
+
+const purchase = (serial: number, key: 't51' | 't52' | 't6' = 't51') =>
+  purchasedVehicle({
+    id: 'kauf-' + serial,
+    model: cityLayouts[key].model,
+    serial,
+    time: 0,
+    visit: null,
+    pickup: null,
+  });
+
+it('trennt bei der T 5.1 Käufe und Dienstloks und lässt ungerade Nummern frei', () => {
+  const first = purchase(1);
+  expect(first.number).toBe('T 5.1 · 6206');
+  expect(t5Number('t51', 1, 'service')).toBe('T 5.1 · 6208');
+  expect(purchase(2).number).toBe('T 5.1 · 6210');
+  expect(first.purchaseCost).toBe(53000);
+  expect(exhaustKind(first)).toBe('tank');
+  expect(steamPoints(first).radius).toBe(0.8);
+});
+
+it('vergibt bei der T 5.2 ungerade Nummern für Kauf und Dienst', () => {
+  const first = purchase(1, 't52');
+  expect(first.number).toBe('T 5.2 · 6207');
+  expect(t5Number('t52', 1, 'service')).toBe('T 5.2 · 6209');
+  expect(purchase(2, 't52').number).toBe('T 5.2 · 6211');
+  expect(first.purchaseCost).toBe(56500);
+  expect(exhaustKind(first)).toBe('tank');
+  expect(steamPoints(first).radius).toBe(0.8);
+});
+it('trennt die Berliner T 6 von der Nummernreihe der T 5', () => {
+  const first = purchase(1, 't6');
+  expect(first.number).toBe('T 6 · 2201');
+  expect(cityNumber('t6', 1, 'service')).toBe('T 6 · 2202');
+  expect(purchase(2, 't6').number).toBe('T 6 · 2203');
+  expect(first.purchaseCost).toBe(79000);
+  expect(exhaustKind(first)).toBe('tank');
+  expect(steamPoints(first).radius).toBe(0.75);
+});
+it.each([
+  ['t6', 1, 9],
+  ['t6', -1, 9],
+  ['t51', 1, 6.8],
+  ['t51', -1, 6.8],
+  ['t52', 1, 6.95],
+  ['t52', -1, 6.95],
+] as const)(
+  'legt Schienenstöße von %s bei Richtung %i auf die Radachsen',
+  (key, facing, span) => {
+    const parts = placedT11Parts(
+      facing === 1 ? 0 : Math.PI,
+      false,
+      undefined,
+      key,
+    );
+    const axes = axlesOf({ ...purchase(1, key), facing });
+    expect(axes).toHaveLength(key === 't6' ? 5 : 4);
+    for (const [i, x] of axes.entries())
+      expect(assemblyAnchor(parts, 't11', 'wheel:' + i + ':1')!.x).toBeCloseTo(
+        x,
+      );
+    expect(Math.max(...axes) - Math.min(...axes)).toBeCloseTo(span);
+  },
+);

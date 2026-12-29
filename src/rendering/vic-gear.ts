@@ -13,6 +13,7 @@ import {
 } from './screw-coupling-model';
 
 export const boilerAxis = VIC.boilerZ;
+export const frameRed = 0x762e24;
 export const olive = 0x485039,
   black = 0x232528,
   sides = [-1, 1];
@@ -44,18 +45,24 @@ export function part(id: string, shapes: Part['shapes'], origin = p()): Part {
     parent: 'vic',
   };
 }
-function wheels(x: number, phase: number) {
+function wheels(x: number, phase: number, drive: Drive, runner: number) {
   const driven = drive.axles.includes(x),
-    r = driven ? drive.radius : 0.495;
+    r = driven ? drive.radius : runner;
   return sides.flatMap((s) =>
-    t11Wheel(x, r, s, driven, (phase * drive.radius) / r, true, x === 0.1).map(
-      (w) => ({
-        ...w,
-        shapes: w.shapes.map(finish),
-        id: w.id.replace('t11:', 'vic:'),
-        parent: 'vic',
-      }),
-    ),
+    t11Wheel(
+      x,
+      r,
+      s,
+      driven,
+      (phase * drive.radius) / r,
+      true,
+      x === drive.axles[1],
+    ).map((w) => ({
+      ...w,
+      shapes: w.shapes.map(finish),
+      id: w.id.replace('t11:', 'vic:'),
+      parent: 'vic',
+    })),
   );
 }
 const guide = {
@@ -83,7 +90,7 @@ function cylinder(s: number) {
     tube(p(3.69, y, 2.46), p(3.69, 0, 2.46), 0.168, black),
   ]);
 }
-function steps(s: number) {
+function steps(s: number, offset: number) {
   const y = s * 1.41;
   return part('steps:' + s, [
     ...[-4.07, -3.53].map((x) =>
@@ -92,11 +99,20 @@ function steps(s: number) {
     ...[0.36, 0.74, 1.12].map((z) =>
       box(-4.11, y - 0.116, z, 0.62, 0.232, 0.054, c.darkRed),
     ),
-    ...[-4.86, 5.27].flatMap((x) => [
-      box(x, s * 0.7175 - 0.055, 0.09, 0.09, 0.11, 1, c.darkRed),
-      box(x, s * 0.65 - 0.06, 0.94, 0.09, 0.12, 0.13, c.darkRed),
-    ]),
+    ...railGuards(s, -4.86, 5.27 - 2 * offset),
   ]);
+}
+export function railGuards(s: number, rear: number, front: number) {
+  return [rear, front].flatMap((x) => [
+    box(x, s * 0.7175 - 0.055, 0.09, 0.09, 0.11, 1, c.darkRed),
+    box(x, s * 0.65 - 0.06, 0.94, 0.09, 0.12, 0.13, c.darkRed),
+  ]);
+}
+function rearParts(s: number, offset: number) {
+  return [rearBox(s), steps(s, offset)].map((a) => ({
+    ...a,
+    origin: p(offset),
+  }));
 }
 const frameWidth = 1.24;
 function lowerFrame(s: number) {
@@ -121,34 +137,31 @@ function rearBox(s: number) {
     ),
   ]);
 }
-function frame() {
+function frame(
+  half: number,
+  profile: Drive,
+  deck: (beam: number) => Part['shapes'],
+) {
+  const beam = half - 0.65;
   return part('frame', [
-    box(-5.65, -frameWidth / 2, 0.89, 11.3, frameWidth, 0.57, c.darkRed),
+    box(
+      0.05 - beam,
+      -frameWidth / 2,
+      0.89,
+      2 * beam - 0.1,
+      frameWidth,
+      0.57,
+      c.darkRed,
+    ),
     box(-3.66, -frameWidth / 2, 0.43, 1.12, frameWidth, 0.46, c.darkRed),
-    box(-5.775, -1.47, 1.38, 2.945, 2.94, 0.09, black),
-    ...runningBoard(),
-    box(-2.88, -1.47, 1.44, 0.15, 2.94, 0.28, black),
-    box(3.18, -1.44, 1.46, 2.56, 2.88, 0.09, black),
-    box(-2.84, -0.61, 1.45, 6.06, 1.22, 0.21, c.darkRed),
-    ...sides.flatMap((s) => [
-      box(
-        s > 0 ? 5.65 : -5.7,
-        -1.39,
-        0.84,
-        0.05,
-        2.78,
-        s > 0 ? 0.62 : 0.54,
-        c.red,
-      ),
-      box(5.35 * s - 0.24, -0.58, 1.32, 0.48, 1.16, 0.19, black),
-      ...lowerFrame(s),
-    ]),
-    ...drive.axles.map((x) =>
-      tube(p(x, -0.8, 0.8), p(x, 0.8, 0.8), 0.1, c.red),
+    ...deck(beam),
+    ...beamEnds(beam),
+    ...profile.axles.map((x) =>
+      tube(p(x, -0.8, profile.radius), p(x, 0.8, profile.radius), 0.1, c.red),
     ),
   ]);
 }
-function buffers(end: number) {
+function buffers(end: number, half: number) {
   return part(
     'buffers:' + end,
     [
@@ -162,35 +175,42 @@ function buffers(end: number) {
       }),
       box(-0.04, -0.11, 0.94, 0.08, 0.22, 0.2, black),
     ],
-    p(end * 5.7, 0, 0.01),
+    p(end * (half - 0.65), 0, 0.01),
   );
 }
-export function gear(phase: number) {
+type Drive = typeof drive;
+export function gear(
+  phase: number,
+  g = { length: VIC.length, runner: 0.495, axles: [-4.2, ...drive.axles, 4.7] },
+  profile: Drive = drive,
+  offset = 0,
+  deck: (beam: number) => Part['shapes'] = steppedDeck,
+  rear: (s: number, offset: number) => Part[] = rearParts,
+) {
   return [
-    frame(),
-    ...[-4.2, ...drive.axles, 4.7].flatMap((x) => wheels(x, phase)),
+    frame(g.length / 2, profile, deck),
+    ...g.axles.flatMap((x) => wheels(x, phase, profile, g.runner)),
     ...sides.flatMap((s) => [
-      buffers(s),
+      buffers(s, g.length / 2),
       {
         ...part(
           'hook:' + s,
           screwCouplingPart('hang').shapes,
-          p(s * (VIC.length / 2 - COUPLING_PIVOT_INSET)),
+          p(s * (g.length / 2 - COUPLING_PIVOT_INSET)),
         ),
         yaw: s < 0 ? Math.PI : 0,
       },
-      rearBox(s),
-      steps(s),
+      ...rear(s, offset),
       cylinder(s),
-      ...coupledMotion(s, phase, drive, part, 3.3, guide),
-      rocker(s, phase),
+      ...coupledMotion(s, phase, profile, part, 3.3, guide),
+      rocker(s, phase, profile),
     ]),
   ];
 }
 
 function finish(q: Part['shapes'][number]) {
   if (q.color === c.darkRed || q.color === c.red)
-    return { ...q, color: 0x762e24, material: 'locomotivePaint' as const };
+    return { ...q, color: frameRed, material: 'locomotivePaint' as const };
   if (q.color === c.greenLight) return { ...q, color: 0xd9d3c3 };
   if (q.color === c.gearSteel) return { ...q, color: 0xc0bbae };
   return q;
@@ -209,7 +229,7 @@ function runningBoard() {
     ]),
   ];
 }
-function rocker(s: number, phase: number) {
+function rocker(s: number, phase: number, drive: Drive) {
   const { joint, pivot } = t11ValveLink(s, phase, drive);
   const x = pivot.x + (joint.x - pivot.x) * 2.65;
   const z = pivot.z + (joint.z - pivot.z) * 2.65;
@@ -226,4 +246,30 @@ function rocker(s: number, phase: number) {
     tube(p(1.12, s * 1.24, 1.45), p(0.91, s * 1.24, 1.69), 0.035, c.gearSteel),
     tube(p(0.91, s * 0.94, 1.69), p(0.91, s * 1.28, 1.69), 0.046, c.gearSteel),
   ]);
+}
+
+function beamEnds(beam: number) {
+  return sides.flatMap((s) => [
+    box(
+      s > 0 ? beam - 0.05 : -beam,
+      -1.39,
+      0.84,
+      0.05,
+      2.78,
+      s > 0 ? 0.62 : 0.54,
+      c.red,
+    ),
+    box((beam - 0.35) * s - 0.24, -0.58, 1.32, 0.48, 1.16, 0.19, black),
+    ...lowerFrame(s),
+  ]);
+}
+
+function steppedDeck(beam: number) {
+  return [
+    box(-beam - 0.075, -1.47, 1.38, beam - 2.755, 2.94, 0.09, black),
+    ...runningBoard(),
+    box(-2.88, -1.47, 1.44, 0.15, 2.94, 0.28, black),
+    box(3.18, -1.44, 1.46, beam - 3.14, 2.88, 0.09, black),
+    box(-2.84, -0.61, 1.45, 6.06, 1.22, 0.21, c.darkRed),
+  ];
 }

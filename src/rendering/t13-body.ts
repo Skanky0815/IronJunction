@@ -21,7 +21,7 @@ export function unionHatches(motion: T11Motion) {
     return move(q, 0, 0.165);
   });
 }
-export function unionBody() {
+export function unionBody(single = false) {
   return [
     ...cityBody('t93', t11Cab(0.14)),
     ...t11Boiler().map(boiler),
@@ -35,7 +35,7 @@ export function unionBody() {
       move(t11WaterNeck(s), 0, 0.165),
       part('water-tank:' + s, tank(s)),
       part('steam-pipes:' + s, pipes(s)),
-      part('lining:' + s, trim(s)),
+      part('lining:' + s, trim(s, single)),
     ]),
     part('coal-bunker', bunker()),
     part('coal-fill', [
@@ -93,7 +93,7 @@ function tank(s: number) {
     ),
   ];
 }
-function trim(s: number) {
+function trim(s: number, single: boolean) {
   const path = [
     [-1.69, 1.65],
     [1.68, 1.65],
@@ -110,9 +110,12 @@ function trim(s: number) {
     [-1.69, 1.65],
   ];
   return [
-    ...prussianLine(path.map(([x, z]) => p(x, s * 1.251, z))),
-    ...lining(-2.906, -1.97, s * 1.28, 1.65, 2.7),
-    ...lining(-4.82, -4.025, s * 1.3, 1.65, 2.61),
+    ...prussianLine(
+      path.map(([x, z]) => p(x, s * 1.251, z)),
+      single,
+    ),
+    ...lining(-2.906, -1.97, s * 1.28, 1.65, 2.7, single),
+    ...lining(-4.82, -4.025, s * 1.3, 1.65, 2.61, single),
   ];
 }
 function pipes(s: number) {

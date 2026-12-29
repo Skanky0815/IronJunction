@@ -1,3 +1,4 @@
+import { panelPaint } from './prussian-panel';
 import { oldenburgCoal } from '../shared/p42-family';
 import { P42 } from '../shared/s3-geometry';
 import { point, type Part } from './modular/assembly';
@@ -117,7 +118,7 @@ export function oldenburgParts(parts: Part[]) {
       };
     return {
       ...part,
-      shapes: part.shapes.filter((shape) => shape.color !== c.lining),
+      shapes: part.shapes.filter((shape) => !panelPaint(shape.color)),
     };
   });
   if (parts.some((part) => part.id === 'p42:boiler'))

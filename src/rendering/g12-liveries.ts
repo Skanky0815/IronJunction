@@ -101,7 +101,7 @@ export function regionalModel(
     motion: G3Motion = { rotation: 0 },
     moving = false,
   ) {
-    return g12Assembly(angle, variant, motion, moving, inset, extra).map(
+    return g12Assembly(angle, variant, motion, moving, inset, extra, true).map(
       (w) => ({
         ...w,
         shapes: paintPart(region, w.id, w.shapes, tail),

@@ -160,9 +160,12 @@ function locoObject(key: string): Pick<Definition, 'object'> {
   if (key === 's1' || key === 'p31' || key === 'p32' || key === 'p2')
     return { object: { type: key, variant: 'model' } };
   if (key === 's9') return { object: { type: 's9', variant: 'model' } };
-  if (key === 'itv' || key === 'gt44')
+  if (key === 'g34h' || key === 'p35n' || key === 'itv' || key === 'gt44')
     return { object: { type: key, variant: 'model' } };
-  if (key === 'r33') return { object: { type: 'r33', variant: 'model' } };
+  if (key === 'vib' || key === 'wt5')
+    return { object: { type: key, variant: 'model' } };
+  if (key === 'bay55' || key === 'dii' || key === 'r33')
+    return { object: { type: key, variant: 'model' } };
   if (key === 'dxi') return { object: { type: 'dxi', variant: 'model' } };
   if (ptlKeys.includes(key))
     return { object: { type: 'ptl', variant: 'model' } };

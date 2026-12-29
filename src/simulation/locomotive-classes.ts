@@ -1,4 +1,13 @@
-import { bavarianPacific, gt44 } from './locomotive-rows-bavaria';
+import { vib } from './locomotive-row-vib';
+import { wt5 } from './locomotive-row-wt5';
+import {
+  dii,
+  bavarianPacific,
+  gt44,
+  bay55,
+  g34h,
+  p35n,
+} from './locomotive-rows-bavaria';
 import { p8Numbers } from '../shared/p8-geometry';
 import { t18Numbers } from '../shared/t18-geometry';
 import {
@@ -57,10 +66,14 @@ export type LocomotiveClass = {
 function sandCapacity(key: string) {
   const capacities: Record<string, number> = {
     itv: 200,
+    dii: 100,
     r33: 100,
     dxi: 100,
     ptl: 50,
     t3: 100,
+    t51: 150,
+    t52: 150,
+    t91: 150,
     t92: 150,
     t93: 150,
     t9w: 150,
@@ -278,6 +291,9 @@ function regionalG12(r: (typeof regions)[number]) {
 }
 export const locomotiveClasses: LocomotiveClass[] = [
   ...prussianRows.map((row) => fromRow(row, 'preussen')),
+  fromRow(bay55, 'bayern'),
+  fromRow(g34h, 'bayern'),
+  fromRow(p35n, 'bayern'),
   fromRow(bavarianPacific, 'bayern'),
   fromRow(glaskasten, 'bayern'),
   prussianGlaskasten(),
@@ -294,11 +310,14 @@ export const locomotiveClasses: LocomotiveClass[] = [
     },
     'baden',
   ),
+  fromRow(dii, 'bayern'),
   fromRow(r33, 'bayern'),
   fromRow(gt44, 'bayern'),
   fromRow(dxi, 'bayern'),
   ...saxonRows.map((row) => fromRow(row, 'sachsen')),
   fromRow(itv, 'sachsen'),
+  fromRow(vib, 'baden'),
+  fromRow(wt5, 'wuerttemberg'),
   fromRow(vic, 'baden'),
   {
     ...fromRow(saxon1917, 'sachsen'),

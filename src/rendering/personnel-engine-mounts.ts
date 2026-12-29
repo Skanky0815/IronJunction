@@ -1,3 +1,9 @@
+import { DII } from '../shared/dii-geometry';
+import { diiAnchors } from './dii-gear';
+import { BAY55, bay55Offset } from '../shared/bay55-geometry';
+import { G34H, g34hOffset } from '../shared/g34h-geometry';
+import { P35N, p35nOffset } from '../shared/p35n-geometry';
+import { p35nCrew } from './p35n-gear';
 import { P2, P32 } from '../shared/s1-geometry';
 import { p42Entries } from '../shared/p42-family';
 import { t13Entries, t13Model } from '../shared/t13-layout';
@@ -15,7 +21,11 @@ import {
   earlyEntries,
   g12Entries,
 } from '../shared/g12-family';
+import { VIB } from '../shared/vib-geometry';
+import { WT5 } from '../shared/wt5-geometry';
 import { VIC } from '../shared/vic-geometry';
+import { vibCrew } from './vib-anchors';
+import { wt5Crew } from './wt5-anchors';
 import { vicCrew } from './vic-anchors';
 import { GT44 } from '../shared/gt44-geometry';
 import { gt44Anchors } from './gt44-gear';
@@ -65,6 +75,7 @@ import { t3AttachmentAnchors } from './t3-attachment-anchors';
 import { t11Anchors } from './t11-anchors';
 const gt44Crew = gt44Anchors();
 const itvCrew = itvAnchors();
+const dii = diiAnchors();
 const r33 = r33Anchors();
 const dxi = dxiAnchors();
 const ptl = ptlAnchors(0);
@@ -113,6 +124,9 @@ function componentOffset(model: string) {
   if (earlyKey(model)) return -earlyEngineCenter;
   if (isG12(model)) return g12DisplayOffset('engine');
   if (isP8(model)) return p8DisplayOffset('engine');
+  if (model === BAY55.model) return bay55Offset('engine');
+  if (model === G34H.model) return g34hOffset('engine');
+  if (model === P35N.model) return p35nOffset('engine');
   if (model === 'Bayerische S 3/6') return s36Offset('engine');
   if (model === 'Preußische S 9') return s9DisplayOffset('engine');
   if (model === 'Preußische P 2') return -P2.engineCenter;
@@ -134,9 +148,14 @@ function forwardPose(driver: Vec3, rest: Vec3) {
   return pose;
 }
 const TURNED: Record<string, [number, number]> = {
+  [DII.model]: [0.43, 0],
   'Bayerische R 3/3': [0.43, 0],
   'Preußische T 3': [0.85, 0.08],
   'Preußische T 16.1': [0.65, 0],
+  'Preußische T 6': [0.85, 0.08],
+  'Preußische T 5.2': [0.85, 0.08],
+  'Preußische T 5.1': [0.85, 0.08],
+  'Preußische T 9.1': [0.85, 0.08],
   'Preußische T 9.2': [0.85, 0.08],
   ...t13Entries<[number, number]>([0.85, 0.08]),
   ...t9Entries<[number, number]>([0.85, 0.08]),
@@ -148,6 +167,9 @@ const TURNED: Record<string, [number, number]> = {
   ...earlyEntries<[number, number]>(() => [0.5, 0.08]),
   ...g12Entries<[number, number]>(() => [0.5, 0.08]),
   ...p8Entries<[number, number]>([0.5, 0.08]),
+  [BAY55.model]: [0.08, 0.07],
+  [G34H.model]: [0.08, 0.07],
+  [P35N.model]: [0.08, 0.07],
   'Bayerische S 3/6': [0.08, 0.07],
   'Preußische S 9': [0.5, 0.08],
   'Preußische P 3.1': [0.4, 0.08],
@@ -183,10 +205,17 @@ function lookingBack(pose: PersonnelPose): PersonnelPose {
     hands: [mirrored(pose.hands[0]), mirrored(pose.hands[1])],
   };
 }
+const prairieCrew = new Map([
+  [VIB.model, vibCrew],
+  [WT5.model, wt5Crew],
+  [VIC.model, vicCrew],
+]);
 function engineAnchors(model: string) {
-  if (model === VIC.model) return vicCrew;
+  const crew = prairieCrew.get(model);
+  if (crew) return crew;
   if (model === GT44.model) return gt44Crew;
   if (model === ITV.model) return itvCrew;
+  if (model === DII.model) return dii;
   if (model === 'Bayerische R 3/3') return r33;
   if (model === 'Bayerische D XI') return dxi;
   if (isPtl(model)) return ptl;
@@ -195,6 +224,7 @@ function engineAnchors(model: string) {
   if (key) return earlyEngineAnchors(key);
   if (isG12(model)) return g12Anchors('engine', true);
   if (isP8(model)) return p8Anchors('engine');
+  if ([BAY55.model, G34H.model, P35N.model].includes(model)) return p35nCrew;
   if (model === 'Bayerische S 3/6') return s36Crew;
   if (model === 'Preußische S 9') return s9CrewAnchors();
   if (singleCab.has(model)) return s1Crew();

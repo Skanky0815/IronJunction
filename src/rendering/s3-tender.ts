@@ -1,7 +1,8 @@
+import { panelFrame } from './prussian-panel';
 import { point } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
 import { G3 as c, g3Part } from './g3-spec';
-import { panel } from './g81-tender-lining';
+
 import { sidePrism } from './g3-shapes';
 import { S3 as g } from '../shared/s3-geometry';
 import { axles } from './g3-wheels';
@@ -13,7 +14,7 @@ function tenderSide(s: number) {
     ...bunkerSide(s),
     box(-7.14, y - 0.037, 2.37, 4.56, 0.074, 0.047, c.green),
     ...[-7.04, -5.75, -4.46, -3.17].flatMap((x, i) =>
-      panel(x, x + (i === 3 ? 0.43 : 1.215), s * 1.37, 1.29, 2.32),
+      panelFrame(x, x + (i === 3 ? 0.43 : 1.215), s * 1.37, 1.29, 2.32),
     ),
     ...steps(s),
   ];

@@ -1,8 +1,14 @@
+import { DII } from '../shared/dii-geometry';
+import { BAY55 } from '../shared/bay55-geometry';
+import { G34H } from '../shared/g34h-geometry';
+import { P35N } from '../shared/p35n-geometry';
 import { GT44 } from '../shared/gt44-geometry';
 import { isP42 } from '../shared/p42-family';
 import { isPtl } from '../shared/ptl-geometry';
 import { isT18 } from '../shared/t18-geometry';
 import { hasG12Chassis } from '../shared/g12-family';
+import { VIB } from '../shared/vib-geometry';
+import { WT5 } from '../shared/wt5-geometry';
 import { VIC } from '../shared/vic-geometry';
 import { ITV } from '../shared/itv-geometry';
 import { gwl, bayPost, localKey } from '../shared/bay-local-spec';
@@ -41,6 +47,7 @@ import { isG81Vehicle } from './g81-vehicle';
 type Kind = Pick<Vehicle, 'model' | 'kind'>;
 
 export const VEHICLE_KINDS = [
+  ['dii', (v: Kind) => v.kind === 'locomotive' && v.model === DII.model],
   ['gt44', (v: Kind) => v.kind === 'locomotive' && v.model === GT44.model],
   ['itv', (v: Kind) => v.kind === 'locomotive' && v.model === ITV.model],
   [
@@ -52,6 +59,8 @@ export const VEHICLE_KINDS = [
     (v: Kind) => v.kind === 'locomotive' && v.model === 'Bayerische D XI',
   ],
   ['ptl', (v: Kind) => v.kind === 'locomotive' && isPtl(v.model)],
+  ['vib', (v: Kind) => v.kind === 'locomotive' && v.model === VIB.model],
+  ['wt5', (v: Kind) => v.kind === 'locomotive' && v.model === WT5.model],
   ['vic', (v: Kind) => v.kind === 'locomotive' && v.model === VIC.model],
   ['t18', (v: Kind) => v.kind === 'locomotive' && isT18(v.model)],
   [
@@ -66,6 +75,9 @@ export const VEHICLE_KINDS = [
     's36',
     (v: Kind) => v.kind === 'locomotive' && v.model === 'Bayerische S 3/6',
   ],
+  ['bay55', (v: Kind) => v.kind === 'locomotive' && v.model === BAY55.model],
+  ['g34h', (v: Kind) => v.kind === 'locomotive' && v.model === G34H.model],
+  ['p35n', (v: Kind) => v.kind === 'locomotive' && v.model === P35N.model],
   ['s9', isS9Vehicle],
   ['p2', (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische P 2'],
   [

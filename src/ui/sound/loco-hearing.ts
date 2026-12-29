@@ -1,3 +1,5 @@
+import { VIB } from '../../shared/vib-geometry';
+import { WT5 } from '../../shared/wt5-geometry';
 import type { Consist, GameState, Vehicle } from '../../shared/types';
 import { steamPoints } from '../../rendering/steam/steam-points';
 import { vehiclePoses } from '../../simulation/track';
@@ -22,6 +24,14 @@ const CRUISING_EFFORT = 0.35;
 const STEADY = 0.01;
 
 export function exhaustKind(v: Pick<Vehicle, 'model' | 'length'>): ExhaustKind {
+  if (
+    v.model === 'Preußische T 6' ||
+    v.model === 'Preußische T 5.2' ||
+    v.model === 'Preußische T 5.1' ||
+    v.model === VIB.model ||
+    v.model === WT5.model
+  )
+    return 'tank';
   if (
     v.model === 'Sächsische XII H2' ||
     steamPoints(v).radius >= EXPRESS_RADIUS
@@ -52,7 +62,11 @@ function heard(v: Vehicle, c: Consist, placement: Placement): AudibleLoco {
     travelled: v.mileage * 1000,
     beatMeters:
       (2 * Math.PI * steamPoints(v).radius) /
-      (v.model === 'Preußische P 3.2' ? 2 : BEATS_PER_TURN),
+      (v.model === 'Preußische T 6'
+        ? 6
+        : v.model === 'Preußische P 3.2'
+          ? 2
+          : BEATS_PER_TURN),
   };
 }
 

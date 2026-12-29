@@ -1,4 +1,14 @@
-import { r33Catalogue, itvCatalogue } from './asset-lab-local-engines';
+import { DII } from '../shared/dii-geometry';
+import { placedDii, diiSigns } from '../rendering/dii-model';
+import {
+  shunterComparison,
+  describeItv,
+  lidStates,
+  describeDii,
+  describeR33,
+  r33Catalogue,
+  itvCatalogue,
+} from './asset-lab-local-engines';
 import {
   gt44Setup,
   gt44Model,
@@ -24,7 +34,7 @@ import { radius as r33Radius, half as r33Half } from '../rendering/r33-gear';
 import { dxiSetup, describeDxi, dxiDefaults } from './asset-lab-dxi';
 import { placedDxi } from '../rendering/dxi-model';
 import { radius as dxiRadius, half } from '../rendering/dxi-gear';
-import { hatchMotion, hatchStates } from './asset-lab-t161';
+import { hatchMotion } from './asset-lab-t161';
 import { gpuScope } from '../rendering/gpu/gpu-routing';
 import { placedPtl, ptlSigns } from '../rendering/ptl-model';
 import { radius } from '../rendering/ptl-gear';
@@ -44,6 +54,9 @@ import type { LabAsset, LabState } from './asset-lab-state';
 const itvSetup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'itv';
+const diiSetup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'dii';
 const r33Setup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'r33';
@@ -64,6 +77,7 @@ export const ptlSetup = () =>
   (gt44Setup() ||
     glassSetup() ||
     itvSetup() ||
+    diiSetup() ||
     r33Setup() ||
     dxiSetup() ||
     new URLSearchParams(location.search).get('setup') === 'ptl');
@@ -71,30 +85,38 @@ const train = () =>
   ptlSetup() && new URLSearchParams(location.search).has('zug');
 const front = () =>
   ptlSetup() && !train() && new URLSearchParams(location.search).has('front');
+const shunters = () =>
+  diiSetup() && new URLSearchParams(location.search).has('vergleich');
 const compare = () =>
   ptlSetup() && new URLSearchParams(location.search).has('lack');
 export const ptlKey = () =>
-  gt44Setup()
-    ? 'ironjunction.assetLab.gt44.v2'
-    : glassSetup()
-      ? 'ironjunction.assetLab.ptl-vergleich.v1'
-      : ptlSetup()
-        ? (itvSetup()
-            ? 'ironjunction.assetLab.itv.v1.'
-            : r33Setup()
-              ? 'ironjunction.assetLab.r33.v1.'
-              : dxiSetup()
-                ? 'ironjunction.assetLab.dxi.v1.'
-                : 'ironjunction.assetLab.ptl.v1.') +
-          (compare() ? 'lack' : front() ? 'front' : Number(train()))
-        : null;
+  shunters()
+    ? 'ironjunction.assetLab.dii.vergleich.v1'
+    : gt44Setup()
+      ? 'ironjunction.assetLab.gt44.v2'
+      : glassSetup()
+        ? 'ironjunction.assetLab.ptl-vergleich.v1'
+        : ptlSetup()
+          ? (diiSetup()
+              ? 'ironjunction.assetLab.dii.v1.'
+              : itvSetup()
+                ? 'ironjunction.assetLab.itv.v1.'
+                : r33Setup()
+                  ? 'ironjunction.assetLab.r33.v1.'
+                  : dxiSetup()
+                    ? 'ironjunction.assetLab.dxi.v1.'
+                    : 'ironjunction.assetLab.ptl.v1.') +
+            (compare() ? 'lack' : front() ? 'front' : Number(train()))
+          : null;
 export function ptlZoom() {
   const v = document.querySelector('#viewport')!;
+  if (shunters())
+    return Math.min((v.clientWidth - 48) / 11.2, (v.clientHeight - 42) / 10.8);
   if (gt44Setup())
     return Math.min((v.clientWidth - 24) / 21, (v.clientHeight - 32) / 26);
   if (itvSetup() && !train())
     return Math.min((v.clientWidth - 24) / 26, (v.clientHeight - 32) / 22);
-  if ((r33Setup() || dxiSetup()) && !train())
+  if ((diiSetup() || r33Setup() || dxiSetup()) && !train())
     return Math.min((v.clientWidth - 24) / 22, (v.clientHeight - 32) / 22);
   if (compare())
     return Math.min((v.clientWidth - 24) / 23, (v.clientHeight - 32) / 13);
@@ -109,16 +131,9 @@ export function describePtl() {
   if (!ptlSetup()) return;
   if (gt44Setup()) return describeGt44();
   if (glassSetup()) return describeGlass();
-  if (itvSetup()) return describeItv();
-  if (r33Setup()) {
-    document.querySelector('.toolbar > span')!.textContent =
-      r33Number() === r33DefaultNumber
-        ? 'Bayerische R 3/3 · 4701 · Krauss 1921 · 9,974 m'
-        : 'Bayerische R 3/3 · ' + r33Number() + ' · Nummernvorschau · 9,974 m';
-    document.querySelector('footer')!.textContent =
-      'R 3/3 · ' + r33Number() + ' · Beide Seiten, Führerstand und Fahrwerk';
-    return;
-  }
+  if (itvSetup()) return describeItv(itvNumber());
+  if (diiSetup()) return describeDii(shunters());
+  if (r33Setup()) return describeR33(r33Number(), r33DefaultNumber);
   if (dxiSetup()) return describeDxi(train());
   document.querySelector('.toolbar > span')!.textContent =
     'Bayerische PtL 2/2 · 4529 · Glaskasten · 7,004 m';
@@ -131,10 +146,11 @@ export function describePtl() {
         : 'A · Front und Heck, B · beide Seiten, C · Führerstand und Blindwellenantrieb. Fahrwerk über den Animationstest bewegen.';
 }
 export function ptlCatalogue(
-  dxi: boolean | 'r33' | 'itv' = false,
+  dxi: boolean | 'dii' | 'r33' | 'itv' = false,
 ): Record<string, Definition> {
   if (dxi === 'itv') return itvCatalogue(itvNumber);
-  if (dxi === 'r33') return r33Catalogue(r33Number);
+  if (dxi === 'r33' || dxi === 'dii')
+    return r33Catalogue(r33Number, dxi === 'dii');
   return Object.fromEntries(
     Object.entries(localViews()).map(([variant, label]) => [
       (dxi ? 'dxi:' : 'ptl:') + variant,
@@ -158,9 +174,10 @@ export function ptlCatalogue(
   );
 }
 export function ptlDefaults(): LabAsset[] {
+  if (shunters()) return shunterComparison();
   if (gt44Setup()) return gt44Defaults();
   if (glassSetup()) return glassDefaults();
-  if (itvSetup() || r33Setup()) return localDefaults(itvSetup());
+  if (itvSetup() || r33Setup() || diiSetup()) return localDefaults(itvSetup());
   if (dxiSetup()) return dxiDefaults(train());
   return bavarianDefaults(compare(), train(), front());
 }
@@ -195,15 +212,17 @@ function pose(a: LabAsset, state: LabState) {
   const { water, coal, sand, door, entry, timing } = hatchMotion(a, state);
   const view = localView(a);
   const { gt44, itv, r33, dxi } = view;
-  const wheel = gt44
-    ? GT44.radius
-    : itv
-      ? itvRadius
-      : r33
-        ? r33Radius
-        : dxi
-          ? dxiRadius
-          : radius;
+  const wheel = view.dii
+    ? DII.radius
+    : gt44
+      ? GT44.radius
+      : itv
+        ? itvRadius
+        : r33
+          ? r33Radius
+          : dxi
+            ? dxiRadius
+            : radius;
   return {
     ...view,
     phase: rollingPhase(elapsed, value, wheel),
@@ -215,6 +234,7 @@ function localView(a: LabAsset) {
   const altona =
     a.kind.startsWith('ptl-preussen:') || a.kind === 'loco:ptl-preussen';
   const itv = a.kind.startsWith('itv:') || a.kind === 'loco:itv';
+  const dii = a.kind.startsWith('dii:') || a.kind === 'loco:dii';
   const r33 = a.kind.startsWith('r33:') || a.kind === 'loco:r33';
   const dxi = a.kind.startsWith('dxi:') || a.kind === 'loco:dxi';
   return {
@@ -222,15 +242,18 @@ function localView(a: LabAsset) {
       a.kind.endsWith(':rear') && !a.angle ? { ...a, angle: -Math.PI / 2 } : a,
     ),
     gt44,
+    dii,
     dxi,
     r33,
     itv,
     altona,
-    ...(gt44
-      ? gt44Model
-      : altona
-        ? { lengthHalf: 3.502, model: placedAltona }
-        : localModel(itv, r33, dxi)),
+    ...(dii
+      ? { lengthHalf: DII.length / 2, model: placedDii }
+      : gt44
+        ? gt44Model
+        : altona
+          ? { lengthHalf: 3.502, model: placedAltona }
+          : localModel(itv, r33, dxi)),
 
     variant: a.kind.startsWith('loco:') ? 'model' : a.kind.split(':')[1],
   };
@@ -274,16 +297,18 @@ export function drawLabPtl(view: LabView, a: LabAsset, state: LabState) {
   else gpuScope(draw);
   phases.set(obj, key);
 }
-function movingParts({ gt44, itv, r33, dxi }: ReturnType<typeof pose>) {
-  const prefix = gt44
-    ? 'gt44:'
-    : itv
-      ? 'itv:'
-      : r33
-        ? 'r33:'
-        : dxi
-          ? 'dxi:'
-          : 'ptl:';
+function movingParts({ dii, gt44, itv, r33, dxi }: ReturnType<typeof pose>) {
+  const prefix = dii
+    ? 'dii:'
+    : gt44
+      ? 'gt44:'
+      : itv
+        ? 'itv:'
+        : r33
+          ? 'r33:'
+          : dxi
+            ? 'dxi:'
+            : 'ptl:';
   return (q: { id: string }) =>
     !q.id.startsWith(prefix) ||
     /:(rods:|entry-door:|coal-lid:|hatch:|smokebox-door|spokes$|counterweight$)/.test(
@@ -322,40 +347,28 @@ function signs(obj: Container, state: ReturnType<typeof pose>) {
   if (variant !== 'chassis') {
     if (state.gt44) gt44Signs(obj, angle, side);
     else if (state.itv) itvSigns(obj, angle, side, itvNumber());
+    else if (state.dii) diiSigns(obj, angle, side);
     else if (r33) r33Signs(obj, angle, side, r33Number());
     else if (state.altona) altonaSigns(obj, angle, side);
     else ptlSigns(obj, angle, side, undefined, dxi);
   }
 }
 
-function lidStates(variant: string, dxi: boolean): PreviewSpec['states'] {
-  if (variant === 'chassis') return [];
-  const states: PreviewSpec['states'] = [...hatchStates()];
-  if (dxi)
-    states.push(
-      { value: 'entryOpen', label: 'Führerhaustüren öffnen' },
-      { value: 'entryClosed', label: 'Führerhaustüren schließen' },
-    );
-  if (variant === 'cab') return states;
-  return [
-    ...states,
-    { value: 'hatchOpen', label: 'Sanddeckel öffnen' },
-    { value: 'hatchClosed', label: 'Sanddeckel schließen' },
-  ];
-}
-
-export function r33Preview(variant: string) {
+export function r33Preview(variant: string, dii = false) {
   const spec = ptlPreview(variant, true);
   return {
     ...spec,
-    title: 'R 3/3 · Fahrwerk und Klappen',
+    title: (dii ? 'D II' : 'R 3/3') + ' · Fahrwerk und Klappen',
   };
 }
 
 function localDefaults(itv: boolean) {
-  return dxiDefaults(train(), itv ? itvHalf : r33Half).map((a) => ({
+  return dxiDefaults(
+    train(),
+    diiSetup() ? DII.length / 2 : itv ? itvHalf : r33Half,
+  ).map((a) => ({
     ...a,
-    kind: a.kind.replace('dxi:', itv ? 'itv:' : 'r33:'),
+    kind: a.kind.replace('dxi:', diiSetup() ? 'dii:' : itv ? 'itv:' : 'r33:'),
     x: itv && !train() ? a.x * 1.17 : a.x,
   }));
 }
@@ -383,12 +396,4 @@ export function itvPreview(variant: string) {
     ...spec,
     title: 'I TV · Meyer-Triebwerke',
   };
-}
-
-function describeItv() {
-  document.querySelector('.toolbar > span')!.textContent =
-    'Sächsische I TV · ' + itvNumber() + ' · Hartmann 1910 · 11,62 m';
-  document.querySelector('footer')!.textContent =
-    itvNumber() +
-    ' · Entwurf · Zwei Meyer-Triebwerke · Drehzapfenlage geschätzt';
 }

@@ -1,3 +1,4 @@
+import { panelContour } from './prussian-panel';
 import { hartmannFirebox, hartmannJoint } from './viiiv1-firebox';
 import { passengerBands, passengerFittings } from './p42-fittings';
 import { compoundLid } from './s101-fittings';
@@ -63,22 +64,17 @@ function wallShapes(s: number, hot: boolean, shortFrontWindow: boolean) {
 }
 function cabLining(s: number) {
   return [
-    ...[0, 0.035].flatMap((d) =>
-      line(
-        [
-          [-1.96 + d, 1.32 + d],
-          [-1.96 + d, 2.37 - d],
-          [-0.4 - d, 2.37 - d],
-          [-0.4 - d, 1.68 + d],
-          [-0.95 - d * 0.2, 1.68 + d],
-          [-1.12 - d * 0.6, 1.61 + d * 0.84],
-          [-1.41 - d * 0.42, 1.32 + d],
-          [-1.96 + d, 1.32 + d],
-        ],
-        s * 1.354,
-        c.lining,
-        0.007,
-      ),
+    ...panelContour(
+      [
+        [-1.96, 1.32],
+        [-1.96, 2.37],
+        [-0.4, 2.37],
+        [-0.4, 1.68],
+        [-0.95, 1.68],
+        [-1.12, 1.61],
+        [-1.41, 1.32],
+      ],
+      s * 1.354,
     ),
     ...line(
       [
@@ -265,13 +261,13 @@ export function engine(family: ExpressKey) {
       ...tenCab(cab(true, true), family === 's101'),
       ...tenEngine(family),
     ];
-  if (family === 's6') return [...cab(true), ...cologneEngine()];
+  if (family === 's6') return [...cab(false), ...cologneEngine()];
   if (family === 'p42' || family === 'p41') return passengerEngine(family);
   const hot = family === 's4',
     hannover = family === 's51',
     halle = family === 's52';
   return [
-    ...cab(family !== 's3'),
+    ...cab(family === 'viiiv1'),
     boiler(family),
     ...(halle
       ? halleFittings()

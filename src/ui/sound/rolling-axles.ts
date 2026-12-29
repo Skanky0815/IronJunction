@@ -1,3 +1,7 @@
+import { DII } from '../../shared/dii-geometry';
+import { BAY55 } from '../../shared/bay55-geometry';
+import { G34H } from '../../shared/g34h-geometry';
+import { P35N } from '../../shared/p35n-geometry';
 import { P31, P2, P32, S1 } from '../../shared/s1-geometry';
 import { p42Entries } from '../../shared/p42-family';
 import {
@@ -24,6 +28,8 @@ import { T161 } from '../../shared/t161-geometry';
 import { G10L } from '../../shared/g10l-geometry';
 import { GT44 } from '../../shared/gt44-geometry';
 import { ITV } from '../../shared/itv-geometry';
+import { VIB } from '../../shared/vib-geometry';
+import { WT5 } from '../../shared/wt5-geometry';
 import { VIC } from '../../shared/vic-geometry';
 import { DXI } from '../../shared/dxi-geometry';
 import { isP8, P8_ART_CENTER, P8_TENDER_GAP } from '../../shared/p8-geometry';
@@ -67,9 +73,15 @@ const layouts = new Map<string, readonly number[]>([
     'Preußische S 9',
     [...S9.tenderAxles, S9.trailing, ...S9.axles, ...S9.leading],
   ],
+  [BAY55.model, BAY55.axles],
+  [G34H.model, G34H.axles],
+  [P35N.model, P35N.axles],
   ['Bayerische S 3/6', s36Axles],
+  [DII.model, [...DII.axles].reverse()],
   ['Bayerische R 3/3', [-1.87, -0.07, 1.73]],
   ['Bayerische D XI', [DXI.rear, -0.53, 0.57, 2.32]],
+  [VIB.model, VIB.axles],
+  [WT5.model, WT5.axles],
   [VIC.model, [-4.2, -1.75, 0.1, 2.25, 4.7]],
   [GT44.model, [...GT44.axles, ...GT44.axles.map((x) => x + GT44.spacing)]],
   [ITV.model, [-ITV.pivot, ITV.pivot].flatMap((x) => [x - 1, x + 1])],
@@ -77,7 +89,13 @@ const layouts = new Map<string, readonly number[]>([
 for (const city of Object.values(cityLayouts))
   layouts.set(
     city.model,
-    'leadingAxle' in city ? [...city.axles, city.leadingAxle] : city.axles,
+    'bogieRear' in city
+      ? [...city.axles, city.leadingAxle, city.bogieRear]
+      : 'trailingAxle' in city
+        ? [...city.axles, city.leadingAxle, city.trailingAxle]
+        : 'leadingAxle' in city
+          ? [...city.axles, city.leadingAxle]
+          : city.axles,
   );
 for (const [model, g] of express)
   layouts.set(

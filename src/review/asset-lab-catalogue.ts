@@ -2,8 +2,8 @@ import { gt44Catalogue } from './asset-lab-gt44';
 import { altonaCatalogue } from './asset-lab-glaskasten';
 import { localCatalogue } from './asset-lab-local';
 import { ptlCatalogue } from './asset-lab-ptl';
-import { s36Catalogue } from './asset-lab-s36';
-import { t18Catalogue } from './asset-lab-t18';
+import { p35nCatalogue, s36Catalogue } from './asset-lab-s36';
+import { wt5Catalogue, t18Catalogue } from './asset-lab-t18';
 import { beerCatalogue } from './asset-lab-beer-setup';
 import { objectKeys } from '../levels/objects';
 import { nmCatalogue } from './asset-lab-nm';
@@ -34,7 +34,7 @@ import { pwCatalogue } from './asset-lab-pw';
 import { personnelCatalogue } from './asset-lab-personnel';
 import { smlCatalogue } from './asset-lab-sml';
 import { g81Catalogue } from './asset-lab-g81';
-import { t11Catalogue } from './asset-lab-t11';
+import { berlinCatalogue, t11Catalogue } from './asset-lab-t11';
 import { t3Catalogue } from './asset-lab-t3';
 import { pw3Catalogue } from './asset-lab-pw3';
 import { compartmentCoachCatalogue } from './asset-lab-compartment-coach';
@@ -86,13 +86,19 @@ export type Definition = {
       | 'p8'
       | 's9'
       | 's36'
+      | 'bay55'
+      | 'g34h'
+      | 'p35n'
       | 'local'
       | 'gt44'
       | 'itv'
+      | 'dii'
       | 'r33'
       | 'dxi'
       | 'ptl'
       | 't18'
+      | 'vib'
+      | 'wt5'
       | 'vic'
       | 't161'
       | 'g3'
@@ -167,14 +173,20 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...p8Catalogue('baden'),
   ...s9Catalogue(),
   ...s36Catalogue(),
+  ...p35nCatalogue('bay55'),
+  ...p35nCatalogue('g34h'),
+  ...p35nCatalogue(),
   ...localCatalogue(),
   ...gt44Catalogue(),
   ...ptlCatalogue('itv'),
+  ...ptlCatalogue('dii'),
   ...ptlCatalogue('r33'),
   ...ptlCatalogue(true),
   ...ptlCatalogue(),
   ...altonaCatalogue(),
   ...t18Catalogue(),
+  ...wt5Catalogue('vib'),
+  ...wt5Catalogue(),
   ...t18Catalogue('baden'),
   ...t18Catalogue('wuerttemberg'),
   ...t161Catalogue(),
@@ -205,7 +217,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...g10lCatalogue(),
   ...t11Catalogue(),
   ...t11Catalogue('t12'),
-  ...t11Catalogue('t92'),
+  ...berlinCatalogue(),
   ...t11Catalogue('t93'),
   ...t11Catalogue('t13'),
   ...t11Catalogue('t131'),

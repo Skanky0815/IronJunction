@@ -1,3 +1,7 @@
+import { DII } from '../shared/dii-geometry';
+import { BAY55 } from '../shared/bay55-geometry';
+import { G34H } from '../shared/g34h-geometry';
+import { P35N } from '../shared/p35n-geometry';
 import { S6, S10, S101 } from '../shared/s3-geometry';
 import { GT44 } from '../shared/gt44-geometry';
 import { ITV } from '../shared/itv-geometry';
@@ -20,10 +24,13 @@ const ptlFace = point(1.87, 0.46, 2.065);
 const faces: Record<string, Vec3> = {
   gt44: GT44.doorHinge,
   itv: ITV.doorHinge,
+  dii: DII.hinge,
   r33: r33Face,
   dxi: point(3.86, 0.525, 2.09),
   ptl: ptlFace,
   t3: point(2.98, 0.58, T3.boilerZ),
+  vib: point(5.196, Math.abs(T161.doorHinge.y), T161.boilerZ),
+  wt5: point(5.196, Math.abs(T161.doorHinge.y), T161.boilerZ),
   vic: point(5.196, Math.abs(T161.doorHinge.y), T161.boilerZ),
   t18: point(5.196, Math.abs(T161.doorHinge.y), T161.boilerZ),
   t161: point(5.19, Math.abs(T161.doorHinge.y), T161.boilerZ),
@@ -45,6 +52,9 @@ const faces: Record<string, Vec3> = {
   s52: point(6.52, 0.63, 2.26),
   s51: point(6.52, 0.63, 2.26),
   s3: point(6.52, 0.63, 2.26),
+  bay55: BAY55.doorHinge,
+  g34h: G34H.doorHinge,
+  p35n: P35N.doorHinge,
   s36: S36.doorHinge,
   s9: point(S9.smokeboxFront, 0.77, S9.boilerZ),
   g10l: point(8.02, 0.73, P8.boilerZ),
@@ -74,7 +84,13 @@ export function swivelDoor(door: PlacedPart, opening: number) {
   const pivot = door.anchors?.hinge;
   const hinge = pivot ? point(pivot.x, pivot.y) : point(face.x + 0.12, face.y);
   const travel =
-    face === GT44.doorHinge || face === r33Face || face === ITV.doorHinge
+    face === BAY55.doorHinge ||
+    face === G34H.doorHinge ||
+    face === P35N.doorHinge ||
+    face === GT44.doorHinge ||
+    face === DII.hinge ||
+    face === r33Face ||
+    face === ITV.doorHinge
       ? 1.43
       : pivot
         ? 2.08

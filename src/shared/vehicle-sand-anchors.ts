@@ -1,9 +1,15 @@
+import { DII, diiServicePoints } from './dii-geometry';
+import { bay55ServicePoints, BAY55 } from './bay55-geometry';
+import { g34hServicePoints, G34H } from './g34h-geometry';
+import { p35nServicePoints, P35N } from './p35n-geometry';
 import { p42Entries } from './p42-family';
 import { t13Entries, t13Sand } from './t13-layout';
 import { t9Entries } from './t11-geometry';
 import { citySand } from './t11-geometry';
 import { p8Entries } from './p8-geometry';
 import { earlyEntries, g12Entries } from './g12-family';
+import { VIB, vibServicePoints } from './vib-geometry';
+import { WT5, wt5ServicePoints } from './wt5-geometry';
 import { VIC, vicServicePoints } from './vic-geometry';
 import { GT44, gt44ServicePoints } from './gt44-geometry';
 import { ITV, itvServicePoints } from './itv-geometry';
@@ -39,15 +45,22 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
       x: T3_SAND_INLET.x + T3_GEOMETRY.center,
     }),
   ],
+  [VIB.model]: vibServicePoints('sand'),
+  [WT5.model]: wt5ServicePoints('sand'),
   [VIC.model]: vicServicePoints('sand'),
   [GT44.model]: gt44ServicePoints('sand'),
   [ITV.model]: itvServicePoints('sand'),
+  [DII.model]: diiServicePoints('sand'),
   'Bayerische R 3/3': r33ServicePoints('sand'),
   'Bayerische D XI': dxiServicePoints('sand'),
   ...ptlEntries(ptlServicePoints('sand')),
   ...t18Entries(t18ServicePoints('sand')),
   'Preußische T 16.1': t161ServicePoints('sand'),
   'Preußische T 11': [anchor('sand:fill', 'body', T11_SAND_INLET)],
+  'Preußische T 6': [anchor('sand:fill', 'body', citySand.t6)],
+  'Preußische T 5.2': [anchor('sand:fill', 'body', citySand.t52)],
+  'Preußische T 5.1': [anchor('sand:fill', 'body', citySand.t51)],
+  'Preußische T 9.1': [anchor('sand:fill', 'body', citySand.t91)],
   'Preußische T 9.2': [anchor('sand:fill', 'body', citySand.t92)],
   ...t13Entries([anchor('sand:fill', 'body', t13Sand)]),
   ...t9Entries([anchor('sand:fill', 'body', citySand.t93)]),
@@ -59,6 +72,9 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
       x: g81SandFill(i).x - G81_ENGINE_CENTER,
     }),
   ),
+  [BAY55.model]: bay55ServicePoints('sand'),
+  [G34H.model]: g34hServicePoints('sand'),
+  [P35N.model]: p35nServicePoints('sand'),
   'Bayerische S 3/6': s36ServicePoints('sand'),
   'Preußische S 9': s9ServicePoints('sand'),
   'Preußische P 3.1': s1ServicePoints('sand'),

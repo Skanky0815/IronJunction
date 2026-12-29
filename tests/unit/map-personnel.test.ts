@@ -45,6 +45,8 @@ it.each([
 });
 
 it.each([
+  ['bay-dii', 'dii-2419'],
+  ['bay-dii-rueckwaerts', 'dii-2419'],
   ['bay-r33', 'r33-4701'],
   ['bay-dxi', 'dxi-2021'],
   ['e2e-ptl', 'ptl-4529'],

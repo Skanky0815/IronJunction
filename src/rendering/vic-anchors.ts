@@ -31,22 +31,33 @@ function bodyPoints(a: Points, s: number) {
     if (k) a['tail:' + s + ':' + k] = lamp;
   }
 }
-function runningPoints(a: Points, s: number, phase: number) {
-  const half = VIC.length / 2;
+const baden = { ...VIC, runner: 0.495, axles: [-4.2, ...drive.axles, 4.7] };
+export function runningPoints(
+  a: Points,
+  s: number,
+  phase: number,
+  g: Pick<typeof baden, 'length' | 'axles' | 'runner' | 'step'> = baden,
+  profile = drive,
+) {
+  const half = g.length / 2;
   a['coupling:' + s] = p(s * (half - COUPLING_PIVOT_INSET), 0, COUPLING_PIN_Z);
   a['couplingTrigger:' + s] = p(s * half, 0, COUPLING_PIN_Z);
-  a['shunter:' + s] = { ...VIC.step, y: s * VIC.step.y };
+  a['shunter:' + s] = { ...g.step, y: s * g.step.y };
   for (const k of sides)
     a['buffer:' + s + ':' + k] = p(s * half, k * 0.875, 1.05);
-  [-4.2, ...drive.axles, 4.7].forEach((x, i) => {
-    a['axle:' + i] = p(x, 0, drive.axles.includes(x) ? drive.radius : 0.495);
+  g.axles.forEach((x, i) => {
+    a['axle:' + i] = p(
+      x,
+      0,
+      profile.axles.includes(x) ? profile.radius : g.runner,
+    );
     a['wheel:' + i + ':' + s] = p(x, s * 0.7175, 0);
   });
-  drive.axles.forEach((x, i) => {
-    a['pin:' + i + ':' + s] = t11CrankPin(x, s, phase, drive);
+  profile.axles.forEach((x, i) => {
+    a['pin:' + i + ':' + s] = t11CrankPin(x, s, phase, profile);
   });
-  a['cross:' + s] = t11Crosshead(s, phase, drive);
-  for (const [key, value] of Object.entries(t11ValveLink(s, phase, drive)))
+  a['cross:' + s] = t11Crosshead(s, phase, profile);
+  for (const [key, value] of Object.entries(t11ValveLink(s, phase, profile)))
     a[key + ':' + s] = value;
 }
 export function vicAnchors(phase = 0, chassis = false) {

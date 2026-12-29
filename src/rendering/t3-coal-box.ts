@@ -1,3 +1,4 @@
+import { panelFrame } from './prussian-panel';
 import { T3_COAL_INLET } from '../shared/t3-geometry';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
@@ -7,6 +8,7 @@ export function t3CoalBox(side: number) {
   const y = side * 0.92;
   return [
     box(-1.81, y - 0.29, 1.39, 1.94, 0.58, 0.88, T3.green),
+    ...panelFrame(-1.68, 0, side * 1.215, 1.51, 2.15),
     ...rim(y),
     ...rivets(y, side),
   ];

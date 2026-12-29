@@ -1,3 +1,4 @@
+import { panelFrame } from './prussian-panel';
 import { CAB_FLOOR, CAB_INSIDE, paintedInside } from './cab-interior';
 import { CAB_GLASS_ALPHA } from './p8-cab-front';
 import { point, type Vec3 } from './modular/assembly';
@@ -50,6 +51,15 @@ function floor() {
   ];
 }
 
+function cabPanel(s: number, low: number) {
+  return panelFrame(
+    S9.cabRear + 0.1,
+    S9.cabFront - 0.1,
+    s * (HALF + 0.026),
+    BOTTOM + 0.1,
+    low - 0.1,
+  );
+}
 function side(s: number) {
   const [[a, b], [c, d]] = WINDOWS,
     low = 2.74,
@@ -61,6 +71,7 @@ function side(s: number) {
       inside,
     )[0];
   return [
+    ...cabPanel(s, low),
     wall(S9.cabRear, S9.cabFront, BOTTOM, low),
     wall(S9.cabRear, S9.cabFront, high, EAVE),
     wall(S9.cabRear, a, low, high),

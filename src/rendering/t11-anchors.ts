@@ -5,7 +5,7 @@ import { point } from './modular/assembly';
 import { T11 } from './t11-spec';
 import { t11LampPosition } from './t11-lamps';
 
-export function t11Anchors() {
+export function t11Anchors(axles = [...T11.axles, T11.leadingAxle]) {
   return {
     ...t11WaterAnchors(),
     'sand:fill': { ...T11_SAND_INLET },
@@ -14,7 +14,7 @@ export function t11Anchors() {
     'smoke:chimney': point(4, 0, 4.2 + T11.boilerLift),
     ...cabPersonnelAnchors(),
     ...endAnchors(),
-    ...wheelAnchors(),
+    ...wheelAnchors(axles),
     ...Object.fromEntries(
       [-1, 1].map((s) => [
         `crew:${s}`,
@@ -51,9 +51,9 @@ function endAnchors() {
   );
 }
 
-function wheelAnchors() {
+function wheelAnchors(axles: number[]) {
   return Object.fromEntries(
-    [...T11.axles, T11.leadingAxle].flatMap((x, i) =>
+    axles.flatMap((x, i) =>
       [-1, 1].map((s) => [`wheel:${i}:${s}`, point(x, s * 0.7175, 0)]),
     ),
   );

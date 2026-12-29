@@ -1,3 +1,4 @@
+import { panelFrame } from './prussian-panel';
 import { point } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
 import { CAB_GLASS_ALPHA } from './p8-cab-front';
@@ -46,6 +47,7 @@ function side(s: number, passenger: boolean) {
   const wall = (x: number, w: number, z: number, h: number) =>
     box(x, s * 1.33 - 0.02, z, w, 0.04, h, c.green);
   return g3Part('cab-side:' + s, [
+    ...panelFrame(-0.93, 0.336, s * 1.355, 1.33, sill - 0.1),
     wall(-1.04, 1.486, 1.23, sill - 1.23),
     wall(-1.04, 1.486, head, 3.49 - cabDrop - head),
     ...(passenger ? [] : [wall(-1.04, 0.24, sill, head - sill)]),

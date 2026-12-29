@@ -48,6 +48,6 @@ function cityComponents(
   return [
     ...t11WheelParts(motion.rotation, true, key),
     ...[-1, 1].flatMap((side) => t11MovingGear(side, motion.rotation, key)),
-    ...(!chassis ? cityHatches(key, t11Hatches(motion)) : []),
+    ...(!chassis ? cityHatches(key, t11Hatches(motion, key)) : []),
   ];
 }

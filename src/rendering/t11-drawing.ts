@@ -1,7 +1,8 @@
+import { T91_DROP } from '../shared/t11-geometry';
 import { isT13 } from '../shared/t13-layout';
 import { unionPlates } from './t13-model';
 import { t9Signs } from './t9-wuerttemberg';
-import type { CityVariant } from './t11-layout';
+import { cityLayouts, type CityVariant } from './t11-layout';
 import { attachWorkshop, fixedBoilerPart } from './workshop-animation';
 import { isT11MovingPart } from './t11-moving-parts';
 import { gpuActive } from './gpu/gpu-routing';
@@ -20,7 +21,7 @@ export function createT11(
   angle = 0,
   side = false,
   chassis = false,
-  number = 'T 11 · 7510',
+  number?: string,
   key: CityVariant = 't11',
 ) {
   const object = new Container({ label: 'vehicle:t11:modular-draft' }),
@@ -37,7 +38,11 @@ export function createT11(
   object.addChild(body);
   if (gpu) attachWorkshop(object, parts, materials);
   attachT11Animation(object, body, parts, materials, angle, side, chassis, key);
-  if (!chassis) addLocoPlates(object, cityPlates(key), number, { angle, side });
+  if (!chassis)
+    addLocoPlates(object, cityPlates(key), number ?? cityLayouts[key].number, {
+      angle,
+      side,
+    });
   return object;
 }
 
@@ -51,8 +56,34 @@ export const T11_PLAQUES: Plaque[] = [
   ['front', -0.6, 1.3, (T11.tankBottomZ + T11.tankTopZ) / 2],
   ...cabSigns(T11.cabFront - 0.52, 1.3, (T11.cabFloorZ + 2.67) / 2),
 ];
+const colognePlates: Plaque[] = [
+  [
+    'front',
+    -1.05,
+    1.315,
+    2.29 - T91_DROP,
+    { text: '', serial: true, height: 0.17 },
+  ],
+  ...cabSigns(-2.55, 1.315, 2.03 - T91_DROP),
+];
+const berlinPlates: Plaque[] = [
+  ['front', 3.21, 0.645, 2.54, { text: '', serial: true, height: 0.155 }],
+  ...cabSigns(-2.75, 1.3, 1.96),
+];
+const wittfeldPlates: Plaque[] = [
+  ['front', 4.26, 0.74, 2.52, { text: '', serial: true, height: 0.18 }],
+  ...cabSigns(-3.52, 1.3, 2.13),
+];
+const wannseePlates: Plaque[] = [
+  ['front', 0.86, 1.27, 2.16, { text: '', serial: true, height: 0.155 }],
+  ...cabSigns(-2.66, 1.3, 1.96),
+];
 export function cityPlates(key: CityVariant): Plaque[] {
   if (isT13(key)) return unionPlates(key);
+  if (key === 't6') return wittfeldPlates;
+  if (key === 't52') return wannseePlates;
+  if (key === 't51') return berlinPlates;
+  if (key === 't91') return colognePlates;
   if (key === 't92')
     return [
       [

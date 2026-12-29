@@ -1,3 +1,9 @@
+import { bay55Lamp } from './bay55-gear';
+import { g34hLamp } from './g34h-gear';
+import { p35nLamp } from './p35n-gear';
+import { BAY55 } from '../shared/bay55-geometry';
+import { G34H } from '../shared/g34h-geometry';
+import { P35N } from '../shared/p35n-geometry';
 import { s36Lamp } from './s36-anchors';
 import type { GameState, Vehicle } from '../shared/types';
 import { renderPartPoses } from './vehicle-grade';
@@ -6,6 +12,19 @@ import type { LampSink } from './loco-lamps';
 import { point } from './modular/assembly';
 import { s9LampPosition } from './s9-anchors';
 
+function lampAt(v: Vehicle, end: number, side: number) {
+  const lamp =
+    v.model === BAY55.model
+      ? bay55Lamp(end, side)
+      : v.model === G34H.model
+        ? g34hLamp(end, side)
+        : v.model === P35N.model
+          ? p35nLamp(end, side)
+          : v.model === 'Bayerische S 3/6'
+            ? s36Lamp(end, side)
+            : s9LampPosition(end, side);
+  return lamp;
+}
 export function s9Lamps(
   sink: LampSink,
   v: Vehicle,
@@ -20,13 +39,14 @@ export function s9Lamps(
       (p) => p.partId === (end > 0 ? 'engine' : 'tender'),
     );
     if (!pose) continue;
-    const bayern = v.model === 'Bayerische S 3/6';
-    const lamp = bayern ? s36Lamp(end, side) : s9LampPosition(end, side);
+    const lamp = lampAt(v, end, side);
     lampLight(
       sink,
       pose,
       point(
-        lamp.x + end * (bayern ? 0.14 : 0.105) - pose.center,
+        lamp.x +
+          end * (v.model === 'Preußische S 9' ? 0.105 : 0.14) -
+          pose.center,
         lamp.y,
         lamp.z,
       ),

@@ -35,9 +35,9 @@ function cabFloor() {
     ),
   ]);
 }
-function cabShell() {
+function cabShell(regional: boolean) {
   const shell = p8Component(
-    g81Cab(-1.85).filter(
+    g81Cab(-1.85, true, regional).filter(
       (w) => w.id !== 'g81:fall-plate' && w.id !== 'g81:cab-floor',
     ),
     ({ x, y, z }) =>
@@ -53,9 +53,9 @@ function cabShell() {
     parent: 'g12:engine',
   }));
 }
-function cab(drop: number) {
+function cab(drop: number, regional: boolean) {
   return [
-    ...cabShell(),
+    ...cabShell(regional),
     part(
       'fall-plate',
       tenderFallPlate({
@@ -351,9 +351,9 @@ function roundFirebox() {
     tube(p(-0.4, 0.4, 3.83), p(-0.4, 0.4, 4.28), 0.042, 0xaf8749),
   ]);
 }
-export function g12Body(early?: EarlyKey) {
+export function g12Body(early?: EarlyKey, regional = false) {
   const body = [
-    ...cab(early ? earlyDrop : 0),
+    ...cab(early ? earlyDrop : 0, regional),
     early ? roundFirebox() : belpaire(),
     barrel(early),
     door(),

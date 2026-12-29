@@ -1,3 +1,7 @@
+import { placedVib, vibSigns } from '../rendering/vib-model';
+import { VIB } from '../shared/vib-geometry';
+import { placedWt5, wt5Signs } from '../rendering/wt5-model';
+import { WT5 } from '../shared/wt5-geometry';
 import { t18Models } from '../shared/t18-geometry';
 import { VIC } from '../shared/vic-geometry';
 import { placedVic } from '../rendering/vic-model';
@@ -23,15 +27,26 @@ import type { LabView } from './asset-lab-drawing';
 import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset, LabState } from './asset-lab-state';
 
+const vibSetup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'vib';
+const isVib = (a: LabAsset) =>
+  a.kind.startsWith('vib:') || a.kind === 'loco:vib';
+const wt5Setup = () =>
+  vibSetup() ||
+  (typeof location !== 'undefined' &&
+    new URLSearchParams(location.search).get('setup') === 'wt5');
+const isWt5 = (a: LabAsset) =>
+  a.kind.startsWith('wt5:') || a.kind === 'loco:wt5';
 const vicSetup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'vic';
-function vicSerial() {
+function labSerial(fallback: string) {
   const value =
     typeof location === 'undefined'
       ? null
       : new URLSearchParams(location.search).get('nummer');
-  return value && /^\d{1,5}$/.test(value) ? value : VIC.serial;
+  return value && /^\d{1,5}$/.test(value) ? value : fallback;
 }
 const isVic = (a: LabAsset) => a.kind.startsWith('vic:');
 const variantOf = (a: LabAsset) =>
@@ -40,11 +55,19 @@ const variantOf = (a: LabAsset) =>
       ? 'wuerttemberg'
       : 'preussen',
   );
-const engine = (a: LabAsset) => (isVic(a) ? placedVic : variantOf(a).placed);
+const engine = (a: LabAsset) =>
+  isVib(a)
+    ? placedVib
+    : isWt5(a)
+      ? placedWt5
+      : isVic(a)
+        ? placedVic
+        : variantOf(a).placed;
 const comparison = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 't18-vergleich';
 export const t18Setup = () =>
+  wt5Setup() ||
   comparison() ||
   vicSetup() ||
   (typeof location !== 'undefined' &&
@@ -55,6 +78,8 @@ export const t18CabSetup = () =>
   t18Setup() && new URLSearchParams(location.search).has('stand');
 export function t18Zoom() {
   const v = document.querySelector('#viewport')!;
+  if (wt5Setup())
+    return Math.min((v.clientWidth - 30) / 29, (v.clientHeight - 20) / 18);
   if (vicSetup() && !t18CabSetup() && !t18HatchSetup())
     return Math.min((v.clientWidth - 30) / 30, (v.clientHeight - 20) / 18);
   if (t18CabSetup())
@@ -72,6 +97,30 @@ const t18Views: Record<string, string> = {
   rear: 'Heck',
 };
 
+export function wt5Catalogue(
+  key: 'wt5' | 'vib' = 'wt5',
+): Record<string, Definition> {
+  const g = key === 'vib' ? VIB : WT5;
+  const number = (key === 'vib' ? 'VI b' : 'T 5') + ' · ' + labSerial(g.serial);
+  return Object.fromEntries(
+    Object.entries(t18Views).map(([variant, label]) => [
+      key + ':' + variant,
+      {
+        label: number + ' · ' + label,
+        prefix: key.toUpperCase() + '-',
+        category: 'vehicle',
+        object: { type: key, variant },
+        vehicle: () => ({
+          ...sampleFleet()['lok-01'],
+          administration: key === 'vib' ? 'baden' : 'wuerttemberg',
+          model: g.model,
+          number,
+          length: g.length,
+        }),
+      },
+    ]),
+  );
+}
 export function t18Catalogue(
   region: 'preussen' | 'wuerttemberg' | 'baden' = 'preussen',
 ): Record<string, Definition> {
@@ -83,7 +132,8 @@ export function t18Catalogue(
       (baden ? 'vic:' : wuerttemberg ? 't18-wuerttemberg:' : 't18:') + variant,
       {
         label:
-          (baden ? 'VI c · ' + vicSerial() + ' · ' : number + ' · ') + label,
+          (baden ? 'VI c · ' + labSerial(VIC.serial) + ' · ' : number + ' · ') +
+          label,
         prefix: baden ? 'VIc-' : 'T18-',
         category: 'vehicle',
         object: { type: baden ? 'vic' : 't18', variant },
@@ -91,7 +141,7 @@ export function t18Catalogue(
           ...sampleFleet()['lok-01'],
           administration: region,
           model: region === 'baden' ? VIC.model : t18Models[region],
-          number: baden ? vicSerial() : number,
+          number: baden ? labSerial(VIC.serial) : number,
           length: baden ? VIC.length : 14.8,
         }),
       },
@@ -117,6 +167,7 @@ function comparisonAssets(): LabAsset[] {
   ]);
 }
 export function t18Defaults(): LabAsset[] {
+  if (wt5Setup()) return wt5Defaults();
   if (comparison()) return comparisonAssets();
   if (vicSetup() && t18CabSetup())
     return [{ id: 'F01', kind: 'vic:cab', x: 3.38, y: 2.48, angle: 0.37 }];
@@ -142,6 +193,7 @@ export function t18Defaults(): LabAsset[] {
 }
 export function describeT18() {
   if (!t18Setup()) return;
+  if (wt5Setup()) return describeWt5();
   if (comparison()) {
     document.querySelector('.toolbar > span')!.textContent =
       'T 18 · Preußen 8404 und Württemberg 1123';
@@ -151,7 +203,7 @@ export function describeT18() {
   }
   if (vicSetup()) {
     document.querySelector('.toolbar > span')!.textContent =
-      'Badische VI c · ' + vicSerial() + ' · 1′C1′ h2t · 12,70 m';
+      'Badische VI c · ' + labSerial(VIC.serial) + ' · 1′C1′ h2t · 12,70 m';
     document.querySelector('footer')!.textContent =
       'Vorbild Nr. 900 · Maschinenbau-Gesellschaft Karlsruhe · 1914';
     return;
@@ -206,8 +258,8 @@ export function drawT18Anchors(view: LabView, a: LabAsset, state: LabState) {
 }
 const phases = new WeakMap<Container, string>();
 const moving = (id: string) =>
-  !/^(vic|t18):/.test(id) ||
-  /:(spokes|counterweight)$|^(vic|t18):(rods:|valve:|hatch:|lamp:1:0|smokebox-door)/.test(
+  !/^(vib|wt5|vic|t18):/.test(id) ||
+  /:(spokes|counterweight)$|^(vib|wt5|vic|t18):(rods:|valve:|hatch:|lamp:1:0|smokebox-door)/.test(
     id,
   );
 function phaseOf(a: LabAsset, state: LabState) {
@@ -217,7 +269,11 @@ function phaseOf(a: LabAsset, state: LabState) {
       (value === 'rolling' ? -1 : value === 'reverseRolling' ? 1 : 0) *
       6) /
     3.6 /
-    (isVic(a) ? vicDrive : drive).radius
+    (isVib(a)
+      ? VIB.radius
+      : isWt5(a)
+        ? WT5.radius
+        : (isVic(a) ? vicDrive : drive).radius)
   );
 }
 function mount(view: LabView, a: LabAsset, obj: Container) {
@@ -270,11 +326,7 @@ function paint(
   );
   layer.label = 'motion';
   obj.addChildAt(layer, side ? 1 : 2);
-  if (!cached && !chassis && isVic(a)) vicSigns(obj, angle, side, vicSerial());
-  else if (!cached && !chassis) {
-    const { signs, number } = variantOf(a);
-    addLocoPlates(obj, signs, number, { angle, side });
-  }
+  if (!cached && !chassis) drawSigns(a, obj);
 }
 function serviceOf(a: LabAsset, state: LabState) {
   const { water, coal, sand, door, timing } = hatchMotion(a, state);
@@ -282,6 +334,8 @@ function serviceOf(a: LabAsset, state: LabState) {
 }
 
 export function t18Key() {
+  if (vibSetup()) return 'ironjunction.assetLab.vib.v1';
+  if (wt5Setup()) return 'ironjunction.assetLab.wt5.v1';
   if (comparison()) return 'ironjunction.assetLab.t18-vergleich.v1';
   if (vicSetup())
     return (
@@ -299,4 +353,41 @@ function materials(view: LabView) {
     ...view.coalMaterials,
     ...view.platformMaterials,
   });
+}
+
+function wt5Defaults(): LabAsset[] {
+  const key = vibSetup() ? 'vib' : 'wt5';
+  return [
+    { id: 'A01', kind: key + ':model', x: -7, y: -3.3, angle: 0.36 },
+    { id: 'A02', kind: key + ':model', x: 7, y: -3.3, angle: Math.PI + 0.36 },
+    { id: 'B01', kind: key + ':side', x: -7, y: 6.5, angle: 0 },
+    { id: 'B02', kind: key + ':side', x: 7, y: 6.5, angle: Math.PI },
+  ];
+}
+
+function describeWt5() {
+  if (vibSetup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Badische VI b · ' + labSerial(VIB.serial) + ' · 1′C1′ n2t · 11,764 m';
+    document.querySelector('footer')!.textContent =
+      'Badische Staatsbahn · ab 1900';
+    return;
+  }
+  document.querySelector('.toolbar > span')!.textContent =
+    'Württembergische T 5 · ' +
+    labSerial(WT5.serial) +
+    ' · 1′C1′ h2t · 12,20 m';
+  document.querySelector('footer')!.textContent =
+    'Maschinenfabrik Esslingen · 1910';
+}
+
+function drawSigns(a: LabAsset, obj: Container) {
+  const { angle, side } = pose(a);
+  if (isVib(a)) vibSigns(obj, angle, side, labSerial(VIB.serial));
+  else if (isWt5(a)) wt5Signs(obj, angle, side, labSerial(WT5.serial));
+  else if (isVic(a)) vicSigns(obj, angle, side, labSerial(VIC.serial));
+  else {
+    const { signs, number } = variantOf(a);
+    addLocoPlates(obj, signs, number, { angle, side });
+  }
 }

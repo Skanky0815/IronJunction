@@ -1,3 +1,4 @@
+import { panelFrame } from './prussian-panel';
 import type { EarlyKey } from '../shared/g12-family';
 import { boxFaces } from './p8-hatches';
 import { part, sides } from './g12-spec';
@@ -10,10 +11,10 @@ import { g81Part } from './g81-spec';
 import { p8Component } from './p8-components';
 import { panel } from './g81-tender-lining';
 
-function tenderSide(s: number, extension: number) {
+function tenderSide(s: number, extension: number, regional: boolean) {
   const y = 1.32 * s;
   return [
-    ...panel(-8.41 - extension, -3.47, y, 1.33, 2.62),
+    ...(regional ? panel : panelFrame)(-8.41 - extension, -3.47, y, 1.33, 2.62),
     ...(extension
       ? [-7.42 - extension, -6.14 - extension, -4.78 - extension, -4.43]
       : [-7.42, -6.14, -4.78]
@@ -208,7 +209,7 @@ function raisedBunker(extra: number) {
     'tender',
   );
 }
-export function tenderBody(extra = 0, early?: EarlyKey) {
+export function tenderBody(extra = 0, early?: EarlyKey, regional = false) {
   return [
     part(
       'water-tank',
@@ -219,7 +220,7 @@ export function tenderBody(extra = 0, early?: EarlyKey) {
         box(-3.39, -1.3, 1.22, 0.35, 2.6, 0.45, c.green),
         box(-3.04, -1.15, 1.22, 0.42, 2.3, 0.45, c.darkRed),
         box(-3.42, -1.31, 1.67, 0.79, 2.62, 0.045, c.black),
-        ...sides.flatMap((s) => tenderSide(s, early ? extra : 0)),
+        ...sides.flatMap((s) => tenderSide(s, early ? extra : 0, regional)),
       ],
       'tender',
     ),

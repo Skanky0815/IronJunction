@@ -95,9 +95,12 @@ export function VehiclePortrait({
 }
 type Portrait = (vehicle: PortraitVehicle) => ReactNode;
 const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
+  vib: (v) => <VicPortrait vib number={v.number} />,
+  wt5: (v) => <VicPortrait wt5 number={v.number} />,
   vic: (v) => <VicPortrait number={v.number} />,
   gt44: (v) => <PtlPortrait gt44 number={v.number} />,
   itv: (v) => <PtlPortrait itv number={v.number} />,
+  dii: (v) => <PtlPortrait dii number={v.number} />,
   r33: (v) => <PtlPortrait r33 number={v.number} />,
   dxi: (v) => <PtlPortrait dxi number={v.number} />,
   ptl: (v) => (
@@ -126,6 +129,9 @@ const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
   express: (v) => <ExpressPortrait vehicle={v} />,
   g81: () => <G81Portrait />,
   p8: (v) => <P8Portrait model={v.model} number={v.number} />,
+  bay55: (v) => <S9Portrait freight="bay55" number={v.number} />,
+  g34h: (v) => <S9Portrait freight="g34h" number={v.number} />,
+  p35n: (v) => <S9Portrait passenger number={v.number} />,
   s36: () => <S9Portrait bayern />,
   s9: () => <S9Portrait />,
   p31: (v) => <S1Portrait series="p31" number={v.number} />,

@@ -13,6 +13,26 @@ const prussianServices: Record<string, ServiceClass> = {
     tractiveEffort: 70,
     info: 'Dreiachsige Tenderlok für den Verschub und leichte Nebenbahnen. In Falkenried die Rangierlok, die Wagen zustellt, abholt und an die Ladestellen bringt.',
   },
+  'T 5.1': {
+    categories: ['P', 'Lz'],
+    tractiveEffort: 70,
+    info: 'Tenderlok für leichte Personen- und Vorortzüge. Mit je einer Laufachse vorn und hinten fährt sie in beiden Richtungen bis zu 75 km/h.',
+  },
+  'T 5.2': {
+    categories: ['P', 'Lz'],
+    tractiveEffort: 70,
+    info: 'Kurze Tenderlok für leichte Personen- und Vorortzüge bis 75 km/h. Sie führt 500 Liter mehr Wasser mit als die T 5.1.',
+  },
+  'T 6': {
+    categories: ['P', 'Lz'],
+    tractiveEffort: 95,
+    info: 'Dreizylindrige Stadtbahnlok für Personenzüge bis 75 km/h. Sie beschleunigt schwerere Züge besser als die T 5.2, braucht aber mehr Platz im Gleis.',
+  },
+  'T 9.1': {
+    categories: ['P', 'Ng', 'Üb', 'Lz'],
+    tractiveEffort: 85,
+    info: 'Tenderlok mit hinterer Laufachse für Personenzüge, Nahgüterzüge und Übergaben. Bei längeren Einsätzen mit 60 km/h regelmäßig Wasser und Kohle nachfassen.',
+  },
   'T 9.2': {
     categories: ['P', 'Ng', 'Üb', 'Lz'],
     tractiveEffort: 85,
@@ -168,6 +188,11 @@ export const serviceClasses: Partial<
   },
   elsass: { 'T 13': prussianServices['T 13'] },
   wuerttemberg: {
+    'T 5': {
+      categories: ['P', 'E', 'Lz'],
+      tractiveEffort: 95,
+      info: 'Die T 5 zieht Personen- und Eilzüge und kann am Endbahnhof ohne Drehen zurückfahren.',
+    },
     'T 9': {
       ...prussianServices['T 9.3'],
       info: 'Esslingen lieferte zehn T 9 nach dem Vorbild der preußischen T 9.3. Sie zieht Personen- und Güterzüge auf Nebenbahnen mit bis zu 60 km/h.',
@@ -184,6 +209,10 @@ export const serviceClasses: Partial<
       info: 'Die Karlsruher P 8 von 1922 zieht Personen-, Eil- und Schnellzüge. Mit dem Tender voraus ist die Geschwindigkeit begrenzt.',
     },
     'G 12': prussianServices['G 12'],
+    'VI b': {
+      categories: ['P', 'Ng', 'Üb', 'Lz'],
+      info: 'Die VI b fährt Personenzüge bis 80 km/h und übernimmt Nahgüterzüge und Übergaben.',
+    },
     'VI c': {
       categories: ['P', 'Ng', 'Üb', 'Lz'],
       tractiveEffort: 110,
@@ -214,6 +243,10 @@ export const serviceClasses: Partial<
       tractiveEffort: 200,
       info: 'Die Mallet-Tenderlok von Maffei verteilt ihre Zugkraft auf zwei Triebwerke mit je vier angetriebenen Achsen. Sie zieht schwere Güterzüge und fährt in beiden Richtungen bis zu 50 km/h.',
     },
+    'D II': {
+      categories: ['Lz'],
+      info: 'Die D II rangiert in beiden Richtungen mit bis zu 45 km/h. Sie ist kürzer und günstiger als die R 3/3, führt aber weniger Wasser und Kohle mit.',
+    },
     'R 3/3': {
       categories: ['Lz'],
       tractiveEffort: 80,
@@ -228,6 +261,18 @@ export const serviceClasses: Partial<
       categories: ['P', 'Lz'],
       tractiveEffort: 40,
       info: 'Der Glaskasten zieht kurze Personenzüge auf Lokalbahnen. Mit 50 km/h und kleinen Vorräten eignet er sich für kurze Strecken und leichte Rangierfahrten.',
+    },
+    'G 5/5': {
+      categories: ['Dg', 'Ng', 'Üb', 'Lz'],
+      info: 'Die fünffach gekuppelte G 5/5 zieht schwere Güterzüge auf Steigungen.',
+    },
+    'G 3/4 H': {
+      categories: ['Dg', 'Ng', 'Üb', 'Lz'],
+      info: 'Die G 3/4 H zieht Güterzüge und übernimmt Übergaben. Sie fährt vorwärts bis zu 65 km/h.',
+    },
+    'P 3/5 N': {
+      categories: ['P', 'E', 'Lz'],
+      info: 'Die bayerische Nassdampflok zieht Personen- und Eilzüge mit bis zu 90 km/h. Im vierachsigen Tender führt sie 18,2 m³ Wasser und 6,5 t Kohle mit.',
     },
     'S 3/6': {
       categories: ['S', 'D', 'E', 'Lz'],

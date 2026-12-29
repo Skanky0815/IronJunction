@@ -90,7 +90,7 @@ function links(s: number, a: number, x: number) {
     ),
   ];
 }
-export function unionFrame(axles: number[], hot: boolean) {
+export function unionFrame(axles: number[], hot: boolean, single = false) {
   return [
     ...t11Frame()
       .filter((q) => /^t11:(steps|buffer-beam):/.test(q.id))
@@ -112,7 +112,7 @@ export function unionFrame(axles: number[], hot: boolean) {
     ]),
     ...sides.flatMap((s) => [
       part('running-board:' + s, board(s)),
-      part('cylinder:' + s, cylinder(s, hot)),
+      part('cylinder:' + s, cylinder(s, hot, single)),
       part('suspension:' + s, suspension(s, axles)),
     ]),
   ];
@@ -135,7 +135,7 @@ function board(s: number) {
     box(1.31, s * 1.17 - 0.065, 1.08, 0.14, 0.13, 0.42, c.darkRed),
   ];
 }
-function cylinder(s: number, hot: boolean) {
+function cylinder(s: number, hot: boolean, single: boolean) {
   const y = s * 1.14,
     at = (x: number) => p(x, y, 0.74);
   return [
@@ -145,7 +145,7 @@ function cylinder(s: number, hot: boolean) {
     ),
     tube(at(4.56), at(4.74), 0.095, c.black),
     box(3.76, y - 0.325, 0.7, 0.73, 0.65, 0.76, c.green),
-    ...lining(3.81, 4.44, s * 1.475, 0.82, 1.39),
+    ...lining(3.81, 4.44, s * 1.475, 0.82, 1.39, single),
     ...(hot
       ? lentzValves(y)
       : [

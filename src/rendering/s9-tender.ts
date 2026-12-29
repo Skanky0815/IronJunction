@@ -1,3 +1,4 @@
+import { panelFrame } from './prussian-panel';
 import { S9_COAL_BOX, S9_WATER_INLET } from '../shared/s9-geometry';
 import { point } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
@@ -37,6 +38,15 @@ function tank() {
   const from = REAR - 0.03,
     length = FRONT - REAR + 0.06;
   return [
+    ...[-1, 1].flatMap((s) =>
+      panelFrame(
+        REAR + 0.12,
+        FRONT - 0.12,
+        s * (HALF + 0.006),
+        BOTTOM + 0.14,
+        DECK - 0.12,
+      ),
+    ),
     box(REAR, -HALF, BOTTOM, FRONT - REAR, HALF * 2, DECK - BOTTOM, S9.green),
     ...[-1, 1].map((s) =>
       box(

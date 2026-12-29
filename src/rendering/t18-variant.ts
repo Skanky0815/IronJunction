@@ -1,7 +1,7 @@
 import { t18Numbers } from '../shared/t18-geometry';
 import { placedT18, t18Plates, number } from './t18-model';
 import { enginePaint, wuerttembergPaint } from './engine-paint';
-import { G81 } from './g81-spec';
+import { panelPaint } from './prussian-panel';
 import { LOCO_PAINT } from './loco-paint';
 import { box } from './platform-primitives';
 import type { Plaque } from './loco-plate-lettering';
@@ -19,7 +19,7 @@ function placedWuerttemberg(...args: Parameters<typeof placedT18>) {
   return placedT18(...args).map((part) => {
     const rim = part.id.endsWith(':rim');
     const shapes = part.shapes
-      .filter((q) => q.color !== G81.lining)
+      .filter((q) => !panelPaint(q.color))
       .map((q) => paint(rim, q));
     if (part.id === 't18:smokebox') {
       for (const s of [-1, 1])

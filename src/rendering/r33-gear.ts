@@ -37,8 +37,8 @@ export const part = (
   origin,
   shapes: paintedBavarianShapes(shapes),
 });
-function wheels(x: number, s: number, phase: number) {
-  return t11Wheel(x, radius, s, true, phase, true, x === axles[1]).map((q) =>
+export function wheels(x: number, s: number, phase: number, center = axles[1]) {
+  return t11Wheel(x, radius, s, true, phase, true, x === center).map((q) =>
     part(
       q.id.slice(4),
       [
@@ -52,7 +52,7 @@ function wheels(x: number, s: number, phase: number) {
     ),
   );
 }
-function crank(x: number, s: number, phase: number) {
+export function crank(x: number, s: number, phase: number) {
   const a = t11Phase(s, phase);
   return p(x + 0.305 * Math.cos(a), s * 0.975, radius + 0.305 * Math.sin(a));
 }
@@ -60,13 +60,14 @@ function crankArm(s: number, phase: number) {
   const y = s * 0.871;
   return tube(p(0, y, radius), { ...crank(0, s, phase), y }, 0.055, green);
 }
-function head(s: number, phase: number) {
-  const b = crank(axles[1], s, phase);
-  return p(b.x + Math.sqrt(1.95 ** 2 - (b.z - 0.62) ** 2), s * 1.1, 0.62);
+const standard = { axles, rod: 1.95, pivot: 0.92, link: 1.16 };
+export function head(s: number, phase: number, g = standard) {
+  const b = crank(g.axles[1], s, phase);
+  return p(b.x + Math.sqrt(g.rod ** 2 - (b.z - 0.62) ** 2), s * 1.1, 0.62);
 }
-function drive(s: number, phase: number) {
-  const pins = axles.map((x) => crank(x, s, phase)),
-    h = head(s, phase);
+export function drive(s: number, phase: number, g = standard) {
+  const pins = g.axles.map((x) => crank(x, s, phase)),
+    h = head(s, phase, g);
   return part('rods:' + s, [
     tube(pins[0], pins[2], 0.042, steel),
     tube({ ...pins[1], y: h.y }, h, 0.054, iron),
@@ -82,17 +83,17 @@ function drive(s: number, phase: number) {
     }),
   ]);
 }
-function valveJoints(s: number, phase: number) {
+export function valveJoints(s: number, phase: number, g = standard) {
   const a = t11Phase(s, phase),
     y = s * 1.19,
-    b = crank(axles[1], s, phase),
-    h = head(s, phase);
+    b = crank(g.axles[1], s, phase),
+    h = head(s, phase, g);
   const eccentric = p(
-    axles[1] - 0.134 * Math.sin(a),
+    g.axles[1] - 0.134 * Math.sin(a),
     y,
     radius + 0.134 * Math.cos(a),
   );
-  const pivot = p(0.92, y, 1.345),
+  const pivot = p(g.pivot, y, 1.345),
     bottom = circleJoint(pivot, 0.63, eccentric, 1, false);
   const joint = p(
     pivot.x + (bottom.x - pivot.x) * 0.58,
@@ -102,7 +103,7 @@ function valveJoints(s: number, phase: number) {
   const union = p(h.x - 0.24, y, 0.395);
   const link = combination(joint, union, {
     slideZ: 1.035,
-    combinationLength: 1.16,
+    combinationLength: g.link,
   });
   return { y, b, h, eccentric, bottom, pivot, joint, union, link };
 }
@@ -113,10 +114,11 @@ export function r33Valve(s: number, phase: number) {
   );
   return { eccentric, bottom, pivot, joint, union, ...link };
 }
-function valve(s: number, phase: number) {
+export function valve(s: number, phase: number, g = standard) {
   const { y, b, h, eccentric, bottom, pivot, joint, union, link } = valveJoints(
     s,
     phase,
+    g,
   );
   const { upper, lower, slide } = link;
   return part('rods:valve:' + s, [
@@ -191,7 +193,7 @@ function frame(s: number) {
     tube(p(-3.59, s * 0.57, 0.76), p(-2.39, s * 0.57, 1.08), 0.051, black),
   ]);
 }
-function steps(s: number) {
+export function steps(s: number) {
   const at = (x: number, z: number) => p(x, s * 1.378, z);
   return [
     ...[-4.18, -3.66].map((x) => tube(at(x, 1.4), at(x, 0.36), 0.022, black)),
@@ -224,7 +226,7 @@ function bufferSupport(s: number) {
     ]),
   ];
 }
-function beam(s: number) {
+export function beam(s: number, lengthHalf = half) {
   return part(
     'beam:' + s,
     [
@@ -233,7 +235,7 @@ function beam(s: number) {
         q.color === LOCO_PAINT.red ? { ...q, color: black } : q,
       ),
     ],
-    p(s * (half - 0.65)),
+    p(s * (lengthHalf - 0.65)),
   );
 }
 const lampX = (s: number) => (s > 0 ? 4.21 : -4.38);

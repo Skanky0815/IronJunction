@@ -1,3 +1,6 @@
+import { BAY55 } from '../shared/bay55-geometry';
+import { G34H } from '../shared/g34h-geometry';
+import { P35N } from '../shared/p35n-geometry';
 import { p42Models } from '../shared/p42-family';
 import { p8Models } from '../shared/p8-geometry';
 import {
@@ -64,6 +67,9 @@ function drawBrakemen(
 const COMPONENT_CREW = [
   'Preußische G 8.1',
   ...Object.values(p8Models),
+  BAY55.model,
+  G34H.model,
+  P35N.model,
   'Bayerische S 3/6',
   'Preußische S 9',
   'Preußische P 3.1',

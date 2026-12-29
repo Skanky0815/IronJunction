@@ -102,10 +102,11 @@ export function placedUnion(
 ) {
   const { axles } = t13Layouts[key],
     hot = key === 't131' || key === 't131p';
+  const single = key !== 't13' && key !== 't131p';
   const parts = [
     ...unionDrive(motion.rotation, moving, axles),
-    ...(moving ? [] : unionFrame(axles, hot)),
-    ...(chassis || moving ? [] : unionBody()),
+    ...(moving ? [] : unionFrame(axles, hot, single)),
+    ...(chassis || moving ? [] : unionBody(single)),
     ...(hot && !moving && !chassis ? [surfaceHeater()] : []),
     ...(chassis ? [] : unionHatches(motion)),
   ];

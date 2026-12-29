@@ -28,7 +28,7 @@ export function cityTank(side: number, hot: boolean) {
     ...(hot ? linedTank(side) : []),
   ]);
 }
-function tankShell(dimensions: number[]) {
+export function tankShell(dimensions: number[]) {
   const [rear, front, top, floor, y, bend] = dimensions;
   return [
     ...extrude(

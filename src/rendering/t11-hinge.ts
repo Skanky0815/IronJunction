@@ -28,7 +28,7 @@ export function tiltT11Part(part: Part, axis: 'x' | 'y', angle: number): Part {
   };
 }
 
-function rotatePoint(p: Vec3, axis: 'x' | 'y', angle: number): Vec3 {
+export function rotatePoint(p: Vec3, axis: 'x' | 'y', angle: number): Vec3 {
   return axis === 'x'
     ? point(
         p.x,

@@ -1,3 +1,7 @@
+import { DII } from './dii-geometry';
+import { BAY55 } from './bay55-geometry';
+import { G34H } from './g34h-geometry';
+import { P35N } from './p35n-geometry';
 import { threeAxle } from './three-axle-coaches';
 import { p42Entries } from './p42-family';
 import { t13Entries, t13Ladder } from './t13-layout';
@@ -6,6 +10,8 @@ import { cityOffsets } from './t11-geometry';
 import { p8Entries } from './p8-geometry';
 import { earlyEntries, g12Entries } from './g12-family';
 import { g12 } from './g12-geometry';
+import { VIB } from './vib-geometry';
+import { WT5 } from './wt5-geometry';
 import { VIC } from './vic-geometry';
 import { GT44 } from './gt44-geometry';
 import { ITV } from './itv-geometry';
@@ -171,6 +177,14 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
     1.49,
     0.915,
   ),
+  [VIB.model]: {
+    front: { ...VIB.step, beam: null },
+    rear: { ...VIB.step, beam: null },
+  },
+  [WT5.model]: {
+    front: { ...WT5.step, beam: null },
+    rear: { ...WT5.step, beam: null },
+  },
   [VIC.model]: {
     front: { ...VIC.step, beam: null },
     rear: { ...VIC.step, beam: null },
@@ -182,6 +196,10 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
   [ITV.model]: {
     front: { ...ITV.step, beam: null },
     rear: { ...ITV.step, beam: null },
+  },
+  [DII.model]: {
+    front: { ...DII.step(1), beam: null },
+    rear: { ...DII.step(1), beam: null },
   },
   'Bayerische R 3/3': {
     front: { ...R33.step(1), beam: null },
@@ -198,6 +216,10 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
   ...t18Entries(cabLadder(T18.shunter.x, T18.shunter.y, T18.shunter.z)),
   'Preußische T 16.1': cabLadder(-3.835, 1.6, 0.773),
   'Preußische T 11': cabLadder(-2.97, 1.5, 0.955),
+  'Preußische T 6': cabLadder(-2.97 - cityOffsets.t6.cab, 1.5, 0.955),
+  'Preußische T 5.2': cabLadder(-2.97 - cityOffsets.t52.cab, 1.5, 0.955),
+  'Preußische T 5.1': cabLadder(-2.97 - cityOffsets.t51.cab, 1.5, 0.955),
+  'Preußische T 9.1': cabLadder(-2.97 - cityOffsets.t91.cab, 1.5, 0.955),
   'Preußische T 9.2': cabLadder(-2.97 - cityOffsets.t92.cab, 1.5, 0.955),
   ...t13Entries(cabLadder(t13Ladder.x, t13Ladder.y, t13Ladder.z)),
   ...t9Entries(cabLadder(-2.97 - cityOffsets.t93.cab, 1.5, 0.955)),
@@ -208,6 +230,18 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
   'Preußische G 10': slots(-3.211, 1.49, 0.905, -8.806),
   'Preußische G 8.1': slots(-2.9, 1.49, 0.905, -8.495),
   ...p8Entries(slots(-2.465, 1.56, 0.92, -8.6425)),
+  [BAY55.model]: {
+    front: { ...BAY55.frontStep, beam: null },
+    rear: { ...BAY55.rearStep, beam: null },
+  },
+  [G34H.model]: {
+    front: { ...G34H.frontStep, beam: null },
+    rear: { ...G34H.rearStep, beam: null },
+  },
+  [P35N.model]: {
+    front: { ...P35N.frontStep, beam: null },
+    rear: { ...P35N.rearStep, beam: null },
+  },
   'Bayerische S 3/6': {
     front: { ...S36.frontStep, beam: null },
     rear: { ...S36.rearStep, beam: null },

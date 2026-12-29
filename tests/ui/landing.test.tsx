@@ -336,12 +336,18 @@ it('zeigt die Hoheitszeichen der anbietenden Bahnen auf den Fahrzeugblättern', 
       badge.getAttribute('data-railway'),
     );
   };
+  expect(suppliers('T 5')).toEqual(['wuerttemberg']);
+  expect(suppliers('VI b')).toEqual(['baden']);
   expect(suppliers('VI c')).toEqual(['baden']);
   expect(suppliers('I TV')).toEqual(['sachsen']);
   expect(suppliers('Gt 2×4/4')).toEqual(['bayern']);
+  expect(suppliers('D II')).toEqual(['bayern']);
   expect(suppliers('R 3/3')).toEqual(['bayern']);
   expect(suppliers('D XI')).toEqual(['bayern']);
   expect(suppliers('PtL 2/2')).toEqual(['bayern']);
+  expect(suppliers('G 5/5')).toEqual(['bayern']);
+  expect(suppliers('G 3/4 H')).toEqual(['bayern']);
+  expect(suppliers('P 3/5 N')).toEqual(['bayern']);
   expect(suppliers('S 3/6')).toEqual(['bayern']);
   expect(suppliers('T 3')).toEqual(['preussen']);
   fireEvent.click(screen.getByRole('button', { name: 'Reisezugwagen' }));

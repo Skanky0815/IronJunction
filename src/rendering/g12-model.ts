@@ -8,7 +8,7 @@ import {
   earlyType,
 } from '../shared/g12-geometry';
 import { LOCO_PAINT as c } from './loco-paint';
-import { G81 } from './g81-spec';
+
 import { g12Anchors } from './g12-anchors';
 import {
   point as p,
@@ -78,7 +78,9 @@ function lids(key?: EarlyKey, open?: number) {
     lowerBody,
   );
 }
-function parts(v: G3Variant, m: G3Motion, moving: boolean, extra: number) {
+type AssemblyOptions = { moving: boolean; extra: number; regional: boolean };
+function parts(v: G3Variant, m: G3Motion, options: AssemblyOptions) {
+  const { moving, extra, regional } = options;
   const result: Part[] = [{ id: 'g12', origin: p(), shapes: [] }];
   const early = earlyType(extra);
   const axles = tenderAxles(extra);
@@ -91,7 +93,7 @@ function parts(v: G3Variant, m: G3Motion, moving: boolean, extra: number) {
       result.push(
         ...chassis(!!early, extension),
         ...ends(1, body, !!early),
-        ...(body ? g12Body(early) : []),
+        ...(body ? g12Body(early, regional) : []),
       );
     if (body) result.push(...lids(early, m.sand));
   }
@@ -101,7 +103,7 @@ function parts(v: G3Variant, m: G3Motion, moving: boolean, extra: number) {
       result.push(
         ...tenderFrame(tail, axles),
         ...ends(-1, body),
-        ...(body ? tenderBody(tail, early) : []),
+        ...(body ? tenderBody(tail, early, regional) : []),
       );
     if (body) result.push(waterLid(m.water));
   }
@@ -158,9 +160,10 @@ export function g12Assembly(
   moving = false,
   inset = 0,
   extra = 0,
+  regional = false,
 ) {
   const offset = g12LayoutOffset(variant, inset, extra);
-  const components = parts(variant, motion, moving, extra);
+  const components = parts(variant, motion, { moving, extra, regional });
   const extension = engineExtension(extra);
   if (extension) casselLayout(components);
   if (extra) extendTender(components, extra - extension, extra);
@@ -184,7 +187,6 @@ const prussian = new Map([
   [c.greenLight, 0x4b4e3a],
   [c.red, 0x753b33],
   [c.darkRed, 0x5d2f29],
-  [G81.lining, 0xa64634],
 ]);
 export function placedG12Parts(
   angle = 0,

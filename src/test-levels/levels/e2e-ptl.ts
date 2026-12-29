@@ -1,3 +1,5 @@
+import { bay55Level, g34hLevel } from './g34h';
+import { DII } from '../../shared/dii-geometry';
 import { gt44DriveLevel, gt44Level } from './gt44';
 import { itvLevels } from './itv';
 import { localCars } from '../../shared/bay-local-spec';
@@ -88,6 +90,28 @@ function localTrain(loco = glaskasten()) {
   state.paused = true;
   return state;
 }
+export function parkedBavarian(model: string, id: string, reverse = false) {
+  const spec = locomotiveClass(model)!;
+  const loco = locomotiveVehicle(spec, id, spec.number);
+  if (reverse) loco.facing = -1;
+  return localTrain(loco);
+}
+function diiLevel(reverse: boolean): TestLevel {
+  return {
+    id: reverse ? 'bay-dii-rueckwaerts' : 'bay-dii',
+    title: { name: 'Testebene', kind: 'D II · Rangierverband' },
+    build: () => {
+      const state = parkedBavarian(DII.model, DII.id, reverse);
+      applyCommand(state, {
+        type: 'driveTo',
+        consistId: state.consists[0].id,
+        edgeId: 'bogen',
+        distance: 166,
+      });
+      return state;
+    },
+  };
+}
 const r33Level: TestLevel = {
   id: 'bay-r33',
   title: { name: 'Testebene', kind: 'R 3/3 · Rangierverband' },
@@ -112,6 +136,20 @@ const localLevel: TestLevel = {
   },
   build: () => localTrain(),
 };
+const p35nLevel: TestLevel = {
+  id: 'bay-p35n',
+  title: { name: 'Testebene', kind: 'P 3/5 N · Personenzug' },
+  build: () => {
+    const state = parkedBavarian('Bayerische P 3/5 N', 'p35n-3801');
+    applyCommand(state, {
+      type: 'driveTo',
+      consistId: state.consists[0].id,
+      edgeId: 'bogen',
+      distance: 166,
+    });
+    return state;
+  },
+};
 export function levels(): TestLevel[] {
   return [
     {
@@ -129,11 +167,15 @@ export function levels(): TestLevel[] {
       title: { name: 'Testebene', kind: 'PtL 2/2 · Rauchkammer reinigen' },
       build: cleaning,
     },
+    ...([1, -1] as const).flatMap((f) => [g34hLevel(f), bay55Level(f)]),
+    p35nLevel,
     localLevel,
     gt44Level,
     gt44DriveLevel(1),
     gt44DriveLevel(-1),
     ...itvLevels(),
+    diiLevel(false),
+    diiLevel(true),
     r33Level,
     dxiLevel,
   ];

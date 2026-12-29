@@ -11,6 +11,10 @@ import { bayCars } from '../shared/bay-coach-step';
 import { workVariants } from '../shared/work-wagon-variants';
 const LOCOMOTIVES = new Set([
   't3',
+  't51',
+  't52',
+  't6',
+  't91',
   't92',
   ...t9Keys,
   ...t13Keys,
@@ -21,7 +25,10 @@ const LOCOMOTIVES = new Set([
   'itv',
   'viiiv1',
   'xiih2',
+  'wt5',
+  'vib',
   'vic',
+  'dii',
   'r33',
   'gt44',
   'dxi',
@@ -46,6 +53,9 @@ const LOCOMOTIVES = new Set([
   's9',
   's10',
   's101',
+  'bay55',
+  'g34h',
+  'p35n',
   's36',
 ]);
 const WAGONS = new Set([

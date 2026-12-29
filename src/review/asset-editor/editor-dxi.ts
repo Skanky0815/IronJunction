@@ -1,3 +1,5 @@
+import { placedDii } from '../../rendering/dii-model';
+import { diiAnchors } from '../../rendering/dii-gear';
 import { ITV } from '../../shared/itv-geometry';
 import { pivotOffset } from '../../rendering/itv-gear';
 import { placedItv, itvAnchors } from '../../rendering/itv-model';
@@ -24,18 +26,25 @@ const variants = [
   { id: 'cab', label: 'Führerstand' },
   { id: 'chassis', label: 'Fahrwerk' },
 ];
-export const dxiEditorAsset = () => localEditor(false);
-export const r33EditorAsset = () => localEditor(true);
-function localEditor(r33: boolean): EditorAsset {
-  const place = r33 ? placedR33 : placedDxi,
-    anchors = r33 ? r33Anchors : dxiAnchors;
+export const dxiEditorAsset = () => localEditor('dxi');
+export const diiEditorAsset = () => localEditor('dii');
+export const r33EditorAsset = () => localEditor('r33');
+function localEditor(id: 'dii' | 'dxi' | 'r33'): EditorAsset {
+  const dii = id === 'dii',
+    r33 = id === 'r33';
+  const place = dii ? placedDii : r33 ? placedR33 : placedDxi,
+    anchors = dii ? diiAnchors : r33 ? r33Anchors : dxiAnchors;
   return {
     ...baseAsset(
       {
-        id: r33 ? 'lok:r33' : 'lok:dxi',
+        id: 'lok:' + id,
         category: 'loks',
-        label: r33 ? 'Bayerische R 3/3 · 4701' : 'Bayerische D XI · 2021',
-        mark: r33 ? 'R 3/3' : 'D XI',
+        label: dii
+          ? 'Bayerische D II · 2419'
+          : r33
+            ? 'Bayerische R 3/3 · 4701'
+            : 'Bayerische D XI · 2021',
+        mark: dii ? 'D II' : r33 ? 'R 3/3' : 'D XI',
         variants,
       },
       (v) => place(0, 0, v),
@@ -43,12 +52,7 @@ function localEditor(r33: boolean): EditorAsset {
     parts: preview(place),
     anchors: (_params, state) => anchors((state?.wheel ?? 0) * 2 * Math.PI),
     ...localStates(),
-    figures: {
-      'shunter:1': ['shunter'],
-      'shunter:-1': ['shunter'],
-      'crew:driver': ['driver'],
-      'crew:fireman': ['fireman'],
-    },
+    figures: localFigures(),
   };
 }
 
@@ -92,5 +96,14 @@ export function itvEditorAsset(): EditorAsset {
       'crew:driver': ['driver'],
       'crew:fireman': ['fireman'],
     },
+  };
+}
+
+function localFigures(): NonNullable<EditorAsset['figures']> {
+  return {
+    'shunter:1': ['shunter'],
+    'shunter:-1': ['shunter'],
+    'crew:driver': ['driver'],
+    'crew:fireman': ['fireman'],
   };
 }

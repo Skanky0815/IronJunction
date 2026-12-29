@@ -12,6 +12,18 @@ export function previewCity(key: CityVariant) {
   return locomotiveVehicle(locomotiveClass(model)!, 'probe-' + key, number);
 }
 export const t92Keys: CityVariant[] = ['t92', 't93'];
+export const compareT6 = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 't6';
+export const compareT52 = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 't52';
+export const compareT51 = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 't51';
+export const compareT91 = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 't91';
 export const compareT92 = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 't92-vergleich';
@@ -32,11 +44,19 @@ export const compareCity = () =>
   compareT131P() ||
   compareT131() ||
   compareT13() ||
+  compareT6() ||
+  compareT52() ||
+  compareT51() ||
+  compareT91() ||
   compareT92() ||
   compareT9() ||
   (typeof location !== 'undefined' &&
     new URLSearchParams(location.search).get('setup') === 't12-vergleich');
 function comparisonKeys(): CityVariant[] {
+  if (compareT6()) return ['t6'];
+  if (compareT52()) return ['t52'];
+  if (compareT51()) return ['t51'];
+  if (compareT91()) return ['t91', 't92'];
   if (compareT131P()) return ['t131', 't131p'];
   if (compareT131()) return ['t13o', 't131'];
   return compareT13()
@@ -83,9 +103,13 @@ export function cityAsset(kind: string): CityVariant {
 }
 
 export const cityStorage = () =>
+  (compareT6() ? 'ironjunction.assetLab.t6.v1' : null) ??
+  (compareT52() ? 'ironjunction.assetLab.t52.v1' : null) ??
+  (compareT51() ? 'ironjunction.assetLab.t51.v1' : null) ??
   (compareT131P() ? 'ironjunction.assetLab.t131p.v1' : null) ??
   (compareT131() ? 'ironjunction.assetLab.t131.v1' : null) ??
   (compareT13() ? 'ironjunction.assetLab.t13.v1' : null) ??
+  (compareT91() ? 'ironjunction.assetLab.t91.v1' : null) ??
   (compareT92() ? 'ironjunction.assetLab.t92.v1' : null) ??
   (compareT9() ? 'ironjunction.assetLab.t9.v1' : null) ??
   (compareCity() ? 'ironjunction.assetLab.city.v1' : null);

@@ -3,12 +3,17 @@ import { coalHinge, sandHinge, waterHinge } from './vic-anchors';
 import type { T18Service } from './t18-service';
 import { paintedInside } from './cab-interior';
 import { interior } from './vic-interior';
-import { point as p } from './modular/assembly';
+import { point as p, type Part } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
 import { sideWindows, cabEnd } from './vic-windows';
 import { olive, black, sides, part, boilerAxis as sill } from './vic-gear';
 
-function stripe(y: number, points: number[][], color: number, r: number) {
+export function stripe(
+  y: number,
+  points: number[][],
+  color: number,
+  r: number,
+) {
   return points.map(([x, z], i) => {
     const [u, v] = points[(i + 1) % points.length],
       f = r / Math.hypot(u - x, v - z),
@@ -25,7 +30,7 @@ function stripe(y: number, points: number[][], color: number, r: number) {
     );
   });
 }
-function trim(y: number, points: number[][]) {
+export function trim(y: number, points: number[][]) {
   return [
     ...stripe(y, points, black, 0.038),
     ...stripe(y + Math.sign(y) * 0.006, points, 0xda3823, 0.011),
@@ -71,9 +76,8 @@ function waterRings(s: number) {
     lid = ring(0.029, 0.023);
   return { base, rim, lid };
 }
-function waterHatch(s: number, opening: number) {
+export function waterHatch(s: number, opening: number, hinge = waterHinge(s)) {
   const { base, rim, lid } = waterRings(s);
-  const hinge = waterHinge(s);
   const neck = part(
     'water-hatch:' + s,
     [
@@ -104,10 +108,10 @@ function sign(s: number) {
     box(-3.114, s * 1.519 - 0.006, 2.074, 0.808, 0.012, 0.352, black),
   ];
 }
-function cabSide(s: number) {
+function cabSide(s: number, plate: (s: number) => Part['shapes']) {
   const y = 1.44 * s;
   return part('cab-side:' + s, [
-    ...sign(s),
+    ...plate(s),
     ...paintedInside(
       [
         ...sideWindows(s),
@@ -134,7 +138,7 @@ function cabSide(s: number) {
     ),
   ]);
 }
-function roof() {
+function roof(vent = true) {
   return part('roof', [
     ...roofPanels(),
     ...sides.map((s) =>
@@ -143,8 +147,12 @@ function roof() {
     ...sides.map((s) =>
       tube(p(-5.16, s * 1.55, 3.78), p(-2.04, s * 1.55, 3.78), 0.043, black),
     ),
-    box(-3.47, -0.59, 3.92, 1.31, 1.18, 0.19, olive),
-    box(-3.55, -0.67, 4.1, 1.47, 1.34, 0.056, black),
+    ...(vent
+      ? [
+          box(-3.47, -0.59, 3.92, 1.31, 1.18, 0.19, olive),
+          box(-3.55, -0.67, 4.1, 1.47, 1.34, 0.056, black),
+        ]
+      : []),
   ]);
 }
 function bunkerBase() {
@@ -202,32 +210,24 @@ function bunker() {
     ]),
   ]);
 }
-export function body(m: T18Service) {
+export function body(
+  m: T18Service,
+  tanks = true,
+  rear = bunker,
+  plate: (s: number) => Part['shapes'] = sign,
+  earlyRear?: () => ReturnType<typeof cabEnd>,
+) {
   return [
-    bunker(),
+    rear(),
     interior(),
-    tiltT11Part(
-      part(
-        'hatch:coal',
-        [box(-0.795, -1.35, 0, 0.795, 2.7, 0.057, 0x1f2020)],
-        coalHinge,
-      ),
-      'y',
-      m.coal * 1.35,
-    ),
-    tiltT11Part(
-      part(
-        'hatch:sand',
-        [tube(p(0.108), p(0.108, 0, 0.03), 0.108, olive)],
-        sandHinge,
-      ),
-      'y',
-      -m.sand * 1.45,
-    ),
-    roof(),
-    cabEnd(-5.04),
+    ...supplyLids(m),
+    roof(!earlyRear),
+    earlyRear?.() ?? cabEnd(-5.04),
     cabEnd(-2.24),
-    ...sides.flatMap((s) => [cabSide(s), tank(s), ...waterHatch(s, m.water)]),
+    ...sides.flatMap((s) => [
+      cabSide(s, plate),
+      ...(tanks ? [tank(s), ...waterHatch(s, m.water)] : []),
+    ]),
   ];
 }
 
@@ -319,5 +319,28 @@ function valvePocket(s: number) {
         ];
       });
     }),
+  ];
+}
+
+function supplyLids(m: T18Service) {
+  return [
+    tiltT11Part(
+      part(
+        'hatch:coal',
+        [box(-0.795, -1.35, 0, 0.795, 2.7, 0.057, 0x1f2020)],
+        coalHinge,
+      ),
+      'y',
+      m.coal * 1.35,
+    ),
+    tiltT11Part(
+      part(
+        'hatch:sand',
+        [tube(p(0.108), p(0.108, 0, 0.03), 0.108, olive)],
+        sandHinge,
+      ),
+      'y',
+      -m.sand * 1.45,
+    ),
   ];
 }

@@ -1,5 +1,5 @@
 import { itvPreview, ptlPreview, r33Preview } from './asset-lab-ptl';
-import { s36Preview } from './asset-lab-s36';
+import { p35nPreview, s36Preview } from './asset-lab-s36';
 import { t18Preview } from './asset-lab-t18';
 import { beerPreview } from './asset-lab-beer-preview';
 import { fishPreviewSpec } from './asset-lab-fischwagen-preview';
@@ -202,9 +202,18 @@ function animatedPreviewSpec(kind: string): PreviewSpec {
   return trackPreviewSpec(object);
 }
 type LabObject = ReturnType<typeof definition>['object'];
+function tankPreview(object: LabObject) {
+  if (object?.type === 't18') return t18Preview(object.variant);
+  if (object?.type === 'vib') return t18Preview(object.variant, 'VI b');
+  if (object?.type === 'wt5') return t18Preview(object.variant, 'T 5');
+  if (object?.type === 'vic') return t18Preview(object.variant, 'VI c');
+}
 function locomotivePreviewSpec(object: LabObject) {
   if (object?.type === 'p8') return p8PreviewSpec(object.variant);
   if (object?.type === 's9') return s9PreviewSpec();
+  if (object?.type === 'bay55') return p35nPreview('G 5/5');
+  if (object?.type === 'g34h') return p35nPreview('G 3/4 H');
+  if (object?.type === 'p35n') return p35nPreview();
   if (object?.type === 's36') return s36Preview();
   if (object?.type === 'gt44')
     return {
@@ -212,11 +221,12 @@ function locomotivePreviewSpec(object: LabObject) {
       title: 'Gt 2×4/4 · Mallet-Triebwerke',
     };
   if (object?.type === 'itv') return itvPreview(object.variant);
-  if (object?.type === 'r33') return r33Preview(object.variant);
+  if (object?.type === 'dii' || object?.type === 'r33')
+    return r33Preview(object.variant, object.type === 'dii');
   if (object?.type === 'dxi') return ptlPreview(object.variant, true);
   if (object?.type === 'ptl') return ptlPreview(object.variant);
-  if (object?.type === 't18') return t18Preview(object.variant);
-  if (object?.type === 'vic') return t18Preview(object.variant, 'VI c');
+  const tank = tankPreview(object);
+  if (tank) return tank;
   if (object?.type === 't161') return t161PreviewSpec(object.variant);
   if (object?.type === 'g3') return g3PreviewSpec();
   if (object?.type === 's1') return s1PreviewSpec(object.variant);

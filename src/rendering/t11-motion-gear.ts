@@ -1,3 +1,4 @@
+import { wannseeDeckZ } from './t11-lamps';
 import { mainzGuide, mainzMotion, mainzCylinder } from './t92-chassis';
 import { lining } from './prussian-tank-lining';
 import type { Part } from './modular/assembly';
@@ -17,6 +18,15 @@ import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { T11, t11Part } from './t11-spec';
 
+const berlinMotion = {
+  ...T11_MOTION,
+  axles: cityLayouts.t51.axles,
+  radius: cityLayouts.t51.radius,
+  connectingLength: 2.6,
+  eccentricLength: 1.45,
+  pivotZ: 1.055,
+  slideZ: 1.27,
+};
 const t12Motion = {
   ...T11_MOTION,
   axles: cityLayouts.t12.axles,
@@ -36,20 +46,27 @@ const t12Guide = {
   piston: 0.7,
   deck: 1.525,
 };
-export function t11MotionGear(rotation = 0, key: CityKey = 't11') {
+export function t11MotionGear(rotation = 0, key: CityKey = 't11'): Part[] {
+  if (key === 't6')
+    return wittfeldGear(baseGear(rotation, 't11', 1.72), rotation);
+  if (key === 't52')
+    return wannseeGear(baseGear(rotation, 't51', wannseeDeckZ), rotation);
+  if (key === 't91') return cologneGear(t11MotionGear(rotation, 't92'));
+  return baseGear(rotation, key, key === 't51' ? 1.455 : T11.cylinderTopZ);
+}
+function baseGear(rotation: number, key: CityKey, top: number) {
   return [-1, 1].flatMap((side) => [
     ...offsetGear(key, [
       t11Part(
         `cylinder:${side}`,
-        key === 't92' ? mainzCylinder(side) : cylinder(side, key === 't12'),
+        key === 't92'
+          ? mainzCylinder(side)
+          : cylinder(side, key === 't12', top),
       ),
       t11Part(`motion-bracket:${side}`, motionBracket(side, key)),
       t11Part(
         `crosshead-guide:${side}`,
-        t11CrossheadGuide(
-          side,
-          key === 't92' ? mainzGuide : key === 't12' ? t12Guide : undefined,
-        ),
+        t11CrossheadGuide(side, guideFor(key)),
       ),
 
       t11Part(`piston-tail:${side}`, pistonTail(side, key)),
@@ -57,9 +74,9 @@ export function t11MotionGear(rotation = 0, key: CityKey = 't11') {
     ...t11MovingGear(side, rotation, key),
   ]);
 }
-function cylinder(side: number, flat: boolean) {
+function cylinder(side: number, flat: boolean, top: number) {
   if (flat) return t12Cylinder(side);
-  const top = T11.cylinderTopZ;
+
   const y = side * 1.12;
   return [
     tube(point(1.95, y, 0.94), point(2.87, y, 0.94), 0.34, T11.green),
@@ -124,6 +141,7 @@ function valveGear(side: number, rotation: number, spec: typeof T11_MOTION) {
     crank = pin(spec.axles[1], side, rotation, spec);
   const v = t11ValveLink(side, rotation, spec);
   const cross = t11Crosshead(side, rotation, spec);
+  const h = spec === berlinMotion ? 1.32 : 1.68;
   const rods = [
     [point(crank.x, y, crank.z), v.eccentric],
     [v.eccentric, v.bottom],
@@ -132,8 +150,8 @@ function valveGear(side: number, rotation: number, spec: typeof T11_MOTION) {
     [v.lower, v.union],
     [point(cross.x, y, cross.z), v.union],
     [v.slide, point(2.2, y, v.slide.z)],
-    [point(-1.6, y, 1.68), point(0.12, y, 1.68)],
-    [point(0.12, y, 1.68), v.joint],
+    [point(spec === berlinMotion ? -2.13 : -1.6, y, h), point(0.12, y, h)],
+    [point(0.12, y, h), v.joint],
   ];
   return [
     ...rods.map(([a, b]) => tube(a, b, 0.023, T11.gearSteel)),
@@ -200,9 +218,19 @@ function pistonTail(side: number, key: CityKey) {
 
 function motionBracket(side: number, key: CityKey) {
   const deck =
-    key === 't12' || key === 't92' ? t12Guide.deck : T11.cylinderDeckZ;
+    key === 't51'
+      ? 1.39
+      : key === 't12' || key === 't92'
+        ? t12Guide.deck
+        : T11.cylinderDeckZ;
   const spec =
-    key === 't92' ? mainzMotion : key === 't12' ? t12Motion : T11_MOTION;
+    key === 't51'
+      ? berlinMotion
+      : key === 't92'
+        ? mainzMotion
+        : key === 't12'
+          ? t12Motion
+          : T11_MOTION;
   const x = spec.pivotX,
     z = spec.pivotZ,
     y = side * 1.14;
@@ -213,21 +241,64 @@ function motionBracket(side: number, key: CityKey) {
   ];
 }
 
+function wittfeldGear(parts: Part[], rotation: number) {
+  const spec = { ...T11_MOTION, axles: cityLayouts.t6.axles };
+  return parts.map((part) => {
+    if (part.id.startsWith('t11:coupling-rod:')) {
+      const side = part.id.endsWith(':-1') ? -1 : 1;
+      return t11Part('coupling-rod:' + side, couplingRod(side, rotation, spec));
+    }
+    return {
+      ...part,
+      origin: point(part.origin.x + 0.4, part.origin.y, part.origin.z),
+    };
+  });
+}
+function wannseeGear(parts: Part[], rotation: number) {
+  const spec = { ...berlinMotion, axles: cityLayouts.t52.axles };
+  const dx = spec.axles[1] - berlinMotion.axles[1];
+  return parts.map((part) => {
+    if (part.id.startsWith('t11:coupling-rod:')) {
+      const side = part.id.endsWith(':-1') ? -1 : 1;
+      return offsetGear('t51', [
+        t11Part('coupling-rod:' + side, couplingRod(side, rotation, spec)),
+      ])[0];
+    }
+    return {
+      ...part,
+      origin: point(part.origin.x + dx, part.origin.y, part.origin.z),
+    };
+  });
+}
+function cologneGear(parts: Part[]) {
+  const dx = cityLayouts.t91.axles[1] - cityLayouts.t92.axles[1];
+  return parts.map((part) => ({
+    ...part,
+    origin: point(part.origin.x + dx, part.origin.y, part.origin.z),
+  }));
+}
 export function t11MovingGear(
   side: number,
   rotation: number,
   key: CityKey = 't11',
-) {
+): Part[] {
+  if (key === 't6')
+    return wittfeldGear(t11MovingGear(side, rotation, 't11'), rotation);
+  if (key === 't52')
+    return wannseeGear(t11MovingGear(side, rotation, 't51'), rotation);
+  if (key === 't91') return cologneGear(t11MovingGear(side, rotation, 't92'));
   const spec =
-    key === 't92'
-      ? mainzMotion
-      : key === 't12'
-        ? t12Motion
-        : {
-            ...T11_MOTION,
-            axles: key === 't93' ? T11.axles : cityLayouts[key].axles,
-            radius: cityLayouts[key].radius,
-          };
+    key === 't51'
+      ? berlinMotion
+      : key === 't92'
+        ? mainzMotion
+        : key === 't12'
+          ? t12Motion
+          : {
+              ...T11_MOTION,
+              axles: key === 't93' ? T11.axles : cityLayouts[key].axles,
+              radius: cityLayouts[key].radius,
+            };
   return offsetGear(key, [
     t11Part(`coupling-rod:${side}`, couplingRod(side, rotation, spec)),
     t11Part(`connecting-rod:${side}`, connectingRod(side, rotation, spec)),
@@ -236,14 +307,26 @@ export function t11MovingGear(
 }
 
 function offsetGear(key: CityKey, parts: Part[]) {
-  if (key === 't12')
+  if (key === 't12' || key === 't51') {
+    const color = key === 't12' ? 0x958974 : 0x938776;
     return parts.map((part) => ({
       ...part,
       shapes: part.shapes.map((s) =>
-        s.color === T11.gearSteel ? { ...s, color: 0x958974 } : s,
+        s.color === T11.gearSteel ? { ...s, color } : s,
       ),
     }));
+  }
   if (key !== 't93') return parts;
   const dx = cityLayouts.t93.axles[1] - T11.axles[1];
   return parts.map((p) => ({ ...p, origin: point(dx) }));
+}
+
+function guideFor(key: CityKey) {
+  return key === 't51'
+    ? { ...T11_CROSSHEAD, deck: 1.39 }
+    : key === 't92'
+      ? mainzGuide
+      : key === 't12'
+        ? t12Guide
+        : undefined;
 }

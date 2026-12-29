@@ -1,5 +1,7 @@
+import { cityNumber } from '../shared/t11-geometry';
+import { VIB, vibNumber } from '../shared/vib-geometry';
+import { WT5, wt5Number } from '../shared/wt5-geometry';
 import { CORRIDOR_COACH_TEMPLATES } from '../shared/corridor-coach-templates';
-
 import { threeAxle, isThreeAxle } from '../shared/three-axle-coaches';
 import { isSaxCoach, saxCoaches } from '../shared/sax-express';
 import { saxonRows } from './locomotive-rows-p';
@@ -203,6 +205,12 @@ function wagon(c: WagonClass, p: Purchase): Vehicle {
 export function purchasedVehicle(p: Purchase): Vehicle {
   const loco = locomotiveClasses.find((c) => c.model === p.model);
   if (loco) {
+    const number = cityNumber(loco.key, p.serial, 'purchase');
+    if (number) return locomotiveVehicle(loco, p.id, number);
+    if (p.model === VIB.model)
+      return locomotiveVehicle(loco, p.id, vibNumber(p.serial, 'purchase'));
+    if (p.model === WT5.model)
+      return locomotiveVehicle(loco, p.id, wt5Number(p.serial, 'purchase'));
     const saxon = saxonRows.find((row) => row.key === loco.key);
     return locomotiveVehicle(
       loco,

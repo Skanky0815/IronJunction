@@ -1,3 +1,6 @@
+import { BAY55 } from './bay55-geometry';
+import { G34H } from './g34h-geometry';
+import { P35N } from './p35n-geometry';
 import { p42Entries } from './p42-family';
 import { isP8 } from './p8-geometry';
 import { hasG12Chassis } from './g12-family';
@@ -44,6 +47,9 @@ const expressParts = new Map<
     'engineCenter' | 'tenderCenter' | 'half' | 'joint' | 'tenderFront'
   >
 >([
+  [BAY55.model, BAY55],
+  [G34H.model, G34H],
+  [P35N.model, P35N],
   ['Bayerische S 3/6', S36],
   ['Preußische P 3.1', S1],
   ['Preußische P 2', P2],

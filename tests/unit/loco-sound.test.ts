@@ -29,6 +29,25 @@ function standingLoco() {
 }
 
 describe('Klänge der Dampflok', () => {
+  it.each([
+    ['Badische VI b', 11.764, 1.48],
+    ['Württembergische T 5', 12.2, 1.45],
+  ] as const)(
+    'spielt bei %s vier Tenderlokschläge je Treibradumdrehung',
+    (model, length, diameter) => {
+      const { state, id } = standingLoco();
+      Object.assign(state.vehicles[id], {
+        model,
+        length,
+      });
+      const eye = vehiclePoses(state).find((p) => p.id === id)!;
+      const sound = audibleLocos(state, cabEars(eye, 0)).find(
+        (v) => v.id === id,
+      )!;
+      expect(sound.kind).toBe('tank');
+      expect(sound.beatMeters).toBeCloseTo((Math.PI * diameter) / 4);
+    },
+  );
   it('gibt der P 3.2 zwei Auspuffschläge je Radumdrehung', () => {
     const { state, id } = standingLoco();
     state.vehicles[id].model = 'Preußische P 3.2';

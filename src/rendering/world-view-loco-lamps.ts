@@ -1,8 +1,17 @@
+import { DII } from '../shared/dii-geometry';
+import { diiAnchors } from './dii-gear';
+import { BAY55 } from '../shared/bay55-geometry';
+import { G34H } from '../shared/g34h-geometry';
+import { P35N } from '../shared/p35n-geometry';
 import { p42Models } from '../shared/p42-family';
 import { ptlEntries } from '../shared/ptl-geometry';
 import { isT18 } from '../shared/t18-geometry';
 import { hasG12Chassis } from '../shared/g12-family';
+import { VIB } from '../shared/vib-geometry';
+import { WT5 } from '../shared/wt5-geometry';
 import { VIC } from '../shared/vic-geometry';
+import { vibAnchors } from './vib-anchors';
+import { wt5Anchors } from './wt5-anchors';
 import { vicAnchors } from './vic-anchors';
 import { GT44 } from '../shared/gt44-geometry';
 import { gt44Anchors } from './gt44-gear';
@@ -35,7 +44,10 @@ import { t3Lamps } from './t3-game-lamps';
 import { isT3Vehicle } from './t3-vehicle';
 import { RAIL_LEVEL } from './track-style';
 const tankLights: Record<string, ReturnType<typeof r33Anchors>> = {
+  [VIB.model]: vibAnchors(),
+  [WT5.model]: wt5Anchors(),
   [VIC.model]: vicAnchors(),
+  [DII.model]: diiAnchors(),
   'Bayerische R 3/3': r33Anchors(),
   'Bayerische D XI': dxiAnchors(),
   ...ptlEntries(ptlAnchors(0)),
@@ -100,6 +112,24 @@ const expressLamps = new Set([
   'Preußische S 10.1',
   'Preußische S 5.1',
 ]);
+function t18Lamps(
+  sink: LampSink,
+  v: Vehicle,
+  mode: string,
+  pose: Pose,
+  tail: boolean,
+) {
+  for (const spot of locoLampSpots(v.facing, mode, tail)) {
+    const q = lampPosition(spot.end, spot.side);
+    lampLight(sink, pose, { ...q, x: q.x + spot.end * 0.127 }, spot);
+  }
+}
+const bavarianTender = new Set([
+  'Bayerische S 3/6',
+  P35N.model,
+  BAY55.model,
+  G34H.model,
+]);
 function modularLamps(
   sink: LampSink,
   v: Vehicle,
@@ -111,17 +141,14 @@ function modularLamps(
   if (v.model === ITV.model || v.model === GT44.model)
     articulatedLamps(sink, v, mode, pose, s, tail);
   else if (tankLights[v.model]) tankLamps(sink, v, mode, pose, tail);
-  else if (isS9Vehicle(v) || v.model === 'Bayerische S 3/6')
+  else if (isS9Vehicle(v) || bavarianTender.has(v.model))
     s9Lamps(sink, v, mode, s, tail);
   else if (isG3Vehicle(v) || expressLamps.has(v.model))
     g3Lamps(sink, v, mode, s, tail);
   else if (isP8Vehicle(v)) p8Lamps(sink, v, mode, s, tail);
   else if (usesG81Lamps(v)) g81Lamps(sink, v, mode, s, tail);
   else if (isT18(v.model)) {
-    for (const spot of locoLampSpots(v.facing, mode, tail)) {
-      const q = lampPosition(spot.end, spot.side);
-      lampLight(sink, pose, { ...q, x: q.x + spot.end * 0.127 }, spot);
-    }
+    t18Lamps(sink, v, mode, pose, tail);
   } else if (v.model === 'Preußische T 16.1') {
     for (const spot of locoLampSpots(v.facing, mode, tail))
       lampLight(sink, pose, t161Light(spot.end, spot.side), spot);

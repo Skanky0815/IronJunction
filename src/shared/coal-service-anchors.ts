@@ -1,8 +1,14 @@
+import { DII, diiServicePoints } from './dii-geometry';
+import { bay55ServicePoints, BAY55 } from './bay55-geometry';
+import { g34hServicePoints, G34H } from './g34h-geometry';
+import { p35nServicePoints, P35N } from './p35n-geometry';
 import { p42Models, p42Entries, oldenburgCoal } from './p42-family';
 import { t13Entries, t13Coal } from './t13-layout';
 import { t9Entries } from './t11-geometry';
 import { p8Entries } from './p8-geometry';
 import { earlyEntries, g12Entries } from './g12-family';
+import { VIB, vibServicePoints } from './vib-geometry';
+import { WT5, wt5ServicePoints } from './wt5-geometry';
 import { VIC, vicServicePoints } from './vic-geometry';
 import { GT44, gt44ServicePoints } from './gt44-geometry';
 import { ITV, itvServicePoints } from './itv-geometry';
@@ -28,15 +34,22 @@ import type { VehiclePartId } from './vehicle-parts';
 type Pose = { x: number; y: number; angle: number };
 const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische T 3': t3ServicePoints('coal'),
+  [VIB.model]: vibServicePoints('coal'),
+  [WT5.model]: wt5ServicePoints('coal'),
   [VIC.model]: vicServicePoints('coal'),
   [GT44.model]: gt44ServicePoints('coal'),
   [ITV.model]: itvServicePoints('coal'),
+  [DII.model]: diiServicePoints('coal'),
   'Bayerische R 3/3': r33ServicePoints('coal'),
   'Bayerische D XI': dxiServicePoints('coal'),
   ...ptlEntries(ptlServicePoints('coal')),
   ...t18Entries(t18ServicePoints('coal')),
   'Preußische T 16.1': t161ServicePoints('coal'),
   'Preußische T 11': t11ServicePoints('coal'),
+  'Preußische T 6': t11ServicePoints('coal', 't6'),
+  'Preußische T 5.2': t11ServicePoints('coal', 't52'),
+  'Preußische T 5.1': t11ServicePoints('coal', 't51'),
+  'Preußische T 9.1': t11ServicePoints('coal', 't91'),
   'Preußische T 9.2': t11ServicePoints('coal', 't92'),
   ...t13Entries([
     {
@@ -51,6 +64,9 @@ const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische T 12': t11ServicePoints('coal', 't12'),
   'Preußische G 8.1': g81ServicePoints('coal'),
   ...p8Entries(p8ServicePoints('coal')),
+  [BAY55.model]: bay55ServicePoints('coal'),
+  [G34H.model]: g34hServicePoints('coal'),
+  [P35N.model]: p35nServicePoints('coal'),
   'Bayerische S 3/6': s36ServicePoints('coal'),
   'Preußische S 9': s9ServicePoints('coal'),
   'Preußische P 3.1': s1ServicePoints('coal'),

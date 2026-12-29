@@ -1,3 +1,8 @@
+import { placedBay55 } from '../../src/rendering/bay55-model';
+import { placedG34h } from '../../src/rendering/g34h-model';
+import { placedDii } from '../../src/rendering/dii-model';
+import { DII } from '../../src/shared/dii-geometry';
+import { placedP35n } from '../../src/rendering/p35n-model';
 import { placedGt44 } from '../../src/rendering/gt44-model';
 import { GT44 } from '../../src/shared/gt44-geometry';
 import { earlyKeys, earlyTypes } from '../../src/shared/g12-family';
@@ -190,6 +195,26 @@ const trackLength = () =>
   );
 
 describe('Geometriebudget der Falkenried-Karte', () => {
+  it('hält die D II im Lokbudget', () => {
+    expect(vertices(placedDii())).toBeLessThanOrEqual(
+      vehicleBudget({ vertices: 0, length: DII.length, engine: true }),
+    );
+  });
+  it('hält die G 5/5 mit vierachsigem Tender im Lokbudget', () => {
+    expect(vertices(placedBay55())).toBeLessThanOrEqual(
+      vehicleBudget({ vertices: 0, length: 19.34, engine: true }),
+    );
+  });
+  it('hält die G 3/4 H mit dreiachsigem Tender im Lokbudget', () => {
+    expect(vertices(placedG34h())).toBeLessThanOrEqual(
+      vehicleBudget({ vertices: 0, length: 17.5, engine: true }),
+    );
+  });
+  it('hält die P 3/5 N mit vierachsigem Tender im Lokbudget', () => {
+    expect(vertices(placedP35n())).toBeLessThanOrEqual(
+      vehicleBudget({ vertices: 0, length: 18.524, engine: true }),
+    );
+  });
   it('hält die Gt 2×4/4 mit beiden Triebwerken im Lokbudget', () => {
     expect(vertices(placedGt44())).toBeLessThanOrEqual(
       vehicleBudget({ vertices: 0, length: GT44.length, engine: true }),

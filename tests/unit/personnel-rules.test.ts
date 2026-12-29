@@ -191,17 +191,36 @@ describe('Rangierer-Slot der Loks (#251)', () => {
         continue;
       }
       expect(slots.front.beam).toBeNull();
-      if (model === 'Bayerische S 3/6') {
+      if (
+        model === 'Bayerische S 3/6' ||
+        model === 'Bayerische P 3/5 N' ||
+        model === 'Bayerische G 3/4 H' ||
+        model === 'Bayerische G 5/5'
+      ) {
         expect(parts).toHaveLength(0);
         expect(slots.rear.beam).toBeNull();
         const { placedS36 } = await import('../../src/rendering/s36-model');
-        const shapes = placedS36().flatMap((q) => q.shapes);
+        const { placedP35n } = await import('../../src/rendering/p35n-model');
+        const { placedG34h } = await import('../../src/rendering/g34h-model');
+        const { placedBay55 } = await import('../../src/rendering/bay55-model');
+        const place = {
+          'Bayerische S 3/6': placedS36,
+          'Bayerische P 3/5 N': placedP35n,
+          'Bayerische G 3/4 H': placedG34h,
+          'Bayerische G 5/5': placedBay55,
+        }[model];
+        const shapes = place().flatMap((q) => q.shapes);
         for (const slot of [slots.front, slots.rear]) {
+          const centerY =
+            slot === slots.front && model !== 'Bayerische S 3/6'
+              ? 1.46
+              : slot.y;
           const plates = shapes.filter(
             (q) =>
               q.kind === 'box' &&
               Math.abs(q.from.x + q.size.x / 2 - slot.x) < 0.02 &&
-              Math.abs(Math.abs(q.from.y + q.size.y / 2) - slot.y) < 0.001 &&
+              Math.abs(Math.abs(q.from.y + q.size.y / 2) - centerY) < 0.001 &&
+              Math.abs(centerY - slot.y) < q.size.y / 2 &&
               Math.abs(q.from.z + q.size.z - slot.z) < 0.001,
           );
           expect(plates).toHaveLength(2);

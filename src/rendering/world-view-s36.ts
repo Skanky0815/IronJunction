@@ -1,3 +1,9 @@
+import { BAY55 } from '../shared/bay55-geometry';
+import { G34H } from '../shared/g34h-geometry';
+import { P35N } from '../shared/p35n-geometry';
+import { placedBay55, bay55Signs } from './bay55-model';
+import { placedG34h, g34hSigns } from './g34h-model';
+import { placedP35n, p35nSigns } from './p35n-model';
 import { S36, type S36Unit } from '../shared/s36-geometry';
 import type { GameState, Vehicle } from '../shared/types';
 import { renderPartPoses } from './vehicle-grade';
@@ -22,6 +28,61 @@ import { workshopTiming } from './workshop-animation';
 import { workshopMaterials } from './workshop-materials';
 import { poseAssembly } from './gpu/gpu-pose';
 import { paintCoachLayer } from './compartment-coach-paint';
+const families = new Map([
+  [
+    BAY55.model,
+    {
+      id: 'bay55',
+      place: placedBay55,
+      signs: bay55Signs,
+      geometry: BAY55,
+      coal: 7500,
+    },
+  ],
+  [
+    G34H.model,
+    {
+      id: 'g34h',
+      place: placedG34h,
+      signs: g34hSigns,
+      geometry: G34H,
+      coal: 6000,
+    },
+  ],
+  [
+    P35N.model,
+    {
+      id: 'p35n',
+      place: placedP35n,
+      signs: p35nSigns,
+      geometry: P35N,
+      coal: 6500,
+    },
+  ],
+] as const);
+const geometry = (v: Vehicle) => families.get(v.model)?.geometry ?? S36;
+function pivots(v: Vehicle, unit: S36Unit) {
+  const g = geometry(v);
+  if (!('leading' in g))
+    return unit === 'engine'
+      ? []
+      : [
+          [BAY55.rear, 0.775],
+          [BAY55.front, 0.775],
+        ];
+  if (!('front' in g)) return unit === 'tender' ? [] : [[g.leading, 0.01]];
+  if (unit === 'tender')
+    return [
+      [g.front, 0.775],
+      [g.rear, 0.775],
+    ];
+  return !('trailing' in g)
+    ? [[P35N.leading, 1.1]]
+    : [
+        [S36.leading, 1.075],
+        [S36.trailing, 0.01],
+      ];
+}
 
 type Pose = ReturnType<typeof renderPartPoses>[number] & { partId: S36Unit };
 type Entry = {
@@ -35,18 +96,8 @@ type Entry = {
 };
 type BogiePose = Pick<Pose, 'partId' | 'x' | 'y' | 'angle' | 'center'>;
 export function s36Bogies(s: GameState, v: Vehicle, pose: BogiePose) {
-  const pivots =
-    pose.partId === 'engine'
-      ? [
-          [S36.leading, 1.075],
-          [S36.trailing, 0.01],
-        ]
-      : [
-          [S36.front, 0.775],
-          [S36.rear, 0.775],
-        ];
   return Object.fromEntries(
-    pivots.map(([x, r]) => {
+    pivots(v, pose.partId).map(([x, r]) => {
       const target = bogieTrackPose(s, v, r, x);
       const local = transform(
         point(target.x - pose.x, target.y - pose.y),
@@ -66,7 +117,7 @@ export function s36Bogies(s: GameState, v: Vehicle, pose: BogiePose) {
 }
 function service(e: Entry, s: GameState, v: Vehicle) {
   const dt = s.paused ? 0 : Math.max(0, s.time - (e.motion.time ?? s.time));
-  const m = (e.motion = t11GameMotion(e.motion, v, s, S36.radius));
+  const m = (e.motion = t11GameMotion(e.motion, v, s, geometry(v).radius));
   const c = s.consists.find((c) => c.vehicleIds.includes(v.id));
   const sand = c?.service?.kind === 'sand';
   e.sand = m.speed
@@ -76,7 +127,10 @@ function service(e: Entry, s: GameState, v: Vehicle) {
   return {
     water: m.water,
     sand: e.sand,
-    fill: Math.min(1, Math.max(0, v.fuel / 8000)),
+    fill: Math.min(
+      1,
+      Math.max(0, v.fuel / (families.get(v.model)?.coal ?? 8000)),
+    ),
     cleaning: timing
       ? (11 * timing.elapsed) / (timing.elapsed + timing.remaining)
       : 0,
@@ -90,14 +144,13 @@ function draw(e: Entry, s: GameState, v: Vehicle, palette: MaterialPalette) {
   e.key = key;
   publishGearPhase(v.id, phase);
   const bogies = s36Bogies(s, v, e.pose);
-  const parts = placedS36(
-    e.angle,
-    false,
-    phase,
-    'green',
-    { ...motion, bogies },
-    e.pose.partId,
-  ).filter((q) => !q.id.startsWith('s36:hook:'));
+  const family = families.get(v.model);
+  const m = { ...motion, bogies };
+  const parts = (
+    family
+      ? family.place(e.angle, false, phase, m, e.pose.partId)
+      : placedS36(e.angle, false, phase, 'green', m, e.pose.partId)
+  ).filter((q) => !q.id.includes(':hook:'));
   if (!gpuActive() || !poseAssembly(e.layer, parts, palette))
     paintCoachLayer(e.layer, parts, palette, false);
   return true;
@@ -109,10 +162,14 @@ function build(
   pose: Pose,
   angle: number,
 ) {
-  const object = new Container({ label: 'vehicle:s36' }),
+  const object = new Container({
+      label: 'vehicle:' + (families.get(v.model)?.id ?? 's36'),
+    }),
     layer = new ModelLayer();
-  object.addChild(layer, s36Selection(angle, pose.partId));
-  signs(object, angle, false, pose.partId);
+  object.addChild(layer, s36Selection(angle, pose.partId, geometry(v)));
+  const family = families.get(v.model);
+  if (family) family.signs(object, angle, false, pose.partId, v.number);
+  else signs(object, angle, false, pose.partId);
   const old = entries.get(id);
   entries.set(id, {
     object,
@@ -136,7 +193,7 @@ function placePart(
 ) {
   const angle = gpuActive() ? 0 : pose.angle,
     id = v.id + '/' + pose.partId;
-  const object = pool.take(id, 's36:' + pose.partId + ':' + angle, () =>
+  const object = pool.take(id, v.model + ':' + pose.partId + ':' + angle, () =>
     build(entries, id, v, pose, angle),
   );
   const entry = entries.get(id)!;
@@ -146,7 +203,7 @@ function placePart(
   if (gpuActive())
     turnObject(object, pose.angle, {
       label: 's36-selection',
-      draw: (a) => s36Selection(a, pose.partId),
+      draw: (a) => s36Selection(a, pose.partId, geometry(v)),
     });
   object.getChildByLabel('s36-selection')!.visible = selected;
 }

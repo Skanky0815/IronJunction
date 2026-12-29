@@ -94,8 +94,19 @@ export function radius(x: number) {
         ? 0.503
         : 0.475;
 }
-function wheels(x: number, phase: number, paint: S36Paint) {
-  const r = radius(x);
+function wheelPaint(shapes: Part['shapes'], paint: S36Paint) {
+  return shapes.map((q) => ({
+    ...q,
+    color: q.color === T11.motion ? steel : paint.wheels,
+  }));
+}
+export function wheels(
+  x: number,
+  phase: number,
+  paint: S36Paint,
+  r = radius(x),
+  profile = drive,
+) {
   return [
     part('axle:' + x, [tube(p(x, -0.81, r), p(x, 0.81, r), 0.09, paint.axle)]),
     ...sides.flatMap((s) =>
@@ -103,20 +114,11 @@ function wheels(x: number, phase: number, paint: S36Paint) {
         x,
         r,
         s,
-        r === drive.radius,
-        (phase * drive.radius) / r,
+        r === profile.radius,
+        (phase * profile.radius) / r,
         true,
-        x === 3.32,
-      ).map((w) =>
-        part(
-          w.id.slice(4),
-          w.shapes.map((q) => ({
-            ...q,
-            color: q.color === T11.motion ? steel : paint.wheels,
-          })),
-          w.origin,
-        ),
-      ),
+        x === profile.axles[1],
+      ).map((w) => part(w.id.slice(4), wheelPaint(w.shapes, paint), w.origin)),
     ),
   ];
 }
@@ -124,27 +126,34 @@ function rod(a: Vec3, b: Vec3, s: number, r: number, groove: number) {
   const face = (v: Vec3) => p(v.x, v.y + s * r, v.z);
   return [tube(a, b, r, steel), tube(face(a), face(b), r * 0.32, groove)];
 }
-function motion(s: number, phase: number, groove: number) {
-  const pins = drive.axles.map((x) => t11CrankPin(x, s, phase, drive)),
-    head = t11Crosshead(s, phase, drive),
-    v = t11ValveLink(s, phase, drive),
+export function motion(
+  s: number,
+  phase: number,
+  groove: number,
+  profile = drive,
+  cylinder = 8.04,
+  coupled = profile.axles,
+) {
+  const center = coupled.indexOf(profile.axles[1]);
+  const pins = coupled.map((x) => t11CrankPin(x, s, phase, profile)),
+    head = t11Crosshead(s, phase, profile),
+    v = t11ValveLink(s, phase, profile),
     y = s * 1.2;
   return part('rods:' + s, [
-    ...rod(pins[0], pins[1], s, 0.055, groove),
-    ...rod(pins[1], pins[2], s, 0.055, groove),
+    ...pins.slice(1).flatMap((q, i) => rod(pins[i], q, s, 0.055, groove)),
     ...pins.flatMap((q, i) => [
       tube(
         p(q.x, s * 0.9, q.z),
-        p(q.x, s * (i === 1 ? 1.19 : 1.11), q.z),
+        p(q.x, s * (i === center ? 1.19 : 1.11), q.z),
         0.105,
         steel,
       ),
       tube(p(q.x, s * 1.09, q.z), p(q.x, s * 1.12, q.z), 0.056, black),
     ]),
-    ...rod(p(pins[1].x, s * 1.14, pins[1].z), head, s, 0.066, groove),
+    ...rod(p(pins[center].x, s * 1.14, pins[center].z), head, s, 0.066, groove),
     ...t11CrossheadShoe(head),
-    tube(head, p(7.76, head.y, head.z), 0.048, steel),
-    ...valve(pins[1], head, v, y),
+    tube(head, p(cylinder - 0.28, head.y, head.z), 0.048, steel),
+    ...valve(pins[center], head, v, y, cylinder),
   ]);
 }
 function valve(
@@ -152,6 +161,7 @@ function valve(
   head: Vec3,
   v: ReturnType<typeof t11ValveLink>,
   y: number,
+  cylinder: number,
 ) {
   return [
     ...line(
@@ -169,7 +179,7 @@ function valve(
       steel,
       0.033,
     ),
-    tube(v.slide, p(7.86, y, v.slide.z), 0.035, steel),
+    tube(v.slide, p(cylinder - 0.18, y, v.slide.z), 0.035, steel),
     ...Object.values(v).map((q) =>
       tube(p(q.x, y - 0.04, q.z), p(q.x, y + 0.04, q.z), 0.052, steel),
     ),
@@ -195,7 +205,7 @@ function cylinders(s: number, paint: S36Paint) {
     box(5.96, y - 0.1, 0.68, 1.62, 0.2, 0.056, black),
   ]);
 }
-function truck(x: number, s: number, paint: S36Paint) {
+export function truck(x: number, s: number, paint: S36Paint) {
   const y = s * 1.01;
   return [
     box(x - 0.99, y - 0.085, 0.51, 1.98, 0.17, 0.34, paint.frame),
@@ -241,7 +251,7 @@ function frame(s: number, paint: S36Paint) {
     tube(p(9.49, y, 0.97), p(9.67, s * 0.745, 0.11), 0.055, black),
   ]);
 }
-function ends(s: number, paint: S36Paint) {
+export function ends(s: number, paint: S36Paint, half = S36.half) {
   const x = s * (half - 0.65),
     beam = s > 0 ? paint.frame : paint.rearBeam;
   return [
@@ -266,8 +276,12 @@ function ends(s: number, paint: S36Paint) {
     },
   ];
 }
-function runningFrame(x: number, m: Bogies, paint: S36Paint) {
-  const span = x === S36.leading ? 1.075 : 0;
+export function runningFrame(
+  x: number,
+  m: Bogies,
+  paint: S36Paint,
+  span = x === S36.leading ? 1.075 : 0,
+) {
   const frame = part(
     'running-frame:' + x,
     sides.flatMap((k) => {
@@ -325,7 +339,7 @@ export function pivot(x: number) {
   if (x > 6) return S36.leading;
   return x;
 }
-function turn(parts: Part[], x: number, m: Bogies) {
+export function turn(parts: Part[], x: number, m: Bogies) {
   if (!m[x]) return parts;
   return parts.map((q) => ({
     ...q,

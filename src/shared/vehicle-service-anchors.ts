@@ -1,8 +1,14 @@
+import { DII, diiServicePoints } from './dii-geometry';
+import { bay55ServicePoints, BAY55 } from './bay55-geometry';
+import { g34hServicePoints, G34H } from './g34h-geometry';
+import { p35nServicePoints, P35N } from './p35n-geometry';
 import { p42Entries } from './p42-family';
 import { t13Entries } from './t13-layout';
 import { t9Entries } from './t11-geometry';
 import { p8Entries } from './p8-geometry';
 import { earlyEntries, earlyTypes, g12Entries } from './g12-family';
+import { VIB, vibServicePoints } from './vib-geometry';
+import { WT5, wt5ServicePoints } from './wt5-geometry';
 import { VIC, vicServicePoints } from './vic-geometry';
 import { GT44, gt44ServicePoints } from './gt44-geometry';
 import { ITV, itvServicePoints } from './itv-geometry';
@@ -50,15 +56,22 @@ export type ServiceAnchor = {
   evidence: 'provisional' | 'verified';
 };
 const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
+  [VIB.model]: vibServicePoints('water'),
+  [WT5.model]: wt5ServicePoints('water'),
   [VIC.model]: vicServicePoints('water'),
   [GT44.model]: gt44ServicePoints('water'),
   [ITV.model]: itvServicePoints('water'),
+  [DII.model]: diiServicePoints('water'),
   'Bayerische R 3/3': r33ServicePoints('water'),
   'Bayerische D XI': dxiServicePoints('water'),
   ...ptlEntries(ptlServicePoints('water')),
   ...t18Entries(t18ServicePoints('water')),
   'Preußische T 16.1': t161ServicePoints('water'),
   'Preußische T 11': t11ServicePoints('water'),
+  'Preußische T 6': t11ServicePoints('water', 't6'),
+  'Preußische T 5.2': t11ServicePoints('water', 't52'),
+  'Preußische T 5.1': t11ServicePoints('water', 't51'),
+  'Preußische T 9.1': t11ServicePoints('water', 't91'),
   'Preußische T 9.2': t11ServicePoints('water', 't92'),
   ...t13Entries(t11ServicePoints('water', 't93')),
   ...t9Entries(t11ServicePoints('water', 't93')),
@@ -66,6 +79,9 @@ const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische T 12': t11ServicePoints('water', 't12'),
   'Preußische G 8.1': g81ServicePoints('water'),
   ...p8Entries(p8ServicePoints('water')),
+  [BAY55.model]: bay55ServicePoints('water'),
+  [G34H.model]: g34hServicePoints('water'),
+  [P35N.model]: p35nServicePoints('water'),
   'Bayerische S 3/6': s36ServicePoints('water'),
   'Preußische S 9': s9ServicePoints('water'),
   'Preußische P 3.1': s1ServicePoints('water'),
@@ -93,6 +109,9 @@ const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
 const MODEL_LENGTHS: Readonly<Record<string, number>> = {
   'Preußische G 8.1': 18.29,
   ...p8Entries(P8_LENGTH),
+  [BAY55.model]: BAY55.half * 2,
+  [G34H.model]: G34H.half * 2,
+  [P35N.model]: P35N.half * 2,
   'Bayerische S 3/6': S36.half * 2,
   'Preußische S 9': S9_LENGTH,
   'Preußische P 3.1': S1.length,

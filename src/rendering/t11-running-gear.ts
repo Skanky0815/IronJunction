@@ -1,4 +1,5 @@
-import { cityLayouts, type CityKey } from './t11-layout';
+import { wannseeTruck } from './t52-model';
+import { cityRunners, cityLayouts, type CityKey } from './t11-layout';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { t11Wheel } from './t11-wheel';
@@ -24,13 +25,18 @@ export function t11RunningGear(rotation = 0, key: CityKey = 't11') {
     ...[-1, 1].map((s) =>
       t11Part(`axle-guides:${s}`, axleGuides(s, layout.axles)),
     ),
-    key === 't92'
-      ? adamsAxle(layout.leadingAxle)
-      : leadingTruck(layout.leadingAxle),
+    ...('trailingAxle' in layout
+      ? [adamsAxle(layout.trailingAxle, 'rear-adams-axle')]
+      : []),
+    key === 't52'
+      ? wannseeTruck()
+      : key === 't6' || key === 't51' || key === 't91' || key === 't92'
+        ? adamsAxle(layout.leadingAxle)
+        : leadingTruck(layout.leadingAxle),
   ];
 }
-function adamsAxle(x: number) {
-  return t11Part('adams-axle', [
+function adamsAxle(x: number, id = 'adams-axle') {
+  return t11Part(id, [
     tube(point(x, -0.86, 0.5), point(x, 0.86, 0.5), 0.075, T11.darkRed),
     ...[-1, 1].flatMap((s) => [
       box(x - 0.18, s * 0.55 - 0.07, 0.39, 0.36, 0.14, 0.38, T11.red),
@@ -91,21 +97,25 @@ export function t11WheelParts(
   movingOnly = false,
   key: CityKey = 't11',
 ) {
-  const { axles, radius, leadingAxle } = cityLayouts[key];
+  const { axles, radius } = cityLayouts[key];
+  const runnerRadius =
+    key === 't52' ? cityLayouts.t52.leadingRadius : T11.leadingRadius;
   return [
     ...axles.flatMap((x) =>
       [-1, 1].flatMap((s) =>
         t11Wheel(x, radius, s, true, rotation, !movingOnly, x === axles[1]),
       ),
     ),
-    ...[-1, 1].flatMap((s) =>
-      t11Wheel(
-        leadingAxle,
-        T11.leadingRadius,
-        s,
-        false,
-        (rotation * radius) / T11.leadingRadius,
-        !movingOnly,
+    ...cityRunners(key).flatMap((x) =>
+      [-1, 1].flatMap((s) =>
+        t11Wheel(
+          x,
+          runnerRadius,
+          s,
+          false,
+          (rotation * radius) / runnerRadius,
+          !movingOnly,
+        ),
       ),
     ),
   ];

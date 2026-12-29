@@ -1,8 +1,10 @@
+import { line } from './s3-frame';
+import { panelFrame } from './prussian-panel';
 import { point } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
 import { G3 as c, g3Part } from './g3-spec';
 import { P42 } from '../shared/s3-geometry';
-import { line } from './s3-frame';
+
 const back = P42.rear + 0.38,
   front = -2.65,
   top = 2.64;
@@ -11,17 +13,7 @@ export const passengerEmblemX = back + span * 1.5;
 function panel(x: number, s: number) {
   const left = x + 0.033,
     right = x + span - 0.033;
-  const path = [
-    [left, 1.27],
-    [right, 1.27],
-    [right, 2.46],
-    [left, 2.46],
-    [left, 1.27],
-  ];
-  return [
-    ...line(path, s * 1.368, c.black, 0.026),
-    ...line(path, s * 1.39, c.lining, 0.009),
-  ];
+  return panelFrame(left, right, s * 1.374, 1.27, 2.46);
 }
 function bunker(s: number) {
   const sections = [
@@ -67,5 +59,25 @@ export function passengerTender() {
       ...[-1, 1].flatMap(tenderSide),
     ],
     'tender',
+  );
+}
+function mecklenburgPanel(x: number, s: number) {
+  const left = x + 0.033,
+    right = x + span - 0.033;
+  const path = [
+    [left, 1.27],
+    [right, 1.27],
+    [right, 2.46],
+    [left, 2.46],
+    [left, 1.27],
+  ];
+  return [
+    ...line(path, s * 1.368, c.black, 0.026),
+    ...line(path, s * 1.39, c.lining, 0.009),
+  ];
+}
+export function mecklenburgTenderLining() {
+  return [-1, 1].flatMap((s) =>
+    [0, 1, 2].flatMap((i) => mecklenburgPanel(back + span * i, s)),
   );
 }

@@ -1,3 +1,8 @@
+import { placedVib } from '../../rendering/vib-model';
+import { placedWt5 } from '../../rendering/wt5-model';
+import { placedBay55 } from '../../rendering/bay55-model';
+import { placedG34h } from '../../rendering/g34h-model';
+import { placedP35n } from '../../rendering/p35n-model';
 import { passengerDrawing } from '../../rendering/p42-liveries';
 import { earlyKeys, earlyTypes } from '../../shared/g12-family';
 import { earlyParts } from '../../rendering/g12-drawing';
@@ -78,6 +83,10 @@ const LOCOS: [string, string, Builder][] = [
     'Württembergische T 9',
     () => placedT11Parts(0, false, undefined, 't9w'),
   ],
+  ['t6', 'Preußische T 6', () => placedT11Parts(0, false, undefined, 't6')],
+  ['t52', 'Preußische T 5.2', () => placedT11Parts(0, false, undefined, 't52')],
+  ['t51', 'Preußische T 5.1', () => placedT11Parts(0, false, undefined, 't51')],
+  ['t91', 'Preußische T 9.1', () => placedT11Parts(0, false, undefined, 't91')],
   ['t92', 'Preußische T 9.2', () => placedT11Parts(0, false, undefined, 't92')],
   [
     't131p',
@@ -154,7 +163,12 @@ const LOCOS: [string, string, Builder][] = [
     'Württembergische T 18',
     () => t18Variant('wuerttemberg').placed(),
   ],
+  ['vib', 'Badische VI b', () => placedVib()],
+  ['wt5', 'Württembergische T 5', () => placedWt5()],
   ['vic', 'Badische VI c', () => placedVic()],
+  ['bay55', 'G 5/5', () => placedBay55()],
+  ['g34h', 'G 3/4 H', () => placedG34h()],
+  ['p35n', 'P 3/5 N', () => placedP35n()],
   ['s36', 'S 3/6', () => placedS36()],
 ];
 

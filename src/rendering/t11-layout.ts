@@ -2,6 +2,40 @@ import { isT13, t13Layouts } from '../shared/t13-layout';
 import { t9Models } from '../shared/t11-geometry';
 import { T11 } from './t11-spec';
 const baseLayouts = {
+  t6: {
+    model: 'Preußische T 6',
+    number: 'T 6 · 2201',
+    length: 13.4,
+    axles: [-2.05, -0.2, 1.65],
+    leadingAxle: 4.3,
+    trailingAxle: -4.7,
+    radius: 0.75,
+    chimney: 3.54,
+    height: 4.06,
+  },
+  t52: {
+    model: 'Preußische T 5.2',
+    number: 'T 5.2 · 6207',
+    length: 10.856,
+    axles: [-3.1, -0.6],
+    leadingAxle: 3.85,
+    bogieRear: 1.75,
+    leadingRadius: 0.4,
+    radius: 0.8,
+    chimney: 3.3,
+    height: 4.13,
+  },
+  t51: {
+    model: 'Preußische T 5.1',
+    number: 'T 5.1 · 6206',
+    length: 11.685,
+    axles: [1, -1],
+    leadingAxle: 3.4,
+    trailingAxle: -3.4,
+    radius: 0.8,
+    chimney: 3.12,
+    height: 4.13,
+  },
   t11: {
     model: 'Preußische T 11',
     number: 'T 11 · 7510',
@@ -24,6 +58,16 @@ const baseLayouts = {
     radius: 0.75,
     height: 4.26,
   },
+  t91: {
+    model: 'Preußische T 9.1',
+    number: 'T 9.1 · 7270',
+    length: 11.32,
+    axles: [-1.495, 0.805, 2.705],
+    leadingAxle: -3.88,
+    radius: 0.675,
+    height: 4.155,
+    chimney: 3.925,
+  },
   t92: {
     model: 'Preußische T 9.2',
     number: 'T 9.2 · 1832',
@@ -45,6 +89,13 @@ const baseLayouts = {
   },
 };
 export type CityKey = keyof typeof baseLayouts;
+export function cityRunners(key: CityKey) {
+  const g = baseLayouts[key];
+  if ('bogieRear' in g) return [g.leadingAxle, g.bogieRear];
+  return 'trailingAxle' in g
+    ? [g.leadingAxle, g.trailingAxle]
+    : [g.leadingAxle];
+}
 export const cityLayouts = {
   ...baseLayouts,
   ...t13Layouts,

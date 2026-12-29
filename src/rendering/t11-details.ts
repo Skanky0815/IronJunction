@@ -9,7 +9,7 @@ export function t11Details(key: CityKey = 't11') {
   return [
     ...[-1, 1].map((s) => t11Part(`steam-pipes:${s}`, pipes(s, key))),
     t11Part('air-pump', pump(key), point(0, 0, -0.06)),
-    ...(key === 't92' ? [] : [smokeboxSideBox()]),
+    ...(key === 't91' || key === 't92' ? [] : [smokeboxSideBox()]),
     ...(key === 't93' || key === 't12' ? [bell(key)] : []),
     ...(key === 't92' ? mainzTrim() : []),
     ...(key === 't12' ? [topReservoir(), ...t12Lining()] : []),

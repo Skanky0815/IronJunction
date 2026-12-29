@@ -1,3 +1,6 @@
+import { BAY55 } from '../shared/bay55-geometry';
+import { G34H } from '../shared/g34h-geometry';
+import { P35N } from '../shared/p35n-geometry';
 import { p42Entries } from '../shared/p42-family';
 import { p8Entries } from '../shared/p8-geometry';
 import { hasG12Chassis } from '../shared/g12-family';
@@ -8,7 +11,13 @@ import { nearestRail, crossingPoint, liftPoint } from './track-projection';
 import { heightOffset } from './modular/assembly';
 import { hideCrossingBadge } from './tracks/slip/scissors';
 import { containsP8Part } from './p8-vehicle';
-import { containsS36Part, containsS9Part } from './s9-vehicle';
+import {
+  containsBay55Part,
+  containsG34hPart,
+  containsP35nPart,
+  containsS36Part,
+  containsS9Part,
+} from './s9-vehicle';
 import { containsG3Part } from './g3-vehicle';
 import { containsInterlockingBuilding } from './interlocking-building-placement';
 import { renderPartPoses } from './vehicle-grade';
@@ -90,6 +99,9 @@ export function pickVehicle(
 }
 
 const PART_HITS: Record<string, typeof containsS9Part | undefined> = {
+  [BAY55.model]: containsBay55Part,
+  [G34H.model]: containsG34hPart,
+  [P35N.model]: containsP35nPart,
   'Bayerische S 3/6': containsS36Part,
   'Preußische S 9': containsS9Part,
   'Preußische P 3.1': (part, pose, p, padding) =>

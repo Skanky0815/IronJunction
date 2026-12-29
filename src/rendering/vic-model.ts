@@ -72,7 +72,7 @@ function lamp(x: number, y: number, h: number, end: number) {
     tube(p(x, y, h + 0.11), p(x, y, h + 0.215), 0.064, black),
   ];
 }
-function lamps(end: number) {
+export function lamps(end: number) {
   return part(
     'lamps:' + end,
     sides.flatMap((s) => {
@@ -81,7 +81,7 @@ function lamps(end: number) {
     }),
   );
 }
-function upperFrontLamp() {
+export function upperFrontLamp() {
   return part(
     'lamp:1:0',
     [
@@ -92,7 +92,7 @@ function upperFrontLamp() {
     vicLamp(1, 0),
   );
 }
-function rearLampMounts() {
+export function rearLampMounts() {
   const z = lowerLampZ - 0.36;
   return [
     part(

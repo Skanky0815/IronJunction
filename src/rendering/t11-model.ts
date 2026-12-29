@@ -1,7 +1,14 @@
+import { cityLining } from './t11-lining';
 import { isT13 } from '../shared/t13-layout';
 import { placedUnion } from './t13-model';
 import { cityFinish } from './t9-wuerttemberg';
-import { cityBase, type CityVariant, type CityKey } from './t11-layout';
+import {
+  cityLayouts,
+  cityRunners,
+  cityBase,
+  type CityVariant,
+  type CityKey,
+} from './t11-layout';
 import { cityAnchors, cityFrame, cityBody, cityHatches } from './t11-variants';
 import { t11Hatches } from './t11-hatches';
 import { T11_REST } from './t11-motion';
@@ -17,6 +24,12 @@ import { t11Tanks } from './t11-tanks';
 import { t11Lamps } from './t11-lamps';
 import { t11Details } from './t11-details';
 
+function modelAnchors(key: CityKey) {
+  return cityAnchors(
+    key,
+    t11Anchors([...cityLayouts[key].axles, ...cityRunners(key)]),
+  );
+}
 export function t11Parts(
   chassis = false,
   motion: T11Motion = T11_REST,
@@ -27,7 +40,7 @@ export function t11Parts(
       id: 't11',
       origin: point(),
       shapes: [],
-      anchors: cityAnchors(key, t11Anchors()),
+      anchors: modelAnchors(key),
     },
     ...cityFrame(key, t11Frame(key)),
     ...t11RunningGear(motion.rotation, key),
@@ -36,13 +49,14 @@ export function t11Parts(
       ? []
       : [
           ...cityBody(key, [
-            ...t11Boiler(),
-            ...t11Cab(key === 't92' ? 0.165 : undefined),
+            ...(key === 't51' || key === 't52' ? [] : t11Boiler()),
+            ...t11Cab(key === 't91' || key === 't92' ? 0.165 : undefined),
             ...t11Tanks(),
             ...t11Lamps(),
-            ...t11Details(key),
+            ...(key === 't51' || key === 't52' ? [] : t11Details(key)),
+            ...cityLining(key),
           ]),
-          ...cityHatches(key, t11Hatches(motion)),
+          ...cityHatches(key, t11Hatches(motion, key)),
         ]),
   ];
 }

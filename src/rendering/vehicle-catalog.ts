@@ -1,3 +1,9 @@
+import { VIB } from '../shared/vib-geometry';
+import { WT5 } from '../shared/wt5-geometry';
+import { placedVib } from './vib-model';
+import { placedWt5 } from './wt5-model';
+import { DII } from '../shared/dii-geometry';
+import { placedDii } from './dii-model';
 import { GT44 } from '../shared/gt44-geometry';
 import { placedGt44 } from './gt44-model';
 import { vic, placedVic } from './vic-model';
@@ -127,6 +133,11 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     anchors: MODULAR_ANCHORS,
     contains: (_v, pose, p, padding) => containsT161(pose, p, padding, ITV),
   },
+  dii: {
+    parts: () => placedDii(),
+    anchors: MODULAR_ANCHORS,
+    contains: (_v, pose, p, padding) => containsT161(pose, p, padding, DII),
+  },
   r33: {
     parts: () => placedR33(),
     anchors: MODULAR_ANCHORS,
@@ -145,6 +156,16 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
         length: v.length,
         chimney: ptlAnchors(0).chimney,
       }),
+  },
+  vib: {
+    contains: (_v, pose, p, padding) => containsT161(pose, p, padding, VIB),
+    parts: () => placedVib(),
+    anchors: MODULAR_ANCHORS,
+  },
+  wt5: {
+    contains: (_v, pose, p, padding) => containsT161(pose, p, padding, WT5),
+    parts: () => placedWt5(),
+    anchors: MODULAR_ANCHORS,
   },
   vic: {
     contains: (_v, pose, p, padding) => containsT161(pose, p, padding, vic),
@@ -169,6 +190,9 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
   g81: {},
   p8: {},
   s36: {},
+  bay55: {},
+  g34h: {},
+  p35n: {},
   s9: {},
   g3: {},
   p31: {},

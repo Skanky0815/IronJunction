@@ -1,3 +1,4 @@
+import { windowReveal } from './bavarian-cab-window';
 import { BAVARIAN_LOCO_PAINT as c } from './bavarian-loco-paint';
 import { point as p } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
@@ -53,11 +54,10 @@ function markings(s: number) {
 function side(s: number) {
   const y = s * 1.294;
   return part('cab:side:' + s, [
-    box(-3.59, y - 0.036, 2.562, 1.58, 0.072, 0.77, green),
+    ...sideWindow(s, -3.59, -2.86),
+    ...sideWindow(s, -2.86, -2.01),
     box(-4.22, y - 0.036, 2.562, 0.194, 0.072, 0.77, green),
     box(-4.22, y - 0.036, 3.257, 2.21, 0.072, 0.155, black),
-    ...framePanel(s * 1.334, -3.59, -2.86, 2.562, 3.31, 0.04),
-    ...framePanel(s * 1.334, -2.86, -2.01, 2.562, 3.31, 0.04),
     ...[-4.254, -3.6].flatMap((x) => [
       tube(p(x, s * 1.399, 1.31), p(x, s * 1.399, 2.73), 0.019, black),
       ...[1.37, 2.68].map((z) =>
@@ -97,18 +97,28 @@ function door(s: number, entry: number) {
     yaw: (-s * entry * Math.PI) / 2,
   };
 }
-function roundWindow(x: number, k: number) {
-  const at = (i: number, edge = false) => {
-    const a = (i * Math.PI) / 12,
-      u = Math.cos(a),
-      v = Math.sin(a);
-    const r = edge ? 0.39 / Math.max(Math.abs(u), Math.abs(v)) : 0.289;
-    return p(x, k * 0.865 + r * u, 2.947 + r * v);
-  };
-  return Array.from({ length: 24 }, (_, i) => [
-    surface([at(i), at(i, true), at(i + 1, true), at(i + 1)], green),
-    tube(at(i), at(i + 1), 0.027, black),
-  ]).flat();
+function sideWindow(s: number, left: number, right: number) {
+  const center = (left + right) / 2,
+    half = (right - left) / 2;
+  return [
+    ...windowReveal((u, v, d) => p(center - s * u, s * (1.331 + d), 2.91 + v), {
+      width: half - 0.104,
+      height: 0.255,
+      wallWidth: half,
+      wallHeight: 0.349,
+      shape: 'rounded',
+    }),
+    ...framePanel(s * 1.334, left, right, 2.562, 3.257, 0.035),
+  ];
+}
+function roundWindow(x: number, k: number, s: number) {
+  return windowReveal((u, v, d) => p(x + s * d, k * 0.865 + s * u, 2.947 + v), {
+    width: 0.263,
+    height: 0.263,
+    wallWidth: 0.39,
+    wallHeight: 0.39,
+    shape: 'round',
+  });
 }
 function end(s: number) {
   const x = s > 0 ? -2.05 : -4.18;
@@ -116,7 +126,7 @@ function end(s: number) {
     box(x - 0.04, -1.27, 1.437, 0.08, 2.54, 1.125, green),
     box(x - 0.04, -0.476, 2.562, 0.08, 0.952, 0.775, green),
     ...sides.flatMap((k) => [
-      ...roundWindow(x, k),
+      ...roundWindow(x, k, s),
       box(x - 0.04, k * 1.263 - 0.009, 2.56, 0.08, 0.018, 0.78, green),
     ]),
     tube(
@@ -188,13 +198,13 @@ function roof() {
 }
 export function cab(open: boolean, entry: number) {
   return [
-    ...sides.flatMap((s) => [
-      tank(s),
-      markings(s),
-      side(s),
-      door(s, entry),
-      end(s),
-    ]),
+    ...sides.flatMap((s) => [tank(s), markings(s)]),
+    ...cabShell(open, entry),
+  ];
+}
+function cabShell(open: boolean, entry: number) {
+  return [
+    ...sides.flatMap((s) => [side(s), door(s, entry), end(s)]),
     part('cab:floor', [
       box(-4.17, -1.25, 1.437, 2.13, 2.5, 0.048, c.wood, 'cabWood'),
     ]),

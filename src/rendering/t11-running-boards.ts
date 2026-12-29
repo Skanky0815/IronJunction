@@ -2,7 +2,12 @@ import { box } from './platform-primitives';
 import { T11, t11Part } from './t11-spec';
 
 const thickness = 0.035;
-export function t11RunningBoards(flat = false, front = T11.smokeboxFootFrontX) {
+export function t11RunningBoards(
+  flat = false,
+  front = T11.smokeboxFootFrontX,
+  berlin = false,
+) {
+  if (berlin) return berlinBoards(front);
   if (flat)
     return [-1, 1].map((s) =>
       t11Part(
@@ -10,6 +15,9 @@ export function t11RunningBoards(flat = false, front = T11.smokeboxFootFrontX) {
         board(T11.frameRear, front, T11.cabFloorZ, s),
       ),
     );
+  return raisedBoards();
+}
+function raisedBoards() {
   const step = T11.tankLowerStepX;
   const sections = [
     [T11.frameRear, T11.cabFront, T11.tankBottomZ],
@@ -81,4 +89,22 @@ function risers(side: number, step: number) {
       T11.red,
     ),
   ]);
+}
+
+function berlinBoards(front: number) {
+  return [-1, 1].map((s) =>
+    t11Part('running-board:0:' + s, [
+      ...board(T11.frameRear, -1.64, 1.4, s),
+      ...board(-1.64, 1.64, 1.4, s).map((q) =>
+        q.size.y < 0.1
+          ? q
+          : {
+              ...q,
+              from: { ...q.from, y: s > 0 ? 1 : -1.255 },
+              size: { ...q.size, y: 0.255 },
+            },
+      ),
+      ...board(1.64, front, 1.4, s),
+    ]),
+  );
 }

@@ -1,3 +1,4 @@
+import { panelFrame } from './prussian-panel';
 import { t3CoalBox } from './t3-coal-box';
 import { t3CabRoof as roof } from './t3-cab-roof';
 import { t3CabEnds } from './t3-cab-ends';
@@ -28,6 +29,13 @@ function cabSide(side: number) {
   return [
     ...paintedInside(sideWallBoxes(y), side > 0 ? 'yMin' : 'yMax'),
     box(CAB.doorRear - 0.05, y - 0.065, 2.23, 0.88, 0.13, 0.055, T3.brass),
+    ...panelFrame(
+      CAB.doorFront + 0.078,
+      CAB.front - 0.08,
+      side * 1.273,
+      1.465,
+      2.21,
+    ),
     ...t3CabArches(y),
     ...Array.from({ length: 9 }, (_, i) =>
       tube(

@@ -72,13 +72,15 @@ function BavarianFleet() {
   return (
     <>
       {' '}
-      Bayern liefert die R 3/3 für den Rangierdienst und die Gt 2×4/4 für
-      schwere Güterzüge und Übergaben bis 50 km/h. Die D XI und die PtL 2/2
-      fahren mit den kurzen Lokalbahnwagen BCL Bay 05, CL Bay 06a und CL Bay
-      06b, die S 3/6 mit den Schnellzugwagen AB4ü Bay 01 und 08 und C4ü Bay 11.
-      GwL Bay 96, Pw4ü Bay 06 und die sächsischen Pw4ü Sa 07 und Sa 18 sind
-      Gepäckwagen ohne eigene Gepäckaufträge, der PwPostL Bay 06 ist ein
-      Postwagen.
+      Für den Rangierdienst liefert Bayern die D II und die R 3/3. Die D II ist
+      günstiger, die R 3/3 hat größere Vorräte. Für Güterzüge und Übergaben
+      fährt die G 3/4 H bis 65 km/h. Für schwere Güterzüge auf Steigungen
+      erreicht die G 5/5 bis zu 60 km/h, die Gt 2×4/4 bis zu 50 km/h. Die P 3/5
+      N fährt Personen- und Eilzüge bis 90 km/h. Die D XI und die PtL 2/2 fahren
+      mit den kurzen Lokalbahnwagen BCL Bay 05, CL Bay 06a und CL Bay 06b, die S
+      3/6 mit den Schnellzugwagen AB4ü Bay 01 und 08 und C4ü Bay 11. GwL Bay 96,
+      Pw4ü Bay 06 und die sächsischen Pw4ü Sa 07 und Sa 18 sind Gepäckwagen ohne
+      eigene Gepäckaufträge, der PwPostL Bay 06 ist ein Postwagen.
     </>
   );
 }
@@ -167,15 +169,20 @@ function TenderChoice() {
       1922). Für schwere Güterzüge gibt es die G 12.1 aus Preußen und die G 12
       aus Preußen, Baden und Württemberg. In Sachsen heißen beide XIII H. Die T
       18 aus Preußen und Württemberg fährt in beiden Richtungen bis zu 100 km/h.
-      Auf Nebenbahnen fahren die preußische T 9.2 und die württembergische T 9
-      mit 60 km/h. Die T 9.3 hat mehr Vorräte und schafft 65 km/h. Bei häufigen
-      Halten bietet die T 12 mehr Leistung als die gleich schnelle T 11. Die T
-      13 aus Preußen, Oldenburg oder Elsaß-Lothringen zieht Nahgüterzüge und
-      Übergaben mit bis zu 45 km/h und eignet sich für schweren Rangierdienst.
-      Die T 13.1 aus Preußen und Oldenburg hat bei gleichem Tempo mehr Leistung
-      und führt 1.000 Liter Wasser und 500 kg Kohle zusätzlich mit. Baden bietet
-      die VI c für Personenzüge bis 90 km/h, Nahgüterzüge und Übergaben. Die
-      sächsische I TV übernimmt auch Rangierfahrten.{' '}
+      Die preußischen T 5.1 und T 5.2 ziehen leichte Personenzüge mit bis zu 75
+      km/h. Die T 5.2 führt 500 Liter mehr Wasser mit. Für schwerere
+      Personenzüge bietet die T 6 bei gleichem Tempo mehr Zugkraft. Die
+      württembergische T 5 zieht auch Eilzüge. Auf Nebenbahnen ziehen die
+      preußischen T 9.1 und T 9.2 sowie die württembergische T 9 Personen- und
+      Nahgüterzüge mit bis zu 60 km/h. Die T 9.3 hat mehr Vorräte und schafft 65
+      km/h. Bei häufigen Halten bietet die T 12 mehr Leistung als die gleich
+      schnelle T 11. Die T 13 aus Preußen, Oldenburg oder Elsaß-Lothringen zieht
+      Nahgüterzüge und Übergaben mit bis zu 45 km/h und eignet sich für schweren
+      Rangierdienst. Die T 13.1 aus Preußen und Oldenburg hat bei gleichem Tempo
+      mehr Leistung und führt 1.000 Liter Wasser und 500 kg Kohle zusätzlich
+      mit. Die badische VI b fährt bis 80 km/h, die VI c bis 90 km/h. Beide
+      ziehen Personenzüge, Nahgüterzüge und Übergaben. Die sächsische I TV
+      übernimmt auch Rangierfahrten.{' '}
     </>
   );
 }

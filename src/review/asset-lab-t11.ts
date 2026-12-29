@@ -5,6 +5,10 @@ import {
   compareT131,
   compareT13,
   compareT9,
+  compareT6,
+  compareT52,
+  compareT51,
+  compareT91,
   compareT92,
   comparisonCity,
   previewCity,
@@ -36,6 +40,15 @@ export const t11Zoom = () =>
     (document.querySelector('#viewport')!.clientWidth - 50) / 43,
     (document.querySelector('#viewport')!.clientHeight - 45) / 31,
   );
+export function berlinCatalogue() {
+  return {
+    ...t11Catalogue('t6'),
+    ...t11Catalogue('t52'),
+    ...t11Catalogue('t51'),
+    ...t11Catalogue('t91'),
+    ...t11Catalogue('t92'),
+  };
+}
 export function t11Catalogue(
   key: CityVariant = 't11',
 ): Record<string, Definition> {
@@ -134,9 +147,20 @@ function retainT11(view: LabView, asset: LabAsset, object: Container) {
   view.hits.set(asset.id, object);
   retainNature(view, asset, object);
 }
+function berlinTitle() {
+  if (compareT6()) return 'Preußische T 6 · Berlin 2201';
+  if (compareT52()) return 'Preußische T 5.2 · 6207';
+  if (compareT51()) return 'Preußische T 5.1 · 6206';
+  if (compareT91()) return 'T 9.1 · Cöln 7270 und T 9.2 · Mainz 1832';
+}
 export function describeT11() {
   if (!t11Setup()) return;
   if (compareT131P() || compareT131() || compareT13()) return describeUnion();
+  const name = berlinTitle();
+  if (name) {
+    document.querySelector('.toolbar > span')!.textContent = name;
+    return;
+  }
   if (compareT9() || compareT92()) {
     document.querySelector('.toolbar > span')!.textContent = compareT92()
       ? 'Mainz 1832 · Halle 7081'

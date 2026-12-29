@@ -119,9 +119,15 @@ it('refuses another coal cycle when the locomotive is full', () => {
 });
 
 for (const model of [
+  'Bayerische G 5/5',
+  'Bayerische G 3/4 H',
+  'Bayerische P 3/5 N',
   'Bayerische Gt 2×4/4',
+  'Bayerische D II',
   'Bayerische R 3/3',
   'Sächsische I TV',
+  'Württembergische T 5',
+  'Badische VI b',
   'Badische VI c',
 ])
   it.each(['water', 'coal'] as const)(

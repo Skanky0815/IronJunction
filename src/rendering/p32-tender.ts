@@ -1,3 +1,4 @@
+import { panelContour } from './prussian-panel';
 import { P32 as g } from '../shared/s1-geometry';
 import { point } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
@@ -22,7 +23,6 @@ const rim: [number, number][] = [
 ];
 function panel(s: number) {
   const y = s * 1.31;
-  const edge = (x: number, z: number) => point(x, s * 1.346, z);
   const border = [
     [rear + 0.08, 1.32],
     [front - 0.08, 1.32],
@@ -31,11 +31,10 @@ function panel(s: number) {
     [front - 0.19, 2.4],
     [front - 0.28, 2.42],
     [rear + 0.08, 2.42],
-    [rear + 0.08, 1.32],
-  ].map(([x, z]) => edge(x, z));
+  ];
   return [
     ...sidePrism(rim, y - s * 0.03, y + s * 0.03, c.green),
-    ...border.slice(1).map((b, i) => tube(border[i], b, 0.009, c.lining)),
+    ...panelContour(border, s * 1.346),
     box(rear - 0.1, s * 1.16 - 0.025, base, 0.05, 0.05, 1.23, c.green),
     tube(
       point(rear - 0.09, s * 1.16, 2.4),

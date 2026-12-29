@@ -80,7 +80,12 @@ function tender(green: number) {
     box(-2.86, -1.3, 1.6, 0.41, 2.6, 0.076, black),
   ]);
 }
-function lamp(s: number, k: number, green: number) {
+export function lamp(
+  s: number,
+  k: number,
+  green: number,
+  position = s36Lamp(s, k),
+) {
   return part(
     'lamp:' + s + ':' + k,
     [
@@ -100,7 +105,7 @@ function lamp(s: number, k: number, green: number) {
         0.017,
       ),
     ],
-    s36Lamp(s, k),
+    position,
   );
 }
 
@@ -155,25 +160,34 @@ export const s36Plates = [
   ['3673', -1.215, 1.514, 2.18, 0.39, 0.135],
   ['J.A.MAFFEI', 8.04, 1.535, 1.38, 0.48, 0.082],
 ] as const;
+function plateStyle(text: string) {
+  return {
+    text,
+    fill: colors.lettering,
+    anchor: [0.5, 0.5] as [number, number],
+    slots: /^\d+$/.test(text) ? text.length : undefined,
+  };
+}
+type Plate = readonly [string, number, number, number, number, number];
 export function signs(
   obj: Container,
   angle: number,
   side: boolean,
   unit?: S36Unit,
+  plates: readonly Plate[] = s36Plates,
+  geometry: Pick<typeof S36, 'joint' | 'engineCenter' | 'tenderCenter'> = S36,
 ) {
+  const offset = unit
+    ? geometry[unit === 'engine' ? 'engineCenter' : 'tenderCenter']
+    : 0;
   const labels = createLegends(obj, side);
-  for (const s of sides) {
-    for (const [text, x, y, z, w, h] of s36Plates) {
-      if (unit && x < S36.joint !== (unit === 'tender')) continue;
+  for (const s of sides)
+    for (const [text, x, y, z, w, h] of plates) {
+      if (unit && x < geometry.joint !== (unit === 'tender')) continue;
       labels.add(
-        {
-          text,
-          fill: colors.lettering,
-          anchor: [0.5, 0.5],
-          slots: text === '3673' ? 4 : undefined,
-        },
+        plateStyle(text),
         wallSpec(
-          p(x + (unit ? s36Offset(unit) : 0), s * y, z),
+          p(x - offset, s * y, z),
           angle,
           s,
           w / layoutText(text).width / 32,
@@ -181,7 +195,6 @@ export function signs(
         ),
       );
     }
-  }
   labels.mount();
 }
 

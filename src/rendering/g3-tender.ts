@@ -1,3 +1,4 @@
+import { panelFrame } from './prussian-panel';
 import { G3_COAL_BOX, G3_WATER_INLET } from '../shared/g3-geometry';
 import { point } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
@@ -243,20 +244,14 @@ function footplate() {
 }
 
 function lining(s: number) {
-  const y = s > 0 ? HALF + 0.022 : -HALF - 0.032,
-    x0 = REAR + 0.16,
-    x1 = FRONT - 0.16,
-    z0 = BOTTOM + 0.14,
-    z1 = TOP - 0.16,
-    w = 0.03;
-  return [
-    box(x0, y, z0, x1 - x0, 0.01, w, G3.lining),
-    box(x0, y, z1 - w, x1 - x0, 0.01, w, G3.lining),
-    box(x0, y, z0, w, 0.01, z1 - z0, G3.lining),
-    box(x1 - w, y, z0, w, 0.01, z1 - z0, G3.lining),
-  ];
+  return panelFrame(
+    REAR + 0.16,
+    FRONT - 0.16,
+    s * (HALF + 0.027),
+    BOTTOM + 0.14,
+    TOP - 0.16,
+  );
 }
-
 function grabRail(x: number, s: number) {
   const y = s * (HALF + 0.07),
     wall = s * HALF;

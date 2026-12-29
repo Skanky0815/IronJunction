@@ -1,3 +1,4 @@
+import { panelFrame } from './prussian-panel';
 import { paintedInside } from './cab-interior';
 import { gable, rearWindows } from './t161-windows';
 import { point as p } from './modular/assembly';
@@ -93,6 +94,7 @@ function bunker() {
 function fittings(s: number) {
   const y = s * 1.416;
   return part('bunker-trim:' + s, [
+    ...panelFrame(-5.615, -4.315, s * 1.418, 1.71, 2.58),
     ...[-5.71, -4.22].map((x) =>
       tube(p(x, y, 1.615), p(x, y, 2.7), 0.023, green),
     ),

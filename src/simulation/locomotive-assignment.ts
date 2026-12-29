@@ -1,3 +1,6 @@
+import { cityNumber } from '../shared/t11-geometry';
+import { VIB, vibNumber } from '../shared/vib-geometry';
+import { WT5, wt5Number } from '../shared/wt5-geometry';
 import type { GameState, ServiceId } from '../shared/types';
 import { emit } from './engine-events';
 import { locomotiveClass } from './locomotive-classes';
@@ -18,7 +21,17 @@ export function classAssignment(
   for (let n = 1; ; n++) {
     const id = `${c.key}-${String(n).padStart(2, '0')}`;
     if (!s.vehicles[id] || id === keep)
-      return { id, model, number: `${prefix} · ${Number(serial) + n - 1}` };
+      return {
+        id,
+        model,
+        number:
+          cityNumber(c.key, n, 'service') ??
+          (model === VIB.model
+            ? vibNumber(n, 'service')
+            : model === WT5.model
+              ? wt5Number(n, 'service')
+              : `${prefix} · ${Number(serial) + n - 1}`),
+      };
   }
 }
 

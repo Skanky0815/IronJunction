@@ -1,3 +1,4 @@
+import { classAssignment } from '../../src/simulation/locomotive-assignment';
 import { locomotiveAllowed } from '../../src/simulation/locomotive-classes';
 import { loadingWorld } from '../../src/test-levels/loading-world';
 import { settleShunter } from '../helpers/uncouple';
@@ -56,6 +57,55 @@ function deliveredLocomotives(s: GameState, count: number) {
 }
 
 describe('Fahrzeugbeschaffung', () => {
+  it('trennt die T-5-Nummern der eigenen Loks und der Gastzüge', () => {
+    const s = rich(),
+      model = 'Württembergische T 5';
+    const first = buy(s, model),
+      second = buy(s, model);
+    expect(s.ledger.balance).toBe(261000);
+    applyCommand(s, { type: 'requestFreight' });
+    const v = s.vehicles[first.id];
+    expect(v).toMatchObject({
+      model,
+      number: 'T 5 · 1205',
+      administration: 'wuerttemberg',
+      fuel: 3000,
+      water: 8660,
+      maxSpeed: 75,
+      purchaseCost: 69500,
+      operatingCost: 35,
+    });
+    expect(s.vehicles[second.id].number).toBe('T 5 · 1207');
+    expect(classAssignment(s, model).number).toBe('T 5 · 1206');
+    expect(locomotiveAllowed(v, 'P')).toBe(true);
+    expect(locomotiveAllowed(v, 'E')).toBe(true);
+    expect(locomotiveAllowed(v, 'Dg')).toBe(false);
+    expect(validateSave(s)).toEqual(s);
+  });
+  it('liefert die VI b aus Baden mit eigenen und abweichenden Gastnummern', () => {
+    const s = rich(),
+      model = 'Badische VI b';
+    const first = buy(s, model),
+      second = buy(s, model);
+    applyCommand(s, { type: 'requestFreight' });
+    const v = s.vehicles[first.id];
+    expect(v).toMatchObject({
+      model,
+      number: 'VI b · 279',
+      administration: 'baden',
+      fuel: 2000,
+      water: 7000,
+      maxSpeed: 80,
+      purchaseCost: 65500,
+      operatingCost: 33,
+    });
+    expect(s.vehicles[second.id].number).toBe('VI b · 281');
+    expect(classAssignment(s, model).number).toBe('VI b · 280');
+    expect(locomotiveAllowed(v, 'P')).toBe(true);
+    expect(locomotiveAllowed(v, 'Ng')).toBe(true);
+    expect(locomotiveAllowed(v, 'E')).toBe(false);
+    expect(validateSave(s)).toEqual(s);
+  });
   it('liefert die badische VI c mit Betriebsnummer und vollen Vorräten', () => {
     const s = rich(),
       model = 'Badische VI c';
@@ -134,29 +184,86 @@ describe('Fahrzeugbeschaffung', () => {
     });
     expect(validateSave(s)).toEqual(s);
   });
-  it('liefert die R 3/3 mit den Vorräten der Rangierlok aus Bayern', () => {
-    const s = rich(),
-      model = 'Bayerische R 3/3';
-    expect(offerFor(model)).toMatchObject({
-      price: 47500,
-      upkeep: 24,
-      suppliers: ['bayern'],
-    });
+  it.each([
+    ['D II', 45000, 22.5, 9.408, 44.8, 1200, 4000],
+    ['R 3/3', 47500, 24, 9.974, 47.6, 1500, 4500],
+  ] as const)(
+    'liefert die %s mit den Vorräten der Rangierlok aus Bayern',
+    (short, price, upkeep, length, weight, fuel, water) => {
+      const s = rich(),
+        model = 'Bayerische ' + short;
+      expect(offerFor(model)).toMatchObject({
+        price,
+        upkeep,
+        suppliers: ['bayern'],
+      });
+      const order = buy(s, model);
+      applyCommand(s, { type: 'requestFreight' });
+      const loco = s.vehicles[order.id];
+      expect(loco).toMatchObject({
+        id: 'kauf-' + order.serial,
+        number: short + ' · ' + (7100 + order.serial),
+        model,
+        administration: 'bayern',
+        length,
+        weight,
+        fuel,
+        water,
+        sand: 100,
+        power: 315,
+        maxSpeed: 45,
+        purchaseCost: price,
+        operatingCost: upkeep,
+      });
+      expect(locomotiveAllowed(loco, 'Lz')).toBe(true);
+      expect(locomotiveAllowed(loco, 'P')).toBe(false);
+      expect(validateSave(s)).toEqual(s);
+    },
+  );
+  it('liefert die bayerische G 5/5 mit vierachsigem Tender', () => {
+    const s = rich();
+    const model = 'Bayerische G 5/5';
     const order = buy(s, model);
+    expect(s.ledger.balance).toBe(271500);
     applyCommand(s, { type: 'requestFreight' });
-    expect(s.vehicles[order.id]).toMatchObject({
-      id: 'kauf-' + order.serial,
-      number: 'R 3/3 · ' + (7100 + order.serial),
+    const loco = s.vehicles[order.id];
+    expect(loco).toMatchObject({
       model,
       administration: 'bayern',
-      length: 9.974,
-      weight: 47.6,
-      fuel: 1500,
-      water: 4500,
-      sand: 100,
-      power: 315,
-      maxSpeed: 45,
+      number: 'G 5/5 · ' + (7100 + order.serial),
+      length: 19.34,
+      water: 22000,
+      fuel: 7500,
+      power: 1180,
+      maxSpeed: 60,
+      purchaseCost: 128500,
+      operatingCost: 64.5,
     });
+    expect(locomotiveAllowed(loco, 'Dg')).toBe(true);
+    expect(locomotiveAllowed(loco, 'P')).toBe(false);
+    expect(validateSave(s)).toEqual(s);
+  });
+  it('liefert die bayerische G 3/4 H mit dreiachsigem Tender', () => {
+    const s = rich();
+    const model = 'Bayerische G 3/4 H';
+    const order = buy(s, model);
+    expect(s.ledger.balance).toBe(295000);
+    applyCommand(s, { type: 'requestFreight' });
+    const loco = s.vehicles[order.id];
+    expect(loco).toMatchObject({
+      model,
+      administration: 'bayern',
+      number: 'G 3/4 H · ' + (7100 + order.serial),
+      length: 17.5,
+      water: 18200,
+      fuel: 6000,
+      power: 765,
+      maxSpeed: 65,
+      purchaseCost: 105000,
+      operatingCost: 52.5,
+    });
+    expect(locomotiveAllowed(loco, 'Üb')).toBe(true);
+    expect(locomotiveAllowed(loco, 'P')).toBe(false);
     expect(validateSave(s)).toEqual(s);
   });
   it('liefert die D XI mit den Vorräten der Lokalbahnlok aus Bayern', () => {

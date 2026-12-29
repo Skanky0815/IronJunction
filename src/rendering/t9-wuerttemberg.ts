@@ -2,7 +2,7 @@ import { enginePaint, wuerttembergPaint } from './engine-paint';
 import type { PlacedPart } from './modular/assembly';
 import type { CityVariant } from './t11-layout';
 import type { Plaque } from './loco-plate-lettering';
-import { G81 } from './g81-spec';
+import { panelPaint } from './prussian-panel';
 const paint = enginePaint(...wuerttembergPaint);
 export const t9Signs: Plaque[] = [
   [
@@ -21,7 +21,7 @@ export function cityFinish(parts: PlacedPart[], variant: CityVariant) {
   return parts.map((part) => ({
     ...part,
     shapes: part.shapes
-      .filter((q) => q.color !== G81.lining)
+      .filter((q) => !panelPaint(q.color))
       .map((q) => paint(part.id.endsWith(':rim'), q)),
   }));
 }

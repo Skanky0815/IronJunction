@@ -73,6 +73,30 @@ test('e2e-ptl-rauchkammer: the PtL shows smokebox cleaning in progress', async (
 for (const [url, asset, states, view] of [
   ['/asset-lab.html?setup=abteilwagen', 'C02', ['doorOpen', 'rolling'], false],
   ['/asset-lab.html?setup=express', 'C01', ['doorOpen', 'on'], true],
+  [
+    '/asset-lab.html?setup=bay55',
+    'A01',
+    ['rolling', 'reverseRolling', 'routeA', 'entryOpen', 'full'],
+    false,
+  ],
+  [
+    '/asset-lab.html?setup=g34h',
+    'A01',
+    ['rolling', 'reverseRolling', 'routeA', 'entryOpen', 'full'],
+    false,
+  ],
+  [
+    '/asset-lab.html?setup=p35n',
+    'A01',
+    ['rolling', 'reverseRolling', 'routeA', 'entryOpen', 'full'],
+    false,
+  ],
+  [
+    '/asset-lab.html?setup=dii',
+    'A1',
+    ['rolling', 'reverseRolling', 'entryOpen', 'full'],
+    false,
+  ],
   ['/asset-lab.html?setup=gt44', 'A1', ['rolling', 'reverseRolling'], false],
   ['/asset-lab.html?setup=bay243', 'PG1', ['rolling', 'reverseRolling'], false],
   ['/asset-lab.html?setup=bay339', 'P2', ['routeA', 'routeB'], false],

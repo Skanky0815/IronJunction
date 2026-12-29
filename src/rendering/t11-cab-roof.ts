@@ -65,7 +65,7 @@ export function t11CabEnds(shadeReach?: number) {
     ]),
   );
 }
-function gables(x: number) {
+export function gables(x: number) {
   return Array.from({ length: 16 }, (_, i) => {
     const y = -1.23 + (i * 2.46) / 16,
       b = y + 2.46 / 16;

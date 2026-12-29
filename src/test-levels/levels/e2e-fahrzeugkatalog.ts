@@ -1,3 +1,5 @@
+import { DII } from '../../shared/dii-geometry';
+import { P35N } from '../../shared/p35n-geometry';
 import { level as s3 } from './s3';
 import { level as s4 } from './s4';
 import { level as s51 } from './s51';
@@ -35,7 +37,7 @@ import { level as pw4Curve } from './pw4-kurve';
 import { postLevel } from './post';
 import { parkedItv } from './itv';
 import { level as vic } from './vic';
-import { level as ptl } from './e2e-ptl';
+import { level as ptl, parkedBavarian } from './e2e-ptl';
 import { level as ccShunter } from './rangierer-abteilwagen';
 import { level as tenderShunter } from './e2e-rangierer-schlepptender';
 import { level as couplings } from './e2e-kupplungen';
@@ -102,11 +104,13 @@ const tankLocos = (): LevelSection[] => [
   { key: 't18', build: t18.build },
   { key: 'vic', build: vic.build },
   { key: 'gt44', build: gt44Level.build },
+  { key: 'dii', build: () => parkedBavarian(DII.model, DII.id) },
 ];
 
 const expressLocos = (): LevelSection[] => [
   ...listed(s1Levels(), ['s1-kurve', 's1-kurve-rueckwaerts']),
   { key: 's36', build: s36.build },
+  { key: 'p35n', build: () => parkedBavarian(P35N.model, 'p35n-3801') },
   { key: 'schlepptender', build: tenderShunter.build },
 ];
 

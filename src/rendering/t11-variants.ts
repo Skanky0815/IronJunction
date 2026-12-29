@@ -1,8 +1,24 @@
+import { wittfeldBody } from './t6-model';
+import { wannseeLampLift } from './t11-lamps';
+import { wannseeBody, wannseePivot } from './t52-model';
+import { berlinBody } from './t51-model';
+import { cologneFrame, cologneBody } from './t91-model';
 import { mainzBody } from './t92-body';
-import { citySand, cityOffsets } from '../shared/t11-geometry';
+import {
+  cabExtension,
+  citySand,
+  cityOffsets,
+  cityDrop,
+  waterShift,
+} from '../shared/t11-geometry';
 import { cityTank, twinWindows } from './t11-city-body';
 import { point, type Part, type Vec3 } from './modular/assembly';
-import { cityLayouts, cityExtension, type CityKey } from './t11-layout';
+import {
+  cityRunners,
+  cityLayouts,
+  cityExtension,
+  type CityKey,
+} from './t11-layout';
 import { T11, t11Part } from './t11-spec';
 import { box, tube } from './platform-primitives';
 
@@ -10,19 +26,36 @@ function shift(part: Part, dx: number, dz = 0) {
   const { x, y, z } = part.origin;
   return { ...part, origin: point(x + dx, y, z + dz) };
 }
+function anchorOffset(key: CityKey, id: string, p: Vec3) {
+  if (key === 't52' && /^(lamp|light):1:/.test(id))
+    return { ...p, z: p.z + wannseeLampLift };
+  if (!/^(crew:|door:|coal:|hatch:coal)/.test(id)) return p;
+  const dx =
+    id === 'hatch:coal'
+      ? cabExtension(key)
+      : id === 'coal:fill'
+        ? cabExtension(key) / 2
+        : 0;
+  return { ...p, x: p.x - dx, z: p.z - cityDrop(key) };
+}
 export function cityAnchors(key: CityKey, anchors: Record<string, Vec3>) {
   if (key === 't11') return anchors;
-  const layout = cityLayouts[key],
-    d = cityExtension(key);
-  const wheels = [...layout.axles, layout.leadingAxle];
+  if (key === 't52') anchors = { ...anchors, 'bogie:front': wannseePivot };
+  const layout = cityLayouts[key];
+  const d = cityExtension(key);
+  const wheels = [...layout.axles, ...cityRunners(key)];
   return Object.fromEntries(
-    Object.entries(anchors).map(([id, p]) => {
+    Object.entries(anchors).map(([id, source]) => {
+      const p = anchorOffset(key, id, source);
       if (id.startsWith('wheel:'))
         return [id, { ...p, x: wheels[Number(id.split(':')[1])] }];
       const chimney = key === 't93' ? 3.4 : cityLayouts[key].chimney;
       if (id === 'sand:fill') return [id, { ...citySand[key] }];
       if (id.includes('water:'))
-        return [id, { ...p, z: p.z + cityOffsets[key].water }];
+        return [
+          id,
+          { ...p, x: p.x + waterShift(key), z: p.z + cityOffsets[key].water },
+        ];
       if (/^(crew:|door:)/.test(id) && id !== 'crew:bunker-rear')
         return [id, { ...p, x: p.x - cityOffsets[key].cab }];
       if (id === 'smoke:chimney') return [id, point(chimney, 0, layout.height)];
@@ -49,23 +82,41 @@ function extend(part: Part, xAt: (x: number) => number): Part {
     }),
   };
 }
-export function cityFrame(key: CityKey, parts: Part[]) {
-  if (key === 't11') return parts;
-  const d = cityExtension(key),
-    lead = cityLayouts[key].leadingAxle - T11.leadingAxle;
-  const frameX = (x: number, arch = false) => {
-    if (key !== 't12' && Math.abs(x - T11.cabFront) < 1e-6) return -1.88;
+function mapFrameX(key: CityKey, d: number, lead: number) {
+  return (x: number, arch = false) => {
+    if (
+      key !== 't51' &&
+      key !== 't52' &&
+      key !== 't12' &&
+      Math.abs(x - T11.cabFront) < 1e-6
+    )
+      return -1.88;
     if (x < -1.4) return x - d;
     if (arch && x > 2.9 && x <= 4.2) return x + lead;
     return x > 3.2 ? x + d : x;
   };
+}
+function ownFrame(key: CityKey, id: string) {
+  if (key === 't6') return /^t11:(frame|running-board|front-apron)/.test(id);
+  return (key === 't51' || key === 't52') && id === 't11:frame';
+}
+export function cityFrame(key: CityKey, parts: Part[]) {
+  if (key === 't11') return parts;
+  const d = cityExtension(key),
+    lead = cityLayouts[key].leadingAxle - T11.leadingAxle;
+  const frameX = mapFrameX(key, d, lead);
   return parts.map((part) => {
+    if (ownFrame(key, part.id)) return part;
+    if (key === 't91') {
+      const q = cologneFrame(part);
+      if (q) return q;
+    }
     if (key === 't92' && /^t11:(leading-guard|rear-reservoir):/.test(part.id))
       return part;
     if (part.id.startsWith('t11:buffer-beam'))
       return shift(part, Math.sign(part.origin.x) * d);
     if (part.id.startsWith('t11:steps'))
-      return shift(part, -cityOffsets[key].cab);
+      return shift(part, -cityOffsets[key].cab, -cityDrop(key));
     if (key === 't93' && part.id.startsWith('t11:running-board:1:'))
       return shift(
         extend(part, (x) => (x < 0 ? -1.88 : x)),
@@ -81,9 +132,16 @@ export function cityFrame(key: CityKey, parts: Part[]) {
 export function cityHatches(key: CityKey, parts: Part[]) {
   if (key === 't11') return parts;
   return parts.map((p) => {
-    if (p.id === 't11:hatch:coal') return shift(p, -cityExtension(key));
+    if (p.id === 't11:hatch:coal')
+      return shift(p, -cityExtension(key), -cityDrop(key));
     if (p.id.startsWith('t11:hatch:water'))
-      return shift(p, 0, cityOffsets[key].water);
+      return shift(p, waterShift(key), cityOffsets[key].water);
+    if (key === 't6')
+      return shift(p, -0.33, 2.52 - T11.boilerZ - T11.boilerLift);
+    if (key === 't91')
+      return shift(p, citySand.t91.x - citySand.t92.x, -0.6425);
+    if (key === 't51' || key === 't52')
+      return shift(p, citySand[key].x - citySand.t92.x, -0.6625);
     if (key === 't92') return shift(p, 0, -0.6425);
     return key === 't93' ? shift(p, -1.165, -0.25) : shift(p, -1.555, -0.17);
   });
@@ -91,17 +149,19 @@ export function cityHatches(key: CityKey, parts: Part[]) {
 export function cityBody(key: CityKey, parts: Part[]) {
   if (key === 't11') return parts;
   const d = cityExtension(key);
+  if (key === 't6') return wittfeldBody(parts);
+  if (key === 't52') return wannseeBody(parts);
+  if (key === 't51') return berlinBody(parts);
+  if (key === 't91') return cologneBody(parts, extend);
   return parts.map((p) => {
     const side = p.id.endsWith(':-1') ? -1 : 1;
     if (p.id.startsWith('t11:cab-side'))
       return shift(twinWindows(side, key === 't12'), key === 't12' ? -0.4 : 0);
-    if (key === 't92') {
-      const detail = mainzBody(p, side);
-      if (detail) return detail;
-    }
+    const mainz = key === 't92' ? mainzBody(p, side) : undefined;
+    if (mainz) return mainz;
     if (p.id.startsWith('t11:water-tank')) return cityTank(side, key === 't12');
     if (p.id.startsWith('t11:water-neck'))
-      return shift(p, 0, cityOffsets[key].water);
+      return shift(p, waterShift(key), cityOffsets[key].water);
     if (p.id === 't11:smokebox-side-box:left')
       return shift(p, key === 't93' ? -0.55 : -0.32, key === 't12' ? -0.25 : 0);
     if (p.id === 't11:air-pump')
