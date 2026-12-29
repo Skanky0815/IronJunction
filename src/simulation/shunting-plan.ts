@@ -70,6 +70,10 @@ export function validStep(s: GameState, step: ShuntStep) {
   );
 }
 
+function couplesItself(steps: ShuntStep[], id: string) {
+  return steps.some((x) => 'wagonIds' in x && x.wagonIds.includes(id));
+}
+
 export function validSteps(s: GameState, steps: unknown): steps is ShuntStep[] {
   return (
     Array.isArray(steps) &&
@@ -100,7 +104,8 @@ export function planShunting(
   ownLocomotive(s, locomotiveId);
   if (shuntingOrder(s, locomotiveId)?.status === 'running')
     throw Error('Laufenden Rangierauftrag zuerst anhalten.');
-  if (!validSteps(s, steps)) throw Error('Ungültige Auftragskette.');
+  if (!validSteps(s, steps) || couplesItself(steps, locomotiveId))
+    throw Error('Ungültige Auftragskette.');
   for (const step of steps) if (cargoStep(step)) stationOrders(s, step);
   const order: ShuntingOrder = {
     locomotiveId,

@@ -88,6 +88,7 @@ describe('Übergabe über die Außenstrecke', () => {
   it('times the Lz return from the run and books its supplies once', () => {
     const s = returning();
     const loco = s.vehicles['lok-01'];
+    Object.assign(loco, { slagKg: 0, smokeboxKg: 0 });
     const before = { fuel: loco.fuel, water: loco.water };
     applyCommand(s, {
       type: 'returnTransfer',

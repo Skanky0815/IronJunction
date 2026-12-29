@@ -23,10 +23,10 @@ export function stationHaltReached(s: GameState, c: Consist) {
 
 function entryStop(s: GameState, c: Consist) {
   const station = stationOf(s.network);
-  const single = c.vehicleIds.length === 1;
+  const loan = c.vehicleIds.some((id) => s.vehicles[id].loan);
   return (
     stationArrival(s, c, station) ??
-    (single ? stationArrival(s, c, station, station.trackIds) : undefined)
+    (loan ? stationArrival(s, c, station, station.trackIds) : undefined)
   );
 }
 

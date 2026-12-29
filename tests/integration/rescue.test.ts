@@ -70,12 +70,14 @@ it.each(['falkenried', 'westhafen', 'lindenau', 'rosenburg'] as const)(
 
 it('verlangt eine liegen gebliebene Lok und schickt nur eine Abschlepplok', () => {
   const s = startStation('falkenried');
-  const ask = () =>
+  const ask = () => {
     applyCommand(s, { type: 'requestRescue', neighbourId: 'westhafen' });
-  expect(ask).toThrow('Keine deiner Loks');
+    return s.events.at(-1)!.message;
+  };
+  expect(ask()).toContain('Keine deiner Loks');
   s.vehicles['lok-01'].trouble = { defect: 'dry', warned: [], dryMeters: 300 };
   ask();
-  expect(ask).toThrow('bereits angefordert');
+  expect(ask()).toContain('bereits angefordert');
 });
 
 it('geht anderen Zügen von derselben Strecke vor, sobald sie bereit ist', () => {
@@ -97,7 +99,7 @@ it('schleppt den Havaristen zum Nachbarn und bekommt ihn repariert zurück', () 
   const free = dead.head - s.vehicles['lok-01'].length;
   Object.assign(of(s, loan), {
     path: [{ edgeId: 'g4', direction: 1 }],
-    head: free - 1,
+    head: free,
     speed: 0,
     target: null,
   });

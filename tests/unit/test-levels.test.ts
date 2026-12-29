@@ -50,6 +50,11 @@ function checkPlacement(id: string) {
       ['e2e-rueckfahrt', 'nachbarbetrieb-vorschau'].includes(id) &&
       (['lok-01', 'formation-pwg'].includes(pose.id) ||
         pose.id.startsWith('abholung-'));
+    const waitingService =
+      id.startsWith('lokschaden-') &&
+      s.consists
+        .find((c) => c.id === pose.consistId)!
+        .status.startsWith('Bereit · ');
     const pending = s.scheduledRuns?.find(
       (run) => run.consistId === pose.consistId && run.phase === 'scheduled',
     );
@@ -62,7 +67,7 @@ function checkPlacement(id: string) {
       );
     }
     expect(pose.offstage, pose.id).toBe(
-      parkedAtNeighbour || returningFromLindenau || !!pending,
+      parkedAtNeighbour || returningFromLindenau || waitingService || !!pending,
     );
     expect(pose.distance - half, pose.id).toBeGreaterThanOrEqual(0);
     expect(pose.distance + half, pose.id).toBeLessThanOrEqual(

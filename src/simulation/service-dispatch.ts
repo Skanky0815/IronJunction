@@ -99,10 +99,10 @@ export function outboundHold(
   if (
     !guide ||
     line.id !== manualExitPortal(s.network, guide).lineId ||
-    s.interlockingMode !== 'manual' ||
-    line.accepted.includes(owner)
+    s.interlockingMode !== 'manual'
   )
     return serviceHold(s, line, r.consistId);
+  if (line.accepted.includes(owner)) return serviceHold(s, line, owner);
   const train = departures(s, line.id)[0];
   if (!train) return guide.departureHint;
   return serviceHold(s, line, train.consistId);

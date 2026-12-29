@@ -379,11 +379,11 @@ export function supplyCapacity(vehicle: Pick<Vehicle, 'model'>) {
 export function replenish(vehicle: Vehicle) {
   const c = locomotiveClass(vehicle.model);
   if (!c) return;
-  vehicle.fuel = c.fuel;
-  vehicle.water = c.water;
-  vehicle.sand = c.sand;
+  const { fuel, water, sand } = c;
+  Object.assign(vehicle, { fuel, water, sand });
+  if (vehicle.slagKg) vehicle.slagKg = 0;
+  if (vehicle.smokeboxKg) vehicle.smokeboxKg = 0;
 }
-
 export function classesFor(category: TrainCategory) {
   return locomotiveClasses.filter(
     (c) => finishedLocomotive(c) && c.categories.includes(category),

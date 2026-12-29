@@ -5,6 +5,7 @@ import { validateSave } from '../../src/persistence/save';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { defectOf } from '../../src/simulation/locomotive-condition';
 import { CONDENSATE, defectCost } from '../../src/simulation/locomotive-damage';
+import { replenish } from '../../src/simulation/locomotive-classes';
 import { workshopGoal } from '../../src/simulation/workshop-goal';
 import {
   brokenEngine,
@@ -58,7 +59,8 @@ it.each([
     expect(defectOf(engine(s))).toBe(defect);
     expect(consist(s).speed).toBe(0);
     expect(verdicts(s)).toHaveLength(1);
-    expect(() => drive(s, 200)).toThrow('liegen geblieben');
+    drive(s, 200);
+    expect(s.events.at(-1)!.message).toContain('liegen geblieben');
   },
 );
 
@@ -157,4 +159,11 @@ it('weist unbekannte Schäden im Spielstand ab', () => {
   const s = JSON.parse(JSON.stringify(brokenEngine('boiler')));
   s.vehicles[id].trouble.defect = 'explosion';
   expect(() => validateSave(s)).toThrow();
+});
+
+it('entschlackt Loks im Streckendienst bei jeder Versorgung', () => {
+  const s = engineOnTrack();
+  Object.assign(engine(s), { slagKg: 35, smokeboxKg: 7 });
+  replenish(engine(s));
+  expect(engine(s)).toMatchObject({ slagKg: 0, smokeboxKg: 0 });
 });
