@@ -4,6 +4,7 @@ import { vehicleBrakemanParts } from '../../src/rendering/vehicle-brakeman';
 import { expect, it } from 'vitest';
 import { placedLocal, localCars } from '../../src/rendering/bay-local';
 import { localDoors } from '../../src/rendering/bay-local-motion';
+import { point, transform } from '../../src/rendering/modular/assembly';
 import {
   localSeats,
   LOCAL_SEATING,
@@ -122,3 +123,26 @@ it('opens the service compartment independently of the platform gates', () => {
   });
   expect(changed.map((p) => p.id)).toEqual(['local:service']);
 });
+
+it.each([-1, 1])(
+  'swings the GEP 13 end doors into the luggage room on side %i',
+  (side) => {
+    for (const yaw of [0, 0.5, Math.PI]) {
+      const parts = placedLocal('wueGep', yaw);
+      const opened = localDoors(parts, {
+        door: 1,
+        doorSide: side,
+        wheelAngle: 0,
+      });
+      for (const end of [-1, 1]) {
+        const id = 'local:door:' + end;
+        const rest = parts.find((p) => p.id === id)!;
+        const open = opened.find((p) => p.id === id)!;
+        expect(open.position).toEqual(rest.position);
+        const tip = transform(point(0, end * 1.116), open.position, open.angle);
+        const local = Math.cos(yaw) * tip.x + Math.sin(yaw) * tip.y;
+        expect(local * end).toBeCloseTo(localCars.wueGep.half - 0.083 - 1.116);
+      }
+    }
+  },
+);

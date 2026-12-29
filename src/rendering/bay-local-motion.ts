@@ -25,12 +25,12 @@ const entry = (p: PlacedPart) =>
 function passageTravel(parts: PlacedPart[]) {
   if (parts.some((p) => p.id === 'local:partition'))
     return (e: number) => (e > 0 ? 0.74 : 0.58);
-  const has = (id: string) => parts.some((p) => p.id === id);
-  const travel = has('local:load:1') && !has('local:hold') ? 0.81 : 0.68;
+  const travel = parts.some((p) => p.id === 'local:load:1') ? 0.81 : 0.68;
   return () => travel;
 }
 export function localDoors(parts: PlacedPart[], motion: LocalMotion) {
   const travel = passageTravel(parts);
+  const hinged = parts.some((p) => p.id === 'local:hold');
   const cargo = motion.cargo ?? motion;
   const t = motion.doorSide ? Math.min(1, Math.max(0, motion.door)) : 0;
   return parts.filter(entry).map((p) => {
@@ -44,7 +44,10 @@ export function localDoors(parts: PlacedPart[], motion: LocalMotion) {
     if (kind === 'service') return shift(-0.66 * (motion.serviceDoor ?? t));
     if (kind === 'partition')
       return shift(0, -0.72 * (motion.serviceDoor ?? 0));
-    if (kind === 'door') return shift(0, -travel(Number(end)) * t);
+    if (kind === 'door')
+      return hinged
+        ? { ...p, angle: p.angle + (t * Math.PI) / 2 }
+        : shift(0, -travel(Number(end)) * t);
     if (Number(side) !== motion.doorSide) return p;
     return {
       ...p,

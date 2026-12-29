@@ -1,5 +1,5 @@
 import { cap, gables, roofZ, roofPaint } from './local-roof-cap';
-import { luggageSpace, luggageWall, baggageMarks } from './swabian-baggage';
+import * as baggage from './swabian-baggage';
 import * as gear from './swabian-bogies';
 import { serviceDoor } from './local-service-door';
 import { localDeck } from '../shared/shunter-platforms';
@@ -221,11 +221,11 @@ function boards(v: LocalKey, s: number) {
   );
 }
 function wall(v: LocalKey, s: number) {
-  if (v === 'wueGep') return part('hold:wall:' + s, luggageWall(s));
+  if (v === 'wueGep') return part('hold:wall:' + s, baggage.luggageWall(s));
   if (swabian(v)) return part(v + ':wall:' + s, swabianWall(v, s));
   return part(v + ':wall:' + s, [...boards(v, s), ...localLining(v, s)]);
 }
-function end(e: number, h: number) {
+function end(v: LocalKey, e: number, h: number) {
   const x = e * (h - 0.043);
   const parts = endWallWithOpening(
     {
@@ -240,7 +240,8 @@ function end(e: number, h: number) {
     },
     { from: -0.56, to: 0.56, bottom: 1.19, top: 3.08 },
   );
-  return [endPanel(e, h, x, parts), door(e, h)];
+  const leaf = v === 'wueGep' ? baggage.luggageDoors(e) : [door(e, h)];
+  return [endPanel(e, h, x, parts), ...leaf];
 }
 function endPanel(e: number, h: number, x: number, parts: Part['shapes']) {
   const handrail = (s: number) =>
@@ -326,11 +327,11 @@ function bodyAnchors(v: LocalKey, a: Record<string, Vec3>, h: number) {
     a['lamp:' + i] = p(x, 0, 3.39);
   });
   if (v === 'cl06b') a.serviceDoor = p(-h + 1.135, 0.46, 1.205);
-  if (v === 'wueGep') baggageMarks(a);
+  if (v === 'wueGep') baggage.baggageMarks(a);
   else for (const seat of localSeats(v)) a[seat.id] = seat.position;
 }
 function insideParts(v: LocalKey, half: number, loaded: boolean) {
-  if (v === 'wueGep') return luggageSpace(loaded);
+  if (v === 'wueGep') return baggage.luggageSpace(loaded);
   return [
     part(v + ':inside', localInterior(v, half)),
     ...(v === 'cl06b' ? [serviceDoor(half)] : []),
@@ -356,7 +357,7 @@ export function placedLocal(
     platformBrake(beam),
     ...ends.flatMap((s) => [
       wall(v, s),
-      ...end(s, half),
+      ...end(v, s, half),
       platform(s, half, beam),
       ...ends.map((side) => entryGate(s, side, half, beam)),
     ]),
