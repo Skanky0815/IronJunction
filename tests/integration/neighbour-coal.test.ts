@@ -7,6 +7,7 @@ import { applyCommand, tick } from '../../src/simulation/engine';
 import { loadingWorld } from '../../src/test-levels/loading-world';
 import { validateSave } from '../../src/persistence/save';
 import { offers } from '../../src/simulation/procurement';
+import { withPurchases } from '../../src/simulation/purchase-pickup';
 import { book } from '../../src/simulation/ledger';
 import { COAL_PRICE } from '../../src/simulation/prices';
 import { freeCapacity, stock } from '../../src/simulation/economy-state';
@@ -34,11 +35,6 @@ function atLindenau(model = offer('Omk')) {
   });
   run(s, () => trip(s)?.phase === 'arrived');
   applyCommand(s, { type: 'buyVehicle', model });
-  applyCommand(s, {
-    type: 'purchasePickup',
-    purchaseId: 'kauf-1',
-    pickup: true,
-  });
   return s;
 }
 
@@ -51,7 +47,8 @@ const buy = (s: GameState, amount: number) =>
   });
 const coalEntries = (s: GameState) =>
   s.ledger.entries.filter((e) => e.category === 'Kohle');
-const limitOf = (s: GameState) => coalLimit(s, trip(s), s.vehicles['kauf-1']);
+const limitOf = (s: GameState) =>
+  coalLimit(s, trip(s), withPurchases(s, 'lindenau').vehicles['kauf-1']);
 
 describe('Kohle in Lindenau direkt in Wagen kaufen', () => {
   it('lädt die Kohle einmal gebucht in den Wagen und senkt den Vorrat', () => {
@@ -78,7 +75,7 @@ describe('Kohle in Lindenau direkt in Wagen kaufen', () => {
     const covered = atLindenau(offer('G · '));
     buy(covered, 1);
     expect(covered.events.at(-1)?.kind).toBe('warning');
-    expect(covered.vehicles['kauf-1'].load).toBe(0);
+    expect(covered.vehicles['kauf-1']?.load ?? 0).toBe(0);
     const s = atLindenau();
     const before = coalEntries(s).length;
     expect(limitOf(s)).toBeLessThanOrEqual(freeCapacity(s, 'bw', 'Kohle'));
@@ -86,7 +83,7 @@ describe('Kohle in Lindenau direkt in Wagen kaufen', () => {
     expect(s.events.at(-1)?.message).toContain('Höchstens');
     s.ledger.balance = COAL_PRICE.pit / 2;
     buy(s, 1);
-    expect(s.vehicles['kauf-1'].load).toBe(0);
+    expect(s.vehicles['kauf-1']?.load ?? 0).toBe(0);
     expect(coalEntries(s)).toHaveLength(before);
   });
 
@@ -129,7 +126,7 @@ it('verlangt bei mehreren Bansen das Ziel und berechnet die gewählte Lieferung 
     expect(coalBunkers(s)).toHaveLength(2);
     expect(limitOf(s)).toBe(0);
     buy(s, 1);
-    expect(s.vehicles['kauf-1'].load).toBe(0);
+    expect(s.vehicles['kauf-1']?.load ?? 0).toBe(0);
     const command = {
       type: 'buyNeighbourCoal',
       locomotiveId: 'lok-01',

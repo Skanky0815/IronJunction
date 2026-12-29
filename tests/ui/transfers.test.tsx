@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { applyCommand, tick } from '../../src/simulation/engine';
 import { loadingWorld } from '../../src/test-levels/loading-world';
-import { offers } from '../../src/simulation/procurement';
+import { offers, purchasedVehicle } from '../../src/simulation/procurement';
 import { level as neighbourReview } from '../../src/test-levels/levels/nachbarbetrieb-vorschau';
 import { formationReviewState } from '../../src/test-levels/levels/zugbildung';
 import { scenarios } from '../helpers/scenarios';
@@ -240,15 +240,13 @@ describe('Kohle in Lindenau kaufen', () => {
       (o) => o.kind === 'wagon' && o.label.startsWith('Omk'),
     )!.model;
     applyCommand(state, { type: 'buyVehicle', model: omk });
-    applyCommand(state, {
-      type: 'purchasePickup',
-      purchaseId: 'kauf-1',
-      pickup: true,
-    });
     const game = renderShell(state);
     openOwnTransfer('Lindenau');
     const panel = screen.getByRole('region', { name: 'Kohle kaufen' });
-    const number = state.vehicles['kauf-1'].number;
+    const { number } = purchasedVehicle(state.purchases[0]);
+    expect(
+      screen.getByRole('checkbox', { name: new RegExp(`^${number} · leer`) }),
+    ).toBeTruthy();
     const input = within(panel).getByLabelText(`Kohle für ${number} in t`);
     fireEvent.change(input, { target: { value: '1' } });
     fireEvent.click(

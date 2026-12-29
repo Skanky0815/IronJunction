@@ -8,6 +8,7 @@ import { brakeEquipment } from '../../simulation/freight-brakes';
 import { tonnes } from '../ledger/format';
 
 function loadLabel(v: Vehicle) {
+  if (v.kind === 'locomotive') return 'Lok, kalt im Zug';
   const load =
     v.load > 1e-6 ? `${tonnes(v.load)} ${commodityName(v.cargo)}` : 'leer';
   return (

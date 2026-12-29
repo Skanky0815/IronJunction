@@ -6,9 +6,11 @@ import { startStation } from '../../src/simulation/district';
 import { tickNeighbourStock } from '../../src/simulation/neighbour-wagon-requests';
 import {
   readyStock,
+  transferChoice,
   stockTransferReason,
 } from '../../src/simulation/neighbour-stock-dispatch';
 import { watchNeighbourStock } from '../../src/simulation/neighbour-stock-notice';
+import { book } from '../../src/simulation/ledger';
 import { wagonClasses } from '../../src/simulation/wagon-classes';
 import { freightYardTrack } from '../../src/simulation/neighbour-yard';
 import type { GameState, WagonNeed } from '../../src/shared/types';
@@ -188,13 +190,14 @@ it('nimmt gekaufte Wagen mit den gewählten Wagen in einem Zug mit', () => {
   const { model } = wagonClasses.find((c) => c.key === 'omk')!;
   for (let i = 0; i < 2; i++) applyCommand(s, { type: 'buyVehicle', model });
   for (let i = 0; i < 4000; i++) tick(s);
-  const wagonIds = readyStock(s, 'lindenau').map((w) => w.vehicle.id);
+  const stockIds = readyStock(s, 'lindenau').map((w) => w.vehicle.id);
+  const wagonIds = ['kauf-1', 'kauf-2', ...stockIds];
   applyCommand(s, {
     type: 'requestStockTransfer',
     neighbourId: 'lindenau',
     wagonIds,
   });
-  expect(wagonIds).toHaveLength(3);
+  expect(stockIds).toHaveLength(3);
   expect(s.freight?.incomingIds).toEqual([
     'kauf-1',
     'kauf-2',
@@ -202,4 +205,55 @@ it('nimmt gekaufte Wagen mit den gewählten Wagen in einem Zug mit', () => {
   ]);
   expect(s.purchases.every((p) => p.visit === 1)).toBe(true);
   expect(validateSave(s)).toEqual(s);
+});
+
+function requestFrom(
+  s: GameState,
+  neighbourId: 'lindenau' | 'westhafen',
+  wagonIds: string[],
+) {
+  applyCommand(s, { type: 'requestStockTransfer', neighbourId, wagonIds });
+}
+
+it('holt eine bestellte Lok einzeln über dieselbe Auswahl', () => {
+  const s = morning();
+  book(s, 'Fracht', 200000, 'Testguthaben');
+  const { model } = wagonClasses.find((c) => c.key === 'omk')!;
+  applyCommand(s, { type: 'buyVehicle', model });
+  applyCommand(s, { type: 'buyVehicle', model: 'Preußische T 3' });
+  expect(s.purchases).toHaveLength(2);
+  expect(transferChoice(s, 'westhafen').map((w) => w.source)).not.toContain(
+    'purchase',
+  );
+  requestFrom(s, 'lindenau', ['kauf-2']);
+  expect(s.freight?.incomingIds).toEqual(['kauf-2']);
+  expect(s.vehicles['kauf-2'].kind).toBe('locomotive');
+  expect(s.purchases.map((p) => p.visit)).toEqual([null, 1]);
+  expect(validateSave(structuredClone(s))).toEqual(s);
+});
+
+it.each(['lindenau', 'westhafen'] as const)(
+  'stellt in %s Wagen für offene Transporte nur auf Auswahl',
+  (neighbourId) => {
+    const s = morning();
+    const offered = transferChoice(s, neighbourId).filter(
+      (w) => w.source === 'provided',
+    );
+    expect(offered.length).toBeGreaterThan(0);
+    requestFrom(s, neighbourId, [offered[0].id]);
+    expect(s.freight?.wagons).toHaveLength(1);
+    expect(s.freight?.incomingIds).toHaveLength(1);
+    expect(s.vehicles[s.freight!.incomingIds[0]].load).toBe(
+      offered[0].vehicle.load,
+    );
+    expect(validateSave(structuredClone(s))).toEqual(s);
+  },
+);
+
+it('verlangt eine Auswahl und nimmt keine unbekannten Wagen an', () => {
+  const s = morning();
+  for (const ids of [['kauf-9'], [NM], [OMK, OMK]])
+    expect(stockTransferReason(s, 'lindenau', ids)).toBe(
+      'Bereitstehende Wagen für die Übergabe wählen.',
+    );
 });

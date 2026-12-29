@@ -14,6 +14,7 @@ import { neighbourWait } from './industries';
 import { stationById, vehiclesAt } from './neighbour-stock';
 import { COAL_PRICE } from './prices';
 import { openTrip } from './transfer-depart';
+import { takePurchases, withPurchases } from './purchase-pickup';
 import { cargoSpec } from './wagon-classes';
 
 const COAL = 'Kohle';
@@ -84,8 +85,10 @@ export function buyNeighbourCoal(
   target?: IndustryId,
 ) {
   const trip = openTrip(s, locomotiveId);
-  const reason = coalPurchaseReason(s, trip, vehicleId, amount, target);
+  const view = trip ? withPurchases(s, trip.neighbourId, [vehicleId]) : s;
+  const reason = coalPurchaseReason(view, trip, vehicleId, amount, target);
   if (reason) throw Error(reason);
+  takePurchases(s, trip!.neighbourId, [vehicleId]);
   const from = trip!.neighbourId as IndustryId;
   const bunker = purchaseTarget(s, from, target)!;
   const demand = addDemand(s, bunker.id, COAL, 'receive', amount);

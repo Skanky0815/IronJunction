@@ -18,20 +18,11 @@ function ordered() {
   return screen.getByRole('region', { name: 'Bestellte Fahrzeuge' });
 }
 
-describe('Selbstabholung gekaufter Wagen', () => {
-  it('switches a bought wagon between delivery and pickup in Lindenau', () => {
-    let list = ordered();
-    expect(list.textContent).toContain('Anlieferung mit der nächsten Übergabe');
-    fireEvent.click(
-      within(list).getByRole('button', { name: 'Selbst in Lindenau abholen' }),
-    );
-    list = screen.getByRole('region', { name: 'Bestellte Fahrzeuge' });
-    expect(list.textContent).toContain('Abholbereit in Lindenau');
-    fireEvent.click(
-      within(list).getByRole('button', { name: 'Doch liefern lassen' }),
-    );
-    expect(
-      screen.getByRole('region', { name: 'Bestellte Fahrzeuge' }).textContent,
-    ).toContain('Anlieferung mit der nächsten Übergabe');
+describe('Gekaufte Fahrzeuge in der Beschaffung', () => {
+  it('nennt den Standort und überlässt den Weg der Übergabe', () => {
+    const list = ordered();
+    expect(list.textContent).toContain('Steht in Lindenau');
+    expect(list.textContent).toContain('eigenen Übergabe');
+    expect(within(list).queryByRole('button')).toBeNull();
   });
 });

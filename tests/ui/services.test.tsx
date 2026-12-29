@@ -80,8 +80,9 @@ describe('Fahrplan und Zugmeldebuch', () => {
     const game = renderShell(loadingWorld());
     const initialFleet = Object.keys(game.latest.state.vehicles);
     const tile = openLindenau();
+    fireEvent.click(within(tile).getAllByRole('checkbox')[0]);
     fireEvent.click(
-      within(tile).getByRole('button', { name: 'Übergabe anfordern' }),
+      within(tile).getByRole('button', { name: /^Übergabe mit/ }),
     );
     const state = game.latest.state;
     const train = state.consists.find(
@@ -90,9 +91,6 @@ describe('Fahrplan und Zugmeldebuch', () => {
     expect(Object.keys(state.vehicles).sort()).toEqual(
       [...new Set([...initialFleet, ...train.vehicleIds])].sort(),
     );
-    expect(
-      within(tile).queryByRole('button', { name: 'Übergabe anfordern' }),
-    ).toBeNull();
     expect(tile.textContent).toContain('Angefordert');
   });
 

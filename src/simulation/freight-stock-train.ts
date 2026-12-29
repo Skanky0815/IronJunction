@@ -1,9 +1,9 @@
-import type { FreightWagonSpec, GameState, Vehicle } from '../shared/types';
+import type { GameState, Vehicle } from '../shared/types';
 import type { FreightOrigin } from './freight-direction';
 import { freightBaggage } from './freight-fleet';
 import { manBrakes } from './brake-manning';
 import { freightBrakeRule } from './freight-brakes';
-import { freightPlan } from './level-freight';
+import { brakeFreightPlan, plannedVehicle } from './freight-brake-planning';
 import { pendingPurchases, purchasedVehicle } from './procurement';
 import { COUPLER_GAP } from './track';
 import type { PlannedFreightWagon } from './freight-planning';
@@ -18,7 +18,17 @@ import {
 export type StockTransfer = {
   neighbourId: FreightOrigin;
   stockIds: string[];
-  yardTrack: string;
+  purchaseIds: string[];
+  provided: PlannedFreightWagon[];
+  deliveryOnly: boolean;
+  yardTrack?: string;
+};
+type Formation = {
+  origin: FreightOrigin;
+  service: Vehicle[];
+  purchases: Vehicle[];
+  provided: PlannedFreightWagon[];
+  limit: number;
 };
 
 export function freightLengthLimit(s: GameState, origin: FreightOrigin) {
@@ -36,40 +46,31 @@ export function assignmentFor(
     : lineFor(s, 'freight').locomotive;
 }
 
-function brakedOrder(
-  s: GameState,
-  origin: FreightOrigin,
-  service: Vehicle[],
-  ids: string[],
-) {
-  const rule = freightBrakeRule(s, origin);
+function brakedPlans(s: GameState, f: Formation, stock: Vehicle[]) {
+  const rule = freightBrakeRule(s, f.origin);
+  const { service, purchases, provided, limit } = f;
+  const behind = [...purchases, ...stock];
+  if (!provided.length)
+    return manBrakes([...service, ...behind], rule) ? [] : null;
+  try {
+    const plans = brakeFreightPlan(s, provided, service, behind, limit, rule);
+    return plans.length === provided.length ? plans : null;
+  } catch {
+    return null;
+  }
+}
+
+function brakedOrder(s: GameState, f: Formation, ids: string[]) {
   const orders = [
     ids,
     ...ids.map((last) => [...ids.filter((id) => id !== last), last]),
   ];
-  return orders.find((order) =>
-    manBrakes([...service, ...order.map((id) => s.vehicles[id])], rule),
-  );
-}
-
-function purchasesAlong(
-  s: GameState,
-  origin: FreightOrigin,
-  service: Vehicle[],
-  stock: Vehicle[],
-  room: number,
-) {
-  if (origin !== freightPlan(s).handover) return 0;
-  const rule = freightBrakeRule(s, origin);
-  const along: Vehicle[] = [];
-  let length = 0;
-  for (const v of pendingPurchases(s).map(purchasedVehicle)) {
-    length += v.length + COUPLER_GAP;
-    if (length > room || !manBrakes([...service, ...along, v, ...stock], rule))
-      break;
-    along.push(v);
+  for (const stockIds of orders) {
+    const stock = stockIds.map((id) => s.vehicles[id]);
+    const wagons = brakedPlans(s, f, stock);
+    if (wagons) return { stockIds, wagons };
   }
-  return along.length;
+  throw Error('Zu wenig Bremsen: Wagen mit Bremserstand dazunehmen.');
 }
 
 function trainLength(vehicles: Vehicle[]) {
@@ -79,31 +80,42 @@ function trainLength(vehicles: Vehicle[]) {
   );
 }
 
-export function stockTrain(
+function checkLength(s: GameState, f: Formation, stockIds: string[]) {
+  const length = trainLength([
+    ...f.service,
+    ...f.provided.map((plan, i) => plannedVehicle(s, plan, i)),
+    ...f.purchases,
+    ...stockIds.map((id) => s.vehicles[id]),
+  ]);
+  if (length > f.limit)
+    throw Error(
+      `Zug zu lang: ${Math.ceil(length)} m, höchstens ${Math.floor(f.limit)} m.`,
+    );
+}
+
+export function transferTrain(
   s: GameState,
-  origin: FreightOrigin,
-  ids: string[],
+  transfer: Omit<StockTransfer, 'yardTrack'>,
   assignment = assignmentFor(s),
 ) {
+  const { neighbourId: origin, purchaseIds, provided } = transfer;
   const locomotive = serviceEngine(s, lineFor(s, 'freight'), assignment);
-  const limit = freightLengthLimit(s, origin);
   const service = [locomotive, freightBaggage(s)];
-  const base = trainLength([...service, ...ids.map((id) => s.vehicles[id])]);
-  if (base > limit)
-    throw Error(
-      `Zug zu lang: ${Math.ceil(base)} m, höchstens ${Math.floor(limit)} m.`,
-    );
-  const stockIds = brakedOrder(s, origin, service, ids);
-  if (!stockIds)
-    throw Error('Zu wenig Bremsen: Wagen mit Bremserstand dazunehmen.');
+  const limit = freightLengthLimit(s, origin);
+  const purchases = pendingPurchases(s)
+    .filter((p) => purchaseIds.includes(p.id))
+    .map(purchasedVehicle);
+  const formation = { origin, service, purchases, provided, limit };
+  checkLength(s, formation, transfer.stockIds);
+  const { stockIds, wagons } = brakedOrder(s, formation, transfer.stockIds);
   const stock = stockIds.map((id) => s.vehicles[id]);
   return {
     locomotive,
-    base,
+    base: trainLength([...service, ...stock]),
     limit,
     stockIds,
-    wagons: [] as PlannedFreightWagon[],
-    specs: [] as FreightWagonSpec[],
-    purchaseCount: purchasesAlong(s, origin, service, stock, limit - base),
+    wagons,
+    specs: wagons.map((w) => w.spec),
+    purchaseIds,
   };
 }

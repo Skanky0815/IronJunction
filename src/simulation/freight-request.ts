@@ -4,7 +4,7 @@ import { freightOriginName, type FreightOrigin } from './freight-direction';
 import {
   assignmentFor,
   freightLengthLimit,
-  stockTrain,
+  transferTrain,
   type StockTransfer,
 } from './freight-stock-train';
 import { neighbourWait } from './industries';
@@ -140,7 +140,7 @@ function deliveryPlan(
     base,
     limit,
     wagons,
-    purchases.vehicles.length,
+    purchases.vehicles.map((v) => v.id),
   );
   requireVisit(s, plan, stationId);
   return plan;
@@ -151,14 +151,14 @@ function ordinaryPlan(
   base: number,
   limit: number,
   wagons: PlannedFreightWagon[],
-  purchaseCount: number,
+  purchaseIds: string[],
 ) {
   return {
     locomotive,
     base,
     limit,
     wagons,
-    purchaseCount,
+    purchaseIds,
     stockIds: [] as string[],
     specs: wagons.map((wagon) => wagon.spec),
   };
@@ -249,9 +249,9 @@ function deliverySource(p: NewState) {
   return (
     p.transfer && {
       collectionOrigin: p.transfer.neighbourId,
-      deliveryOnly: true,
-      stockIds: p.stockIds,
-      yardTrack: p.transfer.yardTrack,
+      ...(p.transfer.deliveryOnly ? { deliveryOnly: true } : {}),
+      ...(p.stockIds.length ? { stockIds: p.stockIds } : {}),
+      ...(p.transfer.yardTrack ? { yardTrack: p.transfer.yardTrack } : {}),
     }
   );
 }
@@ -267,7 +267,7 @@ export function requestFreight(
   const visit = (s.freight?.visit ?? 0) + 1;
   const assigned = assignmentFor(s, assignment);
   const plan = transfer
-    ? stockTrain(s, transfer.neighbourId, transfer.stockIds, assigned)
+    ? transferTrain(s, transfer, assigned)
     : deliveryPlan(s, visit, assigned, station.id);
   retirePrevious(s, s.freight, plan.locomotive.id);
   prepareService(s, plan.locomotive);
@@ -282,7 +282,8 @@ export function requestFreight(
     stationId: station.id,
     transfer,
   });
-  if (transfer) reportStock(s, plan.stockIds, visit, purchases.length);
+  if (transfer)
+    reportStock(s, [...visiting, ...plan.stockIds], visit, purchases.length);
   else reportRequest(s, plan, visit, visiting.length, purchases.length);
 }
 
@@ -349,7 +350,7 @@ function installPurchases(
   const length =
     plan.base +
     visiting.reduce((sum, id) => sum + s.vehicles[id].length + COUPLER_GAP, 0);
-  return deliverPurchases(s, visit, length, plan.limit, plan.purchaseCount);
+  return deliverPurchases(s, visit, length, plan.limit, plan.purchaseIds);
 }
 
 function requireVisit(
@@ -361,7 +362,7 @@ function requireVisit(
   if (wait && plan.wagons.length) throw Error(wait);
   if (
     !plan.wagons.length &&
-    !plan.purchaseCount &&
+    !plan.purchaseIds.length &&
     !hasFreightCollection(s, plan.base, stationId, plan.locomotive)
   )
     throw Error(

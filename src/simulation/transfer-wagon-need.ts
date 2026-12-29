@@ -97,8 +97,8 @@ function unboundConsists(
   return consistsAt(s, neighbourId).filter((c) => !bound.has(c.id));
 }
 
-export function allowedStock(s: GameState, neighbourId: string, id: string) {
-  return unboundConsists(s, neighbourId).some((c) => c.vehicleIds.includes(id));
+export function stockAt(s: GameState, neighbourId: string) {
+  return unboundConsists(s, neighbourId).flatMap((c) => c.vehicleIds);
 }
 
 export function availableWagonsForNeed(

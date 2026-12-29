@@ -39,7 +39,9 @@ export function automaticConsist(s: GameState, c: Consist) {
   );
 }
 export function readyReason(s: GameState, c: Consist): string | null {
-  if (s.freight?.phase !== 'waiting')
+  if (!s.freight || s.freight.phase === 'complete')
+    return 'Zuerst unter Strecke eine Übergabe anfordern.';
+  if (s.freight.phase !== 'waiting')
     return 'Die Übergabelok muss erst ihre Wagen zustellen und umsetzen.';
   if (groupBlocked(s, c)) return 'Zuerst anhalten und Fahrstraße auflösen.';
   return (

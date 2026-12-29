@@ -2,38 +2,61 @@ import { useState } from 'react';
 import type { NeighbourWagonRequest } from '../../shared/types';
 import { industry } from '../../simulation/industries';
 import {
-  readyStock,
+  collectionReady,
   stockTransferReason,
+  transferChoice,
 } from '../../simulation/neighbour-stock-dispatch';
-import { deliveryRoute } from '../../simulation/delivery-route';
-import { pendingPurchases } from '../../simulation/procurement';
+import { freightOrigin } from '../../simulation/freight-direction';
+import { trainLabel } from '../../simulation/train-numbers';
+import { serviceTrain } from '../../simulation/train-services';
+import { wagonClass } from '../../simulation/wagon-classes';
 import type { AppCtx } from '../app/derive';
 import { LoadIcon } from '../common/WagonGoods';
 import { commodityName } from '../../shared/commodity-name';
 import { tonnes } from '../ledger/format';
 
 type Props = { ctx: AppCtx; neighbourId: NeighbourWagonRequest['neighbourId'] };
-type Ready = ReturnType<typeof readyStock>[number];
+type Ready = ReturnType<typeof transferChoice>[number];
+type Group = { title: string; wagons: Ready[] };
 
-function groups(wagons: Ready[]) {
+function groups({ ctx, neighbourId }: Props): Group[] {
+  const wagons = transferChoice(ctx.state, neighbourId);
+  const stock = wagons.filter((w) => w.source === 'stock');
   const loaded = [
-    ...new Set(wagons.map((w) => w.destination).filter((id) => id !== null)),
+    ...new Set(stock.flatMap((w) => (w.destination ? [w.destination] : []))),
   ];
-  return [...loaded, null]
-    .map((destination) => ({
-      destination,
-      wagons: wagons.filter((w) => w.destination === destination),
-    }))
-    .filter((group) => group.wagons.length);
+  return [
+    ...loaded.map((id) => ({
+      title: `Für ${industry(id, ctx.state).name}`,
+      wagons: stock.filter((w) => w.destination === id),
+    })),
+    { title: 'Leerwagen', wagons: stock.filter((w) => !w.destination) },
+    { title: 'Gekauft', wagons: wagons.filter((w) => w.source === 'purchase') },
+    {
+      title: 'Auf Wunsch für offene Transporte',
+      wagons: wagons.filter((w) => w.source === 'provided'),
+    },
+  ].filter((group) => group.wagons.length);
 }
 
-function WagonChoice(p: { wagon: Ready; checked: boolean; toggle(): void }) {
-  const { vehicle, track } = p.wagon;
+function vehicleText({ source, vehicle, track }: Ready) {
+  if (source !== 'provided') return [vehicle.number, track];
+  return [wagonClass(vehicle.model)?.mark];
+}
+
+function WagonChoice(p: {
+  ctx: AppCtx;
+  wagon: Ready;
+  checked: boolean;
+  toggle(): void;
+}) {
+  const { vehicle, destination, source } = p.wagon;
   return (
     <label className="neighbour-stock-wagon">
       <input type="checkbox" checked={p.checked} onChange={p.toggle} />
       <span>
-        {vehicle.number} · {track}
+        {vehicleText(p.wagon).filter(Boolean).join(' · ')}
+        {source === 'provided' && !vehicle.load && ' · leer'}
         {vehicle.load > 0 && (
           <>
             {' · '}
@@ -41,26 +64,44 @@ function WagonChoice(p: { wagon: Ready; checked: boolean; toggle(): void }) {
             {commodityName(vehicle.cargo)}
           </>
         )}
+        {source === 'provided' &&
+          destination &&
+          ` für ${industry(destination, p.ctx.state).name}`}
       </span>
     </label>
   );
 }
 
+function wanted(w: Ready) {
+  return (
+    w.source === 'purchase' || (w.source === 'stock' && w.destination !== null)
+  );
+}
+
 function useStockChoice(wagons: Ready[]) {
   const [changed, setChanged] = useState<Record<string, boolean>>({});
-  const checked = (w: Ready) => changed[w.vehicle.id] ?? w.destination !== null;
+  const checked = (w: Ready) => changed[w.id] ?? wanted(w);
   return {
     checked,
-    ids: wagons.filter(checked).map((w) => w.vehicle.id),
-    toggle: (w: Ready) =>
-      setChanged((c) => ({ ...c, [w.vehicle.id]: !checked(w) })),
+    ids: wagons.filter(checked).map((w) => w.id),
+    toggle: (w: Ready) => setChanged((c) => ({ ...c, [w.id]: !checked(w) })),
     reset: () => setChanged({}),
+    clear: () =>
+      setChanged(Object.fromEntries(wagons.map((w) => [w.id, false]))),
   };
+}
+
+function requestLabel(count: number, collect: boolean) {
+  if (count === 1) return 'Übergabe mit 1 Fahrzeug anfordern';
+  if (count) return `Übergabe mit ${count} Fahrzeugen anfordern`;
+  return collect ? 'Übergabe zum Abholen anfordern' : 'Fahrzeuge auswählen';
 }
 
 function RequestButton(p: Props & { ids: string[]; done(): void }) {
   const { ctx, neighbourId, ids } = p;
-  const reason = ids.length
+  const collect = !ids.length && collectionReady(ctx.state, neighbourId);
+  const possible = ids.length > 0 || collect;
+  const reason = possible
     ? stockTransferReason(ctx.state, neighbourId, ids)
     : null;
   function send() {
@@ -71,72 +112,61 @@ function RequestButton(p: Props & { ids: string[]; done(): void }) {
     <>
       <button
         className="primary compact"
-        disabled={!ids.length || !!reason}
+        disabled={!possible || !!reason}
         onClick={send}
       >
-        {ids.length
-          ? `Übergabe mit ${ids.length} Wagen anfordern`
-          : 'Wagen auswählen'}
+        {requestLabel(ids.length, collect)}
       </button>
       {reason && <p className="subtle">{reason}</p>}
     </>
   );
 }
 
-type GroupProps = {
+function StockGroup(p: {
   ctx: AppCtx;
-  group: ReturnType<typeof groups>[number];
+  group: Group;
   choice: ReturnType<typeof useStockChoice>;
-};
-
-function StockGroup({ ctx, group, choice }: GroupProps) {
-  const { destination, wagons } = group;
+}) {
   return (
     <div>
-      <small>
-        {destination
-          ? `Für ${industry(destination, ctx.state).name}`
-          : 'Leerwagen'}
-      </small>
-      {wagons.map((w) => (
+      <small>{p.group.title}</small>
+      {p.group.wagons.map((w) => (
         <WagonChoice
-          key={w.vehicle.id}
+          key={w.id}
+          ctx={p.ctx}
           wagon={w}
-          checked={choice.checked(w)}
-          toggle={() => choice.toggle(w)}
+          checked={p.choice.checked(w)}
+          toggle={() => p.choice.toggle(w)}
         />
       ))}
     </div>
   );
 }
 
-function BoughtHint({ ctx, neighbourId }: Props) {
-  const count = pendingPurchases(ctx.state).length;
-  if (!count || deliveryRoute(ctx.state)?.pickup !== neighbourId) return null;
-  return (
-    <p className="subtle">
-      {count === 1
-        ? '1 gekauftes Fahrzeug fährt'
-        : `${count} gekaufte Fahrzeuge fahren`}{' '}
-      mit, soweit Zuglänge und Bremsen reichen.
-    </p>
-  );
+function RunningTransfer({ ctx, neighbourId }: Props) {
+  const f = ctx.state.freight;
+  if (!f || f.phase === 'complete' || freightOrigin(ctx.state) !== neighbourId)
+    return null;
+  const train = trainLabel(serviceTrain(ctx.state, 'freight'));
+  return <b>{train ? `${train} unterwegs` : 'Angefordert'}</b>;
 }
 
 export function NeighbourStock({ ctx, neighbourId }: Props) {
-  const sorted = groups(readyStock(ctx.state, neighbourId));
+  const sorted = groups({ ctx, neighbourId });
   const choice = useStockChoice(sorted.flatMap((group) => group.wagons));
-  if (!sorted.length) return null;
   return (
     <section className="neighbour-stock" aria-label="Bereitstehende Wagen">
       <strong>Bereitstehende Wagen</strong>
+      <RunningTransfer {...{ ctx, neighbourId }} />
+      {!sorted.length && <p className="subtle">Zurzeit keine.</p>}
       {sorted.map((group) => (
-        <StockGroup
-          key={group.destination ?? 'leer'}
-          {...{ ctx, group, choice }}
-        />
+        <StockGroup key={group.title} {...{ ctx, group, choice }} />
       ))}
-      <BoughtHint {...{ ctx, neighbourId }} />
+      {choice.ids.length > 0 && (
+        <button className="secondary compact" onClick={choice.clear}>
+          Auswahl aufheben
+        </button>
+      )}
       <RequestButton
         {...{ ctx, neighbourId }}
         ids={choice.ids}

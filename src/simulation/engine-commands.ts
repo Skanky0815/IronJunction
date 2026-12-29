@@ -26,7 +26,6 @@ import {
 } from './shunting-plan';
 import { buyVehicle } from './procurement';
 import { watchPurchases } from './neighbour-stock-notice';
-import { setPurchasePickup } from './purchase-pickup';
 import { driveToCoalCrane } from './engine-coal-crane';
 import { driveToWaterCrane } from './engine-water-crane';
 import { clearPullOut, startPullOut } from './engine-pull-out';
@@ -219,15 +218,10 @@ function depotHandlers(): Pick<
     pullOut: startPullOut,
   };
 }
-function procurementHandlers(): Pick<
-  GlobalHandlers,
-  'buyVehicle' | 'purchasePickup'
-> {
+function procurementHandlers(): Pick<GlobalHandlers, 'buyVehicle'> {
   return {
     buyVehicle: (s, c) =>
       watchPurchases(s, () => buyVehicle(s, c.model, c.administration)),
-    purchasePickup: (s, c) =>
-      watchPurchases(s, () => setPurchasePickup(s, c.purchaseId, c.pickup)),
   };
 }
 function lineHandlers(): Pick<

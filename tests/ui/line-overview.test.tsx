@@ -223,7 +223,7 @@ describe('Streckenübersicht', () => {
     fireEvent.click(within(stock).getByRole('checkbox', { name: /SSml/ }));
     fireEvent.click(
       within(stock).getByRole('button', {
-        name: 'Übergabe mit 2 Wagen anfordern',
+        name: 'Übergabe mit 2 Fahrzeugen anfordern',
       }),
     );
     expect(game.latest.state.freight?.stockIds).toHaveLength(2);
@@ -239,7 +239,7 @@ describe('Streckenübersicht', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Bahnhof Lindenau' }));
     expect(detail().textContent).toContain(`0/${tracks} Gleise belegt`);
     expect(
-      within(detail()).getByRole('button', { name: 'Übergabe anfordern' }),
+      within(detail()).getByRole('region', { name: 'Bereitstehende Wagen' }),
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Bahnhof Westhafen' }));
     expect(detail().textContent).toContain(
@@ -247,8 +247,8 @@ describe('Streckenübersicht', () => {
     );
     expect(detail().textContent).toContain('Wagenbedarf melden');
     expect(
-      within(detail()).queryByRole('button', { name: 'Übergabe anfordern' }),
-    ).toBeNull();
+      within(detail()).getByRole('region', { name: 'Bereitstehende Wagen' }),
+    ).toBeTruthy();
     fireEvent.click(
       screen.getByRole('button', { name: 'Streckenübersicht schließen' }),
     );

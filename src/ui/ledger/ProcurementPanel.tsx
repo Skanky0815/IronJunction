@@ -1,7 +1,7 @@
 import { deliveryRoute } from '../../simulation/delivery-route';
 import { railways } from '../../shared/railways';
 import type { Command, GameState, Purchase } from '../../shared/types';
-import { pickupReason, purchaseStatus } from '../../simulation/purchase-pickup';
+import { purchaseStatus } from '../../simulation/purchase-pickup';
 import {
   pendingPurchases,
   purchasedVehicle,
@@ -9,32 +9,13 @@ import {
 import { ProcurementCatalog } from './ProcurementCatalog';
 
 type Props = { state: GameState; command: (c: Command) => void };
+type PurchaseProps = { state: GameState; purchase: Purchase };
 
-function PurchaseRow({
-  state,
-  command,
-  purchase,
-}: Props & { purchase: Purchase }) {
-  const status = purchaseStatus(state, purchase);
-  const pickup = !purchase.pickup;
-  const reason = pickupReason(state, purchase, pickup);
+function PurchaseRow({ state, purchase }: PurchaseProps) {
   return (
     <li>
-      {purchasedVehicle(purchase).number} · {status}
+      {purchasedVehicle(purchase).number} · {purchaseStatus(state, purchase)}
       {purchase.administration && ' · ' + railways[purchase.administration]}
-      {!reason && (
-        <button
-          type="button"
-          className="secondary"
-          onClick={() =>
-            command({ type: 'purchasePickup', purchaseId: purchase.id, pickup })
-          }
-        >
-          {pickup
-            ? `Selbst in ${deliveryRoute(state)!.name} abholen`
-            : 'Doch liefern lassen'}
-        </button>
-      )}
     </li>
   );
 }
@@ -49,14 +30,15 @@ function Pending(props: Props) {
       <h3>Bestellt</h3>
       <ul className="purchase-list">
         {open.map((p) => (
-          <PurchaseRow key={p.id} purchase={p} {...props} />
+          <PurchaseRow key={p.id} purchase={p} state={props.state} />
         ))}
       </ul>
       {deliveryRoute(props.state)?.pickup &&
         pendingPurchases(props.state).length > 0 && (
           <p className="subtle">
-            Die Übergabe forderst du unter Strecke →{' '}
-            {deliveryRoute(props.state)?.name} an.
+            Fordere sie unter Strecke → {deliveryRoute(props.state)?.name} mit
+            einer Übergabe an oder nimm sie auf der Rückfahrt einer eigenen
+            Übergabe mit.
           </p>
         )}
     </section>
@@ -69,16 +51,9 @@ export function ProcurementPanel(props: Props) {
   return (
     <div className="procurement">
       <p className="subtle">
-        {route.run ? (
-          `Gekaufte Fahrzeuge werden sofort bezahlt. Der nächste Dg aus ${route.name} mit ausreichend Platz stellt sie auf ${route.track} ab. Halte das Gleis frei.`
-        ) : (
-          <>
-            Gekaufte Fahrzeuge werden sofort bezahlt und kommen mit der nächsten
-            Übergabe aus {route.name} auf ein freies Übergabegleis. Wer selbst
-            abholt, findet das Fahrzeug in {route.name} bei der Rückfahrt der
-            eigenen Übergabe.
-          </>
-        )}
+        {route.run
+          ? `Gekaufte Fahrzeuge werden sofort bezahlt. Der nächste Dg aus ${route.name} mit ausreichend Platz stellt sie auf ${route.track} ab. Halte das Gleis frei.`
+          : `Gekaufte Fahrzeuge werden sofort bezahlt und stehen in ${route.name} bereit. Wie sie herkommen, entscheidest du bei der Übergabe.`}
       </p>
       <Pending {...props} />
       <ProcurementCatalog {...props} />

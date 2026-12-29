@@ -249,7 +249,7 @@ export function buyVehicle(
     s,
     route.run
       ? `${v.number} gekauft. Lieferung mit dem nächsten passenden Dg auf ${route.track}.`
-      : `${v.number} gekauft. Anlieferung mit der nächsten Übergabe aus ${route.name}.`,
+      : `${v.number} gekauft. Steht in ${route.name} zur Übergabe bereit.`,
     'success',
   );
 }
@@ -280,11 +280,12 @@ export function deliverPurchases(
   visit: number,
   trainLength: number,
   limit: number,
-  count = Infinity,
+  ids?: string[],
 ) {
   const delivered: string[] = [];
   let length = trainLength;
-  for (const p of pendingPurchases(s).slice(0, count)) {
+  for (const p of pendingPurchases(s)) {
+    if (ids && !ids.includes(p.id)) continue;
     const v = purchasedVehicle(p);
     if (
       length + COUPLER_GAP + v.length >

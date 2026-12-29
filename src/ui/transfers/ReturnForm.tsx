@@ -8,6 +8,7 @@ import { vehiclesAt } from '../../simulation/neighbour-stock';
 import { returnReason } from '../../simulation/transfer-return';
 import { pickupDemand } from '../../simulation/transfer-pickup';
 import { trainLabel } from '../../simulation/train-numbers';
+import { boughtAt, withPurchases } from '../../simulation/purchase-pickup';
 import { ReturnWagons, useChoice } from './ReturnWagons';
 import { TransferConsist } from './TransferConsist';
 import { ReturnSchedule } from './ReturnSchedule';
@@ -16,7 +17,7 @@ import { LineForecast } from './LineForecast';
 
 function wagonsHere(state: GameState, trip: TransferTrip) {
   return vehiclesAt(state, trip.neighbourId).filter(
-    (v) => v.kind !== 'locomotive',
+    (v) => v.kind !== 'locomotive' || boughtAt(state, trip.neighbourId, v.id),
   );
 }
 
@@ -80,7 +81,9 @@ function submitReturn(
 }
 
 export function ReturnPlan(p: VehicleProps & { trip: TransferTrip }) {
-  const { ctx, trip } = p;
+  const { trip } = p;
+  const state = withPurchases(p.ctx.state, trip.neighbourId);
+  const ctx = { ...p.ctx, state };
   const wagons = wagonsHere(ctx.state, trip);
   const choice = useChoice(wagons);
   const consist = {
@@ -89,7 +92,7 @@ export function ReturnPlan(p: VehicleProps & { trip: TransferTrip }) {
   };
   return (
     <>
-      <TransferConsist {...p} consist={consist} choice={choice} />
+      <TransferConsist {...p} ctx={ctx} consist={consist} choice={choice} />
       <section className="transfer-actions" aria-label="Übergabeprüfung">
         {trip.waitReason && <p role="status">{trip.waitReason}</p>}
         <ReturnSchedule state={ctx.state} trip={trip} />

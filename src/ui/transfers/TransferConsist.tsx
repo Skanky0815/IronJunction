@@ -63,7 +63,7 @@ function Portrait({
   index: number;
   choice?: Choice;
 }) {
-  if (choice && v.kind !== 'locomotive')
+  if (choice && choice.ids.includes(v.id))
     return <ReturnPortrait {...choice} v={v} index={index - 1} />;
   return (
     <div className="transfer-portrait">

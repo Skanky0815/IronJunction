@@ -170,7 +170,7 @@ function TransferDraftInstructions() {
       seiner tatsächlichen Wagenreihung an. Du kannst die Lok als <b>Lz</b>
       zurückholen. Unter <b>Strecke</b> meldest du auch ohne eigene Fahrt
       Wagenbedarf. Der Nachbar stellt die Wagen bereit, schickt sie aber erst,
-      wenn du die Übergabe anforderst.
+      wenn du sie unter <b>Bereitstehende Wagen</b> anforderst.
     </p>
   );
 }
@@ -209,19 +209,23 @@ function TransferRequest() {
     <>
       <p>
         Wenn du unter <b>Strecke</b> einen Nachbarbahnhof auswählst, siehst du
-        dort seine Gleise und Transporte. Prüfe in der Kachel „Übergabe“, ob du
-        einen Zug anfordern kannst. Die Übergabe bringt benötigte Wagen für
-        offene Aufträge und bestellte Fahrzeuge. Fehlt Ware, prüfe den Vorrat
-        beim Nachbarn.
+        dort seine Gleise und Transporte. In der Kachel „Übergabe“ forderst du
+        unter <b>Bereitstehende Wagen</b> einen Zug an. Fehlt Ware, prüfe den
+        Vorrat beim Nachbarn.
       </p>
       <p>
-        <b>Bereitstehende Wagen.</b> Beladene Wagen und Leerwagen sammeln sich
-        beim Nachbarn, bis du sie holst. Von selbst schickt er keine Übergabe.
-        Ab fünf beladenen oder gekauften Wagen oder wenn ein Gleis zu drei
-        Vierteln belegt ist, meldet er sich über Funk. Wähle in der Kachel die
-        Wagen aus, auch für verschiedene Betriebe, und fordere sie gemeinsam mit
-        einer Übergabe an. Gekaufte Fahrzeuge kommen aus Lindenau mit, soweit
-        Zuglänge und Bremsen reichen. Je Anforderung kommt genau ein Zug.
+        Beladene Wagen und Leerwagen sammeln sich beim Nachbarn, bis du sie
+        holst. Von selbst schickt er keine Übergabe. Ab fünf beladenen oder
+        gekauften Wagen oder wenn ein Gleis zu drei Vierteln belegt ist, meldet
+        er sich über Funk.
+      </p>
+      <p>
+        Hake in der Liste an, was kommen soll: beladene Wagen, Leerwagen und
+        gekaufte Fahrzeuge, auch Loks. Unter{' '}
+        <b>Auf Wunsch für offene Transporte</b> stellt der Nachbar weitere
+        Wagen. Je Anforderung kommt genau ein Zug. Steht bei dir ein fertiger
+        Wagenzug auf einem Übergabegleis, hebst du für Lindenau die Auswahl auf
+        und wählst <b>Übergabe zum Abholen anfordern</b>.
       </p>
     </>
   );

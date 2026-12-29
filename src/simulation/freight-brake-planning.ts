@@ -21,7 +21,7 @@ type Formation = {
   rule: FreightBrakeRule;
 };
 
-function plannedVehicle(
+export function plannedVehicle(
   s: GameState,
   plan: PlannedFreightWagon,
   index: number,

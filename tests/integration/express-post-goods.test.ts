@@ -55,9 +55,14 @@ describe('Expressgut und Post als eigene Waren', () => {
     expect(order).toMatchObject({ commodity: 'Expressgut', to: 'goodsShed' });
     expect(s.vehicles[EXPRESS_GOODS_WAGON].cargo).toBe('Expressgut');
     expect(stock(s, 'lindenau', 'Expressgut')).toBeLessThan(before.express);
-    expect(stock(s, 'lindenau', 'Stückgut')).toBeGreaterThanOrEqual(
-      before.parcels,
-    );
+    const loadedParcels = s.transfers.parkedWagons
+      .filter((w) => w.neighbourId === 'lindenau')
+      .map((w) => s.vehicles[w.vehicleId])
+      .filter((v) => v.cargo === 'Stückgut')
+      .reduce((sum, v) => sum + v.load, 0);
+    expect(
+      stock(s, 'lindenau', 'Stückgut') + loadedParcels,
+    ).toBeGreaterThanOrEqual(before.parcels);
     const loaded = validateSave(structuredClone(s));
     expect(loaded.vehicles[EXPRESS_GOODS_WAGON]).toMatchObject({
       cargo: 'Expressgut',

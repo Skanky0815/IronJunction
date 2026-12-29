@@ -103,7 +103,6 @@ export type Command =
   | { type: 'givePrecedence'; service: ServiceId; runId?: string }
   | { type: 'stampTrain'; service: ServiceId; number: number }
   | { type: 'buyVehicle'; model: string; administration?: Railway }
-  | { type: 'purchasePickup'; purchaseId: string; pickup: boolean }
   | { type: 'dispatchShunting'; locomotiveId: string; goal: 'deliver' | 'form' }
   | { type: 'planShunting'; locomotiveId: string; steps: ShuntStep[] }
   | { type: 'startShunting'; locomotiveId: string }

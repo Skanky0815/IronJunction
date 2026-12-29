@@ -26,11 +26,24 @@ import { releasePickupWagons, tripWagons } from './transfer-pickup';
 import { satisfiesWagonNeed } from './transfer-wagon-need';
 import { recordDeparture } from './timetable';
 import { clock } from './special-trains';
+import { boughtAt, takePurchases, withPurchases } from './purchase-pickup';
 
 function lengthOf(s: GameState, ids: string[]) {
   return ids.reduce(
     (n, id, i) => n + s.vehicles[id].length + (i ? COUPLER_GAP : 0),
     0,
+  );
+}
+
+function takeable(s: GameState, { neighbourId }: TransferTrip, ids: string[]) {
+  const here = consistsAt(s, neighbourId).flatMap((c) => c.vehicleIds);
+  return (
+    new Set(ids).size === ids.length &&
+    ids.every(
+      (id) =>
+        here.includes(id) &&
+        (s.vehicles[id].kind !== 'locomotive' || boughtAt(s, neighbourId, id)),
+    )
   );
 }
 
@@ -41,13 +54,7 @@ export function returnReason(
 ) {
   if (trip?.phase !== 'arrived')
     return 'Die Lok muss im Nachbarbahnhof angekommen sein.';
-  const here = consistsAt(s, trip.neighbourId).flatMap((c) => c.vehicleIds);
-  if (
-    new Set(wagonIds).size !== wagonIds.length ||
-    wagonIds.some(
-      (id) => !here.includes(id) || s.vehicles[id].kind === 'locomotive',
-    )
-  )
+  if (!takeable(s, trip, wagonIds))
     return 'Nur Wagen aus diesem Nachbarbahnhof mitnehmen.';
   if (
     wagonIds.length &&
@@ -187,6 +194,21 @@ function compose(s: GameState, trip: TransferTrip, wagonIds: string[]) {
   return c;
 }
 
+function approveReturn(
+  s: GameState,
+  trip: TransferTrip | null,
+  wagonIds: string[],
+  approval?: TransferFormationApproval,
+) {
+  const view = trip ? withPurchases(s, trip.neighbourId, wagonIds) : s;
+  const reason = returnReason(view, trip, wagonIds);
+  if (reason) throw Error(reason);
+  return approveReport(
+    returnFormation(view, trip!, wagonIds, approval?.brakemen),
+    approval,
+  );
+}
+
 export function returnTransfer(
   s: GameState,
   locomotiveId: string,
@@ -194,12 +216,8 @@ export function returnTransfer(
   approval?: TransferFormationApproval,
 ) {
   const trip = openTrip(s, locomotiveId);
-  const reason = returnReason(s, trip, wagonIds);
-  if (reason) throw Error(reason);
-  const formation = approveReport(
-    returnFormation(s, trip!, wagonIds, approval?.brakemen),
-    approval,
-  );
+  const formation = approveReturn(s, trip, wagonIds, approval);
+  takePurchases(s, trip!.neighbourId, wagonIds);
   if (!trip!.draft) releasePickupWagons(s, trip!, wagonIds);
   const c = compose(s, trip!, wagonIds);
   const back = trip!.direction === 'east' ? 'west' : 'east';

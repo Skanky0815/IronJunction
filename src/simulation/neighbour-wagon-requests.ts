@@ -15,6 +15,7 @@ import { neighbourWait } from './industries';
 import { linkedPartner } from './linked-trip';
 import { watchNeighbourStock } from './neighbour-stock-notice';
 import { emit } from './engine-events';
+import { releasePurchases } from './purchase-pickup';
 
 export function requestNeighbourWagons(
   s: GameState,
@@ -72,6 +73,7 @@ export function tickNeighbourStock(s: GameState, dt: number) {
     Math.floor(s.time / 5) === Math.floor((s.time - dt) / 5)
   )
     return;
+  releasePurchases(s);
   for (const id of freightNeighbours(s)) {
     if (
       !stationById(s.network, id) ||

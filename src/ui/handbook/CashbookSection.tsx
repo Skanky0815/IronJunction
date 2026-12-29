@@ -59,11 +59,9 @@ function PickupNote() {
     <p>
       Die Beschaffung erscheint bei verfügbarem Lieferweg. In Westhafen stellt
       der nächste Dg aus Falkenried mit ausreichend Platz deine Einkäufe auf G5
-      ab. Halte das Gleis frei. In Falkenried kommt die Lieferung mit der
-      Übergabe aus Lindenau auf ein freies Übergabegleis. Unter <b>Bestellt</b>{' '}
-      kannst du dort stattdessen die Selbstabholung für die Rückfahrt deiner
-      eigenen Übergabe wählen. Solange es noch unbeladen beim Nachbarn steht,
-      kannst du <b>Doch liefern lassen</b> wählen.
+      ab. Halte das Gleis frei. In Falkenried stehen gekaufte Fahrzeuge in
+      Lindenau bereit. Fordere sie unter <b>Strecke</b> mit einer Übergabe an
+      oder nimm sie auf der Rückfahrt einer eigenen Übergabe mit.
     </p>
   );
 }
