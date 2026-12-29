@@ -60,7 +60,8 @@ export const unionRows: [LocomotiveRow, 'oldenburg' | 'elsass' | 'preussen'][] =
         built: 40,
         use: 'Erzzüge in Lothringen',
         info: 'Schwere Heißdampf-Tenderlok für die Erzstrecken in Lothringen.',
-        source: 'https://obj.technoseum.de/zeig_start.fau?listex=Inventarnummer&prj=obj&zeig=AVZ%3A1989%2F0897-0118',
+        source:
+          'https://obj.technoseum.de/zeig_start.fau?listex=Inventarnummer&prj=obj&zeig=AVZ%3A1989%2F0897-0118',
       },
       'elsass',
     ],
