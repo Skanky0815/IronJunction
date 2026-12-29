@@ -10,6 +10,8 @@ function placements() {
     network.switches.flatMap((sw) => {
       const e = network.edges[s.position.edgeId];
       if (e.from !== sw.nodeId && e.to !== sw.nodeId) return [];
+      const leaving = (s.position.direction === 1) === (e.from === sw.nodeId);
+      if (sw.hand && leaving) return [];
       const layout = network.turnouts.find((t) => t.switchId === sw.id)!,
         branch = sw.branches.includes(e.id);
       return [

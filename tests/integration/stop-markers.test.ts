@@ -50,6 +50,7 @@ it('führt Halttafeln, Rangierhalttafeln und Prellböcke als gerichtete Gleismar
       'Sh-coal',
       'H-Bw4',
       'Sh-goodsShed',
+      'Sh-freeRamp',
       'Sh-mine',
       'Sh-mineSiding',
       'Sh-saw',

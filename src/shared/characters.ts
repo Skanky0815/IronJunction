@@ -19,6 +19,7 @@ export type CharacterId =
   | 'willi-boettcher'
   | 'emil-kroll'
   | 'paul-ebert'
+  | 'frieda-noack'
   | 'maenne-schulze'
   | 'friedrich-lehmann'
   | 'gustav-martens'
@@ -50,6 +51,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
   'ida-lenz': { name: 'Ida Lenz', role: 'Rampenmeisterin' },
   'hannes-brink': { name: 'Hannes Brink', role: 'Holzverlader' },
   'paul-ebert': { name: 'Paul Ebert', role: 'Güterschuppenschreiber' },
+  'frieda-noack': { name: 'Frieda Noack', role: 'Lademeisterin' },
   'maenne-schulze': { name: 'Männe Schulze', role: 'Bekohlungswärter' },
   'friedrich-lehmann': { name: 'Friedrich Lehmann', role: 'Fdl Lindenau' },
   'gustav-martens': { name: 'Gustav Martens', role: 'Fdl Westhafen' },

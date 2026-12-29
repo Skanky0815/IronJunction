@@ -47,7 +47,7 @@ describe('Entladekolonnen im Anschluss-Popup', () => {
     const game = renderShell(s);
     act(() => game.latest.ctx!.ui.panels.setIndustryDialog('goodsShed'));
     expect(gangTile()).toContain('Feierabend');
-    expect(gangTile()).toContain('1 Kolonne');
+    expect(gangTile()).toContain('2 Kolonnen');
   });
 
   it('has no gangs at the quarry, which only loads', () => {

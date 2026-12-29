@@ -184,6 +184,12 @@ export const INDUSTRY_LINES: LineTable = {
       falkenried: (v) =>
         `${goods(v)} ${are(v, 'falkenried')} runter. ${v.wagons} ${is(v, 'falkenried')} leer. Lass den Jedeckten für die Kartoffeln hier.`,
     },
+    'frieda-noack': {
+      standard: (v) =>
+        `${goods(v)} ${are(v)} unten, die Stadt hat wieder was davon. ${v.wagons} ${is(v, 'standard')} leer.`,
+      falkenried: (v) =>
+        `${goods(v)} ${are(v, 'falkenried')} unten, die Stadt hat wieder wat davon. ${v.wagons} ${is(v, 'falkenried')} leer.`,
+    },
     'willi-boettcher': {
       standard: (v) =>
         `${goods(v)} ${are(v)} runter. ${v.wagons} ${is(v, 'standard')} leer, hol ${one(v) ? 'ihn' : 'sie'} ab, wenn du Zeit hast.`,
@@ -227,6 +233,10 @@ export const INDUSTRY_LINES: LineTable = {
         'Ida von der Rampe. Die Frachtzettel stimmen. Jetzt wird abgeladen!',
       falkenried: () =>
         'Ida von der Rampe. Die Zettel stimmen. Jetzt wird abjeladen!',
+    },
+    'frieda-noack': {
+      standard: () => 'Frieda von der Freiladerampe. Ärmel hoch, wir laden ab!',
+      falkenried: () => 'Frieda vonne Freiladerampe. Ärmel hoch, wir laden ab!',
     },
     'willi-boettcher': {
       standard: (v) =>

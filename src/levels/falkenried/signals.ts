@@ -125,7 +125,7 @@ function sidingSignals(network: Network): Signal[] {
       'SpG',
       'Ladegleis Güterschuppen',
       'ground',
-      afterStart(network, 'goodsShed'),
+      afterStart(network, 'goodsLead'),
       'Fo',
     ),
     signal(

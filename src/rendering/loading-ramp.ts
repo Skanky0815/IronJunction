@@ -21,7 +21,11 @@ import {
   type Part,
   type PlacedPart,
 } from './modular/assembly';
-import { freeRampShapes, freeRampStock } from './village-goods-ramp';
+import {
+  freeRampShapes,
+  freeRampStock,
+  rampEndWall,
+} from './village-goods-ramp';
 import type { WorldContext } from './world-view-types';
 import { freeRamp } from './village-goods-shed';
 import { logs } from './sawmill-yard';
@@ -51,6 +55,16 @@ function frame(
   return { position, angle, length: high - low };
 }
 
+const BAY_PITCH = 7.8;
+
+function coalBays(n: Network, bunker: RampObject['bunker']) {
+  if (!bunker) return [];
+  const { track, offset, inset, bays = 1 } = bunker;
+  return Array.from({ length: bays }, (_, i) =>
+    frame(n, track, offset, true, inset + i * BAY_PITCH),
+  ).filter((bay) => !!bay);
+}
+
 export function rampPlacement(n: Network, obj: RampObject) {
   const ramp = loadingSection(obj.track, n)?.ramp;
   if (!ramp) return;
@@ -62,16 +76,15 @@ export function rampPlacement(n: Network, obj: RampObject) {
     x0: 0,
     length: base.length,
     height: rampHeight(ramp),
+    slope: obj.slope,
   };
   const { timber, bunker } = obj;
   const yard = timber && frame(n, timber.track, timber.offset);
-  const coal =
-    bunker && frame(n, bunker.track, bunker.offset, true, bunker.inset);
   return {
     ...base,
     span,
     yard: yard && timber && { ...yard, ...timber },
-    coal,
+    coal: coalBays(n, bunker),
   };
 }
 type Layout = NonNullable<ReturnType<typeof rampPlacement>>;
@@ -116,12 +129,16 @@ function drawSite(ctx: WorldContext, obj: RampObject) {
   mount(ctx, site, [
     ...placedStationPerson(
       'countrywoman',
-      point(0.65, 4.35, span.height),
+      point(
+        span.slope === 'start' ? span.length - 0.65 : 0.65,
+        4.35,
+        span.height,
+      ),
       1.1,
       false,
       'slate',
     ),
-    part('ramp', freeRampShapes(span)),
+    part('ramp', [...freeRampShapes(span), ...rampEndWall(span)]),
   ]);
   if (yard) mount(ctx, yard, yardParts(yard));
 }
@@ -182,15 +199,16 @@ export function rampStockParts(
     potatoes = 0,
     grain = 0,
     coal = 0,
+    bricks = 0,
   } = Object.fromEntries(
     display.sources.map(({ slot }, i) => [slot, steps[i]]),
   );
   const { yard, span } = site;
-  const shapes = freeRampStock(span, { freight, potatoes, grain });
+  const shapes = freeRampStock(span, { freight, potatoes, grain, bricks });
   return [
     ...timberStock(yard, wood),
     ...place([part('ramp-stock', shapes)], site),
-    ...(site.coal ? coalBay(site.coal, coal) : []),
+    ...site.coal.flatMap((bay) => coalBay(bay, coal)),
   ];
 }
 

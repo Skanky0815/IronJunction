@@ -6,7 +6,8 @@ import { markings } from './markings';
 import { terrain } from './landscape';
 import { scenery } from './scenery';
 import { objects, yards } from './objects';
-import { source } from '../stock-displays';
+import { stockDisplays } from './stock-displays';
+import { rampGround } from './ramp-yard';
 import { greetings } from './greetings';
 import { regionalCrew } from '../voices';
 import { easternTimetable } from '../network/timetable';
@@ -125,35 +126,7 @@ export const falkenried: LevelData = {
       },
     ],
   },
-  stockDisplays: [
-    {
-      id: 'sawmill',
-      building: 'sawmillBuilding',
-      model: 'mill',
-      logTrack: 'sawLogs',
-      sources: [source('saw', 'Rundholz'), source('saw', 'Schnittholz')],
-    },
-    {
-      id: 'sawmillSupplies',
-      building: 'sawmillBuilding',
-      model: 'supplies',
-      sources: [source('saw', 'Stückgut')],
-    },
-    {
-      id: 'quarry',
-      building: 'quarryBuilding',
-      model: 'gravel',
-      sources: [source('mine', 'Schotter')],
-    },
-    {
-      id: 'goodsShed',
-      building: 'goodsShedBuilding',
-      model: 'shed',
-      sources: [
-        source('goodsShed', 'Stückgut', 'Expressgut', 'Post', 'Seefisch'),
-      ],
-    },
-  ],
+  stockDisplays,
   map: {
     cleaning: [
       { kind: 'deslag', track: 'smokebox', label: 'Bw-Gleis 4', offset: 32 },
@@ -231,7 +204,10 @@ export const falkenried: LevelData = {
         'g3',
         'g4',
         'g4o',
+        'goodsLead',
         'goodsShed',
+        'townCoal',
+        'freeRamp',
         'ab',
         'ab2',
         'cd',
@@ -252,6 +228,7 @@ export const falkenried: LevelData = {
       ],
       transitions: { west: 'end', de: 'start' },
     },
+    sandGround: rampGround,
     objects,
     yards,
   },
@@ -383,7 +360,10 @@ export const falkenried: LevelData = {
       mine: 'Anschl. Schotterwerk',
       mineSiding: 'Anschl. Schotterwerk',
       mineLead: 'Anschl. Schotterwerk',
+      goodsLead: 'Güterschuppen',
       goodsShed: 'Güterschuppen',
+      townCoal: 'Ladestraße',
+      freeRamp: 'Freiladerampe',
       de: 'Anschl. Industrie',
     },
   },

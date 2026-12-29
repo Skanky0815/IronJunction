@@ -43,17 +43,23 @@ describe('Güterschuppen mit Ladegleis', () => {
     const goodsSwitch = network.switches.find((w) => w.id === 'W03')!;
     expect(goodsSwitch).toMatchObject({
       stem: 'g4o',
-      branches: ['g4', 'goodsShed'],
+      branches: ['g4', 'goodsLead'],
     });
     expect(goodsSwitch.hand).toBeUndefined();
     expect(
       network.interlockings.find((i) => i.id === 'Fo')!.switchIds,
     ).toContain('W03');
-    expect(network.edges.goodsShed.shuntOnly).toBe(true);
+    for (const id of ['goodsLead', 'goodsShed', 'townCoal', 'freeRamp'])
+      expect(network.edges[id].shuntOnly, id).toBe(true);
+    expect(network.switches.find((w) => w.id === 'W22')).toMatchObject({
+      stem: 'goodsShed',
+      branches: ['townCoal', 'goodsLead'],
+      hand: true,
+    });
     expect(network.edges.g4.to).toBe('g4East');
     expect(signal('SpG')).toMatchObject({
       interlockingId: 'Fo',
-      position: { edgeId: 'goodsShed', direction: -1 },
+      position: { edgeId: 'goodsLead', direction: -1 },
     });
     expect(signal('Sp5o').position).toMatchObject({
       edgeId: 'g4',
@@ -70,7 +76,7 @@ describe('Güterschuppen mit Ladegleis', () => {
     expect(routes.length).toBeGreaterThan(0);
     expect(
       routes.every((r) =>
-        r.points.some((p) => p.switchId === 'W03' && p.branch === 'goodsShed'),
+        r.points.some((p) => p.switchId === 'W03' && p.branch === 'goodsLead'),
       ),
     ).toBe(true);
   });

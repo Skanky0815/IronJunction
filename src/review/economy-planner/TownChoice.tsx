@@ -1,7 +1,7 @@
 import { setTown } from './draft';
 import type { Site } from './model';
-import { NEED_IDS } from './needs';
-import { TOWN_SIZES, TOWNS, type TownSize } from './towns';
+import { NEED_IDS } from '../../shared/needs';
+import { TOWN_SIZES, TOWNS, type TownSize } from '../../shared/towns';
 import type { Planner } from './use-planner';
 
 type Props = { planner: Planner; site: Site; size: TownSize };

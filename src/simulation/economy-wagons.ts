@@ -6,7 +6,13 @@ import type {
   TransportOrder,
   Vehicle,
 } from '../shared/types';
-import { EPSILON, nextEconomyId, storeState, transfer } from './economy-state';
+import {
+  EPSILON,
+  nextEconomyId,
+  receive,
+  storeState,
+  transfer,
+} from './economy-state';
 import {
   industry,
   industrySite,
@@ -177,7 +183,7 @@ export function deliverToNeighbour(s: GameState, o: CargoOrder) {
   const v = s.vehicles[o.vehicleId];
   if (o.operation === 'load') {
     const t = s.economy.transports.find((x) => x.id === o.transportId);
-    transfer(storeState(s, o.to, o.commodity)!, v.load);
+    receive(s, o.to, o.commodity, v.load);
     if (t) t.delivered += v.load;
     settleDelivery(s, o, v.load);
     v.load = 0;

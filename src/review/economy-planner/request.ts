@@ -8,7 +8,7 @@ import {
   type PortRef,
   type Site,
 } from './model';
-import { accepts } from './needs';
+import { accepts } from '../../shared/needs';
 import { routesBetween } from './routes';
 
 const EPSILON = 1e-3;

@@ -24,7 +24,7 @@ import friedrich from '../../rendering/assets/portraits/friedrich-lehmann.webp';
 import gustav from '../../rendering/assets/portraits/gustav-martens.webp';
 import albrecht from '../../rendering/assets/portraits/albrecht-von-hagen.webp';
 
-const PORTRAITS: Record<CharacterId, string> = {
+const PORTRAITS: Partial<Record<CharacterId, string>> = {
   'grete-aalbers': grete,
   'hein-timm': hein,
   'lotte-wiese': lotte,

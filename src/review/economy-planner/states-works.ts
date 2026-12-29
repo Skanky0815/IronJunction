@@ -1,9 +1,9 @@
 import type { Commodity } from '../../shared/types';
 import { rounded, type Site } from './model';
-import { NEED_IDS, type Need } from './needs';
+import { NEED_IDS, type Need } from '../../shared/needs';
 import { stationId, type State, type Town, type Works } from './states';
 import { port, ports, type Amounts } from './templates';
-import { TOWNS, type TownSize } from './towns';
+import { TOWNS, type TownSize } from '../../shared/towns';
 import { isCommodity } from './goods';
 
 type Basket = Partial<Record<Commodity, number>>;

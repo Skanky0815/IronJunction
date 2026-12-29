@@ -64,7 +64,7 @@ Ein Zug mit 20 Wagen zu 15 t braucht 300 t Ladung. Zwei heutige Werte passen noc
 
 ### Tagesmengen der Rohstofferzeuger
 
-Diese Werte sind Planungswerte aus dem Wirtschaftsplaner ([#411](https://github.com/Skanky0815/IronJunction/issues/411)), im Spiel gelten sie noch nicht. Jahresmengen sind auf 300 Arbeitstage umgerechnet, Rüben auf rund 85 Kampagnentage. Die Wagen sind mit 15 t gerechnet, bei Rundholz mit 12 t.
+Diese Werte sind Planungswerte aus dem Wirtschaftsplaner ([#411](https://github.com/Skanky0815/IronJunction/issues/411)), im Spiel gilt davon bisher nur der Schotter in Falkenried (#417). Jahresmengen sind auf 300 Arbeitstage umgerechnet, Rüben auf rund 85 Kampagnentage. Die Wagen sind mit 15 t gerechnet, bei Rundholz mit 12 t.
 
 | Erzeuger                      | Planung (t/Tag) | Wagen | Vergleich um 1920 (t/Tag)          |
 | ----------------------------- | --------------- | ----- | ---------------------------------- |

@@ -43,7 +43,15 @@ describe('Shift-Beschriftungen', () => {
     const n = createWorld().network,
       loading = equipmentNameplates(n).filter((p) => p.kind === 'loading');
     expect(loading.map((p) => p.id).sort()).toEqual(
-      ['coal', 'goodsShed', 'mine', 'saw', 'sawLogs'].sort(),
+      [
+        'coal',
+        'freeRamp',
+        'goodsShed',
+        'mine',
+        'saw',
+        'sawLogs',
+        'townCoal',
+      ].sort(),
     );
     expect(loading.map((p) => p.text)).toContain('Ladestelle · Güterschuppen');
     expect(trackNameplates(n).some((p) => p.text.startsWith('Anschluss'))).toBe(

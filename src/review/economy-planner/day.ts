@@ -1,7 +1,7 @@
 import type { Commodity } from '../../shared/types';
 import type { Analysis, FlowResult } from './analysis';
 import { limitsOutput } from './base-sites';
-import { goodsOf, isNeed, type GoodsId } from './needs';
+import { goodsOf, isNeed, type GoodsId } from '../../shared/needs';
 import { rounded, type Port, type Site } from './model';
 
 export const DAY_START = 6;

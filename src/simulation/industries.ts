@@ -81,6 +81,12 @@ export function siteLabel(site: LoadingSite, s: Context) {
   return track ? `${config.name} · ${track.name}` : config.name;
 }
 
+export function siteAt(site: LoadingSite, s: Context) {
+  const at =
+    loadingSection(site, network(s))?.approach === 'Zur' ? 'an der' : 'am';
+  return `${at} ${siteLabel(site, s)}`;
+}
+
 export function openAt(hours: Hours, time: number) {
   const hour = (((time % 86400) + 86400) % 86400) / HOUR;
   return hours.some(([from, to]) => hour >= from && hour < to);

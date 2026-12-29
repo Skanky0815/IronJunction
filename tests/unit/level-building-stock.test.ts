@@ -130,8 +130,11 @@ it('bezieht Sichtbarkeit, Rampe und Ladung auf den zugehörigen Schuppen', () =>
     const visible = { east: 'complete' };
     expect(hasShed(s, 'saw', visible)).toBe(true);
     expect(hasShed(s, 'goodsShed', visible)).toBe(false);
-    expect(visibleStocks(s, visible).map((d) => d.id)).toEqual(['eastGoods']);
-    const stock = visibleStocks(s, visible)[0].parts()[0];
+    expect(visibleStocks(s, visible).map((d) => d.id)).toEqual([
+      'falkenried',
+      'eastGoods',
+    ]);
+    const stock = visibleStocks(s, visible)[1].parts()[0];
     const other = goodsShedStockParts(4, s.network, 'goodsShedBuilding')[0];
     expect(stock.position.z).toBeCloseTo(other.position.z + 5);
     expect(goodsShedStockParts(4, s.network)).toEqual([]);

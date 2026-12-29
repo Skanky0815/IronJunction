@@ -3,7 +3,7 @@ import type { Commodity } from '../../shared/types';
 import type { Analysis, FlowResult } from './analysis';
 import { wagonFor } from './goods';
 import { portName, rounded, type Draft, type Region, type Site } from './model';
-import { TOWN_SIZES, TOWNS, type TownSize } from './towns';
+import { TOWN_SIZES, TOWNS, type TownSize } from '../../shared/towns';
 
 export const TRAIN_WAGONS = 20;
 export const FULL_TRAIN = 10;

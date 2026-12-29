@@ -13,8 +13,8 @@ import {
   type Region,
   type Site,
 } from './model';
-import { accepts, isNeed, NEED_IDS } from './needs';
-import { TOWNS, type TownSize } from './towns';
+import { accepts, isNeed, NEED_IDS } from '../../shared/needs';
+import { TOWNS, type TownSize } from '../../shared/towns';
 import { port, siteFrom, TEMPLATES } from './templates';
 
 export function nextId(prefix: string, used: { id: string }[]) {

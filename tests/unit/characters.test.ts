@@ -25,6 +25,7 @@ it('lets the responsible person speak for each siding and neighbour', () => {
   expect(siteCharacter(s, 'saw')).toBe('willi-boettcher');
   expect(siteCharacter(s, 'mine')).toBe('emil-kroll');
   expect(siteCharacter(s, 'goodsShed')).toBe('paul-ebert');
+  expect(siteCharacter(s, 'freeRamp')).toBe('frieda-noack');
   expect(siteCharacter(s, 'coal')).toBe('maenne-schulze');
   expect(dispatcherOf(s, 'lindenau')).toBe('friedrich-lehmann');
   expect(dispatcherOf(s, 'westhafen')).toBe('gustav-martens');

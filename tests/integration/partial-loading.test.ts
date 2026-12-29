@@ -259,6 +259,7 @@ describe('Beladebetrieb wählen', () => {
     const s = level.build();
     const sources = (id: string) => loadingSources(s, s.vehicles[id]);
     expect(sources(FIRST)).toMatchObject([
+      { from: 'saw', to: 'lindenau', commodity: 'Schnittholz', stock: 2 },
       { from: 'saw', to: 'westhafen', commodity: 'Schnittholz', stock: 2 },
     ]);
     expect(sources(LOGS)).toEqual([]);

@@ -3,7 +3,7 @@ import type { Commodity } from '../../shared/types';
 import { CommodityIcon } from '../../ui/common/CommodityIcon';
 import { tonnes } from '../../ui/ledger/format';
 import { RELEASE_NAMES, releaseOf, wagonFor, wagonOptions } from './goods';
-import { accepts, iconOf, isNeed } from './needs';
+import { accepts, iconOf, isNeed } from '../../shared/needs';
 import { goodsBalances, type GoodsBalance } from './traffic';
 import type { Planner } from './use-planner';
 

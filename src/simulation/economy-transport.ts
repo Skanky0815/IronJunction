@@ -9,6 +9,7 @@ import { CANCEL_COOLDOWN, demandMatched } from './economy-demand';
 import {
   EPSILON,
   available,
+  acceptance,
   freeCapacity,
   nextEconomyId,
   routeAllowed,
@@ -51,15 +52,13 @@ function partner(s: GameState, d: CargoDemand): Partner | null {
           x.role === (d.kind === 'receive' ? 'output' : 'input'),
       ),
   );
-  return best(
-    others.map((i) => ({
-      id: i.id,
-      amount:
-        d.kind === 'receive'
-          ? available(s, i.id, d.commodity)
-          : freeCapacity(s, i.id, d.commodity),
-    })),
-  );
+  const offers = (amount: typeof available) =>
+    best(
+      others.map((i) => ({ id: i.id, amount: amount(s, i.id, d.commodity) })),
+    );
+  return d.kind === 'receive'
+    ? offers(available)
+    : (offers(freeCapacity) ?? offers(acceptance));
 }
 
 function route(d: CargoDemand, other: IndustryId) {
@@ -74,7 +73,7 @@ function lotSize(s: GameState, d: CargoDemand, p: Partner) {
   const free = Math.min(
     open,
     available(s, from, d.commodity),
-    freeCapacity(s, to, d.commodity),
+    acceptance(s, to, d.commodity),
   );
   if (!industry(from, s).external) return free > EPSILON ? free : 0;
   const amount = Math.floor(free + EPSILON);

@@ -3,7 +3,7 @@ import { commodityName } from '../../shared/commodity-name';
 import { CommodityIcon } from '../../ui/common/CommodityIcon';
 import { tonnes } from '../../ui/ledger/format';
 import type { Day, DayOutput, SiteDay } from './day';
-import { accepts, goodsOf, iconOf } from './needs';
+import { accepts, goodsOf, iconOf } from '../../shared/needs';
 import { portName, rounded, SPARE_PARTS, type Port } from './model';
 import type { Planner } from './use-planner';
 

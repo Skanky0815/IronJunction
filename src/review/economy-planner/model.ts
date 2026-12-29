@@ -1,8 +1,8 @@
 import { commodityName } from '../../shared/commodity-name';
 import type { Railway } from '../../shared/railways';
 import type { Commodity } from '../../shared/types';
-import { isNeed } from './needs';
-import type { TownSize } from './towns';
+import { isNeed } from '../../shared/needs';
+import type { TownSize } from '../../shared/towns';
 
 export const SPARE_PARTS = 'Ersatzteile';
 

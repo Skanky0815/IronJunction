@@ -57,6 +57,12 @@ export const CLOSING_LINES: LineTable = {
       falkenried: (v) =>
         `Am Jüterboden is Ladeschluss.${rest(v, 'falkenried')}`,
     },
+    'frieda-noack': {
+      standard: (v) =>
+        `An der Freiladerampe stehen die Schaufeln in der Ecke.${rest(v, 'standard')}`,
+      falkenried: (v) =>
+        `Anne Freiladerampe stehn die Schippen inne Ecke.${rest(v, 'falkenried')}`,
+    },
     'emil-kroll': {
       standard: (v) =>
         `Die Schotterverladung ruht bis morgen früh.${rest(v, 'standard')}`,

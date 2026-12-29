@@ -43,6 +43,7 @@ function filled(s: GameState, mine: number, shed: number) {
   set(s, 'goodsShed', 'Stückgut', shed);
   set(s, 'goodsShed', 'Expressgut', 0);
   set(s, 'goodsShed', 'Post', 0);
+  set(s, 'goodsShed', 'Kartoffeln', 0);
   return s;
 }
 

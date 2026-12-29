@@ -83,6 +83,24 @@ export function freeCapacity(s: GameState, id: IndustryId, c: Commodity) {
   return Math.max(0, config.capacity - stock(s, id, c) - inboundTo(s, id, c));
 }
 
+export function takesEverything(s: GameState, id: IndustryId) {
+  return !!industry(id, s).openDemand && s.linked?.partner !== id;
+}
+
+export function acceptance(s: GameState, id: IndustryId, c: Commodity) {
+  if (storeConfig(id, c, s)?.role !== 'input') return 0;
+  return takesEverything(s, id) ? Infinity : freeCapacity(s, id, c);
+}
+
+export function receive(s: GameState, id: IndustryId, c: Commodity, t: number) {
+  const store = storeState(s, id, c)!;
+  transfer(store, t);
+  if (!takesEverything(s, id)) return;
+  const sold = Math.max(0, store.amount - storeConfig(id, c, s)!.capacity);
+  transfer(store, -sold);
+  store.consumed += sold;
+}
+
 export function routeAllowed(from: IndustryId, to: IndustryId, s: GameState) {
   return (
     from !== to && !(industry(from, s).external && industry(to, s).external)

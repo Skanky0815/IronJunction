@@ -91,6 +91,41 @@ export const greetings = {
       'Allet verbucht, allet an seinem Platz.',
     ],
   },
+  'frieda-noack': {
+    openers: [
+      { from: 0, words: ['Guten Morgen!', 'Morjen!'] },
+      { from: 11, words: ['Guten Tag!', 'Tach!'] },
+      { from: 18, words: ['Guten Abend!', 'N’Abend!'] },
+    ],
+    supply: [
+      'Kohle an den Bansen, Ziegel an die Rampe. Andersherum heizt es sich schlecht.',
+      'Kohle an den Bansen, Ziejel an die Rampe. Andersrum heizt et sich schlecht.',
+    ],
+    parked: [
+      'Steht gut. Ich klopfe nur noch meine Pfeife aus, dann packen wir an.',
+      'Steht jut. Ick klopp bloß noch meine Pfeife aus, dann packen wa an.',
+    ],
+    working: [
+      'Wir laden noch ab. Lass den Wagen stehen, sonst liegt die Hälfte im Gleis.',
+      'Wir laden noch ab. Lass den Wagen stehn, sonst liegt die Hälfte im Jleis.',
+    ],
+    ready: [
+      '{n} {sind} leer. Ausgefegt habe ich auch, das kostet nichts extra.',
+      '{n} {sind} leer. Ausjefegt hab ick ooch, kost nischt extra.',
+    ],
+    closed: [
+      'Die Rampe ist zu. Wir entladen {hours} Uhr, danach entlade ich nur noch meinen Eintopf.',
+      'Die Rampe is zu. Wir entladen {hours} Uhr, danach entlad ick nur noch meinen Eintopp.',
+    ],
+    shortage: [
+      'Von hier sehe ich jeden Schornstein der Stadt. Wenn keine Ware kommt, rauchen bald nur noch deine Loks.',
+      'Von hier seh ick jeden Schornstein der Stadt. Wenn nischt ankommt, roochen bald nur noch deine Loks.',
+    ],
+    ok: [
+      'Aus allen Schornsteinen kommt Rauch. So habe ich die Stadt am liebsten.',
+      'Aus alle Schornsteine kommt Rauch. So hab ick die Stadt am liebsten.',
+    ],
+  },
   'gustav-martens': {
     closed: [
       '{station}. Am Kai wird nur {hours} Uhr verladen.',

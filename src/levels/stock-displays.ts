@@ -28,7 +28,7 @@ export type StockDisplay = {
   | {
       model: 'ramp';
       sources: readonly (StockSource & {
-        slot: 'logs' | 'freight' | 'potatoes' | 'grain' | 'coal';
+        slot: 'logs' | 'freight' | 'potatoes' | 'grain' | 'coal' | 'bricks';
       })[];
     }
   | { model: 'gravel'; sources: [StockSource] }

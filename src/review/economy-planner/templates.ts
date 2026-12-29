@@ -1,6 +1,6 @@
 import type { Commodity } from '../../shared/types';
-import { iconOf, type GoodsId } from './needs';
-import { TOWN_SIZES, TOWNS, type TownSize } from './towns';
+import { iconOf, type GoodsId } from '../../shared/needs';
+import { TOWN_SIZES, TOWNS, type TownSize } from '../../shared/towns';
 import { SPARE_PARTS, type Port, type Ramp, type Site } from './model';
 
 export type Category = 'producer' | 'processor' | 'consumer' | 'town';

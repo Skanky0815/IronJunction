@@ -1,5 +1,5 @@
 import type { Commodity } from '../../shared/types';
-import { accepts } from './needs';
+import { accepts } from '../../shared/needs';
 import { networkOf } from './base-network';
 import { wagonCarries, wagonCount, wagonFor, type WagonOption } from './goods';
 import {

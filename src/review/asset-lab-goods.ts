@@ -8,7 +8,11 @@ import {
 } from '../rendering/modular/assembly';
 import { paintAssemblyParts } from '../rendering/modular/drawing';
 import { goodsShedStockPart, freeRamp } from '../rendering/village-goods-shed';
-import { freeRampShapes, freeRampStock } from '../rendering/village-goods-ramp';
+import {
+  freeRampShapes,
+  freeRampStock,
+  rampEndWall,
+} from '../rendering/village-goods-ramp';
 import { gravelStockParts } from '../rendering/quarry-plant-model';
 import { bunkerParts } from '../rendering/coal-bunker-model';
 import { sawmillYard } from '../rendering/sawmill-yard';
@@ -51,7 +55,7 @@ function kleinwaldeRamp(): Part[] {
     {
       id: 'kw-ramp',
       origin: point(),
-      shapes: freeRampShapes(span),
+      shapes: [...freeRampShapes(span), ...rampEndWall(span)],
     },
     {
       id: 'kw-stock',

@@ -52,6 +52,8 @@ export const SETTLEMENT_PLAZAS: (Rect & { id: string })[] = [
   { id: 'kreuzung', left: 557, top: 252, right: 581, bottom: 272 },
   { id: 'vorplatz', left: 535, top: 292, right: 603, bottom: 314 },
   { id: 'ladestrasse', left: 603, top: 300, right: 806, bottom: 317 },
+  { id: 'strassenkurve', left: 806, top: 300, right: 833, bottom: 311 },
+  { id: 'freiladestrasse', left: 806, top: 311, right: 905, bottom: 320.3 },
   { id: 'bahnhofshof', left: 535, top: 314, right: 666, bottom: 329.5 },
 ];
 export const SCHOOL_YARD: Rect = {

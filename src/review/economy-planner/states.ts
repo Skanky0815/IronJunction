@@ -2,7 +2,7 @@ import type { Railway } from '../../shared/railways';
 import type { Commodity } from '../../shared/types';
 import type { PlannedLine, Point } from './model';
 import type { Amounts } from './templates';
-import type { TownSize } from './towns';
+import type { TownSize } from '../../shared/towns';
 
 export type Works = [name: string, inputs: Amounts, outputs: Amounts];
 export type Town = [

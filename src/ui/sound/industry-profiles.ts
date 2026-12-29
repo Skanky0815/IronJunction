@@ -27,6 +27,7 @@ const profiles = {
   saw: { door: 'woodDoor', work: 'saw', pitch: 0 },
   mine: { door: 'ironDoor', work: 'mine', pitch: 0 },
   goodsShed: { door: 'bellshop', work: 'cart', pitch: 0 },
+  freeRamp: { door: 'ironDoor', work: 'cart', pitch: 60 },
   bw: { door: 'ironDoor', work: 'coalwork', pitch: -210 },
   kwLogs: { door: 'woodDoor', work: 'horse', pitch: -165 },
   kwCoal: { door: 'ironDoor', work: 'cart', pitch: 130 },

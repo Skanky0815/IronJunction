@@ -32,6 +32,13 @@ export const objects: LevelObject[] = [
     tracks: ['goodsShed'],
     site: shedSite,
   },
+  {
+    kind: 'ramp',
+    id: 'falkenried',
+    track: 'freeRamp',
+    slope: 'start',
+    bunker: { track: 'townCoal', offset: 1.4, inset: 2, bays: 2 },
+  },
 ];
 
 export const DEPOT_APRON = [

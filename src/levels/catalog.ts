@@ -66,6 +66,7 @@ export type LevelData = {
     markings?: import('./markings').MapMarkings;
     terrain: import('./terrain').Terrain;
     yardFills?: Point[][];
+    sandGround?: Point[][];
     wireUnderpasses?: Readonly<Record<string, { edge: string; side: 1 | -1 }>>;
     bed?: {
       base: 'sand' | 'ballast';

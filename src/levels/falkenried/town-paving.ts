@@ -1,3 +1,4 @@
+import { bend, southBend, streetEnd } from './ramp-yard';
 import { southRoads } from './south-town';
 import { PLAZA_OVAL, PIT } from './square';
 import type { TownPaving, TownRect } from '../scenery';
@@ -27,16 +28,21 @@ const corner = [
   [561.2, 233.5],
   [554.6, 233.5],
 ].map(([x, y]) => ({ x, y }));
+const points = (list: number[][]) => list.map(([x, y]) => ({ x, y }));
 const outline = [
-  [534.5, 292],
-  [603, 292],
-  [603, 294.5],
-  [580.5, 294.5],
-  [580.5, 300],
-  [806, 300],
-  [806, 317],
-  [534.5, 317],
-].map(([x, y]) => ({ x, y }));
+  ...points([
+    [534.5, 292],
+    [603, 292],
+    [603, 294.5],
+    [580.5, 294.5],
+    [580.5, 300],
+  ]),
+  ...bend({ x: 806, y: 300 }, { x: 833, y: 311 }),
+  { x: 905, y: 311 },
+  ...streetEnd,
+  ...southBend.toReversed(),
+  { x: 534.5, y: 317 },
+];
 export function districtPaving(
   p: Bounds,
   street: { x: number; width: number },

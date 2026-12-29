@@ -1,7 +1,7 @@
 import type { CargoOrder, GameState, TransportOrder } from '../shared/types';
 import { bulkGoods } from './bulk-goods';
 import { demandMatched } from './economy-demand';
-import { EPSILON, available, freeCapacity } from './economy-state';
+import { EPSILON, acceptance, available } from './economy-state';
 import { orderDuration } from './economy-wagons';
 
 export function openPlan(o: CargoOrder) {
@@ -60,7 +60,7 @@ function reclaimStock(s: GameState, t: TransportOrder, wanted: number) {
 function extendTransport(s: GameState, t: TransportOrder, wanted: number) {
   const room = bulkGoods(t.commodity)
     ? wanted
-    : freeCapacity(s, t.to, t.commodity);
+    : acceptance(s, t.to, t.commodity);
   reclaimStock(s, t, Math.min(wanted, room));
   const extra = Math.min(wanted, room, available(s, t.from, t.commodity));
   if (extra <= EPSILON) return 0;

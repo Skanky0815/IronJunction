@@ -28,8 +28,8 @@ describe('Feierabendmeldung der Anschlüsse', () => {
     { hour: 16, sites: ['saw'], speakers: ['willi-boettcher'] },
     {
       hour: 17,
-      sites: ['mine', 'goodsShed'],
-      speakers: ['emil-kroll', 'paul-ebert'],
+      sites: ['mine', 'goodsShed', 'freeRamp'],
+      speakers: ['emil-kroll', 'paul-ebert', 'frieda-noack'],
     },
   ])(
     'meldet den Ladeschluss um $hour Uhr genau einmal',

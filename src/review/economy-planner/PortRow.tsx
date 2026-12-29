@@ -6,7 +6,7 @@ import type { PortBalance } from './analysis';
 import { ChainRequest } from './ChainRequest';
 import { removePort, setPort } from './draft';
 import { pieces, RELEASE_NAMES, releaseOf, wagonFor, wagonPace } from './goods';
-import { accepts, goodsOf, isNeed } from './needs';
+import { accepts, goodsOf, isNeed } from '../../shared/needs';
 import { portName, type PortRef } from './model';
 import { connectSupplier, suppliersOf } from './share';
 import { Suppliers } from './Suppliers';

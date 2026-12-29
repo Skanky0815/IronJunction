@@ -32,8 +32,8 @@ import {
   connectSupplier,
   shareEvenly,
 } from '../../src/review/economy-planner/share';
-import { NEED_IDS, NEEDS } from '../../src/review/economy-planner/needs';
-import { TOWN_SIZES, TOWNS } from '../../src/review/economy-planner/towns';
+import { NEED_IDS, NEEDS } from '../../src/shared/needs';
+import { TOWN_SIZES, TOWNS } from '../../src/shared/towns';
 import type { Draft } from '../../src/review/economy-planner/model';
 import {
   goodsBalances,

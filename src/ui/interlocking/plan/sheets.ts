@@ -14,7 +14,13 @@ export type Sheet = {
 const falkenried: Sheet = {
   width: 1240,
   rows: [
-    { goodsShedEnd: 480, sawJunction: 1220 },
+    {
+      goodsShedEnd: 480,
+      goodsJunction: 640,
+      townCoalEnd: 720,
+      freeRampEnd: 780,
+      sawJunction: 1220,
+    },
     { g4East: 725 },
     { b: 380, c: 805 },
     { bw: 334, g2West: 450, cw: 851 },
@@ -34,7 +40,7 @@ const falkenried: Sheet = {
     { depot: 96, mineJunction: 1220 },
   ],
   bends: {
-    goodsShed: [[679, 0]],
+    goodsLead: [[679, 0]],
     g4: [[426, 1]],
     g4o: [[759, 1]],
     g0: [
@@ -52,6 +58,7 @@ const falkenried: Sheet = {
     east: 'Lindenau',
     depot: 'Bw',
     goodsShedEnd: 'Schuppen',
+    freeRampEnd: 'Rampe',
     sawJunction: 'Sägewerk',
     mineJunction: 'Zeche',
   },

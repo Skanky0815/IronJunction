@@ -26,6 +26,9 @@ function stockCase(s: GameState, id: IndustryId): GreetingCase | null {
 const supplied = (s: GameState, id: IndustryId) =>
   s.economy.transports.some((t) => t.to === id && !finished(t));
 
+const anyShortage = (s: GameState, id: IndustryId) =>
+  industryState(s, id).recipes.some((r) => r.status === 'shortage');
+
 function loadingCase(
   s: GameState,
   id: IndustryId,
@@ -42,6 +45,7 @@ function loadingCase(
     return supplied(s, id) ? 'supply' : 'ok';
   if (jobs.some((o) => o.phase === 'pending')) return 'supply';
   if (stockCase(s, id) === 'full') return 'full';
+  if (anyShortage(s, id)) return supplied(s, id) ? 'supply' : 'shortage';
   return 'ok';
 }
 

@@ -6,7 +6,7 @@ import { reportableWait } from './cargo-stock';
 import { settleUnloaded } from './settlement';
 import { hasLocomotive } from './engine-guards';
 import { emit } from './engine-events';
-import { isQuarry, openAt, siteIndustry, siteLabel } from './industries';
+import { isQuarry, openAt, siteIndustry, siteAt } from './industries';
 import { loadingFacility } from './station-loading';
 import {
   needsGang,
@@ -54,7 +54,7 @@ function startParked(s: GameState, o: CargoOrder) {
   const action = o.operation === 'load' ? 'Beladen' : 'Entladen';
   emit(
     s,
-    `Wagen ${s.vehicles[o.vehicleId].number} am ${siteLabel(o.site, s)} abgestellt: ${action} beginnt.`,
+    `Wagen ${s.vehicles[o.vehicleId].number} ${siteAt(o.site, s)} abgestellt: ${action} beginnt.`,
   );
 }
 

@@ -233,7 +233,7 @@ test('instances models, skips what is out of view and casts tree and canopy shad
   expect(still.instances).toBeGreaterThan(200);
   expect(still.culled).toBeGreaterThan(250);
   expect(still.geometries).toBeLessThan(still.meshes - 250);
-  expect(still.drawCalls).toBeLessThan(430);
+  expect(still.drawCalls).toBeLessThan(450);
   expect(still.passes).toBeLessThanOrEqual(42);
   expect(still.treeCards).toBeGreaterThan(10);
   expect(still.treeGroups).toBeGreaterThan(0);

@@ -1,4 +1,4 @@
-import type { IndustryConfig } from '../../simulation/industry-config';
+import type { Hours, IndustryConfig } from '../../simulation/industry-config';
 import {
   flow,
   store,
@@ -7,6 +7,47 @@ import {
   LINDENAU,
   depotIndustry,
 } from '../industry-kit';
+import { townRecipes, townSupply } from '../town-supply';
+export const FALKENRIED_SUPPLY = townSupply('stadt', {
+  Kohle: 30,
+  Ziegel: 15,
+  Kartoffeln: 6,
+  Seefisch: 6,
+  Stückgut: 12,
+  Expressgut: 2,
+});
+const TOWN_HOURS: Hours = [[7, 19]];
+const LINDENAU_JUNCTION: IndustryConfig = {
+  ...LINDENAU,
+  openDemand: true,
+  stores: [
+    ...LINDENAU.stores,
+    store('Schnittholz', 'input', [20, 0, 0, 0]),
+    store('Ziegel', 'output', [90, 45, 0, 0]),
+    store('Kartoffeln', 'output', [40, 20, 0, 0]),
+  ],
+  recipes: [
+    ...LINDENAU.recipes,
+    {
+      name: 'Kohlenzufuhr',
+      inputs: [],
+      outputs: [flow('Kohle', 2.5)],
+      duration: HOUR,
+    },
+    {
+      name: 'Ziegelei',
+      inputs: [],
+      outputs: [flow('Ziegel', 1)],
+      duration: HOUR,
+    },
+    {
+      name: 'Kartoffelaufkommen',
+      inputs: [],
+      outputs: [flow('Kartoffeln', 0.5)],
+      duration: HOUR,
+    },
+  ],
+};
 export const INDUSTRIES: IndustryConfig[] = [
   {
     id: 'saw',
@@ -66,7 +107,7 @@ export const INDUSTRIES: IndustryConfig[] = [
       {
         name: 'Brechen',
         inputs: [],
-        outputs: [flow('Schotter', 8)],
+        outputs: [flow('Schotter', 9.5)],
         duration: HOUR,
       },
     ],
@@ -90,26 +131,15 @@ export const INDUSTRIES: IndustryConfig[] = [
       store('Post', 'input', [10, 4, 3, 8]),
       store('Bier', 'input', [30, 0, 0, 0]),
       store('Seefisch', 'input', [20, 0, 5, 15]),
+      store('Kartoffeln', 'input', [20, 8, 5, 17]),
     ],
     recipes: [
-      {
-        name: 'Ortsversorgung',
-        inputs: [flow('Stückgut', 1)],
-        outputs: [],
-        duration: HOUR,
-      },
-      {
-        name: 'Expressgutausgabe',
-        inputs: [flow('Expressgut', 1)],
-        outputs: [],
-        duration: HOUR,
-      },
-      {
-        name: 'Fischverkauf',
-        inputs: [flow('Seefisch', 1)],
-        outputs: [],
-        duration: HOUR,
-      },
+      ...townRecipes(FALKENRIED_SUPPLY, TOWN_HOURS, [
+        'Stückgut',
+        'Expressgut',
+        'Seefisch',
+        'Kartoffeln',
+      ]),
       {
         name: 'Postzustellung',
         inputs: [flow('Post', 0.5)],
@@ -117,14 +147,38 @@ export const INDUSTRIES: IndustryConfig[] = [
         duration: HOUR,
       },
     ],
-    hours: [[7, 19]],
+    hours: TOWN_HOURS,
     loading: [
       [9, 12],
       [14, 17],
     ],
+    secondsPerTonne: { Kartoffeln: 75 },
+    unloadGangs: 2,
+  },
+  {
+    id: 'freeRamp',
+    recipient: 'für die Freiladerampe',
+    name: 'Freiladerampe',
+    external: false,
+    siding: 'freeRamp',
+    contact: 'frieda-noack',
+    report: 'loading',
+    loadingSide: -1,
+    tracks: {
+      townCoal: { name: 'Ladestraße', side: -1, goods: ['Kohle'] },
+      freeRamp: { name: 'Rampe', side: -1, goods: ['Ziegel'] },
+    },
+    stores: [
+      store('Kohle', 'input', [60, 30, 30, 58]),
+      store('Ziegel', 'input', [45, 20, 16, 30]),
+    ],
+    recipes: townRecipes(FALKENRIED_SUPPLY, TOWN_HOURS, ['Kohle', 'Ziegel']),
+    hours: TOWN_HOURS,
+    loading: [[9, 17]],
+    secondsPerTonne: { Kohle: 90 },
     unloadGangs: 1,
   },
-  LINDENAU,
+  LINDENAU_JUNCTION,
   {
     id: 'westhafen',
     contact: 'gustav-martens',

@@ -1,8 +1,8 @@
 import { supplierIds } from '../../shared/railways';
 import { isCommodity } from './goods';
-import { accepts, isNeed } from './needs';
+import { accepts, isNeed } from '../../shared/needs';
 import { port } from './templates';
-import { TOWN_SIZES } from './towns';
+import { TOWN_SIZES } from '../../shared/towns';
 import { baseStations } from './base-network';
 import {
   SPARE_PARTS,

@@ -13,7 +13,9 @@ describe('Beladen bei …', () => {
     });
     expect(confirm.disabled).toBe(true);
     fireEvent.click(picker());
-    const option = within(screen.getByRole('listbox')).getByRole('option');
+    const option = within(screen.getByRole('listbox')).getByRole('option', {
+      name: /Westhafen/,
+    });
     expect(option.textContent).toBe(
       'Sägewerk · SchnittholzLager 2 t → Westhafen',
     );

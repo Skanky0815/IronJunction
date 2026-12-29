@@ -1,4 +1,4 @@
-import type { Commodity } from '../../shared/types';
+import type { Commodity } from './types';
 
 export type Need = 'Lebensmittel' | 'Brennstoff' | 'Baustoffe' | 'Konsumgüter';
 export type GoodsId = Commodity | Need;

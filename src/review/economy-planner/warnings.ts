@@ -1,6 +1,6 @@
 import { commodityName } from '../../shared/commodity-name';
 import type { Analysis, FlowResult, PortBalance } from './analysis';
-import { accepts } from './needs';
+import { accepts } from '../../shared/needs';
 import { RELEASE_NAMES, releaseOf } from './goods';
 import { portName, portOf, rounded, SPARE_PARTS, type Site } from './model';
 import { tonnes } from '../../ui/ledger/format';

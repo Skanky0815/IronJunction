@@ -49,8 +49,8 @@ function parked(v: Vars, d: Dialect) {
   const word = countWord(Number(v.count), d);
   const count = `${word[0].toUpperCase()}${word.slice(1)}`;
   return d === 'standard'
-    ? `${count} Wagen am ${v.site} zum ${v.action} abgestellt. Die Arbeit beginnt nach fünf Minuten.`
-    : `${count} Wagen am ${v.site} zum ${v.action} abjestellt. In fünf Minuten jeht et los.`;
+    ? `${count} Wagen ${v.site} zum ${v.action} abgestellt. Die Arbeit beginnt nach fünf Minuten.`
+    : `${count} Wagen ${v.site} zum ${v.action} abjestellt. In fünf Minuten jeht et los.`;
 }
 
 const goal = (v: Vars) => (v.goal ? `, Ziel: ${v.goal}` : '');

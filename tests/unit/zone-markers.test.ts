@@ -23,6 +23,7 @@ import {
   zoneEdgeMarkParts,
   zoneMarkerParts,
 } from '../../src/rendering/zone-marker-model';
+import { falkenriedLoading } from '../../src/levels/loading';
 
 const network = createWorld().network;
 const marks = zoneMarkerPlacements(network);
@@ -75,7 +76,7 @@ describe('zone markers in Falkenried', () => {
         across = (m.x - p.x) * normal.x + (m.y - p.y) * normal.y,
         offset =
           m.style === 'edge'
-            ? 1.7
+            ? falkenriedLoading[m.site]!.ramp!.offset
             : m.site === 'mine'
               ? 3.3
               : ZONE_MARKER_OFFSET;

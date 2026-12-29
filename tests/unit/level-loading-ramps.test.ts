@@ -38,8 +38,8 @@ it('behält die Ladekante, den Holzplatz und den Bansen in Kleinwalde bei', () =
   expect(site.span.length).toBeCloseTo(30);
   expect(site.span.height).toBeCloseTo(RAIL_LEVEL + 1.1);
   expect(site.yard!.length).toBeCloseTo(21);
-  expect(site.coal!.position.x).toBeCloseTo(303);
-  expect(site.coal!.position.y).toBeCloseTo(17.4);
+  expect(site.coal[0].position.x).toBeCloseTo(303);
+  expect(site.coal[0].position.y).toBeCloseTo(17.4);
   const d = level.stockDisplays.find((d) => d.model === 'ramp')!;
   const full = rampStockParts(s, d, [4, 4, 4, 4, 4]);
   expect(full[0].position.x).toBeCloseTo(295);

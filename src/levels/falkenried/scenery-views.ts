@@ -3,6 +3,8 @@ export const views = {
   weichenstrasse: { x: 376, y: 348, zoom: 18 },
   gueterschuppen: { x: 621, y: 310, zoom: 19 },
   laderampe: { x: 725, y: 310, zoom: 19 },
+  freiladerampe: { x: 855, y: 322, zoom: 13 },
+  rampenweiche: { x: 812, y: 329, zoom: 11 },
   uferweg: { x: 1020, y: 230, zoom: 5 },
   ladestrasse: { x: 716, y: 306, zoom: 6 },
   westfeld: { x: 358, y: 273, zoom: 4 },

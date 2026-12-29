@@ -29,6 +29,10 @@ function buildingYards(network: Network) {
       outline,
     })),
     ...network.interlockings.flatMap((box) => interlockingYard(network, box)),
+    ...(networkLevel(network)?.map.sandGround ?? []).map((outline) => ({
+      kind: 'track' as const,
+      outline,
+    })),
   ];
 }
 

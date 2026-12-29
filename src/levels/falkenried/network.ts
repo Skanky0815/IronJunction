@@ -87,7 +87,10 @@ const SHUNTING_ONLY = [
   'mine',
   'mineLead',
   'mineSiding',
+  'goodsLead',
   'goodsShed',
+  'townCoal',
+  'freeRamp',
 ];
 const TRACK_SPEEDS: Record<string, number> = {
   lead: 100,

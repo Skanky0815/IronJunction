@@ -30,13 +30,14 @@ export type RampObject = {
   kind: 'ramp';
   id: string;
   track: LoadingSite;
+  slope?: 'start' | 'end';
   timber?: {
     track: LoadingSite;
     offset: number;
     depth: number;
     piles: readonly (Point & { rows: number; halfLength: number })[];
   };
-  bunker?: { track: LoadingSite; offset: number; inset: number };
+  bunker?: { track: LoadingSite; offset: number; inset: number; bays?: number };
 };
 export type LevelObject = Building & { tracks?: readonly string[] };
 export type Yard = {

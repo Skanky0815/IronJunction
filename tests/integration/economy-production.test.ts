@@ -30,7 +30,7 @@ describe('Produktion und Lagerbestände', () => {
     run(s, 2 * HOUR);
     expect(logs.amount).toBeCloseTo(start[0] - 4, 6);
     expect(boards.amount).toBeCloseTo(start[1] + 3, 6);
-    expect(ballast.amount).toBeCloseTo(start[2] + 16, 6);
+    expect(ballast.amount).toBeCloseTo(start[2] + 19, 6);
     expect(boards.produced / logs.consumed).toBeCloseTo(0.75, 6);
     expect(status(s, 'saw').status).toBe('active');
   });

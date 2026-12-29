@@ -9,7 +9,7 @@ import {
   type Region,
   type Site,
 } from './model';
-import { isNeed, NEED_IDS, type Need } from './needs';
+import { isNeed, NEED_IDS, type Need } from '../../shared/needs';
 import {
   line,
   STATE_LINES,

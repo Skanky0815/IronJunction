@@ -4,7 +4,7 @@ import { moveSite, removeSite, setPort, updateSite } from './draft';
 import { FlowList } from './FlowList';
 import { COMMODITIES } from './goods';
 import { SPARE_PARTS, siteStatus, type Direction, type Site } from './model';
-import { NEED_IDS } from './needs';
+import { NEED_IDS } from '../../shared/needs';
 import { TownChoice } from './TownChoice';
 import { STATUS_NAMES } from './names';
 import { PortRow } from './PortRow';

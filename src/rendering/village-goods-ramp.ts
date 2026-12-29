@@ -13,6 +13,7 @@ export type RampSpan = {
   back: number;
   front: number;
   height: number;
+  slope?: 'start' | 'end';
 };
 
 const SAND = 0xb5a185;
@@ -86,29 +87,49 @@ function roadFace(r: RampSpan): Shape[] {
   ];
 }
 
+const slopesFromStart = (r: RampSpan) => r.slope === 'start';
+
+export function rampEndWall(r: RampSpan): Shape[] {
+  const y = r.back - 0.25,
+    depth = r.front - 0.08 - y,
+    atEnd = slopesFromStart(r),
+    x = atEnd ? r.x0 + r.length : r.x0 - 0.25;
+  return [
+    box(x, y, 0, 0.25, depth, r.height, BRICK, 'hutBrick'),
+    box(
+      atEnd ? x - 0.02 : x - 0.05,
+      y - 0.05,
+      r.height - 0.08,
+      0.32,
+      depth + 0.05,
+      0.1,
+      0x8f8b82,
+      'platformStone',
+    ),
+  ];
+}
+
+function slopeFace(r: RampSpan, x1: number, x2: number): Shape {
+  const face = [
+    point(x1, r.back, r.height),
+    point(x2, r.back, 0.02),
+    point(x2, r.front, 0.02),
+    point(x1, r.front, r.height),
+  ];
+  return surface(x2 > x1 ? face : face.reverse(), SAND, 'trackSand');
+}
+
 function approach(r: RampSpan): Shape[] {
-  const x1 = r.x0 + r.length,
-    x2 = x1 + SLOPE,
+  const fromStart = slopesFromStart(r),
+    x1 = fromStart ? r.x0 : r.x0 + r.length,
+    x2 = fromStart ? x1 - SLOPE : x1 + SLOPE,
     side = (y: number) =>
       surface(
         [point(x1, y, 0), point(x2, y, 0), point(x1, y, r.height)],
         BRICK,
         'hutBrick',
       );
-  return [
-    surface(
-      [
-        point(x1, r.back, r.height),
-        point(x2, r.back, 0.02),
-        point(x2, r.front, 0.02),
-        point(x1, r.front, r.height),
-      ],
-      SAND,
-      'trackSand',
-    ),
-    side(r.back - 0.01),
-    side(r.front + 0.01),
-  ];
+  return [slopeFace(r, x1, x2), side(r.back - 0.01), side(r.front + 0.01)];
 }
 
 const ROWS = [-1.1, 0.4, 1.9, 3.4];
@@ -181,18 +202,43 @@ export function rampStockItems(r: RampSpan): Shape[][] {
   return [...ground, ...stacked];
 }
 
-export type RampLevels = { freight: number; potatoes: number; grain: number };
+export type RampLevels = {
+  freight: number;
+  potatoes: number;
+  grain: number;
+  bricks?: number;
+};
+
+function bricks(r: RampSpan, x: number, y: number): Shape[] {
+  return [
+    box(r.x0 + x - 0.6, y - 0.5, r.height, 1.2, 1, 0.1, PLANK, 'platformWood'),
+    box(
+      r.x0 + x - 0.55,
+      y - 0.45,
+      r.height + 0.1,
+      1.1,
+      0.9,
+      0.85,
+      BRICK,
+      'hutBrick',
+    ),
+  ];
+}
 
 export function freeRampStock(r: RampSpan, levels: RampLevels): Shape[] {
-  const spots = cells().filter(({ x }) => x <= r.length - 0.8);
+  const spots = cells()
+    .filter(({ x }) => x <= r.length - 0.8)
+    .map((c) => (slopesFromStart(r) ? { ...c, x: r.length - c.x } : c));
   const section = spots.length / 3;
   const freight = shownShare(spots.slice(0, section), levels.freight);
+  const stacks = shownShare(spots.slice(0, section), levels.bricks ?? 0);
   const potatoes = shownShare(
     spots.slice(section, 2 * section),
     levels.potatoes,
   );
   const grain = shownShare(spots.slice(2 * section), levels.grain);
   return [
+    ...stacks.flatMap(({ x, y }) => bricks(r, x, y)),
     ...freight.flatMap(({ x, y, i }) =>
       i % 3 === 1 ? barrel(r, x, y) : crate(r, x, y, r.height, i),
     ),

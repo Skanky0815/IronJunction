@@ -1,6 +1,6 @@
 import type { Commodity } from '../../shared/types';
 import type { Analysis, FlowResult } from './analysis';
-import { isNeed, NEED_IDS, type GoodsId, type Need } from './needs';
+import { isNeed, NEED_IDS, type GoodsId, type Need } from '../../shared/needs';
 import { rounded, type Line, type StationNode } from './model';
 
 export type GoodsLoad = {

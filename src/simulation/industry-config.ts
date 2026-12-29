@@ -21,6 +21,7 @@ export type IndustryConfig = {
   contact?: import('../shared/characters').CharacterId;
   name: string;
   external: boolean;
+  openDemand?: boolean;
   siding: LoadingSite | null;
   loadingSide?: -1 | 1;
   tracks?: Partial<

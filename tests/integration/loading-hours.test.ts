@@ -43,7 +43,7 @@ describe('Verladezeiten', () => {
     expect(remaining()).toEqual(before);
     s.time = 14 * HOUR - 0.05;
     tick(s);
-    expect(s.orders.filter((o) => o.phase === 'working')).toHaveLength(1);
+    expect(s.orders.filter((o) => o.phase === 'working')).toHaveLength(2);
     expect(remaining()).not.toEqual(before);
   });
 

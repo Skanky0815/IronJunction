@@ -2,10 +2,12 @@ import {
   bunker,
   QUARRY_CHUTE_REACH,
   shedRamp,
+  villageRamp,
   type LoadingPlan,
 } from '../loading-kit';
 export const sawZone = { from: 62, to: 105 };
 export const shedZone = { from: 16, to: 64 };
+export const TOWN_COAL_ZONE_LENGTH = 21;
 export const falkenriedLoading: LoadingPlan = {
   saw: {
     approach: 'Zum',
@@ -26,7 +28,22 @@ export const falkenriedLoading: LoadingPlan = {
     plate: 'Ladestelle · Güterschuppen',
     ramp: shedRamp,
     bounds: { kind: 'end', ...shedZone },
-    hint: 'am Güterschuppen oder an der Freiladerampe',
+    hint: 'am Güterschuppen oder an seiner Rampe',
+  },
+  townCoal: {
+    approach: 'Zur',
+    plate: 'Ladestraße · Kohle',
+    loadingCrew: true,
+    bounds: { kind: 'end', from: 4, to: 4 + TOWN_COAL_ZONE_LENGTH },
+    hint: 'an der Ladestraße zwischen Handweiche und Rampe',
+  },
+  freeRamp: {
+    approach: 'Zur',
+    plate: 'Freiladerampe',
+    loadingCrew: true,
+    ramp: villageRamp,
+    bounds: { kind: 'start', from: 8, to: 48 },
+    hint: 'zwischen den Markierungen der Rampenkante',
   },
   mine: {
     approach: 'Zum',
