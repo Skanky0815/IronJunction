@@ -30,7 +30,7 @@ function passageTravel(parts: PlacedPart[]) {
 }
 export function localDoors(parts: PlacedPart[], motion: LocalMotion) {
   const travel = passageTravel(parts);
-  const hinged = parts.some((p) => p.id === 'local:hold');
+  const hinged = parts.some((p) => p.id === 'local:door-frame:1');
   const cargo = motion.cargo ?? motion;
   const t = motion.doorSide ? Math.min(1, Math.max(0, motion.door)) : 0;
   return parts.filter(entry).map((p) => {

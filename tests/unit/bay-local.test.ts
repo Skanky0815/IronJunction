@@ -3,6 +3,12 @@ import { brakeEquipment } from '../../src/simulation/freight-brakes';
 import { vehicleBrakemanParts } from '../../src/rendering/vehicle-brakeman';
 import { expect, it } from 'vitest';
 import { placedLocal, localCars } from '../../src/rendering/bay-local';
+import { american } from '../../src/shared/bay-local-spec';
+import {
+  AISLE_DOORWAY,
+  doorLeafWidth,
+  LUGGAGE_DOORWAY,
+} from '../../src/rendering/hinged-end-door';
 import { localDoors } from '../../src/rendering/bay-local-motion';
 import { point, transform } from '../../src/rendering/modular/assembly';
 import {
@@ -89,6 +95,8 @@ for (const key of [
           const original = parts.find((q) => q.id === p.id)!;
           if (p.id.includes(':gate:'))
             expect(p.angle !== original.angle).toBe(p.id.endsWith(':' + side));
+          else if (american(key) && p.id !== 'local:service')
+            expect(p.position).toEqual(original.position);
           else
             expect(
               Math.hypot(
@@ -124,11 +132,15 @@ it('opens the service compartment independently of the platform gates', () => {
   expect(changed.map((p) => p.id)).toEqual(['local:service']);
 });
 
-it.each([-1, 1])(
-  'swings the GEP 13 end doors into the luggage room on side %i',
-  (side) => {
+it.each([
+  ['wueGep', LUGGAGE_DOORWAY],
+  ['wueBC39', AISLE_DOORWAY],
+  ['wueC72', AISLE_DOORWAY],
+] as const)('swings the end doors of %s into the car', (key, doorway) => {
+  const width = doorLeafWidth(doorway);
+  for (const side of [-1, 1])
     for (const yaw of [0, 0.5, Math.PI]) {
-      const parts = placedLocal('wueGep', yaw);
+      const parts = placedLocal(key, yaw);
       const opened = localDoors(parts, {
         door: 1,
         doorSide: side,
@@ -139,10 +151,9 @@ it.each([-1, 1])(
         const rest = parts.find((p) => p.id === id)!;
         const open = opened.find((p) => p.id === id)!;
         expect(open.position).toEqual(rest.position);
-        const tip = transform(point(0, end * 1.116), open.position, open.angle);
+        const tip = transform(point(0, end * width), open.position, open.angle);
         const local = Math.cos(yaw) * tip.x + Math.sin(yaw) * tip.y;
-        expect(local * end).toBeCloseTo(localCars.wueGep.half - 0.083 - 1.116);
+        expect(local * end).toBeCloseTo(localCars[key].half - 0.083 - width);
       }
     }
-  },
-);
+});

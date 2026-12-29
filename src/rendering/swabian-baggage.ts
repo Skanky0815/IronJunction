@@ -10,13 +10,12 @@ import type { Container } from './scene';
 const { half: h, centers } = swabianModels.wueGep;
 const green = 0x485039,
   iron = 0x292c25,
-  oak = 0x865537,
-  brass = 0xe5bd66;
+  oak = 0x865537;
 const ends = [-1, 1];
-const part = (id: string, shapes: Part['shapes'], origin = p()): Part => ({
+const part = (id: string, shapes: Part['shapes']): Part => ({
   id: 'local:' + id,
   parent: 'local',
-  origin,
+  origin: p(),
   shapes,
 });
 
@@ -101,51 +100,6 @@ function slider(s: number) {
     box(0.58, s * 1.68 - 0.02, 1.73, 0.26, 0.04, 0.055, iron),
   ]);
 }
-function leafPanels(e: number) {
-  const panel = (from: number, z: number, w: number, t: number, c: number) =>
-    box(
-      Math.min(0, e * 0.056),
-      Math.min(e * from, e * (from + w)),
-      z,
-      0.056,
-      w,
-      t,
-      c,
-      c === green ? 'coachPaint' : undefined,
-    );
-  return [
-    panel(0, 1.225, 1.116, 0.955, green),
-    panel(0, 2.92, 1.116, 0.15, green),
-    ...[0, 0.97].map((y) => panel(y, 2.18, 0.146, 0.74, green)),
-    ...[2.18, 2.44, 2.68, 2.91].map((z) => panel(0.108, z, 0.9, 0.025, oak)),
-  ];
-}
-function doorStop(e: number) {
-  const strip = (y: number, z: number, w: number, t: number) =>
-    box(e * (h - 0.015) - 0.012, y, z, 0.024, w, t, iron);
-  return part('door-frame:' + e, [
-    ...ends.map((s) => strip(s * 0.545 - 0.015, 1.19, 0.03, 1.89)),
-    strip(-0.53, 3.04, 1.06, 0.04),
-    strip(-0.53, 1.19, 1.06, 0.05),
-  ]);
-}
-function doorLeaf(e: number) {
-  const x = e * 0.028 - 0.008,
-    grip = (z: number) => p(e * 0.09, e, z);
-  return part(
-    'door:' + e,
-    [
-      ...leafPanels(e),
-      glazed(box(x, e * 0.558 - 0.412, 2.18, 0.016, 0.824, 0.74, WAGON_GLASS)),
-      ...[1.45, 2.75].map((z) =>
-        tube(p(0, 0, z), p(0, 0, z + 0.14), 0.018, iron),
-      ),
-      tube(grip(1.82), grip(2.055), 0.02, brass),
-    ],
-    p(e * (h - 0.083), -e * 0.558),
-  );
-}
-export const luggageDoors = (e: number) => [doorStop(e), doorLeaf(e)];
 export function luggageSpace(loaded: boolean) {
   return [
     ...ends.map(slider),

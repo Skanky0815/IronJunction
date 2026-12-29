@@ -1,4 +1,9 @@
 import { cap, gables, roofZ, roofPaint } from './local-roof-cap';
+import {
+  AISLE_DOORWAY,
+  hingedEndDoor,
+  LUGGAGE_DOORWAY,
+} from './hinged-end-door';
 import * as baggage from './swabian-baggage';
 import * as gear from './swabian-bogies';
 import { serviceDoor } from './local-service-door';
@@ -227,6 +232,8 @@ function wall(v: LocalKey, s: number) {
 }
 function end(v: LocalKey, e: number, h: number) {
   const x = e * (h - 0.043);
+  const way = v === 'wueGep' ? LUGGAGE_DOORWAY : AISLE_DOORWAY;
+  const half = american(v) ? way.half : 0.56;
   const parts = endWallWithOpening(
     {
       at: x - 0.04,
@@ -238,9 +245,9 @@ function end(v: LocalKey, e: number, h: number) {
       color: green,
       material: 'coachPaint',
     },
-    { from: -0.56, to: 0.56, bottom: 1.19, top: 3.08 },
+    { from: -half, to: half, bottom: 1.19, top: 3.08 },
   );
-  const leaf = v === 'wueGep' ? baggage.luggageDoors(e) : [door(e, h)];
+  const leaf = american(v) ? hingedEndDoor(e, h, way) : [door(e, h)];
   return [endPanel(e, h, x, parts), ...leaf];
 }
 function endPanel(e: number, h: number, x: number, parts: Part['shapes']) {
