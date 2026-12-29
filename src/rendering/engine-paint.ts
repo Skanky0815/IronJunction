@@ -1,6 +1,9 @@
 import type { Part } from './modular/assembly';
 import { LOCO_PAINT as c } from './loco-paint';
 import { G81 } from './g81-spec';
+export const oldenburgPaint = [
+  0x304637, 0x425947, 0x883b30, 0x622b21, 0xc0a164,
+] as const;
 export const badenPaint = [0x1c1c1d, 0x29292a, 0x733931, 0x592c27] as const;
 export const wuerttembergPaint = [
   0x333538, 0x414345, 0x71372e, 0x542a24,

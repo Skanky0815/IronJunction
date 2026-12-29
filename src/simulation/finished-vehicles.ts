@@ -12,6 +12,7 @@ import { workVariants } from '../shared/work-wagon-variants';
 const LOCOMOTIVES = new Set([
   't3',
   't51',
+  't51o',
   't52',
   't6',
   't7',

@@ -10,7 +10,7 @@ import { t5Number, cityNumber } from '../../src/shared/t11-geometry';
 
 const purchase = (
   serial: number,
-  key: 't51' | 't52' | 't6' | 't7' | 't8' | 't10' = 't51',
+  key: 't51' | 't51o' | 't52' | 't6' | 't7' | 't8' | 't10' = 't51',
 ) =>
   purchasedVehicle({
     id: 'kauf-' + serial,
@@ -29,6 +29,21 @@ it('trennt bei der T 5.1 Käufe und Dienstloks und lässt ungerade Nummern frei'
   expect(first.purchaseCost).toBe(53000);
   expect(exhaustKind(first)).toBe('tank');
   expect(steamPoints(first).radius).toBe(0.8);
+});
+
+it('trennt Oldenburger Kauf- und Dienstnummern auch nach der letzten Lieferung', () => {
+  const loco = purchase(1, 't51o');
+  expect(loco.number).toBe('T 5.1 · 185');
+  expect(purchase(2, 't51o').number).toBe('T 5.1 · 187');
+  expect(cityNumber('t51o', 2, 'service')).toBe('T 5.1 · 207');
+  const numbers = Array.from({ length: 12 }, (_, i) => [
+    cityNumber('t51o', i + 1, 'service'),
+    purchase(i + 1, 't51o').number,
+  ]).flat();
+  expect(new Set(numbers).size).toBe(24);
+  expect(loco.purchaseCost).toBe(53000);
+  expect(exhaustKind(loco)).toBe('tank');
+  expect(steamPoints(loco)).toEqual(steamPoints(purchase(1)));
 });
 
 it('vergibt bei der T 5.2 ungerade Nummern für Kauf und Dienst', () => {
@@ -87,6 +102,8 @@ it.each([
   ['t7', -1, 3.7],
   ['t6', 1, 9],
   ['t6', -1, 9],
+  ['t51o', 1, 6.8],
+  ['t51o', -1, 6.8],
   ['t51', 1, 6.8],
   ['t51', -1, 6.8],
   ['t52', 1, 6.95],

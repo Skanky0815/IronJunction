@@ -130,6 +130,11 @@ export function cityRunners(key: CityKey) {
 export const cityLayouts = {
   ...baseLayouts,
   ...t13Layouts,
+  t51o: {
+    ...baseLayouts.t51,
+    model: 'Oldenburgische T 5.1',
+    number: 'T 5.1 · 185',
+  },
   t9w: {
     ...baseLayouts.t93,
     model: t9Models.t9w,
@@ -138,7 +143,7 @@ export const cityLayouts = {
 };
 export type CityVariant = keyof typeof cityLayouts;
 export const cityBase = (key: CityVariant): CityKey =>
-  isT13(key) ? 't11' : key === 't9w' ? 't93' : key;
+  isT13(key) ? 't11' : key === 't51o' ? 't51' : key === 't9w' ? 't93' : key;
 export const cityVariants = Object.keys(cityLayouts) as CityVariant[];
 export const cityKey = (model: string | undefined): CityVariant =>
   cityVariants.find((k) => cityLayouts[k].model === model) ?? 't11';

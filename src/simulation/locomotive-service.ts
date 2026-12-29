@@ -194,6 +194,7 @@ export const serviceClasses: Partial<
   preussen: prussianServices,
   mecklenburg: { VII: prussianServices['P 4.2'] },
   oldenburg: {
+    'T 5.1': prussianServices['T 5.1'],
     'P 4.2': {
       ...prussianServices['P 4.2'],
       info: 'Verbundlok für Personen- und leichte Eilzüge bis 90 km/h. Der größere Tender fasst 20 m³ Wasser.',

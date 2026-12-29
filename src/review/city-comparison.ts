@@ -27,6 +27,9 @@ export const compareT6 = () =>
 export const compareT52 = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 't52';
+export const compareT51O = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 't51o';
 export const compareT51 = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 't51';
@@ -58,6 +61,7 @@ export const compareCity = () =>
   compareT7() ||
   compareT6() ||
   compareT52() ||
+  compareT51O() ||
   compareT51() ||
   compareT91() ||
   compareT92() ||
@@ -70,6 +74,7 @@ function comparisonKeys(): CityVariant[] {
   if (compareT7()) return ['t7'];
   if (compareT6()) return ['t6'];
   if (compareT52()) return ['t52'];
+  if (compareT51O()) return ['t51o', 't51'];
   if (compareT51()) return ['t51'];
   if (compareT91()) return ['t91', 't92'];
   if (compareT131P()) return ['t131', 't131p'];
@@ -123,6 +128,7 @@ export const cityStorage = () =>
   (compareT7() ? 'ironjunction.assetLab.t7.v1' : null) ??
   (compareT6() ? 'ironjunction.assetLab.t6.v1' : null) ??
   (compareT52() ? 'ironjunction.assetLab.t52.v1' : null) ??
+  (compareT51O() ? 'ironjunction.assetLab.t51o.v1' : null) ??
   (compareT51() ? 'ironjunction.assetLab.t51.v1' : null) ??
   (compareT131P() ? 'ironjunction.assetLab.t131p.v1' : null) ??
   (compareT131() ? 'ironjunction.assetLab.t131.v1' : null) ??

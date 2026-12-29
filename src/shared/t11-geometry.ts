@@ -36,6 +36,14 @@ export function cityNumber(
   index: number,
   use: 'purchase' | 'service',
 ) {
+  if (key === 't51o') {
+    const n = 2 * (index - 1) + (use === 'service' ? 1 : 0);
+    const numbers = [
+      185, 186, 187, 207, 208, 216, 217, 218, 226, 227, 228, 236, 256, 257, 258,
+      269, 270, 271, 279, 280,
+    ];
+    return 'T 5.1 · ' + (numbers[n] ?? 281 + n - numbers.length);
+  }
   if (key === 't10')
     return 'T 10 · ' + (6213 + 2 * (index - 1) + (use === 'service' ? 1 : 0));
   if (key === 't8')

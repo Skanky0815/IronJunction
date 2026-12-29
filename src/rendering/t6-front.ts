@@ -1,3 +1,4 @@
+import { wheelArch, wheelClearance } from './t11-wheel-arch';
 import { point as p } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
 import { T11 as c, t11Part } from './t11-spec';
@@ -54,7 +55,7 @@ export function wittfeldApron() {
   ]);
 }
 const axle = cityLayouts.t6.leadingAxle;
-const clearance = c.leadingRadius + 0.08;
+const clearance = wheelClearance;
 export const archStart = axle - clearance;
 const archEnd = axle + clearance;
 const archTop = 1.12;
@@ -69,38 +70,11 @@ const cheekProfile: [number, number][] = [
   [5.49, 1.435],
   [archEnd, 1.435],
 ];
-function wheelArch(y: number) {
-  const arc = Array.from({ length: 15 }, (_, i) => {
-    const angle = (Math.PI * i) / 14;
-    return [
-      axle - clearance * Math.cos(angle),
-      c.leadingRadius + clearance * Math.sin(angle),
-    ];
-  });
-  const face = (x: number, z: number, depth: number) => p(x, y + depth, z);
-  return arc.slice(1).flatMap(([x, z], i) => {
-    const [a, b] = arc[i];
-    const edge = (depth: number) => [
-      face(a, b, depth),
-      face(x, z, depth),
-      face(x, archTop, depth),
-      face(a, archTop, depth),
-    ];
-    return [
-      surface(edge(0), c.red),
-      surface(edge(0.14).reverse(), c.red),
-      surface(
-        [face(a, b, 0), face(a, b, 0.14), face(x, z, 0.14), face(x, z, 0)],
-        c.red,
-      ),
-    ];
-  });
-}
 function frameBridge(y: number) {
   const opening = 4.5,
     end = 4.69;
   return [
-    ...wheelArch(y),
+    ...wheelArch(y, axle, archTop),
     box(
       archStart,
       y,

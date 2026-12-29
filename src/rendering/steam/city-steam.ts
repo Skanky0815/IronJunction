@@ -17,6 +17,7 @@ function citySteam(
     radius,
   };
 }
+const t51Steam = citySteam('t51', at(2.41, 1.12, 0.94), at(-1.78, 0, 3.35));
 export const citySteamPoints = {
   [cityLayouts.t10.model]: citySteam(
     't10',
@@ -43,11 +44,8 @@ export const citySteamPoints = {
     at(2.81, 1.12, 0.94),
     at(-1.78, 0, 3.35),
   ),
-  [cityLayouts.t51.model]: citySteam(
-    't51',
-    at(2.41, 1.12, 0.94),
-    at(-1.78, 0, 3.35),
-  ),
+  [cityLayouts.t51.model]: t51Steam,
+  [cityLayouts.t51o.model]: t51Steam,
   [cityLayouts.t91.model]: citySteam('t91', at(3.93, 1.12, 0.675)),
   [cityLayouts.t92.model]: citySteam('t92', at(2.45, 1.12, 0.675)),
 };

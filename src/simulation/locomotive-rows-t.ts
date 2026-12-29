@@ -53,6 +53,20 @@ export const unionRows: [LocomotiveRow, 'oldenburg' | 'elsass' | 'preussen'][] =
   [
     [
       {
+        ...tenderRows.find((r) => r.key === 't51')!,
+        key: 't51o',
+        serial: '185',
+        since: 1907,
+        weight: 53.1,
+        built: 20,
+        use: 'Personenzüge',
+        info: 'Oldenburger Tenderlok nach preußischem Vorbild für den Personenzugdienst.',
+        source: 'https://de.wikipedia.org/wiki/Oldenburgische_T_5.1',
+      },
+      'oldenburg',
+    ],
+    [
+      {
         ...tenderRows.find((r) => r.key === 't13')!,
         key: 't13o',
         serial: '219',

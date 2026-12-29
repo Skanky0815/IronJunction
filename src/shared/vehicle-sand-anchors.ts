@@ -62,6 +62,7 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische T 7': [anchor('sand:fill', 'body', citySand.t7)],
   'Preußische T 6': [anchor('sand:fill', 'body', citySand.t6)],
   'Preußische T 5.2': [anchor('sand:fill', 'body', citySand.t52)],
+  'Oldenburgische T 5.1': [anchor('sand:fill', 'body', citySand.t51)],
   'Preußische T 5.1': [anchor('sand:fill', 'body', citySand.t51)],
   'Preußische T 9.1': [anchor('sand:fill', 'body', citySand.t91)],
   'Preußische T 9.2': [anchor('sand:fill', 'body', citySand.t92)],

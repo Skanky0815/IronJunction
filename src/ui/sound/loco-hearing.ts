@@ -28,6 +28,7 @@ export function exhaustKind(v: Pick<Vehicle, 'model' | 'length'>): ExhaustKind {
   if (
     v.model === 'Preußische T 6' ||
     v.model === 'Preußische T 5.2' ||
+    v.model === 'Oldenburgische T 5.1' ||
     v.model === 'Preußische T 5.1' ||
     v.model === VIB.model ||
     v.model === WT5.model

@@ -221,6 +221,7 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
   'Preußische T 7': cabLadder(T7_CAB.door, 1.5, 0.855 - T7_LOWER),
   'Preußische T 6': cabLadder(-2.97 - cityOffsets.t6.cab, 1.5, 0.955),
   'Preußische T 5.2': cabLadder(-2.97 - cityOffsets.t52.cab, 1.5, 0.955),
+  'Oldenburgische T 5.1': cabLadder(-2.97 - cityOffsets.t51.cab, 1.5, 0.955),
   'Preußische T 5.1': cabLadder(-2.97 - cityOffsets.t51.cab, 1.5, 0.955),
   'Preußische T 9.1': cabLadder(-2.97 - cityOffsets.t91.cab, 1.5, 0.955),
   'Preußische T 9.2': cabLadder(-2.97 - cityOffsets.t92.cab, 1.5, 0.955),

@@ -62,7 +62,6 @@ export type LocomotiveClass = {
   assumed: string[];
   source: string;
 };
-
 function sandCapacity(key: string) {
   const capacities: Record<string, number> = {
     itv: 200,
@@ -71,6 +70,7 @@ function sandCapacity(key: string) {
     dxi: 100,
     ptl: 50,
     t3: 100,
+    t51o: 150,
     t51: 150,
     t52: 150,
     t91: 150,

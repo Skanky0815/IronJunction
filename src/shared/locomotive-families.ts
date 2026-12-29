@@ -7,6 +7,13 @@ import { earlyKeys, earlyKey, isG12, g12Keys } from './g12-family';
 import { isT18, t18Keys } from './t18-geometry';
 const families = [
   {
+    id: 't51',
+    keys: ['t51', 't51o'],
+    matches: (model: string) =>
+      model === 'Preußische T 5.1' || model === 'Oldenburgische T 5.1',
+    title: 'T 5.1 · Tenderlok',
+  },
+  {
     id: 'p42',
     keys: [...p42Keys],
     matches: isP42,

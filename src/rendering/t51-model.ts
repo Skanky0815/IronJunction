@@ -1,3 +1,4 @@
+import { wheelArch, wheelClearance } from './t11-wheel-arch';
 import { point as p, type Part } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { T11 as c, t11Part } from './t11-spec';
@@ -13,15 +14,32 @@ const g = cityLayouts.t51;
 const d = cityExtension('t51');
 const rear = c.cabRear - d;
 const front = -2.13;
+function frameSide(s: number, end: number) {
+  const y = s * 0.58 - 0.07;
+  const deckStep = 3.85 + d;
+  const frontEdge = end - 0.08;
+  const top = c.frontBufferBeamTopZ - 1.12;
+  const panel = (from: number, to: number, bottom: number) =>
+    box(from, y, bottom, to - from, 0.14, 1.12 - bottom, c.red);
+  const a = g.trailingAxle;
+  const b = g.leadingAxle;
+  return [
+    box(-end, y, 1.12, deckStep + end, 0.14, 0.245, c.red),
+    box(deckStep, y, 1.12, frontEdge - deckStep, 0.14, top, c.red),
+    panel(-end, a - wheelClearance, 0.38),
+    panel(a + wheelClearance, b - wheelClearance, 0.42),
+    panel(b + wheelClearance, frontEdge, 0.42),
+    ...[a, b].flatMap((x) => [
+      ...wheelArch(y, x, 1.12),
+      box(x - 0.12, s * 0.5 - 0.055, 0.85, 0.24, 0.11, 0.27, c.darkRed),
+    ]),
+  ];
+}
 export function berlinFrame() {
   const end = c.frameFront + d;
   return t11Part('frame', [
     ...[-1, 1].flatMap((s) => [
-      box(-end, s * 0.58 - 0.07, 1.04, end + 4.1, 0.14, 0.325, c.red),
-      box(-2.78, s * 0.58 - 0.07, 0.42, 5.56, 0.14, 0.62, c.red),
-      box(-end, s * 0.58 - 0.07, 0.38, end - 4, 0.14, 0.66, c.red),
-      box(4, s * 0.58 - 0.07, 0.28, end - 4, 0.14, 0.9, c.red),
-      ...[g.leadingAxle, g.trailingAxle].flatMap((x) => guides(x, s)),
+      ...frameSide(s, end),
       tube(p(-2.73, s * 1.03, 1.045), p(-1.61, s * 1.03, 1.045), 0.16, c.red),
       ...[-2.65, -1.69].map((x) =>
         box(x, s * 1.03 - 0.07, 1.16, 0.06, 0.14, 0.21, c.darkRed),
@@ -33,19 +51,6 @@ export function berlinFrame() {
     box(-end - 0.08, -1.29, 0.9, 0.16, 2.58, 0.28, c.red),
     tube(p(-4.84, -0.9, 0.52), p(-4.84, 0.9, 0.52), 0.19, c.red),
   ]);
-}
-function guides(x: number, s: number) {
-  const y = s * 0.55;
-  return [
-    ...[-1, 1].flatMap((a) => [
-      box(x + a * 0.235 - 0.055, y - 0.08, 0.37, 0.11, 0.16, 0.71, c.red),
-      box(x + a * 0.45 - 0.045, y - 0.08, 0.84, 0.09, 0.16, 0.27, c.darkRed),
-    ]),
-    box(x - 0.29, y - 0.08, 0.32, 0.58, 0.16, 0.075, c.darkRed),
-    box(x - 0.5, y - 0.08, 0.83, 1, 0.16, 0.065, c.red),
-    box(x - 0.38, y - 0.08, 0.895, 0.76, 0.16, 0.055, c.darkRed),
-    box(x - 0.18, y - 0.08, 0.95, 0.36, 0.16, 0.1, c.red),
-  ];
 }
 function splasher(s: number, x: number) {
   const side = s > 0 ? 0.66 : -0.96;

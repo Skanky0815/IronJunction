@@ -93,6 +93,12 @@ export function cityPlates(key: CityVariant): Plaque[] {
   if (key === 't7') return t7Plates;
   if (key === 't6') return wittfeldPlates;
   if (key === 't52') return wannseePlates;
+  if (key === 't51o')
+    return [
+      berlinPlates[0],
+      ['cab', -2.75, 1.3, 2.13, { text: 'G.O.E.', height: 0.122 }],
+      ['cab', -2.75, 1.3, 1.79, { text: 'T 5.1', height: 0.12 }],
+    ];
   if (key === 't51') return berlinPlates;
   if (key === 't91') return colognePlates;
   if (key === 't92')

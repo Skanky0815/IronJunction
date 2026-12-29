@@ -23,6 +23,7 @@ it.each([
   't6',
   't52',
   't51',
+  't51o',
   't91',
   't92',
   't93',
@@ -33,7 +34,7 @@ it.each([
   const v = previewCity(key);
   expect(locomotiveClass(v.model)?.number).toBe(v.number);
   expect(offers().find((o) => o.model === v.model)?.suppliers).toContain(
-    key === 't13o' || key === 't131'
+    key === 't51o' || key === 't13o' || key === 't131'
       ? 'oldenburg'
       : key === 't13el'
         ? 'elsass'
@@ -82,6 +83,16 @@ it.each([
   }
 });
 
+it('gruppiert beide T 5.1 im Fuhrpark', () => {
+  const group = fleetEntries.find((g) =>
+    g.variants.some((v) => v.model === 'Oldenburgische T 5.1'),
+  );
+  expect(group?.variants.map((v) => v.label)).toEqual([
+    'Preußen',
+    'Oldenburg',
+  ]);
+});
+
 it('gruppiert die württembergische T 9 mit der T 9.3 im Fuhrpark', () => {
   const group = fleetEntries.find((g) =>
     g.variants.some((v) => v.model === 'Württembergische T 9'),
@@ -92,7 +103,17 @@ it('gruppiert die württembergische T 9 mit der T 9.3 im Fuhrpark', () => {
   ]);
 });
 
-it.each(['t10', 't8', 't7', 't6', 't52', 't51', 't92', ...t13Keys] as const)(
+it.each([
+  't10',
+  't8',
+  't7',
+  't6',
+  't52',
+  't51',
+  't51o',
+  't92',
+  ...t13Keys,
+] as const)(
   'führt das Gestänge und die offenen Luken von %s im Spiel wie im Gesamtmodell',
   (key) => {
     const motion = { rotation: 1.04, coal: 0.6, sand: 1, water: 0.8 };

@@ -10,6 +10,7 @@ import {
   compareT7,
   compareT6,
   compareT52,
+  compareT51O,
   compareT51,
   compareT91,
   compareT92,
@@ -50,6 +51,7 @@ export function berlinCatalogue() {
     ...t11Catalogue('t7'),
     ...t11Catalogue('t6'),
     ...t11Catalogue('t52'),
+    ...t11Catalogue('t51o'),
     ...t11Catalogue('t51'),
     ...t11Catalogue('t91'),
     ...t11Catalogue('t92'),
@@ -159,6 +161,7 @@ function berlinTitle() {
   if (compareT7()) return 'Preußische T 7 · 6209';
   if (compareT6()) return 'Preußische T 6 · Berlin 2201';
   if (compareT52()) return 'Preußische T 5.2 · 6207';
+  if (compareT51O()) return 'Oldenburgische T 5.1 · 185';
   if (compareT51()) return 'Preußische T 5.1 · 6206';
   if (compareT91()) return 'T 9.1 · Cöln 7270 und T 9.2 · Mainz 1832';
 }
