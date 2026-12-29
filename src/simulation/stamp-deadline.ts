@@ -1,6 +1,5 @@
 import { staffCall } from './level-voices';
 import type { GameState, TimetableEntry } from '../shared/types';
-import { emit } from './engine-events';
 import { book } from './ledger';
 import { radio } from './radio';
 import {
@@ -48,10 +47,13 @@ export function chargeLateStamp(s: GameState, e: TimetableEntry) {
     `${label(e)} · verspätet abgestempelt`,
     ref(e),
   );
-  emit(
+  const earlier = s.timetable.entries.filter(
+    (x) => x !== e && x.stampPenalty === 'late',
+  );
+  inspectorNotice(
     s,
-    `${label(e)} verspätet abgestempelt: ${STAMP_LATE_FINE} M Strafe.`,
-    'warning',
+    `${label(e)} zu spät abgestempelt: ${STAMP_LATE_FINE} M Strafe.`,
+    { code: 'stamp-late', turn: String(earlier.length) },
   );
 }
 
@@ -64,13 +66,21 @@ function forgetStamp(s: GameState, e: TimetableEntry) {
     `${label(e)} · Abstempeln vergessen`,
     ref(e),
   );
-  if (entry) inspectorNotice(s, e);
+  if (!entry) return;
+  inspectorNotice(
+    s,
+    `${label(e)} wurde nicht im Zugmeldebuch abgestempelt. Dafür wurden ${STAMP_FORGOTTEN_FINE} M Strafe im Kassenbuch gebucht.`,
+    { code: 'stamp' },
+  );
 }
 
-function inspectorNotice(s: GameState, e: TimetableEntry) {
-  const facts = `${label(e)} wurde nicht im Zugmeldebuch abgestempelt. Dafür wurden ${STAMP_FORGOTTEN_FINE} M Strafe im Kassenbuch gebucht.`;
+function inspectorNotice(
+  s: GameState,
+  facts: string,
+  tone: { code: string; turn?: string },
+) {
   const call = {
-    line: { id: 'fine' as const, vars: { facts, code: 'stamp' } },
+    line: { id: 'fine' as const, vars: { facts, ...tone } },
     role: 'inspector' as const,
     ...staffCall(s, 'inspector'),
     targets: [],

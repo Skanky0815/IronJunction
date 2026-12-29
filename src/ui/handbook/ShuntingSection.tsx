@@ -1,4 +1,9 @@
 import { ShuntingIconLegend } from './ShuntingIconLegend';
+import {
+  CAB_FINES,
+  SPEED_TOLERANCE_KMH,
+} from '../../simulation/cab-violations';
+import { mark } from '../ledger/format';
 import { Section } from './Figure';
 
 function ShuntingIntro() {
@@ -82,10 +87,25 @@ function CabDriving() {
       <p>
         Ohne Ziel folgt die Lok den gestellten Weichen. Für einen festen Halt
         wähle über „Fahrweg“ ein Gleis oder einen Wagen. Die Lok hält bei
-        Pufferkontakt. Kupple im Stand. Für Signale, Rangiergrenzen und
-        Geschwindigkeit bist du selbst verantwortlich.
+        Pufferkontakt. Kupple im Stand.
       </p>
+      <CabRules />
     </>
+  );
+}
+function CabRules() {
+  return (
+    <p>
+      Bei Signalen, Rangiergrenzen und Tempo bremst dich niemand. Die
+      Bahnaufsicht schreibt aber mit: Ein Signal bei Halt zu überfahren kostet{' '}
+      {mark(CAB_FINES['cab-signal'], 0)}, eine Rangierhalttafel ohne Zustimmung{' '}
+      {mark(CAB_FINES['cab-limit'], 0)}. Am Signal holst du dir die Zustimmung
+      per Funk. Die Freigabe über die Tafel gibst du im Stellwerk, nachdem du
+      die Fahrtrichtung gewählt hast. Fährst du mehr als {SPEED_TOLERANCE_KMH}{' '}
+      km/h zu schnell, zahlst du {mark(CAB_FINES['cab-speed'], 0)}, erneut erst
+      nach dem Abbremsen. Das Fahrpult zeigt das erlaubte Tempo und kündigt ein
+      niedrigeres auf dem Fahrweg an.
+    </p>
   );
 }
 function CabRadioGuide() {

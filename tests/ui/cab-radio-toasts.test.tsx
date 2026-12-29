@@ -67,3 +67,17 @@ it('blendet im Westhafen fremde Meldungen nur während der Selbstfahrt aus', () 
   g.send({ kind: 'return' });
   expect(screen.getByText(/other/)).toBeTruthy();
 });
+
+it('zeigt Strafen der Bahnaufsicht auch während der Selbstfahrt neben dem Funk', () => {
+  const s = radioYard();
+  const signal = s.network.signals.find((x) => x.id === 'Sp2')!;
+  const { length } = s.network.edges.gleis1.geometry;
+  signal.position = { edgeId: 'gleis1', distance: length - 82, direction: -1 };
+  const g = receiver(s);
+  g.send({ kind: 'direction', value: 75 });
+  g.send({ kind: 'brake', value: 0 });
+  g.send({ kind: 'throttle', value: 60 });
+  g.run(12);
+  expect(screen.getByText(/bei Halt überfahren/)).toBeTruthy();
+  expect(screen.getByText(/Albrecht|Bahnaufsicht/)).toBeTruthy();
+});

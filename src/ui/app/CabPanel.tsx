@@ -1,3 +1,4 @@
+import { CabLimit } from './CabLimit';
 import { cabStartReason } from '../../simulation/cab-start';
 import { CabRadio, CabReply } from './CabRadio';
 import type { CabLook } from '../../rendering/world-view-types';
@@ -370,6 +371,7 @@ function Tools({
       <CabRadio ctx={ctx} c={c} send={send} />
       {!c.cab!.request && <Couple {...props} />}
       <RouteControl {...props} send={send} />
+      <CabLimit state={ctx.state} c={c} />
       {props.look && (
         <button aria-expanded={expanded} onClick={() => expand(!expanded)}>
           Fahrpult

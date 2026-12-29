@@ -89,6 +89,21 @@ const FACTS: [VoiceLine, string[]][] = [
   ],
 ];
 
+it('wechselt Albrechts Bemerkungen und bleibt bei unbekanntem Anlass sprachfähig', () => {
+  const say = (code: string, turn: string) =>
+    voiceText(
+      { id: 'fine', vars: { facts: 'Beleg.', code, turn } },
+      'albrecht-von-hagen',
+      'standard',
+    );
+  for (const code of ['stamp-late', 'cab-signal', 'cab-limit', 'cab-speed']) {
+    const lines = ['0', '1', '2'].map((turn) => say(code, turn));
+    expect(new Set(lines).size).toBe(3);
+    expect(say(code, '3')).toBe(lines[0]);
+  }
+  expect(say('unbekannt', '1')).toContain('in die Akte');
+});
+
 const speakers = Object.keys(CHARACTERS) as CharacterId[];
 
 it('keeps every fact in both dialects for every speaker', () => {

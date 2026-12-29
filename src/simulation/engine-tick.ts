@@ -6,6 +6,7 @@ import { tickProgram } from './service-program';
 import { tickTable } from './turntable';
 import { dispatchLocalLoads } from './local-delivery';
 import { reportApproach } from './cab-distance';
+import { judgePassing, judgeSpeed } from './cab-violations';
 import { extendRolling } from './cab-rolling';
 import { cabAcceleration, parkCab } from './cab';
 import { reportService } from './service-radio';
@@ -172,10 +173,12 @@ function motionAllowed(s: GameState, c: Consist, motion: Motion) {
 }
 function applyMotion(s: GameState, c: Consist, motion: Motion, dt: number) {
   if (c.cab) reportApproach(s, c, motion.distance);
+  judgePassing(s, c, motion.distance);
   c.head += motion.distance;
   const authority = s.reservations.find((r) => r.consistId === c.id)!;
   pruneReservation(s, c, authority);
   c.speed = motion.speed;
+  judgeSpeed(s, c);
   c.acceleration = motion.acceleration;
   c.status = motionStatus(c, motion.acceleration);
   wearVehicles(s, c, motion.distance, dt);

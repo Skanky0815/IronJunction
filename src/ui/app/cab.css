@@ -76,6 +76,15 @@
   color: var(--instrument-white);
   min-width: 64px;
 }
+.cab-limit {
+  font-variant-numeric: tabular-nums;
+  color: var(--cab-reading);
+}
+.cab-limit[data-fast='true'] {
+  color: var(--instrument-white);
+  font-weight: bold;
+  text-decoration: underline;
+}
 .cab-controls strong {
   display: block;
   text-align: center;

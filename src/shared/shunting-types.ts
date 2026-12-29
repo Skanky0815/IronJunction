@@ -88,4 +88,5 @@ export type Cab = {
   brake: number;
   locoBrake: number;
   rolling?: boolean;
+  speeding?: true;
 };

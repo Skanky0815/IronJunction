@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { GameState, TimetableEntry } from '../../src/shared/types';
 import { applyCommand, tick } from '../../src/simulation/engine';
+import { stationKeys } from '../../src/shared/district';
+import { startStation } from '../../src/simulation/district';
 import { createWorld } from '../../src/simulation/world';
 import { validateSave } from '../../src/persistence/save';
 import { changeServiceDay } from '../../src/simulation/day-end';
@@ -67,7 +69,20 @@ describe('Abstempeln mit Frist', () => {
     ]);
     expect(fees(s)[0].amount).toBe(TRAIN_FEE.passenger);
     expect(entry.stampPenalty).toBe('late');
-    expect(inspector(s)).toEqual([]);
+    expect(inspector(s)).toHaveLength(1);
+    expect(inspector(s)[0].radio?.line?.vars).toMatchObject({
+      code: 'stamp-late',
+      turn: '0',
+    });
+  });
+
+  it('lässt Albrecht verspätete Stempel in jeder Station kommentieren', () => {
+    for (const id of stationKeys) {
+      const s = startStation(id, false);
+      train(s, STAMP_GRACE + 1);
+      applyCommand(s, stamp as never);
+      expect(inspector(s), id).toHaveLength(1);
+    }
   });
 
   it('bucht vergessene Züge einmal und Albrecht meldet sich', () => {

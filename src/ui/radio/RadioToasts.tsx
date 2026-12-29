@@ -59,7 +59,9 @@ function MoreButton({ more, onOpen }: { more: number; onOpen: () => void }) {
 function visibleCalls(ctx: AppCtx, toasts: RadioToast[]) {
   const cab = ctx.state.consists.find((c) => c.cab);
   if (!cab) return toasts;
-  return toasts.filter((t) => cabCall(cab, t.event));
+  return toasts.filter(
+    (t) => cabCall(cab, t.event) || t.event.radio?.role === 'inspector',
+  );
 }
 
 export function RadioToasts({ ctx }: { ctx: AppCtx }) {
