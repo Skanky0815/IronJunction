@@ -1,6 +1,6 @@
 import { railwayCodes } from '../../shared/railways';
 import type { Mark } from '../../rendering/lettering/ownership/marks';
-import type borders from './germany-1920.json';
+import type borders from '../../shared/germany-1920.json';
 
 export type Region = {
   id: Exclude<keyof typeof borders, 'other' | 'hessen'>;

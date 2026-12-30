@@ -1,0 +1,317 @@
+.line-overview-dialog {
+  --badge-gold: var(--railway-gold);
+  --badge-red: var(--railway-red);
+  width: 1240px;
+  height: 860px;
+  max-height: calc(100dvh - var(--topbar-height) - 50px);
+}
+.line-overview-dialog .app-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.line-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.line-path b {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.line-path .railway-badge {
+  width: 26px;
+  height: 26px;
+}
+.line-path-home {
+  margin-left: auto;
+}
+.line-map {
+  position: relative;
+  min-height: 320px;
+  overflow: hidden;
+  background: var(--map-ground);
+  --badge-ground: var(--map-ground);
+}
+.line-map::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 3px double var(--ink);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.line-map > svg {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.line-map > svg:active {
+  cursor: grabbing;
+}
+.line-map text {
+  fill: var(--ink);
+  font-size: 18px;
+  text-anchor: middle;
+}
+.line-map-title {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 6px;
+  background: var(--map-ground);
+  font:
+    italic 15px/1.35 Georgia,
+    serif;
+  pointer-events: none;
+}
+.line-map-title b {
+  display: block;
+  font-size: 18px;
+}
+.line-map-title .railway-badge {
+  width: 46px;
+  height: 46px;
+}
+.line-map-zoom {
+  position: absolute;
+  z-index: 1;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  gap: 6px;
+}
+.line-map-zoom button {
+  min-width: 40px;
+  min-height: 40px;
+}
+.line-map-source {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+.line-map-source a {
+  color: inherit;
+}
+.map-button {
+  cursor: pointer;
+  outline: none;
+}
+.map-ground {
+  fill: var(--map-ground);
+}
+.map-rail {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.map-rail.is-main {
+  stroke-width: 6;
+}
+.map-rail.is-double {
+  stroke-width: 4;
+}
+.line-map .map-distance {
+  font-size: 17px;
+}
+.map-reach {
+  fill: transparent;
+}
+.map-mark,
+.map-border rect {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 4;
+}
+.map-place text,
+.map-border text,
+.realm-marker text {
+  font-family: Georgia, serif;
+  font-weight: 700;
+}
+.map-place text,
+.realm-marker text,
+.line-offer {
+  paint-order: stroke;
+  stroke: var(--map-ground);
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+.map-place text {
+  font-size: 20px;
+}
+.map-place text.is-large {
+  font-size: 22px;
+}
+.map-place .map-duty,
+.map-border .map-via,
+.realm-marker .map-duty {
+  font-family: inherit;
+  font-weight: 400;
+}
+.map-place .map-duty,
+.line-map .line-offer {
+  font-size: 15px;
+}
+.is-home > .map-mark {
+  fill: var(--green-800);
+  stroke: var(--green-600);
+}
+.map-button:hover > .map-mark,
+.map-button:hover > rect {
+  stroke: var(--gold-600);
+}
+.map-button:focus-visible > .map-mark,
+.map-button:focus-visible > rect,
+.map-button.is-active > .map-mark,
+.map-button.is-active > rect {
+  stroke: var(--gold-500);
+  stroke-width: 7;
+}
+.map-border rect {
+  fill: var(--map-land);
+  stroke-width: 2.5;
+}
+.map-shield {
+  fill: var(--map-ground);
+}
+.map-border .map-via {
+  font-size: 15px;
+}
+.map-crest .railway-badge {
+  width: 40px;
+  height: 40px;
+}
+.line-train rect {
+  fill: var(--paper);
+  stroke: var(--rust-700);
+  stroke-width: 2.5;
+}
+.line-train line {
+  stroke: var(--rust-700);
+  stroke-width: 2;
+}
+.line-train circle {
+  fill: var(--rust-700);
+  stroke: var(--map-ground);
+  stroke-width: 2;
+}
+.line-map .line-train text {
+  fill: var(--rust-700);
+  font-size: 17px;
+  font-weight: 650;
+}
+.line-train.is-running rect {
+  fill: var(--green-800);
+  stroke: var(--green-800);
+}
+.map-button.line-train:is(.is-active, :focus-visible) > rect {
+  stroke: var(--gold-500);
+  stroke-width: 5;
+}
+.line-train.is-running line {
+  stroke: var(--green-600);
+}
+.line-train.is-running circle {
+  fill: var(--green-600);
+}
+.line-map .line-train.is-running text {
+  fill: var(--on-accent);
+}
+.line-train-halt {
+  stroke: var(--rust-700);
+  stroke-width: 3;
+}
+.line-block-mark {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.realm-land path {
+  fill: var(--map-land);
+  stroke: var(--map-frontier, var(--site-map-line));
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  fill-rule: evenodd;
+}
+.realm-land .is-open {
+  cursor: pointer;
+}
+.realm-land .is-open:hover path {
+  filter: brightness(1.1) saturate(1.5);
+}
+.realm-lines {
+  stroke: var(--ink);
+  stroke-width: 2.4;
+  pointer-events: none;
+}
+.realm-lines .map-casing {
+  stroke: var(--map-ground);
+  stroke-width: 5;
+}
+.line-map .realm-sea {
+  fill: var(--map-sea, var(--site-map-sea));
+  font:
+    italic 17px Georgia,
+    serif;
+}
+.realm-marker > .map-mark {
+  fill: var(--paper);
+  stroke-width: 1.6;
+}
+.realm-marker.is-home > .map-mark,
+.realm-marker:focus-visible > .map-mark {
+  stroke-width: 4;
+}
+.realm-marker text {
+  font-size: 13px;
+  stroke-width: 3.5;
+}
+.realm-marker .map-duty {
+  font-size: 10px;
+}
+.line-map [data-railway] {
+  --map-land: color-mix(
+    in srgb,
+    var(--map-tint) var(--map-wash),
+    var(--map-ground)
+  );
+  --map-tint: var(--map-other);
+}
+.line-map [data-railway='preussen'] {
+  --map-tint: var(--map-preussen);
+}
+.line-map [data-railway='bayern'] {
+  --map-tint: var(--map-bayern);
+}
+.line-map [data-railway='sachsen'] {
+  --map-tint: var(--map-sachsen);
+}
+.line-map [data-railway='wuerttemberg'] {
+  --map-tint: var(--map-wuerttemberg);
+}
+.line-map [data-railway='baden'] {
+  --map-tint: var(--map-baden);
+}
+.line-map [data-railway='mecklenburg'] {
+  --map-tint: var(--map-mecklenburg);
+}
+.line-map [data-railway='oldenburg'] {
+  --map-tint: var(--map-oldenburg);
+}
+@media (max-width: 860px) {
+  .line-map-title {
+    display: none;
+  }
+  .line-path-home {
+    margin-left: 0;
+  }
+}

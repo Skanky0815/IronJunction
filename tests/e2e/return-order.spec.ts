@@ -10,7 +10,7 @@ test('Wagen am Bild ziehen und mit der Tastatur verschieben', async ({
   await page.getByRole('button', { name: 'Bahnhof Lindenau' }).click();
   await page
     .getByRole('region', { name: 'Details' })
-    .getByRole('button', { name: /^Üb .* öffnen$/ })
+    .getByRole('button', { name: /^Üb .* Rückfahrt planen$/ })
     .click();
   const cards = page
     .getByRole('group', { name: 'Fahrzeuge ab Lok' })

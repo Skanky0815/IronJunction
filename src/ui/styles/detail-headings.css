@@ -1,0 +1,23 @@
+.line-detail h3,
+.detail-section,
+.detail-sub {
+  margin: 0;
+  color: var(--ink);
+  font-family: Georgia, serif;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.line-detail h3 {
+  margin-bottom: 8px;
+  font-size: 20px;
+}
+.detail-section {
+  margin: 26px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-2);
+  font-size: 16px;
+}
+.detail-sub {
+  margin-bottom: 8px;
+  font-size: 13px;
+}

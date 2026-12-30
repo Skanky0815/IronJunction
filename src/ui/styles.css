@@ -10,8 +10,12 @@
 @import './styles/vehicles.css';
 @import './styles/vehicle-art.css';
 @import './styles/traffic.css';
+@import './styles/line-map.css';
 @import './styles/line-overview.css';
+@import './styles/line-sheet.css';
 @import './styles/economy.css';
+@import './styles/detail-headings.css';
+@import './styles/neighbour-transfer.css';
 @import './styles/industry-greeting.css';
 @import './styles/menu.css';
 @import './styles/theme-dark.css';

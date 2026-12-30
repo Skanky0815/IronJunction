@@ -11,7 +11,12 @@ import { applyCommand } from '../../src/simulation/engine';
 import { configurePassenger } from '../../src/simulation/passenger';
 import { configureThrough } from '../../src/simulation/through';
 import { virtualLength } from '../../src/simulation/virtual-line';
+import { lineOverview } from '../../src/ui/line-overview/line-overview-view';
 import { renderShell } from './harness';
+
+function heading(name: string) {
+  return within(detail()).getByRole('heading', { name });
+}
 
 function line(s: GameState, id: 'east' | 'west') {
   return s.lineBlocks.find((l) => l.id === id)!;
@@ -102,22 +107,22 @@ describe('Streckenübersicht', () => {
     const dialog = openOverview();
     const corridor = within(dialog).getByTestId('line-corridor-east');
     const trains = within(corridor).getAllByRole('button', { name: /^(P|Dg)/ });
-    expect(trains.map((b) => b.textContent!.slice(1))).toEqual([
+    expect(trains.map((b) => b.textContent!.slice(2))).toEqual([
       'P 1001',
       'Dg 6701',
     ]);
-    expect(trains[0].className).toContain('is-waiting');
+    expect(trains[0].classList.contains('is-waiting')).toBe(true);
     expect(trains[0].getAttribute('aria-label')).toContain(
       'wartet am Einfahrsignal Falkenried',
     );
-    expect(trains[1].className).toContain('is-running');
+    expect(trains[1].classList.contains('is-running')).toBe(true);
     expect(trains[1].getAttribute('aria-label')).toContain(
       'fährt in Abschnitt 2/3',
     );
     expect(trains[0].textContent![0]).toBe('◀');
     const west = within(dialog).getByTestId('line-train-uebergabe');
     expect(west.getAttribute('aria-label')).toContain('Falkenried → Westhafen');
-    expect(west.textContent![0]).toBe('◀');
+    expect(west.textContent![0]).toBe('▲');
   });
 
   it('nennt Verband und Empfänger der Übergabe, aber keine Zustellung im Durchgangszug', () => {
@@ -192,9 +197,10 @@ describe('Streckenübersicht', () => {
     }));
     east.accepted.push('c1');
     const game = renderShell(s, null);
-    openOverview();
-    fireEvent.click(screen.getByRole('button', { name: 'Bahnhof Lindenau' }));
-    expect(detail().textContent).toContain(`${tracks}/${tracks} Gleise belegt`);
+    const load = () =>
+      lineOverview(game.latest.state).find((l) => l.neighbourId === 'lindenau')!
+        .load;
+    expect(load()).toBe(`${tracks}/${tracks} Gleise belegt`);
     act(() =>
       game.latest.set((prev) => {
         const next = structuredClone(prev);
@@ -202,11 +208,9 @@ describe('Streckenübersicht', () => {
         return next;
       }),
     );
-    expect(detail().textContent).toContain(`${tracks}/${tracks} Gleise belegt`);
+    expect(load()).toBe(`${tracks}/${tracks} Gleise belegt`);
     game.run(2);
-    expect(detail().textContent).toContain(
-      `${tracks - 1}/${tracks} Gleise belegt`,
-    );
+    expect(load()).toBe(`${tracks - 1}/${tracks} Gleise belegt`);
   });
 
   it('fordert bereitstehende Wagen erst auf Knopfdruck gemeinsam an', () => {
@@ -223,7 +227,7 @@ describe('Streckenübersicht', () => {
     fireEvent.click(within(stock).getByRole('checkbox', { name: /SSml/ }));
     fireEvent.click(
       within(stock).getByRole('button', {
-        name: 'Übergabe mit 2 Fahrzeugen anfordern',
+        name: '2 Wagen anfordern',
       }),
     );
     expect(game.latest.state.freight?.stockIds).toHaveLength(2);
@@ -232,20 +236,20 @@ describe('Streckenübersicht', () => {
   });
 
   it('zeigt die Nachbarbahnhöfe unter der Karte statt in Betriebe', () => {
-    const s = createWorld();
-    const { tracks } = neighbourOf(s.network, 'east');
-    const game = renderShell(s, null);
+    const game = renderShell(createWorld(), null);
     openOverview();
     fireEvent.click(screen.getByRole('button', { name: 'Bahnhof Lindenau' }));
-    expect(detail().textContent).toContain(`0/${tracks} Gleise belegt`);
+    expect(heading('Lindenau')).toBeTruthy();
     expect(
       within(detail()).getByRole('region', { name: 'Bereitstehende Wagen' }),
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Bahnhof Westhafen' }));
-    expect(detail().textContent).toContain(
-      `0/${neighbourOf(s.network, 'west').tracks} Gleise belegt`,
-    );
+    expect(heading('Westhafen')).toBeTruthy();
+    expect(detail().textContent).not.toContain('Gleise belegt');
     expect(detail().textContent).toContain('Wagenbedarf melden');
+    expect(
+      within(detail()).queryByRole('heading', { name: 'Transporte' }),
+    ).toBeNull();
     expect(
       within(detail()).getByRole('region', { name: 'Bereitstehende Wagen' }),
     ).toBeTruthy();
@@ -259,6 +263,55 @@ describe('Streckenübersicht', () => {
     expect(
       screen.getByRole('dialog', { name: 'Streckenübersicht' }),
     ).toBeTruthy();
-    expect(detail().textContent).toContain(`0/${tracks} Gleise belegt`);
+    expect(heading('Lindenau')).toBeTruthy();
+  });
+
+  it('führt vom Gesamtnetz über die Nachbarn zurück zum Dienstort', () => {
+    renderShell(createWorld(), null);
+    const dialog = within(openOverview());
+    fireEvent.click(dialog.getByRole('button', { name: 'Gesamtnetz' }));
+    expect(dialog.queryByRole('region', { name: 'Details' })).toBeNull();
+    fireEvent.keyDown(dialog.getByRole('button', { name: 'Berlin' }), {
+      key: 'Enter',
+    });
+    fireEvent.click(dialog.getByRole('button', { name: 'Bahnhof Cottbus' }));
+    expect(detail().textContent).toContain('Moritzburg, 95 km');
+    fireEvent.click(
+      dialog.getByRole('button', { name: 'Sachsen über Moritzburg' }),
+    );
+    expect(
+      dialog.getByRole('group', { name: 'Streckenkarte Sachsen' }),
+    ).toBeTruthy();
+    fireEvent.click(
+      dialog.getByRole('button', { name: 'Zu meinem Dienstort' }),
+    );
+    expect(detail().textContent).toContain('Hier versiehst du deinen Dienst');
+  });
+
+  it('meldet für Bahnhöfe ohne eigene Strecke keine Züge', () => {
+    renderShell(createWorld(), null);
+    openOverview();
+    fireEvent.click(screen.getByRole('button', { name: 'Bahnhof Rosenburg' }));
+    expect(detail().textContent).toContain('keine Zugmeldungen');
+    expect(detail().textContent).not.toContain('Gleise belegt');
+  });
+
+  it('blendet die Karte für die Ortsinfos aus und beim Dienstort wieder ein', () => {
+    renderShell(createWorld(), null);
+    const dialog = within(openOverview());
+    const map = () => dialog.queryByRole('group', { name: /^Streckenkarte/ });
+    const hide = () =>
+      dialog.queryByRole('button', { name: 'Karte ausblenden' });
+    fireEvent.click(dialog.getByRole('button', { name: 'Bahnhof Lindenau' }));
+    fireEvent.click(hide()!);
+    expect(map()).toBeNull();
+    expect(heading('Lindenau')).toBeTruthy();
+    fireEvent.click(dialog.getByRole('button', { name: 'Karte einblenden' }));
+    expect(map()).toBeTruthy();
+    fireEvent.click(hide()!);
+    fireEvent.click(
+      dialog.getByRole('button', { name: 'Zu meinem Dienstort' }),
+    );
+    expect(map()).toBeTruthy();
   });
 });

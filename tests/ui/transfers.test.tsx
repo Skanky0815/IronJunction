@@ -20,7 +20,9 @@ function openOwnTransfer(neighbour: string) {
   const tile = openNeighbour(neighbour).querySelector(
     '.freight-request',
   ) as HTMLElement;
-  fireEvent.click(within(tile).getByRole('button', { name: /öffnen$/ }));
+  fireEvent.click(
+    within(tile).getByRole('button', { name: /(öffnen|Rückfahrt planen)$/ }),
+  );
 }
 
 describe('Übergabe über die gewählte Lok', () => {
@@ -148,7 +150,9 @@ describe('Rückfahrt der konkreten Übergabe', () => {
     const tile = openNeighbour('Westhafen').querySelector(
       '.freight-request',
     ) as HTMLElement;
-    fireEvent.click(within(tile).getByRole('button', { name: /öffnen$/ }));
+    fireEvent.click(
+      within(tile).getByRole('button', { name: /(öffnen|Rückfahrt planen)$/ }),
+    );
     const dialog = screen.getByRole('dialog', { name: 'Übergabe' });
     expect(
       within(dialog).getByRole('heading', {

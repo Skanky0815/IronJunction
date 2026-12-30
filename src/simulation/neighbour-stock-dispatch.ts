@@ -15,7 +15,11 @@ import { foreignFreightModel } from './freight-locomotive';
 import { linkedPartner } from './linked-trip';
 import { stationById } from './neighbour-stock';
 import { requestFreight, transferBusyReason } from './freight-request';
-import { assignmentFor, transferTrain } from './freight-stock-train';
+import {
+  assignmentFor,
+  freightLengthLimit,
+  transferTrain,
+} from './freight-stock-train';
 import { freightBaggage } from './freight-fleet';
 import { hasFreightCollection } from './freight-ready';
 import { pendingPurchases } from './procurement';
@@ -50,14 +54,22 @@ function splitChoice(s: GameState, neighbourId: Station, ids: string[]) {
   return { stockIds, purchaseIds, provided };
 }
 
-export function collectionReady(s: GameState, neighbourId: Station) {
-  if (freightPlan(s).handover !== neighbourId) return false;
+export function transferService(s: GameState, neighbourId: Station) {
   const locomotive = serviceEngine(
     s,
     lineFor(s, 'freight'),
     transferAssignment(s, neighbourId) ?? assignmentFor(s),
   );
-  const length = locomotive.length + freightBaggage(s).length + COUPLER_GAP;
+  return {
+    service: [locomotive, freightBaggage(s)],
+    limit: freightLengthLimit(s, neighbourId),
+  };
+}
+
+export function collectionReady(s: GameState, neighbourId: Station) {
+  if (freightPlan(s).handover !== neighbourId) return false;
+  const [locomotive, baggage] = transferService(s, neighbourId).service;
+  const length = locomotive.length + baggage.length + COUPLER_GAP;
   return hasFreightCollection(s, length, undefined, locomotive);
 }
 

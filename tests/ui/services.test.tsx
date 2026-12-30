@@ -82,7 +82,7 @@ describe('Fahrplan und Zugmeldebuch', () => {
     const tile = openLindenau();
     fireEvent.click(within(tile).getAllByRole('checkbox')[0]);
     fireEvent.click(
-      within(tile).getByRole('button', { name: /^Übergabe mit/ }),
+      within(tile).getByRole('button', { name: /^\d+ Wagen anfordern/ }),
     );
     const state = game.latest.state;
     const train = state.consists.find(

@@ -107,7 +107,7 @@ describe('Aufträge und Betriebe', () => {
       }),
     ).toBeTruthy();
     expect(dialog.textContent).not.toContain('VERARBEITER');
-    const input = within(dialog).getAllByText('EINGANG')[0];
+    const input = within(dialog).getAllByText('Eingang')[0];
     expect(input.closest('.flow-title')?.textContent).toContain(
       'Lager der angelieferten Rohstoffe',
     );

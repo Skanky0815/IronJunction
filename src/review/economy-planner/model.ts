@@ -3,6 +3,8 @@ import type { Railway } from '../../shared/railways';
 import type { Commodity } from '../../shared/types';
 import { isNeed } from '../../shared/needs';
 import type { TownSize } from '../../shared/towns';
+import { lineId, type LineKind } from '../../levels/network/station-graph';
+export { lineId, type LineKind };
 
 export const SPARE_PARTS = 'Ersatzteile';
 
@@ -35,7 +37,6 @@ export type Flow = {
   route?: string[];
 };
 export type Point = { x: number; y: number };
-export type LineKind = 'main' | 'branch';
 export type PlannedStation = { id: string; name: string };
 export type PlannedLine = {
   a: string;
@@ -104,10 +105,6 @@ export function siteStatus(site: Site): SiteStatus {
   if (!site.source) return 'planned';
   if (site.source !== site.station) return 'moved';
   return site.counterpart ? 'counterpart' : 'existing';
-}
-
-export function lineId(a: string, b: string) {
-  return a < b ? `${a}~${b}` : `${b}~${a}`;
 }
 
 export function rounded(value: number) {

@@ -25,15 +25,19 @@ function OrderItem() {
 function LineOverviewItem() {
   return (
     <li>
-      Gibt es die Schaltfläche <b>Strecke</b>, öffnet sie die Übersicht der
-      Blockabschnitte. Gefüllte Zugschilder fahren, helle mit Haltstrich warten
-      am Signal; angebotene Züge stehen noch beim Nachbarn. Überfahren, Antippen
-      oder Tab zeigt Gattung, Ziel und jeden Wagen mit Ladung und Ziel;
-      Zustellungen an deine Betriebe sind hervorgehoben. Ein Klick auf einen
-      Nachbarbahnhof zeigt darunter Gleise, Lager, Transporte und die Kachel
-      „Übergabe“. Bei geplanten Übergaben sichert die Zusage das Aufnahmegleis
-      und den nötigen Platz zum Absetzen. Abgestellte Wagen belegen weiterhin
-      ihren Platz, bis sie abgeholt oder umgesetzt werden.
+      Gibt es die Schaltfläche <b>Strecke</b>, öffnet sie die Streckenkarte rund
+      um deinen Dienstort. Gefüllte Zugschilder fahren, helle mit Haltstrich
+      warten am Signal; angebotene Züge stehen noch beim Nachbarn. Überfahren,
+      Antippen oder Tab zeigt Gattung, Ziel und jeden Wagen mit Ladung und Ziel;
+      Zustellungen an deine Betriebe sind hervorgehoben. Über <b>Gesamtnetz</b>{' '}
+      erreichst du die Karten der anderen Bahnen, die farbigen Felder am
+      Kartenrand führen zu deren Nachbarn und <b>Zu meinem Dienstort</b> bringt
+      dich zurück. Ein Klick auf einen Nachbarbahnhof zeigt Lager, Gleise und
+      die Übergabe; mit dem Pfeil zwischen Karte und Bahnhofsinfos blendest du
+      die Karte aus und schaffst dort mehr Platz. Bei geplanten Übergaben
+      sichert die Zusage das Aufnahmegleis und den nötigen Platz zum Absetzen.
+      Abgestellte Wagen belegen weiterhin ihren Platz, bis sie abgeholt oder
+      umgesetzt werden.
     </li>
   );
 }
@@ -170,7 +174,7 @@ function TransferDraftInstructions() {
       seiner tatsächlichen Wagenreihung an. Du kannst die Lok als <b>Lz</b>
       zurückholen. Unter <b>Strecke</b> meldest du auch ohne eigene Fahrt
       Wagenbedarf. Der Nachbar stellt die Wagen bereit, schickt sie aber erst,
-      wenn du sie unter <b>Bereitstehende Wagen</b> anforderst.
+      wenn du sie dort mit einer Übergabe anforderst.
     </p>
   );
 }
@@ -209,9 +213,9 @@ function TransferRequest() {
     <>
       <p>
         Wenn du unter <b>Strecke</b> einen Nachbarbahnhof auswählst, siehst du
-        dort seine Gleise und Transporte. In der Kachel „Übergabe“ forderst du
-        unter <b>Bereitstehende Wagen</b> einen Zug an. Fehlt Ware, prüfe den
-        Vorrat beim Nachbarn.
+        dort Lager und Gleise. Alle Transporte stehen unter <b>Aufträge</b>.
+        Unter „Übergabe“ forderst du bereitstehende Wagen als Zug an. Fehlt
+        Ware, prüfe den Vorrat beim Nachbarn.
       </p>
       <p>
         Beladene Wagen und Leerwagen sammeln sich beim Nachbarn, bis du sie
@@ -220,11 +224,12 @@ function TransferRequest() {
         er sich bei dir.
       </p>
       <p>
-        Hake in der Liste an, was kommen soll: beladene Wagen, Leerwagen und
-        gekaufte Fahrzeuge, auch Loks. Unter{' '}
-        <b>Auf Wunsch für offene Transporte</b> stellt der Nachbar weitere
-        Wagen. Je Anforderung kommt genau ein Zug. Steht bei dir ein fertiger
-        Wagenzug auf einem Übergabegleis, hebst du für Lindenau die Auswahl auf
+        Klicke an, was kommen soll: beladene Wagen, Leerwagen und gekaufte
+        Fahrzeuge, auch Loks. Gestrichelt umrandete Wagen stellt der Nachbar für
+        offene Transporte noch bei. <b>Dein Übergabezug</b> zeigt Reihung,
+        Ladung und Länge; ein Klick auf einen Wagen im Zug nimmt ihn wieder
+        heraus. Je Anforderung kommt genau ein Zug. Steht bei dir ein fertiger
+        Wagenzug auf einem Übergabegleis, wählst du für Lindenau alle Wagen ab
         und wählst <b>Übergabe zum Abholen anfordern</b>.
       </p>
     </>

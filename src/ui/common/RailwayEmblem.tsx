@@ -143,12 +143,15 @@ const badges = {
   baden: ['Badische Staatseisenbahnen', <Baden />],
 } as const;
 
-export function RailwayEmblem({ region }: { region: Railway }) {
+export function RailwayEmblem(props: { region: Railway; size?: number }) {
+  const { region, size } = props;
   const [name, emblem] = badges[region];
   return (
     <svg
       className="railway-badge"
       viewBox="0 0 40 40"
+      width={size}
+      height={size}
       fill="currentColor"
       role="img"
       aria-label={name}

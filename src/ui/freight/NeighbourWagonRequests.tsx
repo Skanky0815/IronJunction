@@ -1,3 +1,4 @@
+import { SubHeading } from '../common/DetailHeading';
 import { GoodsLabel } from '../common/WagonGoods';
 import { useState } from 'react';
 import type { NeighbourWagonRequest, WagonNeed } from '../../shared/types';
@@ -39,7 +40,7 @@ function WaitingRequest(p: Props & { request: NeighbourWagonRequest }) {
   );
 }
 
-export function NeighbourWagonRequests({ ctx, neighbourId }: Props) {
+function RequestForm({ ctx, neighbourId }: Props) {
   const [need, setNeed] = useState<WagonNeed>();
   function send() {
     if (!need) return;
@@ -47,9 +48,8 @@ export function NeighbourWagonRequests({ ctx, neighbourId }: Props) {
     setNeed(undefined);
   }
   return (
-    <details className="neighbour-wagon-requests">
+    <details>
       <summary>Wagenbedarf melden</summary>
-      <WaitingRequests {...{ ctx, neighbourId }} />
       <WagonNeedFields
         {...{ ctx, neighbourId }}
         value={need}
@@ -63,5 +63,16 @@ export function NeighbourWagonRequests({ ctx, neighbourId }: Props) {
         Bedarf melden
       </button>
     </details>
+  );
+}
+
+export function NeighbourWagonRequests(p: Props & { name: string }) {
+  return (
+    <section className="neighbour-wagon-requests">
+      <SubHeading>Fehlt dir ein Wagen?</SubHeading>
+      <p>{p.name} stellt ihn bereit, sobald er frei ist.</p>
+      <WaitingRequests {...p} />
+      <RequestForm {...p} />
+    </section>
   );
 }

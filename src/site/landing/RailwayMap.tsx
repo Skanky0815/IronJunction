@@ -2,7 +2,7 @@ import { AlbrechtQuote } from './AlbrechtQuote';
 import { useEffect, useState } from 'react';
 import { markCanvas } from '../../rendering/lettering/ownership/marks';
 import { availability, regions, type Region } from './railway-regions';
-import borders from './germany-1920.json';
+import borders from '../../shared/germany-1920.json';
 
 type Selection = {
   current: Region;

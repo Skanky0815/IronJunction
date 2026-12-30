@@ -1,3 +1,4 @@
+import { freightNeighbours } from '../../simulation/level-freight';
 import type { AppCtx } from '../app/derive';
 import { IndustryBody } from '../economy/IndustryDialog';
 import { NeighbourTile } from '../freight/NeighbourTile';
@@ -12,10 +13,11 @@ export function StationDetail(props: { ctx: AppCtx; line: OverviewLine }) {
   const transfers = ctx.state.network.stations?.some(
     (station) => station.freightTrackIds.length > 0,
   );
+  const ownYard = freightNeighbours(ctx.state).some((n) => n === id);
   return (
     <div className="line-station-detail">
       <h3>
-        {line.name} <small>{line.load}</small>
+        {line.name} {!ownYard && <small>{line.load}</small>}
       </h3>
       {id ? (
         <IndustryBody

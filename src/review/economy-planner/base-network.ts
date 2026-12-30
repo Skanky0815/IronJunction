@@ -1,15 +1,19 @@
 import { stationLevels } from '../../levels/catalog';
-import { NEIGHBOURS, type Connection } from '../../levels/network/rail-network';
+import { NEIGHBOURS } from '../../levels/network/rail-network';
 import {
   lineId,
-  type Draft,
-  type Line,
-  type PlannedLine,
-  type PlanNetwork,
-  type Point,
-  type StationNode,
+  STATION_LINES,
+  type GraphLine,
+} from '../../levels/network/station-graph';
+import type {
+  Draft,
+  Line,
+  PlannedLine,
+  PlanNetwork,
+  Point,
+  StationNode,
 } from './model';
-import { hasLevel, PORTALS, portalsComplete, PortalUse } from './portals';
+import { hasLevel, PORTALS, PortalUse } from './portals';
 
 const LAYOUT: Record<string, Point> = {
   grossstadt: { x: 100, y: 110 },
@@ -21,13 +25,6 @@ const LAYOUT: Record<string, Point> = {
   lindenau: { x: 760, y: 590 },
   kleinwalde: { x: 1060, y: 690 },
 };
-const MAIN_LINES = new Set([
-  'grossstadt~westhafen',
-  'rosenburg~westhafen',
-  'oststadt~rosenburg',
-  'eichenfeld~rosenburg',
-  'eichenfeld~westhafen',
-]);
 
 function fallback(index: number): Point {
   return { x: 100 + (index % 6) * 190, y: 850 };
@@ -43,31 +40,21 @@ export const BASE_STATIONS: readonly StationNode[] = Object.keys(
   ...(LAYOUT[id] ?? fallback(i)),
 }));
 
-function baseLine(from: string, { neighbour, segment }: Connection): Line {
-  const id = lineId(from, neighbour);
-  const [a, b] = id.split('~');
+function baseLine(line: GraphLine): Line {
+  const { id, a, b, meters, kind, complete } = line;
   const portals = PORTALS.filter((p) =>
     [`${a}:${b}`, `${b}:${a}`].includes(p.id),
   );
   return {
-    id,
-    a,
-    b,
-    meters: segment.meters,
-    kind: MAIN_LINES.has(id) ? 'main' : 'branch',
+    ...{ id, a, b, meters, kind },
     freight: portals.every((p) => p.freight),
-    incomplete: !portalsComplete(a, b, portals),
+    incomplete: !complete,
     planned: false,
     closed: false,
   };
 }
 
-const declared = stationLevels.flatMap((level) =>
-  level.links.connections.map((c) => baseLine(level.id, c)),
-);
-export const BASE_LINES: readonly Line[] = [
-  ...new Map(declared.map((l) => [l.id, l])).values(),
-];
+export const BASE_LINES: readonly Line[] = STATION_LINES.map(baseLine);
 
 function plannedLine(line: PlannedLine, use: PortalUse): Line {
   const { a, b, meters } = line;

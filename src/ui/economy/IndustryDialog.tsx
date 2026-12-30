@@ -2,7 +2,11 @@ import { CargoAmount } from './CargoAmount';
 import { commodityName } from '../../shared/commodity-name';
 import { isCoalBunker } from '../../simulation/coal-bunkers';
 import { sandSites } from '../../simulation/sand-service';
-import { freightPlan, localDelivery } from '../../simulation/level-freight';
+import {
+  freightNeighbours,
+  freightPlan,
+  localDelivery,
+} from '../../simulation/level-freight';
 import { UiGuide } from '../tutorial/UiGuide';
 import { industryGuide } from '../tutorial/interface-guides';
 import { tutorialActive } from '../../test-levels/requested';
@@ -11,6 +15,7 @@ import { works } from '../sound/industry-profiles';
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { GameState, IndustryId, TransportOrder } from '../../shared/types';
 import { Dialog } from '../common/Dialog';
+import { SectionHeading } from '../common/DetailHeading';
 import { Tabs } from '../common/Tabs';
 import { IndustryGreeting } from './IndustryGreeting';
 import type { Dialect } from '../../shared/voice-lines';
@@ -214,6 +219,17 @@ function TransportTable({ state, id }: Props) {
   );
 }
 
+function Transports({ state, id }: Props) {
+  if (freightNeighbours(state).some((neighbour) => neighbour === id))
+    return null;
+  return (
+    <>
+      <SectionHeading>Transporte</SectionHeading>
+      <TransportTable state={state} id={id} />
+    </>
+  );
+}
+
 function IndustryTabs({
   state,
   id,
@@ -247,11 +263,11 @@ export function IndustryBody(
         <Kpis state={state} id={id} />
       </div>
       {props.serviceTile}
-      <div className="section-title">TAGESABLAUF</div>
+      <SectionHeading>Tagesablauf</SectionHeading>
       <DayTimeline state={state} id={id} />
+      <SectionHeading>Waren und Verarbeitung</SectionHeading>
       <MaterialFlow state={state} id={id} />
-      <div className="section-title">TRANSPORTE</div>
-      <TransportTable state={state} id={id} />
+      <Transports state={state} id={id} />
     </>
   );
 }

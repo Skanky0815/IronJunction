@@ -1,4 +1,14 @@
 :root {
+  --map-ground: #f9f5e8;
+  --map-wash: 78%;
+  --map-preussen: #8197a8;
+  --map-bayern: #b5dcf0;
+  --map-sachsen: #b7b982;
+  --map-wuerttemberg: #c99481;
+  --map-baden: #dbb461;
+  --map-mecklenburg: #b4a1b0;
+  --map-oldenburg: #c68e73;
+  --map-other: #d3c7ac;
   --plan-rule: #88816d;
   --plan-paper: #f9f5e8;
   --plan-ink: #24231f;
@@ -207,6 +217,10 @@
 :root[data-theme='dark'] {
   --commodity-glow: #fff3d0;
   color-scheme: dark;
+  --map-ground: #20261f;
+  --map-wash: 38%;
+  --map-frontier: #8f8566;
+  --map-sea: #9db0ad;
   --white: #2b322c;
   --surface-1: #1a1f1b;
   --surface-2: #20261f;

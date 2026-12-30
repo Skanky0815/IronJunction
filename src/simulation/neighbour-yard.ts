@@ -65,7 +65,7 @@ function parkedLength(s: GameState, trip: TransferTrip, trackId: string) {
     );
 }
 
-function setOutLength(s: GameState, trip: TransferTrip) {
+export function setOutLength(s: GameState, trip: TransferTrip) {
   const vehicleIds =
     trip.note?.filter((w) => w.setOut).map((w) => w.vehicleId) ?? [];
   return vehicleIds.length ? consistLength(s, { vehicleIds }) : 0;

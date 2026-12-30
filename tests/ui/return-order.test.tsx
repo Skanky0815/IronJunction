@@ -14,7 +14,9 @@ it('prüft die geplante Reihung und meldet nur den ausdrücklich bestätigten Zu
     .map((v) => v.id);
   const tile = openNeighbour('Lindenau').querySelector('.freight-request')!;
   fireEvent.click(
-    within(tile as HTMLElement).getByRole('button', { name: /öffnen$/ }),
+    within(tile as HTMLElement).getByRole('button', {
+      name: /(öffnen|Rückfahrt planen)$/,
+    }),
   );
   const form = within(screen.getByRole('form', { name: /^Rückfahrt/ }));
   const preview = screen.getByRole('group', { name: 'Fahrzeuge ab Lok' });
@@ -88,7 +90,9 @@ it('entfernt mit dem Wagen auch dessen Bremser und lässt die Ladung am Bahnhof'
   const game = renderShell(state);
   const tile = openNeighbour('Lindenau').querySelector('.freight-request')!;
   fireEvent.click(
-    within(tile as HTMLElement).getByRole('button', { name: /öffnen$/ }),
+    within(tile as HTMLElement).getByRole('button', {
+      name: /(öffnen|Rückfahrt planen)$/,
+    }),
   );
   const commands = game.commands.length;
   const preview = within(

@@ -1,79 +1,86 @@
-import { useState } from 'react';
-import { Dialog } from '../common/Dialog';
+import { useCallback, useMemo, useState } from 'react';
+import { railways } from '../../shared/railways';
+import { stateLevel } from '../../levels/catalog';
+import { realmNetwork } from '../../levels/network/realm';
 import type { AppCtx } from '../app/derive';
-import {
-  lineOverview,
-  type OverviewLine,
-  type OverviewTrain,
-} from './line-overview-view';
-import { LineOverviewMap, type LineFocus } from './LineOverviewMap';
-import { TrainDetail } from './TrainDetail';
-import { StationDetail } from './StationDetail';
+import { Dialog } from '../common/Dialog';
+import { lineOverview } from './line-overview-view';
+import type { MapSwitch } from './MapDivider';
+import { MapPath } from './MapPath';
+import { RealmMap, type HomeNetwork } from './RealmMap';
+import { RegionView } from './RegionView';
+import { StationNetworkView } from './StationNetworkView';
 
-function Legend() {
-  return (
-    <p className="line-legend">
-      <span className="line-train is-running">▶ fährt</span>
-      <span className="line-train is-waiting">
-        <i className="line-train-halt" aria-hidden="true" />
-        wartet am Signal
-      </span>
-      <span>Striche trennen die Blockabschnitte</span>
-    </p>
+export type MapView =
+  { kind: 'realm' } | { kind: 'home' } | { kind: 'region'; id: string };
+
+function useHome({ state }: AppCtx) {
+  const level = stateLevel(state);
+  const name = state.network.stations?.[0]?.name ?? 'Bahnhof';
+  const railway = level?.menu.region ?? 'preussen';
+  const home = useMemo<HomeNetwork>(() => ({ name, railway }), [name, railway]);
+  return { home, homeId: level?.id };
+}
+
+function useView(ctx: AppCtx, homeId?: string) {
+  const { setLinePick } = ctx.ui.panels;
+  const [hidden, setHidden] = useState(false);
+  const [view, setView] = useState<MapView>({ kind: 'home' });
+  const [town, setTown] = useState<string | null>(null);
+  const show = useCallback(
+    (next: MapView) => {
+      setTown(null);
+      setHidden(false);
+      setLinePick(null);
+      setView(next);
+    },
+    [setLinePick],
   );
-}
-
-function Hint() {
-  return (
-    <p className="line-detail-hint">
-      Wähle einen Zug für Details zu Laufweg und Wagen. Klicke einen Bahnhof an,
-      um den Verkehr und verfügbare Lagerbestände zu sehen.
-    </p>
+  const open = useCallback(
+    (id: string | null) => show(id ? { kind: 'region', id } : { kind: 'home' }),
+    [show],
   );
-}
-
-function Detail(props: {
-  ctx: AppCtx;
-  lines: OverviewLine[];
-  train: string | null;
-  station: string | null;
-}) {
-  const { ctx, lines } = props;
-  const trains = lines.flatMap((l) => [...l.trains, ...l.offers]);
-  const train = trains.find((t) => t.consistId === props.train);
-  const line = lines.find((l) => l.neighbourId === props.station);
-  if (train) return <TrainDetail state={ctx.state} train={train} />;
-  if (line) return <StationDetail ctx={ctx} line={line} />;
-  return <Hint />;
-}
-
-function useLineFocus(ctx: AppCtx): LineFocus {
-  const { linePick, setLinePick } = ctx.ui.panels;
-  const [hovered, hover] = useState<string | null>(null);
-  const pickedTrain = linePick?.kind === 'train' ? linePick.id : null;
-  return {
-    hover,
-    toggle: (id) =>
-      setLinePick(pickedTrain === id ? null : { kind: 'train', id }),
-    pickStation: (id) => setLinePick({ kind: 'station', id }),
-    active: hovered ?? pickedTrain,
-    station: linePick?.kind === 'station' ? linePick.id : null,
+  const toHome = () => {
+    show({ kind: 'home' });
+    if (homeId) setLinePick({ kind: 'station', id: homeId });
   };
+  const toggle = () => setHidden(!hidden);
+  const map: MapSwitch = { hidden, toggle };
+  return { view, show, open, toHome, town, setTown, map };
 }
 
-function trainOf(focus: LineFocus, trains: OverviewTrain[]) {
-  return trains.some((t) => t.consistId === focus.active) ? focus.active : null;
+function LineOverview({ ctx }: { ctx: AppCtx }) {
+  const { home, homeId } = useHome(ctx);
+  const { view, show, open, toHome, map, ...towns } = useView(ctx, homeId);
+  const realm = realmNetwork();
+  const region =
+    view.kind === 'region' && realm.regions.find((r) => r.id === view.id);
+  const title = `${railways[home.railway]} · ${home.name}`;
+  return (
+    <>
+      <MapPath
+        place={
+          view.kind === 'realm' ? null : region || { ...home, name: title }
+        }
+        toRealm={() => show({ kind: 'realm' })}
+        toHome={toHome}
+      />
+      {view.kind === 'realm' && <RealmMap {...{ realm, home, open }} />}
+      {region && <RegionView {...{ realm, region, open, ...towns }} />}
+      {view.kind === 'home' && (
+        <StationNetworkView
+          {...{ ctx, home, homeId, title }}
+          lines={lineOverview(ctx.state)}
+          map={map}
+        />
+      )}
+    </>
+  );
 }
 
 export function LineOverviewDialog({ ctx }: { ctx: AppCtx }) {
   const { panels } = ctx.ui;
-  const focus = useLineFocus(ctx);
   if (panels.serviceDialog !== 'line') return null;
-  const lines = lineOverview(ctx.state);
-  const train = trainOf(
-    focus,
-    lines.flatMap((l) => [...l.trains, ...l.offers]),
-  );
   return (
     <Dialog
       label="Streckenübersicht"
@@ -83,15 +90,7 @@ export function LineOverviewDialog({ ctx }: { ctx: AppCtx }) {
       className="service-dialog line-overview-dialog"
       onClose={() => panels.setServiceDialog(null)}
     >
-      <LineOverviewMap
-        home={ctx.state.network.stations?.[0]?.name ?? 'Bahnhof'}
-        lines={lines}
-        focus={focus}
-      />
-      <Legend />
-      <section className="line-detail" aria-label="Details" aria-live="polite">
-        <Detail ctx={ctx} lines={lines} train={train} station={focus.station} />
-      </section>
+      <LineOverview ctx={ctx} />
     </Dialog>
   );
 }

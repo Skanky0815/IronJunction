@@ -82,7 +82,7 @@
 .day-timeline {
   display: grid;
   gap: 6px;
-  margin: 10px 0 20px;
+  margin: 0;
 }
 .timeline-row {
   display: grid;
@@ -343,13 +343,6 @@
   vertical-align: -2px;
 }
 
-.freight-request {
-  gap: 10px;
-  margin-bottom: 18px;
-}
-.freight-request button {
-  justify-self: start;
-}
 .pickup-request {
   display: grid;
   gap: 4px;

@@ -2,6 +2,7 @@ import { useId } from 'react';
 import type { ReactNode } from 'react';
 import { Crosshair } from 'lucide-react';
 import type { GameState, IndustryId } from '../../shared/types';
+import { SubHeading } from '../common/DetailHeading';
 import { industry } from '../../simulation/industries';
 
 export function IndustryTitle({
@@ -34,15 +35,15 @@ export function IndustryTitle({
 
 const FLOW: Record<'input' | 'process' | 'output', [string, string]> = {
   input: [
-    'EINGANG',
+    'Eingang',
     'Lager der angelieferten Rohstoffe. Gestreift: unterwegs. Strich: Mindestbestand, darunter fehlt Nachschub.',
   ],
   process: [
-    'VERARBEITUNG',
+    'Verarbeitung',
     'Fortschritt des laufenden Durchgangs. Er läuft nur in der Arbeitszeit und mit genug Rohstoff.',
   ],
   output: [
-    'AUSGANG',
+    'Ausgang',
     'Lager der Erzeugnisse. Gestreift: für Transporte reserviert. Strich: ab dieser Menge steht Ware zur Abholung.',
   ],
 };
@@ -69,15 +70,11 @@ export function FlowTitle({ part }: { part: keyof typeof FLOW }) {
   const tip = useId();
   const [title, text] = FLOW[part];
   return (
-    <div
-      className="section-title flow-title"
-      tabIndex={0}
-      aria-describedby={tip}
-    >
+    <SubHeading className="flow-title" tabIndex={0} aria-describedby={tip}>
       {title}
       <span role="tooltip" id={tip} className="flow-tip">
         {text}
       </span>
-    </div>
+    </SubHeading>
   );
 }
