@@ -39,10 +39,11 @@ function ShuntingProposal() {
       Westhafen kuppelt die Hafenlok die Dg-Wagen auf G6 ab. Fahre die Lok
       danach aus G6, damit der Dg die Wagen abholen kann. Prüfe den Vorschlag
       und wähle „Auftrag starten“. Bei Hindernissen wartet die Lok und plant für
-      dieselben Wagen neu. Übernimmst du eine bearbeitete Kette, legst du die
-      Schritte selbst fest. Im manuellen Stellwerk nennt der Lokführer am Halt
-      das Signal und, wenn eindeutig, das Zielgleis. Stelle die Rangierstraße
-      und gib das Signal frei.
+      dieselben Wagen neu. Liegen Handweichen falsch, nennt der Wartegrund ihre
+      Nummern; stelle sie selbst um, dann fährt die Lok weiter. Übernimmst du
+      eine bearbeitete Kette, legst du die Schritte selbst fest. Im manuellen
+      Stellwerk nennt der Lokführer am Halt das Signal und, wenn eindeutig, das
+      Zielgleis. Stelle die Rangierstraße und gib das Signal frei.
     </p>
   );
 }

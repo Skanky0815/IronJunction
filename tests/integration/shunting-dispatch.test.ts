@@ -55,18 +55,24 @@ it('plans without moving, loads assigned empties and stages the same vehicles fo
 
 it('waits for the assigned wagons instead of substituting an unrelated group', () => {
   const s = loadingWorld();
+  applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   applyCommand(s, deliver);
-  const c = s.consists[0];
-  const before = c.head;
+  const assigned = s.shunting[0].dispatch!.orderIds;
   applyCommand(s, { type: 'switch', switchId: 'W11' });
   applyCommand(s, start);
-  tick(s);
-  expect(s.shunting[0].reason).toContain('Handweichen');
+  runUntil(s, () => s.shunting[0].reason.includes('Handweichen'));
+  expect(s.shunting[0].reason).toContain('W11');
+  const c = s.consists.find((x) => x.vehicleIds.includes(locomotiveId))!;
+  const before = c.head;
+  const wagons = [...c.vehicleIds];
+  const deadline = s.time + 60;
+  runUntil(s, () => s.time >= deadline);
   expect(c.head).toBe(before);
-  expect(c.journey).toBeUndefined();
+  expect(c.vehicleIds).toEqual(wagons);
+  expect(s.shunting[0].dispatch!.orderIds).toEqual(assigned);
   applyCommand(s, { type: 'switch', switchId: 'W11' });
   runUntil(s, () => !!c.journey);
-  expect(c.journey?.edgeId).toBe('g2');
+  expect(c.journey?.edgeId).toBe('mine');
 });
 
 it('requests the current track once at SpW across save and pause and awaits ordinary release', () => {

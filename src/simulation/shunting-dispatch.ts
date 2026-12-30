@@ -7,9 +7,10 @@ import type {
   ShuntingOrder,
 } from '../shared/types';
 import { cargoBusy, inZone } from './cargo';
+import { emit } from './engine-events';
 import { stopped } from './engine-guards';
 import { automaticConsist } from './freight';
-import { industry, siteLabel } from './industries';
+import { siteLabel } from './industries';
 import { loadingZone, loadingSections } from './loading-zones';
 import { dispatchable, formationTracks, exchangeYard } from './level-shunting';
 import { loadingFacility } from './station-loading';
@@ -21,8 +22,15 @@ import {
   planShunting,
   shuntingOrder,
 } from './shunting-plan';
+import {
+  firstMove,
+  handSwitchReason,
+  withFreeHandSwitches,
+} from './shunting-approach';
+import { collectBehind } from './shunting-stands';
+import { formation, track } from './shunting-formation';
 import { collect, project, type Candidate } from './shunting-search';
-import { consistLength, locate, occupancy } from './track';
+import { consistLength, locate, occupancy, transitions } from './track';
 
 type Dispatch = NonNullable<ShuntingOrder['dispatch']>;
 type Goal = Dispatch['goal'];
@@ -92,16 +100,25 @@ function projectedState(s: GameState, train: Consist) {
   return { ...s, consists: [train, ...others] };
 }
 
-function drive(s: GameState, edgeId: string, distance: number): ShuntStep {
-  return {
-    kind: 'drive',
-    edgeId,
-    distance,
-    label: s.network.edges[edgeId].name,
-  };
+function locomotiveFree(s: GameState, train: Consist, site: string) {
+  const loco = train.vehicleIds.findIndex(
+    (id) => s.vehicles[id].kind === 'locomotive',
+  );
+  if (loco === train.vehicleIds.length - 1) return true;
+  const tip = locate(s.network, train.path, train.head);
+  return (
+    loco === 0 &&
+    tip.edgeId === site &&
+    loadingFacility(site, s)?.handling !== 'quarry' &&
+    transitions(s.network, tip, 'all').length > 0
+  );
 }
 
-function deliveryPoint(s: GameState, train: Consist, orders: CargoOrder[]) {
+export function deliveryPoint(
+  s: GameState,
+  train: Consist,
+  orders: CargoOrder[],
+) {
   const { site } = orders[0];
   const zone = loadingZone(s.network, site);
   const quarry = loadingFacility(site, s)?.handling === 'quarry';
@@ -113,12 +130,7 @@ function deliveryPoint(s: GameState, train: Consist, orders: CargoOrder[]) {
         s.network.edges[site].geometry.length - clearance,
       );
   const at = project(s, train, { edgeId: site, distance });
-  if (
-    !at ||
-    at.vehicleIds.at(-1) !==
-      train.vehicleIds.find((id) => s.vehicles[id].kind === 'locomotive')
-  )
-    return null;
+  if (!at || !locomotiveFree(s, at, site)) return null;
   const placed = projectedState(s, at);
   if (quarry) {
     if (
@@ -129,7 +141,7 @@ function deliveryPoint(s: GameState, train: Consist, orders: CargoOrder[]) {
     )
       return null;
   } else if (!orders.every((o) => inZone(placed, o))) return null;
-  return drive(s, site, distance);
+  return track(s, site, distance);
 }
 
 function delivery(
@@ -176,64 +188,6 @@ function sectionDelivery(
   return point ? [point, cargo] : null;
 }
 
-function room(s: GameState, train: Consist, edgeId: string, distance: number) {
-  const at = project(s, train, { edgeId, distance });
-  if (!at) return false;
-  const rear = locate(s.network, at.path, at.head - consistLength(s, at));
-  return (
-    rear.edgeId === edgeId &&
-    rear.distance >= 90 &&
-    rear.distance <= s.network.edges[edgeId].geometry.length - 90
-  );
-}
-
-function formationSteps(
-  s: GameState,
-  train: Consist,
-  orders: CargoOrder[],
-  edgeId: string,
-  distance: number,
-): ShuntStep[] {
-  const step = drive(s, edgeId, distance);
-  step.label += ` · ${industry(orders[0].to, s).name}`;
-  if (!exchangeYard(s)) return [step];
-  const detach: ShuntStep = {
-    kind: 'detach',
-    wagonIds: orders.map((o) => o.vehicleId),
-    label: step.label,
-  };
-  const front = locate(s.network, train.path, train.head);
-  return front.edgeId === edgeId && Math.abs(front.distance - distance) < 0.05
-    ? [detach]
-    : [step, detach];
-}
-function formation(
-  s: GameState,
-  train: Consist,
-  orders: CargoOrder[],
-): ShuntStep[] | null {
-  if (
-    s.vehicles[train.vehicleIds[0]].kind !== 'locomotive' &&
-    s.vehicles[train.vehicleIds.at(-1)!].kind !== 'locomotive'
-  )
-    return null;
-  const length = consistLength(s, train);
-  const parts = occupancy(s);
-  for (const edgeId of formationTracks(s)) {
-    const size = s.network.edges[edgeId].geometry.length;
-    if (
-      size - 180 < length ||
-      parts.some((p) => p.edgeId === edgeId && p.consistId !== train.id)
-    )
-      continue;
-    for (const distance of [(size + length) / 2, (size - length) / 2]) {
-      if (!room(s, train, edgeId, distance)) continue;
-      return formationSteps(s, train, orders, edgeId, distance);
-    }
-  }
-  return null;
-}
-
 function propose(
   s: GameState,
   node: Candidate,
@@ -249,6 +203,11 @@ function propose(
     steps: [...node.steps, ...steps],
     orderIds: orders.map((o) => o.id),
   };
+}
+
+function collector(s: GameState, node: Candidate, behind?: boolean) {
+  if (behind) return collectBehind(s, node);
+  return (group: Consist) => collect(s, node, group) ?? [];
 }
 
 function explore(
@@ -271,17 +230,48 @@ function explore(
       best = propose(state, node, goal, orders) ?? best;
     if (fixed && best) return best;
     if (node.steps.length >= MAX_GROUPS) continue;
+    const gather = collector(state, node, job.behind);
     for (const group of groups) {
       if (!state.consists.includes(group)) continue;
       if (budget-- <= 0) break;
-      const next = collect(state, node, group);
-      if (next) queue.push(next);
+      queue.push(...[gather(group)].flat());
     }
   }
   return best;
 }
 
-type Search = { loco: string; goal: Goal; fixed?: string[] };
+type Search = {
+  loco: string;
+  goal: Goal;
+  fixed?: string[];
+  behind?: boolean;
+};
+
+function placed(s: GameState, group: Consist, goal: Goal) {
+  if (goal === 'form') return false;
+  return group.vehicleIds.every((id) => {
+    const order = s.orders.find((o) => o.vehicleId === id);
+    const quarry = order && loadingFacility(order.site, s)?.handling;
+    return !!order && quarry !== 'quarry' && inZone(s, order);
+  });
+}
+
+function freeGroups(s: GameState, c: Consist, job: Search) {
+  return s.consists.filter(
+    (g) =>
+      g !== c &&
+      available(s, g) &&
+      !placed(s, g, job.goal) &&
+      assignments(s, g, job.loco, job.goal, job.fixed)?.length,
+  );
+}
+
+function handSwitchStates(s: GameState) {
+  const hand = s.network.switches.some((sw) => sw.hand);
+  return hand ? [s, withFreeHandSwitches(s)] : [s];
+}
+
+type SearchArgs = [c: Consist, loco: string, goal: Goal, fixed?: string[]];
 
 function search(
   s: GameState,
@@ -290,17 +280,17 @@ function search(
   goal: Goal,
   fixed?: string[],
 ) {
-  const queue: Candidate[] = [
-    { train: { ...c, movementMode: 'shunt' }, steps: [] },
-  ];
-  const groups = s.consists.filter(
-    (g) =>
-      g !== c &&
-      available(s, g) &&
-      assignments(s, g, loco, goal, fixed)?.length,
-  );
-  const best = explore(s, queue, groups, { loco, goal, fixed });
-  if (best) return best;
+  const start: Candidate = {
+    train: { ...c, movementMode: 'shunt' },
+    steps: [],
+  };
+  const job = { loco, goal, fixed };
+  const groups = freeGroups(s, c, job);
+  for (const behind of [false, true])
+    for (const state of handSwitchStates(s)) {
+      const best = explore(state, [start], groups, { ...job, behind });
+      if (best) return best;
+    }
   if (!groups.length && c.vehicleIds.length === 1)
     throw Error(
       goal === 'form'
@@ -312,6 +302,14 @@ function search(
   throw Error(
     'Kein passender Fahrweg. Gleisbelegung, Nutzlänge, Wagenreihung und Handweichen prüfen.',
   );
+}
+
+function resolve(s: GameState, ...job: SearchArgs) {
+  const plan = search(s, ...job);
+  const train: Consist = { ...job[0], movementMode: 'shunt' };
+  const { turn, switchIds } = firstMove(s, train, plan.steps[0]);
+  const first = turn ? [track(s, turn.edgeId, turn.distance)] : [];
+  return { ...plan, steps: [...first, ...plan.steps], switchIds };
 }
 
 export function dispatchShunting(
@@ -332,8 +330,9 @@ export function dispatchShunting(
   stopped(s, c);
   if (goal === 'form' && !formationTracks(s).length)
     throw Error('Kein Übergabegleis zur Zugbildung verfügbar.');
-  const { steps, orderIds } = search(s, c, locomotiveId, goal);
+  const { steps, orderIds, switchIds } = resolve(s, c, locomotiveId, goal);
   planShunting(s, locomotiveId, steps);
+  if (switchIds.length) emit(s, handSwitchReason(s, switchIds));
   shuntingOrder(s, locomotiveId)!.dispatch = { goal, orderIds, retryAt: 0 };
 }
 
@@ -344,7 +343,8 @@ export function refreshDispatch(s: GameState, c: Consist, o: ShuntingOrder) {
   try {
     stopped(s, c);
     if (automaticConsist(s, c)) throw Error('Lok ist im Streckendienst.');
-    const plan = search(s, c, o.locomotiveId, job.goal, job.orderIds);
+    const plan = resolve(s, c, o.locomotiveId, job.goal, job.orderIds);
+    if (plan.switchIds.length) throw Error(handSwitchReason(s, plan.switchIds));
     const prefix = o.steps.slice(0, o.current);
     if (prefix.length + plan.steps.length > MAX_SHUNT_STEPS) prefix.length = 0;
     o.steps = [...prefix, ...plan.steps];

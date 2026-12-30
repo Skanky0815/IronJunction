@@ -6,8 +6,14 @@ import { clearance } from './signalling';
 import { consistLength, locate } from './track';
 
 export type Candidate = { train: Consist; steps: ShuntStep[] };
+type Reach = (
+  s: GameState,
+  c: Consist,
+  goal: Goal,
+  group?: Consist,
+) => Consist | null;
 
-function course(s: GameState, c: Consist, goal: Goal) {
+export function course(s: GameState, c: Consist, goal: Goal) {
   const starts = [c, reversedCopy(s, c)];
   for (const start of starts)
     if (reachable(s, start, goal)) return { start, turns: [] };
@@ -18,7 +24,7 @@ function course(s: GameState, c: Consist, goal: Goal) {
   return null;
 }
 
-function advance(s: GameState, c: Consist, goal: Goal, group?: Consist) {
+export function advance(s: GameState, c: Consist, goal: Goal, group?: Consist) {
   const route = legRoute(s, c, goal);
   if (!route) return null;
   const path = route.legs;
@@ -59,6 +65,7 @@ export function collect(
   s: GameState,
   node: Candidate,
   group: Consist,
+  reach: Reach = project,
 ): Candidate | null {
   const wagonIds = group.vehicleIds;
   const goal = locate(
@@ -76,7 +83,7 @@ export function collect(
     locate(s.network, group.path, group.head).edgeId !== goal.edgeId
   )
     return null;
-  const train = project(s, node.train, goal, group);
+  const train = reach(s, node.train, goal, group);
   if (!train) return null;
   const track = s.network.edges[goal.edgeId].name.split(' · ')[0];
   const label = `${wagonIds.length} Wagen · ${s.vehicles[wagonIds[0]].number} · ${track}`;

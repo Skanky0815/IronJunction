@@ -9,6 +9,7 @@
     "build": "tsc -b && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:day": "vitest run --config vitest.day.config.ts",
     "test:e2e": "playwright test",
     "lint": "eslint . && node scripts/check-css.mjs && node scripts/check-assets.mjs",
     "format": "prettier --write .",
