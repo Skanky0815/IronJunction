@@ -81,6 +81,14 @@ export function cabCall(c: Consist, event: DomainEvent) {
   );
 }
 
+export function crewWarning(c: Consist, event: DomainEvent) {
+  const r = event.radio;
+  return (
+    r?.line?.id === 'engine-warning' &&
+    r.targets.some((t) => t.kind === 'vehicle' && c.vehicleIds.includes(t.id))
+  );
+}
+
 function addCalls(
   state: GameState,
   list: RadioToast[],

@@ -6,4 +6,5 @@ export type LocomotiveTrouble = {
   defect?: LocomotiveDefect;
   warned: LocomotiveWarning[];
   dryMeters: number;
+  buffers?: true;
 };

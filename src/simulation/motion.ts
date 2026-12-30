@@ -59,6 +59,17 @@ function safeNextSpeed(speed: number, remaining: number, dt: number) {
     bdt * bdt - 4 * bdt * speed + 8 * SERVICE_BRAKE * remaining;
   return Math.max(0, (-bdt + Math.sqrt(Math.max(0, discriminant))) / 2);
 }
+export function unguardedMotion(
+  speed: number,
+  remaining: number,
+  limit: number,
+  acceleration: number,
+  dt: number,
+) {
+  const next = Math.max(0, Math.min(speed + acceleration * dt, limit));
+  const distance = Math.min(remaining, ((speed + next) * dt) / 2);
+  return { distance, speed: next, acceleration: (next - speed) / dt };
+}
 export function integrateMotion(
   speed: number,
   remaining: number,

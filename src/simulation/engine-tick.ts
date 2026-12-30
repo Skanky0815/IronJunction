@@ -30,6 +30,12 @@ import { tickStamping } from './stamp-deadline';
 import type { Consist, GameState, RouteReservation } from '../shared/types';
 import { finishCraneJourney } from './crane-service-journey';
 import {
+  contactAhead,
+  judgeImpact,
+  warnImpact,
+  type Obstacle,
+} from './cab-impact';
+import {
   judgeCylinders,
   judgeLocomotives,
   mendAfter,
@@ -48,7 +54,12 @@ import { tickEconomy } from './economy';
 import { automaticConsist } from './freight';
 import { supplyCapacity } from './locomotive-classes';
 import { transitions } from './track';
-import { accelerationLimit, integrateMotion, speedLimit } from './motion';
+import {
+  accelerationLimit,
+  integrateMotion,
+  speedLimit,
+  unguardedMotion,
+} from './motion';
 import {
   cancelReservation,
   clearance,
@@ -200,6 +211,23 @@ function runningOrder(s: GameState, c: Consist) {
     s.reservations.some((r) => r.consistId === c.id && r.phase === 'active')
   );
 }
+function advanceToContact(
+  s: GameState,
+  c: Consist,
+  obstacle: Obstacle,
+  acceleration: number,
+  dt: number,
+) {
+  const left = c.target! - c.head;
+  const limit = speedLimit(s, c, dt);
+  const motion = unguardedMotion(c.speed, left, limit, acceleration, dt);
+  const impact = motion.distance >= left - 1e-9 ? motion.speed : 0;
+  if (impact) motion.speed = 0;
+  if (!motionAllowed(s, c, motion)) return failSafeStop(s, c);
+  applyMotion(s, c, motion, dt);
+  if (impact) return judgeImpact(s, c, obstacle, impact);
+  parkIfIdle(s, c, motion);
+}
 function advanceConsist(s: GameState, c: Consist, dt: number) {
   if (c.service) return tickService(s, c, dt);
   if (!runningOrder(s, c)) return;
@@ -207,6 +235,9 @@ function advanceConsist(s: GameState, c: Consist, dt: number) {
   const acceleration = cabAcceleration(s, c, accelerationLimit(s, c));
   if (c.cab && !c.speed && acceleration <= 0) return;
   if (c.cab?.rolling) extendRolling(s, c);
+  warnImpact(s, c);
+  const contact = contactAhead(s, c);
+  if (contact) return advanceToContact(s, c, contact, acceleration, dt);
   const left = c.target! - c.head;
   const room = rollingRoom(s, c);
   const motion = integrateMotion(
@@ -220,15 +251,13 @@ function advanceConsist(s: GameState, c: Consist, dt: number) {
   if (crossing) motion.distance = left;
   if (!motionAllowed(s, c, motion)) return failSafeStop(s, c);
   applyMotion(s, c, motion, dt);
-  if (crossing && c.target !== null) {
-    arrive(
-      s,
-      c,
-      s.reservations.find((r) => r.consistId === c.id)!,
-    );
-    return continueExit(s, c, motion.speed);
-  }
+  if (crossing && c.target !== null) return crossExit(s, c, motion);
   parkIfIdle(s, c, motion);
+}
+function crossExit(s: GameState, c: Consist, motion: Motion) {
+  const authority = s.reservations.find((r) => r.consistId === c.id)!;
+  arrive(s, c, authority);
+  return continueExit(s, c, motion.speed);
 }
 function parkIfIdle(s: GameState, c: Consist, motion: Motion) {
   if (

@@ -262,7 +262,7 @@ export function restoreCab(s: GameState) {
     !validSteam(profile, cab) ||
     !validCondensate(cab) ||
     !validBrakes(cab, profile.brakes) ||
-    (cab.speeding !== undefined && cab.speeding !== true) ||
+    [cab.speeding, cab.hasty].some((x) => x !== undefined && x !== true) ||
     (cab.direction &&
       Math.sign(cab.direction) !== s.vehicles[cab.locomotiveId].facing) ||
     !validRolling(c) ||

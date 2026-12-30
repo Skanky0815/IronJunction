@@ -17,6 +17,14 @@ const WARNINGS: Record<string, [string, string]> = {
     'Die Rauchkammer ist fast voll. Sie zieht schlechter und muss gereinigt werden.',
     'Die Rauchkammer is fast voll. Se zieht schlechter, da muss wer ran.',
   ],
+  impact: [
+    'Zu schnell! Da vorn ist Schluss. Bremsen!',
+    'Zu schnell, Chef! Da vorn is Schluss. Bremsen!',
+  ],
+  shock: [
+    'Das war ein harter Stoß. Bitte unter 5 km/h auflaufen lassen.',
+    'Dit hat jerumst, Chef! Unter 5 km/h ranfahren, bitte.',
+  ],
   cylinder: [
     'Es schlägt im Zylinder! Da steht Wasser drin. Vor dem Anfahren die Hähne öffnen.',
     'Et schlägt im Zylinder, Chef! Vorm Anfahren immer die Hähne uff.',

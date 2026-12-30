@@ -1,3 +1,4 @@
+import { BUFFER_STOP_REPAIR, IMPACT_KMH } from '../../simulation/cab-impact';
 import { RESCUE_FEE } from '../../simulation/rescue';
 
 function DamageList() {
@@ -17,6 +18,14 @@ function DamageList() {
       <li>
         <b>Wasser im Zylinder.</b> Nur beim Selbstfahren mit geschlossenen
         Hähnen: 1 %.
+      </li>
+      <li>
+        <b>Zu hart aufgefahren.</b> Nur beim Selbstfahren. Bis{' '}
+        {IMPACT_KMH.shock} km/h passiert nichts, darüber beschwert sich der
+        Lokführer. Ab {IMPACT_KMH.damage} km/h sind die Puffer an beiden
+        Fahrzeugen beschädigt: je 0,5 %. Ein Prellbock kostet{' '}
+        {BUFFER_STOP_REPAIR} M. Wagen und Prellbock bezahlst du sofort, die Lok
+        bei der nächsten Reparatur. Sie bleibt fahrbereit.
       </li>
     </ul>
   );

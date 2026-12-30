@@ -2,7 +2,13 @@ import { X } from 'lucide-react';
 import type { AppCtx } from '../app/derive';
 import { RadioMessage } from './RadioMessage';
 import type { RadioToast } from './radio-feed';
-import { cabCall, TOAST_LIMIT, TOAST_MS, useRadioFeed } from './radio-feed';
+import {
+  cabCall,
+  crewWarning,
+  TOAST_LIMIT,
+  TOAST_MS,
+  useRadioFeed,
+} from './radio-feed';
 
 function CloseButton({ onClose }: { onClose: () => void }) {
   return (
@@ -60,7 +66,10 @@ function visibleCalls(ctx: AppCtx, toasts: RadioToast[]) {
   const cab = ctx.state.consists.find((c) => c.cab);
   if (!cab) return toasts;
   return toasts.filter(
-    (t) => cabCall(cab, t.event) || t.event.radio?.role === 'inspector',
+    ({ event }) =>
+      cabCall(cab, event) ||
+      crewWarning(cab, event) ||
+      event.radio?.role === 'inspector',
   );
 }
 

@@ -14,6 +14,10 @@ export function defectOf(v: Vehicle | undefined) {
   return v?.trouble?.defect;
 }
 
+export function bufferCost(v: Vehicle) {
+  return v.purchaseCost * 0.005;
+}
+
 export function working(v: Vehicle) {
   return v.kind === 'locomotive' && !defectOf(v);
 }

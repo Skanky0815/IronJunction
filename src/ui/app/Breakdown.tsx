@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { TrainFront } from 'lucide-react';
 import { DEFECTS, defectCost } from '../../simulation/locomotive-damage';
-import { defectOf } from '../../simulation/locomotive-condition';
+import { bufferCost, defectOf } from '../../simulation/locomotive-condition';
 import {
   RESCUE_FEE,
   loanEngine,
@@ -68,6 +68,16 @@ function RescueRequest({ ctx }: { ctx: AppCtx }) {
   );
 }
 
+function BentBuffers({ vehicle }: Pick<VehicleProps, 'vehicle'>) {
+  if (!vehicle.trouble?.buffers) return null;
+  return (
+    <p className="subtle">
+      <b>Puffer beschädigt.</b> Reparatur bei der nächsten Werkstatt:{' '}
+      {mark(bufferCost(vehicle), 0)}.
+    </p>
+  );
+}
+
 export function Breakdown({ ctx, vehicle, consist }: VehicleProps) {
   if (vehicle.loan)
     return (
@@ -77,7 +87,8 @@ export function Breakdown({ ctx, vehicle, consist }: VehicleProps) {
       </p>
     );
   const defect = defectOf(vehicle);
-  if (!defect || consist.offstage) return null;
+  if (!defect) return <BentBuffers vehicle={vehicle} />;
+  if (consist.offstage) return null;
   const cost = defectCost(vehicle);
   const { name, remedy } = DEFECTS[defect];
   return (

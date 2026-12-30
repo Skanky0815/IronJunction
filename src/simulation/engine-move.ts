@@ -59,7 +59,7 @@ function routeProposal(s: GameState, c: Consist, destination: Goal) {
     );
   return { proposed, distance: route.distance };
 }
-function bufferDistance(s: GameState, c: Consist) {
+export function bufferDistance(s: GameState, c: Consist) {
   const last = c.path.at(-1)!;
   if (!stopBoard(s.network, last.edgeId, last.direction, ['bufferStop']))
     return Infinity;

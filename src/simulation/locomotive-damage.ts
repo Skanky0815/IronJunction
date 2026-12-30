@@ -6,6 +6,7 @@ import {
   SLAG_LIMITS,
   SMOKEBOX_LIMITS,
   WATER_WARNING,
+  bufferCost,
   defectOf,
   wearsOut,
   working,
@@ -61,10 +62,11 @@ export const DEFECTS: Record<
 
 export function defectCost(v: Vehicle) {
   const defect = defectOf(v);
-  return defect ? v.purchaseCost * (REPAIR_SHARE[defect] ?? 0) : 0;
+  const share = (defect && REPAIR_SHARE[defect]) ?? 0;
+  return v.purchaseCost * share + (v.trouble?.buffers ? bufferCost(v) : 0);
 }
 
-function trouble(v: Vehicle): LocomotiveTrouble {
+export function trouble(v: Vehicle): LocomotiveTrouble {
   return (v.trouble ??= { warned: [], dryMeters: 0 });
 }
 
@@ -130,18 +132,21 @@ function reportDry(s: GameState, c: Consist) {
 }
 
 function report(s: GameState, v: Vehicle, defect: LocomotiveDefect) {
-  const cost = Math.round(defectCost(v));
+  const cost = Math.round(v.purchaseCost * (REPAIR_SHARE[defect] ?? 0));
   const facts = cost
     ? `${DEFECTS[defect].name}: ${cost} M Reparatur.`
     : `${DEFECTS[defect].name}.`;
-  const code = `defect-${defect}`;
+  inspect(s, v.id, `defect-${defect}`, facts);
+}
+
+export function inspect(s: GameState, id: string, code: string, facts: string) {
   const said = s.events.filter((e) => e.radio?.line?.vars.code === code);
   const vars = { facts, code, turn: String(said.length) };
   const call = {
     line: { id: 'fine' as const, vars },
     role: 'inspector' as const,
     ...staffCall(s, 'inspector'),
-    targets: [{ kind: 'vehicle' as const, id: v.id }],
+    targets: [{ kind: 'vehicle' as const, id }],
   };
   radio(s, call, facts, 'warning');
 }
@@ -210,6 +215,12 @@ export function mend(v: Vehicle) {
   delete v.trouble;
 }
 
+function clearDefect(v: Vehicle) {
+  const buffers = v.trouble?.buffers;
+  delete v.trouble;
+  if (buffers) trouble(v).buffers = buffers;
+}
+
 export function mendAfter(v: Vehicle, kind: ServiceKind) {
   if (kind === 'repair') return mend(v);
   const defect = defectOf(v);
@@ -217,5 +228,5 @@ export function mendAfter(v: Vehicle, kind: ServiceKind) {
     (kind === 'water' && defect === 'dry') ||
     (kind === 'deslag' && defect === 'clinker')
   )
-    delete v.trouble;
+    clearDefect(v);
 }

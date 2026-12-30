@@ -5,6 +5,7 @@ import {
   radioYard,
   harbourRadio,
 } from '../../src/test-levels/levels/cab-radio';
+import { approach } from '../../src/test-levels/levels/lokschaden';
 import { RadioToasts } from '../../src/ui/radio/RadioToasts';
 import { renderWithGame } from './harness';
 
@@ -80,4 +81,15 @@ it('zeigt Strafen der Bahnaufsicht auch während der Selbstfahrt neben den Meldu
   g.run(12);
   expect(screen.getByText(/bei Halt überfahren/)).toBeTruthy();
   expect(screen.getByText(/Albrecht|Bahnaufsicht/)).toBeTruthy();
+});
+
+it('zeigt vor dem Aufprall die Warnung des Lokführers und danach den Schaden', () => {
+  const g = receiver(approach('wagon'));
+  g.send({ kind: 'direction', value: 75 });
+  g.send({ kind: 'brake', value: 0 });
+  g.send({ kind: 'throttle', value: 60 });
+  g.run(25);
+  expect(screen.getByText(/Zu schnell/)).toBeTruthy();
+  g.run(15);
+  expect(screen.getByText(/Puffer beschädigt/)).toBeTruthy();
 });

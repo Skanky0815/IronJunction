@@ -1,4 +1,5 @@
 import { ShuntingIconLegend } from './ShuntingIconLegend';
+import { IMPACT_KMH } from '../../simulation/cab-impact';
 import {
   CAB_FINES,
   SPEED_TOLERANCE_KMH,
@@ -87,14 +88,20 @@ function CabDriving() {
         mindestens 25 m mit offenen Hähnen. Sonst schlägt es im Zylinder, beim
         zweiten Mal bricht der Zylinderdeckel.
       </p>
-      <p>
-        Ohne Ziel folgt die Lok den gestellten Weichen. Für einen festen Halt
-        wähle über „Fahrweg“ ein Gleis oder einen Wagen. Die Lok hält bei
-        Pufferkontakt. Nach dem dumpfen Stoß kupple im Stand. Erst das
-        metallische Klacken zeigt an, dass die Fahrzeuge verbunden sind.
-      </p>
+      <CabContact />
       <CabRules />
     </>
+  );
+}
+function CabContact() {
+  return (
+    <p>
+      Ohne Ziel folgt die Lok den gestellten Weichen. Für einen festen Halt
+      wähle über „Fahrweg“ ein Gleis. Vor Wagen und Prellbock bremst du selbst.
+      Fahre mit höchstens {IMPACT_KMH.shock} km/h auf, die Lok hält bei
+      Pufferkontakt. Nach dem dumpfen Stoß kupple im Stand. Erst das metallische
+      Klacken zeigt an, dass die Fahrzeuge verbunden sind.
+    </p>
   );
 }
 function CabRules() {

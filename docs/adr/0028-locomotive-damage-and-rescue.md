@@ -8,4 +8,6 @@ Eine Lok bleibt erst liegen, wenn sie Weichen, Kreuzungen und Streckenportale ge
 
 Damit der Betrieb auch mit einer einzigen eigenen Lok lösbar bleibt, liefert jeder Nachbarbahnhof mit eigenem Übergabeverkehr eine Abschlepplok. Sie benutzt Übergabefahrt, Zugmeldung und Fahrstraßen wie jede Lz und erhält nur in der Reihenfolge Vorrang. Eine Sonderfahrt ohne Belegungsprüfung wurde verworfen. Die Anforderung kostet 150 M, die Lok gehört dem Nachbarn und verlässt den Bestand mit der Rückgabe.
 
-Spielstandformat 121 speichert Schaden, Warnungen, Kondensat, Leihlok und Reparaturzeit beim Nachbarn. Ältere Stände werden abgewiesen. Schäden durch hartes Auffahren sind nicht enthalten.
+Spielstandformat 121 speichert Schaden, Warnungen, Kondensat, Leihlok und Reparaturzeit beim Nachbarn. Ältere Stände werden abgewiesen.
+
+Schäden durch hartes Auffahren kamen mit Format 125 dazu. Dafür bremst die Lok bei Selbstfahrt vor Fahrzeugen und Prellböcken nicht mehr von selbst. Beschädigte Puffer legen die Lok nicht still, weil sie sonst direkt vor den Wagen das Gleis sperren würde. Eine Entgleisung gibt es nicht.

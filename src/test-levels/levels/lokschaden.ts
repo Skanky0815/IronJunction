@@ -26,6 +26,18 @@ export function brokenEngine(defect: LocomotiveDefect) {
   return s;
 }
 
+export function approach(target: 'wagon' | 'buffer') {
+  const s = engineOnTrack();
+  const c = s.consists.find((x) => x.vehicleIds.includes('lok-01'))!;
+  c.path = [{ edgeId: 'saw', direction: 1 }];
+  c.head = 60;
+  if (target === 'buffer') return s;
+  const wagon = s.consists.find((x) => x.vehicleIds.includes('wagen-04'))!;
+  wagon.path = [{ edgeId: 'saw', direction: 1 }];
+  wagon.head = 185;
+  return s;
+}
+
 function nearlyDry() {
   const s = engineOnTrack();
   s.vehicles['lok-01'].water = 402;
@@ -46,6 +58,19 @@ export function levels(): TestLevel[] {
       id: 'lokschaden-vorwarnung',
       title: { name: 'Falkenried', kind: 'Lokschaden · Wasser fast leer' },
       build: nearlyDry,
+    },
+    {
+      id: 'lokschaden-wagen',
+      title: { name: 'Falkenried', kind: 'Lokschaden · Auf Wagen auffahren' },
+      build: () => approach('wagon'),
+    },
+    {
+      id: 'lokschaden-prellbock',
+      title: {
+        name: 'Falkenried',
+        kind: 'Lokschaden · Auf Prellbock auffahren',
+      },
+      build: () => approach('buffer'),
     },
     ...(Object.keys(broken) as LocomotiveDefect[]).map((defect) => ({
       id: 'lokschaden-' + defect,

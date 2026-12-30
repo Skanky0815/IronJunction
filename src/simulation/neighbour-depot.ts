@@ -8,9 +8,15 @@ import { coalCraneSites } from './coal-sites';
 import { emit } from './engine-events';
 import { book } from './ledger';
 import { localName } from './level-services';
+import { repairStands } from './level-depot';
 import { driveOffstage } from './line-supplies';
 import { mend } from './locomotive-damage';
-import { defectOf, wearsOut, working } from './locomotive-condition';
+import {
+  bufferCost,
+  defectOf,
+  wearsOut,
+  working,
+} from './locomotive-condition';
 import { supplyCapacity } from './locomotive-classes';
 import { completeMaintenance } from './maintenance';
 import { stationById } from './neighbour-stock';
@@ -40,9 +46,16 @@ function fillCoal(s: GameState, v: Vehicle) {
   book(s, 'Kohle', (-kg / 1000) * COAL_PRICE.pit, text);
 }
 
+function mendBuffers(s: GameState, v: Vehicle) {
+  const text = `Puffer beim Nachbarn · ${v.number}`;
+  book(s, 'Reparatur', -bufferCost(v), text);
+  delete v.trouble!.buffers;
+}
+
 function serve(s: GameState, v: Vehicle) {
   if (!waterCraneSites(s.network).length) fillWater(s, v);
   if (!coalCraneSites(s.network).length) fillCoal(s, v);
+  if (v.trouble?.buffers && !repairStands(s.network).length) mendBuffers(s, v);
   if (!slagPitSpans(s.network).length) v.slagKg = 0;
   if (!smokeboxSpans(s.network).length) v.smokeboxKg = 0;
 }

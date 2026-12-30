@@ -48,6 +48,14 @@ const QUIPS: Record<string, string | string[]> = {
     'Wasser lässt sich nicht zusammendrücken. Ihr Zylinderdeckel hat es trotzdem versucht.',
     'Sie wollten die Hähne nicht öffnen. Nun ist der ganze Zylinder offen.',
   ],
+  'impact-vehicle': [
+    'Es heißt ankuppeln. Nicht anklopfen.',
+    'Der Wagen stand still. Das war offenbar sein Fehler.',
+  ],
+  'impact-buffer': [
+    'Der Prellbock hat seinen Dienst getan. Damit war er heute der Einzige.',
+    'Das Gleis endet dort schon länger. Es hätte Ihnen auffallen können.',
+  ],
   clearance:
     'Ein Bahnhof, in dem sich nichts mehr bewegt, ist ein Museum. Den Eintritt bezahlen Sie.',
 };

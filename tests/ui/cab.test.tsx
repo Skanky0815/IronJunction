@@ -234,7 +234,7 @@ it.each([
         'Lösen',
       ),
     );
-    click('Auf');
+    click('⅓');
     run(12);
     expect(train().speed).toBe(0);
     expect(train().stopReason).toBe('occupied');

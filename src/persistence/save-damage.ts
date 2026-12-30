@@ -16,6 +16,7 @@ export function validTrouble(v: Vehicle, known: Vehicle) {
     new Set(t.warned).size === t.warned.length &&
     t.warned.every((w) => WARNINGS.includes(w)) &&
     Number.isFinite(t.dryMeters) &&
-    t.dryMeters >= 0
+    t.dryMeters >= 0 &&
+    (t.buffers === undefined || t.buffers === true)
   );
 }
