@@ -4,6 +4,12 @@ import { PLATFORM_P1, X } from './layout';
 import { NODES } from './tracks';
 import { afterStart, beforeEnd, at, back, build } from '../signal-kit';
 import { freightMarkers, freightSignals } from './freight-signals';
+import {
+  COVER,
+  EAST_LIMIT,
+  junctionSignals,
+  WEST_ENTRY,
+} from './junction-signals';
 import type {
   Network,
   Signal,
@@ -11,6 +17,7 @@ import type {
   TrackPosition,
 } from '../../shared/types';
 
+const LIMIT_GAP = 30;
 const ENTRY = 400;
 const DISTANT = 1100;
 
@@ -51,7 +58,7 @@ function lineSignals(): Signal[] {
 }
 
 function exitSignals(n: Network): Signal[] {
-  const n2 = afterStart(n, 'p2');
+  const n2 = at('p2', COVER, -1);
   const west = NODES.postFork.x + n2.distance;
   const east = NODES.postFork.x + crossingStart(n, 'p2') - 10;
   const n1 = at('p1', west - NODES.x1b.x, -1);
@@ -61,33 +68,33 @@ function exitSignals(n: Network): Signal[] {
     ['N1', 'Gleis P1 · Ausfahrt West', 'semaphore', n1, 'Ww', { arms: 1 }],
     ['N2', 'Gleis P2 · Ausfahrt West', 'semaphore', n2, 'Ww', { arms: 2 }],
     ['P1', 'Gleis P1 · Ausfahrt Ost', 'semaphore', p1, 'Wo', { arms: 2 }],
-    ['P2', 'Gleis P2 · Ausfahrt Ost', 'semaphore', p2, 'Wo', { arms: 1 }],
+    ['P2', 'Gleis P2 · Ausfahrt Ost', 'semaphore', p2, 'Wo', { arms: 2 }],
+    ...joint('Sp1w', 'Gleis P1 · Rangieren West', n1, 'Ww', 'N1'),
+    ...joint('Sp2w', 'Gleis P2 · Rangieren West', n2, 'Ww', 'N2'),
+    ...joint('Sp1o', 'Gleis P1 · Rangieren Ost', p1, 'Wo', 'P1'),
+    ...joint('Sp2o', 'Gleis P2 · Rangieren Ost', p2, 'Wo', 'P2'),
   ]);
 }
 
-function bayExitSignals(): Signal[] {
+function joint(
+  id: string,
+  name: string,
+  main: TrackPosition,
+  box: string,
+  trainControlledBy: string,
+): Parameters<typeof build>[0] {
+  return [[id, name, 'ground', back(main, 5), box, { trainControlledBy }]];
+}
+
+function bayExitSignals(n: Network): Signal[] {
   const east = Math.min(X.p3Bend, X.p4Bend) - 10;
-  const p3 = at('p3neck', east - X.ep3, 1),
+  const p3 = at('p3neck', n.edges.p3neck.geometry.length / 2, 1),
     p4 = at('p4o', east - X.ep4, 1);
   return build([
-    ['P3', 'Gleis P3 · Ausfahrt Ost', 'semaphore', p3, 'Wo', { arms: 1 }],
-    ['P4', 'Gleis P4 · Ausfahrt Ost', 'semaphore', p4, 'Wo', { arms: 1 }],
-    [
-      'Sp3o',
-      'Gleis P3 · Rangieren Ost',
-      'ground',
-      back(p3, 5),
-      'Wo',
-      { trainControlledBy: 'P3' },
-    ],
-    [
-      'Sp4o',
-      'Gleis P4 · Rangieren Ost',
-      'ground',
-      back(p4, 5),
-      'Wo',
-      { trainControlledBy: 'P4' },
-    ],
+    ['P3', 'Gleis P3 · Ausfahrt Ost', 'semaphore', p3, 'Wo', { arms: 2 }],
+    ['P4', 'Gleis P4 · Ausfahrt Ost', 'semaphore', p4, 'Wo', { arms: 2 }],
+    ...joint('Sp3o', 'Gleis P3 · Rangieren Ost', p3, 'Wo', 'P3'),
+    ...joint('Sp4o', 'Gleis P4 · Rangieren Ost', p4, 'Wo', 'P4'),
   ]);
 }
 
@@ -103,7 +110,7 @@ export function westhafenSignals(n: Network): Signal[] {
   return [
     ...lineSignals(),
     ...exitSignals(n),
-    ...bayExitSignals(),
+    ...bayExitSignals(n),
     ...build([
       [
         'SpPost',
@@ -115,6 +122,7 @@ export function westhafenSignals(n: Network): Signal[] {
     ]),
     ...cleaningSignals(n),
     ...freightSignals(n),
+    ...junctionSignals(n),
   ];
 }
 
@@ -126,6 +134,7 @@ function shuntLimit(
   id: string,
   name: string,
   position: TrackPosition,
+  pullOutSignal?: string,
 ): StopMarker {
   return {
     id,
@@ -134,6 +143,7 @@ function shuntLimit(
     board: true,
     position,
     platform: false,
+    ...(pullOutSignal ? { pullOutSignal } : {}),
   };
 }
 
@@ -196,6 +206,35 @@ function platformBoards(n: Network): StopMarker[] {
     board('H-P4-E', 'Halttafel P4 Ost', p4East(n)),
   ];
 }
+
+function westLimits(): StopMarker[] {
+  return [
+    shuntLimit(
+      'Ra-Post',
+      'Rangierhalttafel Bahnpost West',
+      at('p2wk', WEST_ENTRY.distance + LIMIT_GAP, -1),
+      'SpW2',
+    ),
+    shuntLimit(
+      'Ra-P1w',
+      'Rangierhalttafel Westkopf P1',
+      at('p1wk', COVER + LIMIT_GAP, -1),
+      'SpW1',
+    ),
+  ];
+}
+
+function eastLimits(): StopMarker[] {
+  const board = (edgeId: string, from: number) =>
+    at(edgeId, EAST_LIMIT - from, 1);
+  const p1 = board('p1o2', NODES.w2.x);
+  const p2 = board('p2o2', NODES.w3.x);
+  return [
+    shuntLimit('Ra-O1', 'Rangierhalttafel Ostkopf P1', p1, 'SpO1'),
+    shuntLimit('Ra-O2', 'Rangierhalttafel Ostkopf P2', p2, 'SpO2'),
+  ];
+}
+
 export function westhafenMarkers(n: Network): StopMarker[] {
   return [
     ...platformBoards(n),
@@ -204,12 +243,8 @@ export function westhafenMarkers(n: Network): StopMarker[] {
       'Rangierhalttafel vor Kreuzung P2',
       at('p3o', crossingStart(n, 'p3o') - 3, 1),
     ),
-    shuntLimit(
-      'Ra-Post',
-      'Rangierhalttafel Bahnpost West',
-      afterStart(n, 'p2wk'),
-    ),
-    shuntLimit('Ra-P1w', 'Rangierhalttafel Westkopf P1', afterStart(n, 'p1wk')),
+    ...westLimits(),
+    ...eastLimits(),
     shuntLimit('Ra-P4', 'Rangierhalttafel Ausfahrt P4', at('p4curve', 48, 1)),
     {
       ...board(

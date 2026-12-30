@@ -9,6 +9,42 @@
   background: var(--green-700);
   box-shadow: 4px 3px 0 var(--lever-metal-800);
 }
+.line-block-apparatus {
+  position: relative;
+}
+.line-block-apparatus > .form-a-crank {
+  inset: 27px 53px 5px 5px;
+}
+.line-block-apparatus > .line-block-tracks {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.interlocking-strip .line-block-apparatus.is-stacked {
+  height: 238px;
+}
+.is-stacked > .line-block-tracks {
+  justify-content: space-between;
+}
+.is-stacked .line-block-tracks > .block-apparatus-field {
+  height: 87px;
+}
+.is-stacked .block-apparatus-cell {
+  gap: 4px;
+  padding: 5px 4px 4px;
+}
+.is-stacked .form-a-cell .block-apparatus-plate {
+  height: 48px;
+  min-height: 48px;
+  padding: 0 1px;
+  line-height: 1.1;
+}
+.is-stacked .block-apparatus-plate > .route-switch-plate-rule {
+  margin: 2px 0;
+}
+.is-stacked > .form-a-crank .block-crank-mount {
+  top: calc(50% - 12px);
+}
 .line-block-apparatus .block-apparatus-field {
   position: relative;
   display: grid;
@@ -21,6 +57,13 @@
   border-radius: 0;
   background: linear-gradient(var(--green-600), var(--green-700));
   color: var(--lever-metal-900);
+}
+.line-block-apparatus .block-apparatus-field[data-track] {
+  grid-template-columns: repeat(5, 88px);
+  width: 440px;
+}
+.line-block-apparatus [data-track] .block-apparatus-plate > span:last-child {
+  white-space: nowrap;
 }
 .line-block-apparatus .block-apparatus-cell > i {
   width: 24px;

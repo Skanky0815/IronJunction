@@ -11,6 +11,8 @@ import { switchNumber, switchPosition } from '../../../shared/switch-labels';
 import { signalDesignation } from '../../../shared/signal-labels';
 import { useShortcut } from '../../keyboard/useShortcut';
 import { sheets, type Position, type Sheet } from './sheets';
+import { gapPattern } from './gaps';
+import { underpasses } from '../../../simulation/underpasses';
 import './plan.css';
 
 type Props = Pick<GameState, 'network' | 'switchDefaults'> & {
@@ -26,8 +28,8 @@ function layout(sheet: Sheet, network: Network) {
   const lines = Object.values(network.edges).flatMap(({ from, to, id }) => {
     if (!nodes[from] || !nodes[to]) return [];
     const path = [nodes[from], ...(sheet.bends?.[id] ?? []), nodes[to]];
-    const points = path.map(([x, row]) => [x, row * gap].join(',')).join(' ');
-    return [{ id, path, points }];
+    const xy = path.map(([x, row]): Position => [x, row * gap]);
+    return [{ id, path, xy, points: xy.map((p) => p.join(',')).join(' ') }];
   });
   return { nodes, lines };
 }
@@ -99,7 +101,7 @@ function drawing(props: Props, sheet: Sheet) {
   return (
     <>
       {platforms(sheet)}
-      {tracks(lines, local, network.interlockings.length === 1)}
+      {tracks(lines, local, network)}
       {annotations(sheet, nodes, lines)}
       {lines.map(({ id, path }) => {
         const onTrack = signals.filter((s) => s.position.edgeId === id);
@@ -110,15 +112,20 @@ function drawing(props: Props, sheet: Sheet) {
   );
 }
 
-function tracks(lines: Layout['lines'], local: Set<string>, all: boolean) {
-  return lines.map(({ id, points }) => (
+function tracks(lines: Layout['lines'], local: Set<string>, network: Network) {
+  const all = network.interlockings.length === 1;
+  const passes = underpasses(network);
+  return lines.map((line) => (
     <polyline
-      key={id}
-      data-edge={id}
-      points={points}
+      key={line.id}
+      data-edge={line.id}
+      points={line.points}
+      strokeDasharray={gapPattern(line, lines, passes)}
       fill="none"
       strokeWidth="2.6"
-      stroke={local.has(id) || all ? 'currentColor' : 'var(--plan-context)'}
+      stroke={
+        local.has(line.id) || all ? 'currentColor' : 'var(--plan-context)'
+      }
     />
   ));
 }

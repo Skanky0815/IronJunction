@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
+import { startStation } from '../../src/simulation/district';
+import type { Network } from '../../src/shared/types';
 import { sample } from '../../src/simulation/geometry';
 
 const TOE_CLEARANCE = 5;
 const network = createWorld().network;
 
-function placements() {
+function placements(network: Network) {
   return network.signals.flatMap((s) =>
     network.switches.flatMap((sw) => {
       const e = network.edges[s.position.edgeId];
@@ -29,8 +31,11 @@ function placements() {
 }
 
 describe('Mindestabstand Signal–Weiche', () => {
-  it('stellt Signale auf dem Weichenast hinter das Grenzzeichen und vor der Weichenspitze mit Abstand auf', () => {
-    const list = placements();
+  it.each([
+    ['Falkenried', network],
+    ['Westhafen', startStation('westhafen', false).network],
+  ])('hält in %s Abstand zu Grenzzeichen und Weichenspitze', (_, station) => {
+    const list = placements(station);
     expect(list.length).toBeGreaterThan(30);
     for (const p of list)
       expect(p.distance, p.label).toBeGreaterThanOrEqual(p.minimum);

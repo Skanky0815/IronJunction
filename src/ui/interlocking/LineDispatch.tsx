@@ -4,7 +4,8 @@ import { departurePrecedence } from '../../simulation/dispatching';
 import { departures, serviceHold } from '../../simulation/service-dispatch';
 import type { Command, GameState } from '../../shared/types';
 import {
-  neighbourOf,
+  lineLabel,
+  linesOfBox,
   trainName,
   orderedDepartures,
 } from '../../simulation/neighbours';
@@ -22,12 +23,7 @@ const clock = (time: number) => {
 };
 
 function boxLines(state: GameState, boxId: string) {
-  return state.network.lines
-    .filter(
-      (line) =>
-        line.interlockingId === boxId &&
-        state.network.portals.some((p) => p.lineId === line.id),
-    )
+  return linesOfBox(state.network, boxId)
     .map((line) => state.lineBlocks.find((l) => l.id === line.id)!)
     .filter(Boolean);
 }
@@ -109,7 +105,7 @@ function outgoingTrips(state: GameState, line: Line) {
 
 type Rows = LineProps & { trips: ReturnType<typeof outgoingTrips> };
 function DepartureRows({ state, line, command, trips }: Rows) {
-  const name = neighbourOf(state.network, line.id).name;
+  const name = lineLabel(state.network, line.id);
   return trips.map((trip) => {
     const accepted = line.accepted.includes(trip.consistId);
     const train = trainName(state, trip.consistId);
@@ -210,7 +206,7 @@ function IdleLine({ line }: { line: Line }) {
 }
 
 function LineSection({ state, line, command }: LineProps) {
-  const name = neighbourOf(state.network, line.id).name;
+  const name = lineLabel(state.network, line.id);
   const trips =
     state.interlockingMode === 'manual' ? outgoingTrips(state, line) : [];
   const empty = !trips.length && idle(line);

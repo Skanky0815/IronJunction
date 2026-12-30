@@ -54,6 +54,9 @@ export function afterStart(
   return at(edgeId, clearance(n, node, edgeId) + 3, -1);
 }
 
+export const fromEnd = (n: Network, edgeId: string, metres: number) =>
+  at(edgeId, n.edges[edgeId].geometry.length - metres, 1);
+
 export function back(position: TrackPosition, metres: number): TrackPosition {
   return {
     ...position,

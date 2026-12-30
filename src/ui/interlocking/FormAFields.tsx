@@ -2,8 +2,6 @@ import type { Command, GameState } from '../../shared/types';
 import { blockAction } from '../../simulation/block-form-a';
 import { lineState, type LineStatus } from '../../simulation/line-blocks';
 import { BlockApparatusFace } from './BlockApparatusFace';
-import { BlockCrank, useBlockCrank } from './BlockPermissionControl';
-import { useChangeSound } from '../sound/useSounds';
 
 type Props = {
   state: GameState;
@@ -150,17 +148,7 @@ function Cell({ field, props }: { field: Field; props: Props }) {
 }
 
 export function FormAFields(props: Props) {
-  const position = props.line.operation?.kind ?? props.line.direction;
-  const turning = useBlockCrank(position);
-  useChangeSound(position, 'crank', props.state.interlockingMode === 'manual');
-  return (
-    <>
-      {fields(props).map((field, index) => (
-        <Cell key={index} field={field} props={props} />
-      ))}
-      <span className="form-a-crank" data-cranking={turning}>
-        <BlockCrank />
-      </span>
-    </>
-  );
+  return fields(props).map((field, index) => (
+    <Cell key={index} field={field} props={props} />
+  ));
 }

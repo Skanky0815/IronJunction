@@ -110,7 +110,7 @@ export const kleinwaldeLinks: StationLinks = {
 };
 function directional(
   side: 'west' | 'east',
-  edge: string,
+  [edge, track]: [edge: string, track: string],
   interlockingId: string,
   neighbour: NeighbourId,
   segment: Segment,
@@ -119,7 +119,6 @@ function directional(
   const id = side + (homeSignal ? '-in' : '-out');
   const running = homeSignal ? 'inbound' : 'outbound';
   const role = homeSignal ? 'Einfahrgleis' : 'Ausfahrgleis';
-
   return {
     line: {
       id,
@@ -128,6 +127,7 @@ function directional(
       },
       interlockingId,
       running,
+      track,
       edges: [edge],
       ...(homeSignal ? { homeSignal } : {}),
     },
@@ -140,10 +140,10 @@ function directional(
 }
 export const westhafenLinks: StationLinks = {
   connections: [
-    directional('west', 'p2w', 'Aw', 'grossstadt', cityLine, 'A'),
-    directional('west', 'p1w', 'Aw', 'grossstadt', cityLine),
-    directional('east', 'p1e', 'Ao', 'rosenburg', harbourLine, 'B'),
-    directional('east', 'p2e', 'Ao', 'rosenburg', harbourLine),
+    directional('west', ['p2w', 'P2'], 'Aw', 'grossstadt', cityLine, 'A'),
+    directional('west', ['p1w', 'P1'], 'Aw', 'grossstadt', cityLine),
+    directional('east', ['p1e', 'P1'], 'Ao', 'rosenburg', harbourLine, 'B'),
+    directional('east', ['p2e', 'P2'], 'Ao', 'rosenburg', harbourLine),
     {
       line: {
         id: 'branch',

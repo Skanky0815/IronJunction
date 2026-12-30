@@ -37,7 +37,11 @@ function WesthafenOperations() {
       oder P2 jeweils drei Minuten. Die T 16.1 steht auf dem Ausziehgleis im
       Hafen. Auf G1 warten zwei offene Kohlewagen. Am roten Fischschuppen auf K1
       steht der Kühlwagen. Die Handweichen am Kai stellst du auch bei
-      automatischem Stellwerk selbst.
+      automatischem Stellwerk selbst. Ausfahrende Züge halten vor den Abzweigen
+      noch einmal an D1 bis D5, einfahrende vor den Bahnsteiggleisen an E, J, K
+      oder L. Stelle dort die zweite Fahrstraße. Für die Ausfahrt auf die
+      Strecke brauchst du dann auch die Erlaubnis des Nachbarn. Aus U1 fährt die
+      Lok ohne Signal bis Hs 3 oder Hs 4.
     </p>
   );
 }

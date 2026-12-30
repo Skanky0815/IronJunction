@@ -1,19 +1,20 @@
 import type { Sheet } from './sheets';
 
 const passenger: Sheet = {
+  width: 1160,
   rows: [
-    { j1: 16, x2a: 120, x1b: 252, w1: 702, w2: 775, ju: 985 },
+    { j1: 16, x2a: 120, x1b: 252, w1: 702, w2: 757, ju: 1145 },
     {
       wg: 16,
       x2b: 166,
       x1a: 206,
-      postFork: 264,
+      postFork: 262,
       w4: 748,
-      w3: 821,
-      branchDescent: 904,
-      je: 985,
+      w3: 803,
+      branchDescent: 922,
+      je: 1145,
     },
-    { postBuffer: 435, branchMerge: 985 },
+    { postBuffer: 435, branchMerge: 1145 },
     {
       p3k: 150,
       wp3: 230,
@@ -28,8 +29,8 @@ const passenger: Sheet = {
     { p4k: 150, wp4: 230, ep4: 448, r3e: 980 },
   ],
   bends: {
-    post: [[310, 2]],
-    p5: [[950, 2]],
+    post: [[308, 2]],
+    p5: [[960, 2]],
     p4o: [[564, 5]],
     ksR: [[680, 4]],
     r2: [[853, 4]],
@@ -45,6 +46,7 @@ const passenger: Sheet = {
     r2: 'R2',
     r3: 'R3',
   },
+  signals: { P1: 612, P2: 574, SpO2: 870, K: 1040, L: 1054 },
   ends: { j1: 'Aw', wg: 'Aw', ju: 'Ao', je: 'Ao', branchMerge: 'Ao' },
   platforms: [
     [362, -0.5],
@@ -54,37 +56,38 @@ const passenger: Sheet = {
 };
 
 const freight: Sheet = {
+  width: 1110,
   rows: [
-    { g6w: 350, g6e: 650 },
+    { g6w: 506, g6e: 734 },
     {
       j1: 15,
-      gfw: 127,
-      gwn: 219,
-      g5w: 304,
-      g5e: 696,
-      gen: 781,
-      gfe: 873,
-      branchMerge: 985,
+      gfw: 262,
+      gwn: 345,
+      g5w: 460,
+      g5e: 780,
+      gen: 891,
+      gfe: 970,
+      branchMerge: 1095,
     },
     {},
     {
       wg: 15,
-      gh: 98,
-      gf: 127,
-      gws: 219,
-      glw0: 290,
-      gle0: 710,
-      ges: 781,
-      gf2: 873,
-      je: 985,
+      gh: 238,
+      gf: 262,
+      gws: 345,
+      glw0: 414,
+      gle0: 820,
+      ges: 891,
+      gf2: 970,
+      je: 1095,
     },
-    { bwg: 52, glwn1: 316, g2w: 386, g2e: 614, glen1: 684 },
-    { bws: 180, glwn2: 362, g3w: 432, g3e: 568, glen2: 638 },
-    { hh: 180, g4w: 408, g4e: 592 },
+    { bwg: 192, glwn1: 440, g2w: 506, g2e: 724, glen1: 794 },
+    { bws: 60, glwn2: 486, g3w: 552, g3e: 678, glen2: 748 },
+    { hh: 60, g4w: 528, g4e: 702 },
   ],
-  bends: { bwz: [[110, 5]], hz2: [[52, 6]] },
+  bends: { bwz: [[134, 5]], hz2: [[192, 6]] },
   tracks: { g1: 'G1', g2: 'G2', g3: 'G3', g4: 'G4', g5: 'G5', g6: 'G6' },
-  signals: { F: 38, SpG1o: 632, SpG5w: 378, SpG5o: 622, SpBw: 142, SpH: 117 },
+  signals: { F: 154, G: 1044, H: 1044, SpG1o: 742, SpG5w: 534, SpG5o: 706 },
   ends: {
     j1: 'Aw',
     wg: 'Aw',
@@ -116,23 +119,24 @@ const west: Sheet = {
 
 const east: Sheet = {
   rows: [
-    { p5e: 985 },
-    { w2: 15, ju: 568, x4b: 774, p1e: 985 },
-    { branchDescent: 15, je: 568, x4a: 728, p2e: 985 },
-    { branchMerge: 287, branchToe: 476 },
+    { branchToe: 572, p5e: 985 },
+    { w2: 15, ju: 640, x4b: 810, p1e: 985 },
+    { branchDescent: 15, je: 640, x4a: 764, p2e: 985 },
+    { branchMerge: 287 },
     { gfe: 15 },
     { gf2: 15 },
   ],
   bends: {
     p5: [[61, 3]],
     gu: [[241, 4]],
-    p5e: [
-      [600, 3],
-      [738, 0],
+    p5m: [
+      [320, 3],
+      [440, 0],
     ],
-    ga: [[430, 5]],
+    ga: [[502, 5]],
   },
   tracks: { p1o2: 'P1', p2o4: 'P2' },
+  signals: { D4: 430 },
   ends: {
     w2: 'Wo',
     branchDescent: 'Wo',

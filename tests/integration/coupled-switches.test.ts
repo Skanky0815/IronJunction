@@ -65,7 +65,7 @@ it('verschließt den gemeinsamen Hebel, wenn nur ein Zungenpaar gebraucht wird',
   expect(switchLockReason(s, 'W17')).toBeTruthy();
 });
 
-it.each(['F', 'S', 'G', 'H'])(
+it.each(['F', 'R', 'S', 'G', 'H'])(
   'legt Fahrstraßen von %s über den Hosenträger fest und hält die andere Diagonale gerade',
   (signalId) => {
     const base = startStation('westhafen', false);

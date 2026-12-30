@@ -93,15 +93,22 @@ function ArrivalBlock() {
   );
 }
 
+function Apparatus() {
+  return (
+    <p>
+      Der grüne Kasten ist der Blockapparat. Auf den Schildern steht der
+      Nachbarbahnhof, bei zweigleisigen Strecken auch das Gleis; je Gleis gibt
+      es dort eine Reihe. Im Handbetrieb kannst du die hellgelben Felder
+      anklicken. Zeige auf den Kasten, um Züge und Fahrstraßen zu sehen. Im
+      Automatikbetrieb übernimmt das Stellwerk die Blockhandlungen.
+    </p>
+  );
+}
+
 export function BlockSection() {
   return (
     <Section title="Streckenblock · Vorblocken und Rückblocken">
-      <p>
-        Der grüne Kasten ist der Blockapparat. Auf den Schildern steht der
-        Nachbarbahnhof. Im Handbetrieb kannst du die hellgelben Felder
-        anklicken. Zeige auf den Kasten, um Züge und Fahrstraßen zu sehen. Im
-        Automatikbetrieb übernimmt das Stellwerk die Blockhandlungen.
-      </p>
+      <Apparatus />
       <p>
         Im Handbetrieb meldet die Klingel Züge der Nachbarn: Zweimal Läuten
         bittet um deine Zustimmung, einmal Läuten kündigt einen kommenden Zug

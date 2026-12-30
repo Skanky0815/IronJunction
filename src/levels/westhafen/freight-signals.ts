@@ -1,45 +1,36 @@
-import { afterStart, at, beforeEnd, build } from '../signal-kit';
+import { afterStart, at, beforeEnd, build, fromEnd } from '../signal-kit';
+import { COVER, freightEntries } from './junction-signals';
 import type { Network, Signal, StopMarker } from '../../shared/types';
 
 const GROUP = ['g1', 'g2', 'g3', 'g4', 'g5', 'g6'];
 const LADDER_CLEAR = 25;
+const LIMIT_GAP = 30;
+const GROUP_GAP = 40;
+const STREET_GAP = 43;
 
 function entrySignals(n: Network): Signal[] {
+  const { F, G, H } = freightEntries(n);
   return build([
-    [
-      'F',
-      'Einfahrt Güterbahnhof West',
-      'semaphore',
-      beforeEnd(n, 'gw'),
-      'Gw',
-      { arms: 1 },
-    ],
+    ['F', 'Einfahrt Güterbahnhof West', 'semaphore', F, 'Gw', { arms: 2 }],
     [
       'H',
       'Einfahrt Güterbahnhof Hauptstrecke',
       'semaphore',
-      afterStart(n, 'ga'),
+      H,
       'Go',
       { arms: 2 },
     ],
-    [
-      'G',
-      'Einfahrt Güterbahnhof Ost',
-      'semaphore',
-      afterStart(n, 'gu'),
-      'Go',
-      { arms: 1 },
-    ],
+    ['G', 'Einfahrt Güterbahnhof Ost', 'semaphore', G, 'Go', { arms: 2 }],
   ]);
 }
 
 function groupExits(n: Network): Signal[] {
-  const south = { groupEdges: GROUP.slice(0, 4), arms: 1 as const };
-  const north = { groupEdges: GROUP.slice(4), arms: 1 as const };
-  const r = afterStart(n, 'g1w'),
-    rn = afterStart(n, 'gnwl');
-  const s = beforeEnd(n, 'g1o'),
-    sn = beforeEnd(n, 'gnel');
+  const south = { groupEdges: GROUP.slice(0, 4), arms: 2 as const };
+  const north = { groupEdges: GROUP.slice(4), arms: 2 as const };
+  const r = at('g1w', n.edges.g1w.geometry.length / 2, -1),
+    rn = at('gnwl', GROUP_GAP, -1);
+  const s = fromEnd(n, 'g1o', STREET_GAP),
+    sn = fromEnd(n, 'gnel', STREET_GAP);
   return build([
     ['R', 'Gruppenausfahrt West · G1–G4', 'semaphore', r, 'Gw', south],
     ['Rn', 'Gruppenausfahrt West · G5–G6', 'semaphore', rn, 'Gw', north],
@@ -72,7 +63,7 @@ function trackSignals(n: Network): Signal[] {
 function harbourLimit(n: Network): Signal[] {
   return build([
     [
-      'SpH',
+      'SpKai',
       'Hafen · Ausfahrt zum Güterbahnhof',
       'ground',
       afterStart(n, 'hz2'),
@@ -101,6 +92,7 @@ function rampLimit(
   id: string,
   name: string,
   position: StopMarker['position'],
+  pullOutSignal: string,
 ): StopMarker {
   return {
     id,
@@ -109,14 +101,19 @@ function rampLimit(
     board: true,
     position,
     platform: false,
+    pullOutSignal,
   };
 }
 
 export function freightMarkers(n: Network): StopMarker[] {
+  const gw = afterStart(n, 'gw'),
+    gx = fromEnd(n, 'gx', COVER + LIMIT_GAP),
+    ga = fromEnd(n, 'ga', COVER + LIMIT_GAP),
+    gu = beforeEnd(n, 'gu');
   return [
-    rampLimit('Ra-gw', 'Rangierhalttafel Einfahrt West', afterStart(n, 'gw')),
-    rampLimit('Ra-gx', 'Rangierhalttafel Ausfahrt West', beforeEnd(n, 'gx')),
-    rampLimit('Ra-ga', 'Rangierhalttafel Ausfahrt Ost', beforeEnd(n, 'ga')),
-    rampLimit('Ra-gu', 'Rangierhalttafel Einfahrt Ost', beforeEnd(n, 'gu')),
+    rampLimit('Ra-gw', 'Rangierhalttafel Einfahrt West', gw, 'SpF'),
+    rampLimit('Ra-gx', 'Rangierhalttafel Ausfahrt West', gx, 'SpWest'),
+    rampLimit('Ra-ga', 'Rangierhalttafel Ausfahrt Ost', ga, 'SpH'),
+    rampLimit('Ra-gu', 'Rangierhalttafel Einfahrt Ost', gu, 'SpG'),
   ];
 }

@@ -4,6 +4,7 @@ import { lineDef, lineRoutes, lineStatus } from '../../simulation/line-blocks';
 import type { LineId } from '../../simulation/line-blocks';
 import { occupantsLabel } from '../../simulation/labels';
 import {
+  lineLabel,
   neighbourLoad,
   neighbourOf,
   trainName,
@@ -56,7 +57,7 @@ function lineDetail(state: GameState, id: LineId, line: LineStatus) {
     `${lineDef(state.network, id).name}: ${LINE_STATE_TEXT[line.state]}`,
     line.direction === 'neutral'
       ? 'Grundstellung · keine Erlaubnis'
-      : `Richtung: ${outbound ? 'Ausfahrt nach' : 'Einfahrt aus'} ${neighbourOf(state.network, id).name}`,
+      : `Richtung: ${outbound ? 'Ausfahrt nach' : 'Einfahrt aus'} ${lineLabel(state.network, id)}`,
     line.consistIds.length
       ? `Zug: ${occupantsLabel(state, line.consistIds)}`
       : null,
@@ -115,13 +116,14 @@ export function LineBlockField({
   apparatus = false,
 }: FieldProps) {
   const line = lineStatus(state, id);
-  const neighbour = neighbourOf(state.network, id).name;
+  const neighbour = lineLabel(state.network, id);
   return (
     <span
       className={`${apparatus ? 'block-apparatus-field' : 'line-block track-lamp'} is-${lineLamp(line)}`}
       data-testid={`line-block-${id}${apparatus ? '' : '-summary'}`}
       data-state={line.state}
       data-direction={line.direction}
+      data-track={lineDef(state.network, id).track}
       title={lineDetail(state, id, line)}
       onPointerEnter={() => onHover(line.block.id)}
       onPointerLeave={() => onHover(null)}

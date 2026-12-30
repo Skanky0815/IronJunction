@@ -1,6 +1,7 @@
 import { REGULAR_SERVICES } from './train-services';
 import { departures } from './service-dispatch';
 import type { GameState, LineBlockState, Network } from '../shared/types';
+import type { TrackLine } from '../shared/portal-types';
 import { serveAtNeighbour } from './neighbour-depot';
 import { portalById, portalOfLine } from './portals';
 import { occupantsLabel } from './labels';
@@ -20,6 +21,26 @@ export function neighbourOf(network: Network, lineId: string): Neighbour {
   const neighbour = NEIGHBOURS[link.neighbourId];
   if (!neighbour) throw Error(`Unbekannter Nachbar ${link.neighbourId}.`);
   return neighbour;
+}
+
+export function lineLabel(network: Network, lineId: string) {
+  const track = network.lines.find((l) => l.id === lineId)?.track;
+  const { name } = neighbourOf(network, lineId);
+  return track ? `${name} ${track}` : name;
+}
+
+export function linesOfBox(network: Network, boxId: string) {
+  return network.lines
+    .filter(
+      (line) =>
+        line.interlockingId === boxId &&
+        network.portals.some((p) => p.lineId === line.id),
+    )
+    .sort((a, b) => Number(!a.track) - Number(!b.track) || byTrack(a, b));
+}
+
+function byTrack(a: TrackLine, b: TrackLine) {
+  return (a.track ?? '').localeCompare(b.track ?? '');
 }
 
 export function trainName(s: GameState, consistId: string) {

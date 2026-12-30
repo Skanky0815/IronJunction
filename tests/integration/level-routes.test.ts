@@ -102,13 +102,22 @@ it('führt P3 und P4 über den Abzweig nach Falkenried über den gemeinsamen Ost
   const inbound = routeCatalog(n, 'Ao');
   const outbound = routeCatalog(n, 'Wo');
   for (const track of ['p3', 'p4']) {
-    const entry = inbound.find((r) => r.signalId === 'C' && r.edgeId === track);
-    const exit = outbound.find(
-      (r) => r.signalId === track.toUpperCase() && r.edgeId === 'p5e',
+    const branch = inbound.find((r) => r.signalId === 'C' && r.edgeId === 'p5');
+    const entry = outbound.find(
+      (r) => r.signalId === 'L' && r.edgeId === track,
     );
-    for (const route of [entry, exit]) {
-      expect(route, track).toBeDefined();
-      const path = route!.path.map((l) => l.edgeId);
+    expect(branch?.endSignalId).toBe('L');
+    const exit = outbound.find(
+      (r) => r.signalId === track.toUpperCase() && r.edgeId === 'p5',
+    );
+    const cover = inbound.find((r) => r.signalId === 'D3');
+    expect(exit?.endSignalId, track).toBe('D3');
+    expect(cover?.edgeId).toBe('p5e');
+    for (const legs of [
+      [...branch!.path, ...entry!.path],
+      [...exit!.path, ...cover!.path],
+    ]) {
+      const path = legs.map((l) => l.edgeId);
       expect(path).toContain('p5');
       expect(path).toContain('p2o2');
       expect(path).toContain('p5m');

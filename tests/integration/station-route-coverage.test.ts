@@ -69,22 +69,20 @@ it('sichert beide Zufahrten vor der Verzweigung zum Bw und zum Hafen', () => {
   const routes = routeCatalog(n, 'Gw');
   for (const signal of ['R', 'Rn'])
     expect(
-      routes.some(
-        (r) =>
-          r.signalId === signal &&
-          r.edgeId === 'p1w' &&
-          r.path.some((l) => l.edgeId === 'gx'),
-      ),
+      routes.some((r) => r.partnerSignalId === signal && r.edgeId === 'gx'),
     ).toBe(true);
+  expect(routeCatalog(n, 'Aw').find((r) => r.signalId === 'D1')?.edgeId).toBe(
+    'p1w',
+  );
   for (const signal of ['S', 'Sn']) {
     const targets = routeCatalog(n, 'Go')
       .filter((r) => r.signalId === signal)
       .map((r) => r.edgeId);
-    expect(targets.sort()).toEqual(['p2e', 'p5e']);
+    expect(targets).toEqual(['p5e']);
   }
   for (const [signal, edge] of [
     ['SpBw', 'bwz'],
-    ['SpH', 'hz2'],
+    ['SpKai', 'hz2'],
   ]) {
     const exits = routes.filter((r) => r.signalId === signal);
     expect(exits.map((r) => r.edgeId).sort()).toEqual([

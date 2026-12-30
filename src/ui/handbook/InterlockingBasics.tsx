@@ -16,7 +16,9 @@ function PlanHelp() {
         Mit M oder dem Kartensymbol blendest du den Gleisplan ein und aus. Die
         Zahlen entsprechen den Weichenhebeln. + zeigt den Weg in Grundstellung,
         − den Weg bei umgelegtem Hebel. Die Pfeile geben die Fahrtrichtung der
-        Signale an. Belegung und aktuelle Stellungen bleiben im Plan unsichtbar.
+        Signale an. Eine unterbrochene Linie ist ein Gleis, das unter dem
+        anderen hindurchführt. Belegung und aktuelle Stellungen bleiben im Plan
+        unsichtbar.
       </p>
       <figure className="hb-figure">
         <StaticPlan

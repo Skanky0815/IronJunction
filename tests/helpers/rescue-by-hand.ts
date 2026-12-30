@@ -36,23 +36,20 @@ function workBlock(s: GameState, lineId: string) {
   if (action) applyCommand(s, action);
 }
 
-export function admitByHand(s: GameState, id: string, entry: HandRoute) {
+export function admitByHand(s: GameState, id: string, entry: HandRoute[]) {
   const { lineId } = portalById(s.network, tripOf(s, id)!.portalId);
   applyCommand(s, { type: 'grantDispatch', consistId: consistOf(s, id).id });
   runUntil(s, () => consistOf(s, id).status.startsWith('Wartet vor Signal'));
-  clearSignal(s, entry);
+  for (const route of entry) clearSignal(s, route);
   const arrived = runUntil(s, () => !tripOf(s, id));
   workBlock(s, lineId);
-  applyCommand(s, {
-    type: 'signal',
-    signalId: entry.signalId,
-    enabled: false,
-  });
+  for (const { signalId } of entry)
+    applyCommand(s, { type: 'signal', signalId, enabled: false });
   releaseUsed(s);
   return arrived;
 }
 
-export function dispatchByHand(s: GameState, id: string, exit: HandRoute) {
+export function dispatchByHand(s: GameState, id: string, exit: HandRoute[]) {
   const trip = tripOf(s, id)!;
   const { lineId } = portalById(s.network, trip.portalId);
   applyCommand(s, { type: 'offerTransfer', tripId: trip.id });
@@ -64,7 +61,7 @@ export function dispatchByHand(s: GameState, id: string, exit: HandRoute) {
     lineId,
     direction: 'outbound',
   });
-  clearSignal(s, exit);
+  for (const route of exit) clearSignal(s, route);
   return runUntil(s, () => {
     workBlock(s, lineId);
     return !s.vehicles[id];

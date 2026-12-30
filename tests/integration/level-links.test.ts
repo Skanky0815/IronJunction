@@ -67,8 +67,8 @@ it('trennt verschiedene Strecken zum selben Ziel', () => {
   }
 });
 it('liest Rangierwege der Gegenstelle in beiden Richtungen', () => {
-  expect(shuntRoute('westhafen', 'K1', 'F1')).toEqual(['SpH', 'Z1']);
-  expect(shuntRoute('westhafen', 'F1', 'K1')).toEqual(['SpH', 'Z1']);
+  expect(shuntRoute('westhafen', 'K1', 'F1')).toEqual(['SpKai', 'Z1']);
+  expect(shuntRoute('westhafen', 'F1', 'K1')).toEqual(['SpKai', 'Z1']);
   expect(shuntRoute('lindenau', 'L1', 'L4')).toEqual(['Westkopf']);
   expect(shuntRoute('lindenau', 'F1', 'K1')).toBeNull();
 });

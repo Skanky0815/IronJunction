@@ -58,6 +58,7 @@ export const X = {
   w2: 480,
   ladderWest: 20,
   ladderEast: 660,
+  roadBridge: 627,
   eastFork: 780,
   eastDive,
   eastMerge,
