@@ -82,7 +82,11 @@ describe('Gliederung von Fahrzeugkatalog und Fuhrpark', () => {
     ['c3', 'compartment', 'C3'],
     ['sax3322', 'compartment', 'C4'],
     ['ab4u', 'corridor', 'AB4ü'],
+    ['badBCi95', 'corridor', 'BCi'],
+    ['badBi98', 'corridor', 'Bi'],
     ['badBi12', 'corridor', 'Bi'],
+    ['badCi92', 'corridor', 'Ci'],
+    ['badCi10', 'corridor', 'Ci'],
     ['badCi01', 'corridor', 'Ci'],
     ['badBCi11', 'corridor', 'BCi'],
     ['badDi11', 'corridor', 'Di'],
@@ -114,6 +118,8 @@ describe('Gliederung von Fahrzeugkatalog und Fuhrpark', () => {
     ['wueBOlive', 'corridor', 'Litera B'],
     ['wueC', 'corridor', 'Litera C'],
     ['wueCIV', 'corridor', 'Litera C'],
+    ['badABBi96', 'corridor', 'ABBi'],
+    ['badCCi97', 'corridor', 'CCi'],
     ['wueC72', 'corridor', 'C4'],
     ['wl6u', 'saloon', 'WL6ü'],
     ['sax24', 'saloon', 'A4ü'],
@@ -168,3 +174,28 @@ describe('Gliederung von Fahrzeugkatalog und Fuhrpark', () => {
     }
   });
 });
+
+it.each([
+  ['Ci bad 92', 'Ci bad 01'],
+  ['Ci bad 10', 'Ci bad 01'],
+  ['BCi bad 95', 'BCi bad 11'],
+  ['Bi bad 98', 'Bi bad 12'],
+])('lists %s as a purchasable variant of %s', (model, reference) => {
+  const family = fleetEntries.find((e) =>
+    e.variants.some((v) => v.model === reference),
+  )!;
+  expect(family.variants.find((v) => v.model === model)).toMatchObject({
+    purchasable: true,
+    suppliers: ['baden'],
+  });
+});
+
+it.each(['ABBi bad 96', 'CCi bad 97'])(
+  'offers %s in the Baden landing catalogue',
+  (model) => {
+    const variant = fleetEntries
+      .flatMap((e) => e.variants)
+      .find((v) => v.model === model);
+    expect(variant).toMatchObject({ purchasable: true, suppliers: ['baden'] });
+  },
+);

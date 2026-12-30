@@ -31,6 +31,9 @@ import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset, LabState } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
 
+const pr18Setup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'pr-abteil18';
 const cc12Setup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'pr-cc12';
@@ -66,6 +69,7 @@ export const ccSetup = () =>
   [
     'cc',
     'ab4',
+    'pr-abteil18',
     'pr-cc12',
     'pr-cc04',
     'pr-bcc',
@@ -107,6 +111,7 @@ export function ccCatalogue(): Record<string, Definition> {
   };
 }
 export function ccStorage() {
+  if (pr18Setup()) return 'ironjunction.assetLab.pr-abteil18.v1';
   if (cc12Setup()) return 'ironjunction.assetLab.pr-cc12.v1';
   if (lateCcSetup()) return 'ironjunction.assetLab.pr-cc04.v1';
   if (bccSetup()) return 'ironjunction.assetLab.pr-bcc.v1';
@@ -130,6 +135,7 @@ export function ccStorage() {
   );
 }
 function ccPrototype(variant: CcVariant): ReturnType<typeof wagonVehicle> {
+  if (variant === 'bb18' || variant === 'cc18') return ccPreview(variant);
   if (variant === 'cc12' || variant === 'cc12a') return ccPreview(variant);
   if (variant === 'cc04' || variant === 'cc06') return ccPreview(variant);
   if (variant === 'bcc05' || variant === 'bcc07') return ccPreview(variant);
@@ -164,13 +170,15 @@ function comparisonDefaults(
 }
 function lateCcDefaults() {
   return (
-    cc12Setup()
-      ? comparisonDefaults('CC12', 'cc12', 'cc12a')
-      : comparisonDefaults('CC04', 'cc04', 'cc06')
+    pr18Setup()
+      ? comparisonDefaults('BB18', 'bb18', 'cc18')
+      : cc12Setup()
+        ? comparisonDefaults('CC12', 'cc12', 'cc12a')
+        : comparisonDefaults('CC04', 'cc04', 'cc06')
   ).map((a) => (a.id === 'REF' ? { ...a, x: 15 } : a));
 }
 export function ccDefaults(): LabAsset[] {
-  if (lateCcSetup() || cc12Setup()) return lateCcDefaults();
+  if (lateCcSetup() || cc12Setup() || pr18Setup()) return lateCcDefaults();
   if (bccSetup()) return comparisonDefaults('BCC05', 'bcc05', 'bcc07');
   if (sax95Setup()) return comparisonDefaults('1785', 'saxC95', 'saxBC01');
   if (saxAB97Setup()) return comparisonDefaults('101', 'saxAB97', 'saxBC97');
@@ -241,6 +249,11 @@ function describeComparison(title: string, details: string) {
   document.querySelector('footer')!.textContent = details;
 }
 const descriptions = [
+  [
+    pr18Setup,
+    'BB und CC · Preußen 1920',
+    '19,20 m · B4 Pr 18 mit sieben Abteilen II. Klasse und C4 Pr 18 mit neun Abteilen III. Klasse',
+  ],
   [
     cc12Setup,
     'CC pr 12 und pr 12a · III. Klasse',
@@ -329,6 +342,7 @@ export function ccComparisons(assets: LabAsset[]) {
     saxC13Setup() ||
     saxABSetup() ||
     saxC4Setup() ||
+    pr18Setup() ||
     cc12Setup() ||
     lateCcSetup() ||
     bccSetup() ||

@@ -39,15 +39,34 @@ function gameUse(c: WagonClass) {
   if (Object.hasOwn(releasedPlatforms, c.key))
     return 'Personenzug · beschaffbar';
   if (Object.hasOwn(localCars, c.key)) return 'Lokalbahn · beschaffbar';
+  return expressUse(c);
+}
+function expressUse(c: WagonClass) {
   if (c.key === 'pw4u') return 'D-Zug · beschaffbar';
-  if (['pw', 'pw3', 'pw4', 'bay06', 'sax241a', 'sax241b'].includes(c.key))
+  if (
+    ['pw', 'pw3', 'pw4', 'bay06', 'badPw06', 'sax241a', 'sax241b'].includes(
+      c.key,
+    )
+  )
     return 'Beschaffbar · ohne eigenen Gepäckdienst';
   if (
-    ['b4u', 'bc4u', 'c4u', 'bay01', 'bay08', 'bay11'].includes(c.key) ||
+    [
+      'b4u',
+      'bc4u',
+      'c4u',
+      'bay01',
+      'bay08',
+      'bay11',
+      'badAB07',
+      'badC07',
+    ].includes(c.key) ||
     isThreeAxle(c.key) ||
     isSaxCoach(c.key)
   )
     return 'Beschaffbar';
+  return otherCoachUse(c);
+}
+function otherCoachUse(c: WagonClass) {
   if (c.key === 'wl6u') return 'Militärsonderzug · beschaffbar';
   if (c.key === 'ab4u' || c.key === 'ab6u')
     return 'Schnellzugdienst · beschaffbar';

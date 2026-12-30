@@ -1,3 +1,4 @@
+import { isPrussianCc } from '../../shared/coach-templates';
 import { railways } from '../../shared/railways';
 import { wagonClass, type WagonClass } from '../../simulation/wagon-classes';
 import type { CatalogEntry, CatalogView } from './catalog-entries';
@@ -46,8 +47,10 @@ function patternDetails(c: WagonClass, title: string) {
 
 function coachView(c: WagonClass): CatalogView {
   const { title, details } = splitMark(c);
-  if (c.key === 'cc' || c.key === 'cc04' || c.key === 'cc06') {
-    const variant = 'C4 Pr ' + (c.key === 'cc' ? '02' : c.key.slice(-2));
+  if (c.key === 'bb18')
+    return { title, variant: 'B4 Pr 18', label: 'B4 Pr 18' };
+  if (c.key === 'cc' || isPrussianCc(c.key)) {
+    const variant = 'C4 Pr ' + (c.key === 'cc' ? '02' : c.key.slice(2));
     return { title, variant, label: variant };
   }
   if (c.key === 'bcc05' || c.key === 'bcc07') {

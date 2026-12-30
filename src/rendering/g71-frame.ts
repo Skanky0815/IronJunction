@@ -3,22 +3,21 @@ import { G81 as c } from './g81-spec';
 import { point as p } from './modular/assembly';
 import { box, surface } from './platform-primitives';
 import { sidePrism } from './g3-shapes';
-export function g71Frame() {
+export function g71Frame(compound: boolean) {
   return [
     box(-1.04, -1.23, 1.08, 1.785, 2.46, 0.115, c.red),
     box(6.56, -0.92, 1.15, 2.015, 1.84, 0.04, c.black),
     box(8.15, -0.76, 0.29, 0.12, 1.52, 0.095, c.red),
-    ...[-1, 1].flatMap(side),
+    ...[-1, 1].flatMap((s) => side(s, compound)),
   ];
 }
-function side(s: number) {
+function side(s: number, compound: boolean) {
   const y = s * 0.55;
   return [
     box(-1.04, y - 0.065, 0.88, 9.52, 0.13, 0.27, c.red),
     box(7.7, y - 0.065, 0.35, 0.72, 0.13, 0.55, c.red),
     box(8.16, s * 0.73 - 0.04, 0.14, 0.12, 0.08, 0.84, c.red),
-    box(0.745, s * 1.14 - 0.22, 1.125, 7.83, 0.44, 0.049, c.red),
-    box(0.745, s * 1.14 - 0.22, 1.174, 7.83, 0.44, 0.016, c.black),
+    ...boards(s, compound),
     ...[2.34, 3.8, 5.27].flatMap((x) => [
       box(x - 0.057, y - 0.15, 1.15, 0.114, 0.24, 0.31, c.red),
       box(x - 0.115, y - 0.24, 1.43, 0.23, 0.26, 0.115, c.darkRed),
@@ -55,6 +54,30 @@ export function apron(s: number) {
     surface([...b].reverse(), c.black),
     ...a.map((v, i) =>
       surface([v, b[i], b[(i + 1) % 3], a[(i + 1) % 3]], c.black),
+    ),
+  ];
+}
+function boards(s: number, compound: boolean) {
+  const y = s * 1.14 - 0.22;
+  const strip = (x: number, end: number) => [
+    box(x, y, 1.125, end - x, 0.44, 0.049, c.red),
+    box(x, y, 1.174, end - x, 0.44, 0.016, c.black),
+  ];
+  if (!compound || s > 0) return strip(0.745, 8.575);
+  return [
+    ...strip(0.745, 6.72),
+    ...strip(7.7, 8.575),
+    box(6.72, y, 1.12, 0.98, 0.44, 0.027, c.black),
+    ...sidePrism(
+      [
+        [6.72, 1.14],
+        [6.79, 1.255],
+        [7.63, 1.3],
+        [7.7, 1.14],
+      ],
+      -1.36,
+      -0.92,
+      c.black,
     ),
   ];
 }

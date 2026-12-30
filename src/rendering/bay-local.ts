@@ -95,10 +95,11 @@ function localGear(base: number, phase: number) {
   });
   return running.concat(axleBrakeParts(base));
 }
-function frame(beam: number, phase: number, base = 5, four = false) {
+function frame(beam: number, phase: number, base = 5, v?: LocalKey) {
+  const four = v !== undefined && american(v);
   return [
     chassis(beam, base, four),
-    ...(four ? gear.americanGear() : localGear(base, phase)),
+    ...(four ? gear.americanGear(v) : localGear(base, phase)),
     ...ends.flatMap((e) => [
       part('beam:' + e, gear.dark(endFittings(e, false, false)), p(e * beam)),
       {
@@ -333,7 +334,7 @@ export function placedLocal(
     beam = length / 2 - 0.65;
   const parts: Part[] = [
     { id: 'local', origin: p(), yaw, shapes: [], anchors: anchors(v) },
-    ...frame(beam, phase, localBase(v), american(v)),
+    ...frame(beam, phase, localBase(v), v),
     ...(prCompartment(v)
       ? compartmentBody(v)
       : [platformBrake(beam), ...coachBody(v, half, beam, loaded)]),

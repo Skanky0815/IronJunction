@@ -1,6 +1,6 @@
 import { g9Part, g9Anchors } from './g9-model';
 import { keepG71Part } from './g71-model';
-import { wetGoods, type GoodsVariant } from '../shared/g9-geometry';
+import { isG7, wetGoods, type GoodsVariant } from '../shared/g9-geometry';
 import { G80 } from '../shared/g80-geometry';
 import { g81Fittings } from './goods-fittings';
 import { earlyFittings } from './g80-details';
@@ -31,10 +31,10 @@ function upperBody(motion: G81Motion, short: GoodsVariant) {
     ...g81Cab(
       short ? -1.93 : G81_CAB_REAR,
       false,
-      !short || short === 'g71',
+      !short || isG7(short),
       short ? -1.93 : -1.94,
     ),
-    ...(short ? shortTender(short === 'g71') : g81Tender()),
+    ...(short ? shortTender(isG7(short)) : g81Tender()),
     ...g81Details(),
     ...(short ? earlyFittings() : g81Fittings()),
   ];
@@ -45,7 +45,7 @@ function chassis(motion: G81Motion, short: GoodsVariant) {
       motion.rotation,
       short ? (wetGoods(short)?.drivers ?? G80.drivers) : undefined,
       short ? G80.jointOffset + 2 * (wetGoods(short)?.shift ?? 0) : 0,
-      short === 'g71' ? 0.745 : undefined,
+      isG7(short) ? 0.745 : undefined,
     ),
     ...(short ? [tenderSteps()] : []),
     ...locoShuntingSteps('Preußische G 8.1', 'g81', true),
@@ -62,7 +62,7 @@ export function modelAnchors(variant: G81Variant, short: GoodsVariant) {
 export function shortParts(parts: Part[], short: GoodsVariant) {
   const g = wetGoods(short);
   return parts
-    .filter((p) => keepShortPart(p) && (short !== 'g71' || keepG71Part(p)))
+    .filter((p) => keepShortPart(p) && (!isG7(short) || keepG71Part(p)))
     .map((p) => (g ? g9Part(p, g) : shortPart(p)));
 }
 export function g81Parts(

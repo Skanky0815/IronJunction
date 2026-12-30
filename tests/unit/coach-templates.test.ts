@@ -52,6 +52,10 @@ it.each([
   'bcc07',
   'cc04',
   'cc06',
+  'cc12',
+  'cc12a',
+  'bb18',
+  'cc18',
   'sax3322',
   'saxOne',
   'saxAB97',
@@ -67,29 +71,44 @@ it.each([
     front = assemblyAnchor(parts, 'cc:bogie:front', 'pivot')!,
     rear = assemblyAnchor(parts, 'cc:bogie:rear', 'pivot')!;
   const [length, base] =
-    key === 'saxAB97'
-      ? [16.01, 9.5]
-      : key === 'saxBC97'
-        ? [17.83, 11.5]
-        : key === 'saxC13'
-          ? [18.37, 11]
-          : key === 'saxAB'
-            ? [20.33, 13.9]
-            : key === 'saxBC'
-              ? [20.11, 12.5]
-              : key.startsWith('sax')
-                ? [20, 13.5]
-                : [
-                    key === 'bcc07' ? 18.73 : key === 'cc06' ? 18.62 : 18.55,
-                    12.25,
-                  ];
+    key === 'bb18' || key === 'cc18'
+      ? [19.2, 12.25]
+      : key === 'saxAB97'
+        ? [16.01, 9.5]
+        : key === 'saxBC97'
+          ? [17.83, 11.5]
+          : key === 'saxC13'
+            ? [18.37, 11]
+            : key === 'saxAB'
+              ? [20.33, 13.9]
+              : key === 'saxBC'
+                ? [20.11, 12.5]
+                : key.startsWith('sax')
+                  ? [20, 13.5]
+                  : [
+                      key === 'bcc07'
+                        ? 18.73
+                        : ['cc06', 'cc12', 'cc12a'].includes(key)
+                          ? 18.62
+                          : 18.55,
+                      12.25,
+                    ];
   expect(spec.length).toBe(length);
   expect(spec.bogieBase).toBe(base);
   expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeCloseTo(length);
   expect(Math.hypot(front.x - rear.x, front.y - rear.y)).toBeCloseTo(base);
 });
 
-it.each(['bcc05', 'bcc07', 'cc04', 'cc06'] as const)(
+it.each([
+  'bcc05',
+  'bcc07',
+  'cc04',
+  'cc06',
+  'cc12',
+  'cc12a',
+  'bb18',
+  'cc18',
+] as const)(
   'prüft Personal, Nummer, Achssound und Abteiltüren für %s',
   (key) => {
     const spec = wagonClasses.find((c) => c.key === key)!;
@@ -99,13 +118,17 @@ it.each(['bcc05', 'bcc07', 'cc04', 'cc06'] as const)(
       owner: 'K.P.E.V.',
     });
     expect(ccNumber(key, v.number)).toBe('Erfurt 317');
-    expect(axlesOf(v)).toEqual([-7.375, -4.875, 4.875, 7.375]);
+    expect(axlesOf(v)).toEqual(
+      key.startsWith('cc12') || key.endsWith('18')
+        ? [-7.2, -5.05, 5.05, 7.2]
+        : [-7.375, -4.875, 4.875, 7.375],
+    );
     const seats = ccSeatSlots(key);
     expect(seats.filter((s) => s.klass === '2')).toHaveLength(
-      spec.mark === 'BCC' ? 18 : 0,
+      key === 'bb18' ? 42 : spec.mark === 'BCC' ? 18 : 0,
     );
     expect(seats.filter((s) => s.klass === '3')).toHaveLength(
-      spec.mark === 'BCC' ? 48 : 72,
+      key === 'bb18' ? 0 : spec.mark === 'BCC' ? 48 : 72,
     );
     for (const side of [-1, 1] as const) {
       expect(vehicleBrakemanParts(v, side).length).toBeGreaterThan(0);
@@ -118,10 +141,10 @@ it.each(['bcc05', 'bcc07', 'cc04', 'cc06'] as const)(
         parts.filter(
           (p) => p.id.startsWith('cc:door:') && Math.sign(p.angle) === side,
         ),
-      ).toHaveLength(9);
+      ).toHaveLength(key === 'bb18' ? 7 : 9);
       expect(
         parts.filter((p) => p.id.startsWith('cc:door:') && p.angle === 0),
-      ).toHaveLength(9);
+      ).toHaveLength(key === 'bb18' ? 7 : 9);
     }
   },
 );

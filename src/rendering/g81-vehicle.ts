@@ -1,4 +1,10 @@
-import { G9, G71, wetGoods, type GoodsVariant } from '../shared/g9-geometry';
+import {
+  G9,
+  G71,
+  G72,
+  wetGoods,
+  type GoodsVariant,
+} from '../shared/g9-geometry';
 import { G80 } from '../shared/g80-geometry';
 import type { Point, Vehicle } from '../shared/types';
 import type { G81Variant } from './g81-model';
@@ -7,7 +13,8 @@ import { point, project, transform } from './modular/assembly';
 import { g10Direction } from './g10-vehicle-layout';
 export const isG81Vehicle = (v: Pick<Vehicle, 'kind' | 'model'>) =>
   v.kind === 'locomotive' &&
-  (v.model === G71.model ||
+  (v.model === G72.model ||
+    v.model === G71.model ||
     v.model === G9.model ||
     v.model === G80.model ||
     v.model === 'Preußische G 8.1');

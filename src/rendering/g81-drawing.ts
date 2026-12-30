@@ -1,4 +1,4 @@
-import { G71, wetGoods, type GoodsVariant } from '../shared/g9-geometry';
+import { isG7, G71, wetGoods, type GoodsVariant } from '../shared/g9-geometry';
 import { G80 } from '../shared/g80-geometry';
 import { attachWorkshop, fixedBoilerPart } from './workshop-animation';
 import { G81_TENDER_PANEL_CENTER } from './g81-tender-lining';
@@ -64,7 +64,7 @@ export function plaques(variant: G81Variant, short: GoodsVariant) {
   if (wet)
     for (const sign of signs)
       sign[1] += sign[0] === 'front' ? -wet.shift : wet.shift;
-  if (short === 'g71') {
+  if (isG7(short)) {
     signs[0][3] -= 0.3;
     signs[0][2] = 0.818;
     signs[3][3] -= G71.tenderDrop / 2;

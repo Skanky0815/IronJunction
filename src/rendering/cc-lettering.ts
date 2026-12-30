@@ -1,3 +1,4 @@
+import { isPrussianCc } from '../shared/coach-templates';
 import { saxTwo, saxonCc } from './cc-spec';
 import { wagonLegends } from './goods-wagon-lettering';
 import { ccCells } from './cc-spec';
@@ -19,6 +20,8 @@ const NUMBERS: Record<CcVariant, string> = {
   saxC13: '3501',
   bcc05: 'Erfurt 305',
   bcc07: 'Erfurt 307',
+  bb18: 'Erfurt 218',
+  cc18: 'Erfurt 418',
   cc12: 'Erfurt 412',
   cc12a: 'Erfurt 413',
   cc04: 'Erfurt 404',
@@ -34,8 +37,8 @@ export function ccNumber(variant: CcVariant, number?: string) {
   if (
     variant === 'bcc05' ||
     variant === 'bcc07' ||
-    variant === 'cc04' ||
-    variant === 'cc06'
+    variant === 'bb18' ||
+    isPrussianCc(variant)
   )
     return 'Erfurt ' + serial;
   return saxonCc(variant) ? serial : NUMBERS[variant];

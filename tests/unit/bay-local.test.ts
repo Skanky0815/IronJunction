@@ -30,10 +30,16 @@ for (const key of [
   'wueC',
   'wueCIV',
   'wueBC39',
+  'badABBi96',
+  'badCCi97',
   'wueC72',
   'wueE',
   'wueE4',
+  'badBCi95',
+  'badBi98',
   'badBi12',
+  'badCi92',
+  'badCi10',
   'badCi01',
   'badBCi11',
   'badDi11',
@@ -74,7 +80,15 @@ for (const key of [
         number: c.number,
         owner: 'Bayern',
       });
-      if (earlyCar(key) || key === 'wueBC39' || key === 'wueC72') {
+      if (
+        earlyCar(key) ||
+        key === 'wueBC39' ||
+        key === 'wueC72' ||
+        key === 'badABBi96' ||
+        key === 'badCCi97'
+      ) {
+        if (key === 'badABBi96' || key === 'badCCi97')
+          expect(axlesOf(v)).toEqual([-7, -4.5, 4.5, 7]);
         expect(axlesOf(v)).toEqual(
           [-1, 1].flatMap((e) =>
             [-1, 1].map((d) => a['axle:' + e + ':' + d].x),
@@ -90,7 +104,11 @@ for (const key of [
       if (
         key === 'wueE' ||
         key === 'wueE4' ||
+        key === 'badBCi95' ||
+        key === 'badBi98' ||
         key === 'badBi12' ||
+        key === 'badCi92' ||
+        key === 'badCi10' ||
         key === 'badCi01' ||
         key === 'badBCi11' ||
         key === 'badDi11' ||
@@ -98,13 +116,16 @@ for (const key of [
         key === 'ci05' ||
         key === 'di08'
       ) {
-        const offset = key.startsWith('prABi96')
-          ? 3.25
-          : key.includes('91') || key === 'prDi94'
-            ? 2.75
-            : key.startsWith('pr')
-              ? 2
-              : 4;
+        const offset =
+          key === 'badBCi95' || key === 'badBi98'
+            ? 3.7
+            : key === 'badCi92' || key.startsWith('prABi96')
+              ? 3.25
+              : key.includes('91') || key === 'prDi94'
+                ? 2.75
+                : key.startsWith('pr')
+                  ? 2
+                  : 4;
         expect(axlesOf(v)).toEqual([-offset, offset]);
         expect(brakeEquipment(v)).toMatchObject({
           handWeight: 10,
@@ -177,7 +198,11 @@ it('opens the service compartment independently of the platform gates', () => {
 
 it.each([
   ['wueGep', LUGGAGE_DOORWAY],
+  ['badBCi95', AISLE_DOORWAY],
+  ['badBi98', AISLE_DOORWAY],
   ['badBi12', AISLE_DOORWAY],
+  ['badCi92', AISLE_DOORWAY],
+  ['badCi10', AISLE_DOORWAY],
   ['badCi01', AISLE_DOORWAY],
   ['badBCi11', AISLE_DOORWAY],
   ['badDi11', AISLE_DOORWAY],
@@ -199,6 +224,8 @@ it.each([
   ['wueC', AISLE_DOORWAY],
   ['wueCIV', AISLE_DOORWAY],
   ['wueBC39', AISLE_DOORWAY],
+  ['badABBi96', AISLE_DOORWAY],
+  ['badCCi97', AISLE_DOORWAY],
   ['wueC72', AISLE_DOORWAY],
 ] as const)('swings the end doors of %s into the car', (key, doorway) => {
   const width = doorLeafWidth(doorway);

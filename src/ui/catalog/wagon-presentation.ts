@@ -1,3 +1,4 @@
+import { isPrussianCc } from '../../shared/coach-templates';
 import { earlyCar } from '../../shared/wue-early';
 import { bay310Style, saxonStyle } from '../../shared/flat-wagon-variants';
 import { workVariant } from '../../shared/work-wagon-variants';
@@ -39,15 +40,26 @@ function saxonCompartment(c: WagonClass) {
   if (c.key === 'saxOne')
     return 'Sachsen · 141a · ein Zwischenabteil · III. Klasse';
 }
+function badCoach(c: WagonClass) {
+  if (c.key === 'badPw06') return 'Baden · PPü 06 · Blatt 113';
+  if (c.key === 'badAB07') return 'Baden · ABBü 07 · I./II. Klasse';
+  if (c.key === 'badC07') return 'Baden · CCü 07 · III. Klasse';
+}
 function coach(c: WagonClass) {
-  if (c.key === 'cc04' || c.key === 'cc06')
-    return 'Preußen · C4 Pr ' + c.key.slice(-2) + ' · III. Klasse';
+  const bad = badCoach(c);
+  if (bad) return bad;
+  if (c.key === 'bb18') return 'Preußen · B4 Pr 18 · II. Klasse';
+  if (isPrussianCc(c.key))
+    return 'Preußen · C4 Pr ' + c.key.slice(2) + ' · III. Klasse';
   if (c.key === 'bcc05' || c.key === 'bcc07')
     return 'Preußen · BC4 Pr ' + c.key.slice(-2) + ' · II./III. Klasse';
   const saxon = saxonCompartment(c);
   if (saxon) return saxon;
   if (c.key === 'pr1184') return 'Preußen · Ic3 · II./III. Klasse';
   if (c.key === 'bay1270') return 'Bayern · Blatt 65 · I./II. Klasse';
+  return corridorLabel(c);
+}
+function corridorLabel(c: WagonClass) {
   if (c.key === 'sax961')
     return 'Görlitz 1904 · Mitteleinstieg · elektrische Beleuchtung';
   if (c.key === 'sax959')

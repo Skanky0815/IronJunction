@@ -1,3 +1,9 @@
+import {
+  isBadExpress,
+  badExpress,
+  badCompartments,
+  type BadExpress,
+} from '../shared/bad-express';
 import { emblemX } from './prussian-platform-coach';
 import { threeAxle, isThreeAxle } from '../shared/three-axle-coaches';
 import {
@@ -35,6 +41,9 @@ export function expressLettering(
   sideView: boolean,
   vehicleNumber?: string,
 ) {
+  if (variant === 'badPw06') return;
+  if (isBadExpress(variant))
+    return badLettering(object, variant, angle, sideView, vehicleNumber);
   if (isThreeAxle(variant)) {
     return regionalLabels(object, variant, angle, sideView, vehicleNumber);
   }
@@ -268,4 +277,40 @@ function saxPanelLabel(
     text !== serial
     ? { ...saxLabel(text), fill: 0xfff9ec }
     : saxLabel(text, enamel && text === serial);
+}
+function badLettering(
+  car: Container,
+  v: BadExpress,
+  angle: number,
+  flat: boolean,
+  number?: string,
+) {
+  const serial = number?.match(/\d+$/)?.[0] ?? badExpress[v].number;
+  const legends = wagonLegends(car, angle, flat, {
+    mark: 'baden',
+    x: 0,
+    y: 1.482,
+    z: 1.65,
+    height: 0.22,
+  });
+  const labels = badLabels(v, serial);
+  for (const s of [-1, 1])
+    for (const [text, x, z, h, fill] of labels)
+      legends.add(
+        { text, fill, align: 'center', anchor: [0.5, 0.5] },
+        wallSpec(point(x, s * 1.482, z), angle, s, h / 32),
+      );
+  legends.mount();
+}
+function badLabels(v: BadExpress, serial: string) {
+  const labels: Legend[] = [
+    ['BADEN', -0.49, 1.64, 0.11, 0xe6ddbb],
+    [serial, 0.47, 1.64, 0.12, 0xe6ddbb],
+    ...badCompartments(v).flatMap(({ x, grade }, i, all): Legend[] =>
+      i === 0 || i === all.length - 1 || i === (grade === 3 ? 3 : 2)
+        ? [['I'.repeat(grade), x, 1.83, 0.218, 0xf5ebca]]
+        : [],
+    ),
+  ];
+  return labels;
 }

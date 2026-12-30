@@ -40,60 +40,38 @@ export const level: TestLevel = {
 };
 export const levels = (): TestLevel[] => [...comparisonLevels];
 const comparisonLevels: TestLevel[] = [
-  {
-    id: 'pr-cc12',
-    title: {
-      name: 'Preußische CC von 1912 und 1913',
-      kind: 'Ib 4a II und III mit CC pr 06 zum Vergleich',
-    },
-    build: () =>
-      scene(
-        [
-          previewCity('t11'),
-          { ...ccPreview('cc12'), facing: 1 as const },
-          { ...ccPreview('cc12a'), facing: -1 as const },
-          ccPreview('cc06'),
-        ],
-        'T 11 mit CC pr 12, CC pr 12a und CC pr 06',
-        'preussen',
-      ),
-  },
-  {
-    id: 'pr-cc04',
-    title: {
-      name: 'Preußische CC',
-      kind: 'Ib 4 und Ib 4a mit D.I.23 zum Vergleich',
-    },
-    build: () =>
-      scene(
-        [
-          previewCity('t11'),
-          ccPreview('cc04'),
-          ccPreview('cc06'),
-          ccPreview('cc'),
-        ],
-        'T 11 mit CC pr 04, CC pr 06 und CC pr 02',
-        'preussen',
-      ),
-  },
-  {
-    id: 'pr-bcc',
-    title: {
-      name: 'Preußische BCC',
-      kind: 'Ib 3 und Ib 3a mit CC zum Vergleich',
-    },
-    build: () =>
-      scene(
-        [
-          previewCity('t11'),
-          ccPreview('bcc05'),
-          ccPreview('bcc07'),
-          ccPreview('cc'),
-        ],
-        'T 11 mit BCC von 1905 und 1907 und CC',
-        'preussen',
-      ),
-  },
+  ccLevel(
+    'pr-abteil18',
+    'Preußische Abteilwagen von 1920',
+    'BB pr 18, CC pr 18 und CC pr 12',
+    'bb18',
+    'cc18',
+    'cc12',
+  ),
+  ccLevel(
+    'pr-cc12',
+    'Preußische CC von 1912 und 1913',
+    'CC pr 12, CC pr 12a und CC pr 06',
+    'cc12',
+    'cc12a',
+    'cc06',
+  ),
+  ccLevel(
+    'pr-cc04',
+    'Preußische CC',
+    'CC pr 04, CC pr 06 und CC pr 02',
+    'cc04',
+    'cc06',
+    'cc',
+  ),
+  ccLevel(
+    'pr-bcc',
+    'Preußische BCC',
+    'BCC von 1905 und 1907 und CC',
+    'bcc05',
+    'bcc07',
+    'cc',
+  ),
   {
     id: 'pr-personenzug91',
     title: {
@@ -348,7 +326,30 @@ const comparisonLevels: TestLevel[] = [
     build: () => scene(consist(olderSwabianCars), 'T 9 mit E und E4'),
   },
 ];
-function scene(
+function ccLevel(
+  id: string,
+  name: string,
+  kind: string,
+  ...cars: Parameters<typeof ccPreview>[0][]
+): TestLevel {
+  return {
+    id,
+    title: { name, kind },
+    build: () =>
+      scene(
+        [
+          previewCity('t11'),
+          ...cars.map((key, i) => ({
+            ...ccPreview(key),
+            facing: i === 1 ? (-1 as const) : (1 as const),
+          })),
+        ],
+        'T 11 mit ' + kind,
+        'preussen',
+      ),
+  };
+}
+export function scene(
   cars: ReturnType<typeof consist>,
   name: string,
   id = 'wuerttemberg',

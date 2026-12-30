@@ -1,3 +1,4 @@
+import { attachBadVan, badParcels } from './bad-van-motion';
 import { isBayCoach } from '../shared/bay-express';
 import {
   expressStudyParts,
@@ -27,6 +28,7 @@ type Entry = {
   key: string;
   study: ExpressStudy;
   articulated: boolean;
+  van?: ReturnType<typeof attachBadVan>;
 };
 const entries = new WeakMap<Container, Entry>();
 export function createAnimatedExpress(
@@ -63,11 +65,13 @@ export function updateExpressMotion(object: Container, motion: ExpressMotion) {
   const e = entries.get(object);
   if (!e) return false;
   const door = Math.round(Math.max(0, Math.min(1, motion.door)) * 80) / 80;
-  const key = `${door}/${door ? motion.side : 0}`;
+  const key = `${door}/${door ? motion.side : 0}/${e.van && motion.loaded}`;
   if (key === e.key) return false;
   const parts = e.gpu
     ? placedExpressDoors(e.variant, e.angle, door, motion.side)
     : studyParts(e, door, motion.side);
+  e.van?.(door, motion.side);
+  if (e.van && motion.loaded) parts.push(...badParcels(e.angle));
   e.drawing.clear();
   paintExpressLayer(e.drawing, parts, e.palette, e.sideView, e.variant);
   if (!e.gpu && e.key) e.drawing.updateCacheTexture();
@@ -101,6 +105,8 @@ function addStaticBody(object: Container, e: Entry) {
 }
 
 function finishExpress(object: Container, e: Entry, vehicleNumber?: string) {
+  if (e.variant === 'badPw06')
+    e.van = attachBadVan(object, e.angle, e.sideView, vehicleNumber);
   updateExpressMotion(object, { door: 0, side: 1 });
   if (!e.gpu) e.drawing.cacheAsTexture({ resolution: 64, antialias: true });
   expressLettering(object, e.variant, e.angle, e.sideView, vehicleNumber);

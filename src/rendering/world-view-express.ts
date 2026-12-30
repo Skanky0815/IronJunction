@@ -85,6 +85,7 @@ function updateEntries(
     const updated = updateExpressMotion(e.object, {
       door: motion.door,
       side: motion.doorSide,
+      loaded: vehicle.load > 0,
     });
     if (updated)
       gpuModelOf(

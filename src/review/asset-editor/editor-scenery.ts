@@ -145,6 +145,7 @@ const LOCOS: [string, string, Builder][] = [
   ['t161', 'T 16.1', () => placedT161Parts()],
   ['g3', 'G 3', () => placedG3Parts()],
   ['g71', 'G 7.1 · 3 T 12', () => placedG81Parts(0, 'model', 'g71')],
+  ['g72', 'G 7.2 · 3 T 12', () => placedG81Parts(0, 'model', 'g72')],
   ['g9', 'G 9 · 3 T 12', () => placedG81Parts(0, 'model', 'g9')],
   ['g80', 'G 8 · 3 T 12', () => placedG81Parts(0, 'model', true)],
   ['g8', 'G 8.1', () => placedG81Parts()],

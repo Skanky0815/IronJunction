@@ -22,10 +22,16 @@ it.each([
   'wueC',
   'wueCIV',
   'wueBC39',
+  'badABBi96',
+  'badCCi97',
   'wueC72',
   'wueE',
   'wueE4',
+  'badBCi95',
+  'badBi98',
   'badBi12',
+  'badCi92',
+  'badCi10',
   'badCi01',
   'badBCi11',
   'badDi11',
@@ -74,7 +80,12 @@ it.each([
     for (const id of [
       'door:1',
       'door:-1',
-      key === 'wueGep' || earlyCar(key) || key === 'wueBC39' || key === 'wueC72'
+      key === 'wueGep' ||
+      earlyCar(key) ||
+      key === 'wueBC39' ||
+      key === 'wueC72' ||
+      key === 'badABBi96' ||
+      key === 'badCCi97'
         ? 'wheel-spokes:bogie:1:axle:1'
         : 'wheel-spokes:0:1',
       'gate:1:-1',
@@ -107,10 +118,16 @@ it.each([
   'wueC',
   'wueCIV',
   'wueBC39',
+  'badABBi96',
+  'badCCi97',
   'wueC72',
   'wueE',
   'wueE4',
+  'badBCi95',
+  'badBi98',
   'badBi12',
+  'badCi92',
+  'badCi10',
   'badCi01',
   'badBCi11',
   'badDi11',

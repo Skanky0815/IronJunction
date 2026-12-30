@@ -1,4 +1,14 @@
-export const ccModels = { cc04: 'CC pr 04 · Ib 4', cc06: 'CC pr 06 · Ib 4a' };
+export const bb18Model = 'BB · B4 Pr 18';
+export const ccModels = {
+  cc18: 'CC · C4 Pr 18',
+  cc12: 'CC pr 12 · Ib 4a II',
+  cc12a: 'CC pr 12a · Ib 4a III',
+  cc04: 'CC pr 04 · Ib 4',
+  cc06: 'CC pr 06 · Ib 4a',
+};
+export function isPrussianCc(key: string): key is keyof typeof ccModels {
+  return Object.hasOwn(ccModels, key);
+}
 export const bccModels = {
   bcc05: 'BCC pr 05 · Ib 3',
   bcc07: 'BCC pr 07 · Ib 3a',
@@ -11,6 +21,10 @@ export const fourAxleCompartments = [
   'bcc07',
   'cc04',
   'cc06',
+  'cc12',
+  'cc12a',
+  'bb18',
+  'cc18',
   'sax3322',
   'saxOne',
   'saxAB97',
@@ -89,6 +103,20 @@ export const COACH_TEMPLATES = {
     length: 20,
     axleBase: 2.15,
     bogieBase: 13.5,
+  },
+  bb18: {
+    pattern: 'BB · Bd 38 Fig. 3',
+    since: 1920,
+    length: 19.2,
+    axleBase: 2.15,
+    bogieBase: 12.25,
+  },
+  cc18: {
+    pattern: 'CC · Bd 38 Fig. 2',
+    since: 1920,
+    length: 19.2,
+    axleBase: 2.15,
+    bogieBase: 12.25,
   },
   cc12: {
     pattern: 'CC · Ib 4a II',

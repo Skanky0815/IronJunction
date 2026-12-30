@@ -6,7 +6,7 @@ import {
   numberX,
 } from '../shared/pr-local';
 import { localConnections } from './local-gangway';
-import { badenCar } from '../shared/baden-local';
+import { badenCar, middleClassSigns } from '../shared/baden-local';
 import { earlyCar } from '../shared/wue-early';
 import { baggageLegends } from './swabian-baggage';
 import { createGwl } from './bay-gwl';
@@ -214,9 +214,11 @@ function buildCar(v: Vehicle, materials: MaterialPalette, angle: number) {
 
 function classLabel(v: keyof typeof platformBodies, x: number) {
   if (isPrLocal(v)) return prClass(v, x);
-  if (v === 'badBCi11') return x < 0 ? 'II' : 'III';
+  if (v === 'badABCCi02') return x < -5.3 ? 'I' : x < 0 ? 'II' : 'III';
+  if (v === 'badABBi96' || v === 'badABBi03') return x < 0 ? 'I' : 'II';
+  if (v === 'badBCi11' || v === 'badBCi95') return x < 0 ? 'II' : 'III';
   if (v === 'badDi11') return 'IV';
-  if (badenCar(v)) return v === 'badBi12' ? 'II' : 'III';
+  if (badenCar(v)) return v === 'badBi12' || v === 'badBi98' ? 'II' : 'III';
   if (v === 'wueA') return x > 0 ? 'I' : 'II';
   if (v === 'wueB' || v === 'wueBOlive') return 'II';
   if (v === 'wueCIV') return 'IV';
@@ -321,7 +323,7 @@ function platformSigns(
   const y = earlyCar(v) || badenCar(v) || isPrLocal(v) ? 1.59 : 1.578;
   for (const side of [-1, 1]) {
     const xs = platformBodies[v].centers;
-    for (const x of [xs[0], 0, xs[xs.length - 1]]) {
+    for (const x of [xs[0], ...middleClassSigns(v), 0, xs[xs.length - 1]]) {
       const text = x === 0 ? number : classLabel(v, x);
       labels.add(
         {

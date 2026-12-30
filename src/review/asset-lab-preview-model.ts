@@ -178,7 +178,7 @@ function animatedPreviewSpec(kind: string): PreviewSpec {
   const d = definition(kind),
     object = d.object;
   if (object?.type === 'expressCoach' && !object.variant.includes(':bogie'))
-    return expressPreviewSpec();
+    return expressPreviewSpec(object.variant.startsWith('badPw06:'));
   if (object?.type === 'local') return localPreviewSpec(object.variant);
   if (object?.type === 'cc') return ccPreviewSpec(object.variant);
   if (object?.type === 'sml') return smlPreviewSpec();

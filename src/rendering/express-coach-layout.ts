@@ -1,3 +1,4 @@
+import { badExpress, isBadExpress } from '../shared/bad-express';
 import { threeAxle, isThreeAxle } from '../shared/three-axle-coaches';
 import { saxCoaches, isSaxCoach } from '../shared/sax-express';
 import { bavarianCoaches, isBayCoach } from '../shared/bay-express';
@@ -6,25 +7,29 @@ import type { ExpressModel } from './express-coach-spec';
 import { AB6, WL6, EXPRESS } from './express-coach-spec';
 import type { Part, Vec3 } from './modular/assembly';
 export const expressLength = (variant: ExpressModel) =>
-  isThreeAxle(variant)
-    ? threeAxle[variant].length
-    : isSaxCoach(variant)
-      ? saxCoaches[variant].length
-      : isBayCoach(variant)
-        ? bavarianCoaches[variant].length
-        : CORRIDOR_COACH_TEMPLATES[variant].length;
+  isBadExpress(variant)
+    ? badExpress[variant].length
+    : isThreeAxle(variant)
+      ? threeAxle[variant].length
+      : isSaxCoach(variant)
+        ? saxCoaches[variant].length
+        : isBayCoach(variant)
+          ? bavarianCoaches[variant].length
+          : CORRIDOR_COACH_TEMPLATES[variant].length;
 export const expressPivot = (variant: ExpressModel) =>
-  variant === 'wl6u'
-    ? WL6.pivot
-    : variant === 'ab6u'
-      ? AB6.pivot
-      : isThreeAxle(variant)
-        ? threeAxle[variant].pivot
-        : isSaxCoach(variant)
-          ? saxCoaches[variant].pivot
-          : isBayCoach(variant)
-            ? bavarianCoaches[variant].pivot
-            : EXPRESS.bogieCenter;
+  isBadExpress(variant)
+    ? badExpress[variant].pivot
+    : variant === 'wl6u'
+      ? WL6.pivot
+      : variant === 'ab6u'
+        ? AB6.pivot
+        : isThreeAxle(variant)
+          ? threeAxle[variant].pivot
+          : isSaxCoach(variant)
+            ? saxCoaches[variant].pivot
+            : isBayCoach(variant)
+              ? bavarianCoaches[variant].pivot
+              : EXPRESS.bogieCenter;
 export function expressModelX(variant: ExpressModel, x: number) {
   return coachLayoutX(expressLength(variant), x);
 }

@@ -1,3 +1,4 @@
+import { isBadExpress } from '../shared/bad-express';
 import { isThreeAxle } from '../shared/three-axle-coaches';
 import { isSaxCoach } from '../shared/sax-express';
 import { isBayCoach } from '../shared/bay-express';
@@ -45,7 +46,12 @@ function fittings(variant: ExpressModel) {
   ];
 }
 function interior(variant: ExpressModel): PlacedPart[] {
-  if (isThreeAxle(variant) || isSaxCoach(variant) || isBayCoach(variant))
+  if (
+    isBadExpress(variant) ||
+    isThreeAxle(variant) ||
+    isSaxCoach(variant) ||
+    isBayCoach(variant)
+  )
     return expressPassengerParts(variant, 12);
   return compartmentInterior(variant);
 }

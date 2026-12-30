@@ -6,7 +6,7 @@ export const G9 = {
   drivers: [1.377, 2.977, 4.327, 5.877],
   shift: (G80.length - 16.758) / 2,
 };
-export type GoodsVariant = boolean | 'g9' | 'g71';
+export type GoodsVariant = boolean | 'g9' | 'g71' | 'g72';
 
 export const G71 = {
   model: 'Preußische G 7.1',
@@ -16,10 +16,20 @@ export const G71 = {
   drivers: [1.544, 3.144, 4.494, 6.044],
   shift: (G80.length - 16.613) / 2,
 };
+export const G72 = {
+  ...G71,
+  model: 'Preußische G 7.2',
+  length: 16.62,
+  shift: (G80.length - 16.62) / 2,
+  drivers: [...G71.drivers],
+};
+export const isG7 = (key: GoodsVariant) => key === 'g71' || key === 'g72';
 export function wetGoods(key: GoodsVariant) {
+  if (key === 'g72') return G72;
   return key === 'g71' ? G71 : key === 'g9' ? G9 : undefined;
 }
 export function goodsVariant(model: string): GoodsVariant {
+  if (model === G72.model) return 'g72';
   return model === G71.model
     ? 'g71'
     : model === G9.model

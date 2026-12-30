@@ -1,3 +1,4 @@
+import { isBadExpress } from '../shared/bad-express';
 import { isThreeAxle } from '../shared/three-axle-coaches';
 import { isSaxCoach } from '../shared/sax-express';
 import { bay243Step } from '../shared/bay243';
@@ -99,18 +100,18 @@ function wagonSlot(v: Vehicle, end: 1 | -1) {
   const gable = key === 'bay309' || key === 'bay309cab';
   if (gable || key === 'bay313' || key === 'bay313cab')
     return ostbahnStand(v.length, end, !!v.brakeCab, gable);
-  if (
-    key === 'bay349' ||
-    key === 'bay351' ||
-    key === 'bay356' ||
-    key === 'bay358'
-  )
+  if (['bay349', 'bay351', 'bay356', 'bay358'].includes(key))
     return bayPlatformStand(v.length, end, !!v.brakeCab);
   if (key === 'gwl') return gwlStand(end);
   if (key === 'pwpostl') return postStand(end);
   const local = localKey(v.model);
   if (local) return localDeck(local, end);
-  if (isThreeAxle(key) || isSaxCoach(key) || hasBayEntrance(v.model))
+  if (
+    isBadExpress(key) ||
+    isThreeAxle(key) ||
+    isSaxCoach(key) ||
+    hasBayEntrance(v.model)
+  )
     return bayStep(v.length, end);
   if (
     end > 0 &&

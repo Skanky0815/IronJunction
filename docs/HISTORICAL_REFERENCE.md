@@ -545,7 +545,7 @@ Gestänge und Radreifen aller Dampfloks tragen einheitlich ein dunkles Bronze-Sc
 
 ### G 3 als Baukastenentwurf
 
-Die obere Laterne, das Messinghandrad und die dunklen Zylinderdeckel orientieren sich an der [Museumslok Saarbrücken 3143](https://www.bahnbilder.de/1200/die-dampflokomotive-3143-saarbruecken-preussische-1136390.jpg).
+Die hinteren Tritte, Griffstangen und der Werkzeugkasten folgen der [Heckansicht des Tenders](https://i.servimg.com/u/f66/15/06/16/21/2010_569.jpg). Die Rahmenausschnitte und die Abstützung des Führerhausüberhangs sind angenähert. Die obere Laterne, das Messinghandrad und die dunklen Zylinderdeckel orientieren sich an der [Museumslok Saarbrücken 3143](https://www.bahnbilder.de/1200/die-dampflokomotive-3143-saarbruecken-preussische-1136390.jpg).
 
 Der Lab-Entwurf (`asset-lab.html?setup=g3`, Testebenen `g3-gerade` und `g3-kurve`) stellt die Normalbauart mit innen liegender Steuerung dar. Maßgrundlage sind zwei Normalienblätter für Betriebsmittel der preußischen Staatsbahnen, beide in der Digitalisierung von Zander-HEBA. Für die Lok ist es Blatt 13, „Güterzug-Locomotive mit innen liegender Steuerung“, 1 : 40. Für den Tender ist es Blatt III 5a, „Tender für Personenzug- und Güterzug-Locomotiven“, 3 T 10, revidiert 1883/84. Das Tenderblatt steht unter CC BY-ND. Beide Blätter liefert der Nutzer nur zur Ansicht; sie sind nicht eingebunden. Zur Formprüfung dienen ergänzend zwei Commons-Aufnahmen der Museumslok 3143 „Saarbrücken“ von 1985, die eine gemeinfrei (MPW57), die andere unter CC BY-SA 4.0 (Manfred Kopka), dazu das in #64 verlinkte Modellfoto 3189 „Cöln“. Die 3143 wurde 1984 aus einem Kranprüfgewicht mit beigestelltem Tender wiederaufgebaut und belegt den Ursprungszustand nur eingeschränkt.
 
@@ -1465,8 +1465,36 @@ Die [Bauartübersicht zur G 8](https://de.wikipedia.org/wiki/Preu%C3%9Fische_G_8
 
 Die [Zeichnung von J. Van Lierde, S. 109 Mitte](https://nmbs.adlibhosting.com/Content/GetContent?command=getcontent&server=pdf&value=Bibliotheek%2FPDF%2F2018%2F201805%2FC3814.pdf#page=104) zeigt 1,26 m Kuppelraddurchmesser, Achsabstände von hinten nach vorn von 1,60, 1,35 und 1,55 m sowie den 3 T 12. Die Spiellok behält die Kataloglänge von 16,758 m. Die Zugkraft von 155 kN ist ein Spielwert. Kaufnummern beginnen bei 4117, Dienstnummern bei 4118, jeweils in Zweierschritten. Lage der Aufbauten, Triebwerk und Betriebsnummer sind angenähert.
 
+### Badische D-Zugwagen von 1906/07 (#364)
+
+Die [Wagenliste](https://de.wikipedia.org/wiki/Liste_badischer_Reisezugwagen) und der [Reichsbahnbestand von 1930](https://www.tassignon.be/trains/PDF/VOITURES%20ET%20AUTORAILS%20DE%20LA%20DR%201930.pdf#page=60) dienen dem Bauartvergleich. Arbeitsmaße in Metern (Länge über Puffer / Drehzapfenabstand) sind 18,61 / 12,30 für PPü Blatt 113, 19,61 / 13,20 für ABBü Blatt 13 und 19,30 / 11,90 für CCü Blatt 20. Der Drehgestellachsstand beträgt jeweils 2,50 m. Beim CCü sind die Zuordnung der kürzeren Länge gegenüber 19,41 m sowie Nummer 14001 und Lieferlos vor 1911 noch zu belegen.
+
+Die Vorschau orientiert sich an [Modellansichten](https://www.osterthun.com/0Laenderbahnen/Personenwagen/4achs/4ax.persw.baden.htm) und am [Packwagen 14536](https://epoche1modellbahn.jimdofree.com/fuhrpark/packwagen/). Dunkelgrün, helles Dach, Anschriften, Tür- und Fensterlagen, Ausguck und Lüfter sind Rekonstruktionen. Die Kombination mit der badischen P 8 zeigt einen möglichen späteren Einsatz um 1920. Sie belegt weder eine konkrete Zugbildung noch die unveränderte Lackierung seit 1910. Werkzeichnungen oder eindeutig datierte Vorbildaufnahmen der frühen Lose fehlen.
+
+Die [Seitenansicht des PPü 14536 bei Osterthun](https://www.osterthun.com/0Laenderbahnen/Paeckwagen/L84901~TL.htm) zeigt das bis zur Traufe reichende Kanzeldach am Dienstabteil und zwei kleine Dachaufsätze. Die Länge von rund zwei Metern ist aus dem Verhältnis zur Wagenlänge geschätzt. Drei Fenster pro Stirnseite sind eine Annahme. Als Spielwerte angesetzt sind für PPü, ABBü und CCü jeweils 32,5 / 39 / 38 t Leergewicht und 100 / 110 / 110 km/h. Gepäckkapazität (10 t), Sitzplätze (38 / 64), Bremsgewichte und Handbremsplätze sind angenähert.
+
 ### Preußische G 7.1 · 4419 (#73)
 
 Als ergänzende Bildquellen dienen die [Front der 55 669](https://www.bahnbilder.de/1200/55-669-dresden-altstadt-821667.jpg) und die [Seitenansicht des Modells 4406](https://www.osterthun.com/2.Static/SaS-2/B40700-HGr-Lv_7534.JPG) für Umlauf, Fenster, Zylinder und Tender. Die Kesselachse liegt nach der Zeichnung bei 2,20 m. Der Radius von 0,79 m und die Tenderoberkante von 2,75 m sind aus den Ansichten geschätzt. Die Animation bildet die außen sichtbaren Treib- und Kuppelstangen ab. Die Innensteuerung ist ausgespart.
 
 Die Vorschau orientiert sich an der [Zeichnung von J. Van Lierde, S. 107 oben](https://nmbs.adlibhosting.com/Content/GetContent?command=getcontent&server=pdf&value=Bibliotheek%2FPDF%2F2018%2F201805%2FC3814.pdf#page=102) mit 3 T 12, 1,25 m Kuppelrädern und 1,60 / 1,35 / 1,55 m Achsabstand. Der Katalog gibt 16,613 m über Puffer vor. Der 3 T 12 passt zum gezeichneten Zustand und ist [für die Baureihe belegt](https://eisenbahn-museumsfahrzeuge.de/index.php/deutschland/staatsbahnfahrzeuge/dampflokomotiven/baureihe-55). Zuordnung zur Nummer 4419, Leitungswege, Zylinderverkleidung, Farben und Führerhausdetails um 1920 bleiben angenähert. Nur prozedurale Bauteile, keine übernommenen Bilddaten.
+
+### Preußische G 7.2 · 4112 (#74)
+
+Die [preußische Verbundausführung](https://de.wikipedia.org/wiki/Preu%C3%9Fische_G_7.2) übernimmt Achsstand, 1,25 m Kuppelräder und 3 T 12 der G 7.1. Die Animation folgt den um 1 zu 20 geneigten Zylinderachsen mit 630 mm Hub. Rechts liegt der Hochdruckzylinder mit 530 mm Bohrung, links der Niederdruckzylinder mit 750 mm. Die äußeren Verkleidungen, der Ausschnitt am Umlauf und die Verlängerung der Rauchkammer um 30 cm sind Modellannahmen. Die Nummer stammt aus dem Spielkatalog.
+
+### Badische Plattformwagen von 1895 und 1898
+
+Die [badische Wagenliste](https://de.wikipedia.org/wiki/Liste_badischer_Reisezugwagen) nennt unter Blatt 91 und 72 die ursprünglichen ABCi 1397–1399 und ABi 12305–12314 mit 12,03 bzw. 11,61 m Länge über Puffer und 7,40 m Achsstand. Die Entwürfe verbinden die spätere Klassenaufteilung der BCi und Bi mit badischen Nummern. Der Zeitpunkt der Umzeichnung, Fensterteilung, Sitzplätze, Lackierung und Dachausrüstung sind für die gezeigten Exemplare nicht gesichert.
+
+### Badische Drittklasswagen von 1892 und 1910
+
+Die [Wagenliste](https://de.wikipedia.org/wiki/Liste_badischer_Reisezugwagen) nennt für Gruppe 68 die Nummer 1365, 11,16 m über Puffer, 6,50 m Achsstand und den Umbau vom ABi zum Ci 1912. Die Entwurfsnummer stammt aus dem ursprünglichen Bestand. Für Gruppe 94, Blatt 73, ist 13625 die erste Nummer des HAWA-Loses mit 12,94 m über Puffer, 8 m Achsstand und 70 Plätzen. Die Vorschau zeigt beide Wagen vor den späteren Reichsbahnanschriften. Fensterabstände, Lüfter, Innenaufteilung und die 44 Plätze des kürzeren Wagens sind Annahmen.
+
+### Badische Vierachser mit offenen Übergängen
+
+Die [Wagenliste](https://de.wikipedia.org/wiki/Liste_badischer_Reisezugwagen) führt unter Blatt 21 den ABBi 11110 von 1896 mit 12 und 40 Plätzen sowie unter Blatt 25 den CCi 11811 von 1897 mit 68 Plätzen. Beide haben Fensterpaare, 17,31 m Länge über Puffer, 11,50 m Drehzapfenabstand und 2,50 m Achsstand im Drehgestell. Die Vorschau verwendet die Länderbahngattungen. Die Verteilung der Fensterpaare, Aborte, Dachaufbauten und Anschriften ist rekonstruiert.
+
+Für Blatt 21 und 25 setzt das Spiel 31 bzw. 30 t Eigengewicht, 60 km/h und einen Handbremsstand auf der offenen Bühne zusätzlich zur Druckluftbremse an. Diese Werte und die Ausführung des Bremsstands sind Annahmen.
+
+Die anschließende Gruppe mit großen Einzelfenstern umfasst Blatt 23 (ABBi 14424, 18,24 m, 10/39 Plätze), Blatt 24 (ABCCi 14448, 17,83 m, 6/16/30 Plätze) und Blatt 27 (CCi 14467, 18,08 m, 72 Plätze). Die Drehzapfenabstände betragen laut derselben Wagenliste 11,60/11,40/11,60 m, der Achsstand jeweils 2,50 m. Dargestellt ist die Klasseneinteilung vor der Umzeichnung von 1920. Fensterbreiten, Positionen der Aborte, Sitzanordnung und Dachdetails sind rekonstruiert.

@@ -4,29 +4,36 @@ import { placedCcParts } from '../../src/rendering/cc-model';
 import { assemblyAnchor } from '../../src/rendering/modular/assembly';
 
 describe('Vierachsiger Abteilwagen', () => {
-  it('lagert beide Drehgestelle separat ohne den Wagenkasten zu bewegen', () => {
-    const base = placedCcParts('cc'),
-      turned = placedCcParts('cc', 0, {
-        'ccBogie:front': 0.2,
-        'ccBogie:rear': -0.1,
-      });
-    expect(turned.find((p) => p.id === 'cc:frame')).toEqual(
-      base.find((p) => p.id === 'cc:frame'),
-    );
-    for (const [id, yaw] of [
-      ['front', 0.2],
-      ['rear', -0.1],
-    ] as const) {
-      const root = 'cc:bogie:' + id;
-      expect(turned.find((p) => p.id === root)!.angle).toBe(yaw);
-      expect(assemblyAnchor(turned, root, 'pivot')).toEqual(
-        assemblyAnchor(base, root, 'pivot'),
+  it.each([
+    ['cc', CC.axleBase],
+    ['bb18', 2.15],
+    ['cc18', 2.15],
+  ] as const)(
+    'lagert beide Drehgestelle von %s separat ohne den Wagenkasten zu bewegen',
+    (key, baseLength) => {
+      const base = placedCcParts(key),
+        turned = placedCcParts(key, 0, {
+          'ccBogie:front': 0.2,
+          'ccBogie:rear': -0.1,
+        });
+      expect(turned.find((p) => p.id === 'cc:frame')).toEqual(
+        base.find((p) => p.id === 'cc:frame'),
       );
-      const a = assemblyAnchor(turned, root + ':axle:0', 'center')!,
-        b = assemblyAnchor(turned, root + ':axle:1', 'center')!;
-      expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeCloseTo(CC.axleBase);
-    }
-  });
+      for (const [id, yaw] of [
+        ['front', 0.2],
+        ['rear', -0.1],
+      ] as const) {
+        const root = 'cc:bogie:' + id;
+        expect(turned.find((p) => p.id === root)!.angle).toBe(yaw);
+        expect(assemblyAnchor(turned, root, 'pivot')).toEqual(
+          assemblyAnchor(base, root, 'pivot'),
+        );
+        const a = assemblyAnchor(turned, root + ':axle:0', 'center')!,
+          b = assemblyAnchor(turned, root + ':axle:1', 'center')!;
+        expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeCloseTo(baseLength);
+      }
+    },
+  );
   it('behält beim Drehen des Wagens vier Radsätze und alle Bauteile', () => {
     const parts = placedCcParts('abcc', Math.PI);
     expect(new Set(parts.map((p) => p.id)).size).toBe(parts.length);

@@ -1,3 +1,4 @@
+import { compoundCylinder, compoundGuide, compoundRod } from './g72-gear';
 import { G71 } from '../shared/g9-geometry';
 import { G81 as c, g81Part } from './g81-spec';
 import { point as p, type Vec3 } from './modular/assembly';
@@ -5,19 +6,22 @@ import { box, tube } from './platform-primitives';
 import { g81CrankPin } from './g81-motion-points';
 import { flutedRod } from './p8-running-gear';
 
-export function g71Gear(rotation: number) {
+export function g71Gear(rotation: number, compound = false) {
   return [-1, 1].flatMap((s) => {
     const pins = G71.drivers.map((x) => g81CrankPin(x, s, rotation));
     return [
-      g81Part('cylinder:' + s, cylinder(s)),
-      g81Part('crosshead-guide:' + s, guide(s)),
+      g81Part('cylinder:' + s, compound ? compoundCylinder(s) : cylinder(s)),
+      g81Part('crosshead-guide:' + s, compound ? compoundGuide(s) : guide(s)),
       g81Part(
         'coupling-rod:' + s,
         pins
           .slice(1)
           .flatMap((b, i) => flutedRod(pins[i], b, s, 0.045, c.gearSteel)),
       ),
-      g81Part('connecting-rod:' + s, connecting(pins[1], s)),
+      g81Part(
+        'connecting-rod:' + s,
+        compound ? compoundRod(pins[1], s) : connecting(pins[1], s),
+      ),
     ];
   });
 }

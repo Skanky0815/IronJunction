@@ -2,6 +2,7 @@ import { PW4_LENGTH, PW4_BOGIE } from '../shared/pw4-templates';
 import { pw4Wagons } from './wagon-classes-pw4';
 import { corridorWagons } from './wagon-classes-corridor';
 import {
+  bb18Model,
   bccModels,
   ccModels,
   COACH_TEMPLATES,
@@ -64,7 +65,9 @@ function laterCompartment(key: keyof typeof bccModels | keyof typeof ccModels) {
     seats: mixed ? '18 II. · 48 III. Klasse' : '72 III. Klasse',
     info: mixed
       ? 'Drei Abteile der II. und sechs der III. Klasse mit eigenen Außentüren und drei Aborten.'
-      : 'Neun Abteile der III. Klasse mit eigenen Außentüren und fünf Aborten.',
+      : COACH_TEMPLATES[key].axleBase === 2.15
+        ? 'Neun Abteile der III. Klasse mit eigenen Außentüren, vier Aborten und 2,15 m Achsstand im Drehgestell.'
+        : 'Neun Abteile der III. Klasse mit eigenen Außentüren und fünf Aborten.',
     assumed: ['Eigengewicht', 'Sitzplätze'],
   });
 }
@@ -188,6 +191,24 @@ export const passengerWagons: WagonDraft[] = [
   laterCompartment('bcc07'),
   laterCompartment('cc04'),
   laterCompartment('cc06'),
+  laterCompartment('cc12'),
+  laterCompartment('cc12a'),
+  coach({
+    key: 'bb18',
+    ...COACH_TEMPLATES.bb18,
+    model: bb18Model,
+    mark: 'BB',
+    name: 'Preußischer Abteilwagen II. Klasse',
+    cab: 'always',
+    shape: 'compartment',
+    axles: 4,
+    weight: 34,
+    capacity: 0,
+    seats: '42 II. Klasse',
+    info: 'Sieben Abteile der II. Klasse mit eigenen Außentüren, drei Aborten und 2,15 m Achsstand im Drehgestell.',
+    assumed: ['Eigengewicht', 'Sitzplätze'],
+  }),
+  laterCompartment('cc18'),
   saxonC4('sax3322'),
   saxonC4('saxOne'),
   saxonC4('saxC13'),

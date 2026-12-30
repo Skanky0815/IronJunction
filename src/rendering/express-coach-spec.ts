@@ -1,3 +1,4 @@
+import { badExpress, type BadExpress } from '../shared/bad-express';
 import { threeAxle, type ThreeAxle } from '../shared/three-axle-coaches';
 import {
   sax122,
@@ -17,7 +18,8 @@ import { bavarianCoaches, type BayVariant } from '../shared/bay-express';
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
 export type ExpressVariant = 'c4u' | 'bc4u' | 'ab4u' | 'ab6u' | 'wl6u' | 'b4u';
-export type ExpressModel = ExpressVariant | BayVariant | SaxCoach | ThreeAxle;
+export type ExpressModel =
+  BadExpress | ExpressVariant | BayVariant | SaxCoach | ThreeAxle;
 import { CORRIDOR_COACH_TEMPLATES as templates } from '../shared/corridor-coach-templates';
 export const AB6 = {
   pivot: templates.ab6u.bogieBase / 2,
@@ -78,6 +80,9 @@ export const expressWindows = (variant: ExpressVariant) =>
 
 export const expressVariantLabel = (variant: ExpressModel) =>
   ({
+    badPw06: badExpress.badPw06.model,
+    badC07: badExpress.badC07.model,
+    badAB07: badExpress.badAB07.model,
     sax122: sax122.model,
     sax959: sax959.model,
     sax961: sax961.model,

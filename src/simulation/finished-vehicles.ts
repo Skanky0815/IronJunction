@@ -1,3 +1,4 @@
+import { badExpressKeys } from '../shared/bad-express';
 import { threeAxle } from '../shared/three-axle-coaches';
 import { p42Keys } from '../shared/p42-family';
 import { t13Keys } from '../shared/t13-layout';
@@ -135,6 +136,10 @@ const WAGONS = new Set([
   'bcc07',
   'cc04',
   'cc06',
+  'cc12',
+  'cc12a',
+  'bb18',
+  'cc18',
   'sax3322',
   'saxOne',
   'saxAB97',
@@ -144,6 +149,7 @@ const WAGONS = new Set([
   'saxC13',
   'saxC95',
   'saxBC01',
+  ...badExpressKeys,
   ...Object.keys(bayCars),
   ...Object.keys(localCars),
   ...Object.keys(releasedPlatforms),

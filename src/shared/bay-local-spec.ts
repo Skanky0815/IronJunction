@@ -8,7 +8,15 @@ import {
   prCompartment91,
   prDoorX,
 } from './pr-local';
-import { badenCar, badenCars } from './baden-local';
+import {
+  badenCar,
+  badenCars,
+  badenWide,
+  badenWideCar,
+  baden90,
+  badenBogieCar,
+  badenTruck,
+} from './baden-local';
 import { earlyCar, earlyCars } from './wue-early';
 export const gwl = { name: 'GwL Bay 96', length: 8.624, base: 4.5, half: 2.9 };
 export const isLocalVan = (model: string) =>
@@ -133,8 +141,19 @@ export const swabianModels = {
     centers: [-5.22, -3.99, 3.99, 5.22],
   },
 };
+export const localTruck = (v: LocalKey) =>
+  badenWideCar(v)
+    ? { bogieBase: v === 'badABCCi02' ? 11.4 : 11.6, axleBase: 2.5 }
+    : badenBogieCar(v)
+      ? badenTruck
+      : americanTruck;
 export const american = (v: LocalKey) =>
-  earlyCar(v) || v === 'wueBC39' || v === 'wueC72' || v === 'wueGep';
+  badenWideCar(v) ||
+  badenBogieCar(v) ||
+  earlyCar(v) ||
+  v === 'wueBC39' ||
+  v === 'wueC72' ||
+  v === 'wueGep';
 export const hingedLocal = (v: LocalKey) =>
   american(v) || badenCar(v) || isPrLocal(v);
 export const releasedPlatforms = {
@@ -142,13 +161,14 @@ export const releasedPlatforms = {
   ...badenCars,
   ...prReleased,
 };
-export const platformBodies = releasedPlatforms;
+export const platformBodies = { ...releasedPlatforms, ...badenWide };
 export type PlatformCoachKey = keyof typeof platformBodies;
 export const localModels = { ...localCars, ...platformBodies };
 export type LocalKey = keyof typeof localModels;
 export const platformBody = (v: LocalKey): v is PlatformCoachKey =>
   Object.hasOwn(platformBodies, v);
 export function localBase(v: LocalKey) {
+  if (v === 'badCi92') return 6.5;
   if (v === 'prBC91Car' || v === 'prPwi99' || Object.hasOwn(prAB96, v))
     return 6.5;
   if (Object.hasOwn(prCompartment91, v)) return 5;
@@ -160,7 +180,8 @@ export function localBase(v: LocalKey) {
       (Object.hasOwn(prLong, v) && !Object.hasOwn(prCovered, v))
       ? 5
       : 4;
-  if (american(v)) return americanTruck.bogieBase;
+  if (Object.hasOwn(baden90, v)) return 7.4;
+  if (american(v)) return localTruck(v).bogieBase;
   return platformBody(v) ? 8 : 5;
 }
 export const isLocalKey = (key: string): key is LocalKey =>

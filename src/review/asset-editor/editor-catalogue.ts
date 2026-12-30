@@ -1,4 +1,3 @@
-import { ccPreview } from '../bcc-preview';
 import { gt44EditorAsset } from './editor-gt44';
 import { bay243Editor } from './editor-bay243';
 import { bay339Editor } from './editor-bay339';
@@ -14,6 +13,8 @@ import {
   diiEditorAsset,
   r33EditorAsset,
 } from './editor-dxi';
+import { badenWideKeys, badenWide } from '../../shared/baden-local';
+import { wideVehicle } from '../baden-local';
 import { localEditor } from './editor-local';
 
 import { wagonClasses } from '../../simulation/wagon-classes';
@@ -117,7 +118,7 @@ export function editorCatalogue(): EditorAsset[] {
   return (cached = [
     pwpostEditorAsset(),
     ...wagons,
-    cc12Editor(),
+    ...wideEditors(),
     bay243Editor(),
     ...locoEditorAssets(),
     itvEditorAsset(),
@@ -132,18 +133,20 @@ export function editorCatalogue(): EditorAsset[] {
 export const editorAsset = (id: string) =>
   editorCatalogue().find((a) => a.id === id) ?? editorCatalogue()[0];
 
-function cc12Editor() {
-  return readOnly(
-    {
-      id: 'wagen:pr-cc12',
-      label: 'CC · Amerikanische Drehgestelle',
-      mark: 'CC',
-      category: 'wagen',
-      variants: [
-        { id: 'cc12', label: 'Ib 4a II · pr 12' },
-        { id: 'cc12a', label: 'Ib 4a III · pr 12a' },
-      ],
-    },
-    (id) => ccPreview(id === 'cc12' ? 'cc12' : 'cc12a'),
+function wideEditors() {
+  return badenWideKeys.map((key) =>
+    localEditor(
+      readOnly(
+        {
+          id: 'wagen:' + key,
+          label: badenWide[key].name,
+          mark: badenWide[key].name,
+          category: 'wagen',
+          variants: [{ id: 'standard', label: 'Standard' }],
+        },
+        () => wideVehicle(key),
+      ),
+      key,
+    ),
   );
 }

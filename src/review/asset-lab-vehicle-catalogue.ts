@@ -1,3 +1,4 @@
+import { isBadExpress } from '../shared/bad-express';
 import {
   twoAxleCompartments,
   fourAxleCompartments,
@@ -183,6 +184,7 @@ function locoObject(key: string): Pick<Definition, 'object'> {
 
 function isExpressKey(key: string) {
   return (
+    isBadExpress(key) ||
     isBayCoach(key) ||
     isThreeAxle(key) ||
     isSaxCoach(key) ||

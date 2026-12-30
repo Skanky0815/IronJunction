@@ -196,8 +196,24 @@ it.each([
   ).toContain(name);
 });
 
+it('zeigt den BB pr 18 als eigene Gattung bei den Reisezugwagen', () => {
+  render(<LandingPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Reisezugwagen' }));
+  const card = within(
+    screen.getByRole('heading', { name: 'BB' }).closest('article')!,
+  );
+  expect(card.getByText('Preußen')).toBeTruthy();
+});
 it.each([
-  ['CC', 'C4 Pr 02', 'C4 Pr 04', 'C4 Pr 06'],
+  [
+    'CC',
+    'C4 Pr 02',
+    'C4 Pr 04',
+    'C4 Pr 06',
+    'C4 Pr 12',
+    'C4 Pr 12a',
+    'C4 Pr 18',
+  ],
   ['BCC', 'BC4 Sa 97', 'BC4 Sa 13', 'BC4 Pr 05', 'BC4 Pr 07'],
   ['ABB', 'B4 Sa 97', 'B4 Sa 11'],
 ])('zeigt die %s nach Verwaltung und Baujahr auf einer Karte', (...names) => {

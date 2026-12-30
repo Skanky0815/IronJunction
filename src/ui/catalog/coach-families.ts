@@ -55,7 +55,7 @@ export const COACH_FAMILIES = [
   {
     id: 'baggage-four-axle',
     title: 'Vierachsige Gepäckwagen',
-    keys: ['pw4u', 'pw4', 'bay06', 'sax241a', 'sax241b', 'wueGep'],
+    keys: ['pw4u', 'pw4', 'bay06', 'badPw06', 'sax241a', 'sax241b', 'wueGep'],
   },
   {
     id: 'corridor-three-axle',
@@ -75,6 +75,8 @@ export const COACH_FAMILIES = [
       'b4u',
       'bc4u',
       'c4u',
+      'badAB07',
+      'badC07',
       'sax09',
       'sax10',
       'sax250',

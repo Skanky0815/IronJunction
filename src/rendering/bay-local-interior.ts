@@ -5,7 +5,11 @@ import {
   prPartition,
   prClass,
 } from '../shared/pr-local';
-import { badenCar } from '../shared/baden-local';
+import {
+  badenCar,
+  badenWideCar,
+  type BadenWideKey,
+} from '../shared/baden-local';
 import { earlyCar } from '../shared/wue-early';
 import { earlyRows, divider } from './wue-early';
 import { point } from './modular/assembly';
@@ -62,13 +66,18 @@ function closet(h: number, service: boolean) {
 function centralCloset(v: PlatformCoachKey) {
   if (isPrLocal(v)) return [];
   const car = localCars[v];
-  const x = car.centers[car.toilet];
+  const main = closetAt(car.centers[car.toilet], false);
+  return v === 'badABCCi02'
+    ? [...main, ...closetAt(car.centers[4], true)]
+    : main;
+}
+function closetAt(x: number, opposite: boolean) {
   return [
     ...[-0.52, 0.47].map((d) =>
-      box(x + d, -1.47, 1.205, 0.05, 0.975, 1.88, partition),
+      box(x + d, opposite ? 0.495 : -1.47, 1.205, 0.05, 0.975, 1.88, partition),
     ),
-    box(x - 0.52, -0.545, 1.205, 1.04, 0.055, 1.88, timber),
-    box(x - 0.22, -1.34, 1.22, 0.44, 0.47, 0.42, 0xc4beac),
+    box(x - 0.52, opposite ? 0.49 : -0.545, 1.205, 1.04, 0.055, 1.88, timber),
+    box(x - 0.22, opposite ? 0.87 : -1.34, 1.22, 0.44, 0.47, 0.42, 0xc4beac),
   ];
 }
 function seatBays(v: LocalKey, s: number) {
@@ -77,7 +86,14 @@ function seatBays(v: LocalKey, s: number) {
   if (isPrLocal(v)) return localCars[v].centers;
   if (badenCar(v)) {
     const c = localCars[v];
-    return c.centers.filter((_, i) => s > 0 || i !== c.toilet);
+    if (badenWideCar(v))
+      return c.centers.filter(
+        (_, i) => i !== c.toilet && !(v === 'badABCCi02' && i === 4),
+      );
+    return c.centers.filter(
+      (_, i) =>
+        (s > 0 && v !== 'badCi10' && v !== 'badABBi96') || i !== c.toilet,
+    );
   }
   if (american(v)) {
     const xs =
@@ -96,7 +112,30 @@ function seatRows(v: LocalKey, s: number) {
   const gap = prCompartment(v) ? bayRadius(v) - 0.31 : 0.4;
   return seatBays(v, s).flatMap((x) => [x - gap, x + gap]);
 }
+function wideRows(v: BadenWideKey, s: number) {
+  return group(seatRows(v, s), 2, 1.13).map((r) => {
+    const single =
+      v === 'badABBi03'
+        ? s < 0
+          ? r.x < -1.03
+          : r.x < -5.35
+        : v === 'badABCCi02' && s < 0 && (r.x < -5.3 || (r.x > 0 && r.x < 2.1));
+    return {
+      ...r,
+      soft: v === 'badABBi03' || (v === 'badABCCi02' && r.x < 0),
+      n: single ? 1 : 2,
+      depth: single ? 0.83 : 1.13,
+    };
+  });
+}
 function rows(v: LocalKey, s: number) {
+  if (badenWideCar(v)) return wideRows(v, s);
+  if (v === 'badABBi96')
+    return group(seatRows(v, s), 2, 1.13, true).map((row) =>
+      row.x < -3 && s < 0 ? { ...row, n: 1, depth: 0.88 } : row,
+    );
+  if (v === 'badCi10')
+    return group(seatRows(v, s), s > 0 ? 3 : 2, s > 0 ? 1.38 : 0.99);
   if (earlyCar(v)) return earlyRows(v, s);
   if (platformBody(v)) {
     const xs = seatRows(v, s);
@@ -105,10 +144,15 @@ function rows(v: LocalKey, s: number) {
       soft:
         (isPrLocal(v) && Number(prClass(v, r.x)) <= 2) ||
         v === 'badBi12' ||
+        v === 'badBi98' ||
+        (v === 'badBCi95' && r.x < -1.32) ||
         (v === 'badBCi11' && r.x < -1.82) ||
         (v === 'wueBC39' && r.x > 2.7),
     }));
   }
+  return bayRows(v, s);
+}
+function bayRows(v: LocalKey, s: number) {
   if (v === 'bcl05')
     return [
       ...(s < 0
@@ -148,8 +192,16 @@ export const LOCAL_SEATING: Seating = {
   count: (v) => passengerShare(localCars[localKey(v.model)!].seats)(v),
   parts: (v, n) => localPassengers(localKey(v.model)!, n, v.id),
 };
+function partitionX(v: LocalKey) {
+  if (v === 'badABBi03') return -3.35;
+  if (v === 'badABCCi02') return -5.34;
+  if (v === 'badABBi96') return -3.09;
+  if (v === 'badBCi95') return -1.32;
+  if (v === 'prDi91' || v === 'prDi94') return 0;
+  return prPartition(v);
+}
 export function localInterior(v: LocalKey, h: number) {
-  const split = v === 'prDi91' || v === 'prDi94' ? 0 : prPartition(v);
+  const split = partitionX(v);
   return [
     box(-h, -1.48, 1.126, 2 * h, 2.96, 0.093, timber, 'timber'),
     ...(earlyCar(v)

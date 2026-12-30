@@ -13,6 +13,8 @@ export type CcVariant =
   | 'cc'
   | 'abcc'
   | 'ab4'
+  | 'bb18'
+  | 'cc18'
   | 'cc12'
   | 'cc12a'
   | 'cc04'
@@ -119,6 +121,14 @@ export const CC_VARIANTS = {
     label: 'CC · III. Klasse',
     classes: Array.from({ length: 11 }, () => '3'),
   },
+  bb18: {
+    label: 'BB · B4 Pr 18 · II. Klasse',
+    classes: Array.from({ length: 10 }, () => '2'),
+  },
+  cc18: {
+    label: 'CC · C4 Pr 18 · III. Klasse',
+    classes: Array.from({ length: 13 }, () => '3'),
+  },
   cc12: {
     label: 'CC pr 12 · Ib 4a II · III. Klasse',
     classes: Array.from({ length: 13 }, () => '3'),
@@ -183,8 +193,10 @@ function twoCells(v: SaxTwo) {
     };
   });
 }
-export function shortBogieCc(v: CcVariant): v is 'cc12' | 'cc12a' {
-  return v === 'cc12' || v === 'cc12a';
+export function shortBogieCc(
+  v: CcVariant,
+): v is 'cc12' | 'cc12a' | 'bb18' | 'cc18' {
+  return v === 'bb18' || v === 'cc18' || v === 'cc12' || v === 'cc12a';
 }
 export function ccCells(variant: CcVariant) {
   if (saxTwo(variant)) return twoCells(variant);
@@ -207,21 +219,24 @@ export function ccCells(variant: CcVariant) {
   if (variant === 'ab4') return ab4Cells();
   return prussianCells(variant);
 }
-type LaterCc = 'bcc05' | 'bcc07' | 'cc04' | 'cc06' | 'cc12' | 'cc12a';
+type LaterCc =
+  'bb18' | 'cc18' | 'bcc05' | 'bcc07' | 'cc04' | 'cc06' | 'cc12' | 'cc12a';
+function toiletPositions(variant: LaterCc) {
+  if (variant === 'bb18') return [2, 5, 7];
+  if (variant === 'bcc05' || variant === 'bcc07') return [2, 6, 9];
+  return shortBogieCc(variant) ? [1, 4, 8, 11] : [1, 4, 7, 10, 12];
+}
 function laterCells(variant: LaterCc) {
   const mixed = variant === 'bcc05' || variant === 'bcc07';
-  const toilets = mixed
-    ? [2, 6, 9]
-    : shortBogieCc(variant)
-      ? [1, 4, 8, 11]
-      : [1, 4, 7, 10, 12];
+  const toilets = toiletPositions(variant);
   const spec = ccDimensions(variant);
   let edge = -spec.halfBody + 0.275;
   const available = 16.29 + 2 * spec.extension - 0.55 - toilets.length * 0.76;
-  const third = mixed ? (available - 3 * 1.72) / 6 : available / 9;
+  const second = mixed ? 1.72 : available / 7;
+  const third = mixed ? (available - 3 * second) / 6 : available / 9;
   return CC_VARIANTS[variant].classes.map((klass, index) => {
     const abort = toilets.includes(index);
-    const width = abort ? 0.76 : klass === '2' ? 1.72 : third;
+    const width = abort ? 0.76 : klass === '2' ? second : third;
     const start = edge;
     edge += width;
     return {

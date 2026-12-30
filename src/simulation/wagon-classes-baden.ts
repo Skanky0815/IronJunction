@@ -1,32 +1,145 @@
-import { badenCars, badenKeys } from '../shared/baden-local';
+import { badExpress, badExpressKeys } from '../shared/bad-express';
+import { localBase } from '../shared/bay-local-spec';
+import {
+  badenCars,
+  badenKeys,
+  badenFourKeys,
+  badenTruck,
+  baden90,
+  badenCi,
+} from '../shared/baden-local';
 import type { WagonDraft } from './wagon-classes';
 
 const grades = {
+  badCi92: ['III. Klasse', 1892],
+  badCi10: ['III. Klasse', 1910],
+  badBCi95: ['II./III. Klasse', 1895],
+  badBi98: ['II. Klasse', 1898],
   badBi12: ['II. Klasse', 1912],
   badCi01: ['III. Klasse', 1901],
   badBCi11: ['II./III. Klasse', 1911],
   badDi11: ['IV. Klasse', 1911],
 } as const;
-export const badenWagons: WagonDraft[] = badenKeys.map((key) => {
-  const car = badenCars[key];
-  const [grade, since] = grades[key];
+function coachAssumptions(key: string) {
+  return [
+    'Eigengewicht',
+    ...(key === 'badCi10' ? [] : ['Sitzplätze']),
+    ...(Object.hasOwn(baden90, key) || Object.hasOwn(badenCi, key)
+      ? []
+      : ['Länge über Puffer', 'Achsstand']),
+  ];
+}
+const twoAxleWagons: WagonDraft[] = badenKeys
+  .filter((key): key is keyof typeof grades => Object.hasOwn(grades, key))
+  .map((key) => {
+    const car = badenCars[key];
+    const [grade, since] = grades[key];
+    return {
+      key,
+      mark: car.name,
+      model: car.name,
+      name:
+        'Durchgangswagen ' + grade + (key === 'badCi92' ? ' · Umbau 1912' : ''),
+      group: 'Person',
+      shape: 'corridor',
+      since,
+      weight: 15,
+      axles: 2,
+      axleBase: localBase(key),
+      length: car.length,
+      capacity: 0,
+      seats:
+        grade === 'II./III. Klasse'
+          ? '16 II. · ' + (car.seats - 16) + ' III. Klasse'
+          : car.seats + ' ' + grade,
+      loads: ['Reisende'],
+      assumed: coachAssumptions(key),
+      info: 'Badischer Zweiachser mit offenen Bühnen, Handbremse und durchgehender Druckluftbremse.',
+    };
+  });
+
+const fourAxleWagons = badenFourKeys.map((key): WagonDraft => {
+  const c = badenCars[key];
+  const mixed = key === 'badABBi96';
   return {
     key,
-    mark: car.name,
-    model: car.name,
-    name: 'Durchgangswagen ' + grade,
+    mark: c.name,
+    model: c.name,
+    name: mixed
+      ? 'Durchgangswagen I./II. Klasse'
+      : 'Durchgangswagen III. Klasse',
+    pattern: mixed ? 'Baden · Blatt 21' : 'Baden · Blatt 25',
     group: 'Person',
     shape: 'corridor',
-    since,
-    weight: 15,
-    axles: 2,
-    axleBase: 8,
-    length: car.length,
+    since: mixed ? 1896 : 1897,
+    weight: mixed ? 31 : 30,
+    axles: 4,
+    ...badenTruck,
+    length: c.length,
     capacity: 0,
-    seats:
-      key === 'badBCi11' ? '16 II. · 36 III. Klasse' : car.seats + ' ' + grade,
+    seats: mixed ? '12 I. · 40 II. Klasse' : c.seats + ' III. Klasse',
     loads: ['Reisende'],
-    assumed: ['Eigengewicht', 'Sitzplätze', 'Länge über Puffer', 'Achsstand'],
-    info: 'Badischer Zweiachser mit offenen Bühnen, Handbremse und durchgehender Druckluftbremse.',
+    assumed: ['Eigengewicht'],
+    info: 'Badischer Vierachser mit offenen Übergängen, Handbremse auf der Bühne und durchgehender Druckluftbremse.',
   };
 });
+export const badenWagons = [...twoAxleWagons, ...fourAxleWagons];
+
+const expressData = {
+  badPw06: {
+    weight: 32.5,
+    since: 1906,
+    pattern: 'Baden · Blatt 113',
+    info: 'Gepäckwagen mit Zugführerkanzel und zwei Schiebetüren je Seite. Eigene Wagen erhalten keine Gepäckaufträge.',
+  },
+  badAB07: {
+    weight: 39,
+    since: 1907,
+    pattern: 'Baden · Blatt 13',
+    info: 'Schnellzugwagen mit Seitengang, zwei Abteilen der I. und fünf der II. Klasse.',
+  },
+  badC07: {
+    weight: 38,
+    since: 1907,
+    pattern: 'Baden · Blatt 20',
+    info: 'Schnellzugwagen mit Seitengang und acht Abteilen der III. Klasse.',
+  },
+};
+export const badExpressWagons: WagonDraft[] = badExpressKeys.map((key) => {
+  const { model, length, pivot } = badExpress[key];
+  const [mark, name] = model.split(' · ');
+  const van = key === 'badPw06';
+  return {
+    key,
+    mark,
+    name,
+    model,
+    length,
+    ...expressData[key],
+    group: 'Person',
+    shape: van ? 'van' : 'corridor',
+    axles: 4,
+    bogieBase: pivot * 2,
+    axleBase: 2.5,
+    capacity: van ? 10 : 0,
+    seats: van
+      ? undefined
+      : key === 'badC07'
+        ? '64 III. Klasse'
+        : '8 I. · 30 II. Klasse',
+    loads: van ? ['Reisegepäck', 'Expressgut'] : ['Reisende'],
+    assumed: expressAssumptions(key),
+  };
+});
+
+function expressAssumptions(key: string) {
+  return [
+    'Eigengewicht',
+    'Höchstgeschwindigkeit',
+    ...(key === 'badPw06'
+      ? ['Ladegewicht']
+      : key === 'badC07'
+        ? ['Länge über Puffer']
+        : []),
+  ];
+}

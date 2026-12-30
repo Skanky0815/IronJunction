@@ -2,9 +2,9 @@ import { objectPreview } from './asset-lab-preview-model';
 import type { PreviewSpec } from './asset-lab-preview-model';
 import type { LabAsset, LabState } from './asset-lab-state';
 import type { ExpressMotion } from '../rendering/express-coach-motion';
-export const expressPreviewSpec = (): PreviewSpec => ({
+export const expressPreviewSpec = (pack = false): PreviewSpec => ({
   kind: 'vehicle',
-  title: 'D-Zugwagen · Einstiegstüren',
+  title: pack ? 'Packwagen · Gepäckwechsel' : 'D-Zugwagen · Einstiegstüren',
   duration: 2.5,
   states: [
     { value: 'doorOpen', label: 'Türen öffnen · sichtbare Seite' },
@@ -22,6 +22,10 @@ export function expressPreviewMotion(
   const ease = t * t * (3 - 2 * t);
   const opposite = ['on', 'off'].includes(p.value);
   return {
+    loaded:
+      asset.kind.startsWith('express:badPw06:') &&
+      p.elapsed !== null &&
+      (['off', 'doorClosed'].includes(p.value) ? t < 0.5 : t >= 0.5),
     door:
       p.elapsed === null
         ? 0

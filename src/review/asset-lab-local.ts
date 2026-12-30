@@ -8,7 +8,14 @@ import {
   prCovered,
   prExtended,
 } from '../shared/pr-local';
-import { badenFirst, baden11 } from '../shared/baden-local';
+import {
+  badenFirst,
+  baden11,
+  baden90,
+  badenCi,
+  badenBogieCar,
+  badenWideCar,
+} from '../shared/baden-local';
 import { earlyCar } from '../shared/wue-early';
 import { placedGwl, createGwl } from '../rendering/bay-gwl';
 import { placedPost } from '../rendering/bay-post';
@@ -28,58 +35,44 @@ import { restoreNature, retainNature } from './asset-lab-nature-cache';
 import type { Definition } from './asset-lab-catalogue';
 import type { LabView } from './asset-lab-drawing';
 import type { LabAsset, LabState } from './asset-lab-state';
-export const prSeriesSetup = () =>
+const matchesSetup = (id: string) =>
   typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'pr-serien';
-export const prLongSetup = () =>
-  typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'pr-84';
-export const prExtraSetup = () =>
-  typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'pr-86b';
+  new URLSearchParams(location.search).get('setup') === id;
+export const prSeriesSetup = () => matchesSetup('pr-serien');
+export const prLongSetup = () => matchesSetup('pr-84');
+export const prExtraSetup = () => matchesSetup('pr-86b');
 export const pr86Setup = () =>
   !!prComparison() ||
   prSeriesSetup() ||
   prLongSetup() ||
   prExtraSetup() ||
-  (typeof location !== 'undefined' &&
-    new URLSearchParams(location.search).get('setup') === 'pr-86');
-export const gwlSetup = () =>
-  typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'bay-gwl';
-export const packSetup = () =>
-  typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'bay-pack';
-export const baden11Setup = () =>
-  typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'bad-11';
+  matchesSetup('pr-86');
+export const gwlSetup = () => matchesSetup('bay-gwl');
+export const packSetup = () => matchesSetup('bay-pack');
+export const badenWideSetup = () => matchesSetup('bad-02');
+export const badenFourSetup = () => matchesSetup('bad-vier');
+export const badenCiSetup = () => matchesSetup('bad-ci');
+export const baden90Setup = () => matchesSetup('bad-95');
+export const baden11Setup = () => matchesSetup('bad-11');
 export const badenSetup = () =>
+  badenWideSetup() ||
+  badenFourSetup() ||
+  badenCiSetup() ||
+  baden90Setup() ||
   baden11Setup() ||
-  (typeof location !== 'undefined' &&
-    new URLSearchParams(location.search).get('setup') === 'bad-lokal');
-export const earlySetup = () =>
-  typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'wue-abc';
-export const americanSetup = () =>
-  earlySetup() ||
-  (typeof location !== 'undefined' &&
-    new URLSearchParams(location.search).get('setup') === 'wue99');
-export const olderSetup = () =>
-  typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'wue-alt';
+  matchesSetup('bad-lokal');
+export const earlySetup = () => matchesSetup('wue-abc');
+export const americanSetup = () => earlySetup() || matchesSetup('wue99');
+export const olderSetup = () => matchesSetup('wue-alt');
 export const swabianSetup = () =>
-  americanSetup() ||
-  olderSetup() ||
-  (typeof location !== 'undefined' &&
-    new URLSearchParams(location.search).get('setup') === 'wue08');
+  americanSetup() || olderSetup() || matchesSetup('wue08');
 export const localSetup = () =>
   pr86Setup() ||
   badenSetup() ||
   swabianSetup() ||
   gwlSetup() ||
   packSetup() ||
-  (typeof location !== 'undefined' &&
-    new URLSearchParams(location.search).get('setup') === 'bay-lokal');
+  matchesSetup('bay-lokal');
 const cars = Object.keys(localCars) as LocalKey[];
 const modes = {
   model: 'Schrägansicht',
@@ -137,6 +130,10 @@ function localSelection(k: LocalKey) {
   if (comparison) return Object.hasOwn(comparison.cars, k);
   if (prLongSetup()) return Object.hasOwn(pr84, k);
   if (pr86Setup()) return Object.hasOwn(prExtraSetup() ? prExtra : prOpen, k);
+  if (badenWideSetup()) return badenWideCar(k);
+  if (badenFourSetup()) return badenBogieCar(k);
+  if (badenCiSetup()) return Object.hasOwn(badenCi, k);
+  if (baden90Setup()) return Object.hasOwn(baden90, k);
   if (badenSetup())
     return Object.hasOwn(baden11Setup() ? baden11 : badenFirst, k);
   if (earlySetup()) return earlyCar(k);
@@ -152,7 +149,8 @@ function localOffset(j: number) {
     return (j - (Object.keys(comparison.cars).length - 1) / 2) * 12;
   if (prLongSetup()) return (j - 1) * 11.8;
   if (pr86Setup()) return (j - 0.5) * 10.25;
-  if (badenSetup()) return (j - 0.5) * 14.6;
+  if (badenWideSetup()) return (j - 1) * 19.35;
+  if (badenSetup()) return (j - 0.5) * (badenFourSetup() ? 18.25 : 14.6);
   if (earlySetup()) return (j - 2) * 15.6;
   if (americanSetup()) return (j - 1) * 15.6;
   return swabianSetup() ? (j - 0.5) * 14 : (j - 1) * 10.25;
@@ -216,10 +214,10 @@ function seriesDetails(): LabAsset[] {
 }
 function localRows(): LabAsset[] {
   const rows = [
-    ['side', -8.1, 0],
-    ['model', -3.4, 0.24],
+    ['side', badenWideSetup() || badenFourSetup() ? -8.75 : -8.1, 0],
+    ['model', -3.4, badenWideSetup() || badenFourSetup() ? 0.16 : 0.24],
     ['back', 3.8, Math.PI],
-    ['inside', 8.6, -0.18],
+    ['inside', 8.6, badenWideSetup() || badenFourSetup() ? -0.14 : -0.18],
   ] as const;
   return [
     ...rows.flatMap(([mode, y, angle], i) =>
@@ -242,11 +240,13 @@ function localRows(): LabAsset[] {
 }
 export function localZoom() {
   const host = document.querySelector('#viewport')!;
-  if (prSeriesSetup())
+  if (badenWideSetup() || prSeriesSetup()) {
+    const [width, height] = badenWideSetup() ? [60, 26] : [38, 40];
     return Math.min(
-      (host.clientWidth - 22) / 38,
-      (host.clientHeight - 32) / 40,
+      (host.clientWidth - 22) / width,
+      (host.clientHeight - 32) / height,
     );
+  }
   if (packSetup() || gwlSetup())
     return Math.min(
       (host.clientWidth - 22) / 22,
@@ -273,6 +273,10 @@ function platformTitle() {
   if (prLongSetup()) return 'Preußen · Lange Nebenbahnwagen von 1883/84';
   if (prExtraSetup()) return 'Preußen · Ci pr 86b und Di pr 86';
   if (pr86Setup()) return 'Preußen · BCi pr 86 und Ci pr 86';
+  if (badenWideSetup()) return 'Baden · ABBi 1903, ABCCi und CCi 1902';
+  if (badenFourSetup()) return 'Baden · ABBi 1896 und CCi 1897';
+  if (badenCiSetup()) return 'Baden · Ci bad 92 und Ci bad 10';
+  if (baden90Setup()) return 'Baden · BCi bad 95 und Bi bad 98';
   if (baden11Setup()) return 'Baden · BCi bad 11 und Di bad 11';
   if (badenSetup()) return 'Baden · Bi bad 12 und Ci bad 01';
   if (earlySetup()) return 'Württemberg · Litera A, B und C';
@@ -368,9 +372,10 @@ function applyMotion(
 }
 
 function wideComparison() {
-  return Object.keys(prComparison()?.cars ?? {}).length > 2;
+  return badenFourSetup() || Object.keys(prComparison()?.cars ?? {}).length > 2;
 }
 function referenceX() {
+  if (badenWideSetup()) return 34;
   if (wideComparison()) return 25;
   return prLongSetup() || prComparison()
     ? 21

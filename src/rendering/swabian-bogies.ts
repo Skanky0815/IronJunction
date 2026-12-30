@@ -4,15 +4,18 @@ import { bayBogieFrame } from './bay-express-bogie';
 import { point, type Part, type Vec3 } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import {
-  americanTruck,
+  localTruck,
   american,
   localBase,
   type LocalKey,
 } from '../shared/bay-local-spec';
 
-const pivot = americanTruck.bogieBase / 2,
-  wheelbase = americanTruck.axleBase;
+function truckDimensions(v: LocalKey) {
+  const { bogieBase, axleBase } = localTruck(v);
+  return { pivot: bogieBase / 2, wheelbase: axleBase };
+}
 export function localAxles(v: LocalKey, a: Record<string, Vec3>) {
+  const { pivot, wheelbase } = truckDimensions(v);
   for (const e of [-1, 1]) {
     if (!american(v)) {
       a['axle:' + e] = point((e * localBase(v)) / 2, 0, 0.5);
@@ -23,7 +26,8 @@ export function localAxles(v: LocalKey, a: Record<string, Vec3>) {
       a['axle:' + e + ':' + d] = point(e * pivot + (d * wheelbase) / 2, 0, 0.5);
   }
 }
-export function americanGear(): Part[] {
+export function americanGear(v: LocalKey): Part[] {
+  const { pivot, wheelbase } = truckDimensions(v);
   return coachBogies(pivot, wheelbase, true, bayBogieFrame).map((part) => {
     const axle = part.id.includes(':axle:');
     const id = part.id.replace(

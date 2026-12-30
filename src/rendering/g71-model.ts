@@ -3,7 +3,7 @@ import { sidePrism, lengthRevolve, uprightRevolve } from './g3-shapes';
 import { doorWheel } from './g3-smokebox';
 import { g3CabFront } from './g3-cab-front';
 import { squareHandleLamp } from './loco-lamp-shapes';
-import { G71 } from '../shared/g9-geometry';
+import { G71, G72 } from '../shared/g9-geometry';
 import { G81 as c, g81Part } from './g81-spec';
 import { point as p, type Part } from './modular/assembly';
 import { box, tube } from './platform-primitives';
@@ -67,16 +67,17 @@ function braces(s: number) {
     c.green,
   );
 }
-function barrel() {
+function barrel(end: number) {
+  const bands = [1.16, 2.52, 3.98, end === 6.69 ? 5.84 : 5.69, end - 0.04];
   return [
-    tube(p(0.65, 0, z), p(6.7, 0, z), r, c.green),
-    ...[1.16, 2.52, 3.98, 5.84, 6.65].map((x) =>
+    tube(p(0.65, 0, z), p(end + 0.01, 0, z), r, c.green),
+    ...bands.map((x) =>
       tube(p(x, 0, z), p(x + 0.044, 0, z), r + 0.012, c.black),
     ),
     ...[-1, 1].flatMap((s) => [
       tube(p(0.98, s * 0.79, 2.55), p(0.75, s * 0.75, 2.29), 0.024, c.green),
-      tube(p(0.98, s * 0.79, 2.55), p(6.69, s * 0.79, 2.55), 0.024, c.green),
-      ...[1.16, 2.52, 3.98, 5.84, 6.65].map((x) =>
+      tube(p(0.98, s * 0.79, 2.55), p(end, s * 0.79, 2.55), 0.024, c.green),
+      ...bands.map((x) =>
         tube(p(x, s * 0.62, 2.55), p(x, s * 0.79, 2.55), 0.022, c.black),
       ),
     ]),
@@ -96,25 +97,26 @@ function pipes(s: number) {
     tube(at(-1.04, 1.26, 1.22), at(-1.04, 1.26, 2.49), 0.024, c.greenLight),
   ];
 }
-function shell(id: string) {
+function shell(id: string, compound: boolean) {
+  const end = compound ? 6.39 : 6.69;
   switch (id) {
     case 'boiler':
-      return barrel();
+      return barrel(end);
     case 'boiler-lines':
       return [-1, 1].flatMap(pipes);
     case 'smokebox':
       return [
-        tube(p(6.69, 0, z), p(7.98, 0, z), 0.82, c.black),
+        tube(p(end, 0, z), p(7.98, 0, z), 0.82, c.black),
         box(6.82, -0.47, 1.19, 1.15, 0.94, 0.72, c.black),
       ];
     default:
-      return topFittings(id);
+      return topFittings(id, compound);
   }
 }
-function topFittings(id: string) {
+function topFittings(id: string, compound: boolean) {
   switch (id) {
     case 'engine-frame':
-      return g71Frame();
+      return g71Frame(compound);
     case 'apron:-1':
       return apron(-1);
     case 'apron:1':
@@ -136,9 +138,9 @@ function topFittings(id: string) {
       ];
   }
 }
-export function g71Body(q: Part) {
+export function g71Body(q: Part, compound = false) {
   const id = q.id.slice(4);
-  const shapes = shell(id);
+  const shapes = shell(id, compound);
   if (shapes) return g81Part(id, shapes);
   const move = (dx: number, dz: number) => ({
     ...q,
@@ -147,7 +149,7 @@ export function g71Body(q: Part) {
   if (id === 'sand-box:1' || id === 'sand-lid:1') return move(1.42, -0.59);
 
   if (id === 'safety-valves' || id === 'second-cab-fitting')
-    return move(2 * G71.shift, -0.42);
+    return move(2 * (compound ? G72 : G71).shift, -0.42);
   if (id.startsWith('nameplate:')) {
     const plate = move(0, -0.3);
     plate.origin.y = id.endsWith(':-1') ? 0.041 : -0.041;

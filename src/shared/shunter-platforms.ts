@@ -1,3 +1,4 @@
+import { badExpressKeys } from '../shared/bad-express';
 import { G9, G71 } from './g9-geometry';
 import { G80 } from './g80-geometry';
 import { prCompartment } from './pr-local';
@@ -112,6 +113,10 @@ export const SHUNTER_PLATFORMS = new Set([
   'bcc07',
   'cc04',
   'cc06',
+  'cc12',
+  'cc12a',
+  'bb18',
+  'cc18',
   'sax3322',
   'saxOne',
   'saxAB97',
@@ -121,6 +126,7 @@ export const SHUNTER_PLATFORMS = new Set([
   'saxC13',
   'saxC95',
   'saxBC01',
+  ...badExpressKeys,
   ...Object.keys(bayCars),
   ...Object.keys(localCars),
   ...Object.keys(releasedPlatforms),

@@ -11,6 +11,7 @@ import { applyCommand } from '../../simulation/engine';
 export const levels = () =>
   ([1, -1] as const).flatMap((f) => [
     localLevel(f, { model: 'Preußische G 7.1' }),
+    localLevel(f, { model: 'Preußische G 7.2' }),
     localLevel(f, { model: 'Preußische G 9' }),
     localLevel(f, { model: 'Preußische G 8' }),
     localLevel(f, WT5),

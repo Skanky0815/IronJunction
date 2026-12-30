@@ -19,9 +19,13 @@ import type { LabView } from './asset-lab-drawing';
 export const goodsComparison = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'gueterloks';
-const g71Setup = () =>
-  typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'g71';
+const g7Key = () => {
+  const key =
+    typeof location === 'undefined'
+      ? null
+      : new URLSearchParams(location.search).get('setup');
+  return key === 'g71' || key === 'g72' ? key : null;
+};
 export const g9Setup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'g9';
@@ -30,7 +34,7 @@ export const g80Setup = () =>
   new URLSearchParams(location.search).get('setup') === 'g80';
 export const g81Setup = () =>
   goodsComparison() ||
-  g71Setup() ||
+  !!g7Key() ||
   g9Setup() ||
   g80Setup() ||
   (typeof location !== 'undefined' &&
@@ -53,7 +57,7 @@ export function g81Catalogue(
     front: 'Frontansicht',
     rear: 'Rückansicht',
     chassis:
-      short === 'g71'
+      short === 'g71' || short === 'g72'
         ? 'Fahrwerk und Kuppelstangen'
         : 'Fahrwerk und Heusinger-Steuerung',
     engine: 'Lok einzeln',
@@ -81,12 +85,12 @@ export function g81Defaults(): LabAsset[] {
       y: -10 + i * 8,
       angle: 0,
     }));
-  if (g71Setup() || g80Setup() || g9Setup())
+  if (!!g7Key() || g80Setup() || g9Setup())
     return standardDefaults().map((a) => ({
       ...a,
       kind: a.kind.replace(
         'g81-model:',
-        g71Setup() ? 'g71-model:' : g9Setup() ? 'g9-model:' : 'g80-model:',
+        g7Key() ? g7Key() + '-model:' : g9Setup() ? 'g9-model:' : 'g80-model:',
       ),
     }));
   return standardDefaults();
@@ -172,8 +176,8 @@ export function describeG81() {
       'Von oben nach unten · G 8 · G 9 · G 8.1 · G 10 · gleicher Maßstab';
     return;
   }
-  if (g71Setup() || g9Setup() || g80Setup()) {
-    const key = g71Setup() ? 'g71' : g9Setup() ? 'g9' : 'g80';
+  if (!!g7Key() || g9Setup() || g80Setup()) {
+    const key = g7Key() ?? (g9Setup() ? 'g9' : 'g80');
     const v = goodsVehicle(key);
     document.querySelector('.toolbar > span')!.textContent =
       'Preußen · ' +
@@ -200,6 +204,7 @@ function animateG81(view: LabView, asset: LabAsset, state: LabState) {
 }
 
 function goodsName(key: string) {
+  if (key === 'g72') return 'G 7.2';
   return key === 'g71'
     ? 'G 7.1'
     : key === 'g9'
@@ -220,11 +225,11 @@ function goodsVehicle(key: string) {
 }
 export function labGoodsVariant(kind: string): GoodsVariant {
   const key = kind.startsWith('loco:') ? kind.slice(5) : kind.split('-')[0];
-  return key === 'g71' || key === 'g9' ? key : key === 'g80';
+  return key === 'g72' || key === 'g71' || key === 'g9' ? key : key === 'g80';
 }
 export function goodsKey() {
   if (goodsComparison()) return 'ironjunction.assetLab.gueterloks.v1';
-  if (g71Setup()) return 'ironjunction.assetLab.g71.v1';
+  if (g7Key()) return 'ironjunction.assetLab.' + g7Key() + '.v1';
   if (g9Setup()) return 'ironjunction.assetLab.g9.v1';
   if (g80Setup()) return 'ironjunction.assetLab.g80.v1';
   return g81Setup() ? 'ironjunction.assetLab.g81.v2' : null;

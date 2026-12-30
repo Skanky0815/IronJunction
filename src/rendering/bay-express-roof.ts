@@ -35,19 +35,39 @@ export function bayRoof(
   half: number,
   green: number,
 ) {
-  const baggage = v === 'bay06';
+  return archedRoof(
+    end,
+    half,
+    green,
+    v === 'bay06' ? 3.69 : v === 'bay11' ? 3.86 : 3.96,
+    v === 'bay06' ? [] : lamps(v, end),
+    v === 'bay06',
+  );
+}
+export function archedRoof(
+  end: number,
+  half: number,
+  green: number,
+  crown: number,
+  fixtures: ReturnType<typeof lamps>,
+  light = false,
+  opening?: [number, number],
+) {
   const profile = (x: number, w: number, h: number) =>
-    roofProfile(baggage ? 3.69 : v === 'bay11' ? 3.86 : 3.96, x, w, h);
+    roofProfile(crown, x, w, h);
   const rows = [-1, 1].map((s) => profile(s * end, half + 0.065, 3.42));
   return [
-    ...sheet(rows[0], rows[1]),
+    ...(opening
+      ? [
+          ...sheet(rows[0], profile(opening[0], half + 0.065, 3.42)),
+          ...sheet(profile(opening[1], half + 0.065, 3.42), rows[1]),
+        ]
+      : sheet(rows[0], rows[1])),
     ...[0, 16].map((j) => tube(rows[0][j], rows[1][j], 0.035, black)),
-    ...[-1, 1].flatMap((s, i) => {
-      return roofEnd(s, profile, end, rows[i], green);
-    }),
-    ...(v === 'bay06' ? [] : lamps(v, end)),
+    ...[-1, 1].flatMap((s, i) => roofEnd(s, profile, end, rows[i], green)),
+    ...fixtures,
   ].map((s) =>
-    baggage && s.color === roof
+    light && s.color === roof
       ? { ...s, color: 0xe6dfc9, material: 'coachRoof' as const }
       : s,
   );

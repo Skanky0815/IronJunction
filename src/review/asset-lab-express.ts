@@ -1,3 +1,7 @@
+import { badExpressKeys } from '../shared/bad-express';
+const badSetup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'bad-schnellzug';
 import { saxSetup, saxDefaults } from './sax-express-preview';
 import {
   localSetup,
@@ -6,6 +10,10 @@ import {
   earlySetup,
   badenSetup,
   baden11Setup,
+  baden90Setup,
+  badenCiSetup,
+  badenFourSetup,
+  badenWideSetup,
   prSeriesSetup,
   prComparison,
   prLongSetup,
@@ -35,6 +43,7 @@ import type { LabAsset, LabState } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
 import type { ExpressModel } from '../rendering/express-coach-spec';
 export const expressSetup = () =>
+  badSetup() ||
   !!saxSetup() ||
   localSetup() ||
   baySetup() ||
@@ -152,7 +161,7 @@ const DEFAULT_ASSETS: LabAsset[] = [
   { id: 'C3', kind: 'coach-model:c3', x: 0, y: 25, angle: 0 },
 ];
 export function expressComparisons(assets: LabAsset[]) {
-  if (!expressSetup() || saxSetup() || baySetup() || localSetup())
+  if (badSetup() || !expressSetup() || saxSetup() || baySetup() || localSetup())
     return assets;
   const additions = [AB_ASSETS, B4_ASSETS, AB6_ASSETS, WL6_ASSETS].flatMap(
     (group) => {
@@ -167,6 +176,16 @@ export function expressComparisons(assets: LabAsset[]) {
     : [...assets, ...additions.map((a) => ({ ...a }))];
 }
 export function expressDefaults() {
+  if (badSetup())
+    return badExpressKeys.flatMap((v, i) =>
+      ['side', 'opposite', 'model'].map((view, j) => ({
+        id: v + '-' + view,
+        kind: 'express:' + v + ':' + view,
+        x: j === 2 ? 11 : -11,
+        y: (i - 1) * 11 + (j === 2 ? 0 : j * 5.4 - 2.7),
+        angle: j === 2 ? Math.PI / 12 : 0,
+      })),
+    );
   if (saxSetup()) return saxDefaults();
   if (localSetup()) return localDefaults();
   if (baySetup()) return bayDefaults();
@@ -219,6 +238,11 @@ function labCar(view: LabView, asset: LabAsset) {
 export function expressZoom() {
   if (localSetup()) return localZoom();
   const host = document.querySelector('#viewport')!;
+  if (badSetup())
+    return Math.min(
+      (host.clientWidth - 48) / 45,
+      (host.clientHeight - 45) / 34,
+    );
   if (saxSetup())
     return Math.min(
       (host.clientWidth - 48) / 25,
@@ -238,6 +262,13 @@ export function describeExpress() {
   if (key) {
     document.querySelector('.toolbar > span')!.textContent =
       expressVariantLabel(key) + ' · ' + saxDefaults()[0].id.split('-')[0];
+    return;
+  }
+  if (badSetup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Badische D-Zugwagen · 1906/07';
+    document.querySelector('footer')!.textContent =
+      'PPü 14536 · ABBü 13898 · CCü 14001 · Abteil- und Gangseite';
     return;
   }
   if (baySetup()) return bayDescription();
@@ -267,6 +298,10 @@ export function expressKey() {
   if (prLongSetup()) return 'ironjunction.assetLab.pr-84.v2';
   if (prExtraSetup()) return 'ironjunction.assetLab.pr-86b.v1';
   if (pr86Setup()) return 'ironjunction.assetLab.pr-86.v1';
+  if (badenWideSetup()) return 'ironjunction.assetLab.bad-02.v1';
+  if (badenFourSetup()) return 'ironjunction.assetLab.bad-vier.v2';
+  if (badenCiSetup()) return 'ironjunction.assetLab.bad-ci.v1';
+  if (baden90Setup()) return 'ironjunction.assetLab.bad-95.v1';
   if (baden11Setup()) return 'ironjunction.assetLab.bad-11.v1';
   if (badenSetup()) return 'ironjunction.assetLab.bad-lokal.v1';
   if (earlySetup()) return 'ironjunction.assetLab.wue-abc.v2';
@@ -274,6 +309,7 @@ export function expressKey() {
   if (olderSetup()) return 'ironjunction.assetLab.wue-alt.v1';
   if (swabianSetup()) return 'ironjunction.assetLab.wue08.v1';
   if (localSetup()) return 'ironjunction.assetLab.bay-lokal.v2';
+  if (badSetup()) return 'ironjunction.assetLab.bad-express.v2';
   return baySetup()
     ? 'ironjunction.assetLab.bay-ab.v7'
     : 'ironjunction.assetLab.express.v1';
@@ -305,6 +341,7 @@ function expressVariants() {
     'bay01',
     'bay08',
     'bay11',
+    ...badExpressKeys,
     'sax09',
     'sax10',
     'sax503',

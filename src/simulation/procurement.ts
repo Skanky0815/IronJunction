@@ -1,3 +1,5 @@
+import { badExpressKeys, badExpress } from '../shared/bad-express';
+import { isPrussianCc } from '../shared/coach-templates';
 import { cityNumber } from '../shared/t11-geometry';
 import { VIB, vibNumber } from '../shared/vib-geometry';
 import { WT5, wt5Number } from '../shared/wt5-geometry';
@@ -69,6 +71,10 @@ const PERSON_OFFERS = [
   'bcc07',
   'cc04',
   'cc06',
+  'cc12',
+  'cc12a',
+  'bb18',
+  'cc18',
   'sax3322',
   'saxOne',
   'saxAB97',
@@ -78,6 +84,7 @@ const PERSON_OFFERS = [
   'saxC13',
   'saxC95',
   'saxBC01',
+  ...badExpressKeys,
   ...Object.keys(bayCars),
   ...Object.keys(localCars),
   ...Object.keys(releasedPlatforms),
@@ -160,8 +167,12 @@ function saxonNumber(key: keyof typeof saxCoaches, serial: number) {
 }
 const wagonStarts: Partial<Record<string, number>> = {
   ...Object.fromEntries(
-    Object.entries(releasedPlatforms).map(([id, c]) => [id, Number(c.number)]),
+    Object.entries({ ...releasedPlatforms, ...badExpress }).map(([id, c]) => [
+      id,
+      Number(c.number),
+    ]),
   ),
+  bb18: 218,
   saxAB97: 101,
   saxBC97: 1101,
   saxBC: 1201,
@@ -171,8 +182,7 @@ const wagonStarts: Partial<Record<string, number>> = {
   saxBC01: 1189,
 };
 function pairedNumber(c: WagonClass, p: Purchase) {
-  if (c.key === 'cc04' || c.key === 'cc06')
-    return 'CC ' + (404 + 2 * (p.serial - 1));
+  if (isPrussianCc(c.key)) return 'CC ' + (404 + 2 * (p.serial - 1));
   if (c.key === 'bcc05' || c.key === 'bcc07')
     return 'BCC ' + (305 + 2 * (p.serial - 1));
   if (c.key === 'wueC' || c.key === 'wueCIV')

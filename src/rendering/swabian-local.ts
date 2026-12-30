@@ -1,6 +1,11 @@
 import { isPrLocal } from '../shared/pr-local';
 import { prWall, prPaint } from './pr-local';
-import { badenCar } from '../shared/baden-local';
+import {
+  badenCar,
+  badenWideCar,
+  middleClassSigns,
+  badenBogieCar,
+} from '../shared/baden-local';
 import { earlyTrim, earlyPaint } from './wue-early';
 import { earlyCar } from '../shared/wue-early';
 import { platformBodies } from '../shared/bay-local-spec';
@@ -35,19 +40,35 @@ export function swabianPaint(parts: Part[], v: Car) {
     ),
   }));
 }
+const opening = (x: number, r: number, wc = false) => ({
+  from: x - r,
+  to: x + r,
+  bottom: 2.075,
+  top: 2.99,
+  wc,
+});
 function bays(v: Car, s: number) {
   const { centers, toilet } = platformBodies[v];
-  const opening = (x: number, r: number, wc = false) => ({
-    from: x - r,
-    to: x + r,
-    bottom: 2.075,
-    top: 2.99,
-    wc,
-  });
   return centers.flatMap((x, i) => {
     if (earlyCar(v))
       return [opening(x, platformBodies[v].family === 'C' ? 0.323 : 0.363)];
+    if (v === 'badABCCi02' && i === 4) return [opening(x, 0.23, s > 0)];
     if (i === toilet) return [opening(x, 0.23, s < 0)];
+    if (badenWideCar(v))
+      return [
+        opening(x, v === 'badABBi03' ? 0.605 : v === 'badCCi02' ? 0.49 : 0.54),
+      ];
+    if (badenBogieCar(v)) {
+      const r = v === 'badABBi96' ? 0.279 : 0.24;
+      return [-1, 1].map((side) => opening(x + side * (r + 0.042), r));
+    }
+    if (v === 'badCi92') return [opening(x, 0.309)];
+    if (v === 'badCi10') return [opening(x, 0.46)];
+    if (v === 'badBCi95')
+      return x < 0
+        ? [opening(x, 0.51)]
+        : [opening(x - 0.27, 0.215), opening(x + 0.27, 0.215)];
+    if (v === 'badBi98') return [opening(x, 0.525)];
     if (v === 'badBCi11') return [opening(x, x < -1.23 ? 0.555 : 0.455)];
     if (v === 'badDi11') return [opening(x, 0.485)];
     if (v === 'badBi12') return [opening(x, 0.565)];
@@ -142,7 +163,7 @@ function windowBay(s: number, a: number, b: number, wc: boolean) {
 
 function badenSigns(v: Car, s: number) {
   const xs = platformBodies[v].centers;
-  return [xs[0], xs[xs.length - 1]].map((x) =>
+  return [xs[0], ...middleClassSigns(v), xs[xs.length - 1]].map((x) =>
     box(x - 0.21, s * 1.569 - 0.012, 1.48, 0.42, 0.024, 0.34, black),
   );
 }

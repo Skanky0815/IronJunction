@@ -1,5 +1,5 @@
 import { g71Pan, g71Cab, g71Body } from './g71-model';
-import { G9, G71 } from '../shared/g9-geometry';
+import { G9, G71, G72 } from '../shared/g9-geometry';
 import { G80 } from '../shared/g80-geometry';
 import { shortAnchors, shortPart } from './g80-model';
 import { G81, g81Part } from './g81-spec';
@@ -14,38 +14,38 @@ export function g9Anchors(variant: G81Variant, g = G9) {
     v.x += /tender|:rear|water|coal|crew|drawbar/.test(id) ? g.shift : -g.shift;
     if (id.startsWith('wheel:engine:'))
       v.x = g.drivers[Number(id.split(':')[2])] + G80.shift - g.shift;
-    if (g === G71 && id === 'coal:fill') v.z -= G71.tenderDrop;
+    if (g !== G9 && id === 'coal:fill') v.z -= G71.tenderDrop;
     if (id === 'motion:drive-axle')
       Object.assign(v, {
         x: g.drivers[1] + G80.shift - g.shift,
         z: g.radius,
       });
     if (id.endsWith('sand:front')) {
-      v.x += g === G71 ? 1.42 : -1.7;
-      v.z -= g === G71 ? 0.59 : 0.16;
+      v.x += g !== G9 ? 1.42 : -1.7;
+      v.z -= g !== G9 ? 0.59 : 0.16;
     }
-    if (g === G71 && id.startsWith('fitting:')) {
+    if (g !== G9 && id.startsWith('fitting:')) {
       v.x += 2 * g.shift;
       v.z -= 0.42;
     }
     if (id === 'smoke:chimney')
       Object.assign(v, {
-        x: (g === G71 ? 7.41 : 7.54) + G80.shift - g.shift,
-        z: g === G71 ? 4.2 : 4.29,
+        x: (g !== G9 ? 7.41 : 7.54) + G80.shift - g.shift,
+        z: g !== G9 ? 4.2 : 4.29,
       });
   }
   return a;
 }
 export function g9Part(raw: Part, g = G9): Part {
-  if (g === G71 && raw.id === 'g81:firebox-underbody') return g71Pan();
+  if (g !== G9 && raw.id === 'g81:firebox-underbody') return g71Pan();
   const shift = 2 * g.shift;
   const q = shortPart(raw);
   const move = (dx: number, dz = 0) => ({
     ...q,
     origin: p(q.origin.x + dx, q.origin.y, q.origin.z + dz),
   });
-  if (g === G71 && q.id === 'g81:cab-front') return g71Cab();
-  if (g === G71 && q.id === 'g81:boiler-backhead') return move(shift, -0.3);
+  if (g !== G9 && q.id === 'g81:cab-front') return g71Cab();
+  if (g !== G9 && q.id === 'g81:boiler-backhead') return move(shift, -0.3);
   if (q.id === 'g81:tender') return move(g.shift);
   if (q.id === 'g81:engine') return move(-g.shift);
   if (
@@ -54,7 +54,7 @@ export function g9Part(raw: Part, g = G9): Part {
     )
   )
     return move(shift);
-  if (g === G71) return g71Body(q);
+  if (g !== G9) return g71Body(q, g === G72);
   return g9Body(q, move);
 }
 function g9Body(q: Part, move: (x: number, z?: number) => Part) {

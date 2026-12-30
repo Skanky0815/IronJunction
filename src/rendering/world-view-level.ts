@@ -95,7 +95,7 @@ function levelZoom(
 }
 
 function localLocoWidth(level: string) {
-  if (/^(g71|g80|g9)/.test(level)) return 20;
+  if (/^(g72|g71|g80|g9)/.test(level)) return 20;
   if (level.startsWith('t20')) return 18;
   if (
     level === 'bay-p35n' ||
@@ -164,7 +164,7 @@ function focusLocalTrain(
 }
 
 function localLocoLevel(level: string) {
-  if (/^(g71|g80|g9|t20)/.test(level)) return true;
+  if (/^(g72|g71|g80|g9|t20)/.test(level)) return true;
   return (
     level.startsWith('t16') ||
     level.startsWith('t15') ||
@@ -235,6 +235,7 @@ function focusHearing(
 }
 
 const localIds = [
+  'g72-4112',
   'g71-4419',
   'g71-4420',
   'g9-4117',

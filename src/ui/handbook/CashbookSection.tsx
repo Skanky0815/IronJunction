@@ -76,9 +76,11 @@ function BavarianFleet() {
       erreicht die G 5/5 bis zu 60 km/h, die Gt 2×4/4 bis zu 50 km/h. Die P 3/5
       N fährt Personen- und Eilzüge bis 90 km/h. Die D XI und die PtL 2/2 fahren
       mit den kurzen Lokalbahnwagen BCL Bay 05, CL Bay 06a und CL Bay 06b, die S
-      3/6 mit den Schnellzugwagen AB4ü Bay 01 und 08 und C4ü Bay 11. GwL Bay 96,
-      Pw4ü Bay 06 und die sächsischen Pw4ü Sa 07 und Sa 18 sind Gepäckwagen ohne
-      eigene Gepäckaufträge, der PwPostL Bay 06 ist ein Postwagen.
+      3/6 mit den Schnellzugwagen AB4ü Bay 01 und 08 und C4ü Bay 11. Bei der
+      badischen Staatsbahn bekommst du den ABBü für die I. und II. Klasse und
+      den CCü für die III. Klasse. Der badische PPü, GwL Bay 96, Pw4ü Bay 06 und
+      die sächsischen Pw4ü Sa 07 und Sa 18 sind Gepäckwagen ohne eigene
+      Gepäckaufträge, der PwPostL Bay 06 ist ein Postwagen.
     </>
   );
 }
@@ -91,24 +93,21 @@ function SaxonSeats() {
       und 24 der III. Klasse. C beider Jahrgänge und Ci pr 91 bieten 40 Plätze
       der III. Klasse, Di pr 91 und 94 je 32 der IV. Klasse. Für Expressgut
       eignet sich der Pwi pr 99, für Post der PPost pr 86. Alle fahren wie die
-      badischen und württembergischen Durchgangswagen bis 60 km/h. Der Bi bad 12
-      bietet 44 Plätze der II. Klasse, der Ci bad 01 hat 60 Plätze der III.
-      Klasse. Im BCi bad 11 gibt es 16 Plätze der II. und 36 der III. Klasse, im
-      Di bad 11 sind es 44 Plätze der IV. Klasse. Litera A bietet 12 Plätze der
-      I. und 32 der II. Klasse. Beide Lackierungen der Litera B haben 56 Plätze
-      der II. Klasse. Litera C bietet 64 Plätze der III. oder nach der
-      Umzeichnung der IV. Klasse. Der BC 39 bietet 16 Plätze der II. und 44 der
-      III. Klasse, der C4 72 nach der Umzeichnung 64 Plätze der IV. Klasse.
-      Litera E und Ci wü 05 haben je 52 Plätze der III. Klasse. In der IV.
-      Klasse bietet der umgezeichnete E4 ebenfalls 52 Plätze, der Di wü 08 hat
-      40. Die sächsischen Zweiachser fahren bis 65 km/h. Der C Sa 95 bietet 40
-      Plätze der III. Klasse, der BC von 1901 hat 12 Plätze der II. und 24 der
-      III. Klasse. In der III. Klasse bieten der C4ü Sa 07 und der C4 Sa 13 je
-      72 Plätze, beide Ausführungen des C4 Sa 11 mit Bremserhaus je 80. Beide
-      sächsischen BCC bieten 40 Plätze der III. Klasse. In der II. Klasse hat
-      der BCC von 1897 zusätzlich 18 Plätze, der von 1913 dagegen 24. Der ABB
-      von 1897 bietet 6 Plätze der I. und 30 der II. Klasse, der von 1911
-      entsprechend 12 und 36.
+      badischen und württembergischen Durchgangswagen bis 60 km/h.{' '}
+      <BadenSeats /> Litera A bietet 12 Plätze der I. und 32 der II. Klasse.
+      Beide Lackierungen der Litera B haben 56 Plätze der II. Klasse. Litera C
+      bietet 64 Plätze der III. oder nach der Umzeichnung der IV. Klasse. Der BC
+      39 bietet 16 Plätze der II. und 44 der III. Klasse, der C4 72 nach der
+      Umzeichnung 64 Plätze der IV. Klasse. Litera E und Ci wü 05 haben je 52
+      Plätze der III. Klasse. In der IV. Klasse bietet der umgezeichnete E4
+      ebenfalls 52 Plätze, der Di wü 08 hat 40. Die sächsischen Zweiachser
+      fahren bis 65 km/h. Der C Sa 95 bietet 40 Plätze der III. Klasse, der BC
+      von 1901 hat 12 Plätze der II. und 24 der III. Klasse. In der III. Klasse
+      bieten der C4ü Sa 07 und der C4 Sa 13 je 72 Plätze, beide Ausführungen des
+      C4 Sa 11 mit Bremserhaus je 80. Beide sächsischen BCC bieten 40 Plätze der
+      III. Klasse. In der II. Klasse hat der BCC von 1897 zusätzlich 18 Plätze,
+      der von 1913 dagegen 24. Der ABB von 1897 bietet 6 Plätze der I. und 30
+      der II. Klasse, der von 1911 entsprechend 12 und 36.
     </>
   );
 }
@@ -128,7 +127,8 @@ function ExpressSeats() {
       alle drei Klassen, der von 1914 bietet neben der II. und III. Klasse vier
       Schlafplätze. Die preußischen BCC von 1905 und 1907 bieten je 18 Plätze
       der II. und 48 der III. Klasse bei 100 km/h. Bei gleichem Tempo bieten CC
-      pr 04 und pr 06 je 72 Plätze der III. Klasse.{' '}
+      pr 04, pr 06, pr 12, pr 12a und pr 18 je 72 Plätze der III. Klasse. Der
+      gleich schnelle BB pr 18 hat 42 Plätze der II. Klasse.{' '}
     </>
   );
 }
@@ -185,27 +185,25 @@ function TenderChoice() {
     <>
       {' '}
       Die P 8 für schnelle Personenzüge gibt es aus Preußen und Baden (Baujahr
-      1922). Für Nahgüterzüge und Übergaben fährt die G 7.1 bis zu 45 km/h. Die
-      G 9 zieht bei gleichem Tempo auch Durchgangsgüterzüge. G 8 und G 8.1
-      erreichen 55 km/h. Die G 8.1 hat mehr Zugkraft und führt 4.500 Liter mehr
-      Wasser mit. Für schwere Güterzüge gibt es die G 12.1 aus Preußen und die G
-      12 aus Preußen, Baden und Württemberg. In Sachsen heißen beide XIII H. Die
-      T 18 aus Preußen und Württemberg fährt in beiden Richtungen bis zu 100
-      km/h. Die T 5.1 aus Preußen und Oldenburg zieht leichte Personenzüge mit
-      bis zu 75 km/h. Die preußische T 5.2 führt bei gleichem Tempo 500 Liter
-      mehr Wasser mit. Für schwerere Personenzüge bietet die T 6 bei gleichem
-      Tempo mehr Zugkraft. Die württembergische T 5 zieht auch Eilzüge. Auf
-      Nebenbahnen ziehen die preußischen T 9.1 und T 9.2 sowie die
-      württembergische T 9 Personen- und Nahgüterzüge mit bis zu 60 km/h. Die T
-      9.3 hat mehr Vorräte und schafft 65 km/h. Bei häufigen Halten bietet die T
-      12 mehr Leistung als die gleich schnelle T 11. Die T 13 aus Preußen,
-      Oldenburg oder Elsaß-Lothringen zieht Nahgüterzüge und Übergaben mit bis
-      zu 45 km/h und eignet sich für schweren Rangierdienst. Die T 13.1 aus
-      Preußen und Oldenburg hat bei gleichem Tempo mehr Leistung und führt 1.000
-      Liter Wasser und 500 kg Kohle zusätzlich mit. <FreightTankEngines /> Die
-      badische VI b fährt bis 80 km/h, die VI c bis 90 km/h. Beide ziehen
-      Personenzüge, Nahgüterzüge und Übergaben. Die sächsische I TV übernimmt
-      auch Rangierfahrten.{' '}
+      1922). Für Nahgüterzüge und Übergaben fährt die G 7.1 bis zu 45 km/h. Die G 9 zieht bei gleichem Tempo auch Durchgangsgüterzüge. G 8 und G 8.1 erreichen 55 km/h. Die G
+      8.1 hat mehr Zugkraft und führt 4.500 Liter mehr Wasser mit. Für schwere
+      Güterzüge gibt es die G 12.1 aus Preußen und die G 12 aus Preußen, Baden
+      und Württemberg. In Sachsen heißen beide XIII H. Die T 18 aus Preußen und
+      Württemberg fährt in beiden Richtungen bis zu 100 km/h. Die T 5.1 aus
+      Preußen und Oldenburg zieht leichte Personenzüge mit bis zu 75 km/h. Die
+      preußische T 5.2 führt bei gleichem Tempo 500 Liter mehr Wasser mit. Für
+      schwerere Personenzüge bietet die T 6 bei gleichem Tempo mehr Zugkraft.
+      Die württembergische T 5 zieht auch Eilzüge. Auf Nebenbahnen ziehen die
+      preußischen T 9.1 und T 9.2 sowie die württembergische T 9 Personen- und
+      Nahgüterzüge mit bis zu 60 km/h. Die T 9.3 hat mehr Vorräte und schafft 65
+      km/h. Bei häufigen Halten bietet die T 12 mehr Leistung als die gleich
+      schnelle T 11. Die T 13 aus Preußen, Oldenburg oder Elsaß-Lothringen zieht
+      Nahgüterzüge und Übergaben mit bis zu 45 km/h und eignet sich für schweren
+      Rangierdienst. Die T 13.1 aus Preußen und Oldenburg hat bei gleichem Tempo
+      mehr Leistung und führt 1.000 Liter Wasser und 500 kg Kohle zusätzlich
+      mit. <FreightTankEngines /> Die badische VI b fährt bis 80 km/h, die VI c
+      bis 90 km/h. Beide ziehen Personenzüge, Nahgüterzüge und Übergaben. Die
+      sächsische I TV übernimmt auch Rangierfahrten.{' '}
     </>
   );
 }
@@ -221,6 +219,20 @@ function FreightTankEngines() {
       Die T 16 hat mit 172 kN mehr als doppelt so viel Anfahrzugkraft wie die T
       15. Für schwere Güter- und Personenzüge auf Steilstrecken bietet die T 20
       254 kN Anfahrzugkraft. Sie fährt bis zu 65 km/h.{' '}
+    </>
+  );
+}
+
+function BadenSeats() {
+  return (
+    <>
+      {' '}
+      Der Bi bad 98 bietet 36 Plätze der II. Klasse, der Bi bad 12 hat 44. Die
+      BCi bad 95 und 11 haben je 16 Plätze der II. Klasse und 28 bzw. 36 der
+      III. Klasse. Die Ci bad 92, 01 und 10 bieten 44, 60 bzw. 70 Plätze der
+      III. Klasse. Der Di bad 11 bietet 44 Plätze der IV. Klasse. Der ABBi bad
+      96 bietet 12 Plätze der I. und 40 der II. Klasse. Im CCi bad 97 reisen bis
+      zu 68 Personen in der III. Klasse.
     </>
   );
 }

@@ -1,3 +1,5 @@
+import { isBadExpress } from '../shared/bad-express';
+import { badParts, badDoorShift } from './bad-express';
 import { isThreeAxle } from '../shared/three-axle-coaches';
 import { isSaxCoach } from '../shared/sax-express';
 import { regionalCoach } from './regional-coach';
@@ -10,40 +12,25 @@ import type { ExpressGangways } from './express-coach-gangway';
 import { expressAnchors } from './express-coach-anchors';
 import { expressIsDoor, expressDoorDrives } from './express-coach-motion';
 import { point, placeAssembly, transform } from './modular/assembly';
-import type { Part } from './modular/assembly';
+import type { Part, PlacedPart } from './modular/assembly';
 import { expressBody } from './express-coach-body';
 import { expressFrame } from './express-coach-frame';
 import { expressBogies } from './express-coach-bogies';
 import { expressEnds } from './express-coach-ends';
 import { expressRoof } from './express-coach-roof';
-import type { ExpressModel } from './express-coach-spec';
+import type { ExpressVariant, ExpressModel } from './express-coach-spec';
 const cache = new Map<ExpressModel, Part[]>();
 export function expressCoachParts(variant: ExpressModel) {
   if (isBayCoach(variant)) return bayCoachParts(variant);
   const saved = cache.get(variant);
   if (saved) return saved;
-  const parts = isThreeAxle(variant)
-    ? regionalCoach(variant)
-    : isSaxCoach(variant)
-      ? saxCoachParts(variant)
-      : expressLayoutParts(variant, [
-          {
-            id: 'express',
-            origin: point(),
-            shapes: [],
-            anchors: expressAnchors(variant),
-          },
-          ...expressFrame(
-            true,
-            false,
-            true,
-            variant === 'ab6u' ? 4.03 : variant === 'wl6u' ? 4.26 : undefined,
-          ),
-          ...expressBogies(variant),
-          ...expressBody(variant),
-          ...expressEnds(variant),
-          ...expressRoof(variant),
-        ]);
+  const parts = isBadExpress(variant)
+    ? badParts(variant)
+    : isThreeAxle(variant)
+      ? regionalCoach(variant)
+      : isSaxCoach(variant)
+        ? saxCoachParts(variant)
+        : standardParts(variant);
   cache.set(variant, parts);
   return parts;
 }
@@ -64,7 +51,7 @@ export function placedExpressCoach(
     },
   ).map((p) => ({
     ...p,
-    position: transform(p.position, point(), angle),
+    position: transform(movedDoor(p, door, doorSide), point(), angle),
     angle: p.angle + angle,
   }));
 }
@@ -93,7 +80,36 @@ export function placedExpressDoors(
     .filter(expressIsDoor)
     .map((p) => ({
       ...p,
-      position: transform(p.position, point(), angle),
+      position: transform(movedDoor(p, door, side), point(), angle),
       angle: p.angle + angle,
     }));
+}
+function standardParts(variant: ExpressVariant) {
+  return expressLayoutParts(variant, [
+    {
+      id: 'express',
+      origin: point(),
+      shapes: [],
+      anchors: expressAnchors(variant),
+    },
+    ...expressFrame(
+      true,
+      false,
+      true,
+      variant === 'ab6u' ? 4.03 : variant === 'wl6u' ? 4.26 : undefined,
+    ),
+    ...expressBogies(variant),
+    ...expressBody(variant),
+    ...expressEnds(variant),
+    ...expressRoof(variant),
+  ]);
+}
+
+function movedDoor(p: PlacedPart, open: number, side: number) {
+  if (!p.id.startsWith('express:cargo:')) return p.position;
+  const [, , wall, end] = p.id.split(':');
+  return {
+    ...p.position,
+    x: p.position.x + badDoorShift(Number(wall), Number(end), open, side),
+  };
 }

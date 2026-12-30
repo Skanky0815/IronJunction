@@ -23,6 +23,10 @@ const variants = [
   ['bcc07', 37400, 11],
   ['cc04', 37400, 11],
   ['cc06', 37400, 11],
+  ['cc12', 37400, 11],
+  ['cc12a', 37400, 11],
+  ['bb18', 37400, 11],
+  ['cc18', 37400, 11],
   ['sax3322', 37400, 11],
   ['saxOne', 37400, 11],
   ['saxC13', 37400, 11],
@@ -102,6 +106,7 @@ describe('Beschaffung der Abteilwagen', () => {
   );
 
   it.each([
+    ['bb18', 'BB 218', 'BB 219'],
     ['saxC95', 'C Sa 95 1785', 'C Sa 95 1786'],
     ['saxBC01', 'BC 1189', 'BC 1190'],
     ['saxAB97', 'ABB 101', 'ABB 102'],
@@ -112,7 +117,9 @@ describe('Beschaffung der Abteilwagen', () => {
   ])('delivers two numbered %s coaches', (key, first, second) => {
     const s = richWorld(),
       c = wagonClasses.find((c) => c.key === key)!;
-    expect(offerFor(c.model)?.suppliers).toEqual(['sachsen']);
+    expect(offerFor(c.model)?.suppliers).toEqual([
+      key === 'bb18' ? 'preussen' : 'sachsen',
+    ]);
     for (let i = 0; i < 2; i++)
       applyCommand(s, { type: 'buyVehicle', model: c.model });
     applyCommand(s, { type: 'requestFreight' });
@@ -124,6 +131,8 @@ describe('Beschaffung der Abteilwagen', () => {
   it.each([
     ['bcc05', 'bcc07', 'BCC', 305],
     ['cc04', 'cc06', 'CC', 404],
+    ['cc12', 'cc12a', 'CC', 404],
+    ['cc12', 'cc18', 'CC', 404],
   ] as const)(
     'vergibt bei gemischten Bestellungen von %s und %s eindeutige Nummern',
     (first, second, mark, start) => {
