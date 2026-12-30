@@ -177,3 +177,19 @@ it.each([1, -1])(
     expect(faces.filter((f) => f.color === T11.glass)).toHaveLength(2);
   },
 );
+
+it.each([1, -1])(
+  'zeigt die Rauchkammerverkleidung der T 9.2 auf beiden Seiten nach außen (%s)',
+  (side) => {
+    const sheet = assemblyFaces(
+      placedT11Parts(0, false, undefined, 't92').filter(
+        (q) => q.id === 't11:mainz-smoke-side:' + side,
+      ),
+    ).filter((f) => {
+      const xs = f.points.map((q) => q.x);
+      return f.points.length === 4 && Math.max(...xs) - Math.min(...xs) > 1;
+    });
+    expect(sheet).toHaveLength(6);
+    for (const f of sheet) expect(side * f.normal.y).toBeGreaterThan(0.1);
+  },
+);

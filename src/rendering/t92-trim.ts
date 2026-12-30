@@ -1,4 +1,4 @@
-import { point as p } from './modular/assembly';
+import { point as p, type Vec3 } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
 import { T11 as c, t11Part } from './t11-spec';
 import { lining, prussianLine } from './prussian-tank-lining';
@@ -52,22 +52,27 @@ function smokeSheet(s: number) {
     j < 0
       ? p(x, s * 0.97, c.cabFloorZ)
       : p(x, s * 0.756 * Math.cos(j * 0.17), 2.18 + 0.69 * Math.sin(j * 0.17));
+  const face = (points: Vec3[], flip: boolean) =>
+    surface(flip ? points.reverse() : points, c.black);
   return [
     ...[-1, 0, 1, 2, 3, 4].map((i) =>
-      surface(
+      face(
         [edge(3.12, i), edge(4.16, i), edge(4.16, i + 1), edge(3.12, i + 1)],
-        c.black,
+        s > 0,
       ),
     ),
-    ...[3.12, 4.16].flatMap((x) => [
-      surface(
-        [p(x, s * 0.44, 1.56), edge(x, -1), edge(x, 0), p(x, s * 0.44, 2.18)],
-        c.black,
-      ),
-      ...[0, 1, 2, 3, 4].map((i) =>
-        surface([p(x, 0, 2.105), edge(x, i), edge(x, i + 1)], c.black),
-      ),
-    ]),
+    ...[3.12, 4.16].flatMap((x) => {
+      const flip = s > 0 !== x > 4;
+      return [
+        face(
+          [p(x, s * 0.44, 1.56), edge(x, -1), edge(x, 0), p(x, s * 0.44, 2.18)],
+          flip,
+        ),
+        ...[0, 1, 2, 3, 4].map((i) =>
+          face([p(x, 0, 2.105), edge(x, i), edge(x, i + 1)], flip),
+        ),
+      ];
+    }),
   ];
 }
 function smokeSide(s: number) {
