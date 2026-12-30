@@ -25,6 +25,7 @@ export const levels = () =>
     localLevel(f, cityLayouts.t51),
     localLevel(f, cityLayouts.t52),
     localLevel(f, { model: 'Preußische T 3' }),
+    localLevel(f, cityLayouts.t1),
     localLevel(f, cityLayouts.t0),
     localLevel(f, cityLayouts.t20),
     localLevel(f, cityLayouts.t16),
@@ -67,7 +68,9 @@ function build(
   const loco = locomotiveVehicle(spec, id, spec.number);
   loco.facing = facing;
   const vehicles =
-    spec.key === 't0' ? [loco, prPreview('prBCi86')] : [loco, ...coaches()];
+    spec.key === 't1' || spec.key === 't0'
+      ? [loco, prPreview('prBCi86')]
+      : [loco, ...coaches()];
   const train = parked(
     spec.key,
     vehicles.map((v) => v.id),

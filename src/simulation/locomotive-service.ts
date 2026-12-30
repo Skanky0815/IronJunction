@@ -13,6 +13,11 @@ const prussianServices: Record<string, ServiceClass> = {
     tractiveEffort: 26,
     info: 'Die T 0 zieht leichte Personenzüge bis 60 km/h. Plane mit einem einzelnen leichten Wagen und kurzen Wegen zur Versorgung.',
   },
+  'T 1': {
+    categories: ['P', 'Lz'],
+    tractiveEffort: 38,
+    info: 'Die T 1 rangiert auf kurzen Gleisen und zieht leichte Personenzüge auf Nebenbahnen. Mit 30 km/h eignet sie sich für kurze Strecken.',
+  },
   'T 3': {
     categories: ['Lz'],
     tractiveEffort: 70,

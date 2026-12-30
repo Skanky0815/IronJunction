@@ -1,3 +1,4 @@
+import { brombergAnchors } from './t1-model';
 import { omnibusAnchors } from './t0-anchors';
 import { t10Pivot } from './t10-gear';
 import { wittfeldBody } from './t6-model';
@@ -72,6 +73,7 @@ function driveAnchor(key: CityKey) {
 }
 
 export function cityAnchors(key: CityKey, anchors: Record<string, Vec3>) {
+  if (key === 't1') return brombergAnchors();
   if (key === 't0') return omnibusAnchors();
   if (key === 't11') return anchors;
   const entries = Object.entries(bogieAnchors(key, anchors));
@@ -136,6 +138,7 @@ function ownFrame(key: CityKey, id: string) {
   return (key === 't51' || key === 't52') && id === 't11:frame';
 }
 const separateFrame = (key: CityKey) =>
+  key === 't1' ||
   key === 't20' ||
   key === 't16' ||
   key === 't15' ||

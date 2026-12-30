@@ -1,3 +1,4 @@
+import { brombergMoving } from './t1-model';
 import { omnibusHatches } from './t0-sand';
 import { omnibusGear } from './t0-model';
 import { borsigGear } from './t20-frame';
@@ -56,6 +57,7 @@ function cityComponents(
   chassis: boolean,
 ) {
   const key = cityBase(variant);
+  if (key === 't1') return brombergMoving(motion, chassis);
   if (key === 't0')
     return [
       ...omnibusGear(motion.rotation, true),

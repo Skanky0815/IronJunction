@@ -1,3 +1,4 @@
+import { brombergLamp } from './t1-model';
 import { lamp as omnibusLamp } from './t0-anchors';
 import {
   cityBase,
@@ -26,8 +27,9 @@ function spotOffsets(spots: LampSpot[], key: CityVariant = 't11') {
           ? wannseeLampLift
           : 0;
   return spots.map(({ end, side }) => {
-    if (key === 't0') {
-      const { x, y, z } = omnibusLamp(end, side);
+    if (key === 't0' || key === 't1') {
+      const { x, y, z } =
+        key === 't1' ? brombergLamp(end, side) : omnibusLamp(end, side);
       return point(x + 0.11 * end, y, z);
     }
     const lamp = t11LampPosition(end, side);
