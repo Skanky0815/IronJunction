@@ -59,8 +59,12 @@ describe('Güterschuppen mit Ladegleis', () => {
     expect(network.edges.g4.to).toBe('g4East');
     expect(signal('SpG')).toMatchObject({
       interlockingId: 'Fo',
-      position: { edgeId: 'goodsLead', direction: -1 },
+      position: { edgeId: 'goodsShed', direction: -1 },
     });
+    const w22 = network.turnouts.find((t) => t.switchId === 'W22')!;
+    expect(signal('SpG').position.distance).toBeGreaterThan(
+      w22.clearance.goodsShed,
+    );
     expect(signal('Sp5o').position).toMatchObject({
       edgeId: 'g4',
       direction: 1,
