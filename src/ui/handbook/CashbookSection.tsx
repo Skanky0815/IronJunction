@@ -188,7 +188,8 @@ function TenderChoice() {
       1922). Für Nahgüterzüge und Übergaben fahren G 7.1, G 7.2 und G 7.3 bis zu
       45 km/h. Die G 9 zieht bei gleichem Tempo auch Durchgangsgüterzüge. G 8
       und G 8.1 erreichen 55 km/h. Die G 8.1 hat mehr Zugkraft und führt 4.500
-      Liter mehr Wasser mit. Für schwere Güterzüge gibt es die G 12.1 aus
+      Liter mehr Wasser mit. Die G 8.2 erreicht 65 km/h, zieht beim Anfahren
+      aber weniger als die G 8.1. Für schwere Güterzüge gibt es die G 12.1 aus
       Preußen und die G 12 aus Preußen, Baden und Württemberg. In Sachsen heißen
       beide XIII H. Die T 18 aus Preußen und Württemberg fährt in beiden
       Richtungen bis zu 100 km/h. Die T 5.1 aus Preußen und Oldenburg zieht

@@ -1,4 +1,4 @@
-import { G71, driverRadius } from '../shared/g9-geometry';
+import { G71, G82, driverRadius } from '../shared/g9-geometry';
 import { point } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
 import { G81 } from './g81-spec';
@@ -16,11 +16,12 @@ export function g81CrankPin(x: number, side: number, rotation = 0) {
 }
 export function g81Crosshead(side: number, rotation = 0, drive = G81.axles[1]) {
   const p = g81CrankPin(drive, side, rotation);
+  const height = drive === G82.drivers[1] ? 0.76 : 0.95;
   const length = 3.04 + G81.axles[1] - drive;
   return point(
-    p.x + Math.sqrt(length ** 2 - (0.95 - p.z) ** 2),
+    p.x + Math.sqrt(length ** 2 - (height - p.z) ** 2),
     side * 1.14,
-    0.95,
+    height,
   );
 }
 export function g81ValvePoints(
@@ -39,18 +40,18 @@ export function g81ValvePoints(
     pivot.z - (bottom.z - pivot.z) * 0.9,
   );
   const cross = g81Crosshead(side, rotation, drive);
-  const union = point(cross.x - 0.02, y, 0.95);
+  const union = point(cross.x - 0.02, y, cross.z);
   return {
     eccentric,
     pivot,
     bottom,
     joint,
     union,
-    ...combination(joint, union),
+    ...combination(joint, union, 1.78 - cross.z),
     valve: point(7.1, y, 1.5),
   };
 }
-function combination(joint: Vec3, union: Vec3) {
+function combination(joint: Vec3, union: Vec3, leverLength: number) {
   const pose = (a: number) => {
     const upperZ = 1.5 + 0.12 * Math.cos(a);
     const x =
@@ -60,9 +61,9 @@ function combination(joint: Vec3, union: Vec3) {
     return {
       upper: point(x, joint.y, upperZ),
       lower: point(
-        slide.x - 0.83 * Math.sin(a),
+        slide.x - leverLength * Math.sin(a),
         joint.y,
-        1.5 - 0.83 * Math.cos(a),
+        1.5 - leverLength * Math.cos(a),
       ),
       slide,
     };
@@ -113,7 +114,10 @@ export const G81_GUIDE = {
 };
 export function g81ReverserPoints(rotation = 0, drive = G81.axles[1]) {
   return {
-    cab: point(-0.3, 0.9, 2.54),
+    cab:
+      drive === G82.drivers[1]
+        ? point(0.38 - G82.gearShift, 0.99, 2.52)
+        : point(-0.3, 0.9, 2.54),
     pivot: point(G81_GUIDE.rear, 0.9, 1.75),
     lever: point(G81_GUIDE.rear, 1.25, 1.75),
     lower: g81ValvePoints(1, rotation, drive).joint,

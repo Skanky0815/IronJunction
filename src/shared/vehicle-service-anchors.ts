@@ -1,4 +1,4 @@
-import { G9, G71, G72, G73 } from './g9-geometry';
+import { G9, G71, G72, G73, G82 } from './g9-geometry';
 import { G80, g80ServicePoints } from './g80-geometry';
 import { DII, diiServicePoints } from './dii-geometry';
 import { bay55ServicePoints, BAY55 } from './bay55-geometry';
@@ -94,6 +94,7 @@ const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   [G71.model]: g80ServicePoints('water'),
   [G9.model]: g80ServicePoints('water'),
   [G80.model]: g80ServicePoints('water'),
+  [G82.model]: g81ServicePoints('water'),
   'Preußische G 8.1': g81ServicePoints('water'),
   ...p8Entries(p8ServicePoints('water')),
   [BAY55.model]: bay55ServicePoints('water'),
@@ -127,6 +128,7 @@ const MODEL_LENGTHS: Readonly<Record<string, number>> = {
   [G71.model]: G71.length,
   [G72.model]: G72.length,
   [G73.model]: G73.length,
+  [G82.model]: G82.length,
   [G9.model]: G9.length,
   [G80.model]: G80.length,
   'Preußische G 8.1': 18.29,

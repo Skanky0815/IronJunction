@@ -19,12 +19,14 @@ import type { LabView } from './asset-lab-drawing';
 export const goodsComparison = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'gueterloks';
-const g7Key = () => {
+const specialGoodsKey = () => {
   const key =
     typeof location === 'undefined'
       ? null
       : new URLSearchParams(location.search).get('setup');
-  return key === 'g71' || key === 'g73' || key === 'g72' ? key : null;
+  return key === 'g82' || key === 'g71' || key === 'g73' || key === 'g72'
+    ? key
+    : null;
 };
 export const g9Setup = () =>
   typeof location !== 'undefined' &&
@@ -34,7 +36,7 @@ export const g80Setup = () =>
   new URLSearchParams(location.search).get('setup') === 'g80';
 export const g81Setup = () =>
   goodsComparison() ||
-  !!g7Key() ||
+  !!specialGoodsKey() ||
   g9Setup() ||
   g80Setup() ||
   (typeof location !== 'undefined' &&
@@ -61,7 +63,10 @@ export function g81Catalogue(
         ? 'Fahrwerk und Kuppelstangen'
         : 'Fahrwerk und Heusinger-Steuerung',
     engine: 'Lok einzeln',
-    tender: short ? 'Tender 3 T 12 einzeln' : 'Tender 3 T 16,5 einzeln',
+    tender:
+      short && short !== 'g82'
+        ? 'Tender 3 T 12 einzeln'
+        : 'Tender 3 T 16,5 einzeln',
   };
   return Object.fromEntries(
     Object.entries(variants).map(([variant, label]) => [
@@ -85,12 +90,16 @@ export function g81Defaults(): LabAsset[] {
       y: -10 + i * 8,
       angle: 0,
     }));
-  if (!!g7Key() || g80Setup() || g9Setup())
+  if (!!specialGoodsKey() || g80Setup() || g9Setup())
     return standardDefaults().map((a) => ({
       ...a,
       kind: a.kind.replace(
         'g81-model:',
-        g7Key() ? g7Key() + '-model:' : g9Setup() ? 'g9-model:' : 'g80-model:',
+        specialGoodsKey()
+          ? specialGoodsKey() + '-model:'
+          : g9Setup()
+            ? 'g9-model:'
+            : 'g80-model:',
       ),
     }));
   return standardDefaults();
@@ -176,15 +185,15 @@ export function describeG81() {
       'Von oben nach unten · G 8 · G 9 · G 8.1 · G 10 · gleicher Maßstab';
     return;
   }
-  if (!!g7Key() || g9Setup() || g80Setup()) {
-    const key = g7Key() ?? (g9Setup() ? 'g9' : 'g80');
+  if (!!specialGoodsKey() || g9Setup() || g80Setup()) {
+    const key = specialGoodsKey() ?? (g9Setup() ? 'g9' : 'g80');
     const v = goodsVehicle(key);
     document.querySelector('.toolbar > span')!.textContent =
       'Preußen · ' +
       v.number +
       ' · ' +
       v.length.toLocaleString('de-DE') +
-      ' m · Tender 3 T 12';
+      (key === 'g82' ? ' m · Tender 3 T 16,5' : ' m · Tender 3 T 12');
     document.querySelector('footer')!.textContent =
       goodsName(key) +
       ' in beiden Richtungen · Lok, Tender und Stellwerk im gleichen Maßstab';
@@ -204,6 +213,7 @@ function animateG81(view: LabView, asset: LabAsset, state: LabState) {
 }
 
 function goodsName(key: string) {
+  if (key === 'g82') return 'G 8.2';
   if (key === 'g73') return 'G 7.3';
   if (key === 'g72') return 'G 7.2';
   return key === 'g71'
@@ -226,13 +236,18 @@ function goodsVehicle(key: string) {
 }
 export function labGoodsVariant(kind: string): GoodsVariant {
   const key = kind.startsWith('loco:') ? kind.slice(5) : kind.split('-')[0];
-  return key === 'g73' || key === 'g72' || key === 'g71' || key === 'g9'
+  return key === 'g82' ||
+    key === 'g73' ||
+    key === 'g72' ||
+    key === 'g71' ||
+    key === 'g9'
     ? key
     : key === 'g80';
 }
 export function goodsKey() {
   if (goodsComparison()) return 'ironjunction.assetLab.gueterloks.v1';
-  if (g7Key()) return 'ironjunction.assetLab.' + g7Key() + '.v1';
+  if (specialGoodsKey())
+    return 'ironjunction.assetLab.' + specialGoodsKey() + '.v1';
   if (g9Setup()) return 'ironjunction.assetLab.g9.v1';
   if (g80Setup()) return 'ironjunction.assetLab.g80.v1';
   return g81Setup() ? 'ironjunction.assetLab.g81.v2' : null;

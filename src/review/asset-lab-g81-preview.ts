@@ -1,4 +1,4 @@
-import { G9, G71 } from '../shared/g9-geometry';
+import { G82, G9, G71 } from '../shared/g9-geometry';
 import { G81 } from '../rendering/g81-spec';
 import type { G81Motion } from '../rendering/g81-motion';
 import type { LabAsset, LabState } from './asset-lab-state';
@@ -31,11 +31,13 @@ export function g81PreviewMotion(asset: LabAsset, state: LabState): G81Motion {
   return {
     rotation: ['rolling', 'reverseRolling'].includes(p.value)
       ? ((p.value === 'rolling' ? -1 : 1) * time * (6 / 3.6)) /
-        (/^(g7[123]-|loco:g7[123]$)/.test(asset.kind)
-          ? G71.radius
-          : asset.kind.startsWith('g9-') || asset.kind === 'loco:g9'
-            ? G9.radius
-            : G81.radius)
+        (/^(g82-|loco:g82$)/.test(asset.kind)
+          ? G82.radius
+          : /^(g7[123]-|loco:g7[123]$)/.test(asset.kind)
+            ? G71.radius
+            : asset.kind.startsWith('g9-') || asset.kind === 'loco:g9'
+              ? G9.radius
+              : G81.radius)
       : 0,
     sand: p.value === 'half' ? eased : p.value === 'straight' ? 1 - eased : 0,
   };

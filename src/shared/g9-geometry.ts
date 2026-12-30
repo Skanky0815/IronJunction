@@ -6,7 +6,7 @@ export const G9 = {
   drivers: [1.377, 2.977, 4.327, 5.877],
   shift: (G80.length - 16.758) / 2,
 };
-export type GoodsVariant = boolean | 'g9' | 'g71' | 'g72' | 'g73';
+export type GoodsVariant = boolean | 'g9' | 'g71' | 'g72' | 'g73' | 'g82';
 
 export const G71 = {
   model: 'Preußische G 7.1',
@@ -40,15 +40,31 @@ export const G73 = {
   stackZ: 4.37 - bodyDrop,
   pilotRadius: 0.5,
 };
+export const G82 = {
+  model: 'Preußische G 8.2',
+  length: 16.995,
+  shift: (G80.length - 16.995) / 2,
+  radius: 0.7,
+  drivers: [1.57, 3.07, 4.57, 6.07],
+  pilot: 7.525,
+  tenderAxles: [-7.645, -6.18, -3.64],
+  sand: [2.34, 5.46],
+  sandLift: 0.41,
+  gearShift: -1.045,
+  endShift: (18.29 - 16.995) / 2,
+  tenderLength: 6.515,
+};
 export const isG7 = (key: GoodsVariant) =>
   key === 'g71' || key === 'g72' || key === 'g73';
 export function wetGoods(key: GoodsVariant) {
   if (key === 'g72') return G72;
+  if (key === 'g82') return G82;
   if (key === 'g73') return G73;
   return key === 'g71' ? G71 : key === 'g9' ? G9 : undefined;
 }
 export function goodsVariant(model: string): GoodsVariant {
   if (model === G72.model) return 'g72';
+  if (model === G82.model) return 'g82';
   if (model === G73.model) return 'g73';
   return model === G71.model
     ? 'g71'
@@ -57,5 +73,5 @@ export function goodsVariant(model: string): GoodsVariant {
       : model === G80.model;
 }
 export function driverRadius(x: number, fallback: number) {
-  return [G71, G9].find((g) => g.drivers.includes(x))?.radius ?? fallback;
+  return [G71, G9, G82].find((g) => g.drivers.includes(x))?.radius ?? fallback;
 }

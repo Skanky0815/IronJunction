@@ -1,3 +1,4 @@
+import { g82Pilot } from './g82-model';
 import { pilotParts } from './g73-model';
 import {
   driverRadius,
@@ -34,6 +35,8 @@ export function placedG81MovingParts(
   const parts = short ? shortParts(components, short) : components;
   if (short === 'g73' && variant !== 'tender')
     parts.push(...pilotParts(motion.rotation, false));
+  if (short === 'g82' && variant !== 'tender')
+    parts.push(...g82Pilot(motion.rotation, false));
   return placeG81(optimizeG81Parts(parts), angle, variant, short).slice(3);
 }
 function wheelParts(rotation: number, axles: number[]) {

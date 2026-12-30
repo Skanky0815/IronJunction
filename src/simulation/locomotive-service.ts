@@ -132,6 +132,11 @@ const prussianServices: Record<string, ServiceClass> = {
     tractiveEffort: 155,
     info: 'Vierfach gekuppelte Nassdampflok für Güterzüge und Übergaben mit höchstens 45 km/h.',
   },
+  'G 8.2': {
+    categories: ['Msdz', 'Dg', 'Ng', 'Üb', 'Lz'],
+    tractiveEffort: 172,
+    info: 'Zweizylinder-Heißdampflok für schwere Güterzüge. Sie erreicht 65 km/h und bietet beim Anfahren weniger Zugkraft als die G 8.1.',
+  },
   'G 8.1': {
     categories: ['Msdz', 'Dg', 'Ng', 'Üb', 'Lz'],
     info: 'Heißdampf-Güterzuglok für schwere Züge. Zuverlässig und zugkräftig, später auch im schweren Rangierdienst.',

@@ -180,6 +180,7 @@ function locoObject(key: string): Pick<Definition, 'object'> {
   if (
     key === 'g72' ||
     key === 'g73' ||
+    key === 'g82' ||
     key === 'g71' ||
     key === 'g9' ||
     key === 'g80' ||

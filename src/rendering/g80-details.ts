@@ -68,7 +68,7 @@ export function apron(s: number) {
     tube(p(8.02, y, 0.95), p(8.57, y, 0.95), 0.049, black),
   ];
 }
-export function door() {
+export function door(withLamp = true) {
   const rim = (a: number, r: number) =>
     p(8.09, r * Math.sin(a), 2.5 + r * Math.cos(a));
   return [
@@ -84,9 +84,13 @@ export function door() {
       tube(p(8.104, 0, 3.02), p(8.104, s * 0.21, 2.92), 0.021, black),
       tube(p(8.104, s * 0.21, 2.92), p(8.104, s * 0.47, 2.92), 0.021, black),
     ]),
-    box(7.91, -0.045, 3.27, 0.23, 0.09, 0.19, black),
-    tube(p(7.98, 0, 3.51), p(8.19, 0, 3.51), 0.132, black),
-    tube(p(8.19, 0, 3.51), p(8.2, 0, 3.51), 0.106, 0xd7ded3),
-    tube(p(8.07, 0, 3.64), p(8.07, 0, 3.72), 0.04, black),
+    ...(withLamp
+      ? [
+          box(7.91, -0.045, 3.27, 0.23, 0.09, 0.19, black),
+          tube(p(7.98, 0, 3.51), p(8.19, 0, 3.51), 0.132, black),
+          tube(p(8.19, 0, 3.51), p(8.2, 0, 3.51), 0.106, 0xd7ded3),
+          tube(p(8.07, 0, 3.64), p(8.07, 0, 3.72), 0.04, black),
+        ]
+      : []),
   ];
 }

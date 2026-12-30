@@ -177,6 +177,7 @@ const TURNED: Record<string, [number, number]> = {
   'Preußische G 7.1': [0.65, 0],
   'Preußische G 7.2': [0.65, 0],
   'Preußische G 7.3': [0.65, 0],
+  'Preußische G 8.2': [0.65, 0],
   'Preußische G 9': [0.65, 0],
   'Preußische G 8': [0.65, 0],
   'Preußische G 8.1': [0.65, 0],
@@ -264,7 +265,11 @@ function goodsCrew(model: string) {
   return {
     'crew:driver': a['crew:right'],
     'crew:fireman': a['crew:left'],
-    'crew:driver-rest': point(a['crew:right'].x + 0.45, 1.31, 2.51),
+    'crew:driver-rest': point(
+      a['crew:right'].x + 0.45,
+      1.31,
+      key === 'g82' ? 2.88 : 2.51,
+    ),
   };
 }
 

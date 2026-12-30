@@ -9,10 +9,11 @@ import { G81, g81Part } from './g81-spec';
 export function g81Tender(
   platform = 1.29,
   lining: 'single' | 'triple' = 'triple',
+  slopeStart = -3.95,
 ) {
   return [
     g81Part('tender-tank', tank(), 'tender'),
-    g81Part('coal-bunker', bunker(), 'tender'),
+    g81Part('coal-bunker', bunker(slopeStart), 'tender'),
     ...g81WaterHatch(),
     ...g81TenderDoors().map((door) => ({
       ...door,
@@ -47,18 +48,18 @@ function tank() {
     ...tankSills(),
   ];
 }
-function bunker() {
-  const profile = bunkerProfile();
+function bunker(slopeStart: number) {
+  const profile = bunkerProfile(slopeStart);
   return [
     ...bunkerSides(profile),
     ...bunkerEnds(profile),
     ...g81CoalHeap(),
-    ...bunkerFrontRim(),
+    ...bunkerFrontRim(slopeStart),
     box(-7.22, -1.15, 2.51, 4.02, 2.3, 0.23, 0x30352b, 'coal'),
     ...[-1, 1].map((side) =>
       tube(
         point(-7.3, side * 1.22, 3.15),
-        point(-3.95, side * 1.22, 3.15),
+        point(slopeStart, side * 1.22, 3.15),
         0.025,
         G81.greenLight,
       ),
@@ -96,12 +97,12 @@ function seams() {
   return [-1, 1].flatMap(tenderRivets);
 }
 
-function bunkerProfile() {
+function bunkerProfile(slopeStart: number) {
   return [
     [-7.3, G81.tenderDeckZ],
     [-3.14, G81.tenderDeckZ],
     [-3.14, 2.82],
-    [-3.95, 3.15],
+    [slopeStart, 3.15],
     [-7.3, 3.15],
   ];
 }
@@ -184,11 +185,11 @@ function rearSteps(s: number) {
   ];
 }
 
-function bunkerFrontRim() {
+function bunkerFrontRim(slopeStart: number) {
   return [
     ...[-1, 1].map((s) =>
       tube(
-        point(-3.95, s * 1.22, 3.15),
+        point(slopeStart, s * 1.22, 3.15),
         point(-3.14, s * 1.22, 2.82),
         0.025,
         G81.greenLight,

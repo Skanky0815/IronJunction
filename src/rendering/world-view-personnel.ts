@@ -68,6 +68,7 @@ const COMPONENT_CREW = [
   'Preußische G 7.1',
   'Preußische G 7.2',
   'Preußische G 7.3',
+  'Preußische G 8.2',
   'Preußische G 9',
   'Preußische G 8',
   'Preußische G 8.1',

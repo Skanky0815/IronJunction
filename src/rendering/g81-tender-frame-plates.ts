@@ -2,8 +2,8 @@ import { point } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
 import { box, surface } from './platform-primitives';
 import { G81 } from './g81-spec';
-export function g81TenderFramePlates(y: number) {
-  const [rear, middle, front] = G81.tenderAxles;
+export function g81TenderFramePlates(y: number, axles = G81.tenderAxles) {
+  const [rear, middle, front] = axles;
   const a = middle + 0.25,
     b = front - 0.25,
     center = (a + b) / 2;

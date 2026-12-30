@@ -2,21 +2,21 @@ import { g81TenderFramePlates } from './g81-tender-frame-plates';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { G81 } from './g81-spec';
-export function g81TenderChassis() {
+export function g81TenderChassis(axles = G81.tenderAxles) {
   return [
     box(G81.rear, -1.35, 1.04, 5.86, 2.7, 0.175, G81.red),
     box(G81.rear, -1.35, 1.215, 5.86, 2.7, 0.015, G81.black),
-    ...[-1, 1].flatMap(sideFrame),
+    ...[-1, 1].flatMap((s) => sideFrame(s, axles)),
   ];
 }
-function sideFrame(side: number) {
+function sideFrame(side: number, axles: number[]) {
   const y = side * 1.02;
   return [
-    ...g81TenderFramePlates(y),
+    ...g81TenderFramePlates(y, axles),
     ...[0.95].map((z) =>
       box(G81.rear, y - 0.065, z, 5.86, 0.13, 0.09, G81.red),
     ),
-    ...G81.tenderAxles.flatMap((x) => [
+    ...axles.flatMap((x) => [
       box(x - 0.28, y - 0.065, 0.51, 0.56, 0.13, 0.53, G81.red),
       box(x - 0.18, y + side * 0.08 - 0.1, 0.39, 0.36, 0.2, 0.28, G81.red),
       tube(

@@ -3,6 +3,7 @@ import {
   G71,
   G72,
   G73,
+  G82,
   wetGoods,
   type GoodsVariant,
 } from '../shared/g9-geometry';
@@ -59,6 +60,7 @@ export const G81_PLAQUES: Plaque[] = [
 ];
 
 export function plaques(variant: G81Variant, short: GoodsVariant) {
+  if (short === 'g82') return g82Plaques(variant);
   const signs: Plaque[] = short
     ? [
         ['front', 7.17, 0.86, 2.89],
@@ -87,6 +89,25 @@ export function plaques(variant: G81Variant, short: GoodsVariant) {
   );
 }
 
+function g82Plaques(variant: G81Variant): Plaque[] {
+  const shift = G82.endShift - G80.shift;
+  const signs: Plaque[] = [
+    ['front', 7 - G82.endShift - G80.shift, 0.945, 3.08],
+    ['emblem', -1.84 + shift, 1.315, 2.33],
+    ['cab', -1.84 + shift, 1.315, 1.96],
+    [
+      'emblem',
+      G81_TENDER_PANEL_CENTER.x + shift,
+      1.35,
+      G81_TENDER_PANEL_CENTER.z,
+    ],
+  ];
+  return variant === 'engine'
+    ? signs.slice(0, 3)
+    : variant === 'tender'
+      ? signs.slice(3)
+      : signs;
+}
 function compoundPlaques(signs: Plaque[], shift: number, early: boolean) {
   signs[0] = early
     ? ['front', 7.285 - shift, 0.897, 2.755 - G73.bodyDrop]

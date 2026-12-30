@@ -78,20 +78,26 @@ function connectingRod(s: number, rotation: number, drive: number) {
     p = pin(drive, s, rotation);
   return [
     ...rod(point(p.x, y, p.z), cross, s, 0.055),
-    box(cross.x - 0.12, y - 0.11, 0.83, 0.24, 0.22, 0.29, G81.gearSteel),
+    ...crossheadShoes(cross, y),
+    tube(cross, point(6.85, y, cross.z), 0.05, G81.gearSteel),
+  ];
+}
+function crossheadShoes(cross: Vec3, y: number) {
+  const steel = G81.gearSteel;
+  return [
+    box(cross.x - 0.12, y - 0.11, cross.z - 0.12, 0.24, 0.22, 0.29, steel),
     ...[-1, 1].map((v) =>
       box(
         cross.x - 0.15,
         y + v * 0.09 - 0.02,
-        1.12,
+        cross.z + 0.17,
         0.3,
         0.04,
         0.16,
         G81.gearSteel,
       ),
     ),
-    box(cross.x - 0.15, y - 0.11, 1.27, 0.3, 0.22, 0.04, G81.gearSteel),
-    tube(cross, point(6.85, y, 0.95), 0.05, G81.gearSteel),
+    box(cross.x - 0.15, y - 0.11, cross.z + 0.32, 0.3, 0.22, 0.04, steel),
   ];
 }
 function valveGear(s: number, rotation: number, drive: number) {
