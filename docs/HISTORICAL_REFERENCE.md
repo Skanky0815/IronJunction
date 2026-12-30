@@ -1371,6 +1371,20 @@ Der Entwurf orientiert sich am preußischen Dreikuppler des Musterblatts III-4c 
 
 Für Fensterteilung, Wasserkästen und Schornstein dient das [PMT-Modell 30201](https://fischer-modell.de/Hersteller/PMT/Spur-H0/Lokomotiven/Dampflok/PMT-30201-Dampflok-Preussische-T-7-Ep-I) als Formvergleich. Keine Bildübernahme. Die 6209 ist die vorhandene Katalognummer im Spiel, keine Zuordnung zum fotografierten Exemplar. Kauf und Dienst zählen ab 6209 bzw. 6210 in Zweierschritten. 80 kN Anfahrzugkraft sind ein Spielwert für den Verschub und kurze Übergaben.
 
+### Frühe württembergische Durchgangswagen der Litera A, B und C
+
+Die [Übersicht württembergischer Wagen](https://www.derstuttgarter.de/kwste/inv.htm) beschreibt die vierachsigen Durchgangswagen A (I. und II. Klasse, olivgrün), B (II. Klasse, zitronengelb) und C (III. Klasse, rotbraun) sowie die ursprüngliche Nummer B 1 des importierten Musterwagens. Die [Darstellung der württembergischen Wagenanstriche](https://de.wikipedia.org/wiki/Eisenbahnwagen_der_K%C3%B6niglich_W%C3%BCrttembergischen_Staats-Eisenbahnen) nennt gelbe Einfassungen der I. Klasse und goldene römische Ziffern auf Schwarz.
+
+Der Entwurf übernimmt 14,72 m Länge, Drehgestelle, Puffer, nach innen öffnende Drehflügeltüren und Kupplungen vom BC 39. Fenster, Dachausrüstung, die Anordnung der 44, 56 und 64 Plätze sowie A 1 und C 1 als Vergleichsnummern sind Annahmen. Die T 9 dient nur dem Größenvergleich.
+
+[BRAWA zur Einsatzgeschichte der Vierachser](https://www.brawa.de/fileadmin/user_upload/produkte/downloads/bedienungsanleitungen/45702_BRAWA_BA.pdf) nennt Umbauten ab 1899, die Herabstufung älterer Wagen der III. Klasse ab 1906 und Einsätze bis in die 1930er Jahre. Für den Weiterbetrieb aller drei frühen Ausführungen um 1920 fehlt ein Beleg. Die spätere B trägt Olivgrün und die spätere Nummer B 100 des Musterwagens. Die Kombination aus Nummer und Anstrich ist eine Annahme. Bei der zur IV. Klasse umgezeichneten C sind der beibehaltene rotbraune Anstrich und die Vergleichsnummer C 2 ebenfalls Annahmen.
+
+### Badische Durchgangswagen
+
+Der [Liliput-Katalog 2025/26, S. 33](https://www.modellbahnecke.de/Downloads2025/Liliput_Katalog_2025-26.pdf#page=33) führt die Nummern 1229 und 13717 sowie 157 mm Modelllänge in H0. Daraus ergeben sich gerundet 13,66 m über Puffer. Der Bi hat große Einzelfenster, der ältere Ci Doppelfenster. Die genaue Teilung, 8 m Achsstand, 44 bzw. 60 Plätze, die Anordnung der Dachlüfter und die nach innen öffnenden Stirntüren sind Annäherungen. Für Bi und Ci sind 15 t Eigengewicht, 60 km/h und 10 t Handbremsgewicht Spielannahmen nach den württembergischen Zweiachsern.
+
+Der gleiche Katalog zeigt den gemischtklassigen BCi bad 11 Nr. 1420 und den Di bad 11 Nr. 13500 mit großen Einzelfenstern. Beide übernehmen die Länge von 13,66 m und die Betriebsannahmen des Bi und Ci. Fensterabstände, Klassentrennung, WC und Bankanordnung sind angenähert.
+
 ### Preußische T 8 (#94)
 
 Die [Bauartbeschreibung der T 8](https://de.wikipedia.org/wiki/Preu%C3%9Fische_T_8) nennt 9,46 m Länge über Puffer, 3,40 m Gesamtachsstand, 1,35 m Raddurchmesser, 600 mm Kolbenhub und die Heusinger-Steuerung mit Antrieb auf der zweiten Achse. Die Federn liegen unter den Achslagern, der Hauptluftbehälter quer unter dem Führerhaus. Die Einzelachsstände von je 1,70 m sind eine Annahme.
@@ -1379,17 +1393,33 @@ Für die kurzen Seitenkästen, das Führerhaus mit Dachlüfter und die grüne Zy
 
 Die [Führerstandsaufnahme der 89 1004 mit Beschreibung von Falk2](https://commons.wikimedia.org/wiki/File%3AL05_527_F%C3%BChrerstand_89_1004.jpg) belegt zwei seitliche Kohlenbehälter vor dem Führerhaus. Die Aufteilung der Seitenkästen und die Scharniere der beiden Deckel sind angenähert. Die Anfahrzugkraft von 85 kN ist ein Spielwert in Anlehnung an die T 9.1.
 
+### Kurze preußische Nebenbahnwagen von 1886
+
+Der [KPEV-Katalog, S. 57–58](https://www.spurweite-n.de/NDBPics/EBEL/KatalogEisenbahnen94.pdf#page=57) nennt für Blatt I 3 vier Doppelfenster und 9,60 m über Puffer, für Blatt I 8 vier Einzelfenster und in der Tabelle 9,30 m, im Einzeltext 9,20 m. Der Entwurf verwendet die Tabelle und für beide Wagen 4 m Achsstand, offene Bühnen und keinen Abort. 903 und 1488 sind Modellnummern der Direktion Halle. Oberlicht, sandfarbene Dachlackierung, Klassenteilung und Bestuhlung sind Annäherungen. Für beide Wagen sind 10 t Eigengewicht und 60 km/h angesetzt.
+
+Der [Katalog auf S. 58](https://www.spurweite-n.de/NDBPics/EBEL/KatalogEisenbahnen94.pdf#page=58) beschreibt den Di pr 86 nach Blatt I 11 mit 9,40 m und offenen Plattformen sowie den Ci pr 86b mit 9,30 m und geschlossenen Vorbauten. Für den Ci pr 86b fehlt die Musterblattzuordnung. Die Form der Vorbauten, die Einrichtung und die Farbgebung der Modelle 1489 und 2450 sind angenähert.
+
 ### Preußische T 10 (#98)
 
 Die [Bauartbeschreibung und Aufnahmen von Mainz 7409 und 76 007](https://de.wikipedia.org/wiki/Preu%C3%9Fische_T_10) zeigen den nach vorn gerückten Kessel und den Ausschnitt im Seitenkasten. Der Entwurf verwendet 11,80 m über Puffer, 8 m Gesamtachsstand, 4,23 m festen Achsstand, 2,35 m von Treibachse zu hinterer Kuppelachse und Raddurchmesser von 1,75 m und 1 m. Angenähert sind die Lage der Achsgruppe im Rahmen, der Achsstand des Drehgestells, die Kesselhöhe und die Anordnung der Füllstutzen. Die Nummer 6213 folgt dem Spielkatalog. Für die durchgehende Umlaufkante, Fensterteilung und Verkleidung an der Rauchkammer dient zusätzlich das [Fleischmann-Modell Mainz 7403](https://www.modelleisenbahn-langner.de/media/21/b8/df/1662564499/Fleischmann_Lok1.jpg) als Formvergleich. Die Pufferbohle mit den unteren Laternen liegt tiefer als der seitliche Umlauf. Die Anfahrzugkraft von 110 kN ist für das Spiel an die T 12 angelehnt.
+
+Die [revidierten Normalien von 1883/84 im Katalog auf S. 60](https://www.spurweite-n.de/NDBPics/EBEL/KatalogEisenbahnen94.pdf#page=60) nennen für C (I 2) und D (I 3) je 10,80 m über Puffer, 5 m Achsstand, zwei offene Bühnen und fünf bzw. vier Fenster. Ci pr 84 und Di pr 84 sind Arbeitsbezeichnungen. Die Nummern 1601 und 2601 dienen der Vorschau. Die Sitzverteilung, Dachaufbauten und Farben sind an die kurzen Wagen angelehnt.
+
+Die [Katalogabbildungen auf S. 58](https://www.spurweite-n.de/NDBPics/EBEL/KatalogEisenbahnen94.pdf#page=58) zeigen an den Fleischmann-Wagen den Adler mittig unter der Fensterbrüstung und die Nummer im oberen Fensterzwischenraum. Beim [BCi Halle 903](https://www.osterthun.com/0Laenderbahnen/Personenwagen/F5824-MB.htm) liegen beide am Klassenwechsel. Bei den späteren Fünffenster-Modellen [Erfurt 2881](https://www.osterthun.com/0Laenderbahnen/Personenwagen/R45573-2881.htm) und [Elberfeld 2498](https://www.osterthun.com/0Laenderbahnen/Personenwagen/F508101-Hae-Rv.htm) stehen beide seitlich versetzt auf demselben Fensterpfeiler. Für die fünfteiligen Wagen von 1884/86 ist das analog angenommen, beim BCi am Klassenwechsel nach dem zweiten Fenster, beim Ci nach dem dritten. Die vierte Klasse ist nach der [Farbangabe auf S. 59](https://www.spurweite-n.de/NDBPics/EBEL/KatalogEisenbahnen94.pdf#page=59) grau. Der Katalogtext nennt für den kurzen Di 2456, die Spielnummer bleibt 2450.
+
+Die Entwürfe umfassen die Sitzwagen aus den Tabellen auf S. 57, 59 und 60 für 1883/84 und 1886. Zu I 1 der revidierten Normalien kommt der AB mit vier Doppelfenstern. Die kurze Serie von 1886 umfasst zusätzlich I 4 und I 9 mit geschlossenen Vorbauten, die lange I 1, I 2, I 5, I 6, I 7 und I 10. Das einzige geschlossene Ende von I 5 ist am Handbremsende angenommen. Klassengrenzen, Bestuhlung und Nummern der neuen Entwürfe sind Annahmen.
 
 ### Oldenburgische T 5.1
 
 Von den [20 Maschinen der G.O.E.](https://de.wikipedia.org/wiki/Oldenburgische_T_5.1) ist die frühe Ausführung mit 6,80 m Achsstand, 11,685 m Länge und 53,1 t Dienstmasse dargestellt. Auch spätere [Betriebsnummern](https://en.wikipedia.org/wiki/Oldenburg_T_5.1) verwenden diese Geometrie. Nach den historischen Nummern zählt das Spiel ab 281 weiter. Aufbauten, Leistung und Vorräte sind an die preußische T 5.1 angelehnt, die Farbgebung an die Oldenburger T 13. Beide T 5.1 haben durchgehende Rahmenwangen mit Ausschnitten für beide Laufachsen.
 
+Der PPost Erfurt 3678 folgt dem [Katalog S. 60, Musterblatt IIa 5](https://www.spurweite-n.de/NDBPics/EBEL/KatalogEisenbahnen94.pdf#page=60) mit 10,25 m über Puffer, 6 m Achsstand, einer offenen Plattform und graugrünem und rotbraunem Anstrich. Die Zusammenführung der Katalogansicht mit dem Modellfoto mit fünf Fenstern auf der Gegenseite ist eine Annahme. Sortierfächer, Raumteilung und Dachgeländer sind nach dem optischen Eindruck rekonstruiert.
+
 ### T 14 aus Preußen und Elsaß-Lothringen
 
 Der Entwurf folgt der [Seitenaufnahme der preußischen 8504](https://www.loco-info.com/data/photos/preussische_T14.jpg) und der [Maßtabelle auf Blatt 25](https://www.tassignon.be/trains/PDF/De%20Spoor%20Gazet%20extra%20Nr.3%20%28Type%2097%29.pdf#page=25). Maßgeblich sind 13,80 m über Puffer, 1,875 m vorderer Überhang, 2,40 m Abstand zu den Laufachsen, 1,50 m zwischen den Kuppelachsen, 1,35 m und 1 m Raddurchmesser sowie 330 mm Kurbelradius. Kessellage, Gestänge und Aufbauten sind angenähert. Die [Front](https://hellertal.startbilder.de/1200/die-gueterzugtenderlokomotive-93-230-ex-346587.jpg) und die [Rückansicht der 93 230](https://hellertal.startbilder.de/1200/am-8-juni-2019-steht-661711.jpg) dienen als Detailvorlagen für Pufferbohle, Zylinderdeckel und Kohlenkasten. Die spätere Beschilderung und das dritte Spitzenlicht bleiben unberücksichtigt. Für die E.L. ist die [8521 des Technoseums](https://obj.technoseum.de/zeig_start.fau?listex=Inventarnummer&prj=obj&zeig=AVZ%3A1989%2F0897-0118) die Nummernreferenz. Ihre Geometrie entspricht vorläufig der 8504, die Farben folgen der E.L. T 13. Die Anfahrzugkraft von 160 kN ist ein Spielwert. Das Spiel zählt Kauf- und Dienstnummern ab den beiden Vorbildnummern getrennt weiter.
+
+Der [Pwi pr 99 nach IIa 4](https://www.spurweite-n.de/NDBPics/EBEL/KatalogEisenbahnen94.pdf#page=62) hat 11 m Länge über Puffer, eine offene Bühne am Zugführeraufbau und eine Tür am gegenüberliegenden Ende. Die [Nummer Erfurt 3713](https://www.osterthun.com/0Laenderbahnen/Paeckwagen/2ax.paeckw.preuss.htm) folgt dem Roco-Modell 45574. Der Achsstand von 6,5 m, die Inneneinrichtung und die Lage der seitlichen Öffnungen sind für den Entwurf geschätzt.
 
 ### T 20 · Reichsbahn 77 002 (#108)
 
@@ -1408,3 +1438,19 @@ Das [Foto der Halle 8004](https://upload.wikimedia.org/wikipedia/de/5/53/WP_Preu
 ### Preußische T 14.1
 
 Die [Seitenzeichnung](https://www.dampflokmuseum.de/fileadmin/_processed_/1/a/csm_93526_strich_24672ac7e7.jpg) und das [Foto der 1919 gebauten 93 526](https://www.dampflokmuseum.de/das-museum/exponate/93-526) des Deutschen Dampflokomotiv Museums dienen nur zum Abgleich. Bei 14,50 m über Puffer liegen die Laufachsen 9,30 m auseinander, die hintere 3,05 m vom Pufferende entfernt. Das Modell übernimmt die Achsabstände und Raddurchmesser der T 14 mit verschobener Achsgruppe. Die Zeichnung bestimmt auch die Lage der Tür über der Nachlaufachse, den Dachaufsatz, die vier Kesselaufsätze, die Ausschnitte der Wasserkästen und die beiden Behälter unter dem Kohlenkasten. Das vom Nutzer bereitgestellte Hanomag-Foto 7029 der 8930 ist die Vorlage für die Betriebsnummer, den geschwungenen Umlauf über den Zylindern, die aufgeständerten Wasserkästen und die Frontausrüstung. Die Laternen bleiben für den Spielbetrieb montiert. Leitungsverlauf, Farbgebung und Maße der Kleinteile sind angenähert.
+
+### Preußische Abteilwagen von 1883
+
+Der [Katalog der preußischen Normalien, S. 64](https://www.spurweite-n.de/NDBPics/EBEL/KatalogEisenbahnen94.pdf#page=64) nennt für AB pr 83 (I 4) und C pr 83 (I 12) jeweils 9,70 m über Puffer, vier bzw. fünf Abteile und 5 bzw. 5,50 m Achsstand. Fensterbreiten, Dachdetails, Sitzverteilung und die Musternummern 501 und 1801 sind Annäherungen.
+
+Die gleiche Tabelle nennt AB I 9 mit 10,70 m Länge und BC I 11 mit 10,40 m, jeweils mit 5 m Achsstand, sowie C I 10 mit 10,40 m und 5,50 m Achsstand. Für I 9 und I 10 ist ein Abort verzeichnet. Seine Position zwischen dem zweiten und dritten Abteil, die Nummern 521, 881 und 1821 sowie der offene Bremsstand an der Stirnseite der Serie sind Modellannahmen.
+
+Für die zweite Serie von 1891 sind dort AB I 9 mit 10 m Länge, BC mit 10,40 m und C I 11 mit 9,70 m angegeben. Der BC hat 6,50 m Achsstand, AB und C jeweils 5 m. Beim C ist die Ausführung ohne Abort gewählt. Die Nummern 541, 891 und 1841 sowie die Fensterteilung sind Modellannahmen.
+
+### Preußische Nebenbahnwagen und Gepäckdienst
+
+Die [Normalien 1891, S. 60](https://www.spurweite-n.de/NDBPics/EBEL/KatalogEisenbahnen94.pdf#page=60) zeigen AB I 1 mit vier Doppelfenstern bei 11,25 m und C I 5 mit vier Einzelfenstern bei 10,90 m. Beide haben 5,50 m Achsstand und zwei offene Plattformen. Die beiden BCi nach Blatt I 4 sind 11 m lang und haben fünf Doppelfenster, wahlweise mit zwei offenen Plattformen oder zwei geschlossenen Vorbauten. Für beide ist der kürzere Achsstand von 5,50 m gewählt. Die Nummern 425, 1701, 1011 und 1031 sind Beispiele. Für die frühen Zweiachser gelten 10 t Eigengewicht und 60 km/h als Spielwerte. Beim PPost sind 2 t Post angenommen. Der Pwi übernimmt 10 t und das Baujahr 1906 aus dem [Katalog, S. 62](https://www.spurweite-n.de/NDBPics/EBEL/KatalogEisenbahnen94.pdf#page=62). Türwege, Ladezeiten und Zuordnung zu Expressgut bzw. Post sind angenähert.
+
+Die [Fortsetzung auf S. 61](https://www.spurweite-n.de/NDBPics/EBEL/KatalogEisenbahnen94.pdf#page=61) nennt für D I 8 vier Einzelfenster und 10,80 m, für die Revision I 8a von 1894 fünf Doppelfenster und 10,90 m. Beide Entwürfe haben zwei offene Bühnen und 5,50 m Achsstand. Die Bankanordnung mit je 32 Plätzen in zwei Abteilen und die Nummern 2701 und 2731 sind Annahmen.
+
+Die zweite Auflage von 1896 ergänzt auf Blatt I 1 zwei Ausführungen mit Vorbauten (Tabelle auf [S. 60](https://www.spurweite-n.de/NDBPics/EBEL/KatalogEisenbahnen94.pdf#page=60), Fußnoten auf S. 61). Die ABi übernehmen die vier Doppelfenster und 11,25 m Länge des offenen Wagens. Gewählt ist der angegebene Achsstand von 6,50 m für Vereinslenkachsen. Die Nummern 451 und 471 und die Lage des einzelnen Vorbaus an der II. Klasse sind Annahmen.

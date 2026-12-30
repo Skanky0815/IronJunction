@@ -22,60 +22,74 @@ export function pw3Roofs() {
     ),
   ];
 }
-function barrel(start: number, end: number, z: number, rise: number) {
+export function barrel(
+  start: number,
+  end: number,
+  z: number,
+  rise: number,
+  half = 1.5,
+  color = PW3.roof,
+) {
   return Array.from({ length: 16 }, (_, i) => {
-    const a = -1.5 + (i * 3) / 16,
-      b = a + 3 / 16;
+    const a = -half + (i * half) / 8,
+      b = a + half / 8;
     return surface(
       [
-        point(start, a, height(a, z, rise)),
-        point(end, a, height(a, z, rise)),
-        point(end, b, height(b, z, rise)),
-        point(start, b, height(b, z, rise)),
+        point(start, a, height(a, z, rise, half)),
+        point(end, a, height(a, z, rise, half)),
+        point(end, b, height(b, z, rise, half)),
+        point(start, b, height(b, z, rise, half)),
       ],
-      PW3.roof,
+      color,
       'pw3Roof',
     );
   });
 }
-const height = (y: number, z: number, rise: number) =>
-  z + rise * (1 - (y / 1.5) ** 2);
-function gable(x: number, z: number, rise: number, end: number) {
+const height = (y: number, z: number, rise: number, half: number) =>
+  z + rise * (1 - (y / half) ** 2);
+export function gable(
+  x: number,
+  z: number,
+  rise: number,
+  end: number,
+  half = 1.5,
+  paint = PW3.paint,
+) {
   const points = [
-    point(x, -1.5, z),
-    point(x, 1.5, z),
+    point(x, -half, z),
+    point(x, half, z),
     ...Array.from({ length: 15 }, (_, i) => {
-      const y = 1.5 - ((i + 1) * 3) / 16;
-      return point(x, y, height(y, z, rise));
+      const y = half - ((i + 1) * half) / 8;
+      return point(x, y, height(y, z, rise, half));
     }),
   ];
-  return surface(end > 0 ? points : points.reverse(), PW3.paint, 'coachPaint');
+  return surface(end > 0 ? points : points.reverse(), paint, 'coachPaint');
 }
-function raisedBulkhead() {
+export function raisedBulkhead(x = PW3.cabEnd, paint = PW3.paint, half = 1.4) {
   const panes = [-0.82, -0.22, 0.38];
   return [
     ...endWallWithOpening(
       {
-        at: PW3.cabEnd - 0.04,
+        at: x - 0.04,
         depth: 0.08,
-        from: -1.4,
-        to: 1.4,
+        from: -half,
+        to: half,
         bottom: 3.35,
         top: 4,
-        color: PW3.paint,
+        color: paint,
         material: 'coachPaint',
       },
       panes.map((y) => ({ from: y, to: y + 0.44, bottom: 3.67, top: 3.97 })),
     ),
     ...panes.flatMap((y) => [
-      glazed(box(PW3.cabEnd + 0.045, y, 3.67, 0.025, 0.44, 0.3, WAGON_GLASS)),
+      glazed(box(x + 0.045, y, 3.67, 0.025, 0.44, 0.3, WAGON_GLASS)),
       ...[y - 0.025, y + 0.44].map((at) =>
-        box(PW3.cabEnd + 0.06, at, 3.64, 0.025, 0.025, 0.36, PW3.trim),
+        box(x + 0.06, at, 3.64, 0.025, 0.025, 0.36, PW3.trim),
       ),
     ]),
   ];
 }
-function vent(x: number, z: number) {
+export function vent(x: number, z: number) {
   return [
     tube(point(x, 0, z), point(x, 0, z + 0.16), 0.045, PW3.iron),
     tube(point(x, 0, z + 0.12), point(x, 0, z + 0.18), 0.09, PW3.iron),

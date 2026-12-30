@@ -6,7 +6,7 @@ import { p8Keys } from '../shared/p8-geometry';
 import { ptlKeys } from '../shared/ptl-geometry';
 import { t18Keys } from '../shared/t18-geometry';
 import { earlyKeys, g12Keys } from '../shared/g12-family';
-import { localCars, swabianModels } from '../shared/bay-local-spec';
+import { localCars, releasedPlatforms } from '../shared/bay-local-spec';
 import { bayCars } from '../shared/bay-coach-step';
 import { workVariants } from '../shared/work-wagon-variants';
 const LOCOMOTIVES = new Set([
@@ -128,6 +128,10 @@ const WAGONS = new Set([
   'cc',
   'abc4',
   'ab4',
+  'bcc05',
+  'bcc07',
+  'cc04',
+  'cc06',
   'sax3322',
   'saxOne',
   'saxAB97',
@@ -139,7 +143,7 @@ const WAGONS = new Set([
   'saxBC01',
   ...Object.keys(bayCars),
   ...Object.keys(localCars),
-  ...Object.keys(swabianModels),
+  ...Object.keys(releasedPlatforms),
   'sax09',
   'sax10',
   ...Object.keys(threeAxle),

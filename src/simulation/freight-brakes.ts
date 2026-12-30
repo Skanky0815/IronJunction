@@ -1,3 +1,4 @@
+import { releasedPlatforms } from '../shared/bay-local-spec';
 import type { GameState, Vehicle } from '../shared/types';
 import { wagonClass } from './wagon-classes';
 import { freightOrigin, type FreightOrigin } from './freight-direction';
@@ -65,16 +66,19 @@ const HAND_BRAKES: Record<string, [number, number]> = {
   saxC13: [0, 10],
   saxC95: [0, 0],
   saxBC01: [0, 0],
+  cc04: [0, 10],
+  cc06: [0, 10],
+  bcc05: [0, 10],
+  bcc07: [0, 10],
   abc4: [0, 10],
   ab4: [0, 10],
   pwpostl: [8, 8],
-  wueE: [10, 10],
-  wueE4: [10, 10],
-  wueGep: [10, 10],
-  wueBC39: [10, 10],
-  wueC72: [10, 10],
-  ci05: [10, 10],
-  di08: [10, 10],
+  ...Object.fromEntries(
+    Object.keys(releasedPlatforms).map((key) => [
+      key,
+      [10, 10] as [number, number],
+    ]),
+  ),
   gwl: [8, 8],
   pwpost: [10, 10],
 };
@@ -96,13 +100,7 @@ export function brakeEquipment(v: BrakeVehicle) {
     openStand:
       (c?.key === 'omk' ||
         c?.key === 'xplatform' ||
-        c?.key === 'wueGep' ||
-        c?.key === 'wueBC39' ||
-        c?.key === 'wueC72' ||
-        c?.key === 'wueE' ||
-        c?.key === 'wueE4' ||
-        c?.key === 'ci05' ||
-        c?.key === 'di08') &&
+        (!!c && Object.hasOwn(releasedPlatforms, c.key))) &&
       !v.brakeCab,
     axles: c?.axles ?? 0,
   };

@@ -11,7 +11,7 @@ import { createWorld, visitingFleet } from '../../src/simulation/world';
 
 const byKey = (key: string) => wagonClasses.find((c) => c.key === key)!;
 
-describe('Wagenkatalog 1858–1920', () => {
+describe('Wagenkatalog 1845–1920', () => {
   it('führt Güter- und Personenzugwagen mit plausiblen Daten', () => {
     for (const group of ['Güter', 'Person'])
       expect(wagonClasses.some((c) => c.group === group)).toBe(true);
@@ -23,7 +23,8 @@ describe('Wagenkatalog 1858–1920', () => {
       expect(c.mark.trim()).not.toBe('');
       expect(c.name.trim()).not.toBe('');
       expect(c.info.trim()).not.toBe('');
-      expect(c.since).toBeGreaterThanOrEqual(1858);
+      if (['wueA', 'wueB', 'wueC'].includes(c.key)) expect(c.since).toBe(1845);
+      else expect(c.since).toBeGreaterThanOrEqual(1858);
       expect(c.since).toBeLessThanOrEqual(1920);
       if (['ab6u', 'wl6u'].includes(c.key)) expect(c.axles).toBe(6);
       else expect([2, 3, 4]).toContain(c.axles);

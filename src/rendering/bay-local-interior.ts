@@ -1,10 +1,20 @@
+import {
+  prCompartment,
+  bayRadius,
+  isPrLocal,
+  prPartition,
+  prClass,
+} from '../shared/pr-local';
+import { badenCar } from '../shared/baden-local';
+import { earlyCar } from '../shared/wue-early';
+import { earlyRows, divider } from './wue-early';
 import { point } from './modular/assembly';
 import {
   american,
   localKey,
   localModels as localCars,
-  swabian,
-  type SwabianKey,
+  platformBody,
+  type PlatformCoachKey,
 } from '../shared/bay-local-spec';
 import { passengerShare, randomSeats, type Seating } from './seat-passengers';
 import type { LocalKey } from '../shared/bay-local-spec';
@@ -49,7 +59,8 @@ function closet(h: number, service: boolean) {
       : [box(-h + 0.26, -1.34, 1.22, 0.44, 0.47, 0.42, 0xc4beac)]),
   ];
 }
-function centralCloset(v: SwabianKey) {
+function centralCloset(v: PlatformCoachKey) {
+  if (isPrLocal(v)) return [];
   const car = localCars[v];
   const x = car.centers[car.toilet];
   return [
@@ -61,6 +72,13 @@ function centralCloset(v: SwabianKey) {
   ];
 }
 function seatBays(v: LocalKey, s: number) {
+  if (v === 'prDi94') return [-3, -1, 1, 3];
+  if (v === 'prCi91') return [-3.2, -1.6, 0, 1.6, 3.2];
+  if (isPrLocal(v)) return localCars[v].centers;
+  if (badenCar(v)) {
+    const c = localCars[v];
+    return c.centers.filter((_, i) => s > 0 || i !== c.toilet);
+  }
   if (american(v)) {
     const xs =
       v === 'wueBC39'
@@ -72,15 +90,24 @@ function seatBays(v: LocalKey, s: number) {
     ? [-4.18, -2.4, -0.76, 2.1, 4.18]
     : localCars[v].centers.filter((x) => s > 0 || x !== 0);
 }
+const group = (xs: number[], n: number, depth: number, soft = false) =>
+  xs.map((x, i) => ({ x, n, depth, soft, direction: i % 2 ? 1 : -1 }));
+function seatRows(v: LocalKey, s: number) {
+  const gap = prCompartment(v) ? bayRadius(v) - 0.31 : 0.4;
+  return seatBays(v, s).flatMap((x) => [x - gap, x + gap]);
+}
 function rows(v: LocalKey, s: number) {
-  const group = (xs: number[], n: number, depth: number, soft = false) =>
-    xs.map((x, i) => ({ x, n, depth, soft, direction: i % 2 ? 1 : -1 }));
-  if (swabian(v)) {
-    return group(
-      seatBays(v, s).flatMap((x) => [x - 0.4, x + 0.4]),
-      2,
-      1.13,
-    ).map((r) => ({ ...r, soft: v === 'wueBC39' && r.x > 2.7 }));
+  if (earlyCar(v)) return earlyRows(v, s);
+  if (platformBody(v)) {
+    const xs = seatRows(v, s);
+    return group(xs, 2, 1.13).map((r) => ({
+      ...r,
+      soft:
+        (isPrLocal(v) && Number(prClass(v, r.x)) <= 2) ||
+        v === 'badBi12' ||
+        (v === 'badBCi11' && r.x < -1.82) ||
+        (v === 'wueBC39' && r.x > 2.7),
+    }));
   }
   if (v === 'bcl05')
     return [
@@ -100,7 +127,7 @@ function rows(v: LocalKey, s: number) {
   return group(v === 'cl06b' ? xs.slice(2) : xs, 3, 1.39);
 }
 export function localSeats(v: LocalKey) {
-  if (v === 'wueGep') return [];
+  if (v === 'wueGep' || v === 'prPPost86' || v === 'prPwi99') return [];
   return [-1, 1].flatMap((s) =>
     rows(v, s).flatMap(({ x, n, depth, direction }, i) =>
       Array.from({ length: n }, (_, j) => ({
@@ -122,16 +149,21 @@ export const LOCAL_SEATING: Seating = {
   parts: (v, n) => localPassengers(localKey(v.model)!, n, v.id),
 };
 export function localInterior(v: LocalKey, h: number) {
+  const split = v === 'prDi91' || v === 'prDi94' ? 0 : prPartition(v);
   return [
     box(-h, -1.48, 1.126, 2 * h, 2.96, 0.093, timber, 'timber'),
-    ...(swabian(v) ? centralCloset(v) : closet(h, false)),
+    ...(earlyCar(v)
+      ? divider(v)
+      : platformBody(v)
+        ? centralCloset(v)
+        : closet(h, false)),
     ...(v === 'cl06b' ? closet(h, true) : []),
     ...[-1, 1].flatMap((s) => [
       ...rows(v, s).flatMap((r) => bench(r.x, s, r.depth, r.direction, r.soft)),
-      ...(v === 'bcl05'
+      ...(v === 'bcl05' || v === 'badBCi11' || split !== undefined
         ? [
             box(
-              -0.028,
+              v === 'badBCi11' ? -1.94 : (split ?? 0) - 0.028,
               s > 0 ? 0.36 : -1.48,
               1.205,
               0.056,

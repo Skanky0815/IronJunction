@@ -36,28 +36,19 @@ export function cityNumber(
   index: number,
   use: 'purchase' | 'service',
 ) {
-  if (key === 't20')
-    return (
-      'T 20 · 77 ' +
-      String(2 * index + Number(use === 'service')).padStart(3, '0')
-    );
-  if (key === 't16')
-    return 'T 16 · ' + (8115 + 2 * (index - 1) + Number(use === 'service'));
-  if (key === 't15')
-    return 'T 15 · ' + (8004 + 2 * (index - 1) + Number(use === 'service'));
-  if (key === 't141')
-    return 'T 14.1 · ' + (8930 + 2 * (index - 1) + Number(use === 'service'));
+  const offset = 2 * (index - 1) + Number(use === 'service');
+  if (key === 't20') return 'T 20 · 77 ' + String(offset + 2).padStart(3, '0');
+  if (key === 't16') return 'T 16 · ' + (8115 + offset);
+  if (key === 't15') return 'T 15 · ' + (8004 + offset);
+  if (key === 't141') return 'T 14.1 · ' + (8930 + offset);
   if (key === 't14' || key === 't14el') {
     const start = key === 't14' ? 8504 : 8521;
-    return 'T 14 · ' + (start + 2 * (index - 1) + (use === 'service' ? 1 : 0));
+    return 'T 14 · ' + (start + offset);
   }
   if (key === 't51o') return t51oNumber(index, use);
-  if (key === 't10')
-    return 'T 10 · ' + (6213 + 2 * (index - 1) + (use === 'service' ? 1 : 0));
-  if (key === 't8')
-    return 'T 8 · ' + (6210 + 2 * (index - 1) + (use === 'service' ? 1 : 0));
-  if (key === 't7')
-    return 'T 7 · ' + (6209 + 2 * (index - 1) + (use === 'service' ? 1 : 0));
+  if (key === 't10') return 'T 10 · ' + (6213 + offset);
+  if (key === 't8') return 'T 8 · ' + (6210 + offset);
+  if (key === 't7') return 'T 7 · ' + (6209 + offset);
   if (key === 't6') return t6Number(index, use);
   if (key === 't51' || key === 't52') return t5Number(key, index, use);
   if (key === 't91') return t91Number(index, use);

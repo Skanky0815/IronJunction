@@ -17,11 +17,29 @@ const NUMBERS: Record<CcVariant, string> = {
   saxBC97: '1101',
   saxAB97: '101',
   saxC13: '3501',
+  bcc05: 'Erfurt 305',
+  bcc07: 'Erfurt 307',
+  cc12: 'Erfurt 412',
+  cc12a: 'Erfurt 413',
+  cc04: 'Erfurt 404',
+  cc06: 'Erfurt 406',
   cc: 'Erfurt 252',
   ab4: 'Essen 411',
   abcc: 'Erfurt 126',
 };
 
+export function ccNumber(variant: CcVariant, number?: string) {
+  const serial = number?.match(/\d+$/)?.[0];
+  if (!serial) return NUMBERS[variant];
+  if (
+    variant === 'bcc05' ||
+    variant === 'bcc07' ||
+    variant === 'cc04' ||
+    variant === 'cc06'
+  )
+    return 'Erfurt ' + serial;
+  return saxonCc(variant) ? serial : NUMBERS[variant];
+}
 export function addCcLettering(
   car: Container,
   variant: CcVariant,
@@ -40,7 +58,7 @@ export function addCcLettering(
     legends.add(
       {
         ...COACH_TEXT,
-        text: (sax && number?.match(/\d+$/)?.[0]) || NUMBERS[variant],
+        text: ccNumber(variant, number),
       },
       wallSpec(point(x, side * 1.52, 3.22), angle, side, 0.12 / 32),
     );

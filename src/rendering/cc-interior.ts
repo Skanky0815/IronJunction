@@ -1,4 +1,4 @@
-import { saxonCc, sax3322Green } from './cc-spec';
+import { shortBogieCc, saxonCc, sax3322Green } from './cc-spec';
 import { ccCells, ccPart } from './cc-spec';
 import type { CcCell, CcVariant } from './cc-spec';
 import { point } from './modular/assembly';
@@ -6,7 +6,12 @@ import { box } from './platform-primitives';
 import { COACH_SEAT_HEIGHT } from './compartment-coach-seats';
 export function ccSeatSlots(variant: CcVariant) {
   const rows =
-    saxonCc(variant) && variant !== 'saxAB' && variant !== 'saxAB97'
+    shortBogieCc(variant) ||
+    variant === 'cc04' ||
+    variant === 'cc06' ||
+    variant === 'bcc05' ||
+    variant === 'bcc07' ||
+    (saxonCc(variant) && variant !== 'saxAB' && variant !== 'saxAB97')
       ? [-1.5, -0.5, 0.5, 1.5]
       : [-1, 0, 1];
   return ccCells(variant)

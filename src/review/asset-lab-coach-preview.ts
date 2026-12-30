@@ -1,3 +1,4 @@
+import { prCompartment } from '../shared/pr-local';
 import { localPostSpec } from './asset-lab-local-post';
 import type { CoachMotion } from '../rendering/compartment-coach-motion';
 import type { LabAsset, LabState } from './asset-lab-state';
@@ -34,6 +35,8 @@ export function coachPreviewMotion(
 }
 
 export function localPreviewSpec(variant: string): PreviewSpec {
+  if (/^pr(PPost86|Pwi99):/.test(variant))
+    return { ...localPostSpec(true), title: 'Ladetüren, Bühne und Radlauf' };
   if (variant.startsWith('wueGep:'))
     return {
       ...localPostSpec(true),
@@ -41,6 +44,7 @@ export function localPreviewSpec(variant: string): PreviewSpec {
     };
   if (variant.startsWith('gwl:')) return localPostSpec(true);
   if (variant.startsWith('pwpostl:')) return localPostSpec();
+  if (prCompartment(variant.split(':')[0])) return coachPreviewSpec();
   const spec = coachPreviewSpec();
   if (variant.startsWith('cl06b:'))
     spec.states.push(
@@ -49,6 +53,6 @@ export function localPreviewSpec(variant: string): PreviewSpec {
     );
   return {
     ...spec,
-    title: 'Lokalbahnwagen · Schiebetüren, Bühnengitter und Radlauf',
+    title: 'Lokalbahnwagen · Stirntüren, Bühnengitter und Radlauf',
   };
 }

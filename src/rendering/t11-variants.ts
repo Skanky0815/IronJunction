@@ -64,6 +64,12 @@ function anchorOffset(key: CityKey, id: string, p: Vec3) {
   return { ...p, x: p.x - dx, z: p.z - cityDrop(key) };
 }
 const borsigHinge = point(T20_COAL.front, 0, T20_COAL.top);
+function driveAnchor(key: CityKey) {
+  const { axles, radius } = cityLayouts[key];
+  const drive = key === 't15' || key === 't20' ? 2 : 1;
+  return point(axles[drive], 0, radius);
+}
+
 export function cityAnchors(key: CityKey, anchors: Record<string, Vec3>) {
   if (key === 't11') return anchors;
   const entries = Object.entries(bogieAnchors(key, anchors));
@@ -87,10 +93,7 @@ export function cityAnchors(key: CityKey, anchors: Record<string, Vec3>) {
       if (/^(crew:|door:)/.test(id) && id !== 'crew:bunker-rear')
         return [id, { ...p, x: p.x - cityOffsets[key].cab }];
       if (id === 'smoke:chimney') return [id, point(chimney, 0, layout.height)];
-      if (id === 'motion:drive-axle') {
-        const drive = key === 't15' || key === 't20' ? 2 : 1;
-        return [id, point(layout.axles[drive], 0, layout.radius)];
-      }
+      if (id === 'motion:drive-axle') return [id, driveAnchor(key)];
       return [id, { ...p, x: p.x + (p.x < -1.4 ? -d : p.x > 3.1 ? d : 0) }];
     }),
   );

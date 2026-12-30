@@ -19,6 +19,10 @@ const variants = [
   ['cc', 37400, 11],
   ['abc4', 37400, 11],
   ['ab4', 37400, 11],
+  ['bcc05', 37400, 11],
+  ['bcc07', 37400, 11],
+  ['cc04', 37400, 11],
+  ['cc06', 37400, 11],
   ['sax3322', 37400, 11],
   ['saxOne', 37400, 11],
   ['saxC13', 37400, 11],
@@ -45,7 +49,17 @@ describe('Beschaffung der Abteilwagen', () => {
     );
     expect(
       list.map((o) => wagonClasses.find((c) => c.model === o.model)!.key),
-    ).toEqual(variants.map(([key]) => key));
+    ).toEqual([
+      ...variants.map(([key]) => key),
+      'prAB83',
+      'prC83',
+      'prAB91',
+      'prBC91Car',
+      'prC91',
+      'prAB83I9',
+      'prBC83',
+      'prC83I10',
+    ]);
     for (const [key, price, upkeep] of variants) {
       const c = wagonClasses.find((c) => c.key === key)!;
       expect(offerFor(c.model)).toMatchObject({ price, upkeep, kind: 'coach' });
@@ -107,6 +121,24 @@ describe('Beschaffung der Abteilwagen', () => {
       second,
     ]);
   });
+  it.each([
+    ['bcc05', 'bcc07', 'BCC', 305],
+    ['cc04', 'cc06', 'CC', 404],
+  ] as const)(
+    'vergibt bei gemischten Bestellungen von %s und %s eindeutige Nummern',
+    (first, second, mark, start) => {
+      const s = richWorld();
+      for (const key of [first, second, first, second]) {
+        const c = wagonClasses.find((c) => c.key === key)!;
+        expect(offerFor(c.model)?.suppliers).toEqual(['preussen']);
+        applyCommand(s, { type: 'buyVehicle', model: c.model });
+      }
+      applyCommand(s, { type: 'requestFreight' });
+      expect(s.purchases.map((p) => s.vehicles[p.id].number)).toEqual(
+        [0, 2, 4, 6].map((delta) => mark + ' ' + (start + delta)),
+      );
+    },
+  );
   it('numbers Saxon C4 coaches individually', () => {
     const s = richWorld();
     for (const key of ['saxOne', 'sax3322', 'saxOne']) {

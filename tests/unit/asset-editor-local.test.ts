@@ -1,3 +1,4 @@
+import { earlyCar } from '../../src/shared/wue-early';
 import {
   movedParts,
   newCollisions,
@@ -15,10 +16,23 @@ import { vehicleEntry } from '../../src/rendering/vehicle-catalog';
 
 it.each([
   'wueGep',
+  'wueA',
+  'wueB',
+  'wueBOlive',
+  'wueC',
+  'wueCIV',
   'wueBC39',
   'wueC72',
   'wueE',
   'wueE4',
+  'badBi12',
+  'badCi01',
+  'badBCi11',
+  'badDi11',
+  'prBCi86',
+  'prCi86',
+  'prCi86b',
+  'prDi86',
   'ci05',
   'di08',
   'bcl05',
@@ -60,7 +74,7 @@ it.each([
     for (const id of [
       'door:1',
       'door:-1',
-      key === 'wueGep' || key === 'wueBC39' || key === 'wueC72'
+      key === 'wueGep' || earlyCar(key) || key === 'wueBC39' || key === 'wueC72'
         ? 'wheel-spokes:bogie:1:axle:1'
         : 'wheel-spokes:0:1',
       'gate:1:-1',
@@ -87,10 +101,23 @@ it.each([
 
 it.each([
   'wueGep',
+  'wueA',
+  'wueB',
+  'wueBOlive',
+  'wueC',
+  'wueCIV',
   'wueBC39',
   'wueC72',
   'wueE',
   'wueE4',
+  'badBi12',
+  'badCi01',
+  'badBCi11',
+  'badDi11',
+  'prBCi86',
+  'prCi86',
+  'prCi86b',
+  'prDi86',
   'ci05',
   'di08',
   'bcl05',

@@ -1,3 +1,4 @@
+import { ccPreview } from '../bcc-preview';
 import { gt44EditorAsset } from './editor-gt44';
 import { bay243Editor } from './editor-bay243';
 import { bay339Editor } from './editor-bay339';
@@ -116,6 +117,7 @@ export function editorCatalogue(): EditorAsset[] {
   return (cached = [
     pwpostEditorAsset(),
     ...wagons,
+    cc12Editor(),
     bay243Editor(),
     ...locoEditorAssets(),
     itvEditorAsset(),
@@ -129,3 +131,19 @@ export function editorCatalogue(): EditorAsset[] {
 }
 export const editorAsset = (id: string) =>
   editorCatalogue().find((a) => a.id === id) ?? editorCatalogue()[0];
+
+function cc12Editor() {
+  return readOnly(
+    {
+      id: 'wagen:pr-cc12',
+      label: 'CC · Amerikanische Drehgestelle',
+      mark: 'CC',
+      category: 'wagen',
+      variants: [
+        { id: 'cc12', label: 'Ib 4a II · pr 12' },
+        { id: 'cc12a', label: 'Ib 4a III · pr 12a' },
+      ],
+    },
+    (id) => ccPreview(id === 'cc12' ? 'cc12' : 'cc12a'),
+  );
+}

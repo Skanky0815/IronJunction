@@ -13,8 +13,10 @@ import {
 import type { CoachLivery } from './compartment-coach-spec';
 import { endWallWithOpening, glazed, WAGON_GLASS } from './wagon-glass';
 
-export function coachEnds(variant: CoachLivery) {
-  const color = COACH_LIVERIES[variant].color;
+export function coachEnds(
+  variant: CoachLivery,
+  color: number = COACH_LIVERIES[variant].color,
+) {
   return [
     coachPart('body-end:rear', endWall(-5.25, coachColor(variant, 0))),
     coachPart('body-end:front', endWall(COACH_CAB.start - 0.08, color)),

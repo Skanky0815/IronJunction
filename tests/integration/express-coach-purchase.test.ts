@@ -1,3 +1,4 @@
+import { prLongKeys, prLong } from '../../src/shared/pr-local';
 import { expect, it } from 'vitest';
 import { vehicleKind } from '../../src/rendering/vehicle-kinds';
 import { loadingWorld } from '../../src/test-levels/loading-world';
@@ -8,11 +9,41 @@ import { wagonClasses } from '../../src/simulation/wagon-classes';
 import { validateSave } from '../../src/persistence/save';
 it.each([
   ['wueGep', 17600, 5.5],
+  ['wueA', 22000, 6.5],
+  ['wueB', 22000, 6.5],
+  ['wueBOlive', 22000, 6.5],
+  ['wueC', 22000, 6.5],
+  ['wueCIV', 22000, 6.5],
   ['wueBC39', 22000, 6.5],
   ['wueC72', 22000, 6.5],
   ['wueE', 16500, 5],
   ['wueE4', 16500, 5],
   ['ci05', 16500, 5],
+  ['badBi12', 16500, 5],
+  ['badCi01', 16500, 5],
+  ['badBCi11', 16500, 5],
+  ['badDi11', 16500, 5],
+  ...prLongKeys.map((k) => [k, 11000, 3.5] as const),
+  ['prAB91', 11000, 3.5],
+  ['prBC91Car', 11000, 3.5],
+  ['prC91', 11000, 3.5],
+  ['prAB83I9', 11000, 3.5],
+  ['prBC83', 11000, 3.5],
+  ['prC83I10', 11000, 3.5],
+  ['prAB83', 11000, 3.5],
+  ['prC83', 11000, 3.5],
+  ['prABi96M', 11000, 3.5],
+  ['prABi96V', 11000, 3.5],
+  ['prDi91', 11000, 3.5],
+  ['prDi94', 11000, 3.5],
+  ['prBCi91', 11000, 3.5],
+  ['prBCi91V', 11000, 3.5],
+  ['prABi91', 11000, 3.5],
+  ['prCi91', 11000, 3.5],
+  ['prBCi86', 11000, 3.5],
+  ['prCi86', 11000, 3.5],
+  ['prCi86b', 11000, 3.5],
+  ['prDi86', 11000, 3.5],
   ['di08', 16500, 5],
   ['gwl', 9900, 3],
   ['pwpostl', 9000, 2.5],
@@ -63,8 +94,9 @@ it.each([
     );
     expect(s.vehicles['kauf-1']).toMatchObject({
       model: spec.model,
-      administration:
-        key.startsWith('wue') || key === 'ci05' || key === 'di08'
+      administration: key.startsWith('bad')
+        ? 'baden'
+        : key.startsWith('wue') || key === 'ci05' || key === 'di08'
           ? 'wuerttemberg'
           : key.startsWith('sax')
             ? 'sachsen'
@@ -135,16 +167,49 @@ it('keeps gas and electric ABC4ü numbers distinct in mixed orders', () => {
 });
 
 it.each([
+  ['wueA', 1],
+  ['wueB', 1],
   ['wueGep', 13],
   ['wueBC39', 39],
   ['wueC72', 72],
   ['wueE', 2401],
   ['wueE4', 2704],
+  ['badBi12', 1229],
+  ['badCi01', 13717],
+  ['badBCi11', 1420],
+  ['badDi11', 13500],
+  ...prLongKeys.map((k) => [k, Number(prLong[k].number)] as const),
+  ['prAB91', 541],
+  ['prBC91Car', 891],
+  ['prC91', 1841],
+  ['prAB83I9', 521],
+  ['prBC83', 881],
+  ['prC83I10', 1821],
+  ['prAB83', 501],
+  ['prC83', 1801],
+  ['prABi96M', 451],
+  ['prABi96V', 471],
+  ['prDi91', 2701],
+  ['prDi94', 2731],
+  ['prBCi91', 1011],
+  ['prBCi91V', 1031],
+  ['prABi91', 425],
+  ['prCi91', 1701],
+  ['prBCi86', 903],
+  ['prCi86', 1488],
+  ['prCi86b', 1489],
+  ['prDi86', 2450],
   ['ci05', 2914],
   ['di08', 11082],
-] as const)('numbers %s from Württemberg on every purchase', (key, start) => {
+] as const)('numbers %s on every purchase', (key, start) => {
   const c = wagonClasses.find((w) => w.key === key)!;
-  expect(offerFor(c.model)?.suppliers).toEqual(['wuerttemberg']);
+  expect(offerFor(c.model)?.suppliers).toEqual([
+    key.startsWith('pr')
+      ? 'preussen'
+      : key.startsWith('bad')
+        ? 'baden'
+        : 'wuerttemberg',
+  ]);
   const s = loadingWorld();
   book(s, 'Fracht', 50000, 'Testguthaben');
   for (let i = 0; i < 2; i++)
@@ -153,6 +218,22 @@ it.each([
   expect(cars.map(vehicleKind)).toEqual(['local', 'local']);
   expect(cars.map((v) => v.number)).toEqual([
     c.mark + ' ' + start,
-    c.mark + ' ' + (start + 1),
+    c.mark + ' ' + (start + (key === 'prCi86' || key === 'prCi86b' ? 2 : 1)),
+  ]);
+});
+
+it('separates the numbers of early and late Württemberg coaches', () => {
+  const s = loadingWorld();
+  book(s, 'Fracht', 500000, 'Testguthaben');
+  for (const key of ['wueCIV', 'wueC', 'wueB', 'wueBOlive', 'wueCIV']) {
+    const model = wagonClasses.find((c) => c.key === key)!.model;
+    applyCommand(s, { type: 'buyVehicle', model });
+  }
+  expect(s.purchases.map((p) => purchasedVehicle(p).number)).toEqual([
+    'C 2',
+    'C 3',
+    'B 3',
+    'B 106',
+    'C 10',
   ]);
 });

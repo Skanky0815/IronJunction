@@ -49,7 +49,7 @@ function boards(s: number) {
       from: -h,
       to: h,
       bottom: 1.13,
-      top: 3.18,
+      top: 3.155,
       color: green,
       material: 'coachPaint',
     },

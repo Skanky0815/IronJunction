@@ -127,7 +127,7 @@ export function placedGwl(yaw: number, inside: boolean, loaded = false) {
       box(-half, -1.37, 1.153, 2 * half, 2.74, 0.061, 0x93633b, 'timber'),
     ]),
     ...ends.flatMap((e) => [
-      platform(e, half, beam),
+      ...platform(e, half, beam),
       ...ends.map((s) => entryGate(e, s, half, beam)),
       wall(e),
       slider(e),

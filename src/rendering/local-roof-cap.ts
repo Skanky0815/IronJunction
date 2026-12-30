@@ -17,6 +17,7 @@ export function cap(x: number, lamp: boolean) {
 
 export const roofPaint = 0xc0cbbd;
 export const roofZ = (y: number) => 3.557 - 0.158 * y * y;
+const at = (x: number, y: number, inset = 0) => p(x, y, roofZ(y) - inset);
 export function gables(
   e: number,
   l: number,
@@ -24,25 +25,46 @@ export function gables(
   a: number,
   b: number,
 ) {
-  const at = (x: number, y: number) => p(x, y, roofZ(y));
+  const end = e * l,
+    wall = e * half;
   return [
     surface(
-      [
-        at(e * l, a),
-        at(e * l, b),
-        p(e * l, b, roofZ(b) - 0.06),
-        p(e * l, a, roofZ(a) - 0.06),
-      ],
+      [at(end, a), at(end, b), at(end, b, 0.06), at(end, a, 0.06)],
       roofPaint,
     ),
     surface(
       [
-        at(e * half, a),
-        at(e * half, b),
-        p(e * half, b, 3.12),
-        p(e * half, a, 3.12),
+        at(wall, a, 0.045),
+        at(wall, b, 0.045),
+        at(end, b, 0.045),
+        at(end, a, 0.045),
       ],
-      green,
+      roofPaint,
     ),
+    gableWall(wall, a, b),
   ];
+}
+
+export function roofStrips(l: number, half: number, rear = half) {
+  return Array.from({ length: 16 }, (_, i) => {
+    const a = (i - 8) * 0.2,
+      b = a + 0.2;
+    const at = (x: number, y: number) => p(x, y, roofZ(y));
+    return [
+      surface([at(-l, a), at(l, a), at(l, b), at(-l, b)], roofPaint),
+      ...[-1, 1].flatMap((e) => gables(e, l, e < 0 ? rear : half, a, b)),
+    ];
+  }).flat();
+}
+
+function gableWall(wall: number, a: number, b: number) {
+  return surface(
+    [
+      at(wall, a, 0.025),
+      at(wall, b, 0.025),
+      p(wall, b, 3.12),
+      p(wall, a, 3.12),
+    ],
+    green,
+  );
 }

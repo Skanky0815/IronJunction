@@ -1,3 +1,8 @@
+import { vehicleBrakemanParts } from '../../src/rendering/vehicle-brakeman';
+import { ccNumber } from '../../src/rendering/cc-lettering';
+import { ccDoorDrives } from '../../src/rendering/cc-motion';
+import { ccSeatSlots } from '../../src/rendering/cc-interior';
+import { axlesOf } from '../../src/ui/sound/rolling-axles';
 import { expect, it } from 'vitest';
 import { wagonClasses } from '../../src/simulation/wagon-classes';
 import { wagonVehicle } from '../../src/simulation/wagon-vehicles';
@@ -43,6 +48,10 @@ it.each([
   'cc',
   'abc4',
   'ab4',
+  'bcc05',
+  'bcc07',
+  'cc04',
+  'cc06',
   'sax3322',
   'saxOne',
   'saxAB97',
@@ -70,9 +79,49 @@ it.each([
               ? [20.11, 12.5]
               : key.startsWith('sax')
                 ? [20, 13.5]
-                : [18.55, 12.25];
+                : [
+                    key === 'bcc07' ? 18.73 : key === 'cc06' ? 18.62 : 18.55,
+                    12.25,
+                  ];
   expect(spec.length).toBe(length);
   expect(spec.bogieBase).toBe(base);
   expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeCloseTo(length);
   expect(Math.hypot(front.x - rear.x, front.y - rear.y)).toBeCloseTo(base);
 });
+
+it.each(['bcc05', 'bcc07', 'cc04', 'cc06'] as const)(
+  'prüft Personal, Nummer, Achssound und Abteiltüren für %s',
+  (key) => {
+    const spec = wagonClasses.find((c) => c.key === key)!;
+    const v = wagonVehicle(spec, {
+      id: key,
+      number: spec.mark + ' 317',
+      owner: 'K.P.E.V.',
+    });
+    expect(ccNumber(key, v.number)).toBe('Erfurt 317');
+    expect(axlesOf(v)).toEqual([-7.375, -4.875, 4.875, 7.375]);
+    const seats = ccSeatSlots(key);
+    expect(seats.filter((s) => s.klass === '2')).toHaveLength(
+      spec.mark === 'BCC' ? 18 : 0,
+    );
+    expect(seats.filter((s) => s.klass === '3')).toHaveLength(
+      spec.mark === 'BCC' ? 48 : 72,
+    );
+    for (const side of [-1, 1] as const) {
+      expect(vehicleBrakemanParts(v, side).length).toBeGreaterThan(0);
+      const parts = placedCcParts(
+        key,
+        0,
+        ccDoorDrives(key, { doorSide: side, door: 1, wheelAngle: 0 }),
+      );
+      expect(
+        parts.filter(
+          (p) => p.id.startsWith('cc:door:') && Math.sign(p.angle) === side,
+        ),
+      ).toHaveLength(9);
+      expect(
+        parts.filter((p) => p.id.startsWith('cc:door:') && p.angle === 0),
+      ).toHaveLength(9);
+    }
+  },
+);

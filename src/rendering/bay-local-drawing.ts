@@ -1,12 +1,23 @@
+import {
+  prCompartment,
+  prVan,
+  isPrLocal,
+  prClass,
+  numberX,
+} from '../shared/pr-local';
+import { localConnections } from './local-gangway';
+import { badenCar } from '../shared/baden-local';
+import { earlyCar } from '../shared/wue-early';
 import { baggageLegends } from './swabian-baggage';
 import { createGwl } from './bay-gwl';
 
 import {
   gwl,
+  isLocalVan,
   bayPost,
   localKey,
-  swabian,
-  swabianModels,
+  platformBody,
+  platformBodies,
 } from '../shared/bay-local-spec';
 import { createPost, updatePost } from './bay-post-drawing';
 import { CLOSED_CARGO_DOORS, type CargoDoors } from '../simulation/cargo-doors';
@@ -54,14 +65,26 @@ export function localLegends(
   flat: boolean,
   number = localCars[v].number,
 ) {
+  if (v === 'prPwi99') return pwiSigns(car, angle, flat, number);
+  if (v === 'prPPost86') return postSigns(car, angle, flat, number);
   if (v === 'wueGep') return baggageLegends(car, angle, flat, number);
-  if (swabian(v)) {
+  if (platformBody(v)) {
+    if (earlyCar(v) && /^\d+$/.test(number))
+      number = platformBodies[v].family + ' ' + number;
     const serial = number.replace(/^(BC|C4)\s+/, '');
-    return swabianSigns(car, v, angle, flat, serial);
+    return platformSigns(car, v, angle, flat, serial);
   }
+  bayLegends(car, v, angle, flat, number);
+}
+function bayLegends(
+  car: Container,
+  v: LocalKey,
+  angle: number,
+  flat: boolean,
+  number: string,
+) {
   const { half } = localCars[v];
-  const plate = bayPlate;
-  const labels = wagonLegends(car, angle, flat, plate);
+  const labels = wagonLegends(car, angle, flat, bayPlate);
   for (const side of [-1, 1]) {
     const lines: [string, number, number, number][] = [
       [number, 0, 2.414, 0.145],
@@ -88,14 +111,14 @@ export function createLocal(
   const object = new Container({ label: 'local:' + key });
   mountLocal(
     object,
-    placedLocal(key, angle, inside, 0, key === 'wueGep').filter(
+    placedLocal(key, angle, inside, 0, key === 'wueGep' || prVan(key)).filter(
       (p) => number === undefined || !p.id.startsWith('local:hook:'),
     ),
     coachPalette(materials),
     flat,
   );
   localLegends(object, key, angle, flat, number);
-  if (inside && key !== 'wueGep')
+  if (inside && key !== 'wueGep' && !prVan(key))
     object.addChild(
       personnelDrawing(localPassengers(key, 9, key), angle, 'guests:' + key),
     );
@@ -116,6 +139,7 @@ function animate(
   wheels: WheelPhases,
   doors: Map<string, CargoDoors>,
 ) {
+  const links = localConnections(s, entries);
   let changed = false;
   for (const [id, { car, pose }] of entries) {
     if (car.destroyed || !s.vehicles[id]) {
@@ -125,16 +149,16 @@ function animate(
     const v = s.vehicles[id];
     const motion = {
       ...coachPlatformDoors(s, pose),
+      bridges: links.get(id),
       wheelAngle: wheels.phase(id),
     };
     const cargo = doors.get(id) ?? CLOSED_CARGO_DOORS;
     const loaded = vanLoaded(s, v, doors.has(id));
+    const next = isLocalVan(v.model) ? { ...motion, loaded, cargo } : motion;
     const updated =
-      v.model === gwl.name || v.model === swabianModels.wueGep.name
-        ? updateLocal(car, { ...motion, loaded, cargo })
-        : v.model === bayPost.name
-          ? updatePost(car, motion, loaded, cargo)
-          : updateLocal(car, motion);
+      v.model === bayPost.name
+        ? updatePost(car, motion, loaded, cargo)
+        : updateLocal(car, next);
     changed = updated || changed;
   }
   return changed;
@@ -188,30 +212,125 @@ function buildCar(v: Vehicle, materials: MaterialPalette, angle: number) {
   return object;
 }
 
-function classLabel(v: keyof typeof swabianModels, x: number) {
+function classLabel(v: keyof typeof platformBodies, x: number) {
+  if (isPrLocal(v)) return prClass(v, x);
+  if (v === 'badBCi11') return x < 0 ? 'II' : 'III';
+  if (v === 'badDi11') return 'IV';
+  if (badenCar(v)) return v === 'badBi12' ? 'II' : 'III';
+  if (v === 'wueA') return x > 0 ? 'I' : 'II';
+  if (v === 'wueB' || v === 'wueBOlive') return 'II';
+  if (v === 'wueCIV') return 'IV';
+  if (v === 'wueC') return 'III';
   if (v === 'wueBC39') return x > 0 ? '2' : '3';
   return v === 'ci05' || v === 'wueE' ? '3' : '4';
 }
-function swabianSigns(
+function signPaint(v: keyof typeof platformBodies, x: number) {
+  if (isPrLocal(v) && x !== 0) return white;
+  return (v === 'wueB' && x === 0) || v === 'di08' || v === 'wueC72'
+    ? 0x171816
+    : 0xf1d28d;
+}
+function pwiSigns(
   car: Container,
-  v: keyof typeof swabianModels,
   angle: number,
   flat: boolean,
   number: string,
 ) {
-  const labels = wagonLegends(car, angle, flat, wuePlate);
+  const labels = wagonLegends(car, angle, flat, {
+    mark: 'preussenCoach',
+    x: -0.34,
+    y: 1.58,
+    z: 2.87,
+    height: 0.31,
+  });
+  const rows: [string, number, number, number][] = [
+    ['Erfurt ' + number, -0.34, 2.52, 0.135],
+    ['Gepäck', -0.34, 2.3, 0.105],
+    ['Zugführer', 3.65, 2.89, 0.105],
+    ['10 t', -3.35, 1.46, 0.095],
+  ];
+  for (const s of [-1, 1])
+    for (const [text, x, z, h] of rows)
+      labels.add(
+        { text, fill: 0xffe6aa, anchor: [0.5, 0.5] },
+        wallSpec(point(x, s * 1.59, z), angle, s, h / 32),
+      );
+  labels.mount();
+}
+function postSigns(
+  car: Container,
+  angle: number,
+  flat: boolean,
+  number: string,
+) {
+  const labels = wagonLegends(car, angle, flat, {
+    mark: 'preussenCoach',
+    x: 0.46,
+    y: 1.58,
+    z: 2.79,
+    height: 0.35,
+  });
+  const rows: [string, number, number, number][] = [
+    ['POST', 0.46, 2.4, 0.135],
+    [number, 0.46, 2.19, 0.14],
+    ['Erfurt', 0.46, 1.98, 0.105],
+    ['Gepäck', -3.98, 1.73, 0.11],
+    ['Weimar', -1.59, 1.78, 0.1],
+  ];
+  for (const s of [-1, 1])
+    for (const [text, x, z, h] of rows)
+      labels.add(
+        { text, fill: x === -1.59 ? 0x252326 : 0xffe6aa, anchor: [0.5, 0.5] },
+        wallSpec(point(x, s * 1.591, z), angle, s, h / 32),
+      );
+  labels.mount();
+}
+function platformPlate(v: keyof typeof platformBodies) {
+  if (isPrLocal(v))
+    return {
+      ...wuePlate,
+      mark: 'preussenCoach' as const,
+      x: numberX(v),
+      z: 1.64,
+      height: 0.4,
+    };
+  return badenCar(v) ? { ...wuePlate, mark: 'baden' as const } : wuePlate;
+}
+function platformTextPoint(
+  v: keyof typeof platformBodies,
+  x: number,
+  side: number,
+  y: number,
+) {
+  return x === 0 && isPrLocal(v)
+    ? point(numberX(v), side * 1.605, 2.855)
+    : point(
+        prCompartment(v) ? x + Math.sign(x) * 0.55 : x,
+        side * y,
+        x === 0 ? 1.43 : 1.65,
+      );
+}
+function platformSigns(
+  car: Container,
+  v: keyof typeof platformBodies,
+  angle: number,
+  flat: boolean,
+  number: string,
+) {
+  const labels = wagonLegends(car, angle, flat, platformPlate(v));
+  const y = earlyCar(v) || badenCar(v) || isPrLocal(v) ? 1.59 : 1.578;
   for (const side of [-1, 1]) {
-    const outer = swabianModels[v].centers[0];
-    for (const x of [outer, 0, -outer]) {
+    const xs = platformBodies[v].centers;
+    for (const x of [xs[0], 0, xs[xs.length - 1]]) {
       const text = x === 0 ? number : classLabel(v, x);
       labels.add(
         {
           text,
-          fill: v === 'di08' || v === 'wueC72' ? 0x171816 : 0xf1d28d,
+          fill: signPaint(v, x),
           anchor: [0.5, 0.5],
         },
         wallSpec(
-          point(x, side * 1.578, x === 0 ? 1.43 : 1.65),
+          platformTextPoint(v, x, side, y),
           angle,
           side,
           (x === 0 ? 0.12 : 0.23) / 32,

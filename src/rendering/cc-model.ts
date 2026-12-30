@@ -1,5 +1,5 @@
 import { saxFixedAxle, saxTwoEnds } from './sax-two-axle';
-import { saxTwo, saxonCc } from './cc-spec';
+import { saxTwo, saxonCc, shortBogieCc } from './cc-spec';
 import { saxonFinish } from './sax-c4';
 import { coachLadderStand } from './compartment-coach-access';
 import { wagonStepAnchor } from './goods-wagon-steps';
@@ -14,7 +14,7 @@ import { ccBody } from './cc-body';
 import { ccRoofs } from './cc-roof';
 import { ccChassis } from './cc-chassis';
 import { ccBogie } from './cc-bogie';
-import { ccDimensions } from './cc-spec';
+import { ccColor, ccDimensions, CC_VARIANTS } from './cc-spec';
 import type { CcVariant } from './cc-spec';
 
 const cached = new Map<CcVariant, Part[]>();
@@ -35,7 +35,7 @@ export function ccParts(variant: CcVariant) {
         const x = i ? spec.pivot : -spec.pivot;
         return saxTwo(variant)
           ? saxFixedAxle(name, x)
-          : ccBogie(name, x, 'cc', spec.axleBase);
+          : ccBogie(name, x, 'cc', spec.axleBase, shortBogieCc(variant));
       }),
     ];
     if (saxonCc(variant)) parts = saxonFinish(parts, saxTwo(variant));
@@ -47,9 +47,12 @@ function ends(variant: CcVariant) {
   const spec = ccDimensions(variant);
   if (saxTwo(variant)) return saxTwoEnds(spec.halfBody);
   return [
-    ...coachEnds(variant === 'ab4' ? 'b3' : 'c3').filter(
-      (p) => p.id !== 'coach:rear-access',
-    ),
+    ...coachEnds(
+      variant === 'ab4' ? 'b3' : 'c3',
+      saxonCc(variant)
+        ? undefined
+        : ccColor(CC_VARIANTS[variant].classes.at(-1)!),
+    ).filter((p) => p.id !== 'coach:rear-access'),
     ...coachRoofs('c3').filter((p) => p.id === 'coach:brake-cab-roof'),
   ].map((p) => {
     const rear = p.id.includes('rear');

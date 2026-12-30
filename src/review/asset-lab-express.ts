@@ -3,6 +3,14 @@ import {
   localSetup,
   swabianSetup,
   americanSetup,
+  earlySetup,
+  badenSetup,
+  baden11Setup,
+  prSeriesSetup,
+  prComparison,
+  prLongSetup,
+  prExtraSetup,
+  pr86Setup,
   olderSetup,
   packSetup,
   gwlSetup,
@@ -253,6 +261,15 @@ export function expressKey() {
   if (saxSetup()) return 'ironjunction.assetLab.' + saxSetup() + '.v1';
   if (gwlSetup()) return 'ironjunction.assetLab.bay-gwl.v1';
   if (packSetup()) return 'ironjunction.assetLab.bay-pack.v2';
+  const comparison = prComparison();
+  if (comparison) return 'ironjunction.assetLab.' + comparison.id + '.v1';
+  if (prSeriesSetup()) return 'ironjunction.assetLab.pr-serien.v5';
+  if (prLongSetup()) return 'ironjunction.assetLab.pr-84.v2';
+  if (prExtraSetup()) return 'ironjunction.assetLab.pr-86b.v1';
+  if (pr86Setup()) return 'ironjunction.assetLab.pr-86.v1';
+  if (baden11Setup()) return 'ironjunction.assetLab.bad-11.v1';
+  if (badenSetup()) return 'ironjunction.assetLab.bad-lokal.v1';
+  if (earlySetup()) return 'ironjunction.assetLab.wue-abc.v2';
   if (americanSetup()) return 'ironjunction.assetLab.wue99.v2';
   if (olderSetup()) return 'ironjunction.assetLab.wue-alt.v1';
   if (swabianSetup()) return 'ironjunction.assetLab.wue08.v1';

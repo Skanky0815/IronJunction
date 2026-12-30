@@ -1,3 +1,4 @@
+import { prVan } from '../../shared/pr-local';
 import { isLocalKey, type LocalKey } from '../../shared/bay-local-spec';
 import { placedLocal } from '../../rendering/bay-local';
 import { placedGwl } from '../../rendering/bay-gwl';
@@ -38,9 +39,13 @@ function commonControls() {
 }
 function controls(key: Key) {
   const states = commonControls();
-  if (!isLocalKey(key) || key === 'wueGep')
+  if (!isLocalKey(key) || key === 'wueGep' || prVan(key))
     states.push(
-      { id: 'cargo', label: 'Ladeschiebetür', animated: true },
+      {
+        id: 'cargo',
+        label: key === 'prPPost86' ? 'Ladeflügeltüren' : 'Ladeschiebetür',
+        animated: true,
+      },
       {
         id: 'loaded',
         label: 'Laderaum',

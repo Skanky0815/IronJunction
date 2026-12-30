@@ -85,18 +85,50 @@ function BavarianFleet() {
 function SaxonSeats() {
   return (
     <>
-      Die württembergischen Durchgangswagen fahren bis 60 km/h. Der BC 39 bietet
-      16 Plätze der II. und 44 der III. Klasse, der C4 72 nach der Umzeichnung
-      64 Plätze der IV. Klasse. Litera E und Ci wü 05 haben je 52 Plätze der
-      III. Klasse. In der IV. Klasse bietet der umgezeichnete E4 ebenfalls 52
-      Plätze, der Di wü 08 hat 40. Die sächsischen Zweiachser fahren bis 65
-      km/h. Der C Sa 95 bietet 40 Plätze der III. Klasse, der BC von 1901 hat 12
-      Plätze der II. und 24 der III. Klasse. In der III. Klasse bieten der C4ü
-      Sa 07 und der C4 Sa 13 je 72 Plätze, beide Ausführungen des C4 Sa 11 mit
-      Bremserhaus je 80. Beide sächsischen BCC bieten 40 Plätze der III. Klasse.
-      In der II. Klasse hat der BCC von 1897 zusätzlich 18 Plätze, der von 1913
-      dagegen 24. Der ABB von 1897 bietet 6 Plätze der I. und 30 der II. Klasse,
-      der von 1911 entsprechend 12 und 36.
+      Die preußischen Abteilwagen von 1883 und 1891 haben keinen Durchgang. AB
+      beider Jahrgänge und ABi pr 91 und 96 bieten je 16 Plätze der I. und II.
+      Klasse. BC beider Jahrgänge und beide BCi pr 91 haben 16 Plätze der II.
+      und 24 der III. Klasse. C beider Jahrgänge und Ci pr 91 bieten 40 Plätze
+      der III. Klasse, Di pr 91 und 94 je 32 der IV. Klasse. Für Expressgut
+      eignet sich der Pwi pr 99, für Post der PPost pr 86. Alle fahren wie die
+      badischen und württembergischen Durchgangswagen bis 60 km/h. Der Bi bad 12
+      bietet 44 Plätze der II. Klasse, der Ci bad 01 hat 60 Plätze der III.
+      Klasse. Im BCi bad 11 gibt es 16 Plätze der II. und 36 der III. Klasse, im
+      Di bad 11 sind es 44 Plätze der IV. Klasse. Litera A bietet 12 Plätze der
+      I. und 32 der II. Klasse. Beide Lackierungen der Litera B haben 56 Plätze
+      der II. Klasse. Litera C bietet 64 Plätze der III. oder nach der
+      Umzeichnung der IV. Klasse. Der BC 39 bietet 16 Plätze der II. und 44 der
+      III. Klasse, der C4 72 nach der Umzeichnung 64 Plätze der IV. Klasse.
+      Litera E und Ci wü 05 haben je 52 Plätze der III. Klasse. In der IV.
+      Klasse bietet der umgezeichnete E4 ebenfalls 52 Plätze, der Di wü 08 hat
+      40. Die sächsischen Zweiachser fahren bis 65 km/h. Der C Sa 95 bietet 40
+      Plätze der III. Klasse, der BC von 1901 hat 12 Plätze der II. und 24 der
+      III. Klasse. In der III. Klasse bieten der C4ü Sa 07 und der C4 Sa 13 je
+      72 Plätze, beide Ausführungen des C4 Sa 11 mit Bremserhaus je 80. Beide
+      sächsischen BCC bieten 40 Plätze der III. Klasse. In der II. Klasse hat
+      der BCC von 1897 zusätzlich 18 Plätze, der von 1913 dagegen 24. Der ABB
+      von 1897 bietet 6 Plätze der I. und 30 der II. Klasse, der von 1911
+      entsprechend 12 und 36.
+    </>
+  );
+}
+function ExpressSeats() {
+  return (
+    <>
+      Unter den preußischen Sechsachsern findest du den AB6ü für die I. und II.
+      Klasse und den WL6ü mit 20 Schlafplätzen. Ein WL6ü fährt im
+      Militärsonderzug mit. Bei den dreiachsigen Durchgangswagen bietet der
+      preußische BC3i 42 Plätze der II. und III. Klasse. Für die I. und II.
+      Klasse gibt es den bayerischen ABi mit 27 und die beiden sächsischen ABBü
+      von 1893 und 1894 mit je 20 Plätzen. Der sächsische A4ü bietet 16 Plätze
+      der I. Klasse. Den vierachsigen ABBü gibt es mit 32 Plätzen oder als
+      Görlitzer Bauart von 1909 und 1913 mit je 38 Plätzen. Der ABC4ü mit
+      Mitteleinstieg bietet sowohl mit Gaslicht (1903) als auch mit elektrischer
+      Beleuchtung (1904) 48 Plätze in drei Klassen. Der ABCCü von 1910 führt
+      alle drei Klassen, der von 1914 bietet neben der II. und III. Klasse vier
+      Schlafplätze. Die preußischen BCC von 1905 und 1907 bieten je 18 Plätze
+      der II. und 48 der III. Klasse bei 100 km/h. Bei gleichem Tempo bieten CC
+      pr 04 und pr 06 je 72 Plätze der III. Klasse.{' '}
     </>
   );
 }
@@ -107,18 +139,7 @@ function PurchaseCatalogNote() {
       früheren Namen, Gattungszeichen und Musterblättern. Öffne eine Gattung und
       vergleiche Ladung, Sitzplätze und Kosten der Ausführungen. Ein Wappen
       filtert das Angebot und legt die Verwaltung für den Kauf fest. <b>Alle</b>{' '}
-      hebt den Filter auf. <TenderChoice /> Unter den preußischen Sechsachsern
-      findest du den AB6ü für die I. und II. Klasse und den WL6ü mit 20
-      Schlafplätzen. Ein WL6ü fährt im Militärsonderzug mit. Bei den
-      dreiachsigen Durchgangswagen bietet der preußische BC3i 42 Plätze der II.
-      und III. Klasse. Für die I. und II. Klasse gibt es den bayerischen ABi mit
-      27 und die beiden sächsischen ABBü von 1893 und 1894 mit je 20 Plätzen.
-      Der sächsische A4ü bietet 16 Plätze der I. Klasse. Den vierachsigen ABBü
-      gibt es mit 32 Plätzen oder als Görlitzer Bauart von 1909 und 1913 mit je
-      38 Plätzen. Der ABC4ü mit Mitteleinstieg bietet sowohl mit Gaslicht (1903)
-      als auch mit elektrischer Beleuchtung (1904) 48 Plätze in drei Klassen.
-      Der ABCCü von 1910 führt alle drei Klassen, der von 1914 bietet neben der
-      II. und III. Klasse vier Schlafplätze. <SaxonSeats />
+      hebt den Filter auf. <TenderChoice /> <ExpressSeats /> <SaxonSeats />
       <BavarianFleet /> Den Glaskasten gibt es als bayerische PtL 2/2 und als
       preußische T 2 für kurze Personenzüge. Bei Verbandswagen und den
       Bahnpostwagen Post, Post4ü und PwPost kannst du die Verwaltung wählen. Der
@@ -178,18 +199,25 @@ function TenderChoice() {
       Oldenburg oder Elsaß-Lothringen zieht Nahgüterzüge und Übergaben mit bis
       zu 45 km/h und eignet sich für schweren Rangierdienst. Die T 13.1 aus
       Preußen und Oldenburg hat bei gleichem Tempo mehr Leistung und führt 1.000
-      Liter Wasser und 500 kg Kohle zusätzlich mit. Für schwere Güterzüge bis 65
-      km/h bieten Preußen und Elsaß-Lothringen die T 14 mit 11.000 Litern Wasser
-      und 4 t Kohle an. Die preußische T 14.1 fährt bis 70 km/h, zieht auch
-      Personenzüge und führt 14.000 Liter Wasser sowie 4,5 t Kohle mit. Für
-      Nahgüterzüge und Übergaben bis 40 km/h bieten die preußischen T 15 und T
-      16 jeweils 7.000 Liter Wasser und 2,5 t Kohle. Die T 16 hat mit 172 kN
-      mehr als doppelt so viel Anfahrzugkraft wie die T 15. Für schwere
-      Güter- und Personenzüge auf Steilstrecken bietet die T 20 254 kN
-      Anfahrzugkraft. Sie fährt bis zu 65 km/h. Die badische VI b
-      fährt bis 80 km/h, die VI c bis 90 km/h. Beide ziehen Personenzüge,
-      Nahgüterzüge und Übergaben. Die sächsische I TV übernimmt auch
-      Rangierfahrten.{' '}
+      Liter Wasser und 500 kg Kohle zusätzlich mit. <FreightTankEngines /> Die
+      badische VI b fährt bis 80 km/h, die VI c bis 90 km/h. Beide ziehen
+      Personenzüge, Nahgüterzüge und Übergaben. Die sächsische I TV übernimmt
+      auch Rangierfahrten.{' '}
+    </>
+  );
+}
+
+function FreightTankEngines() {
+  return (
+    <>
+      Für schwere Güterzüge bis 65 km/h bieten Preußen und Elsaß-Lothringen die
+      T 14 mit 11.000 Litern Wasser und 4 t Kohle an. Die preußische T 14.1
+      fährt bis 70 km/h, zieht auch Personenzüge und führt 14.000 Liter Wasser
+      sowie 4,5 t Kohle mit. Für Nahgüterzüge und Übergaben bis 40 km/h bieten
+      die preußischen T 15 und T 16 jeweils 7.000 Liter Wasser und 2,5 t Kohle.
+      Die T 16 hat mit 172 kN mehr als doppelt so viel Anfahrzugkraft wie die T
+      15. Für schwere Güter- und Personenzüge auf Steilstrecken bietet die T 20
+      254 kN Anfahrzugkraft. Sie fährt bis zu 65 km/h.{' '}
     </>
   );
 }

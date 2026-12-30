@@ -56,6 +56,14 @@ function wheelPair(
 }
 
 const drivenIndex = (gear: Gear) => gear.driveIndex ?? 2;
+function axle(x: number, radius: number) {
+  return part(
+    'axle:' + x,
+    [tube(p(x, -0.78, radius), p(x, 0.78, radius), 0.09, c.black)],
+    { centre: p(x, 0, radius) },
+  );
+}
+
 function wheelsets(gear: Gear, rotation: number, moving: boolean) {
   const coupled = wheelPair(gear, rotation, moving, false);
   return gear.axles.flatMap((x, i) => {
@@ -69,21 +77,7 @@ function wheelsets(gear: Gear, rotation: number, moving: boolean) {
       parent: undefined,
       id: w.id.replace('t11:wheel:0:', 't161:wheel:' + x + ':'),
     }));
-    if (!moving)
-      parts.unshift(
-        part(
-          'axle:' + x,
-          [
-            tube(
-              p(x, -0.78, gear.radius),
-              p(x, 0.78, gear.radius),
-              0.09,
-              c.black,
-            ),
-          ],
-          { centre: p(x, 0, gear.radius) },
-        ),
-      );
+    if (!moving) parts.unshift(axle(x, gear.radius));
     return parts;
   });
 }

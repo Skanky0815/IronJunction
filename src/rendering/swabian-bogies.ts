@@ -1,3 +1,4 @@
+import { truckBrakes } from './local-brake-gear';
 import { coachBogies } from './express-coach-bogies';
 import { bayBogieFrame } from './bay-express-bogie';
 import { point, type Part, type Vec3 } from './modular/assembly';
@@ -31,6 +32,10 @@ export function americanGear(): Part[] {
     );
     return {
       ...part,
+      shapes:
+        part.parent === 'express'
+          ? [...part.shapes, ...truckBrakes(wheelbase)]
+          : part.shapes,
       id,
       base: part.id,
       parent: part.parent?.replace('express', 'local'),

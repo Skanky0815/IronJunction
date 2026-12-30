@@ -1,7 +1,16 @@
+export const ccModels = { cc04: 'CC pr 04 · Ib 4', cc06: 'CC pr 06 · Ib 4a' };
+export const bccModels = {
+  bcc05: 'BCC pr 05 · Ib 3',
+  bcc07: 'BCC pr 07 · Ib 3a',
+};
 export const fourAxleCompartments = [
   'cc',
   'abc4',
   'ab4',
+  'bcc05',
+  'bcc07',
+  'cc04',
+  'cc06',
   'sax3322',
   'saxOne',
   'saxAB97',
@@ -80,6 +89,48 @@ export const COACH_TEMPLATES = {
     length: 20,
     axleBase: 2.15,
     bogieBase: 13.5,
+  },
+  cc12: {
+    pattern: 'CC · Ib 4a II',
+    since: 1912,
+    length: 18.62,
+    axleBase: 2.15,
+    bogieBase: 12.25,
+  },
+  cc12a: {
+    pattern: 'CC · Ib 4a III',
+    since: 1913,
+    length: 18.62,
+    axleBase: 2.15,
+    bogieBase: 12.25,
+  },
+  cc04: {
+    pattern: 'CC · Ib 4',
+    since: 1904,
+    length: 18.55,
+    axleBase: 2.5,
+    bogieBase: 12.25,
+  },
+  cc06: {
+    pattern: 'CC · Ib 4a',
+    since: 1905,
+    length: 18.62,
+    axleBase: 2.5,
+    bogieBase: 12.25,
+  },
+  bcc05: {
+    pattern: 'BCC · Ib 3',
+    since: 1905,
+    length: 18.55,
+    axleBase: 2.5,
+    bogieBase: 12.25,
+  },
+  bcc07: {
+    pattern: 'BCC · Ib 3a',
+    since: 1907,
+    length: 18.73,
+    axleBase: 2.5,
+    bogieBase: 12.25,
   },
   cc: {
     pattern: 'CC · D.I.23',

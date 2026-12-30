@@ -1,3 +1,4 @@
+import { ccPreview } from './bcc-preview';
 import { saxTwoPreview } from './sax-two-preview';
 import { saxTwo } from '../rendering/cc-spec';
 import {
@@ -30,6 +31,15 @@ import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset, LabState } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
 
+const cc12Setup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'pr-cc12';
+const lateCcSetup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'pr-cc04';
+const bccSetup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'pr-bcc';
 const sax95Setup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'sax95';
@@ -56,6 +66,9 @@ export const ccSetup = () =>
   [
     'cc',
     'ab4',
+    'pr-cc12',
+    'pr-cc04',
+    'pr-bcc',
     'sax3322',
     'saxab',
     'saxc13',
@@ -94,6 +107,9 @@ export function ccCatalogue(): Record<string, Definition> {
   };
 }
 export function ccStorage() {
+  if (cc12Setup()) return 'ironjunction.assetLab.pr-cc12.v1';
+  if (lateCcSetup()) return 'ironjunction.assetLab.pr-cc04.v1';
+  if (bccSetup()) return 'ironjunction.assetLab.pr-bcc.v1';
   if (sax95Setup()) return 'ironjunction.assetLab.sax95.v1';
   return (
     'ironjunction.assetLab.' +
@@ -114,6 +130,9 @@ export function ccStorage() {
   );
 }
 function ccPrototype(variant: CcVariant): ReturnType<typeof wagonVehicle> {
+  if (variant === 'cc12' || variant === 'cc12a') return ccPreview(variant);
+  if (variant === 'cc04' || variant === 'cc06') return ccPreview(variant);
+  if (variant === 'bcc05' || variant === 'bcc07') return ccPreview(variant);
   if (saxTwo(variant)) return saxTwoPreview(variant);
   if (variant === 'saxC13') return saxC13Preview();
   if (variant === 'saxAB97') return saxAB97Preview();
@@ -129,7 +148,11 @@ function ccPrototype(variant: CcVariant): ReturnType<typeof wagonVehicle> {
     { id: 'lab-cc', number: 'CC · Grafikprobe', owner: 'Grafikvorschau' },
   );
 }
-function saxDefaults(id: string, variant: CcVariant, comparison: CcVariant) {
+function comparisonDefaults(
+  id: string,
+  variant: CcVariant,
+  comparison: CcVariant,
+) {
   return ab4Defaults().map((a) => ({
     ...a,
     id: a.id.replace('AB4', id),
@@ -139,15 +162,24 @@ function saxDefaults(id: string, variant: CcVariant, comparison: CcVariant) {
         : a.kind.replace('cc:ab4:', 'cc:' + variant + ':'),
   }));
 }
+function lateCcDefaults() {
+  return (
+    cc12Setup()
+      ? comparisonDefaults('CC12', 'cc12', 'cc12a')
+      : comparisonDefaults('CC04', 'cc04', 'cc06')
+  ).map((a) => (a.id === 'REF' ? { ...a, x: 15 } : a));
+}
 export function ccDefaults(): LabAsset[] {
-  if (sax95Setup()) return saxDefaults('1785', 'saxC95', 'saxBC01');
-  if (saxAB97Setup()) return saxDefaults('101', 'saxAB97', 'saxBC97');
-  if (saxBC97Setup()) return saxDefaults('1101', 'saxBC97', 'saxBC');
-  if (saxC13Setup()) return saxDefaults('3501', 'saxC13', 'saxAB');
-  if (saxABSetup()) return saxDefaults('ABB', 'saxAB', 'saxBC');
+  if (lateCcSetup() || cc12Setup()) return lateCcDefaults();
+  if (bccSetup()) return comparisonDefaults('BCC05', 'bcc05', 'bcc07');
+  if (sax95Setup()) return comparisonDefaults('1785', 'saxC95', 'saxBC01');
+  if (saxAB97Setup()) return comparisonDefaults('101', 'saxAB97', 'saxBC97');
+  if (saxBC97Setup()) return comparisonDefaults('1101', 'saxBC97', 'saxBC');
+  if (saxC13Setup()) return comparisonDefaults('3501', 'saxC13', 'saxAB');
+  if (saxABSetup()) return comparisonDefaults('ABB', 'saxAB', 'saxBC');
   if (saxC4Setup())
     return [
-      ...saxDefaults('3322', 'sax3322', 'saxOne'),
+      ...comparisonDefaults('3322', 'sax3322', 'saxOne'),
       { id: 'BCC', kind: 'cc:saxBC:model', x: 0, y: -19, angle: Math.PI / 12 },
     ];
   if (ab4Setup()) return ab4Defaults();
@@ -204,11 +236,26 @@ export function drawLabCc(view: LabView, asset: LabAsset, state: LabState) {
   if (asset.id === state.selected)
     document.documentElement.dataset.ccBogies = JSON.stringify(motion);
 }
-function describeSaxon(title: string, details: string) {
+function describeComparison(title: string, details: string) {
   document.querySelector('.toolbar > span')!.textContent = title;
   document.querySelector('footer')!.textContent = details;
 }
-const saxonDescriptions = [
+const descriptions = [
+  [
+    cc12Setup,
+    'CC pr 12 und pr 12a · III. Klasse',
+    'Ib 4a II und III · 18,62 m · vier Aborte · Drehgestelle mit 2,15 m Achsstand',
+  ],
+  [
+    lateCcSetup,
+    'Preußische CC · III. Klasse',
+    'Ib 4 · 18,55 m · Ib 4a · 18,62 m · jeweils neun Abteile und fünf Aborte',
+  ],
+  [
+    bccSetup,
+    'Preußische BCC · II./III. Klasse',
+    'Ib 3 von 1905 · 18,55 m · Ib 3a von 1907 · 18,73 m · jeweils neun Abteile und drei Aborte',
+  ],
   [
     sax95Setup,
     'C Sa 95 und BC 1189',
@@ -242,8 +289,8 @@ const saxonDescriptions = [
 ] as const;
 export function describeCc() {
   if (!ccSetup()) return;
-  for (const [active, title, details] of saxonDescriptions)
-    if (active()) return describeSaxon(title, details);
+  for (const [active, title, details] of descriptions)
+    if (active()) return describeComparison(title, details);
   document.querySelector('.toolbar > span')!.textContent =
     'CC, ABC4 und AB4 · vierachsige Abteilwagen · getrennt drehbare Drehgestelle';
   document.querySelector('footer')!.textContent = ab4Setup()
@@ -282,6 +329,9 @@ export function ccComparisons(assets: LabAsset[]) {
     saxC13Setup() ||
     saxABSetup() ||
     saxC4Setup() ||
+    cc12Setup() ||
+    lateCcSetup() ||
+    bccSetup() ||
     ab4Setup() ||
     assets.some((a) => a.id === 'C3-SIDE') ||
     assets.length >= 24

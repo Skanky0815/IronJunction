@@ -53,6 +53,20 @@ function assign(s: GameState, formation: ServiceFormation | null) {
 }
 
 describe('Zugvorlagen für Fahrplanleistungen (#163)', () => {
+  it('setzt die Abteilwagen von 1891 im planmäßigen Personenzug ein', () => {
+    const s = game();
+    const f: ServiceFormation = {
+      name: 'Preußischer Personenzug',
+      locomotive: 'Preußische T 11',
+      wagons: ['prPwi99', 'prAB91', 'prBC91Car', 'prC91'],
+    };
+    expect(formationIssues(s, 'passenger', f)).toEqual([]);
+    assign(s, f);
+    startNextRun(s);
+    expect(models(s)).toEqual(wanted(f));
+    expect(validateSave(structuredClone(s))).toEqual(s);
+  });
+
   it('lässt den Personenzug ohne Vorlage in der Standardreihung fahren', () => {
     const s = game();
     const before = models(s);

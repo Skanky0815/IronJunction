@@ -82,6 +82,38 @@ describe('Gliederung von Fahrzeugkatalog und Fuhrpark', () => {
     ['c3', 'compartment', 'C3'],
     ['sax3322', 'compartment', 'C4'],
     ['ab4u', 'corridor', 'AB4ü'],
+    ['badBi12', 'corridor', 'Bi'],
+    ['badCi01', 'corridor', 'Ci'],
+    ['badBCi11', 'corridor', 'BCi'],
+    ['badDi11', 'corridor', 'Di'],
+    ['prPPost86', 'mail', 'PPost'],
+    ['prPwi99', 'baggage', 'Pwi'],
+    ['prAB91', 'compartment', 'AB'],
+    ['prBC91Car', 'compartment', 'BC'],
+    ['prC91', 'compartment', 'C'],
+    ['prAB83I9', 'compartment', 'AB'],
+    ['prBC83', 'compartment', 'BC'],
+    ['prC83I10', 'compartment', 'C'],
+    ['prAB83', 'compartment', 'AB'],
+    ['prC83', 'compartment', 'C'],
+    ['prABi96M', 'corridor', 'ABi'],
+    ['prABi96V', 'corridor', 'ABi'],
+    ['prDi91', 'corridor', 'Di'],
+    ['prDi94', 'corridor', 'Di'],
+    ['prBCi91', 'corridor', 'BCi'],
+    ['prBCi91V', 'corridor', 'BCi'],
+    ['prABi91', 'corridor', 'ABi'],
+    ['prCi91', 'corridor', 'Ci'],
+    ['prABi84', 'corridor', 'ABi'],
+    ['prBCi86', 'corridor', 'BCi'],
+    ['prCi86', 'corridor', 'Ci'],
+    ['prCi86b', 'corridor', 'Ci'],
+    ['prDi86', 'corridor', 'Di'],
+    ['wueA', 'corridor', 'Litera A'],
+    ['wueB', 'corridor', 'Litera B'],
+    ['wueBOlive', 'corridor', 'Litera B'],
+    ['wueC', 'corridor', 'Litera C'],
+    ['wueCIV', 'corridor', 'Litera C'],
     ['wueC72', 'corridor', 'C4'],
     ['wl6u', 'saloon', 'WL6ü'],
     ['sax24', 'saloon', 'A4ü'],
@@ -110,7 +142,12 @@ describe('Gliederung von Fahrzeugkatalog und Fuhrpark', () => {
   });
 
   it('gliedert Landingpage und Katalog auch je Bahnverwaltung gleich', () => {
-    for (const railway of [null, 'bayern', 'sachsen'] as const) {
+    for (const railway of [
+      null,
+      'bayern',
+      'sachsen',
+      'wuerttemberg',
+    ] as const) {
       const catalog = cardsBySection(
         catalogCards(catalogEntries([beerClass, esslingenClass]), railway),
       ).map((s) => [s.title, s.cards.map((c) => c.id)]);

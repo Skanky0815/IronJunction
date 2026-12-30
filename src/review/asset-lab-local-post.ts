@@ -78,12 +78,24 @@ function previewCrew(car: Container, a: LabAsset, count: number, side: number) {
       ? coachLayer(parts, {}, true)
       : gpuScope(draw);
   crew.label = 'post-crew';
-  const center = transform(
-    point(!a.kind.startsWith('local:pwpostl:') ? 0 : bayPost.door),
-    point(),
-    a.angle,
-  );
+  const center = crewCenter(a);
   crew.position.set(center.x, center.y);
   car.addChild(crew);
   workers.set(car, { crew, count });
+}
+
+function crewCenter(a: LabAsset) {
+  return transform(
+    point(
+      a.kind.startsWith('local:prPwi99:')
+        ? 0.84
+        : a.kind.startsWith('local:prPPost86:')
+          ? 1.71
+          : a.kind.startsWith('local:pwpostl:')
+            ? bayPost.door
+            : 0,
+    ),
+    point(),
+    a.angle,
+  );
 }

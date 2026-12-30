@@ -126,6 +126,7 @@ function bogieRoot(end: number, base: number, center: number, axles: number[]) {
   };
 }
 
+export const prussianSpokeColor = 0x343b34;
 export const coachSpokeColor = 0xe0e1dc;
 function spokes(side: number, prussian: boolean) {
   const count = prussian ? 8 : 6;
@@ -133,6 +134,11 @@ function spokes(side: number, prussian: boolean) {
     const a = (i * Math.PI) / count;
     const rim = (s: number) =>
       point(s * 0.44 * Math.cos(a), side * 0.75, 0.5 + s * 0.44 * Math.sin(a));
-    return tube(rim(-1), rim(1), 0.027, prussian ? 0x343b34 : coachSpokeColor);
+    return tube(
+      rim(-1),
+      rim(1),
+      0.027,
+      prussian ? prussianSpokeColor : coachSpokeColor,
+    );
   });
 }

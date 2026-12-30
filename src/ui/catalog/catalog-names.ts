@@ -14,6 +14,7 @@ const distinctions: Record<string, string> = {
   pw4: 'ohne Faltenbalg',
   sax241a: 'Sa 07',
   sax241b: 'Sa 18',
+  wueB: 'zitronengelb',
   wueC72: 'IV. Klasse',
 };
 
@@ -21,7 +22,7 @@ function splitMark(c: WagonClass) {
   const [head, ...rest] = wagonPresentation(c).title.split(' · ');
   const type = head === c.mark.split(' Bay ')[0] ? c.mark : head;
   const [first, ...tail] = type.split(' · ');
-  const match = first.match(/^(.+?) ((?:(?:Sa|Bay|wü) )?\d+[a-z]?)$/);
+  const match = first.match(/^(.+?) ((?:(?:Sa|Bay|wü|bad|pr) )?\d+[a-z]?)$/);
   const suffix = match?.[2] ?? '';
   return {
     title: match?.[1] ?? first,
@@ -45,6 +46,14 @@ function patternDetails(c: WagonClass, title: string) {
 
 function coachView(c: WagonClass): CatalogView {
   const { title, details } = splitMark(c);
+  if (c.key === 'cc' || c.key === 'cc04' || c.key === 'cc06') {
+    const variant = 'C4 Pr ' + (c.key === 'cc' ? '02' : c.key.slice(-2));
+    return { title, variant, label: variant };
+  }
+  if (c.key === 'bcc05' || c.key === 'bcc07') {
+    const variant = 'BC4 Pr ' + c.key.slice(-2);
+    return { title, variant, label: variant };
+  }
   const parts = [
     ...details,
     ...patternDetails(c, title),

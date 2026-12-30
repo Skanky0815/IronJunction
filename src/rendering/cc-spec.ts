@@ -13,6 +13,12 @@ export type CcVariant =
   | 'cc'
   | 'abcc'
   | 'ab4'
+  | 'cc12'
+  | 'cc12a'
+  | 'cc04'
+  | 'cc06'
+  | 'bcc05'
+  | 'bcc07'
   | 'sax3322'
   | 'saxOne'
   | 'saxBC'
@@ -71,6 +77,7 @@ export function ccDimensions(variant: CcVariant) {
   };
 }
 export const sax3322Green = 0x46533f;
+const bccClasses = ['3', '3', '3', '3', '3', '3', '3', '3', '2', '2', '2', '2'];
 export const CC_VARIANTS = {
   saxC95: {
     label: 'C Sa 95 · Sachsen 1785 · III. Klasse',
@@ -112,6 +119,24 @@ export const CC_VARIANTS = {
     label: 'CC · III. Klasse',
     classes: Array.from({ length: 11 }, () => '3'),
   },
+  cc12: {
+    label: 'CC pr 12 · Ib 4a II · III. Klasse',
+    classes: Array.from({ length: 13 }, () => '3'),
+  },
+  cc12a: {
+    label: 'CC pr 12a · Ib 4a III · III. Klasse',
+    classes: Array.from({ length: 13 }, () => '3'),
+  },
+  cc04: {
+    label: 'CC pr 04 · Ib 4 · III. Klasse',
+    classes: Array.from({ length: 14 }, () => '3'),
+  },
+  cc06: {
+    label: 'CC pr 06 · Ib 4a · III. Klasse',
+    classes: Array.from({ length: 14 }, () => '3'),
+  },
+  bcc05: { label: 'BCC pr 05 · Ib 3 · II./III. Klasse', classes: bccClasses },
+  bcc07: { label: 'BCC pr 07 · Ib 3a · II./III. Klasse', classes: bccClasses },
   ab4: {
     label: 'AB4 · I./II. Klasse',
     classes: ['2', '2', '2', '1', '1', '1', '2', '2', '2', '2'],
@@ -158,6 +183,9 @@ function twoCells(v: SaxTwo) {
     };
   });
 }
+export function shortBogieCc(v: CcVariant): v is 'cc12' | 'cc12a' {
+  return v === 'cc12' || v === 'cc12a';
+}
 export function ccCells(variant: CcVariant) {
   if (saxTwo(variant)) return twoCells(variant);
   if (variant === 'saxAB' || variant === 'saxBC97' || variant === 'saxAB97')
@@ -168,8 +196,47 @@ export function ccCells(variant: CcVariant) {
       ccDimensions(variant).extension,
       variant,
     );
+  if (
+    shortBogieCc(variant) ||
+    variant === 'bcc05' ||
+    variant === 'bcc07' ||
+    variant === 'cc04' ||
+    variant === 'cc06'
+  )
+    return laterCells(variant);
   if (variant === 'ab4') return ab4Cells();
   return prussianCells(variant);
+}
+type LaterCc = 'bcc05' | 'bcc07' | 'cc04' | 'cc06' | 'cc12' | 'cc12a';
+function laterCells(variant: LaterCc) {
+  const mixed = variant === 'bcc05' || variant === 'bcc07';
+  const toilets = mixed
+    ? [2, 6, 9]
+    : shortBogieCc(variant)
+      ? [1, 4, 8, 11]
+      : [1, 4, 7, 10, 12];
+  const spec = ccDimensions(variant);
+  let edge = -spec.halfBody + 0.275;
+  const available = 16.29 + 2 * spec.extension - 0.55 - toilets.length * 0.76;
+  const third = mixed ? (available - 3 * 1.72) / 6 : available / 9;
+  return CC_VARIANTS[variant].classes.map((klass, index) => {
+    const abort = toilets.includes(index);
+    const width = abort ? 0.76 : klass === '2' ? 1.72 : third;
+    const start = edge;
+    edge += width;
+    return {
+      start,
+      width,
+      x: start + width / 2,
+      class: klass,
+      color: ccColor(klass),
+      index,
+      abort,
+      separators: true,
+      windowLeft: true,
+      windowRight: true,
+    };
+  });
 }
 function prussianCells(variant: 'cc' | 'abcc') {
   const layout = variant === 'cc' ? CC_LAYOUT : ABC4_LAYOUT;

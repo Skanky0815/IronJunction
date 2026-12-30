@@ -1,3 +1,4 @@
+import { earlyKeys, earlyCars, type EarlyKey } from '../shared/wue-early';
 import {
   americanCars,
   swabianModels,
@@ -5,7 +6,43 @@ import {
   swabianCars,
 } from '../shared/bay-local-spec';
 import type { WagonDraft } from './wagon-classes';
+const earlySeats = {
+  wueA: '12 I. · 32 II. Klasse',
+  wueB: '56 II. Klasse',
+  wueBOlive: '56 II. Klasse',
+  wueC: '64 III. Klasse',
+  wueCIV: '64 IV. Klasse',
+};
+function earlyWagon(key: EarlyKey): WagonDraft {
+  const c = earlyCars[key];
+  return {
+    key,
+    mark: c.family,
+    model: c.name,
+    group: 'Person',
+    shape: 'corridor',
+    name: 'Durchgangswagen ' + c.name.split(' · ')[1],
+    since: key === 'wueCIV' ? 1906 : key === 'wueBOlive' ? 1899 : 1845,
+    weight: 20,
+    axles: 4,
+    ...americanTruck,
+    length: c.length,
+    capacity: 0,
+    seats: earlySeats[key],
+    loads: ['Reisende'],
+    assumed: [
+      'Eigengewicht',
+      'Sitzplätze',
+      'Gebaut ab',
+      'Länge über Puffer',
+      'Achsstand',
+      'Drehzapfenabstand',
+    ],
+    info: 'Württembergischer Vierachser mit offenen Bühnen, Handbremse und nachgerüsteter Druckluftbremse.',
+  };
+}
 export const swabianWagons: WagonDraft[] = [
+  ...earlyKeys.map(earlyWagon),
   {
     key: 'wueGep',
     mark: 'GEP',

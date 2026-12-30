@@ -61,16 +61,7 @@ function bunkerTop() {
         green,
       ),
     ),
-    box(
-      start + 0.05,
-      -half + 0.05,
-      3.1,
-      length - 0.1,
-      half * 2 - 0.1,
-      0.08,
-      black,
-      'coal',
-    ),
+    coalFloor(start, half, length),
     tube(p(-7.21, -1, 2.36), p(-7.21, 1, 2.36), 0.18, green),
   ];
 }
@@ -263,4 +254,17 @@ function feedPump() {
     tube(at(3.09), p(4.64, -0.86, 3.49), 0.04, greenLight),
     tube(p(4.64, -0.86, 3.49), p(3.42, -0.86, 3.49), 0.04, greenLight),
   ]);
+}
+
+function coalFloor(start: number, half: number, length: number) {
+  return box(
+    start + 0.05,
+    -half + 0.05,
+    3.1,
+    length - 0.1,
+    half * 2 - 0.1,
+    0.08,
+    black,
+    'coal',
+  );
 }

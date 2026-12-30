@@ -1,3 +1,6 @@
+import { prLocalWagons } from './wagon-classes-pr-local';
+import { badenCars } from '../shared/baden-local';
+import { badenWagons } from './wagon-classes-baden';
 import { swabianWagons } from './wagon-classes-swabian';
 import { threeAxle, type ThreeAxle } from '../shared/three-axle-coaches';
 import { isSaxCoach, saxCoaches } from '../shared/sax-express';
@@ -116,6 +119,7 @@ function withSpeed(c: WagonDraft): WagonClass {
   return { ...c, maxSpeed, assumed, suppliers: suppliersFor(c) };
 }
 function suppliersFor(c: WagonDraft): readonly Railway[] {
+  if (Object.hasOwn(badenCars, c.key)) return ['baden'];
   return c.shape === 'mail' ||
     c.key === 'pwpost' ||
     workVariant(c.key) ||
@@ -286,6 +290,8 @@ export const wagonClasses: WagonClass[] = [
   regionalWagon('bay1270'),
   ...localWagons,
   ...swabianWagons,
+  ...prLocalWagons,
+  ...badenWagons,
   localBaggageWagon,
   localPostWagon,
 ].map(withSpeed);

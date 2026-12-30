@@ -1,3 +1,5 @@
+import { bridgeParts, isBridge, sameBridges } from './local-gangway';
+import type { ExpressGangways } from './express-coach-gangway';
 import { POCKET_TRAVEL } from './pocket-end-door';
 import type { CargoDoors } from '../simulation/cargo-doors';
 import { point, transform, type PlacedPart } from './modular/assembly';
@@ -13,6 +15,7 @@ import { gpuActive, gpuScope } from './gpu/gpu-routing';
 
 const spoke = (p: PlacedPart) => p.id.startsWith('local:wheel-spokes:');
 type LocalMotion = CoachMotion & {
+  bridges?: ExpressGangways;
   serviceDoor?: number;
   cargo?: CargoDoors;
   loaded?: boolean;
@@ -20,6 +23,7 @@ type LocalMotion = CoachMotion & {
 const entry = (p: PlacedPart) =>
   p.id === 'local:partition' ||
   p.id.startsWith('local:load:') ||
+  p.id.startsWith('local:freight:') ||
   p.id === 'local:service' ||
   p.id.startsWith('local:door:') ||
   p.id.startsWith('local:gate:');
@@ -42,8 +46,7 @@ export function localDoors(parts: PlacedPart[], motion: LocalMotion) {
       x || y
         ? { ...p, position: transform(point(x, y), p.position, p.angle) }
         : p;
-    if (kind === 'load')
-      return Number(end) === cargo.doorSide ? shift(-1.59 * cargo.door) : p;
+    if (kind === 'load' || kind === 'freight') return cargoLeaf(p, cargo);
     if (kind === 'service') return shift(-0.66 * (motion.serviceDoor ?? t));
     if (kind === 'partition')
       return shift(0, -0.72 * (motion.serviceDoor ?? 0));
@@ -68,9 +71,11 @@ type Moving = {
   last?: LocalMotion;
 };
 const fixed = (p: PlacedPart) =>
-  !spoke(p) && !entry(p) && !p.id.startsWith('local:parcels:');
+  !isBridge(p) && !spoke(p) && !entry(p) && !p.id.startsWith('local:parcels:');
 function movingParts(parts: PlacedPart[], motion: LocalMotion) {
-  const doors = localDoors(parts, motion);
+  const doors = localDoors(parts, motion).concat(
+    bridgeParts(parts, motion.bridges),
+  );
   return motion.loaded
     ? doors.concat(parts.filter((p) => p.id.startsWith('local:parcels:')))
     : doors;
@@ -102,6 +107,7 @@ function changedDoors(motion: LocalMotion, old?: LocalMotion) {
     motion.doorSide !== old.doorSide ||
     motion.serviceDoor !== old.serviceDoor ||
     motion.loaded !== old.loaded ||
+    !sameBridges(motion.bridges, old.bridges) ||
     motion.cargo?.door !== old.cargo?.door ||
     motion.cargo?.doorSide !== old.cargo?.doorSide
   );
@@ -148,4 +154,19 @@ function paintFlat(m: Moving, motion: LocalMotion) {
     m.palette,
     m.flat,
   );
+}
+
+function cargoLeaf(p: PlacedPart, cargo: CargoDoors) {
+  const [, kind, end, side] = p.id.split(':');
+  if (Number(end) !== cargo.doorSide || !cargo.door) return p;
+  if (kind === 'freight')
+    return {
+      ...p,
+      angle: p.angle - (Number(end) * Number(side) * cargo.door * Math.PI) / 2,
+    };
+  const dx = side ? Number(side) * 1.25 : -1.59;
+  return {
+    ...p,
+    position: transform(point(dx * cargo.door), p.position, p.angle),
+  };
 }

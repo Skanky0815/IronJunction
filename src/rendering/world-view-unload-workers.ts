@@ -1,3 +1,4 @@
+import { prDoorX } from '../shared/pr-local';
 import { bayPost, isLocalVan } from '../shared/bay-local-spec';
 import { isEsslingen } from '../shared/esslingen';
 import { beerDimensions } from '../shared/beer-wagon';
@@ -77,7 +78,7 @@ function workerCenter(s: GameState, o: CargoOrder, pose: Pose) {
       ? bayPost.door * pose.direction * v.facing
       : o.commodity === 'Bier' && !isEsslingen(v)
         ? beerDimensions(v.brakeCab).center * pose.direction * v.facing
-        : 0;
+        : (prDoorX(v.model) ?? 0) * pose.direction * v.facing;
   return sample(s.network.edges[pose.edgeId].geometry, pose.distance + dx);
 }
 

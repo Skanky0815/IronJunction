@@ -1,32 +1,42 @@
-import { swabianModels } from '../shared/bay-local-spec';
+import { isPrLocal } from '../shared/pr-local';
+import { prWall, prPaint } from './pr-local';
+import { badenCar } from '../shared/baden-local';
+import { earlyTrim, earlyPaint } from './wue-early';
+import { earlyCar } from '../shared/wue-early';
+import { platformBodies } from '../shared/bay-local-spec';
 import { bayGreen } from './bay-express';
 import type { Part } from './modular/assembly';
 import { box } from './platform-primitives';
 import { glazed, sideWallWithOpening, WAGON_GLASS } from './wagon-glass';
-type Car = keyof typeof swabianModels;
+type Car = keyof typeof platformBodies;
 const paint = (v: Car) =>
-  v === 'wueBC39' || v === 'wueGep'
-    ? 0x485039
-    : v === 'wueC72'
-      ? 0x99978c
-      : v === 'di08'
-        ? 0x89887e
-        : 0x743c2e;
+  badenCar(v)
+    ? 0x2d4435
+    : earlyCar(v)
+      ? earlyPaint[v]
+      : v === 'wueBC39' || v === 'wueGep'
+        ? 0x485039
+        : v === 'wueC72'
+          ? 0x99978c
+          : v === 'di08'
+            ? 0x89887e
+            : 0x743c2e;
 const black = 0x262724;
 export function swabianPaint(parts: Part[], v: Car) {
+  if (isPrLocal(v)) return prPaint(parts, v);
   return parts.map((part) => ({
     ...part,
     shapes: part.shapes.map((shape) =>
       shape.color === bayGreen
         ? { ...shape, color: paint(v) }
         : shape.color === 0xc0cbbd
-          ? { ...shape, color: 0xaaa79a }
+          ? { ...shape, color: badenCar(v) ? 0xc3c1b6 : 0xaaa79a }
           : shape,
     ),
   }));
 }
 function bays(v: Car, s: number) {
-  const { centers, toilet } = swabianModels[v];
+  const { centers, toilet } = platformBodies[v];
   const opening = (x: number, r: number, wc = false) => ({
     from: x - r,
     to: x + r,
@@ -35,14 +45,20 @@ function bays(v: Car, s: number) {
     wc,
   });
   return centers.flatMap((x, i) => {
+    if (earlyCar(v))
+      return [opening(x, platformBodies[v].family === 'C' ? 0.323 : 0.363)];
     if (i === toilet) return [opening(x, 0.23, s < 0)];
-    if (v === 'wueC72' || v === 'wueE' || v === 'wueE4')
+    if (v === 'badBCi11') return [opening(x, x < -1.23 ? 0.555 : 0.455)];
+    if (v === 'badDi11') return [opening(x, 0.485)];
+    if (v === 'badBi12') return [opening(x, 0.565)];
+    if (v === 'badCi01' || v === 'wueC72' || v === 'wueE' || v === 'wueE4')
       return [opening(x - 0.268, 0.221), opening(x + 0.268, 0.221)];
     return [opening(x, v === 'ci05' ? 0.395 : 0.285)];
   });
 }
 export function swabianWall(v: Car, s: number) {
-  const { half } = swabianModels[v];
+  const { half } = platformBodies[v];
+  if (isPrLocal(v)) return prWall(v, s);
   const openings = bays(v, s);
   return [
     ...sideWallWithOpening(
@@ -52,7 +68,7 @@ export function swabianWall(v: Car, s: number) {
         from: -half,
         to: half,
         bottom: 1.13,
-        top: 3.18,
+        top: 3.155,
         color: paint(v),
         material: 'coachPaint',
       },
@@ -60,10 +76,12 @@ export function swabianWall(v: Car, s: number) {
     ),
     ...openings.flatMap(({ from, to, wc }) => windowBay(s, from, to, wc)),
     ...trim(v, s),
+    ...(badenCar(v) ? badenSigns(v, s) : []),
+    ...(earlyCar(v) ? earlyTrim(v, s) : []),
   ];
 }
 function trim(v: Car, s: number) {
-  const { half, centers } = swabianModels[v];
+  const { half, centers } = platformBodies[v];
   return [
     ...[1.15, 2.035, 3.101].map((z) =>
       box(-half, s * 1.558 - 0.017, z, 2 * half, 0.034, 0.043, black),
@@ -120,4 +138,11 @@ function windowBay(s: number, a: number, b: number, wc: boolean) {
     ...[2.075, 2.942].map((z) => box(a, y - 0.03, z, width, 0.06, 0.048, wood)),
     box(a - 0.04, y - 0.045, 2.99, width + 0.08, 0.09, 0.032, black),
   ];
+}
+
+function badenSigns(v: Car, s: number) {
+  const xs = platformBodies[v].centers;
+  return [xs[0], xs[xs.length - 1]].map((x) =>
+    box(x - 0.21, s * 1.569 - 0.012, 1.48, 0.42, 0.024, 0.34, black),
+  );
 }

@@ -135,15 +135,7 @@ export function borsigFrame(
 ) {
   const d = cityOffsets.t20;
   return [
-    t11Part('frame', [
-      box(-6.98, -1.29, 0.85, 0.16, 2.58, 0.39, red),
-      box(-6.9, -0.55, 0.89, 13.8, 1.1, 0.24, darkRed),
-      box(-5.04, -0.565, 0.57, 9.23, 1.13, 0.91, darkRed),
-      box(-6.95, -1.31, 1.47, 6.02, 2.62, 0.09, black),
-      box(-6.84, -0.99, 1.13, 2.14, 1.98, 0.34, red),
-      box(5.04, -1.29, 1.13, 1.94, 2.58, 0.08, black),
-      box(-1.22, -0.62, 1.48, 5.52, 1.24, 0.26, black),
-    ]),
+    mainFrame(),
     ...runners.map(runner),
     ...sides.flatMap((s) => [
       move20(beam(s), s * d.extension),
@@ -159,4 +151,16 @@ export function borsigFrame(
       suspension(s),
     ]),
   ];
+}
+
+function mainFrame() {
+  return t11Part('frame', [
+    box(-6.98, -1.29, 0.85, 0.16, 2.58, 0.39, red),
+    box(-6.9, -0.55, 0.89, 13.8, 1.1, 0.24, darkRed),
+    box(-5.04, -0.565, 0.57, 9.23, 1.13, 0.91, darkRed),
+    box(-6.95, -1.31, 1.47, 6.02, 2.62, 0.09, black),
+    box(-6.84, -0.99, 1.13, 2.14, 1.98, 0.34, red),
+    box(5.04, -1.29, 1.13, 1.94, 2.58, 0.08, black),
+    box(-1.22, -0.62, 1.48, 5.52, 1.24, 0.26, black),
+  ]);
 }

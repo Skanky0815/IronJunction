@@ -197,9 +197,10 @@ it.each([
 });
 
 it.each([
-  ['BCC', 'BC4 Sa 97', 'BC4 Sa 13'],
+  ['CC', 'C4 Pr 02', 'C4 Pr 04', 'C4 Pr 06'],
+  ['BCC', 'BC4 Sa 97', 'BC4 Sa 13', 'BC4 Pr 05', 'BC4 Pr 07'],
   ['ABB', 'B4 Sa 97', 'B4 Sa 11'],
-])('zeigt beide sächsischen %s nach Baujahr auf einer Karte', (...names) => {
+])('zeigt die %s nach Verwaltung und Baujahr auf einer Karte', (...names) => {
   render(<LandingPage />);
   fireEvent.click(screen.getByRole('button', { name: 'Reisezugwagen' }));
   const [title, ...labels] = names;
@@ -207,10 +208,16 @@ it.each([
     screen.getByRole('heading', { name: title }).closest('article')!,
   );
   const options = card.getAllByRole('radio');
-  expect(options.map((o) => o.textContent)).toEqual(labels);
-  fireEvent.click(options[1]);
-  expect(options[1].getAttribute('aria-checked')).toBe('true');
-  expect(card.getByText('Sachsen')).toBeTruthy();
+  expect(options.map((o) => o.textContent).sort()).toEqual([...labels].sort());
+  for (const option of options) {
+    fireEvent.click(option);
+    expect(option.getAttribute('aria-checked')).toBe('true');
+    expect(
+      card.getByText(
+        option.textContent?.includes('Pr ') ? 'Preußen' : 'Sachsen',
+      ),
+    ).toBeTruthy();
+  }
 });
 it('zeigt alle drei sächsischen C4 auf derselben Karte', () => {
   render(<LandingPage />);
@@ -699,30 +706,66 @@ it('wechselt die P 4.2 zwischen drei Verwaltungen', () => {
     expect(card.getByTitle(name)).toBeTruthy();
   }
 });
-it('zeigt beide sächsischen Zweiachser bei den Abteilwagen', () => {
+it('zeigt die sächsischen und preußischen Zweiachser bei den Abteilwagen', () => {
   render(<LandingPage />);
   fireEvent.click(screen.getByRole('button', { name: 'Reisezugwagen' }));
   const section = within(screen.getByRole('region', { name: 'Abteilwagen' }));
   for (const [title, variant] of [
+    ['AB', 'pr 91 · I 9'],
+    ['BC', 'pr 91'],
+    ['C', 'pr 91 · I 11'],
+    ['AB', 'pr 83 · I 4'],
+    ['AB', 'pr 83 · I 9'],
+    ['BC', 'pr 83 · I 11'],
+    ['C', 'pr 83 · I 12'],
+    ['C', 'pr 83 · I 10'],
     ['C', 'Sa 95'],
     ['BC', 'Sachsen 1901'],
   ]) {
     const card = within(
       section.getByRole('heading', { name: title }).closest('article')!,
     );
-    expect(card.getByText(variant)).toBeTruthy();
-    expect(card.getByText('Sachsen')).toBeTruthy();
+    fireEvent.click(card.getByRole('radio', { name: variant }));
+    expect(card.getByText(variant, { selector: 'p' })).toBeTruthy();
+    expect(
+      card.getByText(variant.startsWith('pr') ? 'Preußen' : 'Sachsen'),
+    ).toBeTruthy();
   }
 });
 
 it.each([
+  ['Bi', 'bad 12'],
+  ['Ci', 'bad 01'],
+  ['BCi', 'bad 11'],
+  ['ABi', 'pr 96 · Bühne und Vorbau'],
+  ['ABi', 'pr 96 · Vorbauten'],
+  ['ABi', 'pr 84'],
+  ['ABi', 'pr 91'],
+  ['Ci', 'pr 91'],
+  ['BCi', 'pr 91 · Bühnen'],
+  ['BCi', 'pr 91 · Vorbauten'],
+  ['BCi', 'pr 86 · I 5'],
+  ['Ci', 'pr 86 · I 9'],
+  ['Di', 'pr 91 · I 8'],
+  ['Di', 'pr 94 · I 8a'],
+  ['Di', 'pr 86 · I 10'],
+  ['BCi', 'pr 86'],
+  ['Ci', 'pr 86'],
+  ['Ci', 'pr 86b'],
+  ['Di', 'pr 86'],
+  ['Di', 'bad 11'],
   ['Ci', 'wü 05'],
   ['Di', 'wü 08'],
+  ['Litera A', 'I./II. Klasse'],
+  ['Litera B', 'II. Klasse · zitronengelb'],
+  ['Litera B', 'II. Klasse · olivgrün'],
+  ['Litera C', 'III. Klasse'],
+  ['Litera C', 'IV. Klasse'],
   ['Litera E', 'Doppelfenster'],
   ['Litera E4', 'Umzeichnung'],
   ['BC', 'BC 39 · BCCi'],
   ['C4', 'C4 72 · Wü 99 · IV. Klasse'],
-])('zeigt den württembergischen Durchgangswagen %s', (title, variant) => {
+])('zeigt den Durchgangswagen %s %s', (title, variant) => {
   render(<LandingPage />);
   fireEvent.click(screen.getByRole('button', { name: 'Reisezugwagen' }));
   const section = within(
@@ -731,8 +774,31 @@ it.each([
   const card = within(
     section.getByRole('heading', { name: title }).closest('article')!,
   );
-  expect(card.getByText(variant)).toBeTruthy();
-  expect(card.getByText('Württemberg')).toBeTruthy();
+  if (
+    title === 'ABi' ||
+    title === 'Ci' ||
+    title === 'BCi' ||
+    title === 'Di' ||
+    title === 'Litera B' ||
+    title === 'Litera C'
+  ) {
+    expect(card.getAllByRole('radio')).toHaveLength(
+      ({ Ci: 9, Di: 7, BCi: 8, ABi: 5 } as Record<string, number>)[title] ?? 2,
+    );
+    const option = card.getByRole('radio', { name: variant });
+    fireEvent.click(option);
+    expect(option.getAttribute('aria-checked')).toBe('true');
+  }
+  expect(card.getByText(variant, { selector: 'p' })).toBeTruthy();
+  expect(
+    card.getByText(
+      variant.startsWith('pr')
+        ? 'Preußen'
+        : variant.startsWith('bad')
+          ? 'Baden'
+          : 'Württemberg',
+    ),
+  ).toBeTruthy();
 });
 
 it('zeigt je Bahnverwaltung nur besetzte Fahrzeuggruppen', () => {

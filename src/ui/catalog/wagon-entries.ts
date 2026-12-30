@@ -12,7 +12,7 @@ import {
 } from '../../shared/flat-wagon-variants';
 import { wagonGoods } from '../common/wagon-goods';
 import { commodityName } from '../../shared/commodity-name';
-import { localCars, swabianModels } from '../../shared/bay-local-spec';
+import { localCars, releasedPlatforms } from '../../shared/bay-local-spec';
 import { workVariants, workVariant } from '../../shared/work-wagon-variants';
 import { railways } from '../../shared/railways';
 import { offers } from '../../simulation/procurement';
@@ -33,8 +33,11 @@ function mark(value: string, label: string, assumed: string[]) {
 }
 
 function gameUse(c: WagonClass) {
-  if (c.key === 'wueGep') return 'Expressgut · beschaffbar';
-  if (Object.hasOwn(swabianModels, c.key)) return 'Personenzug · beschaffbar';
+  if (c.key === 'prPPost86') return 'Post · beschaffbar';
+  if (c.key === 'wueGep' || c.key === 'prPwi99')
+    return 'Expressgut · beschaffbar';
+  if (Object.hasOwn(releasedPlatforms, c.key))
+    return 'Personenzug · beschaffbar';
   if (Object.hasOwn(localCars, c.key)) return 'Lokalbahn · beschaffbar';
   if (c.key === 'pw4u') return 'D-Zug · beschaffbar';
   if (['pw', 'pw3', 'pw4', 'bay06', 'sax241a', 'sax241b'].includes(c.key))

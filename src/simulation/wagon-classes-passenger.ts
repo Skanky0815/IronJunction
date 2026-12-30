@@ -1,7 +1,11 @@
 import { PW4_LENGTH, PW4_BOGIE } from '../shared/pw4-templates';
 import { pw4Wagons } from './wagon-classes-pw4';
 import { corridorWagons } from './wagon-classes-corridor';
-import { COACH_TEMPLATES } from '../shared/coach-templates';
+import {
+  bccModels,
+  ccModels,
+  COACH_TEMPLATES,
+} from '../shared/coach-templates';
 import type { WagonDraft } from './wagon-classes';
 
 type Spec = Omit<WagonDraft, 'group' | 'assumed' | 'loads' | 'model'> & {
@@ -39,6 +43,28 @@ function saxonC4(key: 'sax3322' | 'saxOne' | 'saxC13') {
       : 'Sächsischer Vierachser mit Bremserhaus und zehn Abteilen, davon ' +
         (one ? 'eins' : 'zwei') +
         ' zwischen den Aborten.',
+    assumed: ['Eigengewicht', 'Sitzplätze'],
+  });
+}
+function laterCompartment(key: keyof typeof bccModels | keyof typeof ccModels) {
+  const mixed = key === 'bcc05' || key === 'bcc07';
+  return coach({
+    key,
+    ...COACH_TEMPLATES[key],
+    model: mixed ? bccModels[key] : ccModels[key],
+    mark: mixed ? 'BCC' : 'CC',
+    name: mixed
+      ? 'Preußischer Abteilwagen II./III. Klasse'
+      : 'Preußischer Abteilwagen III. Klasse',
+    cab: 'always',
+    shape: 'compartment',
+    axles: 4,
+    weight: 34,
+    capacity: 0,
+    seats: mixed ? '18 II. · 48 III. Klasse' : '72 III. Klasse',
+    info: mixed
+      ? 'Drei Abteile der II. und sechs der III. Klasse mit eigenen Außentüren und drei Aborten.'
+      : 'Neun Abteile der III. Klasse mit eigenen Außentüren und fünf Aborten.',
     assumed: ['Eigengewicht', 'Sitzplätze'],
   });
 }
@@ -158,6 +184,10 @@ export const passengerWagons: WagonDraft[] = [
     info: 'Polsterklasse-Drehgestellwagen nach Musterblatt D.I.21 mit drei Aborten. Die sieben Türen der Spielgrafik sind eine vereinfachte Aufteilung nach Modellreferenz.',
     assumed: ['Eigengewicht'],
   }),
+  laterCompartment('bcc05'),
+  laterCompartment('bcc07'),
+  laterCompartment('cc04'),
+  laterCompartment('cc06'),
   saxonC4('sax3322'),
   saxonC4('saxOne'),
   saxonC4('saxC13'),

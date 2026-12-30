@@ -305,7 +305,7 @@ export function placedPost(yaw: number, inside: boolean, loaded = false) {
       wagonEndStep(-1, -1, { x: 0, y: 1.254 }, iron, black),
       p(-beam),
     ),
-    platform(1, h, beam),
+    ...platform(1, h, beam),
     platformBrake(beam),
     ...sides.flatMap((s) => [
       entryGate(1, s, h, beam),

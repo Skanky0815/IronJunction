@@ -1,3 +1,4 @@
+import { earlyCar } from '../../shared/wue-early';
 import { bay310Style, saxonStyle } from '../../shared/flat-wagon-variants';
 import { workVariant } from '../../shared/work-wagon-variants';
 import { railways } from '../../shared/railways';
@@ -15,6 +16,7 @@ export const normalize = (text: string) =>
     .replace(/[\s.·()-]+/g, '');
 
 function mark(c: WagonClass) {
+  if (earlyCar(c.key)) return c.model;
   if (c.key === 'wueBC39' || c.key === 'wueC72') return c.model;
   return c.mark.split(' Bay ')[0];
 }
@@ -38,6 +40,10 @@ function saxonCompartment(c: WagonClass) {
     return 'Sachsen · 141a · ein Zwischenabteil · III. Klasse';
 }
 function coach(c: WagonClass) {
+  if (c.key === 'cc04' || c.key === 'cc06')
+    return 'Preußen · C4 Pr ' + c.key.slice(-2) + ' · III. Klasse';
+  if (c.key === 'bcc05' || c.key === 'bcc07')
+    return 'Preußen · BC4 Pr ' + c.key.slice(-2) + ' · II./III. Klasse';
   const saxon = saxonCompartment(c);
   if (saxon) return saxon;
   if (c.key === 'pr1184') return 'Preußen · Ic3 · II./III. Klasse';

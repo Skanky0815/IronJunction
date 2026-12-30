@@ -1,3 +1,11 @@
+import { earlyKeys } from '../shared/wue-early';
+import { badenKeys } from '../shared/baden-local';
+import {
+  prCompartment,
+  prCompartmentKeys,
+  prLocalKeys,
+  prVan,
+} from '../shared/pr-local';
 export type WagonLocomotive = 'T 3' | 'T 11' | 'P 8';
 
 export type WagonType = {
@@ -103,7 +111,12 @@ export const WAGON_TYPES: WagonType[] = [
   coaches('post', 'Post', ['post'], 'T 11', ['Post']),
   coaches('post4u', 'Post4ü', ['post4u'], 'P 8', ['Post']),
   coaches('pwpost', 'PwPost', ['pwpost'], 'T 11', ['Post']),
-  coaches('cc', 'CC, ABC4 und AB4', ['cc', 'abc4', 'ab4'], 'P 8'),
+  coaches(
+    'cc',
+    'CC, BCC, ABC4 und AB4',
+    ['cc', 'abc4', 'ab4', 'bcc05', 'bcc07', 'cc04', 'cc06'],
+    'P 8',
+  ),
   coaches(
     'sax-abteil',
     'Sächsische Abteilwagen',
@@ -159,10 +172,25 @@ export const WAGON_TYPES: WagonType[] = [
   coaches(
     'wue-lokal',
     'Württembergische Durchgangswagen',
-    ['ci05', 'di08', 'wueE', 'wueE4', 'wueBC39', 'wueC72'],
+    ['ci05', 'di08', 'wueE', 'wueE4', 'wueBC39', 'wueC72', ...earlyKeys],
     'T 11',
   ),
   coaches('wue-gep', 'GEP 13', ['wueGep'], 'T 11', ['Expressgut']),
+  coaches('bad-lokal', 'Badische Durchgangswagen', badenKeys, 'T 11'),
+  coaches('pr-abteil', 'Preußische Abteilwagen', prCompartmentKeys, 'T 11'),
+  coaches(
+    'pr-lokal',
+    'Preußische Durchgangswagen',
+    prLocalKeys.filter((key) => !prVan(key) && !prCompartment(key)),
+    'T 11',
+  ),
+  coaches(
+    'pr-gep',
+    'Preußische Post- und Gepäckwagen',
+    ['prPPost86', 'prPwi99'],
+    'T 11',
+    ['Post', 'Expressgut'],
+  ),
   coaches('gwl', 'GwL Bay 96', ['gwl'], 'T 11', ['Expressgut']),
   coaches('pwpostl', 'PwPostL Bay 06', ['pwpostl'], 'T 11', ['Post']),
   coaches('bay-gepaeck', 'Pw4ü Bay 06', ['bay06'], 'P 8', ['Gepäck']),

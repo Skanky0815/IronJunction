@@ -10,7 +10,7 @@ import { unionNumber } from '../shared/t13-layout';
 import { locomotiveFamily } from '../shared/locomotive-families';
 import { bay243Number } from '../shared/bay243';
 import { bay339Number, isBay339 } from '../shared/bay339';
-import { localCars, swabianModels } from '../shared/bay-local-spec';
+import { localCars, releasedPlatforms } from '../shared/bay-local-spec';
 import { bayCars } from '../shared/bay-coach-step';
 import { deliveryRoute, deliveryReason } from './delivery-route';
 import type { Railway } from '../shared/railways';
@@ -65,6 +65,10 @@ const PERSON_OFFERS = [
   'cc',
   'abc4',
   'ab4',
+  'bcc05',
+  'bcc07',
+  'cc04',
+  'cc06',
   'sax3322',
   'saxOne',
   'saxAB97',
@@ -76,7 +80,7 @@ const PERSON_OFFERS = [
   'saxBC01',
   ...Object.keys(bayCars),
   ...Object.keys(localCars),
-  ...Object.keys(swabianModels),
+  ...Object.keys(releasedPlatforms),
   'sax09',
   'sax10',
   ...Object.keys(threeAxle),
@@ -156,7 +160,7 @@ function saxonNumber(key: keyof typeof saxCoaches, serial: number) {
 }
 const wagonStarts: Partial<Record<string, number>> = {
   ...Object.fromEntries(
-    Object.entries(swabianModels).map(([id, c]) => [id, Number(c.number)]),
+    Object.entries(releasedPlatforms).map(([id, c]) => [id, Number(c.number)]),
   ),
   saxAB97: 101,
   saxBC97: 1101,
@@ -166,8 +170,23 @@ const wagonStarts: Partial<Record<string, number>> = {
   saxC95: 1785,
   saxBC01: 1189,
 };
+function pairedNumber(c: WagonClass, p: Purchase) {
+  if (c.key === 'cc04' || c.key === 'cc06')
+    return 'CC ' + (404 + 2 * (p.serial - 1));
+  if (c.key === 'bcc05' || c.key === 'bcc07')
+    return 'BCC ' + (305 + 2 * (p.serial - 1));
+  if (c.key === 'wueC' || c.key === 'wueCIV')
+    return 'C ' + (2 * p.serial - Number(c.key === 'wueC'));
+  if (c.key === 'wueB' && p.serial >= 100)
+    return 'B ' + (101 + 2 * (p.serial - 100));
+  if (c.key === 'wueBOlive' && p.serial > 1)
+    return 'B ' + (100 + 2 * (p.serial - 1));
+}
 function wagonNumber(c: WagonClass, p: Purchase) {
+  const paired = pairedNumber(c, p);
+  if (paired) return paired;
   const start = wagonStarts[c.key];
+  const step = c.key === 'prCi86' || c.key === 'prCi86b' ? 2 : 1;
   const serial =
     c.key === 'ab6u' || c.key === 'wl6u'
       ? CORRIDOR_COACH_TEMPLATES[c.key].number
@@ -177,7 +196,7 @@ function wagonNumber(c: WagonClass, p: Purchase) {
         ' ' +
         String(Number(serial) + p.serial - 1).padStart(serial.length, '0')
     : start !== undefined
-      ? c.mark + ' ' + (start + p.serial - 1)
+      ? c.mark + ' ' + (start + step * (p.serial - 1))
       : c.key === 'sax3322' || c.key === 'saxOne'
         ? c.mark +
           ' ' +

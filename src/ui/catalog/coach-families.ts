@@ -1,3 +1,6 @@
+import { prLocalKeys, prVan, prCompartment } from '../../shared/pr-local';
+import { badenCars } from '../../shared/baden-local';
+import { earlyKeys } from '../../shared/wue-early';
 import {
   twoAxleCompartments,
   fourAxleCompartments,
@@ -20,9 +23,19 @@ export const COACH_FAMILIES = [
     keys: Object.keys(localCars),
   },
   {
+    id: 'pr-local',
+    title: 'Preußische Nebenbahnwagen',
+    keys: prLocalKeys.filter((k) => !prVan(k) && !prCompartment(k)),
+  },
+  {
+    id: 'bad-local',
+    title: 'Badische Durchgangswagen',
+    keys: Object.keys(badenCars),
+  },
+  {
     id: 'wue-american',
     title: 'Württembergische Vierachser',
-    keys: Object.keys(americanCars),
+    keys: [...Object.keys(americanCars), ...earlyKeys],
   },
   {
     id: 'wue-local',
@@ -32,7 +45,12 @@ export const COACH_FAMILIES = [
   {
     id: 'mail',
     title: 'Bahnpostwagen',
-    keys: ['post', 'post4u', 'pwpost', 'pwpostl'],
+    keys: ['post', 'post4u', 'pwpost', 'pwpostl', 'prPPost86'],
+  },
+  {
+    id: 'baggage-two-axle',
+    title: 'Zweiachsige Gepäckwagen',
+    keys: ['pw', 'prPwi99'],
   },
   {
     id: 'baggage-four-axle',
@@ -71,7 +89,7 @@ export const COACH_FAMILIES = [
   {
     id: 'compartment-two-axle',
     title: 'Zweiachsige Abteilwagen',
-    keys: twoAxleCompartments,
+    keys: [...twoAxleCompartments, ...prLocalKeys.filter(prCompartment)],
   },
   {
     id: 'compartment-three-axle',

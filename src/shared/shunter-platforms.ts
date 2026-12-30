@@ -1,3 +1,4 @@
+import { prCompartment } from './pr-local';
 import { DII } from './dii-geometry';
 import { BAY55 } from './bay55-geometry';
 import { G34H } from './g34h-geometry';
@@ -28,7 +29,7 @@ import {
   gwl,
   bayPost,
   localCars,
-  swabianModels,
+  releasedPlatforms,
   localModels,
   type LocalKey,
 } from './bay-local-spec';
@@ -105,6 +106,10 @@ export const SHUNTER_PLATFORMS = new Set([
   'cc',
   'abc4',
   'ab4',
+  'bcc05',
+  'bcc07',
+  'cc04',
+  'cc06',
   'sax3322',
   'saxOne',
   'saxAB97',
@@ -116,7 +121,7 @@ export const SHUNTER_PLATFORMS = new Set([
   'saxBC01',
   ...Object.keys(bayCars),
   ...Object.keys(localCars),
-  ...Object.keys(swabianModels),
+  ...Object.keys(releasedPlatforms),
   'sax09',
   'sax10',
   ...Object.keys(threeAxle),
@@ -332,6 +337,14 @@ export const locoSlot = (model: string, end: 1 | -1) =>
   SHUNTER_LOCO_SLOTS[model]?.[end > 0 ? 'front' : 'rear'] ?? null;
 
 export function localDeck(key: LocalKey, end: number) {
+  if (prCompartment(key))
+    return { x: end * (localModels[key].half - 0.21), y: end * 1.72, z: 0.715 };
+  if (end < 0 && (key === 'prPwi99' || key === 'prPPost86'))
+    return {
+      x: -localModels[key].length / 2 + 0.65 - FRONT_STEP.reach,
+      y: -FRONT_STEP.y,
+      z: FRONT_STEP.top,
+    };
   return { x: end * (localModels[key].half + 0.4), y: end * 0.92, z: 1.205 };
 }
 

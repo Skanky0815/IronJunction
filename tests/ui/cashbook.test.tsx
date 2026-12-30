@@ -108,10 +108,23 @@ describe('Kassenbuch', () => {
     ['abc4', '37.400 M', 37400],
     ['ab4', '37.400 M', 37400],
     ['wueGep', '17.600 M', 17600],
+    ['wueA', '22.000 M', 22000],
+    ['wueB', '22.000 M', 22000],
+    ['wueBOlive', '22.000 M', 22000],
+    ['wueC', '22.000 M', 22000],
+    ['wueCIV', '22.000 M', 22000],
     ['wueBC39', '22.000 M', 22000],
     ['wueC72', '22.000 M', 22000],
     ['wueE', '16.500 M', 16500],
     ['wueE4', '16.500 M', 16500],
+    ['badBi12', '16.500 M', 16500],
+    ['badCi01', '16.500 M', 16500],
+    ['badBCi11', '16.500 M', 16500],
+    ['badDi11', '16.500 M', 16500],
+    ['prBCi86', '11.000 M', 11000],
+    ['prCi86', '11.000 M', 11000],
+    ['prCi86b', '11.000 M', 11000],
+    ['prDi86', '11.000 M', 11000],
     ['ci05', '16.500 M', 16500],
     ['di08', '16.500 M', 16500],
     ['bcl05', '9.200 M', 9200],
@@ -156,7 +169,7 @@ describe('Kassenbuch', () => {
       );
       tab('Beschaffung');
       tab('Personen- und Gepäckwagen');
-      expect(document.querySelectorAll('.catalog-family')).toHaveLength(15);
+      expect(document.querySelectorAll('.catalog-family')).toHaveLength(17);
       const c = wagonClasses.find((c) => c.key === key)!;
       const { title, variant } = wagonPresentation(c);
       const button = openVariant(`${title} · ${variant} kaufen`);
