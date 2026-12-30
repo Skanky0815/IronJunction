@@ -6,7 +6,7 @@ export const G9 = {
   drivers: [1.377, 2.977, 4.327, 5.877],
   shift: (G80.length - 16.758) / 2,
 };
-export type GoodsVariant = boolean | 'g9' | 'g71' | 'g72';
+export type GoodsVariant = boolean | 'g9' | 'g71' | 'g72' | 'g73';
 
 export const G71 = {
   model: 'Preußische G 7.1',
@@ -26,13 +26,30 @@ export const G72 = {
   shift: (G80.length - 16.62) / 2,
   drivers: [...G71.drivers],
 };
-export const isG7 = (key: GoodsVariant) => key === 'g71' || key === 'g72';
+const bodyDrop = 0.15;
+export const G73 = {
+  bodyDrop,
+  ...G72,
+  model: 'Preußische G 7.3',
+  length: 16.318,
+  shift: (G80.length - 16.318) / 2,
+  pilot: 7.79,
+  setback: 0.31,
+  sand: 5.07,
+  stack: 7.16,
+  stackZ: 4.37 - bodyDrop,
+  pilotRadius: 0.5,
+};
+export const isG7 = (key: GoodsVariant) =>
+  key === 'g71' || key === 'g72' || key === 'g73';
 export function wetGoods(key: GoodsVariant) {
   if (key === 'g72') return G72;
+  if (key === 'g73') return G73;
   return key === 'g71' ? G71 : key === 'g9' ? G9 : undefined;
 }
 export function goodsVariant(model: string): GoodsVariant {
   if (model === G72.model) return 'g72';
+  if (model === G73.model) return 'g73';
   return model === G71.model
     ? 'g71'
     : model === G9.model

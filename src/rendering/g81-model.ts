@@ -1,3 +1,4 @@
+import { g73Part, pilotParts, g73Anchors } from './g73-model';
 import { compoundFittings } from './g72-fittings';
 import { driverReservoir } from './g72-cab';
 import { g9Part, g9Anchors } from './g9-model';
@@ -35,9 +36,16 @@ function upperBody(motion: G81Motion, short: GoodsVariant) {
       false,
       !short || isG7(short),
       short ? -1.93 : -1.94,
-      short === 'g72',
+      short === 'g72' || short === 'g73',
+      short === 'g73',
     ),
-    ...(short ? shortTender(isG7(short), short === 'g72') : g81Tender()),
+    ...(short
+      ? shortTender(
+          isG7(short),
+          short === 'g72' || short === 'g73',
+          short === 'g73',
+        )
+      : g81Tender()),
     ...g81Details(),
     ...(short ? earlyFittings() : g81Fittings()),
   ];
@@ -59,10 +67,12 @@ function chassis(motion: G81Motion, short: GoodsVariant) {
   ];
 }
 export function modelAnchors(variant: G81Variant, short: GoodsVariant) {
+  if (short === 'g73') return g73Anchors(variant);
   if (wetGoods(short)) return g9Anchors(variant, wetGoods(short));
   return short ? shortAnchors(variant) : g81Anchors(variant);
 }
-export function shortParts(parts: Part[], short: GoodsVariant) {
+export function shortParts(parts: Part[], short: GoodsVariant): Part[] {
+  if (short === 'g73') return shortParts(parts, 'g72').map(g73Part);
   const g = wetGoods(short);
   return parts
     .filter((p) => keepShortPart(p) && (!isG7(short) || keepG71Part(p)))
@@ -86,6 +96,7 @@ export function g81Parts(
     ...(variant === 'chassis' ? [] : upperBody(motion, short)),
   ];
   const ready = short ? shortParts(parts, short) : parts;
+  if (short === 'g73') ready.push(...pilotParts(motion.rotation, true));
   if (short === 'g72') ready.push(driverReservoir());
   if (short === 'g72' && variant !== 'chassis')
     ready.push(...compoundFittings());

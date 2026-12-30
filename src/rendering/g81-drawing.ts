@@ -2,6 +2,7 @@ import {
   isG7,
   G71,
   G72,
+  G73,
   wetGoods,
   type GoodsVariant,
 } from '../shared/g9-geometry';
@@ -75,10 +76,8 @@ export function plaques(variant: G81Variant, short: GoodsVariant) {
     signs[0][2] = 0.818;
     signs[3][3] -= G71.tenderDrop / 2;
   }
-  if (short === 'g72') {
-    signs[0] = ['front', 7.285 - G72.shift, 0.845, 2.43];
-    signs[3][1] = (G72.tank.back + G72.tank.front) / 2 + G72.shift;
-  }
+  if (wet && (short === 'g72' || short === 'g73'))
+    compoundPlaques(signs, wet.shift, short === 'g73');
   return signs.filter((p) =>
     variant === 'engine'
       ? p[1] > -2.63
@@ -86,6 +85,17 @@ export function plaques(variant: G81Variant, short: GoodsVariant) {
         ? p[1] < -2.63
         : true,
   );
+}
+
+function compoundPlaques(signs: Plaque[], shift: number, early: boolean) {
+  signs[0] = early
+    ? ['front', 7.285 - shift, 0.897, 2.755 - G73.bodyDrop]
+    : ['front', 7.285 - shift, 0.845, 2.43];
+  signs[3][1] = (G72.tank.back + G72.tank.front) / 2 + shift;
+  if (early) {
+    signs[1][3] = 1.96;
+    signs[2][3] = 1.64;
+  }
 }
 
 function engineLayer(

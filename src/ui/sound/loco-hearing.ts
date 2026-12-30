@@ -66,7 +66,9 @@ function heard(v: Vehicle, c: Consist, placement: Placement): AudibleLoco {
       (2 * Math.PI * steamPoints(v).radius) /
       (v.model === 'Preußische T 6'
         ? 6
-        : v.model === 'Preußische P 3.2' || v.model === 'Preußische G 7.2'
+        : v.model === 'Preußische P 3.2' ||
+            v.model === 'Preußische G 7.2' ||
+            v.model === 'Preußische G 7.3'
           ? 2
           : BEATS_PER_TURN),
   };

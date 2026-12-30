@@ -109,12 +109,16 @@ function side(s: number, drop: number) {
     ),
   ];
 }
-export function shortTender(single = false, compound = false): Part[] {
+export function shortTender(
+  single = false,
+  compound = false,
+  early = false,
+): Part[] {
   const drop = single ? G71.tenderDrop : 0;
   return [
     g81Part(
       'tender-tank',
-      compound ? compoundTank() : tankBody(drop),
+      compound ? compoundTank(early) : tankBody(drop),
       'tender',
     ),
     g81Part(
@@ -162,7 +166,7 @@ function tankBody(drop: number) {
 }
 
 const { back, front, divider } = G72.tank;
-function compoundTank() {
+function compoundTank(early: boolean) {
   return [
     box(back, -1.3, 1.23, front - back, 2.6, 1.09, green),
     box(back, -1.24, 2.32, divider - back, 2.48, G72.waterLift, green),
@@ -170,22 +174,24 @@ function compoundTank() {
     box(front, -1.25, 1.23, -2.053 - front, 2.5, 1.19, green),
     box(front, -1.25, 2.42, -2.053 - front, 2.5, 0.035, greenLight),
     box(-2.053, -1.26, 1.23, 0.51, 2.52, 0.06, black),
-    ...sides.flatMap(compoundWall),
+    ...sides.flatMap((s) => compoundWall(s, early)),
   ];
 }
-function compoundWall(s: number) {
+function compoundWall(s: number, early: boolean) {
   const y = s * 1.3,
     at = (x: number, z: number) => p(x, s * 1.302, z);
   const seam = [
-    at(back + 0.12, 2.44),
-    at(-5.02, 2.44),
+    at(back + 0.12, early ? 2.54 : 2.44),
+    at(early ? -5.62 : -5.02, early ? 2.54 : 2.44),
     at(-3.06, 1.71),
     at(front - 0.12, 1.71),
   ];
   return [
     box(back, y - s * 0.03 - 0.03, 2.32, front - back, 0.06, 0.39, green),
     box(back, y - 0.036, 2.71, front - back, 0.072, 0.04, greenLight),
-    ...lining(back + 0.1, front - 0.1, s * 1.307, 1.34, 2.61),
+    ...(early
+      ? earlyTenderSide(s)
+      : lining(back + 0.1, front - 0.1, s * 1.307, 1.34, 2.61)),
     ...seam.slice(1).map((b, i) => tube(seam[i], b, 0.009, greenLight)),
     ...[-5.92, -5.02, -4.13, -3.24].map((x) =>
       tube(at(x, 1.38), at(x, 2.57), 0.007, green),
@@ -198,5 +204,18 @@ function compoundBunker(drop: number) {
     box(divider, -1.24, 2.32, 0.06, 2.48, 0.43, green),
     box(front - 0.06, -1.24, 2.32, 0.06, 2.48, 0.43, green),
     ...heap(drop, divider + 0.06, front - 0.06, 1.24),
+  ];
+}
+
+function earlyTenderSide(s: number) {
+  const at = (x: number, z: number) => p(x, 1.314 * s, z);
+  return [
+    ...[back + 0.07, front - 0.07].map((x) =>
+      box(x - 0.02, s * 1.3 - 0.017, 1.235, 0.04, 0.034, 1.47, greenLight),
+    ),
+    tube(at(-2.15, 2.52), at(-2.19, 2.59), 0.019, black),
+    tube(at(-2.19, 2.59), at(-2.28, 2.59), 0.019, black),
+    tube(at(-2.28, 2.59), at(-2.32, 2.52), 0.019, black),
+    tube(at(-2.32, 2.52), at(-2.32, 1.3), 0.019, black),
   ];
 }

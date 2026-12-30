@@ -1,4 +1,4 @@
-import { G9, G71, G72 } from './g9-geometry';
+import { G9, G71, G72, G73 } from './g9-geometry';
 import { G80 } from './g80-geometry';
 import { BAY55 } from './bay55-geometry';
 import { G34H } from './g34h-geometry';
@@ -106,6 +106,7 @@ const g3Parts = (k: number): VehiclePart[] => [
 
 function tenderFraction(model: string) {
   if (model === G72.model) return G80.tenderLength / G72.length;
+  if (model === G73.model) return G80.tenderLength / G73.length;
   if (model === G71.model) return G80.tenderLength / G71.length;
   if (model === G9.model) return G80.tenderLength / G9.length;
   if (model === G80.model) return G80.tenderLength / G80.length;

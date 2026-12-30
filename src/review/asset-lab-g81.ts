@@ -24,7 +24,7 @@ const g7Key = () => {
     typeof location === 'undefined'
       ? null
       : new URLSearchParams(location.search).get('setup');
-  return key === 'g71' || key === 'g72' ? key : null;
+  return key === 'g71' || key === 'g73' || key === 'g72' ? key : null;
 };
 export const g9Setup = () =>
   typeof location !== 'undefined' &&
@@ -57,7 +57,7 @@ export function g81Catalogue(
     front: 'Frontansicht',
     rear: 'Rückansicht',
     chassis:
-      short === 'g71' || short === 'g72'
+      short === 'g71' || short === 'g73' || short === 'g72'
         ? 'Fahrwerk und Kuppelstangen'
         : 'Fahrwerk und Heusinger-Steuerung',
     engine: 'Lok einzeln',
@@ -204,6 +204,7 @@ function animateG81(view: LabView, asset: LabAsset, state: LabState) {
 }
 
 function goodsName(key: string) {
+  if (key === 'g73') return 'G 7.3';
   if (key === 'g72') return 'G 7.2';
   return key === 'g71'
     ? 'G 7.1'
@@ -225,7 +226,9 @@ function goodsVehicle(key: string) {
 }
 export function labGoodsVariant(kind: string): GoodsVariant {
   const key = kind.startsWith('loco:') ? kind.slice(5) : kind.split('-')[0];
-  return key === 'g72' || key === 'g71' || key === 'g9' ? key : key === 'g80';
+  return key === 'g73' || key === 'g72' || key === 'g71' || key === 'g9'
+    ? key
+    : key === 'g80';
 }
 export function goodsKey() {
   if (goodsComparison()) return 'ironjunction.assetLab.gueterloks.v1';

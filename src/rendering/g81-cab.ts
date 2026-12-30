@@ -1,3 +1,4 @@
+import { G73 } from '../shared/g9-geometry';
 import { cabBase, cabBorder, compoundFloor } from './g72-cab';
 import { G81_CAB_LINING_LOW, g81CabLining } from './g81-tender-lining';
 import { point } from './modular/assembly';
@@ -8,13 +9,13 @@ import { tenderFallPlate } from './tender-fall-plate';
 import { CAB_FLOOR, fireboxBackhead, paintedInside } from './cab-interior';
 const cabBottom = G81.cabFloorZ;
 const roofRear = -3.05;
-const fallPlate = () =>
+const fallPlate = (hingeZ: number) =>
   g81Part(
     'fall-plate',
     tenderFallPlate({
       hinge: -2.24,
       tip: -2.78,
-      hingeZ: G81.cabFloorZ,
+      hingeZ,
       tipZ: 1.27,
       half: 0.6,
     }),
@@ -35,15 +36,16 @@ export function g81Cab(
   fine = false,
   wallRear = rear,
   narrow = false,
+  early = false,
 ) {
   return [
     narrow ? compoundFloor(rear) : cabFloor(rear),
-    fallPlate(),
+    fallPlate(early ? 1.36 : G81.cabFloorZ),
     ...[-1, 1].map((s) =>
-      g81Part(`cab-side:${s}`, sideWall(s, wallRear, narrow)),
+      g81Part(`cab-side:${s}`, sideWall(s, wallRear, narrow, early)),
     ),
     g81Part('cab-front', frontWall()),
-    g81Part('cab-roof', roof()),
+    g81Part('cab-roof', roof(early ? -2.52 : roofRear)),
     g81Part(
       'cab-lining',
       narrow
@@ -56,20 +58,21 @@ export function g81Cab(
     ]),
   ];
 }
-function sideWall(side: number, rear: number, narrow: boolean) {
-  const left = narrow ? -1.65 : -1.74,
-    right = narrow ? -0.99 : -1.01,
-    width = narrow ? 0.49 : 0.63;
+function sideWall(side: number, rear: number, narrow: boolean, early: boolean) {
+  const left = early ? -1.77 : narrow ? -1.65 : -1.74,
+    right = early ? -1.1 : narrow ? -0.99 : -1.01,
+    width = early ? 0.53 : narrow ? 0.49 : 0.63;
 
   const y = side * 1.265 - 0.035,
     long = -0.18 - rear;
-  const front = right + width;
+  const front = right + width,
+    bottom = early ? 1.36 + G73.bodyDrop : cabBottom;
   return [
     ...paintedInside(
       [
-        ...(narrow
+        ...(narrow && !early
           ? cabBase(side)
-          : [box(rear, y, cabBottom, long, 0.07, 2.5 - cabBottom, G81.green)]),
+          : [box(rear, y, bottom, long, 0.07, 2.5 - bottom, G81.green)]),
         box(rear, y, 3.27, long, 0.07, 0.25, G81.green),
         box(rear, y, 2.5, left - rear, 0.07, 0.77, G81.green),
         box(left + width, y, 2.5, right - left - width, 0.07, 0.77, G81.green),
@@ -105,21 +108,24 @@ function windowTrim(x: number, y: number, width: number, open: boolean) {
 function frontWall() {
   return archedCabFront({ ...G81, bottom: cabBottom });
 }
-function roof() {
+function roof(rear: number) {
   return Array.from({ length: 20 }, (_, i) => {
     const a = -1.39 + (i * 2.78) / 20,
       b = a + 2.78 / 20;
-    return [roofStrip(a, b), ...[roofRear, -0.12].map((x) => roofEnd(x, a, b))];
+    return [
+      roofStrip(a, b, rear),
+      ...[rear, -0.12].map((x) => roofEnd(x, a, b)),
+    ];
   }).flat();
 }
 const roofHeight = (y: number) => 3.52 + 0.24 * (1 - (y / 1.39) ** 2);
-function roofStrip(a: number, b: number) {
+function roofStrip(a: number, b: number, rear: number) {
   return surface(
     [
-      point(roofRear, a, roofHeight(a)),
+      point(rear, a, roofHeight(a)),
       point(-0.12, a, roofHeight(a)),
       point(-0.12, b, roofHeight(b)),
-      point(roofRear, b, roofHeight(b)),
+      point(rear, b, roofHeight(b)),
     ],
     G81.roof,
   );

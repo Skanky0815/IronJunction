@@ -31,7 +31,7 @@ export function g81PreviewMotion(asset: LabAsset, state: LabState): G81Motion {
   return {
     rotation: ['rolling', 'reverseRolling'].includes(p.value)
       ? ((p.value === 'rolling' ? -1 : 1) * time * (6 / 3.6)) /
-        (/^(g7[12]-|loco:g7[12]$)/.test(asset.kind)
+        (/^(g7[123]-|loco:g7[123]$)/.test(asset.kind)
           ? G71.radius
           : asset.kind.startsWith('g9-') || asset.kind === 'loco:g9'
             ? G9.radius

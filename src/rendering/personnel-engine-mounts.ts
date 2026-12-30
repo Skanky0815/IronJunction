@@ -176,6 +176,7 @@ const TURNED: Record<string, [number, number]> = {
   'Preußische T 11': [0.85, 0.08],
   'Preußische G 7.1': [0.65, 0],
   'Preußische G 7.2': [0.65, 0],
+  'Preußische G 7.3': [0.65, 0],
   'Preußische G 9': [0.65, 0],
   'Preußische G 8': [0.65, 0],
   'Preußische G 8.1': [0.65, 0],

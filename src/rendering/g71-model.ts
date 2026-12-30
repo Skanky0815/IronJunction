@@ -20,14 +20,12 @@ function insetFront(shape: Part['shapes'][number]) {
   return shape;
 }
 
-export function g71Cab(floor = 1.23) {
+export function g71Cab(floor = 1.23, inset = floor === 1.36) {
   return g81Part(
     'cab-front',
     [
-      ...(floor === 1.36
-        ? g3CabFront(floor).map(insetFront)
-        : g3CabFront(floor)),
-      ...(floor === 1.36
+      ...(inset ? g3CabFront(floor).map(insetFront) : g3CabFront(floor)),
+      ...(inset
         ? [-1, 1].map((s) =>
             box(
               0.17,
