@@ -42,6 +42,7 @@ export function runDay(
   }
   return {
     state: s,
+    diary,
     faults: [...watch.faults],
     longestPause,
     notes: player.notes,

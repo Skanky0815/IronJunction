@@ -60,9 +60,26 @@ export function writeDiary(s: GameState, p: Player, diary: Diary) {
 
 const tonnes = (n: number) => n.toFixed(1).padStart(7);
 
+function movedOf(s: GameState, g: Good) {
+  const x = storeOf(s, g.site, g.commodity);
+  return x.amount - g.start - x.produced + x.consumed;
+}
+
+export function belowMinimum(
+  s: GameState,
+  diary: Diary,
+  minimum: Record<string, number>,
+) {
+  return Object.entries(minimum).flatMap(([name, least]) => {
+    const good = diary.goods.find((g) => `${g.site} ${g.commodity}` === name)!;
+    const moved = Math.abs(movedOf(s, good));
+    return moved < least ? [`${name}: ${moved.toFixed(1)} von ${least} t`] : [];
+  });
+}
+
 function goodLine(s: GameState, g: Good) {
   const x = storeOf(s, g.site, g.commodity);
-  const moved = x.amount - g.start - x.produced + x.consumed;
+  const moved = movedOf(s, g);
   return [
     `${g.site} ${g.commodity}`.padEnd(26),
     tonnes(g.start),
