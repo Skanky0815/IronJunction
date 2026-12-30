@@ -54,7 +54,7 @@ export function FlankSection() {
       <p>
         Jede Fahrstraße schützt die Weichen, die sie befährt: Zur Weiche
         zeigende Gleissperrsignale müssen Halt zeigen, Schutzweichen müssen
-        abweisend liegen. In Falkenried schützt Fw 3 in Stellung − die Fahrten
+        abweisend liegen. In Falkenried schützt Fw 2 in Stellung − die Fahrten
         über Fw 1 zu den Gleisen 3 bis 5 vor Fahrten aus den Bahnsteiggleisen.
         Geschützte Signale zeigen am Hebel FLANKE und lassen sich nicht auf
         Fahrt stellen, bis die geschützte Weiche geräumt ist.

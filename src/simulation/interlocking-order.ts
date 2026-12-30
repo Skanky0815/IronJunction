@@ -1,4 +1,5 @@
 import type { Network, Point, Signal, Switch } from '../shared/types';
+import { sortWestToEast } from '../shared/west-to-east';
 import { sample } from './geometry';
 
 export function signalPoint(network: Network, signal: Signal): Point {
@@ -8,13 +9,6 @@ export function signalPoint(network: Network, signal: Signal): Point {
 
 export function switchPoint(network: Network, sw: Switch): Point {
   return network.nodes[sw.nodeId].point;
-}
-
-export function sortWestToEast<T>(items: T[], point: (item: T) => Point) {
-  return items
-    .map((item) => ({ item, p: point(item) }))
-    .sort((a, b) => a.p.x - b.p.x || a.p.y - b.p.y)
-    .map(({ item }) => item);
 }
 
 export function mainInterlocking(network: Network) {

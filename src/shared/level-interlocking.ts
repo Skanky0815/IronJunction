@@ -2,7 +2,7 @@ import { networkLevel } from '../levels/catalog';
 import type { Leg, Network } from './types';
 
 export type Plan = {
-  numbering?: Record<string, 'listed' | 'identifier'>;
+  numbering?: Record<string, 'identifier'>;
   ends?: string[];
   handLimits?: Record<string, Leg['direction']>;
   names?: Record<string, string>;

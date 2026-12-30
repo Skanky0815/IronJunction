@@ -3,7 +3,7 @@ import { Bot, Crosshair } from 'lucide-react';
 import { interlockingFocusPoint } from '../../rendering/interlocking-building-placement';
 import { locate } from '../../simulation/track';
 import { automaticBox, automaticTitle } from './automatic';
-import { sortWestToEast } from '../../simulation/interlocking-order';
+import { sortWestToEast } from '../../shared/west-to-east';
 import type {
   Command,
   GameState,

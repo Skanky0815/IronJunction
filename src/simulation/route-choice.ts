@@ -1,3 +1,4 @@
+import { coupledPosition } from '../shared/coupled-switches';
 import { flankNeeds } from './flank-protection';
 import type { Consist, GameState, Leg } from '../shared/types';
 import { locate, occupancy } from './track';
@@ -23,6 +24,17 @@ export function pointsOf(s: GameState, legs: Leg[], pointAt: PointAt) {
   for (const need of flankNeeds(s.network, legs))
     for (const { switchId, branch } of need.switches)
       if (!points.has(switchId)) points.set(switchId, branch);
+  return withCoupled(s, points);
+}
+
+function withCoupled(s: GameState, points: Map<string, string>) {
+  for (const [id, branch] of [...points]) {
+    const partner = coupledPosition(s.network, id, branch);
+    if (!partner) continue;
+    if ((points.get(partner.id) ?? partner.branch) !== partner.branch)
+      return null;
+    points.set(partner.id, partner.branch);
+  }
   return points;
 }
 

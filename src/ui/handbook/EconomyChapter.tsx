@@ -85,7 +85,7 @@ function TownSupply() {
       Wagen Kohle und einen Wagen Ziegel. Kohle entlädst du an der Ladestraße
       neben dem Bansen, Ziegel dahinter an der Freiladerampe. Ziehe die Wagen
       dafür bis hinter die Handweiche W22 am Güterschuppengleis vor und drücke
-      sie zurück. Stelle Fo 3 vorher auf Gleis 5, sonst wartet die Lok.
+      sie zurück. Stelle Fo 1 vorher auf Gleis 5, sonst wartet die Lok.
       Stückgut, Post, Fisch und Kartoffeln gehören an den Güterschuppen, dort
       arbeiten zwei Kolonnen. Lindenau nimmt Schotter und Schnittholz auch über
       den eigenen Bedarf hinaus ab.

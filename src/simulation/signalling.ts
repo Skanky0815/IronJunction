@@ -1,3 +1,4 @@
+import { coupledSwitch } from '../shared/coupled-switches';
 import { preparedMatches, associatedGroundSignals } from './prepared-routes';
 import type {
   Consist,
@@ -44,6 +45,14 @@ export function switchLockReason(
   s: GameState,
   switchId: string,
 ): string | null {
+  const partner = coupledSwitch(s.network, switchId);
+  return (
+    ownLockReason(s, switchId) ??
+    (partner ? ownLockReason(s, partner.id) : null)
+  );
+}
+
+function ownLockReason(s: GameState, switchId: string): string | null {
   const sw = s.network.switches.find((x) => x.id === switchId);
   if (!sw) return 'Unbekannte Weiche';
   const route = allReservations(s).find((r) =>

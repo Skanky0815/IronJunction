@@ -1,3 +1,4 @@
+import { leverOf } from '../../shared/coupled-switches';
 import {
   switchLabel,
   switchNumber,
@@ -69,10 +70,13 @@ export function PointsLeverBank({
   switches,
   ...props
 }: LeverProps & { switches: Switch[] }) {
+  const levers = switches.filter(
+    (sw) => leverOf(props.state.network, sw.id) === sw.id,
+  );
   return (
     <section className="points-unit">
       <div className="lever-bank">
-        {switches.map((sw) => (
+        {levers.map((sw) => (
           <PointsLeverSlot key={sw.id} {...props} sw={sw} />
         ))}
       </div>

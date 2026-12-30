@@ -32,11 +32,11 @@ it.each([createGame, kleinwalde])(
   },
 );
 
-it('behält beim Laden die abzweigende Lage von Fw 6 als Minusstellung', () => {
+it('behält beim Laden die abzweigende Lage von Fw 5 als Minusstellung', () => {
   const game = renderShell(createGame());
   game.select({ kind: 'interlocking', id: 'Fw' });
   const label = switchLabel(game.latest.state.network, 'W08');
-  expect(label).toBe('Fw · 6');
+  expect(label).toBe('Fw · 5');
   expect(lever(label, false).title).toContain('gerader Strang (+)');
   fireEvent.click(lever(label, false));
   expect(lever(label, true).title).toContain('Abzweig (−)');
@@ -54,13 +54,13 @@ it('behält beim Laden die abzweigende Lage von Fw 6 als Minusstellung', () => {
   lever(label, false);
 });
 
-it('führt in Falkenried über Fo 4 in + nach Gleis 5 und in − nach Gleis 4', () => {
+it('führt in Falkenried über Fo 2 in + nach Gleis 5 und in − nach Gleis 4', () => {
   const game = renderShell(createGame());
   game.select({ kind: 'interlocking', id: 'Fo' });
-  expect(lever('Fo · 4', false).title).toContain('gerader Strang (+)');
-  fireEvent.click(lever('Fo · 9', false));
+  expect(lever('Fo · 2', false).title).toContain('gerader Strang (+)');
+  fireEvent.click(lever('Fo · 5', false));
   expect(detectRoute(game.latest.state, 'N')?.edgeId).toBe('g4');
-  fireEvent.click(lever('Fo · 4', false));
-  expect(lever('Fo · 4', true).title).toContain('Abzweig (−)');
+  fireEvent.click(lever('Fo · 2', false));
+  expect(lever('Fo · 2', true).title).toContain('Abzweig (−)');
   expect(detectRoute(game.latest.state, 'N')?.edgeId).toBe('g3');
 });

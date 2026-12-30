@@ -1,3 +1,4 @@
+import { coupledPosition } from '../shared/coupled-switches';
 import { hpLockReason } from './signal-hp';
 import { signalName } from '../shared/signal-labels';
 import { switchLabel } from '../shared/switch-labels';
@@ -126,6 +127,10 @@ export function throwSwitch(s: GameState, command: CommandOf<'switch'>) {
   if (lockReason)
     throw Error(`${switchLabel(s.network, sw.id)} gesperrt: ${lockReason}.`);
   sw.active = sw.active === sw.branches[0] ? sw.branches[1] : sw.branches[0];
+  const partner = coupledPosition(s.network, sw.id, sw.active);
+  if (partner)
+    s.network.switches.find((x) => x.id === partner.id)!.active =
+      partner.branch;
   emit(
     s,
     `${switchLabel(s.network, sw.id)} gestellt: ${s.network.edges[sw.active].name}.`,

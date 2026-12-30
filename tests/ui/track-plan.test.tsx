@@ -1,3 +1,4 @@
+import { leverOf } from '../../src/shared/coupled-switches';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, it } from 'vitest';
 import { stationKeys } from '../../src/levels/catalog';
@@ -33,7 +34,9 @@ function signOnBranch(
     .map((p) => p.split(',').map(Number));
   if (!forward) points.reverse();
   const [[x, y], [endX, endY]] = points;
-  const group = plan.querySelector(`g[aria-label="Weiche ${number}"]`)!;
+  const group = plan.querySelector(
+    `g[aria-label="Weiche ${number}"]:has(circle[cx="${x}"][cy="${y}"])`,
+  )!;
   const labels = Array.from(group.querySelectorAll('.plan-position')).filter(
     (t) => {
       const [sx, sy] = center(t);
@@ -77,7 +80,7 @@ it.each(stationKeys)('zeigt alle örtlichen Weichen und Signale in %s', (id) => 
       for (const sw of switches) {
         const number = switchNumber(network, sw.id);
         const lever = bank.container.querySelector(
-          `button[data-guide="switch-${sw.id}"]`,
+          `button[data-guide="switch-${leverOf(network, sw.id)}"]`,
         )!;
         expect(lever.getAttribute('aria-label')).toBe(
           `Hebel ${box.id} · ${number} umlegen`,

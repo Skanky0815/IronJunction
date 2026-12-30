@@ -1,4 +1,5 @@
 import { signalControlsMovement } from './interlocking-system';
+import { coupledSwitch } from '../shared/coupled-switches';
 import type { Leg, Network, Signal, Switch } from '../shared/types';
 
 export const FLANK_SEARCH_DISTANCE = 300;
@@ -10,6 +11,11 @@ export type FlankNeed = {
 };
 
 type Walk = { leg: Leg; travelled: number };
+
+function startNode(network: Network, leg: Leg) {
+  const edge = network.edges[leg.edgeId];
+  return leg.direction === 1 ? edge.from : edge.to;
+}
 
 function endNode(network: Network, leg: Leg) {
   const edge = network.edges[leg.edgeId];
@@ -47,24 +53,54 @@ function legAway(network: Network, nodeId: string, edgeId: string): Leg {
   };
 }
 
-function continueAt(network: Network, walk: Walk, need: FlankNeed) {
+function guardAt(
+  network: Network,
+  sw: Switch,
+  edgeId: string,
+  need: FlankNeed,
+  unsafeEdges: Set<string>,
+) {
+  const guard = protectingSignal(network, legAway(network, sw.nodeId, sw.stem));
+  const deflecting = sw.branches.find((b) => b !== edgeId)!;
+  const unsafe = unsafeEdges.has(deflecting);
+  if (guard) need.signals.push(guard.id);
+  if (unsafe) need.switches.push({ switchId: sw.id, branch: edgeId });
+  else if (!guard) need.switches.push({ switchId: sw.id, branch: deflecting });
+  return unsafe && !guard;
+}
+
+function leadsIntoRoute(network: Network, path: Leg[]) {
+  const used = new Set(path.map((leg) => leg.edgeId));
+  const nodes = new Set(path.slice(1).map((leg) => startNode(network, leg)));
+  const crossing = network.crossings
+    .filter((c) => !c.slip && c.members.some((m) => used.has(m.edgeId)))
+    .flatMap((c) => c.members.map((m) => m.edgeId));
+  const joining = network.switches
+    .filter((sw) => nodes.has(sw.nodeId))
+    .map((sw) => coupledSwitch(network, sw.id)?.branches[1] ?? '');
+  return new Set([...crossing, ...joining].filter((id) => !used.has(id)));
+}
+
+function continueAt(
+  network: Network,
+  walk: Walk,
+  need: FlankNeed,
+  unsafeEdges: Set<string>,
+) {
   const nodeId = endNode(network, walk.leg);
   const travelled =
     walk.travelled + network.edges[walk.leg.edgeId].geometry.length;
   if (travelled > FLANK_SEARCH_DISTANCE) return [];
-  const sw = network.switches.find((x) => x.nodeId === nodeId);
-  if (sw && sw.branches.includes(walk.leg.edgeId)) {
-    const guard = protectingSignal(network, legAway(network, nodeId, sw.stem));
-    if (guard) need.signals.push(guard.id);
-    else
-      need.switches.push({
-        switchId: sw.id,
-        branch: sw.branches.find((b) => b !== walk.leg.edgeId)!,
-      });
+  const sw = network.switches.find(
+    (x) => x.nodeId === nodeId && x.branches.includes(walk.leg.edgeId),
+  );
+  if (sw && !guardAt(network, sw, walk.leg.edgeId, need, unsafeEdges))
     return [];
-  }
   const next = Object.values(network.edges).filter(
-    (e) => e.id !== walk.leg.edgeId && (e.from === nodeId || e.to === nodeId),
+    (e) =>
+      e.id !== walk.leg.edgeId &&
+      (!sw || e.id === sw.stem) &&
+      (e.from === nodeId || e.to === nodeId),
   );
   return next.map((e) => ({ leg: legAway(network, nodeId, e.id), travelled }));
 }
@@ -73,6 +109,7 @@ export function flankProtection(
   network: Network,
   sw: Switch,
   branch: string,
+  unsafeEdges = new Set<string>(),
 ): FlankNeed {
   const need: FlankNeed = { protects: sw.id, switches: [], signals: [] };
   const queue: Walk[] = [
@@ -86,7 +123,7 @@ export function flankProtection(
     visited.add(walk.leg.edgeId);
     const signal = protectingSignal(network, walk.leg);
     if (signal) need.signals.push(signal.id);
-    else queue.push(...continueAt(network, walk, need));
+    else queue.push(...continueAt(network, walk, need, unsafeEdges));
   }
   return need;
 }
@@ -101,9 +138,11 @@ function switchBetween(network: Network, from: Leg, to: Leg) {
 
 export function flankNeeds(network: Network, path: Leg[]) {
   const needs: FlankNeed[] = [];
+  const unsafeEdges = leadsIntoRoute(network, path);
   for (let i = 0; i < path.length - 1; i++) {
     const found = switchBetween(network, path[i], path[i + 1]);
-    if (found) needs.push(flankProtection(network, found.sw, found.unused));
+    if (found)
+      needs.push(flankProtection(network, found.sw, found.unused, unsafeEdges));
   }
   return needs;
 }

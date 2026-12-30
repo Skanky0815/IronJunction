@@ -1,5 +1,6 @@
 import type { Network, Signal, MovementMode } from '../shared/types';
-import { signalPoint, sortWestToEast, switchPoint } from './interlocking-order';
+import { sortWestToEast } from '../shared/west-to-east';
+import { signalPoint, switchPoint } from './interlocking-order';
 
 export type SignalStation = {
   id: string;

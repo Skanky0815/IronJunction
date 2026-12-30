@@ -1,4 +1,6 @@
+import { coupledSwitch, leverOf } from './coupled-switches';
 import { interlockingPlan, switchOwner } from './level-interlocking';
+import { sortWestToEast } from './west-to-east';
 import type { GameState, Network } from './types';
 
 export function initialSwitchPositions(network: Network) {
@@ -14,24 +16,24 @@ export function switchPosition(
 }
 
 function localSwitches(network: Network, ids: string[]) {
-  return network.switches
-    .filter((sw) => ids.includes(sw.id))
-    .sort((a, b) => {
-      const pa = network.nodes[a.nodeId].point;
-      const pb = network.nodes[b.nodeId].point;
-      return pa.x - pb.x || pa.y - pb.y;
-    });
+  return sortWestToEast(
+    network.switches.filter((sw) => ids.includes(sw.id)),
+    (sw) => network.nodes[sw.nodeId].point,
+  );
 }
 
 export function switchNumber(network: Network, id: string) {
   const box = switchOwner(network, id);
   if (!box) return id;
+  const lever = leverOf(network, id);
+  const levers = box.switchIds.filter(
+    (other) => leverOf(network, other) === other,
+  );
   const numbering = interlockingPlan(network).numbering?.[box.id];
-  if (numbering === 'listed') return String(box.switchIds.indexOf(id) + 1);
-  if (numbering === 'identifier' && /^W[0-9]+$/.test(id))
-    return String(Number(id.slice(1)));
-  const index = localSwitches(network, box.switchIds).findIndex(
-    (sw) => sw.id === id,
+  if (numbering === 'identifier' && /^W[0-9]+$/.test(lever))
+    return String(Number(lever.slice(1)));
+  const index = localSwitches(network, levers).findIndex(
+    (sw) => sw.id === lever,
   );
   return index < 0 ? id : String(index + 1);
 }
@@ -39,4 +41,10 @@ export function switchNumber(network: Network, id: string) {
 export function switchLabel(network: Network, id: string) {
   const box = switchOwner(network, id);
   return box ? `${box.id} · ${switchNumber(network, id)}` : id;
+}
+
+export function tongueLabel(network: Network, id: string) {
+  const label = switchLabel(network, id);
+  if (!coupledSwitch(network, id)) return label;
+  return label + (leverOf(network, id) === id ? 'a' : 'b');
 }

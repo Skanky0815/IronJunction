@@ -326,7 +326,6 @@ export const falkenried: LevelData = {
       ekwSlip: 'EKW',
       g1x: 'Zufahrt W',
     },
-    numbering: { Fo: 'identifier' },
     ends: ['bwLead', 'shed', 'shedTwo', 'standby', 'coal', 'goodsShed'],
     handLimits: { sawLead: 1, mineLead: 1 },
     homeward: { de: -1 },

@@ -98,10 +98,10 @@ async function clearSp2o(page: Page) {
     .getByRole('button', { name: 'Fo Falkenried Ost', exact: true })
     .click();
   await page
-    .getByRole('button', { name: 'Hebel Fo · 13 umlegen', exact: true })
+    .getByRole('button', { name: 'Hebel Fo · 6 umlegen', exact: true })
     .click();
   await expect(
-    page.getByRole('button', { name: 'Hebel Fo · 13 umlegen', exact: true }),
+    page.getByRole('button', { name: 'Hebel Fo · 6 umlegen', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await page
     .getByRole('button', { name: 'Fahrstraße ab Hs 2 sperren', exact: true })

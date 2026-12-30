@@ -30,7 +30,7 @@ const falkenried: Sheet = {
       a: 205,
       ekwEast: 454,
       platformWest: 495,
-      platformEast: 735,
+      platformEast: 828,
       d: 951,
       e: 1060,
       f: 1120,
@@ -45,7 +45,7 @@ const falkenried: Sheet = {
     g4o: [[759, 1]],
     g0: [
       [541, 5],
-      [689, 5],
+      [782, 5],
     ],
     ab: [[251, 3]],
     cd2: [[905, 3]],

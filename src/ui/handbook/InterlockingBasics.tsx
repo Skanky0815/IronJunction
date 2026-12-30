@@ -71,17 +71,31 @@ function OperatingSteps() {
   );
 }
 
+function SlipEquipment() {
+  return (
+    <>
+      <SwitchEquipmentFigures />
+      <p>
+        Bei einer EKW stellt ein Hebel beide Zungenpaare: + führt geradeaus über
+        die Kreuzung, − über den Bogen. Auch an Gleiswechseln und Hosenträgern
+        stellt ein Hebel beide Weichen einer Verbindung: + führt geradeaus, −
+        hinüber.
+      </p>
+    </>
+  );
+}
+
 export function LeverSection() {
   return (
     <Section title="Weichen und Hebel">
       <LeverFigures />
       <TurnoutFigures />
-      <SwitchEquipmentFigures />
+      <SlipEquipment />
       <p>
         Außerhalb der Hebelbank steht bei ferngestellten Weichen das
         Stellwerkskürzel dabei. Blaue Weichenhebel stehen zu Spielbeginn rechts
         oben (+). Ein Klick legt den Hebel nach links unten (−), ein weiterer
-        zurück. In Falkenried führen Fw 6 und Fo 4 in Grundstellung geradeaus zu
+        zurück. In Falkenried führen Fw 5 und Fo 2 in Grundstellung geradeaus zu
         Gleis 5 und in Stellung − zu Gleis 4. Rote Hebel bedienen Signale. Im
         Nahzoom liest du die Kennung von Haupt-, Block- und Vorsignalen vorn am
         Mast. Sperrsignale tragen „Hs“ mit Gleisnummer oder Ortskürzel.

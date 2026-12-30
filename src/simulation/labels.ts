@@ -1,6 +1,6 @@
 import { interlockingPlan, shortTrack } from '../shared/level-interlocking';
 import { signalName } from '../shared/signal-labels';
-import { switchLabel } from '../shared/switch-labels';
+import { tongueLabel } from '../shared/switch-labels';
 import type { GameState, Network, RouteReservation } from '../shared/types';
 import type { TrackBlock } from './blocks';
 
@@ -32,7 +32,7 @@ export function blockShortLabel(
   blocks: TrackBlock[],
 ) {
   if (block.kind === 'switch')
-    return switchLabel(network, block.id.replace(/^block-/, ''));
+    return tongueLabel(network, block.id.replace(/^block-/, ''));
   const main = block.ranges.reduce((a, b) =>
     b.high - b.low > a.high - a.low ? b : a,
   ).edgeId;

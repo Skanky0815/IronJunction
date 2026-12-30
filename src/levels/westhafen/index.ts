@@ -358,7 +358,6 @@ export const westhafen: LevelData = {
   },
   shunting: { extra: ['g1', 'g2', 'g3', 'g4', 'g5', 'g6'], pullOut: ['Sh-ha'] },
   interlocking: {
-    numbering: { Wo: 'listed' },
     handLimits: { hz2: 1, bwz: 1, rw: 1 },
     names: {
       hz2: 'Hafen',
