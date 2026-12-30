@@ -7,7 +7,7 @@ import { p35nServicePoints, P35N } from './p35n-geometry';
 import { p42Entries } from './p42-family';
 import { t13Entries, t13Sand } from './t13-layout';
 import { t9Entries } from './t11-geometry';
-import { citySand } from './t11-geometry';
+import { citySand, t0Sand } from './t11-geometry';
 import { p8Entries } from './p8-geometry';
 import { earlyEntries, g12Entries } from './g12-family';
 import { VIB, vibServicePoints } from './vib-geometry';
@@ -58,6 +58,7 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   ...ptlEntries(ptlServicePoints('sand')),
   ...t18Entries(t18ServicePoints('sand')),
   'Preußische T 16.1': t161ServicePoints('sand'),
+  'Preußische T 0': [-1, 1].map((s) => anchor('sand:' + s, 'body', t0Sand(s))),
   'Preußische T 11': [anchor('sand:fill', 'body', T11_SAND_INLET)],
   'Preußische T 20': [anchor('sand:fill', 'body', citySand.t20)],
   'Preußische T 16': [anchor('sand:fill', 'body', citySand.t16)],

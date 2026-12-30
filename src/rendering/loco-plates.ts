@@ -130,6 +130,7 @@ export function portraitPlates(
     .filter((p) => p[4] !== 'rear')
     .map(([kind, x, , z, label]) => {
       const plate = { kind, number, x: x + offset, z };
+      if (typeof label === 'number') return { ...plate, height: label };
       if (typeof label !== 'object') return plate;
       return {
         ...plate,

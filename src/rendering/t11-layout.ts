@@ -2,6 +2,20 @@ import { isT13, t13Layouts } from '../shared/t13-layout';
 import { T15_DROP, t9Models, T7_LOWER } from '../shared/t11-geometry';
 import { T11 } from './t11-spec';
 const baseLayouts = {
+  t0: {
+    model: 'Preußische T 0',
+    number: 'T 0 · 6001',
+    length: 6.4,
+    axles: [-1.71],
+    leadingAxle: 1.75,
+    radius: 0.575,
+    runnerRadius: 0.575,
+    chimney: 1.63,
+    height: 3.88,
+    boilerZ: 1.884,
+    stroke: 0.42,
+    driveIndex: 0,
+  },
   t20: {
     model: 'Preußische T 20',
     number: 'T 20 · 77 002',

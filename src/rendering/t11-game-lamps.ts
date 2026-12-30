@@ -1,3 +1,4 @@
+import { lamp as omnibusLamp } from './t0-anchors';
 import {
   cityBase,
   cityExtension,
@@ -25,6 +26,10 @@ function spotOffsets(spots: LampSpot[], key: CityVariant = 't11') {
           ? wannseeLampLift
           : 0;
   return spots.map(({ end, side }) => {
+    if (key === 't0') {
+      const { x, y, z } = omnibusLamp(end, side);
+      return point(x + 0.11 * end, y, z);
+    }
     const lamp = t11LampPosition(end, side);
     return point(
       lamp.x +

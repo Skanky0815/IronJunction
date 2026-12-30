@@ -83,7 +83,7 @@ function berlinChassis(key: 't51' | 't52') {
     ]),
   ];
 }
-function bufferBeam(end: number) {
+export function bufferBeam(end: number) {
   const x = end > 0 ? T11.frameFront : T11.frameRear;
   return t11Part(
     `buffer-beam:${end}`,

@@ -1,3 +1,4 @@
+import { prPreview } from '../../review/pr-local';
 import { cityNumber } from '../../shared/t11-geometry';
 import { cityLayouts } from '../../rendering/t11-layout';
 import { VIB } from '../../shared/vib-geometry';
@@ -23,6 +24,8 @@ export const levels = () =>
     localLevel(f, cityLayouts.t51o),
     localLevel(f, cityLayouts.t51),
     localLevel(f, cityLayouts.t52),
+    localLevel(f, { model: 'Preußische T 3' }),
+    localLevel(f, cityLayouts.t0),
     localLevel(f, cityLayouts.t20),
     localLevel(f, cityLayouts.t16),
     localLevel(f, cityLayouts.t15),
@@ -63,7 +66,8 @@ function build(
       : spec.key + '-' + spec.number.split(' · ')[1];
   const loco = locomotiveVehicle(spec, id, spec.number);
   loco.facing = facing;
-  const vehicles = [loco, ...coaches()];
+  const vehicles =
+    spec.key === 't0' ? [loco, prPreview('prBCi86')] : [loco, ...coaches()];
   const train = parked(
     spec.key,
     vehicles.map((v) => v.id),

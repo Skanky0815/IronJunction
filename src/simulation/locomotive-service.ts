@@ -8,6 +8,11 @@ type ServiceClass = {
 };
 
 const prussianServices: Record<string, ServiceClass> = {
+  'T 0': {
+    categories: ['P', 'Lz'],
+    tractiveEffort: 26,
+    info: 'Die T 0 zieht leichte Personenzüge bis 60 km/h. Plane mit einem einzelnen leichten Wagen und kurzen Wegen zur Versorgung.',
+  },
   'T 3': {
     categories: ['Lz'],
     tractiveEffort: 70,

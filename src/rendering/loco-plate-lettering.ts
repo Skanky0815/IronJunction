@@ -39,7 +39,7 @@ export type Plaque = [
   number,
   number,
   number,
-  ('rear' | Inscription)?,
+  ('rear' | Inscription | number)?,
 ];
 const RIM = 2;
 const centred = (half: number, tall = half): Box => ({
@@ -202,13 +202,10 @@ export function addLocoPlates(
     for (const [kind, x, y, z, end] of plaques) {
       const label = typeof end === 'object' ? end : undefined;
       if ((end === 'rear' || label?.facingFront) && sign < 0) continue;
+      const height =
+        typeof end === 'number' ? end : (label?.height ?? PLATE_SIZE[kind]);
       const local = point(x + (view.offset ?? 0), sign * y, z),
-        spec = wallSpec(
-          local,
-          view.angle,
-          sign,
-          (label?.height ?? PLATE_SIZE[kind]) / 32,
-        );
+        spec = wallSpec(local, view.angle, sign, height / 32);
       if (label?.facingFront) spec.along -= Math.PI / 2;
       if (end === 'rear') spec.along += Math.PI / 2;
       if (label) inscription(object, lettering, label, number, spec, view.side);

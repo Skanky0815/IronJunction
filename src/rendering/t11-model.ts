@@ -1,3 +1,4 @@
+import { omnibusParts } from './t0-model';
 import { borsigBody } from './t20-model';
 import { borsigGear } from './t20-frame';
 import { erfurtBody, erfurtGear } from './t16-model';
@@ -47,6 +48,7 @@ export function t11Parts(
   motion: T11Motion = T11_REST,
   key: CityKey = 't11',
 ) {
+  if (key === 't0') return omnibusParts(motion.rotation, chassis, motion);
   const parts: Part[] = [
     {
       id: 't11',

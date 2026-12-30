@@ -29,6 +29,7 @@ export function t3Parts(chassis = false) {
           ...t3Details(),
           ...t3HatchParts(),
           t3AirPump(),
+          t3AirPump(-1),
         ]),
   ];
 }

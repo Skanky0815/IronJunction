@@ -44,6 +44,6 @@ export function createT3(
 }
 export const T3_PLAQUES: Plaque[] = [
   ['front', 2.42, 0.69, 2.25],
-  ['emblem', -2.21, 1.275, 2.05],
-  ['cab', -2.21, 1.275, 1.62],
+  ['emblem', -2.211, 1.275, 1.981, 0.089],
+  ['cab', -2.211, 1.275, 1.659, 0.086],
 ];

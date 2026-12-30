@@ -5,6 +5,7 @@ import {
   compareT131,
   compareT13,
   compareT9,
+  compareT0,
   compareT20,
   compareT16,
   compareT15,
@@ -51,6 +52,7 @@ export const t11Zoom = () =>
   );
 export function berlinCatalogue() {
   return {
+    ...t11Catalogue('t0'),
     ...t11Catalogue('t20'),
     ...t11Catalogue('t16'),
     ...t11Catalogue('t15'),
@@ -76,9 +78,11 @@ function cityViews(key: CityVariant) {
     front: 'Frontansicht',
     rear: 'Rückansicht',
     chassis:
-      key === 't15'
-        ? 'Fahrwerk und Hagans-Gestänge'
-        : `Fahrwerk und ${key === 't7' ? 'Allan' : 'Heusinger'}-Steuerung`,
+      key === 't0'
+        ? 'Fahrwerk und Einzelachsantrieb'
+        : key === 't15'
+          ? 'Fahrwerk und Hagans-Gestänge'
+          : `Fahrwerk und ${key === 't7' ? 'Allan' : 'Heusinger'}-Steuerung`,
   };
 }
 export function t11Catalogue(
@@ -172,6 +176,7 @@ function retainT11(view: LabView, asset: LabAsset, object: Container) {
   retainNature(view, asset, object);
 }
 function berlinTitle() {
+  if (compareT0()) return 'Preußen · T 0 · Hannover 6001 · 1883';
   if (compareT20()) return 'Preußen · T 20 · 77 002 · 1922';
   if (compareT16()) return 'Preußen · T 16 · Erfurt 8115';
   if (compareT15()) return 'Preußen · T 15 · Hagans';

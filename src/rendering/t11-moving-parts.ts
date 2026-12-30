@@ -1,3 +1,5 @@
+import { omnibusHatches } from './t0-sand';
+import { omnibusGear } from './t0-model';
 import { borsigGear } from './t20-frame';
 import { erfurtGear } from './t16-model';
 import { hagansGear } from './t15-gear';
@@ -54,6 +56,11 @@ function cityComponents(
   chassis: boolean,
 ) {
   const key = cityBase(variant);
+  if (key === 't0')
+    return [
+      ...omnibusGear(motion.rotation, true),
+      ...(chassis ? [] : omnibusHatches(motion)),
+    ];
   if (key === 't20')
     return [
       ...borsigGear(motion.rotation, true),

@@ -130,6 +130,8 @@ function focusPtl(
   level: string,
 ) {
   const target = poses.find((v) => localIds.includes(v.id)) ?? poses[0];
+  if (level.startsWith('t0') && poses.length === 2)
+    return focusOmnibus(ctx, camera, poses);
   const rear =
     level.endsWith('-hinten') ||
     new URLSearchParams(location.search).has('heck');
@@ -164,7 +166,7 @@ function focusLocalTrain(
 }
 
 function localLocoLevel(level: string) {
-  if (/^(g83|g82|g73|g72|g71|g80|g9|t20)/.test(level)) return true;
+  if (/^(g83|g82|g73|g72|g71|g80|g9|t0|t3(?:-|$)|t20)/.test(level)) return true;
   return (
     level.startsWith('t16') ||
     level.startsWith('t15') ||
@@ -249,6 +251,9 @@ const localIds = [
   'g9-4118',
   'g80-4114',
   'g80-4115',
+  't3-6101',
+  't0-6001',
+  't0-6002',
   't20-77 002',
   't20-77 003',
   't16-8115',
@@ -287,3 +292,18 @@ const localIds = [
   'ptl-4529',
   'dxi-2021',
 ];
+
+function focusOmnibus(
+  ctx: WorldContext,
+  camera: Camera,
+  [loco, coach]: VehiclePose[],
+) {
+  const center = {
+    x: loco.x * 0.4 + coach.x * 0.6,
+    y: loco.y * 0.4 + coach.y * 0.6,
+  };
+  const heading = Math.atan2(loco.y - coach.y, loco.x - coach.x);
+  const rear = new URLSearchParams(location.search).has('heck');
+  camera.focus(center, Math.min(48, (ctx.element.clientWidth - 70) / 18));
+  turnView(ctx, camera, (rear ? Math.PI : 0) + 0.34 - heading, center, 0.255);
+}

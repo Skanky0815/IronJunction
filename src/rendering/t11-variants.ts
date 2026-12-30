@@ -1,3 +1,4 @@
+import { omnibusAnchors } from './t0-anchors';
 import { t10Pivot } from './t10-gear';
 import { wittfeldBody } from './t6-model';
 import { t141Lamp, t14LampLift, wannseeLampLift } from './t11-lamps';
@@ -71,6 +72,7 @@ function driveAnchor(key: CityKey) {
 }
 
 export function cityAnchors(key: CityKey, anchors: Record<string, Vec3>) {
+  if (key === 't0') return omnibusAnchors();
   if (key === 't11') return anchors;
   const entries = Object.entries(bogieAnchors(key, anchors));
   const layout = cityLayouts[key];
