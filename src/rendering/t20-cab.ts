@@ -1,4 +1,4 @@
-import { point as p } from './modular/assembly';
+import { point as p, type Vec3 } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
 import { T11, t11Part } from './t11-spec';
 import { t11CabRoof } from './t11-cab-roof';
@@ -8,6 +8,8 @@ const { black, green, greenLight } = T11;
 const sill = 2.805;
 const eave = 3.88;
 const width = (z: number) => 1.34 - (0.11 * (z - sill)) / (eave - sill);
+const outer = (s: number, points: Vec3[], color: number) =>
+  surface(s > 0 ? [...points].reverse() : points, color);
 function pane(s: number, x: number, w: number) {
   const at = (u: number, z: number) => p(u, s * width(z), z);
   const lo = 2.915,
@@ -21,7 +23,7 @@ function pane(s: number, x: number, w: number) {
   ];
   const glass = [at(x, lo), at(x + w, lo), at(x + w, hi), at(x, hi)];
   return [
-    { ...surface(glass, T11.glass), alpha: CAB_GLASS_ALPHA },
+    { ...outer(s, glass, T11.glass), alpha: CAB_GLASS_ALPHA },
     ...points.flatMap(([u, z], i) => {
       const corner = (j: number) =>
         at(
@@ -29,7 +31,8 @@ function pane(s: number, x: number, w: number) {
           z + r * Math.sin(((i + j) * Math.PI) / 2),
         );
       const a = at(u + (i === 0 || i === 3 ? r : -r), z + (i < 2 ? r : -r));
-      return [surface([a, corner(0), corner(0.5), corner(1)], green)];
+      const arc = [0, 0.5, 1].map(corner);
+      return [surface([a, ...(s > 0 ? arc : arc.reverse())], green)];
     }),
     ...[x, x + w].map((u) => tube(at(u, lo), at(u, hi), 0.016, greenLight)),
     ...[lo, hi].map((z) => tube(at(x, z), at(x + w, z), 0.016, greenLight)),
@@ -37,7 +40,8 @@ function pane(s: number, x: number, w: number) {
 }
 function upperWall(s: number) {
   const wall = (a: number, b: number, z: number, h: number) =>
-    surface(
+    outer(
+      s,
       [
         p(a, s * width(z), z),
         p(b, s * width(z), z),

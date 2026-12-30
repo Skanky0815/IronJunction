@@ -17,6 +17,8 @@ const { black, green, greenLight } = T11;
 const rear = -5.54,
   front = -3.1;
 const sides = [-1, 1];
+const T20_TANK_BOTTOM = 1.92;
+const tankHeight = 2.77 - T20_TANK_BOTTOM;
 export function move20(q: Part, x: number, z = 0): Part {
   return { ...q, origin: p(q.origin.x + x, q.origin.y, q.origin.z + z) };
 }
@@ -83,11 +85,12 @@ function bunkerDetail(s: number) {
   ];
 }
 function tankCurve(y: number) {
+  const top = T20_TANK_BOTTOM;
   const edge = [
-    [-1.42, 1.96],
-    [-1.399, 2.04],
-    [-1.34, 2.1],
-    [-1.26, 2.12],
+    [-1.42, top - 0.16],
+    [-1.399, top - 0.08],
+    [-1.34, top - 0.02],
+    [-1.26, top],
   ];
   return edge.slice(1).flatMap(([x, z], i) => {
     const [a, b] = edge[i];
@@ -96,13 +99,13 @@ function tankCurve(y: number) {
         ? [
             [a, b],
             [x, z],
-            [a, 2.12],
+            [a, top],
           ]
         : [
             [a, b],
             [x, z],
-            [x, 2.12],
-            [a, 2.12],
+            [x, top],
+            [a, top],
           ],
       y,
       0.57,
@@ -113,14 +116,14 @@ function tankCurve(y: number) {
 function tank(s: number) {
   const y = s * 1.055 - 0.285;
   return t11Part('water-tank:' + s, [
-    box(front, y, 2.12, 7.17, 0.57, 0.65, green),
-    box(front, y, 1.56, 1.68, 0.57, 0.56, green),
+    box(front, y, T20_TANK_BOTTOM, 7.17, 0.57, tankHeight, green),
+    box(front, y, 1.56, 1.68, 0.57, T20_TANK_BOTTOM - 1.56, green),
     ...tankCurve(y),
     box(front, y - 0.018, 2.77, 7.19, 0.606, 0.035, greenLight),
-    box(3.96, y - 0.01, 2.12, 0.055, 0.59, 0.65, greenLight),
+    box(3.96, y - 0.01, T20_TANK_BOTTOM, 0.055, 0.59, tankHeight, greenLight),
     box(4.07, y + (s < 0 ? 0.12 : 0), 2.28, 0.235, 0.45, 0.48, green),
     box(front, y - 0.019, 1.56, 1.68, 0.608, 0.052, greenLight),
-    box(-1.26, y - 0.014, 2.12, 5.33, 0.598, 0.034, greenLight),
+    box(-1.26, y - 0.014, T20_TANK_BOTTOM, 5.33, 0.598, 0.034, greenLight),
     ...[3.98, -3.05].map((x) =>
       tube(p(x, s * 1.356, 2.23), p(x, s * 1.356, 2.69), 0.019, green),
     ),

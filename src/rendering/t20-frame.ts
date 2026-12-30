@@ -43,7 +43,15 @@ function runner(x: number) {
           darkRed,
         ),
         box(x - 0.17, a * 0.55 - 0.08, 0.31, 0.34, 0.16, 0.51, red),
-        box(x - 0.46, a * 0.55 - 0.08, 0.78, 0.92, 0.16, 0.13, black),
+        box(
+          x - 0.46,
+          a * 0.55 - 0.08,
+          0.78,
+          0.92,
+          0.16,
+          0.13,
+          s < 0 ? red : black,
+        ),
       ]),
     ],
     p(),
@@ -88,16 +96,10 @@ function cylinder(s: number) {
   ]);
 }
 function suspension(s: number) {
-  const at = (x: number, z: number) => p(x, s * 1.08, z);
   return t11Part('suspension:' + s, [
     ...g.axles.map((x) =>
       box(x - 0.22, s * 0.56 - 0.06, 0.5, 0.44, 0.12, 0.43, red),
     ),
-    ...[-0.88, 1.75, 3.8].flatMap((x) => [
-      box(x - 0.056, s * 0.86 - 0.05, 1.46, 0.112, 0.1, 0.68, black),
-      tube(at(x, 2.1), at(x + 0.26, 1.48), 0.052, green),
-      box(x - 0.14, s * 1.04 - 0.18, 2.043, 0.3, 0.36, 0.078, green),
-    ]),
     tube(p(-0.52, -0.94, 1.83), p(-0.52, 0.94, 1.83), 0.205, black),
     ...[-2.475, -0.825, 0.825, 2.475].flatMap((x) => [
       tube(p(x, s * 0.89, 1.41), p(x, s * 0.89, 0.45), 0.033, black),

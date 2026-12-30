@@ -4,6 +4,8 @@ import {
   isT11MovingPart,
 } from '../../src/rendering/t11-moving-parts';
 import { expect, it } from 'vitest';
+import { assemblyFaces } from '../../src/rendering/modular/mesh';
+import { T11 } from '../../src/rendering/t11-spec';
 import { previewCity } from '../../src/review/city-comparison';
 import { offers } from '../../src/simulation/procurement';
 import { fleetEntries } from '../../src/site/landing/fleet-data';
@@ -158,5 +160,20 @@ it.each([-0.04, 0.04])(
         (rim.position.x - pivot.x) * Math.tan(yaw),
       );
     }
+  },
+);
+
+it.each([1, -1])(
+  'zeigt Wand und Fenster des T-20-Führerhauses auf beiden Seiten nach außen (%s)',
+  (side) => {
+    const faces = assemblyFaces(
+      placedT11Parts(0, false, undefined, 't20').filter(
+        (q) => q.id === 't11:cab-side:' + side,
+      ),
+    ).filter(
+      (f) => side * f.normal.y > 0.9 && f.points.every((q) => q.z > 2.8),
+    );
+    expect(faces.filter((f) => f.color === T11.green)).toHaveLength(14);
+    expect(faces.filter((f) => f.color === T11.glass)).toHaveLength(2);
   },
 );

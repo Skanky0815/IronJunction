@@ -124,7 +124,7 @@ export const cityOffsets = {
   t93: { extension: (10.7 - 11.19) / 2, water: 0.165, cab: 0.38 },
   t12: { extension: (11.8 - 11.19) / 2, water: 0.115, cab: 0.78 },
 };
-export const T20_COAL = { rear: -6.94, front: -5.66, half: 0.79, top: 3.32 };
+export const T20_COAL = { rear: -6.94, front: -5.54, half: 0.79, top: 3.32 };
 export const t20CoalPoint = {
   x: (T20_COAL.rear + T20_COAL.front) / 2,
   y: 0,
