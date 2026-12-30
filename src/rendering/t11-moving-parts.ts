@@ -1,3 +1,4 @@
+import { borsigGear } from './t20-frame';
 import { erfurtGear } from './t16-model';
 import { hagansGear } from './t15-gear';
 import { isT13 } from '../shared/t13-layout';
@@ -12,7 +13,9 @@ import { t11Hatches } from './t11-hatches';
 import type { T11Motion } from './t11-motion';
 
 export const isT11MovingPart = (p: { id: string }) =>
-  /^t11:erfurt:(cranks|coupling-rods|connecting-rod|valve):/.test(p.id) ||
+  /^t11:(erfurt|borsig):(cranks|coupling-rods|connecting-rod|valve):/.test(
+    p.id,
+  ) ||
   p.id.startsWith('t11:hagans:') ||
   /:(spokes|counterweight)$/.test(p.id) ||
   /^t1[13]:(coupling-rod|connecting-rod|allan-gear|heusinger-gear|hatch):/.test(
@@ -51,6 +54,11 @@ function cityComponents(
   chassis: boolean,
 ) {
   const key = cityBase(variant);
+  if (key === 't20')
+    return [
+      ...borsigGear(motion.rotation, true),
+      ...(!chassis ? cityHatches(key, t11Hatches(motion, key)) : []),
+    ];
   return [
     ...(key === 't16'
       ? erfurtGear(motion.rotation, true)

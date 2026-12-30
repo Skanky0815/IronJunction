@@ -46,6 +46,7 @@ const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   ...t18Entries(t18ServicePoints('coal')),
   'Preußische T 16.1': t161ServicePoints('coal'),
   'Preußische T 11': t11ServicePoints('coal'),
+  'Preußische T 20': t11ServicePoints('coal', 't20'),
   'Preußische T 16': t11ServicePoints('coal', 't16'),
   'Preußische T 15': t11ServicePoints('coal', 't15'),
   'Preußische T 14.1': t11ServicePoints('coal', 't141'),

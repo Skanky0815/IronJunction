@@ -184,7 +184,9 @@ function TenderChoice() {
       Personenzüge und führt 14.000 Liter Wasser sowie 4,5 t Kohle mit. Für
       Nahgüterzüge und Übergaben bis 40 km/h bieten die preußischen T 15 und T
       16 jeweils 7.000 Liter Wasser und 2,5 t Kohle. Die T 16 hat mit 172 kN
-      mehr als doppelt so viel Anfahrzugkraft wie die T 15. Die badische VI b
+      mehr als doppelt so viel Anfahrzugkraft wie die T 15. Für schwere
+      Güter- und Personenzüge auf Steilstrecken bietet die T 20 254 kN
+      Anfahrzugkraft. Sie fährt bis zu 65 km/h. Die badische VI b
       fährt bis 80 km/h, die VI c bis 90 km/h. Beide ziehen Personenzüge,
       Nahgüterzüge und Übergaben. Die sächsische I TV übernimmt auch
       Rangierfahrten.{' '}

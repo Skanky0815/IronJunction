@@ -1,3 +1,5 @@
+import { borsigBody } from './t20-model';
+import { borsigGear } from './t20-frame';
 import { erfurtBody, erfurtGear } from './t16-model';
 import { hagansBody } from './t15-model';
 import { hagansGear } from './t15-gear';
@@ -22,7 +24,7 @@ import { cityAnchors, cityFrame, cityBody, cityHatches } from './t11-variants';
 import { t11Hatches } from './t11-hatches';
 import { T11_REST } from './t11-motion';
 import type { T11Motion } from './t11-motion';
-import { point, placeAssembly, transform } from './modular/assembly';
+import { point, placeAssembly, transform, type Part } from './modular/assembly';
 import { t11Anchors } from './t11-anchors';
 import { t11Frame } from './t11-frame';
 import { t11RunningGear } from './t11-running-gear';
@@ -45,7 +47,7 @@ export function t11Parts(
   motion: T11Motion = T11_REST,
   key: CityKey = 't11',
 ) {
-  return [
+  const parts: Part[] = [
     {
       id: 't11',
       origin: point(),
@@ -53,18 +55,21 @@ export function t11Parts(
       anchors: modelAnchors(key),
     },
     ...cityFrame(key, t11Frame(key)),
-    ...(key === 't16'
-      ? erfurtGear(motion.rotation, false)
-      : key === 't15'
-        ? hagansGear(motion)
-        : [
-            ...t11RunningGear(motion.rotation, key),
-            ...t11MotionGear(motion.rotation, key),
-          ]),
+    ...(key === 't20'
+      ? borsigGear(motion.rotation, false)
+      : key === 't16'
+        ? erfurtGear(motion.rotation, false)
+        : key === 't15'
+          ? hagansGear(motion)
+          : [
+              ...t11RunningGear(motion.rotation, key),
+              ...t11MotionGear(motion.rotation, key),
+            ]),
     ...(chassis
       ? []
       : [...upperBody(key), ...cityHatches(key, t11Hatches(motion, key))]),
   ];
+  return parts;
 }
 export function placedT11Parts(
   angle = 0,
@@ -87,6 +92,7 @@ export function placedT11Parts(
 }
 
 function upperBody(key: CityKey) {
+  if (key === 't20') return borsigBody();
   if (key === 't16') return erfurtBody();
   if (key === 't15') return hagansBody();
   if (key === 't141') return t141Body();

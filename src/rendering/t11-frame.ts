@@ -1,3 +1,4 @@
+import { borsigFrame } from './t20-frame';
 import { erfurtFrame } from './t16-model';
 import { hagansFrame } from './t15-model';
 import { t14Frame } from './t14-frame';
@@ -18,6 +19,7 @@ import { wagonCoupling } from './goods-wagon-coupling';
 import { T11, t11Part } from './t11-spec';
 
 export function t11Frame(key: CityKey = 't11') {
+  if (key === 't20') return borsigFrame(bufferBeam, steps);
   if (key === 't16') return erfurtFrame(bufferBeam, steps);
   if (key === 't15') return hagansFrame(bufferBeam, steps);
   if (key === 't14' || key === 't141')
@@ -33,6 +35,9 @@ export function t11Frame(key: CityKey = 't11') {
       ...[-1, 1].map((s) => t11Part('steps:' + s, steps(s))),
     ];
   if (key === 't51' || key === 't52') return berlinChassis(key);
+  return standardChassis(key);
+}
+function standardChassis(key: CityKey) {
   const low = key === 't92' || key === 't91';
   const front = low ? T11.frameFront - 0.2 : T11.smokeboxFootFrontX;
   const flat = key === 't12' || low;

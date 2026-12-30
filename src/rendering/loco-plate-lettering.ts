@@ -31,6 +31,7 @@ type Inscription = {
   text: string;
   height: number;
   serial?: boolean;
+  facingFront?: boolean;
   paint?: number;
 };
 export type Plaque = [
@@ -199,8 +200,8 @@ export function addLocoPlates(
   const lettering = gpuActive() && !view.side ? createLettering() : null;
   for (const sign of [-1, 1])
     for (const [kind, x, y, z, end] of plaques) {
-      if (end === 'rear' && sign < 0) continue;
       const label = typeof end === 'object' ? end : undefined;
+      if ((end === 'rear' || label?.facingFront) && sign < 0) continue;
       const local = point(x + (view.offset ?? 0), sign * y, z),
         spec = wallSpec(
           local,
@@ -208,6 +209,7 @@ export function addLocoPlates(
           sign,
           (label?.height ?? PLATE_SIZE[kind]) / 32,
         );
+      if (label?.facingFront) spec.along -= Math.PI / 2;
       if (end === 'rear') spec.along += Math.PI / 2;
       if (label) inscription(object, lettering, label, number, spec, view.side);
       else if (lettering) addPlate(lettering, kind, number, spec);

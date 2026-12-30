@@ -9,6 +9,8 @@ import {
   T15_DROP,
   T15_COAL,
   t15CoalPoint,
+  t20CoalPoint,
+  T20_COAL,
   cabExtension,
   t141CoalPoint,
   t14CoalPoint,
@@ -61,14 +63,17 @@ function anchorOffset(key: CityKey, id: string, p: Vec3) {
         : 0;
   return { ...p, x: p.x - dx, z: p.z - cityDrop(key) };
 }
+const borsigHinge = point(T20_COAL.front, 0, T20_COAL.top);
 export function cityAnchors(key: CityKey, anchors: Record<string, Vec3>) {
   if (key === 't11') return anchors;
-  anchors = bogieAnchors(key, anchors);
+  const entries = Object.entries(bogieAnchors(key, anchors));
   const layout = cityLayouts[key];
   const d = cityExtension(key);
   const wheels = [...layout.axles, ...cityRunners(key)];
   return Object.fromEntries(
-    Object.entries(anchors).map(([id, source]) => {
+    entries.map(([id, source]) => {
+      if (key === 't20' && id === 'coal:fill') return [id, t20CoalPoint];
+      if (key === 't20' && id === 'hatch:coal') return [id, borsigHinge];
       const p = anchorOffset(key, id, source);
       if (id.startsWith('wheel:'))
         return [id, { ...p, x: wheels[Number(id.split(':')[1])] }];
@@ -82,11 +87,10 @@ export function cityAnchors(key: CityKey, anchors: Record<string, Vec3>) {
       if (/^(crew:|door:)/.test(id) && id !== 'crew:bunker-rear')
         return [id, { ...p, x: p.x - cityOffsets[key].cab }];
       if (id === 'smoke:chimney') return [id, point(chimney, 0, layout.height)];
-      if (id === 'motion:drive-axle')
-        return [
-          id,
-          point(layout.axles[key === 't15' ? 2 : 1], 0, layout.radius),
-        ];
+      if (id === 'motion:drive-axle') {
+        const drive = key === 't15' || key === 't20' ? 2 : 1;
+        return [id, point(layout.axles[drive], 0, layout.radius)];
+      }
       return [id, { ...p, x: p.x + (p.x < -1.4 ? -d : p.x > 3.1 ? d : 0) }];
     }),
   );
@@ -127,6 +131,7 @@ function ownFrame(key: CityKey, id: string) {
   return (key === 't51' || key === 't52') && id === 't11:frame';
 }
 const separateFrame = (key: CityKey) =>
+  key === 't20' ||
   key === 't16' ||
   key === 't15' ||
   key === 't141' ||
@@ -168,7 +173,7 @@ export function cityHatches(key: CityKey, parts: Part[]) {
     if (p.id === 't11:hatch:sand:front')
       return key === 't15' ? shift(p, 0.51, -0.495 - T15_DROP) : p;
     if (
-      (key === 't15' && p.id === 't11:hatch:coal') ||
+      ((key === 't15' || key === 't20') && p.id === 't11:hatch:coal') ||
       p.id.startsWith('t11:hatch:coal:')
     )
       return p;

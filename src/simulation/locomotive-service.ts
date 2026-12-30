@@ -63,6 +63,10 @@ const prussianServices: Record<string, ServiceClass> = {
     tractiveEffort: 115,
     info: 'Die Heißdampflok zieht Nahgüterzüge und Übergaben mit bis zu 45 km/h. Gegenüber der T 13 hat sie mehr Leistung und größere Wasser- und Kohlevorräte.',
   },
+  'T 20': {
+    categories: ['Dg', 'Ng', 'Üb', 'P', 'Lz'],
+    info: 'Die T 20 zieht schwere Güter- und Personenzüge auf Steilstrecken. Sie erreicht 65 km/h und führt 12.000 Liter Wasser und 4 t Kohle mit.',
+  },
   'T 16': {
     categories: ['Ng', 'Üb', 'Lz'],
     info: 'Die T 16 eignet sich mit 172 kN Anfahrzugkraft für schweren Verschub, Nahgüterzüge und Übergaben. Sie fährt bis zu 40 km/h und führt 7.000 Liter Wasser und 2,5 t Kohle mit.',

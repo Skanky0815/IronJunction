@@ -95,7 +95,33 @@ const erfurtPlates: Plaque[] = [
   ['emblem', -3.24, 1.28, 2.19],
   ['cab', -3.24, 1.28, 1.91, { text: 'T 16', height: 0.13 }],
 ];
+const borsigPlates: Plaque[] = [
+  [
+    'front',
+    6.01,
+    0,
+    2.7,
+    {
+      text: '',
+      serial: true,
+      height: 0.155,
+      paint: T11.brass,
+      facingFront: true,
+    },
+  ],
+  [
+    'front',
+    -3.81,
+    1.345,
+    2.5,
+    { text: '', serial: true, height: 0.185, paint: T11.brass },
+  ],
+  ['emblem', -3.81, 1.345, 2.12],
+  ['cab', -4.25, 1.345, 1.77],
+  ['front', -6.946, 0, 3.01, 'rear'],
+];
 export function cityPlates(key: CityVariant): Plaque[] {
+  if (key === 't20') return borsigPlates;
   if (key === 't16') return erfurtPlates;
   if (key === 't15') return hagansPlates;
   if (key === 't141') return t14Signs(false, true);

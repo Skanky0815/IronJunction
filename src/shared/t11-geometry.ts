@@ -36,6 +36,11 @@ export function cityNumber(
   index: number,
   use: 'purchase' | 'service',
 ) {
+  if (key === 't20')
+    return (
+      'T 20 · 77 ' +
+      String(2 * index + Number(use === 'service')).padStart(3, '0')
+    );
   if (key === 't16')
     return 'T 16 · ' + (8115 + 2 * (index - 1) + Number(use === 'service'));
   if (key === 't15')
@@ -108,6 +113,7 @@ export const t15CoalPoint = {
   z: T15_COAL.top + 0.045 - T15_DROP,
 };
 export const cityOffsets = {
+  t20: { extension: 1.955, water: 0.18, cab: 1.91 },
   t16: { extension: 0.655, water: 0.075, cab: 1.245 },
   t15: { extension: 0.36, water: 0.055 - T15_DROP, cab: 1.24 },
   t141: { extension: 1.655, water: 0.175, cab: 1.23 },
@@ -124,8 +130,15 @@ export const cityOffsets = {
   t93: { extension: (10.7 - 11.19) / 2, water: 0.165, cab: 0.38 },
   t12: { extension: (11.8 - 11.19) / 2, water: 0.115, cab: 0.78 },
 };
+export const T20_COAL = { rear: -6.94, front: -5.66, half: 0.79, top: 3.32 };
+export const t20CoalPoint = {
+  x: (T20_COAL.rear + T20_COAL.front) / 2,
+  y: 0,
+  z: T20_COAL.top + 0.045,
+};
 export const T14_COAL = { start: -6.22, half: 0.59, top: 3.41 };
 export const citySand = {
+  t20: { x: 0.61, y: 0, z: 4.255 },
   t16: { x: -0.23, y: 0, z: 3.74 },
   t15: { x: -0.02, y: 0, z: 3.575 - T15_DROP },
   t141: { x: 0.21, y: 0, z: 4.07 },
@@ -142,17 +155,19 @@ export const citySand = {
   t12: { x: -1.33, y: 0, z: 3.635 },
 };
 export const cabExtension = (key: string) =>
-  key === 't141'
-    ? -0.67
-    : key === 't14'
-      ? -0.245
-      : key === 't10'
-        ? 0.24
-        : key === 't7'
-          ? T11_GEOMETRY.cabRear - cityOffsets.t7.extension - T7_CAB.rear
-          : key === 't52'
-            ? 0.22
-            : 0;
+  key === 't20'
+    ? -0.595
+    : key === 't141'
+      ? -0.67
+      : key === 't14'
+        ? -0.245
+        : key === 't10'
+          ? 0.24
+          : key === 't7'
+            ? T11_GEOMETRY.cabRear - cityOffsets.t7.extension - T7_CAB.rear
+            : key === 't52'
+              ? 0.22
+              : 0;
 export const t141CoalPoint = { x: -5.875, y: 0, z: 3.64 };
 export const t14CoalPoint = {
   x:
@@ -179,6 +194,7 @@ export function t11ServicePoints(
 }
 
 function inletPoint(key: keyof typeof cityOffsets, kind: 'water' | 'coal') {
+  if (key === 't20' && kind === 'coal') return t20CoalPoint;
   const d = cityOffsets[key];
   return key === 't15' && kind === 'coal'
     ? t15CoalPoint

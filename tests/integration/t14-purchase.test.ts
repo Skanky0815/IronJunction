@@ -71,3 +71,33 @@ it('gruppiert beide T 14 im Fuhrpark', () => {
     'Elsaß-Lothringen',
   ]);
 });
+
+it('versorgt die T 20 mit getrennten Nummern, sieben Rollachsen und Güterzugschlag', () => {
+  const s = loadingWorld();
+  s.ledger.balance = 400000;
+  s.ledger.totals.Fracht = 375000;
+  const { model } = cityLayouts.t20;
+  for (let i = 0; i < 2; i++)
+    applyCommand(s, { type: 'buyVehicle', model, administration: 'preussen' });
+  const vehicles = s.purchases.map(purchasedVehicle);
+  expect(vehicles.map((v) => plateText('front', v.number))).toEqual([
+    '77 002',
+    '77 004',
+  ]);
+  expect(cityNumber('t20', 1, 'service')).toBe('T 20 · 77 003');
+  for (const v of vehicles) {
+    expect(v).toMatchObject({
+      model,
+      length: 15.1,
+      maxSpeed: 65,
+      fuel: 4000,
+      water: 12000,
+    });
+    expect(v.purchaseCost).toBeGreaterThan(0);
+    expect(v.operatingCost).toBeGreaterThan(0);
+    expect(exhaustKind(v)).toBe('goods');
+    expect(steamPoints(v).radius).toBe(0.7);
+    expect(axlesOf(v)).toHaveLength(7);
+  }
+  expect(validateSave(s)).toEqual(s);
+});
