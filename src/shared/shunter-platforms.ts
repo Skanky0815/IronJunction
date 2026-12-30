@@ -1,5 +1,5 @@
 import { badExpressKeys } from '../shared/bad-express';
-import { G9, G71 } from './g9-geometry';
+import { G9, G71, G72 } from './g9-geometry';
 import { G80 } from './g80-geometry';
 import { prCompartment } from './pr-local';
 import { DII } from './dii-geometry';
@@ -270,24 +270,10 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
   ...earlyEntries(() => slots(-2.83, 1.41, 0.838, -g12.beam)),
   ...g12Entries(() => slots(-2.83, 1.41, 0.838, -g12.beam)),
   'Preußische G 10': slots(-3.211, 1.49, 0.905, -8.806),
-  [G71.model]: slots(
-    -2.9 + G80.jointOffset + G80.shift + G71.shift,
-    1.49,
-    0.905,
-    -8.495 - G80.shift + G71.shift,
-  ),
-  [G9.model]: slots(
-    -2.9 + G80.jointOffset + G80.shift + G9.shift,
-    1.49,
-    0.905,
-    -8.495 - G80.shift + G9.shift,
-  ),
-  [G80.model]: slots(
-    -2.9 + G80.jointOffset + G80.shift,
-    1.49,
-    0.905,
-    -8.495 - G80.shift,
-  ),
+  [G71.model]: goodsSlots(G71.shift),
+  [G72.model]: goodsSlots(G72.shift),
+  [G9.model]: goodsSlots(G9.shift),
+  [G80.model]: goodsSlots(0),
   'Preußische G 8.1': slots(-2.9, 1.49, 0.905, -8.495),
   ...p8Entries(slots(-2.465, 1.56, 0.92, -8.6425)),
   [BAY55.model]: {
@@ -393,4 +379,13 @@ export function bayPlatformStand(length: number, end: number, cab: boolean) {
         y: end * FRONT_STEP.y,
         z: FRONT_STEP.top,
       };
+}
+
+function goodsSlots(shift: number) {
+  return slots(
+    -2.9 + G80.jointOffset + G80.shift + shift,
+    1.49,
+    0.905,
+    -8.495 - G80.shift + shift,
+  );
 }

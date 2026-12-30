@@ -236,6 +236,7 @@ function focusHearing(
 
 const localIds = [
   'g72-4112',
+  'g72-4113',
   'g71-4419',
   'g71-4420',
   'g9-4117',

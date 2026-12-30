@@ -1,3 +1,4 @@
+import { cabBase, cabBorder, compoundFloor } from './g72-cab';
 import { G81_CAB_LINING_LOW, g81CabLining } from './g81-tender-lining';
 import { point } from './modular/assembly';
 import { box, surface } from './platform-primitives';
@@ -33,48 +34,52 @@ export function g81Cab(
   withBackhead = true,
   fine = false,
   wallRear = rear,
+  narrow = false,
 ) {
   return [
-    g81Part('cab-floor', [
-      box(
-        rear,
-        -1.3,
-        G81.cabFloorZ - 0.035,
-        -0.18 - rear,
-        2.6,
-        0.035,
-        CAB_FLOOR,
-        'platformWood',
-      ),
-    ]),
+    narrow ? compoundFloor(rear) : cabFloor(rear),
     fallPlate(),
-    ...[-1, 1].map((s) => g81Part(`cab-side:${s}`, sideWall(s, wallRear))),
+    ...[-1, 1].map((s) =>
+      g81Part(`cab-side:${s}`, sideWall(s, wallRear, narrow)),
+    ),
     g81Part('cab-front', frontWall()),
     g81Part('cab-roof', roof()),
-    g81Part('cab-lining', g81CabLining(undefined, wallRear + 0.1, fine)),
+    g81Part(
+      'cab-lining',
+      narrow
+        ? [-1, 1].flatMap(cabBorder)
+        : g81CabLining(undefined, wallRear + 0.1, fine),
+    ),
     ...(withBackhead ? [backhead()] : []),
     g81Part('cab-rear', [
       box(wallRear, -1.3, 3.34, 0.07, 2.6, 0.18, G81.green),
     ]),
   ];
 }
-function sideWall(side: number, rear: number) {
+function sideWall(side: number, rear: number, narrow: boolean) {
+  const left = narrow ? -1.65 : -1.74,
+    right = narrow ? -0.99 : -1.01,
+    width = narrow ? 0.49 : 0.63;
+
   const y = side * 1.265 - 0.035,
     long = -0.18 - rear;
+  const front = right + width;
   return [
     ...paintedInside(
       [
-        box(rear, y, cabBottom, long, 0.07, 2.5 - cabBottom, G81.green),
+        ...(narrow
+          ? cabBase(side)
+          : [box(rear, y, cabBottom, long, 0.07, 2.5 - cabBottom, G81.green)]),
         box(rear, y, 3.27, long, 0.07, 0.25, G81.green),
-        box(rear, y, 2.5, -1.74 - rear, 0.07, 0.77, G81.green),
-        box(-1.11, y, 2.5, 0.1, 0.07, 0.77, G81.green),
-        box(-0.38, y, 2.5, 0.2, 0.07, 0.77, G81.green),
+        box(rear, y, 2.5, left - rear, 0.07, 0.77, G81.green),
+        box(left + width, y, 2.5, right - left - width, 0.07, 0.77, G81.green),
+        box(front, y, 2.5, -0.18 - front, 0.07, 0.77, G81.green),
       ],
       side > 0 ? 'yMin' : 'yMax',
     ),
-    ...windowTrim(-1.74, y, 0.63, true),
-    ...windowTrim(-1.01, y, 0.63, false),
-    ...[G81_CAB_LINING_LOW - 0.045, 2.42].map((z) =>
+    ...windowTrim(left, y, width, true),
+    ...windowTrim(right, y, width, false),
+    ...(narrow ? [2.42] : [G81_CAB_LINING_LOW - 0.045, 2.42]).map((z) =>
       box(rear + 0.03, y - 0.01, z, long - 0.05, 0.09, 0.035, G81.greenLight),
     ),
   ];
@@ -127,4 +132,19 @@ function roofEnd(x: number, a: number, b: number) {
     point(x, a, roofHeight(a)),
   ];
   return surface(x < -1 ? [...ps].reverse() : ps, G81.roof);
+}
+
+function cabFloor(rear: number) {
+  const half = 1.3;
+  const floor = box(
+    rear,
+    -half,
+    G81.cabFloorZ - 0.035,
+    -0.18 - rear,
+    half * 2,
+    0.035,
+    CAB_FLOOR,
+    'platformWood',
+  );
+  return g81Part('cab-floor', [floor]);
 }

@@ -11,7 +11,7 @@ export const G80 = {
   coal: { x: -3.85, y: 0, z: 2.96 },
 };
 
-export function g80ServicePoints(kind: 'water' | 'coal', drop = 0) {
+export function g80ServicePoints(kind: 'water' | 'coal', drop = 0, shift = 0) {
   const inlet = G80[kind];
   return [
     {
@@ -21,7 +21,7 @@ export function g80ServicePoints(kind: 'water' | 'coal', drop = 0) {
       position: {
         ...inlet,
         z: inlet.z - drop,
-        x: inlet.x + G80.shift + (G80.length - G80.tenderLength) / 2,
+        x: inlet.x + shift + G80.shift + (G80.length - G80.tenderLength) / 2,
       },
     },
   ];

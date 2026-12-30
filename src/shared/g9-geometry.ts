@@ -20,6 +20,9 @@ export const G72 = {
   ...G71,
   model: 'Preußische G 7.2',
   length: 16.62,
+  waterLift: 0.39,
+  waterShift: -0.14,
+  tank: { back: -6.79, front: -2.64, divider: -5.69 },
   shift: (G80.length - 16.62) / 2,
   drivers: [...G71.drivers],
 };

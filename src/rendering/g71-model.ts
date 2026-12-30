@@ -11,13 +11,13 @@ import { sandLine } from './goods-fittings';
 const z = 2.2;
 const r = 0.79;
 
-export function g71Cab() {
+export function g71Cab(floor = 1.23) {
   return g81Part(
     'cab-front',
     [
-      ...g3CabFront(1.23),
+      ...g3CabFront(floor),
       box(0.15, -1.3, 3.44, 0.05, 2.6, 0.088, c.green),
-      box(0.15, -0.62, 1.23, 0.05, 1.24, 0.49, c.green),
+      box(0.15, -0.62, floor, 0.05, 1.24, 1.72 - floor, c.green),
     ],
     'engine',
     p(0.55),
@@ -118,9 +118,9 @@ function topFittings(id: string, compound: boolean) {
     case 'engine-frame':
       return g71Frame(compound);
     case 'apron:-1':
-      return apron(-1);
+      return apron(-1, compound);
     case 'apron:1':
-      return apron(1);
+      return apron(1, compound);
     case 'lamp:1:-1':
       return squareHandleLamp(8.35, -1.02, 1.38, 0.05);
     case 'lamp:1:1':
@@ -130,7 +130,7 @@ function topFittings(id: string, compound: boolean) {
     case 'chimney':
       return chimney();
     case 'steam-dome':
-      return dome();
+      return dome(compound ? 4.65 : 4.99);
     case 'cab-vent':
       return [
         ...[-1, 1].flatMap(braces),
@@ -151,6 +151,15 @@ export function g71Body(q: Part, compound = false) {
   if (id === 'safety-valves' || id === 'second-cab-fitting')
     return move(2 * (compound ? G72 : G71).shift, -0.42);
   if (id.startsWith('nameplate:')) {
+    if (compound) {
+      const s = id.endsWith(':-1') ? -1 : 1;
+      return g81Part(id, [
+        box(7.285, s * 0.828 - 0.014, 2.295, 0.68, 0.028, 0.27, c.black),
+        ...[7.34, 7.87].map((x) =>
+          tube(p(x, s * 0.73, 2.43), p(x, s * 0.82, 2.43), 0.032, c.black),
+        ),
+      ]);
+    }
     const plate = move(0, -0.3);
     plate.origin.y = id.endsWith(':-1') ? 0.041 : -0.041;
     return plate;
@@ -183,9 +192,9 @@ function chimney() {
     c.black,
   );
 }
-function dome() {
+function dome(x: number) {
   return uprightRevolve(
-    4.99,
+    x,
     0,
     [
       [2.81, 0.47],

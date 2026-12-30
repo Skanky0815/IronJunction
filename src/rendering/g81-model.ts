@@ -1,3 +1,5 @@
+import { compoundFittings } from './g72-fittings';
+import { driverReservoir } from './g72-cab';
 import { g9Part, g9Anchors } from './g9-model';
 import { keepG71Part } from './g71-model';
 import { isG7, wetGoods, type GoodsVariant } from '../shared/g9-geometry';
@@ -33,8 +35,9 @@ function upperBody(motion: G81Motion, short: GoodsVariant) {
       false,
       !short || isG7(short),
       short ? -1.93 : -1.94,
+      short === 'g72',
     ),
-    ...(short ? shortTender(isG7(short)) : g81Tender()),
+    ...(short ? shortTender(isG7(short), short === 'g72') : g81Tender()),
     ...g81Details(),
     ...(short ? earlyFittings() : g81Fittings()),
   ];
@@ -82,13 +85,16 @@ export function g81Parts(
     ...chassis(motion, short),
     ...(variant === 'chassis' ? [] : upperBody(motion, short)),
   ];
-  return optimizeG81Parts(short ? shortParts(parts, short) : parts).filter(
-    (p) =>
-      variant === 'engine'
-        ? p.parent !== 'g81:tender'
-        : variant === 'tender'
-          ? p.parent !== 'g81:engine'
-          : true,
+  const ready = short ? shortParts(parts, short) : parts;
+  if (short === 'g72') ready.push(driverReservoir());
+  if (short === 'g72' && variant !== 'chassis')
+    ready.push(...compoundFittings());
+  return optimizeG81Parts(ready).filter((p) =>
+    variant === 'engine'
+      ? p.parent !== 'g81:tender'
+      : variant === 'tender'
+        ? p.parent !== 'g81:engine'
+        : true,
   );
 }
 export function placedG81Parts(

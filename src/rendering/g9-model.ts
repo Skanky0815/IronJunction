@@ -1,3 +1,5 @@
+import { compoundSill } from './g72-cab';
+import { shortFrame } from './g80-tender';
 import { g71Pan, g71Cab, g71Body } from './g71-model';
 import { G9, G71, G72 } from '../shared/g9-geometry';
 import { G80 } from '../shared/g80-geometry';
@@ -14,6 +16,7 @@ export function g9Anchors(variant: G81Variant, g = G9) {
     v.x += /tender|:rear|water|coal|crew|drawbar/.test(id) ? g.shift : -g.shift;
     if (id.startsWith('wheel:engine:'))
       v.x = g.drivers[Number(id.split(':')[2])] + G80.shift - g.shift;
+    if (g === G72) adjustTenderAnchor(id, v);
     if (g !== G9 && id === 'coal:fill') v.z -= G71.tenderDrop;
     if (id === 'motion:drive-axle')
       Object.assign(v, {
@@ -44,7 +47,12 @@ export function g9Part(raw: Part, g = G9): Part {
     ...q,
     origin: p(q.origin.x + dx, q.origin.y, q.origin.z + dz),
   });
-  if (g !== G9 && q.id === 'g81:cab-front') return g71Cab();
+  if (g === G72 && q.id === 'g81:cab-sill') return compoundSill();
+  if (g === G72 && q.id === 'g81:tender-frame') return shortFrame(true);
+  if (g === G72 && q.id.startsWith('g81:water-'))
+    return move(G72.waterShift, G72.waterLift);
+  if (g !== G9 && q.id === 'g81:cab-front')
+    return g71Cab(g === G72 ? 1.36 : 1.23);
   if (g !== G9 && q.id === 'g81:boiler-backhead') return move(shift, -0.3);
   if (q.id === 'g81:tender') return move(g.shift);
   if (q.id === 'g81:engine') return move(-g.shift);
@@ -111,4 +119,13 @@ function lines(s: number) {
     tube(at(-1.17, 1.21, 1.23), at(-1.17, 1.21, 2.48), 0.024, greenLight),
     box(5.21, s * 0.87 - 0.03, 2.24, 0.32, 0.06, 0.33, green),
   ];
+}
+
+function adjustTenderAnchor(id: string, v: Part['origin']) {
+  if (id.includes('water'))
+    Object.assign(v, p(v.x + G72.waterShift, v.y, v.z + G72.waterLift));
+  if (id === 'coal:fill')
+    v.x += (G72.tank.divider + G72.tank.front) / 2 - G80.coal.x;
+  if (id.startsWith('tail:tender:'))
+    v.x = G72.tank.back + G80.shift + G72.shift;
 }

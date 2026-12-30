@@ -1,4 +1,10 @@
-import { isG7, G71, wetGoods, type GoodsVariant } from '../shared/g9-geometry';
+import {
+  isG7,
+  G71,
+  G72,
+  wetGoods,
+  type GoodsVariant,
+} from '../shared/g9-geometry';
 import { G80 } from '../shared/g80-geometry';
 import { attachWorkshop, fixedBoilerPart } from './workshop-animation';
 import { G81_TENDER_PANEL_CENTER } from './g81-tender-lining';
@@ -68,6 +74,10 @@ export function plaques(variant: G81Variant, short: GoodsVariant) {
     signs[0][3] -= 0.3;
     signs[0][2] = 0.818;
     signs[3][3] -= G71.tenderDrop / 2;
+  }
+  if (short === 'g72') {
+    signs[0] = ['front', 7.285 - G72.shift, 0.845, 2.43];
+    signs[3][1] = (G72.tank.back + G72.tank.front) / 2 + G72.shift;
   }
   return signs.filter((p) =>
     variant === 'engine'

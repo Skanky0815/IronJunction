@@ -1483,7 +1483,7 @@ Die Vorschau orientiert sich an der [Zeichnung von J. Van Lierde, S. 107 oben](h
 
 ### Preußische G 7.2 · 4112 (#74)
 
-Die [preußische Verbundausführung](https://de.wikipedia.org/wiki/Preu%C3%9Fische_G_7.2) übernimmt Achsstand, 1,25 m Kuppelräder und 3 T 12 der G 7.1. Die Animation folgt den um 1 zu 20 geneigten Zylinderachsen mit 630 mm Hub. Rechts liegt der Hochdruckzylinder mit 530 mm Bohrung, links der Niederdruckzylinder mit 750 mm. Die äußeren Verkleidungen, der Ausschnitt am Umlauf und die Verlängerung der Rauchkammer um 30 cm sind Modellannahmen. Die Nummer stammt aus dem Spielkatalog.
+Die [preußische Verbundausführung](https://de.wikipedia.org/wiki/Preu%C3%9Fische_G_7.2) übernimmt Achsstand, 1,25 m Kuppelräder und 3 T 12 der G 7.1. Die Animation folgt den um 1 zu 20 geneigten Zylinderachsen mit 630 mm Hub. Rechts liegt der Hochdruckzylinder mit 530 mm Bohrung, links der Niederdruckzylinder mit 750 mm. Fenster, Dachüberhang, abgestufter Umlauf, Schilderlage und schräge Tendernaht folgen der [Seitenaufnahme Cassel 2096](https://upload.wikimedia.org/wikipedia/de/2/2a/WP_Preu%C3%9Fische_G_7-2_-_Cassel_2096.jpg). Die [55 800 im Bundesarchiv](https://upload.wikimedia.org/wikipedia/commons/c/c0/Bundesarchiv_Bild_183-15765-0024%2C_Dampflok_55_800_%28BR_55%29.jpg) dient als Vergleich für die Zylinderverkleidung. Die genauen Blechmaße und die Verlängerung der Rauchkammer um 30 cm sind geschätzt. Die Nummer stammt aus dem Spielkatalog. Im Spiel sind 140 kN Anfahrzugkraft und die Nummernfolge ab 4112 Modellannahmen. Die Lok nutzt im Verbundbetrieb zwei Auspuffschläge je Radumdrehung.
 
 ### Badische Plattformwagen von 1895 und 1898
 

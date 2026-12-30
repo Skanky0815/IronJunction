@@ -9,21 +9,23 @@ const axis = (x: number, s: number) =>
   p(x, s * 1.15, G72.radius + (x - G72.drivers[1]) * slope);
 
 export function compoundCylinder(s: number) {
-  const r = (s < 0 ? 0.75 : 0.53) / 2 + 0.044;
+  const r = (s < 0 ? 0.75 : 0.53) / 2 + 0.076;
   const at = (x: number) => axis(x, s);
   return [
-    tube(at(6.78), at(7.63), r, c.green),
-    ...[6.745, 7.61].map((x) => tube(at(x), at(x + 0.055), r + 0.012, c.black)),
-    tube(at(7.665), at(7.735), r * 0.69, c.black),
-    tube(at(7.735), at(7.82), r * 0.36, c.black),
-    tube(at(7.82), at(8.39), 0.057, c.black),
-    tube(at(8.39), at(8.43), 0.072, c.black),
-    box(6.85, s * 0.884 - 0.16, 0.92, 0.72, 0.32, 0.23, c.black),
+    tube(at(6.745), at(7.687), r, c.green),
+    tube(at(6.67), at(6.73), r * 0.73, c.black),
+    tube(at(6.58), at(6.67), 0.11, c.black),
+    ...[6.71, 7.67].map((x) => tube(at(x), at(x + 0.055), r + 0.012, c.black)),
+    tube(at(7.725), at(7.77), r * 0.7, c.black),
+    tube(at(7.77), at(7.825), r * 0.36, c.black),
+    tube(at(7.825), at(7.94), 0.073, c.black),
+    tube(at(7.94), at(7.965), 0.084, c.black),
+    box(6.85, s * 0.98 - 0.275, 0.92, 0.72, 0.55, 0.4, c.black),
     ...Array.from({ length: 10 }, (_, i) => {
       const a = (i * Math.PI) / 5,
         y = s * 1.15 + r * 0.84 * Math.cos(a),
-        z = at(7.67).z + r * 0.84 * Math.sin(a);
-      return tube(p(7.635, y, z), p(7.698, y, z), 0.02, c.black);
+        z = at(7.725).z + r * 0.84 * Math.sin(a);
+      return tube(p(7.695, y, z), p(7.755, y, z), 0.02, c.black);
     }),
   ];
 }
@@ -33,7 +35,7 @@ export function compoundGuide(s: number) {
     ...[-0.168, 0.168].map((h) =>
       tube(at(5.2, h), at(6.8, h), 0.034, c.gearSteel),
     ),
-    box(5.18, s * 1.15 - 0.05, 0.51, 0.08, 0.1, 0.62, c.red),
+    box(5.18, s * 1.15 - 0.05, 0.51, 0.08, 0.1, 0.81, c.red),
   ];
 }
 export function compoundRod(pin: Vec3, s: number) {
@@ -53,6 +55,12 @@ export function compoundRod(pin: Vec3, s: number) {
       0.108,
       0.286,
       c.gearSteel,
+    ),
+    tube(
+      { ...cross, y: cross.y + s * 0.054 },
+      { ...cross, y: cross.y + s * 0.08 },
+      0.065,
+      c.black,
     ),
     tube(cross, axis(6.79, s), 0.043, c.gearSteel),
   ];

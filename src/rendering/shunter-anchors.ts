@@ -65,6 +65,7 @@ const OFFSETS: Record<string, (unit: Unit) => number> = {
   ...earlyEntries(() => g12DisplayOffset),
   ...g12Entries(() => g12DisplayOffset),
   'Preußische G 7.1': (unit) => g81DisplayOffset(unit, 'g71'),
+  'Preußische G 7.2': (unit) => g81DisplayOffset(unit, 'g72'),
   'Preußische G 9': (unit) => g81DisplayOffset(unit, 'g9'),
   'Preußische G 8': (unit) => g81DisplayOffset(unit, true),
   'Preußische G 8.1': g81DisplayOffset,

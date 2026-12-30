@@ -1,4 +1,4 @@
-import { G9, G71 } from '../../shared/g9-geometry';
+import { G9, G71, G72 } from '../../shared/g9-geometry';
 import { DII } from '../../shared/dii-geometry';
 import { BAY55 } from '../../shared/bay55-geometry';
 import { G34H } from '../../shared/g34h-geometry';
@@ -71,6 +71,13 @@ const layouts = new Map<string, readonly number[]>([
     [
       ...G80.axles.map((x) => x + G80.shift + G71.shift),
       ...G71.drivers.map((x) => x + G80.shift - G71.shift),
+    ],
+  ],
+  [
+    G72.model,
+    [
+      ...G80.axles.map((x) => x + G80.shift + G72.shift),
+      ...G72.drivers.map((x) => x + G80.shift - G72.shift),
     ],
   ],
   [

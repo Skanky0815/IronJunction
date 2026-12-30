@@ -37,7 +37,9 @@ export function locoSteam(
     axis,
     id: v.id,
     time,
-    phase: gearPhase(v.id) ?? ((-v.mileage * 1000) / radius) * v.facing,
+    phase:
+      (gearPhase(v.id) ?? ((-v.mileage * 1000) / radius) * v.facing) *
+      (v.model === 'Preußische G 7.2' ? 0.5 : 1),
     speed: consist.speed,
     acceleration: consist.acceleration,
     velocity: { x: axis.x * forward, y: axis.y * forward },
