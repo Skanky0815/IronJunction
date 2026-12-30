@@ -1,3 +1,6 @@
+import { G80 } from '../shared/g80-geometry';
+import { locomotiveClass } from '../simulation/locomotive-classes';
+import { locomotiveVehicle } from '../simulation/locomotive-vehicle';
 import { updateG81Animation } from '../rendering/g81-animation';
 import { g81PreviewMotion } from './asset-lab-g81-preview';
 import { drawG81MotionLabels } from './asset-lab-g81-motion-labels';
@@ -13,15 +16,19 @@ import { definition, type Definition } from './asset-lab-catalogue';
 import type { LabAsset, LabState } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
 
-export const g81Setup = () =>
+export const g80Setup = () =>
   typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'g81';
+  new URLSearchParams(location.search).get('setup') === 'g80';
+export const g81Setup = () =>
+  g80Setup() ||
+  (typeof location !== 'undefined' &&
+    new URLSearchParams(location.search).get('setup') === 'g81');
 export const g81Zoom = () =>
   Math.min(
     (document.querySelector('#viewport')!.clientWidth - 50) / 44,
     (document.querySelector('#viewport')!.clientHeight - 45) / 38,
   );
-export function g81Catalogue(): Record<string, Definition> {
+export function g81Catalogue(short = false): Record<string, Definition> {
   const variants = {
     model: 'Kartenansicht',
     side: 'Seitenansicht',
@@ -29,22 +36,37 @@ export function g81Catalogue(): Record<string, Definition> {
     rear: 'Rückansicht',
     chassis: 'Fahrwerk und Heusinger-Steuerung',
     engine: 'Lok einzeln',
-    tender: 'Tender 3 T 16,5 einzeln',
+    tender: short ? 'Tender 3 T 12 einzeln' : 'Tender 3 T 16,5 einzeln',
   };
   return Object.fromEntries(
     Object.entries(variants).map(([variant, label]) => [
-      `g81-model:${variant}`,
+      `${short ? 'g80' : 'g81'}-model:${variant}`,
       {
-        label: `G8.1 · Baukastenentwurf · ${label}`,
-        prefix: 'G81-',
+        label: `${short ? 'G 8' : 'G8.1'} · Baukastenentwurf · ${label}`,
+        prefix: short ? 'G80-' : 'G81-',
         category: 'vehicle',
         object: { type: 'g81', variant },
-        vehicle: () => serviceLocomotive(sampleFleet(), serviceLines.freight),
+        vehicle: () =>
+          short
+            ? locomotiveVehicle(
+                locomotiveClass(G80.model)!,
+                'g80-4114',
+                'G 8 · 4114',
+              )
+            : serviceLocomotive(sampleFleet(), serviceLines.freight),
       },
     ]),
   );
 }
 export function g81Defaults(): LabAsset[] {
+  if (g80Setup())
+    return standardDefaults().map((a) => ({
+      ...a,
+      kind: a.kind.replace('g81-model:', 'g80-model:'),
+    }));
+  return standardDefaults();
+}
+function standardDefaults(): LabAsset[] {
   return [
     { id: 'A01', kind: 'g81-model:model', x: -10, y: -12, angle: Math.PI / 9 },
     { id: 'A02', kind: 'g81-model:side', x: 10, y: -12, angle: 0 },
@@ -99,6 +121,10 @@ export function drawLabG81(view: LabView, asset: LabAsset, state: LabState) {
       angle,
       side,
       variant,
+      asset.kind.startsWith('g80-') || asset.kind === 'loco:g80'
+        ? 'G 8 · 4114'
+        : undefined,
+      asset.kind.startsWith('g80-') || asset.kind === 'loco:g80',
     ),
   );
   retainG81(view, asset, object);
@@ -114,6 +140,13 @@ function retainG81(view: LabView, asset: LabAsset, object: Container) {
 }
 export function describeG81() {
   if (!g81Setup()) return;
+  if (g80Setup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Preußen · G 8 · 4114 · 16,938 m · Tender 3 T 12';
+    document.querySelector('footer')!.textContent =
+      'G 8 in beiden Richtungen · Lok, Tender und Stellwerk im gleichen Maßstab';
+    return;
+  }
   document.querySelector('.toolbar > span')!.textContent =
     `G8.1 · animierter Baukastenentwurf · ${G81.length.toLocaleString('de-DE')} m · 4 Kuppelachsen + Tender 3 T 16,5`;
   document.querySelector('footer')!.textContent =

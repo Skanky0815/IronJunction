@@ -112,6 +112,11 @@ const prussianServices: Record<string, ServiceClass> = {
     tractiveEffort: 140,
     info: 'Vierfach gekuppelte Güterzuglok mit Schlepptender. Um 1920 vor allem im Nahgüterzug- und Übergabedienst eingesetzt.',
   },
+  'G 8': {
+    categories: ['Dg', 'Ng', 'Üb', 'Lz'],
+    tractiveEffort: 150,
+    info: 'Vierfach gekuppelte Heißdampflok für Güterzüge und Übergaben. Bei gleichem Höchsttempo hat sie weniger Zugkraft und Vorräte als die G 8.1.',
+  },
   'G 8.1': {
     categories: ['Msdz', 'Dg', 'Ng', 'Üb', 'Lz'],
     info: 'Heißdampf-Güterzuglok für schwere Züge. Zuverlässig und zugkräftig, später auch im schweren Rangierdienst.',

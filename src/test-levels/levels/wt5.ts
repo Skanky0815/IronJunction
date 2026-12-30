@@ -10,24 +10,25 @@ import { curvedSiding, levelState, parked, type TestLevel } from '../kit';
 import { applyCommand } from '../../simulation/engine';
 export const levels = () =>
   ([1, -1] as const).flatMap((f) => [
-    tankLevel(f, WT5),
-    tankLevel(f, VIB),
-    tankLevel(f, cityLayouts.t91),
-    tankLevel(f, cityLayouts.t51o),
-    tankLevel(f, cityLayouts.t51),
-    tankLevel(f, cityLayouts.t52),
-    tankLevel(f, cityLayouts.t20),
-    tankLevel(f, cityLayouts.t16),
-    tankLevel(f, cityLayouts.t15),
-    tankLevel(f, cityLayouts.t141),
-    tankLevel(f, cityLayouts.t14),
-    tankLevel(f, cityLayouts.t14el),
-    tankLevel(f, cityLayouts.t10),
-    tankLevel(f, cityLayouts.t8),
-    tankLevel(f, cityLayouts.t7),
-    tankLevel(f, cityLayouts.t6),
+    localLevel(f, { model: 'Preußische G 8' }),
+    localLevel(f, WT5),
+    localLevel(f, VIB),
+    localLevel(f, cityLayouts.t91),
+    localLevel(f, cityLayouts.t51o),
+    localLevel(f, cityLayouts.t51),
+    localLevel(f, cityLayouts.t52),
+    localLevel(f, cityLayouts.t20),
+    localLevel(f, cityLayouts.t16),
+    localLevel(f, cityLayouts.t15),
+    localLevel(f, cityLayouts.t141),
+    localLevel(f, cityLayouts.t14),
+    localLevel(f, cityLayouts.t14el),
+    localLevel(f, cityLayouts.t10),
+    localLevel(f, cityLayouts.t8),
+    localLevel(f, cityLayouts.t7),
+    localLevel(f, cityLayouts.t6),
   ]);
-function tankLevel(facing: 1 | -1, g: { model: string }): TestLevel {
+function localLevel(facing: 1 | -1, g: { model: string }): TestLevel {
   const entry = locomotiveClass(g.model)!;
   const number =
     facing === -1 ? cityNumber(entry.key, 1, 'service') : undefined;

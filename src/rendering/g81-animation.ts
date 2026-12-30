@@ -21,6 +21,7 @@ type Drawing = {
   angle: number;
   side: boolean;
   variant: G81Variant;
+  short: boolean;
   materials: MaterialPalette;
   fixed: Face[];
   planes: Face[];
@@ -35,10 +36,9 @@ export function attachG81Animation(
   rest: Container,
   parts: PlacedPart[],
   materials: MaterialPalette,
-  angle: number,
-  side: boolean,
-  variant: G81Variant,
+  view: Pick<Drawing, 'angle' | 'side' | 'variant' | 'short'>,
 ) {
+  const { side } = view;
   const moving = new ModelLayer(),
     gpu = gpuActive() && !side,
     fixed = gpu ? [] : assemblyFaces(parts.filter((p) => !isG81MovingPart(p)));
@@ -46,15 +46,13 @@ export function attachG81Animation(
   moving.visible = false;
   drawings.set(object, {
     gpu,
-    angle,
-    side,
-    variant,
+    ...view,
     materials: { ...materials, locomotivePaint: materials.iron },
     fixed: side ? g10SideFaces(fixed) : fixed,
     planes: gpu || side ? [] : drivePlanes(parts),
     rest,
     moving,
-    last: '0:0',
+    last: '0:0:0',
     settled: false,
   });
   const d = drawings.get(object)!;
@@ -69,7 +67,7 @@ export function updateG81Animation(
   if (!d) return;
   if (!d.gpu) setSettled(d, settled);
   const m = quantized(motion),
-    key = [m.rotation, m.sand].join(':');
+    key = [m.rotation, m.sand, m.water].join(':');
   if (key === d.last) return;
   d.last = key;
   if (d.gpu) return paintGpuPose(d, m);
@@ -80,7 +78,9 @@ export function updateG81Animation(
   paintPose(d, m);
 }
 function paintPose(d: Drawing, m: G81Motion) {
-  const faces = assemblyFaces(placedG81MovingParts(d.angle, m, d.variant));
+  const faces = assemblyFaces(
+    placedG81MovingParts(d.angle, m, d.variant, d.short),
+  );
   const ordered = d.side
     ? mergeG81SideFaces(d.fixed, g10SideFaces(faces))
     : orderCoachFaces([...d.fixed, ...faces], d.planes);
@@ -93,6 +93,7 @@ function quantized(m: G81Motion): G81Motion {
   return {
     rotation: (Math.round((m.rotation * 180) / Math.PI) * Math.PI) / 180,
     sand: Math.round(m.sand * 60) / 60,
+    water: Math.round((m.water ?? 0) * 60) / 60,
   };
 }
 
@@ -106,7 +107,7 @@ function setSettled(d: Drawing, settled: boolean) {
 
 function paintGpuPose(d: Drawing, motion: G81Motion) {
   d.moving.visible = true;
-  const parts = placedG81MovingParts(d.angle, motion, d.variant);
+  const parts = placedG81MovingParts(d.angle, motion, d.variant, d.short);
   if (!poseAssembly(d.moving, parts, d.materials))
     paintAssemblyFaces(d.moving, assemblyFaces(parts), d.materials);
 }

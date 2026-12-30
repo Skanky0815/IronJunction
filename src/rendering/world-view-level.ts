@@ -95,6 +95,7 @@ function levelZoom(
 }
 
 function localLocoWidth(level: string) {
+  if (level.startsWith('g80')) return 20;
   if (level.startsWith('t20')) return 18;
   if (
     level === 'bay-p35n' ||
@@ -163,7 +164,7 @@ function focusLocalTrain(
 }
 
 function localLocoLevel(level: string) {
-  if (level.startsWith('t20')) return true;
+  if (level.startsWith('g80') || level.startsWith('t20')) return true;
   return (
     level.startsWith('t16') ||
     level.startsWith('t15') ||
@@ -234,6 +235,8 @@ function focusHearing(
 }
 
 const localIds = [
+  'g80-4114',
+  'g80-4115',
   't20-77 002',
   't20-77 003',
   't16-8115',

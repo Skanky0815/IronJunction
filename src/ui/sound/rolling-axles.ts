@@ -18,6 +18,7 @@ import {
   S101,
 } from '../../shared/s3-geometry';
 import { cityLayouts } from '../../rendering/t11-layout';
+import { G80 } from '../../shared/g80-geometry';
 import { G81 } from '../../rendering/g81-spec';
 import { G3 } from '../../rendering/g3-spec';
 import { S9 } from '../../rendering/s9-spec';
@@ -64,6 +65,7 @@ const layouts = new Map<string, readonly number[]>([
   ['Preußische T 3', T3_GEOMETRY.axles],
   ['Preußische T 16.1', T161.axles],
   ['Preußische G 3', [...G3.tenderAxles, ...G3.axles]],
+  [G80.model, [...G80.axles, ...G80.drivers].map((x) => x + G80.shift)],
   ['Preußische G 8.1', [...G81.tenderAxles, ...G81.axles]],
   [
     'Preußische G 10',

@@ -1,3 +1,7 @@
+import { G80 } from '../shared/g80-geometry';
+import { earlyFittings } from './g80-details';
+import { keepShortPart, shortPart, shortAnchors } from './g80-model';
+import { shortTender, tenderSteps } from './g80-tender';
 import { locoShuntingSteps } from './loco-shunting-steps';
 import { G81_ENGINE_CENTER, G81_TENDER_CENTER } from '../shared/g81-geometry';
 import { optimizeG81Parts } from './g81-render-detail';
@@ -17,27 +21,47 @@ import { g81MotionGear } from './g81-motion-gear';
 export const G81_CAB_REAR = -2.45;
 export type G81Variant =
   'model' | 'side' | 'front' | 'rear' | 'engine' | 'tender' | 'chassis';
+function upperBody(motion: G81Motion, short: boolean) {
+  return [
+    ...g81Boiler(motion.sand, short ? G80.cabOffset : 0),
+    ...g81Cab(short ? -1.93 : G81_CAB_REAR, false),
+    ...(short ? shortTender() : g81Tender()),
+    ...g81Details(),
+    ...(short ? earlyFittings() : []),
+  ];
+}
+function chassis(motion: G81Motion, short: boolean) {
+  return [
+    ...g81Frame(
+      motion.rotation,
+      short ? G80.drivers : undefined,
+      short ? G80.jointOffset : 0,
+    ),
+    ...(short ? [tenderSteps()] : []),
+    ...locoShuntingSteps('Preußische G 8.1', 'g81', true),
+    ...g81MotionGear(motion.rotation, short ? G80.drivers : undefined),
+  ];
+}
 export function g81Parts(
   variant: G81Variant = 'model',
   motion: G81Motion = G81_REST,
+  short = false,
 ) {
   const parts: Part[] = [
-    { id: 'g81', origin: point(), shapes: [], anchors: g81Anchors(variant) },
+    {
+      id: 'g81',
+      origin: point(),
+      shapes: [],
+      anchors: short ? shortAnchors(variant) : g81Anchors(variant),
+    },
     { id: 'g81:engine', parent: 'g81', origin: point(), shapes: [] },
     { id: 'g81:tender', parent: 'g81', origin: point(), shapes: [] },
-    ...g81Frame(motion.rotation),
-    ...locoShuntingSteps('Preußische G 8.1', 'g81', true),
-    ...g81MotionGear(motion.rotation),
-    ...(variant === 'chassis'
-      ? []
-      : [
-          ...g81Boiler(motion.sand),
-          ...g81Cab(G81_CAB_REAR, false),
-          ...g81Tender(),
-          ...g81Details(),
-        ]),
+    ...chassis(motion, short),
+    ...(variant === 'chassis' ? [] : upperBody(motion, short)),
   ];
-  return optimizeG81Parts(parts).filter((p) =>
+  return optimizeG81Parts(
+    short ? parts.filter(keepShortPart).map(shortPart) : parts,
+  ).filter((p) =>
     variant === 'engine'
       ? p.parent !== 'g81:tender'
       : variant === 'tender'
@@ -45,26 +69,42 @@ export function g81Parts(
         : true,
   );
 }
-export function placedG81Parts(angle = 0, variant: G81Variant = 'model') {
-  return placeAssembly({ id: 'g81', parts: g81Parts(variant) }, {}).map(
-    (p) => ({
-      ...p,
-      position: transform(
-        point(
-          p.position.x + g81DisplayOffset(variant),
-          p.position.y,
-          p.position.z,
-        ),
-        point(),
-        angle,
-      ),
-      angle: p.angle + angle,
-    }),
-  );
+export function placedG81Parts(
+  angle = 0,
+  variant: G81Variant = 'model',
+  short = false,
+) {
+  return placeG81(g81Parts(variant, G81_REST, short), angle, variant, short);
 }
-export const g81DisplayOffset = (variant: G81Variant) =>
-  variant === 'engine'
-    ? -G81_ENGINE_CENTER
-    : variant === 'tender'
-      ? -G81_TENDER_CENTER
-      : 0;
+export function placeG81(
+  parts: Part[],
+  angle: number,
+  variant: G81Variant,
+  short: boolean,
+) {
+  return placeAssembly({ id: 'g81', parts }, {}).map((p) => ({
+    ...p,
+    position: transform(
+      point(
+        p.position.x + g81DisplayOffset(variant, short),
+        p.position.y,
+        p.position.z,
+      ),
+      point(),
+      angle,
+    ),
+    angle: p.angle + angle,
+  }));
+}
+export const g81DisplayOffset = (variant: G81Variant, short = false) =>
+  short
+    ? variant === 'engine'
+      ? -G80.tenderLength / 2
+      : variant === 'tender'
+        ? (G80.length - G80.tenderLength) / 2
+        : 0
+    : variant === 'engine'
+      ? -G81_ENGINE_CENTER
+      : variant === 'tender'
+        ? -G81_TENDER_CENTER
+        : 0;

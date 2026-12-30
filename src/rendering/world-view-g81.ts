@@ -1,3 +1,5 @@
+import { SERVICE_DURATION } from '../simulation/service';
+import { G80 } from '../shared/g80-geometry';
 import { updateWorkshop } from './workshop-animation';
 import { publishGearPhase } from './gear-phase';
 import { plateKey, seatLoco } from './loco-plate-lettering';
@@ -55,25 +57,37 @@ function placePart(
   materials: MaterialPalette,
   entries: Map<string, Entry>,
 ) {
+  const short = v.model === G80.model;
+  const part = pose.partId,
+    number = v.number;
   const gpu = gpuActive(),
     angle = gpu ? 0 : g10Direction(pose.angle),
     id = `${v.id}/${pose.partId}`;
   const object = pool.take(
     id,
-    `g81:${pose.partId}:${angle}:${plateKey(v.number)}`,
+    `${v.model}:${part}:${angle}:${plateKey(v.number)}`,
     () => {
-      const object = createG81(materials, angle, false, pose.partId, v.number),
+      const object = createG81(materials, angle, false, part, number, short),
         motion = entries.get(id)?.motion ?? initialG81Motion(v);
-      object.addChild(selection(angle, pose.partId));
+      object.addChild(selection(angle, pose.partId, short));
       entries.set(id, { object, motion, key: '', vehicleId: v.id });
       return object;
     },
   );
   seatLoco(object, pose, v.number);
-  if (gpu)
-    turnObject(object, pose.angle, {
+  showSelection(object, pose.angle, part, short, selected);
+}
+function showSelection(
+  object: Container,
+  angle: number,
+  part: PartId,
+  short: boolean,
+  selected: boolean,
+) {
+  if (gpuActive())
+    turnObject(object, angle, {
       label: 'g81-selection',
-      draw: (a) => selection(a, pose.partId),
+      draw: (a) => selection(a, part, short),
     });
   object.getChildByLabel('g81-selection')!.visible = selected;
 }
@@ -89,16 +103,36 @@ function updateEntries(entries: Map<string, Entry>, s: GameState) {
     }
     if (updateWorkshop(e.object, s, v.id)) changed = true;
     const m = g81GameMotion(e.motion, v, s),
-      key = String(Math.round((m.phase * 180) / Math.PI));
+      pose = servicePose(s, v.id, m),
+      key = [Math.round((m.phase * 180) / Math.PI), pose.water, pose.sand].join(
+        ':',
+      );
     changed ||= key !== e.key;
     e.key = key;
     e.motion = m;
     publishGearPhase(e.vehicleId, m.phase);
-    updateG81Animation(
-      e.object,
-      { rotation: m.phase, sand: 0 },
-      s.paused || !m.speed,
-    );
+    updateG81Animation(e.object, pose, s.paused || !m.speed);
   }
   return changed;
+}
+
+function servicePose(s: GameState, id: string, m: G81GameMotion) {
+  const service = s.consists.find((c) => c.vehicleIds.includes(id))?.service;
+  const pose = { rotation: m.phase, sand: 0, water: 0 };
+  if (
+    !m.speed &&
+    service &&
+    (service.kind === 'sand' || service.kind === 'water')
+  ) {
+    const t = Math.max(
+      0,
+      Math.min(
+        1,
+        service.remaining / 2.5,
+        (SERVICE_DURATION[service.kind] - service.remaining) / 2.5,
+      ),
+    );
+    pose[service.kind] = t * t * (3 - 2 * t);
+  }
+  return pose;
 }

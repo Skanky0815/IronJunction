@@ -1,3 +1,4 @@
+import { shortAnchors } from '../rendering/g80-model';
 import { definition } from './asset-lab-catalogue';
 import { Container, Graphics, Text } from '../rendering/scene';
 import type { G81Variant } from '../rendering/g81-model';
@@ -13,9 +14,12 @@ export function drawG81Anchors(view: LabView, asset: LabAsset) {
     variant = (definition(asset.kind).object?.variant ?? 'model') as G81Variant,
     layer = new Container();
   layer.position.set(asset.x, asset.y);
-  for (const [id, anchor] of Object.entries(g81Anchors(variant))) {
+  const short = asset.kind.startsWith('g80-') || asset.kind === 'loco:g80';
+  for (const [id, anchor] of Object.entries(
+    short ? shortAnchors(variant) : g81Anchors(variant),
+  )) {
     const p = transform(
-      point(anchor.x + g81DisplayOffset(variant), anchor.y, anchor.z),
+      point(anchor.x + g81DisplayOffset(variant, short), anchor.y, anchor.z),
       point(),
       angle,
     );

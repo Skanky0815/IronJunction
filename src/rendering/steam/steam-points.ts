@@ -39,6 +39,7 @@ import {
 } from '../../shared/s3-geometry';
 import { G10L } from '../../shared/g10l-geometry';
 import { T161 } from '../../shared/t161-geometry';
+import { G80 } from '../../shared/g80-geometry';
 import { G81_ENGINE_CENTER } from '../../shared/g81-geometry';
 import { P8_ART_CENTER, P8_ENGINE_CENTER } from '../../shared/p8-geometry';
 import { G3_ENGINE_CENTER } from '../../shared/g3-geometry';
@@ -141,6 +142,14 @@ const POINTS: Record<string, SteamPoints> = {
     cylinder: at(2.4, 1.12, 0.9),
     valve: at(-1.18, 0, 3.7),
     radius: 0.75,
+  },
+  [G80.model]: {
+    part: 'engine',
+    shift: G80.shift - G80.tenderLength / 2,
+    chimney: at(7.34, 0, 4.21),
+    cylinder: at(7.25, 1.2, 0.75),
+    valve: at(0.2 + G80.cabOffset, 0, 3.94),
+    radius: 0.675,
   },
   'Preußische G 8.1': {
     part: 'engine',

@@ -24,9 +24,9 @@ function cabBackhead() {
     ]),
   ];
 }
-export function g81Boiler(sand = 0) {
+export function g81Boiler(sand = 0, offset = 0) {
   return [
-    boilerBody(),
+    boilerBody(offset),
     g81Part('firebox-underbody', g81FireboxUnderbody(), 'engine', point(-0.25)),
     g81Part('cab-right-tank', g81RightTank()),
     ...cabBackhead(),
@@ -47,7 +47,7 @@ export function g81Boiler(sand = 0) {
     ...G81_SAND_BOXES.map((x, i) => g81Part(`sand-box:${i}`, sandBox(x))),
     ...g81SandLids(sand),
     g81Part('boiler-pipes', boilerPipes()),
-    g81Part('boiler-lining', boilerLining()),
+    g81Part('boiler-lining', boilerLining(offset)),
   ];
 }
 function chimney() {
@@ -135,17 +135,17 @@ function boilerPipes() {
   ]);
 }
 
-function boilerBody() {
+function boilerBody(offset: number) {
   return g81Part('boiler', [
     tube(
-      point(CAB_WALL, 0, G81.boilerZ),
+      point(CAB_WALL + offset, 0, G81.boilerZ),
       point(6.75, 0, G81.boilerZ),
       G81.boilerRadius,
       G81.green,
     ),
     ...[-1, 1].map((s) =>
       tube(
-        point(-0.3, s * 0.77, 3.0),
+        point(-0.3 + offset, s * 0.77, 3.0),
         point(7.6, s * 0.77, 3.0),
         0.022,
         G81.green,
@@ -182,8 +182,8 @@ function sandPipes(side: number) {
   });
 }
 
-function boilerLining() {
-  return [-0.1, 1.6, 3.3, 5, 6.45].flatMap((x) =>
+function boilerLining(offset: number) {
+  return [-0.1 + offset, 1.6, 3.3, 5, 6.45].flatMap((x) =>
     stripeLayers.map(({ offset, width, color }) =>
       tube(
         point(x + offset, 0, G81.boilerZ),

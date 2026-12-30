@@ -1,3 +1,4 @@
+import { G80 } from './g80-geometry';
 import { BAY55 } from './bay55-geometry';
 import { G34H } from './g34h-geometry';
 import { P35N } from './p35n-geometry';
@@ -103,6 +104,7 @@ const g3Parts = (k: number): VehiclePart[] => [
 ];
 
 function tenderFraction(model: string) {
+  if (model === G80.model) return G80.tenderLength / G80.length;
   if (model === 'Preußische G 10')
     return (G81_LENGTH * G81_TENDER_FRACTION) / G10L_LENGTH;
   if (isP8(model)) return P8_TENDER_LENGTH / P8_LENGTH;

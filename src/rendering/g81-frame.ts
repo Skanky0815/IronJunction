@@ -10,14 +10,14 @@ export const DECK_FRONT = G81.front + 0.08;
 const DECK_HALF = 1.36;
 const DECK_STEP = 7.85;
 export const PLATFORM_TOP = 1.18;
-export function g81Frame(rotation = 0) {
+export function g81Frame(rotation = 0, axles = G81.axles, offset = 0) {
   return [
-    g81Part('engine-frame', engineFrame()),
+    g81Part('engine-frame', engineFrame(axles, -2.45 + offset)),
     g81Part('front-lamp-sheet', frontLampSheet()),
-    ...G81.axles.flatMap((x) =>
+    ...axles.flatMap((x) =>
       [-1, 1].flatMap((side) => g81Wheel(x, G81.radius, side, true, rotation)),
     ),
-    ...G81.axles.map((x) =>
+    ...axles.map((x) =>
       g81Part(`axle:${x}`, [
         tube(point(x, -0.83, 0.675), point(x, 0.83, 0.675), 0.09, G81.darkRed),
       ]),
@@ -32,10 +32,10 @@ export function g81Frame(rotation = 0) {
     ]),
   ];
 }
-function engineFrame() {
+function engineFrame(axles: number[], rear: number) {
   return [
     ...[-1, 1].flatMap((s) => [
-      ...frameCheek(s),
+      ...frameCheek(s, rear),
       box(
         -0.18,
         s > 0 ? DECK_HALF - 0.32 : -DECK_HALF,
@@ -45,12 +45,12 @@ function engineFrame() {
         0.055,
         G81.red,
       ),
-      ...G81.axles.map((x) =>
+      ...axles.map((x) =>
         box(x - 0.44, s > 0 ? 0.5 : -0.68, 1.05, 0.88, 0.18, 0.12, G81.darkRed),
       ),
     ]),
     ...runningBoards(),
-    box(-2.45, -1.23, G81.cabFloorZ - 0.125, 2.27, 2.46, 0.09, G81.red),
+    box(rear, -1.23, G81.cabFloorZ - 0.125, -0.18 - rear, 2.46, 0.09, G81.red),
     ...frontPlatform(),
   ];
 }
@@ -83,9 +83,9 @@ function buffers(x: number, end: number) {
   ]);
 }
 
-function frameCheek(side: number) {
+function frameCheek(side: number, rear: number) {
   return [
-    [-2.45, -0.25, 0.9, G81.cabFloorZ - 0.035],
+    [rear, -0.25, 0.9, G81.cabFloorZ - 0.035],
     [-0.25, 7.85, 0.57, 1.5],
     [7.85, G81.front, 0.9, 1.11],
   ].map(([a, b, base, top]) =>

@@ -32,7 +32,7 @@ import { seatedPeopleSetup } from './asset-lab-seated-people';
 import { stationPeopleSetup } from './asset-lab-station-people';
 import { personnelDefaults, personnelKey } from './asset-lab-personnel';
 import { smlSetup, smlDefaults } from './asset-lab-sml';
-import { g81Setup, g81Defaults } from './asset-lab-g81';
+import { g80Setup, g81Setup, g81Defaults } from './asset-lab-g81';
 import { t11Setup, t11Defaults } from './asset-lab-t11';
 import { tailSignalSetup, tailSignalDefaults } from './asset-lab-tail-signals';
 import { coalDefaults } from './asset-lab-coal-defaults';
@@ -207,6 +207,7 @@ const KEY =
   (stationPeopleSetup() ? 'ironjunction.assetLab.stationPeople.v3' : null) ??
   (brakeCabSetup() ? brakeCabStorageKey() : null) ??
   personnelKey() ??
+  (g80Setup() ? 'ironjunction.assetLab.g80.v1' : null) ??
   (g81Setup() ? 'ironjunction.assetLab.g81.v2' : null) ??
   cityStorage() ??
   (t11Setup() ? 'ironjunction.assetLab.t11.v1' : null) ??

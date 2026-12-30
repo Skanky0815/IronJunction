@@ -1,3 +1,4 @@
+import { G80 } from './g80-geometry';
 import { prCompartment } from './pr-local';
 import { DII } from './dii-geometry';
 import { BAY55 } from './bay55-geometry';
@@ -262,6 +263,12 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
   ...earlyEntries(() => slots(-2.83, 1.41, 0.838, -g12.beam)),
   ...g12Entries(() => slots(-2.83, 1.41, 0.838, -g12.beam)),
   'Preußische G 10': slots(-3.211, 1.49, 0.905, -8.806),
+  [G80.model]: slots(
+    -2.9 + G80.jointOffset + G80.shift,
+    1.49,
+    0.905,
+    -8.495 - G80.shift,
+  ),
   'Preußische G 8.1': slots(-2.9, 1.49, 0.905, -8.495),
   ...p8Entries(slots(-2.465, 1.56, 0.92, -8.6425)),
   [BAY55.model]: {

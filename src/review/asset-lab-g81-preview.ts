@@ -7,9 +7,7 @@ export function g81PreviewSpec(variant = 'model'): PreviewSpec {
   return {
     kind: 'vehicle',
     title:
-      variant === 'tender'
-        ? 'Tender: Radsätze'
-        : 'G8.1: Fahrwerk und Sanddeckel',
+      variant === 'tender' ? 'Tender: Radsätze' : 'Fahrwerk und Sanddeckel',
     duration: 8,
     states: [
       { value: 'halt', label: 'Stillstand · Deckel geschlossen' },

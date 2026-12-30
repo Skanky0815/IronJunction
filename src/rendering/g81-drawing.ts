@@ -1,3 +1,4 @@
+import { G80 } from '../shared/g80-geometry';
 import { attachWorkshop, fixedBoilerPart } from './workshop-animation';
 import { G81_TENDER_PANEL_CENTER } from './g81-tender-lining';
 import { isG81MovingPart } from './g81-moving-parts';
@@ -19,26 +20,25 @@ export function createG81(
   side = false,
   variant: G81Variant = 'model',
   number = 'G 8.1 · 5174',
+  short = false,
 ) {
   const object = new Container({ label: 'vehicle:g81:modular-draft' }),
-    parts = placedG81Parts(angle, variant);
+    parts = placedG81Parts(angle, variant, short);
   const gpu = gpuActive() && !side;
-  const body = coachLayer(
-    gpu
-      ? parts.filter((p) => fixedBoilerPart(p) && !isG81MovingPart(p))
-      : parts,
-    { ...materials, locomotivePaint: materials.iron },
-    side,
-    t3WheelPlanes(parts),
-  );
+  const body = engineLayer(parts, materials, side, gpu);
   object.addChild(body);
   if (gpu) attachWorkshop(object, parts, materials);
-  attachG81Animation(object, body, parts, materials, angle, side, variant);
+  attachG81Animation(object, body, parts, materials, {
+    angle,
+    side,
+    variant,
+    short,
+  });
   if (variant !== 'chassis')
-    addLocoPlates(object, plaques(variant), number, {
+    addLocoPlates(object, plaques(variant, short), number, {
       angle,
       side,
-      offset: g81DisplayOffset(variant),
+      offset: g81DisplayOffset(variant, short) + (short ? G80.shift : 0),
     });
   return object;
 }
@@ -50,12 +50,36 @@ export const G81_PLAQUES: Plaque[] = [
   ['emblem', G81_TENDER_PANEL_CENTER.x, 1.35, G81_TENDER_PANEL_CENTER.z],
 ];
 
-function plaques(variant: G81Variant) {
-  return G81_PLAQUES.filter((p) =>
+export function plaques(variant: G81Variant, short: boolean) {
+  const signs: Plaque[] = short
+    ? [
+        ['front', 7.17, 0.86, 2.89],
+        ['emblem', -1.03 + G80.cabOffset, 1.315, 2.12],
+        ['cab', -1.03 + G80.cabOffset, 1.315, 1.68],
+        ['emblem', -4.37, 1.314, 2.02],
+      ]
+    : G81_PLAQUES;
+  return signs.filter((p) =>
     variant === 'engine'
       ? p[1] > -2.63
       : variant === 'tender'
         ? p[1] < -2.63
         : true,
+  );
+}
+
+function engineLayer(
+  parts: ReturnType<typeof placedG81Parts>,
+  materials: MaterialPalette,
+  side: boolean,
+  gpu: boolean,
+) {
+  return coachLayer(
+    gpu
+      ? parts.filter((p) => fixedBoilerPart(p) && !isG81MovingPart(p))
+      : parts,
+    { ...materials, locomotivePaint: materials.iron },
+    side,
+    t3WheelPlanes(parts),
   );
 }

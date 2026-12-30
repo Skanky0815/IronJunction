@@ -9,7 +9,7 @@ import type { Vec3 } from './modular/assembly';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { G81, g81Part } from './g81-spec';
-export function g81MotionGear(rotation = 0) {
+export function g81MotionGear(rotation = 0, axles = G81.axles) {
   return [
     g81Part('reverser:right', g81Reverser(rotation)),
     ...[-1, 1].flatMap((s) => [
@@ -17,10 +17,10 @@ export function g81MotionGear(rotation = 0) {
       g81Part(`crosshead-guide:${s}`, guide(s)),
       g81Part(
         `coupling-rod:${s}`,
-        G81.axles
+        axles
           .slice(1)
           .flatMap((x, i) =>
-            rod(pin(G81.axles[i], s, rotation), pin(x, s, rotation), s, 0.047),
+            rod(pin(axles[i], s, rotation), pin(x, s, rotation), s, 0.047),
           ),
       ),
       g81Part(`connecting-rod:${s}`, connectingRod(s, rotation)),

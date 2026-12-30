@@ -151,7 +151,7 @@ function bunkerSides(profile: number[][]) {
   });
 }
 
-function entrySteps(s: number, platform: number) {
+export function entrySteps(s: number, platform: number) {
   return [
     ...(platform > 1.29
       ? []

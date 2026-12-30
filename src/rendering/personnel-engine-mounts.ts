@@ -1,3 +1,4 @@
+import { shortAnchors } from './g80-model';
 import { DII } from '../shared/dii-geometry';
 import { diiAnchors } from './dii-gear';
 import { BAY55, bay55Offset } from '../shared/bay55-geometry';
@@ -135,7 +136,7 @@ function componentOffset(model: string) {
   const express = expressCabs.get(model);
   if (express) return -express.engineCenter;
   if (model === 'Preußische G 3') return g3DisplayOffset('engine');
-  return g81DisplayOffset('engine');
+  return g81DisplayOffset('engine', model === 'Preußische G 8');
 }
 function forwardPose(driver: Vec3, rest: Vec3) {
   const pose = personnelPose('driver');
@@ -172,6 +173,7 @@ const TURNED: Record<string, [number, number]> = {
 
   'Preußische T 12': [0.85, 0.08],
   'Preußische T 11': [0.85, 0.08],
+  'Preußische G 8': [0.65, 0],
   'Preußische G 8.1': [0.65, 0],
   'Preußische G 10': [0.5, 0.08],
   ...earlyEntries<[number, number]>(() => [0.5, 0.08]),
@@ -248,10 +250,15 @@ function engineAnchors(model: string) {
   if (union) return unionAnchors(union);
   if (cityLayouts[cityKey(model)].model === model)
     return cityAnchors(cityBase(cityKey(model)), t11Anchors());
-  return model === 'Preußische G 8.1' ? g81Crew() : null;
+  return goodsCrew(model);
 }
-function g81Crew() {
-  const a = g81Anchors('engine');
+function goodsCrew(model: string) {
+  return model === 'Preußische G 8' || model === 'Preußische G 8.1'
+    ? g81Crew(model === 'Preußische G 8')
+    : null;
+}
+function g81Crew(short: boolean) {
+  const a = short ? shortAnchors('engine') : g81Anchors('engine');
   return {
     'crew:driver': a['crew:right'],
     'crew:fireman': a['crew:left'],
