@@ -1,3 +1,4 @@
+import { exhaustBeats } from '../../shared/exhaust-beats';
 import { VIB } from '../../shared/vib-geometry';
 import { WT5 } from '../../shared/wt5-geometry';
 import type { Consist, GameState, Vehicle } from '../../shared/types';
@@ -16,11 +17,11 @@ export type AudibleLoco = {
   drainThrottle?: number;
   travelled: number;
   beatMeters: number;
+  beatsPerTurn?: number;
 };
 
 const EXPRESS_RADIUS = 0.8;
 const TANK_LENGTH = 11.5;
-const BEATS_PER_TURN = 4;
 const CRUISING_EFFORT = 0.35;
 const STEADY = 0.01;
 
@@ -50,6 +51,7 @@ export function locoEffort(c: Consist) {
 }
 
 function heard(v: Vehicle, c: Consist, placement: Placement): AudibleLoco {
+  const beats = exhaustBeats(v.model);
   return {
     id: v.id,
     kind: exhaustKind(v),
@@ -62,15 +64,8 @@ function heard(v: Vehicle, c: Consist, placement: Placement): AudibleLoco {
         : 0
       : undefined,
     travelled: v.mileage * 1000,
-    beatMeters:
-      (2 * Math.PI * steamPoints(v).radius) /
-      (v.model === 'Preußische T 6'
-        ? 6
-        : v.model === 'Preußische P 3.2' ||
-            v.model === 'Preußische G 7.2' ||
-            v.model === 'Preußische G 7.3'
-          ? 2
-          : BEATS_PER_TURN),
+    beatsPerTurn: beats,
+    beatMeters: (2 * Math.PI * steamPoints(v).radius) / beats,
   };
 }
 

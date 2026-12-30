@@ -1,0 +1,10 @@
+export function exhaustBeats(model: string) {
+  if (model === 'Preußische G 8.3' || model === 'Preußische T 6') return 6;
+  if (
+    model === 'Preußische G 7.2' ||
+    model === 'Preußische G 7.3' ||
+    model === 'Preußische P 3.2'
+  )
+    return 2;
+  return 4;
+}

@@ -2,6 +2,7 @@ import { g82Pilot } from './g82-model';
 import { pilotParts } from './g73-model';
 import {
   driverRadius,
+  driverAngle,
   wetGoods,
   type GoodsVariant,
 } from '../shared/g9-geometry';
@@ -35,7 +36,7 @@ export function placedG81MovingParts(
   const parts = short ? shortParts(components, short) : components;
   if (short === 'g73' && variant !== 'tender')
     parts.push(...pilotParts(motion.rotation, false));
-  if (short === 'g82' && variant !== 'tender')
+  if ((short === 'g82' || short === 'g83') && variant !== 'tender')
     parts.push(...g82Pilot(motion.rotation, false));
   return placeG81(optimizeG81Parts(parts), angle, variant, short).slice(3);
 }
@@ -44,7 +45,14 @@ function wheelParts(rotation: number, axles: number[]) {
   return [
     ...axles.flatMap((x) =>
       [-1, 1].flatMap((side) =>
-        g81Wheel(x, radius, side, true, rotation, false),
+        g81Wheel(
+          x,
+          radius,
+          side,
+          true,
+          driverAngle(axles, side, rotation),
+          false,
+        ),
       ),
     ),
     ...G81.tenderAxles.flatMap((x) =>

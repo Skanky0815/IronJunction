@@ -132,6 +132,11 @@ const prussianServices: Record<string, ServiceClass> = {
     tractiveEffort: 155,
     info: 'Vierfach gekuppelte Nassdampflok für Güterzüge und Übergaben mit höchstens 45 km/h.',
   },
+  'G 8.3': {
+    categories: ['Msdz', 'Dg', 'Ng', 'Üb', 'Lz'],
+    tractiveEffort: 173,
+    info: 'Dreizylinder-Heißdampflok für schwere Güterzüge bis 65 km/h. Der Tender fasst 20.000 Liter Wasser und 6 t Kohle.',
+  },
   'G 8.2': {
     categories: ['Msdz', 'Dg', 'Ng', 'Üb', 'Lz'],
     tractiveEffort: 172,

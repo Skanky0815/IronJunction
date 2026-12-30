@@ -1,4 +1,4 @@
-import { G9, G71, G72, G73, G82 } from '../../shared/g9-geometry';
+import { G9, G71, G72, G73, G82, G83 } from '../../shared/g9-geometry';
 import { DII } from '../../shared/dii-geometry';
 import { BAY55 } from '../../shared/bay55-geometry';
 import { G34H } from '../../shared/g34h-geometry';
@@ -102,6 +102,14 @@ const layouts = new Map<string, readonly number[]>([
       ...G82.tenderAxles.map((x) => x + G82.endShift),
       ...G82.drivers.map((x) => x + G82.gearShift - G82.endShift),
       G82.pilot - G82.endShift,
+    ],
+  ],
+  [
+    G83.model,
+    [
+      ...G83.tenderAxles.map((x) => x + G83.endShift),
+      ...G83.drivers.map((x) => x + G83.gearShift - G83.endShift),
+      G83.pilot - G83.endShift,
     ],
   ],
   ['Preußische G 8.1', [...G81.tenderAxles, ...G81.axles]],

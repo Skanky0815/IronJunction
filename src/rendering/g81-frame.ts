@@ -1,4 +1,4 @@
-import { driverRadius } from '../shared/g9-geometry';
+import { driverAngle, driverRadius } from '../shared/g9-geometry';
 import { sideBoards } from './loco-running-boards';
 import { g81TenderChassis } from './g81-tender-chassis';
 import { g81Couplings } from './g81-couplings';
@@ -22,7 +22,9 @@ export function g81Frame(
     g81Part('engine-frame', engineFrame(axles, -2.45 + offset, cab)),
     g81Part('front-lamp-sheet', frontLampSheet()),
     ...axles.flatMap((x) =>
-      [-1, 1].flatMap((side) => g81Wheel(x, radius, side, true, rotation)),
+      [-1, 1].flatMap((side) =>
+        g81Wheel(x, radius, side, true, driverAngle(axles, side, rotation)),
+      ),
     ),
     ...axles.map((x) => g81Part(`axle:${x}`, [axle(x, radius)])),
     g81Part('front-buffer-beam', endBeam(G81.front, 1)),

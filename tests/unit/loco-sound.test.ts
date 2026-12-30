@@ -48,6 +48,22 @@ describe('Klänge der Dampflok', () => {
       expect(sound.beatMeters).toBeCloseTo((Math.PI * diameter) / 4);
     },
   );
+  it.each([
+    ['Preußische G 8.3', 6],
+    ['Preußische G 8.2', 4],
+  ] as const)('spielt bei %s den passenden Güterloktakt', (model, beats) => {
+    const { state, id } = standingLoco();
+    Object.assign(state.vehicles[id], {
+      model,
+      length: model.endsWith('3') ? 16.975 : 16.995,
+    });
+    const eye = vehiclePoses(state).find((p) => p.id === id)!;
+    const heard = audibleLocos(state, cabEars(eye, 0)).find(
+      (v) => v.id === id,
+    )!;
+    expect(heard.kind).toBe('goods');
+    expect(heard.beatMeters).toBeCloseTo((Math.PI * 1.4) / beats);
+  });
   it('gibt der P 3.2 zwei Auspuffschläge je Radumdrehung', () => {
     const { state, id } = standingLoco();
     state.vehicles[id].model = 'Preußische P 3.2';

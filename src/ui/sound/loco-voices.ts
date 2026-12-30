@@ -101,7 +101,8 @@ function scheduleBeats(
   const done = beatsDone(loco);
   const rate = (loco.speed * pace) / loco.beatMeters;
   if (!loco.effort || rate <= 0) return;
-  const stride = Math.max(1, Math.ceil(rate / MAX_BEATS_PER_SECOND));
+  const limit = loco.beatsPerTurn === 6 ? 26 : MAX_BEATS_PER_SECOND;
+  const stride = Math.max(1, Math.ceil(rate / limit));
   const position = loco.travelled / loco.beatMeters;
   const last = position + rate * LOOKAHEAD;
   if (v.beat > last + STALE_BEATS) v.beat = done;

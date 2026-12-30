@@ -7,19 +7,21 @@ import { plaques } from '../rendering/g81-drawing';
 import { mountWagonPortrait } from '../rendering/g10-portrait';
 type Props = { model: string; number?: string };
 const defaultNumber = (short: GoodsVariant) =>
-  short === 'g82'
-    ? 'G 8.2 · 5354'
-    : short === 'g73'
-      ? 'G 7.3 · 4113'
-      : short === 'g72'
-        ? 'G 7.2 · 4112'
-        : short === 'g71'
-          ? 'G 7.1 · 4419'
-          : short === 'g9'
-            ? 'G 9 · 4117'
-            : short
-              ? 'G 8 · 4114'
-              : 'G 8.1 · 5159';
+  short === 'g83'
+    ? 'G 8.3 · 5901'
+    : short === 'g82'
+      ? 'G 8.2 · 5354'
+      : short === 'g73'
+        ? 'G 7.3 · 4113'
+        : short === 'g72'
+          ? 'G 7.2 · 4112'
+          : short === 'g71'
+            ? 'G 7.1 · 4419'
+            : short === 'g9'
+              ? 'G 9 · 4117'
+              : short
+                ? 'G 8 · 4114'
+                : 'G 8.1 · 5159';
 export function G81Portrait({ model, number }: Props) {
   const short = goodsVariant(model);
   const host = useRef<HTMLDivElement>(null),

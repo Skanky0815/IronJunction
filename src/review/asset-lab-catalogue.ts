@@ -82,6 +82,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...g81Catalogue('g72'),
   ...g81Catalogue('g73'),
   ...g81Catalogue('g82'),
+  ...g81Catalogue('g83'),
   ...g81Catalogue('g9'),
   ...g81Catalogue(true),
   ...g81Catalogue(),

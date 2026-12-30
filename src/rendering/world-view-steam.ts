@@ -1,3 +1,4 @@
+import { exhaustBeats } from '../shared/exhaust-beats';
 import type { Container } from './scene';
 import type { GameState, Vehicle } from '../shared/types';
 import { visibleNear } from './camera-transform';
@@ -12,7 +13,7 @@ import type { LocoSteam } from './steam/steam-emitters';
 import { createSteamField } from './steam/steam-field';
 import type { SteamField } from './steam/steam-field';
 import { steamPose } from './steam/steam-points';
-import { detail } from './steam/steam-rules';
+import { BEATS_PER_TURN, detail } from './steam/steam-rules';
 import type { SteamSurface } from './steam/steam-surface';
 import type { Camera } from './world-view-camera';
 import type { WorldContext } from './world-view-types';
@@ -39,9 +40,7 @@ export function locoSteam(
     time,
     phase:
       (gearPhase(v.id) ?? ((-v.mileage * 1000) / radius) * v.facing) *
-      (v.model === 'Preußische G 7.2' || v.model === 'Preußische G 7.3'
-        ? 0.5
-        : 1),
+      (exhaustBeats(v.model) / BEATS_PER_TURN),
     speed: consist.speed,
     acceleration: consist.acceleration,
     velocity: { x: axis.x * forward, y: axis.y * forward },

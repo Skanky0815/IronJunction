@@ -1,4 +1,4 @@
-import { G9, G71, G72, G73, G82 } from '../../shared/g9-geometry';
+import { G9, G71, G72, G73, G82, G83 } from '../../shared/g9-geometry';
 import { G80 } from '../../shared/g80-geometry';
 import { point as at } from '../modular/assembly';
 import type { SteamPoints } from './steam-points';
@@ -10,6 +10,14 @@ export const shortGoodsSteam: Record<string, SteamPoints> = {
     cylinder: at(7.325 + G82.gearShift, 1.11, 0.76),
     valve: at(1.28, 0, 4.2),
     radius: G82.radius,
+  },
+  [G83.model]: {
+    part: 'engine',
+    shift: -G83.endShift - G83.tenderLength / 2,
+    chimney: at(7, 0, 4.435),
+    cylinder: at(7.325 + G83.gearShift, 1.11, 0.76),
+    valve: at(1.28, 0, 4.2),
+    radius: G83.radius,
   },
   [G72.model]: {
     part: 'engine',

@@ -1,4 +1,4 @@
-import { G9, G71, G72, G73, G82 } from './g9-geometry';
+import { G9, G71, G72, G73, G82, G83 } from './g9-geometry';
 import { G80 } from './g80-geometry';
 import { DII, diiServicePoints } from './dii-geometry';
 import { bay55ServicePoints, BAY55 } from './bay55-geometry';
@@ -97,6 +97,13 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
       x: x - G82.endShift - G82.tenderLength / 2,
       y: 0,
       z: g81SandFill(i).z + G82.sandLift,
+    }),
+  ),
+  [G83.model]: G83.sand.map((x, i) =>
+    anchor(i ? 'sand:front' : 'sand:rear', 'engine', {
+      x: x - G83.endShift - G83.tenderLength / 2,
+      y: 0,
+      z: g81SandFill(i).z + G83.sandLift,
     }),
   ),
   [G73.model]: [

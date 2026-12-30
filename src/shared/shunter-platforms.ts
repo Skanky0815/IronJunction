@@ -1,5 +1,5 @@
 import { badExpressKeys } from '../shared/bad-express';
-import { G9, G71, G72, G73, G82 } from './g9-geometry';
+import { G9, G71, G72, G73, G82, G83 } from './g9-geometry';
 import { G80 } from './g80-geometry';
 import { prCompartment } from './pr-local';
 import { DII } from './dii-geometry';
@@ -272,6 +272,7 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
   'Preußische G 10': slots(-3.211, 1.49, 0.905, -8.806),
   [G71.model]: goodsSlots(G71.shift),
   [G72.model]: goodsSlots(G72.shift),
+  [G83.model]: slots(-2.9 + G83.endShift, 1.49, 0.905, -8.495 + G83.endShift),
   [G82.model]: slots(-2.9 + G82.endShift, 1.49, 0.905, -8.495 + G82.endShift),
   [G73.model]: goodsSlots(G73.shift),
   [G9.model]: goodsSlots(G9.shift),

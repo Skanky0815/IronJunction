@@ -33,16 +33,20 @@ function frontSteps(s: number) {
     tube(p(8.35, y, 1.72), p(8.35, y, 1.76), 0.062, c.black),
   ];
 }
-export function smokeBox() {
+export function smokeBox(withLamp = true) {
   return g81Part('smokebox', [
     tube(p(5.77, 0, 2.96), p(7.98, 0, 2.96), 0.93, c.black),
-    box(6.12, -0.53, 1.28, 1.51, 1.06, 1.02, c.black),
+    box(6.12, -0.53, 1.28, withLamp ? 1.51 : 1.25, 1.06, 1.02, c.black),
     tube(p(7.94, 0, 2.96), p(7.99, 0, 2.96), 0.953, c.black),
-    tube(p(8.22, 0, 3.8), p(8.22, 0, 3.94), 0.045, c.black),
     box(6.09, -0.24, 3.85, 0.48, 0.48, 0.06, c.black),
-    box(7.95, -0.055, 3.75, 0.27, 0.11, 0.05, c.black),
-    tube(p(8.13, 0, 3.68), p(8.32, 0, 3.68), 0.128, c.black),
-    tube(p(8.32, 0, 3.68), p(8.34, 0, 3.68), 0.098, 0xd7ded3),
+    ...(withLamp
+      ? [
+          tube(p(8.22, 0, 3.8), p(8.22, 0, 3.94), 0.045, c.black),
+          box(7.95, -0.055, 3.75, 0.27, 0.11, 0.05, c.black),
+          tube(p(8.13, 0, 3.68), p(8.32, 0, 3.68), 0.128, c.black),
+          tube(p(8.32, 0, 3.68), p(8.34, 0, 3.68), 0.098, 0xd7ded3),
+        ]
+      : []),
   ]);
 }
 export function smokeDoor(shapes: Parameters<typeof g81Part>[1]) {

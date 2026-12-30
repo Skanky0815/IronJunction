@@ -1,4 +1,4 @@
-import { G71, G72 } from '../shared/g9-geometry';
+import { driverAngle, G71, G72 } from '../shared/g9-geometry';
 import { g71Gear } from './g71-gear';
 import { g81Reverser } from './g81-reverser';
 import {
@@ -16,20 +16,25 @@ export function g81MotionGear(rotation = 0, axles = G81.axles) {
   if (axles === G71.drivers) return g71Gear(rotation);
   return [
     g81Part('reverser:right', g81Reverser(rotation, axles[1])),
-    ...[-1, 1].flatMap((s) => [
-      g81Part(`cylinder:${s}`, cylinder(s)),
-      g81Part(`crosshead-guide:${s}`, guide(s)),
-      g81Part(
-        `coupling-rod:${s}`,
-        axles
-          .slice(1)
-          .flatMap((x, i) =>
-            rod(pin(axles[i], s, rotation), pin(x, s, rotation), s, 0.047),
-          ),
-      ),
-      g81Part(`connecting-rod:${s}`, connectingRod(s, rotation, axles[1])),
-      g81Part(`heusinger:${s}`, valveGear(s, rotation, axles[1])),
-    ]),
+    ...[-1, 1].flatMap((s) =>
+      sideGear(s, driverAngle(axles, s, rotation), axles),
+    ),
+  ];
+}
+function sideGear(s: number, rotation: number, axles: number[]) {
+  return [
+    g81Part(`cylinder:${s}`, cylinder(s)),
+    g81Part(`crosshead-guide:${s}`, guide(s)),
+    g81Part(
+      `coupling-rod:${s}`,
+      axles
+        .slice(1)
+        .flatMap((x, i) =>
+          rod(pin(axles[i], s, rotation), pin(x, s, rotation), s, 0.047),
+        ),
+    ),
+    g81Part(`connecting-rod:${s}`, connectingRod(s, rotation, axles[1])),
+    g81Part(`heusinger:${s}`, valveGear(s, rotation, axles[1])),
   ];
 }
 function cylinder(s: number) {

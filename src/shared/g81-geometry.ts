@@ -17,14 +17,14 @@ export const G81_COAL_INLET = {
   y: 0,
   z: g81CoalHeight(0.5, 0.5) + 0.03,
 };
-export function g81ServicePoints(kind: 'water' | 'coal') {
+export function g81ServicePoints(kind: 'water' | 'coal', lift = 0) {
   const inlet = kind === 'water' ? G81_WATER_INLET : G81_COAL_INLET;
   return [
     {
       id: `tender-${kind}`,
       part: 'tender' as const,
       evidence: 'provisional' as const,
-      position: { ...inlet, x: inlet.x - G81_TENDER_CENTER },
+      position: { ...inlet, z: inlet.z + lift, x: inlet.x - G81_TENDER_CENTER },
     },
   ];
 }

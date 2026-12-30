@@ -4,6 +4,7 @@ import {
   G72,
   G73,
   G82,
+  G83,
   wetGoods,
   type GoodsVariant,
 } from '../shared/g9-geometry';
@@ -15,7 +16,8 @@ import { point, project, transform } from './modular/assembly';
 import { g10Direction } from './g10-vehicle-layout';
 export const isG81Vehicle = (v: Pick<Vehicle, 'kind' | 'model'>) =>
   v.kind === 'locomotive' &&
-  (v.model === G82.model ||
+  (v.model === G83.model ||
+    v.model === G82.model ||
     v.model === G73.model ||
     v.model === G72.model ||
     v.model === G71.model ||
@@ -29,10 +31,11 @@ export function g81Ends(variant: G81Variant, short: GoodsVariant) {
       : variant === 'tender'
         ? [-9.145, -2.63]
         : [-9.145, 9.145];
-  if (short === 'g82')
+  const g = short === 'g83' ? G83 : G82;
+  if (short === 'g82' || short === 'g83')
     return [
-      ends[0] + G82.endShift - (variant === 'engine' ? 0.68 : 0),
-      ends[1] + (variant === 'tender' ? 1 : -1) * G82.endShift,
+      ends[0] + g.endShift - (variant === 'engine' ? 0.68 : 0),
+      ends[1] + (variant === 'tender' ? 1 : -1) * g.endShift,
     ];
   if (short) {
     ends[0] += variant === 'engine' ? G80.shift + G80.cabOffset : -G80.shift;
@@ -55,7 +58,13 @@ export function g81VehicleBounds(
     [-1.55, 1.55].flatMap((y) =>
       [
         0,
-        short === 'g82' ? 4.435 : short === 'g9' ? 4.29 : short ? 4.21 : 4.055,
+        short === 'g82' || short === 'g83'
+          ? 4.435
+          : short === 'g9'
+            ? 4.29
+            : short
+              ? 4.21
+              : 4.055,
       ].map((z) =>
         project(
           transform(
