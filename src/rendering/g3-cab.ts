@@ -1,4 +1,4 @@
-import { panelFrame } from './prussian-panel';
+import { lining as panelFrame } from './prussian-tank-lining';
 import { CAB_FLOOR, paintedInside } from './cab-interior';
 import { CAB_GLASS_ALPHA } from './p8-cab-front';
 import { point, type Vec3 } from './modular/assembly';
@@ -41,12 +41,23 @@ function floor() {
   const from = G3.joint,
     length = G3.cabFront - from;
   return [
+    ...[-1, 1].map((s) =>
+      box(
+        from,
+        s * (G3_CAB_HALF - 0.02) - 0.02,
+        G3.deckZ - 0.03,
+        length,
+        0.04,
+        0.035,
+        G3.red,
+      ),
+    ),
     box(
       from,
-      -G3_CAB_HALF,
+      -G3_CAB_HALF + 0.04,
       G3.deckZ - 0.03,
       length,
-      G3_CAB_HALF * 2,
+      G3_CAB_HALF * 2 - 0.08,
       0.04,
       CAB_FLOOR,
       'platformWood',
@@ -102,10 +113,10 @@ function frame(s: number, e: number, f: number) {
   const y = s * (G3_CAB_HALF + 0.026) - 0.006;
   return [
     ...[e - 0.03, f - 0.01].map((x) =>
-      box(x, y, SILL - 0.03, 0.04, 0.012, HEAD - SILL + 0.06, G3.black),
+      box(x, y, SILL - 0.03, 0.04, 0.012, HEAD - SILL + 0.06, G3.greenLight),
     ),
     ...[SILL - 0.03, HEAD - 0.01].map((z) =>
-      box(e - 0.03, y, z, f - e + 0.06, 0.012, 0.04, G3.black),
+      box(e - 0.03, y, z, f - e + 0.06, 0.012, 0.04, G3.greenLight),
     ),
   ];
 }

@@ -1,4 +1,4 @@
-import { G9 } from '../shared/g9-geometry';
+import { G71, driverRadius } from '../shared/g9-geometry';
 import { point } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
 import { G81 } from './g81-spec';
@@ -6,11 +6,12 @@ import { G81 } from './g81-spec';
 export const g81Phase = (side: number, rotation = 0) =>
   0.6 + (side < 0 ? Math.PI / 2 : 0) + rotation;
 export function g81CrankPin(x: number, side: number, rotation = 0) {
-  const a = g81Phase(side, rotation);
+  const a = g81Phase(side, rotation),
+    throwRadius = G71.drivers.includes(x) ? 0.315 : 0.33;
   return point(
-    x + 0.33 * Math.cos(a),
+    x + throwRadius * Math.cos(a),
     side * 1.08,
-    (G9.drivers.includes(x) ? G9.radius : G81.radius) + 0.33 * Math.sin(a),
+    driverRadius(x, G81.radius) + throwRadius * Math.sin(a),
   );
 }
 export function g81Crosshead(side: number, rotation = 0, drive = G81.axles[1]) {
@@ -125,6 +126,6 @@ function eccentricPoint(side: number, rotation: number, drive: number) {
   return point(
     drive + 0.18 * Math.cos(a),
     y,
-    (drive === G9.drivers[1] ? G9.radius : G81.radius) + 0.18 * Math.sin(a),
+    driverRadius(drive, G81.radius) + 0.18 * Math.sin(a),
   );
 }

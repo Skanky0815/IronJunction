@@ -1,4 +1,4 @@
-import { G9 } from '../../shared/g9-geometry';
+import { G9, G71 } from '../../shared/g9-geometry';
 import { DII } from '../../shared/dii-geometry';
 import { BAY55 } from '../../shared/bay55-geometry';
 import { G34H } from '../../shared/g34h-geometry';
@@ -66,6 +66,13 @@ const layouts = new Map<string, readonly number[]>([
   ['Preußische T 3', T3_GEOMETRY.axles],
   ['Preußische T 16.1', T161.axles],
   ['Preußische G 3', [...G3.tenderAxles, ...G3.axles]],
+  [
+    G71.model,
+    [
+      ...G80.axles.map((x) => x + G80.shift + G71.shift),
+      ...G71.drivers.map((x) => x + G80.shift - G71.shift),
+    ],
+  ],
   [
     G9.model,
     [

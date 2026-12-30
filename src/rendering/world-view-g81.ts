@@ -1,6 +1,6 @@
-import { G9, type GoodsVariant } from '../shared/g9-geometry';
+import { goodsVariant, type GoodsVariant } from '../shared/g9-geometry';
 import { SERVICE_DURATION } from '../simulation/service';
-import { G80 } from '../shared/g80-geometry';
+
 import { updateWorkshop } from './workshop-animation';
 import { publishGearPhase } from './gear-phase';
 import { plateKey, seatLoco } from './loco-plate-lettering';
@@ -58,7 +58,7 @@ function placePart(
   materials: MaterialPalette,
   entries: Map<string, Entry>,
 ) {
-  const short = v.model === G9.model ? 'g9' : v.model === G80.model;
+  const short = goodsVariant(v.model);
   const part = pose.partId,
     number = v.number;
   const gpu = gpuActive(),

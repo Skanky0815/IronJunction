@@ -1,4 +1,4 @@
-import { panelFrame } from './prussian-panel';
+import { lining as panelFrame } from './prussian-tank-lining';
 import { G3_COAL_BOX, G3_WATER_INLET } from '../shared/g3-geometry';
 import { point } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
@@ -205,21 +205,50 @@ function lid() {
 function rearEnd() {
   const from = G3.rear + 0.08;
   return [
-    box(from, -1.0, BOTTOM, REAR - from - 0.02, 2.0, 0.55, G3.green),
+    box(from, -0.78, BOTTOM, REAR - from - 0.02, 1.56, 0.55, G3.green),
     box(
       from - 0.02,
-      -1.02,
+      -0.8,
       BOTTOM + 0.55,
       REAR - from + 0.02,
-      2.04,
+      1.6,
       0.03,
       G3.green,
     ),
     box(from, -1.35, BOTTOM - 0.02, REAR - from, 2.7, 0.04, G3.black),
-    ...[-1, 1].flatMap((s) => grabRail(REAR + 0.06, s)),
+    ...[-1, 1].flatMap(rearSteps),
   ];
 }
 
+function rearSteps(s: number) {
+  const x = REAR - 0.025,
+    y = s * 1.22;
+  return [
+    ...[1.49, 1.87, 2.25].map((h) =>
+      box(x - 0.15, s * 1.055 - 0.096, h, 0.154, 0.192, 0.032, G3.black),
+    ),
+    tube(
+      point(x - 0.07, y, 1.29),
+      point(x - 0.07, y, TOP - 0.03),
+      0.02,
+      G3.black,
+    ),
+    ...[1.3, TOP - 0.05].map((h) =>
+      tube(point(x - 0.07, y, h), point(x + 0.012, y, h), 0.019, G3.black),
+    ),
+    ...[1.3, 1.61].map((h) =>
+      box(
+        G3.rear + 0.06,
+        s * 0.64 - 0.045,
+        h,
+        0.028,
+        0.09,
+        0.04,
+        G3.greenLight,
+      ),
+    ),
+  ];
+}
 function footplate() {
   const from = FRONT,
     length = G3.tenderFront - 0.08 - from;
@@ -264,12 +293,12 @@ function grabRail(x: number, s: number) {
 }
 
 function rivets(s: number) {
-  const y = s * (HALF + 0.004);
+  const y = s * (HALF + 0.021);
   return [REAR + 0.08, -5.2, -3.9, FRONT - 0.08].flatMap((x) =>
     Array.from({ length: 10 }, (_, i) =>
       tube(
-        point(x, y, BOTTOM + 0.12 + i * 0.12),
-        point(x, y + s * 0.016, BOTTOM + 0.12 + i * 0.12),
+        point(x, y, BOTTOM + 0.12 + i * 0.115),
+        point(x, y + s * 0.016, BOTTOM + 0.12 + i * 0.115),
         0.011,
         G3.greenLight,
       ),

@@ -1,3 +1,5 @@
+import { G71 } from '../shared/g9-geometry';
+import { g71Gear } from './g71-gear';
 import { g81Reverser } from './g81-reverser';
 import {
   g81CrankPin as pin,
@@ -10,6 +12,7 @@ import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { G81, g81Part } from './g81-spec';
 export function g81MotionGear(rotation = 0, axles = G81.axles) {
+  if (axles === G71.drivers) return g71Gear(rotation);
   return [
     g81Part('reverser:right', g81Reverser(rotation, axles[1])),
     ...[-1, 1].flatMap((s) => [

@@ -1,3 +1,4 @@
+import { G71 } from '../shared/g9-geometry';
 import { G80 } from '../shared/g80-geometry';
 import { G81, g81Part } from './g81-spec';
 import { point as p, type Part } from './modular/assembly';
@@ -53,12 +54,14 @@ function frameSide(s: number) {
     ),
   ];
 }
-function heap() {
+function heap(drop: number) {
   const at = (i: number, j: number) =>
     p(
       -5.58 + i * 0.346,
       -1.23 + j * 0.41,
-      2.75 + 0.18 * Math.sin((i * Math.PI) / 10) * Math.sin((j * Math.PI) / 6),
+      2.75 -
+        drop +
+        0.18 * Math.sin((i * Math.PI) / 10) * Math.sin((j * Math.PI) / 6),
     );
   return Array.from({ length: 10 }, (_, i) =>
     Array.from({ length: 6 }, (_, j) => [
@@ -67,38 +70,51 @@ function heap() {
     ]).flat(),
   ).flat();
 }
-function side(s: number) {
+function tankLining(s: number, drop: number) {
+  return [
+    ...lining(-6.59, -2.14, s * 1.306, 1.32, 2.75 - drop),
+    ...Array.from({ length: 18 }, (_, i) => {
+      const x = -5.62 + i * 0.185,
+        z = 2.52 - drop - i * 0.052;
+      return tube(p(x, s * 1.299, z), p(x, s * 1.315, z), 0.015, greenLight);
+    }),
+  ];
+}
+function side(s: number, drop: number) {
   const y = s * 1.3;
   return [
-    ...[-6.59, -5.08, -3.57].flatMap((x) =>
-      lining(x, x + 1.44, s * 1.306, 1.32, 2.75),
-    ),
-    box(-6.68, y - s * 0.03 - 0.03, 2.28, 4.627, 0.06, 0.55, green),
-    box(-6.68, y - 0.045, 2.81, 4.627, 0.09, 0.04, greenLight),
+    ...(drop
+      ? tankLining(s, drop)
+      : [-6.59, -5.08, -3.57].flatMap((x) =>
+          lining(x, x + 1.44, s * 1.306, 1.32, 2.75),
+        )),
+    box(-6.68, y - s * 0.03 - 0.03, 2.28, 4.627, 0.06, 0.55 - drop, green),
+    box(-6.68, y - 0.045, 2.81 - drop, 4.627, 0.09, 0.04, greenLight),
     ...[-6.72, -2.013].map((x) =>
-      tube(p(x, y, 1.24), p(x, y, 2.78), 0.023, green),
+      tube(p(x, y, 1.24), p(x, y, 2.78 - drop), 0.023, green),
     ),
   ];
 }
-export function shortTender(): Part[] {
+export function shortTender(single = false): Part[] {
+  const drop = single ? G71.tenderDrop : 0;
   return [
     g81Part(
       'tender-tank',
       [
         box(-6.68, -1.3, 1.23, 4.627, 2.6, 1.05, green),
         box(-6.68, -1.24, 2.28, 4.627, 2.48, 0.04, green),
-        box(-6.68, -1.24, 2.32, 0.06, 2.48, 0.51, green),
+        box(-6.68, -1.24, 2.32, 0.06, 2.48, 0.51 - drop, green),
         box(-2.053, -1.26, 1.23, 0.51, 2.52, 0.06, black),
-        ...sides.flatMap(side),
+        ...sides.flatMap((s) => side(s, drop)),
       ],
       'tender',
     ),
     g81Part(
       'coal-bunker',
       [
-        box(-5.64, -1.24, 2.32, 0.06, 2.48, 0.53, green),
-        box(-2.113, -1.24, 2.32, 0.06, 2.48, 0.53, green),
-        ...heap(),
+        box(-5.64, -1.24, 2.32, 0.06, 2.48, 0.53 - drop, green),
+        box(-2.113, -1.24, 2.32, 0.06, 2.48, 0.53 - drop, green),
+        ...heap(drop),
       ],
       'tender',
     ),

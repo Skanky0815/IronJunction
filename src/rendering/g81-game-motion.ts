@@ -1,4 +1,4 @@
-import { G9 } from '../shared/g9-geometry';
+import { wetGoods, goodsVariant } from '../shared/g9-geometry';
 import type { GameState, Vehicle } from '../shared/types';
 import { G81 } from './g81-spec';
 export type G81GameMotion = {
@@ -23,7 +23,7 @@ export function g81GameMotion(
     phase =
       old.phase -
       ((Math.max(0, v.mileage - old.mileage) * 1000) /
-        (v.model === G9.model ? G9.radius : G81.radius)) *
+        (wetGoods(goodsVariant(v.model))?.radius ?? G81.radius)) *
         v.facing;
   return {
     phase,

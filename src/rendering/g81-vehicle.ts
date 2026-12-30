@@ -1,4 +1,4 @@
-import { G9, type GoodsVariant } from '../shared/g9-geometry';
+import { G9, G71, wetGoods, type GoodsVariant } from '../shared/g9-geometry';
 import { G80 } from '../shared/g80-geometry';
 import type { Point, Vehicle } from '../shared/types';
 import type { G81Variant } from './g81-model';
@@ -7,7 +7,8 @@ import { point, project, transform } from './modular/assembly';
 import { g10Direction } from './g10-vehicle-layout';
 export const isG81Vehicle = (v: Pick<Vehicle, 'kind' | 'model'>) =>
   v.kind === 'locomotive' &&
-  (v.model === G9.model ||
+  (v.model === G71.model ||
+    v.model === G9.model ||
     v.model === G80.model ||
     v.model === 'Preußische G 8.1');
 export function g81Ends(variant: G81Variant, short: GoodsVariant) {
@@ -21,9 +22,10 @@ export function g81Ends(variant: G81Variant, short: GoodsVariant) {
     ends[0] += variant === 'engine' ? G80.shift + G80.cabOffset : -G80.shift;
     ends[1] += G80.shift + (variant === 'tender' ? G80.jointOffset : 0);
   }
-  if (short === 'g9') {
-    ends[0] += G9.shift;
-    ends[1] += variant === 'tender' ? G9.shift : -G9.shift;
+  const wet = wetGoods(short);
+  if (wet) {
+    ends[0] += wet.shift;
+    ends[1] += variant === 'tender' ? wet.shift : -wet.shift;
   }
   return ends;
 }

@@ -1,4 +1,4 @@
-import { G9 } from './g9-geometry';
+import { G9, G71 } from './g9-geometry';
 import { G80, g80ServicePoints } from './g80-geometry';
 import { DII, diiServicePoints } from './dii-geometry';
 import { bay55ServicePoints, BAY55 } from './bay55-geometry';
@@ -74,6 +74,7 @@ const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   ...t9Entries(t11ServicePoints('coal', 't93')),
 
   'Preußische T 12': t11ServicePoints('coal', 't12'),
+  [G71.model]: g80ServicePoints('coal', G71.tenderDrop),
   [G9.model]: g80ServicePoints('coal'),
   [G80.model]: g80ServicePoints('coal'),
   'Preußische G 8.1': g81ServicePoints('coal'),

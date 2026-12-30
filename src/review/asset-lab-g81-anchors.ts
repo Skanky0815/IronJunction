@@ -1,12 +1,10 @@
-import { g9Anchors } from '../rendering/g9-model';
-import { shortAnchors } from '../rendering/g80-model';
 import { definition } from './asset-lab-catalogue';
 import { Container, Graphics, Text } from '../rendering/scene';
 import type { G81Variant } from '../rendering/g81-model';
-import { g81Anchors, g81DisplayOffset } from '../rendering/g81-model';
+import { modelAnchors, g81DisplayOffset } from '../rendering/g81-model';
 import { point, transform, project } from '../rendering/modular/assembly';
 import { g10SideProject } from '../rendering/g10-side-view';
-import { labG81View } from './asset-lab-g81';
+import { labG81View, labGoodsVariant } from './asset-lab-g81';
 import type { LabView } from './asset-lab-drawing';
 import type { LabAsset } from './asset-lab-state';
 
@@ -15,17 +13,8 @@ export function drawG81Anchors(view: LabView, asset: LabAsset) {
     variant = (definition(asset.kind).object?.variant ?? 'model') as G81Variant,
     layer = new Container();
   layer.position.set(asset.x, asset.y);
-  const short =
-    asset.kind.startsWith('g9-') || asset.kind === 'loco:g9'
-      ? 'g9'
-      : asset.kind.startsWith('g80-') || asset.kind === 'loco:g80';
-  for (const [id, anchor] of Object.entries(
-    short === 'g9'
-      ? g9Anchors(variant)
-      : short
-        ? shortAnchors(variant)
-        : g81Anchors(variant),
-  )) {
+  const short = labGoodsVariant(asset.kind);
+  for (const [id, anchor] of Object.entries(modelAnchors(variant, short))) {
     const p = transform(
       point(anchor.x + g81DisplayOffset(variant, short), anchor.y, anchor.z),
       point(),

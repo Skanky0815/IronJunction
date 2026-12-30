@@ -2,7 +2,7 @@ import { fireboxBackhead } from './cab-interior';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { G3, G3_TOP, g3Part } from './g3-spec';
-import { uprightRevolve } from './g3-shapes';
+import { sidePrism, uprightRevolve } from './g3-shapes';
 import { g3Smokebox } from './g3-smokebox';
 
 const CROWN = G3_TOP - G3.fireboxHalf;
@@ -97,9 +97,17 @@ function backhead() {
 }
 
 function ashpan() {
-  const from = G3.cabFront,
-    length = G3.fireboxFront - from;
-  return [box(from, -0.46, 0.48, length, 0.92, G3.deckZ - 0.48, G3.black)];
+  return sidePrism(
+    [
+      [G3.cabFront, G3.deckZ],
+      [0.38, 0.69],
+      [G3.fireboxFront, 0.51],
+      [G3.fireboxFront, G3.deckZ],
+    ],
+    -0.46,
+    0.46,
+    G3.black,
+  );
 }
 
 function dome() {
@@ -166,7 +174,7 @@ function handrail(s: number) {
     from = G3.cabFront + 0.1,
     to = G3.smokeboxFront - 0.12;
   return [
-    tube(point(from, y, z), point(to, y, z), 0.022, G3.brass),
+    tube(point(from, y, z), point(to, y, z), 0.022, G3.greenLight),
     ...[from + 0.3, 2.0, 3.4, to - 0.2].map((x) =>
       tube(
         point(x, y, z),

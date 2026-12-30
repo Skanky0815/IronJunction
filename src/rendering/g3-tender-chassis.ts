@@ -1,3 +1,4 @@
+import { piercedPlate } from './g81-tender-frame-plates';
 import { point, type Part } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { G3, g3Part } from './g3-spec';
@@ -27,10 +28,25 @@ function plate(s: number) {
     from = G3.rear,
     length = FRONT - from;
   return [
-    box(from, y, 0.8, length, 0.06, G3_TENDER_BOTTOM - 0.8, G3.red),
+    box(from, y, 0.99, length, 0.06, G3_TENDER_BOTTOM - 0.99, G3.red),
+    ...G3.tenderAxles
+      .slice(1)
+      .flatMap((x, i) =>
+        piercedPlate(G3.tenderAxles[i] + 0.34, x - 0.34, s * FRAME_Y, 0.21),
+      ),
+    box(from, y, 0.8, G3.tenderAxles[0] - 0.34 - from, 0.06, 0.19, G3.red),
+    box(
+      G3.tenderAxles[2] + 0.34,
+      y,
+      0.8,
+      FRONT - G3.tenderAxles[2] - 0.34,
+      0.06,
+      0.19,
+      G3.red,
+    ),
     ...G3.tenderAxles.flatMap((x) => [
-      box(x - 0.34, y, 0.5, 0.06, 0.06, 0.3, G3.red),
-      box(x + 0.28, y, 0.5, 0.06, 0.06, 0.3, G3.red),
+      box(x - 0.34, y, 0.5, 0.06, 0.06, 0.49, G3.red),
+      box(x + 0.28, y, 0.5, 0.06, 0.06, 0.49, G3.red),
     ]),
     box(from, s * (FRAME_Y + 0.03) - 0.02, 0.8, length, 0.04, 0.05, G3.darkRed),
   ];
@@ -39,7 +55,7 @@ function plate(s: number) {
 function springs(s: number) {
   const y = s * (FRAME_Y + 0.1);
   return G3.tenderAxles.flatMap((x) => [
-    box(x - 0.17, y - 0.07, 0.3, 0.34, 0.14, 0.4, G3.darkRed),
+    ...bearing(x, s, y),
     ...[0, 1, 2, 3].map((i) =>
       box(
         x - 0.55 + i * 0.07,
@@ -106,5 +122,19 @@ function frontBeam() {
     ...[-0.7, 0.7].map((y) =>
       tube(point(FRONT, y, 1.0), point(FRONT + 0.12, y, 1.0), 0.08, G3.black),
     ),
+  ];
+}
+function bearing(x: number, s: number, y: number) {
+  return [
+    box(x - 0.17, y - 0.07, 0.34, 0.34, 0.14, 0.38, G3.darkRed),
+    tube(
+      point(x, y, G3.tenderRadius),
+      point(x, y + s * 0.104, G3.tenderRadius),
+      0.105,
+      G3.red,
+    ),
+    box(x - 0.34, s * FRAME_Y - 0.04, 0.31, 0.68, 0.09, 0.055, G3.red),
+    box(x - 0.34, s * FRAME_Y - 0.03, 0.36, 0.06, 0.06, 0.14, G3.red),
+    box(x + 0.28, s * FRAME_Y - 0.03, 0.36, 0.06, 0.06, 0.14, G3.red),
   ];
 }

@@ -1,4 +1,4 @@
-import { G80 } from '../shared/g80-geometry';
+import { type GoodsVariant } from '../shared/g9-geometry';
 import { locomotiveClass } from '../simulation/locomotive-classes';
 import { locomotiveVehicle } from '../simulation/locomotive-vehicle';
 import { updateG81Animation } from '../rendering/g81-animation';
@@ -19,6 +19,9 @@ import type { LabView } from './asset-lab-drawing';
 export const goodsComparison = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'gueterloks';
+const g71Setup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'g71';
 export const g9Setup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'g9';
@@ -27,6 +30,7 @@ export const g80Setup = () =>
   new URLSearchParams(location.search).get('setup') === 'g80';
 export const g81Setup = () =>
   goodsComparison() ||
+  g71Setup() ||
   g9Setup() ||
   g80Setup() ||
   (typeof location !== 'undefined' &&
@@ -39,26 +43,31 @@ export const g81Zoom = () =>
       (goodsComparison() ? 32 : 38),
   );
 export function g81Catalogue(
-  short: boolean | 'g9' = false,
+  short: GoodsVariant = false,
 ): Record<string, Definition> {
+  const key = typeof short === 'string' ? short : short ? 'g80' : 'g81';
+  const name = goodsName(key);
   const variants = {
     model: 'Kartenansicht',
     side: 'Seitenansicht',
     front: 'Frontansicht',
     rear: 'Rückansicht',
-    chassis: 'Fahrwerk und Heusinger-Steuerung',
+    chassis:
+      short === 'g71'
+        ? 'Fahrwerk und Kuppelstangen'
+        : 'Fahrwerk und Heusinger-Steuerung',
     engine: 'Lok einzeln',
     tender: short ? 'Tender 3 T 12 einzeln' : 'Tender 3 T 16,5 einzeln',
   };
   return Object.fromEntries(
     Object.entries(variants).map(([variant, label]) => [
-      `${short === 'g9' ? 'g9' : short ? 'g80' : 'g81'}-model:${variant}`,
+      `${key}-model:${variant}`,
       {
-        label: `${short === 'g9' ? 'G 9' : short ? 'G 8' : 'G8.1'} · Baukastenentwurf · ${label}`,
-        prefix: short === 'g9' ? 'G9-' : short ? 'G80-' : 'G81-',
+        label: `${name} · Baukastenentwurf · ${label}`,
+        prefix: key.toUpperCase() + '-',
         category: 'vehicle',
         object: { type: 'g81', variant },
-        vehicle: () => goodsVehicle(short),
+        vehicle: () => goodsVehicle(key),
       },
     ]),
   );
@@ -72,12 +81,12 @@ export function g81Defaults(): LabAsset[] {
       y: -10 + i * 8,
       angle: 0,
     }));
-  if (g80Setup() || g9Setup())
+  if (g71Setup() || g80Setup() || g9Setup())
     return standardDefaults().map((a) => ({
       ...a,
       kind: a.kind.replace(
         'g81-model:',
-        g9Setup() ? 'g9-model:' : 'g80-model:',
+        g71Setup() ? 'g71-model:' : g9Setup() ? 'g9-model:' : 'g80-model:',
       ),
     }));
   return standardDefaults();
@@ -125,8 +134,8 @@ export function drawLabG81(view: LabView, asset: LabAsset, state: LabState) {
   }
   const { side, angle } = labG81View(asset),
     variant = (definition(asset.kind).object?.variant ?? 'model') as G81Variant;
-  const g9 = asset.kind.startsWith('g9-') || asset.kind === 'loco:g9';
-  const g8 = asset.kind.startsWith('g80-') || asset.kind === 'loco:g80';
+  const short = labGoodsVariant(asset.kind);
+  const number = definition(asset.kind).vehicle?.().number;
   const object = new Container();
   object.addChild(
     comparisonTrack(
@@ -139,8 +148,8 @@ export function drawLabG81(view: LabView, asset: LabAsset, state: LabState) {
       angle,
       side,
       variant,
-      g9 ? 'G 9 · 4117' : g8 ? 'G 8 · 4114' : undefined,
-      g9 ? 'g9' : g8,
+      number,
+      short,
     ),
   );
   retainG81(view, asset, object);
@@ -163,18 +172,18 @@ export function describeG81() {
       'Von oben nach unten · G 8 · G 9 · G 8.1 · G 10 · gleicher Maßstab';
     return;
   }
-  if (g9Setup()) {
+  if (g71Setup() || g9Setup() || g80Setup()) {
+    const key = g71Setup() ? 'g71' : g9Setup() ? 'g9' : 'g80';
+    const v = goodsVehicle(key);
     document.querySelector('.toolbar > span')!.textContent =
-      'Preußen · G 9 · 4117 · 16,758 m · Tender 3 T 12';
+      'Preußen · ' +
+      v.number +
+      ' · ' +
+      v.length.toLocaleString('de-DE') +
+      ' m · Tender 3 T 12';
     document.querySelector('footer')!.textContent =
-      'G 9 in beiden Richtungen · Lok, Tender und Stellwerk im gleichen Maßstab';
-    return;
-  }
-  if (g80Setup()) {
-    document.querySelector('.toolbar > span')!.textContent =
-      'Preußen · G 8 · 4114 · 16,938 m · Tender 3 T 12';
-    document.querySelector('footer')!.textContent =
-      'G 8 in beiden Richtungen · Lok, Tender und Stellwerk im gleichen Maßstab';
+      goodsName(key) +
+      ' in beiden Richtungen · Lok, Tender und Stellwerk im gleichen Maßstab';
     return;
   }
   document.querySelector('.toolbar > span')!.textContent =
@@ -190,18 +199,32 @@ function animateG81(view: LabView, asset: LabAsset, state: LabState) {
   );
 }
 
-function goodsVehicle(short: boolean | 'g9') {
-  return short
-    ? locomotiveVehicle(
-        locomotiveClass(short === 'g9' ? 'Preußische G 9' : G80.model)!,
-        short === 'g9' ? 'g9-4117' : 'g80-4114',
-        short === 'g9' ? 'G 9 · 4117' : 'G 8 · 4114',
-      )
-    : serviceLocomotive(sampleFleet(), serviceLines.freight);
+function goodsName(key: string) {
+  return key === 'g71'
+    ? 'G 7.1'
+    : key === 'g9'
+      ? 'G 9'
+      : key === 'g80'
+        ? 'G 8'
+        : 'G 8.1';
 }
-
+function goodsVehicle(key: string) {
+  if (key === 'g81')
+    return serviceLocomotive(sampleFleet(), serviceLines.freight);
+  const spec = locomotiveClass('Preußische ' + goodsName(key))!;
+  return locomotiveVehicle(
+    spec,
+    key + '-' + spec.number.split(' · ')[1],
+    spec.number,
+  );
+}
+export function labGoodsVariant(kind: string): GoodsVariant {
+  const key = kind.startsWith('loco:') ? kind.slice(5) : kind.split('-')[0];
+  return key === 'g71' || key === 'g9' ? key : key === 'g80';
+}
 export function goodsKey() {
   if (goodsComparison()) return 'ironjunction.assetLab.gueterloks.v1';
+  if (g71Setup()) return 'ironjunction.assetLab.g71.v1';
   if (g9Setup()) return 'ironjunction.assetLab.g9.v1';
   if (g80Setup()) return 'ironjunction.assetLab.g80.v1';
   return g81Setup() ? 'ironjunction.assetLab.g81.v2' : null;

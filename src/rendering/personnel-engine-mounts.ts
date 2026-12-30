@@ -1,5 +1,5 @@
-import { g9Anchors } from './g9-model';
-import { shortAnchors } from './g80-model';
+import { goodsVariant } from '../shared/g9-geometry';
+import { modelAnchors } from './g81-model';
 import { DII } from '../shared/dii-geometry';
 import { diiAnchors } from './dii-gear';
 import { BAY55, bay55Offset } from '../shared/bay55-geometry';
@@ -71,7 +71,7 @@ import type { Vec3 } from './modular/assembly';
 import { placedPersonnel } from './personnel-model';
 import { personnelPose } from './personnel-poses';
 import type { PersonnelPose } from './personnel-poses';
-import { g81Anchors } from './g81-anchors';
+
 import { g81DisplayOffset } from './g81-model';
 import { t3AttachmentAnchors } from './t3-attachment-anchors';
 import { t11Anchors } from './t11-anchors';
@@ -137,10 +137,7 @@ function componentOffset(model: string) {
   const express = expressCabs.get(model);
   if (express) return -express.engineCenter;
   if (model === 'Preußische G 3') return g3DisplayOffset('engine');
-  return g81DisplayOffset(
-    'engine',
-    model === 'Preußische G 9' ? 'g9' : model === 'Preußische G 8',
-  );
+  return g81DisplayOffset('engine', goodsVariant(model));
 }
 function forwardPose(driver: Vec3, rest: Vec3) {
   const pose = personnelPose('driver');
@@ -177,6 +174,7 @@ const TURNED: Record<string, [number, number]> = {
 
   'Preußische T 12': [0.85, 0.08],
   'Preußische T 11': [0.85, 0.08],
+  'Preußische G 7.1': [0.65, 0],
   'Preußische G 9': [0.65, 0],
   'Preußische G 8': [0.65, 0],
   'Preußische G 8.1': [0.65, 0],
@@ -258,18 +256,9 @@ function engineAnchors(model: string) {
   return goodsCrew(model);
 }
 function goodsCrew(model: string) {
-  if (model === 'Preußische G 9') return g81Crew('g9');
-  return model === 'Preußische G 8' || model === 'Preußische G 8.1'
-    ? g81Crew(model === 'Preußische G 8')
-    : null;
-}
-function g81Crew(short: boolean | 'g9') {
-  const a =
-    short === 'g9'
-      ? g9Anchors('engine')
-      : short
-        ? shortAnchors('engine')
-        : g81Anchors('engine');
+  const key = goodsVariant(model);
+  if (!key && model !== 'Preußische G 8.1') return null;
+  const a = modelAnchors('engine', key);
   return {
     'crew:driver': a['crew:right'],
     'crew:fireman': a['crew:left'],

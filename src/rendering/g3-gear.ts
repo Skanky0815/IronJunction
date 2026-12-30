@@ -44,7 +44,14 @@ function cylinder(s: number) {
     z = G3_MOTION.pistonZ,
     rear = G3.cylinderRear;
   return [
-    ...lengthRevolve(rear, y, z, CYLINDER_PROFILE, G3.green),
+    ...lengthRevolve(rear, y, z, CYLINDER_PROFILE.slice(0, 3), G3.black),
+    tube(
+      point(rear, y, z),
+      point(G3.cylinderFront, y, z),
+      BORE + 0.03,
+      G3.green,
+    ),
+    ...lengthRevolve(rear, y, z, CYLINDER_PROFILE.slice(3), G3.black),
     ...[rear + 0.02, G3.cylinderFront - 0.05].map((x) =>
       tube(point(x, y, z), point(x + 0.03, y, z), BORE + 0.05, G3.lining),
     ),

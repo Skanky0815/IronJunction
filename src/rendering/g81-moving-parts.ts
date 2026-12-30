@@ -1,14 +1,17 @@
-import { g9Part } from './g9-model';
-import { G9, type GoodsVariant } from '../shared/g9-geometry';
+import {
+  driverRadius,
+  wetGoods,
+  type GoodsVariant,
+} from '../shared/g9-geometry';
 import { turned } from './s9-hatches';
 import { g81WaterHatch } from './g81-water-hatch';
 import { G80 } from '../shared/g80-geometry';
-import { shortPart, keepShortPart } from './g80-model';
+
 import { optimizeG81Parts } from './g81-render-detail';
 import { point } from './modular/assembly';
 import type { G81Motion } from './g81-motion';
 import type { G81Variant } from './g81-model';
-import { placeG81 } from './g81-model';
+import { placeG81, shortParts } from './g81-model';
 import { g81Wheel } from './g81-wheel';
 import { g81MotionGear } from './g81-motion-gear';
 import { g81SandLids } from './g81-sand-lids';
@@ -25,15 +28,13 @@ export function placedG81MovingParts(
   const components = movingComponents(
     motion,
     variant,
-    short === 'g9' ? G9.drivers : short ? G80.drivers : G81.axles,
+    short ? (wetGoods(short)?.drivers ?? G80.drivers) : G81.axles,
   );
-  const parts = short
-    ? components.filter(keepShortPart).map(short === 'g9' ? g9Part : shortPart)
-    : components;
+  const parts = short ? shortParts(components, short) : components;
   return placeG81(optimizeG81Parts(parts), angle, variant, short).slice(3);
 }
 function wheelParts(rotation: number, axles: number[]) {
-  const radius = axles === G9.drivers ? G9.radius : G81.radius;
+  const radius = driverRadius(axles[0], G81.radius);
   return [
     ...axles.flatMap((x) =>
       [-1, 1].flatMap((side) =>

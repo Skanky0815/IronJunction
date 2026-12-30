@@ -1,3 +1,4 @@
+import { squareHandleLamp } from './loco-lamp-shapes';
 import { point } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
 import { G3, g3Part } from './g3-spec';
@@ -13,13 +14,17 @@ const SADDLE_TOP = G3.boilerZ + 0.1;
 export function g3Smokebox() {
   return [
     g3Part('smokebox', smokebox()),
-    ...smokeboxFittings(),
+    ...smokeboxFittings(true),
+    g3Part('top-lamp', squareHandleLamp(6.48, 0, 2.89, 0.16)),
     g3Part('chimney', chimney()),
   ];
 }
 
-export function smokeboxFittings() {
-  return [g3Part('smokebox-rivets', rivets()), g3Part('smokebox-door', door())];
+export function smokeboxFittings(wheel = false) {
+  return [
+    g3Part('smokebox-rivets', rivets()),
+    g3Part('smokebox-door', door(wheel)),
+  ];
 }
 
 function smokebox() {
@@ -70,7 +75,7 @@ function rivets() {
   );
 }
 
-function door() {
+function door(wheel: boolean) {
   const x = G3.smokeboxFront + 0.02,
     z = G3.boilerZ;
   return [
@@ -88,7 +93,7 @@ function door() {
       G3.black,
     ),
     tube(point(x + 0.13, 0, z), point(x + 0.24, 0, z), 0.03, G3.steel),
-    tube(point(x + 0.24, -0.18, z), point(x + 0.24, 0.18, z), 0.022, G3.steel),
+    ...lock(x, z, wheel),
     ...[-0.32, 0.32].map((dz) =>
       box(x + 0.02, 0.05, z + dz - 0.03, 0.06, DOOR - 0.02, 0.06, G3.black),
     ),
@@ -114,4 +119,32 @@ function chimney() {
     ],
     G3.black,
   );
+}
+
+export function doorWheel(x: number, z: number, color: number) {
+  const at = (i: number) =>
+    point(
+      x,
+      0.106 * Math.cos((i * Math.PI) / 8),
+      z + 0.106 * Math.sin((i * Math.PI) / 8),
+    );
+  return [
+    ...Array.from({ length: 16 }, (_, i) =>
+      tube(at(i), at(i + 1), 0.015, color),
+    ),
+    ...[0, 4].map((i) => tube(at(i), at(i + 8), 0.012, color)),
+    tube(point(x - 0.09, 0, z), point(x + 0.035, 0, z), 0.031, color),
+  ];
+}
+function lock(x: number, z: number, wheel: boolean) {
+  return wheel
+    ? doorWheel(x + 0.24, z, G3.brass)
+    : [
+        tube(
+          point(x + 0.24, -0.18, z),
+          point(x + 0.24, 0.18, z),
+          0.022,
+          G3.steel,
+        ),
+      ];
 }

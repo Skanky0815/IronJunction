@@ -1,4 +1,4 @@
-import { G9 } from '../shared/g9-geometry';
+import { goodsVariant, type GoodsVariant } from '../shared/g9-geometry';
 import { G80 } from '../shared/g80-geometry';
 import { useEffect, useRef, useState } from 'react';
 import { placedG81Parts } from '../rendering/g81-model';
@@ -6,10 +6,16 @@ import { portraitPlates } from '../rendering/loco-plates';
 import { plaques } from '../rendering/g81-drawing';
 import { mountWagonPortrait } from '../rendering/g10-portrait';
 type Props = { model: string; number?: string };
-const defaultNumber = (short: boolean | 'g9') =>
-  short === 'g9' ? 'G 9 · 4117' : short ? 'G 8 · 4114' : 'G 8.1 · 5159';
+const defaultNumber = (short: GoodsVariant) =>
+  short === 'g71'
+    ? 'G 7.1 · 4419'
+    : short === 'g9'
+      ? 'G 9 · 4117'
+      : short
+        ? 'G 8 · 4114'
+        : 'G 8.1 · 5159';
 export function G81Portrait({ model, number }: Props) {
-  const short = model === G9.model ? 'g9' : model === G80.model;
+  const short = goodsVariant(model);
   const host = useRef<HTMLDivElement>(null),
     [failed, setFailed] = useState(false);
   useEffect(

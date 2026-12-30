@@ -1,4 +1,4 @@
-import { G9 } from '../shared/g9-geometry';
+import { driverRadius } from '../shared/g9-geometry';
 import { sideBoards } from './loco-running-boards';
 import { g81TenderChassis } from './g81-tender-chassis';
 import { g81Couplings } from './g81-couplings';
@@ -11,19 +11,20 @@ export const DECK_FRONT = G81.front + 0.08;
 const DECK_HALF = 1.36;
 const DECK_STEP = 7.85;
 export const PLATFORM_TOP = 1.18;
-export function g81Frame(rotation = 0, axles = G81.axles, offset = 0) {
-  const radius = axles === G9.drivers ? G9.radius : G81.radius;
+export function g81Frame(
+  rotation = 0,
+  axles = G81.axles,
+  offset = 0,
+  cab = -0.18,
+) {
+  const radius = driverRadius(axles[0], G81.radius);
   return [
-    g81Part('engine-frame', engineFrame(axles, -2.45 + offset)),
+    g81Part('engine-frame', engineFrame(axles, -2.45 + offset, cab)),
     g81Part('front-lamp-sheet', frontLampSheet()),
     ...axles.flatMap((x) =>
       [-1, 1].flatMap((side) => g81Wheel(x, radius, side, true, rotation)),
     ),
-    ...axles.map((x) =>
-      g81Part(`axle:${x}`, [
-        tube(point(x, -0.83, 0.675), point(x, 0.83, 0.675), 0.09, G81.darkRed),
-      ]),
-    ),
+    ...axles.map((x) => g81Part(`axle:${x}`, [axle(x, radius)])),
     g81Part('front-buffer-beam', endBeam(G81.front, 1)),
     ...g81Couplings(),
     g81Part('tender-frame', g81TenderChassis(), 'tender'),
@@ -34,15 +35,15 @@ export function g81Frame(rotation = 0, axles = G81.axles, offset = 0) {
     ]),
   ];
 }
-function engineFrame(axles: number[], rear: number) {
+function engineFrame(axles: number[], rear: number, cab: number) {
   return [
     ...[-1, 1].flatMap((s) => [
       ...frameCheek(s, rear),
       box(
-        -0.18,
+        cab,
         s > 0 ? DECK_HALF - 0.32 : -DECK_HALF,
         G81.deckZ,
-        DECK_STEP + 0.18,
+        DECK_STEP - cab,
         0.32,
         0.055,
         G81.red,
@@ -51,8 +52,8 @@ function engineFrame(axles: number[], rear: number) {
         box(x - 0.44, s > 0 ? 0.5 : -0.68, 1.05, 0.88, 0.18, 0.12, G81.darkRed),
       ),
     ]),
-    ...runningBoards(),
-    box(rear, -1.23, G81.cabFloorZ - 0.125, -0.18 - rear, 2.46, 0.09, G81.red),
+    ...runningBoards(cab),
+    box(rear, -1.23, G81.cabFloorZ - 0.125, cab - rear, 2.46, 0.09, G81.red),
     ...frontPlatform(),
   ];
 }
@@ -153,17 +154,26 @@ function frontPlatform() {
   ];
 }
 
-function runningBoards() {
+function runningBoards(cab: number) {
   return sideBoards(
     box(
-      -0.18,
+      cab,
       -DECK_HALF,
       G81.deckZ + 0.055,
-      DECK_STEP + 0.18,
+      DECK_STEP - cab,
       2 * DECK_HALF,
       0.015,
       G81.black,
     ),
     0.57,
+  );
+}
+
+function axle(x: number, radius: number) {
+  return tube(
+    point(x, -0.83, radius),
+    point(x, 0.83, radius),
+    0.09,
+    G81.darkRed,
   );
 }

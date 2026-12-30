@@ -1,3 +1,4 @@
+import { sidePrism } from './g3-shapes';
 import { wagonCoupling } from './goods-wagon-coupling';
 import { point, type Part } from './modular/assembly';
 import { box, tube } from './platform-primitives';
@@ -32,14 +33,44 @@ function plate(s: number) {
   const lower = [from, ...gaps.flat(), to];
   return [
     box(from, y, 0.86, to - from, 0.14, G3.deckZ - 0.86, G3.red),
+    ...cabSupport(s),
     ...Array.from({ length: lower.length / 2 }, (_, i) => {
       const a = lower[i * 2],
         b = lower[i * 2 + 1];
+      if (!i) return box(a, y, 0.74, b - a, 0.14, 0.12, G3.red);
       return box(a, y, 0.42, b - a, 0.14, 0.44, G3.red);
     }),
   ];
 }
 
+function cabSupport(s: number) {
+  const rear = G3.frameRear,
+    front = G3.axles[0] - 0.3,
+    y = s * 0.57;
+  const at = (x: number, z: number) => point(x, y + s * 0.08, z);
+  return [
+    ...sidePrism(
+      [
+        [rear, 0.74],
+        [rear + 0.18, 0.61],
+        [front - 0.28, 0.42],
+        [front, 0.42],
+        [front, 0.74],
+      ],
+      y - 0.07,
+      y + 0.07,
+      G3.red,
+    ),
+    tube(at(rear + 0.15, 0.66), at(front - 0.14, 0.47), 0.033, G3.darkRed),
+    tube(at(front - 0.14, 0.47), at(0.23, 0.94), 0.03, G3.darkRed),
+    box(G3.joint + 0.04, y - 0.055, 1.025, rear - G3.joint, 0.11, 0.13, G3.red),
+    tube(at(G3.joint + 0.12, 1.055), at(rear, 0.83), 0.05, G3.red),
+    box(rear - 0.07, y - 0.11, 0.69, 0.14, 0.22, 0.38, G3.darkRed),
+    ...[rear + 0.14, 0.42, front - 0.1].map((x) =>
+      tube(at(x, 0.83), point(x, y + s * 0.049, 0.83), 0.034, G3.darkRed),
+    ),
+  ];
+}
 function crossmembers() {
   return [G3.frameRear + 0.07, 2.2, 3.85, G3.cylinderRear - 0.12].map((x) =>
     box(x - 0.07, -0.5, 0.8, 0.14, 1.0, 0.36, G3.red),

@@ -1,4 +1,4 @@
-import { G9 } from '../shared/g9-geometry';
+import { G9, G71 } from '../shared/g9-geometry';
 import { g81Phase } from './g81-motion-points';
 import { point } from './modular/assembly';
 import { surface, tube } from './platform-primitives';
@@ -167,7 +167,12 @@ function wheelWeight(
 ) {
   const sweep =
     [0.62, 1.36, 0.88, 0.7][
-      (radius === G9.radius ? G9.drivers : G81.axles).indexOf(x)
+      (radius === G71.radius
+        ? G71.drivers
+        : radius === G9.radius
+          ? G9.drivers
+          : G81.axles
+      ).indexOf(x)
     ] ?? 0.7;
   return counterweight(y + side * 0.025, radius, phase, sweep);
 }

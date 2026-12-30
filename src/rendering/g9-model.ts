@@ -1,4 +1,5 @@
-import { G9 } from '../shared/g9-geometry';
+import { g71Pan, g71Cab, g71Body } from './g71-model';
+import { G9, G71 } from '../shared/g9-geometry';
 import { G80 } from '../shared/g80-geometry';
 import { shortAnchors, shortPart } from './g80-model';
 import { G81, g81Part } from './g81-spec';
@@ -6,43 +7,58 @@ import { point as p, type Part } from './modular/assembly';
 import { tube, box } from './platform-primitives';
 import type { G81Variant } from './g81-model';
 const { green, black, greenLight } = G81;
-const shift = 2 * G9.shift;
-export function g9Anchors(variant: G81Variant) {
+
+export function g9Anchors(variant: G81Variant, g = G9) {
   const a = shortAnchors(variant);
   for (const [id, v] of Object.entries(a)) {
-    v.x += /tender|:rear|water|coal|crew|drawbar/.test(id)
-      ? G9.shift
-      : -G9.shift;
+    v.x += /tender|:rear|water|coal|crew|drawbar/.test(id) ? g.shift : -g.shift;
     if (id.startsWith('wheel:engine:'))
-      v.x = G9.drivers[Number(id.split(':')[2])] + G80.shift - G9.shift;
+      v.x = g.drivers[Number(id.split(':')[2])] + G80.shift - g.shift;
+    if (g === G71 && id === 'coal:fill') v.z -= G71.tenderDrop;
     if (id === 'motion:drive-axle')
       Object.assign(v, {
-        x: G9.drivers[1] + G80.shift - G9.shift,
-        z: G9.radius,
+        x: g.drivers[1] + G80.shift - g.shift,
+        z: g.radius,
       });
     if (id.endsWith('sand:front')) {
-      v.x -= 1.7;
-      v.z -= 0.16;
+      v.x += g === G71 ? 1.42 : -1.7;
+      v.z -= g === G71 ? 0.59 : 0.16;
+    }
+    if (g === G71 && id.startsWith('fitting:')) {
+      v.x += 2 * g.shift;
+      v.z -= 0.42;
     }
     if (id === 'smoke:chimney')
-      Object.assign(v, { x: 7.54 + G80.shift - G9.shift, z: 4.29 });
+      Object.assign(v, {
+        x: (g === G71 ? 7.41 : 7.54) + G80.shift - g.shift,
+        z: g === G71 ? 4.2 : 4.29,
+      });
   }
   return a;
 }
-export function g9Part(raw: Part): Part {
+export function g9Part(raw: Part, g = G9): Part {
+  if (g === G71 && raw.id === 'g81:firebox-underbody') return g71Pan();
+  const shift = 2 * g.shift;
   const q = shortPart(raw);
   const move = (dx: number, dz = 0) => ({
     ...q,
     origin: p(q.origin.x + dx, q.origin.y, q.origin.z + dz),
   });
-  if (q.id === 'g81:tender') return move(G9.shift);
-  if (q.id === 'g81:engine') return move(-G9.shift);
+  if (g === G71 && q.id === 'g81:cab-front') return g71Cab();
+  if (g === G71 && q.id === 'g81:boiler-backhead') return move(shift, -0.3);
+  if (q.id === 'g81:tender') return move(g.shift);
+  if (q.id === 'g81:engine') return move(-g.shift);
   if (
     /^g81:(cab-(?!vent)|firebox|boiler-backhead|underfloor|fall-plate|drawbar)/.test(
       q.id,
     )
   )
     return move(shift);
+  if (g === G71) return g71Body(q);
+  return g9Body(q, move);
+}
+function g9Body(q: Part, move: (x: number, z?: number) => Part) {
+  const shift = 2 * G9.shift;
   if (q.id === 'g81:cab-vent') return move(shift - 0.49, -0.02);
   if (q.id === 'g81:chimney') return chimney();
   if (q.id === 'g81:steam-dome') return dome();
@@ -50,7 +66,7 @@ export function g9Part(raw: Part): Part {
     return move(-1.7, -0.16);
   if (q.id === 'g81:boiler-lines')
     return g81Part('boiler-lines', [-1, 1].flatMap(lines));
-  if (q.id.startsWith('g81:axle:')) return move(0, -0.045);
+
   if (q.id.startsWith('g81:air-pump') || q.id.startsWith('g81:feed-pump'))
     return move(1.23);
   return q;
