@@ -11,11 +11,35 @@ import { sandLine } from './goods-fittings';
 const z = 2.2;
 const r = 0.79;
 
+function insetFront(shape: Part['shapes'][number]) {
+  const fit = (v: Part['origin']) => p(v.x, v.y * 0.96, v.z);
+  if (shape.kind === 'surface')
+    return { ...shape, points: shape.points.map(fit) };
+  if (shape.kind === 'tube')
+    return { ...shape, from: fit(shape.from), to: fit(shape.to) };
+  return shape;
+}
+
 export function g71Cab(floor = 1.23) {
   return g81Part(
     'cab-front',
     [
-      ...g3CabFront(floor),
+      ...(floor === 1.36
+        ? g3CabFront(floor).map(insetFront)
+        : g3CabFront(floor)),
+      ...(floor === 1.36
+        ? [-1, 1].map((s) =>
+            box(
+              0.17,
+              s * 1.265 - 0.035,
+              floor,
+              0.023,
+              0.07,
+              3.44 - floor,
+              c.green,
+            ),
+          )
+        : []),
       box(0.15, -1.3, 3.44, 0.05, 2.6, 0.088, c.green),
       box(0.15, -0.62, floor, 0.05, 1.24, 1.72 - floor, c.green),
     ],
