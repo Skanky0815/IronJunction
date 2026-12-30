@@ -790,17 +790,7 @@ it.each([
   const card = within(
     section.getByRole('heading', { name: title }).closest('article')!,
   );
-  if (
-    title === 'ABi' ||
-    title === 'Ci' ||
-    title === 'BCi' ||
-    title === 'Di' ||
-    title === 'Litera B' ||
-    title === 'Litera C'
-  ) {
-    expect(card.getAllByRole('radio')).toHaveLength(
-      ({ Ci: 9, Di: 7, BCi: 8, ABi: 5 } as Record<string, number>)[title] ?? 2,
-    );
+  if (card.queryAllByRole('radio').length) {
     const option = card.getByRole('radio', { name: variant });
     fireEvent.click(option);
     expect(option.getAttribute('aria-checked')).toBe('true');

@@ -113,8 +113,20 @@ export const WAGON_TYPES: WagonType[] = [
   coaches('pwpost', 'PwPost', ['pwpost'], 'T 11', ['Post']),
   coaches(
     'cc',
-    'CC, BCC, ABC4 und AB4',
-    ['cc', 'abc4', 'ab4', 'bcc05', 'bcc07', 'cc04', 'cc06'],
+    'CC, BCC, BB, ABC4 und AB4',
+    [
+      'cc',
+      'abc4',
+      'ab4',
+      'bcc05',
+      'bcc07',
+      'cc04',
+      'cc06',
+      'cc12',
+      'cc12a',
+      'cc18',
+      'bb18',
+    ],
     'P 8',
   ),
   coaches(
@@ -163,6 +175,8 @@ export const WAGON_TYPES: WagonType[] = [
     ['bay01', 'bay08', 'bay11'],
     'P 8',
   ),
+  coaches('bad-dzug', 'Badische Schnellzugwagen', ['badAB07', 'badC07'], 'P 8'),
+  coaches('bad-gepaeck', 'PPü 06', ['badPw06'], 'P 8', ['Gepäck']),
   coaches(
     'bay-lokal',
     'Bayerische Lokalbahnwagen',

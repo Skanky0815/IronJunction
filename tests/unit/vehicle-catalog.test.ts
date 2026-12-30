@@ -1,4 +1,4 @@
-import { isLocalVan } from '../../src/shared/bay-local-spec';
+import { wagonClass } from '../../src/simulation/wagon-classes';
 import { describe, expect, it } from 'vitest';
 import type { Vehicle } from '../../src/shared/types';
 import { createWorld } from '../../src/simulation/world';
@@ -80,7 +80,7 @@ describe('Fahrzeugkatalog', () => {
       const empty = { ...full, load: 0 };
       expect(seating.count(empty)).toBe(0);
       expect(seating.parts(empty, 0)).toEqual([]);
-      if (isLocalVan(v.model)) {
+      if (!wagonClass(v.model)?.seats) {
         expect(seating.count(full)).toBe(0);
         expect(seating.parts(full, 0)).toEqual([]);
         continue;
