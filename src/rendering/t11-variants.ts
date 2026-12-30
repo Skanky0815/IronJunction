@@ -1,3 +1,4 @@
+import { magdeburgAnchors } from './t2-model';
 import { brombergAnchors } from './t1-model';
 import { omnibusAnchors } from './t0-anchors';
 import { t10Pivot } from './t10-gear';
@@ -73,6 +74,7 @@ function driveAnchor(key: CityKey) {
 }
 
 export function cityAnchors(key: CityKey, anchors: Record<string, Vec3>) {
+  if (key === 't2') return magdeburgAnchors();
   if (key === 't1') return brombergAnchors();
   if (key === 't0') return omnibusAnchors();
   if (key === 't11') return anchors;
@@ -138,6 +140,7 @@ function ownFrame(key: CityKey, id: string) {
   return (key === 't51' || key === 't52') && id === 't11:frame';
 }
 const separateFrame = (key: CityKey) =>
+  key === 't2' ||
   key === 't1' ||
   key === 't20' ||
   key === 't16' ||

@@ -79,6 +79,7 @@ const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische T 10': t11ServicePoints('water', 't10'),
   'Preußische T 8': t11ServicePoints('water', 't8'),
   'Preußische T 1': t11ServicePoints('water', 't1'),
+  'Preußische T 2': t11ServicePoints('water', 't2'),
   'Preußische T 0': t11ServicePoints('water', 't0'),
   'Preußische T 7': t11ServicePoints('water', 't7'),
   'Preußische T 6': t11ServicePoints('water', 't6'),

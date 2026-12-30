@@ -19,7 +19,7 @@ const g = cityLayouts.t1;
 const { green, greenLight, red, darkRed, black, motion, brass } = c;
 const sides = [-1, 1],
   r = g.radius;
-const [rear, front] = g.axles;
+const rear = g.axles[0];
 const { water } = t1Inlets;
 export const brombergLamp = (end: number, s: number) =>
   p(end > 0 ? 2.83 : -3.11, s * 0.98, 1.42);
@@ -55,12 +55,15 @@ export function brombergParts(state: T11Motion, chassis: boolean): Part[] {
     frame(),
     ...sides.flatMap(ends),
     ...sides.map(cylinder),
-    ...gear(state.rotation, false),
+    ...twinGear(state.rotation, false, g),
     ...(chassis ? [] : [...cab(), ...boiler(), ...hatches(state)]),
   ];
 }
 export function brombergMoving(state: T11Motion, chassis: boolean) {
-  return [...gear(state.rotation, true), ...(chassis ? [] : hatches(state))];
+  return [
+    ...twinGear(state.rotation, true, g),
+    ...(chassis ? [] : hatches(state)),
+  ];
 }
 function hatches(state: T11Motion) {
   return [
@@ -87,22 +90,31 @@ function hatches(state: T11Motion) {
     ),
   ];
 }
-function gear(angle: number, moving: boolean) {
+export function twinGear(
+  angle: number,
+  moving: boolean,
+  g: typeof cityLayouts.t1,
+) {
+  const r = g.radius,
+    rear = g.axles[0];
   return sides.flatMap((s) => [
     ...g.axles.flatMap((x) =>
       t11Wheel(x, r, s, true, angle, !moving, x === rear),
     ),
-    rods(s, angle),
+    rods(s, angle, g),
   ]);
 }
-function rods(s: number, angle: number) {
+function rods(s: number, angle: number, g: typeof cityLayouts.t1) {
+  const [rear, front] = g.axles,
+    r = g.radius,
+    shift = front - 1.4;
   const a = t11Phase(s, angle),
     y = s * 1.11;
   const dx = (g.stroke / 2) * Math.cos(a),
     z = r + (g.stroke / 2) * Math.sin(a);
   const pin = p(rear + dx, y, z),
     head = p(pin.x + Math.sqrt(2.48 ** 2 - (z - r) ** 2), y, r);
-  const link = p(0.38 + 0.069 * Math.sin(a), s * 1.19, 0.84);
+  const link = p(shift + 0.38 + 0.069 * Math.sin(a), s * 1.19, 0.84);
   return t11Part('connecting-rod:' + s, [
     ...g.axles.map((x) =>
       tube(
@@ -114,10 +126,10 @@ function rods(s: number, angle: number) {
     ),
     tube(p(pin.x, s * 0.946, z), p(front + dx, s * 0.946, z), 0.044, motion),
     tube(pin, head, 0.049, motion),
-    tube(head, p(2.27, y, r), 0.035, c.steel),
+    tube(head, p(shift + 2.27, y, r), 0.035, c.steel),
     box(head.x - 0.08, y - 0.056, r - 0.068, 0.16, 0.112, 0.136, motion),
-    tube(p(0.42, s * 1.19, 0.33), link, 0.027, motion),
-    tube(link, p(2.31, s * 1.19, 0.83), 0.022, motion),
+    tube(p(shift + 0.42, s * 1.19, 0.33), link, 0.027, motion),
+    tube(link, p(shift + 2.31, s * 1.19, 0.83), 0.022, motion),
     tube(p(pin.x, s * 1.19, z), link, 0.024, motion),
   ]);
 }

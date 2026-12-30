@@ -18,6 +18,11 @@ const prussianServices: Record<string, ServiceClass> = {
     tractiveEffort: 38,
     info: 'Die T 1 rangiert auf kurzen Gleisen und zieht leichte Personenzüge auf Nebenbahnen. Mit 30 km/h eignet sie sich für kurze Strecken.',
   },
+  'T 2': {
+    categories: ['Lz'],
+    tractiveEffort: 55,
+    info: 'Die T 2 der Normalbauart rangiert mit zwei gekuppelten Achsen auf kurzen Gleisen. Sie zieht kräftiger als die T 1 und erreicht 40 km/h.',
+  },
   'T 3': {
     categories: ['Lz'],
     tractiveEffort: 70,
