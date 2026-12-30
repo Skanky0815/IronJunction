@@ -11,7 +11,7 @@ import { box, tube } from './platform-primitives';
 import { G81, g81Part } from './g81-spec';
 export function g81MotionGear(rotation = 0, axles = G81.axles) {
   return [
-    g81Part('reverser:right', g81Reverser(rotation)),
+    g81Part('reverser:right', g81Reverser(rotation, axles[1])),
     ...[-1, 1].flatMap((s) => [
       g81Part(`cylinder:${s}`, cylinder(s)),
       g81Part(`crosshead-guide:${s}`, guide(s)),
@@ -23,8 +23,8 @@ export function g81MotionGear(rotation = 0, axles = G81.axles) {
             rod(pin(axles[i], s, rotation), pin(x, s, rotation), s, 0.047),
           ),
       ),
-      g81Part(`connecting-rod:${s}`, connectingRod(s, rotation)),
-      g81Part(`heusinger:${s}`, valveGear(s, rotation)),
+      g81Part(`connecting-rod:${s}`, connectingRod(s, rotation, axles[1])),
+      g81Part(`heusinger:${s}`, valveGear(s, rotation, axles[1])),
     ]),
   ];
 }
@@ -68,10 +68,10 @@ function guide(s: number) {
     guideBracket(s),
   ];
 }
-function connectingRod(s: number, rotation: number) {
+function connectingRod(s: number, rotation: number, drive: number) {
   const y = s * 1.14,
-    cross = g81Crosshead(s, rotation),
-    p = pin(G81.axles[1], s, rotation);
+    cross = g81Crosshead(s, rotation, drive),
+    p = pin(drive, s, rotation);
   return [
     ...rod(point(p.x, y, p.z), cross, s, 0.055),
     box(cross.x - 0.12, y - 0.11, 0.83, 0.24, 0.22, 0.29, G81.gearSteel),
@@ -90,10 +90,10 @@ function connectingRod(s: number, rotation: number) {
     tube(cross, point(6.85, y, 0.95), 0.05, G81.gearSteel),
   ];
 }
-function valveGear(s: number, rotation: number) {
+function valveGear(s: number, rotation: number, drive: number) {
   const y = s * 1.24,
-    p = pin(G81.axles[1], s, rotation);
-  const v = g81ValvePoints(s, rotation);
+    p = pin(drive, s, rotation);
+  const v = g81ValvePoints(s, rotation, drive);
   const rods = [
     [point(p.x, y, p.z), v.eccentric],
     [v.eccentric, v.bottom],

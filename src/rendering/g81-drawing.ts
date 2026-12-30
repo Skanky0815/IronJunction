@@ -1,3 +1,4 @@
+import { G9, type GoodsVariant } from '../shared/g9-geometry';
 import { G80 } from '../shared/g80-geometry';
 import { attachWorkshop, fixedBoilerPart } from './workshop-animation';
 import { G81_TENDER_PANEL_CENTER } from './g81-tender-lining';
@@ -20,7 +21,7 @@ export function createG81(
   side = false,
   variant: G81Variant = 'model',
   number = 'G 8.1 · 5174',
-  short = false,
+  short: GoodsVariant = false,
 ) {
   const object = new Container({ label: 'vehicle:g81:modular-draft' }),
     parts = placedG81Parts(angle, variant, short);
@@ -50,7 +51,7 @@ export const G81_PLAQUES: Plaque[] = [
   ['emblem', G81_TENDER_PANEL_CENTER.x, 1.35, G81_TENDER_PANEL_CENTER.z],
 ];
 
-export function plaques(variant: G81Variant, short: boolean) {
+export function plaques(variant: G81Variant, short: GoodsVariant) {
   const signs: Plaque[] = short
     ? [
         ['front', 7.17, 0.86, 2.89],
@@ -59,6 +60,9 @@ export function plaques(variant: G81Variant, short: boolean) {
         ['emblem', -4.37, 1.314, 2.02],
       ]
     : G81_PLAQUES;
+  if (short === 'g9')
+    for (const sign of signs)
+      sign[1] += sign[0] === 'front' ? -G9.shift : G9.shift;
   return signs.filter((p) =>
     variant === 'engine'
       ? p[1] > -2.63

@@ -48,7 +48,7 @@ function reservoir(s: number) {
     ]),
   ];
 }
-function apron(s: number) {
+export function apron(s: number) {
   const top = (x: number) => p(x, 0.845 * s, 2.35),
     foot = (x: number) => p(x, 1.23 * s, 1.6),
     inside = (x: number) => p(x, 0.63 * s, 1.6);
@@ -68,7 +68,7 @@ function apron(s: number) {
     tube(p(8.02, y, 0.95), p(8.57, y, 0.95), 0.049, black),
   ];
 }
-function door() {
+export function door() {
   const rim = (a: number, r: number) =>
     p(8.09, r * Math.sin(a), 2.5 + r * Math.cos(a));
   return [

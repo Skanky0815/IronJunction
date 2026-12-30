@@ -1,3 +1,5 @@
+import { g9Part } from './g9-model';
+import { G9, type GoodsVariant } from '../shared/g9-geometry';
 import { turned } from './s9-hatches';
 import { g81WaterHatch } from './g81-water-hatch';
 import { G80 } from '../shared/g80-geometry';
@@ -18,23 +20,24 @@ export function placedG81MovingParts(
   angle: number,
   motion: G81Motion,
   variant: G81Variant,
-  short = false,
+  short: GoodsVariant = false,
 ) {
   const components = movingComponents(
     motion,
     variant,
-    short ? G80.drivers : G81.axles,
+    short === 'g9' ? G9.drivers : short ? G80.drivers : G81.axles,
   );
   const parts = short
-    ? components.filter(keepShortPart).map(shortPart)
+    ? components.filter(keepShortPart).map(short === 'g9' ? g9Part : shortPart)
     : components;
   return placeG81(optimizeG81Parts(parts), angle, variant, short).slice(3);
 }
 function wheelParts(rotation: number, axles: number[]) {
+  const radius = axles === G9.drivers ? G9.radius : G81.radius;
   return [
     ...axles.flatMap((x) =>
       [-1, 1].flatMap((side) =>
-        g81Wheel(x, G81.radius, side, true, rotation, false),
+        g81Wheel(x, radius, side, true, rotation, false),
       ),
     ),
     ...G81.tenderAxles.flatMap((x) =>
@@ -44,7 +47,7 @@ function wheelParts(rotation: number, axles: number[]) {
           G81.tenderRadius,
           side,
           false,
-          (rotation * G81.radius) / G81.tenderRadius,
+          (rotation * radius) / G81.tenderRadius,
           false,
         ).map((p) => ({ ...p, parent: 'g81:tender' })),
       ),

@@ -1,4 +1,7 @@
+import { g9Part, g9Anchors } from './g9-model';
+import { G9, type GoodsVariant } from '../shared/g9-geometry';
 import { G80 } from '../shared/g80-geometry';
+import { g81Fittings } from './goods-fittings';
 import { earlyFittings } from './g80-details';
 import { keepShortPart, shortPart, shortAnchors } from './g80-model';
 import { shortTender, tenderSteps } from './g80-tender';
@@ -21,38 +24,54 @@ import { g81MotionGear } from './g81-motion-gear';
 export const G81_CAB_REAR = -2.45;
 export type G81Variant =
   'model' | 'side' | 'front' | 'rear' | 'engine' | 'tender' | 'chassis';
-function upperBody(motion: G81Motion, short: boolean) {
+function upperBody(motion: G81Motion, short: GoodsVariant) {
   return [
     ...g81Boiler(motion.sand, short ? G80.cabOffset : 0),
-    ...g81Cab(short ? -1.93 : G81_CAB_REAR, false),
+    ...g81Cab(
+      short ? -1.93 : G81_CAB_REAR,
+      false,
+      !short,
+      short ? -1.93 : -1.94,
+    ),
     ...(short ? shortTender() : g81Tender()),
     ...g81Details(),
-    ...(short ? earlyFittings() : []),
+    ...(short ? earlyFittings() : g81Fittings()),
   ];
 }
-function chassis(motion: G81Motion, short: boolean) {
+function chassis(motion: G81Motion, short: GoodsVariant) {
   return [
     ...g81Frame(
       motion.rotation,
-      short ? G80.drivers : undefined,
-      short ? G80.jointOffset : 0,
+      short === 'g9' ? G9.drivers : short ? G80.drivers : undefined,
+      short === 'g9'
+        ? G80.jointOffset + 2 * G9.shift
+        : short
+          ? G80.jointOffset
+          : 0,
     ),
     ...(short ? [tenderSteps()] : []),
     ...locoShuntingSteps('Preußische G 8.1', 'g81', true),
-    ...g81MotionGear(motion.rotation, short ? G80.drivers : undefined),
+    ...g81MotionGear(
+      motion.rotation,
+      short === 'g9' ? G9.drivers : short ? G80.drivers : undefined,
+    ),
   ];
+}
+function modelAnchors(variant: G81Variant, short: GoodsVariant) {
+  if (short === 'g9') return g9Anchors(variant);
+  return short ? shortAnchors(variant) : g81Anchors(variant);
 }
 export function g81Parts(
   variant: G81Variant = 'model',
   motion: G81Motion = G81_REST,
-  short = false,
+  short: GoodsVariant = false,
 ) {
   const parts: Part[] = [
     {
       id: 'g81',
       origin: point(),
       shapes: [],
-      anchors: short ? shortAnchors(variant) : g81Anchors(variant),
+      anchors: modelAnchors(variant, short),
     },
     { id: 'g81:engine', parent: 'g81', origin: point(), shapes: [] },
     { id: 'g81:tender', parent: 'g81', origin: point(), shapes: [] },
@@ -60,7 +79,9 @@ export function g81Parts(
     ...(variant === 'chassis' ? [] : upperBody(motion, short)),
   ];
   return optimizeG81Parts(
-    short ? parts.filter(keepShortPart).map(shortPart) : parts,
+    short
+      ? parts.filter(keepShortPart).map(short === 'g9' ? g9Part : shortPart)
+      : parts,
   ).filter((p) =>
     variant === 'engine'
       ? p.parent !== 'g81:tender'
@@ -72,7 +93,7 @@ export function g81Parts(
 export function placedG81Parts(
   angle = 0,
   variant: G81Variant = 'model',
-  short = false,
+  short: GoodsVariant = false,
 ) {
   return placeG81(g81Parts(variant, G81_REST, short), angle, variant, short);
 }
@@ -80,7 +101,7 @@ export function placeG81(
   parts: Part[],
   angle: number,
   variant: G81Variant,
-  short: boolean,
+  short: GoodsVariant,
 ) {
   return placeAssembly({ id: 'g81', parts }, {}).map((p) => ({
     ...p,
@@ -96,12 +117,15 @@ export function placeG81(
     angle: p.angle + angle,
   }));
 }
-export const g81DisplayOffset = (variant: G81Variant, short = false) =>
+export const g81DisplayOffset = (
+  variant: G81Variant,
+  short: GoodsVariant = false,
+) =>
   short
     ? variant === 'engine'
       ? -G80.tenderLength / 2
       : variant === 'tender'
-        ? (G80.length - G80.tenderLength) / 2
+        ? ((short === 'g9' ? G9.length : G80.length) - G80.tenderLength) / 2
         : 0
     : variant === 'engine'
       ? -G81_ENGINE_CENTER

@@ -16,19 +16,31 @@ import { definition, type Definition } from './asset-lab-catalogue';
 import type { LabAsset, LabState } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
 
+export const goodsComparison = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'gueterloks';
+export const g9Setup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'g9';
 export const g80Setup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'g80';
 export const g81Setup = () =>
+  goodsComparison() ||
+  g9Setup() ||
   g80Setup() ||
   (typeof location !== 'undefined' &&
     new URLSearchParams(location.search).get('setup') === 'g81');
 export const g81Zoom = () =>
   Math.min(
-    (document.querySelector('#viewport')!.clientWidth - 50) / 44,
-    (document.querySelector('#viewport')!.clientHeight - 45) / 38,
+    (document.querySelector('#viewport')!.clientWidth - 50) /
+      (goodsComparison() ? 22 : 44),
+    (document.querySelector('#viewport')!.clientHeight - 45) /
+      (goodsComparison() ? 32 : 38),
   );
-export function g81Catalogue(short = false): Record<string, Definition> {
+export function g81Catalogue(
+  short: boolean | 'g9' = false,
+): Record<string, Definition> {
   const variants = {
     model: 'Kartenansicht',
     side: 'Seitenansicht',
@@ -40,29 +52,33 @@ export function g81Catalogue(short = false): Record<string, Definition> {
   };
   return Object.fromEntries(
     Object.entries(variants).map(([variant, label]) => [
-      `${short ? 'g80' : 'g81'}-model:${variant}`,
+      `${short === 'g9' ? 'g9' : short ? 'g80' : 'g81'}-model:${variant}`,
       {
-        label: `${short ? 'G 8' : 'G8.1'} · Baukastenentwurf · ${label}`,
-        prefix: short ? 'G80-' : 'G81-',
+        label: `${short === 'g9' ? 'G 9' : short ? 'G 8' : 'G8.1'} · Baukastenentwurf · ${label}`,
+        prefix: short === 'g9' ? 'G9-' : short ? 'G80-' : 'G81-',
         category: 'vehicle',
         object: { type: 'g81', variant },
-        vehicle: () =>
-          short
-            ? locomotiveVehicle(
-                locomotiveClass(G80.model)!,
-                'g80-4114',
-                'G 8 · 4114',
-              )
-            : serviceLocomotive(sampleFleet(), serviceLines.freight),
+        vehicle: () => goodsVehicle(short),
       },
     ]),
   );
 }
 export function g81Defaults(): LabAsset[] {
-  if (g80Setup())
+  if (goodsComparison())
+    return ['g80', 'g9', 'g81', 'g10l'].map((key, i) => ({
+      id: ['G 8', 'G 9', 'G 8.1', 'G 10'][i],
+      kind: key + '-model:side',
+      x: 0,
+      y: -10 + i * 8,
+      angle: 0,
+    }));
+  if (g80Setup() || g9Setup())
     return standardDefaults().map((a) => ({
       ...a,
-      kind: a.kind.replace('g81-model:', 'g80-model:'),
+      kind: a.kind.replace(
+        'g81-model:',
+        g9Setup() ? 'g9-model:' : 'g80-model:',
+      ),
     }));
   return standardDefaults();
 }
@@ -109,6 +125,8 @@ export function drawLabG81(view: LabView, asset: LabAsset, state: LabState) {
   }
   const { side, angle } = labG81View(asset),
     variant = (definition(asset.kind).object?.variant ?? 'model') as G81Variant;
+  const g9 = asset.kind.startsWith('g9-') || asset.kind === 'loco:g9';
+  const g8 = asset.kind.startsWith('g80-') || asset.kind === 'loco:g80';
   const object = new Container();
   object.addChild(
     comparisonTrack(
@@ -121,10 +139,8 @@ export function drawLabG81(view: LabView, asset: LabAsset, state: LabState) {
       angle,
       side,
       variant,
-      asset.kind.startsWith('g80-') || asset.kind === 'loco:g80'
-        ? 'G 8 · 4114'
-        : undefined,
-      asset.kind.startsWith('g80-') || asset.kind === 'loco:g80',
+      g9 ? 'G 9 · 4117' : g8 ? 'G 8 · 4114' : undefined,
+      g9 ? 'g9' : g8,
     ),
   );
   retainG81(view, asset, object);
@@ -140,6 +156,20 @@ function retainG81(view: LabView, asset: LabAsset, object: Container) {
 }
 export function describeG81() {
   if (!g81Setup()) return;
+  if (goodsComparison()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Preußische Güterloks · G 8 · G 9 · G 8.1 · G 10';
+    document.querySelector('footer')!.textContent =
+      'Von oben nach unten · G 8 · G 9 · G 8.1 · G 10 · gleicher Maßstab';
+    return;
+  }
+  if (g9Setup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Preußen · G 9 · 4117 · 16,758 m · Tender 3 T 12';
+    document.querySelector('footer')!.textContent =
+      'G 9 in beiden Richtungen · Lok, Tender und Stellwerk im gleichen Maßstab';
+    return;
+  }
   if (g80Setup()) {
     document.querySelector('.toolbar > span')!.textContent =
       'Preußen · G 8 · 4114 · 16,938 m · Tender 3 T 12';
@@ -158,4 +188,21 @@ function animateG81(view: LabView, asset: LabAsset, state: LabState) {
     view.hits.get(asset.id)!.children[1] as Container,
     g81PreviewMotion(asset, state),
   );
+}
+
+function goodsVehicle(short: boolean | 'g9') {
+  return short
+    ? locomotiveVehicle(
+        locomotiveClass(short === 'g9' ? 'Preußische G 9' : G80.model)!,
+        short === 'g9' ? 'g9-4117' : 'g80-4114',
+        short === 'g9' ? 'G 9 · 4117' : 'G 8 · 4114',
+      )
+    : serviceLocomotive(sampleFleet(), serviceLines.freight);
+}
+
+export function goodsKey() {
+  if (goodsComparison()) return 'ironjunction.assetLab.gueterloks.v1';
+  if (g9Setup()) return 'ironjunction.assetLab.g9.v1';
+  if (g80Setup()) return 'ironjunction.assetLab.g80.v1';
+  return g81Setup() ? 'ironjunction.assetLab.g81.v2' : null;
 }

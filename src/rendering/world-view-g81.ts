@@ -1,3 +1,4 @@
+import { G9, type GoodsVariant } from '../shared/g9-geometry';
 import { SERVICE_DURATION } from '../simulation/service';
 import { G80 } from '../shared/g80-geometry';
 import { updateWorkshop } from './workshop-animation';
@@ -57,7 +58,7 @@ function placePart(
   materials: MaterialPalette,
   entries: Map<string, Entry>,
 ) {
-  const short = v.model === G80.model;
+  const short = v.model === G9.model ? 'g9' : v.model === G80.model;
   const part = pose.partId,
     number = v.number;
   const gpu = gpuActive(),
@@ -81,7 +82,7 @@ function showSelection(
   object: Container,
   angle: number,
   part: PartId,
-  short: boolean,
+  short: GoodsVariant,
   selected: boolean,
 ) {
   if (gpuActive())

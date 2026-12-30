@@ -10,6 +10,7 @@ import { curvedSiding, levelState, parked, type TestLevel } from '../kit';
 import { applyCommand } from '../../simulation/engine';
 export const levels = () =>
   ([1, -1] as const).flatMap((f) => [
+    localLevel(f, { model: 'Preußische G 9' }),
     localLevel(f, { model: 'Preußische G 8' }),
     localLevel(f, WT5),
     localLevel(f, VIB),

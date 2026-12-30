@@ -65,6 +65,7 @@ function drawBrakemen(
 }
 
 const COMPONENT_CREW = [
+  'Preußische G 9',
   'Preußische G 8',
   'Preußische G 8.1',
   ...Object.values(p8Models),

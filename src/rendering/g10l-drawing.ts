@@ -14,7 +14,7 @@ import {
 } from './g10l-model';
 import { type G3Variant } from './g3-model';
 import { G10L } from '../shared/g10l-geometry';
-import { fullTenderPanel as panel } from './g81-tender-lining';
+import { G81_TENDER_PANEL as panel } from './g81-tender-lining';
 import { P8 } from './p8-spec';
 import { t3WheelPlanes } from './t3-wheel-planes';
 

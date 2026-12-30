@@ -1,3 +1,4 @@
+import { sandLine } from './goods-fittings';
 import { stripeLayers } from './prussian-stripe';
 import { g81SandLids, G81_SAND_BOXES } from './g81-sand-lids';
 import { g81RightTank } from './g81-right-tank';
@@ -167,19 +168,12 @@ function doorRivets() {
 }
 
 function sandPipes(side: number) {
-  return [
-    [2.05, G81.axles[1]],
-    [4.7, G81.axles[2]],
-  ].flatMap(([x, axle]) => {
-    const drop = axle + G81.radius + 0.1,
-      y = side * 0.96;
-    return [
-      [point(x, side * 0.35, 3.51), point(x + 0.16, y, 2.05)],
-      [point(x + 0.16, y, 2.05), point(drop, y, 1.45)],
-      [point(drop, y, 1.45), point(drop, y, 0.35)],
-      [point(drop, y, 0.35), point(drop - 0.12, side * 0.75, 0.15)],
-    ].map(([a, b]) => tube(a, b, 0.024, G81.green));
-  });
+  return G81_SAND_BOXES.flatMap((x, i) =>
+    sandLine(side, x, coupledGap(i + 1), G81.boilerZ, G81.boilerRadius),
+  );
+}
+function coupledGap(i: number) {
+  return (G81.axles[i] + G81.axles[i + 1]) / 2;
 }
 
 function boilerLining(offset: number) {

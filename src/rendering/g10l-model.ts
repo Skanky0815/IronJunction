@@ -62,22 +62,15 @@ function components(variant: G3Variant, m: G3Motion, moving: boolean) {
   if (!chassis && variant !== 'engine')
     parts.push(
       ...[-1, 1].map((s) => lamp(-1, s)),
-      ...g81Tender(g.deckZ, 'single').filter((p) => p.id !== 'g81:water-lid'),
+      ...g81Tender(g.deckZ).filter((p) => p.id !== 'g81:water-lid'),
     );
   return parts;
-}
-function bunkerPaint(part: Part) {
-  if (part.id !== 'g81:coal-bunker') return part.shapes;
-  return part.shapes.map((shape) =>
-    shape.material === 'coal' ? shape : { ...shape, color: G81.black },
-  );
 }
 function mount(part: Part): Part {
   if (part.id.startsWith('g10l:')) return part;
   const tender = part.parent === 'g81:tender';
   return {
     ...shiftedPart(part, tender ? -g.extension : 0),
-    shapes: bunkerPaint(part),
     id: part.id.replace(/^[^:]+:/, 'g10l:'),
     parent: tender ? 'g10l:tender' : 'g10l:engine',
   };

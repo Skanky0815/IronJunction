@@ -176,7 +176,7 @@ function locoObject(key: string): Pick<Definition, 'object'> {
   if (key === 'g10') return { object: { type: 'g10l', variant: 'model' } };
   if (g12Keys.includes(key) || earlyKeys.some((k) => k === key))
     return { object: { type: 'g12', variant: 'model' } };
-  if (key === 'g80' || key === 'g8')
+  if (key === 'g9' || key === 'g80' || key === 'g8')
     return { object: { type: 'g81', variant: 'model' } };
   return {};
 }

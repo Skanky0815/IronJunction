@@ -45,6 +45,7 @@ const LOCOMOTIVES = new Set([
   ...ptlKeys,
   'g3',
   'g80',
+  'g9',
   'g8',
   'g10',
   ...earlyKeys,

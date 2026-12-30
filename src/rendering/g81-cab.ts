@@ -28,7 +28,12 @@ const backhead = () =>
       top: G81.boilerZ + 0.7,
     }),
   ]);
-export function g81Cab(rear = -2.3, withBackhead = true, fine = false) {
+export function g81Cab(
+  rear = -2.3,
+  withBackhead = true,
+  fine = false,
+  wallRear = rear,
+) {
   return [
     g81Part('cab-floor', [
       box(
@@ -43,12 +48,14 @@ export function g81Cab(rear = -2.3, withBackhead = true, fine = false) {
       ),
     ]),
     fallPlate(),
-    ...[-1, 1].map((s) => g81Part(`cab-side:${s}`, sideWall(s, rear))),
+    ...[-1, 1].map((s) => g81Part(`cab-side:${s}`, sideWall(s, wallRear))),
     g81Part('cab-front', frontWall()),
     g81Part('cab-roof', roof()),
-    g81Part('cab-lining', g81CabLining(undefined, rear + 0.1, fine)),
+    g81Part('cab-lining', g81CabLining(undefined, wallRear + 0.1, fine)),
     ...(withBackhead ? [backhead()] : []),
-    g81Part('cab-rear', [box(rear, -1.3, 3.34, 0.07, 2.6, 0.18, G81.green)]),
+    g81Part('cab-rear', [
+      box(wallRear, -1.3, 3.34, 0.07, 2.6, 0.18, G81.green),
+    ]),
   ];
 }
 function sideWall(side: number, rear: number) {

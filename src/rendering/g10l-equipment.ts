@@ -1,3 +1,4 @@
+import { g10Fittings } from './goods-fittings';
 import { boxFaces } from './p8-hatches';
 import { boilerRing, BOILER_RING_WIDTH } from './boiler-ring';
 import { G10L as g } from '../shared/g10l-geometry';
@@ -43,6 +44,7 @@ export function equipment() {
       ),
     ),
     g81Part('reservoir', reservoir()),
+    ...g10Fittings(),
   ];
 }
 function fittings(s: number) {

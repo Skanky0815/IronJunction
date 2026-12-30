@@ -1,3 +1,4 @@
+import { G9 } from '../shared/g9-geometry';
 import { point } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
 import { G81 } from './g81-spec';
@@ -9,35 +10,34 @@ export function g81CrankPin(x: number, side: number, rotation = 0) {
   return point(
     x + 0.33 * Math.cos(a),
     side * 1.08,
-    G81.radius + 0.33 * Math.sin(a),
+    (G9.drivers.includes(x) ? G9.radius : G81.radius) + 0.33 * Math.sin(a),
   );
 }
-export function g81Crosshead(side: number, rotation = 0) {
-  const p = g81CrankPin(G81.axles[1], side, rotation);
-  const length = 3.04;
+export function g81Crosshead(side: number, rotation = 0, drive = G81.axles[1]) {
+  const p = g81CrankPin(drive, side, rotation);
+  const length = 3.04 + G81.axles[1] - drive;
   return point(
     p.x + Math.sqrt(length ** 2 - (0.95 - p.z) ** 2),
     side * 1.14,
     0.95,
   );
 }
-export function g81ValvePoints(side: number, rotation = 0) {
+export function g81ValvePoints(
+  side: number,
+  rotation = 0,
+  drive = G81.axles[1],
+) {
   const y = side * 1.24,
-    eccentric = eccentricPoint(side, rotation);
+    eccentric = eccentricPoint(side, rotation, drive);
   const pivot = point(G81_GUIDE.rear, y, 1.3);
-  const bottom = circleJoint(
-    pivot,
-    0.33,
-    eccentric,
-    G81_GUIDE.rear - G81.axles[1] + 0.1,
-    false,
-  );
+  const span = G81_GUIDE.rear - drive + 0.1;
+  const bottom = circleJoint(pivot, 0.33, eccentric, span, false);
   const joint = point(
     pivot.x - (bottom.x - pivot.x) * 0.9,
     y,
     pivot.z - (bottom.z - pivot.z) * 0.9,
   );
-  const cross = g81Crosshead(side, rotation);
+  const cross = g81Crosshead(side, rotation, drive);
   const union = point(cross.x - 0.02, y, 0.95);
   return {
     eccentric,
@@ -110,21 +110,21 @@ export const G81_GUIDE = {
   bottom: 1.12,
   top: 1.25,
 };
-export function g81ReverserPoints(rotation = 0) {
+export function g81ReverserPoints(rotation = 0, drive = G81.axles[1]) {
   return {
     cab: point(-0.3, 0.9, 2.54),
     pivot: point(G81_GUIDE.rear, 0.9, 1.75),
     lever: point(G81_GUIDE.rear, 1.25, 1.75),
-    lower: g81ValvePoints(1, rotation).joint,
+    lower: g81ValvePoints(1, rotation, drive).joint,
   };
 }
 
-function eccentricPoint(side: number, rotation: number) {
+function eccentricPoint(side: number, rotation: number, drive: number) {
   const a = g81Phase(side, rotation) + Math.PI / 3,
     y = side * 1.24;
   return point(
-    G81.axles[1] + 0.18 * Math.cos(a),
+    drive + 0.18 * Math.cos(a),
     y,
-    G81.radius + 0.18 * Math.sin(a),
+    (drive === G9.drivers[1] ? G9.radius : G81.radius) + 0.18 * Math.sin(a),
   );
 }

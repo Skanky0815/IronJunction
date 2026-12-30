@@ -1,3 +1,4 @@
+import { G9 } from '../shared/g9-geometry';
 import { sideBoards } from './loco-running-boards';
 import { g81TenderChassis } from './g81-tender-chassis';
 import { g81Couplings } from './g81-couplings';
@@ -11,11 +12,12 @@ const DECK_HALF = 1.36;
 const DECK_STEP = 7.85;
 export const PLATFORM_TOP = 1.18;
 export function g81Frame(rotation = 0, axles = G81.axles, offset = 0) {
+  const radius = axles === G9.drivers ? G9.radius : G81.radius;
   return [
     g81Part('engine-frame', engineFrame(axles, -2.45 + offset)),
     g81Part('front-lamp-sheet', frontLampSheet()),
     ...axles.flatMap((x) =>
-      [-1, 1].flatMap((side) => g81Wheel(x, G81.radius, side, true, rotation)),
+      [-1, 1].flatMap((side) => g81Wheel(x, radius, side, true, rotation)),
     ),
     ...axles.map((x) =>
       g81Part(`axle:${x}`, [
@@ -25,7 +27,7 @@ export function g81Frame(rotation = 0, axles = G81.axles, offset = 0) {
     g81Part('front-buffer-beam', endBeam(G81.front, 1)),
     ...g81Couplings(),
     g81Part('tender-frame', g81TenderChassis(), 'tender'),
-    ...tenderWheels(rotation),
+    ...tenderWheels((rotation * radius) / G81.radius),
     g81Part('rear-buffer-beam', endBeam(G81.rear, -1), 'tender'),
     g81Part('drawbar', [
       tube(point(-2.6, 0, 1.04), point(-2.15, 0, 1.04), 0.07, G81.black),

@@ -1,3 +1,4 @@
+import { shortGoodsSteam } from './short-goods-steam';
 import { DII } from '../../shared/dii-geometry';
 import { BAY55 } from '../../shared/bay55-geometry';
 import { G34H } from '../../shared/g34h-geometry';
@@ -39,7 +40,6 @@ import {
 } from '../../shared/s3-geometry';
 import { G10L } from '../../shared/g10l-geometry';
 import { T161 } from '../../shared/t161-geometry';
-import { G80 } from '../../shared/g80-geometry';
 import { G81_ENGINE_CENTER } from '../../shared/g81-geometry';
 import { P8_ART_CENTER, P8_ENGINE_CENTER } from '../../shared/p8-geometry';
 import { G3_ENGINE_CENTER } from '../../shared/g3-geometry';
@@ -143,14 +143,7 @@ const POINTS: Record<string, SteamPoints> = {
     valve: at(-1.18, 0, 3.7),
     radius: 0.75,
   },
-  [G80.model]: {
-    part: 'engine',
-    shift: G80.shift - G80.tenderLength / 2,
-    chimney: at(7.34, 0, 4.21),
-    cylinder: at(7.25, 1.2, 0.75),
-    valve: at(0.2 + G80.cabOffset, 0, 3.94),
-    radius: 0.675,
-  },
+  ...shortGoodsSteam,
   'Preußische G 8.1': {
     part: 'engine',
     shift: -G81_ENGINE_CENTER,

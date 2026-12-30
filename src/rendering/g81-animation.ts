@@ -1,3 +1,4 @@
+import { type GoodsVariant } from '../shared/g9-geometry';
 import { mergeG81SideFaces } from './g81-animation-faces';
 import type { G81Variant } from './g81-model';
 import { gpuActive } from './gpu/gpu-routing';
@@ -21,7 +22,7 @@ type Drawing = {
   angle: number;
   side: boolean;
   variant: G81Variant;
-  short: boolean;
+  short: GoodsVariant;
   materials: MaterialPalette;
   fixed: Face[];
   planes: Face[];

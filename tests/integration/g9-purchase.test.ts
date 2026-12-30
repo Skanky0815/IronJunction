@@ -1,0 +1,77 @@
+import {
+  g81GameMotion,
+  initialG81Motion,
+} from '../../src/rendering/g81-game-motion';
+import { steamPoints } from '../../src/rendering/steam/steam-points';
+import { levels } from '../../src/test-levels/levels/wt5';
+import { it, expect } from 'vitest';
+import { loadingWorld } from '../../src/test-levels/loading-world';
+import { applyCommand } from '../../src/simulation/engine';
+import { purchasedVehicle } from '../../src/simulation/procurement';
+import { cityNumber } from '../../src/shared/t11-geometry';
+import { fleetEntries } from '../../src/site/landing/fleet-data';
+import { validateSave } from '../../src/persistence/save';
+import { exhaustKind } from '../../src/ui/sound/loco-hearing';
+import { axlesOf } from '../../src/ui/sound/rolling-axles';
+import { plateText } from '../../src/rendering/loco-plates';
+import { G9 } from '../../src/shared/g9-geometry';
+import { g9Anchors } from '../../src/rendering/g9-model';
+import { waterFillingAnchors } from '../../src/shared/vehicle-service-anchors';
+import { sandFillingAnchors } from '../../src/shared/vehicle-sand-anchors';
+import { coalFillingAnchors } from '../../src/shared/coal-service-anchors';
+it('kauft zwei G 9 mit getrennten Dienstnummern und drei Tenderachsen', () => {
+  const s = loadingWorld();
+  s.ledger.balance = 400000;
+  s.ledger.totals.Fracht = 375000;
+  for (let i = 0; i < 2; i++)
+    applyCommand(s, {
+      type: 'buyVehicle',
+      model: G9.model,
+      administration: 'preussen',
+    });
+  const vs = s.purchases.map(purchasedVehicle);
+  expect(vs.map((v) => v.number)).toEqual(['G 9 · 4117', 'G 9 · 4119']);
+  expect(cityNumber('g9', 1, 'service')).toBe('G 9 · 4118');
+  expect(plateText('front', vs[1].number)).toContain('4119');
+  expect(vs[0]).toMatchObject({
+    purchaseCost: 92000,
+    operatingCost: 46,
+    water: 12000,
+    fuel: 5000,
+  });
+  expect(exhaustKind(vs[0])).toBe('goods');
+  expect(axlesOf(vs[0])).toHaveLength(7);
+  expect(
+    fleetEntries.some((g) => g.variants.some((v) => v.model === G9.model)),
+  ).toBe(true);
+  expect(validateSave(s)).toEqual(s);
+});
+it('füllt den 3 T 12 und den einzelnen Sandkasten an ihren Modellankern', () => {
+  const a = g9Anchors('model');
+  const pose = { x: 0, y: 0, angle: 0 };
+  for (const [get, id] of [
+    [waterFillingAnchors, 'water:center'],
+    [coalFillingAnchors, 'coal:fill'],
+    [sandFillingAnchors, 'sand:front'],
+  ] as const) {
+    const targets = get(G9.model, pose);
+    expect(targets).toHaveLength(1);
+    expect(targets[0].position.z).toBeCloseTo(a[id].z);
+    expect(targets[0].position.x).toBeCloseTo(a[id].x);
+  }
+});
+
+it('synchronisiert Schläge und Raddrehung in beiden Ausrichtungen', () => {
+  for (const id of ['g9', 'g9-rueckwaerts']) {
+    const s = levels()
+      .find((l) => l.id === id)!
+      .build();
+    const v = Object.values(s.vehicles).find((v) => v.model === G9.model)!;
+    expect(v.number).toBe(id === 'g9' ? 'G 9 · 4117' : 'G 9 · 4118');
+    expect(steamPoints(v).radius).toBe(G9.radius);
+    const old = initialG81Motion(v);
+    expect(g81GameMotion(old, v, s).phase).toBe(0);
+    const moved = { ...v, mileage: v.mileage + (Math.PI * G9.radius) / 1000 };
+    expect(g81GameMotion(old, moved, s).phase).toBeCloseTo(-v.facing * Math.PI);
+  }
+});

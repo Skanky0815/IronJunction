@@ -1,3 +1,4 @@
+import { G9 } from './g9-geometry';
 import { G80 } from './g80-geometry';
 import { DII, diiServicePoints } from './dii-geometry';
 import { bay55ServicePoints, BAY55 } from './bay55-geometry';
@@ -77,6 +78,13 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   ...t9Entries([anchor('sand:fill', 'body', citySand.t93)]),
 
   'Preußische T 12': [anchor('sand:fill', 'body', citySand.t12)],
+  [G9.model]: [
+    anchor('sand:front', 'engine', {
+      y: 0,
+      z: 3.605,
+      x: 3 + G80.shift - G9.shift - G80.tenderLength / 2,
+    }),
+  ],
   [G80.model]: [
     anchor('sand:front', 'engine', {
       ...g81SandFill(1),

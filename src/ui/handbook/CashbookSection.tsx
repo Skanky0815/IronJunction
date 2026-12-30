@@ -185,25 +185,25 @@ function TenderChoice() {
     <>
       {' '}
       Die P 8 für schnelle Personenzüge gibt es aus Preußen und Baden (Baujahr
-      1922). Die G 8 und G 8.1 fahren bis zu 55 km/h. Die G 8.1 hat mehr
-      Zugkraft und führt 4.500 Liter mehr Wasser mit. Für schwere Güterzüge gibt
-      es die G 12.1 aus Preußen und die G 12 aus Preußen, Baden und Württemberg.
-      In Sachsen heißen beide XIII H. Die T 18 aus Preußen und Württemberg fährt
-      in beiden Richtungen bis zu 100 km/h. Die T 5.1 aus Preußen und Oldenburg
-      zieht leichte Personenzüge mit bis zu 75 km/h. Die preußische T 5.2 führt
-      bei gleichem Tempo 500 Liter mehr Wasser mit. Für schwerere Personenzüge
-      bietet die T 6 bei gleichem Tempo mehr Zugkraft. Die württembergische T 5
-      zieht auch Eilzüge. Auf Nebenbahnen ziehen die preußischen T 9.1 und T 9.2
-      sowie die württembergische T 9 Personen- und Nahgüterzüge mit bis zu 60
-      km/h. Die T 9.3 hat mehr Vorräte und schafft 65 km/h. Bei häufigen Halten
-      bietet die T 12 mehr Leistung als die gleich schnelle T 11. Die T 13 aus
-      Preußen, Oldenburg oder Elsaß-Lothringen zieht Nahgüterzüge und Übergaben
-      mit bis zu 45 km/h und eignet sich für schweren Rangierdienst. Die T 13.1
-      aus Preußen und Oldenburg hat bei gleichem Tempo mehr Leistung und führt
-      1.000 Liter Wasser und 500 kg Kohle zusätzlich mit. <FreightTankEngines />{' '}
-      Die badische VI b fährt bis 80 km/h, die VI c bis 90 km/h. Beide ziehen
-      Personenzüge, Nahgüterzüge und Übergaben. Die sächsische I TV übernimmt
-      auch Rangierfahrten.{' '}
+      1922). Die G 9 fährt bis zu 45 km/h, G 8 und G 8.1 bis zu 55 km/h. Die G
+      8.1 hat mehr Zugkraft und führt 4.500 Liter mehr Wasser mit. Für schwere
+      Güterzüge gibt es die G 12.1 aus Preußen und die G 12 aus Preußen, Baden
+      und Württemberg. In Sachsen heißen beide XIII H. Die T 18 aus Preußen und
+      Württemberg fährt in beiden Richtungen bis zu 100 km/h. Die T 5.1 aus
+      Preußen und Oldenburg zieht leichte Personenzüge mit bis zu 75 km/h. Die
+      preußische T 5.2 führt bei gleichem Tempo 500 Liter mehr Wasser mit. Für
+      schwerere Personenzüge bietet die T 6 bei gleichem Tempo mehr Zugkraft.
+      Die württembergische T 5 zieht auch Eilzüge. Auf Nebenbahnen ziehen die
+      preußischen T 9.1 und T 9.2 sowie die württembergische T 9 Personen- und
+      Nahgüterzüge mit bis zu 60 km/h. Die T 9.3 hat mehr Vorräte und schafft 65
+      km/h. Bei häufigen Halten bietet die T 12 mehr Leistung als die gleich
+      schnelle T 11. Die T 13 aus Preußen, Oldenburg oder Elsaß-Lothringen zieht
+      Nahgüterzüge und Übergaben mit bis zu 45 km/h und eignet sich für schweren
+      Rangierdienst. Die T 13.1 aus Preußen und Oldenburg hat bei gleichem Tempo
+      mehr Leistung und führt 1.000 Liter Wasser und 500 kg Kohle zusätzlich
+      mit. <FreightTankEngines /> Die badische VI b fährt bis 80 km/h, die VI c
+      bis 90 km/h. Beide ziehen Personenzüge, Nahgüterzüge und Übergaben. Die
+      sächsische I TV übernimmt auch Rangierfahrten.{' '}
     </>
   );
 }

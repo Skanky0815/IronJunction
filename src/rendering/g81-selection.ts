@@ -1,3 +1,4 @@
+import { type GoodsVariant } from '../shared/g9-geometry';
 import { g81Ends } from './g81-vehicle';
 import { Graphics } from './scene';
 import { g81DisplayOffset } from './g81-model';
@@ -6,7 +7,7 @@ import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
 export function g81Selection(
   angle: number,
   part: 'engine' | 'tender',
-  short = false,
+  short: GoodsVariant = false,
 ) {
   const [a, b] = g81Ends(part, short);
   const ends = [a - 0.1, b + 0.1];

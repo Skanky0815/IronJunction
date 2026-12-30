@@ -1,3 +1,4 @@
+import { finePanel } from './prussian-stripe';
 import { sideBoards } from './loco-running-boards';
 import { smokeboxSaddle, equipment } from './g10l-equipment';
 import { G10L as g } from '../shared/g10l-geometry';
@@ -160,12 +161,26 @@ function cabFloor() {
 function cabShell() {
   const shell = p8Cab().filter(
     (part) =>
-      !['p8:fall-plate', 'p8:cab-access', 'p8:cab-floor'].includes(part.id),
+      ![
+        'p8:fall-plate',
+        'p8:cab-access',
+        'p8:cab-floor',
+        'p8:cab-lining',
+      ].includes(part.id),
   );
   const lift = g.deckZ - 1.43;
   const frontPillar = P8.cabFront - 0.09;
-  return p8Component(shell, ({ x, y, z }) => {
+  const walls = p8Component(shell, ({ x, y, z }) => {
     const advance = x > frontPillar ? g.cabExtension : 0;
     return p(x + g.cabShift + advance, y, z < g.deckZ ? z + lift : z);
   });
+  return [
+    ...walls,
+    g81Part(
+      'cab-lining',
+      [-1, 1].flatMap((s) =>
+        finePanel(rear + 0.08, cab - 0.045, s * 1.319, g.deckZ + 0.07, 2.57),
+      ),
+    ),
+  ];
 }

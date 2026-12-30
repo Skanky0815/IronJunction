@@ -1,3 +1,4 @@
+import { G9 } from '../shared/g9-geometry';
 import { G80 } from '../shared/g80-geometry';
 import { earlyKey, hasG12Chassis } from '../shared/g12-family';
 import { g12Extension } from '../shared/g12-geometry';
@@ -39,7 +40,14 @@ function lampPoint(end: number, side: number, center: number, model: string) {
     ? g12Lamp(end, side, !!earlyKey(model))
     : g81LampPosition(end, side);
   return point(
-    lamp.x + end * 0.11 - center + (model === G80.model ? end * G80.shift : 0),
+    lamp.x +
+      end * 0.11 -
+      center +
+      (model === G9.model
+        ? end * (G80.shift - G9.shift)
+        : model === G80.model
+          ? end * G80.shift
+          : 0),
     lamp.y,
     lamp.z,
   );

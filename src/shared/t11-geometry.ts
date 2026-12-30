@@ -37,6 +37,7 @@ export function cityNumber(
   use: 'purchase' | 'service',
 ) {
   const offset = 2 * (index - 1) + Number(use === 'service');
+  if (key === 'g9') return 'G 9 · ' + (4117 + offset);
   if (key === 'g80') return 'G 8 · ' + (4114 + offset);
   if (key === 't20') return 'T 20 · 77 ' + String(offset + 2).padStart(3, '0');
   if (key === 't16') return 'T 16 · ' + (8115 + offset);
