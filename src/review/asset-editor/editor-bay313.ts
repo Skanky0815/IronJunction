@@ -1,3 +1,14 @@
+import {
+  sax416Wagon,
+  sax322Wagon,
+  earlyGmWagon,
+  saxGmWagon,
+  sax316Wagon,
+  sax349Wagon,
+  sax447Wagon,
+  sax484Wagon,
+} from '../sax447';
+import { kaiserstuhlWagon } from '../kaiserstuhl';
 import { bay309Wagon } from '../../test-levels/levels/bay309';
 import { bay313Wagon } from '../../test-levels/levels/bay313';
 import {
@@ -9,13 +20,32 @@ import { flatWagonLoad } from '../../rendering/flat-wagon-vehicle';
 import { baseAsset } from './editor-base';
 import type { EditorAsset } from './editor-assets';
 
-type Sheet = 'bay309' | 'bay313';
+type Sheet =
+  | 'sax416'
+  | 'sax322'
+  | 'sax316gm98'
+  | 'sax316gm00'
+  | 'sax316gm'
+  | 'sax316'
+  | 'sax349'
+  | 'sax484'
+  | 'sax447'
+  | 'seg'
+  | 'bay309'
+  | 'bay313';
 function sheetPosition(mode: string, door: number) {
   return mode === 'covered' ? 1 - door : mode === 'gathered' ? 0 : undefined;
 }
+function sheetVariant(sheet: Sheet, cab: boolean) {
+  return sheet === 'sax316gm98' || sheet === 'sax316gm00'
+    ? sheet
+    : cab
+      ? (`${sheet}-cab` as const)
+      : sheet;
+}
 export function ostbahnEditor(sheet: Sheet, cab: boolean): EditorAsset {
-  const variant = cab ? (`${sheet}-cab` as const) : sheet;
-  const wagon = sheet === 'bay309' ? bay309Wagon : bay313Wagon;
+  const variant = sheetVariant(sheet, cab);
+  const wagon = wagonFactories[sheet];
   const vehicle = (mode: string) => wagon(cab, mode);
   const preview = (mode: string, door = 0) =>
     placedFlatWagon(
@@ -44,16 +74,19 @@ export function ostbahnEditor(sheet: Sheet, cab: boolean): EditorAsset {
 function metadata(sheet: Sheet, cab: boolean) {
   return {
     id: 'wagen:' + sheet + (cab ? 'cab' : ''),
-    label:
-      'Bayern · O Blatt ' +
-      (sheet === 'bay309' ? '309 ' : '313 I ') +
-      (cab ? 'mit' : 'ohne') +
-      ' Bremserhaus',
-    mark: 'O',
+    label: sheetLabel(sheet, cab),
+    mark: /^sax(316(?:gm(?:98|00)?)?|322|349)$/.test(sheet) ? 'G' : 'O',
     category: 'wagen' as const,
     variants: [
       { id: 'empty', label: 'Leer' },
-      { id: 'coal', label: 'Kohle' },
+      ...(sheet === 'sax484' ? [{ id: 'coke', label: 'Koks' }] : []),
+      ...(/^sax(316(?:gm(?:98|00)?)?|322|349)$/.test(sheet)
+        ? [
+            { id: 'crates', label: 'Stückgut' },
+            { id: 'potatoes', label: 'Kartoffeln' },
+            { id: 'grain', label: 'Getreidesäcke' },
+          ]
+        : [{ id: 'coal', label: 'Kohle' }]),
       ...(sheet === 'bay309'
         ? [
             { id: 'gravel', label: 'Schotter' },
@@ -71,4 +104,45 @@ function crew(cab: boolean): EditorAsset['figures'] {
     'shunter:1': ['shunter'],
     ...(cab ? { 'brakeman:stand': ['brakeman'] as ['brakeman'] } : {}),
   };
+}
+
+const wagonFactories = {
+  sax416: sax416Wagon,
+  sax322: sax322Wagon,
+  sax316gm98: (_cab: boolean, mode: string) => earlyGmWagon(true, mode),
+  sax316gm00: (_cab: boolean, mode: string) => earlyGmWagon(false, mode),
+  sax316gm: saxGmWagon,
+  sax316: sax316Wagon,
+  sax349: sax349Wagon,
+  sax484: sax484Wagon,
+  sax447: sax447Wagon,
+  seg: kaiserstuhlWagon,
+  bay309: bay309Wagon,
+  bay313: bay313Wagon,
+};
+
+function sheetLabel(sheet: Sheet, cab: boolean) {
+  if (sheet === 'sax416')
+    return 'Sachsen · O3 Nr. 416 ' + (cab ? 'mit Bremserhaus' : 'ungebremst');
+  if (sheet === 'sax322')
+    return 'Sachsen · G2 Nr. 322 ' + (cab ? 'mit Bremserhaus' : 'ungebremst');
+  if (sheet === 'sax316gm98' || sheet === 'sax316gm00')
+    return earlyGmWagon(sheet === 'sax316gm98').model;
+  if (sheet === 'sax316gm') return 'Sachsen · Gm ' + (cab ? '70208' : '18417');
+  if (sheet === 'sax316')
+    return 'Sachsen · G3 Nr. 316 ' + (cab ? 'mit Bremserhaus' : 'ungebremst');
+  if (sheet === 'sax349')
+    return (
+      'Sachsen · Gedeckter Wagen Nr. 349 ' +
+      (cab ? 'mit Bremsersitz' : 'ungebremst')
+    );
+  return sheet === 'sax447' || sheet === 'sax484'
+    ? (sheet === 'sax484'
+        ? 'Sachsen · Kokswagen Nr. 484 '
+        : 'Sachsen · O2 Nr. 447 ') + (cab ? 'mit Bremsersitz' : 'ungebremst')
+    : (sheet === 'seg'
+        ? 'Baden · Kaiserstuhlbahn '
+        : 'Bayern · O Blatt ' + (sheet === 'bay309' ? '309 ' : '313 I ')) +
+        (cab ? 'mit' : 'ohne') +
+        ' Bremserhaus';
 }

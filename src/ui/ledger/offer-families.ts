@@ -17,7 +17,13 @@ export function groupOfferFamilies(list: Offer[]): OfferFamily[] {
       family?.id ??
       (workVariant(key) ? 'x' : (wagonFamily(key)?.id ?? offer.model));
     if (!groups.has(id))
-      groups.set(id, { id, title: offerTitle(offer), offers: [] });
+      groups.set(id, {
+        id,
+        title: ['open-a1', 'lime-a7', 'coal-a6', 'coal-a10'].includes(id)
+          ? offerTitle(offer) + ' · ' + id.slice(5).toUpperCase()
+          : offerTitle(offer),
+        offers: [],
+      });
     const group = groups.get(id)!;
     group.offers.push(offer);
     if (family && group.offers.length > 1) group.title = family.title;

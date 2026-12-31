@@ -41,7 +41,7 @@ it('kennzeichnet den Entwicklungsstand und führt von allen Spielaufrufen zum Sp
     expect(link.getAttribute('href')).toBe('./spiel.html');
 });
 
-it('zeigt die drei Bahnhöfe mit ihrem eigenen Einstieg und beide Bierwagen', () => {
+it('zeigt die drei Bahnhöfe mit ihrem eigenen Einstieg und die Bierwagen', () => {
   render(<LandingPage />);
   for (const name of ['Kleinwalde', 'Falkenried', 'Westhafen']) {
     expect(
@@ -51,7 +51,10 @@ it('zeigt die drei Bahnhöfe mit ihrem eigenen Einstieg und beide Bierwagen', ()
     ).toBe('./spiel.html?station=' + name.toLowerCase());
   }
   fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
-  for (const model of ['Bayerischer Bierwagen', 'Esslinger Bierwagen'])
+  for (const model of [
+    'Bierwagen · Feldschlößchen Dresden',
+    'Esslinger Bierwagen',
+  ])
     expect(screen.getByRole('img', { name: model })).toBeTruthy();
   const card = within(
     screen.getByRole('heading', { name: 'BI' }).closest('article')!,
@@ -118,6 +121,8 @@ it('fasst die Bauarten unter Sml zusammen und zeigt den A11 nur einmal', () => {
   );
   for (const [name, key] of [
     [/15 t · Grau/, 'sax15grau'],
+    [/Rm 47072/, 'saxRm12'],
+    [/Rm 56298/, 'saxRm18'],
     [/Blatt 356/, 'bay356'],
     [/Blatt 358 I/, 'bay358'],
     [/A11/, 'sml'],
@@ -143,6 +148,24 @@ it('führt den II c 13 mit Bremserhaus als Bauart des G', () => {
   );
   expect(card.getByTitle('Preußen')).toBeTruthy();
   expect(card.queryByTitle('Bayern')).toBeNull();
+  for (const [name, key] of [
+    [/G2 Nr. 322 · ungebremst/, 'sax322'],
+    [/G3 Nr. 316 · ungebremst/, 'sax316'],
+    [/Gm 14483 · ungebremst/, 'sax316gm98'],
+    [/Gm 18133 · ungebremst/, 'sax316gm00'],
+    [/Gm 18417 · ungebremst/, 'sax316gm'],
+    [/G2 Nr. 322 · mit Bremserhaus/, 'sax322cab'],
+    [/G3 Nr. 316 · mit Bremserhaus/, 'sax316cab'],
+    [/Gm 70208 · mit Bremserhaus/, 'sax316gmcab'],
+    [/Nr. 349 · ungebremst/, 'sax349'],
+    [/Nr. 349 · mit offenem Bremsersitz/, 'sax349cab'],
+  ] as const) {
+    fireEvent.click(card.getByRole('radio', { name }));
+    expect(card.getByTestId('fleet-portrait').getAttribute('aria-label')).toBe(
+      wagonClasses.find((c) => c.key === key)!.model,
+    );
+    expect(card.getByTitle('Sachsen')).toBeTruthy();
+  }
 });
 
 it('wechselt Signalbilder unabhängig für Zugfahrt und Rangierfreigabe', () => {
@@ -383,6 +406,10 @@ it('zeigt die Hoheitszeichen der anbietenden Bahnen auf den Fahrzeugblättern', 
   expect(suppliers('GwL')).toEqual(['bayern']);
   expect(screen.getByRole('img', { name: 'GwL Bay 96' })).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
+  expect(suppliers('G')).toEqual(['sachsen']);
+  fireEvent.click(
+    screen.getByRole('radio', { name: 'II c 13 · mit Bremserhaus' }),
+  );
   expect(suppliers('G')).toEqual(['preussen']);
   fireEvent.click(screen.getByRole('radio', { name: 'A2 · ohne Bremserhaus' }));
   expect(suppliers('G')).toEqual([
@@ -477,6 +504,10 @@ it('zeigt nur zulässige Waren und kennzeichnet die Biervorschau', () => {
       .closest('article')!
       .querySelector('.landing-fleet-goods')!;
   expect(loads('G').querySelector('[aria-label="Getreidesäcke"]')).toBeTruthy();
+  expect(loads('G').querySelector('[aria-label="Malz"]')).toBeNull();
+  fireEvent.click(
+    screen.getByRole('radio', { name: 'II c 13 · mit Bremserhaus' }),
+  );
   expect(loads('G').querySelector('[aria-label="Malz"]')).toBeTruthy();
   expect(loads('Nm').querySelector('[aria-label="Fisch"]')).toBeTruthy();
   expect(loads('Nm').textContent).not.toContain('Fisch');
@@ -491,6 +522,10 @@ it('zeigt nur zulässige Waren und kennzeichnet die Biervorschau', () => {
   ).toBeTruthy();
   expect(loads('Nm').querySelector('[aria-label="Rohmilch"]')).toBeTruthy();
   expect(loads('Ot').querySelector('[aria-label="Kohle"]')).toBeTruthy();
+  expect(loads('BI').querySelector('[aria-label="Bier"]')).toBeTruthy();
+  fireEvent.click(
+    screen.getByRole('radio', { name: 'Bierwagen · ohne Bremserhaus' }),
+  );
   expect(loads('BI').textContent).toContain('Vorschau');
   fireEvent.click(screen.getByRole('button', { name: 'Bahndienstwagen' }));
   expect(loads('X').querySelector('[aria-label="Schotter"]')).toBeTruthy();
@@ -504,6 +539,31 @@ it('zeigt beide Ostbahnwagen als Varianten der vorhandenen O-Wagen', () => {
   const card = within(
     screen.getByRole('heading', { name: 'O' }).closest('article')!,
   );
+  for (const cab of [false, true]) {
+    fireEvent.click(
+      card.getByRole('radio', {
+        name: cab
+          ? /Kaiserstuhlbahn · mit Bremserhaus/
+          : /Kaiserstuhlbahn · ohne Bremserhaus/,
+      }),
+    );
+    expect(
+      card.getByTestId('fleet-portrait').getAttribute('data-brake-cab'),
+    ).toBe(String(cab));
+  }
+  for (const name of [
+    /Kokswagen Nr. 484 · ungebremst/,
+    /Kokswagen Nr. 484 · mit offenem Bremsersitz/,
+    /O3 Nr. 416 · ungebremst/,
+    /O3 Nr. 416 · mit Bremserhaus/,
+    /O2 Nr. 447 · ungebremst/,
+    /O2 Nr. 447 · mit offenem Bremsersitz/,
+  ]) {
+    fireEvent.click(card.getByRole('radio', { name }));
+    expect(card.getByRole('radio', { name }).getAttribute('aria-checked')).toBe(
+      'true',
+    );
+  }
   expect(card.getByRole('radio', { name: /310 I ·/ })).toBeTruthy();
   expect(card.getByRole('radio', { name: /310 II ·/ })).toBeTruthy();
   for (const cab of [false, true]) {
@@ -751,6 +811,12 @@ it('zeigt die sächsischen und preußischen Zweiachser bei den Abteilwagen', () 
 
 it.each([
   ['Bi', 'bad 12'],
+  ['ABBi', 'bad 99 · Baden · Blatt 22'],
+  ['ABBi', 'bad 03 · Baden · Blatt 23'],
+  ['ABCCi', 'bad 02 · Baden · Blatt 24'],
+  ['CCi', 'bad 99 · Baden · Blatt 26'],
+  ['CCi', 'bad 02 · Baden · Blatt 27'],
+  ['Cid', 'Cid 87'],
   ['Ci', 'bad 01'],
   ['BCi', 'bad 11'],
   ['ABi', 'pr 96 · Bühne und Vorbau'],
@@ -800,7 +866,7 @@ it.each([
     card.getByText(
       variant.startsWith('pr')
         ? 'Preußen'
-        : variant.startsWith('bad')
+        : variant.startsWith('bad') || variant === 'Cid 87'
           ? 'Baden'
           : 'Württemberg',
     ),
@@ -823,4 +889,122 @@ it('zeigt je Bahnverwaltung nur besetzte Fahrzeuggruppen', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Oldenburg' }));
   expect(names()).toEqual(['Lokomotiven']);
   expect(screen.getByRole('heading', { name: 'P 4.2' })).toBeTruthy();
+});
+
+it('zeigt die sächsischen Privatkesselwagen als Varianten von P', () => {
+  render(<LandingPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
+  const card = within(
+    screen.getByRole('heading', { name: 'P' }).closest('article')!,
+  );
+  for (const name of [
+    'Spirituswagen',
+    'Löbtauer Spritfabrik',
+    'Nicolae Feher',
+    'Görlitz 1918',
+    'DEA',
+    'Rositzer Zuckerraffinerie',
+    'Insp. Kfw.',
+    'Jacques Paucker',
+  ]) {
+    fireEvent.click(card.getByRole('radio', { name: new RegExp(name) }));
+    expect(card.getByTitle('Sachsen')).toBeTruthy();
+    expect(card.getByTestId('fleet-portrait').getAttribute('aria-label')).toBe(
+      'P · ' + name,
+    );
+  }
+});
+it('zeigt beide sächsischen SSml als Varianten des Schienenwagens', () => {
+  render(<LandingPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
+  const card = within(
+    screen.getByRole('heading', { name: 'SSml' }).closest('article')!,
+  );
+  for (const number of ['35427', '35453']) {
+    fireEvent.click(card.getByRole('radio', { name: new RegExp(number) }));
+    expect(
+      card.getByTestId('fleet-portrait').getAttribute('aria-label'),
+    ).toContain(number);
+  }
+});
+it('zeigt beide sächsischen Vemgz als Varianten des Verschlagwagens', () => {
+  render(<LandingPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
+  const card = within(
+    screen.getByRole('heading', { name: 'Vemgz' }).closest('article')!,
+  );
+  for (const number of ['7086', '7087']) {
+    fireEvent.click(card.getByRole('radio', { name: new RegExp(number) }));
+    expect(
+      card.getByTestId('fleet-portrait').getAttribute('aria-label'),
+    ).toContain(number);
+  }
+});
+it('zeigt beide sächsischen Omk[u] als Varianten des A6', () => {
+  render(<LandingPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
+  const card = within(
+    screen.getByRole('heading', { name: 'Omk[u]' }).closest('article')!,
+  );
+  for (const number of ['46954', '46770']) {
+    fireEvent.click(card.getByRole('radio', { name: new RegExp(number) }));
+    expect(
+      card.getByTestId('fleet-portrait').getAttribute('aria-label'),
+    ).toContain(number);
+  }
+});
+
+it('zeigt beide sächsischen Ommk als Varianten des A10', () => {
+  render(<LandingPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
+  const card = within(
+    screen.getByRole('heading', { name: 'Ommk' }).closest('article')!,
+  );
+  for (const number of ['47673', '48083']) {
+    fireEvent.click(card.getByRole('radio', { name: new RegExp(number) }));
+    expect(
+      card.getByTestId('fleet-portrait').getAttribute('aria-label'),
+    ).toContain(number);
+  }
+});
+
+it('zeigt beide sächsischen Kr als Varianten des A7', () => {
+  render(<LandingPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
+  const card = within(
+    screen.getByRole('heading', { name: 'Kr' }).closest('article')!,
+  );
+  for (const number of ['26971', '36978']) {
+    fireEvent.click(card.getByRole('radio', { name: new RegExp(number) }));
+    expect(
+      card.getByTestId('fleet-portrait').getAttribute('aria-label'),
+    ).toContain(number);
+  }
+});
+
+it('zeigt beide sächsischen Omk als Varianten des A1', () => {
+  render(<LandingPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
+  const card = within(
+    screen.getByRole('heading', { name: 'Omk' }).closest('article')!,
+  );
+  for (const number of ['47771', '47772']) {
+    fireEvent.click(card.getByRole('radio', { name: new RegExp(number) }));
+    expect(
+      card.getByTestId('fleet-portrait').getAttribute('aria-label'),
+    ).toContain(number);
+  }
+});
+it('zeigt beide sächsischen Wärmeschutzwagen als Varianten', () => {
+  render(<LandingPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
+  const card = within(
+    screen.getByRole('heading', { name: 'N' }).closest('article')!,
+  );
+  for (const number of ['600623', '600704']) {
+    fireEvent.click(card.getByRole('radio', { name: new RegExp(number) }));
+    expect(
+      card.getByTestId('fleet-portrait').getAttribute('aria-label'),
+    ).toContain(number);
+  }
 });

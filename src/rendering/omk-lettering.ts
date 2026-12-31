@@ -18,8 +18,9 @@ export function addOmkLettering(
   sideView: boolean,
   depth: number,
   mark: Railway = 'preussen',
+  number?: string,
 ) {
-  const plate = ownedPlate(goodsPlates.omk, mark);
+  const plate = omkPlate(mark, number);
   const legends = wagonLegends(object, angle, sideView, plate, depth, 0.25);
   for (const side of [-1, 1])
     for (const [text, x, z, size] of LETTERING)
@@ -36,4 +37,12 @@ export function addOmkLettering(
         ),
       );
   legends.mount();
+}
+
+export function omkPlate(mark: Railway, number?: string) {
+  const plate = ownedPlate(goodsPlates.omk, mark);
+  const serial = number?.match(/(\d+)$/)?.[1];
+  if (serial && mark === 'sachsen')
+    plate.caption = { district: '', lines: [serial, 'Omk'], size: 0.1 };
+  return plate;
 }

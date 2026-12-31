@@ -32,12 +32,16 @@ function LineOverviewItem() {
       Zustellungen an deine Betriebe sind hervorgehoben. Über <b>Gesamtnetz</b>{' '}
       erreichst du die Karten der anderen Bahnen, die farbigen Felder am
       Kartenrand führen zu deren Nachbarn und <b>Zu meinem Dienstort</b> bringt
-      dich zurück. Ein Klick auf einen Nachbarbahnhof zeigt Lager, Gleise und
-      die Übergabe; mit dem Pfeil zwischen Karte und Bahnhofsinfos blendest du
-      die Karte aus und schaffst dort mehr Platz. Bei geplanten Übergaben
-      sichert die Zusage das Aufnahmegleis und den nötigen Platz zum Absetzen.
-      Abgestellte Wagen belegen weiterhin ihren Platz, bis sie abgeholt oder
-      umgesetzt werden.
+      dich zurück. Wähle einen Bahnhof für seine Gleise, Übergaben und Lager. Am
+      Dienstort wechselst du über die Betriebsnamen zwischen den Lagern.
+      Eingang, Verarbeitung und Ausgang zeigen, welche Waren fehlen und was zur
+      Abholung bereitsteht. Mit <b>Nach Lindenau anfordern</b> bestellst du
+      Wagen zum Anschlussbahnhof. Nach der Ankunft wählst du sie dort für die
+      Übergabe nach Falkenried aus. Mit dem Pfeil zwischen Karte und
+      Bahnhofsinfos blendest du die Karte aus und schaffst dort mehr Platz. Bei
+      geplanten Übergaben sichert die Zusage das Aufnahmegleis und den nötigen
+      Platz zum Absetzen. Abgestellte Wagen belegen weiterhin ihren Platz, bis
+      sie abgeholt oder umgesetzt werden.
     </li>
   );
 }
@@ -325,8 +329,11 @@ function StationTraffic() {
       belade sie beim Kohlehandel und stelle sie auf G6 für den Dg nach
       Falkenried bereit. In Rosenburg halten D- und S-Züge auf Gleis 1,
       Personenzüge über Lindenau auf Gleis 2. In Lindenau nutzt die Talbahn nach
-      Falkenried Gleis 1 und die Waldbahn nach Kleinwalde Gleis 2. Beide Linien
-      teilen sich die Strecke nach Rosenburg. In Westhafen fahren D- und S-Züge
+      Falkenried Gleis 1 und die Waldbahn nach Kleinwalde Gleis 2. Der
+      durchgehende P 803 aus Westhafen fährt als P 1203 nach Lindenau weiter.
+      Für den Umstieg in Lindenau sind 90 Sekunden nötig. Die Waldbahn wartet
+      dafür bis zu fünf Minuten über die Abfahrtszeit hinaus. Halte die
+      gemeinsame Strecke nach Rosenburg frei. In Westhafen fahren D- und S-Züge
       auf der Hauptstrecke nach Rosenburg. Die eingleisige Nebenstrecke nach
       Falkenried teilen sich Personenzüge und Hafen-Dg. Hinter der
       Straßenunterführung zweigt die Strecke von P2 ab. Halte die gemeinsame
@@ -352,7 +359,7 @@ function TrafficGuide() {
         Gegenzüge hängen vom besetzten Nachbarbahnhof ab. Sonderzüge können für
         den Regelverkehr später oder vor der letzten Zugübergabe früher
         eingeplant werden. Achte auf die angekündigte Zeit und halte die
-        Durchfahrt frei. Beim D-Zug können sich P 8 und T 18 abwechseln. Prüfe
+        Durchfahrt frei. Beim D-Zug können Lok und Wagenreihung wechseln. Prüfe
         vor dem Beistellen von Expressgut die Zuglänge. Verspätungen können die
         Rückfahrt verschieben. „Vorlassen“ gilt nur für die gewählte Zugfahrt.
         „Zugläufe im Netz“ zeigt geplante Abfahrten und die Ankunft am Ziel.

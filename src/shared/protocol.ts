@@ -32,6 +32,10 @@ export type CabAction =
     }
   | { kind: 'route'; edgeId: string; distance: number };
 export type Command =
+  | {
+      type: 'regionalFreight';
+      action: import('./regional-freight').FreightAction;
+    }
   | { type: 'turnTable'; stall: number }
   | { type: 'cab'; locomotiveId: string; action: CabAction }
   | { type: 'stationCargo'; consistId: string; step: CargoStep }

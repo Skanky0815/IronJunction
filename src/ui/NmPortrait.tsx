@@ -19,7 +19,7 @@ export function NmPortrait({
       mountWagonPortrait(
         host.current!,
         placedNm(0, false, false, 0, model === ESS.model),
-        model === ESS.model ? esslingenPlates(number) : nmPlates(number),
+        model === ESS.model ? esslingenPlates(number) : nmPlates(number, model),
         () => setFailed(true),
       ),
     [number, model],

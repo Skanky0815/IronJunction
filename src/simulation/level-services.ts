@@ -65,6 +65,7 @@ export type Duty =
       loop: Loop;
       dwell: number;
       slots: number;
+      returnAfter?: number;
     }
   | {
       kind: 'stop';

@@ -1,3 +1,4 @@
+import { saxonTankTypes } from '../shared/saxon-tanks';
 import { p42Key } from '../shared/p42-family';
 import { ptlModels } from '../shared/ptl-geometry';
 import { VicPortrait } from './VicPortrait';
@@ -116,10 +117,23 @@ const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
     />
   ),
   ot: (v) => <OtPortrait {...v} />,
-  bierwagen: (v) => <BeerPortrait cab={!!v.brakeCab} number={v.number} />,
+  bierwagen: (v) => (
+    <BeerPortrait model={v.model} cab={!!v.brakeCab} number={v.number} />
+  ),
   fischwagen: () => <FischwagenPortrait />,
   shortWagon: (v) => <ShortPortrait {...v} />,
-  kessel: (v) => <KesselPortrait cab={!!v.brakeCab} number={v.number} />,
+  kessel: (v) => {
+    const type = saxonTankTypes.find((t) => t.model === v.model);
+    return (
+      <KesselPortrait
+        cab={type?.cab ?? !!v.brakeCab}
+        number={
+          v.number?.endsWith(' P') ? v.number : (type?.number ?? v.number)
+        }
+        model={v.model}
+      />
+    );
+  },
   pfw: (v) => <PfwPortrait vehicle={v} />,
   ssml: (v) => <SsmlPortrait vehicle={v} />,
   'flat-wagon': (v) => <FlatWagonPortrait vehicle={v} />,

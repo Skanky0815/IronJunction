@@ -45,12 +45,12 @@ it('zeigt denselben Fischkorb bei unveränderter Waren-ID und Menge', () => {
   expect(new Set(icons.map((icon) => icon.innerHTML)).size).toBe(1);
 });
 
-it('zeigt das Fass nur in der Vorschau und unterscheidet alle Waren vom neutralen Ersatzsymbol', () => {
+it('zeigt das Fass im Spiel und unterscheidet alle Waren vom neutralen Ersatzsymbol', () => {
   const { container, rerender } = render(<CommodityIcon id="Bier" />);
-  expect(container.querySelector('svg')).toBeNull();
+  expect(container.querySelector('svg')).toBeTruthy();
   const ids = [...Object.keys(FREIGHT_TARIFF), 'unbekannt'];
   const shapes = ids.map((id) => {
-    rerender(<CommodityIcon id={id} preview />);
+    rerender(<CommodityIcon id={id} />);
     return container.querySelector('svg')!.innerHTML;
   });
   expect(shapes[ids.indexOf('Rohmilch')]).toBe(

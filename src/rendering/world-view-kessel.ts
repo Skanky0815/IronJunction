@@ -13,7 +13,7 @@ export function createWorldKessel(
 ) {
   return rigidWagonScene(omkPalette(materials), wheels, {
     kind: 'kessel',
-    parts: (v) => placedKessel(v.brakeCab, 0, v.number),
+    parts: (v) => placedKessel(v.brakeCab, 0, v.number, v.model),
     pose: kesselTrackPose,
     bounds: kesselBounds,
     lettering: (object, v) =>
@@ -21,7 +21,7 @@ export function createWorldKessel(
         object,
         0,
         false,
-        kesselPlates(v.brakeCab, v.number),
+        kesselPlates(v.brakeCab, v.number, v.model),
       ).mount(),
   });
 }

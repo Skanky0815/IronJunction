@@ -1,3 +1,15 @@
+import { freightPreview } from '../test-levels/regional-freight';
+import { forestPreview } from '../test-levels/forest-connection';
+import { advanceForestRegion, type ForestRegion } from '../simulation/regional-forest';
+import {
+  advanceFreightRegion,
+  type FreightRegion,
+} from '../simulation/regional-freight';
+import {
+  advanceExpressRegion,
+  type ExpressRegion,
+} from '../simulation/regional-express';
+import { regionalPreview } from '../test-levels/regional-express';
 import { snapshotWriter } from './snapshot-writer';
 import { defaultStation, isStationKey } from '../shared/district';
 import { startStation } from '../simulation/district';
@@ -9,16 +21,29 @@ import { snapshotGate } from './snapshot-gate';
 import { advanceStation } from '../simulation/district-traffic';
 import { LinkedGame } from './linked-game';
 import { buildTestLevel } from '../test-levels/levels';
+let freight: FreightRegion | undefined;
+let forest: ForestRegion | undefined;
+let region: ExpressRegion | undefined;
 let state: GameState;
 let linked: LinkedGame | null = null;
 const post = (message: WorkerResponse) => self.postMessage(message);
 function start(request: Extract<WorkerRequest, { type: 'start' }>) {
   const id = request.level ?? defaultStation;
+  forest = __TEST_LEVELS__ ? forestPreview(id) : undefined;
+  region = __TEST_LEVELS__ ? regionalPreview(id) : undefined;
+  freight =
+    __TEST_LEVELS__ && id === 'region-holz' ? freightPreview() : undefined;
+  if (freight) return freight.home.state;
+  if (forest) return forest.view;
+  if (region) return region.source.state;
   if (isStationKey(id)) return startStation(id, request.fixedTimetable);
   if (__TEST_LEVELS__) return buildTestLevel(id);
   throw Error('Unbekannter Bahnhof.');
 }
 function join(start: LinkedStart) {
+  forest = undefined;
+  region = undefined;
+  freight = undefined;
   linked = new LinkedGame(start, {
     state(next) {
       state = next;
@@ -37,8 +62,20 @@ function handle(request: WorkerRequest) {
   if (linked && request.type === 'command')
     return linked.command(request.command);
   if (request.type === 'start') state = start(request);
-  if (request.type === 'load') state = validateSave(request.state);
-  if (request.type === 'command') applyCommand(state, request.command);
+  if (request.type === 'load') {
+    forest = undefined;
+    state = validateSave(request.state);
+    region = undefined;
+    freight = undefined;
+  }
+  if (request.type === 'command') {
+    if (
+      region?.train.calls.at(-1)?.arrived !== undefined ||
+      freight?.run.phase === 'home' || forest?.done
+    )
+      return;
+    applyCommand(state, request.command);
+  }
 }
 const encode = snapshotWriter();
 const gate = snapshotGate((requestId) =>
@@ -54,6 +91,8 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
       : undefined;
   try {
     if (request.type === 'checkpoint') {
+      if (region || freight || forest)
+        throw Error('Regionale Probefahrten können nicht gespeichert werden.');
       self.postMessage({
         type: 'snapshot',
         state,
@@ -76,7 +115,10 @@ setInterval(() => {
   if (!state || state.paused) return;
 
   for (let i = 0; i < state.speed; i++) {
-    advanceStation(state, FIXED_DT);
+    if (__TEST_LEVELS__ && region) advanceExpressRegion(region);
+    else if (__TEST_LEVELS__ && forest) advanceForestRegion(forest);
+    else if (__TEST_LEVELS__ && freight) advanceFreightRegion(freight);
+    else advanceStation(state, FIXED_DT);
   }
   publish();
 }, FIXED_DT * 1000);

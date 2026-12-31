@@ -10,7 +10,7 @@ import {
   FLAT_BLACK as black,
   type FlatWagonSpec,
 } from './flat-wagon-spec';
-export function flatWagonCab(s: FlatWagonSpec) {
+export function flatWagonCab(s: FlatWagonSpec, extraHeight = 0) {
   const x = flatDeckEnd(s, 1);
   const recess = s.bayCab ? 0.187 : s.variant === 'sax15' ? 0.26 : 0;
   const lift = s.bayCab ? 0.187 : s.variant === 'sax15' ? 0.135 : 0;
@@ -29,7 +29,7 @@ export function flatWagonCab(s: FlatWagonSpec) {
         0,
         point(recess ? 0.15 : 0.18, 0, 0.895 + recess),
       ),
-      ...flatWagonCabDoors(x),
+      ...flatWagonCabDoors(x, extraHeight),
     ].map((p) => ({
       ...p,
       origin: point(p.origin.x, p.origin.y, p.origin.z + lift),

@@ -1,4 +1,4 @@
-import { SSML_GEOMETRY } from '../shared/ssml-geometry';
+import { SSML_GEOMETRY, isSsmlModel } from '../shared/ssml-geometry';
 import type { GameState, Vehicle } from '../shared/types';
 
 export const WAGON_WHEEL_RADIUS = 0.5;
@@ -28,9 +28,7 @@ function advance(track: Track, v: Vehicle) {
       track.phase,
       metres,
       v.facing,
-      v.model === SSML_GEOMETRY.model
-        ? SSML_GEOMETRY.wheelRadius
-        : WAGON_WHEEL_RADIUS,
+      isSsmlModel(v.model) ? SSML_GEOMETRY.wheelRadius : WAGON_WHEEL_RADIUS,
     );
 }
 

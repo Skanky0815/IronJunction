@@ -1,3 +1,4 @@
+import { saxSsmlStyle } from '../shared/ssml-geometry';
 import { goodsPlates, ownedPlate } from '../rendering/goods-wagon-plates';
 import { useEffect, useRef, useState } from 'react';
 import { placedSsml } from '../rendering/ssml-model';
@@ -17,11 +18,11 @@ export function SsmlPortrait({ vehicle }: { vehicle: PortraitVehicle }) {
     () =>
       mountWagonPortrait(
         host.current!,
-        placedSsml(load),
+        placedSsml(load, 0, undefined, saxSsmlStyle(vehicle.model)),
         [ownedPlate(goodsPlates.ssml, vehicle.administration)],
         () => setFailed(true),
       ),
-    [load, vehicle.administration],
+    [load, vehicle.administration, vehicle.model],
   );
   return (
     <div

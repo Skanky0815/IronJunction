@@ -68,11 +68,11 @@ const part = (id: string, shapes: Part['shapes'], origin = p()): Part => ({
   shapes,
   origin,
 });
-function chassis(beam: number, base: number, four: boolean) {
+function chassis(beam: number, base: number, four: boolean, rail = black) {
   return part('frame', [
     box(-beam, -1.32, 1.13, beam * 2, 2.64, 0.075, black),
     ...ends.map((s) =>
-      box(-beam, s * 0.99 - 0.075, 0.92, beam * 2, 0.15, 0.23, black),
+      box(-beam, s * 0.99 - 0.075, 0.92, beam * 2, 0.15, 0.23, rail),
     ),
     ...[-base / 2, 0, base / 2].map((x) =>
       box(x - 0.07, -1.29, 0.94, 0.14, 2.58, 0.18, iron),
@@ -98,7 +98,7 @@ function localGear(base: number, phase: number) {
 function frame(beam: number, phase: number, base = 5, v?: LocalKey) {
   const four = v !== undefined && american(v);
   return [
-    chassis(beam, base, four),
+    chassis(beam, base, four, v === 'badCid87' ? green : black),
     ...(four ? gear.americanGear(v) : localGear(base, phase)),
     ...ends.flatMap((e) => [
       part('beam:' + e, gear.dark(endFittings(e, false, false)), p(e * beam)),

@@ -1,3 +1,4 @@
+import { saxA7Keys } from '../shared/saxon-a7';
 import { itvPreview, ptlPreview, r33Preview } from './asset-lab-ptl';
 import { p35nPreview, s36Preview } from './asset-lab-s36';
 import { t18Preview } from './asset-lab-t18';
@@ -122,7 +123,7 @@ export function previewSpec(kind: string): PreviewSpec {
 }
 
 function shortPreview(kind: string): PreviewSpec {
-  if (!kind.includes(':kr:'))
+  if (!kind.includes(':kr:') && !saxA7Keys.includes(kind.split(':')[1]))
     return {
       kind: 'vehicle',
       title: 'Seitentüren und freie Stirnwand',

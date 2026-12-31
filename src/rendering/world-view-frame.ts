@@ -1,3 +1,4 @@
+import { isOmkVehicle } from './omk-vehicle-layout';
 import { animateHarbour } from './westhafen-cranes';
 import { drawDriverCab } from './cab-drawing';
 import { updateCabView } from './cab-view';
@@ -258,10 +259,7 @@ function publishVehicleCounts(
   poses: { id: string; offstage: boolean }[],
 ) {
   element.dataset.spatialOmkCount = String(
-    poses.filter(
-      (p) =>
-        !p.offstage && s.vehicles[p.id].model === 'Om · Offener Verbandswagen',
-    ).length,
+    poses.filter((p) => !p.offstage && isOmkVehicle(s.vehicles[p.id])).length,
   );
   element.dataset.spatialG10Count = String(
     poses.filter(

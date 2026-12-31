@@ -77,7 +77,7 @@ function Label({ lane, faded }: { lane: Lane; faded: boolean }) {
         className="goods-label"
         style={{ borderColor: GOODS_COLORS[commodity] }}
       >
-        <CommodityIcon id={commodity} size={13} preview />
+        <CommodityIcon id={commodity} size={13} />
         {tonnes(lane.tonnes)}
       </span>
     </foreignObject>

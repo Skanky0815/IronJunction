@@ -1,3 +1,4 @@
+import { saxA1Style } from '../shared/saxon-a1';
 import { bulkLoadOf, bulkSuffix } from './cargo-bed';
 import { wagonDepthY, WAGON_ART_DEPTH } from './wagon-depth-layout';
 import type { Point, Vehicle } from '../shared/types';
@@ -6,7 +7,8 @@ import type { OmkVariant } from './omk-geometry';
 import { g10Direction } from './g10-vehicle-layout';
 
 export const isOmkVehicle = (v: Pick<Vehicle, 'model' | 'kind'>) =>
-  v.kind === 'wagon' && v.model === 'Om · Offener Verbandswagen';
+  v.kind === 'wagon' &&
+  (v.model === 'Om · Offener Verbandswagen' || !!saxA1Style(v.model));
 export const omkFill = (v: Pick<Vehicle, 'load' | 'capacity'>) =>
   Math.round(Math.max(0, Math.min(1, v.load / Math.max(1, v.capacity))) * 20) /
   20;

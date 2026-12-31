@@ -21,7 +21,7 @@ function GoodsChip({ planner, id }: { planner: Planner; id: Commodity }) {
       onClick={() => setFilter(toggled(filter, id))}
     >
       <i style={{ background: GOODS_COLORS[id] }} />
-      <CommodityIcon id={id} preview />
+      <CommodityIcon id={id} />
       {commodityName(id)}
       {release !== 'regular' && <small>{RELEASE_NAMES[release]}</small>}
     </button>

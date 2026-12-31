@@ -87,12 +87,7 @@ function FleetFact({
         <dt>{vehicle.purchasable ? label : 'Vorschau'}</dt>
         <dd>
           {goods.map(({ id }) => (
-            <GoodsBadge
-              key={id}
-              id={id}
-              size={22}
-              preview={!vehicle.purchasable}
-            />
+            <GoodsBadge key={id} id={id} size={22} />
           ))}
         </dd>
       </div>

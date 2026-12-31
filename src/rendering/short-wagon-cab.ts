@@ -108,8 +108,6 @@ function steps(s: number) {
 }
 
 const start = (half: number) => half - 0.6;
-export const shortStep = (half: number) =>
-  point(start(half) + 0.37, 1.31, 0.685);
 
 function guards(s: number) {
   const at = (y: number, z: number) => point(0.82, s * y, z);

@@ -29,7 +29,7 @@ function Goods({ trades }: { trades: Trade[] }) {
     <ul>
       {trades.map((t) => (
         <li key={t.commodity}>
-          <CommodityIcon id={t.commodity} size={16} preview />
+          <CommodityIcon id={t.commodity} size={16} />
           {commodityName(t.commodity)}
           <span>{tonnes(t.tonnes)}</span>
         </li>
@@ -44,7 +44,7 @@ function Rests({ rests }: { rests: Rest[] }) {
     <ul>
       {rests.map((r) => (
         <li key={r.name}>
-          <CommodityIcon id={r.commodity} size={16} preview />
+          <CommodityIcon id={r.commodity} size={16} />
           {r.name}
           <span>{tonnes(r.tonnes)}</span>
         </li>

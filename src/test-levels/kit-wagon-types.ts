@@ -1,3 +1,9 @@
+import { saxonTankKeys } from '../shared/saxon-tanks';
+import { nmKeys } from '../shared/saxon-n';
+import { saxA1Keys } from '../shared/saxon-a1';
+import { saxA7Keys } from '../shared/saxon-a7';
+import { a10Keys } from '../shared/saxon-a10';
+import { saxA6Keys } from '../shared/saxon-a6';
 import { earlyKeys } from '../shared/wue-early';
 import { badenKeys } from '../shared/baden-local';
 import {
@@ -41,23 +47,84 @@ export const WAGON_TYPES: WagonType[] = [
   goods(
     'a6-a7',
     'A6 und A7',
-    ['omku', 'kr'],
-    ['Kohle', 'Kohle', 'Kalk', 'Kalk'],
+    ['omku', ...saxA6Keys, 'kr'],
+    ['Kohle', 'Kohle', 'Schotter', 'Kohle', 'Kalk', 'Kalk'],
   ),
-  goods('kessel', 'P · Kesselwagen', ['kessel'], ['Petroleum']),
-  goods('nm', 'Nm · Kühlwagen', ['nm'], ['Seefisch']),
-  goods('v', 'V · Verschlagwagen A8', ['v', 'vcab'], ['Schafe']),
+  goods('saxkm', 'Km · A7', saxA7Keys, ['Gebrannter Kalk']),
+  goods('kessel', 'P · Kesselwagen', ['kessel', ...saxonTankKeys], ['Petroleum']),
+  goods('nm', 'Nm · Kühlwagen', nmKeys, ['Seefisch']),
+  goods('feld7249', 'BI · Dresden', ['feld7249'], ['Bier']),
+  goods(
+    'v',
+    'V · Verschlagwagen A8',
+    ['v', 'vcab', 'saxV86', 'saxV87'],
+    ['Vieh'],
+  ),
   goods(
     'x',
     'X · Arbeitswagen',
     ['xcab', 'x', 'xplatform'],
     ['Schwellen', 'Schotter', 'Bahnmaterial'],
   ),
+  goods(
+    'seg',
+    'O · Baden Kaiserstuhlbahn',
+    ['seg', 'segcab'],
+    ['Kohle', 'Kohle'],
+  ),
+  goods(
+    'sax447',
+    'O2 · Sachsen 447',
+    ['sax447', 'sax447cab'],
+    ['Kohle', 'Kohle'],
+  ),
+  goods(
+    'sax484',
+    'Kokswagen · Sachsen 484',
+    ['sax484', 'sax484cab'],
+    ['Koks', 'Koks'],
+  ),
+  goods(
+    'sax349',
+    'G · Sachsen 349',
+    ['sax349', 'sax349cab'],
+    ['Stückgut', 'Getreidesäcke'],
+  ),
+  goods(
+    'saxgm',
+    'Gm · Sachsen',
+    ['sax316gm98', 'sax316gm00', 'sax316gm', 'sax316gmcab'],
+    ['Stückgut', 'Getreidesäcke'],
+  ),
+  goods(
+    'sax316',
+    'G3 · Sachsen 316',
+    ['sax316', 'sax316cab'],
+    ['Stückgut', 'Getreidesäcke'],
+  ),
+  goods(
+    'sax416',
+    'O3 · Sachsen 416',
+    ['sax416', 'sax416cab'],
+    ['Kohle', 'Kohle'],
+  ),
+  goods(
+    'sax322',
+    'G2 · Sachsen 322',
+    ['sax322', 'sax322cab'],
+    ['Stückgut', 'Getreidesäcke'],
+  ),
   goods('ot', 'Ot · Kohlentrichterwagen', ['ot'], ['Schotter']),
   goods('fischwagen', 'Fischwagen', ['fischwagen'], ['Seefisch']),
   marked(goods('pfw', 'Gnfwl', ['pfw'], ['Pferde'])),
+  goods('saxomk', 'Omk · Sachsen', saxA1Keys, ['Kohle', 'Schotter']),
   goods('omk', 'Omk', ['omk'], ['Schotter', 'Kohle']),
-  goods('ommk', 'Ommk / Otmmk', ['ommk', 'otmmk'], ['Kohle', 'Koks', 'Erz']),
+  goods(
+    'ommk',
+    'Ommk / Otmmk',
+    [...a10Keys, 'otmmk'],
+    ['Kohle', 'Koks', 'Kohle', 'Schotter', 'Erz'],
+  ),
   goods('smlru', 'Sml (Ru)', ['smlru'], ['Rundholz', 'Schnittholz']),
   goods(
     'o',
@@ -91,7 +158,13 @@ export const WAGON_TYPES: WagonType[] = [
       'Schnittholz',
     ],
   ),
-  goods('ssml', 'SSml', ['ssml'], ['Schnittholz']),
+  goods(
+    'saxrm',
+    'Rm · Sachsen',
+    ['saxRm12', 'saxRm18'],
+    ['Rundholz', 'Schnittholz'],
+  ),
+  goods('ssml', 'SSml', ['ssml', 'saxSsml27', 'saxSsml53'], ['Schnittholz']),
   goods('hrz', 'Hrz · Bayern Blatt 339', ['bay339', 'bay339cab'], ['Rundholz']),
   goods('hrmz', 'Hrmz', ['hh', 'hhcab'], ['Rundholz']),
   goods('pw', 'Pw und Pwg', ['pw', 'pwg', 'bay243'], ['Gepäck']),

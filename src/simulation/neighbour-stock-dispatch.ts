@@ -1,3 +1,5 @@
+import { branchAt } from './branch-station';
+import { relayPlan, requestRelay } from './branch-transfer';
 import type {
   GameState,
   NeighbourWagonPlacement,
@@ -62,7 +64,10 @@ export function transferService(s: GameState, neighbourId: Station) {
   );
   return {
     service: [locomotive, freightBaggage(s)],
-    limit: freightLengthLimit(s, neighbourId),
+    limit: freightLengthLimit(
+      s,
+      branchAt(s, neighbourId) ? 'lindenau' : neighbourId,
+    ),
   };
 }
 
@@ -130,7 +135,8 @@ export function stockTransferReason(
   ids: string[],
 ) {
   try {
-    transferPlan(s, neighbourId, ids);
+    if (branchAt(s, neighbourId)) relayPlan(s, neighbourId, ids);
+    else transferPlan(s, neighbourId, ids);
     return null;
   } catch (error) {
     return error instanceof Error ? error.message : String(error);
@@ -142,6 +148,7 @@ export function requestStockTransfer(
   neighbourId: Station,
   ids: string[],
 ) {
+  if (branchAt(s, neighbourId)) return requestRelay(s, neighbourId, ids);
   const { assignment, transfer } = transferPlan(s, neighbourId, ids);
   const covered = coveredRequests(s, neighbourId, transfer.stockIds);
   const delivered = s.orders.filter(

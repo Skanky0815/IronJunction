@@ -1,3 +1,12 @@
+import { feldNumber } from '../../shared/beer-wagon';
+import { saxNStyle } from '../../shared/saxon-n';
+import { saxA1Style } from '../../shared/saxon-a1';
+import { saxA7Style } from '../../shared/saxon-a7';
+import { saxA10Style } from '../../shared/saxon-a10';
+import { saxA6Style } from '../../shared/saxon-a6';
+import { saxA8Style } from '../../shared/saxon-a8';
+import { saxSsmlStyle } from '../../shared/ssml-geometry';
+import { saxonTankNumber } from '../../shared/saxon-tanks';
 import { gt44EditorAsset } from './editor-gt44';
 import { bay243Editor } from './editor-bay243';
 import { bay339Editor } from './editor-bay339';
@@ -13,8 +22,6 @@ import {
   diiEditorAsset,
   r33EditorAsset,
 } from './editor-dxi';
-import { badenWideKeys, badenWide } from '../../shared/baden-local';
-import { wideVehicle } from '../baden-local';
 import { localEditor } from './editor-local';
 
 import { wagonClasses } from '../../simulation/wagon-classes';
@@ -52,6 +59,27 @@ function wagonAsset(c: WagonClass): EditorAsset {
   if (c.key === 'bay358') return bay358Editor();
   if (c.key === 'bay309' || c.key === 'bay309cab')
     return ostbahnEditor('bay309', c.cab === 'always');
+  return otherWagonAsset(c);
+}
+function otherWagonAsset(c: WagonClass): EditorAsset {
+  if (c.key.startsWith('sax416'))
+    return ostbahnEditor('sax416', c.key === 'sax416cab');
+  if (c.key.startsWith('sax322'))
+    return ostbahnEditor('sax322', c.key === 'sax322cab');
+  if (c.key === 'sax316gm98' || c.key === 'sax316gm00')
+    return ostbahnEditor(c.key, false);
+  if (c.key.startsWith('sax316gm'))
+    return ostbahnEditor('sax316gm', c.cab === 'always');
+  if (c.key.startsWith('sax316'))
+    return ostbahnEditor('sax316', c.key === 'sax316cab');
+  if (c.key.startsWith('sax349'))
+    return ostbahnEditor('sax349', c.key === 'sax349cab');
+  if (c.key.startsWith('sax484'))
+    return ostbahnEditor('sax484', c.key === 'sax484cab');
+  if (c.key.startsWith('sax447'))
+    return ostbahnEditor('sax447', c.key === 'sax447cab');
+  if (c.key === 'seg' || c.key === 'segcab')
+    return ostbahnEditor('seg', c.cab === 'always');
   if (c.key === 'bay313' || c.key === 'bay313cab')
     return ostbahnEditor('bay313', c.cab === 'always');
   if (c.key === 'bay310') return bay310Editor();
@@ -67,7 +95,12 @@ function defaultWagonAsset(c: WagonClass): EditorAsset {
   const vehicle = (variant: string) =>
     wagonVehicle(
       c,
-      { id: `editor-${c.key}`, number: c.mark, owner: 'Asset-Editor' },
+      {
+        id: `editor-${c.key}`,
+        number: editorNumber(c),
+
+        owner: 'Asset-Editor',
+      },
       {
         brakeCab: variant === 'bremserhaus' && cabs.includes(true),
         livery: c.liveries?.[0] ?? 'standard',
@@ -118,8 +151,8 @@ export function editorCatalogue(): EditorAsset[] {
   return (cached = [
     pwpostEditorAsset(),
     ...wagons,
-    ...wideEditors(),
     bay243Editor(),
+
     ...locoEditorAssets(),
     itvEditorAsset(),
     gt44EditorAsset(),
@@ -133,20 +166,17 @@ export function editorCatalogue(): EditorAsset[] {
 export const editorAsset = (id: string) =>
   editorCatalogue().find((a) => a.id === id) ?? editorCatalogue()[0];
 
-function wideEditors() {
-  return badenWideKeys.map((key) =>
-    localEditor(
-      readOnly(
-        {
-          id: 'wagen:' + key,
-          label: badenWide[key].name,
-          mark: badenWide[key].name,
-          category: 'wagen',
-          variants: [{ id: 'standard', label: 'Standard' }],
-        },
-        () => wideVehicle(key),
-      ),
-      key,
-    ),
+function editorNumber(c: WagonClass) {
+  if (c.key === 'feld7249') return feldNumber();
+  return (
+    saxNStyle(c.model)?.number ??
+    saxA1Style(c.model)?.number ??
+    saxA10Style(c.model)?.number ??
+    saxA7Style(c.model)?.number ??
+    saxA6Style(c.model)?.number ??
+    saxA8Style(c.model)?.number ??
+    saxSsmlStyle(c.model) ??
+    saxonTankNumber(c.key, 1) ??
+    c.mark
   );
 }

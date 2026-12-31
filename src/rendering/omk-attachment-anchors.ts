@@ -1,4 +1,5 @@
-import { OMK_CAB_DECK, OMK_CAB_STEP } from './omk-grounded-cab';
+import { a1StandX } from '../shared/saxon-a1';
+import { OMK_CAB_DECK } from './omk-grounded-cab';
 import { wagonStepAnchor } from './goods-wagon-steps';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
@@ -21,8 +22,8 @@ export function omkAttachmentAnchors() {
     tailFrontRight: point(3.31, 1.19, 2.42),
     tailRearLeft: point(-3.31, -1.19, 2.42),
     tailRearRight: point(-3.31, 1.19, 2.42),
-    shunterFrontRight: point(3.8, 1.01, OMK_CAB_DECK),
-    shunterFrontLeft: point(3.8, -1.3, OMK_CAB_STEP),
+    shunterFrontRight: point(a1StandX, 1.01, OMK_CAB_DECK),
+    shunterFrontLeft: point(a1StandX, -1.01, OMK_CAB_DECK),
     shunterRearRight: wagonStepAnchor(-1, OMK.frameStart, -1),
   };
 }

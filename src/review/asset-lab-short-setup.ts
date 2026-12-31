@@ -1,9 +1,19 @@
+import { saxA7Numbers, saxA7Wagon } from './saxon-a7';
+export const saxA7Setup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'saxa7';
+import { saxA6Numbers, saxA6Wagon } from './saxon-a6';
+export const saxA6Setup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'saxa6';
 import { workNumber, workVariants } from '../shared/work-wagon-variants';
 import { railwayIds, railways } from '../shared/railways';
 import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset } from './asset-lab-state';
 
 export const shortSetup = () =>
+  saxA7Setup() ||
+  saxA6Setup() ||
   workSetup() ||
   (typeof location !== 'undefined' &&
     new URLSearchParams(location.search).get('setup') === 'a6-a7');
@@ -18,6 +28,8 @@ const views = {
 
 export function addShortVariants(result: Record<string, Definition>) {
   addWorkViews(result);
+  addSaxShort(result, false);
+  addSaxShort(result, true);
   for (const column of columns) {
     const key = 'wagon:' + column,
       base = result[key];
@@ -45,6 +57,7 @@ export function addShortVariants(result: Record<string, Definition>) {
 }
 
 export function shortDefaults(): LabAsset[] {
+  if (saxA6Setup() || saxA7Setup()) return saxShortDefaults(saxA7Setup());
   if (workSetup()) return workDefaults();
   return [
     ...columns.flatMap((column, i) =>
@@ -62,6 +75,20 @@ export function shortDefaults(): LabAsset[] {
 }
 
 export function describeShort() {
+  if (saxA7Setup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Sachsen · Km · Bauart A7';
+    document.querySelector('footer')!.textContent =
+      '26971 mit Bremserhaus · 36978 ohne Handbremse · leer, Profil, Kalk, geöffnet, Gegenseite · REF Stellwerk';
+    return;
+  }
+  if (saxA6Setup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Sachsen · Omk(u) · Bauart A6';
+    document.querySelector('footer')!.textContent =
+      '46954 mit Bremserhaus · 46770 ohne Handbremse · leer, Profil, Kohle, geöffnet, Gegenseite · REF Stellwerk';
+    return;
+  }
   if (workSetup()) {
     document.querySelector('.toolbar > span')!.textContent =
       'X · Arbeitswagen der Länderbahnen · 7 m über Puffer';
@@ -147,5 +174,40 @@ function workDefaults(): LabAsset[] {
       })),
     ),
     { id: 'REF', kind: 'interlocking', x: 14.8, y: 1.6, angle: 0 },
+  ];
+}
+
+function addSaxShort(result: Record<string, Definition>, kr: boolean) {
+  const wagon = kr ? saxA7Wagon : saxA6Wagon;
+  const key = kr ? 'kr' : 'omku';
+  for (const number of kr ? saxA7Numbers : saxA6Numbers) {
+    const base =
+      result['wagon:' + key + ':' + (wagon(number).brakeCab ? 'cab' : 'plain')];
+    for (const [variant, title] of Object.entries(views)) {
+      result[shortKind(kr, number, variant)] = {
+        ...base,
+        label: 'Sachsen · ' + (kr ? 'Km ' : 'Omk(u) ') + number + ' · ' + title,
+        vehicle: () => wagon(number, variant === 'loaded' ? 15 : 0),
+        object: { type: 'shortWagon', variant },
+      };
+    }
+  }
+}
+function shortKind(kr: boolean, number: string, view: string) {
+  return (kr ? 'saxa7:kr:' : 'saxa6:') + number + ':' + view;
+}
+function saxShortDefaults(kr: boolean): LabAsset[] {
+  return [
+    ...(kr ? saxA7Numbers : saxA6Numbers).flatMap((number, i) =>
+      Object.keys(views).map((view, j) => ({
+        id: 'V' + i + j,
+        kind: shortKind(kr, number, view),
+        x: i ? 5 : -5,
+        y: -17 + j * 7.6,
+        angle:
+          view === 'side' ? 0 : view === 'opposite' ? Math.PI + 0.21 : 0.19,
+      })),
+    ),
+    { id: 'REF', kind: 'interlocking', x: 0, y: 20.8, angle: 0 },
   ];
 }

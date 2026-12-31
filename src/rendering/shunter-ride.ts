@@ -2,7 +2,9 @@ import { prDoorX } from '../shared/pr-local';
 import { isPtl } from '../shared/ptl-geometry';
 import { isT18 } from '../shared/t18-geometry';
 import { BAY243 } from '../shared/bay243';
-import { FLAT_WAGON_VARIANTS } from '../shared/flat-wagon-variants';
+import { flatWagonVariant } from './flat-wagon-vehicle';
+import { flatWagonSpec } from './flat-wagon-spec';
+import { BRAKE_DECK_HEIGHT } from '../shared/open-wagon-stands';
 import { bayBaggage } from '../shared/bay-baggage';
 import { baggageStep, type BaggageRide } from '../shared/baggage-steps';
 import type { Vehicle } from '../shared/types';
@@ -57,20 +59,36 @@ function freightRide(
       : 'front';
   if (
     end > 0 &&
-    (kind === 'g10' || kind === 'nm' || kind === 'bierwagen') &&
+    (kind === 'v' || kind === 'g10' || kind === 'nm' || kind === 'bierwagen') &&
     v.brakeCab
   )
     return 'stair';
   if (
     end > 0 &&
-    (v.model === FLAT_WAGON_VARIANTS['bay313-cab'].model ||
-      v.model === FLAT_WAGON_VARIANTS['bay309-cab'].model)
+    kind === 'flat-wagon' &&
+    /^sax(316(?:gm)?|322)-cab$/.test(flatWagonVariant(v) ?? '')
   )
-    return 'deck';
-  if (end > 0 && kind === 'omk') return 'deck';
+    return 'ladder-wide';
+  if (end > 0 && onBrakeDeck(v, kind, stand?.z)) return 'deck';
   if (end > 0 && (v.brakeCab || kind === 'ssml' || kind === 'ommk'))
     return 'access';
   return 'side';
+}
+
+function onBrakeDeck(
+  v: Vehicle,
+  kind: ReturnType<typeof vehicleKind>,
+  height?: number,
+) {
+  if (kind === 'flat-wagon') {
+    const variant = flatWagonVariant(v);
+    if (!variant) return false;
+    const spec = flatWagonSpec(variant);
+    return spec.cab && spec.ostbahn;
+  }
+  if (kind === 'shortWagon' || kind === 'kessel')
+    return height === BRAKE_DECK_HEIGHT;
+  return kind === 'omk';
 }
 
 export function locoRide(model: string, end: 1 | -1): Ride {

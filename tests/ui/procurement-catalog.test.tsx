@@ -83,7 +83,9 @@ describe('Fahrzeugkatalog der Beschaffung', () => {
     fireEvent.click(
       screen.getByRole('button', { name: /^Omk\s+.*A1/, expanded: false }),
     );
-    fireEvent.click(screen.getByRole('button', { name: /^Details zu Omk/ }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /^Details zu Omk · A1$/ }),
+    );
     const wagon = screen.getByRole('dialog', { name: 'Fahrzeugdetails' });
     expect(wagon.textContent).toContain('Ladegewicht');
     expect(wagon.textContent).toContain('Waren im Spiel');
@@ -300,7 +302,7 @@ it.each(['Rotbraun', 'Grau'])(
     const { latest } = open();
     search('Sächsischer Rungenwagen');
     const buttons = screen.getAllByRole('button', { name: / kaufen$/ });
-    expect(buttons).toHaveLength(2);
+    expect(buttons).toHaveLength(4);
     fireEvent.click(
       screen.getByRole('button', { name: new RegExp(farbe + ' kaufen$') }),
     );
@@ -508,3 +510,102 @@ it('bietet die P 8 gemeinsam und nach Verwaltung getrennt an', () => {
     screen.queryByRole('button', { name: 'Preußische P 8 kaufen' }),
   ).toBeNull();
 });
+
+it.each(['7086', '7087'])('bestellt den sächsischen Vemgz %s', (number) => {
+  const { latest } = open();
+  search('Sächsischer Verschlagwagen');
+  fireEvent.click(
+    screen.getByRole('button', { name: new RegExp(number + ' kaufen$') }),
+  );
+  expect(latest.state.purchases[0]).toMatchObject({
+    model: 'Vemgz · Sächsischer Verschlagwagen ' + number,
+    administration: 'sachsen',
+  });
+});
+
+it.each(['46954', '46770'])(
+  'bestellt den sächsischen Omk(u) %s in der A6-Familie',
+  (number) => {
+    const { latest } = open();
+    search('Omk');
+    fireEvent.click(
+      screen.getByRole('button', { name: /^Omk\[u\]\s+.*A6/, expanded: false }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: new RegExp(number + '.* kaufen$') }),
+    );
+    expect(latest.state.purchases[0]).toMatchObject({
+      model: 'Omk(u) · Sachsen ' + number,
+      administration: 'sachsen',
+    });
+  },
+);
+
+it.each(['47673', '48083'])(
+  'bestellt den sächsischen Ommk(u) %s in der A10-Familie',
+  (number) => {
+    const { latest } = open();
+    fireEvent.click(screen.getByRole('tab', { name: 'Güterwagen' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /^Ommk\s+.*A10/, expanded: false }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: new RegExp(number + '.* kaufen$') }),
+    );
+    expect(latest.state.purchases[0]).toMatchObject({
+      model: 'Ommk(u) · Sachsen ' + number,
+      administration: 'sachsen',
+    });
+  },
+);
+
+it.each(['26971', '36978'])(
+  'bestellt den sächsischen Km %s in der A7-Familie',
+  (number) => {
+    const { latest } = open();
+    fireEvent.click(screen.getByRole('tab', { name: 'Güterwagen' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /^Kr\s+.*A7/, expanded: false }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: new RegExp(number + '.* kaufen$') }),
+    );
+    expect(latest.state.purchases[0]).toMatchObject({
+      model: 'Km · Sachsen ' + number,
+      administration: 'sachsen',
+    });
+  },
+);
+
+it.each(['47771', '47772'])(
+  'bestellt den sächsischen Omk %s in der A1-Familie',
+  (number) => {
+    const { latest } = open();
+    fireEvent.click(screen.getByRole('tab', { name: 'Güterwagen' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /^Omk\s+.*A1\b/, expanded: false }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: new RegExp(number + '.* kaufen$') }),
+    );
+    expect(latest.state.purchases[0]).toMatchObject({
+      model: 'Omk · Sachsen ' + number,
+      administration: 'sachsen',
+    });
+  },
+);
+it.each(['600623', '600704'])(
+  'bestellt den Wärmeschutzwagen %s bei Sachsen',
+  (number) => {
+    const { latest } = open();
+    fireEvent.click(screen.getByRole('tab', { name: 'Güterwagen' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /^N\s+/, expanded: false }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: new RegExp(number + '.* kaufen$') }),
+    );
+    expect(latest.state.purchases[0].model).toContain(number);
+    expect(latest.state.purchases[0].administration).toBe('sachsen');
+  },
+);

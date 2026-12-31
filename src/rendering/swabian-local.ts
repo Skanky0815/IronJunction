@@ -5,6 +5,8 @@ import {
   badenWideCar,
   middleClassSigns,
   badenBogieCar,
+  baden99Car,
+  pairedAB,
 } from '../shared/baden-local';
 import { earlyTrim, earlyPaint } from './wue-early';
 import { earlyCar } from '../shared/wue-early';
@@ -15,17 +17,19 @@ import { box } from './platform-primitives';
 import { glazed, sideWallWithOpening, WAGON_GLASS } from './wagon-glass';
 type Car = keyof typeof platformBodies;
 const paint = (v: Car) =>
-  badenCar(v)
-    ? 0x2d4435
-    : earlyCar(v)
-      ? earlyPaint[v]
-      : v === 'wueBC39' || v === 'wueGep'
-        ? 0x485039
-        : v === 'wueC72'
-          ? 0x99978c
-          : v === 'di08'
-            ? 0x89887e
-            : 0x743c2e;
+  v === 'badCid87'
+    ? 0x454933
+    : badenCar(v)
+      ? 0x2d4435
+      : earlyCar(v)
+        ? earlyPaint[v]
+        : v === 'wueBC39' || v === 'wueGep'
+          ? 0x485039
+          : v === 'wueC72'
+            ? 0x99978c
+            : v === 'di08'
+              ? 0x89887e
+              : 0x743c2e;
 const black = 0x262724;
 export function swabianPaint(parts: Part[], v: Car) {
   if (isPrLocal(v)) return prPaint(parts, v);
@@ -35,7 +39,11 @@ export function swabianPaint(parts: Part[], v: Car) {
       shape.color === bayGreen
         ? { ...shape, color: paint(v) }
         : shape.color === 0xc0cbbd
-          ? { ...shape, color: badenCar(v) ? 0xc3c1b6 : 0xaaa79a }
+          ? {
+              ...shape,
+              color:
+                v === 'badCid87' ? 0x555650 : badenCar(v) ? 0xc3c1b6 : 0xaaa79a,
+            }
           : shape,
     ),
   }));
@@ -58,20 +66,11 @@ function bays(v: Car, s: number) {
       return [
         opening(x, v === 'badABBi03' ? 0.605 : v === 'badCCi02' ? 0.49 : 0.54),
       ];
-    if (badenBogieCar(v)) {
-      const r = v === 'badABBi96' ? 0.279 : 0.24;
+    if (badenBogieCar(v) || baden99Car(v)) {
+      const r = pairedAB(v) ? 0.279 : 0.24;
       return [-1, 1].map((side) => opening(x + side * (r + 0.042), r));
     }
-    if (v === 'badCi92') return [opening(x, 0.309)];
-    if (v === 'badCi10') return [opening(x, 0.46)];
-    if (v === 'badBCi95')
-      return x < 0
-        ? [opening(x, 0.51)]
-        : [opening(x - 0.27, 0.215), opening(x + 0.27, 0.215)];
-    if (v === 'badBi98') return [opening(x, 0.525)];
-    if (v === 'badBCi11') return [opening(x, x < -1.23 ? 0.555 : 0.455)];
-    if (v === 'badDi11') return [opening(x, 0.485)];
-    if (v === 'badBi12') return [opening(x, 0.565)];
+    if (badenCar(v) && v !== 'badCi01') return badenWindows(v, x);
     if (v === 'badCi01' || v === 'wueC72' || v === 'wueE' || v === 'wueE4')
       return [opening(x - 0.268, 0.221), opening(x + 0.268, 0.221)];
     return [opening(x, v === 'ci05' ? 0.395 : 0.285)];
@@ -96,8 +95,8 @@ export function swabianWall(v: Car, s: number) {
       openings,
     ),
     ...openings.flatMap(({ from, to, wc }) => windowBay(s, from, to, wc)),
-    ...trim(v, s),
-    ...(badenCar(v) ? badenSigns(v, s) : []),
+    ...(v === 'badCid87' ? cidTrim(s) : trim(v, s)),
+    ...(badenCar(v) && v !== 'badCid87' ? badenSigns(v, s) : []),
     ...(earlyCar(v) ? earlyTrim(v, s) : []),
   ];
 }
@@ -166,4 +165,41 @@ function badenSigns(v: Car, s: number) {
   return [xs[0], ...middleClassSigns(v), xs[xs.length - 1]].map((x) =>
     box(x - 0.21, s * 1.569 - 0.012, 1.48, 0.42, 0.024, 0.34, black),
   );
+}
+
+function cidTrim(s: number) {
+  const { centers, half } = platformBodies.badCid87;
+  const y = s * 1.564;
+  return [
+    ...centers.flatMap((x) =>
+      [-1, 1].map((e) =>
+        box(x + e * 0.414 - 0.016, y - 0.016, 1.14, 0.032, 0.032, 2, 0x35392b),
+      ),
+    ),
+    ...centers.flatMap((x) =>
+      [3.04, 3.095].map((z) =>
+        box(x - 0.345, y - 0.016, z, 0.69, 0.032, 0.027, black),
+      ),
+    ),
+    ...[-1, 1].map((e) =>
+      box(e * (half - 0.04) - 0.03, y - 0.02, 1.14, 0.06, 0.04, 2, black),
+    ),
+    ...[centers[1], centers[3]].map((x) =>
+      box(x - 0.155, y - 0.015, 1.695, 0.31, 0.03, 0.31, black),
+    ),
+  ];
+}
+
+function badenWindows(v: Car, x: number) {
+  if (v === 'badCid87') return [opening(x, 0.347)];
+  if (v === 'badCi92') return [opening(x, 0.309)];
+  if (v === 'badCi10') return [opening(x, 0.46)];
+  if (v === 'badBCi95')
+    return x < 0
+      ? [opening(x, 0.51)]
+      : [opening(x - 0.27, 0.215), opening(x + 0.27, 0.215)];
+  if (v === 'badBi98') return [opening(x, 0.525)];
+  if (v === 'badBCi11') return [opening(x, x < -1.23 ? 0.555 : 0.455)];
+  if (v === 'badDi11') return [opening(x, 0.485)];
+  return [opening(x, 0.565)];
 }

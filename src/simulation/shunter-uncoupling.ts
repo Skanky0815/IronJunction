@@ -1,3 +1,9 @@
+import { a1Keys, a1StandX, a1Center } from '../shared/saxon-a1';
+import { a10Keys, a10StepInset } from '../shared/saxon-a10';
+import { shortWagonKeys } from '../shared/saxon-a6';
+import { isSsmlModel, ssmlStair } from '../shared/ssml-geometry';
+import { saxonStyle } from '../shared/flat-wagon-variants';
+import { saxonTankKeys } from '../shared/saxon-tanks';
 import { isBadExpress } from '../shared/bad-express';
 import { isThreeAxle } from '../shared/three-axle-coaches';
 import { isSaxCoach } from '../shared/sax-express';
@@ -10,14 +16,23 @@ import {
 } from '../shared/bay339';
 import { FRONT_STEP } from '../shared/shunter-platforms';
 import { bayStep, hasBayEntrance } from '../shared/bay-coach-step';
-import { cabStairStand } from '../shared/wagon-stairs';
+import { stairKeys, cabStairStand } from '../shared/wagon-stairs';
 import { staffCall } from './level-voices';
 import { baggageStep } from '../shared/baggage-steps';
 import type { Consist, GameState, Vehicle, Uncoupling } from '../shared/types';
 import { localKey } from '../shared/bay-local-spec';
 import {
+  workDeckStand,
+  shelterStand,
+  tankDeckStand,
   ostbahnStand,
+  sax416Stand,
+  sax316Stand,
+  sax447Stand,
+  segStand,
   bayPlatformStand,
+} from '../shared/open-wagon-stands';
+import {
   localDeck,
   postStand,
   gwlStand,
@@ -95,13 +110,40 @@ function bay339Slot(v: Vehicle, end: 1 | -1) {
 }
 function wagonSlot(v: Vehicle, end: 1 | -1) {
   const key = wagonClass(v.model)?.key ?? '';
+  if (end > 0 && a1Keys.includes(key)) return { x: a1StandX - a1Center };
+  if (end > 0 && v.brakeCab && a10Keys.includes(key))
+    return { x: v.length / 2 - 0.65 - a10StepInset };
+  if (key.startsWith('sax416')) return sax416Stand(v.length, end, !!v.brakeCab);
+  if (/^sax(316|322)/.test(key))
+    return sax316Stand(v.length, end, !!v.brakeCab);
+  if (
+    key.startsWith('sax447') ||
+    key.startsWith('sax349') ||
+    key.startsWith('sax484')
+  )
+    return sax447Stand(v.length, end, key.endsWith('cab'));
+  if (key === 'seg' || key === 'segcab')
+    return segStand(v.length, end, !!v.brakeCab);
   if (key === 'bay243') return bay243Step(end);
   if (isBay339(v.model)) return bay339Slot(v, end);
   const gable = key === 'bay309' || key === 'bay309cab';
   if (gable || key === 'bay313' || key === 'bay313cab')
     return ostbahnStand(v.length, end, !!v.brakeCab, gable);
-  if (['bay349', 'bay351', 'bay356', 'bay358'].includes(key))
+  if (saxonStyle(key) || ['bay349', 'bay351', 'bay356', 'bay358'].includes(key))
     return bayPlatformStand(v.length, end, !!v.brakeCab);
+  return otherSlot(v, end, key);
+}
+function otherSlot(v: Vehicle, end: 1 | -1, key: string) {
+  if (end > 0 && isSsmlModel(v.model)) return ssmlStair;
+  if (end > 0 && key === 'xplatform') return workDeckStand;
+  if (end > 0 && v.brakeCab && shortWagonKeys.includes(key))
+    return shelterStand(v.length / 2 - 0.65);
+  if (
+    end > 0 &&
+    v.brakeCab &&
+    (key === 'kessel' || saxonTankKeys.includes(key))
+  )
+    return tankDeckStand(v.length / 2 - 0.65);
   if (key === 'gwl') return gwlStand(end);
   if (key === 'pwpostl') return postStand(end);
   const local = localKey(v.model);
@@ -113,11 +155,7 @@ function wagonSlot(v: Vehicle, end: 1 | -1) {
     hasBayEntrance(v.model)
   )
     return bayStep(v.length, end);
-  if (
-    end > 0 &&
-    v.brakeCab &&
-    ['nm', 'esslingen', 'bierwagen'].includes(key ?? '')
-  )
+  if (end > 0 && v.brakeCab && stairKeys.includes(key))
     return cabStairStand(1, v.length / 2 - 0.65);
   return baggageStep(key, end);
 }

@@ -3,9 +3,14 @@ import { wagonVehicle } from '../simulation/wagon-vehicles';
 import { SSML } from '../rendering/ssml-spec';
 import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset } from './asset-lab-state';
-export const ssmlSetup = () =>
+import { saxSsmlDefaults, saxSsmlNumbers, saxSsmlWagon } from './saxon-ssml';
+export const saxSsmlSetup = () =>
   typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'ssml';
+  new URLSearchParams(location.search).get('setup') === 'saxssml';
+export const ssmlSetup = () =>
+  saxSsmlSetup() ||
+  (typeof location !== 'undefined' &&
+    new URLSearchParams(location.search).get('setup') === 'ssml');
 const VIEWS = {
   model: 'Schrägansicht · leer',
   side: 'Seitenansicht',
@@ -18,6 +23,19 @@ const VIEWS = {
   turned: 'Drehgestelle ausgeschwenkt',
 };
 export function ssmlCatalogue(): Record<string, Definition> {
+  const all = standardCatalogue();
+  for (const number of saxSsmlNumbers) {
+    for (const view of ['model', 'side', 'opposite', 'boards'] as const) {
+      all['ssml:' + number + ':' + view] = {
+        ...all['ssml:' + view],
+        label: 'Sachsen · SSml ' + number + ' · ' + VIEWS[view],
+        vehicle: () => saxSsmlWagon(number, view === 'boards'),
+      };
+    }
+  }
+  return all;
+}
+function standardCatalogue(): Record<string, Definition> {
   return Object.fromEntries(
     [
       ...Object.entries(VIEWS),
@@ -45,6 +63,9 @@ function labVehicle() {
   };
 }
 export function ssmlDefaults(): LabAsset[] {
+  return saxSsmlSetup() ? saxSsmlDefaults() : standardDefaults();
+}
+function standardDefaults() {
   return Object.keys(VIEWS)
     .map((view, i) => ({
       id: 'A' + String(i + 1).padStart(2, '0'),
@@ -81,6 +102,13 @@ export const ssmlZoom = () =>
   );
 export function describeSsml() {
   if (!ssmlSetup()) return;
+  if (saxSsmlSetup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Sachsen · SSml 35427 und 35453';
+    document.querySelector('footer')!.textContent =
+      'Links 35427 mit Steckrungen, rechts 35453 leer mit Rungentaschen. Darunter beide Seitenansichten und das Stellwerk zum Vergleich.';
+    return;
+  }
   document.querySelector('.toolbar > span')!.textContent =
     'SSml A3 · Blattfeder-Drehgestelle und Bremserhaus mit flachem Dach';
   document.querySelector('footer')!.textContent =

@@ -1495,19 +1495,57 @@ Die [Wagenliste](https://de.wikipedia.org/wiki/Liste_badischer_Reisezugwagen) ne
 
 ### Badische Vierachser mit offenen Übergängen
 
-Die [Wagenliste](https://de.wikipedia.org/wiki/Liste_badischer_Reisezugwagen) führt unter Blatt 21 den ABBi 11110 von 1896 mit 12 und 40 Plätzen sowie unter Blatt 25 den CCi 11811 von 1897 mit 68 Plätzen. Beide haben Fensterpaare, 17,31 m Länge über Puffer, 11,50 m Drehzapfenabstand und 2,50 m Achsstand im Drehgestell. Die Vorschau verwendet die Länderbahngattungen. Die Verteilung der Fensterpaare, Aborte, Dachaufbauten und Anschriften ist rekonstruiert.
+Die [Wagenliste](https://de.wikipedia.org/wiki/Liste_badischer_Reisezugwagen) führt unter Blatt 21 den ABBi 11110 von 1896 mit 12 und 40 Plätzen sowie unter Blatt 25 den CCi 11811 von 1897 mit 68 Plätzen. Beide haben Fensterpaare, 17,31 m Länge über Puffer, 11,50 m Drehzapfenabstand und 2,50 m Achsstand im Drehgestell. Die Wagen tragen die Länderbahngattungen. Die Verteilung der Fensterpaare, Aborte, Dachaufbauten und Anschriften ist rekonstruiert.
 
 Für Blatt 21 und 25 setzt das Spiel 31 bzw. 30 t Eigengewicht, 60 km/h und einen Handbremsstand auf der offenen Bühne zusätzlich zur Druckluftbremse an. Diese Werte und die Ausführung des Bremsstands sind Annahmen.
 
-Die anschließende Gruppe mit großen Einzelfenstern umfasst Blatt 23 (ABBi 14424, 18,24 m, 10/39 Plätze), Blatt 24 (ABCCi 14448, 17,83 m, 6/16/30 Plätze) und Blatt 27 (CCi 14467, 18,08 m, 72 Plätze). Die Drehzapfenabstände betragen laut derselben Wagenliste 11,60/11,40/11,60 m, der Achsstand jeweils 2,50 m. Dargestellt ist die Klasseneinteilung vor der Umzeichnung von 1920. Fensterbreiten, Positionen der Aborte, Sitzanordnung und Dachdetails sind rekonstruiert.
+Die anschließende Gruppe mit großen Einzelfenstern umfasst Blatt 23 (ABBi 14424, 18,24 m, 10/39 Plätze), Blatt 24 (ABCCi 14448, 17,83 m, 6/16/30 Plätze) und Blatt 27 (CCi 14467, 18,08 m, 72 Plätze). Die Drehzapfenabstände betragen laut derselben Wagenliste 11,60/11,40/11,60 m, der Achsstand jeweils 2,50 m. Dargestellt ist die Klasseneinteilung vor der Umzeichnung von 1920. Fensterbreiten, Positionen der Aborte, Sitzanordnung und Dachdetails sind rekonstruiert. Die Eigengewichte von 31/31/30 t und 60 km/h sind Spielannahmen in Anlehnung an die älteren Vierachser.
+
+Die [badische Wagenliste](https://de.wikipedia.org/wiki/Liste_badischer_Reisezugwagen) nennt für die Vierachser mit Fensterpaaren von 1899 einen Drehzapfenabstand von 11 m bei 2,50 m Achsstand im Drehgestell. Blatt 22 (ABBi Nr. 13017, 17,31 m) übernimmt im Modell die Fenster- und Sitzteilung von Blatt 21 mit 12 und 40 Plätzen. Blatt 26 (CCi Nr. 13038, 17,30 m) erhält neun Sitzgruppen mit 72 Plätzen der III. Klasse. Die genaue Anordnung der Fensterpaare, Aborte und Dachlüfter ist rekonstruiert. Für Blatt 22 und 26 werden analog zu Blatt 21 und 25 Gewichte von 31 und 30 t sowie 60 km/h angenommen.
+
+### Badischer Cid 87 Nr. 7963 (#361)
+
+Der [Rundgang des TECHNOSEUM](https://www.technoseum.de/videofuehrungen/eisenbahnen-und-autos/) und die [Aufnahme des Museumszugs](https://kidvoyage.com/things-to-do/germany/mannheim/technoseum) zeigen die Ausführung des erhaltenen Wagens. Der Entwurf übernimmt fünf Einzelfenster, offene Bühnen, Lüftungsschlitze, die seitlichen III-Schilder und lässt das feste Kursbrett aus. Die [Hinweise zum Farbbefund](https://ksaechsstseb.de/farbenseite/pax_k.html) sprechen für Langträger in Kastenfarbe. Das Grün und das dunkle Dach sind Annäherungen. Für 1920 sind diese Anschriften nicht einzeln belegt. Ohne Maßzeichnung sind 10,36 m über Puffer, 5,50 m Achsstand, 40 Plätze und die Einrichtung ohne Abort Modellannahmen.
+
+### Kaiserstuhlbahn · offene Wagen von 1894 (#365)
+
+[Die Museums-Eisenbahn 1/1993, S. 33](https://www.museumseisenbahn.de/images/dev_dme/dme93_1_gw_seg.pdf#page=10) mit Zeichnungen aus der Sammlung Hermann Braun. Nur die Maße und beschriebenen Anschriften wurden übernommen. Die SEG und beide bemaßten Zeichnungen nennen 4,70 m Achsstand, die Zuordnung zum Musterblatt mit 4 m widerspricht ihnen. Baden 40501 (SEG 1603) mit Spindelbremse misst 8,80 m über Puffer bei 7,56 t Eigengewicht und 6,72 m Ladelänge. Baden 40700–40702 ohne Bremse messen 8,50 m bei 6,53 t und 7,12 m. Zuordnung zu den einzelnen früheren Nummern ungeklärt. Beide haben 2,52 m Ladebreite und 10 t Ladegewicht.
+
+Um 1910 und um 1920 gilt der Zustand nach der Einstellung in den badischen Wagenpark um 1908 bis zur Umzeichnung 1924. Seitlich stehen Baden und die Nummer, stirnseitig die kleine SEG-Anschrift. Die Heberlein-Ausrüstung entfällt. Rotbraune Bretter, dunkle Beschläge, Türdetails und genaue Schriftpositionen sind Annäherungen für die Abnahme. Im Spiel liefern die Badischen Staatsbahnen beide Ausführungen für 10 t Kohle. Beladung von oben, Entladung durch die beiden Flügel der zugewandten Seite. 65 km/h und 8 t Handbremsgewicht am Hauswagen sind Spielannahmen. Die Beschaffung verwendet die Kaufseriennummer, über die vier belegten Nummern hinaus sind die Nummern fiktiv.
+
+### Sächsischer O2 · lfd. Nr. 447 (#356)
+
+[Quack & Salber](https://www.quack-salber.net/neuigkeiten/ueberraschungsneuheit-30m-wagen-familie-in-epoche-i-bis-iv/) beschreiben den offenen 10-t-Wagen der 3-m-Familie ungebremst und mit offenem Bremsersitz. Die höhere Nr. 484 ist ein Kokswagen. Die Röll-Zeichnung des 15-t-Rungenwagens und Schmalspurwagen dienen nicht als Maßvorlage. [Farbbefunde](https://ksaechsstseb.de/farbenseite/gut_k.html) liefern die Orientierung für einen frühen Vergleichsanstrich mit grauen Langträgern und gelber Schattenschrift. Kein Einzelnachweis für Nr. 447 im Jahr 1920. Baujahre, Einsatzdauer, Anstrichwechsel und Eignung als spezieller Kohlenwagen bleiben offen. Die Abnahme verwendet angenäherte Längen von 7,30 und 8,00 m, 1 m Bordhöhe, provisorische Tür- und Sitzmaße, Beispielnummern und Kohle als Ladeprobe. Für den Spielbetrieb sind 1880, 5,5 bzw. 6 t Eigengewicht, 60 km/h und 8 t Handbremsgewicht am offenen Sitz angenommen. Die fiktiven Nummern ab 21521 folgen der Kaufserie, ungerade ungebremst und gerade mit Sitz.
 
 ### Preußische G 7.3 · 4113 (#75)
 
 Der Entwurf orientiert sich an der [frühen G 7.3](https://de.wikipedia.org/wiki/Preu%C3%9Fische_G_7.3) mit 3 T 12 und 16,318 m Länge über Puffer. Der Vorläufer mit 1 m Durchmesser dreht entsprechend dem Verhältnis zu den 1,25 m großen Kuppelrädern. Die [Frankfurt 4604](https://upload.wikimedia.org/wikipedia/de/0/0f/WP_Preu%C3%9Fische_G_7-3_-_Frankfurt_4604.jpg) ist die Vorlage für Fenster, Dachüberstand, Tendernaht, Sandkasten hinter dem Dampfdom und die Lage des Vorläufers vor den Zylindern. Die [LBE 85](https://upload.wikimedia.org/wikipedia/commons/1/1d/WP_LBE-Lokomotive_Nr_85.jpg) von 1917 dient nur zum Vergleich der Front. Kesseldurchmesser, seitlicher Zylinderversatz und Längsposition der Achsen sind aus den Fotos geschätzt. Die Nummer 4113 stammt aus dem Spielkatalog. Die Kesselmitte liegt im Modell bei 2,28 m. Die Anfahrzugkraft von 125 kN ist mit einem Viertel der Reibungsgewichtskraft angenähert.
 
+### Sächsischer Kokswagen · lfd. Nr. 484
+
+[Quack & Salber](https://www.quack-salber.net/neuigkeiten/ueberraschungsneuheit-30m-wagen-familie-in-epoche-i-bis-iv/) beschreiben den höheren Aufbau der 3-m-Familie für leichte Ladung. Für die Entwürfe mit und ohne offenen Sitz sind beide Bremsausführungen, 1,60 m Bordhöhe, Türteilung, Fahrgestellmaße und früher Anstrich von Nr. 447 abgeleitet. Die Nummern ab 25481 sind fiktiv. Koks ist wie bei Ommk eine sichtbare Ladung. Für reguläre Ladeaufträge gilt im Spiel die Annahme von 10 t Kohle wie bei Nr. 447. Baujahr, Eigengewicht und Bremsgewicht sind ebenfalls von Nr. 447 übernommen.
+
 ### Preußische G 8.2 · 5354 (#78)
 
 Für den Entwurf ersetzt die [Länge über Puffer von 16,995 m](https://de.wikipedia.org/wiki/Preu%C3%9Fische_G_8.2) die Katalogschätzung von 19,9 m. Der feste Achsstand beträgt 4,5 m, der Gesamtachsstand der Lok 7 m und der Achsstand mit Tender 13,875 m. Die vier Kuppelachsen haben 1,4 m Raddurchmesser, die Vorlaufachse 1 m. Zum Wasservorrat im Spiel passt der preußische 3 T 16,5. Die G 8.2 entstand aus der G 8.3 mit zwei statt drei Zylindern. Die [Seitenaufnahme der Erfurt 5354](https://de.wikipedia.org/wiki/Datei:WP_Preu%C3%9Fische_G_8-2_-_Erfurt_5354.jpg) dient als Vorlage für Führerhaus, hohen Umlauf, Luftbehälter, Zylinderverkleidung und Tender. Die Lage der mittleren Tenderachse, die Höhen und die verdeckte Gegenseite sind angenähert. Der Anstrich folgt der gemeinsamen preußischen Spielpalette. Die Anfahrzugkraft von 172 kN entspricht näherungsweise einem Viertel der Gewichtskraft auf 70,2 t Reibungsmasse.
+
+### Sächsischer gedeckter Wagen · lfd. Nr. 349
+
+[Quack & Salber](https://www.quack-salber.net/neuigkeiten/ueberraschungsneuheit-30m-wagen-familie-in-epoche-i-bis-iv/) nennen für die 3-m-Familie einen gedeckten 10-t-Wagen ohne Bremse, mit offenem Sitz und mit Bremserhaus. Die beiden ersten Ausführungen verwenden hier das Fahrgestell und den frühen Farbanstrich der Nr. 447. Dachprofil, Lüftung, Schiebetüren, Stützen und Längen sind angenähert. Die Nummern ab 13501 sind fiktiv.
+
+Für Nr. 349 sind 1880 als Baujahr, 6,5 bzw. 7 t Eigengewicht, 60 km/h und 8 t Handbremsgewicht am offenen Sitz angenommen. Die Nummern laufen ungerade ohne Bremse und gerade mit Sitz.
+
+### Sächsischer G3 · lfd. Nr. 316
+
+[Quack & Salber](https://www.quack-salber.net/produkte/2021-saechsischer-g3/) beschreiben die 15-t-Wagen von 1893 bis 1900 mit dreigeteilten Schiebetüren und die kleine ungebremste Serie. Die graue Ausführung und der [braunrote Wagen mit Bremserhaus](https://www.quack-salber.net/produkte/saechsischer-g3-lfd-nr-316-mit-bremse-in-verbandsausfuehrung/) zeigen verschiedene Anstrichperioden. Längen über Puffer von 8,90 und 9,65 m, Dachprofil, Anordnung der Lüfter und Bremserhaus sind angenähert. Die Nummern ab 31501 sind Beispiele. Für den Betrieb sind 8,5 bzw. 9,5 t Eigengewicht, 60 km/h und 10 t Handbremsgewicht der gebremsten Ausführung angesetzt.
+
+### Sächsischer O3 · nach lfd. Nr. 416
+
+[Quack & Salber](https://www.quack-salber.net/produkte/2020-saechsischer-o3/) beschreiben die grauen 15-t-Wagen Nr. 416 und 417 mit gelber Schattenbeschriftung. Die [Modellvorlage 33542](https://www.modellbahnshop.de/de/quack-salber-171303-070101-1301-tt-saechsischer-o3-33542-ksaechsstseb-ep-i/pd/226216) liefert den Achsstand von 4,50 m. Die Längen von 8,90 und 9,65 m sind vom G3 übernommen. Wandhöhe, Streben und die zusätzliche Ausführung mit niedrigem Bremserhaus sind Modellannahmen. Eine Zuordnung des Bremserhauses zur Nr. 417 ist nicht belegt. Für das Spiel sind 1895, 7 bzw. 8 t Eigengewicht, 10 t Handbremsgewicht der gebremsten Variante und 60 km/h angesetzt. Die Nummernfolge ab 33542 ist beispielhaft.
+
+### Sächsischer G2 · lfd. Nr. 322
+
+[Quack & Salber](https://www.quack-salber.net/produkte/saechsischer-g3-lfd-nr-316-mit-bremse-in-verbandsausfuehrung/) nennen den G2 als kleineren Vorgänger des G3 mit 4,00 m Achsstand und 10 t Ladegewicht. Das Modell übernimmt Türteilung und Lüfter vom G3. Beide grauen Anstriche, die Längen von 8,10 und 8,85 m, die Nummern ab 16201 sowie die Ausführung mit erhöhtem Bremserhaus sind Annahmen. Im Spiel rechnen wir ab 1888 mit 7 bzw. 8 t Eigengewicht, 60 km/h und 10 t Handbremsgewicht der gebremsten Variante.
 
 ### Preußische G 8.3 · Cöln 5901 (#79)
 
@@ -1517,9 +1555,53 @@ Die [Bauartdaten](https://de.wikipedia.org/wiki/Preu%C3%9Fische_G_8.3) nennen 16
 
 Der Entwurf folgt der [Henschel-Serie von 1883 ohne Gepäckabteil](https://de.wikipedia.org/wiki/Preu%C3%9Fische_T_0) mit 6,4 m Länge über Puffer, zwei Radsätzen von 1,15 m Durchmesser und 420 mm Kolbenhub. Die Betriebsnummer 6001 gehört zur Umzeichnung ab 1906. Die [Aufnahme im Ablieferungszustand](https://commons.wikimedia.org/wiki/File:Porosz_T0_poggy%C3%A1szt%C3%A9r_n%C3%A9lk%C3%BCl.jpg) bestimmt Seitenprofil, Schornstein und Achslagen. Das [Modellfoto bei Osterthun](https://www.osterthun.com/2.Static/TH/T0-Omn83-Lv_1916.JPG) dient nur dem Vergleich der Stirnfenster und Armaturen. Beide Bilder bleiben externe Referenzen. Der Achsstand von 3,46 m, die Rückwand, die Verteilung der Vorräte und die Farben sind angenähert. Nur die hintere Achse wird angetrieben, die Steuerung ist vereinfacht. Die Zugbildung orientiert sich am [Deutschen Dampflokomotiv-Museum](https://www.dampflokmuseum.de/das-museum/exponate/die-omnibuslokomotive), das häufig nur einen Wagen nennt. Der BCi pr 86 ist eine plausible Auswahl aus dem Bestand, die konkrete Paarung mit Hannover 6001 ist nicht belegt. Die angenommene Anfahrzugkraft von 26 kN entspricht bei 10,7 t Reibungsmasse einem Reibwert von 0,25.
 
-### Preußische T 18 (#107, Grafikentwurf)
+### Sächsische Privatkesselwagen · 502378 und 502094 P
 
-Für den Entwurf dienen die eingereichten Modellfotos der 8404 als Formvorlage. Die Zierlinien orientieren sich an der Seitenansicht der 8416. Die Nummer 8404 gilt für Testgleis und D-Zug-Dienst. Der Wechsel mit der P 8 bei jeder Fahrt ist eine Spielentscheidung. Die [Zeichnung und Maßangaben zur 78 246](https://www.dampflokmuseum.de/das-museum/exponate/78-246) liefern die Länge von 14,80 m über Puffer, Treibräder mit 1,65 m und Laufräder mit 1,00 m Durchmesser sowie 630 mm Kolbenhub. Die Museumsmaschine stammt von 1922. Lage und Form der Anbauteile, die Aufteilung der Wasserkästen und die Maße der Steuerung sind Annäherungen für die frühe Ausführung.
+Die [Fototabelle zu den sächsischen Güterwagen](https://ksaechsstseb.de/farbenseite/gut_k.html) nennt 1903 den Spirituswagen 502378 mit hellem Kessel und Langträger sowie 1910 den Wagen 502094 P der Löbtauer Spritfabrik mit schwarzem Langträger. Das sind Bildjahre. Die Entwürfe nutzen die vorhandene Geometrie des Privatkesselwagens. Bremserhauszuordnung, Kesselfarbtöne, Bänder, Städte, Anschriftentafeln, Wappen und P-Zusatz am 502378 sind Annahmen. Die Bildjahre dienen als geschätzte Verfügbarkeitsjahre. Maße, 15 t Ladegewicht und 65 km/h folgen dem P-Grundmodell, das Handbremsgewicht von 10 t ist geschätzt. Für Folgekäufe laufen acht versetzte Spielnummernreihen ab 502379, die belegten Nummern bleiben reserviert. Für die Spielwirtschaft gelten wie beim P Petroleum und Teer.
+
+Die [Fototabelle zu Güterwagenanstrichen](https://ksaechsstseb.de/farbenseite/gut_k.html) nennt 503639 P „Nicolae Feher“ (Aufnahme 1914, helle Schrift direkt am Kessel, Schwarz unsicher) und 505088 P (Görlitz 1918, helle Tafelanschrift, Grau unsicher). Die Kesselfarben sind Annäherungen. Rahmenfarbe, Bremserhauszuordnung, Maße, Wappen und genaue Anordnung der Anschriften folgen der Modellinterpretation.
+
+Die [sächsische Fototabelle](https://ksaechsstseb.de/farbenseite/gut_k.html) führt 503318 P der DEA (Werkfoto Busch 1915) und 503438 P mit dem gekürzten Hinweis „Rositzer Zucker ..“ (1913) mit dunklem Kessel und heller Tafelschrift. Die Ergänzung „Zuckerraffinerie“ orientiert sich an der [Ortsgeschichte](https://gemeinde-rositz.de/gemeinde/ortsteile-der-gemeinde-rositz/rositz/). Die Farbtöne, das Wappen, der genaue Schriftlaut und der Einsatz der beiden P-Grundformen sind Annäherungen.
+
+Die [Fototabelle](https://ksaechsstseb.de/farbenseite/gut_k.html) nennt für die Lindner-Werksfotos von 1917 (504616 P, Insp. Kfw.) und 1916 (504313 P, Jacques Paucker) dunkle Anstriche und helle Tafelanschriften. Die genauen Farbtöne, die Verteilung der Anschriften und die Ausführung des 504616 P ohne Bremserhaus sind Annahmen.
+
+### Sächsische Gm 18417 und 70208
+
+Die [Fototabelle](https://ksaechsstseb.de/farbenseite/gut_k.html) nennt den grauen 18417 (Wismar 1900) mit dunkler Nummer und Krone sowie den dunklen 70208 (Busch 1918) mit heller Anschrift. Der rotbraune Farbton des 70208 ist eine Interpretation. Aufbau, Abmessungen, Ladegewicht und Zuordnung der Bremserhäuser sind vom G3 Nr. 316 übernommen. Die Bildjahre dienen als Verfügbarkeitsjahre.
+
+### Sächsische Rm 47072 und 56298
+
+Die [Fototabelle](https://ksaechsstseb.de/farbenseite/gut_k.html) führt den Rm 47072 (Rastatt 1912) und den Rm 56298 (Busch 1918) mit dunklem Aufbau und heller Schrift. Die Zuordnung des ersten Wagens zu A4 ist dort unsicher. Beide Entwürfe nutzen als Näherung den sächsischen 15-t-Rungenwagen mit Bremserhaus, 12 m Länge und 6 m Achsstand. Brauntöne, Rungenfarben und genaue Anschriftenverteilung sind Annahmen.
+
+### Sächsische SSml 35427 und 35453
+
+Die [Fototabelle](https://ksaechsstseb.de/farbenseite/gut_k.html) nennt 35427 als A3 von 1913 und 35453 undatiert mit Verweis auf Busch. Für beide dient der 17,10 m lange A3 mit 10 m Drehzapfenabstand als Vorlage. Die Brauntöne der Bremserhäuser und die abgenommenen Steckrungen beim leeren 35453 sind Annahmen für den Vergleich.
+
+### Sächsische Vemgz 7086 und 7087
+
+Die [sächsische Fototabelle](https://ksaechsstseb.de/farbenseite/gut_k.html) verzeichnet beide Nummern 1913 als Vemgz der Bauart A8 mit dunklem Aufbau und heller Schrift. Beide verwenden den vorhandenen zweistöckigen A8 mit hochgesetztem Bremserhaus. Die beiden Brauntöne dienen dem Vergleich und sind keine belegten individuellen Lackierungen.
+
+Nachbestellungen zählen für jede Variante in Zweierschritten weiter. Die Nummern nach 7087 sind Spielannahmen.
+
+### Sächsische Omk(u) 46954 und 46770
+
+Die [sächsische Fototabelle](https://ksaechsstseb.de/farbenseite/gut_k.html) führt beide Nummern 1913 als A6 mit dunklem Aufbau und heller Anschrift. Maße und Ladegewicht folgen der Verbandsbauart A6. Der genaue Braunton und die Zuordnung der Handbremse zu 46954 sind Annahmen für den Modellvergleich.
+
+Nachbestellungen setzen die Nummern im Spiel fort. Ab 46954 bleiben gerade Nummern dem Wagen mit Bremserhaus vorbehalten.
+
+### Sächsische Ommk(u) 47673 und 48083
+
+Die [sächsische Fototabelle](https://ksaechsstseb.de/farbenseite/gut_k.html) nennt 47673 für 1913 und 48083 für 1914 als A10 mit dunklem Aufbau und heller Anschrift. Beide verwenden das A10-Modell. Der Braunton und die Darstellung von 47673 mit Bremserhaus und 48083 ohne Handbremse sind Modellannahmen.
+
+Nachbestellungen laufen mit eigenen Spielnummern weiter. Ab 48083 verwendet die ungebremste Ausführung die ungeraden Nummern.
+
+### Sächsische Klappdeckelwagen Km 26971 und 36978
+
+Die [sächsische Fototabelle und die Erläuterung zur Anschrift Sachsen](https://ksaechsstseb.de/farbenseite/gut_k.html) nennen 26971 für 1913 als A7 sowie 36978 für 1922 mit dem Schriftzug Sachsen. Der Begleittext nennt 36978 als Km, die Tabellenzeile vom 18.1.1922 hingegen als Knm mit Bremserhaus. Die kaufbare ungebremste Km-Variante ist ein freier Vergleich außerhalb des regulären Zeitrahmens. Beide verwenden das vorhandene A7-Modell mit sechs Deckeln. Die Zuordnung von Handbremse und offenem Haus zu 26971, der ungebremste Rahmen von 36978 sowie die exakten Farbtöne sind Annahmen.
+
+### Preußische T 1 · Normalbauart, Bromberg 810 (#85)
+
+Die [Daten der Normalbauart](https://de.wikipedia.org/wiki/Preu%C3%9Fische_T_1#Normalbauart) liefern Länge über Puffer (7,18 m), Raddurchmesser (1,08 m) und Kolbenhub (550 mm). Das [Seitenfoto der Bromberg 810](https://upload.wikimedia.org/wikipedia/de/8/83/WP_Preu%C3%9Fische_T_1_der_Normalbauart_-_Bromberg_810.jpg) dient als Vorlage für Einstieg, Seitenkästen und Kessel. Die Achsmitten mit 2,45 m Abstand sind aus dem Bild geschätzt. Rückwand, Vorratsaufteilung und Lackierung sind angenähert. Die Steuerung ist vereinfacht. Die angenommene Anfahrzugkraft von 38 kN ergibt sich aus 270 mm Zylinderbohrung und 12 bar Kesseldruck bei einem angenommenen Druckfaktor von 0,85. Die Folgenummern nach 810 sind Spielnummern.
 
 ### Preußische T 2 · Normalbauart, Magdeburg 1504 (#86)
 
@@ -1537,11 +1619,27 @@ Die [Bauartübersicht](https://de.wikipedia.org/wiki/Preu%C3%9Fische_T_4) liefer
 
 Die [Aufnahme der Erfurt 6401](https://upload.wikimedia.org/wikipedia/de/a/a5/WP_Preu%C3%9Fische_T_4-3_-_Erfurt_6401.jpg) dient als Seitenansicht. Die [Bauartübersicht](https://de.wikipedia.org/wiki/Preu%C3%9Fische_T_4#T_4.3) nennt drei Schichau-Loks von 1898 für die Werrabahn, 9,76 m Länge, 4,8 m Radstand und 1,6 m Treibraddurchmesser. Aufnahmedatum und individueller Einsatz um 1910 sind offen. Achsteilung, Rückwand und Leitungen sind angenähert, Farben folgen der Spielpalette. Leistung, Zugkraft und Vorräte sind Spielannahmen. Die Nummern laufen ab 6401 im Spiel fort, auch über die drei Vorbildmaschinen hinaus. Das Lenkgestell bleibt in Geradeausstellung. Die Verfügbarkeit im Spiel belegt keinen Einsatz der 6401 im Jahr 1920.
 
+### Sächsischer Omk A1
+
+Die [Fototabelle](https://ksaechsstseb.de/farbenseite/gut_k.html) nennt Omk 47771 als A1 im Jahr 1914 mit heller Schrift auf dunklem Grund. Die Vorschau verwendet die vorhandenen A1-Aufbauten. Die Zuordnung des Bremserhauses zu 47771 und die Vergleichsnummer 47772 für die offene Bühne sind Annahmen.
+
 ### Sächsische XI HT · Hartmann 2001 (#316)
 
 Die [Hartmann-Lieferliste](https://www.bibliorail.de/lok/lokomotivgeschichte/dokumente/illge/LieferlisteHartmann.pdf#page=119) führt die 1521, später 2001, für 1908. [Serienvergleich](https://de.wikipedia.org/wiki/S%C3%A4chsische_XI_HT) für die erste Serie mit 12,20 m Länge, 77,3 t, 45 km/h, fünf Kuppelachsen, 1,26 m Raddurchmesser und 630 mm Hub. Das [Foto der Museumslok](https://upload.wikimedia.org/wikipedia/commons/4/40/Dampflokomotive_94_2105_Eisenbahnmuseum_Schwarzenberg.jpg) dient der Formkontrolle. Das Modell lässt spätere Druckluftausrüstung und Vorwärmer weg. Achsteilung, Kastenprofil, Anstrich, Anschriften und Vorräte sind vorläufige Annäherungen.
 
 Die [Schnittzeichnung der 94 2105](https://upload.wikimedia.org/wikipedia/commons/7/71/Schnittzeichnung-BR94.png) und die [Aufnahme aus Dresden-Altstadt von 1977](https://upload.wikimedia.org/wikipedia/commons/c/c3/94_2105_Bw_Dresden_Altstadt_05_77.png) dienen als Orientierung für den Durchbruch im Wasserkasten, den nach oben breiteren Kohlenkasten und den Umlauf über den Zylindern. Die Lage der Achsgruppe im Rahmen ist aus der Zeichnung geschätzt. 175 kN Anfahrzugkraft, 8 m³ Wasser und 3 t Kohle sind Spielannahmen. Kauf- und Dienstnummern laufen getrennt ab 2001 und 2002 auch über das Baulos 2001–2018 hinaus.
+
+### Sächsische Privatwagen 600623 P und 600704 P
+
+Die [sächsische Fototabelle](https://ksaechsstseb.de/farbenseite/gut_k.html) nennt für 600623 P (Busch, 1920) einen weißen Kasten mit dunkler Anschrift „Sächs.Sts.E.B.“ und lässt die Gattung N offen. Für den weißen HAFLAG-Wagen 600704 P nennt sie N und „Sachsen“ (Foto 1922, VMD 13892). Diese spätere Beschriftung dient zum Vergleich. Beide Entwürfe übernehmen Maße und Aufbau des vorhandenen Nm einschließlich Bremserhaus und Eiskasten als Annäherung. Position und Größe der Anschriften sowie die Krone am frühen Wagen sind Annahmen.
+
+### Sächsische Wärmeschutzwagen und frühe Gm
+
+Die [Fototabelle zu sächsischen Güterwagen](https://ksaechsstseb.de/farbenseite/gut_k.html) nennt 600623 P (1920, Gattung N unsicher) und HAFLAG 600704 P (1922, Anschrift Sachsen). Die Jahreszahlen bezeichnen die Fotobelege. Als angenommener Einsatzbeginn beider Wagen im Spiel gilt 1920. Für den HAFLAG-Wagen ist die Anschrift erst 1922 belegt. Aufbau, Bremserhaus, Ladegewichte und Achsstand folgen im Spiel dem Nm. Die fortlaufenden ungeraden und geraden Nummern sind Spielannahmen.
+
+Für Gm 14483 (1898) und 18133 (1900) orientieren sich Grautöne, Langträger und Puffersockel an derselben Tabelle. Die genauen Farbtöne, die ungebremste Ausführung und die Maße des vorhandenen Gm sind Annäherungen.
+
+Beim Bierwagen 7249 der Brauerei Feldschlößchen Dresden orientieren sich die weißen Langträger und Puffersockel an der [Fototabelle zu sächsischen Güterwagen](https://ksaechsstseb.de/farbenseite/gut_k.html) von 1895 (Zeile 433). Maße, Bremserhaus und Eisaufsatz folgen dem vorhandenen Bierwagenmodell.
 
 ### Sächsische V T · Berggeist 616 (#319)
 

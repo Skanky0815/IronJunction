@@ -1,8 +1,18 @@
-import { beerNumber } from '../shared/beer-wagon';
+import { feldNumber, beerNumber } from '../shared/beer-wagon';
 import type { Vehicle } from '../shared/types';
 import { wagonVehicle } from '../simulation/wagon-vehicles';
-import { beerClass } from '../simulation/beer-class';
+import { feldClass, beerClass } from '../simulation/beer-class';
 import { standardVariant } from '../simulation/vehicle-variants';
+export function feldVehicle(): Vehicle {
+  return {
+    ...wagonVehicle(feldClass, {
+      id: 'feld-7249',
+      number: feldNumber(),
+      owner: 'Feldschlößchen Dresden',
+    }),
+    facing: 1,
+  };
+}
 export function beerVehicle(
   cab: boolean,
   facing: 1 | -1,

@@ -1,3 +1,4 @@
+import { saxNStyle, type SaxonN } from '../shared/saxon-n';
 import { ESS, isEsslingen } from '../shared/esslingen';
 import type { VehicleHit } from './vehicle-catalog';
 import { point, project, transform } from './modular/assembly';
@@ -8,11 +9,16 @@ import type { WagonPlate } from './goods-wagon-plates';
 import { NM } from './nm-model';
 
 export const isNm = (v: Pick<Vehicle, 'model' | 'kind'>) =>
-  v.kind === 'wagon' && (v.model === NM.model || isEsslingen(v));
+  v.kind === 'wagon' &&
+  (v.model === NM.model || !!saxNStyle(v.model) || isEsslingen(v));
 export const nmTrackPose = (s: GameState, v: Vehicle) =>
   bogieTrackPose(s, v, (isEsslingen(v) ? ESS.axleBase : NM.axleBase) / 2);
 
-export function nmPlates(number = '18713'): WagonPlate[] {
+export function nmPlates(number?: string, model = NM.model): WagonPlate[] {
+  const style = saxNStyle(model);
+  if (style)
+    return saxonPlates(style, number?.match(/^\d+ P$/) ? number : style.number);
+  number ??= '18713';
   const serial = number.replace(/^Nm\s*/, '') || '18713';
   return [
     {
@@ -87,3 +93,34 @@ export const containsNm: VehicleHit = (v, pose, p, padding) => {
     local.y <= b.bottom + padding
   );
 };
+
+function saxonPlates(style: SaxonN, number: string): WagonPlate[] {
+  const early = style.photoYear === 1920;
+  const ink = 0x252928;
+  const plate: WagonPlate = {
+    x: -2.09,
+    reverseX: 1.84,
+    y: 1.403,
+    z: early ? 2.77 : 2.68,
+    height: early ? 0.25 : 0,
+    mark: early ? 'sachsen' : null,
+    emblemTint: ink,
+    ink,
+    caption: {
+      district: '',
+      lines: [style.inscription, number, 'N'],
+      size: 0.154,
+    },
+  };
+  if (early) return [plate, weightPlate];
+  return [
+    plate,
+    { ...weightPlate, z: 2.3 },
+    {
+      ...weightPlate,
+      z: 2.94,
+      ink,
+      caption: { district: '', lines: ['HAFLAG'], size: 0.257 },
+    },
+  ];
+}

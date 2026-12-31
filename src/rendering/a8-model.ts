@@ -1,3 +1,4 @@
+import { saxA8Style } from '../shared/saxon-a8';
 import { g10BrakeCab } from './g10-brake-cab';
 import { g10StairStand } from './g10-cab-access';
 import { g10EndWall } from './g10-end-walls';
@@ -8,6 +9,7 @@ import {
   placeAssembly,
   project,
   transform,
+  type Part,
   type Vec3,
 } from './modular/assembly';
 import { wagonRunningGear } from './goods-wagon-running-gear';
@@ -50,7 +52,10 @@ function dimensions(cab: boolean) {
 }
 const axle = (plain.axleBase ?? 4) / 2;
 export const isA8 = (v: Pick<Vehicle, 'model' | 'kind'>) =>
-  v.kind === 'wagon' && (v.model === plain.model || v.model === braked.model);
+  v.kind === 'wagon' &&
+  (v.model === plain.model ||
+    v.model === braked.model ||
+    !!saxA8Style(v.model));
 export const a8TrackPose = (s: GameState, v: Vehicle) =>
   bogieTrackPose(s, v, axle);
 
@@ -74,7 +79,7 @@ export function a8Anchors(
   cab = false,
   motion = restingA8,
 ): Record<string, Vec3> {
-  const { half, shift, body, cabOffset } = dimensions(cab);
+  const { half, shift, body } = dimensions(cab);
   const offset = (p: Vec3) => point(p.x + shift, p.y, p.z);
   return Object.fromEntries([
     ...bodyAnchors(body, shift, motion),
@@ -85,9 +90,7 @@ export function a8Anchors(
       ['tail:round:' + e, point(e * (half + 0.53), -e * 0.875, 1.1)],
       [
         'shunter:' + e,
-        cab && e > 0
-          ? point(g10StairStand(1).x + cabOffset, 1.3, 1.375)
-          : wagonStepAnchor(e, e * half),
+        cab && e > 0 ? g10StairStand(1, half) : wagonStepAnchor(e, e * half),
       ],
       ...sides.flatMap((s) => [
         ['wheel:' + e + ':' + s, point(e * axle, s * 0.75)],
@@ -172,7 +175,24 @@ function bodyParts(cab: boolean, motion: A8Motion) {
   }));
 }
 
-export function placedA8(cab = false, yaw = 0, motion = restingA8) {
+function saxonPaint(parts: Part[], model: string) {
+  const style = saxA8Style(model);
+  if (!style) return parts;
+  const dark = style.key === 'saxV87';
+  return parts.map((part) => ({
+    ...part,
+    shapes: part.shapes.map((shape) => {
+      if (shape.material === 'wagonCabWood' || shape.color === 0x734936)
+        return { ...shape, color: dark ? 0x50342b : 0x643a2c };
+      if (shape.color === 0x82412c || shape.color === 0x904933)
+        return { ...shape, color: dark ? 0x59392c : 0x6a3b2b };
+      if (shape.material === 'wagonWood' && shape.color !== 0x783c29)
+        return { ...shape, color: dark ? 0x624033 : 0x74412f };
+      return shape;
+    }),
+  }));
+}
+export function placedA8(cab = false, yaw = 0, motion = restingA8, model = '') {
   const parts = [
     {
       id: 'v',
@@ -185,7 +205,7 @@ export function placedA8(cab = false, yaw = 0, motion = restingA8) {
     ...bodyParts(cab, motion),
     ...(cab ? cabParts() : []),
   ];
-  return placeAssembly({ id: 'v', parts }, {});
+  return placeAssembly({ id: 'v', parts: saxonPaint(parts, model) }, {});
 }
 
 export function a8Plates(

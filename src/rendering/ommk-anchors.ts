@@ -1,3 +1,4 @@
+import { a10StepInset } from '../shared/saxon-a10';
 import { point, type Vec3 } from './modular/assembly';
 import { box } from './platform-primitives';
 import { wagonStepAnchor } from './goods-wagon-steps';
@@ -15,7 +16,11 @@ export function ommkAnchors(v: OmmkVariant): Record<string, Vec3> {
         [
           `shunter:${name}:right`,
           spec.cab && e > 0
-            ? point(spec.end - 0.3, 1.3, OMMK.cabStep + OMMK.cabStepThickness)
+            ? point(
+                spec.end - a10StepInset,
+                1.3,
+                OMMK.cabStep + OMMK.cabStepThickness,
+              )
             : wagonStepAnchor(e, x, e),
         ],
         ...[-1, 1].flatMap((s) => [

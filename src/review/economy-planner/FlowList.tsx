@@ -119,7 +119,7 @@ function FlowItem({ planner, f }: { planner: Planner; f: FlowResult }) {
   return (
     <li data-testid="flow">
       <h3>
-        <CommodityIcon id={f.commodity} size={18} preview />
+        <CommodityIcon id={f.commodity} size={18} />
         {portName(f.port)}
         {f.flow.to.port !== f.port.id && <small>für {f.flow.to.port}</small>}
         {!f.existing && <small>geplant</small>}

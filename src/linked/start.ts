@@ -44,8 +44,8 @@ function addStock(s: GameState, train: Formation) {
   s.consists.push(startConsist(s.network, train, false));
 }
 
-function side(own: Side, partner: Side['id']): LinkedStation {
-  const state = startStation(own.id, true);
+function side(own: Side, partner: Side['id'], fixed = true): LinkedStation {
+  const state = startStation(own.id, fixed);
   state.linked = { partner, numberOffset: own.numberOffset, traded: {} };
   prepareLinkedFleet(state, partner);
   removeVirtualStock(state, partner);
@@ -63,6 +63,6 @@ export function startLinkedStation(id: string, neighbour?: string) {
   return side(own, partner.id);
 }
 
-export function startLinkedStations([a, b] = selectPair()) {
-  return [side(a, b.id), side(b, a.id)] as const;
+export function startLinkedStations([a, b] = selectPair(), fixed = true) {
+  return [side(a, b.id, fixed), side(b, a.id, fixed)] as const;
 }

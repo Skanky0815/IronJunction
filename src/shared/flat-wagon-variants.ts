@@ -36,11 +36,87 @@ const saxonDimensions = { length: 12, axleBase: 6 };
 export const saxonStyles = [
   { key: 'sax15', variant: 'sax15', name: 'Rotbraun' },
   { key: 'sax15grau', variant: 'sax15-grey', name: 'Grau' },
+  { key: 'saxRm12', variant: 'sax15-rm12', name: 'Rm 47072', since: 1912 },
+  { key: 'saxRm18', variant: 'sax15-rm18', name: 'Rm 56298', since: 1918 },
 ] as const;
 export const saxonStyle = (key: string) =>
   saxonStyles.find((s) => s.key === key);
 
 export const FLAT_WAGON_VARIANTS = {
+  sax416: {
+    model: 'Sachsen · O3 Nr. 416 ohne Bremse',
+    length: 8.9,
+    axleBase: 4.5,
+  },
+  'sax416-cab': {
+    model: 'Sachsen · O3 Nr. 416 mit Bremserhaus',
+    length: 9.65,
+    axleBase: 4.5,
+  },
+  sax322: {
+    model: 'Sachsen · G2 Nr. 322 ohne Bremse',
+    length: 8.1,
+    axleBase: 4,
+  },
+  'sax322-cab': {
+    model: 'Sachsen · G2 Nr. 322 mit Bremserhaus',
+    length: 8.85,
+    axleBase: 4,
+  },
+  sax316gm98: { model: 'Sachsen · Gm 14483', length: 8.9, axleBase: 4.5 },
+  sax316gm00: { model: 'Sachsen · Gm 18133', length: 8.9, axleBase: 4.5 },
+  sax316gm: { model: 'Sachsen · Gm 18417', length: 8.9, axleBase: 4.5 },
+  'sax316gm-cab': { model: 'Sachsen · Gm 70208', length: 9.65, axleBase: 4.5 },
+  sax316: {
+    model: 'Sachsen · G3 Nr. 316 ohne Bremse',
+    length: 8.9,
+    axleBase: 4.5,
+  },
+  'sax316-cab': {
+    model: 'Sachsen · G3 Nr. 316 mit Bremserhaus',
+    length: 9.65,
+    axleBase: 4.5,
+  },
+  sax349: {
+    model: 'Sachsen · Gedeckter Wagen Nr. 349 ohne Bremse',
+    length: 7.3,
+    axleBase: 3,
+  },
+  'sax349-cab': {
+    model: 'Sachsen · Gedeckter Wagen Nr. 349 mit Bremsersitz',
+    length: 8,
+    axleBase: 3,
+  },
+  sax484: {
+    model: 'Sachsen · Kokswagen Nr. 484 ohne Bremse',
+    length: 7.3,
+    axleBase: 3,
+  },
+  'sax484-cab': {
+    model: 'Sachsen · Kokswagen Nr. 484 mit Bremsersitz',
+    length: 8,
+    axleBase: 3,
+  },
+  sax447: {
+    model: 'Sachsen · O2 Nr. 447 ohne Bremse',
+    length: 7.3,
+    axleBase: 3,
+  },
+  'sax447-cab': {
+    model: 'Sachsen · O2 Nr. 447 mit Bremsersitz',
+    length: 8,
+    axleBase: 3,
+  },
+  seg: {
+    model: 'Baden · Kaiserstuhlbahn ohne Bremserhaus',
+    length: 8.5,
+    axleBase: 4.7,
+  },
+  'seg-cab': {
+    model: 'Baden · Kaiserstuhlbahn mit Bremserhaus',
+    length: 8.8,
+    axleBase: 4.7,
+  },
   bay309: { model: 'O · Bayern Blatt 309', length: 7.924, axleBase: 3.59 },
   'bay309-cab': {
     model: 'O · Bayern Blatt 309 mit Bremserhaus',
@@ -77,6 +153,8 @@ export const FLAT_WAGON_VARIANTS = {
     length: 12.2,
     axleBase: 6,
   },
+  'sax15-rm12': { model: 'Sachsen · Rm 47072', ...saxonDimensions },
+  'sax15-rm18': { model: 'Sachsen · Rm 56298', ...saxonDimensions },
   sax15: {
     model: 'Sächsischer Rungenwagen · 15 t · Rotbraun',
     ...saxonDimensions,

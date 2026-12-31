@@ -1,10 +1,10 @@
 import { point, type Part } from './modular/assembly';
 import { box, tube } from './platform-primitives';
-import { omkBrakePlatform } from './omk-brake-platform';
+import { omkBrakePlatform, omkCabRoof } from './omk-brake-platform';
 import { omkPart } from './omk-geometry';
 export const OMK_CAB_DECK = 1.305;
 export const OMK_CAB_STEP = 0.685;
-export function omkGroundedCab(cab: boolean) {
+export function omkGroundedCab(cab: boolean, roof = omkCabRoof) {
   return [
     omkPart('brake-platform', [
       box(3.3, -1.25, 1.225, 0.84, 2.5, 0.08, 0x252a26),
@@ -16,7 +16,7 @@ export function omkGroundedCab(cab: boolean) {
         ? [-1, 1].flatMap((side) => rail(side * 0.35, side * 1.2))
         : rail(-1.2, 1.2),
     ),
-    ...omkBrakePlatform(cab)
+    ...omkBrakePlatform(cab, roof)
       .filter((p) => !p.id.endsWith('brake-platform'))
       .map((p) => ({
         ...p,
@@ -54,7 +54,7 @@ function steps(side: number) {
       box(
         3.56,
         side * (1.3 - i * 0.25) - 0.2,
-        0.64 + i * 0.3,
+        OMK_CAB_STEP - 0.045 + i * 0.3,
         0.48,
         0.4,
         0.045,

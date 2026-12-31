@@ -118,19 +118,29 @@ export const badenFour = {
     vents: [-6.28, -3.04, 0, 3.04, 6.28],
   },
 };
+export const baden99 = {
+  badABBi99: { ...badenFour.badABBi96, name: 'ABBi bad 99', number: '13017' },
+  badCCi99: {
+    name: 'CCi bad 99',
+    number: '13038',
+    seats: 72,
+    length: 17.3,
+    half: 7.15,
+    centers: [-6.37, -4.91, -3.45, -1.99, -0.72, 0.55, 2.01, 3.47, 4.93, 6.39],
+    toilet: 4,
+    lamps: [-5.64, -2.72, 0.55, 3.47, 6.39],
+    vents: [-6.37, -3.45, -0.72, 2.01, 4.93],
+  },
+};
+export type Baden99Key = keyof typeof baden99;
+export const baden99Keys = Object.keys(baden99) as Baden99Key[];
+export const baden99Car = (v: string): v is Baden99Key =>
+  Object.hasOwn(baden99, v);
+export const pairedAB = (v: string) => v === 'badABBi96' || v === 'badABBi99';
 export type BadenFourKey = keyof typeof badenFour;
 export const badenFourKeys = Object.keys(badenFour) as BadenFourKey[];
 export const badenBogieCar = (v: string): v is BadenFourKey =>
   Object.hasOwn(badenFour, v);
-export const badenCars = {
-  ...badenFirst,
-  ...baden11,
-  ...baden90,
-  ...badenCi,
-  ...badenFour,
-};
-export type BadenKey = keyof typeof badenCars;
-export const badenKeys = Object.keys(badenCars) as BadenKey[];
 export const badenWide = {
   badABBi03: {
     name: 'ABBi bad 03',
@@ -170,7 +180,30 @@ export type BadenWideKey = keyof typeof badenWide;
 export const badenWideKeys = Object.keys(badenWide) as BadenWideKey[];
 export const badenWideCar = (v: string): v is BadenWideKey =>
   Object.hasOwn(badenWide, v);
-export const badenCar = (v: string): v is BadenKey | BadenWideKey =>
-  Object.hasOwn(badenCars, v) || badenWideCar(v);
+export const cid87 = {
+  name: 'Cid 87',
+  number: '7963',
+  length: 10.36,
+  half: 3.68,
+  seats: 40,
+  centers: [-2.88, -1.44, 0, 1.44, 2.88],
+  toilet: -1,
+  lamps: [-2.16, 2.16],
+  vents: [],
+};
+export const badenCars = {
+  ...badenFirst,
+  ...baden11,
+  ...baden90,
+  ...badenCi,
+  ...badenFour,
+  ...baden99,
+  ...badenWide,
+  badCid87: cid87,
+};
+export type BadenKey = keyof typeof badenCars;
+export const badenKeys = Object.keys(badenCars) as BadenKey[];
+export const badenCar = (v: string): v is BadenKey =>
+  Object.hasOwn(badenCars, v);
 export const middleClassSigns = (v: string) =>
   v === 'badABCCi02' ? [badenWide.badABCCi02.centers[1]] : [];

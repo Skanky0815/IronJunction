@@ -7,12 +7,12 @@ import { restoredAssets } from './asset-lab-restore';
 import { townSetup, townDefaults, validTownKey } from './asset-lab-town';
 import { groundDefaults } from './asset-lab-ground-defaults';
 import { gmlSetup, gmlDefaults, gmlStorageKey } from './asset-lab-gml';
-import { ssmlSetup, ssmlDefaults } from './asset-lab-ssml';
+import { saxSsmlSetup, ssmlSetup, ssmlDefaults } from './asset-lab-ssml';
 import * as flat from './asset-lab-flat-wagons';
 import * as hrmz from './asset-lab-hrmz';
 import { brakeCabSetup, brakeCabStorageKey } from './asset-lab-brake-cabs';
 import { pw4Storage, pw4Setup, pw4Defaults } from './asset-lab-pw4';
-import { ommkSetup, ommkDefaults } from './asset-lab-ommk';
+import { saxA10Setup, ommkSetup, ommkDefaults } from './asset-lab-ommk';
 import { p8Setup, p8Defaults, p8Key } from './asset-lab-p8';
 import { s9Setup, s9Defaults } from './asset-lab-s9';
 import { t161Setup, t161Defaults, t161StorageKey } from './asset-lab-t161';
@@ -184,11 +184,13 @@ const KEY =
   (depotSetup() ? 'ironjunction.assetLab.bw.v2' : null) ??
   (townSetup() ? 'ironjunction.assetLab.town.v1' : null) ??
   (gmlSetup() ? gmlStorageKey() : null) ??
+  (saxSsmlSetup() ? 'ironjunction.assetLab.saxssml.v1' : null) ??
   (ssmlSetup() ? 'ironjunction.assetLab.ssml.v1' : null) ??
   (flat.flatWagonsSetup() ? flat.flatStorageKey() : null) ??
   (crossingSetup() ? 'ironjunction.assetLab.crossing.v1' : null) ??
   hrmz.hrmzStorageKey() ??
   pw4Storage() ??
+  (saxA10Setup() ? 'ironjunction.assetLab.saxa10.v1' : null) ??
   (ommkSetup() ? 'ironjunction.assetLab.ommk.v2' : null) ??
   p8Key() ??
   (s9Setup() ? 'ironjunction.assetLab.s9.v1' : null) ??

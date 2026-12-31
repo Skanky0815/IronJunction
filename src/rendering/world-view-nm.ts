@@ -24,7 +24,9 @@ export function createWorldNm(materials: MaterialPalette, wheels: WheelPhases) {
         object,
         0,
         false,
-        isEsslingen(v) ? esslingenPlates(v.number) : nmPlates(v.number),
+        isEsslingen(v)
+          ? esslingenPlates(v.number)
+          : nmPlates(v.number, v.model),
       ).mount(),
   });
 }

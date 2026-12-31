@@ -1,3 +1,9 @@
+import { saxNStyle, saxNKeys } from '../shared/saxon-n';
+import { saxA1Style, a1Keys } from '../shared/saxon-a1';
+import { saxA7Style } from '../shared/saxon-a7';
+import { saxA10Number, saxA10Keys } from '../shared/saxon-a10';
+import { shortWagonKeys, saxA6Style } from '../shared/saxon-a6';
+import { saxonTankNumber, saxonTankKeys } from '../shared/saxon-tanks';
 import { isBadExpress } from '../shared/bad-express';
 import {
   twoAxleCompartments,
@@ -25,7 +31,12 @@ import type { WagonClass } from '../simulation/wagon-classes';
 import { wagonVehicle } from '../simulation/wagon-vehicles';
 import { wagonVariantOptions } from '../simulation/vehicle-variants';
 import type { Vehicle } from '../shared/types';
-import { kesselPaints, sampleNumber } from '../rendering/kessel-plate';
+import { saxonTankPreview } from './saxon-tanks';
+import {
+  saxonTanks,
+  kesselPaints,
+  sampleNumber,
+} from '../rendering/kessel-plate';
 import type { Definition } from './asset-lab-catalogue';
 function locoDefinition(base: Vehicle, c: LocomotiveClass): Definition {
   return {
@@ -56,14 +67,25 @@ function wagonDefinition(c: WagonClass, brakeCab: boolean): Definition {
     weathering: 0,
   };
   return {
-    label: `Wagen · ${c.mark} · ${c.name}${brakeCab ? (c.key === 'omku' || c.key === 'kr' ? ' · mit offenem Bremserhaus' : ' · mit Bremserhaus') : ''}`,
+    label: `Wagen · ${c.mark} · ${c.name}${brakeCab ? (shortWagonKeys.includes(c.key) ? ' · mit offenem Bremserhaus' : ' · mit Bremserhaus') : ''}`,
     prefix: 'V',
     category: 'vehicle',
     ...wagonObject(c.key, brakeCab),
     vehicle: () =>
       wagonVehicle(
         c,
-        { id: `lab-${c.key}`, number: c.mark, owner: 'Grafikvorschau' },
+        {
+          id: `lab-${c.key}`,
+          number:
+            saxNStyle(c.model)?.number ??
+            saxA1Style(c.model)?.number ??
+            saxA10Number(c.model, 1) ??
+            saxA7Style(c.model)?.number ??
+            saxA6Style(c.model)?.number ??
+            saxonTankNumber(c.key, 1) ??
+            c.mark,
+          owner: 'Grafikvorschau',
+        },
         variant,
       ),
   };
@@ -81,9 +103,28 @@ export function vehicleCatalogue(base: Vehicle): Record<string, Definition> {
     }
   addShortVariants(result);
   addKesselVariants(result);
+  addSaxonTanks(result);
   return result;
 }
 
+function addSaxonTanks(result: Record<string, Definition>) {
+  saxonTanks.forEach((tank, index) => {
+    for (const side of ['', ':side']) {
+      const base =
+        result['wagon:kessel:' + (tank.cab ? 'cab' : 'plain') + side];
+      result['wagon:saxp:' + index + side] = {
+        ...base,
+        label:
+          'Sachsen · ' +
+          tank.name +
+          ' · ' +
+          tank.number +
+          (side ? ' · Seitenansicht' : ''),
+        vehicle: () => saxonTankPreview(index),
+      };
+    }
+  });
+}
 function addKesselVariants(result: Record<string, Definition>) {
   for (const key of ['plain', 'cab']) {
     const name = 'wagon:kessel:' + key;
@@ -110,6 +151,10 @@ function addKesselVariants(result: Record<string, Definition>) {
 }
 
 function wagonObject(key: string, cab: boolean): Pick<Definition, 'object'> {
+  if (saxA10Keys.includes(key))
+    return {
+      object: { type: 'ommk', variant: cab ? 'normalCab' : 'normalPlain' },
+    };
   if (['ab3', 'b3', 'bc3', 'c3', 'd3'].includes(key))
     return { object: { type: 'coach', variant: key } };
   if (isExpressKey(key))
@@ -125,18 +170,22 @@ function wagonObject(key: string, cab: boolean): Pick<Definition, 'object'> {
     return {
       object: { type: 'sml', variant: (cab ? 'cab:' : 'plain:') + 'empty' },
     };
-  if (workVariant(key) || key === 'omku' || key === 'kr')
+  if (workVariant(key) || shortWagonKeys.includes(key))
     return { object: { type: 'shortWagon', variant: 'model' } };
-  if (key === 'v' || key === 'vcab')
+  if (key === 'v' || key === 'vcab' || key === 'saxV86' || key === 'saxV87')
     return { object: { type: 'v', variant: cab ? 'cab' : 'plain' } };
   if (key === 'g')
     return { object: { type: 'g10', variant: cab ? 'closed' : 'plain' } };
-  if (key === 'omk')
+  if (a1Keys.includes(key))
     return { object: { type: 'omk', variant: cab ? 'cab' : 'platform' } };
   return simpleWagonObject(key);
 }
 
 function simpleWagonObject(key: string): Pick<Definition, 'object'> {
+  if (saxNKeys.includes(key))
+    return { object: { type: 'nm', variant: 'model' } };
+  if (saxonTankKeys.includes(key))
+    return { object: { type: 'kessel', variant: 'model' } };
   if (key === 'sax241a' || key === 'sax241b')
     return { object: { type: 'pw4', variant: key + ':model' } };
   if (key === 'bay06')
@@ -177,16 +226,7 @@ function locoObject(key: string): Pick<Definition, 'object'> {
   if (key === 'g10') return { object: { type: 'g10l', variant: 'model' } };
   if (g12Keys.includes(key) || earlyKeys.some((k) => k === key))
     return { object: { type: 'g12', variant: 'model' } };
-  if (
-    key === 'g72' ||
-    key === 'g73' ||
-    key === 'g82' ||
-    key === 'g83' ||
-    key === 'g71' ||
-    key === 'g9' ||
-    key === 'g80' ||
-    key === 'g8'
-  )
+  if (['g72', 'g73', 'g82', 'g83', 'g71', 'g9', 'g80', 'g8'].includes(key))
     return { object: { type: 'g81', variant: 'model' } };
   return {};
 }

@@ -5,25 +5,19 @@ import type { LabAsset, LabState } from './asset-lab-state';
 import type { FlatWagonMotion } from '../rendering/flat-wagon-motion';
 export function flatWagonPreviewSpec(kind: string): PreviewSpec {
   const variant = definition(kind).object!.variant;
-  const bavarian = variant.startsWith('bay31') || variant.startsWith('bay309');
-  const saxon = variant.startsWith('sax15');
-  const cab =
-    variant.startsWith('bay351') ||
-    variant.startsWith('bay356') ||
-    saxon ||
-    variant.startsWith('iid5-cab:');
+  const { sideDoors, cab } = doorTypes(variant);
   return {
     kind: 'vehicle',
     title:
       previewTitle(variant) +
       ' · Radlauf' +
-      (bavarian ? ' und Ladetüren' : cab ? ' und Bremserhaustür' : ''),
+      (sideDoors ? ' und Ladetüren' : cab ? ' und Bremserhaustür' : ''),
     duration: 8,
     states: [
       ...coverStates(variant),
       { value: 'rolling', label: 'Räder vorwärts' },
       { value: 'reverseRolling', label: 'Räder rückwärts' },
-      ...(cab || bavarian
+      ...(cab || sideDoors
         ? [
             { value: 'doorOpen' as const, label: 'Seitentüren öffnen' },
             { value: 'doorClosed' as const, label: 'Seitentüren schließen' },
@@ -62,6 +56,14 @@ export function flatWagonPreviewMotion(
 }
 
 function previewTitle(variant: string) {
+  if (variant.startsWith('sax416')) return 'Sachsen · O3 Nr. 416';
+  if (variant.startsWith('sax322')) return 'Sachsen · G2 Nr. 322';
+  if (variant.startsWith('sax316gm')) return 'Sachsen · Gm';
+  if (variant.startsWith('sax316')) return 'Sachsen · G3 Nr. 316';
+  if (variant.startsWith('sax349')) return 'Sachsen · Gedeckter Wagen Nr. 349';
+  if (variant.startsWith('sax484')) return 'Sachsen · Kokswagen Nr. 484';
+  if (variant.startsWith('sax447')) return 'Sachsen · O2 · Nr. 447';
+  if (variant.startsWith('seg')) return 'Baden · Kaiserstuhlbahn';
   if (variant.startsWith('bay351')) return 'Bayern · Rm Bay 01 · Blatt 351';
   if (variant.startsWith('bay349')) return 'Bayern · R Bay 90 · Blatt 349';
   if (variant.startsWith('bay356')) return 'Bayern · Blatt 356';
@@ -79,4 +81,18 @@ function previewCover(kind: string, value: string, ease: number) {
   if (value === 'coverOpen') return 1 - ease;
   if (kind.endsWith(':gathered')) return 0;
   return value === 'doorOpen' ? 1 - ease : value === 'doorClosed' ? ease : 1;
+}
+
+function doorTypes(variant: string) {
+  const sideDoors =
+    /^(seg|sax316|sax322|sax416|sax349|sax447|sax484|bay31|bay309)/.test(
+      variant,
+    );
+  const saxon = variant.startsWith('sax15');
+  const cab =
+    variant.startsWith('bay351') ||
+    variant.startsWith('bay356') ||
+    saxon ||
+    variant.startsWith('iid5-cab:');
+  return { sideDoors, cab };
 }

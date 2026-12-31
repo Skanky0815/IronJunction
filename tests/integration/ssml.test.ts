@@ -1,3 +1,9 @@
+import { ssmlLoad } from '../../src/rendering/ssml-vehicle';
+import { saxSsmlStyles } from '../../src/shared/ssml-geometry';
+import { ssmlAnchors } from '../../src/rendering/ssml-model';
+import { vehicleEntry } from '../../src/rendering/vehicle-catalog';
+import { axlesOf } from '../../src/ui/sound/rolling-axles';
+import { shunterAnchor } from '../../src/rendering/shunter-anchors';
 import { expect, it } from 'vitest';
 import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand } from '../../src/simulation/engine';
@@ -64,4 +70,40 @@ it('uses the SSml in actual demand-driven transfers for timber', () => {
     for (const w of s.freight!.wagons) seen.add(w.classKey);
   }
   expect(seen.has('ssml')).toBe(true);
+});
+
+it.each(saxSsmlStyles)(
+  'liefert $key mit eigener Anschrift und passendem Rungensatz',
+  ({ model, number }) => {
+    const s = loadingWorld();
+    expect(offerFor(model)?.suppliers).toEqual(['sachsen']);
+    for (let i = 0; i < 2; i++) applyCommand(s, { type: 'buyVehicle', model });
+    applyCommand(s, { type: 'requestFreight' });
+    for (let i = 0; i < 2; i++) {
+      const v = s.vehicles['kauf-' + (i + 1)];
+      expect(v).toMatchObject({
+        model,
+        number: String(Number(number) + i),
+        administration: 'sachsen',
+        brakeCab: true,
+      });
+      expect(axlesOf(v)).toEqual([-6, -4, 4, 6]);
+      expect(brakeEquipment(v)).toMatchObject({ handWeight: 10, axles: 4 });
+      expect(vehicleBrakemanParts(v, 1).length).toBeGreaterThan(0);
+      for (const end of [-1, 1] as const)
+        expect(shunterAnchor(v, end)).toEqual(ssmlAnchors()['shunter:' + end]);
+      const parts = vehicleEntry(v)!.parts!(v);
+      expect(
+        parts.filter((p) => p.anchors?.top && p.id.startsWith('flat:stake:')),
+      ).toHaveLength(number === '35453' ? 0 : 12);
+      expect(cargoSpec(model, 'Schnittholz')?.amount).toBe(30);
+    }
+    expect(validateSave(JSON.parse(JSON.stringify(s)))).toEqual(s);
+  },
+);
+
+it('zeigt Schienen und Teilmengen Schnittholz auf dem SSml', () => {
+  expect(ssmlLoad({ cargo: 'Schienen', load: 35 })).toBe('rails');
+  expect(ssmlLoad({ cargo: 'Schnittholz', load: 10 })).toBe('boards-low');
+  expect(ssmlLoad({ cargo: 'Schienen', load: 0 })).toBe('empty');
 });

@@ -1,10 +1,11 @@
+import { shortWagonKeys } from '../../shared/saxon-a6';
 import {
   twoAxleCompartments,
   fourAxleCompartments,
 } from '../../shared/coach-templates';
 import { isThreeAxle } from '../../shared/three-axle-coaches';
 import { isSaxCoach } from '../../shared/sax-express';
-import { wagonPresentation } from './wagon-presentation';
+import { brakeDescription, wagonPresentation } from './wagon-presentation';
 import {
   bay310Styles,
   saxonStyle,
@@ -113,7 +114,7 @@ function offerFacts(c: WagonClass): Fact[] {
 }
 function identity(c: WagonClass): Fact[] {
   const rows: Fact[] = [
-    [c.key === 'kessel' ? 'Privatwagenzeichen' : 'Gattungszeichen', c.mark],
+    [c.shape === 'tank' ? 'Privatwagenzeichen' : 'Gattungszeichen', c.mark],
     ['Bauart', c.name],
     ['Bahnverwaltung', c.suppliers.map((id) => railways[id]).join(', ')],
   ];
@@ -161,12 +162,12 @@ function speedFact(c: WagonClass, assumed: string[]): Fact {
 }
 
 function brakeLabel(c: WagonClass) {
-  return c.key === 'omku' || c.key === 'kr'
-    ? 'Offenes Bremserhaus'
-    : 'Bremserhaus';
+  return shortWagonKeys.includes(c.key) ? 'Offenes Bremserhaus' : 'Bremserhaus';
 }
 
 function brakeFacts(c: WagonClass, cab: string): Fact[] {
+  if (/^sax(349|447|484)cab$/.test(c.key))
+    return [['Bremsstand', 'Offener Bremsersitz']];
   const work = workVariant(c.key);
   if (work)
     return [['Bremsstand', work.stand === 'plain' ? 'ohne' : work.name]];
@@ -225,7 +226,7 @@ function variants(c: WagonClass) {
   if (alternative)
     return [c, alternative].map((other) => ({
       id: other.key,
-      label: other.cab === 'always' ? 'mit Bremserhaus' : 'ohne Bremserhaus',
+      label: brakeDescription(other),
       portrait: portrait(other),
       brakeCab: other.cab === 'always',
       facts: facts(other, other.length, other.weight, []),
@@ -252,10 +253,9 @@ function optionalVariants(c: WagonClass) {
     },
     {
       id: `${c.key}-cab`,
-      label:
-        c.key === 'omku' || c.key === 'kr'
-          ? 'mit offenem Bremserhaus'
-          : 'mit Bremserhaus',
+      label: shortWagonKeys.includes(c.key)
+        ? 'mit offenem Bremserhaus'
+        : 'mit Bremserhaus',
       portrait: portrait(c),
       brakeCab: true,
       facts: facts(c, cab.length, cab.weight, cab.assumed, 'mit'),
@@ -288,7 +288,7 @@ export function wagonEntries(showcase: WagonClass[] = []): CatalogEntry[] {
   return finished
     .filter(
       (c) =>
-        c.key !== 'sax15grau' &&
+        (!saxonStyle(c.key) || c.key === 'sax15') &&
         c.key !== 'bay310hoch' &&
         !alternatives.has(c.key) &&
         (!workVariant(c.key) || c.key === 'x'),

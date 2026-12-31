@@ -1,3 +1,4 @@
+import { sax447Plates } from './sax447';
 import { bay349Plates } from './bay349';
 import { bayPlatformPlates } from './bay358';
 import { bay309Plates } from './bay309';
@@ -142,6 +143,9 @@ export function flatPlates(
   mark: Railway = 'preussen',
   number?: string,
 ): WagonPlate[] {
+  if (/^sax(316|322|349|416|447|484)/.test(v))
+    return sax447Plates(flatWagonSpec(v), number);
+  if (v.startsWith('seg')) return segPlates(v, number);
   if (v === 'bay351') return bay349Plates(number, flatWagonSpec(v).bodyShift);
   if (v === 'bay349') return bay349Plates(number);
   if (v === 'bay356')
@@ -157,9 +161,37 @@ export function flatPlates(
   if (flatWagonSpec(v).ostbahn) return bay313Plates(flatWagonSpec(v), number);
   if (flatWagonSpec(v).bavarian)
     return bay310Plates(v === 'bay310-high', number);
+  if (v === 'sax15-rm12' || v === 'sax15-rm18')
+    return rmPlates(number || (v === 'sax15-rm12' ? '47072' : '56298'));
   const plate = ownedPlate(goodsPlates.flat(v), mark);
   if (flatWagonSpec(v).variant !== 'sax15') return [plate];
   return saxonPlates(plate, v === 'sax15-grey');
+}
+function rmPlates(number: string): WagonPlate[] {
+  const base = { y: 1.344, z: 1.67, ink: 0xeee9da };
+  return [
+    {
+      ...base,
+      x: -1.34,
+      reverseX: 0.72,
+      height: 0,
+      mark: null,
+      caption: {
+        district: '',
+        lines: ['K.Sächs.Sts.E.B.', 'Rm ' + number.replace(/^Rm\s+/, '')],
+        size: 0.087,
+      },
+    },
+    {
+      ...base,
+      x: 3.64,
+      reverseX: -4.02,
+      height: 0.19,
+      mark: 'sachsen',
+      emblemTint: base.ink,
+      caption: { district: '', lines: ['15 000 kg'], size: 0.078 },
+    },
+  ];
 }
 function saxonPlates(plate: WagonPlate, grey: boolean): WagonPlate[] {
   const base: WagonPlate = {
@@ -183,5 +215,28 @@ function saxonPlates(plate: WagonPlate, grey: boolean): WagonPlate[] {
       emblemTint: 0x28251c,
     },
     { ...base, y: 1.346, ink: 0xffdb63, emblemTint: 0xffdb63 },
+  ];
+}
+
+function segPlates(v: FlatWagonVariant, number?: string): WagonPlate[] {
+  const s = flatWagonSpec(v),
+    x = (3 * s.halfDeck + 0.75) / 4;
+  return [
+    {
+      x: -x - s.bodyShift,
+      reverseX: x - s.bodyShift,
+      y: 1.304,
+      z: 1.827,
+      height: 0,
+      mark: null,
+      caption: {
+        district: '',
+        lines: [
+          'Baden',
+          number?.match(/\d+$/)?.[0] || (s.cab ? '40501' : '40700'),
+        ],
+        size: 0.11,
+      },
+    },
   ];
 }

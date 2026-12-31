@@ -1,4 +1,4 @@
-import { networkCalls } from './network-calls';
+import { networkCalls, timedPlan } from './network-calls';
 import { lineStop, lineEnds } from './line-plan';
 import { stateLevel } from '../levels/catalog';
 import type { Consist, GameState, TravelDirection } from '../shared/types';
@@ -87,16 +87,15 @@ export function linkedSchedule(
 ) {
   const route = linkedRoute(s, service, slot, visit, c.id);
   const { direction, ...path } = route;
-  const plan = routeFor(s, service, c.id);
   const forward = isForward(s, c, service, direction);
+  const plan = timedPlan(s, routeFor(s, service, c.id), service, forward);
   const call = plan.sections
     ? networkCalls(plan, service, forward, slot).find(
         (t) => t.id === stateLevel(s)!.id,
       )!
     : localCall(s, c, service, slot, route, forward);
-  const departure = duty(s, 'turn', service, c.id)
-    ? slot + plan.interval
-    : call.departure!;
+  const turn = duty(s, 'turn', service, c.id);
+  const offset = turn?.returnAfter ?? plan.interval;
   return {
     ...path,
     slot,
@@ -105,7 +104,7 @@ export function linkedSchedule(
     consistId: c.id,
     due: call.due,
     arrival: call.arrival!,
-    departure,
+    departure: turn ? slot + offset : call.departure!,
   };
 }
 function localCall(

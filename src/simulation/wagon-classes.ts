@@ -1,3 +1,11 @@
+import { saxNStyle } from '../shared/saxon-n';
+import { saxA1Style } from '../shared/saxon-a1';
+import { saxA7Style } from '../shared/saxon-a7';
+import { saxA10Style } from '../shared/saxon-a10';
+import { saxA6Style } from '../shared/saxon-a6';
+import { saxA8Style } from '../shared/saxon-a8';
+import { saxSsmlStyle } from '../shared/ssml-geometry';
+import { saxonTankKeys } from '../shared/saxon-tanks';
 import { isBadExpress } from '../shared/bad-express';
 import { prLocalWagons } from './wagon-classes-pr-local';
 import { badenCars } from '../shared/baden-local';
@@ -14,7 +22,7 @@ import {
   bayWagons,
 } from './wagon-classes-bay';
 import { bayCars } from '../shared/bay-coach-step';
-import { beerClass, esslingenClass } from './beer-class';
+import { feldClass, beerClass, esslingenClass } from './beer-class';
 import { workVariant } from '../shared/work-wagon-variants';
 import { railwayIds, type Railway } from '../shared/railways';
 import type { Commodity } from '../shared/types';
@@ -119,7 +127,21 @@ function withSpeed(c: WagonDraft): WagonClass {
       : [...c.assumed, SPEED_FACT];
   return { ...c, maxSpeed, assumed, suppliers: suppliersFor(c) };
 }
+function saxonFreight(c: WagonDraft) {
+  return (
+    saxNStyle(c.model) ||
+    saxA1Style(c.model) ||
+    saxA10Style(c.model) ||
+    saxA7Style(c.model) ||
+    saxA6Style(c.model) ||
+    saxA8Style(c.model) ||
+    saxSsmlStyle(c.model) ||
+    /^sax(316(?:gm(?:98|00)?)?|322|349|416|447|484)(cab)?$/.test(c.key)
+  );
+}
 function suppliersFor(c: WagonDraft): readonly Railway[] {
+  if (saxonFreight(c)) return ['sachsen'];
+  if (c.key === 'seg' || c.key === 'segcab') return ['baden'];
   if (isBadExpress(c.key) || Object.hasOwn(badenCars, c.key)) return ['baden'];
   return c.shape === 'mail' ||
     c.key === 'pwpost' ||
@@ -137,6 +159,7 @@ function suppliersFor(c: WagonDraft): readonly Railway[] {
       : isSaxCoach(c.key) ||
           saxonPassengerKeys.has(c.key) ||
           c.key === 'fischwagen' ||
+          saxonTankKeys.includes(c.key) ||
           saxonStyle(c.key)
         ? ['sachsen']
         : Object.hasOwn(swabianModels, c.key)
@@ -296,7 +319,9 @@ export const wagonClasses: WagonClass[] = [
   ...badExpressWagons,
   localBaggageWagon,
   localPostWagon,
-].map(withSpeed);
+]
+  .map(withSpeed)
+  .concat(feldClass);
 
 export const cargoWagonClasses = [
   ...wagonClasses,

@@ -149,3 +149,23 @@ export function saxonGrey(p: Part): Part {
     }),
   };
 }
+
+export function rmPaint(p: Part, early: boolean): Part {
+  if (!/^flat:(side-wall|end-wall|stake|cab-)/.test(p.id)) return p;
+  const body = early ? 0x684839 : 0x814134;
+  const stake = p.id.startsWith('flat:stake:');
+  return {
+    ...p,
+    shapes: p.shapes.map((shape) => {
+      if (shape.color === red)
+        return {
+          ...shape,
+          color: stake && early ? 0x473b31 : body,
+          material: 'wagonWood' as const,
+        };
+      if (shape.color === 0x60372d || shape.color === 0x693b2e)
+        return { ...shape, color: early ? iron : 0x522e24 };
+      return shape;
+    }),
+  };
+}

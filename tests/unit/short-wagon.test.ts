@@ -1,3 +1,11 @@
+import { saxA7Styles } from '../../src/shared/saxon-a7';
+import { saxA6Styles, saxA6Number } from '../../src/shared/saxon-a6';
+import { createGame } from '../../src/simulation/fixed-timetable';
+import { brakeEquipment } from '../../src/simulation/freight-brakes';
+import { validateSave } from '../../src/persistence/save';
+import { axlesOf } from '../../src/ui/sound/rolling-axles';
+import { vehicleBrakemanParts } from '../../src/rendering/vehicle-brakeman';
+import { shunterAnchor } from '../../src/rendering/shunter-anchors';
 import { expect, it } from 'vitest';
 import { railwayIds } from '../../src/shared/railways';
 import { brakeCabMount } from '../../src/rendering/brake-cab-interior';
@@ -17,7 +25,11 @@ import {
   cargoSpec,
   wagonSpec,
 } from '../../src/simulation/wagon-classes';
-import { offerFor } from '../../src/simulation/procurement';
+import {
+  buyVehicle,
+  purchasedVehicle,
+  offerFor,
+} from '../../src/simulation/procurement';
 import { nearest } from '../../src/simulation/geometry';
 import { wagonCurve } from '../helpers/wagon-levels';
 
@@ -88,7 +100,7 @@ it.each([false, true])('displays gravel in the A6 (cab %s)', (brakeCab) => {
 it('places both axle pairs, steps and tail signs on the curve in either direction', () => {
   const { s, vehicles } = wagonCurve('wagen-a6-a7');
   const wagons = vehicles.filter(isShortWagon);
-  expect(wagons.map((v) => v.facing)).toEqual([1, -1, 1, -1]);
+  expect(wagons.map((v) => v.facing)).toEqual([1, -1, 1, -1, 1, -1]);
   for (const v of wagons) {
     const pose = shortTrackPose(s, v),
       anchors = shortAnchors(v);
@@ -232,5 +244,68 @@ it.each([false, true])(
       else expect(doors[i]).toEqual(p);
     }
     expect(frame(1, 1, 15)).toEqual(closed);
+  },
+);
+
+it.each(saxA6Styles)(
+  'uses the A6 chassis, crew and sound for $number',
+  ({ model, cab, number }) => {
+    const s = createGame();
+    expect(offerFor(model)?.suppliers).toEqual(['sachsen']);
+    for (let i = 0; i < 2; i++) {
+      buyVehicle(s, model, 'sachsen');
+      const v = purchasedVehicle(s.purchases.at(-1)!);
+      const serial = String(Number(number) + i * (cab ? 2 : 1));
+      expect(v.number).toBe('Omk(u) ' + serial);
+      expect(v.brakeCab).toBe(cab);
+      expect(v.length).toBe(cab ? 7.3 : 6.6);
+      expect(isShortWagon(v)).toBe(true);
+      expect(shortPlates(v)[0].caption?.lines).toEqual([serial, 'Omk(u)']);
+      expect(axlesOf(v)).toEqual(cab ? [-1.65, 1.65] : [-1.5, 1.5]);
+      expect(brakeEquipment(v).handWeight).toBe(cab ? 8 : 0);
+      expect(!!vehicleBrakemanParts(v, 1).length).toBe(cab);
+      for (const end of [-1, 1] as const)
+        expect(shunterAnchor(v, end)).toEqual(
+          shortAnchors(v)['shunter:' + end],
+        );
+    }
+    expect(validateSave(s)).toEqual(s);
+  },
+);
+it('keeps the Saxon A6 series distinct across the higher starting number', () => {
+  const numbers = saxA6Styles.flatMap(({ model }) =>
+    Array.from({ length: 400 }, (_, i) => saxA6Number(model, i + 1)),
+  );
+  expect(new Set(numbers).size).toBe(numbers.length);
+});
+it.each(saxA7Styles)(
+  'uses the A7 chassis, crew and sound for $number',
+  ({ model, cab, number }) => {
+    const s = createGame();
+    expect(offerFor(model)?.suppliers).toEqual(['sachsen']);
+    for (let i = 0; i < 2; i++) {
+      buyVehicle(s, model, 'sachsen');
+      const v = purchasedVehicle(s.purchases.at(-1)!);
+      const serial = String(Number(number) + i * 2);
+      expect(v.number).toBe('Km ' + serial);
+      expect(v.brakeCab).toBe(cab);
+      expect(v.length).toBe(cab ? 7.3 : 6.6);
+      expect(
+        Object.keys(shortAnchors(v)).filter((k) => k.startsWith('lid:')),
+      ).toHaveLength(6);
+      expect(cargoSpec(model, 'Gebrannter Kalk')).toBeTruthy();
+      expect(isShortWagon(v)).toBe(true);
+      expect(shortPlates(v)[0].caption?.lines).toEqual(
+        cab ? [serial, 'Km'] : ['Sachsen', serial, 'Km'],
+      );
+      expect(axlesOf(v)).toEqual(cab ? [-1.65, 1.65] : [-1.5, 1.5]);
+      expect(brakeEquipment(v).handWeight).toBe(cab ? 10 : 0);
+      expect(!!vehicleBrakemanParts(v, 1).length).toBe(cab);
+      for (const end of [-1, 1] as const)
+        expect(shunterAnchor(v, end)).toEqual(
+          shortAnchors(v)['shunter:' + end],
+        );
+    }
+    expect(validateSave(s)).toEqual(s);
   },
 );

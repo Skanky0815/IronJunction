@@ -22,7 +22,7 @@ import { yard } from './level-services';
 import { attachDeliveries } from './scheduled-exchange';
 import { assignedBrakemen } from './train-brakemen';
 
-function clearStock(s: GameState, c: Consist) {
+export function clearStock(s: GameState, c: Consist) {
   for (const id of c.vehicleIds) {
     dropOrder(s, id);
     delete s.vehicles[id];
@@ -31,7 +31,11 @@ function clearStock(s: GameState, c: Consist) {
   c.vehicleIds = [];
 }
 
-function replaceCars(s: GameState, c: Consist, cars: Record<string, Vehicle>) {
+export function replaceCars(
+  s: GameState,
+  c: Consist,
+  cars: Record<string, Vehicle>,
+) {
   const loco = c.vehicleIds[0];
   for (const id of c.vehicleIds.slice(1)) delete s.vehicles[id];
   Object.assign(s.vehicles, cars);

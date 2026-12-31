@@ -233,10 +233,13 @@ function BadenSeats() {
       {' '}
       Der Bi bad 98 bietet 36 Plätze der II. Klasse, der Bi bad 12 hat 44. Die
       BCi bad 95 und 11 haben je 16 Plätze der II. Klasse und 28 bzw. 36 der
-      III. Klasse. Die Ci bad 92, 01 und 10 bieten 44, 60 bzw. 70 Plätze der
-      III. Klasse. Der Di bad 11 bietet 44 Plätze der IV. Klasse. Der ABBi bad
-      96 bietet 12 Plätze der I. und 40 der II. Klasse. Im CCi bad 97 reisen bis
-      zu 68 Personen in der III. Klasse.
+      III. Klasse. Der Cid 87 bietet 40 Plätze der III. Klasse. Die Ci bad 92,
+      01 und 10 bieten 44, 60 bzw. 70 Plätze der III. Klasse. Der Di bad 11
+      bietet 44 Plätze der IV. Klasse. Die ABBi bad 96 und 99 bieten je 12
+      Plätze der I. und 40 der II. Klasse. Der ABBi bad 03 hat 10 Plätze der I.
+      und 39 der II. Klasse. Der ABCCi bad 02 bietet 6 Plätze der I., 16 der II.
+      und 30 der III. Klasse. In der III. Klasse bietet der CCi bad 97 Platz für
+      68 Reisende, die CCi bad 99 und 02 für je 72.
     </>
   );
 }

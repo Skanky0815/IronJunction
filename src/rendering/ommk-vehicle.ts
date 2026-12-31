@@ -1,3 +1,4 @@
+import { saxA10Style } from '../shared/saxon-a10';
 import type { Point, Vehicle } from '../shared/types';
 import type { AnchorNames } from './vehicle-catalog-anchors';
 import { point, project, transform } from './modular/assembly';
@@ -6,7 +7,9 @@ import { bulkLoadOf, bulkSuffix } from './cargo-bed';
 export const OTMMK_MODEL = 'Otmmk · Hochbordwagen mit Seitenklappen';
 export const isOmmkVehicle = (v: Pick<Vehicle, 'model' | 'kind'>) =>
   v.kind === 'wagon' &&
-  (v.model.startsWith('Ommk ·') || v.model === OTMMK_MODEL);
+  (!!saxA10Style(v.model) ||
+    v.model.startsWith('Ommk ·') ||
+    v.model === OTMMK_MODEL);
 export function ommkVehicleVariant(
   v: Pick<Vehicle, 'model' | 'brakeCab' | 'load' | 'cargo'>,
 ): OmmkVariant {

@@ -8,6 +8,8 @@ import {
 import {
   badenCar,
   badenWideCar,
+  baden99Car,
+  pairedAB,
   type BadenWideKey,
 } from '../shared/baden-local';
 import { earlyCar } from '../shared/wue-early';
@@ -64,7 +66,7 @@ function closet(h: number, service: boolean) {
   ];
 }
 function centralCloset(v: PlatformCoachKey) {
-  if (isPrLocal(v)) return [];
+  if (isPrLocal(v) || v === 'badCid87') return [];
   const car = localCars[v];
   const main = closetAt(car.centers[car.toilet], false);
   return v === 'badABCCi02'
@@ -86,7 +88,7 @@ function seatBays(v: LocalKey, s: number) {
   if (isPrLocal(v)) return localCars[v].centers;
   if (badenCar(v)) {
     const c = localCars[v];
-    if (badenWideCar(v))
+    if (badenWideCar(v) || baden99Car(v))
       return c.centers.filter(
         (_, i) => i !== c.toilet && !(v === 'badABCCi02' && i === 4),
       );
@@ -130,7 +132,7 @@ function wideRows(v: BadenWideKey, s: number) {
 }
 function rows(v: LocalKey, s: number) {
   if (badenWideCar(v)) return wideRows(v, s);
-  if (v === 'badABBi96')
+  if (pairedAB(v))
     return group(seatRows(v, s), 2, 1.13, true).map((row) =>
       row.x < -3 && s < 0 ? { ...row, n: 1, depth: 0.88 } : row,
     );
@@ -195,7 +197,7 @@ export const LOCAL_SEATING: Seating = {
 function partitionX(v: LocalKey) {
   if (v === 'badABBi03') return -3.35;
   if (v === 'badABCCi02') return -5.34;
-  if (v === 'badABBi96') return -3.09;
+  if (pairedAB(v)) return -3.09;
   if (v === 'badBCi95') return -1.32;
   if (v === 'prDi91' || v === 'prDi94') return 0;
   return prPartition(v);

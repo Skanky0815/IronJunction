@@ -8,11 +8,24 @@ const cargoNames: Record<string, string> = {
 };
 
 export function saxonWagon(id: string, mode = 'empty', grey = false) {
-  const { model } = FLAT_WAGON_VARIANTS[grey ? 'sax15-grey' : 'sax15'];
+  return timberWagon(
+    id,
+    mode,
+    grey ? 'sax15-grey' : 'sax15',
+    grey ? 'Sml 43102' : 'Sml 43101',
+  );
+}
+function timberWagon(
+  id: string,
+  mode: string,
+  style: keyof typeof FLAT_WAGON_VARIANTS,
+  number: string,
+) {
+  const { model } = FLAT_WAGON_VARIANTS[style];
   const c = wagonClass(model)!;
   const wagon = wagonVehicle(c, {
     id,
-    number: grey ? 'Sml 43102' : 'Sml 43101',
+    number,
     owner: 'K.Sächs.Sts.E.B.',
     administration: 'sachsen',
   });
@@ -22,4 +35,9 @@ export function saxonWagon(id: string, mode = 'empty', grey = false) {
     wagon.cargo = cargo.commodity;
   }
   return wagon;
+}
+
+export function rmWagon(early: boolean, mode = 'empty') {
+  const style = early ? 'sax15-rm12' : 'sax15-rm18';
+  return timberWagon(style, mode, style, early ? 'Rm 47072' : 'Rm 56298');
 }

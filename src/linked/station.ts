@@ -160,7 +160,7 @@ function outgoingRequest(
   return open.request.type === 'depart' ? [open.request] : [];
 }
 
-function entryPossible(station: LinkedStation, t: LineTransfer) {
+export function entryPossible(station: LinkedStation, t: LineTransfer) {
   const { state, partner } = station;
   const portal = requireNeighbourPortal(state.network, partner, 'inbound');
   if (!entryClear(state, portal.id)) return false;

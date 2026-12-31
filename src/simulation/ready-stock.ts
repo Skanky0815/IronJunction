@@ -1,3 +1,4 @@
+import { branchAt } from './branch-station';
 import type { GameState, IndustryId, Vehicle } from '../shared/types';
 import { EPSILON } from './economy-state';
 import type { FreightOrigin } from './freight-direction';
@@ -39,7 +40,8 @@ function dispatchable(s: GameState, neighbourId: string, id: string) {
   if (!order) return wagon.load <= EPSILON;
   return (
     order.operation === 'unload' &&
-    order.from === neighbourId &&
+    (order.from === neighbourId ||
+      (neighbourId === 'lindenau' && branchAt(s, order.from))) &&
     order.phase === 'pending' &&
     !industry(order.to, s).external &&
     wagon.load > EPSILON
@@ -125,6 +127,7 @@ function provided(s: GameState, neighbourId: FreightOrigin): ReadyWagon[] {
 }
 
 export function transferChoice(s: GameState, neighbourId: FreightOrigin) {
+  if (branchAt(s, neighbourId)) return readyStock(s, neighbourId);
   return [
     ...readyStock(s, neighbourId),
     ...purchases(s, neighbourId),

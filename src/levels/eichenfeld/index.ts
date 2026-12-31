@@ -1,3 +1,4 @@
+import { branchYards } from '../network/branch-yards';
 import { freightDemand } from '../network/timetable';
 import { regionalLines } from '../network/regional';
 import type { LevelData } from '../catalog';
@@ -72,6 +73,7 @@ const roads = [
 ];
 export const eichenfeld: LevelData = {
   id: 'eichenfeld',
+  yard: branchYards.eichenfeld,
   neighbour: { tracks: 6, dwell: 480 },
   layout,
   links,

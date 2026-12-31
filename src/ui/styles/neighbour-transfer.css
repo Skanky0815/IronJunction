@@ -233,7 +233,10 @@
 }
 .yard-status li {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) minmax(60px, auto);
+  grid-template-columns: minmax(28px, max-content) minmax(0, 1fr) minmax(
+      60px,
+      auto
+    );
   align-items: center;
   gap: 8px;
   margin-top: 5px;

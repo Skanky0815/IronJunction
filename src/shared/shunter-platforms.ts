@@ -1,3 +1,9 @@
+import { stairKeys } from './wagon-stairs';
+import { a1Keys } from './saxon-a1';
+import { a10Keys } from './saxon-a10';
+import { shortWagonKeys } from './saxon-a6';
+
+import { saxonTankKeys } from './saxon-tanks';
 import { badExpressKeys } from '../shared/bad-express';
 import { G9, G71, G72, G73, G82, G83 } from './g9-geometry';
 import { G80 } from './g80-geometry';
@@ -60,13 +66,11 @@ import { G3_FRONT, G3_TENDER_FRONT } from './g3-geometry';
 import { S9_FRONT, S9_TENDER_FRONT } from './s9-geometry';
 export const SHUNTER_PLATFORMS = new Set([
   'g',
-  'nm',
-  'esslingen',
-  'bierwagen',
+  ...stairKeys,
   'gml',
   'gmlcab',
-  'omk',
-  'ommk',
+  ...a1Keys,
+  ...a10Keys,
   'otmmk',
   'smlru',
   'smlpr',
@@ -77,14 +81,36 @@ export const SHUNTER_PLATFORMS = new Set([
   'bay309cab',
   'bay313',
   'bay313cab',
+  'seg',
+  'segcab',
+  'sax416',
+  'sax447',
+  'sax416cab',
+  'sax447cab',
+  'sax322',
+  'sax316',
+  'sax316gm98',
+  'sax316gm00',
+  'sax316gm',
+  'sax349',
+  'sax484',
+  'sax322cab',
+  'sax316cab',
+  'sax316gmcab',
+  'sax349cab',
+  'sax484cab',
   'bay349',
   'bay358',
   'bay351',
   'bay356',
   'sax15',
   'sax15grau',
+  'saxRm12',
+  'saxRm18',
   'sml',
   'ssml',
+  'saxSsml27',
+  'saxSsml53',
   'hh',
   'hhcab',
   'bay339',
@@ -93,12 +119,12 @@ export const SHUNTER_PLATFORMS = new Set([
   'bay243',
   'iic13',
   'pfw',
-  'omku',
+  ...shortWagonKeys,
   ...workVariants.map((v) => v.key),
-  'kr',
   'kessel',
+  ...saxonTankKeys,
   'v',
-  'vcab',
+
   'ot',
   'fischwagen',
   'ab3',
@@ -160,7 +186,6 @@ export const SHUNTER_PLATFORMS = new Set([
   'post',
   'post4u',
 ]);
-
 export const FRONT_STEP = { reach: 0.32, y: 1.22, top: 0.6, grip: 0.13 };
 export function gwlStand(end: number) {
   return { x: end * (gwl.half + 0.4), y: end * 0.92, z: 1.205 };
@@ -236,11 +261,11 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
   'Preußische T 0': cabLadder(-2.04, 1.34, 0.82),
   'Preußische T 1': cabLadder(-2.27, 1.34, 0.84),
   'Preußische T 2': cabLadder(-2.69, 1.34, 0.784),
-  'Preußische T 4.1': cabLadder(-3.115, 1.45, 0.875),
   'Preußische T 4.2': cabLadder(-3.115, 1.45, 0.875),
   'Sächsische V T': cabLadder(-3.71, 1.37, 0.761),
   'Sächsische XI HT': cabLadder(-4.065, 1.45, 0.875),
   'Preußische T 4.3': cabLadder(-3.115, 1.45, 0.875),
+  'Preußische T 4.1': cabLadder(-3.115, 1.45, 0.875),
   'Preußische T 11': cabLadder(-2.97, 1.5, 0.955),
   'Preußische T 20': cabLadder(-2.97 - cityOffsets.t20.cab, 1.5, 0.955),
   'Preußische T 16': cabLadder(-2.97 - cityOffsets.t16.cab, 1.5, 0.955),
@@ -271,15 +296,14 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
   'Preußische T 9.2': cabLadder(-2.97 - cityOffsets.t92.cab, 1.5, 0.955),
   ...t13Entries(cabLadder(t13Ladder.x, t13Ladder.y, t13Ladder.z)),
   ...t9Entries(cabLadder(-2.97 - cityOffsets.t93.cab, 1.5, 0.955)),
-
   'Preußische T 12': cabLadder(-2.97 - cityOffsets.t12.cab, 1.5, 0.955),
   ...earlyEntries(() => slots(-2.83, 1.41, 0.838, -g12.beam)),
   ...g12Entries(() => slots(-2.83, 1.41, 0.838, -g12.beam)),
   'Preußische G 10': slots(-3.211, 1.49, 0.905, -8.806),
   [G71.model]: goodsSlots(G71.shift),
   [G72.model]: goodsSlots(G72.shift),
-  [G83.model]: slots(-2.9 + G83.endShift, 1.49, 0.905, -8.495 + G83.endShift),
   [G82.model]: slots(-2.9 + G82.endShift, 1.49, 0.905, -8.495 + G82.endShift),
+  [G83.model]: slots(-2.9 + G83.endShift, 1.49, 0.905, -8.495 + G83.endShift),
   [G73.model]: goodsSlots(G73.shift),
   [G9.model]: goodsSlots(G9.shift),
   [G80.model]: goodsSlots(0),
@@ -356,7 +380,6 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
 };
 export const locoSlot = (model: string, end: 1 | -1) =>
   SHUNTER_LOCO_SLOTS[model]?.[end > 0 ? 'front' : 'rear'] ?? null;
-
 export function localDeck(key: LocalKey, end: number) {
   if (prCompartment(key))
     return { x: end * (localModels[key].half - 0.21), y: end * 1.72, z: 0.715 };
@@ -368,28 +391,6 @@ export function localDeck(key: LocalKey, end: number) {
     };
   return { x: end * (localModels[key].half + 0.4), y: end * 0.92, z: 1.205 };
 }
-
-export function ostbahnStand(
-  length: number,
-  end: number,
-  cab: boolean,
-  gable: boolean,
-) {
-  return cab && end > 0
-    ? { x: length / 2 - (gable ? 0.8 : 0.65), y: 0.87, z: gable ? 1.202 : 1.2 }
-    : bayPlatformStand(length, end, false);
-}
-export function bayPlatformStand(length: number, end: number, cab: boolean) {
-  const beam = length / 2 - 0.65;
-  return cab && end > 0
-    ? { x: beam - 0.35, y: 1.3, z: 0.725 }
-    : {
-        x: end * (beam + FRONT_STEP.reach),
-        y: end * FRONT_STEP.y,
-        z: FRONT_STEP.top,
-      };
-}
-
 function goodsSlots(shift: number) {
   return slots(
     -2.9 + G80.jointOffset + G80.shift + shift,

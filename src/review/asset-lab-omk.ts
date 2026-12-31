@@ -1,3 +1,7 @@
+import { saxA1Wagon } from './saxon-a1';
+const saxA1Setup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'saxa1';
 import {
   marksSetup,
   markCatalogue,
@@ -18,9 +22,14 @@ import type { LabAsset } from './asset-lab-state';
 
 export const omkSetup = () =>
   typeof location !== 'undefined' &&
-  ['wagenzeichen', 'omk', 'omk-side', 'wagen-tiefe', 'omk-kurve20'].includes(
-    new URLSearchParams(location.search).get('setup') ?? '',
-  );
+  [
+    'saxa1',
+    'wagenzeichen',
+    'omk',
+    'omk-side',
+    'wagen-tiefe',
+    'omk-kurve20',
+  ].includes(new URLSearchParams(location.search).get('setup') ?? '');
 export const omkSideSetup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'omk-side';
@@ -60,9 +69,14 @@ export function omkCatalogue(): Record<string, Definition> {
       ),
     ),
   );
-  return { ...entries, ...markCatalogue(entries['omk-side:platform']) };
+  return {
+    ...saxonEntries(entries),
+    ...entries,
+    ...markCatalogue(entries['omk-side:platform']),
+  };
 }
 export function omkStorageKey() {
+  if (saxA1Setup()) return 'ironjunction.assetLab.saxa1.v1';
   return marksSetup()
     ? 'ironjunction.assetLab.wagonMarks.v1'
     : `ironjunction.assetLab.omk${omkSideSetup() ? 'Side' : ''}.v1`;
@@ -87,7 +101,7 @@ export function omkDefaults(): LabAsset[] {
   if (omkCurveSetup()) return omkCurveDefaults();
   if (wagonDepthSetup()) return wagonDepthDefaults();
   const side = omkSideSetup(),
-    prefix = side ? 'omk-side' : 'omk-model',
+    prefix = saxA1Setup() ? 'saxa1' : side ? 'omk-side' : 'omk-model',
     angle = side ? 0 : Math.PI / 9;
   const rows = [
     ['cab', 'platform'],
@@ -113,6 +127,7 @@ export function omkDefaults(): LabAsset[] {
 }
 export function describeOmkReview() {
   if (!omkSetup()) return;
+  if (saxA1Setup()) return describeA1();
   if (marksSetup()) return showMarkStudy();
   if (omkCurveSetup()) {
     document.querySelector('.toolbar > span')!.textContent =
@@ -155,4 +170,24 @@ export function omkCaption(asset: LabAsset) {
             ? 'Rahmen'
             : 'leer';
   return `${asset.id} · ${name} · ${state}`;
+}
+
+function saxonEntries(entries: Record<string, Definition>) {
+  return Object.fromEntries(
+    Object.entries(OMK_VARIANTS).map(([variant, label]) => [
+      'saxa1:' + variant,
+      {
+        ...entries['omk-model:' + variant],
+        label: 'Sachsen · A1 · ' + label,
+        vehicle: () => saxA1Wagon(omkHasCab(variant)),
+      },
+    ]),
+  );
+}
+
+function describeA1() {
+  document.querySelector('.toolbar > span')!.textContent =
+    'Sachsen · Omk A1 · 47771 und 47772';
+  document.querySelector('footer')!.textContent =
+    'A · 47771 mit Bremserhaus · B · 47772 mit offener Bühne · 01 leer · 02 Türen offen · 03 Kohle und Rüben · 04 Schotter';
 }

@@ -13,10 +13,11 @@ export function createOmmk(
   side = false,
   fill = 1,
   mark: Railway = 'preussen',
+  number?: string,
 ) {
   const object = new Container({ label: `vehicle:ommk:${v}` });
   addOmmkMotion(object, v, omkPalette(materials), angle, side, fill);
-  lettering(object, v, angle, side, mark);
+  lettering(object, v, angle, side, mark, number);
   return object;
 }
 function lettering(
@@ -25,13 +26,22 @@ function lettering(
   angle: number,
   side: boolean,
   mark: Railway,
+  number?: string,
 ) {
   const spec = ommkSpec(v);
-  const legends = wagonLegends(
-    object,
-    angle,
-    side,
-    ownedPlate(goodsPlates.ommk(spec), mark),
-  );
+  const plate = ommkPlate(spec, mark, number);
+  const legends = wagonLegends(object, angle, side, plate);
   legends.mount();
+}
+
+export function ommkPlate(
+  spec: ReturnType<typeof ommkSpec>,
+  mark: Railway = 'preussen',
+  number?: string,
+) {
+  const plate = ownedPlate(goodsPlates.ommk(spec), mark);
+  const serial = number?.match(/^Ommk\(u\) (\d+)$/)?.[1];
+  if (serial && plate.caption && mark === 'sachsen' && !spec.high)
+    plate.caption.lines = [serial, 'Ommk(u)'];
+  return plate;
 }

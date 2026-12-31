@@ -55,6 +55,11 @@ function parkedLoads({ state, neighbourId }: Props, track: string): Load[] {
     .filter((w) => w.neighbourId === neighbourId)
     .flatMap(({ vehicleId, move, ...w }): Load[] => {
       const { number, length } = state.vehicles[vehicleId];
+      if (
+        w.track === track &&
+        state.linked?.freightRun?.relay?.wagons.includes(vehicleId)
+      )
+        return [{ kind: 'booked', text: 'Reserviert für ' + number, length }];
       if (move?.to === track)
         return [{ kind: 'booked', text: `Reserviert für ${number}`, length }];
       if (w.track !== track) return [];
@@ -94,7 +99,11 @@ function summary(loads: Load[]) {
   );
 }
 
-function Track(p: { track: YardTrack; longest: number; loads: Load[] }) {
+export function Track(p: {
+  track: Pick<YardTrack, 'id' | 'length'>;
+  longest: number;
+  loads: Load[];
+}) {
   const { track, longest, loads } = p;
   const percent = (part: number, of: number) => `${(part / of) * 100}%`;
   return (

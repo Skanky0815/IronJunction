@@ -1,3 +1,5 @@
+import { FELD_MODEL } from '../shared/beer-wagon';
+import { saxSsmlStyle } from '../shared/ssml-geometry';
 import { VIB } from '../shared/vib-geometry';
 import { WT5 } from '../shared/wt5-geometry';
 import { placedVib } from './vib-model';
@@ -268,7 +270,7 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     contains: containsIic13,
   },
   v: {
-    parts: (v) => placedA8(v.brakeCab),
+    parts: (v) => placedA8(v.brakeCab, 0, undefined, v.model),
     anchors: MODULAR_ANCHORS,
     tailPoints: (v) => a8Anchors(v.brakeCab),
     contains: containsA8,
@@ -280,7 +282,8 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     contains: containsOt,
   },
   bierwagen: {
-    parts: (v) => placedBeerWagon(v.brakeCab),
+    parts: (v) =>
+      placedBeerWagon(v.brakeCab, 0, undefined, v.model === FELD_MODEL),
     anchors: MODULAR_ANCHORS,
     tailPoints: (v) => beerAnchors(v.brakeCab),
     contains: containsBeer,
@@ -298,7 +301,7 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     contains: containsShort,
   },
   kessel: {
-    parts: (v) => placedKessel(v.brakeCab, 0, v.number),
+    parts: (v) => placedKessel(v.brakeCab, 0, v.number, v.model),
     anchors: MODULAR_ANCHORS,
     tailPoints: (v) => kesselAnchors(v.brakeCab),
     contains: containsKessel,
@@ -310,7 +313,7 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     contains: containsPfw,
   },
   ssml: {
-    parts: () => placedSsml(),
+    parts: (v) => placedSsml('empty', 0, undefined, saxSsmlStyle(v.model)),
     anchors: MODULAR_ANCHORS,
     tailPoints: ssmlAnchors,
     contains: containsSsml,

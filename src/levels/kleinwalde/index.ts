@@ -1,3 +1,4 @@
+import { branchYards } from '../network/branch-yards';
 import { menu } from './menu';
 import { tutorial } from './tutorial';
 import { trackGroup } from '../markings';
@@ -37,6 +38,7 @@ export const branch = {
 
 export const kleinwalde: LevelData = {
   id: 'kleinwalde',
+  yard: branchYards.kleinwalde,
   neighbour: { tracks: 1, dwell: 600 },
   voices: { ...regionalCrew, greetings, drivers: { 't11-01': 'max-hoffmann' } },
   timetable: { manual: localMixed },

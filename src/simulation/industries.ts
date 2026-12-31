@@ -30,6 +30,11 @@ function network(ctx: Context) {
   return 'network' in ctx ? ctx.network : ctx;
 }
 export function industry(id: IndustryId, s: Context) {
+  const branch =
+    'network' in s &&
+    s.levelId === 'falkenried' &&
+    s.linked?.freightRun?.branches?.find((site) => site.id === id);
+  if (branch) return branch;
   const data = level(s);
   return (data?.sites.find((i) => i.id === id) ??
     data?.partners?.find((i) => i.id === id))!;

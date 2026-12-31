@@ -21,7 +21,7 @@ function Good(props: {
   const { port, problem, bar, children } = props;
   return (
     <li className={problem ? 'is-problem' : ''}>
-      <CommodityIcon id={port.commodity} size={18} preview />
+      <CommodityIcon id={port.commodity} size={18} />
       <span>{portName(port)}</span>
       <b>{children}</b>
       {bar}
@@ -198,7 +198,7 @@ export function GoodsDays({ planner, day, share }: Props) {
         {shown.map((g) => (
           <tr key={g.commodity} data-testid={`day-${g.commodity}`}>
             <th scope="row">
-              <CommodityIcon id={iconOf(g.commodity)} size={18} preview />
+              <CommodityIcon id={iconOf(g.commodity)} size={18} />
               {commodityName(g.commodity)}
             </th>
             <td>{at(g.produced, share)}</td>

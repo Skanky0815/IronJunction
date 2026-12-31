@@ -1,3 +1,4 @@
+import { branchAt } from './branch-station';
 import { freightNeighbours } from './level-freight';
 import type {
   GameState,
@@ -11,7 +12,7 @@ import {
 import { stationById } from './neighbour-stock';
 import { availableWagonsForNeed, validWagonNeed } from './transfer-wagon-need';
 import { dayOf, inServiceHours } from './service-day';
-import { neighbourWait } from './industries';
+import { neighbourWait, industry } from './industries';
 import { linkedPartner } from './linked-trip';
 import { watchNeighbourStock } from './neighbour-stock-notice';
 import { emit } from './engine-events';
@@ -23,8 +24,9 @@ export function requestNeighbourWagons(
   need: WagonNeed,
 ) {
   if (
-    !freightNeighbours(s).includes(neighbourId) ||
-    !stationById(s.network, neighbourId) ||
+    (!branchAt(s, neighbourId) &&
+      (!freightNeighbours(s).includes(neighbourId) ||
+        !stationById(s.network, neighbourId))) ||
     !validWagonNeed(s, neighbourId, need)
   )
     throw Error(
@@ -35,10 +37,7 @@ export function requestNeighbourWagons(
     neighbourId,
     need: structuredClone(need),
   });
-  emit(
-    s,
-    `${stationById(s.network, neighbourId)!.name}: Wagenbedarf gemeldet.`,
-  );
+  emit(s, `${industry(neighbourId, s).name}: Wagenbedarf gemeldet.`);
 }
 
 export function cancelNeighbourWagonRequest(s: GameState, requestId: string) {
@@ -74,6 +73,12 @@ export function tickNeighbourStock(s: GameState, dt: number) {
   )
     return;
   releasePurchases(s);
+  for (const { id } of s.linked?.freightRun?.branches ?? []) {
+    if (branchAt(s, id) && !neighbourWait(id, s.time, s)) {
+      prepareRequests(s, id);
+      prepareNeighbourStock(s, id);
+    }
+  }
   for (const id of freightNeighbours(s)) {
     if (
       !stationById(s.network, id) ||

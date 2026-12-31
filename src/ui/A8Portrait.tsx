@@ -1,16 +1,20 @@
+import { saxA8Style } from '../shared/saxon-a8';
 import { useEffect, useRef, useState } from 'react';
 import { placedA8, a8Plates } from '../rendering/a8-model';
 import { mountWagonPortrait } from '../rendering/g10-portrait';
 type Props = { model: string } & Parameters<typeof a8Plates>[0];
 export function A8Portrait(props: Props) {
-  const { model, brakeCab, administration, number } = props;
+  const { model, brakeCab } = props;
+  const style = saxA8Style(model);
+  const administration = style ? 'sachsen' : props.administration;
+  const number = props.number ?? style?.number;
   const host = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
   useEffect(
     () =>
       mountWagonPortrait(
         host.current!,
-        placedA8(brakeCab),
+        placedA8(brakeCab, 0, undefined, model),
         a8Plates({ brakeCab, administration, number }),
         () => setFailed(true),
       ),

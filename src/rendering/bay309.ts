@@ -6,7 +6,7 @@ import {
   type FlatWagonLoad,
 } from './flat-wagon-spec';
 import { box, tube, surface } from './platform-primitives';
-import { endFittings } from './goods-wagon-frame';
+import { openWagonEnd } from './goods-wagon-frame';
 import { bulkCargo } from './cargo-loads';
 import { planks, post, headPlanks, bay310Plates } from './bay310';
 import { ostbahnFrame, ostbahnCab } from './bay313';
@@ -59,16 +59,7 @@ function deck(h: number, origin: ReturnType<typeof point>) {
 function ends(s: FlatWagonSpec) {
   const { halfDeck: h, bodyShift: shift } = s;
   return sides.flatMap((d) => [
-    part(
-      'bay309:end:' + d,
-      endFittings(
-        d,
-        false,
-        true,
-        s.cab && d > 0 ? 'none' : { x: 0.038, y: 1.21 },
-      ),
-      point(flatFrameEnd(s, d)),
-    ),
+    part('bay309:end:' + d, openWagonEnd(d, s.cab), point(flatFrameEnd(s, d))),
     part(
       'bay309:head:' + d,
       head(d),

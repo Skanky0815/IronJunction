@@ -146,11 +146,10 @@ export function loadSymbol(id: string) {
   return symbols.has(key) ? key : undefined;
 }
 
-type Props = { id: string; size?: number; preview?: boolean };
+type Props = { id: string; size?: number };
 
-export function CommodityIcon({ id, size = 16, preview = false }: Props) {
+export function CommodityIcon({ id, size = 16 }: Props) {
   const key = loadSymbol(id);
-  if (key === 'Bier' && !preview) return null;
   const motif = key ? symbols.get(key) : undefined;
   return (
     <CommodityGlyph size={size}>

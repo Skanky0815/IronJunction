@@ -1,3 +1,5 @@
+import { saxA7Style } from '../shared/saxon-a7';
+import { saxA6Style } from '../shared/saxon-a6';
 import { workBody } from './work-wagon-body';
 import { workSpec, workStand, workPlates } from './work-wagon-spec';
 import { bulkLoadOf, type BulkLoad } from './cargo-bed';
@@ -17,8 +19,9 @@ import { bogieTrackPose } from './cc-track-pose';
 import { wagonRunningGear } from './goods-wagon-running-gear';
 import { endFittings } from './goods-wagon-frame';
 import { grabLoop, wagonStepAnchor } from './goods-wagon-steps';
-import { ownedPlate } from './goods-wagon-plates';
-import { shelterBounds, shortCab, shortStep } from './short-wagon-cab';
+import { ownedPlate, type WagonPlate } from './goods-wagon-plates';
+import { workDeckStand, shelterStand } from '../shared/open-wagon-stands';
+import { shelterBounds, shortCab } from './short-wagon-cab';
 import { RAIL_LEVEL } from './track-style';
 import {
   floor,
@@ -44,9 +47,13 @@ type Short = Pick<Vehicle, 'model'> &
       'brakeCab' | 'number' | 'administration' | 'load' | 'capacity' | 'cargo'
     >
   >;
+const isKr = (v: Short) => v.model === a7.model || !!saxA7Style(v.model);
 export const isShortWagon = (v: Pick<Vehicle, 'kind' | 'model'>) =>
   v.kind === 'wagon' &&
-  (v.model === a6.model || v.model === a7.model || workClasses.has(v.model));
+  (v.model === a6.model ||
+    !!saxA6Style(v.model) ||
+    isKr(v) ||
+    workClasses.has(v.model));
 export const shortFill = (v: Short) =>
   Math.round(
     Math.min(
@@ -57,12 +64,12 @@ export const shortFill = (v: Short) =>
   ) / 20;
 
 export function shortBulkLoad(v: Short): BulkLoad {
-  if (v.model === a7.model) return 'limestone';
+  if (isKr(v)) return 'limestone';
   return bulkLoadOf(v.cargo ?? '') ?? 'coal';
 }
 
 function layout(v: Short) {
-  const kr = v.model === a7.model,
+  const kr = isKr(v),
     work = workSpec(v.model),
     c = workClasses.get(v.model) ?? (kr ? a7 : a6),
     cab = !work && !!v.brakeCab;
@@ -137,29 +144,32 @@ export function shortAnchors(v: Short): Record<string, Vec3> {
   ]);
 }
 
-export function shortPlates(v: Short) {
+export function shortPlates(v: Short): WagonPlate[] {
   const { kr, shift, work, height } = layout(v);
+  const km = saxA7Style(v.model);
   const number =
-    v.number?.match(/\d[\d ]*$/)?.[0] ??
+    (v.number ?? saxA6Style(v.model)?.number)?.match(/\d[\d ]*$/)?.[0] ??
+    km?.number ??
     (work ? work.number : kr ? '52134' : '54713');
   if (work) return workPlates(work, number, v.administration);
-  const offset = 1.71;
+  if (km) return [kmPlate(number, shift, height, km.letteringYear === 1922)];
+  const mark = kr ? 'Kr' : saxA6Style(v.model) ? 'Omk(u)' : 'Omk[u]';
   return [
     ownedPlate(
       {
-        x: shift - offset,
-        reverseX: shift + offset,
+        x: shift - 1.71,
+        reverseX: shift + 1.71,
         y: 1.529,
         z: height - 0.217,
         height: 0.207,
         mark: 'preussen',
         caption: {
           district: kr ? 'Elberfeld' : 'Magdeburg',
-          lines: [number, kr ? 'Kr' : 'Omk[u]'],
+          lines: [number, mark],
           size: kr ? 0.11 : 0.137,
         },
       },
-      v.administration,
+      saxA6Style(v.model) ? 'sachsen' : v.administration,
     ),
   ];
 }
@@ -255,7 +265,12 @@ export function placedShort(v: Short, yaw = 0, open = 0, front = 0) {
       origin: transform(p.origin, point(shift), 0),
     })),
   ];
-  return placeAssembly({ id: 'short', parts }, {});
+  const early =
+    saxA6Style(v.model) || saxA7Style(v.model)?.letteringYear === 1913;
+  return placeAssembly(
+    { id: 'short', parts: early ? parts.map(saxonIron) : parts },
+    {},
+  );
 }
 
 export function shortBounds(v: Short, angle: number, lift = 0) {
@@ -316,6 +331,49 @@ function workCorners(work: ReturnType<typeof workSpec> | null, cargo?: string) {
 
 function shunterStep(v: Short, end: number, x: number) {
   const { work, cab } = layout(v);
+  if (work?.stand === 'platform' && end > 0) return workDeckStand;
   if (work?.braked && end > 0) return point(2.5, 1.3, 0.725);
-  return cab && end > 0 ? shortStep(x) : wagonStepAnchor(end, x, end);
+  return cab && end > 0 ? shelterStand(x) : wagonStepAnchor(end, x, end);
+}
+
+const saxonIronColors = new Map([
+  [0x984b3d, 0x684136],
+  [0x773b30, 0x4e3028],
+  [0x803e32, 0x553629],
+  [0x823c30, 0x59382e],
+  [0x77382e, 0x4e3028],
+  [0x914337, 0x614033],
+  [0xb76455, 0x875745],
+  [0xa35042, 0x754836],
+  [0xc07b61, 0x97644f],
+]);
+function saxonIron(p: Part): Part {
+  return {
+    ...p,
+    shapes: p.shapes.map((shape) => {
+      const color = saxonIronColors.get(shape.color);
+      return color === undefined ? shape : { ...shape, color };
+    }),
+  };
+}
+
+function kmPlate(
+  number: string,
+  shift: number,
+  height: number,
+  late: boolean,
+): WagonPlate {
+  return {
+    x: shift - 1.71,
+    reverseX: shift + 1.71,
+    y: 1.529,
+    z: height - 0.217,
+    height: late ? 0 : 0.207,
+    mark: late ? null : 'sachsen',
+    caption: {
+      district: '',
+      lines: late ? ['Sachsen', number, 'Km'] : [number, 'Km'],
+      size: 0.11,
+    },
+  };
 }

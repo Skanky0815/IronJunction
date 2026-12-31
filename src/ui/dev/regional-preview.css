@@ -1,0 +1,62 @@
+.express-preview {
+  position: absolute;
+  top: 124px;
+  max-height: calc(100% - 150px);
+  overflow: auto;
+  left: 18px;
+  z-index: 20;
+  background: var(--plan-paper);
+  border: 1px solid var(--plan-edge);
+  color: var(--plan-ink);
+  padding: 12px;
+  width: min(370px, 85vw);
+  font-size: 13px;
+  line-height: 1.65;
+  box-shadow: 0 4px 16px var(--plan-shadow);
+}
+.express-preview summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.express-preview table {
+  width: 100%;
+  margin: 8px 0;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.express-preview th,
+.express-preview td {
+  text-align: left;
+  padding: 1px 5px;
+}
+.express-preview thead,
+.express-preview nav {
+  border-block: 1px solid var(--plan-platform);
+}
+.express-preview .current {
+  color: var(--instrument-white);
+  background: var(--green-800-ink);
+}
+.express-preview nav {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding: 4px 0;
+  border-bottom: 0;
+}
+.express-preview a {
+  color: var(--green-800-ink);
+}
+@media (max-height: 520px) {
+  .express-preview {
+    padding: 6px 10px;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .express-preview table {
+    margin: 4px 0;
+  }
+  .express-preview nav {
+    margin-top: 4px;
+  }
+}

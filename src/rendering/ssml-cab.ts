@@ -9,14 +9,14 @@ import { flatWagonCab } from './flat-wagon-cab';
 import { flatWagonPart as part, FLAT_RED } from './flat-wagon-spec';
 import { SSML as S, ssmlFlatSpec } from './ssml-spec';
 const roofHeight = (x: number) => 3.08 - x * 0.16;
-export function ssmlCab() {
+export function ssmlCab(extra = 0) {
   const shapes = {
-    'flat:cab-roof': roof(),
-    'flat:cab-roof-infill': cap(),
-    'flat:cab-walls': ssmlCabWalls(),
+    'flat:cab-roof': roof(extra),
+    'flat:cab-roof-infill': cap(extra),
+    'flat:cab-walls': ssmlCabWalls(extra),
   };
   return [
-    ...flatWagonCab(ssmlFlatSpec).map((p) => ({
+    ...flatWagonCab(ssmlFlatSpec, extra).map((p) => ({
       ...p,
       ...(p.parent === 'flat'
         ? { origin: point(p.origin.x - 0.14, p.origin.y, p.origin.z) }
@@ -48,24 +48,24 @@ function supports() {
     ),
   );
 }
-function roof() {
+function roof(extra: number) {
   return prism(
     -0.04,
     0.75,
     0.68,
-    (x) => roofHeight(x) - 0.035,
-    roofHeight,
+    (x) => roofHeight(x) + extra - 0.035,
+    (x) => roofHeight(x) + extra,
     0x44483f,
     'wagonRoof',
   );
 }
-function cap() {
+function cap(extra: number) {
   return prism(
     0.04,
     0.68,
     0.635,
-    () => 2.925,
-    (x) => roofHeight(x) - 0.038,
+    () => 2.925 + extra,
+    (x) => roofHeight(x) + extra - 0.035,
     FLAT_RED,
     'coachPaint',
   );

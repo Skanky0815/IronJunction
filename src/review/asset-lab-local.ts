@@ -14,6 +14,7 @@ import {
   baden90,
   badenCi,
   badenBogieCar,
+  baden99Car,
   badenWideCar,
 } from '../shared/baden-local';
 import { earlyCar } from '../shared/wue-early';
@@ -50,13 +51,16 @@ export const pr86Setup = () =>
 export const gwlSetup = () => matchesSetup('bay-gwl');
 export const packSetup = () => matchesSetup('bay-pack');
 export const badenWideSetup = () => matchesSetup('bad-02');
-export const badenFourSetup = () => matchesSetup('bad-vier');
+export const baden99Setup = () => matchesSetup('bad-99');
+export const badenFourSetup = () => matchesSetup('bad-vier') || baden99Setup();
+export const cidSetup = () => matchesSetup('bad-87');
 export const badenCiSetup = () => matchesSetup('bad-ci');
 export const baden90Setup = () => matchesSetup('bad-95');
 export const baden11Setup = () => matchesSetup('bad-11');
 export const badenSetup = () =>
   badenWideSetup() ||
   badenFourSetup() ||
+  cidSetup() ||
   badenCiSetup() ||
   baden90Setup() ||
   baden11Setup() ||
@@ -131,7 +135,9 @@ function localSelection(k: LocalKey) {
   if (prLongSetup()) return Object.hasOwn(pr84, k);
   if (pr86Setup()) return Object.hasOwn(prExtraSetup() ? prExtra : prOpen, k);
   if (badenWideSetup()) return badenWideCar(k);
+  if (baden99Setup()) return baden99Car(k);
   if (badenFourSetup()) return badenBogieCar(k);
+  if (cidSetup()) return k === 'badCid87' || k === 'badCi92';
   if (badenCiSetup()) return Object.hasOwn(badenCi, k);
   if (baden90Setup()) return Object.hasOwn(baden90, k);
   if (badenSetup())
@@ -274,7 +280,9 @@ function platformTitle() {
   if (prExtraSetup()) return 'Preußen · Ci pr 86b und Di pr 86';
   if (pr86Setup()) return 'Preußen · BCi pr 86 und Ci pr 86';
   if (badenWideSetup()) return 'Baden · ABBi 1903, ABCCi und CCi 1902';
+  if (baden99Setup()) return 'Baden · ABBi und CCi 1899';
   if (badenFourSetup()) return 'Baden · ABBi 1896 und CCi 1897';
+  if (cidSetup()) return 'Baden · Ci bad 92 und Cid 87 Nr. 7963';
   if (badenCiSetup()) return 'Baden · Ci bad 92 und Ci bad 10';
   if (baden90Setup()) return 'Baden · BCi bad 95 und Bi bad 98';
   if (baden11Setup()) return 'Baden · BCi bad 11 und Di bad 11';

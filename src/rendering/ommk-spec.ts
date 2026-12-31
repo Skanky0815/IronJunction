@@ -1,3 +1,4 @@
+import { a10CabOffset } from '../shared/saxon-a10';
 import { point, type Part } from './modular/assembly';
 import type { BulkSuffix } from './cargo-bed';
 type OmmkBody = 'normalCab' | 'normalPlain' | 'highCab';
@@ -48,7 +49,7 @@ export function ommkSpec(variant: OmmkVariant) {
     bodyEnd: high ? 3.2 : 3.9,
     bodyLength: high ? 7.1 : 7.8,
     bodyCenter: high ? -0.35 : 0,
-    center: cab && !high ? 0.35 : 0,
+    center: cab && !high ? a10CabOffset : 0,
     length: cab && !high ? 9.8 : 9.1,
   };
 }

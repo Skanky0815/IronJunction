@@ -1,3 +1,9 @@
+import {
+  saxNSetup,
+  saxNCatalogue,
+  saxNDefaults,
+  describeSaxN,
+} from './saxon-n';
 import { esslingenCatalogue } from './asset-lab-esslingen';
 import { wagonClasses } from '../simulation/wagon-classes';
 import { wagonVehicle } from '../simulation/wagon-vehicles';
@@ -12,12 +18,14 @@ const views = [
   ['open', 'Entladung', Math.PI / 12],
 ] as const;
 export const nmSetup = () =>
-  typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'nm';
+  saxNSetup() ||
+  (typeof location !== 'undefined' &&
+    new URLSearchParams(location.search).get('setup') === 'nm');
 
 export function nmCatalogue(): Record<string, Definition> {
   return {
     ...esslingenCatalogue(),
+    ...saxNCatalogue(),
     ...Object.fromEntries(
       views.map(([key, label]) => [
         'nm:' + key,
@@ -42,6 +50,7 @@ export function nmCatalogue(): Record<string, Definition> {
 }
 
 export function nmDefaults(): LabAsset[] {
+  if (saxNSetup()) return saxNDefaults();
   return [
     ...views.map(([key, , angle], i) => ({
       id: 'NM' + (i + 1),
@@ -55,6 +64,7 @@ export function nmDefaults(): LabAsset[] {
 }
 
 export function describeNm() {
+  if (saxNSetup()) return describeSaxN();
   document.querySelector('.toolbar > span')!.textContent =
     'Nm · Kühlwagen · Privatwagen 18713';
   document.querySelector('footer')!.textContent =

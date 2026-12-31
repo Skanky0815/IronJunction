@@ -1,3 +1,6 @@
+import { brakeCabPersonnel } from './brake-cab-personnel';
+import { placedFlatWagon } from './flat-wagon-model';
+import { omkLayer } from './omk-paint';
 import { railwayCodes, type Railway } from '../shared/railways';
 import { flatPlates } from './goods-wagon-plates';
 import { wagonLegends } from './goods-wagon-lettering';
@@ -21,24 +24,30 @@ export function createFlatWagon(
   side = false,
   mark: Railway = 'preussen',
   number?: string,
+  previewBrakeman?: 1 | -1,
 ) {
   const object = new Container({ label: 'vehicle:flat:' + v });
   addFlatWagonMotion(object, v, load, omkPalette(materials), angle, side);
-  addLettering(object, v, angle, side, mark, number);
+  if (previewBrakeman) {
+    const crew = brakeCabPersonnel(
+      placedFlatWagon(v, load, angle),
+      previewBrakeman,
+    );
+    object.addChild(omkLayer(crew, materials, side));
+  }
+  const plates = flatPlates(v, mark, number);
+  addLettering(wagonLegends(object, angle, side, plates), v, angle, mark);
   return releaseModelResources(object);
 }
 function addLettering(
-  object: Container,
+  legends: ReturnType<typeof wagonLegends>,
   v: FlatWagonVariant,
   angle: number,
-  side: boolean,
   mark: Railway,
-  number?: string,
 ) {
   const s = flatWagonSpec(v);
-  const plates = flatPlates(v, mark, number);
-  const legends = wagonLegends(object, angle, side, plates);
-  if (v.startsWith('bay') || s.variant === 'sax15') return legends.mount();
+  if (v.startsWith('seg')) return segEnds(legends, s, angle);
+  if (/^(bay|sax)/.test(v)) return legends.mount();
   for (const sign of [-1, 1])
     for (const label of flatWagonLabels(s.rail, mark))
       legends.add(
@@ -74,4 +83,24 @@ function letteringPoint(
   sign: number,
 ) {
   return point(x - s.shift, sign * (s.halfWidth + 0.045), s.rail ? 1.1 : 1.48);
+}
+
+function segEnds(
+  legends: ReturnType<typeof wagonLegends>,
+  s: ReturnType<typeof flatWagonSpec>,
+  angle: number,
+) {
+  for (const end of [-1, 1]) {
+    const x = end * (s.halfDeck + 0.044) - s.bodyShift;
+    legends.add(
+      { text: 'Südd. Eisenb.-Ges.', fill: 0xe7e1d1, anchor: [0.5, 0.5] },
+      wallSpec(
+        point(s.cab && end > 0 ? -0.94 : 0, x, 1.74),
+        angle - Math.PI / 2,
+        end,
+        0.045 / 32,
+      ),
+    );
+  }
+  return legends.mount();
 }

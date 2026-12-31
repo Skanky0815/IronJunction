@@ -1,3 +1,4 @@
+import { saxA1Keys } from '../shared/saxon-a1';
 import { labMark } from './asset-lab-wagon-marks';
 import { omkCurveSetup, omkCurveTrack } from './asset-lab-omk-curve';
 import { labWagonDepth } from './asset-lab-wagon-depth';
@@ -32,6 +33,11 @@ export function drawLabOmk(view: LabView, asset: LabAsset, state: LabState) {
 function createLabOmk(view: LabView, asset: LabAsset) {
   const car = new Container(),
     side = asset.kind.startsWith('omk-side:');
+  const sax =
+    asset.kind.startsWith('saxa1:') ||
+    saxA1Keys.includes(asset.kind.split(':')[1])
+      ? definition(asset.kind).vehicle?.()
+      : undefined;
   const angle = side ? (Math.cos(asset.angle) < 0 ? Math.PI : 0) : asset.angle;
   car.addChild(
     omkCurveSetup() && /^W\d+$/.test(asset.id)
@@ -44,7 +50,8 @@ function createLabOmk(view: LabView, asset: LabAsset) {
       side,
       1,
       labWagonDepth(asset.kind),
-      labMark(asset.kind),
+      sax?.administration ?? labMark(asset.kind),
+      sax?.number,
     ),
   );
   return car;

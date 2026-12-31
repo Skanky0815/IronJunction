@@ -1,4 +1,6 @@
+import { branchYards } from '../network/branch-yards';
 import { regionalLines } from '../network/regional';
+import { forestUnits } from '../network/branch-passenger';
 import type { LevelData } from '../catalog';
 import { sharedGreetings } from '../greetings';
 import { regionalCrew } from '../voices';
@@ -26,6 +28,7 @@ const regional = regionalLines([
   },
   {
     id: 'Waldbahn',
+    units: forestUnits,
     consist: 'rwald',
     track: 'R2',
     head: 260,
@@ -37,6 +40,7 @@ const regional = regionalLines([
 const { express, rapid } = harbourTimetable;
 export const rosenburg: LevelData = {
   id: 'rosenburg',
+  yard: branchYards.rosenburg,
   neighbour: { tracks: 6, dwell: 480 },
   layout,
   links,

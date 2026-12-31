@@ -44,7 +44,7 @@ function Row({ planner, b }: { planner: Planner; b: GoodsBalance }) {
     <tbody data-testid={`goods-${b.commodity}`}>
       <tr>
         <th scope="row">
-          <CommodityIcon id={iconOf(b.commodity)} size={18} preview />
+          <CommodityIcon id={iconOf(b.commodity)} size={18} />
           {commodityName(b.commodity)}
         </th>
         <td>{isNeed(b.commodity) ? '–' : tonnes(b.supply)}</td>

@@ -1,7 +1,12 @@
 import { activeRoute } from './district-plan';
 import { levelData, stationLevels } from '../levels/catalog';
 import { NEIGHBOURS } from '../levels/network/rail-network';
-import type { Route, LineId } from '../levels/network/timetable';
+import {
+  harbourTimetable,
+  regionalExpressSeconds,
+  type Route,
+  type LineId,
+} from '../levels/network/timetable';
 import { connectionForService } from '../levels/network/connections';
 import { lineRun } from './line-run';
 import { jobRoute } from './line-plan';
@@ -22,6 +27,8 @@ function dwellAt(
   forward: boolean,
 ) {
   const level = levelData(route.calls[index]);
+  if (forward && route.connection?.station === level.id)
+    return route.connection.dwell;
   const job = routeJob(level, service, route);
   if (!job || job.kind === 'manual')
     throw Error('Fehlender Linienhalt in ' + level.station.name);
@@ -45,6 +52,27 @@ export function sectionTimes(route: Route) {
     throw Error('Ungültige Fahrzeit im Netzfahrplan.');
   return sections;
 }
+export function regionalExpressPlan(route: Route, forward: boolean) {
+  const { west, east } = regionalExpressSeconds;
+  const sections = forward ? west : [...east].reverse();
+  return { ...route, sections };
+}
+
+export function timedPlan(
+  s: GameState,
+  route: Route,
+  service: LineId,
+  forward: boolean,
+) {
+  if (
+    s.linked?.regional && !s.linked.forestRun &&
+    service === 'express' &&
+    routeKey(route) === routeKey(harbourTimetable.express)
+  )
+    return regionalExpressPlan(route, forward);
+  return route;
+}
+
 export function networkCalls(
   route: Route,
   service: LineId,
@@ -133,8 +161,9 @@ function dailyTrains(
   const service = job.service;
   return dailyPattern(level, job, route, s.time).map(
     ({ slot, forward, number, category }) => {
-      const calls = route.sections
-        ? networkCalls(route, service, forward, slot)
+      const plan = timedPlan(s, route, service, forward);
+      const calls = plan.sections
+        ? networkCalls(plan, service, forward, slot)
         : calculatedCalls(s, route, service, forward, slot);
       return row(calls, slot, number, category);
     },

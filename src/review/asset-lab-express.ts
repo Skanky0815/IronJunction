@@ -12,7 +12,9 @@ import {
   baden11Setup,
   baden90Setup,
   badenCiSetup,
+  cidSetup,
   badenFourSetup,
+  baden99Setup,
   badenWideSetup,
   prSeriesSetup,
   prComparison,
@@ -299,7 +301,9 @@ export function expressKey() {
   if (prExtraSetup()) return 'ironjunction.assetLab.pr-86b.v1';
   if (pr86Setup()) return 'ironjunction.assetLab.pr-86.v1';
   if (badenWideSetup()) return 'ironjunction.assetLab.bad-02.v1';
+  if (baden99Setup()) return 'ironjunction.assetLab.bad-99.v1';
   if (badenFourSetup()) return 'ironjunction.assetLab.bad-vier.v2';
+  if (cidSetup()) return 'ironjunction.assetLab.bad-87.v1';
   if (badenCiSetup()) return 'ironjunction.assetLab.bad-ci.v1';
   if (baden90Setup()) return 'ironjunction.assetLab.bad-95.v1';
   if (baden11Setup()) return 'ironjunction.assetLab.bad-11.v1';

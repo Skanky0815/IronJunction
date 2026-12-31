@@ -11,8 +11,8 @@ import {
 import {
   badenCar,
   badenCars,
-  badenWide,
   badenWideCar,
+  baden99Car,
   baden90,
   badenBogieCar,
   badenTruck,
@@ -142,12 +142,15 @@ export const swabianModels = {
   },
 };
 export const localTruck = (v: LocalKey) =>
-  badenWideCar(v)
-    ? { bogieBase: v === 'badABCCi02' ? 11.4 : 11.6, axleBase: 2.5 }
-    : badenBogieCar(v)
-      ? badenTruck
-      : americanTruck;
+  baden99Car(v)
+    ? { bogieBase: 11, axleBase: 2.5 }
+    : badenWideCar(v)
+      ? { bogieBase: v === 'badABCCi02' ? 11.4 : 11.6, axleBase: 2.5 }
+      : badenBogieCar(v)
+        ? badenTruck
+        : americanTruck;
 export const american = (v: LocalKey) =>
+  baden99Car(v) ||
   badenWideCar(v) ||
   badenBogieCar(v) ||
   earlyCar(v) ||
@@ -161,13 +164,14 @@ export const releasedPlatforms = {
   ...badenCars,
   ...prReleased,
 };
-export const platformBodies = { ...releasedPlatforms, ...badenWide };
+export const platformBodies = releasedPlatforms;
 export type PlatformCoachKey = keyof typeof platformBodies;
 export const localModels = { ...localCars, ...platformBodies };
 export type LocalKey = keyof typeof localModels;
 export const platformBody = (v: LocalKey): v is PlatformCoachKey =>
   Object.hasOwn(platformBodies, v);
 export function localBase(v: LocalKey) {
+  if (v === 'badCid87') return 5.5;
   if (v === 'badCi92') return 6.5;
   if (v === 'prBC91Car' || v === 'prPwi99' || Object.hasOwn(prAB96, v))
     return 6.5;

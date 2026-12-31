@@ -3,7 +3,7 @@ import { turnTable } from './turntable';
 import { controlCab, guardCab } from './cab';
 import { transferDraftHandlers } from './transfer-draft-commands';
 import { handToLineEngine } from './line-engine';
-import { guardLinked } from './linked-trip';
+import { guardLinked, requestRegionalFreight } from './linked-trip';
 import { dispatchShunting } from './shunting-dispatch';
 import { attachExpressGoods } from './express-goods-attach';
 import { startStationCargo } from './station-loading';
@@ -279,6 +279,7 @@ function createGlobalHandlers(): GlobalHandlers {
   return {
     attachExpressGoods: (s, c) => attachExpressGoods(s, c.consistId),
     stationCargo: startStationCargo,
+    regionalFreight: requestRegionalFreight,
     loadQuarry,
     lockDetectedRoute,
     prepareRoute,

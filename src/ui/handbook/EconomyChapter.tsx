@@ -29,11 +29,11 @@ function IndustrySection() {
         Ladehof an G4 oder den Dg nach Falkenried. Bringe offene Wagen mit der T
         16.1 von G1 zur Kohleverladung auf K2 oder K3. Beide Gleise teilen sich
         den Vorrat und können gleichzeitig laden. Auf K1 am roten Speicher lädst
-        du Fisch in den Nm oder den sächsischen Fischwagen, auf F1 Schnittholz
-        auf Rungenwagen. Gedeckte Wagen laden Kartoffeln auf F2 und Stückgut auf
-        L1. Stelle die Wagen vollständig zwischen die Markierungen und kupple
-        die Lok ab. Auf K1 und F1 kannst du beidseits der Weiche laden. Halte
-        die Weiche frei.
+        du Fisch in den Nm, den sächsischen Wärmeschutzwagen N oder den
+        Fischwagen, auf F1 Schnittholz auf Rungenwagen. Gedeckte Wagen laden
+        Kartoffeln auf F2 und Stückgut auf L1. Stelle die Wagen vollständig
+        zwischen die Markierungen und kupple die Lok ab. Auf K1 und F1 kannst du
+        beidseits der Weiche laden. Halte die Weiche frei.
       </p>
       <HarbourGoods />
       <TownSupply />

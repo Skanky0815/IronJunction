@@ -1,3 +1,6 @@
+import { FreightPreview } from '../dev/FreightPreview';
+import { ForestPreview } from '../dev/ForestPreview';
+import { RegionalPreview } from '../dev/RegionalPreview';
 import { OfficePreview } from '../dev/OfficePreview';
 import { LinkedPanel } from '../linked/LinkedPanel';
 import { MenuLayer } from '../menu/MenuLayer';
@@ -47,6 +50,19 @@ function DayDialogs({ ctx }: { ctx: AppCtx }) {
   );
 }
 
+function Previews({ ctx }: { ctx: AppCtx }) {
+  const train = ctx.state.linked?.regional?.train;
+  return (
+    <>
+      {__TEST_LEVELS__ && train && !ctx.state.linked?.forestRun && <RegionalPreview train={train} />}
+      {__TEST_LEVELS__ && <FreightPreview ctx={ctx} />}
+      {__TEST_LEVELS__ && <ForestPreview state={ctx.state} />}
+      <TrainTemplatesDialog ctx={ctx} />
+      <OfficePreview />
+    </>
+  );
+}
+
 export function AppOverlays({ ctx, error }: { ctx: AppCtx; error: string }) {
   const { panels } = ctx.ui;
   usePauseGuard(ctx);
@@ -65,8 +81,7 @@ export function AppOverlays({ ctx, error }: { ctx: AppCtx; error: string }) {
       <CashbookDialog ctx={ctx} />
       <TransfersDialog ctx={ctx} />
       <LineOverviewDialog ctx={ctx} />
-      {DEV_TOOLS && <TrainTemplatesDialog ctx={ctx} />}
-      {DEV_TOOLS && <OfficePreview />}
+      {DEV_TOOLS && <Previews ctx={ctx} />}
       <DayDialogs ctx={ctx} />
       {panels.industryDialog && (
         <IndustryOverlay ctx={ctx} id={panels.industryDialog} />

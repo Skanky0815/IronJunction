@@ -1,3 +1,12 @@
+import { feldNumber } from '../shared/beer-wagon';
+import { saxNNumber } from '../shared/saxon-n';
+import { saxA1Style } from '../shared/saxon-a1';
+import { saxA7Style } from '../shared/saxon-a7';
+import { saxA10Number } from '../shared/saxon-a10';
+import { saxA6Number } from '../shared/saxon-a6';
+import { saxA8Style } from '../shared/saxon-a8';
+import { saxSsmlStyle } from '../shared/ssml-geometry';
+import { saxonTankNumber } from '../shared/saxon-tanks';
 import { badExpressKeys, badExpress } from '../shared/bad-express';
 import { isPrussianCc } from '../shared/coach-templates';
 import { cityNumber } from '../shared/t11-geometry';
@@ -166,6 +175,8 @@ function saxonNumber(key: keyof typeof saxCoaches, serial: number) {
   return Number(saxCoaches[key].number) + serial - 1;
 }
 const wagonStarts: Partial<Record<string, number>> = {
+  saxRm12: 47072,
+  saxRm18: 56298,
   ...Object.fromEntries(
     Object.entries({ ...releasedPlatforms, ...badExpress }).map(([id, c]) => [
       id,
@@ -181,8 +192,29 @@ const wagonStarts: Partial<Record<string, number>> = {
   saxC95: 1785,
   saxBC01: 1189,
 };
+const saxonNumbers: Record<string, number> = {
+  sax322: 16201,
+  sax316: 31501,
+  sax349: 13501,
+  sax447: 21521,
+  sax484: 25481,
+  sax416: 33542,
+};
 function pairedNumber(c: WagonClass, p: Purchase) {
+  if (c.key === 'sax316gm98' || c.key === 'sax316gm00')
+    return String((c.key === 'sax316gm98' ? 14483 : 18133) + p.serial - 1);
+  if (c.key === 'sax316gm' || c.key === 'sax316gmcab')
+    return String((c.cab === 'always' ? 70208 : 18417) + p.serial - 1);
   if (isPrussianCc(c.key)) return 'CC ' + (404 + 2 * (p.serial - 1));
+  const base = saxonNumbers[c.key.replace(/cab$/, '')];
+  if (base)
+    return String(base + 2 * (p.serial - 1) + Number(c.key.endsWith('cab')));
+  if (c.key === 'seg')
+    return String(
+      p.serial <= 3 ? 40699 + p.serial : 40702 + 2 * (p.serial - 3),
+    );
+  if (c.key === 'segcab')
+    return String(p.serial === 1 ? 40501 : 40703 + 2 * (p.serial - 2));
   if (c.key === 'bcc05' || c.key === 'bcc07')
     return 'BCC ' + (305 + 2 * (p.serial - 1));
   if (c.key === 'wueC' || c.key === 'wueCIV')
@@ -192,8 +224,30 @@ function pairedNumber(c: WagonClass, p: Purchase) {
   if (c.key === 'wueBOlive' && p.serial > 1)
     return 'B ' + (100 + 2 * (p.serial - 1));
 }
+function specialNumber(c: WagonClass, p: Purchase) {
+  if (c.key === 'feld7249') return feldNumber(p.serial);
+  const omk = saxA1Style(c.model);
+  if (omk) return 'Omk ' + (Number(omk.number) + 2 * (p.serial - 1));
+  const km = saxA7Style(c.model);
+  if (km) return 'Km ' + (Number(km.number) + 2 * (p.serial - 1));
+  const coal =
+    saxA10Number(c.model, p.serial) ?? saxA6Number(c.model, p.serial);
+  if (coal) return coal;
+  const a8 = saxA8Style(c.model);
+  if (a8) return 'Vemgz ' + (Number(a8.number) + 2 * (p.serial - 1));
+  const style = saxSsmlStyle(c.model);
+  if (style)
+    return String(
+      Number(style) + p.serial - 1 + 26 * Math.floor((p.serial - 1) / 26),
+    );
+  return (
+    saxNNumber(c.model, p.serial) ??
+    saxonTankNumber(c.key, p.serial) ??
+    pairedNumber(c, p)
+  );
+}
 function wagonNumber(c: WagonClass, p: Purchase) {
-  const paired = pairedNumber(c, p);
+  const paired = specialNumber(c, p);
   if (paired) return paired;
   const start = wagonStarts[c.key];
   const step = c.key === 'prCi86' || c.key === 'prCi86b' ? 2 : 1;

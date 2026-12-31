@@ -41,30 +41,35 @@ describe.each(['iid5', 'iid5-cab', 'a11'] as const)('%s', (variant) => {
     }
   });
 });
-describe.each(['iid5', 'iid5-cab', 'a11', 'sax15', 'sax15-grey'] as const)(
-  '%s',
-  (variant) => {
-    it('retains visible spokes on both sides and rotates around actual hinges', () => {
-      const parts = placedFlatWagon(variant, 'empty');
-      const spokes = assemblyFaces(
-        parts.filter((p) => p.id.includes('wheel-spokes:')),
+describe.each([
+  'iid5',
+  'iid5-cab',
+  'a11',
+  'sax15',
+  'sax15-grey',
+  'sax15-rm12',
+  'sax15-rm18',
+] as const)('%s', (variant) => {
+  it('retains visible spokes on both sides and rotates around actual hinges', () => {
+    const parts = placedFlatWagon(variant, 'empty');
+    const spokes = assemblyFaces(
+      parts.filter((p) => p.id.includes('wheel-spokes:')),
+    );
+    expect(spokes.some((f) => f.normal.y > 0.9)).toBe(true);
+    expect(spokes.some((f) => f.normal.y < -0.9)).toBe(true);
+    expect(Boolean(brakeCabMount(parts))).toBe(flatWagonSpec(variant).cab);
+    if (!flatWagonSpec(variant).cab) return;
+    const opened = placedFlatWagon(variant, 'empty', 0, 1);
+    for (const side of [-1, 1]) {
+      const id = 'flat:cab-door:' + side;
+      expect(assemblyAnchor(opened, id, 'hinge')).toEqual(
+        assemblyAnchor(parts, id, 'hinge'),
       );
-      expect(spokes.some((f) => f.normal.y > 0.9)).toBe(true);
-      expect(spokes.some((f) => f.normal.y < -0.9)).toBe(true);
-      expect(Boolean(brakeCabMount(parts))).toBe(flatWagonSpec(variant).cab);
-      if (!flatWagonSpec(variant).cab) return;
-      const opened = placedFlatWagon(variant, 'empty', 0, 1);
-      for (const side of [-1, 1]) {
-        const id = 'flat:cab-door:' + side;
-        expect(assemblyAnchor(opened, id, 'hinge')).toEqual(
-          assemblyAnchor(parts, id, 'hinge'),
-        );
-        const handle = assemblyAnchor(opened, id, 'handle')!;
-        expect(Math.abs(handle.y)).toBeGreaterThan(0.9);
-      }
-    });
-  },
-);
+      const handle = assemblyAnchor(opened, id, 'handle')!;
+      expect(Math.abs(handle.y)).toBeGreaterThan(0.9);
+    }
+  });
+});
 it.each(['wagen-flachwagen', 'wagen-o'])(
   'places both real axle centres on the track chord in both wagon orientations',
   (id) => {
@@ -101,7 +106,7 @@ it.each(['boards', 'logs'])('changes %s with the Saxon wagon load', (mode) => {
   }
 });
 
-it.each(['sax15', 'sax15-grey'] as const)(
+it.each(['sax15', 'sax15-grey', 'sax15-rm12', 'sax15-rm18'] as const)(
   'keeps the %s brakeman inside the cab with eyes at window height',
   (variant) => {
     const parts = placedFlatWagon(variant, 'empty');

@@ -34,7 +34,7 @@ function SiteChip(props: { planner: Planner; site: Site; start: StartDrag }) {
       onPointerDown={start({ kind: 'site', id: site.id, name: site.name })}
       onClick={() => select({ kind: 'site', id: site.id })}
     >
-      <CommodityIcon id={site.icon} size={15} preview />
+      <CommodityIcon id={site.icon} size={15} />
       <span>{site.name}</span>
       {problems.length > 0 && <ProblemMark problems={problems} />}
     </button>

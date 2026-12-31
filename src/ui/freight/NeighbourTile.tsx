@@ -5,7 +5,8 @@ import { industry } from '../../simulation/industries';
 import { stationById } from '../../simulation/neighbour-stock';
 import { trainLabel } from '../../simulation/train-numbers';
 import { serviceTrain } from '../../simulation/train-services';
-import type { AppCtx } from '../app/derive';
+import { branchAt } from '../../simulation/branch-station';
+import { clock, type AppCtx } from '../app/derive';
 import { SectionHeading } from '../common/DetailHeading';
 import { openTransfer } from '../transfers/open-transfer';
 import { tripText } from '../transfers/trip-text';
@@ -45,7 +46,7 @@ function RunningTransfer({ ctx, id }: Props) {
 
 export function NeighbourTile({ ctx, id }: Props) {
   const { state } = ctx;
-  const neighbourId = freightNeighbours(state).find((n) => n === id);
+  const neighbourId = yardId(ctx, id);
   const trips = state.transfers.trips.filter((t) => t.neighbourId === id);
   if (!industry(id, state)?.external) return null;
   if (!neighbourId && !trips.length) return null;
@@ -54,6 +55,7 @@ export function NeighbourTile({ ctx, id }: Props) {
     <div className="freight-request">
       <SectionHeading>Übergabe</SectionHeading>
       <div className="transfer-chips">
+        <RelayStatus {...{ ctx, id }} />
         <RunningTransfer {...{ ctx, id }} />
         {trips.map((trip) => (
           <OwnTrip key={trip.id} {...{ ctx, trip }} />
@@ -70,4 +72,28 @@ export function NeighbourTile({ ctx, id }: Props) {
       )}
     </div>
   );
+}
+
+function RelayStatus({ ctx, id }: Props) {
+  const run = ctx.state.linked?.freightRun;
+  const relay = run?.relay;
+  if (relay && (relay.from === id || id === 'lindenau'))
+    return (
+      <span className="transfer-chip">
+        {industry(relay.from, ctx.state).name} → Lindenau ·{' '}
+        {relay.wagons.length} Wagen · an {clock(relay.arrival)} · Gleis{' '}
+        {relay.track}
+      </span>
+    );
+  return branchAt(ctx.state, id) ? (
+    <span>
+      Wagen zuerst nach Lindenau anfordern, dort für Falkenried auswählen.
+    </span>
+  ) : null;
+}
+
+function yardId({ state }: AppCtx, id: string) {
+  return branchAt(state, id)
+    ? id
+    : freightNeighbours(state).find((n) => n === id);
 }

@@ -116,12 +116,18 @@ describe('Kassenbuch', () => {
     ['wueBC39', '22.000 M', 22000],
     ['badABBi96', '34.100 M', 34100],
     ['badCCi97', '33.000 M', 33000],
+    ['badABBi99', '34.100 M', 34100],
+    ['badABBi03', '34.100 M', 34100],
+    ['badABCCi02', '34.100 M', 34100],
+    ['badCCi99', '33.000 M', 33000],
+    ['badCCi02', '33.000 M', 33000],
     ['wueC72', '22.000 M', 22000],
     ['wueE', '16.500 M', 16500],
     ['wueE4', '16.500 M', 16500],
     ['badBCi95', '16.500 M', 16500],
     ['badBi98', '16.500 M', 16500],
     ['badBi12', '16.500 M', 16500],
+    ['badCid87', '16.500 M', 16500],
     ['badCi92', '16.500 M', 16500],
     ['badCi10', '16.500 M', 16500],
     ['badCi01', '16.500 M', 16500],
@@ -226,7 +232,7 @@ it('bestellt einen Verbandswagen bei der ausgewählten Verwaltung', () => {
     screen.getByRole('combobox', { name: /Verwaltung für Omk/ }),
     { target: { value: 'bayern' } },
   );
-  fireEvent.click(screen.getByRole('button', { name: /Omk .* kaufen/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Omk · A1 kaufen' }));
   expect(commands.at(-1)).toMatchObject({
     type: 'buyVehicle',
     administration: 'bayern',

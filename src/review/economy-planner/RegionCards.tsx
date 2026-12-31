@@ -33,7 +33,7 @@ function Exports({ planner, region }: { planner: Planner; region: Region }) {
   const goods = regionExports(planner.analysis, region).slice(0, SHOWN_GOODS);
   return goods.map((g) => (
     <p key={g.commodity} className="region-goods">
-      <CommodityIcon id={g.commodity} size={15} preview />
+      <CommodityIcon id={g.commodity} size={15} />
       {commodityName(g.commodity)}
       <span>{tonnes(g.tonnes)}</span>
     </p>

@@ -1,8 +1,7 @@
 import {
   badenCars,
-  badenWide,
+  baden99Keys,
   badenWideKeys,
-  type BadenWideKey,
   badenFourKeys,
   badenCiKeys,
   baden90Keys,
@@ -28,18 +27,14 @@ function badenVehicle(id: BadenKey) {
   });
   return { ...v, kind: 'coach' as const };
 }
-export function wideVehicle(id: BadenWideKey) {
-  const c = badenWide[id];
-  return {
-    ...badenVehicle(id === 'badCCi02' ? 'badCCi97' : 'badABBi96'),
-    id,
-    model: c.name,
-    number: c.name + ' ' + c.number,
-    length: c.length,
-  };
+export function cidTrain() {
+  return [badenEngine(), badenVehicle('badCid87'), badenVehicle('badCi92')];
+}
+export function baden99Train() {
+  return [badenEngine(), ...baden99Keys.map(badenVehicle)];
 }
 export function wideBadenTrain() {
-  return [badenEngine(), ...badenWideKeys.map(wideVehicle)];
+  return [badenEngine(), ...badenWideKeys.map(badenVehicle)];
 }
 export function badenFourTrain() {
   return [badenEngine(), ...badenFourKeys.map(badenVehicle)];
@@ -50,7 +45,7 @@ export function badenCiTrain() {
 export function olderBadenTrain() {
   return [badenEngine(), ...baden90Keys.map(badenVehicle)];
 }
-function badenEngine() {
+export function badenEngine() {
   return locomotiveVehicle(locomotiveClass(VIC.model)!, 'vic', VIC.serial);
 }
 export function badenTrain(series11 = false) {

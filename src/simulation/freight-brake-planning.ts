@@ -48,8 +48,10 @@ function length(f: Formation) {
 
 function brakedSpec(plan: PlannedFreightWagon) {
   const c = wagonClasses.find((c) => c.key === plan.spec.classKey)!;
-  if (c.brakeAlternative)
-    return { classKey: c.brakeAlternative, brakeCab: true };
+  if (c.brakeAlternative) {
+    const other = wagonClasses.find((w) => w.key === c.brakeAlternative)!;
+    return { classKey: other.key, brakeCab: other.cab !== 'none' };
+  }
   if (plan.spec.brakeCab || !wagonVariantOptions(c).brakeCab.includes(true))
     return null;
   return { ...plan.spec, brakeCab: true };

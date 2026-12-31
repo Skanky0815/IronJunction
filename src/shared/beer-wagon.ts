@@ -1,3 +1,5 @@
+export const feldNumber = (serial = 1) => String(7249 + serial - 1);
+export const FELD_MODEL = 'Bierwagen · Feldschlößchen Dresden';
 export const BEER_MODEL = 'Bayerischer Bierwagen';
 export const beerNumber = (cab: boolean) => (cab ? '601787' : '23879');
 export const BEER_DISPLAY = 'bierwagen-vorfuehrung';

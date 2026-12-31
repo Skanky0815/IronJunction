@@ -1,3 +1,4 @@
+import { FELD_MODEL } from '../shared/beer-wagon';
 import { beerBarrel, barrelCount } from './beer-barrel';
 import { vehiclePoses } from '../simulation/track';
 import { loadingSiding } from '../simulation/loading-siding';
@@ -93,7 +94,12 @@ function animation(
 }
 
 function wagonParts(v: Vehicle) {
-  const parts = placedBeerWagon(v.brakeCab);
+  const parts = placedBeerWagon(
+    v.brakeCab,
+    0,
+    undefined,
+    v.model === FELD_MODEL,
+  );
   const at = parts[0].anchors!.cargo;
   parts[0].shapes = Array.from({ length: barrelCount(v) }, (_, i) =>
     beerBarrel(
@@ -111,10 +117,11 @@ export function createWorldBeer(
   return rigidWagonScene(omkPalette(materials), wheels, {
     kind: 'bierwagen',
     parts: wagonParts,
-    appearance: (v) => String(barrelCount(v)),
+    appearance: (v) => v.model + '/' + barrelCount(v),
     pose: beerTrackPose,
     bounds: beerBounds,
-    lettering: (object, v) => beerSigns(object, 0, v.brakeCab, false, v.number),
+    lettering: (object, v) =>
+      beerSigns(object, 0, v.brakeCab, false, v.number, v.model === FELD_MODEL),
     movable,
     animation,
   });

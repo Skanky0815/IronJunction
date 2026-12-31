@@ -5,7 +5,5 @@ export function wagonGoods(model: string) {
 }
 
 export function regularGoods(model: string) {
-  return wagonGoods(model)
-    .map((g) => g.commodity)
-    .filter((id) => id !== 'Bier');
+  return wagonGoods(model).map((g) => g.commodity);
 }

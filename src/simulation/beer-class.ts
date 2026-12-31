@@ -1,5 +1,6 @@
+import { WAGON_SPEEDS } from "./wagon-speeds";
 import { ESS } from '../shared/esslingen';
-import { BEER_MODEL } from '../shared/beer-wagon';
+import { FELD_MODEL, BEER_MODEL } from '../shared/beer-wagon';
 import type { WagonClass } from './wagon-classes';
 
 export const beerClass: WagonClass = {
@@ -29,6 +30,21 @@ export const beerClass: WagonClass = {
     'Höchstgeschwindigkeit',
     'Länge über Puffer',
   ],
+};
+
+export const feldClass: WagonClass = {
+  ...beerClass,
+  key: 'feld7249',
+  maxSpeed: WAGON_SPEEDS.feld7249,
+  name: 'Bierwagen · Feldschlößchen Dresden',
+  model: FELD_MODEL,
+  since: 1895,
+  axleBase: 4,
+  length: 8.8,
+  cab: 'always',
+  withCab: undefined,
+  suppliers: ['sachsen'],
+  info: 'Isolierter Dresdner Bierwagen mit Bremserhaus und zwei Eiskästen im Dachaufsatz.',
 };
 
 export const esslingenClass: WagonClass = {

@@ -30,7 +30,7 @@ for (const variant of ['cab', 'platform'] as const)
         const b = assemblyAnchor(parts, 'omk', 'wheel:1:1')!;
         expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeCloseTo(4, 8);
         expect(a.z).toBe(0);
-        expect(assemblyAnchor(parts, 'omk', 'shunterFrontLeft')?.z).toBe(0.685);
+        expect(assemblyAnchor(parts, 'omk', 'shunterFrontLeft')?.z).toBe(1.305);
       },
     );
   });

@@ -1,3 +1,4 @@
+import { LocalStation } from './LocalStation';
 import { useCallback, useMemo, useState } from 'react';
 import { lineId } from '../../levels/network/station-graph';
 import type { AppCtx } from '../app/derive';
@@ -9,7 +10,9 @@ import { STATION_SCENE } from './map-scene';
 import { NetworkMap } from './NetworkMap';
 import { GraphStationDetail, HomeDetail } from './PlaceDetail';
 import type { HomeNetwork } from './RealmMap';
-import { StationDetail } from './StationDetail';
+import { branchAt } from '../../simulation/branch-station';
+import { industry } from '../../simulation/industries';
+import { StationDetail, StationIndustry } from './StationDetail';
 import { TrainDetail } from './TrainDetail';
 import { TrainMarkers, type LineFocus } from './TrainMarkers';
 import type { Fit } from './use-map-camera';
@@ -53,6 +56,15 @@ function Detail({
   if (train) return <TrainDetail state={ctx.state} train={train} />;
   const line = lines.find((l) => l.neighbourId === focus.station);
   if (line) return <StationDetail ctx={ctx} line={line} />;
+  if (focus.station && focus.station === homeId && ctx.state.linked?.freightRun)
+    return <LocalStation ctx={ctx} id={focus.station} />;
+  if (focus.station && branchAt(ctx.state, focus.station))
+    return (
+      <div className="line-station-detail">
+        <h3>{industry(focus.station, ctx.state).name}</h3>
+        <StationIndustry key={focus.station} ctx={ctx} id={focus.station} />
+      </div>
+    );
   if (focus.station)
     return (
       <GraphStationDetail id={focus.station} home={focus.station === homeId} />

@@ -56,7 +56,7 @@ function scene(c: CargoReviewCase, station?: StationKey) {
     local === 'kleinwalde' || local === 'westhafen'
       ? state
       : stateSubset(state, facilityTracks[site] ?? [site]);
-  s.time = LOADING_START;
+  s.time = site === 'goodsShed' ? 9 * 3600 : LOADING_START;
   const { sites, partners = [] } = stateLevel(s)!;
   s.economy = initialEconomy(s.time, [...sites, ...partners]);
   s.economy.planAt = s.time + 86400;

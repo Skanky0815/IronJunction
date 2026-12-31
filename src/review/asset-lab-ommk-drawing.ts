@@ -28,6 +28,7 @@ export function drawLabOmmk(view: LabView, a: LabAsset, state: LabState) {
 
 function createLabOmmk(view: LabView, a: LabAsset) {
   const object = new Container({ label: `vehicle:${a.kind}` });
+  const v = definition(a.kind).vehicle?.();
   const side = a.kind.startsWith('ommk-side:');
   const angle = side ? (Math.cos(a.angle) < 0 ? Math.PI : 0) : a.angle;
   object.addChild(
@@ -38,6 +39,9 @@ function createLabOmmk(view: LabView, a: LabAsset) {
         { ...view.coalMaterials, ...view.platformMaterials },
         angle,
         side,
+        1,
+        v?.administration,
+        v?.number,
       ),
     ),
   );

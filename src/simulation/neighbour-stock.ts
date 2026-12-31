@@ -41,10 +41,17 @@ export function consistsAt(s: GameState, neighbourId: string): Consist[] {
       .filter((t) => t.phase !== 'arrived')
       .map((t) => t.consistId),
   ];
-  return s.consists.filter(
-    (c) =>
-      !!c.offstage && portals.includes(c.offstage) && !services.includes(c.id),
-  );
+  const run = s.linked?.freightRun;
+  return s.consists.filter((c) => {
+    if (!c.offstage || services.includes(c.id)) return false;
+    if (run?.branches && c.vehicleIds.length === 1) {
+      const id = c.vehicleIds[0];
+      if (run.relay?.wagons.includes(id)) return false;
+      const place = s.transfers.parkedWagons.find((w) => w.vehicleId === id);
+      if (place) return place.neighbourId === neighbourId;
+    }
+    return portals.includes(c.offstage);
+  });
 }
 
 export function vehiclesAt(s: GameState, neighbourId: string): Vehicle[] {

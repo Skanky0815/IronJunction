@@ -46,6 +46,8 @@ export function wagonDoorLayers(
         point(),
         yaw,
       );
+      if (layer.position.x !== at.x || layer.position.y !== at.y)
+        changed = true;
       layer.position.set(at.x, at.y);
       changed = gpuModelOf(layer)?.place(0, 0, yaw + hinge.yaw) || changed;
     }

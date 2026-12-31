@@ -4,7 +4,7 @@ import { point } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
 import { omkPart } from './omk-geometry';
 
-export function omkBrakePlatform(cab: boolean) {
+export function omkBrakePlatform(cab: boolean, roof = omkCabRoof) {
   return [
     omkPart('brake-platform', platform(cab)),
     omkPart('hand-brake', handBrake()),
@@ -155,20 +155,63 @@ function cabinEnd(x: number) {
     box(x - 0.01, -0.25, 3.13, 0.075, 0.5, 0.035, 0x6e4532),
   ];
 }
-function roof() {
+export function omkCabRoof(start = 3.18, end = 4.18, radius = 0.68) {
   return Array.from({ length: 8 }, (_, i) => {
-    const y = -0.68 + i * 0.17,
-      next = y + 0.17;
-    const height = (v: number) => 3.7 + 0.11 * (1 - (v / 0.68) ** 2);
+    const y = -radius + (i * radius) / 4,
+      next = y + radius / 4;
+    const height = (v: number) => 3.7 + 0.11 * (1 - (v / radius) ** 2);
     return surface(
       [
-        point(3.18, y, height(y)),
-        point(4.18, y, height(y)),
-        point(4.18, next, height(next)),
-        point(3.18, next, height(next)),
+        point(start, y, height(y)),
+        point(end, y, height(y)),
+        point(end, next, height(next)),
+        point(start, next, height(next)),
       ],
       0x89938f,
       'wagonRoof',
     );
   });
+}
+
+const felt = 0x494e49;
+const edge = (x: number, y: number, d = 0) =>
+  point(x, y, 3.715 + 0.085 * (1 - (y / 0.61) ** 2) - d);
+function roofEnd(x: number, a: number, b: number) {
+  const bottom = [point(x, a, 3.68), point(x, b, 3.68)];
+  if (b < 0.61) bottom.push(edge(x, b, 0.035));
+  if (a > -0.61) bottom.push(edge(x, a, 0.035));
+  const rim = [edge(x, a), edge(x, b), edge(x, b, 0.035), edge(x, a, 0.035)];
+  return [surface(rim, felt), surface(bottom, 0x925c45, 'wagonCabWood')];
+}
+function roofStrip(i: number) {
+  const a = (i - 4) * 0.1525,
+    b = (i - 3) * 0.1525;
+  const sheet = (d: number) => [
+    edge(3.405, a, d),
+    edge(4.115, a, d),
+    edge(4.115, b, d),
+    edge(3.405, b, d),
+  ];
+  return [
+    surface(sheet(0), felt, 'wagonRoof'),
+    surface(sheet(0.035).reverse(), 0x594a39),
+    ...[3.405, 4.115].flatMap((x) => roofEnd(x, a, b)),
+  ];
+}
+export function a1CabRoof() {
+  const strips = Array.from({ length: 8 }, (_, i) => roofStrip(i));
+  return [
+    ...strips.flat(),
+    ...[-0.61, 0.61].map((y) =>
+      surface(
+        [
+          edge(3.405, y),
+          edge(4.115, y),
+          edge(4.115, y, 0.035),
+          edge(3.405, y, 0.035),
+        ],
+        felt,
+      ),
+    ),
+  ];
 }

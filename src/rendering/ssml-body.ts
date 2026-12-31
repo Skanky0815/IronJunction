@@ -3,7 +3,7 @@ import { box, tube } from './platform-primitives';
 import { flatWagonPart as part } from './flat-wagon-spec';
 import { WAGON_INNER_GRAY } from './wagon-interior-style';
 import { SSML as S } from './ssml-spec';
-export function ssmlBody() {
+export function ssmlBody(stakes = true) {
   return [
     part('deck', [
       box(
@@ -19,11 +19,11 @@ export function ssmlBody() {
     ]),
     loadingSills(),
     ...[-1, 1].flatMap((side) =>
-      Array.from({ length: 6 }, (_, i) => stake(side, i)),
+      Array.from({ length: 6 }, (_, i) => stake(side, i, stakes)),
     ),
   ];
 }
-function stake(side: number, i: number) {
+function stake(side: number, i: number, installed: boolean) {
   const x = S.rear + 0.7 + i * 2.68,
     y = side * (S.halfWidth + 0.07),
     black = 0x343b33;
@@ -31,10 +31,7 @@ function stake(side: number, i: number) {
     ...part(
       'stake:' + side + ':' + i,
       [
-        box(-0.07, -0.027, 1.22, 0.14, 0.054, 1.4, black),
-        ...[-0.055, 0.035].map((dy) =>
-          box(-0.08, dy, 1.22, 0.16, 0.02, 1.4, 0x434b3e),
-        ),
+        ...(installed ? upright(black) : []),
         box(-0.13, -0.085, 1.03, 0.26, 0.17, 0.25, black),
         tube(point(-0.12, -0.1, 1.19), point(-0.12, 0.1, 1.19), 0.028, black),
         tube(
@@ -46,7 +43,10 @@ function stake(side: number, i: number) {
       ],
       point(x, y),
     ),
-    anchors: { hinge: point(0, 0, 1.19), top: point(0, 0, 2.62) },
+    anchors: {
+      hinge: point(0, 0, 1.19),
+      ...(installed ? { top: point(0, 0, 2.62) } : {}),
+    },
   };
 }
 
@@ -66,4 +66,13 @@ function loadingSills() {
       ),
     ),
   );
+}
+
+function upright(black: number) {
+  return [
+    box(-0.07, -0.027, 1.22, 0.14, 0.054, 1.4, black),
+    ...[-0.055, 0.035].map((dy) =>
+      box(-0.08, dy, 1.22, 0.16, 0.02, 1.4, 0x434b3e),
+    ),
+  ];
 }

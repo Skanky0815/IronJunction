@@ -1,3 +1,4 @@
+import { coveredLoad } from './covered-cargo';
 import { point, project, transform } from './modular/assembly';
 import { flatWagonSpec } from './flat-wagon-spec';
 import {
@@ -22,7 +23,10 @@ export function flatWagonLoad(
 ): FlatWagonLoad {
   if (v.load <= 0) return 'empty';
   const variant = flatWagonVariant(v);
-  if (variant?.startsWith('bay309') || variant?.startsWith('bay31')) {
+  if (variant && /^sax(316|322|349)/.test(variant)) return coveredLoad(v);
+  if (variant?.startsWith('sax484') && v.cargo === 'Koks')
+    return { bulk: 'coke', fill: Math.min(1, v.load / 10) };
+  if (variant && /^(sax416|sax447|sax484|seg|bay309|bay31)/.test(variant)) {
     const bulk = bay310LoadKeys.find((key) => bay310Loads[key] === v.cargo);
     if (!bulk) return 'empty';
     const spec = cargoSpec(v.model, bay310Loads[bulk]);
@@ -39,8 +43,14 @@ export function flatWagonLoad(
 }
 
 function wagonHeight(spec: ReturnType<typeof flatWagonSpec>) {
+  if (/^sax(316|322)-cab$/.test(spec.variant)) return 4.17;
+  if (/^sax(316|322|349)/.test(spec.variant)) return 3.56;
+  if (spec.variant.startsWith('sax416')) return spec.cab ? 3.06 : 2.55;
+  if (spec.variant.startsWith('sax484')) return 2.81;
+  if (spec.variant.startsWith('sax447')) return spec.cab ? 2.45 : 2.21;
   if (spec.variant === 'bay349') return 2.75;
   if (spec.threeAxle) return 2.866;
+  if (spec.variant.startsWith('seg')) return spec.cab ? 3.15 : 2.06;
   if (spec.gable) return 3.26;
   if (spec.ostbahn) return spec.cab ? 3.2 : 2;
   if (spec.bavarian) return 3.302;

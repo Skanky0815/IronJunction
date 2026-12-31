@@ -9,6 +9,14 @@ export type Route = {
   destination: NeighbourId;
   reference?: StationKey;
   sections?: readonly number[];
+  connection?: {
+    station: StationKey;
+    feeder: string;
+    slotOffset: number;
+    dwell: number;
+    transfer: number;
+    maxWait: number;
+  };
   runningTimes?: Partial<
     Record<
       StationKey,
@@ -68,9 +76,17 @@ export const lindenauLines = {
   forest: {
     origin: 'grossstadt',
     calls: ['rosenburg', 'lindenau'],
-    sections: [660, 510, 720],
+    sections: [660, 510, 810],
     destination: 'kleinwalde',
-    first: 8 * 3600 + 1920,
+    first: 8 * 3600 + 38 * 60,
+    connection: {
+      station: 'lindenau',
+      feeder: 'Talbahn',
+      slotOffset: 24 * 60,
+      dwell: 17 * 60 + 30,
+      transfer: 90,
+      maxWait: 5 * 60,
+    },
     interval: 3600,
     numberBase: 1400,
   },
@@ -133,6 +149,10 @@ const trunk = {
   calls: ['rosenburg', 'westhafen'],
   reference: 'westhafen',
   destination: 'grossstadt',
+} as const;
+export const regionalExpressSeconds = {
+  west: [505, 640, 630],
+  east: [500, 645, 570],
 } as const;
 export const harbourTimetable = {
   passenger,

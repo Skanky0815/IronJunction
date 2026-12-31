@@ -10,6 +10,7 @@ import { wallSpec } from './lettering/lettering';
 import { placedSsml } from './ssml-model';
 import { SSML, stillSsml, type SsmlLoad, type SsmlMotion } from './ssml-spec';
 type Drawing = {
+  style?: string;
   load: SsmlLoad;
   angle: number;
   side: boolean;
@@ -29,11 +30,13 @@ export function createSsml(
   detail = false,
   game = false,
   mark: Railway = 'preussen',
+  style?: string,
+  number = style,
 ) {
   const root = new Container({ label: 'vehicle:ssml' }),
     palette = omkPalette(materials);
   const body = omkLayer(
-    ssmlDrawingParts(load, angle, motion, detail).filter(
+    ssmlDrawingParts(load, angle, motion, detail, style).filter(
       (p) => !game || !p.id.startsWith('ssml:bogie:'),
     ),
     palette,
@@ -41,8 +44,10 @@ export function createSsml(
   );
   body.cacheAsTexture(false);
   root.addChild(body);
-  remember(root, { load, angle, side, detail, game, palette }, body, motion);
-  if (!detail) addLettering(root, angle, side, mark);
+  const config = { load, angle, side, detail, game, palette, style };
+  remember(root, config, body, motion);
+  if (!detail)
+    addLettering(root, angle, side, mark, style ? number : undefined);
   return root;
 }
 function remember(
@@ -60,7 +65,7 @@ export function updateSsmlDrawing(root: Container, motion: SsmlMotion) {
   d.key = key;
   paintOmkLayer(
     d.body,
-    ssmlDrawingParts(d.load, d.angle, motion, d.detail).filter(
+    ssmlDrawingParts(d.load, d.angle, motion, d.detail, d.style).filter(
       (p) => !d.game || !p.id.startsWith('ssml:bogie:'),
     ),
     d.palette,
@@ -72,6 +77,7 @@ function addLettering(
   angle: number,
   sideView: boolean,
   mark: Railway,
+  number?: string,
 ) {
   const legends = wagonLegends(
     root,
@@ -82,8 +88,8 @@ function addLettering(
   for (const sign of [-1, 1])
     for (const [x, text] of [
       [-5.8, 'SSml   35000 kg'],
-      [0, mark === 'preussen' ? 'MAGDEBURG  88091' : '88091'],
-      [5.8, railwayCodes[mark]],
+      [0, mark === 'preussen' ? 'MAGDEBURG  88091' : (number ?? '88091')],
+      [number ? 4.8 : 5.8, railwayCodes[mark]],
     ] as const)
       legends.add(
         { text, font: 'plain', fill: 0xe7e1d1, anchor: [0.5, 0.5] },
@@ -97,8 +103,9 @@ export function ssmlDrawingParts(
   angle: number,
   motion: SsmlMotion,
   detail: boolean,
+  style?: string,
 ) {
-  const parts = placedSsml(load, angle, motion);
+  const parts = placedSsml(load, angle, motion, style);
   if (!detail) return parts;
   return parts
     .filter((p) => p.id.startsWith('ssml:bogie:1'))

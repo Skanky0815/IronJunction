@@ -1,14 +1,26 @@
-import { ostbahnStand, bayPlatformStand } from '../shared/shunter-platforms';
+import {
+  sax416Stand,
+  sax316Stand,
+  sax447Stand,
+  segStand,
+  ostbahnStand,
+  bayPlatformStand,
+} from '../shared/open-wagon-stands';
+
+import { sax316Parts } from './sax316';
+import { slideSaxonDoor } from './sax349';
+import { sax447Parts } from './sax447';
 import { bay351Parts } from './bay351';
 import { bay349Body } from './bay349';
 import { bay356Parts } from './bay356';
 import { bay358Parts } from './bay358';
 import { bay309Cover } from './bay309-cover';
 import { bay309Parts } from './bay309';
+import { kaiserstuhlParts } from './kaiserstuhl';
 import { bay313Parts } from './bay313';
 import { bay310Cargo } from './bay310-cargo';
 import { bay310Parts } from './bay310';
-import { saxonBody, saxonGrey } from './saxon-stake-wagon';
+import { saxonBody, saxonGrey, rmPaint } from './saxon-stake-wagon';
 import { wagonStepAnchor } from './goods-wagon-steps';
 import { flatWagonSpokes } from './flat-wagon-wheels';
 import { point, placeAssembly, transform, type Part } from './modular/assembly';
@@ -38,9 +50,17 @@ export function flatWagonParts(
     ...(s.gable && cover !== undefined ? [bay309Cover(s, cover)] : []),
     ...flatWagonSockets(s),
   ];
+  if (v === 'sax15-rm12' || v === 'sax15-rm18')
+    return parts.map((p) => rmPaint(p, v === 'sax15-rm12'));
   return v === 'sax15-grey' ? parts.map(saxonGrey) : parts;
 }
 function bodyParts(s: FlatWagonSpec, load: FlatWagonLoad) {
+  if (/^sax(316|322)/.test(s.variant))
+    return [...sax316Parts(s, load), ...runningGear(s)];
+  if (/^sax(349|416|447|484)/.test(s.variant))
+    return [...sax447Parts(s, load), ...runningGear(s)];
+  if (s.variant.startsWith('seg'))
+    return [...kaiserstuhlParts(s, load), ...runningGear(s)];
   if (s.gable) return [...bay309Parts(s, load), ...runningGear(s)];
   if (s.ostbahn) return [...bay313Parts(s, load), ...runningGear(s)];
   if (s.variant === 'bay351')
@@ -85,6 +105,9 @@ export function placedFlatWagon(
   doorSide = 0,
   cover?: number,
 ) {
+  const cabAngle = /^sax(316(?:gm)?|322|416)-cab$/.test(v)
+    ? 0
+    : (door * Math.PI) / 2;
   const opening = (side: number) =>
     !doorSide || side === doorSide ? (door * Math.PI) / 2 : 0;
   return placeAssembly(
@@ -94,16 +117,21 @@ export function placedFlatWagon(
       'bayDoor:1:1': -opening(1),
       'bayDoor:-1:-1': -opening(-1),
       'bayDoor:-1:1': opening(-1),
-      'cabDoor:1': (door * Math.PI) / 2,
-      'cabDoor:-1': (-door * Math.PI) / 2,
+      'cabDoor:1': cabAngle,
+      'cabDoor:-1': -cabAngle,
     },
   ).map((p) => ({
     ...p,
-    position: transform(p.position, point(), angle),
+    position: transform(slideSaxonDoor(p, door, doorSide), point(), angle),
     angle: p.angle + angle,
   }));
 }
 function flatShunterStand(s: FlatWagonSpec, end: number) {
+  if (/^sax(349|447|484)/.test(s.variant))
+    return sax447Stand(s.length, end, s.cab);
+  if (/^sax(316|322)/.test(s.variant)) return sax316Stand(s.length, end, s.cab);
+  if (s.variant.startsWith('seg')) return segStand(s.length, end, s.cab);
+  if (s.variant.startsWith('sax416')) return sax416Stand(s.length, end, s.cab);
   if (s.ostbahn) return ostbahnStand(s.length, end, s.cab, s.gable);
   if (s.bayPlatform) return bayPlatformStand(s.length, end, s.cab);
   return s.cab && end > 0

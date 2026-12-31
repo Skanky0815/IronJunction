@@ -1,3 +1,4 @@
+import { saxSsmlStyle } from '../shared/ssml-geometry';
 import { Graphics, type Container } from './scene';
 import type { GameState, Vehicle } from '../shared/types';
 import type { DisplayPool } from './display-pool';
@@ -50,6 +51,8 @@ function build(v: Vehicle, materials: MaterialPalette) {
       false,
       true,
       v.administration,
+      saxSsmlStyle(v.model),
+      v.number,
     );
   const bogies = ssmlGameBogies(
     object,
@@ -70,7 +73,7 @@ function place(
 ) {
   const object = pool.take(
     v.id,
-    'ssml:' + v.administration + ':' + ssmlLoad(v),
+    v.model + ':' + v.administration + ':' + v.number + ':' + ssmlLoad(v),
     () => {
       const entry = build(v, materials);
       entries.set(v.id, entry);

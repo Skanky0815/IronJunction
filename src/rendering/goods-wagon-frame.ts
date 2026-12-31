@@ -45,6 +45,10 @@ export function wagonFrame(brakeCab: boolean, mount: GripMount = wall) {
     ]),
   ];
 }
+export function openWagonEnd(end: number, platform: boolean) {
+  return endFittings(end, false, !(platform && end > 0), { x: 0.038, y: 1.21 });
+}
+
 export function endFittings(
   end: number,
   bilateralSteps = false,

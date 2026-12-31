@@ -19,7 +19,6 @@ type BadgeProps = {
   id: string;
   size?: number;
   name?: string;
-  preview?: boolean;
 };
 
 function GoodsHint({ anchor, name }: { anchor: DOMRect; name: string }) {
@@ -59,7 +58,6 @@ export function GoodsBadge({
   id,
   size = 18,
   name = commodityName(id),
-  preview = false,
 }: BadgeProps) {
   const [anchor, setAnchor] = useHint();
   return (
@@ -73,11 +71,7 @@ export function GoodsBadge({
       onPointerLeave={() => setAnchor(null)}
       onPointerCancel={() => setAnchor(null)}
     >
-      <CommodityIcon
-        id={id === 'Bier' && !preview ? 'Sonstiges' : id}
-        size={size}
-        preview={preview}
-      />
+      <CommodityIcon id={id} size={size} />
       {anchor && <GoodsHint anchor={anchor} name={name} />}
     </span>
   );
@@ -100,8 +94,7 @@ export function hasLoadIcon(vehicle: Vehicle) {
     vehicle.kind === 'locomotive' ||
     vehicle.load <= 1e-7 ||
     !vehicle.cargo ||
-    vehicle.cargo === 'Leer' ||
-    vehicle.cargo === 'Bier'
+    vehicle.cargo === 'Leer'
   )
     return false;
   return (

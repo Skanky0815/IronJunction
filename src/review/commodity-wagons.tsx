@@ -33,7 +33,7 @@ function LoadRow({ id }: { id: Commodity }) {
   return (
     <tr>
       <th scope="row">
-        <CommodityIcon id={id} size={22} preview />
+        <CommodityIcon id={id} size={22} />
         {commodityName(id)}
         {id === 'Bier' && ' (Vorschau)'}
       </th>

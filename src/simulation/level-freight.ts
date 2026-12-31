@@ -1,3 +1,4 @@
+import { branchAt } from './branch-station';
 import { neighbourPortal } from './neighbour-connection';
 import type { FreightOrigin } from './freight-direction';
 import { stateLevel } from '../levels/catalog';
@@ -89,7 +90,9 @@ export function forwarded(
   const plan = freightPlan(s);
   return (
     neighbour === destination ||
-    (neighbour === plan.handover && destination === plan.pickup)
+    (neighbour === plan.handover &&
+      (destination === plan.pickup ||
+        (destination !== null && branchAt(s, destination))))
   );
 }
 

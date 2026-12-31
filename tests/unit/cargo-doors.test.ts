@@ -140,3 +140,19 @@ it.each([-1, 1])(
     object.destroy({ children: true });
   },
 );
+
+it.each(['26971', '36978'])(
+  'öffnet beim Km %s zum Beladen die Deckel und zum Entladen die Seitentüren',
+  (number) => {
+    const s = working(),
+      o = s.orders[0];
+    s.vehicles[o.vehicleId].model = 'Km · Sachsen ' + number;
+    o.operation = 'load';
+    expect(cargoDoorStates(s).get(o.vehicleId)).toEqual({
+      door: 1,
+      doorSide: 0,
+    });
+    o.operation = 'unload';
+    expect(Math.abs(cargoDoorStates(s).get(o.vehicleId)!.doorSide)).toBe(1);
+  },
+);

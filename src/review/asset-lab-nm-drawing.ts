@@ -1,3 +1,4 @@
+import { definition } from './asset-lab-catalogue';
 import { drawBeer, drawBeerAnchors } from './asset-lab-beer';
 import { Container } from '../rendering/scene';
 import { NM, nmAnchors, placedNm } from '../rendering/nm-model';
@@ -15,7 +16,8 @@ export function drawLabNm(view: LabView, a: LabAsset, state: LabState) {
   if (a.kind.startsWith('nm:esslingen')) return drawBeer(view, a, state);
   if (restoreNature(view, a)) return;
 
-  const open = a.kind === 'nm:open';
+  const wagon = definition(a.kind).vehicle?.();
+  const open = a.kind === 'nm:open' || a.kind.endsWith('-open');
   const section = a.kind === 'nm:section';
   const side = a.kind.endsWith('side');
   const object = new Container({ label: 'vehicle:nm' });
@@ -23,12 +25,17 @@ export function drawLabNm(view: LabView, a: LabAsset, state: LabState) {
   object.addChild(comparisonTrack(a.angle, side, NM.length / 2 + 1));
   object.addChild(
     omkLayer(
-      placedNm(a.angle, section, section || open, open ? 1 : 0),
+      placedNm(a.angle, section, section || a.kind === 'nm:open', open ? 1 : 0),
       fischwagenPalette({ ...view.coalMaterials, ...view.platformMaterials }),
       side,
     ),
   );
-  wagonLegends(object, a.angle, side, nmPlates()).mount();
+  wagonLegends(
+    object,
+    a.angle,
+    side,
+    nmPlates(wagon?.number, wagon?.model),
+  ).mount();
   view.cars.addChild(object);
   view.hits.set(a.id, object);
   retainNature(view, a, object);

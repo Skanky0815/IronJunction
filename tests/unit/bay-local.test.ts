@@ -1,3 +1,4 @@
+import { badenWideCar, baden99Car } from '../../src/shared/baden-local';
 import { bridgeParts } from '../../src/rendering/local-gangway';
 import { earlyCar } from '../../src/shared/wue-early';
 import { axlesOf } from '../../src/ui/sound/rolling-axles';
@@ -32,12 +33,18 @@ for (const key of [
   'wueBC39',
   'badABBi96',
   'badCCi97',
+  'badABBi99',
+  'badABBi03',
+  'badABCCi02',
+  'badCCi99',
+  'badCCi02',
   'wueC72',
   'wueE',
   'wueE4',
   'badBCi95',
   'badBi98',
   'badBi12',
+  'badCid87',
   'badCi92',
   'badCi10',
   'badCi01',
@@ -85,10 +92,14 @@ for (const key of [
         key === 'wueBC39' ||
         key === 'wueC72' ||
         key === 'badABBi96' ||
-        key === 'badCCi97'
+        key === 'badCCi97' ||
+        badenWideCar(key) ||
+        baden99Car(key)
       ) {
         if (key === 'badABBi96' || key === 'badCCi97')
           expect(axlesOf(v)).toEqual([-7, -4.5, 4.5, 7]);
+        if (baden99Car(key))
+          expect(axlesOf(v)).toEqual([-6.75, -4.25, 4.25, 6.75]);
         expect(axlesOf(v)).toEqual(
           [-1, 1].flatMap((e) =>
             [-1, 1].map((d) => a['axle:' + e + ':' + d].x),
@@ -107,6 +118,7 @@ for (const key of [
         key === 'badBCi95' ||
         key === 'badBi98' ||
         key === 'badBi12' ||
+        key === 'badCid87' ||
         key === 'badCi92' ||
         key === 'badCi10' ||
         key === 'badCi01' ||
@@ -121,7 +133,7 @@ for (const key of [
             ? 3.7
             : key === 'badCi92' || key.startsWith('prABi96')
               ? 3.25
-              : key.includes('91') || key === 'prDi94'
+              : key.includes('91') || key === 'prDi94' || key === 'badCid87'
                 ? 2.75
                 : key.startsWith('pr')
                   ? 2
@@ -201,6 +213,7 @@ it.each([
   ['badBCi95', AISLE_DOORWAY],
   ['badBi98', AISLE_DOORWAY],
   ['badBi12', AISLE_DOORWAY],
+  ['badCid87', AISLE_DOORWAY],
   ['badCi92', AISLE_DOORWAY],
   ['badCi10', AISLE_DOORWAY],
   ['badCi01', AISLE_DOORWAY],
@@ -226,6 +239,11 @@ it.each([
   ['wueBC39', AISLE_DOORWAY],
   ['badABBi96', AISLE_DOORWAY],
   ['badCCi97', AISLE_DOORWAY],
+  ['badABBi99', AISLE_DOORWAY],
+  ['badABBi03', AISLE_DOORWAY],
+  ['badABCCi02', AISLE_DOORWAY],
+  ['badCCi99', AISLE_DOORWAY],
+  ['badCCi02', AISLE_DOORWAY],
   ['wueC72', AISLE_DOORWAY],
 ] as const)('swings the end doors of %s into the car', (key, doorway) => {
   const width = doorLeafWidth(doorway);

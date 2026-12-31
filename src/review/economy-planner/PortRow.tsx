@@ -116,7 +116,7 @@ export function PortRow(props: { planner: Planner; balance: PortBalance }) {
   return (
     <div className="port-row">
       <span>
-        <CommodityIcon id={port.commodity} size={18} preview />
+        <CommodityIcon id={port.commodity} size={18} />
         {portName(port)}
       </span>
       <AmountInput

@@ -1,4 +1,4 @@
-import { BEER_MODEL, beerDimensions } from '../shared/beer-wagon';
+import { BEER_MODEL, FELD_MODEL, beerDimensions } from '../shared/beer-wagon';
 import type { GameState, Vehicle } from '../shared/types';
 import { bogieTrackPose } from './cc-track-pose';
 import { point, project, transform } from './modular/assembly';
@@ -6,7 +6,7 @@ import { RAIL_LEVEL } from './track-style';
 import type { VehicleHit } from './vehicle-catalog';
 
 export const isBeerWagon = (v: Pick<Vehicle, 'kind' | 'model'>) =>
-  v.kind === 'wagon' && v.model === BEER_MODEL;
+  v.kind === 'wagon' && (v.model === BEER_MODEL || v.model === FELD_MODEL);
 export const beerTrackPose = (s: GameState, v: Vehicle) =>
   bogieTrackPose(s, v, beerDimensions(v.brakeCab).base / 2);
 

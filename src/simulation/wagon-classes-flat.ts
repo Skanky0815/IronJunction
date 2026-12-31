@@ -104,29 +104,33 @@ export const bay358WagonClass: WagonDraft = {
   assumed: ['Anstrich'],
   info: 'Dreiachsiger Plattformwagen mit acht eisernen Steckrungen und niedrigen Bordwänden. Ohne Handbremse. Für bis zu 14 t Rundholz oder Schnittholz.',
 };
-export const saxonWagons: WagonDraft[] = saxonStyles.map(
-  ({ key, variant, name }) => ({
+export const saxonWagons: WagonDraft[] = saxonStyles.map((style) => {
+  const { key, variant, name } = style;
+  const rm = 'since' in style;
+  return {
     key,
     ...FLAT_WAGON_VARIANTS[variant],
-    mark: 'Sml',
+    mark: rm ? 'Rm' : 'Sml',
     name: 'Sächsischer Rungenwagen · ' + name,
     group: 'Güter',
     shape: 'stake',
-    since: 1914,
+    since: rm ? style.since : 1914,
     axles: 2,
     weight: 10.3,
     capacity: 15,
     cab: 'always',
     loads: ['Rundholz', 'Schnittholz'],
     goods: timberFreight(),
-    assumed: ['Gattungszeichen', 'Eigengewicht', 'Bremsgewicht', 'Anstrich'],
+    assumed: saxonAssumptions(rm),
     info:
       'Sächsischer offener Wagen mit hölzernen Einsteckrungen und Spindelbremse. ' +
-      (key === 'sax15'
-        ? 'Rotbrauner Verbandsanstrich mit hellen Anschriften.'
-        : 'Älterer grauer Anstrich mit gelben Anschriften als angenommene Variante.'),
-  }),
-);
+      (rm
+        ? 'Dunkler Anstrich mit hellen Anschriften.'
+        : key === 'sax15'
+          ? 'Rotbrauner Verbandsanstrich mit hellen Anschriften.'
+          : 'Älterer grauer Anstrich mit gelben Anschriften als angenommene Variante.'),
+  };
+});
 function bay310Freight(high: boolean): NonNullable<WagonDraft['goods']> {
   return [
     ...mineralFreight(12.5, 75, 125),
@@ -238,3 +242,46 @@ export const railWagon: WagonDraft = {
   assumed: ['Eigengewicht', 'Gebaut ab'],
   info: 'Langer Wagen der Verbandsbauart A11 mit steckbaren Stahlrungen, ohne Bordwände und ohne Handbremse. Im Spiel transportiert er Schnittholz; Walzprofile und Maschinen haben noch keine Warenaufträge.',
 };
+
+export const kaiserstuhlWagons: WagonDraft[] = [false, true].map((cab) => ({
+  key: cab ? 'segcab' : 'seg',
+  ...FLAT_WAGON_VARIANTS[cab ? 'seg-cab' : 'seg'],
+  mark: 'O',
+  name:
+    'Offener Wagen der Kaiserstuhlbahn ' +
+    (cab ? 'mit' : 'ohne') +
+    ' Bremserhaus',
+  group: 'Güter',
+  shape: 'open',
+  pattern: 'Kaiserstuhlbahn',
+  since: 1894,
+  axles: 2,
+  weight: cab ? 7.56 : 6.53,
+  capacity: 10,
+  cab: cab ? 'always' : 'none',
+  ...(cab ? {} : { brakeAlternative: 'segcab' }),
+  loads: ['Kohle'],
+  goods: [{ commodity: 'Kohle', amount: 10, duration: 100 }],
+  assumed: cab ? ['Bremsgewicht', 'Anstrich'] : ['Anstrich'],
+  info:
+    'Offener Holzwagen der Kaiserstuhlbahn im badischen Wagenpark für 10 t Kohle. ' +
+    (cab ? 'Die Handbremse wirkt nur mit Bremser.' : 'Ungebremste Ausführung.'),
+}));
+
+export {
+  sax416Wagons,
+  saxonOpenWagons,
+  sax349Wagons,
+  saxonCoveredWagons,
+} from './wagon-classes-saxon-freight';
+
+function saxonAssumptions(rm: boolean) {
+  return [
+    ...(rm
+      ? ['Länge über Puffer', 'Achsstand', 'Ladegewicht']
+      : ['Gattungszeichen']),
+    'Eigengewicht',
+    'Bremsgewicht',
+    'Anstrich',
+  ];
+}

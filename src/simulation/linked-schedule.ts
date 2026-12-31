@@ -78,17 +78,47 @@ export function demandKey(
   return JSON.stringify([service, routeKey(route), 'demand', visit, number]);
 }
 
+function extension(
+  s: GameState,
+  c: Consist,
+  portal: string,
+  outbound: boolean,
+) {
+  const link = s.linked?.valley;
+  if (
+    link &&
+    link.lines.includes(portal) &&
+    link.consistId === c.id &&
+    link.number === c.train?.number &&
+    (link.direction === 'outbound') === outbound
+  )
+    return link;
+}
+
 function connection(
   s: GameState,
   c: Consist,
   portal: string,
   outbound = false,
 ) {
+  return (
+    extension(s, c, portal, outbound)?.train.id ??
+    sharedKey(s, c, portal, outbound)
+  );
+}
+function sharedKey(
+  s: GameState,
+  c: Consist,
+  portal: string,
+  outbound: boolean,
+) {
   const level = stateLevel(s);
   const partner = s.linked?.partner;
   if (!level || !partner || !c.train) return;
   const link = level.links.connections.find((x) => x.line.id === portal);
   if (link?.neighbour !== partner) return;
+  if (s.linked?.forestRun?.consist === c.id)
+    return JSON.stringify(['Waldbahn', dayOf(s.time), c.train.number]);
   const remote = stationKeys.find((id) => id === partner);
   const run = regularRun(s, c.id);
   if (!remote || !run) return;
@@ -105,7 +135,7 @@ function connection(
       : dispatchDay(s, c.id, run.run.nextDue, route, outbound);
   return fixedKey(run.service, route, day, c.train);
 }
-function fixedKey(
+export function fixedKey(
   service: LineId,
   route: Route,
   day: number,
@@ -147,9 +177,10 @@ export function recordPassage(
   const run = regularRun(s, c.id);
   if (run?.kind === 'slot' && run.run.counter)
     (s.linked.awaiting ??= {})[id] = c.id;
+  const to = extension(s, c, portal, true)?.partner ?? s.linked.partner;
   const pending = (s.linked.pending ??= []);
   if (!pending.some((p) => p.id === id))
-    pending.push({ ...sendFleet(s, c, id), speed });
+    pending.push({ ...sendFleet(s, c, id), speed, to });
 }
 
 export function receivePassages(s: GameState, passages: readonly Passage[]) {
@@ -178,7 +209,10 @@ export function receivePassages(s: GameState, passages: readonly Passage[]) {
 function incoming(s: GameState, c: Consist, portal: string) {
   if (!s.linked?.plans?.[c.id]) return;
   const key = connection(s, c, portal);
-  if (key) return s.linked.partner + ':' + key;
+  if (key)
+    return (
+      (extension(s, c, portal, false)?.partner ?? s.linked.partner) + ':' + key
+    );
 }
 
 export function receivedPassage(s: GameState, c: Consist, portal: string) {

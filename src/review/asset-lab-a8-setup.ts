@@ -1,3 +1,4 @@
+import { saxA8Numbers, saxA8Wagon } from './saxon-a8';
 import { a8Class } from '../rendering/a8-model';
 import { standardVariant } from '../simulation/vehicle-variants';
 import { wagonVehicle } from '../simulation/wagon-vehicles';
@@ -13,9 +14,15 @@ const views = [
 const variants = [false, true];
 const kind = (cab: boolean, key: string) =>
   'v:' + (cab ? 'cab:' : 'plain:') + key;
-export const a8Setup = () =>
+export const saxA8Setup = () =>
   typeof location !== 'undefined' &&
-  ['v', 'a8'].includes(new URLSearchParams(location.search).get('setup') ?? '');
+  new URLSearchParams(location.search).get('setup') === 'saxv';
+export const a8Setup = () =>
+  saxA8Setup() ||
+  (typeof location !== 'undefined' &&
+    ['v', 'a8'].includes(
+      new URLSearchParams(location.search).get('setup') ?? '',
+    ));
 
 function entry(brakeCab: boolean, key: string, label: string): Definition {
   return {
@@ -38,18 +45,33 @@ function entry(brakeCab: boolean, key: string, label: string): Definition {
   };
 }
 export function a8Catalogue(): Record<string, Definition> {
-  return Object.fromEntries(
+  const all: Record<string, Definition> = Object.fromEntries(
     variants.flatMap((cab) =>
       views.map(([key, label]) => [kind(cab, key), entry(cab, key, label)]),
     ),
   );
+  for (const number of saxA8Numbers) {
+    for (const [key, label] of views) {
+      const id = 'v:' + number + ':' + key;
+      all[id] = {
+        label: 'Sachsen · Vemgz ' + number + ' · ' + label,
+        prefix: 'V',
+        category: 'vehicle',
+        object: { type: 'v', variant: id },
+        vehicle: () => saxA8Wagon(number),
+      };
+    }
+  }
+  return all;
 }
 export function a8Defaults(): LabAsset[] {
   return [
     ...variants.flatMap((cab, col) =>
       views.map(([key, , angle, y], i) => ({
         id: (cab ? 'B' : 'A') + (i + 1),
-        kind: kind(cab, key),
+        kind: saxA8Setup()
+          ? 'v:' + saxA8Numbers[col] + ':' + key
+          : kind(cab, key),
         x: col ? 5.7 : -5.7,
         y,
         angle,
@@ -59,6 +81,13 @@ export function a8Defaults(): LabAsset[] {
   ];
 }
 export function describeA8() {
+  if (saxA8Setup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Sachsen · Vemgz 7086 und 7087 · A8';
+    document.querySelector('footer')!.textContent =
+      'Beide Seiten, Seitenansicht und offene Ladetüren auf zwei Etagen · REF Stellwerk';
+    return;
+  }
   document.querySelector('.toolbar > span')!.textContent =
     'A8 · links ohne Bremserhaus (8,25 m) · rechts mit Bremserhaus (8,55 m)';
   document.querySelector('footer')!.textContent =

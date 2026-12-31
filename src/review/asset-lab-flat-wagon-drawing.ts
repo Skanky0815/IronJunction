@@ -18,7 +18,10 @@ import type { LabAsset, LabState } from './asset-lab-state';
 export function flatWagonView(a: LabAsset) {
   const entry = definition(a.kind);
   const [v, mode] = entry.object!.variant.split(':');
-  const vehicle = v.startsWith('bay') ? entry.vehicle?.() : undefined;
+  const vehicle =
+    /^(bay|seg|sax15-rm|sax316|sax322|sax416|sax349|sax447|sax484)/.test(v)
+      ? entry.vehicle?.()
+      : undefined;
   return {
     variant: v as FlatWagonVariant,
     mode,
@@ -43,7 +46,7 @@ export function drawLabFlatWagon(view: LabView, a: LabAsset, state: LabState) {
   };
   if (
     p.side ||
-    (!p.variant.startsWith('bay') &&
+    (!/^(bay|sax316|sax322|sax416|sax349)/.test(p.variant) &&
       flatWagonSpec(p.variant).variant !== 'sax15')
   )
     return draw();
@@ -68,15 +71,22 @@ function buildFlatWagon(view: LabView, a: LabAsset) {
       { ...view.coalMaterials, ...view.platformMaterials },
       p.angle,
       p.side,
-      p.variant.startsWith('bay')
-        ? 'bayern'
-        : flatWagonSpec(p.variant).variant === 'sax15'
-          ? 'sachsen'
-          : 'preussen',
+      labRailway(p.variant),
       p.number,
+      p.variant.startsWith('sax') && p.variant.endsWith('-cab') ? 1 : undefined,
     ),
   );
   view.cars.addChild(car);
   view.hits.set(a.id, car);
   retainNature(view, a, car);
+}
+
+function labRailway(v: FlatWagonVariant) {
+  return v.startsWith('bay')
+    ? 'bayern'
+    : v.startsWith('sax')
+      ? 'sachsen'
+      : v.startsWith('seg')
+        ? 'baden'
+        : 'preussen';
 }

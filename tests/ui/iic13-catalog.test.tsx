@@ -12,6 +12,9 @@ it('shows the II c 13 as a variant of the G with portrait and price', () => {
   const buttons = scope.getAllByRole('button', { name: /^G / });
   expect(buttons).toHaveLength(1);
   fireEvent.click(buttons[0]);
+  fireEvent.change(scope.getByRole('combobox', { name: 'Bauart' }), {
+    target: { value: 'iic13' },
+  });
   const article = scope.getByRole('article');
   expect(article.textContent).toContain('6.900 M');
   expect(article.textContent).toContain('II c 13');

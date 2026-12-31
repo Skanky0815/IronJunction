@@ -47,24 +47,49 @@ function FreightWagons() {
       G II c 13 nehmen dieselben trockenen Waren auf. Der Gml fasst mehr
       Leergut. Der II c 13 nimmt zusätzlich Expressgut auf. Für Maschinen,
       Fahrzeuge und kurze Stahlprofile bis 14 t eignen sich auch die Rungenwagen
-      II d 5 und A4. Den sächsischen Rungenwagen mit Handbremse gibt es in Grau
-      und Rotbraun. Beide laden wie die bayerischen Rungen- und Plattformwagen
-      bis zu 14 t Rundholz oder Schnittholz. Bei Blatt 351 und 356 wirkt die
-      Handbremse nur mit Bremser. Der Zweiachser nach Blatt 349 und der
-      Dreiachser nach Blatt 358 I sind ungebremst. Der kurze Ot und die beiden
-      bayerischen Wagen nach Blatt 310 fassen jeweils 12,5 t Kohle oder
-      Schotter. Alle drei sind ungebremst. Die Wagen nach Blatt 310 nehmen auch
-      12 t Rundholz auf. Blatt 309 fasst 12,5 t Kohle oder Schotter, Blatt 313 I
-      ausschließlich Kohle bis 10 t. Bei beiden kannst du eine Ausführung mit
-      Bremserhaus wählen. Die Handbremse braucht einen Bremser. Ein Teil der
-      Wagen nach Blatt 309 trägt eine Plane. Sie wird beim Entladen automatisch
-      gerafft und nach dem Beladen wieder zugezogen. Das bayerische
-      Drehschemelpaar Hrz nach Blatt 339 trägt zusammen 20 t Rundholz. Es ist
-      mit und ohne Bremserhaus erhältlich. Alle fünf Länderbahnen bieten den
-      Arbeitswagen X für 10 t Schotter ohne Bremsstand, mit Bremserhaus oder mit
-      Handbremsbühne an. Den V für Kleinvieh gibt es mit und ohne Bremserhaus.
-      Den Fischwagen kannst du bei Sachsen kaufen. Er nimmt ausschließlich Fisch
-      auf, bis zu 15 t.
+      II d 5 und A4. Die sächsischen Sml und Rm haben eine Handbremse und laden
+      wie die bayerischen Rungen- und Plattformwagen bis zu 14 t Rundholz oder
+      Schnittholz. Die vierachsigen SSml laden bis zu 30 t Schnittholz oder 35 t
+      Schienen. Bei Blatt 351 und 356 wirkt die Handbremse nur mit Bremser. Der
+      Zweiachser nach Blatt 349 und der Dreiachser nach Blatt 358 I sind
+      ungebremst. Der kurze Ot und die beiden bayerischen Wagen nach Blatt 310
+      fassen jeweils 12,5 t Kohle oder Schotter. Alle drei sind ungebremst. Die
+      Wagen nach Blatt 310 nehmen auch 12 t Rundholz auf. Blatt 309 fasst 12,5 t
+      Kohle oder Schotter. Blatt 313 I und die badischen Wagen der
+      Kaiserstuhlbahn laden bis zu 10 t Kohle. Bei allen drei Bauarten kannst du
+      eine Ausführung mit Bremserhaus wählen. Die Handbremse braucht einen
+      Bremser. <SaxonFreight /> Ein Teil der Wagen nach Blatt 309 trägt eine
+      Plane. Sie wird beim Entladen automatisch gerafft und nach dem Beladen
+      wieder zugezogen. Das bayerische Drehschemelpaar Hrz nach Blatt 339 trägt
+      zusammen 20 t Rundholz. Es ist mit und ohne Bremserhaus erhältlich. Alle
+      fünf Länderbahnen bieten den Arbeitswagen X für 10 t Schotter ohne
+      Bremsstand, mit Bremserhaus oder mit Handbremsbühne an. Den V für
+      Kleinvieh gibt es mit und ohne Bremserhaus. Die sächsischen Vemgz fassen
+      15 t Vieh und haben immer eine Handbremse. Den Fischwagen kannst du bei
+      Sachsen kaufen. Er nimmt ausschließlich Fisch auf, bis zu 15 t.
     </li>
+  );
+}
+
+function SaxonFreight() {
+  return (
+    <>
+      In Sachsen laden Nr. 447 und 484 je 10 t Kohle, Nr. 484 auch Koks. Nr. 349
+      fasst 10 t Stückgut, Kartoffeln oder Getreidesäcke. Alle drei gibt es
+      ungebremst oder mit offenem Bremsersitz. Für dieselben Waren kannst du den
+      G2 Nr. 322 mit 10 t oder den G3 Nr. 316 und den Gm mit jeweils 15 t
+      wählen. Der O3 Nr. 416 lädt 15 t Kohle. Diese vier gibt es ungebremst oder
+      mit Bremserhaus. Die Gm 14483 und 18133 sind ungebremst. Den sächsischen
+      A1 für bis zu 15 t Schüttgut oder 12 t Rundholz gibt es mit Bremserhaus
+      (47771) oder offener Bremserbühne (47772). Der sächsische A6 lädt 15 t
+      Kohle oder Schotter. Die Ausführung 46954 hat eine Handbremse, 46770 ist
+      ungebremst. Für bis zu 20 t Schüttgut wählst du den A10 mit Bremserhaus
+      (47673) oder ohne Bremse (48083). Für 15 t gebrannten Kalk gibt es den Km
+      der Bauart A7 mit Handbremse (26971) oder ungebremst (36978). Die
+      Handbremse zählt nur mit Bremser. Die sächsischen Kesselwagen fassen je 15
+      t Petroleum oder Teer. Eine Handbremse haben die Wagen der Löbtauer
+      Spritfabrik, der Rositzer Zuckerraffinerie, von Jacques Paucker und der
+      Bauart Görlitz 1918.
+    </>
   );
 }

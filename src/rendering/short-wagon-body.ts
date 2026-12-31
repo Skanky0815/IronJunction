@@ -95,8 +95,9 @@ function tiltedBox(p: Vec3, size: Vec3, a: number, color: number) {
 
 export const lidPivot = (i: number, s: number) =>
   point(i * 1.79, s * 0.04, ridge);
+export const lidTravel = 1.48;
 function lidPoint(s: number, open: number) {
-  const a = -0.36 + open * 1.48;
+  const a = -0.36 + open * lidTravel;
   return (x: number, r: number, z = 0) =>
     point(
       x,

@@ -1,4 +1,4 @@
-import { saxonWagon } from '../../test-levels/saxon-wagon';
+import { rmWagon, saxonWagon } from '../../test-levels/saxon-wagon';
 import {
   flatWagonAnchors,
   placedFlatWagon,
@@ -18,12 +18,7 @@ export function sax15Editor(): EditorAsset {
         variants: variants(),
       },
       (variant) => preview(variant, null, {}),
-      (variant) =>
-        saxonWagon(
-          'editor-sax15',
-          variant.split('-').at(-1),
-          variant.startsWith('grey-'),
-        ),
+      editorWagon,
     ),
     partPrefix: 'flat:',
     parts: preview,
@@ -39,7 +34,13 @@ export function sax15Editor(): EditorAsset {
 
 const preview: EditorAsset['parts'] = (variant, _params, state) =>
   placedFlatWagon(
-    variant.startsWith('grey-') ? 'sax15-grey' : 'sax15',
+    variant.startsWith('rm12')
+      ? 'sax15-rm12'
+      : variant.startsWith('rm18')
+        ? 'sax15-rm18'
+        : variant.startsWith('grey-')
+          ? 'sax15-grey'
+          : 'sax15',
     variant.endsWith('boards')
       ? 'boards'
       : variant.endsWith('logs')
@@ -55,9 +56,14 @@ function variants() {
     boards: 'Schnittholz',
     logs: 'Rundholz',
   };
-  return ['Rotbraun', 'Grau'].flatMap((color) =>
+  return Object.entries({
+    '': 'Rotbraun',
+    'grey-': 'Grau',
+    'rm12-': 'Rm 47072',
+    'rm18-': 'Rm 56298',
+  }).flatMap(([prefix, color]) =>
     Object.entries(loads).map(([load, label]) => ({
-      id: (color === 'Grau' ? 'grey-' : '') + load,
+      id: prefix + load,
       label: color + ' · ' + label,
     })),
   );
@@ -72,4 +78,11 @@ function positions() {
       'brakeman:stand',
     )!,
   };
+}
+
+function editorWagon(variant: string) {
+  const mode = variant.split('-').at(-1);
+  return variant.startsWith('rm')
+    ? rmWagon(variant.startsWith('rm12'), mode)
+    : saxonWagon('editor-sax15', mode, variant.startsWith('grey-'));
 }

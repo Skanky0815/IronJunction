@@ -251,6 +251,7 @@ export function placedBeerWagon(
   cab: boolean,
   angle = 0,
   motion: BeerMotion = beerStill,
+  feld = false,
 ) {
   const dim = beerDimensions(cab);
   const shared: Part[] = [
@@ -263,6 +264,7 @@ export function placedBeerWagon(
     ...body(dim, cab),
     ...(cab ? cabParts(dim.end) : []),
   ];
+  if (feld) feldFinish(shared);
   const id = 'beer';
   const parts: Part[] = [
     { id, origin: point(), shapes: [], anchors: beerAnchors(cab) },
@@ -275,6 +277,16 @@ export function placedBeerWagon(
   }));
 }
 
+function feldFinish(parts: Part[]) {
+  for (const p of parts) {
+    if (p.id === 'g10:frame' || p.id.startsWith('g10:end:'))
+      p.shapes = p.shapes.map((shape) =>
+        [iron, 0x363d31, 0x343c32].includes(shape.color)
+          ? { ...shape, color: trim }
+          : shape,
+      );
+  }
+}
 function doorFrame(s: number) {
   return [
     ...[1.235, 3.28].map((z) =>

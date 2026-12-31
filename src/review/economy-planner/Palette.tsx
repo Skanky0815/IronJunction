@@ -27,7 +27,7 @@ function Item(props: Props & { item: DragItem; icon: Commodity }) {
         place(item, selection.id);
       }}
     >
-      <CommodityIcon id={icon} size={20} preview />
+      <CommodityIcon id={icon} size={20} />
       {item.name}
     </button>
   );

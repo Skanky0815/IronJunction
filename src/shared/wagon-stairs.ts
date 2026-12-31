@@ -1,3 +1,13 @@
+import { nmKeys } from './saxon-n';
+import { saxA8Keys } from './saxon-a8';
+export const stairKeys: string[] = [
+  ...nmKeys,
+  'esslingen',
+  'bierwagen',
+  'feld7249',
+  'vcab',
+  ...saxA8Keys,
+];
 export const firstStep = {
   x: 4.44,
   y: 1.3,

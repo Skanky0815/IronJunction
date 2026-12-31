@@ -40,9 +40,9 @@ function WagonAssignments() {
       Teilauftrag, wähle über „Wagen zuweisen“ einen passenden Leerwagen und
       bestätige die Höchstmenge. Oder wähle einen freien Leerwagen und lege im
       Inspektor unter „Beladen bei …“ Betrieb, Ware und Abnehmer fest. Das geht
-      auch, wenn das Lager noch leer ist. Für Bier brauchst du einen bayerischen
-      oder Esslinger Bierwagen. Für die Restmenge kannst du weitere Wagen
-      einplanen.
+      auch, wenn das Lager noch leer ist. Für Bier brauchst du einen Bierwagen.
+      Den Dresdner BI mit Bremserhaus kannst du in Sachsen kaufen. Für die
+      Restmenge kannst du weitere Wagen einplanen.
     </p>
   );
 }

@@ -27,14 +27,19 @@ function reserveWagon(station: Station, entry: Entry) {
   );
 }
 
-function placeWagon(s: GameState, station: Station, entry: Entry) {
+export function placeWagon(
+  s: GameState,
+  station: Station,
+  entry: Entry,
+  via = station.id,
+) {
   const vehicle = {
     ...reserveWagon(station, entry),
     homeStation: station.name,
   };
   const { id } = vehicle;
   s.vehicles[id] = vehicle;
-  const portal = requireNeighbourPortal(s.network, station.id, 'inbound');
+  const portal = requireNeighbourPortal(s.network, via, 'inbound');
   s.consists.push({
     id: `abgestellt-${id}`,
     ...offstageAt(portal, vehicle.length),
@@ -46,11 +51,15 @@ function placeWagon(s: GameState, station: Station, entry: Entry) {
     stopReason: 'destination',
     status: `Abgestellt · ${station.name} · ${entry.track}`,
   });
-  s.transfers.parkedWagons.push({
-    neighbourId: station.id,
-    track: entry.track,
-    vehicleId: id,
-  });
+  parkReserve(s, station.id, entry.track, id);
+}
+function parkReserve(
+  s: GameState,
+  neighbourId: string,
+  track: string,
+  vehicleId: string,
+) {
+  s.transfers.parkedWagons.push({ neighbourId, track, vehicleId });
 }
 
 export function placeInitialNeighbourStock(s: GameState) {

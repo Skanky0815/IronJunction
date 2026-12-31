@@ -72,6 +72,15 @@ function sharedSchedule(s: GameState, command: Command) {
   }
 }
 
+function localClockBlocked(s: GameState, command: Command) {
+  if (
+    (s.linked?.regional || s.linked?.freightRun) &&
+    (command.type === 'pause' || command.type === 'speed')
+  )
+    return false;
+  return LOCAL_TIME.includes(command.type);
+}
+
 export function guardLinked(
   s: GameState,
   own: Consist | undefined,
@@ -81,7 +90,7 @@ export function guardLinked(
   const service = sharedSchedule(s, command);
   if (service && s.linked.plans?.[service])
     throw Error('Fahrplan und Zugbildung sind für beide Bahnhöfe festgelegt.');
-  if (LOCAL_TIME.includes(command.type))
+  if (localClockBlocked(s, command))
     throw Error('Im gemeinsamen Spiel gilt die gemeinsame Uhr.');
   if (
     command.type === 'saveTransferDraft' &&
@@ -129,4 +138,16 @@ export function linkedHaltReached(
 ) {
   const { edgeId } = locate(s.network, c.path, c.head);
   return !c.journey && trip.link!.arrivals.includes(edgeId) ? edgeId : null;
+}
+
+export function requestRegionalFreight(
+  s: GameState,
+  command: Extract<Command, { type: 'regionalFreight' }>,
+) {
+  const run = s.linked?.freightRun;
+  const phase = command.action === 'send' ? 'ready' : 'empty';
+  if (!run || run.phase !== phase || run.requested)
+    throw Error('Keine passende Übergabe bereit.');
+  run.requested = command.action;
+  s.paused = false;
 }

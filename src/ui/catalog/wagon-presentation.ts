@@ -1,3 +1,6 @@
+import { saxA7Style } from '../../shared/saxon-a7';
+import { saxA10Style } from '../../shared/saxon-a10';
+import { shortWagonKeys, saxA6Style } from '../../shared/saxon-a6';
 import { isPrussianCc } from '../../shared/coach-templates';
 import { earlyCar } from '../../shared/wue-early';
 import { bay310Style, saxonStyle } from '../../shared/flat-wagon-variants';
@@ -91,6 +94,21 @@ function patternLabel(c: WagonClass) {
 }
 
 function construction(c: WagonClass) {
+  const a10 = saxA10Style(c.model);
+  if (a10)
+    return (
+      'A10 · Sachsen ' +
+      a10.number +
+      (a10.cab ? ' · mit Bremserhaus' : ' · ungebremst')
+    );
+  const km = saxA7Style(c.model);
+  const a6 = km ?? saxA6Style(c.model);
+  if (a6)
+    return (
+      (km ? 'A7 · Km ' : 'A6 · Sachsen ') +
+      a6.number +
+      (a6.cab ? ' · mit offenem Bremserhaus' : ' · ungebremst')
+    );
   if (c.group === 'Person') return coach(c);
   if (c.key === 'kessel') return 'Kesselwagen';
   const style = saxonStyle(c.key);
@@ -105,25 +123,32 @@ function construction(c: WagonClass) {
 }
 
 const paired = new Set(wagonClasses.map((c) => c.brakeAlternative));
-function brake(c: WagonClass, cab: boolean | undefined) {
+export function brakeDescription(c: WagonClass, cab?: boolean) {
+  if (c.key === 'sax316gm98' || c.key === 'sax316gm00') return 'ungebremst';
+  if (c.key === 'omk' && cab === false) return 'mit offener Bremserbühne';
   if (c.cab === 'optional' && cab === undefined) return '';
   if (
     !c.brakeAlternative &&
     c.cab !== 'optional' &&
     !paired.has(c.key) &&
+    c.shape !== 'tank' &&
     !['bay356', 'bay351', 'iic13'].includes(c.key)
   )
     return '';
+  if (/^sax(349|447|484)cab$/.test(c.key)) return 'mit offenem Bremsersitz';
+  if (/^sax(316(?:gm)?|322|349|416|447|484)$/.test(c.key)) return 'ungebremst';
   if (workVariant(c.key)) return '';
   if (!(cab ?? c.cab === 'always')) return 'ohne Bremserhaus';
-  return ['omku', 'kr'].includes(c.key)
+  return shortWagonKeys.includes(c.key)
     ? 'mit offenem Bremserhaus'
     : 'mit Bremserhaus';
 }
 
 export function wagonPresentation(c: WagonClass, cab?: boolean) {
   const title = heading(c);
-  const variant = [construction(c), brake(c, cab)].filter(Boolean).join(' · ');
+  const variant = [construction(c), brakeDescription(c, cab)]
+    .filter(Boolean)
+    .join(' · ');
   const choice =
     c.group === 'Person' && wagonFamily(c.key)
       ? title + ' · ' + variant
@@ -132,7 +157,13 @@ export function wagonPresentation(c: WagonClass, cab?: boolean) {
 }
 
 function brakeAliases(c: WagonClass, cab?: boolean) {
-  if (workVariant(c.key)) return [];
+  if (
+    workVariant(c.key) ||
+    c.key.startsWith('sax447') ||
+    c.key.startsWith('sax349') ||
+    c.key.startsWith('sax484')
+  )
+    return [];
   if (c.cab === 'optional' && cab === undefined)
     return ['mit Bremserhaus', 'ohne Bremserhaus'];
   return [(cab ?? c.cab === 'always') ? 'mit Bremserhaus' : 'ohne Bremserhaus'];

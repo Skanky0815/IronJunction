@@ -1,3 +1,7 @@
+import { saxA8Styles } from '../../src/shared/saxon-a8';
+import { axlesOf } from '../../src/ui/sound/rolling-axles';
+import { vehicleBrakemanParts } from '../../src/rendering/vehicle-brakeman';
+import { shunterAnchor } from '../../src/rendering/shunter-anchors';
 import { railwayIds } from '../../src/shared/railways';
 import { createGame } from '../../src/simulation/fixed-timetable';
 import {
@@ -11,6 +15,7 @@ import { validateSave } from '../../src/persistence/save';
 import { expect, it } from 'vitest';
 import { a8Level } from '../../src/test-levels/levels/v';
 import {
+  a8Plates,
   a8Anchors,
   a8Class,
   a8TrackPose,
@@ -120,5 +125,27 @@ it.each([true, false])(
         expect(Math.atan2(dy, -dz)).toBeCloseTo((hatch * 110 * Math.PI) / 180);
       }
     }
+  },
+);
+it.each(saxA8Styles)(
+  'keeps Saxon A8 orders distinct with crew and rolling axles for $key',
+  ({ model, number }) => {
+    const state = createGame();
+    expect(offerFor(model)?.suppliers).toEqual(['sachsen']);
+    for (let i = 0; i < 2; i++) {
+      buyVehicle(state, model, 'sachsen');
+      const v = purchasedVehicle(state.purchases.at(-1)!);
+      const serial = String(Number(number) + 2 * i);
+      expect(v.number).toBe('Vemgz ' + serial);
+      expect(a8Plates(v)[0].caption?.lines).toEqual([serial, 'Vemgz']);
+      expect(axlesOf(v)).toEqual([-2, 2]);
+      expect(brakeEquipment(v).handWeight).toBe(10);
+      expect(vehicleBrakemanParts(v, 1).length).toBeGreaterThan(0);
+      for (const end of [-1, 1] as const)
+        expect(shunterAnchor(v, end)).toEqual(
+          a8Anchors(true)['shunter:' + end],
+        );
+    }
+    expect(validateSave(state)).toEqual(state);
   },
 );

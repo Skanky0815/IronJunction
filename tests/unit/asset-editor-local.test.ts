@@ -1,3 +1,4 @@
+import { badenWideCar, baden99Car } from '../../src/shared/baden-local';
 import { earlyCar } from '../../src/shared/wue-early';
 import {
   movedParts,
@@ -24,12 +25,18 @@ it.each([
   'wueBC39',
   'badABBi96',
   'badCCi97',
+  'badABBi99',
+  'badABBi03',
+  'badABCCi02',
+  'badCCi99',
+  'badCCi02',
   'wueC72',
   'wueE',
   'wueE4',
   'badBCi95',
   'badBi98',
   'badBi12',
+  'badCid87',
   'badCi92',
   'badCi10',
   'badCi01',
@@ -85,7 +92,9 @@ it.each([
       key === 'wueBC39' ||
       key === 'wueC72' ||
       key === 'badABBi96' ||
-      key === 'badCCi97'
+      key === 'badCCi97' ||
+      badenWideCar(key) ||
+      baden99Car(key)
         ? 'wheel-spokes:bogie:1:axle:1'
         : 'wheel-spokes:0:1',
       'gate:1:-1',
@@ -120,12 +129,18 @@ it.each([
   'wueBC39',
   'badABBi96',
   'badCCi97',
+  'badABBi99',
+  'badABBi03',
+  'badABCCi02',
+  'badCCi99',
+  'badCCi02',
   'wueC72',
   'wueE',
   'wueE4',
   'badBCi95',
   'badBi98',
   'badBi12',
+  'badCid87',
   'badCi92',
   'badCi10',
   'badCi01',

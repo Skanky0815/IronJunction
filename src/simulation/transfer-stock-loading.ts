@@ -63,6 +63,7 @@ export function prepareNeighbourStock(
       (w) =>
         w.neighbourId === neighbourId &&
         !w.move &&
+        !s.linked?.freightRun?.relay?.wagons.includes(w.vehicleId) &&
         !held.has(w.vehicleId) &&
         canPrepare(s, t, s.vehicles[w.vehicleId]),
     );

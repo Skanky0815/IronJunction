@@ -1,3 +1,4 @@
+import { isSsmlModel } from '../shared/ssml-geometry';
 import type { Vehicle, GameState } from '../shared/types';
 import { SSML } from './ssml-spec';
 import { bogieTrackPose } from './cc-track-pose';
@@ -5,9 +6,11 @@ import { point, project, transform } from './modular/assembly';
 import type { SsmlLoad } from './ssml-spec';
 import { cargoSpec } from '../simulation/wagon-classes';
 export const isSsmlVehicle = (v: Pick<Vehicle, 'model' | 'kind'>) =>
-  v.kind === 'wagon' && v.model === SSML.model;
+  v.kind === 'wagon' && isSsmlModel(v.model);
 export function ssmlLoad(v: Pick<Vehicle, 'load' | 'cargo'>): SsmlLoad {
-  if (v.load <= 0 || !/schnittholz|bretter/i.test(v.cargo)) return 'empty';
+  if (v.load <= 0) return 'empty';
+  if (/schienen|stahlprofile/i.test(v.cargo)) return 'rails';
+  if (!/schnittholz|bretter/i.test(v.cargo)) return 'empty';
   const capacity = cargoSpec(SSML.model, 'Schnittholz')!.amount;
   return v.load < capacity * 0.75 ? 'boards-low' : 'boards';
 }

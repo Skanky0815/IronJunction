@@ -230,7 +230,7 @@ function Transports({ state, id }: Props) {
   );
 }
 
-function IndustryTabs({
+export function IndustryTabs({
   state,
   id,
   onChange,

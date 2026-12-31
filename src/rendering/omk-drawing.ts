@@ -19,6 +19,7 @@ export function createOmk(
   fill = 1,
   depth = WAGON_ART_DEPTH,
   mark?: Railway,
+  number?: string,
 ) {
   const door = Number(omkDoorOpen(variant));
   const object = new Container(),
@@ -34,7 +35,8 @@ export function createOmk(
     staticLayers(parts, palette, angle, side),
     motion.near,
   );
-  if (!omkIsFrame(variant)) addOmkLettering(object, angle, side, depth, mark);
+  if (!omkIsFrame(variant))
+    addOmkLettering(object, angle, side, depth, mark, number);
   addRoof(object, parts, palette, side);
   return finishOmk(object, motion, variant, side);
 }

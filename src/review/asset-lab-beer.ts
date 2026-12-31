@@ -24,7 +24,12 @@ function previewParts(
 ) {
   return a.kind.startsWith('nm:esslingen')
     ? placedNm(angle, false, a.kind === 'nm:esslingen-open', 0, true, m)
-    : placedBeerWagon(a.kind.startsWith('bierwagen:cab'), angle, m);
+    : placedBeerWagon(
+        a.kind.startsWith('bierwagen:cab'),
+        angle,
+        m,
+        a.kind.includes('cab-feld'),
+      );
 }
 export function drawBeer(view: LabView, a: LabAsset, state: LabState) {
   const cached = restoreNature(view, a);
@@ -100,7 +105,10 @@ function updateBeer(
     object.addChildAt(layer, 1);
     if (!cached && a.kind.startsWith('nm:esslingen'))
       wagonLegends(object, a.angle, side, esslingenPlates()).mount();
-    else if (!cached) beerSigns(object, a.angle, cab, side);
+    else if (!cached) {
+      const feld = a.kind.includes('cab-feld');
+      beerSigns(object, a.angle, cab, side, feld ? '7249' : undefined, feld);
+    }
   };
   if (side) draw();
   else gpuScope(draw);

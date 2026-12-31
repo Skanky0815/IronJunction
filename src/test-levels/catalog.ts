@@ -1,4 +1,6 @@
 import { findTestLevel, testLevels } from './levels';
+import { expressScene } from './express-scenes';
+import { isForestScene } from './forest-connection';
 import type { SceneTitle, TestLevel } from './kit';
 
 export type { SceneTitle };
@@ -15,6 +17,20 @@ export function testLevelTitles(): [string, SceneTitle][] {
 }
 
 export function testLevelTitle(id: string) {
+  if (isForestScene(id)) return {
+    name: id === 'region-waldbahn-wende' ? 'Kleinwalde' : 'Lindenau',
+    kind: 'Waldbahn · Anschluss und Lokumlauf',
+  };
+  const scene = expressScene(id);
+  if (scene)
+    return {
+      name: scene.west ? 'Rosenburg' : 'Westhafen',
+      kind: scene.districts
+        ? 'D-Zug · Nachbarbezirke'
+        : 'Regionalbetrieb · D-Zug',
+    };
+  if (id === 'region-holz')
+    return { name: 'Falkenried', kind: 'Regionalbetrieb · Holzfahrt' };
   const level = findTestLevel(id);
   return level && shownTitle(level);
 }

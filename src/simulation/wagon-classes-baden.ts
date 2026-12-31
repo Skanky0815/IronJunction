@@ -1,16 +1,18 @@
 import { badExpress, badExpressKeys } from '../shared/bad-express';
-import { localBase } from '../shared/bay-local-spec';
+import { localBase, localTruck } from '../shared/bay-local-spec';
 import {
   badenCars,
   badenKeys,
   badenFourKeys,
-  badenTruck,
+  baden99Keys,
+  badenWideKeys,
   baden90,
   badenCi,
 } from '../shared/baden-local';
 import type { WagonDraft } from './wagon-classes';
 
 const grades = {
+  badCid87: ['III. Klasse', 1887],
   badCi92: ['III. Klasse', 1892],
   badCi10: ['III. Klasse', 1910],
   badBCi95: ['II./III. Klasse', 1895],
@@ -58,31 +60,40 @@ const twoAxleWagons: WagonDraft[] = badenKeys
     };
   });
 
-const fourAxleWagons = badenFourKeys.map((key): WagonDraft => {
-  const c = badenCars[key];
-  const mixed = key === 'badABBi96';
-  return {
-    key,
-    mark: c.name,
-    model: c.name,
-    name: mixed
-      ? 'Durchgangswagen I./II. Klasse'
-      : 'Durchgangswagen III. Klasse',
-    pattern: mixed ? 'Baden · Blatt 21' : 'Baden · Blatt 25',
-    group: 'Person',
-    shape: 'corridor',
-    since: mixed ? 1896 : 1897,
-    weight: mixed ? 31 : 30,
-    axles: 4,
-    ...badenTruck,
-    length: c.length,
-    capacity: 0,
-    seats: mixed ? '12 I. · 40 II. Klasse' : c.seats + ' III. Klasse',
-    loads: ['Reisende'],
-    assumed: ['Eigengewicht'],
-    info: 'Badischer Vierachser mit offenen Übergängen, Handbremse auf der Bühne und durchgehender Druckluftbremse.',
-  };
-});
+const fourData = {
+  badABBi99: [22, 1899, 31, 'I./II.', '12 I. · 40 II.'],
+  badCCi99: [26, 1899, 30, 'III.', '72 III.'],
+  badABBi96: [21, 1896, 31, 'I./II.', '12 I. · 40 II.'],
+  badCCi97: [25, 1897, 30, 'III.', '68 III.'],
+  badABBi03: [23, 1903, 31, 'I./II.', '10 I. · 39 II.'],
+  badABCCi02: [24, 1902, 31, 'I./II./III.', '6 I. · 16 II. · 30 III.'],
+  badCCi02: [27, 1902, 30, 'III.', '72 III.'],
+} as const;
+const fourAxleWagons = [...badenFourKeys, ...baden99Keys, ...badenWideKeys].map(
+  (key): WagonDraft => {
+    const c = badenCars[key];
+    const [sheet, since, weight, grade, seats] = fourData[key];
+    return {
+      key,
+      mark: c.name,
+      model: c.name,
+      name: 'Durchgangswagen ' + grade + ' Klasse',
+      pattern: 'Baden · Blatt ' + sheet,
+      group: 'Person',
+      shape: 'corridor',
+      since,
+      weight,
+      axles: 4,
+      ...localTruck(key),
+      length: c.length,
+      capacity: 0,
+      seats: seats + ' Klasse',
+      loads: ['Reisende'],
+      assumed: ['Eigengewicht'],
+      info: 'Badischer Vierachser mit offenen Übergängen, Handbremse auf der Bühne und durchgehender Druckluftbremse.',
+    };
+  },
+);
 export const badenWagons = [...twoAxleWagons, ...fourAxleWagons];
 
 const expressData = {

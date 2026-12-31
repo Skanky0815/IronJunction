@@ -6,7 +6,7 @@ import {
   type FlatWagonLoad,
 } from './flat-wagon-spec';
 import { box, tube } from './platform-primitives';
-import { endFittings } from './goods-wagon-frame';
+import { openWagonEnd } from './goods-wagon-frame';
 import { brakeCabGlass, brakeCabInterior } from './brake-cab-interior';
 import { bulkCargo } from './cargo-loads';
 import type { WagonPlate } from './goods-wagon-plates';
@@ -24,12 +24,7 @@ export function bay313Parts(s: FlatWagonSpec, load: FlatWagonLoad): Part[] {
     ...sides.flatMap((d) => [
       part(
         'bay313:end:' + d,
-        endFittings(
-          d,
-          false,
-          true,
-          s.cab && d > 0 ? 'none' : { x: 0.038, y: 1.21 },
-        ),
+        openWagonEnd(d, s.cab),
         point(flatFrameEnd(s, d)),
       ),
       part('bay313:head:' + d, head(d), point(d * h - shift, 0, s.floor)),

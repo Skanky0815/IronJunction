@@ -1,4 +1,5 @@
 import { regionalLines } from '../network/regional';
+import { forestUnits } from '../network/branch-passenger';
 import type { LevelData } from '../catalog';
 import { store, ALL_DAY } from '../industry-kit';
 import { settlement, frontage, sideStreets } from '../settlement';
@@ -33,6 +34,7 @@ const lines = [
   },
   {
     id: 'Waldbahn',
+    units: forestUnits,
     consist: 'wald',
     head: 180,
     track: 'L2',

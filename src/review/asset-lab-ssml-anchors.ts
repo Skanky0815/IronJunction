@@ -40,5 +40,6 @@ function previewParts(a: LabAsset, state: LabState) {
     a.angle,
     ssmlPreviewMotion(a, state),
     p.detail,
+    p.saxonNumber,
   );
 }

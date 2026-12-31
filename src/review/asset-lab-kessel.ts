@@ -14,19 +14,24 @@ const sideView = (a: LabAsset) => definition(a.kind).object?.variant === 'side';
 
 export function drawLabKessel(view: LabView, a: LabAsset) {
   if (restoreNature(view, a)) return;
-  const { brakeCab, length, number } = labVehicle(a.kind);
+  const { brakeCab, length, number, model } = labVehicle(a.kind);
   const object = new Container({ label: 'vehicle:kessel' });
   const side = sideView(a);
   object.position.set(a.x, a.y);
   object.addChild(comparisonTrack(a.angle, side, length / 2 + 0.7));
   object.addChild(
     omkLayer(
-      placedKessel(brakeCab, a.angle, number),
+      placedKessel(brakeCab, a.angle, number, model),
       omkPalette({ ...view.coalMaterials, ...view.platformMaterials }),
       side,
     ),
   );
-  wagonLegends(object, a.angle, side, kesselPlates(brakeCab, number)).mount();
+  wagonLegends(
+    object,
+    a.angle,
+    side,
+    kesselPlates(brakeCab, number, model),
+  ).mount();
   view.cars.addChild(object);
   view.hits.set(a.id, object);
   retainNature(view, a, object);

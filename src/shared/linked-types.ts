@@ -17,6 +17,13 @@ export type Passage = {
 };
 
 export type LinkedGame = {
+  valley?: import('./regional-train').RegionalLink & {
+    partner: string;
+    number: number;
+  };
+  forestRun?: import('./regional-train').ForestRun;
+  freightRun?: import('./regional-freight').RegionalFreight;
+  regional?: import('./regional-train').RegionalLink;
   pending?: Passage[];
   counterOrigin?: string;
   awaiting?: Record<string, string>;

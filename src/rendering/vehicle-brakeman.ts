@@ -1,3 +1,4 @@
+import { isA8, a8TrackPose } from './a8-model';
 import { BAY243 } from '../shared/bay243';
 import { bogieTrackPose } from './cc-track-pose';
 import { isBeerWagon, beerTrackPose } from './beer-wagon-vehicle';
@@ -56,6 +57,7 @@ export function vehicleBrakemanPose(
 ) {
   if (v.model === BAY243.model)
     return bogieTrackPose(s, v, BAY243.axleBase / 2);
+  if (isA8(v)) return a8TrackPose(s, v);
   if (isBeerWagon(v)) return beerTrackPose(s, v);
   if (isFischwagen(v)) return fischwagenTrackPose(s, v);
   if (isNm(v)) return nmTrackPose(s, v);

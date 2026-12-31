@@ -1,3 +1,4 @@
+import { saxSsmlStyle } from '../shared/ssml-geometry';
 import { Container } from '../rendering/scene';
 import { createSsml, updateSsmlDrawing } from '../rendering/ssml-drawing';
 import { definition } from './asset-lab-catalogue';
@@ -8,9 +9,12 @@ import type { SsmlLoad } from '../rendering/ssml-spec';
 import type { LabView } from './asset-lab-drawing';
 import type { LabAsset, LabState } from './asset-lab-state';
 export function ssmlView(a: LabAsset) {
-  const mode = definition(a.kind).object!.variant;
+  const entry = definition(a.kind),
+    mode = entry.object!.variant;
+  const vehicle = entry.vehicle?.();
   return {
     mode,
+    saxonNumber: vehicle ? saxSsmlStyle(vehicle.model) : undefined,
     detail: mode.startsWith('bogie'),
     side: ['side', 'opposite', 'front', 'rear', 'bogieSide'].includes(mode),
     load: (['rails', 'boards', 'boards-low'].includes(mode)
@@ -37,6 +41,9 @@ export function drawLabSsml(view: LabView, a: LabAsset, state: LabState) {
         p.side,
         motion,
         p.detail,
+        false,
+        p.saxonNumber ? 'sachsen' : 'preussen',
+        p.saxonNumber,
       ),
     );
     view.cars.addChild(car);

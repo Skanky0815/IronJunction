@@ -1,3 +1,9 @@
+import { nmKeys } from '../shared/saxon-n';
+import { a1Keys } from '../shared/saxon-a1';
+import { saxA7Keys } from '../shared/saxon-a7';
+import { a10Keys } from '../shared/saxon-a10';
+import { saxA6Keys } from '../shared/saxon-a6';
+import { saxA8Keys } from '../shared/saxon-a8';
 import type { CargoOrder, GameState, Vehicle } from '../shared/types';
 import { occupiedSection } from './loading-zones';
 import { occupancy, vehiclePoses } from './track';
@@ -26,32 +32,57 @@ const unloadOnly = [
   'bay309cab',
   'bay313',
   'bay313cab',
-  'omk',
+  'seg',
+  'segcab',
+  'sax416',
+  'sax447',
+  'sax416cab',
+  'sax447cab',
+  'sax484',
+  'sax484cab',
+  ...a1Keys,
   'omku',
-  'ommk',
+  ...saxA6Keys,
+  ...a10Keys,
   'otmmk',
+];
+const loadingDoors = [
+  ...saxA7Keys,
+  'v',
+  'vcab',
+  ...saxA8Keys,
+  'sax322',
+  'sax316',
+  'sax316gm98',
+  'sax316gm00',
+  'sax316gm',
+  'sax349',
+  'sax322cab',
+  'sax316cab',
+  'sax316gmcab',
+  'sax349cab',
+  'g',
+  'gml',
+  'gmlcab',
+  'iic13',
+  'bierwagen',
+  'feld7249',
+  'esslingen',
+  ...nmKeys,
+  'pfw',
+  'pwpost',
+  'pwpostl',
+  'wueGep',
+  'prPwi99',
+  'prPPost86',
+  'gwl',
+  'post',
+  'post4u',
 ];
 function hasLoadingDoors(v: Vehicle, o: CargoOrder) {
   const key = wagonClass(v.model)?.key;
   return (
-    [
-      'g',
-      'gml',
-      'gmlcab',
-      'iic13',
-      'bierwagen',
-      'esslingen',
-      'nm',
-      'pfw',
-      'pwpost',
-      'pwpostl',
-      'wueGep',
-      'prPwi99',
-      'prPPost86',
-      'gwl',
-      'post',
-      'post4u',
-    ].includes(key ?? '') ||
+    loadingDoors.includes(key ?? '') ||
     (unloadOnly.includes(key ?? '') && o.operation === 'unload')
   );
 }
@@ -93,8 +124,14 @@ export function cargoDoorStates(s: GameState): Map<string, CargoDoors> {
     occupied = occupancy(s);
   for (const o of working) {
     const doorSide = loadingDoorSide(s, o, poses, occupied);
-    if (doorSide)
-      states.set(o.vehicleId, { door: cargoDoorOpening(o), doorSide });
+    if (!doorSide) continue;
+    const roof =
+      o.operation === 'load' &&
+      saxA7Keys.includes(wagonClass(s.vehicles[o.vehicleId].model)!.key);
+    states.set(o.vehicleId, {
+      door: cargoDoorOpening(o),
+      doorSide: roof ? 0 : doorSide,
+    });
   }
   return states;
 }

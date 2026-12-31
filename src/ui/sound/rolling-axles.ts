@@ -1,3 +1,5 @@
+import { a1Keys, a1Center } from '../../shared/saxon-a1';
+import { a10CabOffset, a10Keys } from '../../shared/saxon-a10';
 import { G9, G71, G72, G73, G82, G83 } from '../../shared/g9-geometry';
 import { DII } from '../../shared/dii-geometry';
 import { BAY55 } from '../../shared/bay55-geometry';
@@ -226,9 +228,16 @@ function wagonAxles(v: Stock) {
       count === 6 ? [x - half, x, x + half] : [x - half, x + half],
     );
   }
+  const shift =
+    spec && a1Keys.includes(spec.key)
+      ? a1Center
+      : v.brakeCab && spec && a10Keys.includes(spec.key)
+        ? a10CabOffset
+        : 0;
+  const offset = -shift * (v.facing ?? 1);
   const span = base ?? v.length * 2 * WAGON_BASE;
   return Array.from(
     { length: count },
-    (_, i) => span * (i / (count - 1) - 0.5),
+    (_, i) => offset + span * (i / (count - 1) - 0.5),
   );
 }

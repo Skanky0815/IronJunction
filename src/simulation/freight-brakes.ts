@@ -1,3 +1,4 @@
+import { a1Keys } from '../shared/saxon-a1';
 import { releasedPlatforms } from '../shared/bay-local-spec';
 import type { GameState, Vehicle } from '../shared/types';
 import { wagonClass } from './wagon-classes';
@@ -15,19 +16,40 @@ export const DEFAULT_FREIGHT_BRAKES: FreightBrakeRule = {
 };
 export const MAX_UNBRAKED_AXLES = 8;
 const HAND_BRAKES: Record<string, [number, number]> = {
+  saxN20: [0, 10],
+  saxN22: [0, 10],
   g: [0, 10],
+  saxSpirit: [0, 0],
+  saxLoebtau: [0, 10],
+  saxFeher: [0, 0],
+  saxGoerlitz: [0, 10],
+  saxDea: [0, 0],
+  saxRositz: [0, 10],
+  saxKfw: [0, 0],
+  saxPaucker: [0, 10],
   vcab: [0, 10],
+  saxV86: [0, 10],
+  saxV87: [0, 10],
   xcab: [0, 8],
   xplatform: [8, 0],
   gml: [0, 0],
   gmlcab: [0, 10],
   fischwagen: [0, 10],
+  feld7249: [0, 10],
   iic13: [0, 10],
   pfw: [0, 10],
   omku: [0, 8],
+  saxA6cab: [0, 8],
+  saxA6: [0, 0],
+  saxKm13: [0, 10],
+  saxKm22: [0, 0],
   kr: [0, 10],
   omk: [8, 8],
+  saxA1cab: [0, 8],
+  saxA1: [8, 0],
   ommk: [0, 10],
+  saxA10cab: [0, 10],
+  saxA10: [0, 0],
   otmmk: [0, 10],
   smlru: [0, 10],
   smlprcab: [0, 10],
@@ -35,6 +57,24 @@ const HAND_BRAKES: Record<string, [number, number]> = {
   bay310hoch: [0, 0],
   bay309: [0, 0],
   bay309cab: [0, 8],
+  seg: [0, 0],
+  segcab: [0, 8],
+  sax416: [0, 0],
+  sax416cab: [0, 10],
+  sax322: [0, 0],
+  sax316: [0, 0],
+  sax316gm98: [0, 0],
+  sax316gm00: [0, 0],
+  sax316gm: [0, 0],
+  sax322cab: [0, 10],
+  sax316cab: [0, 10],
+  sax316gmcab: [0, 10],
+  sax349cab: [8, 0],
+  sax484cab: [8, 0],
+  sax349: [0, 0],
+  sax484: [0, 0],
+  sax447cab: [8, 0],
+  sax447: [0, 0],
   bay313: [0, 0],
   bay313cab: [0, 8],
   bay349: [0, 0],
@@ -43,7 +83,11 @@ const HAND_BRAKES: Record<string, [number, number]> = {
   bay356: [0, 10],
   sax15: [0, 10],
   sax15grau: [0, 10],
+  saxRm12: [0, 10],
+  saxRm18: [0, 10],
   ssml: [0, 10],
+  saxSsml27: [0, 10],
+  saxSsml53: [0, 10],
   hh: [0, 0],
   hhcab: [0, 10],
   bay339: [0, 0],
@@ -105,8 +149,11 @@ export function brakeEquipment(v: BrakeVehicle) {
     handWeight,
     automaticWeight,
     openStand:
-      (c?.key === 'omk' ||
+      (a1Keys.includes(c?.key ?? '') ||
         c?.key === 'xplatform' ||
+        c?.key === 'sax447cab' ||
+        c?.key === 'sax349cab' ||
+        c?.key === 'sax484cab' ||
         (!!c && Object.hasOwn(releasedPlatforms, c.key))) &&
       !v.brakeCab,
     axles: c?.axles ?? 0,

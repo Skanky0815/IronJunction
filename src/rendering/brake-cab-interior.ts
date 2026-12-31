@@ -60,6 +60,7 @@ export function brakeCabMount(parts: PlacedPart[]) {
     position: assemblyAnchor(parts, part.id, BRAKEMAN_STAND)!,
     control: assemblyAnchor(parts, part.id, BRAKEMAN_CONTROL)!,
     eye: assemblyAnchor(parts, part.id, BRAKEMAN_EYE)!,
+    seatHeight: part.anchors?.['brakeman:seat']?.z,
     angle: part.angle,
   };
 }
@@ -89,6 +90,7 @@ export function openBrakemanMount(parts: PlacedPart[]) {
   if (!root || !position) return null;
   return {
     position,
+    seatHeight: undefined,
     angle: root.angle,
     control: transform(point(0.36, 0, 0.895), position, root.angle),
     eye: transform(point(0.13, 0, 1.62), position, root.angle),

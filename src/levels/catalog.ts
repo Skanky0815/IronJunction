@@ -28,6 +28,7 @@ import {
   type VirtualStation,
 } from './network/rail-network';
 import { levels } from './registry';
+import { forestTerminal } from './kleinwalde/regional';
 
 export type CounterPlan = {
   services: readonly { at: number; number: number }[];
@@ -161,11 +162,15 @@ registerNeighbours(stationLevels);
 const byStation = new Map(stationLevels.map((l) => [l.station.id, l]));
 if (byStation.size !== stationLevels.length)
   throw Error('Doppelte Stationskennung');
+export const forestTerminus = forestTerminal(levels.kleinwalde);
+byStation.set(forestTerminus.station.id, forestTerminus);
 export function networkLevel(network: Network) {
   const station = network.stations?.[0];
   return station && byStation.get(station.id);
 }
 export function stateLevel(s: GameState) {
+  if (s.levelId === 'kleinwalde' && s.network.stations?.[0]?.id === forestTerminus.station.id)
+    return forestTerminus;
   return s.levelId ? levelData(s.levelId) : networkLevel(s.network);
 }
 export function levelStock(s: GameState) {

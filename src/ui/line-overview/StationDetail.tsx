@@ -10,9 +10,6 @@ export function StationDetail(props: { ctx: AppCtx; line: OverviewLine }) {
   const id = ctx.state.economy.industries.find(
     (i) => i.id === line.neighbourId,
   )?.id;
-  const transfers = ctx.state.network.stations?.some(
-    (station) => station.freightTrackIds.length > 0,
-  );
   const ownYard = freightNeighbours(ctx.state).some((n) => n === id);
   return (
     <div className="line-station-detail">
@@ -20,12 +17,7 @@ export function StationDetail(props: { ctx: AppCtx; line: OverviewLine }) {
         {line.name} {!ownYard && <small>{line.load}</small>}
       </h3>
       {id ? (
-        <IndustryBody
-          state={ctx.state}
-          id={id}
-          dialect={dialectOf(ctx.state, ctx.ui.view.regionalVoice)}
-          serviceTile={transfers && <NeighbourTile ctx={ctx} id={id} />}
-        />
+        <StationIndustry ctx={ctx} id={id} />
       ) : (
         <p>
           {line.trains.length} Züge auf der Strecke · {line.offers.length}{' '}
@@ -33,5 +25,19 @@ export function StationDetail(props: { ctx: AppCtx; line: OverviewLine }) {
         </p>
       )}
     </div>
+  );
+}
+
+export function StationIndustry({ ctx, id }: { ctx: AppCtx; id: string }) {
+  const transfers = ctx.state.network.stations?.some(
+    (station) => station.freightTrackIds.length > 0,
+  );
+  return (
+    <IndustryBody
+      state={ctx.state}
+      id={id}
+      dialect={dialectOf(ctx.state, ctx.ui.view.regionalVoice)}
+      serviceTile={transfers && <NeighbourTile ctx={ctx} id={id} />}
+    />
   );
 }

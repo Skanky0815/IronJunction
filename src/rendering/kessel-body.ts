@@ -1,7 +1,7 @@
 import { point, type Part } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
 
-import { tankOffset, kesselFinish } from './kessel-plate';
+import { tankOffset, kesselFinish, saxonTank } from './kessel-plate';
 const steel = 0x323535;
 const sides = [-1, 1];
 const axis = 2.39;
@@ -181,18 +181,30 @@ function boards(s: number) {
   ];
 }
 
-export function kesselBody(cab: boolean, number: string) {
+export function kesselBody(cab: boolean, number: string, model?: string) {
   const x = tankOffset(cab);
-  const { color } = kesselFinish(cab, number);
+  const { color } = kesselFinish(cab, number, model);
+  const tank = saxonTank(number, cab, model);
   return [
     part('shell', vessel(color), x),
+    ...(tank
+      ? [
+          part(
+            'bands',
+            sides.flatMap((d) =>
+              course(d * 2.25 - 0.045, 1.052, d * 2.25 + 0.045, 1.052, steel),
+            ),
+            x,
+          ),
+        ]
+      : []),
     part('dome', dome(color), x),
     part('outlet', outlet(), x + 0.34),
     ...sides.flatMap((s) => [
       part('saddle:' + s, saddle(), s * 2.25),
       part('walk:' + s, walk(s), x),
       part('ladder:' + s, ladder(s), x - 0.675),
-      part('board:' + s, boards(s), x),
+      ...(tank?.key === 'saxFeher' ? [] : [part('board:' + s, boards(s), x)]),
     ]),
   ];
 }

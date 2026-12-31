@@ -3,25 +3,25 @@ import { box, tube, surface } from './platform-primitives';
 import { brakeCabGlass } from './brake-cab-interior';
 import { FLAT_RED as red, FLAT_BLACK as black } from './flat-wagon-spec';
 
-export function ssmlCabWalls(): Part['shapes'] {
+export function ssmlCabWalls(extra = 0): Part['shapes'] {
   return [
-    box(0.04, -0.6, 1.305, 0.065, 1.2, 1.62, red, 'coachPaint'),
-    ...[-1, 1].flatMap((side) => sideFrame(side)),
+    box(0.04, -0.6, 1.305, 0.065, 1.2, 1.62 + extra, red, 'coachPaint'),
+    ...[-1, 1].flatMap((side) => sideFrame(side, extra)),
     box(0.615, -0.6, 1.305, 0.065, 1.2, 1.05, red, 'coachPaint'),
-    box(0.615, -0.6, 2.355, 0.065, 0.23, 0.57, red, 'coachPaint'),
-    box(0.615, 0, 2.355, 0.065, 0.6, 0.57, red, 'coachPaint'),
-    box(0.615, -0.37, 2.85, 0.065, 0.37, 0.075, red),
-    ...brakeCabGlass(point(0.647, -0.37, 2.355), 0.37, 0.495, 'x'),
+    box(0.615, -0.6, 2.355, 0.065, 0.23, 0.57 + extra, red, 'coachPaint'),
+    box(0.615, 0, 2.355, 0.065, 0.6, 0.57 + extra, red, 'coachPaint'),
+    box(0.615, -0.37, 2.85 + extra, 0.065, 0.37, 0.075, red),
+    ...brakeCabGlass(point(0.647, -0.37, 2.355), 0.37, 0.495 + extra, 'x'),
     tube(point(0.32, 0, 1.32), point(0.32, 0, 2.15), 0.025, black),
   ];
 }
 
-function sideFrame(side: number) {
+function sideFrame(side: number, extra: number) {
   const y = side * 0.6 - 0.035;
   return [
-    box(0.04, y, 1.305, 0.1, 0.07, 1.62, red, 'coachPaint'),
-    box(0.6, y, 1.305, 0.08, 0.07, 1.62, red, 'coachPaint'),
-    box(0.14, y, 2.89, 0.46, 0.07, 0.035, red, 'coachPaint'),
+    box(0.04, y, 1.305, 0.1, 0.07, 1.62 + extra, red, 'coachPaint'),
+    box(0.6, y, 1.305, 0.08, 0.07, 1.62 + extra, red, 'coachPaint'),
+    box(0.14, y, 2.89 + extra, 0.46, 0.07, 0.035, red, 'coachPaint'),
   ];
 }
 

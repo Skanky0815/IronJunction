@@ -1,3 +1,4 @@
+import { branchAt } from '../../simulation/branch-station';
 import type { NeighbourWagonRequest, Vehicle } from '../../shared/types';
 import {
   collectionReady,
@@ -58,7 +59,9 @@ function RequestButton({ ctx, neighbourId, choice }: Props) {
         disabled={!possible || !!reason}
         onClick={send}
       >
-        {requestLabel(picked, collect)}
+        {picked.length && branchAt(ctx.state, neighbourId)
+          ? 'Nach Lindenau anfordern'
+          : requestLabel(picked, collect)}
       </button>
       {reason && <p>{reason}</p>}
     </>

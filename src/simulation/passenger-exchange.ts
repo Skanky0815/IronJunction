@@ -15,6 +15,7 @@ import { counterPlatform } from './counter-plan';
 import { duty } from './level-services';
 import { dwellTime, platformHalt } from './run-plan';
 import { DOOR_SECONDS, openDoors } from './passenger-doors';
+import { connectionDeparture } from './passenger-connection';
 import type { OperatingRun } from './operating-runs';
 
 function stopDelay(s: GameState, id: string) {
@@ -94,17 +95,18 @@ export function stopRemaining(
 ) {
   if ('dwellRemaining' in run) return run.dwellRemaining;
   if ('departAt' in run) return run.departAt - s.time;
-  return endOfStop(run) - s.time;
+  return endOfStop(s, run) - s.time;
 }
 
-function endOfStop(r: ScheduledRun) {
-  return r.phase === 'boarding' ? Math.max(r.ready, r.departure) : r.ready;
+function endOfStop(s: GameState, r: ScheduledRun) {
+  return r.phase === 'boarding' ? connectionDeparture(s, r) : r.ready;
 }
 
 export function prepareDeparture(s: GameState, c: Consist, r: ScheduledRun) {
   if (r.phase !== 'boarding' && r.phase !== 'unloading') return;
   if (!platformHalt(s.network, r.service, c.id) || c.doorHold !== undefined)
     return;
-  const end = endOfStop(r);
+  if (s.time < r.ready - DOOR_SECONDS) return;
+  const end = endOfStop(s, r);
   if (s.time >= end - DOOR_SECONDS) c.doorHold = end;
 }

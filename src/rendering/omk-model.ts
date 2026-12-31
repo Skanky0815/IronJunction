@@ -1,3 +1,4 @@
+import { a1CabRoof } from './omk-brake-platform';
 import { wagonDepthLayout, WAGON_ART_DEPTH } from './wagon-depth-layout';
 import { omkAttachmentAnchors } from './omk-attachment-anchors';
 import { point, placeAssembly, transform } from './modular/assembly';
@@ -34,7 +35,7 @@ export function omkParts(
     ...(omkIsFrame(variant)
       ? []
       : [...omkBody(), ...omkDoors(door), ...omkCargo(omkLoad(variant), fill)]),
-    ...omkGroundedCab(omkHasCab(variant)),
+    ...omkGroundedCab(omkHasCab(variant), a1CabRoof),
   ];
 }
 export function placedOmkParts(

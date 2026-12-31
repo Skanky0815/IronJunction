@@ -1,17 +1,26 @@
+import { saxNSetup } from './saxon-n';
 import {
   esslingenSetup,
   esslingenDefaults,
   describeEsslingen,
 } from './asset-lab-esslingen';
 import {
+  feldSetup,
   beerSetup,
   beerDefaults,
   beerZoom,
   describeBeer,
 } from './asset-lab-beer-setup';
-import { a8Setup, a8Defaults, describeA8 } from './asset-lab-a8-setup';
+import {
+  saxA8Setup,
+  a8Setup,
+  a8Defaults,
+  describeA8,
+} from './asset-lab-a8-setup';
 import { otSetup, otDefaults, describeOt } from './asset-lab-ot-setup';
 import {
+  saxA7Setup,
+  saxA6Setup,
   shortSetup,
   workSetup,
   shortDefaults,
@@ -20,6 +29,7 @@ import {
 import {
   kesselSetup,
   kesselDefaults,
+  saxonTankSetup,
   describeKessel,
 } from './asset-lab-kessel-setup';
 import { nmSetup, nmDefaults, describeNm } from './asset-lab-nm';
@@ -37,18 +47,38 @@ import { pfwSetup, pfwDefaults, describePfw } from './asset-lab-pfw';
 export const gmlSetup = () =>
   esslingenSetup() ||
   beerSetup() ||
-  workSetup() ||
+  shortSetup() ||
   a8Setup() ||
   otSetup() ||
   (typeof location !== 'undefined' &&
-    ['a6-a7', 'kessel', 'gml', 'nm', 'iic13', 'pfw', 'fischwagen'].includes(
-      new URLSearchParams(location.search).get('setup') ?? '',
-    ));
+    [
+      'saxp',
+      'saxp2',
+      'saxp3',
+      'saxp4',
+      'kessel',
+      'gml',
+      'nm',
+      'saxn',
+      'iic13',
+      'pfw',
+      'fischwagen',
+    ].includes(new URLSearchParams(location.search).get('setup') ?? ''));
 export const gmlStorageKey = () =>
-  esslingenSetup() ? 'ironjunction.assetLab.esslingen.v1' : standardKey();
+  saxA7Setup()
+    ? 'ironjunction.assetLab.saxa7.v1'
+    : saxA6Setup()
+      ? 'ironjunction.assetLab.saxa6.v1'
+      : saxA8Setup()
+        ? 'ironjunction.assetLab.saxv.v1'
+        : esslingenSetup()
+          ? 'ironjunction.assetLab.esslingen.v1'
+          : standardKey();
 const standardKey = () =>
   beerSetup()
-    ? 'ironjunction.assetLab.bierwagen.v2'
+    ? feldSetup()
+      ? 'ironjunction.assetLab.saxbeer.v1'
+      : 'ironjunction.assetLab.bierwagen.v2'
     : a8Setup()
       ? 'ironjunction.assetLab.a8.v3'
       : otSetup()
@@ -58,9 +88,15 @@ const standardKey = () =>
             ? 'ironjunction.assetLab.x.v5'
             : 'ironjunction.assetLab.a6-a7.v2'
           : kesselSetup()
-            ? 'ironjunction.assetLab.kessel.v2'
+            ? saxonTankSetup()
+              ? 'ironjunction.assetLab.' +
+                new URLSearchParams(location.search).get('setup') +
+                '.v1'
+              : 'ironjunction.assetLab.kessel.v2'
             : nmSetup()
-              ? 'ironjunction.assetLab.nm.v2'
+              ? saxNSetup()
+                ? 'ironjunction.assetLab.saxn.v2'
+                : 'ironjunction.assetLab.nm.v2'
               : fischwagenSetup()
                 ? 'ironjunction.assetLab.fischwagen.v1'
                 : iic13Setup()

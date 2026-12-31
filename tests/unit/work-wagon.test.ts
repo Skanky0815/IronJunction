@@ -31,6 +31,8 @@ it.each(workVariants)(
     expect(parts.some((p) => p.id === 'short:brake-platform')).toBe(
       stand === 'platform',
     );
+    if (stand === 'platform')
+      expect(anchors['shunter:1']).toEqual(point(2.5, 0.88, 1.305));
     const gate = (open: number, load: number) =>
       placedShort({ ...v, load, cargo: 'Schotter' }, 0, open).find(
         (p) => p.id === 'short:door:1:1',

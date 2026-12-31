@@ -1,3 +1,4 @@
+import { a1Center } from '../shared/saxon-a1';
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
 import { bulkOfVariant, type BulkLoad, type BulkSuffix } from './cargo-bed';
@@ -10,7 +11,7 @@ export const OMK = {
   wallTop: 2.28,
   frameStart: -3.4,
   frameEnd: 4.1,
-  center: 0.35,
+  center: a1Center,
   length: 8.8,
   doorWidth: 1.5,
 };

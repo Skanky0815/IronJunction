@@ -1,3 +1,4 @@
+import { shortWagonKeys } from '../../shared/saxon-a6';
 import { wagonClass } from '../../simulation/wagon-classes';
 import type {
   Command,
@@ -26,7 +27,7 @@ export const locomotiveName = (vehicle: Vehicle) =>
 
 export const wagonVariant = (vehicle: Vehicle) =>
   vehicle.kind === 'wagon' && vehicle.brakeCab
-    ? ['omku', 'kr'].includes(wagonClass(vehicle.model)?.key ?? '')
+    ? shortWagonKeys.includes(wagonClass(vehicle.model)?.key ?? '')
       ? ' · mit offenem Bremserhaus'
       : ' · mit Bremserhaus'
     : '';

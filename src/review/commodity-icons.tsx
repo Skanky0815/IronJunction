@@ -108,7 +108,7 @@ function ExistingSamples() {
           </th>
           {sizes.map((size) => (
             <td key={size}>
-              <CommodityIcon id={id} size={size} preview />
+              <CommodityIcon id={id} size={size} />
             </td>
           ))}
         </tr>

@@ -1,11 +1,14 @@
+import { saxonTankTypes } from '../shared/saxon-tanks';
 import { point, placeAssembly, type Part, type Vec3 } from './modular/assembly';
 import { endFittings } from './goods-wagon-frame';
 import { wagonRunningGear } from './goods-wagon-running-gear';
 import { wagonStepAnchor } from './goods-wagon-steps';
 import { OMK } from './omk-geometry';
-import { omkGroundedCab, OMK_CAB_STEP } from './omk-grounded-cab';
+import { tankDeckStand } from '../shared/open-wagon-stands';
+import { omkCabRoof } from './omk-brake-platform';
+import { omkGroundedCab } from './omk-grounded-cab';
 import { box, tube } from './platform-primitives';
-import { tankOffset } from './kessel-plate';
+import { saxonTank, tankOffset } from './kessel-plate';
 import { kesselBody } from './kessel-body';
 import { wagonSpec } from '../simulation/wagon-classes';
 import type { GameState, Vehicle } from '../shared/types';
@@ -15,7 +18,8 @@ export const KESSEL_MODEL = 'P · Kesselwagen (Privatwagen)';
 const ends = [-1, 1];
 const pivot = 2.25;
 export const isKessel = (v: Pick<Vehicle, 'kind' | 'model'>) =>
-  v.kind === 'wagon' && v.model === KESSEL_MODEL;
+  v.kind === 'wagon' &&
+  (v.model === KESSEL_MODEL || saxonTankTypes.some((t) => t.model === v.model));
 export const kesselTrackPose = (s: GameState, v: Vehicle) =>
   bogieTrackPose(s, v, pivot);
 const frameEnd = (cab: boolean) =>
@@ -24,10 +28,7 @@ const holder = (x: number, side: number) => point(x, side * 1.19, 1.65);
 
 function endAnchors(cab: boolean, end: number) {
   const x = end * frameEnd(cab);
-  const step =
-    cab && end > 0
-      ? point(x - 0.3, 1.3, OMK_CAB_STEP)
-      : wagonStepAnchor(end, x, end);
+  const step = cab && end > 0 ? tankDeckStand(x) : wagonStepAnchor(end, x, end);
   return [
     ['coupling:' + end, point(x + end * 0.45, 0, 1.04)],
     ['couplingTrigger:' + end, point(x + end * 0.65, 0, 1.04)],
@@ -52,18 +53,14 @@ export function kesselAnchors(cab: boolean): Record<string, Vec3> {
   };
 }
 
-function chassis(half: number, cab: boolean): Part[] {
+function chassis(half: number, cab: boolean, frame?: number): Part[] {
   return [
     {
       id: 'kessel:frame',
       parent: 'kessel',
       origin: point(),
       shapes: [
-        ...ends.flatMap((s) => [
-          box(-half, s * 1.1 - 0.065, 0.94, half * 2, 0.13, 0.26, 0x353a34),
-          box(-half, s * 1.1 - 0.095, 1.17, half * 2, 0.19, 0.05, 0x52564b),
-          box(-half, s * 1.1 - 0.095, 0.93, half * 2, 0.19, 0.04, 0x464a40),
-        ]),
+        ...ends.flatMap((s) => sideBeam(half, s, frame)),
         ...[-pivot, 0, pivot].map((x) =>
           box(x - 0.09, -1.1, 1.01, 0.18, 2.2, 0.18, 0x363932),
         ),
@@ -94,18 +91,26 @@ function adopt(p: Part): Part {
   return { ...p, id: p.id.replace(/^[^:]+:/, 'kessel:'), parent: 'kessel' };
 }
 
-function cabin(half: number) {
+function cabin(half: number, flushRoof: boolean) {
   return omkGroundedCab(true).map((p) => ({
     ...adopt(p),
+    ...(flushRoof && p.id.endsWith(':brake-cab-roof')
+      ? { shapes: omkCabRoof(3.405, 4.115, 0.61) }
+      : {}),
     origin: point(
       p.origin.x + half - OMK.frameEnd,
       p.origin.y,
-      p.origin.z + (p.id.endsWith(':brake-cab-roof') ? 0.035 : 0),
+      p.origin.z + (!flushRoof && p.id.endsWith(':brake-cab-roof') ? 0.035 : 0),
     ),
   }));
 }
 
-export function placedKessel(cab: boolean, angle = 0, number = '') {
+export function placedKessel(
+  cab: boolean,
+  angle = 0,
+  number = '',
+  model?: string,
+) {
   const half = frameEnd(cab);
   const parts: Part[] = [
     {
@@ -115,9 +120,19 @@ export function placedKessel(cab: boolean, angle = 0, number = '') {
       shapes: [],
       anchors: kesselAnchors(cab),
     },
-    ...chassis(half, cab),
-    ...kesselBody(cab, number),
-    ...(cab ? cabin(half) : []),
+    ...chassis(half, cab, saxonTank(number, cab, model)?.frame),
+    ...kesselBody(cab, number, model),
+    ...(cab ? cabin(half, !!saxonTank(number, cab, model)) : []),
   ];
   return placeAssembly({ id: 'kessel', parts }, {});
+}
+function sideBeam(half: number, s: number, frame?: number) {
+  const x = -half,
+    y = s * 1.1,
+    w = half * 2;
+  return [
+    box(x, y - 0.065, 0.94, w, 0.13, 0.26, frame ?? 0x353a34),
+    box(x, y - 0.095, 1.17, w, 0.19, 0.05, frame ?? 0x52564b),
+    box(x, y - 0.095, 0.93, w, 0.19, 0.04, frame ?? 0x464a40),
+  ];
 }
