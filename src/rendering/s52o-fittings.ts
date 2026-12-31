@@ -43,9 +43,10 @@ function fittings(s: number) {
     ...valveChest(s),
     ...steamPipes(s),
     tube(p(3.47, s * 1.265, 1.88), p(3.47, s * 1.265, 2.09), 0.043, c.darkRed),
-    ...[0.59, 3.47, 4.79].map((x) =>
-      tube(p(x, s * 0.55, 1.42), p(x, s * 1.16, 2.055), 0.054, c.darkRed),
-    ),
+    ...[0.59, 3.47, 4.79].flatMap((x) => [
+      tube(p(x, s * 0.55, 1.39), p(x, s * 1.16, 2.052), 0.054, c.darkRed),
+      box(x - 0.06, s * 1.12 - 0.17, 2.025, 0.12, 0.34, 0.084, c.darkRed),
+    ]),
     box(5.21, y - 0.18, 1.76, 0.78, 0.36, 0.094, c.green),
     ...[5.29, 5.92].map((x) =>
       tube(p(x, y, 1.85), p(x, y, 1.9), 0.038, c.brass),

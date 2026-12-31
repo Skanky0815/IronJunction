@@ -1,6 +1,6 @@
-import { gerdaBoard, gerdaApron, cologneApron } from './s3-aprons';
-import { axleSupports, oldenburgDetails } from './s3-oldenburg';
-import { hannoverApron, erfurtApron, frankfurtApron } from './s3-aprons';
+import { gerdaUnderframe } from './s52o-frame';
+import { oldenburgDetails } from './s3-oldenburg';
+import * as aprons from './s3-aprons';
 import {
   S3 as g,
   S4,
@@ -161,7 +161,7 @@ const boardEdges = {
   s3: stepped,
   s4: straight,
   s51: hannover,
-  s52o: gerdaBoard,
+  s52o: aprons.gerdaBoard,
   s52: halle,
   s6: cologne,
 };
@@ -221,12 +221,11 @@ function frameSide(s: number, family: ExpressKey) {
 }
 function side(s: number, family: ExpressKey) {
   const { drivers, radius } = expressGeometry[family];
+  const base = [...frameSide(s, family), ...boards(s, family)];
+  if (family === 's52o') return [...base, ...gerdaUnderframe(s, drivers)];
   return [
-    ...frameSide(s, family),
-    ...boards(s, family),
-    ...(family === 's10' || family === 's52o'
-      ? []
-      : drivers.flatMap((x) => cover(x, s, radius))),
+    ...base,
+    ...(family === 's10' ? [] : drivers.flatMap((x) => cover(x, s, radius))),
     ...(family === 's10' || family === 's101'
       ? tenFrame(s, expressGeometry[family])
       : underCab(s)),
@@ -288,7 +287,6 @@ export function frame(family: ExpressKey) {
     g3Part('frame', [
       ...axles(drivers, radius),
       ...axles(leading, leadingRadius(family)),
-      ...gerdaSupports(family, leading),
       box(5.36 + dx, -0.62, 0.7, 0.48, 1.24, 0.4, c.darkRed),
       ...[-1, 1].flatMap((s) => side(s, family)),
       ...(family === 's10' || family === 's101'
@@ -325,7 +323,7 @@ export function frameEnds(
   ];
 }
 function frontApron(family: ExpressKey) {
-  const profile = apronProfiles[family] ?? frankfurtApron;
+  const profile = apronProfiles[family] ?? aprons.frankfurtApron;
   return sidePrism(
     profile,
     -1.17,
@@ -339,14 +337,14 @@ function frontApron(family: ExpressKey) {
 }
 
 const apronProfiles: Partial<Record<ExpressKey, [number, number][]>> = {
-  s52o: gerdaApron,
+  s52o: aprons.gerdaApron,
   viiiv1: passengerApron,
   p41o: passengerApron.map(oldenburgProfile),
   p41: passengerApron.map(casselProfile),
   p42: passengerApron,
-  s6: cologneApron,
-  s51: hannoverApron,
-  s4: erfurtApron,
+  s6: aprons.cologneApron,
+  s51: aprons.hannoverApron,
+  s4: aprons.erfurtApron,
 };
 type TenSpec = typeof expressGeometry.s10;
 function tenBoard({ front, deck, drive, drivers }: TenSpec, s: number) {
@@ -389,9 +387,4 @@ function tenApron(spec: TenSpec) {
 }
 function saddle(dx: number) {
   return box(5.2 + dx, -0.68, 1.26, 1.23, 1.36, dx ? 0.98 : 0.63, c.black);
-}
-function gerdaSupports(family: ExpressKey, leading: number[]) {
-  return family === 's52o'
-    ? [-1, 1].flatMap((s) => axleSupports(s, leading))
-    : [];
 }
