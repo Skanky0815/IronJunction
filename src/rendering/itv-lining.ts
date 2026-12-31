@@ -1,13 +1,21 @@
-import { point as p } from './modular/assembly';
+import { point as p, type Vec3 } from './modular/assembly';
 import { LOCO_PAINT } from './loco-paint';
 import { surface } from './platform-primitives';
 
 type Outline = (inset: number) => [number, number][];
 
 export function paintedBorder(s: number, y: number, outline: Outline) {
+  return saxonBorder(s, (d, lift) =>
+    outline(d).map(([x, z]) => p(x, s * (y + lift), z)),
+  );
+}
+
+export function saxonBorder(
+  s: number,
+  path: (inset: number, lift: number) => Vec3[],
+) {
+  const loop = (d: number) => path(d, d === 0.061 ? 0.008 : 0);
   const band = (outside: number, inside: number, color: number) => {
-    const loop = (d: number) =>
-      outline(d).map(([x, z]) => p(x, s * (y + (d === 0.061 ? 0.008 : 0)), z));
     const a = loop(outside),
       b = loop(inside);
     return a.map((v, i) => {

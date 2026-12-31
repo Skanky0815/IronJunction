@@ -44,6 +44,15 @@ export function cityNumber(
   if (key === 'g82') return 'G 8.2 · ' + (5354 + offset);
   if (key === 'g9') return 'G 9 · ' + (4117 + offset);
   if (key === 'g80') return 'G 8 · ' + (4114 + offset);
+  return tankNumber(key, index, use, offset);
+}
+function tankNumber(
+  key: string,
+  index: number,
+  use: 'purchase' | 'service',
+  offset: number,
+) {
+  if (key === 'xiht') return 'XI HT · ' + (2001 + offset);
   if (key === 't43') return 'T 4.3 · ' + (6401 + offset);
   if (key === 't42') return 'T 4.2 · ' + (6501 + offset);
   if (key === 't41') return 'T 4.1 · ' + (6411 + offset);
@@ -117,6 +126,7 @@ export const t15CoalPoint = {
   z: T15_COAL.top + 0.045 - T15_DROP,
 };
 export const cityOffsets = {
+  xiht: { extension: 0.505, water: 0.075, cab: 1.095 },
   t43: { extension: -0.715, water: 0, cab: -1.22 },
   t42: { extension: -0.83, water: 0, cab: -1.22 },
   t41: { extension: -0.675, water: 0, cab: -1.22 },
@@ -149,6 +159,7 @@ export const t20CoalPoint = {
 export const T14_COAL = { start: -6.22, half: 0.59, top: 3.41 };
 export const t0Sand = (s: number) => ({ x: -0.115, y: s * 1.032, z: 2.32 });
 export const citySand = {
+  xiht: { x: 0.03, y: 0, z: 4.065 },
   t43: { x: 0.02, y: 0, z: 3.14 },
   t42: { x: 0.74, y: 0, z: 2.895 },
   t41: { x: 0.23, y: 0, z: 2.76 },
@@ -195,6 +206,10 @@ export const t14CoalPoint = {
     2,
   y: 0,
   z: T14_COAL.top + 0.04,
+};
+export const xihtInlets = {
+  water: { ...T11_WATER_INLET, z: T11_WATER_INLET.z + cityOffsets.xiht.water },
+  coal: { x: -5.21, y: 0, z: 2.885 },
 };
 export const t43Inlets = {
   water: { x: 1.38, y: 1.024, z: 2.51 },
@@ -244,6 +259,7 @@ export function t11ServicePoints(
 }
 
 function inletPoint(key: keyof typeof cityOffsets, kind: 'water' | 'coal') {
+  if (key === 'xiht') return xihtInlets[kind];
   if (key === 't43') return t43Inlets[kind];
   if (key === 't42') return t42Inlets[kind];
   if (key === 't41') return t41Inlets[kind];

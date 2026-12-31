@@ -11,13 +11,9 @@ import { curvedSiding, levelState, parked, type TestLevel } from '../kit';
 import { applyCommand } from '../../simulation/engine';
 export const levels = () =>
   ([1, -1] as const).flatMap((f) => [
-    localLevel(f, { model: 'Preußische G 7.1' }),
-    localLevel(f, { model: 'Preußische G 7.2' }),
-    localLevel(f, { model: 'Preußische G 7.3' }),
-    localLevel(f, { model: 'Preußische G 8.2' }),
-    localLevel(f, { model: 'Preußische G 8.3' }),
-    localLevel(f, { model: 'Preußische G 9' }),
-    localLevel(f, { model: 'Preußische G 8' }),
+    ...['7.1', '7.2', '7.3', '8.2', '8.3', '9', '8'].map((n) =>
+      localLevel(f, { model: 'Preußische G ' + n }),
+    ),
     localLevel(f, WT5),
     localLevel(f, VIB),
     localLevel(f, cityLayouts.t91),
@@ -25,6 +21,7 @@ export const levels = () =>
     localLevel(f, cityLayouts.t51),
     localLevel(f, cityLayouts.t52),
     localLevel(f, { model: 'Preußische T 3' }),
+    localLevel(f, cityLayouts.xiht),
     localLevel(f, cityLayouts.t43),
     localLevel(f, cityLayouts.t42),
     localLevel(f, cityLayouts.t41),
@@ -71,12 +68,7 @@ function build(
       : spec.key + '-' + spec.number.split(' · ')[1];
   const loco = locomotiveVehicle(spec, id, spec.number);
   loco.facing = facing;
-  const vehicles =
-    spec.key === 't2'
-      ? [loco]
-      : spec.key === 't1' || spec.key === 't0'
-        ? [loco, prPreview('prBCi86')]
-        : [loco, ...coaches()];
+  const vehicles = [loco, ...wagonsFor(spec.key)];
   const train = parked(
     spec.key,
     vehicles.map((v) => v.id),
@@ -95,4 +87,25 @@ function build(
   });
   state.paused = true;
   return state;
+}
+
+function saxonFreight() {
+  return Array.from({ length: 5 }, (_, i) =>
+    wagonVehicle(
+      wagonClasses.find((w) => w.key === 'sax15')!,
+      {
+        id: 'sax15-' + i,
+        number: String(45001 + i),
+        owner: 'K.Sächs.Sts.E.B.',
+        administration: 'sachsen',
+      },
+    ),
+  );
+}
+
+function wagonsFor(key: string) {
+  if (key === 'xiht') return saxonFreight();
+  if (key === 't2') return [];
+  if (key === 't1' || key === 't0') return [prPreview('prBCi86')];
+  return coaches();
 }

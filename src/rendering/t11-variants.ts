@@ -1,3 +1,4 @@
+import { hartmannXiAnchors } from './xiht-model';
 import { werraAnchors } from './t43-model';
 import { halleAnchors } from './t42-model';
 import { stadtbahnAnchors } from './t41-model';
@@ -77,6 +78,7 @@ function driveAnchor(key: CityKey) {
 }
 
 export function cityAnchors(key: CityKey, anchors: Record<string, Vec3>) {
+  if (key === 'xiht') return hartmannXiAnchors();
   if (key === 't43') return werraAnchors();
   if (key === 't42') return halleAnchors();
   if (key === 't41') return stadtbahnAnchors();
@@ -84,6 +86,12 @@ export function cityAnchors(key: CityKey, anchors: Record<string, Vec3>) {
   if (key === 't1') return brombergAnchors();
   if (key === 't0') return omnibusAnchors();
   if (key === 't11') return anchors;
+  return standardAnchors(key, anchors);
+}
+function standardAnchors(
+  key: Exclude<CityKey, 't11'>,
+  anchors: Record<string, Vec3>,
+) {
   const entries = Object.entries(bogieAnchors(key, anchors));
   const layout = cityLayouts[key];
   const d = cityExtension(key);
@@ -146,6 +154,7 @@ function ownFrame(key: CityKey, id: string) {
   return (key === 't51' || key === 't52') && id === 't11:frame';
 }
 const separateFrame = (key: CityKey) =>
+  key === 'xiht' ||
   key === 't43' ||
   key === 't42' ||
   key === 't41' ||

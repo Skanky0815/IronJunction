@@ -1,3 +1,4 @@
+import { hartmannXiLamp } from './xiht-model';
 import { werraLamp } from './t43-model';
 import { halleLamp } from './t42-model';
 import { stadtbahnLamp } from './t41-model';
@@ -21,6 +22,15 @@ import {
 } from './t11-lamps';
 import { lampLight, locoLampSpots } from './loco-lamps';
 import type { LampSink, LampSpot } from './loco-lamps';
+const localLamps: Partial<Record<CityVariant, typeof hartmannXiLamp>> = {
+  xiht: hartmannXiLamp,
+  t43: werraLamp,
+  t42: halleLamp,
+  t41: stadtbahnLamp,
+  t2: magdeburgLamp,
+  t1: brombergLamp,
+  t0: omnibusLamp,
+};
 function spotOffsets(spots: LampSpot[], key: CityVariant = 't11') {
   const lift =
     key === 't141'
@@ -31,26 +41,9 @@ function spotOffsets(spots: LampSpot[], key: CityVariant = 't11') {
           ? wannseeLampLift
           : 0;
   return spots.map(({ end, side }) => {
-    if (
-      key === 't0' ||
-      key === 't1' ||
-      key === 't2' ||
-      key === 't41' ||
-      key === 't43' ||
-      key === 't42'
-    ) {
-      const { x, y, z } =
-        key === 't43'
-          ? werraLamp(end, side)
-          : key === 't42'
-            ? halleLamp(end, side)
-            : key === 't41'
-              ? stadtbahnLamp(end, side)
-              : key === 't2'
-                ? magdeburgLamp(end, side)
-                : key === 't1'
-                  ? brombergLamp(end, side)
-                  : omnibusLamp(end, side);
+    const local = localLamps[key];
+    if (local) {
+      const { x, y, z } = local(end, side);
       return point(x + 0.11 * end, y, z);
     }
     const lamp = t11LampPosition(end, side);

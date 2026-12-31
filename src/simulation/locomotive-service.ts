@@ -331,6 +331,11 @@ export const serviceClasses: Partial<
     },
     'XIII H (1917)': prussianServices['G 12.1'],
     'XIII H': prussianServices['G 12'],
+    'XI HT': {
+      categories: ['Dg', 'Ng', 'Üb', 'Lz'],
+      tractiveEffort: 175,
+      info: 'Die XI HT zieht schwere Güterzüge auf Steigungen. Sie erreicht in beiden Richtungen 45 km/h und führt 8 m³ Wasser und 3 t Kohle mit.',
+    },
     'I TV': {
       categories: ['P', 'Ng', 'Üb', 'Lz'],
       tractiveEffort: 85,

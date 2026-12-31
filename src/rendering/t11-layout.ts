@@ -2,6 +2,20 @@ import { isT13, t13Layouts } from '../shared/t13-layout';
 import { T15_DROP, t9Models, T7_LOWER } from '../shared/t11-geometry';
 import { T11 } from './t11-spec';
 const baseLayouts = {
+  xiht: {
+    model: 'Sächsische XI HT',
+    number: 'XI HT · 2001',
+    length: 12.2,
+    axles: [-2.7, -1.3, 0.1, 1.5, 2.9],
+    radius: 0.63,
+    chimney: 4.34,
+    height: 4.42,
+    boilerZ: 2.7,
+    stroke: 0.63,
+    driveIndex: 2,
+    cylinderOffset: -0.17,
+    rodExtension: -0.17,
+  },
   t43: {
     model: 'Preußische T 4.3',
     number: 'T 4.3 · 6401',

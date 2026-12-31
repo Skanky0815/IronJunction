@@ -1,3 +1,4 @@
+import { hartmannXiMoving } from './xiht-model';
 import { werraMoving } from './t43-model';
 import { halleMoving } from './t42-model';
 import { stadtbahnMoving } from './t41-model';
@@ -20,7 +21,7 @@ import { t11Hatches } from './t11-hatches';
 import type { T11Motion } from './t11-motion';
 
 export const isT11MovingPart = (p: { id: string }) =>
-  /^t11:(erfurt|borsig):(cranks|coupling-rods|connecting-rod|valve):/.test(
+  /^t11:(erfurt|borsig|hartmannXi):(cranks|coupling-rods|connecting-rod|valve):/.test(
     p.id,
   ) ||
   p.id.startsWith('t11:hagans:') ||
@@ -61,6 +62,7 @@ function cityComponents(
   chassis: boolean,
 ) {
   const key = cityBase(variant);
+  if (key === 'xiht') return hartmannXiMoving(motion, chassis);
   if (key === 't43') return werraMoving(motion, chassis);
   if (key === 't42') return halleMoving(motion, chassis);
   if (key === 't41') return stadtbahnMoving(motion, chassis);
@@ -71,6 +73,13 @@ function cityComponents(
       ...omnibusGear(motion.rotation, true),
       ...(chassis ? [] : omnibusHatches(motion)),
     ];
+  return standardMotion(key, motion, chassis);
+}
+function standardMotion(
+  key: ReturnType<typeof cityBase>,
+  motion: T11Motion,
+  chassis: boolean,
+) {
   if (key === 't20')
     return [
       ...borsigGear(motion.rotation, true),

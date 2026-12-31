@@ -12,6 +12,9 @@ export function previewCity(key: CityVariant) {
   return locomotiveVehicle(locomotiveClass(model)!, 'probe-' + key, number);
 }
 export const t92Keys: CityVariant[] = ['t92', 't93'];
+export const compareXiht = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'xiht';
 export const compareT43 = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 't43';
@@ -89,6 +92,7 @@ export const compareCity = () =>
   compareT131P() ||
   compareT131() ||
   compareT13() ||
+  compareXiht() ||
   compareT43() ||
   compareT42() ||
   compareT41() ||
@@ -113,6 +117,7 @@ export const compareCity = () =>
   (typeof location !== 'undefined' &&
     new URLSearchParams(location.search).get('setup') === 't12-vergleich');
 function comparisonKeys(): CityVariant[] {
+  if (compareXiht()) return ['xiht'];
   if (compareT43()) return ['t43'];
   if (compareT42()) return ['t42'];
   if (compareT41()) return ['t41'];
@@ -132,6 +137,9 @@ function comparisonKeys(): CityVariant[] {
   if (compareT51O()) return ['t51o', 't51'];
   if (compareT51()) return ['t51'];
   if (compareT91()) return ['t91', 't92'];
+  return comparisonGroups();
+}
+function comparisonGroups(): CityVariant[] {
   if (compareT131P()) return ['t131', 't131p'];
   if (compareT131()) return ['t13o', 't131'];
   return compareT13()
@@ -149,12 +157,7 @@ export function comparisonCity() {
     const x = (i - (keys.length - 1) / 2) * (compareT141() ? 15 : 14),
       kind = key + '-model:';
     return [
-      ...(key === 't43' ||
-      key === 't42' ||
-      key === 't41' ||
-      key === 't2' ||
-      key === 't1' ||
-      key === 't0'
+      ...(['xiht', 't43', 't42', 't41', 't2', 't1', 't0'].includes(key)
         ? [{ id: 'S01', kind: 'interlocking', x: 10, y: 12, angle: 0 }]
         : []),
       { id: 'A0' + n, kind: kind + 'model', x, y: -8, angle: Math.PI / 9 },
@@ -186,6 +189,7 @@ export function cityAsset(kind: string): CityVariant {
 }
 
 export const cityStorage = () =>
+  (compareXiht() ? 'ironjunction.assetLab.xiht.v1' : null) ??
   (compareT43() ? 'ironjunction.assetLab.t43.v1' : null) ??
   (compareT42() ? 'ironjunction.assetLab.t42.v1' : null) ??
   (compareT41() ? 'ironjunction.assetLab.t41.v1' : null) ??

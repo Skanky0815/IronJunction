@@ -61,6 +61,7 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische T 1': [anchor('sand:center', 'body', citySand.t1)],
   'Preußische T 2': [anchor('sand:center', 'body', citySand.t2)],
   'Preußische T 4.2': [anchor('sand:center', 'body', citySand.t42)],
+  'Sächsische XI HT': [anchor('sand:center', 'body', citySand.xiht)],
   'Preußische T 4.3': [anchor('sand:center', 'body', citySand.t43)],
   'Preußische T 4.1': [anchor('sand:center', 'body', citySand.t41)],
   'Preußische T 0': [-1, 1].map((s) => anchor('sand:' + s, 'body', t0Sand(s))),

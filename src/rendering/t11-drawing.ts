@@ -120,44 +120,52 @@ const borsigPlates: Plaque[] = [
   ['cab', -4.25, 1.345, 1.77],
   ['front', -6.946, 0, 3.01, 'rear'],
 ];
+const localPlates: Partial<Record<CityVariant, Plaque[]>> = {
+  xiht: [
+    ['front', -1.11, 1.322, 2.235, { text: '', serial: true, height: 0.18 }],
+    ['cab', -3.11, 1.283, 2.17, { text: 'XI HT', height: 0.12 }],
+    [
+      'front',
+      -1.11,
+      1.322,
+      1.91,
+      { text: 'K.Sächs.Sts.E.B.', height: 0.085, paint: T11.brass },
+    ],
+  ],
+  t43: [
+    ['front', 3.08, 0.706, 2.29, { text: '', serial: true, height: 0.155 }],
+    ['emblem', -2.26, 1.385, 1.93, 0.086],
+    ['cab', -2.26, 1.385, 1.635, 0.086],
+  ],
+  t42: [
+    ['front', 3.182, 0.706, 2.23, { text: '', serial: true, height: 0.155 }],
+    ['tender', -0.69, 1.386, 1.86, { text: 'HENSCHEL', height: 0.083 }],
+    ['emblem', -2.36, 1.385, 1.91, 0.086],
+    ['cab', -2.36, 1.385, 1.61, 0.086],
+  ],
+  t41: [
+    ['front', 0.43, 1.385, 2.04, { text: '', serial: true, height: 0.155 }],
+    ['emblem', -2.17, 1.385, 1.958],
+    ['cab', -2.17, 1.385, 1.62],
+  ],
+  t2: [
+    ['front', 2.93, 0.734, 2.083, { text: '', serial: true, height: 0.14 }],
+    ['emblem', -1.98, 1.245, 1.74],
+    ['cab', -0.85, 1.245, 1.74],
+  ],
+  t1: [
+    ['front', 2.43, 0.713, 2.015, { text: '', serial: true, height: 0.14 }],
+    ['emblem', -1.735, 1.205, 1.69],
+    ['cab', -0.956, 1.205, 1.69],
+  ],
+  t0: [
+    ['front', 1.64, 0.473, 2.095, { text: '', serial: true, height: 0.145 }],
+    ['emblem', -1.405, 1.215, 1.732],
+    ['cab', -0.801, 1.215, 1.73],
+  ],
+};
 export function cityPlates(key: CityVariant): Plaque[] {
-  if (key === 't43')
-    return [
-      ['front', 3.08, 0.706, 2.29, { text: '', serial: true, height: 0.155 }],
-      ['emblem', -2.26, 1.385, 1.93, 0.086],
-      ['cab', -2.26, 1.385, 1.635, 0.086],
-    ];
-  if (key === 't42')
-    return [
-      ['front', 3.182, 0.706, 2.23, { text: '', serial: true, height: 0.155 }],
-      ['tender', -0.69, 1.386, 1.86, { text: 'HENSCHEL', height: 0.083 }],
-      ['emblem', -2.36, 1.385, 1.91, 0.086],
-      ['cab', -2.36, 1.385, 1.61, 0.086],
-    ];
-  if (key === 't41')
-    return [
-      ['front', 0.43, 1.385, 2.04, { text: '', serial: true, height: 0.155 }],
-      ['emblem', -2.17, 1.385, 1.958],
-      ['cab', -2.17, 1.385, 1.62],
-    ];
-  if (key === 't2')
-    return [
-      ['front', 2.93, 0.734, 2.083, { text: '', serial: true, height: 0.14 }],
-      ['emblem', -1.98, 1.245, 1.74],
-      ['cab', -0.85, 1.245, 1.74],
-    ];
-  if (key === 't1')
-    return [
-      ['front', 2.43, 0.713, 2.015, { text: '', serial: true, height: 0.14 }],
-      ['emblem', -1.735, 1.205, 1.69],
-      ['cab', -0.956, 1.205, 1.69],
-    ];
-  if (key === 't0')
-    return [
-      ['front', 1.64, 0.473, 2.095, { text: '', serial: true, height: 0.145 }],
-      ['emblem', -1.405, 1.215, 1.732],
-      ['cab', -0.801, 1.215, 1.73],
-    ];
+  if (localPlates[key]) return localPlates[key];
   if (key === 't20') return borsigPlates;
   if (key === 't16') return erfurtPlates;
   if (key === 't15') return hagansPlates;

@@ -1,3 +1,4 @@
+import { hartmannXiParts } from './xiht-model';
 import { werraParts } from './t43-model';
 import { halleParts } from './t42-model';
 import { stadtbahnParts } from './t41-model';
@@ -53,12 +54,16 @@ export function t11Parts(
   motion: T11Motion = T11_REST,
   key: CityKey = 't11',
 ) {
+  if (key === 'xiht') return hartmannXiParts(motion, chassis);
   if (key === 't43') return werraParts(motion, chassis);
   if (key === 't42') return halleParts(motion, chassis);
   if (key === 't41') return stadtbahnParts(motion, chassis);
   if (key === 't2') return magdeburgParts(motion, chassis);
   if (key === 't1') return brombergParts(motion, chassis);
   if (key === 't0') return omnibusParts(motion.rotation, chassis, motion);
+  return standardParts(key, motion, chassis);
+}
+function standardParts(key: CityKey, motion: T11Motion, chassis: boolean) {
   const parts: Part[] = [
     {
       id: 't11',

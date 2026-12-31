@@ -88,4 +88,25 @@ const hartmann: LocomotiveRow = {
   assumed: ['Dienstmasse', 'Leistung', 'Vorräte'],
   source: 'https://de.wikipedia.org/wiki/Sächsische_VIII_V_1',
 };
-export const saxonRows = [hartmann, rollwagen];
+const xiht: LocomotiveRow = {
+  key: 'xiht',
+  short: 'XI HT',
+  serial: '2001',
+  tender: false,
+  axles: 'E h2t',
+  since: 1908,
+  afterPeriod: false,
+  length: 12.2,
+  weight: 77.3,
+  power: 633,
+  maxSpeed: 45,
+  tractiveEffort: null,
+  coal: 3,
+  water: 8,
+  built: 18,
+  use: 'Schwere Güterzüge und Steigungen',
+  info: 'Fünffach gekuppelte Hartmann-Tenderlok der ersten Serie von 1908/09.',
+  assumed: ['Vorräte'],
+  source: 'https://de.wikipedia.org/wiki/Sächsische_XI_HT',
+};
+export const saxonRows = [hartmann, rollwagen, xiht];
