@@ -5,6 +5,7 @@ import type {
   GameState,
   PreparedRoute,
   Signal,
+  StopMarker,
 } from '../shared/types';
 import type { Goal } from './engine-guards';
 import { signalAspect } from './signalling-aspects';
@@ -13,7 +14,7 @@ import { stopBoard } from './stop-markers';
 import { consistLength, locate, routeTo } from './track';
 import { SIGNAL_STOP_DISTANCE } from './stop-distance';
 import { departureBlocked } from './line-blocks';
-import { fitsStationTrack } from './station-arrival';
+import { arrivalMarker, fitsStationTrack } from './station-limits';
 
 function entryMarker(s: GameState, p: PreparedRoute) {
   const last = p.path.at(-1)!;
@@ -23,6 +24,22 @@ function entryMarker(s: GameState, p: PreparedRoute) {
     (marker.position.distance - p.distance) * last.direction <= 1e-6
   )
     return marker;
+}
+
+function entryHalt(s: GameState, c: Consist, marker: StopMarker) {
+  if (throughTrain(s, c)) return marker;
+  return arrivalMarker(s.network, marker, consistLength(s, c));
+}
+
+export function tooShortTrack(s: GameState, c: Consist, signalId: string) {
+  const p = s.preparedRoutes.find(
+    (r) =>
+      r.signalId === signalId && !r.usedBy && r.reservation.mode === 'train',
+  );
+  const marker = p && entryMarker(s, p);
+  if (!marker || entryHalt(s, c, marker)) return;
+  const name = s.network.edges[marker.position.edgeId].name.split(' · ')[0];
+  return `${name} ist zu kurz für den Zug`;
 }
 
 function reachableEntry(s: GameState, c: Consist, p: PreparedRoute) {
@@ -96,18 +113,11 @@ export function trainMayEnter(s: GameState, c: Consist, p: PreparedRoute) {
   if (c.movementMode !== 'train') return true;
   if (signalAspect(s, p.signalId) === 'halt') return false;
   if (departureBlocked(s, c.id, p.reservation, p.path)) return false;
-  const at = entryMarker(s, p)?.position;
-  if (!throughTrain(s, c))
-    return (
-      !at ||
-      fitsStationTrack(
-        s.network,
-        at.edgeId,
-        at.distance,
-        at.distance - at.direction * consistLength(s, c),
-      )
-    );
-  const exit = at && exitSignal(s, at.edgeId, at.direction);
+  const marker = entryMarker(s, p);
+  if (!marker) return true;
+  if (!throughTrain(s, c)) return !!entryHalt(s, c, marker);
+  const { edgeId, direction } = marker.position;
+  const exit = exitSignal(s, edgeId, direction);
   return !exit || fitsBeforeExit(s, c, exit);
 }
 
@@ -202,7 +212,7 @@ function chainedRouteEnd(s: GameState, c: Consist, first: PreparedRoute) {
   let p = first;
   for (;;) {
     const marker = entryMarker(s, p);
-    if (marker) return marker.position;
+    if (marker) return (entryHalt(s, c, marker) ?? marker).position;
     const last = p.path.at(-1)!;
     const next = s.preparedRoutes.find(
       (r) =>

@@ -68,11 +68,11 @@ it('vergibt Aufnahme und Absetzen gemeinsam und lässt das letzte Gleis über ei
 it('hält die Zusage zurück, wenn ein freies Aufnahmegleis ohne Absetzplatz übrig ist', () => {
   const { state, consist, trip } = yard();
   const [a, b, c] = trip.note!.map((w) => w.vehicleId);
-  state.vehicles[a].length = 210;
+  state.vehicles[a].length = 320;
   state.vehicles[b].length = 20;
   state.vehicles[c].length = 10;
-  state.vehicles.block1 = { ...state.vehicles[b], id: 'block1', length: 60 };
-  state.vehicles.block2 = { ...state.vehicles[b], id: 'block2', length: 20 };
+  state.vehicles.block1 = { ...state.vehicles[b], id: 'block1', length: 300 };
+  state.vehicles.block2 = { ...state.vehicles[b], id: 'block2', length: 200 };
   state.transfers.parkedWagons = [
     { neighbourId: 'westhafen', track: 'G2', vehicleId: 'block1' },
     { neighbourId: 'westhafen', track: 'G3', vehicleId: 'block2' },

@@ -21,6 +21,7 @@ import { atExit, exitGoal } from './portals';
 import { requireNeighbourPortal } from './neighbour-connection';
 import { homeSignalOf } from './line-blocks';
 import { reportSignalHalt } from './signal-report';
+import { tooShortTrack } from './manual-entry';
 import { trainLabel } from './train-numbers';
 import { announceDeparture, recordArrival, recordDeparture } from './timetable';
 import {
@@ -136,8 +137,12 @@ function updateArrivalGoal(c: Consist, edgeId: string, distance: number) {
 function awaitStationTrack(s: GameState, c: Consist) {
   if (s.interlockingMode !== 'manual')
     return freightWaiting(s, 'Kein freies geeignetes Bahnhofsgleis.');
-  freightWaiting(s, 'Einfahrfahrstraße in den Bahnhof vorbereiten.');
   const home = homeSignalOf(s.network, transferPortal(s));
+  const short = tooShortTrack(s, c, home);
+  freightWaiting(
+    s,
+    short ? `${short}.` : 'Einfahrfahrstraße in den Bahnhof vorbereiten.',
+  );
   reportSignalHalt(s, c, home, 'ein Übergabegleis');
 }
 function enterStation(s: GameState, c: Consist) {

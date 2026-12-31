@@ -1,4 +1,4 @@
-import { arrivalMarker, fitsStationTrack } from './station-limits';
+import { arrivalMarker } from './station-limits';
 import type {
   Consist,
   GameState,
@@ -49,19 +49,7 @@ export function stationStopAhead(s: GameState, c: Consist, station?: Station) {
         m.position.direction === leg.direction &&
         (!station || station.trackIds.includes(m.position.edgeId)),
     );
-    if (marker) {
-      const { edgeId, distance, direction } = marker.position;
-      if (
-        fitsStationTrack(
-          s.network,
-          edgeId,
-          distance,
-          distance - direction * consistLength(s, c),
-        )
-      )
-        return marker;
-      return;
-    }
+    if (marker) return arrivalMarker(s.network, marker, consistLength(s, c));
   }
 }
 

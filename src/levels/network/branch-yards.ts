@@ -24,11 +24,11 @@ export const branchYards = {
   rosenburg: {
     head: 'Südkopf',
     tracks: [
-      { id: 'R1', length: 260, roles: ['passenger'] },
-      { id: 'R2', length: 220, roles: ['receive', 'setOut'] },
+      { id: 'R1', length: 336, roles: ['passenger'] },
+      { id: 'R2', length: 333, roles: ['receive', 'setOut'] },
       {
         id: 'R3',
-        length: 120,
+        length: 240,
         roles: ['park', 'load'],
         cargo: ['Stückgut', 'Expressgut'],
       },
@@ -37,24 +37,24 @@ export const branchYards = {
   kleinwalde: {
     head: 'Westkopf',
     tracks: [
-      { id: '1', length: 160, roles: ['receive', 'passenger'] },
-      { id: '2', length: 110, roles: ['setOut', 'park', 'runAround'] },
+      { id: '1', length: 113, roles: ['receive', 'passenger'] },
+      { id: '2', length: 88, roles: ['setOut', 'park', 'runAround'] },
       {
         id: 'Rampe',
-        length: 60,
+        length: 46,
         roles: ['load'],
         cargo: ['Kartoffeln', 'Getreidesäcke'],
       },
-      { id: 'Holzplatz', length: 60, roles: ['load'], cargo: ['Rundholz'] },
+      { id: 'Holzplatz', length: 59, roles: ['load'], cargo: ['Rundholz'] },
     ],
   },
   eichenfeld: {
     head: 'Westkopf',
     tracks: [
-      { id: 'G2', length: 230, roles: ['receive'] },
-      { id: 'G5', length: 180, roles: ['setOut', 'park'] },
-      { id: 'G6', length: 160, roles: ['park', 'setOut'] },
-      { id: 'L', length: 90, roles: ['load'], cargo: ['Kohle'] },
+      { id: 'G2', length: 317, roles: ['receive'] },
+      { id: 'G5', length: 317, roles: ['setOut', 'park'] },
+      { id: 'G6', length: 258, roles: ['park', 'setOut'] },
+      { id: 'L', length: 235, roles: ['load'], cargo: ['Kohle'] },
     ],
   },
 } satisfies Record<string, Yard>;

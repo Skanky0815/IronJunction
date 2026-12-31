@@ -46,7 +46,7 @@ import { followSetRouteFrom } from './journeys';
 import { launchEntry } from './entry-speed';
 import { lineArrival, lineWait } from './line-arrival';
 import { entryReason } from './dispatcher';
-import { beforeSignal, entryGoal } from './manual-entry';
+import { beforeSignal, entryGoal, tooShortTrack } from './manual-entry';
 import { reportSignalHalt } from './signal-report';
 import {
   enterAutomatically,
@@ -202,7 +202,8 @@ function awaitEntry(
 ) {
   const goal = entryGoal(s, c, signalId);
   if (!goal) {
-    const status = `Wartet vor Signal ${signalName(s.network, signalId)}`;
+    const short = tooShortTrack(s, c, signalId);
+    const status = `Wartet vor Signal ${signalName(s.network, signalId)}${short ? ` · ${short}` : ''}`;
     if (c.status !== status) reportSignalHalt(s, c, signalId, '');
     c.status = trip.waitReason = status;
     return;

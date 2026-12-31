@@ -176,7 +176,7 @@ it('meldet knappen Platz nur beim Überschreiten der Schwelle', () => {
     });
   const calls = () =>
     s.events.filter((e) => e.radio?.line?.id === 'yard-crowded').length;
-  for (const id of [NM, SSML, OMK]) s.vehicles[id].length = 25;
+  for (const id of [NM, SSML, OMK]) s.vehicles[id].length = 110;
   crowd([NM, SSML]);
   expect(calls()).toBe(0);
   crowd([OMK]);
