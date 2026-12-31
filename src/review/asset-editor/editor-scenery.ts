@@ -83,6 +83,7 @@ const LOCOS: [string, string, Builder][] = [
     'Württembergische T 9',
     () => placedT11Parts(0, false, undefined, 't9w'),
   ],
+  ['t43', 'Preußische T 4.3', () => placedT11Parts(0, false, undefined, 't43')],
   ['t42', 'Preußische T 4.2', () => placedT11Parts(0, false, undefined, 't42')],
   ['t41', 'Preußische T 4.1', () => placedT11Parts(0, false, undefined, 't41')],
   ['t2', 'Preußische T 2', () => placedT11Parts(0, false, undefined, 't2')],

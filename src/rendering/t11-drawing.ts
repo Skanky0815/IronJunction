@@ -121,6 +121,12 @@ const borsigPlates: Plaque[] = [
   ['front', -6.946, 0, 3.01, 'rear'],
 ];
 export function cityPlates(key: CityVariant): Plaque[] {
+  if (key === 't43')
+    return [
+      ['front', 3.08, 0.706, 2.29, { text: '', serial: true, height: 0.155 }],
+      ['emblem', -2.26, 1.385, 1.93, 0.086],
+      ['cab', -2.26, 1.385, 1.635, 0.086],
+    ];
   if (key === 't42')
     return [
       ['front', 3.182, 0.706, 2.23, { text: '', serial: true, height: 0.155 }],

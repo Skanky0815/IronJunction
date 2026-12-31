@@ -25,6 +25,7 @@ export const levels = () =>
     localLevel(f, cityLayouts.t51),
     localLevel(f, cityLayouts.t52),
     localLevel(f, { model: 'Preußische T 3' }),
+    localLevel(f, cityLayouts.t43),
     localLevel(f, cityLayouts.t42),
     localLevel(f, cityLayouts.t41),
     localLevel(f, cityLayouts.t2),

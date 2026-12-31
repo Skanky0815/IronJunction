@@ -5,6 +5,7 @@ import {
   compareT131,
   compareT13,
   compareT9,
+  compareT43,
   compareT42,
   compareT41,
   compareT2,
@@ -56,6 +57,7 @@ export const t11Zoom = () =>
   );
 export function berlinCatalogue() {
   return {
+    ...t11Catalogue('t43'),
     ...t11Catalogue('t42'),
     ...t11Catalogue('t41'),
     ...t11Catalogue('t2'),
@@ -86,7 +88,11 @@ function cityViews(key: CityVariant) {
     front: 'Frontansicht',
     rear: 'Rückansicht',
     chassis:
-      key === 't42' || key === 't41' || key === 't2' || key === 't1'
+      key === 't43' ||
+      key === 't42' ||
+      key === 't41' ||
+      key === 't2' ||
+      key === 't1'
         ? 'Fahrwerk und Kuppelstangen'
         : key === 't0'
           ? 'Fahrwerk und Einzelachsantrieb'
@@ -186,6 +192,7 @@ function retainT11(view: LabView, asset: LabAsset, object: Container) {
   retainNature(view, asset, object);
 }
 function berlinTitle() {
+  if (compareT43()) return 'Preußen · T 4.3 · Erfurt 6401 · 1898';
   if (compareT42()) return 'Preußen · T 4.2 · Halle 6501 · 1895';
   if (compareT41()) return 'Preußen · T 4.1 · Stadtbahn · 1890';
   if (compareT2()) return 'Preußen · T 2 · Magdeburg 1504 · 1884';

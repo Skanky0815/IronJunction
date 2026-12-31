@@ -1532,3 +1532,7 @@ Die [T 4.1](https://de.wikipedia.org/wiki/Preu%C3%9Fische_T_4#T_4.1) folgt der B
 ### Preußische T 4.2 · Halle 6501 (#89)
 
 Die [Bauartübersicht](https://de.wikipedia.org/wiki/Preu%C3%9Fische_T_4) liefert die Achsfolge B1, 9,53 m Länge über Puffer, 1,544 m Kuppelrad- und 1 m Laufraddurchmesser sowie 575 mm Kolbenhub. Führerhaus, Wasserkästen und Radschutz orientieren sich an der [Halle 6501](https://upload.wikimedia.org/wikipedia/de/8/86/WP_Preu%C3%9Fische_T_4-2_-_Halle_6501.jpg) und der [zweiten Aufnahme](https://upload.wikimedia.org/wikipedia/de/6/64/WP_WP_Preu%C3%9Fische_T_4-2_-_Halle_6501_%282%29.jpg). Achsabstände, Rückwand und Leitungsführung sind angenähert. Die Farben folgen der preußischen Spielpalette.
+
+### Preußische T 4.3 · Erfurt 6401 (#368)
+
+Die [Aufnahme der Erfurt 6401](https://upload.wikimedia.org/wikipedia/de/a/a5/WP_Preu%C3%9Fische_T_4-3_-_Erfurt_6401.jpg) dient als Seitenansicht. Die [Bauartübersicht](https://de.wikipedia.org/wiki/Preu%C3%9Fische_T_4#T_4.3) nennt drei Schichau-Loks von 1898 für die Werrabahn, 9,76 m Länge, 4,8 m Radstand und 1,6 m Treibraddurchmesser. Aufnahmedatum und individueller Einsatz um 1910 sind offen. Achsteilung, Rückwand und Leitungen sind angenähert, Farben folgen der Spielpalette. Leistung, Zugkraft und Vorräte sind Spielannahmen. Die Nummern laufen ab 6401 im Spiel fort, auch über die drei Vorbildmaschinen hinaus. Das Lenkgestell bleibt in Geradeausstellung. Die Verfügbarkeit im Spiel belegt keinen Einsatz der 6401 im Jahr 1920.

@@ -1,3 +1,4 @@
+import { werraParts } from './t43-model';
 import { halleParts } from './t42-model';
 import { stadtbahnParts } from './t41-model';
 import { magdeburgParts } from './t2-model';
@@ -52,6 +53,7 @@ export function t11Parts(
   motion: T11Motion = T11_REST,
   key: CityKey = 't11',
 ) {
+  if (key === 't43') return werraParts(motion, chassis);
   if (key === 't42') return halleParts(motion, chassis);
   if (key === 't41') return stadtbahnParts(motion, chassis);
   if (key === 't2') return magdeburgParts(motion, chassis);

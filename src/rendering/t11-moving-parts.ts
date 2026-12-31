@@ -1,3 +1,4 @@
+import { werraMoving } from './t43-model';
 import { halleMoving } from './t42-model';
 import { stadtbahnMoving } from './t41-model';
 import { magdeburgMoving } from './t2-model';
@@ -60,6 +61,7 @@ function cityComponents(
   chassis: boolean,
 ) {
   const key = cityBase(variant);
+  if (key === 't43') return werraMoving(motion, chassis);
   if (key === 't42') return halleMoving(motion, chassis);
   if (key === 't41') return stadtbahnMoving(motion, chassis);
   if (key === 't2') return magdeburgMoving(motion, chassis);
