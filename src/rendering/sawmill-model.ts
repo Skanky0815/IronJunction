@@ -39,18 +39,7 @@ export function sawmillParts(variant: SawmillVariant): Part[] {
       selection: point(-6, 0, 3),
     },
   };
-  if (variant === 'crane')
-    return [
-      root,
-      ...[...boardCraneBase(4, true), ...craneMotion(6, 0.67, 1.8)].map(
-        (p, i) => ({
-          id: p.id + ':' + i,
-          origin: p.position,
-          yaw: p.angle,
-          shapes: p.shapes,
-        }),
-      ),
-    ];
+  if (variant === 'crane') return craneParts(root);
   const hall = [...hallBody(), ...sawmillFacades(), ...sawmillRoofs('hall')];
   const engine = [...engineBody(), ...sawmillRoofs('engine')];
   const storage = sawmillYard();
@@ -107,4 +96,18 @@ export function placedSawmillParts(variant: SawmillVariant, angle = 0) {
     position: transform(p.position, point(), angle),
     angle: p.angle + angle,
   }));
+}
+
+function craneParts(root: Part): Part[] {
+  return [
+    root,
+    ...[...boardCraneBase(4, true), ...craneMotion(6, 0.67, 1.8)].map(
+      (p, i) => ({
+        id: p.id + ':' + i,
+        origin: p.position,
+        yaw: p.angle,
+        shapes: p.shapes,
+      }),
+    ),
+  ];
 }
