@@ -29,6 +29,7 @@ function rampVehicle(key: string, index: number) {
 
 type RampCargo = 'Post' | 'Seefisch' | 'Expressgut' | 'Bier' | 'Stückgut';
 const shipments: Record<string, RampCargo> = {
+  nm: 'Seefisch',
   fischwagen: 'Seefisch',
   iic13: 'Expressgut',
   bierwagen: 'Bier',
@@ -134,6 +135,16 @@ const freightLevels = (): TestLevel[] => [
 
 export const levels = (): TestLevel[] => [
   ...freightLevels(),
+  {
+    id: 'molkerei',
+    title: { name: 'Grafikprobe', kind: 'Milchkannen und Flaschenkästen' },
+    build: () => ramp(['nm', 'nm']),
+  },
+  {
+    id: 'kaese',
+    title: { name: 'Grafikprobe', kind: 'Käselaibe und Milchkannen' },
+    build: () => ramp(['nm', 'nm']),
+  },
   {
     id: 'fisch-beladen',
     title: { name: 'Testebene', kind: 'Fischschuppen K1 · Körbe verladen' },

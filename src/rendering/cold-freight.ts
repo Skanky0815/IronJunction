@@ -2,7 +2,7 @@ import { point as p, type Part } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
 import { freightCrate, CRATE_SIZES } from './luggage-crate';
 
-function churn(x: number, y: number) {
+export function churn(x: number, y: number) {
   const at = (z: number) => p(x, y, z);
   return [
     tube(at(0), at(0.68), 0.19, 0x909b98),
@@ -55,22 +55,29 @@ function bottle(x: number, y: number, z: number) {
 function cheese(x: number, y: number) {
   return [
     ...[0, 0.42].flatMap((z) => freightCrate(x, y, z, CRATE_SIZES.small)),
-    ...[0.84, 1].flatMap((z) => [
-      tube(
-        p(x + 0.3, y + 0.225, z),
-        p(x + 0.3, y + 0.225, z + 0.16),
-        0.218,
-        0xdfa039,
-      ),
-      tube(
-        p(x + 0.3, y + 0.225, z + 0.06),
-        p(x + 0.3, y + 0.225, z + 0.1),
-        0.222,
-        0x9b4426,
-      ),
-    ]),
+    ...[0.84, 1].flatMap((z) => wheel(x + 0.3, y + 0.225, z)),
   ];
 }
+
+function wheel(x: number, y: number, z: number) {
+  return [
+    tube(p(x, y, z), p(x, y, z + 0.16), 0.218, 0xdfa039),
+    tube(p(x, y, z + 0.06), p(x, y, z + 0.1), 0.222, 0x9b4426),
+  ];
+}
+
+export type Dairy = 'Rohmilch' | 'Trinkmilch' | 'Käse';
+
+export function isDairy(c: string): c is Dairy {
+  return c === 'Rohmilch' || c === 'Trinkmilch' || c === 'Käse';
+}
+
+export function dairyUnit(c: Dairy, x = 0, y = 0) {
+  if (c === 'Rohmilch') return churn(x, y);
+  if (c === 'Trinkmilch') return milkCase(x - 0.29, y - 0.235, 0);
+  return wheel(x, y, 0);
+}
+
 function meat(y: number) {
   return [
     tube(p(-1.04, y, 1.69), p(1.04, y, 1.69), 0.036, 0x4c4940),

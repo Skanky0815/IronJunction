@@ -1,3 +1,5 @@
+import { milkTruck } from './milk-truck';
+import { isDairy, dairyUnit } from './cold-freight';
 import { carryingSack, sackFor } from './freight-sacks';
 import { CRATE_SIZES, freightCrate } from './luggage-crate';
 import {
@@ -16,10 +18,12 @@ import type { Commodity } from '../shared/economy-types';
 const gap = 1.28;
 const reach = gap / 2;
 const y = 2.27;
-const cart = point(gap, y + reach, 0.73);
+const doorClearance = 0.39;
+const cartAt = (dairy: boolean) =>
+  point(gap, y + reach + (dairy ? doorClearance : 0), 0.73);
 const quarter = Math.PI / 2;
 
-export function rampCart(): PlacedPart {
+export function rampCart(dairy = false): PlacedPart {
   const wood = 0x97683f,
     iron = 0x313336;
   const shapes = Array.from({ length: 5 }, (_, i) =>
@@ -38,7 +42,7 @@ export function rampCart(): PlacedPart {
   });
   return {
     id: 'ramp:cart',
-    position: cart,
+    position: cartAt(dairy),
     origin: point(),
     angle: 0,
     shapes: [...shapes, ...frame],
@@ -101,6 +105,8 @@ export function handoff(
   ramp: boolean,
   loading: boolean,
 ) {
+  if (commodity === 'Rohmilch') return milkTruck(elapsed, z, loading);
+  const cart = cartAt(isDairy(commodity));
   const motion = movement(commodity, elapsed, z, ramp, loading);
   const parts = pair(motion);
   const { u, from, to, first, second, h } = motion;
@@ -126,23 +132,42 @@ function movement(
 ) {
   const t = (elapsed % 4.8) / 4.8;
   const u = loading ? 1 - t : t;
-  const fish = commodity === 'Seefisch';
+
   const a = phase(u, 0.09, 0.4) - phase(u, 0.6, 0.96);
   const b = phase(u, 0.5, 0.8) - phase(u, 0.86, 1);
-  const back = 0.21 * (phase(u, 0.07, 0.17) - phase(u, 0.32, 0.4));
+  const dairy = isDairy(commodity);
+  const back = dairy
+    ? doorClearance * (phase(u, 0.08, 0.23) - phase(u, 0.68, 0.92))
+    : 0.21 * (phase(u, 0.07, 0.17) - phase(u, 0.32, 0.4));
   const first = point(0, y + back, z),
-    second = point(gap, y, z);
-  const from = quarter * (a - 1),
+    second = point(gap, y + (dairy ? doorClearance : 0), z);
+  const from =
+      quarter * ((dairy ? phase(u, 0.22, 0.4) - phase(u, 0.51, 0.69) : a) - 1),
     to = Math.PI - quarter * b;
-  const take = ramp ? 0.98 : 1.47;
-  const pass = 0.96;
-  const h =
-    pass +
-    (take - pass) * (1 - phase(u, 0.09, 0.4)) -
-    (pass - cart.z) * phase(u, 0.53, 0.8);
-  const offset = fish ? 0.29 : sackFor(commodity) ? 0.1 : 0.13;
+  const h = transferHeight(commodity, ramp, u);
+  const offset = Math.min(gripOffset(commodity), 1.56 - h);
   const width = gripWidth(commodity);
   return { first, second, from, to, u, h, width, offset, a, b };
+}
+
+function transferHeight(commodity: Commodity, ramp: boolean, u: number) {
+  const take = ramp ? 0.98 : 1.47;
+  const pass = 0.96;
+  return (
+    pass +
+    (take - pass) * (1 - phase(u, 0.09, 0.4)) -
+    (pass - cartAt(isDairy(commodity)).z) * phase(u, 0.53, 0.8)
+  );
+}
+
+function gripOffset(commodity: Commodity) {
+  return commodity === 'Käse'
+    ? 0.11
+    : commodity === 'Seefisch'
+      ? 0.29
+      : sackFor(commodity)
+        ? 0.1
+        : 0.13;
 }
 
 function pair(m: ReturnType<typeof movement>) {
@@ -169,6 +194,7 @@ function pair(m: ReturnType<typeof movement>) {
 }
 
 function carriedGoods(c: Commodity) {
+  if (isDairy(c)) return dairyUnit(c);
   const sack = sackFor(c);
   if (sack) return carryingSack(0, 0, 0, sack);
   if (c === 'Stückgut' || c === 'Leere Stückgutkisten')
@@ -180,6 +206,7 @@ function carriedGoods(c: Commodity) {
 }
 
 function gripWidth(c: Commodity) {
+  if (isDairy(c)) return c === 'Trinkmilch' ? 0.3 : 0.225;
   if (sackFor(c)) return 0.32;
   if (c === 'Stückgut' || c === 'Leere Stückgutkisten') return 0.3;
   return c === 'Seefisch' ? 0.335 : 0.33;

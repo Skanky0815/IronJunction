@@ -1,3 +1,4 @@
+import { isDairy } from './cold-freight';
 import { sackFor } from './freight-sacks';
 import { skids, rollBarrel } from './barrel-skids';
 import { unloadingPile } from './bulk-unloading';
@@ -64,6 +65,7 @@ const progress = (o: CargoOrder) =>
   o.duration > 0 ? 1 - o.remaining / o.duration : 1;
 
 function goodsOf(o: CargoOrder): GangGoods {
+  if (isDairy(o.commodity)) return o.commodity;
   const sack = sackFor(o.commodity);
   if (sack) return sack;
   if (o.commodity === 'Bier' || o.commodity === 'Leere Fässer') return 'beer';
@@ -78,6 +80,7 @@ function goodsOf(o: CargoOrder): GangGoods {
 function movableCargo(o: CargoOrder) {
   return (
     ['fish', 'parcels', 'beer'].includes(goodsOf(o)) ||
+    isDairy(o.commodity) ||
     !!sackFor(o.commodity) ||
     o.commodity === 'Stückgut' ||
     o.commodity === 'Leere Stückgutkisten'
@@ -180,7 +183,8 @@ function createGang(
     loading && goods !== 'beer' && !relay
       ? loadingCrew(ramp)
       : gangParts(role, goods, ramp, fill, hinge, !!site, relay);
-  if (relay) parts.push(goods === 'beer' ? skids(rise) : rampCart());
+  if (relay && goods !== 'Rohmilch')
+    parts.push(goods === 'beer' ? skids(rise) : rampCart(isDairy(goods)));
   if (site) parts.push(...unloadingPile(site, fill));
   return gpuLift(spot.z, () => personnelDrawing(parts, angle, id, materials));
 }

@@ -1,3 +1,4 @@
+import { dairyPreview } from '../test-levels/dairy-preview';
 import { isOmkVehicle } from './omk-vehicle-layout';
 import { animateHarbour } from './westhafen-cranes';
 import { drawDriverCab } from './cab-drawing';
@@ -106,13 +107,26 @@ function publishOverlayFlags(ctx: WorldContext, p: WorldViewProps) {
   element.dataset.trackAreasVisible = String(areas);
 }
 
+function frameInterpolator() {
+  const interpolator = new SnapshotInterpolator();
+  const preview = __TEST_LEVELS__ && dairyPreview();
+  return (state: GameState, seconds: number) => {
+    interpolator.push(state);
+    const snapshot = interpolator.frame(seconds) ?? state;
+    return {
+      s: preview ? preview(snapshot) : snapshot,
+      time: interpolator.time,
+    };
+  };
+}
+
 export function createFrameRenderer(
   ctx: WorldContext,
   camera: Camera,
   runs: ReturnType<typeof wireRuns>,
   surface: SteamSurface | null = null,
 ) {
-  const interpolator = new SnapshotInterpolator();
+  const interpolate = frameInterpolator();
   const { platform, coal } = ctx.artwork;
   const paints = { ...platform, coal: coal.coal };
   const g10 = createWorldWagons(paints, locomotiveMaterials(platform, coal));
@@ -124,15 +138,14 @@ export function createFrameRenderer(
   return (changed = false) => {
     const props = ctx.props.current,
       seconds = ctx.app.ticker.deltaMS / 1000;
-    interpolator.push(props.state);
-    const s = interpolator.frame(seconds) ?? props.state;
+    const { s, time } = interpolate(props.state, seconds);
     cacheSnapshotPoses(s);
     changed = updateCabView(ctx, camera, s) || changed;
-    const animated = extras(s, seconds, interpolator.time ?? s.time);
+    const animated = extras(s, seconds, time ?? s.time);
     const painted = paint(s, props);
     const wagons = gpuLift(RAIL_LEVEL, () => g10.update(s, seconds));
     ctx.element.dataset.openCargoDoors = g10.doorsLabel();
-    const smoke = steam(s, interpolator.time, props.steam !== false);
+    const smoke = steam(s, time, props.steam !== false);
     render(changed || animated || painted || wagons || smoke);
   };
 }

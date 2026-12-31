@@ -1,3 +1,4 @@
+import { isDairy, dairyUnit, type Dairy } from './cold-freight';
 import { carryingSack, type SackKind } from './freight-sacks';
 import { beerBarrel } from './beer-barrel';
 import { fishBasket } from './fish-basket';
@@ -19,7 +20,7 @@ import type { LoadBed } from './cargo-bed';
 import { CRATE_SIZES, luggageCrate } from './luggage-crate';
 
 export type GangGoods =
-  SackKind | 'beer' | 'fish' | 'crates' | 'logs' | 'coal' | 'parcels';
+  Dairy | SackKind | 'beer' | 'fish' | 'crates' | 'logs' | 'coal' | 'parcels';
 export type GangMember = {
   at: Vec3;
   angle: number;
@@ -170,6 +171,23 @@ function barrels(fill: number) {
   ).flat();
 }
 
+function milkStock(fill: number, y: number) {
+  return Array.from({ length: Math.ceil(fill * FILL_STEPS) }, (_, i) =>
+    dairyUnit(
+      'Rohmilch',
+      -1.02 - (i % 3) * 0.54,
+      3.42 - y + Math.floor(i / 3) * 0.56,
+    ),
+  ).flat();
+}
+
+function dairyStock(goods: Dairy, fill: number, y: number) {
+  if (goods === 'Rohmilch') return milkStock(fill, y);
+  return Array.from({ length: Math.ceil(fill * FILL_STEPS) }, (_, i) =>
+    dairyUnit(goods, ((i % 3) - 1) * 0.65, i < 3 ? 0 : 0.54),
+  ).flat();
+}
+
 function goodsParts(goods: GangGoods, ramp: boolean, fill: number): Part[] {
   const at = point(0, ramp ? 3.05 : goods === 'logs' ? 4.5 : 3.4);
   const part = (id: string, shapes: Part['shapes']): Part => ({
@@ -177,9 +195,11 @@ function goodsParts(goods: GangGoods, ramp: boolean, fill: number): Part[] {
     origin: at,
     shapes,
   });
+  if (isDairy(goods)) return [part('dairy', dairyStock(goods, fill, at.y))];
   if (goods === 'beer') return [part('barrels', barrels(fill))];
+  const length = Math.ceil(fill * FILL_STEPS);
   if (goods === 'fish')
-    return Array.from({ length: Math.ceil(fill * FILL_STEPS) }, (_, i) =>
+    return Array.from({ length }, (_, i) =>
       fishBasket(
         'gang:basket:' + i,
         point(((i % 3) - 1) * 0.84, at.y + (i < 3 ? -0.27 : 0.27)),
@@ -262,9 +282,10 @@ function stagedGoods(
     { id: 'gang:goods', parts: goodsParts(goods, ramp, fill) },
     {},
   );
-  if (relay)
+  if (relay && goods !== 'Rohmilch')
     for (const p of parts)
-      p.position.x += goods === 'beer' ? (hinge || 1) * 1.45 : -0.62;
+      p.position.x +=
+        goods === 'beer' ? (hinge || 1) * 1.45 : isDairy(goods) ? -1.32 : -0.62;
   return parts;
 }
 
