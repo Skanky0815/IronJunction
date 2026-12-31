@@ -1,3 +1,4 @@
+import { regionOf } from '../shared/t3-regional';
 import { withDetail } from './modular/shape-detail';
 import { updateWorkshop } from './workshop-animation';
 import { publishGearPhase } from './gear-phase';
@@ -27,10 +28,10 @@ function make(
   angle: number,
 ) {
   const object = withDetail(driven ? undefined : 'vehicle', () =>
-    createT3(materials, angle, false, false, v.number),
+    createT3(materials, angle, false, false, v.number, regionOf(v.model)),
   );
   const motion = entries.get(v.id)?.motion ?? initialT3Motion(v);
-  object.addChild(selection(angle));
+  object.addChild(selection(angle, v.length));
   entries.set(v.id, { object, motion, key: '' });
   return object;
 }
@@ -49,14 +50,14 @@ export function createWorldT3(materials: MaterialPalette) {
         angle = gpu ? 0 : g10Direction(pose.angle),
         object = pool.take(
           v.id,
-          `t3:${driven}:${angle}:${plateKey(v.number)}`,
+          `t3:${v.model}:${driven}:${angle}:${regionOf(v.model) ? v.number : plateKey(v.number)}`,
           () => make(entries, materials, v, driven, angle),
         );
       seatLoco(object, pose, v.number);
       if (gpu)
         turnObject(object, pose.angle, {
           label: 't3-selection',
-          draw: (a) => selection(a),
+          draw: (a) => selection(a, v.length),
         });
       object.getChildByLabel('t3-selection')!.visible = selected;
     },
@@ -75,19 +76,22 @@ function animate(entries: Map<string, Entry>, s: GameState) {
     const m = t3GameMotion(e.motion, v, s);
     e.motion = m;
     publishGearPhase(id, m.phase);
-    const key = [Math.round((m.phase * 180) / Math.PI), m.coal, m.water].join(
-      ':',
-    );
+    const key = [
+      Math.round((m.phase * 180) / Math.PI),
+      m.coal,
+      m.water,
+      m.sand,
+    ].join(':');
     if (key === e.key) continue;
     e.key = key;
     updateT3Drive(e.object, m.phase);
-    updateT3Hatches(e.object, { coal: m.coal, water: m.water });
+    updateT3Hatches(e.object, m);
     changed = true;
   }
   return changed;
 }
-function selection(angle: number) {
-  const b = t3VehicleBounds(angle),
+function selection(angle: number, length: number) {
+  const b = t3VehicleBounds(angle, length),
     marker = new Graphics()
       .roundRect(
         b.left - 0.1,

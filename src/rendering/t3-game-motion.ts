@@ -1,10 +1,11 @@
 import type { GameState, Vehicle } from '../shared/types';
-import { T3_GEOMETRY } from '../shared/t3-geometry';
+import { regionOf, t3Radius } from '../shared/t3-regional';
 export type T3GameMotion = {
   phase: number;
   mileage: number;
   time: number | null;
   water: number;
+  sand: number;
   coal: number;
   speed: number;
 };
@@ -13,6 +14,7 @@ export const initialT3Motion = (v: Vehicle): T3GameMotion => ({
   mileage: v.mileage,
   time: null,
   water: 0,
+  sand: 0,
   coal: 0,
   speed: 0,
 });
@@ -28,7 +30,8 @@ export function t3GameMotion(
     speed = (c?.speed ?? 0) * v.facing,
     phase =
       old.phase -
-      ((Math.max(0, v.mileage - old.mileage) * 1000) / T3_GEOMETRY.radius) *
+      ((Math.max(0, v.mileage - old.mileage) * 1000) /
+        t3Radius(regionOf(v.model))) *
         v.facing;
   const opening = !speed ? c?.service?.kind : undefined;
   return {
@@ -36,6 +39,7 @@ export function t3GameMotion(
     mileage: v.mileage,
     time: s.time,
     speed,
+    sand: speed ? 0 : approach(old.sand, opening === 'sand' ? 1 : 0, dt / 2.5),
     water: speed
       ? 0
       : approach(old.water, opening === 'water' ? 1 : 0, dt / 2.5),

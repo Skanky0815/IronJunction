@@ -7,10 +7,10 @@ import { box, tube } from './platform-primitives';
 import { point } from './modular/assembly';
 import { T3, t3Part } from './t3-spec';
 
-export function t3Frame() {
+export function t3Frame(inset = 0) {
   return [
     t3Part('frame', [...frameMembers(), ...runningBoards()]),
-    ...[-1, 1].map(t3BufferBeam),
+    ...[-1, 1].map((end) => t3BufferBeam(end, inset)),
     ...t3CabBoxes(),
     ...[-1, 1].map((side) => t3Part(`steps:${side}`, t3CabSteps(side))),
 

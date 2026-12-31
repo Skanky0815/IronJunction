@@ -1,7 +1,7 @@
 import { cabPreview, cabPreviewSpec } from './asset-lab-cab';
 import { t3Profile } from '../shared/cab-profile';
 import type { Readings } from '../rendering/t3-cab-instruments';
-import { T3 } from '../rendering/t3-spec';
+import { regionalKey, t3Radius } from '../shared/t3-regional';
 import type { T3HatchMotion } from '../rendering/t3-hatches';
 import type { LabAsset, LabState } from './asset-lab-state';
 import { objectPreview } from './asset-lab-preview-model';
@@ -43,6 +43,7 @@ export function t3PreviewMotion(
       ? 1 - eased
       : eased;
   return {
+    sand: ['full', 'empty'].includes(p.value) ? value : 0,
     coal: ['doorOpen', 'doorClosed', 'full', 'empty'].includes(p.value)
       ? value
       : 0,
@@ -55,7 +56,7 @@ export function t3PreviewRotation(asset: LabAsset, state: LabState) {
   if (!['rolling', 'reverseRolling'].includes(p.value)) return 0;
   const time = Math.floor((p.elapsed ?? 0) * 24) / 24,
     direction = p.value === 'reverseRolling' ? 1 : -1;
-  return (direction * time * (6 / 3.6)) / T3.radius;
+  return (direction * time * (6 / 3.6)) / t3Radius(regionalKey(asset.kind));
 }
 
 export function t3CabPreview(asset: LabAsset, state: LabState): Readings {

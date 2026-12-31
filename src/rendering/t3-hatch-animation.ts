@@ -1,3 +1,5 @@
+import type { T3Region } from '../shared/t3-regional';
+import { regionalPaint } from './t3-regional';
 import { ModelLayer } from './model-layer';
 import type { Container } from './scene';
 import type { MaterialPalette } from './coal-materials';
@@ -9,6 +11,7 @@ import { paintAssemblyFaces } from './modular/drawing';
 
 type Drawing = {
   angle: number;
+  region?: T3Region;
   side: boolean;
   materials: MaterialPalette;
   far: ModelLayer;
@@ -21,6 +24,7 @@ export function attachT3Hatches(
   materials: MaterialPalette,
   angle: number,
   side: boolean,
+  region?: T3Region,
 ) {
   const far = new ModelLayer(),
     near = new ModelLayer();
@@ -28,6 +32,7 @@ export function attachT3Hatches(
   object.addChild(near);
   moving.set(object, {
     angle,
+    region,
     side,
     materials: { ...materials, locomotivePaint: materials.iron },
     far,
@@ -38,10 +43,14 @@ export function attachT3Hatches(
 }
 export function updateT3Hatches(object: Container, motion: T3HatchMotion) {
   const d = moving.get(object),
-    key = [motion.coal, motion.water].map((v) => v.toFixed(3)).join(':');
+    key = [motion.coal, motion.water, motion.sand ?? 0]
+      .map((v) => v.toFixed(3))
+      .join(':');
   if (!d || d.last === key) return;
   d.last = key;
-  const parts = placedT3Hatches(d.angle, motion);
+  const parts = placedT3Hatches(d.angle, motion).map((p) =>
+    regionalPaint(p, d.region),
+  );
   for (const [g, near] of [
     [d.far, false],
     [d.near, true],

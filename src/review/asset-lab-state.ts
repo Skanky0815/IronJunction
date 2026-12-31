@@ -36,7 +36,7 @@ import { goodsKey, g81Setup, g81Defaults } from './asset-lab-g81';
 import { t11Setup, t11Defaults } from './asset-lab-t11';
 import { tailSignalSetup, tailSignalDefaults } from './asset-lab-tail-signals';
 import { coalDefaults } from './asset-lab-coal-defaults';
-import { t3Setup, t3Defaults } from './asset-lab-t3';
+import { regionalSetup, t3Setup, t3Defaults } from './asset-lab-t3';
 import { pw3Setup, pw3Defaults } from './asset-lab-pw3';
 import { coachCurveSetup } from './asset-lab-coach-curve';
 import {
@@ -213,6 +213,7 @@ const KEY =
   cityStorage() ??
   (t11Setup() ? 'ironjunction.assetLab.t11.v1' : null) ??
   (tailSignalSetup() ? 'ironjunction.assetLab.tailSignals.v1' : null) ??
+  (regionalSetup() ? 'ironjunction.assetLab.t3-regional.v2' : null) ??
   (t3Setup() ? 'ironjunction.assetLab.t3.v3' : null) ??
   (pw3Setup() ? 'ironjunction.assetLab.pw3.v1' : null) ??
   TRACK_KEY ??

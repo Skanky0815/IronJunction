@@ -1,19 +1,26 @@
+import type { T3Region } from '../shared/t3-regional';
+import { t3Radius, t3Crank } from '../shared/t3-regional';
 import { point } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
 import { T3 } from './t3-spec';
 
 export const t3CrankPhase = (side: number, rotation = 0) =>
   0.65 + (side < 0 ? Math.PI / 2 : 0) + rotation;
-export function t3CrankPin(x: number, side: number, rotation = 0): Vec3 {
+export function t3CrankPin(
+  x: number,
+  side: number,
+  rotation = 0,
+  region?: T3Region,
+): Vec3 {
   const phase = t3CrankPhase(side, rotation);
   return point(
-    x + 0.22 * Math.cos(phase),
+    x + t3Crank(region) * Math.cos(phase),
     side * 1.025,
-    T3.radius + 0.22 * Math.sin(phase),
+    t3Radius(region) + t3Crank(region) * Math.sin(phase),
   );
 }
-export function t3Crosshead(side: number, rotation: number) {
-  const pin = t3CrankPin(T3.axles[1], side, rotation),
+export function t3Crosshead(side: number, rotation: number, region?: T3Region) {
+  const pin = t3CrankPin(T3.axles[1], side, rotation, region),
     length = 1.69 - T3.axles[1];
   return point(
     pin.x + Math.sqrt(length ** 2 - (0.64 - pin.z) ** 2),
@@ -21,12 +28,12 @@ export function t3Crosshead(side: number, rotation: number) {
     0.64,
   );
 }
-export function t3ValveLink(side: number, rotation: number) {
+export function t3ValveLink(side: number, rotation: number, region?: T3Region) {
   const phase = t3CrankPhase(side, rotation) + Math.PI / 2,
     eccentric = point(
       T3.axles[1] + 0.12 * Math.cos(phase),
       side * 1.14,
-      0.55 + 0.12 * Math.sin(phase),
+      t3Radius(region) + 0.12 * Math.sin(phase),
     ),
     pivot = point(T3.axles[1] + 0.97, side * 1.14, 1.52),
     end = controlLeverEnd(eccentric, pivot),

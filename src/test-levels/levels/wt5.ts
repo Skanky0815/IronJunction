@@ -1,3 +1,8 @@
+import {
+  regionalKeys,
+  t3Regions,
+  regionalNumber,
+} from '../../shared/t3-regional';
 import { prPreview } from '../../review/pr-local';
 import { cityNumber } from '../../shared/t11-geometry';
 import { cityLayouts } from '../../rendering/t11-layout';
@@ -14,6 +19,7 @@ export const levels = () =>
     ...['7.1', '7.2', '7.3', '8.2', '8.3', '9', '8'].map((n) =>
       localLevel(f, { model: 'Preußische G ' + n }),
     ),
+    ...regionalKeys.map((key) => localLevel(f, t3Regions[key])),
     localLevel(f, WT5),
     localLevel(f, VIB),
     localLevel(f, cityLayouts.t91),
@@ -38,7 +44,10 @@ export const levels = () =>
 function localLevel(facing: 1 | -1, g: { model: string }): TestLevel {
   const entry = locomotiveClass(g.model)!;
   const number =
-    facing === -1 ? cityNumber(entry.key, 1, 'service') : undefined;
+    facing === -1
+      ? (regionalNumber(entry.key, 1, 'service') ??
+        cityNumber(entry.key, 1, 'service'))
+      : undefined;
   const spec = number ? { ...entry, number } : entry;
   return {
     id: spec.key + (facing === 1 ? '' : '-rueckwaerts'),

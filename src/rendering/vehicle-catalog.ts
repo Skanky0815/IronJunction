@@ -188,7 +188,10 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     contains: (v, pose, p, padding) =>
       containsT11Vehicle(pose, p, padding, v.length),
   },
-  t3: { contains: poseHit(containsT3Vehicle) },
+  t3: {
+    contains: (v, pose, p, padding) =>
+      containsT3Vehicle(pose, p, padding, v.length),
+  },
   g81: {},
   p8: {},
   s36: {},

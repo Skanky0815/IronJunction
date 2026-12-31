@@ -1,3 +1,4 @@
+import { regionalKey } from '../shared/t3-regional';
 import { labT3View } from './asset-lab-t3';
 import { Container, Graphics, Text } from '../rendering/scene';
 import { placedT3Parts } from '../rendering/t3-model';
@@ -9,7 +10,7 @@ import type { LabAsset } from './asset-lab-state';
 export function drawT3Anchors(view: LabView, asset: LabAsset) {
   if (asset.kind.startsWith('t3-model:wheel')) return;
   const { side, angle } = labT3View(asset);
-  const parts = placedT3Parts(angle),
+  const parts = placedT3Parts(angle, false, regionalKey(asset.kind)),
     layer = new Container();
   layer.position.set(asset.x, asset.y);
   const root = parts.find((p) => p.id === 't3')!;

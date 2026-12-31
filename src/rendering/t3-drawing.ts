@@ -1,3 +1,5 @@
+import type { T3Region } from '../shared/t3-regional';
+import { regionalPlates } from './t3-regional';
 import { attachWorkshop, fixedBoilerPart } from './workshop-animation';
 import { isT3MovingPart } from './t3-moving-parts';
 import { gpuActive } from './gpu/gpu-routing';
@@ -18,9 +20,10 @@ export function createT3(
   side = false,
   chassis = false,
   number = 'T 3 · 6101',
+  region?: T3Region,
 ) {
-  const object = new Container({ label: 'vehicle:t3:modular-draft' }),
-    parts = placedT3Parts(angle, chassis).filter(
+  const object = new Container({ label: 'vehicle:t3:modular' }),
+    parts = placedT3Parts(angle, chassis, region).filter(
       (p) => !p.id.startsWith('t3:hatch:'),
     );
   const gpu = gpuActive() && !side;
@@ -32,14 +35,11 @@ export function createT3(
   );
   object.addChild(body);
   if (gpu) attachWorkshop(object, parts, materials);
-  attachT3Drive(object, body, parts, materials, angle, side);
-  if (!chassis) attachT3Hatches(object, materials, angle, side);
-  if (!chassis)
-    addLocoPlates(object, T3_PLAQUES, number, {
-      angle,
-      side,
-      offset: T3.center,
-    });
+  attachT3Drive(object, body, parts, materials, angle, side, undefined, region);
+  if (!chassis) attachT3Hatches(object, materials, angle, side, region);
+  const plates = region ? regionalPlates(region, number) : T3_PLAQUES;
+  const placement = { angle, side, offset: T3.center };
+  if (!chassis) addLocoPlates(object, plates, number, placement);
   return object;
 }
 export const T3_PLAQUES: Plaque[] = [

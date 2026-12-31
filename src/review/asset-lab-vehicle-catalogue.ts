@@ -1,3 +1,4 @@
+import { regionalKey } from '../shared/t3-regional';
 import { saxNStyle, saxNKeys } from '../shared/saxon-n';
 import { saxA1Style, a1Keys } from '../shared/saxon-a1';
 import { saxA7Style } from '../shared/saxon-a7';
@@ -203,7 +204,8 @@ function simpleWagonObject(key: string): Pick<Definition, 'object'> {
 }
 
 function locoObject(key: string): Pick<Definition, 'object'> {
-  if (key === 't3') return { object: { type: 't3', variant: 'model' } };
+  if (key === 't3' || regionalKey(key))
+    return { object: { type: 't3', variant: 'model' } };
   if (Object.hasOwn(cityLayouts, key))
     return { object: { type: 't11', variant: 'model' } };
   if (p8Keys.includes(key)) return { object: { type: 'p8', variant: 'model' } };

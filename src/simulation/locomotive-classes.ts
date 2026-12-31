@@ -1,3 +1,6 @@
+import { sandCapacity } from './locomotive-sand';
+import { regionalKeys, t3Regions } from '../shared/t3-regional';
+import { regionalT3Row } from './locomotive-row-t3';
 import { vib } from './locomotive-row-vib';
 import { wt5 } from './locomotive-row-wt5';
 import {
@@ -62,28 +65,6 @@ export type LocomotiveClass = {
   assumed: string[];
   source: string;
 };
-function sandCapacity(key: string) {
-  const capacities: Record<string, number> = {
-    itv: 200,
-    dii: 100,
-    r33: 100,
-    dxi: 100,
-    ptl: 50,
-    t3: 100,
-    t51o: 150,
-    t51: 150,
-    t52: 150,
-    t91: 150,
-    t92: 150,
-    t93: 150,
-    t9w: 150,
-    t11: 150,
-    t12: 150,
-    g8: 300,
-    p8: 250,
-  };
-  return capacities[key] ?? 200;
-}
 function assumptions(row: LocomotiveRow, estimated: boolean) {
   return [
     ...row.assumed,
@@ -354,6 +335,12 @@ export const locomotiveClasses: LocomotiveClass[] = [
     },
     'wuerttemberg',
   ),
+  ...regionalKeys.map((key) => {
+    const c = fromRow(regionalT3Row(key), t3Regions[key].administration);
+    c.number = t3Regions[key].number;
+    c.categories = key === 't3or' ? ['Lz'] : ['Üb', 'Lz'];
+    return c;
+  }),
 ];
 export function locomotiveClass(model: string) {
   return locomotiveClasses.find((c) => c.model === model) ?? null;

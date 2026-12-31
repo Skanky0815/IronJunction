@@ -42,19 +42,19 @@ function Supply() {
     <>
       <h3>Sand, Wasser und Kohle</h3>
       <p>
-        Wähle je nach Bedarf Sandturm, Wasserkran oder Bekohlung. Bei mehreren
-        Halten planst du die Reihenfolge im Rangierauftrag. Bei der T 0 reichen
-        die Vorräte nur für kurze Dienste (1,5 m³ Wasser und 0,5 t Kohle). Die T
-        1 fasst 2,5 m³ Wasser und 0,8 t Kohle, die T 2 der Normalbauart 3 m³ und
-        1 t. T 4.2 und T 4.3 fassen je 4,5 m³ Wasser und 1,3 t Kohle. T 4.1, T 7
-        und T 8 fassen je 5 m³ Wasser. T 4.1 und T 7 nehmen je 1,5 t Kohle mit,
-        die T 8 nur 1,4 t. Die T 10 erreicht 100 km/h. Plane mit 7,5 m³ Wasser
-        und 3 t Kohle auf längeren Strecken Versorgungshalte ein. Die sächsische
-        IV T fasst 7,5 m³ Wasser und 1,6 t Kohle, die V T 5 m³ und 1,5 t, die XI
-        HT 8 m³ Wasser und 3 t Kohle. Der Tender der sächsischen XVIII H fasst
-        31 m³ Wasser und 7 t Kohle. Die G 12.1 fasst 21,5 m³ Wasser, die G 12
-        nur 20 m³. Beide sächsischen XIII H fassen 21 m³. Die Bauart von 1917
-        fährt bis 60 km/h, die spätere bis 65 km/h.
+        Plane die Reihenfolge von Sandturm, Wasserkran und Bekohlung im
+        Rangierauftrag. Die T 0 fasst 1,5 m³ Wasser und 0,5 t Kohle. Die T 1
+        fasst 2,5 m³ Wasser und 0,8 t Kohle, die T 2 der Normalbauart 3 m³ und 1
+        t. Bei den T 3 aus Mecklenburg und Oldenburg planst du mit 4 m³ Wasser
+        und 1 t Kohle. T 4.2 und T 4.3 fassen je 4,5 m³ Wasser und 1,3 t Kohle.
+        T 4.1, T 7 und T 8 fassen je 5 m³ Wasser. T 4.1 und T 7 nehmen je 1,5 t
+        Kohle mit, die T 8 nur 1,4 t. Die T 10 erreicht 100 km/h. Plane mit 7,5
+        m³ Wasser und 3 t Kohle auf längeren Strecken Versorgungshalte ein. Die
+        sächsische IV T fasst 7,5 m³ Wasser und 1,6 t Kohle, die V T 5 m³ und
+        1,5 t, die XI HT 8 m³ Wasser und 3 t Kohle. Der Tender der sächsischen
+        XVIII H fasst 31 m³ Wasser und 7 t Kohle. Die G 12.1 fasst 21,5 m³
+        Wasser, die G 12 nur 20 m³. Beide sächsischen XIII H fassen 21 m³. Die
+        Bauart von 1917 fährt bis 60 km/h, die spätere bis 65 km/h.
       </p>
       <p>
         <b>Besanden</b> dauert 30 Sekunden. Alle Sandtürme eines Bahnhofs teilen

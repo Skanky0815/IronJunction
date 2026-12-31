@@ -1,3 +1,4 @@
+import type { T3Region } from '../shared/t3-regional';
 import { gpuActive } from './gpu/gpu-routing';
 import { poseAssembly } from './gpu/gpu-pose';
 import { ModelLayer } from './model-layer';
@@ -23,6 +24,7 @@ type DriveDrawing = {
   moving: ModelLayer;
   last: number;
   wheel?: boolean;
+  region?: T3Region;
 };
 const drawings = new WeakMap<Container, DriveDrawing>();
 const drivePlanes = (parts: PlacedPart[]) => [
@@ -37,12 +39,12 @@ export function attachT3Drive(
   angle: number,
   side: boolean,
   wheel?: boolean,
+  region?: T3Region,
 ) {
   const moving = new ModelLayer(),
     fixed = assemblyFaces(parts.filter((p) => !isT3MovingPart(p))),
     planes = drivePlanes(parts);
-  object.addChild(moving);
-  moving.visible = false;
+  object.addChild(moving).visible = false;
   const gpu = gpuActive() && !side;
   drawings.set(object, {
     gpu,
@@ -55,6 +57,7 @@ export function attachT3Drive(
     moving,
     last: 0,
     wheel,
+    region,
   });
   if (gpu) paintGpuDrive(drawings.get(object)!, 0);
 }
@@ -82,7 +85,7 @@ export function updateT3Drive(object: Container, rotation: number) {
   paintAssemblyFaces(d.moving, ordered, d.materials);
 }
 function movingParts(d: DriveDrawing, rotation: number) {
-  const parts = placedT3MovingParts(d.angle, rotation);
+  const parts = placedT3MovingParts(d.angle, rotation, d.region);
   if (d.wheel === undefined) return parts;
   const side = Math.cos(d.angle) >= 0 ? 1 : -1;
   return parts

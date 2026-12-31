@@ -12,7 +12,7 @@ export function t3Boiler() {
     t3Part('smokebox-door', t3SmokeboxDoor()),
     t3Part('chimney', chimney()),
     t3Part('steam-dome', dome(0.76, 0.32, 0.62)),
-    t3Part('sand-box', dome(T3_SAND_INLET.x, 0.22, 0.33)),
+    t3Part('sand-box', dome(T3_SAND_INLET.x, 0.22, 0.33).slice(0, -1)),
     t3Part('safety-valve', valves()),
   ];
 }

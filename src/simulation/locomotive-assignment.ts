@@ -1,3 +1,4 @@
+import { regionalNumber } from '../shared/t3-regional';
 import { oldenburgNumber } from '../shared/oldenburg-numbers';
 import { XVIIIH, xviiihNumber } from '../shared/xviiih-geometry';
 import { cityNumber } from '../shared/t11-geometry';
@@ -29,7 +30,8 @@ export function classAssignment(
         number:
           model === XVIIIH.model
             ? xviiihNumber(n, 'service')
-            : (oldenburgNumber(c.key, n, 'service') ??
+            : (regionalNumber(c.key, n, 'service') ??
+              oldenburgNumber(c.key, n, 'service') ??
               cityNumber(c.key, n, 'service') ??
               (model === VIB.model
                 ? vibNumber(n, 'service')

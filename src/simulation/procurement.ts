@@ -1,3 +1,4 @@
+import { regionalNumber } from '../shared/t3-regional';
 import { oldenburgNumber } from '../shared/oldenburg-numbers';
 import { XVIIIH, xviiihNumber } from '../shared/xviiih-geometry';
 import { summerCar } from '../shared/saxon-summer';
@@ -295,6 +296,7 @@ export function purchasedVehicle(p: Purchase): Vehicle {
     if (p.model === XVIIIH.model)
       return locomotiveVehicle(loco, p.id, xviiihNumber(p.serial, 'purchase'));
     const number =
+      regionalNumber(loco.key, p.serial, 'purchase') ??
       oldenburgNumber(loco.key, p.serial, 'purchase') ??
       cityNumber(loco.key, p.serial, 'purchase');
     if (number) return locomotiveVehicle(loco, p.id, number);

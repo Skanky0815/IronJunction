@@ -1,3 +1,4 @@
+import { regionOf } from '../../shared/t3-regional';
 import { a1Keys, a1Center } from '../../shared/saxon-a1';
 import { a10CabOffset, a10Keys } from '../../shared/saxon-a10';
 import { G9, G71, G72, G73, G82, G83 } from '../../shared/g9-geometry';
@@ -169,6 +170,8 @@ for (const [model, g] of Object.entries({
   layouts.set(model, [...g.tenderAxles, ...g.drivers, g.leading]);
 
 function modelAxles(model: string, length: number) {
+  if (regionOf(model))
+    return T3_GEOMETRY.axles.map((x) => x + T3_GEOMETRY.center);
   if (isPtl(model)) return [-1.515, 1.685];
   if (isT18(model))
     return [

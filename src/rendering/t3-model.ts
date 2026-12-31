@@ -1,3 +1,6 @@
+import type { T3Region } from '../shared/t3-regional';
+import { regionalInset, t3Radius } from '../shared/t3-regional';
+import { regionalParts } from './t3-regional';
 import { t3AttachmentAnchors } from './t3-attachment-anchors';
 import { t3AirPump } from './t3-air-pump';
 import { t3HatchParts } from './t3-hatches';
@@ -10,33 +13,39 @@ import { t3Boiler } from './t3-boiler';
 import { t3Cab } from './t3-cab';
 import { t3Details } from './t3-details';
 
-export function t3Parts(chassis = false) {
-  return [
-    {
-      id: 't3',
-      origin: point(T3.center),
-      shapes: [],
-      anchors: t3AttachmentAnchors(),
-    },
-    ...t3Frame(),
-    ...t3RunningGear(),
-    ...t3MotionGear(),
-    ...(chassis
-      ? []
-      : [
-          ...t3Boiler(),
-          ...t3Cab(),
-          ...t3Details(),
-          ...t3HatchParts(),
-          t3AirPump(),
-          t3AirPump(-1),
-        ]),
-  ];
+export function t3Parts(chassis = false, region?: T3Region) {
+  const inset = region ? regionalInset : 0;
+  return regionalParts(
+    [
+      {
+        id: 't3',
+        origin: point(T3.center),
+        shapes: [],
+        anchors: t3AttachmentAnchors(inset),
+      },
+      ...t3Frame(inset),
+      ...t3RunningGear(t3Radius(region)),
+      ...t3MotionGear(0, region),
+      ...(chassis
+        ? []
+        : [
+            ...t3Boiler(),
+            ...t3Cab(region ? 0.18 : undefined),
+            ...t3Details(),
+            ...t3HatchParts(),
+            t3AirPump(),
+            t3AirPump(-1),
+          ]),
+    ],
+    region,
+  );
 }
-export function placedT3Parts(angle = 0, chassis = false) {
-  return placeAssembly({ id: 't3', parts: t3Parts(chassis) }, {}).map((p) => ({
-    ...p,
-    position: transform(p.position, point(), angle),
-    angle: p.angle + angle,
-  }));
+export function placedT3Parts(angle = 0, chassis = false, region?: T3Region) {
+  return placeAssembly({ id: 't3', parts: t3Parts(chassis, region) }, {}).map(
+    (p) => ({
+      ...p,
+      position: transform(p.position, point(), angle),
+      angle: p.angle + angle,
+    }),
+  );
 }

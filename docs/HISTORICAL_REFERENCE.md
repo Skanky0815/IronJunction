@@ -1670,3 +1670,9 @@ Die [Baureihenübersicht](https://de.wikipedia.org/wiki/Oldenburgische_P_4.1) be
 ### Oldenburgische S 5.2 (#428)
 
 Die [Baureihenübersicht](https://de.wikipedia.org/wiki/Oldenburgische_S_5) nennt die elf Betriebsnummern, 1,98 m Treibraddurchmesser, 100 km/h und 20 m³ Wasser. Das [TECHNOSEUM](https://obj.technoseum.de/doerg.FAU?dm=1&ipos=18&sid=F13A15891) dokumentiert die 210 „Gerda“ mit Lentz-Steuerung. Nur diese Nummer trägt im Modell ein Namensschild. Kauf und Dienst nutzen abwechselnde Plätze einer mit 210 beginnenden Nummernliste, über den historischen Bestand hinaus ab 251 fortlaufende Spielnummern. Gesamtmasse mit Tender, Leistung, Anfahrzugkraft und Kohlevorrat sind Näherungen. Der Verbundbetrieb wird mit zwei Auspuffschlägen je Treibradumdrehung dargestellt.
+
+### T 3 in Mecklenburg und Oldenburg
+
+Die [mecklenburgische T 3](https://de.wikipedia.org/wiki/Mecklenburgische_T_3) verwendet 950 mm Raddurchmesser, die [Oldenburgerin](https://de.wikipedia.org/wiki/Oldenburgische_T_3) 1.100 mm. Beide sind über Puffer 8,30 m lang. Die [mecklenburgische Liste](https://de.wikipedia.org/wiki/Liste_der_mecklenburgischen_Lokomotiven) trennt 595/596 mit Heusinger-Steuerung von 597–611 mit Allan-Steuerung. Die [Oldenburger Liste](https://de.wikipedia.org/wiki/Liste_der_Lokomotiven_und_Triebwagen_der_Großherzoglich_Oldenburgischen_Eisenbahn) liefert die Nummerngruppen. Die [Baureihenübersicht](https://www.forum-train.com/forum/viewtopic.php?f=19&start=750&t=155) nennt Specht, Staar, Meise und Hänfling. Bei unbekanntem Namen steht die Gattung am Kasten. Nach den historischen Nummern folgen eindeutige Spielnummern für weitere Käufe und Dienste.
+
+Leistung, Zugkraft, Vorräte und die Gelenklagen sind Näherungen. Die Heberleinbremse ist äußerlich dargestellt. Die Spielbremsung verwendet die gemeinsamen Betriebsregeln. Der Kessel und das Führerhaus folgen dem T-3-Baukasten, die kürzere Länge entsteht an den Puffern.

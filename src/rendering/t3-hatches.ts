@@ -2,12 +2,15 @@ import { point, placeAssembly, transform } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { tiltT3Hatch } from './t3-hatch-geometry';
 import { T3, t3Part } from './t3-spec';
-import { T3_WATER_INLET } from '../shared/t3-geometry';
+import { T3_SAND_INLET, T3_WATER_INLET } from '../shared/t3-geometry';
 
 const COAL_LID = 1.45;
-export type T3HatchMotion = { coal: number; water: number };
+export type T3HatchMotion = { coal: number; water: number; sand?: number };
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 export function t3HatchParts(motion: T3HatchMotion = { coal: 0, water: 0 }) {
+  return [sandLid(motion.sand ?? 0), ...sideLids(motion)];
+}
+function sideLids(motion: T3HatchMotion) {
   return [-1, 1].flatMap((side) => [
     tiltT3Hatch(coalLid(side), -side * clamp(motion.coal) * Math.PI * 0.48),
     tiltT3Hatch(waterLid(side), -side * clamp(motion.water) * Math.PI * 0.56),
@@ -93,4 +96,16 @@ export function placedT3Hatches(angle: number, motion: T3HatchMotion) {
       position: transform(p.position, point(), angle),
       angle: p.angle + angle,
     }));
+}
+function sandLid(open: number) {
+  const { x, z } = T3_SAND_INLET;
+  const lid = t3Part(
+    'hatch:sand:1',
+    [
+      tube(point(0, -0.15, 0), point(0, -0.15, 0.027), 0.15, T3.greenLight),
+      tube(point(0, -0.15, 0.027), point(0, -0.15, 0.085), 0.035, T3.black),
+    ],
+    point(x, 0.15, z),
+  );
+  return tiltT3Hatch(lid, -clamp(open) * 1.75);
 }

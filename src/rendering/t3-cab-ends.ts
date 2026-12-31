@@ -6,14 +6,21 @@ import { T3, t3Part } from './t3-spec';
 import { paintedInside } from './cab-interior';
 import { ovalSunshade } from './cab-sunshade';
 
-export function t3CabEnds() {
+export function t3CabEnds(shadeReach?: number) {
   return [T3.frameRear, -1.8].map((x, i) =>
     t3Part(`cab-wall:${i}`, [
       ...paintedInside(wallBoxes(x, i === 0), i === 0 ? 'xMax' : 'xMin'),
       ...[-1, 1].flatMap((side) => [
         ...t3OvalWindow(x + 0.035, side * 0.75, 2.91),
         ...(i === 1
-          ? ovalSunshade(x + 0.075, side * 0.75, 2.91, T3.green)
+          ? ovalSunshade(
+              x + 0.075,
+              side * 0.75,
+              2.91,
+              T3.green,
+              undefined,
+              shadeReach,
+            )
           : []),
       ]),
       ...t3CabGables(x),

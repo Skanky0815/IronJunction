@@ -1,3 +1,4 @@
+import { t3Entries } from './t3-regional';
 import { G9, G71, G72, G73, G82, G83 } from './g9-geometry';
 import { G80, g80ServicePoints } from './g80-geometry';
 import { DII, diiServicePoints } from './dii-geometry';
@@ -36,7 +37,7 @@ import type { ServiceAnchor } from './vehicle-service-anchors';
 import type { VehiclePartId } from './vehicle-parts';
 type Pose = { x: number; y: number; angle: number };
 const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
-  'Preußische T 3': t3ServicePoints('coal'),
+  ...t3Entries(() => t3ServicePoints('coal')),
   [VIB.model]: vibServicePoints('coal'),
   [WT5.model]: wt5ServicePoints('coal'),
   [VIC.model]: vicServicePoints('coal'),

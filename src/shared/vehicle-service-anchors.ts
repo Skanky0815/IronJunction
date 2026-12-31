@@ -1,3 +1,4 @@
+import { t3Entries } from './t3-regional';
 import { G9, G71, G72, G73, G82, G83 } from './g9-geometry';
 import { G80, g80ServicePoints } from './g80-geometry';
 import { DII, diiServicePoints } from './dii-geometry';
@@ -139,7 +140,7 @@ const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   ...earlyEntries((k) => earlyServicePoints('water', k)),
   ...g12Entries((r) => g12ServicePoints('water', r)),
   'Preußische G 3': g3ServicePoints('water'),
-  'Preußische T 3': t3ServicePoints('water'),
+  ...t3Entries(() => t3ServicePoints('water')),
 };
 
 const MODEL_LENGTHS: Readonly<Record<string, number>> = {

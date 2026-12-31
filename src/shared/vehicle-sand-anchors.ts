@@ -1,3 +1,4 @@
+import { t3Entries } from './t3-regional';
 import { G9, G71, G72, G73, G82, G83 } from './g9-geometry';
 import { G80 } from './g80-geometry';
 import { DII, diiServicePoints } from './dii-geometry';
@@ -42,12 +43,12 @@ const anchor = (
   position: ServiceAnchor['position'],
 ): ServiceAnchor => ({ id, part, position, evidence: 'provisional' });
 const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
-  'Preußische T 3': [
+  ...t3Entries<ServiceAnchor[]>(() => [
     anchor('sand:fill', 'body', {
       ...T3_SAND_INLET,
       x: T3_SAND_INLET.x + T3_GEOMETRY.center,
     }),
-  ],
+  ]),
   [VIB.model]: vibServicePoints('sand'),
   [WT5.model]: wt5ServicePoints('sand'),
   [VIC.model]: vicServicePoints('sand'),

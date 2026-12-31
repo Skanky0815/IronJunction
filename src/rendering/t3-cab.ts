@@ -8,10 +8,10 @@ import { box, tube } from './platform-primitives';
 import { T3, T3_CAB as CAB, t3Part } from './t3-spec';
 import { fireboxBackhead, paintedInside } from './cab-interior';
 
-export function t3Cab() {
+export function t3Cab(shadeReach?: number) {
   return [
     ...[-1, 1].map((side) => t3Part(`cab-side:${side}`, cabSide(side))),
-    ...t3CabEnds(),
+    ...t3CabEnds(shadeReach),
     cabInterior(),
     t3Part('cab-roof', roof(CAB.rear - 0.19, -1.61, 1.39, 3.44, 0.26)),
     t3Part(

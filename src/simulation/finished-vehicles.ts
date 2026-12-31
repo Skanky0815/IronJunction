@@ -1,3 +1,4 @@
+import { regionalKeys } from '../shared/t3-regional';
 import { nmKeys } from '../shared/saxon-n';
 import { a1Keys } from '../shared/saxon-a1';
 import { saxA7Keys } from '../shared/saxon-a7';
@@ -18,6 +19,7 @@ import { bayCars } from '../shared/bay-coach-step';
 import { workVariants } from '../shared/work-wagon-variants';
 const LOCOMOTIVES = new Set([
   't3',
+  ...regionalKeys,
   't51',
   't51o',
   't52',

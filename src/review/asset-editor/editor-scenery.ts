@@ -1,3 +1,4 @@
+import { regionalKeys, t3Regions } from '../../shared/t3-regional';
 import { placedVib } from '../../rendering/vib-model';
 import { placedWt5 } from '../../rendering/wt5-model';
 import { placedXviiih } from '../../rendering/xviiih-model';
@@ -82,6 +83,11 @@ import type { EditorAsset, EditorCategory } from './editor-assets';
 type Builder = (variant: string) => PlacedPart[];
 const LOCOS: [string, string, Builder][] = [
   ['t3', 'T 3', () => placedT3Parts()],
+  ...regionalKeys.map((key): [string, string, Builder] => [
+    key,
+    t3Regions[key].model,
+    () => placedT3Parts(0, false, key),
+  ]),
   [
     't9w',
     'Württembergische T 9',

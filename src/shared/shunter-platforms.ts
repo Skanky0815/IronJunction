@@ -1,3 +1,4 @@
+import { t3Entries } from './t3-regional';
 import { G9, G71, G72, G73, G82, G83 } from './g9-geometry';
 import { G80 } from './g80-geometry';
 import { prCompartment } from './pr-local';
@@ -81,10 +82,8 @@ function slots(x: number, y: number, z: number, rear: number): LocoSlots {
   return { front: { x, y, z, beam: null }, rear: slot(rear) };
 }
 export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
-  'Preußische T 3': cabLadder(
-    T3_GEOMETRY.frameRear + T3_GEOMETRY.center + 1.035,
-    1.49,
-    0.915,
+  ...t3Entries(() =>
+    cabLadder(T3_GEOMETRY.frameRear + T3_GEOMETRY.center + 1.035, 1.49, 0.915),
   ),
   [VIB.model]: {
     front: { ...VIB.step, beam: null },

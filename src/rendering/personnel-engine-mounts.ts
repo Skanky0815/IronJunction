@@ -1,3 +1,4 @@
+import { t3Entries, regionOf, regionalInset } from '../shared/t3-regional';
 import { goodsVariant } from '../shared/g9-geometry';
 import { modelAnchors } from './g81-model';
 import { DII } from '../shared/dii-geometry';
@@ -160,7 +161,7 @@ function forwardPose(driver: Vec3, rest: Vec3) {
 const TURNED: Record<string, [number, number]> = {
   [DII.model]: [0.43, 0],
   'Bayerische R 3/3': [0.43, 0],
-  'Preußische T 3': [0.85, 0.08],
+  ...t3Entries<[number, number]>(() => [0.85, 0.08]),
   'Preußische T 16.1': [0.65, 0],
   'Preußische T 20': [0.85, 0.08],
   'Preußische T 16': [0.85, 0.08],
@@ -252,8 +253,7 @@ const prairieCrew = new Map([
 ]);
 const tenderModels = [XVIIIH.model, BAY55.model, G34H.model, P35N.model];
 function engineAnchors(model: string) {
-  const crew = prairieCrew.get(model);
-  if (crew) return crew;
+  if (prairieCrew.has(model)) return prairieCrew.get(model)!;
   if (model === GT44.model) return gt44Crew;
   if (model === ITV.model) return itvCrew;
   if (model === DII.model) return dii;
@@ -272,7 +272,8 @@ function engineAnchors(model: string) {
   const express = expressCabs.get(model);
   if (express) return expressCrew(express, express.shift);
   if (model === 'Preußische G 3') return g3CrewAnchors();
-  if (model === 'Preußische T 3') return t3AttachmentAnchors();
+  if (model === 'Preußische T 3' || regionOf(model))
+    return t3AttachmentAnchors(regionOf(model) ? regionalInset : 0);
   if (isT18(model)) return t18Anchors;
   if (model === 'Preußische T 16.1') return t161CrewAnchors();
   const union = t13Model(model);

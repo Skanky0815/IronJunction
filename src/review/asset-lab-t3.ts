@@ -1,3 +1,5 @@
+import { regionalKey, t3Regions } from '../shared/t3-regional';
+import { regionalDefaults } from './t3-regional';
 import { createDriverCab } from '../rendering/t3-cab-drawing';
 import { drawT3MotionLabels } from './asset-lab-t3-motion-labels';
 import { updateT3Drive } from '../rendering/t3-drive-animation';
@@ -19,11 +21,20 @@ import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset, LabState } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
 
-export const t3Setup = () =>
+export const regionalSetup = () =>
   typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 't3';
+  new URLSearchParams(location.search).get('setup') === 't3-regional';
+export const t3Setup = () =>
+  regionalSetup() ||
+  (typeof location !== 'undefined' &&
+    new URLSearchParams(location.search).get('setup') === 't3');
 export function t3Zoom() {
   const host = document.querySelector('#viewport')!;
+  if (regionalSetup())
+    return Math.min(
+      (host.clientWidth - 40) / 54,
+      (host.clientHeight - 32) / 30,
+    );
   return Math.min((host.clientWidth - 40) / 40, (host.clientHeight - 40) / 24);
 }
 export function t3Catalogue(): Record<string, Definition> {
@@ -50,6 +61,7 @@ export function t3Catalogue(): Record<string, Definition> {
   );
 }
 export function t3Defaults(): LabAsset[] {
+  if (regionalSetup()) return regionalDefaults();
   return [
     { id: 'A01', kind: 't3-model:model', x: -12, y: -6, angle: Math.PI / 9 },
     { id: 'A02', kind: 't3-model:side', x: 0, y: -6, angle: 0 },
@@ -102,6 +114,13 @@ export function drawLabT3(view: LabView, asset: LabAsset, state: LabState) {
 }
 export function describeT3() {
   if (!t3Setup()) return;
+  if (regionalSetup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'T 3 · Mecklenburg und Oldenburg · 8,30 m';
+    document.querySelector('footer')!.textContent =
+      'Von oben nach unten · 555 Regleraufsatz · 597 Allan · 595 Heusinger · 123 Specht mit Heberleinbremse · 196 Hänfling für den Rangierdienst';
+    return;
+  }
   document.querySelector('.toolbar > span')!.textContent =
     `T3 · stehender Baukastenentwurf · ${T3.length.toLocaleString('de-DE', { maximumFractionDigits: 3 })} m Entwurfsmaß · 3 Kuppelachsen`;
   document.querySelector('footer')!.textContent =
@@ -114,7 +133,7 @@ export function labT3View(asset: LabAsset) {
   const side =
     front ||
     rear ||
-    asset.kind === 't3-model:side' ||
+    asset.kind.endsWith(':side') ||
     asset.kind === 't3-model:chassis' ||
     asset.kind.startsWith('t3-model:wheel');
   const angle =
@@ -136,6 +155,9 @@ function labT3Drawing(
   angle: number,
   side: boolean,
 ) {
+  const key = regionalKey(asset.kind);
+  if (key)
+    return createT3(materials, angle, side, false, t3Regions[key].number, key);
   if (asset.kind === 't3-model:cab') {
     const cab = createDriverCab(materials);
     const offset = -T3_CAB.center - T3.center;
