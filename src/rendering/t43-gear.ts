@@ -101,8 +101,11 @@ function cheek(s: number) {
     const a = Math.PI * (1 - i / 12);
     profile.push([lead + 0.653 * Math.cos(a), rr + 0.653 * Math.sin(a)]);
   }
-  profile.push([3.153, 0.256], [3.77, 0.256], [3.77, 1.348]);
-  return extrude(profile, s * 0.644 - 0.039, 0.078, red);
+  profile.push([3.77, rr], [3.77, 1.348]);
+  return [
+    ...extrude(profile, s * 0.644 - 0.039, 0.078, red),
+    box(3.153, s * 0.644 - 0.039, 0.256, 0.617, 0.078, rr - 0.256, black),
+  ];
 }
 export function werraFrame() {
   return t11Part('frame', [
@@ -137,7 +140,7 @@ function frameSide(s: number) {
     ...[0.433, 0.83].map((z) =>
       box(-3.42, s * 1.45 - 0.114, z, 0.61, 0.228, 0.045, black),
     ),
-    tube(p(4.09, s * 0.72, 0.97), p(4.09, s * 0.72, 0.1), 0.033, black),
+    box(4.055, s * 0.72 - 0.055, 0.1, 0.07, 0.11, 0.87, black),
     tube(p(-2.87, s * 1.006, 0.758), p(-1.3, s * 1.006, 1.26), 0.023, red),
   ];
 }
