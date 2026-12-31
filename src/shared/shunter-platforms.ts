@@ -1,10 +1,3 @@
-import { stairKeys } from './wagon-stairs';
-import { a1Keys } from './saxon-a1';
-import { a10Keys } from './saxon-a10';
-import { shortWagonKeys } from './saxon-a6';
-
-import { saxonTankKeys } from './saxon-tanks';
-import { badExpressKeys } from '../shared/bad-express';
 import { G9, G71, G72, G73, G82, G83 } from './g9-geometry';
 import { G80 } from './g80-geometry';
 import { prCompartment } from './pr-local';
@@ -12,7 +5,6 @@ import { DII } from './dii-geometry';
 import { BAY55 } from './bay55-geometry';
 import { G34H } from './g34h-geometry';
 import { P35N } from './p35n-geometry';
-import { threeAxle } from './three-axle-coaches';
 import { p42Entries } from './p42-family';
 import { t13Entries, t13Ladder } from './t13-layout';
 import { t9Entries } from './t11-geometry';
@@ -34,16 +26,8 @@ import { GT44 } from './gt44-geometry';
 import { ITV } from './itv-geometry';
 import { R33 } from './r33-geometry';
 import { DXI } from './dxi-geometry';
-import {
-  gwl,
-  bayPost,
-  localCars,
-  releasedPlatforms,
-  localModels,
-  type LocalKey,
-} from './bay-local-spec';
+import { gwl, bayPost, localModels, type LocalKey } from './bay-local-spec';
 import { ptlEntries, PTL } from './ptl-geometry';
-import { bayCars } from './bay-coach-step';
 import { S36 } from './s36-geometry';
 import { t18Entries, T18 } from './t18-geometry';
 import { S1, P2, P32 } from './s1-geometry';
@@ -60,132 +44,10 @@ import {
   S10,
   S101,
 } from './s3-geometry';
-import { workVariants } from './work-wagon-variants';
 import { T3_GEOMETRY } from './t3-geometry';
 import { G3_FRONT, G3_TENDER_FRONT } from './g3-geometry';
 import { S9_FRONT, S9_TENDER_FRONT } from './s9-geometry';
-export const SHUNTER_PLATFORMS = new Set([
-  'g',
-  ...stairKeys,
-  'gml',
-  'gmlcab',
-  ...a1Keys,
-  ...a10Keys,
-  'otmmk',
-  'smlru',
-  'smlpr',
-  'smlprcab',
-  'bay310',
-  'bay310hoch',
-  'bay309',
-  'bay309cab',
-  'bay313',
-  'bay313cab',
-  'seg',
-  'segcab',
-  'sax416',
-  'sax447',
-  'sax416cab',
-  'sax447cab',
-  'sax322',
-  'sax316',
-  'sax316gm98',
-  'sax316gm00',
-  'sax316gm',
-  'sax349',
-  'sax484',
-  'sax322cab',
-  'sax316cab',
-  'sax316gmcab',
-  'sax349cab',
-  'sax484cab',
-  'bay349',
-  'bay358',
-  'bay351',
-  'bay356',
-  'sax15',
-  'sax15grau',
-  'saxRm12',
-  'saxRm18',
-  'sml',
-  'ssml',
-  'saxSsml27',
-  'saxSsml53',
-  'hh',
-  'hhcab',
-  'bay339',
-  'bay339cab',
-  'pwg',
-  'bay243',
-  'iic13',
-  'pfw',
-  ...shortWagonKeys,
-  ...workVariants.map((v) => v.key),
-  'kessel',
-  ...saxonTankKeys,
-  'v',
-
-  'ot',
-  'fischwagen',
-  'ab3',
-  'b3',
-  'bc3',
-  'c3',
-  'd3',
-  'cc',
-  'abc4',
-  'ab4',
-  'bcc05',
-  'bcc07',
-  'cc04',
-  'cc06',
-  'cc12',
-  'cc12a',
-  'bb18',
-  'cc18',
-  'sax3322',
-  'saxOne',
-  'saxAB97',
-  'saxBC97',
-  'saxBC',
-  'saxAB',
-  'saxC13',
-  'saxC95',
-  'saxBC01',
-  ...badExpressKeys,
-  ...Object.keys(bayCars),
-  ...Object.keys(localCars),
-  ...Object.keys(releasedPlatforms),
-  'sax09',
-  'sax10',
-  ...Object.keys(threeAxle),
-  'sax503',
-  'sax122',
-  'sax250',
-  'sax1808',
-  'sax64',
-  'sax1047',
-  'sax24',
-  'sax959',
-  'sax961',
-  'ab4u',
-  'ab6u',
-  'wl6u',
-  'b4u',
-  'bc4u',
-  'c4u',
-  'pw4u',
-  'sax241a',
-  'sax241b',
-  'pw4',
-  'pw3',
-  'pw',
-  'pwpost',
-  'pwpostl',
-  'gwl',
-  'post',
-  'post4u',
-]);
+export { SHUNTER_PLATFORMS } from './shunter-platform-keys';
 export const FRONT_STEP = { reach: 0.32, y: 1.22, top: 0.6, grip: 0.13 };
 export function gwlStand(end: number) {
   return { x: end * (gwl.half + 0.4), y: end * 0.92, z: 1.205 };

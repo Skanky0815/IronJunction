@@ -17,10 +17,11 @@ export function testLevelTitles(): [string, SceneTitle][] {
 }
 
 export function testLevelTitle(id: string) {
-  if (isForestScene(id)) return {
-    name: id === 'region-waldbahn-wende' ? 'Kleinwalde' : 'Lindenau',
-    kind: 'Waldbahn · Anschluss und Lokumlauf',
-  };
+  if (isForestScene(id))
+    return {
+      name: id === 'region-waldbahn-wende' ? 'Kleinwalde' : 'Lindenau',
+      kind: 'Waldbahn · Anschluss und Lokumlauf',
+    };
   const scene = expressScene(id);
   if (scene)
     return {

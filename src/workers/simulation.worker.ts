@@ -1,6 +1,9 @@
 import { freightPreview } from '../test-levels/regional-freight';
 import { forestPreview } from '../test-levels/forest-connection';
-import { advanceForestRegion, type ForestRegion } from '../simulation/regional-forest';
+import {
+  advanceForestRegion,
+  type ForestRegion,
+} from '../simulation/regional-forest';
 import {
   advanceFreightRegion,
   type FreightRegion,
@@ -71,7 +74,8 @@ function handle(request: WorkerRequest) {
   if (request.type === 'command') {
     if (
       region?.train.calls.at(-1)?.arrived !== undefined ||
-      freight?.run.phase === 'home' || forest?.done
+      freight?.run.phase === 'home' ||
+      forest?.done
     )
       return;
     applyCommand(state, request.command);

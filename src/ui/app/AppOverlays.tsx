@@ -54,7 +54,9 @@ function Previews({ ctx }: { ctx: AppCtx }) {
   const train = ctx.state.linked?.regional?.train;
   return (
     <>
-      {__TEST_LEVELS__ && train && !ctx.state.linked?.forestRun && <RegionalPreview train={train} />}
+      {__TEST_LEVELS__ && train && !ctx.state.linked?.forestRun && (
+        <RegionalPreview train={train} />
+      )}
       {__TEST_LEVELS__ && <FreightPreview ctx={ctx} />}
       {__TEST_LEVELS__ && <ForestPreview state={ctx.state} />}
       <TrainTemplatesDialog ctx={ctx} />

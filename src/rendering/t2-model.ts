@@ -224,9 +224,8 @@ function endWall(x: number, i: number) {
     ),
   ];
 }
-function sideWall(s: number) {
-  const y = s * 1.2;
-  return t11Part('cab-side:' + s, [
+function sidePanels(y: number) {
+  return [
     ...extrude(
       [
         [-3.4, 1.205],
@@ -243,6 +242,12 @@ function sideWall(s: number) {
     box(-3.56, y - 0.04, 2.26, 0.45, 0.08, 1.06, green),
     box(-2.27, y - 0.04, 2.26, 0.915, 0.08, 1.06, green),
     box(-3.11, y - 0.04, 3.195, 0.84, 0.08, 0.125, green),
+  ];
+}
+function sideWall(s: number) {
+  const y = s * 1.2;
+  return t11Part('cab-side:' + s, [
+    ...sidePanels(y),
     ...[-3.11, -2.27].flatMap((x, i) => arch(x, y, i ? -1 : 1)),
     ...[-3, -2.38].map((x) =>
       tube(p(x, s * 1.245, 1.22), p(x, s * 1.245, 2.28), 0.018, black),

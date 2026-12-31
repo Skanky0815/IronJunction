@@ -174,6 +174,15 @@ export function arch(x: number, y: number, d: number) {
   }).flat();
 }
 
+function airPump(s: number, y: number) {
+  return [
+    tube(p(2.57, y, 1.32), p(2.57, y, 2.436), 0.087, black),
+    ...[1.52, 1.87, 2.29].map((z) =>
+      tube(p(2.57, y, z), p(2.57, y, z + 0.064), 0.119, black),
+    ),
+    tube(p(2.57, y, 2.42), p(2.325, s * 0.53, 2.528), 0.034, black),
+  ];
+}
 function tank(s: number) {
   const y = s * 1.04;
   return t11Part('tank:' + s, [
@@ -201,15 +210,7 @@ function tank(s: number) {
       [-1.35, 2.071],
       [-0.985, 1.715],
     ].map(([x, z]) => box(x, s * 1.417 - 0.06, z, 0.237, 0.12, 0.042, black)),
-    ...(s < 0
-      ? []
-      : [
-          tube(p(2.57, y, 1.32), p(2.57, y, 2.436), 0.087, black),
-          ...[1.52, 1.87, 2.29].map((z) =>
-            tube(p(2.57, y, z), p(2.57, y, z + 0.064), 0.119, black),
-          ),
-          tube(p(2.57, y, 2.42), p(2.325, s * 0.53, 2.528), 0.034, black),
-        ]),
+    ...(s < 0 ? [] : airPump(s, y)),
   ]);
 }
 function boiler() {
@@ -295,8 +296,8 @@ function chimney() {
   ]);
 }
 
-export function sideGlass(y: number) {
-  const corners = [-2.289, -1.852].flatMap((x, i) =>
+function glassCorners(y: number) {
+  return [-2.289, -1.852].flatMap((x, i) =>
     [2.544, 3.194].flatMap((z, j) => {
       const dx = i ? -0.074 : 0.074,
         dz = j ? -0.074 : 0.074;
@@ -313,8 +314,10 @@ export function sideGlass(y: number) {
       );
     }),
   );
+}
+export function sideGlass(y: number) {
   return [
-    ...corners,
+    ...glassCorners(y),
     {
       ...surface(
         [

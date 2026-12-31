@@ -48,6 +48,11 @@ export function g81Ends(variant: G81Variant, short: GoodsVariant) {
   }
   return ends;
 }
+function g81Height(short: GoodsVariant) {
+  if (short === 'g82' || short === 'g83') return 4.435;
+  if (short === 'g9') return 4.29;
+  return short ? 4.21 : 4.055;
+}
 export function g81VehicleBounds(
   angle: number,
   variant: G81Variant = 'model',
@@ -56,16 +61,7 @@ export function g81VehicleBounds(
   const ends = g81Ends(variant, short);
   const corners = ends.flatMap((x) =>
     [-1.55, 1.55].flatMap((y) =>
-      [
-        0,
-        short === 'g82' || short === 'g83'
-          ? 4.435
-          : short === 'g9'
-            ? 4.29
-            : short
-              ? 4.21
-              : 4.055,
-      ].map((z) =>
+      [0, g81Height(short)].map((z) =>
         project(
           transform(
             point(x + g81DisplayOffset(variant, short), y, z),

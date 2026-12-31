@@ -21,6 +21,10 @@ import type { WorldContext } from './world-view-types';
 export const AMBIENT_FRAME_MS = 50;
 export const CULL_MARGIN = 45;
 
+type Consist = GameState['consists'][number];
+const openDrains = ({ cab }: Consist) =>
+  cab ? cab.drainsOpen && cab.throttle > 0 : undefined;
+
 export function locoSteam(
   s: GameState,
   v: Vehicle,
@@ -44,9 +48,7 @@ export function locoSteam(
     speed: consist.speed,
     acceleration: consist.acceleration,
     velocity: { x: axis.x * forward, y: axis.y * forward },
-    drains: consist.cab
-      ? consist.cab.drainsOpen && consist.cab.throttle > 0
-      : undefined,
+    drains: openDrains(consist),
     coaling: consist.service?.kind === 'coal',
     sheltered: !!shed && insideEngineShed(points.chimney, shed),
     visible: visible(points.chimney),

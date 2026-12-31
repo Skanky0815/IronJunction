@@ -52,6 +52,10 @@ export const g81Zoom = () =>
     (document.querySelector('#viewport')!.clientHeight - 45) /
       (goodsComparison() ? 32 : 38),
   );
+function tenderLabel(short: string | boolean) {
+  if (short === 'g83') return 'Tender 3 T 20';
+  return short && short !== 'g82' ? 'Tender 3 T 12' : 'Tender 3 T 16,5';
+}
 export function g81Catalogue(
   short: GoodsVariant = false,
 ): Record<string, Definition> {
@@ -67,12 +71,7 @@ export function g81Catalogue(
         ? 'Fahrwerk und Kuppelstangen'
         : 'Fahrwerk und Heusinger-Steuerung',
     engine: 'Lok einzeln',
-    tender:
-      short === 'g83'
-        ? 'Tender 3 T 20 einzeln'
-        : short && short !== 'g82'
-          ? 'Tender 3 T 12 einzeln'
-          : 'Tender 3 T 16,5 einzeln',
+    tender: tenderLabel(short) + ' einzeln',
   };
   return Object.fromEntries(
     Object.entries(variants).map(([variant, label]) => [
@@ -182,6 +181,19 @@ function retainG81(view: LabView, asset: LabAsset, object: Container) {
   view.hits.set(asset.id, object);
   retainNature(view, asset, object);
 }
+function describeSpecialGoods(key: string) {
+  const v = goodsVehicle(key);
+  document.querySelector('.toolbar > span')!.textContent =
+    'Preußen · ' +
+    v.number +
+    ' · ' +
+    v.length.toLocaleString('de-DE') +
+    ' m · ' +
+    tenderLabel(key);
+  document.querySelector('footer')!.textContent =
+    goodsName(key) +
+    ' in beiden Richtungen · Lok, Tender und Stellwerk im gleichen Maßstab';
+}
 export function describeG81() {
   if (!g81Setup()) return;
   if (goodsComparison()) {
@@ -192,21 +204,7 @@ export function describeG81() {
     return;
   }
   if (!!specialGoodsKey() || g9Setup() || g80Setup()) {
-    const key = specialGoodsKey() ?? (g9Setup() ? 'g9' : 'g80');
-    const v = goodsVehicle(key);
-    document.querySelector('.toolbar > span')!.textContent =
-      'Preußen · ' +
-      v.number +
-      ' · ' +
-      v.length.toLocaleString('de-DE') +
-      (key === 'g83'
-        ? ' m · Tender 3 T 20'
-        : key === 'g82'
-          ? ' m · Tender 3 T 16,5'
-          : ' m · Tender 3 T 12');
-    document.querySelector('footer')!.textContent =
-      goodsName(key) +
-      ' in beiden Richtungen · Lok, Tender und Stellwerk im gleichen Maßstab';
+    describeSpecialGoods(specialGoodsKey() ?? (g9Setup() ? 'g9' : 'g80'));
     return;
   }
   document.querySelector('.toolbar > span')!.textContent =

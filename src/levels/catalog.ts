@@ -169,7 +169,10 @@ export function networkLevel(network: Network) {
   return station && byStation.get(station.id);
 }
 export function stateLevel(s: GameState) {
-  if (s.levelId === 'kleinwalde' && s.network.stations?.[0]?.id === forestTerminus.station.id)
+  if (
+    s.levelId === 'kleinwalde' &&
+    s.network.stations?.[0]?.id === forestTerminus.station.id
+  )
     return forestTerminus;
   return s.levelId ? levelData(s.levelId) : networkLevel(s.network);
 }

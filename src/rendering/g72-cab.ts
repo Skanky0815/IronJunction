@@ -94,44 +94,43 @@ export function compoundFloor(rear: number) {
   ]);
 }
 
+function sillRise(s: number) {
+  return cabRise.slice(1).flatMap(([x, z], i) => {
+    const [a, h] = cabRise[i];
+    return sidePrism(
+      [
+        [a, h - 0.045],
+        [x, z - 0.045],
+        [x, z - 0.12],
+        [a, h - 0.12],
+      ],
+      s * 1.24,
+      s * 1.32,
+      c.red,
+    );
+  });
+}
+function sillEnd(s: number) {
+  return sidePrism(
+    [
+      [0.47, 1.315],
+      [0.82, 1.315],
+      [0.47, 1.24],
+    ],
+    s * 1.24,
+    s * 1.32,
+    c.red,
+  );
+}
 export function compoundSill() {
   const start = -1.93 + offset;
+  const length = cabRise[0][0] - start;
   return g81Part(
     'cab-sill',
     [-1, 1].flatMap((s) => [
-      box(
-        start,
-        s * 1.28 - 0.04,
-        1.11,
-        cabRise[0][0] - start,
-        0.08,
-        0.12,
-        c.red,
-      ),
-      ...cabRise.slice(1).flatMap(([x, z], i) => {
-        const [a, h] = cabRise[i];
-        return sidePrism(
-          [
-            [a, h - 0.045],
-            [x, z - 0.045],
-            [x, z - 0.12],
-            [a, h - 0.12],
-          ],
-          s * 1.24,
-          s * 1.32,
-          c.red,
-        );
-      }),
-      ...sidePrism(
-        [
-          [0.47, 1.315],
-          [0.82, 1.315],
-          [0.47, 1.24],
-        ],
-        s * 1.24,
-        s * 1.32,
-        c.red,
-      ),
+      box(start, s * 1.28 - 0.04, 1.11, length, 0.08, 0.12, c.red),
+      ...sillRise(s),
+      ...sillEnd(s),
     ]),
   );
 }

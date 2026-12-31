@@ -65,7 +65,8 @@ export function timedPlan(
   forward: boolean,
 ) {
   if (
-    s.linked?.regional && !s.linked.forestRun &&
+    s.linked?.regional &&
+    !s.linked.forestRun &&
     service === 'express' &&
     routeKey(route) === routeKey(harbourTimetable.express)
   )

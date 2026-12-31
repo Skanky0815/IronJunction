@@ -157,6 +157,14 @@ function handwheel() {
   ];
 }
 
+function lampBracket(s: number) {
+  const y = s * 1.02;
+  const post = (d: number, z: number) => p(8.35, y + d * 0.066, z);
+  return [
+    ...[-1, 1].map((d) => tube(post(d, 1.5), post(d, 1.68), 0.014, c.black)),
+    tube(post(-1, 1.68), post(1, 1.68), 0.014, c.black),
+  ];
+}
 function front() {
   return g81Part('front-lamp-sheet', [
     surface(
@@ -171,20 +179,7 @@ function front() {
     ...[-1, 1].flatMap((s) => [
       tube(p(7.38, s * 0.69, 2.39), p(8.15, s * 0.69, 1.18), 0.053, c.black),
       box(8.04, s * 0.69 - 0.08, 1.18, 0.21, 0.16, 0.05, c.black),
-      ...[-1, 1].map((d) =>
-        tube(
-          p(8.35, s * 1.02 + d * 0.066, 1.5),
-          p(8.35, s * 1.02 + d * 0.066, 1.68),
-          0.014,
-          c.black,
-        ),
-      ),
-      tube(
-        p(8.35, s * 1.02 - 0.066, 1.68),
-        p(8.35, s * 1.02 + 0.066, 1.68),
-        0.014,
-        c.black,
-      ),
+      ...lampBracket(s),
     ]),
   ]);
 }

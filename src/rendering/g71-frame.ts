@@ -94,8 +94,8 @@ function boards(s: number) {
   ];
 }
 
-function raisedBoards(s: number, dx: number) {
-  const edge: [number, number][] = [
+function raisedEdge(dx: number): [number, number][] {
+  return [
     ...(dx
       ? ([
           [-1.012 + dx, 1.36],
@@ -108,7 +108,9 @@ function raisedBoards(s: number, dx: number) {
     [8.07, 1.19],
     [8.575, 1.19],
   ];
-
+}
+function raisedBoards(s: number, dx: number) {
+  const edge = raisedEdge(dx);
   const y = s * 1.36;
   return edge.slice(1).flatMap(([x, z], i) => {
     const [a, h] = edge[i];
