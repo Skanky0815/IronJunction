@@ -12,9 +12,10 @@ export function t11Wheel(
   rotation = 0,
   includeRim = true,
   main = x === T11.axles[1],
+  separation?: number,
 ) {
   const y = side * 0.79,
-    phase = t11Phase(side, rotation);
+    phase = t11Phase(side, rotation, separation);
   return [
     ...(includeRim
       ? [

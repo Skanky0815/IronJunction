@@ -1,3 +1,4 @@
+import { XVIIIH, xviiihNumber } from '../shared/xviiih-geometry';
 import { cityNumber } from '../shared/t11-geometry';
 import { VIB, vibNumber } from '../shared/vib-geometry';
 import { WT5, wt5Number } from '../shared/wt5-geometry';
@@ -25,12 +26,14 @@ export function classAssignment(
         id,
         model,
         number:
-          cityNumber(c.key, n, 'service') ??
-          (model === VIB.model
-            ? vibNumber(n, 'service')
-            : model === WT5.model
-              ? wt5Number(n, 'service')
-              : `${prefix} · ${Number(serial) + n - 1}`),
+          model === XVIIIH.model
+            ? xviiihNumber(n, 'service')
+            : (cityNumber(c.key, n, 'service') ??
+              (model === VIB.model
+                ? vibNumber(n, 'service')
+                : model === WT5.model
+                  ? wt5Number(n, 'service')
+                  : `${prefix} · ${Number(serial) + n - 1}`)),
       };
   }
 }

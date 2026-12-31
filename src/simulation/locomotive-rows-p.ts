@@ -151,4 +151,25 @@ const sivt: LocomotiveRow = {
   assumed: ['Leistung'],
   source: 'https://de.wikipedia.org/wiki/Sächsische_IV_T',
 };
-export const saxonRows = [hartmann, rollwagen, xiht, svt, sivt];
+const xviiih: LocomotiveRow = {
+  key: 'xviiih',
+  short: 'XVIII H',
+  serial: '201',
+  tender: true,
+  axles: "2'C1' h3",
+  since: 1917,
+  afterPeriod: false,
+  length: 22.15,
+  weight: 156.4,
+  power: 1250,
+  maxSpeed: 120,
+  tractiveEffort: 102,
+  coal: 7,
+  water: 31,
+  built: 10,
+  use: 'Schnellzüge auf flachen Hauptstrecken',
+  info: 'Dreizylinder-Pacific von Hartmann mit vierachsigem Tender sä 2’2 T 31.',
+  assumed: [],
+  source: 'https://de.wikipedia.org/wiki/Sächsische_XVIII_H',
+};
+export const saxonRows = [hartmann, rollwagen, xiht, svt, sivt, xviiih];

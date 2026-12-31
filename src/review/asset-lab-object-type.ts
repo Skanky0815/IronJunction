@@ -24,6 +24,7 @@ export type LabObjectType =
   | 'p8'
   | 's9'
   | 's36'
+  | 'xviiih'
   | 'bay55'
   | 'g34h'
   | 'p35n'

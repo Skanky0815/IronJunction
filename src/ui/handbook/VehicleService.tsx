@@ -51,10 +51,10 @@ function Supply() {
         die T 8 nur 1,4 t. Die T 10 erreicht 100 km/h. Plane mit 7,5 m³ Wasser
         und 3 t Kohle auf längeren Strecken Versorgungshalte ein. Die sächsische
         IV T fasst 7,5 m³ Wasser und 1,6 t Kohle, die V T 5 m³ und 1,5 t, die XI
-        HT 8 m³ Wasser und 3 t Kohle. Schlepptenderloks bunkern beides im
-        Tender. Die G 12.1 fasst 21,5 m³ Wasser, die G 12 nur 20 m³. Beide
-        sächsischen XIII H fassen 21 m³. Die Bauart von 1917 fährt bis 60 km/h,
-        die spätere bis 65 km/h.
+        HT 8 m³ Wasser und 3 t Kohle. Der Tender der sächsischen XVIII H fasst
+        31 m³ Wasser und 7 t Kohle. Die G 12.1 fasst 21,5 m³ Wasser, die G 12
+        nur 20 m³. Beide sächsischen XIII H fassen 21 m³. Die Bauart von 1917
+        fährt bis 60 km/h, die spätere bis 65 km/h.
       </p>
       <p>
         <b>Besanden</b> dauert 30 Sekunden. Alle Sandtürme eines Bahnhofs teilen

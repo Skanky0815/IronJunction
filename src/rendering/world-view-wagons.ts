@@ -134,6 +134,7 @@ export const WHEELED_SCENES = {
 export const PLAIN_SCENES = {
   g81: (m) => stateScene(createWorldG81(m)),
   p8: (m) => stateScene(createWorldP8(m)),
+  xviiih: (m) => stateScene(createWorldS36(m)),
   bay55: (m) => stateScene(createWorldS36(m)),
   g34h: (m) => stateScene(createWorldS36(m)),
   p35n: (m) => stateScene(createWorldS36(m)),

@@ -1,3 +1,4 @@
+import { pacificLevel } from './xviiih';
 import { bay55Level, g34hLevel } from './g34h';
 import { DII } from '../../shared/dii-geometry';
 import { gt44DriveLevel, gt44Level } from './gt44';
@@ -150,6 +151,11 @@ const p35nLevel: TestLevel = {
     return state;
   },
 };
+const tenderLevels = (f: 1 | -1) => [
+  g34hLevel(f),
+  bay55Level(f),
+  pacificLevel(f),
+];
 export function levels(): TestLevel[] {
   return [
     {
@@ -167,7 +173,7 @@ export function levels(): TestLevel[] {
       title: { name: 'Testebene', kind: 'PtL 2/2 · Rauchkammer reinigen' },
       build: cleaning,
     },
-    ...([1, -1] as const).flatMap((f) => [g34hLevel(f), bay55Level(f)]),
+    ...([1, -1] as const).flatMap(tenderLevels),
     p35nLevel,
     localLevel,
     gt44Level,

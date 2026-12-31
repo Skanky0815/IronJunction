@@ -2,6 +2,7 @@ import { G9, G71, G72, G73, G82, G83 } from './g9-geometry';
 import { G80 } from './g80-geometry';
 import { prCompartment } from './pr-local';
 import { DII } from './dii-geometry';
+import { XVIIIH } from './xviiih-geometry';
 import { BAY55 } from './bay55-geometry';
 import { G34H } from './g34h-geometry';
 import { P35N } from './p35n-geometry';
@@ -172,6 +173,10 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
   [G80.model]: goodsSlots(0),
   'Preußische G 8.1': slots(-2.9, 1.49, 0.905, -8.495),
   ...p8Entries(slots(-2.465, 1.56, 0.92, -8.6425)),
+  [XVIIIH.model]: {
+    front: { ...XVIIIH.frontStep, beam: null },
+    rear: { ...XVIIIH.rearStep, beam: null },
+  },
   [BAY55.model]: {
     front: { ...BAY55.frontStep, beam: null },
     rear: { ...BAY55.rearStep, beam: null },

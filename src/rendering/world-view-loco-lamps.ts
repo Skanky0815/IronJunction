@@ -1,5 +1,6 @@
 import { DII } from '../shared/dii-geometry';
 import { diiAnchors } from './dii-gear';
+import { XVIIIH } from '../shared/xviiih-geometry';
 import { BAY55 } from '../shared/bay55-geometry';
 import { G34H } from '../shared/g34h-geometry';
 import { P35N } from '../shared/p35n-geometry';
@@ -127,6 +128,7 @@ function t18Lamps(
 const bavarianTender = new Set([
   'Bayerische S 3/6',
   P35N.model,
+  XVIIIH.model,
   BAY55.model,
   G34H.model,
 ]);

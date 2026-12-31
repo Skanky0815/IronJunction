@@ -57,6 +57,7 @@ const STATEFUL: Record<
   (view: LabView, asset: LabAsset, state: LabState) => void
 > = {
   s36: drawS36Anchors,
+  xviiih: drawS36Anchors,
   bay55: drawS36Anchors,
   g34h: drawS36Anchors,
   p35n: drawS36Anchors,

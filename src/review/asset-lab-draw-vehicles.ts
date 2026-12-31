@@ -54,6 +54,7 @@ const DRAW: Record<
   p8: drawLabP8,
   s9: drawLabS9,
   s36: drawLabS36,
+  xviiih: drawLabS36,
   bay55: drawLabS36,
   g34h: drawLabS36,
   p35n: drawLabS36,

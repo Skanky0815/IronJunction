@@ -2,6 +2,7 @@ import { goodsVariant } from '../shared/g9-geometry';
 import { modelAnchors } from './g81-model';
 import { DII } from '../shared/dii-geometry';
 import { diiAnchors } from './dii-gear';
+import { XVIIIH, xviiihOffset } from '../shared/xviiih-geometry';
 import { BAY55, bay55Offset } from '../shared/bay55-geometry';
 import { G34H, g34hOffset } from '../shared/g34h-geometry';
 import { P35N, p35nOffset } from '../shared/p35n-geometry';
@@ -126,6 +127,7 @@ function componentOffset(model: string) {
   if (earlyKey(model)) return -earlyEngineCenter;
   if (isG12(model)) return g12DisplayOffset('engine');
   if (isP8(model)) return p8DisplayOffset('engine');
+  if (model === XVIIIH.model) return xviiihOffset('engine');
   if (model === BAY55.model) return bay55Offset('engine');
   if (model === G34H.model) return g34hOffset('engine');
   if (model === P35N.model) return p35nOffset('engine');
@@ -195,6 +197,7 @@ const TURNED: Record<string, [number, number]> = {
   ...earlyEntries<[number, number]>(() => [0.5, 0.08]),
   ...g12Entries<[number, number]>(() => [0.5, 0.08]),
   ...p8Entries<[number, number]>([0.5, 0.08]),
+  [XVIIIH.model]: [0.08, 0.07],
   [BAY55.model]: [0.08, 0.07],
   [G34H.model]: [0.08, 0.07],
   [P35N.model]: [0.08, 0.07],
@@ -238,6 +241,7 @@ const prairieCrew = new Map([
   [WT5.model, wt5Crew],
   [VIC.model, vicCrew],
 ]);
+const tenderModels = [XVIIIH.model, BAY55.model, G34H.model, P35N.model];
 function engineAnchors(model: string) {
   const crew = prairieCrew.get(model);
   if (crew) return crew;
@@ -252,7 +256,7 @@ function engineAnchors(model: string) {
   if (key) return earlyEngineAnchors(key);
   if (isG12(model)) return g12Anchors('engine', true);
   if (isP8(model)) return p8Anchors('engine');
-  if ([BAY55.model, G34H.model, P35N.model].includes(model)) return p35nCrew;
+  if (tenderModels.includes(model)) return p35nCrew;
   if (model === 'Bayerische S 3/6') return s36Crew;
   if (model === 'Preußische S 9') return s9CrewAnchors();
   if (singleCab.has(model)) return s1Crew();

@@ -1,4 +1,5 @@
 import { DII } from '../shared/dii-geometry';
+import { XVIIIH } from '../shared/xviiih-geometry';
 import { BAY55 } from '../shared/bay55-geometry';
 import { G34H } from '../shared/g34h-geometry';
 import { P35N } from '../shared/p35n-geometry';
@@ -52,6 +53,7 @@ const faces: Record<string, Vec3> = {
   s52: point(6.52, 0.63, 2.26),
   s51: point(6.52, 0.63, 2.26),
   s3: point(6.52, 0.63, 2.26),
+  xviiih: XVIIIH.doorHinge,
   bay55: BAY55.doorHinge,
   g34h: G34H.doorHinge,
   p35n: P35N.doorHinge,
@@ -84,6 +86,7 @@ export function swivelDoor(door: PlacedPart, opening: number) {
   const pivot = door.anchors?.hinge;
   const hinge = pivot ? point(pivot.x, pivot.y) : point(face.x + 0.12, face.y);
   const travel =
+    face === XVIIIH.doorHinge ||
     face === BAY55.doorHinge ||
     face === G34H.doorHinge ||
     face === P35N.doorHinge ||

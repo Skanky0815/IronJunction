@@ -1,3 +1,4 @@
+import { placedXviiih } from '../../src/rendering/xviiih-model';
 import { placedBay55 } from '../../src/rendering/bay55-model';
 import { placedG34h } from '../../src/rendering/g34h-model';
 import { placedDii } from '../../src/rendering/dii-model';
@@ -198,6 +199,11 @@ describe('Geometriebudget der Falkenried-Karte', () => {
   it('hält die D II im Lokbudget', () => {
     expect(vertices(placedDii())).toBeLessThanOrEqual(
       vehicleBudget({ vertices: 0, length: DII.length, engine: true }),
+    );
+  });
+  it('hält die XVIII H mit vierachsigem Tender im Lokbudget', () => {
+    expect(vertices(placedXviiih())).toBeLessThanOrEqual(
+      vehicleBudget({ vertices: 0, length: 22.15, engine: true }),
     );
   });
   it('hält die G 5/5 mit vierachsigem Tender im Lokbudget', () => {

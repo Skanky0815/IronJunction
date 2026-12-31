@@ -1,3 +1,4 @@
+import { XVIIIH, xviiihNumber } from '../shared/xviiih-geometry';
 import { summerCar } from '../shared/saxon-summer';
 import { feldNumber } from '../shared/beer-wagon';
 import { saxNNumber } from '../shared/saxon-n';
@@ -290,6 +291,8 @@ function wagon(c: WagonClass, p: Purchase): Vehicle {
 export function purchasedVehicle(p: Purchase): Vehicle {
   const loco = locomotiveClasses.find((c) => c.model === p.model);
   if (loco) {
+    if (p.model === XVIIIH.model)
+      return locomotiveVehicle(loco, p.id, xviiihNumber(p.serial, 'purchase'));
     const number = cityNumber(loco.key, p.serial, 'purchase');
     if (number) return locomotiveVehicle(loco, p.id, number);
     if (p.model === VIB.model)

@@ -1,3 +1,4 @@
+import { XVIIIH } from '../shared/xviiih-geometry';
 import { BAY55 } from '../shared/bay55-geometry';
 import { G34H } from '../shared/g34h-geometry';
 import { P35N } from '../shared/p35n-geometry';
@@ -9,7 +10,8 @@ import { g10Direction } from './g10-vehicle-layout';
 import { point, project, transform } from './modular/assembly';
 import { s9DisplayOffset } from './s9-model';
 import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
-type Geometry = typeof BAY55 | typeof G34H | typeof P35N | typeof S36;
+type Geometry =
+  typeof XVIIIH | typeof BAY55 | typeof G34H | typeof P35N | typeof S36;
 
 export type S9PartId = 'engine' | 'tender';
 
@@ -90,6 +92,8 @@ type Hit = (
 export const containsS9Part: Hit = containsPart;
 export const containsS36Part: Hit = (part, pose, p, padding) =>
   containsPart(part, pose, p, padding, S36);
+export const containsXviiihPart: Hit = (part, pose, p, padding) =>
+  containsPart(part, pose, p, padding, XVIIIH);
 export const containsBay55Part: Hit = (part, pose, p, padding) =>
   containsPart(part, pose, p, padding, BAY55);
 export const containsG34hPart: Hit = (part, pose, p, padding) =>

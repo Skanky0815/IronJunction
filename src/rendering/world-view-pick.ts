@@ -1,3 +1,4 @@
+import { XVIIIH } from '../shared/xviiih-geometry';
 import { BAY55 } from '../shared/bay55-geometry';
 import { G34H } from '../shared/g34h-geometry';
 import { P35N } from '../shared/p35n-geometry';
@@ -12,6 +13,7 @@ import { heightOffset } from './modular/assembly';
 import { hideCrossingBadge } from './tracks/slip/scissors';
 import { containsP8Part } from './p8-vehicle';
 import {
+  containsXviiihPart,
   containsBay55Part,
   containsG34hPart,
   containsP35nPart,
@@ -99,6 +101,7 @@ export function pickVehicle(
 }
 
 const PART_HITS: Record<string, typeof containsS9Part | undefined> = {
+  [XVIIIH.model]: containsXviiihPart,
   [BAY55.model]: containsBay55Part,
   [G34H.model]: containsG34hPart,
   [P35N.model]: containsP35nPart,

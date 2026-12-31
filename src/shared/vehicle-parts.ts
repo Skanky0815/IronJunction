@@ -1,5 +1,6 @@
 import { G9, G71, G72, G73, G82, G83 } from './g9-geometry';
 import { G80 } from './g80-geometry';
+import { XVIIIH } from './xviiih-geometry';
 import { BAY55 } from './bay55-geometry';
 import { G34H } from './g34h-geometry';
 import { P35N } from './p35n-geometry';
@@ -49,6 +50,7 @@ const expressParts = new Map<
     'engineCenter' | 'tenderCenter' | 'half' | 'joint' | 'tenderFront'
   >
 >([
+  [XVIIIH.model, XVIIIH],
   [BAY55.model, BAY55],
   [G34H.model, G34H],
   [P35N.model, P35N],

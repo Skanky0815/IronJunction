@@ -320,6 +320,10 @@ export const serviceClasses: Partial<
     },
   },
   sachsen: {
+    'XVIII H': {
+      categories: ['S', 'D', 'E', 'Lz'],
+      info: 'Die XVIII H zieht Schnell- und Eilzüge auf flachen Hauptstrecken mit bis zu 120 km/h. Der Tender fasst 31 m³ Wasser und 7 t Kohle.',
+    },
     'VIII V1': {
       categories: ['S', 'D', 'E', 'Lz'],
       tractiveEffort: 55,

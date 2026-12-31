@@ -1,5 +1,10 @@
 export function exhaustBeats(model: string) {
-  if (model === 'Preußische G 8.3' || model === 'Preußische T 6') return 6;
+  if (
+    model === 'Sächsische XVIII H' ||
+    model === 'Preußische G 8.3' ||
+    model === 'Preußische T 6'
+  )
+    return 6;
   if (
     model === 'Preußische T 0' ||
     model === 'Preußische G 7.2' ||

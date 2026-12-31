@@ -212,6 +212,7 @@ function tankPreview(object: LabObject) {
 function locomotivePreviewSpec(object: LabObject) {
   if (object?.type === 'p8') return p8PreviewSpec(object.variant);
   if (object?.type === 's9') return s9PreviewSpec();
+  if (object?.type === 'xviiih') return p35nPreview('XVIII H');
   if (object?.type === 'bay55') return p35nPreview('G 5/5');
   if (object?.type === 'g34h') return p35nPreview('G 3/4 H');
   if (object?.type === 'p35n') return p35nPreview();

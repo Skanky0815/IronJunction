@@ -1,4 +1,5 @@
 import { DII } from '../shared/dii-geometry';
+import { XVIIIH } from '../shared/xviiih-geometry';
 import { BAY55 } from '../shared/bay55-geometry';
 import { G34H } from '../shared/g34h-geometry';
 import { P35N } from '../shared/p35n-geometry';
@@ -75,6 +76,7 @@ export const VEHICLE_KINDS = [
     's36',
     (v: Kind) => v.kind === 'locomotive' && v.model === 'Bayerische S 3/6',
   ],
+  ['xviiih', (v: Kind) => v.kind === 'locomotive' && v.model === XVIIIH.model],
   ['bay55', (v: Kind) => v.kind === 'locomotive' && v.model === BAY55.model],
   ['g34h', (v: Kind) => v.kind === 'locomotive' && v.model === G34H.model],
   ['p35n', (v: Kind) => v.kind === 'locomotive' && v.model === P35N.model],

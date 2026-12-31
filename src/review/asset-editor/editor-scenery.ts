@@ -1,5 +1,6 @@
 import { placedVib } from '../../rendering/vib-model';
 import { placedWt5 } from '../../rendering/wt5-model';
+import { placedXviiih } from '../../rendering/xviiih-model';
 import { placedBay55 } from '../../rendering/bay55-model';
 import { placedG34h } from '../../rendering/g34h-model';
 import { placedP35n } from '../../rendering/p35n-model';
@@ -212,6 +213,7 @@ const LOCOS: [string, string, Builder][] = [
   ['vib', 'Badische VI b', () => placedVib()],
   ['wt5', 'Württembergische T 5', () => placedWt5()],
   ['vic', 'Badische VI c', () => placedVic()],
+  ['xviiih', 'XVIII H', () => placedXviiih()],
   ['bay55', 'G 5/5', () => placedBay55()],
   ['g34h', 'G 3/4 H', () => placedG34h()],
   ['p35n', 'P 3/5 N', () => placedP35n()],

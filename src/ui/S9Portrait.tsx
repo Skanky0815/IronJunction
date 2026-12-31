@@ -1,4 +1,6 @@
+import { XVIIIH } from '../shared/xviiih-geometry';
 import { BAY55 } from '../shared/bay55-geometry';
+import { placedXviiih, xviiihPlates } from '../rendering/xviiih-model';
 import { placedBay55, bay55Plates } from '../rendering/bay55-model';
 import { G34H } from '../shared/g34h-geometry';
 import { placedG34h, g34hPlates } from '../rendering/g34h-model';
@@ -11,6 +13,7 @@ import { portraitPlates } from '../rendering/loco-plates';
 import { S9_NUMBER, S9_PLAQUES } from '../rendering/s9-drawing';
 import { mountWagonPortrait } from '../rendering/g10-portrait';
 const goods = {
+  xviiih: { g: XVIIIH, place: placedXviiih, plates: xviiihPlates },
   bay55: { g: BAY55, place: placedBay55, plates: bay55Plates },
   g34h: { g: G34H, place: placedG34h, plates: g34hPlates },
 };

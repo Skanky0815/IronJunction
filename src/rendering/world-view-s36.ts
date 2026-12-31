@@ -1,6 +1,8 @@
+import { XVIIIH } from '../shared/xviiih-geometry';
 import { BAY55 } from '../shared/bay55-geometry';
 import { G34H } from '../shared/g34h-geometry';
 import { P35N } from '../shared/p35n-geometry';
+import { placedXviiih, xviiihSigns } from './xviiih-model';
 import { placedBay55, bay55Signs } from './bay55-model';
 import { placedG34h, g34hSigns } from './g34h-model';
 import { placedP35n, p35nSigns } from './p35n-model';
@@ -29,6 +31,16 @@ import { workshopMaterials } from './workshop-materials';
 import { poseAssembly } from './gpu/gpu-pose';
 import { paintCoachLayer } from './compartment-coach-paint';
 const families = new Map([
+  [
+    XVIIIH.model,
+    {
+      id: 'xviiih',
+      place: placedXviiih,
+      signs: xviiihSigns,
+      geometry: XVIIIH,
+      coal: 7000,
+    },
+  ],
   [
     BAY55.model,
     {
@@ -71,6 +83,7 @@ function pivots(v: Vehicle, unit: S36Unit) {
           [BAY55.front, 0.775],
         ];
   if (!('front' in g)) return unit === 'tender' ? [] : [[g.leading, 0.01]];
+  if (unit === 'tender' && v.model === XVIIIH.model) return [[g.front, 0.8]];
   if (unit === 'tender')
     return [
       [g.front, 0.775],
@@ -79,8 +92,8 @@ function pivots(v: Vehicle, unit: S36Unit) {
   return !('trailing' in g)
     ? [[P35N.leading, 1.1]]
     : [
-        [S36.leading, 1.075],
-        [S36.trailing, 0.01],
+        [g.leading, 1.075],
+        [g.trailing, 0.01],
       ];
 }
 

@@ -105,7 +105,7 @@ export function wheels(
   phase: number,
   paint: S36Paint,
   r = radius(x),
-  profile = drive,
+  profile: typeof drive & { crankSeparation?: number } = drive,
 ) {
   return [
     part('axle:' + x, [tube(p(x, -0.81, r), p(x, 0.81, r), 0.09, paint.axle)]),
@@ -118,6 +118,7 @@ export function wheels(
         (phase * profile.radius) / r,
         true,
         x === profile.axles[1],
+        profile.crankSeparation,
       ).map((w) => part(w.id.slice(4), wheelPaint(w.shapes, paint), w.origin)),
     ),
   ];
@@ -205,12 +206,12 @@ function cylinders(s: number, paint: S36Paint) {
     box(5.96, y - 0.1, 0.68, 1.62, 0.2, 0.056, black),
   ]);
 }
-export function truck(x: number, s: number, paint: S36Paint) {
+export function truck(x: number, s: number, paint: S36Paint, span = 0.775) {
   const y = s * 1.01;
   return [
     box(x - 0.99, y - 0.085, 0.51, 1.98, 0.17, 0.34, paint.frame),
     ...sides.flatMap((k) => {
-      const u = x + k * 0.775;
+      const u = x + k * span;
       return [
         box(u - 0.18, y - 0.125, 0.35, 0.36, 0.25, 0.32, paint.frameShadow),
         tube(p(u, y, 0.51), p(u, s * 1.19, 0.51), 0.124, paint.frame),

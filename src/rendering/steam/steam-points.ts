@@ -1,5 +1,6 @@
 import { shortGoodsSteam } from './short-goods-steam';
 import { DII } from '../../shared/dii-geometry';
+import { XVIIIH } from '../../shared/xviiih-geometry';
 import { BAY55 } from '../../shared/bay55-geometry';
 import { G34H } from '../../shared/g34h-geometry';
 import { P35N } from '../../shared/p35n-geometry';
@@ -187,6 +188,7 @@ const POINTS: Record<string, SteamPoints> = {
     valve: at(0.45, 0, 4.0),
     radius: 0.875,
   }),
+  [XVIIIH.model]: singlePoints(XVIIIH),
   [BAY55.model]: singlePoints(BAY55),
   [G34H.model]: singlePoints(G34H),
   [P35N.model]: singlePoints(P35N),

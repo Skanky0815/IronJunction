@@ -1,3 +1,4 @@
+import { XVIIIH, xviiihOffset } from '../shared/xviiih-geometry';
 import { BAY55, bay55Offset } from '../shared/bay55-geometry';
 import { G34H, g34hOffset } from '../shared/g34h-geometry';
 import { P35N, p35nOffset } from '../shared/p35n-geometry';
@@ -40,6 +41,7 @@ type Unit = 'engine' | 'tender';
 
 const OFFSETS: Record<string, (unit: Unit) => number> = {
   ...p8Entries(p8DisplayOffset),
+  [XVIIIH.model]: xviiihOffset,
   [BAY55.model]: bay55Offset,
   [G34H.model]: g34hOffset,
   [P35N.model]: p35nOffset,
@@ -95,6 +97,7 @@ export function locoSlotFrame(
     return { pose, dx: 0 };
   const unit: Unit =
     (v.model === 'Bayerische S 3/6' ||
+      v.model === XVIIIH.model ||
       v.model === BAY55.model ||
       v.model === G34H.model ||
       v.model === P35N.model) &&

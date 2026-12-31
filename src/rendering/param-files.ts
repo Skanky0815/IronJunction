@@ -1,4 +1,5 @@
 import diiParams from './params/dii.params.json' with { type: 'json' };
+import xviiihParams from './params/xviiih.params.json' with { type: 'json' };
 import bay55Params from './params/bay55.params.json' with { type: 'json' };
 import g34hParams from './params/g34h.params.json' with { type: 'json' };
 import p35nParams from './params/p35n.params.json' with { type: 'json' };
@@ -158,6 +159,7 @@ export const PARAM_FILES: Record<string, ParamFile> = {
   vib: file('vib', vibParams),
   wt5: file('wt5', wt5Params),
   vic: file('vic', vicParams),
+  xviiih: file('xviiih', xviiihParams),
   bay55: file('bay55', bay55Params),
   g34h: file('g34h', g34hParams),
   p35n: file('p35n', p35nParams),

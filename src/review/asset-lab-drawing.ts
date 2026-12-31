@@ -121,6 +121,7 @@ const modularEngines = [
   't3',
   't11',
   's36',
+  'xviiih',
   'bay55',
   'g34h',
   'p35n',

@@ -130,6 +130,7 @@ const MODEL_TYPES = [
   'g10l',
   'g81',
   's36',
+  'xviiih',
   'bay55',
   'g34h',
   'p35n',

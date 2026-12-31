@@ -94,10 +94,14 @@ function levelZoom(
   );
 }
 
+const isLargeTenderLevel = (level: string) =>
+  level.startsWith('xviiih') ||
+  level === 'bay-p35n' ||
+  /^bay-(g34h|g55)/.test(level);
 function localLocoWidth(level: string) {
   if (/^(g83|g82|g73|g72|g71|g80|g9)/.test(level)) return 20;
   if (level.startsWith('t20')) return 18;
-  if (level === 'bay-p35n' || /^bay-(g34h|g55)/.test(level)) return 23;
+  if (isLargeTenderLevel(level)) return 23;
   if (
     level.startsWith('t16') ||
     level.startsWith('t15') ||
@@ -140,12 +144,7 @@ function focusPtl(
     target,
     0.32,
   );
-  if (
-    drive ||
-    level.startsWith('bay-dii') ||
-    level === 'bay-p35n' ||
-    /^bay-(g34h|g55)/.test(level)
-  )
+  if (drive || level.startsWith('bay-dii') || isLargeTenderLevel(level))
     camera.follow.set(target.id);
 }
 
@@ -174,6 +173,7 @@ function localLocoLevel(level: string) {
     level.startsWith('e2e-ptl') ||
     level === 'ptl-vorn' ||
     level === 'ptl-hinten' ||
+    level.startsWith('xviiih') ||
     level === 'bay-p35n' ||
     /^bay-(g34h|g55)/.test(level) ||
     level.startsWith('bay-gt44') ||
@@ -289,6 +289,7 @@ const localIds = [
   'vib-279',
   'wt5-1205',
   'dii-2419',
+  'xviiih-201',
   'bay55-5801',
   'g34h-7055',
   'p35n-3801',

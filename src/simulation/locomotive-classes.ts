@@ -393,7 +393,7 @@ export type LocomotiveGroup = 'S' | 'G' | 'P' | 'T';
 
 export function locomotiveGroup(c: LocomotiveClass): LocomotiveGroup {
   if (!c.tender) return 'T';
-  if (c.key === 'viiiv1') return 'S';
+  if (c.key === 'xviiih' || c.key === 'viiiv1') return 'S';
   if (hasG12Chassis(c.model)) return 'G';
   if (c.key === 'xiih2' || c.key === 'p42m') return 'P';
   return c.short.charAt(0) as LocomotiveGroup;

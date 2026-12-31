@@ -1,6 +1,8 @@
+import { xviiihLamp } from './xviiih-gear';
 import { bay55Lamp } from './bay55-gear';
 import { g34hLamp } from './g34h-gear';
 import { p35nLamp } from './p35n-gear';
+import { XVIIIH } from '../shared/xviiih-geometry';
 import { BAY55 } from '../shared/bay55-geometry';
 import { G34H } from '../shared/g34h-geometry';
 import { P35N } from '../shared/p35n-geometry';
@@ -13,6 +15,7 @@ import { point } from './modular/assembly';
 import { s9LampPosition } from './s9-anchors';
 
 function lampAt(v: Vehicle, end: number, side: number) {
+  if (v.model === XVIIIH.model) return xviiihLamp(end, side);
   const lamp =
     v.model === BAY55.model
       ? bay55Lamp(end, side)

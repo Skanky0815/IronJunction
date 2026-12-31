@@ -1,8 +1,9 @@
+import { p35nCatalogue } from './asset-lab-tender-catalogue';
 import { gt44Catalogue } from './asset-lab-gt44';
 import { altonaCatalogue } from './asset-lab-glaskasten';
 import { localCatalogue } from './asset-lab-local';
 import { ptlCatalogue } from './asset-lab-ptl';
-import { p35nCatalogue, s36Catalogue } from './asset-lab-s36';
+import { s36Catalogue } from './asset-lab-s36';
 import { wt5Catalogue, t18Catalogue } from './asset-lab-t18';
 import { beerCatalogue } from './asset-lab-beer-setup';
 import { objectKeys } from '../levels/objects';
@@ -90,6 +91,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...p8Catalogue('baden'),
   ...s9Catalogue(),
   ...s36Catalogue(),
+  ...p35nCatalogue('xviiih'),
   ...p35nCatalogue('bay55'),
   ...p35nCatalogue('g34h'),
   ...p35nCatalogue(),

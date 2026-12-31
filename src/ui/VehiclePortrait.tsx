@@ -143,6 +143,7 @@ const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
   express: (v) => <ExpressPortrait vehicle={v} />,
   g81: (v) => <G81Portrait model={v.model} number={v.number} />,
   p8: (v) => <P8Portrait model={v.model} number={v.number} />,
+  xviiih: (v) => <S9Portrait freight="xviiih" number={v.number} />,
   bay55: (v) => <S9Portrait freight="bay55" number={v.number} />,
   g34h: (v) => <S9Portrait freight="g34h" number={v.number} />,
   p35n: (v) => <S9Portrait passenger number={v.number} />,

@@ -1,11 +1,11 @@
+import { XVIIIH } from '../shared/xviiih-geometry';
 import { BAY55 } from '../shared/bay55-geometry';
+import { placedXviiih, xviiihSigns } from '../rendering/xviiih-model';
 import { placedBay55, bay55Signs } from '../rendering/bay55-model';
 import { G34H } from '../shared/g34h-geometry';
 import { placedG34h, g34hSigns } from '../rendering/g34h-model';
 import { P35N } from '../shared/p35n-geometry';
 import { placedP35n, p35nSigns } from '../rendering/p35n-model';
-import { locomotiveVehicle } from '../simulation/locomotive-vehicle';
-import { locomotiveClass } from '../simulation/locomotive-classes';
 import { S36 } from '../shared/s36-geometry';
 import { hatchStates } from './asset-lab-hatch-states';
 import { hatchMotion } from './asset-lab-t161';
@@ -27,39 +27,17 @@ import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset, LabState } from './asset-lab-state';
 const params = () =>
   new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
+const pacific = () => params().get('setup') === 'xviiih';
 const heavy = () => params().get('setup') === 'bay55';
 const freight = () => heavy() || params().get('setup') === 'g34h';
 const models = {
+  xviiih: { g: XVIIIH, place: placedXviiih, signs: xviiihSigns },
   bay55: { g: BAY55, place: placedBay55, signs: bay55Signs },
   g34h: { g: G34H, place: placedG34h, signs: g34hSigns },
   p35n: { g: P35N, place: placedP35n, signs: p35nSigns },
 };
-const mixed = () => freight() || params().get('setup') === 'p35n';
+const mixed = () => pacific() || freight() || params().get('setup') === 'p35n';
 export const s36Setup = () => mixed() || params().get('setup') === 's36';
-export function p35nCatalogue(
-  type: keyof typeof models = 'p35n',
-): Record<string, Definition> {
-  const g = type === 'bay55' ? BAY55 : type === 'g34h' ? G34H : P35N;
-  const c = locomotiveClass(g.model)!;
-  return Object.fromEntries(
-    Object.entries({
-      model: 'Modell',
-      side: 'Seitenansicht',
-      chassis: 'Fahrwerk',
-      front: 'Vorne',
-      rear: 'Hinten',
-    }).map(([variant, label]) => [
-      type + ':' + variant,
-      {
-        label: c.model + ' · ' + label,
-        prefix: type.toUpperCase() + '-',
-        category: 'vehicle',
-        object: { type, variant },
-        vehicle: () => locomotiveVehicle(c, type + '-' + g.serial, c.number),
-      },
-    ]),
-  );
-}
 const colors = () => params().has('lack');
 const detail = () => colors() || params().has('detail');
 const layout = () => (colors() ? 'paint2' : detail() ? 'details' : 'overview');
@@ -122,22 +100,33 @@ export function s36Defaults(): LabAsset[] {
       { id: 'L02', kind: 's36:model', x: 0, y: 1.55, angle: 0.235 },
       { id: 'L03', kind: 's36:side', x: 0, y: 10.1, angle: Math.PI },
     ];
+  return pacificDefaults(pacific() ? 'xviiih' : 's36');
+}
+function pacificDefaults(key: 'xviiih' | 's36'): LabAsset[] {
   return [
-    { id: 'A01', kind: 's36:model', x: -11.6, y: -4.8, angle: 0.32 },
-    { id: 'A02', kind: 's36:model', x: 11.6, y: -4.8, angle: Math.PI + 0.32 },
-    { id: 'B01', kind: 's36:side', x: -11.6, y: 6.5, angle: 0 },
-    { id: 'B02', kind: 's36:side', x: 11.6, y: 6.5, angle: Math.PI },
+    { id: 'A01', kind: key + ':model', x: -11.6, y: -4.8, angle: 0.32 },
+    {
+      id: 'A02',
+      kind: key + ':model',
+      x: 11.6,
+      y: -4.8,
+      angle: Math.PI + 0.32,
+    },
+    { id: 'B01', kind: key + ':side', x: -11.6, y: 6.5, angle: 0 },
+    { id: 'B02', kind: key + ':side', x: 11.6, y: 6.5, angle: Math.PI },
     { id: 'S01', kind: 'interlocking', x: 0, y: 16, angle: 0 },
   ];
 }
 export function describeS36() {
   if (!s36Setup()) return;
   if (mixed()) {
-    document.querySelector('.toolbar > span')!.textContent = freight()
-      ? heavy()
-        ? 'Bayerische G 5/5 · 5801 · E h4v · 19,34 m'
-        : 'Bayerische G 3/4 H · 7055 · 1′C h2 · 17,50 m'
-      : 'Bayerische P 3/5 N · 3801 · 2′C n4v · 18,524 m';
+    document.querySelector('.toolbar > span')!.textContent = pacific()
+      ? 'Sächsische XVIII H · 201 · 2′C1′ h3 · 22,15 m'
+      : freight()
+        ? heavy()
+          ? 'Bayerische G 5/5 · 5801 · E h4v · 19,34 m'
+          : 'Bayerische G 3/4 H · 7055 · 1′C h2 · 17,50 m'
+        : 'Bayerische P 3/5 N · 3801 · 2′C n4v · 18,524 m';
     document.querySelector('footer')!.textContent =
       'A01/A02 · Schrägansichten · B01/B02 · Beide Seiten · S01 · Stellwerk zum Maßvergleich';
     return;
@@ -187,7 +176,8 @@ export function s36Preview(): PreviewSpec {
     ],
   };
 }
-function familyOf(a: LabAsset) {
+function familyOf(a: LabAsset): keyof typeof models | null {
+  if (/^(xviiih:|loco:xviiih$)/.test(a.kind)) return 'xviiih';
   const family = /^(bay55:|loco:bay55$)/.test(a.kind)
     ? 'bay55'
     : /^(g34h:|loco:g34h$)/.test(a.kind)
@@ -230,17 +220,20 @@ function previewBogies(family: ReturnType<typeof familyOf>, yaw: number) {
       [BAY55.front]: { x: BAY55.front, y: 0, yaw },
       [BAY55.rear]: { x: BAY55.rear, y: 0, yaw: -yaw },
     };
-  const g = family ? P35N : S36;
+  const g = family === 'xviiih' ? XVIIIH : family ? P35N : S36;
   const bogies =
     family === 'g34h'
       ? { [G34H.leading]: { x: G34H.leading, y: 0, yaw } }
       : Object.fromEntries(
-          [g.leading, g.rear, g.front, ...(family ? [] : [S36.trailing])].map(
-            (x) => [
-              x,
-              { x, y: 0, yaw: x === g.leading || x === g.front ? yaw : -yaw },
-            ],
-          ),
+          [
+            g.leading,
+            ...(family === 'xviiih' ? [] : [g.rear]),
+            g.front,
+            ...('trailing' in g ? [g.trailing] : []),
+          ].map((x) => [
+            x,
+            { x, y: 0, yaw: x === g.leading || x === g.front ? yaw : -yaw },
+          ]),
         );
   return bogies;
 }

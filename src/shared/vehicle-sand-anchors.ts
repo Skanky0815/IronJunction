@@ -1,6 +1,7 @@
 import { G9, G71, G72, G73, G82, G83 } from './g9-geometry';
 import { G80 } from './g80-geometry';
 import { DII, diiServicePoints } from './dii-geometry';
+import { xviiihServicePoints, XVIIIH } from './xviiih-geometry';
 import { bay55ServicePoints, BAY55 } from './bay55-geometry';
 import { g34hServicePoints, G34H } from './g34h-geometry';
 import { p35nServicePoints, P35N } from './p35n-geometry';
@@ -141,6 +142,7 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
       x: g81SandFill(i).x - G81_ENGINE_CENTER,
     }),
   ),
+  [XVIIIH.model]: xviiihServicePoints('sand'),
   [BAY55.model]: bay55ServicePoints('sand'),
   [G34H.model]: g34hServicePoints('sand'),
   [P35N.model]: p35nServicePoints('sand'),

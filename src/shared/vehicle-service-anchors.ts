@@ -1,6 +1,7 @@
 import { G9, G71, G72, G73, G82, G83 } from './g9-geometry';
 import { G80, g80ServicePoints } from './g80-geometry';
 import { DII, diiServicePoints } from './dii-geometry';
+import { xviiihServicePoints, XVIIIH } from './xviiih-geometry';
 import { bay55ServicePoints, BAY55 } from './bay55-geometry';
 import { g34hServicePoints, G34H } from './g34h-geometry';
 import { p35nServicePoints, P35N } from './p35n-geometry';
@@ -107,6 +108,7 @@ const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   [G83.model]: g81ServicePoints('water', G83.tenderLift),
   'Preußische G 8.1': g81ServicePoints('water'),
   ...p8Entries(p8ServicePoints('water')),
+  [XVIIIH.model]: xviiihServicePoints('water'),
   [BAY55.model]: bay55ServicePoints('water'),
   [G34H.model]: g34hServicePoints('water'),
   [P35N.model]: p35nServicePoints('water'),
@@ -144,6 +146,7 @@ const MODEL_LENGTHS: Readonly<Record<string, number>> = {
   [G80.model]: G80.length,
   'Preußische G 8.1': 18.29,
   ...p8Entries(P8_LENGTH),
+  [XVIIIH.model]: XVIIIH.half * 2,
   [BAY55.model]: BAY55.half * 2,
   [G34H.model]: G34H.half * 2,
   [P35N.model]: P35N.half * 2,

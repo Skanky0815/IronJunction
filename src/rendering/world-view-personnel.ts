@@ -1,3 +1,4 @@
+import { XVIIIH } from '../shared/xviiih-geometry';
 import { BAY55 } from '../shared/bay55-geometry';
 import { G34H } from '../shared/g34h-geometry';
 import { P35N } from '../shared/p35n-geometry';
@@ -74,6 +75,7 @@ const COMPONENT_CREW = [
   'Preußische G 8',
   'Preußische G 8.1',
   ...Object.values(p8Models),
+  XVIIIH.model,
   BAY55.model,
   G34H.model,
   P35N.model,
