@@ -21,7 +21,7 @@ function openBarrel(x: number, y: number, z: number) {
   ];
 }
 
-function openCrate(x: number, y: number, z: number) {
+export function openCrate(x: number, y: number, z: number) {
   const wood = (
     a: number,
     b: number,

@@ -21,6 +21,7 @@ const samples = [
   'omk-haus-rundholz-kwLogs-lindenau',
   'smlru-rundholz-lindenau-saw',
   'ssml-schnittholz-saw-westhafen',
+  'omk-ziegel-lindenau-freeRamp',
   'otmmk-schotter-mine-lindenau',
   'ot-kohle-lindenau-bw',
   'sax322-stückgut-lindenau-goodsShed',

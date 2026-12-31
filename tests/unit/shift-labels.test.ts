@@ -49,6 +49,7 @@ describe('Shift-Beschriftungen', () => {
         'goodsShed',
         'mine',
         'saw',
+        'saw:boards',
         'sawLogs',
         'townCoal',
       ].sort(),

@@ -1,3 +1,6 @@
+import { quarrySite } from '../../src/simulation/quarry-site';
+import { tick } from '../../src/simulation/engine';
+import { startQuarryLoading } from '../../src/simulation/quarry-loading';
 import { expect, it } from 'vitest';
 import { cargoReuseWorld } from '../../src/test-levels/levels/wagen-folgeauftrag';
 import { startCargo, tickCargo } from '../../src/simulation/cargo';
@@ -59,8 +62,17 @@ it.each([
   const { s, c, v, t } = atSaw(key, cab);
   assignTransportWagon(s, t.id, v.id, t.amount);
   const order = s.orders.find((o) => o.vehicleId === v.id)!;
-  expect(startCargo(s, c)).toBe(1);
+  expect(() => startCargo(s, c)).toThrow(/Holzkran/);
+  const loco = s.consists.find((x) => x.vehicleIds.includes('lok-01'))!;
+  s.consists = s.consists.filter((x) => x !== loco);
+  c.vehicleIds.push(...loco.vehicleIds);
+  c.head = quarrySite(s.network, 'saw').distance - 8;
+  c.movementMode = 'shunt';
+  startQuarryLoading(s, c);
+  for (let i = 0; i < 1000 && order.phase !== 'working'; i++) tick(s);
+  expect(order.phase).toBe('working');
   tickCargo(s, order.duration);
+  for (let i = 0; i < 40 && c.quarry; i++) tick(s);
   expect(departureReady(s, v.id)).toBe(true);
   expect(v.load).toBe(t.amount);
   deliverToNeighbour(s, order);

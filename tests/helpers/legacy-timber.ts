@@ -1,3 +1,4 @@
+import { loadingZone } from '../../src/simulation/loading-zones';
 import { cargoReuseWorld } from '../../src/test-levels/levels/wagen-folgeauftrag';
 import { tick } from '../../src/simulation/engine';
 import { planEconomy } from '../../src/simulation/economy';
@@ -17,6 +18,8 @@ export function legacyTimber(elapsed = 60) {
   for (let i = 0; i < 60; i++) tick(s);
   const t = s.economy.transports.find((t) => t.commodity === 'Schnittholz')!;
   const v = s.vehicles['wagen-04'];
+  const train = s.consists.find((c) => c.vehicleIds.includes(v.id))!;
+  train.head = loadingZone(s.network, 'saw', 'Schnittholz').high - 1;
   const work = {
     commodity: 'Schnittholz',
     operation: 'load',

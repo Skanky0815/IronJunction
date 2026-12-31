@@ -24,7 +24,7 @@ function StepState({ order, state }: StepStateProps) {
   return (
     <ol className="shunting-steps" aria-label="Schritte des Rangierauftrags">
       {order.steps.map((step, i) => {
-        const state =
+        const status =
           i < order.current
             ? 'done'
             : i === order.current
@@ -33,11 +33,11 @@ function StepState({ order, state }: StepStateProps) {
         return (
           <li
             key={i}
-            className={state}
-            aria-current={state === 'current' ? 'step' : undefined}
+            className={status}
+            aria-current={status === 'current' ? 'step' : undefined}
           >
             <span>{stepTitle(step, state.network, state)}</span>
-            {state === 'current' && order.reason && (
+            {status === 'current' && order.reason && (
               <small>{order.reason}</small>
             )}
           </li>

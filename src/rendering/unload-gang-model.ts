@@ -1,3 +1,4 @@
+import { isRampFreight, rampStock, type RampFreight } from './ramp-freight';
 import { boardStack, isTimber, type Timber } from './timber-handling';
 import { isDairy, dairyUnit, type Dairy } from './cold-freight';
 import { carryingSack, type SackKind } from './freight-sacks';
@@ -21,7 +22,15 @@ import type { LoadBed } from './cargo-bed';
 import { CRATE_SIZES, luggageCrate } from './luggage-crate';
 
 export type GangGoods =
-  Dairy | SackKind | 'beer' | 'fish' | 'crates' | Timber | 'coal' | 'parcels';
+  | RampFreight
+  | Dairy
+  | SackKind
+  | 'beer'
+  | 'fish'
+  | 'crates'
+  | Timber
+  | 'coal'
+  | 'parcels';
 export type GangMember = {
   at: Vec3;
   angle: number;
@@ -196,6 +205,7 @@ function goodsParts(goods: GangGoods, ramp: boolean, fill: number): Part[] {
     origin: at,
     shapes,
   });
+  if (isRampFreight(goods)) return [part(goods, rampStock(goods, fill))];
   if (isDairy(goods)) return [part('dairy', dairyStock(goods, fill, at.y))];
   if (goods === 'beer') return [part('barrels', barrels(fill))];
   const length = Math.ceil(fill * FILL_STEPS);
@@ -257,7 +267,7 @@ export function gangParts(
       goods === 'beer'
         ? beerCrew(worker, ramp, fill, hinge)
         : gangMembers(worker, ramp, coal);
-  if (isTimber(goods)) members[3].at.x = 3;
+  if (isTimber(goods)) members[3].at.x = 2.9;
   if (relay && goods === 'beer') {
     members[1].at = point(0, 3.98);
     members[3].at.x = 2.9;

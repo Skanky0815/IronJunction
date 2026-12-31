@@ -135,6 +135,7 @@ const freightLevels = (): TestLevel[] => [
 
 export const levels = (): TestLevel[] => [
   ...freightLevels(),
+  brickLevel,
   ...timberLevels(),
   {
     id: 'molkerei',
@@ -218,3 +219,9 @@ function timberLevels(): TestLevel[] {
     },
   ];
 }
+
+const brickLevel: TestLevel = {
+  id: 'ziegel-entladen',
+  title: { name: 'Falkenried', kind: 'Ziegel an der Freiladerampe' },
+  build: () => atRamp('omk-ziegel-lindenau-freeRamp'),
+};

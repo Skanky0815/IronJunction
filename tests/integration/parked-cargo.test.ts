@@ -92,8 +92,14 @@ describe('Abgestellte Wagen an Anschlüssen', () => {
     run(s, PARKED_CARGO_DELAY + 2);
     expect(order.phase).toBe('working');
     expect(
+      s.orders.filter(
+        (o) =>
+          o.operation === 'unload' && o.site === 'saw' && o.phase === 'working',
+      ),
+    ).toHaveLength(0);
+    expect(
       s.events.filter((e) => e.radio?.line?.id === 'cargo-unloading'),
-    ).toHaveLength(1);
+    ).toHaveLength(0);
   });
 
   it('startet nicht, solange eine Lok angekuppelt ist', () => {

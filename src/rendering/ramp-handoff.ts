@@ -1,3 +1,4 @@
+import { isRampFreight, rampUnit } from './ramp-freight';
 import { milkTruck } from './milk-truck';
 import { isDairy, dairyUnit } from './cold-freight';
 import { carryingSack, sackFor } from './freight-sacks';
@@ -194,11 +195,11 @@ function pair(m: ReturnType<typeof movement>) {
 }
 
 function carriedGoods(c: Commodity) {
+  if (isRampFreight(c)) return rampUnit(c);
   if (isDairy(c)) return dairyUnit(c);
   const sack = sackFor(c);
   if (sack) return carryingSack(0, 0, 0, sack);
-  if (c === 'Stückgut' || c === 'Leere Stückgutkisten')
-    return freightCrate(-0.3, -0.225, 0, CRATE_SIZES.small);
+  if (c === 'Stückgut') return freightCrate(-0.3, -0.225, 0, CRATE_SIZES.small);
   if (c === 'Seefisch') return fishBasket('basket', point()).shapes;
   return c === 'Expressgut'
     ? expressParcel(-0.325, -0.26, 0)
@@ -208,6 +209,7 @@ function carriedGoods(c: Commodity) {
 function gripWidth(c: Commodity) {
   if (isDairy(c)) return c === 'Trinkmilch' ? 0.3 : 0.225;
   if (sackFor(c)) return 0.32;
-  if (c === 'Stückgut' || c === 'Leere Stückgutkisten') return 0.3;
+  if (c === 'Leere Stückgutkisten') return 0.365;
+  if (c === 'Stückgut' || isRampFreight(c)) return 0.3;
   return c === 'Seefisch' ? 0.335 : 0.33;
 }

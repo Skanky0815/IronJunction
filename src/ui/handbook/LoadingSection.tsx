@@ -4,25 +4,7 @@ export function LoadingSection() {
   return (
     <Section title="Transportaufträge und Ladearbeit">
       <WagonAssignments />
-      <ol>
-        <li>
-          Wähle einen Wagen und lies im Inspektor den nächsten Lade- oder
-          Entladeort. Halte Shift gedrückt, um Wagennummern, Ziele und Ladezonen
-          gemeinsam zu sehen.
-        </li>
-        <li>
-          Stelle den Wagen ganz in die markierte Zone und kupple ihn ab.
-          Innerhalb der Verladezeit beginnt die Arbeit nach fünf Minuten ohne
-          Lok.
-        </li>
-        <li>
-          Am Sägewerk Falkenried entlädst du Stückgut hinten Richtung Prellbock.
-          Vorn am Holzkran bleibt die Lok für Schnittholz auf Flach- und
-          Rungenwagen angekuppelt. Wähle die Lok als Rangierfahrt und klicke auf
-          den Kranmast oder „Ladearbeiten starten“. Wie an der Schotterschütte
-          rückt die Lok Wagen für Wagen nach.
-        </li>
-      </ol>
+      <LoadingSteps />
       <p>
         Im Rangierauftrag stellt „Zum Beladen abstellen“ oder „Zum Entladen
         abstellen“ die Wagen ab und gibt die Lok frei. Während der Ladearbeit
@@ -79,5 +61,28 @@ function LoadingDelays() {
       bereits umgeschlagene Menge erhalten. Stelle den Wagen für den Rest erneut
       ab. Prüfe nach Abschluss den nächsten Auftrag, bevor du den Wagen abholst.
     </p>
+  );
+}
+
+function LoadingSteps() {
+  return (
+    <ol>
+      <li>
+        Wähle einen Wagen und lies im Inspektor den nächsten Lade- oder
+        Entladeort. Halte Shift gedrückt, um Wagennummern, Ziele und Ladezonen
+        gemeinsam zu sehen.
+      </li>
+      <li>
+        Stelle den Wagen ganz in die markierte Zone und kupple ihn ab. Innerhalb
+        der Verladezeit beginnt die Arbeit nach fünf Minuten ohne Lok.
+      </li>
+      <li>
+        Am Sägewerk Falkenried entlädst du Stückgut hinten Richtung Prellbock.
+        Vorn am Holzkran bleibt die Lok für Schnittholz auf Flach- und
+        Rungenwagen angekuppelt. Wähle die Lok als Rangierfahrt und klicke auf
+        den Kranmast oder „Ladearbeiten starten“. Wie an der Schotterschütte
+        rückt die Lok Wagen für Wagen nach.
+      </li>
+    </ol>
   );
 }

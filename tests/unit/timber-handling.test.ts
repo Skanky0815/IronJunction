@@ -35,3 +35,33 @@ describe('Holzverladung', () => {
     expect(boardStack(1)).toHaveLength(14);
   });
 });
+
+import { craneMotion } from '../../src/rendering/board-crane';
+import { rampStock, rampUnit } from '../../src/rendering/ramp-freight';
+
+it.each([true, false])(
+  'setzt das Holzbündel auf Schienenhöhe plus Ladeboden ab (Rundholz %s)',
+  (logs) => {
+    const bundle = (time: number) =>
+      craneMotion(time, 0.59, 1.63, 0.4, logs).find(
+        (p) => p.id === 'board-crane:bundle',
+      )?.position;
+    expect(bundle(1.9)?.z).toBeCloseTo(0.99);
+    expect(bundle(1.9)?.y).toBeCloseTo(5.9);
+    expect(bundle(10.55)?.z).toBeCloseTo(2.03);
+    expect(bundle(10.55)?.y).toBeCloseTo(0);
+    expect(bundle(11)).toBeUndefined();
+  },
+);
+
+it.each([
+  'Ziegel',
+  'Dachpfannen',
+  'Konserven',
+  'Leere Stückgutkisten',
+  'Fleisch',
+] as const)('legt %s in sechs Portionen an der Rampe ab', (goods) => {
+  expect(rampStock(goods, 0)).toEqual([]);
+  expect(rampStock(goods, 0.5)).toHaveLength(3 * rampUnit(goods).length);
+  expect(rampStock(goods, 1)).toHaveLength(6 * rampUnit(goods).length);
+});

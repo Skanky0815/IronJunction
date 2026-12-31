@@ -159,7 +159,7 @@ it('trennt Aufträge, Sperren und Schieber auch bei paralleler Verladung', () =>
     expect(underQuarry(s, first.vehicleId, 'mine')).toBe(true);
     expect(underQuarry(s, first.vehicleId, 'saw')).toBe(false);
     expect(() => startQuarryLoading(s, c, [first.id, other.id])).toThrow(
-      /dieselbe Schütte/,
+      /dieselbe Verladeanlage/,
     );
     const second = structuredClone(c);
     startQuarryLoading(s, c, undefined, 'mine');

@@ -111,7 +111,7 @@ describe('Betriebe aller Stationen', () => {
 
 it.each(previews())(
   '$id startet pausiert mitten in den Ladearbeiten',
-  ({ build }) => {
+  ({ id, build }) => {
     const state = build();
     const [order] = state.orders;
     expect(state.paused).toBe(true);
@@ -122,6 +122,47 @@ it.each(previews())(
     expect(industrySounds(state, ears, poses, null)).toEqual([]);
     state.paused = false;
     const playing = industrySounds(state, ears, poses, null);
-    expect(playing.map((x) => x.name)).toContain(cargoSound(order.commodity));
+    const crane = id === 'hoerprobe-saegewerk' || id === 'hoerprobe-holzplatz';
+    expect(playing.map((x) => x.name)).toContain(
+      crane ? 'winch' : cargoSound(order.commodity),
+    );
+  },
+);
+
+it.each(['smlpr-schnittholz-saw-westhafen', 'smlpr-rundholz-kwLogs-lindenau'])(
+  'vertont nur den aktiven Hub von %s',
+  async (key) => {
+    const { cargoReviewCases } =
+      await import('../../src/test-levels/cargo-review-cases');
+    const { cargoReviewState } =
+      await import('../../src/test-levels/cargo-review-state');
+    const s = cargoReviewState(
+      cargoReviewCases().find((c) => c.key === key)!,
+      'arbeit',
+      1,
+    );
+    s.paused = false;
+    const order = s.orders[0];
+    const poses = vehiclePoses(s);
+    const ears = cabEars(
+      poses.find((p) => p.id === order.vehicleId)!,
+      0,
+    );
+    order.duration = 180;
+    const at = (second: number) => {
+      order.remaining = 180 - second;
+      return industrySounds(s, ears, poses, null).find((x) => x.cue);
+    };
+    expect(at(1)?.name).toBe('winch');
+    expect(at(1.8)?.name).toBe('timber');
+    expect(at(3)!.gain).toBeGreaterThan(at(6)!.gain);
+    expect(at(10.6)?.cue?.offset).toBeGreaterThan(4);
+    expect(at(13)?.name).toBe('winch');
+    expect(at(17.9)).toBeUndefined();
+    s.paused = true;
+    expect(at(6)).toBeUndefined();
+    s.paused = false;
+    order.phase = 'ready';
+    expect(at(6)).toBeUndefined();
   },
 );

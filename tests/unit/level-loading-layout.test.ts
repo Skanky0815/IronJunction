@@ -23,7 +23,16 @@ it.each(stationKeys)(
       (p) => p.kind === 'loading',
     );
     expect(plates.map((p) => [p.id, p.text])).toEqual(
-      sections.filter(([, s]) => s.plate).map(([key, s]) => [key, s.plate]),
+      sections
+        .filter(([, s]) => s.plate)
+        .flatMap(([key, s]) =>
+          s.boardCrane
+            ? [
+                [key, s.plate],
+                [key + ':boards', s.boardCrane.plate],
+              ]
+            : [[key, s.plate]],
+        ),
     );
     expect(new Set(markers.map((m) => m.site))).toEqual(
       new Set(

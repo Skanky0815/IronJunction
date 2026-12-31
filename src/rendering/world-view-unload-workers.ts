@@ -1,5 +1,6 @@
-import { drawBoardCrane } from './world-board-crane';
-import { boardCraneOrder } from '../simulation/point-loading';
+import { isRampFreight } from './ramp-freight';
+import { drawBoardCrane, drawLogCrane } from './world-board-crane';
+import { boardCraneOrder, logCraneOrder } from '../simulation/point-loading';
 import { isTimber, timberSkids, timberMotion } from './timber-handling';
 import { flatWagonVariant } from './flat-wagon-vehicle';
 import { flatWagonSpec } from './flat-wagon-spec';
@@ -70,6 +71,7 @@ const progress = (o: CargoOrder) =>
   o.duration > 0 ? 1 - o.remaining / o.duration : 1;
 
 function goodsOf(o: CargoOrder): GangGoods {
+  if (isRampFreight(o.commodity)) return o.commodity;
   if (isDairy(o.commodity)) return o.commodity;
   const sack = sackFor(o.commodity);
   if (sack) return sack;
@@ -90,7 +92,7 @@ function movableCargo(o: CargoOrder) {
     isDairy(o.commodity) ||
     !!sackFor(o.commodity) ||
     o.commodity === 'Stückgut' ||
-    o.commodity === 'Leere Stückgutkisten'
+    isRampFreight(o.commodity)
   );
 }
 
@@ -228,6 +230,7 @@ export function workOrders(s: GameState, poses: ReadonlyMap<string, Pose>) {
     if (boardCraneOrder(s, o)) continue;
     const edge = poses.get(o.vehicleId)?.edgeId ?? o.site;
     const section = loadingSection(edge, s.network);
+    if (section?.loadingCrew === false) continue;
     if (
       isLocalVan(s.vehicles[o.vehicleId].model) ||
       movableCargo(o) ||
@@ -296,6 +299,8 @@ function drawGang(
   o: CargoOrder,
   door?: CargoDoors,
 ) {
+  if (logCraneOrder(o))
+    return drawLogCrane(pool, materials, o, spot, deckRise(s, pose, spot));
   const site = shovelAt(s, o, pose, door);
   const relay =
     isTimber(spot.goods) || (movableCargo(o) && (door?.door ?? 0) >= 0.99);

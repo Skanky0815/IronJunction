@@ -106,7 +106,8 @@ function stationary(s: GameState, vehicleId: string) {
 
 export function loadingDoorSide(
   s: GameState,
-  o: Pick<CargoOrder, 'site' | 'vehicleId'>,
+  o: Pick<CargoOrder, 'site' | 'vehicleId'> &
+    Partial<Pick<CargoOrder, 'commodity'>>,
   poses = vehiclePoses(s),
   occupied = occupancy(s),
 ) {

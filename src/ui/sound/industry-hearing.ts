@@ -1,3 +1,5 @@
+import { craneSource, craneSound, type CraneCue } from './crane-sound';
+import { boardCraneOrder, logCraneOrder } from '../../simulation/point-loading';
 import { quayWorld } from '../../levels/quay';
 import { industryFocusPoint } from '../../rendering/industry-focus';
 import type { GameState, IndustryState, Point } from '../../shared/types';
@@ -21,6 +23,7 @@ export type IndustrySound = {
   gain: number;
   pan: number;
   cutoff: number;
+  cue?: CraneCue;
 };
 
 function nearby(ears: Ears, at: Point, name: Activity, weight: number) {
@@ -38,7 +41,19 @@ function loading(s: GameState, poses: Poses, emit: Emit) {
     const id = works(order.operation === 'load' ? order.from : order.to);
     if (!id || cargoWaitReason(s, order)) continue;
     const at = poses.find((p) => p.id === order.vehicleId && !p.offstage);
-    if (at) emit(at, cargoSound(order.commodity), 1);
+    if (!at) continue;
+    const crane = boardCraneOrder(s, order) || logCraneOrder(order);
+    if (!crane) emit(at, cargoSound(order.commodity), 1);
+    else {
+      const sound = craneSound(order);
+      if (sound)
+        emit(
+          craneSource(s.network, at, order, sound.cue),
+          sound.name,
+          sound.weight,
+          sound.cue,
+        );
+    }
   }
 }
 
@@ -77,7 +92,7 @@ function indoors(s: GameState, id: Works): IndustrySound[] {
   return sounds;
 }
 
-type Emit = (at: Point, name: Activity, weight: number) => void;
+type Emit = (at: Point, name: Activity, weight: number, cue?: CraneCue) => void;
 
 function shore(s: GameState, ears: Ears, emit: Emit) {
   const q = s.network.quay;
@@ -110,10 +125,10 @@ export function industrySounds(
   if (office) return indoors(s, office);
   if (!ears) return [];
   const loudest = new Map<Activity, IndustrySound>();
-  const emit: Emit = (at, name, weight) => {
+  const emit: Emit = (at, name, weight, cue) => {
     const sound = nearby(ears, at, name, weight);
     if (sound && sound.gain > (loudest.get(name)?.gain ?? 0))
-      loudest.set(name, sound);
+      loudest.set(name, cue ? { ...sound, cue } : sound);
   };
   shore(s, ears, emit);
   yards(s, emit);

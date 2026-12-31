@@ -1,3 +1,4 @@
+import { roundLog } from './round-log';
 import { boardCraneMast as mast } from './board-crane-placement';
 import { point, type PlacedPart, type Vec3 } from './modular/assembly';
 import { box, tube } from './platform-primitives';
@@ -83,15 +84,24 @@ function hoist(at: Vec3) {
   ]);
 }
 
-function bundle(at: Vec3) {
+function timberLayer(logs: boolean, z: number) {
+  if (logs)
+    return [-0.225, 0.225].flatMap((y) =>
+      roundLog(-2.2, 2.2, y, z + 0.22, 0.22),
+    );
+  return [
+    ...boardRow(3.7, 0.93, 3, z, 0.13),
+    ...boardRow(3.7, 0.93, 3, z + 0.13, 0.13),
+  ];
+}
+function bundle(at: Vec3, logs: boolean) {
   const sling = (x: number, y: number) => point(x, y, 0);
   return part('bundle', at, [
-    ...boardRow(3.7, 0.93, 3, 0, 0.13),
-    ...boardRow(3.7, 0.93, 3, 0.13, 0.13),
+    ...timberLayer(logs, 0),
     ...sides.flatMap((s) => [
       tube(sling(s * 1.25, -0.48), sling(s * 1.25, 0.48), 0.032, rope),
       ...sides.flatMap((y) => {
-        const corner = point(s * 1.25, y * 0.48, 0.29);
+        const corner = point(s * 1.25, y * 0.48, logs ? 0.46 : 0.29);
         return [
           tube(sling(s * 1.25, y * 0.48), corner, 0.032, rope),
           tube(corner, point(0, 0, 1.29), 0.032, rope),
@@ -106,7 +116,13 @@ function ease(t: number, a: number, b: number) {
   return f * f * (3 - 2 * f);
 }
 
-export function craneMotion(time: number, pickup: number, deck: number, z = 0) {
+export function craneMotion(
+  time: number,
+  pickup: number,
+  deck: number,
+  z = 0,
+  logs = false,
+) {
   const t = (time % 18) / 18;
   const angle = swing * (1 - 2 * (ease(t, 0.22, 0.46) - ease(t, 0.74, 0.98)));
   const x = mast.x + radius * Math.cos(angle),
@@ -116,7 +132,7 @@ export function craneMotion(time: number, pickup: number, deck: number, z = 0) {
     (3.92 - pickup) * (ease(t, 0, 0.09) - ease(t, 0.11, 0.22)) -
     (3.92 - deck) * (ease(t, 0.46, 0.58) - ease(t, 0.62, 0.74));
   const parts = [derrick(angle), hoist(point(x, y, height + 1.46))];
-  if (t >= 0.1 && t < 0.6) parts.push(bundle(point(x, y, height)));
+  if (t >= 0.1 && t < 0.6) parts.push(bundle(point(x, y, height), logs));
   return z
     ? parts.map((p) => ({
         ...p,
@@ -125,7 +141,7 @@ export function craneMotion(time: number, pickup: number, deck: number, z = 0) {
     : parts;
 }
 
-export function boardCraneBase(layers: number, staffed: boolean) {
+export function boardCraneBase(layers: number, staffed: boolean, logs = false) {
   const parts = [pedestal()];
   if (!staffed) return parts;
   return [
@@ -135,7 +151,7 @@ export function boardCraneBase(layers: number, staffed: boolean) {
         box(1.3 * s - 0.1, -0.55, 0, 0.2, 1.1, 0.15, wood, 'timber'),
       ),
       ...Array.from({ length: layers }, (_, i) =>
-        boardRow(3.7, 0.93, 3, 0.15 + i * 0.13, 0.13),
+        timberLayer(logs, 0.15 + i * (logs ? 0.44 : 0.26)),
       ).flat(),
     ]),
     ...placedPersonnel('brakeman', point(-4.2, 2.4), 0.5),

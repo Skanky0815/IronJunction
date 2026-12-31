@@ -15,6 +15,7 @@ const routes = {
     ['kwLogs', 'lindenau'],
   ],
   Schnittholz: [['saw', 'westhafen']],
+  Ziegel: [['lindenau', 'freeRamp']],
   Schotter: [['mine', 'lindenau']],
   Stückgut: [['lindenau', 'goodsShed']],
   Expressgut: [['lindenau', 'goodsShed']],

@@ -1,3 +1,4 @@
+import { quarrySite } from '../../simulation/quarry-site';
 import { startStation } from '../../simulation/district';
 import { applyCommand } from '../../simulation/engine';
 import { planEconomy } from '../../simulation/economy';
@@ -38,6 +39,16 @@ function placeWagon(s: GameState, track: string, offset: number) {
   return s.vehicles[id];
 }
 
+function craneTrain(s: GameState, first: string, second: string) {
+  const loco = s.consists.find((c) => c.vehicleIds.includes('lok-01'))!;
+  s.consists = s.consists.filter(
+    (c) => !c.vehicleIds.includes(first) && !c.vehicleIds.includes(second),
+  );
+  loco.vehicleIds.unshift(first, second);
+  loco.path = [{ edgeId: 'saw', direction: 1 }];
+  loco.head = quarrySite(s.network, 'saw').distance - 4;
+  loco.movementMode = 'shunt';
+}
 function build() {
   const s = startStation('falkenried', false);
   s.time = 10 * 3600;
@@ -50,8 +61,9 @@ function build() {
   setStock(s, 'saw', 'Rundholz', 20);
   setStock(s, 'mine', 'Schotter', 5);
   planEconomy(s);
-  placeWagon(s, 'saw', 0);
-  placeWagon(s, 'saw', 16);
+  const first = placeWagon(s, 'saw', 0),
+    second = placeWagon(s, 'saw', 16);
+  craneTrain(s, first.id, second.id);
   const logs = placeWagon(s, 'sawLogs', 0);
   const supply = s.economy.transports.find(
     (t) => t.to === 'saw' && t.commodity === 'Rundholz',

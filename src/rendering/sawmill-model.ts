@@ -101,7 +101,7 @@ export function placedSawmillParts(variant: SawmillVariant, angle = 0) {
 function craneParts(root: Part): Part[] {
   return [
     root,
-    ...[...boardCraneBase(4, true), ...craneMotion(6, 0.67, 1.8)].map(
+    ...[...boardCraneBase(2, true), ...craneMotion(6, 0.67, 1.8)].map(
       (p, i) => ({
         id: p.id + ':' + i,
         origin: p.position,

@@ -6,7 +6,8 @@ import { startStation } from '../../src/simulation/district';
 import { planEconomy } from '../../src/simulation/economy';
 import { storeState } from '../../src/simulation/economy-state';
 import { updateTransports } from '../../src/simulation/economy-transport';
-import { applyCommand } from '../../src/simulation/engine';
+import { tickQuarryLoading } from '../../src/simulation/quarry-loading';
+import { applyCommand, tick } from '../../src/simulation/engine';
 import { loadingZone } from '../../src/simulation/loading-zones';
 import { tickParkedCargo } from '../../src/simulation/parked-cargo';
 import { loadingSources } from '../../src/simulation/wagon-source';
@@ -17,7 +18,13 @@ const [FIRST, SECOND, LOGS] = ['kauf-1', 'kauf-2', 'kauf-3'];
 
 function work(s: GameState, seconds: number) {
   for (let i = 0; i < seconds; i++) {
+    const active = s.consists.find((c) => c.quarry);
+    if (active?.quarry?.phase === 'position' && active.target !== null) {
+      for (let j = 0; j < 20; j++) tick(s);
+      continue;
+    }
     s.time++;
+    tickQuarryLoading(s, 1);
     tickParkedCargo(s, 1);
     tickCargo(s, 1);
     if (i % 60 === 0) planEconomy(s);
@@ -56,6 +63,9 @@ function assign(s: GameState, vehicleId: string) {
     to: 'westhafen',
     commodity: 'Schnittholz',
   });
+  const loco = s.consists.find((c) => c.vehicleIds.includes(vehicleId))!;
+  if (!loco.quarry && orderOf(s, vehicleId)?.commodity === 'Schnittholz')
+    applyCommand(s, { type: 'cargo', consistId: loco.id });
 }
 
 function intact(s: GameState) {
@@ -94,6 +104,7 @@ describe('Beladen ab jeder Menge', () => {
       orderId: orderOf(s, SECOND).id,
     });
     expect(store(s, 'saw', 'Schnittholz').amount).toBeCloseTo(0);
+    work(s, 3);
     assign(s, FIRST);
     work(s, 900);
     expect(load(s, FIRST)).toBe(0);
@@ -119,6 +130,7 @@ describe('Beladen ab jeder Menge', () => {
     expect(order).toMatchObject({ phase: 'ready' });
     expect(order.amount).toBeCloseTo(2);
     expect(order.plan).toBeUndefined();
+    work(s, 3);
     assign(s, SECOND);
     produce(s, 4);
     work(s, 2400);

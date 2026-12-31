@@ -59,6 +59,10 @@ describe('Beladung abschließen', () => {
     expect(
       screen.queryByRole('button', { name: 'Beladung abschließen' }),
     ).toBeNull();
+    send({
+      type: 'cargo',
+      consistId: s.consists.find((c) => c.vehicleIds.includes('kauf-1'))!.id,
+    });
     run(400);
     fireEvent.click(
       screen.getByRole('button', { name: 'Beladung abschließen' }),
