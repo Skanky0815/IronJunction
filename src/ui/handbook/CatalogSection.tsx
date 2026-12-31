@@ -15,8 +15,8 @@ export function CatalogSection() {
           Eilzüge bis 90 km/h. P 2 und P 3.2 führen je 10,5 m³ Wasser mit, P 3.1
           und oldenburgische P 4.1 je 12 m³, preußische P 4.1 und VIII V1 je 15
           m³. XII H2, preußische P 4.2 und VII fassen je 16 m³, die
-          oldenburgischen P 4.2 und S 3 je 20 m³. Die Oldenburger S 3 erreicht
-          95 km/h.
+          oldenburgischen P 4.2, S 3 und S 5.2 je 20 m³. Die Oldenburger S 3
+          erreicht 95 km/h, die S 5.2 mit beiden Tenderbauarten 100 km/h.
         </li>
         <li>
           <b>Zuglänge.</b> Rechne Lok und gegebenenfalls Tender mit ein, wenn du

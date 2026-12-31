@@ -51,6 +51,7 @@ import {
   P41_PLAQUES,
   P42_PLAQUES,
   P41O_PLAQUES,
+  expressPlates,
   S52O_PLAQUES,
   S3O_PLAQUES,
   S52_PLAQUES,
@@ -145,10 +146,11 @@ export function S1Portrait({
     [failed, setFailed] = useState(false);
   useEffect(() => {
     const [parts, plates, fallback, offset] = views[series];
+    const id = number ?? fallback;
     return mountWagonPortrait(
       host.current!,
       parts(),
-      portraitPlates(plates, number ?? fallback, offset),
+      portraitPlates(expressPlates(plates, id), id, offset),
       () => setFailed(true),
     );
   }, [number, series]);

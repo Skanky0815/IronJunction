@@ -1666,3 +1666,7 @@ Die Vorschau der Hanomag Nr. 151 übernimmt aus den [Bauartdaten](https://de.wik
 ### Oldenburgische P 4.1 (#427)
 
 Die [Baureihenübersicht](https://de.wikipedia.org/wiki/Oldenburgische_P_4.1) belegt die 19 Nummern, den kurzen Kessel ohne sichtbaren Dampfdom und den Tender 3 T 12. Die [Zahlentafel VII, Blatt 15, Zeile 6](https://dbc.wroc.pl/Content/5925/PDF/006380.pdf#page=23) liefert 45,2 t Lok- und 31,5 t Tenderdienstmasse. Leistung und Anfahrzugkraft sind von der preußischen P 4.1 übernommen. Einzelachsabstände, Leitungen, Lackierung und Leisten sind angenähert. Der Vogelname der 107 ist nicht gesichert und entfällt. Kauf und Dienst nutzen abwechselnde Einträge der Nummernliste nach globalem Kaufindex oder Dienstindex. Überzählige Nummern ab 151 sind fiktiv.
+
+### Oldenburgische S 5.2 (#428)
+
+Die [Baureihenübersicht](https://de.wikipedia.org/wiki/Oldenburgische_S_5) nennt die elf Betriebsnummern, 1,98 m Treibraddurchmesser, 100 km/h und 20 m³ Wasser. Das [TECHNOSEUM](https://obj.technoseum.de/doerg.FAU?dm=1&ipos=18&sid=F13A15891) dokumentiert die 210 „Gerda“ mit Lentz-Steuerung. Nur diese Nummer trägt im Modell ein Namensschild. Kauf und Dienst nutzen abwechselnde Plätze einer mit 210 beginnenden Nummernliste, über den historischen Bestand hinaus ab 251 fortlaufende Spielnummern. Gesamtmasse mit Tender, Leistung, Anfahrzugkraft und Kohlevorrat sind Näherungen. Der Verbundbetrieb wird mit zwei Auspuffschlägen je Treibradumdrehung dargestellt.

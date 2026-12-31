@@ -153,7 +153,7 @@ function placePart(
     id = `${v.id}/${pose.partId}`;
   const object = pool.take(
     id,
-    `${key}:${v.model}:${pose.partId}:${angle}:${plateKey(v.number)}`,
+    `${key}:${v.model}:${pose.partId}:${angle}:${key === 's52o' ? v.number : plateKey(v.number)}`,
     () => build(v, pose.partId, angle, materials, entries),
   );
   seatLoco(object, pose, v.number);

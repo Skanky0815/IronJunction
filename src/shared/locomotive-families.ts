@@ -7,6 +7,13 @@ import { earlyKeys, earlyKey, isG12, g12Keys } from './g12-family';
 import { isT18, t18Keys } from './t18-geometry';
 const families = [
   {
+    id: 's52',
+    keys: ['s52', 's52o'],
+    matches: (model: string) =>
+      model === 'Preußische S 5.2' || model === 'Oldenburgische S 5.2',
+    title: 'S 5.2 · Schlepptenderlok',
+  },
+  {
     id: 'p41',
     keys: ['p41', 'p41o'],
     matches: (model: string) =>

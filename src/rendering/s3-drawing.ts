@@ -102,6 +102,11 @@ export const S52O_PLAQUES: Plaque[] = [
   ['cab', -1.59, 1.362, 1.91, { text: 'G.O.E.', height: 0.1 }],
   ['tender', -5.62, 1.38, 1.86, { text: 'G.O.E.', height: 0.16 }],
 ];
+export function expressPlates(signs: Plaque[], number: string) {
+  return signs === S52O_PLAQUES && number !== S52O_NUMBER
+    ? signs.slice(1)
+    : signs;
+}
 export const S3O_PLAQUES: Plaque[] = [
   ['front', 6.1, 0.746, 2.31],
   ['cab', -1.19, 1.362, 2.085, { text: 'G.O.E.', height: 0.12 }],
@@ -307,8 +312,7 @@ export function createS3(
   family: ExpressKey = 's3',
   [placed, moving, signs]: (typeof drawings)[ExpressKey] = drawings[family],
 ) {
-  const label = 'vehicle:' + family + ':modular';
-  const object = new Container({ label }),
+  const object = new Container({ label: 'vehicle:' + family + ':modular' }),
     parts = placed(angle, variant),
     gpu = gpuActive() && !side;
   const body = bodyLayer(parts, materials, gpu, side);
@@ -324,13 +328,14 @@ export function createS3(
     isS3MovingPart,
   );
   if (variant === 'chassis') return object;
-  const offset = expressOffset(variant, family);
-  addLocoPlates(object, plaques(variant, signs), number, { ...view, offset });
+  const offset = expressOffset(variant, family),
+    plates = plaques(variant, signs, number);
+  addLocoPlates(object, plates, number, { ...view, offset });
   return object;
 }
 
-function plaques(variant: G3Variant, signs: Plaque[]) {
-  return signs.filter(([, x]) =>
+function plaques(variant: G3Variant, signs: Plaque[], number: string) {
+  return expressPlates(signs, number).filter(([, x]) =>
     variant === 'engine'
       ? x > S3.joint
       : variant === 'tender'

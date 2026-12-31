@@ -3,6 +3,10 @@ export function oldenburgServices(
   prussianServices: Record<string, ServiceClass>,
 ) {
   return {
+    'S 5.2': {
+      ...prussianServices['S 5.2'],
+      info: 'Für Schnell- und Eilzüge bis 100 km/h. Der vierachsige Tender fasst 20 m³ Wasser und 5 t Kohle.',
+    },
     'S 3': {
       ...prussianServices['S 3'],
       info: 'Die Oldenburger S 3 fährt leichte Schnell- und Eilzüge bis 95 km/h. Der vierachsige Tender fasst 20 m³ Wasser und 5 t Kohle.',
