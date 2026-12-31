@@ -274,7 +274,7 @@ function cranks(s: number, joints: ReturnType<typeof pins>, gear: Gear) {
   return part(
     'cranks:' + s,
     joints.flatMap((j, i) => [
-      tube(
+      flatRod(
         p(gear.axles[i], s * 0.895, gear.radius),
         p(j.x, s * 0.895, j.z),
         0.075,

@@ -41,7 +41,7 @@ export function coupledMotion(
 function cranks(pins: Vec3[], s: number, drive: HeusingerProfile) {
   const steel = c.gearSteel;
   return pins.flatMap((q, i) => [
-    tube(
+    flatRod(
       p(drive.axles[i], s * 0.895, drive.radius),
       p(q.x, s * 0.895, q.z),
       0.075,

@@ -62,7 +62,7 @@ function rods(s: number, phase: number) {
         0.077,
         iron,
       ),
-      tube(
+      flatRod(
         { ...q, y: s * 0.894 },
         p(gear.axles[i], s * 0.894, radius),
         0.062,

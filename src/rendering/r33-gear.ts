@@ -59,7 +59,7 @@ export function crank(x: number, s: number, phase: number) {
 }
 function crankArm(s: number, phase: number) {
   const y = s * 0.871;
-  return tube(p(0, y, radius), { ...crank(0, s, phase), y }, 0.055, green);
+  return flatRod(p(0, y, radius), { ...crank(0, s, phase), y }, 0.055, green);
 }
 const standard = { axles, rod: 1.95, pivot: 0.92, link: 1.16 };
 export function head(s: number, phase: number, g = standard) {

@@ -1,3 +1,4 @@
+import { rodChain } from './flat-rod';
 import { expressGeometry } from '../shared/s3-geometry';
 import { point } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
@@ -218,14 +219,13 @@ function feed(s: number) {
 }
 
 function reverser(s: number, x: number, key: Ten) {
-  return line(
+  return rodChain(
     [
-      [-0.32, 2.62],
-      [0.95, 2.46],
-      [x - 2.47, 2.23],
-      [x - 2.13, expressGeometry[key].deck],
+      point(-0.32, s * 0.94, 2.62),
+      point(0.95, s * 0.94, 2.46),
+      point(x - 2.47, s * 0.94, 2.23),
+      point(x - 2.13, s * 0.94, expressGeometry[key].deck),
     ],
-    s * 0.94,
     c.steel,
     0.035,
   );

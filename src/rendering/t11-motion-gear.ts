@@ -135,7 +135,7 @@ function wheelCranks(
   g: typeof T11_MOTION,
 ) {
   return pins.flatMap(({ x, z }, i) => [
-    tube(
+    flatRod(
       point(g.axles[i], s * 0.92, g.radius),
       point(x, s * 0.92, z),
       0.095,

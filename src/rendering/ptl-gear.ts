@@ -60,7 +60,7 @@ function gear(s: number, phase: number) {
   return part('rods:' + s, [
     ...balance(s, phase),
     ...axles.map((x, i) =>
-      tube(
+      flatRod(
         p(x, s * 0.876, radius),
         { ...joints[i], y: s * 0.876 },
         0.054,
@@ -68,7 +68,7 @@ function gear(s: number, phase: number) {
       ),
     ),
     tube(p(blind, s * 0.89, radius), p(blind, s * 0.98, radius), 0.131, green),
-    tube(p(blind, s * 0.96, radius), b, 0.077, green),
+    flatRod(p(blind, s * 0.96, radius), b, 0.077, green),
     flatRod(joints[0], joints[1], 0.044, steel),
     flatRod({ ...b, y: s * 1.09 }, c, 0.052, steel),
     tube(c, p(2.35, c.y, c.z), 0.029, steel),

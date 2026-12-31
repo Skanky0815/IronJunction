@@ -98,7 +98,7 @@ function crank(s: number, i: number, pin: ReturnType<typeof p>) {
   const tip = i === 1 ? 1.2 : 1.04;
   const at = (y: number) => p(pin.x, s * y, pin.z);
   return [
-    tube(p(x, s * 0.84, drive.radius), at(0.84), 0.087, red),
+    flatRod(p(x, s * 0.84, drive.radius), at(0.84), 0.087, red),
     tube(at(0.79), at(tip), 0.074, gearSteel),
     tube(at(0.948), at(1.035), 0.096, gearSteel),
     ...(i === 1 ? [tube(at(1.085), at(1.195), 0.108, gearSteel)] : []),

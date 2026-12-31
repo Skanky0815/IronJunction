@@ -95,7 +95,7 @@ function rods(s: number, rotation: number) {
     t11Part('coupling-rod:' + s, [
       ...pins.slice(1).map((b, i) => flatRod(pins[i], b, 0.041, steel)),
       ...pins.flatMap((v, i) => [
-        tube(
+        flatRod(
           p(g.axles[i], s * 0.904, g.radius),
           p(v.x, s * 0.904, v.z),
           0.065,

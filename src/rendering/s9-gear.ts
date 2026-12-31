@@ -154,14 +154,14 @@ function reverser(rotation: number) {
     top = S9.deckZ + 0.15,
     z = S9.deckZ - 0.15;
   return [
-    tube(
+    flatRod(
       point(S9.cabFront - 0.35, 1.3, 2.6),
       point(x, 1.32, top),
       0.027,
       S9.green,
     ),
-    tube(point(x, 1.32, top), point(x, 1.32, z), 0.035, S9.red),
+    flatRod(point(x, 1.32, top), point(x, 1.32, z), 0.035, S9.red),
     tube(point(x, 1.24, z), point(x, 1.32, z), 0.05, S9.red),
-    tube(point(x, 1.24, z), v.joint, 0.04, S9.green),
+    flatRod(point(x, 1.24, z), v.joint, 0.04, S9.green),
   ];
 }

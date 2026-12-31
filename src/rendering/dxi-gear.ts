@@ -75,7 +75,7 @@ function rods(s: number, phase: number) {
     ...pins.flatMap((j, i) => {
       const tip = s * (i === 1 ? 1.17 : 1.04);
       return [
-        tube(
+        flatRod(
           p(axles[i], s * 0.886, radius),
           { ...j, y: s * 0.886 },
           0.066,

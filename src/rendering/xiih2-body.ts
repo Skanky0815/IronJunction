@@ -1,3 +1,4 @@
+import { rodChain } from './flat-rod';
 import { XIIH2 as g } from '../shared/s3-geometry';
 import { G3 as c, g3Part } from './g3-spec';
 import { point as p } from './modular/assembly';
@@ -317,15 +318,14 @@ function sandPipes(s: number) {
 function reverser(s: number) {
   return [
     ...(s > 0
-      ? line(
+      ? rodChain(
           [
-            [-0.34, 2.47],
-            [2.39, 2.37],
-            [2.44, 1.8],
-            [3.02, 1.76],
-            [3.77, 1.57],
+            p(-0.34, s * 1.04, 2.47),
+            p(2.39, s * 1.04, 2.37),
+            p(2.44, s * 1.04, 1.8),
+            p(3.02, s * 1.04, 1.76),
+            p(3.77, s * 1.04, 1.57),
           ],
-          s * 1.04,
           c.black,
           0.037,
         )

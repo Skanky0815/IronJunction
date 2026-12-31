@@ -1,3 +1,4 @@
+import { flatRod } from './flat-rod';
 import { sideBoards } from './loco-running-boards';
 import { VIC } from '../shared/vic-geometry';
 import { T11_CROSSHEAD, t11CrossheadGuide } from './t11-crosshead';
@@ -235,15 +236,20 @@ function rocker(s: number, phase: number, drive: Drive) {
   const z = pivot.z + (joint.z - pivot.z) * 2.65;
   const y = s * 1.2;
   return part('valve:rocker:' + s, [
-    tube(joint, p(x, y, z), 0.034, c.gearSteel),
+    flatRod(joint, p(x, y, z), 0.034, c.gearSteel),
     tube(p(x, y - 0.05, z), p(x, y + 0.05, z), 0.047, c.gearSteel),
-    tube(
+    flatRod(
       p(pivot.x, s * 1.24, pivot.z),
       p(1.12, s * 1.24, 1.45),
       0.035,
       c.gearSteel,
     ),
-    tube(p(1.12, s * 1.24, 1.45), p(0.91, s * 1.24, 1.69), 0.035, c.gearSteel),
+    flatRod(
+      p(1.12, s * 1.24, 1.45),
+      p(0.91, s * 1.24, 1.69),
+      0.035,
+      c.gearSteel,
+    ),
     tube(p(0.91, s * 0.94, 1.69), p(0.91, s * 1.28, 1.69), 0.046, c.gearSteel),
   ]);
 }

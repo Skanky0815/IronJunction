@@ -1,3 +1,4 @@
+import { flatRod } from './flat-rod';
 import { point as p } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { T11, t11Part } from './t11-spec';
@@ -90,7 +91,7 @@ function leafSpring(x: number, y: number) {
 export function t8Cranks(side: number, pins: ReturnType<typeof p>[]) {
   const y = side * 0.92;
   return pins.flatMap(({ x, z }, i) => [
-    tube(p(axles[i], y, radius), p(x, y, z), 0.085, red),
+    flatRod(p(axles[i], y, radius), p(x, y, z), 0.085, red),
     tube(p(x, side * 0.87, z), p(x, side * 1.03, z), 0.071, darkRed),
     tube(
       p(x, side * 1.16, z),
