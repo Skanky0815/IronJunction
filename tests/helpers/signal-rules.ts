@@ -59,7 +59,7 @@ export function strayPullOuts(n: Network) {
 export function repeatedNames(n: Network) {
   const names = n.signals
     .filter((s) => s.kind !== 'distant')
-    .map((s) => `${s.interlockingId} ${signalDesignation(s)}`);
+    .map((s) => `${s.interlockingId} ${signalDesignation(n, s)}`);
   return names.filter((name, i) => names.indexOf(name) !== i);
 }
 

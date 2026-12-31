@@ -1,3 +1,4 @@
+import { sortSignalLevers } from '../../signal/signal-lever-order';
 import { useState } from 'react';
 import { Map as MapIcon } from 'lucide-react';
 import type {
@@ -49,13 +50,20 @@ function span(path: Position[]) {
   return { x: (a[0] + b[0]) / 2, y: ((a[1] + b[1]) * gap) / 2, length };
 }
 
-function marks(signals: Signal[], path: Position[], sheet: Sheet) {
+function marks(
+  network: Network,
+  signals: Signal[],
+  path: Position[],
+  sheet: Sheet,
+) {
   const { x, y, length } = span(path);
   const sign = Math.sign(path.at(-1)![0] - path[0][0]) || 1;
   return ([-1, 1] as const).map((dir) => {
     const group = signals.filter((s) => s.position.direction * sign === dir);
     if (!group.length) return null;
-    const label = group.map(signalDesignation).sort().join(' · ');
+    const label = sortSignalLevers(network, group)
+      .map((s) => signalDesignation(network, s))
+      .join(' · ');
     const main = group.some((s) => s.kind === 'semaphore');
     const offset = Math.max(0, length / 2 - (group.length > 1 ? 68 : 54));
     const sx = sheet.signals?.[group[0].id] ?? x + offset * dir;
@@ -105,7 +113,7 @@ function drawing(props: Props, sheet: Sheet) {
       {annotations(sheet, nodes, lines)}
       {lines.map(({ id, path }) => {
         const onTrack = signals.filter((s) => s.position.edgeId === id);
-        return <g key={id}>{marks(onTrack, path, sheet)}</g>;
+        return <g key={id}>{marks(network, onTrack, path, sheet)}</g>;
       })}
       {switches.map((sw) => turnout(props, sw, { nodes, lines }))}
     </>

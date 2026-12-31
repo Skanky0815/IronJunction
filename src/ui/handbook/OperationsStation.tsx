@@ -41,7 +41,7 @@ function WesthafenOperations() {
       noch einmal an D1 bis D5, einfahrende vor den Bahnsteiggleisen an E, J, K
       oder L. Stelle dort die zweite Fahrstraße. Für die Ausfahrt auf die
       Strecke brauchst du dann auch die Erlaubnis des Nachbarn. Aus U1 fährt die
-      Lok ohne Signal bis Hs 3 oder Hs 4.
+      Lok ohne Signal bis Hs P3 oder Hs P4.
     </p>
   );
 }

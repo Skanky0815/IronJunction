@@ -73,7 +73,9 @@ it('verlangt an der Gruppenausfahrt P das Gleissperrsignal des abfahrenden Gleis
   expect(signalHasRoute(s, 'P')).toBe(true);
   expect(signalHasRoute(s, 'Sp4o')).toBe(false);
   pull(s, 'P');
-  expect(lastMessage(s)).toContain('Erst Gleissperrsignal Fo · Hs 3 auf Fahrt');
+  expect(lastMessage(s)).toContain(
+    'Erst Gleissperrsignal Fo · Hs P 3 auf Fahrt',
+  );
   pull(s, 'Sp3o');
   pull(s, 'P');
   expect(signalAspect(s, 'P')).toBe('proceed');

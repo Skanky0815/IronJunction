@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { startStation } from '../../src/simulation/district';
 import { createWorld } from '../../src/simulation/world';
 import { routeCatalog } from '../../src/simulation/detected-routes';
 import { pairRoutes, routeColumns } from '../../src/ui/route/route-pairs';
@@ -31,6 +32,20 @@ describe('opposing route knebels', () => {
         'sawLead',
         'mineLead',
       ]);
+    }
+  });
+
+  it('fills the route columns without gaps on every station', () => {
+    for (const station of ['falkenried', 'westhafen'] as const) {
+      const { network } = startStation(station, false);
+      for (const box of network.interlockings) {
+        const pairs = pairRoutes(network, routeCatalog(network, box.id));
+        const sizes = routeColumns(pairs).map((column) => column.length);
+        expect(sizes.reduce((sum, size) => sum + size, 0)).toBe(pairs.length);
+        expect(Math.max(0, ...sizes)).toBeLessThanOrEqual(3);
+        if (sizes.length)
+          expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThan(2);
+      }
     }
   });
 

@@ -89,24 +89,24 @@ describe('Hebelbank', () => {
     openInterlocking();
     click('Fo Falkenried Ost');
     click('Erlaubnis für Ausfahrt nach Lindenau anfragen');
-    expect(button('Signalhebel Fo · Hs 2 umlegen').disabled).toBe(true);
-    expect(routeText(button('Fahrstraße ab P2/Hs 2 sperren'))).toContain(
-      'P2/Hs 2Lindenau',
+    expect(button('Signalhebel Fo · Hs P2 umlegen').disabled).toBe(true);
+    expect(routeText(button('Fahrstraße ab P2/Hs P2 sperren'))).toContain(
+      'P2/Hs P2Lindenau',
     );
     click('Hebel Fo · 6 umlegen');
     expect(pressed('Hebel Fo · 6 umlegen')).toBe('true');
-    click('Fahrstraße ab Hs 2 sperren');
-    expect(prepared()).toContain('Hs 2Anschl. Sägewerk');
-    click('Signalhebel Fo · Hs 2 umlegen');
-    expect(pressed('Signalhebel Fo · Hs 2 umlegen')).toBe('true');
+    click('Fahrstraße ab Hs P2 sperren');
+    expect(prepared()).toContain('Hs P2Anschl. Sägewerk');
+    click('Signalhebel Fo · Hs P2 umlegen');
+    expect(pressed('Signalhebel Fo · Hs P2 umlegen')).toBe('true');
     expect(button('Hebel Fo · 6 umlegen').disabled).toBe(true);
     expect(button('Vorbereitete Fahrstraße V-Sp2o auflösen').disabled).toBe(
       true,
     );
-    expect(pressed('Signalhebel Fo · Hs 2 umlegen')).toBe('true');
-    click('Signalhebel Fo · Hs 2 umlegen');
+    expect(pressed('Signalhebel Fo · Hs P2 umlegen')).toBe('true');
+    click('Signalhebel Fo · Hs P2 umlegen');
     click('Vorbereitete Fahrstraße V-Sp2o auflösen');
-    expect(button('Signalhebel Fo · Hs 2 umlegen').disabled).toBe(true);
+    expect(button('Signalhebel Fo · Hs P2 umlegen').disabled).toBe(true);
   });
 
   it('orders boxes west to east, detects routes from points and enforces the lever order', () => {
@@ -156,7 +156,7 @@ describe('Hebelbank', () => {
     expect(routeText(route())).toContain('A5');
     fireEvent.click(route());
     expect(prepared()).toContain('A5');
-    expect(button('Signalhebel Fw · Hs 4 umlegen').disabled).toBe(true);
+    expect(button('Signalhebel Fw · Hs Q 4 umlegen').disabled).toBe(true);
     fireEvent.click(main());
     expect(main().getAttribute('aria-pressed')).toBe('true');
     click('Stellwerkleiste schließen');
@@ -173,7 +173,7 @@ describe('Fahrstraßen und Signale', () => {
     const pair = screen.getByTestId('prepared-route');
     expect(pair.getAttribute('data-position')).toBe('forward');
     const reverse = within(pair).getByRole('button', {
-      name: 'Fahrstraße ab Hs 3 sperren',
+      name: 'Fahrstraße ab Hs Q 3 sperren',
     }) as HTMLButtonElement;
     expect(reverse.disabled).toBe(true);
     fireEvent.click(reverse);
@@ -183,7 +183,7 @@ describe('Fahrstraßen und Signale', () => {
     ).toEqual(['SpD']);
     click('Vorbereitete Fahrstraße V-SpD auflösen');
     expect(pair.getAttribute('data-position')).toBe('neutral');
-    click('Fahrstraße ab Hs 3 sperren');
+    click('Fahrstraße ab Hs Q 3 sperren');
     expect(pair.getAttribute('data-position')).toBe('backward');
     expect(
       game.latest.state.preparedRoutes.map((route) => route.signalId),
@@ -493,8 +493,8 @@ it.each(['Strecke', 'Bahnhof'])(
     expect(button('Vorbereitete Fahrstraße V-Sp2w auflösen').disabled).toBe(
       true,
     );
-    expect(pressed('Signalhebel Fw · Hs 2 umlegen')).toBe('true');
-    click('Signalhebel Fw · Hs 2 umlegen');
+    expect(pressed('Signalhebel Fw · Hs Q2 umlegen')).toBe('true');
+    click('Signalhebel Fw · Hs Q2 umlegen');
     click('Vorbereitete Fahrstraße V-Sp2w auflösen');
     expect(game.latest.state.preparedRoutes).toHaveLength(0);
   },

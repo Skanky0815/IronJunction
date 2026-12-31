@@ -62,19 +62,18 @@ function layout(network: Network, route: CatalogRoute) {
   return { column, row };
 }
 
+const MAX_ROWS = 3;
+
 export function routeColumns(pairs: RoutePair[]) {
-  const groups = new Map<string, RoutePair[]>();
-  for (const pair of pairs) {
-    const key = pair.column;
-    const group = groups.get(key) ?? [];
-    group.push(pair);
-    groups.set(key, group);
-  }
-  const columns: RoutePair[][] = [];
-  for (const key of [...groups.keys()].sort()) {
-    const group = groups.get(key)!.sort((a, b) => a.row - b.row);
-    for (let i = 0; i < group.length; i += 3)
-      columns.push(group.slice(i, i + 3));
-  }
-  return columns;
+  const ordered = [...pairs].sort(
+    (a, b) =>
+      Number(a.column > b.column) - Number(a.column < b.column) ||
+      a.row - b.row,
+  );
+  const count = Math.ceil(ordered.length / MAX_ROWS);
+  const short = count * MAX_ROWS - ordered.length;
+  return Array.from({ length: count }, (_, i) => {
+    const from = i * MAX_ROWS - Math.max(0, i - (count - short));
+    return ordered.slice(from, from + MAX_ROWS - Number(i >= count - short));
+  });
 }

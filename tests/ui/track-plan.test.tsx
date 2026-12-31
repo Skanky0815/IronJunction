@@ -110,7 +110,7 @@ it.each(stationKeys)('zeigt alle örtlichen Weichen und Signale in %s', (id) => 
     );
     for (const signal of signals)
       expect(labels.flatMap((l) => l?.split(' · '))).toContain(
-        signalDesignation(signal),
+        signalDesignation(network, signal),
       );
     expect(plan.querySelector('button, a, [tabindex]')).toBeNull();
     view.unmount();

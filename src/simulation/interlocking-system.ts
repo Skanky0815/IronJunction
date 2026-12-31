@@ -1,6 +1,14 @@
 import type { Network, Signal, MovementMode } from '../shared/types';
 import { sortWestToEast } from '../shared/west-to-east';
+import {
+  controlsGroup,
+  groupMainForGround,
+  slotMain,
+  trainMainForGround,
+} from '../shared/ground-mains';
 import { signalPoint, switchPoint } from './interlocking-order';
+
+export { controlsGroup, groupMainForGround, slotMain, trainMainForGround };
 
 export type SignalStation = {
   id: string;
@@ -10,43 +18,10 @@ export type SignalStation = {
   distantSignalIds: string[];
 };
 
-export function trainMainForGround(network: Network, signal: Signal) {
-  return signal.kind === 'ground' && signal.trainControlledBy
-    ? network.signals.find(
-        (main) =>
-          main.id === signal.trainControlledBy &&
-          main.kind === 'semaphore' &&
-          main.interlockingId === signal.interlockingId,
-      )
-    : undefined;
-}
-
 export function distantMain(network: Network, signal: Signal) {
   if (signal.kind !== 'distant') return undefined;
   return network.signals.find(
     (main) => main.kind === 'semaphore' && main.id === signal.distantFor,
-  );
-}
-
-export function controlsGroup(main: Signal, signal: Signal) {
-  return (
-    signal.kind === 'ground' &&
-    !signal.trainControlledBy &&
-    main.kind === 'semaphore' &&
-    main.interlockingId === signal.interlockingId &&
-    main.position.direction === signal.position.direction &&
-    !!main.groupEdges?.includes(signal.position.edgeId)
-  );
-}
-
-export function groupMainForGround(network: Network, signal: Signal) {
-  if (signal.kind !== 'ground' || signal.trainControlledBy) return undefined;
-  return network.signals.find((main) => controlsGroup(main, signal));
-}
-
-export function slotMain(network: Network, signal: Signal) {
-  return (
-    trainMainForGround(network, signal) ?? groupMainForGround(network, signal)
   );
 }
 

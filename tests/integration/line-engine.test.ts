@@ -143,7 +143,7 @@ describe('Streckenlok holt den fertigen Zug', () => {
     expect(runFor(s, () => lineJob(s)?.phase === 'home', 10)).toBe(true);
     expect(edge(s)).toBe('g3');
     expect(
-      runFor(s, () => /Hs G3/.test(lineJob(s)?.waitReason ?? ''), 10),
+      runFor(s, () => /Hs R 3/.test(lineJob(s)?.waitReason ?? ''), 10),
     ).toBe(true);
     setRoute(s, 'SpG3w', 'bwz');
     expect(runFor(s, () => edge(s) !== 'g3', 10)).toBe(true);

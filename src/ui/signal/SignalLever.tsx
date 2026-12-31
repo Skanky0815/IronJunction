@@ -122,7 +122,7 @@ function SignalLeverButton(props: HandleProps) {
       <MechanicalLeverGraphic
         color="#a14f3a"
         reversed={pulled}
-        label={signalDesignation(signal) + suffix}
+        label={signalDesignation(state.network, signal) + suffix}
       />
     </button>
   );

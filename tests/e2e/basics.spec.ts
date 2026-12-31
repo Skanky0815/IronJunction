@@ -104,11 +104,14 @@ async function clearSp2o(page: Page) {
     page.getByRole('button', { name: 'Hebel Fo · 6 umlegen', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await page
-    .getByRole('button', { name: 'Fahrstraße ab Hs 2 sperren', exact: true })
+    .getByRole('button', { name: 'Fahrstraße ab Hs P2 sperren', exact: true })
     .click();
   await expect(page.getByTestId('prepared-route')).toContainText(SIDING_ROUTE);
   await page
-    .getByRole('button', { name: 'Signalhebel Fo · Hs 2 umlegen', exact: true })
+    .getByRole('button', {
+      name: 'Signalhebel Fo · Hs P2 umlegen',
+      exact: true,
+    })
     .click();
 }
 
@@ -158,7 +161,7 @@ test('saving, reloading and loading restores speed, pause, the set route and its
   expect(errors).toEqual([]);
 });
 
-test('route locks form three rows before the line block apparatus', async ({
+test('route locks fill columns of up to three without gaps before the line block apparatus', async ({
   page,
 }) => {
   await page.goto('/spiel.html?fahrplan=aus&kulisse=aus');
@@ -180,7 +183,9 @@ test('route locks form three rows before the line block apparatus', async ({
             .querySelector('.route-position-controls')!
             .getBoundingClientRect();
           return {
+            x: Math.round(r.x),
             y: r.y,
+            bottom: r.bottom,
             right: r.right,
             fits:
               plate.top >= r.top &&
@@ -192,7 +197,17 @@ test('route locks form three rows before the line block apparatus', async ({
           };
         }),
       );
-    expect(new Set(fields.map((f) => Math.round(f.y))).size).toBe(3);
+    const top = Math.min(...fields.map((f) => f.y));
+    const bottom = Math.max(...fields.map((f) => f.bottom));
+    const columns = [...new Set(fields.map((f) => f.x))].map((x) =>
+      fields.filter((f) => f.x === x).sort((a, b) => a.y - b.y),
+    );
+    expect(Math.max(...columns.map((c) => c.length))).toBe(3);
+    for (const column of columns) {
+      const edges = [top, ...column.map((f) => f.bottom)];
+      column.forEach((f, i) => expect(f.y).toBeCloseTo(edges[i], 0));
+      expect(edges.at(-1)).toBeCloseTo(bottom, 0);
+    }
     expect(fields.every((f) => f.right < apparatus.x && f.fits)).toBe(true);
   }
   await page

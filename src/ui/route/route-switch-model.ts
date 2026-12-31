@@ -20,7 +20,7 @@ type DetectedRoute = ReturnType<typeof detectedRoutes>[number];
 export function routeStart(network: Network, route: CatalogRoute) {
   const name = (id: string) => {
     const signal = network.signals.find((s) => s.id === id);
-    return signal ? signalDesignation(signal) : id;
+    return signal ? signalDesignation(network, signal) : id;
   };
   return route.partnerSignalId
     ? `${name(route.signalId)}/${name(route.partnerSignalId)}`

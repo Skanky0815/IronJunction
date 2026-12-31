@@ -1,4 +1,3 @@
-import { signalDesignation } from '../../shared/signal-labels';
 import {
   groundSignalPolygons,
   groundSignalVariant,
@@ -10,23 +9,18 @@ type Props = {
   clear: boolean;
   variant?: GroundSignalVariant;
   signal?: Signal;
+  name?: string;
   yaw?: number;
 };
 export function GroundSignalArtwork({
   clear,
   variant = 'mast',
   signal,
+  name = 'Hs',
   yaw = -Math.PI / 8,
 }: Props) {
   const kind = signal ? groundSignalVariant(signal) : variant;
-  return (
-    <GroundView
-      variant={kind}
-      clear={clear}
-      yaw={yaw}
-      id={signal ? signalDesignation(signal) : 'Hs'}
-    />
-  );
+  return <GroundView variant={kind} clear={clear} yaw={yaw} id={name} />;
 }
 type ViewProps = {
   variant: GroundSignalVariant;

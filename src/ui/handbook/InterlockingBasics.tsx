@@ -133,7 +133,10 @@ export function SignalSection() {
       <p>
         Vorsignale kündigen das Hauptsignal an und folgen ihm selbsttätig.
         Gleissperrsignale vor einem Hauptsignal und an den Gruppenausfahrten
-        stehen am Mast, alle übrigen als Zwerg am Boden.
+        stehen am Mast, alle übrigen als Zwerg am Boden. Gehört ein
+        Gleissperrsignal zu einem Hauptsignal, trägt es dessen Namen:
+        <b>Hs P1</b> steht bei P1, <b>Hs P 3</b> auf Gleis 3 vor dem gemeinsamen
+        Signal P. Auf der Hebelbank stehen sie links neben ihrem Hauptsignal.
       </p>
     </Section>
   );

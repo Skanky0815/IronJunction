@@ -26,10 +26,12 @@ describe('örtliche Anzeigenamen', () => {
   it('unterscheidet gleichnamige Sperrsignale durch das Stellwerk', () => {
     const n = createWorld().network;
     const id = (value: string) => n.signals.find((s) => s.id === value)!;
-    expect(signalDesignation(id('Sp3w'))).toBe('Hs 3');
-    expect(signalDesignation(id('Sp3o'))).toBe('Hs 3');
-    expect(signalName(n, 'Sp3w')).toBe('Fw · Hs 3');
-    expect(signalName(n, 'Sp3o')).toBe('Fo · Hs 3');
+    expect(signalDesignation(n, id('Sp3w'))).toBe('Hs Q 3');
+    expect(signalDesignation(n, id('Sp3o'))).toBe('Hs P 3');
+    expect(signalName(n, 'Sp3w')).toBe('Fw · Hs Q 3');
+    expect(signalName(n, 'Sp3o')).toBe('Fo · Hs P 3');
+    expect(signalName(n, 'Sp2w')).toBe('Fw · Hs Q2');
+    expect(signalName(n, 'SpG')).toBe('Fo · Hs G');
     expect(signalName(n, 'A')).toBe('A');
     expect(signalName(n, 'Va')).toBe('Vors A');
     expect(id('Sp3w').id).toBe('Sp3w');

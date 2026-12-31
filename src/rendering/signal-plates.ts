@@ -1,5 +1,5 @@
 import type { Signal } from '../shared/types';
-import { signalDesignation } from '../shared/signal-labels';
+import { mainDesignation } from '../shared/signal-labels';
 import { layoutText } from './lettering/glyph-layout';
 import { wallSpec, type LegendText } from './lettering/letter-quads';
 import type { Part, Vec3 } from './modular/assembly';
@@ -17,7 +17,7 @@ export function mastDesignation(signal: Signal) {
   if (!signal.name.trim() || !signal.id.trim() || signal.kind === 'ground')
     return '';
   if (signal.kind === 'distant' && !signal.distantFor?.trim()) return '';
-  return signalDesignation(signal);
+  return mainDesignation(signal);
 }
 
 export function mastPlate(text: string, distant: boolean, yaw = 0) {
