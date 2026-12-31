@@ -11,7 +11,7 @@ import { rigidWagonScene } from './world-view-rigid-wagon';
 export function createWorldA8(materials: MaterialPalette, wheels: WheelPhases) {
   return rigidWagonScene(omkPalette(materials), wheels, {
     kind: 'v',
-    parts: (v) => placedA8(v.brakeCab, 0, undefined, v.model),
+    parts: (v) => placedA8(v.brakeCab, 0, undefined, v.model, v.load > 0),
     doors: (...args) =>
       wagonDoorLayers(
         (side, deck, open) => ({

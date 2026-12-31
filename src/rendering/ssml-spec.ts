@@ -1,3 +1,4 @@
+import type { IndustrialLoad } from './industrial-load';
 import { flatWagonSpec, type FlatWagonSpec } from './flat-wagon-spec';
 import { SSML_GEOMETRY as SSML } from '../shared/ssml-geometry';
 export { SSML_GEOMETRY as SSML } from '../shared/ssml-geometry';
@@ -11,7 +12,7 @@ export const ssmlFlatSpec: FlatWagonSpec = {
   shift: 0.445,
   stakes: 6,
 };
-export type SsmlLoad = 'empty' | 'rails' | 'boards' | 'boards-low';
+export type SsmlLoad = IndustrialLoad | 'empty' | 'boards' | 'boards-low';
 export type SsmlMotion = {
   wheel: number;
   door: number;

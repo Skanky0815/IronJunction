@@ -157,10 +157,10 @@ function dark(side: number, list: Hole[]) {
   return [...list, inner].map((h) =>
     box(
       h.from,
-      side > 0 ? 0 : -(EDGE - 0.4),
+      side > 0 ? 0 : -0.024,
       h.bottom,
       h.to - h.from,
-      EDGE - 0.4,
+      0.024,
       h.top - h.bottom,
       0x2e2620,
     ),

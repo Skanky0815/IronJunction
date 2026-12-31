@@ -258,3 +258,34 @@ function sheep(seed: number) {
   }
   return shapes;
 }
+
+export function horseTrunk(coat: number) {
+  return [
+    ...body(true, coat, 0),
+    ...sides.flatMap((s) => sides.flatMap((d) => stallLeg(s, d, coat))),
+  ];
+}
+
+function stallLeg(side: number, dir: number, coat: number) {
+  const ring = (x: number, z: number, r: number) =>
+    sides.flatMap((s) =>
+      sides.map((t) =>
+        point(dir * 0.53 + x + s * r, side * 0.19 + t * s * r, z),
+      ),
+    );
+  const ankle = dir * side * 0.085;
+  const rings = [
+    ring(0, 1.14, 0.12),
+    ring(dir < 0 ? 0.075 : 0, 0.81, 0.09),
+    ring(dir < 0 ? -0.13 : 0.01, 0.49, 0.056),
+    ring(ankle, 0.14, 0.035),
+    ring(ankle + 0.03, 0.015, 0.061),
+  ];
+  return rings.slice(1).flatMap((b, i) => {
+    const a = rings[i];
+    return a.map((v, k) => {
+      const j = (k + 1) % 4;
+      return surface([v, a[j], b[j], b[k]], i < 2 ? coat : dark);
+    });
+  });
+}

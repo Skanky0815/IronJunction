@@ -173,7 +173,13 @@ const modes = (v: FlatWagonVariant) =>
             boards: MODES.boards,
             logs: MODES.logs,
           }
-        : MODES;
+        : {
+            ...MODES,
+            profiles: 'Stahlprofile',
+            machines: 'Maschinen',
+            vehicles: 'Lastkraftwagen',
+            ...(v === 'a11' ? { rails: 'Schienen' } : {}),
+          };
 export function flatWagonsCatalogue(): Record<string, Definition> {
   return Object.fromEntries(
     [

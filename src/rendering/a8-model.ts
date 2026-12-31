@@ -1,3 +1,4 @@
+import { flock } from './wagon-livestock';
 import { saxA8Style } from '../shared/saxon-a8';
 import { g10BrakeCab } from './g10-brake-cab';
 import { g10StairStand } from './g10-cab-access';
@@ -192,7 +193,13 @@ function saxonPaint(parts: Part[], model: string) {
     }),
   }));
 }
-export function placedA8(cab = false, yaw = 0, motion = restingA8, model = '') {
+export function placedA8(
+  cab = false,
+  yaw = 0,
+  motion = restingA8,
+  model = '',
+  loaded = false,
+) {
   const parts = [
     {
       id: 'v',
@@ -203,6 +210,7 @@ export function placedA8(cab = false, yaw = 0, motion = restingA8, model = '') {
     },
     ...frame(cab),
     ...bodyParts(cab, motion),
+    ...(loaded ? flock(dimensions(cab).shift) : []),
     ...(cab ? cabParts() : []),
   ];
   return placeAssembly({ id: 'v', parts: saxonPaint(parts, model) }, {});

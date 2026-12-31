@@ -23,12 +23,21 @@ export const omkPart = (
 
 type OmkBody = 'cab' | 'platform';
 export type OmkVariant =
-  OmkBody | `${OmkBody}${BulkSuffix | 'Timber' | 'Open' | 'Frame'}`;
+  | OmkBody
+  | `${OmkBody}${BulkSuffix | 'Bricks' | 'Tiles' | 'Timber' | 'Open' | 'Frame'}`;
 export const OMK_VARIANTS: Partial<Record<OmkVariant, string>> = {
   cab: 'Bremserhaus · leer',
   platform: 'Offene Bremserbühne · leer',
   cabOpen: 'Bremserhaus · Türen offen',
   platformOpen: 'Offene Bremserbühne · Türen offen',
+  cabClay: 'Bremserhaus · Ton',
+  platformClay: 'Bühne · Ton',
+  cabBricks: 'Bremserhaus · Ziegel',
+  platformBricks: 'Bühne · Ziegel',
+  cabTiles: 'Bremserhaus · Dachpfannen',
+  platformTiles: 'Bühne · Dachpfannen',
+  cabPulp: 'Bremserhaus · Rübenschnitzel',
+  platformPulp: 'Bühne · Rübenschnitzel',
   cabCoal: 'Bremserhaus · Kohle',
   platformCoal: 'Offene Bremserbühne · Kohle',
   cabBeets: 'Bremserhaus · Rüben',
@@ -43,8 +52,16 @@ export const OMK_VARIANTS: Partial<Record<OmkVariant, string>> = {
 export const omkHasCab = (v: string) => v.startsWith('cab');
 export const omkIsFrame = (v: string) => v.endsWith('Frame');
 export const omkDoorOpen = (v: string) => v.endsWith('Open');
-export const omkLoad = (v: string): BulkLoad | 'timber' | 'empty' =>
-  v.endsWith('Timber') ? 'timber' : (bulkOfVariant(v) ?? 'empty');
+export const omkLoad = (
+  v: string,
+): BulkLoad | 'bricks' | 'tiles' | 'timber' | 'empty' =>
+  v.endsWith('Tiles')
+    ? 'tiles'
+    : v.endsWith('Bricks')
+      ? 'bricks'
+      : v.endsWith('Timber')
+        ? 'timber'
+        : (bulkOfVariant(v) ?? 'empty');
 
 export const omkCouplingTriggers = () =>
   [-1, 1].map((end) => ({

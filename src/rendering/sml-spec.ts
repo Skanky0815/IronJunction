@@ -1,8 +1,10 @@
+import type { IndustrialLoad } from './industrial-load';
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
 
 export const SML_CAB_START = 4.7;
 export type SmlLoad =
+  | Exclude<IndustrialLoad, 'rails'>
   | 'empty'
   | 'logs'
   | 'logs-low'

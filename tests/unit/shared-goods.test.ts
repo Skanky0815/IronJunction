@@ -2,6 +2,7 @@ import { createWorld } from '../../src/simulation/world';
 import { expect, it } from 'vitest';
 import { coveredLoad } from '../../src/rendering/covered-cargo';
 import { g10Parts } from '../../src/rendering/g10-model';
+import { iic13Parts } from '../../src/rendering/iic13-model';
 import { gmlParts } from '../../src/rendering/gml-model';
 import { omkCargo } from '../../src/rendering/omk-loads';
 import { ommkParts } from '../../src/rendering/ommk-model';
@@ -26,9 +27,24 @@ it('keeps the correct cargo behind each sliding door, including empty wagons', (
     ['Schnittholz', 12, 'boards'],
     ['Stückgut', 10, 'crates'],
     ['Stückgut', 0, 'empty'],
+    ['Malz', 12, 'malt'],
+    ['Mehl', 12, 'flour'],
+    ['Zucker', 12, 'sugar'],
+    ['Salz', 12, 'salt'],
+    ['Konserven', 10, 'cans'],
+    ['Weißblech', 12, 'tinplate'],
+    ['Leere Fässer', 4, 'barrels'],
+    ['Leere Stückgutkisten', 4, 'returns'],
   ] as const) {
     const load = coveredLoad({ cargo: name, load: amount });
-    for (const parts of [g10Parts('open', load), gmlParts(true, load)]) {
+    expect(coveredLoad({ cargo: name, load: 0 })).toBe('empty');
+    for (const parts of [
+      g10Parts('open', load),
+      g10Parts('plainOpen', load),
+      gmlParts(false, load),
+      gmlParts(true, load),
+      iic13Parts(load),
+    ]) {
       expect(cargo(parts).map((p) => p.id.split(':').at(-1))).toEqual(
         expected === 'empty' ? [] : [expected],
       );

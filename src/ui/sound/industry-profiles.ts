@@ -10,6 +10,7 @@ export const sources = {
   sacks: [35, 0.86],
   coalwork: [65, 0.88],
   waterfront: [100, 0.36],
+  water: [45, 0.52],
   winch: [85, 0.76],
   horse: [65, 0.85],
 } as const;
@@ -53,22 +54,26 @@ export function profile(id: Works): Profile {
   return profiles[id];
 }
 
+const freightSounds: Partial<Record<Commodity, Activity>> = {
+  Petroleum: 'water',
+  Teer: 'water',
+  Schienen: 'winch',
+  Stahlprofile: 'winch',
+  Maschinen: 'winch',
+  'Größere Fahrzeuge': 'winch',
+  Pferde: 'horse',
+  Rübenschnitzel: 'sacks',
+  'Gebrannter Kalk': 'sacks',
+  Ton: 'gravel',
+  Schotter: 'gravel',
+  Kohle: 'coalwork',
+  Rundholz: 'timber',
+  Schnittholz: 'timber',
+  Kartoffeln: 'sacks',
+  Getreidesäcke: 'sacks',
+  Post: 'cart',
+  Expressgut: 'cart',
+};
 export function cargoSound(goods: Commodity): Activity {
-  switch (goods) {
-    case 'Schotter':
-      return 'gravel';
-    case 'Kohle':
-      return 'coalwork';
-    case 'Rundholz':
-    case 'Schnittholz':
-      return 'timber';
-    case 'Kartoffeln':
-    case 'Getreidesäcke':
-      return 'sacks';
-    case 'Post':
-    case 'Expressgut':
-      return 'cart';
-    default:
-      return 'crates';
-  }
+  return freightSounds[goods] ?? 'crates';
 }

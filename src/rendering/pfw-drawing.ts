@@ -25,7 +25,11 @@ export function createPfw(
 ) {
   const root = new Container({ label: 'vehicle:pfw' }),
     palette = omkPalette(materials);
-  const body = omkLayer(drawingParts(angle, motion, game), palette, side);
+  const body = omkLayer(
+    drawingParts(angle, motion, game, loaded),
+    palette,
+    side,
+  );
   body.cacheAsTexture(false);
   root.addChild(body);
   pfwLettering(root, angle, side);
@@ -47,11 +51,18 @@ export function updatePfw(root: Container, motion: PfwMotion) {
   d.key = key;
   paintOmkLayer(
     d.body,
-    drawingParts(d.angle, motion, d.game),
+    drawingParts(d.angle, motion, d.game, d.loaded),
     d.palette,
     d.side,
   );
 }
-function drawingParts(angle: number, motion: PfwMotion, game: boolean) {
-  return placedPfw(angle, motion).filter((p) => !game || !pfwMovingPart(p.id));
+function drawingParts(
+  angle: number,
+  motion: PfwMotion,
+  game: boolean,
+  loaded: boolean,
+) {
+  return placedPfw(angle, motion, loaded).filter(
+    (p) => !game || !pfwMovingPart(p.id),
+  );
 }

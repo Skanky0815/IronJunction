@@ -2,6 +2,38 @@ import { Assets, Texture } from './scene';
 import type { MaterialPalette } from './coal-materials';
 
 const urls = {
+  bulkClay: new URL(
+    './assets/coal-materials/bulk-clay@0.25x.webp?no-inline',
+    import.meta.url,
+  ).href,
+  bulkSand: new URL(
+    './assets/coal-materials/bulk-sand@0.25x.webp?no-inline',
+    import.meta.url,
+  ).href,
+  bulkQuicklime: new URL(
+    './assets/coal-materials/bulk-quicklime@0.25x.webp?no-inline',
+    import.meta.url,
+  ).href,
+  bulkPulp: new URL(
+    './assets/coal-materials/bulk-pulp@0.25x.webp?no-inline',
+    import.meta.url,
+  ).href,
+  bulkBeets: new URL(
+    './assets/coal-materials/bulk-beets@0.25x.webp?no-inline',
+    import.meta.url,
+  ).href,
+  bulkOre: new URL(
+    './assets/coal-materials/bulk-ore@0.25x.webp?no-inline',
+    import.meta.url,
+  ).href,
+  bulkCoke: new URL(
+    './assets/coal-materials/bulk-coke@0.25x.webp?no-inline',
+    import.meta.url,
+  ).href,
+  bulkLimestone: new URL(
+    './assets/coal-materials/bulk-limestone@0.25x.webp?no-inline',
+    import.meta.url,
+  ).href,
   trackBallast: new URL(
     './assets/track-materials/ballast-rust@0.125x.webp?no-inline',
     import.meta.url,

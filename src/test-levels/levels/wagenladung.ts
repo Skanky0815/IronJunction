@@ -1,3 +1,4 @@
+import { scene } from './wue08';
 import { commodityName } from '../../shared/commodity-name';
 import { cargoWagonClasses } from '../../simulation/wagon-classes';
 import { loadKind, wagonVehicle } from '../../simulation/wagon-vehicles';
@@ -52,4 +53,113 @@ export function resolveLevel(id: string): TestLevel | undefined {
       return { ...levelState(track(), [vehicle], [train]), paused: true };
     },
   };
+}
+
+const samples = {
+  schuettgut: [
+    ['omk', 'Ton'],
+    ['omk', 'Rübenschnitzel'],
+    ['omk', 'Eisenerz'],
+    ['omk', 'Kalkstein'],
+    ['omk', 'Zuckerrüben'],
+  ],
+  ziegelei: [
+    ['omk', 'Ton'],
+    ['omk', 'Ziegel'],
+    ['omk', 'Dachpfannen'],
+    ['ommk', 'Ton'],
+  ],
+  kalk: [
+    ['omk', 'Rübenschnitzel'],
+    ['ommk', 'Rübenschnitzel'],
+    ['kr', 'Gebrannter Kalk'],
+    ['otmmk', 'Rübenschnitzel'],
+  ],
+  stahl: [
+    ['sml', 'Schienen'],
+    ['ssml', 'Stahlprofile'],
+    ['smlru', 'Stahlprofile'],
+  ],
+  maschinen: [
+    ['sml', 'Maschinen'],
+    ['smlprcab', 'Maschinen'],
+    ['ssml', 'Maschinen'],
+  ],
+  fahrzeuge: [
+    ['smlpr', 'Größere Fahrzeuge'],
+    ['smlru', 'Größere Fahrzeuge'],
+    ['ssml', 'Größere Fahrzeuge'],
+  ],
+  vieh: [
+    ['v', 'Vieh'],
+    ['vcab', 'Vieh'],
+    ['pfw', 'Pferde'],
+    ['pfw', 'Leer'],
+  ],
+  kuehlung: [
+    ['nm', 'Fleisch'],
+    ['nm', 'Rohmilch'],
+    ['nm', 'Trinkmilch'],
+    ['nm', 'Käse'],
+  ],
+  umschlag: [
+    ['kessel', 'Petroleum'],
+    ['kessel', 'Teer'],
+    ['fischwagen', 'Seefisch'],
+    ['fischwagen', 'Leer'],
+  ],
+
+  sackgut: [
+    ['g', 'Malz'],
+    ['gmlcab', 'Mehl'],
+    ['gml', 'Zucker'],
+    ['iic13', 'Salz'],
+  ],
+  packgut: [
+    ['gml', 'Leere Fässer'],
+    ['gmlcab', 'Leere Stückgutkisten'],
+    ['g', 'Weißblech'],
+    ['iic13', 'Konserven'],
+  ],
+  express: [
+    ['gwl', 'Expressgut'],
+    ['iic13', 'Expressgut'],
+    ['g', 'Stückgut'],
+    ['g', 'Leer'],
+  ],
+};
+export function levels(): TestLevel[] {
+  return Object.entries(samples).map(([name, items]) => ({
+    id: 'wagenladung:' + name,
+    title: {
+      name: 'Wagenladung',
+      kind: items.map(([, cargo]) => cargo).join(' · '),
+    },
+    build: () => scene(items.map(sampleVehicle), name, 'ladung'),
+  }));
+}
+
+function sampleVehicle([key, cargo]: string[], i: number) {
+  const c = cargoWagonClasses.find((w) => w.key === key)!;
+  const v = wagonVehicle(
+    c,
+    {
+      id: key + i,
+      number: c.mark + ' ' + (100 + i),
+      owner: 'Ladeprobe',
+    },
+    {
+      brakeCab:
+        c.cab === 'always' ||
+        (c.cab === 'optional' && (key === 'g' ? i === 2 : i % 2 === 1)),
+      livery: 'standard',
+      weathering: 0,
+    },
+  );
+  v.kind = loadKind(c);
+  v.facing = i % 2 ? -1 : 1;
+  v.cargo = cargo;
+  v.load =
+    cargo === 'Leer' ? 0 : c.goods!.find((g) => g.commodity === cargo)!.amount;
+  return v;
 }

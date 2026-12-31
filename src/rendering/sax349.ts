@@ -1,3 +1,4 @@
+import { industrial } from './industrial-load';
 import { coveredCargo } from './covered-cargo';
 import type { FlatWagonLoad } from './flat-wagon-spec';
 import { point, type Part, type PlacedPart } from './modular/assembly';
@@ -161,7 +162,16 @@ export function slideSaxonDoor(p: PlacedPart, door: number, side: number) {
 }
 
 export function saxonCargo(x: number, load: FlatWagonLoad) {
-  if (load !== 'crates' && load !== 'potatoes' && load !== 'grain') return [];
+  if (
+    typeof load !== 'string' ||
+    industrial(load) ||
+    load === 'steel' ||
+    load === 'logs' ||
+    load === 'logs-low' ||
+    load === 'boards-low' ||
+    load === 'boards'
+  )
+    return [];
   return coveredCargo(load, 5.8).map((p) =>
     part(p.id.slice(4), p.shapes, point(x, 0, -0.12)),
   );

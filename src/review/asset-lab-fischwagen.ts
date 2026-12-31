@@ -64,7 +64,12 @@ function assemble(
   p: ReturnType<typeof pose>,
 ) {
   const { side, motion, openSide } = p;
-  const parts = placedFischwagen(a.angle, openSide, motion);
+  const parts = placedFischwagen(
+    a.angle,
+    openSide,
+    motion,
+    side && motion.hatch > 0,
+  );
   const palette = fischwagenPalette({
     ...view.coalMaterials,
     ...view.platformMaterials,

@@ -46,7 +46,8 @@ function assemble(
   const v = labVehicle(a.kind),
     side = a.kind.endsWith(':side');
   const last = positions.get(object);
-  const parts = placedA8(v.brakeCab, a.angle, motion, v.model);
+  const full = a.kind.endsWith(':open');
+  const parts = placedA8(v.brakeCab, a.angle, motion, v.model, full);
   const palette = omkPalette({
     ...view.coalMaterials,
     ...view.platformMaterials,

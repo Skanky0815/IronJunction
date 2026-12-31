@@ -32,32 +32,60 @@ const masonryColors = {
   bricks: [0xad6848, 0xb36a45, 0xa45b3e],
 };
 function masonry(load: 'bricks' | 'tiles', fill: number, floor: number) {
-  const tiles = load === 'tiles';
-  const count = Math.ceil((tiles ? 3 : 7) * fill);
+  return part('cargo:' + load, masonryShapes(load, fill, floor));
+}
+export function masonryShapes(
+  load: 'bricks' | 'tiles',
+  fill: number,
+  floor: number,
+) {
+  const tiles = load === 'tiles',
+    step = tiles ? 0.235 : 0.082,
+    h = step * Math.ceil(fill * (tiles ? 4 : 12));
   const colors = masonryColors[load];
-  return part(
-    'cargo:' + load,
-    Array.from({ length: 6 }, (_, i) =>
-      Array.from({ length: 3 }, (_, j) => {
-        const x = (i - 3) * 1.09 + 0.024,
-          y = (j - 1.5) * 0.75 + 0.019;
-        const h = (tiles ? 0.235 : 0.082) * count;
-        const n = tiles ? 10 : 4;
-        return [
-          box(x, y, floor, 1.04, 0.71, h - 0.045, colors[(i + j) % 3]),
-          ...Array.from({ length: n }, (_, k) =>
-            box(
-              x + (k * 1.04) / n,
-              y,
-              floor + h - 0.045,
-              1.04 / n - 0.007,
-              0.71,
-              0.045,
-              colors[(i + j + k) % 3],
-            ),
-          ),
-        ];
-      }).flat(),
-    ).flat(),
+  return Array.from({ length: 6 }, (_, i) => {
+    const x = (i - 3) * 1.07 + 0.02;
+    return [
+      ...masonryRow(x, floor, h, i, tiles, colors),
+      ...[0.17, 0.83].flatMap((a) => [
+        box(x + a, -1.12, floor + h + 0.002, 0.034, 2.24, 0.012, 0x423e32),
+        ...[-1.12, 1.11].map((y) =>
+          box(x + a, y, floor, 0.034, 0.01, h + 0.002, 0x423e32),
+        ),
+      ]),
+    ];
+  }).flat();
+}
+function masonryRow(
+  x: number,
+  floor: number,
+  h: number,
+  i: number,
+  tiles: boolean,
+  colors: number[],
+) {
+  return [-1, 0, 1].flatMap((j) => {
+    const y = j * 0.75 - 0.355,
+      n = tiles ? 10 : 4;
+    return [
+      box(x, y, floor, 1.03, 0.71, h - 0.052, colors[(i + j + 3) % 3]),
+      ...Array.from({ length: n }, (_, k) =>
+        box(
+          x + (k * 1.03) / n,
+          y,
+          floor + h - 0.052,
+          1.03 / n - 0.009,
+          0.71,
+          0.052,
+          colors[(i + k + j + 3) % 3],
+        ),
+      ),
+      ...(tiles ? [] : joints(x, y, floor + h)),
+    ];
+  });
+}
+function joints(x: number, y: number, z: number) {
+  return [0.175, 0.35, 0.525].map((a) =>
+    box(x, y + a, z, 1.029, 0.009, 0.002, 0x713b29),
   );
 }

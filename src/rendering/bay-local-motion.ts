@@ -158,7 +158,8 @@ function paintFlat(m: Moving, motion: LocalMotion) {
 
 function cargoLeaf(p: PlacedPart, cargo: CargoDoors) {
   const [, kind, end, side] = p.id.split(':');
-  if (Number(end) !== cargo.doorSide || !cargo.door) return p;
+  if ((cargo.doorSide && Number(end) !== cargo.doorSide) || !cargo.door)
+    return p;
   if (kind === 'freight')
     return {
       ...p,

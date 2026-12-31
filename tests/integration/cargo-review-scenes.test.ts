@@ -129,6 +129,7 @@ describe('Ladeprüfungen der spielbaren Wagen', () => {
     'esslingen-bier-kwRamp-lindenau',
     'esslingen-bier-westhafen-goodsShed',
     'nm-seefisch-westhafen-goodsShed',
+    'fischwagen-seefisch-westhafen-goodsShed',
     'ommk-kohle-lindenau-bw',
     'otmmk-kohle-lindenau-bw',
   ])('%s öffnet in Gegenrichtung die zur Ladestelle weisende Seite', (key) => {

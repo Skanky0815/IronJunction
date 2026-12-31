@@ -44,3 +44,31 @@ function wrapping(at: At, b: number) {
     ),
   ];
 }
+
+export function expressParcel(x: number, y: number, z: number) {
+  const at = (dx: number, dy: number, dz: number) =>
+    point(x + dx, y + dy, z + dz);
+  return [
+    ...parcel(x, y, z),
+    ...[-0.006, 0.526].flatMap((b) => [
+      surface(
+        [
+          at(0.38, b, 0.13),
+          at(0.59, b, 0.13),
+          at(0.59, b, 0.31),
+          at(0.38, b, 0.31),
+        ],
+        0xb4241f,
+      ),
+      surface(
+        [
+          at(0.39, b, 0.14),
+          at(0.44, b, 0.14),
+          at(0.58, b, 0.3),
+          at(0.53, b, 0.3),
+        ],
+        0xffedd4,
+      ),
+    ]),
+  ];
+}

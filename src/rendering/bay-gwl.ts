@@ -8,7 +8,8 @@ import { placeAssembly, point as p, type Vec3 } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { sideWallWithOpening } from './wagon-glass';
 import { COUPLING_PIN_Z, COUPLING_PIVOT_INSET } from './screw-coupling-model';
-import { localParcels } from './bay-post-fittings';
+import { expressParcel } from './cargo-parcel';
+import { luggageCrate } from './luggage-crate';
 import { mountLocal } from './bay-local-motion';
 import { coachPalette } from './compartment-coach-drawing';
 import type { MaterialPalette } from './coal-materials';
@@ -135,7 +136,7 @@ export function placedGwl(yaw: number, inside: boolean, loaded = false) {
       passage(e, e * (half - 0.04), 0.42),
       part('gable:' + e, [pediment(e * half)]),
     ]),
-    ...(loaded ? localParcels() : []),
+    ...(loaded ? expressLoad() : []),
     ...(inside ? [] : [roof(beam + 0.089, lamps)]),
   ];
   return placeAssembly({ id: 'gwl', parts }, {});
@@ -155,4 +156,20 @@ export function createGwl(
   for (const s of ends)
     postLabels(car, angle, flat, s, number ?? '18 762', 1.36);
   return car;
+}
+
+function expressLoad() {
+  return [-0.86, 0.01].flatMap((x, i) =>
+    [-1.02, 0.4].map((y, j) =>
+      part(
+        'parcels:' + (2 * i + j),
+        [
+          ...luggageCrate('medium'),
+          ...expressParcel(0.08, 0.04, 0.62),
+          ...expressParcel(0.12, 0.04, 1.04),
+        ],
+        p(x, y, 1.214),
+      ),
+    ),
+  );
 }

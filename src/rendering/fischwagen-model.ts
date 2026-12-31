@@ -36,9 +36,21 @@ export function placedFischwagen(
   angle = 0,
   openSide = 0,
   motion: FishMotion = { ...stillFish, hatch: 1 },
+  loaded = false,
 ) {
   const door = (motion.cabDoor * Math.PI) / 2;
   const parts = fishParts(openSide, motion);
+  if (loaded)
+    parts.push(
+      part(
+        'water',
+        [G.partition + 0.12, 1.45].flatMap((x) =>
+          [0, 1].map((i) =>
+            box(x + 0.04 + i * 1.65, -0.99, 2.25, 1.57, 1.98, 0.045, 0x457e83),
+          ),
+        ),
+      ),
+    );
   return placeAssembly(
     { id: 'fischwagen', parts },
     { 'cabDoor:1': door, 'cabDoor:-1': -door },

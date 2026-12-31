@@ -1,3 +1,4 @@
+import type { BulkLoad } from './cargo-bed';
 import { point, type Vec3 } from './modular/assembly';
 import { surface } from './platform-primitives';
 
@@ -13,10 +14,30 @@ export const GRAVEL = {
   pitch: 0.16,
   relief: 0.064,
 } as const;
-type Rock = typeof COAL | typeof GRAVEL;
-
-export const rockOf = (load: string) =>
-  load === 'coal' ? COAL : load === 'gravel' ? GRAVEL : undefined;
+const materials = {
+  coal: COAL,
+  gravel: GRAVEL,
+  clay: { color: 0x95684e, material: 'bulkClay', pitch: 0.31, relief: 0.048 },
+  sand: { color: 0xc0a979, material: 'bulkSand', pitch: 0.36, relief: 0.018 },
+  quicklime: {
+    color: 0xe6e1d3,
+    material: 'bulkQuicklime',
+    pitch: 0.35,
+    relief: 0.025,
+  },
+  pulp: { color: 0xc9ac73, material: 'bulkPulp', pitch: 0.26, relief: 0.044 },
+  beets: { color: 0x897e53, material: 'bulkBeets', pitch: 0.31, relief: 0.024 },
+  ore: { color: 0x57423c, material: 'bulkOre', pitch: 0.21, relief: 0.074 },
+  coke: { color: 0x515453, material: 'bulkCoke', pitch: 0.22, relief: 0.085 },
+  limestone: {
+    color: 0xb7b5a7,
+    material: 'bulkLimestone',
+    pitch: 0.23,
+    relief: 0.078,
+  },
+} as const;
+type Rock = (typeof materials)[BulkLoad];
+export const rockOf = (load: BulkLoad) => materials[load];
 
 export function variation(i: number) {
   let n = Math.imul(i + 1, 0x45d9f3b);

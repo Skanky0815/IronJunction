@@ -1,3 +1,4 @@
+import type { IndustrialLoad } from './industrial-load';
 import {
   FLAT_WAGON_VARIANTS,
   type Bay310Load,
@@ -6,15 +7,12 @@ import type { FlatWagonVariant } from '../shared/flat-wagon-variants';
 export type { FlatWagonVariant } from '../shared/flat-wagon-variants';
 import { point, type Part } from './modular/assembly';
 export type FlatWagonLoad =
+  | IndustrialLoad
   | { bulk: Bay310Load | 'coke'; fill: number }
-  | 'empty'
-  | 'boards'
+  | import('./covered-cargo').CoveredLoad
   | 'boards-low'
   | 'logs'
   | 'logs-low'
-  | 'crates'
-  | 'potatoes'
-  | 'grain'
   | 'steel';
 export const FLAT_BLACK = 0x30362f;
 export const FLAT_RED = 0x884a3b;

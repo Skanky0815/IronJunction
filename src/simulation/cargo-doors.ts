@@ -1,3 +1,4 @@
+import { saxonTankKeys } from '../shared/saxon-tanks';
 import { nmKeys } from '../shared/saxon-n';
 import { a1Keys } from '../shared/saxon-a1';
 import { saxA7Keys } from '../shared/saxon-a7';
@@ -9,7 +10,7 @@ import { occupiedSection } from './loading-zones';
 import { occupancy, vehiclePoses } from './track';
 import { wagonClass } from './wagon-classes';
 
-export type CargoDoors = { door: number; doorSide: number };
+export type CargoDoors = { door: number; doorSide: number; tar?: boolean };
 export const CARGO_DOOR_SECONDS = 3;
 export const CLOSED_CARGO_DOORS: CargoDoors = { door: 0, doorSide: 0 };
 
@@ -48,6 +49,10 @@ const unloadOnly = [
 ];
 const loadingDoors = [
   ...saxA7Keys,
+  'kr',
+  'kessel',
+  'fischwagen',
+  ...saxonTankKeys,
   'v',
   'vcab',
   ...saxA8Keys,
@@ -127,9 +132,12 @@ export function cargoDoorStates(s: GameState): Map<string, CargoDoors> {
     if (!doorSide) continue;
     const roof =
       o.operation === 'load' &&
-      saxA7Keys.includes(wagonClass(s.vehicles[o.vehicleId].model)!.key);
+      ['kr', ...saxA7Keys].includes(
+        wagonClass(s.vehicles[o.vehicleId].model)!.key,
+      );
     states.set(o.vehicleId, {
       door: cargoDoorOpening(o),
+      ...(o.commodity === 'Teer' ? { tar: true } : {}),
       doorSide: roof ? 0 : doorSide,
     });
   }

@@ -30,7 +30,17 @@ export function flatWagonView(a: LabAsset) {
     number: vehicle?.number,
     load: vehicle
       ? flatWagonLoad(vehicle)
-      : ((['boards', 'boards-low', 'steel', 'logs', 'logs-low'].includes(mode)
+      : (([
+          'rails',
+          'profiles',
+          'vehicles',
+          'machines',
+          'boards',
+          'boards-low',
+          'steel',
+          'logs',
+          'logs-low',
+        ].includes(mode)
           ? mode
           : 'empty') as FlatWagonLoad),
   };

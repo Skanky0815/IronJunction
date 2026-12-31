@@ -2,7 +2,7 @@ import { otDimensions as g } from './ot-geometry';
 import { point, type Part, type Vec3 } from './modular/assembly';
 import { surface, tube } from './platform-primitives';
 import { rectangularHeap, rockOf } from './bulk-surface';
-import { bulkLoadOf, heapSurface, BED_DEPTH } from './cargo-bed';
+import { bulkLoadOf } from './cargo-bed';
 
 export const ends = [-1, 1];
 const red = 0xae5238,
@@ -229,7 +229,6 @@ export function otLoad(fill: number, cargo: string) {
     y = widthAt(t) - 0.045,
     z = floor + rise * t;
   const rock = rockOf(load);
-  if (!rock) return mineralSurface(x, y, z, load);
   return [
     part(
       'load',
@@ -245,25 +244,6 @@ export function otLoad(fill: number, cargo: string) {
         },
         z - 0.025,
         fill,
-      ),
-    ),
-  ];
-}
-
-function mineralSurface(x: number, y: number, z: number, load: string) {
-  return [
-    part(
-      'load',
-      heapSurface(
-        {
-          halfLength: x,
-          halfWidth: y,
-          floor: z - BED_DEPTH - 0.02,
-          heapBase: z,
-          clamp: { x, y },
-        },
-        load === 'ore' ? 0x4e3d38 : 0xb9b6a8,
-        load,
       ),
     ),
   ];

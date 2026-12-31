@@ -1,3 +1,4 @@
+import { industrialKind } from './industrial-load';
 import { isSsmlModel } from '../shared/ssml-geometry';
 import type { Vehicle, GameState } from '../shared/types';
 import { SSML } from './ssml-spec';
@@ -9,7 +10,9 @@ export const isSsmlVehicle = (v: Pick<Vehicle, 'model' | 'kind'>) =>
   v.kind === 'wagon' && isSsmlModel(v.model);
 export function ssmlLoad(v: Pick<Vehicle, 'load' | 'cargo'>): SsmlLoad {
   if (v.load <= 0) return 'empty';
-  if (/schienen|stahlprofile/i.test(v.cargo)) return 'rails';
+  const kind = industrialKind(v.cargo);
+  if (kind) return kind;
+
   if (!/schnittholz|bretter/i.test(v.cargo)) return 'empty';
   const capacity = cargoSpec(SSML.model, 'Schnittholz')!.amount;
   return v.load < capacity * 0.75 ? 'boards-low' : 'boards';

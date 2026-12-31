@@ -1,3 +1,4 @@
+import { coldFreight } from './cold-freight';
 import type { Vehicle } from '../shared/types';
 import { barrelCount } from './beer-barrel';
 import { beerCabMotion, beerStill } from './beer-wagon-motion';
@@ -150,6 +151,7 @@ export function placedNm(
   esslingen = false,
   motion = beerStill,
   barrels = loaded ? 6 : 0,
+  cargo = 'Seefisch',
 ) {
   const base = esslingen ? ESS.axleBase : NM.axleBase;
   const anchors = nmAnchors(esslingen);
@@ -158,7 +160,11 @@ export function placedNm(
     ...chassis(esslingen),
     ...adopt(wagonRunningGear(base, true, motion.wheel)),
     ...nmBody(cutaway, motion.side || openSide, openSide ? 1 : motion.door),
-    ...(loaded && !esslingen ? baskets() : []),
+    ...(loaded && !esslingen
+      ? cargo === 'Seefisch'
+        ? baskets()
+        : coldFreight(cargo)
+      : []),
     ...adopt(g10BrakeCab(esslingen).map(whiteCab), frame - 4.3),
     ...(esslingen ? adopt(beerCabMotion(frame, motion)) : []),
   ];
@@ -172,10 +178,11 @@ export function nmVehicleParts(v: Vehicle) {
   return placedNm(
     0,
     false,
-    v.load > 0 && v.cargo === 'Seefisch',
+    v.load > 0,
     0,
     isEsslingen(v),
     beerStill,
     barrelCount(v),
+    v.cargo,
   );
 }

@@ -1,3 +1,4 @@
+import { industrial, industrialParts } from './industrial-load';
 import { tube } from './platform-primitives';
 import type { FlatDeck } from './cargo-deck';
 import { deckBoards, deckLogs, deckSupports } from './cargo-deck';
@@ -33,6 +34,7 @@ export const SML_DECK: FlatDeck = {
 
 export function smlCargo(load: SmlLoad) {
   if (load === 'empty') return [];
+  if (industrial(load)) return industrialParts(SML_DECK, load, smlPart);
   const low = load.endsWith('-low');
   const logs = load.startsWith('logs');
   return [

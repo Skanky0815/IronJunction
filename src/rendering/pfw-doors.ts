@@ -1,5 +1,5 @@
 import { point } from './modular/assembly';
-import { pfwHorseHead } from './pfw-horse';
+import { pfwHorseHead, horseBody } from './pfw-horse';
 import {
   PFW_OUT,
   pfwAttendantDoor,
@@ -73,19 +73,35 @@ function stallDoor(
     ),
     wing(stall, index, side, true, hatch),
     wing(stall, index, side, false, open),
-    ...(hatch > 0.4 ? [horse(stall, index, side, hatch)] : []),
+    ...(hatch > 0.4 ? horse(stall, index, side, hatch) : []),
   ];
 }
 function horse(stall: Stall, index: number, side: number, hatch: number) {
   const hole = pfwOpening(stall);
+  const x = (hole.from + hole.to) / 2,
+    dir = index ? -1 : 1;
+  const seed = index * 2 + (side > 0 ? 0 : 1);
+  return [
+    part(
+      `trunk:${index}:${side}`,
+      horseBody(seed),
+      point(x + 0.63 * dir, 0.65 * side, G.floor),
+      dir === 1 ? Math.PI : 0,
+    ),
+    horseHead(x, index, side, hatch, seed),
+  ];
+}
+function horseHead(
+  x: number,
+  index: number,
+  side: number,
+  hatch: number,
+  seed: number,
+) {
   return part(
     `horse:${index}:${side}`,
-    pfwHorseHead(index * 2 + (side > 0 ? 0 : 1)),
-    point(
-      (hole.from + hole.to) / 2,
-      side * (1.3 - (1 - hatch) * 1.2),
-      PFW_DOOR_TOP - 0.85,
-    ),
-    side * (Math.PI / 2) + (index ? -0.8 : 0.8),
+    pfwHorseHead(seed),
+    point(x, side * (1.3 - (1 - hatch) * 1.2), PFW_DOOR_TOP - 0.85),
+    side * (Math.PI / 2 + (index ? -0.8 : 0.8)),
   );
 }

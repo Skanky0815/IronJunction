@@ -44,6 +44,9 @@ export function smlCatalogue(): Record<string, Definition> {
 }
 const LOAD_LABELS: Record<SmlLoad, string> = {
   empty: 'leer',
+  profiles: 'Stahlprofile',
+  vehicles: 'Lastkraftwagen',
+  machines: 'Maschinen',
   logs: 'Rundholz',
   'logs-low': 'Rundholz · Teilmenge',
   boards: 'Schnittholz',

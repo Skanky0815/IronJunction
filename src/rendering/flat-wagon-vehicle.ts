@@ -1,3 +1,4 @@
+import { industrialKind } from './industrial-load';
 import { coveredLoad } from './covered-cargo';
 import { point, project, transform } from './modular/assembly';
 import { flatWagonSpec } from './flat-wagon-spec';
@@ -22,7 +23,13 @@ export function flatWagonLoad(
   v: Pick<Vehicle, 'model' | 'load' | 'cargo'>,
 ): FlatWagonLoad {
   if (v.load <= 0) return 'empty';
+  const kind = industrialKind(v.cargo);
   const variant = flatWagonVariant(v);
+  if (
+    kind &&
+    (variant === 'a11' || (kind !== 'rails' && variant?.startsWith('iid5')))
+  )
+    return kind;
   if (variant && /^sax(316|322|349)/.test(variant)) return coveredLoad(v);
   if (variant?.startsWith('sax484') && v.cargo === 'Koks')
     return { bulk: 'coke', fill: Math.min(1, v.load / 10) };

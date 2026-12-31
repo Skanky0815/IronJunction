@@ -1,10 +1,13 @@
+import { wagonClass } from '../simulation/wagon-classes';
+import { requestedTestLevel } from '../test-levels/requested';
 import { BAY243 as B } from '../shared/bay243';
 import { createWorldBay243 } from './world-view-bay243';
 import { createWorldLocal } from './bay-local-drawing';
 import { createWorldS36 } from './world-view-s36';
 import { createWorldPtl } from './world-view-ptl';
 import { createWorldT18 } from './world-view-t18';
-import { createWorldBeer } from './world-view-beer';
+import { visibleFreight } from './visible-freight';
+import { createWorldBeer, displayMotion } from './world-view-beer';
 import { createWorldT161 } from './world-view-t161';
 import { createWorldShort } from './world-view-short-wagon';
 import { createWorldNm } from './world-view-nm';
@@ -205,18 +208,17 @@ export function createWorldWagons(
     worldScenes(materials, wheels, locomotive),
   );
   const all = [...new Set(Object.values(scenes))];
+  const review = reviewingFreight();
   let lastDoors = new Map<string, CargoDoors>();
   return {
-    doorsLabel: () => openDoorsLabel(lastDoors),
-    place(...args: Parameters<Place>) {
-      const kind = vehicleKind(args[1]);
-      const scene = kind ? scenes[kind] : scenes.g10;
-      withDetail('vehicle', () => scene.place(...args));
+    prepare(s: GameState) {
+      lastDoors = displayedDoors(s, review);
     },
+    doorsLabel: () => openDoorsLabel(lastDoors),
+    place: placeWithCargo(scenes, (id) => lastDoors.get(id)),
     update: (s: GameState, seconds: number) => {
       wheels.advance(s);
-      const doors = cargoDoorStates(s);
-      lastDoors = doors;
+      const doors = lastDoors;
       return withDetail('vehicle', () =>
         all.map((scene) => scene.update(s, seconds, doors)).some(Boolean),
       );
@@ -225,3 +227,45 @@ export function createWorldWagons(
 }
 
 export type WorldVehicleScene = ReturnType<typeof createWorldWagons>;
+
+function displayedDoors(s: GameState, review = false) {
+  const doors = cargoDoorStates(s);
+  if (review)
+    for (const v of Object.values(s.vehicles)) {
+      const key = wagonClass(v.model)?.key ?? '';
+      if (['kessel', 'fischwagen', 'v', 'vcab', 'pfw', 'nm'].includes(key)) {
+        const c = s.consists.find((c) => c.vehicleIds.includes(v.id));
+        if (c?.speed === 0 && !c.target && !c.service && !c.offstage)
+          doors.set(v.id, {
+            door: 1,
+            doorSide: v.facing,
+            tar: v.cargo === 'Teer',
+          });
+      } else if (['kr', 'g', 'gml', 'gmlcab', 'gwl', 'iic13'].includes(key))
+        doors.set(v.id, { door: 1, doorSide: 0 });
+    }
+  return doors;
+}
+
+function reviewingFreight() {
+  return /^wagenladung:(g|gml|gmlcab|gwl|iic13|kr|kalk|v|vcab|pfw|vieh|nm|kuehlung|kessel|fischwagen|umschlag|sackgut|packgut|express)(:|$)/.test(
+    requestedTestLevel() ?? '',
+  );
+}
+
+function placeWithCargo(
+  scenes: ReturnType<typeof worldScenes>,
+  door: (id: string) => CargoDoors | undefined,
+): Place {
+  return (pool, v, selected, pose, state) => {
+    const kind = vehicleKind(v) ?? 'g10';
+    const opening =
+      kind === 'bierwagen' && state
+        ? displayMotion(state, v).door
+        : (door(v.id)?.door ?? 0);
+    const shown = visibleFreight(kind, v, opening);
+    withDetail('vehicle', () =>
+      scenes[kind].place(pool, shown, selected, pose, state),
+    );
+  };
+}

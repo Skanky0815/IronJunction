@@ -1,3 +1,4 @@
+import { industrial, industrialParts } from './industrial-load';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { deckBoards, deckSupports, deckLogs } from './cargo-deck';
@@ -19,6 +20,10 @@ export function flatWagonCargo(s: FlatWagonSpec, load: FlatWagonLoad) {
     floor: s.bayPlatform ? s.floor + 0.1 : 1.42,
     supports: [-3.6, 0, 3.6],
   };
+  if (industrial(load))
+    return industrialParts({ ...deck, floor: s.floor + 0.1 }, load, part).map(
+      (p) => ({ ...p, origin: point(-s.bodyShift) }),
+    );
   const low = load.endsWith('-low');
   const parts = [
     deckSupports(deck, part),

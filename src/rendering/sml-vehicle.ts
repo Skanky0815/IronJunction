@@ -1,3 +1,4 @@
+import { industrialKind } from './industrial-load';
 import type { Point, Vehicle } from '../shared/types';
 import { point, project, transform } from './modular/assembly';
 import type { SmlLoad } from './sml-spec';
@@ -12,6 +13,8 @@ export function smlLoad(v: Pick<Vehicle, 'load' | 'cargo'>): SmlLoad {
   if (/geschütz/i.test(v.cargo))
     return /verdeckt|plane/i.test(v.cargo) ? 'gun-covered' : 'gun';
   if (v.load <= 0) return 'empty';
+  const kind = industrialKind(v.cargo);
+  if (kind && kind !== 'rails') return kind;
   const commodity = /rundholz/i.test(v.cargo)
     ? 'Rundholz'
     : /schnittholz|bretter/i.test(v.cargo)

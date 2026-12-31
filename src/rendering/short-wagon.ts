@@ -47,7 +47,7 @@ type Short = Pick<Vehicle, 'model'> &
       'brakeCab' | 'number' | 'administration' | 'load' | 'capacity' | 'cargo'
     >
   >;
-const isKr = (v: Short) => v.model === a7.model || !!saxA7Style(v.model);
+export const isKr = (v: Short) => v.model === a7.model || !!saxA7Style(v.model);
 export const isShortWagon = (v: Pick<Vehicle, 'kind' | 'model'>) =>
   v.kind === 'wagon' &&
   (v.model === a6.model ||
@@ -64,7 +64,7 @@ export const shortFill = (v: Short) =>
   ) / 20;
 
 export function shortBulkLoad(v: Short): BulkLoad {
-  if (isKr(v)) return 'limestone';
+  if (isKr(v)) return 'quicklime';
   return bulkLoadOf(v.cargo ?? '') ?? 'coal';
 }
 

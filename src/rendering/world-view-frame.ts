@@ -114,7 +114,8 @@ export function createFrameRenderer(
 ) {
   const interpolator = new SnapshotInterpolator();
   const { platform, coal } = ctx.artwork;
-  const g10 = createWorldWagons(platform, locomotiveMaterials(platform, coal));
+  const paints = { ...platform, coal: coal.coal };
+  const g10 = createWorldWagons(paints, locomotiveMaterials(platform, coal));
   const scene = createDynamicScene(ctx.layers.dynamic);
   const paint = createFramePainter(ctx, camera, runs, { scene, g10 });
   const extras = createFrameExtras(ctx, camera, createDaylight(ctx, scene)),
@@ -144,13 +145,13 @@ function createFramePainter(
 ) {
   let last: FrameKey | null = null;
   return (s: GameState, props: WorldViewProps) => {
-    const scale = camera.view.scale;
+    g10.prepare(s);
     const view = `${viewAngle()}/${viewElevation()}`;
     const key = {
       ...props,
       visual: s,
       overlays: overlayKey(props) + view + '/' + runs.length,
-      scale,
+      scale: camera.view.scale,
     };
     if (last?.overlays !== key.overlays) publishOverlayFlags(ctx, props);
     if (sameFrame(last, key)) return false;
@@ -158,7 +159,7 @@ function createFramePainter(
     const frame = beginFrame(ctx, scene, {
       s,
       props,
-      scale,
+      scale: key.scale,
       runs,
       view: { ...camera.view },
     });

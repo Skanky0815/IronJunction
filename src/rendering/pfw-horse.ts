@@ -1,3 +1,4 @@
+import { horseTrunk } from './village-livestock';
 import { point, type Vec3 } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import type { Part } from './modular/assembly';
@@ -79,3 +80,6 @@ function halter() {
     ),
   ];
 }
+
+export const horseBody = (i: number) =>
+  horseTrunk(COATS[i % COATS.length].coat);

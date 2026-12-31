@@ -1,8 +1,9 @@
+import { masonryShapes } from './bay310-cargo';
 import type { BulkLoad, LoadBed } from './cargo-bed';
 import { bulkCargo, stackedLogs } from './cargo-loads';
 import { OMK, omkPart } from './omk-geometry';
 
-type CargoLoad = 'empty' | 'timber' | BulkLoad;
+type CargoLoad = 'empty' | 'timber' | 'bricks' | 'tiles' | BulkLoad;
 
 export const OMK_LOAD_BED: LoadBed = {
   halfLength: 3.23,
@@ -14,6 +15,10 @@ export const OMK_LOAD_BED: LoadBed = {
 
 export function omkCargo(load: CargoLoad, fill = 1) {
   if (load === 'empty' || fill <= 0) return [];
+  if (load === 'bricks' || load === 'tiles')
+    return [
+      omkPart('cargo:' + load, masonryShapes(load, fill, OMK_LOAD_BED.floor)),
+    ];
   if (load === 'timber') return stackedLogs(OMK_LOAD_BED, fill, omkPart);
   return bulkCargo(OMK_LOAD_BED, load, fill, omkPart);
 }

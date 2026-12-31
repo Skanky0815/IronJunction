@@ -17,7 +17,14 @@ export function ssmlView(a: LabAsset) {
     saxonNumber: vehicle ? saxSsmlStyle(vehicle.model) : undefined,
     detail: mode.startsWith('bogie'),
     side: ['side', 'opposite', 'front', 'rear', 'bogieSide'].includes(mode),
-    load: (['rails', 'boards', 'boards-low'].includes(mode)
+    load: ([
+      'rails',
+      'profiles',
+      'machines',
+      'vehicles',
+      'boards',
+      'boards-low',
+    ].includes(mode)
       ? mode
       : 'empty') as SsmlLoad,
   };
