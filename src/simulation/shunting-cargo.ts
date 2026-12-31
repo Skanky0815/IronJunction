@@ -1,11 +1,7 @@
+import { pointStep } from './point-loading';
 import type { CargoStep } from '../shared/shunting-types';
 import type { Consist, GameState } from '../shared/types';
-import {
-  loadingFacility,
-  stationConsist,
-  stationOrders,
-  supportsStep,
-} from './station-loading';
+import { stationConsist, stationOrders, supportsStep } from './station-loading';
 import { cargoWaitReason } from './cargo';
 
 export function validCargoStep(s: GameState, step: CargoStep) {
@@ -56,7 +52,7 @@ export function shuntingOwnsLoading(
       o.status === 'running' &&
       c.vehicleIds.includes(o.locomotiveId) &&
       step?.kind === 'load' &&
-      loadingFacility(step.site, s)?.handling === 'quarry' &&
+      pointStep(s, step.orderIds) &&
       orderIds.every((id) => step.orderIds.includes(id))
     );
   });

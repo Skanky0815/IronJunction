@@ -1,3 +1,4 @@
+import { boardCraneBase, craneMotion } from './board-crane';
 import { point, placeAssembly, transform } from './modular/assembly';
 import type { Part } from './modular/assembly';
 import { box } from './platform-primitives';
@@ -8,6 +9,7 @@ import { sawmillYard } from './sawmill-yard';
 
 export const SAWMILL_VARIANTS = {
   complete: 'Gesamtanlage',
+  crane: 'Modul · Holzkran',
   hall: 'Modul · Sägehalle',
   engine: 'Modul · Maschinenhaus',
   storage: 'Modul · Holzlager',
@@ -37,6 +39,18 @@ export function sawmillParts(variant: SawmillVariant): Part[] {
       selection: point(-6, 0, 3),
     },
   };
+  if (variant === 'crane')
+    return [
+      root,
+      ...[...boardCraneBase(4, true), ...craneMotion(6, 0.67, 1.8)].map(
+        (p, i) => ({
+          id: p.id + ':' + i,
+          origin: p.position,
+          yaw: p.angle,
+          shapes: p.shapes,
+        }),
+      ),
+    ];
   const hall = [...hallBody(), ...sawmillFacades(), ...sawmillRoofs('hall')];
   const engine = [...engineBody(), ...sawmillRoofs('engine')];
   const storage = sawmillYard();

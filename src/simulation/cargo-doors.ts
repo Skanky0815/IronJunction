@@ -114,7 +114,7 @@ export function loadingDoorSide(
   if (!pose || !stationary(s, o.vehicleId) || !s.network.edges[o.site])
     return null;
   const parts = occupied.filter((p) => p.vehicleId === o.vehicleId);
-  const zone = occupiedSection(s.network, o.site, parts);
+  const zone = occupiedSection(s.network, o.site, parts, o.commodity);
   if (!zone?.side) return null;
   return zone.side * pose.direction * s.vehicles[o.vehicleId].facing;
 }

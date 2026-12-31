@@ -1,5 +1,5 @@
 import { cargoReviewCases } from '../cargo-review-cases';
-import { cargoReviewState } from '../cargo-review-state';
+import { boardCraneReview, cargoReviewState } from '../cargo-review-state';
 import { LOADING_START } from '../loading-world';
 import { cargoWagonClasses } from '../../simulation/wagon-classes';
 import { loadKind, wagonVehicle } from '../../simulation/wagon-vehicles';
@@ -135,6 +135,7 @@ const freightLevels = (): TestLevel[] => [
 
 export const levels = (): TestLevel[] => [
   ...freightLevels(),
+  ...timberLevels(),
   {
     id: 'molkerei',
     title: { name: 'Grafikprobe', kind: 'Milchkannen und Flaschenkästen' },
@@ -188,4 +189,32 @@ function fishLoading() {
   );
   s.paused = false;
   return s;
+}
+
+function timberLevels(): TestLevel[] {
+  return [
+    {
+      id: 'holzplatz-beladen',
+      title: { name: 'Kleinwalde', kind: 'Rundholz aufladen' },
+      build: () => atRamp('smlpr-rundholz-kwLogs-lindenau'),
+    },
+    {
+      id: 'stamm-entladen',
+      title: { name: 'Sägewerk', kind: 'Rundholz abladen' },
+      build: () => atRamp('smlpr-rundholz-lindenau-saw'),
+    },
+    {
+      id: 'bretter-beladen',
+      title: { name: 'Sägewerk', kind: 'Schnittholz verladen' },
+      build: () =>
+        boardCraneReview(
+          cargoReviewCases().find(
+            (c) => c.key === 'smlpr-schnittholz-saw-westhafen',
+          )!,
+          cargoReviewCases().find(
+            (c) => c.wagon.key === 'g' && c.commodity === 'Stückgut',
+          )!,
+        ),
+    },
+  ];
 }

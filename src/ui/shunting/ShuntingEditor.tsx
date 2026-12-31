@@ -107,7 +107,7 @@ function DraftRow({
   onDraft,
   i,
 }: Pick<DraftProps, 'state' | 'draft' | 'onDraft'> & { i: number }) {
-  const title = stepTitle(draft[i], state.network);
+  const title = stepTitle(draft[i], state.network, state);
   const buttons: [string, string, boolean, () => ShuntStep[]][] = [
     ['↑', 'nach oben', i === 0, () => move(draft, i, -1)],
     ['↓', 'nach unten', i === draft.length - 1, () => move(draft, i, 1)],

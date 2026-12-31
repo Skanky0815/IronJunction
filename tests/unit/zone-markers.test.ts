@@ -56,7 +56,7 @@ describe('zone markers in Falkenried', () => {
   it('follows every single loading zone', () => {
     for (const site of ['saw', 'sawLogs'] as const) {
       const zone = loadingZone(network, site),
-        own = bySite(site);
+        own = bySite(site).filter((m) => m.style === 'stones');
       expect(own[0].distance).toBe(zone.low);
       expect(own.at(-1)!.distance).toBe(zone.high);
       expect(own.length).toBe(
@@ -119,12 +119,19 @@ describe('zone marker models', () => {
 });
 
 describe('shortened zones', () => {
-  it('limits the sawmill zone to the hall and the shed', () => {
+  it('separates the timber crane from incoming goods', () => {
     const length = network.edges.saw.geometry.length;
     expect(loadingZone(network, 'saw')).toMatchObject({
-      low: length - 105,
-      high: length - 62,
+      low: length - 80,
+      high: length - 37,
     });
+    const crane = loadingZone(network, 'saw', 'Schnittholz');
+    expect(
+      bySite('saw')
+        .filter((m) => m.style === 'ends')
+        .map((m) => m.distance),
+    ).toEqual([crane.low, crane.high]);
+    expect(crane).toMatchObject({ low: length - 120, high: length - 100 });
   });
 
   it('limits the quarry zone to the chute', () => {
@@ -140,8 +147,12 @@ describe('loading plates', () => {
     for (const plate of equipmentNameplates(network).filter(
       (p) => p.kind === 'loading',
     )) {
-      const site = plate.id,
-        zone = loadingZone(network, site),
+      const [site, role] = plate.id.split(':'),
+        zone = loadingZone(
+          network,
+          site,
+          role === 'boards' ? 'Schnittholz' : undefined,
+        ),
         p = sample(network.edges[site].geometry, (zone.low + zone.high) / 2),
         across =
           (plate.anchor.x - p.x) * -Math.sin(p.angle) +

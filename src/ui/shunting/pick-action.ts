@@ -1,3 +1,4 @@
+import { pointStep } from '../../simulation/point-loading';
 import { hasShuntLimit } from '../../simulation/operating-track-spans';
 import type { GameState, ShuntStep } from '../../shared/types';
 import type { MapPick, PointerAction } from '../../rendering/world-view-types';
@@ -35,6 +36,7 @@ function detail(state: GameState, step: ShuntStep) {
 }
 
 function title(step: ShuntStep, state: GameState) {
+  if (step.kind === 'load' && pointStep(state, step.orderIds)) return 'Beladen';
   return step.kind === 'load' || step.kind === 'unload'
     ? cargoActionTitle(step.kind, step.site, state.network)
     : TITLES[step.kind];

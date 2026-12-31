@@ -3,7 +3,7 @@ import type { LoadingSection } from '../levels/loading';
 import { SWITCH_MARGIN } from './trackwork-primitives';
 import type { TrackOccupancy } from './track';
 import { siteSide } from './industries';
-import type { LoadingSite, Network } from '../shared/types';
+import type { Commodity, LoadingSite, Network } from '../shared/types';
 import { coalDeliveryZone } from './coal-sites';
 export {
   QUARRY_CHUTE_REACH,
@@ -12,10 +12,19 @@ export {
 export function hasLoadingSite(n: Network, site: LoadingSite) {
   return !!n.edges[site] && !!loadingSection(site, n);
 }
-export function loadingZone(n: Network, site: LoadingSite) {
+export function loadingZone(
+  n: Network,
+  site: LoadingSite,
+  commodity?: Commodity,
+) {
   const section = loadingSection(site, n);
   if (!section || !n.edges[site]) throw Error('Unbekannte Ladezone: ' + site);
-  const { low, high } = zoneBounds(n, site, section);
+  const crane = commodity === 'Schnittholz' ? section.boardCrane : undefined;
+  const { low, high } = zoneBounds(
+    n,
+    site,
+    crane ? { ...section, bounds: { kind: 'chute', ...crane } } : section,
+  );
   return {
     low: Math.max(0, low),
     high: Math.min(n.edges[site].geometry.length, high),
@@ -28,11 +37,12 @@ export function occupiedSection(
   n: Network,
   site: LoadingSite,
   parts: TrackOccupancy[],
+  commodity?: Commodity,
 ) {
   const id = parts[0]?.edgeId as LoadingSite | undefined;
   if (id !== site && (!id || loadingSection(id, n)?.main !== site)) return null;
   if (!id || !hasLoadingSite(n, id)) return null;
-  const zone = loadingZone(n, id);
+  const zone = loadingZone(n, id, commodity);
   return parts.every(
     (p) => p.edgeId === id && p.low >= zone.low && p.high <= zone.high,
   )
@@ -106,6 +116,12 @@ function zoneBounds(n: Network, site: LoadingSite, section: LoadingSection) {
       return coalDeliveryZone(n, site);
   }
 }
-export function loadingZoneHint(site: LoadingSite, n: Network) {
+export function loadingZoneHint(
+  site: LoadingSite,
+  n: Network,
+  commodity?: Commodity,
+) {
+  if (commodity === 'Schnittholz' && loadingSection(site, n)?.boardCrane)
+    return 'am Holzkran auf der Zufahrtsseite';
   return loadingSection(site, n)?.hint ?? '';
 }

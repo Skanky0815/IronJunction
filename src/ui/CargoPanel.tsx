@@ -1,3 +1,4 @@
+import { boardCraneOrder } from '../simulation/point-loading';
 import { CargoSummaries } from './CargoSummaries';
 import { quarryOrders } from '../simulation/quarry-loading';
 import type { CargoOrder, Command, Consist, GameState } from '../shared/types';
@@ -124,6 +125,8 @@ function parkedHint(state: GameState, orders: CargoOrder[]) {
 
 function waitHint(state: GameState, orders: CargoOrder[]) {
   if (orders.some((o) => o.phase === 'working')) return null;
+  if (orders.some((o) => o.phase === 'pending' && boardCraneOrder(state, o)))
+    return 'Lok angekuppelt lassen und als Rangierfahrt die Ladearbeiten am Holzkran starten.';
   return parkedHint(state, orders) ?? cargoHint(state, orders) ?? PARK_HINT;
 }
 

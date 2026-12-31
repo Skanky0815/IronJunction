@@ -1,0 +1,71 @@
+import { cargoSpec } from '../simulation/wagon-classes';
+import type { Vehicle } from '../shared/types';
+import { flatWagonSpec } from './flat-wagon-spec';
+import { flatWagonVariant } from './flat-wagon-vehicle';
+import { boardCraneBase, craneMotion } from './board-crane';
+import { boardCraneSite } from './board-crane-placement';
+import { boardCraneOrder } from '../simulation/point-loading';
+
+import type { GameState } from '../shared/types';
+import { gpuActive, gpuLift } from './gpu/gpu-routing';
+import { turnObject } from './gpu/gpu-turn';
+import { personnelDrawing } from './personnel-drawing';
+import { animateLoading } from './loading-animation';
+import { RAIL_LEVEL } from './track-style';
+import type { DisplayPool } from './display-pool';
+import type { Container } from './scene';
+import type { MaterialPalette } from './coal-materials';
+
+export function drawBoardCrane(
+  s: GameState,
+  pool: DisplayPool<Container>,
+  materials: MaterialPalette,
+) {
+  const site = boardCraneSite(s.network);
+  if (!site) return;
+  const order = s.orders.find(
+    (o) => o.phase === 'working' && boardCraneOrder(s, o),
+  );
+  const yaw = site.angle + Math.PI;
+  const share = order ? 1 - order.remaining / order.duration : 0;
+  const layers = Math.ceil((1 - share) * 4) * 2;
+  const key = [site.z, yaw, order?.id, layers].join('/');
+  const crane = pool.take('saw:board-crane', key, () =>
+    craneDrawing(layers, !!order, yaw, site.z, materials),
+  );
+  crane.position.set(site.x, site.y);
+  const deck = order ? boardHeight(s.vehicles[order.vehicleId]) : 0;
+  const time = order
+    ? share * Math.max(1, Math.round(order.duration / 18)) * 18
+    : 0;
+  const build = (t: number) =>
+    craneMotion(t, 0.15 + layers * 0.13, deck, site.z);
+  animateLoading(crane, build, time, yaw, materials);
+  if (gpuActive()) turnObject(crane, yaw);
+}
+
+function craneDrawing(
+  layers: number,
+  staffed: boolean,
+  yaw: number,
+  z: number,
+  materials: MaterialPalette,
+) {
+  return gpuLift(z, () =>
+    personnelDrawing(
+      boardCraneBase(layers, staffed),
+      gpuActive() ? 0 : yaw,
+      'Holzkran',
+      materials,
+    ),
+  );
+}
+
+function boardHeight(v: Vehicle) {
+  const variant = flatWagonVariant(v);
+  const spec = variant && flatWagonSpec(variant);
+  const floor = spec && spec.bayPlatform ? spec.floor + 0.1 : 1.42;
+  const capacity = cargoSpec(v.model, 'Schnittholz')?.amount ?? v.capacity;
+  const layers = v.load <= 0 ? 0 : v.load < capacity * 0.75 ? 2 : 5;
+  return RAIL_LEVEL + floor + layers * 0.13;
+}

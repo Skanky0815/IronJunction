@@ -1,3 +1,4 @@
+import { pointStep } from './point-loading';
 import { inDepot } from './service';
 import { overSlagPit } from './slag-pit';
 import { refreshDispatch } from './shunting-dispatch';
@@ -138,7 +139,7 @@ function begin(s: GameState, c: Consist, step: ShuntStep, loco: string) {
     return null;
   if (serviceStep(step))
     return shunt(s, c) ?? attempt(s, serviceCommand(step, loco));
-  if (cargoStep(step) && zoneCargoSite(step.site, s))
+  if (cargoStep(step) && parkWagons(s, step))
     return shunt(s, c) ?? beginZoneCargo(s, c, step);
   if (cargoStep(step))
     return (
@@ -171,7 +172,12 @@ function beginZoneCargo(s: GameState, c: Consist, step: CargoStep) {
   } catch (error) {
     return error instanceof Error ? error.message : 'Ladeschritt offen.';
   }
-  const goal = zoneGoal(s, c, step.site);
+  const goal = zoneGoal(
+    s,
+    c,
+    step.site,
+    s.orders.find((o) => step.orderIds.includes(o.id))?.commodity,
+  );
   if (!goal) return 'Ladezone in dieser Lage nicht erreichbar.';
   return drive(s, c, goal.edgeId, goal.distance);
 }
@@ -205,7 +211,7 @@ function detached(c: Consist, wagonIds: string[]): Check {
 
 function check(s: GameState, c: Consist, step: ShuntStep): Check {
   if (serviceStep(step)) return serviceProgress(s, c, moving(c), step);
-  if (cargoStep(step) && zoneCargoSite(step.site, s))
+  if (cargoStep(step) && parkWagons(s, step))
     return checkZoneCargo(s, c, step, () => parkZoneWagons(s, c, step));
   if (cargoStep(step)) return checkShuntingCargo(s, c, step);
   if (step.kind === 'drive' && !moving(c) && !atDriveGoal(s, c, step))
@@ -313,4 +319,8 @@ function runOrder(s: GameState, o: ShuntingOrder) {
 
 export function tickShunting(s: GameState) {
   for (const o of s.shunting) if (o.status === 'running') runOrder(s, o);
+}
+
+function parkWagons(s: GameState, step: CargoStep) {
+  return zoneCargoSite(step.site, s) && !pointStep(s, step.orderIds);
 }

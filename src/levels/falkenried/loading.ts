@@ -5,16 +5,17 @@ import {
   villageRamp,
   type LoadingPlan,
 } from '../loading-kit';
-export const sawZone = { from: 62, to: 105 };
+export const sawZone = { from: 37, to: 80 };
 export const shedZone = { from: 16, to: 64 };
 export const TOWN_COAL_ZONE_LENGTH = 21;
 export const falkenriedLoading: LoadingPlan = {
   saw: {
     approach: 'Zum',
-    plate: 'Ladestelle · Schnittholz',
+    plate: 'Entladung · Stückgut',
+    boardCrane: { offset: 110, reach: 10, plate: 'Holzkran · Schnittholz' },
     marker: 'stones',
     bounds: { kind: 'end', ...sawZone },
-    hint: 'vor Sägehalle und Schuppen, zwischen den Steinen',
+    hint: 'im Stückgutbereich Richtung Prellbock',
   },
   sawLogs: {
     approach: 'Zum',

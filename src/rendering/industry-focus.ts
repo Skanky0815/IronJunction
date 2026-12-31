@@ -2,7 +2,6 @@ import { networkLevel, type LevelData } from '../levels/catalog';
 import type { GameState, IndustryId, Network, Point } from '../shared/types';
 import { coalCraneSites } from '../simulation/coal-sites';
 import { siteIndustry } from '../simulation/industries';
-import { loadingZone } from '../simulation/loading-zones';
 import {
   heightAt,
   groundLevel,
@@ -42,11 +41,11 @@ function trackAnchor(n: Network, id: string, d: number, side = 0): Anchor {
 const sections = memoByNetwork((n: Network) => {
   const level = networkLevel(n);
   if (!level) return [];
-  return loadingLayout(n).flatMap(({ site }) => {
+  return loadingLayout(n).flatMap(({ site, zone }) => {
     const owner = siteIndustry(site, n);
     if (!owner || owner.external) return [];
     const hit = level.map.loadingHits?.find((h) => h.id === owner.id);
-    const { low, high, side } = loadingZone(n, site);
+    const { low, high, side } = zone;
     if (high <= low) return [];
     const offset = hit ? ((hit.inner + hit.outer) * side) / 2 : 0;
     const center = trackAnchor(n, site, (low + high) / 2, offset);

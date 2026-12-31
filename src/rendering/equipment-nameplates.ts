@@ -8,7 +8,6 @@ import {
   turnoutEquipmentAnchors,
 } from './tracks/turnout-anchors';
 import { bedHeight } from './tracks/track3d/track3d-bed-height';
-import { loadingZone } from '../simulation/loading-zones';
 import { railAnchor } from './track-projection';
 import { switchPoint } from '../simulation/interlocking-order';
 import { toScreenAt } from './camera-transform';
@@ -26,21 +25,22 @@ export type EquipmentPlate = {
 export const LOADING_PLATE_OFFSET = 3;
 
 function loadingPlates(n: Network): EquipmentPlate[] {
-  return loadingLayout(n).flatMap(({ site, section }): EquipmentPlate[] => {
-    if (!section.plate) return [];
-    const zone = loadingZone(n, site),
-      distance = (zone.low + zone.high) / 2,
-      geometry = n.edges[site].geometry,
-      side = (zone.side || 0) * LOADING_PLATE_OFFSET;
-    return [
-      {
-        id: site,
-        kind: 'loading' as const,
-        text: section.plate,
-        anchor: railAnchor(geometry, distance, side),
-      },
-    ];
-  });
+  return loadingLayout(n).flatMap(
+    ({ site, section, zone, id }): EquipmentPlate[] => {
+      if (!section.plate) return [];
+      const distance = (zone.low + zone.high) / 2,
+        geometry = n.edges[site].geometry,
+        side = (zone.side || 0) * LOADING_PLATE_OFFSET;
+      return [
+        {
+          id,
+          kind: 'loading' as const,
+          text: section.plate,
+          anchor: railAnchor(geometry, distance, side),
+        },
+      ];
+    },
+  );
 }
 
 const MAST_TOP = { semaphore: 7.2, ground: 1.4, distant: 3.2 };

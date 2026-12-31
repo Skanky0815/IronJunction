@@ -19,7 +19,7 @@ const ACTIONS: [PointerActionKind, string, string][] = [
   [
     'load',
     'Zum Beladen abstellen',
-    'Die Wagen zum Beladen bereitstellen. An der Schütte bleibt die Lok angekuppelt. Mit ausgewählter Lok auf die gewünschte Schütte klicken. Jede Schütte kann jeweils einen Verband beladen.',
+    'Die Wagen zum Beladen bereitstellen. Am Holzkran und an der Schütte bleibt die Lok angekuppelt. Mit ausgewählter Lok auf die gewünschte Schütte klicken. Jede Schütte kann jeweils einen Verband beladen.',
   ],
   [
     'unload',

@@ -1,3 +1,4 @@
+import { pointLoading } from './point-loading';
 import type { CargoStep } from '../shared/shunting-types';
 import type { CargoOrder, Consist, GameState } from '../shared/types';
 import {
@@ -85,7 +86,7 @@ export function startStationCargo(
   c.stopReason = 'destination';
   const pending = orders.filter((o) => o.phase !== 'ready');
   if (!pending.length) return;
-  if (loadingFacility(command.step.site, s)?.handling === 'quarry')
+  if (pending.some((o) => pointLoading(s, o)))
     return startQuarryLoading(
       s,
       c,

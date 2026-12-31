@@ -1,3 +1,4 @@
+import { boardCraneOrder } from '../../simulation/point-loading';
 import { vehiclePoses } from '../../simulation/track';
 import type { Command, GameState, ShuntStep } from '../../shared/types';
 import type { MapPick, PointerAction } from '../../rendering/world-view-types';
@@ -115,9 +116,10 @@ function cargoArrivalHint(
   return {
     kind: order.operation,
     title: unload ? 'Zum Entladen zustellen' : 'Zum Beladen zustellen',
-    detail: facility?.requiresLocomotive
-      ? 'Hier anhalten und den Ladeauftrag starten.'
-      : 'Hier anhalten und die Wagen abkuppeln.',
+    detail:
+      facility?.requiresLocomotive || boardCraneOrder(state, order)
+        ? 'Hier anhalten und den Ladeauftrag starten.'
+        : 'Hier anhalten und die Wagen abkuppeln.',
   };
 }
 

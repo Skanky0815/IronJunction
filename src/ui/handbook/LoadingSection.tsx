@@ -13,8 +13,12 @@ export function LoadingSection() {
         <li>
           Stelle den Wagen vollständig in die markierte Zone und kupple ihn ab.
           Nach fünf Minuten ohne Lok beginnt die Ladearbeit innerhalb der
-          Verladezeit. Bei einer Verladung mit Lok folgst du stattdessen dem
-          Hinweis „Ladearbeiten starten“.
+          Verladezeit. Am Sägewerk Falkenried entlädst du Stückgut hinten
+          Richtung Prellbock. Schnittholz wird vorn am Holzkran geladen. Bei
+          offenen Flach- und Rungenwagen bleibt die Lok wie an der
+          Schotterschütte angekuppelt. Wähle die Lok als Rangierfahrt und klicke
+          auf den Kranmast oder „Ladearbeiten starten“. Die Lok stellt die Wagen
+          einzeln unter den Kran.
         </li>
       </ol>
       <p>

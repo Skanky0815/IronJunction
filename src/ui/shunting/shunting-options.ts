@@ -1,3 +1,4 @@
+import { pointStep } from '../../simulation/point-loading';
 import { signalName } from '../../shared/signal-labels';
 import { hasShuntLimit } from '../../simulation/operating-track-spans';
 import { slagPitSpan } from '../../simulation/slag-pit';
@@ -81,7 +82,13 @@ export function detachGroups(
     }));
 }
 
-export function stepTitle(step: ShuntStep, network: Network) {
+export function stepTitle(
+  step: ShuntStep,
+  network: Network,
+  state?: GameState,
+) {
+  if (state && step.kind === 'load' && pointStep(state, step.orderIds))
+    return 'Beladen ' + step.label;
   if (step.kind === 'smokebox') return 'Rauchkammer reinigen · ' + step.label;
   if (step.kind === 'deslag') return 'Entschlacken · ' + step.label;
   if (step.kind === 'sand') return 'Besanden am Sandturm';

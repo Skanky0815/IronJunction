@@ -1,4 +1,4 @@
-import { isQuarry } from '../simulation/industries';
+import { pointLoading } from '../simulation/point-loading';
 import { ownVehicle } from '../simulation/prices';
 import type { Consist, GameState } from '../shared/types';
 import { shape } from './save-shape';
@@ -24,9 +24,7 @@ function validQueue(s: GameState, c: Consist) {
         (o) =>
           o.id === id &&
           o.site === site &&
-          isQuarry(s, o.site) &&
-          o.operation === 'load' &&
-          o.commodity === 'Schotter' &&
+          pointLoading(s, o) &&
           c.vehicleIds.includes(o.vehicleId),
       ),
     ) &&
@@ -88,7 +86,7 @@ export function validateQuarry(s: GameState) {
 }
 function validateWorkingOrders(s: GameState, active: Consist[]) {
   for (const o of s.orders.filter(
-    (o) => isQuarry(s, o.site) && o.phase === 'working',
+    (o) => pointLoading(s, o) && o.phase === 'working',
   ))
     if (
       !active.some(

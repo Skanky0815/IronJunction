@@ -1,7 +1,7 @@
 import { useChangeSound } from '../sound/useSounds';
 import { useReducer, useState } from 'react';
 import type {
-  Network,
+  GameState,
   ShuntingOrder,
   ShuntingStatus,
 } from '../../shared/types';
@@ -18,9 +18,9 @@ const STATUS: Record<ShuntingStatus, string> = {
   cancelled: 'abgebrochen',
 };
 
-type StepStateProps = { order: ShuntingOrder; network: Network };
+type StepStateProps = { order: ShuntingOrder; state: GameState };
 
-function StepState({ order, network }: StepStateProps) {
+function StepState({ order, state }: StepStateProps) {
   return (
     <ol className="shunting-steps" aria-label="Schritte des Rangierauftrags">
       {order.steps.map((step, i) => {
@@ -36,7 +36,7 @@ function StepState({ order, network }: StepStateProps) {
             className={state}
             aria-current={state === 'current' ? 'step' : undefined}
           >
-            <span>{stepTitle(step, network)}</span>
+            <span>{stepTitle(step, state.network, state)}</span>
             {state === 'current' && order.reason && (
               <small>{order.reason}</small>
             )}
@@ -123,7 +123,7 @@ function OrderView(props: {
 }) {
   return (
     <>
-      <StepState order={props.order} network={props.ctx.state.network} />
+      <StepState order={props.order} state={props.ctx.state} />
       <Controls {...props} />
     </>
   );

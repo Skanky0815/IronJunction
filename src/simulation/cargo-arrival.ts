@@ -1,5 +1,6 @@
+import { boardCraneOrder } from './point-loading';
 import type { CargoOrder, Consist, GameState } from '../shared/types';
-import { orderPositioned } from './cargo';
+import { inZone, orderPositioned } from './cargo';
 import type { Goal } from './engine-guards';
 import { canWorkOrder } from './economy-wagons';
 import { sample } from './geometry';
@@ -26,7 +27,7 @@ function nearbyOrders(s: GameState, c: Consist, goal: Goal) {
     if (!canWorkOrder(s.vehicles[order.vehicleId], order, s)) return false;
     return loadingSections(order.site, s.network).some((site) => {
       if (!s.network.edges[site]) return false;
-      const { low, high } = loadingZone(s.network, site);
+      const { low, high } = loadingZone(s.network, site, order.commodity);
       const center = sample(s.network.edges[site].geometry, (low + high) / 2);
       return (
         Math.hypot(point.x - center.x, point.y - center.y) <=
@@ -75,5 +76,7 @@ export function cargoAtArrival(
   const arrival = projectedArrival(s, c, goal);
   if (!arrival) return [];
   const preview = { ...s, consists: [arrival] };
-  return orders.filter((o) => orderPositioned(preview, o));
+  return orders.filter((o) =>
+    boardCraneOrder(s, o) ? inZone(preview, o) : orderPositioned(preview, o),
+  );
 }

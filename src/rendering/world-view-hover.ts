@@ -11,7 +11,11 @@ import { hoverCoaling } from './world-view-coal-pointer';
 import { pickSelection } from './world-view-pick';
 import { mapPickAt } from './map-pick-target';
 import type { Point } from '../shared/types';
-import { hasCoaling, hasQuarry, hasWaterCrane } from './world-view-facilities';
+import {
+  hasCoaling,
+  hasPointLoader,
+  hasWaterCrane,
+} from './world-view-facilities';
 
 export function resetPointer(ctx: WorldContext) {
   ctx.app.canvas.title = '';
@@ -96,7 +100,7 @@ function hoverObject(ctx: WorldContext, camera: Camera, event: PointerEvent) {
   const { network } = ctx;
   const p = eventToWorld(camera.view, ctx.element, event);
   return (
-    (hasQuarry(network) && hoverQuarry(ctx, camera, event)) ||
+    (hasPointLoader(network) && hoverQuarry(ctx, camera, event)) ||
     hoverCoupler(ctx, camera, event) ||
     hoverHandSwitch(ctx, camera, event) ||
     outdoorPointer(ctx, p, camera.view.scale, false) ||

@@ -2,11 +2,12 @@ import { eventToWorld } from './camera-transform';
 import type { Point } from '../shared/types';
 import type { WorldContext } from './world-view-types';
 import type { Camera } from './world-view-camera';
+import { boardCraneAt } from './board-crane-placement';
 import { quarryAt } from './quarry-placement';
 
 function selectedConsist(ctx: WorldContext, p: Point) {
   const { state, selection, mode } = ctx.props.current;
-  const site = quarryAt(ctx.network, p);
+  const site = quarryAt(ctx.network, p) ?? boardCraneAt(ctx.network, p);
   if (
     mode !== 'select' ||
     selection?.kind !== 'vehicle' ||

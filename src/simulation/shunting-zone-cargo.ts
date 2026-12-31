@@ -1,5 +1,10 @@
 import type { CargoStep } from '../shared/shunting-types';
-import type { Consist, GameState, LoadingSite } from '../shared/types';
+import type {
+  Commodity,
+  Consist,
+  GameState,
+  LoadingSite,
+} from '../shared/types';
 
 import { loadingZone, occupiedSection } from './loading-zones';
 import { consistLength, locate, occupancy, routeTo } from './track';
@@ -15,8 +20,13 @@ function starts(s: GameState, c: Consist) {
   return [front, { ...back, direction: -back.direction as 1 | -1 }];
 }
 
-export function zoneGoal(s: GameState, c: Consist, site: LoadingSite) {
-  const zone = loadingZone(s.network, site);
+export function zoneGoal(
+  s: GameState,
+  c: Consist,
+  site: LoadingSite,
+  commodity?: Commodity,
+) {
+  const zone = loadingZone(s.network, site, commodity);
   const ends: [number, 1 | -1][] = [
     [zone.high - END_CLEARANCE, 1],
     [zone.low + END_CLEARANCE, -1],
@@ -38,7 +48,7 @@ export function zoneOrdersPlaced(s: GameState, c: Consist, step: CargoStep) {
     const parts = occupied.filter((p) => p.vehicleId === o.vehicleId);
     return (
       parts[0]?.edgeId === step.site &&
-      !!occupiedSection(s.network, o.site, parts)
+      !!occupiedSection(s.network, o.site, parts, o.commodity)
     );
   });
 }

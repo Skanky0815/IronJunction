@@ -1,3 +1,4 @@
+import { pointLoading } from './point-loading';
 import type { CargoOrder, GameState } from '../shared/types';
 import { checkStockWait, quarryWaiting } from './stock-radio';
 import { cargoReason, cargoWaitReason } from './cargo';
@@ -6,7 +7,7 @@ import { reportableWait } from './cargo-stock';
 import { settleUnloaded } from './settlement';
 import { hasLocomotive } from './engine-guards';
 import { emit } from './engine-events';
-import { isQuarry, openAt, siteIndustry, siteAt } from './industries';
+import { openAt, siteIndustry, siteAt } from './industries';
 import { loadingFacility } from './station-loading';
 import {
   needsGang,
@@ -27,6 +28,7 @@ export function parkedForCargo(s: GameState, o: CargoOrder) {
     o.phase === 'pending' &&
     !o.held &&
     !loadingFacility(o.site, s)?.requiresLocomotive &&
+    !pointLoading(s, o) &&
     !!c &&
     !c.offstage &&
     !hasLocomotive(s, c) &&
@@ -73,7 +75,8 @@ function startGangWork(s: GameState, ready: CargoOrder[]) {
 function pauseBlocked(s: GameState) {
   for (const o of s.orders) {
     if (o.phase !== 'working' || !needsGang(o, s)) continue;
-    if (loadingFacility(o.site, s)?.requiresLocomotive) continue;
+    if (loadingFacility(o.site, s)?.requiresLocomotive || pointLoading(s, o))
+      continue;
     const reason = cargoWaitReason(s, o);
     if (!reason) continue;
     if (o.operation === 'unload') settleUnloaded(s, o);
@@ -93,7 +96,7 @@ export function tickParkedCargo(s: GameState, dt: number) {
     const due =
       o.parkedAt !== undefined &&
       Math.floor(s.time) - o.parkedAt >= PARKED_CARGO_DELAY;
-    const active = isQuarry(s, o.site)
+    const active = pointLoading(s, o)
       ? quarryWaiting(s, o)
       : due || o.phase === 'working';
     const reason =

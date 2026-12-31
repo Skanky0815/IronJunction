@@ -1,3 +1,4 @@
+import { boardCraneOrder } from '../simulation/point-loading';
 import { setViewAngle } from './modular/assembly';
 import { handSwitchHandles } from './hand-switch-hit';
 import { lanternBase } from './track-projection';
@@ -42,6 +43,7 @@ export function focusTestLevel(ctx: WorldContext, camera: Camera) {
   );
   if (
     (level.split(':')[0] === 'ladepruefung' ||
+      level === 'bretter-beladen' ||
       level === 'hoerprobe-schotterwerk') &&
     focusQuarryReview(ctx, camera, poses)
   )
@@ -67,7 +69,9 @@ function focusQuarryReview(
   poses: VehiclePose[],
 ) {
   const { state } = ctx.props.current;
-  const order = state.orders.find((o) => isQuarry(state, o.site));
+  const order = state.orders.find(
+    (o) => isQuarry(state, o.site) || boardCraneOrder(state, o),
+  );
   const wagon = poses.find((pose) => pose.id === order?.vehicleId);
   if (!wagon) return false;
   const scale = Math.min(20, (ctx.element.clientWidth - 35) / 30);

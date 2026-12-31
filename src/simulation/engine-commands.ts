@@ -366,7 +366,7 @@ export function dispatchCommand(
     throw Error('Drehscheibe dreht noch.');
   const direct = 'consistId' in command ? own : undefined;
   if (!context.automatic && direct?.quarry && command.type !== 'stop')
-    throw Error('Schotterverladung zuerst anhalten.');
+    throw Error('Einzelverladung zuerst anhalten.');
   if (own?.uncoupling && !UNCOUPLING_ALLOWED.includes(command.type))
     throw Error(
       'Fritz kuppelt gerade ab. Der Zug bleibt stehen, bis er wieder auf der Bühne ist.',

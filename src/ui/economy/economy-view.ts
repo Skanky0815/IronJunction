@@ -1,3 +1,4 @@
+import { boardCraneOrder } from '../../simulation/point-loading';
 import { commodityName } from '../../shared/commodity-name';
 import { freightPlan, localDelivery } from '../../simulation/level-freight';
 import { exchangeYard } from '../../simulation/level-shunting';
@@ -81,6 +82,8 @@ function wagonBlocker(s: GameState, t: TransportOrder) {
   );
   if (placed && waiting) return waiting;
   if (localDelivery(s, t.to) && pending.length) return localHint(s, pending);
+  if (pending.some((o) => boardCraneOrder(s, o)))
+    return 'Lok angekuppelt lassen und Ladearbeiten starten. Die Lok rückt jeden Wagen zum Holzkran vor.';
   if (pending[0] && isQuarry(s, pending[0].site))
     return 'Lok mit offenen Wagen auswählen und Schotterwerk anklicken; Wagen werden einzeln beladen.';
   if (pending.length && freightPlan(s).placement)

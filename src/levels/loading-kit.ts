@@ -30,6 +30,7 @@ export type LoadingSection = {
   plate: string | null;
   marker?: 'stones' | 'ends' | 'none';
   markerOffset?: number;
+  boardCrane?: { offset: number; reach: number; plate: string };
   ramp?: LoadingRamp;
   loadingCrew?: boolean;
   role?: 'fireman' | 'brakeman';

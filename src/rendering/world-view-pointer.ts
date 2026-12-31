@@ -9,7 +9,11 @@ import { clickHandSwitch } from './world-view-hand-switch-pointer';
 import { clickCoaling } from './world-view-coal-pointer';
 import { clickCoupler } from './world-view-couplers';
 import { clickWaterCrane } from './world-view-crane-pointer';
-import { hasCoaling, hasQuarry, hasWaterCrane } from './world-view-facilities';
+import {
+  hasCoaling,
+  hasPointLoader,
+  hasWaterCrane,
+} from './world-view-facilities';
 import type { Point } from '../shared/types';
 import type { Camera } from './world-view-camera';
 import { mapPickAt } from './map-pick-target';
@@ -102,7 +106,7 @@ function click(ctx: WorldContext, camera: Camera, e: PointerEvent) {
   )
     return camera.follow.set(null);
   if (props.mode !== 'select') return clickPick(ctx, p, scale);
-  if (hasQuarry(ctx.network) && clickQuarry(ctx, p)) return;
+  if (hasPointLoader(ctx.network) && clickQuarry(ctx, p)) return;
   if (clickCoupler(ctx, p, view)) return;
   if (e.button === 0 && clickHandSwitch(ctx, p, scale))
     return camera.follow.set(null);

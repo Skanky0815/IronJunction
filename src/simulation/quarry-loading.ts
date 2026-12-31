@@ -1,4 +1,4 @@
-import { isQuarry } from './industries';
+import { pointLoading } from './point-loading';
 import { shuntingOwnsLoading } from './shunting-cargo';
 import { ownVehicle } from './prices';
 import type { CargoOrder, Consist, GameState } from '../shared/types';
@@ -22,13 +22,14 @@ export function quarryOrders(s: GameState, c: Consist) {
     s.orders.filter(
       (o) =>
         o.vehicleId === id &&
-        isQuarry(s, o.site) &&
-        o.operation === 'load' &&
-        o.commodity === 'Schotter' &&
+        pointLoading(s, o) &&
         o.phase === 'pending' &&
         s.vehicles[id].load < (o.plan ?? o.amount) - 1e-7,
     ),
   );
+}
+function loadingName(o?: CargoOrder) {
+  return o?.commodity === 'Schnittholz' ? 'Holzverladung' : 'Schotterverladung';
 }
 function current(s: GameState, c: Consist) {
   return quarryOrder(s, c)!;
@@ -58,7 +59,9 @@ export function startQuarryLoading(
   };
   emit(
     s,
-    'Schotterverladung: Wagen werden einzeln unter den mittleren Auslauf gestellt.',
+    orders[0].commodity === 'Schnittholz'
+      ? 'Holzkran: Die Lok rückt die Wagen einzeln vor.'
+      : 'Schotterverladung: Wagen werden einzeln unter den mittleren Auslauf gestellt.',
   );
 }
 export function stopQuarryLoading(s: GameState, c: Consist) {
@@ -86,10 +89,9 @@ function readyOrders(s: GameState, ids: string[]) {
 function next(s: GameState, c: Consist) {
   const q = c.quarry!;
   if (q.stopped || ++q.index >= q.orderIds.length) {
+    const title = loadingName(s.orders.find((o) => o.id === q.orderIds[0]));
     delete c.quarry;
-    c.status = q.stopped
-      ? 'Schotterverladung unterbrochen'
-      : 'Schotterverladung abgeschlossen';
+    c.status = title + (q.stopped ? ' unterbrochen' : ' abgeschlossen');
     if (q.stopped) emit(s, c.status, 'success');
     else reportCargoJob(s, readyOrders(s, q.orderIds));
     return;
@@ -112,7 +114,7 @@ function position(s: GameState, c: Consist, o: CargoOrder) {
   if (c.journey || c.target !== null || c.speed > 0) return;
   if (c.stopReason !== 'destination' || !underQuarry(s, o.vehicleId, o.site))
     throw Error(
-      'Verladung unterbrochen: Wagen hat den Auslauf nicht erreicht.',
+      'Verladung unterbrochen: Wagen hat die Ladestelle nicht erreicht.',
     );
   const reason = cargoReason(s, o);
   if (reason) throw Error(reason);
@@ -142,7 +144,7 @@ function advance(s: GameState, c: Consist, dt: number) {
   const wait = q.phase === 'load' ? cargoWaitReason(s, o) : null;
   c.status =
     wait ??
-    `Schotterverladung · Wagen ${q.index + 1}/${q.orderIds.length} · ${s.vehicles[o.vehicleId].load.toFixed(1)}/${o.plan ?? o.amount} t`;
+    `${loadingName(o)} · Wagen ${q.index + 1}/${q.orderIds.length} · ${s.vehicles[o.vehicleId].load.toFixed(1)}/${o.plan ?? o.amount} t`;
 }
 export function tickQuarryLoading(s: GameState, dt: number) {
   for (const c of s.consists) {
@@ -173,8 +175,8 @@ function checkStart(s: GameState, c: Consist, selected?: string[]) {
     automaticConsist(s, c) ||
     c.movementMode !== 'shunt'
   )
-    throw Error('Eigene Lok mit offenen Wagen als Rangierfahrt auswählen.');
-  if (c.quarry) throw Error('Die Schotterverladung ist bereits belegt.');
+    throw Error('Eigene Lok mit passenden Wagen als Rangierfahrt auswählen.');
+  if (c.quarry) throw Error('Die Verladeanlage ist bereits belegt.');
   if (
     !(selected && shuntingOwnsLoading(s, c, selected)) &&
     s.shunting.some(
@@ -198,13 +200,10 @@ function selectedOrders(
   if (selected && orders.length !== selected.length)
     throw Error('Wagenaufträge passen nicht zur Einzelverladung.');
   if (!orders.length)
-    throw Error(
-      'Kein offener Wagen mit unerledigtem Schotterauftrag im Verband.',
-    );
+    throw Error('Kein Wagen mit passendem Verladeauftrag im Verband.');
   const site = orders[0].site;
   if (selected && orders.some((o) => o.site !== site))
-    throw Error('Nur Wagen für dieselbe Schütte auswählen.');
-  if (quarryBusy(s, site))
-    throw Error('Die Schotterverladung ist bereits belegt.');
+    throw Error('Nur Wagen für dieselbe Verladeanlage auswählen.');
+  if (quarryBusy(s, site)) throw Error('Die Verladeanlage ist bereits belegt.');
   return orders.filter((o) => o.site === site);
 }

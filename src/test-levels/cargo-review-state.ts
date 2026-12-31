@@ -1,3 +1,4 @@
+import { pointLoading } from '../simulation/point-loading';
 import { ESS, isEsslingen } from '../shared/esslingen';
 import { beerNumber } from '../shared/beer-wagon';
 import type {
@@ -67,8 +68,12 @@ function scene(c: CargoReviewCase, station?: StationKey) {
   return { s, site };
 }
 
-function zoneCenter(s: GameState, site: LoadingSite) {
-  const zone = loadingZone(s.network, site);
+function zoneCenter(
+  s: GameState,
+  site: LoadingSite,
+  commodity: CargoReviewCase['commodity'],
+) {
+  const zone = loadingZone(s.network, site, commodity);
   return (zone.high + zone.low) / 2;
 }
 
@@ -97,17 +102,12 @@ function position(
   const v = reviewVehicle(c);
   v.facing = facing;
   v.kind = loadKind(c.wagon);
-  const l = site === 'mine' ? sampleFleet()['lok-01'] : null;
-  const head = l
-    ? quarrySite(s.network).distance + v.length / 2 + l.length - 22
-    : zoneCenter(s, site) +
-      v.length / 2 -
-      (site === 'goodsShed' && c.commodity === 'Bier' ? 14 : 0);
+  const { crane, l, head } = reviewPlacement(s, c, site, v);
   s.vehicles = l ? { [l.id]: l, [v.id]: v } : { [v.id]: v };
   s.consists.push(
     parked(
       CONSIST,
-      l ? [l.id, v.id] : [v.id],
+      l ? (crane ? [v.id, l.id] : [l.id, v.id]) : [v.id],
       site,
       head,
       `${siteIndustry(site, s).name} · ${c.commodity}`,
@@ -179,7 +179,7 @@ function quarryWork(s: GameState, done: () => boolean) {
   for (let i = 0; i < 1200 && !done(); i++) tick(s);
   s.paused = true;
   if (!done())
-    throw Error(s.events.at(-1)?.message ?? 'Schotterverladung steht.');
+    throw Error(s.events.at(-1)?.message ?? 'Einzelverladung steht.');
 }
 
 function finishQuarryReview(s: GameState) {
@@ -189,7 +189,7 @@ function finishQuarryReview(s: GameState) {
   applyCommand(s, {
     type: 'driveTo',
     consistId: c.id,
-    edgeId: 'mine',
+    edgeId: c.path[0].edgeId,
     distance,
   });
   quarryWork(s, () => c.target === null && c.head >= distance - 1e-6);
@@ -197,18 +197,18 @@ function finishQuarryReview(s: GameState) {
 
 function progress(s: GameState, o: CargoOrder, stage: CargoReviewStage) {
   if (stage === 'start') {
-    if (o.site !== 'mine')
+    if (!pointLoading(s, o))
       o.parkedAt = Math.floor(s.time) - PARKED_CARGO_DELAY + 5;
     return;
   }
-  if (o.site === 'mine') {
+  if (pointLoading(s, o)) {
     applyCommand(s, { type: 'loadQuarry', consistId: CONSIST });
     quarryWork(s, () => o.phase === 'working');
   } else parkedWork(s, o);
   const elapsed = stage === 'arbeit' ? o.duration / 2 : o.duration;
   s.time += elapsed;
   tickCargo(s, elapsed);
-  if (stage === 'fertig' && o.site === 'mine') finishQuarryReview(s);
+  if (stage === 'fertig' && pointLoading(s, o)) finishQuarryReview(s);
   const expected = stage === 'arbeit' ? 'working' : 'ready';
   if (o.phase !== expected)
     throw Error(
@@ -232,4 +232,70 @@ export function cargoReviewState(
   progress(s, o, stage);
   updateTransports(s);
   return s;
+}
+
+export function boardCraneReview(
+  sample: CargoReviewCase,
+  goods: CargoReviewCase,
+) {
+  const s = cargoReviewState(sample, 'start', 1);
+  const c = s.consists[0],
+    first = s.orders[0];
+  const second = { ...reviewVehicle(sample), id: 'holz-2', number: 'Sml 2' };
+  second.kind = loadKind(sample.wagon);
+  second.facing = -1;
+  s.vehicles[second.id] = second;
+  c.vehicleIds.splice(1, 0, second.id);
+  const t = prepareTransport(s, sample, first.site);
+  const other = createWagonOrder(s, second, t, t.amount);
+  syncCargoVehicle(second, other, s);
+  storeState(s, 'saw', 'Schnittholz')!.amount = first.amount + other.amount;
+  applyCommand(s, { type: 'cargo', consistId: c.id });
+  quarryWork(s, () => first.phase === 'working');
+  const elapsed = first.duration - 15;
+  s.time += elapsed;
+  tickCargo(s, elapsed);
+  parkIncomingGoods(s, goods);
+  s.paused = false;
+  return s;
+}
+
+function parkIncomingGoods(s: GameState, goods: CargoReviewCase) {
+  const v = { ...reviewVehicle(goods), id: 'saw-goods' };
+  v.kind = loadKind(goods.wagon);
+  s.vehicles[v.id] = v;
+  const head = loadingZone(s.network, 'saw').low + v.length + 2;
+  s.consists.push(parked(v.id, [v.id], 'saw', head, 'Stückgut'));
+  const t = prepareTransport(
+    s,
+    { ...goods, route: ['lindenau', 'saw'] },
+    'saw',
+  );
+  const o = loadNeighbourOrder(s, v, t, t.amount);
+  syncCargoVehicle(v, o, s);
+  parkedWork(s, o);
+  updateTransports(s);
+}
+
+function reviewPlacement(
+  s: GameState,
+  c: CargoReviewCase,
+  site: LoadingSite,
+  v: ReturnType<typeof reviewVehicle>,
+) {
+  const crane =
+    c.commodity === 'Schnittholz' &&
+    (c.wagon.shape === 'flat' || c.wagon.shape === 'stake') &&
+    site === 'saw' &&
+    c.route[0] === 'saw';
+  const l = site === 'mine' || crane ? sampleFleet()['lok-01'] : null;
+  const head = l
+    ? quarrySite(s.network, site).distance +
+      v.length / 2 +
+      (crane ? 0 : l.length) -
+      22
+    : zoneCenter(s, site, c.commodity) +
+      v.length / 2 -
+      (site === 'goodsShed' && c.commodity === 'Bier' ? 14 : 0);
+  return { crane, l, head };
 }

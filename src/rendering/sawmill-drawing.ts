@@ -1,3 +1,4 @@
+import { personnelDrawing } from './personnel-drawing';
 import { SAWMILL_STOCK_PARTS } from './sawmill-stock';
 import { SAWMILL_GROUND } from './yard-grounds';
 import { facesCamera } from './gpu/gpu-routing';
@@ -23,6 +24,7 @@ export function createSawmill(
   ground = true,
   stock = true,
 ) {
+  if (variant === 'crane') return cranePreview(angle, materials);
   const object = new Container(),
     parts = drawnParts(variant, angle, stock);
   if (variant === 'complete' && ground) addGround(object, angle);
@@ -78,4 +80,13 @@ function paintFacades(
     materials,
   );
   object.addChild(openings);
+}
+
+function cranePreview(angle: number, materials: MaterialPalette) {
+  return personnelDrawing(
+    placedSawmillParts('crane'),
+    angle,
+    'Holzkran',
+    materials,
+  );
 }

@@ -1,5 +1,6 @@
+import { boardCraneOrder } from '../../simulation/point-loading';
 import { loadingSites, supportsStep } from '../../simulation/station-loading';
-import { sectionName } from '../../simulation/loading-siding';
+import { sectionName, loadingSection } from '../../simulation/loading-siding';
 import { loadingSections } from '../../simulation/loading-zones';
 import type { CargoOrder, GameState, ShuntStep } from '../../shared/types';
 import type { CargoStep } from '../../shared/shunting-types';
@@ -62,7 +63,9 @@ export function loadingOptions(
     draft.flatMap((step) => ('orderIds' in step ? step.orderIds : [])),
   );
   return loadingSites(state).flatMap((site) => {
-    const orders = matchingOrders(state, site, kind, ids, used);
+    const matches = matchingOrders(state, site, kind, ids, used);
+    const crane = matches.filter((o) => boardCraneOrder(state, o));
+    const orders = crane.length ? crane : matches;
     if (!orders.length) return [];
     return loadingSections(site, state.network)
       .filter((section) => supportsStep(state, { site: section, kind }))
@@ -78,7 +81,12 @@ function loadingOption(
   kind: CargoStep['kind'],
   orders: CargoOrder[],
 ) {
-  const name = sectionName(siteName, section, state.network);
+  const config = loadingSection(section, state.network);
+  const name = config?.boardCrane
+    ? orders[0].commodity === 'Schnittholz'
+      ? config.boardCrane.plate
+      : config.plate
+    : sectionName(siteName, section, state.network);
   const step: CargoStep = {
     kind,
     site: section,

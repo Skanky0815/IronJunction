@@ -2,7 +2,7 @@ import { Container } from './scene';
 import { ModelLayer } from './model-layer';
 import type { LoadingSite, Network } from '../shared/types';
 import { sample } from '../simulation/geometry';
-import { loadingZone } from '../simulation/loading-zones';
+import type { loadingZone } from '../simulation/loading-zones';
 import { gpuLift } from './gpu/gpu-routing';
 import { paintAssemblyParts } from './modular/drawing';
 import { bedHeight } from './tracks/track3d/track3d-bed-height';
@@ -44,10 +44,10 @@ function siteMarkers(
   network: Network,
   site: LoadingSite,
   section: LoadingSection,
+  zone: ReturnType<typeof loadingZone>,
   style: ZoneMarkerStyle,
 ): ZoneMarkerPlacement[] {
-  const zone = loadingZone(network, site),
-    geometry = network.edges[site].geometry,
+  const geometry = network.edges[site].geometry,
     side = zone.side || 1,
     edge = style === 'edge' ? section.ramp : undefined,
     offset =
@@ -72,8 +72,14 @@ export function zoneMarkerPlacements(
   network: Network,
   styles: Partial<Record<LoadingSite, ZoneMarkerStyle>> = {},
 ) {
-  return loadingLayout(network).flatMap(({ site, section }) =>
-    siteMarkers(network, site, section, styles[site] ?? markerStyle(section)),
+  return loadingLayout(network).flatMap(({ site, section, zone }) =>
+    siteMarkers(
+      network,
+      site,
+      section,
+      zone,
+      styles[site] ?? markerStyle(section),
+    ),
   );
 }
 

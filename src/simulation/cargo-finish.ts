@@ -26,6 +26,15 @@ function consistOf(s: GameState, o: CargoOrder) {
 }
 
 export function canFinishLoading(s: GameState, o: CargoOrder) {
+  const active = s.consists.find((c) => c.quarry?.orderIds.includes(o.id));
+  if (
+    active?.quarry &&
+    (active.quarry.orderIds[active.quarry.index] !== o.id ||
+      active.journey ||
+      active.target !== null ||
+      active.speed !== 0)
+  )
+    return false;
   return (
     o.operation === 'load' &&
     (o.phase === 'working' || o.phase === 'pending') &&
@@ -46,6 +55,12 @@ export function finishLoading(s: GameState, orderId: string) {
   syncCargoVehicle(s.vehicles[o.vehicleId], o, s);
   updateTransports(s);
   const c = consistOf(s, o);
+  const q = c.quarry;
+  if (q && q.orderIds[q.index] === o.id) {
+    q.phase = 'close';
+    q.elapsed = 0;
+    q.closeGate = 1;
+  }
   if (!cargoBusy(s, c)) c.status = 'Ladearbeiten abgeschlossen';
   reportCargo(s, [o]);
 }
@@ -66,6 +81,12 @@ export function holdUnloading(s: GameState, orderId: string, held: boolean) {
   o.phase = 'pending';
   o.held = true;
   delete o.stockWaitReported;
+  const q = c.quarry;
+  if (q && q.orderIds[q.index] === o.id) {
+    q.phase = 'close';
+    q.elapsed = 0;
+    q.closeGate = 1;
+  }
   if (!cargoBusy(s, c)) c.status = 'Entladung unterbrochen';
   emit(
     s,

@@ -1,3 +1,4 @@
+import { pointLoading } from './point-loading';
 import { PARKED_CARGO_DELAY } from './parked-cargo';
 import { stockWaitReason } from './cargo-stock';
 import { fillable } from './wagon-fill';
@@ -45,11 +46,11 @@ function stationary(s: GameState, c: Consist | undefined) {
 export function inZone(s: GameState, o: CargoOrder) {
   if (!s.network.edges[o.site]) return false;
   const parts = occupancy(s).filter((p) => p.vehicleId === o.vehicleId);
-  return !!occupiedSection(s.network, o.site, parts);
+  return !!occupiedSection(s.network, o.site, parts, o.commodity);
 }
 
 export function orderPositioned(s: GameState, o: CargoOrder) {
-  return isQuarry(s, o.site)
+  return pointLoading(s, o)
     ? underQuarry(s, o.vehicleId, o.site)
     : inZone(s, o);
 }
@@ -66,7 +67,7 @@ export function cargoReason(s: GameState, o: CargoOrder): string | null {
   if (orderPositioned(s, o)) return null;
   const message = loadingSection(o.site, s.network)?.message;
   if (message) return message;
-  return `Wagen vollständig am ${siteLabel(o.site, s)} in der Ladezone abstellen (${loadingZoneHint(o.site, s.network)}).`;
+  return `Wagen vollständig am ${siteLabel(o.site, s)} in der Ladezone abstellen (${loadingZoneHint(o.site, s.network, o.commodity)}).`;
 }
 
 export function startCargo(s: GameState, c: Consist) {
@@ -141,17 +142,28 @@ function waitForGoods(s: GameState, o: CargoOrder) {
 }
 
 function progressOrder(s: GameState, o: CargoOrder, dt: number) {
-  if (isQuarry(s, o.site) && !quarryPouring(s, o)) return null;
+  if (pointLoading(s, o) && !quarryPouring(s, o)) return null;
   if (cargoWaitReason(s, o)) return null;
   const starting = o.operation === 'load' && o.remaining === o.duration;
   if (!moveGoods(s, o, dt)) return null;
   if (
     starting &&
+    !pointLoading(s, o) &&
     (freightPlan(s).report.includes(o.site) || localDelivery(s, o.to))
   )
     reportLoadingStart(s, o);
   if (o.remaining > 1e-7) return null;
-  return fillable(o) ? waitForGoods(s, o) : finishOrder(s, o);
+  if (!fillable(o)) return finishOrder(s, o);
+  const c = s.consists.find(
+    (c) => c.quarry && c.vehicleIds.includes(o.vehicleId),
+  );
+  if (c?.quarry) {
+    c.quarry.phase = 'position';
+    c.quarry.elapsed = 0;
+    o.phase = 'pending';
+    return null;
+  }
+  return waitForGoods(s, o);
 }
 
 export function tickCargo(s: GameState, dt: number): CargoOrder[] {
@@ -167,13 +179,14 @@ export function tickCargo(s: GameState, dt: number): CargoOrder[] {
     syncCargoVehicle(s.vehicles[o.vehicleId], o, s);
     const c = s.consists.find((c) => c.vehicleIds.includes(o.vehicleId))!;
     if (
-      isQuarry(s, o.site) &&
+      pointLoading(s, o) &&
       c.quarry &&
       !c.quarry.startReported &&
       s.vehicles[o.vehicleId].load > before
     ) {
       c.quarry.startReported = true;
-      reportQuarryStart(s, o);
+      if (isQuarry(s, o.site)) reportQuarryStart(s, o);
+      else reportLoadingStart(s, o);
     }
     if (!cargoBusy(s, c))
       c.status =

@@ -1,7 +1,6 @@
 import { networkLevel } from '../levels/catalog';
 import { portalNodeId } from '../simulation/portals';
 import { nodeHeight } from '../simulation/track-height';
-import { loadingZone } from '../simulation/loading-zones';
 import { loadingLayout } from './loading-layout';
 import { RAIL_LEVEL } from './track-style';
 import { liftedGround } from './camera-transform';
@@ -49,8 +48,8 @@ export function spanPoints(network: Network, span: PullOutSpan) {
 const markings = memoByNetwork((n: Network) => {
   const services = serviceSpans(n);
   services.push(...slagPitSpans(n));
-  const zones = loadingLayout(n).map(({ site }) => ({
-    ...loadingZone(n, site),
+  const zones = loadingLayout(n).map(({ site, zone }) => ({
+    ...zone,
     edgeId: site,
   }));
   const operation = [

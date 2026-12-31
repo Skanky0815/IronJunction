@@ -1,3 +1,8 @@
+import { drawBoardCrane } from './world-board-crane';
+import { boardCraneOrder } from '../simulation/point-loading';
+import { isTimber, timberSkids, timberMotion } from './timber-handling';
+import { flatWagonVariant } from './flat-wagon-vehicle';
+import { flatWagonSpec } from './flat-wagon-spec';
 import { isDairy } from './cold-freight';
 import { sackFor } from './freight-sacks';
 import { skids, rollBarrel } from './barrel-skids';
@@ -71,6 +76,7 @@ function goodsOf(o: CargoOrder): GangGoods {
   if (o.commodity === 'Bier' || o.commodity === 'Leere Fässer') return 'beer';
   if (o.commodity === 'Kohle') return 'coal';
   if (o.commodity === 'Seefisch') return 'fish';
+  if (o.commodity === 'Schnittholz') return 'boards';
   if (o.commodity === 'Rundholz') return 'logs';
   return o.commodity === 'Post' || o.commodity === 'Expressgut'
     ? 'parcels'
@@ -79,6 +85,7 @@ function goodsOf(o: CargoOrder): GangGoods {
 
 function movableCargo(o: CargoOrder) {
   return (
+    isTimber(goodsOf(o)) ||
     ['fish', 'parcels', 'beer'].includes(goodsOf(o)) ||
     isDairy(o.commodity) ||
     !!sackFor(o.commodity) ||
@@ -183,7 +190,8 @@ function createGang(
     loading && goods !== 'beer' && !relay
       ? loadingCrew(ramp)
       : gangParts(role, goods, ramp, fill, hinge, !!site, relay);
-  if (relay && goods !== 'Rohmilch')
+  if (goods === 'logs') parts.push(timberSkids(rise));
+  else if (relay && goods !== 'Rohmilch' && goods !== 'boards')
     parts.push(goods === 'beer' ? skids(rise) : rampCart(isDairy(goods)));
   if (site) parts.push(...unloadingPile(site, fill));
   return gpuLift(spot.z, () => personnelDrawing(parts, angle, id, materials));
@@ -196,6 +204,7 @@ export function drawUnloadWorkers(
   materials: MaterialPalette,
   doorOf: (id: string) => CargoDoors | undefined,
 ) {
+  drawBoardCrane(frame.s, pool, materials);
   const byId = new Map(poses.filter((p) => !p.offstage).map((p) => [p.id, p]));
   const shown: string[] = [];
   for (const o of workOrders(frame.s, byId)) {
@@ -216,6 +225,7 @@ export function workOrders(s: GameState, poses: ReadonlyMap<string, Pose>) {
   const orders = unloadingOrders(s);
   for (const o of s.orders) {
     if (o.operation !== 'load' || o.phase !== 'working') continue;
+    if (boardCraneOrder(s, o)) continue;
     const edge = poses.get(o.vehicleId)?.edgeId ?? o.site;
     const section = loadingSection(edge, s.network);
     if (
@@ -264,6 +274,10 @@ function workerMotion(
   relay: boolean,
   rise: number,
 ) {
+  const goods = spot.goods;
+  if (isTimber(goods))
+    return (time: number) =>
+      timberMotion(goods, time, o.operation === 'load', spot.z, rise);
   if (site) return (time: number) => shovelParts(site, time);
   if (relay && spot.goods === 'beer')
     return (time: number) =>
@@ -283,16 +297,11 @@ function drawGang(
   door?: CargoDoors,
 ) {
   const site = shovelAt(s, o, pose, door);
-  const relay = movableCargo(o) && (door?.door ?? 0) >= 0.99;
-  const rise =
-    spot.goods === 'beer'
-      ? RAIL_LEVEL +
-        heightAt(s.network.edges[pose.edgeId].geometry, pose.distance) +
-        1.34 -
-        spot.z
-      : 0;
+  const relay =
+    isTimber(spot.goods) || (movableCargo(o) && (door?.door ?? 0) >= 0.99);
+  const rise = deckRise(s, pose, spot);
   const { loading, key } = gangKey(s, o, spot, !!site);
-  const worker = pool.take(o.id, key + relay, () =>
+  const worker = pool.take(o.id, key + relay + rise.toFixed(2), () =>
     createGang(spot, o.vehicleId, materials, loading, site, relay, rise),
   );
   const build = workerMotion(o, spot, site, relay, rise);
@@ -300,4 +309,17 @@ function drawGang(
   if (build) animateLoading(worker, build, elapsed, spot.yaw, materials);
   worker.position.set(spot.x, spot.y);
   if (gpuActive()) turnObject(worker, spot.yaw);
+}
+
+function deckRise(s: GameState, pose: Pose, spot: WorkerSpot) {
+  if (!isTimber(spot.goods) && spot.goods !== 'beer') return 0;
+  const variant = flatWagonVariant(s.vehicles[pose.id]);
+  const deck =
+    spot.goods === 'beer' ? 1.34 : variant ? flatWagonSpec(variant).floor : 1.3;
+  return (
+    RAIL_LEVEL +
+    heightAt(s.network.edges[pose.edgeId].geometry, pose.distance) +
+    deck -
+    spot.z
+  );
 }

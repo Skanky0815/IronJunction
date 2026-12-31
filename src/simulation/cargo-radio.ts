@@ -3,7 +3,7 @@ import { siteCharacter } from './level-voices';
 import { localDelivery } from './level-freight';
 import type { CargoOrder, GameState } from '../shared/types';
 import type { Commodity } from '../shared/economy-types';
-import { isQuarry, industry, siteIndustry, siteLabel } from './industries';
+import { industry, siteIndustry, siteLabel } from './industries';
 import { radio } from './radio';
 import type { VoiceLine } from '../shared/voice-lines';
 import { speakerLabel } from '../shared/characters';
@@ -126,7 +126,11 @@ export function reportCargoJob(s: GameState, orders: CargoOrder[]) {
 export function reportCargo(s: GameState, finished: CargoOrder[]) {
   const reported: CargoOrder[] = [];
   for (const o of finished) {
-    if (isQuarry(s, o.site) || reported.some((r) => sameJob(r, o))) continue;
+    if (
+      s.consists.some((c) => c.quarry?.orderIds.includes(o.id)) ||
+      reported.some((r) => sameJob(r, o))
+    )
+      continue;
     const job = (
       o.operation === 'unload' || localDelivery(s, o.to) ? finished : s.orders
     ).filter((x) => sameJob(x, o));

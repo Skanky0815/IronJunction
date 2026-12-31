@@ -1,3 +1,4 @@
+import { pointLoading } from './point-loading';
 import { freightPlan } from './level-freight';
 import type {
   CargoOrder,
@@ -61,16 +62,7 @@ function assignments(
     (id) => s.orders.find((o) => o.vehicleId === id) ?? [],
   );
   if (orders.length !== ids.length) return null;
-  const remaining = orders.filter(
-    (o) =>
-      !(
-        fixed &&
-        goal === 'deliver' &&
-        loadingFacility(o.site, s)?.handling === 'quarry' &&
-        o.phase === 'ready'
-      ),
-  );
-  if (!compatible(remaining, goal)) return null;
+  if (!compatibleDelivery(s, orders, goal, fixed)) return null;
   if (orders.some((o) => !dispatchable(s, o, goal))) return null;
   if (fixed && orders.some((o) => !fixed.includes(o.id))) return null;
   return orders;
@@ -120,8 +112,8 @@ export function deliveryPoint(
   orders: CargoOrder[],
 ) {
   const { site } = orders[0];
-  const zone = loadingZone(s.network, site);
-  const quarry = loadingFacility(site, s)?.handling === 'quarry';
+  const zone = loadingZone(s.network, site, orders[0].commodity);
+  const quarry = pointLoading(s, orders[0]);
   const clearance = freightPlan(s).deliveryClearance?.[site] ?? 10;
   const distance = quarry
     ? quarrySite(s.network, site).distance - 10
@@ -174,13 +166,10 @@ function sectionDelivery(
   const label = sectionName(siteLabel(site, s), site, s.network);
   const orderIds = orders.map((o) => o.id);
   const cargo = { kind: operation, site, label, orderIds };
-  if (
-    loadingFacility(site, s)?.handling !== 'quarry' &&
-    orders.every((o) => inZone(s, o))
-  )
+  if (!pointLoading(s, orders[0]) && orders.every((o) => inZone(s, o)))
     return [cargo];
   if (
-    loadingFacility(site, s)?.handling === 'quarry' &&
+    pointLoading(s, orders[0]) &&
     locate(s.network, train.path, train.head).edgeId === site
   )
     return [cargo];
@@ -251,8 +240,7 @@ function placed(s: GameState, group: Consist, goal: Goal) {
   if (goal === 'form') return false;
   return group.vehicleIds.every((id) => {
     const order = s.orders.find((o) => o.vehicleId === id);
-    const quarry = order && loadingFacility(order.site, s)?.handling;
-    return !!order && quarry !== 'quarry' && inZone(s, order);
+    return !!order && !pointLoading(s, order) && inZone(s, order);
   });
 }
 
@@ -357,4 +345,28 @@ export function refreshDispatch(s: GameState, c: Consist, o: ShuntingOrder) {
       error instanceof Error ? error.message : 'Warte auf freien Fahrweg.';
     return false;
   }
+}
+
+function compatibleDelivery(
+  s: GameState,
+  orders: CargoOrder[],
+  goal: Goal,
+  fixed?: string[],
+) {
+  const remaining = orders.filter(
+    (o) =>
+      !(
+        fixed &&
+        goal === 'deliver' &&
+        pointLoading(s, o) &&
+        o.phase === 'ready'
+      ),
+  );
+  if (
+    goal === 'deliver' &&
+    remaining.some((o) => pointLoading(s, o)) &&
+    !remaining.every((o) => pointLoading(s, o))
+  )
+    return false;
+  return compatible(remaining, goal);
 }

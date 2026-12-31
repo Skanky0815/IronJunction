@@ -15,15 +15,17 @@ export function findQuarrySite(network: Network, track?: string) {
     track = tracks[0];
   }
   const geometry = network.edges[track]?.geometry;
-  const b = loadingSection(track, network)?.bounds;
+  const section = loadingSection(track, network);
+  const b = section?.bounds;
+  const offset = b?.kind === 'chute' ? b.offset : section?.boardCrane?.offset;
   if (
     !geometry ||
-    b?.kind !== 'chute' ||
-    b.offset < 0 ||
-    b.offset > geometry.length
+    offset === undefined ||
+    offset < 0 ||
+    offset > geometry.length
   )
     return;
-  const distance = geometry.length - b.offset;
+  const distance = geometry.length - offset;
   return {
     edgeId: track as LoadingSite,
     distance,

@@ -1,3 +1,4 @@
+import { boardStack, isTimber, type Timber } from './timber-handling';
 import { isDairy, dairyUnit, type Dairy } from './cold-freight';
 import { carryingSack, type SackKind } from './freight-sacks';
 import { beerBarrel } from './beer-barrel';
@@ -20,7 +21,7 @@ import type { LoadBed } from './cargo-bed';
 import { CRATE_SIZES, luggageCrate } from './luggage-crate';
 
 export type GangGoods =
-  Dairy | SackKind | 'beer' | 'fish' | 'crates' | 'logs' | 'coal' | 'parcels';
+  Dairy | SackKind | 'beer' | 'fish' | 'crates' | Timber | 'coal' | 'parcels';
 export type GangMember = {
   at: Vec3;
   angle: number;
@@ -189,7 +190,7 @@ function dairyStock(goods: Dairy, fill: number, y: number) {
 }
 
 function goodsParts(goods: GangGoods, ramp: boolean, fill: number): Part[] {
-  const at = point(0, ramp ? 3.05 : goods === 'logs' ? 4.5 : 3.4);
+  const at = point(0, ramp ? 3.05 : isTimber(goods) ? 4.78 : 3.4);
   const part = (id: string, shapes: Part['shapes']): Part => ({
     id: `gang:${id}`,
     origin: at,
@@ -206,6 +207,7 @@ function goodsParts(goods: GangGoods, ramp: boolean, fill: number): Part[] {
       ),
     );
   if (goods === 'parcels') return [part('parcels', parcels(fill))];
+  if (goods === 'boards') return [part('boards', boardStack(fill))];
   if (goods === 'logs') return stackedLogs(groundBed(2.4, 0.9), fill, part);
   if (goods === 'crates' || goods === 'coal')
     return [part('crates', crates(fill))];
@@ -255,6 +257,7 @@ export function gangParts(
       goods === 'beer'
         ? beerCrew(worker, ramp, fill, hinge)
         : gangMembers(worker, ramp, coal);
+  if (isTimber(goods)) members[3].at.x = 3;
   if (relay && goods === 'beer') {
     members[1].at = point(0, 3.98);
     members[3].at.x = 2.9;
@@ -282,7 +285,7 @@ function stagedGoods(
     { id: 'gang:goods', parts: goodsParts(goods, ramp, fill) },
     {},
   );
-  if (relay && goods !== 'Rohmilch')
+  if (relay && goods !== 'Rohmilch' && !isTimber(goods))
     for (const p of parts)
       p.position.x +=
         goods === 'beer' ? (hinge || 1) * 1.45 : isDairy(goods) ? -1.32 : -0.62;
