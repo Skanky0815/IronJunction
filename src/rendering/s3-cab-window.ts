@@ -16,30 +16,31 @@ export function cabWindow(
     front
       ? point(-0.32, s * (0.976 + u), z)
       : point(x + u, y, short ? cabWindowZ(z) : z);
-  return windowShapes(at, front, glazed);
+  return windowShapes(at, front, glazed, front ? s < 0 : s > 0);
 }
 function windowShapes(
   at: (u: number, z: number) => ReturnType<typeof point>,
   front: boolean,
   glazed: boolean,
+  flip: boolean,
 ) {
-  const ring = windowRing(at, front);
+  const ring = windowRing(at, front),
+    pane = ring.slice(0, -1);
+  const triangles = (i: number, p: ReturnType<typeof point>) =>
+    surface(flip ? [corner(i), ring[i], p] : [corner(i), p, ring[i]], c.green);
+  if (flip) pane.reverse();
   const corner = (i: number) =>
     at(
       (i < 6 || i >= 18 ? 1 : -1) * (front ? 0.282 : 0.295),
       2.85 + (i < 12 ? 0.403 : -0.403),
     );
   return [
-    ...(glazed
-      ? [{ ...surface(ring.slice(0, -1), glass.color), alpha: glass.alpha }]
-      : []),
+    ...(glazed ? [{ ...surface(pane, glass.color), alpha: glass.alpha }] : []),
     ...ring
       .slice(1)
       .flatMap((p, i) => [
         tube(ring[i], p, 0.018, c.greenLight),
-        ...(!front && i % 6 === 5
-          ? []
-          : [surface([corner(i), ring[i], p], c.green)]),
+        ...(!front && i % 6 === 5 ? [] : [triangles(i, p)]),
       ]),
   ];
 }

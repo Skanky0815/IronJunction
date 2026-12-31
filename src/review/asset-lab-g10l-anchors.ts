@@ -18,6 +18,7 @@ import {
   placedVIIIV1Parts,
   placedXIIH2Parts,
   placedP41Parts,
+  placedS3OParts,
   placedS52Parts,
   placedS51Parts,
 } from '../rendering/s3-model';
@@ -35,6 +36,7 @@ import {
   isLabS4,
   isLabS6,
   isLabP42,
+  isLabS3O,
   isLabS52,
   isLabS51,
   labG10lView,
@@ -76,6 +78,7 @@ function labParts(asset: LabAsset) {
   if (asset.kind.startsWith('xiih2-model:')) return placedXIIH2Parts;
   if (asset.kind.startsWith('p41-model:')) return placedP41Parts;
   if (isLabP42(asset)) return placedP42Parts;
+  if (isLabS3O(asset)) return placedS3OParts;
   if (isLabS52(asset)) return placedS52Parts;
   if (isLabS51(asset)) return placedS51Parts;
   if (isLabS4(asset)) return placedS4Parts;

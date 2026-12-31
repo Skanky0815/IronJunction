@@ -36,3 +36,10 @@ export function enginePaint(
     return color === undefined ? shape : { ...shape, color };
   };
 }
+
+export const oldenburgTenderPaint = enginePaint(
+  0x384735,
+  0x4c5d46,
+  0x932c28,
+  0x70221f,
+);

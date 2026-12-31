@@ -38,6 +38,7 @@ import {
   placedVIIIV1Parts,
   placedXIIH2Parts,
   placedP41Parts,
+  placedS3OParts,
   placedS52Parts,
   placedS51Parts,
 } from '../../rendering/s3-model';
@@ -200,6 +201,7 @@ const LOCOS: [string, string, Builder][] = [
   ['viiiv1', 'VIII V1', () => placedVIIIV1Parts()],
   ['xiih2', 'XII H2', () => placedXIIH2Parts()],
   ['p41', 'P 4.1', () => placedP41Parts()],
+  ['s3o', 'Oldenburg · S 3', () => placedS3OParts()],
   ['s52', 'S 5.2', () => placedS52Parts()],
   ['s51', 'S 5.1', () => placedS51Parts()],
   ['ptl', ptlModels.bayern, () => ptlModel(ptlModels.bayern)()],

@@ -33,6 +33,7 @@ import {
   viiiv1Vehicle,
   xiih2Vehicle,
   p41Vehicle,
+  s3oVehicle,
   s52Vehicle,
   s6Vehicle,
   s10Vehicle,
@@ -110,6 +111,7 @@ const families = {
   viiiv1: { name: 'VIII V1', tender: 'sä 3 T15', vehicle: viiiv1Vehicle },
   xiih2: { name: 'XII H2', tender: 'sä 2′2′ T16', vehicle: xiih2Vehicle },
   p41: { name: 'P 4.1', tender: '3 T 15', vehicle: p41Vehicle },
+  s3o: { name: 'Oldenburg · S 3', tender: '2’2’ T 20', vehicle: s3oVehicle },
   s52: { name: 'S 5.2', tender: '2’2’ T 16', vehicle: s52Vehicle },
   s51: { name: 'S 5.1', tender: '4 T 16', vehicle: s51Vehicle },
   s4: { name: 'S 4', tender: '2’2’ T 16', vehicle: s4Vehicle },
@@ -233,6 +235,8 @@ export const isLabS6 = (asset: LabAsset) =>
   definition(asset.kind).object?.type === 's6';
 export const isLabP42 = (asset: LabAsset) =>
   definition(asset.kind).object?.type === 'p42';
+export const isLabS3O = (asset: LabAsset) =>
+  definition(asset.kind).object?.type === 's3o';
 export const isLabS52 = (asset: LabAsset) =>
   definition(asset.kind).object?.type === 's52';
 export const isLabS51 = (asset: LabAsset) =>
@@ -257,6 +261,7 @@ function labDrawing(asset: LabAsset) {
   if (asset.kind.startsWith('xiih2-model:')) return express.createXIIH2;
   if (asset.kind.startsWith('p41-model:')) return express.createP41;
   if (isLabP42(asset)) return express.regionalP42(asset.kind.split('-')[0]);
+  if (isLabS3O(asset)) return express.createS3O;
   if (isLabS52(asset)) return express.createS52;
   if (isLabS51(asset)) return express.createS51;
   if (isLabS4(asset)) return express.createS4;

@@ -14,6 +14,7 @@ import {
   placedXIIH2Parts,
   placedP41Parts,
   placedP42Parts,
+  placedS3OParts,
   placedS52Parts,
   placedS6Parts,
   placedS10Parts,
@@ -37,6 +38,7 @@ import {
   XIIH2_PLAQUES,
   P41_NUMBER,
   P42_NUMBER,
+  S3O_NUMBER,
   S52_NUMBER,
   S6_NUMBER,
   S10_NUMBER,
@@ -44,6 +46,7 @@ import {
   S51_NUMBER,
   P41_PLAQUES,
   P42_PLAQUES,
+  S3O_PLAQUES,
   S52_PLAQUES,
   S6_PLAQUES,
   S10_PLAQUES,
@@ -67,6 +70,7 @@ function passengerView(key: PassengerKey) {
   ] as const;
 }
 const passengerNames = {
+  s3o: 'Oldenburgische S 3',
   ...p42Models,
   p31: 'Preußische P 3.1',
   p2: 'Preußische P 2',
@@ -97,6 +101,7 @@ const views = {
   ],
   p41: [placedP41Parts, P41_PLAQUES, P41_NUMBER, expressOffset('model', 'p41')],
   p42: [placedP42Parts, P42_PLAQUES, P42_NUMBER, expressOffset('model', 'p42')],
+  s3o: [placedS3OParts, S3O_PLAQUES, S3O_NUMBER, expressOffset('model', 's3o')],
   5.2: [placedS52Parts, S52_PLAQUES, S52_NUMBER, expressOffset('model', 's52')],
   6: [placedS6Parts, S6_PLAQUES, S6_NUMBER, expressOffset('model', 's6')],
   10: [placedS10Parts, S10_PLAQUES, S10_NUMBER, expressOffset('model', 's10')],

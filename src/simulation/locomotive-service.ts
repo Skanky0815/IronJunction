@@ -1,7 +1,8 @@
+import { oldenburgServices } from './oldenburg-services';
 import type { Railway } from '../shared/railways';
 import type { TrainCategory } from './train-categories';
 
-type ServiceClass = {
+export type ServiceClass = {
   categories: TrainCategory[];
   tractiveEffort?: number;
   info: string;
@@ -269,20 +270,11 @@ const prussianServices: Record<string, ServiceClass> = {
   },
 };
 
-export const serviceClasses: Partial<
-  Record<Railway, Record<string, ServiceClass>>
-> = {
+type Services = Record<string, ServiceClass>;
+export const serviceClasses: Partial<Record<Railway, Services>> = {
   preussen: prussianServices,
   mecklenburg: { VII: prussianServices['P 4.2'] },
-  oldenburg: {
-    'T 5.1': prussianServices['T 5.1'],
-    'P 4.2': {
-      ...prussianServices['P 4.2'],
-      info: 'Verbundlok für Personen- und leichte Eilzüge bis 90 km/h. Der größere Tender fasst 20 m³ Wasser.',
-    },
-    'T 13': prussianServices['T 13'],
-    'T 13.1': prussianServices['T 13.1'],
-  },
+  oldenburg: oldenburgServices(prussianServices),
   elsass: {
     'T 13': prussianServices['T 13'],
     'T 14': prussianServices['T 14'],

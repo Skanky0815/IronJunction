@@ -7,8 +7,7 @@ import { G3 as c, g3Part } from './g3-spec';
 import { uprightRevolve } from './g3-shapes';
 import { line } from './s3-frame';
 
-const back = P42.rear + 0.38,
-  front = -2.65,
+const front = -2.65,
   shoulder = -7.17;
 const top = 2.87;
 function coalSlope(side: number) {
@@ -25,13 +24,18 @@ function coalSlope(side: number) {
     .slice(1)
     .map((_, i) =>
       surface(
-        [at(i, false), at(i, true), at(i + 1, true), at(i + 1, false)],
+        [
+          at(i, side > 0),
+          at(i, side < 0),
+          at(i + 1, side < 0),
+          at(i + 1, side > 0),
+        ],
         c.black,
         'coal',
       ),
     );
 }
-function bunker(side: number) {
+function bunker(side: number, back: number) {
   const edge = side * 1.344;
   return [
     ...coalSlope(side),
@@ -56,13 +60,14 @@ function bunker(side: number) {
     ),
   ];
 }
-function oldenburgTender() {
+export function oldenburgTender(rear = P42.rear) {
+  const back = rear + 0.38;
   return g3Part(
     'tender-body',
     [
       box(back, -1.367, 1.21, front - back, 2.734, 1.43, c.green),
       box(shoulder, -1.367, 2.64, front - shoulder, 2.734, top - 2.64, c.green),
-      ...[-1, 1].flatMap(bunker),
+      ...[-1, 1].flatMap((s) => bunker(s, back)),
     ],
     'tender',
   );

@@ -3,7 +3,8 @@ import { compoundNeck, compoundRear } from './s101-fittings';
 import { tenTenderFrame } from './s10-tender-frame';
 import { tenderPassage } from './s10-passage';
 import { lining, prussianLine } from './prussian-tank-lining';
-import { P42, S4, tenTenderBase } from '../shared/s3-geometry';
+import { oldenburgTender } from './p42-oldenburg';
+import { P42, S4, S3O, tenTenderBase } from '../shared/s3-geometry';
 import { point } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
 import { G3 as c, g3Part } from './g3-spec';
@@ -85,19 +86,7 @@ export function erfurtTender(bare: boolean, spec = S4) {
   if ('drive' in spec) return [base, ...largeTender(back, spec)];
   return [
     base,
-    spec === P42
-      ? passengerTender()
-      : g3Part(
-          'tender-body',
-          [
-            box(back, -1.321, 1.21, -2.65 - back, 2.642, 1.16, c.green),
-            box(back, -1.27, 2.37, -7.02 - back, 2.54, 0.27, c.green),
-            box(-3.19, -1.27, 2.37, 0.54, 2.54, 0.12, c.green),
-            ...sides.flatMap((s) => wall(s, back)),
-            ...sides.flatMap((s) => coal(s, true)),
-          ],
-          'tender',
-        ),
+    tenderBody(spec, back),
     g3Part('tender-water-neck', waterNeck(), 'tender', point(-0.96)),
     g3Part(
       'tender-rear',
@@ -237,4 +226,22 @@ function coalPile(s: number, start: number, h: number) {
       surface([peak(i), peak(i + 1), edge(i)], c.black),
       surface([edge(i), peak(i + 1), edge(i + 1)], c.black),
     ]);
+}
+
+function tenderBody(spec: typeof S4, back: number) {
+  return spec === S3O
+    ? oldenburgTender(spec.rear)
+    : spec === P42
+      ? passengerTender()
+      : g3Part(
+          'tender-body',
+          [
+            box(back, -1.321, 1.21, -2.65 - back, 2.642, 1.16, c.green),
+            box(back, -1.27, 2.37, -7.02 - back, 2.54, 0.27, c.green),
+            box(-3.19, -1.27, 2.37, 0.54, 2.54, 0.12, c.green),
+            ...sides.flatMap((s) => wall(s, back)),
+            ...sides.flatMap((s) => coal(s, true)),
+          ],
+          'tender',
+        );
 }

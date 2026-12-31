@@ -14,7 +14,8 @@ export function CatalogSection() {
           3.2, P 4.1, P 4.2 und die mecklenburgische VII ziehen auch leichte
           Eilzüge bis 90 km/h. P 2 und P 3.2 führen je 10,5 m³ Wasser mit, P 3.1
           12 m³ und P 4.1 sowie VIII V1 je 15 m³. XII H2, preußische P 4.2 und
-          VII fassen je 16 m³, die oldenburgische P 4.2 20 m³.
+          VII fassen je 16 m³, die oldenburgischen P 4.2 und S 3 je 20 m³. Die
+          Oldenburger S 3 erreicht 95 km/h.
         </li>
         <li>
           <b>Zuglänge.</b> Rechne Lok und gegebenenfalls Tender mit ein, wenn du

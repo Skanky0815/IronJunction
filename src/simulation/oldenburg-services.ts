@@ -1,0 +1,18 @@
+import type { ServiceClass } from './locomotive-service';
+export function oldenburgServices(
+  prussianServices: Record<string, ServiceClass>,
+) {
+  return {
+    'S 3': {
+      ...prussianServices['S 3'],
+      info: 'Die Oldenburger S 3 fährt leichte Schnell- und Eilzüge bis 95 km/h. Der vierachsige Tender fasst 20 m³ Wasser und 5 t Kohle.',
+    },
+    'T 5.1': prussianServices['T 5.1'],
+    'P 4.2': {
+      ...prussianServices['P 4.2'],
+      info: 'Verbundlok für Personen- und leichte Eilzüge bis 90 km/h. Der größere Tender fasst 20 m³ Wasser.',
+    },
+    'T 13': prussianServices['T 13'],
+    'T 13.1': prussianServices['T 13.1'],
+  };
+}

@@ -1,3 +1,4 @@
+import { s3oNumber } from '../shared/s3-geometry';
 import { XVIIIH, xviiihNumber } from '../shared/xviiih-geometry';
 import { summerCar } from '../shared/saxon-summer';
 import { feldNumber } from '../shared/beer-wagon';
@@ -291,6 +292,8 @@ function wagon(c: WagonClass, p: Purchase): Vehicle {
 export function purchasedVehicle(p: Purchase): Vehicle {
   const loco = locomotiveClasses.find((c) => c.model === p.model);
   if (loco) {
+    if (loco.key === 's3o')
+      return locomotiveVehicle(loco, p.id, s3oNumber(p.serial, 'purchase'));
     if (p.model === XVIIIH.model)
       return locomotiveVehicle(loco, p.id, xviiihNumber(p.serial, 'purchase'));
     const number = cityNumber(loco.key, p.serial, 'purchase');

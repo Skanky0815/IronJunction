@@ -54,7 +54,11 @@ function wallShapes(s: number, hot: boolean, shortFrontWindow: boolean) {
     ...cabWindow(-0.845, s, false, true, shortFrontWindow),
     ...(hot ? [] : cabLining(s)),
     surface(
-      [point(-1.45, y, 1.21), point(-1.45, y, 1.61), point(-0.91, y, 1.61)],
+      [
+        point(-1.45, y, 1.21),
+        point(s > 0 ? -1.45 : -0.91, y, 1.61),
+        point(s > 0 ? -0.91 : -1.45, y, 1.61),
+      ],
       c.green,
     ),
     box(-0.38, s * 1.302 - 0.044, 2.447, 0.06, 0.088, 0.806, c.green),
@@ -100,10 +104,10 @@ function roof() {
     ),
     surface(
       [
-        at(i, -0.32),
         at(i + 1, -0.32),
-        point(-0.32, at(i + 1, 0).y, 3.25),
+        at(i, -0.32),
         point(-0.32, at(i, 0).y, 3.25),
+        point(-0.32, at(i + 1, 0).y, 3.25),
       ],
       c.green,
     ),
@@ -267,7 +271,7 @@ export function engine(family: ExpressKey) {
     hannover = family === 's51',
     halle = family === 's52';
   return [
-    ...cab(family === 'viiiv1'),
+    ...cab(family === 'viiiv1' || family === 's3o'),
     boiler(family),
     ...(halle
       ? halleFittings()

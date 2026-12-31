@@ -124,6 +124,7 @@ const MODEL_TYPES = [
   'viiiv1',
   'xiih2',
   'p41',
+  's3o',
   's52',
   's51',
   'g12',

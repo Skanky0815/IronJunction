@@ -1,3 +1,4 @@
+import { oldenburgDetails } from './s3-oldenburg';
 import { hannoverApron, erfurtApron, frankfurtApron } from './s3-aprons';
 import {
   S3 as g,
@@ -48,30 +49,23 @@ function cylinder(s: number, equal: boolean, compound: boolean, ten: boolean) {
         ]),
   ]);
 }
-function cover(x: number, s: number, r: number, saxon: boolean) {
+function cover(x: number, s: number, r: number) {
   const arc = Array.from({ length: 19 }, (_, i): [number, number] => {
     const a = 0.54 + (i * (Math.PI - 1.08)) / 18;
     return [x + (r + 0.1) * Math.cos(a), r + (r + 0.1) * Math.sin(a)];
   });
-  if (saxon && s > 0) arc.reverse();
+  if (s > 0) arc.reverse();
   const p = (i: number, y: number) => point(arc[i][0], y * s, arc[i][1]);
   return [
     ...(x < 0
-      ? [
-          surface(
-            arc.map((_, i) => p(i, 0.66)),
-            c.green,
-          ),
-        ]
+      ? [surface(arc.map((_, i) => p(i, 0.66)).reverse(), c.green)]
       : []),
     ...sidePrism(arc, 0.893 * s, 0.925 * s, c.green),
     ...arc
       .slice(1)
       .map((_, i) =>
         surface(
-          saxon
-            ? [p(i, 0.893), p(i, 0.66), p(i + 1, 0.66), p(i + 1, 0.893)]
-            : [p(i, 0.66), p(i, 0.893), p(i + 1, 0.893), p(i + 1, 0.66)],
+          [p(i, 0.893), p(i, 0.66), p(i + 1, 0.66), p(i + 1, 0.893)],
           c.green,
         ),
       ),
@@ -152,6 +146,13 @@ const boardEdges = {
   p41: passenger.map(casselProfile),
   p42: passenger,
   viiiv1: passenger,
+  s3o: [
+    ...stepped.slice(0, 6),
+    [3.08, 1.71],
+    [5.01, 1.71],
+    [5.12, 1.86],
+    ...stepped.slice(10),
+  ],
   s3: stepped,
   s4: straight,
   s51: hannover,
@@ -163,6 +164,10 @@ function boards(s: number, family: ExpressKey) {
     return tenBoard(expressGeometry[family], s);
   if (family === 'xiih2') return [];
   const edge = boardEdges[family];
+  if (s > 0) return boardFaces([...edge].reverse(), s);
+  return boardFaces(edge, s);
+}
+function boardFaces(edge: number[][], s: number) {
   const p = (i: number, y: number, d = 0) =>
     point(edge[i][0], s * y, edge[i][1] + d);
   return edge
@@ -212,9 +217,7 @@ function side(s: number, family: ExpressKey) {
   return [
     ...frameSide(s, family),
     ...boards(s, family),
-    ...(family === 's10'
-      ? []
-      : drivers.flatMap((x) => cover(x, s, radius, family === 'viiiv1'))),
+    ...(family === 's10' ? [] : drivers.flatMap((x) => cover(x, s, radius))),
     ...(family === 's10' || family === 's101'
       ? tenFrame(s, expressGeometry[family])
       : underCab(s)),
@@ -263,6 +266,8 @@ function lamps(x: number, family?: ExpressKey) {
   });
 }
 
+const leadingRadius = (family: ExpressKey) =>
+  family === 'viiiv1' ? expressGeometry.viiiv1.leadingRadius : 0.5;
 export function frame(family: ExpressKey) {
   const ten = family.startsWith('s10'),
     equal = family === 's4' || family === 's6' || family === 'p41' || ten,
@@ -272,10 +277,7 @@ export function frame(family: ExpressKey) {
   return [
     g3Part('frame', [
       ...axles(drivers, radius),
-      ...axles(
-        leading,
-        family === 'viiiv1' ? expressGeometry.viiiv1.leadingRadius : 0.5,
-      ),
+      ...axles(leading, leadingRadius(family)),
       box(5.36 + dx, -0.62, 0.7, 0.48, 1.24, 0.4, c.darkRed),
       ...[-1, 1].flatMap((s) => side(s, family)),
       ...(family === 's10' || family === 's101'
@@ -290,6 +292,7 @@ export function frame(family: ExpressKey) {
       ...cylinder(s, equal, compound || family === 's101', ten),
       origin: point(dx, 0, radius - 0.99),
     })),
+    ...(family === 's3o' ? [oldenburgDetails()] : []),
     ...frameEnds(family, front, rear),
   ];
 }
@@ -312,7 +315,12 @@ export function frameEnds(
 }
 function frontApron(family: ExpressKey) {
   const profile = apronProfiles[family] ?? frankfurtApron;
-  return sidePrism(profile, -1.17, 1.17, c.red).map((face) => {
+  return sidePrism(
+    profile,
+    -1.17,
+    1.17,
+    family === 's3o' ? c.black : c.red,
+  ).map((face) => {
     const [a, b] = face.points;
     const top = b.x > a.x && face.points.some((p) => p.y !== a.y);
     return top ? { ...face, color: c.black } : face;

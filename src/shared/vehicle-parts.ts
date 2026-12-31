@@ -17,6 +17,7 @@ import {
   P41,
   VIIIV1,
   XIIH2,
+  S3O,
   S52,
   P42,
   S6,
@@ -68,6 +69,7 @@ const expressParts = new Map<
   ['Sächsische VIII V1', VIIIV1],
   ['Sächsische XII H2', XIIH2],
   ['Preußische P 4.1', P41],
+  ['Oldenburgische S 3', S3O],
   ['Preußische S 5.2', S52],
   ['Preußische S 5.1', S51],
 ]);

@@ -22,8 +22,10 @@ import {
   placedP41Parts,
   placedP41MovingParts,
   placedP42Parts,
+  placedS3OParts,
   placedS52Parts,
   placedP42MovingParts,
+  placedS3OMovingParts,
   placedS52MovingParts,
   placedS6Parts,
   placedS10Parts,
@@ -80,6 +82,13 @@ export const P41_NUMBER = 'P 4.1 · 1827';
 export const P41_PLAQUES: Plaque[] = [
   ...P42_PLAQUES.slice(0, 3),
   ['emblem', -5.144, 1.38, 1.86],
+];
+export const S3O_NUMBER = 'S 3 · 151';
+export const S3O_PLAQUES: Plaque[] = [
+  ['front', 6.1, 0.746, 2.31],
+  ['cab', -1.19, 1.362, 2.085, { text: 'G.O.E.', height: 0.12 }],
+  ['cab', -1.19, 1.362, 1.825, { text: '', serial: true, height: 0.14 }],
+  ['tender', -5.62, 1.38, 1.86, { text: 'G.O.E.', height: 0.16 }],
 ];
 export const S52_NUMBER = 'S 5.2 · 502';
 export const S52_PLAQUES: Plaque[] = [
@@ -144,6 +153,7 @@ const drawings = {
   xiih2: [placedXIIH2Parts, placedXIIH2MovingParts, XIIH2_PLAQUES],
   p41: [placedP41Parts, placedP41MovingParts, P41_PLAQUES],
   p42: [placedP42Parts, placedP42MovingParts, P42_PLAQUES],
+  s3o: [placedS3OParts, placedS3OMovingParts, S3O_PLAQUES],
   s52: [placedS52Parts, placedS52MovingParts, S52_PLAQUES],
   s51: [placedS51Parts, placedS51MovingParts, S51_PLAQUES],
 } as const;
@@ -222,6 +232,15 @@ export function createP41(
   number = P41_NUMBER,
 ) {
   return createS3(materials, angle, side, variant, number, 'p41');
+}
+export function createS3O(
+  materials: MaterialPalette,
+  angle = 0,
+  side = false,
+  variant: G3Variant = 'model',
+  number = S3O_NUMBER,
+) {
+  return createS3(materials, angle, side, variant, number, 's3o');
 }
 export function createS52(
   materials: MaterialPalette,

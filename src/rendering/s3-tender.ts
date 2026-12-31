@@ -95,8 +95,26 @@ function tenderFrame(s: number) {
   ];
 }
 
+function tenderPrism(
+  profile: [number, number][],
+  from: number,
+  to: number,
+  color: number,
+) {
+  const area = profile.reduce((sum, [x, z], i) => {
+    const [u, v] = profile[(i + 1) % profile.length];
+    return sum + x * v - z * u;
+  }, 0);
+  return sidePrism(
+    area * (to - from) > 0 ? [...profile].reverse() : profile,
+    from,
+    to,
+    color,
+  );
+}
+
 function plate(s: number, profile: [number, number][]) {
-  return sidePrism(profile, s * 0.995, s * 1.085, c.red);
+  return tenderPrism(profile, s * 0.995, s * 1.085, c.red);
 }
 
 function post(x: number, s: number, w: number) {
@@ -154,7 +172,7 @@ export function axleBox(x: number, s: number) {
 function spring(x: number, s: number, d: number) {
   const tip = x + d * 0.44;
   return [
-    ...sidePrism(
+    ...tenderPrism(
       [
         [x, 0.805],
         [tip, 0.923],

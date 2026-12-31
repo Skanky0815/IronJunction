@@ -8,6 +8,7 @@ import {
   viiiv1Lamp,
   xiih2Lamp,
   p41Lamp,
+  s3oLamp,
   s52Lamp,
   s6Lamp,
   tenLamp,
@@ -50,6 +51,7 @@ function lampPosition(model: string) {
   if (model === 'Sächsische VIII V1') return viiiv1Lamp;
   if (model === 'Sächsische XII H2') return xiih2Lamp;
   if (model === 'Preußische P 4.1') return p41Lamp;
+  if (model === 'Oldenburgische S 3') return s3oLamp;
   if (model === 'Preußische S 5.2') return s52Lamp;
   if (model === 'Preußische S 10') return tenLamp('s10');
   if (model === 'Preußische S 10.1') return tenLamp('s101');

@@ -1,3 +1,5 @@
+import { oldenburgCabTrim } from './s3-oldenburg';
+import { oldenburgTenderPaint } from './engine-paint';
 import { hartmannParts } from './viiiv1-model';
 import { rollwagenParts } from './xiih2-model';
 import { hannoverFittings } from './s51-fittings';
@@ -20,6 +22,7 @@ import { locoSlot } from '../shared/shunter-platforms';
 const models = {
   s10: 'Preußische S 10',
   s101: 'Preußische S 10.1',
+  s3o: 'Oldenburgische S 3',
   s3: 'Preußische S 3',
   s4: 'Preußische S 4',
   s51: 'Preußische S 5.1',
@@ -121,6 +124,7 @@ function expressPieces(
       ...(four ? erfurtTender(bare, spec) : tender(bare)),
     );
     if (!bare) pieces.push(...engine(family));
+    if (!bare && family === 's3o') pieces.push(oldenburgCabTrim());
     if (family === 's51') pieces.push(...hannoverFittings(bare));
   }
   if (!bare) pieces.push(...lids(m.sand, m.water, family));
@@ -251,6 +255,21 @@ export function placedP41Parts(
 }
 export const placedP41MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
   placedP41Parts(a, v, m, true).filter((p) => p.shapes.length);
+export function placedS3OParts(
+  angle = 0,
+  variant: G3Variant = 'model',
+  m: G3Motion = { rotation: 0 },
+  moving = false,
+) {
+  return placedS3Parts(angle, variant, m, moving, 's3o').map((part) => ({
+    ...part,
+    shapes: part.shapes.map((shape) =>
+      oldenburgTenderPaint(part.id.includes('rim'), shape),
+    ),
+  }));
+}
+export const placedS3OMovingParts = (a: number, m: G3Motion, v: G3Variant) =>
+  placedS3OParts(a, v, m, true).filter((p) => p.shapes.length);
 export function placedS52Parts(
   angle = 0,
   variant: G3Variant = 'model',

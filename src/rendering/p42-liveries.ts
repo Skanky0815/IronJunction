@@ -2,7 +2,7 @@ import { panelPaint } from './prussian-panel';
 import type { Part } from './modular/assembly';
 import { G3 as c } from './g3-spec';
 import { line } from './s3-frame';
-import { enginePaint } from './engine-paint';
+import { enginePaint, oldenburgTenderPaint } from './engine-paint';
 import type { Plaque } from './loco-plate-lettering';
 import { passengerEmblemX, mecklenburgTenderLining } from './p42-tender';
 import { oldenburgParts } from './p42-oldenburg';
@@ -21,7 +21,7 @@ export const passengerLiveries = {
     title: 'Oldenburg · P 4.2',
     number: 'P 4.2 · 175',
     mark: 'G.O.E.',
-    paint: enginePaint(0x384735, 0x4c5d46, 0x932c28, 0x70221f),
+    paint: oldenburgTenderPaint,
   },
 };
 export type PassengerKey = keyof typeof passengerLiveries;

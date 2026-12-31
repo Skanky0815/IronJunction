@@ -33,6 +33,7 @@ import {
   VIIIV1,
   XIIH2,
   P41,
+  S3O,
   S52,
   P42,
   S6,
@@ -223,6 +224,14 @@ const POINTS: Record<string, SteamPoints> = {
   'Sächsische VIII V1': expressSteam(VIIIV1),
   'Sächsische XII H2': expressSteam(XIIH2),
   'Preußische P 4.1': expressSteam(P41),
+  'Oldenburgische S 3': {
+    part: 'engine',
+    shift: S3O.shift - S3O.engineCenter,
+    chimney: S3O.chimney,
+    cylinder: S3.cylinder,
+    valve: S3.valve,
+    radius: S3.radius,
+  },
   'Preußische S 5.2': {
     part: 'engine',
     shift: S52.shift - S52.engineCenter,

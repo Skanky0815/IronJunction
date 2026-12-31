@@ -20,6 +20,30 @@ const passenger = personenzugRows.find((r) => r.key === 'p42')!;
 export const passengerRows: [LocomotiveRow, 'mecklenburg' | 'oldenburg'][] = [
   [
     {
+      key: 's3o',
+      short: 'S 3',
+      serial: '151',
+      tender: true,
+      axles: "2'B n2v",
+      since: 1903,
+      afterPeriod: false,
+      length: 17.461,
+      weight: 99.8,
+      power: 515,
+      maxSpeed: 95,
+      tractiveEffort: null,
+      coal: 5,
+      water: 20,
+      built: 6,
+      use: 'Schnellzüge zwischen Wilhelmshaven und Bremen',
+      info: 'Hanomag-Verbundlok mit Dampfdom für die Großherzoglich Oldenburgischen Staatseisenbahnen.',
+      assumed: ['Leistung'],
+      source: 'https://de.wikipedia.org/wiki/Oldenburgische_S_3',
+    },
+    'oldenburg',
+  ],
+  [
+    {
       ...passenger,
       key: 'p42m',
       short: 'VII',

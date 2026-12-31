@@ -103,6 +103,12 @@ export function p41Lamp(end: number, side: number) {
     x: (end > 0 ? P41.front : P41.rear) + P41.shift,
   };
 }
+export function s3oLamp(end: number, side: number) {
+  return {
+    ...s3Lamp(end, side),
+    x: (end > 0 ? S3O.front : S3O.rear) + S3O.shift,
+  };
+}
 export function s52Lamp(end: number, side: number) {
   return {
     ...s3Lamp(end, side),
@@ -344,7 +350,24 @@ export function viiiv1Lamp(end: number, side: number) {
     x: (end > 0 ? VIIIV1.front : VIIIV1.rear) + hartmannShift,
   };
 }
+const oldenburgHalf = 17.461 / 2,
+  oldenburgShift = oldenburgHalf - half;
+export const S3O = {
+  ...S3,
+  length: 2 * oldenburgHalf,
+  half: oldenburgHalf,
+  shift: oldenburgShift,
+  joint: joint + oldenburgShift,
+  tenderFront: tenderFront + oldenburgShift,
+  engineCenter: (oldenburgHalf + joint + oldenburgShift) / 2,
+  tenderCenter: (tenderFront + oldenburgShift - oldenburgHalf) / 2,
+  rear: -oldenburgHalf + 0.65 - oldenburgShift,
+  tenderAxles: P42.tenderAxles.map((x) => x + 0.075),
+  water: S4.water,
+  coal: { ...P42.coal, z: 3.22 },
+};
 export const expressGeometry = {
+  s3o: S3O,
   s10: S10,
   s101: S101,
   s6: S6,
@@ -358,3 +381,9 @@ export const expressGeometry = {
   s52: S52,
 };
 export type ExpressKey = keyof typeof expressGeometry;
+
+const oldenburgNumbers = [151, 152, 153, 154, 160, 161];
+export function s3oNumber(serial: number, kind: 'purchase' | 'service') {
+  const i = 2 * (serial - 1) + Number(kind === 'service');
+  return 'S 3 · ' + (oldenburgNumbers[i] ?? 162 + i - oldenburgNumbers.length);
+}
