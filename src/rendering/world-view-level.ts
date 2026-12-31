@@ -166,7 +166,9 @@ function focusLocalTrain(
 }
 
 function localLocoLevel(level: string) {
-  if (/^(g83|g82|g73|g72|g71|g80|g9|t0|(?:t[123]|t41)(?:-|$)|t20)/.test(level))
+  if (
+    /^(g83|g82|g73|g72|g71|g80|g9|t0|(?:t[123]|t4[12])(?:-|$)|t20)/.test(level)
+  )
     return true;
   return (
     level.startsWith('t16') ||
@@ -253,6 +255,8 @@ const localIds = [
   'g80-4114',
   'g80-4115',
   't3-6101',
+  't42-6501',
+  't42-6502',
   't41-6411',
   't41-6412',
   't2-1504',

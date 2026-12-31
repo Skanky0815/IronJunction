@@ -80,19 +80,29 @@ export function frontPipe(s: number) {
     tube(p(2.41, s * 0.117, 2.667), p(2.474, s * 0.214, 2.704), 0.094, black),
   ];
 }
-export function doorFittings() {
+export function doorFittings(offset = 0) {
   const at = (a: number, r: number, x: number) =>
-    p(x, r * Math.cos(a), 1.97 + r * Math.sin(a));
+    p(x + offset, r * Math.cos(a), 1.97 + r * Math.sin(a));
   return [
     ...Array.from({ length: 12 }, (_, i) => {
       const a = (i * Math.PI) / 6;
       return tube(at(a, 0.492, 3.838), at(a, 0.594, 3.81), 0.026, black);
     }),
     ...[1.74, 2.2].map((z) =>
-      tube(p(3.839, -0.43, z), p(3.839, -0.11, z), 0.027, black),
+      tube(
+        p(offset + 3.839, -0.43, z),
+        p(offset + 3.839, -0.11, z),
+        0.027,
+        black,
+      ),
     ),
-    tube(p(3.826, 0, 1.97), p(3.95, 0, 1.97), 0.065, black),
-    tube(p(3.932, -0.126, 1.97), p(3.932, 0.126, 1.97), 0.02, c.steel),
-    tube(p(3.95, 0, 1.97), p(3.95, 0, 1.77), 0.022, black),
+    tube(p(offset + 3.826, 0, 1.97), p(offset + 3.95, 0, 1.97), 0.065, black),
+    tube(
+      p(offset + 3.932, -0.126, 1.97),
+      p(offset + 3.932, 0.126, 1.97),
+      0.02,
+      c.steel,
+    ),
+    tube(p(offset + 3.95, 0, 1.97), p(offset + 3.95, 0, 1.77), 0.022, black),
   ];
 }

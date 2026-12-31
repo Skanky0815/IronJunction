@@ -23,6 +23,11 @@ const prussianServices: Record<string, ServiceClass> = {
     tractiveEffort: 55,
     info: 'Die T 2 der Normalbauart rangiert mit zwei gekuppelten Achsen auf kurzen Gleisen. Sie zieht kräftiger als die T 1 und erreicht 40 km/h.',
   },
+  'T 4.2': {
+    categories: ['P', 'Lz'],
+    tractiveEffort: 62,
+    info: 'Die T 4.2 zieht leichte Personenzüge bis 75 km/h. Die 9,53 m kurze Lok lässt auf Nebengleisen Platz für Wagen. Plane für längere Dienste Wasserhalte ein.',
+  },
   'T 4.1': {
     categories: ['P', 'Lz'],
     tractiveEffort: 68,

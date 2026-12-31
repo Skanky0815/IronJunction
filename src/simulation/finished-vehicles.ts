@@ -20,6 +20,7 @@ const LOCOMOTIVES = new Set([
   't1',
   't2',
   't41',
+  't42',
   't7',
   't8',
   't10',

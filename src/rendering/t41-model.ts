@@ -157,7 +157,7 @@ function sideWall(s: number) {
     ].map(([x, z]) => box(x, s * 1.417 - 0.06, z, 0.237, 0.12, 0.042, black)),
   ]);
 }
-function arch(x: number, y: number, d: number) {
+export function arch(x: number, y: number, d: number) {
   const edge = (i: number): [number, number] => {
     const a = (i * Math.PI) / 12;
     return [x + d * 0.19 * (1 - Math.cos(a)), 3.005 + 0.19 * Math.sin(a)];
@@ -295,7 +295,7 @@ function chimney() {
   ]);
 }
 
-function sideGlass(y: number) {
+export function sideGlass(y: number) {
   const corners = [-2.289, -1.852].flatMap((x, i) =>
     [2.544, 3.194].flatMap((z, j) => {
       const dx = i ? -0.074 : 0.074,
