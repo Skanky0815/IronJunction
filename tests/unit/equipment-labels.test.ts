@@ -11,9 +11,10 @@ describe('örtliche Anzeigenamen', () => {
     for (const box of n.interlockings) {
       const { switches } = interlockingConfiguration(n, box.id)!;
       expect(switches.map((sw) => switchNumber(n, sw.id))).toEqual(
-        box.id === 'Fw'
-          ? ['1', '2', '2', '3', '4', '5', '6']
-          : switches.map((_, i) => String(i + 1)),
+        {
+          Fw: ['1', '2', '2', '3', '4', '5', '6'],
+          Fo: ['1', '1', '2', '3', '4', '5', '6', '7'],
+        }[box.id] ?? switches.map((_, i) => String(i + 1)),
       );
     }
     expect(switchLabel(n, 'W01')).toBe('Fw · 1');

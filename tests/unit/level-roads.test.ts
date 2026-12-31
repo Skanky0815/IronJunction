@@ -108,3 +108,10 @@ describe('Straßen und Übergänge aus Leveldaten', () => {
     expect(accessPaths(empty)).toEqual([]);
   });
 });
+
+it('deckt Drahtzüge vor dem Kohlebansen der Ladestraße ab', () => {
+  const cover = wireRoadCover(startStation('falkenried', false).network);
+  expect(cover({ x: 840, y: 324.4 })).toBe(true);
+  expect(cover({ x: 840, y: 327 })).toBe(false);
+  expect(cover({ x: 826, y: 324.4 })).toBe(false);
+});

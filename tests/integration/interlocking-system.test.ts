@@ -72,6 +72,7 @@ it('ordnet N und die Anschlüsse Fo zu, Vn folgt automatisch ohne Fahrstraße', 
   const fo = interlockingConfiguration(s.network, 'Fo')!;
   expect(fo.box.point).toEqual({ x: 1134, y: 362 });
   expect(fo.switches.map((sw) => sw.id)).toEqual([
+    'W22',
     'W03',
     'W04',
     'W05',

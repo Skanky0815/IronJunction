@@ -1,5 +1,8 @@
 import { memoByNetwork } from './tracks/track3d/track3d-network-memo';
 import type { Network, Point } from '../shared/types';
+import { sample } from '../simulation/geometry';
+import { hasLoadingSite, loadingZone } from '../simulation/loading-zones';
+import { levelObjects } from './object-placement';
 import { roadPlan } from './road-plan';
 import { CROSSING_SHOULDER } from './road-crossing-ramps';
 import { accessPaths } from './terrain/access-paths';
@@ -7,30 +10,53 @@ import { segmentDistance } from './terrain/terrain-weights';
 import type { WireBundle } from './wire-bundles';
 import { coveredIntervals, type Covered } from './wire-route-segments';
 
+const LOADING_LANE = 2.6;
+const LOADING_RADIUS = 1;
+
+function spanOf(a: Point, b: Point, radius: number) {
+  return {
+    a,
+    b,
+    radius,
+    left: Math.min(a.x, b.x) - radius,
+    right: Math.max(a.x, b.x) + radius,
+    top: Math.min(a.y, b.y) - radius,
+    bottom: Math.max(a.y, b.y) + radius,
+  };
+}
+
 function roadSpans(network: Network) {
   const roads = [
     ...roadPlan(network).routes,
     ...accessPaths(network).filter((p) => p.width > 2),
   ];
   return roads.flatMap(({ points, width }) =>
-    points.slice(1).map((b, i) => {
-      const a = points[i],
-        radius = width / 2 + CROSSING_SHOULDER + 0.65;
-      return {
-        a,
-        b,
-        radius,
-        left: Math.min(a.x, b.x) - radius,
-        right: Math.max(a.x, b.x) + radius,
-        top: Math.min(a.y, b.y) - radius,
-        bottom: Math.max(a.y, b.y) + radius,
-      };
-    }),
+    points
+      .slice(1)
+      .map((b, i) =>
+        spanOf(points[i], b, width / 2 + CROSSING_SHOULDER + 0.65),
+      ),
   );
 }
 
+function bunkerSpans(network: Network) {
+  return levelObjects(network).flatMap((obj) => {
+    const track = obj.kind === 'ramp' && obj.bunker?.track;
+    if (!track || !hasLoadingSite(network, track)) return [];
+    const { low, high, side } = loadingZone(network, track);
+    const at = (distance: number) => {
+      const p = sample(network.edges[track].geometry, distance);
+      return {
+        x: p.x - Math.sin(p.angle) * LOADING_LANE * side,
+        y: p.y + Math.cos(p.angle) * LOADING_LANE * side,
+      };
+    };
+    return [spanOf(at(low), at(high), LOADING_RADIUS)];
+  });
+}
+
 export const wireRoadCover = memoByNetwork((network: Network): Covered => {
-  const spans = roadSpans(network);
+  const spans = [...roadSpans(network), ...bunkerSpans(network)];
   return (p: Point) =>
     spans.some(
       (s) =>

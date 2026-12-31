@@ -16,9 +16,9 @@ const falkenried: Sheet = {
   rows: [
     {
       goodsShedEnd: 480,
-      goodsJunction: 640,
-      townCoalEnd: 720,
-      freeRampEnd: 780,
+      goodsJunction: 662,
+      townCoalEnd: 790,
+      freeRampEnd: 845,
       sawJunction: 1220,
     },
     { g4East: 725 },
@@ -40,7 +40,6 @@ const falkenried: Sheet = {
     { depot: 96, mineJunction: 1220 },
   ],
   bends: {
-    goodsLead: [[679, 0]],
     g4: [[426, 1]],
     g4o: [[759, 1]],
     g0: [

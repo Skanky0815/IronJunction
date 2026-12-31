@@ -44,7 +44,8 @@ Diese Regeln gelten für jede neue Karte und für Umbauten an Gleisen oder Signa
 
 ## Weichen, Hebel und Namen
 
-- Weichen sind je Stellwerk von West nach Ost lückenlos nummeriert, bei gleicher Lage von oben nach unten. Die Hebelbank steht in derselben Reihenfolge. Eigene Nummerierungen (`numbering`) nur mit Grund.
+- Ein örtlicher Handweichenbereich braucht eine eigene Grenze: Zwischen dem letzten Hs des Stellwerks und der Handweiche muss der längste dort rangierende Verband Platz finden, ohne das Hs zu passieren. Fehlt dieser Platz, gehört die Weiche zum Stellwerk und bekommt Hebel und Fahrstraßen. Stumpfe Ladegleise dahinter brauchen für den Rückweg kein eigenes Hs, solange dort nur ein Verband rangiert.
+- Weichen sind je Stellwerk von West nach Ost lückenlos nummeriert, bei gleicher Lage von oben nach unten. Die Weichenhebel stehen in derselben Reihenfolge, die Signalhebel nach ihrer Aufschrift alphabetisch und dann nach Zahlen. Eigene Nummerierungen (`numbering`) nur mit Grund.
 - Zwei Weichen haben einen Hebel und eine Nummer, wenn eine allein nie sinnvoll umliegt: beide Enden eines Gleiswechsels, jeder Diagonale eines Hosenträgers und des Bogens einer EKW. Das ergibt sich aus dem Netz und wird nicht eingetragen: Beide Weichen gehören zum selben Stellwerk, ihr zweiter Zweig ist dasselbe Gleis, es ist höchstens 100 m lang und trägt weder Signal noch Tafel. Auf längeren Verbindungen kann ein Zug stehen, dort bleiben zwei Hebel.
 - Gleichartige Signale mit laufender Nummer (Deckungssignale D1, D2, …) zählen ebenfalls von West nach Ost.
 - Ein Hs heißt nach seinem Gleis (Hs 3, Hs G5) oder seinem Ort (Hs Post, Hs Kai). Hat das Gleis keine Nummer und steht das Hs bei einem Hauptsignal, heißt es wie dieses (Hs G bei G). Interne Gleiskennungen erscheinen nie in der Beschriftung, und kein Name kommt in einem Stellwerk doppelt vor. Der Name muss auf das Hebelschild passen, also höchstens vier Zeichen nach „Hs“.

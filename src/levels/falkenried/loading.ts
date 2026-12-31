@@ -35,7 +35,7 @@ export const falkenriedLoading: LoadingPlan = {
     plate: 'Ladestraße · Kohle',
     loadingCrew: true,
     bounds: { kind: 'end', from: 4, to: 4 + TOWN_COAL_ZONE_LENGTH },
-    hint: 'an der Ladestraße zwischen Handweiche und Rampe',
+    hint: 'an der Ladestraße zwischen Weiche und Rampe',
   },
   freeRamp: {
     approach: 'Zur',

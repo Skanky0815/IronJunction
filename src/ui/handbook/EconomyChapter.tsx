@@ -84,11 +84,12 @@ function TownSupply() {
       In Falkenried versorgst du die Stadt. Sie braucht an einem Tag etwa zwei
       Wagen Kohle und einen Wagen Ziegel. Kohle entlädst du an der Ladestraße
       neben dem Bansen, Ziegel dahinter an der Freiladerampe. Ziehe die Wagen
-      dafür bis hinter die Handweiche W22 am Güterschuppengleis vor und drücke
-      sie zurück. Stelle Fo 1 vorher auf Gleis 5, sonst wartet die Lok.
-      Stückgut, Post, Fisch und Kartoffeln gehören an den Güterschuppen, dort
-      arbeiten zwei Kolonnen. Lindenau nimmt Schotter und Schnittholz auch über
-      den eigenen Bedarf hinaus ab.
+      dafür am Güterschuppen bis hinter Hs G vor und drücke sie zurück. Fo 1
+      stellt beide Weichen: − führt von Gleis 5 zum Güterschuppen, + vom
+      Güterschuppen zur Ladestraße. Für das Zurückdrücken gibst du Hs G frei.
+      Für die Abholung reicht Fo 1 in +. Stückgut, Post, Fisch und Kartoffeln
+      gehören an den Güterschuppen, dort arbeiten zwei Kolonnen. Lindenau nimmt
+      Schotter und Schnittholz auch über den eigenen Bedarf hinaus ab.
     </p>
   );
 }

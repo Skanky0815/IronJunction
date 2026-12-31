@@ -8,6 +8,7 @@ import { switchNumber } from '../../src/shared/switch-labels';
 
 it.each([
   ['falkenried', 'ekwEast', 'ekwSouth'],
+  ['falkenried', 'goodsJunction', 'g4East'],
   ['westhafen', 'ekRS', 'ekRE'],
   ['westhafen', 'gf', 'gwn'],
   ['westhafen', 'gfw', 'gws'],
@@ -38,7 +39,7 @@ it.each([
 
 it('lässt Weichen getrennt, zwischen denen ein Zug stehen kann', () => {
   const separate = [
-    ['falkenried', ['b', 'c', 'platformWest', 'platformEast', 'g4East']],
+    ['falkenried', ['b', 'c', 'platformWest', 'platformEast']],
     ['westhafen', ['ju', 'branchToe', 'branchDescent', 'branchMerge', 'w1']],
   ] as const;
   for (const [key, nodes] of separate) {

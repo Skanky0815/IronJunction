@@ -51,11 +51,13 @@ describe('Güterschuppen mit Ladegleis', () => {
     ).toContain('W03');
     for (const id of ['goodsLead', 'goodsShed', 'townCoal', 'freeRamp'])
       expect(network.edges[id].shuntOnly, id).toBe(true);
-    expect(network.switches.find((w) => w.id === 'W22')).toMatchObject({
+    const coalSwitch = network.switches.find((w) => w.id === 'W22')!;
+    expect(coalSwitch).toMatchObject({
       stem: 'goodsShed',
       branches: ['townCoal', 'goodsLead'],
-      hand: true,
+      active: 'townCoal',
     });
+    expect(coalSwitch.hand).toBeUndefined();
     expect(network.edges.g4.to).toBe('g4East');
     expect(signal('SpG')).toMatchObject({
       interlockingId: 'Fo',
