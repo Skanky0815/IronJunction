@@ -67,7 +67,8 @@ test('Shift exposes Bw and industry track labels with the common track name styl
       page.locator(`.track-nameplates [data-track-id="${id}"]`),
     ).toHaveText(text);
   for (const [id, text] of [
-    ['saw', 'Ladestelle · Schnittholz'],
+    ['saw', 'Entladung · Stückgut'],
+    ['saw:boards', 'Holzkran · Schnittholz'],
     ['sawLogs', 'Ladestelle · Rundholz'],
     ['mine', 'Ladestelle · Schotterwerk'],
     ['goodsShed', 'Ladestelle · Güterschuppen'],
