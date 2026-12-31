@@ -1,3 +1,4 @@
+import { flatRod } from './flat-rod';
 import { t11CrossheadGuide, t11CrossheadShoe } from './t11-crosshead';
 import { flutedRod } from './p8-running-gear';
 import { point } from './modular/assembly';
@@ -95,7 +96,7 @@ function reachRod() {
   const from = point(G3.cabFront - 0.25, 1.02, 2.2),
     to = point(G3.axles[1] + 1.55, 1.02, 1.62);
   return [
-    tube(from, to, 0.025, G3.gearSteel),
+    flatRod(from, to, 0.025, G3.gearSteel),
     tube(to, point(to.x + 0.02, 0.62, to.z - 0.02), 0.03, G3.gearSteel),
     box(G3.cabFront - 0.42, 0.88, G3.deckZ, 0.14, 0.14, 0.95, G3.red),
   ];
@@ -104,7 +105,7 @@ function reachRod() {
 function insideMotion() {
   const x = G3.axles[1];
   return [-0.32, 0.32].map((y) =>
-    tube(
+    flatRod(
       point(x + 0.2, y, G3.radius + 0.05),
       point(G3.cylinderRear, y, G3.radius + 0.1),
       0.03,

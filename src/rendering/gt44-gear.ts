@@ -1,3 +1,4 @@
+import { flatRod } from './flat-rod';
 import { frame, crossMembers, frontPlatform } from './gt44-frame';
 import { cylinderBody } from './gt44-front';
 import { GT44 } from '../shared/gt44-geometry';
@@ -50,8 +51,8 @@ function rods(s: number, phase: number) {
   const pins = gear.axles.map((x) => t11CrankPin(x, s, phase, gear));
   const head = t11Crosshead(s, phase, gear);
   return [
-    tube(pins[0], pins[3], 0.045, steel),
-    tube({ ...pins[1], y: head.y }, head, 0.055, steel),
+    flatRod(pins[0], pins[3], 0.045, steel),
+    flatRod({ ...pins[1], y: head.y }, head, 0.055, steel),
     tube(head, p(-0.49, head.y, radius), 0.034, steel),
     box(head.x - 0.09, head.y - 0.055, radius - 0.095, 0.18, 0.11, 0.19, iron),
     ...pins.flatMap((q, i) => [
@@ -77,18 +78,18 @@ function valve(s: number, phase: number) {
     t11ValveLink(s, phase, gear);
   const y = s * 1.2;
   return [
-    tube(
+    flatRod(
       { ...t11CrankPin(gear.axles[1], s, phase, gear), y },
       eccentric,
       0.033,
       steel,
     ),
-    tube(eccentric, bottom, 0.026, steel),
-    tube(bottom, joint, 0.048, iron),
-    tube(joint, upper, 0.028, steel),
-    tube(upper, lower, 0.03, steel),
-    tube(lower, union, 0.025, steel),
-    tube(union, t11Crosshead(s, phase, gear), 0.032, iron),
+    flatRod(eccentric, bottom, 0.026, steel),
+    flatRod(bottom, joint, 0.048, iron),
+    flatRod(joint, upper, 0.028, steel),
+    flatRod(upper, lower, 0.03, steel),
+    flatRod(lower, union, 0.025, steel),
+    flatRod(union, t11Crosshead(s, phase, gear), 0.032, iron),
     tube(slide, p(-0.54, y, slide.z), 0.03, steel),
     ...[eccentric, bottom, pivot, joint, upper, lower, union].map((q) =>
       tube({ ...q, y: y - 0.04 }, { ...q, y: y + 0.04 }, 0.046, iron),

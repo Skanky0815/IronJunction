@@ -1,3 +1,4 @@
+import { flatRod } from './flat-rod';
 import { point as p, type Vec3 } from './modular/assembly';
 import { tube, box } from './platform-primitives';
 import { G3 as c, g3Part } from './g3-spec';
@@ -77,14 +78,14 @@ export function lentzGear({ pin, lever, shoe, link }: Gear) {
     foot = p(4.83 + (shoe.x - 4.38) * 0.45, y, 0.75);
   const cam = p(4.83 + 0.12 * shift + 0.035 * (shoe.x - 4.38), y, 1.59);
   return [
-    tube({ ...pin, y }, lever, 0.05, steel),
-    tube(lever, link, 0.036, steel),
-    tube(link, upper, 0.041, steel),
-    tube(upper, pivot, 0.044, steel),
-    tube(upper, cam, 0.031, steel),
-    tube(shoe, bottom, 0.032, steel),
-    tube(bottom, foot, 0.03, steel),
-    tube(foot, cam, 0.038, steel),
+    flatRod({ ...pin, y }, lever, 0.05, steel),
+    flatRod(lever, link, 0.036, steel),
+    flatRod(link, upper, 0.041, steel),
+    flatRod(upper, pivot, 0.044, steel),
+    flatRod(upper, cam, 0.031, steel),
+    flatRod(shoe, bottom, 0.032, steel),
+    flatRod(bottom, foot, 0.03, steel),
+    flatRod(foot, cam, 0.038, steel),
     tube(cam, p(cam.x + 1.24, y, cam.z), 0.035, steel),
     ...valves.map((x, i) => {
       const lift = 0.052 * Math.max(0, ((i < 2 ? 1 : -1) * shift) / 0.09);

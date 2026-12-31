@@ -1,3 +1,4 @@
+import { flatRod } from './flat-rod';
 import { t141Gear, shiftDrive, t14Drive, t14Gear, t14Guide } from './t14-frame';
 import { t10Gear, t10Guide, t10Drive } from './t10-gear';
 import { t8Cranks, t8Drive, t8Guide, t8Gear } from './t8-gear';
@@ -117,7 +118,7 @@ function couplingRod(side: number, rotation: number, spec: typeof T11_MOTION) {
       ? wheelCranks(side, pins, spec)
       : []),
     ...(spec === t8Drive ? t8Cranks(side, pins) : []),
-    ...pins.slice(1).map((p, i) => tube(pins[i], p, 0.043, T11.gearSteel)),
+    ...pins.slice(1).map((p, i) => flatRod(pins[i], p, 0.043, T11.gearSteel)),
     ...pins.map((p) =>
       tube(
         point(p.x, p.y - side * 0.04, p.z),
@@ -166,7 +167,7 @@ function connectingRod(
     p = pin(spec.axles[1], side, rotation, spec),
     cross = t11Crosshead(side, rotation, spec);
   return [
-    tube(point(p.x, y, p.z), cross, 0.052, T11.gearSteel),
+    flatRod(point(p.x, y, p.z), cross, 0.052, T11.gearSteel),
     ...t11CrossheadShoe(cross, shoeGuide(spec)),
     tube(
       cross,
@@ -210,7 +211,7 @@ function valveGear(side: number, rotation: number, spec: typeof T11_MOTION) {
     [point(0.12, y, h), v.joint],
   ];
   return [
-    ...rods.map(([a, b]) => tube(a, b, 0.023, T11.gearSteel)),
+    ...rods.map(([a, b]) => flatRod(a, b, 0.023, T11.gearSteel)),
     ...expansionLink(v.pivot, v.bottom),
     ...Object.values(v).map((p) =>
       tube(
@@ -240,7 +241,7 @@ function expansionLink(
     }),
   );
   return edges.flatMap((e) =>
-    e.slice(1).map((p, i) => tube(e[i], p, 0.012, T11.gearSteel)),
+    e.slice(1).map((p, i) => flatRod(e[i], p, 0.012, T11.gearSteel)),
   );
 }
 function pistonTail(side: number, key: CityKey) {

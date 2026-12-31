@@ -25,7 +25,7 @@ function tubePoints(t: Tube): Vec3[] {
   const pad = (s: number) =>
     vec(
       along === 'x' ? 0 : s * t.radius,
-      along === 'y' ? 0 : s * t.radius,
+      along === 'y' ? 0 : s * t.radius * (t.flatRatio ?? 1),
       along === 'z' ? 0 : s * t.radius,
     );
   return [t.from, t.to].flatMap((p) =>

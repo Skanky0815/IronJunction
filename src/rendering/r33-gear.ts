@@ -1,3 +1,4 @@
+import { flatRod } from './flat-rod';
 import { sideBoards } from './loco-running-boards';
 import {
   hinge,
@@ -69,8 +70,8 @@ export function drive(s: number, phase: number, g = standard) {
   const pins = g.axles.map((x) => crank(x, s, phase)),
     h = head(s, phase, g);
   return part('rods:' + s, [
-    tube(pins[0], pins[2], 0.042, steel),
-    tube({ ...pins[1], y: h.y }, h, 0.054, iron),
+    flatRod(pins[0], pins[2], 0.042, steel),
+    flatRod({ ...pins[1], y: h.y }, h, 0.054, iron),
     tube(h, p(h.x + 1.07, h.y, h.z), 0.035, steel),
     box(h.x - 0.086, h.y - 0.059, 0.527, 0.172, 0.118, 0.186, iron),
     tube(h, { ...h, y: s * 1.195 }, 0.05, steel),
@@ -122,13 +123,13 @@ export function valve(s: number, phase: number, g = standard) {
   );
   const { upper, lower, slide } = link;
   return part('rods:valve:' + s, [
-    tube({ ...b, y }, eccentric, 0.038, iron),
-    tube(eccentric, bottom, 0.024, steel),
-    tube(bottom, pivot, 0.047, green),
-    tube(joint, upper, 0.025, steel),
-    tube(upper, lower, 0.028, steel),
-    tube(lower, union, 0.022, iron),
-    tube({ ...h, y }, union, 0.032, iron),
+    flatRod({ ...b, y }, eccentric, 0.038, iron),
+    flatRod(eccentric, bottom, 0.024, steel),
+    flatRod(bottom, pivot, 0.047, green),
+    flatRod(joint, upper, 0.025, steel),
+    flatRod(upper, lower, 0.028, steel),
+    flatRod(lower, union, 0.022, iron),
+    flatRod({ ...h, y }, union, 0.032, iron),
     tube(slide, p(slide.x + 0.76, y, slide.z), 0.023, steel),
     ...[eccentric, bottom, joint, upper, slide, lower, union].map((q) =>
       tube(

@@ -73,12 +73,35 @@ export function tubeSides(radius: number) {
   return 32;
 }
 
+function rectangle(center: Vec3, u: Vec3, v: Vec3, w: number, h: number) {
+  return [
+    [-w, -h],
+    [w, -h],
+    [w, h],
+    [-w, h],
+  ].map(([x, y]) =>
+    point(
+      center.x + x * u.x + y * v.x,
+      center.y + x * u.y + y * v.y,
+      center.z + x * u.z + y * v.z,
+    ),
+  );
+}
+
 function ring(shape: Tube, center: Vec3) {
   const axis = unit(subtract(shape.to, shape.from));
   const u = unit(
     cross(axis, Math.abs(axis.z) < 0.9 ? point(0, 0, 1) : point(1, 0, 0)),
   );
   const v = cross(axis, u);
+  if (shape.flatRatio)
+    return rectangle(
+      center,
+      u,
+      v,
+      shape.radius * shape.flatRatio,
+      shape.radius,
+    );
   const sides = tubeSides(shape.radius);
   return Array.from({ length: sides }, (_, i) => {
     const a = (i * 2 * Math.PI) / sides,

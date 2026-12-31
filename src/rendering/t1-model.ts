@@ -1,3 +1,4 @@
+import { flatRod } from './flat-rod';
 import { brombergSteamPipe, brombergWhistle } from './t1-fittings';
 import { point as p, type Part, type Vec3 } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
@@ -124,13 +125,13 @@ function rods(s: number, angle: number, g: typeof cityLayouts.t1) {
         motion,
       ),
     ),
-    tube(p(pin.x, s * 0.946, z), p(front + dx, s * 0.946, z), 0.044, motion),
-    tube(pin, head, 0.049, motion),
+    flatRod(p(pin.x, s * 0.946, z), p(front + dx, s * 0.946, z), 0.044, motion),
+    flatRod(pin, head, 0.049, motion),
     tube(head, p(shift + 2.27, y, r), 0.035, c.steel),
     box(head.x - 0.08, y - 0.056, r - 0.068, 0.16, 0.112, 0.136, motion),
-    tube(p(shift + 0.42, s * 1.19, 0.33), link, 0.027, motion),
-    tube(link, p(shift + 2.31, s * 1.19, 0.83), 0.022, motion),
-    tube(p(pin.x, s * 1.19, z), link, 0.024, motion),
+    flatRod(p(shift + 0.42, s * 1.19, 0.33), link, 0.027, motion),
+    flatRod(link, p(shift + 2.31, s * 1.19, 0.83), 0.022, motion),
+    flatRod(p(pin.x, s * 1.19, z), link, 0.024, motion),
   ]);
 }
 function frame() {

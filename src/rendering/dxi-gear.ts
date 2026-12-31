@@ -1,3 +1,4 @@
+import { flatRod } from './flat-rod';
 import { sideBoards } from './loco-running-boards';
 import { DXI } from '../shared/dxi-geometry';
 import {
@@ -67,8 +68,8 @@ function rods(s: number, phase: number) {
     b = pins[1],
     h = cross(s, phase);
   return part('rods:' + s, [
-    tube(pins[0], pins[2], 0.04, steel),
-    tube({ ...b, y: h.y }, h, 0.052, steel),
+    flatRod(pins[0], pins[2], 0.04, steel),
+    flatRod({ ...b, y: h.y }, h, 0.052, steel),
     tube(h, p(h.x + 0.8, h.y, h.z), 0.029, steel),
     box(h.x - 0.086, h.y - 0.059, h.z - 0.071, 0.172, 0.118, 0.155, iron),
     ...pins.flatMap((j, i) => {
@@ -118,14 +119,14 @@ function valve(s: number, phase: number) {
   const v = dxiValve(s, phase),
     y = v.slide.y;
   return part('rods:valve:' + s, [
-    tube({ ...b, y: s * 1.17 }, v.eccentric, 0.028, iron),
-    tube(v.eccentric, v.bottom, 0.021, steel),
-    tube(v.bottom, v.pivot, 0.033, iron),
-    tube(v.joint, v.upper, 0.021, steel),
+    flatRod({ ...b, y: s * 1.17 }, v.eccentric, 0.028, iron),
+    flatRod(v.eccentric, v.bottom, 0.021, steel),
+    flatRod(v.bottom, v.pivot, 0.033, iron),
+    flatRod(v.joint, v.upper, 0.021, steel),
     tube(v.slide, p(v.slide.x + 0.45, y, v.slide.z), 0.026, steel),
-    tube({ ...h, y: s * 1.14 }, v.union, 0.026, iron),
-    tube(v.union, v.lower, 0.021, steel),
-    tube(v.lower, v.upper, 0.023, steel),
+    flatRod({ ...h, y: s * 1.14 }, v.union, 0.026, iron),
+    flatRod(v.union, v.lower, 0.021, steel),
+    flatRod(v.lower, v.upper, 0.023, steel),
     ...Object.values(v).map((j) =>
       tube(
         { ...j, y: y - s * 0.034 },

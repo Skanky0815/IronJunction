@@ -1,4 +1,4 @@
-import type { Box, PlacedPart, Surface, Tube, Vec3 } from './assembly';
+import type { Box, PlacedPart, Surface, Vec3 } from './assembly';
 import {
   anchorFrame,
   anchorsOf,
@@ -123,7 +123,10 @@ function sameBuild(a: Shape, b: Shape) {
     a.underlay !== b.underlay
   )
     return false;
-  if (a.kind === 'tube') return a.radius === (b as Tube).radius;
+  if (a.kind === 'tube')
+    return (
+      b.kind === 'tube' && a.radius === b.radius && a.flatRatio === b.flatRatio
+    );
   if (a.kind === 'surface')
     return a.points.length === (b as Surface).points.length;
   const size = (b as Box).size;

@@ -1,3 +1,4 @@
+import { flatRod, rodChain } from './flat-rod';
 import { point as p, type Part, type Vec3 } from './modular/assembly';
 import { tube } from './platform-primitives';
 import { T11 as c } from './t11-spec';
@@ -27,10 +28,10 @@ export function coupledMotion(
     steel = c.gearSteel;
   return [
     part('rods:' + s, [
-      ...line(pins, steel, 0.052),
+      ...rodChain(pins, steel, 0.052),
       ...cranks(pins, s, drive),
       ...pinCaps(pins, s),
-      tube(p(pins[1].x, s * 1.14, pins[1].z), head, 0.066, steel),
+      flatRod(p(pins[1].x, s * 1.14, pins[1].z), head, 0.066, steel),
       ...t11CrossheadShoe(head, guide),
       tube(head, p(cylinder, head.y, head.z), 0.05, steel),
     ]),
@@ -66,7 +67,7 @@ function valve(
   const y = s * 1.2,
     steel = c.gearSteel;
   return part('valve:' + s, [
-    ...line([p(pin.x, y, pin.z), ...links(v), head], steel, 0.03),
+    ...rodChain([p(pin.x, y, pin.z), ...links(v), head], steel, 0.03),
     tube(v.slide, p(cylinder + 0.03, y, v.slide.z), 0.03, steel),
     ...Object.values(v).map((q) =>
       tube(p(q.x, y - 0.04, q.z), p(q.x, y + 0.04, q.z), 0.05, steel),

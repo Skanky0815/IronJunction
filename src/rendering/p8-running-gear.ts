@@ -1,3 +1,4 @@
+import { flatRod, linedRod } from './flat-rod';
 import { t11CrossheadGuide, t11CrossheadShoe } from './t11-crosshead';
 import { point } from './modular/assembly';
 import type { Vec3 } from './modular/assembly';
@@ -47,7 +48,7 @@ function valveGear(s: number, rotation: number) {
     [v.slide, point(P8.cylinderRear + 0.1, y, v.slide.z)],
   ];
   return [
-    ...rods.map(([a, b]) => tube(a, b, 0.023, P8.gearSteel)),
+    ...rods.map(([a, b]) => flatRod(a, b, 0.023, P8.gearSteel)),
     ...expansionLink(v.pivot, v.bottom),
     ...Object.values(v).map((a) =>
       tube(
@@ -72,7 +73,7 @@ export function expansionLink(pivot: Vec3, bottom: Vec3, steel = P8.gearSteel) {
         pivot.z + dz * t + dx * offset,
       );
     });
-    return path.slice(1).map((p, i) => tube(path[i], p, 0.012, steel));
+    return path.slice(1).map((p, i) => flatRod(path[i], p, 0.012, steel));
   });
 }
 export function flutedRod(
@@ -82,10 +83,8 @@ export function flutedRod(
   r: number,
   steel = P8.gearSteel,
 ) {
-  const face = (p: Vec3) => ({ ...p, y: p.y + s * r * 0.9 });
   return [
-    tube(a, b, r, steel),
-    tube(face(a), face(b), r * 0.3, P8.darkRed),
+    ...linedRod(a, b, s, r, steel, P8.darkRed),
     ...[a, b].map((p) =>
       tube(
         point(p.x, p.y - 0.065, p.z),
@@ -113,7 +112,7 @@ function bracket(s: number) {
 function reverser(rotation: number) {
   const v = p8ValveLink(1, rotation);
   return [
-    tube(
+    flatRod(
       point(P8.cabFront + 0.05, 0.93, 2.55),
       point(P8_MOTION.pivotX, 0.93, 1.88),
       0.027,
@@ -125,6 +124,6 @@ function reverser(rotation: number) {
       0.05,
       P8.red,
     ),
-    tube(point(P8_MOTION.pivotX, 1.24, 1.88), v.joint, 0.04, P8.green),
+    flatRod(point(P8_MOTION.pivotX, 1.24, 1.88), v.joint, 0.04, P8.green),
   ];
 }

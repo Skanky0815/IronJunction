@@ -1,3 +1,4 @@
+import { flatRod } from './flat-rod';
 import { extrude } from './t11-tank-body';
 import { point as p } from './modular/assembly';
 import { box, tube } from './platform-primitives';
@@ -71,11 +72,11 @@ export function t7Motion(s: number, angle: number) {
   const y = cross.y;
   return [
     t11Part('coupling-rod:' + s, [
-      ...pins.slice(1).map((b, i) => tube(pins[i], b, 0.037, gearSteel)),
+      ...pins.slice(1).map((b, i) => flatRod(pins[i], b, 0.037, gearSteel)),
       ...pins.flatMap((a, i) => crank(s, i, a)),
     ]),
     t11Part('connecting-rod:' + s, [
-      tube(p(pins[1].x, y, pins[1].z), cross, 0.047, gearSteel),
+      flatRod(p(pins[1].x, y, pins[1].z), cross, 0.047, gearSteel),
       box(
         cross.x - 0.115,
         y - 0.065,
@@ -122,11 +123,11 @@ function allan(s: number, a: number) {
       0.132,
       gearSteel,
     ),
-    tube(top, upper, 0.025, gearSteel),
-    tube(bottom, lower, 0.025, gearSteel),
-    tube(upper, lower, 0.044, gearSteel),
+    flatRod(top, upper, 0.025, gearSteel),
+    flatRod(bottom, lower, 0.025, gearSteel),
+    flatRod(upper, lower, 0.044, gearSteel),
     tube(block, p(2.65, y, 1.178), 0.03, gearSteel),
-    tube(upper, pivot, 0.032, gearSteel),
+    flatRod(upper, pivot, 0.032, gearSteel),
     ...[upper, lower, block].map((q) =>
       tube(q, p(q.x, s * 1.005, q.z), 0.052, gearSteel),
     ),

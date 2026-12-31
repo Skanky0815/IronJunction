@@ -1,3 +1,4 @@
+import { flatRod } from './flat-rod';
 import { S52O } from '../shared/s3-geometry';
 import { point as p } from './modular/assembly';
 import { box, tube } from './platform-primitives';
@@ -49,8 +50,8 @@ function brake(s: number, x: number) {
       0.055,
       c.darkRed,
     ),
-    tube(top, shoe, 0.035, c.darkRed),
-    tube(shoe, bottom, 0.035, c.darkRed),
+    flatRod(top, shoe, 0.035, c.darkRed),
+    flatRod(shoe, bottom, 0.035, c.darkRed),
     box(x + 1.01, s * 0.814 - 0.074, 0.815, 0.086, 0.148, 0.35, c.darkRed),
     tube(p(shoe.x, s * 0.816, shoe.z), shoe, 0.055, c.red),
     tube(
@@ -70,7 +71,7 @@ export function gerdaUnderframe(s: number, drivers: number[]) {
     ...airReservoir(s),
     ...axleSupports(s, S52O.leading),
     ...drivers.flatMap((x) => brake(s, x)),
-    tube(
+    flatRod(
       p(drivers[0] + 0.94, y, 0.38),
       p(drivers[1] + 0.94, y, 0.38),
       0.026,

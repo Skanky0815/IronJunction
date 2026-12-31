@@ -1,3 +1,4 @@
+import { flatRod } from './flat-rod';
 import { point as p } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { T11 as c, t11Part } from './t11-spec';
@@ -35,8 +36,8 @@ function rods(s: number, angle: number) {
         motion,
       ),
     ),
-    tube(p(rear + dx, s * 0.96, z), p(pin.x, s * 0.96, z), 0.052, motion),
-    tube(pin, head, 0.057, motion),
+    flatRod(p(rear + dx, s * 0.96, z), p(pin.x, s * 0.96, z), 0.052, motion),
+    flatRod(pin, head, 0.057, motion),
     tube(head, p(3.21, y, 0.83), 0.036, c.steel),
     box(head.x - 0.092, y - 0.062, 0.744, 0.184, 0.124, 0.172, motion),
     ...valveGear(s, a, pin.x, z),
@@ -50,11 +51,11 @@ function valveGear(s: number, a: number, x: number, z: number) {
   );
   const link = p(1.47 + 0.077 * Math.sin(a), s * 1.21, 1.08);
   return [
-    tube(p(1.57, s * 1.21, 0.61), link, 0.033, motion),
-    tube(link, p(1.51, s * 1.21, 1.422), 0.031, motion),
-    tube(p(x, s * 1.21, z), eccentric, 0.04, motion),
-    tube(link, p(3.18, s * 1.21, 1.121), 0.027, motion),
-    tube(eccentric, link, 0.026, motion),
+    flatRod(p(1.57, s * 1.21, 0.61), link, 0.033, motion),
+    flatRod(link, p(1.51, s * 1.21, 1.422), 0.031, motion),
+    flatRod(p(x, s * 1.21, z), eccentric, 0.04, motion),
+    flatRod(link, p(3.18, s * 1.21, 1.121), 0.027, motion),
+    flatRod(eccentric, link, 0.026, motion),
   ];
 }
 export function stadtbahnFrame() {

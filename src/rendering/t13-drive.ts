@@ -1,3 +1,4 @@
+import { flatRod } from './flat-rod';
 import { lentzValves } from './t13-heater';
 import { point as p } from './modular/assembly';
 import { box, tube } from './platform-primitives';
@@ -84,7 +85,7 @@ function links(s: number, a: number, x: number) {
     [slide, at(3.88, slide.z)],
   ];
   return [
-    ...rods.map(([u, v]) => tube(u, v, 0.026, c.motion)),
+    ...rods.map(([u, v]) => flatRod(u, v, 0.026, c.motion)),
     ...[eccentric, bottom, joint, pivot, upper, lower, slide].map((q) =>
       tube({ ...q, y: s * 1.19 }, { ...q, y: s * 1.26 }, 0.048, c.motion),
     ),

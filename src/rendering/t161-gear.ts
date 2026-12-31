@@ -1,3 +1,4 @@
+import { flatRod, linedRod } from './flat-rod';
 import { T161 } from '../shared/t161-geometry';
 import { T11 } from './t11-spec';
 import { point as p, type Vec3, type Part } from './modular/assembly';
@@ -153,11 +154,7 @@ function rods(s: number, rotation: number, gear: Gear = T161) {
   ];
 }
 function fluted(from: Vec3, to: Vec3, r: number, s: number) {
-  const y = from.y + s * (r - 0.006);
-  return [
-    tube(from, to, r, steel),
-    tube({ ...from, y }, { ...to, y }, r * 0.4, c.red),
-  ];
+  return linedRod(from, to, s, r, steel, c.red, 0.4);
 }
 const driveOffset = (gear: Gear) =>
   gear.axles[2] - gear.axles[drivenIndex(gear)];
@@ -224,19 +221,19 @@ function valve(s: number, rotation: number, x: number, gear: Gear) {
   return part(
     'valve:' + s,
     [
-      tube({ ...d, y }, e, 0.045, steel),
+      flatRod({ ...d, y }, e, 0.045, steel),
       ...fluted(e, foot, 0.039, s),
-      tube(foot, head, 0.044, steel),
-      tube(head, upper, 0.037, steel),
+      flatRod(foot, head, 0.044, steel),
+      flatRod(head, upper, 0.037, steel),
       tube(
         slide,
         p(4.13 + (gear.cylinderOffset ?? gear.rodExtension ?? 0), y, 1.36),
         0.033,
         steel,
       ),
-      tube(upper, lower, 0.039, steel),
-      tube(lower, union, 0.033, steel),
-      tube(union, p(x, s * 1.14, 0.88), 0.044, steel),
+      flatRod(upper, lower, 0.039, steel),
+      flatRod(lower, union, 0.033, steel),
+      flatRod(union, p(x, s * 1.14, 0.88), 0.044, steel),
       ...[e, foot, pivot, head, upper, slide, lower, union].map((j) =>
         tube({ ...j, y: y - 0.06 }, { ...j, y: y + 0.06 }, 0.054, steel),
       ),

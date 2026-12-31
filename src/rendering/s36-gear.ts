@@ -1,3 +1,4 @@
+import { rodChain, linedRod } from './flat-rod';
 import {
   BAVARIAN_LOCO_PAINT as colors,
   paintedBavarianShapes,
@@ -124,8 +125,7 @@ export function wheels(
   ];
 }
 function rod(a: Vec3, b: Vec3, s: number, r: number, groove: number) {
-  const face = (v: Vec3) => p(v.x, v.y + s * r, v.z);
-  return [tube(a, b, r, steel), tube(face(a), face(b), r * 0.32, groove)];
+  return linedRod(a, b, s, r, steel, groove, 0.32);
 }
 export function motion(
   s: number,
@@ -165,7 +165,7 @@ function valve(
   cylinder: number,
 ) {
   return [
-    ...line(
+    ...rodChain(
       [
         p(pin.x, y, pin.z),
         v.eccentric,

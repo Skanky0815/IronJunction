@@ -10,7 +10,9 @@ export function optimizeG81Parts(
       : {
           ...p,
           shapes: p.shapes.flatMap((s) =>
-            s.kind === 'tube' && s.radius <= 0.055 ? thinTube(s) : [s],
+            s.kind === 'tube' && !s.flatRatio && s.radius <= 0.055
+              ? thinTube(s)
+              : [s],
           ),
         },
   );

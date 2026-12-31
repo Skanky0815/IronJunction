@@ -1,3 +1,4 @@
+import { flatRod } from './flat-rod';
 import { lamp, omnibusAnchors } from './t0-anchors';
 import type { T11Motion } from './t11-motion';
 import { sandHopper, omnibusHatches } from './t0-sand';
@@ -115,12 +116,12 @@ function rods(s: number, angle: number) {
     link = p(-0.48 + 0.071 * Math.sin(a), s * 1.112, 0.805);
   return t11Part('connecting-rod:' + s, [
     tube(p(pin.x, s * 0.79, pin.z), p(pin.x, s * 1.12, pin.z), 0.075, motion),
-    tube(pin, head, 0.049, motion),
+    flatRod(pin, head, 0.049, motion),
     box(x - 0.08, y - 0.067, 0.532, 0.16, 0.134, 0.14, motion),
     tube(head, p(0.55, y, 0.602), 0.032, c.steel),
-    tube(p(-0.46, s * 1.112, 0.47), link, 0.027, motion),
-    tube(link, p(0.57, s * 1.112, 0.847), 0.02, motion),
-    tube(link, p(pin.x, s * 1.112, pin.z), 0.023, motion),
+    flatRod(p(-0.46, s * 1.112, 0.47), link, 0.027, motion),
+    flatRod(link, p(0.57, s * 1.112, 0.847), 0.02, motion),
+    flatRod(link, p(pin.x, s * 1.112, pin.z), 0.023, motion),
   ]);
 }
 function cab() {

@@ -1,3 +1,4 @@
+import { flatRod } from './flat-rod';
 import {
   point as p,
   transform,
@@ -15,7 +16,7 @@ const { axles, radius, pivot } = cityLayouts.t15;
 const { darkRed, red, gearSteel, black } = T11;
 const turn = (v: Vec3, a: number) =>
   transform(p(v.x - pivot, v.y, v.z), p(pivot), a);
-const rod = (a: Vec3, b: Vec3, r = 0.052) => tube(a, b, r, gearSteel);
+const rod = (a: Vec3, b: Vec3, r = 0.052) => flatRod(a, b, r, gearSteel);
 const boss = (v: Vec3, s: number) => [
   tube(p(v.x, s * 0.845, v.z), p(v.x, s * 1.155, v.z), 0.098, gearSteel),
   tube(p(v.x, s * 1.155, v.z), p(v.x, s * 1.18, v.z), 0.056, black),
@@ -69,7 +70,7 @@ function drive(s: number, pin: Vec3) {
     cross = p(x, y, 0.65);
   return [
     rod(p(pin.x, y, pin.z), cross, 0.061),
-    rod(cross, p(4.05, y, 0.65), 0.044),
+    tube(cross, p(4.05, y, 0.65), 0.044, gearSteel),
     box(x - 0.125, y - 0.085, 0.54, 0.25, 0.17, 0.22, gearSteel),
     tube(p(x, y, 0.65), p(x, s * 1.41, 0.65), 0.062, black),
   ];

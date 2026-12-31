@@ -1,3 +1,4 @@
+import { flatRod } from './flat-rod';
 import { t11CrossheadGuide, t11CrossheadShoe } from './t11-crosshead';
 import { expansionLink, flutedRod } from './p8-running-gear';
 import { point } from './modular/assembly';
@@ -118,7 +119,7 @@ function valveGear(s: number, rotation: number) {
     [v.slide, point(S9.cylinderRear + 0.1, y, v.slide.z)],
   ];
   return [
-    ...rods.map(([a, b]) => tube(a, b, 0.024, S9.gearSteel)),
+    ...rods.map(([a, b]) => flatRod(a, b, 0.024, S9.gearSteel)),
     ...expansionLink(v.pivot, v.bottom, S9.gearSteel),
     ...Object.values(v).map((a) =>
       tube(

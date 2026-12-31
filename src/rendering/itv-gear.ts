@@ -1,3 +1,4 @@
+import { flatRod } from './flat-rod';
 import { ITV } from '../shared/itv-geometry';
 import { lining } from './itv-lining';
 import {
@@ -49,8 +50,8 @@ function rods(s: number, phase: number) {
   const h = t11Crosshead(s, phase, drive),
     y = h.y;
   return [
-    tube(crank, other, 0.041, steel),
-    tube({ ...crank, y }, h, 0.052, steel),
+    flatRod(crank, other, 0.041, steel),
+    flatRod({ ...crank, y }, h, 0.052, steel),
     tube(h, p(2.07, y, radius), 0.034, steel),
     box(h.x - 0.09, y - 0.06, radius - 0.09, 0.18, 0.12, 0.18, iron),
     ...[crank, other].flatMap((q, i) => [
@@ -75,13 +76,18 @@ function valve(s: number, phase: number) {
     t11ValveLink(s, phase, drive);
   const y = s * 1.2;
   return [
-    tube({ ...t11CrankPin(-1, s, phase, drive), y }, eccentric, 0.035, steel),
-    tube(eccentric, bottom, 0.025, iron),
-    tube(bottom, joint, 0.044, steel),
-    tube(joint, upper, 0.024, steel),
-    tube(upper, lower, 0.028, steel),
-    tube(lower, union, 0.022, steel),
-    tube(union, t11Crosshead(s, phase, drive), 0.031, iron),
+    flatRod(
+      { ...t11CrankPin(-1, s, phase, drive), y },
+      eccentric,
+      0.035,
+      steel,
+    ),
+    flatRod(eccentric, bottom, 0.025, iron),
+    flatRod(bottom, joint, 0.044, steel),
+    flatRod(joint, upper, 0.024, steel),
+    flatRod(upper, lower, 0.028, steel),
+    flatRod(lower, union, 0.022, steel),
+    flatRod(union, t11Crosshead(s, phase, drive), 0.031, iron),
     tube(slide, p(2.02, y, slide.z), 0.025, steel),
     ...[eccentric, pivot, bottom, joint, upper, lower, union].map((q) =>
       tube({ ...q, y: y - 0.04 }, { ...q, y: y + 0.04 }, 0.044, iron),

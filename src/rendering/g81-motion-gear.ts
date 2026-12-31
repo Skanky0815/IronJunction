@@ -1,3 +1,4 @@
+import { flatRod, linedRod } from './flat-rod';
 import { driverAngle, G71, G72 } from '../shared/g9-geometry';
 import { g71Gear } from './g71-gear';
 import { g81Reverser } from './g81-reverser';
@@ -119,7 +120,7 @@ function valveGear(s: number, rotation: number, drive: number) {
     [v.slide, v.valve],
   ];
   return [
-    ...rods.map(([a, b]) => tube(a, b, 0.024, G81.gearSteel)),
+    ...rods.map(([a, b]) => flatRod(a, b, 0.024, G81.gearSteel)),
     ...[p, v.eccentric, v.bottom, v.pivot, v.upper, v.lower].map((a) =>
       tube(
         point(a.x, y - 0.035, a.z),
@@ -132,10 +133,8 @@ function valveGear(s: number, rotation: number, drive: number) {
 }
 
 function rod(a: Vec3, b: Vec3, side: number, radius: number) {
-  const face = (p: Vec3) => ({ ...p, y: p.y + side * radius * 0.9 });
   return [
-    tube(a, b, radius, G81.gearSteel),
-    tube(face(a), face(b), radius * 0.3, G81.darkRed),
+    ...linedRod(a, b, side, radius, G81.gearSteel, G81.darkRed),
     ...[a, b].map((p) =>
       tube(
         point(p.x, p.y - 0.065, p.z),

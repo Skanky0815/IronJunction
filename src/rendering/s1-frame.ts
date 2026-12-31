@@ -1,3 +1,4 @@
+import { flatRod } from './flat-rod';
 import { compoundBoard, compoundCylinder } from './p32-compound';
 import { S1, P32, type SingleLeadingGear } from '../shared/s1-geometry';
 import { point, type Part } from './modular/assembly';
@@ -297,7 +298,7 @@ function insideGear(s: number, rotation: number, g: SingleLeadingGear) {
       0.155,
       c.darkRed,
     ),
-    tube(pin, slide, 0.037, c.gearSteel),
+    flatRod(pin, slide, 0.037, c.gearSteel),
     tube(
       slide,
       point(g === P32 ? 4.34 : 5.89, pin.y, 1.14),

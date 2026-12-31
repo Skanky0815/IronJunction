@@ -1,3 +1,4 @@
+import { flatRod } from './flat-rod';
 import { berggeistBoiler } from './svt-boiler';
 import { point as p, type Part, type Vec3 } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
@@ -92,7 +93,7 @@ function rods(s: number, rotation: number) {
     cross = t11Crosshead(s, rotation, drive);
   return [
     t11Part('coupling-rod:' + s, [
-      ...pins.slice(1).map((b, i) => tube(pins[i], b, 0.041, steel)),
+      ...pins.slice(1).map((b, i) => flatRod(pins[i], b, 0.041, steel)),
       ...pins.flatMap((v, i) => [
         tube(
           p(g.axles[i], s * 0.904, g.radius),
@@ -109,7 +110,7 @@ function rods(s: number, rotation: number) {
       ]),
     ]),
     t11Part('connecting-rod:' + s, [
-      tube({ ...pins[1], y }, cross, 0.054, steel),
+      flatRod({ ...pins[1], y }, cross, 0.054, steel),
       tube(cross, p(2.83, y, 0.694), 0.036, steel),
       box(cross.x - 0.126, y - 0.071, 0.563, 0.252, 0.142, 0.262, steel),
       tube(p(cross.x, y, 0.694), p(cross.x, y + s * 0.13, 0.694), 0.059, black),

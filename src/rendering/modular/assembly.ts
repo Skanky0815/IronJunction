@@ -64,6 +64,7 @@ export type MaterialKind =
   | 'foliage';
 export type Tube = {
   kind: 'tube';
+  flatRatio?: number;
   from: Vec3;
   to: Vec3;
   radius: number;

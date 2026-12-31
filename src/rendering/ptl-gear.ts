@@ -1,3 +1,4 @@
+import { flatRod } from './flat-rod';
 import { PTL } from '../shared/ptl-geometry';
 import {
   BAVARIAN_LOCO_PAINT as colors,
@@ -68,8 +69,8 @@ function gear(s: number, phase: number) {
     ),
     tube(p(blind, s * 0.89, radius), p(blind, s * 0.98, radius), 0.131, green),
     tube(p(blind, s * 0.96, radius), b, 0.077, green),
-    tube(joints[0], joints[1], 0.044, steel),
-    tube({ ...b, y: s * 1.09 }, c, 0.052, steel),
+    flatRod(joints[0], joints[1], 0.044, steel),
+    flatRod({ ...b, y: s * 1.09 }, c, 0.052, steel),
     tube(c, p(2.35, c.y, c.z), 0.029, steel),
     box(c.x - 0.092, c.y - 0.065, c.z - 0.068, 0.184, 0.13, 0.136, steel),
     ...jointCaps(joints, s),

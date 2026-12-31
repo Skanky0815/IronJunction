@@ -1,3 +1,4 @@
+import { flatRod } from './flat-rod';
 import { lentzGear } from './s52o-fittings';
 import { S52O } from '../shared/s3-geometry';
 import {
@@ -98,18 +99,18 @@ function valveGear({
   hangerZ,
 }: ReturnType<typeof points>) {
   return [
-    tube({ ...pin, y: lever.y }, lever, 0.052, steel),
-    tube(lever, link, 0.035, steel),
-    tube(link, point(3.47 + dx, lever.y, hangerZ), 0.043, steel),
-    tube(link, point(5.4 + dx, lever.y, 1.42), 0.03, steel),
-    tube(shoe, point(shoe.x, lever.y, 0.72), 0.032, steel),
-    tube(
+    flatRod({ ...pin, y: lever.y }, lever, 0.052, steel),
+    flatRod(lever, link, 0.035, steel),
+    flatRod(link, point(3.47 + dx, lever.y, hangerZ), 0.043, steel),
+    flatRod(link, point(5.4 + dx, lever.y, 1.42), 0.03, steel),
+    flatRod(shoe, point(shoe.x, lever.y, 0.72), 0.032, steel),
+    flatRod(
       point(shoe.x, lever.y, 0.72),
       point(4.81 + dx, lever.y, 0.74),
       0.03,
       steel,
     ),
-    tube(
+    flatRod(
       point(4.81 + dx, lever.y, 0.74),
       point(4.75 + dx, lever.y, 1.45),
       0.035,

@@ -1,3 +1,4 @@
+import { flatRod } from './flat-rod';
 import { point } from './modular/assembly';
 import { t3CrankPin, t3Crosshead, t3ValveLink } from './t3-kinematics';
 import { box, tube } from './platform-primitives';
@@ -15,7 +16,7 @@ export function t3MotionGear(rotation = 0) {
 function couplingRod(side: number, rotation: number) {
   const pins = T3.axles.map((x) => t3CrankPin(x, side, rotation));
   return [
-    ...pins.slice(1).map((p, i) => tube(pins[i], p, 0.041, T3.gearSteel)),
+    ...pins.slice(1).map((p, i) => flatRod(pins[i], p, 0.041, T3.gearSteel)),
     ...pins.flatMap((p) => [
       tube(
         point(p.x, p.y - side * 0.045, p.z),
@@ -55,7 +56,7 @@ function connectingRod(side: number, rotation: number) {
     p = t3CrankPin(T3.axles[1], side, rotation),
     crosshead = t3Crosshead(side, rotation);
   return [
-    tube(point(p.x, y, p.z), crosshead, 0.043, T3.gearSteel),
+    flatRod(point(p.x, y, p.z), crosshead, 0.043, T3.gearSteel),
     box(crosshead.x - 0.115, y - 0.075, 0.55, 0.23, 0.15, 0.18, T3.gearSteel),
     tube(crosshead, point(2.09, y, 0.64), 0.043, T3.gearSteel),
   ];
@@ -64,9 +65,9 @@ function allanGear(side: number, rotation: number) {
   const { eccentric, pivot, joint, slide, end } = t3ValveLink(side, rotation),
     y = side * 1.14;
   return [
-    tube(eccentric, end, 0.018, T3.gearSteel),
-    tube(pivot, end, 0.055, T3.gearSteel),
-    tube(joint, slide, 0.018, T3.gearSteel),
+    flatRod(eccentric, end, 0.018, T3.gearSteel),
+    flatRod(pivot, end, 0.055, T3.gearSteel),
+    flatRod(joint, slide, 0.018, T3.gearSteel),
     tube(slide, point(2.55, y, 1.01), 0.023, T3.gearSteel),
     ...[eccentric, pivot, joint, slide, end].map((p) =>
       tube(

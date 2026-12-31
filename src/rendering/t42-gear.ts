@@ -1,3 +1,4 @@
+import { flatRod } from './flat-rod';
 import { point as p } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { T11 as c, t11Part } from './t11-spec';
@@ -36,8 +37,8 @@ function rods(s: number, angle: number) {
         motion,
       ),
     ),
-    tube(p(pin.x, s * 0.965, z), p(front + dx, s * 0.965, z), 0.046, motion),
-    tube(pin, head, 0.052, motion),
+    flatRod(p(pin.x, s * 0.965, z), p(front + dx, s * 0.965, z), 0.046, motion),
+    flatRod(pin, head, 0.052, motion),
     tube(head, p(2.97, y, 0.814), 0.034, c.steel),
     box(head.x - 0.079, y - 0.059, 0.744, 0.158, 0.118, 0.14, motion),
     tube(p(pin.x, s * 1.193, z), p(pin.x, s * 1.21, z), 0.056, c.steel),
