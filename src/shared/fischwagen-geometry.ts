@@ -14,7 +14,7 @@ export const FISCHWAGEN = {
   rise: 0.52,
   partition: -2.35,
   hatchX: [-0.12],
-  hatchWidth: 0.59,
+  hatchWidth: 0.86,
   hatchFloor: 2.24,
   hatchHeight: 0.94,
   wheels: [-3.25, 0, 3.25],

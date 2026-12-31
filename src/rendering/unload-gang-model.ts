@@ -1,3 +1,4 @@
+import { carryingSack, type SackKind } from './freight-sacks';
 import { beerBarrel } from './beer-barrel';
 import { fishBasket } from './fish-basket';
 import { parcel } from './cargo-parcel';
@@ -18,7 +19,7 @@ import type { LoadBed } from './cargo-bed';
 import { CRATE_SIZES, luggageCrate } from './luggage-crate';
 
 export type GangGoods =
-  'beer' | 'fish' | 'crates' | 'logs' | 'coal' | 'parcels';
+  SackKind | 'beer' | 'fish' | 'crates' | 'logs' | 'coal' | 'parcels';
 export type GangMember = {
   at: Vec3;
   angle: number;
@@ -184,17 +185,14 @@ function goodsParts(goods: GangGoods, ramp: boolean, fill: number): Part[] {
         point(((i % 3) - 1) * 0.84, at.y + (i < 3 ? -0.27 : 0.27)),
       ),
     );
-  if (goods === 'parcels')
-    return [
-      part(
-        'parcels',
-        Array.from({ length: Math.ceil(fill * FILL_STEPS) }, (_, i) =>
-          parcel(((i % 3) - 1) * 0.74 - 0.325, -0.26, Math.floor(i / 3) * 0.42),
-        ).flat(),
-      ),
-    ];
+  if (goods === 'parcels') return [part('parcels', parcels(fill))];
   if (goods === 'logs') return stackedLogs(groundBed(2.4, 0.9), fill, part);
-  return [part('crates', crates(fill))];
+  if (goods === 'crates' || goods === 'coal')
+    return [part('crates', crates(fill))];
+  const sacks = Array.from({ length: Math.ceil(fill * FILL_STEPS) }, (_, i) =>
+    carryingSack(((i % 3) - 1) * 0.79, 0, Math.floor(i / 3) * 0.34, goods),
+  ).flat();
+  return [part('sacks', sacks)];
 }
 
 export function loadingCrew(ramp: boolean) {
@@ -230,24 +228,48 @@ export function gangParts(
   fill = 1,
   hinge = 1,
   inside = false,
+  relay = false,
 ): PlacedPart[] {
   const coal = inside || goods === 'coal',
     members =
       goods === 'beer'
         ? beerCrew(worker, ramp, fill, hinge)
         : gangMembers(worker, ramp, coal);
+  if (relay && goods === 'beer') {
+    members[1].at = point(0, 3.98);
+    members[3].at.x = 2.9;
+  }
   return [
     ...members.flatMap((m, i) =>
-      inside && i === 1
+      (inside && i === 1) ||
+      (relay && (i === 0 || (i === 1 && goods !== 'beer')))
         ? []
         : recolor(placedPersonnel(m.role, m.at, m.angle, m.pose), i),
     ),
     ...clipboard(members[3]),
-    ...(coal
-      ? []
-      : placeAssembly(
-          { id: 'gang:goods', parts: goodsParts(goods, ramp, fill) },
-          {},
-        )),
+    ...(coal ? [] : stagedGoods(goods, ramp, fill, relay, hinge)),
   ];
+}
+
+function stagedGoods(
+  goods: GangGoods,
+  ramp: boolean,
+  fill: number,
+  relay: boolean,
+  hinge: number,
+) {
+  const parts = placeAssembly(
+    { id: 'gang:goods', parts: goodsParts(goods, ramp, fill) },
+    {},
+  );
+  if (relay)
+    for (const p of parts)
+      p.position.x += goods === 'beer' ? (hinge || 1) * 1.45 : -0.62;
+  return parts;
+}
+
+function parcels(fill: number) {
+  return Array.from({ length: Math.ceil(fill * FILL_STEPS) }, (_, i) =>
+    parcel(((i % 3) - 1) * 0.74 - 0.325, -0.26, Math.floor(i / 3) * 0.42),
+  ).flat();
 }

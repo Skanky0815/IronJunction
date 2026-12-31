@@ -1,5 +1,7 @@
+import { cargoReviewCases } from '../cargo-review-cases';
+import { cargoReviewState } from '../cargo-review-state';
 import { LOADING_START } from '../loading-world';
-import { wagonClasses } from '../../simulation/wagon-classes';
+import { cargoWagonClasses } from '../../simulation/wagon-classes';
 import { loadKind, wagonVehicle } from '../../simulation/wagon-vehicles';
 import { loadingZone } from '../../simulation/loading-zones';
 import { createWorld } from '../../simulation/world';
@@ -14,8 +16,8 @@ import type { GameState, TransportOrder, Vehicle } from '../../shared/types';
 import { levelNetwork, levelState, parked, straight } from '../kit';
 import type { TestLevel } from '../kit';
 
-function post(key: string, index: number) {
-  const spec = wagonClasses.find((c) => c.key === key)!;
+function rampVehicle(key: string, index: number) {
+  const spec = cargoWagonClasses.find((c) => c.key === key)!;
   const v = wagonVehicle(spec, {
     id: `rampe-${key}-${index + 1}`,
     number: `${spec.mark} · ${index + 1}`,
@@ -25,12 +27,20 @@ function post(key: string, index: number) {
   return { ...v, kind: loadKind(spec) };
 }
 
-function parcels(s: GameState): TransportOrder {
+type RampCargo = 'Post' | 'Seefisch' | 'Expressgut' | 'Bier' | 'Stückgut';
+const shipments: Record<string, RampCargo> = {
+  fischwagen: 'Seefisch',
+  iic13: 'Expressgut',
+  bierwagen: 'Bier',
+  gml: 'Stückgut',
+};
+
+function shipment(s: GameState, commodity: RampCargo): TransportOrder {
   const demandId = nextEconomyId(s, 'D');
   s.economy.demands.push({
     id: demandId,
     industryId: 'goodsShed',
-    commodity: 'Post',
+    commodity,
     kind: 'receive',
     amount: 3,
     createdAt: s.time,
@@ -40,9 +50,9 @@ function parcels(s: GameState): TransportOrder {
   const t: TransportOrder = {
     id: nextEconomyId(s, 'T'),
     demandId,
-    from: 'lindenau',
+    from: ['Seefisch', 'Bier'].includes(commodity) ? 'westhafen' : 'lindenau',
     to: 'goodsShed',
-    commodity: 'Post',
+    commodity,
     amount: 3,
     assigned: 0,
     loaded: 0,
@@ -56,8 +66,9 @@ function parcels(s: GameState): TransportOrder {
   return t;
 }
 
-function unload(s: GameState, v: Vehicle) {
-  syncCargoVehicle(v, loadNeighbourOrder(s, v, parcels(s), 3), s);
+function unload(s: GameState, v: Vehicle, key: string) {
+  const cargo = shipments[key] ?? 'Post';
+  syncCargoVehicle(v, loadNeighbourOrder(s, v, shipment(s, cargo), 3), s);
   startCargo(
     s,
     s.consists.find((x) => x.id === v.id)!,
@@ -78,7 +89,7 @@ function rampNetwork() {
 
 function ramp(keys: [string, string]) {
   const network = rampNetwork();
-  const vehicles = keys.map(post);
+  const vehicles = keys.map(rampVehicle);
   network.isolatedLoadingLevel = 'falkenried';
   const high = loadingZone(network, 'goodsShed').high;
   const consists = vehicles.map((v, i) =>
@@ -94,7 +105,7 @@ function ramp(keys: [string, string]) {
   s.time = LOADING_START;
   s.economy = createWorld().economy;
   s.orders = [];
-  for (const v of vehicles) unload(s, v);
+  vehicles.forEach((v, i) => unload(s, v, keys[i]));
   tickCargo(s, 6);
   updateTransports(s);
   return s;
@@ -103,7 +114,36 @@ function ramp(keys: [string, string]) {
 export const pwpostRampState = () => ramp(['pwpost', 'pwpost']);
 export const postalRampState = () => ramp(['post', 'post4u']);
 
+const freightLevels = (): TestLevel[] => [
+  {
+    id: 'fass-und-kiste',
+    title: { name: 'Testebene', kind: 'Bierfässer und Stückgut entladen' },
+    build: () => ramp(['gml', 'bierwagen']),
+  },
+  {
+    id: 'fass-beladen',
+    title: { name: 'Testebene', kind: 'Kleinwalde · Bier verladen' },
+    build: () => atRamp('bierwagen-haus-bier-kwRamp-lindenau'),
+  },
+  {
+    id: 'saecke-beladen',
+    title: { name: 'Testebene', kind: 'Kleinwalde · Getreide verladen' },
+    build: () => atRamp('gmlcab-getreidesäcke-kwRamp-lindenau'),
+  },
+];
+
 export const levels = (): TestLevel[] => [
+  ...freightLevels(),
+  {
+    id: 'fisch-beladen',
+    title: { name: 'Testebene', kind: 'Fischschuppen K1 · Körbe verladen' },
+    build: fishLoading,
+  },
+  {
+    id: 'ladeuebergabe',
+    title: { name: 'Testebene', kind: 'Seefisch und Expressgut am Ladekarren' },
+    build: () => ramp(['fischwagen', 'iic13']),
+  },
   {
     id: 'e2e-post-rampe',
     title: { name: 'Testebene', kind: 'Post und Post4ü entladen an der Rampe' },
@@ -119,3 +159,22 @@ export const level: TestLevel = {
   },
   build: pwpostRampState,
 };
+
+function atRamp(key: string) {
+  const sample = cargoReviewCases().find((c) => c.key === key)!;
+  const s = cargoReviewState(sample, 'arbeit', 1);
+  s.paused = false;
+  return s;
+}
+
+function fishLoading() {
+  const sample = cargoReviewCases().find((c) => c.wagon.key === 'fischwagen')!;
+  const s = cargoReviewState(
+    { ...sample, route: ['k1', 'g4'] },
+    'arbeit',
+    1,
+    'westhafen',
+  );
+  s.paused = false;
+  return s;
+}

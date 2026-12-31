@@ -42,3 +42,17 @@ describe('Arbeiter an entladenden Wagen', () => {
     expect(spots(ramp.build, false)[0].spot.z).toBeLessThan(GOODS_SHED.floor);
   });
 });
+
+it('grows ramp stock during unloading and depletes it during loading', () => {
+  const s = ramp.build();
+  const order = unloadingOrders(s)[0];
+  const pose = vehiclePoses(s).find((p) => p.id === order.vehicleId)!;
+  const stock = (operation: 'load' | 'unload') =>
+    [11, 9, 7, 5, 3, 1].map(
+      (remaining) =>
+        workerSpot(s, { ...order, operation, duration: 12, remaining }, pose)!
+          .fill * 6,
+    );
+  expect(stock('unload')).toEqual([1, 2, 3, 4, 5, 6]);
+  expect(stock('load')).toEqual([6, 5, 4, 3, 2, 1]);
+});

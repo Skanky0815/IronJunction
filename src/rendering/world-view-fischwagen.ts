@@ -1,4 +1,4 @@
-import { fischwagenHatch } from './fischwagen-body';
+import { fishDoor, fischwagenHatch } from './fischwagen-body';
 import { FISCHWAGEN as G } from '../shared/fischwagen-geometry';
 import { serviceLayers } from './wagon-service-layers';
 import type { MaterialPalette } from './coal-materials';
@@ -25,7 +25,7 @@ export function createWorldFischwagen(
     kind: 'fischwagen',
     lettering: (object) => fishLettering(object),
     parts: (v) => placedFischwagen(0, 0, undefined, v.load > 0),
-    movable: (id) => id.includes(':hatch:'),
+    movable: (id) => id.includes(':hatch:') || id.includes(':loading-door:'),
     doors: fishDoors,
     pose: fischwagenTrackPose,
     bounds: (_, angle) => fischwagenBounds(angle),
@@ -34,6 +34,17 @@ export function createWorldFischwagen(
 
 const fishDoors = serviceLayers((parts, side, open) =>
   parts
-    .filter((p) => p.id.endsWith(':hatch:0:' + side))
-    .map((p) => ({ ...p, ...fischwagenHatch(G.hatchX[0], side, open) })),
+    .filter(
+      (p) =>
+        p.id.endsWith(':hatch:0:' + side) ||
+        p.id.endsWith(':loading-door:0:' + side),
+    )
+    .map((p) => ({
+      ...p,
+      ...(p.id.includes(':hatch:') ? fischwagenHatch : fishDoor)(
+        G.hatchX[0],
+        side,
+        open,
+      ),
+    })),
 );

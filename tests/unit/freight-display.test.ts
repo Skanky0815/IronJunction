@@ -36,7 +36,7 @@ it('unterscheidet Schüttungen, Mauerziegel und Dachpfannen', () => {
 });
 
 it.each([false, true])(
-  'zeigt nur bei vorhandener Ladung Tiere und Wasser (beladen %s)',
+  'zeigt nur bei vorhandener Ladung Tiere und Fischkörbe (beladen %s)',
   (loaded) => {
     const parts = placedPfw(0, { door: 1, hatch: 1 }, loaded);
     for (const id of ['horse', 'trunk'])
@@ -50,8 +50,8 @@ it.each([false, true])(
       expect(new Set(sheep.map((p) => p.position.z)).size).toBe(loaded ? 2 : 0);
     }
     expect(
-      placedFischwagen(0, 1, undefined, loaded).some(
-        (p) => p.id === 'fischwagen:water',
+      placedFischwagen(0, 1, undefined, loaded).some((p) =>
+        p.id.startsWith('fischwagen:basket:'),
       ),
     ).toBe(loaded);
   },

@@ -23,5 +23,5 @@ export const fischwagenWagon: WagonDraft = {
     'Eigengewicht',
     'Höchstgeschwindigkeit',
   ],
-  info: 'Dreiachsiger Privatwagen der Fischzucht Stanislaus Kluth in Schweinfurt bei Gröditz. Er befördert lebende Fische in Wasserbehältern. Bei den Königlich Sächsischen Staatseisenbahnen als 600145 P eingestellt.',
+  info: 'Dreiachsiger Privatwagen der Fischzucht Stanislaus Kluth in Schweinfurt bei Gröditz. Im Spiel transportiert er Fisch auf Eis in geflochtenen Körben. Bei den Königlich Sächsischen Staatseisenbahnen als 600145 P eingestellt.',
 };

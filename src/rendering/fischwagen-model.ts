@@ -1,3 +1,4 @@
+import { fishBasket } from './fish-basket';
 import { FISCHWAGEN as G } from '../shared/fischwagen-geometry';
 import { endFittings } from './goods-wagon-frame';
 import { wagonAxle } from './goods-wagon-running-gear';
@@ -14,6 +15,7 @@ import { ssmlCab } from './ssml-cab';
 import { SSML } from './ssml-spec';
 import { box } from './platform-primitives';
 import {
+  fishDoor,
   fischwagenEnd,
   fischwagenHatch,
   hatchPose,
@@ -40,17 +42,7 @@ export function placedFischwagen(
 ) {
   const door = (motion.cabDoor * Math.PI) / 2;
   const parts = fishParts(openSide, motion);
-  if (loaded)
-    parts.push(
-      part(
-        'water',
-        [G.partition + 0.12, 1.45].flatMap((x) =>
-          [0, 1].map((i) =>
-            box(x + 0.04 + i * 1.65, -0.99, 2.25, 1.57, 1.98, 0.045, 0x457e83),
-          ),
-        ),
-      ),
-    );
+  if (loaded) parts.push(...baskets());
   return placeAssembly(
     { id: 'fischwagen', parts },
     { 'cabDoor:1': door, 'cabDoor:-1': -door },
@@ -73,6 +65,10 @@ function fishParts(openSide: number, motion: FishMotion): Part[] {
     part('interior', interior()),
     ...SIDES.flatMap((side) => [
       part('side:' + side, fischwagenSides(side)),
+      ...G.hatchX.map((x, i) => ({
+        ...part(`loading-door:${i}:${side}`, []),
+        ...fishDoor(x, side, side === openSide ? motion.hatch : 0),
+      })),
       ...G.hatchX.map((x, i) => ({
         ...part(`hatch:${i}:${side}`, []),
         ...fischwagenHatch(x, side, side === openSide ? motion.hatch : 0),
@@ -133,25 +129,20 @@ function interior() {
       0x8e8470,
       'wagonWood',
     ),
-    ...[G.partition + 0.12, 1.45].flatMap(tank),
     box(-3.74, -0.47, G.floor, 0.96, 0.94, 0.83, METAL),
   ];
 }
 
-function tank(x: number) {
-  const z = G.floor,
-    h = 2.36 - z,
-    w = 3.3,
-    depth = 1.02;
-  return [
-    box(x, -depth, z, w, depth * 2, 0.09, 0x716f65),
-    ...[x, x + w / 2, x + w - 0.035].map((end) =>
-      box(end, -depth, z, 0.035, depth * 2, h, 0x92958f),
+function baskets() {
+  return [-0.93, -0.31, 0.31, 0.93].flatMap((y, row) =>
+    [-1, 0, 1].map((col) =>
+      fishBasket(
+        `fischwagen:basket:${row}:${col}`,
+        point(G.hatchX[0] + col * 0.78, y, G.floor + 0.01),
+        'fischwagen',
+      ),
     ),
-    ...SIDES.map((side) =>
-      box(x, side * depth - 0.022, z, w, 0.044, h, 0x969992),
-    ),
-  ];
+  );
 }
 
 function cabPaint(shape: Part['shapes'][number]): Part['shapes'][number] {

@@ -44,9 +44,7 @@ function sidePanel(x: number, end: number, y: number, opening: boolean) {
   const z = G.hatchFloor + G.hatchHeight;
   const wall = (bottom: number, top: number) =>
     box(x, y, bottom, end - x, THICK, top - bottom, IVORY, 'wagonWhite');
-  return opening
-    ? [wall(G.floor, G.hatchFloor), wall(z, G.eaves)]
-    : [wall(G.floor, G.eaves)];
+  return opening ? [wall(z, G.eaves)] : [wall(G.floor, G.eaves)];
 }
 
 function hatchFrame(x: number, side: number) {
@@ -56,10 +54,12 @@ function hatchFrame(x: number, side: number) {
     w = G.hatchWidth,
     h = G.hatchHeight;
   return [
-    ...[b - 0.035, b + h].map((z) =>
+    ...[G.floor + 0.075, b + h].map((z) =>
       box(a - 0.045, y, z, w + 0.09, 0.056, 0.045, IRON),
     ),
-    ...[a - 0.045, a + w].map((px) => box(px, y, b, 0.045, 0.056, h, IRON)),
+    ...[a - 0.045, a + w].map((px) =>
+      box(px, y, G.floor, 0.045, 0.056, b + h - G.floor, IRON),
+    ),
   ];
 }
 
@@ -151,6 +151,51 @@ export function fischwagenEnd(x: number, side: number) {
     surface(side < 0 ? contour : [...contour].reverse(), IVORY, 'wagonWhite'),
     ...[-1.11, 1.11].map((y) =>
       box(x + side * 0.05 - 0.025, y, G.floor, 0.05, 0.06, 2.19, IRON),
+    ),
+  ];
+}
+
+export function fishDoor(x: number, side: number, opening: number) {
+  const half = G.hatchWidth / 2;
+  const angle = opening * Math.PI * 0.56;
+  return {
+    shapes: [-1, 1].flatMap((leaf) => {
+      const at = (u: number, z: number, d = 0) =>
+        point(
+          x + leaf * (half - u * Math.cos(angle) + d * Math.sin(angle)),
+          side * (E + u * Math.sin(angle) + d * Math.cos(angle)),
+          z,
+        );
+      return doorLeaf(at, half - 0.005);
+    }),
+  };
+}
+
+function doorLeaf(
+  at: (u: number, z: number, d?: number) => ReturnType<typeof point>,
+  w: number,
+) {
+  const a = G.floor + 0.12,
+    b = G.hatchFloor;
+  const grip = (z: number) => at(w - 0.07, b - z, 0.028);
+  const face = (depth: number) => [
+    at(0, a, depth),
+    at(w, a, depth),
+    at(w, b, depth),
+    at(0, b, depth),
+  ];
+  const front = face(0),
+    back = face(-0.04);
+  return [
+    surface(front, IVORY, 'wagonWhite'),
+    surface(back, 0x726655, 'wagonWood'),
+    ...front.map((p, i) => {
+      const j = (i + 1) % 4;
+      return surface([p, front[j], back[j], back[i]], IRON);
+    }),
+    tube(grip(0.29), grip(0.12), 0.02, 0x323331),
+    ...[a + 0.12, b - 0.1].map((z) =>
+      tube(at(0, z, 0.014), at(0.16, z, 0.014), 0.018, 0x4b4d48),
     ),
   ];
 }

@@ -5,14 +5,14 @@ import { paintAssemblyFaces } from './modular/drawing';
 import { assemblyFaces } from './modular/mesh';
 import { point, transform } from './modular/assembly';
 import { gpuActive } from './gpu/gpu-routing';
-import { shovelParts, type shovelSite } from './bulk-shoveling';
+import type { PlacedPart } from './modular/assembly';
 import type { MaterialPalette } from './coal-materials';
 
 const workers = new WeakMap<Container, { layer: ModelLayer; time: number }>();
 
-export function animateShovel(
+export function animateLoading(
   worker: Container,
-  site: NonNullable<ReturnType<typeof shovelSite>>,
+  build: (time: number) => PlacedPart[],
   elapsed: number,
   yaw: number,
   materials: MaterialPalette,
@@ -25,7 +25,7 @@ export function animateShovel(
   const time = Math.floor(elapsed * 20) / 20;
   if (entry.time === time) return;
   entry.time = time;
-  const parts = shovelParts(site, time);
+  const parts = build(time);
   if (!gpuActive())
     for (const p of parts) {
       p.position = transform(p.position, point(), yaw);

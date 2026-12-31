@@ -1,6 +1,12 @@
+import { sackFor } from './freight-sacks';
+import { skids, rollBarrel } from './barrel-skids';
 import { unloadingPile } from './bulk-unloading';
-import { shovelSite } from './bulk-shoveling';
-import { animateShovel } from './shovel-animation';
+import { wagonClass } from '../simulation/wagon-classes';
+import { PWPOST_DOORS } from './pwpost-spec';
+import { FISCHWAGEN } from '../shared/fischwagen-geometry';
+import { handoff, rampCart } from './ramp-handoff';
+import { shovelSite, shovelParts } from './bulk-shoveling';
+import { animateLoading } from './loading-animation';
 import { RAIL_LEVEL } from './track-style';
 import type { CargoDoors } from '../simulation/cargo-doors';
 import { prDoorX } from '../shared/pr-local';
@@ -58,7 +64,9 @@ const progress = (o: CargoOrder) =>
   o.duration > 0 ? 1 - o.remaining / o.duration : 1;
 
 function goodsOf(o: CargoOrder): GangGoods {
-  if (o.commodity === 'Bier') return 'beer';
+  const sack = sackFor(o.commodity);
+  if (sack) return sack;
+  if (o.commodity === 'Bier' || o.commodity === 'Leere Fässer') return 'beer';
   if (o.commodity === 'Kohle') return 'coal';
   if (o.commodity === 'Seefisch') return 'fish';
   if (o.commodity === 'Rundholz') return 'logs';
@@ -67,13 +75,27 @@ function goodsOf(o: CargoOrder): GangGoods {
     : 'crates';
 }
 
-function rampFill(o: CargoOrder, post: boolean) {
+function movableCargo(o: CargoOrder) {
+  return (
+    ['fish', 'parcels', 'beer'].includes(goodsOf(o)) ||
+    !!sackFor(o.commodity) ||
+    o.commodity === 'Stückgut' ||
+    o.commodity === 'Leere Stückgutkisten'
+  );
+}
+
+function rampFill(o: CargoOrder) {
   const done = progress(o);
-  const fraction =
-    o.operation === 'load' && (o.commodity === 'Bier' || post)
-      ? 1 - done
-      : done;
+  const fraction = o.operation === 'load' ? 1 - done : done;
   return Math.max(1, Math.ceil(fraction * FILL_STEPS)) / FILL_STEPS;
+}
+
+function cargoOpening(model: string) {
+  const key = wagonClass(model)?.key;
+  if (key === 'pwpost' || key === 'post') return PWPOST_DOORS[0];
+  if (key === 'post4u') return -1.72;
+  if (key === 'fischwagen') return FISCHWAGEN.hatchX[0];
+  return prDoorX(model) ?? 0;
 }
 
 function workerCenter(s: GameState, o: CargoOrder, pose: Pose) {
@@ -83,7 +105,7 @@ function workerCenter(s: GameState, o: CargoOrder, pose: Pose) {
       ? bayPost.door * pose.direction * v.facing
       : o.commodity === 'Bier' && !isEsslingen(v)
         ? beerDimensions(v.brakeCab).center * pose.direction * v.facing
-        : (prDoorX(v.model) ?? 0) * pose.direction * v.facing;
+        : cargoOpening(v.model) * pose.direction * v.facing;
   return sample(s.network.edges[pose.edgeId].geometry, pose.distance + dx);
 }
 
@@ -128,7 +150,7 @@ export function workerSpot(
     ramp: !!ramp,
     role: section.role ?? 'brakeman',
     goods: goodsOf(o),
-    fill: rampFill(o, isLocalVan(s.vehicles[o.vehicleId].model)),
+    fill: rampFill(o),
   };
 }
 
@@ -149,13 +171,16 @@ function createGang(
   materials: MaterialPalette,
   loading: boolean,
   site: ReturnType<typeof shovelSite>,
+  relay: boolean,
+  rise: number,
 ) {
   const angle = gpuActive() ? 0 : spot.yaw;
   const { role, goods, ramp, fill, hinge } = spot;
   const parts =
-    loading && goods !== 'beer'
+    loading && goods !== 'beer' && !relay
       ? loadingCrew(ramp)
-      : gangParts(role, goods, ramp, fill, hinge, !!site);
+      : gangParts(role, goods, ramp, fill, hinge, !!site, relay);
+  if (relay) parts.push(goods === 'beer' ? skids(rise) : rampCart());
   if (site) parts.push(...unloadingPile(site, fill));
   return gpuLift(spot.z, () => personnelDrawing(parts, angle, id, materials));
 }
@@ -175,15 +200,8 @@ export function drawUnloadWorkers(
     const shed = hasShed(frame.s, pose.edgeId, frame.element.dataset);
     const spot = workerSpot(frame.s, o, pose, shed);
     if (!spot) continue;
-    const site = shovelAt(frame.s, o, pose, doorOf(o.vehicleId));
-    const { loading, key } = gangKey(frame.s, o, spot, !!site);
-    const worker = pool.take(o.id, key, () =>
-      createGang(spot, o.vehicleId, materials, loading, site),
-    );
-    const elapsed = o.duration - o.remaining;
-    if (site) animateShovel(worker, site, elapsed, spot.yaw, materials);
-    worker.position.set(spot.x, spot.y);
-    if (gpuActive()) turnObject(worker, spot.yaw);
+    const door = doorOf(o.vehicleId);
+    drawGang(frame.s, pool, materials, pose, spot, o, door);
     shown.push(o.vehicleId);
   }
   pool.sweep();
@@ -198,7 +216,7 @@ export function workOrders(s: GameState, poses: ReadonlyMap<string, Pose>) {
     const section = loadingSection(edge, s.network);
     if (
       isLocalVan(s.vehicles[o.vehicleId].model) ||
-      o.commodity === 'Bier' ||
+      movableCargo(o) ||
       (section?.loadingCrew ?? loadingSection(o.site, s.network)?.loadingCrew)
     )
       orders.push(o);
@@ -233,4 +251,49 @@ function shovelAt(s: GameState, o: CargoOrder, pose: Pose, door?: CargoDoors) {
   const rail =
     RAIL_LEVEL + heightAt(s.network.edges[pose.edgeId].geometry, pose.distance);
   return shovelSite(s.vehicles[o.vehicleId], door.doorSide, rail);
+}
+
+function workerMotion(
+  o: CargoOrder,
+  spot: WorkerSpot,
+  site: ReturnType<typeof shovelSite>,
+  relay: boolean,
+  rise: number,
+) {
+  if (site) return (time: number) => shovelParts(site, time);
+  if (relay && spot.goods === 'beer')
+    return (time: number) =>
+      rollBarrel(time, o.operation === 'load', spot.hinge, spot.z, rise);
+  if (relay)
+    return (time: number) =>
+      handoff(o.commodity, time, spot.z, spot.ramp, o.operation === 'load');
+}
+
+function drawGang(
+  s: GameState,
+  pool: DisplayPool<Container>,
+  materials: MaterialPalette,
+  pose: Pose,
+  spot: WorkerSpot,
+  o: CargoOrder,
+  door?: CargoDoors,
+) {
+  const site = shovelAt(s, o, pose, door);
+  const relay = movableCargo(o) && (door?.door ?? 0) >= 0.99;
+  const rise =
+    spot.goods === 'beer'
+      ? RAIL_LEVEL +
+        heightAt(s.network.edges[pose.edgeId].geometry, pose.distance) +
+        1.34 -
+        spot.z
+      : 0;
+  const { loading, key } = gangKey(s, o, spot, !!site);
+  const worker = pool.take(o.id, key + relay, () =>
+    createGang(spot, o.vehicleId, materials, loading, site, relay, rise),
+  );
+  const build = workerMotion(o, spot, site, relay, rise);
+  const elapsed = o.duration - o.remaining;
+  if (build) animateLoading(worker, build, elapsed, spot.yaw, materials);
+  worker.position.set(spot.x, spot.y);
+  if (gpuActive()) turnObject(worker, spot.yaw);
 }

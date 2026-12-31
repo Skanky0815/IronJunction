@@ -141,7 +141,7 @@ function crown(side: number) {
 function handles(side: number) {
   const grip = (x: number, z: number, depth: number) =>
     point(x, side * (G.halfWidth + depth), z);
-  return [-0.61, 0.71].flatMap((x) => [
+  return [-0.76, 0.52].flatMap((x) => [
     tube(grip(x, 2.2, 0.085), grip(x, 2.66, 0.085), 0.017, dark),
     ...[2.2, 2.66].map((z) =>
       tube(grip(x, z, 0), grip(x, z, 0.085), 0.017, dark),

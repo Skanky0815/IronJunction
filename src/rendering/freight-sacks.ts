@@ -1,3 +1,4 @@
+import type { Commodity } from '../shared/economy-types';
 import { point, type Vec3 } from './modular/assembly';
 import { surface } from './platform-primitives';
 
@@ -104,4 +105,21 @@ function sackPrint(kind: SackKind, bottom: Vec3[], belly: Vec3[], top: Vec3[]) {
         .map((p, i) => surface([a[i], b[i], b[i + 1], p], color));
     }),
   );
+}
+
+const sackKinds: Partial<Record<Commodity, SackKind>> = {
+  Kartoffeln: 'potatoes',
+  Getreidesäcke: 'grain',
+  Mehl: 'flour',
+  Salz: 'salt',
+  Malz: 'malt',
+  Zucker: 'sugar',
+};
+export const sackFor = (cargo: Commodity) => sackKinds[cargo];
+
+export function carryingSack(x: number, y: number, z: number, kind: SackKind) {
+  return freightSacks(0, 0, 0, kind, 1).map((s) => ({
+    ...s,
+    points: s.points.map((p) => point(x + p.x * 0.67, y + p.y * 0.76, z + p.z)),
+  }));
 }
