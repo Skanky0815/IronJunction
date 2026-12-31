@@ -1,3 +1,4 @@
+import { stadtbahnMoving } from './t41-model';
 import { magdeburgMoving } from './t2-model';
 import { brombergMoving } from './t1-model';
 import { omnibusHatches } from './t0-sand';
@@ -58,6 +59,7 @@ function cityComponents(
   chassis: boolean,
 ) {
   const key = cityBase(variant);
+  if (key === 't41') return stadtbahnMoving(motion, chassis);
   if (key === 't2') return magdeburgMoving(motion, chassis);
   if (key === 't1') return brombergMoving(motion, chassis);
   if (key === 't0')

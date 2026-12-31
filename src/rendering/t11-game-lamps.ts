@@ -1,3 +1,4 @@
+import { stadtbahnLamp } from './t41-model';
 import { magdeburgLamp } from './t2-model';
 import { brombergLamp } from './t1-model';
 import { lamp as omnibusLamp } from './t0-anchors';
@@ -28,13 +29,15 @@ function spotOffsets(spots: LampSpot[], key: CityVariant = 't11') {
           ? wannseeLampLift
           : 0;
   return spots.map(({ end, side }) => {
-    if (key === 't0' || key === 't1' || key === 't2') {
+    if (key === 't0' || key === 't1' || key === 't2' || key === 't41') {
       const { x, y, z } =
-        key === 't2'
-          ? magdeburgLamp(end, side)
-          : key === 't1'
-            ? brombergLamp(end, side)
-            : omnibusLamp(end, side);
+        key === 't41'
+          ? stadtbahnLamp(end, side)
+          : key === 't2'
+            ? magdeburgLamp(end, side)
+            : key === 't1'
+              ? brombergLamp(end, side)
+              : omnibusLamp(end, side);
       return point(x + 0.11 * end, y, z);
     }
     const lamp = t11LampPosition(end, side);
