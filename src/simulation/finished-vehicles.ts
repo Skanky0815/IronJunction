@@ -75,6 +75,7 @@ const LOCOMOTIVES = new Set([
   ...p8Keys,
   's1',
   's3',
+  'p41o',
   's3o',
   's4',
   'p2',

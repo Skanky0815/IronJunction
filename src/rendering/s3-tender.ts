@@ -7,15 +7,27 @@ import { sidePrism } from './g3-shapes';
 import { S3 as g } from '../shared/s3-geometry';
 import { axles } from './g3-wheels';
 const sides = [-1, 1];
-function tenderSide(s: number) {
+function tenderSide(s: number, oldenburg: boolean) {
   const y = s * 1.344;
   return [
     box(-7.12, y - 0.023, 1.21, 4.47, 0.046, 1.16, c.green),
     ...bunkerSide(s),
     box(-7.14, y - 0.037, 2.37, 4.56, 0.074, 0.047, c.green),
-    ...[-7.04, -5.75, -4.46, -3.17].flatMap((x, i) =>
-      panelFrame(x, x + (i === 3 ? 0.43 : 1.215), s * 1.37, 1.29, 2.32),
-    ),
+    ...(oldenburg
+      ? [-6.72, -5.5, -4.28, -3.06].map((x) =>
+          box(
+            x - 0.016,
+            s * 1.371 - 0.009,
+            1.23,
+            0.032,
+            0.018,
+            1.14,
+            c.greenLight,
+          ),
+        )
+      : [-7.04, -5.75, -4.46, -3.17].flatMap((x, i) =>
+          panelFrame(x, x + (i === 3 ? 0.43 : 1.215), s * 1.37, 1.29, 2.32),
+        )),
     ...steps(s),
   ];
 }
@@ -233,20 +245,20 @@ export function ladder(s: number) {
     ),
   ];
 }
-export function tender(chassis: boolean) {
+export function tender(chassis: boolean, rear = g.rear, oldenburg = false) {
   const base = g3Part(
     'tender-frame',
     [
       ...axles(g.tenderAxles, 0.5, 1.15),
       ...sides.flatMap(tenderFrame),
-      box(-7.5, -1.325, 1.14, 5.32, 2.65, 0.07, c.black),
+      box(rear, -1.325, 1.14, g.tenderFront - rear, 2.65, 0.07, c.black),
       box(-2.36, -0.14, 0.92, 0.39, 0.28, 0.12, c.black),
     ],
     'tender',
   );
-  return chassis ? [base] : [base, tenderBody()];
+  return chassis ? [base] : [base, tenderBody(oldenburg)];
 }
-function tenderBody() {
+function tenderBody(oldenburg: boolean) {
   return g3Part(
     'tender-body',
     [
@@ -254,7 +266,7 @@ function tenderBody() {
       box(-7.12, -1.27, 2.37, 1.06, 2.54, 0.27, c.green),
       ...waterNeck(),
       box(-3.19, -1.27, 2.37, 0.06, 2.54, 0.17, c.green),
-      ...sides.flatMap(tenderSide),
+      ...sides.flatMap((s) => tenderSide(s, oldenburg)),
       ...sides.flatMap(ladder),
       ...rearFittings(),
       ...sides.flatMap((s) => coal(s)),

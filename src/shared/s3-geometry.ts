@@ -1,3 +1,5 @@
+import { oldenburgNumber } from './oldenburg-numbers';
+import { oldenburgPassenger } from './p41o-geometry';
 const half = 8.15,
   joint = -2.08,
   tenderFront = -2.18;
@@ -101,6 +103,12 @@ export function p41Lamp(end: number, side: number) {
   return {
     ...s3Lamp(end, side),
     x: (end > 0 ? P41.front : P41.rear) + P41.shift,
+  };
+}
+export function p41oLamp(end: number, side: number) {
+  return {
+    ...s3Lamp(end, side),
+    x: (end > 0 ? P41O.front : P41O.rear) + P41O.shift,
   };
 }
 export function s3oLamp(end: number, side: number) {
@@ -366,7 +374,9 @@ export const S3O = {
   water: S4.water,
   coal: { ...P42.coal, z: 3.22 },
 };
+export const P41O = oldenburgPassenger(P41);
 export const expressGeometry = {
+  p41o: P41O,
   s3o: S3O,
   s10: S10,
   s101: S101,
@@ -382,8 +392,5 @@ export const expressGeometry = {
 };
 export type ExpressKey = keyof typeof expressGeometry;
 
-const oldenburgNumbers = [151, 152, 153, 154, 160, 161];
-export function s3oNumber(serial: number, kind: 'purchase' | 'service') {
-  const i = 2 * (serial - 1) + Number(kind === 'service');
-  return 'S 3 · ' + (oldenburgNumbers[i] ?? 162 + i - oldenburgNumbers.length);
-}
+export const s3oNumber = (serial: number, kind: 'purchase' | 'service') =>
+  oldenburgNumber('s3o', serial, kind)!;

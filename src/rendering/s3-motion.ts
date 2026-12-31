@@ -1,5 +1,4 @@
 import {
-  P41,
   P42,
   type expressGeometry,
   type ExpressKey,
@@ -59,8 +58,7 @@ function points(s: number, rotation: number, spec: RunningGear) {
     pin.z - 0.18 * Math.cos(a),
   );
   const link = point(3.47 + dx + 0.09 * Math.sin(a), lever.y, 1.31);
-  const hangerZ =
-    spec === P41 ? P41.runningBoardZ - 0.06 : spec === P42 ? 1.53 : 1.64;
+  const hangerZ = hangerHeight(spec);
   return { pins, pin, y, shoe, lever, link, dx, hangerZ };
 }
 function motion(s: number, rotation: number, spec: RunningGear) {
@@ -116,4 +114,8 @@ function valveGear({
       steel,
     ),
   ];
+}
+function hangerHeight(spec: RunningGear) {
+  if ('runningBoardZ' in spec) return spec.runningBoardZ - 0.06;
+  return spec === P42 ? 1.53 : 1.64;
 }

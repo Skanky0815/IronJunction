@@ -1,5 +1,7 @@
+import { point } from './modular/assembly';
+import { box, tube } from './platform-primitives';
 import { uprightRevolve } from './g3-shapes';
-import { G3 as c } from './g3-spec';
+import { G3 as c, g3Part } from './g3-spec';
 export function chimney(x: number) {
   return [
     ...uprightRevolve(
@@ -37,4 +39,15 @@ export function dome(x: number) {
       c.green,
     ),
   ];
+}
+export function s3Pump() {
+  return g3Part('pump', [
+    box(5.48, 0.61, 1.86, 0.38, 0.45, 0.071, c.black),
+    ...[1.92, 2.29].map((z) =>
+      tube(point(5.7, 0.98, z), point(5.7, 0.98, z + 0.31), 0.125, c.black),
+    ),
+    ...[1.93, 2.2, 2.32, 2.6].map((z) =>
+      tube(point(5.7, 0.98, z), point(5.7, 0.98, z + 0.03), 0.145, c.black),
+    ),
+  ]);
 }

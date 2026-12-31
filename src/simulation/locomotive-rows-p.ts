@@ -20,6 +20,30 @@ const passenger = personenzugRows.find((r) => r.key === 'p42')!;
 export const passengerRows: [LocomotiveRow, 'mecklenburg' | 'oldenburg'][] = [
   [
     {
+      key: 'p41o',
+      short: 'P 4.1',
+      serial: '107',
+      tender: true,
+      axles: "2'B n2",
+      since: 1896,
+      afterPeriod: false,
+      length: 15.263,
+      weight: 76.7,
+      power: 420,
+      maxSpeed: 90,
+      tractiveEffort: 56.9,
+      coal: 4,
+      water: 12,
+      built: 19,
+      use: 'Personenzüge im Flachland',
+      info: 'Oldenburger Personenzuglok mit innenliegendem Dampfsammler und kurzem Kessel ohne Dampfdom.',
+      assumed: ['Leistung', 'Anfahrzugkraft'],
+      source: 'https://de.wikipedia.org/wiki/Oldenburgische_P_4.1',
+    },
+    'oldenburg',
+  ],
+  [
+    {
       key: 's3o',
       short: 'S 3',
       serial: '151',

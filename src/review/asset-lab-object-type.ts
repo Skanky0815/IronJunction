@@ -54,6 +54,7 @@ export type LabObjectType =
   | 'viiiv1'
   | 'xiih2'
   | 'p41'
+  | 'p41o'
   | 's3o'
   | 's52'
   | 's51'

@@ -24,6 +24,7 @@ export const expressTitles: Record<string, string> = {
   viiiv1: 'VIII V1 · 146 · 2′B n2v + sä 3 T15',
   xiih2: 'XII H2 · 651 · 2′C h2 + sä 2′2′ T16',
   p41: 'P 4.1 · Cassel 1827 · 2′B n2 + 3 T 15',
+  p41o: 'P 4.1 · Oldenburg 107 · 2′B n2 + 3 T 12',
   s3o: 'S 3 · Oldenburg 151 · 2′B n2v + 2′2′ T 20',
   s52: 'S 5.2 · Halle 502 · 2′B n2v + 2′2′ T 16',
   s51: 'S 5.1 · Hannover 505 · von Borries · 2′B n4v',

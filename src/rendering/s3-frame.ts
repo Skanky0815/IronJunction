@@ -142,7 +142,11 @@ function casselProfile([x, z]: number[]): [number, number] {
   const { front, runningBoardZ } = expressGeometry.p41;
   return [x === 7.5 ? front : x, z > 1.4 ? z + runningBoardZ - 1.59 : z];
 }
+function oldenburgProfile([x, z]: number[]): [number, number] {
+  return [x > 6 ? x - 1 : x, casselProfile([x, z])[1]];
+}
 const boardEdges = {
+  p41o: passenger.map(oldenburgProfile),
   p41: passenger.map(casselProfile),
   p42: passenger,
   viiiv1: passenger,
@@ -200,14 +204,15 @@ function frameSide(s: number, family: ExpressKey) {
     span = leading[1] - leading[0] + 0.98;
   const length =
     family === 's10' ? front - 6.56 : (frameExtension[family] ?? 0.94);
+  const step = family === 'p41o' ? 5.51 : 6.51;
   const guard = family === 's4' ? 7.63 : front - 0.27;
   return [
     box(g.joint, y - 0.065, 1.1, 5.25, 0.13, 0.32, c.red),
     ...drivers.map((x) =>
       box(x - 0.18, y - 0.065, 0.8, 0.36, 0.13, 0.31, c.darkRed),
     ),
-    box(3.17, y - 0.065, 1.08, 3.34, 0.13, 0.32, c.red),
-    box(6.51, y - 0.065, 1.08, length, 0.13, 0.08, c.red),
+    box(3.17, y - 0.065, 1.08, step - 3.17, 0.13, 0.32, c.red),
+    box(step, y - 0.065, 1.08, length, 0.13, 0.08, c.red),
     box(leading[0] - 0.55, y - 0.06, 0.51, span, 0.12, 0.21, c.darkRed),
     box(guard, s * 0.76 - 0.045, 0.11, 0.085, 0.09, 1, c.red),
   ];
@@ -270,7 +275,8 @@ const leadingRadius = (family: ExpressKey) =>
   family === 'viiiv1' ? expressGeometry.viiiv1.leadingRadius : 0.5;
 export function frame(family: ExpressKey) {
   const ten = family.startsWith('s10'),
-    equal = family === 's4' || family === 's6' || family === 'p41' || ten,
+    equal =
+      family === 's4' || family === 's6' || family.startsWith('p41') || ten,
     compound = family === 's51';
   const { drivers, rear, front, leading, radius } = expressGeometry[family],
     dx = ten ? expressGeometry[family].cylinder.x - 5.6 : leading[0] - 4.5;
@@ -285,7 +291,7 @@ export function frame(family: ExpressKey) {
         : frontApron(family)),
       ten
         ? box(front - 2.43, -0.5, 1.26, 0.94, 1, 1.1, c.black)
-        : saddle(family === 'p41' ? 0 : dx),
+        : saddle(family === 'p41' ? 0 : family === 'p41o' ? -1 : dx),
       box(-2.11, -0.145, 0.92, 0.35, 0.29, 0.12, c.black),
     ]),
     ...[-1, 1].map((s) => ({
@@ -339,6 +345,7 @@ const cologneApron: [number, number][] = [
 ];
 const apronProfiles: Partial<Record<ExpressKey, [number, number][]>> = {
   viiiv1: passengerApron,
+  p41o: passengerApron.map(oldenburgProfile),
   p41: passengerApron.map(casselProfile),
   p42: passengerApron,
   s6: cologneApron,
