@@ -19,7 +19,10 @@ import { cargoDoorState } from '../../src/test-levels/kit-cargo-doors';
 it('trennt das HAFLAG-Fotojahr vom angenommenen Einsatzbeginn', () => {
   const wagon = saxonN.find((n) => n.key === 'saxN22')!;
   expect(wagon.photoYear).toBe(1922);
-  expect(wagonClass(wagon.model)).toMatchObject({since:1920,assumed:expect.arrayContaining(['Gebaut ab'])});
+  expect(wagonClass(wagon.model)).toMatchObject({
+    since: 1920,
+    assumed: expect.arrayContaining(['Gebaut ab']),
+  });
 });
 
 it.each(saxonN)(

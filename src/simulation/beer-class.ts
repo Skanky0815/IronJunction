@@ -1,4 +1,4 @@
-import { WAGON_SPEEDS } from "./wagon-speeds";
+import { WAGON_SPEEDS } from './wagon-speeds';
 import { ESS } from '../shared/esslingen';
 import { FELD_MODEL, BEER_MODEL } from '../shared/beer-wagon';
 import type { WagonClass } from './wagon-classes';

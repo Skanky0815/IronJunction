@@ -51,7 +51,12 @@ export const WAGON_TYPES: WagonType[] = [
     ['Kohle', 'Kohle', 'Schotter', 'Kohle', 'Kalk', 'Kalk'],
   ),
   goods('saxkm', 'Km · A7', saxA7Keys, ['Gebrannter Kalk']),
-  goods('kessel', 'P · Kesselwagen', ['kessel', ...saxonTankKeys], ['Petroleum']),
+  goods(
+    'kessel',
+    'P · Kesselwagen',
+    ['kessel', ...saxonTankKeys],
+    ['Petroleum'],
+  ),
   goods('nm', 'Nm · Kühlwagen', nmKeys, ['Seefisch']),
   goods('feld7249', 'BI · Dresden', ['feld7249'], ['Bier']),
   goods(
