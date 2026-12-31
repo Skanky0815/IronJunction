@@ -40,6 +40,7 @@ import {
   VIIIV1,
   XIIH2,
   P41O,
+  S52O,
   S3O,
   S52,
   P42,
@@ -231,6 +232,12 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
     1.344,
     0.798,
     P41O.rear + P41O.shift,
+  ),
+  'Oldenburgische S 5.2': slots(
+    -2.415 + S52O.shift,
+    1.344,
+    0.798,
+    S52O.rear + S52O.shift,
   ),
   'Oldenburgische S 3': slots(
     -2.415 + S3O.shift,

@@ -69,6 +69,7 @@ import viiiv1Params from './params/viiiv1.params.json' with { type: 'json' };
 import xiih2Params from './params/xiih2.params.json' with { type: 'json' };
 import p41Params from './params/p41.params.json' with { type: 'json' };
 import p41oParams from './params/p41o.params.json' with { type: 'json' };
+import s52oParams from './params/s52o.params.json' with { type: 'json' };
 import s3oParams from './params/s3o.params.json' with { type: 'json' };
 import s52Params from './params/s52.params.json' with { type: 'json' };
 import s51Params from './params/s51.params.json' with { type: 'json' };
@@ -147,6 +148,7 @@ export const PARAM_FILES: Record<string, ParamFile> = {
   xiih2: file('xiih2', xiih2Params),
   p41: file('p41', p41Params),
   p41o: file('p41o', p41oParams),
+  s52o: file('s52o', s52oParams),
   s3o: file('s3o', s3oParams),
   s52: file('s52', s52Params),
   s51: file('s51', s51Params),

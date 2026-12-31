@@ -10,6 +10,7 @@ import {
   XIIH2,
   P41,
   P41O,
+  S52O,
   S3O,
   S52,
   P42,
@@ -43,6 +44,7 @@ type Model =
   | 'xiih2'
   | 'p41'
   | 'p41o'
+  | 's52o'
   | 's3o'
   | 's52'
   | 's51'
@@ -126,6 +128,15 @@ const extents = {
       part === 'engine' ? -P41O.engineCenter : -P41O.tenderCenter,
     half: [1.55, 1.52],
     height: [P41O.chimney.z, P41O.water.z + 0.035],
+  },
+  s52o: {
+    front: S52O.half,
+    joint: S52O.joint,
+    tender: S52O.tenderFront,
+    offset: (part: string) =>
+      part === 'engine' ? -S52O.engineCenter : -S52O.tenderCenter,
+    half: [1.55, 1.52],
+    height: [S52O.chimney.z, S52O.water.z + 0.035],
   },
   s3o: {
     front: S3O.half,

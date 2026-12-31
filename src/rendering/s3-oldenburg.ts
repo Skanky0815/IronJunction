@@ -25,9 +25,9 @@ function cylinderCover(s: number) {
     tube(p(6.82, y, 0.99), p(6.87, y, 0.99), 0.053, c.black),
   ];
 }
-function axleSupports(s: number) {
+export function axleSupports(s: number, leading = S3O.leading) {
   const y = s * 0.68;
-  return S3O.leading.flatMap((x) => [
+  return leading.flatMap((x) => [
     box(x - 0.14, y - 0.061, 0.39, 0.28, 0.122, 0.29, c.darkRed),
     box(x - 0.32, y - 0.045, 0.74, 0.64, 0.09, 0.066, c.red),
     tube(p(x - 0.25, y, 0.76), p(x - 0.31, y, 1.1), 0.035, c.darkRed),

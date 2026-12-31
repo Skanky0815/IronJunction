@@ -1,3 +1,5 @@
+import { lentzGear } from './s52o-fittings';
+import { S52O } from '../shared/s3-geometry';
 import {
   P42,
   type expressGeometry,
@@ -83,7 +85,7 @@ function motion(s: number, rotation: number, spec: RunningGear) {
       ),
       box(shoe.x - 0.125, y - 0.08, shoe.z - 0.09, 0.25, 0.16, 0.18, steel),
       tube(shoe, point(pistonX, y, shoe.z), 0.042, steel),
-      ...valveGear(pose),
+      ...(spec === S52O ? lentzGear(pose) : valveGear(pose)),
     ]),
   ];
 }

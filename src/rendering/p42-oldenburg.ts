@@ -35,7 +35,7 @@ function coalSlope(side: number) {
       ),
     );
 }
-function bunker(side: number, back: number) {
+function bunker(side: number, back: number, ribs: number[]) {
   const edge = side * 1.344;
   return [
     ...coalSlope(side),
@@ -55,19 +55,19 @@ function bunker(side: number, back: number) {
     box(back, edge - 0.055, 1.08, front - back, 0.11, 0.13, c.red),
     box(-6.01, edge - 0.1, 0.82, 1.05, 0.2, 0.26, c.darkRed),
     tube(point(back, edge, 0.89), point(front, edge, 0.89), 0.028, c.red),
-    ...[-7.14, -5.61, -4.08].map((x) =>
+    ...ribs.map((x) =>
       box(x, side * 1.371 - 0.009, 1.23, 0.032, 0.018, 1.39, c.greenLight),
     ),
   ];
 }
-export function oldenburgTender(rear = P42.rear) {
+export function oldenburgTender(rear = P42.rear, ribs = [-7.14, -5.61, -4.08]) {
   const back = rear + 0.38;
   return g3Part(
     'tender-body',
     [
       box(back, -1.367, 1.21, front - back, 2.734, 1.43, c.green),
       box(shoulder, -1.367, 2.64, front - shoulder, 2.734, top - 2.64, c.green),
-      ...[-1, 1].flatMap((s) => bunker(s, back)),
+      ...[-1, 1].flatMap((s) => bunker(s, back, ribs)),
     ],
     'tender',
   );

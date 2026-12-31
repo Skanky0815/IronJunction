@@ -4,7 +4,7 @@ import { tenTenderFrame } from './s10-tender-frame';
 import { tenderPassage } from './s10-passage';
 import { lining, prussianLine } from './prussian-tank-lining';
 import { oldenburgTender } from './p42-oldenburg';
-import { P42, S4, S3O, tenTenderBase } from '../shared/s3-geometry';
+import { P42, S4, S3O, S52O, tenTenderBase } from '../shared/s3-geometry';
 import { point } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
 import { G3 as c, g3Part } from './g3-spec';
@@ -229,6 +229,8 @@ function coalPile(s: number, start: number, h: number) {
 }
 
 function tenderBody(spec: typeof S4, back: number) {
+  if (spec === S52O)
+    return oldenburgTender(spec.rear, [-7.16, -6.14, -5.1, -4.06, -3.02]);
   return spec === S3O
     ? oldenburgTender(spec.rear)
     : spec === P42

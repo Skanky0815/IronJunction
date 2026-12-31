@@ -1,3 +1,4 @@
+import { oldenburgExpress } from './oldenburg-express';
 import { oldenburgNumber } from './oldenburg-numbers';
 import { oldenburgPassenger } from './p41o-geometry';
 const half = 8.15,
@@ -109,6 +110,12 @@ export function p41oLamp(end: number, side: number) {
   return {
     ...s3Lamp(end, side),
     x: (end > 0 ? P41O.front : P41O.rear) + P41O.shift,
+  };
+}
+export function s52oLamp(end: number, side: number) {
+  return {
+    ...s3Lamp(end, side),
+    x: (end > 0 ? S52O.front : S52O.rear) + S52O.shift,
   };
 }
 export function s3oLamp(end: number, side: number) {
@@ -358,25 +365,19 @@ export function viiiv1Lamp(end: number, side: number) {
     x: (end > 0 ? VIIIV1.front : VIIIV1.rear) + hartmannShift,
   };
 }
-const oldenburgHalf = 17.461 / 2,
-  oldenburgShift = oldenburgHalf - half;
-export const S3O = {
-  ...S3,
-  length: 2 * oldenburgHalf,
-  half: oldenburgHalf,
-  shift: oldenburgShift,
-  joint: joint + oldenburgShift,
-  tenderFront: tenderFront + oldenburgShift,
-  engineCenter: (oldenburgHalf + joint + oldenburgShift) / 2,
-  tenderCenter: (tenderFront + oldenburgShift - oldenburgHalf) / 2,
-  rear: -oldenburgHalf + 0.65 - oldenburgShift,
-  tenderAxles: P42.tenderAxles.map((x) => x + 0.075),
-  water: S4.water,
-  coal: { ...P42.coal, z: 3.22 },
+export const S3O = oldenburgExpress(S3, P42, S4.water, 17.461);
+export const S52O = {
+  ...oldenburgExpress(S3, P42, S4.water, 17.661),
+  boilerZ: 2.5,
+  leading: [4.5, 6.57],
+  sand: { ...S52.sand, z: 3.58 },
+  valve: { ...S52.valve, z: 3.67 },
+  chimney: { ...S52.chimney, x: 5.94 },
 };
 export const P41O = oldenburgPassenger(P41);
 export const expressGeometry = {
   p41o: P41O,
+  s52o: S52O,
   s3o: S3O,
   s10: S10,
   s101: S101,

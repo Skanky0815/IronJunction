@@ -23,10 +23,12 @@ import {
   placedP41MovingParts,
   placedP42Parts,
   placedP41OParts,
+  placedS52OParts,
   placedS3OParts,
   placedS52Parts,
   placedP42MovingParts,
   placedP41OMovingParts,
+  placedS52OMovingParts,
   placedS3OMovingParts,
   placedS52MovingParts,
   placedS6Parts,
@@ -86,12 +88,19 @@ export const P41_PLAQUES: Plaque[] = [
   ['emblem', -5.144, 1.38, 1.86],
 ];
 export const P41O_NUMBER = 'P 4.1 · 107';
+export const S52O_NUMBER = 'S 5.2 · 210';
 export const S3O_NUMBER = 'S 3 · 151';
 export const P41O_PLAQUES: Plaque[] = [
   ['front', 5.1, 0.746, 2.31],
   ['cab', -1.19, 1.362, 2.085, { text: 'G.O.E.', height: 0.12 }],
   ['cab', -1.19, 1.362, 1.825, { text: '', serial: true, height: 0.14 }],
   ['tender', -4.9, 1.38, 1.86, { text: 'G.O.E.', height: 0.16 }],
+];
+export const S52O_PLAQUES: Plaque[] = [
+  ['cab', 2.99, 0.784, 2.5, { text: 'GERDA', height: 0.14 }],
+  ['cab', -1.59, 1.362, 2.14, { text: '', serial: true, height: 0.14 }],
+  ['cab', -1.59, 1.362, 1.91, { text: 'G.O.E.', height: 0.1 }],
+  ['tender', -5.62, 1.38, 1.86, { text: 'G.O.E.', height: 0.16 }],
 ];
 export const S3O_PLAQUES: Plaque[] = [
   ['front', 6.1, 0.746, 2.31],
@@ -163,6 +172,7 @@ const drawings = {
   p41: [placedP41Parts, placedP41MovingParts, P41_PLAQUES],
   p42: [placedP42Parts, placedP42MovingParts, P42_PLAQUES],
   p41o: [placedP41OParts, placedP41OMovingParts, P41O_PLAQUES],
+  s52o: [placedS52OParts, placedS52OMovingParts, S52O_PLAQUES],
   s3o: [placedS3OParts, placedS3OMovingParts, S3O_PLAQUES],
   s52: [placedS52Parts, placedS52MovingParts, S52_PLAQUES],
   s51: [placedS51Parts, placedS51MovingParts, S51_PLAQUES],
@@ -251,6 +261,15 @@ export function createP41O(
   number = P41O_NUMBER,
 ) {
   return createS3(materials, angle, side, variant, number, 'p41o');
+}
+export function createS52O(
+  materials: MaterialPalette,
+  angle = 0,
+  side = false,
+  variant: G3Variant = 'model',
+  number = S52O_NUMBER,
+) {
+  return createS3(materials, angle, side, variant, number, 's52o');
 }
 export function createS3O(
   materials: MaterialPalette,

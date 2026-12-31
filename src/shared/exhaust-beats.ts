@@ -6,6 +6,7 @@ export function exhaustBeats(model: string) {
   )
     return 6;
   if (
+    model === 'Oldenburgische S 5.2' ||
     model === 'Oldenburgische S 3' ||
     model === 'Preußische T 0' ||
     model === 'Preußische G 7.2' ||

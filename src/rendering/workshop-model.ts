@@ -51,6 +51,7 @@ const faces: Record<string, Vec3> = {
   xiih2: point(7.52, 0.75, 2.67),
   p41: point(6.52, 0.63, 2.26),
   p41o: point(5.52, 0.63, 2.26),
+  s52o: point(6.52, 0.63, 2.5),
   s3o: point(6.52, 0.63, 2.26),
   s52: point(6.52, 0.63, 2.26),
   s51: point(6.52, 0.63, 2.26),

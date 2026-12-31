@@ -25,6 +25,7 @@ export const expressTitles: Record<string, string> = {
   xiih2: 'XII H2 · 651 · 2′C h2 + sä 2′2′ T16',
   p41: 'P 4.1 · Cassel 1827 · 2′B n2 + 3 T 15',
   p41o: 'P 4.1 · Oldenburg 107 · 2′B n2 + 3 T 12',
+  s52o: 'S 5.2 · Oldenburg 210 · 2′B n2v + 2′2′ T 20',
   s3o: 'S 3 · Oldenburg 151 · 2′B n2v + 2′2′ T 20',
   s52: 'S 5.2 · Halle 502 · 2′B n2v + 2′2′ T 16',
   s51: 'S 5.1 · Hannover 505 · von Borries · 2′B n4v',
@@ -55,3 +56,18 @@ export const expressStates = (): PreviewSpec['states'] => [
   { value: 'doorOpen', label: 'Wasserdeckel öffnen' },
   { value: 'doorClosed', label: 'Wasserdeckel schließen' },
 ];
+
+export function describeExpress(name: string) {
+  if (name === 's10-vergleich') {
+    document.querySelector('.toolbar > span')!.textContent =
+      'S 10 und S 10.1 · Seitenvergleich';
+    document.querySelector('footer')!.textContent =
+      'A02 · S 10 oben     B02 · S 10.1 unten';
+    return;
+  }
+
+  document.querySelector('.toolbar > span')!.textContent = expressTitles[name];
+  document.querySelector('footer')!.textContent =
+    'A01/B01 · Karte   A02/B02 · Seiten   E01 · Lok   T01 · Tender   F01/R01 · Front und Heck   P01 · Fahrwerk   S01 · Stellwerk';
+  return;
+}

@@ -1,3 +1,4 @@
+import { gerdaWindows, gerdaBoiler } from './s52o-body';
 import { passengerPipes } from './p41o-pipes';
 import { panelContour } from './prussian-panel';
 import { hartmannFirebox, hartmannJoint } from './viiiv1-firebox';
@@ -6,7 +7,8 @@ import { compoundLid } from './s101-fittings';
 import { tenCab } from './s10-details';
 import { tenEngine } from './s10-boiler';
 import { cologneEngine } from './s6-boiler';
-import { chimney, dome, s3Pump } from './s3-domes';
+import { bracket, chimney, dome, s3Pump } from './s3-domes';
+import { gerdaFittings } from './s52o-fittings';
 import { halleFittings } from './s52-fittings';
 import { pump, s4Fittings } from './s4-smokebox';
 import { boilerRing, BOILER_RING_WIDTH } from './boiler-ring';
@@ -47,12 +49,21 @@ function wall(s: number, shortFrontWindow: boolean) {
     s > 0 ? 'yMin' : 'yMax',
   );
 }
-function wallShapes(s: number, hot: boolean, shortFrontWindow: boolean) {
+function wallShapes(
+  s: number,
+  hot: boolean,
+  shortFrontWindow: boolean,
+  gerda: boolean,
+) {
   const y = s * 1.33;
   return g3Part('cab-wall:' + s, [
     ...wall(s, shortFrontWindow),
-    ...cabWindow(-1.525, s, false, false),
-    ...cabWindow(-0.845, s, false, true, shortFrontWindow),
+    ...(gerda
+      ? gerdaWindows(s)
+      : [
+          ...cabWindow(-1.525, s, false, false),
+          ...cabWindow(-0.845, s, false, true, shortFrontWindow),
+        ]),
     ...(hot ? [] : cabLining(s)),
     surface(
       [
@@ -115,9 +126,9 @@ function roof() {
     ...[-3.04, -0.23].map((x) => tube(at(i, x), at(i + 1, x), 0.026, c.black)),
   ]).flat();
 }
-function cab(hot: boolean, shortFrontWindow = false) {
+function cab(hot: boolean, shortFrontWindow = false, gerda = false) {
   return [
-    ...sides.map((s) => wallShapes(s, hot, shortFrontWindow)),
+    ...sides.map((s) => wallShapes(s, hot, shortFrontWindow, gerda)),
     ...interior(),
     g3Part('cab', [
       ...paintedInside(
@@ -131,17 +142,6 @@ function cab(hot: boolean, shortFrontWindow = false) {
       ...sides.flatMap(bracket),
       tube(point(-1.25, 0, 3.6), point(-1.25, 0, 3.89), 0.049, c.black),
     ]),
-  ];
-}
-function bracket(s: number) {
-  return [
-    box(-3.01, s * 1.327 - 0.027, 3.33, 2.74, 0.054, 0.084, c.green),
-    tube(
-      point(-2.03, s * 1.32, 3.02),
-      point(-2.56, s * 1.32, 3.355),
-      0.045,
-      c.green,
-    ),
   ];
 }
 function boiler(family: ExpressKey) {
@@ -262,6 +262,8 @@ function rail(s: number) {
   ];
 }
 export function engine(family: ExpressKey) {
+  if (family === 's52o')
+    return [...cab(true, false, true), ...gerdaBoiler(), ...gerdaFittings()];
   if (family === 'p41o') return oldenburgEngine();
   if (family === 's10' || family === 's101')
     return [
@@ -274,7 +276,7 @@ export function engine(family: ExpressKey) {
     hannover = family === 's51',
     halle = family === 's52';
   return [
-    ...cab(family === 'viiiv1' || family === 's3o'),
+    ...cab(family === 'viiiv1' || family.endsWith('o')),
     boiler(family),
     ...(halle
       ? halleFittings()

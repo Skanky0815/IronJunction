@@ -1,7 +1,7 @@
 import {
   expressStates,
   expressRadius,
-  expressTitles,
+  describeExpress,
   trackHalfLength,
   VARIANTS,
 } from './express-titles';
@@ -34,6 +34,7 @@ import {
   xiih2Vehicle,
   p41Vehicle,
   p41oVehicle,
+  s52oVehicle,
   s3oVehicle,
   s52Vehicle,
   s6Vehicle,
@@ -113,6 +114,11 @@ const families = {
   xiih2: { name: 'XII H2', tender: 'sä 2′2′ T16', vehicle: xiih2Vehicle },
   p41: { name: 'P 4.1', tender: '3 T 15', vehicle: p41Vehicle },
   p41o: { name: 'Oldenburg · P 4.1', tender: '3 T 12', vehicle: p41oVehicle },
+  s52o: {
+    name: 'Oldenburg · S 5.2',
+    tender: '2’2’ T 20',
+    vehicle: s52oVehicle,
+  },
   s3o: { name: 'Oldenburg · S 3', tender: '2’2’ T 20', vehicle: s3oVehicle },
   s52: { name: 'S 5.2', tender: '2’2’ T 16', vehicle: s52Vehicle },
   s51: { name: 'S 5.1', tender: '4 T 16', vehicle: s51Vehicle },
@@ -264,6 +270,7 @@ function labDrawing(asset: LabAsset) {
   if (asset.kind.startsWith('p41-model:')) return express.createP41;
   if (isLabP42(asset)) return express.regionalP42(asset.kind.split('-')[0]);
   if (asset.kind.startsWith('p41o-model:')) return express.createP41O;
+  if (asset.kind.startsWith('s52o-model:')) return express.createS52O;
   if (isLabS3O(asset)) return express.createS3O;
   if (isLabS52(asset)) return express.createS52;
   if (isLabS51(asset)) return express.createS51;
@@ -372,21 +379,8 @@ function describeG12() {
   return;
 }
 export function describeG10l() {
-  if (expressPage() === 's10-vergleich') {
-    document.querySelector('.toolbar > span')!.textContent =
-      'S 10 und S 10.1 · Seitenvergleich';
-    document.querySelector('footer')!.textContent =
-      'A02 · S 10 oben     B02 · S 10.1 unten';
-    return;
-  }
   const name = expressPage();
-  if (name) {
-    document.querySelector('.toolbar > span')!.textContent =
-      expressTitles[name];
-    document.querySelector('footer')!.textContent =
-      'A01/B01 · Karte   A02/B02 · Seiten   E01 · Lok   T01 · Tender   F01/R01 · Front und Heck   P01 · Fahrwerk   S01 · Stellwerk';
-    return;
-  }
+  if (name) return describeExpress(name);
   if (g12Setup()) return describeG12();
   if (!g10lSetup()) return;
   document.querySelector('.toolbar > span')!.textContent =

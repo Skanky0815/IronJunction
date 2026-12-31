@@ -108,6 +108,7 @@ const expressLamps = new Set([
   'Sächsische XII H2',
   'Preußische P 4.1',
   'Oldenburgische P 4.1',
+  'Oldenburgische S 5.2',
   'Oldenburgische S 3',
   'Preußische S 5.2',
   'Preußische S 6',

@@ -23,6 +23,7 @@ const models = {
   s10: 'Preußische S 10',
   s101: 'Preußische S 10.1',
   p41o: 'Oldenburgische P 4.1',
+  s52o: 'Oldenburgische S 5.2',
   s3o: 'Oldenburgische S 3',
   s3: 'Preußische S 3',
   s4: 'Preußische S 4',
@@ -127,8 +128,7 @@ function expressPieces(
         : tender(bare, spec.rear, family === 'p41o')),
     );
     if (!bare) pieces.push(...engine(family));
-    if (!bare && (family === 's3o' || family === 'p41o'))
-      pieces.push(oldenburgCabTrim());
+    if (!bare && family.endsWith('o')) pieces.push(oldenburgCabTrim());
     if (family === 's51') pieces.push(...hannoverFittings(bare));
   }
   if (!bare) pieces.push(...lids(m.sand, m.water, family));
@@ -274,6 +274,21 @@ export function placedP41OParts(
 }
 export const placedP41OMovingParts = (a: number, m: G3Motion, v: G3Variant) =>
   placedP41OParts(a, v, m, true).filter((p) => p.shapes.length);
+export function placedS52OParts(
+  angle = 0,
+  variant: G3Variant = 'model',
+  m: G3Motion = { rotation: 0 },
+  moving = false,
+) {
+  return placedS3Parts(angle, variant, m, moving, 's52o').map((part) => ({
+    ...part,
+    shapes: part.shapes.map((shape) =>
+      oldenburgTenderPaint(part.id.includes('rim'), shape),
+    ),
+  }));
+}
+export const placedS52OMovingParts = (a: number, m: G3Motion, v: G3Variant) =>
+  placedS52OParts(a, v, m, true).filter((p) => p.shapes.length);
 export function placedS3OParts(
   angle = 0,
   variant: G3Variant = 'model',
