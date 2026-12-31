@@ -213,7 +213,7 @@ it.each([
   const heading = screen.getByRole('heading', { name });
   const card = within(heading.closest('article')!);
   expect(card.getByText('Erhältlich bei')).toBeTruthy();
-  expect(card.getByText('Preußen')).toBeTruthy();
+  expect(card.getAllByText('Preußen').length).toBeGreaterThan(0);
   expect(
     card.getByTestId('fleet-portrait').getAttribute('aria-label'),
   ).toContain(name);

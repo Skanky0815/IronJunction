@@ -192,6 +192,7 @@ describe('Rangierer-Slot der Loks (#251)', () => {
       }
       expect(slots.front.beam).toBeNull();
       if (
+        model === 'Sächsische XVIII H' ||
         model === 'Bayerische S 3/6' ||
         model === 'Bayerische P 3/5 N' ||
         model === 'Bayerische G 3/4 H' ||
@@ -199,11 +200,14 @@ describe('Rangierer-Slot der Loks (#251)', () => {
       ) {
         expect(parts).toHaveLength(0);
         expect(slots.rear.beam).toBeNull();
+        const { placedXviiih } =
+          await import('../../src/rendering/xviiih-model');
         const { placedS36 } = await import('../../src/rendering/s36-model');
         const { placedP35n } = await import('../../src/rendering/p35n-model');
         const { placedG34h } = await import('../../src/rendering/g34h-model');
         const { placedBay55 } = await import('../../src/rendering/bay55-model');
         const place = {
+          'Sächsische XVIII H': placedXviiih,
           'Bayerische S 3/6': placedS36,
           'Bayerische P 3/5 N': placedP35n,
           'Bayerische G 3/4 H': placedG34h,
@@ -212,7 +216,9 @@ describe('Rangierer-Slot der Loks (#251)', () => {
         const shapes = place().flatMap((q) => q.shapes);
         for (const slot of [slots.front, slots.rear]) {
           const centerY =
-            slot === slots.front && model !== 'Bayerische S 3/6'
+            slot === slots.front &&
+            model !== 'Bayerische S 3/6' &&
+            model !== 'Sächsische XVIII H'
               ? 1.46
               : slot.y;
           const plates = shapes.filter(
@@ -227,7 +233,7 @@ describe('Rangierer-Slot der Loks (#251)', () => {
         }
         continue;
       }
-      expect(parts).toHaveLength(1);
+      expect(parts, model).toHaveLength(1);
       {
         const slot = slots.rear;
         const part = parts[0];

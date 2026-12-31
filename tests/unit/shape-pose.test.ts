@@ -91,7 +91,7 @@ function expectFollows(rest: RestPose, now: PlacedPart[], out: Float32Array) {
         { ...target[i].part, shapes: [target[i].shape] },
       ]);
     const moved = faces.map((f) => f.points.map((p) => applyPose(out, at, p)));
-    if (shape.kind === 'tube')
+    if (shape.kind === 'tube' && !shape.flatRatio)
       return expectTube(moved.flat(), target[i].shape as Tube, target[i].part);
     const all = wanted.flatMap((f) => f.points);
     for (const p of moved.flat())

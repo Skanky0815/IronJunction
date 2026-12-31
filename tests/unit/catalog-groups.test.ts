@@ -56,6 +56,7 @@ describe('Gliederung von Fahrzeugkatalog und Fuhrpark', () => {
       'S 10',
       'S 10.1',
       'VIII V1',
+      'XVIII H',
     ]);
     expect(cardOf('c4u').members.map((m) => m.id)).toEqual([
       'sax1808',

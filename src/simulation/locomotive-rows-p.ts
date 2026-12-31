@@ -214,14 +214,14 @@ const sivt: LocomotiveRow = {
   weight: 60.1,
   power: 420,
   maxSpeed: 75,
-  tractiveEffort: null,
+  tractiveEffort: 71.2,
   coal: 1.6,
   water: 7.5,
   built: 91,
   use: 'Personenzüge im Vorortverkehr',
   info: 'Hartmann-Tenderlok mit zusätzlichen Seitenwasserkästen ab 1906.',
   assumed: ['Leistung'],
-  source: 'https://de.wikipedia.org/wiki/Sächsische_IV_T',
+  source: 'https://www.loco-info.com/locomotive/15289?lng=de',
 };
 const xviiih: LocomotiveRow = {
   key: 'xviiih',

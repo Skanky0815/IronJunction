@@ -42,7 +42,7 @@ export const XVIIIH = {
   coal: at(-6.15, 0, 3.39),
   water: (s: number) => at(-9.68, s * 1.02, 2.98),
   waterHinge: (s: number) => at(-10.05, s * 1.02, 2.94),
-  frontStep: at(-2.95, 1.45, 0.81),
+  frontStep: at(-2.93, 1.425, 0.823),
   rearStep: at(-10.54, 1.15, 0.485),
 };
 export const xviiihOffset = (unit: 'engine' | 'tender') =>

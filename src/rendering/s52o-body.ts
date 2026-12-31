@@ -55,38 +55,32 @@ export function gerdaBoiler() {
 }
 export function gerdaWindows(s: number) {
   const y = s * 1.35;
-  return [-1.525, -0.845].flatMap((x) => {
-    const corners = [
-      p(x - 0.26, y, 2.485),
-      p(x + 0.26, y, 2.485),
-      p(x + 0.26, y, 3.215),
-      p(x - 0.26, y, 3.215),
-    ];
-    if (s > 0) corners.reverse();
-    return [
-      { ...surface(corners, c.glass), alpha: CAB_GLASS_ALPHA },
-      ...[-1, 1].flatMap((d) => [
-        box(
-          x + d * 0.277 - 0.022,
-          y - 0.021,
-          2.447,
-          0.044,
-          0.042,
-          0.806,
-          c.greenLight,
-        ),
-        box(
-          x - 0.26,
-          y - 0.021,
-          2.85 + d * 0.385 - 0.02,
-          0.52,
-          0.042,
-          0.04,
-          c.greenLight,
-        ),
-      ]),
-    ];
-  });
+  return [-1.525, -0.845].flatMap((x) => gerdaWindow(x, y));
+}
+function gerdaWindow(x: number, y: number) {
+  const green = c.greenLight;
+  const corners = [
+    p(x - 0.26, y, 2.485),
+    p(x + 0.26, y, 2.485),
+    p(x + 0.26, y, 3.215),
+    p(x - 0.26, y, 3.215),
+  ];
+  if (y > 0) corners.reverse();
+  return [
+    { ...surface(corners, c.glass), alpha: CAB_GLASS_ALPHA },
+    ...[-1, 1].flatMap((d) => [
+      box(x + d * 0.277 - 0.022, y - 0.021, 2.447, 0.044, 0.042, 0.806, green),
+      box(
+        x - 0.26,
+        y - 0.021,
+        2.85 + d * 0.385 - 0.02,
+        0.52,
+        0.042,
+        0.04,
+        green,
+      ),
+    ]),
+  ];
 }
 function gerdaChimney() {
   return uprightRevolve(

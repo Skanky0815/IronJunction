@@ -4,6 +4,10 @@ import { G34H } from '../../shared/g34h-geometry';
 import { P35N } from '../../shared/p35n-geometry';
 import { VIB } from '../../shared/vib-geometry';
 import { WT5 } from '../../shared/wt5-geometry';
+import { level as s3o } from './s3o';
+import { level as s52o } from './s52o';
+import { level as p41o } from './p41o';
+import { XVIIIH } from '../../shared/xviiih-geometry';
 import { level as s3 } from './s3';
 import { level as s4 } from './s4';
 import { level as s51 } from './s51';
@@ -117,6 +121,7 @@ const tankLocos = (): LevelSection[] => [
 
 const expressLocos = (): LevelSection[] => [
   ...listed(s1Levels(), ['s1-kurve', 's1-kurve-rueckwaerts']),
+  { key: 'xviiih', build: () => parkedBavarian(XVIIIH.model, 'xviiih-201') },
   { key: 's36', build: s36.build },
   { key: 'p35n', build: () => parkedBavarian(P35N.model, 'p35n-3801') },
   { key: 'schlepptender', build: tenderShunter.build },
@@ -137,13 +142,13 @@ export const levels = (): TestLevel[] => [
   catalogLevel('gueterwagen-b', 'Offene, Flach- und Kesselwagen', freight),
   catalogLevel('reisezug', 'Reisezugwagen im Bogen', coaches),
   catalogLevel('personenzugloks', 'Personenzugloks', () =>
-    [p2, p31, p32, p41, p42, xiih2, viiiv1].map(({ id, build }) => ({
+    [p2, p31, p32, p41, p41o, p42, xiih2, viiiv1].map(({ id, build }) => ({
       key: id,
       build,
     })),
   ),
   catalogLevel('s-und-t13', 'S 3 bis S 10.1 und T 13', () =>
-    [s3, s4, s51, s52, s6, tens, t13, t131].map(({ id, build }) => ({
+    [s3, s3o, s4, s51, s52, s52o, s6, tens, t13, t131].map(({ id, build }) => ({
       key: id,
       build,
     })),
