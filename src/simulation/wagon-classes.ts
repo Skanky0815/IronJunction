@@ -1,3 +1,4 @@
+import { summerWagons } from './wagon-classes-summer';
 import { saxNStyle } from '../shared/saxon-n';
 import { saxA1Style } from '../shared/saxon-a1';
 import { saxA7Style } from '../shared/saxon-a7';
@@ -106,6 +107,7 @@ const bavarianFreight = new Set([
 ]);
 
 const saxonPassengerKeys = new Set([
+  ...summerWagons.map((w) => w.key),
   'sax241a',
   'sax241b',
   'sax3322',
@@ -316,6 +318,7 @@ export const wagonClasses: WagonClass[] = [
   ...swabianWagons,
   ...prLocalWagons,
   ...badenWagons,
+  ...summerWagons,
   ...badExpressWagons,
   localBaggageWagon,
   localPostWagon,

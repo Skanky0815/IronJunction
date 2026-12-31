@@ -1,3 +1,4 @@
+import { summerCars } from '../../shared/saxon-summer';
 import { prLocalKeys, prVan, prCompartment } from '../../shared/pr-local';
 import { badenCars } from '../../shared/baden-local';
 import { earlyKeys } from '../../shared/wue-early';
@@ -12,6 +13,11 @@ import {
 } from '../../shared/bay-local-spec';
 import { bavarianCoaches } from '../../shared/bay-express';
 export const COACH_FAMILIES = [
+  {
+    id: 'sax-summer',
+    title: 'Sächsische Sommerwagen',
+    keys: Object.keys(summerCars),
+  },
   {
     id: 'bay-express',
     title: 'Bayerische Schnellzugwagen',

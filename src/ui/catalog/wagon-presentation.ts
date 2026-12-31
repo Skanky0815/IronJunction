@@ -1,3 +1,4 @@
+import { summerCar } from '../../shared/saxon-summer';
 import { saxA7Style } from '../../shared/saxon-a7';
 import { saxA10Style } from '../../shared/saxon-a10';
 import { shortWagonKeys, saxA6Style } from '../../shared/saxon-a6';
@@ -26,6 +27,7 @@ function mark(c: WagonClass) {
 }
 
 function heading(c: WagonClass) {
+  if (summerCar(c.key)) return 'Cigd Sa 94';
   if (c.group === 'Person') return mark(c);
   return wagonFamily(c.key)?.title ?? c.mark;
 }
@@ -63,6 +65,8 @@ function coach(c: WagonClass) {
   return corridorLabel(c);
 }
 function corridorLabel(c: WagonClass) {
+  if (c.key === 'saxSummer') return 'III. Klasse · Sommerbetrieb ab 1898';
+  if (c.key === 'saxFourth') return 'IV. Klasse · Umbau mit Dampfheizung';
   if (c.key === 'sax961')
     return 'Görlitz 1904 · Mitteleinstieg · elektrische Beleuchtung';
   if (c.key === 'sax959')

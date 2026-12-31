@@ -94,20 +94,22 @@ function SaxonSeats() {
       der III. Klasse, Di pr 91 und 94 je 32 der IV. Klasse. Für Expressgut
       eignet sich der Pwi pr 99, für Post der PPost pr 86. Alle fahren wie die
       badischen und württembergischen Durchgangswagen bis 60 km/h.{' '}
-      <BadenSeats /> Litera A bietet 12 Plätze der I. und 32 der II. Klasse.
-      Beide Lackierungen der Litera B haben 56 Plätze der II. Klasse. Litera C
-      bietet 64 Plätze der III. oder nach der Umzeichnung der IV. Klasse. Der BC
-      39 bietet 16 Plätze der II. und 44 der III. Klasse, der C4 72 nach der
-      Umzeichnung 64 Plätze der IV. Klasse. Litera E und Ci wü 05 haben je 52
-      Plätze der III. Klasse. In der IV. Klasse bietet der umgezeichnete E4
-      ebenfalls 52 Plätze, der Di wü 08 hat 40. Die sächsischen Zweiachser
-      fahren bis 65 km/h. Der C Sa 95 bietet 40 Plätze der III. Klasse, der BC
-      von 1901 hat 12 Plätze der II. und 24 der III. Klasse. In der III. Klasse
-      bieten der C4ü Sa 07 und der C4 Sa 13 je 72 Plätze, beide Ausführungen des
-      C4 Sa 11 mit Bremserhaus je 80. Beide sächsischen BCC bieten 40 Plätze der
-      III. Klasse. In der II. Klasse hat der BCC von 1897 zusätzlich 18 Plätze,
-      der von 1913 dagegen 24. Der ABB von 1897 bietet 6 Plätze der I. und 30
-      der II. Klasse, der von 1911 entsprechend 12 und 36.
+      <BadenSeats /> Der sächsische Sommerwagen bietet 32 Plätze der III.
+      Klasse, der beheizte Umbau ebenso viele der IV. Klasse. Litera A bietet 12
+      Plätze der I. und 32 der II. Klasse. Beide Lackierungen der Litera B haben
+      56 Plätze der II. Klasse. Litera C bietet 64 Plätze der III. oder nach der
+      Umzeichnung der IV. Klasse. Der BC 39 bietet 16 Plätze der II. und 44 der
+      III. Klasse, der C4 72 nach der Umzeichnung 64 Plätze der IV. Klasse.
+      Litera E und Ci wü 05 haben je 52 Plätze der III. Klasse. In der IV.
+      Klasse bietet der umgezeichnete E4 ebenfalls 52 Plätze, der Di wü 08 hat
+      40. Die sächsischen Zweiachser fahren bis 65 km/h. Der C Sa 95 bietet 40
+      Plätze der III. Klasse, der BC von 1901 hat 12 Plätze der II. und 24 der
+      III. Klasse. In der III. Klasse bieten der C4ü Sa 07 und der C4 Sa 13 je
+      72 Plätze, beide Ausführungen des C4 Sa 11 mit Bremserhaus je 80. Beide
+      sächsischen BCC bieten 40 Plätze der III. Klasse. In der II. Klasse hat
+      der BCC von 1897 zusätzlich 18 Plätze, der von 1913 dagegen 24. Der ABB
+      von 1897 bietet 6 Plätze der I. und 30 der II. Klasse, der von 1911
+      entsprechend 12 und 36.
     </>
   );
 }

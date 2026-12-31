@@ -1,3 +1,4 @@
+import { summerCar } from '../shared/saxon-summer';
 import { prComparison } from './pr-comparisons';
 export { prComparison };
 import {
@@ -33,7 +34,6 @@ import { gpuScope } from '../rendering/gpu/gpu-routing';
 import { comparisonTrack } from './asset-lab-g10-drawing';
 import { drawEngineAnchors } from './asset-lab-t161-anchors';
 import { restoreNature, retainNature } from './asset-lab-nature-cache';
-import type { Definition } from './asset-lab-catalogue';
 import type { LabView } from './asset-lab-drawing';
 import type { LabAsset, LabState } from './asset-lab-state';
 const matchesSetup = (id: string) =>
@@ -70,7 +70,9 @@ export const americanSetup = () => earlySetup() || matchesSetup('wue99');
 export const olderSetup = () => matchesSetup('wue-alt');
 export const swabianSetup = () =>
   americanSetup() || olderSetup() || matchesSetup('wue08');
+export const summerSetup = () => matchesSetup('saxsummer');
 export const localSetup = () =>
+  summerSetup() ||
   pr86Setup() ||
   badenSetup() ||
   swabianSetup() ||
@@ -78,34 +80,7 @@ export const localSetup = () =>
   packSetup() ||
   matchesSetup('bay-lokal');
 const cars = Object.keys(localCars) as LocalKey[];
-const modes = {
-  model: 'Schrägansicht',
-  side: 'Seitenansicht',
-  back: 'Gegenseite',
-  inside: 'Innenraum',
-};
-export function localCatalogue(): Record<string, Definition> {
-  return Object.fromEntries(
-    [...cars, 'gwl' as const, 'pwpostl' as const].flatMap((key) =>
-      Object.entries(modes).map(([mode, title]) => [
-        'local:' + key + ':' + mode,
-        {
-          label:
-            (key === 'gwl'
-              ? 'GwL Bay 96'
-              : key === 'pwpostl'
-                ? 'PwPostL Bay 06'
-                : localCars[key].name) +
-            ' · ' +
-            title,
-          prefix: 'L',
-          category: 'vehicle',
-          object: { type: 'local', variant: key + ':' + mode },
-        },
-      ]),
-    ),
-  );
-}
+export { localCatalogue } from './local-catalogue';
 function packDefaults(): LabAsset[] {
   return [
     {
@@ -130,6 +105,7 @@ function packDefaults(): LabAsset[] {
   ];
 }
 function localSelection(k: LocalKey) {
+  if (summerSetup()) return summerCar(k);
   const comparison = prComparison();
   if (comparison) return Object.hasOwn(comparison.cars, k);
   if (prLongSetup()) return Object.hasOwn(pr84, k);
@@ -150,6 +126,7 @@ function localSelection(k: LocalKey) {
   return k === 'cl06a' || k === 'cl06b' || k === 'bcl05';
 }
 function localOffset(j: number) {
+  if (summerSetup()) return (j - 0.5) * 10.25;
   const comparison = prComparison();
   if (comparison)
     return (j - (Object.keys(comparison.cars).length - 1) / 2) * 12;
@@ -273,6 +250,7 @@ export function localZoom() {
   );
 }
 function platformTitle() {
+  if (summerSetup()) return 'Sachsen · Sommerwagen 6046 und Umbau IV. Klasse';
   if (prSeriesSetup()) return 'Preußen · Nebenbahnwagen 1883–1899';
   const comparison = prComparison();
   if (comparison) return 'Preußen · ' + comparison.title;
@@ -293,7 +271,7 @@ function platformTitle() {
   return 'Württemberg · Ci wü 05 und Di wü 08';
 }
 export function describeLocal() {
-  if (swabianSetup() || badenSetup() || pr86Setup()) {
+  if (summerSetup() || swabianSetup() || badenSetup() || pr86Setup()) {
     document.querySelector('.toolbar > span')!.textContent = platformTitle();
     document.querySelector('footer')!.textContent =
       'Seitenansicht, Schrägansicht, Gegenseite und Innenraum.';

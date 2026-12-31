@@ -1,3 +1,4 @@
+import { summerCar } from '../shared/saxon-summer';
 import { feldNumber } from '../shared/beer-wagon';
 import { saxNNumber } from '../shared/saxon-n';
 import { saxA1Style } from '../shared/saxon-a1';
@@ -250,7 +251,8 @@ function wagonNumber(c: WagonClass, p: Purchase) {
   const paired = specialNumber(c, p);
   if (paired) return paired;
   const start = wagonStarts[c.key];
-  const step = c.key === 'prCi86' || c.key === 'prCi86b' ? 2 : 1;
+  const step =
+    summerCar(c.key) || c.key === 'prCi86' || c.key === 'prCi86b' ? 2 : 1;
   const serial =
     c.key === 'ab6u' || c.key === 'wl6u'
       ? CORRIDOR_COACH_TEMPLATES[c.key].number

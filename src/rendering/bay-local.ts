@@ -1,3 +1,5 @@
+import { summerCar } from '../shared/saxon-summer';
+import { summerWall, summerPaint } from './saxon-summer';
 import { wagonEndStep } from './goods-wagon-steps';
 import { pwiRoof, pwiSupport, pwiRear, pwiBody } from './pr-pwi';
 import { packPostBody } from './pr-packpost';
@@ -156,6 +158,7 @@ function boards(v: LocalKey, s: number) {
   );
 }
 function wall(v: LocalKey, s: number) {
+  if (summerCar(v)) return part(v + ':wall:' + s, summerWall(v, s));
   if (v === 'wueGep') return part('hold:wall:' + s, baggage.luggageWall(s));
   if (platformBody(v)) return part(v + ':wall:' + s, swabianWall(v, s));
   return part(v + ':wall:' + s, [...boards(v, s), ...localLining(v, s)]);
@@ -341,7 +344,14 @@ export function placedLocal(
     ...(open ? [] : [roof(v, beam), ...roofLamps(v)]),
   ];
   return placeAssembly(
-    { id: 'local', parts: platformBody(v) ? swabianPaint(parts, v) : parts },
+    {
+      id: 'local',
+      parts: summerCar(v)
+        ? summerPaint(parts, v)
+        : platformBody(v)
+          ? swabianPaint(parts, v)
+          : parts,
+    },
     {},
   );
 }

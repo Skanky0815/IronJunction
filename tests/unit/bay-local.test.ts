@@ -44,6 +44,8 @@ for (const key of [
   'badBCi95',
   'badBi98',
   'badBi12',
+  'saxSummer',
+  'saxFourth',
   'badCid87',
   'badCi92',
   'badCi10',
@@ -118,6 +120,8 @@ for (const key of [
         key === 'badBCi95' ||
         key === 'badBi98' ||
         key === 'badBi12' ||
+        key === 'saxSummer' ||
+        key === 'saxFourth' ||
         key === 'badCid87' ||
         key === 'badCi92' ||
         key === 'badCi10' ||
@@ -135,7 +139,7 @@ for (const key of [
               ? 3.25
               : key.includes('91') || key === 'prDi94' || key === 'badCid87'
                 ? 2.75
-                : key.startsWith('pr')
+                : key.startsWith('pr') || key.startsWith('sax')
                   ? 2
                   : 4;
         expect(axlesOf(v)).toEqual([-offset, offset]);
@@ -213,6 +217,8 @@ it.each([
   ['badBCi95', AISLE_DOORWAY],
   ['badBi98', AISLE_DOORWAY],
   ['badBi12', AISLE_DOORWAY],
+  ['saxSummer', AISLE_DOORWAY],
+  ['saxFourth', AISLE_DOORWAY],
   ['badCid87', AISLE_DOORWAY],
   ['badCi92', AISLE_DOORWAY],
   ['badCi10', AISLE_DOORWAY],

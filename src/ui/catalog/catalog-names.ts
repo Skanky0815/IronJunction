@@ -13,6 +13,8 @@ const distinctions: Record<string, string> = {
   sax961: 'Mitteleinstieg',
   pw4u: 'mit Faltenbalg',
   pw4: 'ohne Faltenbalg',
+  saxSummer: 'Sommerwagen III. Klasse',
+  saxFourth: 'Umbau IV. Klasse',
   sax241a: 'Sa 07',
   sax241b: 'Sa 18',
   wueB: 'zitronengelb',

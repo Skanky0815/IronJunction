@@ -5,6 +5,7 @@ const badSetup = () =>
 import { saxSetup, saxDefaults } from './sax-express-preview';
 import {
   localSetup,
+  summerSetup,
   swabianSetup,
   americanSetup,
   earlySetup,
@@ -303,6 +304,7 @@ export function expressKey() {
   if (badenWideSetup()) return 'ironjunction.assetLab.bad-02.v1';
   if (baden99Setup()) return 'ironjunction.assetLab.bad-99.v1';
   if (badenFourSetup()) return 'ironjunction.assetLab.bad-vier.v2';
+  if (summerSetup()) return 'ironjunction.assetLab.saxsummer.v1';
   if (cidSetup()) return 'ironjunction.assetLab.bad-87.v1';
   if (badenCiSetup()) return 'ironjunction.assetLab.bad-ci.v1';
   if (baden90Setup()) return 'ironjunction.assetLab.bad-95.v1';

@@ -1,3 +1,4 @@
+import { summerCar } from '../shared/saxon-summer';
 import {
   prCompartment,
   bayRadius,
@@ -131,6 +132,8 @@ function wideRows(v: BadenWideKey, s: number) {
   });
 }
 function rows(v: LocalKey, s: number) {
+  if (summerCar(v))
+    return group([-3, -2.12, -1.69, -0.81, 0.81, 1.69, 2.12, 3], 2, 1.1);
   if (badenWideCar(v)) return wideRows(v, s);
   if (pairedAB(v))
     return group(seatRows(v, s), 2, 1.13, true).map((row) =>
@@ -206,11 +209,13 @@ export function localInterior(v: LocalKey, h: number) {
   const split = partitionX(v);
   return [
     box(-h, -1.48, 1.126, 2 * h, 2.96, 0.093, timber, 'timber'),
-    ...(earlyCar(v)
-      ? divider(v)
-      : platformBody(v)
-        ? centralCloset(v)
-        : closet(h, false)),
+    ...(summerCar(v)
+      ? []
+      : earlyCar(v)
+        ? divider(v)
+        : platformBody(v)
+          ? centralCloset(v)
+          : closet(h, false)),
     ...(v === 'cl06b' ? closet(h, true) : []),
     ...[-1, 1].flatMap((s) => [
       ...rows(v, s).flatMap((r) => bench(r.x, s, r.depth, r.direction, r.soft)),

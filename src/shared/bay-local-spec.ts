@@ -1,3 +1,4 @@
+import { summerCar, summerCars } from './saxon-summer';
 import {
   isPrLocal,
   prReleased,
@@ -158,19 +159,20 @@ export const american = (v: LocalKey) =>
   v === 'wueC72' ||
   v === 'wueGep';
 export const hingedLocal = (v: LocalKey) =>
-  american(v) || badenCar(v) || isPrLocal(v);
-export const releasedPlatforms = {
+  summerCar(v) || american(v) || badenCar(v) || isPrLocal(v);
+export const platformBodies = {
   ...swabianModels,
   ...badenCars,
   ...prReleased,
 };
-export const platformBodies = releasedPlatforms;
+export const releasedPlatforms = { ...platformBodies, ...summerCars };
 export type PlatformCoachKey = keyof typeof platformBodies;
-export const localModels = { ...localCars, ...platformBodies };
+export const localModels = { ...localCars, ...releasedPlatforms };
 export type LocalKey = keyof typeof localModels;
 export const platformBody = (v: LocalKey): v is PlatformCoachKey =>
   Object.hasOwn(platformBodies, v);
 export function localBase(v: LocalKey) {
+  if (summerCar(v)) return 4;
   if (v === 'badCid87') return 5.5;
   if (v === 'badCi92') return 6.5;
   if (v === 'prBC91Car' || v === 'prPwi99' || Object.hasOwn(prAB96, v))

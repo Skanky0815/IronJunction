@@ -268,6 +268,12 @@ export const WAGON_TYPES: WagonType[] = [
     'T 11',
   ),
   coaches('wue-gep', 'GEP 13', ['wueGep'], 'T 11', ['Expressgut']),
+  coaches(
+    'sax-summer',
+    'Sächsische Sommerwagen',
+    ['saxSummer', 'saxFourth'],
+    'T 11',
+  ),
   coaches('bad-lokal', 'Badische Durchgangswagen', badenKeys, 'T 11'),
   coaches('pr-abteil', 'Preußische Abteilwagen', prCompartmentKeys, 'T 11'),
   coaches(

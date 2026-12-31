@@ -1,3 +1,5 @@
+import { summerCar } from '../shared/saxon-summer';
+import { summerSigns } from './saxon-summer-signs';
 import {
   prCompartment,
   prVan,
@@ -65,6 +67,8 @@ export function localLegends(
   flat: boolean,
   number = localCars[v].number,
 ) {
+  if (summerCar(v))
+    return summerSigns(car, angle, flat, v === 'saxFourth', number);
   if (v === 'badCid87') return cidSigns(car, angle, flat, number);
   if (v === 'prPwi99') return pwiSigns(car, angle, flat, number);
   if (v === 'prPPost86') return postSigns(car, angle, flat, number);
