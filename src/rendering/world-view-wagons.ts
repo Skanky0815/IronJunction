@@ -214,6 +214,7 @@ export function createWorldWagons(
     prepare(s: GameState) {
       lastDoors = displayedDoors(s, review);
     },
+    doorOf: (id: string) => lastDoors.get(id),
     doorsLabel: () => openDoorsLabel(lastDoors),
     place: placeWithCargo(scenes, (id) => lastDoors.get(id)),
     update: (s: GameState, seconds: number) => {

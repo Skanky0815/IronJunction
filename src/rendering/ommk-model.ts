@@ -31,19 +31,9 @@ export function ommkParts(v: OmmkVariant, fill = 1): Part[] {
 function cargo(v: OmmkVariant, fill: number) {
   const load = bulkOfVariant(v);
   if (!load || fill <= 0) return [];
-  const spec = ommkSpec(v),
-    halfLength = (spec.bodyLength - 0.36) / 2;
-  return bulkCargo(
-    {
-      halfLength,
-      halfWidth: 1.25,
-      floor: 1.38,
-      heapBase: spec.top - 0.2,
-      clamp: { x: halfLength, y: 1.25 },
-    },
-    load,
-    fill,
-    (id, shapes) => ommkPart(id, shapes, point(spec.bodyCenter)),
+  const spec = ommkSpec(v);
+  return bulkCargo(ommkLoadBed(spec), load, fill, (id, shapes) =>
+    ommkPart(id, shapes, point(spec.bodyCenter)),
   );
 }
 export function placedOmmkParts(v: OmmkVariant, angle = 0, fill = 1) {
@@ -54,4 +44,15 @@ export function placedOmmkParts(v: OmmkVariant, angle = 0, fill = 1) {
       angle: p.angle + angle,
     }),
   );
+}
+
+export function ommkLoadBed(spec: ReturnType<typeof ommkSpec>) {
+  const halfLength = (spec.bodyLength - 0.36) / 2;
+  return {
+    halfLength,
+    halfWidth: 1.25,
+    floor: 1.38,
+    heapBase: spec.top - 0.2,
+    clamp: { x: halfLength, y: 1.25 },
+  };
 }

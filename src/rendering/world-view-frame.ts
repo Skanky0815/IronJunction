@@ -199,7 +199,8 @@ function drawDynamicLayer(
     lightPools(ctx).update();
   drawRailEquipment(scene, frame);
   gpuLift(RAIL_LEVEL, () => drawWorldPersonnel(frame, scene.personnel, poses));
-  drawUnloadWorkers(frame, scene.workers, poses, ctx.artwork.platform);
+  const palette = { ...ctx.artwork.platform, coal: ctx.artwork.coal.coal };
+  drawUnloadWorkers(frame, scene.workers, poses, palette, g10.doorOf);
   drawIndustryStock(frame, scene.stock, ctx.artwork);
   updateEngineShedRoof(element, frame, poses);
   drawNumberPlates(frame, poses, scene);

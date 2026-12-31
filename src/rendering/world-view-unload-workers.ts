@@ -1,3 +1,8 @@
+import { unloadingPile } from './bulk-unloading';
+import { shovelSite } from './bulk-shoveling';
+import { animateShovel } from './shovel-animation';
+import { RAIL_LEVEL } from './track-style';
+import type { CargoDoors } from '../simulation/cargo-doors';
 import { prDoorX } from '../shared/pr-local';
 import { bayPost, isLocalVan } from '../shared/bay-local-spec';
 import { isEsslingen } from '../shared/esslingen';
@@ -143,18 +148,16 @@ function createGang(
   id: string,
   materials: MaterialPalette,
   loading: boolean,
+  site: ReturnType<typeof shovelSite>,
 ) {
   const angle = gpuActive() ? 0 : spot.yaw;
-  return gpuLift(spot.z, () =>
-    personnelDrawing(
-      loading && spot.goods !== 'beer'
-        ? loadingCrew(spot.ramp)
-        : gangParts(spot.role, spot.goods, spot.ramp, spot.fill, spot.hinge),
-      angle,
-      id,
-      materials,
-    ),
-  );
+  const { role, goods, ramp, fill, hinge } = spot;
+  const parts =
+    loading && goods !== 'beer'
+      ? loadingCrew(ramp)
+      : gangParts(role, goods, ramp, fill, hinge, !!site);
+  if (site) parts.push(...unloadingPile(site, fill));
+  return gpuLift(spot.z, () => personnelDrawing(parts, angle, id, materials));
 }
 
 export function drawUnloadWorkers(
@@ -162,6 +165,7 @@ export function drawUnloadWorkers(
   pool: DisplayPool<Container>,
   poses: Pose[],
   materials: MaterialPalette,
+  doorOf: (id: string) => CargoDoors | undefined,
 ) {
   const byId = new Map(poses.filter((p) => !p.offstage).map((p) => [p.id, p]));
   const shown: string[] = [];
@@ -171,13 +175,13 @@ export function drawUnloadWorkers(
     const shed = hasShed(frame.s, pose.edgeId, frame.element.dataset);
     const spot = workerSpot(frame.s, o, pose, shed);
     if (!spot) continue;
-    const loading =
-      o.operation === 'load' &&
-      !isLocalVan(frame.s.vehicles[o.vehicleId].model);
-    const key = `${loading}/${o.operation}/${spot.role}/${spot.goods}/${spot.ramp}/${spot.fill}/${spot.hinge}/${spot.z.toFixed(2)}`;
+    const site = shovelAt(frame.s, o, pose, doorOf(o.vehicleId));
+    const { loading, key } = gangKey(frame.s, o, spot, !!site);
     const worker = pool.take(o.id, key, () =>
-      createGang(spot, o.vehicleId, materials, loading),
+      createGang(spot, o.vehicleId, materials, loading, site),
     );
+    const elapsed = o.duration - o.remaining;
+    if (site) animateShovel(worker, site, elapsed, spot.yaw, materials);
     worker.position.set(spot.x, spot.y);
     if (gpuActive()) turnObject(worker, spot.yaw);
     shown.push(o.vehicleId);
@@ -200,4 +204,33 @@ export function workOrders(s: GameState, poses: ReadonlyMap<string, Pose>) {
       orders.push(o);
   }
   return orders;
+}
+
+function gangKey(
+  s: GameState,
+  o: CargoOrder,
+  spot: WorkerSpot,
+  inside: boolean,
+) {
+  const loading =
+    o.operation === 'load' && !isLocalVan(s.vehicles[o.vehicleId].model);
+  const key = [
+    loading,
+    o.operation,
+    spot.role,
+    spot.goods,
+    spot.ramp,
+    inside ? o.commodity : null,
+    spot.fill,
+    spot.hinge,
+    spot.z.toFixed(2),
+  ].join('/');
+  return { loading, key };
+}
+function shovelAt(s: GameState, o: CargoOrder, pose: Pose, door?: CargoDoors) {
+  if (o.operation !== 'unload' || !door || door.door < 0.99 || !door.doorSide)
+    return;
+  const rail =
+    RAIL_LEVEL + heightAt(s.network.edges[pose.edgeId].geometry, pose.distance);
+  return shovelSite(s.vehicles[o.vehicleId], door.doorSide, rail);
 }

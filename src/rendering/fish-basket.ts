@@ -29,7 +29,7 @@ function band(
   );
 }
 
-function wicker() {
+export function wicker() {
   const rows = [0x896038, 0xb6854f, 0x97683c, 0xc49861, 0xa47442, 0xb68953];
   return [
     ...rows.flatMap((color, i) =>

@@ -229,15 +229,18 @@ export function gangParts(
   ramp: boolean,
   fill = 1,
   hinge = 1,
+  inside = false,
 ): PlacedPart[] {
-  const coal = goods === 'coal',
+  const coal = inside || goods === 'coal',
     members =
       goods === 'beer'
         ? beerCrew(worker, ramp, fill, hinge)
         : gangMembers(worker, ramp, coal);
   return [
     ...members.flatMap((m, i) =>
-      recolor(placedPersonnel(m.role, m.at, m.angle, m.pose), i),
+      inside && i === 1
+        ? []
+        : recolor(placedPersonnel(m.role, m.at, m.angle, m.pose), i),
     ),
     ...clipboard(members[3]),
     ...(coal
