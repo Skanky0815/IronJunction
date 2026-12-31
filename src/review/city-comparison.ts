@@ -12,6 +12,9 @@ export function previewCity(key: CityVariant) {
   return locomotiveVehicle(locomotiveClass(model)!, 'probe-' + key, number);
 }
 export const t92Keys: CityVariant[] = ['t92', 't93'];
+export const compareSivt = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'sivt';
 export const compareSvt = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'svt';
@@ -95,6 +98,7 @@ export const compareCity = () =>
   compareT131P() ||
   compareT131() ||
   compareT13() ||
+  compareSivt() ||
   compareSvt() ||
   compareXiht() ||
   compareT43() ||
@@ -121,6 +125,7 @@ export const compareCity = () =>
   (typeof location !== 'undefined' &&
     new URLSearchParams(location.search).get('setup') === 't12-vergleich');
 function comparisonKeys(): CityVariant[] {
+  if (compareSivt()) return ['sivt'];
   if (compareSvt()) return ['svt'];
   if (compareXiht()) return ['xiht'];
   if (compareT43()) return ['t43'];
@@ -155,6 +160,17 @@ function comparisonGroups(): CityVariant[] {
         ? t9Keys
         : cityKeys;
 }
+const withSignalBox = [
+  'sivt',
+  'svt',
+  'xiht',
+  't43',
+  't42',
+  't41',
+  't2',
+  't1',
+  't0',
+];
 export function comparisonCity() {
   const keys = comparisonKeys();
   return keys.flatMap((key, i) => {
@@ -162,26 +178,13 @@ export function comparisonCity() {
     const x = (i - (keys.length - 1) / 2) * (compareT141() ? 15 : 14),
       kind = key + '-model:';
     return [
-      ...(['svt', 'xiht', 't43', 't42', 't41', 't2', 't1', 't0'].includes(key)
+      ...(withSignalBox.includes(key)
         ? [{ id: 'S01', kind: 'interlocking', x: 10, y: 12, angle: 0 }]
         : []),
       { id: 'A0' + n, kind: kind + 'model', x, y: -8, angle: Math.PI / 9 },
       { id: 'B0' + n, kind: kind + 'side', x, y: 1, angle: Math.PI },
       { id: 'C0' + n, kind: kind + 'chassis', x, y: 8, angle: 0 },
-      {
-        id: 'D0' + n,
-        kind: kind + 'front',
-        x: x - 3,
-        y: 15,
-        angle: Math.PI / 2,
-      },
-      {
-        id: 'E0' + n,
-        kind: kind + 'rear',
-        x: x + 3,
-        y: 15,
-        angle: -Math.PI / 2,
-      },
+      ...endViews(n, kind, x),
     ];
   });
 }
@@ -194,6 +197,7 @@ export function cityAsset(kind: string): CityVariant {
 }
 
 export const cityStorage = () =>
+  (compareSivt() ? 'ironjunction.assetLab.sivt.v1' : null) ??
   (compareSvt() ? 'ironjunction.assetLab.svt.v1' : null) ??
   (compareXiht() ? 'ironjunction.assetLab.xiht.v1' : null) ??
   (compareT43() ? 'ironjunction.assetLab.t43.v1' : null) ??
@@ -221,3 +225,21 @@ export const cityStorage = () =>
   (compareT92() ? 'ironjunction.assetLab.t92.v1' : null) ??
   (compareT9() ? 'ironjunction.assetLab.t9.v1' : null) ??
   (compareCity() ? 'ironjunction.assetLab.city.v1' : null);
+function endViews(n: number, kind: string, x: number) {
+  return [
+    {
+      id: 'D0' + n,
+      kind: kind + 'front',
+      x: x - 3,
+      y: 15,
+      angle: Math.PI / 2,
+    },
+    {
+      id: 'E0' + n,
+      kind: kind + 'rear',
+      x: x + 3,
+      y: 15,
+      angle: -Math.PI / 2,
+    },
+  ];
+}

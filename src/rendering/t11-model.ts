@@ -1,3 +1,4 @@
+import { dresdenIvParts } from './sivt-model';
 import { berggeistParts } from './svt-model';
 import { hartmannXiParts } from './xiht-model';
 import { werraParts } from './t43-model';
@@ -55,6 +56,7 @@ export function t11Parts(
   motion: T11Motion = T11_REST,
   key: CityKey = 't11',
 ) {
+  if (key === 'sivt') return dresdenIvParts(motion, chassis);
   if (key === 'svt') return berggeistParts(motion, chassis);
   if (key === 'xiht') return hartmannXiParts(motion, chassis);
   if (key === 't43') return werraParts(motion, chassis);

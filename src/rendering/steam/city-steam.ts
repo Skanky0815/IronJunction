@@ -3,6 +3,7 @@ import { cityLayouts } from '../t11-layout';
 import { point as at, type Vec3 } from '../modular/assembly';
 import type { SteamPoints } from './steam-points';
 type SteamKey =
+  | 'sivt'
   | 'svt'
   | 'xiht'
   | 't43'
@@ -42,6 +43,11 @@ function citySteam(
 const t51Steam = citySteam('t51', at(2.41, 1.12, 0.94), at(-1.78, 0, 3.35));
 const t14Steam = citySteam('t14', at(3.96, 1.12, 0.83), at(-1.91, 0, 4.08));
 export const citySteamPoints = {
+  [cityLayouts.sivt.model]: citySteam(
+    'sivt',
+    at(2.42, 1.12, 0.47),
+    at(-1.84, 0, 3.87),
+  ),
   [cityLayouts.svt.model]: citySteam(
     'svt',
     at(3.1, 1.1, 0.35),

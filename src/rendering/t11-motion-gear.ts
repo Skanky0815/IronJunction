@@ -22,15 +22,7 @@ import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { T11, t11Part } from './t11-spec';
 
-const berlinMotion = {
-  ...T11_MOTION,
-  axles: cityLayouts.t51.axles,
-  radius: cityLayouts.t51.radius,
-  connectingLength: 2.6,
-  eccentricLength: 1.45,
-  pivotZ: 1.055,
-  slideZ: 1.27,
-};
+import { berlinMotion, dresdenDrive, dresdenGuide } from './t51-drive';
 const t12Motion = {
   ...T11_MOTION,
   axles: cityLayouts.t12.axles,
@@ -121,7 +113,7 @@ function t12Cylinder(side: number) {
 function couplingRod(side: number, rotation: number, spec: typeof T11_MOTION) {
   const pins = spec.axles.map((x) => pin(x, side, rotation, spec));
   return [
-    ...(spec === t10Drive || spec === t14Drive
+    ...(spec === t10Drive || spec === t14Drive || spec === dresdenDrive
       ? wheelCranks(side, pins, spec)
       : []),
     ...(spec === t8Drive ? t8Cranks(side, pins) : []),
@@ -158,6 +150,7 @@ function wheelCranks(
   ]);
 }
 function shoeGuide(spec: typeof T11_MOTION) {
+  if (spec === dresdenDrive) return dresdenGuide;
   if (spec === t14Drive) return t14Guide;
   if (spec === t10Drive) return t10Guide;
   if (spec === t8Drive) return t8Guide;
@@ -191,10 +184,13 @@ function valveEnd(spec: typeof T11_MOTION) {
   if (spec === t14Drive) return 3.46;
   return spec === t8Drive || spec === t10Drive ? 2.48 : 2.2;
 }
+function reachStart(spec: typeof T11_MOTION) {
+  return spec === berlinMotion || spec === dresdenDrive ? -2.13 : -1.6;
+}
 function reachHeight(spec: typeof T11_MOTION) {
   if (spec === t14Drive) return 1.52;
   if (spec === t8Drive) return 1.4;
-  return spec === berlinMotion ? 1.32 : 1.68;
+  return spec === berlinMotion || spec === dresdenDrive ? 1.32 : 1.68;
 }
 function valveGear(side: number, rotation: number, spec: typeof T11_MOTION) {
   const y = side * 1.2,
@@ -210,7 +206,7 @@ function valveGear(side: number, rotation: number, spec: typeof T11_MOTION) {
     [v.lower, v.union],
     [point(cross.x, y, cross.z), v.union],
     [v.slide, point(valveEnd(spec), y, v.slide.z)],
-    [point(spec === berlinMotion ? -2.13 : -1.6, y, h), point(0.12, y, h)],
+    [point(reachStart(spec), y, h), point(0.12, y, h)],
     [point(0.12, y, h), v.joint],
   ];
   return [
@@ -387,6 +383,7 @@ function driveSpec(key: CityKey) {
   if (key === 't14') return t14Drive;
   if (key === 't10') return t10Drive;
   if (key === 't8') return t8Drive;
+  if (key === 'sivt') return dresdenDrive;
   if (key === 't51') return berlinMotion;
   if (key === 't92') return mainzMotion;
   if (key === 't12') return t12Motion;

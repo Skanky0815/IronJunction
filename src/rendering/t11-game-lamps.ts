@@ -1,3 +1,4 @@
+import { dresdenIvLamp } from './sivt-model';
 import { berggeistLamp } from './svt-model';
 import { hartmannXiLamp } from './xiht-model';
 import { werraLamp } from './t43-model';
@@ -24,6 +25,7 @@ import {
 import { lampLight, locoLampSpots } from './loco-lamps';
 import type { LampSink, LampSpot } from './loco-lamps';
 const localLamps: Partial<Record<CityVariant, typeof hartmannXiLamp>> = {
+  sivt: dresdenIvLamp,
   svt: berggeistLamp,
   xiht: hartmannXiLamp,
   t43: werraLamp,

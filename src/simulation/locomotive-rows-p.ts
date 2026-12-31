@@ -130,4 +130,25 @@ const svt: LocomotiveRow = {
   assumed: ['Leistung', 'Vorräte', 'Zugkraft'],
   source: 'https://www.loco-info.com/locomotive/14642?lng=de&t=',
 };
-export const saxonRows = [hartmann, rollwagen, xiht, svt];
+const sivt: LocomotiveRow = {
+  key: 'sivt',
+  short: 'IV T',
+  serial: '1767',
+  tender: false,
+  axles: "1'B1' n2t",
+  since: 1906,
+  afterPeriod: false,
+  length: 11.77,
+  weight: 60.1,
+  power: 420,
+  maxSpeed: 75,
+  tractiveEffort: null,
+  coal: 1.6,
+  water: 7.5,
+  built: 91,
+  use: 'Personenzüge im Vorortverkehr',
+  info: 'Hartmann-Tenderlok mit zusätzlichen Seitenwasserkästen ab 1906.',
+  assumed: ['Leistung'],
+  source: 'https://de.wikipedia.org/wiki/Sächsische_IV_T',
+};
+export const saxonRows = [hartmann, rollwagen, xiht, svt, sivt];

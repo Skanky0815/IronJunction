@@ -119,6 +119,11 @@ const borsigPlates: Plaque[] = [
   ['front', -6.946, 0, 3.01, 'rear'],
 ];
 const localPlates: Partial<Record<CityVariant, Plaque[]>> = {
+  sivt: [
+    ['front', 3.13, 0.69, 2.426, { text: '', serial: true, height: 0.16 }],
+    ['cab', -2.99, 1.334, 2.17, { text: 'K.Sächs.Sts.E.B.', height: 0.093 }],
+    ['cab', -2.99, 1.334, 1.924, { text: 'IV T', height: 0.117 }],
+  ],
   svt: [
     ['front', -3.02, 1.313, 1.86, { text: '', serial: true, height: 0.15 }],
     ['cab', -3.02, 1.313, 1.67, { text: 'V T', height: 0.09 }],

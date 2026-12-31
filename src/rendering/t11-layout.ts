@@ -2,6 +2,20 @@ import { isT13, t13Layouts } from '../shared/t13-layout';
 import { T15_DROP, t9Models, T7_LOWER } from '../shared/t11-geometry';
 import { T11 } from './t11-spec';
 const baseLayouts = {
+  sivt: {
+    model: 'Sächsische IV T',
+    number: 'IV T · 1767',
+    length: 11.77,
+    axles: [1, -1],
+    leadingAxle: 3.4,
+    trailingAxle: -3.4,
+    leadingRadius: 0.5325,
+    radius: 0.795,
+    chimney: 3.13,
+    height: 4.15,
+    boilerZ: 2.22,
+    stroke: 0.6,
+  },
   svt: {
     model: 'Sächsische V T',
     number: 'V T · 616',

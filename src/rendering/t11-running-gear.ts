@@ -31,16 +31,17 @@ function runningTrucks(key: CityKey) {
   if (!('leadingAxle' in layout)) return [];
   if (key === 't10') return [t10Truck()];
   if (key === 't52') return [wannseeTruck()];
-  const front = ['t141', 't14', 't6', 't51', 't91', 't92'].includes(key)
-    ? adamsAxle(layout.leadingAxle)
+  const front = ['sivt', 't141', 't14', 't6', 't51', 't91', 't92'].includes(key)
+    ? adamsAxle(layout.leadingAxle, 'adams-axle', key)
     : leadingTruck(layout.leadingAxle);
   return 'trailingAxle' in layout
-    ? [adamsAxle(layout.trailingAxle, 'rear-adams-axle'), front]
+    ? [adamsAxle(layout.trailingAxle, 'rear-adams-axle', key), front]
     : [front];
 }
-function adamsAxle(x: number, id = 'adams-axle') {
+function adamsAxle(x: number, id: string, key: CityKey) {
+  const z = key === 'sivt' ? cityLayouts.sivt.leadingRadius : 0.5;
   return t11Part(id, [
-    tube(point(x, -0.86, 0.5), point(x, 0.86, 0.5), 0.075, T11.darkRed),
+    tube(point(x, -0.86, z), point(x, 0.86, z), 0.075, T11.darkRed),
     ...[-1, 1].flatMap((s) => [
       box(x - 0.18, s * 0.55 - 0.07, 0.39, 0.36, 0.14, 0.38, T11.red),
       box(x - 0.34, s * 0.55 - 0.08, 0.75, 0.68, 0.16, 0.1, T11.darkRed),
@@ -100,9 +101,10 @@ export function t11WheelParts(
   movingOnly = false,
   key: CityKey = 't11',
 ) {
-  const { axles, radius } = cityLayouts[key];
+  const layout = cityLayouts[key];
+  const { axles, radius } = layout;
   const runnerRadius =
-    key === 't52' ? cityLayouts.t52.leadingRadius : T11.leadingRadius;
+    'leadingRadius' in layout ? layout.leadingRadius : T11.leadingRadius;
   return [
     ...axles.flatMap((x) =>
       [-1, 1].flatMap((s) =>

@@ -21,9 +21,9 @@ export const levels = () =>
     localLevel(f, cityLayouts.t51),
     localLevel(f, cityLayouts.t52),
     localLevel(f, { model: 'Preußische T 3' }),
-    ...(['svt', 'xiht', 't43', 't42', 't41', 't2', 't1', 't0'] as const).map(
-      (key) => localLevel(f, cityLayouts[key]),
-    ),
+    ...(
+      ['sivt', 'svt', 'xiht', 't43', 't42', 't41', 't2', 't1', 't0'] as const
+    ).map((key) => localLevel(f, cityLayouts[key])),
     localLevel(f, cityLayouts.t20),
     localLevel(f, cityLayouts.t16),
     localLevel(f, cityLayouts.t15),
@@ -100,6 +100,18 @@ function saxonFreight() {
 }
 
 function wagonsFor(key: string) {
+  if (key === 'sivt')
+    return ['saxC95', 'saxC95'].map((key, i) =>
+      wagonVehicle(
+        wagonClasses.find((w) => w.key === key)!,
+        {
+          id: key + '-' + i,
+          number: String(3121 + i),
+          owner: 'K.Sächs.Sts.E.B.',
+          administration: 'sachsen',
+        },
+      ),
+    );
   if (key === 'svt') return saxonFreight().slice(0, 2);
   if (key === 'xiht') return saxonFreight();
   if (key === 't2') return [];

@@ -27,6 +27,7 @@ const STEADY = 0.01;
 
 export function exhaustKind(v: Pick<Vehicle, 'model' | 'length'>): ExhaustKind {
   if (
+    v.model === 'Sächsische IV T' ||
     v.model === 'Preußische T 4.3' ||
     v.model === 'Preußische T 6' ||
     v.model === 'Preußische T 5.2' ||
