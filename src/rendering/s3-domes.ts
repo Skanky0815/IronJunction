@@ -53,7 +53,7 @@ export function s3Pump() {
 }
 export function bracket(s: number) {
   return [
-    box(-3.01, s * 1.327 - 0.027, 3.33, 2.74, 0.054, 0.084, c.green),
+    box(-3.01, s * 1.327 - 0.027, 3.33, 2.74, 0.054, 0.058, c.green),
     tube(
       point(-2.03, s * 1.32, 3.02),
       point(-2.56, s * 1.32, 3.355),
