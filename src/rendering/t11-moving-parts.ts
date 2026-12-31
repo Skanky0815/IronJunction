@@ -1,3 +1,4 @@
+import { berggeistMoving } from './svt-model';
 import { hartmannXiMoving } from './xiht-model';
 import { werraMoving } from './t43-model';
 import { halleMoving } from './t42-model';
@@ -62,6 +63,7 @@ function cityComponents(
   chassis: boolean,
 ) {
   const key = cityBase(variant);
+  if (key === 'svt') return berggeistMoving(motion, chassis);
   if (key === 'xiht') return hartmannXiMoving(motion, chassis);
   if (key === 't43') return werraMoving(motion, chassis);
   if (key === 't42') return halleMoving(motion, chassis);

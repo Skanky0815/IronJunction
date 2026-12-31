@@ -39,11 +39,9 @@ export function createT11(
   object.addChild(body);
   if (gpu) attachWorkshop(object, parts, materials);
   attachT11Animation(object, body, parts, materials, angle, side, chassis, key);
+  const serial = number ?? cityLayouts[key].number;
   if (!chassis)
-    addLocoPlates(object, cityPlates(key), number ?? cityLayouts[key].number, {
-      angle,
-      side,
-    });
+    addLocoPlates(object, cityPlates(key, serial), serial, { angle, side });
   return object;
 }
 
@@ -121,6 +119,11 @@ const borsigPlates: Plaque[] = [
   ['front', -6.946, 0, 3.01, 'rear'],
 ];
 const localPlates: Partial<Record<CityVariant, Plaque[]>> = {
+  svt: [
+    ['front', -3.02, 1.313, 1.86, { text: '', serial: true, height: 0.15 }],
+    ['cab', -3.02, 1.313, 1.67, { text: 'V T', height: 0.09 }],
+    ['front', 0.53, 1.313, 1.866, { text: 'BERGGEIST', height: 0.115 }],
+  ],
   xiht: [
     ['front', -1.11, 1.322, 2.235, { text: '', serial: true, height: 0.18 }],
     ['cab', -3.11, 1.283, 2.17, { text: 'XI HT', height: 0.12 }],
@@ -164,7 +167,12 @@ const localPlates: Partial<Record<CityVariant, Plaque[]>> = {
     ['cab', -0.801, 1.215, 1.73],
   ],
 };
-export function cityPlates(key: CityVariant): Plaque[] {
+export function cityPlates(key: CityVariant, number?: string): Plaque[] {
+  if (key === 'svt' && number && number.split(' · ').pop() !== '616')
+    return localPlates.svt!.slice(0, 2);
+  return standardCityPlates(key);
+}
+function standardCityPlates(key: CityVariant): Plaque[] {
   if (localPlates[key]) return localPlates[key];
   if (key === 't20') return borsigPlates;
   if (key === 't16') return erfurtPlates;

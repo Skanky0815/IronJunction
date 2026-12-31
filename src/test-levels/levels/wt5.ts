@@ -21,13 +21,9 @@ export const levels = () =>
     localLevel(f, cityLayouts.t51),
     localLevel(f, cityLayouts.t52),
     localLevel(f, { model: 'Preußische T 3' }),
-    localLevel(f, cityLayouts.xiht),
-    localLevel(f, cityLayouts.t43),
-    localLevel(f, cityLayouts.t42),
-    localLevel(f, cityLayouts.t41),
-    localLevel(f, cityLayouts.t2),
-    localLevel(f, cityLayouts.t1),
-    localLevel(f, cityLayouts.t0),
+    ...(['svt', 'xiht', 't43', 't42', 't41', 't2', 't1', 't0'] as const).map(
+      (key) => localLevel(f, cityLayouts[key]),
+    ),
     localLevel(f, cityLayouts.t20),
     localLevel(f, cityLayouts.t16),
     localLevel(f, cityLayouts.t15),
@@ -104,6 +100,7 @@ function saxonFreight() {
 }
 
 function wagonsFor(key: string) {
+  if (key === 'svt') return saxonFreight().slice(0, 2);
   if (key === 'xiht') return saxonFreight();
   if (key === 't2') return [];
   if (key === 't1' || key === 't0') return [prPreview('prBCi86')];

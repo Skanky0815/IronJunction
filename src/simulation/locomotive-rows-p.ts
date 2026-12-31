@@ -109,4 +109,25 @@ const xiht: LocomotiveRow = {
   assumed: ['Vorräte'],
   source: 'https://de.wikipedia.org/wiki/Sächsische_XI_HT',
 };
-export const saxonRows = [hartmann, rollwagen, xiht];
+const svt: LocomotiveRow = {
+  key: 'svt',
+  short: 'V T',
+  serial: '616',
+  tender: false,
+  axles: 'C n2t',
+  since: 1878,
+  afterPeriod: false,
+  length: 9.276,
+  weight: 40.6,
+  power: 260,
+  maxSpeed: 40,
+  tractiveEffort: 52,
+  coal: 1.5,
+  water: 5,
+  built: 30,
+  use: 'Leichte Güterzüge und Rangieren',
+  info: 'Hartmann-Tenderlok Berggeist der frühen Bauform.',
+  assumed: ['Leistung', 'Vorräte', 'Zugkraft'],
+  source: 'https://www.loco-info.com/locomotive/14642?lng=de&t=',
+};
+export const saxonRows = [hartmann, rollwagen, xiht, svt];

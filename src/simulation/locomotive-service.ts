@@ -331,6 +331,10 @@ export const serviceClasses: Partial<
     },
     'XIII H (1917)': prussianServices['G 12.1'],
     'XIII H': prussianServices['G 12'],
+    'V T': {
+      categories: ['Ng', 'Üb', 'Lz'],
+      info: 'Die V T rangiert und zieht leichte Nahgüterzüge und Übergaben. Sie fährt in beiden Richtungen bis zu 40 km/h.',
+    },
     'XI HT': {
       categories: ['Dg', 'Ng', 'Üb', 'Lz'],
       tractiveEffort: 175,

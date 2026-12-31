@@ -15,7 +15,7 @@ export function T11Portrait({ model, number }: Props) {
       mountWagonPortrait(
         host.current!,
         placedT11Parts(0, false, undefined, key),
-        portraitPlates(cityPlates(key), serial),
+        portraitPlates(cityPlates(key, serial), serial),
         () => setFailed(true),
       ),
     [key, serial],

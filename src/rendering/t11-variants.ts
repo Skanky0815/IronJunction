@@ -1,3 +1,4 @@
+import { berggeistAnchors } from './svt-model';
 import { hartmannXiAnchors } from './xiht-model';
 import { werraAnchors } from './t43-model';
 import { halleAnchors } from './t42-model';
@@ -78,6 +79,7 @@ function driveAnchor(key: CityKey) {
 }
 
 export function cityAnchors(key: CityKey, anchors: Record<string, Vec3>) {
+  if (key === 'svt') return berggeistAnchors();
   if (key === 'xiht') return hartmannXiAnchors();
   if (key === 't43') return werraAnchors();
   if (key === 't42') return halleAnchors();
@@ -154,6 +156,7 @@ function ownFrame(key: CityKey, id: string) {
   return (key === 't51' || key === 't52') && id === 't11:frame';
 }
 const separateFrame = (key: CityKey) =>
+  key === 'svt' ||
   key === 'xiht' ||
   key === 't43' ||
   key === 't42' ||
