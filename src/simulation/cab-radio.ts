@@ -1,3 +1,4 @@
+import { signalName } from '../shared/signal-labels';
 import type { Consist, GameState } from '../shared/types';
 import type { CabRequest, RadioLeg } from '../shared/shunting-types';
 import type { CabAction } from '../shared/protocol';
@@ -64,7 +65,9 @@ function reserve(s: GameState, c: Consist, leg: RadioLeg) {
     if (s.interlockingMode === 'automatic') prepare(s, plain, leg);
     const proposal = proposeMove(s, plain, leg);
     if (proposal.stopReason === 'signal')
-      throw Error('Signal ' + proposal.signalWait!.signalId + ' zeigt Halt.');
+      throw Error(
+        `Signal ${signalName(s.network, proposal.signalWait!.signalId)} zeigt Halt.`,
+      );
     checkWagons(s, proposal, leg);
     acquireReservation(s, proposal);
     acceptMove(c, { ...proposal, cab: c.cab });

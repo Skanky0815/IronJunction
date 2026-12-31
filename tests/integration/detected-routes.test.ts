@@ -47,7 +47,7 @@ it('berechnet den Fahrweg beim Sperren neu und hält dessen Signal bis zur ausdr
   expect(s.preparedRoutes[0].edgeId).toBe('g2');
   expect(signalAspect(s, 'SpW')).toBe('halt');
   expect(signalHasRoute(s, 'SpW')).toBe(true);
-  expect(switchLockReason(s, 'W01')).toContain('V-SpW');
+  expect(switchLockReason(s, 'W01')).toContain('Fw · Hs W');
   applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: true });
   expect(signalAspect(s, 'SpW')).toBe('proceed');
   expect(validateSave(s)).toEqual(s);
@@ -113,7 +113,7 @@ it('prüft bei Zugfahrten auch das nächste Signal hinter einer übernommenen Ei
     edgeId: 'approachEast',
   });
   for (const id of ['W13', 'W18'])
-    expect(switchLockReason(s, id)).toContain('V-P2');
+    expect(switchLockReason(s, id)).toContain('Signal P2');
   applyCommand(s, { type: 'signal', signalId: 'Sp2o', enabled: true });
   applyCommand(s, { type: 'signal', signalId: 'P2', enabled: true });
   until(s, () => !c.journey);

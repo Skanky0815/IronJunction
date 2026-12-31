@@ -1,3 +1,4 @@
+import { switchLabel } from '../shared/switch-labels';
 import { regularRun } from './operating-runs';
 import type { Consist, GameState, Leg } from '../shared/types';
 import { locate, routeTo } from './track';
@@ -60,7 +61,8 @@ export function preparePoints(
     const sw = s.network.switches.find((sw) => sw.id === id)!;
     if (sw.hand && sw.active !== branch) throw Error(handSwitchError(id));
     const reason = sw.active === branch ? null : switchLockReason(s, id);
-    if (reason) throw Error(`${id} gesperrt: ${reason}.`);
+    if (reason)
+      throw Error(`${switchLabel(s.network, id)} gesperrt: ${reason}.`);
   }
   for (const [id, branch] of points)
     s.network.switches.find((sw) => sw.id === id)!.active = branch;

@@ -89,10 +89,10 @@ it('requests the current track once at SpW across save and pause and awaits ordi
   runUntil(s, () => calls(s).length === 1);
   const call = calls(s)[0].radio!;
   expect(voiceText(call.line, call.speaker, 'falkenried')).toBe(
-    'Hier Otto auf der T 3. Ick steh an SpW und will nach Gleis 2.',
+    'Hier Otto auf der T 3. Ick steh an Fw · Hs W und will nach Gleis 2.',
   );
   expect(voiceText(call.line, call.speaker, 'standard')).toBe(
-    'Hier Otto auf der T 3. Ich stehe an SpW und möchte nach Gleis 2.',
+    'Hier Otto auf der T 3. Ich stehe an Fw · Hs W und möchte nach Gleis 2.',
   );
   expect(s.preparedRoutes).toHaveLength(0);
   const head = s.consists[0].head;

@@ -1,3 +1,4 @@
+import { signalName } from '../../src/shared/signal-labels';
 import { settleShunter } from '../helpers/uncouple';
 import { describe, expect, it } from 'vitest';
 import { applyCommand } from '../../src/simulation/engine';
@@ -140,7 +141,7 @@ describe('Aktionsvorschau und Kartenklick an Ladegleis, Wasserkran und Bekohlung
       expect(pickStep(s, 'lok-01', [], pick)).toEqual({
         kind: 'pullOut',
         signalId,
-        label: `hinter ${signalId}`,
+        label: `hinter ${signalName(s.network, signalId)}`,
       });
       expect(pickAction(s, 'lok-01', [], pick)).toMatchObject({
         kind: 'pullOut',

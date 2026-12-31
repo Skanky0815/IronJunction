@@ -46,15 +46,16 @@ function request(s: GameState, c: Consist) {
   const pull = c.pullOut!;
   const marker = s.network.stopMarkers.find((m) => m.id === pull.markerId);
   const name = marker?.name ?? pull.markerId;
+  const signal = signalName(s.network, pull.signalId);
   pull.requested = true;
   c.status = `Wartet auf Freigabe über ${name}`;
   radio(
     s,
     voiced(driverCall(s, c), 'pull-out-permit', {
-      signal: pull.signalId,
+      signal,
       marker: name,
     }),
-    `Zum Ausziehen hinter ${signalName(s.network, pull.signalId)}: Erbitte Freigabe über ${name}.`,
+    `Zum Ausziehen hinter ${signal}: Erbitte Freigabe über ${name}.`,
   );
 }
 

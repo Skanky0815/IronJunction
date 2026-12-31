@@ -20,7 +20,7 @@ it('sichert eine Fahrstraße mit Flankenschutz-Signalen und sperrt deren Fahrtst
     'Sp3w',
     'Sp4w',
   ]);
-  expect(signalFlankReason(s, 'Sp4w')).toContain('V-A');
+  expect(signalFlankReason(s, 'Sp4w')).toContain('Signal A');
   applyCommand(s, { type: 'signal', signalId: 'Sp4w', enabled: false });
   applyCommand(s, { type: 'signal', signalId: 'Sp4w', enabled: true });
   expect(s.events.at(-1)?.message).toContain('Flankenschutz');

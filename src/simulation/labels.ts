@@ -20,7 +20,7 @@ export function consistLabel(s: GameState, consistId: string) {
 export function routeLabel(s: GameState, r: RouteReservation) {
   const prepared = s.preparedRoutes.find((p) => p.reservation === r);
   if (prepared)
-    return `${r.id} (Signal ${signalName(s.network, prepared.signalId)} → ${s.network.edges[prepared.edgeId].name}${prepared.usedBy ? ', befahren' : ''})`;
+    return `Signal ${signalName(s.network, prepared.signalId)} → ${s.network.edges[prepared.edgeId].name}${prepared.usedBy ? ' (befahren)' : ''}`;
   return `${r.id} (${consistLabel(s, r.consistId)})`;
 }
 export function occupantsLabel(s: GameState, consistIds: string[]) {

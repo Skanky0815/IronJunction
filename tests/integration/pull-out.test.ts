@@ -61,6 +61,7 @@ it('waits before the limit board, radios for permission and continues once grant
   until(s, () => !!c.pullOut?.requested);
   expect(locate(s.network, c.path, c.head).distance).toBe(30);
   expect(s.events.at(-1)?.radio?.role).toBe('driver');
+  expect(s.events.at(-1)?.radio?.line?.vars?.signal).toBe('Fo · Hs O');
   expect(c.status).toContain('Freigabe');
   expect(shuntLimitCandidates(s, 'Ra-O')).toContainEqual(
     expect.objectContaining({ consistId: c.id, waiting: true }),
@@ -93,7 +94,7 @@ it('runs a pull-out as a shunting step', () => {
   applyCommand(s, {
     type: 'planShunting',
     locomotiveId: 'lok-01',
-    steps: [{ kind: 'pullOut', signalId: 'SpO', label: 'hinter SpO' }],
+    steps: [{ kind: 'pullOut', signalId: 'SpO', label: 'hinter Fo · Hs O' }],
   });
   applyCommand(s, { type: 'startShunting', locomotiveId: 'lok-01' });
   until(s, () => s.shunting[0].status === 'done');

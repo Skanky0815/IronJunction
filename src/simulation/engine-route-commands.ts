@@ -99,7 +99,7 @@ export function prepareRoute(s: GameState, command: CommandOf<'prepareRoute'>) {
       : '';
     emit(
       s,
-      `${route.id}: Signal ${signalName(s.network, route.signalId)} → ${s.network.edges[route.edgeId].name} festgelegt.${hint}`,
+      `Signal ${signalName(s.network, route.signalId)} → ${s.network.edges[route.edgeId].name} festgelegt.${hint}`,
       notice ? 'info' : 'success',
     );
     warnRoute(s, route);
@@ -119,9 +119,7 @@ export function releasePreparedRoute(
   s.preparedRoutes = s.preparedRoutes.filter((p) => p !== route);
   emit(
     s,
-    route.usedBy
-      ? `${route.id}: befahrene Fahrstraße aufgelöst.`
-      : `${route.id}: vorbereitete Fahrstraße aufgelöst.`,
+    `Signal ${signalName(s.network, route.signalId)}: ${route.usedBy ? 'befahrene' : 'vorbereitete'} Fahrstraße aufgelöst.`,
     'success',
   );
 }

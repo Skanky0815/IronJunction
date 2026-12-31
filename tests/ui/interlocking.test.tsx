@@ -71,7 +71,7 @@ describe('Hebelbank', () => {
     expect(prepared()).toContain('A · Halt');
     expect(prepared()).toContain('Gleis 4 belegt');
     expect(button('Hebel Fw · 3 umlegen').disabled).toBe(true);
-    expect(button('Hebel Fw · 3 umlegen').title).toMatch(/Fahrstraße V-A/);
+    expect(button('Hebel Fw · 3 umlegen').title).toMatch(/Fahrstraße Signal A/);
     click('Vorbereitete Fahrstraße V-A auflösen');
     expect(button('Hebel Fw · 3 umlegen').disabled).toBe(false);
     click('Fo Falkenried Ost');

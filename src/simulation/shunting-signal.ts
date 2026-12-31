@@ -1,3 +1,4 @@
+import { signalName } from '../shared/signal-labels';
 import { CHARACTERS } from '../shared/characters';
 import type {
   Consist,
@@ -36,11 +37,12 @@ function request(s: GameState, c: Consist, o: ShuntingOrder, signalId: string) {
     : undefined;
   const loco = s.vehicles[o.locomotiveId].number.split(' · ')[0];
   const intro = name ? `Hier ${name} auf der ${loco}.` : `Hier die ${loco}.`;
-  const line = voiced(call, 'shunt-route', { intro, signal: signalId, target });
+  const signal = signalName(s.network, signalId);
+  const line = voiced(call, 'shunt-route', { intro, signal, target });
   radio(
     s,
     line,
-    `${intro} Ich stehe an ${signalId}${target ? ` und möchte nach ${target}` : ''}.`,
+    `${intro} Ich stehe an ${signal}${target ? ` und möchte nach ${target}` : ''}.`,
   );
 }
 

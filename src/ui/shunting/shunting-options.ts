@@ -1,3 +1,4 @@
+import { signalName } from '../../shared/signal-labels';
 import { hasShuntLimit } from '../../simulation/operating-track-spans';
 import { slagPitSpan } from '../../simulation/slag-pit';
 import type { MapPick } from '../../rendering/world-view-types';
@@ -138,7 +139,7 @@ function pullOutStep(
     ? {
         kind: 'pullOut',
         signalId: zone.signalId,
-        label: `hinter ${zone.signalId}`,
+        label: `hinter ${signalName(state.network, zone.signalId)}`,
       }
     : null;
 }

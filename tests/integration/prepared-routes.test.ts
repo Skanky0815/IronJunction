@@ -27,7 +27,7 @@ it('bereitet ohne Lokauftrag eine Signal-Gleis-Fahrstraße vor und verriegelt de
   expect(s.preparedRoutes).toHaveLength(1);
   expect(s.preparedRoutes[0].signalId).toBe('SpW');
   expect(s.preparedRoutes[0].edgeId).toBe('g1');
-  expect(switchLockReason(s, 'W01')).toContain('V-SpW');
+  expect(switchLockReason(s, 'W01')).toContain('Fw · Hs W');
   expect(signalAspect(s, 'SpW')).toBe('proceed');
   expect(signalAspect(s, 'A')).toBe('halt');
   applyCommand(s, { type: 'switch', switchId: 'W01' });
@@ -129,7 +129,7 @@ it('stellt automatisch unter Sperrprüfung, rollt bei belegtem Ziel alle Weichen
     distance: 150,
   });
   expect(s.preparedRoutes).toHaveLength(1);
-  expect(switchLockReason(s, 'W02')).toContain('V-SpW');
+  expect(switchLockReason(s, 'W02')).toContain('Fw · Hs W');
   expect(signalAspect(s, 'SpW')).toBe('halt');
   applyCommand(s, { type: 'signal', signalId: 'SpW', enabled: true });
   expect(signalAspect(s, 'SpW')).toBe('proceed');

@@ -77,9 +77,9 @@ it('nennt Verband und Gegenfahrstraße als Wartegrund, ohne dass die Anzeige etw
   applyCommand(s, { type: 'lockDetectedRoute', signalId: 'SpW' });
   const before = structuredClone(s);
   const reason = admissionConflict(s, detectRoute(s, 'A')!.reservation)!;
-  expect(reason).toContain('Fahrstraßenkonflikt mit V-SpW');
+  expect(reason).toContain('Fahrstraßenkonflikt mit Signal Fw');
   expect(reason).toContain('Signal Fw · Hs W');
-  expect(switchLockReason(s, 'W01')).toContain('V-SpW (Signal Fw · Hs W');
+  expect(switchLockReason(s, 'W01')).toContain('Fahrstraße Signal Fw · Hs W');
   blockReports(s);
   expect(s).toEqual(before);
   expect(validateSave(s)).toEqual(s);
