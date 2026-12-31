@@ -63,6 +63,9 @@ function drawingParts(
   loaded: boolean,
 ) {
   return placedPfw(angle, motion, loaded).filter(
-    (p) => !game || !pfwMovingPart(p.id),
+    (p) =>
+      !game ||
+      (!pfwMovingPart(p.id) &&
+        !(motion.door > 0 && /^pfw:(horse|trunk):0:/.test(p.id))),
   );
 }

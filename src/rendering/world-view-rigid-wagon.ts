@@ -15,7 +15,7 @@ const movingPart = (id: string) => id.includes(':wheel-spokes:');
 type Entry = ReturnType<typeof build>;
 type Model = {
   kind: string;
-  parts: (v: Vehicle) => PlacedPart[];
+  parts: (v: Vehicle, s: GameState) => PlacedPart[];
   pose: (s: GameState, v: Vehicle) => { x: number; y: number; angle: number };
   bounds: (
     v: Vehicle,
@@ -33,7 +33,7 @@ type Model = {
     parts: PlacedPart[],
     materials: MaterialPalette,
   ) => (s: GameState, v: Vehicle, yaw: number) => boolean;
-  appearance?: (v: Vehicle) => string;
+  appearance?: (v: Vehicle, s: GameState) => string;
   doors?: (
     object: Container,
     parts: PlacedPart[],
@@ -80,9 +80,13 @@ function wheelLayers(
     });
 }
 
-function build({ model, materials: palette }: Context, v: Vehicle) {
+function build(
+  { model, materials: palette }: Context,
+  v: Vehicle,
+  s: GameState,
+) {
   const object = new Container({ label: 'vehicle:' + model.kind });
-  const parts = model.parts(v);
+  const parts = model.parts(v, s);
   const doors = model.doors?.(object, parts, palette);
   const animate = model.animation?.(object, parts, palette);
   const fixed = (p: PlacedPart) =>
@@ -145,11 +149,11 @@ function place(
     model.kind,
     v.brakeCab,
     v.number,
-    model.appearance?.(v),
+    model.appearance?.(v, s),
     model.doors && v.load > 0,
   ].join(':');
   const object = pool.take(v.id, key, () => {
-    const e = build(c, v);
+    const e = build(c, v, s);
     c.entries.set(v.id, e);
     return e.object;
   });

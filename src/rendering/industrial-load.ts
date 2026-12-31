@@ -21,12 +21,12 @@ export function industrial(load: unknown): load is IndustrialLoad {
 }
 const iron = 0x343936,
   wood = 0x99774d;
-function sections(d: FlatDeck, rails: boolean) {
+export function sections(d: FlatDeck, rails: boolean, layers = rails ? 3 : 2) {
   const l = d.halfLength,
     w = rails ? 0.14 : 0.27,
     n = rails ? 12 : 7,
     h = rails ? 0.16 : 0.245;
-  return Array.from({ length: rails ? 3 : 2 }, (_, i) =>
+  return Array.from({ length: layers }, (_, i) =>
     Array.from({ length: n }, (_, j) => {
       const y = (j - (n - 1) / 2) * (rails ? 0.174 : 0.302),
         z = d.floor + i * h;
@@ -40,7 +40,7 @@ function sections(d: FlatDeck, rails: boolean) {
     }).flat(),
   ).flat();
 }
-function straps(d: FlatDeck, rails: boolean) {
+export function straps(d: FlatDeck, rails: boolean) {
   const z = d.floor + (rails ? 0.48 : 0.49) + 0.013;
   return [-0.8, -0.25, 0.25, 0.8].flatMap((a) => {
     const x = a * d.halfLength;
@@ -52,7 +52,7 @@ function straps(d: FlatDeck, rails: boolean) {
     ];
   });
 }
-function engine(x: number, z: number) {
+export function engine(x: number, z: number, secured = true) {
   const paint = 0x415e54,
     brass = 0xb08b50;
   const wheel = (r: number, y: number) =>
@@ -76,7 +76,7 @@ function engine(x: number, z: number) {
         ];
       }).flat(),
     ),
-    ...ties(x, z),
+    ...(secured ? ties(x, z) : []),
   ];
 }
 function ties(x: number, z: number) {

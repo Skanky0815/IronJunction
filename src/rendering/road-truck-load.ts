@@ -3,11 +3,19 @@ import { box, tube } from './platform-primitives';
 const dark = 0x262724,
   body = 0x51573e,
   wood = 0x94673f;
-function wheels(x: number, z: number, direction: number) {
+function spoke(x: number, z: number, s: number, a: number) {
+  return p(x + Math.cos(a) * 0.32, s * 0.915, z + 0.43 + Math.sin(a) * 0.32);
+}
+function wheels(
+  x: number,
+  z: number,
+  direction: number,
+  phase: number,
+  secured: boolean,
+) {
   return [-1, 1].flatMap((s) => {
-    const y = s * 0.89,
-      at = (a: number) =>
-        p(x + Math.cos(a) * 0.32, s * 0.915, z + 0.43 + Math.sin(a) * 0.32);
+    const y = s * 0.89;
+    const at = (a: number) => spoke(x, z, s, a + phase);
     return [
       tube(p(x, s * 0.72, z + 0.43), p(x, y, z + 0.43), 0.43, dark),
       tube(p(x, y, z + 0.43), p(x, s * 0.91, z + 0.43), 0.34, body),
@@ -20,24 +28,29 @@ function wheels(x: number, z: number, direction: number) {
         ),
       ),
       tube(p(x, y, z + 0.43), p(x, s * 0.97, z + 0.43), 0.11, dark),
-      ...[-1, 1].map((e) =>
-        box(x + e * 0.39 - 0.08, y - 0.13, z, 0.16, 0.26, 0.14, wood, 'timber'),
-      ),
-      tube(
-        p(x, y, z + 0.43),
-        p(x + direction * 0.68, s * 1.06, z + 0.02),
-        0.023,
-        dark,
-      ),
+      ...(secured ? chocks(x, y, z, direction) : []),
     ];
   });
 }
-export function roadTruck(x: number, z: number) {
+function chocks(x: number, y: number, z: number, direction: number) {
+  return [
+    ...[-1, 1].map((e) =>
+      box(x + e * 0.39 - 0.08, y - 0.13, z, 0.16, 0.26, 0.14, wood, 'timber'),
+    ),
+    tube(
+      p(x, y, z + 0.43),
+      p(x + direction * 0.68, Math.sign(y) * 1.06, z + 0.02),
+      0.023,
+      dark,
+    ),
+  ];
+}
+export function roadTruck(x: number, z: number, phase = 0, secured = true) {
   return [
     box(x - 2.36, -0.66, z + 0.54, 4.72, 1.32, 0.22, dark),
     ...[-1.4, 1.4].flatMap((a) => [
       tube(p(x + a, -0.82, z + 0.43), p(x + a, 0.82, z + 0.43), 0.12, dark),
-      ...wheels(x + a, z, Math.sign(a)),
+      ...wheels(x + a, z, Math.sign(a), phase, secured),
     ]),
     box(x - 2.26, -0.96, z + 0.76, 2.46, 1.92, 0.22, wood, 'timber'),
     box(x + 0.23, -0.88, z + 0.76, 0.93, 1.76, 0.7, body),

@@ -1,3 +1,4 @@
+import { transferPreview } from '../test-levels/transfer-preview';
 import { dairyPreview } from '../test-levels/dairy-preview';
 import { isOmkVehicle } from './omk-vehicle-layout';
 import { animateHarbour } from './westhafen-cranes';
@@ -114,7 +115,11 @@ function frameInterpolator() {
     interpolator.push(state);
     const snapshot = interpolator.frame(seconds) ?? state;
     return {
-      s: preview ? preview(snapshot) : snapshot,
+      s: preview
+        ? preview(snapshot)
+        : __TEST_LEVELS__
+          ? transferPreview(snapshot)
+          : snapshot,
       time: interpolator.time,
     };
   };

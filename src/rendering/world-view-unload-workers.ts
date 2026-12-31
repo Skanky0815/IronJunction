@@ -1,3 +1,4 @@
+import { specialHandling, drawTransfer } from './freight-transfer';
 import { isRampFreight } from './ramp-freight';
 import { drawBoardCrane, drawLogCrane } from './world-board-crane';
 import { boardCraneOrder, logCraneOrder } from '../simulation/point-loading';
@@ -216,7 +217,9 @@ export function drawUnloadWorkers(
     const spot = workerSpot(frame.s, o, pose, shed);
     if (!spot) continue;
     const door = doorOf(o.vehicleId);
-    drawGang(frame.s, pool, materials, pose, spot, o, door);
+    if (specialHandling(o))
+      drawTransfer(pool, materials, frame.s, pose, spot, o, door);
+    else drawGang(frame.s, pool, materials, pose, spot, o, door);
     shown.push(o.vehicleId);
   }
   pool.sweep();
@@ -233,6 +236,7 @@ export function workOrders(s: GameState, poses: ReadonlyMap<string, Pose>) {
     if (section?.loadingCrew === false) continue;
     if (
       isLocalVan(s.vehicles[o.vehicleId].model) ||
+      specialHandling(o) ||
       movableCargo(o) ||
       (section?.loadingCrew ?? loadingSection(o.site, s.network)?.loadingCrew)
     )

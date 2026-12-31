@@ -1,3 +1,7 @@
+import { CARGO_DOOR_SECONDS } from '../../simulation/cargo-doors';
+import { transferPreview } from '../../test-levels/transfer-preview';
+import { tankPumping } from '../../shared/tank-pumping';
+import type { CargoOrder } from '../../shared/types';
 import { craneSource, craneSound, type CraneCue } from './crane-sound';
 import { boardCraneOrder, logCraneOrder } from '../../simulation/point-loading';
 import { quayWorld } from '../../levels/quay';
@@ -35,15 +39,45 @@ function nearby(ears: Ears, at: Point, name: Activity, weight: number) {
   if (gain) return { name, pan, gain: gain * fade * level * weight, cutoff };
 }
 
+function handling(o: CargoOrder, at: Point, emit: Emit) {
+  const share = 1 - o.remaining / o.duration;
+  if (o.commodity === 'Petroleum' || o.commodity === 'Teer') {
+    if (tankPumping(share)) {
+      emit(at, 'water', o.commodity === 'Teer' ? 0.32 : 0.56);
+      emit(at, 'winch', 0.42, { rate: 0.63 });
+    }
+    return;
+  }
+  if (o.commodity === 'Weißblech') return emit(at, 'cart', 0.6);
+  if (o.commodity === 'Größere Fahrzeuge') return emit(at, 'cart', 0.8);
+  if (o.commodity === 'Vieh') {
+    const t = o.duration - o.remaining - CARGO_DOOR_SECONDS;
+    if (t >= 0 && o.remaining > CARGO_DOOR_SECONDS && t % 12 < 3.6)
+      emit(at, 'sheep', 1, {
+        offset: 0,
+        rate: Math.floor(t / 12) % 2 ? 0.94 : 1,
+      });
+    return;
+  }
+  if (
+    o.commodity === 'Gebrannter Kalk' &&
+    o.operation === 'load' &&
+    Math.min(o.remaining, o.duration - o.remaining) < 3
+  )
+    return;
+  emit(at, cargoSound(o.commodity), 1);
+}
+
 function loading(s: GameState, poses: Poses, emit: Emit) {
   for (const order of s.orders) {
     if (order.phase !== 'working') continue;
     const id = works(order.operation === 'load' ? order.from : order.to);
-    if (!id || cargoWaitReason(s, order)) continue;
+    const preview = __TEST_LEVELS__ && order.vehicleId === 'umschlag-probe';
+    if (!id || (!preview && cargoWaitReason(s, order))) continue;
     const at = poses.find((p) => p.id === order.vehicleId && !p.offstage);
     if (!at) continue;
     const crane = boardCraneOrder(s, order) || logCraneOrder(order);
-    if (!crane) emit(at, cargoSound(order.commodity), 1);
+    if (!crane) handling(order, at, emit);
     else {
       const sound = craneSound(order);
       if (sound)
@@ -132,6 +166,6 @@ export function industrySounds(
   };
   shore(s, ears, emit);
   yards(s, emit);
-  loading(s, poses, emit);
+  loading(__TEST_LEVELS__ ? transferPreview(s) : s, poses, emit);
   return [...loudest.values()];
 }

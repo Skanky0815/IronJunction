@@ -13,6 +13,7 @@ export const sources = {
   water: [45, 0.52],
   winch: [85, 0.76],
   horse: [65, 0.85],
+  sheep: [54, 0.54],
 } as const;
 
 export type Activity = keyof typeof sources;
@@ -62,6 +63,7 @@ const freightSounds: Partial<Record<Commodity, Activity>> = {
   Maschinen: 'winch',
   'Größere Fahrzeuge': 'winch',
   Pferde: 'horse',
+  Vieh: 'sheep',
   Rübenschnitzel: 'sacks',
   'Gebrannter Kalk': 'sacks',
   Ton: 'gravel',

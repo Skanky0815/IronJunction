@@ -1,3 +1,4 @@
+import { movingFreight } from './freight-transfer';
 import { wagonClass } from '../simulation/wagon-classes';
 import { requestedTestLevel } from '../test-levels/requested';
 import { BAY243 as B } from '../shared/bay243';
@@ -235,6 +236,15 @@ export type WorldVehicleScene = ReturnType<typeof createWorldWagons>;
 
 function displayedDoors(s: GameState, review = false) {
   const doors = cargoDoorStates(s);
+  for (const o of s.orders) {
+    const d = doors.get(o.vehicleId);
+    if (
+      d &&
+      o.phase === 'working' &&
+      (o.commodity === 'Teer' || o.commodity === 'Petroleum')
+    )
+      d.door = 0;
+  }
   if (review)
     for (const v of Object.values(s.vehicles)) {
       const key = wagonClass(v.model)?.key ?? '';
@@ -268,7 +278,11 @@ function placeWithCargo(
       kind === 'bierwagen' && state
         ? displayMotion(state, v).door
         : (door(v.id)?.door ?? 0);
-    const shown = visibleFreight(kind, v, opening);
+    const shown = visibleFreight(
+      kind,
+      state ? movingFreight(state, v) : v,
+      opening,
+    );
     withDetail('vehicle', () =>
       scenes[kind].place(pool, shown, selected, pose, state),
     );

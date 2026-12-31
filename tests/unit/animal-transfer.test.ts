@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { animalTransfer } from '../../src/rendering/animal-transfer';
+import { animalRamp } from '../../src/rendering/animal-ramp';
+import { transform } from '../../src/rendering/modular/assembly';
+
+describe('Viehumschlag', () => {
+  it.each([true, false])(
+    'führt Tiere über den Übergang in beide Richtungen (Pferde %s)',
+    (horses) => {
+      const ramp = animalRamp(horses, 1.3);
+      const id = horses ? 'stock:horse' : 'stock:sheep:0';
+      const at = (s: number, load: boolean) =>
+        animalTransfer(horses, s, load, 1.3).find((q) => q.id === id)!;
+      for (const t of [0.25, 2, 4, 6, 8, 10, 11.75]) {
+        const out = at(t, false),
+          back = at(12 - t, true);
+        expect(out.position.y).toBeCloseTo(back.position.y);
+        expect(out.angle).toBeCloseTo(-back.angle);
+        expect(out.position.z).toBeCloseTo(ramp.floor(out.position.y));
+        expect(back.position.z).toBeCloseTo(ramp.floor(back.position.y));
+      }
+    },
+  );
+  it.each([true, false])(
+    'hält die Hufe oberhalb der Lauffläche (Pferde %s)',
+    (horses) => {
+      const ramp = animalRamp(horses, 1.35);
+      for (const load of [false, true])
+        for (const t of [0.1, 3.8, 5, 6.6, 8.5, 10, 11.2]) {
+          const parts = animalTransfer(horses, t, load, 1.35);
+          const walking = parts.filter((q) =>
+            horses ? q.id === 'stock:gait' : q.id.startsWith('stock:sheep:'),
+          );
+          expect(walking).toHaveLength(horses ? 1 : 2);
+          for (const q of walking) {
+            const feet = q.shapes.filter(
+              (shape) =>
+                shape.kind === 'tube' &&
+                shape.radius === (horses ? 0.069 : 0.04),
+            );
+            expect(feet).toHaveLength(4);
+            for (const hoof of feet) {
+              if (hoof.kind !== 'tube') throw Error('Huf fehlt');
+              const tip = transform(hoof.to, q.position, q.angle);
+              expect(tip.z).toBeGreaterThanOrEqual(ramp.floor(tip.y));
+              expect(Math.abs(tip.x)).toBeLessThan(ramp.width);
+            }
+          }
+        }
+    },
+  );
+});

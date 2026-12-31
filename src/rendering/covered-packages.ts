@@ -40,26 +40,28 @@ export function openCrate(x: number, y: number, z: number) {
 }
 
 function sheets(y: number) {
-  return [0, 1, 2, 3, 4, 5].flatMap((i) => {
-    const z = 1.32 + i * 0.24;
-    return [
-      ...[-0.55, 0.47].map((x) =>
-        box(x, y - 0.31, z, 0.08, 0.62, 0.08, 0x91663f, 'cargoWood'),
+  return Array.from({ length: 6 }, (_, i) =>
+    sheetBundle(y, 1.32 + i * 0.24),
+  ).flat();
+}
+export function sheetBundle(y: number, z: number) {
+  return [
+    ...[-0.55, 0.47].map((x) =>
+      box(x, y - 0.31, z, 0.08, 0.62, 0.08, 0x91663f, 'cargoWood'),
+    ),
+    ...[0, 1, 2, 3].map((j) =>
+      box(
+        -0.73,
+        y - 0.33,
+        z + 0.08 + 0.04 * j,
+        1.46,
+        0.66,
+        0.04,
+        j % 2 ? 0xbfcccc : 0x85969d,
       ),
-      ...[0, 1, 2, 3].map((j) =>
-        box(
-          -0.73,
-          y - 0.33,
-          z + 0.08 + 0.04 * j,
-          1.46,
-          0.66,
-          0.04,
-          j % 2 ? 0xbfcccc : 0x85969d,
-        ),
-      ),
-      ...[-0.42, 0.37].map((x) => strap(x, y, z)),
-    ];
-  });
+    ),
+    ...[-0.42, 0.37].map((x) => strap(x, y, z)),
+  ];
 }
 
 function tins(y: number) {
