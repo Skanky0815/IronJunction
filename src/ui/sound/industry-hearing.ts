@@ -60,8 +60,9 @@ function handling(o: CargoOrder, at: Point, emit: Emit) {
     return;
   }
   if (
-    o.commodity === 'Gebrannter Kalk' &&
-    o.operation === 'load' &&
+    (o.commodity === 'Gebrannter Kalk' ||
+      (o.operation === 'unload' &&
+        ['Schotter', 'Kalkstein'].includes(o.commodity))) &&
     Math.min(o.remaining, o.duration - o.remaining) < 3
   )
     return;

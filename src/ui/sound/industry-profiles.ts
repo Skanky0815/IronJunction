@@ -68,6 +68,7 @@ const freightSounds: Partial<Record<Commodity, Activity>> = {
   'Gebrannter Kalk': 'sacks',
   Ton: 'gravel',
   Schotter: 'gravel',
+  Kalkstein: 'gravel',
   Kohle: 'coalwork',
   Rundholz: 'timber',
   Schnittholz: 'timber',

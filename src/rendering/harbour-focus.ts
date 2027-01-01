@@ -8,6 +8,8 @@ import type { Camera } from './world-view-camera';
 import type { WorldContext } from './world-view-types';
 
 export function focusHarbour(ctx: WorldContext, camera: Camera, level: string) {
+  if (/^umschlag-(schotter|schienen|kalkstein|kalk)(-gedreht)?$/.test(level))
+    return focusMaterials(ctx, camera, level);
   if (focusLife(ctx, camera, level)) return true;
   if (level.startsWith('weide-')) return focusPasture(ctx, camera, level);
   if (level.startsWith('hof-')) {
@@ -51,6 +53,26 @@ function focusPasture(ctx: WorldContext, camera: Camera, level: string) {
   };
   camera.focus(center, Math.min(64, ctx.element.clientWidth / 16));
   turnView(ctx, camera, horse ? -0.6 : Math.PI / 4, center, 0.36);
+  ctx.element.dataset.testLevel = level;
+  return true;
+}
+
+function focusMaterials(ctx: WorldContext, camera: Camera, level: string) {
+  const wagon = vehiclePoses(ctx.props.current.state)[0];
+  if (!wagon) return false;
+  const kind = level.split('-')[1];
+  const rails = kind === 'schienen';
+  const center = {
+    x: wagon.x + (rails || kind === 'kalk' ? 0 : 2.6),
+    y: wagon.y + 0.6,
+  };
+  const { clientWidth: w, clientHeight: h } = ctx.element;
+  camera.focus(
+    center,
+    Math.min(64, w / (rails ? 23 : 19), h / (rails ? 18 : 15)),
+    true,
+  );
+  turnView(ctx, camera, Math.PI - (rails ? 0.21 : 0.51), center, 0.64);
   ctx.element.dataset.testLevel = level;
   return true;
 }

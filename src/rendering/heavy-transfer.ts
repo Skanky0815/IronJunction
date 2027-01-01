@@ -26,6 +26,7 @@ export function heavyTransfer(
   rise: number,
   halfLength = goods === 'Schienen' ? 7.1 : 4.4,
   facing = 1,
+  moving = true,
 ): PlacedPart[] {
   const progress = loading ? clamp(elapsed / 24) : 1 - clamp(elapsed / 24);
   if (goods === 'Größere Fahrzeuge')
@@ -38,7 +39,7 @@ export function heavyTransfer(
   const index = Math.min(units.length - 1, Math.floor(progress * units.length));
   const nextX = units[index + 1]?.x ?? units[index].x;
   return [
-    ...gantry(halfLength + 0.5),
+    ...gantry(halfLength + 0.5, rails && moving ? units[index].t : undefined),
     ...supports(deck, rise, machine, rails, progress),
     ...units.map((unit, i) => {
       const shapes = metal ?? (unit.t > 0.8 ? tiedMachine : looseMachine);

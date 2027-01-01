@@ -1,3 +1,5 @@
+import { stoneUnloading, limeUnloading } from './building-materials';
+import { isOmkVehicle } from './omk-vehicle-layout';
 import type { CargoOrder, Vehicle, GameState } from '../shared/types';
 import { cargoWaitReason } from '../simulation/cargo';
 import type { CargoDoors } from '../simulation/cargo-doors';
@@ -31,16 +33,20 @@ type Task = {
   face: number;
   door?: CargoDoors;
   waiting?: boolean;
+  still?: boolean;
 };
 
-export function specialHandling(o: CargoOrder) {
+export function specialHandling(o: CargoOrder, v?: Vehicle) {
   return (
+    (o.site !== 'mine' &&
+      (!v || isOmkVehicle(v)) &&
+      (o.commodity === 'Schotter' || o.commodity === 'Kalkstein')) ||
+    o.commodity === 'Gebrannter Kalk' ||
     !!industrialKind(o.commodity) ||
     ['Vieh', 'Pferde', 'Weißblech', 'Petroleum', 'Teer'].includes(
       o.commodity,
     ) ||
-    (o.operation === 'load' &&
-      ['Ton', 'Rübenschnitzel', 'Gebrannter Kalk'].includes(o.commodity))
+    (o.operation === 'load' && ['Ton', 'Rübenschnitzel'].includes(o.commodity))
   );
 }
 
@@ -65,11 +71,13 @@ function lifted(
   const half = spec ? spec.halfDeck - 0.4 : isSsmlVehicle(v) ? 7.1 : 4.4;
   return heavyTransfer(
     goods,
-    24 * share,
+    24 *
+      (task.still && goods === 'Schienen' ? Math.round(share * 3) / 3 : share),
     o.operation === 'load',
     rail + (spec?.floor ?? 1.3),
     half,
     face,
+    !task.still && !task.waiting,
   );
 }
 
@@ -114,7 +122,15 @@ function fillHopper({ o, rail, door, waiting }: Task, t: number) {
   const c = o.commodity,
     share = t / o.duration;
   const kind =
-    c === 'Ton' ? 'clay' : c === 'Rübenschnitzel' ? 'pulp' : 'quicklime';
+    c === 'Schotter'
+      ? 'gravel'
+      : c === 'Kalkstein'
+        ? 'limestone'
+        : c === 'Ton'
+          ? 'clay'
+          : c === 'Rübenschnitzel'
+            ? 'pulp'
+            : 'quicklime';
   const open =
     kind !== 'quicklime' || (door?.doorSide === 0 && door.door >= 0.99);
   return bulkTransfer(
@@ -123,6 +139,32 @@ function fillHopper({ o, rail, door, waiting }: Task, t: number) {
     rail,
     share,
     open && !waiting && o.remaining > 0.25,
+  );
+}
+
+function buildingTransfer(task: Task, t: number, share: number) {
+  const { o, v, rail, door, face, waiting, still } = task;
+  const moving = !waiting && !still;
+  const lime = o.commodity === 'Gebrannter Kalk';
+  if (o.operation === 'load')
+    return fillHopper({ ...task, waiting: !moving }, t);
+  const open = !!door?.doorSide && door.door >= 0.99;
+  if (lime)
+    return limeUnloading(
+      v.brakeCab ? -0.35 * face : 0,
+      rail,
+      t,
+      share,
+      open,
+      moving,
+    );
+  return stoneUnloading(
+    v,
+    open ? door.doorSide : 0,
+    rail,
+    t - 3,
+    share,
+    moving,
   );
 }
 
@@ -144,9 +186,12 @@ export function transferParts(task: Task, t: number): PlacedPart[] {
     case 'Maschinen':
     case 'Größere Fahrzeuge':
       return lifted(task, c, share);
+    case 'Kalkstein':
+    case 'Schotter':
+    case 'Gebrannter Kalk':
+      return buildingTransfer(task, t, share);
     case 'Ton':
-    case 'Rübenschnitzel':
-    case 'Gebrannter Kalk': {
+    case 'Rübenschnitzel': {
       return fillHopper(task, t);
     }
     default:
@@ -162,6 +207,7 @@ export function drawTransfer(
   spot: WorkerSpot,
   o: CargoOrder,
   door?: CargoDoors,
+  still = false,
 ) {
   const v = s.vehicles[o.vehicleId],
     face = spot.side * pose.direction * v.facing;
@@ -173,12 +219,13 @@ export function drawTransfer(
     !(__TEST_LEVELS__ && v.id === 'umschlag-probe') && !!cargoWaitReason(s, o);
   const layer = pool.take(
     o.id,
-    [o.commodity, o.operation, waiting].join('/'),
+    [o.commodity, o.operation, waiting, still, door?.door === 1].join('/'),
     () => new Container(),
   );
   const build = (t: number) =>
-    raised({ v, o, face, rail, door, waiting }, t, spot.z);
-  animateLoading(layer, build, o.duration - o.remaining, spot.yaw, materials);
+    raised({ v, o, face, rail, door, waiting, still }, t, spot.z);
+  const time = transferTime(o, still);
+  animateLoading(layer, build, time, spot.yaw, materials);
   layer.position.set(spot.x, spot.y);
   if (gpuActive()) turnObject(layer, spot.yaw);
 }
@@ -188,4 +235,11 @@ function raised(task: Task, t: number, z: number) {
     ...part,
     position: point(part.position.x, part.position.y, part.position.z + z),
   }));
+}
+
+function transferTime(o: CargoOrder, still: boolean) {
+  const elapsed = o.duration - o.remaining;
+  return still
+    ? (Math.floor((elapsed * 12) / o.duration) * o.duration) / 12
+    : elapsed;
 }

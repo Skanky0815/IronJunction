@@ -1,3 +1,4 @@
+import { visibleNear } from './camera-transform';
 import { specialHandling, drawTransfer } from './freight-transfer';
 import { isRampFreight } from './ramp-freight';
 import { drawBoardCrane, drawLogCrane } from './world-board-crane';
@@ -200,6 +201,26 @@ function createGang(
   return gpuLift(spot.z, () => personnelDrawing(parts, angle, id, materials));
 }
 
+const motion =
+  typeof matchMedia === 'function'
+    ? matchMedia('(prefers-reduced-motion: reduce)')
+    : undefined;
+function materialDetail(frame: FrameDraw, o: CargoOrder) {
+  if (
+    !['Schienen', 'Gebrannter Kalk', 'Schotter', 'Kalkstein'].includes(
+      o.commodity,
+    )
+  )
+    return true;
+  return !motion?.matches && frame.scale >= 7;
+}
+function inView(frame: FrameDraw, pose: Pose) {
+  return (
+    !frame.view ||
+    !!frame.props.cabLook ||
+    visibleNear(frame.view, frame.element, pose, 18)
+  );
+}
 export function drawUnloadWorkers(
   frame: FrameDraw,
   pool: DisplayPool<Container>,
@@ -212,13 +233,14 @@ export function drawUnloadWorkers(
   const shown: string[] = [];
   for (const o of workOrders(frame.s, byId)) {
     const pose = byId.get(o.vehicleId);
-    if (!pose) continue;
+    if (!pose || !inView(frame, pose)) continue;
     const shed = hasShed(frame.s, pose.edgeId, frame.element.dataset);
     const spot = workerSpot(frame.s, o, pose, shed);
     if (!spot) continue;
     const door = doorOf(o.vehicleId);
-    if (specialHandling(o))
-      drawTransfer(pool, materials, frame.s, pose, spot, o, door);
+    const args = [pool, materials, frame.s, pose, spot, o, door] as const;
+    if (specialHandling(o, frame.s.vehicles[o.vehicleId]))
+      drawTransfer(...args, !materialDetail(frame, o));
     else drawGang(frame.s, pool, materials, pose, spot, o, door);
     shown.push(o.vehicleId);
   }
@@ -236,7 +258,7 @@ export function workOrders(s: GameState, poses: ReadonlyMap<string, Pose>) {
     if (section?.loadingCrew === false) continue;
     if (
       isLocalVan(s.vehicles[o.vehicleId].model) ||
-      specialHandling(o) ||
+      specialHandling(o, s.vehicles[o.vehicleId]) ||
       movableCargo(o) ||
       (section?.loadingCrew ?? loadingSection(o.site, s.network)?.loadingCrew)
     )

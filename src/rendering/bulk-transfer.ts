@@ -88,7 +88,7 @@ function stream(lift: number, time: number, bottom: number, color: number) {
 }
 
 export function bulkTransfer(
-  kind: 'clay' | 'pulp' | 'quicklime',
+  kind: 'clay' | 'pulp' | 'quicklime' | 'limestone' | 'gravel',
   time: number,
   rail: number,
   fill: number,

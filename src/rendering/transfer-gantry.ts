@@ -1,3 +1,4 @@
+import { brakemanPose } from './personnel-poses';
 import { point as p, type PlacedPart, type Vec3 } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { placedPersonnel } from './personnel-model';
@@ -53,9 +54,21 @@ function runway(span: number, y: number) {
   ];
 }
 
-export function gantry(span: number) {
+function signaller(span: number, t: number) {
+  const pose = brakemanPose();
+  const wave = Math.sin(t * Math.PI * 6);
+  const raise = Math.sin(t * Math.PI);
+  pose.hands[1] = p(0.25, 0.43 + 0.12 * wave, 1.12 + 0.68 * raise);
+  pose.elbows[1] = p(0.1, 0.39, 1.02 + 0.35 * raise);
+  return placedPersonnel('brakeman', p(span - 0.9, 6.12), -2.15, pose).map(
+    (q) => ({ ...q, id: 'signal:' + q.id }),
+  );
+}
+
+export function gantry(span: number, phase?: number) {
   return [
     freightPart('portal', p(), [...runway(span, -2.32), ...runway(span, 6.85)]),
+    ...(phase === undefined ? [] : signaller(span, phase)),
     ...placedPersonnel('brakeman', p(-span + 0.88, 6.18), -0.58),
   ];
 }

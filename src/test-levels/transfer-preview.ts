@@ -2,6 +2,8 @@ import type { CargoOrder, Commodity, GameState } from '../shared/types';
 
 export const transferExamples = {
   weissblech: ['g', 'Weißblech'],
+  schotter: ['omk', 'Schotter'],
+  kalkstein: ['omk', 'Kalkstein'],
   kalk: ['kr', 'Gebrannter Kalk'],
   schnitzel: ['omk', 'Rübenschnitzel'],
   ton: ['omk', 'Ton'],
