@@ -2,6 +2,7 @@ import { borries } from '../shared/s101-borries';
 import { oldenburgCabTrim } from './s3-oldenburg';
 import { oldenburgTenderPaint } from './engine-paint';
 import { hartmannParts } from './viiiv1-model';
+import { s2Parts } from './s2-model';
 import { p6Parts } from './p6-model';
 import { rollwagenParts } from './xiih2-model';
 import { hannoverFittings } from './s51-fittings';
@@ -28,6 +29,7 @@ const models = {
   s52o: 'Oldenburgische S 5.2',
   s3o: 'Oldenburgische S 3',
   s3: 'Preußische S 3',
+  s2: 'Preußische S 2',
   p6: 'Preußische P 6',
   s4: 'Preußische S 4',
   s51: 'Preußische S 5.1',
@@ -122,6 +124,7 @@ function expressPieces(
   vonBorries = false,
 ) {
   if (family === 'viiiv1') return hartmannParts(variant, m, moving);
+  if (family === 's2') return s2Parts(variant, m, moving);
   if (family === 'p6') return p6Parts(variant, m, moving);
   if (family === 'xiih2') return rollwagenParts(variant, m, moving);
   const four = family !== 's3' && family !== 'p41' && family !== 'p41o',
@@ -312,6 +315,10 @@ export const placedS6Parts: typeof placedS10Parts = (a, v, m, moving) =>
   placedS3Parts(a, v, m, moving, 's6');
 export const placedS6MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
   placedS6Parts(a, v, m, true).filter((p) => p.shapes.length);
+export const placedS2Parts: typeof placedS10Parts = (a, v, m, moving) =>
+  placedS3Parts(a, v, m, moving, 's2');
+export const placedS2MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
+  placedS2Parts(a, v, m, true).filter((p) => p.shapes.length);
 export const placedP6Parts: typeof placedS10Parts = (a, v, m, moving) =>
   placedS3Parts(a, v, m, moving, 'p6');
 export const placedP6MovingParts = (a: number, m: G3Motion, v: G3Variant) =>

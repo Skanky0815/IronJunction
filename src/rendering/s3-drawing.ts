@@ -26,7 +26,9 @@ import {
   placedS3Parts,
   placedS51Parts,
   placedVIIIV1Parts,
+  placedS2Parts,
   placedP6Parts,
+  placedS2MovingParts,
   placedP6MovingParts,
   placedXIIH2Parts,
   placedVIIIV1MovingParts,
@@ -176,6 +178,14 @@ export const XIIH2_PLAQUES: Plaque[] = [
 ];
 export const createXIIH2: typeof createS51 = (m, a, s, v, n = 'XII H2 · 651') =>
   createS3(m, a, s, v, n, 'xiih2');
+export const S2_PLAQUES: Plaque[] = [
+  ['front', 5.68, 0.685, 2.6],
+  ['emblem', -1.36, 1.362, 1.99],
+  ['cab', -1.36, 1.362, 1.73],
+  ['emblem', -5.144, 1.38, 1.86],
+];
+export const createS2: typeof createS51 = (m, a, s, v, n = 'S 2 · 357') =>
+  createS3(m, a, s, v, n, 's2');
 export const P6_PLAQUES: Plaque[] = [
   ['front', 6.45, 0.835, 2.62],
   ['emblem', -1.36, 1.362, 1.99],
@@ -185,6 +195,7 @@ export const P6_PLAQUES: Plaque[] = [
 export const createP6: typeof createS51 = (m, a, s, v, n = 'P 6 · 2124') =>
   createS3(m, a, s, v, n, 'p6');
 const drawings = {
+  s2: [placedS2Parts, placedS2MovingParts, S2_PLAQUES],
   p6: [placedP6Parts, placedP6MovingParts, P6_PLAQUES],
   s6: [placedS6Parts, placedS6MovingParts, S6_PLAQUES],
   s102: [placedS102Parts, placedS102MovingParts, S102_PLAQUES],

@@ -149,7 +149,7 @@ const boardEdges = {
 function boards(s: number, family: ExpressKey, a18: boolean) {
   if (family === 's10' || family === 's101' || family === 's102')
     return tenBoard(expressGeometry[family], s);
-  if (family === 'xiih2' || family === 'p6') return [];
+  if (family === 'xiih2' || family === 'p6' || family === 's2') return [];
   const edge = a18
     ? [[-2.08, 1.59], ...straight.slice(5, -1), [7.5, 1.19]]
     : boardEdges[family];

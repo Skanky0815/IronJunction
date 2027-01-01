@@ -121,7 +121,6 @@ const poseHit =
   (hit: (pose: Pose, p: Point, padding: number) => boolean): VehicleHit =>
   (_v, pose, p, padding) =>
     hit(pose, p, padding);
-
 export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
   gt44: {
     parts: () => placedGt44(),
@@ -212,6 +211,7 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
   s102: {},
   p42: {},
   viiiv1: {},
+  s2: {},
   p6: {},
   xiih2: {},
   p41: {},

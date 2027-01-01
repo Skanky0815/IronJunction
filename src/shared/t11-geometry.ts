@@ -1,3 +1,4 @@
+import { regionalPassengerNumber } from './regional-passenger-number';
 export const t12Models = {
   t12: 'Preußische T 12',
   t12el: 'Elsaß-Lothringische T 12',
@@ -386,15 +387,4 @@ function t8CoalPoints() {
     evidence: 'provisional' as const,
     position: t8CoalInlet(side),
   }));
-}
-function regionalPassengerNumber(key: string, offset: number) {
-  if (key === 'p6') return 'P 6 · ' + (2124 + offset);
-  if (key === 'p1') return 'P 1 · ' + (2101 + offset);
-  if (key === 's102') return 'S 10.2 · ' + (1201 + offset);
-  if (key === 'p8-oldenburg')
-    return 'P 8 · ' + (offset < 5 ? 290 + offset : 1290 + offset - 5);
-  if (key === 'p8-mecklenburg')
-    return 'P 8 · ' + (offset < 13 ? 251 + offset : 1251 + offset - 13);
-  if (key === 'p31m') return 'P 3.1 · ' + (offset + (offset < 41 ? 101 : 1060));
-  if (key === 'p2m') return 'P 2 · ' + (offset + (offset < 6 ? 60 : 1054));
 }

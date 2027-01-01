@@ -203,6 +203,11 @@ const prussianServices: Record<string, ServiceClass> = {
     tractiveEffort: 55,
     info: 'Frühe Schnellzuglok für das Flachland. Die Normalbauart hat zwei gleich große Zylinder und einen dreiachsigen Schlepptender.',
   },
+  'S 2': {
+    categories: ['S', 'D', 'E', 'P', 'Lz'],
+    tractiveEffort: 58,
+    info: 'Erfurter Zwillingslok für leichte Schnell-, Eil- und Personenzüge bis 100 km/h. Der dreiachsige Tender fasst 15 m³ Wasser.',
+  },
   'S 3': {
     categories: ['S', 'D', 'E', 'Lz'],
     tractiveEffort: 60,

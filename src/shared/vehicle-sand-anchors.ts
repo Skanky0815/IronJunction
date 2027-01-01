@@ -177,6 +177,7 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische S 4': s3ServicePoints('sand', 's4'),
   ...p42Entries(s3ServicePoints('sand', 'p42')),
   'Sächsische VIII V1': s3ServicePoints('sand', 'viiiv1'),
+  'Preußische S 2': s3ServicePoints('sand', 's2'),
   'Preußische P 6': s3ServicePoints('sand', 'p6'),
   'Sächsische XII H2': s3ServicePoints('sand', 'xiih2'),
   'Preußische P 4.1': s3ServicePoints('sand', 'p41'),

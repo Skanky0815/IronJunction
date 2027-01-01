@@ -154,6 +154,7 @@ const modularEngines = [
   's102',
   'p42',
   'viiiv1',
+  's2',
   'p6',
   'xiih2',
   'p41',
@@ -390,8 +391,7 @@ function drawSpecialAsset(view: LabView, a: LabAsset, state: LabState) {
   return true;
 }
 const wagonLabels = () =>
-  townSetup() ||
-  gmlSetup() ||
+  townSetup() || gmlSetup() ||
   ssmlSetup() ||
   omkSetup() ||
   ommkSetup() ||

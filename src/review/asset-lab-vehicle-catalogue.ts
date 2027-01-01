@@ -263,7 +263,8 @@ function locoObject(key: string): Pick<Definition, 'object'> {
 }
 
 function tenderObject(key: string): Pick<Definition, 'object'> {
-  if (key === 's102' || key === 'p6') return { object: { type: key, variant: 'model' } };
+  if (key === 's102' || key === 'p6' || key === 's2')
+    return { object: { type: key, variant: 'model' } };
   if (key === 's5el') return { object: { type: 's51', variant: 'model' } };
   if (key === 's101el' || key === 's101b')
     return { object: { type: 's101', variant: 'model' } };
@@ -275,22 +276,23 @@ function tenderObject(key: string): Pick<Definition, 'object'> {
     return { object: { type: 'g10l', variant: 'model' } };
   if (g12Keys.includes(key) || earlyModels.some((k) => k === key))
     return { object: { type: 'g12', variant: 'model' } };
-  if (
-    [
-      'g72',
-      'g73',
-      'g82',
-      'g83',
-      'g71',
-      'g9',
-      'g80',
-      'g8',
-      'g81-elsass',
-      'g81-mecklenburg',
-    ].includes(key)
-  )
-    return { object: { type: 'g81', variant: 'model' } };
+  if (isG81Tender(key)) return { object: { type: 'g81', variant: 'model' } };
   return {};
+}
+
+function isG81Tender(key: string) {
+  return [
+    'g72',
+    'g73',
+    'g82',
+    'g83',
+    'g71',
+    'g9',
+    'g80',
+    'g8',
+    'g81-elsass',
+    'g81-mecklenburg',
+  ].includes(key);
 }
 
 function isExpressKey(key: string) {

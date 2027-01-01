@@ -16,6 +16,7 @@ import { level as s51 } from './s51';
 import { level as tens } from './s10';
 import { level as s102 } from './s102';
 import { level as s6 } from './s6';
+import { level as s2 } from './s2';
 import { level as p6 } from './p6';
 import { level as p1 } from './p1';
 import { level as p2 } from './p2';
@@ -159,7 +160,7 @@ export const levels = (): TestLevel[] => [
     ),
   ),
   catalogLevel('s-und-t13', 'S 3 bis S 10.2 und T 13', () =>
-    [s3, s3o, s4, s51, s52, s52o, s6, tens, s102, t13, t131].map(
+    [s2, s3, s3o, s4, s51, s52, s52o, s6, tens, s102, t13, t131].map(
       ({ id, build }) => ({
         key: id,
         build,
