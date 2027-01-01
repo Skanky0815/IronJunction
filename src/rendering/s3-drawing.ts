@@ -1,3 +1,8 @@
+import {
+  mountainCylinderX,
+  mountainPlateZ,
+  mountainPlateY,
+} from '../shared/p10-geometry';
 import { borriesNumber } from '../shared/s101-borries';
 import { compoundSignZ } from './s101-details';
 import {
@@ -28,10 +33,12 @@ import {
   placedS2Parts,
   placedS7Parts,
   placedP7Parts,
+  placedP10Parts,
   placedP6Parts,
   placedS2MovingParts,
   placedS7MovingParts,
   placedP7MovingParts,
+  placedP10MovingParts,
   placedP6MovingParts,
   placedXIIH2Parts,
   placedVIIIV1MovingParts,
@@ -66,6 +73,7 @@ import {
 import { type G3Variant } from './g3-model';
 import { s4NumberMount } from './s4-smokebox';
 import {
+  P10,
   S3,
   S6,
   S10,
@@ -202,6 +210,13 @@ export const P7_PLAQUES: Plaque[] = [
 ];
 export const createP7: typeof createS51 = (m, a, s, v, n = 'P 7 · 2303') =>
   createS3(m, a, s, v, n, 'p7');
+export const P10_PLAQUES: Plaque[] = [
+  ['front', mountainCylinderX, mountainPlateY, mountainPlateZ, 0.16],
+  ['emblem', -1.182, 1.362, 1.975 + P10.cabLift],
+  ['cab', -1.182, 1.362, 1.625 + P10.cabLift],
+];
+export const createP10: typeof createS51 = (m, a, s, v, n = 'P 10 · 2109') =>
+  createS3(m, a, s, v, n, 'p10');
 export const P6_PLAQUES: Plaque[] = [
   ['front', 6.45, 0.835, 2.62],
   ['emblem', -1.36, 1.362, 1.99],
@@ -214,6 +229,7 @@ const drawings = {
   s2: [placedS2Parts, placedS2MovingParts, S2_PLAQUES],
   s7: [placedS7Parts, placedS7MovingParts, S7_PLAQUES],
   p7: [placedP7Parts, placedP7MovingParts, P7_PLAQUES],
+  p10: [placedP10Parts, placedP10MovingParts, P10_PLAQUES],
   p6: [placedP6Parts, placedP6MovingParts, P6_PLAQUES],
   s6: [placedS6Parts, placedS6MovingParts, S6_PLAQUES],
   s102: [placedS102Parts, placedS102MovingParts, S102_PLAQUES],

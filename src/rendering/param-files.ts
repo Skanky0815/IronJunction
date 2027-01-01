@@ -72,6 +72,7 @@ import viiiv1Params from './params/viiiv1.params.json' with { type: 'json' };
 import s2Params from './params/s2.params.json' with { type: 'json' };
 import s7Params from './params/s7.params.json' with { type: 'json' };
 import p7Params from './params/p7.params.json' with { type: 'json' };
+import p10Params from './params/p10.params.json' with { type: 'json' };
 import p6Params from './params/p6.params.json' with { type: 'json' };
 import xiih2Params from './params/xiih2.params.json' with { type: 'json' };
 import p41Params from './params/p41.params.json' with { type: 'json' };
@@ -158,6 +159,7 @@ export const PARAM_FILES: Record<string, ParamFile> = {
   s2: file('s2', s2Params),
   s7: file('s7', s7Params),
   p7: file('p7', p7Params),
+  p10: file('p10', p10Params),
   p6: file('p6', p6Params),
   xiih2: file('xiih2', xiih2Params),
   p41: file('p41', p41Params),

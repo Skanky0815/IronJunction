@@ -1,3 +1,8 @@
+import {
+  mountainCylinderX,
+  mountainPlateZ,
+  mountainPlateY,
+} from '../shared/p10-geometry';
 import { DII } from '../shared/dii-geometry';
 import { XVIIIH } from '../shared/xviiih-geometry';
 import { BAY55 } from '../shared/bay55-geometry';
@@ -53,6 +58,7 @@ const faces: Record<string, Vec3> = {
   s2: point(5.68, 0.685, 2.6),
   s7: point(5.96, 0.764, 2.93),
   p7: point(6.49, 0.706, 2.73),
+  p10: point(mountainCylinderX, mountainPlateY, mountainPlateZ),
   p6: point(6.45, 0.835, 2.62),
   xiih2: point(7.52, 0.75, 2.67),
   p41: point(6.52, 0.63, 2.26),

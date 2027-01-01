@@ -19,6 +19,7 @@ import { level as s6 } from './s6';
 import { level as s2 } from './s2';
 import { level as s7 } from './s7';
 import { level as p6 } from './p6';
+import { level as p10 } from './p10';
 import { level as p7 } from './p7';
 import { level as p1 } from './p1';
 import { level as p2 } from './p2';
@@ -154,7 +155,7 @@ export const levels = (): TestLevel[] => [
   catalogLevel('gueterwagen-b', 'Offene, Flach- und Kesselwagen', freight),
   catalogLevel('reisezug', 'Reisezugwagen im Bogen', coaches),
   catalogLevel('personenzugloks', 'Personenzugloks', () =>
-    [p1, p2, p31, p32, p41, p41o, p42, p6, p7, xiih2, viiiv1].map(
+    [p1, p2, p31, p32, p41, p41o, p42, p6, p7, p10, xiih2, viiiv1].map(
       ({ id, build }) => ({
         key: id,
         build,

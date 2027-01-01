@@ -3,8 +3,8 @@ import { G3 as c, g3Part } from './g3-spec';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 
-export function drillingDoor() {
-  const { doorX: x, boilerZ: z } = S102;
+export function drillingDoor(spec = S102) {
+  const { doorX: x, boilerZ: z } = spec;
   const at = (d: number, y = 0, h = 0) => point(x + d, y, z + h);
   return g3Part('smokebox-door', [
     tube(at(0.019), at(0.076), 0.83, c.black),

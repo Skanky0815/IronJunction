@@ -5,7 +5,15 @@ import { tenTenderFrame } from './s10-tender-frame';
 import { tenderPassage } from './s10-passage';
 import { lining, prussianLine } from './prussian-tank-lining';
 import { oldenburgTender } from './p42-oldenburg';
-import { P42, S4, S102, S3O, S52O, tenTenderBase } from '../shared/s3-geometry';
+import {
+  P10,
+  P42,
+  S4,
+  S102,
+  S3O,
+  S52O,
+  tenTenderBase,
+} from '../shared/s3-geometry';
 import { point } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
 import { G3 as c, g3Part } from './g3-spec';
@@ -107,31 +115,36 @@ function largeTender(back: number, spec: typeof S4) {
   const { rear, water, coal } = spec;
   const top = water.z - 0.15,
     compound = 'drive' in spec && spec.drive === 1,
-    start = compound ? -8.03 : -8.07,
+    start = spec === P10 ? -8.38 : compound ? -8.03 : -8.07,
     h = coal.z - (compound ? 0.19 : 0.01);
   return [
     g3Part(
       'tender-body',
       [
         box(rear, -1.34, tenTenderBase, back - rear, 2.68, 0.028, c.black),
-        box(
-          back,
-          -1.367,
-          tenTenderBase,
-          -2.81 - back,
-          2.734,
-          top - tenTenderBase,
-          c.green,
-        ),
+        waterTank(back, top),
         box(start, -1.19, top, 0.08, 2.38, h - top, c.green),
         box(-3.01, -1.19, top, 0.08, 2.38, h - top - 0.17, c.green),
         ...(compound || spec === S102 ? sides.flatMap(tankStraps) : []),
-        ...sides.flatMap((s) => tankSide(s, back, start, top, h, compound)),
+        ...sides.flatMap((s) =>
+          tankSide(s, back, start, top, h, compound, spec === P10),
+        ),
       ],
       'tender',
     ),
     ...largeFittings(compound, water.x, top, rear),
   ];
+}
+function waterTank(back: number, top: number) {
+  return box(
+    back,
+    -1.367,
+    tenTenderBase,
+    -2.81 - back,
+    2.734,
+    top - tenTenderBase,
+    c.green,
+  );
 }
 function largeFittings(
   compound: boolean,
@@ -167,26 +180,34 @@ function tankSide(
   top: number,
   h: number,
   compound: boolean,
+  mountain: boolean,
 ) {
   const y = 1.367 * s;
-  const edges = [back, -7.33, -5.17, -2.81];
   return [
     tube(point(back, y, top), point(-2.81, y, top), 0.024, c.greenLight),
     ...tenderPassage(s, compound),
-    ...edges
-      .slice(1)
-      .flatMap((x, i) =>
-        lining(
-          edges[i] + 0.074,
-          x - 0.074,
-          s * 1.38,
-          tenTenderBase + 0.09,
-          top - 0.09,
-        ),
-      ),
+    ...tankLining(s, back, top, mountain),
     ...bunker(s, start, top, h),
+    ...(mountain ? [] : bunkerLining(s, start, top, h)),
     ...coalPile(s, start, h, compound),
   ];
+}
+function tankLining(s: number, back: number, top: number, mountain: boolean) {
+  const third = (-2.81 - back) / 3;
+  const edges = mountain
+    ? [back, back + third, back + 2 * third, -2.81]
+    : [back, -7.33, -5.17, -2.81];
+  return edges
+    .slice(1)
+    .flatMap((x, i) =>
+      lining(
+        edges[i] + 0.074,
+        x - 0.074,
+        s * 1.38,
+        tenTenderBase + 0.09,
+        top - 0.09,
+      ),
+    );
 }
 function bunker(s: number, start: number, top: number, h: number) {
   const y = 1.19 * s;
@@ -203,19 +224,21 @@ function bunker(s: number, start: number, top: number, h: number) {
       y + 0.042,
       c.green,
     ),
-    ...prussianLine(
-      [
-        [start + 0.09, top + 0.07],
-        [start + 0.09, h - 0.08],
-        [-3.62, h - 0.08],
-        [-3.02, h - 0.23],
-        [-3.02, top + 0.07],
-        [start + 0.09, top + 0.07],
-      ].map(([x, z]) => point(x, s * 1.244, z)),
-    ),
     tube(point(start, y, h), point(-3.61, y, h), 0.02, c.black),
     tube(point(-3.61, y, h), point(-2.93, y, h - 0.17), 0.02, c.black),
   ];
+}
+function bunkerLining(s: number, start: number, top: number, h: number) {
+  return prussianLine(
+    [
+      [start + 0.09, top + 0.07],
+      [start + 0.09, h - 0.08],
+      [-3.62, h - 0.08],
+      [-3.02, h - 0.23],
+      [-3.02, top + 0.07],
+      [start + 0.09, top + 0.07],
+    ].map(([x, z]) => point(x, s * 1.244, z)),
+  );
 }
 function coalPile(s: number, start: number, h: number, compound: boolean) {
   const rows = [

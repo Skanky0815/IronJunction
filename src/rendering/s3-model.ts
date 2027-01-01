@@ -5,6 +5,7 @@ import { hartmannParts } from './viiiv1-model';
 import { s2Parts } from './s2-model';
 import { s7Parts } from './s7-model';
 import { p7Parts } from './p7-model';
+import { p10Parts } from './p10-model';
 import { p6Parts } from './p6-model';
 import { rollwagenParts } from './xiih2-model';
 import { hannoverFittings } from './s51-fittings';
@@ -34,6 +35,7 @@ const models = {
   s2: 'Preußische S 2',
   s7: 'Preußische S 7',
   p7: 'Preußische P 7',
+  p10: 'Preußische P 10',
   p6: 'Preußische P 6',
   s4: 'Preußische S 4',
   s51: 'Preußische S 5.1',
@@ -131,6 +133,7 @@ function expressPieces(
   if (family === 's2') return s2Parts(variant, m, moving);
   if (family === 's7') return s7Parts(variant, m, moving);
   if (family === 'p7') return p7Parts(variant, m, moving);
+  if (family === 'p10') return p10Parts(variant, m, moving);
   if (family === 'p6') return p6Parts(variant, m, moving);
   if (family === 'xiih2') return rollwagenParts(variant, m, moving);
   const four = family !== 's3' && family !== 'p41' && family !== 'p41o',
@@ -218,12 +221,10 @@ export function placedS3Parts(
 }
 export const placedS3MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
   placedS3Parts(a, v, m, true).filter((p) => p.shapes.length);
-
 export const placedS4Parts: typeof placedS10Parts = (a, v, m, moving) =>
   placedS3Parts(a, v, m, moving, 's4');
 export const placedS4MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
   placedS4Parts(a, v, m, true).filter((p) => p.shapes.length);
-
 export const placedS51Parts: typeof placedS10Parts = (a, v, m, moving) =>
   placedS3Parts(a, v, m, moving, 's51');
 export const placedS51MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
@@ -315,6 +316,10 @@ export const placedP7Parts: typeof placedS10Parts = (a, v, m, moving) =>
   placedS3Parts(a, v, m, moving, 'p7');
 export const placedP7MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
   placedP7Parts(a, v, m, true).filter((p) => p.shapes.length);
+export const placedP10Parts: typeof placedS10Parts = (a, v, m, moving) =>
+  placedS3Parts(a, v, m, moving, 'p10');
+export const placedP10MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
+  placedP10Parts(a, v, m, true).filter((p) => p.shapes.length);
 export const placedP6Parts: typeof placedS10Parts = (a, v, m, moving) =>
   placedS3Parts(a, v, m, moving, 'p6');
 export const placedP6MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
@@ -343,7 +348,6 @@ export function placedS101Parts(
 }
 export const placedS101MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
   placedS101Parts(a, v, m, true).filter((p) => p.shapes.length);
-
 function engineAnchors(spec: (typeof expressGeometry)[ExpressKey]) {
   const axle = spec.drivers['drive' in spec ? spec.drive : 1];
   const vent = (s: number, z: number) =>
@@ -363,13 +367,18 @@ function engineAnchors(spec: (typeof expressGeometry)[ExpressKey]) {
     'steam:cylinder:right': vent(1, 0.67),
   };
 }
-
 function axleAnchors(front: boolean, family: ExpressKey) {
   const spec = expressGeometry[family];
   const axles = front ? [...spec.drivers, ...spec.leading] : spec.tenderAxles;
   return {
     ...(front && 'trailing' in spec
-      ? { 'axle:4': point(spec.trailing, 0, spec.trailingRadius) }
+      ? {
+          ['axle:' + axles.length]: point(
+            spec.trailing,
+            0,
+            spec.trailingRadius,
+          ),
+        }
       : {}),
     ...Object.fromEntries(
       axles.map((a, i) => [

@@ -48,6 +48,7 @@ export const expressFamilies = {
   s2: { name: 'S 2', tender: 'pr 3 T 15', vehicle: locos.s2Vehicle },
   s7: { name: 'S 7', tender: 'pr 2′2′ T 21,5', vehicle: locos.s7Vehicle },
   p7: { name: 'P 7', tender: 'pr 2′2′ T 16', vehicle: locos.p7Vehicle },
+  p10: { name: 'P 10', tender: 'pr 2′2′ T 31,5', vehicle: locos.p10Vehicle },
   p6: { name: 'P 6', tender: 'pr 2′2′ T16', vehicle: locos.p6Vehicle },
   xiih2: {
     name: 'XII H2',
@@ -120,6 +121,7 @@ export const modularEngines = [
   's2',
   's7',
   'p7',
+  'p10',
   'p6',
   'xiih2',
   'p41',

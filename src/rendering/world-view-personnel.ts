@@ -99,6 +99,7 @@ const COMPONENT_CREW = [
   'Preußische S 2',
   'Preußische S 7',
   'Preußische P 7',
+  'Preußische P 10',
   'Preußische P 6',
   'Sächsische XII H2',
   'Preußische P 4.1',

@@ -1,6 +1,6 @@
 import { flatRod } from './flat-rod';
 import { lentzGear } from './s52o-fittings';
-import { S52O, S102, S7 } from '../shared/s3-geometry';
+import { S52O, S102, S7, P10 } from '../shared/s3-geometry';
 import {
   P42,
   type expressGeometry,
@@ -15,7 +15,7 @@ import { g81Phase } from './g81-motion-points';
 import { flutedRod } from './p8-running-gear';
 import { drillingGear } from './s102-drive';
 const phaseOffset = (spec: RunningGear, s: number) =>
-  spec === S102 && s < 0 ? Math.PI / 6 : 0;
+  (spec === S102 || spec === P10) && s < 0 ? Math.PI / 6 : 0;
 type RunningGear = (typeof expressGeometry)[ExpressKey];
 export function wheels(rotation: number, moving: boolean, spec: RunningGear) {
   const wheel = (x: number, r: number, parent: string, drive = false) =>
@@ -33,7 +33,7 @@ export function wheels(rotation: number, moving: boolean, spec: RunningGear) {
       ).map((p) => ({ ...p, parent: 'g3:' + parent })),
     );
   return [
-    ...(spec === S102 ? drillingGear(rotation, moving) : []),
+    ...insideGear(spec, rotation, moving),
     ...spec.drivers.flatMap((x) => wheel(x, spec.radius, 'engine', true)),
     ...spec.leading.flatMap((x) =>
       wheel(x, 'leadingRadius' in spec ? spec.leadingRadius : 0.5, 'engine'),
@@ -64,14 +64,15 @@ function points(s: number, rotation: number, spec: RunningGear) {
     y,
     radius,
   );
+  const eccentric = spec === P10 ? pins[1] : pin;
   const lever = point(
-    pin.x + 0.18 * Math.sin(a),
+    eccentric.x + 0.18 * Math.sin(a),
     s * 1.265,
-    pin.z - 0.18 * Math.cos(a),
+    eccentric.z - 0.18 * Math.cos(a),
   );
   const link = point(3.47 + dx + 0.09 * Math.sin(a), lever.y, 1.31);
   const hangerZ = hangerHeight(spec);
-  return { pins, pin, y, shoe, lever, link, dx, hangerZ };
+  return { pins, pin, eccentric, y, shoe, lever, link, dx, hangerZ };
 }
 function motion(s: number, rotation: number, spec: RunningGear) {
   const pose = points(s, rotation, spec);
@@ -88,7 +89,7 @@ function motion(s: number, rotation: number, spec: RunningGear) {
       ...pins.map((p) =>
         tube(
           { ...p, y: s * 0.85 },
-          { ...p, y: p === pin ? s * 1.28 : s * 1.06 },
+          { ...p, y: p === pin || p === pose.eccentric ? s * 1.28 : s * 1.06 },
           0.084,
           steel,
         ),
@@ -100,7 +101,7 @@ function motion(s: number, rotation: number, spec: RunningGear) {
   ];
 }
 function valveGear({
-  pin,
+  eccentric: pin,
   shoe,
   lever,
   link,
@@ -130,4 +131,8 @@ function valveGear({
 function hangerHeight(spec: RunningGear) {
   if ('runningBoardZ' in spec) return spec.runningBoardZ - 0.06;
   return spec === P42 ? 1.53 : 1.64;
+}
+function insideGear(spec: RunningGear, rotation: number, moving: boolean) {
+  if (spec === P10) return drillingGear(rotation, moving, P10);
+  return spec === S102 ? drillingGear(rotation, moving) : [];
 }

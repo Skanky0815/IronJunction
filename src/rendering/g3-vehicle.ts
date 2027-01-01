@@ -10,6 +10,7 @@ import {
   S2,
   S7,
   P7,
+  P10,
   P6,
   XIIH2,
   P41,
@@ -55,6 +56,7 @@ type Model =
   | 's2'
   | 's7'
   | 'p7'
+  | 'p10'
   | 'p6'
   | 'xiih2'
   | 'p41'
@@ -172,6 +174,15 @@ const extents = {
       part === 'engine' ? -P7.engineCenter : -P7.tenderCenter,
     half: [1.55, 1.52],
     height: [P7.chimney.z, P7.coal.z],
+  },
+  p10: {
+    front: P10.half,
+    joint: P10.joint,
+    tender: P10.tenderFront,
+    offset: (part: string) =>
+      part === 'engine' ? -P10.engineCenter : -P10.tenderCenter,
+    half: [1.55, 1.52],
+    height: [P10.chimney.z, P10.coal.z],
   },
   p6: {
     front: P6.half,

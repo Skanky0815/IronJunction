@@ -133,6 +133,7 @@ const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische S 2': s3ServicePoints('coal', 's2'),
   'Preußische S 7': s3ServicePoints('coal', 's7'),
   'Preußische P 7': s3ServicePoints('coal', 'p7'),
+  'Preußische P 10': s3ServicePoints('coal', 'p10'),
   'Preußische P 6': s3ServicePoints('coal', 'p6'),
   'Sächsische XII H2': s3ServicePoints('coal', 'xiih2'),
   'Preußische P 4.1': s3ServicePoints('coal', 'p41'),

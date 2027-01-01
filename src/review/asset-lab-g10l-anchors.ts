@@ -23,6 +23,7 @@ import {
   placedS2Parts,
   placedS7Parts,
   placedP7Parts,
+  placedP10Parts,
   placedP6Parts,
   placedXIIH2Parts,
   placedP41Parts,
@@ -91,6 +92,7 @@ function labParts(asset: LabAsset) {
   if (/^(loco:s2$|s2-model:)/.test(asset.kind)) return placedS2Parts;
   if (/^(loco:s7$|s7-model:)/.test(asset.kind)) return placedS7Parts;
   if (/^(loco:p7$|p7-model:)/.test(asset.kind)) return placedP7Parts;
+  if (/^(loco:p10$|p10-model:)/.test(asset.kind)) return placedP10Parts;
   if (/^(loco:p6$|p6-model:)/.test(asset.kind)) return placedP6Parts;
   if (asset.kind.startsWith('xiih2-model:')) return placedXIIH2Parts;
   if (asset.kind.startsWith('p41-model:')) return placedP41Parts;

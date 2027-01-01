@@ -19,6 +19,35 @@ export function cabWindow(
       : point(x + (u * width) / 0.59, y, short ? cabWindowZ(z) : z);
   return windowShapes(at, front, glazed, front ? s < 0 : s > 0);
 }
+export function sideCabWindow(
+  x: number,
+  s: number,
+  glazed: boolean,
+  width: number,
+  height: number,
+) {
+  return windowShapes(
+    (u, z) =>
+      point(
+        x + (u * width) / 0.59,
+        s * 1.35,
+        2.85 + ((z - 2.85) * height) / 0.806,
+      ),
+    false,
+    glazed,
+    s > 0,
+  );
+}
+export function ovalFrontWindow(s: number, inner: number, outer: number) {
+  const centre = (inner + outer) / 2;
+  const scale = (outer - inner) / 0.564;
+  return windowShapes(
+    (u, z) => point(-0.32, s * (centre + u * scale), z),
+    true,
+    true,
+    s < 0,
+  );
+}
 function windowShapes(
   at: (u: number, z: number) => ReturnType<typeof point>,
   front: boolean,

@@ -40,6 +40,10 @@ export const prussianPassengerServices = {
     tractiveEffort: 98,
     info: 'Vierzylinder-Verbundlok für schwere Personenzüge im Hügelland bis 90 km/h. Der Tender fasst 16 m³ Wasser und 5 t Kohle.',
   },
+  'P 10': {
+    categories: ['D', 'E', 'P', 'Lz'],
+    info: 'Dreizylinderlok für schwere Schnell- und Personenzüge bis 110 km/h. Der Tender fasst 31,5 m³ Wasser und 7 t Kohle. Ab 1922 für die Reichsbahn gebaut, hier in fiktiver K.P.E.V.-Lackierung.',
+  },
   'P 8': {
     categories: ['D', 'E', 'P', 'Msdz', 'Eg', 'Lz'],
     info: 'Vielseitige Personenzuglok, eine der meistgebauten deutschen Dampflokomotiven. Zieht Personen- und Eilzüge; rückwärts nur langsam.',

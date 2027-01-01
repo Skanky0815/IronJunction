@@ -20,6 +20,7 @@ import {
   S2,
   S7,
   P7,
+  P10,
   P6,
   XIIH2,
   P41,
@@ -74,6 +75,7 @@ const express = new Map([
   ['Preußische S 2', S2],
   ['Preußische S 7', S7],
   ['Preußische P 7', P7],
+  ['Preußische P 10', P10],
   ['Preußische P 6', P6],
   ['Sächsische XII H2', XIIH2],
   ['Preußische P 4.1', P41],
@@ -190,7 +192,7 @@ for (const [model, g] of express)
       ...g.tenderAxles,
       ...g.drivers,
       ...g.leading,
-      ...(g === S7 ? [S7.trailing] : []),
+      ...(g === S7 ? [S7.trailing] : g === P10 ? [P10.trailing] : []),
     ].map((x) => x + g.shift),
   );
 for (const [model, g] of Object.entries({

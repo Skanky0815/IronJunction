@@ -241,6 +241,7 @@ function labExpress(asset: LabAsset) {
   if (key === 's2') return express.createS2;
   if (key === 's7') return express.createS7;
   if (key === 'p7') return express.createP7;
+  if (key === 'p10') return express.createP10;
   if (key === 'p6') return express.createP6;
   if (asset.kind.startsWith('xiih2-model:')) return express.createXIIH2;
   if (asset.kind.startsWith('p41-model:')) return express.createP41;
