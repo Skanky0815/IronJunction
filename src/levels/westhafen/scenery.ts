@@ -71,7 +71,7 @@ type QuayPosition = (x: number, y: number) => Point;
 
 function drawShipping(plan: Layout, at: QuayPosition, along: number) {
   for (const x of [40, 160]) {
-    plan.model('barge', at(x, 9), along, WATER_LEVEL);
+    plan.model('crateBarge', at(x, 9), along, WATER_LEVEL);
     plan.model('bargeLines', at(x, 0), along, WATER_LEVEL);
   }
   plan.model('steamer', at(100, 7.5), along, WATER_LEVEL);

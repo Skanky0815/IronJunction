@@ -155,26 +155,36 @@ export function craneTip(): Vec3 {
   return jibPoint(1, 0);
 }
 
-function rigging(hookHeight: number) {
+function rigging() {
   const apex = point(0, -2.2, DECK + 5.6),
-    tip = craneTip(),
-    hook = point(tip.x, tip.y, hookHeight);
+    tip = craneTip();
   return [
     ...[-1, 1].map((side) =>
       bar(point(side * 1.4, -2.4, DECK + 3.1), apex, 0.08),
     ),
     bar(apex, tip, 0.025, STEEL_DARK),
     bar(apex, point(0, -3.3, DECK + 2), 0.025, STEEL_DARK),
+  ];
+}
+export function craneHoist(hookHeight: number) {
+  const tip = craneTip(),
+    hook = point(tip.x, tip.y, hookHeight);
+  return [
     bar(tip, hook, 0.02, STEEL_DARK),
     steel(tip.x - 0.2, tip.y - 0.2, hook.z - 0.5, 0.4, 0.4, 0.5, STEEL_DARK),
   ];
 }
 
-export function craneJib(hookHeight = 2.2): Part[] {
+export function craneJib(hookHeight: number | null = 2.2): Part[] {
   return [
     part('jib-chords', jibChords()),
     part('jib-lattice', jibLattice()),
-    part('rigging', rigging(hookHeight)),
+    part(
+      'rigging',
+      hookHeight === null
+        ? rigging()
+        : [...rigging(), ...craneHoist(hookHeight)],
+    ),
   ];
 }
 

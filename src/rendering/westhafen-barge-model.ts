@@ -1,3 +1,4 @@
+import { freightCrate, CRATE_SIZES } from './luggage-crate';
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
 import { box, surface } from './platform-primitives';
@@ -25,16 +26,27 @@ function hull() {
   });
 }
 
-function deck(grain: boolean) {
+function cargo(grain: boolean | 'crates') {
+  if (grain === 'crates')
+    return [-7, -5.7, -4.4, -3.1, -1.8, 1.8, 3.1, 4.4, 5.7, 6.9].flatMap((x) =>
+      [-1.2, -0.38, 0.44].flatMap((y) =>
+        freightCrate(x - 0.55, y, 0.94, CRATE_SIZES.large),
+      ),
+    );
+  return [
+    grain
+      ? box(-8.1, -1.42, 0.94, 15.6, 2.84, 0.42, 0xc99d54)
+      : box(-8.1, -1.42, 0.94, 15.6, 2.84, 0.4, 0x544d42, 'coal'),
+  ];
+}
+function deck(grain: boolean | 'crates') {
   return [
     surface(
       HULL.map(([x, y]) => point(x, y, 0.94)),
       PLANK,
       'platformWood',
     ),
-    grain
-      ? box(-8.1, -1.42, 0.94, 15.6, 2.84, 0.42, 0xc99d54)
-      : box(-8.1, -1.42, 0.94, 15.6, 2.84, 0.4, 0x544d42, 'coal'),
+    ...cargo(grain),
     ...[-1.52, 1.4].map((y) =>
       box(-8.2, y, 0.94, 15.8, 0.12, 0.55, PLANK, 'platformWeatheredWood'),
     ),
@@ -45,7 +57,7 @@ function deck(grain: boolean) {
   ];
 }
 
-export function westhafenBargeParts(grain = false): Part[] {
+export function westhafenBargeParts(grain: boolean | 'crates' = false): Part[] {
   return [
     {
       id: 'westhafen:barge',

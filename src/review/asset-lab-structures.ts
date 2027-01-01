@@ -86,6 +86,7 @@ const LABELS = {
   grain: 'Getreidekahn',
   grainLines: 'Festmacher · Getreidekahn',
   barge: 'Lastkahn',
+  crateBarge: 'Lastkahn · Stückgut',
   steamer: 'Küstendampfer mit Ladebäumen',
   tug: 'Dampfschlepper',
   craneWest: 'Portalkran mit Stückgut · West',

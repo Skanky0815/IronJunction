@@ -86,6 +86,7 @@ const MODELS = {
   grain: () => westhafenBargeParts(true),
   grainLines: () => moorings(8, 4.3, 0.96, 5),
   barge: westhafenBargeParts,
+  crateBarge: () => westhafenBargeParts('crates'),
   steamer: steamerParts,
   tug: tugParts,
   craneWest: () => loadingCrane(2.38),

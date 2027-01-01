@@ -1,3 +1,4 @@
+import { focusHarbour } from './harbour-focus';
 import { focusExchange } from './world-view-platform';
 import { quarryBuilding } from './quarry-placement';
 import { objectSite } from './object-placement';
@@ -364,6 +365,7 @@ const businessAngles: Record<string, number> = {
   ladehof: -0.24,
 };
 function focusBusiness(ctx: WorldContext, camera: Camera, level: string) {
+  if (focusHarbour(ctx, camera, level)) return true;
   if (level.startsWith('werkhof-')) return focusYard(ctx, camera, level);
   if (!level.startsWith('betrieb-')) return false;
   const place = workplaces(ctx.network).find(

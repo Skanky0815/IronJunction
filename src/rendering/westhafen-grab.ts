@@ -1,3 +1,4 @@
+import { loadingTarget } from './harbour-operations';
 import type { StockSource } from '../levels/stock-displays';
 import { sourceLevel, STOCK_STEPS } from './stock-levels';
 import { beltLoads } from './westhafen-conveyor';
@@ -13,18 +14,22 @@ import type { Point } from '../shared/types';
 
 const steel = 0x474e49;
 type Frame = ReturnType<typeof grabFrame>;
-export function grabFrame(time: number, index: number, share = 1) {
-  if (share <= 0)
-    return { y: -10.5, z: 10.95, open: 1, pour: 0, loaded: false };
+function grabClock(time: number, index: number) {
   const clock = time + index * 11;
   const period = 34 + index * 2;
   const cycle = Math.floor(clock / period);
   const t = (clock % period) - variation(cycle * 97 + index) * 6;
+  return { cycle, t };
+}
+export function grabFrame(time: number, index: number, share = 1, target = 0) {
+  if (share <= 0)
+    return { y: -10.5, z: 10.95, open: 1, pour: 0, loaded: false };
+  const { t } = grabClock(time, index);
   const ramp = (start: number, duration: number) => {
     const f = Math.max(0, Math.min(1, (t - start) / duration));
     return f * f * (3 - 2 * f);
   };
-  const target = cycle % 2 === index % 2 ? 6 : 0;
+
   const travel = ramp(9, 6) - ramp(20, 6);
   const y = -10.5 + (target + 10.5) * travel;
   const z = 10.95 - (6.12 + 4.98 * (1 - share)) * (ramp(0, 3.8) - ramp(5, 4));
@@ -81,16 +86,29 @@ function spilling(pour: number) {
   return shapes;
 }
 
-export function grabParts({ y, z, open, loaded, pour }: Frame): Part[] {
-  const shapes: Part['shapes'] = [
-    ...jaw(1, open),
-    ...jaw(-1, open),
-    ...spilling(pour),
-    tube(point(-1.42, 0, 1.45), point(1.42, 0, 1.45), 0.15, steel, 'iron'),
-    box(-2.35, -1.15, 13 - z, 4.7, 2.3, 0.82, 0xad7240, 'iron'),
-  ];
-  if (loaded)
-    shapes.push(box(-1.1, -0.67, 0.32, 2.2, 1.34, 0.73, 0x252627, 'coal'));
+function stream(y: number, pour: number) {
+  const shapes: Part['shapes'] = [];
+  if (pour <= 0 || pour >= 1) return shapes;
+  for (let i = 0; i < 32; i++) {
+    const u = pour * 1.9 - variation(i + 94) * 0.9;
+    if (u < 0 || u > 1) continue;
+    shapes.push(
+      box(
+        variation(i) * 0.56 - 0.39,
+        y + variation(i + 67) * 0.56 - 0.39,
+        6.72 - 4.45 * u * u,
+        0.2,
+        0.19,
+        0.23,
+        0x262724,
+        'coal',
+      ),
+    );
+  }
+  return shapes;
+}
+function suspension(z: number) {
+  const shapes: Part['shapes'] = [];
   for (const x of [-1, 1]) {
     shapes.push(
       tube(point(x, 0, 1.45), point(x, 0, 13 - z), 0.053, steel, 'iron'),
@@ -105,7 +123,26 @@ export function grabParts({ y, z, open, loaded, pour }: Frame): Part[] {
       ),
     );
   }
-  return [{ id: 'grab', origin: point(0, y, z), shapes }];
+  return shapes;
+}
+export function grabParts(
+  { y, z, open, loaded, pour }: Frame,
+  flow = 0,
+): Part[] {
+  const shapes: Part['shapes'] = [
+    ...jaw(1, open),
+    ...jaw(-1, open),
+    ...spilling(pour),
+    tube(point(-1.42, 0, 1.45), point(1.42, 0, 1.45), 0.15, steel, 'iron'),
+    box(-2.35, -1.15, 13 - z, 4.7, 2.3, 0.82, 0xad7240, 'iron'),
+  ];
+  if (loaded)
+    shapes.push(box(-1.1, -0.67, 0.32, 2.2, 1.34, 0.73, 0x252627, 'coal'));
+  shapes.push(...suspension(z));
+  const model = [{ id: 'grab', origin: point(0, y, z), shapes }];
+  if (flow > 0 && flow < 1)
+    model.push({ id: 'discharge', origin: point(), shapes: stream(y, flow) });
+  return model;
 }
 
 export type LoaderSite = Point & {
@@ -141,8 +178,11 @@ export function mountLoaders(ctx: WorldContext, sites: LoaderSite[]) {
     paint(
       ctx,
       loader,
-      pivot.kind === 'conveyor' ? beltLoads() : grabParts(grabFrame(0, index)),
+      pivot.kind === 'conveyor'
+        ? beltLoads()
+        : grabParts(grabFrame(0, index, 0)),
     );
+    layer.visible = pivot.kind !== 'conveyor';
     ctx.layers.world.addChildAt(
       layer,
       ctx.layers.world.getChildIndex(ctx.layers.rails) + 1,
@@ -168,6 +208,34 @@ function moveBelt({ layer, pivot }: Loader, time: number, active: boolean) {
   layer.position.set(x, y);
   return true;
 }
+
+function moveGrab(
+  ctx: WorldContext,
+  loader: Loader,
+  time: number,
+  enabled: boolean,
+) {
+  const { index, pivot } = loader;
+  const s = ctx.props.current.state;
+  const { cycle, t } = grabClock(time, index);
+  const target = enabled ? loadingTarget(s, pivot, cycle) : undefined;
+  const share =
+    target === undefined ? 0 : sourceLevel(s, pivot.source) / STOCK_STEPS;
+  const frame = grabFrame(time, index, share, target);
+  const flow = share > 0 ? (t - 16.5) / 3 : 0;
+  const key = [
+    frame.y,
+    frame.z,
+    frame.open,
+    frame.loaded,
+    frame.pour,
+    flow > 0 && flow < 1 ? flow : 0,
+  ].join('/');
+  if (loader.key === key) return false;
+  loader.key = key;
+  paint(ctx, loader, grabParts(frame, flow));
+  return true;
+}
 export function animateLoaders(
   ctx: WorldContext,
   view: CameraView,
@@ -175,25 +243,22 @@ export function animateLoaders(
   reduced: boolean,
 ) {
   let changed = false;
+  const s = ctx.props.current.state;
+  const enabled = !reduced && view.scale >= 3;
   for (const loader of fleets.get(ctx) ?? []) {
-    const { pivot, index } = loader;
-    if (!visibleNear(view, ctx.element, pivot, 40)) continue;
-    const share =
-      sourceLevel(ctx.props.current.state, pivot.source) / STOCK_STEPS;
-    if (pivot.kind === 'conveyor') {
-      if (moveBelt(loader, reduced ? 0 : time, share > 0)) changed = true;
+    const { pivot } = loader;
+    if (
+      !ctx.props.current.cabLook &&
+      !visibleNear(view, ctx.element, pivot, 40)
+    )
       continue;
-    }
-    const frame = grabFrame(
-      reduced ? 0 : Math.floor(time * 24) / 24,
-      index,
-      share,
-    );
-    const key = JSON.stringify(frame);
-    if (key === loader.key) continue;
-    loader.key = key;
-    paint(ctx, loader, grabParts(frame));
-    changed = true;
+    if (pivot.kind === 'conveyor') {
+      const active =
+        enabled &&
+        s.economy.industries.find((i) => i.id === pivot.source.site)?.recipes[0]
+          ?.status === 'active';
+      if (moveBelt(loader, time, active)) changed = true;
+    } else if (moveGrab(ctx, loader, time, enabled)) changed = true;
   }
   return changed;
 }
