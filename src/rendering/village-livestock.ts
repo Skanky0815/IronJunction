@@ -41,24 +41,35 @@ function body(horse: boolean, coat: number, seed: number) {
   );
 }
 
-function legs(horse: boolean, coat: number, side: number, walk = 0) {
+function gait(walk: number, side: number, dir: number, trot?: number) {
+  const u = Math.max(
+    0,
+    Math.min(1, walk - (side > 0 ? 1 : 0) - (dir > 0 ? 0.5 : 0)),
+  );
+  if (trot === undefined)
+    return {
+      stride: 0.34 * (u * u * (3 - 2 * u) - walk / 2.5),
+      lift: Math.sin(Math.PI * u),
+    };
+  const a = 2 * Math.PI * (trot + side * 0.25 + dir * 0.125);
+  return { stride: 0.23 * Math.sin(a), lift: Math.max(0, Math.cos(a)) };
+}
+function legs(
+  horse: boolean,
+  coat: number,
+  side: number,
+  walk = 0,
+  trot?: number,
+) {
   return sides.flatMap((dir) => {
     const x = dir * 0.53,
       y = side * 0.19;
-    const u = Math.max(
-      0,
-      Math.min(1, walk - (side > 0 ? 1 : 0) - (dir > 0 ? 0.5 : 0)),
-    );
-    const stride = 0.34 * (u * u * (3 - 2 * u) - walk / 2.5);
-    const ankle = point(
-      x + dir * side * 0.085 + stride,
-      y,
-      0.14 + 0.09 * Math.sin(Math.PI * u),
-    );
+    const { stride, lift } = gait(walk, side, dir, trot);
+    const ankle = point(x + dir * side * 0.085 + stride, y, 0.14 + 0.09 * lift);
     const knee = point(
       x + (dir < 0 ? -0.13 : 0.01) + stride * 0.5,
       y,
-      0.49 + 0.04 * Math.sin(Math.PI * u),
+      0.49 + 0.04 * lift,
     );
     const thigh = point(x + (dir < 0 ? 0.075 : 0), y, 0.81);
     return [
@@ -141,13 +152,14 @@ export function animal(
   grazing = seed % 2,
   walk = 0,
   swish = 0,
+  trot?: number,
 ) {
   const coat = coatColor(horse, seed);
   const tail = point(-0.99, 0.05 + 0.31 * swish, 0.52 + 0.08 * swish ** 2);
   return [
     ...body(horse, coat, seed),
     ...head(horse, coat, grazing),
-    ...sides.flatMap((s) => legs(horse, coat, s, walk)),
+    ...sides.flatMap((s) => legs(horse, coat, s, walk, trot)),
     tube(
       point(-0.75, 0, horse ? 1.46 : 1.27),
       tail,

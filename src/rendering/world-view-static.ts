@@ -39,7 +39,9 @@ export async function drawStaticLayout(
   const scenery = scenePlan(ctx.network);
   const local = !networkLevel(ctx.network)?.map.terrain.raster;
   const level = developmentLevel();
-  const plain = local || (!!level && level !== 'hoerprobe-schulhof');
+  const plain =
+    local ||
+    (!!level && level !== 'hoerprobe-schulhof' && level !== 'leben-fuhrwerk');
   const sites = timed('vegetationPlan', () =>
     scenery?.forest && (!plain || local) ? planWoodland(ctx) : [],
   );

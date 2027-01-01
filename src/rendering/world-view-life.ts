@@ -1,3 +1,5 @@
+import { createTownLife } from './town-life';
+import { createDepotLife } from './depot-life';
 import { graze } from './pasture-life';
 import { createPlatformLife } from './world-view-platform';
 import type { GameState } from '../shared/types';
@@ -82,9 +84,13 @@ function mount(ctx: WorldContext, place: Workplace) {
 
 export function createWorkLife(ctx: WorldContext) {
   const scenes = workplaces(ctx.network).map((p) => mount(ctx, p));
+  const depot = createDepotLife(ctx),
+    town = createTownLife(ctx);
   const platform = createPlatformLife(ctx);
   return (s: GameState, view: CameraView, time: number, reduced: boolean) => {
     let changed = platform(s, view, reduced);
+    changed = depot(s, view, reduced) || changed;
+    changed = town(view, s.paused ? s.time : time, reduced) || changed;
     changed = graze(ctx, view, s.paused ? s.time : time, reduced) || changed;
     for (const scene of scenes)
       changed = scene(s, view, time, reduced) || changed;

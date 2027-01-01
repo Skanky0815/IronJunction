@@ -1,3 +1,4 @@
+import { carriage } from './town-carriage';
 import { platformExample } from './platform-life';
 import { coalDealer } from './coal-dealer-life';
 import { skids, crosscut, logDispatch } from './timber-yard-life';
@@ -228,6 +229,7 @@ export function cycleFrames(
 }
 
 export const workExamples = {
+  carriage,
   platformMail: platformExample('mail'),
   platformBags: platformExample('luggage'),
   platformGuest: platformExample('traveller'),

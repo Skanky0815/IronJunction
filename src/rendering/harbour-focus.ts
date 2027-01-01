@@ -1,3 +1,4 @@
+import { focusLife } from './life-focus';
 import { vehiclePoses } from '../simulation/track';
 import { paddocks } from '../levels/westhafen/fields';
 import { quayWorld } from '../levels/quay';
@@ -7,6 +8,7 @@ import type { Camera } from './world-view-camera';
 import type { WorldContext } from './world-view-types';
 
 export function focusHarbour(ctx: WorldContext, camera: Camera, level: string) {
+  if (focusLife(ctx, camera, level)) return true;
   if (level.startsWith('weide-')) return focusPasture(ctx, camera, level);
   if (level.startsWith('hof-')) {
     const wagon = vehiclePoses(ctx.props.current.state)[0];
@@ -17,6 +19,9 @@ export function focusHarbour(ctx: WorldContext, camera: Camera, level: string) {
     ctx.element.dataset.testLevel = level;
     return true;
   }
+  return focusQuay(ctx, camera, level);
+}
+function focusQuay(ctx: WorldContext, camera: Camera, level: string) {
   const quay = ctx.network.quay;
   const dock = level.startsWith('betrieb-kaikran');
   if (!quay || (!dock && level !== 'betrieb-k2' && level !== 'betrieb-k3'))
