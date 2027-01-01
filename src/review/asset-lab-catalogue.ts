@@ -5,7 +5,8 @@ import { altonaCatalogue } from './asset-lab-glaskasten';
 import { localCatalogue } from './asset-lab-local';
 import { ptlCatalogue } from './asset-lab-ptl';
 import { s36Catalogue } from './asset-lab-s36';
-import { wt5Catalogue, t18Catalogue } from './asset-lab-t18';
+import { t18Catalogue } from './asset-lab-t18-catalogue';
+import { wt5Catalogue } from './asset-lab-t18';
 import { beerCatalogue } from './asset-lab-beer-setup';
 import { objectKeys } from '../levels/objects';
 import { nmCatalogue } from './asset-lab-nm';
@@ -105,6 +106,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...ptlCatalogue(),
   ...altonaCatalogue(),
   ...t18Catalogue(),
+  ...t18Catalogue('elsass'),
   ...wt5Catalogue('vib'),
   ...wt5Catalogue(),
   ...t18Catalogue('baden'),

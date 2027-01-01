@@ -2,7 +2,7 @@ import { placedVib, vibSigns } from '../rendering/vib-model';
 import { VIB } from '../shared/vib-geometry';
 import { placedWt5, wt5Signs } from '../rendering/wt5-model';
 import { WT5 } from '../shared/wt5-geometry';
-import { t18Models } from '../shared/t18-geometry';
+import { t18Views, labSerial } from './asset-lab-t18-catalogue';
 import { VIC } from '../shared/vic-geometry';
 import { placedVic } from '../rendering/vic-model';
 import { vicSigns } from '../rendering/vic-signs';
@@ -42,19 +42,15 @@ const isWt5 = (a: LabAsset) =>
 const vicSetup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'vic';
-function labSerial(fallback: string) {
-  const value =
-    typeof location === 'undefined'
-      ? null
-      : new URLSearchParams(location.search).get('nummer');
-  return value && /^\d{1,5}$/.test(value) ? value : fallback;
-}
 const isVic = (a: LabAsset) => a.kind.startsWith('vic:');
 const variantOf = (a: LabAsset) =>
   t18Variant(
-    a.kind === 'loco:t18-wuerttemberg' || a.kind.startsWith('t18-wuerttemberg:')
-      ? 'wuerttemberg'
-      : 'preussen',
+    a.kind.startsWith('t18-elsass:') || a.kind === 'loco:t18-elsass'
+      ? 'elsass'
+      : a.kind === 'loco:t18-wuerttemberg' ||
+          a.kind.startsWith('t18-wuerttemberg:')
+        ? 'wuerttemberg'
+        : 'preussen',
   );
 const engine = (a: LabAsset) =>
   isVib(a)
@@ -67,7 +63,11 @@ const engine = (a: LabAsset) =>
 const comparison = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 't18-vergleich';
+const elSetup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 't18el';
 export const t18Setup = () =>
+  elSetup() ||
   wt5Setup() ||
   comparison() ||
   vicSetup() ||
@@ -89,15 +89,6 @@ export function t18Zoom() {
     return Math.min((v.clientWidth - 40) / 17, (v.clientHeight - 60) / 12);
   return Math.min((v.clientWidth - 24) / 34, (v.clientHeight - 30) / 19);
 }
-const t18Views: Record<string, string> = {
-  model: 'Schrägansicht',
-  cab: 'Führerstand',
-  side: 'Seitenansicht',
-  chassis: 'Fahrwerk',
-  front: 'Front',
-  rear: 'Heck',
-};
-
 export function wt5Catalogue(
   key: 'wt5' | 'vib' = 'wt5',
 ): Record<string, Definition> {
@@ -117,33 +108,6 @@ export function wt5Catalogue(
           model: g.model,
           number,
           length: g.length,
-        }),
-      },
-    ]),
-  );
-}
-export function t18Catalogue(
-  region: 'preussen' | 'wuerttemberg' | 'baden' = 'preussen',
-): Record<string, Definition> {
-  const baden = region === 'baden',
-    wuerttemberg = region === 'wuerttemberg';
-  const { number } = t18Variant(region);
-  return Object.fromEntries(
-    Object.entries(t18Views).map(([variant, label]) => [
-      (baden ? 'vic:' : wuerttemberg ? 't18-wuerttemberg:' : 't18:') + variant,
-      {
-        label:
-          (baden ? 'VI c · ' + labSerial(VIC.serial) + ' · ' : number + ' · ') +
-          label,
-        prefix: baden ? 'VIc-' : 'T18-',
-        category: 'vehicle',
-        object: { type: baden ? 'vic' : 't18', variant },
-        vehicle: () => ({
-          ...sampleFleet()['lok-01'],
-          administration: region,
-          model: region === 'baden' ? VIC.model : t18Models[region],
-          number: baden ? labSerial(VIC.serial) : number,
-          length: baden ? VIC.length : 14.8,
         }),
       },
     ]),
@@ -169,6 +133,11 @@ function comparisonAssets(): LabAsset[] {
 }
 export function t18Defaults(): LabAsset[] {
   if (wt5Setup()) return wt5Defaults();
+  if (elSetup())
+    return standardViews().map((a) => ({
+      ...a,
+      kind: a.kind.replace('t18:', 't18-elsass:'),
+    }));
   if (comparison()) return comparisonAssets();
   if (vicSetup() && t18CabSetup())
     return [{ id: 'F01', kind: 'vic:cab', x: 3.38, y: 2.48, angle: 0.37 }];
@@ -185,6 +154,9 @@ export function t18Defaults(): LabAsset[] {
     return [{ id: 'F01', kind: 't18:cab', x: 3.74, y: 2.48, angle: 0.37 }];
   if (t18HatchSetup())
     return [{ id: 'K01', kind: 't18:model', x: -0.35, y: 1, angle: 0.36 }];
+  return standardViews();
+}
+function standardViews(): LabAsset[] {
   return [
     { id: 'A01', kind: 't18:model', x: -8.3, y: -3.8, angle: 0.36 },
     { id: 'A02', kind: 't18:model', x: 8.3, y: -3.8, angle: Math.PI + 0.36 },
@@ -209,8 +181,9 @@ export function describeT18() {
       'Vorbild Nr. 900 · Maschinenbau-Gesellschaft Karlsruhe · 1914';
     return;
   }
-  document.querySelector('.toolbar > span')!.textContent =
-    'Preußische T 18 · 8404 · 2′C2′ h2t · 14,80 m';
+  document.querySelector('.toolbar > span')!.textContent = elSetup()
+    ? 'E.L. T 18 · 8419 · Vulcan 1917 · 2′C2′ h2t · 14,80 m'
+    : 'Preußische T 18 · 8404 · 2′C2′ h2t · 14,80 m';
   document.querySelector('footer')!.textContent = t18CabSetup()
     ? 'F01 · T 18 · Führerstand ohne Dach'
     : t18HatchSetup()
@@ -335,6 +308,7 @@ function serviceOf(a: LabAsset, state: LabState) {
 }
 
 export function t18Key() {
+  if (elSetup()) return 'ironjunction.assetLab.t18el.v1';
   if (vibSetup()) return 'ironjunction.assetLab.vib.v1';
   if (wt5Setup()) return 'ironjunction.assetLab.wt5.v1';
   if (comparison()) return 'ironjunction.assetLab.t18-vergleich.v1';
@@ -392,3 +366,5 @@ function drawSigns(a: LabAsset, obj: Container) {
     addLocoPlates(obj, signs, number, { angle, side });
   }
 }
+
+export { t18Catalogue } from './asset-lab-t18-catalogue';

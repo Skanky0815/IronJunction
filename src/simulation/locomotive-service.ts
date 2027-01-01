@@ -1,3 +1,4 @@
+import { elsassServices } from './elsass-services';
 import { oldenburgServices } from './oldenburg-services';
 import type { Railway } from '../shared/railways';
 import type { TrainCategory } from './train-categories';
@@ -280,14 +281,7 @@ export const serviceClasses: Partial<Record<Railway, Services>> = {
     VII: prussianServices['P 4.2'],
   },
   oldenburg: oldenburgServices(prussianServices),
-  elsass: {
-    'T 9.3': prussianServices['T 9.3'],
-    'T 12': prussianServices['T 12'],
-    'T 13': prussianServices['T 13'],
-    'T 14': prussianServices['T 14'],
-    'T 16': prussianServices['T 16'],
-    'T 16.1': prussianServices['T 16.1'],
-  },
+  elsass: elsassServices(prussianServices),
   wuerttemberg: {
     'T 5': {
       categories: ['P', 'E', 'Lz'],

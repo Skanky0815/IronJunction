@@ -1,0 +1,15 @@
+import type { ServiceClass } from './locomotive-service';
+export function elsassServices(prussianServices: Record<string, ServiceClass>) {
+  return {
+    'T 9.3': prussianServices['T 9.3'],
+    'T 12': prussianServices['T 12'],
+    'T 13': prussianServices['T 13'],
+    'T 14': prussianServices['T 14'],
+    'T 16': prussianServices['T 16'],
+    'T 16.1': prussianServices['T 16.1'],
+    'T 18': {
+      categories: prussianServices['T 18'].categories,
+      info: 'Die E.L. T 18 zieht Schnell-, Eil- und Personenzüge in beiden Richtungen mit bis zu 100 km/h.',
+    },
+  };
+}

@@ -18,7 +18,7 @@ import { placedT18 } from '../../src/rendering/t18-model';
 import { closed } from '../../src/rendering/t18-service';
 import { assemblyAnchor } from '../../src/rendering/modular/assembly';
 
-it.each(['preussen', 'wuerttemberg'] as const)(
+it.each(['preussen', 'wuerttemberg', 'elsass'] as const)(
   'keeps the T 18 lamp on its door and all seven axles fixed in either direction (%s)',
   (region) => {
     const build = t18Variant(region).placed;

@@ -12,6 +12,7 @@ import {
 } from '../rendering/t161-drawing';
 type PortraitProps = { number?: string; model?: string };
 function portraitVariant(model?: string) {
+  if (model === t18Models.elsass) return t18Variant('elsass');
   return model && isT18(model)
     ? t18Variant(model === t18Models.wuerttemberg ? 'wuerttemberg' : 'preussen')
     : undefined;

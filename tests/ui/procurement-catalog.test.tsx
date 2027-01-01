@@ -25,7 +25,7 @@ describe('Fahrzeugkatalog der Beschaffung', () => {
       name: 'Fahrzeugkatalog Beschaffung',
     });
     expect(catalog.textContent).toContain('Schlepptenderlok G 8.1');
-    expect(catalog.textContent).toContain('Tenderlok T 16.1');
+    expect(catalog.textContent).toContain('T 16.1 · Tenderlok');
     expect(catalog.textContent).not.toContain('Abteilwagen');
     expect(
       within(catalog).queryAllByRole('button', { name: / kaufen$/ }),
@@ -481,8 +481,12 @@ it('bietet die T 18 gemeinsam und nach Verwaltung getrennt an', () => {
   });
   expect(
     within(variants).getAllByRole('button', { name: / kaufen$/ }),
-  ).toHaveLength(2);
+  ).toHaveLength(3);
   const badges = within(screen.getByRole('group', { name: 'Bahnverwaltung' }));
+  fireEvent.click(badges.getByRole('button', { name: 'Elsaß-Lothringen' }));
+  expect(
+    screen.getByRole('button', { name: 'Elsaß-Lothringische T 18 kaufen' }),
+  ).toBeTruthy();
   fireEvent.click(badges.getByRole('button', { name: 'Württemberg' }));
   expect(
     screen.getByRole('button', { name: 'Württembergische T 18 kaufen' }),

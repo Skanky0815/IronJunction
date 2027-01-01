@@ -54,6 +54,20 @@ export const unionRows: [LocomotiveRow, 'oldenburg' | 'elsass' | 'preussen'][] =
   [
     [
       {
+        ...tenderRows.find((r) => r.key === 't18')!,
+        key: 't18-elsass',
+        serial: '8419',
+        since: 1915,
+        built: 27,
+        assumed: ['Dienstmasse', 'Leistung', 'Anfahrzugkraft', 'Vorräte'],
+        info: 'Die E.L. beschaffte 27 T 18 mit den Nummern 8401 bis 8427. Vulcan lieferte die 8419 im Jahr 1917.',
+        source:
+          'https://www.dampflokomotivarchiv.de/index.php?action=portrait&id=115955&lang=1&nav=1416142',
+      },
+      'elsass',
+    ],
+    [
+      {
         ...tenderRows.find((r) => r.key === 't93')!,
         key: 't9el',
         serial: '7051',

@@ -242,6 +242,11 @@ const LOCOS: [string, string, Builder][] = [
   ['s51', 'S 5.1', () => placedS51Parts()],
   ['ptl', ptlModels.bayern, () => ptlModel(ptlModels.bayern)()],
   ['ptl-preussen', ptlModels.preussen, () => ptlModel(ptlModels.preussen)()],
+  [
+    't18-elsass',
+    'Elsaß-Lothringische T 18',
+    () => t18Variant('elsass').placed(),
+  ],
   ['t18', 'Preußische T 18', () => t18Variant('preussen').placed()],
   [
     't18-wuerttemberg',

@@ -1,3 +1,5 @@
+import { t18Models } from '../../src/shared/t18-geometry';
+import { classAssignment } from '../../src/simulation/locomotive-assignment';
 import { T161_EL } from '../../src/shared/t161-geometry';
 import {
   placedT161Parts,
@@ -18,6 +20,7 @@ import { steamPoints } from '../../src/rendering/steam/steam-points';
 import { cityPlates } from '../../src/rendering/t11-drawing';
 
 it.each([
+  ['t18-elsass', 'T 18', 8419, 27, 0.825, 'express'],
   ['t9el', 'T 9.3', 7051, 132, 0.675, 'tank'],
   ['t161el', 'T 16.1', 8114, 6, 0.675, 'goods'],
   ['t16el', 'T 16', 8105, 12, 0.675, 'goods'],
@@ -28,7 +31,12 @@ it.each([
     const s = loadingWorld();
     s.ledger.balance = 400000;
     s.ledger.totals.Fracht = 375000;
-    const { model } = key === 't161el' ? T161_EL : cityLayouts[key];
+    const model =
+      key === 't18-elsass'
+        ? t18Models.elsass
+        : key === 't161el'
+          ? T161_EL.model
+          : cityLayouts[key].model;
     for (let i = 0; i < 2; i++)
       applyCommand(s, { type: 'buyVehicle', model, administration: 'elsass' });
     const locos = s.purchases.map(purchasedVehicle);
@@ -36,7 +44,7 @@ it.each([
       label + ' · ' + start,
       label + ' · ' + (start + 2),
     ]);
-    expect(cityNumber(key, 1, 'service')).toBe(label + ' · ' + (start + 1));
+    expect(classAssignment(s, model).number).toBe(label + ' · ' + (start + 1));
     const all = Array.from({ length: count + 4 }, (_, i) =>
       cityNumber(key, 1 + Math.floor(i / 2), i % 2 ? 'service' : 'purchase'),
     );
@@ -44,7 +52,9 @@ it.each([
     for (const v of locos) {
       expect(v.purchaseCost).toBeGreaterThan(0);
       expect(v.operatingCost).toBeGreaterThan(0);
-      expect(axlesOf(v)).toHaveLength(key.startsWith('t16') ? 5 : 4);
+      expect(axlesOf(v)).toHaveLength(
+        key === 't18-elsass' ? 7 : key.startsWith('t16') ? 5 : 4,
+      );
       expect(steamPoints(v).radius).toBe(radius);
       expect(exhaustBeats(v.model)).toBe(4);
       expect(exhaustKind(v)).toBe(kind);

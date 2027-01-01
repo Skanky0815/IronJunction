@@ -717,7 +717,7 @@ it('zeigt alle vier Länderbahnen auf derselben G-12-Karte', () => {
   }
 });
 
-it('wechselt zwischen beiden T 18 auf einer Karte', () => {
+it('wechselt zwischen drei T 18 auf einer Karte', () => {
   render(<LandingPage />);
   const card = within(
     screen.getByRole('heading', { name: 'T 18' }).closest('article')!,
@@ -726,6 +726,10 @@ it('wechselt zwischen beiden T 18 auf einer Karte', () => {
   fireEvent.click(card.getByRole('radio', { name: 'Württemberg' }));
   expect(card.getByRole('img', { name: 'Württembergische T 18' })).toBeTruthy();
   expect(card.getByTitle('Württemberg')).toBeTruthy();
+  fireEvent.click(card.getByRole('radio', { name: /Elsa/ }));
+  expect(
+    card.getByRole('img', { name: 'Elsaß-Lothringische T 18' }),
+  ).toBeTruthy();
 });
 
 it('zeigt den preußischen Glaskasten bei der PtL 2/2', () => {

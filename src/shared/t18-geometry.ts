@@ -1,16 +1,19 @@
-export const t18Keys = ['t18', 't18-wuerttemberg'];
+export const t18Keys = ['t18', 't18-wuerttemberg', 't18-elsass'];
 export const t18Models = {
   preussen: 'Preußische T 18',
+  elsass: 'Elsaß-Lothringische T 18',
   wuerttemberg: 'Württembergische T 18',
 };
 export const isT18 = (model: string) =>
-  model === t18Models.preussen || model === t18Models.wuerttemberg;
+  Object.values(t18Models).includes(model);
 export const t18Entries = <T>(value: T) => ({
   [t18Models.preussen]: value,
+  [t18Models.elsass]: value,
   [t18Models.wuerttemberg]: value,
 });
 export const t18Numbers = {
   preussen: 'T 18 · 8404',
+  elsass: 'T 18 · 8419',
   wuerttemberg: 'T 18 · 1123',
 };
 export const T18 = {
