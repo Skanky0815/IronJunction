@@ -209,13 +209,14 @@ function TenderChoice() {
       bietet die T 6 bei gleichem Tempo mehr Zugkraft. Die württembergische T 5
       zieht auch Eilzüge. Auf Nebenbahnen ziehen die preußischen T 9.1 und T 9.2
       sowie die württembergische T 9 Personen- und Nahgüterzüge mit bis zu 60
-      km/h. Die T 9.3 hat mehr Vorräte und schafft 65 km/h. Bei häufigen Halten
-      bietet die T 12 mehr Leistung als die gleich schnelle T 11. Die T 13 aus
-      Preußen, Oldenburg oder Elsaß-Lothringen zieht Nahgüterzüge und Übergaben
-      mit bis zu 45 km/h und eignet sich für schweren Rangierdienst. Die T 13.1
-      aus Preußen und Oldenburg hat bei gleichem Tempo mehr Leistung und führt
-      1.000 Liter Wasser und 500 kg Kohle zusätzlich mit. <FreightTankEngines />{' '}
-      Die badische VI b fährt bis 80 km/h, die VI c bis 90 km/h. Beide ziehen
+      km/h. Die T 9.3 fährt 65 km/h und fasst in Elsaß-Lothringen 2 t Kohle, in
+      Preußen 2,8 t. Für häufige Halte bietet die T 12 beider Bahnen mehr
+      Leistung als die gleich schnelle T 11. Die T 13 aus Preußen, Oldenburg
+      oder Elsaß-Lothringen zieht Nahgüterzüge und Übergaben mit bis zu 45 km/h
+      und eignet sich für schweren Rangierdienst. Die T 13.1 aus Preußen und
+      Oldenburg hat bei gleichem Tempo mehr Leistung und führt 1.000 Liter
+      Wasser und 500 kg Kohle zusätzlich mit. <FreightTankEngines /> Die
+      badische VI b fährt bis 80 km/h, die VI c bis 90 km/h. Beide ziehen
       Personenzüge, Nahgüterzüge und Übergaben. Die sächsische I TV übernimmt
       auch Rangierfahrten.{' '}
     </>

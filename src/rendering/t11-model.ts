@@ -1,3 +1,4 @@
+import { strasbourgParts } from './t9el-details';
 import { schwerinParts } from './t4m-model';
 import { dresdenIvParts } from './sivt-model';
 import { berggeistParts } from './svt-model';
@@ -106,7 +107,10 @@ export function placedT11Parts(
       ? schwerinParts(motion, chassis)
       : t11Parts(chassis, motion, key);
   return cityFinish(
-    placeAssembly({ id: 't11', parts }, {}).map((p) => ({
+    placeAssembly(
+      { id: 't11', parts: variant === 't9el' ? strasbourgParts(parts) : parts },
+      {},
+    ).map((p) => ({
       ...p,
       position: transform(p.position, point(), angle),
       angle: p.angle + angle,

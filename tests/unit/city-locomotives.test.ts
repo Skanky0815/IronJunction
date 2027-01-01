@@ -26,6 +26,8 @@ it.each([
   't141',
   't14',
   't14el',
+  't9el',
+  't12el',
   't10',
   't8',
   't7',
@@ -47,7 +49,7 @@ it.each([
       ? 'mecklenburg'
       : key === 't51o' || key === 't13o' || key === 't131'
         ? 'oldenburg'
-        : key === 't13el' || key === 't14el'
+        : key.endsWith('el')
           ? 'elsass'
           : key === 't9w'
             ? 'wuerttemberg'
@@ -107,6 +109,7 @@ it('gruppiert die württembergische T 9 mit der T 9.3 im Fuhrpark', () => {
   );
   expect(group?.variants.map((v) => v.label)).toEqual([
     'Preußen',
+    'Elsaß-Lothringen',
     'Württemberg',
   ]);
 });
@@ -118,6 +121,8 @@ it.each([
   't141',
   't14',
   't14el',
+  't9el',
+  't12el',
   't10',
   't8',
   't7',

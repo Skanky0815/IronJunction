@@ -108,6 +108,7 @@ const isLargeTenderLevel = (level: string) =>
   /^bay-(g34h|g55)/.test(level);
 function localLocoWidth(level: string) {
   if (/^(g83|g82|g73|g72|g71|g80|g9)/.test(level)) return 20;
+  if (/^t(9|12)el-vergleich/.test(level)) return 30;
   if (level.startsWith('t20')) return 18;
   if (isLargeTenderLevel(level)) return 23;
   if (
@@ -168,7 +169,7 @@ function focusLocalTrain(
 
 function localLocoLevel(level: string) {
   if (
-    /^(g83|g82|g73|g72|g71|g80|g9|t0|(?:t[123]|sivt|svt|xiht|t4[123m])(?:-|$)|t20)/.test(
+    /^(g83|g82|g73|g72|g71|g80|g9|t0|(?:t[123]|t9el|t12el|sivt|svt|xiht|t4[123m])(?:-|$)|t20)/.test(
       level,
     )
   )
@@ -249,6 +250,10 @@ const localIds = [
   'g80-4114',
   'g80-4115',
   't3-6101',
+  't9el-7051',
+  't9el-7052',
+  't12el-7716',
+  't12el-7717',
   't4m-714',
   't4m-715',
   'sivt-1767',

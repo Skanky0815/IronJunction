@@ -36,13 +36,9 @@ export function unionPlates(key: UnionKey): Plaque[] {
     return [front, ['emblem', -2.44, 1.3, 2.35], ['cab', -2.44, 1.3, 2]];
   return [
     front,
-    [
-      'cab',
-      -2.44,
-      1.3,
-      2.33,
-      { text: key === 't13el' ? 'E.L.' : 'G.O.E.', height: 0.122 },
-    ],
+    key === 't13el'
+      ? ['imperial', -2.44, 1.3, 2.33]
+      : ['cab', -2.44, 1.3, 2.33, { text: 'G.O.E.', height: 0.122 }],
     [
       'cab',
       -2.44,

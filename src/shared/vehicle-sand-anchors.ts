@@ -8,7 +8,7 @@ import { g34hServicePoints, G34H } from './g34h-geometry';
 import { p35nServicePoints, P35N } from './p35n-geometry';
 import { p42Entries } from './p42-family';
 import { t13Entries, t13Sand } from './t13-layout';
-import { t9Entries } from './t11-geometry';
+import { t12Entries, t9Entries } from './t11-geometry';
 import { citySand, t0Sand } from './t11-geometry';
 import { p8Entries } from './p8-geometry';
 import { earlyEntries, g12Entries } from './g12-family';
@@ -89,7 +89,7 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   ...t13Entries([anchor('sand:fill', 'body', t13Sand)]),
   ...t9Entries([anchor('sand:fill', 'body', citySand.t93)]),
 
-  'Preußische T 12': [anchor('sand:fill', 'body', citySand.t12)],
+  ...t12Entries([anchor('sand:fill', 'body', citySand.t12)]),
   [G71.model]: [
     anchor('sand:front', 'engine', {
       y: 0,

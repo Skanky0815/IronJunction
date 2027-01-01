@@ -98,16 +98,16 @@ export function twinWindows(side: number, hot: boolean) {
     ),
   ]);
 }
-export function roundedWindow(x: number, y: number) {
+export function roundedWindow(x: number, y: number, bottom = 2.78, top = 3.47) {
   const corners = [
-    [x + 0.275, 3.37],
-    [x + 0.1, 3.37],
-    [x + 0.1, 2.88],
-    [x + 0.275, 2.88],
+    [x + 0.275, top - 0.1],
+    [x + 0.1, top - 0.1],
+    [x + 0.1, bottom + 0.1],
+    [x + 0.275, bottom + 0.1],
   ];
   return [
     {
-      ...box(x, y - 0.012, 2.78, 0.375, 0.024, 0.69, T11.glass),
+      ...box(x, y - 0.012, bottom, 0.375, 0.024, top - bottom, T11.glass),
       alpha: CAB_GLASS_ALPHA,
     },
     ...corners.flatMap(([a, b], i) => {

@@ -1,7 +1,7 @@
 import { regionalKeys, regionOf } from './t3-regional';
 import { p42Keys, isP42 } from './p42-family';
 import { t13Keys, t13Model } from './t13-layout';
-import { isT9, t9Keys } from './t11-geometry';
+import { isT9, t9Keys, t12Models } from './t11-geometry';
 import { isP8, p8Keys } from './p8-geometry';
 import { isPtl, ptlKeys } from './ptl-geometry';
 import { earlyKeys, earlyKey, isG12, g12Keys } from './g12-family';
@@ -33,6 +33,12 @@ const families = [
     matches: (model: string) =>
       model === 'Preußische S 3' || model === 'Oldenburgische S 3',
     title: 'S 3 · Schlepptenderlok',
+  },
+  {
+    id: 't12',
+    keys: Object.keys(t12Models),
+    matches: (model: string) => Object.values(t12Models).includes(model),
+    title: 'T 12 · Tenderlok',
   },
   {
     id: 't14',

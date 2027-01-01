@@ -1,3 +1,4 @@
+import { LOCO_PAINT } from './loco-paint';
 import {
   enginePaint,
   mecklenburgPaint,
@@ -11,6 +12,8 @@ import type { Plaque } from './loco-plate-lettering';
 import { panelPaint } from './prussian-panel';
 const paints = {
   t4m: mecklenburgPaint,
+  t12el: enginePaint(...elsassPaint),
+  t9el: enginePaint(...elsassPaint),
   t14el: enginePaint(...elsassPaint),
   t9w: enginePaint(...wuerttembergPaint),
   t51o: enginePaint(...oldenburgPaint),
@@ -30,18 +33,31 @@ export const t9Signs: Plaque[] = [
 export function cityFinish(parts: PlacedPart[], variant: CityVariant) {
   if (
     variant !== 't4m' &&
+    variant !== 't12el' &&
+    variant !== 't9el' &&
     variant !== 't14el' &&
     variant !== 't9w' &&
     variant !== 't51o'
   )
     return parts;
   const paint = paints[variant];
-  return parts.map((part) => ({
-    ...part,
-    shapes: part.shapes
-      .filter((q) =>
-        variant === 't4m' ? q.color !== 0x0e0e11 : !panelPaint(q.color),
-      )
-      .map((q) => paint(part.id.endsWith(':rim'), q)),
-  }));
+  const red = variant === 't9el' || variant === 't12el';
+  return parts.map((part) => {
+    const suspension = red && part.id.startsWith('t11:suspension:');
+    return {
+      ...part,
+      shapes: part.shapes
+        .filter((q) =>
+          variant === 't4m' ? q.color !== 0x0e0e11 : !panelPaint(q.color),
+        )
+        .map((q) =>
+          paint(
+            part.id.endsWith(':rim'),
+            suspension && q.color === LOCO_PAINT.black
+              ? { ...q, color: LOCO_PAINT.red }
+              : q,
+          ),
+        ),
+    };
+  });
 }

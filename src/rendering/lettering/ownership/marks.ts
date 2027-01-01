@@ -7,7 +7,7 @@ import {
 } from './bavaria';
 import type { Railway } from '../../../shared/railways';
 import { coachField, coachGold, coachInk } from './coach';
-import { locoBrass, locoLight } from './locomotive';
+import { imperialBrass, locoBrass, locoLight } from './locomotive';
 import { dot, text, enamel, type Pen } from './drawing';
 import { postField, postInk } from './post';
 import { prussianInk } from './prussia';
@@ -23,6 +23,7 @@ const layers = {
   postField: [0xd9e1df, postField],
   postInk: [0x141923, postInk],
   locoField: [0x202126, (ctx: Pen) => dot(ctx, 60, 60, 59)],
+  imperialBrass: [0xd5b36c, imperialBrass],
   locoBrass: [0xd5b36c, locoBrass],
   locoLight: [0xffedb5, locoLight],
   coachField: [ivory, coachField],
@@ -54,6 +55,11 @@ export const marks = {
     name: 'Reichspost',
     height: 154,
     layers: ['postField', 'postInk'],
+  },
+  elsassLoco: {
+    name: 'E.L. · Lok',
+    height: 120,
+    layers: ['locoField', 'imperialBrass', 'locoLight'],
   },
   preussenLoco: {
     name: 'K.P.E.V. · Lok',

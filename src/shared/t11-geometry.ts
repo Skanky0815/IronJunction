@@ -1,10 +1,20 @@
-export const t9Keys = ['t93', 't9w'] as const;
+export const t12Models = {
+  t12: 'Preußische T 12',
+  t12el: 'Elsaß-Lothringische T 12',
+};
+export const t12Entries = <T>(value: T) => ({
+  [t12Models.t12]: value,
+  [t12Models.t12el]: value,
+});
+export const t9Keys = ['t93', 't9w', 't9el'] as const;
 export const t9Models = {
   t93: 'Preußische T 9.3',
+  t9el: 'Elsaß-Lothringische T 9.3',
   t9w: 'Württembergische T 9',
 };
 export const t9Entries = <T>(value: T) => ({
   [t9Models.t93]: value,
+  [t9Models.t9el]: value,
   [t9Models.t9w]: value,
 });
 export const isT9 = (model: string) => Object.values(t9Models).includes(model);
@@ -37,6 +47,13 @@ export function cityNumber(
   use: 'purchase' | 'service',
 ) {
   const offset = 2 * (index - 1) + Number(use === 'service');
+  if (key === 't9el')
+    return 'T 9.3 · ' + (offset < 132 ? 7051 + offset : 7200 + offset - 132);
+  if (key === 't12el')
+    return (
+      'T 12 · ' +
+      (offset < 25 ? 7701 + ((15 + offset) % 25) : 7800 + offset - 25)
+    );
   if (key === 'g71') return 'G 7.1 · ' + (4419 + offset);
   if (key === 'g72') return 'G 7.2 · ' + (4112 + offset);
   if (key === 'g73') return 'G 7.3 · ' + (4113 + offset);

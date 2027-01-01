@@ -8,7 +8,7 @@ import { g34hServicePoints, G34H } from './g34h-geometry';
 import { p35nServicePoints, P35N } from './p35n-geometry';
 import { p42Models, p42Entries, oldenburgCoal } from './p42-family';
 import { t13Entries, t13Coal } from './t13-layout';
-import { t9Entries } from './t11-geometry';
+import { t12Entries, t9Entries } from './t11-geometry';
 import { p8Entries } from './p8-geometry';
 import { earlyEntries, g12Entries } from './g12-family';
 import { VIB, vibServicePoints } from './vib-geometry';
@@ -85,7 +85,7 @@ const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   ]),
   ...t9Entries(t11ServicePoints('coal', 't93')),
 
-  'Preußische T 12': t11ServicePoints('coal', 't12'),
+  ...t12Entries(t11ServicePoints('coal', 't12')),
   [G72.model]: g80ServicePoints(
     'coal',
     G72.tenderDrop,

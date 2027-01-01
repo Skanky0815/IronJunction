@@ -2,11 +2,12 @@ import type { Plaque } from './loco-plate-lettering';
 import { markCanvas } from './lettering/ownership/marks';
 import { Container, Graphics, Text, Sprite, Texture } from './scene';
 
-export type PlateKind = 'front' | 'cab' | 'tender' | 'emblem';
+export type PlateKind = 'front' | 'cab' | 'tender' | 'emblem' | 'imperial';
 export const PLATE_SIZE: Record<PlateKind, number> = {
   front: 0.13,
   cab: 0.1,
   tender: 0.11,
+  imperial: 0.078,
   emblem: 0.1,
 };
 export const PLATE_COLOR = 0xd9c38b;
@@ -91,13 +92,14 @@ export function plaqueText(text: string) {
   return sign;
 }
 
-let emblemTexture: Texture | undefined;
+type LocoMark = 'preussenLoco' | 'elsassLoco';
+const emblemTextures: Partial<Record<LocoMark, Texture>> = {};
 
-export function emblemSign() {
+export function emblemSign(mark: LocoMark = 'preussenLoco') {
   const sign = new Container();
   if (typeof document === 'undefined') return sign;
-  emblemTexture ??= Texture.from(markCanvas('preussenLoco'));
-  const badge = new Sprite(emblemTexture);
+  emblemTextures[mark] ??= Texture.from(markCanvas(mark));
+  const badge = new Sprite(emblemTextures[mark]);
   badge.anchor.set(0.5);
   badge.setSize(110, 110);
   sign.addChild(badge);
@@ -105,6 +107,7 @@ export function emblemSign() {
 }
 
 export function plateSign(kind: PlateKind, number: string) {
+  if (kind === 'imperial') return emblemSign('elsassLoco');
   if (kind === 'emblem') return emblemSign();
   const { cls } = locoIdentity(number);
   if (kind === 'cab' && cls) return classSign(cls);
@@ -174,6 +177,8 @@ function canvasPanel(ctx: CanvasRenderingContext2D, w: number, h: number) {
 function canvasSign(ctx: CanvasRenderingContext2D, plate: PortraitPlate) {
   if (plate.paint !== undefined)
     return canvasText(ctx, plate.text ?? '', [0, 0], 32, 'center', plate.paint);
+  if (plate.kind === 'imperial')
+    return ctx.drawImage(markCanvas('elsassLoco'), -55, -55, 110, 110);
   if (plate.kind === 'emblem')
     return ctx.drawImage(markCanvas('preussenLoco'), -55, -55, 110, 110);
   const { cls } = locoIdentity(plate.number);

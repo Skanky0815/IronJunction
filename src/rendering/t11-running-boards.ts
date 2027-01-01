@@ -36,7 +36,7 @@ function raisedBoards() {
     ),
   ];
 }
-function board(start: number, end: number, top: number, side: number) {
+export function board(start: number, end: number, top: number, side: number) {
   const y = side > 0 ? 0.67 : -1.255;
   return [
     box(

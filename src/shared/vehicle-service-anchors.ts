@@ -8,7 +8,7 @@ import { g34hServicePoints, G34H } from './g34h-geometry';
 import { p35nServicePoints, P35N } from './p35n-geometry';
 import { p42Entries } from './p42-family';
 import { t13Entries } from './t13-layout';
-import { t9Entries } from './t11-geometry';
+import { t12Entries, t9Entries } from './t11-geometry';
 import { p8Entries } from './p8-geometry';
 import { earlyEntries, earlyTypes, g12Entries } from './g12-family';
 import { VIB, vibServicePoints } from './vib-geometry';
@@ -103,7 +103,7 @@ const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   ...t13Entries(t11ServicePoints('water', 't93')),
   ...t9Entries(t11ServicePoints('water', 't93')),
 
-  'Preußische T 12': t11ServicePoints('water', 't12'),
+  ...t12Entries(t11ServicePoints('water', 't12')),
   [G72.model]: g80ServicePoints('water', -G72.waterLift, G72.waterShift),
   [G73.model]: g80ServicePoints('water', -G73.waterLift, G73.waterShift),
   [G71.model]: g80ServicePoints('water'),

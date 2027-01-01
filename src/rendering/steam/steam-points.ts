@@ -9,7 +9,7 @@ import { t13Entries } from '../../shared/t13-layout';
 import { incline, type Inclination } from '../vehicle-grade';
 import { earlyEngineAnchors } from '../g12-model';
 import { citySteamPoints } from './city-steam';
-import { t9Entries } from '../../shared/t11-geometry';
+import { t12Entries, t9Entries } from '../../shared/t11-geometry';
 import { p8Entries } from '../../shared/p8-geometry';
 import { earlyEntries, g12Entries } from '../../shared/g12-family';
 import { earlyEngineCenter, g12 } from '../../shared/g12-geometry';
@@ -124,14 +124,14 @@ const POINTS: Record<string, SteamPoints> = {
     valve: at(-1.61, 0, 3.5),
     radius: 0.675,
   }),
-  'Preußische T 12': {
+  ...t12Entries<SteamPoints>({
     part: 'body',
     shift: 0,
     chimney: at(4.12, 0, 4.26),
     cylinder: at(2.25, 1.12, 0.9),
     valve: at(-1.9, 0, 3.94),
     radius: 0.75,
-  },
+  }),
   'Preußische T 11': {
     part: 'body',
     shift: 0,

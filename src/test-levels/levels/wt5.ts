@@ -21,6 +21,8 @@ export const levels = () =>
     ),
     ...regionalKeys.map((key) => localLevel(f, t3Regions[key])),
     localLevel(f, cityLayouts.t4m),
+    localLevel(f, cityLayouts.t9el),
+    localLevel(f, cityLayouts.t12el),
     localLevel(f, WT5),
     localLevel(f, VIB),
     localLevel(f, cityLayouts.t91),

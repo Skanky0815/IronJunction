@@ -5,6 +5,7 @@ import {
   compareT131,
   compareT13,
   compareT9,
+  compareT9el,
   compareT4m,
   compareSivt,
   compareSvt,
@@ -61,6 +62,8 @@ export const t11Zoom = () =>
   );
 export function berlinCatalogue() {
   return {
+    ...t11Catalogue('t12el'),
+    ...t11Catalogue('t9el'),
     ...t11Catalogue('t4m'),
     ...t11Catalogue('sivt'),
     ...t11Catalogue('svt'),
@@ -204,6 +207,7 @@ function retainT11(view: LabView, asset: LabAsset, object: Container) {
   retainNature(view, asset, object);
 }
 function berlinTitle() {
+  if (compareT9el()) return 'Elsaß-Lothringen · T 9.3 · 7051 und T 12 · 7716';
   if (compareT4m()) return 'Mecklenburg · T 4 · 714';
   if (compareSivt()) return 'Sachsen · IV T · Hartmann 1767 · 1906';
   if (compareSvt()) return 'Sachsen · V T · Berggeist 616 · 1878';

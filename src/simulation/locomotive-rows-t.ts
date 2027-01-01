@@ -54,6 +54,35 @@ export const unionRows: [LocomotiveRow, 'oldenburg' | 'elsass' | 'preussen'][] =
   [
     [
       {
+        ...tenderRows.find((r) => r.key === 't93')!,
+        key: 't9el',
+        serial: '7051',
+        since: 1901,
+        built: 132,
+        weight: 60.39,
+        power: 449,
+        coal: 2,
+        assumed: ['Leistung', 'Wasservorrat'],
+        info: 'Die E.L. beschaffte diese Nassdampfloks ab 1901 als D 31. Ab 1912 trugen sie die Nummern 7051 bis 7182.',
+        source: 'https://fr.wikipedia.org/wiki/T9.3_AL_et_ex-Prusse',
+      },
+      'elsass',
+    ],
+    [
+      {
+        ...tenderRows.find((r) => r.key === 't12')!,
+        key: 't12el',
+        serial: '7716',
+        since: 1910,
+        built: 25,
+        assumed: ['Dienstmasse', 'Leistung', 'Vorräte'],
+        info: 'Graffenstaden lieferte die Heißdampfloks 1910 und 1914 für den Vorortverkehr. Die 7716 stammt aus der zweiten Lieferung.',
+        source: 'https://fr.wikipedia.org/wiki/T12_AL_et_ex-Prusse',
+      },
+      'elsass',
+    ],
+    [
+      {
         ...tenderRows.find((r) => r.key === 't14')!,
         key: 't14el',
         serial: '8521',

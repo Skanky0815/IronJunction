@@ -1,5 +1,10 @@
 import { isT13, t13Layouts } from '../shared/t13-layout';
-import { T15_DROP, t9Models, T7_LOWER } from '../shared/t11-geometry';
+import {
+  T15_DROP,
+  t12Models,
+  t9Models,
+  T7_LOWER,
+} from '../shared/t11-geometry';
 import { T11 } from './t11-spec';
 const baseLayouts = {
   sivt: {
@@ -258,7 +263,7 @@ const baseLayouts = {
     height: 4.2 + T11.boilerLift,
   },
   t12: {
-    model: 'Preußische T 12',
+    model: t12Models.t12,
     tankFront: 1.5,
     cabFront: -2.28,
     chimney: 4.12,
@@ -335,6 +340,8 @@ export const cityLayouts = {
     boilerZ: 2.35,
     stroke: 0.58,
   },
+  t12el: { ...baseLayouts.t12, model: t12Models.t12el, number: 'T 12 · 7716' },
+  t9el: { ...baseLayouts.t93, model: t9Models.t9el, number: 'T 9.3 · 7051' },
   t9w: {
     ...baseLayouts.t93,
     model: t9Models.t9w,
@@ -345,13 +352,15 @@ export type CityVariant = keyof typeof cityLayouts;
 export const cityBase = (key: CityVariant): CityKey =>
   isT13(key)
     ? 't11'
-    : key === 't14el'
-      ? 't14'
-      : key === 't51o'
-        ? 't51'
-        : key === 't9w' || key === 't4m'
-          ? 't93'
-          : key;
+    : key === 't12el'
+      ? 't12'
+      : key === 't14el'
+        ? 't14'
+        : key === 't51o'
+          ? 't51'
+          : key === 't9w' || key === 't9el' || key === 't4m'
+            ? 't93'
+            : key;
 export const cityVariants = Object.keys(cityLayouts) as CityVariant[];
 export const cityKey = (model: string | undefined): CityVariant =>
   cityVariants.find((k) => cityLayouts[k].model === model) ?? 't11';

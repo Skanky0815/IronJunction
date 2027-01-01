@@ -107,6 +107,18 @@ function legend(c: Pen) {
   }
 }
 
+export function imperialBrass(c: Pen) {
+  ring(c, 56.6, 5.5);
+  mirror(c, wing);
+  head(c);
+  cut(c);
+  path(c, 'M49 42H71V55Q71 65 60 69Q49 65 49 55Z');
+  c.save();
+  c.globalCompositeOperation = 'destination-out';
+  path(c, 'M52 45H68V55Q68 62 60 66Q52 62 52 55Z', 2);
+  c.restore();
+  for (const x of [23, 97]) for (const y of [32, 88]) dot(c, x, y, 2.2);
+}
 export function locoBrass(c: Pen) {
   ring(c, 56.6, 5.5);
   mirror(c, wing);

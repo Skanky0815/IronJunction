@@ -100,8 +100,8 @@ function classPlate(lettering: Lettering, cls: string, spec: DecalSpec) {
     );
 }
 
-function emblem(lettering: Lettering, spec: DecalSpec) {
-  for (const layer of marks.preussenLoco.layers)
+function emblem(lettering: Lettering, spec: DecalSpec, imperial: boolean) {
+  for (const layer of marks[imperial ? 'elsassLoco' : 'preussenLoco'].layers)
     lettering.quads.push(spriteQuad(layer, spec, centred(55), ink(layer)));
 }
 
@@ -112,7 +112,8 @@ export function addPlate(
   spec: DecalSpec,
 ) {
   const { cls } = locoIdentity(number);
-  if (kind === 'emblem') emblem(lettering, spec);
+  if (kind === 'emblem' || kind === 'imperial')
+    emblem(lettering, spec, kind === 'imperial');
   else if (kind === 'cab' && cls) classPlate(lettering, cls, spec);
   else plaque(lettering, plateText(kind, number), spec);
 }

@@ -283,6 +283,8 @@ export const serviceClasses: Partial<Record<Railway, Services>> = {
   },
   oldenburg: oldenburgServices(prussianServices),
   elsass: {
+    'T 9.3': prussianServices['T 9.3'],
+    'T 12': prussianServices['T 12'],
     'T 13': prussianServices['T 13'],
     'T 14': prussianServices['T 14'],
   },

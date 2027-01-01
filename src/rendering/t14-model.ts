@@ -23,9 +23,7 @@ const move = (q: Part, x: number, z = 0) => ({
 export function t14Signs(el: boolean, long = false): Plaque[] {
   return [
     ['front', 0.28, 1.31, 2.32, { text: '', serial: true, height: 0.195 }],
-    el
-      ? ['cab', -3.04, 1.28, 2.29, { text: 'E.L.', height: 0.15 }]
-      : ['emblem', -3.04, 1.28, 2.29],
+    [el ? 'imperial' : 'emblem', -3.04, 1.28, 2.29],
     [
       'cab',
       -3.04,

@@ -14,7 +14,7 @@ import { p42Entries } from '../shared/p42-family';
 import { t13Entries, t13Model } from '../shared/t13-layout';
 import { unionAnchors } from './t13-model';
 import { earlyEngineCenter } from '../shared/g12-geometry';
-import { t9Entries } from '../shared/t11-geometry';
+import { t12Entries, t9Entries } from '../shared/t11-geometry';
 import { cityBase, cityKey, cityLayouts } from './t11-layout';
 import { cityAnchors } from './t11-variants';
 import { isP8, p8Entries } from '../shared/p8-geometry';
@@ -182,7 +182,7 @@ const TURNED: Record<string, [number, number]> = {
   ...t13Entries<[number, number]>([0.85, 0.08]),
   ...t9Entries<[number, number]>([0.85, 0.08]),
 
-  'Preußische T 12': [0.85, 0.08],
+  ...t12Entries<[number, number]>([0.85, 0.08]),
   'Preußische T 1': [0.85, 0.08],
   'Preußische T 2': [0.85, 0.08],
   'Preußische T 4.2': [0.85, 0.08],
