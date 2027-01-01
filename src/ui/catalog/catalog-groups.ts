@@ -1,3 +1,4 @@
+import { regionalEntry } from './wagon-entries';
 import { locomotiveFamily } from '../../shared/locomotive-families';
 import type { Railway } from '../../shared/railways';
 import { locomotiveClass } from '../../simulation/locomotive-classes';
@@ -34,7 +35,7 @@ function named(entry: CatalogEntry, family: CatalogEntry[]): CatalogEntry {
     subtitle: view.variant,
     variants: entry.variants?.map((v) => ({
       ...v,
-      view: wagonView(v.portrait.model, v.brakeCab),
+      view: v.view ?? wagonView(v.portrait.model, v.brakeCab),
     })),
   };
 }
@@ -76,7 +77,7 @@ export function catalogCards(
   for (const entry of entries) {
     if (railway && !entry.suppliers.includes(railway)) continue;
     const id = cardId(entry);
-    families.set(id, [...(families.get(id) ?? []), entry]);
+    families.set(id, [...(families.get(id) ?? []), regionalEntry(entry, railway)]);
   }
   return [...families].map(([id, f]) => card(id, f)).sort(compareCards);
 }

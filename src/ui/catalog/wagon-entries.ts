@@ -1,3 +1,4 @@
+import { A2_MODEL, a2Number, a2Variant } from '../../shared/a2';
 import { shortWagonKeys } from '../../shared/saxon-a6';
 import {
   twoAxleCompartments,
@@ -15,7 +16,7 @@ import { wagonGoods } from '../common/wagon-goods';
 import { commodityName } from '../../shared/commodity-name';
 import { localCars, releasedPlatforms } from '../../shared/bay-local-spec';
 import { workVariants, workVariant } from '../../shared/work-wagon-variants';
-import { railways } from '../../shared/railways';
+import { railwayIds, railways, type Railway } from '../../shared/railways';
 import { offers } from '../../simulation/procurement';
 import { finishedWagon } from '../../simulation/finished-vehicles';
 import { costFacts } from '../ledger/format';
@@ -109,7 +110,7 @@ function offerFacts(c: WagonClass): Fact[] {
   if (!offer) return [['Verfügbarkeit', 'nur im Katalog']];
   return [
     ...costFacts(c.model, offer.kind),
-    ['Erhältlich bei', offer.suppliers.map((id) => railways[id]).join(', ')],
+    ['Erhältlich bei', c.suppliers.map((id) => railways[id]).join(', ')],
   ];
 }
 function identity(c: WagonClass): Fact[] {
@@ -258,7 +259,13 @@ function optionalVariants(c: WagonClass) {
         : 'mit Bremserhaus',
       portrait: portrait(c),
       brakeCab: true,
-      facts: facts(c, cab.length, cab.weight, cab.assumed, 'mit'),
+      facts: facts(
+        c.key === 'g' ? { ...c, suppliers: railwayIds } : c,
+        cab.length,
+        cab.weight,
+        cab.assumed,
+        'mit',
+      ),
       info: c.info,
     },
   ];
@@ -304,4 +311,23 @@ export function wagonEntries(showcase: WagonClass[] = []): CatalogEntry[] {
       variants: variants(c),
       info: c.info,
     }));
+}
+
+export function regionalEntry(entry: CatalogEntry, railway?: Railway | null): CatalogEntry {
+  const variant = a2Variant(railway);
+  if (!railway || !variant || entry.portrait.model !== A2_MODEL) return entry;
+  const base = wagonClasses.find((c) => c.key === 'g')!;
+  const c = { ...base, ...variant, suppliers: [railway] };
+  const rows = facts(c, c.length, c.weight, [], 'ohne');
+  rows.push(['Erste Betriebsnummer', a2Number(railway)!]);
+  return {
+    ...entry,
+    suppliers: c.suppliers,
+    facts: rows,
+    variants: entry.variants?.filter((v) => !v.brakeCab).map((v) => ({
+      ...v,
+      facts: rows,
+      view: { title: c.mark, variant: 'A2 · ohne Bremserhaus', label: 'A2' },
+    })),
+  };
 }

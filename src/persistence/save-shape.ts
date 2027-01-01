@@ -33,7 +33,7 @@ import {
 import { throughBrakeRule } from '../simulation/through-formation';
 import { goodsCars } from '../simulation/through-pool';
 import { freightBaggage, fleetForVisit } from '../simulation/freight-fleet';
-import { offerFor, purchasedVehicle } from '../simulation/procurement';
+import { offerFor, orderedVehicle } from '../simulation/procurement';
 import { pickupFleet } from '../simulation/transfer-pickup';
 
 export type SaveContext = {
@@ -107,7 +107,7 @@ function knownFleet(s: GameState, base: GameState) {
   }
   for (const p of Array.isArray(s.purchases) ? s.purchases : [])
     if ((p?.visit !== null || p?.pickup) && offerFor(p?.model)) {
-      const v = purchasedVehicle(p);
+      const v = orderedVehicle(s, p);
       knownVehicles[v.id] = v;
     }
   return knownVehicles;

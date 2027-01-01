@@ -1,3 +1,4 @@
+import { A2_MODEL, a2Variant } from '../shared/a2';
 import { MAINTENANCE } from '../simulation/maintenance';
 import { matchesAdministration } from '../simulation/world-fleet';
 import { validateCoalService } from './save-coal-service';
@@ -58,8 +59,19 @@ function validateService(s: GameState, c: Consist) {
     throw Error('Lokdienst außerhalb der Lokstation.');
 }
 
+function invalidA2(v: Vehicle, b: Vehicle) {
+  if (b.model !== A2_MODEL || !a2Variant(b.administration)) return false;
+  return (
+    v.number !== b.number ||
+    v.weight !== b.weight ||
+    v.maxSpeed !== b.maxSpeed ||
+    v.capacity !== b.capacity
+  );
+}
+
 function invalidVehicle(v: Vehicle, b: Vehicle, s: GameState) {
   return (
+    invalidA2(v, b) ||
     v.length !== b.length ||
     v.kind !== b.kind ||
     v.homeStation !== b.homeStation ||

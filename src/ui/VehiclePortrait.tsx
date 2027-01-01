@@ -227,7 +227,11 @@ const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
   ommk: (v) => <OmmkPortrait vehicle={v} />,
   omk: (v) => <OmkPortrait vehicle={{ ...v, brakeCab: v.brakeCab ?? false }} />,
   g10: (v) => (
-    <G10Portrait administration={v.administration} cab={v.brakeCab ?? false} />
+    <G10Portrait
+      administration={v.administration}
+      number={v.number}
+      cab={v.brakeCab ?? false}
+    />
   ),
 };
 function PortraitImage({ vehicle }: { vehicle: PortraitVehicle }) {

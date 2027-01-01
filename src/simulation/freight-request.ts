@@ -27,7 +27,7 @@ import { hasFreightCollection } from './freight-ready';
 import {
   deliverPurchases,
   pendingPurchases,
-  purchasedVehicle,
+  orderedVehicle,
 } from './procurement';
 import { locomotiveShort, replenish } from './locomotive-classes';
 import {
@@ -101,7 +101,7 @@ function purchasePlan(
     0,
   );
   for (const p of pendingPurchases(s)) {
-    const v = purchasedVehicle(p);
+    const v = orderedVehicle(s, p);
     const extra = v.length + COUPLER_GAP;
     if (
       length + extra > limit ||

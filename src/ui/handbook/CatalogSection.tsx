@@ -45,33 +45,43 @@ function CatalogNavigation() {
   );
 }
 
+function CoveredWagons() {
+  return (
+    <>
+      G A2, Gml und G II c 13 nehmen dieselben trockenen Waren auf. Mecklenburg
+      und Oldenburg liefern den A2 ohne Bremserhaus. Der mecklenburgische G
+      fährt höchstens 60 km/h, der oldenburgische Gm 65 km/h. Der Gml fasst
+      mehr Leergut. Der II c 13 nimmt zusätzlich Expressgut auf.{' '}
+    </>
+  );
+}
+
 function FreightWagons() {
   return (
     <li>
-      <b>Güterwagen.</b> Prüfe Waren, Ladegewicht und Handbremse. G A2, Gml und
-      G II c 13 nehmen dieselben trockenen Waren auf. Der Gml fasst mehr
-      Leergut. Der II c 13 nimmt zusätzlich Expressgut auf. Für Maschinen,
-      Fahrzeuge und kurze Stahlprofile bis 14 t eignen sich auch die Rungenwagen
-      II d 5 und A4. Die sächsischen Sml und Rm haben eine Handbremse und laden
-      wie die bayerischen Rungen- und Plattformwagen bis zu 14 t Rundholz oder
-      Schnittholz. Die vierachsigen SSml laden bis zu 30 t Schnittholz oder 35 t
-      Schienen. Bei Blatt 351 und 356 wirkt die Handbremse nur mit Bremser. Der
-      Zweiachser nach Blatt 349 und der Dreiachser nach Blatt 358 I sind
-      ungebremst. Der kurze Ot und die beiden bayerischen Wagen nach Blatt 310
-      fassen jeweils 12,5 t Kohle oder Schotter. Alle drei sind ungebremst. Die
-      Wagen nach Blatt 310 nehmen auch 12 t Rundholz auf. Blatt 309 fasst 12,5 t
-      Kohle oder Schotter. Blatt 313 I und die badischen Wagen der
-      Kaiserstuhlbahn laden bis zu 10 t Kohle. Bei allen drei Bauarten kannst du
-      eine Ausführung mit Bremserhaus wählen. Die Handbremse braucht einen
-      Bremser. <SaxonFreight /> Ein Teil der Wagen nach Blatt 309 trägt eine
-      Plane. Sie wird beim Entladen automatisch gerafft und nach dem Beladen
-      wieder zugezogen. Das bayerische Drehschemelpaar Hrz nach Blatt 339 trägt
-      zusammen 20 t Rundholz. Es ist mit und ohne Bremserhaus erhältlich. Alle
-      fünf Länderbahnen bieten den Arbeitswagen X für 10 t Schotter ohne
-      Bremsstand, mit Bremserhaus oder mit Handbremsbühne an. Den V für
-      Kleinvieh gibt es mit und ohne Bremserhaus. Die sächsischen Vemgz fassen
-      15 t Vieh und haben immer eine Handbremse. Den Fischwagen kannst du bei
-      Sachsen kaufen. Er nimmt ausschließlich Fisch auf, bis zu 15 t.
+      <b>Güterwagen.</b> Prüfe Waren, Ladegewicht und Handbremse. <CoveredWagons />
+      Für Maschinen, Fahrzeuge und kurze
+      Stahlprofile bis 14 t eignen sich auch die Rungenwagen II d 5 und A4. Die
+      sächsischen Sml und Rm haben eine Handbremse und laden wie die bayerischen
+      Rungen- und Plattformwagen bis zu 14 t Rundholz oder Schnittholz. Die
+      vierachsigen SSml laden bis zu 30 t Schnittholz oder 35 t Schienen. Bei
+      Blatt 351 und 356 wirkt die Handbremse nur mit Bremser. Der Zweiachser
+      nach Blatt 349 und der Dreiachser nach Blatt 358 I sind ungebremst. Der
+      kurze Ot und die beiden bayerischen Wagen nach Blatt 310 fassen jeweils
+      12,5 t Kohle oder Schotter. Alle drei sind ungebremst. Die Wagen nach
+      Blatt 310 nehmen auch 12 t Rundholz auf. Blatt 309 fasst 12,5 t Kohle oder
+      Schotter. Blatt 313 I und die badischen Wagen der Kaiserstuhlbahn laden
+      bis zu 10 t Kohle. Bei allen drei Bauarten kannst du eine Ausführung mit
+      Bremserhaus wählen. Die Handbremse braucht einen Bremser. <SaxonFreight />{' '}
+      Ein Teil der Wagen nach Blatt 309 trägt eine Plane. Sie wird beim Entladen
+      automatisch gerafft und nach dem Beladen wieder zugezogen. Das bayerische
+      Drehschemelpaar Hrz nach Blatt 339 trägt zusammen 20 t Rundholz. Es ist
+      mit und ohne Bremserhaus erhältlich. Alle fünf Länderbahnen bieten den
+      Arbeitswagen X für 10 t Schotter ohne Bremsstand, mit Bremserhaus oder mit
+      Handbremsbühne an. Den V für Kleinvieh gibt es mit und ohne Bremserhaus.
+      Die sächsischen Vemgz fassen 15 t Vieh und haben immer eine Handbremse.
+      Den Fischwagen kannst du bei Sachsen kaufen. Er nimmt ausschließlich Fisch
+      auf, bis zu 15 t.
     </li>
   );
 }

@@ -4,9 +4,11 @@ import { mountG10Portrait } from '../rendering/g10-portrait';
 
 export function G10Portrait({
   administration,
+  number,
   cab,
 }: {
   administration?: Railway;
+  number?: string;
   cab: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null),
@@ -18,8 +20,9 @@ export function G10Portrait({
         cab,
         () => setFailed(true),
         administration,
+        number,
       ),
-    [administration, cab],
+    [administration, cab, number],
   );
   return (
     <div

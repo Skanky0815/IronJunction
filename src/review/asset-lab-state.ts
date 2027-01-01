@@ -46,7 +46,7 @@ import {
 import { omkCurveSetup } from './asset-lab-omk-curve';
 import { wagonDepthSetup } from './asset-lab-wagon-depth';
 import { omkSetup, omkStorageKey, omkDefaults } from './asset-lab-omk';
-import { g10Setup, g10Defaults, g10SideSetup } from './asset-lab-g10';
+import { g10Setup, g10Defaults, g10StorageKey } from './asset-lab-g10';
 import type { StretcherSide } from '../rendering/tracks/stretcher-model';
 import {
   wireSetup,
@@ -153,9 +153,7 @@ const BUILDING_KEY = ccSetup()
             : omkSetup()
               ? omkStorageKey()
               : g10Setup()
-                ? g10SideSetup()
-                  ? 'ironjunction.assetLab.g10Side.v2'
-                  : 'ironjunction.assetLab.g10.v2'
+                ? g10StorageKey()
                 : overheadSetup()
                   ? 'ironjunction.assetLab.quarryLoading.v3'
                   : quarrySetup()

@@ -1,4 +1,4 @@
-import { coveredLoad } from './covered-cargo';
+import { g10Load } from './g10-load';
 import { cargoDoorStates, CLOSED_CARGO_DOORS } from '../simulation/cargo-doors';
 import type { CargoDoors } from '../simulation/cargo-doors';
 import { gpuActive } from './gpu/gpu-routing';
@@ -35,7 +35,7 @@ export function createWorldG10(
       angle = gpu ? 0 : g10Direction(pose.angle);
     const object = pool.take(
       v.id,
-      `g10:${v.administration}:${v.brakeCab}:${angle}:${coveredLoad(v)}`,
+      `g10:${v.administration}:${v.number}:${v.brakeCab}:${angle}:${g10Load(v)}`,
       () => buildG10(v, selected, angle, materials, entries, wheels),
     );
     object.position.set(pose.x, pose.y);
@@ -67,7 +67,8 @@ function buildG10(
       false,
       undefined,
       v.administration,
-      coveredLoad(v),
+      g10Load(v),
+      v.number,
     ),
     old = entries.get(v.id);
   uncacheG10(object);

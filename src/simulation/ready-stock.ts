@@ -13,7 +13,7 @@ import { freightLengthLimit } from './freight-stock-train';
 import { industry } from './industries';
 import { freightPlan } from './level-freight';
 import { locomotiveClass } from './locomotive-classes';
-import { pendingPurchases, purchasedVehicle } from './procurement';
+import { pendingPurchases, orderedVehicle } from './procurement';
 import { stockAt } from './transfer-wagon-need';
 import { wagonClass } from './wagon-classes';
 
@@ -80,7 +80,7 @@ export function readyStock(s: GameState, neighbourId: string): ReadyWagon[] {
 function purchases(s: GameState, neighbourId: string): ReadyWagon[] {
   if (freightPlan(s).handover !== neighbourId) return [];
   return pendingPurchases(s)
-    .map(purchasedVehicle)
+    .map((p) => orderedVehicle(s, p))
     .map((vehicle) => ({
       id: vehicle.id,
       source: 'purchase',

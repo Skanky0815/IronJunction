@@ -1,4 +1,5 @@
-import type { Railway } from '../../shared/railways';
+import { A2_MODEL } from '../../shared/a2';
+import { railwayIds, type Railway } from '../../shared/railways';
 import { beerClass, esslingenClass } from '../../simulation/beer-class';
 import { offers } from '../../simulation/procurement';
 import type { Vehicle } from '../../shared/types';
@@ -52,7 +53,10 @@ function memberVariants(
       label: member.variants ? view.variant : view.label,
       brakeCab: 'brakeCab' in variant ? variant.brakeCab : undefined,
       facts: variant.facts,
-      suppliers: member.suppliers,
+      suppliers:
+        member.portrait.model === A2_MODEL && 'brakeCab' in variant && variant.brakeCab
+          ? railwayIds
+          : member.suppliers,
       purchasable: offered.has(variant.portrait.model),
       ...(railway &&
         variant.portrait.kind !== 'locomotive' && { administration: railway }),

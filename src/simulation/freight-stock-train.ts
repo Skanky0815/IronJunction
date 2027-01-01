@@ -4,7 +4,7 @@ import { freightBaggage } from './freight-fleet';
 import { manBrakes } from './brake-manning';
 import { freightBrakeRule } from './freight-brakes';
 import { brakeFreightPlan, plannedVehicle } from './freight-brake-planning';
-import { pendingPurchases, purchasedVehicle } from './procurement';
+import { pendingPurchases, orderedVehicle } from './procurement';
 import { COUPLER_GAP } from './track';
 import type { PlannedFreightWagon } from './freight-planning';
 import { transferPortal } from './freight-phases';
@@ -104,7 +104,7 @@ export function transferTrain(
   const limit = freightLengthLimit(s, origin);
   const purchases = pendingPurchases(s)
     .filter((p) => purchaseIds.includes(p.id))
-    .map(purchasedVehicle);
+    .map((p) => orderedVehicle(s, p));
   const formation = { origin, service, purchases, provided, limit };
   checkLength(s, formation, transfer.stockIds);
   const { stockIds, wagons } = brakedOrder(s, formation, transfer.stockIds);

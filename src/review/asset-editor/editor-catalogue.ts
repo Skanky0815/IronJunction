@@ -1,3 +1,5 @@
+import { a2Identity, a2Regions } from '../../shared/a2';
+import { railways } from '../../shared/railways';
 import { feldNumber } from '../../shared/beer-wagon';
 import { saxNStyle } from '../../shared/saxon-n';
 import { saxA1Style } from '../../shared/saxon-a1';
@@ -86,19 +88,31 @@ function otherWagonAsset(c: WagonClass): EditorAsset {
   if (c.key === 'sax15') return sax15Editor();
   return defaultWagonAsset(c);
 }
+function wagonVariants(c: WagonClass, cabs: boolean[]) {
+  const regions = c.key === 'g' ? a2Regions : [];
+  return [
+    ...cabs.map((cab) => ({
+      id: cab ? 'bremserhaus' : 'standard',
+      label: cab ? 'Mit Bremserhaus' : 'Standard',
+    })),
+    ...regions.map((id) => ({
+      id,
+      label: railways[id] + ' · ' + a2Identity(id).number,
+    })),
+  ];
+}
+
 function defaultWagonAsset(c: WagonClass): EditorAsset {
   const cabs = wagonVariantOptions(c).brakeCab;
-  const variants = cabs.map((cab) => ({
-    id: cab ? 'bremserhaus' : 'standard',
-    label: cab ? 'Mit Bremserhaus' : 'Standard',
-  }));
+  const variants = wagonVariants(c, cabs);
   const vehicle = (variant: string) =>
     wagonVehicle(
       c,
       {
         id: `editor-${c.key}`,
-        number: editorNumber(c),
-
+        ...(c.key === 'g' && (variant === 'mecklenburg' || variant === 'oldenburg')
+          ? a2Identity(variant)
+          : { number: editorNumber(c) }),
         owner: 'Asset-Editor',
       },
       {

@@ -1,3 +1,4 @@
+import { a2Regions } from '../shared/a2';
 import { summerWagons } from './wagon-classes-summer';
 import { saxNStyle } from '../shared/saxon-n';
 import { saxA1Style } from '../shared/saxon-a1';
@@ -142,6 +143,7 @@ function saxonFreight(c: WagonDraft) {
   );
 }
 function suppliersFor(c: WagonDraft): readonly Railway[] {
+  if (c.key === 'g') return [...railwayIds, ...a2Regions];
   if (saxonFreight(c)) return ['sachsen'];
   if (c.key === 'seg' || c.key === 'segcab') return ['baden'];
   if (isBadExpress(c.key) || Object.hasOwn(badenCars, c.key)) return ['baden'];

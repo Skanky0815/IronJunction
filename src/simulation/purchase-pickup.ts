@@ -5,7 +5,7 @@ import type { GameState, Purchase } from '../shared/types';
 import { EPSILON } from './economy-state';
 import { stationById, vehiclesAt } from './neighbour-stock';
 import { offstageAt } from './portals';
-import { pendingPurchases, purchasedVehicle } from './procurement';
+import { pendingPurchases, orderedVehicle } from './procurement';
 
 function stationOf(s: GameState, id: string) {
   const station = stationById(s.network, id);
@@ -36,7 +36,7 @@ function pickupReason(s: GameState, p: Purchase, pickup: boolean) {
 const parkedStatus = (name: string) => `Abholbereit · ${name}`;
 
 function park(s: GameState, p: Purchase, station: string) {
-  const v = purchasedVehicle(p);
+  const v = orderedVehicle(s, p);
   const portal = requireNeighbourPortal(s.network, station, 'inbound');
   s.vehicles[v.id] = v;
   s.consists.push({

@@ -4,7 +4,7 @@ import type { Command, GameState, Purchase } from '../../shared/types';
 import { purchaseStatus } from '../../simulation/purchase-pickup';
 import {
   pendingPurchases,
-  purchasedVehicle,
+  orderedVehicle,
 } from '../../simulation/procurement';
 import { ProcurementCatalog } from './ProcurementCatalog';
 
@@ -14,7 +14,7 @@ type PurchaseProps = { state: GameState; purchase: Purchase };
 function PurchaseRow({ state, purchase }: PurchaseProps) {
   return (
     <li>
-      {purchasedVehicle(purchase).number} · {purchaseStatus(state, purchase)}
+      {orderedVehicle(state, purchase).number} · {purchaseStatus(state, purchase)}
       {purchase.administration && ' · ' + railways[purchase.administration]}
     </li>
   );

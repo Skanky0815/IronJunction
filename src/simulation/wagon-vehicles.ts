@@ -1,3 +1,4 @@
+import { a2Variant } from '../shared/a2';
 import type { Railway } from '../shared/railways';
 import type { Vehicle } from '../shared/types';
 import { wagonSpec, type WagonClass } from './wagon-classes';
@@ -47,11 +48,13 @@ export function wagonVehicle(
     brakeCab: c.cab === 'always',
   },
 ): Vehicle {
-  if (!allowedVariant(wagonVariantOptions(c), variant))
+  const regional = c.key === 'g' && a2Variant(who.administration);
+  if ((regional && variant.brakeCab) || !allowedVariant(wagonVariantOptions(c), variant))
     throw Error(`Variante für ${c.mark} nicht zulässig.`);
   return {
     ...wagonBase(c),
     ...wagonSpec(c.model, variant.brakeCab),
+    ...(regional && { weight: regional.weight, maxSpeed: regional.maxSpeed }),
     livery: variant.livery,
     weathering: variant.weathering,
     id: who.id,

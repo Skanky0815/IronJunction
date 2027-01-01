@@ -1,4 +1,4 @@
-import { coveredCargo, type CoveredLoad } from './covered-cargo';
+import { coveredCargo, g10Crates, type CoveredLoad } from './covered-cargo';
 import { wagonDepthLayout, WAGON_ART_DEPTH } from './wagon-depth-layout';
 import { g10CouplingTriggers } from './g10-coupling-triggers';
 import { g10AttachmentAnchors, g10LampSockets } from './g10-attachment-anchors';
@@ -15,6 +15,8 @@ import { g10Walls } from './g10-walls';
 import { g10Doors } from './g10-doors';
 import { g10Roof } from './g10-roof';
 import { g10BrakeCab } from './g10-brake-cab';
+
+export type G10Load = CoveredLoad | 'partialCrates';
 
 export const G10_VARIANTS = {
   closed: 'Bremserhaus · geschlossen',
@@ -43,7 +45,7 @@ export const g10IsChassis = (variant: G10Variant) =>
   variant === 'chassis' || variant === 'plainChassis';
 export function g10Parts(
   variant: G10Variant,
-  load: CoveredLoad = displayedLoad(variant),
+  load: G10Load = displayedLoad(variant),
 ): Part[] {
   const cab = g10HasCab(variant),
     open = g10IsOpen(variant);
@@ -59,7 +61,7 @@ export function g10Parts(
           ...g10LampSockets(cab),
           ...g10BodyLayout(g10Roof(cab), cab),
           ...(cab ? g10BrakeCab() : []),
-          ...coveredCargo(load, cab ? 7 : 7.6),
+          ...(load === 'partialCrates' ? g10Crates(true) : coveredCargo(load, cab ? 7 : 7.6)),
         ]),
   ];
 }
@@ -67,7 +69,7 @@ export function placedG10Parts(
   variant: G10Variant,
   angle = 0,
   depth = WAGON_ART_DEPTH,
-  load?: CoveredLoad,
+  load?: G10Load,
 ) {
   return placeAssembly(
     { id: 'g10', parts: wagonDepthLayout(g10Parts(variant, load), depth) },

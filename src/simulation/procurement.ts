@@ -1,3 +1,4 @@
+import { a2Number, numberedOrder } from '../shared/a2';
 import { regionalNumber } from '../shared/t3-regional';
 import { oldenburgNumber } from '../shared/oldenburg-numbers';
 import { XVIIIH, xviiihNumber } from '../shared/xviiih-geometry';
@@ -38,7 +39,6 @@ import { locomotiveVehicle } from './locomotive-vehicle';
 import { OWN_FLEET, vehicleCosts } from './prices';
 import { COUPLER_GAP } from './track';
 import { MAX_VISITING_TRAIN_LENGTH } from './traffic';
-
 import { wagonClasses, type WagonClass } from './wagon-classes';
 import { wagonVehicle, loadKind } from './wagon-vehicles';
 
@@ -50,7 +50,6 @@ export type Offer = {
   price: number;
   upkeep: number;
 };
-
 function offer(
   { model, suppliers }: LocomotiveClass | WagonClass,
   kind: Vehicle['kind'],
@@ -229,6 +228,7 @@ function pairedNumber(c: WagonClass, p: Purchase) {
     return 'B ' + (100 + 2 * (p.serial - 1));
 }
 function specialNumber(c: WagonClass, p: Purchase) {
+  if (c.key === 'g') return a2Number(p.administration, p.serial);
   if (c.key === 'feld7249') return feldNumber(p.serial);
   const omk = saxA1Style(c.model);
   if (omk) return 'Omk ' + (Number(omk.number) + 2 * (p.serial - 1));
@@ -320,6 +320,10 @@ export function purchasedVehicle(p: Purchase): Vehicle {
   return wagon(goods, p);
 }
 
+export function orderedVehicle(s: GameState, p: Purchase) {
+  return purchasedVehicle(numberedOrder(p, s.purchases));
+}
+
 export function buyVehicle(
   s: GameState,
   model: string,
@@ -329,7 +333,7 @@ export function buyVehicle(
   if (reason) throw Error(reason);
   const p = order(s, model, administration);
   s.purchases.push(p);
-  const v = purchasedVehicle(p);
+  const v = orderedVehicle(s, p);
   book(
     s,
     'Beschaffung',
@@ -379,7 +383,7 @@ export function deliverPurchases(
   let length = trainLength;
   for (const p of pendingPurchases(s)) {
     if (ids && !ids.includes(p.id)) continue;
-    const v = purchasedVehicle(p);
+    const v = orderedVehicle(s, p);
     if (
       length + COUPLER_GAP + v.length >
       Math.min(limit, MAX_VISITING_TRAIN_LENGTH)

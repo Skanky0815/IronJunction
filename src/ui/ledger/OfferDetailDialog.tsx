@@ -1,3 +1,4 @@
+import { regionalEntry } from '../catalog/wagon-entries';
 import type { Railway } from '../../shared/railways';
 import type { Offer } from '../../simulation/procurement';
 import { Dialog } from '../common/Dialog';
@@ -56,7 +57,7 @@ function OfferCard({
   return entry ? (
     <CatalogDetail
       compact
-      entry={entry}
+      entry={regionalEntry(entry, administration)}
       variantId={selected?.id}
       administration={administration}
     />

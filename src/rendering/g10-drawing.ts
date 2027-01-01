@@ -1,6 +1,5 @@
-import type { CoveredLoad } from './covered-cargo';
+import { g10Plate } from './g10-plate';
 import { type Railway } from '../shared/railways';
-import { goodsPlates, ownedPlate } from './goods-wagon-plates';
 import { wagonLegends } from './goods-wagon-lettering';
 import { cacheFlat } from './gpu/gpu-routing';
 import { wallSpec } from './lettering/lettering';
@@ -24,7 +23,7 @@ import {
   g10IsChassis,
   g10HasCab,
 } from './g10-model';
-import type { G10Variant } from './g10-model';
+import type { G10Variant, G10Load } from './g10-model';
 import { paintAssemblyParts } from './modular/drawing';
 
 export function createG10(
@@ -34,13 +33,14 @@ export function createG10(
   sideView = false,
   depth = WAGON_ART_DEPTH,
   mark: Railway = 'preussen',
-  load?: CoveredLoad,
+  load?: G10Load,
+  number?: string,
 ) {
   const object = new Container(),
     parts = placedG10Parts(variant, angle, depth, load);
   const palette = g10Palette(materials),
     cab = g10HasCab(variant);
-  const view = { angle, sideView, depth, mark };
+  const view = { angle, sideView, depth, mark, number };
   const context = { object, parts, palette, cab, variant, ...view };
   const { doors, spokes, near } = movingLayers(context);
   object.addChild(spokes);
@@ -75,12 +75,13 @@ function addLettering(
   cab: boolean,
   depth: number,
   mark: Railway,
+  number?: string,
 ) {
   const legends = wagonLegends(
     object,
     angle,
     sideView,
-    ownedPlate(goodsPlates.g10(cab), mark),
+    g10Plate(cab, mark, number),
     depth,
     0.25,
   );
@@ -136,6 +137,7 @@ function restMotion(variant: G10Variant) {
 
 type G10Context = {
   mark: Railway;
+  number?: string;
   object: Container;
   parts: PlacedPart[];
   palette: MaterialPalette;
@@ -171,6 +173,7 @@ function paintG10Body({
   variant,
   depth,
   mark,
+  number,
 }: G10Context) {
   paintLayer(
     object,
@@ -179,7 +182,7 @@ function paintG10Body({
     sideView,
   );
   if (!g10IsChassis(variant))
-    addLettering(object, angle, sideView, cab, depth, mark);
+    addLettering(object, angle, sideView, cab, depth, mark, number);
 }
 
 function finishG10(

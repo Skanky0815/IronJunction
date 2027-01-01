@@ -1,3 +1,4 @@
+import { a2Number, a2Regions, a2Variant } from '../../shared/a2';
 import { summerCar } from '../../shared/saxon-summer';
 import { saxA7Style } from '../../shared/saxon-a7';
 import { saxA10Style } from '../../shared/saxon-a10';
@@ -6,7 +7,7 @@ import { isPrussianCc } from '../../shared/coach-templates';
 import { earlyCar } from '../../shared/wue-early';
 import { bay310Style, saxonStyle } from '../../shared/flat-wagon-variants';
 import { workVariant } from '../../shared/work-wagon-variants';
-import { railways } from '../../shared/railways';
+import { railwayCodes, railways } from '../../shared/railways';
 import {
   wagonClass,
   wagonClasses,
@@ -173,6 +174,12 @@ function brakeAliases(c: WagonClass, cab?: boolean) {
   return [(cab ?? c.cab === 'always') ? 'mit Bremserhaus' : 'ohne Bremserhaus'];
 }
 
+const a2Aliases = a2Regions.flatMap((id) => [
+  railways[id] + ' ' + a2Number(id),
+  railwayCodes[id] + ' ' + a2Number(id),
+  a2Variant(id)!.mark + ' A2',
+]);
+
 export function wagonMatches(model: string, query: string, cab?: boolean) {
   const c = wagonClass(model);
   if (!c) return false;
@@ -198,6 +205,7 @@ export function wagonMatches(model: string, query: string, cab?: boolean) {
     c.pattern && c.mark + ' ' + c.pattern,
     c.key === 'pfw' ? 'Gnfwl Pferdewagen' : '',
     workVariant(c.key) ? 'X Arbeitswagen' : '',
+    ...(c.key === 'g' && !cab ? a2Aliases : []),
     ...brakeAliases(c, cab),
   ];
   return aliases.some((a) => a && normalize(a).includes(q));

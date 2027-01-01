@@ -1,3 +1,5 @@
+import { a2Identity, type A2Region } from '../shared/a2';
+import { a2Catalogue, a2Defaults, a2Setup, describeA2 } from './asset-lab-a2';
 import { g10EndCatalogue } from './asset-lab-g10-end';
 import { depthCatalogue } from './asset-lab-wagon-depth';
 import { wagonFrameLength } from '../rendering/goods-wagon-frame';
@@ -10,12 +12,18 @@ import type { LabAsset } from './asset-lab-state';
 
 export const g10Setup = () =>
   typeof location !== 'undefined' &&
-  ['g10', 'g10-side'].includes(
+  ['g10', 'g10-side', 'a2'].includes(
     new URLSearchParams(location.search).get('setup') ?? '',
   );
 export const g10SideSetup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'g10-side';
+export function g10StorageKey() {
+  if (a2Setup()) return 'ironjunction.assetLab.a2.v1';
+  return g10SideSetup()
+    ? 'ironjunction.assetLab.g10Side.v2'
+    : 'ironjunction.assetLab.g10.v2';
+}
 export const g10Zoom = () =>
   Math.min(
     42,
@@ -31,6 +39,7 @@ export const g10Zoom = () =>
 export function g10Catalogue(): Record<string, Definition> {
   return {
     ...g10EndCatalogue(),
+    ...a2Catalogue((region) => prototypeVehicle(false, region)),
     ...depthCatalogue(
       Object.fromEntries(
         Object.entries(G10_VARIANTS).flatMap(([variant, label]) => [
@@ -57,18 +66,23 @@ function definitionFor(
     },
   ];
 }
-export function prototypeVehicle(brakeCab: boolean) {
-  const c = wagonClasses.find((c) => c.mark === 'G')!;
+export function prototypeVehicle(brakeCab: boolean, region?: A2Region) {
+  const c = wagonClasses.find((c) => c.key === 'g')!;
   return {
     ...wagonVehicle(
       c,
-      { id: 'lab-g10-model', number: 'Gm 41 204', owner: 'Grafikvorschau' },
+      {
+        id: 'lab-g10-model',
+        owner: 'Grafikvorschau',
+        ...(region ? a2Identity(region) : { number: 'Gm 41 204' }),
+      },
       { brakeCab, livery: c.liveries?.[0] ?? 'standard', weathering: 0 },
     ),
     length: wagonFrameLength(brakeCab),
   };
 }
 export function g10Defaults(): LabAsset[] {
+  if (a2Setup()) return a2Defaults();
   if (g10SideSetup()) return g10SideDefaults();
   return [
     { id: 'G01', kind: 'g10-model:closed', x: -7, y: -11, angle: Math.PI / 9 },
@@ -89,6 +103,7 @@ export function g10Defaults(): LabAsset[] {
 
 export function describeG10Review() {
   if (!g10Setup()) return;
+  if (a2Setup()) return describeA2();
   document.querySelector('.toolbar > span')!.textContent =
     'G10 · mit Bremserhaus 9,60 m / ohne 9,30 m · Achsstand 4,50 m';
   document.querySelector('footer')!.textContent = g10SideSetup()

@@ -593,6 +593,8 @@ Die lokale Entwicklungsaufstellung `?fahrplan=aus&aufstellung=schotter` startet 
 
 ## Raeumlicher G10 in der Kartenansicht
 
+Mecklenburg und Oldenburg liefern die kurze Ausführung derselben Wagenklasse `g`. `orderedVehicle` leitet die laufende Nummer für diese A2 aus früheren Käufen desselben Modells und derselben Verwaltung ab. Die Bestellkennung und die globale Seriennummer bleiben unverändert. Beschaffung, Lieferzug, Abholung und Spielstandprüfung verwenden dieselbe Ableitung.
+
 Der G10 benutzt denselben metrischen Baukasten in Spiel und Asset-Lab. Der Katalog fuehrt 9,30 m ohne und 9,60 m mit Bremserhaus; die Startgruppe hat beide Varianten. Die geaenderten Flottenmasse erfordern Spielstandformat 46. Grafikanker fuer Schlusszeichen, Rangierer und Kupplungsfangbereiche bleiben Metadaten; die vorhandenen Kuppelcommands und Sicherheitspruefungen sind massgebend.
 
 `world-view-g10.ts` liest Position, Richtung, Kilometerstand und Ladungsauftraege aus Snapshots. Es fuehrt keine Simulationscommands aus. Ausrichtung ist auf ein Grad gerundet, Radlauf folgt der Fahrstrecke, und die Tuer oeffnet nur bei Ladearbeit im Stillstand. Inspektor und Katalog zeichnen dieselbe Seitengeometrie kompakt per Canvas 2D. Die Dev-Aufstellung `aufstellung=g10` startet pausiert und ersetzt keinen gespeicherten Stand.

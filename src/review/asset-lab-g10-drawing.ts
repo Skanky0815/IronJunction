@@ -30,16 +30,18 @@ export function drawLabG10(view: LabView, asset: LabAsset, state: LabState) {
 }
 function g10LabCar(view: LabView, asset: LabAsset) {
   const car = new Container();
+  const entry = definition(asset.kind);
   const side = asset.kind.startsWith('g10-side:');
   const angle = side ? (Math.cos(asset.angle) < 0 ? Math.PI : 0) : asset.angle;
   car.addChild(
     comparisonTrack(angle, side),
     createG10(
-      definition(asset.kind).object!.variant as G10Variant,
+      entry.object!.variant as G10Variant,
       view.platformMaterials,
       angle,
       side,
       labWagonDepth(asset.kind),
+      entry.vehicle?.().administration,
     ),
   );
   return car;

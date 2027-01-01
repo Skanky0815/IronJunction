@@ -1,3 +1,4 @@
+import { A2_MODEL } from '../shared/a2';
 import { saxonN } from '../shared/saxon-n';
 import { a1Wagons } from './wagon-classes-a1';
 import { saxA7Styles } from '../shared/saxon-a7';
@@ -119,7 +120,8 @@ export const goodsWagons: WagonDraft[] = [
     shape: 'covered',
     mark: 'G',
     name: 'Gedeckter Güterwagen',
-    model: 'G · Gedeckter Verbandswagen',
+    model: A2_MODEL,
+    axleBase: 4.5,
     since: 1910,
     axles: 2,
     length: 9.3,

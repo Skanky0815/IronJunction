@@ -66,16 +66,22 @@ function boards(length: number) {
   ];
 }
 
-export function g10Crates() {
+export function g10Crates(partial = false) {
   return [
     wagonPart(
       'cargo:crates',
       [-1, 1].flatMap((side) => [
         ...freightCrate(-0.77, side * 0.9 - 0.31, 1.32, CRATE_SIZES.medium),
-        ...freightCrate(0.18, side * 0.97 - 0.225, 1.32, CRATE_SIZES.small),
-        ...parcel(-0.67, side * 0.9 - 0.26, 1.32 + CRATE_SIZES.medium.height),
+        ...(partial ? [] : extraCrates(side)),
       ]),
     ),
+  ];
+}
+
+function extraCrates(side: number) {
+  return [
+    ...freightCrate(0.18, side * 0.97 - 0.225, 1.32, CRATE_SIZES.small),
+    ...parcel(-0.67, side * 0.9 - 0.26, 1.32 + CRATE_SIZES.medium.height),
   ];
 }
 

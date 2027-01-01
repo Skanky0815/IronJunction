@@ -1,9 +1,8 @@
+import { g10Plate } from './g10-plate';
 import type { Railway } from '../shared/railways';
 import { markCanvas } from './lettering/ownership/marks';
 import {
   captionRows,
-  ownedPlate,
-  goodsPlates,
   markWidth,
   type WagonPlate,
 } from './goods-wagon-plates';
@@ -49,11 +48,12 @@ export function mountG10Portrait(
   cab: boolean,
   onError: () => void,
   administration?: Railway,
+  number?: string,
 ) {
   return mountWagonPortrait(
     host,
     placedG10Parts(cab ? 'closed' : 'plain'),
-    [ownedPlate(goodsPlates.g10(cab), administration)],
+    [g10Plate(cab, administration, number)],
     onError,
   );
 }
