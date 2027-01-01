@@ -52,6 +52,10 @@ export const G3 = {
   lining: 0x975e53,
 };
 
+export type G3Region = 'preussen' | 'elsass' | 'mecklenburg';
+export const G3M_RADIUS = 0.675;
+export const g3Radius = (region: G3Region) =>
+  region === 'mecklenburg' ? G3M_RADIUS : G3.radius;
 export const G3_TOP = G3.boilerZ + G3.boilerRadius;
 export const G3_CAB_HALF = 1.33;
 export const G3_EAVE = 3.45;

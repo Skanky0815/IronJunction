@@ -283,6 +283,12 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
     0.88,
     -G3_FRONT + 0.62,
   ),
+  'Mecklenburgische G 3': slots(
+    G3_TENDER_FRONT - 0.35,
+    1.45,
+    0.88,
+    -G3_FRONT + 0.62,
+  ),
 };
 export const locoSlot = (model: string, end: 1 | -1) =>
   SHUNTER_LOCO_SLOTS[model]?.[end > 0 ? 'front' : 'rear'] ?? null;

@@ -148,6 +148,7 @@ const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   ...g12Entries((r) => g12ServicePoints('water', r)),
   'Preußische G 3': g3ServicePoints('water'),
   'Elsaß-Lothringische G 3': g3ServicePoints('water'),
+  'Mecklenburgische G 3': g3ServicePoints('water'),
   ...t3Entries(() => t3ServicePoints('water')),
 };
 
@@ -195,6 +196,7 @@ const MODEL_LENGTHS: Readonly<Record<string, number>> = {
   ...g12Entries(g12Length),
   'Preußische G 3': G3_LENGTH,
   'Elsaß-Lothringische G 3': G3_LENGTH,
+  'Mecklenburgische G 3': G3_LENGTH,
 };
 
 type Pose = Point & { angle: number };

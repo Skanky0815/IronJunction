@@ -1,3 +1,4 @@
+import { type G3Region } from './g3-spec';
 import { locoShuntingSteps } from './loco-shunting-steps';
 import { G3_ENGINE_CENTER, G3_TENDER_CENTER } from '../shared/g3-geometry';
 import { optimizeG81Parts } from './g81-render-detail';
@@ -22,13 +23,13 @@ export const G3_ROOTS: Part[] = [
 export function g3Parts(
   variant: G3Variant = 'model',
   rotation = 0,
-  elsass = false,
+  region: G3Region = 'preussen',
 ) {
   const parts = [
     ...G3_ROOTS,
-    ...g3Frame(rotation, elsass),
+    ...g3Frame(rotation, region),
     ...locoShuntingSteps('Preußische G 3', 'g3', true),
-    ...g3Gear(rotation, elsass),
+    ...g3Gear(rotation, region),
     ...(variant === 'chassis' ? [] : body()),
   ];
   return g3VariantFilter(optimizeG81Parts(parts, 'g3:engine'), variant);
@@ -70,7 +71,7 @@ export function placedG3Parts(
   angle = 0,
   variant: G3Variant = 'model',
   motion: G3Motion = G3_REST,
-  elsass = false,
+  region: G3Region = 'preussen',
 ) {
-  return placeG3(g3Parts(variant, motion.rotation, elsass), angle, variant);
+  return placeG3(g3Parts(variant, motion.rotation, region), angle, variant);
 }

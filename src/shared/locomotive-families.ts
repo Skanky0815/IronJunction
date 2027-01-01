@@ -1,3 +1,4 @@
+import { isG3Model } from '../shared/g3-geometry';
 import { isT161 } from './t161-geometry';
 import { regionalKeys, regionOf } from './t3-regional';
 import { p42Keys, isP42 } from './p42-family';
@@ -11,9 +12,8 @@ import { isG10 } from './vehicle-parts';
 const families = [
   {
     id: 'g3',
-    keys: ['g3', 'g3-elsass'],
-    matches: (model: string) =>
-      model === 'Preußische G 3' || model === 'Elsaß-Lothringische G 3',
+    keys: ['g3', 'g3-elsass', 'g3-mecklenburg'],
+    matches: isG3Model,
     title: 'G 3 · Schlepptenderlok',
   },
   {

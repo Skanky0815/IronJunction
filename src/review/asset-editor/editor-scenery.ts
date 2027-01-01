@@ -1,3 +1,4 @@
+import { g3Finish } from '../../rendering/g3-livery';
 import { g81Finish } from '../../rendering/g81-livery';
 import { elFinish } from '../../rendering/elsass-freight';
 import { placedS3El, placedS4El } from '../../rendering/s3-elsass';
@@ -203,7 +204,7 @@ const LOCOS: [string, string, Builder][] = [
   [
     'g3-elsass',
     'E.L. · G 3',
-    () => elFinish(placedG3Parts(0, 'model', undefined, true)),
+    () => elFinish(placedG3Parts(0, 'model', undefined, 'elsass')),
   ],
   [
     'g81-mecklenburg',
@@ -211,6 +212,15 @@ const LOCOS: [string, string, Builder][] = [
     () => g81Finish(placedG81Parts(), 'mecklenburg'),
   ],
   ['g81-elsass', 'E.L. · G 8.1', () => elFinish(placedG81Parts())],
+  [
+    'g3-mecklenburg',
+    'M.F.F.E. · G 3',
+    () =>
+      g3Finish(
+        placedG3Parts(0, 'model', undefined, 'mecklenburg'),
+        'mecklenburg',
+      ),
+  ],
   ['g3', 'G 3', () => placedG3Parts()],
   ['g71', 'G 7.1 · 3 T 12', () => placedG81Parts(0, 'model', 'g71')],
   ['g72', 'G 7.2 · 3 T 12', () => placedG81Parts(0, 'model', 'g72')],

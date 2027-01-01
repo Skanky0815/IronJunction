@@ -1,9 +1,9 @@
 import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset } from './asset-lab-state';
-import { elGoodsPreview, g81Mecklenburg } from './g10l-vehicle';
-export const mecklenburgSetup = () =>
+import { elGoodsPreview, g81Mecklenburg, g3Mecklenburg } from './g10l-vehicle';
+export const mecklenburgSetup = (key = 'g81') =>
   new URLSearchParams(globalThis.location?.search).get('setup') ===
-  'g81-mecklenburg';
+  key + '-mecklenburg';
 export const elSetup = (key: string) =>
   new URLSearchParams(globalThis.location?.search).get('setup') ===
   key + '-elsass';
@@ -19,15 +19,21 @@ export function elCatalogue(
         ...v,
         label:
           (region === 'mecklenburg' ? 'M.F.F.E. · ' : 'E.L. · ') +
-          v.label.replace('3 T 10,5', '2 T 10,5'),
+          (region === 'elsass'
+            ? v.label.replace('3 T 10,5', '2 T 10,5')
+            : v.label),
         vehicle:
-          region === 'mecklenburg' ? g81Mecklenburg : () => elGoodsPreview(key),
+          region === 'mecklenburg'
+            ? key === 'g3'
+              ? g3Mecklenburg
+              : g81Mecklenburg
+            : () => elGoodsPreview(key),
       },
     ]),
   );
 }
 export function elViews(assets: LabAsset[], key: string) {
-  const region = key === 'g81' && mecklenburgSetup() ? 'mecklenburg' : 'elsass';
+  const region = mecklenburgSetup(key) ? 'mecklenburg' : 'elsass';
   return region === 'mecklenburg' || elSetup(key)
     ? assets.map((a) => ({
         ...a,

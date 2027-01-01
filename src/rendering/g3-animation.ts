@@ -1,3 +1,4 @@
+import { type G3Region } from './g3-spec';
 import { ModelLayer } from './model-layer';
 import type { Container } from './scene';
 import type { MaterialPalette } from './coal-materials';
@@ -28,11 +29,11 @@ export function placedG3MovingParts(
   angle: number,
   motion: G3Motion,
   variant: G3Variant,
-  elsass = false,
+  region: G3Region = 'preussen',
 ) {
   const moving = [
-    ...g3Frame(motion.rotation, elsass),
-    ...g3Gear(motion.rotation, elsass),
+    ...g3Frame(motion.rotation, region),
+    ...g3Gear(motion.rotation, region),
     ...(variant === 'chassis' ? [] : g3Hatches(lids(), motion)),
   ].filter(isG3MovingPart);
   const parts = g3VariantFilter(

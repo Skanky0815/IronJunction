@@ -1,4 +1,4 @@
-import { elFinish, elSigns } from './elsass-freight';
+import { g3Finish, g3Signs } from './g3-livery';
 import { attachWorkshop, fixedBoilerPart } from './workshop-animation';
 import { Container } from './scene';
 import type { MaterialPalette } from './coal-materials';
@@ -12,7 +12,7 @@ import {
   isG3MovingPart,
 } from './g3-animation';
 import { placedG3Parts, g3DisplayOffset, type G3Variant } from './g3-model';
-import { G3 } from './g3-spec';
+import { G3, type G3Region } from './g3-spec';
 import { t3WheelPlanes } from './t3-wheel-planes';
 
 export const G3_NUMBER = 'G 3 · 3143';
@@ -29,21 +29,20 @@ export function createG3(
   side = false,
   variant: G3Variant = 'model',
   number = G3_NUMBER,
-  elsass = false,
+  region: G3Region = 'preussen',
 ) {
   const object = new Container({ label: 'vehicle:g3:modular-draft' }),
-    parts = elsass
-      ? elFinish(placedG3Parts(angle, variant, undefined, true))
-      : placedG3Parts(angle, variant),
+    parts = g3Finish(placedG3Parts(angle, variant, undefined, region), region),
     gpu = gpuActive() && !side;
   const body = g3Layer(parts, materials, side, gpu);
   object.addChild(body);
   if (gpu) attachWorkshop(object, parts, materials);
   const view = { angle, side, variant },
-    moving = elsass ? movingEL : undefined;
+    moving: typeof placedG3MovingParts = (a, m, v) =>
+      g3Finish(placedG3MovingParts(a, m, v, region), region);
   attachG3Animation(object, body, parts, materials, view, moving);
   if (variant === 'chassis') return object;
-  addLocoPlates(object, plaques(variant, elsass), number, {
+  addLocoPlates(object, plaques(variant, region), number, {
     angle,
     side,
     offset: g3DisplayOffset(variant),
@@ -51,8 +50,8 @@ export function createG3(
   return object;
 }
 
-function plaques(variant: G3Variant, elsass: boolean) {
-  return (elsass ? elSigns(G3_PLAQUES, 'G 3') : G3_PLAQUES).filter(([, x]) =>
+function plaques(variant: G3Variant, region: G3Region) {
+  return g3Signs(G3_PLAQUES, region).filter(([, x]) =>
     variant === 'engine'
       ? x > G3.joint
       : variant === 'tender'
@@ -61,15 +60,20 @@ function plaques(variant: G3Variant, elsass: boolean) {
   );
 }
 
-const movingEL: typeof placedG3MovingParts = (a, m, v) =>
-  elFinish(placedG3MovingParts(a, m, v, true));
+export const createG3M = (
+  m: MaterialPalette,
+  a = 0,
+  s = false,
+  v: G3Variant = 'model',
+  n = 'G 3 · 350',
+) => createG3(m, a, s, v, n, 'mecklenburg');
 export const createG3El = (
   m: MaterialPalette,
   a = 0,
   s = false,
   v: G3Variant = 'model',
   n = 'G 3 · 1212',
-) => createG3(m, a, s, v, n, true);
+) => createG3(m, a, s, v, n, 'elsass');
 
 function g3Layer(
   parts: ReturnType<typeof placedG3Parts>,

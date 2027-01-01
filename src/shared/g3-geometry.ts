@@ -34,3 +34,8 @@ export function g3ServicePoints(kind: 'water' | 'coal' | 'sand') {
     },
   ];
 }
+
+export const isG3Model = (model: string) =>
+  model === 'Preußische G 3' ||
+  model === 'Elsaß-Lothringische G 3' ||
+  model === 'Mecklenburgische G 3';

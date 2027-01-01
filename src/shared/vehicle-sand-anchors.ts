@@ -189,6 +189,7 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   ...g12Entries((r) => g12ServicePoints('sand', r)),
   'Preußische G 3': g3ServicePoints('sand'),
   'Elsaß-Lothringische G 3': g3ServicePoints('sand'),
+  'Mecklenburgische G 3': g3ServicePoints('sand'),
   ...p8Entries([
     anchor('sand:front', 'engine', {
       ...P8_SAND_INLET,

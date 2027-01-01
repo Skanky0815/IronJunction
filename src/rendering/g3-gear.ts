@@ -4,17 +4,17 @@ import { t11CrossheadGuide, t11CrossheadShoe } from './t11-crosshead';
 import { flutedRod } from './p8-running-gear';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
-import { G3, g3Part } from './g3-spec';
+import { G3, g3Radius, type G3Region, g3Part } from './g3-spec';
 import { lengthRevolve } from './g3-shapes';
 import { G3_CROSSHEAD, G3_MOTION, g3Crosshead, g3Pin } from './g3-motion';
 
 const Y = 1.14;
 const BORE = 0.3;
 
-export function g3Gear(rotation = 0, elsass = false) {
-  return [
+export function g3Gear(rotation = 0, region: G3Region = 'preussen') {
+  const parts = [
     g3Part('reach-rod', reachRod()),
-    ...(elsass
+    ...(region !== 'preussen'
       ? allanGear(rotation)
       : [g3Part('inside-motion', insideMotion())]),
     ...[-1, 1].flatMap((s) => [
@@ -23,6 +23,8 @@ export function g3Gear(rotation = 0, elsass = false) {
       ...g3RunningGear(s, rotation),
     ]),
   ];
+  const dz = g3Radius(region) - G3.radius;
+  return dz ? parts.map((p) => ({ ...p, origin: point(0, 0, dz) })) : parts;
 }
 
 export function g3RunningGear(s: number, rotation = 0) {

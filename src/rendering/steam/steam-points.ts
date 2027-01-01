@@ -55,7 +55,6 @@ import type { VehiclePartId } from '../../shared/vehicle-parts';
 import { renderPartPoses } from '../vehicle-grade';
 import { RAIL_LEVEL } from '../track-style';
 import type { Vec3 } from './steam-puffs';
-
 export type SteamPoints = {
   part: VehiclePartId;
   shift: number;
@@ -64,7 +63,6 @@ export type SteamPoints = {
   valve: Vec3;
   radius: number;
 };
-
 const at = (x: number, y: number, z: number): Vec3 => ({ x, y, z });
 
 const g10Steam: SteamPoints = {
@@ -269,16 +267,19 @@ const POINTS: Record<string, SteamPoints> = {
     valve: S1.valve,
     radius: S1.radius,
   },
-  'Preußische G 3': {
+  'Preußische G 3': g3Steam(0.665),
+  'Mecklenburgische G 3': g3Steam(0.675),
+};
+function g3Steam(radius: number): SteamPoints {
+  return {
     part: 'engine',
     shift: -G3_ENGINE_CENTER,
     chimney: at(5.93, 0, 4.23),
-    cylinder: at(6.3, 1.14, 0.665),
+    cylinder: at(6.3, 1.14, radius),
     valve: at(0.53, 0, 2.97),
-    radius: 0.665,
-  },
-};
-
+    radius,
+  };
+}
 export function steamPoints(v: Pick<Vehicle, 'model' | 'length'>) {
   return (
     POINTS[elSteamModel(v.model)] ?? {

@@ -105,6 +105,7 @@ const COMPONENT_CREW = [
   'Preußische S 5.1',
   'Preußische G 3',
   'Elsaß-Lothringische G 3',
+  'Mecklenburgische G 3',
   'Preußische G 10',
   'Elsaß-Lothringische G 10',
   ...earlyModels.map((k) => earlyTypes[k].model),

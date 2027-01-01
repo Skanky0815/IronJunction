@@ -24,7 +24,12 @@ import { G10L } from '../shared/g10l-geometry';
 import { g10lDisplayOffset } from './g10l-model';
 import { Graphics } from './scene';
 import type { Point, Vehicle } from '../shared/types';
-import { G3_FRONT, G3_JOINT, G3_TENDER_FRONT } from '../shared/g3-geometry';
+import {
+  isG3Model,
+  G3_FRONT,
+  G3_JOINT,
+  G3_TENDER_FRONT,
+} from '../shared/g3-geometry';
 import { g10Direction } from './g10-vehicle-layout';
 import { point, project, transform } from './modular/assembly';
 import { g3DisplayOffset } from './g3-model';
@@ -33,8 +38,7 @@ import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
 export type G3PartId = 'engine' | 'tender';
 
 export const isG3Vehicle = (v: Pick<Vehicle, 'kind' | 'model'>) =>
-  v.kind === 'locomotive' &&
-  (v.model === 'Preußische G 3' || v.model === 'Elsaß-Lothringische G 3');
+  v.kind === 'locomotive' && isG3Model(v.model);
 
 type Model =
   | 's10'

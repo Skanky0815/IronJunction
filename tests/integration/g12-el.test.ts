@@ -1,3 +1,4 @@
+import { level as g3m } from '../../src/test-levels/levels/g3-mecklenburg';
 import { level as mecklenburg } from '../../src/test-levels/levels/g81-mecklenburg';
 import { cityNumber } from '../../src/shared/t11-geometry';
 import { level as g3 } from '../../src/test-levels/levels/g3-elsass';
@@ -17,6 +18,7 @@ import { axlesOf } from '../../src/ui/sound/rolling-axles';
 import { vehiclePoses } from '../../src/simulation/track';
 
 it.each([
+  ['G 3', 350, 10500, 6, g3m, 4],
   ['G 3', 1212, 10500, 5, g3, 4],
   ['G 8.1', 481, 16500, 7, mecklenburg, 4],
   ['G 8.1', 5151, 16500, 7, g81, 4],
@@ -26,10 +28,10 @@ it.each([
 ] as const)(
   'liefert %s Nr. %i und synchronisiert die Schläge je Umdrehung',
   (series, first, water, axles, scene, beats) => {
-    const administration = scene === mecklenburg ? 'mecklenburg' : 'elsass';
+    const mffe = scene === mecklenburg || scene === g3m;
+    const administration = mffe ? 'mecklenburg' : 'elsass';
     const model =
-      (scene === mecklenburg ? 'Mecklenburgische ' : 'Elsaß-Lothringische ') +
-      series;
+      (mffe ? 'Mecklenburgische ' : 'Elsaß-Lothringische ') + series;
     const s = loadingWorld();
     s.ledger.balance = 400000;
     s.ledger.totals.Fracht = 375000;
@@ -62,7 +64,7 @@ it.each([
       );
       expect(sound?.beatsPerTurn).toBe(beats);
       const diameter =
-        series === 'G 3' ? 1.33 : series === 'G 8.1' ? 1.35 : 1.4;
+        scene === g3 ? 1.33 : scene === g3m || series === 'G 8.1' ? 1.35 : 1.4;
       expect(sound?.beatMeters).toBeCloseTo((Math.PI * diameter) / beats);
     }
   },

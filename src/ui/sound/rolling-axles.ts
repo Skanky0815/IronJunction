@@ -80,6 +80,7 @@ const layouts = new Map<string, readonly number[]>([
   [T161_EL.model, T161.axles],
   ['Preußische G 3', [...G3.tenderAxles, ...G3.axles]],
   ['Elsaß-Lothringische G 3', [...G3_EL_TENDER, ...G3.axles]],
+  ['Mecklenburgische G 3', [...G3.tenderAxles, ...G3.axles]],
   [
     G71.model,
     [

@@ -1,3 +1,4 @@
+import { isG3Model } from '../shared/g3-geometry';
 import { isG10 } from '../shared/vehicle-parts';
 import { t161Entries, isT161 } from '../shared/t161-geometry';
 import { schwerinAnchors } from './t4m-model';
@@ -150,8 +151,7 @@ function componentOffset(model: string) {
   if (singleCab.has(model)) return s1DisplayOffset('engine');
   const express = expressCabs.get(model);
   if (express) return -express.engineCenter;
-  if (model === 'Preußische G 3' || model === 'Elsaß-Lothringische G 3')
-    return g3DisplayOffset('engine');
+  if (isG3Model(model)) return g3DisplayOffset('engine');
   return g81DisplayOffset('engine', goodsVariant(model));
 }
 function forwardPose(driver: Vec3, rest: Vec3) {
@@ -243,6 +243,7 @@ const TURNED: Record<string, [number, number]> = {
   'Preußische S 5.1': [0.4, 0.08],
   'Preußische G 3': [0.4, 0.08],
   'Elsaß-Lothringische G 3': [0.4, 0.08],
+  'Mecklenburgische G 3': [0.4, 0.08],
 };
 function turnedSpot(model: string, at: Vec3) {
   const [step, drop] = TURNED[model] ?? [0, 0];
@@ -285,8 +286,7 @@ function engineAnchors(model: string) {
   if (singleCab.has(model)) return s1Crew();
   const express = expressCabs.get(model);
   if (express) return expressCrew(express, express.shift);
-  if (model === 'Preußische G 3' || model === 'Elsaß-Lothringische G 3')
-    return g3CrewAnchors();
+  if (isG3Model(model)) return g3CrewAnchors();
   if (model === 'Preußische T 3' || regionOf(model))
     return t3AttachmentAnchors(regionOf(model) ? regionalInset : 0);
   if (isT18(model)) return t18Anchors;

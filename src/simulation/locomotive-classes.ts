@@ -34,6 +34,7 @@ import type { LocomotiveRow } from './locomotive-rows';
 import { schnellzugRows } from './locomotive-rows-s';
 import { personenzugRows, passengerRows, saxonRows } from './locomotive-rows-p';
 import {
+  mecklenburgG3,
   mecklenburgG81,
   alsaceGoods,
   saxon1917,
@@ -311,6 +312,7 @@ export const locomotiveClasses: LocomotiveClass[] = [
     number: 'XIII H · ' + saxon1917.serial,
   },
   ...regions.map(regionalG12),
+  fromRow(mecklenburgG3, 'mecklenburg'),
   fromRow(mecklenburgG81, 'mecklenburg'),
   ...alsaceGoods.map((row) => fromRow(row, 'elsass')),
   ...passengerRows.map(([row, id]) => fromRow(row, id)),

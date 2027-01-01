@@ -27,6 +27,7 @@ import {
   S101,
 } from './s3-geometry';
 import {
+  isG3Model,
   G3_ENGINE_CENTER,
   G3_ENGINE_LENGTH,
   G3_LENGTH,
@@ -89,8 +90,7 @@ export function vehicleParts(model: string, length: number): VehiclePart[] {
       { id: 'tender', center: g.tenderCenter, length: g.half + g.tenderFront },
     ];
   if (model === 'Preußische S 9') return s9Parts(length / S9_LENGTH);
-  if (model === 'Preußische G 3' || model === 'Elsaß-Lothringische G 3')
-    return g3Parts(length / G3_LENGTH);
+  if (isG3Model(model)) return g3Parts(length / G3_LENGTH);
 
   return articulatedParts(model, length);
 }

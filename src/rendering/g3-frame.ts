@@ -2,27 +2,31 @@ import { sidePrism } from './g3-shapes';
 import { wagonCoupling } from './goods-wagon-coupling';
 import { point, type Part } from './modular/assembly';
 import { box, tube } from './platform-primitives';
-import { G3, G3_EL_TENDER, g3Part } from './g3-spec';
+import { G3, g3Radius, type G3Region, G3_EL_TENDER, g3Part } from './g3-spec';
 import { axles, g3Wheels } from './g3-wheels';
 import { g3RunningBoard } from './g3-running-board';
 import { g3TenderChassis } from './g3-tender-chassis';
 import { lampShapes } from './loco-lamp-shapes';
 import { G3_LAMP_Z } from './g3-anchors';
 
-export function g3Frame(rotation = 0, elsass = false): Part[] {
+export function g3Frame(rotation = 0, region: G3Region = 'preussen'): Part[] {
+  const radius = g3Radius(region);
   return [
     ...[-1, 1].map((s) => g3Part(`frame-plate:${s}`, plate(s))),
     g3Part('frame-crossmembers', crossmembers()),
-    g3Part('driving-axles', axles(G3.axles, G3.radius)),
-    g3Part('axle-boxes', G3.axles.flatMap(axleBoxes)),
+    g3Part('driving-axles', axles(G3.axles, radius)),
+    g3Part(
+      'axle-boxes',
+      G3.axles.flatMap((x) => axleBoxes(x, radius)),
+    ),
     g3Part('cab-handles', [-1, 1].map(grabHandle)),
     g3Part('drawbar-beam', drawbarBeam()),
     g3Part('rail-guards', railGuards()),
     ...g3RunningBoard(),
-    ...g3Wheels(G3.axles, G3.radius, 'engine', true, rotation),
+    ...g3Wheels(G3.axles, radius, 'engine', true, rotation),
     ...g3TenderChassis(
-      (rotation * G3.radius) / G3.tenderRadius,
-      elsass ? G3_EL_TENDER : undefined,
+      (rotation * radius) / G3.tenderRadius,
+      region === 'elsass' ? G3_EL_TENDER : undefined,
     ),
     ...[-1, 1].flatMap((end) => ends(end)),
   ];
@@ -80,17 +84,9 @@ function crossmembers() {
   );
 }
 
-function axleBoxes(x: number) {
+function axleBoxes(x: number, radius: number) {
   return [-1, 1].flatMap((s) => [
-    box(
-      x - 0.17,
-      s * 0.57 - 0.09,
-      G3.radius - 0.24,
-      0.34,
-      0.18,
-      0.46,
-      G3.darkRed,
-    ),
+    box(x - 0.17, s * 0.57 - 0.09, radius - 0.24, 0.34, 0.18, 0.46, G3.darkRed),
     box(x - 0.45, s * 0.57 - 0.08, 0.98, 0.9, 0.16, 0.08, G3.darkRed),
     box(x - 0.45, s * 0.57 - 0.08, 1.06, 0.9, 0.16, 0.05, G3.darkRed),
   ]);

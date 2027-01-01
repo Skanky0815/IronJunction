@@ -35,3 +35,6 @@ export function elGoodsPreview(key: 'g3' | 'g81') {
 
 export const g81Mecklenburg = () =>
   tenderVehicle('Mecklenburgische G 8.1', 'g81-mecklenburg-481');
+
+export const g3Mecklenburg = () =>
+  tenderVehicle('Mecklenburgische G 3', 'g3-mecklenburg-350');

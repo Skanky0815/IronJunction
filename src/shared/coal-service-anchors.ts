@@ -142,6 +142,7 @@ const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   ...g12Entries((r) => g12ServicePoints('coal', r)),
   'Preußische G 3': g3ServicePoints('coal'),
   'Elsaß-Lothringische G 3': g3ServicePoints('coal'),
+  'Mecklenburgische G 3': g3ServicePoints('coal'),
 };
 export function coalFillingAnchors(
   model: string,
