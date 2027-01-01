@@ -1,10 +1,15 @@
-import { elSetup, elViews, describeEl } from './el-freight';
+import { mecklenburgSetup, elSetup, elViews, describeEl } from './el-freight';
 import { Container } from '../rendering/scene';
 import { updateG3Animation } from '../rendering/g3-animation';
-import { createG3El, createG3, G3_NUMBER } from '../rendering/g3-drawing';
+import {
+  createG3M,
+  createG3El,
+  createG3,
+  G3_NUMBER,
+} from '../rendering/g3-drawing';
 import type { G3Variant } from '../rendering/g3-model';
 import type { G3Motion } from '../rendering/g3-motion';
-import { G3 } from '../rendering/g3-spec';
+import { G3, G3M_RADIUS } from '../rendering/g3-spec';
 import { sampleFleet } from '../test-levels/sample-fleet';
 import { comparisonTrack } from './asset-lab-g10-drawing';
 import { definition } from './asset-lab-catalogue';
@@ -15,6 +20,7 @@ import { objectPreview, type PreviewSpec } from './asset-lab-preview-model';
 import type { LabAsset, LabState } from './asset-lab-state';
 
 export const g3Setup = () =>
+  mecklenburgSetup('g3') ||
   elSetup('g3') ||
   (typeof location !== 'undefined' &&
     new URLSearchParams(location.search).get('setup') === 'g3');
@@ -56,6 +62,7 @@ export function g3Catalogue(): Record<string, Definition> {
 }
 
 export function g3LabKey() {
+  if (mecklenburgSetup('g3')) return 'ironjunction.assetLab.g3-mecklenburg.v1';
   return elSetup('g3')
     ? 'ironjunction.assetLab.g3-elsass.v1'
     : g3Setup()
@@ -96,9 +103,11 @@ export function drawLabG3(view: LabView, asset: LabAsset, state: LabState) {
       side,
       variant === 'tender' ? 3.6 : variant === 'engine' ? 5 : 8.5,
     ),
-    (/^(loco:g3-elsass$|g3-elsass-model:)/.test(asset.kind)
-      ? createG3El
-      : createG3)(
+    (asset.kind.includes('g3-mecklenburg')
+      ? createG3M
+      : /^(loco:g3-elsass$|g3-elsass-model:)/.test(asset.kind)
+        ? createG3El
+        : createG3)(
       { ...view.coalMaterials, ...view.platformMaterials },
       angle,
       side,
@@ -153,7 +162,8 @@ export function g3PreviewMotion(asset: LabAsset, state: LabState): G3Motion {
     eased = t * t * (3 - 2 * t);
   return {
     rotation: ['rolling', 'reverseRolling'].includes(p.value)
-      ? ((p.value === 'rolling' ? -1 : 1) * time * (6 / 3.6)) / G3.radius
+      ? ((p.value === 'rolling' ? -1 : 1) * time * (6 / 3.6)) /
+        (asset.kind.includes('g3-mecklenburg') ? G3M_RADIUS : G3.radius)
       : 0,
     sand: p.value === 'half' ? eased : p.value === 'straight' ? 1 - eased : 0,
     water:
@@ -163,6 +173,8 @@ export function g3PreviewMotion(asset: LabAsset, state: LabState): G3Motion {
 
 export function describeG3() {
   if (!g3Setup()) return;
+  if (mecklenburgSetup('g3'))
+    return describeEl('G 3 · 350 · C n2 + 3 T 10,5', 'M.F.F.E.');
   if (elSetup('g3')) return describeEl('G 3 · 1212 · C n2 + 2 T 10,5');
   document.querySelector('.toolbar > span')!.textContent =
     `G 3 · Baukasten · ${G3.length.toLocaleString('de-DE')} m · C n2 + 3 T 10,5`;
