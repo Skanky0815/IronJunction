@@ -6,8 +6,8 @@ import type { LineRun } from './line-run';
 import { wearsOut, working } from './locomotive-condition';
 import { radio } from './radio';
 
-export const COAL_PER_METER = 0.01;
-export const WATER_PER_METER = 0.08;
+import { tractionUse } from './maintenance';
+export { COAL_PER_METER, WATER_PER_METER } from './maintenance';
 export const EMPTY_RUN_FINE = 50;
 
 const ownLocos = (s: GameState, c: Consist) =>
@@ -16,8 +16,9 @@ const ownLocos = (s: GameState, c: Consist) =>
     .filter((v) => wearsOut(v) && working(v));
 
 export function runSupplies(v: Vehicle, meters: number) {
-  const fuel = v.fuel - meters * COAL_PER_METER,
-    water = v.water - meters * WATER_PER_METER;
+  const use = tractionUse(meters);
+  const fuel = v.fuel - use.fuel,
+    water = v.water - use.water;
   return { fuel, water, short: fuel < 0 || water < 0 };
 }
 

@@ -26,14 +26,14 @@ function IndustrySection() {
       </p>
       <p>
         In Westhafen zeigt der Wagenzettel zuerst das Ladegleis, danach den
-        Ladehof an G4 oder den Dg nach Falkenried. Bringe offene Wagen mit der T
-        16.1 von G1 zur Kohleverladung auf K2 oder K3. Beide Gleise teilen sich
-        den Vorrat und können gleichzeitig laden. Auf K1 am roten Speicher lädst
-        du Fisch in den Nm, den sächsischen Wärmeschutzwagen N oder den
-        Fischwagen, auf F1 Schnittholz auf Rungenwagen. Gedeckte Wagen laden
-        Kartoffeln auf F2 und Stückgut auf L1. Stelle die Wagen vollständig
-        zwischen die Markierungen und kupple die Lok ab. Auf K1 und F1 kannst du
-        beidseits der Weiche laden. Halte die Weiche frei.
+        Ladehof an G4 oder den Zielort. Bringe offene Wagen mit der T 16.1 von
+        G1 zur Kohleverladung auf K2 oder K3. Beide Gleise teilen sich den
+        Vorrat und können gleichzeitig laden. Auf K1 am roten Speicher lädst du
+        Fisch in den Nm, den sächsischen Wärmeschutzwagen N oder den Fischwagen,
+        auf F1 Schnittholz auf Rungenwagen. Gedeckte Wagen laden Kartoffeln auf
+        F2 und Stückgut auf L1. Stelle die Wagen vollständig zwischen die
+        Markierungen und kupple die Lok ab. Auf K1 und F1 kannst du beidseits
+        der Weiche laden. Halte die Weiche frei.
       </p>
       <HarbourGoods />
       <TownSupply />
@@ -67,12 +67,17 @@ function StockNotes() {
       </li>
       <li>
         <b>Verarbeitung.</b> Stockt die Produktion, prüfe, ob der nötige
-        Rohstoff fehlt oder das Lager für die fertige Ware voll ist.
+        Rohstoff fehlt oder das Lager für die fertige Ware voll ist. In Oststadt
+        braucht die Mühle Getreidesäcke und die Ziegelei Ton und Kohle.
       </li>
       <li>
         <b>Ausgang.</b> Jede Menge steht zur Abholung bereit. Der Balken
         unterscheidet frei verfügbare und bereits für Transporte reservierte
-        Mengen.
+        Mengen. Im Regionalbetrieb brauchen der Kohlehandel in Eichenfeld und
+        die Umschlaglager in Westhafen Nachschub von außen. Die Warenbilanz
+        unter „Fahrplan“ → „Zugläufe im Netz“ zeigt dir den Tagesbedarf, die
+        regionale Produktion und die nötige Einfuhr. Bleiben nach den gemischten
+        Zügen mindestens 396 t Kohle offen, fährt ein Ganzzug aus der Westmark.
       </li>
     </ul>
   );
@@ -112,11 +117,14 @@ function HarbourTownSupply() {
 function HarbourGoods() {
   return (
     <p>
-      Im Fahrplanbetrieb bringt der Dg leere Kohlewagen nach G5. Lade sie auf K2
-      oder K3 und stelle die Wagen mit Ziel Falkenried zusammengekuppelt in die
-      Mitte von G6. Ziehe die T 16.1 ab. Sobald die Gruppe abholbereit ist,
-      sucht die Disposition eine freie Trasse für den Gegenzug. Der Dg hält auf
-      G2, zieht nach Osten vor und setzt an die Gruppe zurück.
+      Die Dg aus Westmark und Ostheide bringen beladene Wagen nach Westhafen.
+      Halte dafür ein langes Gütergleis frei. Sortiere die Wagen mit der
+      Hafenlok nach Laufweg. Wagen für Großstadt und Eichenfeld können gemeinsam
+      fahren. Schicke Wagen für Lindenau mit der Falkenrieder Gruppe oder über
+      Rosenburg. Hinter Rosenburg trennen sich die Wege nach Oststadt und über
+      Lindenau nach Kleinwalde. Stelle den Pwg ans Lokende, kupple die Hafenlok
+      ab und wähle an der Wagengruppe „An Streckenlok übergeben“. Wähle als Ziel
+      den ersten Bahnhof auf dem Laufweg.
     </p>
   );
 }

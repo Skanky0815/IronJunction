@@ -1,3 +1,5 @@
+import { DistrictPreview } from './DistrictPreview';
+import { RegionalBalance } from '../timetable/RegionalBalance';
 import { clock, type AppCtx } from '../app/derive';
 import type { RegionalFreight } from '../../shared/regional-freight';
 import './regional-preview.css';
@@ -43,6 +45,7 @@ function Journal({ run }: { run: RegionalFreight }) {
 
 function Submit({ ctx, run }: { ctx: AppCtx; run: RegionalFreight }) {
   const action = run.phase === 'ready' ? 'send' : 'return';
+  if (run.phase === 'home' && run.district) return null;
   if (run.phase === 'home')
     return <a href="?testebene=region-holz">Neue Probefahrt</a>;
   if (run.phase !== 'ready' && run.phase !== 'empty') return null;
@@ -58,9 +61,45 @@ function Submit({ ctx, run }: { ctx: AppCtx; run: RegionalFreight }) {
   );
 }
 
+function DistrictLink() {
+  return (
+    <a href="?testebene=region-dg&kulisse=aus&schatten=aus">
+      Dg aus den Nachbarbezirken
+    </a>
+  );
+}
+
+function Timber({ ctx, run }: { ctx: AppCtx; run: RegionalFreight }) {
+  return (
+    <section>
+      <strong>Holzfahrt · {phases[run.phase]}</strong>
+      <div>
+        {run.number} · {tonnes.format(run.delivered)} von {run.amount} t
+        Schnittholz geliefert
+      </div>
+      <Submit ctx={ctx} run={run} />
+      <details>
+        <summary>Fahrtzeiten und Ladehof G4</summary>
+        <div>
+          {tonnes.format(run.stock)} t auf Lager · Bestellung {run.demand} t
+        </div>
+        <Journal run={run} />
+      </details>
+    </section>
+  );
+}
 export function FreightPreview({ ctx }: { ctx: AppCtx }) {
   const run = ctx.state.linked?.freightRun;
   if (!run) return null;
+  if (run.district)
+    return (
+      <DistrictPreview ctx={ctx} plan={run.district}>
+        <Timber ctx={ctx} run={run} />
+      </DistrictPreview>
+    );
+  return <Solo ctx={ctx} run={run} />;
+}
+function Solo({ ctx, run }: { ctx: AppCtx; run: RegionalFreight }) {
   return (
     <details className="express-preview" open>
       <summary>Holzfahrt · {phases[run.phase]}</summary>
@@ -79,6 +118,8 @@ export function FreightPreview({ ctx }: { ctx: AppCtx }) {
       </div>
       {run.wait && <div role="alert">{run.wait}</div>}
       <Submit ctx={ctx} run={run} />
+      <RegionalBalance state={ctx.state} />
+      <DistrictLink />
     </details>
   );
 }

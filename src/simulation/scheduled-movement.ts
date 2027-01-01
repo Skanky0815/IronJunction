@@ -1,3 +1,5 @@
+import { scheduledPlatforms } from '../levels/regions/operation';
+import { exitGoal, portalById } from './portals';
 import { bookExchange } from './demand-traffic';
 import { slotOperation, scheduledPlatform } from './run-intent';
 import { departureNumber } from './linked-plan';
@@ -61,7 +63,14 @@ function approach(s: GameState, r: ScheduledRun, c: Consist) {
     portal: r.entry,
     label: trainLabel(c.train),
     begin: () => {
-      phase(s, r, c, 'arriving', 'Einfahrt ' + r.track.toUpperCase());
+      if (
+        s.region &&
+        !r.terminates &&
+        !r.returnNumber &&
+        r.arrival === r.departure
+      )
+        phase(s, r, c, 'departing', 'Durchfahrt nach ' + destination(s, r));
+      else phase(s, r, c, 'arriving', 'Einfahrt ' + r.track.toUpperCase());
       drive(s, c, ...goal(s, r, c));
     },
   });
@@ -93,7 +102,7 @@ function hand(s: GameState, node: string, branch: string) {
 
 function shunt(s: GameState, r: ScheduledRun, c: Consist) {
   const consistId = c.id;
-  const path = duty(s, 'turn', r.service, r.consistId)!.loop;
+  const path = turnPath(s, r);
   if (r.phase === 'unloading') {
     command(s, { type: 'movementMode', consistId, mode: 'shunt' });
     for (const [node, branch] of path.unloading) hand(s, node, branch);
@@ -143,23 +152,27 @@ function join(s: GameState, r: ScheduledRun, c: Consist) {
   );
 }
 
+function exitTarget(s: GameState, r: ScheduledRun): [string, number] {
+  const target = exitGoal(s.network, portalById(s.network, r.exit));
+  return [target.edgeId, target.distance];
+}
+
 function goal(s: GameState, r: ScheduledRun, c: Consist): [string, number] {
   if (slotOperation(s, r) === 'exchange' && r.phase !== 'departing')
     return goodsGoal(s, r, c);
   switch (r.phase) {
+    case 'departing':
+      return exitTarget(s, r);
     case 'arriving':
       return [r.track, scheduledPlatform(s.network, r).distance];
     case 'head':
-      return [...duty(s, 'turn', r.service, r.consistId)!.loop.head];
+      return [...turnPath(s, r).head];
     case 'loop': {
-      const { edgeId, distance } = runAroundStop(
-        s.network,
-        duty(s, 'turn', r.service, r.consistId)!.loop.via,
-      );
+      const { edgeId, distance } = runAroundStop(s.network, turnPath(s, r).via);
       return [edgeId, distance];
     }
     case 'neck':
-      return [...duty(s, 'turn', r.service, r.consistId)!.loop.neck];
+      return [...turnPath(s, r).neck];
     case 'returning': {
       const wagons = s.consists.find((x) => x.id === r.coachId)!;
       const end = locate(
@@ -194,6 +207,10 @@ function move(
 function finishLeg(s: GameState, r: ScheduledRun, c: Consist) {
   if (slotOperation(s, r) === 'exchange' && r.phase !== 'departing')
     return handleGoods(s, r, c, phase);
+  if (r.phase === 'arriving' && r.terminates) {
+    phase(s, r, c, 'boarding', 'Endstation · Dienstende', 86400);
+    return;
+  }
   if (r.phase === 'arriving' && slotOperation(s, r) === 'stop')
     return phase(
       s,
@@ -270,4 +287,16 @@ function logDeparture(s: GameState, r: ScheduledRun, c: Consist) {
     stampable: null,
     stampPenalty: null,
   });
+}
+
+function turnPath(
+  s: GameState,
+  r: ScheduledRun,
+): Extract<import('./level-services').Duty, { kind: 'turn' }>['loop'] {
+  if (s.region) {
+    const loop = scheduledPlatforms(s).loops?.[r.track];
+    if (!loop) throw Error('Kein Umfahrweg für ' + r.track);
+    return loop;
+  }
+  return duty(s, 'turn', r.service, r.consistId)!.loop;
 }

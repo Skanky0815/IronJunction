@@ -6,7 +6,9 @@ import {
 import type { Formation } from '../levels/stock';
 import type { GameState } from '../shared/types';
 import { prepareLinkedFleet } from '../simulation/linked-fleet';
-import { startStation } from '../simulation/district';
+import { startStation, stationDefinition } from '../simulation/district';
+import { initializeLevel } from '../simulation/world';
+import type { IndustryConfig } from '../simulation/industry-config';
 import { addDemand } from '../simulation/economy-demand';
 import { cancelTransport } from '../simulation/economy';
 import { createTransport } from '../simulation/economy-transport';
@@ -44,9 +46,23 @@ function addStock(s: GameState, train: Formation) {
   s.consists.push(startConsist(s.network, train, false));
 }
 
-function side(own: Side, partner: Side['id'], fixed = true): LinkedStation {
-  const state = startStation(own.id, fixed);
-  state.linked = { partner, numberOffset: own.numberOffset, traded: {} };
+type Sites = Partial<Record<Side['id'], IndustryConfig[]>>;
+function side(
+  own: Side,
+  partner: Side['id'],
+  fixed = true,
+  sites?: Sites,
+): LinkedStation {
+  const regionalSites = sites?.[own.id];
+  const linked = { partner, numberOffset: own.numberOffset, traded: {} };
+  const state = regionalSites
+    ? initializeLevel(
+        { ...stationDefinition(own.id), sites: regionalSites },
+        fixed,
+        { ...linked, regionalSites },
+      )
+    : startStation(own.id, fixed);
+  state.linked ??= linked;
   prepareLinkedFleet(state, partner);
   removeVirtualStock(state, partner);
   if (own.extra) addStock(state, own.extra);
@@ -63,6 +79,10 @@ export function startLinkedStation(id: string, neighbour?: string) {
   return side(own, partner.id);
 }
 
-export function startLinkedStations([a, b] = selectPair(), fixed = true) {
-  return [side(a, b.id, fixed), side(b, a.id, fixed)] as const;
+export function startLinkedStations(
+  [a, b] = selectPair(),
+  fixed = true,
+  sites?: Sites,
+) {
+  return [side(a, b.id, fixed, sites), side(b, a.id, fixed, sites)] as const;
 }

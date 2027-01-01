@@ -1,3 +1,6 @@
+import { TransferPath } from './TransferPath';
+import { isDistributor } from '../../levels/regions';
+import { nextStop, VISIT_ENGINE } from '../../simulation/collection-plan';
 import { useState } from 'react';
 import type { AppCtx, VehicleProps } from '../app/derive';
 import type { TransferTrip } from '../../shared/types';
@@ -49,7 +52,9 @@ function stationsFor(ctx: AppCtx, home?: string) {
 function DestinationChoice({ ctx, home, value, change }: DestinationProps) {
   return (
     <fieldset className="transfer-destination">
-      <legend>Zielbahnhof</legend>
+      <legend>
+        {isDistributor(ctx.state) ? 'Erste Station' : 'Zielbahnhof'}
+      </legend>
       {stationsFor(ctx, home).map((station) => (
         <label
           key={station.id}
@@ -111,6 +116,9 @@ function TransferReview(props: ReviewProps) {
     <>
       {!trip && <TransferPlanning {...props} />}
       {neighbourId && (
+        <TransferPath state={ctx.state} consist={consist} first={neighbourId} />
+      )}
+      {neighbourId && (
         <FormationReview
           ctx={ctx}
           consist={consist}
@@ -133,16 +141,19 @@ function TransferPlanning({
     <>
       <DestinationChoice
         ctx={ctx}
-        home={vehicle.loan}
+        home={vehicle.id === VISIT_ENGINE ? nextStop(ctx.state) : vehicle.loan}
         value={destination}
         change={setDestination}
       />
-      {neighbourId && !vehicle.loan && drafting(ctx, neighbourId) && (
-        <TransferDraftForm
-          {...{ ctx, neighbourId }}
-          locomotiveId={vehicle.id}
-        />
-      )}
+      {neighbourId &&
+        vehicle.id !== VISIT_ENGINE &&
+        !vehicle.loan &&
+        drafting(ctx, neighbourId) && (
+          <TransferDraftForm
+            {...{ ctx, neighbourId }}
+            locomotiveId={vehicle.id}
+          />
+        )}
     </>
   );
 }
@@ -162,6 +173,7 @@ function useDestination(ctx: AppCtx, locomotiveId: string) {
   const trip = openTrip(ctx.state, locomotiveId);
   const [destination, setDestination] = useState(
     () =>
+      (locomotiveId === VISIT_ENGINE ? nextStop(ctx.state) : undefined) ??
       ctx.state.vehicles[locomotiveId]?.loan ??
       transferDraft(ctx.state, locomotiveId)?.neighbourId ??
       neighbourStations(ctx.state.network)[0]?.id ??

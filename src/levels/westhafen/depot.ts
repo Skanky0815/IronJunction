@@ -6,6 +6,7 @@ import {
 } from '../depot';
 import { DWW_STAGGER } from '../../simulation/trackwork-primitives';
 import { radial } from '../../simulation/table-geometry';
+import { depotSidings } from './depot-sidings';
 import { line } from '../../simulation/geometry';
 import { trace, bend, TURNOUT_ANGLE, TURNOUT_RADIUS } from './curves';
 import { X, Y } from './layout';
@@ -74,16 +75,6 @@ function edge(
   });
 }
 
-function coal(y: Yard) {
-  const start = { point: y.nodes.bws, heading: Math.PI };
-  const approach = trace(start, bend(start, 12, TURNOUT_ANGLE, TURNOUT_RADIUS));
-  y.nodes.coalEnd = { x: y.nodes.bwe.x + 12, y: approach.end.point.y };
-  edge(y, 'coal', 'Kohleanlieferung', 'bws', 'coalEnd', [
-    ...approach.segments,
-    line(approach.end.point, y.nodes.coalEnd),
-  ]);
-}
-
 function bypass(y: Yard) {
   const center = radial(y.nodes.bwe, 0, harbourTable.radius);
   const end = radial(center, bypassAngle, -harbourTable.radius);
@@ -109,6 +100,7 @@ export function depotTracks() {
   const lead = trace(DEPOT_FORK, [
     ['line', straight],
     ['arc', DEPOT_FORK_ANGLE, DEPOT_RADIUS],
+    ['line', 8],
   ]);
   const bws = lead.end.point,
     bwe = { x: bws.x - X.depotLength, y: Y.bw };
@@ -118,7 +110,7 @@ export function depotTracks() {
   edge(yard, 'bwMid', 'Dreiwegeweiche', 'bws', 'bwm');
   edge(yard, 'shed', 'Lokbehandlung', 'bwm', 'bwe');
   bypass(yard);
-  coal(yard);
+  depotSidings(yard);
   addRoundhouse(yard, harbourTable);
   return yard;
 }

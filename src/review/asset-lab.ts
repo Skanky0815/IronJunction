@@ -43,7 +43,7 @@ import { g10Setup, g10Zoom, describeG10Review } from './asset-lab-g10';
 import { overheadSetup, overheadZoom } from './asset-lab-overhead-setup';
 import { quarrySetup, quarryZoom } from './asset-lab-quarry';
 import { sawmillSetup, sawmillZoom } from './asset-lab-sawmill';
-import { bedSetup, turnoutSleeperSetup } from './asset-lab-sleepers';
+import { bedSetup, turnoutSleeperSetup, wyeSetup } from './asset-lab-sleepers';
 import { treeStudySetup } from './asset-lab-tree-study';
 import { signalBoxSetup, signalBoxZoom } from './asset-lab-signal-box';
 import { junctionSetup } from './asset-lab-junctions';
@@ -335,12 +335,14 @@ function turnoutZoom() {
     Math.max(
       8,
       Math.floor(
-        ((document.querySelector('#viewport')?.clientWidth ?? 1000) - 60) / 48,
+        ((document.querySelector('#viewport')?.clientWidth ?? 1000) - 60) /
+          (wyeSetup() ? 68 : 48),
       ),
     ),
   );
 }
 function initialAnchors() {
+  if (wyeSetup()) return false;
   return (
     !customStudy() &&
     ![

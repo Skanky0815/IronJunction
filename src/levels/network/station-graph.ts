@@ -1,6 +1,8 @@
+import { districtLinks } from './district-links';
 import type { TownSize } from '../../shared/towns';
 import { stationLevels } from '../catalog';
-import { NEIGHBOURS, type Connection, type NeighbourId } from './rail-network';
+import type { Connection } from './rail-network';
+import { defaultRegion, definitions } from '../regions';
 
 export type LineKind = 'main' | 'branch';
 export type GraphStation = {
@@ -15,21 +17,10 @@ export type GraphLine = {
   a: string;
   b: string;
   meters: number;
+  sections: number;
   kind: LineKind;
   double: boolean;
   complete: boolean;
-};
-type Place = Pick<GraphStation, 'size' | 'at'>;
-
-const PLACES: Record<NeighbourId, Place> = {
-  grossstadt: { size: 'grossstadt', at: [110, 80] },
-  eichenfeld: { size: 'dorf', at: [640, 80] },
-  westhafen: { size: 'kreisstadt', at: [110, 330] },
-  rosenburg: { size: 'stadt', at: [640, 330] },
-  oststadt: { size: 'kreisstadt', at: [960, 330] },
-  falkenried: { size: 'stadt', at: [110, 640] },
-  lindenau: { size: 'stadt', at: [640, 640] },
-  kleinwalde: { size: 'dorf', at: [960, 640] },
 };
 const MAIN_LINES = new Set([
   'grossstadt~westhafen',
@@ -68,6 +59,7 @@ function graphLine(from: string, { neighbour, segment }: Connection) {
     a,
     b,
     meters: segment.meters,
+    sections: segment.sections,
     kind: MAIN_LINES.has(id) ? 'main' : 'branch',
     double: runsDouble(a, b) || runsDouble(b, a),
     complete: connects(a, b) && connects(b, a),
@@ -75,23 +67,37 @@ function graphLine(from: string, { neighbour, segment }: Connection) {
   return line;
 }
 
-function graphStation(id: string): GraphStation {
-  return {
-    id,
-    name: NEIGHBOURS[id].name,
-    role: levelOf(id)?.menu.title.split(' · ')[1],
-    ...PLACES[id as NeighbourId],
-  };
-}
-
-const declared = stationLevels.flatMap((level) =>
-  level.links.connections.map((c) => graphLine(level.id, c)),
+export const GRAPH_STATIONS: readonly GraphStation[] = definitions.flatMap(
+  (r) =>
+    Object.entries(r.places).map(([id, { name, at, size }]) => ({
+      id,
+      name,
+      role: levelOf(id)?.menu.title.split(' · ')[1],
+      at,
+      size,
+    })),
 );
+
+const mapped = new Set(GRAPH_STATIONS.map(({ id }) => id));
+const declared = stationLevels
+  .filter((level) => mapped.has(level.id))
+  .flatMap((level) =>
+    level.links.connections
+      .filter((c) => mapped.has(c.neighbour))
+      .map((c) => graphLine(level.id, c)),
+  );
 
 export const STATION_LINES: readonly GraphLine[] = [
   ...new Map(declared.map((l) => [l.id, l])).values(),
 ];
-export const GRAPH_STATIONS: readonly GraphStation[] =
-  Object.keys(NEIGHBOURS).map(graphStation);
 
-export const NETWORK_PLACE: readonly [x: number, y: number] = [392, 120];
+export const NETWORK_PLACE = defaultRegion().at;
+
+export function legMeters(from: string, to: string) {
+  const key = lineId(from, to);
+  const external = districtLinks.find((d) => lineId(d.id, d.via) === key);
+  return (
+    external?.meters ??
+    STATION_LINES.find((l) => l.id === key && l.complete)!.meters
+  );
+}

@@ -1,4 +1,4 @@
-import { branchYards } from './branch-yards';
+import { findRegion } from '../regions';
 import { stationLevels } from '../catalog';
 import type { Commodity } from '../../shared/types';
 
@@ -19,6 +19,8 @@ export type Yard = {
   routes?: { from: string; to: string; sections: string[] }[];
 };
 export function virtualYard(id: string): Yard | undefined {
-  if (id === 'grossstadt' || id === 'oststadt') return branchYards[id];
-  return stationLevels.find((level) => level.id === id)?.yard;
+  return (
+    findRegion(id)?.places[id].yard ??
+    stationLevels.find((level) => level.id === id)?.yard
+  );
 }

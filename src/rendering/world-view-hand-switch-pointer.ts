@@ -1,3 +1,4 @@
+import { symmetricBranch } from '../simulation/trackwork';
 import { lanternBase } from './track-projection';
 import { eventToWorld } from './camera-transform';
 import type { Point } from '../shared/types';
@@ -52,9 +53,12 @@ export function hoverHandSwitch(
   );
   if (!sw) return false;
   const reason = switchLockReason(ctx.props.current.state, sw.id);
-  ctx.app.canvas.title = reason
-    ? `${sw.id} · ${reason}`
-    : `${sw.id} · Handhebel umlegen`;
+  const n = ctx.props.current.state.network;
+  const branch = symmetricBranch(n, sw);
+  const label = branch
+    ? `${sw.id} · Y-Weiche ${branch === 'left' ? 'links' : 'rechts'} · ${n.edges[sw.active].name}`
+    : sw.id;
+  ctx.app.canvas.title = `${label} · ${reason ?? 'Handhebel umlegen'}`;
   ctx.app.canvas.style.cursor = reason ? 'not-allowed' : 'pointer';
   return true;
 }

@@ -1,3 +1,5 @@
+import { isDistributor } from '../levels/regions';
+import { nextStop } from './collection-plan';
 import { forwarded } from './level-freight';
 import type { Consist, GameState, TransferTrip } from '../shared/types';
 import { stationById } from './neighbour-stock';
@@ -7,6 +9,8 @@ import { wagonOrder } from './wagon-work';
 import { wagonClass } from './wagon-classes';
 
 export function wagonLockedForTransfer(s: GameState, id: string) {
+  if (s.transfers.lineEngines?.jobs.some((job) => job.wagonIds.includes(id)))
+    return true;
   return s.transfers.trips.some(
     (t) =>
       t.phase === 'ordered' &&
@@ -55,11 +59,16 @@ export function wagonNote(s: GameState, c: Consist, neighbourId: string) {
     .filter((id) => s.vehicles[id].kind === 'wagon')
     .map((id) => {
       const order = wagonOrder(s, id);
+      const through = s.region?.dispatch?.visit?.through.includes(id);
       const destination =
-        order?.to ?? s.transfers.wagonDestinations[id] ?? null;
+        order?.to ??
+        (through ? nextStop(s) : s.transfers.wagonDestinations[id]) ??
+        null;
       const setOut =
         destination === neighbourId ||
-        (order?.operation === 'load' && forwarded(s, neighbourId, destination));
+        (!isDistributor(s) &&
+          order?.operation === 'load' &&
+          forwarded(s, neighbourId, destination));
       return { vehicleId: id, orderId: order?.id ?? null, destination, setOut };
     });
 }

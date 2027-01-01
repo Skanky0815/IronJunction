@@ -1,6 +1,7 @@
 import { tablePlan } from './level-depot';
 import { turnTable } from './turntable';
 import { controlCab, guardCab } from './cab';
+import { expediteCollection } from './collection-run';
 import { transferDraftHandlers } from './transfer-draft-commands';
 import { handToLineEngine } from './line-engine';
 import { guardLinked, requestRegionalFreight } from './linked-trip';
@@ -387,6 +388,7 @@ function requestFreightCommand(
   s: GameState,
   c: Extract<Command, { type: 'requestFreight' }>,
 ) {
+  if (s.region?.dispatch) return expediteCollection(s);
   const assignment = c.drawLocomotive
     ? classAssignment(s, foreignFreightModel(s), s.freight?.locomotiveId)
     : newAssignment(s, 'freight', c.locomotiveModel);

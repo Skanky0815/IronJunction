@@ -150,6 +150,7 @@ export type Command =
       neighbourId: NeighbourWagonRequest['neighbourId'];
       need: WagonNeed;
     }
+  | { type: 'expediteCollection' }
   | { type: 'cancelNeighbourWagonRequest'; requestId: string }
   | {
       type: 'requestStockTransfer';

@@ -61,7 +61,9 @@ function RequestButton({ ctx, neighbourId, choice }: Props) {
       >
         {picked.length && branchAt(ctx.state, neighbourId)
           ? 'Nach Lindenau anfordern'
-          : requestLabel(picked, collect)}
+          : ctx.state.region?.dispatch && (picked.length || collect)
+            ? 'Sonderfahrt · ' + requestLabel(picked, collect)
+            : requestLabel(picked, collect)}
       </button>
       {reason && <p>{reason}</p>}
     </>

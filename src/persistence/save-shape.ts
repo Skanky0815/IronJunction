@@ -2,17 +2,15 @@ import { rescueEngine } from '../simulation/rescue';
 import { stationById } from '../simulation/neighbour-stock';
 import { freightPlan } from '../simulation/level-freight';
 import { expressGoodsWagon } from '../simulation/express-goods';
-import { isCharacter } from '../shared/characters';
-import { isVoiceLine } from '../shared/voice-lines';
 import { counterWagons } from '../simulation/passenger-crossings';
 import type {
-  DomainEvent,
   GameState,
   ThroughServiceId,
   RouteReservation,
   Vehicle,
 } from '../shared/types';
 import { startStation } from '../simulation/district';
+import { startRegion } from '../simulation/region-start';
 import { validateServices } from '../simulation/district-save';
 import type { StationKey } from '../shared/district';
 import { passengerStock } from '../simulation/world-fleet';
@@ -22,7 +20,6 @@ import {
   assignedLocomotive,
   lineFor,
   THROUGH_SERVICES,
-  SERVICES,
   type ServiceLine,
 } from '../simulation/train-services';
 import {
@@ -86,8 +83,10 @@ function addLocomotive(
   known[v.id] = v;
 }
 
+import { regionTemplate, importFleet, validateRegion } from './save-region';
 function knownFleet(s: GameState, base: GameState) {
   const knownVehicles = { ...base.vehicles };
+  Object.assign(knownVehicles, importFleet(s));
   knownFreightFleet(knownVehicles, s, base);
   knownPassengerFleet(knownVehicles, s, base);
   Object.assign(knownVehicles, pickupFleet(s), loanFleet(s));
@@ -210,7 +209,9 @@ export function createSaveContext(
   id: StationKey,
 ): SaveContext {
   const s = structuredClone(value);
-  const base = startStation(id, s.scheduledRuns !== undefined);
+  const base = s.region
+    ? startRegion(id, s.region.fixed)
+    : startStation(id, s.scheduledRuns !== undefined);
   matchScheduledSpecial(base, s);
   validateServices(s, base);
   s.switchDefaults = base.switchDefaults;
@@ -300,9 +301,20 @@ const networkTemplate = {
   signals: [{ id: '', enabled: false }],
 };
 
+const transferTemplate = {
+  serial: 0,
+  drafts: [{}],
+  wagonRequests: [{}],
+  trips: [{}],
+  pickups: [{}],
+  wagonDestinations: {},
+  parkedWagons: [{}],
+};
+
 export function validateStructure({ s, base, knownVehicles }: SaveContext) {
   const template = {
     ...base,
+    ...regionTemplate(base),
     economy: economyTemplate,
     vehicles: vehicleTemplates(knownVehicles),
     orders: [orderTemplate],
@@ -318,17 +330,10 @@ export function validateStructure({ s, base, knownVehicles }: SaveContext) {
     workshop: { queue: [''], sand: 0 },
     shunting: [{}],
     shuntPermits: [{ consistId: '', markerId: '', passed: false }],
-    transfers: {
-      serial: 0,
-      drafts: [{}],
-      wagonRequests: [{}],
-      trips: [{}],
-      pickups: [{}],
-      wagonDestinations: {},
-      parkedWagons: [{}],
-    },
+    transfers: transferTemplate,
   };
   if (!shape(s, template)) throw Error('Unvollständiger Spielstand.');
+  validateRegion(s, base);
 }
 
 export function validateNetwork({ s, base }: SaveContext) {
@@ -352,48 +357,4 @@ export function validateNetwork({ s, base }: SaveContext) {
     throw Error('Unbekannte Gleisnetzversion.');
 }
 
-function validRadio(radio: DomainEvent['radio']) {
-  return (
-    !radio ||
-    (['driver', 'dispatcher', 'industry', 'inspector'].includes(radio.role) &&
-      typeof radio.from === 'string' &&
-      (radio.speaker === undefined || isCharacter(radio.speaker)) &&
-      (radio.line === undefined || isVoiceLine(radio.line)) &&
-      (radio.notice === undefined || radio.notice === true) &&
-      Array.isArray(radio.targets) &&
-      radio.targets.every(
-        (t) =>
-          ['vehicle', 'signal', 'industry'].includes(t.kind) &&
-          typeof t.id === 'string',
-      ))
-  );
-}
-
-function validEvent(e: DomainEvent, nextId: number) {
-  return (
-    ['info', 'success', 'warning'].includes(e.kind) &&
-    Number.isInteger(e.id) &&
-    e.id < nextId &&
-    validRadio(e.radio)
-  );
-}
-
-export function validateParameters({ s }: SaveContext) {
-  if (
-    !['automatic', 'manual'].includes(s.interlockingMode) ||
-    ![1, 2, 4, 8].includes(s.speed) ||
-    s.time < 0 ||
-    !Number.isInteger(s.seed) ||
-    !Number.isInteger(s.nextId) ||
-    ![
-      s.trainNumbers.day,
-      ...SERVICES.map((service) => s.trainNumbers[service]),
-    ].every((n) => Number.isInteger(n) && n >= 0) ||
-    !s.events.length ||
-    !Number.isInteger(s.radioClearedAt) ||
-    s.radioClearedAt < -1 ||
-    s.radioClearedAt >= s.nextId ||
-    s.events.some((e) => !validEvent(e, s.nextId))
-  )
-    throw Error('Ungültige Simulationsparameter.');
-}
+export { validateParameters } from './save-parameters';

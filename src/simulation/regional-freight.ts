@@ -1,3 +1,4 @@
+import { advanceDistrictFreight } from './district-freight';
 import { finishRelay } from './branch-transfer';
 import { exitOrder } from './transfer-pushed';
 import {
@@ -231,7 +232,7 @@ function unload({ port, home, run }: FreightRegion) {
 
 export function advanceFreightRegion(r: FreightRegion) {
   const { home, port, run } = r;
-  if (home.state.paused || run.phase === 'home') return;
+  if (home.state.paused || (run.phase === 'home' && !run.district)) return;
   try {
     order(r);
     for (const station of [home, port]) {
@@ -239,6 +240,7 @@ export function advanceFreightRegion(r: FreightRegion) {
       station.tick++;
     }
     finishRelay(home.state);
+    advanceDistrictFreight(home.state, port.state);
     if (['offered', 'departing', 'transit', 'entering'].includes(run.phase))
       exchangeTrains(r);
     if (run.phase === 'entering') arrival(r);

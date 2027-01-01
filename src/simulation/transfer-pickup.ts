@@ -73,7 +73,7 @@ function plan(s: GameState, trip: TransferTrip, key: string) {
   return planFreightWagons(s, key, loco.length, limit, serves);
 }
 
-function install(
+export function installPickup(
   s: GameState,
   pickup: TransferPickup,
   plans: PlannedFreightWagon[],
@@ -131,7 +131,7 @@ export function providePickupWagons(s: GameState, trip: TransferTrip) {
     wagons: plans.map((p, i) => ({ ...p.spec, slot: i + 1 })),
   };
   s.transfers.pickups.push(pickup);
-  const ids = install(s, pickup, plans);
+  const ids = installPickup(s, pickup, plans);
   park(s, trip, ids);
   updateTransports(s);
   return plans.length;

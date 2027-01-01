@@ -1,7 +1,13 @@
+import { defaultRegion } from '../../levels/regions';
+import type {
+  RegionDefinition,
+  Location,
+} from '../../levels/regions/definition';
 import type { Railway } from '../../shared/railways';
 import type { TownSize } from '../../shared/towns';
 import {
   GRAPH_STATIONS,
+  lineId,
   STATION_LINES,
   type LineKind,
 } from '../../levels/network/station-graph';
@@ -22,6 +28,8 @@ export type MapLine = {
   double: boolean;
   kilometers: number;
   mark: number;
+  sections?: number;
+  virtual?: boolean;
 };
 export type MapBorder = Spot & {
   region: string;
@@ -61,20 +69,48 @@ function boxAround(spots: Spot[], side: number): Box {
   return { x, y, width, height: Math.max(...ys) + 70 - y };
 }
 
-function stationScene(): MapScene {
-  const places = GRAPH_STATIONS.map(({ id, name, size, at: [x, y] }) => {
-    return { id, name, size, x, y };
-  });
-  const spot = (id: string) => places.find((p) => p.id === id)!;
-  const lines = STATION_LINES.filter((l) => l.complete).map((l) => ({
-    ...{ id: l.id, kind: l.kind, double: l.double, mark: 0.5 },
+function stationLines(spot: (id: string) => MapPlace) {
+  return STATION_LINES.filter(
+    (l) =>
+      l.complete && defaultRegion().places[l.a] && defaultRegion().places[l.b],
+  ).map((l): MapLine => ({
+    id: l.id,
+    kind: l.kind,
+    double: l.double,
+    mark: 0.5,
+    sections: l.sections,
     from: spot(l.a),
     to: spot(l.b),
     kilometers: l.meters / 1000,
   }));
-  return { places, lines, borders: [], box: boxAround(places, 110) };
 }
 
+export function kilometerSpot({ from, to, sections, id }: MapLine) {
+  const k = sections === 2 ? 0.72 : sections === 4 ? 0.38 : 0.5;
+  const offset = id === 'grossstadt~rosenburg' ? 0.56 : k;
+  return {
+    x: from.x + (to.x - from.x) * offset,
+    y: from.y + (to.y - from.y) * offset,
+  };
+}
+
+function stationScene(): MapScene {
+  const places = GRAPH_STATIONS.filter((p) => defaultRegion().places[p.id]).map(
+    ({ id, name, size, at: [x, y] }) => ({
+      id,
+      name,
+      size,
+      x,
+      y,
+    }),
+  );
+  return {
+    places,
+    lines: stationLines((id) => places.find((p) => p.id === id)!),
+    borders: [],
+    box: boxAround(places, 110),
+  };
+}
 export const STATION_SCENE = stationScene();
 
 export function regionOfTown({ regions }: RealmNetwork, town: string) {
@@ -171,4 +207,60 @@ export function regionScene(
     lines: [...ownLines(realm, region), ...across],
     box: boxAround([...places, ...borders], 125),
   };
+}
+
+function pin(id: string, { name, size, at: [x, y] }: Location): MapPlace {
+  return { id, name, size, x, y };
+}
+const scenes = new WeakMap<RegionDefinition, MapScene>();
+export function districtScene(r: RegionDefinition) {
+  const cached = scenes.get(r);
+  if (cached) return cached;
+  const places = [
+    ...Object.entries(r.places).map(([id, p]) => pin(id, p)),
+    ...r.borders.map((b) => pin(b.id, b)),
+  ];
+  const spot = (id: string) => places.find((p) => p.id === id)!;
+  const lines = mapLines(r, spot);
+  const scene = { places, lines, borders: [], box: boxAround(places, 140) };
+  scenes.set(r, scene);
+  return scene;
+}
+export const districtEnds = defaultRegion().borders.map((b) => pin(b.id, b));
+export const DISTRICT_SCENE = districtScene(defaultRegion());
+
+function mapLines(r: RegionDefinition, spot: (id: string) => MapPlace) {
+  const lines = r.lines.map(
+    ({ a, b, meters, sections, main, double }): MapLine => {
+      const id = lineId(a, b);
+      const [from, to] = id.split('~');
+      return {
+        id,
+        from: spot(from),
+        to: spot(to),
+        sections,
+        kind: main ? 'main' : 'branch',
+        double: !!double,
+        mark: 0.5,
+        kilometers: meters / 1000,
+      };
+    },
+  );
+  return [...lines, ...borderLines(r, spot)];
+}
+function borderLines(r: RegionDefinition, spot: (id: string) => MapPlace) {
+  const lines: MapLine[] = [];
+  for (const b of r.borders)
+    lines.push({
+      id: lineId(b.id, b.via),
+      from: spot(b.id),
+      to: spot(b.via),
+      sections: b.sections,
+      kind: 'main',
+      double: false,
+      mark: 0.5,
+      kilometers: b.meters / 1000,
+      virtual: true,
+    });
+  return lines;
 }

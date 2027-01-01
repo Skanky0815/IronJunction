@@ -1,3 +1,5 @@
+import { operatingRegion } from '../levels/regions';
+import { passengerPlan } from './passenger-plan';
 import { activeRoute } from './district-plan';
 import { levelData, stationLevels } from '../levels/catalog';
 import { NEIGHBOURS } from '../levels/network/rail-network';
@@ -201,6 +203,11 @@ function manualRow(
   ];
 }
 export function networkTrains(s: GameState) {
+  if (s.region) return regionTrains(s);
+  if (s.linked?.freightRun)
+    return passengerPlan(s.time, operatingRegion(s))
+      .flatMap((d) => d.runs.map((r) => r.path))
+      .sort((a, b) => a.slot - b.slot);
   const rows: ReturnType<typeof row>[] = [];
   const seen = new Set<string>();
   for (const level of stationLevels)
@@ -216,9 +223,10 @@ export function networkTrains(s: GameState) {
       if (seen.has(key) || level.id !== (route.reference ?? route.calls[0]))
         continue;
       seen.add(key);
-      rows.push(...dailyTrains(s, level, job, activeRoute(s, route)));
+      const runs = dailyTrains(s, level, job, activeRoute(s, route));
       if (job.kind === 'dispatch' && job.service === 'passenger')
-        rows.push(...counterRows(s, level, route));
+        runs.push(...counterRows(s, level, route));
+      rows.push(...runs);
     }
   return rows.sort((a, b) => a.calls[0].due - b.calls[0].due);
 }
@@ -268,4 +276,30 @@ function counterRows(s: GameState, level: Level, route: Route) {
       level.stock.lines.passenger!.category,
     );
   });
+}
+
+function regionTrains(s: GameState) {
+  const travel = s.region!.fixed
+    ? passengerPlan(s.time, operatingRegion(s)).flatMap((d) =>
+        d.runs.map((r) => r.path),
+      )
+    : [];
+  const freight = (s.region!.district?.trains ?? []).map((t) => {
+    const calls = t.calls.map((c, i) => ({
+      id: c.station,
+      name: c.name,
+      due: t.calls[i - 1]?.time ?? c.time,
+      arrival: i ? c.time : null,
+      departure: i === t.calls.length - 1 ? null : c.time,
+    }));
+    return {
+      calls,
+      slot: calls[0].due,
+      number: t.number,
+      category: 'Dg',
+      engine: t.engine,
+      route: calls.map((c) => c.name).join(' → '),
+    };
+  });
+  return [...travel, ...freight].sort((a, b) => a.slot - b.slot);
 }

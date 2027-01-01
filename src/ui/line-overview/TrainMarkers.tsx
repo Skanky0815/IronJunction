@@ -1,11 +1,12 @@
-import { STATION_SCENE, type Spot } from './map-scene';
+import { type MapScene, type Spot } from './map-scene';
 import { MapButton } from './MapFrame';
-import { Distance } from './NetworkMap';
+
 import type { OverviewLine, OverviewTrain } from './line-overview-view';
 import {
   arrowOf,
   courseOf,
-  plateAt,
+  placePlates,
+  plateWidth,
   pointOn,
   type Course,
 } from './train-places';
@@ -40,7 +41,7 @@ function Halt({ x, y }: Spot) {
 }
 
 function Plate({ train, at, arrow }: MarkerProps & { arrow: string }) {
-  const width = train.label.length * 10 + (train.waiting ? 48 : 32);
+  const width = plateWidth(train);
   const left = at.x - width / 2;
   return (
     <>
@@ -77,20 +78,10 @@ function TrainMarker(props: MarkerProps) {
   );
 }
 
-function BlockMarks({ course }: { course: Course }) {
-  const { sections } = course.line;
-  const { x, y } = course.along;
-  return Array.from({ length: sections - 1 }, (_, i) => {
-    const at = pointOn(course, (i + 1) / sections);
-    const mark = `M${at.x - y * 13} ${at.y + x * 13}l${y * 26} ${-x * 26}`;
-    return <path key={i} className="line-block-mark" d={mark} />;
-  });
-}
-
 function Offers({ course, focus }: { course: Course; focus: LineFocus }) {
-  const { name, offers, neighbourId } = course.line;
+  const { name, offers } = course.line;
   if (!offers.length) return null;
-  const { x, y } = spotOf(neighbourId)!;
+  const { x, y } = course.to;
   return (
     <g role="list" aria-label={`Wartet in ${name}`}>
       {offers.map((train, i) => {
@@ -108,26 +99,23 @@ function Offers({ course, focus }: { course: Course; focus: LineFocus }) {
   );
 }
 
-function spotOf(id: string) {
-  return STATION_SCENE.places.find((p) => p.id === id);
-}
-
-function Corridor({ course, focus }: { course: Course; focus: LineFocus }) {
-  const { id, neighbourId, trains } = course.line;
-  const known = STATION_SCENE.lines.find(
-    (l) => l.id.split('~').includes(neighbourId) && touches(l, course.from),
-  );
+function Corridor({
+  course,
+  focus,
+  plates,
+}: {
+  course: Course;
+  focus: LineFocus;
+  plates: Map<OverviewTrain, Spot>;
+}) {
+  const { id, trains } = course.line;
   return (
     <g data-testid={`line-corridor-${id}`}>
-      <BlockMarks course={course} />
-      {known && (
-        <Distance at={pointOn(course, 0.8)} kilometers={known.kilometers} />
-      )}
-      {trains.map((train, i) => (
+      {trains.map((train) => (
         <TrainMarker
           key={train.consistId}
           {...{ course, train, focus }}
-          at={plateAt(course, train.fromHome, i)}
+          at={plates.get(train)!}
           point={pointOn(course, train.fromHome)}
         />
       ))}
@@ -136,21 +124,26 @@ function Corridor({ course, focus }: { course: Course; focus: LineFocus }) {
   );
 }
 
-function touches(line: { from: Spot; to: Spot }, at: Spot) {
-  return line.from === at || line.to === at;
-}
-
 export function TrainMarkers(props: {
+  scene: MapScene;
   home?: string;
   lines: OverviewLine[];
   focus: LineFocus;
 }) {
-  const from = props.home && spotOf(props.home);
-  if (!from) return null;
-  return props.lines.map((line) => {
+  const spotOf = (id: string) => props.scene.places.find((p) => p.id === id);
+  const courses = props.lines.flatMap((line) => {
+    const from = spotOf(line.origin ?? props.home ?? '');
     const to = spotOf(line.neighbourId);
-    if (!to) return null;
-    const course = courseOf(line, from, to);
-    return <Corridor key={line.id} course={course} focus={props.focus} />;
+    if (!from || !to) return [];
+    return [courseOf(line, from, to)];
   });
+  const plates = placePlates(courses, props.scene);
+  return courses.map((course) => (
+    <Corridor
+      key={course.line.id}
+      course={course}
+      focus={props.focus}
+      plates={plates}
+    />
+  ));
 }

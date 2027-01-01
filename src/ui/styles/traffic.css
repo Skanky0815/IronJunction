@@ -233,3 +233,79 @@
   font-size: var(--fs-sm);
   color: var(--text-muted);
 }
+
+.passenger-roster {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  background: var(--surface-3);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-md);
+}
+.passenger-roster summary {
+  cursor: pointer;
+  padding: 5px 0;
+  color: var(--green-600);
+  font-weight: 600;
+}
+.passenger-roster details {
+  border-top: 1px solid var(--surface-5);
+  overflow-x: auto;
+}
+.passenger-roster p {
+  margin: 4px 0 10px;
+  max-width: 72ch;
+  line-height: 1.4;
+}
+
+.depot-scroll {
+  overflow-x: auto;
+}
+.depot-roster table {
+  font-size: var(--fs-sm);
+}
+.depot-roster .depot-scroll td,
+.depot-roster .depot-scroll th {
+  text-align: right;
+  padding: 5px 8px;
+}
+.depot-roster .depot-scroll tr > th:first-child {
+  text-align: left;
+}
+.depot-roster .depot-scroll tbody tr:not(.external-depot) + .external-depot {
+  border-top: 2px solid var(--surface-5);
+}
+.depot-roster .depot-scroll td:nth-child(6) {
+  background: var(--warm-2);
+}
+
+.transfer-book small {
+  display: block;
+  white-space: normal;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+.transfer-book th,
+.transfer-book td {
+  vertical-align: top;
+}
+.transfer-book p {
+  white-space: normal;
+}
+
+.transfer-book summary {
+  cursor: pointer;
+  color: var(--green-600);
+  font-weight: 600;
+}
+.transfer-book th small {
+  font-weight: normal;
+}
+
+.transfer-groups ol {
+  margin: 4px 0 6px;
+  padding-left: 1.5em;
+}
+.transfer-groups li {
+  margin-bottom: 4px;
+  white-space: normal;
+}

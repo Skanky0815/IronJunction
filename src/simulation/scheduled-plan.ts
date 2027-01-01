@@ -1,3 +1,4 @@
+import { rotateRegion, regionDay } from './region-slots';
 import { demandRule } from './demand-traffic';
 import { stateLevel } from '../levels/catalog';
 import { dailyPattern } from './run-plan';
@@ -156,6 +157,7 @@ function followingSlot(s: GameState, r: ScheduledRun) {
     : (dayOf(r.slot) + 1) * DAY + regularSlot(s, r.service, r.consistId).first;
 }
 export function nextRun(s: GameState, c: Consist, r: ScheduledRun) {
+  if (s.region) return rotateRegion(s, c, r);
   if (r.counter) return resetCounter(s, c, r, r.slot);
   const slot = followingSlot(s, r);
   if (exchangeAction(s, r) === 'collect') unloadGoods(s, c);
@@ -169,6 +171,7 @@ export function nextRun(s: GameState, c: Consist, r: ScheduledRun) {
 export function scheduledDay(s: GameState) {
   return slotRuns(s)
     .flatMap((r) => {
+      if (s.region) return regionDay(s, r);
       if (demandRule(s, r.service, r.consistId)) return demandDay(s, r);
       if (routeFor(s, r.service, r.consistId).variable)
         return announcementDue(s, r.service, r.due) ? [r] : [];
@@ -189,23 +192,23 @@ export function resetScheduledRuns(s: GameState) {
   for (const r of slotRuns(s)) {
     const c = s.consists.find((c) => c.id === r.consistId)!;
     delete r.coachId;
+    if (s.region) {
+      rotateRegion(s, c, r, true);
+      continue;
+    }
     if (r.counter) {
       Object.assign(
         c,
         offstageAt(portalById(s.network, r.exit), consistLength(s, c)),
       );
       resetCounter(s, c, r, s.time);
-      r.actual = {};
-      r.stops = {};
-      r.arrivals = {};
+      Object.assign(r, { actual: {}, stops: {}, arrivals: {} });
       continue;
     }
     if (demandRule(s, r.service, r.consistId)) {
       r.slot = initialSlot(s, r.service, r.consistId);
       r.ready = 0;
-      r.actual = {};
-      r.stops = {};
-      r.arrivals = {};
+      Object.assign(r, { actual: {}, stops: {}, arrivals: {} });
       continue;
     }
     const slot = initialSlot(s, r.service, r.consistId);

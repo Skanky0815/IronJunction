@@ -57,6 +57,7 @@ export function scheduledPlatform(
 }
 
 export function slotOperation(s: GameState, r: ScheduledRun) {
+  if (s.region) return r.returnNumber ? 'turn' : 'stop';
   const job = jobForConsist(stateLevel(s)!, r.service, r.consistId);
   if (!job || job.kind === 'manual' || job.kind === 'dispatch')
     throw Error('Fehlender Zugdienst ' + r.consistId);

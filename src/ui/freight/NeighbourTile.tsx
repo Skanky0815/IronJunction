@@ -75,6 +75,7 @@ export function NeighbourTile({ ctx, id }: Props) {
 }
 
 function RelayStatus({ ctx, id }: Props) {
+  if (ctx.state.region) return null;
   const run = ctx.state.linked?.freightRun;
   const relay = run?.relay;
   if (relay && (relay.from === id || id === 'lindenau'))

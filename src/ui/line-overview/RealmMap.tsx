@@ -7,7 +7,11 @@ import { regionOfTown, shortName } from './map-scene';
 import { Crest, MapButton, MapFrame } from './MapFrame';
 import type { Fit } from './use-map-camera';
 
-export type HomeNetwork = { name: string; railway: Railway };
+export type HomeNetwork = {
+  position?: readonly [number, number];
+  name: string;
+  railway: Railway;
+};
 type Props = {
   realm: RealmNetwork;
   home: HomeNetwork;
@@ -126,18 +130,24 @@ function Marker(props: {
   );
 }
 
+function SeaLabels() {
+  return (
+    <g aria-hidden="true">
+      <text className="realm-sea" x="55" y="80">
+        Nordsee
+      </text>
+      <text className="realm-sea" x="300" y="72">
+        Ostsee
+      </text>
+    </g>
+  );
+}
+
 const Realm = memo(function Realm({ realm, home, open }: Props) {
   return (
     <>
       <Lands realm={realm} home={home} open={open} />
-      <g aria-hidden="true">
-        <text className="realm-sea" x="55" y="80">
-          Nordsee
-        </text>
-        <text className="realm-sea" x="300" y="72">
-          Ostsee
-        </text>
-      </g>
+      <SeaLabels />
       <MainLines realm={realm} />
       {realm.regions.map((r) => (
         <Marker
@@ -148,7 +158,12 @@ const Realm = memo(function Realm({ realm, home, open }: Props) {
           onPick={() => open(r.id)}
         />
       ))}
-      <Marker at={NETWORK_PLACE} {...home} home onPick={() => open(null)} />
+      <Marker
+        at={home.position ?? NETWORK_PLACE}
+        {...home}
+        home
+        onPick={() => open(null)}
+      />
     </>
   );
 });

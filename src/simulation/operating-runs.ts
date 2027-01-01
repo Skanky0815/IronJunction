@@ -157,7 +157,7 @@ export function runFeatures(s: GameState) {
     manual,
     slots,
     stamps,
-    timetable: manual || stamps,
+    timetable: !!s.region || manual || stamps,
     tracks: slots || manual,
   };
 }

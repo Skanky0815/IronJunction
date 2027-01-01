@@ -3,7 +3,7 @@ export const links = stationLinks('Ef', [
   ['mw', 'westhafen', 'A', -1, 5000, 2],
   ['me', 'rosenburg', 'B', 1, 5000, 2],
   ['be', 'kleinwalde', 'C', 1, 6000, 2, ['passenger']],
-  ['gw', 'grossstadt', 'D', -1, 5000, 2, ['goods']],
+  ['gw', 'grossstadt', 'D', -1, 11000, 4, ['goods']],
   ['ge', 'falkenried', 'E', 1, 5000, 2, ['goods']],
 ]);
 export const layout = stationPlan(links, {

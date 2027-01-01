@@ -1,3 +1,6 @@
+import { routesTo, stopPartners } from '../levels/regions/routes';
+import { operatingRegion, isDistributor } from '../levels/regions';
+
 import { branchAt } from './branch-station';
 import { neighbourPortal } from './neighbour-connection';
 import type { FreightOrigin } from './freight-direction';
@@ -72,9 +75,15 @@ export function handover(s: GameState) {
 export function freightNeighbours(s: GameState) {
   const plan = freightPlan(s);
   const level = stateLevel(s);
-  if (!level?.stock.transfer || !plan.handover) return [];
+  if (!level?.stock.transfer) return [];
+  const ids =
+    s.region && level.regional?.transferStop
+      ? stopPartners(operatingRegion(s).distribution, level.id)
+      : plan.handover
+        ? [plan.pickup, plan.handover]
+        : [];
   const partners = [...level.sites, ...(level.partners ?? [])];
-  return [...new Set([plan.pickup, plan.handover])].filter(
+  return [...new Set(ids)].filter(
     (id): id is FreightOrigin =>
       !!id &&
       partners.some((site) => site.external && site.id === id) &&
@@ -87,6 +96,10 @@ export function forwarded(
   neighbour: string,
   destination: string | null,
 ) {
+  if (isDistributor(s) && destination)
+    return routesTo(operatingRegion(s).distribution, destination).some(
+      (p) => p[0] === neighbour,
+    );
   const plan = freightPlan(s);
   return (
     neighbour === destination ||

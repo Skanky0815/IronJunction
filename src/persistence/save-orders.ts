@@ -213,6 +213,7 @@ export function validateOrders(ctx: SaveContext) {
       through.push(id);
     }
   }
+  through.push(...(s.region?.dispatch?.visit?.through ?? []));
   for (const o of s.orders) validateOrder(s, o, ordered);
   if (through.some((id) => ordered.has(id)))
     throw Error('Ungültiger Wagenauftrag.');

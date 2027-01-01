@@ -3,11 +3,17 @@ import { signalPart } from './semaphore-model';
 import { surface } from './platform-primitives';
 
 export type LanternSide = -1 | 1;
+export type LanternForm = 'turnout' | 'wye' | 'slip';
 type Symbol = 'bar' | 'arrow' | 'circle' | 'diagonal' | 'arc';
-export function lanternSymbolParts(side: LanternSide) {
+export function lanternSymbolParts(
+  side: LanternSide,
+  form: LanternForm = 'turnout',
+) {
+  if (form === 'slip') return slipLanternSymbolParts();
+  const wye = form === 'wye';
   return [
-    symbolPart('front', 0, 'bar', side),
-    symbolPart('back', Math.PI, 'bar', side),
+    symbolPart('front', 0, wye ? 'arrow' : 'bar', side === 1 ? -1 : 1),
+    symbolPart('back', Math.PI, wye ? 'circle' : 'bar', side),
     symbolPart('branch', (-side * Math.PI) / 2, 'arrow', side),
     symbolPart('trailing', (side * Math.PI) / 2, 'circle', side),
   ];

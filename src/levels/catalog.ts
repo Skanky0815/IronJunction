@@ -41,6 +41,7 @@ export type CounterPlan = {
   };
 };
 export type LevelData = {
+  regional?: import('./regions/definition').StationOperation;
   neighbour: VirtualStation;
   linkedStart?: Partial<
     Record<
@@ -168,7 +169,10 @@ export function networkLevel(network: Network) {
   const station = network.stations?.[0];
   return station && byStation.get(station.id);
 }
+import { districtLevel } from './network/regional-sites';
 export function stateLevel(s: GameState) {
+  if (s.region && s.levelId) return districtLevel(levelData(s.levelId));
+
   if (
     s.levelId === 'kleinwalde' &&
     s.network.stations?.[0]?.id === forestTerminus.station.id

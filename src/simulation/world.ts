@@ -115,9 +115,16 @@ export function stationState(
   return s;
 }
 
-export function initializeLevel(level: StationDefinition, fixed: boolean) {
+export function initializeLevel(
+  level: StationDefinition,
+  fixed: boolean,
+  linked?: GameState['linked'],
+  region?: GameState['region'],
+) {
   const network = level.network();
   const s = stationState(level, network, fixed);
+  if (region) s.region = region;
+  if (linked) s.linked = linked;
   s.interlockingMode = level.interlockingMode;
   s.paused = level.paused;
   placeInitialNeighbourStock(s);

@@ -2,10 +2,7 @@ import { handSwitchParts } from './hand-switch-model';
 import { point, placeAssembly, transform } from './modular/assembly';
 import type { Part } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
-import {
-  lanternSymbolParts,
-  slipLanternSymbolParts,
-} from './switch-lantern-symbols';
+import { lanternSymbolParts, type LanternForm } from './switch-lantern-symbols';
 import type { LanternSide } from './switch-lantern-symbols';
 import {
   groundSignalAngle,
@@ -28,13 +25,13 @@ export function switchLanternParts(
   angle: number,
   yaw = 0,
   hand: false | LanternSide = false,
-  slip = false,
+  form: LanternForm = 'turnout',
 ) {
   const parts: Part[] = [
     lanternRoot(),
     lanternSupport(),
     lanternHead(angle),
-    ...(slip ? slipLanternSymbolParts() : lanternSymbolParts(side)),
+    ...lanternSymbolParts(side, form),
     ...(hand ? handSwitchParts(angle / ((side * Math.PI) / 2), hand) : []),
   ];
   return placeAssembly({ id: 'switch-lantern', parts }, {}).map((p) => ({

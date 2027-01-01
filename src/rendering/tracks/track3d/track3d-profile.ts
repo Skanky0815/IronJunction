@@ -33,4 +33,5 @@ export const RAIL_COLORS = {
 };
 export const BED_FILL = { sand: 0xb5a185, ballast: 0x8e7c68 };
 
-export const railCentre = (side: 1 | -1) => side * HALF_GAUGE_3D;
+export const railCentre = (side: 1 | -1) =>
+  side * (HALF_GAUGE_3D + RAIL_PROFILE.head / 2);

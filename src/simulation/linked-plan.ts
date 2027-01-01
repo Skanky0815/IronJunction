@@ -73,6 +73,7 @@ export function linkedRoute(
 }
 
 export function departureNumber(s: GameState, r: ScheduledRun) {
+  if (s.region) return r.returnNumber ?? r.number;
   return !r.counter && duty(s, 'turn', r.service, r.consistId)
     ? r.number + 1
     : r.number;

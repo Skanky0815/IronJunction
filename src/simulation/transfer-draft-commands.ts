@@ -1,3 +1,4 @@
+import { expediteCollection } from './collection-run';
 import type { GlobalHandlers } from './engine-command-types';
 import {
   cancelNeighbourWagonRequest,
@@ -14,6 +15,7 @@ export function transferDraftHandlers(): Pick<
   | 'discardTransferDraft'
   | 'requestNeighbourWagons'
   | 'cancelNeighbourWagonRequest'
+  | 'expediteCollection'
   | 'requestStockTransfer'
 > {
   return {
@@ -23,6 +25,7 @@ export function transferDraftHandlers(): Pick<
       requestNeighbourWagons(s, c.neighbourId, c.need),
     cancelNeighbourWagonRequest: (s, c) =>
       cancelNeighbourWagonRequest(s, c.requestId),
+    expediteCollection,
     requestStockTransfer: (s, c) =>
       requestStockTransfer(s, c.neighbourId, c.wagonIds),
     saveTransferDraft: (s, c) => saveTransferDraft(s, c.draft),

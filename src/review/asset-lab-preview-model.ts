@@ -244,10 +244,7 @@ function trackPreviewSpec(object: LabObject) {
   if (object?.type === 'turnout' && object.variant.startsWith('slip-'))
     return slipPreviewSpec(object.variant);
   if (object?.type === 'turnout' || object?.type === 'switch')
-    return switchPreviewSpec(
-      object.type === 'switch',
-      /^(study|drive|wire)-/.test(object.variant),
-    );
+    return switchPreviewSpec(object.type === 'switch', object.variant);
   const none: PreviewSpec = {
     kind: 'none',
     title: 'Animationstest',
@@ -256,14 +253,16 @@ function trackPreviewSpec(object: LabObject) {
   };
   return none;
 }
-function switchPreviewSpec(lantern: boolean, tongues = false): PreviewSpec {
+function switchPreviewSpec(lantern: boolean, variant: string): PreviewSpec {
+  const tongues = /^(study|drive|wire)-/.test(variant);
+  const wye = variant === 'study-wye';
   return {
     kind: 'switch',
     title: lantern ? 'Weichenlaterne testen' : 'Weichenstellung testen',
     duration: lantern ? LANTERN_DURATION : tongues ? TONGUE_DURATION : null,
     states: [
-      { value: 'straight', label: 'Gerade' },
-      { value: 'branch', label: 'Abzweig' },
+      { value: 'straight', label: wye ? 'Links' : 'Gerade' },
+      { value: 'branch', label: wye ? 'Rechts' : 'Abzweig' },
     ],
   };
 }

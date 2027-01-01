@@ -1,4 +1,8 @@
-import { freightPreview } from '../test-levels/regional-freight';
+import { regionalSnapshot } from './regional-reports';
+import {
+  freightPreview,
+  districtPreview,
+} from '../test-levels/regional-freight';
 import { forestPreview } from '../test-levels/forest-connection';
 import {
   advanceForestRegion,
@@ -16,6 +20,7 @@ import { regionalPreview } from '../test-levels/regional-express';
 import { snapshotWriter } from './snapshot-writer';
 import { defaultStation, isStationKey } from '../shared/district';
 import { startStation } from '../simulation/district';
+import { startRegion } from '../simulation/region-start';
 import type { GameState, WorkerRequest, WorkerResponse } from '../shared/types';
 import { applyCommand, FIXED_DT } from '../simulation/engine';
 import { validateSave } from '../persistence/save';
@@ -36,10 +41,16 @@ function start(request: Extract<WorkerRequest, { type: 'start' }>) {
   region = __TEST_LEVELS__ ? regionalPreview(id) : undefined;
   freight =
     __TEST_LEVELS__ && id === 'region-holz' ? freightPreview() : undefined;
+  if (__TEST_LEVELS__ && (id === 'region-dg' || id === 'region-dg-kohle'))
+    freight = districtPreview(id === 'region-dg-kohle');
   if (freight) return freight.home.state;
   if (forest) return forest.view;
   if (region) return region.source.state;
-  if (isStationKey(id)) return startStation(id, request.fixedTimetable);
+  if (isStationKey(id))
+    return (request.tutorial ? startStation : startRegion)(
+      id,
+      request.fixedTimetable,
+    );
   if (__TEST_LEVELS__) return buildTestLevel(id);
   throw Error('Unbekannter Bahnhof.');
 }
@@ -74,7 +85,7 @@ function handle(request: WorkerRequest) {
   if (request.type === 'command') {
     if (
       region?.train.calls.at(-1)?.arrived !== undefined ||
-      freight?.run.phase === 'home' ||
+      (freight?.run.phase === 'home' && !freight.run.district) ||
       forest?.done
     )
       return;
@@ -83,7 +94,9 @@ function handle(request: WorkerRequest) {
 }
 const encode = snapshotWriter();
 const gate = snapshotGate((requestId) =>
-  self.postMessage(encode(state, requestId)),
+  self.postMessage(
+    encode(regionalSnapshot(state, freight, forest, region), requestId),
+  ),
 );
 const publish = (requestId?: number) => gate.publish(requestId);
 self.onmessage = (event: MessageEvent<WorkerRequest>) => {

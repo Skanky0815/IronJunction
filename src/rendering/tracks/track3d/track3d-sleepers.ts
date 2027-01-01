@@ -1,7 +1,12 @@
 import { point } from '../../modular/assembly';
 import type { Part, Surface, Vec3 } from '../../modular/assembly';
 import { surface } from '../../platform-primitives';
-import { BALLAST, RAIL_COLORS, SLEEPER_3D } from './track3d-profile';
+import {
+  BALLAST,
+  RAIL_COLORS,
+  SLEEPER_3D,
+  railCentre,
+} from './track3d-profile';
 
 const WOOD = 0x736855;
 const PLATE = { width: 0.17, length: 0.34, height: 0.016 };
@@ -66,7 +71,7 @@ export function compactSleeper(
   yaw: number,
   low = -SLEEPER_3D.length / 2,
   high = SLEEPER_3D.length / 2,
-  seats = [-0.7175, 0.7175],
+  seats = [railCentre(-1), railCentre(1)],
 ): Part {
   return { id, origin, yaw, shapes: sleeperShapes(low, high, seats) };
 }

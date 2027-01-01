@@ -28,7 +28,11 @@ function waitingOffstage(s: GameState, consistId: string) {
 }
 
 function activeRun(s: GameState, trip: OperatingRun) {
-  if (trip.phase === 'scheduled') return false;
+  if (
+    trip.phase === 'scheduled' ||
+    (trip.kind === 'slot' && trip.phase === 'boarding' && trip.run.terminates)
+  )
+    return false;
   if (trip.kind === 'transfer')
     return (
       !FREIGHT_IDLE.includes(trip.phase) &&

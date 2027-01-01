@@ -54,6 +54,14 @@ export type NeighbourWagonPlacement = {
 };
 
 export type TransferTrip = {
+  exchangeUntil?: number;
+  served?: number;
+  calls?: {
+    station: string;
+    arrival: number;
+    departure: number;
+    parked?: string;
+  }[];
   link?: import('./linked-types').TripLink;
   draft?: TransferDraft;
   note?: WagonNote[];

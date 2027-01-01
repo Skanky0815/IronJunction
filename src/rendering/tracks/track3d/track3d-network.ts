@@ -2,7 +2,7 @@ import { diamondRails } from '../slip/scissors';
 import type { Network, TrackEdge } from '../../../shared/types';
 import { offsetSample } from '../../../simulation/geometry';
 import { heightAt, switchHeight } from '../../../simulation/track-height';
-import { TRACK_GAUGE } from '../../../simulation/trackwork';
+import { HALF_GAUGE_3D, railCentre } from './track3d-profile';
 import { point } from '../../modular/assembly';
 import type { Part } from '../../modular/assembly';
 import { FROG_PROFILE, frogModel } from '../frog-model';
@@ -18,8 +18,6 @@ import { slipRailParts } from '../slip/slip-map-parts';
 import { turnoutJunction } from '../turnout-junction';
 import { junctionRailParts } from '../turnout-junction-parts';
 
-const HALF = TRACK_GAUGE / 2;
-
 function visible(length: number, gaps: { low: number; high: number }[]) {
   const ranges: [number, number][] = [];
   let start = 0;
@@ -31,16 +29,20 @@ function visible(length: number, gaps: { low: number; high: number }[]) {
   return ranges.filter(([a, b]) => b - a > 0.02);
 }
 
-function edgeRails(n: Network, e: TrackEdge): Part[] {
-  return [-HALF, HALF].flatMap((offset) =>
-    visible(e.geometry.length, railGaps(n, e, offset, true)).map(
+export function edgeRails(n: Network, e: TrackEdge): Part[] {
+  return ([-1, 1] as const).flatMap((side) => {
+    const offset = side * HALF_GAUGE_3D;
+    return visible(e.geometry.length, railGaps(n, e, offset, true)).map(
       ([low, high], i) => ({
         id: `rail:${e.id}:${offset}:${i}`,
         origin: point(),
-        shapes: railShapes({ geometry: e.geometry, low, high }, offset),
+        shapes: railShapes(
+          { geometry: e.geometry, low, high },
+          railCentre(side),
+        ),
       }),
-    ),
-  );
+    );
+  });
 }
 
 function frogParts(n: Network): Part[] {

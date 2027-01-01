@@ -1,3 +1,5 @@
+import { dayOf } from './service-day';
+import { viaHarbour } from '../levels/network/district-links';
 import { branchAt } from './branch-station';
 import { STATION_LINES, lineId } from '../levels/network/station-graph';
 import type { BranchId } from '../levels/network/branch-yards';
@@ -14,18 +16,18 @@ import {
   cancelNeighbourWagonRequest,
 } from './neighbour-wagon-requests';
 
-const paths: Record<BranchId, string[]> = {
-  grossstadt: ['rosenburg', 'lindenau'],
+export const relayPaths: Record<BranchId, string[]> = {
+  grossstadt: [...viaHarbour.slice(1), 'lindenau'],
   oststadt: ['rosenburg', 'lindenau'],
   kleinwalde: ['lindenau'],
   rosenburg: ['lindenau'],
-  eichenfeld: ['grossstadt', 'rosenburg', 'lindenau'],
+  eichenfeld: [...viaHarbour, 'lindenau'],
 };
 
 export function relaySeconds(from: BranchId) {
-  const stops = [from, ...paths[from]];
+  const stops = [from, ...relayPaths[from]];
   let seconds = 0;
-  for (const [i, next] of paths[from].entries()) {
+  for (const [i, next] of relayPaths[from].entries()) {
     const line = STATION_LINES.find(
       (l) => l.complete && l.id === lineId(stops[i], next),
     );
@@ -67,7 +69,12 @@ export function requestRelay(s: GameState, from: BranchId, ids: string[]) {
   for (const c of s.consists)
     if (c.vehicleIds.some((id) => ids.includes(id)))
       c.status = 'Unterwegs nach Lindenau';
-  s.linked!.freightRun!.relay = relay;
+  const run = s.linked!.freightRun!;
+  run.relay = relay;
+  run.relayLog = (run.relayLog ?? []).filter(
+    (r) => dayOf(r.arrival) >= dayOf(s.time),
+  );
+  run.relayLog.push({ from, arrival: relay.arrival });
   for (const request of covered) cancelNeighbourWagonRequest(s, request.id);
   emit(s, 'Zubringer nach Lindenau unterwegs.');
 }

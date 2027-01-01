@@ -6,11 +6,9 @@ import {
   neighbourOf,
   trainName,
 } from '../../simulation/neighbours';
-import {
-  headSection,
-  sectionCount,
-  virtualLength,
-} from '../../simulation/virtual-line';
+import { sectionCount } from '../../simulation/virtual-line';
+import { linePosition } from '../../simulation/line-position';
+import { addRegionalLines } from './regional-lines';
 import {
   categoryName,
   deliveries,
@@ -20,9 +18,6 @@ import {
   vehicleCards,
   type VehicleCard,
 } from './line-train';
-
-const STANDING = 0.05;
-const SIGNAL_REACH = 1;
 
 export type OverviewTrain = {
   consistId: string;
@@ -35,9 +30,15 @@ export type OverviewTrain = {
   fromHome: number;
   vehicles: VehicleCard[] | null;
   deliveries: string[];
+  units?: import('../../shared/types').Vehicle[];
+  manifest?: {
+    engine?: string;
+    wagons: import('../../shared/district-freight').DistrictWagon[];
+  };
 };
 
 export type OverviewLine = {
+  origin?: string;
   id: string;
   neighbourId: string;
   name: string;
@@ -47,29 +48,6 @@ export type OverviewLine = {
   trains: OverviewTrain[];
   offers: OverviewTrain[];
 };
-
-function shownSection(s: GameState, line: LineBlockState, t: LineTrain) {
-  const count = sectionCount(s, line.id);
-  const k = Math.min(count, Math.max(0, headSection(s, line.id, t)) + 1);
-  return t.direction === 'inbound' ? k : count - k + 1;
-}
-
-function lineStatus(s: GameState, line: LineBlockState, t: LineTrain) {
-  const count = sectionCount(s, line.id);
-  const shown = shownSection(s, line, t);
-  const atEnd = t.position >= virtualLength(s, line.id) - SIGNAL_REACH;
-  if (t.speed > STANDING || t.position < SIGNAL_REACH)
-    return { waiting: false, status: `fährt in Abschnitt ${shown}/${count}` };
-  if (t.direction === 'inbound' && atEnd)
-    return {
-      waiting: true,
-      status: `wartet am Einfahrsignal ${s.network.stations?.[0]?.name ?? 'Bahnhof'}`,
-    };
-  return {
-    waiting: true,
-    status: `wartet am Blocksignal in Abschnitt ${shown}/${count}`,
-  };
-}
 
 function routeText(
   home: string,
@@ -108,12 +86,6 @@ function describe(
   };
 }
 
-function distanceFromHome(s: GameState, line: LineBlockState, t: LineTrain) {
-  const length = virtualLength(s, line.id);
-  const head = Math.min(length, Math.max(0, t.position));
-  return t.direction === 'inbound' ? 1 - head / length : head / length;
-}
-
 function overviewTrain(
   s: GameState,
   line: LineBlockState,
@@ -121,8 +93,7 @@ function overviewTrain(
 ): OverviewTrain {
   return {
     ...describe(s, line, t.consistId, t.direction),
-    ...lineStatus(s, line, t),
-    fromHome: distanceFromHome(s, line, t),
+    ...linePosition(s, line, t),
   };
 }
 
@@ -190,5 +161,5 @@ export function lineOverview(s: GameState): OverviewLine[] {
         existing.load = line.load;
     }
   }
-  return [...corridors.values()];
+  return addRegionalLines(s, [...corridors.values()]);
 }

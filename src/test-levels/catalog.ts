@@ -30,6 +30,11 @@ export function testLevelTitle(id: string) {
         ? 'D-Zug · Nachbarbezirke'
         : 'Regionalbetrieb · D-Zug',
     };
+  if (id === 'region-dg' || id === 'region-dg-kohle')
+    return {
+      name: 'Falkenried',
+      kind: 'Regionalbetrieb · Durchgangsgüterzüge',
+    };
   if (id === 'region-holz')
     return { name: 'Falkenried', kind: 'Regionalbetrieb · Holzfahrt' };
   const level = findTestLevel(id);

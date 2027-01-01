@@ -1,6 +1,7 @@
 import { interlockings, switches } from '../interlocking-kit';
 import { P3_EXIT, SLIP_NODES } from './slip';
 import { X, Y } from './layout';
+import { SIDING_SWITCHES } from './depot-sidings';
 import { CLEANING_SWITCHES } from './cleaning';
 import { FREIGHT_SWITCHES, NORTH_SWITCHES } from './freight-tracks';
 import { HARBOUR_SWITCHES } from './harbour-tracks';
@@ -58,11 +59,12 @@ const ALL = [
   ...NORTH_SWITCHES,
   ...CLEANING_SWITCHES,
   ...WEST_EXIT,
-  ['bws', 'bwz', 'bwMid', 'coal'],
+  ['bws', 'bwz', 'bwMid', 'bwKohle'],
   ['bwm', 'bwMid', 'shed', 'bwBypass'],
   ['branchDescent', 'p2o2', 'p2o4', 'p5'],
   ['branchMerge', 'p5m', 'gu', 'p5'],
   ['branchToe', 'p5m', 'p5e', 'p5link'],
+  ...SIDING_SWITCHES,
 ];
 const ids = new Map(ALL.map(([node], i) => [node, `W${i + 1}`]));
 

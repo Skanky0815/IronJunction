@@ -2,7 +2,7 @@ import { stationLinks, stationPlan } from '../station-plan';
 export const links = stationLinks('Lf', [
   ['valleyWest', 'falkenried', 'A', -1, 9000, 3],
   ['forestWest', 'kleinwalde', 'B', -1, 9000, 3],
-  ['eastLine', 'rosenburg', 'C', 1, 5000, 2],
+  ['eastLine', 'rosenburg', 'C', 1, 4000, 2],
 ]);
 export const layout = stationPlan(links, {
   nodes: {

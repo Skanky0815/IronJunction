@@ -112,9 +112,7 @@ function planTransport(p: Planning, t: TransportOrder) {
     });
     p.length += selected.length + COUPLER_GAP;
     remaining -= amount;
-    const store = p.s.economy.industries
-      .find((i) => i.id === t.from)!
-      .stores.find((store) => store.commodity === t.commodity)!;
+    const store = storeState(p.s, t.from, t.commodity)!;
     store.amount -= amount;
   }
 }

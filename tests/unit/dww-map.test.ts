@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../../src/simulation/world';
-import { nearest, sample } from '../../src/simulation/geometry';
+import { westhafen } from '../../src/simulation/westhafen';
+import { turnoutEquipmentAnchors } from '../../src/rendering/tracks/turnout-anchors';
+import { mapTurnoutSleepers } from '../../src/rendering/tracks/map-turnout-sleepers';
+import { HALF_GAUGE, SLIP } from '../../src/rendering/tracks/slip/slip-routes';
+import { nearest, offsetSample, sample } from '../../src/simulation/geometry';
 import {
   mapSlips,
   slipFootprint,
@@ -10,7 +14,10 @@ import {
   slipLanternPlacement,
   slipTongueOutlines,
 } from '../../src/rendering/tracks/slip/slip-map-equipment';
-import { networkRailParts } from '../../src/rendering/tracks/track3d/track3d-network';
+import {
+  edgeRails,
+  networkRailParts,
+} from '../../src/rendering/tracks/track3d/track3d-network';
 
 const network = createWorld().network;
 const dww = mapSlips(network).find((m) => !m.crossing)!;
@@ -83,3 +90,45 @@ it('führt W21 gerade bis zum Ende von Gleis 4 und rechts zur Kohle', () => {
   );
   expect(sample(coal.geometry, 15).angle).toBeGreaterThan(incoming.angle);
 });
+
+it('hält die Schwellen und den Handhebel am Westhafener Kohleast frei', () => {
+  const n = westhafen().network;
+  const edge = n.edges.bwKohle;
+  const [[, cut]] = slipFootprint(n, edge.id);
+  const fork = n.switches.find((sw) => sw.nodeId === edge.to)!;
+  const sleepers = mapTurnoutSleepers(n, fork);
+  expect(sleepers[0].contacts[edge.id]).toBeGreaterThan(cut);
+  expect(turnoutEquipmentAnchors(n, fork).handLever.y).toBeGreaterThan(
+    n.nodes[fork.nodeId].point.y,
+  );
+});
+
+it.each([
+  ['bwz', 'A', 0],
+  ['bwKohle', 'C1', 1],
+] as const)(
+  'schließt in Westhafen beide Schienenköpfe bei %s bündig an',
+  (id, route, boundary) => {
+    const n = westhafen().network;
+    const entry = mapSlips(n).find((m) => m.s1.nodeId === 'bws')!;
+    const edge = n.edges[id];
+    const cut = slipFootprint(n, id)[0][boundary];
+    const heads = edgeRails(n, edge).flatMap((part) =>
+      part.shapes.flatMap((s) =>
+        s.kind === 'surface' && s.detail === 0 ? s.points : [],
+      ),
+    );
+    const rails = entry.model.profiles
+      .filter((p) => p.kind === 'rail' && p.route === route)
+      .flatMap((p) => p.outline.map((q) => slipToWorld(entry, q)));
+    for (const side of [-1, 1]) {
+      for (const offset of [HALF_GAUGE, HALF_GAUGE + SLIP.head]) {
+        const joint = offsetSample(edge.geometry, cut, side * offset);
+        const meets = (p: { x: number; y: number }) =>
+          Math.hypot(p.x - joint.x, p.y - joint.y) < 0.001;
+        expect(heads.some(meets)).toBe(true);
+        expect(rails.some(meets)).toBe(true);
+      }
+    }
+  },
+);

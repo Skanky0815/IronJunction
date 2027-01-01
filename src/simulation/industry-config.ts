@@ -22,6 +22,8 @@ export type IndustryConfig = {
   name: string;
   external: boolean;
   openDemand?: boolean;
+  regionalOnly?: boolean;
+  regionalStores?: Partial<Record<Commodity, IndustryId>>;
   siding: LoadingSite | null;
   loadingSide?: -1 | 1;
   tracks?: Partial<

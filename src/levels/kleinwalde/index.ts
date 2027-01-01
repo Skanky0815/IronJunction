@@ -1,3 +1,4 @@
+import { regional } from './operation';
 import { branchYards } from '../network/branch-yards';
 import { menu } from './menu';
 import { tutorial } from './tutorial';
@@ -37,6 +38,7 @@ export const branch = {
 } satisfies Guide;
 
 export const kleinwalde: LevelData = {
+  regional,
   id: 'kleinwalde',
   yard: branchYards.kleinwalde,
   neighbour: { tracks: 1, dwell: 600 },

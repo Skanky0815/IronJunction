@@ -7,6 +7,7 @@ import type {
 } from '../shared/types';
 import {
   EPSILON,
+  dispatchSite,
   available,
   inboundTo,
   nextEconomyId,
@@ -146,8 +147,9 @@ function planStore(
 
 export function planDemands(s: GameState, match: () => void) {
   for (const config of activeIndustries(s))
-    for (const x of config.stores)
-      planStore(s, config.id, config.external, x, match);
+    if (dispatchSite(s, config))
+      for (const x of config.stores)
+        planStore(s, config.id, config.external, x, match);
 }
 
 export function closeDemands(s: GameState) {

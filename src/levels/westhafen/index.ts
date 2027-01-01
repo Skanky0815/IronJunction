@@ -1,3 +1,4 @@
+import { regional, loop } from './operation';
 import { menu } from './menu';
 import { WESTHAFEN_NORTH } from './shore';
 import { markings } from './markings';
@@ -23,27 +24,9 @@ import { exchange } from '../network/exchange';
 import { treatment } from '../depot';
 import { harbourTable, cleaning } from './depot';
 const platforms = { west: 'p1', east: 'p2' };
-const loop = {
-  head: ['p3k', 13],
-  via: 'u1',
-  neck: ['p3neck', 30],
-  unloading: [
-    ['wu1', 'u1p4'],
-    ['wp3', 'p3'],
-  ],
-  headSwitches: [
-    ['wp3', 'u1p3'],
-    ['wu1', 'u1p3'],
-  ],
-  loopSwitches: [['sa', 'u1o3']],
-  returning: [
-    ['wp3', 'p3'],
-    ['sa', 'u1d'],
-  ],
-} as const;
-
 import { yard, neighbour } from './yard';
 export const westhafen: LevelData = {
+  regional,
   linkedStart: {
     falkenried: {
       shipment: {
@@ -305,7 +288,7 @@ export const westhafen: LevelData = {
     name: 'Westhafen',
     navigation: {
       jumps: [
-        { id: 'bw', label: 'Bw', edgeId: 'shed', distance: 162, scale: 3.8 },
+        { id: 'bw', label: 'Bw', edgeId: 'bwU2', distance: 57, scale: 1.95 },
       ],
     },
     trackIds: ['p1', 'p2', 'p3', 'p4'],
@@ -356,7 +339,10 @@ export const westhafen: LevelData = {
     service: treatment,
     table: harbourTable,
   },
-  shunting: { extra: ['g1', 'g2', 'g3', 'g4', 'g5', 'g6'], pullOut: ['Sh-ha'] },
+  shunting: {
+    extra: ['g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'bwA1', 'bwA2'],
+    pullOut: ['Sh-ha'],
+  },
   interlocking: {
     handLimits: { hz2: 1, bwz: 1, rw: 1 },
     names: {

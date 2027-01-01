@@ -41,6 +41,14 @@ function duration(
   consistId: string,
   counter = false,
 ) {
+  if (s.region) {
+    const r = s.scheduledRuns?.find((x) => x.consistId === consistId);
+    if (r)
+      return r.phase === 'unloading' ||
+        (r.returnNumber && r.phase === 'arriving')
+        ? 30
+        : Math.max(20, r.departure - s.time);
+  }
   if (counter) return counterPlatform(s).lead;
   const seconds = dwellTime(s, service, consistId) ?? 0;
   if (service !== 'passenger') return seconds;

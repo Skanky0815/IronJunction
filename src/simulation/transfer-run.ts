@@ -1,4 +1,7 @@
-import { handOverLoads } from './wagon-handover';
+import { completeCollection } from './collection-run';
+import { VISIT_ENGINE } from './collection-plan';
+import { isDistributor } from '../levels/regions';
+import { deliverGroup } from './region-transfer';
 import { linkedHaltReached } from './linked-trip';
 import { localName } from './level-services';
 import { forwarded } from './level-freight';
@@ -97,11 +100,12 @@ function tryArrive(s: GameState, trip: TransferTrip, c: Consist) {
       trainLabel(trip.train),
       'Rangierweg zum Absetzgleis belegt.',
     );
-  const loads = trip.draft ? [] : arrivingLoads(s, trip, c);
+  const separate = trip.draft && !isDistributor(s);
+  const loads = separate ? [] : arrivingLoads(s, trip, c);
   const light = !!s.vehicles[trip.locomotiveId].loan && !loads.length;
-  const wait =
-    trip.draft || light ? null : handOverLoads(s, trip.neighbourId, loads);
+  const wait = separate || light ? null : deliverGroup(s, trip, loads);
   if (wait) return trafficWait(s, trip, trainLabel(trip.train), wait);
+  if (trip.locomotiveId === VISIT_ENGINE) return completeCollection(s, c, trip);
   finishOutwardTrip(s, trip, c);
 }
 

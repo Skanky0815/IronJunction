@@ -200,7 +200,19 @@ function eastTrees() {
   ];
 }
 
+function sidingClearance(n: Network) {
+  const a = n.nodes.bwO1.point,
+    b = n.nodes.bwEnd.point;
+  const slope = (b.y - a.y) / (b.x - a.x);
+  return (x: number, y: number) =>
+    Math.max(
+      b.x - x - 8,
+      x - a.x - 55,
+      Math.abs(y - a.y - (x - a.x) * slope) - 12,
+    );
+}
 function depotClearance(n: Network) {
+  const sidings = sidingClearance(n);
   const end = n.nodes.bwe.point,
     start = n.nodes.bws.point,
     fork = n.nodes.bwg.point;
@@ -222,7 +234,7 @@ function depotClearance(n: Network) {
     );
     const lead =
       Math.max(start.x - x, x - fork.x, Math.abs(y - approach[i])) - 6;
-    return Math.min(yard, lead);
+    return Math.min(yard, lead, sidings(x, y));
   };
 }
 

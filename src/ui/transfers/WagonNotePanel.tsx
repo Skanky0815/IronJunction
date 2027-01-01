@@ -1,7 +1,14 @@
 import { useChangeSound } from '../sound/useSounds';
 import { GoodsLabel } from '../common/WagonGoods';
 import { CargoAmount } from '../economy/CargoAmount';
-import type { Consist, TransferTrip } from '../../shared/types';
+import { operatingRegion, isDistributor } from '../../levels/regions';
+import { nextStop, remainingSetOut } from '../../simulation/collection-plan';
+import type {
+  Consist,
+  TransferTrip,
+  WagonNote,
+  GameState,
+} from '../../shared/types';
 import {
   canSetWagonDestination,
   wagonNote,
@@ -50,6 +57,7 @@ export function WagonNotePanel({ ctx, consist, neighbourId, trip }: Props) {
 }
 
 function ReturnWagonNote({ ctx, consist }: Pick<Props, 'ctx' | 'consist'>) {
+  const drop = remainingSetOut(ctx.state, consist);
   const wagons = consist.vehicleIds.filter(
     (id) => ctx.state.vehicles[id].kind === 'wagon',
   );
@@ -59,7 +67,8 @@ function ReturnWagonNote({ ctx, consist }: Pick<Props, 'ctx' | 'consist'>) {
       {wagons.length === 0 && <p>Lokfahrt ohne Wagen</p>}
       {wagons.map((id) => (
         <div className="transfer-wagon-row" key={id}>
-          {ctx.state.vehicles[id].number} · Mitnehmen
+          {ctx.state.vehicles[id].number} ·{' '}
+          {visitAction(ctx.state, id, drop) ?? 'Mitnehmen'}
           <WagonNoteCargo
             ctx={ctx}
             orderId={wagonOrder(ctx.state, id)?.id ?? null}
@@ -70,11 +79,45 @@ function ReturnWagonNote({ ctx, consist }: Pick<Props, 'ctx' | 'consist'>) {
   );
 }
 
-function OutwardWagonNote({ ctx, consist, neighbourId, trip }: Props) {
+function visitAction(s: GameState, vehicleId: string, drop: string[]) {
+  if (!s.region?.dispatch?.visit) return null;
+  const places = operatingRegion(s).places;
+  if (drop.includes(vehicleId))
+    return 'Hier absetzen · ' + places[s.levelId!].name;
+  if (s.region.dispatch.visit.through.includes(vehicleId))
+    return 'Durchgang nach ' + places[nextStop(s)!].name;
+  return null;
+}
+
+function noteAction(s: GameState, wagon: WagonNote, peer: string) {
+  const { destination, setOut } = wagon;
+  if (s.region) {
+    const places = operatingRegion(s).places;
+    if (setOut && places[peer]) return 'Absetzen in ' + places[peer].name;
+    if (isDistributor(s) && destination && places[destination])
+      return 'Durchgang nach ' + places[destination].name;
+  }
+  return setOut ? 'Absetzen' : 'Bleibt am Zug';
+}
+
+function outwardRows({ ctx, consist, neighbourId, trip }: Props) {
+  const drop = remainingSetOut(ctx.state, consist);
   const note = trip?.note ?? wagonNote(ctx.state, consist, neighbourId);
-  const eligible = note
-    .filter((w) => !trip && canSetWagonDestination(ctx.state, w.vehicleId))
-    .map((w) => w.vehicleId);
+  return note.map((wagon) => {
+    const visit = visitAction(ctx.state, wagon.vehicleId, drop);
+    return {
+      ...wagon,
+      action: visit ?? noteAction(ctx.state, wagon, neighbourId),
+      editable:
+        !visit && !trip && canSetWagonDestination(ctx.state, wagon.vehicleId),
+    };
+  });
+}
+
+function OutwardWagonNote(props: Props) {
+  const { ctx, neighbourId, trip } = props;
+  const note = outwardRows(props);
+  const eligible = note.filter((w) => w.editable).map((w) => w.vehicleId);
   return note.length || trip?.draft?.need ? (
     <fieldset className="transfer-wagon-note">
       <legend>Güterwagenzettel</legend>
@@ -88,10 +131,9 @@ function OutwardWagonNote({ ctx, consist, neighbourId, trip }: Props) {
       )}
       {note.map((wagon) => (
         <div className="transfer-wagon-row" key={wagon.vehicleId}>
-          {ctx.state.vehicles[wagon.vehicleId]?.number} ·{' '}
-          {wagon.setOut ? 'Absetzen' : 'Bleibt am Zug'}
+          {ctx.state.vehicles[wagon.vehicleId]?.number} · {wagon.action}
           <WagonNoteCargo ctx={ctx} orderId={wagon.orderId} />
-          {eligible.includes(wagon.vehicleId) && (
+          {wagon.editable && (
             <WagonDestination ctx={ctx} id={wagon.vehicleId} />
           )}
         </div>

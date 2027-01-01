@@ -1,3 +1,4 @@
+import { advanceDistrictFreight } from './district-freight';
 import { bulkGoods } from './bulk-goods';
 import { orderPositioned } from './cargo';
 import { fillable, growOrder } from './wagon-fill';
@@ -59,6 +60,7 @@ export function planEconomy(s: GameState) {
 
 export function tickEconomy(s: GameState, dt: number) {
   tickProduction(s, dt);
+  if (s.region) advanceDistrictFreight(s, s);
   planIfDue(s);
 }
 export function planIfDue(s: GameState) {

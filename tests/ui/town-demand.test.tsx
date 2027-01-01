@@ -54,3 +54,17 @@ it.each(['Westhafen', 'Lindenau'])(
     expect(details.getAllByRole('progressbar').length).toBeGreaterThan(0);
   },
 );
+
+it('zeigt den echten Kohlevorrat des Hafens ohne automatische Auffüllung', () => {
+  const { home, port } = freightPreview();
+  const store = port.state.economy.industries.find((i) => i.id === 'k2')!
+    .stores[0];
+  store.amount = 128;
+  renderShell(home.state, null);
+  fireEvent.click(screen.getByRole('button', { name: 'Streckenübersicht' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Bahnhof Westhafen' }));
+  const details = within(screen.getByRole('region', { name: 'Details' }));
+  fireEvent.click(details.getByRole('tab', { name: /Kohleverladung/ }));
+  expect(details.getByText(/128 t \/ 270 t/)).toBeTruthy();
+  expect(details.queryByText('Bansen auffüllen')).toBeNull();
+});

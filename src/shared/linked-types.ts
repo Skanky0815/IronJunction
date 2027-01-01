@@ -16,7 +16,22 @@ export type Passage = {
   at: number;
 };
 
+export type RegionalReport = {
+  route?: string;
+  from: string;
+  to: string;
+  fraction: number;
+  id: string;
+  label: string;
+  category: string;
+  status: string;
+  waiting: boolean;
+  vehicles: Vehicle[];
+};
+
 export type LinkedGame = {
+  reports?: RegionalReport[];
+  regionalSites?: import('../simulation/industry-config').IndustryConfig[];
   valley?: import('./regional-train').RegionalLink & {
     partner: string;
     number: number;

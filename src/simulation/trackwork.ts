@@ -36,6 +36,28 @@ type TurnoutScan = {
   clear: number;
 };
 
+function symmetricSide(n: Network, sw: Switch) {
+  const [a, b] = sw.branches.map((id) => n.edges[id]);
+  const start = outward(a, sw.nodeId, 0);
+  const axis = { x: Math.cos(start.angle), y: Math.sin(start.angle) };
+  const offset = (edge: TrackEdge) =>
+    cross(axis, sub(outward(edge, sw.nodeId, 10), start));
+  const first = offset(a);
+  if (Math.abs(first) <= 0.01 || Math.abs(first + offset(b)) >= 0.001)
+    return null;
+  return first < 0 ? 'left' : 'right';
+}
+
+export function isSymmetricTurnout(n: Network, sw: Switch) {
+  return symmetricSide(n, sw) !== null;
+}
+
+export function symmetricBranch(n: Network, sw: Switch) {
+  const first = symmetricSide(n, sw);
+  if (!first || sw.active === sw.branches[0]) return first;
+  return first === 'left' ? 'right' : 'left';
+}
+
 function turnoutSide(normal: TrackEdge, diverging: TrackEdge, nodeId: string) {
   const tangent = outward(normal, nodeId, 0).angle;
   const delta = sub(

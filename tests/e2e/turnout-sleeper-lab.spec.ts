@@ -39,3 +39,19 @@ test('Stellstangenseite verändert die Grafik und bleibt pro Weiche gespeichert'
   await page.locator('#placed-assets').selectOption('REFERENZ');
   await expect(side).toBeHidden();
 });
+
+test('Y-Weiche bietet beide Äste und bewegt die Zungen beim Umstellen', async ({
+  page,
+}) => {
+  await page.goto('/asset-lab.html?setup=wye#viewport');
+  await expect(page.locator('html')).toHaveAttribute('data-lab-ready', 'true');
+  const selector = page.locator('#preview-state');
+  await expect(selector.locator('option')).toHaveText(['Links', 'Rechts']);
+  await expect(page.locator('#time')).toHaveAttribute('max', '1.2');
+  await selector.selectOption('straight');
+  const canvas = page.locator('canvas');
+  const left = await canvas.screenshot();
+  await selector.selectOption('branch');
+  await expect(page.locator('#time')).toHaveValue('1.2');
+  expect((await canvas.screenshot()).equals(left)).toBe(false);
+});

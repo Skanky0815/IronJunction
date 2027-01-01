@@ -1,5 +1,8 @@
 import { expect, it } from 'vitest';
-import { freightPreview } from '../../src/test-levels/regional-freight';
+import {
+  districtPreview,
+  freightPreview,
+} from '../../src/test-levels/regional-freight';
 import {
   advanceFreightRegion,
   type FreightRegion,
@@ -79,3 +82,17 @@ it('liefert nur auf Auftrag und bringt denselben leeren Wagen zurück', () => {
   expect(order.delivered).toBeCloseTo(8);
   expect(run.reserved).toBe(false);
 }, 30000);
+
+it('führt den Bezirk nach Rückkehr des Holzzugs weiter', () => {
+  const r = districtPreview();
+  const s = r.home.state;
+  applyCommand(s, { type: 'regionalFreight', action: 'send' });
+  advance(r, 'empty');
+  applyCommand(s, { type: 'regionalFreight', action: 'return' });
+  advance(r, 'home');
+  const before = s.time;
+  applyCommand(s, { type: 'pause' });
+  advanceFreightRegion(r);
+  expect(s.time).toBeGreaterThan(before);
+  expect(r.port.state.time).toBe(s.time);
+});

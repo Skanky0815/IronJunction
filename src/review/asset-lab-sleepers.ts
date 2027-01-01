@@ -16,13 +16,28 @@ export const sleeperSetup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'sleepers';
 
+export const wyeSetup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'wye';
+
+export function turnoutStorageKey() {
+  if (wyeSetup()) return 'ironjunction.assetLab.wye.v1';
+  if (wireSetup()) return 'ironjunction.assetLab.wireTransmission.v1';
+  return 'ironjunction.assetLab.turnoutSleepers.v1';
+}
+
 export const turnoutSleeperSetup = () =>
   typeof location !== 'undefined' &&
-  ['turnout-sleepers', 'wire-transmission'].includes(
+  ['turnout-sleepers', 'wire-transmission', 'wye'].includes(
     new URLSearchParams(location.search).get('setup') ?? '',
   );
 
 export function turnoutSleeperDefaults(): LabAsset[] {
+  if (wyeSetup())
+    return [
+      { id: 'Y01', kind: 'turnout:study-wye', x: 0, y: 0, angle: 0 },
+      { id: 'REFERENZ', kind: 'interlocking', x: 12, y: -9, angle: 0 },
+    ];
   if (wireSetup()) return wireDefaults();
   return [
     { id: 'LINKS', kind: 'turnout:study-left', x: -3, y: -7, angle: 0 },

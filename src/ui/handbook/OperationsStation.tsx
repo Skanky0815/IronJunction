@@ -20,10 +20,11 @@ function HeaderItem() {
       Kleinwalde stehen Fahrplan und Betriebe zur Verfügung. Im Tutorial bringt
       dich „Vorsignal Va“ direkt zum einfahrenden Zug. Klicke ein Fahrzeug an,
       um den Inspektor zu öffnen. Im Gleisinspektor führt „Lokomotive auswählen“
-      zur T 3 in Falkenried, zur T 11 in Kleinwalde und zur T 16.1 in Westhafen.
-      Mit N wechselst du zur nächsten Lok. Rechts folgen Uhr und Tempo,
-      Noträumung, Meldungen, Handbuch und Menü. Den Fahrzeugkatalog findest du
-      im Menü. Wie du Wagen zuweist und belädst, erklärt „Wirtschaft“.
+      zur T 3 in Falkenried, zur Zuglok in Kleinwalde und zur T 16.1 in
+      Westhafen. Mit N wechselst du zur nächsten Lok. Rechts folgen Uhr und
+      Tempo, Noträumung, Meldungen, Handbuch und Menü. Den Fahrzeugkatalog
+      findest du im Menü. Wie du Wagen zuweist und belädst, erklärt
+      „Wirtschaft“.
     </li>
   );
 }
@@ -31,12 +32,13 @@ function HeaderItem() {
 function WesthafenOperations() {
   return (
     <p>
-      In Westhafen enden die P-Züge an P3. Lass das mittlere Gleis U1 und die
-      beiden Enden von P3 für den automatischen Lokumlauf frei. Der Fahrplan
-      zeigt die neue Zugnummer für die Rückfahrt. D- und S-Züge halten auf P1
-      oder P2 jeweils drei Minuten. Die T 16.1 steht auf dem Ausziehgleis im
-      Hafen. Auf G1 warten zwei offene Kohlewagen. Am roten Fischschuppen auf K1
-      steht der Kühlwagen. Die Handweichen am Kai stellst du auch bei
+      In Westhafen beginnen die Personenzüge Richtung Falkenried an P4. Halte
+      P3, P4 und U1 für den Lokumlauf der Rückläufer frei. Die übrigen P-Züge
+      und die D-Züge halten an P1 oder P2. S-Züge halten nur in Großstadt. Unter
+      „Fahrplan“ findest du die Zugläufe im Netz, die Umläufe und den Lokbedarf
+      der Bahnbetriebswerke. Die T 16.1 steht auf dem Ausziehgleis im Hafen. Auf
+      G1 warten zwei offene Kohlewagen. Am roten Fischschuppen auf K1 steht der
+      Kühlwagen. Die Handweichen am Kai und im Bw stellst du auch bei
       automatischem Stellwerk selbst. Ausfahrende Züge halten vor den Abzweigen
       noch einmal an D1 bis D5, einfahrende vor den Bahnsteiggleisen an E, J, K
       oder L. Stelle dort die zweite Fahrstraße. Für die Ausfahrt auf die

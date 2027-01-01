@@ -1,3 +1,6 @@
+import { collectionReason } from './collection-run';
+import { VISIT_ENGINE } from './collection-plan';
+import { distributionReason } from './region-transfer';
 import { linkedPartner, tripLink } from './linked-trip';
 import { portalSide, requireNeighbourPortal } from './neighbour-connection';
 import { wagonReleaseReason } from './wagon-handover';
@@ -119,6 +122,12 @@ export function announce(
   });
 }
 
+export function routeReason(s: GameState, c: Consist, neighbourId: string) {
+  return (
+    distributionReason(s, c.vehicleIds, neighbourId) ??
+    collectionReason(s, c, neighbourId)
+  );
+}
 export function departTransfer(
   s: GameState,
   consistId: string,
@@ -127,7 +136,8 @@ export function departTransfer(
 ) {
   const c = s.consists.find((x) => x.id === consistId);
   if (!c) throw Error('Unbekannter Verband.');
-  const reason = transferReason(s, c, neighbourId);
+  const reason =
+    routeReason(s, c, neighbourId) ?? transferReason(s, c, neighbourId);
   if (reason) throw Error(reason);
   const formation = approveTransferFormation(s, c, neighbourId, approval);
   const portalId = driveTransfer(s, c, neighbourId);
@@ -146,7 +156,11 @@ export function departTransfer(
 
 function useDraft(s: GameState, trip: TransferTrip) {
   const draft = transferDraft(s, trip.locomotiveId);
-  if (draft?.neighbourId === trip.neighbourId) trip.draft = draft;
+  if (
+    trip.locomotiveId !== VISIT_ENGINE &&
+    draft?.neighbourId === trip.neighbourId
+  )
+    trip.draft = draft;
   discardTransferDraft(s, trip.locomotiveId);
 }
 
@@ -231,6 +245,8 @@ export function confirmTransferFormation(
   const c = s.consists.find((x) => x.id === trip.consistId)!;
   const reason = wagonReason(s, c) ?? stateReason(s, c);
   if (reason) throw Error(reason);
+  const pathError = routeReason(s, c, trip.neighbourId);
+  if (pathError) throw Error(pathError);
   const formation = approveTransferFormation(s, c, trip.neighbourId, approval);
   driveTransfer(s, c, trip.neighbourId);
   trip.formation = formation;

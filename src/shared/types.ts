@@ -390,6 +390,7 @@ export type GameState = Partial<Record<ThroughServiceId, ThroughTraffic>> & {
   events: DomainEvent[];
   radioClearedAt: number;
   nextId: number;
+  region?: import('./district-freight').RegionState;
   linked?: import('./linked-types').LinkedGame;
 };
 export type { RadioCall, RadioRole, RadioTarget } from './radio-types';

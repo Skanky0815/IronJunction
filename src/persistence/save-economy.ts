@@ -10,7 +10,7 @@ import { type IndustryConfig } from '../simulation/industries';
 import { stateLevel } from '../levels/catalog';
 import { fillable } from '../simulation/wagon-fill';
 import { freightPlan } from '../simulation/level-freight';
-import { reservedAt, routeAllowed } from '../simulation/economy-state';
+import { reservedAt, routeAllowed, stock } from '../simulation/economy-state';
 import { finished, transportLabels } from '../simulation/economy-transport';
 import type { SaveContext } from './save-shape';
 
@@ -75,7 +75,12 @@ function ledger(s: GameState, commodity: Commodity) {
   const wagons = s.orders
     .filter((o) => o.commodity === commodity)
     .reduce((sum, o) => sum + s.vehicles[o.vehicleId].load, 0);
-  return stores + wagons;
+  const transit = (s.region?.dispatch?.visit?.through ?? []).reduce(
+    (sum, id) =>
+      sum + (s.vehicles[id].cargo === commodity ? s.vehicles[id].load : 0),
+    0,
+  );
+  return stores + wagons + transit;
 }
 
 function validateLedger(s: GameState, base: GameState) {
@@ -185,9 +190,7 @@ function validateTransport(s: GameState, t: TransportOrder) {
 function validateReservations(s: GameState) {
   for (const config of stateLevel(s)!.sites)
     for (const x of config.stores) {
-      const amount = s.economy.industries
-        .find((i) => i.id === config.id)!
-        .stores.find((y) => y.commodity === x.commodity)!.amount;
+      const amount = stock(s, config.id, x.commodity);
       if (reservedAt(s, config.id, x.commodity) > amount + TOLERANCE)
         throw Error('Reservierungen übersteigen den Bestand.');
     }

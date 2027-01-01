@@ -31,3 +31,9 @@ export function completeMaintenance(v: Vehicle) {
 export function wearFactor(v: Vehicle) {
   return maintenanceDue(v) ? MAINTENANCE.wear : 1;
 }
+
+export const COAL_PER_METER = 0.01;
+export const WATER_PER_METER = 0.08;
+export function tractionUse(meters: number) {
+  return { fuel: meters * COAL_PER_METER, water: meters * WATER_PER_METER };
+}

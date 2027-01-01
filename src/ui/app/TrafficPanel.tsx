@@ -1,3 +1,5 @@
+import { isDistributor } from '../../levels/regions';
+import { TransferBook } from '../timetable/TransferBook';
 import { runFeatures } from '../../simulation/operating-runs';
 import { useState } from 'react';
 import { navigationFor } from './navigation';
@@ -8,10 +10,10 @@ import { DistrictTimetable } from '../timetable/DistrictTimetable';
 import { Tabs } from '../common/Tabs';
 
 export function TrafficPanel({ ctx }: { ctx: AppCtx }) {
-  const [network, setNetwork] = useState(false);
-  const { timetable } = navigationFor(ctx.state);
-  if (!timetable) return null;
-  const showNetwork = !!ctx.state.levelId && !runFeatures(ctx.state).manual;
+  const [tab, setTab] = useState('local');
+  const book = isDistributor(ctx.state) || !!ctx.state.region?.dispatch;
+  if (!navigationFor(ctx.state).timetable) return null;
+  const showNetwork = hasNetwork(ctx);
   return (
     <>
       {showNetwork && (
@@ -20,20 +22,32 @@ export function TrafficPanel({ ctx }: { ctx: AppCtx }) {
           items={[
             ['local', 'Zugmeldebuch'],
             ['network', 'Zugläufe im Netz'],
+            ...(book ? [['book', 'Übergabebuch'] as const] : []),
           ]}
-          value={network ? 'network' : 'local'}
-          onChange={(key) => setNetwork(key === 'network')}
+          value={tab}
+          onChange={setTab}
         />
       )}
-      {network && showNetwork ? (
+      {tab === 'book' && book ? (
+        <TransferBook ctx={ctx} />
+      ) : tab === 'network' && showNetwork ? (
         <DistrictTimetable state={ctx.state} />
       ) : (
-        <TrainLog
-          state={ctx.state}
-          command={ctx.command}
-          openDraft={(id) => openTransfer(ctx, id)}
-        />
+        <LocalLog ctx={ctx} />
       )}
     </>
+  );
+}
+
+function hasNetwork({ state }: AppCtx) {
+  return !!state.levelId && (!!state.region || !runFeatures(state).manual);
+}
+function LocalLog({ ctx }: { ctx: AppCtx }) {
+  return (
+    <TrainLog
+      state={ctx.state}
+      command={ctx.command}
+      openDraft={(id) => openTransfer(ctx, id)}
+    />
   );
 }

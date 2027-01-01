@@ -13,6 +13,10 @@ export function districtCars(
   consist: Consist,
   eastbound: boolean,
 ) {
+  replaceCars(state, consist, districtCoaches(eastbound));
+}
+
+export function districtCoaches(eastbound: boolean) {
   const plan = throughTrains.express;
   const keys = eastbound
     ? [undefined, 'bay11', 'bay01', 'saxC13']
@@ -20,7 +24,7 @@ export function districtCars(
   const cars = plan.cars.map((car, i) =>
     keys[i] ? { ...car, key: keys[i] } : car,
   );
-  replaceCars(state, consist, throughVehicles(plan, cars));
+  return throughVehicles(plan, cars);
 }
 
 export function extendDistrictRun(train: RegionalTrain, eastbound: boolean) {

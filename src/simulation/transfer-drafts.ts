@@ -1,4 +1,5 @@
 import type { GameState, TransferDraft } from '../shared/types';
+import { VISIT_ENGINE } from './collection-plan';
 import { stationById } from './neighbour-stock';
 import { ownVehicle } from './prices';
 import { validWagonNeed } from './transfer-wagon-need';
@@ -23,6 +24,7 @@ export function validTransferDraft(
   const today = dayOf(reference);
   return (
     loco?.kind === 'locomotive' &&
+    loco.id !== VISIT_ENGINE &&
     ownVehicle(loco) &&
     !loco.loan &&
     !!stationById(s.network, draft.neighbourId) &&

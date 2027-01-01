@@ -100,6 +100,7 @@ function sleeperCatalogue(): Record<string, Definition> {
   return {
     ...rows('turnout', 'turnout', [
       ['study-left', 'Weichenprobe · links mit Doppelschwellen'],
+      ['study-wye', 'Y-Weiche · symmetrische Außenbogenweiche'],
       ['study-right', 'Weichenprobe · rechts mit Doppelschwellen'],
       ['drive-covered', 'Mechanischer Weichenantrieb · Schutzkasten'],
       ['drive-open', 'Mechanischer Weichenantrieb · offen'],

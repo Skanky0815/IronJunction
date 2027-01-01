@@ -1,3 +1,4 @@
+import { addLineEngine, openYard } from '../../simulation/port-yard';
 import {
   createTransport,
   updateTransports,
@@ -10,18 +11,11 @@ import {
 } from '../../simulation/economy-wagons';
 import { startStation } from '../../simulation/district';
 import { dispatchLocalLoads } from '../../simulation/local-delivery';
-import { locomotiveClass } from '../../simulation/locomotive-classes';
-import { locomotiveVehicle } from '../../simulation/locomotive-vehicle';
 import { OWN_FLEET } from '../../simulation/prices';
 import { wagonClasses } from '../../simulation/wagon-classes';
 import { wagonVehicle } from '../../simulation/wagon-vehicles';
-import type {
-  Commodity,
-  GameState,
-  StopMarker,
-  IndustryId,
-} from '../../shared/types';
-import { parked, type TestLevel } from '../kit';
+import type { Commodity, GameState, IndustryId } from '../../shared/types';
+import type { TestLevel } from '../kit';
 
 type Load = {
   key: string;
@@ -33,9 +27,6 @@ type Load = {
 };
 
 const HEAD = 260;
-const LINE_MODEL = 'Preußische G 12.1';
-const HOME = { edgeId: 'shed', distance: 40 };
-const YARD_TRACKS = ['g1', 'g2', 'g3', 'g5', 'g6'];
 const REPLACED = ['goods', 'offene'];
 
 const coal = (to: IndustryId, amount = 15, brakeCab = false): Load => ({
@@ -151,41 +142,6 @@ function clearOrders(s: GameState) {
   s.orders = [];
   s.economy.demands = [];
   s.economy.transports = [];
-}
-
-function addLineEngine(s: GameState) {
-  const spec = locomotiveClass(LINE_MODEL)!;
-  const engine = locomotiveVehicle(spec, 'streckenlok', spec.number);
-  s.vehicles[engine.id] = engine;
-  s.consists.push(
-    parked(engine.id, [engine.id], HOME.edgeId, HOME.distance, 'Bereit im Bw'),
-  );
-  s.transfers.lineEngines = {
-    engines: [{ locomotiveId: engine.id, home: HOME }],
-    jobs: [],
-  };
-}
-
-function yardHalt(edgeId: string): StopMarker {
-  return {
-    id: `H-${edgeId}`,
-    kind: 'stop',
-    name: `Halt ${edgeId.toUpperCase()}`,
-    board: false,
-    platform: false,
-    position: { edgeId, distance: 60, direction: -1 },
-  };
-}
-
-function openYard(s: GameState) {
-  s.network = {
-    ...s.network,
-    stations: s.network.stations!.map((station) => ({
-      ...station,
-      freightTrackIds: YARD_TRACKS,
-    })),
-    stopMarkers: [...s.network.stopMarkers, ...YARD_TRACKS.map(yardHalt)],
-  };
 }
 
 function build() {

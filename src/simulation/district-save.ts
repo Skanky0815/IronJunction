@@ -1,3 +1,5 @@
+import { terminalPairs } from './passenger-plan';
+import { validRegionSlot } from './region-slots';
 import { slotOperation } from './run-intent';
 import { linkedRoute } from './linked-plan';
 import { counterPlatform, counterServices } from './counter-plan';
@@ -30,6 +32,11 @@ export function validateServices(s: GameState, base: GameState) {
 }
 
 export function validateRuns(s: GameState, base: GameState) {
+  if (base.guideTimes && s.region) {
+    const i = s.region.forestIndex;
+    if (i === undefined || !Number.isInteger(i) || !terminalPairs(s)[i])
+      throw Error('Ungültiger Zugumlauf.');
+  }
   if (base.guideTimes) {
     const g = s.guideTimes;
     if (
@@ -60,6 +67,7 @@ function validCounter(s: GameState, r: ScheduledRun, ref: ScheduledRun) {
 }
 
 function validRoute(s: GameState, r: ScheduledRun, ref: ScheduledRun) {
+  if (s.region) return validRegionSlot(s, r);
   if (r.counter) return validCounter(s, r, ref);
   const route = linkedRoute(s, r.service, r.slot, r.visit, r.consistId);
   const yard = duty(s, 'exchange', r.service, r.consistId)?.yard;
@@ -134,7 +142,7 @@ function validateServiceRuns(s: GameState, base: GameState) {
     if (
       !r ||
       r.service !== ref.service ||
-      r.counter !== ref.counter ||
+      (!s.region && r.counter !== ref.counter) ||
       !Number.isInteger(r.visit) ||
       r.visit < 1 ||
       !Number.isInteger(r.number) ||

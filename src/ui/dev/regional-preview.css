@@ -60,3 +60,50 @@
     margin-top: 4px;
   }
 }
+.region-balance {
+  margin-top: 8px;
+  padding-top: 5px;
+  border-top: 1px solid var(--plan-platform);
+}
+.region-balance > div {
+  overflow-x: auto;
+}
+.region-balance :is(td, th):not(:first-child) {
+  text-align: right;
+  padding-inline: 3px;
+}
+.region-balance p {
+  margin: 4px 0;
+}
+.district-preview {
+  width: min(440px, 85vw);
+}
+.district-preview section {
+  border-block-end: 1px solid var(--plan-platform);
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+}
+.district-preview strong {
+  font-size: 15px;
+  color: var(--green-800-ink);
+}
+.district-preview details {
+  overflow-x: auto;
+}
+.district-preview tbody tr:nth-child(even) {
+  background: var(--plan-platform);
+}
+.district-preview nav {
+  align-items: center;
+  margin-bottom: 8px;
+}
+.district-preview section > button {
+  margin: 6px 0;
+  padding: 6px 12px;
+  background: var(--green-800-ink);
+  color: var(--instrument-white);
+  border-radius: var(--radius-sm);
+}
+.district-preview > details {
+  margin: 6px 0;
+}

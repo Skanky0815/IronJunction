@@ -1,3 +1,4 @@
+import { validCalls } from './save-collection';
 import { freightNeighbours } from '../simulation/level-freight';
 import { neighbourPortal } from '../simulation/neighbour-connection';
 import {
@@ -79,6 +80,7 @@ function invalidTrip(s: GameState, t: TransferTrip) {
     invalidPlace(s, t) ||
     invalidTimes(s, t) ||
     !validTransferFormation(s, t) ||
+    !validCalls(s, t) ||
     !validYardAssignment(s, t) ||
     (t.draft !== undefined &&
       (!validTransferDraft(s, t.draft, t.orderedAt) ||

@@ -21,6 +21,10 @@ import { platformHalt } from '../../src/simulation/run-plan';
 import { exchangeRun } from '../../src/simulation/exchange-plan';
 import { DAY } from '../../src/simulation/service-day';
 import { routeFor } from '../../src/simulation/district-plan';
+import {
+  GRAPH_STATIONS,
+  STATION_LINES,
+} from '../../src/levels/network/station-graph';
 
 vi.mock('../../src/levels/registry', async (importOriginal) => {
   const { levels } =
@@ -57,6 +61,8 @@ vi.mock('../../src/levels/registry', async (importOriginal) => {
 it('startet einen vierten Bahnhof allein aus seinem Datensatz und lädt ihn wieder', () => {
   const id = 'neustadt' as StationKey;
   expect(stationKeys).toContain(id);
+  expect(GRAPH_STATIONS.some((station) => station.id === id)).toBe(false);
+  expect(STATION_LINES.some((l) => l.a === id || l.b === id)).toBe(false);
   const s = startStation(id);
   expect(s.levelId).toBe(id);
   expect(s.network.stations?.[0].name).toBe('Neustadt');

@@ -1,3 +1,4 @@
+import { isSymmetricTurnout } from '../simulation/trackwork';
 import { lineStop } from './line-motion';
 import { gpuLift } from './gpu/gpu-routing';
 import { bedHeight } from './tracks/track3d/track3d-bed-height';
@@ -80,7 +81,7 @@ function createEntry(ctx: WorldContext, scene: Map<string, Entry>, sw: Switch) {
       p.yaw,
       { ...ctx.artwork.coal, ...ctx.artwork.platform },
       sw.hand ? p.handSide : false,
-      p.slip,
+      p.slip ? 'slip' : isSymmetricTurnout(ctx.network, sw) ? 'wye' : 'turnout',
     ),
   );
   drawable.root.position.set(p.ground.x, p.ground.y);

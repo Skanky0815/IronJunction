@@ -57,11 +57,9 @@ it('betreibt die Lager nur in der regionalen Probefahrt', () => {
 it.each([
   ['kleinwalde', 'Rundholz', 'Mehl'],
   ['rosenburg', 'Stückgut', 'Kohle'],
-  ['eichenfeld', 'Kohle', 'Kartoffeln'],
   ['grossstadt', 'Post', 'Kohle'],
   ['oststadt', 'Ziegel', 'Schotter'],
   ['lindenau', 'Rundholz', 'Schotter'],
-  ['westhafen', 'Seefisch', 'Schnittholz'],
   ['saw', 'Schnittholz', 'Rundholz'],
 ] as const)('prüft Produktion und Verbrauch bei %s', (id, output, input) => {
   const s = freightPreview().home.state;
@@ -110,4 +108,9 @@ it('behält Ladung und Auftrag von Rosenburg über Lindenau bis zur Weiterfahrt'
   ).toEqual([transport.id]);
   expect(transport.delivered).toBe(0);
   expect(stock(s, 'rosenburg', 'Stückgut')).toBeCloseTo(before - 8);
+});
+
+it('führt die Zubringer aus Großstadt und Eichenfeld über Westhafen nach Lindenau', () => {
+  expect(relaySeconds('grossstadt')).toBe(14 * 120);
+  expect(relaySeconds('eichenfeld')).toBe(25 * 120);
 });

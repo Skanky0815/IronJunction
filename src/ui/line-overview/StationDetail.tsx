@@ -1,3 +1,4 @@
+import { PortIndustries } from './PortIndustries';
 import { freightNeighbours } from '../../simulation/level-freight';
 import type { AppCtx } from '../app/derive';
 import { IndustryBody } from '../economy/IndustryDialog';
@@ -29,6 +30,14 @@ export function StationDetail(props: { ctx: AppCtx; line: OverviewLine }) {
 }
 
 export function StationIndustry({ ctx, id }: { ctx: AppCtx; id: string }) {
+  const port = ctx.state.linked?.freightRun?.port;
+  if (id === 'westhafen' && port)
+    return (
+      <>
+        <NeighbourTile ctx={ctx} id={id} />
+        <PortIndustries state={ctx.state} port={port} />
+      </>
+    );
   const transfers = ctx.state.network.stations?.some(
     (station) => station.freightTrackIds.length > 0,
   );

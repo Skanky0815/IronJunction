@@ -1,3 +1,7 @@
+import { TransferPath } from './TransferPath';
+import { isDistributor } from '../../levels/regions';
+import { mixedTargets } from '../../simulation/region-transfer';
+import { forwarded } from '../../simulation/level-freight';
 import { useState } from 'react';
 import { TrainFront } from 'lucide-react';
 import type { Consist, GameState, LineEngineJob } from '../../shared/types';
@@ -13,12 +17,22 @@ import { TransferSelect } from './TransferSelect';
 
 function loadDestination(s: GameState, group: Consist) {
   const stations = neighbourStations(s.network);
+  if (isDistributor(s))
+    return (
+      stations.find((station) => !mixedTargets(s, group, station.id))?.id ??
+      stations[0]?.id ??
+      ''
+    );
   const order = s.orders.find(
     (o) =>
       group.vehicleIds.includes(o.vehicleId) &&
-      stations.some((station) => station.id === o.to),
+      stations.some((station) => forwarded(s, station.id, o.to)),
   );
-  return order?.to ?? stations[0]?.id ?? '';
+  return (
+    stations.find((x) => order && forwarded(s, x.id, order.to))?.id ??
+    stations[0]?.id ??
+    ''
+  );
 }
 
 function crewCost(s: GameState, group: Consist, neighbourId: string) {
@@ -40,7 +54,7 @@ function DestinationField({
 }) {
   return (
     <label className="transfer-form-field">
-      <span>Zielbahnhof</span>
+      <span>{isDistributor(state) ? 'Erste Station' : 'Zielbahnhof'}</span>
       <TransferSelect value={value} onChange={(e) => change(e.target.value)}>
         {neighbourStations(state.network).map((station) => (
           <option key={station.id} value={station.id}>
@@ -68,6 +82,7 @@ function RequestForm({ ctx, vehicle, consist }: VehicleProps) {
   return (
     <div className="pickup-request">
       <DestinationField state={s} value={neighbourId} change={setChosen} />
+      <TransferPath state={s} consist={consist} first={neighbourId} />
       <button className="primary full" disabled={!!reason} onClick={send}>
         <TrainFront size={16} aria-hidden="true" />
         An Streckenlok übergeben{cost ? ` (−${cost} M)` : ''}

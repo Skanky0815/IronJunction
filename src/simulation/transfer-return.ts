@@ -1,3 +1,4 @@
+import { operatingRegion } from '../levels/regions';
 import { watchNeighbourStock } from './neighbour-stock-notice';
 import { pruneEmptyConsists } from './track';
 import { requireNeighbourPortal } from './neighbour-connection';
@@ -73,9 +74,10 @@ export function returnReason(
 }
 
 function returnRoom(s: GameState, trip: TransferTrip, ids: string[]) {
-  const portalRoom = offstageAt(
-    requireNeighbourPortal(s.network, trip.neighbourId, 'inbound'),
-  ).head;
+  const portal = requireNeighbourPortal(s.network, trip.neighbourId, 'inbound');
+  const portalRoom = trip.calls
+    ? Math.min(portal.zone, operatingRegion(s).distribution.maxLength)
+    : offstageAt(portal).head;
   const track = trip.tracks?.receiving;
   if (!track) return portalRoom;
   const current = s.consists.find((c) => c.id === trip.consistId);
@@ -185,8 +187,8 @@ function compose(s: GameState, trip: TransferTrip, wagonIds: string[]) {
   if (rest.length) parkRemainder(s, trip, rest);
   const portal = requireNeighbourPortal(s.network, trip.neighbourId, 'inbound');
   trip.portalId = portal.id;
-  Object.assign(c, offstageAt(portal));
   c.vehicleIds = [trip.locomotiveId, ...wagonIds];
+  Object.assign(c, offstageAt(portal, lengthOf(s, c.vehicleIds)));
   s.transfers.parkedWagons = s.transfers.parkedWagons.filter(
     (w) => !wagonIds.includes(w.vehicleId),
   );

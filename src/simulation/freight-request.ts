@@ -41,6 +41,8 @@ import { emit } from './engine-events';
 type Freight = FreightTraffic;
 
 export function transferBusyReason(s: GameState) {
+  if (s.region?.dispatch?.visit)
+    return 'Zuerst die laufende Bezirksübergabe abfertigen.';
   const previous = s.freight;
   if (!previous) return null;
   if (

@@ -4,6 +4,7 @@ import {
   line,
   sample,
 } from '../../simulation/geometry';
+import { symmetricTurnout } from '../../levels/track-curves';
 import { buildTurnouts } from '../../simulation/trackwork';
 import { emptyNetwork } from '../../simulation/network-kit';
 import type { TrackGeometry, Network } from '../../shared/types';
@@ -34,6 +35,28 @@ export function turnoutStudyNetwork(side: 1 | -1, branch = false) {
       stem: 'stem',
       branches: ['straight', 'branch'],
       active: branch ? 'branch' : 'straight',
+    },
+  ];
+  return { ...n, turnouts: buildTurnouts(n) };
+}
+
+export function wyeStudyNetwork(right = false) {
+  const n = emptyNetwork();
+  const toe = { x: 0, y: 0 };
+  const arms = symmetricTurnout({ point: toe, heading: 0 });
+  addEdges(n, {
+    stem: composite([line({ x: -5, y: 0 }, toe)]),
+    left: composite(arms.left.segments),
+    right: composite(arms.right.segments),
+  });
+  n.switches = [
+    {
+      id: 'wye',
+      nodeId: 'toe',
+      stem: 'stem',
+      branches: ['left', 'right'],
+      active: right ? 'right' : 'left',
+      hand: true,
     },
   ];
   return { ...n, turnouts: buildTurnouts(n) };

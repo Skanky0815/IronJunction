@@ -129,3 +129,34 @@
   display: block;
   overflow-x: auto;
 }
+.network-trips {
+  display: grid;
+  margin-top: 10px;
+}
+.network-trips button {
+  display: block;
+  width: 100%;
+  white-space: normal;
+  text-align: left;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--plan-platform);
+  padding: 8px 4px;
+  cursor: pointer;
+}
+.network-trips b {
+  white-space: nowrap;
+  color: var(--green-800-ink);
+  margin-right: 5px;
+}
+.network-trips small {
+  display: block;
+  font-size: 12px;
+}
+.network-trips button:hover {
+  background: var(--plan-platform);
+}

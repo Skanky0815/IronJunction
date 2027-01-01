@@ -2,7 +2,11 @@ import { switchHeight } from '../../simulation/track-height';
 import type { Network, Point, Switch } from '../../shared/types';
 import { turnoutTailSleepers } from './map-turnout-tail';
 import { sleeperTrackContacts } from './map-sleeper-contacts';
-import { outward, TRACK_GAUGE } from '../../simulation/trackwork';
+import {
+  isSymmetricTurnout,
+  outward,
+  TRACK_GAUGE,
+} from '../../simulation/trackwork';
 import { SLEEPER } from './sleeper-model';
 import { turnoutVisualExtent } from './map-track-ranges';
 
@@ -69,16 +73,26 @@ function seatsAt(paths: RailPath[], p: Point, angle: number) {
   }, []);
 }
 
+function sleeperAxis(n: Network, sw: Switch, d: number, symmetric: boolean) {
+  const edge = n.edges[d < 0 ? sw.stem : sw.branches[0]];
+  const p = outward(edge, sw.nodeId, Math.abs(d));
+  if (!symmetric || d < 0) return { p, yaw: p.angle + (d < 0 ? Math.PI : 0) };
+  const b = outward(n.edges[sw.branches[1]], sw.nodeId, d);
+  return {
+    p: { x: (p.x + b.x) / 2, y: (p.y + b.y) / 2 },
+    yaw: outward(edge, sw.nodeId, 0).angle,
+  };
+}
+
 function station(
   n: Network,
   sw: Switch,
   paths: RailPath[],
   d: number,
   paired: boolean,
+  symmetric: boolean,
 ): MapSleeper {
-  const edge = n.edges[d < 0 ? sw.stem : sw.branches[0]];
-  const p = outward(edge, sw.nodeId, Math.abs(d));
-  const yaw = p.angle + (d < 0 ? Math.PI : 0);
+  const { p, yaw } = sleeperAxis(n, sw, d, symmetric);
   const seats =
     d < 0 ? [-TRACK_GAUGE / 2, TRACK_GAUGE / 2] : seatsAt(paths, p, yaw);
   if (seats.length < 2)
@@ -109,6 +123,7 @@ export function mapTurnoutSleepers(n: Network, sw: Switch): MapSleeper[] {
     Math.round((layout.frogDistances[0] + 1.3) / SLEEPER.spacing),
     endIndex,
   ];
+  const symmetric = isSymmetricTurnout(n, sw);
   const paths = branchRails(n, sw),
     result: MapSleeper[] = [];
   for (
@@ -120,7 +135,7 @@ export function mapTurnoutSleepers(n: Network, sw: Switch): MapSleeper[] {
     const paired = pairs.includes(index),
       delta = (SLEEPER.width + SLEEPER.pairGap) / 2;
     for (const shift of paired ? [-delta, delta] : [0])
-      result.push(station(n, sw, paths, d + shift, paired));
+      result.push(station(n, sw, paths, d + shift, paired, symmetric));
   }
   const height = switchHeight(n, sw);
   return [...result, ...turnoutTailSleepers(n, sw, result.at(-1)!)].map((s) =>

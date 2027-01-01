@@ -11,7 +11,13 @@ import {
 import type { Box, Spot } from './map-scene';
 
 type Camera = Spot & { scale: number };
-export type Fit = { box: Box; most: number; foot: number; focus: Spot };
+export type Fit = {
+  whole?: boolean;
+  box: Box;
+  most: number;
+  foot: number;
+  focus: Spot;
+};
 
 const SLIP = 6;
 const SIDE = 44;
@@ -21,7 +27,10 @@ const MOST = 4;
 const READABLE = 0.55;
 const NARROW = 600;
 
-function fitted({ box, most, foot, focus }: Fit, frame: DOMRect): Camera {
+function fitted(
+  { box, most, foot, focus, whole: showAll }: Fit,
+  frame: DOMRect,
+): Camera {
   if (!frame.width) return { x: 0, y: 0, scale: 1 };
   const height = frame.height - foot;
   const whole = Math.min(
@@ -30,7 +39,7 @@ function fitted({ box, most, foot, focus }: Fit, frame: DOMRect): Camera {
     most,
   );
   const least = READABLE * Math.min(2, most);
-  const close = frame.width < NARROW && whole < least;
+  const close = !showAll && frame.width < NARROW && whole < least;
   const scale = close ? least : whole;
   const middle = close
     ? focus

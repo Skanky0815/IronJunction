@@ -1,3 +1,4 @@
+import { operatingRegion } from '../../levels/regions';
 import { shortTrack } from '../../shared/level-interlocking';
 import { useState } from 'react';
 import type { GameState } from '../../shared/types';
@@ -47,7 +48,11 @@ export function LocalStation({ ctx, id }: { ctx: AppCtx; id: string }) {
   );
   return (
     <div className="line-station-detail">
-      <GraphStationDetail id={id} home />
+      <GraphStationDetail
+        id={id}
+        home
+        region={state.region ? operatingRegion(state) : undefined}
+      />
       <LocalTracks state={state} />
       {site && (
         <>
@@ -61,11 +66,16 @@ export function LocalStation({ ctx, id }: { ctx: AppCtx; id: string }) {
 }
 
 function localTracks(state: GameState) {
-  return (
-    state.network.stations?.[0]?.trackIds.map((id) => ({
-      id: shortTrack(state.network, id),
-      edge: id,
-      length: state.network.edges[id].geometry.length,
-    })) ?? []
-  );
+  return [
+    ...new Set(
+      state.network.stations?.flatMap((x) => [
+        ...x.trackIds,
+        ...x.freightTrackIds,
+      ]),
+    ),
+  ].map((id) => ({
+    id: shortTrack(state.network, id),
+    edge: id,
+    length: state.network.edges[id].geometry.length,
+  }));
 }

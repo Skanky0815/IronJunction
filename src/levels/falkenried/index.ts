@@ -1,3 +1,4 @@
+import { regional, sawmillDelivery } from './operation';
 import { linkedStart } from './linked-start';
 import { menu } from './menu';
 import { dispatchDuties } from '../network/timetable';
@@ -25,6 +26,7 @@ import { straightShed } from '../depot';
 import { crossingServices } from '../network/line-slots';
 
 export const falkenried: LevelData = {
+  regional,
   id: 'falkenried',
   linkedStart,
   neighbour: { tracks: 3, dwell: 480 },
@@ -278,14 +280,7 @@ export const falkenried: LevelData = {
   loading: falkenriedLoading,
   sites: INDUSTRIES,
   freight: {
-    initial: [
-      {
-        site: 'saw',
-        neighbour: 'lindenau',
-        commodity: 'Stückgut',
-        wagons: ['wagen-04', 'wagen-05', 'wagen-06'],
-      },
-    ],
+    initial: sawmillDelivery('lindenau'),
     demand: 'stock',
     assignment: 'manual',
     interval: 60,

@@ -1,3 +1,4 @@
+import { operatingRegion } from '../../levels/regions';
 import { useCallback, useMemo, useState } from 'react';
 import { railways } from '../../shared/railways';
 import { stateLevel } from '../../levels/catalog';
@@ -18,7 +19,11 @@ function useHome({ state }: AppCtx) {
   const level = stateLevel(state);
   const name = state.network.stations?.[0]?.name ?? 'Bahnhof';
   const railway = level?.menu.region ?? 'preussen';
-  const home = useMemo<HomeNetwork>(() => ({ name, railway }), [name, railway]);
+  const position = state.region ? operatingRegion(state).at : undefined;
+  const home = useMemo<HomeNetwork>(
+    () => ({ name, railway, position }),
+    [name, railway, position],
+  );
   return { home, homeId: level?.id };
 }
 

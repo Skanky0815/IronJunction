@@ -1,3 +1,6 @@
+import { RegionalBalance } from './RegionalBalance';
+import { DepotRoster } from './DepotRoster';
+import { PassengerRoster } from './PassengerRoster';
 import { networkTrains } from '../../simulation/network-calls';
 import type { GameState } from '../../shared/types';
 import {
@@ -44,21 +47,25 @@ function localRow(state: GameState, row: Row): ScheduledStop | undefined {
 
 function NetworkTable({ state }: { state: GameState }) {
   return (
-    <table>
+    <table aria-label="Netzfahrplan">
       <NetworkHead />
       <tbody>
-        {networkTrains(state).map(
-          ({ category, number, calls, slot, route }) => (
+        {networkTrains(state).map((train) => {
+          const { category, number, calls, slot, route } = train;
+          return (
             <tr key={JSON.stringify([category, number, slot, route])}>
               <th scope="row">
                 {category} {number}
               </th>
-              <td>{calls.map(callLabel).join(' → ')}</td>
+              <td>
+                {calls.map(callLabel).join(' → ')}
+                {'engine' in train && <small>{train.engine}</small>}
+              </td>
               <td>{show(calls[0].departure)}</td>
               <td>{show(calls.at(-1)!.arrival)}</td>
             </tr>
-          ),
-        )}
+          );
+        })}
       </tbody>
     </table>
   );
@@ -67,6 +74,13 @@ export function DistrictTimetable({ state }: { state: GameState }) {
   return (
     <section className="train-log" aria-label="Zugläufe im Netz">
       <h3>Zugläufe im Netz</h3>
+      {state.region && <RegionalBalance state={state} />}
+      {(state.region || state.linked?.freightRun) && (
+        <DepotRoster state={state} />
+      )}
+      {(state.region || state.linked?.freightRun) && (
+        <PassengerRoster state={state} />
+      )}
       <NetworkTable state={state} />
       <h3>Örtliche Fahrten · {state.network.stations?.[0]?.name}</h3>
       <table>
@@ -118,6 +132,8 @@ function NetworkHead() {
 function callLabel(
   c: ReturnType<typeof networkTrains>[number]['calls'][number],
 ) {
+  if (c.arrival !== null && c.arrival === c.departure)
+    return c.name + ' (durch)';
   const time = c.departure ?? c.arrival;
   return time === null ? c.name : c.name + ' ' + show(time);
 }

@@ -2,13 +2,19 @@ import { connectionForService } from '../levels/network/connections';
 import { networkLevel } from '../levels/catalog';
 import { lineConnection, portalForConnection } from './world-portals';
 import { portalPoint } from './portals';
-import type { Network, Portal, TravelDirection } from '../shared/types';
+import type {
+  Network,
+  Portal,
+  TravelDirection,
+  ServiceId,
+} from '../shared/types';
 
 export type Running = 'inbound' | 'outbound';
 export function neighbourPortal(
   network: Network,
   id: string,
   running: Running,
+  service: ServiceId = 'freight',
 ) {
   const level = networkLevel(network);
   if (level) {
@@ -16,7 +22,7 @@ export function neighbourPortal(
       level.links,
       { neighbour: id },
       running,
-      'freight',
+      service,
     );
     if (!link) return;
     return portalForConnection(network, link);

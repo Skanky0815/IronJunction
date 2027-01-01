@@ -1,3 +1,4 @@
+import { symmetricBranch } from '../../src/simulation/trackwork';
 import { layoutKey } from '../../src/rendering/world-layout-key';
 import {
   roundhouseBays,
@@ -19,7 +20,14 @@ import {
   tableCenter,
 } from '../../src/simulation/turntable';
 import { validateTable } from '../../src/persistence/save-district';
-import { transitions, vehiclePoses } from '../../src/simulation/track';
+import { applyCommand } from '../../src/simulation/engine';
+import { startRegion } from '../../src/simulation/region-start';
+import {
+  occupancy,
+  routeTo,
+  transitions,
+  vehiclePoses,
+} from '../../src/simulation/track';
 import { railPoint, nearestRail } from '../../src/rendering/track-projection';
 import { setViewAngle, transform } from '../../src/rendering/modular/assembly';
 
@@ -111,13 +119,44 @@ it('trennt Reinigung und Werkstatt und hält alle drei Bw-Wege offen', () => {
     transitions(n, { edgeId, direction: 1 }, 'all')
       .map((x) => x.edgeId)
       .sort();
-  expect(paths('bwz')).toEqual(['bwMid', 'coal']);
+  expect(paths('bwz')).toEqual(['bwKohle', 'bwMid']);
   expect(paths('bwMid')).toEqual(['bwBypass', 'shed']);
-  expect(n.edges.coal.from).toBe(n.edges.bwz.to);
+  expect(n.edges.bwKohle.from).toBe(n.edges.bwz.to);
+  expect(paths('bwKohle')).toEqual(['bwAb', 'coal']);
   expect(n.edges.coal2).toBeUndefined();
   expect(paths('coal')).toEqual([]);
-  const outbound = sample(n.edges.coal.geometry, 30);
-  expect(Math.abs(outbound.angle)).toBeCloseTo(Math.PI - Math.atan(1 / 9), 5);
+});
+
+it('schließt die Y-Weiche direkt am Auslauf der Dreiwegeweiche an', () => {
+  const n = westhafen().network;
+  const fork = n.switches.find((sw) => sw.nodeId === 'bwFork')!;
+  const entry = n.switches.find((sw) => sw.nodeId === 'bws')!;
+  const clearance = n.turnouts.find((t) => t.switchId === entry.id)!.fouling;
+  const approach = n.edges.bwKohle.geometry;
+  const coal = n.edges.coal.geometry;
+  const siding = n.edges.bwAb.geometry;
+  const toe = sample(approach, approach.length);
+  expect(toe.angle).toBeCloseTo(Math.PI - Math.atan(1 / 9), 5);
+  expect(sample(approach, 25).angle).toBeCloseTo(toe.angle, 5);
+  expect(approach.length).toBeGreaterThanOrEqual(clearance);
+  expect(approach.length - clearance).toBeLessThan(1);
+  expect(fork.branches).toEqual(['bwAb', 'coal']);
+  expect(n.turnouts.find((t) => t.switchId === fork.id)?.side).toBe(1);
+  expect(sample(siding, 0).angle).toBeCloseTo(toe.angle, 5);
+  expect(sample(coal, 0).angle).toBeCloseTo(toe.angle, 5);
+  for (const distance of [10, 25, 50, 60]) {
+    const left = sample(siding, distance);
+    const right = sample(coal, distance);
+    expect(left.angle).toBeLessThan(toe.angle);
+    expect(toe.angle - left.angle).toBeCloseTo(right.angle - toe.angle, 5);
+    expect((left.x + right.x) / 2 - toe.x).toBeCloseTo(
+      ((left.y + right.y) / 2 - toe.y) / Math.tan(toe.angle),
+      5,
+    );
+  }
+  const end = sample(coal, coal.length);
+  expect(end.y).toBeCloseTo(n.nodes.bws.point.y + 12, 5);
+  expect(sample(coal, coal.length - 42).x).toBeCloseTo(end.x + 42, 4);
 });
 it('begrenzt Sand an der Straße und Bahnsteigmarkierungen an beiden H-Tafeln', () => {
   const n = westhafen().network;
@@ -205,3 +244,60 @@ it.each([1, -1] as const)(
     ).toEqual([{ edgeId: 'table', direction: 1 }]);
   },
 );
+
+it('hält die Bekohlung und die Umfahrt zwischen beiden Abstellgleisen frei', () => {
+  const s = startRegion('westhafen');
+  const n = s.network;
+  const branch = (node: string) => n.switches.find((x) => x.nodeId === node)!;
+  const paths = (id: string) =>
+    transitions(n, { edgeId: id, direction: 1 }, true).map((t) => t.edgeId);
+  for (const node of ['bwFork', 'bwO1', 'bwO2', 'bwW1', 'bwW2'])
+    expect(branch(node).hand).toBe(true);
+  expect(paths('bwKohle')).toEqual(['bwAb']);
+  expect(symmetricBranch(n, branch('bwFork'))).toBe('left');
+  const lead = { edgeId: 'bwKohle', direction: 1 as const, distance: 18 };
+  const toVans = routeTo(n, lead, 'bwA1', 90, 'all');
+  expect(toVans?.legs.map((l) => l.edgeId)).toEqual([
+    'bwKohle',
+    'bwAb',
+    'bwA1',
+  ]);
+  applyCommand(s, { type: 'switch', switchId: branch('bwFork').id });
+  expect(paths('bwKohle')).toEqual(['coal']);
+  expect(symmetricBranch(n, branch('bwFork'))).toBe('right');
+  expect(routeTo(n, lead, 'bwA1', 90)).toBeNull();
+  applyCommand(s, { type: 'switch', switchId: branch('bwFork').id });
+  expect(paths('bwKohle')).toEqual(['bwAb']);
+  const start = { edgeId: 'bwAb', direction: 1 as const, distance: 56 };
+  const fromStub = {
+    edgeId: 'bwStutzen',
+    direction: -1 as const,
+    distance: 30,
+  };
+  const run = routeTo(n, start, 'bwStutzen', 30);
+  expect(run?.legs.map((x) => x.edgeId)).toEqual([
+    'bwAb',
+    'bwOm',
+    'bwU2',
+    'bwWm',
+    'bwStutzen',
+  ]);
+  expect(routeTo(n, fromStub, 'bwAb', 56)?.legs.map((x) => x.edgeId)).toEqual(
+    run!.legs.map((x) => x.edgeId).reverse(),
+  );
+  for (const edgeId of ['bwA1', 'bwA2']) {
+    expect(routeTo(n, start, edgeId, 90, 'all')).not.toBeNull();
+    expect(routeTo(n, fromStub, edgeId, 90, 'all')).not.toBeNull();
+    const span = stationTrackSpans(n).find((x) => x.edgeId === edgeId)!;
+    expect(span.high - span.low).toBeGreaterThan(60);
+    const cars = occupancy(s).filter((p) => p.edgeId === edgeId);
+    expect(cars).toHaveLength(edgeId === 'bwA1' ? 2 : 0);
+    expect(cars.every((p) => p.low >= span.low && p.high <= span.high)).toBe(
+      true,
+    );
+  }
+  expect(
+    n.crossings.some((c) => c.members.some((m) => m.edgeId.startsWith('bw'))),
+  ).toBe(false);
+  expect(n.edges.bwStutzen.geometry.length).toBeCloseTo(40);
+});

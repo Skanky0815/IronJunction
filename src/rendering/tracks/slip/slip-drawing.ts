@@ -113,7 +113,7 @@ function equipmentViews(
       e.lantern.yaw + yaw,
       materials,
       false,
-      true,
+      'slip',
     ),
     at = project(transform(e.lantern.point, point(), yaw));
   paintAssemblyInOrder(

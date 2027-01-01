@@ -1,3 +1,4 @@
+import { millBatch, kilnBatch } from '../../levels/network/processing';
 import type { Commodity } from '../../shared/types';
 import { iconOf, type GoodsId } from '../../shared/needs';
 import { TOWN_SIZES, TOWNS, type TownSize } from '../../shared/towns';
@@ -127,7 +128,7 @@ export const TEMPLATES: readonly Template[] = [
     { Schnittholz: 8 },
     { 'Leere Stückgutkisten': 4, 'Leere Fässer': 2 },
   ),
-  processor('muehle', 'Mühle', { Getreidesäcke: 12 }, { Mehl: 9 }),
+  processor('muehle', 'Mühle', millBatch.inputs, millBatch.outputs),
   processor(
     'brauerei',
     'Brauerei',
@@ -153,12 +154,7 @@ export const TEMPLATES: readonly Template[] = [
     { Kalkstein: 20, Kohle: 4 },
     { 'Gebrannter Kalk': 11 },
   ),
-  processor(
-    'ziegelei',
-    'Ziegelei',
-    { Ton: 20, Kohle: 3 },
-    { Ziegel: 12, Dachpfannen: 3 },
-  ),
+  processor('ziegelei', 'Ziegelei', kilnBatch.inputs, kilnBatch.outputs),
   processor(
     'huettenwerk',
     'Hütten- und Walzwerk',

@@ -18,12 +18,12 @@ function CoalRule() {
   return (
     <li>
       Unter <b>Kasse → Kohle</b> siehst du den Vorrat und die Bezugsquelle. In
-      Westhafen bringst du Kohle von K2 oder K3 zu einem der beiden
-      Entladegleise im Bw. Wenn der Nachbar <b>Kohle kaufen</b> anbietet, wähle
+      Westhafen bringst du Kohle von K2 oder K3 zum Kohlebansen im Bw. Nimm an
+      der Dreiwegeweiche den Kohleast und an der Y-Weiche den rechten Ast zur
+      Entladestelle. Wenn der Nachbar <b>Kohle kaufen</b> anbietet, wähle
       passende leere Wagen deiner Übergabe. Beim Beladen zahlst du{' '}
-      {mark(COAL_PRICE.pit, 0)}
-      je Tonne. Erst nach der Entladung an der Bekohlung steht die Kohle für
-      deine Loks bereit.
+      {mark(COAL_PRICE.pit, 0)} je Tonne. Erst nach der Entladung an der
+      Bekohlung steht die Kohle für deine Loks bereit.
     </li>
   );
 }
@@ -57,11 +57,10 @@ function CashbookRules() {
 function PickupNote() {
   return (
     <p>
-      Die Beschaffung erscheint bei verfügbarem Lieferweg. In Westhafen stellt
-      der nächste Dg aus Falkenried mit ausreichend Platz deine Einkäufe auf G5
-      ab. Halte das Gleis frei. In Falkenried stehen gekaufte Fahrzeuge in
-      Lindenau bereit. Fordere sie unter <b>Strecke</b> mit einer Übergabe an
-      oder nimm sie auf der Rückfahrt einer eigenen Übergabe mit.
+      Die Beschaffung erscheint bei verfügbarem Lieferweg. In Falkenried stehen
+      gekaufte Fahrzeuge in Lindenau bereit. Fordere sie unter <b>Strecke</b>{' '}
+      mit einer Übergabe an oder nimm sie auf der Rückfahrt einer eigenen
+      Übergabe mit.
     </p>
   );
 }

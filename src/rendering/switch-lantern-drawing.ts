@@ -4,7 +4,7 @@ import { Container } from './scene';
 import { ModelLayer } from './model-layer';
 import { paintAssemblyParts, paintAssemblyInOrder } from './modular/drawing';
 import { switchLanternParts, lanternAngle } from './switch-lantern-model';
-import type { LanternSide } from './switch-lantern-symbols';
+import type { LanternSide, LanternForm } from './switch-lantern-symbols';
 import type { PlacedPart } from './modular/assembly';
 import type { MaterialPalette } from './coal-materials';
 
@@ -27,7 +27,7 @@ export function createSwitchLantern(
   yaw: number,
   materials: MaterialPalette,
   hand: false | LanternSide = false,
-  slip = false,
+  form: LanternForm = 'turnout',
 ) {
   const root = new Container(),
     body = new ModelLayer(),
@@ -41,7 +41,7 @@ export function createSwitchLantern(
         paintLantern(
           body,
           symbols,
-          switchLanternParts(side, angle, yaw, hand, slip),
+          switchLanternParts(side, angle, yaw, hand, form),
           materials,
         ),
       ),

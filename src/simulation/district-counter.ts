@@ -91,7 +91,7 @@ export function stageCounter(s: GameState, r: ScheduledRun, c: Consist) {
   delete c.offstage;
   c.path = [{ edgeId: r.track, direction }];
   c.head = head;
-  c.train = { category: lineFor(s, 'passenger').category, number: r.number };
+  c.train = { category: lineFor(s, r.service).category, number: r.number };
   c.status = 'Einstieg Richtung ' + neighbourAtPortal(s.network, r.exit).name;
   r.phase = 'boarding';
   r.ready = s.time + scheduledStop(s, c, r);

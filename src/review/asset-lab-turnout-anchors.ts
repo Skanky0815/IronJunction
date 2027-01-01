@@ -3,7 +3,11 @@ import { Container, Graphics, Text } from '../rendering/scene';
 import type { LabAsset } from './asset-lab-state';
 import { definition } from './asset-lab-catalogue';
 import { markSlipAnchors } from './asset-lab-junctions';
-import { turnoutStudyNetwork } from '../rendering/tracks/turnout-study-network';
+import { wyePivot } from './asset-lab-wye';
+import {
+  turnoutStudyNetwork,
+  wyeStudyNetwork,
+} from '../rendering/tracks/turnout-study-network';
 import { turnoutEquipmentAnchors } from '../rendering/tracks/turnout-anchors';
 import type { Vec3 } from '../rendering/modular/assembly';
 import { point, project, transform } from '../rendering/modular/assembly';
@@ -16,30 +20,30 @@ export function markTurnoutAnchors(layer: Container, asset: LabAsset) {
     return markSlipAnchors(layer, asset, spec.variant, drawAnchor);
   if (spec?.type !== 'turnout' || !spec.variant.startsWith('study-')) return;
   const side = spec.variant.endsWith('left') ? -1 : 1;
-  const n = turnoutStudyNetwork(side);
-  const anchors = turnoutEquipmentAnchors(
-    n,
-    n.switches[0],
-    asset.stretcherSide,
-  );
-  anchors.lantern = mechanicalDriveLanternAnchor(
-    n,
-    n.switches[0],
-    asset.stretcherSide ?? 'left',
-  );
-  const column = anchorPoint(anchors.drive, asset, side);
+  const wye = spec.variant === 'study-wye';
+  const pivot = wye ? wyePivot : point(17, side * 1.5);
+  const n = wye ? wyeStudyNetwork() : turnoutStudyNetwork(side);
+  const drive = asset.stretcherSide ?? 'left';
+  const anchors = turnoutEquipmentAnchors(n, n.switches[0], drive);
+  if (!wye)
+    anchors.lantern = mechanicalDriveLanternAnchor(n, n.switches[0], drive);
+  const column = anchorPoint(anchors.drive, asset, pivot);
   for (const [i, key] of (
     ['drive', 'lantern', 'handLever'] as const
   ).entries()) {
     const a = anchors[key];
-    const p = anchorPoint(a, asset, side);
+    const p = anchorPoint(a, asset, pivot);
     drawAnchor(layer, p, column, LABELS[key], i);
   }
 }
 
-function anchorPoint(a: Vec3, asset: LabAsset, side: number) {
+function anchorPoint(a: Vec3, asset: LabAsset, pivot: Vec3) {
   return project(
-    transform(point(a.x - 17, a.y - side * 1.5, a.z), point(), asset.angle),
+    transform(
+      point(a.x - pivot.x, a.y - pivot.y, a.z - pivot.z),
+      point(),
+      asset.angle,
+    ),
   );
 }
 

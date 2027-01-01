@@ -1,20 +1,22 @@
 import { LoadIcon } from '../common/WagonGoods';
-import type { GameState } from '../../shared/types';
+import { districtUnits } from './district-units';
+import { vehicleCards } from './line-train';
+import type { GameState, Vehicle } from '../../shared/types';
 import { VehiclePortrait } from '../VehiclePortrait';
 import type { OverviewTrain } from './line-overview-view';
 import type { VehicleCard } from './line-train';
 import '../transfers/transfers.css';
 
-function Card({ state, card }: { state: GameState; card: VehicleCard }) {
+function Card({ vehicle, card }: { vehicle: Vehicle; card: VehicleCard }) {
   return (
     <li
       className={`transfer-portrait line-vehicle ${card.delivery ? 'is-delivery' : ''}`}
     >
-      <VehiclePortrait vehicle={state.vehicles[card.id]} caption={false} />
+      <VehiclePortrait vehicle={vehicle} caption={false} />
       <span>{card.number}</span>
       {card.load && (
         <b>
-          <LoadIcon vehicle={state.vehicles[card.id]} />
+          <LoadIcon vehicle={vehicle} />
           {card.load}
         </b>
       )}
@@ -25,12 +27,19 @@ function Card({ state, card }: { state: GameState; card: VehicleCard }) {
 
 function Formation(props: { state: GameState; train: OverviewTrain }) {
   const { state, train } = props;
-  if (!train.vehicles)
+  const units = train.manifest ? districtUnits(train, state) : train.units;
+  const cars = units?.length
+    ? vehicleCards(state, units, false)
+    : train.vehicles;
+  const fleet = units?.length
+    ? Object.fromEntries(units.map((v) => [v.id, v]))
+    : state.vehicles;
+  if (!cars)
     return <p className="line-detail-unknown">Verband noch nicht bekannt</p>;
   return (
     <ul className="transfer-portraits line-vehicles" aria-label="Verband">
-      {train.vehicles.map((card) => (
-        <Card key={card.id} state={state} card={card} />
+      {cars.map((card) => (
+        <Card key={card.id} vehicle={fleet[card.id]} card={card} />
       ))}
     </ul>
   );

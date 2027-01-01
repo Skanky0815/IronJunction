@@ -1,3 +1,4 @@
+import { manualService as terminalService } from '../levels/regions/operation';
 import { manualExitPortal } from './service-portals';
 import { departureNumber } from './linked-plan';
 import { dayOf } from './service-day';
@@ -10,6 +11,7 @@ import { dayTrains } from './timetable-preview';
 import { waitingTrains, type WaitingTrain } from './dispatching';
 import { trainLabel } from './train-numbers';
 import { lineFor } from './train-services';
+import { terminalPairs } from './passenger-plan';
 import { guideTimes } from './run-plan';
 import { scheduledDay } from './scheduled-plan';
 import { neighbourAtPortal } from './neighbours';
@@ -146,7 +148,7 @@ function status(s: GameState, r: ScheduledRun, active: ScheduledRun) {
   if (['head', 'loop', 'neck', 'returning'].includes(r.phase))
     return (
       'Lokumlauf über ' +
-      duty(s, 'turn', r.service, r.consistId)!.loop.via.toUpperCase()
+      (duty(s, 'turn', r.service, r.consistId)?.loop.via ?? 'g0').toUpperCase()
     );
   return c.status;
 }
@@ -181,10 +183,9 @@ function runStop(s: GameState, r: ScheduledRun, delivery?: ScheduledRun) {
     route:
       (r.counter ? '' : from + ' → ') +
       s.network.stations![0].name +
-      ' → ' +
-      to,
+      (r.terminates ? '' : ' → ' + to),
     plannedArrival: r.counter ? null : r.arrival,
-    plannedDeparture: r.departure,
+    plannedDeparture: r.terminates ? null : r.departure,
     arrival: active.arrivals[r.slot],
     departure: active.actual[r.slot],
     track:
@@ -232,10 +233,39 @@ export function stationTimetable(s: GameState, tutorial = false) {
     ),
     ...runs,
     ...guideItems(s, tutorial),
+    ...otherForestCalls(s),
   ];
   return {
     rows: rows.sort((a, b) => a.at - b.at),
     stamps: runFeatures(s).stamps,
     guide: duty(s, 'manual')?.guide,
   };
+}
+
+function otherForestCalls(s: GameState) {
+  if (!terminalService(s)) return [];
+  return terminalPairs(s).flatMap(({ inbound, outbound }, i) => {
+    if (i === s.region!.forestIndex) return [];
+    const shared = {
+      category: 'P' as const,
+      track: duty(s, 'manual')!.guide.track,
+      status: 'Richtzeit',
+    };
+    return [
+      scheduled('in-' + i, {
+        ...shared,
+        number: inbound.number,
+        route: inbound.route,
+        plannedArrival: inbound.calls.at(-1)!.arrival,
+        plannedDeparture: null,
+      }),
+      scheduled('out-' + i, {
+        ...shared,
+        number: outbound.number,
+        route: outbound.route,
+        plannedArrival: null,
+        plannedDeparture: outbound.slot,
+      }),
+    ];
+  });
 }

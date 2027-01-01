@@ -1,3 +1,4 @@
+import { scheduledPlatforms } from '../levels/regions/operation';
 import { stateLevel } from '../levels/catalog';
 import { crossingServices } from '../levels/network/line-slots';
 import type { GameState } from '../shared/types';
@@ -9,7 +10,9 @@ export function counterPlan(s: GameState) {
 }
 
 export function counterPlatform(s: GameState) {
-  const platform = counterPlan(s)?.platform;
+  const platform = s.region
+    ? scheduledPlatforms(s).origin
+    : counterPlan(s)?.platform;
   if (!platform) throw Error('Kein Bereitstellungsgleis für den Gegenzug.');
   return platform;
 }

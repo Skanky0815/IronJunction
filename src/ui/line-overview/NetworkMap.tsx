@@ -3,6 +3,7 @@ import type { Railway } from '../../shared/railways';
 import { RailwayEmblem } from '../common/RailwayEmblem';
 import {
   RADIUS,
+  kilometerSpot,
   type MapBorder,
   type MapLine,
   type MapPlace,
@@ -22,6 +23,7 @@ function Rail({ line, shift = 0 }: { line: MapLine; shift?: number }) {
   return (
     <line
       className={`map-rail is-${kind} ${double ? 'is-double' : ''}`}
+      strokeDasharray={line.virtual ? '12 6' : undefined}
       x1={from.x + x}
       y1={from.y + y}
       x2={to.x + x}
@@ -49,12 +51,47 @@ export function Distance({ at, kilometers }: { at: Spot; kilometers: number }) {
   );
 }
 
-function Lines({ lines, live }: { lines: MapLine[]; live: Set<string> }) {
+function SectionMarks({ line }: { line: MapLine }) {
+  const { from, to, sections = 1, kilometers } = line;
+  const dx = to.x - from.x,
+    dy = to.y - from.y;
+  const length = Math.hypot(dx, dy),
+    x = dx / length,
+    y = dy / length;
+  const at = kilometerSpot(line);
+  return (
+    <g data-sections={line.id}>
+      {Array.from({ length: sections - 1 }, (_, i) => {
+        const distance = 34 + ((length - 68) * (i + 1)) / sections;
+        const a = from.x + x * distance - y * 14,
+          b = from.y + y * distance + x * 14;
+        return (
+          <path
+            key={i}
+            className="line-block-mark"
+            d={`M${a} ${b}l${y * 28} ${-x * 28}`}
+          />
+        );
+      })}
+      <Distance at={at} kilometers={kilometers} />
+    </g>
+  );
+}
+
+export function Lines({
+  lines,
+  live,
+  children,
+}: {
+  lines: MapLine[];
+  live: Set<string>;
+  children?: ReactNode;
+}) {
   const at = ({ from, to, mark }: MapLine) => ({
     x: from.x + (to.x - from.x) * mark,
     y: from.y + (to.y - from.y) * mark,
   });
-  const labelled = lines.filter((l) => !live.has(l.id));
+  const labelled = lines.filter((l) => !l.sections && !live.has(l.id));
   return (
     <g aria-hidden="true">
       {lines.flatMap((l) =>
@@ -62,6 +99,8 @@ function Lines({ lines, live }: { lines: MapLine[]; live: Set<string> }) {
           <Rail key={`${l.id}${shift}`} line={l} shift={shift} />
         )),
       )}
+      {children}
+      {lines.map((l) => l.sections && <SectionMarks key={l.id} line={l} />)}
       {labelled.map((l) => (
         <Distance key={l.id} at={at(l)} kilometers={l.kilometers} />
       ))}
@@ -140,6 +179,7 @@ const Scheme = memo(function Scheme(props: SchemeProps) {
   return (
     <>
       <Lines lines={scene.lines} live={live} />
+
       {scene.borders.map((b) => (
         <Border key={b.via} border={b} open={open} />
       ))}

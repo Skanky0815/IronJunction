@@ -1,3 +1,4 @@
+import { operation } from '../levels/regions/operation';
 import type {
   Commodity,
   Economy,
@@ -45,7 +46,10 @@ export function storeState(
   commodity: Commodity,
 ): StoreState | null {
   return (
-    industryState(s, id)?.stores.find((x) => x.commodity === commodity) ?? null
+    industryState(
+      s,
+      s.region ? (industry(id, s)?.regionalStores?.[commodity] ?? id) : id,
+    )?.stores.find((x) => x.commodity === commodity) ?? null
   );
 }
 
@@ -65,10 +69,26 @@ export function reservedAt(s: GameState, id: IndustryId, c: Commodity) {
     .reduce((sum, t) => sum + Math.max(0, t.amount - t.loaded), 0);
 }
 
+function districtInbound(s: GameState, id: string, c: Commodity) {
+  let amount = 0;
+  for (const t of s.region?.district?.trains ?? [])
+    for (const w of t.wagons)
+      if (
+        w.destination === id &&
+        w.commodity === c &&
+        !w.transport &&
+        w.delivered === undefined
+      )
+        amount += w.amount;
+  return amount;
+}
 export function inboundTo(s: GameState, id: IndustryId, c: Commodity) {
-  return openTransports(s)
-    .filter((t) => t.to === id && t.commodity === c)
-    .reduce((sum, t) => sum + Math.max(0, t.amount - t.delivered), 0);
+  return (
+    districtInbound(s, id, c) +
+    openTransports(s)
+      .filter((t) => t.to === id && t.commodity === c)
+      .reduce((sum, t) => sum + Math.max(0, t.amount - t.delivered), 0)
+  );
 }
 
 export function available(s: GameState, id: IndustryId, c: Commodity) {
@@ -101,9 +121,17 @@ export function receive(s: GameState, id: IndustryId, c: Commodity, t: number) {
   store.consumed += sold;
 }
 
+export function dispatchSite(s: GameState, config: IndustryConfig) {
+  if (!s.region || !config.external) return true;
+  if (config.regionalOnly) return false;
+  return operation(s)?.partners?.includes(config.id) ?? true;
+}
 export function routeAllowed(from: IndustryId, to: IndustryId, s: GameState) {
   return (
-    from !== to && !(industry(from, s).external && industry(to, s).external)
+    from !== to &&
+    dispatchSite(s, industry(from, s)) &&
+    dispatchSite(s, industry(to, s)) &&
+    !(industry(from, s).external && industry(to, s).external)
   );
 }
 

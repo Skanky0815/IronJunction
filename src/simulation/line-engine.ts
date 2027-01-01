@@ -6,7 +6,7 @@ import type {
   ShuntStep,
   ShuntingOrder,
 } from '../shared/types';
-import { manBrakesUpTo } from './brake-manning';
+import { capable, manBrakesUpTo } from './brake-manning';
 import { applyCommand } from './engine';
 import { emit } from './engine-events';
 import {
@@ -162,22 +162,47 @@ function tickBrakeTest(s: GameState, job: LineEngineJob, c: Consist) {
   job.phase = 'away';
 }
 
-function emptyWagons(s: GameState, job: LineEngineJob) {
+function returningWagons(s: GameState, job: LineEngineJob) {
   return vehiclesAt(s, job.neighbourId)
-    .filter((v) => v.kind === 'wagon' && v.load <= 1e-6)
+    .filter(
+      (v) =>
+        v.kind === 'wagon' &&
+        (v.load <= 1e-6 ||
+          s.orders.some(
+            (o) => o.vehicleId === v.id && o.operation === 'unload',
+          )),
+    )
     .filter((v) => job.wagonIds.includes(v.id))
     .sort((a, b) => Number(isGuardVan(b)) - Number(isGuardVan(a)))
     .map((v) => v.id);
 }
 
-function returnHome(s: GameState, job: LineEngineJob, wagonIds: string[]) {
+function returningFormation(s: GameState, job: LineEngineJob, ids: string[]) {
+  const loco = s.vehicles[job.locomotiveId];
+  const rule = transferBrakeRule(s, job.neighbourId, 'inbound');
+  const wagons = ids.map((id) => s.vehicles[id]);
+  const men = manBrakesUpTo([loco, ...wagons], rule);
+  if (men) return { wagonIds: ids, brakemen: men };
+  const remaining = wagons.slice(1);
+  while (remaining.length) {
+    const ordered = [wagons[0], ...remaining];
+    const tail = ordered.findLastIndex((v) => !isGuardVan(v) && capable(v));
+    if (tail > 0) ordered.push(...ordered.splice(tail, 1));
+    const brakemen = manBrakesUpTo([loco, ...ordered], rule);
+    if (brakemen) return { wagonIds: ordered.map((v) => v.id), brakemen };
+    const spare = remaining.findLastIndex((v) => !v.load && !capable(v));
+    if (spare < 0) break;
+    remaining.splice(spare, 1);
+  }
+  return null;
+}
+function returnHome(s: GameState, job: LineEngineJob, ids: string[]) {
   const trip = openTrip(s, job.locomotiveId)!;
+  const back = returningFormation(s, job, ids);
+  if (!back) return 'Zugbildung für die Rückfahrt prüfen.';
+  const { wagonIds, brakemen } = back;
   const reason = returnReason(s, trip, wagonIds);
   if (reason) return reason;
-  const vehicles = [job.locomotiveId, ...wagonIds].map((id) => s.vehicles[id]);
-  const rule = transferBrakeRule(s, job.neighbourId, 'inbound');
-  const brakemen = wagonIds.length ? manBrakesUpTo(vehicles, rule) : [];
-  if (!brakemen) return 'Zugbildung für die Rückfahrt prüfen.';
   const report = returnFormation(s, trip, wagonIds, brakemen);
   return attempt(s, {
     type: 'returnTransfer',
@@ -202,8 +227,9 @@ function tickAway(s: GameState, job: LineEngineJob) {
   const ready = (trip.arrivedAt ?? s.time) + TURNAROUND;
   if (s.time < Math.max(ready, job.until)) return;
   job.until = s.time + RETRY;
-  const error = returnHome(s, job, emptyWagons(s, job));
-  if (error) job.waitReason = returnHome(s, job, []) ?? '';
+  const error = returnHome(s, job, returningWagons(s, job));
+  if (error)
+    job.waitReason = trip.calls ? error : (returnHome(s, job, []) ?? '');
 }
 
 export function tickLineEngines(s: GameState) {

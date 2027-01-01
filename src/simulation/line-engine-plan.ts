@@ -1,3 +1,4 @@
+import { mixedTargets, distributionReason } from './region-transfer';
 import type {
   Consist,
   GameState,
@@ -71,15 +72,6 @@ function groupReason(s: GameState, group: Consist) {
   return wagonReleaseReason(s, group.vehicleIds);
 }
 
-function foreignLoad(s: GameState, group: Consist, neighbourId: string) {
-  return s.orders.some(
-    (o) =>
-      group.vehicleIds.includes(o.vehicleId) &&
-      o.operation === 'load' &&
-      o.to !== neighbourId,
-  );
-}
-
 export function exitSide(s: GameState, group: Consist, neighbourId: string) {
   const portal = neighbourPortal(s.network, neighbourId, 'outbound');
   if (!portal) return null;
@@ -116,10 +108,16 @@ export function lineEngineReason(
   if (!locomotiveId || !engineFree(s, locomotiveId)) return ENGINE_BUSY;
   const reason = groupReason(s, group);
   if (reason) return reason;
-  if (foreignLoad(s, group, neighbourId))
+  if (mixedTargets(s, group, neighbourId))
     return 'Im Zug stehen Wagen mit einem anderen Ziel.';
   const side = exitSide(s, group, neighbourId);
   if (!side) return 'Von diesem Gleis führt kein Fahrweg zum Ziel.';
+  const pathError = distributionReason(
+    s,
+    [locomotiveId, ...side.vehicleIds],
+    neighbourId,
+  );
+  if (pathError) return pathError;
   const report = lineFormation(s, locomotiveId, side.vehicleIds, neighbourId);
   if (report.violations.some((v) => v.code === 'pwg'))
     return 'Den Pwg an das Zugende stellen, an dem die Streckenlok ansetzt.';

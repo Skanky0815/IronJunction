@@ -1,3 +1,4 @@
+import { symmetricBranch } from '../../simulation/trackwork';
 import { leverOf } from '../../shared/coupled-switches';
 import {
   switchLabel,
@@ -22,7 +23,15 @@ type LeverProps = {
 };
 
 function leverTitle(state: GameState, sw: Switch, reason: string | null) {
-  const branch = sw.active === sw.branches[0] ? 'gerader Strang' : 'Abzweig';
+  const first = sw.active === sw.branches[0];
+  const side = symmetricBranch(state.network, sw);
+  const branch = side
+    ? side === 'left'
+      ? 'linker Ast'
+      : 'rechter Ast'
+    : first
+      ? 'gerader Strang'
+      : 'Abzweig';
   const position = switchPosition(state, sw.id, sw.active);
   const action = reason ? `Gesperrt: ${reason}` : 'Umlegen';
   return `${switchLabel(state.network, sw.id)} · ${branch} (${position}) · ${action}`;

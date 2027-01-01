@@ -1,3 +1,4 @@
+import { manualService } from '../levels/regions/operation';
 import type { Route } from '../levels/network/timetable';
 import { dailySlots } from './district-plan';
 import type { Duty } from './level-services';
@@ -82,7 +83,15 @@ export function stopTimes(arrival: number, dwell: number | null) {
     plannedDeparture: dwell === null ? null : arrival + dwell,
   };
 }
+import { terminalPair } from './passenger-plan';
 export function guideTimes(s: GameState, guide: Guide) {
+  if (manualService(s)) {
+    const { inbound, outbound } = terminalPair(s);
+    return {
+      plannedArrival: inbound.calls.at(-1)!.arrival!,
+      plannedDeparture: outbound.slot,
+    };
+  }
   const times = stateLevel(s)?.timetable.manual ?? guide;
   return stopTimes(
     dayOf(s.time) * DAY + times.arrival,

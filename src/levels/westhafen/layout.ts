@@ -65,5 +65,5 @@ export const X = {
   crossoverGap,
   branchDescent: 646,
   northBend: eastMerge + 60,
-  depotLength: 196,
+  depotLength: 220,
 };

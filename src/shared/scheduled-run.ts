@@ -1,5 +1,7 @@
 export type ScheduledRun = {
   counter?: boolean;
+  returnNumber?: number;
+  terminates?: boolean;
   phase:
     | 'scheduled'
     | 'inbound'

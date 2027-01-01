@@ -1,6 +1,6 @@
 import { settleTransferFine } from './transfer-formation-notice';
 import { settleTransferCrew } from './transfer-crew-cost';
-import { wagonReason } from './transfer-depart';
+import { wagonReason, routeReason } from './transfer-depart';
 import type { Consist, GameState, TransferTrip } from '../shared/types';
 import { applyCommand } from './engine';
 import { emit } from './engine-events';
@@ -20,7 +20,8 @@ export function checkTransferFormation(
     trip.neighbourId,
     trip.formation.brakemen,
   );
-  if (wagonReason(s, c)) return holdFormation(s, trip, c);
+  if (wagonReason(s, c) || routeReason(s, c, trip.neighbourId))
+    return holdFormation(s, trip, c);
   if (report.key === trip.formation.key) return true;
   if (!report.violations.length && report.crewCost <= trip.formation.crewCost) {
     trip.formation = {

@@ -1,3 +1,8 @@
+import {
+  advanceDistrictFreight,
+  districtReserve,
+} from '../simulation/district-freight';
+import { regionalSites } from '../levels/network/regional-sites';
 import { addBranches } from './branch-stock';
 import { stockVehicle } from '../simulation/station-stock';
 import { selectPair } from '../levels/network/linked-pair';
@@ -77,13 +82,17 @@ function reserveTimber(s: GameState, amount: number) {
 
 export function freightPreview(): FreightRegion {
   const pair = selectPair('falkenried', 'westhafen');
-  const [home, port] = startLinkedStations(pair, false);
+  const [home, port] = startLinkedStations(pair, false, regionalSites());
   const { state: s } = home;
   const run = timberRun(home, port);
   for (const station of [home, port]) {
     station.state.linked!.freightRun = run;
     station.state.interlockingMode = 'automatic';
   }
+  run.port = {
+    sites: port.state.linked!.regionalSites!,
+    economy: port.state.economy,
+  };
   addBranches(s);
   s.paused = true;
   s.speed = 64;
@@ -112,4 +121,19 @@ function timberRun(
       .amount,
     stock: storeState(port.state, 'g4', 'Schnittholz')!.amount,
   };
+}
+
+export function districtPreview(shortage = false) {
+  const region = freightPreview();
+  const home = region.home.state;
+  const port = region.port.state;
+  storeState(home, 'kleinwalde', 'Salz')!.amount += 11;
+  region.run.district = districtReserve(home, port);
+  if (shortage) {
+    storeState(home, 'grossstadt', 'Kohle')!.amount -= 205;
+    storeState(home, 'oststadt', 'Kohle')!.amount -= 72;
+    storeState(home, 'rosenburg', 'Kohle')!.amount -= 20;
+  }
+  advanceDistrictFreight(home, port);
+  return region;
 }

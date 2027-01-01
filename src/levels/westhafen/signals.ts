@@ -156,6 +156,7 @@ const BUFFERED = [
   'p4k',
   'b1',
   'coal',
+  'bwStutzen',
   'stall1',
   'stall2',
   'stall3',

@@ -1,3 +1,4 @@
+import { TransferRequest } from './JointTransfer';
 import { TrainLogFigure } from './TrainLogFigure';
 import { Section } from './Figure';
 import { EMERGENCY_CLEARANCE_PRICE, NIGHT_FEE } from '../../simulation/prices';
@@ -25,23 +26,29 @@ function OrderItem() {
 function LineOverviewItem() {
   return (
     <li>
-      Gibt es die Schaltfläche <b>Strecke</b>, öffnet sie die Streckenkarte rund
-      um deinen Dienstort. Gefüllte Zugschilder fahren, helle mit Haltstrich
-      warten am Signal; angebotene Züge stehen noch beim Nachbarn. Überfahren,
-      Antippen oder Tab zeigt Gattung, Ziel und jeden Wagen mit Ladung und Ziel;
-      Zustellungen an deine Betriebe sind hervorgehoben. Über <b>Gesamtnetz</b>{' '}
-      erreichst du die Karten der anderen Bahnen, die farbigen Felder am
-      Kartenrand führen zu deren Nachbarn und <b>Zu meinem Dienstort</b> bringt
-      dich zurück. Wähle einen Bahnhof für seine Gleise, Übergaben und Lager. Am
-      Dienstort wechselst du über die Betriebsnamen zwischen den Lagern.
-      Eingang, Verarbeitung und Ausgang zeigen, welche Waren fehlen und was zur
-      Abholung bereitsteht. Mit <b>Nach Lindenau anfordern</b> bestellst du
-      Wagen zum Anschlussbahnhof. Nach der Ankunft wählst du sie dort für die
-      Übergabe nach Falkenried aus. Mit dem Pfeil zwischen Karte und
-      Bahnhofsinfos blendest du die Karte aus und schaffst dort mehr Platz. Bei
-      geplanten Übergaben sichert die Zusage das Aufnahmegleis und den nötigen
-      Platz zum Absetzen. Abgestellte Wagen belegen weiterhin ihren Platz, bis
-      sie abgeholt oder umgesetzt werden.
+      <b>Strecke</b> zeigt den Bezirk deines Dienstorts. Auch Orte, an denen du
+      noch keinen Dienst übernehmen kannst, produzieren und verbrauchen Waren.
+      Gefüllte Schilder zeigen fahrende Züge, der Pfeil ihre Richtung. Helle
+      Schilder mit Haltstrich zeigen wartende Züge. Querstriche trennen die
+      Blockabschnitte. „Nach Fahrplan“ zeigt die erwartete Position eines
+      Reisezuges. Außerhalb deines Dienstorts bündelt Westhafen Wagen aus Dg,
+      die binnen 25 Minuten eintreffen. Ein Zug kann bis zu drei Orte bedienen.
+      Nach jedem Halt zeigt die Karte die verbleibenden Wagen. Eichenfeld
+      erreichst du im Regionalnetz nur über Großstadt. Überfahren, Antippen oder
+      Tab zeigt Gattung, Laufweg und Wagenladungen. Zustellungen an deine
+      Betriebe sind hervorgehoben. Über <b>Gesamtnetz</b> erreichst du die
+      Karten der anderen Bahnen, die farbigen Felder am Kartenrand führen zu
+      deren Nachbarn und <b>Zu meinem Dienstort</b> bringt dich zurück. Wähle
+      einen Bahnhof für seine Gleise, Übergaben und Lager. Am Dienstort
+      wechselst du über die Betriebsnamen zwischen den Lagern. Eingang,
+      Verarbeitung und Ausgang zeigen, welche Waren fehlen und was zur Abholung
+      bereitsteht. Mit <b>Nach Lindenau anfordern</b> bestellst du Wagen zum
+      Anschlussbahnhof. Nach der Ankunft wählst du sie dort für die Übergabe
+      nach Falkenried aus. Mit dem Pfeil zwischen Karte und Bahnhofsinfos
+      blendest du die Karte aus und schaffst dort mehr Platz. Bei geplanten
+      Übergaben sichert die Zusage das Aufnahmegleis und den nötigen Platz zum
+      Absetzen. Abgestellte Wagen belegen weiterhin ihren Platz, bis sie
+      abgeholt oder umgesetzt werden.
     </li>
   );
 }
@@ -212,34 +219,6 @@ function OwnTransferText() {
   );
 }
 
-function TransferRequest() {
-  return (
-    <>
-      <p>
-        Wenn du unter <b>Strecke</b> einen Nachbarbahnhof auswählst, siehst du
-        dort Lager und Gleise. Alle Transporte stehen unter <b>Aufträge</b>.
-        Unter „Übergabe“ forderst du bereitstehende Wagen als Zug an. Fehlt
-        Ware, prüfe den Vorrat beim Nachbarn.
-      </p>
-      <p>
-        Beladene Wagen und Leerwagen sammeln sich beim Nachbarn, bis du sie
-        holst. Von selbst schickt er keine Übergabe. Ab fünf beladenen oder
-        gekauften Wagen oder wenn ein Gleis zu drei Vierteln belegt ist, meldet
-        er sich bei dir.
-      </p>
-      <p>
-        Klicke an, was kommen soll: beladene Wagen, Leerwagen und gekaufte
-        Fahrzeuge, auch Loks. Gestrichelt umrandete Wagen stellt der Nachbar für
-        offene Transporte noch bei. <b>Dein Übergabezug</b> zeigt Reihung,
-        Ladung und Länge; ein Klick auf einen Wagen im Zug nimmt ihn wieder
-        heraus. Je Anforderung kommt genau ein Zug. Steht bei dir ein fertiger
-        Wagenzug auf einem Übergabegleis, wählst du für Lindenau alle Wagen ab
-        und wählst <b>Übergabe zum Abholen anfordern</b>.
-      </p>
-    </>
-  );
-}
-
 export function TransferSection() {
   return (
     <Section title="Übergaben mit Nachbarbahnhöfen">
@@ -253,9 +232,9 @@ export function TransferSection() {
         Wagen für die nächste Fahrt stehen.
       </p>
       <p>
-        <b>Abholung.</b> Stelle abholbereite oder leere Wagen zusammen auf ein
-        freies Übergabegleis. Halte an beiden Enden Platz für die Lok frei und
-        löse die Fahrstraße auf. Kupple die Rangierlok ab und wähle im
+        <b>Abholung auf Abruf.</b> Stelle abholbereite oder leere Wagen zusammen
+        auf ein freies Übergabegleis. Halte an beiden Enden Platz für die Lok
+        frei und löse die Fahrstraße auf. Kupple die Rangierlok ab und wähle im
         Wageninspektor „Zur Abholung melden“, solange die Übergabelok wartet.
         Prüfe bei einer Ablehnung Zuglänge und Bremsverteilung.
       </p>
@@ -324,26 +303,18 @@ function TrainLogItem() {
 function StationTraffic() {
   return (
     <p>
-      In Eichenfeld teilen sich die Linien Eilbach und Heide Gleis 1. Halte U2
-      für die Lok des Personenzugs aus Kleinwalde frei. Hole die Wagen von G5,
-      belade sie beim Kohlehandel und stelle sie auf G6 für den Dg nach
-      Falkenried bereit. In Rosenburg halten D- und S-Züge auf Gleis 1,
-      Personenzüge über Lindenau auf Gleis 2. In Lindenau nutzt die Talbahn nach
-      Falkenried Gleis 1 und die Waldbahn nach Kleinwalde Gleis 2. Der
-      durchgehende P 803 aus Westhafen fährt als P 1203 nach Lindenau weiter.
-      Für den Umstieg in Lindenau sind 90 Sekunden nötig. Die Waldbahn wartet
-      dafür bis zu fünf Minuten über die Abfahrtszeit hinaus. Halte die
-      gemeinsame Strecke nach Rosenburg frei. In Westhafen fahren D- und S-Züge
-      auf der Hauptstrecke nach Rosenburg. Die eingleisige Nebenstrecke nach
-      Falkenried teilen sich Personenzüge und Hafen-Dg. Hinter der
-      Straßenunterführung zweigt die Strecke von P2 ab. Halte die gemeinsame
+      Eichenfeld erreichst du über die Stichbahn aus Großstadt. Zwischen
+      Großstadt und Rosenburg fahren die Züge über Westhafen. Dort teilt sich
+      der Personenverkehr die Strecke nach Falkenried mit den Übergaben. Hinter
+      der Straßenunterführung zweigt die Strecke von P2 ab. Halte die gemeinsame
       Unterführung für die Gütereinfahrt aus Rosenburg frei. Warte vor der
       Ausfahrt auf die Freigabe der Strecke. Der Personenzug endet auf P3. Halte
       U1 für den Lokumlauf frei. Im Fahrplan steht die Zugnummer der Rückfahrt
       hinter dem Pfeil. Nach der Abfahrt stempelst du die gemeinsame Zeile
-      einmal. In Kleinwalde dienen die Richtzeiten nur der Planung und werden
-      nicht gestempelt. Vor der Abfahrt müssen die Rangierarbeiten abgeschlossen
-      sein und das Signal muss Fahrt zeigen.
+      einmal. In Kleinwalde rangierst du selbst. Der nächste Personenzug aus
+      Lindenau wartet auf die freie Strecke. Die Richtzeiten dienen der Planung
+      und werden nicht gestempelt. Vor der Abfahrt müssen die Rangierarbeiten
+      abgeschlossen sein und das Signal muss Fahrt zeigen.
     </p>
   );
 }
@@ -362,10 +333,16 @@ function TrafficGuide() {
         Durchfahrt frei. Beim D-Zug können Lok und Wagenreihung wechseln. Prüfe
         vor dem Beistellen von Expressgut die Zuglänge. Verspätungen können die
         Rückfahrt verschieben. „Vorlassen“ gilt nur für die gewählte Zugfahrt.
-        „Zugläufe im Netz“ zeigt geplante Abfahrten und die Ankunft am Ziel.
-        Darunter stehen die Soll- und Ist-Zeiten deines Bahnhofs. Bei manuellen
-        Fahrten siehst du die Richtzeiten vor Ort. Ein Strich bedeutet, dass es
-        für diesen Streckenpunkt keine Zeitvorgabe gibt.
+        „Zugläufe im Netz“ zeigt geplante Abfahrten und die Ankunft am Ziel. Im
+        Regionalnetz kennzeichnet „durch“ eine Durchfahrt. Öffne „Lokbedarf je
+        Bw“ für den Tagesbedarf einschließlich Rangierloks und Reserve.
+        „Dienste“ gibt an, wie oft Loks für Wartung oder Vorräte pausieren. Mit
+        Stern markierte Übergaben können sich bei Ankunft des Dg noch ändern.
+        „Lokbedarf im Reiseverkehr“ zeigt die festen Zugfolgen und Pausenzeiten.
+        Die Planung löst keine Lokdienste aus. Darunter stehen die Soll- und
+        Ist-Zeiten deines Bahnhofs. Bei manuellen Fahrten siehst du die
+        Richtzeiten vor Ort. Ein Strich bedeutet, dass es für diesen
+        Streckenpunkt keine Zeitvorgabe gibt.
       </p>
       <StationTraffic />
     </>

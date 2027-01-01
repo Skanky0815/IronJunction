@@ -20,9 +20,7 @@ export function LoadingSection() {
 function WagonAssignments() {
   return (
     <p>
-      <b>Wagen zuweisen.</b> In Kleinwalde sind die Zustellungen vorgegeben. Im
-      Westhafen bleiben die beiden vom Dg gebrachten Kohlewagen für die
-      Rückfahrt nach Falkenried reserviert. Stelle sie beladen auf G6 bereit.
+      <b>Wagen zuweisen.</b> In Kleinwalde sind die Zustellungen vorgegeben.
       Gibt es in der Kopfzeile „Aufträge“, öffne dort „Transporte“. Gleiche
       Fracht mit gleichem Ziel steht auf einer gemeinsamen Karte. Öffne den
       Teilauftrag, wähle über „Wagen zuweisen“ einen passenden Leerwagen und

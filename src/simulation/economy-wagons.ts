@@ -193,6 +193,7 @@ export function deliverToNeighbour(s: GameState, o: CargoOrder) {
 }
 
 export function departureReady(s: GameState, vehicleId: string) {
+  if (s.region?.dispatch?.visit?.through.includes(vehicleId)) return true;
   const o = s.orders.find((x) => x.vehicleId === vehicleId);
   return o ? o.phase === 'ready' : s.vehicles[vehicleId].load <= EPSILON;
 }

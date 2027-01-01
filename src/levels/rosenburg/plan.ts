@@ -2,8 +2,8 @@ import { stationLinks, stationPlan } from '../station-plan';
 export const links = stationLinks('Rf', [
   ['rw', 'westhafen', 'A', -1, 5000, 2],
   ['re', 'oststadt', 'B', 1, 5000, 2],
-  ['sw', 'lindenau', 'C', -1, 5000, 2],
-  ['se', 'grossstadt', 'D', 1, 5000, 2],
+  ['sw', 'lindenau', 'C', -1, 4000, 2],
+  ['se', 'grossstadt', 'D', 1, 7000, 3],
 ]);
 export const layout = stationPlan(links, {
   nodes: {

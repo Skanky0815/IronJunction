@@ -49,7 +49,7 @@ import { omkSetup, omkStorageKey, omkDefaults } from './asset-lab-omk';
 import { g10Setup, g10Defaults, g10StorageKey } from './asset-lab-g10';
 import type { StretcherSide } from '../rendering/tracks/stretcher-model';
 import {
-  wireSetup,
+  turnoutStorageKey,
   bedSetup,
   bedDefaults,
   sleeperSetup,
@@ -165,19 +165,17 @@ const BUILDING_KEY = ccSetup()
                         : blockPostSetup()
                           ? 'ironjunction.assetLab.blockPost.v2'
                           : null;
-const TRACK_KEY = wireSetup()
-  ? 'ironjunction.assetLab.wireTransmission.v1'
-  : bedSetup()
-    ? 'ironjunction.assetLab.trackBeds.v1'
-    : turnoutSleeperSetup()
-      ? 'ironjunction.assetLab.turnoutSleepers.v1'
-      : junctionSetup()
-        ? 'ironjunction.assetLab.junctions.v4'
-        : track3dSetup()
-          ? 'ironjunction.assetLab.track3d.v1'
-          : sleeperSetup()
-            ? 'ironjunction.assetLab.sleepers.v1'
-            : null;
+const TRACK_KEY = bedSetup()
+  ? 'ironjunction.assetLab.trackBeds.v1'
+  : turnoutSleeperSetup()
+    ? turnoutStorageKey()
+    : junctionSetup()
+      ? 'ironjunction.assetLab.junctions.v4'
+      : track3dSetup()
+        ? 'ironjunction.assetLab.track3d.v1'
+        : sleeperSetup()
+          ? 'ironjunction.assetLab.sleepers.v1'
+          : null;
 const KEY =
   (depotSetup() ? 'ironjunction.assetLab.bw.v2' : null) ??
   (townSetup() ? 'ironjunction.assetLab.town.v1' : null) ??

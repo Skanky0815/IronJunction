@@ -147,7 +147,7 @@ function FlowColumn({ state, id, role }: Props & { role: 'input' | 'output' }) {
   );
 }
 
-function MaterialFlow({ state, id }: Props) {
+export function MaterialFlow({ state, id }: Props) {
   return (
     <div className="material-flow" data-guide-area="industry-flow">
       <FlowColumn state={state} id={id} role="input" />

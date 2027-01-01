@@ -1,3 +1,4 @@
+import type { RegionDefinition } from '../../levels/regions/definition';
 import { railways, railwayCodes, type Railway } from '../../shared/railways';
 import { TOWNS } from '../../shared/towns';
 import type {
@@ -37,7 +38,20 @@ function NoReports() {
   );
 }
 
-function stationLinks(id: string): Link[] {
+function stationLinks(id: string, r?: RegionDefinition): Link[] {
+  if (r)
+    return r.lines
+      .filter((l) => l.a === id || l.b === id)
+      .map((l) => ({
+        town: r.places[l.a === id ? l.b : l.a].name,
+        kilometers: l.meters / 1000,
+      }))
+      .concat(
+        r.borders
+          .filter((b) => b.via === id)
+          .map((b) => ({ town: b.name, kilometers: b.meters / 1000 })),
+      );
+
   const name = (other: string) =>
     GRAPH_STATIONS.find((s) => s.id === other)!.name;
   return STATION_LINES.filter(
@@ -48,16 +62,23 @@ function stationLinks(id: string): Link[] {
   }));
 }
 
-export function GraphStationDetail(props: { id: string; home: boolean }) {
-  const station = GRAPH_STATIONS.find((s) => s.id === props.id);
+export function GraphStationDetail(props: {
+  id: string;
+  home: boolean;
+  region?: RegionDefinition;
+}) {
+  const station =
+    props.region?.places[props.id] ??
+    GRAPH_STATIONS.find((s) => s.id === props.id);
   if (!station) return null;
   return (
     <>
       <h3>
-        {station.name} <small>{station.role}</small>
+        {station.name}{' '}
+        <small>{'role' in station ? station.role : undefined}</small>
       </h3>
       <dl>
-        <Links links={stationLinks(props.id)} />
+        <Links links={stationLinks(props.id, props.region)} />
       </dl>
       {props.home ? <p>Hier versiehst du deinen Dienst.</p> : <NoReports />}
     </>

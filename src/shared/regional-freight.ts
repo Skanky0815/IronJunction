@@ -8,8 +8,11 @@ export type Relay = {
 };
 export type FreightAction = 'send' | 'return';
 export type RegionalFreight = {
+  district?: import('./district-freight').DistrictFreight;
   branches?: IndustryConfig[];
+  port?: { sites: IndustryConfig[]; economy: import('./types').Economy };
   relay?: Relay;
+  relayLog?: Pick<Relay, 'from' | 'arrival'>[];
   wagon: string;
   number: string;
   amount: number;

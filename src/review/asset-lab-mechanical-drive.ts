@@ -1,3 +1,4 @@
+import { drawWyeStudy } from './asset-lab-wye';
 import { createTurnoutStudy } from '../rendering/tracks/turnout-study-drawing';
 import type { StretcherSide } from '../rendering/tracks/stretcher-model';
 import type { Container } from '../rendering/scene';
@@ -41,6 +42,8 @@ export function drawSimpleTurnoutStudy(
   view: LabView,
   side: StretcherSide,
 ) {
+  if (variant === 'study-wye')
+    return drawWyeStudy(root, preview, yaw, view, side);
   root.addChild(
     createTurnoutStudy(
       variant.endsWith('left') ? -1 : 1,

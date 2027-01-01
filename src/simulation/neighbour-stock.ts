@@ -1,3 +1,4 @@
+import { VISIT_ENGINE } from './collection-plan';
 import type { Consist, GameState, Network, Vehicle } from '../shared/types';
 import { EPSILON } from './economy-state';
 import { operatingRuns } from './operating-runs';
@@ -37,13 +38,19 @@ export function consistsAt(s: GameState, neighbourId: string): Consist[] {
   const portals = stationById(s.network, neighbourId)?.portalIds ?? [];
   const services = [
     ...operatingRuns(s).map((trip) => trip.consistId),
+    ...s.transfers.trips.flatMap((t) => t.calls?.map((c) => c.parked) ?? []),
     ...s.transfers.trips
       .filter((t) => t.phase !== 'arrived')
       .map((t) => t.consistId),
   ];
   const run = s.linked?.freightRun;
   return s.consists.filter((c) => {
-    if (!c.offstage || services.includes(c.id)) return false;
+    if (
+      !c.offstage ||
+      services.includes(c.id) ||
+      c.vehicleIds.includes(VISIT_ENGINE)
+    )
+      return false;
     if (run?.branches && c.vehicleIds.length === 1) {
       const id = c.vehicleIds[0];
       if (run.relay?.wagons.includes(id)) return false;

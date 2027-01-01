@@ -1,6 +1,6 @@
 import { BookOpen, Play, Wrench } from 'lucide-react';
 import { FormationResult, FormationCost } from './FormationResult';
-import { transferReason } from '../../simulation/transfer-depart';
+import { transferReason, routeReason } from '../../simulation/transfer-depart';
 import { transferStaged } from '../../simulation/transfer-staging';
 import { useState } from 'react';
 import type { AppCtx } from '../app/derive';
@@ -165,5 +165,8 @@ function reviewReason(p: Props) {
       : null;
   if (!transferStaged(p.ctx.state, p.consist))
     return 'Den Zug auf einem Übergabegleis anhalten und auf Rangierfahrt stellen.';
-  return transferReason(p.ctx.state, p.consist, p.neighbourId);
+  return (
+    routeReason(p.ctx.state, p.consist, p.neighbourId) ??
+    transferReason(p.ctx.state, p.consist, p.neighbourId)
+  );
 }

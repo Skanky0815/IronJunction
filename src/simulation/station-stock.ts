@@ -1,3 +1,5 @@
+import { manualService } from '../levels/regions/operation';
+import { terminalPair } from './passenger-plan';
 import { lineFor, serviceEngine } from './train-services';
 import type {
   Network,
@@ -122,6 +124,7 @@ export function stationStock(
   return { vehicles, consists };
 }
 export function primaryLocomotive(s: GameState) {
+  if (manualService(s)) return terminalPair(s).vehicles[0].id;
   const primary = stateLevel(s)?.stock.primary;
   return primary && s.vehicles[primary]?.kind === 'locomotive'
     ? primary

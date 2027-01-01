@@ -1,7 +1,7 @@
 import { levelData } from '../../levels/catalog';
 import type { StationKey } from '../../shared/district';
 import { hasSavedGame, loadGame, saveGame } from '../../persistence/save';
-import { startStation } from '../../simulation/district';
+import { startRegion } from '../../simulation/region-start';
 import type { CameraPose } from '../../shared/camera-pose';
 import type { GameState } from '../../shared/types';
 import {
@@ -42,7 +42,7 @@ async function startNewGame(ctx: AppCtx, id: StationKey) {
   let pose: null | undefined;
   if (menu.menu === 'pause') {
     menu.setLoading('Neues Spiel wird vorbereitet');
-    const s = startStation(id, fixedTimetableRequested());
+    const s = startRegion(id, fixedTimetableRequested());
     await ctx.restore(s);
     menu.setSavedMark(saveMark(s));
     pose = null;

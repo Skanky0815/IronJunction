@@ -24,7 +24,7 @@ import { tickShunting } from './shunting-run';
 import { tickUncoupling } from './shunter-uncoupling';
 import { joinShunted, splitNow } from './engine-coupling';
 import { tickWorkshop, workshopInUse } from './workshop';
-import { completeMaintenance, wearFactor } from './maintenance';
+import { completeMaintenance, tractionUse, wearFactor } from './maintenance';
 import { tickLedger } from './ledger';
 import { tickStamping } from './stamp-deadline';
 import type { Consist, GameState, RouteReservation } from '../shared/types';
@@ -146,8 +146,9 @@ export function wearVehicles(
     v.mileage += distance / 1000;
     v.operatingHours += dt / 3600;
     if (!working(v) || v.loan) continue;
-    burnFuel(v, distance * 0.01);
-    v.water = Math.max(0, v.water - distance * 0.08);
+    const use = tractionUse(distance);
+    burnFuel(v, use.fuel);
+    v.water = Math.max(0, v.water - use.water);
     v.condition = Math.max(0, v.condition - distance * 0.00001 * wearFactor(v));
   }
 }

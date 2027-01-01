@@ -9,7 +9,8 @@ export function SwitchEquipmentFigures() {
       <p>
         Die Weichenlaterne zeigt mit dem senkrechten weißen Balken den geraden
         Strang. Beim Abzweig zeigt sie von der Spitze einen Links- oder
-        Rechtspfeil und vom Herzstück eine weiße Scheibe.
+        Rechtspfeil und vom Herzstück eine weiße Scheibe. An der Y-Weiche zeigt
+        der Pfeil von der Spitze aus in beiden Stellungen den Fahrweg an.
       </p>
       <FigureRow>
         <HandSwitchFigure branch={false} />
@@ -19,8 +20,8 @@ export function SwitchEquipmentFigures() {
         Klicke direkt auf den Handhebel oder das Gegengewicht auf der Karte, um
         die Weiche umzustellen. Gegengewicht und Laterne bewegen sich gemeinsam.
         Beim Umlegen hörst du den Hebel am Stellbock einrasten. Belegung und
-        Fahrstraßensperren gelten auch für die Handweiche; beim Überfahren des
-        Hebels mit der Maus wird ein Sperrgrund angezeigt.
+        Fahrstraßensperren gelten auch für die Handweiche. Zeige mit der Maus
+        auf den Hebel, um den Sperrgrund zu sehen.
       </p>
     </>
   );
