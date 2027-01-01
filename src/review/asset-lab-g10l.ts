@@ -1,3 +1,4 @@
+import { expressFamilies } from './asset-lab-express-families';
 import { P2M } from '../shared/s1-geometry';
 import { describeG10, describeG12 } from './g12-title';
 import {
@@ -34,38 +35,7 @@ import {
 import * as single from '../rendering/s1-drawing';
 import * as express from '../rendering/s3-drawing';
 import { s1Vehicle } from './s1-vehicle';
-import {
-  s3Vehicle,
-  s4Vehicle,
-  s51Vehicle,
-  s5ElVehicle,
-  regionalPassenger,
-  p42Vehicle,
-  p31MVehicle,
-  p31Vehicle,
-  p1Vehicle,
-  p2Vehicle,
-  p2MVehicle,
-  p32Vehicle,
-  viiiv1Vehicle,
-  s2Vehicle,
-  s7Vehicle,
-  p6Vehicle,
-  xiih2Vehicle,
-  p41Vehicle,
-  p41oVehicle,
-  s52oVehicle,
-  s3oVehicle,
-  s3ElVehicle,
-  s4ElVehicle,
-  s52Vehicle,
-  s6Vehicle,
-  s10Vehicle,
-  s102Vehicle,
-  s101ElVehicle,
-  borriesVehicle,
-  s101Vehicle,
-} from './s3-vehicle';
+import * as locos from './s3-vehicle';
 import { Container } from '../rendering/scene';
 import { updateG3Animation } from '../rendering/g3-animation';
 import { createG10l, createG10El } from '../rendering/g10l-drawing';
@@ -84,7 +54,8 @@ import type { LabView } from './asset-lab-drawing';
 import { restoreNature, retainNature } from './asset-lab-nature-cache';
 import { objectPreview, type PreviewSpec } from './asset-lab-preview-model';
 import type { LabAsset, LabState } from './asset-lab-state';
-const setupKey = () => new URLSearchParams(globalThis.location?.search).get('setup');
+const setupKey = () =>
+  new URLSearchParams(globalThis.location?.search).get('setup');
 function g12Page() {
   const key = setupKey() ?? '';
   return ['g121-vergleich', 'g121-elsass', 'g12', 'g12-vergleich'].includes(
@@ -127,39 +98,7 @@ export function g10lZoom() {
   return Math.min((w - 50) / width, (h - 45) / 34);
 }
 const families = {
-  s4el: { name: 'E.L. · S 4', tender: '3 T 15', vehicle: s4ElVehicle },
-  s3el: { name: 'E.L. · S 3', tender: '3 T 15', vehicle: s3ElVehicle },
-  s3: { name: 'S 3', tender: '3 T 15', vehicle: s3Vehicle },
-  s6: { name: 'S 6', tender: '2’2’ T 21,5', vehicle: s6Vehicle },
-  s102: { name: 'S 10.2', tender: '2’2’ T 31,5', vehicle: s102Vehicle },
-  s10: { name: 'S 10', tender: '2’2’ T 31,5', vehicle: s10Vehicle },
-  s101b: { name: 'E.L. 1105', tender: '2’2’ T 31,5', vehicle: borriesVehicle },
-  s101el: { name: 'E.L. 1101', tender: '2’2’ T 31,5', vehicle: s101ElVehicle },
-  s101: { name: 'S 10.1', tender: '2’2’ T 31,5', vehicle: s101Vehicle },
-  p42: { name: 'P 4.2', tender: '2’2’ T 16', vehicle: p42Vehicle },
-  p31m: { name: 'M.F.F.E. · P 3.1', tender: '3 T 12', vehicle: p31MVehicle },
-  p2m: { name: 'M.F.F.E. · P 2', tender: '3 T 10,5', vehicle: p2MVehicle },
-  p1: { name: 'P 1', tender: '3 T 10,5', vehicle: p1Vehicle },
-  p2: { name: 'P 2', tender: '3 T 10,5', vehicle: p2Vehicle },
-  p32: { name: 'P 3.2', tender: '3 T 10,5', vehicle: p32Vehicle },
-  p31: { name: 'P 3.1', tender: '3 T 12', vehicle: p31Vehicle },
-  viiiv1: { name: 'VIII V1', tender: 'sä 3 T15', vehicle: viiiv1Vehicle },
-  s2: { name: 'S 2', tender: 'pr 3 T 15', vehicle: s2Vehicle },
-  s7: { name: 'S 7', tender: 'pr 2′2′ T 21,5', vehicle: s7Vehicle },
-  p6: { name: 'P 6', tender: 'pr 2′2′ T16', vehicle: p6Vehicle },
-  xiih2: { name: 'XII H2', tender: 'sä 2′2′ T16', vehicle: xiih2Vehicle },
-  p41: { name: 'P 4.1', tender: '3 T 15', vehicle: p41Vehicle },
-  p41o: { name: 'Oldenburg · P 4.1', tender: '3 T 12', vehicle: p41oVehicle },
-  s52o: {
-    name: 'Oldenburg · S 5.2',
-    tender: '2’2’ T 20',
-    vehicle: s52oVehicle,
-  },
-  s3o: { name: 'Oldenburg · S 3', tender: '2’2’ T 20', vehicle: s3oVehicle },
-  s52: { name: 'S 5.2', tender: '2’2’ T 16', vehicle: s52Vehicle },
-  s5el: { name: 'E.L. S 5', tender: '2’2’ T 18', vehicle: s5ElVehicle },
-  s51: { name: 'S 5.1', tender: '4 T 16', vehicle: s51Vehicle },
-  s4: { name: 'S 4', tender: '2’2’ T 16', vehicle: s4Vehicle },
+  ...expressFamilies,
   s1: { name: 'S 1', tender: '3 T 12', vehicle: s1Vehicle },
   'g10-elsass': {
     name: 'E.L. · G 10',
@@ -186,7 +125,7 @@ export function g10lCatalogue(
     : (draft?.model ??
       (region ? 'G 12 · ' + liveries[region].label : family.name));
   const regular = passenger
-    ? () => regionalPassenger(passenger)
+    ? () => locos.regionalPassenger(passenger)
     : region
       ? () => g12Vehicle(region)
       : family.vehicle;
@@ -301,6 +240,7 @@ function labExpress(asset: LabAsset) {
   if (asset.kind.startsWith('viiiv1-model:')) return express.createVIIIV1;
   if (key === 's2') return express.createS2;
   if (key === 's7') return express.createS7;
+  if (key === 'p7') return express.createP7;
   if (key === 'p6') return express.createP6;
   if (asset.kind.startsWith('xiih2-model:')) return express.createXIIH2;
   if (asset.kind.startsWith('p41-model:')) return express.createP41;

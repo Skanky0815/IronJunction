@@ -4,6 +4,7 @@ import { oldenburgTenderPaint } from './engine-paint';
 import { hartmannParts } from './viiiv1-model';
 import { s2Parts } from './s2-model';
 import { s7Parts } from './s7-model';
+import { p7Parts } from './p7-model';
 import { p6Parts } from './p6-model';
 import { rollwagenParts } from './xiih2-model';
 import { hannoverFittings } from './s51-fittings';
@@ -32,6 +33,7 @@ const models = {
   s3: 'Preußische S 3',
   s2: 'Preußische S 2',
   s7: 'Preußische S 7',
+  p7: 'Preußische P 7',
   p6: 'Preußische P 6',
   s4: 'Preußische S 4',
   s51: 'Preußische S 5.1',
@@ -128,6 +130,7 @@ function expressPieces(
   if (family === 'viiiv1') return hartmannParts(variant, m, moving);
   if (family === 's2') return s2Parts(variant, m, moving);
   if (family === 's7') return s7Parts(variant, m, moving);
+  if (family === 'p7') return p7Parts(variant, m, moving);
   if (family === 'p6') return p6Parts(variant, m, moving);
   if (family === 'xiih2') return rollwagenParts(variant, m, moving);
   const four = family !== 's3' && family !== 'p41' && family !== 'p41o',
@@ -225,14 +228,8 @@ export const placedS51Parts: typeof placedS10Parts = (a, v, m, moving) =>
   placedS3Parts(a, v, m, moving, 's51');
 export const placedS51MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
   placedS51Parts(a, v, m, true).filter((p) => p.shapes.length);
-export function placedP42Parts(
-  angle = 0,
-  variant: G3Variant = 'model',
-  m: G3Motion = { rotation: 0 },
-  moving = false,
-) {
-  return placedS3Parts(angle, variant, m, moving, 'p42');
-}
+export const placedP42Parts: typeof placedS10Parts = (a, v, m, moving) =>
+  placedS3Parts(a, v, m, moving, 'p42');
 export const placedP42MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
   placedP42Parts(a, v, m, true).filter((p) => p.shapes.length);
 export function placedVIIIV1Parts(
@@ -249,14 +246,8 @@ export const placedXIIH2Parts: typeof placedS10Parts = (a, v, m, moving) =>
   placedS3Parts(a, v, m, moving, 'xiih2');
 export const placedXIIH2MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
   placedXIIH2Parts(a, v, m, true).filter((p) => p.shapes.length);
-export function placedP41Parts(
-  angle = 0,
-  variant: G3Variant = 'model',
-  m: G3Motion = { rotation: 0 },
-  moving = false,
-) {
-  return placedS3Parts(angle, variant, m, moving, 'p41');
-}
+export const placedP41Parts: typeof placedS10Parts = (a, v, m, moving) =>
+  placedS3Parts(a, v, m, moving, 'p41');
 export const placedP41MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
   placedP41Parts(a, v, m, true).filter((p) => p.shapes.length);
 export function placedP41OParts(
@@ -304,14 +295,8 @@ export function placedS3OParts(
 }
 export const placedS3OMovingParts = (a: number, m: G3Motion, v: G3Variant) =>
   placedS3OParts(a, v, m, true).filter((p) => p.shapes.length);
-export function placedS52Parts(
-  angle = 0,
-  variant: G3Variant = 'model',
-  m: G3Motion = { rotation: 0 },
-  moving = false,
-) {
-  return placedS3Parts(angle, variant, m, moving, 's52');
-}
+export const placedS52Parts: typeof placedS10Parts = (a, v, m, moving) =>
+  placedS3Parts(a, v, m, moving, 's52');
 export const placedS52MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
   placedS52Parts(a, v, m, true).filter((p) => p.shapes.length);
 export const placedS6Parts: typeof placedS10Parts = (a, v, m, moving) =>
@@ -326,6 +311,10 @@ export const placedS7Parts: typeof placedS10Parts = (a, v, m, moving) =>
   placedS3Parts(a, v, m, moving, 's7');
 export const placedS7MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
   placedS7Parts(a, v, m, true).filter((p) => p.shapes.length);
+export const placedP7Parts: typeof placedS10Parts = (a, v, m, moving) =>
+  placedS3Parts(a, v, m, moving, 'p7');
+export const placedP7MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
+  placedP7Parts(a, v, m, true).filter((p) => p.shapes.length);
 export const placedP6Parts: typeof placedS10Parts = (a, v, m, moving) =>
   placedS3Parts(a, v, m, moving, 'p6');
 export const placedP6MovingParts = (a: number, m: G3Motion, v: G3Variant) =>

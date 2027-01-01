@@ -195,6 +195,7 @@ describe('Rollen und Bremsen', () => {
 
 it.each([
   ['Preußische S 2', 7],
+  ['Preußische P 7', 9],
   ['Preußische S 7', 9],
   ['Preußische S 3', 7],
   ['Preußische S 4', 8],

@@ -263,7 +263,7 @@ function locoObject(key: string): Pick<Definition, 'object'> {
 }
 
 function tenderObject(key: string): Pick<Definition, 'object'> {
-  if (key === 's102' || key === 'p6' || key === 's7' || key === 's2')
+  if (key === 's102' || key === 'p6' || key === 'p7' || key === 's7' || key === 's2')
     return { object: { type: key, variant: 'model' } };
   if (key === 's5el') return { object: { type: 's51', variant: 'model' } };
   if (key === 's101el' || key === 's101b')

@@ -27,9 +27,11 @@ import {
   placedVIIIV1Parts,
   placedS2Parts,
   placedS7Parts,
+  placedP7Parts,
   placedP6Parts,
   placedS2MovingParts,
   placedS7MovingParts,
+  placedP7MovingParts,
   placedP6MovingParts,
   placedXIIH2Parts,
   placedVIIIV1MovingParts,
@@ -185,11 +187,21 @@ export const S2_PLAQUES: Plaque[] = [
 export const createS2: typeof createS51 = (m, a, s, v, n = 'S 2 · 357') =>
   createS3(m, a, s, v, n, 's2');
 export const S7_PLAQUES: Plaque[] = [
-  ['front', 5.96, 0.764, 2.93], ['emblem', -1.12, 1.362, 2.1],
-  ['cab', -1.12, 1.362, 1.79], ['emblem', -5.86, 1.38, 2],
+  ['front', 5.96, 0.764, 2.93],
+  ['emblem', -1.12, 1.362, 2.1],
+  ['cab', -1.12, 1.362, 1.79],
+  ['emblem', -5.86, 1.38, 2],
 ];
 export const createS7: typeof createS51 = (m, a, s, v, n = 'S 7 · 703') =>
   createS3(m, a, s, v, n, 's7');
+export const P7_PLAQUES: Plaque[] = [
+  ['front', 6.49, 0.706, 2.73],
+  ['emblem', -1.12, 1.362, 2.03],
+  ['cab', -1.12, 1.362, 1.71],
+  ['emblem', -5.86, 1.375, 2],
+];
+export const createP7: typeof createS51 = (m, a, s, v, n = 'P 7 · 2303') =>
+  createS3(m, a, s, v, n, 'p7');
 export const P6_PLAQUES: Plaque[] = [
   ['front', 6.45, 0.835, 2.62],
   ['emblem', -1.36, 1.362, 1.99],
@@ -201,6 +213,7 @@ export const createP6: typeof createS51 = (m, a, s, v, n = 'P 6 · 2124') =>
 const drawings = {
   s2: [placedS2Parts, placedS2MovingParts, S2_PLAQUES],
   s7: [placedS7Parts, placedS7MovingParts, S7_PLAQUES],
+  p7: [placedP7Parts, placedP7MovingParts, P7_PLAQUES],
   p6: [placedP6Parts, placedP6MovingParts, P6_PLAQUES],
   s6: [placedS6Parts, placedS6MovingParts, S6_PLAQUES],
   s102: [placedS102Parts, placedS102MovingParts, S102_PLAQUES],
@@ -270,60 +283,18 @@ function passengerView(key: PassengerKey) {
       passengerDrawing(key),
     );
 }
-export function createP42(
-  materials: MaterialPalette,
-  angle = 0,
-  side = false,
-  variant: G3Variant = 'model',
-  number = P42_NUMBER,
-) {
-  return createS3(materials, angle, side, variant, number, 'p42');
-}
-export function createP41(
-  materials: MaterialPalette,
-  angle = 0,
-  side = false,
-  variant: G3Variant = 'model',
-  number = P41_NUMBER,
-) {
-  return createS3(materials, angle, side, variant, number, 'p41');
-}
-export function createP41O(
-  materials: MaterialPalette,
-  angle = 0,
-  side = false,
-  variant: G3Variant = 'model',
-  number = P41O_NUMBER,
-) {
-  return createS3(materials, angle, side, variant, number, 'p41o');
-}
-export function createS52O(
-  materials: MaterialPalette,
-  angle = 0,
-  side = false,
-  variant: G3Variant = 'model',
-  number = S52O_NUMBER,
-) {
-  return createS3(materials, angle, side, variant, number, 's52o');
-}
-export function createS3O(
-  materials: MaterialPalette,
-  angle = 0,
-  side = false,
-  variant: G3Variant = 'model',
-  number = S3O_NUMBER,
-) {
-  return createS3(materials, angle, side, variant, number, 's3o');
-}
-export function createS52(
-  materials: MaterialPalette,
-  angle = 0,
-  side = false,
-  variant: G3Variant = 'model',
-  number = S52_NUMBER,
-) {
-  return createS3(materials, angle, side, variant, number, 's52');
-}
+export const createP42: typeof createS51 = (m, a, s, v, n = P42_NUMBER) =>
+  createS3(m, a, s, v, n, 'p42');
+export const createP41: typeof createS51 = (m, a, s, v, n = P41_NUMBER) =>
+  createS3(m, a, s, v, n, 'p41');
+export const createP41O: typeof createS51 = (m, a, s, v, n = P41O_NUMBER) =>
+  createS3(m, a, s, v, n, 'p41o');
+export const createS52O: typeof createS51 = (m, a, s, v, n = S52O_NUMBER) =>
+  createS3(m, a, s, v, n, 's52o');
+export const createS3O: typeof createS51 = (m, a, s, v, n = S3O_NUMBER) =>
+  createS3(m, a, s, v, n, 's3o');
+export const createS52: typeof createS51 = (m, a, s, v, n = S52_NUMBER) =>
+  createS3(m, a, s, v, n, 's52');
 export const createS4: typeof createS51 = (m, a, s, v, n = S4_NUMBER) =>
   createS3(m, a, s, v, n, 's4');
 export function createS4El(

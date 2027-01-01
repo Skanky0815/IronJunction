@@ -35,6 +35,11 @@ export const prussianPassengerServices = {
     tractiveEffort: 117,
     info: 'Für schwere Personenzüge, Eilzüge und Eilgüterzüge bis 90 km/h. Der Tender fasst 16 m³ Wasser und 5 t Kohle.',
   },
+  'P 7': {
+    categories: ['E', 'P', 'Lz'],
+    tractiveEffort: 98,
+    info: 'Vierzylinder-Verbundlok für schwere Personenzüge im Hügelland bis 90 km/h. Der Tender fasst 16 m³ Wasser und 5 t Kohle.',
+  },
   'P 8': {
     categories: ['D', 'E', 'P', 'Msdz', 'Eg', 'Lz'],
     info: 'Vielseitige Personenzuglok, eine der meistgebauten deutschen Dampflokomotiven. Zieht Personen- und Eilzüge; rückwärts nur langsam.',

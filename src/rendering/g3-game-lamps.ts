@@ -50,6 +50,7 @@ export function g3Lamps(
 function lampPosition(model: string) {
   if (model === 'Preußische S 2') return tenLamp('s2');
   if (model === 'Preußische S 7') return tenLamp('s7');
+  if (model === 'Preußische P 7') return tenLamp('p7');
   if (model === 'Preußische P 6') return tenLamp('p6');
   if (model === 'Preußische S 4') return s4Lamp;
   if (isP42(model)) return p42Lamp;

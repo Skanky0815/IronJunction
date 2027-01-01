@@ -1,3 +1,4 @@
+import { frankfurt } from './p7-geometry';
 import { atlantic } from './s7-geometry';
 import { erfurtTwin } from './s2-geometry';
 import { passengerSix } from './p6-geometry';
@@ -339,6 +340,7 @@ export const P41O = oldenburgPassenger(P41);
 export const P6 = passengerSix(S4);
 export const expressGeometry = {
   s2: erfurtTwin(S3),
+  p7: frankfurt(S4),
   s7: atlantic(S4),
   p6: P6,
   p41o: P41O,
@@ -359,6 +361,7 @@ export const expressGeometry = {
 };
 export const xiih2Lamp = tenLamp('xiih2');
 export const S2 = expressGeometry.s2;
+export const P7 = expressGeometry.p7;
 export const S7 = expressGeometry.s7;
 export type ExpressKey = keyof typeof expressGeometry;
 export const s3oNumber = (serial: number, kind: 'purchase' | 'service') =>

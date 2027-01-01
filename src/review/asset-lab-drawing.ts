@@ -1,3 +1,4 @@
+import { modularEngines } from './asset-lab-express-families';
 import { projectedObject } from './asset-lab-projection';
 import { beerLabel } from './asset-lab-beer';
 import { setGpuCamera } from '../rendering/gpu/gpu-model';
@@ -115,57 +116,7 @@ function craneVehicles(a: LabAsset, state: LabState) {
         Math.hypot(x.x - a.x, x.y - a.y) - Math.hypot(y.x - a.x, y.y - a.y),
     );
 }
-const modularEngines = [
-  't3',
-  't11',
-  's36',
-  'xviiih',
-  'bay55',
-  'g34h',
-  'p35n',
-  'local',
-  'gt44',
-  'itv',
-  'dii',
-  'r33',
-  'dxi',
-  'ptl',
-  't18',
-  'vib',
-  'wt5',
-  'vic',
-  't161',
-  'g81',
-  'p8',
-  's9',
-  'g3',
-  'p31',
-  'p1',
-  'p2',
-  'p32',
-  's1',
-  's3',
-  's4',
-  's6',
-  's10',
-  's101',
-  's102',
-  'p42',
-  'viiiv1',
-  's2',
-  's7',
-  'p6',
-  'xiih2',
-  'p41',
-  'p41o',
-  's52o',
-  's3o',
-  's52',
-  's51',
-  'g12',
-  'g10l',
-];
-function addMarker(view: LabView, a: LabAsset, state: LabState) {
+unction addMarker(view: LabView, a: LabAsset, state: LabState) {
   const marker = new Container(),
     g = new Graphics();
   marker.position.set(a.x, a.y);

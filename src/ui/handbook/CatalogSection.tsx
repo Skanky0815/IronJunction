@@ -129,7 +129,7 @@ function Locomotives() {
       80 km/h, die XII H2 auch Eilzüge. P 3.1, P 3.2, P 4.1, P 4.2 und die
       mecklenburgische VII ziehen auch leichte Eilzüge bis 90 km/h. P 1, P 2 und
       P 3.2 führen je 10,5 m³ Wasser mit, P 3.1 und oldenburgische P 4.1 je 12
-      m³, preußische P 4.1 und VIII V1 je 15 m³. XII H2, preußische P 4.2, P 6
+      m³, preußische P 4.1 und VIII V1 je 15 m³. XII H2, preußische P 4.2, P 6, P 7
       und VII fassen je 16 m³, die oldenburgischen P 4.2, S 3 und S 5.2 je 20
       m³. S 3 und S 4 aus Elsaß-Lothringen fahren mit 15 m³ Wasser bis zu 100
       km/h. Die Oldenburger S 3 erreicht 95 km/h, die S 5.2 mit beiden
