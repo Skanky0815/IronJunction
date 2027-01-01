@@ -29,6 +29,7 @@ import {
   createS4El,
   createS4,
   createS51,
+  createS5El,
   createP42,
   regionalP42,
   createVIIIV1,
@@ -120,6 +121,7 @@ const modelKeys = {
   'Oldenburgische S 3': 's3o',
   'Preußische S 5.2': 's52',
   'Preußische S 5.1': 's51',
+  'Elsaß-Lothringische S 5': 's51',
   'Preußische S 4': 's4',
   'Elsaß-Lothringische S 3': 's3',
   'Elsaß-Lothringische S 4': 's3',
@@ -185,6 +187,7 @@ function placePart(
 }
 
 function drawing(v: Vehicle, key: ReturnType<typeof modelKey>) {
+  if (v.model === 'Elsaß-Lothringische S 5') return createS5El;
   if (v.model === 'Elsaß-Lothringische S 10.1') return createS101El;
   if (v.model === 'Elsaß-Lothringische S 10.1 von Borries')
     return createBorries;

@@ -64,6 +64,7 @@ function lampPosition(model: string) {
     return tenLamp('s101');
   if (model === 'Preußische S 6') return s6Lamp;
   if (model === 'Preußische S 5.1') return s51Lamp;
+  if (model === 'Elsaß-Lothringische S 5') return s51Lamp;
   if (
     model === 'Preußische S 3' ||
     model === 'Elsaß-Lothringische S 3' ||

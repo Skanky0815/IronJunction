@@ -200,6 +200,7 @@ function tankPreview(object: LabObject) {
   if (object?.type === 'wt5') return t18Preview(object.variant, 'T 5');
   if (object?.type === 'vic') return t18Preview(object.variant, 'VI c');
 }
+const elPreview = /^(?:loco:)?(s101b|s101el|s[45]el)(?:-model:|$)/;
 function locomotivePreviewSpec(object: LabObject, kind: string) {
   if (object?.type === 'p8') return p8PreviewSpec(object.variant);
   if (object?.type === 's9') return s9PreviewSpec();
@@ -223,7 +224,7 @@ function locomotivePreviewSpec(object: LabObject, kind: string) {
   if (object?.type === 't161') return t161PreviewSpec(object.variant);
   if (object?.type === 'g3') return g3PreviewSpec();
   if (object?.type === 's1') return s1PreviewSpec(object.variant);
-  const k = /^(s101b|s101el|s4el)-model:/.exec(kind)?.[1] ?? object?.type;
+  const k = elPreview.exec(kind)?.[1] ?? object?.type;
   if (isTenderPreview(k)) return g10lPreviewSpec(k);
   if (object?.type === 'g81') return g81PreviewSpec(object.variant);
   if (object?.type === 't11') return t11PreviewSpec(object.variant);

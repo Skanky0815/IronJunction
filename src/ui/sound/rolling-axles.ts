@@ -1,5 +1,6 @@
 import { bayTank } from '../../shared/bay-tanks';
 import { topfSpec } from '../../shared/topf';
+import { S5EL } from '../../shared/s5el-geometry';
 import { regionOf } from '../../shared/t3-regional';
 import { a1Keys, a1Center } from '../../shared/saxon-a1';
 import { a10CabOffset, a10Keys } from '../../shared/saxon-a10';
@@ -63,6 +64,7 @@ const express = new Map([
   ['Elsaß-Lothringische S 4', S3],
   ['Preußische S 4', S4],
   ['Preußische S 5.1', S51],
+  ['Elsaß-Lothringische S 5', S5EL],
   ['Sächsische VIII V1', VIIIV1],
   ['Sächsische XII H2', XIIH2],
   ['Preußische P 4.1', P41],

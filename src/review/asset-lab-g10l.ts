@@ -38,6 +38,7 @@ import {
   s3Vehicle,
   s4Vehicle,
   s51Vehicle,
+  s5ElVehicle,
   regionalPassenger,
   p42Vehicle,
   p31MVehicle,
@@ -106,7 +107,6 @@ export const isLabG12 = (asset: LabAsset) =>
   definition(asset.kind).object?.type === 'g12';
 function expressPage() {
   const k = setupKey();
-
   return k &&
     (Object.hasOwn(passengerLiveries, k) ||
       (/^[spxv]/.test(k) && Object.hasOwn(families, k)) ||
@@ -151,6 +151,7 @@ const families = {
   },
   s3o: { name: 'Oldenburg · S 3', tender: '2’2’ T 20', vehicle: s3oVehicle },
   s52: { name: 'S 5.2', tender: '2’2’ T 16', vehicle: s52Vehicle },
+  s5el: { name: 'E.L. S 5', tender: '2’2’ T 18', vehicle: s5ElVehicle },
   s51: { name: 'S 5.1', tender: '4 T 16', vehicle: s51Vehicle },
   s4: { name: 'S 4', tender: '2’2’ T 16', vehicle: s4Vehicle },
   s1: { name: 'S 1', tender: '3 T 12', vehicle: s1Vehicle },
@@ -190,16 +191,14 @@ export function g10lCatalogue(
 }
 function tenderType(type: keyof typeof families) {
   if (type === 's101el' || type === 's101b') return 's101';
+  if (type === 's5el') return 's51';
   if (type === 'p31m') return 'p31';
   if (type === 'p2m') return 'p2';
   if (type === 'g10-elsass') return 'g10l';
   return type === 's3el' || type === 's4el' ? 's3' : type;
 }
 function tenderCatalogue(
-  type: Exclude<
-    keyof typeof families,
-    'p31m' | 'p2m' | 's3el' | 's4el' | 's101el' | 's101b' | 'g10-elsass'
-  >,
+  type: ReturnType<typeof tenderType>,
   key: string,
   name: string,
   tender: string,
@@ -307,6 +306,7 @@ function labExpress(asset: LabAsset) {
   if (asset.kind.startsWith('s52o-model:')) return express.createS52O;
   if (isLabS3O(asset)) return express.createS3O;
   if (isLabS52(asset)) return express.createS52;
+  if (/^(loco:s5el$|s5el-model:)/.test(asset.kind)) return express.createS5El;
   if (isLabS51(asset)) return express.createS51;
   if (isLabS4(asset)) return express.createS4;
   if (asset.kind === 'loco:s3el' || asset.kind.startsWith('s3el-model:'))

@@ -1,3 +1,4 @@
+import { S5EL } from '../../shared/s5el-geometry';
 import { borries } from '../../shared/s101-borries';
 import { elSteamModel } from '../elsass-freight';
 import { shortGoodsSteam } from './short-goods-steam';
@@ -240,6 +241,7 @@ const POINTS: Record<string, SteamPoints> = {
     valve: S3.valve,
     radius: S3.radius,
   },
+  'Elsaß-Lothringische S 5': expressSteam(S5EL),
   'Preußische S 5.1': {
     part: 'engine',
     shift: S51.shift - S51.engineCenter,

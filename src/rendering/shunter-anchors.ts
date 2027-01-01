@@ -74,6 +74,7 @@ const OFFSETS: Record<string, (unit: Unit) => number> = {
   'Elsaß-Lothringische S 10.1': () => -S101.tenderCenter,
   'Elsaß-Lothringische S 10.1 von Borries': () => -S101.tenderCenter,
   'Preußische S 5.1': () => -S51.tenderCenter,
+  'Elsaß-Lothringische S 5': () => -S51.tenderCenter,
   'Preußische G 3': g3DisplayOffset,
   'Elsaß-Lothringische G 3': g3DisplayOffset,
   'Mecklenburgische G 3': g3DisplayOffset,

@@ -58,6 +58,7 @@ function alsaceNumber(key: string, offset: number) {
     return 'S 10.1 · ' + (offset < 12 ? 1105 + offset : 1200 + offset - 12);
   if (key === 's101el')
     return 'S 10.1 · ' + (glehnNumbers[offset] ?? 1295 + offset);
+  if (key === 's5el') return 'S 5 · ' + (501 + offset);
   if (key === 's4el') return 'S 4 · ' + (401 + offset);
   if (key === 's3el') return 'S 3 · ' + (201 + offset);
   if (key === 't18-elsass')

@@ -1,3 +1,4 @@
+import { S5EL } from './s5el-geometry';
 import { t3Entries } from './t3-regional';
 import { G9, G71, G72, G73, G82, G83 } from './g9-geometry';
 import { G80, g80ServicePoints } from './g80-geometry';
@@ -139,6 +140,7 @@ const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische S 10.1': s3ServicePoints('coal', 's101'),
   'Elsaß-Lothringische S 10.1': s3ServicePoints('coal', 's101'),
   'Elsaß-Lothringische S 10.1 von Borries': s3ServicePoints('coal', 's101'),
+  'Elsaß-Lothringische S 5': s3ServicePoints('coal', 's51', S5EL),
   'Preußische S 5.1': s3ServicePoints('coal', 's51'),
   'Preußische G 10': g10lServicePoints('coal'),
   'Elsaß-Lothringische G 10': g10lServicePoints('coal'),

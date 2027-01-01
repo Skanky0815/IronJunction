@@ -11,6 +11,7 @@ import {
   placedBorries,
   placedS3El,
   placedS4El,
+  placedS5El,
 } from '../../rendering/s3-elsass';
 import { T161_EL } from '../../shared/t161-geometry';
 import { regionalKeys, t3Regions } from '../../shared/t3-regional';
@@ -96,6 +97,7 @@ import { WATER_CRANE } from '../../rendering/water-crane-model';
 import { baseAsset } from './editor-base';
 import type { EditorAsset, EditorCategory } from './editor-assets';
 type Builder = (variant: string) => PlacedPart[];
+const T18_EL = 'Elsaß-Lothringische T 18';
 const LOCOS: [string, string, Builder][] = [
   ['t3', 'T 3', () => placedT3Parts()],
   ...regionalKeys.map((key): [string, string, Builder] => [
@@ -285,14 +287,11 @@ const LOCOS: [string, string, Builder][] = [
   ['s3el', 'E.L. · S 3', () => placedS3El()],
   ['s3o', 'Oldenburg · S 3', () => placedS3OParts()],
   ['s52', 'S 5.2', () => placedS52Parts()],
+  ['s5el', 'E.L. · S 5', () => placedS5El()],
   ['s51', 'S 5.1', () => placedS51Parts()],
   ['ptl', ptlModels.bayern, () => ptlModel(ptlModels.bayern)()],
   ['ptl-preussen', ptlModels.preussen, () => ptlModel(ptlModels.preussen)()],
-  [
-    't18-elsass',
-    'Elsaß-Lothringische T 18',
-    () => t18Variant('elsass').placed(),
-  ],
+  ['t18-elsass', T18_EL, () => t18Variant('elsass').placed()],
   ['t18', 'Preußische T 18', () => t18Variant('preussen').placed()],
   [
     't18-wuerttemberg',

@@ -1,4 +1,4 @@
-import { placedBorries } from '../rendering/s3-elsass';
+import { placedBorries, placedS5El } from '../rendering/s3-elsass';
 import { placedP31MParts, placedP2MParts } from '../rendering/p2-mecklenburg';
 import { passengerDrawing } from '../rendering/p42-liveries';
 import { earlyParts } from '../rendering/g12-drawing';
@@ -88,6 +88,8 @@ function labParts(asset: LabAsset) {
   if (asset.kind.startsWith('s52o-model:')) return placedS52OParts;
   if (isLabS3O(asset)) return placedS3OParts;
   if (isLabS52(asset)) return placedS52Parts;
+  if (asset.kind === 'loco:s5el' || asset.kind.startsWith('s5el-model:'))
+    return placedS5El;
   if (isLabS51(asset)) return placedS51Parts;
   if (isLabS4(asset)) return placedS4Parts;
   if (isLabS3(asset)) return placedS3Parts;

@@ -1,6 +1,6 @@
-import { gerdaWindows, gerdaBoiler } from './s52o-body';
+import { gerdaBoiler } from './s52o-body';
 import { passengerPipes } from './p41o-pipes';
-import { panelContour } from './prussian-panel';
+import { wallShapes } from './s3-cab-wall';
 import { hartmannFirebox, hartmannJoint } from './viiiv1-firebox';
 import { passengerBands, passengerFittings } from './p42-fittings';
 import { compoundLid } from './s101-fittings';
@@ -27,82 +27,8 @@ import { uprightRevolve } from './g3-shapes';
 import { line } from './s3-frame';
 import { smokeboxFittings } from './g3-smokebox';
 import { squareHandleLamp } from './loco-lamp-shapes';
-import { cabWindow, cabWindowZ } from './s3-cab-window';
 import { turned } from './s9-hatches';
 const sides = [-1, 1];
-function wall(s: number, shortFrontWindow: boolean) {
-  const y = s * 1.33;
-  const panel = (x: number, w: number, z: number, h: number) =>
-    box(x, y - 0.02, z, w, 0.04, h, c.green);
-  return paintedInside(
-    [
-      panel(-2.04, 1.72, 1.61, 0.837),
-      panel(-2.04, 0.59, 1.22, 0.39),
-      panel(-2.04, 1.72, 3.253, 0.13),
-      ...(shortFrontWindow
-        ? [panel(-1.14, 0.59, cabWindowZ(3.253), 3.253 - cabWindowZ(3.253))]
-        : []),
-      ...[-2.04, -1.23, -0.55].map((x, i) =>
-        panel(x, [0.22, 0.09, 0.23][i], 2.447, 0.806),
-      ),
-    ],
-    s > 0 ? 'yMin' : 'yMax',
-  );
-}
-function wallShapes(
-  s: number,
-  hot: boolean,
-  shortFrontWindow: boolean,
-  gerda: boolean,
-) {
-  const y = s * 1.33;
-  return g3Part('cab-wall:' + s, [
-    ...wall(s, shortFrontWindow),
-    ...(gerda
-      ? gerdaWindows(s)
-      : [
-          ...cabWindow(-1.525, s, false, false),
-          ...cabWindow(-0.845, s, false, true, shortFrontWindow),
-        ]),
-    ...(hot ? [] : cabLining(s)),
-    surface(
-      [
-        point(-1.45, y, 1.21),
-        point(s > 0 ? -1.45 : -0.91, y, 1.61),
-        point(s > 0 ? -0.91 : -1.45, y, 1.61),
-      ],
-      c.green,
-    ),
-    box(-0.38, s * 1.302 - 0.044, 2.447, 0.06, 0.088, 0.806, c.green),
-    ...cabWindow(0, s, true, true),
-    tube(point(-2.04, y, 1.3), point(-2.04, y, 2.39), 0.022, c.brass),
-  ]);
-}
-function cabLining(s: number) {
-  return [
-    ...panelContour(
-      [
-        [-1.96, 1.32],
-        [-1.96, 2.37],
-        [-0.4, 2.37],
-        [-0.4, 1.68],
-        [-0.95, 1.68],
-        [-1.12, 1.61],
-        [-1.41, 1.32],
-      ],
-      s * 1.354,
-    ),
-    ...line(
-      [
-        [-2.04, 2.405],
-        [-0.32, 2.405],
-      ],
-      s * 1.354,
-      c.black,
-      0.023,
-    ),
-  ];
-}
 function roof() {
   const z = (y: number) => 3.68 - 0.31 * (y / 1.41) ** 2;
   const at = (i: number, x: number) => {
@@ -126,10 +52,15 @@ function roof() {
     ...[-3.04, -0.23].map((x) => tube(at(i, x), at(i + 1, x), 0.026, c.black)),
   ]).flat();
 }
-function cab(hot: boolean, shortFrontWindow = false, gerda = false) {
+export function cab(
+  hot: boolean,
+  shortFrontWindow = false,
+  gerda = false,
+  level = false,
+) {
   return [
-    ...sides.map((s) => wallShapes(s, hot, shortFrontWindow, gerda)),
-    ...interior(),
+    ...sides.map((s) => wallShapes(s, hot, shortFrontWindow, gerda, level)),
+    ...interior(level),
     g3Part('cab', [
       ...paintedInside(
         [

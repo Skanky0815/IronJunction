@@ -2,6 +2,7 @@ import { borriesNumber } from '../shared/s101-borries';
 import { compoundSignZ } from './s101-details';
 import {
   s101ElDrawing,
+  s5ElDrawing,
   borriesDrawing,
   s4ElDrawing,
   s3ElDrawing,
@@ -190,6 +191,8 @@ const drawings = {
   s52: [placedS52Parts, placedS52MovingParts, S52_PLAQUES],
   s51: [placedS51Parts, placedS51MovingParts, S51_PLAQUES],
 } as const;
+export const createS5El: typeof createS51 = (m, a, s, v, n = 'S 5 · 501') =>
+  createS3(m, a, s, v, n, 's51', s5ElDrawing);
 export function createS51(
   materials: MaterialPalette,
   angle = 0,

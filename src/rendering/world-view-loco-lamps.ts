@@ -123,6 +123,7 @@ const expressLamps = new Set([
   'Elsaß-Lothringische S 10.1',
   'Elsaß-Lothringische S 10.1 von Borries',
   'Preußische S 5.1',
+  'Elsaß-Lothringische S 5',
 ]);
 function t18Lamps(
   sink: LampSink,

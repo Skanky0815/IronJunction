@@ -4,6 +4,30 @@ const base = schnellzugRows.find((r) => r.key === 's101')!;
 export const elsassCompounds: [LocomotiveRow, 'elsass'][] = [
   [
     {
+      key: 's5el',
+      short: 'S 5',
+      serial: '501',
+      tender: true,
+      axles: "2'B n4v",
+      since: 1902,
+      afterPeriod: false,
+      length: 17.65,
+      weight: 98.6,
+      power: 599,
+      maxSpeed: 100,
+      tractiveEffort: null,
+      coal: 5,
+      water: 18,
+      built: 54,
+      use: 'leichte und mittelschwere Schnellzüge',
+      info: 'Vierzylinder-Verbundlok der Bauart de Glehn mit getrenntem Antrieb der beiden Kuppelachsen.',
+      assumed: ['Dienstmasse mit Tender', 'Länge über Puffer'],
+      source: 'https://de.wikipedia.org/wiki/Elsaß-Lothringische_A_18',
+    },
+    'elsass',
+  ],
+  [
+    {
       ...base,
       key: 's101b',
       short: 'S 10.1 von Borries',

@@ -35,6 +35,7 @@ export const expressTitles: Record<string, string> = {
   s3el: 'E.L. S 3 · 201 · 2′B n2v + 3 T 15 (Annahme)',
   s3o: 'S 3 · Oldenburg 151 · 2′B n2v + 2′2′ T 20',
   s52: 'S 5.2 · Halle 502 · 2′B n2v + 2′2′ T 16',
+  s5el: 'E.L. S 5 · 501 · A 18 · de Glehn · 2′B n4v + 2′2′ T 18',
   s51: 'S 5.1 · Hannover 505 · von Borries · 2′B n4v',
   s4: 'S 4 · Erfurt 52 · Serienausführung · 2′B h2',
   s3: 'S 3 · Frankfurt 233 · 2′B n2v + 3 T 15 · Fotomaß ca. 16,3 m',

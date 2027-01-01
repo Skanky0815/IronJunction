@@ -58,6 +58,13 @@ const families = [
     title: 'T 3 · Tenderlok',
   },
   {
+    id: 's51',
+    keys: ['s51', 's5el'],
+    matches: (model: string) =>
+      model === 'Preußische S 5.1' || model === 'Elsaß-Lothringische S 5',
+    title: 'S 5.1 und S 5 · Schlepptenderlok',
+  },
+  {
     id: 's52',
     keys: ['s52', 's52o'],
     matches: (model: string) =>

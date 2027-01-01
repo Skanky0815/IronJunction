@@ -135,16 +135,7 @@ const straight = [
   [7.19, 1.19],
   [S4.front, 1.19],
 ];
-const hannover = [
-  ...stepped.slice(0, 5),
-  [2.05, 1.59],
-  [2.15, 1.55],
-  [2.3, 1.4],
-  [2.4, 1.38],
-  [7.24, 1.38],
-  [7.32, 1.19],
-  [7.5, 1.19],
-];
+const hannover = [...stepped.slice(0, 5), ...aprons.hannoverEnd];
 function casselProfile([x, z]: number[]): [number, number] {
   const { front, runningBoardZ } = expressGeometry.p41;
   return [x === 7.5 ? front : x, z > 1.4 ? z + runningBoardZ - 1.59 : z];
@@ -171,11 +162,13 @@ const boardEdges = {
   s52: halle,
   s6: cologne,
 };
-function boards(s: number, family: ExpressKey) {
+function boards(s: number, family: ExpressKey, a18: boolean) {
   if (family === 's10' || family === 's101')
     return tenBoard(expressGeometry[family], s);
   if (family === 'xiih2') return [];
-  const edge = boardEdges[family];
+  const edge = a18
+    ? [[-2.08, 1.59], ...straight.slice(5, -1), [7.5, 1.19]]
+    : boardEdges[family];
   if (s > 0) return boardFaces([...edge].reverse(), s);
   return boardFaces(edge, s);
 }
@@ -225,9 +218,14 @@ function frameSide(s: number, family: ExpressKey) {
     box(guard, s * 0.76 - 0.045, 0.11, 0.085, 0.09, 1, c.red),
   ];
 }
-function side(s: number, family: ExpressKey, vonBorries: boolean) {
+function side(
+  s: number,
+  family: ExpressKey,
+  vonBorries: boolean,
+  a18: boolean,
+) {
   const { drivers, radius } = expressGeometry[family];
-  const base = [...frameSide(s, family), ...boards(s, family)];
+  const base = [...frameSide(s, family), ...boards(s, family, a18)];
   if (family === 's52o') return [...base, ...gerdaUnderframe(s, drivers)];
   return [
     ...base,
@@ -283,7 +281,7 @@ function lamps(x: number, family?: ExpressKey) {
 }
 const leadingRadius = (family: ExpressKey) =>
   family === 'viiiv1' ? expressGeometry.viiiv1.leadingRadius : 0.5;
-export function frame(family: ExpressKey, vonBorries = false) {
+export function frame(family: ExpressKey, vonBorries = false, a18 = false) {
   const ten = family.startsWith('s10'),
     equal =
       family === 's4' || family === 's6' || family.startsWith('p41') || ten,
@@ -295,10 +293,10 @@ export function frame(family: ExpressKey, vonBorries = false) {
     g3Part('frame', [
       ...axles(drivers, radius),
       ...(family === 's101' ? innerDeck() : []),
-      ...axles(leading, leadingRadius(family)),
+      ...axles(leading, a18 ? 0.45 : leadingRadius(family)),
       box(5.36 + dx, -0.62, 0.7, 0.48, 1.24, 0.4, c.darkRed),
-      ...[-1, 1].flatMap((s) => side(s, family, vonBorries)),
-      ...apron(family),
+      ...[-1, 1].flatMap((s) => side(s, family, vonBorries, a18)),
+      ...(a18 ? frontApron(family, aprons.a18Apron) : apron(family)),
       ten
         ? box(front - 2.43, -0.5, 1.26, 0.94, 1, 1.1, c.black)
         : saddle(family === 'p41' ? 0 : family === 'p41o' ? -1 : dx),
@@ -329,8 +327,10 @@ export function frameEnds(
     ...ends(-1, rear, reach, (x) => lamps(x)),
   ];
 }
-function frontApron(family: ExpressKey) {
-  const profile = apronProfiles[family] ?? aprons.frankfurtApron;
+function frontApron(
+  family: ExpressKey,
+  profile = apronProfiles[family] ?? aprons.frankfurtApron,
+) {
   return sidePrism(
     profile,
     -1.17,

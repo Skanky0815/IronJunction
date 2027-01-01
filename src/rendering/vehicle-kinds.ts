@@ -109,7 +109,9 @@ export const VEHICLE_KINDS = [
   ['s4', (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische S 4'],
   [
     's51',
-    (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische S 5.1',
+    (v: Kind) =>
+      v.kind === 'locomotive' &&
+      (v.model === 'Preußische S 5.1' || v.model === 'Elsaß-Lothringische S 5'),
   ],
   ['p42', (v: Kind) => v.kind === 'locomotive' && isP42(v.model)],
   [

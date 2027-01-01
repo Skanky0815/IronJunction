@@ -43,9 +43,9 @@ export function s3Lamp(end: number, side: number, family?: ExpressKey) {
 export function s3ServicePoints(
   kind: 'coal' | 'water' | 'sand',
   family: ExpressKey = 's3',
+  spec = expressGeometry[family],
 ) {
   const sand = kind === 'sand';
-  const spec = expressGeometry[family];
   const inlet = spec[kind];
   return [
     {

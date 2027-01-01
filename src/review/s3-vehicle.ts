@@ -76,3 +76,5 @@ export const borriesVehicle = () =>
     's101b-1105',
     borriesNumber,
   );
+
+export const s5ElVehicle = () => preview('Elsaß-Lothringische S 5','s5el-501','S 5 · 501');

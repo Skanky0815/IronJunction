@@ -1,3 +1,6 @@
+import { level as a18 } from '../../src/test-levels/levels/s5el';
+import { S5EL } from '../../src/shared/s5el-geometry';
+import { placedS5El } from '../../src/rendering/s3-elsass';
 import { level as vonBorries } from '../../src/test-levels/levels/s101b';
 import { borries } from '../../src/shared/s101-borries';
 import { cityNumber } from '../../src/shared/t11-geometry';
@@ -45,14 +48,25 @@ it('vergibt zwölf von-Borries-Nummern und trennt die Spielreihe', () => {
     ).toBe('S 10.1 · ' + (1105 + i));
   expect(cityNumber('s101b', 7, 'purchase')).toBe('S 10.1 · 1200');
 });
+it('teilt die 54 Nummern der A 18 zwischen Beschaffung und Dienst auf', () => {
+  for (let i = 0; i < 54; i++)
+    expect(
+      cityNumber('s5el', 1 + Math.floor(i / 2), i % 2 ? 'service' : 'purchase'),
+    ).toBe('S 5 · ' + (501 + i));
+});
 describe.each([
+  ['S 5', 501, a18, placedS5El, 4],
   ['S 10.1 von Borries', 1105, vonBorries, placedBorries, 4],
   ['S 10.1', 1101, compound, placedS101El, 4],
   ['S 3', 201, level, placedS3El, 2],
   ['S 4', 401, hot, placedS4El, 4],
 ] as const)('%s', (series, first, scene, placed, beats) => {
-  const spec = series.startsWith('S 10.1') ? S101 : S3;
-  const family = series.startsWith('S 10.1') ? 's101' : 's3';
+  const spec = series.startsWith('S 10.1') ? S101 : first === 501 ? S5EL : S3;
+  const family = series.startsWith('S 10.1')
+    ? 's101'
+    : first === 501
+      ? 's51'
+      : 's3';
   const model = 'Elsaß-Lothringische ' + series;
   const number = (offset: number) =>
     series.split(' von')[0] + ' · ' + (first + offset);
@@ -72,7 +86,7 @@ describe.each([
     expect(vs[0]).toMatchObject({
       purchaseCost: expect.any(Number),
       operatingCost: expect.any(Number),
-      water: spec === S101 ? 31500 : 15000,
+      water: spec === S101 ? 31500 : first === 501 ? 18000 : 15000,
       fuel: spec === S101 ? 7000 : 5000,
     });
     if (first === 1105) {
@@ -85,7 +99,7 @@ describe.each([
     }
     expect(exhaustKind(vs[0])).toBe('express');
     const wheels = axlesOf(vs[0]);
-    expect(wheels).toHaveLength(spec === S101 ? 9 : 7);
+    expect(wheels).toHaveLength(spec === S101 ? 9 : first === 501 ? 8 : 7);
     expect(wheels).toEqual(
       [...spec.tenderAxles, ...spec.drivers, ...spec.leading].map(
         (x) => x + spec.shift,
@@ -138,7 +152,7 @@ describe.each([
       );
     }
     for (const kind of ['sand', 'coal', 'water'] as const) {
-      const [a] = s3ServicePoints(kind, family);
+      const [a] = s3ServicePoints(kind, family, spec);
       const parts = placed(0, a.part);
       const pos = assemblyAnchor(parts, family + ':' + a.part, a.id)!;
       expect(pos.x).toBeCloseTo(a.position.x);

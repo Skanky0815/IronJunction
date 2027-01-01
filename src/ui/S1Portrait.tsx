@@ -5,6 +5,7 @@ import {
   p2mSigns,
 } from '../rendering/p2-mecklenburg';
 import {
+  s5ElDrawing,
   s101ElDrawing,
   borriesDrawing,
   s4ElDrawing,
@@ -94,6 +95,7 @@ const passengerNames = {
   s52o: 'Oldenburgische S 5.2',
   s101b: 'Elsaß-Lothringische S 10.1 von Borries',
   s101el: 'Elsaß-Lothringische S 10.1',
+  s5el: 'Elsaß-Lothringische S 5',
   s4el: 'Elsaß-Lothringische S 4',
   s3el: 'Elsaß-Lothringische S 3',
   s3o: 'Oldenburgische S 3',
@@ -159,6 +161,12 @@ const views = {
     s101ElDrawing[2],
     'S 10.1 · 1101',
     expressOffset('model', 's101'),
+  ],
+  s5el: [
+    s5ElDrawing[0],
+    s5ElDrawing[2],
+    'S 5 · 501',
+    expressOffset('model', 's51'),
   ],
   s4el: [s4ElDrawing[0], s4ElDrawing[2], 'S 4 · 401', s3DisplayOffset('model')],
   s3el: [s3ElDrawing[0], s3ElDrawing[2], s3ElNumber, s3DisplayOffset('model')],

@@ -1,3 +1,5 @@
+import { S5EL } from '../shared/s5el-geometry';
+import { a18Pieces } from './s5el-model';
 import { compoundSignZ } from './s101-details';
 import { stripePaint } from './prussian-stripe';
 import { S3, S101, tenEmblemZ } from '../shared/s3-geometry';
@@ -110,3 +112,59 @@ function drawing(placed: typeof placedS101Parts) {
 }
 export const s101ElDrawing = drawing(placedS101El);
 export const borriesDrawing = drawing(placedBorries);
+
+function a18Anchors(parts: Part[]) {
+  for (const q of parts) {
+    if (!q.anchors) continue;
+    const a = q.anchors;
+    if (q.id === 's51:engine') {
+      a['motion:drive-axle'] = p(S5EL.drivers[0], 0, S5EL.radius);
+      a['motion:inside-drive-axle'] = p(S5EL.drivers[1], 0, S5EL.radius);
+      a['sand:front'] = S5EL.sand;
+      a['smoke:chimney'] = S5EL.chimney;
+      a['steam:valve'] = S5EL.valve;
+      a['steam:cylinder:left'] = { ...S5EL.cylinder, y: -S5EL.cylinder.y };
+      a['steam:cylinder:right'] = S5EL.cylinder;
+      for (const i of [0, 1])
+        a['axle:' + (i + 2)] = p(S5EL.leading[i], 0, S5EL.leadingRadius);
+    } else if (q.id === 's51:tender') {
+      a['tender-coal'] = S5EL.coal;
+      a['tender-water'] = S5EL.water;
+      S5EL.tenderAxles.forEach((x, i) => (a['axle:' + i] = p(x, 0, 0.5)));
+    }
+  }
+  return parts;
+}
+export const placedS5El: typeof placedS101Parts = (
+  a = 0,
+  v = 'model',
+  m = { rotation: 0 },
+  moving = false,
+) =>
+  placedS3Parts(
+    a,
+    v,
+    m,
+    moving,
+    's51',
+    a18Anchors,
+    false,
+    a18Pieces(v, m, moving),
+  ).map((part) => ({
+    ...part,
+    shapes: part.shapes
+      .filter((q) => !panelPaint(q.color) && !stripePaint(q.color))
+      .map((q) => paint(part.id.endsWith(':rim'), q)),
+  }));
+const a18Signs: Plaque[] = [
+  ['front', 5.93, 0.74, 2.77],
+  ['imperial', -1.19, 1.362, 2.09],
+  ['cab', -1.19, 1.362, 1.79, { text: 'S 5', height: 0.115 }],
+  ['tender', -5.73, 1.38, 1.98, { text: 'E.L.', height: 0.18 }],
+];
+export const s5ElDrawing = [
+  placedS5El,
+  (a: number, m: G3Motion, v: G3Variant) =>
+    placedS5El(a, v, m, true).filter((q) => q.shapes.length),
+  a18Signs,
+] as const;

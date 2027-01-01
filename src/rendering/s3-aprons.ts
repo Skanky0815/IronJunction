@@ -56,3 +56,17 @@ export const gerdaApron: [number, number][] = [
   [7.5, 1.19],
   [7.5, 1.05],
 ];
+
+export const hannoverEnd = [
+  [2.05, 1.59],
+  [2.15, 1.55],
+  [2.3, 1.4],
+  [2.4, 1.38],
+  [7.24, 1.38],
+  [7.32, 1.19],
+  [7.5, 1.19],
+];
+export const a18Apron = erfurtApron.map(([x, z]): [number, number] => [
+  Math.min(x, 7.46),
+  z,
+]);

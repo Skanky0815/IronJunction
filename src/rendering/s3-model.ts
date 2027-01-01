@@ -144,21 +144,15 @@ export function s3Parts(
   moving: boolean,
   family: ExpressKey = 's3',
   vonBorries = false,
+  pieces = expressPieces(variant, m, moving, family, vonBorries),
 ): Part[] {
+  const spec = vonBorries ? borries : expressGeometry[family];
   const parts: Part[] = [{ id: family, origin: point(), shapes: [] }];
-  const pieces = expressPieces(variant, m, moving, family, vonBorries);
   for (const name of ['engine', 'tender']) {
     if ((variant === 'engine' || variant === 'tender') && name !== variant)
       continue;
     const parent = family + ':' + name;
-    parts.push(
-      root(
-        parent,
-        name === 'engine',
-        family,
-        vonBorries ? borries : expressGeometry[family],
-      ),
-    );
+    parts.push(root(parent, name === 'engine', family, spec));
     for (const p of pieces)
       if (p.parent === 'g3:' + name)
         parts.push({ ...p, id: p.id.replace(/^[^:]+:/, family + ':'), parent });
@@ -192,8 +186,9 @@ export function placedS3Parts(
   family: ExpressKey = 's3',
   adapt?: (parts: Part[]) => Part[],
   vonBorries = false,
+  pieces?: Part[],
 ) {
-  const parts = s3Parts(variant, m, moving, family, vonBorries);
+  const parts = s3Parts(variant, m, moving, family, vonBorries, pieces);
   const offset = expressOffset(variant, family);
   return placeAssembly(
     { id: family, parts: adapt ? adapt(parts) : parts },

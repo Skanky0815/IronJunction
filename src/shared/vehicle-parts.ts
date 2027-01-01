@@ -85,6 +85,7 @@ const expressParts = new Map<
   ['Oldenburgische S 3', S3O],
   ['Preußische S 5.2', S52],
   ['Preußische S 5.1', S51],
+  ['Elsaß-Lothringische S 5', S51],
 ]);
 export function vehicleParts(model: string, length: number): VehiclePart[] {
   const g = expressParts.get(model);

@@ -6,12 +6,12 @@ import { box, tube } from './platform-primitives';
 
 const sides = [-1, 1];
 
-export function interior() {
+export function interior(level = false) {
   return [
     g3Part('cab-floor', [
-      floor(-2.1, -1.32, 0.36, 2.64),
+      floor(-2.1, -1.32, 0.36, 2.64, level ? 1.59 : 1.21),
       floor(-1.74, -0.65, 1.53, 1.3),
-      ...sides.flatMap(side),
+      ...sides.flatMap((s) => side(s, level)),
     ]),
     g3Part('backhead', [
       tube(p(-0.719, 0, 2.25), p(-0.32, 0, 2.25), 0.65, c.black),
@@ -41,13 +41,21 @@ function floor(x: number, y: number, length: number, width: number, z = 1.21) {
   };
 }
 
-function side(s: number) {
+function side(s: number, level: boolean) {
   const y = s * 1.12 - 0.2;
   return [
-    floor(-1.74, y, 0.29, 0.4),
+    floor(-1.74, y, 0.29, 0.4, level ? 1.59 : 1.21),
     floor(-1.45, y, 1.08, 0.4, 1.61),
     box(-1.74, s * 0.65 - 0.01, 1.21, 1.36, 0.02, 0.34, blackened),
-    box(-1.96, s * 0.99 - 0.21, 1.21, 0.22, 0.42, 0.46, blackened),
+    box(
+      -1.96,
+      s * 0.99 - 0.21,
+      level ? 1.59 : 1.21,
+      0.22,
+      0.42,
+      level ? 0.08 : 0.46,
+      blackened,
+    ),
     box(
       -1.98,
       s * 0.99 - 0.225,
