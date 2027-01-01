@@ -91,7 +91,7 @@ export function waterLid(open = 0, gear: SingleLeadingGear = g) {
   return gear === P32 ? { ...raised, origin: deckShift } : raised;
 }
 
-function springs(x: number, y: number) {
+function springs(x: number, y: number, red: boolean) {
   return [
     ...[0, 1, 2].map((i) =>
       box(
@@ -101,16 +101,24 @@ function springs(x: number, y: number) {
         1.12 - i * 0.16,
         0.1,
         0.04,
-        c.black,
+        red ? c.red : c.black,
       ),
     ),
     ...[-1, 1].map((d) =>
-      box(x + d * 0.54 - 0.03, y, 0.81, 0.06, 0.1, 0.44, c.darkRed),
+      box(
+        x + d * 0.54 - 0.03,
+        y,
+        0.81,
+        0.06,
+        0.1,
+        0.44,
+        red ? c.red : c.darkRed,
+      ),
     ),
   ];
 }
 
-function tenderSide(s: number, g: SingleLeadingGear) {
+function tenderSide(s: number, g: SingleLeadingGear, red: boolean) {
   const dx = g === P32 ? -0.16 : 0;
   const y = s * 1.08;
   return [
@@ -126,7 +134,7 @@ function tenderSide(s: number, g: SingleLeadingGear) {
     ...g.tenderAxles.flatMap((x) => [
       box(x - 0.18, y - 0.11, 0.36, 0.36, 0.22, 0.44, c.red),
       box(x - 0.115, y + s * 0.14 - 0.05, 0.4, 0.23, 0.1, 0.22, c.red),
-      ...springs(x, y + s * 0.09 - 0.05),
+      ...springs(x, y + s * 0.09 - 0.05, red),
     ]),
     ...[0.52, 0.88, 1.22].map((z) =>
       box(-1.78 + dx, s * 1.36 - 0.16, z - 0.05, 0.48, 0.32, 0.05, c.red),
@@ -137,12 +145,12 @@ function tenderSide(s: number, g: SingleLeadingGear) {
   ];
 }
 
-export function tenderFrame(gear: SingleLeadingGear = g) {
+export function tenderFrame(gear: SingleLeadingGear = g, redSprings = false) {
   return g3Part(
     'tender-frame',
     [
       ...axles(gear.tenderAxles, gear.tenderRadius, 1.15),
-      ...[-1, 1].flatMap((s) => tenderSide(s, gear)),
+      ...[-1, 1].flatMap((s) => tenderSide(s, gear, redSprings)),
       ...(gear === P32
         ? []
         : [
@@ -242,10 +250,10 @@ function tank(passenger: boolean) {
   ];
 }
 
-export function tenderBody(gear: SingleLeadingGear = g) {
+export function tenderBody(gear: SingleLeadingGear = g, redBrakes = false) {
   const brake = g3Part(
     'tender-brakes',
-    [-1, 1].flatMap((s) => brakes(s, gear)),
+    [-1, 1].flatMap((s) => brakes(s, gear, redBrakes)),
     'tender',
   );
   if (gear === P32)
@@ -288,18 +296,19 @@ function tankWall(y: number, passenger: boolean) {
   );
 }
 
-function brakes(s: number, g: SingleLeadingGear) {
+function brakes(s: number, g: SingleLeadingGear, red: boolean) {
+  const rod = red ? c.red : c.darkRed;
   const at = (x: number, z: number) => point(x, s * 0.97, z);
   return [
     tube(
       at(g.tenderAxles[0] - 0.484, 0.25),
       at(g.tenderAxles[2] + 0.456, 0.25),
       0.024,
-      c.darkRed,
+      rod,
     ),
     ...g.tenderAxles.flatMap((x) =>
       [-1, 1].flatMap((d) => [
-        tube(at(x + d * 0.46, 0.25), at(x + d * 0.61, 0.93), 0.022, c.darkRed),
+        tube(at(x + d * 0.46, 0.25), at(x + d * 0.61, 0.93), 0.022, rod),
         box(
           x + d * 0.535 - 0.04,
           s * 0.78 - 0.09,
@@ -307,7 +316,7 @@ function brakes(s: number, g: SingleLeadingGear) {
           0.08,
           0.18,
           0.23,
-          c.black,
+          red ? c.red : c.black,
         ),
       ]),
     ),

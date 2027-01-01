@@ -1,7 +1,9 @@
+import { ruhrBand, ruhrWheelPanel } from './p1-lining';
 import { flatRod } from './flat-rod';
 import { compoundBoard, compoundCylinder } from './p32-compound';
 import {
   S1,
+  P1,
   P2M,
   P31M,
   P32,
@@ -34,7 +36,7 @@ export function s1Wheels(
         driven,
         (phase * g.radius) / r,
         !moving,
-        driven ? 20 : 10,
+        driven ? (g === P1 ? 16 : 20) : 10,
       ).map((p) => ({ ...p, parent: 'g3:' + parent })),
     );
   return [
@@ -109,7 +111,11 @@ function cylinders(s: number, g: SingleLeadingGear) {
       ? []
       : [box(5.52, s * 1.14 - 0.22, 1.04, 0.74, 0.44, 0.18, c.green)]),
     tube(at(5.49), at(6.32), 0.31, c.greenLight),
-    ...[5.51, 6.25].map((x) => tube(at(x), at(x + 0.04), 0.33, c.lining)),
+    ...[5.51, 6.25].flatMap((x) =>
+      g === P1
+        ? ruhrBand(at, x, 0.325)
+        : [tube(at(x), at(x + 0.04), 0.33, c.lining)],
+    ),
     tube(at(6.32), at(6.39), 0.245, c.black),
     tube(at(6.39), at(6.46), 0.08, c.brass),
     ...[g.radius - 0.12, g.radius + 0.1].map((z) =>
@@ -139,6 +145,7 @@ function splasher(x: number, s: number, g: SingleLeadingGear) {
     outer = s > 0 ? 0.89 : 0.66;
   return [
     ...sidePrism(arc, s > 0 ? 0.92 : -0.89, s > 0 ? 0.89 : -0.92, c.green),
+    ...(g === P1 ? ruhrWheelPanel(x, s, g.radius) : []),
     ...arc
       .slice(1)
       .flatMap((_, i) => [
@@ -146,11 +153,19 @@ function splasher(x: number, s: number, g: SingleLeadingGear) {
           [p(i, inner), p(i, outer), p(i + 1, outer), p(i + 1, inner)],
           c.green,
         ),
-        tube(p(i, 0.924), p(i + 1, 0.924), 0.014, c.lining),
+        ...(g === P1
+          ? []
+          : [tube(p(i, 0.924), p(i + 1, 0.924), 0.014, c.lining)]),
       ]),
   ];
 }
 
+const ruhrBoard = [
+  [0.446, 1.28],
+  [5.55, 1.28],
+  [5.65, 1.19],
+  [6.36, 1.19],
+];
 const passengerBoard = [
   [0.4, 1.23],
   [0.45, 1.23],
@@ -232,8 +247,12 @@ function brakes(s: number, g: SingleLeadingGear) {
   ];
 }
 
+function deckBase(g: SingleLeadingGear) {
+  if (g === P1) return 1.19;
+  return g === S1 ? 1.2 : g === P2M || g === P31M ? 1.16 : 1.14;
+}
 function frameRails(s: number, g: SingleLeadingGear) {
-  const z = g === S1 ? 1.2 : g === P2M || g === P31M ? 1.16 : 1.14;
+  const z = deckBase(g);
   return [
     box(g.joint, s * 0.55 - 0.06, 0.67, g.front - g.joint, 0.12, 0.51, c.red),
     box(4.01, s * 0.72 - 0.2, z, 2.4, 0.4, 0.09, c.black),
@@ -243,7 +262,7 @@ function frameRails(s: number, g: SingleLeadingGear) {
       1.18,
       g === S1 ? 5.15 : 2.99,
       0.12,
-      0.28,
+      g === P1 ? 0.1 : 0.28,
       c.darkRed,
     ),
     ...(g === S1
@@ -274,7 +293,7 @@ function driverSprings(s: number, g: SingleLeadingGear) {
         1.02 - i * 0.16,
         0.13,
         0.04,
-        c.darkRed,
+        g === P1 ? c.red : c.darkRed,
       ),
     ),
     box(x - 0.075, y - 0.08, 0.34, 0.15, 0.16, 0.35, c.red),
@@ -289,25 +308,44 @@ function side(s: number, g: SingleLeadingGear) {
     ...frameRails(s, g),
     ...board(
       s,
-      g === S1 ? standardBoard : g === P32 ? compoundBoard : passengerBoard,
+      g === P1
+        ? ruhrBoard
+        : g === S1
+          ? standardBoard
+          : g === P32
+            ? compoundBoard
+            : passengerBoard,
     ),
     ...brakes(s, g),
-    ...(g === P2M || g === P31M ? driverSprings(s, g) : []),
+    ...(g === P1 || g === P2M || g === P31M ? driverSprings(s, g) : []),
     box(g.front - 0.316, s * 0.78 - 0.05, 0.15, 0.08, 0.1, 0.86, c.red),
     ...g.drivers.flatMap((x) => splasher(x, s, g)),
   ];
 }
 
+function bisselFrame(x: number) {
+  return [-1, 1].flatMap((s) => [
+    box(x - 0.18, s * 0.52 - 0.09, 0.36, 0.36, 0.18, 0.33, c.red),
+    flatRod(
+      point(x, s * 0.52, 0.51),
+      point(x - 1.11, s * 0.06, 0.64),
+      0.065,
+      c.darkRed,
+    ),
+    box(x - 1.17, s * 0.27 - 0.27, 0.59, 0.15, 0.54, 0.14, c.red),
+  ]);
+}
 export function s1Frame(g: SingleLeadingGear = S1): Part[] {
   return [
     g3Part('frame', [
       ...axles(g.drivers, g.radius),
       ...axles([g.leading], g.leadingRadius),
+      ...(g === P1 ? bisselFrame(g.leading) : []),
       box(g.joint, -0.47, 0.87, 1.3, 0.94, 0.32, c.black),
       box(6.36, -1.34, 1.13, g.front - 6.436, 2.68, 0.06, c.black),
       ...[-1, 1].flatMap((s) => side(s, g)),
     ]),
-    ...(g === P2M || g === P31M
+    ...(g === P1 || g === P2M || g === P31M
       ? [
           g3Part('saddle-apron', [
             box(6.18, -0.52, 1.13, 0.23, 1.04, 0.12, c.black),

@@ -125,6 +125,25 @@ export const P2 = {
   coal: { ...P32.coal, x: P32.coal.x + p2TenderShift },
   tenderAxles: P32.tenderAxles.map((x) => x + p2TenderShift),
 };
+const p1Half = 14.776 / 2;
+const p1Shift = P2.half - p1Half;
+export const P1 = {
+  ...P2,
+  layout: "1'B n2",
+  length: 2 * p1Half,
+  half: p1Half,
+  front: p1Half - 0.65,
+  rear: 0.65 - p1Half,
+  joint: P2.joint + p1Shift,
+  engineCenter: (p1Half + P2.joint + p1Shift) / 2,
+  tenderFront: P2.tenderFront + p1Shift,
+  tenderCenter: P2.tenderCenter + p1Shift,
+  drivers: [0.25, 2.85],
+  leading: 4.65,
+  tenderAxles: P2.tenderAxles.map((x) => x + p1Shift),
+  water: { ...P2.water, x: P2.water.x + p1Shift },
+  coal: { ...P2.coal, x: P2.coal.x + p1Shift },
+};
 const P2M_HALF = 14.773 / 2;
 const delta = P2.half - P2M_HALF;
 export const P2M = {
@@ -149,6 +168,7 @@ export const singleLeading = {
   p31m: P31M,
   s1: S1,
   p2m: P2M,
+  p1: P1,
   p2: P2,
   p31: P31,
   p32: P32,

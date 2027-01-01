@@ -7,6 +7,7 @@ import { placedG12Parts } from '../rendering/g12-model';
 import {
   placedS1Parts,
   placedP31Parts,
+  placedP1Parts,
   placedP2Parts,
   placedP32Parts,
 } from '../rendering/s1-model';
@@ -104,6 +105,8 @@ function singleParts(asset: LabAsset) {
     return placedP31Parts;
   if (asset.kind === 'loco:p2m' || asset.kind.startsWith('p2m-model:'))
     return placedP2MParts;
+  if (asset.kind.startsWith('p1-model:') || asset.kind === 'loco:p1')
+    return placedP1Parts;
   if (asset.kind.startsWith('p2-model:') || asset.kind === 'loco:p2')
     return placedP2Parts;
   if (asset.kind.startsWith('p32-model:') || asset.kind === 'loco:p32')

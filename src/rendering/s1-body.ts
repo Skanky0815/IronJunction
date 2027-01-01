@@ -1,6 +1,8 @@
+import { ruhrBand } from './p1-lining';
 import { compoundPipes } from './p32-compound';
 import {
   S1 as g,
+  P1,
   P2,
   P2M,
   P31M,
@@ -16,7 +18,7 @@ import { cabSides, cabDrop } from './s1-cab';
 import { smokeboxFittings } from './g3-smokebox';
 import { uprightRevolve } from './g3-shapes';
 import { turned } from './s9-hatches';
-import { fireboxBackhead } from './cab-interior';
+import { CAB_FLOOR, fireboxBackhead } from './cab-interior';
 
 const { sand, chimney } = g;
 export const sandHinge = point(sand.x, -0.36, sand.z - 0.02);
@@ -74,23 +76,37 @@ function saddle(passenger: boolean) {
   ];
 }
 
-function boiler(passenger: boolean) {
+function firebox(from: number, to: number, color: number) {
+  return [
+    box(from, -0.62, 1.22, to - from, 1.24, 0.85, color),
+    tube(point(from, 0, 2.07), point(to, 0, 2.07), 0.62, color),
+  ];
+}
+
+function boiler(passenger: boolean, ruhr: boolean) {
   return [
     tube(at(1.95), at(5.55), 0.69, c.green),
-    ...[1.99, 2.98, 4.59, 5.51].map((x) =>
-      tube(at(x), at(x + 0.034), 0.704, c.lining),
+    ...[1.99, 2.98, 4.59, ruhr ? 5.5 : 5.51].flatMap((x) =>
+      ruhr
+        ? ruhrBand(at, x, 0.704)
+        : [tube(at(x), at(x + 0.034), 0.704, c.lining)],
     ),
     tube(at(5.55), at(6.39), 0.715, c.black),
     ...saddle(passenger),
-    box(-0.15, -0.62, 1.22, 2.12, 1.24, 0.85, c.green),
-    tube(point(-0.15, 0, 2.07), point(1.97, 0, 2.07), 0.62, c.green),
+    ...(ruhr ? firebox(-0.15, 0.446, c.black) : []),
+    ...firebox(ruhr ? 0.446 : -0.15, 1.97, c.green),
     box(0.52, -0.42, 0.44, 1.43, 0.84, 0.78, c.black),
   ];
 }
 
-function fittingsOnTop(passenger: boolean, compound: boolean, early: boolean) {
+function fittingsOnTop(
+  passenger: boolean,
+  compound: boolean,
+  early: boolean,
+  ruhr: boolean,
+) {
   return [
-    stack(early),
+    ruhr ? ruhrStack() : stack(early),
     dome(passenger && !compound, early),
     compound ? { ...sandBox(), origin: point(-2.39, 0, 0) } : sandBox(),
     g3Part(
@@ -119,7 +135,11 @@ function pipes(s: number, gear: SingleLeadingGear) {
     tube(p(3.22, 2.18), p(3.89, 2.03), 0.029, c.copper),
     tube(p(3.89, 2.03), p(4.36, 1.74), 0.029, c.copper),
     tube(p(x, 2.81, 0.31), p(x, 2.39), 0.025, c.green),
-    ...sandPipe(p(x, 2.39), p(x + 0.03, 0.18), gear === P2M || gear === P31M),
+    ...sandPipe(
+      p(x, 2.39),
+      p(x + 0.03, 0.18),
+      gear === P1 ? 1.28 : gear === P2M || gear === P31M ? 1.23 : undefined,
+    ),
     ...[0.77, 1.43].flatMap((x) =>
       [x - 0.11, x + 0.11].map((a) =>
         tube(p(a, 2.31, 0.55), p(a, 2.31, 0.608), 0.075, c.greenLight),
@@ -128,9 +148,8 @@ function pipes(s: number, gear: SingleLeadingGear) {
   ];
 }
 
-function sandPipe(top: Vec3, bottom: Vec3, mecklenburg: boolean) {
-  if (!mecklenburg) return [tube(top, bottom, 0.025, c.black)];
-  const z = 1.23;
+function sandPipe(top: Vec3, bottom: Vec3, z?: number) {
+  if (z === undefined) return [tube(top, bottom, 0.025, c.black)];
   const joint = point(
     top.x + ((bottom.x - top.x) * (top.z - z)) / (top.z - bottom.z),
     top.y,
@@ -153,19 +172,29 @@ function pump() {
   ];
 }
 
-function cab(passenger: boolean) {
+function ruhrFloor() {
+  const x = P1.joint;
+  return g3Part('cab-floor', [
+    box(x, -1.34, 1.19, 0.45 - x, 2.68, 0.04, c.black),
+    box(x, -1.3, 1.23, 0.4 - x, 2.6, 0.014, CAB_FLOOR, 'timber'),
+  ]);
+}
+
+function cab(passenger: boolean, ruhr: boolean) {
   const top = cabPoint(point(0, 0, -cabDrop));
   return [
-    ...cabSides(passenger),
+    ...cabSides(passenger, ruhr),
     g3Part('cab-front', g3CabFront(c.deckZ + cabDrop), 'engine', top),
     g3Part('cab-roof', cabRoof(), 'engine', top),
-    g3Part('cab-floor', [
-      box(g.joint, -1.34, 1.19, 0.52, 2.68, 0.04, c.black),
-      box(-0.58, -0.65, 1.19, 1.03, 1.3, 0.04, c.black),
-      ...[-1, 1].map((s) =>
-        box(-0.58, s * 1.13 - 0.21, 1.19, 1.03, 0.42, 0.04, c.black),
-      ),
-    ]),
+    ruhr
+      ? ruhrFloor()
+      : g3Part('cab-floor', [
+          box(g.joint, -1.34, 1.19, 0.52, 2.68, 0.04, c.black),
+          box(-0.58, -0.65, 1.19, 1.03, 1.3, 0.04, c.black),
+          ...[-1, 1].map((s) =>
+            box(-0.58, s * 1.13 - 0.21, 1.19, 1.03, 0.42, 0.04, c.black),
+          ),
+        ]),
     vent(),
   ];
 }
@@ -184,7 +213,7 @@ export const chamberDoor = chamber.find((p) =>
   p.id.endsWith(':smokebox-door'),
 )!;
 
-function backhead() {
+function backhead(ruhr: boolean) {
   const face = fireboxBackhead({
     x: -0.155,
     half: 0.62,
@@ -193,23 +222,23 @@ function backhead() {
     top: crown,
   });
   face.points.reverse();
-  return g3Part('backhead', [face]);
+  return g3Part('backhead', [ruhr ? { ...face, color: c.black } : face]);
 }
 
 export function engineBody(gear: SingleLeadingGear) {
   const passenger = gear !== g,
     compound = gear === P32,
-    early = gear === P2 || gear === P2M;
+    early = gear === P1 || gear === P2 || gear === P2M;
   return [
-    ...cab(passenger),
-    ...fittingsOnTop(passenger, compound, early),
+    ...cab(passenger, gear === P1),
+    ...fittingsOnTop(passenger, compound, early, gear === P1),
     ...chamber.filter((p) => p !== chamberDoor),
-    g3Part('boiler', boiler(passenger)),
-    backhead(),
+    g3Part('boiler', boiler(passenger, gear === P1)),
+    backhead(gear === P1),
     ...(compound
       ? [compoundPipes()]
       : [g3Part('pump', pump(), 'engine', point(0, 0, passenger ? -0.06 : 0))]),
-    ...(passenger && !compound ? [passengerReservoir()] : []),
+    ...(passenger && !compound && gear !== P1 ? [passengerReservoir()] : []),
     g3Part(
       'feed-pipes',
       [-1, 1].flatMap((s) => pipes(s, gear)),
@@ -228,6 +257,28 @@ function passengerReservoir() {
   ]);
 }
 
+function ruhrStack() {
+  return g3Part(
+    'chimney',
+    uprightRevolve(
+      chimney.x,
+      0,
+      [
+        [2.6, 0.375],
+        [2.75, 0.31],
+        [2.91, 0.185],
+        [3.82, 0.232],
+        [4.02, 0.31],
+        [4.09, 0.31],
+        [4.1, 0.34],
+        [chimney.z, 0.34],
+        [chimney.z, 0.255],
+        [3.97, 0.255],
+      ],
+      c.black,
+    ),
+  );
+}
 function stack(early: boolean) {
   const rim = early ? 0.245 : 0.315;
   return g3Part(

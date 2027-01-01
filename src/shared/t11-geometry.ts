@@ -143,7 +143,7 @@ function tankNumber(
   if (key === 't91') return t91Number(index, use);
 }
 function t51oNumber(index: number, use: 'purchase' | 'service') {
-  const n = 2 * (index - 1) + (use === 'service' ? 1 : 0);
+  const n = 2 * (index - 1) + Number(use === 'service');
   const numbers = [
     185, 186, 187, 207, 208, 216, 217, 218, 226, 227, 228, 236, 256, 257, 258,
     269, 270, 271, 279, 280,
@@ -389,12 +389,12 @@ function t8CoalPoints() {
   }));
 }
 function regionalPassengerNumber(key: string, offset: number) {
+  if (key === 'p1') return 'P 1 · ' + (2101 + offset);
   if (key === 's102') return 'S 10.2 · ' + (1201 + offset);
   if (key === 'p8-oldenburg')
     return 'P 8 · ' + (offset < 5 ? 290 + offset : 1290 + offset - 5);
   if (key === 'p8-mecklenburg')
     return 'P 8 · ' + (offset < 13 ? 251 + offset : 1251 + offset - 13);
-  if (key === 'p31m')
-    return 'P 3.1 · ' + (offset < 41 ? 101 + offset : 1101 + offset - 41);
+  if (key === 'p31m') return 'P 3.1 · ' + (offset + (offset < 41 ? 101 : 1060));
   if (key === 'p2m') return 'P 2 · ' + (offset + (offset < 6 ? 60 : 1054));
 }

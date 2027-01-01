@@ -156,6 +156,7 @@ const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
       number={v.number}
     />
   ),
+  p1: (v) => <S1Portrait series="p1" number={v.number} />,
   p2: (v) => (
     <S1Portrait
       series={v.model === 'Mecklenburgische P 2' ? 'p2m' : 'p2'}

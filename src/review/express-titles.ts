@@ -1,6 +1,6 @@
 import type { LabAsset } from './asset-lab-state';
 import type { PreviewSpec } from './asset-lab-preview-model';
-import { P31, P2, P32 } from '../shared/s1-geometry';
+import { P31, P1, P2, P32 } from '../shared/s1-geometry';
 import { expressGeometry } from '../shared/s3-geometry';
 import type { G3Variant } from '../rendering/g3-model';
 export const VARIANTS: Record<G3Variant, string> = {
@@ -24,6 +24,7 @@ export const expressTitles: Record<string, string> = {
   p42: 'P 4.2 · Hannover 1903 · 2′B n2v + 2′2′ T 16',
   p31m: 'M.F.F.E. P 3.1 · 101 · 1B n2 + 3 T 12',
   p2m: 'M.F.F.E. P 2 · 60 · Borsig · 1B n2 + 3 T 10,5 (Annahme)',
+  p1: 'P 1 · Ruhr-Sieg-Typ · 1′B n2 + 3 T 10,5',
   p2: 'P 2 · 1501 · 1B n2 + 3 T 10,5',
   p32: 'P 3.2 · Hannover 1731 · 1B n2v + 3 T 10,5',
   p31: 'P 3.1 · 1601 · 1B n2 + 3 T 12',
@@ -49,6 +50,7 @@ export function trackHalfLength(variant: G3Variant) {
 
 export function expressRadius(key: string | undefined, fallback: number) {
   if (key === 'p31') return P31.radius;
+  if (key === 'p1') return P1.radius;
   if (key === 'p2') return P2.radius;
   if (key === 'p32') return P32.radius;
   return key && Object.hasOwn(expressGeometry, key)

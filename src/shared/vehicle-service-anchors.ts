@@ -22,7 +22,7 @@ import { dxiServicePoints } from './dxi-geometry';
 import { ptlEntries, ptlServicePoints } from './ptl-geometry';
 import { s36ServicePoints, S36 } from './s36-geometry';
 import { t18Entries, t18ServicePoints } from './t18-geometry';
-import { s1ServicePoints, S1, P2, P2M, P32 } from './s1-geometry';
+import { s1ServicePoints, S1, P1, P2, P2M, P32 } from './s1-geometry';
 import {
   s3ServicePoints,
   S3,
@@ -126,6 +126,7 @@ const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische S 9': s9ServicePoints('water'),
   'Preußische P 3.1': s1ServicePoints('water'),
   'Mecklenburgische P 3.1': s1ServicePoints('water'),
+  'Preußische P 1': s1ServicePoints('water', P1),
   'Preußische P 2': s1ServicePoints('water', P2),
   'Mecklenburgische P 2': s1ServicePoints('water', P2M),
   'Preußische P 3.2': s1ServicePoints('water', P32),
@@ -180,6 +181,7 @@ const MODEL_LENGTHS: Readonly<Record<string, number>> = {
   'Preußische S 9': S9_LENGTH,
   'Preußische P 3.1': S1.length,
   'Mecklenburgische P 3.1': S1.length,
+  'Preußische P 1': P1.length,
   'Preußische P 2': P2.length,
   'Mecklenburgische P 2': P2M.length,
   'Preußische P 3.2': P32.length,

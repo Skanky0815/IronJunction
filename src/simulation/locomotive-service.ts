@@ -191,6 +191,11 @@ const prussianServices: Record<string, ServiceClass> = {
     categories: ['Msdz', 'Dg'],
     info: 'Fünffach gekuppelte Güterzuglok mit geringer Achslast. Auf Hauptbahnen vor schweren Güterzügen, vereinzelt auch vor Personenzügen.',
   },
+  'P 1': {
+    categories: ['P', 'Lz'],
+    tractiveEffort: 57,
+    info: 'Für leichte Personenzüge bis 70 km/h. Der dreiachsige Tender fasst 10,5 m³ Wasser und 4 t Kohle.',
+  },
   'P 2': {
     categories: ['P', 'Lz'],
     tractiveEffort: 48,

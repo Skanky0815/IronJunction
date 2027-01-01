@@ -1,5 +1,6 @@
 import {
   S1 as g,
+  P1,
   P2,
   P2M,
   P31M,
@@ -114,18 +115,20 @@ function runningAnchors(
   return result;
 }
 
-const early = (g: SingleLeadingGear) => g === P2 || g === P2M;
+const early = (g: SingleLeadingGear) => g === P1 || g === P2 || g === P2M;
 const shift = (g: SingleLeadingGear) => P32.half - g.half;
 const shuntModel = (gear: SingleLeadingGear) =>
   gear === P31M
     ? 'Mecklenburgische P 3.1'
     : gear === P2M
       ? 'Mecklenburgische P 2'
-      : gear === P2
-        ? 'Preußische P 2'
-        : gear === P32
-          ? 'Preußische P 3.2'
-          : 'Preußische S 1';
+      : gear === P1
+        ? 'Preußische P 1'
+        : gear === P2
+          ? 'Preußische P 2'
+          : gear === P32
+            ? 'Preußische P 3.2'
+            : 'Preußische S 1';
 function tenderAnchors(g: SingleLeadingGear) {
   const result: Record<string, Vec3> = {
     'water:center': g.water,
@@ -213,10 +216,10 @@ function tenderComponents(
   gear: SingleLeadingGear,
 ) {
   const base = early(gear) ? P32 : gear;
-  const parts: Part[] = moving ? [] : [tenderFrame(base)];
+  const parts: Part[] = moving ? [] : [tenderFrame(base, gear === P1)];
   if (variant !== 'chassis') {
     parts.push(waterLid(m.water, base), ...tenderDoors(m.tenderDoors, base));
-    if (!moving) parts.push(...tenderBody(base));
+    if (!moving) parts.push(...tenderBody(base, gear === P1));
   }
   if (!early(gear)) return parts;
   return parts.map((p) => ({
@@ -349,6 +352,10 @@ export const placedP32MovingParts = (
   m: S1Motion,
   v: G3Variant,
 ) => placedP32Parts(angle, v, m, true).filter((p) => p.shapes.length);
+export const placedP1Parts: typeof placedP2Parts = (a, v, m, moving) =>
+  placedS1Parts(a, v, m, moving, 'p1');
+export const placedP1MovingParts = (angle: number, m: S1Motion, v: G3Variant) =>
+  placedP1Parts(angle, v, m, true).filter((p) => p.shapes.length);
 export const placedP2Parts = (
   angle = 0,
   variant: G3Variant = 'model',

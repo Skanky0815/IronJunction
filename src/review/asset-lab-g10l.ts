@@ -43,6 +43,7 @@ import {
   p42Vehicle,
   p31MVehicle,
   p31Vehicle,
+  p1Vehicle,
   p2Vehicle,
   p2MVehicle,
   p32Vehicle,
@@ -139,6 +140,7 @@ const families = {
   p42: { name: 'P 4.2', tender: '2’2’ T 16', vehicle: p42Vehicle },
   p31m: { name: 'M.F.F.E. · P 3.1', tender: '3 T 12', vehicle: p31MVehicle },
   p2m: { name: 'M.F.F.E. · P 2', tender: '3 T 10,5', vehicle: p2MVehicle },
+  p1: { name: 'P 1', tender: '3 T 10,5', vehicle: p1Vehicle },
   p2: { name: 'P 2', tender: '3 T 10,5', vehicle: p2Vehicle },
   p32: { name: 'P 3.2', tender: '3 T 10,5', vehicle: p32Vehicle },
   p31: { name: 'P 3.1', tender: '3 T 12', vehicle: p31Vehicle },
@@ -280,6 +282,7 @@ function labDrawing(asset: LabAsset) {
   if (early) return earlyDrawing(early);
   if (region) return regionalDrawings[region];
   if (isLabG12(asset)) return createG12;
+  if (definition(asset.kind).object?.type === 'p1') return single.createP1;
   if (definition(asset.kind).object?.type === 'p2') return single.createP2;
   if (definition(asset.kind).object?.type === 'p32') return single.createP32;
   if (definition(asset.kind).object?.type === 'p31') return single.createP31;

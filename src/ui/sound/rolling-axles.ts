@@ -10,7 +10,7 @@ import { XVIIIH } from '../../shared/xviiih-geometry';
 import { BAY55 } from '../../shared/bay55-geometry';
 import { G34H } from '../../shared/g34h-geometry';
 import { P35N } from '../../shared/p35n-geometry';
-import { P31, P2, P2M, P32, S1 } from '../../shared/s1-geometry';
+import { P31, P1, P2, P2M, P32, S1 } from '../../shared/s1-geometry';
 import { p42Entries } from '../../shared/p42-family';
 import {
   S3,
@@ -184,6 +184,7 @@ for (const [model, g] of Object.entries({
   'Preußische S 1': S1,
   'Preußische P 3.1': P31,
   'Mecklenburgische P 3.1': P31,
+  'Preußische P 1': P1,
   'Preußische P 2': P2,
   'Mecklenburgische P 2': P2M,
   'Preußische P 3.2': P32,

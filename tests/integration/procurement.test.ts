@@ -402,6 +402,23 @@ describe('Fahrzeugbeschaffung', () => {
       expect(validateSave(s)).toEqual(s);
     },
   );
+  it('trennt die Nummern der gekauften P 1 und der Streckenloks', () => {
+    const s = rich();
+    const model = 'Preußische P 1';
+    expect(classAssignment(s, model).number).toBe('P 1 · 2102');
+    const orders = [buy(s, model), buy(s, model)];
+    applyCommand(s, { type: 'requestFreight' });
+    orders.forEach(({ id }, i) => {
+      expect(s.vehicles[id]).toMatchObject({
+        model,
+        length: 14.776,
+        water: 10500,
+        fuel: 4000,
+        number: 'P 1 · ' + (2101 + 2 * i),
+      });
+    });
+    expect(validateSave(s)).toEqual(s);
+  });
   it('trennt die Nummern der gekauften S 10.2 und der Streckenloks', () => {
     const s = rich();
     const model = 'Preußische S 10.2';

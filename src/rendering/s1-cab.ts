@@ -1,4 +1,4 @@
-import { panelFrame } from './prussian-panel';
+import { panelContour, panelFrame } from './prussian-panel';
 import { point } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
 import { CAB_GLASS_ALPHA } from './p8-cab-front';
@@ -14,19 +14,28 @@ const corners = [
   [1, 1],
   [-1, 1],
 ];
-function windowCorners(x: number, s: number, openRear = false) {
+function windowCorners(
+  x: number,
+  s: number,
+  openRear = false,
+  high = head,
+  low = sill,
+  span = width,
+) {
   const y = s * 1.35;
   return corners
     .map(([dx, dz], i) => {
       const arc = Array.from({ length: 5 }, (_, k) => {
         const a = Math.PI + ((i + k / 4) * Math.PI) / 2;
         return point(
-          x + width / 2 + dx * 0.095 + 0.085 * Math.cos(a),
+          x + span / 2 + dx * (span / 2 - 0.085) + 0.085 * Math.cos(a),
           y,
-          (sill + head) / 2 + dz * 0.28 + 0.085 * Math.sin(a),
+          (low + high) / 2 +
+            dz * ((high - low) / 2 - 0.085) +
+            0.085 * Math.sin(a),
         );
       });
-      const corner = point(x + (dx > 0 ? width : 0), y, dz > 0 ? head : sill);
+      const corner = point(x + (dx > 0 ? span : 0), y, dz > 0 ? high : low);
       if (s < 0) arc.reverse();
       return surface([corner, ...arc], c.green);
     })
@@ -70,10 +79,54 @@ function side(s: number, passenger: boolean) {
   ]);
 }
 
-export function cabSides(passenger = false) {
+export const ruhrPanelX = (-1.04 + 0.446) / 2;
+function ruhrPanel(s: number) {
+  const x = ruhrPanelX,
+    w = 0.65,
+    a = 1.32,
+    b = 2.035,
+    d = 0.075;
+  return panelContour(
+    [
+      [x - w + d, a],
+      [x + w - d, a],
+      [x + w, a + d],
+      [x + w, b - d],
+      [x + w - d, b],
+      [x - w + d, b],
+      [x - w, b - d],
+      [x - w, a + d],
+    ],
+    s * 1.355,
+    0.048,
+  );
+}
+
+function ruhrSide(s: number) {
+  const high = 3.08,
+    low = 2.27;
+  const wall = (x: number, w: number, z: number, h: number) =>
+    box(x, s * 1.33 - 0.02, z, w, 0.04, h, c.green);
+  return g3Part('cab-side:' + s, [
+    ...ruhrPanel(s),
+    wall(-1.04, 1.486, 1.23, low - 1.23),
+    wall(-0.53, 0.41, low, high - low),
+    wall(0.26, 0.186, low, high - low),
+    wall(-0.53, 0.976, high, 3.49 - cabDrop - high),
+    wall(-1.04, 0.51, high + 0.04, 3.45 - cabDrop - high),
+    ...windowCorners(-1.04, s, true, high + 0.04, low, 0.51),
+    ...windowCorners(-0.12, s, false, high, low, 0.38),
+    {
+      ...box(-0.12, s * 1.33 - 0.005, low, 0.38, 0.01, high - low, c.glass),
+      alpha: CAB_GLASS_ALPHA,
+    },
+    box(-1.04, s * 1.35 - 0.02, 2.12, 1.486, 0.04, 0.035, c.greenLight),
+  ]);
+}
+
+export function cabSides(passenger = false, ruhr = false) {
   return [
-    side(-1, passenger),
-    side(1, passenger),
+    ...[-1, 1].map((s) => (ruhr ? ruhrSide(s) : side(s, passenger))),
     g3Part('whistle', [
       tube(
         point(0.56, 0.2, 2.6),

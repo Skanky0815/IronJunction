@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { P2, P31, P32 } from '../../src/shared/s1-geometry';
+import { P1, P2, P31, P32 } from '../../src/shared/s1-geometry';
 import {
   placedP31Parts,
+  placedP1Parts,
+  placedP1MovingParts,
   placedP2Parts,
   placedP32Parts,
   placedP2MovingParts,
@@ -11,11 +13,17 @@ import {
 } from '../../src/rendering/s1-model';
 import { assemblyAnchor } from '../../src/rendering/modular/assembly';
 import { steamPoints } from '../../src/rendering/steam/steam-points';
-import { p2Vehicle, p31Vehicle, p32Vehicle } from '../../src/review/s3-vehicle';
+import {
+  p1Vehicle,
+  p2Vehicle,
+  p31Vehicle,
+  p32Vehicle,
+} from '../../src/review/s3-vehicle';
 import { axlesOf } from '../../src/ui/sound/rolling-hearing';
 
 describe.each([
   ['p31', P31, p31Vehicle, placedP31Parts, placedP31MovingParts],
+  ['p1', P1, p1Vehicle, placedP1Parts, placedP1MovingParts],
   ['p2', P2, p2Vehicle, placedP2Parts, placedP2MovingParts],
   ['p32', P32, p32Vehicle, placedP32Parts, placedP32MovingParts],
 ] as const)('%s', (key, gear, make, place, move) => {

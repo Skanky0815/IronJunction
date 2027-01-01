@@ -40,12 +40,7 @@ import { placedG10El } from '../../rendering/g10l-drawing';
 import { placedG10lParts } from '../../rendering/g10l-model';
 import { placedP8Parts } from '../../rendering/p8-model';
 import { placedS9Parts } from '../../rendering/s9-model';
-import {
-  placedS1Parts,
-  placedP31Parts,
-  placedP2Parts,
-  placedP32Parts,
-} from '../../rendering/s1-model';
+import * as single from '../../rendering/s1-model';
 import {
   placedS3Parts,
   placedS4Parts,
@@ -263,12 +258,13 @@ const LOCOS: [string, string, Builder][] = [
     ],
   ),
   ['s9', 'S 9', () => placedS9Parts()],
-  ['p31', 'P 3.1', () => placedP31Parts()],
+  ['p31', 'P 3.1', () => single.placedP31Parts()],
   ['p31m', 'M.F.F.E. · P 3.1', () => placedP31MParts()],
   ['p2m', 'M.F.F.E. · P 2', () => placedP2MParts()],
-  ['p2', 'P 2', () => placedP2Parts()],
-  ['p32', 'P 3.2', () => placedP32Parts()],
-  ['s1', 'S 1', () => placedS1Parts()],
+  ['p1', 'P 1', () => single.placedP1Parts()],
+  ['p2', 'P 2', () => single.placedP2Parts()],
+  ['p32', 'P 3.2', () => single.placedP32Parts()],
+  ['s1', 'S 1', () => single.placedS1Parts()],
   ['s3', 'S 3', () => placedS3Parts()],
   ['s4', 'S 4', () => placedS4Parts()],
   ['s6', 'S 6', () => placedS6Parts()],

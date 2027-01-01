@@ -2,7 +2,7 @@ import { XVIIIH, xviiihOffset } from '../shared/xviiih-geometry';
 import { BAY55, bay55Offset } from '../shared/bay55-geometry';
 import { G34H, g34hOffset } from '../shared/g34h-geometry';
 import { P35N, p35nOffset } from '../shared/p35n-geometry';
-import { P2, P2M, P32 } from '../shared/s1-geometry';
+import { P1, P2, P2M, P32 } from '../shared/s1-geometry';
 import { p42Entries } from '../shared/p42-family';
 import { p8Entries } from '../shared/p8-geometry';
 import { earlyEntries, g12Entries } from '../shared/g12-family';
@@ -53,6 +53,7 @@ const OFFSETS: Record<string, (unit: Unit) => number> = {
   'Preußische S 9': s9DisplayOffset,
   'Preußische P 3.1': s1DisplayOffset,
   'Mecklenburgische P 3.1': s1DisplayOffset,
+  'Preußische P 1': (unit) => s1DisplayOffset(unit, P1),
   'Preußische P 2': (unit) => s1DisplayOffset(unit, P2),
   'Mecklenburgische P 2': (unit) => s1DisplayOffset(unit, P2M),
   'Preußische P 3.2': (unit) => s1DisplayOffset(unit, P32),
