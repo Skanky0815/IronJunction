@@ -58,7 +58,7 @@ it.each(stationKeys)(
   30000,
 );
 
-it('gewichtet den gemeinsamen Lagerplatz nach Kapazitäten und trennt gleiche Waren anderer Betriebe', () => {
+it('trennt die Waren des Ladehofs untereinander und von den Hafenbetrieben', () => {
   const s = startStation('westhafen', false);
   const visible = { waterfrontBuilding: 'complete' };
   const get = (id: string) =>
@@ -67,9 +67,11 @@ it('gewichtet den gemeinsamen Lagerplatz nach Kapazitäten und trennt gleiche Wa
   for (const store of industryState(s, 'g4').stores) store.amount = 0;
   expect(get('yard').key).toBe('0');
   storeState(s, 'g4', 'Seefisch')!.amount = 30;
-  expect(get('yard').key).toBe('1');
+  expect(get('yardFish').key).toBe('3');
   storeState(s, 'g4', 'Kohle')!.amount = 120;
-  expect(get('yard').key).toBe('2');
+  expect(get('yardCoal').key).toBe('3');
+  expect(get('yard').key).toBe('0');
+  expect(get('yardFish').key).toBe('3');
   expect(get('fish').key).toBe(before);
   expect(visibleStocks(s, {})).toEqual([]);
 }, 30000);

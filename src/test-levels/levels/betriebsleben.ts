@@ -22,6 +22,7 @@ const cases = [
   ['westhafen', 'kartoffeln', 'Lebensmittelschuppen F2'],
   ['westhafen', 'kisten', 'Frachtkai L1'],
   ['westhafen', 'kohle', 'Kohleverladung K2/K3'],
+  ['westhafen', 'hofkarre', 'G4 · Kartoffelsäcke'],
   ['westhafen', 'ladehof', 'Ladehof G4'],
   ['westhafen', 'fisch', 'Fischschuppen K1'],
 ] as const;

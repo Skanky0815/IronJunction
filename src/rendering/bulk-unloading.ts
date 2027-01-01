@@ -4,7 +4,7 @@ import { wicker } from './fish-basket';
 import type { BulkLoad } from './cargo-bed';
 import type { shovelSite } from './bulk-shoveling';
 
-function mound(load: BulkLoad, w: number, d: number, h: number) {
+export function mound(load: BulkLoad, w: number, d: number, h: number) {
   const rock = rockOf(load);
   const ring = (r: number, z: number) =>
     Array.from({ length: 16 }, (_, i) => {

@@ -1,3 +1,6 @@
+import { mound } from './bulk-unloading';
+import { fishBasket } from './fish-basket';
+import { freightSacks } from './freight-sacks';
 import type { Network } from '../shared/types';
 import type { StockDisplay, StockSlot } from '../levels/stock-displays';
 import {
@@ -20,6 +23,18 @@ function pileModel(material: Piles['material'], step: number): Part[] {
       return [
         { id: 'heap', origin: point(), shapes: coalHeap(step / STOCK_STEPS) },
       ];
+    case 'sacks':
+      return Array.from({ length: step * 2 }, (_, i) => ({
+        id: 'sacks' + i,
+        origin: point((i % 4) * 0.95, Math.floor(i / 4) * 0.68),
+        shapes: freightSacks(0, 0, 0, 'potatoes', 3),
+      }));
+    case 'fish':
+      return Array.from({ length: step * 2 }, (_, i) =>
+        fishBasket('fish' + i, point((i % 4) * 0.96, Math.floor(i / 4) * 0.86)),
+      );
+    case 'mound':
+      return [{ id: 'mound', origin: point(), shapes: yardCoal(step) }];
     case 'boards':
       return timberStack();
     case 'casks':
@@ -57,4 +72,8 @@ export function pileParts(
       angle: part.angle + site.angle,
     }));
   });
+}
+
+function yardCoal(step: number) {
+  return mound('coal', 1 + 0.36 * step, 0.65 + 0.12 * step, 0.35 * step);
 }

@@ -36,7 +36,8 @@ export type StockDisplay = {
   | {
       model: 'piles';
       sources: [StockSource];
-      material: 'boxes' | 'boards' | 'casks' | 'coal';
+      material:
+        'boxes' | 'boards' | 'casks' | 'coal' | 'sacks' | 'fish' | 'mound';
       origin: Origin;
       slots: StockSlot[];
     }

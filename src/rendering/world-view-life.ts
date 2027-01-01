@@ -1,3 +1,4 @@
+import { graze } from './pasture-life';
 import { createPlatformLife } from './world-view-platform';
 import type { GameState } from '../shared/types';
 import type { WorldContext, CameraView } from './world-view-types';
@@ -84,6 +85,7 @@ export function createWorkLife(ctx: WorldContext) {
   const platform = createPlatformLife(ctx);
   return (s: GameState, view: CameraView, time: number, reduced: boolean) => {
     let changed = platform(s, view, reduced);
+    changed = graze(ctx, view, s.paused ? s.time : time, reduced) || changed;
     for (const scene of scenes)
       changed = scene(s, view, time, reduced) || changed;
     return changed;

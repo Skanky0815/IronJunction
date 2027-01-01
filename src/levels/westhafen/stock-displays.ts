@@ -61,26 +61,29 @@ export const harbourDisplays: StockDisplay[] = [
     sources: [source('k2', 'Kohle')],
     slots: row(COAL_PIVOTS, 0, 0.038),
   },
-  {
-    id: 'yard',
+  yardDisplay('yard', 'Stückgut', 'boxes', [2, 3]),
+  yardDisplay('yardFish', 'Seefisch', 'fish', [0]),
+  yardDisplay('yardBags', 'Kartoffeln', 'sacks', [1, 4]),
+  yardDisplay('yardBoards', 'Schnittholz', 'boards', [5, 6]),
+  yardDisplay('yardCoal', 'Kohle', 'mound', [7]),
+];
+function yardDisplay(
+  id: string,
+  goods: Parameters<typeof source>[1],
+  material: Extract<StockDisplay, { model: 'piles' }>['material'],
+  indices: number[],
+): StockDisplay {
+  return {
+    id,
     building,
     model: 'piles',
-    material: 'boxes',
+    material,
     origin: 'world',
-    sources: [
-      source(
-        'g4',
-        'Seefisch',
-        'Schnittholz',
-        'Kartoffeln',
-        'Kohle',
-        'Stückgut',
-      ),
-    ],
+    sources: [source('g4', goods)],
     slots: row(
-      yard.map((x) => x - 12),
+      indices.map((i) => yard[i] - 12),
       YARD_ORIGIN.y,
       0.8,
     ),
-  },
-];
+  };
+}

@@ -171,3 +171,10 @@ export const potatoRun = sackRun(
   'potatoes',
 );
 export const grainRun = sackRun('getreide', point(), 9.6, 'grain');
+
+export const yardBags = sackRun(
+  'hofkarre',
+  point(221, 81, 0.038),
+  6,
+  'potatoes',
+);

@@ -124,6 +124,7 @@ const scenes = [
   ['farmSort', 'LS', 'Landrampe · Kartoffeln sortieren'],
   ['food', 'LE', 'Lebensmittelschuppen F2 · Kartoffelsortierung'],
   ['coalYard', 'KO', 'Kohleverladung K2/K3 · Schubkarre am Bansen'],
+  ['yardBags', 'HK', 'Ladehof G4 · Kartoffelsäcke'],
   ['yard', 'LH', 'Ladehof G4 · Stückgut mit Sackkarre'],
   ['quay', 'KA', 'Frachtkai L1 · Kisten und Ladungskontrolle'],
 ];

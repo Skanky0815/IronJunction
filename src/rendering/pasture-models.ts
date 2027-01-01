@@ -1,3 +1,4 @@
+import { mountGrazer } from './pasture-life';
 import { pastureKind } from '../levels/scenery';
 import { createGpuStaticTemplate } from './gpu/gpu-static-template';
 import { placeAssembly, point, type Part } from './modular/assembly';
@@ -107,9 +108,25 @@ export function drawPastures(
   paddocks: number[][],
   stacks: number[][],
 ) {
-  paddocks.forEach(([x, y, w, d], i) =>
-    group(ctx, x, y, [...fence(w, d), ...stock(w, d, i)]),
-  );
+  paddocks.forEach(([x, y, w, d], i) => {
+    const herd = stock(w, d, i);
+    const kind = pastureKind(i);
+    if (kind !== 'pasture-sheep' && Math.min(w, d) >= 10) {
+      const first = herd.shift()!;
+      mountGrazer(
+        ctx,
+        kind === 'pasture-horse',
+        i,
+        x + first.origin.x,
+        y + first.origin.y,
+        first.yaw,
+      );
+    }
+    group(ctx, x, y, [...fence(w, d), ...herd]);
+  });
+  drawStacks(ctx, stacks);
+}
+function drawStacks(ctx: WorldContext, stacks: number[][]) {
   for (const [x, y, n] of stacks) {
     group(
       ctx,

@@ -41,12 +41,25 @@ function body(horse: boolean, coat: number, seed: number) {
   );
 }
 
-function legs(horse: boolean, coat: number, side: number) {
+function legs(horse: boolean, coat: number, side: number, walk = 0) {
   return sides.flatMap((dir) => {
     const x = dir * 0.53,
       y = side * 0.19;
-    const ankle = point(x + dir * side * 0.085, y, 0.14);
-    const knee = point(x + (dir < 0 ? -0.13 : 0.01), y, 0.49);
+    const u = Math.max(
+      0,
+      Math.min(1, walk - (side > 0 ? 1 : 0) - (dir > 0 ? 0.5 : 0)),
+    );
+    const stride = 0.34 * (u * u * (3 - 2 * u) - walk / 2.5);
+    const ankle = point(
+      x + dir * side * 0.085 + stride,
+      y,
+      0.14 + 0.09 * Math.sin(Math.PI * u),
+    );
+    const knee = point(
+      x + (dir < 0 ? -0.13 : 0.01) + stride * 0.5,
+      y,
+      0.49 + 0.04 * Math.sin(Math.PI * u),
+    );
     const thigh = point(x + (dir < 0 ? 0.075 : 0), y, 0.81);
     return [
       tube(point(x, y, horse ? 1.22 : 1.05), thigh, 0.137, coat),
@@ -57,17 +70,18 @@ function legs(horse: boolean, coat: number, side: number) {
   });
 }
 
-function head(horse: boolean, coat: number, grazing: boolean) {
+function head(horse: boolean, coat: number, grazing: number) {
   const base = point(0.5, 0, horse ? 1.35 : 1.13);
+  const high = horse ? 1.86 : 1.31;
   const poll = point(
-    horse ? 1.02 : 0.98,
+    (horse ? 1.02 : 0.98) + 0.23 * Math.sin(Math.PI * grazing),
     0,
-    grazing ? 0.56 : horse ? 1.86 : 1.31,
+    high + (0.56 - high) * grazing,
   );
   const nose = point(
-    poll.x + (grazing ? 0.15 : horse ? 0.38 : 0.31),
+    poll.x + 0.15 + (horse ? 0.23 : 0.16) * (1 - grazing),
     0,
-    poll.z - (grazing ? 0.43 : 0.32),
+    poll.z - 0.32 - 0.11 * grazing,
   );
   const shapes: Shapes = [
     tube(base, poll, horse ? 0.18 : 0.19, coat),
@@ -114,24 +128,38 @@ function horn(s: number, poll: Vec3) {
     white,
   );
 }
-function animal(horse: boolean, seed: number) {
-  const coat = horse
+function coatColor(horse: boolean, seed: number) {
+  return horse
     ? [0x875238, 0x55382b, 0xb47743][seed % 3]
     : seed % 3 === 2
       ? 0x924931
       : dark;
-  const tail = point(-0.99, 0.05, 0.52);
+}
+export function animal(
+  horse: boolean,
+  seed: number,
+  grazing = seed % 2,
+  walk = 0,
+  swish = 0,
+) {
+  const coat = coatColor(horse, seed);
+  const tail = point(-0.99, 0.05 + 0.31 * swish, 0.52 + 0.08 * swish ** 2);
   return [
     ...body(horse, coat, seed),
-    ...head(horse, coat, seed % 2 === 1),
-    ...sides.flatMap((s) => legs(horse, coat, s)),
+    ...head(horse, coat, grazing),
+    ...sides.flatMap((s) => legs(horse, coat, s, walk)),
     tube(
       point(-0.75, 0, horse ? 1.46 : 1.27),
       tail,
       horse ? 0.083 : 0.022,
       horse ? dark : white,
     ),
-    tube(tail, point(-1.04, 0.1, 0.31), 0.043, dark),
+    tube(
+      tail,
+      point(-1.04, 0.1 + 0.44 * swish, 0.31 + 0.12 * swish ** 2),
+      0.043,
+      dark,
+    ),
   ];
 }
 

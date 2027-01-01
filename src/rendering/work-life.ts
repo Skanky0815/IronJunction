@@ -1,7 +1,7 @@
 import { platformExample } from './platform-life';
 import { coalDealer } from './coal-dealer-life';
 import { skids, crosscut, logDispatch } from './timber-yard-life';
-import { grainRun, potatoRun } from './sack-run';
+import { grainRun, potatoRun, yardBags } from './sack-run';
 import { shedCart, rampCart } from './parcel-stacking';
 import { dispatchSites } from './dispatch-sites';
 import { bricks, street } from './ramp-life';
@@ -90,7 +90,13 @@ export type Workplace = Cycle & {
   anchor: BuildingSite;
   focus: Vec3;
 };
-const docksById: Record<string, Cycle> = { fish, ...docks, coalYard, yard };
+const docksById: Record<string, Cycle> = {
+  fish,
+  ...docks,
+  coalYard,
+  yard,
+  yardBags,
+};
 function workConfig(n: Network, display: StockDisplay) {
   if (display.model === 'mill')
     return {
@@ -131,8 +137,8 @@ export function workplaces(n: Network) {
     const site = level.sites.find((i) => i.id === source.site);
     if (!site || !anchor) continue;
     const recipe = site.recipes.findIndex((r) =>
-      display.id === 'yard'
-        ? r.inputs.some((i) => i.commodity === 'Stückgut')
+      site.report === 'receiving'
+        ? r.inputs.some((i) => source.goods.includes(i.commodity))
         : r.outputs.some((o) => source.goods.includes(o.commodity)),
     );
     if (recipe < 0) continue;
@@ -231,6 +237,7 @@ export const workExamples = {
   logDispatch,
   grainRun,
   potatoRun,
+  yardBags,
   farmSort,
   shed,
   mail,
