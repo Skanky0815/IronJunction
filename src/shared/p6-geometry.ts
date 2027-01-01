@@ -30,8 +30,8 @@ export function passengerSix(tender: Tender) {
     runningBoardZ: 1.84,
     rodLength: 2.17,
     cylinder: { x: 4.96, y: 1.155, z: 0.414 },
-    valve: { x: 0.44, y: 0.12, z: 3.85 },
+    valve: { x: 0.44, y: 0.12, z: 3.65 },
     chimney: { x: 6.25, y: 0, z: 4.28 },
-    sand: { x: 4.31, y: 0, z: 3.67 },
+    sand: { x: 4.31, y: 0, z: 3.47 },
   };
 }

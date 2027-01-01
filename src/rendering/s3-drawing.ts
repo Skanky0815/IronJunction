@@ -177,7 +177,7 @@ export const XIIH2_PLAQUES: Plaque[] = [
 export const createXIIH2: typeof createS51 = (m, a, s, v, n = 'XII H2 · 651') =>
   createS3(m, a, s, v, n, 'xiih2');
 export const P6_PLAQUES: Plaque[] = [
-  ['front', 6.45, 0.8, 2.77],
+  ['front', 6.45, 0.835, 2.62],
   ['emblem', -1.36, 1.362, 1.99],
   ['cab', -1.36, 1.362, 1.73],
   ['emblem', -5.86, 1.38, 2],
