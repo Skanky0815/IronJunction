@@ -49,6 +49,7 @@ import {
   p32Vehicle,
   viiiv1Vehicle,
   s2Vehicle,
+  s7Vehicle,
   p6Vehicle,
   xiih2Vehicle,
   p41Vehicle,
@@ -83,13 +84,12 @@ import type { LabView } from './asset-lab-drawing';
 import { restoreNature, retainNature } from './asset-lab-nature-cache';
 import { objectPreview, type PreviewSpec } from './asset-lab-preview-model';
 import type { LabAsset, LabState } from './asset-lab-state';
-function setupKey() {
-  return new URLSearchParams(globalThis.location?.search).get('setup');
-}
+const setupKey = () => new URLSearchParams(globalThis.location?.search).get('setup');
 function g12Page() {
-  const key = setupKey();
-  return ['g121-vergleich', 'g121-elsass', 'g12', 'g12-vergleich'].includes(key ?? '') ||
-    modelRegions.some((r) => key === 'g12-' + r)
+  const key = setupKey() ?? '';
+  return ['g121-vergleich', 'g121-elsass', 'g12', 'g12-vergleich'].includes(
+    key,
+  ) || modelRegions.some((r) => key === 'g12-' + r)
     ? key
     : null;
 }
@@ -145,6 +145,7 @@ const families = {
   p31: { name: 'P 3.1', tender: '3 T 12', vehicle: p31Vehicle },
   viiiv1: { name: 'VIII V1', tender: 'sä 3 T15', vehicle: viiiv1Vehicle },
   s2: { name: 'S 2', tender: 'pr 3 T 15', vehicle: s2Vehicle },
+  s7: { name: 'S 7', tender: 'pr 2′2′ T 21,5', vehicle: s7Vehicle },
   p6: { name: 'P 6', tender: 'pr 2′2′ T16', vehicle: p6Vehicle },
   xiih2: { name: 'XII H2', tender: 'sä 2′2′ T16', vehicle: xiih2Vehicle },
   p41: { name: 'P 4.1', tender: '3 T 15', vehicle: p41Vehicle },
@@ -290,17 +291,17 @@ function labDrawing(asset: LabAsset) {
   return labExpress(asset);
 }
 function labExpress(asset: LabAsset) {
+  const key = asset.kind.replace(/^loco:/, '').split('-model:')[0];
   if (isLabS6(asset)) return express.createS6;
-  if (/^(loco:s102$|s102-model:)/.test(asset.kind)) return express.createS102;
+  if (key === 's102') return express.createS102;
   if (asset.kind.startsWith('s10-model:')) return express.createS10;
-  if (/^(loco:s101b$|s101b-model:)/.test(asset.kind))
-    return express.createBorries;
-  if (/^(loco:s101el$|s101el-model:)/.test(asset.kind))
-    return express.createS101El;
-  if (/^(loco:s101$|s101-model:)/.test(asset.kind)) return express.createS101;
+  if (key === 's101b') return express.createBorries;
+  if (key === 's101el') return express.createS101El;
+  if (key === 's101') return express.createS101;
   if (asset.kind.startsWith('viiiv1-model:')) return express.createVIIIV1;
-  if (/^(loco:s2$|s2-model:)/.test(asset.kind)) return express.createS2;
-  if (/^(loco:p6$|p6-model:)/.test(asset.kind)) return express.createP6;
+  if (key === 's2') return express.createS2;
+  if (key === 's7') return express.createS7;
+  if (key === 'p6') return express.createP6;
   if (asset.kind.startsWith('xiih2-model:')) return express.createXIIH2;
   if (asset.kind.startsWith('p41-model:')) return express.createP41;
   if (isLabP42(asset)) return express.regionalP42(asset.kind.split('-')[0]);
@@ -308,13 +309,11 @@ function labExpress(asset: LabAsset) {
   if (asset.kind.startsWith('s52o-model:')) return express.createS52O;
   if (isLabS3O(asset)) return express.createS3O;
   if (isLabS52(asset)) return express.createS52;
-  if (/^(loco:s5el$|s5el-model:)/.test(asset.kind)) return express.createS5El;
+  if (key === 's5el') return express.createS5El;
   if (isLabS51(asset)) return express.createS51;
   if (isLabS4(asset)) return express.createS4;
-  if (asset.kind === 'loco:s3el' || asset.kind.startsWith('s3el-model:'))
-    return express.createS3El;
-  if (asset.kind === 'loco:s4el' || asset.kind.startsWith('s4el-model:'))
-    return express.createS4El;
+  if (key === 's3el') return express.createS3El;
+  if (key === 's4el') return express.createS4El;
   if (isLabS3(asset)) return express.createS3;
   return isLabS1(asset) ? single.createS1 : createG10l;
 }

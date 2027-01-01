@@ -10,12 +10,13 @@ export function cabWindow(
   front: boolean,
   glazed: boolean,
   short = false,
+  width = 0.59,
 ) {
   const y = s * 1.35;
   const at = (u: number, z: number) =>
     front
       ? point(-0.32, s * (0.976 + u), z)
-      : point(x + u, y, short ? cabWindowZ(z) : z);
+      : point(x + (u * width) / 0.59, y, short ? cabWindowZ(z) : z);
   return windowShapes(at, front, glazed, front ? s < 0 : s > 0);
 }
 function windowShapes(

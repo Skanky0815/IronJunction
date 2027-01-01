@@ -83,6 +83,7 @@ export function erfurtTender(
   bare: boolean,
   spec = S4,
   customBody?: (back: number) => ReturnType<typeof g3Part>,
+  tankColor?: number,
 ) {
   const rear = spec.rear,
     base = chassis(spec),
@@ -95,7 +96,7 @@ export function erfurtTender(
     g3Part('tender-water-neck', waterNeck(), 'tender', point(-0.96)),
     g3Part(
       'tender-rear',
-      [...sides.flatMap(ladder), ...rearFittings()],
+      [...sides.flatMap(ladder), ...rearFittings(tankColor)],
       'tender',
       point(rear + 7.5),
     ),

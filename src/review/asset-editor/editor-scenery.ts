@@ -51,6 +51,7 @@ import {
   placedP42Parts,
   placedVIIIV1Parts,
   placedS2Parts,
+  placedS7Parts,
   placedP6Parts,
   placedXIIH2Parts,
   placedP41Parts,
@@ -278,6 +279,7 @@ const LOCOS: [string, string, Builder][] = [
   ['p42o', 'Oldenburgische P 4.2', () => passengerDrawing('p42o')[0]()],
   ['viiiv1', 'VIII V1', () => placedVIIIV1Parts()],
   ['s2', 'S 2', () => placedS2Parts()],
+  ['s7', 'S 7', () => placedS7Parts()],
   ['p6', 'P 6', () => placedP6Parts()],
   ['xiih2', 'XII H2', () => placedXIIH2Parts()],
   ['p41', 'P 4.1', () => placedP41Parts()],
@@ -371,15 +373,10 @@ const SCENERY: Row[] = [
   ],
 ];
 export function locoEditorAssets(): EditorAsset[] {
+  const variants = [{ id: 'standard', label: 'Standard' }];
   return LOCOS.map(([key, label, parts]) =>
     baseAsset(
-      {
-        id: `lok:${key}`,
-        label,
-        mark: label,
-        category: 'loks',
-        variants: [{ id: 'standard', label: 'Standard' }],
-      },
+      {id: `lok:${key}`,label,mark:label,category:'loks',variants},
       parts,
     ),
   );

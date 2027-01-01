@@ -419,6 +419,23 @@ describe('Fahrzeugbeschaffung', () => {
     });
     expect(validateSave(s)).toEqual(s);
   });
+  it('trennt die Nummern der gekauften S 7 und der Streckenloks', () => {
+    const s = rich();
+    const model = 'Preußische S 7';
+    expect(classAssignment(s, model).number).toBe('S 7 · 704');
+    const orders = [buy(s, model), buy(s, model)];
+    applyCommand(s, { type: 'requestFreight' });
+    orders.forEach(({ id }, i) => {
+      expect(s.vehicles[id]).toMatchObject({
+        model,
+        length: 18.405,
+        water: 21500,
+        fuel: 7000,
+        number: 'S 7 · ' + (703 + 2 * i),
+      });
+    });
+    expect(validateSave(s)).toEqual(s);
+  });
   it('trennt die Nummern der gekauften P 6 und der Streckenloks', () => {
     const s = rich();
     const model = 'Preußische P 6';

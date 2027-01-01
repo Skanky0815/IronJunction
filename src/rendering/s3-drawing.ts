@@ -19,16 +19,17 @@ import { Container } from './scene';
 import type { MaterialPalette } from './coal-materials';
 import { coachLayer } from './compartment-coach-paint';
 import { gpuActive } from './gpu/gpu-routing';
-import { addLocoPlates } from './loco-plate-lettering';
-import type { Plaque } from './loco-plate-lettering';
+import { addLocoPlates, type Plaque } from './loco-plate-lettering';
 import { attachG3Animation } from './g3-animation';
 import {
   placedS3Parts,
   placedS51Parts,
   placedVIIIV1Parts,
   placedS2Parts,
+  placedS7Parts,
   placedP6Parts,
   placedS2MovingParts,
+  placedS7MovingParts,
   placedP6MovingParts,
   placedXIIH2Parts,
   placedVIIIV1MovingParts,
@@ -77,7 +78,6 @@ export const S3_PLAQUES: Plaque[] = [
   ['emblem', -1.19, 1.362, 2.08],
   ['emblem', -5.144, 1.38, 1.86],
 ];
-
 export const S4_NUMBER = 'S 4 · 52';
 export const S4_PLAQUES: Plaque[] = [
   ['front', s4NumberMount.x, s4NumberMount.y, s4NumberMount.z],
@@ -161,15 +161,13 @@ export const VIIIV1_PLAQUES: Plaque[] = [
   ['cab', -1.54, 1.36, 1.94, { text: '', serial: true, height: 0.132 }],
   ['cab', -1.54, 1.36, 1.72, { text: 'VIII V1', height: 0.09 }],
 ];
-export function createVIIIV1(
-  materials: MaterialPalette,
-  angle = 0,
-  side = false,
-  variant: G3Variant = 'model',
-  number = 'VIII V1 · 146',
-) {
-  return createS3(materials, angle, side, variant, number, 'viiiv1');
-}
+export const createVIIIV1: typeof createS51 = (
+  m,
+  a,
+  s,
+  v,
+  n = 'VIII V1 · 146',
+) => createS3(m, a, s, v, n, 'viiiv1');
 export const XIIH2_PLAQUES: Plaque[] = [
   ['front', 6.9, 0.809, 3.165, { text: '', serial: true, height: 0.151 }],
   ['cab', -1.18, 1.36, 2.29, { text: 'K.Sächs.Sts.E.B.', height: 0.086 }],
@@ -186,6 +184,12 @@ export const S2_PLAQUES: Plaque[] = [
 ];
 export const createS2: typeof createS51 = (m, a, s, v, n = 'S 2 · 357') =>
   createS3(m, a, s, v, n, 's2');
+export const S7_PLAQUES: Plaque[] = [
+  ['front', 5.96, 0.764, 2.93], ['emblem', -1.12, 1.362, 2.1],
+  ['cab', -1.12, 1.362, 1.79], ['emblem', -5.86, 1.38, 2],
+];
+export const createS7: typeof createS51 = (m, a, s, v, n = 'S 7 · 703') =>
+  createS3(m, a, s, v, n, 's7');
 export const P6_PLAQUES: Plaque[] = [
   ['front', 6.45, 0.835, 2.62],
   ['emblem', -1.36, 1.362, 1.99],
@@ -196,6 +200,7 @@ export const createP6: typeof createS51 = (m, a, s, v, n = 'P 6 · 2124') =>
   createS3(m, a, s, v, n, 'p6');
 const drawings = {
   s2: [placedS2Parts, placedS2MovingParts, S2_PLAQUES],
+  s7: [placedS7Parts, placedS7MovingParts, S7_PLAQUES],
   p6: [placedP6Parts, placedP6MovingParts, P6_PLAQUES],
   s6: [placedS6Parts, placedS6MovingParts, S6_PLAQUES],
   s102: [placedS102Parts, placedS102MovingParts, S102_PLAQUES],

@@ -1,6 +1,6 @@
 import { flatRod } from './flat-rod';
 import { lentzGear } from './s52o-fittings';
-import { S52O, S102 } from '../shared/s3-geometry';
+import { S52O, S102, S7 } from '../shared/s3-geometry';
 import {
   P42,
   type expressGeometry,
@@ -38,6 +38,9 @@ export function wheels(rotation: number, moving: boolean, spec: RunningGear) {
     ...spec.leading.flatMap((x) =>
       wheel(x, 'leadingRadius' in spec ? spec.leadingRadius : 0.5, 'engine'),
     ),
+    ...('trailing' in spec
+      ? wheel(spec.trailing, spec.trailingRadius, 'engine')
+      : []),
     ...spec.tenderAxles.flatMap((x) => wheel(x, 0.5, 'tender')),
     ...[-1, 1].flatMap((s) => motion(s, rotation, spec)),
   ];
@@ -92,7 +95,7 @@ function motion(s: number, rotation: number, spec: RunningGear) {
       ),
       box(shoe.x - 0.125, y - 0.08, shoe.z - 0.09, 0.25, 0.16, 0.18, steel),
       tube(shoe, point(pistonX, y, shoe.z), 0.042, steel),
-      ...(spec === S52O ? lentzGear(pose) : valveGear(pose)),
+      ...(spec === S7 ? [] : spec === S52O ? lentzGear(pose) : valveGear(pose)),
     ]),
   ];
 }

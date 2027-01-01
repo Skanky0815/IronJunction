@@ -275,9 +275,9 @@ function tenderBody(oldenburg: boolean) {
   );
 }
 
-export function rearFittings() {
+export function rearFittings(tank: number = c.black) {
   return [
-    tube(point(-7.31, -0.68, 2.04), point(-7.31, 0.68, 2.04), 0.19, c.black),
+    tube(point(-7.31, -0.68, 2.04), point(-7.31, 0.68, 2.04), 0.19, tank),
     ...sides.flatMap((s) => [
       box(-7.36, s * 0.5 - 0.035, 1.82, 0.25, 0.07, 0.07, c.black),
       tube(

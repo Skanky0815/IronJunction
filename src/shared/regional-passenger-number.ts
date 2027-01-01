@@ -1,4 +1,5 @@
 export function regionalPassengerNumber(key: string, offset: number) {
+  if (key === 's7') return 'S 7 · ' + (703 + offset);
   if (key === 's2') return 'S 2 · ' + (357 + offset);
   if (key === 'p6') return 'P 6 · ' + (2124 + offset);
   if (key === 'p1') return 'P 1 · ' + (2101 + offset);

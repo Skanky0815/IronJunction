@@ -233,6 +233,11 @@ const prussianServices: Record<string, ServiceClass> = {
     tractiveEffort: 75,
     info: 'Für schnelle und leichte Züge im Flachland. Der Tender fasst 21,5 m³ Wasser. Bei schweren Zügen begrenzen die zwei Kuppelachsen die Zugkraft.',
   },
+  'S 7': {
+    categories: ['S', 'D', 'E', 'Lz'],
+    tractiveEffort: 75,
+    info: 'Vierzylinder-Verbundlok für schwere Schnellzüge im Flachland bis 110 km/h. Der Tender fasst 21,5 m³ Wasser und 7 t Kohle.',
+  },
   'S 10': {
     categories: ['S', 'D', 'E', 'Lz'],
     tractiveEffort: 110,

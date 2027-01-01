@@ -44,6 +44,8 @@ export const p31Vehicle = () =>
   preview('Preußische P 3.1', 'p31-1601', 'P 3.1 · 1601');
 export const s2Vehicle = () =>
   preview('Preußische S 2', 's2-357', 'S 2 · 357');
+export const s7Vehicle = () =>
+  preview('Preußische S 7', 's7-703', 'S 7 · 703');
 export const p6Vehicle = () =>
   preview('Preußische P 6', 'p6-2124', 'P 6 · 2124');
 export const xiih2Vehicle = () =>

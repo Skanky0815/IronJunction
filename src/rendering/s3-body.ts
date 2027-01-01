@@ -29,7 +29,7 @@ import { smokeboxFittings } from './g3-smokebox';
 import { squareHandleLamp } from './loco-lamp-shapes';
 import { turned } from './s9-hatches';
 const sides = [-1, 1];
-function roof() {
+export function expressRoof(rear = -3.04) {
   const z = (y: number) => 3.68 - 0.31 * (y / 1.41) ** 2;
   const at = (i: number, x: number) => {
     const y = (i * 2.82) / 16 - 1.41;
@@ -37,7 +37,7 @@ function roof() {
   };
   return Array.from({ length: 16 }, (_, i) => [
     surface(
-      [at(i, -3.04), at(i, -0.23), at(i + 1, -0.23), at(i + 1, -3.04)],
+      [at(i, rear), at(i, -0.23), at(i + 1, -0.23), at(i + 1, rear)],
       c.roof,
     ),
     surface(
@@ -49,7 +49,7 @@ function roof() {
       ],
       c.green,
     ),
-    ...[-3.04, -0.23].map((x) => tube(at(i, x), at(i + 1, x), 0.026, c.black)),
+    ...[rear, -0.23].map((x) => tube(at(i, x), at(i + 1, x), 0.026, c.black)),
   ]).flat();
 }
 export function cab(
@@ -72,7 +72,7 @@ export function cab(
         ],
         'xMin',
       ),
-      ...roof(),
+      ...expressRoof(),
       ...sides.flatMap(bracket),
       tube(point(-1.25, 0, 3.6), point(-1.25, 0, 3.89), 0.049, c.black),
     ]),
@@ -305,7 +305,17 @@ function sandLid(family: ExpressKey, x: number, z: number) {
           ],
           c.green,
         )
-      : [box(x - 0.335, -0.345, z - 0.045, 0.67, 0.69, 0.045, c.green)],
+      : [
+          box(
+            x - 0.335,
+            -0.345,
+            z - 0.045,
+            0.67,
+            0.69,
+            0.045,
+            family === 's7' ? c.black : c.green,
+          ),
+        ],
   );
 }
 

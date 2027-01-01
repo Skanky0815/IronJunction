@@ -1,3 +1,4 @@
+import { atlantic } from './s7-geometry';
 import { erfurtTwin } from './s2-geometry';
 import { passengerSix } from './p6-geometry';
 import { oldenburgExpress } from './oldenburg-express';
@@ -85,62 +86,24 @@ export const S4 = {
   coal: { x: -4.98, y: 0, z: 2.73 },
   sand: { x: 3.08, y: 0, z: 3.26 },
 };
-export function tenLamp(key: 's10' | 's101' | 's102' | 'xiih2' | 'p6' | 's2') {
-  const spec = expressGeometry[key];
-  return (end: number, side: number) => ({
-    ...s3Lamp(end, side, key),
-    x: (end > 0 ? spec.front : spec.rear) + spec.shift,
-  });
-}
-export function s6Lamp(end: number, side: number) {
-  return { ...s3Lamp(end, side), x: (end > 0 ? S6.front : S6.rear) + S6.shift };
-}
-export function p42Lamp(end: number, side: number) {
-  return {
-    ...s3Lamp(end, side),
-    x: (end > 0 ? P42.front : P42.rear) + P42.shift,
+export function tenLamp(key: ExpressKey) {
+  return (end: number, side: number) => {
+    const spec = expressGeometry[key];
+    return {
+      ...s3Lamp(end, side, key),
+      x: (end > 0 ? spec.front : spec.rear) + spec.shift,
+    };
   };
 }
-export function p41Lamp(end: number, side: number) {
-  return {
-    ...s3Lamp(end, side),
-    x: (end > 0 ? P41.front : P41.rear) + P41.shift,
-  };
-}
-export function p41oLamp(end: number, side: number) {
-  return {
-    ...s3Lamp(end, side),
-    x: (end > 0 ? P41O.front : P41O.rear) + P41O.shift,
-  };
-}
-export function s52oLamp(end: number, side: number) {
-  return {
-    ...s3Lamp(end, side),
-    x: (end > 0 ? S52O.front : S52O.rear) + S52O.shift,
-  };
-}
-export function s3oLamp(end: number, side: number) {
-  return {
-    ...s3Lamp(end, side),
-    x: (end > 0 ? S3O.front : S3O.rear) + S3O.shift,
-  };
-}
-export function s52Lamp(end: number, side: number) {
-  return {
-    ...s3Lamp(end, side),
-    x: (end > 0 ? S52.front : S52.rear) + S52.shift,
-  };
-}
-export function s51Lamp(end: number, side: number) {
-  return {
-    ...s3Lamp(end, side),
-    x: (end > 0 ? S51.front : S51.rear) + S51.shift,
-  };
-}
-export function s4Lamp(end: number, side: number) {
-  return { ...s3Lamp(end, side), x: (end > 0 ? S4.front : S4.rear) + S4.shift };
-}
-
+export const s6Lamp = tenLamp('s6');
+export const p42Lamp = tenLamp('p42');
+export const p41Lamp = tenLamp('p41');
+export const p41oLamp = tenLamp('p41o');
+export const s52oLamp = tenLamp('s52o');
+export const s3oLamp = tenLamp('s3o');
+export const s52Lamp = tenLamp('s52');
+export const s51Lamp = tenLamp('s51');
+export const s4Lamp = tenLamp('s4');
 const hannoverHalf = 17.65 / 2;
 const hannoverShift = hannoverHalf - half;
 export const S51 = {
@@ -376,6 +339,7 @@ export const P41O = oldenburgPassenger(P41);
 export const P6 = passengerSix(S4);
 export const expressGeometry = {
   s2: erfurtTwin(S3),
+  s7: atlantic(S4),
   p6: P6,
   p41o: P41O,
   s52o: S52O,
@@ -395,6 +359,7 @@ export const expressGeometry = {
 };
 export const xiih2Lamp = tenLamp('xiih2');
 export const S2 = expressGeometry.s2;
+export const S7 = expressGeometry.s7;
 export type ExpressKey = keyof typeof expressGeometry;
 export const s3oNumber = (serial: number, kind: 'purchase' | 'service') =>
   oldenburgNumber('s3o', serial, kind)!;

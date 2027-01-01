@@ -48,8 +48,7 @@ import { ModelLayer } from '../rendering/model-layer';
 import type { LabAsset, LabState } from './asset-lab-state';
 import { coalSetup, LABELS, localTarget } from './asset-lab-state';
 import { PLATFORM_CRANE_REACH } from '../simulation/water-cranes';
-import { craneTimeline } from '../rendering/water-crane-state';
-import type { CraneFrame } from '../rendering/water-crane-state';
+import { craneTimeline, type CraneFrame } from '../rendering/water-crane-state';
 import {
   CRANE_REACH,
   CRANE_OVERHEAD_PARTS,
@@ -88,8 +87,7 @@ export function labCraneFrame(a: LabAsset, state: LabState): CraneFrame {
   const preview = objectPreview(state, a);
   if (preview.elapsed === null) return rest;
   const cars = craneVehicles(a, state);
-  if (!cars[0]) return { ...rest, phase: 'unreachable' };
-  const target = localTarget(a, cars[0]);
+  const target = cars[0] && localTarget(a, cars[0]);
   if (!target) return { ...rest, phase: 'unreachable' };
   if (Math.abs(Math.hypot(target.x, target.y) - reach) > 0.6)
     return { ...rest, phase: 'unreachable' };
@@ -155,6 +153,7 @@ const modularEngines = [
   'p42',
   'viiiv1',
   's2',
+  's7',
   'p6',
   'xiih2',
   'p41',
@@ -391,7 +390,8 @@ function drawSpecialAsset(view: LabView, a: LabAsset, state: LabState) {
   return true;
 }
 const wagonLabels = () =>
-  townSetup() || gmlSetup() ||
+  townSetup() ||
+  gmlSetup() ||
   ssmlSetup() ||
   omkSetup() ||
   ommkSetup() ||

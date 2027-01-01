@@ -18,6 +18,7 @@ import {
   S51,
   VIIIV1,
   S2,
+  S7,
   P6,
   XIIH2,
   P41,
@@ -70,6 +71,7 @@ const express = new Map([
   ['Elsaß-Lothringische S 5', S5EL],
   ['Sächsische VIII V1', VIIIV1],
   ['Preußische S 2', S2],
+  ['Preußische S 7', S7],
   ['Preußische P 6', P6],
   ['Sächsische XII H2', XIIH2],
   ['Preußische P 4.1', P41],
@@ -182,7 +184,12 @@ for (const city of Object.values(cityLayouts))
 for (const [model, g] of express)
   layouts.set(
     model,
-    [...g.tenderAxles, ...g.drivers, ...g.leading].map((x) => x + g.shift),
+    [
+      ...g.tenderAxles,
+      ...g.drivers,
+      ...g.leading,
+      ...(g === S7 ? [S7.trailing] : []),
+    ].map((x) => x + g.shift),
   );
 for (const [model, g] of Object.entries({
   'Preußische S 1': S1,

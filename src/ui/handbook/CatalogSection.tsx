@@ -121,7 +121,7 @@ function Locomotives() {
     <li>
       <b>Lok.</b> Prüfe Zuglast, Preis, Unterhalt und Zugarten. Die S 1 fährt
       nur leer. Die S 2 zieht mit 15 m³ Wasser leichte Schnell-, Eil- und
-      Personenzüge bis 100 km/h. S 3, S 4, S 5, S 5.1, S 5.2, S 6, S 10, S 10.1,
+      Personenzüge bis 100 km/h. S 3, S 4, S 5, S 5.1, S 5.2, S 6, S 7, S 10, S 10.1,
       S 10.2 und VIII V1 ziehen Schnell- und Eilzüge. Die E.L. S 5 erreicht 100
       km/h und führt 18 m³ Wasser mit. S 10.1 und S 10.2 erreichen 120 km/h und
       fassen je 31,5 m³ Wasser. Die VIII V1 erreicht 85 km/h. Die P 1 zieht

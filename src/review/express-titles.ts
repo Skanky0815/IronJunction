@@ -30,6 +30,7 @@ export const expressTitles: Record<string, string> = {
   p31: 'P 3.1 · 1601 · 1B n2 + 3 T 12',
   viiiv1: 'VIII V1 · 146 · 2′B n2v + sä 3 T15',
   s2: 'S 2 · 357 · 2′B n2 + pr 3 T 15',
+  s7: 'S 7 · 703 · 2′B1′ n4v + pr 2′2′ T 21,5',
   p6: 'P 6 · 2124 · 1′C h2 + pr 2′2′ T16',
   xiih2: 'XII H2 · 651 · 2′C h2 + sä 2′2′ T16',
   p41: 'P 4.1 · Cassel 1827 · 2′B n2 + 3 T 15',

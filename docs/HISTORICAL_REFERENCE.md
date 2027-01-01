@@ -1876,3 +1876,8 @@ Das [Foto der 2124 von 1909 und die Bauartdaten](https://de.wikipedia.org/wiki/P
 
 Die [Erfurter Zwillingsbauart](https://de.wikipedia.org/wiki/Preu%C3%9Fische_S_2#Bauart_Erfurt_(Normalbauart)) entspricht der Kataloglänge von 15,615 m und der Achsfolge 2′B n2. Das Modell verwendet 1,96 m Kuppelräder, 0,98 m Laufräder, 600 mm Hub und den dreiachsigen preußischen 3 T 15 der S 3. Achsabstände und Aufbauten sind anhand der [Seitenaufnahme der 357](https://de.wikipedia.org/wiki/Datei:WP_Preu%C3%9Fische_S_2_Bauart_Erfurt.jpg) angenähert. Die Erfurter Versuchsserie entstand 1891, die Zwillingsserie ab 1892. Der Katalogbeginn 1890 bezieht sich auf die frühere Bauart Hannover. Die Darstellung beschränkt sich auf die Erfurter Zwillingsausführung. 58 kN sind bei 85 % Kesseldruck geschätzt. Die Nummernfolge ab 357 für Käufe und 358 für Streckenloks in Zweierschritten ist eine Spielannahme.
 
+
+### Preußische S 7, Hannover 703 (#47)
+
+Die [Bauart Hannover nach von Borries](https://de.wikipedia.org/wiki/Preußische_S_7) dient als Vorbild für die Atlantic mit vier Verbundzylindern. Das Spiel übernimmt die Kataloglänge von 18,405 m und den vierachsigen Tender mit 21,5 m³ Wasser. Radstände, Stehkessel und Leitungen sind nach Seitenansichten angenähert. 75 kN sind ein Spielwert in Anlehnung an die S 6. Die beiden Niederdruckzylinder liefern im Spiel vier Auspuffschläge je Treibradumdrehung. Käufe beginnen bei 703, Streckenloks bei 704, jeweils in Zweierschritten. Die Nummernfolge ist eine Spielannahme. Bildmaterial wird nicht übernommen.
+
