@@ -131,6 +131,7 @@ export type Network = {
   portals: Portal[];
   lines: TrackLine[];
   isolatedServiceLevel?: import('./district').StationKey;
+  isolatedStores?: import('./economy-types').IsolatedStores;
   isolatedLoadingLevel?: import('./district').StationKey;
   isolatedFacilities?: import('../levels/objects').Facilities;
   isolatedRoads?: import('../levels/roads').RoadPlan;

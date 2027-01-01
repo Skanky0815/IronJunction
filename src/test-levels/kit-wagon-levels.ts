@@ -58,7 +58,7 @@ export function variantWagon(
   v.facing = facing;
   if (!loaded) return v;
   if (v.capacity <= 0) v.capacity = PASSENGER_CAPACITY;
-  v.load = v.capacity;
+  v.load = variant.cargo === 'Rohmilch' ? Math.min(v.capacity, 12) : v.capacity;
   v.cargo = variant.cargo;
   return v;
 }

@@ -1,5 +1,5 @@
 import { bayCovered } from '../shared/bay-covered';
-import { placedBayCovered } from './bay-covered';
+import { placedBayCovered, bayCoveredAnchors } from './bay-covered';
 import { coldFreight } from './cold-freight';
 import type { Vehicle } from '../shared/types';
 import { barrelCount } from './beer-barrel';
@@ -176,9 +176,18 @@ export function placedNm(
   );
 }
 
+export function nmTailPoints(v: Vehicle) {
+  const t = bayCovered(v.model);
+  return t ? bayCoveredAnchors(t) : nmAnchors(isEsslingen(v));
+}
+export function milkFill(v: Vehicle) {
+  return v.cargo === 'Rohmilch' && bayCovered(v.model)
+    ? Math.ceil(v.load / 4)
+    : 0;
+}
 export function nmVehicleParts(v: Vehicle) {
   const t = bayCovered(v.model);
-  if (t) return placedBayCovered(t);
+  if (t) return placedBayCovered(t, 0, 0, 0, false, milkFill(v));
   return placedNm(
     0,
     false,

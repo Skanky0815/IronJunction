@@ -2,6 +2,8 @@ import { nmKeys } from './saxon-n';
 import { saxA8Keys } from './saxon-a8';
 export const stairKeys: string[] = [
   ...nmKeys,
+  'nm276',
+  'gk372',
   'esslingen',
   'bierwagen',
   'feld7249',

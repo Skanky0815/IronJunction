@@ -7,7 +7,7 @@ import { nmHinge } from './nm-body';
 import { omkPalette } from './omk-paint';
 import type { MaterialPalette } from './coal-materials';
 import type { WheelPhases } from './wheel-motion';
-import { nmVehicleParts } from './nm-model';
+import { nmVehicleParts, milkFill } from './nm-model';
 import { nmBounds, nmPlates, nmTrackPose } from './nm-vehicle';
 import { wagonLegends } from './goods-wagon-lettering';
 import { rigidWagonScene } from './world-view-rigid-wagon';
@@ -15,7 +15,8 @@ import { rigidWagonScene } from './world-view-rigid-wagon';
 export function createWorldNm(materials: MaterialPalette, wheels: WheelPhases) {
   return rigidWagonScene(omkPalette(materials), wheels, {
     kind: 'nm',
-    appearance: (v) => [v.model, v.cargo, barrelCount(v)].join(':'),
+    appearance: (v) =>
+      [v.model, v.number, v.cargo, milkFill(v), barrelCount(v)].join(':'),
     parts: nmVehicleParts,
     doors: (...args) =>
       wagonDoorLayers(

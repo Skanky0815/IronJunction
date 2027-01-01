@@ -1,5 +1,3 @@
-import { bayCovered } from '../shared/bay-covered';
-import { bayCoveredAnchors } from './bay-covered';
 import { topfEntry } from './topf-vehicle';
 import { FELD_MODEL } from '../shared/beer-wagon';
 import { saxSsmlStyle } from '../shared/ssml-geometry';
@@ -29,7 +27,6 @@ import { ptlModel } from './ptl-prussian';
 import { ptlAnchors } from './ptl-gear';
 import { T18 } from '../shared/t18-geometry';
 import { t18Variant } from './t18-variant';
-import { isEsslingen } from '../shared/esslingen';
 import { containsBeer } from './beer-wagon-vehicle';
 import { beerAnchors } from './beer-wagon-anchors';
 import { placedBeerWagon } from './beer-wagon';
@@ -40,7 +37,7 @@ import { t161VehicleParts } from './t161-model';
 import { placedShort, shortAnchors, containsShort } from './short-wagon';
 import { containsKessel } from './kessel-layout';
 import { containsNm } from './nm-vehicle';
-import { nmVehicleParts, nmAnchors } from './nm-model';
+import { nmVehicleParts, nmTailPoints } from './nm-model';
 import { placedKessel, kesselAnchors } from './kessel-model';
 import { containsGml } from './gml-vehicle';
 import { placedGml, gmlAnchors } from './gml-model';
@@ -264,10 +261,7 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
   nm: {
     parts: nmVehicleParts,
     anchors: MODULAR_ANCHORS,
-    tailPoints: (v) => {
-      const t = bayCovered(v.model);
-      return t ? bayCoveredAnchors(t) : nmAnchors(isEsslingen(v));
-    },
+    tailPoints: nmTailPoints,
     contains: containsNm,
   },
   gml: {

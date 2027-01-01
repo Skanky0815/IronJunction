@@ -76,6 +76,8 @@ const loadingDoors = [
   'feld7249',
   'esslingen',
   ...nmKeys,
+  'nm276',
+  'gk372',
   'pfw',
   'pwpost',
   'pwpostl',

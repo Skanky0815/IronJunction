@@ -62,6 +62,7 @@ function FreightWagons() {
     <li>
       <b>Güterwagen.</b> Prüfe Waren, Ladegewicht und Handbremse.{' '}
       <CoveredWagons />
+      <MilkWagons />
       Für Maschinen, Fahrzeuge und kurze Stahlprofile bis 14 t eignen sich auch
       die Rungenwagen II d 5 und A4. Die sächsischen Sml und Rm haben eine
       Handbremse und laden wie die bayerischen Rungen- und Plattformwagen bis zu
@@ -108,6 +109,16 @@ function SaxonFreight() {
       Bauart Görlitz 1918. Bayerische Bassinwagen mit Spiritus und leere
       Topfwagen laufen als Privatwagen im Durchgangsgüterzug. Du kannst sie
       weder kaufen noch für eigene Ladeaufträge einsetzen.
+    </>
+  );
+}
+
+function MilkWagons() {
+  return (
+    <>
+      Für Rohmilch in Kannen nehmen der bayerische Gk und der Nm nach Blatt 276
+      jeweils bis zu 12 t auf. Beide haben eine Druckluftbremse. Beim Nm kann
+      zusätzlich ein Bremser die Handbremse bedienen.{' '}
     </>
   );
 }

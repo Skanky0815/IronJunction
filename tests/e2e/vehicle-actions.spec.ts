@@ -72,6 +72,19 @@ test('e2e-ptl-rauchkammer: the PtL shows smokebox cleaning in progress', async (
 
 for (const [url, asset, states, view] of [
   [
+    '/asset-lab.html?setup=baymilch',
+    'G2',
+    ['doorRight', 'rolling', 'reverseRolling'],
+    true,
+  ],
+  ['/asset-lab.html?setup=baymilch#G1', 'G1', ['doorLeft', 'doorRight'], true],
+  [
+    '/asset-lab.html?setup=baymilch#viewport',
+    'N1',
+    ['doorLeft', 'doorRight'],
+    true,
+  ],
+  [
     '/asset-lab.html?setup=bayp',
     'B1',
     ['doorLeft', 'doorRight', 'rolling', 'reverseRolling'],

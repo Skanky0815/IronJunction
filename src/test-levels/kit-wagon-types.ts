@@ -70,6 +70,8 @@ export const WAGON_TYPES: WagonType[] = [
     privateWagons.filter((t) => t.cargo === 'Säure').map((t) => t.key),
     ['Säure'],
   ),
+  goods('gk372', 'Gk · Milchwagen', ['gk372'], ['Rohmilch']),
+  goods('nm276', 'Nm · Lüftungswagen', ['nm276'], ['Rohmilch']),
   goods('nm', 'Nm · Kühlwagen', nmKeys, ['Seefisch']),
   goods('feld7249', 'BI · Dresden', ['feld7249'], ['Bier']),
   goods(

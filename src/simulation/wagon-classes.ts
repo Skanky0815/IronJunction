@@ -97,6 +97,8 @@ const SPEED_FACT = 'Höchstgeschwindigkeit';
 
 const bavarianFreight = new Set([
   'bay243',
+  'nm276',
+  'gk372',
   ...privateKeys,
   'bay309',
   'bay309cab',

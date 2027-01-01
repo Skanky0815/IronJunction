@@ -113,3 +113,8 @@ export type CargoOrder = {
   held?: true;
   settled?: number;
 };
+
+export type IsolatedStores = Record<
+  string,
+  import('../simulation/industry-config').StoreConfig[]
+>;

@@ -1,3 +1,4 @@
+import { milkNumber, milkSoldOut } from './milk-wagons';
 import { elGmNumber } from './wagon-classes-el';
 import { a2Number, numberedOrder } from '../shared/a2';
 import { regionalNumber } from '../shared/t3-regional';
@@ -120,7 +121,6 @@ const PERSON_OFFERS = [
   'bc4u',
   'c4u',
 ];
-
 function locomotiveOffer(c: LocomotiveClass) {
   return offer(
     c,
@@ -153,11 +153,9 @@ export function offers(): Offer[] {
       ),
   ];
 }
-
 export function offerFor(model: string) {
   return offers().find((o) => o.model === model) ?? null;
 }
-
 export function purchaseReason(
   s: GameState,
   model: string,
@@ -166,13 +164,14 @@ export function purchaseReason(
   const reason = deliveryReason(s);
   if (reason) return reason;
   const o = offerFor(model);
+  if (milkSoldOut(model, s.purchases))
+    return 'Alle Wagen dieser Serie sind vergeben.';
   if (!o) return 'Diese Bauart wird nicht angeboten.';
   if (administration !== undefined && !o.suppliers.includes(administration))
     return 'Diese Verwaltung bietet die Bauart nicht an.';
   if (s.ledger.balance < o.price) return 'Kassenbestand reicht nicht.';
   return null;
 }
-
 function saxonNumber(key: keyof typeof saxCoaches, serial: number) {
   if (key === 'sax959' && serial > 2) return 964 + 2 * (serial - 3);
   if (key === 'sax961' && serial > 3) return 965 + 2 * (serial - 4);
@@ -247,6 +246,7 @@ function specialNumber(c: WagonClass, p: Purchase) {
       Number(style) + p.serial - 1 + 26 * Math.floor((p.serial - 1) / 26),
     );
   return (
+    milkNumber(c.model, p.serial) ??
     saxNNumber(c.model, p.serial) ??
     saxonTankNumber(c.key, p.serial) ??
     pairedNumber(c, p)
@@ -352,7 +352,6 @@ export function buyVehicle(
     'success',
   );
 }
-
 function order(
   s: GameState,
   model: string,

@@ -24,7 +24,20 @@ export function activeIndustries(s: GameState) {
 }
 type Context = GameState | Network;
 function level(ctx: Context) {
-  return 'network' in ctx ? stateLevel(ctx) : loadingLevel(ctx);
+  const data = 'network' in ctx ? stateLevel(ctx) : loadingLevel(ctx);
+  const n = network(ctx);
+  const extras =
+    n.isolatedLoadingLevel && !n.stations?.length && n.isolatedStores;
+  if (!data || !extras) return data;
+  const withStores = (site: IndustryConfig) =>
+    extras[site.id]
+      ? { ...site, stores: [...site.stores, ...extras[site.id]] }
+      : site;
+  return {
+    ...data,
+    sites: data.sites.map(withStores),
+    partners: data.partners?.map(withStores),
+  };
 }
 function network(ctx: Context) {
   return 'network' in ctx ? ctx.network : ctx;

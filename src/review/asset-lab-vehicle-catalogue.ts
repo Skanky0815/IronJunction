@@ -1,3 +1,4 @@
+import { bayCovered } from '../shared/bay-covered';
 import { bayTankStudies } from '../shared/bay-tanks';
 import { bayTankVehicle } from '../test-levels/bay-tank-vehicle';
 import { topfTypes } from '../shared/topf';
@@ -65,6 +66,18 @@ function locoDefinition(base: Vehicle, c: LocomotiveClass): Definition {
     }),
   };
 }
+function labNumber(c: WagonClass) {
+  return (
+    bayCovered(c.model)?.number ??
+    saxNStyle(c.model)?.number ??
+    saxA1Style(c.model)?.number ??
+    saxA10Number(c.model, 1) ??
+    saxA7Style(c.model)?.number ??
+    saxA6Style(c.model)?.number ??
+    saxonTankNumber(c.key, 1) ??
+    c.mark
+  );
+}
 function wagonDefinition(c: WagonClass, brakeCab: boolean): Definition {
   const variant = {
     brakeCab,
@@ -81,14 +94,7 @@ function wagonDefinition(c: WagonClass, brakeCab: boolean): Definition {
         c,
         {
           id: `lab-${c.key}`,
-          number:
-            saxNStyle(c.model)?.number ??
-            saxA1Style(c.model)?.number ??
-            saxA10Number(c.model, 1) ??
-            saxA7Style(c.model)?.number ??
-            saxA6Style(c.model)?.number ??
-            saxonTankNumber(c.key, 1) ??
-            c.mark,
+          number: labNumber(c),
           owner: 'Grafikvorschau',
         },
         variant,
@@ -208,7 +214,7 @@ function wagonObject(key: string, cab: boolean): Pick<Definition, 'object'> {
 }
 
 function simpleWagonObject(key: string): Pick<Definition, 'object'> {
-  if (saxNKeys.includes(key))
+  if (saxNKeys.includes(key) || key === 'nm276' || key === 'gk372')
     return { object: { type: 'nm', variant: 'model' } };
   if (saxonTankKeys.includes(key))
     return { object: { type: 'kessel', variant: 'model' } };

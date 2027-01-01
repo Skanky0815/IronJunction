@@ -17,6 +17,8 @@ export function bayCoveredCatalogue(): Record<string, Definition> {
       defs[kind(t, v)] = {
         label:
           t.model +
+          ' · München ' +
+          t.number +
           { model: '', side: ' · Seite', section: ' · Dachschnitt' }[v],
         prefix: t.cab ? 'NM' : 'GK',
         category: 'vehicle',
@@ -67,7 +69,7 @@ export function bayCoveredScene(
     side,
     open,
     cut,
-    true,
+    cut || open > 0 ? 3 : 0,
     rolling ? time * (preview.value === 'rolling' ? 5 : -5) : 0,
   );
 }

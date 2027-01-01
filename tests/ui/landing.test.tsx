@@ -501,11 +501,17 @@ it('öffnet Details und zeigt nach der Bildauswahl wieder das ganze Bild', () =>
 it('zeigt nur zulässige Waren und kennzeichnet die Biervorschau', () => {
   render(<LandingPage />);
   fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
-  const loads = (name: string) =>
+  const loads = (name: string, variant = name === 'Nm' ? 'Kühlwagen' : '') =>
     screen
-      .getAllByRole('heading', { name })[0]
-      .closest('article')!
+      .getAllByRole('heading', { name })
+      .map((h) => h.closest('article')!)
+      .find((a) => a.textContent?.includes(variant))!
       .querySelector('.landing-fleet-goods')!;
+  expect(
+    loads('Nm', 'Blatt 276').querySelector('[aria-label="Fisch"]'),
+  ).toBeNull();
+  for (const field of [loads('Gk'), loads('Nm', 'Blatt 276')])
+    expect(field.querySelector('[aria-label="Rohmilch"]')).toBeTruthy();
   expect(loads('G').querySelector('[aria-label="Getreidesäcke"]')).toBeTruthy();
   expect(loads('G').querySelector('[aria-label="Malz"]')).toBeNull();
   fireEvent.click(

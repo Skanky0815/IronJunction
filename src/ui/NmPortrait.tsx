@@ -7,13 +7,8 @@ import { nmPlates } from '../rendering/nm-vehicle';
 import { NM, placedNm } from '../rendering/nm-model';
 import { mountWagonPortrait } from '../rendering/g10-portrait';
 
-export function NmPortrait({
-  number,
-  model = NM.model,
-}: {
-  number?: string;
-  model?: string;
-}) {
+type Props = { number?: string; model?: string };
+export function NmPortrait({ number, model = NM.model }: Props) {
   const t = bayCovered(model);
   const host = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);

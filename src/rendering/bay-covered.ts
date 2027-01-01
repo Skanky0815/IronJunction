@@ -42,10 +42,11 @@ export function bayCoveredAnchors(t: BayCovered) {
     a['shunter:' + e] =
       t.cab && e > 0 ? cabStairStand(1, beam) : wagonStepAnchor(e, x);
     a['tail:round:' + e] = p(x + e * 0.53, -e * 0.875, 1.1);
-    a['axle:' + e] = p(axle, 0, 0.5);
+    const i = e < 0 ? 0 : 1;
+    a['axle:' + i] = p(axle, 0, 0.5);
     for (const s of sides) {
       a['buffer:' + e + ':' + s] = p(e * half, s * 0.875, 1.04);
-      a['wheel:' + e + ':' + s] = p(axle, s * 0.75);
+      a['wheel:' + i + ':' + s] = p(axle, s * 0.75);
       a['tail:' + e + ':' + s] = lamp(t, e, s);
     }
     t.doors.forEach((d, i) => {
@@ -196,14 +197,14 @@ function sideSlots(t: BayCovered, s: number) {
     : [];
 }
 
-function cans(t: BayCovered, loaded: boolean, cut: boolean, open: number) {
-  return loaded && (cut || open > 0)
+function cans(t: BayCovered, fill: number) {
+  return fill > 0
     ? t.doors.map((x, i) =>
         part(
           'milk:' + i,
-          [-0.7, 0, 0.7].flatMap((y) =>
-            sides.flatMap((d) => churn(d * 0.27, y)),
-          ),
+          [0, -0.7, 0.7]
+            .slice(0, fill)
+            .flatMap((y) => sides.flatMap((d) => churn(d * 0.27, y))),
           p(x, 0, 1.3),
         ),
       )
@@ -295,7 +296,7 @@ export function placedBayCovered(
   side = 0,
   open = 0,
   cut = false,
-  loaded = false,
+  fill = 0,
   phase = 0,
 ) {
   const parts: Part[] = [
@@ -311,7 +312,7 @@ export function placedBayCovered(
     ]),
     ...(t.cab ? adapt(g10BrakeCab(), beam - 4.3) : []),
     ...(cut ? [] : [canopy(t)]),
-    ...cans(t, loaded, cut, open),
+    ...cans(t, fill),
   ];
   return placeAssembly({ id: 'nm', parts }, {});
 }
@@ -355,6 +356,9 @@ export function bayCoveredPlates(t: BayCovered): WagonPlate[] {
       lettering(-3.54, 2.56, 2.71, data, 0.078, ink),
     ];
   }
+  return gkPlates(t);
+}
+function gkPlates(t: BayCovered): WagonPlate[] {
   const ink = 0x262b26;
   return [
     lettering(

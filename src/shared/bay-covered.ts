@@ -1,7 +1,7 @@
 export const bayCoveredTypes = [
   {
     id: 'gk372',
-    model: 'Gk · Bayern 372 · München 81 327',
+    model: 'Gk · Bayern 372',
     number: '81 327',
     cab: false,
     doors: [-1.42, 1.42],
@@ -9,7 +9,7 @@ export const bayCoveredTypes = [
   },
   {
     id: 'nm276',
-    model: 'Nm · Bayern 276 · München 45 001',
+    model: 'Nm · Bayern 276',
     number: '45 001',
     cab: true,
     doors: [-0.44],

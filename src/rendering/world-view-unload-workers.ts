@@ -1,3 +1,4 @@
+import { bayCovered } from '../shared/bay-covered';
 import { visibleNear } from './camera-transform';
 import { specialHandling, drawTransfer } from './freight-transfer';
 import { isRampFreight } from './ramp-freight';
@@ -104,7 +105,10 @@ function rampFill(o: CargoOrder) {
   return Math.max(1, Math.ceil(fraction * FILL_STEPS)) / FILL_STEPS;
 }
 
-function cargoOpening(model: string) {
+function cargoOpening(model: string, o: CargoOrder) {
+  const milk = bayCovered(model);
+  if (milk)
+    return milk.doors[Number(milk.doors.length === 2 && progress(o) >= 0.5)];
   const key = wagonClass(model)?.key;
   if (key === 'pwpost' || key === 'post') return PWPOST_DOORS[0];
   if (key === 'post4u') return -1.72;
@@ -119,7 +123,7 @@ function workerCenter(s: GameState, o: CargoOrder, pose: Pose) {
       ? bayPost.door * pose.direction * v.facing
       : o.commodity === 'Bier' && !isEsslingen(v)
         ? beerDimensions(v.brakeCab).center * pose.direction * v.facing
-        : cargoOpening(v.model) * pose.direction * v.facing;
+        : cargoOpening(v.model, o) * pose.direction * v.facing;
   return sample(s.network.edges[pose.edgeId].geometry, pose.distance + dx);
 }
 

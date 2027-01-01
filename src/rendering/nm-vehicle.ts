@@ -21,7 +21,10 @@ export const nmTrackPose = (s: GameState, v: Vehicle) =>
 
 export function nmPlates(number?: string, model = NM.model): WagonPlate[] {
   const t = bayCovered(model);
-  if (t) return bayCoveredPlates(t);
+  if (t)
+    return bayCoveredPlates(
+      number && /^\d{2} ?\d{3}$/.test(number) ? { ...t, number } : t,
+    );
   const style = saxNStyle(model);
   if (style)
     return saxonPlates(style, number?.match(/^\d+ P$/) ? number : style.number);

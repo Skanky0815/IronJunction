@@ -17,6 +17,7 @@ export const DEFAULT_FREIGHT_BRAKES: FreightBrakeRule = {
 };
 export const MAX_UNBRAKED_AXLES = 8;
 const HAND_BRAKES: Record<string, [number, number]> = {
+  nm276: [0, 10],
   saxN20: [0, 10],
   saxN22: [0, 10],
   g: [0, 10],
@@ -146,7 +147,9 @@ export function brakeEquipment(v: BrakeVehicle) {
   const automaticWeight =
     v.kind === 'locomotive'
       ? v.weight * 0.6
-      : c?.group === 'Person' && !HAND_ONLY.has(c.key)
+      : (c?.group === 'Person' && !HAND_ONLY.has(c.key)) ||
+          c?.key === 'nm276' ||
+          c?.key === 'gk372'
         ? v.weight * 0.8
         : 0;
   return {

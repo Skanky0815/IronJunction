@@ -7,6 +7,7 @@ import { loadingZone } from '../../simulation/loading-zones';
 import { createWorld } from '../../simulation/world';
 import { nextEconomyId } from '../../simulation/economy-state';
 import {
+  createWagonOrder,
   loadNeighbourOrder,
   syncCargoVehicle,
 } from '../../simulation/economy-wagons';
@@ -27,9 +28,12 @@ function rampVehicle(key: string, index: number) {
   return { ...v, kind: loadKind(spec) };
 }
 
-type RampCargo = 'Post' | 'Seefisch' | 'Expressgut' | 'Bier' | 'Stückgut';
+type RampCargo =
+  'Rohmilch' | 'Post' | 'Seefisch' | 'Expressgut' | 'Bier' | 'Stückgut';
 const shipments: Record<string, RampCargo> = {
   nm: 'Seefisch',
+  gk372: 'Rohmilch',
+  nm276: 'Rohmilch',
   fischwagen: 'Seefisch',
   iic13: 'Expressgut',
   bierwagen: 'Bier',
@@ -67,9 +71,22 @@ function shipment(s: GameState, commodity: RampCargo): TransportOrder {
   return t;
 }
 
-function unload(s: GameState, v: Vehicle, key: string) {
+function handleFreight(
+  s: GameState,
+  v: Vehicle,
+  key: string,
+  loading: boolean,
+) {
   const cargo = shipments[key] ?? 'Post';
-  syncCargoVehicle(v, loadNeighbourOrder(s, v, shipment(s, cargo), 3), s);
+  const t = shipment(s, cargo);
+  if (loading) {
+    const demand = s.economy.demands.find((d) => d.id === t.demandId)!;
+    demand.kind = 'dispatch';
+    t.from = 'goodsShed';
+    t.to = 'lindenau';
+    t.status = 'open';
+    syncCargoVehicle(v, createWagonOrder(s, v, t, 3), s);
+  } else loadNeighbourOrder(s, v, t, 3);
   startCargo(
     s,
     s.consists.find((x) => x.id === v.id)!,
@@ -88,7 +105,45 @@ function rampNetwork() {
   ]);
 }
 
-function ramp(keys: [string, string]) {
+function milkStores(s: GameState, loading: boolean) {
+  const store = {
+    commodity: 'Rohmilch' as const,
+    capacity: 24,
+    initial: 0,
+    target: 0,
+    minimum: 0,
+  };
+  s.network.isolatedStores = {
+    goodsShed: [
+      {
+        ...store,
+        role: loading ? 'output' : 'input',
+        initial: loading ? 12 : 0,
+      },
+    ],
+    lindenau: [
+      {
+        ...store,
+        role: loading ? 'input' : 'output',
+        initial: loading ? 0 : 12,
+      },
+    ],
+  };
+  fillMilkStores(s);
+}
+function fillMilkStores(s: GameState) {
+  for (const site of s.economy.industries) {
+    const extra = s.network.isolatedStores?.[site.id]?.[0];
+    if (extra)
+      site.stores.push({
+        commodity: extra.commodity,
+        amount: extra.initial,
+        produced: 0,
+        consumed: 0,
+      });
+  }
+}
+function ramp(keys: [string, string], loading = false) {
   const network = rampNetwork();
   const vehicles = keys.map(rampVehicle);
   network.isolatedLoadingLevel = 'falkenried';
@@ -106,7 +161,8 @@ function ramp(keys: [string, string]) {
   s.time = LOADING_START;
   s.economy = createWorld().economy;
   s.orders = [];
-  vehicles.forEach((v, i) => unload(s, v, keys[i]));
+  if (keys.includes('gk372')) milkStores(s, loading);
+  vehicles.forEach((v, i) => handleFreight(s, v, keys[i], loading));
   tickCargo(s, 6);
   updateTransports(s);
   return s;
@@ -116,6 +172,7 @@ export const pwpostRampState = () => ramp(['pwpost', 'pwpost']);
 export const postalRampState = () => ramp(['post', 'post4u']);
 
 const freightLevels = (): TestLevel[] => [
+  ...milkLevels(),
   {
     id: 'fass-und-kiste',
     title: { name: 'Testebene', kind: 'Bierfässer und Stückgut entladen' },
@@ -133,6 +190,23 @@ const freightLevels = (): TestLevel[] => [
   },
 ];
 
+const milkLevels = (): TestLevel[] => [
+  {
+    id: 'baymilch-beladen',
+    title: { name: 'Milchrampe', kind: 'Kannen verladen' },
+    build: () => ramp(['gk372', 'nm276'], true),
+  },
+  ...(
+    [
+      ['gk372', 'nm276'],
+      ['nm276', 'gk372'],
+    ] as const
+  ).map(([a, b], i) => ({
+    id: i ? 'baymilch-rampe-gegen' : 'baymilch-rampe',
+    title: { name: 'Milchrampe', kind: a },
+    build: () => ramp([a, b]),
+  })),
+];
 export const levels = (): TestLevel[] => [
   ...freightLevels(),
   brickLevel,

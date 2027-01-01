@@ -1,3 +1,4 @@
+import { bayCovered } from './bay-covered';
 import type { Railway } from './railways';
 import type { Purchase } from './types';
 
@@ -27,7 +28,11 @@ export function a2Identity(administration: A2Region) {
 }
 
 export function numberedOrder(p: Purchase, purchases: readonly Purchase[]) {
-  if (p.model !== A2_MODEL || !a2Variant(p.administration)) return p;
+  if (
+    !bayCovered(p.model) &&
+    (p.model !== A2_MODEL || !a2Variant(p.administration))
+  )
+    return p;
   const prior = purchases.filter(
     (other) =>
       other?.model === p.model &&
