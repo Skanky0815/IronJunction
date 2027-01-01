@@ -223,6 +223,7 @@ const TURNED: Record<string, [number, number]> = {
   'Bayerische S 3/6': [0.08, 0.07],
   'Preußische S 9': [0.5, 0.08],
   'Preußische P 3.1': [0.4, 0.08],
+  'Mecklenburgische P 3.1': [0.4, 0.08],
   'Preußische P 2': [0.4, 0.08],
   'Mecklenburgische P 2': [0.4, 0.08],
   'Preußische P 3.2': [0.4, 0.08],
@@ -327,6 +328,7 @@ function goodsCrew(model: string) {
 const singleCab = new Set([
   'Preußische S 1',
   'Preußische P 3.1',
+  'Mecklenburgische P 3.1',
   'Preußische P 2',
   'Mecklenburgische P 2',
   'Preußische P 3.2',

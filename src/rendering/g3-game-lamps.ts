@@ -67,13 +67,18 @@ function lampPosition(model: string) {
     model === 'Elsaß-Lothringische S 4'
   )
     return s3Lamp;
+  return singleLeadingLamp(model);
+}
+function singleLeadingLamp(model: string) {
   if (model === 'Preußische P 2')
     return (end: number, s: number) => s1Lamp(end, s, P2);
   if (model === 'Mecklenburgische P 2')
     return (end: number, s: number) => s1Lamp(end, s, P2M);
   if (model === 'Preußische P 3.2')
     return (end: number, s: number) => s1Lamp(end, s, P32);
-  return model === 'Preußische S 1' || model === 'Preußische P 3.1'
+  return model === 'Preußische S 1' ||
+    model === 'Preußische P 3.1' ||
+    model === 'Mecklenburgische P 3.1'
     ? s1Lamp
     : g3LampPosition;
 }

@@ -17,6 +17,7 @@ import {
 import type { S1Motion } from './s1-model';
 import {
   createS1,
+  createP31M,
   createP31,
   createP2,
   createP2M,
@@ -103,6 +104,7 @@ const modelKeys = {
   'Mecklenburgische P 2': 'p2m',
   'Preußische P 3.2': 'p32',
   'Preußische P 3.1': 'p31',
+  'Mecklenburgische P 3.1': 'p31',
   'Preußische S 6': 's6',
   'Preußische S 10': 's10',
   'Preußische S 10.1': 's101',
@@ -179,6 +181,7 @@ function placePart(
 }
 
 function drawing(v: Vehicle, key: ReturnType<typeof modelKey>) {
+  if (v.model === 'Mecklenburgische P 3.1') return createP31M;
   return v.model === 'Mecklenburgische G 3'
     ? createG3M
     : v.model === 'Elsaß-Lothringische G 3'

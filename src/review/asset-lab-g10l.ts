@@ -40,6 +40,7 @@ import {
   s51Vehicle,
   regionalPassenger,
   p42Vehicle,
+  p31MVehicle,
   p31Vehicle,
   p2Vehicle,
   p2MVehicle,
@@ -130,6 +131,7 @@ const families = {
   s10: { name: 'S 10', tender: '2’2’ T 31,5', vehicle: s10Vehicle },
   s101: { name: 'S 10.1', tender: '2’2’ T 31,5', vehicle: s101Vehicle },
   p42: { name: 'P 4.2', tender: '2’2’ T 16', vehicle: p42Vehicle },
+  p31m: { name: 'M.F.F.E. · P 3.1', tender: '3 T 12', vehicle: p31MVehicle },
   p2m: { name: 'M.F.F.E. · P 2', tender: '3 T 10,5', vehicle: p2MVehicle },
   p2: { name: 'P 2', tender: '3 T 10,5', vehicle: p2Vehicle },
   p32: { name: 'P 3.2', tender: '3 T 10,5', vehicle: p32Vehicle },
@@ -183,12 +185,16 @@ export function g10lCatalogue(
   return tenderCatalogue(familyType, key, name, tender, vehicle);
 }
 function tenderType(type: keyof typeof families) {
+  if (type === 'p31m') return 'p31';
   if (type === 'p2m') return 'p2';
   if (type === 'g10-elsass') return 'g10l';
   return type === 's3el' || type === 's4el' ? 's3' : type;
 }
 function tenderCatalogue(
-  type: Exclude<keyof typeof families, 'p2m' | 's3el' | 's4el' | 'g10-elsass'>,
+  type: Exclude<
+    keyof typeof families,
+    'p31m' | 'p2m' | 's3el' | 's4el' | 'g10-elsass'
+  >,
   key: string,
   name: string,
   tender: string,
@@ -263,6 +269,8 @@ export const isLabS4 = (asset: LabAsset) =>
 export const isLabS3 = (asset: LabAsset) =>
   definition(asset.kind).object?.type === 's3';
 function labDrawing(asset: LabAsset) {
+  if (asset.kind === 'loco:p31m' || asset.kind.startsWith('p31m-model:'))
+    return single.createP31M;
   if (asset.kind === 'loco:p2m' || asset.kind.startsWith('p2m-model:'))
     return single.createP2M;
   const region = labRegion(asset),

@@ -1,6 +1,12 @@
 import { flatRod } from './flat-rod';
 import { compoundBoard, compoundCylinder } from './p32-compound';
-import { S1, P2M, P32, type SingleLeadingGear } from '../shared/s1-geometry';
+import {
+  S1,
+  P2M,
+  P31M,
+  P32,
+  type SingleLeadingGear,
+} from '../shared/s1-geometry';
 import { point, type Part } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
 import { G3 as c, g3Part } from './g3-spec';
@@ -227,7 +233,7 @@ function brakes(s: number, g: SingleLeadingGear) {
 }
 
 function frameRails(s: number, g: SingleLeadingGear) {
-  const z = g === S1 ? 1.2 : g === P2M ? 1.16 : 1.14;
+  const z = g === S1 ? 1.2 : g === P2M || g === P31M ? 1.16 : 1.14;
   return [
     box(g.joint, s * 0.55 - 0.06, 0.67, g.front - g.joint, 0.12, 0.51, c.red),
     box(4.01, s * 0.72 - 0.2, z, 2.4, 0.4, 0.09, c.black),
@@ -257,9 +263,9 @@ function frameRails(s: number, g: SingleLeadingGear) {
   ];
 }
 
-function driverSprings(s: number) {
+function driverSprings(s: number, g: SingleLeadingGear) {
   const y = s * 0.55;
-  return P2M.drivers.flatMap((x) => [
+  return g.drivers.flatMap((x) => [
     ...[0, 1, 2].map((i) =>
       box(
         x - 0.51 + i * 0.08,
@@ -286,7 +292,7 @@ function side(s: number, g: SingleLeadingGear) {
       g === S1 ? standardBoard : g === P32 ? compoundBoard : passengerBoard,
     ),
     ...brakes(s, g),
-    ...(g === P2M ? driverSprings(s) : []),
+    ...(g === P2M || g === P31M ? driverSprings(s, g) : []),
     box(g.front - 0.316, s * 0.78 - 0.05, 0.15, 0.08, 0.1, 0.86, c.red),
     ...g.drivers.flatMap((x) => splasher(x, s, g)),
   ];
@@ -301,7 +307,7 @@ export function s1Frame(g: SingleLeadingGear = S1): Part[] {
       box(6.36, -1.34, 1.13, g.front - 6.436, 2.68, 0.06, c.black),
       ...[-1, 1].flatMap((s) => side(s, g)),
     ]),
-    ...(g === P2M
+    ...(g === P2M || g === P31M
       ? [
           g3Part('saddle-apron', [
             box(6.18, -0.52, 1.13, 0.23, 1.04, 0.12, c.black),

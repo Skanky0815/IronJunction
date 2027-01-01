@@ -3,6 +3,7 @@ import {
   S1 as g,
   P2,
   P2M,
+  P31M,
   P32,
   type SingleLeadingGear,
 } from '../shared/s1-geometry';
@@ -118,7 +119,7 @@ function pipes(s: number, gear: SingleLeadingGear) {
     tube(p(3.22, 2.18), p(3.89, 2.03), 0.029, c.copper),
     tube(p(3.89, 2.03), p(4.36, 1.74), 0.029, c.copper),
     tube(p(x, 2.81, 0.31), p(x, 2.39), 0.025, c.green),
-    ...sandPipe(p(x, 2.39), p(x + 0.03, 0.18), gear === P2M),
+    ...sandPipe(p(x, 2.39), p(x + 0.03, 0.18), gear === P2M || gear === P31M),
     ...[0.77, 1.43].flatMap((x) =>
       [x - 0.11, x + 0.11].map((a) =>
         tube(p(a, 2.31, 0.55), p(a, 2.31, 0.608), 0.075, c.greenLight),
@@ -183,6 +184,18 @@ export const chamberDoor = chamber.find((p) =>
   p.id.endsWith(':smokebox-door'),
 )!;
 
+function backhead() {
+  const face = fireboxBackhead({
+    x: -0.155,
+    half: 0.62,
+    bottom: 1.23,
+    shoulder: 2.07,
+    top: crown,
+  });
+  face.points.reverse();
+  return g3Part('backhead', [face]);
+}
+
 export function engineBody(gear: SingleLeadingGear) {
   const passenger = gear !== g,
     compound = gear === P32,
@@ -192,15 +205,7 @@ export function engineBody(gear: SingleLeadingGear) {
     ...fittingsOnTop(passenger, compound, early),
     ...chamber.filter((p) => p !== chamberDoor),
     g3Part('boiler', boiler(passenger)),
-    g3Part('backhead', [
-      fireboxBackhead({
-        x: -0.155,
-        half: 0.62,
-        bottom: 1.23,
-        shoulder: 2.07,
-        top: crown,
-      }),
-    ]),
+    backhead(),
     ...(compound
       ? [compoundPipes()]
       : [g3Part('pump', pump(), 'engine', point(0, 0, passenger ? -0.06 : 0))]),

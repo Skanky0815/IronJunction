@@ -164,6 +164,7 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Bayerische S 3/6': s36ServicePoints('sand'),
   'Preußische S 9': s9ServicePoints('sand'),
   'Preußische P 3.1': s1ServicePoints('sand'),
+  'Mecklenburgische P 3.1': s1ServicePoints('sand'),
   'Preußische P 2': s1ServicePoints('sand', P2),
   'Mecklenburgische P 2': s1ServicePoints('sand', P2M),
   'Preußische P 3.2': s1ServicePoints('sand', P32),

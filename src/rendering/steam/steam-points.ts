@@ -64,7 +64,6 @@ export type SteamPoints = {
   radius: number;
 };
 const at = (x: number, y: number, z: number): Vec3 => ({ x, y, z });
-
 const g10Steam: SteamPoints = {
   part: 'engine',
   shift: -G10L.engineCenter,
@@ -257,6 +256,7 @@ const POINTS: Record<string, SteamPoints> = {
     radius: S3.radius,
   },
   'Preußische P 3.1': singlePoints(P31),
+  'Mecklenburgische P 3.1': singlePoints(P31),
   'Preußische P 2': singlePoints(P2),
   'Mecklenburgische P 2': singlePoints(P2M),
   'Preußische P 3.2': singlePoints(P32),

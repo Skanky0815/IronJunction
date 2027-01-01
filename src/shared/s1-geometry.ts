@@ -144,6 +144,14 @@ export const P2M = {
   water: { ...P2.water, x: P2.water.x + delta },
   coal: { ...P2.coal, x: P2.coal.x + delta },
 };
-export const singleLeading = { s1: S1, p2m: P2M, p2: P2, p31: P31, p32: P32 };
+export const P31M = { ...P31 };
+export const singleLeading = {
+  p31m: P31M,
+  s1: S1,
+  p2m: P2M,
+  p2: P2,
+  p31: P31,
+  p32: P32,
+};
 export type SingleFamily = keyof typeof singleLeading;
 export type SingleLeadingGear = (typeof singleLeading)[SingleFamily];

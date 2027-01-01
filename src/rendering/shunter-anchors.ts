@@ -51,6 +51,7 @@ const OFFSETS: Record<string, (unit: Unit) => number> = {
   'Bayerische S 3/6': s36Offset,
   'Preußische S 9': s9DisplayOffset,
   'Preußische P 3.1': s1DisplayOffset,
+  'Mecklenburgische P 3.1': s1DisplayOffset,
   'Preußische P 2': (unit) => s1DisplayOffset(unit, P2),
   'Mecklenburgische P 2': (unit) => s1DisplayOffset(unit, P2M),
   'Preußische P 3.2': (unit) => s1DisplayOffset(unit, P32),

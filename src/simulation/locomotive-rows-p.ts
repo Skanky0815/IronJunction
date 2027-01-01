@@ -25,6 +25,18 @@ export const passengerRows: [
 ][] = [
   [
     {
+      ...personenzugRows.find((r) => r.key === 'p31')!,
+      key: 'p31m',
+      serial: '101',
+      since: 1888,
+      built: 41,
+      info: 'Die Gattung VI umfasste 39 eigene Beschaffungen und zwei Maschinen des Deutsch-Nordischen Lloyd.',
+      assumed: ['Dienstmasse', 'Tenderzuordnung'],
+    },
+    'mecklenburg',
+  ],
+  [
+    {
       ...personenzugRows.find((r) => r.key === 'p2')!,
       key: 'p2m',
       serial: '60',

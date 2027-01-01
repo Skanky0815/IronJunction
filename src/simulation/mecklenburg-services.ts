@@ -3,6 +3,7 @@ export function mecklenburgServices(
   prussianServices: Record<string, ServiceClass>,
 ): Record<string, ServiceClass> {
   return {
+    'P 3.1': prussianServices['P 3.1'],
     'P 2': {
       ...prussianServices['P 2'],
       info: 'Für leichte Personenzüge im Flachland bis 90 km/h.',

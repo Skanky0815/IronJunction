@@ -1,4 +1,4 @@
-import { placedP2MParts } from '../rendering/p2-mecklenburg';
+import { placedP31MParts, placedP2MParts } from '../rendering/p2-mecklenburg';
 import { passengerDrawing } from '../rendering/p42-liveries';
 import { earlyParts } from '../rendering/g12-drawing';
 import { regionalModel } from '../rendering/g12-liveries';
@@ -91,6 +91,8 @@ function labParts(asset: LabAsset) {
   return singleParts(asset);
 }
 function singleParts(asset: LabAsset) {
+  if (asset.kind === 'loco:p31m' || asset.kind.startsWith('p31m-model:'))
+    return placedP31MParts;
   if (asset.kind.startsWith('p31-model:') || asset.kind === 'loco:p31')
     return placedP31Parts;
   if (asset.kind === 'loco:p2m' || asset.kind.startsWith('p2m-model:'))

@@ -19,6 +19,7 @@ export const expressTitles: Record<string, string> = {
   p42m: 'Mecklenburg · VII 204',
   p42o: 'Oldenburg · P 4.2 175 · 2′2′ T 20',
   p42: 'P 4.2 · Hannover 1903 · 2′B n2v + 2′2′ T 16',
+  p31m: 'M.F.F.E. P 3.1 · 101 · 1B n2 + 3 T 12',
   p2m: 'M.F.F.E. P 2 · 60 · Borsig · 1B n2 + 3 T 10,5 (Annahme)',
   p2: 'P 2 · 1501 · 1B n2 + 3 T 10,5',
   p32: 'P 3.2 · Hannover 1731 · 1B n2v + 3 T 10,5',

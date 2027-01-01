@@ -100,6 +100,7 @@ const usesG81Lamps = (v: Vehicle) =>
   isG81Vehicle(v) || isG10(v.model) || hasG12Chassis(v.model);
 const expressLamps = new Set([
   'Preußische P 3.1',
+  'Mecklenburgische P 3.1',
   'Preußische P 2',
   'Mecklenburgische P 2',
   'Preußische P 3.2',

@@ -11,6 +11,13 @@ import { isT18, t18Keys } from './t18-geometry';
 import { isG10 } from './vehicle-parts';
 const families = [
   {
+    id: 'p31',
+    keys: ['p31', 'p31m'],
+    matches: (model: string) =>
+      model === 'Preußische P 3.1' || model === 'Mecklenburgische P 3.1',
+    title: 'P 3.1 · Schlepptenderlok',
+  },
+  {
     id: 'p2',
     keys: ['p2', 'p2m'],
     matches: (model: string) =>

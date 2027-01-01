@@ -2,6 +2,7 @@ import {
   S1 as g,
   P2,
   P2M,
+  P31M,
   P32,
   singleLeading,
   type SingleFamily,
@@ -116,13 +117,15 @@ function runningAnchors(
 const early = (g: SingleLeadingGear) => g === P2 || g === P2M;
 const shift = (g: SingleLeadingGear) => P32.half - g.half;
 const shuntModel = (gear: SingleLeadingGear) =>
-  gear === P2M
-    ? 'Mecklenburgische P 2'
-    : gear === P2
-      ? 'Preußische P 2'
-      : gear === P32
-        ? 'Preußische P 3.2'
-        : 'Preußische S 1';
+  gear === P31M
+    ? 'Mecklenburgische P 3.1'
+    : gear === P2M
+      ? 'Mecklenburgische P 2'
+      : gear === P2
+        ? 'Preußische P 2'
+        : gear === P32
+          ? 'Preußische P 3.2'
+          : 'Preußische S 1';
 function tenderAnchors(g: SingleLeadingGear) {
   const result: Record<string, Vec3> = {
     'water:center': g.water,
@@ -246,7 +249,8 @@ function components(
   parts.push(...tenderComponents(variant, m, moving, gear));
   return labelParts(parts, family);
 }
-const rootOf = (family: SingleFamily) => (family === 'p2m' ? 'p2' : family);
+const rootOf = (family: SingleFamily) =>
+  family === 'p2m' ? 'p2' : family === 'p31m' ? 'p31' : family;
 function labelParts(parts: Part[], family: SingleFamily) {
   const prefix = rootOf(family) + ':';
   return parts.map((p) => ({

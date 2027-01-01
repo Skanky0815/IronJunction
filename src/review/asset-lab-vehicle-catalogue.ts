@@ -209,6 +209,7 @@ function locoObject(key: string): Pick<Definition, 'object'> {
   if (Object.hasOwn(cityLayouts, key))
     return { object: { type: 't11', variant: 'model' } };
   if (p8Keys.includes(key)) return { object: { type: 'p8', variant: 'model' } };
+  if (key === 'p31m') return { object: { type: 'p31', variant: 'model' } };
   if (key === 'p2m') return { object: { type: 'p2', variant: 'model' } };
   if (key === 's1' || key === 'p31' || key === 'p32' || key === 'p2')
     return { object: { type: key, variant: 'model' } };

@@ -207,6 +207,7 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
   },
   'Preußische S 9': slots(S9_TENDER_FRONT - 0.22, 1.65, 0.94, 0.65 - S9_FRONT),
   'Preußische P 3.1': slots(-1.54, 1.36, 0.88, S1.rear),
+  'Mecklenburgische P 3.1': slots(-1.54, 1.36, 0.88, S1.rear),
   'Preußische P 2': slots(P2.tenderFront - 0.341, 1.36, 0.88, P2.rear),
   'Mecklenburgische P 2': slots(P2M.tenderFront - 0.341, 1.36, 0.88, P2M.rear),
   'Preußische P 3.2': slots(-1.7, 1.36, 0.88, P32.rear),

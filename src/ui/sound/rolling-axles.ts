@@ -175,6 +175,7 @@ for (const [model, g] of express)
 for (const [model, g] of Object.entries({
   'Preußische S 1': S1,
   'Preußische P 3.1': P31,
+  'Mecklenburgische P 3.1': P31,
   'Preußische P 2': P2,
   'Mecklenburgische P 2': P2M,
   'Preußische P 3.2': P32,

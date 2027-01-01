@@ -62,6 +62,7 @@ const expressParts = new Map<
   [P35N.model, P35N],
   ['Bayerische S 3/6', S36],
   ['Preußische P 3.1', S1],
+  ['Mecklenburgische P 3.1', S1],
   ['Preußische P 2', P2],
   ['Mecklenburgische P 2', P2M],
   ['Preußische P 3.2', P32],

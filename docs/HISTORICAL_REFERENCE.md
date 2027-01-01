@@ -1718,3 +1718,7 @@ Leistung, Zugkraft, Vorräte und die Gelenklagen sind Näherungen. Die Heberlein
 ### Mecklenburgische T 4 (XXI)
 
 Das [Henschel-Werksfoto der 714](https://www.loco-info.com/locomotive/13303?lng=de&t=) und die [Serientabelle](https://de.wikipedia.org/wiki/Mecklenburgische_T_4) bestimmen die frühe Ausführung von 1907–1914 mit 1,15 m Kuppelrädern, 5,60 m Radstand, 45 km/h, 5,1 m³ Wasser und 1,5 t Kohle. Die Lage der Achsgruppe im Rahmen und die Kastenformen sind vom Foto geschätzt. Dienstmasse und Leistung sind angesetzte Serienwerte, 78 kN und 150 kg Sand Spielannahmen. Kauf- und Dienstnummern beginnen bei 714 und 715 und durchlaufen versetzt 701–730. Nach Ausschöpfen der Serie sind Nummern ab 751 fiktiv.
+
+### Mecklenburgische P 3.1 (#421)
+
+Die [Gattung VI](https://de.wikipedia.org/wiki/Preu%C3%9Fische_P_3.1) umfasste 39 Beschaffungen von 1888 bis 1907 und zwei Maschinen des Deutsch-Nordischen Lloyd (101–141). Für die Ausführung mit Nr. 101 sind der Crampton-Kessel mit 12 bar, 13 t Radsatzlast, Räder mit 1.750 bzw. 1.130 mm und der dreiachsige 3 T 12 mit 4 t Kohle als Bauartannahme gewählt. Die genaue Kombination für diese Betriebsnummer ist nicht belegt. Rahmen, Achsstände und Kessel folgen der preußischen P 3.1 im Spiel. Nach 101–141 folgen fiktive Nummern ab 1101.

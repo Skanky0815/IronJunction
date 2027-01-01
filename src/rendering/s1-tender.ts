@@ -166,7 +166,7 @@ export function tenderFrame(gear: SingleLeadingGear = g) {
 function wall(s: number, passenger: boolean) {
   const y = s * 1.31;
   return [
-    ...tankWall(y, s, passenger),
+    ...tankWall(y, passenger),
     ...panelFrame(rear + 0.1, front - 0.1, s * 1.345, 1.38, 2.36),
   ];
 }
@@ -268,7 +268,7 @@ export function tenderBody(gear: SingleLeadingGear = g) {
   ];
 }
 
-function tankWall(y: number, s: number, passenger: boolean) {
+function tankWall(y: number, passenger: boolean) {
   const shoulder: [number, number][] = passenger
     ? [
         [front, 2.61],
@@ -282,8 +282,8 @@ function tankWall(y: number, s: number, passenger: boolean) {
       ];
   return sidePrism(
     [[rear, floor], [front, floor], ...shoulder, [rear, tankTop]],
-    y - s * 0.03,
-    y + s * 0.03,
+    y + 0.03,
+    y - 0.03,
     c.green,
   );
 }

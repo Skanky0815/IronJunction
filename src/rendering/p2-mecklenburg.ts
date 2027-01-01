@@ -10,9 +10,9 @@ import type { G3Variant } from './g3-model';
 
 function framePaint(id: string, q: PlacedPart['shapes'][number]) {
   if (q.kind !== 'box' || q.color !== G3.black) return q;
-  if (id === 'p2:tender-frame' || id === 'p2:tender-brakes')
+  if (id.endsWith(':tender-frame') || id.endsWith(':tender-brakes'))
     return { ...q, color: G3.red };
-  if (id !== 'p2:frame') return q;
+  if (!id.endsWith(':frame')) return q;
   return {
     ...q,
     color: G3.red,
@@ -47,3 +47,12 @@ export const placedP2MParts = (
 ) => placedS1Parts(angle, variant, m, moving, 'p2m').map(finish);
 export const movingP2M = (a: number, m: S1Motion, v: G3Variant) =>
   placedP2MParts(a, v, m, true).filter((p) => p.shapes.length);
+
+export const placedP31MParts = (
+  angle = 0,
+  variant: G3Variant = 'model',
+  m: S1Motion = { rotation: 0 },
+  moving = false,
+) => placedS1Parts(angle, variant, m, moving, 'p31m').map(finish);
+export const movingP31M = (a: number, m: S1Motion, v: G3Variant) =>
+  placedP31MParts(a, v, m, true).filter((p) => p.shapes.length);
