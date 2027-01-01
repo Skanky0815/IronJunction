@@ -1,3 +1,4 @@
+import { topfSpec } from '../shared/topf';
 import { isG10 } from '../shared/vehicle-parts';
 import { isT161 } from '../shared/t161-geometry';
 import { DII } from '../shared/dii-geometry';
@@ -167,6 +168,7 @@ export const VEHICLE_KINDS = [
   ['gml', isGmlVehicle],
   ['iic13', isIic13Vehicle],
   ['shortWagon', isShortWagon],
+  ['topf', (v: Kind) => v.kind === 'wagon' && !!topfSpec(v.model)],
   ['kessel', isKessel],
   ['pfw', isPfwVehicle],
   ['v', isA8],

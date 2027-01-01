@@ -55,7 +55,7 @@ function freightRide(
   const stand = shunterAnchor(v, end);
   if (stand?.z === FRONT_STEP.top && Math.abs(stand.y) === FRONT_STEP.y)
     return kind &&
-      ['sml', 'flat-wagon', 'ssml', 'hrmz', 'kessel'].includes(kind)
+      ['sml', 'flat-wagon', 'ssml', 'hrmz', 'kessel', 'topf'].includes(kind)
       ? 'free'
       : 'front';
   if (
@@ -87,7 +87,7 @@ function onBrakeDeck(
     const spec = flatWagonSpec(variant);
     return spec.cab && spec.ostbahn;
   }
-  if (kind === 'shortWagon' || kind === 'kessel')
+  if (kind === 'shortWagon' || kind === 'kessel' || kind === 'topf')
     return height === BRAKE_DECK_HEIGHT;
   return kind === 'omk';
 }

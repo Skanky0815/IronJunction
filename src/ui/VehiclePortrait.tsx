@@ -122,6 +122,7 @@ const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
   ),
   fischwagen: () => <FischwagenPortrait />,
   shortWagon: (v) => <ShortPortrait {...v} />,
+  topf: (v) => <KesselPortrait cab={!!v.brakeCab} model={v.model} />,
   kessel: (v) => {
     const type = saxonTankTypes.find((t) => t.model === v.model);
     return (

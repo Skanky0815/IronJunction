@@ -12,7 +12,7 @@ import { createWorldBeer, displayMotion } from './world-view-beer';
 import { createWorldT161 } from './world-view-t161';
 import { createWorldShort } from './world-view-short-wagon';
 import { createWorldNm } from './world-view-nm';
-import { createWorldKessel } from './world-view-kessel';
+import { createWorldKessel, createWorldTopf } from './world-view-kessel';
 import { withDetail } from './modular/shape-detail';
 import { createWorldGml } from './world-view-gml';
 import { createWorldIic13 } from './world-view-iic13';
@@ -108,6 +108,7 @@ export const WHEELED_SCENES = {
   iic13: (m, w) => stateScene(createWorldIic13(m, w)),
   pfw: (m, w) => stateScene(createWorldPfw(m, w)),
   shortWagon: (m, w) => stateScene(createWorldShort(m, w)),
+  topf: (m, w) => stateScene(createWorldTopf(m, w)),
   kessel: (m, w) => stateScene(createWorldKessel(m, w)),
   v: (m, w) => stateScene(createWorldA8(m, w)),
   ot: (m, w) => stateScene(createWorldOt(m, w)),

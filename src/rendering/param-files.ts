@@ -1,3 +1,4 @@
+import topfParams from './params/topf.params.json' with { type: 'json' };
 import diiParams from './params/dii.params.json' with { type: 'json' };
 import xviiihParams from './params/xviiih.params.json' with { type: 'json' };
 import bay55Params from './params/bay55.params.json' with { type: 'json' };
@@ -99,6 +100,7 @@ export const PARAM_FILES: Record<string, ParamFile> = {
   bay243: file('bay243', bay243Params),
   bay339: file('bay339', bay339Params),
   hrmz: file('hrmz', hrmzParams),
+  topf: file('topf', topfParams),
   kessel: file('kessel', kesselParams),
   pw: file('pw', pwParams),
   iic13: file('iic13', iic13Params),

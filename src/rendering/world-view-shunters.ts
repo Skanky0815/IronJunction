@@ -1,3 +1,5 @@
+import { topfSpec } from '../shared/topf';
+import { topfTrackPose } from './topf-vehicle';
 import { incline } from './vehicle-grade';
 import { BAY243 } from '../shared/bay243';
 import { bogieTrackPose } from './cc-track-pose';
@@ -52,6 +54,7 @@ function shunterMount(s: GameState, v: Vehicle, end: -1 | 1, pose: Pose) {
   if (isFischwagen(v)) return fischwagenTrackPose(s, v);
   if (isNm(v)) return nmTrackPose(s, v);
   if (isShortWagon(v)) return shortTrackPose(s, v);
+  if (topfSpec(v.model)) return topfTrackPose(s, v);
   if (isKessel(v)) return kesselTrackPose(s, v);
   return isGmlVehicle(v)
     ? gmlTrackPose(s, v)

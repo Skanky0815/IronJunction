@@ -1,3 +1,4 @@
+import { topfSpec } from '../../shared/topf';
 import { regionOf } from '../../shared/t3-regional';
 import { a1Keys, a1Center } from '../../shared/saxon-a1';
 import { a10CabOffset, a10Keys } from '../../shared/saxon-a10';
@@ -243,7 +244,9 @@ function wagonAxles(v: Stock) {
   const spec = v.model ? wagonClass(v.model) : null;
   const count = spec?.axles ?? (v.length < BOGIE_LENGTH ? 2 : 4);
   const base =
-    (v.brakeCab ? spec?.withCab?.axleBase : undefined) ?? spec?.axleBase;
+    topfSpec(v.model)?.axleBase ??
+    (v.brakeCab ? spec?.withCab?.axleBase : undefined) ??
+    spec?.axleBase;
   if (count === 4 || count === 6) {
     const bogie = spec?.bogieBase
       ? spec.bogieBase / 2

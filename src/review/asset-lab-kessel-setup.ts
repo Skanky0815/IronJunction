@@ -1,3 +1,4 @@
+import { topfSetup, topfDefaults, describeTopf } from './asset-lab-topf';
 import { saxonTanks } from '../rendering/kessel-plate';
 import type { LabAsset } from './asset-lab-state';
 
@@ -9,11 +10,13 @@ const pair = () =>
       );
 export const saxonTankSetup = () => pair() >= 0;
 export const kesselSetup = () =>
+  topfSetup() ||
   saxonTankSetup() ||
   (typeof location !== 'undefined' &&
     new URLSearchParams(location.search).get('setup') === 'kessel');
 
 export function kesselDefaults(): LabAsset[] {
+  if (topfSetup()) return topfDefaults();
   return [
     ...['plain', 'cab'].flatMap((key, i) =>
       [Math.PI / 12, 0, Math.PI + Math.PI / 12].map((angle, j) => ({
@@ -33,6 +36,7 @@ export function kesselDefaults(): LabAsset[] {
 }
 
 export function describeKessel() {
+  if (topfSetup()) return describeTopf();
   document.querySelector('.toolbar > span')!.textContent = saxonTankSetup()
     ? 'Sachsen · ' +
       saxonTanks

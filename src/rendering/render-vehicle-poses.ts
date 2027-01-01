@@ -1,3 +1,5 @@
+import { topfSpec } from '../shared/topf';
+import { topfTrackPose } from './topf-vehicle';
 import { GT44 } from '../shared/gt44-geometry';
 import { malletPose } from './gt44-track';
 import { ITV } from '../shared/itv-geometry';
@@ -52,6 +54,7 @@ function alignedPose(s: GameState, p: ReturnType<typeof vehiclePoses>[number]) {
   if (isPostVehicle(v))
     return { ...p, ...bogieTrackPose(s, v, POST.axleBase / 2) };
   if (isShortWagon(v)) return { ...p, ...shortTrackPose(s, v) };
+  if (topfSpec(v.model)) return { ...p, ...topfTrackPose(s, v) };
   if (isKessel(v)) return { ...p, ...kesselTrackPose(s, v) };
   if (isNm(v)) return { ...p, ...nmTrackPose(s, v) };
   if (isA8(v)) return { ...p, ...a8TrackPose(s, v) };

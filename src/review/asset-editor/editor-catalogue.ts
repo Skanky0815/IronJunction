@@ -1,3 +1,4 @@
+import { topfEditor } from './editor-topf';
 import { a2Identity, a2Regions } from '../../shared/a2';
 import { railways } from '../../shared/railways';
 import { feldNumber } from '../../shared/beer-wagon';
@@ -167,6 +168,7 @@ export function editorCatalogue(): EditorAsset[] {
     pwpostEditorAsset(),
     ...wagons,
     bay243Editor(),
+    topfEditor(),
 
     ...locoEditorAssets(),
     itvEditorAsset(),

@@ -1,3 +1,4 @@
+import { topfEntry } from './topf-vehicle';
 import { FELD_MODEL } from '../shared/beer-wagon';
 import { saxSsmlStyle } from '../shared/ssml-geometry';
 import { VIB } from '../shared/vib-geometry';
@@ -307,6 +308,7 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     tailPoints: shortAnchors,
     contains: containsShort,
   },
+  topf: topfEntry,
   kessel: {
     parts: (v) => placedKessel(v.brakeCab, 0, v.number, v.model),
     anchors: MODULAR_ANCHORS,
@@ -382,12 +384,10 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     seating: COACH_SEATING,
   },
 };
-
 export function vehicleEntry(v: Vehicle) {
   const kind = vehicleKind(v);
   return kind ? VEHICLE_CATALOG[kind] : null;
 }
-
 export function modeledWagon(v: Vehicle) {
   const entry = vehicleEntry(v);
   return entry?.parts && entry.anchors

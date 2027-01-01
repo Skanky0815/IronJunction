@@ -1,3 +1,9 @@
+import {
+  bareSetup,
+  pfalzSetup,
+  topfSetup,
+  topfSideView,
+} from './asset-lab-topf';
 import { saxNSetup } from './saxon-n';
 import {
   esslingenSetup,
@@ -56,6 +62,9 @@ export const gmlSetup = () =>
       'saxp2',
       'saxp3',
       'saxp4',
+      'topf',
+      'topf-pfalz',
+      'topf-leer',
       'kessel',
       'gml',
       'nm',
@@ -65,6 +74,16 @@ export const gmlSetup = () =>
       'fischwagen',
     ].includes(new URLSearchParams(location.search).get('setup') ?? ''));
 export const gmlStorageKey = () =>
+  bareSetup()
+    ? 'ironjunction.assetLab.topf.bare.v1'
+    : pfalzSetup()
+      ? 'ironjunction.assetLab.topf.pfalz.v1'
+      : topfSideView()
+        ? 'ironjunction.assetLab.topf.side.v1'
+        : topfSetup()
+          ? 'ironjunction.assetLab.topf.v1'
+          : standardStorageKey();
+const standardStorageKey = () =>
   saxA7Setup()
     ? 'ironjunction.assetLab.saxa7.v1'
     : saxA6Setup()

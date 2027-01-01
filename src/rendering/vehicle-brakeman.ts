@@ -1,3 +1,5 @@
+import { topfSpec } from '../shared/topf';
+import { topfTrackPose } from './topf-vehicle';
 import { isA8, a8TrackPose } from './a8-model';
 import { BAY243 } from '../shared/bay243';
 import { bogieTrackPose } from './cc-track-pose';
@@ -62,6 +64,7 @@ export function vehicleBrakemanPose(
   if (isFischwagen(v)) return fischwagenTrackPose(s, v);
   if (isNm(v)) return nmTrackPose(s, v);
   if (isShortWagon(v)) return shortTrackPose(s, v);
+  if (topfSpec(v.model)) return topfTrackPose(s, v);
   if (isKessel(v)) return kesselTrackPose(s, v);
   if (isGmlVehicle(v)) return gmlTrackPose(s, v);
   if (isIic13Vehicle(v)) return iic13TrackPose(s, v);

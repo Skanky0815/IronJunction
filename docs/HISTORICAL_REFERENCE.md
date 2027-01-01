@@ -1743,3 +1743,29 @@ Beide Ausführungen verwenden den kurzen G10 ohne Bremserhaus mit 9,30 m über P
 - [BRAWA 51244](https://www.brawa.de/produkte/spur-h0/wagen/gueterwagen/51244-gedeckter-gueterwagen-gm-gos) nennt Oldenburg 12 514. Diese Modellnummer dient als erste Betriebsnummer im Spiel. [NLA OL, K-E](https://www.arcinsys.niedersachsen.de/arcinsys/showFondsDetails.action?fondsId=2982) verzeichnet Eisenbahnkarten und belegt keine Fahrzeugnummer. Eigengewicht und Geschwindigkeit folgen vorläufig dem Grundmodell.
 
 Für beide fehlen zeitgenössische Einzelnachweise zu Anschriften, Hersteller, Baujahr und Bremsausrüstung. Die Nummern ab G 8 216 und Gm 12 514 laufen als Spielannahme je Verwaltung fort. Beide Lieferanten bieten nur die kurze Ausführung an.
+
+### Bayerische Privatwagen mit Steinguttöpfen (Blätter 408 und 409)
+
+Die [tabellarische Zusammenstellung der bayerischen Topfwagen](https://de.wikipedia.org/wiki/Liste_bayerischer_G%C3%BCterwagen#Topfwagen) bezieht sich auf das Wagenverzeichnis von 1913. Die Originalzeichnungen und ein Farbnachweis liegen für diese Studie nicht vor.
+
+- Blatt 408 (1903 Blatt 353), Chemische Fabrik Heufeld, 502064, Baujahr 1894. Achsstand 3,60 m, LüP 8,824 m, Höhe 3,60 m. Anfangs zwölf Gefäße zu 0,8 m³, ab 1903 elf und Bremserhaus. Die beiden Zustände desselben Wagens gehören in getrennte Züge.
+- Blatt 409 I, Achsstand 4,30 m. 502248 von 1911 mit Plattform und Radsatzform 38, 502294 und 502375 von 1913 mit Handbremse und Form 41. Zwölf Gefäße zu 1 m³.
+- Blatt 409 II, Achsstand 4,50 m. 502997 und 502998 von 1893/94 mit Plattform und Form 39, die Zuordnung der Einzeljahre ist angenommen. 502167 und 502996 von 1908 mit bayerischem Bremserhaus und Form 41. Zwölf Gefäße zu 0,75 m³. Beide Fassungen von Blatt 409 haben 9,41 m LüP und 3,212 m Höhe.
+
+Hersteller, Einsteller von Blatt 409 und Ausmusterung sind offen. Glasur, Halterungen, Tafelgestaltung und Anschrift sind Rekonstruktionen. Die Radsatzformen sind als Metadaten erfasst, die Speichenräder vereinheitlicht. Aufbau und Fenster des Bremserhauses basieren auf dem vorhandenen Wagenbaukasten. Die Gewichtsangaben von 10, 14,4 bzw. 15 t sind nicht als Eigenmasse abgesichert. Für die isolierte Darstellung stammen Eigenmasse und Geschwindigkeit vom privaten Kesselwagen. Die Testfahrzeuge haben keine buchbare Kapazität. Die Arbeitsszene ist rein visuell.
+
+#### Anschriften und Vergleich mit anderen Verwaltungen
+
+Das Verzeichnis führt P als Kennzeichnung privater Wagen. Die [Übersicht zur Güterwagenbeschriftung, S. 1004](https://www.spurweite-n.de/NDBPics/EBEL/KatalogEisenbahnen94.pdf#page=21) nennt das eingerahmte P ab 1908 für den internationalen Verkehr. Für die einzelnen Wagen fehlt ein Nachweis dieser Verwendung. Daher bleibt P im Katalog, auf der Tafel steht die Nummer ohne Zusatz. Die Nummern entsprechen dem Verzeichnis, für die frühen Bauzustände ist ihre Verwendung bereits im Baujahr nicht gesichert.
+
+Die [Beschreibung späterer Topfwagen](https://modellbahninfo.org/modelle-20190701-02/) dient als Vergleich für die Trennung von Betriebsdaten links und Einsteller rechts. Die Übertragung auf die bayerischen Wagen, das Kürzel K.Bay.Sts.B. ohne Wappen, die dunklen Tafeln und der Zeilenfall sind Annahmen. Rechts steht für 502064 der überlieferte Einsteller. Bei unbekanntem Einsteller entfällt die rechte Tafel. Die [Magdeburger Museumswagen](https://www.mebf.de/topfwagen/) stammen aus einer späteren Bauserie und liefern keine Vorlage für bayerische Schilder.
+
+Die [pfälzische Wagenliste, Blatt 176](https://de.wikipedia.org/wiki/Liste_der_pf%C3%A4lzischen_G%C3%BCterwagen#Übersicht_der_Privatwagen) fasst 25 private Topfwagen der Baujahre 1888 bis 1912 zusammen. Mit 9,00 oder 9,47 m LüP und 4,00 oder 4,50 m Radstand sind sie gesondert zu behandeln. [Güterwagen deutscher Eisenbahnen, Band 1, Inhaltsverzeichnis](https://d-nb.info/890739757/04#page=4) nennt auf S. 137 den Pfalzbahn-Topfwagen und einen badischen Kesselwagen, auf S. 131 einen sächsischen Säuretransportwagen. Die beiden letzteren Einträge belegen für sich keine Topfbauart.
+
+### Pfälzische Topfwagen, Blatt 176
+
+Die [Übersicht der pfälzischen Privatwagen](https://de.wikipedia.org/wiki/Liste_der_pf%C3%A4lzischen_G%C3%BCterwagen#Übersicht_der_Privatwagen) nennt für die 25 Zweiachser mit Handbremse und Bremserhaus den Nummernbereich Lu 502 000 bis Lu 502 254 in der Spalte ab 1909. Er ist lückenhaft und überschneidet sich mit den Bereichen anderer Privatwagen. Eine Einzelliste mit Eigentümern fehlt. Die beiden Studien tragen die Grenznummern unter bayerischer Verwaltung mit dem Zusatz Lu für Ludwigshafen. Die Zuordnung von Nummer, Länge, Radstand und Volumen ist angenommen. Aus 10 und 12 m³ ergeben sich bei angenommenen 1 m³ je Topf fünf bzw. sechs Paare. Höhe, Bremserhaus, Lackierung und Tafelaufteilung folgen dem bayerischen Modell.
+
+Für 502 229 mit BASF gibt es einen Modellhinweis bei [Fleischmann, Neuheiten 2011, S. 45](https://fleischmann-ho.nl/publicaties/noviteitenfolders/downloads/flmhonew2011.pdf#page=45) und die [Nummernzuordnung bei Osterthun](https://www.osterthun.com/0Laenderbahnen/Gueterwagen/6.%20weinfasswagen.pfalz.htm). Die [Firmengeschichte](https://www.basf.com/global/de/who-we-are/history/chronology/1865-1901) belegt den Namen und das Werk in Ludwigshafen. Der konkrete Wagen, seine Maße und das Eigentumsverhältnis sind historisch unbestätigt. Die Studie mit Pfalz.B. bleibt im Testgleis und Editor, die Bogenaufstellung enthält nur die beiden Lu-Varianten.
+
+Die zusätzliche Ansicht ohne Töpfe ist eine Montagestudie nach dem bereitgestellten Modellfoto des DB-Wagens 546 782 mit Goldschmidt-Anschrift. Sie übernimmt den dunklen Boden, die Auflager, die Stirnwände und das offene Kreuzfachwerk als Vergleich. Für die Länderbahnwagen sind diese Details angenähert. Der Ausbau der Gefäße ist ein eigener Vorschauzustand, unabhängig von der Frachtmenge.

@@ -1,3 +1,5 @@
+import { topfTypes } from '../shared/topf';
+import { topfVehicle } from '../test-levels/topf-vehicle';
 import { regionalKey } from '../shared/t3-regional';
 import { saxNStyle, saxNKeys } from '../shared/saxon-n';
 import { saxA1Style, a1Keys } from '../shared/saxon-a1';
@@ -105,6 +107,17 @@ export function vehicleCatalogue(base: Vehicle): Record<string, Definition> {
   addShortVariants(result);
   addKesselVariants(result);
   addSaxonTanks(result);
+  for (const t of topfTypes)
+    for (const side of ['', ':side']) {
+      result['wagon:topf:' + t.id + side] = {
+        ...result['wagon:kessel:plain' + side],
+        label:
+          (t.sheet === '176' ? '' : 'Bayern · ') +
+          t.model +
+          (side ? ' · Seitenansicht' : ''),
+        vehicle: () => topfVehicle(t),
+      };
+    }
   return result;
 }
 

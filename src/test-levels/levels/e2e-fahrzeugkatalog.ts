@@ -33,6 +33,7 @@ import { otLevel } from './ot';
 import { fischwagenLevel } from './fischwagen';
 import { levels as nmLevels, nmLevel } from './e2e-nm';
 import { beerLevel } from './bierwagen';
+import { levels as topfLevels } from './topf';
 import { levels as g10lLevels } from './g10l';
 import { levels as s1Levels } from './s1';
 import { level as g81Curve } from './g81-kurve';
@@ -75,6 +76,7 @@ const goods = (): LevelSection[] => [
   { key: 'nm', build: nmLevel },
   { key: 'fisch', build: fischwagenLevel },
   { key: 'bier', build: beerLevel },
+  ...listed(topfLevels(), ['topf']),
   ...listed(nmLevels(), ['esslingen']),
   ...wagonCurves(['g', 'gml']),
 ];

@@ -71,6 +71,13 @@ test('e2e-ptl-rauchkammer: the PtL shows smokebox cleaning in progress', async (
 });
 
 for (const [url, asset, states, view] of [
+  [
+    '/asset-lab.html?setup=topf',
+    'B1',
+    ['doorLeft', 'doorRight', 'rolling', 'reverseRolling'],
+    true,
+  ],
+  ['/asset-lab.html?setup=topf-pfalz', 'A1', ['doorLeft', 'doorRight'], true],
   ['/asset-lab.html?setup=abteilwagen', 'C02', ['doorOpen', 'rolling'], false],
   ['/asset-lab.html?setup=express', 'C01', ['doorOpen', 'on'], true],
   [
@@ -130,3 +137,22 @@ for (const [url, asset, states, view] of [
     }
     expect(errors).toEqual([]);
   });
+
+test('topfwagen shows the bare rack immediately when selected', async ({
+  page,
+}) => {
+  await page.goto('/asset-lab.html?setup=topf-leer#viewport');
+  await expect(page.locator('html')).toHaveAttribute('data-lab-ready', 'true');
+  const select = page.locator('#preview-state');
+  await expect(select).toHaveValue('empty');
+  const canvas = page.locator('#viewport canvas');
+  const bare = await canvas.screenshot();
+  await select.selectOption('rolling');
+  await expect
+    .poll(async () => (await canvas.screenshot()).equals(bare))
+    .toBe(false);
+  await select.selectOption('empty');
+  await expect
+    .poll(async () => (await canvas.screenshot()).equals(bare))
+    .toBe(true);
+});
