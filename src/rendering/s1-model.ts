@@ -1,5 +1,6 @@
 import {
   S1 as g,
+  G1,
   P1,
   P2,
   P2M,
@@ -27,6 +28,8 @@ import {
   chamberHinge,
 } from './s1-body';
 import { cabDrop } from './s1-cab';
+import { sandPivot, ostbahnLid } from './g1-fittings';
+import { g1Frame, g1Tender, g1Body, freightShift } from './g1-model';
 import { wheelAnchors } from './g81-anchors';
 import { g3CrewAnchors, G3_LAMP_Z } from './g3-anchors';
 import { locoShuntingSteps } from './loco-shunting-steps';
@@ -95,7 +98,11 @@ function runningAnchors(
   gear: SingleLeadingGear,
 ) {
   const part = engine ? 'engine' : 'tender';
-  const axles = engine ? [...gear.drivers, gear.leading] : gear.tenderAxles;
+  const axles = !engine
+    ? gear.tenderAxles
+    : gear.leading === undefined
+      ? gear.drivers
+      : [...gear.drivers, gear.leading];
   const result: Record<string, Vec3> = wheelAnchors(part, axles);
   axles.forEach((x, i) => {
     const radius = !engine
@@ -118,17 +125,19 @@ function runningAnchors(
 const early = (g: SingleLeadingGear) => g === P1 || g === P2 || g === P2M;
 const shift = (g: SingleLeadingGear) => P32.half - g.half;
 const shuntModel = (gear: SingleLeadingGear) =>
-  gear === P31M
-    ? 'Mecklenburgische P 3.1'
-    : gear === P2M
-      ? 'Mecklenburgische P 2'
-      : gear === P1
-        ? 'Preußische P 1'
-        : gear === P2
-          ? 'Preußische P 2'
-          : gear === P32
-            ? 'Preußische P 3.2'
-            : 'Preußische S 1';
+  gear === G1
+    ? 'Preußische G 1'
+    : gear === P31M
+      ? 'Mecklenburgische P 3.1'
+      : gear === P2M
+        ? 'Mecklenburgische P 2'
+        : gear === P1
+          ? 'Preußische P 1'
+          : gear === P2
+            ? 'Preußische P 2'
+            : gear === P32
+              ? 'Preußische P 3.2'
+              : 'Preußische S 1';
 function tenderAnchors(g: SingleLeadingGear) {
   const result: Record<string, Vec3> = {
     'water:center': g.water,
@@ -145,7 +154,13 @@ function tenderAnchors(g: SingleLeadingGear) {
       ? { ...tenderHinge(s, P32), x: tenderHinge(s, P32).x + shift(g) }
       : tenderHinge(s, g);
     result['tail:tender:' + side] = point(
-      early(g) ? -6.42 + shift(g) : g === P32 ? -6.42 : -6.63,
+      g === G1
+        ? -5.68
+        : early(g)
+          ? -6.42 + shift(g)
+          : g === P32
+            ? -6.42
+            : -6.63,
       s * 1.13,
       g.tankTop - 0.19,
     );
@@ -161,15 +176,16 @@ function engineAnchors(gear: SingleLeadingGear) {
     ...crew,
     'crew:left': crew['crew:fireman'],
     'crew:right': crew['crew:driver'],
-    'smoke:chimney': g.chimney,
+    'smoke:chimney': gear.chimney,
     'steam:cylinder': gear.cylinder,
     'steam:cylinder:left': { ...gear.cylinder, y: -gear.cylinder.y },
     'steam:cylinder:right': gear.cylinder,
-    'steam:valve': g.valve,
-    'smokebox:hinge': chamberHinge,
+    'steam:valve': gear.valve,
+    'smokebox:hinge': gear === G1 ? freightShift(chamberHinge) : chamberHinge,
     'fitting:whistle': cabPoint(point(0.294, 0.2, 3.7 - cabDrop)),
     'sand:front': gear.sand,
-    'hatch:sand:front': { ...sandHinge, x: gear.sand.x },
+    'hatch:sand:front':
+      gear === G1 ? sandPivot : { ...sandHinge, x: gear.sand.x },
   };
 }
 
@@ -182,7 +198,7 @@ function anchors(
   const frame: Record<string, Vec3> = engine
     ? {
         'motion:drive-axle': point(
-          gear.drivers[gear === P32 ? 0 : 1],
+          gear.drivers[gear === P32 || gear === G1 ? 0 : 1],
           0,
           gear.radius,
         ),
@@ -215,6 +231,7 @@ function tenderComponents(
   moving: boolean,
   gear: SingleLeadingGear,
 ) {
+  if (gear === G1) return g1Tender(variant, m, moving);
   const base = early(gear) ? P32 : gear;
   const parts: Part[] = moving ? [] : [tenderFrame(base, gear === P1)];
   if (variant !== 'chassis') {
@@ -237,17 +254,19 @@ function components(
   const parts = s1Wheels(m.rotation, moving, gear);
   if (!moving)
     parts.push(
-      ...s1Frame(gear),
+      ...(gear === G1 ? g1Frame() : s1Frame(gear)),
 
       ...locoShuntingSteps(shuntModel(gear), 's1', true),
     );
   if (variant !== 'chassis') {
     parts.push(
-      sandLid(m.sand, gear.sand.x),
+      gear === G1 ? ostbahnLid(m.sand) : sandLid(m.sand, gear.sand.x),
 
-      chamberDoor,
+      gear === G1
+        ? { ...chamberDoor, origin: freightShift(chamberDoor.origin) }
+        : chamberDoor,
     );
-    if (!moving) parts.push(...engineBody(gear));
+    if (!moving) parts.push(...(gear === G1 ? g1Body() : engineBody(gear)));
   }
   parts.push(...tenderComponents(variant, m, moving, gear));
   return labelParts(parts, family);
@@ -352,6 +371,10 @@ export const placedP32MovingParts = (
   m: S1Motion,
   v: G3Variant,
 ) => placedP32Parts(angle, v, m, true).filter((p) => p.shapes.length);
+export const placedG1Parts: typeof placedP2Parts = (a, v, m, moving) =>
+  placedS1Parts(a, v, m, moving, 'g1');
+export const placedG1MovingParts = (angle: number, m: S1Motion, v: G3Variant) =>
+  placedG1Parts(angle, v, m, true).filter((p) => p.shapes.length);
 export const placedP1Parts: typeof placedP2Parts = (a, v, m, moving) =>
   placedS1Parts(a, v, m, moving, 'p1');
 export const placedP1MovingParts = (angle: number, m: S1Motion, v: G3Variant) =>

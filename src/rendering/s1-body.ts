@@ -76,7 +76,7 @@ function saddle(passenger: boolean) {
   ];
 }
 
-function firebox(from: number, to: number, color: number) {
+export function firebox(from: number, to: number, color: number) {
   return [
     box(from, -0.62, 1.22, to - from, 1.24, 0.85, color),
     tube(point(from, 0, 2.07), point(to, 0, 2.07), 0.62, color),
@@ -180,7 +180,7 @@ function ruhrFloor() {
   ]);
 }
 
-function cab(passenger: boolean, ruhr: boolean) {
+export function cab(passenger: boolean, ruhr: boolean) {
   const top = cabPoint(point(0, 0, -cabDrop));
   return [
     ...cabSides(passenger, ruhr),
@@ -205,7 +205,7 @@ export const chamberHinge = point(
   0.63,
   c.boilerZ + chamberOffset.z,
 );
-const chamber = smokeboxFittings().map((p) => ({
+export const chamber = smokeboxFittings().map((p) => ({
   ...p,
   origin: chamberOffset,
 }));
@@ -213,7 +213,7 @@ export const chamberDoor = chamber.find((p) =>
   p.id.endsWith(':smokebox-door'),
 )!;
 
-function backhead(ruhr: boolean) {
+export function backhead(ruhr: boolean) {
   const face = fireboxBackhead({
     x: -0.155,
     half: 0.62,

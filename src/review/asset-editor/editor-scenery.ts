@@ -266,6 +266,7 @@ const LOCOS: [string, string, Builder][] = [
   ['p31', 'P 3.1', () => single.placedP31Parts()],
   ['p31m', 'M.F.F.E. · P 3.1', () => placedP31MParts()],
   ['p2m', 'M.F.F.E. · P 2', () => placedP2MParts()],
+  ['g1', 'G 1', () => single.placedG1Parts()],
   ['p1', 'P 1', () => single.placedP1Parts()],
   ['p2', 'P 2', () => single.placedP2Parts()],
   ['p32', 'P 3.2', () => single.placedP32Parts()],

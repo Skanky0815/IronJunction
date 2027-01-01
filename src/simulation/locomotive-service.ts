@@ -140,6 +140,11 @@ const prussianServices: Record<string, ServiceClass> = {
     categories: ['Üb', 'Lz'],
     info: 'Fünffach gekuppelte Tenderlok für den schweren Rangierdienst. Mit 172 kN Anfahrzugkraft zieht sie schwere Übergaben, erreicht aber höchstens 40 km/h.',
   },
+  'G 1': {
+    categories: ['Ng', 'Üb', 'Lz'],
+    tractiveEffort: 62,
+    info: 'Die G 1 zieht leichte Nahgüterzüge und Übergaben bis 45 km/h. Ihr zweiachsiger Tender fasst 8.000 Liter Wasser und 4 t Kohle.',
+  },
   'G 7.3': {
     categories: ['Ng', 'Üb', 'Lz'],
     tractiveEffort: 125,

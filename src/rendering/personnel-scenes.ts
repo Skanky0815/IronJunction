@@ -1,6 +1,7 @@
 import {
   placedS1Parts,
   placedP31Parts,
+  placedG1Parts,
   placedP1Parts,
   placedP2Parts,
   placedP32Parts,
@@ -160,6 +161,7 @@ const CREW_STUDIES: Record<string, [string, () => PlacedPart[]]> = {
   g10l: ['Preußische G 10', () => placedG10lParts()],
   g12: ['Preußische G 12', () => placedG12Parts()],
   p31: ['Preußische P 3.1', () => placedP31Parts()],
+  g1: ['Preußische G 1', () => placedG1Parts()],
   p1: ['Preußische P 1', () => placedP1Parts()],
   p2: ['Preußische P 2', () => placedP2Parts()],
   p32: ['Preußische P 3.2', () => placedP32Parts()],

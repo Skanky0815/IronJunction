@@ -42,6 +42,7 @@ export type LabObjectType =
   | 't161'
   | 'g3'
   | 'p31'
+  | 'g1'
   | 'p1'
   | 'p2'
   | 'p32'

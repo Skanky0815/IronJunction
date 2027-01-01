@@ -81,7 +81,8 @@ function expressPage() {
   const k = setupKey();
   return k &&
     (Object.hasOwn(passengerLiveries, k) ||
-      (/^[spxv]/.test(k) && Object.hasOwn(families, k)) ||
+      Object.hasOwn(expressFamilies, k) ||
+      k === 's1' ||
       k === 's10-vergleich')
     ? k
     : null;
@@ -223,6 +224,7 @@ function labDrawing(asset: LabAsset) {
   if (early) return earlyDrawing(early);
   if (region) return regionalDrawings[region];
   if (isLabG12(asset)) return createG12;
+  if (definition(asset.kind).object?.type === 'g1') return single.createG1;
   if (definition(asset.kind).object?.type === 'p1') return single.createP1;
   if (definition(asset.kind).object?.type === 'p2') return single.createP2;
   if (definition(asset.kind).object?.type === 'p32') return single.createP32;

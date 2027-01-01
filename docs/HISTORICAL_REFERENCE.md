@@ -1891,3 +1891,7 @@ Die [Seitenaufnahmen und Daten der P 7](https://de.wikipedia.org/wiki/Preußisch
 
 Die [P 10 der Reichsbahn](https://de.wikipedia.org/wiki/DR-Baureihe_39) liegt mit Baujahr ab 1922 außerhalb der Spielzeit. Die grüne K.P.E.V.-Fassung ohne Windleitbleche und die Nummern ab 2109 sind fiktiv. Die Maße der Verkleidungen und des Führerhauses sind nach den bereitgestellten Fotos angenähert. Für den Dreizylinderantrieb gelten sechs Auspuffschläge je Umdrehung der 1,75 m großen Kuppelräder.
 
+
+### Preußische G 1 (#62)
+
+Die erste Serie der Ostbahn von 1878/79 bildet die Grundlage. [Loco-Info](https://www.loco-info.com/locomotive/13942?lng=de&t=Locomotive) nennt 3 m Radstand. Die [Gattungsübersicht mit Aufnahme von 1879](https://de.wikipedia.org/wiki/Preußische_G_1) nennt 13,175 m über Puffer, 1,35 m Treibraddurchmesser, 610 mm Hub und Tender 2 T 8. Das vom Nutzer bereitgestellte Seitenfoto der 441 dient als Formreferenz für Führerhaus, Kesselaufbauten und außenliegende Steuerung. Aufteilung der Gesamtlänge, Tenderachsstand, Sandkasten und verdeckte Leitungen sind Modellannahmen. Die Anschriften folgen dem späteren preußischen Spielkatalog. Keine fremden Bilddateien übernommen.

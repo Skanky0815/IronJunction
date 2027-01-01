@@ -101,6 +101,7 @@ const usesG81Lamps = (v: Vehicle) =>
 const expressLamps = new Set([
   'Preußische P 3.1',
   'Mecklenburgische P 3.1',
+  'Preußische G 1',
   'Preußische P 1',
   'Preußische P 2',
   'Mecklenburgische P 2',

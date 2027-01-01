@@ -14,7 +14,7 @@ const corners = [
   [1, 1],
   [-1, 1],
 ];
-function windowCorners(
+export function windowCorners(
   x: number,
   s: number,
   openRear = false,
@@ -80,7 +80,7 @@ function side(s: number, passenger: boolean) {
 }
 
 export const ruhrPanelX = (-1.04 + 0.446) / 2;
-function ruhrPanel(s: number) {
+export function ruhrPanel(s: number) {
   const x = ruhrPanelX,
     w = 0.65,
     a = 1.32,

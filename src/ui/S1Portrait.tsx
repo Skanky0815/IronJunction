@@ -15,6 +15,7 @@ import {
 import { p42Models } from '../shared/p42-family';
 import { useEffect, useRef, useState } from 'react';
 import {
+  placedG1Parts,
   placedP1Parts,
   placedP2Parts,
   placedP32Parts,
@@ -48,6 +49,7 @@ import {
 } from '../rendering/s3-model';
 import { portraitPlates } from '../rendering/loco-plates';
 import {
+  G1_PLAQUES,
   P1_PLAQUES,
   P2_PLAQUES,
   P32_PLAQUES,
@@ -117,6 +119,7 @@ const passengerNames = {
   p31m: 'Mecklenburgische P 3.1',
   p31: 'Preußische P 3.1',
   p2m: 'Mecklenburgische P 2',
+  g1: 'Preußische G 1',
   p1: 'Preußische P 1',
   p2: 'Preußische P 2',
   p32: 'Preußische P 3.2',
@@ -142,6 +145,7 @@ const views = {
   ],
   p31: [placedP31Parts, S1_PLAQUES, 'P 3.1 · 1601', s1DisplayOffset('model')],
   p2m: [placedP2MParts, p2mSigns(P2_PLAQUES), 'P 2 · 60', 0],
+  g1: [placedG1Parts, G1_PLAQUES, 'G 1 · 4101', 0],
   p1: [placedP1Parts, P1_PLAQUES, 'P 1 · 2101', 0],
   p2: [placedP2Parts, P2_PLAQUES, 'P 2 · 1501', 0],
   p32: [placedP32Parts, P32_PLAQUES, 'P 3.2 · 1731', 0],

@@ -34,7 +34,7 @@ function rim(lower: ReturnType<typeof oval>, upper: ReturnType<typeof oval>) {
   });
 }
 
-function waterNeck() {
+export function waterNeck() {
   const outer = oval(waterHinge.z, 0.015),
     inner = oval(waterHinge.z, 0.047);
   const base = oval(tankTop, 0.015);
@@ -91,7 +91,7 @@ export function waterLid(open = 0, gear: SingleLeadingGear = g) {
   return gear === P32 ? { ...raised, origin: deckShift } : raised;
 }
 
-function springs(x: number, y: number, red: boolean) {
+export function springs(x: number, y: number, red: boolean) {
   return [
     ...[0, 1, 2].map((i) =>
       box(
@@ -296,13 +296,13 @@ function tankWall(y: number, passenger: boolean) {
   );
 }
 
-function brakes(s: number, g: SingleLeadingGear, red: boolean) {
+export function brakes(s: number, g: SingleLeadingGear, red: boolean) {
   const rod = red ? c.red : c.darkRed;
   const at = (x: number, z: number) => point(x, s * 0.97, z);
   return [
     tube(
       at(g.tenderAxles[0] - 0.484, 0.25),
-      at(g.tenderAxles[2] + 0.456, 0.25),
+      at(g.tenderAxles[g.tenderAxles.length-1] + 0.456, 0.25),
       0.024,
       rod,
     ),

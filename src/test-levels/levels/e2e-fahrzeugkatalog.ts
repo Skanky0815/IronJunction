@@ -19,6 +19,7 @@ import { level as s6 } from './s6';
 import { level as s2 } from './s2';
 import { level as s7 } from './s7';
 import { level as p6 } from './p6';
+import { level as g1 } from './g1';
 import { level as p10 } from './p10';
 import { level as p7 } from './p7';
 import { level as p1 } from './p1';
@@ -115,6 +116,7 @@ const locomotives = (): LevelSection[] => [
     'g10l-kurve',
     'g10l-kurve-rueckwaerts',
   ]),
+  { key: 'g1', build: g1.build },
   { key: 'g81', build: g81Curve.build },
   { key: 'bay55', build: () => parkedBavarian(BAY55.model, 'bay55-5801') },
   { key: 'g34h', build: () => parkedBavarian(G34H.model, 'g34h-7055') },

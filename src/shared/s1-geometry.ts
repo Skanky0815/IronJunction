@@ -164,7 +164,33 @@ export const P2M = {
   coal: { ...P2.coal, x: P2.coal.x + delta },
 };
 export const P31M = { ...P31 };
+const freightHalf = 13.175 / 2;
+const freightFront = P1.joint - 0.1;
+export const G1 = {
+  ...P1,
+  layout: 'B n2',
+  length: 2 * freightHalf,
+  half: freightHalf,
+  front: freightHalf - 0.65,
+  rear: 0.65 - freightHalf,
+  engineCenter: (freightHalf + P1.joint) / 2,
+  tenderCenter: (freightFront - freightHalf) / 2,
+  drivers: [0.94, 3.94],
+  radius: 0.675,
+  stroke: 0.61,
+  leading: undefined,
+  leadingRadius: 0,
+  tenderAxles: [-5.12, -2.36],
+  tankTop: 2.4,
+  water: { x: -5.34, y: 0, z: 2.485 },
+  coal: { x: -3.24, y: 0, z: 2.71 },
+  cylinder: { x: 5.36, y: 1.14, z: 0.35 },
+  chimney: { ...S1.chimney, x: 4.82, z: 4.2 },
+  valve: { x: 1.82, y: 0, z: 3.61 },
+  sand: { x: 1.82, y: 1.073, z: 1.565 },
+};
 export const singleLeading = {
+  g1: G1,
   p31m: P31M,
   s1: S1,
   p2m: P2M,

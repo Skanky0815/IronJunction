@@ -17,6 +17,8 @@ import type { Plaque } from './loco-plate-lettering';
 import { attachG3Animation } from './g3-animation';
 import {
   placedS1Parts,
+  placedG1Parts,
+  placedG1MovingParts,
   placedP1Parts,
   placedP1MovingParts,
   placedP2Parts,
@@ -60,7 +62,13 @@ export const P1_PLAQUES: Plaque[] = [
     1.87,
   ],
 ];
+export const G1_PLAQUES: Plaque[] = [
+  ['front', 5.266, 0.721, 2.28],
+  ...P1_PLAQUES.slice(1, 3),
+  ['emblem', -3.85, 1.305, 1.81],
+];
 const assemblies = {
+  g1: [placedG1Parts, placedG1MovingParts],
   p31m: [placedP31MParts, movingP31M],
   p2m: [placedP2MParts, movingP2M],
   s1: [placedS1Parts, placedS1MovingParts],
@@ -101,17 +109,19 @@ export function createS1(
 
 function plaques(variant: G3Variant, key: keyof typeof assemblies) {
   const plates: Plaque[] =
-    key === 'p31m'
-      ? g81Signs(S1_PLAQUES, 'mecklenburg')
-      : key === 'p2m'
-        ? p2mSigns(P2_PLAQUES)
-        : key === 'p1'
-          ? P1_PLAQUES
-          : key === 'p2'
-            ? P2_PLAQUES
-            : key === 'p32'
-              ? P32_PLAQUES
-              : S1_PLAQUES;
+    key === 'g1'
+      ? G1_PLAQUES
+      : key === 'p31m'
+        ? g81Signs(S1_PLAQUES, 'mecklenburg')
+        : key === 'p2m'
+          ? p2mSigns(P2_PLAQUES)
+          : key === 'p1'
+            ? P1_PLAQUES
+            : key === 'p2'
+              ? P2_PLAQUES
+              : key === 'p32'
+                ? P32_PLAQUES
+                : S1_PLAQUES;
   return plates.filter(([, x]) =>
     variant === 'engine'
       ? x > S1.joint
@@ -153,6 +163,8 @@ export function createP32(
 ) {
   return createS1(materials, angle, side, variant, number, 'p32');
 }
+export const createG1: typeof createP2 = (m, a, s, v, n = 'G 1 · 4101') =>
+  createS1(m, a, s, v, n, 'g1');
 export const createP1: typeof createP2 = (m, a, s, v, n = 'P 1 · 2101') =>
   createS1(m, a, s, v, n, 'p1');
 export function createP2(
