@@ -109,6 +109,12 @@ export const WAGON_TYPES: WagonType[] = [
     ['Stückgut', 'Getreidesäcke'],
   ),
   goods(
+    'elgm',
+    'Gm · Elsaß-Lothringen',
+    ['elgm', 'elgmcab'],
+    ['Stückgut', 'Getreidesäcke'],
+  ),
+  goods(
     'saxgm',
     'Gm · Sachsen',
     ['sax316gm98', 'sax316gm00', 'sax316gm', 'sax316gmcab'],
