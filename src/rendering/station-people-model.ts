@@ -23,10 +23,11 @@ export function placedStationPerson(
   angle = 0,
   luggage = true,
   palette: StationPalette = 'original',
+  step = -1,
 ) {
   const root = `station-person:${kind}`,
     parts = recolorStationPerson(
-      stationPersonModel(kind, luggage),
+      stationPersonModel(kind, luggage, step),
       kind,
       palette,
     );
@@ -36,9 +37,12 @@ export function placedStationPerson(
     angle: p.angle + angle,
   }));
 }
-function baseParts(kind: StationPerson) {
+function baseParts(
+  kind: StationPerson,
+  pose: ReturnType<typeof stationPersonPose>,
+) {
   const root = `station-person:${kind}`;
-  return personnelParts('driver', stationPersonPose(kind))
+  return personnelParts('driver', pose)
     .filter(
       (p) =>
         ![
@@ -89,7 +93,11 @@ function childLegs() {
   ]);
 }
 
-function stationPersonParts(kind: StationPerson, luggage: boolean) {
+function stationPersonParts(
+  kind: StationPerson,
+  luggage: boolean,
+  step: number,
+) {
   const p = stationPersonPose(kind),
     root = `station-person:${kind}`;
   const part = (id: string, shapes: Part['shapes']): Part => ({
@@ -105,7 +113,7 @@ function stationPersonParts(kind: StationPerson, luggage: boolean) {
       shapes: [],
       anchors: { stand: point(), head: p.head, rightHand: p.hands[1] },
     },
-    ...baseParts(kind),
+    ...baseParts(kind, step >= 0 ? walk(p, step) : p),
     part('torso', stationPersonTorso(kind)),
     part('head', stationPersonHead(kind, p.head)),
     ...(luggage || kind === 'stationmaster'
@@ -116,15 +124,33 @@ function stationPersonParts(kind: StationPerson, luggage: boolean) {
   return parts;
 }
 
-function stationPersonModel(kind: StationPerson, luggage: boolean) {
-  const key = `${kind}/${luggage}`;
+function stationPersonModel(
+  kind: StationPerson,
+  luggage: boolean,
+  step: number,
+) {
+  const key = `${kind}/${luggage}/${step}`;
   let parts = models.get(key);
   if (!parts) {
     const scale = STATION_PEOPLE[kind].height / 1.77;
-    parts = stationPersonParts(kind, luggage).map((p) =>
+    parts = stationPersonParts(kind, luggage, step).map((p) =>
       scaledStationPart(p, scale),
     );
     models.set(key, parts);
   }
   return parts;
+}
+
+function walk(p: ReturnType<typeof stationPersonPose>, step: number) {
+  const a = (step * Math.PI) / 8;
+  for (const i of [0, 1]) {
+    const side = i ? 1 : -1;
+    const x = side * Math.sin(a),
+      z = Math.max(0, side * Math.cos(a));
+    p.feet[i] = point(0.235 * x, side * 0.11, 0.08 * z);
+    p.knees[i] = point(0.12 * x + 0.12 * z, side * 0.11, 0.49);
+    p.hands[i].x -= x * (i ? 0.06 : 0.17);
+    p.elbows[i].x -= x * 0.08;
+  }
+  return p;
 }

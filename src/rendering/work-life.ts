@@ -1,3 +1,4 @@
+import { platformExample } from './platform-life';
 import { coalDealer } from './coal-dealer-life';
 import { skids, crosscut, logDispatch } from './timber-yard-life';
 import { grainRun, potatoRun } from './sack-run';
@@ -221,6 +222,9 @@ export function cycleFrames(
 }
 
 export const workExamples = {
+  platformMail: platformExample('mail'),
+  platformBags: platformExample('luggage'),
+  platformGuest: platformExample('traveller'),
   crosscut,
   skids,
   coalDealer,

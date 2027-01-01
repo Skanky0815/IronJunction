@@ -3,8 +3,7 @@ import { PASSENGER_DWELL } from '../../simulation/passenger';
 import { formationWagons } from '../../simulation/passenger-formation';
 import type { TestLevel } from '../kit';
 
-export function postalStop() {
-  const s = station.build();
+export function postalStop(s = station.build()) {
   const p = s.passenger!;
   const train = s.consists.find((c) => c.id === p.consistId)!;
   p.formation = {

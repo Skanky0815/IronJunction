@@ -1,3 +1,4 @@
+import { createPlatformLife } from './world-view-platform';
 import type { GameState } from '../shared/types';
 import type { WorldContext, CameraView } from './world-view-types';
 import {
@@ -80,8 +81,9 @@ function mount(ctx: WorldContext, place: Workplace) {
 
 export function createWorkLife(ctx: WorldContext) {
   const scenes = workplaces(ctx.network).map((p) => mount(ctx, p));
+  const platform = createPlatformLife(ctx);
   return (s: GameState, view: CameraView, time: number, reduced: boolean) => {
-    let changed = false;
+    let changed = platform(s, view, reduced);
     for (const scene of scenes)
       changed = scene(s, view, time, reduced) || changed;
     return changed;

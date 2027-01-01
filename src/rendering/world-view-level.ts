@@ -1,3 +1,4 @@
+import { focusExchange } from './world-view-platform';
 import { quarryBuilding } from './quarry-placement';
 import { objectSite } from './object-placement';
 import { workplaces } from './work-life';
@@ -52,6 +53,7 @@ export function focusTestLevel(ctx: WorldContext, camera: Camera) {
     focusQuarryReview(ctx, camera, poses)
   )
     return true;
+  if (focusExchange(ctx, camera, poses, level)) return true;
   if (focusHearing(ctx, camera, poses, level)) return true;
   if (poses.length && localLocoLevel(level)) {
     focusPtl(ctx, camera, poses, level);

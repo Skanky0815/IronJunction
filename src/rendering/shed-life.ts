@@ -9,7 +9,7 @@ import { GOODS_SHED } from './village-goods-shed';
 const deck = GOODS_SHED.floor;
 const lane = (GOODS_SHED.depth + GOODS_SHED.trackRamp) / 2;
 const crate = freightCrate(-0.3, -0.225, 0, CRATE_SIZES.small);
-const bag = [
+export const mailBag = [
   ...carryingSack(0, 0, 0, 'mixed'),
   box(-0.036, -0.14, 0.341, 0.072, 0.28, 0.009, 0x683629),
   box(-0.07, -0.08, 0.351, 0.14, 0.1, 0.006, 0xe9dbb9),
@@ -40,4 +40,4 @@ function dispatch(key: string, door: number, load: PlacedPart['shapes']) {
   };
 }
 export const shed = dispatch('schuppen', -6, crate);
-export const mail = dispatch('post', 6, bag);
+export const mail = dispatch('post', 6, mailBag);

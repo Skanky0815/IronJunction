@@ -123,3 +123,13 @@ test('wooden porch is optional in the shared station preview', async ({
     /scenery:station:medium:porch/,
   );
 });
+
+test('postal staff work at the stopped train and respect reduced motion', async ({
+  page,
+}) => {
+  await openTestLevel(page, 'betrieb-bahnpost');
+  const map = page.getByTestId('world-map');
+  await expect(map).toHaveAttribute('data-platform-crew', /^[1-9]/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(map).toHaveAttribute('data-platform-crew', '0');
+});
