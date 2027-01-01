@@ -119,7 +119,7 @@ function rampWork(n: Network, obj: RampObject) {
     if (source.slot === 'grain' || source.slot === 'potatoes')
       result.push(...produceWork(n, source.site, source.slot, layout));
     if (source.slot === 'bricks') {
-      const x = span.slope === 'start' ? span.length - 4 : 4;
+      const x = span.slope === 'start' ? span.length - 8 : 3;
       const at = transform(point(x, 4.52, span.height), position, angle);
       result.push(
         ...activity(n, source.site, { ...at, angle }, bricks, 'Ziegel'),

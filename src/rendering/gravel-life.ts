@@ -262,6 +262,21 @@ function unload(t: number, angle: number) {
   }
   return parts.filter((p) => flow < 1 || p.id !== 'gravel-life:bed');
 }
+export function freightBarrow(t: number, at: Vec3, lift: number) {
+  const m = haul(t, lift);
+  const rim = rolling[Math.round(((m.distance / 0.237) * 64) / Math.PI) % 16];
+  const frame = m.angle === 0.135 ? raised : tilted(body, m.angle);
+  const hands = porter(t, m).map((p) => ({
+    ...p,
+    position: point(
+      at.x + p.position.x - m.position.x,
+      at.y + p.position.y - m.position.y,
+      at.z + p.position.z - m.position.z,
+    ),
+  }));
+  return [part('barrow', at, frame), part('wheel', at, rim), ...hands];
+}
+
 function transport(t: number) {
   const m = haul(t);
   const angle = m.angle;

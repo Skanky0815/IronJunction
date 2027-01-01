@@ -25,9 +25,9 @@ function pitch(p: Vec3, a: number) {
     axle.z + z * Math.cos(a) + x * Math.sin(a),
   );
 }
-export function haul(t: number) {
+export function haul(t: number, raising?: number) {
   const u = 32 - Math.abs(t - 32);
-  const lift = ramp(u - 20);
+  const lift = raising ?? ramp(u - 20);
   const tip = ramp((u - 30) / 1.6);
   const angle = 0.135 * lift + 0.98 * tip;
   const distance = 7.2 * Math.min(1, Math.max(0, (u - 21) / 9));
