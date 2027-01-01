@@ -166,6 +166,7 @@ const TURNED: Record<string, [number, number]> = {
   'Preußische T 16.1': [0.65, 0],
   'Preußische T 20': [0.85, 0.08],
   'Preußische T 16': [0.85, 0.08],
+  'Elsaß-Lothringische T 16': [0.85, 0.08],
   'Preußische T 15': [0.85, 0.08],
   'Preußische T 14.1': [0.85, 0.08],
   'Preußische T 14': [0.85, 0.08],
@@ -278,6 +279,9 @@ function engineAnchors(model: string) {
     return t3AttachmentAnchors(regionOf(model) ? regionalInset : 0);
   if (isT18(model)) return t18Anchors;
   if (model === 'Preußische T 16.1') return t161CrewAnchors();
+  return tankOrGoodsCrew(model);
+}
+function tankOrGoodsCrew(model: string) {
   const union = t13Model(model);
   if (union) return unionAnchors(union);
   if (model === cityLayouts.t4m.model) return schwerinAnchors();

@@ -12,6 +12,9 @@ export function previewCity(key: CityVariant) {
   return locomotiveVehicle(locomotiveClass(model)!, 'probe-' + key, number);
 }
 export const t92Keys: CityVariant[] = ['t92', 't93'];
+export const compareT16el = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 't16el';
 export const compareT9el = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 't9el';
@@ -104,11 +107,14 @@ export const compareCity = () =>
   compareT131P() ||
   compareT131() ||
   compareT13() ||
+  compareT16el() ||
   compareT9el() ||
   compareT4m() ||
   compareSivt() ||
   compareSvt() ||
   compareXiht() ||
+  comparePrussianCity();
+const comparePrussianCity = () =>
   compareT43() ||
   compareT42() ||
   compareT41() ||
@@ -133,6 +139,7 @@ export const compareCity = () =>
   (typeof location !== 'undefined' &&
     new URLSearchParams(location.search).get('setup') === 't12-vergleich');
 function comparisonKeys(): CityVariant[] {
+  if (compareT16el()) return ['t16el'];
   if (compareT9el()) return ['t9el', 't12el'];
   if (compareT4m()) return ['t4m'];
   if (compareSivt()) return ['sivt'];
@@ -171,6 +178,7 @@ function comparisonGroups(): CityVariant[] {
         : cityKeys;
 }
 const withSignalBox = [
+  't16el',
   't12el',
   't4m',
   'sivt',
@@ -195,7 +203,7 @@ export function comparisonCity() {
             {
               id: 'S01',
               kind: 'interlocking',
-              x: key === 't12el' ? 20 : 10,
+              x: key === 't12el' ? 20 : key === 't16el' ? 14 : 10,
               y: 12,
               angle: 0,
             },
@@ -217,11 +225,14 @@ export function cityAsset(kind: string): CityVariant {
 }
 
 export const cityStorage = () =>
+  (compareT16el() ? 'ironjunction.assetLab.t16el.v2' : null) ??
   (compareT9el() ? 'ironjunction.assetLab.t9el.v3' : null) ??
   (compareT4m() ? 'ironjunction.assetLab.t4m.v1' : null) ??
   (compareSivt() ? 'ironjunction.assetLab.sivt.v1' : null) ??
   (compareSvt() ? 'ironjunction.assetLab.svt.v1' : null) ??
   (compareXiht() ? 'ironjunction.assetLab.xiht.v1' : null) ??
+  prussianStorage();
+const prussianStorage = () =>
   (compareT43() ? 'ironjunction.assetLab.t43.v1' : null) ??
   (compareT42() ? 'ironjunction.assetLab.t42.v1' : null) ??
   (compareT41() ? 'ironjunction.assetLab.t41.v1' : null) ??

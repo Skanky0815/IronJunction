@@ -41,6 +41,13 @@ const families = [
     title: 'T 12 · Tenderlok',
   },
   {
+    id: 't16',
+    keys: ['t16', 't16el'],
+    matches: (model: string) =>
+      model === 'Preußische T 16' || model === 'Elsaß-Lothringische T 16',
+    title: 'T 16 · Tenderlok',
+  },
+  {
     id: 't14',
     keys: ['t14', 't14el'],
     matches: (model: string) =>

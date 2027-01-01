@@ -38,7 +38,8 @@ export function windowPane(s: number, x: number, w: number, h: number) {
         at(0).y,
         b + (i < 2 ? r : -r),
       );
-      return [surface([c, at(0), at(0.5), at(1)], green)];
+      const edge = [at(0), at(0.5), at(1)];
+      return [surface([c, ...(s < 0 ? edge.reverse() : edge)], green)];
     }),
   ];
 }

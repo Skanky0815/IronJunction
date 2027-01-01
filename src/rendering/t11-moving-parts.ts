@@ -15,7 +15,7 @@ import { hagansGear } from './t15-gear';
 import { isT13 } from '../shared/t13-layout';
 import { placedUnion } from './t13-model';
 import { cityFinish } from './t9-wuerttemberg';
-import { cityBase, type CityVariant } from './t11-layout';
+import { cityBase, cityLayouts, type CityVariant } from './t11-layout';
 import { cityHatches } from './t11-variants';
 import { point, placeAssembly, transform } from './modular/assembly';
 import { t11WheelParts } from './t11-running-gear';
@@ -79,12 +79,18 @@ function cityComponents(
       ...omnibusGear(motion.rotation, true),
       ...(chassis ? [] : omnibusHatches(motion)),
     ];
-  return standardMotion(key, motion, chassis);
+  return standardMotion(
+    key,
+    motion,
+    chassis,
+    variant === 't16el' ? cityLayouts.t16el : cityLayouts.t16,
+  );
 }
 function standardMotion(
   key: ReturnType<typeof cityBase>,
   motion: T11Motion,
   chassis: boolean,
+  drive: typeof cityLayouts.t16,
 ) {
   if (key === 't20')
     return [
@@ -93,7 +99,7 @@ function standardMotion(
     ];
   return [
     ...(key === 't16'
-      ? erfurtGear(motion.rotation, true)
+      ? erfurtGear(motion.rotation, true, drive)
       : key === 't15'
         ? hagansGear(motion)
         : [

@@ -83,6 +83,20 @@ export const unionRows: [LocomotiveRow, 'oldenburg' | 'elsass' | 'preussen'][] =
     ],
     [
       {
+        ...tenderRows.find((r) => r.key === 't16')!,
+        key: 't16el',
+        serial: '8105',
+        since: 1913,
+        built: 12,
+        assumed: ['Dienstmasse', 'Leistung', 'Anfahrzugkraft', 'Vorräte'],
+        info: 'Die Reichseisenbahnen in Elsaß-Lothringen beschafften 1913 zwölf fünffach gekuppelte Heißdampfloks mit den Nummern 8101 bis 8112.',
+        source:
+          'https://de.wikipedia.org/wiki/Liste_der_Lokomotiven_in_Elsaß-Lothringen_1871–1938',
+      },
+      'elsass',
+    ],
+    [
+      {
         ...tenderRows.find((r) => r.key === 't14')!,
         key: 't14el',
         serial: '8521',

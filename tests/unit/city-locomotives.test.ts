@@ -22,6 +22,7 @@ it.each([
   't4m',
   't20',
   't16',
+  't16el',
   't15',
   't141',
   't14',
@@ -117,6 +118,7 @@ it('gruppiert die württembergische T 9 mit der T 9.3 im Fuhrpark', () => {
 it.each([
   't20',
   't16',
+  't16el',
   't15',
   't141',
   't14',

@@ -68,12 +68,15 @@ function pistonGuard(y: number) {
   ];
 }
 function smokeboxCladding(s: number) {
-  const section = (x: number) => [
-    p(x, s * 0.53, 2.38),
-    p(x, s * 0.81, 2.38),
-    p(x, s * 1.34, 1.53),
-    p(x, s * 0.53, 1.53),
-  ];
+  const section = (x: number) => {
+    const points = [
+      p(x, s * 0.53, 2.38),
+      p(x, s * 0.81, 2.38),
+      p(x, s * 1.34, 1.53),
+      p(x, s * 0.53, 1.53),
+    ];
+    return s < 0 ? points.reverse() : points;
+  };
   const rear = section(3.91);
   const front = section(4.79);
   return [

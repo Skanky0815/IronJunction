@@ -119,6 +119,7 @@ const borsigPlates: Plaque[] = [
   ['front', -6.946, 0, 3.01, 'rear'],
 ];
 const localPlates: Partial<Record<CityVariant, Plaque[]>> = {
+  t16el: [erfurtPlates[0], ['imperial', -3.24, 1.28, 2.19], erfurtPlates[2]],
   t12el: [
     ['front', -1.11, 1.26, 2.25, { text: '', serial: true, height: 0.17 }],
     ['imperial', -3.02, 1.3, 2.3],

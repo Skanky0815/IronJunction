@@ -1,7 +1,6 @@
 import { oldenburgServices } from './oldenburg-services';
 import type { Railway } from '../shared/railways';
 import type { TrainCategory } from './train-categories';
-
 export type ServiceClass = {
   categories: TrainCategory[];
   tractiveEffort?: number;
@@ -287,6 +286,7 @@ export const serviceClasses: Partial<Record<Railway, Services>> = {
     'T 12': prussianServices['T 12'],
     'T 13': prussianServices['T 13'],
     'T 14': prussianServices['T 14'],
+    'T 16': prussianServices['T 16'],
   },
   wuerttemberg: {
     'T 5': {

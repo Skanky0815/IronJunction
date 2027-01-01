@@ -1,3 +1,11 @@
+import {
+  alsaceCab,
+  alsaceRoof,
+  alsaceTank,
+  alsacePipes,
+  alsaceBrakes,
+  alsaceFittings,
+} from './t16el-details';
 import { point as p, type Part } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { cityLayouts } from './t11-layout';
@@ -33,10 +41,17 @@ function erfurtPart(q: Part): Part {
     id: q.id.replace('t161:', 't11:erfurt:'),
   };
 }
-export function erfurtGear(rotation: number, moving: boolean) {
-  return t161Gear(rotation, g, moving, true)
-    .filter((q) => q.id !== 't161:air-tank')
-    .map(erfurtPart);
+export function erfurtGear(rotation: number, moving: boolean, layout = g) {
+  const brakes =
+    !moving && layout === cityLayouts.t16el
+      ? sides.map((s) => alsaceBrakes(s, layout.axles))
+      : [];
+  return [
+    ...brakes,
+    ...t161Gear(rotation, layout, moving, true)
+      .filter((q) => q.id !== 't161:air-tank')
+      .map(erfurtPart),
+  ];
 }
 function board(s: number) {
   const y = s * 1.325;
@@ -93,17 +108,22 @@ function cabSide(s: number) {
     ),
   ]);
 }
-function cab() {
+function cab(el: boolean) {
   return [
     ...t11CabEnds(0.14).map((q, i) =>
       move(q, i ? front - T11.cabFront : -d.extension),
     ),
-    ...sides.flatMap((s) => [cabSide(s), move(t11CabDoor(s), -d.cab)]),
-    t11Part('cab-roof', [
-      ...t11CabRoof(rear - 0.08, front + 0.12, 1.39, 3.65, 0.25),
-      box(-3.82, -0.51, 3.85, 1.28, 1.02, 0.15, green),
-      ...t11CabRoof(-3.88, -2.48, 0.58, 4, 0.052),
+    ...sides.flatMap((s) => [
+      el ? alsaceCab(s) : cabSide(s),
+      move(t11CabDoor(s), -d.cab),
     ]),
+    el
+      ? alsaceRoof()
+      : t11Part('cab-roof', [
+          ...t11CabRoof(rear - 0.08, front + 0.12, 1.39, 3.65, 0.25),
+          box(-3.82, -0.51, 3.85, 1.28, 1.02, 0.15, green),
+          ...t11CabRoof(-3.88, -2.48, 0.58, 4, 0.052),
+        ]),
     t11Part('cab-interior', [
       box(front - 0.44, -0.61, 1.56, 0.44, 1.22, 1.17, black),
     ]),
@@ -136,15 +156,19 @@ function tank(s: number) {
     ),
   ]);
 }
-function frontEnd() {
-  const at = (z: number) => p(g.chimney, 0, z);
+function frontEnd(el: boolean) {
+  const at = (z: number) => p(el ? cityLayouts.t16el.chimney : g.chimney, 0, z);
   const axis = (x: number) => p(x, 0, g.boilerZ);
   return [
     t11Part('smokebox', [
       tube(axis(3.15), axis(5.196), 0.88, black),
       ...[3.15, 5.13].map((x) => tube(axis(x), axis(x + 0.066), 0.9, black)),
-      box(5.05, -0.1, 3.56, 0.23, 0.2, 0.055, black),
-      ...t11Lantern(5.16, 0, 3.76),
+      ...(el
+        ? []
+        : [
+            box(5.05, -0.1, 3.56, 0.23, 0.2, 0.055, black),
+            ...t11Lantern(5.16, 0, 3.76),
+          ]),
     ]),
     erfurtPart(smokeboxDoor()),
     t11Part('chimney', [
@@ -154,7 +178,7 @@ function frontEnd() {
     ]),
   ];
 }
-function boiler() {
+function boiler(el: boolean) {
   const axis = (x: number) => p(x, 0, g.boilerZ);
   const { x, z } = citySand.t16;
   return [
@@ -165,15 +189,17 @@ function boiler() {
       ),
       box(front, -0.57, 3.02, 0.88, 1.14, 0.52, green),
     ]),
-    move(erfurtPart(steamDome()), -0.99, 0.035),
+    move(erfurtPart(steamDome()), el ? 0 : -0.99, el ? 0.13 : 0.035),
     t11Part('sand-box', [
       box(x - 0.3, -0.32, 3.39, 0.6, 0.64, z - 3.435, green),
     ]),
-    t11Part('valves', [
-      tube(p(-1.72, 0, 3.44), p(-1.72, 0, 3.8), 0.068, black),
-      tube(p(1.78, 0, 3.42), p(1.78, 0, 3.78), 0.13, green),
-      tube(p(1.78, 0, 3.78), p(1.78, 0, 3.99), 0.145, black),
-    ]),
+    el
+      ? alsaceFittings()
+      : t11Part('valves', [
+          tube(p(-1.72, 0, 3.44), p(-1.72, 0, 3.8), 0.068, black),
+          tube(p(1.78, 0, 3.42), p(1.78, 0, 3.78), 0.13, green),
+          tube(p(1.78, 0, 3.78), p(1.78, 0, 3.99), 0.145, black),
+        ]),
   ];
 }
 function pipes(s: number) {
@@ -190,14 +216,14 @@ function pipes(s: number) {
     tube(p(2.27, y, 1.73), p(3.95, y, 1.73), 0.038, black),
   ]);
 }
-export function erfurtBody() {
+export function erfurtBody(el = false) {
   return [
-    ...cab(),
-    ...boiler(),
-    ...frontEnd(),
+    ...cab(el),
+    ...boiler(el),
+    ...frontEnd(el),
     ...sides.flatMap((s) => [
-      tank(s),
-      pipes(s),
+      el ? alsaceTank(s) : tank(s),
+      el ? alsacePipes(s) : pipes(s),
       move(t11WaterNeck(s), 0, d.water),
     ]),
     ...t11Lamps().map((q) =>

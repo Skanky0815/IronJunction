@@ -14,6 +14,7 @@ const paints = {
   t4m: mecklenburgPaint,
   t12el: enginePaint(...elsassPaint),
   t9el: enginePaint(...elsassPaint),
+  t16el: enginePaint(...elsassPaint),
   t14el: enginePaint(...elsassPaint),
   t9w: enginePaint(...wuerttembergPaint),
   t51o: enginePaint(...oldenburgPaint),
@@ -31,16 +32,8 @@ export const t9Signs: Plaque[] = [
   ['tender', -2.44, 1.3, 1.91],
 ];
 export function cityFinish(parts: PlacedPart[], variant: CityVariant) {
-  if (
-    variant !== 't4m' &&
-    variant !== 't12el' &&
-    variant !== 't9el' &&
-    variant !== 't14el' &&
-    variant !== 't9w' &&
-    variant !== 't51o'
-  )
-    return parts;
-  const paint = paints[variant];
+  if (!Object.hasOwn(paints, variant)) return parts;
+  const paint = paints[variant as keyof typeof paints];
   const red = variant === 't9el' || variant === 't12el';
   return parts.map((part) => {
     const suspension = red && part.id.startsWith('t11:suspension:');

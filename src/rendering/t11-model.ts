@@ -46,11 +46,19 @@ import { t11Tanks } from './t11-tanks';
 import { t11Lamps } from './t11-lamps';
 import { t11Details } from './t11-details';
 
-function modelAnchors(key: CityKey) {
+function modelAnchors(key: CityKey, drive: typeof cityLayouts.t16) {
   const anchors = cityAnchors(
     key,
     t11Anchors([...cityLayouts[key].axles, ...cityRunners(key)]),
   );
+  if (key === 't16') {
+    anchors['smoke:chimney'] = point(drive.chimney, 0, drive.height);
+    anchors['motion:drive-axle'] = point(
+      drive.axles[drive.driveIndex],
+      0,
+      drive.radius,
+    );
+  }
   return key === 't8' ? t8Anchors(anchors) : anchors;
 }
 export function t11Parts(
@@ -69,19 +77,20 @@ export function t11Parts(
   if (key === 't0') return omnibusParts(motion.rotation, chassis, motion);
   return standardParts(key, motion, chassis);
 }
-function standardParts(key: CityKey, motion: T11Motion, chassis: boolean) {
-  const parts: Part[] = [
-    {
-      id: 't11',
-      origin: point(),
-      shapes: [],
-      anchors: modelAnchors(key),
-    },
+function standardParts(
+  key: CityKey,
+  motion: T11Motion,
+  chassis: boolean,
+  drive = cityLayouts.t16,
+) {
+  const anchors = modelAnchors(key, drive);
+  return [
+    { id: 't11', origin: point(), shapes: [], anchors },
     ...cityFrame(key, t11Frame(key)),
     ...(key === 't20'
       ? borsigGear(motion.rotation, false)
       : key === 't16'
-        ? erfurtGear(motion.rotation, false)
+        ? erfurtGear(motion.rotation, false, drive)
         : key === 't15'
           ? hagansGear(motion)
           : [
@@ -90,9 +99,11 @@ function standardParts(key: CityKey, motion: T11Motion, chassis: boolean) {
             ]),
     ...(chassis
       ? []
-      : [...upperBody(key), ...cityHatches(key, t11Hatches(motion, key))]),
-  ];
-  return parts;
+      : [
+          ...upperBody(key, drive === cityLayouts.t16el),
+          ...cityHatches(key, t11Hatches(motion, key)),
+        ]),
+  ] satisfies Part[];
 }
 export function placedT11Parts(
   angle = 0,
@@ -105,7 +116,9 @@ export function placedT11Parts(
   const parts =
     variant === 't4m'
       ? schwerinParts(motion, chassis)
-      : t11Parts(chassis, motion, key);
+      : variant === 't16el'
+        ? standardParts('t16', motion, chassis, cityLayouts.t16el)
+        : t11Parts(chassis, motion, key);
   return cityFinish(
     placeAssembly(
       { id: 't11', parts: variant === 't9el' ? strasbourgParts(parts) : parts },
@@ -119,9 +132,9 @@ export function placedT11Parts(
   );
 }
 
-function upperBody(key: CityKey) {
+function upperBody(key: CityKey, el: boolean) {
   if (key === 't20') return borsigBody();
-  if (key === 't16') return erfurtBody();
+  if (key === 't16') return erfurtBody(el);
   if (key === 't15') return hagansBody();
   if (key === 't141') return t141Body();
   if (key === 't14') return t14Body();

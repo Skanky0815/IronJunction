@@ -14,6 +14,7 @@ type SteamKey =
   | 't1'
   | 't0'
   | 't20'
+  | 't16el'
   | 't16'
   | 't15'
   | 't141'
@@ -42,6 +43,7 @@ function citySteam(
   };
 }
 const t51Steam = citySteam('t51', at(2.41, 1.12, 0.94), at(-1.78, 0, 3.35));
+const t16Steam = citySteam('t16', at(4.66, 1.14, 0.47), at(-1.72, 0, 3.8));
 const t14Steam = citySteam('t14', at(3.96, 1.12, 0.83), at(-1.91, 0, 4.08));
 export const citySteamPoints = {
   [cityLayouts.t4m.model]: citySteam(
@@ -99,10 +101,11 @@ export const citySteamPoints = {
     at(4.88, 1.14, 0.47),
     at(-2.62, 0, 4.15),
   ),
-  [cityLayouts.t16.model]: citySteam(
-    't16',
+  [cityLayouts.t16.model]: t16Steam,
+  [cityLayouts.t16el.model]: citySteam(
+    't16el',
     at(4.66, 1.14, 0.47),
-    at(-1.72, 0, 3.8),
+    at(-2.19, 0, 3.93),
   ),
   [cityLayouts.t15.model]: citySteam(
     't15',

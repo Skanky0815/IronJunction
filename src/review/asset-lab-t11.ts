@@ -5,6 +5,7 @@ import {
   compareT131,
   compareT13,
   compareT9,
+  compareT16el,
   compareT9el,
   compareT4m,
   compareSivt,
@@ -60,10 +61,17 @@ export const t11Zoom = () =>
     (document.querySelector('#viewport')!.clientWidth - 50) / 43,
     (document.querySelector('#viewport')!.clientHeight - 45) / 31,
   );
+function alsaceCatalogue() {
+  return {
+    ...t11Catalogue('t16el'),
+    ...t11Catalogue('t14el'),
+    ...t11Catalogue('t9el'),
+    ...t11Catalogue('t12el'),
+  };
+}
 export function berlinCatalogue() {
   return {
-    ...t11Catalogue('t12el'),
-    ...t11Catalogue('t9el'),
+    ...alsaceCatalogue(),
     ...t11Catalogue('t4m'),
     ...t11Catalogue('sivt'),
     ...t11Catalogue('svt'),
@@ -79,7 +87,6 @@ export function berlinCatalogue() {
     ...t11Catalogue('t15'),
     ...t11Catalogue('t141'),
     ...t11Catalogue('t14'),
-    ...t11Catalogue('t14el'),
     ...t11Catalogue('t10'),
     ...t11Catalogue('t8'),
     ...t11Catalogue('t7'),
@@ -219,6 +226,7 @@ function berlinTitle() {
   if (compareT1()) return 'Preußen · T 1 · Bromberg 810 · 1882';
   if (compareT0()) return 'Preußen · T 0 · Hannover 6001 · 1883';
   if (compareT20()) return 'Preußen · T 20 · 77 002 · 1922';
+  if (compareT16el()) return 'Elsaß-Lothringen · T 16 · 8105';
   if (compareT16()) return 'Preußen · T 16 · Erfurt 8115';
   if (compareT15()) return 'Preußen · T 15 · Hagans';
   if (compareT141()) return 'Preußen · T 14.1 und T 14';

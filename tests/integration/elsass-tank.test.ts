@@ -13,6 +13,7 @@ import { cityPlates } from '../../src/rendering/t11-drawing';
 
 it.each([
   ['t9el', 'T 9.3', 7051, 132, 0.675, 'tank'],
+  ['t16el', 'T 16', 8105, 12, 0.675, 'goods'],
   ['t12el', 'T 12', 7716, 25, 0.75, 'goods'],
 ] as const)(
   'versorgt %s mit E.L.-Nummern und radabhängigem Zweizylinderschlag',
@@ -36,7 +37,7 @@ it.each([
     for (const v of locos) {
       expect(v.purchaseCost).toBeGreaterThan(0);
       expect(v.operatingCost).toBeGreaterThan(0);
-      expect(axlesOf(v)).toHaveLength(4);
+      expect(axlesOf(v)).toHaveLength(key === 't16el' ? 5 : 4);
       expect(steamPoints(v).radius).toBe(radius);
       expect(exhaustBeats(v.model)).toBe(4);
       expect(exhaustKind(v)).toBe(kind);
@@ -44,7 +45,7 @@ it.each([
     expect(validateSave(s)).toEqual(s);
   },
 );
-it.each(['t9el', 't12el', 't13el', 't14el'] as const)(
+it.each(['t9el', 't12el', 't13el', 't14el', 't16el'] as const)(
   'trägt den Kaiseradler auf %s',
   (key) => {
     expect(

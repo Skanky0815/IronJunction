@@ -126,6 +126,11 @@ const LOCOS: [string, string, Builder][] = [
   ['t1', 'Preußische T 1', () => placedT11Parts(0, false, undefined, 't1')],
   ['t0', 'Preußische T 0', () => placedT11Parts(0, false, undefined, 't0')],
   ['t20', 'Preußische T 20', () => placedT11Parts(0, false, undefined, 't20')],
+  [
+    't16el',
+    'Elsaß-Lothringische T 16',
+    () => placedT11Parts(0, false, undefined, 't16el'),
+  ],
   ['t16', 'Preußische T 16', () => placedT11Parts(0, false, undefined, 't16')],
   ['t15', 'Preußische T 15', () => placedT11Parts(0, false, undefined, 't15')],
   [

@@ -14,6 +14,10 @@ import { wagonClasses } from '../../simulation/wagon-classes';
 import { wagonVehicle } from '../../simulation/wagon-vehicles';
 import { curvedSiding, levelState, parked, type TestLevel } from '../kit';
 import { applyCommand } from '../../simulation/engine';
+const alsaceLevels = (f: 1 | -1) =>
+  [cityLayouts.t9el, cityLayouts.t12el, cityLayouts.t16el].map((layout) =>
+    localLevel(f, layout),
+  );
 export const levels = () =>
   ([1, -1] as const).flatMap((f) => [
     ...['7.1', '7.2', '7.3', '8.2', '8.3', '9', '8'].map((n) =>
@@ -21,8 +25,7 @@ export const levels = () =>
     ),
     ...regionalKeys.map((key) => localLevel(f, t3Regions[key])),
     localLevel(f, cityLayouts.t4m),
-    localLevel(f, cityLayouts.t9el),
-    localLevel(f, cityLayouts.t12el),
+    ...alsaceLevels(f),
     localLevel(f, WT5),
     localLevel(f, VIB),
     localLevel(f, cityLayouts.t91),
