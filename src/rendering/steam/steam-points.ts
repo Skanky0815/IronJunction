@@ -1,3 +1,4 @@
+import { elSteamModel } from '../elsass-freight';
 import { shortGoodsSteam } from './short-goods-steam';
 import { DII } from '../../shared/dii-geometry';
 import { XVIIIH } from '../../shared/xviiih-geometry';
@@ -280,7 +281,7 @@ const POINTS: Record<string, SteamPoints> = {
 
 export function steamPoints(v: Pick<Vehicle, 'model' | 'length'>) {
   return (
-    POINTS[v.model] ?? {
+    POINTS[elSteamModel(v.model)] ?? {
       part: 'body',
       shift: 0,
       chimney: at(v.length * 0.3, 0, 4),

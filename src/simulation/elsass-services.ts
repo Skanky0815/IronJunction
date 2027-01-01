@@ -1,6 +1,8 @@
 import type { ServiceClass } from './locomotive-service';
 export function elsassServices(prussianServices: Record<string, ServiceClass>) {
   return {
+    'G 3': prussianServices['G 3'],
+    'G 8.1': prussianServices['G 8.1'],
     'G 10': prussianServices['G 10'],
     'G 12.1': prussianServices['G 12.1'],
     'G 12': prussianServices['G 12'],

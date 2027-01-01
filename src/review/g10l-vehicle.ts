@@ -27,3 +27,8 @@ function tenderVehicle(model: string, id: string) {
   });
   return { ...vehicle, number: c.number };
 }
+
+export function elGoodsPreview(key: 'g3' | 'g81') {
+  const series = key === 'g3' ? 'G 3' : 'G 8.1';
+  return tenderVehicle('Elsaß-Lothringische ' + series, key + '-elsass');
+}

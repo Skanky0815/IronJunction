@@ -33,7 +33,8 @@ import { VEHICLE_SELECTION_COLOR } from './vehicle-selection';
 export type G3PartId = 'engine' | 'tender';
 
 export const isG3Vehicle = (v: Pick<Vehicle, 'kind' | 'model'>) =>
-  v.kind === 'locomotive' && v.model === 'Preußische G 3';
+  v.kind === 'locomotive' &&
+  (v.model === 'Preußische G 3' || v.model === 'Elsaß-Lothringische G 3');
 
 type Model =
   | 's10'

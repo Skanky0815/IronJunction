@@ -1,3 +1,5 @@
+import { level as g3 } from '../../src/test-levels/levels/g3-elsass';
+import { level as g81 } from '../../src/test-levels/levels/g81-elsass';
 import { expect, it } from 'vitest';
 import { loadingWorld } from '../../src/test-levels/loading-world';
 import { applyCommand } from '../../src/simulation/engine';
@@ -13,6 +15,8 @@ import { axlesOf } from '../../src/ui/sound/rolling-axles';
 import { vehiclePoses } from '../../src/simulation/track';
 
 it.each([
+  ['G 3', 1212, 10500, 5, g3, 4],
+  ['G 8.1', 5151, 16500, 7, g81, 4],
   ['G 10', 5401, 16500, 8, g10, 4],
   ['G 12.1', 5551, 21500, 10, early, 6],
   ['G 12', 5563, 20000, 9, later, 6],
@@ -51,7 +55,9 @@ it.each([
         (a) => a.id === v.id,
       );
       expect(sound?.beatsPerTurn).toBe(beats);
-      expect(sound?.beatMeters).toBeCloseTo((Math.PI * 1.4) / beats);
+      const diameter =
+        series === 'G 3' ? 1.33 : series === 'G 8.1' ? 1.35 : 1.4;
+      expect(sound?.beatMeters).toBeCloseTo((Math.PI * diameter) / beats);
     }
   },
 );

@@ -16,7 +16,7 @@ import { saxA10Setup, ommkSetup, ommkDefaults } from './asset-lab-ommk';
 import { p8Setup, p8Defaults, p8Key } from './asset-lab-p8';
 import { s9Setup, s9Defaults } from './asset-lab-s9';
 import { t161Setup, t161Defaults, t161StorageKey } from './asset-lab-t161';
-import { g3Setup, g3Defaults } from './asset-lab-g3';
+import { g3LabKey, g3Setup, g3Defaults } from './asset-lab-g3';
 import { tenderLabKey, g10lDefaults } from './asset-lab-g10l';
 import {
   workerHouseSetup,
@@ -198,7 +198,7 @@ const KEY =
   ptlKey() ??
   t18Key() ??
   t161StorageKey() ??
-  (g3Setup() ? 'ironjunction.assetLab.g3.v1' : null) ??
+  g3LabKey() ??
   tenderLabKey() ??
   (expressSetup() ? expressKey() : null) ??
   (ruralSetup() ? 'ironjunction.assetLab.kleinwalde.v1' : null) ??

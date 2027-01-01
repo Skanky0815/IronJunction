@@ -113,6 +113,7 @@ const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   [G82.model]: g81ServicePoints('water'),
   [G83.model]: g81ServicePoints('water', G83.tenderLift),
   'Preußische G 8.1': g81ServicePoints('water'),
+  'Elsaß-Lothringische G 8.1': g81ServicePoints('water'),
   ...p8Entries(p8ServicePoints('water')),
   [XVIIIH.model]: xviiihServicePoints('water'),
   [BAY55.model]: bay55ServicePoints('water'),
@@ -145,6 +146,7 @@ const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   ...earlyEntries((k) => earlyServicePoints('water', k)),
   ...g12Entries((r) => g12ServicePoints('water', r)),
   'Preußische G 3': g3ServicePoints('water'),
+  'Elsaß-Lothringische G 3': g3ServicePoints('water'),
   ...t3Entries(() => t3ServicePoints('water')),
 };
 
@@ -157,6 +159,7 @@ const MODEL_LENGTHS: Readonly<Record<string, number>> = {
   [G9.model]: G9.length,
   [G80.model]: G80.length,
   'Preußische G 8.1': 18.29,
+  'Elsaß-Lothringische G 8.1': 18.29,
   ...p8Entries(P8_LENGTH),
   [XVIIIH.model]: XVIIIH.half * 2,
   [BAY55.model]: BAY55.half * 2,
@@ -189,6 +192,7 @@ const MODEL_LENGTHS: Readonly<Record<string, number>> = {
   ...earlyEntries((k) => earlyTypes[k].length),
   ...g12Entries(g12Length),
   'Preußische G 3': G3_LENGTH,
+  'Elsaß-Lothringische G 3': G3_LENGTH,
 };
 
 type Pose = Point & { angle: number };

@@ -19,12 +19,16 @@ export const G3_ROOTS: Part[] = [
   { id: 'g3:tender', parent: 'g3', origin: point(), shapes: [] },
 ];
 
-export function g3Parts(variant: G3Variant = 'model', rotation = 0) {
+export function g3Parts(
+  variant: G3Variant = 'model',
+  rotation = 0,
+  elsass = false,
+) {
   const parts = [
     ...G3_ROOTS,
-    ...g3Frame(rotation),
+    ...g3Frame(rotation, elsass),
     ...locoShuntingSteps('Preußische G 3', 'g3', true),
-    ...g3Gear(rotation),
+    ...g3Gear(rotation, elsass),
     ...(variant === 'chassis' ? [] : body()),
   ];
   return g3VariantFilter(optimizeG81Parts(parts, 'g3:engine'), variant);
@@ -66,6 +70,7 @@ export function placedG3Parts(
   angle = 0,
   variant: G3Variant = 'model',
   motion: G3Motion = G3_REST,
+  elsass = false,
 ) {
-  return placeG3(g3Parts(variant, motion.rotation), angle, variant);
+  return placeG3(g3Parts(variant, motion.rotation, elsass), angle, variant);
 }

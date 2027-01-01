@@ -1,3 +1,4 @@
+import { elFinish, elSigns } from './elsass-freight';
 import {
   isG7,
   G71,
@@ -31,21 +32,19 @@ export function createG81(
   variant: G81Variant = 'model',
   number = 'G 8.1 · 5174',
   short: GoodsVariant = false,
+  elsass = false,
 ) {
   const object = new Container({ label: 'vehicle:g81:modular-draft' }),
-    parts = placedG81Parts(angle, variant, short);
+    base = placedG81Parts(angle, variant, short),
+    parts = elsass ? elFinish(base) : base;
   const gpu = gpuActive() && !side;
   const body = engineLayer(parts, materials, side, gpu);
   object.addChild(body);
   if (gpu) attachWorkshop(object, parts, materials);
-  attachG81Animation(object, body, parts, materials, {
-    angle,
-    side,
-    variant,
-    short,
-  });
+  const view = { angle, side, variant, short, elsass };
+  attachG81Animation(object, body, parts, materials, view);
   if (variant !== 'chassis')
-    addLocoPlates(object, plaques(variant, short), number, {
+    addLocoPlates(object, plaques(variant, short, elsass), number, {
       angle,
       side,
       offset: g81DisplayOffset(variant, short) + (short ? G80.shift : 0),
@@ -60,17 +59,14 @@ export const G81_PLAQUES: Plaque[] = [
   ['emblem', G81_TENDER_PANEL_CENTER.x, 1.35, G81_TENDER_PANEL_CENTER.z],
 ];
 
-export function plaques(variant: G81Variant, short: GoodsVariant) {
+export function plaques(
+  variant: G81Variant,
+  short: GoodsVariant,
+  elsass = false,
+) {
   if (short === 'g82' || short === 'g83')
     return g82Plaques(variant, short === 'g83' ? G83 : G82);
-  const signs: Plaque[] = short
-    ? [
-        ['front', 7.17, 0.86, 2.89],
-        ['emblem', -1.03 + G80.cabOffset, 1.315, 2.12],
-        ['cab', -1.03 + G80.cabOffset, 1.315, 1.68],
-        ['emblem', -4.37, 1.314, 2.02],
-      ]
-    : G81_PLAQUES;
+  const signs = baseSigns(short, elsass);
   const wet = wetGoods(short);
   if (wet)
     for (const sign of signs)
@@ -135,4 +131,17 @@ function engineLayer(
     side,
     t3WheelPlanes(parts),
   );
+}
+
+function baseSigns(short: GoodsVariant, elsass: boolean): Plaque[] {
+  return short
+    ? [
+        ['front', 7.17, 0.86, 2.89],
+        ['emblem', -1.03 + G80.cabOffset, 1.315, 2.12],
+        ['cab', -1.03 + G80.cabOffset, 1.315, 1.68],
+        ['emblem', -4.37, 1.314, 2.02],
+      ]
+    : elsass
+      ? elSigns(G81_PLAQUES, 'G 8.1')
+      : G81_PLAQUES;
 }

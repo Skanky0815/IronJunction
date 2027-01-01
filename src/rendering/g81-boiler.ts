@@ -87,11 +87,16 @@ function saddleWing(side: number) {
     top = (x: number) => point(x, side * 0.5, 2.0),
     foot = (x: number) => point(x, side * 1.0, G81.deckZ + 0.07),
     inner = (x: number) => point(x, side * 0.5, G81.deckZ + 0.07);
+  const slope = [top(rear), top(front), foot(front), foot(rear)];
   return [
-    surface([top(rear), top(front), foot(front), foot(rear)], G81.black),
-    ...[rear, front].map((x) =>
-      surface([top(x), foot(x), inner(x)], G81.black),
-    ),
+    surface(side > 0 ? slope : slope.reverse(), G81.black),
+    ...[rear, front].map((x) => {
+      const end = [top(x), foot(x), inner(x)];
+      return surface(
+        (x === rear) === side > 0 ? end : end.reverse(),
+        G81.black,
+      );
+    }),
   ];
 }
 function smokeboxDoor() {

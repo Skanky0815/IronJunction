@@ -8,43 +8,47 @@ export const G3_TENDER_BOTTOM = 1.19;
 const FRAME_Y = 1.08;
 const FRONT = G3.tenderFront - 0.08;
 
-export function g3TenderChassis(rotation = 0): Part[] {
+export function g3TenderChassis(rotation = 0, xs = G3.tenderAxles): Part[] {
   return [
-    ...[-1, 1].map((s) => g3Part(`tender-frame:${s}`, plate(s), 'tender')),
+    ...[-1, 1].map((s) => g3Part(`tender-frame:${s}`, plate(s, xs), 'tender')),
+    g3Part('tender-axles', axles(xs, G3.tenderRadius, 1.18), 'tender'),
     g3Part(
-      'tender-axles',
-      axles(G3.tenderAxles, G3.tenderRadius, 1.18),
+      'tender-springs',
+      [-1, 1].flatMap((s) => springs(s, xs)),
       'tender',
     ),
-    g3Part('tender-springs', [-1, 1].flatMap(springs), 'tender'),
-    g3Part('tender-brakes', [-1, 1].flatMap(brakes), 'tender'),
+    g3Part(
+      'tender-brakes',
+      [-1, 1].flatMap((s) => brakes(s, xs)),
+      'tender',
+    ),
     g3Part('tender-front-beam', frontBeam(), 'tender'),
-    ...g3Wheels(G3.tenderAxles, G3.tenderRadius, 'tender', false, rotation),
+    ...g3Wheels(xs, G3.tenderRadius, 'tender', false, rotation),
   ];
 }
 
-function plate(s: number) {
+function plate(s: number, xs: number[]) {
   const y = s * FRAME_Y - 0.03,
     from = G3.rear,
     length = FRONT - from;
   return [
     box(from, y, 0.99, length, 0.06, G3_TENDER_BOTTOM - 0.99, G3.red),
-    ...G3.tenderAxles
+    ...xs
       .slice(1)
       .flatMap((x, i) =>
-        piercedPlate(G3.tenderAxles[i] + 0.34, x - 0.34, s * FRAME_Y, 0.21),
+        piercedPlate(xs[i] + 0.34, x - 0.34, s * FRAME_Y, 0.21),
       ),
-    box(from, y, 0.8, G3.tenderAxles[0] - 0.34 - from, 0.06, 0.19, G3.red),
+    box(from, y, 0.8, xs[0] - 0.34 - from, 0.06, 0.19, G3.red),
     box(
-      G3.tenderAxles[2] + 0.34,
+      xs[xs.length - 1] + 0.34,
       y,
       0.8,
-      FRONT - G3.tenderAxles[2] - 0.34,
+      FRONT - xs[xs.length - 1] - 0.34,
       0.06,
       0.19,
       G3.red,
     ),
-    ...G3.tenderAxles.flatMap((x) => [
+    ...xs.flatMap((x) => [
       box(x - 0.34, y, 0.5, 0.06, 0.06, 0.49, G3.red),
       box(x + 0.28, y, 0.5, 0.06, 0.06, 0.49, G3.red),
     ]),
@@ -52,9 +56,9 @@ function plate(s: number) {
   ];
 }
 
-function springs(s: number) {
+function springs(s: number, xs: number[]) {
   const y = s * (FRAME_Y + 0.1);
-  return G3.tenderAxles.flatMap((x) => [
+  return xs.flatMap((x) => [
     ...bearing(x, s, y),
     ...[0, 1, 2, 3].map((i) =>
       box(
@@ -78,11 +82,11 @@ function springs(s: number) {
   ]);
 }
 
-function brakes(s: number) {
+function brakes(s: number, xs: number[]) {
   const y = s * 0.78,
     r = G3.tenderRadius;
   return [
-    ...G3.tenderAxles.flatMap((x) =>
+    ...xs.flatMap((x) =>
       [-1, 1].map((d) =>
         box(
           x + d * (r + 0.02) - (d < 0 ? 0.08 : 0),
@@ -96,8 +100,8 @@ function brakes(s: number) {
       ),
     ),
     tube(
-      point(G3.tenderAxles[0] - r - 0.06, y, 0.4),
-      point(G3.tenderAxles[2] + r + 0.06, y, 0.4),
+      point(xs[0] - r - 0.06, y, 0.4),
+      point(xs[xs.length - 1] + r + 0.06, y, 0.4),
       0.02,
       G3.darkRed,
     ),

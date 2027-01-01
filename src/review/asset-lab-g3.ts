@@ -1,6 +1,7 @@
+import { elSetup, elViews, describeEl } from './el-freight';
 import { Container } from '../rendering/scene';
 import { updateG3Animation } from '../rendering/g3-animation';
-import { createG3, G3_NUMBER } from '../rendering/g3-drawing';
+import { createG3El, createG3, G3_NUMBER } from '../rendering/g3-drawing';
 import type { G3Variant } from '../rendering/g3-model';
 import type { G3Motion } from '../rendering/g3-motion';
 import { G3 } from '../rendering/g3-spec';
@@ -14,8 +15,9 @@ import { objectPreview, type PreviewSpec } from './asset-lab-preview-model';
 import type { LabAsset, LabState } from './asset-lab-state';
 
 export const g3Setup = () =>
-  typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'g3';
+  elSetup('g3') ||
+  (typeof location !== 'undefined' &&
+    new URLSearchParams(location.search).get('setup') === 'g3');
 
 export const g3Zoom = () =>
   Math.min(
@@ -53,7 +55,17 @@ export function g3Catalogue(): Record<string, Definition> {
   );
 }
 
+export function g3LabKey() {
+  return elSetup('g3')
+    ? 'ironjunction.assetLab.g3-elsass.v1'
+    : g3Setup()
+      ? 'ironjunction.assetLab.g3.v1'
+      : null;
+}
 export function g3Defaults(): LabAsset[] {
+  return elViews(standardViews(), 'g3');
+}
+function standardViews(): LabAsset[] {
   return [
     { id: 'A01', kind: 'g3-model:model', x: -12, y: -11, angle: Math.PI / 9 },
     { id: 'A02', kind: 'g3-model:side', x: 12, y: -11, angle: 0 },
@@ -84,11 +96,14 @@ export function drawLabG3(view: LabView, asset: LabAsset, state: LabState) {
       side,
       variant === 'tender' ? 3.6 : variant === 'engine' ? 5 : 8.5,
     ),
-    createG3(
+    (/^(loco:g3-elsass$|g3-elsass-model:)/.test(asset.kind)
+      ? createG3El
+      : createG3)(
       { ...view.coalMaterials, ...view.platformMaterials },
       angle,
       side,
       variant,
+      definition(asset.kind).vehicle?.().number,
     ),
   );
   object.position.set(asset.x, asset.y);
@@ -148,6 +163,7 @@ export function g3PreviewMotion(asset: LabAsset, state: LabState): G3Motion {
 
 export function describeG3() {
   if (!g3Setup()) return;
+  if (elSetup('g3')) return describeEl('G 3 · 1212 · C n2 + 2 T 10,5');
   document.querySelector('.toolbar > span')!.textContent =
     `G 3 · Baukasten · ${G3.length.toLocaleString('de-DE')} m · C n2 + 3 T 10,5`;
   document.querySelector('footer')!.textContent =

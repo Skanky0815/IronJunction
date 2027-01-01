@@ -127,11 +127,10 @@ function coalEnds() {
     const top = edge(i),
       z = floor(top[0].x),
       bottom = top.map((p) => ({ ...p, z }));
-    return top
-      .slice(1)
-      .map((p, j) =>
-        surface([top[j], p, bottom[j + 1], bottom[j]], 0x30352b, 'coal'),
-      );
+    return top.slice(1).map((p, j) => {
+      const face = [top[j], p, bottom[j + 1], bottom[j]];
+      return surface(i === 0 ? face : face.reverse(), 0x30352b, 'coal');
+    });
   });
 }
 

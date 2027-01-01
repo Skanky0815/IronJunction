@@ -22,16 +22,17 @@ import { t3WheelPlanes } from './t3-wheel-planes';
 
 export const isG3MovingPart = (p: { id: string }) =>
   /:(spokes|counterweight)$/.test(p.id) ||
-  /^g3:(coupling-rods:|connecting-rod:|sand-lid$|water-lid$)/.test(p.id);
+  /^g3:(allan:|coupling-rods:|connecting-rod:|sand-lid$|water-lid$)/.test(p.id);
 
 export function placedG3MovingParts(
   angle: number,
   motion: G3Motion,
   variant: G3Variant,
+  elsass = false,
 ) {
   const moving = [
-    ...g3Frame(motion.rotation),
-    ...g3Gear(motion.rotation),
+    ...g3Frame(motion.rotation, elsass),
+    ...g3Gear(motion.rotation, elsass),
     ...(variant === 'chassis' ? [] : g3Hatches(lids(), motion)),
   ].filter(isG3MovingPart);
   const parts = g3VariantFilter(

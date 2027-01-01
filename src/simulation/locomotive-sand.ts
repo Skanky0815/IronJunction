@@ -20,6 +20,7 @@ export function sandCapacity(key: string) {
     t11: 150,
     t12: 150,
     g8: 300,
+    'g81-elsass': 300,
     p8: 250,
   };
   if (regionalKey(key)) return 100;

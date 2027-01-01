@@ -1,3 +1,4 @@
+import { elCatalogue } from './el-freight';
 import { regionalCatalogue } from './t3-regional';
 import { p35nCatalogue } from './asset-lab-tender-catalogue';
 import { gt44Catalogue } from './asset-lab-gt44';
@@ -113,6 +114,8 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...t18Catalogue('wuerttemberg'),
   ...t161Catalogue(),
   ...g3Catalogue(),
+  ...elCatalogue(g3Catalogue(), 'g3'),
+  ...elCatalogue(g81Catalogue(), 'g81'),
   ...g10lCatalogue('p31'),
   ...g10lCatalogue('p2'),
   ...g10lCatalogue('p32'),

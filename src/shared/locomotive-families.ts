@@ -10,6 +10,20 @@ import { isT18, t18Keys } from './t18-geometry';
 import { isG10 } from './vehicle-parts';
 const families = [
   {
+    id: 'g3',
+    keys: ['g3', 'g3-elsass'],
+    matches: (model: string) =>
+      model === 'Preußische G 3' || model === 'Elsaß-Lothringische G 3',
+    title: 'G 3 · Schlepptenderlok',
+  },
+  {
+    id: 'g8',
+    keys: ['g8', 'g81-elsass'],
+    matches: (model: string) =>
+      model === 'Preußische G 8.1' || model === 'Elsaß-Lothringische G 8.1',
+    title: 'G 8.1 · Schlepptenderlok',
+  },
+  {
     id: 'g10',
     keys: ['g10', 'g10-elsass'],
     matches: isG10,

@@ -28,7 +28,7 @@ import {
 import { cityLayouts } from '../../rendering/t11-layout';
 import { G80 } from '../../shared/g80-geometry';
 import { G81 } from '../../rendering/g81-spec';
-import { G3 } from '../../rendering/g3-spec';
+import { G3, G3_EL_TENDER } from '../../rendering/g3-spec';
 import { S9 } from '../../rendering/s9-spec';
 import { P8 } from '../../rendering/p8-spec';
 import { axles as s36Axles } from '../../rendering/s36-gear';
@@ -79,6 +79,7 @@ const layouts = new Map<string, readonly number[]>([
   ['Preußische T 16.1', T161.axles],
   [T161_EL.model, T161.axles],
   ['Preußische G 3', [...G3.tenderAxles, ...G3.axles]],
+  ['Elsaß-Lothringische G 3', [...G3_EL_TENDER, ...G3.axles]],
   [
     G71.model,
     [
@@ -126,6 +127,7 @@ const layouts = new Map<string, readonly number[]>([
     ],
   ],
   ['Preußische G 8.1', [...G81.tenderAxles, ...G81.axles]],
+  ['Elsaß-Lothringische G 8.1', [...G81.tenderAxles, ...G81.axles]],
   [
     'Preußische G 10',
     [...G81.tenderAxles.map((x) => x - G10L.extension), ...G10L.axles],

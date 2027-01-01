@@ -1,3 +1,4 @@
+import { elFinish, elSigns } from './elsass-freight';
 import { attachWorkshop, fixedBoilerPart } from './workshop-animation';
 import { Container } from './scene';
 import type { MaterialPalette } from './coal-materials';
@@ -5,7 +6,11 @@ import { coachLayer } from './compartment-coach-paint';
 import { gpuActive } from './gpu/gpu-routing';
 import { addLocoPlates } from './loco-plate-lettering';
 import type { Plaque } from './loco-plate-lettering';
-import { attachG3Animation, isG3MovingPart } from './g3-animation';
+import {
+  placedG3MovingParts,
+  attachG3Animation,
+  isG3MovingPart,
+} from './g3-animation';
 import { placedG3Parts, g3DisplayOffset, type G3Variant } from './g3-model';
 import { G3 } from './g3-spec';
 import { t3WheelPlanes } from './t3-wheel-planes';
@@ -24,21 +29,21 @@ export function createG3(
   side = false,
   variant: G3Variant = 'model',
   number = G3_NUMBER,
+  elsass = false,
 ) {
   const object = new Container({ label: 'vehicle:g3:modular-draft' }),
-    parts = placedG3Parts(angle, variant),
+    parts = elsass
+      ? elFinish(placedG3Parts(angle, variant, undefined, true))
+      : placedG3Parts(angle, variant),
     gpu = gpuActive() && !side;
-  const body = coachLayer(
-    gpu ? parts.filter((p) => fixedBoilerPart(p) && !isG3MovingPart(p)) : parts,
-    { ...materials, locomotivePaint: materials.iron },
-    side,
-    t3WheelPlanes(parts),
-  );
+  const body = g3Layer(parts, materials, side, gpu);
   object.addChild(body);
   if (gpu) attachWorkshop(object, parts, materials);
-  attachG3Animation(object, body, parts, materials, { angle, side, variant });
+  const view = { angle, side, variant },
+    moving = elsass ? movingEL : undefined;
+  attachG3Animation(object, body, parts, materials, view, moving);
   if (variant === 'chassis') return object;
-  addLocoPlates(object, plaques(variant), number, {
+  addLocoPlates(object, plaques(variant, elsass), number, {
     angle,
     side,
     offset: g3DisplayOffset(variant),
@@ -46,12 +51,36 @@ export function createG3(
   return object;
 }
 
-function plaques(variant: G3Variant) {
-  return G3_PLAQUES.filter(([, x]) =>
+function plaques(variant: G3Variant, elsass: boolean) {
+  return (elsass ? elSigns(G3_PLAQUES, 'G 3') : G3_PLAQUES).filter(([, x]) =>
     variant === 'engine'
       ? x > G3.joint
       : variant === 'tender'
         ? x < G3.joint
         : true,
+  );
+}
+
+const movingEL: typeof placedG3MovingParts = (a, m, v) =>
+  elFinish(placedG3MovingParts(a, m, v, true));
+export const createG3El = (
+  m: MaterialPalette,
+  a = 0,
+  s = false,
+  v: G3Variant = 'model',
+  n = 'G 3 · 1212',
+) => createG3(m, a, s, v, n, true);
+
+function g3Layer(
+  parts: ReturnType<typeof placedG3Parts>,
+  materials: MaterialPalette,
+  side: boolean,
+  gpu: boolean,
+) {
+  return coachLayer(
+    gpu ? parts.filter((p) => fixedBoilerPart(p) && !isG3MovingPart(p)) : parts,
+    { ...materials, locomotivePaint: materials.iron },
+    side,
+    t3WheelPlanes(parts),
   );
 }

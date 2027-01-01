@@ -52,7 +52,7 @@ import { turnObject } from './gpu/gpu-turn';
 import { initialP8Motion, p8GameMotion } from './p8-game-motion';
 import type { P8GameMotion } from './p8-game-motion';
 import { updateG3Animation } from './g3-animation';
-import { createG3 } from './g3-drawing';
+import { createG3, createG3El } from './g3-drawing';
 import { G3 } from './g3-spec';
 import { g3Selection, type G3PartId } from './g3-vehicle';
 
@@ -180,17 +180,19 @@ function build(
   const id = `${v.id}/${partId}`,
     key = modelKey(v),
     draw =
-      v.model === 'Elsaß-Lothringische G 10'
-        ? createG10El
-        : key === 'g12'
-          ? gameG12Drawing(g12Region(v.model), v.model)
-          : key === 'p42'
-            ? regionalP42(p42Key(v.model) ?? 'p42')
-            : v.model === 'Elsaß-Lothringische S 3'
-              ? createS3El
-              : v.model === 'Elsaß-Lothringische S 4'
-                ? createS4El
-                : models[key].draw,
+      v.model === 'Elsaß-Lothringische G 3'
+        ? createG3El
+        : v.model === 'Elsaß-Lothringische G 10'
+          ? createG10El
+          : key === 'g12'
+            ? gameG12Drawing(g12Region(v.model), v.model)
+            : key === 'p42'
+              ? regionalP42(p42Key(v.model) ?? 'p42')
+              : v.model === 'Elsaß-Lothringische S 3'
+                ? createS3El
+                : v.model === 'Elsaß-Lothringische S 4'
+                  ? createS4El
+                  : models[key].draw,
     object = draw(materials, angle, false, partId, v.number);
   object.addChild(g3Selection(angle, partId, key, g12Extension(v)));
   const motion = entries.get(id)?.motion ?? initialP8Motion(v);

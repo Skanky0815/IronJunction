@@ -28,6 +28,25 @@ export const gueterzugRows: LocomotiveRow[] = [
 
 export const alsaceGoods: LocomotiveRow[] = [
   {
+    ...gueterzugRows.find((r) => r.key === 'g3')!,
+    key: 'g3-elsass',
+    serial: '1212',
+    since: 1882,
+    built: 37,
+    assumed: ['Dienstmasse', 'Leistung', 'Länge über Puffer', 'Kohlevorrat'],
+    info: 'Die 37 Maschinen der Serien C 21 bis C 24 erhielten die Nummern 1212 bis 1248. Der zweiachsige Tender fasst 10,5 m³ Wasser.',
+    source: 'https://de.wikipedia.org/wiki/Elsa%C3%9F-Lothringische_G_3',
+  },
+  {
+    ...gueterzugRows.find((r) => r.key === 'g8')!,
+    key: 'g81-elsass',
+    serial: '5151',
+    built: 137,
+    assumed: ['Dienstmasse', 'Leistung', 'Zugkraft', 'Kohlevorrat'],
+    info: 'Die Lieferungen der 137 Maschinen mit den Nummern 5151 bis 5287 begannen 1913 unter der E.L. und endeten 1919 unter der A.L.',
+    source: 'https://fr.wikipedia.org/wiki/G8.1_AL_et_ex-Prusse',
+  },
+  {
     ...gueterzugRows.find((r) => r.key === 'g10')!,
     key: 'g10-elsass',
     built: 35,

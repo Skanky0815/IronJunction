@@ -1,3 +1,4 @@
+import { elSetup, elViews, describeEl } from './el-freight';
 import { type GoodsVariant } from '../shared/g9-geometry';
 import { locomotiveClass } from '../simulation/locomotive-classes';
 import { locomotiveVehicle } from '../simulation/locomotive-vehicle';
@@ -39,6 +40,7 @@ export const g80Setup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'g80';
 export const g81Setup = () =>
+  elSetup('g81') ||
   goodsComparison() ||
   !!specialGoodsKey() ||
   g9Setup() ||
@@ -107,7 +109,7 @@ export function g81Defaults(): LabAsset[] {
             : 'g80-model:',
       ),
     }));
-  return standardDefaults();
+  return elViews(standardDefaults(), 'g81');
 }
 function standardDefaults(): LabAsset[] {
   return [
@@ -168,6 +170,7 @@ export function drawLabG81(view: LabView, asset: LabAsset, state: LabState) {
       variant,
       number,
       short,
+      /^(loco:g81-elsass$|g81-elsass-model:)/.test(asset.kind),
     ),
   );
   retainG81(view, asset, object);
@@ -196,6 +199,7 @@ function describeSpecialGoods(key: string) {
 }
 export function describeG81() {
   if (!g81Setup()) return;
+  if (elSetup('g81')) return describeEl('G 8.1 · 5151 · D h2 + 3 T 16,5');
   if (goodsComparison()) {
     document.querySelector('.toolbar > span')!.textContent =
       'Preußische Güterloks · G 8 · G 9 · G 8.1 · G 10';
@@ -255,6 +259,7 @@ export function labGoodsVariant(kind: string): GoodsVariant {
     : key === 'g80';
 }
 export function goodsKey() {
+  if (elSetup('g81')) return 'ironjunction.assetLab.g81-elsass.v1';
   if (goodsComparison()) return 'ironjunction.assetLab.gueterloks.v1';
   if (specialGoodsKey())
     return 'ironjunction.assetLab.' + specialGoodsKey() + '.v1';

@@ -145,6 +145,12 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
       x: g81SandFill(i).x - G81_ENGINE_CENTER,
     }),
   ),
+  'Elsaß-Lothringische G 8.1': G81_SAND_BOXES.map((_, i) =>
+    anchor(`sand:${i === 0 ? 'rear' : 'front'}`, 'engine', {
+      ...g81SandFill(i),
+      x: g81SandFill(i).x - G81_ENGINE_CENTER,
+    }),
+  ),
   [XVIIIH.model]: xviiihServicePoints('sand'),
   [BAY55.model]: bay55ServicePoints('sand'),
   [G34H.model]: g34hServicePoints('sand'),
@@ -176,6 +182,7 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   ...earlyEntries((k) => earlyServicePoints('sand', k)),
   ...g12Entries((r) => g12ServicePoints('sand', r)),
   'Preußische G 3': g3ServicePoints('sand'),
+  'Elsaß-Lothringische G 3': g3ServicePoints('sand'),
   ...p8Entries([
     anchor('sand:front', 'engine', {
       ...P8_SAND_INLET,

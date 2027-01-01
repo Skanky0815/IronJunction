@@ -1,3 +1,4 @@
+import { allanGear } from './g3-allan';
 import { flatRod } from './flat-rod';
 import { t11CrossheadGuide, t11CrossheadShoe } from './t11-crosshead';
 import { flutedRod } from './p8-running-gear';
@@ -10,10 +11,12 @@ import { G3_CROSSHEAD, G3_MOTION, g3Crosshead, g3Pin } from './g3-motion';
 const Y = 1.14;
 const BORE = 0.3;
 
-export function g3Gear(rotation = 0) {
+export function g3Gear(rotation = 0, elsass = false) {
   return [
     g3Part('reach-rod', reachRod()),
-    g3Part('inside-motion', insideMotion()),
+    ...(elsass
+      ? allanGear(rotation)
+      : [g3Part('inside-motion', insideMotion())]),
     ...[-1, 1].flatMap((s) => [
       g3Part(`cylinders:${s}`, cylinder(s)),
       g3Part(`crosshead-guide:${s}`, t11CrossheadGuide(s, G3_CROSSHEAD)),

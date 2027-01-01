@@ -23,7 +23,8 @@ export const isG81Vehicle = (v: Pick<Vehicle, 'kind' | 'model'>) =>
     v.model === G71.model ||
     v.model === G9.model ||
     v.model === G80.model ||
-    v.model === 'Preußische G 8.1');
+    v.model === 'Preußische G 8.1' ||
+    v.model === 'Elsaß-Lothringische G 8.1');
 export function g81Ends(variant: G81Variant, short: GoodsVariant) {
   const ends =
     variant === 'engine'

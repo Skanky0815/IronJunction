@@ -103,6 +103,7 @@ const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   [G82.model]: g81ServicePoints('coal'),
   [G83.model]: g81ServicePoints('coal', G83.tenderLift),
   'Preußische G 8.1': g81ServicePoints('coal'),
+  'Elsaß-Lothringische G 8.1': g81ServicePoints('coal'),
   ...p8Entries(p8ServicePoints('coal')),
   [XVIIIH.model]: xviiihServicePoints('coal'),
   [BAY55.model]: bay55ServicePoints('coal'),
@@ -139,6 +140,7 @@ const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   ...earlyEntries((k) => earlyServicePoints('coal', k)),
   ...g12Entries((r) => g12ServicePoints('coal', r)),
   'Preußische G 3': g3ServicePoints('coal'),
+  'Elsaß-Lothringische G 3': g3ServicePoints('coal'),
 };
 export function coalFillingAnchors(
   model: string,

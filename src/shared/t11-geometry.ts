@@ -41,12 +41,18 @@ export const T11_COAL_INLET = {
   y: 0,
   z: T11_GEOMETRY.bunkerTopZ + 0.045,
 };
-function alsaceNumber(key: string, offset: number) {
+function alsaceGoodsNumber(key: string, offset: number) {
+  if (key === 'g3-elsass')
+    return 'G 3 · ' + (offset < 37 ? 1212 + offset : 1300 + offset - 37);
+  if (key === 'g81-elsass')
+    return 'G 8.1 · ' + (offset < 110 ? 5151 + offset : 6000 + offset - 110);
   if (key === 'g10-elsass')
     return 'G 10 · ' + (offset < 35 ? 5401 + offset : 5800 + offset - 35);
   if (key === 'g121-elsass')
     return 'G 12.1 · ' + (offset < 12 ? 5551 + offset : 5700 + offset - 12);
   if (key === 'g12-elsass') return 'G 12 · ' + (5563 + offset);
+}
+function alsaceNumber(key: string, offset: number) {
   if (key === 's4el') return 'S 4 · ' + (401 + offset);
   if (key === 's3el') return 'S 3 · ' + (201 + offset);
   if (key === 't18-elsass')
@@ -77,7 +83,7 @@ export function cityNumber(
   use: 'purchase' | 'service',
 ) {
   const offset = 2 * (index - 1) + Number(use === 'service');
-  const regional = alsaceNumber(key, offset);
+  const regional = alsaceGoodsNumber(key, offset) ?? alsaceNumber(key, offset);
   if (regional) return regional;
   if (key === 'g71') return 'G 7.1 · ' + (4419 + offset);
   if (key === 'g72') return 'G 7.2 · ' + (4112 + offset);

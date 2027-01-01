@@ -19,10 +19,14 @@ export function uprightRevolve(
     ...rings.slice(1).flatMap((upper, k) =>
       upper.slice(1).map((_, i) => {
         const lower = rings[k];
-        return surface([lower[i], lower[i + 1], upper[i + 1], upper[i]], color);
+        const strip = [lower[i], lower[i + 1], upper[i + 1]];
+        if (profile[k + 1][1]) strip.push(upper[i]);
+        return surface(strip, color);
       }),
     ),
-    surface(rings[rings.length - 1].slice(0, SEGMENTS), color),
+    ...(profile[profile.length - 1][1] > 0
+      ? [surface(rings[rings.length - 1].slice(0, SEGMENTS), color)]
+      : []),
   ];
 }
 
@@ -42,7 +46,9 @@ export function lengthRevolve(
   return rings.slice(1).flatMap((outer, k) =>
     outer.slice(1).map((_, i) => {
       const inner = rings[k];
-      return surface([inner[i], inner[i + 1], outer[i + 1], outer[i]], color);
+      const strip = [inner[i], inner[i + 1], outer[i + 1]];
+      if (profile[k + 1][1]) strip.push(outer[i]);
+      return surface(strip, color);
     }),
   );
 }

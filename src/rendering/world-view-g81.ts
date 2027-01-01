@@ -68,8 +68,10 @@ function placePart(
     id,
     `${v.model}:${part}:${angle}:${plateKey(v.number)}`,
     () => {
-      const object = createG81(materials, angle, false, part, number, short),
-        motion = entries.get(id)?.motion ?? initialG81Motion(v);
+      const el = v.model === 'Elsaß-Lothringische G 8.1';
+      const args = [materials, angle, false, part, number, short, el] as const;
+      const object = createG81(...args);
+      const motion = entries.get(id)?.motion ?? initialG81Motion(v);
       object.addChild(selection(angle, pose.partId, short));
       entries.set(id, { object, motion, key: '', vehicleId: v.id });
       return object;

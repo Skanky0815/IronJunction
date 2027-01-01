@@ -182,6 +182,7 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
   [G9.model]: goodsSlots(G9.shift),
   [G80.model]: goodsSlots(0),
   'Preußische G 8.1': slots(-2.9, 1.49, 0.905, -8.495),
+  'Elsaß-Lothringische G 8.1': slots(-2.9, 1.49, 0.905, -8.495),
   ...p8Entries(slots(-2.465, 1.56, 0.92, -8.6425)),
   [XVIIIH.model]: {
     front: { ...XVIIIH.frontStep, beam: null },
@@ -275,6 +276,12 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
   'Elsaß-Lothringische S 3': slots(-2.415, 1.344, 0.798, S3.rear),
   'Elsaß-Lothringische S 4': slots(-2.415, 1.344, 0.798, S3.rear),
   'Preußische G 3': slots(G3_TENDER_FRONT - 0.35, 1.45, 0.88, -G3_FRONT + 0.62),
+  'Elsaß-Lothringische G 3': slots(
+    G3_TENDER_FRONT - 0.35,
+    1.45,
+    0.88,
+    -G3_FRONT + 0.62,
+  ),
 };
 export const locoSlot = (model: string, end: 1 | -1) =>
   SHUNTER_LOCO_SLOTS[model]?.[end > 0 ? 'front' : 'rear'] ?? null;

@@ -1,3 +1,4 @@
+import { elFinish } from '../rendering/elsass-freight';
 import { goodsVariant, type GoodsVariant } from '../shared/g9-geometry';
 import { G80 } from '../shared/g80-geometry';
 import { useEffect, useRef, useState } from 'react';
@@ -23,22 +24,23 @@ const defaultNumber = (short: GoodsVariant) =>
                 ? 'G 8 · 4114'
                 : 'G 8.1 · 5159';
 export function G81Portrait({ model, number }: Props) {
-  const short = goodsVariant(model);
+  const short = goodsVariant(model),
+    el = model === 'Elsaß-Lothringische G 8.1';
   const host = useRef<HTMLDivElement>(null),
     [failed, setFailed] = useState(false);
   useEffect(
     () =>
       mountWagonPortrait(
         host.current!,
-        placedG81Parts(0, 'model', short),
+        el ? elFinish(placedG81Parts()) : placedG81Parts(0, 'model', short),
         portraitPlates(
-          plaques('model', short),
-          number ?? defaultNumber(short),
+          plaques('model', short, el),
+          number ?? (el ? 'G 8.1 · 5151' : defaultNumber(short)),
           short ? G80.shift : 0,
         ),
         () => setFailed(true),
       ),
-    [short, number],
+    [short, number, el],
   );
   return (
     <div

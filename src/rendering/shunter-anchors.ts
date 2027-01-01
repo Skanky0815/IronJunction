@@ -71,6 +71,7 @@ const OFFSETS: Record<string, (unit: Unit) => number> = {
   'Preußische S 10.1': () => -S101.tenderCenter,
   'Preußische S 5.1': () => -S51.tenderCenter,
   'Preußische G 3': g3DisplayOffset,
+  'Elsaß-Lothringische G 3': g3DisplayOffset,
   'Preußische G 10': g10lDisplayOffset,
   'Elsaß-Lothringische G 10': g10lDisplayOffset,
   ...earlyEntries(() => g12DisplayOffset),
@@ -83,6 +84,7 @@ const OFFSETS: Record<string, (unit: Unit) => number> = {
   'Preußische G 9': (unit) => g81DisplayOffset(unit, 'g9'),
   'Preußische G 8': (unit) => g81DisplayOffset(unit, true),
   'Preußische G 8.1': g81DisplayOffset,
+  'Elsaß-Lothringische G 8.1': g81DisplayOffset,
 };
 
 export function shunterAnchor(

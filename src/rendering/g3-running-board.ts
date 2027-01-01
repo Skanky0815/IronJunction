@@ -40,33 +40,35 @@ function boards(s: number) {
   ];
 }
 
-function splasher(x: number, s: number) {
+function splasherCurve(x: number): [number, number][] {
   const steps = 12,
     zc = G3.radius,
     start = Math.asin((G3.deckZ - zc) / SPLASHER);
-  const arc = (r: number) =>
-    Array.from({ length: steps + 1 }, (_, i) => {
-      const a = start + ((Math.PI - 2 * start) * i) / steps;
-      return [x + r * Math.cos(a), zc + r * Math.sin(a)] as [number, number];
-    });
-  const outline = arc(SPLASHER);
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const a = start + ((Math.PI - 2 * start) * i) / steps;
+    return [x + SPLASHER * Math.cos(a), zc + SPLASHER * Math.sin(a)];
+  });
+}
+function splasher(x: number, s: number) {
+  const curve = splasherCurve(x);
+  const a = s * (INNER + 0.03),
+    b = s * (OUTER - 0.03);
+  const outline = s > 0 ? [...curve].reverse() : curve;
   return [
     ...sidePrism(outline, s * INNER, s * (INNER + 0.03), G3.green),
     ...sidePrism(outline, s * (OUTER - 0.03), s * OUTER, G3.green),
-    ...arc(SPLASHER)
-      .slice(1)
-      .map(([px, pz], i) => {
-        const [qx, qz] = arc(SPLASHER)[i];
-        return surface(
-          [
-            point(qx, s * INNER, qz),
-            point(px, s * INNER, pz),
-            point(px, s * OUTER, pz),
-            point(qx, s * OUTER, qz),
-          ],
-          G3.green,
-        );
-      }),
+    ...curve.slice(1).map(([px, pz], i) => {
+      const [qx, qz] = curve[i];
+      return surface(
+        [
+          point(qx, Math.max(a, b), qz),
+          point(px, Math.max(a, b), pz),
+          point(px, Math.min(a, b), pz),
+          point(qx, Math.min(a, b), qz),
+        ],
+        G3.green,
+      );
+    }),
   ];
 }
 

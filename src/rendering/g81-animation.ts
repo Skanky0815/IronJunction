@@ -1,3 +1,4 @@
+import { elFinish } from './elsass-freight';
 import { type GoodsVariant } from '../shared/g9-geometry';
 import { mergeG81SideFaces } from './g81-animation-faces';
 import type { G81Variant } from './g81-model';
@@ -23,6 +24,7 @@ type Drawing = {
   side: boolean;
   variant: G81Variant;
   short: GoodsVariant;
+  elsass?: boolean;
   materials: MaterialPalette;
   fixed: Face[];
   planes: Face[];
@@ -37,7 +39,7 @@ export function attachG81Animation(
   rest: Container,
   parts: PlacedPart[],
   materials: MaterialPalette,
-  view: Pick<Drawing, 'angle' | 'side' | 'variant' | 'short'>,
+  view: Pick<Drawing, 'angle' | 'side' | 'variant' | 'short' | 'elsass'>,
 ) {
   const { side } = view;
   const moving = new ModelLayer(),
@@ -79,9 +81,7 @@ export function updateG81Animation(
   paintPose(d, m);
 }
 function paintPose(d: Drawing, m: G81Motion) {
-  const faces = assemblyFaces(
-    placedG81MovingParts(d.angle, m, d.variant, d.short),
-  );
+  const faces = assemblyFaces(movingParts(d, m));
   const ordered = d.side
     ? mergeG81SideFaces(d.fixed, g10SideFaces(faces))
     : orderCoachFaces([...d.fixed, ...faces], d.planes);
@@ -108,7 +108,7 @@ function setSettled(d: Drawing, settled: boolean) {
 
 function paintGpuPose(d: Drawing, motion: G81Motion) {
   d.moving.visible = true;
-  const parts = placedG81MovingParts(d.angle, motion, d.variant, d.short);
+  const parts = movingParts(d, motion);
   if (!poseAssembly(d.moving, parts, d.materials))
     paintAssemblyFaces(d.moving, assemblyFaces(parts), d.materials);
 }
@@ -117,3 +117,8 @@ const drivePlanes = (parts: PlacedPart[]) => [
   ...assemblyFaces(parts.filter((p) => p.id.endsWith('roof'))),
   ...t3WheelPlanes(parts),
 ];
+
+function movingParts(d: Drawing, m: G81Motion) {
+  const parts = placedG81MovingParts(d.angle, m, d.variant, d.short);
+  return d.elsass ? elFinish(parts) : parts;
+}

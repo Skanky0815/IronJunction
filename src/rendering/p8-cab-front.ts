@@ -97,10 +97,10 @@ function corners(f: Frame, y: number, green: number) {
           );
         const p = edge((i * Math.PI) / 16),
           q = edge(((i + 1) * Math.PI) / 16);
-        return surface(
-          [p, q, point(q.x, q.y, 3.27), point(p.x, p.y, 3.27)],
-          color,
-        );
+        const face = [p, q];
+        if (i < 7) face.push(point(q.x, q.y, 3.27));
+        face.push(point(p.x, p.y, 3.27));
+        return surface((x === -0.18) === s > 0 ? face.reverse() : face, color);
       }),
     ),
   );

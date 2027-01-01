@@ -53,14 +53,16 @@ export function apron(s: number) {
     foot = (x: number) => p(x, 1.23 * s, 1.6),
     inside = (x: number) => p(x, 0.63 * s, 1.6);
   const y = 1.13 * s;
+  const slope = [top(6.96), top(7.74), foot(7.79), foot(6.87)];
   return [
-    surface([top(6.96), top(7.74), foot(7.79), foot(6.87)], black),
+    surface(s > 0 ? slope : slope.reverse(), black),
     ...[
       [6.96, 6.87],
       [7.74, 7.79],
-    ].map(([x, b]) =>
-      surface([top(x), foot(b), inside(b), p(x, 0.63 * s, 2.35)], black),
-    ),
+    ].map(([x, b], i) => {
+      const end = [top(x), foot(b), inside(b), p(x, 0.63 * s, 2.35)];
+      return surface((i === 0) === s > 0 ? end : end.reverse(), black);
+    }),
     box(6.94, y - 0.36, 0.81, 0.76, 0.72, 0.56, green),
     box(7.01, s * 1.49 - 0.012, 0.89, 0.62, 0.024, 0.41, greenLight),
     box(7.04, s * 1.505 - 0.012, 0.92, 0.56, 0.024, 0.35, green),

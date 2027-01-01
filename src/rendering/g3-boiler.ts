@@ -104,8 +104,8 @@ function ashpan() {
       [G3.fireboxFront, 0.51],
       [G3.fireboxFront, G3.deckZ],
     ],
-    -0.46,
     0.46,
+    -0.46,
     G3.black,
   );
 }

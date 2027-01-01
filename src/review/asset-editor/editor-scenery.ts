@@ -1,3 +1,4 @@
+import { elFinish } from '../../rendering/elsass-freight';
 import { placedS3El, placedS4El } from '../../rendering/s3-elsass';
 import { T161_EL } from '../../shared/t161-geometry';
 import { regionalKeys, t3Regions } from '../../shared/t3-regional';
@@ -198,6 +199,12 @@ const LOCOS: [string, string, Builder][] = [
     () => placedT161Parts(0, false, 0, undefined, true),
   ],
   ['t161', 'T 16.1', () => placedT161Parts()],
+  [
+    'g3-elsass',
+    'E.L. · G 3',
+    () => elFinish(placedG3Parts(0, 'model', undefined, true)),
+  ],
+  ['g81-elsass', 'E.L. · G 8.1', () => elFinish(placedG81Parts())],
   ['g3', 'G 3', () => placedG3Parts()],
   ['g71', 'G 7.1 · 3 T 12', () => placedG81Parts(0, 'model', 'g71')],
   ['g72', 'G 7.2 · 3 T 12', () => placedG81Parts(0, 'model', 'g72')],

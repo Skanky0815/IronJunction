@@ -2,14 +2,14 @@ import { sidePrism } from './g3-shapes';
 import { wagonCoupling } from './goods-wagon-coupling';
 import { point, type Part } from './modular/assembly';
 import { box, tube } from './platform-primitives';
-import { G3, g3Part } from './g3-spec';
+import { G3, G3_EL_TENDER, g3Part } from './g3-spec';
 import { axles, g3Wheels } from './g3-wheels';
 import { g3RunningBoard } from './g3-running-board';
 import { g3TenderChassis } from './g3-tender-chassis';
 import { lampShapes } from './loco-lamp-shapes';
 import { G3_LAMP_Z } from './g3-anchors';
 
-export function g3Frame(rotation = 0): Part[] {
+export function g3Frame(rotation = 0, elsass = false): Part[] {
   return [
     ...[-1, 1].map((s) => g3Part(`frame-plate:${s}`, plate(s))),
     g3Part('frame-crossmembers', crossmembers()),
@@ -20,7 +20,10 @@ export function g3Frame(rotation = 0): Part[] {
     g3Part('rail-guards', railGuards()),
     ...g3RunningBoard(),
     ...g3Wheels(G3.axles, G3.radius, 'engine', true, rotation),
-    ...g3TenderChassis((rotation * G3.radius) / G3.tenderRadius),
+    ...g3TenderChassis(
+      (rotation * G3.radius) / G3.tenderRadius,
+      elsass ? G3_EL_TENDER : undefined,
+    ),
     ...[-1, 1].flatMap((end) => ends(end)),
   ];
 }
@@ -57,8 +60,8 @@ function cabSupport(s: number) {
         [front, 0.42],
         [front, 0.74],
       ],
-      y - 0.07,
       y + 0.07,
+      y - 0.07,
       G3.red,
     ),
     tube(at(rear + 0.15, 0.66), at(front - 0.14, 0.47), 0.033, G3.darkRed),

@@ -113,10 +113,10 @@ function bunkerEnds(profile: number[][]) {
       const [nx, nz] = profile[(i + 1) % profile.length];
       return surface(
         [
-          point(x, -1.22, z),
-          point(nx, -1.22, nz),
-          point(nx, 1.22, nz),
-          point(x, 1.22, z),
+          point(x, -1.165, z),
+          point(nx, -1.165, nz),
+          point(nx, 1.165, nz),
+          point(x, 1.165, z),
         ].reverse(),
         G81.green,
       );
@@ -146,7 +146,8 @@ function bunkerSides(profile: number[][]) {
       surface(side > 0 ? inner : [...inner].reverse(), G81.green),
       ...outer.map((p, i) => {
         const j = (i + 1) % outer.length;
-        return surface([p, outer[j], inner[j], inner[i]], G81.green);
+        const edge = [p, outer[j], inner[j], inner[i]];
+        return surface(side > 0 ? edge : edge.reverse(), G81.green);
       }),
     ];
   });

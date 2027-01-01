@@ -231,12 +231,25 @@ function locoObject(key: string): Pick<Definition, 'object'> {
 function tenderObject(key: string): Pick<Definition, 'object'> {
   if (key === 's3el' || key === 's4el')
     return { object: { type: 's3', variant: 'model' } };
-  if (key === 'g3') return { object: { type: 'g3', variant: 'model' } };
+  if (key === 'g3' || key === 'g3-elsass')
+    return { object: { type: 'g3', variant: 'model' } };
   if (key === 'g10' || key === 'g10-elsass')
     return { object: { type: 'g10l', variant: 'model' } };
   if (g12Keys.includes(key) || earlyModels.some((k) => k === key))
     return { object: { type: 'g12', variant: 'model' } };
-  if (['g72', 'g73', 'g82', 'g83', 'g71', 'g9', 'g80', 'g8'].includes(key))
+  if (
+    [
+      'g72',
+      'g73',
+      'g82',
+      'g83',
+      'g71',
+      'g9',
+      'g80',
+      'g8',
+      'g81-elsass',
+    ].includes(key)
+  )
     return { object: { type: 'g81', variant: 'model' } };
   return {};
 }

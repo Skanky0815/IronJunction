@@ -85,3 +85,5 @@ export function g3Part(
     ),
   };
 }
+
+export const G3_EL_TENDER = [G3.tenderAxles[0], G3.tenderAxles[2]];
