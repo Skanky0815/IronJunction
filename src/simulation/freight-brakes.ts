@@ -21,6 +21,8 @@ const HAND_BRAKES: Record<string, [number, number]> = {
   saxN20: [0, 10],
   saxN22: [0, 10],
   g: [0, 10],
+  mffep: [0, 0],
+  mffepcab: [0, 10],
   saxSpirit: [0, 0],
   saxLoebtau: [0, 10],
   saxFeher: [0, 0],

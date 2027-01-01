@@ -15,6 +15,8 @@ export const transferExamples = {
   vieh: ['v', 'Vieh'],
   pferde: ['pfw', 'Pferde'],
   petroleum: ['kessel', 'Petroleum'],
+  mffep: ['mffep', 'Petroleum'],
+  mffepcab: ['mffepcab', 'Petroleum'],
   teer: ['kessel', 'Teer'],
 } as const satisfies Record<string, readonly [string, Commodity]>;
 

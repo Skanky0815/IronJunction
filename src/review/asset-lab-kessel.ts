@@ -1,11 +1,10 @@
-import { bayTank } from '../shared/bay-tanks';
-import { bayTankScene } from './asset-lab-bay-tanks';
+import { tankScene } from './asset-lab-bay-tanks';
 import { topfSpec } from '../shared/topf';
 import { topfAnchors, topfPlates } from '../rendering/topf-model';
 import { topfScene } from './asset-lab-topf';
 import { objectPreview } from './asset-lab-preview-model';
 import { Container } from '../rendering/scene';
-import { placedKessel, kesselAnchors } from '../rendering/kessel-model';
+import { kesselAnchors } from '../rendering/kessel-model';
 import { kesselPlates } from '../rendering/kessel-plate';
 import { wagonLegends } from '../rendering/goods-wagon-lettering';
 import { omkLayer, omkPalette } from '../rendering/omk-paint';
@@ -20,13 +19,11 @@ const sideView = (a: LabAsset) => definition(a.kind).object?.variant === 'side';
 
 export function drawLabKessel(view: LabView, a: LabAsset, state: LabState) {
   const preview = objectPreview(state, a);
-  const live =
-    (a.kind.startsWith('wagon:topf:') || a.kind.startsWith('wagon:bayp:')) &&
-    (preview.value === 'empty' || preview.elapsed !== null);
+  const live = preview.value === 'empty' || preview.elapsed !== null;
   if (!live && restoreNature(view, a)) return;
-  const { brakeCab, length, number, model } = labVehicle(a.kind);
-  const t = topfSpec(model),
-    tank = bayTank(model);
+  const vehicle = labVehicle(a.kind);
+  const { brakeCab, length, number, model } = vehicle;
+  const t = topfSpec(model);
   const object = new Container({ label: 'vehicle:kessel' });
   const plates = t ? topfPlates(t) : kesselPlates(brakeCab, number, model);
   const side = sideView(a);
@@ -34,11 +31,7 @@ export function drawLabKessel(view: LabView, a: LabAsset, state: LabState) {
   object.addChild(comparisonTrack(a.angle, side, length / 2 + 0.7));
   object.addChild(
     omkLayer(
-      t
-        ? topfScene(t, a.angle, preview)
-        : tank
-          ? bayTankScene(tank, a.angle, preview)
-          : placedKessel(brakeCab, a.angle, number, model),
+      t ? topfScene(t, a.angle, preview) : tankScene(vehicle, a.angle, preview),
       omkPalette({ ...view.coalMaterials, ...view.platformMaterials }),
       side,
     ),

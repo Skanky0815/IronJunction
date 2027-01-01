@@ -1,3 +1,4 @@
+import { rostockKeys } from '../shared/rostock-tank';
 import { prussianKeys } from '../shared/prussian-three-axle';
 import { privateWagons } from '../shared/private-wagons';
 import { saxonTankKeys } from '../shared/saxon-tanks';
@@ -56,7 +57,7 @@ export const WAGON_TYPES: WagonType[] = [
   goods(
     'kessel',
     'P · Kesselwagen',
-    ['kessel', ...saxonTankKeys],
+    ['kessel', ...saxonTankKeys, ...rostockKeys],
     ['Petroleum'],
   ),
   goods(

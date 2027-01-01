@@ -1,3 +1,4 @@
+import { rostockNumber } from '../../shared/rostock-tank';
 import { threeAxle } from '../../shared/three-axle-coaches';
 import { isPrussianPlatform } from '../../shared/prussian-three-axle';
 import { platformEditor } from './editor-prussian-platform';
@@ -232,6 +233,7 @@ function editorNumber(c: WagonClass) {
     saxA6Style(c.model)?.number ??
     saxA8Style(c.model)?.number ??
     saxSsmlStyle(c.model) ??
+    rostockNumber(c.key) ??
     saxonTankNumber(c.key, 1) ??
     c.mark
   );

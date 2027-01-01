@@ -37,6 +37,7 @@ import {
   kesselSetup,
   kesselDefaults,
   bayTankSetup,
+  rostockSetup,
   saxonTankSetup,
   describeKessel,
 } from './asset-lab-kessel-setup';
@@ -62,6 +63,7 @@ export const gmlSetup = () =>
     [
       'baymilch',
       'bayp',
+      'mffep',
       'saxp',
       'saxp2',
       'saxp3',
@@ -78,19 +80,21 @@ export const gmlSetup = () =>
       'fischwagen',
     ].includes(new URLSearchParams(location.search).get('setup') ?? ''));
 export const gmlStorageKey = () =>
-  bayCoveredSetup()
-    ? 'ironjunction.assetLab.baymilch.v1'
-    : bayTankSetup()
-      ? 'ironjunction.assetLab.bayp.v2'
-      : bareSetup()
-        ? 'ironjunction.assetLab.topf.bare.v1'
-        : pfalzSetup()
-          ? 'ironjunction.assetLab.topf.pfalz.v1'
-          : topfSideView()
-            ? 'ironjunction.assetLab.topf.side.v1'
-            : topfSetup()
-              ? 'ironjunction.assetLab.topf.v1'
-              : standardStorageKey();
+  rostockSetup()
+    ? 'ironjunction.assetLab.mffep.v2'
+    : bayCoveredSetup()
+      ? 'ironjunction.assetLab.baymilch.v1'
+      : bayTankSetup()
+        ? 'ironjunction.assetLab.bayp.v2'
+        : bareSetup()
+          ? 'ironjunction.assetLab.topf.bare.v1'
+          : pfalzSetup()
+            ? 'ironjunction.assetLab.topf.pfalz.v1'
+            : topfSideView()
+              ? 'ironjunction.assetLab.topf.side.v1'
+              : topfSetup()
+                ? 'ironjunction.assetLab.topf.v1'
+                : standardStorageKey();
 const standardStorageKey = () =>
   saxA7Setup()
     ? 'ironjunction.assetLab.saxa7.v1'

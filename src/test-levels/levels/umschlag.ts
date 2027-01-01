@@ -1,3 +1,4 @@
+import { rostockNumber } from '../../shared/rostock-tank';
 import { cargoWagonClasses } from '../../simulation/wagon-classes';
 import { loadKind, wagonVehicle } from '../../simulation/wagon-vehicles';
 import {
@@ -20,7 +21,7 @@ function sampleWagon(
       : spec.goods!.find((g) => g.commodity === cargo)!.amount;
   const v = wagonVehicle(spec, {
     id: 'umschlag-probe',
-    number: spec.mark,
+    number: rostockNumber(key) ?? spec.mark,
     owner: 'Ladeprobe',
   });
   v.kind = loadKind(spec);

@@ -1,3 +1,4 @@
+import { rostockByModel } from '../shared/rostock-tank';
 import { bayTank } from '../shared/bay-tanks';
 import { bayTankAnchors, placedBayTank } from './bay-tank-model';
 import { saxonTankTypes } from '../shared/saxon-tanks';
@@ -7,7 +8,7 @@ import { wagonRunningGear } from './goods-wagon-running-gear';
 import { wagonStepAnchor } from './goods-wagon-steps';
 import { OMK } from './omk-geometry';
 import { tankDeckStand } from '../shared/open-wagon-stands';
-import { omkCabRoof } from './omk-brake-platform';
+import { a1CabRoof, omkCabRoof } from './omk-brake-platform';
 import { omkGroundedCab } from './omk-grounded-cab';
 import { box, tube } from './platform-primitives';
 import { saxonTank, tankOffset } from './kessel-plate';
@@ -22,6 +23,7 @@ const pivot = 2.25;
 export const isKessel = (v: Pick<Vehicle, 'kind' | 'model'>) =>
   v.kind === 'wagon' &&
   (v.model === KESSEL_MODEL ||
+    !!rostockByModel(v.model) ||
     !!bayTank(v.model) ||
     saxonTankTypes.some((t) => t.model === v.model));
 export const kesselTrackPose = (s: GameState, v: Vehicle) =>
@@ -62,7 +64,12 @@ export function kesselAnchors(
   };
 }
 
-function chassis(half: number, cab: boolean, frame?: number): Part[] {
+function chassis(
+  half: number,
+  cab: boolean,
+  phase: number,
+  frame?: number,
+): Part[] {
   return [
     {
       id: 'kessel:frame',
@@ -84,7 +91,7 @@ function chassis(half: number, cab: boolean, frame?: number): Part[] {
         ...ends.flatMap(socket),
       ],
     })),
-    ...wagonRunningGear(2 * pivot, cab).map(adopt),
+    ...wagonRunningGear(2 * pivot, cab, phase).map(adopt),
   ];
 }
 
@@ -100,8 +107,8 @@ function adopt(p: Part): Part {
   return { ...p, id: p.id.replace(/^[^:]+:/, 'kessel:'), parent: 'kessel' };
 }
 
-function cabin(half: number, flushRoof: boolean) {
-  return omkGroundedCab(true).map((p) => ({
+function cabin(half: number, flushRoof: boolean, rostock: boolean) {
+  return omkGroundedCab(true, rostock ? a1CabRoof : omkCabRoof).map((p) => ({
     ...adopt(p),
     ...(flushRoof && p.id.endsWith(':brake-cab-roof')
       ? { shapes: omkCabRoof(3.405, 4.115, 0.61) }
@@ -109,7 +116,10 @@ function cabin(half: number, flushRoof: boolean) {
     origin: point(
       p.origin.x + half - OMK.frameEnd,
       p.origin.y,
-      p.origin.z + (!flushRoof && p.id.endsWith(':brake-cab-roof') ? 0.035 : 0),
+      p.origin.z +
+        (!flushRoof && !rostock && p.id.endsWith(':brake-cab-roof')
+          ? 0.035
+          : 0),
     ),
   }));
 }
@@ -119,21 +129,25 @@ export function placedKessel(
   angle = 0,
   number = '',
   model?: string,
+  phase = 0,
+  hose: Part['shapes'] = [],
 ) {
   const t = bayTank(model);
-  if (t) return placedBayTank(t, angle);
+  if (t) return placedBayTank(t, angle, phase, hose);
   const half = frameEnd(cab);
   const parts: Part[] = [
     {
       id: 'kessel',
       origin: point(),
       yaw: angle,
-      shapes: [],
+      shapes: hose,
       anchors: kesselAnchors(cab),
     },
-    ...chassis(half, cab, saxonTank(number, cab, model)?.frame),
+    ...chassis(half, cab, phase, saxonTank(number, cab, model)?.frame),
     ...kesselBody(cab, number, model),
-    ...(cab ? cabin(half, !!saxonTank(number, cab, model)) : []),
+    ...(cab
+      ? cabin(half, !!saxonTank(number, cab, model), !!rostockByModel(model))
+      : []),
   ];
   return placeAssembly({ id: 'kessel', parts }, {});
 }

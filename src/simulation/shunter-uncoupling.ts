@@ -1,3 +1,4 @@
+import { rostockKeys } from '../shared/rostock-tank';
 import { privateWagon, bayTankStep } from '../shared/private-wagons';
 import { a1Keys, a1StandX, a1Center } from '../shared/saxon-a1';
 import { a10Keys, a10StepInset } from '../shared/saxon-a10';
@@ -141,12 +142,16 @@ function privateSlot(
   end: 1 | -1,
 ) {
   if (t.cargo === 'Spiritus') return bayTankStep(end, end);
-  const beam = t.length / 2 - 0.65;
-  return end > 0 && t.stand !== 'none'
+  return tankSlot(t.length, t.stand !== 'none', end);
+}
+function tankSlot(length: number, stand: boolean, end: 1 | -1) {
+  const beam = length / 2 - 0.65;
+  return end > 0 && stand
     ? tankDeckStand(beam)
     : { x: end * (beam + FRONT_STEP.reach) };
 }
 function otherSlot(v: Vehicle, end: 1 | -1, key: string) {
+  if (rostockKeys.includes(key)) return tankSlot(v.length, !!v.brakeCab, end);
   if (end > 0 && isSsmlModel(v.model)) return ssmlStair;
   if (end > 0 && key === 'xplatform') return workDeckStand;
   if (end > 0 && v.brakeCab && shortWagonKeys.includes(key))

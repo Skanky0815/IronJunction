@@ -1,5 +1,6 @@
 import type { BayTank } from '../shared/bay-tanks';
-import { bayTankAnchors, placedBayTank } from '../rendering/bay-tank-model';
+import type { Vehicle } from '../shared/types';
+import { kesselAnchors, placedKessel } from '../rendering/kessel-model';
 import { hoseShapes } from '../rendering/wagon-service-layers';
 import { placedStationPerson } from '../rendering/station-people-model';
 import { point, transform } from '../rendering/modular/assembly';
@@ -17,17 +18,24 @@ export const bayTankPreview: PreviewSpec = {
     { value: 'doorRight', label: 'Schlauch rechts' },
   ],
 };
-export function bayTankScene(
-  t: BayTank,
+export const petroleumPreview: PreviewSpec = {
+  ...bayTankPreview,
+  title: 'Petroleumwagen · Pumpenprobe',
+};
+export function tankScene(
+  { brakeCab, number, model }: Pick<Vehicle, 'brakeCab' | 'number' | 'model'>,
   angle: number,
   { elapsed, value }: LabPreviewState,
 ) {
   const time = elapsed ?? 0;
-  if (value === 'rolling' || value === 'reverseRolling')
-    return placedBayTank(t, angle, time * (value === 'rolling' ? 5 : -5));
-  if (time <= 0 || time >= 8) return placedBayTank(t, angle);
+  if (value === 'rolling' || value === 'reverseRolling') {
+    const travel = time * (value === 'rolling' ? 5 : -5);
+    return placedKessel(brakeCab, angle, number, model, travel);
+  }
+  if (time <= 0 || time >= 8)
+    return placedKessel(brakeCab, angle, number, model);
   const side = value === 'doorLeft' ? -1 : 1;
-  const { outlet } = bayTankAnchors(t);
+  const { outlet } = kesselAnchors(brakeCab, model);
   const distance = Math.min(2, time, 8 - time);
   const hose = distance === 2 ? hoseShapes(outlet.x, side, false) : [];
   const origin = transform(
@@ -39,7 +47,19 @@ export function bayTankScene(
     angle + (time < 2 ? 0 : time > 6 ? Math.PI : (-side * Math.PI) / 2);
   const step = distance === 2 ? -1 : Math.floor(time * 16) % 16;
   return [
-    ...placedBayTank(t, angle, 0, hose),
+    ...placedKessel(brakeCab, angle, number, model, 0, hose),
     ...placedStationPerson('worker', origin, yaw, false, 'original', step),
   ];
+}
+
+export function bayTankScene(
+  t: BayTank,
+  angle: number,
+  preview: LabPreviewState,
+) {
+  return tankScene(
+    { brakeCab: t.cab, number: t.number, model: t.model },
+    angle,
+    preview,
+  );
 }

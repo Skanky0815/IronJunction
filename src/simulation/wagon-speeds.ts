@@ -162,6 +162,8 @@ export const WAGON_SPEEDS: Record<string, number> = {
   saxN22: 65,
   ...Object.fromEntries(privateKeys.map((k) => [k, 65])),
   kessel: 65,
+  mffep: 65,
+  mffepcab: 65,
   saxSpirit: 65,
   saxLoebtau: 65,
   saxFeher: 65,

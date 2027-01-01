@@ -1,3 +1,4 @@
+import { rostockKeys } from './rostock-tank';
 import { privateKeys } from './private-wagons';
 import { badExpressKeys } from './bad-express';
 import { bayCars } from './bay-coach-step';
@@ -79,6 +80,7 @@ export const SHUNTER_PLATFORMS = new Set([
   ...workVariants.map((v) => v.key),
   'kessel',
   ...saxonTankKeys,
+  ...rostockKeys,
   ...privateKeys,
   'v',
 

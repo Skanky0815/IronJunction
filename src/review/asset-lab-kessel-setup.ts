@@ -13,7 +13,11 @@ export const saxonTankSetup = () => pair() >= 0;
 export const bayTankSetup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'bayp';
+export const rostockSetup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'mffep';
 export const kesselSetup = () =>
+  rostockSetup() ||
   bayTankSetup() ||
   topfSetup() ||
   saxonTankSetup() ||
@@ -25,17 +29,18 @@ export function kesselDefaults(): LabAsset[] {
   const keys = bayTankSetup()
     ? bayTankStudies.map((t) => t.id)
     : ['plain', 'cab'];
+  const kind = (key: string, i: number, j: number) => {
+    if (rostockSetup())
+      return key === 'cab' ? 'wagon:mffepcab:cab' : 'wagon:mffep:plain';
+    if (bayTankSetup()) return 'wagon:bayp:' + key;
+    if (saxonTankSetup()) return 'wagon:saxp:' + (i + 2 * pair());
+    return 'wagon:kessel:' + key + ':' + (j * 2 + i);
+  };
   return [
     ...keys.flatMap((key, i) =>
       [Math.PI / 12, 0, Math.PI + Math.PI / 12].map((angle, j) => ({
         id: 'ABC'[i] + (j + 1),
-        kind:
-          (bayTankSetup()
-            ? 'wagon:bayp:' + key
-            : saxonTankSetup()
-              ? 'wagon:saxp:' + (i + 2 * pair())
-              : 'wagon:kessel:' + key + ':' + (j * 2 + i)) +
-          (j === 1 ? ':side' : ''),
+        kind: kind(key, i, j) + (j === 1 ? ':side' : ''),
         x: bayTankSetup() ? (i - 1) * 11 : i ? 7 : -7,
         y: -12 + j * 8,
         angle,
@@ -47,6 +52,13 @@ export function kesselDefaults(): LabAsset[] {
 
 export function describeKessel() {
   if (topfSetup()) return describeTopf();
+  if (rostockSetup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Meckl.-Schwerin · Petroleum · Dieckmann & Betcke, Rostock';
+    document.querySelector('footer')!.textContent =
+      'A · 502 056 ohne Bremserhaus · B · 502 057 mit Bremserhaus (Spielnummer) · 15 t Petroleum · REF Stellwerk';
+    return;
+  }
   if (bayTankSetup()) {
     document.querySelector('.toolbar > span')!.textContent =
       'Bayern · Spirituswagen · Blatt 401 / 402';

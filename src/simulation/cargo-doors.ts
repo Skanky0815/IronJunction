@@ -1,3 +1,4 @@
+import { rostockKeys } from '../shared/rostock-tank';
 import { saxonTankKeys } from '../shared/saxon-tanks';
 import { nmKeys } from '../shared/saxon-n';
 import { a1Keys } from '../shared/saxon-a1';
@@ -53,6 +54,7 @@ const loadingDoors = [
   'kessel',
   'fischwagen',
   ...saxonTankKeys,
+  ...rostockKeys,
   'v',
   'vcab',
   ...saxA8Keys,

@@ -1,3 +1,8 @@
+import {
+  rostockTank,
+  rostockByModel,
+  rostockNumber,
+} from '../shared/rostock-tank';
 import { bayTank } from '../shared/bay-tanks';
 import { bayTankPlates } from './bay-tank-body';
 import { saxonTankTypes } from '../shared/saxon-tanks';
@@ -116,6 +121,8 @@ export const tankOffset = (cab: boolean) => (cab ? -0.35 : 0);
 export const sampleNumber = (index: number) => 'P ' + (90101 + index);
 
 export function kesselFinish(cab: boolean, number = '', model?: string) {
+  const tank = rostockByModel(model);
+  if (tank) return { ...rostockTank, name: tank.model };
   const saxon = saxonTank(number, cab, model);
   if (saxon) return { ...saxon, number, serial: parseInt(number, 10) };
   const serial = Number(number.replace(/^P\s*/, '')) || (cab ? 90102 : 90101);
@@ -136,19 +143,15 @@ export function kesselPlates(
   if (saxon?.key === 'saxFeher') return shellLetters(saxon.ink, number);
   if (saxon) return saxonPlates(cab, { ...saxon, number });
   const { serial, city, owner } = kesselFinish(cab, number, model);
-  const plate = (
-    x: number,
-    z: number,
-    lines: string[],
-    size: number,
-  ): WagonPlate => ({
-    x: x + tankOffset(cab),
-    y: 1.215,
-    z,
-    height: 0,
-    mark: null,
-    caption: { district: '', lines, size },
-  });
+  const plate = tankPlate(cab);
+  const rost = rostockByModel(model);
+  if (rost) {
+    const id = number.endsWith(' P') ? number : rostockNumber(rost.key)!;
+    return [
+      plate(2.04, 1.94, [city, id, 'Rostock'], 0.135),
+      plate(-2.39, 1.8, owner, 0.125),
+    ];
+  }
   return [
     plate(2.04, 1.94, [city, serial + '  P', 'Ladegew. 15 000 kg'], 0.15),
     plate(-2.39, 1.8, owner, 0.135),
@@ -209,4 +212,15 @@ function shellLetters(ink: number, number: string): WagonPlate[] {
       emblemTint: ink,
     },
   ];
+}
+
+function tankPlate(cab: boolean) {
+  return (x: number, z: number, lines: string[], size: number): WagonPlate => ({
+    x: x + tankOffset(cab),
+    y: 1.215,
+    z,
+    height: 0,
+    mark: null,
+    caption: { district: '', lines, size },
+  });
 }

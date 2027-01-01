@@ -1,4 +1,4 @@
-import { mffeClasses } from './wagon-classes-mffe';
+import { mffeClasses, petroleumClasses } from './wagon-classes-mffe';
 import { baySheetClasses } from './wagon-classes-bay-sheets';
 import { mixedWagons } from './wagon-classes-mixed';
 import { mixedKeys } from '../shared/bay-mixed';
@@ -312,6 +312,7 @@ export const wagonClasses: WagonClass[] = [
   ...badenWagons,
   ...summerWagons,
   ...mffeClasses,
+  ...petroleumClasses,
   ...baySheetClasses,
   ...mixedWagons,
   ...badExpressWagons,

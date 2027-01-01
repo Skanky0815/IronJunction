@@ -1,3 +1,4 @@
+import { rostockNumber, rostockKeys } from '../shared/rostock-tank';
 import { bayCovered } from '../shared/bay-covered';
 import { bayTankStudies } from '../shared/bay-tanks';
 import { bayTankVehicle } from '../test-levels/bay-tank-vehicle';
@@ -74,6 +75,7 @@ function labNumber(c: WagonClass) {
     saxA10Number(c.model, 1) ??
     saxA7Style(c.model)?.number ??
     saxA6Style(c.model)?.number ??
+    rostockNumber(c.key) ??
     saxonTankNumber(c.key, 1) ??
     c.mark
   );
@@ -114,6 +116,7 @@ export function vehicleCatalogue(base: Vehicle): Record<string, Definition> {
     }
   addShortVariants(result);
   addKesselVariants(result);
+  addRostockTank(result);
   addSaxonTanks(result);
   addPrivateTanks(result);
   return result;
@@ -157,6 +160,22 @@ function addSaxonTanks(result: Record<string, Definition>) {
     }
   });
 }
+function addRostockTank(result: Record<string, Definition>) {
+  for (const key of ['plain', 'cab']) {
+    const name = key === 'cab' ? 'wagon:mffepcab:cab' : 'wagon:mffep:plain';
+    const base = result[name];
+    base.label =
+      key === 'cab'
+        ? 'Rostock 502 057 P · mit Haus'
+        : 'Rostock 502 056 P · ohne Haus';
+    result[name + ':side'] = {
+      ...base,
+      label: base.label + ' · Seite',
+      object: { type: 'kessel', variant: 'side' },
+    };
+  }
+}
+
 function addKesselVariants(result: Record<string, Definition>) {
   for (const key of ['plain', 'cab']) {
     const name = 'wagon:kessel:' + key;
@@ -216,7 +235,7 @@ function wagonObject(key: string, cab: boolean): Pick<Definition, 'object'> {
 function simpleWagonObject(key: string): Pick<Definition, 'object'> {
   if (saxNKeys.includes(key) || key === 'nm276' || key === 'gk372')
     return { object: { type: 'nm', variant: 'model' } };
-  if (saxonTankKeys.includes(key))
+  if (rostockKeys.includes(key) || saxonTankKeys.includes(key))
     return { object: { type: 'kessel', variant: 'model' } };
   if (key === 'sax241a' || key === 'sax241b')
     return { object: { type: 'pw4', variant: key + ':model' } };

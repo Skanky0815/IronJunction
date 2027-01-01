@@ -1,3 +1,4 @@
+import { rostockNumber, rostockTanks } from '../shared/rostock-tank';
 import { FLAT_WAGON_VARIANTS } from '../shared/flat-wagon-variants';
 import type { WagonDraft } from './wagon-classes';
 import { coveredGoods } from './wagon-classes-saxon-freight';
@@ -51,7 +52,35 @@ export const mffeClasses = [false, true].flatMap((n) => [
   draft(n, false),
   draft(n, true),
 ]);
+export const petroleumClasses = rostockTanks.map(
+  ({ key, model, cab }): WagonDraft => ({
+    key,
+    model,
+    mark: 'P',
+    name: model.slice(4),
+    pattern: 'Dieckmann & Betcke · Rostock',
+    group: 'Güter',
+    shape: 'tank',
+    since: 1915,
+    axles: 2,
+    axleBase: 4.5,
+    length: cab ? 9.9 : 9.2,
+    weight: cab ? 10.9 : 10.1,
+    capacity: 15,
+    loads: ['Petroleum'],
+    goods: [freightLoad('Petroleum', 15, 4)],
+    cab: cab ? 'always' : 'none',
+    ...(cab ? {} : { brakeAlternative: 'mffepcab' }),
+    info:
+      'Für 15 t Petroleum. ' +
+      (cab ? 'Handbremse nur mit Bremser.' : 'Ungebremst.'),
+    assumed: assumed(cab).filter((fact) => cab || fact !== 'Wagennummer'),
+  }),
+);
+
 export function mffeNumber(key: string, serial: number) {
+  const number = rostockNumber(key, serial);
+  if (number) return number;
   const spec = mffeClasses.find((c) => c.key === key);
   if (spec)
     return String(Number(spec.model.split(' ').at(-1)) + 2 * (serial - 1));
