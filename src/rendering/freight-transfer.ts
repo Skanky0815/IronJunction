@@ -70,10 +70,13 @@ function lifted(
   const variant = flatWagonVariant(v);
   const spec = variant ? flatWagonSpec(variant) : null;
   const half = spec ? spec.halfDeck - 0.4 : isSsmlVehicle(v) ? 7.1 : 4.4;
+  const count = goods === 'Schienen' ? 3 : goods === 'Stahlprofile' ? 2 : 0;
   return heavyTransfer(
     goods,
     24 *
-      (task.still && goods === 'Schienen' ? Math.round(share * 3) / 3 : share),
+      (task.still && count
+        ? 0.125 + (0.875 * Math.round(share * count)) / count
+        : share),
     o.operation === 'load',
     rail + (spec?.floor ?? 1.3),
     half,

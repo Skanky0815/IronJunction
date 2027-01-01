@@ -1,3 +1,4 @@
+import { bulkTransfer } from '../../src/rendering/bulk-transfer';
 import { describe, expect, it } from 'vitest';
 import { levels } from '../../src/test-levels/levels/umschlag';
 import { transferPreview } from '../../src/test-levels/transfer-preview';
@@ -50,4 +51,13 @@ describe('Baustoffumschlag', () => {
       ),
     ).toBe(true);
   });
+});
+
+it('fördert Branntkalk nur bei laufender Verladung', () => {
+  const height = (t: number, active: boolean) =>
+    bulkTransfer('quicklime', t, 0.5, 0.4, active).find(
+      (part) => part.id === 'lime-bucket:0',
+    )!.position.z;
+  expect(height(2, true)).toBeGreaterThan(height(1, true));
+  expect(height(2, false)).toBe(height(1, false));
 });

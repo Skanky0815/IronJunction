@@ -15,8 +15,15 @@ describe('Schwerlastumschlag', () => {
         at(t).filter((q) => q.id.startsWith('heavy:load:'));
       expect(cargo(0)).toHaveLength(count);
       expect(cargo(0).every((q) => q.position.y > 4)).toBe(true);
+      const feed = goods === 'Maschinen' ? 0 : 3;
+      if (feed) {
+        const start = cargo(0)[0].position;
+        expect(cargo(1.5)[0].position.x).toBeCloseTo(start.x + 1.26);
+        expect(cargo(3)[0].position.x).toBeCloseTo(start.x + 2.52);
+        expect(cargo(3)[0].position.z).toBeCloseTo(start.z);
+      }
       for (let i = 0; i < count; i++) {
-        const time = (24 * (i + 0.4)) / count;
+        const time = feed + ((24 - feed) * (i + 0.4)) / count;
         const load = cargo(time)[i];
         const yoke = at(time).find((q) => q.id === 'heavy:yoke')!;
         expect(load.position.z).toBeGreaterThan(3.7);

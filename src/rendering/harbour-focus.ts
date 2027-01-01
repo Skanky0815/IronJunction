@@ -9,7 +9,7 @@ import type { WorldContext } from './world-view-types';
 
 export function focusHarbour(ctx: WorldContext, camera: Camera, level: string) {
   if (
-    /^umschlag-(petroleum|teer|vieh|rinder|pferde|schotter|schienen|kalkstein|kalk)(-gedreht)?$/.test(
+    /^umschlag-(petroleum|teer|vieh|rinder|pferde|schotter|schienen|profile|kalkstein|kalk)(-gedreht)?$/.test(
       level,
     )
   )
@@ -61,42 +61,27 @@ function focusPasture(ctx: WorldContext, camera: Camera, level: string) {
   return true;
 }
 
-function transferView(level: string, wagon: { x: number; y: number }) {
+function transferView(level: string) {
   const kind = level.split('-')[1];
-  const rails = kind === 'schienen';
-  const pump = kind === 'petroleum' || kind === 'teer';
-  const stone = kind === 'schotter' || kind === 'kalkstein';
-  const yard = ['vieh', 'rinder', 'pferde'].includes(kind);
-  const dx = stone ? -3.1 : pump ? 0.85 : yard ? 0.6 : 0;
-  const center = {
-    x:
-      wagon.x +
-      (kind === 'pferde' ? (level.endsWith('-gedreht') ? 0 : -1) : dx),
-    y:
-      wagon.y +
-      (kind === 'pferde' ? -5.1 : yard ? -4.2 : pump || stone ? -2.05 : 0.6),
-  };
-  const extent = rails || kind === 'pferde' ? 18 : pump ? 11 : 15;
-  return { center, extent, rails, pump, yard, stone };
+  if (kind === 'pferde')
+    return [level.endsWith('-gedreht') ? 0 : -1, -5.1, 19, 18];
+  if (kind === 'rinder' || kind === 'vieh') return [0.6, -4.2, 19, 15];
+  if (kind === 'teer' || kind === 'petroleum') return [0.85, -2.05, 13, 11];
+  if (kind === 'schotter' || kind === 'kalkstein') return [-3.1, -2.05, 19, 15];
+  if (kind === 'kalk') return [-0.8, 0.6, 19, 19];
+  return kind === 'profile' ? [0, 0.5, 20, 20] : [0, 0.65, 24, 21];
 }
-
 function focusMaterials(ctx: WorldContext, camera: Camera, level: string) {
   const wagon = vehiclePoses(ctx.props.current.state)[0];
   if (!wagon) return false;
-  const { center, extent, rails, pump, yard, stone } = transferView(
-    level,
-    wagon,
-  );
+  const [x, y, width, height] = transferView(level);
+  const center = { x: wagon.x + x, y: wagon.y + y };
   const { clientWidth: w, clientHeight: h } = ctx.element;
-  camera.focus(
-    center,
-    Math.min(64, w / (rails ? 23 : pump ? 13 : 19), h / extent),
-    true,
-  );
+  camera.focus(center, Math.min(64, w / width, h / height), true);
   turnView(
     ctx,
     camera,
-    Math.PI - (yard || pump || stone ? -0.26 : rails ? 0.21 : 0.51),
+    Math.PI + (level.split('-')[1] === 'kalk' ? -0.55 : 0.26),
     center,
     0.64,
   );

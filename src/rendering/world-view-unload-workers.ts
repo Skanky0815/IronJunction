@@ -213,6 +213,7 @@ function materialDetail(frame: FrameDraw, o: CargoOrder) {
       'Teer',
       'Petroleum',
       'Schienen',
+      'Stahlprofile',
       'Gebrannter Kalk',
       'Schotter',
       'Kalkstein',

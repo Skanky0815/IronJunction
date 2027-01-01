@@ -27,7 +27,9 @@ export function transferPreview(s: GameState): GameState {
     ([, cargo]) => wagon.cargo === cargo,
   );
   if (!sample) return s;
-  const elapsed = (s.time - transferStart + 4) % (duration * 2);
+  const offset =
+    sample[1] === 'Schienen' || sample[1] === 'Stahlprofile' ? 0.5 : 4;
+  const elapsed = (s.time - transferStart + offset) % (duration * 2);
   const loading = elapsed < duration;
   const remaining = duration - (elapsed % duration);
   const fraction = loading ? 1 - remaining / duration : remaining / duration;

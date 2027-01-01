@@ -1,3 +1,4 @@
+import { rollerHeight, rollerRun } from './steel-rollers';
 import { point as p, type PlacedPart } from './modular/assembly';
 import { type FlatDeck, deckSupports } from './cargo-deck';
 import { engine, sections, straps } from './industrial-load';
@@ -35,15 +36,37 @@ export function heavyTransfer(
   const rails = goods === 'Schienen';
   const deck = deckFor(halfLength);
   const metal = machine ? null : sections(deck, rails, 1);
-  const units = liftPlan(machine, rails, halfLength, rise, progress);
-  const index = Math.min(units.length - 1, Math.floor(progress * units.length));
+  const travel = machine ? 0 : 2.52 * (smooth(progress, 0, 0.125) - 1);
+  const phase = machine ? progress : Math.max(0, (progress - 0.125) / 0.875);
+  const units = liftPlan(machine, rails, halfLength, rise, phase);
+  return craneCycle(deck, units, phase, metal, rails, rise, travel, moving);
+}
+function craneCycle(
+  deck: FlatDeck,
+  units: Lift[],
+  phase: number,
+  metal: PlacedPart['shapes'] | null,
+  rails: boolean,
+  rise: number,
+  travel: number,
+  moving: boolean,
+) {
+  const machine = !metal;
+  const { halfLength } = deck;
+  const index = Math.min(units.length - 1, Math.floor(phase * units.length));
   const nextX = units[index + 1]?.x ?? units[index].x;
   return [
-    ...gantry(halfLength + 0.5, rails && moving ? units[index].t : undefined),
-    ...supports(deck, rise, machine, rails, progress),
+    ...gantry(
+      halfLength + 0.5,
+      !machine && moving ? units[index].t : undefined,
+    ),
+    ...supports(deck, rise, machine, rails, phase),
+    ...(machine ? [] : rollerRun(halfLength, yard, travel)),
     ...units.map((unit, i) => {
       const shapes = metal ?? (unit.t > 0.8 ? tiedMachine : looseMachine);
-      return freightPart('load:' + i, loadPoint(unit), shapes);
+      const at = loadPoint(unit);
+      at.x += travel;
+      return freightPart('load:' + i, at, shapes);
     }),
     ...hoist(units[index], nextX, machine, halfLength),
   ];
@@ -73,7 +96,9 @@ function liftPlan(
     deck: machine
       ? rise + (halfLength > 5 ? 0.12 : 0)
       : rise + 0.1 + i * (rails ? 0.16 : 0.245),
-    ground: 0.15 + (machine ? 0 : (count - i - 1) * (rails ? 0.16 : 0.245)),
+    ground: machine
+      ? 0.15
+      : rollerHeight + (count - i - 1) * (rails ? 0.16 : 0.245),
     t: clamp(progress * count - i),
   }));
 }
@@ -132,9 +157,9 @@ function supports(
         shapes,
         origin: p(),
       })).shapes;
-  const stack = stockyard(deck, machine);
+
   return [
-    freightPart('bearers', p(0, yard), stack),
+    ...(machine ? [freightPart('bearers', p(0, yard), stockyard(l))] : []),
     ...(base.length ? [freightPart('supports', p(0, 0, rise), base)] : []),
     ...(!machine && t > 0.94
       ? [freightPart('ties', p(0, 0, rise + 0.1), straps(deck, rails))]
@@ -183,15 +208,10 @@ function endRamp(n: number, z: number, pad: number) {
     ]),
   ];
 }
-function stockyard(deck: FlatDeck, machine: boolean) {
-  const l = deck.halfLength;
-  return machine
-    ? sides.map((d) =>
-        box(-l, d * 0.78 - 0.09, 0, 2 * l, 0.18, 0.15, wood, 'timber'),
-      )
-    : deck.supports.map((x) =>
-        box(x - 0.1, -1.13, 0, 0.2, 2.26, 0.15, wood, 'timber'),
-      );
+function stockyard(l: number) {
+  return sides.map((d) =>
+    box(-l, d * 0.78 - 0.09, 0, 2 * l, 0.18, 0.15, wood, 'timber'),
+  );
 }
 function rollingVehicles(
   progress: number,

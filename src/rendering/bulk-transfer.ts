@@ -1,3 +1,4 @@
+import { limeHouse } from './lime-house';
 import { mineralFeed } from './mineral-feed';
 import { mineralStream } from './quarry-flow';
 import { reachingPose } from './gang-poses';
@@ -114,6 +115,7 @@ export function bulkTransfer(
   ];
   if (kind === 'gravel' || kind === 'limestone')
     parts.push(...mineralFeed(kind, time, active));
+  if (kind === 'quicklime') parts.push(...limeHouse(time, active));
   if (active) parts.push(...fall(kind, lift, time, bottom));
   return [
     ...parts,
