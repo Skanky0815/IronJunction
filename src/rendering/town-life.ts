@@ -10,7 +10,8 @@ import { visibleNear } from './camera-transform';
 import { placedStationPerson } from './station-people-model';
 import { lifeActor } from './life-actor';
 import { farmSort } from './harbour-life';
-import { cartLocation, cartParts } from './town-carriage';
+import { carriageTrips } from './carriage-routes';
+import { cartParts } from './town-carriage';
 import { sceneryEnabled } from './scene-mode';
 
 type Path = [
@@ -75,21 +76,25 @@ function farm(ctx: WorldContext) {
     );
   };
 }
-function coach(ctx: WorldContext) {
+function coach(
+  ctx: WorldContext,
+  { route, z }: ReturnType<typeof carriageTrips>[number],
+) {
   const actor = lifeActor(ctx, true);
   return (view: CameraView, t: number, day: boolean) => {
     if (!day || view.scale < 6) return actor('');
-    const { x, y, angle } = cartLocation(t);
+    const { x, y, angle } = route(t);
     if (!visibleNear(view, ctx.element, { x, y }, 5)) return actor('');
-    return actor(String(t), () => move(cartParts(t), point(x, y, 0.04), angle));
+    return actor(String(t), () => move(cartParts(t), point(x, y, z), angle));
   };
 }
 export function createTownLife(ctx: WorldContext) {
   const id = networkLevel(ctx.network)?.id;
-  if (!id || !sceneryEnabled() || !streets[id]) return () => false;
-  const scenes = streets[id].map((p, i) => passer(ctx, p, i));
+  if (!sceneryEnabled()) return () => false;
+  const scenes = (streets[id ?? ''] ?? []).map((p, i) => passer(ctx, p, i));
   if (id === 'kleinwalde') scenes.push(farm(ctx));
-  if (id === 'falkenried') scenes.push(coach(ctx));
+  for (const trip of carriageTrips(ctx.network)) scenes.push(coach(ctx, trip));
+  if (!scenes.length) return () => false;
   return (view: CameraView, time: number, reduced: boolean) => {
     const t = Math.floor(time * 12) / 12;
     const ready = id !== 'falkenried' || !!ctx.element.dataset.townBuildings;

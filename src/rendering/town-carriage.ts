@@ -1,21 +1,9 @@
-import { circularArc, composite, line, sample } from '../simulation/geometry';
 import { point, type PlacedPart, type Vec3 } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { placedPersonnel } from './personnel-model';
 import { personnelPose } from './personnel-poses';
 import { animal } from './village-livestock';
-
-const q = Math.PI / 2;
-const lane = composite([
-  line(point(496, 103.2), point(641, 103.2)),
-  ...circularArc(point(641, 109.6), 6.4, -q, q),
-  line(point(647.4, 109.6), point(647.4, 163.6)),
-  ...circularArc(point(641, 163.6), 6.4, 0, q),
-  line(point(641, 170), point(496, 170)),
-  ...circularArc(point(496, 163.6), 6.4, q, q),
-  line(point(489.6, 163.6), point(489.6, 109.6)),
-  ...circularArc(point(496, 109.6), 6.4, Math.PI, q),
-]);
+import { carriageSpeed } from './carriage-routes';
 const wood = 0x875736,
   iron = 0x35312e;
 const sides = [-1, 1];
@@ -85,11 +73,8 @@ function horse(step: number) {
   }
   return shapes;
 }
-export function cartLocation(time: number) {
-  return sample(lane, ((time % 300) * lane.length) / 300);
-}
 export function cartParts(t: number): PlacedPart[] {
-  const distance = (t * lane.length) / 300;
+  const distance = t * carriageSpeed;
   const wheel = -distance / 0.46;
   const item = (id: string, position: Vec3, shapes: PlacedPart['shapes']) => ({
     id,

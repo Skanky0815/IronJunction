@@ -41,7 +41,9 @@ export async function drawStaticLayout(
   const level = developmentLevel();
   const plain =
     local ||
-    (!!level && level !== 'hoerprobe-schulhof' && level !== 'leben-fuhrwerk');
+    (!!level &&
+      level !== 'hoerprobe-schulhof' &&
+      !level.startsWith('leben-fuhrwerk'));
   const sites = timed('vegetationPlan', () =>
     scenery?.forest && (!plain || local) ? planWoodland(ctx) : [],
   );

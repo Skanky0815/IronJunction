@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { levels } from '../../src/test-levels/levels/ortsleben';
-import { cartLocation } from '../../src/rendering/town-carriage';
+import { carriageTrips } from '../../src/rendering/carriage-routes';
 import { depotJob, attendant } from '../../src/rendering/depot-life';
 
 it.each(['wasser', 'kohle', 'sand', 'schlacke'])(
@@ -29,19 +29,21 @@ it('lässt die Reinigung beim vorhandenen Heizer', () => {
   expect(s.consists[0].service?.kind).toBe('smokebox');
   expect(depotJob(s, s.consists[0])).toBeUndefined();
 });
-it('hält das Fuhrwerk auf dem Straßenring und schließt die Runde ohne Sprung', () => {
-  expect(cartLocation(300)).toEqual(cartLocation(0));
-  for (let i = 0; i < 1200; i++) {
-    const { x, y } = cartLocation(i / 4);
-    const next = cartLocation((i + 1) / 4);
-    expect(Math.hypot(next.x - x, next.y - y)).toBeLessThan(0.4);
+it.each(['fuhrwerk', 'fuhrwerk-hafen', 'fuhrwerk-markt'])(
+  'fährt ohne Sprünge durch die Straßen bei %s',
+  (name) => {
+    const s = levels()
+      .find((l) => l.id === 'leben-' + name)!
+      .build();
+    const { route } = carriageTrips(s.network)[name.endsWith('markt') ? 1 : 0];
+    const poses = Array.from({ length: 1600 }, (_, i) => route(36000 + i));
+    expect(poses.some((p) => Math.abs(p.y - poses[0].y) > 40)).toBe(true);
     expect(
-      Math.min(
-        Math.abs(x - 490.6),
-        Math.abs(x - 647.4),
-        Math.abs(y - 103.2),
-        Math.abs(y - 170),
+      Math.max(
+        ...poses
+          .slice(1)
+          .map((p, i) => Math.hypot(p.x - poses[i].x, p.y - poses[i].y)),
       ),
-    ).toBeLessThan(3.5);
-  }
-});
+    ).toBeLessThan(1.46);
+  },
+);
