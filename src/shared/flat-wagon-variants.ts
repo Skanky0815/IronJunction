@@ -63,6 +63,8 @@ export const FLAT_WAGON_VARIANTS = {
     length: 8.85,
     axleBase: 4,
   },
+  elgm: { model: 'E.L. · Gm 33106', length: 9.3, axleBase: 4.5 },
+  'elgm-cab': { model: 'E.L. · Gm 33184', length: 9.6, axleBase: 4.5 },
   sax316gm98: { model: 'Sachsen · Gm 14483', length: 8.9, axleBase: 4.5 },
   sax316gm00: { model: 'Sachsen · Gm 18133', length: 8.9, axleBase: 4.5 },
   sax316gm: { model: 'Sachsen · Gm 18417', length: 8.9, axleBase: 4.5 },

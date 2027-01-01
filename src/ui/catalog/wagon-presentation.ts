@@ -131,7 +131,8 @@ function construction(c: WagonClass) {
 const paired = new Set(wagonClasses.map((c) => c.brakeAlternative));
 export function brakeDescription(c: WagonClass, cab?: boolean) {
   if (privateWagon(c.model)?.stand === 'hand') return 'mit offener Handbremse';
-  if (c.key === 'sax316gm98' || c.key === 'sax316gm00') return 'ungebremst';
+  if (c.key === 'elgm' || c.key === 'sax316gm98' || c.key === 'sax316gm00')
+    return 'ungebremst';
   if (c.key === 'omk' && cab === false) return 'mit offener Bremserbühne';
   if (c.cab === 'optional' && cab === undefined) return '';
   if (

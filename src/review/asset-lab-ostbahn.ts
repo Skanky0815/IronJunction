@@ -1,4 +1,5 @@
 export function describeOstbahn(sheet: string | null) {
+  if (sheet === 'elgm') return describeElGm();
   if (sheet === 'saxearly') {
     document.querySelector('.toolbar > span')!.textContent =
       'Sachsen · Gm 14483 und 18133';
@@ -55,4 +56,11 @@ function describeOtherSheet(sheet: string | null) {
       ? '7,924 m über Puffer · 3,59 m Achsstand · 12,5 t Kohle oder Schotter'
       : '8,224 m über Puffer · 3,59 m Achsstand · 10 t Kohle') +
     ' · REF Stellwerk';
+}
+
+function describeElGm() {
+  document.querySelector('.toolbar > span')!.textContent =
+    'E.L. · Gm II b 3 · Blatt 83';
+  document.querySelector('footer')!.textContent =
+    'De Dietrich · 33106 links · 33184 mit Bremserhaus rechts · 4,50 m Achsstand · 15 t';
 }

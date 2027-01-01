@@ -159,6 +159,8 @@ const WAGONS = new Set([
   'sax316gm98',
   'feld7249',
   'sax316gm00',
+  'elgm',
+  'elgmcab',
   'sax316gm',
   'sax349',
   'sax484',

@@ -19,7 +19,7 @@ export function flatWagonView(a: LabAsset) {
   const entry = definition(a.kind);
   const [v, mode] = entry.object!.variant.split(':');
   const vehicle =
-    /^(bay|seg|sax15-rm|sax316|sax322|sax416|sax349|sax447|sax484)/.test(v)
+    /^(elgm|bay|seg|sax15-rm|sax316|sax322|sax416|sax349|sax447|sax484)/.test(v)
       ? entry.vehicle?.()
       : undefined;
   return {
@@ -56,7 +56,7 @@ export function drawLabFlatWagon(view: LabView, a: LabAsset, state: LabState) {
   };
   if (
     p.side ||
-    (!/^(bay|sax316|sax322|sax416|sax349)/.test(p.variant) &&
+    (!/^(elgm|bay|sax316|sax322|sax416|sax349)/.test(p.variant) &&
       flatWagonSpec(p.variant).variant !== 'sax15')
   )
     return draw();
@@ -83,7 +83,9 @@ function buildFlatWagon(view: LabView, a: LabAsset) {
       p.side,
       labRailway(p.variant),
       p.number,
-      p.variant.startsWith('sax') && p.variant.endsWith('-cab') ? 1 : undefined,
+      /^(sax|elgm)/.test(p.variant) && p.variant.endsWith('-cab')
+        ? 1
+        : undefined,
     ),
   );
   view.cars.addChild(car);
@@ -92,6 +94,7 @@ function buildFlatWagon(view: LabView, a: LabAsset) {
 }
 
 function labRailway(v: FlatWagonVariant) {
+  if (v.startsWith('elgm')) return 'elsass';
   return v.startsWith('bay')
     ? 'bayern'
     : v.startsWith('sax')

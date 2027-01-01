@@ -66,7 +66,7 @@ export function sax349Wagon(seat: boolean, mode = 'empty', index = 0) {
 export function sax316Wagon(cab: boolean, mode = 'empty', index = 0) {
   return coveredWagon('sax316', 31501, cab, mode, index);
 }
-function coveredWagon(
+export function coveredWagon(
   sheet: string,
   base: number,
   seat: boolean,
@@ -80,7 +80,7 @@ function coveredWagon(
   const v = wagonVehicle(spec, {
     id: sheet + '-' + number,
     number,
-    owner: 'K.Sächs.Sts.E.B.',
+    owner: sheet === 'elgm' ? 'E.L.' : 'K.Sächs.Sts.E.B.',
   });
   if (['crates', 'potatoes', 'grain'].includes(mode)) {
     v.load = spec.capacity;

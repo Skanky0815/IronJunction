@@ -1,3 +1,4 @@
+import { elCoveredWagons } from './wagon-classes-el';
 import { A2_MODEL } from '../shared/a2';
 import { saxonN } from '../shared/saxon-n';
 import { a1Wagons } from './wagon-classes-a1';
@@ -194,6 +195,7 @@ export const goodsWagons: WagonDraft[] = [
   ...kaiserstuhlWagons,
   ...sax416Wagons,
   ...saxonCoveredWagons,
+  ...elCoveredWagons,
   ...sax349Wagons,
   ...saxonOpenWagons,
   bay349WagonClass,

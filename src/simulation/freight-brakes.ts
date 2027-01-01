@@ -66,6 +66,8 @@ const HAND_BRAKES: Record<string, [number, number]> = {
   sax316: [0, 0],
   sax316gm98: [0, 0],
   sax316gm00: [0, 0],
+  elgm: [0, 0],
+  elgmcab: [0, 10],
   sax316gm: [0, 0],
   sax322cab: [0, 10],
   sax316cab: [0, 10],

@@ -146,6 +146,7 @@ function saxonFreight(c: WagonDraft) {
   );
 }
 function suppliersFor(c: WagonDraft): readonly Railway[] {
+  if (c.key.startsWith('elgm')) return ['elsass'];
   if (c.key === 'g') return [...railwayIds, ...a2Regions];
   if (saxonFreight(c)) return ['sachsen'];
   if (c.key === 'seg' || c.key === 'segcab') return ['baden'];

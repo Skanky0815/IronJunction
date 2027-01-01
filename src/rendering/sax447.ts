@@ -232,6 +232,7 @@ function coal(s: FlatWagonSpec, load: FlatWagonLoad) {
   }));
 }
 export function sax447Plates(s: FlatWagonSpec, number?: string): WagonPlate[] {
+  if (s.el) return elPlates(s, number || (s.cab ? '33184' : '33106'));
   const base = saxonSerial[s.variant.split('-')[0]] ?? 21521;
   const serial =
     number ||
@@ -243,6 +244,28 @@ export function sax447Plates(s: FlatWagonSpec, number?: string): WagonPlate[] {
       ...letterStyle(0, s.cab ? 0xf0eee0 : 0x201e1a),
     }));
   return [0, 1].flatMap((layer) => plateLayer(s, serial, layer));
+}
+function elPlates(s: FlatWagonSpec, serial: string): WagonPlate[] {
+  const x = -s.bodyShift,
+    style = letterStyle(0, 0xf0eee0);
+  return [
+    {
+      ...style,
+      x: x - 1.32,
+      reverseX: x + 1.32,
+      mark: 'elsass',
+      height: 0.14,
+      caption: caption([serial, 'Gm'], 0.11),
+    },
+    {
+      ...style,
+      x: x + 1.32,
+      reverseX: x - 1.32,
+      mark: null,
+      height: 0,
+      caption: caption(['15 000 kg', s.cab ? '10 255 kg' : '9 210 kg'], 0.085),
+    },
+  ];
 }
 const saxonSerial: Record<string, number> = {
   sax322: 16201,

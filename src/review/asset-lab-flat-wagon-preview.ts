@@ -56,6 +56,7 @@ export function flatWagonPreviewMotion(
 }
 
 function previewTitle(variant: string) {
+  if (variant.startsWith('elgm')) return 'E.L. · Gm II b 3';
   if (variant.startsWith('sax416')) return 'Sachsen · O3 Nr. 416';
   if (variant.startsWith('sax322')) return 'Sachsen · G2 Nr. 322';
   if (variant.startsWith('sax316gm')) return 'Sachsen · Gm';

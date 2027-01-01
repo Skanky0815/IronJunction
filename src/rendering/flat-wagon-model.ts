@@ -105,7 +105,7 @@ export function placedFlatWagon(
   doorSide = 0,
   cover?: number,
 ) {
-  const cabAngle = /^sax(316(?:gm)?|322|416)-cab$/.test(v)
+  const cabAngle = /^(elgm|sax(316(?:gm)?|322|416))-cab$/.test(v)
     ? 0
     : (door * Math.PI) / 2;
   const opening = (side: number) =>

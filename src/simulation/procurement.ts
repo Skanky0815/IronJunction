@@ -1,3 +1,4 @@
+import { elGmNumber } from './wagon-classes-el';
 import { a2Number, numberedOrder } from '../shared/a2';
 import { regionalNumber } from '../shared/t3-regional';
 import { oldenburgNumber } from '../shared/oldenburg-numbers';
@@ -204,6 +205,7 @@ const saxonNumbers: Record<string, number> = {
   sax416: 33542,
 };
 function pairedNumber(c: WagonClass, p: Purchase) {
+  if (c.key.startsWith('elgm')) return elGmNumber(c.cab === 'always', p.serial);
   if (c.key === 'sax316gm98' || c.key === 'sax316gm00')
     return String((c.key === 'sax316gm98' ? 14483 : 18133) + p.serial - 1);
   if (c.key === 'sax316gm' || c.key === 'sax316gmcab')

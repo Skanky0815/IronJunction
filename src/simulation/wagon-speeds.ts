@@ -97,6 +97,8 @@ export const WAGON_SPEEDS: Record<string, number> = {
   sax316: 60,
   sax316gm98: 60,
   sax316gm00: 60,
+  elgm: 60,
+  elgmcab: 60,
   sax316gm: 60,
   sax349: 60,
   sax484: 60,

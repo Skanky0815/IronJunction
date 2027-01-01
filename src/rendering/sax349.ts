@@ -8,25 +8,29 @@ import { flatWagonPart as part } from './flat-wagon-spec';
 const gray = 0x787e7a,
   iron = 0x363936,
   sides = [-1, 1];
-const roofZ = (y: number) => 2.132 + 0.228 * (1 - (y / 1.39) ** 2);
-function skinHeight(y: number) {
+type Crown = (y: number) => number;
+function skinHeight(y: number, roofZ: Crown) {
   const step = 1.39 / 6,
     a = Math.floor(y / step) * step;
   return roofZ(a) + ((roofZ(a + step) - roofZ(a)) * (y - a)) / step - 0.002;
 }
 const rows = Array.from({ length: 12 }, (_, i) => i);
 const wood = 'wagonInteriorWood';
-export function coveredSaxonBody(x: number, h = 2.95) {
+export function coveredSaxonBody(x: number, h = 2.95, low = false) {
+  const roofZ: Crown = (y) =>
+    low
+      ? 2.154 + 0.078 * (1 - (y / 1.39) ** 2)
+      : 2.132 + 0.228 * (1 - (y / 1.39) ** 2);
   return [
-    part('349:roof', roof(h + 0.11), point(x, 0, 1.2)),
+    part('349:roof', roof(h + 0.11, roofZ), point(x, 0, 1.2)),
     ...sides.flatMap((d) => [
-      part('349:head:' + d, head(d), point(x + d * h, 0, 1.2)),
-      part('349:wall:' + d, wall(d, h), point(x, d * 1.28, 1.2)),
+      part('349:head:' + d, head(d, roofZ), point(x + d * h, 0, 1.2)),
+      part('349:wall:' + d, wall(d, h, roofZ), point(x, d * 1.28, 1.2)),
       door(x, d, h > 3),
     ]),
   ];
 }
-function roof(span: number) {
+function roof(span: number, roofZ: Crown) {
   const edge = (x: number, y: number) => point(x, y, roofZ(y));
   return [
     ...rows.flatMap((i) => {
@@ -38,7 +42,7 @@ function roof(span: number) {
           0x595954,
           'wagonRoof',
         ),
-        ...sides.map((d) => rim(d * span, y, b)),
+        ...sides.map((d) => rim(d * span, y, b, roofZ)),
       ];
     }),
     ...sides.map((d) =>
@@ -46,7 +50,7 @@ function roof(span: number) {
     ),
   ];
 }
-function rim(x: number, y: number, b: number) {
+function rim(x: number, y: number, b: number, roofZ: Crown) {
   const at = (u: number, z = 0) => point(x, u, roofZ(u) - z);
   return surface([at(y), at(b), at(b, 0.043), at(y, 0.043)], iron);
 }
@@ -55,8 +59,8 @@ function planks(x: number, y: number, width: number, depth: number) {
     box(x, y, i * 0.18, width, depth, i === 11 ? 0.172 : 0.176, gray, wood),
   );
 }
-function head(d: number) {
-  const edge = (y: number) => point(0, y, skinHeight(y));
+function head(d: number, roofZ: Crown) {
+  const edge = (y: number) => point(0, y, skinHeight(y, roofZ));
   return [
     ...planks(-0.02, -1.3, 0.04, 2.6),
     ...rows.map((i) => {
@@ -81,11 +85,11 @@ function head(d: number) {
     ),
   ];
 }
-function wall(d: number, h: number) {
+function wall(d: number, h: number, roofZ: Crown) {
   return [
     ...sides.flatMap((e) => bay(d, e, h)),
     box(-0.76, -0.02, 1.97, 1.52, 0.04, 0.182, gray, wood),
-    box(-h, -0.02, 2.152, 2 * h, 0.04, skinHeight(1.3) - 2.152, iron),
+    box(-h, -0.02, 2.152, 2 * h, 0.04, skinHeight(1.3, roofZ) - 2.152, iron),
     box(-h, d * 0.05 - 0.03, 2.08, 2 * h, 0.06, 0.061, iron),
     ...[0.025, 1.99].map((z) =>
       box(-1.81 - d * 0.74, d * 0.13 - 0.026, z, 3.62, 0.052, 0.052, iron),

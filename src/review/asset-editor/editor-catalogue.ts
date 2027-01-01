@@ -74,6 +74,8 @@ function otherWagonAsset(c: WagonClass): EditorAsset {
     return ostbahnEditor('sax322', c.key === 'sax322cab');
   if (c.key === 'sax316gm98' || c.key === 'sax316gm00')
     return ostbahnEditor(c.key, false);
+  if (c.key.startsWith('elgm'))
+    return ostbahnEditor('elgm', c.cab === 'always');
   if (c.key.startsWith('sax316gm'))
     return ostbahnEditor('sax316gm', c.cab === 'always');
   if (c.key.startsWith('sax316'))

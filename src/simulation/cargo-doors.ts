@@ -60,6 +60,8 @@ const loadingDoors = [
   'sax316',
   'sax316gm98',
   'sax316gm00',
+  'elgm',
+  'elgmcab',
   'sax316gm',
   'sax349',
   'sax322cab',

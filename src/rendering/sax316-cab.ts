@@ -15,9 +15,8 @@ import {
 import { flatWagonCabDoors } from './flat-wagon-cab-doors';
 
 const sides = [-1, 1];
-const floor = 2.49;
 
-export function sax316Cab(x: number): Part[] {
+export function sax316Cab(x: number, floor = 2.49): Part[] {
   return [
     part(
       'cab-deck',
@@ -38,7 +37,7 @@ export function sax316Cab(x: number): Part[] {
       ...p,
       origin: point(p.origin.x, p.origin.y, floor),
     })),
-    ...sides.map((d) => part('cab-access:' + d, access(d), point(x))),
+    ...sides.map((d) => part('cab-access:' + d, access(d, floor), point(x))),
   ];
 }
 function endWall(x: number) {
@@ -101,9 +100,9 @@ function roof() {
     }).flat(),
   ];
 }
-function access(d: number) {
+function access(d: number, floor: number) {
   const at = (x: number, t: number) =>
-    point(x, d * (1.15 - 0.55 * t), 1.2 + 1.23 * t);
+    point(x, d * (1.15 - 0.55 * t), 1.2 + (floor - 1.26) * t);
   return [
     ...[0.15, 0.71].flatMap((x) => [
       tube(at(x, 0), at(x, 1), 0.035, iron),
@@ -123,7 +122,12 @@ function access(d: number) {
     ...[0.2, 0.4, 0.6, 0.8].map((t) =>
       tube(at(0.15, t), at(0.71, t), 0.029, iron),
     ),
-    tube(point(0.72, d * 0.16, 1.2), point(0.72, d * 0.55, 2.42), 0.038, iron),
+    tube(
+      point(0.72, d * 0.16, 1.2),
+      point(0.72, d * 0.55, floor - 0.07),
+      0.038,
+      iron,
+    ),
   ];
 }
 

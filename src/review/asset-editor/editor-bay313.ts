@@ -1,3 +1,4 @@
+import { elGmWagon } from '../el-gm';
 import {
   sax416Wagon,
   sax322Wagon,
@@ -25,6 +26,7 @@ type Sheet =
   | 'sax322'
   | 'sax316gm98'
   | 'sax316gm00'
+  | 'elgm'
   | 'sax316gm'
   | 'sax316'
   | 'sax349'
@@ -75,12 +77,12 @@ function metadata(sheet: Sheet, cab: boolean) {
   return {
     id: 'wagen:' + sheet + (cab ? 'cab' : ''),
     label: sheetLabel(sheet, cab),
-    mark: /^sax(316(?:gm(?:98|00)?)?|322|349)$/.test(sheet) ? 'G' : 'O',
+    mark: /^(elgm|sax(316(?:gm(?:98|00)?)?|322|349))$/.test(sheet) ? 'G' : 'O',
     category: 'wagen' as const,
     variants: [
       { id: 'empty', label: 'Leer' },
       ...(sheet === 'sax484' ? [{ id: 'coke', label: 'Koks' }] : []),
-      ...(/^sax(316(?:gm(?:98|00)?)?|322|349)$/.test(sheet)
+      ...(/^(elgm|sax(316(?:gm(?:98|00)?)?|322|349))$/.test(sheet)
         ? [
             { id: 'crates', label: 'Stückgut' },
             { id: 'potatoes', label: 'Kartoffeln' },
@@ -111,6 +113,7 @@ const wagonFactories = {
   sax322: sax322Wagon,
   sax316gm98: (_cab: boolean, mode: string) => earlyGmWagon(true, mode),
   sax316gm00: (_cab: boolean, mode: string) => earlyGmWagon(false, mode),
+  elgm: elGmWagon,
   sax316gm: saxGmWagon,
   sax316: sax316Wagon,
   sax349: sax349Wagon,
@@ -128,6 +131,7 @@ function sheetLabel(sheet: Sheet, cab: boolean) {
     return 'Sachsen · G2 Nr. 322 ' + (cab ? 'mit Bremserhaus' : 'ungebremst');
   if (sheet === 'sax316gm98' || sheet === 'sax316gm00')
     return earlyGmWagon(sheet === 'sax316gm98').model;
+  if (sheet === 'elgm') return elGmWagon(cab).model;
   if (sheet === 'sax316gm') return 'Sachsen · Gm ' + (cab ? '70208' : '18417');
   if (sheet === 'sax316')
     return 'Sachsen · G3 Nr. 316 ' + (cab ? 'mit Bremserhaus' : 'ungebremst');

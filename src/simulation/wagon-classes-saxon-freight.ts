@@ -1,7 +1,7 @@
 import { freightLoad } from './wagon-cargo';
 import { FLAT_WAGON_VARIANTS } from '../shared/flat-wagon-variants';
 import type { WagonDraft } from './wagon-classes';
-function coveredGoods(capacity: number): WagonDraft['goods'] {
+export function coveredGoods(capacity: number): WagonDraft['goods'] {
   return [
     {
       commodity: 'Stückgut',
@@ -159,7 +159,7 @@ function coveredPattern(sheet: CoveredSheet, cab: boolean, mark: string) {
     ? FLAT_WAGON_VARIANTS[cab ? 'sax316gm-cab' : 'sax316gm'].model
     : 'Sachsen · ' + mark + ' Nr. ' + sheet.slice(3);
 }
-function coveredInfo(capacity: number, cab: boolean) {
+export function coveredInfo(capacity: number, cab: boolean) {
   return (
     'Gedeckter Zweiachser für ' +
     capacity +

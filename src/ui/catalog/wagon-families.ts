@@ -9,6 +9,12 @@ import { saxonTankKeys } from '../../shared/saxon-tanks';
 import { coachFamily } from './coach-families';
 
 const freightFamilies = [
+  {
+    id: 'el-gm',
+    title: 'Gm',
+    alias: 'Gm · E.L. II b 3',
+    keys: ['elgm', 'elgmcab'],
+  },
   { id: 'saxon-n', title: 'N', alias: 'N · Wärmeschutzwagen', keys: saxNKeys },
   { id: 'open-a1', title: 'Omk', alias: 'Omk · A1', keys: a1Keys },
   { id: 'lime-a7', title: 'Kr', alias: 'Km · A7', keys: ['kr', ...saxA7Keys] },

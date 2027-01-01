@@ -17,6 +17,8 @@ export type FlatWagonLoad =
 export const FLAT_BLACK = 0x30362f;
 export const FLAT_RED = 0x884a3b;
 function baseVariant(style: FlatWagonVariant) {
+  if (style.startsWith('elgm'))
+    return style === 'elgm' ? 'sax316' : 'sax316-cab';
   if (style.startsWith('sax316gm') && !style.endsWith('-cab')) return 'sax316';
   if (style === 'sax316gm-cab') return 'sax316-cab';
   return style.startsWith('sax15') ? 'sax15' : style;
@@ -29,6 +31,7 @@ export function flatWagonSpec(style: FlatWagonVariant) {
   return {
     variant,
     gm,
+    el: style.startsWith('elgm'),
     earlyGm:
       style === 'sax316gm98'
         ? '14483'
@@ -36,10 +39,11 @@ export function flatWagonSpec(style: FlatWagonVariant) {
           ? '18133'
           : undefined,
     ...flags,
-    length: FLAT_WAGON_VARIANTS[variant].length,
-    axleBase: FLAT_WAGON_VARIANTS[variant].axleBase,
-    bodyShift: cab ? bodyShift(variant, bayCab) : 0,
-    halfDeck: deckHalfLength(variant),
+    length: FLAT_WAGON_VARIANTS[style].length,
+    axleBase: FLAT_WAGON_VARIANTS[style].axleBase,
+    bodyShift:
+      style === 'elgm-cab' ? 0.4 : cab ? bodyShift(variant, bayCab) : 0,
+    halfDeck: style === 'elgm' ? 4 : deckHalfLength(variant),
     halfWidth: platformWidth(variant),
     shift: ostbahn || bayCab || variant === 'sax15' ? 0 : cab ? 0.35 : 0,
     floor: threeAxle ? 1.231 : gable || bavarian ? 1.202 : ostbahn ? 1.2 : 1.3,

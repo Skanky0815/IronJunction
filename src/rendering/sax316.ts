@@ -17,13 +17,13 @@ export function sax316Parts(s: FlatWagonSpec, load: FlatWagonLoad): Part[] {
   const x = -s.bodyShift,
     h = s.halfDeck;
   const frame = ostbahnFrame(s);
-  const red = s.variant === 'sax316-cab';
-  const cabin = s.cab ? sax316Cab(x + h) : [];
-  const body = coveredSaxonBody(x, h);
+  const red = s.el || s.variant === 'sax316-cab';
+  const cabin = s.cab ? sax316Cab(x + h, s.el ? 2.39 : 2.49) : [];
+  const body = coveredSaxonBody(x, h, s.el);
   const parts = [
     part(
       '316:frame',
-      s.gm
+      s.gm || s.el
         ? frame.map((shape) => ({ ...shape, color: 0x30312e }))
         : red
           ? frame

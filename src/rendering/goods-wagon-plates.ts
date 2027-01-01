@@ -143,7 +143,7 @@ export function flatPlates(
   mark: Railway = 'preussen',
   number?: string,
 ): WagonPlate[] {
-  if (/^sax(316|322|349|416|447|484)/.test(v))
+  if (/^(elgm|sax(316|322|349|416|447|484))/.test(v))
     return sax447Plates(flatWagonSpec(v), number);
   if (v.startsWith('seg')) return segPlates(v, number);
   if (v === 'bay351') return bay349Plates(number, flatWagonSpec(v).bodyShift);

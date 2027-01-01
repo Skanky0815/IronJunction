@@ -30,7 +30,8 @@ export function flatWagonLoad(
     (variant === 'a11' || (kind !== 'rails' && variant?.startsWith('iid5')))
   )
     return kind;
-  if (variant && /^sax(316|322|349)/.test(variant)) return coveredLoad(v);
+  if (variant && /^(elgm|sax(316|322|349))/.test(variant))
+    return coveredLoad(v);
   if (variant?.startsWith('sax484') && v.cargo === 'Koks')
     return { bulk: 'coke', fill: Math.min(1, v.load / 10) };
   if (variant && /^(sax416|sax447|sax484|seg|bay309|bay31)/.test(variant)) {
@@ -50,6 +51,7 @@ export function flatWagonLoad(
 }
 
 function wagonHeight(spec: ReturnType<typeof flatWagonSpec>) {
+  if (spec.el) return spec.cab ? 4.07 : 3.432;
   if (/^sax(316|322)-cab$/.test(spec.variant)) return 4.17;
   if (/^sax(316|322|349)/.test(spec.variant)) return 3.56;
   if (spec.variant.startsWith('sax416')) return spec.cab ? 3.06 : 2.55;

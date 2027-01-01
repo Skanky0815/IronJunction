@@ -1,3 +1,4 @@
+import { elGmWagon } from './el-gm';
 import { rmSetup, describeRm, saxonDefaults } from './asset-lab-saxon-stakes';
 import { describeOstbahn } from './asset-lab-ostbahn';
 import { bay351Wagon } from '../test-levels/levels/bay351';
@@ -45,6 +46,7 @@ function platformSetup() {
     : null;
 }
 const ostbahn = {
+  elgm: ['elgm', 'elgm-cab'],
   saxearly: ['sax316gm98', 'sax316gm00'],
   saxgm: ['sax316gm', 'sax316gm-cab'],
   sax416: ['sax416', 'sax416-cab'],
@@ -94,7 +96,7 @@ const MODES = {
   'logs-low': 'Rundholz · Teilmenge',
 };
 export const flatWagonName = (v: FlatWagonVariant) =>
-  /^(seg|sax15-rm|sax316|sax322|sax416|sax349|sax447|sax484|bay313|bay309)/.test(
+  /^(elgm|seg|sax15-rm|sax316|sax322|sax416|sax349|sax447|sax484|bay313|bay309)/.test(
     v,
   )
     ? FLAT_WAGON_VARIANTS[v].model
@@ -136,7 +138,7 @@ function ostbahnModes(v: FlatWagonVariant) {
     side: MODES.side,
     opposite: MODES.opposite,
     front: MODES.front,
-    ...(/^sax(316|322|349)/.test(v)
+    ...(/^(elgm|sax(316|322|349))/.test(v)
       ? { crates: 'Stückgut', potatoes: 'Kartoffeln', grain: 'Getreidesäcke' }
       : v.startsWith('sax484')
         ? { coke: 'Koks', coal: 'Kohle' }
@@ -151,7 +153,7 @@ function ostbahnModes(v: FlatWagonVariant) {
   };
 }
 const modes = (v: FlatWagonVariant) =>
-  /^(seg|sax316|sax322|sax416|sax349|sax447|sax484|bay313|bay309)/.test(v)
+  /^(elgm|seg|sax316|sax322|sax416|sax349|sax447|sax484|bay313|bay309)/.test(v)
     ? ostbahnModes(v)
     : v.startsWith('bay310')
       ? {
@@ -210,6 +212,7 @@ export function flatWagonsCatalogue(): Record<string, Definition> {
   );
 }
 function flatLabVehicle(v: FlatWagonVariant, mode: string) {
+  if (v.startsWith('elgm')) return elGmWagon(v === 'elgm-cab', mode);
   if (v.startsWith('sax15-rm')) return rmWagon(v === 'sax15-rm12', mode);
   if (v.startsWith('sax15'))
     return saxonWagon('lab-flat', mode, v === 'sax15-grey');
@@ -368,7 +371,7 @@ function describePlatform(variant: 'bay351' | 'bay349' | 'bay356' | 'bay358') {
 }
 
 function sheetModes(sheet: keyof typeof ostbahn, i: number) {
-  if (/^sax(early|gm|316|322|349)$/.test(sheet))
+  if (sheet === 'elgm' || /^sax(early|gm|316|322|349)$/.test(sheet))
     return ['model', 'side', 'opposite'];
   return sheet === 'bay309'
     ? [i ? 'gathered' : 'model', 'side', i ? 'covered' : 'gravel']
@@ -380,7 +383,7 @@ function ostbahnDefaults(sheet: keyof typeof ostbahn): LabAsset[] {
       sheetModes(sheet, i).map((m, j) => ({
         id: (i ? 'B' : 'A') + (j + 1),
         kind: 'flat:' + v + ':' + m,
-        x: ['saxearly', 'saxgm', 'sax316', 'sax416'].includes(sheet)
+        x: ['elgm', 'saxearly', 'saxgm', 'sax316', 'sax416'].includes(sheet)
           ? -11 + i * 11
           : -9 + i * 10,
         y: (j - 1) * 6,
