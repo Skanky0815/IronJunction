@@ -47,8 +47,8 @@ function Departures(props: DetailProps) {
       <h4>Nächste Abfahrten</h4>
       {next.map(({ run, at }) => (
         <button key={run.id} onClick={() => props.show(run, at)}>
-          <time>{clockMinutes(at)}</time>
-          <b>{run.loads && run.label.startsWith('Üb') ? 'Üb' : run.label}</b>
+          <time>{clockMinutes(at)}</time>{' '}
+          <b>{run.loads && run.label.startsWith('Üb') ? 'Üb' : run.label}</b>{' '}
           <span>{nameOf(run.calls.at(-1)!.id)}</span>
           <ArrowRight size={14} />
         </button>
