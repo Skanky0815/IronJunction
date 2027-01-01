@@ -1,3 +1,4 @@
+import { dryingHall } from './works-halls';
 import { luggageCrate } from './luggage-crate';
 import { boardRow } from './cargo-boards';
 import { roundLog } from './round-log';
@@ -21,6 +22,7 @@ const part = (
 export function sawmillYard(): Part[] {
   return [
     part('shed', shed()),
+    ...timberYard(),
     ...Array.from({ length: 4 }, (_, i) =>
       part(
         'supplies-' + i,
@@ -118,4 +120,25 @@ function shedRoof() {
     0x686256,
     'sawmillRoof',
   );
+}
+
+function timberYard() {
+  return [
+    dryingHall(),
+    ...[-35, -29, -23].map((x, i) =>
+      part('dry-' + i, finishedBoards(5, 1.8, 8 - i), point(x)),
+    ),
+    ...[23, 32].map((x, i) =>
+      part('reserve-' + i, logs(3, 3.8), point(x, -1, 0.16)),
+    ),
+    ...[23, 32].map((x, i) =>
+      part(
+        'polter-' + i,
+        [-3, 3].map((d) =>
+          box(d - 0.1, -2.5, 0, 0.2, 5, 0.16, 0x64482c, 'hutTimber'),
+        ),
+        point(x, -1),
+      ),
+    ),
+  ];
 }

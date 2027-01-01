@@ -70,6 +70,8 @@ function quarryStores(plan: Layout) {
 
 export function worksSites(network: Network) {
   const plan = new Layout(network);
+  plan.pave({ x: 1518, y: 155.8 }, 77.5, 17.5, 0.017);
+  plan.pave({ x: 1679.5, y: 521 }, 62, 15, 0.017);
   dryingYard(plan);
   millStores(plan);
   quarryStores(plan);

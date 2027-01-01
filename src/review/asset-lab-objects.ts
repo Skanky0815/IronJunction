@@ -1,3 +1,4 @@
+import { drawWorkExample } from './asset-lab-structures';
 import { drawGoods } from './asset-lab-goods';
 import { createTownHouse } from '../rendering/town-house-drawing';
 import { point } from '../rendering/modular/assembly';
@@ -67,6 +68,7 @@ const MODULAR_TYPES: ObjectSpec['type'][] = [
   'waterTower',
   'harbourCrane',
   'structure',
+  'workplace',
 ];
 export function drawLabObject(
   car: Container,
@@ -141,6 +143,8 @@ function drawIndustryBuilding(
   angle: number,
   materials: Parameters<typeof createQuarry>[1],
 ) {
+  if (spec.type === 'workplace')
+    return drawWorkExample(car, spec.variant, angle, materials);
   if (spec.type === 'structure')
     return drawStructureObject(car, spec.variant, angle, materials);
   const drawing =

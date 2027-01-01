@@ -33,7 +33,10 @@ export function quarryAt(n: Network, p: Point) {
       dy = p.y - origin.y;
     const x = dx * Math.cos(site.angle) + dy * Math.sin(site.angle);
     const y = -dx * Math.sin(site.angle) + dy * Math.cos(site.angle);
-    return x >= -31 && x <= 10 && y >= -22 && y <= 3.5;
+    return (
+      (x >= -31 && x <= 31.5 && y >= -19.5 && y <= -4) ||
+      (x >= -10 && x <= 10 && y >= -4 && y <= 3.5)
+    );
   });
 }
 export function containsQuarry(n: Network, p: Point) {

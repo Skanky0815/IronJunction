@@ -90,6 +90,7 @@ export type LabObjectType =
   | 'waterTower'
   | 'harbourCrane'
   | 'structure'
+  | 'workplace'
   | 'goods'
   | 'sawmill'
   | 'quarry'

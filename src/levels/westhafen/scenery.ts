@@ -106,8 +106,6 @@ function drawQuayFreight(
   at: (x: number, y: number) => Point,
   along: number,
 ) {
-  const end = plan.network.quay!.length;
-  plan.model('fish', at(end - 95, -48.6), along, 0.8);
   plan.model('handlers', at(101, -16.8), along, 'apron');
   for (const x of [19, 58, 118, 153])
     plan.model('boards', at(x, -16.7), along, 'apron');

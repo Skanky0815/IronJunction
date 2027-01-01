@@ -1,3 +1,4 @@
+import { createWorkLife } from './world-view-life';
 import { transferPreview } from '../test-levels/transfer-preview';
 import { dairyPreview } from '../test-levels/dairy-preview';
 import { isOmkVehicle } from './omk-vehicle-layout';
@@ -306,9 +307,11 @@ function applyLiveView(ctx: WorldContext, camera: Camera) {
 
 const idle = () => false;
 
-function createFacilities(ctx: WorldContext) {
+function createFacilities(ctx: WorldContext, camera: Camera) {
   const { network } = ctx;
   return {
+    follow: createFollower(ctx, camera),
+    life: createWorkLife(ctx),
     sand: createSandStation(ctx),
     stage: createWorkshopStage(ctx),
     crossing: gpuScope(() => createRoadCrossing(ctx)),
@@ -324,19 +327,19 @@ function createFrameExtras(
   daylight: (time: number) => boolean,
 ) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const facilities = createFacilities(ctx),
+  const facilities = createFacilities(ctx, camera),
     couplers = createCouplers(ctx),
-    follow = createFollower(ctx, camera),
     clear = createClearing(ctx, camera);
   return (s: GameState, seconds: number, time: number) => {
     const props = ctx.props.current;
-    follow(s, ctx.app.ticker.elapsedMS / 1000);
+    facilities.follow(s, ctx.app.ticker.elapsedMS / 1000);
     return [
       daylight(s.time),
       animateHarbour(ctx, camera.view, time, motion.matches),
       applyLiveView(ctx, camera),
       clear(s),
       facilities.quarry(props.state, camera.view),
+      facilities.life(s, camera.view, time, motion.matches),
       facilities.sand(props.state),
       facilities.stage(props.state),
       facilities.coaling(props.state, camera.view),

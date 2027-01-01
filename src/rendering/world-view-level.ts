@@ -1,3 +1,6 @@
+import { quarryBuilding } from './quarry-placement';
+import { objectSite } from './object-placement';
+import { workplaces } from './work-life';
 import { boardCraneOrder } from '../simulation/point-loading';
 import { setViewAngle } from './modular/assembly';
 import { handSwitchHandles } from './hand-switch-hit';
@@ -37,7 +40,8 @@ function focusRunningGear(
 export function focusTestLevel(ctx: WorldContext, camera: Camera) {
   const level = requestedTestLevel();
   if (!level) return false;
-  if (focusTownStreet(ctx, camera)) return true;
+  if (focusBusiness(ctx, camera, level) || focusTownStreet(ctx, camera))
+    return true;
   const poses = vehiclePoses(ctx.props.current.state).filter(
     (p) => !p.offstage,
   );
@@ -316,4 +320,51 @@ function focusOmnibus(
   const rear = new URLSearchParams(location.search).has('heck');
   camera.focus(center, Math.min(48, (ctx.element.clientWidth - 70) / 18));
   turnView(ctx, camera, (rear ? Math.PI : 0) + 0.34 - heading, center, 0.255);
+}
+
+function focusYard(ctx: WorldContext, camera: Camera, level: string) {
+  const quarry = level === 'werkhof-schotter';
+  const site = quarry
+    ? quarryBuilding(ctx.network)
+    : objectSite(ctx.network, 'sawmill');
+  if (!site) return false;
+  const center = { x: site.x, y: site.y - (quarry ? 10 : 0) };
+  camera.focus(
+    center,
+    Math.min(
+      ctx.element.clientWidth / (quarry ? 74 : 88),
+      ctx.element.clientHeight / 42,
+    ),
+  );
+  turnView(ctx, camera, 0.22, center, 0.58);
+  ctx.element.dataset.testLevel = level;
+  return true;
+}
+
+function focusBusiness(ctx: WorldContext, camera: Camera, level: string) {
+  if (level.startsWith('werkhof-')) return focusYard(ctx, camera, level);
+  if (!level.startsWith('betrieb-')) return false;
+  const place = workplaces(ctx.network).find(
+    (p) => p.key === level.split('-')[1],
+  );
+  if (!place) return false;
+  const width = place.radius === 19 ? 39 : 24;
+  camera.focus(place.focus, Math.min(46, ctx.element.clientWidth / width));
+  const angles: Record<string, number> = {
+    fisch: 1.65,
+    holz: 0.08,
+    kohle: Math.PI + 0.28,
+    ladehof: -0.24,
+  };
+  const angle = angles[place.key] ?? 0.21;
+  const low = place.key === 'holz' || place.key === 'kartoffeln';
+  turnView(
+    ctx,
+    camera,
+    angle - place.anchor.angle,
+    place.focus,
+    low ? 0.31 : 0.52,
+  );
+  ctx.element.dataset.testLevel = level;
+  return true;
 }

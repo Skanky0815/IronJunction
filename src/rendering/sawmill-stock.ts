@@ -10,9 +10,12 @@ import { objectSite, type BuildingSite } from './object-placement';
 export { STOCK_STEPS, shownShare, stockLevel } from './stock-levels';
 
 const SUPPLIES = Array.from({ length: 4 }, (_, i) => 'supplies-' + i);
-const LOG_PARTS = ['logs', 'logs-cross'];
+const LOG_PARTS = ['logs', 'reserve-0', 'logs-cross', 'reserve-1'];
 const BOARD_PARTS = [
+  'dry-1',
   'boards-short',
+  'dry-0',
+  'dry-2',
   'finished-cross',
   'finished-long',
   'boards',

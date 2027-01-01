@@ -20,7 +20,7 @@ export function sawmillZoom() {
     20,
     Math.max(
       5,
-      Math.min((host.clientWidth - 40) / 66, (host.clientHeight - 70) / 36),
+      Math.min((host.clientWidth - 40) / 102, (host.clientHeight - 70) / 36),
     ),
   );
 }
@@ -41,10 +41,10 @@ export function sawmillDefaults(): LabAsset[] {
   const key = goodsSetup();
   if (key) return goodsDefaults(key);
   return [
-    { id: 'SA01', kind: 'sawmill:complete', x: -5, y: -9, angle: 0 },
+    { id: 'SA01', kind: 'sawmill:complete', x: -5, y: -12, angle: 0 },
     { id: 'W01', kind: 'sawmill', x: -5, y: 10, angle: 0 },
-    { id: 'SW01', kind: 'signal-box:standard', x: 24, y: -8, angle: 0 },
-    { id: 'S01', kind: 'interlocking', x: 24, y: 9, angle: 0 },
+    { id: 'SW01', kind: 'signal-box:standard', x: 41, y: -8, angle: 0 },
+    { id: 'S01', kind: 'interlocking', x: 41, y: 9, angle: 0 },
     { id: 'T01', kind: 't3', x: -5, y: 0, angle: 0 },
   ];
 }

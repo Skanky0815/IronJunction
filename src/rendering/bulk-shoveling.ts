@@ -123,6 +123,10 @@ function diggingPose(m: ReturnType<typeof stroke>) {
   return p;
 }
 
+export function shovelRestPose() {
+  return diggingPose(stroke(0));
+}
+
 export function shovelParts(
   site: NonNullable<ReturnType<typeof shovelSite>>,
   elapsed: number,

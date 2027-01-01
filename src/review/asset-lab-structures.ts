@@ -1,3 +1,6 @@
+import { ModelLayer } from '../rendering/model-layer';
+import { paintAssemblyParts } from '../rendering/modular/drawing';
+import { workExample } from '../rendering/work-life';
 import { street, access } from '../levels/westhafen/roads';
 import { portal } from '../levels/westhafen/terrain';
 import {
@@ -96,18 +99,46 @@ const LABELS = {
   street: 'Kopfsteinpflasterstraße am Durchlass',
 } satisfies Record<StructureModel, string>;
 
-export function structureCatalogue(): Record<string, Definition> {
+function workCatalogue(): Record<string, Definition> {
+  const scenes = [
+    ['mill', 'SA', 'Sägewerk · Gatter mit Bedienung'],
+    ['boards', 'SA', 'Sägewerk · Brettträger'],
+    ['gravel', 'ST', 'Schotterwerk · Arbeit an der Siebhalle'],
+    ['fish', 'FI', 'Fischschuppen · Sortiertische mit Träger'],
+    ['timber', 'HO', 'Holzlager F1 · Brettträger'],
+    ['food', 'LE', 'Lebensmittelschuppen F2 · Kartoffelsortierung'],
+    ['coalYard', 'KO', 'Kohleverladung K2/K3 · Schubkarre am Bansen'],
+    ['yard', 'LH', 'Ladehof G4 · Stückgut mit Sackkarre'],
+    ['quay', 'KA', 'Frachtkai L1 · Kisten und Ladungskontrolle'],
+  ];
   return Object.fromEntries(
-    Object.entries(LABELS).map(([variant, label]) => [
-      objectKeys.structure(variant),
+    scenes.map(([variant, prefix, label]) => [
+      'work:' + variant,
       {
         label,
-        prefix: 'BA',
+        prefix,
         category: 'scenery',
-        object: { type: 'structure', variant },
+        object: { type: 'workplace', variant },
       },
     ]),
   );
+}
+
+export function structureCatalogue(): Record<string, Definition> {
+  return {
+    ...workCatalogue(),
+    ...Object.fromEntries(
+      Object.entries(LABELS).map(([variant, label]) => [
+        objectKeys.structure(variant),
+        {
+          label,
+          prefix: 'BA',
+          category: 'scenery',
+          object: { type: 'structure', variant },
+        },
+      ]),
+    ),
+  };
 }
 
 export function drawStructureObject(
@@ -124,4 +155,22 @@ export function drawStructureObject(
       true,
     ),
   );
+}
+
+export function drawWorkExample(
+  car: Container,
+  variant: string,
+  angle: number,
+  materials: MaterialPalette,
+) {
+  const model = new ModelLayer();
+  paintAssemblyParts(
+    model,
+    workExample(variant, angle),
+    true,
+    materials,
+    true,
+    false,
+  );
+  car.addChild(model);
 }

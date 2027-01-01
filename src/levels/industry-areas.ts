@@ -16,9 +16,9 @@ export const INDUSTRY_AREAS: {
 }[] = [
   {
     id: 'saw',
-    x: 1536.5,
+    x: 1532.5,
     y: 155.5,
-    w: 42,
+    w: 50,
     h: 16,
     color: 0x8a8271,
   },

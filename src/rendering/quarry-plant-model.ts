@@ -1,3 +1,4 @@
+import { screeningHall } from './works-halls';
 import { GRAVEL, rockMesh } from './bulk-surface';
 import { quarryPlantChimneys } from './quarry-plant-chimneys';
 import { quarryBandPorts } from './quarry-band-ports';
@@ -21,6 +22,7 @@ export function quarryPlantParts(): Part[] {
     ...quarryWorkshopParts().map((p) => shift(p, -4, -15)),
     ...quarryConveyorParts(),
     ...entrances(),
+    ...screeningHall(),
     ...quarryBandPorts(),
     ...quarryPlantChimneys(),
     {
@@ -37,17 +39,20 @@ export function quarryPlantParts(): Part[] {
   ];
 }
 const HEAPS = [
-  point(-1, -8.7),
-  point(6, -9.6),
+  point(21, -7),
+  point(15, -7),
+  point(27, -7),
   point(-27, -11.5),
   point(5, -15.5),
+  point(-1, -8.7),
+  point(6, -9.6),
 ];
 const HEAP_SCALES = [
   [],
   [0.7],
-  [1.1, 0.7],
-  [1.4, 1.1, 1],
-  [1.5, 1.4, 1.2, 1.3],
+  [1, 0.9, 0.8],
+  [1.08, 1.04, 1, 1.25, 1.2],
+  [1.08, 1.08, 1.08, 1.3, 1.3, 1.4, 1.2],
 ];
 export const GRAVEL_STOCK_PREFIX = 'quarry:plant:stock:';
 export const gravelStockParts = (level: number) =>

@@ -16,14 +16,14 @@ const wood = 0x92633b;
 const sides = [-1, 1];
 const can = churn(0, 0);
 
-function tilt(angle: number) {
+export function truckTilt(angle: number) {
   const c = Math.cos(angle),
     s = Math.sin(angle);
   return (x: number, y: number, z: number) =>
     point(x, y * c + (z - radius) * s, radius + (z - radius) * c - y * s);
 }
 
-type Tilt = ReturnType<typeof tilt>;
+type Tilt = ReturnType<typeof truckTilt>;
 
 function wheel(side: number, spin: number) {
   const x = side * 0.293;
@@ -113,16 +113,22 @@ function route(u: number, z: number) {
   return { angle, position: point(x, y, z), distance };
 }
 
-function loader(u: number, z: number) {
+export function truckLoader(u: number, z: number, pickup = 0.808, rest = 0) {
   const turn = phase(u, 0.12, 1.32);
   const lower = phase(u, 1.32, 2.38);
   const release = phase(u, 2.38, 2.95);
   const bend = lower - release;
   const angle = quarter * (2 * turn - 1) - Math.PI * phase(u, 3.6, 5.3);
   const position = point(0, 1.85, z);
-  const height = 0.028 + 0.78 * (1 - lower);
+  const height = 0.028 + (pickup - 0.028) * (1 - lower);
   const reach = 0.4 + 0.11 * turn - 0.18 * release;
-  const pose = liftingPose(reach, height + 0.56 + 0.35 * release, bend, turn);
+  const hold = height + 0.56 + 0.35 * release;
+  const pose = liftingPose(
+    reach * (1 - rest) + 0.1 * rest,
+    hold * (1 - rest) + 0.84 * rest,
+    bend,
+    turn,
+  );
   const parts = placedPersonnel('brakeman', position, angle, pose);
   for (const part of parts)
     if (part.id.endsWith(':torso')) part.shapes = jacket(pose, 'brakeman');
@@ -163,7 +169,7 @@ function shipment(
   u: number,
   path: Path,
   at: Tilt,
-  lift: ReturnType<typeof loader>,
+  lift: ReturnType<typeof truckLoader>,
 ): PlacedPart {
   const id = 'ramp:shipment',
     origin = point();
@@ -185,10 +191,14 @@ export function milkTruck(elapsed: number, z: number, loading: boolean) {
   const t = elapsed % 12;
   const u = loading ? 12 - t : t;
   const path = route(u, z);
-  const lift = loader(u, z);
+  const lift = truckLoader(u, z);
   const tip = phase(u, 2.88, 3.55) - phase(u, 6.35, 7.15);
   const empty = phase(u, 8.1, 8.55) - phase(u, 10.45, 11.05);
-  const at = tilt(0.48 * tip + 0.26 * empty);
+  const at = truckTilt(0.48 * tip + 0.26 * empty);
+  return [...handTruck(path, at), ...lift.parts, shipment(u, path, at, lift)];
+}
+
+export function handTruck(path: Path, at: Tilt, parked = false) {
   const part = (id: string, shapes: PlacedPart['shapes']): PlacedPart => ({
     id,
     origin: point(),
@@ -204,8 +214,6 @@ export function milkTruck(elapsed: number, z: number, loading: boolean) {
   return [
     part('ramp:sackkarre', frame(at)),
     ...sides.map(wheelPart),
-    ...handler(at, path),
-    ...lift.parts,
-    shipment(u, path, at, lift),
+    ...(parked ? [] : handler(at, path)),
   ];
 }
