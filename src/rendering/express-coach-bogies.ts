@@ -5,11 +5,16 @@ import { wheelRing } from './goods-wagon-primitives';
 import { AB6, WL6, EXPRESS as E, expressPart } from './express-coach-spec';
 import type { ExpressVariant } from './express-coach-spec';
 export function expressBogies(variant: ExpressVariant) {
-  if (variant === 'ab6u' || variant === 'wl6u') {
-    const { pivot, base } = variant === 'wl6u' ? WL6 : AB6;
+  if (variant === 'ab6u' || variant === 'wl6u' || variant === 'wr6u') {
+    const { pivot, base } =
+      variant === 'wl6u' || variant === 'wr6u' ? WL6 : AB6;
     return coachBogies(pivot, base, false, sixAxleFrame, [-1, 0, 1]);
   }
-  return coachBogies(E.bogieCenter, variant === 'c4u' ? 2.5 : 2.15, false);
+  return coachBogies(
+    E.bogieCenter,
+    variant === 'c4u' || variant === 'wr4u' ? 2.5 : 2.15,
+    false,
+  );
 }
 export function coachBogies(
   center: number,

@@ -2,6 +2,10 @@ import { Assets, Texture } from './scene';
 import type { MaterialPalette } from './coal-materials';
 
 const urls = {
+  wagonTeak: new URL(
+    './assets/coal-materials/teak@0.25x.webp?no-inline',
+    import.meta.url,
+  ).href,
   bulkClay: new URL(
     './assets/coal-materials/bulk-clay@0.25x.webp?no-inline',
     import.meta.url,

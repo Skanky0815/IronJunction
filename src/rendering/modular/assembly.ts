@@ -8,6 +8,7 @@ export type MaterialKind =
   | 'coachFrostedGlass'
   | 'coachRoof'
   | 'coachPaint'
+  | 'wagonTeak'
   | 'wagonInteriorWood'
   | 'wagonCabWood'
   | 'wagonGreenWood'

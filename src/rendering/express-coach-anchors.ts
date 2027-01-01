@@ -1,3 +1,4 @@
+import { isDining, diningCars } from '../shared/dining-coaches';
 import {
   isPrussianPlatform,
   openPlatform,
@@ -102,7 +103,19 @@ export function endAnchors(end: number): [string, ReturnType<typeof point>][] {
     [`tailDisc:${end}`, point((end * E.length) / 2, end * 0.875, 1.04)],
   ];
 }
+function diningSeats(variant: keyof typeof diningCars) {
+  return diningCars[variant].tables.flatMap((x, i) =>
+    [-1, 1].flatMap((d) =>
+      [-1.08, -0.6, 0.6, 1.08].map((y) => ({
+        id: 'seat:' + i + ':' + d + ':' + y,
+        position: point(expressModelX(variant, x + d * 0.59), y, 1.76),
+        angle: d > 0 ? Math.PI : 0,
+      })),
+    ),
+  );
+}
 export function expressSeatSlots(variant: ExpressModel) {
+  if (isDining(variant)) return diningSeats(variant);
   if (isAdditionalPrussian(variant)) return platformSeats(variant);
   if (isSaxCoach(variant)) return saxSeats(variant);
   if (isThreeAxle(variant)) return regionalSeats(variant);

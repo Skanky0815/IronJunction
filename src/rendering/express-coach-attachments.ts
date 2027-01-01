@@ -1,3 +1,5 @@
+import { isDining } from '../shared/dining-coaches';
+import { placedStationPerson } from './station-people-model';
 import { isBadExpress } from '../shared/bad-express';
 import { isThreeAxle } from '../shared/three-axle-coaches';
 import { isSaxCoach } from '../shared/sax-express';
@@ -46,6 +48,17 @@ function fittings(variant: ExpressModel) {
   ];
 }
 function interior(variant: ExpressModel): PlacedPart[] {
+  if (isDining(variant))
+    return [
+      ...expressPassengerParts(variant, 10),
+      ...placedStationPerson(
+        'worker',
+        point(4.4, -0.23, E.floor),
+        -Math.PI / 2,
+        false,
+      ),
+    ];
+
   if (
     isBadExpress(variant) ||
     isThreeAxle(variant) ||

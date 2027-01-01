@@ -134,6 +134,7 @@ function faceStyle(face: GpuFace, slots: MaterialKind[]) {
       face.material === 'cabWood' ||
       face.material === 'wagonWhite' ||
       face.material === 'coachPaint' ||
+      face.material === 'wagonTeak' ||
       face.material === 'foliage' ||
       face.material === 'townPlaster' ||
       face.material === 'townDoor' ||

@@ -19,7 +19,7 @@ export const expressLength = (variant: ExpressModel) =>
 export const expressPivot = (variant: ExpressModel) =>
   isBadExpress(variant)
     ? badExpress[variant].pivot
-    : variant === 'wl6u'
+    : variant === 'wl6u' || variant === 'wr6u'
       ? WL6.pivot
       : variant === 'ab6u'
         ? AB6.pivot

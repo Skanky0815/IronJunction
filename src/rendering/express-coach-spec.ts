@@ -1,3 +1,5 @@
+import { isDining, diningCars } from '../shared/dining-coaches';
+import type { Dining } from '../shared/dining-coaches';
 import { badExpress, type BadExpress } from '../shared/bad-express';
 import {
   threeAxle,
@@ -21,7 +23,8 @@ import {
 import { bavarianCoaches, type BayVariant } from '../shared/bay-express';
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
-export type ExpressVariant = 'c4u' | 'bc4u' | 'ab4u' | 'ab6u' | 'wl6u' | 'b4u';
+export type ExpressVariant =
+  Dining | 'c4u' | 'bc4u' | 'ab4u' | 'ab6u' | 'wl6u' | 'b4u';
 export type ExpressModel =
   BadExpress | ExpressVariant | BayVariant | SaxCoach | ThreeAxle;
 import { CORRIDOR_COACH_TEMPLATES as templates } from '../shared/corridor-coach-templates';
@@ -57,75 +60,106 @@ export const expressPart = (
   parent = 'express',
 ): Part => ({ id: 'express:' + id, parent, origin, shapes });
 export const expressColor = (variant: ExpressVariant, x: number) =>
-  ['ab4u', 'ab6u', 'wl6u', 'b4u'].includes(variant) ||
-  (variant === 'bc4u' && x < -1.35)
-    ? EXPRESS.green
-    : EXPRESS.brown;
+  isDining(variant)
+    ? diningCars[variant].color
+    : ['ab4u', 'ab6u', 'wl6u', 'b4u'].includes(variant) ||
+        (variant === 'bc4u' && x < -1.35)
+      ? EXPRESS.green
+      : EXPRESS.brown;
 export const expressWindows = (variant: ExpressVariant) =>
-  variant === 'wl6u'
-    ? Array.from({ length: 10 }, (_, i) => ({
-        x: -6.04 + Math.floor(i / 2) * 2.71 + (i % 2) * 0.82,
-        width: 0.65,
+  isDining(variant)
+    ? diningCars[variant].windows.map((x) => ({
+        x,
+        width: variant === 'wr4u' ? 1.04 : 1.05,
       }))
-    : ['ab4u', 'ab6u', 'b4u'].includes(variant)
-      ? Array.from({ length: 7 }, (_, i) => ({
-          x: variant === 'ab6u' ? (i - 3) * 1.99 : -5.8 + i * 2.08,
-          width: 1.04,
+    : variant === 'wl6u'
+      ? Array.from({ length: 10 }, (_, i) => ({
+          x: -6.04 + Math.floor(i / 2) * 2.71 + (i % 2) * 0.82,
+          width: 0.65,
         }))
-      : variant === 'c4u'
-        ? Array.from({ length: 9 }, (_, i) => ({
-            x: -6.72 + i * 1.68,
-            width: 0.84,
+      : ['ab4u', 'ab6u', 'b4u'].includes(variant)
+        ? Array.from({ length: 7 }, (_, i) => ({
+            x: variant === 'ab6u' ? (i - 3) * 1.99 : -5.8 + i * 2.08,
+            width: 1.04,
           }))
-        : [
-            ...[-6.72, -4.57, -2.42].map((x) => ({ x, width: 1.04 })),
-            ...[-0.4, 1.28, 2.96, 4.64, 6.32].map((x) => ({ x, width: 0.84 })),
-          ];
+        : variant === 'c4u'
+          ? Array.from({ length: 9 }, (_, i) => ({
+              x: -6.72 + i * 1.68,
+              width: 0.84,
+            }))
+          : [
+              ...[-6.72, -4.57, -2.42].map((x) => ({ x, width: 1.04 })),
+              ...[-0.4, 1.28, 2.96, 4.64, 6.32].map((x) => ({
+                x,
+                width: 0.84,
+              })),
+            ];
 
+const coachLabels = {
+  badPw06: badExpress.badPw06.model,
+  badC07: badExpress.badC07.model,
+  badAB07: badExpress.badAB07.model,
+  sax122: sax122.model,
+  sax959: sax959.model,
+  sax961: sax961.model,
+  sax24: sax24.model,
+  sax1047: sax1047.model,
+  sax64: sax64.model,
+  sax1808: sax1808.model,
+  sax09: sax09.model,
+  sax10: sax10.model,
+  sax503: sax503.model,
+  sax250: sax250.model,
+  bay01: bavarianCoaches.bay01.model,
+  bay08: bavarianCoaches.bay08.model,
+  bay11: bavarianCoaches.bay11.model,
+  c4u: 'C4ü · III. Klasse',
+  bc4u: 'BC4ü · II./III. Klasse',
+  wl6u: 'WL6ü · Schlafwagen',
+  ab6u: 'AB6ü · I./II. Klasse',
+  ab4u: 'AB4ü · I./II. Klasse',
+  b4u: 'B4ü · II. Klasse',
+};
 export const expressVariantLabel = (variant: ExpressModel) =>
-  isThreeAxle(variant)
-    ? threeAxle[variant].model
-    : {
-        badPw06: badExpress.badPw06.model,
-        badC07: badExpress.badC07.model,
-        badAB07: badExpress.badAB07.model,
-        sax122: sax122.model,
-        sax959: sax959.model,
-        sax961: sax961.model,
-        sax24: sax24.model,
-        sax1047: sax1047.model,
-        sax64: sax64.model,
-        sax1808: sax1808.model,
-
-        sax09: sax09.model,
-        sax10: sax10.model,
-        sax503: sax503.model,
-        sax250: sax250.model,
-        bay01: bavarianCoaches.bay01.model,
-        bay08: bavarianCoaches.bay08.model,
-        bay11: bavarianCoaches.bay11.model,
-        c4u: 'C4ü · III. Klasse',
-        bc4u: 'BC4ü · II./III. Klasse',
-        wl6u: 'WL6ü · Schlafwagen',
-        ab6u: 'AB6ü · I./II. Klasse',
-        ab4u: 'AB4ü · I./II. Klasse',
-        b4u: 'B4ü · II. Klasse',
-      }[variant];
+  isDining(variant)
+    ? diningCars[variant].model
+    : isThreeAxle(variant)
+      ? threeAxle[variant].model
+      : coachLabels[variant];
 
 export const expressSmallWindows = (variant: ExpressVariant) =>
-  variant === 'wl6u'
-    ? [-7.46, 6.51, 7.56].map((x) => ({ x, width: 0.58, frosted: true }))
-    : variant === 'ab6u'
-      ? [-7.48, 7.48].map((x) => ({ x, width: 0.68, frosted: true }))
-      : ['ab4u', 'b4u'].includes(variant)
-        ? [
-            { x: -7.85, width: 0.32, frosted: false },
-            { x: -7.15, width: 0.52, frosted: true },
-            { x: 7.8, width: 0.52, frosted: true },
-          ]
-        : [-7.8, 7.8].map((x) => ({ x, width: 0.52, frosted: true }));
+  isDining(variant)
+    ? diningCars[variant].kitchen.map((x) => ({
+        x,
+        width: variant === 'wr4u' ? 0.55 : 0.51,
+        frosted: true,
+      }))
+    : variant === 'wl6u'
+      ? [-7.46, 6.51, 7.56].map((x) => ({ x, width: 0.58, frosted: true }))
+      : variant === 'ab6u'
+        ? [-7.48, 7.48].map((x) => ({ x, width: 0.68, frosted: true }))
+        : ['ab4u', 'b4u'].includes(variant)
+          ? [
+              { x: -7.85, width: 0.32, frosted: false },
+              { x: -7.15, width: 0.52, frosted: true },
+              { x: 7.8, width: 0.52, frosted: true },
+            ]
+          : [-7.8, 7.8].map((x) => ({ x, width: 0.52, frosted: true }));
 
 export const EXPRESS_IDENTITIES = {
+  wr4u: {
+    number: diningCars.wr4u.number,
+    city: '',
+    leftClass: '',
+    rightClass: '',
+  },
+  wr6u: {
+    number: diningCars.wr6u.number,
+    city: '',
+    leftClass: '',
+    rightClass: '',
+  },
+
   c4u: { number: '02583', city: 'Halle', leftClass: '3', rightClass: '3' },
   bc4u: { number: '02857', city: 'Halle', leftClass: '2', rightClass: '3' },
   wl6u: {

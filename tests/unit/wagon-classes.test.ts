@@ -26,7 +26,7 @@ describe('Wagenkatalog 1845–1920', () => {
       if (['wueA', 'wueB', 'wueC'].includes(c.key)) expect(c.since).toBe(1845);
       else expect(c.since).toBeGreaterThanOrEqual(1858);
       expect(c.since).toBeLessThanOrEqual(1920);
-      if (['ab6u', 'wl6u'].includes(c.key)) expect(c.axles).toBe(6);
+      if (['ab6u', 'wl6u', 'wr6u'].includes(c.key)) expect(c.axles).toBe(6);
       else expect([2, 3, 4]).toContain(c.axles);
       expect(c.length).toBeGreaterThan(5);
       expect(c.length).toBeLessThan(25);

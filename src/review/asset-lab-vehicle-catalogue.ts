@@ -310,6 +310,6 @@ function isExpressKey(key: string) {
     isBayCoach(key) ||
     isThreeAxle(key) ||
     isSaxCoach(key) ||
-    ['ab4u', 'ab6u', 'wl6u', 'b4u', 'bc4u', 'c4u'].includes(key)
+    ['ab4u', 'ab6u', 'wl6u', 'wr4u', 'wr6u', 'b4u', 'bc4u', 'c4u'].includes(key)
   );
 }

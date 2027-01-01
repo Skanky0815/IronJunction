@@ -1,3 +1,5 @@
+import { isDining } from '../shared/dining-coaches';
+import { teakFinish } from './dining-coaches';
 import { connectedBridge } from './local-gangway';
 import {
   isAdditionalPrussian,
@@ -96,7 +98,7 @@ export function placedExpressDoors(
     }));
 }
 function standardParts(variant: ExpressVariant) {
-  return expressLayoutParts(variant, [
+  const parts = expressLayoutParts(variant, [
     {
       id: 'express',
       origin: point(),
@@ -107,13 +109,18 @@ function standardParts(variant: ExpressVariant) {
       true,
       false,
       true,
-      variant === 'ab6u' ? 4.03 : variant === 'wl6u' ? 4.26 : undefined,
+      variant === 'ab6u'
+        ? 4.03
+        : variant === 'wl6u' || variant === 'wr6u'
+          ? 4.26
+          : undefined,
     ),
     ...expressBogies(variant),
     ...expressBody(variant),
     ...expressEnds(variant),
     ...expressRoof(variant),
   ]);
+  return isDining(variant) ? teakFinish(parts) : parts;
 }
 
 function movedDoor(p: PlacedPart, open: number, side: number) {

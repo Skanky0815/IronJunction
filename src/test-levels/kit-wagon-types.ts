@@ -270,7 +270,7 @@ export const WAGON_TYPES: WagonType[] = [
   coaches(
     'd-zug',
     'D-Zugwagen',
-    ['ab4u', 'ab6u', 'wl6u', 'b4u', 'bc4u', 'c4u'],
+    ['ab4u', 'ab6u', 'wl6u', 'wr4u', 'wr6u', 'b4u', 'bc4u', 'c4u'],
     'P 8',
   ),
   coaches(

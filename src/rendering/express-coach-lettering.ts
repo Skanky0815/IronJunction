@@ -1,3 +1,5 @@
+import { isDining } from '../shared/dining-coaches';
+import { diningSigns } from './dining-coaches';
 import { isAdditionalPrussian, studyFor } from '../shared/prussian-three-axle';
 import { platformLettering } from './prussian-three-axle-drawing';
 import {
@@ -43,6 +45,8 @@ export function expressLettering(
   sideView: boolean,
   vehicleNumber?: string,
 ) {
+  if (isDining(variant))
+    return diningSigns(object, variant, angle, sideView, vehicleNumber);
   if (variant === 'badPw06') return;
   if (isBadExpress(variant))
     return badLettering(object, variant, angle, sideView, vehicleNumber);

@@ -206,6 +206,7 @@ function paintLocomotiveFinish(
 function faceTint(face: Face) {
   return face.material === 'wagonWhite' ||
     face.material === 'coachPaint' ||
+    face.material === 'wagonTeak' ||
     face.material === 'townPlaster' ||
     face.material === 'townDoor' ||
     face.material === 'townPaving'

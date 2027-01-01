@@ -1,4 +1,40 @@
+import { diningCars } from './dining-coaches';
 export const CORRIDOR_COACH_TEMPLATES = {
+  wr4u: {
+    mark: 'WR4ü',
+    name: 'CIWL',
+    pattern: 'CIWL · MAN 1908',
+    since: 1908,
+    length: diningCars.wr4u.length,
+    weight: diningCars.wr4u.weight,
+    number: diningCars.wr4u.number,
+    axleBase: 2.5,
+    bogieBase: 13,
+    seats: '40 Tischplätze',
+    info: 'Vierachsiger Teakholz-Speisewagen der CIWL mit Küche und Oberlicht. Keine zusätzlichen Reiseplätze.',
+    assumed: ['Drehgestellabstand', 'Achsstand'],
+  },
+  wr6u: {
+    mark: 'WR6ü',
+    name: 'DESG Hannover',
+    pattern: 'DESG · Van der Zypen & Charlier 1907',
+    since: 1907,
+    length: diningCars.wr6u.length,
+    weight: diningCars.wr6u.weight,
+    number: diningCars.wr6u.number,
+    axleBase: 3.2,
+    bogieBase: 13.6,
+    seats: '48 Tischplätze',
+    info: 'Sechsachsiger Speisewagen der DESG mit Küche und Seitengang. Keine zusätzlichen Reiseplätze.',
+    assumed: [
+      'Länge über Puffer',
+      'Eigengewicht',
+      'Tischplätze',
+      'Höchstgeschwindigkeit',
+      'Achsstand',
+      'Drehgestellabstand',
+    ],
+  },
   ab6u: {
     mark: 'AB6ü',
     name: 'Preußischer Schnellzugwagen I./II. Klasse',
@@ -77,4 +113,9 @@ export const CORRIDOR_COACH_TEMPLATES = {
     assumed: ['Eigengewicht', 'Sitzplätze'],
   },
 };
+export function corridorSerial(key: string) {
+  return key === 'ab6u' || key === 'wl6u' || key === 'wr4u' || key === 'wr6u'
+    ? CORRIDOR_COACH_TEMPLATES[key].number
+    : undefined;
+}
 export type CorridorCoachKey = keyof typeof CORRIDOR_COACH_TEMPLATES;

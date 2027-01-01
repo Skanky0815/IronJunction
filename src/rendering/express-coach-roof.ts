@@ -1,3 +1,5 @@
+import { isDining } from '../shared/dining-coaches';
+import { diningRoof } from './dining-roof';
 import { solidPanel } from './profile-solids';
 import { box, tube, surface } from './platform-primitives';
 import { point } from './modular/assembly';
@@ -16,6 +18,9 @@ import {
   expressRoofStations,
 } from './express-coach-roof-profile';
 export function expressRoof(variant: ExpressVariant) {
+  return isDining(variant) ? diningRoof(variant) : standardRoof(variant);
+}
+function standardRoof(variant: ExpressVariant) {
   return [
     expressPart('roof', shell(false)),
     expressPart(

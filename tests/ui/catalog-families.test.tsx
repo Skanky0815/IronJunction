@@ -17,6 +17,7 @@ const optionValues = (scope: ReturnType<typeof openCatalog>) =>
 it('gliedert die Reisezugwagen nach Bauform und wechselt die vollständigen Angaben', () => {
   const scope = openCatalog();
   const section = (name: string) => within(scope.getByRole('list', { name }));
+  expect(section('Speisewagen').getAllByRole('button')).toHaveLength(2);
   const compartments = section('Abteilwagen');
   expect(compartments.getByRole('button', { name: /^C3 .*I 18/ })).toBeTruthy();
   fireEvent.click(compartments.getByRole('button', { name: /^ABC4 / }));

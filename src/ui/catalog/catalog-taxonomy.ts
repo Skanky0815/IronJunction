@@ -20,6 +20,7 @@ export const CATALOG_DIVISIONS = [
     sections: [
       { id: 'compartment', title: 'Abteilwagen' },
       { id: 'corridor', title: 'Durchgangs- und Schnellzugwagen' },
+      { id: 'dining', title: 'Speisewagen' },
       { id: 'saloon', title: 'Schlaf- und Gesellschaftswagen' },
     ],
   },
@@ -85,6 +86,7 @@ const shapeSections: Record<WagonClass['shape'], CatalogSectionId> = {
 function wagonSection(c: WagonClass): CatalogSectionId {
   if (workVariant(c.key)) return 'service';
   if (coachFamily(c.key)?.id === 'mail') return 'mail';
+  if (coachFamily(c.key)?.id === 'dining') return 'dining';
   if (c.key === 'wl6u' || c.key === 'sax24') return 'saloon';
   if (c.key === 'fischwagen') return 'special';
   if (c.shape === 'van' && c.group === 'Güter') return 'escort';

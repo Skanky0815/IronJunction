@@ -144,6 +144,8 @@ const HAND_BRAKES: Record<string, [number, number]> = {
   ),
   gwl: [8, 8],
   pwpost: [10, 10],
+  wr4u: [10, 10],
+  wr6u: [10, 10],
 };
 const HAND_ONLY = new Set(['pw', 'gwl']);
 

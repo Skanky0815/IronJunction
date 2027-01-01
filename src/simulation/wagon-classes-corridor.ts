@@ -11,9 +11,9 @@ export const corridorWagons: WagonDraft[] = (
     key,
     group: 'Person',
     shape: 'corridor',
-    axles: 'bogieBase' in spec ? 6 : 4,
+    axles: key === 'ab6u' || key === 'wl6u' || key === 'wr6u' ? 6 : 4,
     model: `${spec.mark} · ${spec.name}`,
     capacity: 0,
-    loads: ['Reisende'],
+    loads: key === 'wr4u' || key === 'wr6u' ? ['Speiseraum'] : ['Reisende'],
   };
 });

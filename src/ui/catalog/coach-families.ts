@@ -70,6 +70,11 @@ export const COACH_FAMILIES = [
     keys: ['sax503', 'sax122', ...prussianKeys, 'bay1270'],
   },
   {
+    id: 'dining',
+    title: 'Speisewagen',
+    keys: ['wr4u', 'wr6u'],
+  },
+  {
     id: 'corridor-six-axle',
     title: 'Sechsachsige Durchgangswagen',
     keys: ['ab6u', 'wl6u'],

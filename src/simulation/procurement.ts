@@ -22,7 +22,8 @@ import { isPrussianCc } from '../shared/coach-templates';
 import { cityNumber } from '../shared/t11-geometry';
 import { VIB, vibNumber } from '../shared/vib-geometry';
 import { WT5, wt5Number } from '../shared/wt5-geometry';
-import { CORRIDOR_COACH_TEMPLATES } from '../shared/corridor-coach-templates';
+import { diningKeys } from '../shared/dining-coaches';
+import { corridorSerial } from '../shared/corridor-coach-templates';
 import { threeAxle, isThreeAxle } from '../shared/three-axle-coaches';
 import { isSaxCoach, saxCoaches } from '../shared/sax-express';
 import { saxonRows } from './locomotive-rows-p';
@@ -118,6 +119,7 @@ const PERSON_OFFERS = [
   'ab4u',
   'ab6u',
   'wl6u',
+  ...diningKeys,
   'b4u',
   'bc4u',
   'c4u',
@@ -262,10 +264,7 @@ function wagonNumber(c: WagonClass, p: Purchase) {
   const start = wagonStarts[c.key];
   const step =
     summerCar(c.key) || c.key === 'prCi86' || c.key === 'prCi86b' ? 2 : 1;
-  const serial =
-    c.key === 'ab6u' || c.key === 'wl6u'
-      ? CORRIDOR_COACH_TEMPLATES[c.key].number
-      : undefined;
+  const serial = corridorSerial(c.key);
   return serial
     ? c.mark +
         ' ' +

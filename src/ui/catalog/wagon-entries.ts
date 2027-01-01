@@ -72,6 +72,7 @@ function expressUse(c: WagonClass) {
   return otherCoachUse(c);
 }
 function otherCoachUse(c: WagonClass) {
+  if (c.key === 'wr4u' || c.key === 'wr6u') return 'Speisewagen · beschaffbar';
   if (c.key === 'wl6u') return 'Militärsonderzug · beschaffbar';
   if (c.key === 'ab4u' || c.key === 'ab6u')
     return 'Schnellzugdienst · beschaffbar';
@@ -152,6 +153,8 @@ function templateFacts(c: WagonClass, cab: string): Fact[] {
   ];
 }
 function cargoFact(c: WagonClass): Fact {
+  if (c.key === 'wr4u' || c.key === 'wr6u')
+    return ['Tischplätze', c.key === 'wr4u' ? '40' : '48'];
   if (c.key === 'wl6u') return ['Schlafplätze', '20'];
   if (c.seats) return ['Sitzplätze', mark(c.seats, 'Sitzplätze', c.assumed)];
   return ['Ladegewicht', mark(`${de(c.capacity)} t`, 'Ladegewicht', c.assumed)];

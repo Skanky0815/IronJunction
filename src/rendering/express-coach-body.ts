@@ -1,3 +1,6 @@
+import { isDining } from '../shared/dining-coaches';
+import { diningWall } from './dining-window';
+import { diningFittings } from './dining-coaches';
 import {
   expressPanelLines,
   expressWaistLine,
@@ -14,22 +17,32 @@ import {
 } from './express-coach-spec';
 import type { ExpressVariant } from './express-coach-spec';
 export function expressBody(variant: ExpressVariant) {
+  const dining = isDining(variant);
   return [
     ...[-1, 1].map((side) =>
-      expressPart(`wall:${side}`, [
-        ...expressWallPanels(variant, side),
-        ...expressBadges(side, variant),
-        ...expressPanelLines(variant, side),
-        ...expressWindows(variant).flatMap(({ x, width }) =>
-          expressWindow(x, width, side),
-        ),
-        ...expressWaistLine(side),
-        ...expressSmallWindows(variant).flatMap(({ x, width, frosted }) =>
-          expressWindow(x, width, side, frosted),
-        ),
-      ]),
+      expressPart(
+        `wall:${side}`,
+        dining
+          ? diningWall(variant, side)
+          : [
+              ...expressWallPanels(variant, side),
+              ...expressBadges(side, variant),
+              ...expressPanelLines(variant, side),
+              ...expressWindows(variant).flatMap(({ x, width }) =>
+                expressWindow(x, width, side),
+              ),
+              ...expressWaistLine(side),
+              ...expressSmallWindows(variant).flatMap(({ x, width, frosted }) =>
+                expressWindow(x, width, side, frosted),
+              ),
+            ],
+      ),
     ),
-    ...(variant === 'wl6u' ? [sleeperInterior()] : []),
-    ...expressEntrances(variant, variant !== 'b4u'),
+    ...(dining
+      ? diningFittings(variant)
+      : variant === 'wl6u'
+        ? [sleeperInterior()]
+        : []),
+    ...expressEntrances(variant, !dining && variant !== 'b4u'),
   ];
 }

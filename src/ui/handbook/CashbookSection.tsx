@@ -176,7 +176,8 @@ export function ProcurementSection() {
         Berücksichtige neben dem Kaufpreis den laufenden Unterhalt. Prüfe vor
         dem Kauf im Katalog, ob der Wagen zur Fracht passt. Eigene Reisezugwagen
         kannst du rangieren und kuppeln. Sie übernehmen keine Fahrgäste aus dem
-        Fahrplan.
+        Fahrplan. Tischplätze im Speisewagen zählen nicht als zusätzliche
+        Reiseplätze.
       </p>
       <PickupNote />
     </Section>
