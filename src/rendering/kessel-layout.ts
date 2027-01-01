@@ -1,3 +1,4 @@
+import { bayTank } from '../shared/bay-tanks';
 import { topfSpec, type Topf } from '../shared/topf';
 import type { Vehicle } from '../shared/types';
 import type { VehicleHit } from './vehicle-catalog';
@@ -11,10 +12,24 @@ function topfHeight(t: Topf) {
   return t.bare ? 3.36 : 3.6;
 }
 export function kesselBounds(v: Size, angle: number) {
-  const half = v.length / 2,
-    width = v.brakeCab ? 1.5 : 1.39;
+  const half = v.length / 2;
+  const tank = bayTank(v.model);
+  if (tank)
+    return projectedBounds(
+      [
+        [half, 1.27, 1.04],
+        [tank.axleBase / 2, 0.82, 0],
+        [half - 0.55, 1.25, tank.height],
+        [3.33, 1.45, 0.49],
+      ],
+      angle,
+    );
+  return projectedBounds(wagonCorners(v, half), angle);
+}
+function wagonCorners(v: Size, half: number) {
+  const width = v.brakeCab ? 1.5 : 1.39;
   const t = topfSpec(v.model);
-  const corners = t
+  return t
     ? [
         [half, 1.27, 1.04],
         [t.axleBase / 2, 0.82, 0],
@@ -32,7 +47,6 @@ export function kesselBounds(v: Size, angle: number) {
         [1.28, 1.07, 4.18],
         ...(v.brakeCab ? [[half - 0.55, 0.68, 3.4]] : []),
       ];
-  return projectedBounds(corners, angle);
 }
 function projectedBounds(corners: number[][], angle: number) {
   const pts = corners.flatMap(([x, y, z]) => {

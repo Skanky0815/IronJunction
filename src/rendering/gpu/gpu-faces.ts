@@ -6,6 +6,7 @@ import {
   LOCOMOTIVE_TEXTURE_ALPHA,
   textureRepeatScale,
   textureTint,
+  verticalGrain,
 } from '../modular/texture-style';
 import type { MaterialKind, Vec3 } from '../modular/assembly';
 import { CUTOUT_MATERIALS, SAMPLERS } from './gpu-shader';
@@ -59,7 +60,6 @@ function convexQuad(face: Face) {
   return true;
 }
 
-const SWAPPED = ['sawmillBoard', 'wagonCabWood', 'coachPaint', 'wagonWhite'];
 const LIT_OVERLAY: Partial<Record<MaterialKind | string, number>> = {
   locomotivePaint: 1 - LOCOMOTIVE_TEXTURE_ALPHA,
   cargoWood: 0.67,
@@ -107,7 +107,7 @@ function uvBasis(face: Face) {
   const u = unit(cross(axis, n)),
     v = cross(n, u),
     scale = 2 * textureRepeatScale(face.material);
-  return { u, v, scale, swap: SWAPPED.includes(face.material ?? '') };
+  return { u, v, scale, swap: verticalGrain(face.material) };
 }
 
 function lightModel(face: Face) {

@@ -1,3 +1,4 @@
+import { levels as bayTankLevels } from './bay-tanks';
 import { BAY55 } from '../../shared/bay55-geometry';
 import { DII } from '../../shared/dii-geometry';
 import { G34H } from '../../shared/g34h-geometry';
@@ -76,6 +77,7 @@ const goods = (): LevelSection[] => [
   { key: 'nm', build: nmLevel },
   { key: 'fisch', build: fischwagenLevel },
   { key: 'bier', build: beerLevel },
+  ...listed(bayTankLevels(), ['bayp']),
   ...listed(topfLevels(), ['topf']),
   ...listed(nmLevels(), ['esslingen']),
   ...wagonCurves(['g', 'gml']),

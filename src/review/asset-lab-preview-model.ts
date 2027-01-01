@@ -1,3 +1,4 @@
+import { bayTankPreview } from './asset-lab-bay-tanks';
 import { topfPreview } from './asset-lab-topf';
 import { workshopPreviewSpec } from './asset-lab-workshop-preview';
 import { saxA7Keys } from '../shared/saxon-a7';
@@ -88,6 +89,7 @@ export type PreviewSpec = {
   states: Choice[];
 };
 export function previewSpec(kind: string): PreviewSpec {
+  if (kind.startsWith('wagon:bayp:')) return bayTankPreview;
   if (kind.startsWith('wagon:topf:')) return topfPreview;
   if (kind.startsWith('personnel:wartung-')) return workshopPreviewSpec();
   const vehicle = vehiclePreviewSpec(kind);

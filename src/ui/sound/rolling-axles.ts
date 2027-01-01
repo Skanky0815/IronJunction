@@ -1,3 +1,4 @@
+import { bayTank } from '../../shared/bay-tanks';
 import { topfSpec } from '../../shared/topf';
 import { regionOf } from '../../shared/t3-regional';
 import { a1Keys, a1Center } from '../../shared/saxon-a1';
@@ -245,6 +246,7 @@ function wagonAxles(v: Stock) {
   const count = spec?.axles ?? (v.length < BOGIE_LENGTH ? 2 : 4);
   const base =
     topfSpec(v.model)?.axleBase ??
+    bayTank(v.model)?.axleBase ??
     (v.brakeCab ? spec?.withCab?.axleBase : undefined) ??
     spec?.axleBase;
   if (count === 4 || count === 6) {

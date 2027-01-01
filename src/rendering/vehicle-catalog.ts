@@ -312,7 +312,7 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
   kessel: {
     parts: (v) => placedKessel(v.brakeCab, 0, v.number, v.model),
     anchors: MODULAR_ANCHORS,
-    tailPoints: (v) => kesselAnchors(v.brakeCab),
+    tailPoints: (v) => kesselAnchors(v.brakeCab, v.model),
     contains: containsKessel,
   },
   pfw: {

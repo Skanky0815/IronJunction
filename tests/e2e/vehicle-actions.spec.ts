@@ -72,6 +72,12 @@ test('e2e-ptl-rauchkammer: the PtL shows smokebox cleaning in progress', async (
 
 for (const [url, asset, states, view] of [
   [
+    '/asset-lab.html?setup=bayp',
+    'B1',
+    ['doorLeft', 'doorRight', 'rolling', 'reverseRolling'],
+    true,
+  ],
+  [
     '/asset-lab.html?setup=topf',
     'B1',
     ['doorLeft', 'doorRight', 'rolling', 'reverseRolling'],

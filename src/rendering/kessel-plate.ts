@@ -1,3 +1,5 @@
+import { bayTank } from '../shared/bay-tanks';
+import { bayTankPlates } from './bay-tank-body';
 import { saxonTankTypes } from '../shared/saxon-tanks';
 import type { WagonPlate } from './goods-wagon-plates';
 
@@ -128,6 +130,8 @@ export function kesselPlates(
   number = '',
   model?: string,
 ): WagonPlate[] {
+  const t = bayTank(model);
+  if (t) return bayTankPlates(t);
   const saxon = saxonTank(number, cab, model);
   if (saxon?.key === 'saxFeher') return shellLetters(saxon.ink, number);
   if (saxon) return saxonPlates(cab, { ...saxon, number });

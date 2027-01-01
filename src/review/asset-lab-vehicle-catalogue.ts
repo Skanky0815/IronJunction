@@ -1,3 +1,5 @@
+import { bayTankStudies } from '../shared/bay-tanks';
+import { bayTankVehicle } from '../test-levels/bay-tank-vehicle';
 import { topfTypes } from '../shared/topf';
 import { topfVehicle } from '../test-levels/topf-vehicle';
 import { regionalKey } from '../shared/t3-regional';
@@ -107,6 +109,17 @@ export function vehicleCatalogue(base: Vehicle): Record<string, Definition> {
   addShortVariants(result);
   addKesselVariants(result);
   addSaxonTanks(result);
+  addPrivateTanks(result);
+  return result;
+}
+function addPrivateTanks(result: Record<string, Definition>) {
+  for (const t of bayTankStudies)
+    for (const side of ['', ':side'])
+      result['wagon:bayp:' + t.id + side] = {
+        ...result['wagon:kessel:plain' + side],
+        label: t.model + (side ? ' · Seitenansicht' : ''),
+        vehicle: () => bayTankVehicle(t),
+      };
   for (const t of topfTypes)
     for (const side of ['', ':side']) {
       result['wagon:topf:' + t.id + side] = {
@@ -118,7 +131,6 @@ export function vehicleCatalogue(base: Vehicle): Record<string, Definition> {
         vehicle: () => topfVehicle(t),
       };
     }
-  return result;
 }
 
 function addSaxonTanks(result: Record<string, Definition>) {

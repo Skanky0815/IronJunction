@@ -156,6 +156,7 @@ const PATTERN_MATERIALS = [
   'wagonWhite',
   'wagonWood',
   'wagonCabWood',
+  'wagonGreenWood',
   'wagonRoof',
   'coachPaint',
   'coachRoof',
@@ -175,11 +176,19 @@ function paintPattern(
       ],
     pattern = ctx.createPattern(image, 'repeat')!;
   const matrix = new DOMMatrix().scale(2 / image.width, 2 / image.height);
-  if (face.material === 'wagonCabWood' || face.material === 'wagonWhite')
+  if (
+    face.material === 'wagonCabWood' ||
+    face.material === 'wagonGreenWood' ||
+    face.material === 'wagonWhite'
+  )
     matrix.rotateSelf(90);
   pattern.setTransform(matrix);
   ctx.globalAlpha = face.material === 'wagonWhite' ? 0.18 : 0.35;
+  ctx.save();
+  if (face.material === 'wagonGreenWood')
+    ctx.globalCompositeOperation = 'luminosity';
   ctx.fillStyle = pattern;
   ctx.fill();
+  ctx.restore();
   ctx.globalAlpha = 1;
 }

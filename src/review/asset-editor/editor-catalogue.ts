@@ -1,3 +1,5 @@
+import { bayTankStudies } from '../../shared/bay-tanks';
+import { bayTankVehicle } from '../../test-levels/bay-tank-vehicle';
 import { topfEditor } from './editor-topf';
 import { a2Identity, a2Regions } from '../../shared/a2';
 import { railways } from '../../shared/railways';
@@ -96,6 +98,9 @@ function wagonVariants(c: WagonClass, cabs: boolean[]) {
       id: cab ? 'bremserhaus' : 'standard',
       label: cab ? 'Mit Bremserhaus' : 'Standard',
     })),
+    ...(c.key === 'kessel'
+      ? bayTankStudies.map((t) => ({ id: t.id, label: t.model }))
+      : []),
     ...regions.map((id) => ({
       id,
       label: railways[id] + ' · ' + a2Identity(id).number,
@@ -103,10 +108,9 @@ function wagonVariants(c: WagonClass, cabs: boolean[]) {
   ];
 }
 
-function defaultWagonAsset(c: WagonClass): EditorAsset {
+function editorWagonVehicle(c: WagonClass) {
   const cabs = wagonVariantOptions(c).brakeCab;
-  const variants = wagonVariants(c, cabs);
-  const vehicle = (variant: string) =>
+  return (variant: string) =>
     wagonVehicle(
       c,
       {
@@ -123,11 +127,21 @@ function defaultWagonAsset(c: WagonClass): EditorAsset {
         weathering: 0,
       },
     );
-  const label = `${c.mark} · ${c.name}`;
-  const id = `wagen:${c.key}`;
+}
+function defaultWagonAsset(c: WagonClass): EditorAsset {
+  const vehicle = editorWagonVehicle(c);
+  const cabs = wagonVariantOptions(c).brakeCab;
+  const basics = {
+    label: `${c.mark} · ${c.name}`,
+    id: `wagen:${c.key}`,
+    mark: c.mark,
+  };
   const asset = readOnly(
-    { id, label, mark: c.mark, category: 'wagen', variants },
-    vehicle,
+    { ...basics, category: 'wagen', variants: wagonVariants(c, cabs) },
+    (id) => {
+      const t = c.key === 'kessel' && bayTankStudies.find((t) => t.id === id);
+      return t ? bayTankVehicle(t) : vehicle(id);
+    },
   );
   return localEditor(asset, c.key);
 }

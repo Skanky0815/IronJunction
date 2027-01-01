@@ -1,3 +1,5 @@
+import { bayTank } from '../shared/bay-tanks';
+import { bayTankScene } from './asset-lab-bay-tanks';
 import { topfSpec } from '../shared/topf';
 import { topfAnchors, topfPlates } from '../rendering/topf-model';
 import { topfScene } from './asset-lab-topf';
@@ -19,11 +21,12 @@ const sideView = (a: LabAsset) => definition(a.kind).object?.variant === 'side';
 export function drawLabKessel(view: LabView, a: LabAsset, state: LabState) {
   const preview = objectPreview(state, a);
   const live =
-    a.kind.startsWith('wagon:topf:') &&
+    (a.kind.startsWith('wagon:topf:') || a.kind.startsWith('wagon:bayp:')) &&
     (preview.value === 'empty' || preview.elapsed !== null);
   if (!live && restoreNature(view, a)) return;
   const { brakeCab, length, number, model } = labVehicle(a.kind);
-  const t = topfSpec(model);
+  const t = topfSpec(model),
+    tank = bayTank(model);
   const object = new Container({ label: 'vehicle:kessel' });
   const plates = t ? topfPlates(t) : kesselPlates(brakeCab, number, model);
   const side = sideView(a);
@@ -33,7 +36,9 @@ export function drawLabKessel(view: LabView, a: LabAsset, state: LabState) {
     omkLayer(
       t
         ? topfScene(t, a.angle, preview)
-        : placedKessel(brakeCab, a.angle, number, model),
+        : tank
+          ? bayTankScene(tank, a.angle, preview)
+          : placedKessel(brakeCab, a.angle, number, model),
       omkPalette({ ...view.coalMaterials, ...view.platformMaterials }),
       side,
     ),
@@ -50,7 +55,9 @@ export function drawKesselAnchors(view: LabView, a: LabAsset, state: LabState) {
   drawWagonPoints(
     view,
     a,
-    t ? topfAnchors(t) : kesselAnchors(labVehicle(a.kind).brakeCab),
+    t
+      ? topfAnchors(t)
+      : kesselAnchors(labVehicle(a.kind).brakeCab, labVehicle(a.kind).model),
     sideView(a),
   );
 }

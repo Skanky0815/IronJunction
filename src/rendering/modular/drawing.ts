@@ -3,6 +3,7 @@ import {
   LOCOMOTIVE_TEXTURE_ALPHA,
   textureRepeatScale,
   textureTint,
+  verticalGrain,
 } from './texture-style';
 import { gpuTarget } from '../gpu/gpu-routing';
 import { poseRepeated } from '../gpu/gpu-pose';
@@ -54,10 +55,7 @@ function fillFace(
     color: litColor(faceTint(face), light),
     textureSpace: 'global',
     matrix: materialMatrix(
-      face.material === 'sawmillBoard' ||
-        face.material === 'wagonCabWood' ||
-        face.material === 'wagonWhite' ||
-        face.material === 'coachPaint'
+      verticalGrain(face.material)
         ? { ...face.mapping, u: face.mapping.v, v: face.mapping.u }
         : face.mapping,
       texture.source.width / textureRepeatScale(face.material),

@@ -1,3 +1,4 @@
+import { bayTankStudies } from '../shared/bay-tanks';
 import { topfSetup, topfDefaults, describeTopf } from './asset-lab-topf';
 import { saxonTanks } from '../rendering/kessel-plate';
 import type { LabAsset } from './asset-lab-state';
@@ -9,7 +10,11 @@ const pair = () =>
         new URLSearchParams(location.search).get('setup') ?? '',
       );
 export const saxonTankSetup = () => pair() >= 0;
+export const bayTankSetup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'bayp';
 export const kesselSetup = () =>
+  bayTankSetup() ||
   topfSetup() ||
   saxonTankSetup() ||
   (typeof location !== 'undefined' &&
@@ -17,16 +22,21 @@ export const kesselSetup = () =>
 
 export function kesselDefaults(): LabAsset[] {
   if (topfSetup()) return topfDefaults();
+  const keys = bayTankSetup()
+    ? bayTankStudies.map((t) => t.id)
+    : ['plain', 'cab'];
   return [
-    ...['plain', 'cab'].flatMap((key, i) =>
+    ...keys.flatMap((key, i) =>
       [Math.PI / 12, 0, Math.PI + Math.PI / 12].map((angle, j) => ({
-        id: (i ? 'B' : 'A') + (j + 1),
+        id: 'ABC'[i] + (j + 1),
         kind:
-          (saxonTankSetup()
-            ? 'wagon:saxp:' + (i + 2 * pair())
-            : 'wagon:kessel:' + key + ':' + (j * 2 + i)) +
+          (bayTankSetup()
+            ? 'wagon:bayp:' + key
+            : saxonTankSetup()
+              ? 'wagon:saxp:' + (i + 2 * pair())
+              : 'wagon:kessel:' + key + ':' + (j * 2 + i)) +
           (j === 1 ? ':side' : ''),
-        x: i ? 7 : -7,
+        x: bayTankSetup() ? (i - 1) * 11 : i ? 7 : -7,
         y: -12 + j * 8,
         angle,
       })),
@@ -37,6 +47,13 @@ export function kesselDefaults(): LabAsset[] {
 
 export function describeKessel() {
   if (topfSetup()) return describeTopf();
+  if (bayTankSetup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Bayern · Spirituswagen · Blatt 401 / 402';
+    document.querySelector('footer')!.textContent =
+      'A · 502070 · G. C. Krausser   |   B · 502041 · Gebr. Macholl   |   C · 502041 · Spiritus-Zentrale Berlin (Modellstudie)   |   REF Stellwerk';
+    return;
+  }
   document.querySelector('.toolbar > span')!.textContent = saxonTankSetup()
     ? 'Sachsen · ' +
       saxonTanks

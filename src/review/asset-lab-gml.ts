@@ -35,6 +35,7 @@ import {
 import {
   kesselSetup,
   kesselDefaults,
+  bayTankSetup,
   saxonTankSetup,
   describeKessel,
 } from './asset-lab-kessel-setup';
@@ -58,6 +59,7 @@ export const gmlSetup = () =>
   otSetup() ||
   (typeof location !== 'undefined' &&
     [
+      'bayp',
       'saxp',
       'saxp2',
       'saxp3',
@@ -74,15 +76,17 @@ export const gmlSetup = () =>
       'fischwagen',
     ].includes(new URLSearchParams(location.search).get('setup') ?? ''));
 export const gmlStorageKey = () =>
-  bareSetup()
-    ? 'ironjunction.assetLab.topf.bare.v1'
-    : pfalzSetup()
-      ? 'ironjunction.assetLab.topf.pfalz.v1'
-      : topfSideView()
-        ? 'ironjunction.assetLab.topf.side.v1'
-        : topfSetup()
-          ? 'ironjunction.assetLab.topf.v1'
-          : standardStorageKey();
+  bayTankSetup()
+    ? 'ironjunction.assetLab.bayp.v2'
+    : bareSetup()
+      ? 'ironjunction.assetLab.topf.bare.v1'
+      : pfalzSetup()
+        ? 'ironjunction.assetLab.topf.pfalz.v1'
+        : topfSideView()
+          ? 'ironjunction.assetLab.topf.side.v1'
+          : topfSetup()
+            ? 'ironjunction.assetLab.topf.v1'
+            : standardStorageKey();
 const standardStorageKey = () =>
   saxA7Setup()
     ? 'ironjunction.assetLab.saxa7.v1'
@@ -215,7 +219,8 @@ export const gmlZoom = () =>
           )
         : kesselSetup()
           ? Math.min(
-              (document.querySelector('#viewport')!.clientWidth - 50) / 30,
+              (document.querySelector('#viewport')!.clientWidth - 50) /
+                (bayTankSetup() ? 35 : 30),
               (document.querySelector('#viewport')!.clientHeight - 50) / 39,
             )
           : Math.min(

@@ -1,3 +1,5 @@
+import { bayTank } from '../shared/bay-tanks';
+import { bayTankAnchors, placedBayTank } from './bay-tank-model';
 import { saxonTankTypes } from '../shared/saxon-tanks';
 import { point, placeAssembly, type Part, type Vec3 } from './modular/assembly';
 import { endFittings } from './goods-wagon-frame';
@@ -19,9 +21,11 @@ const ends = [-1, 1];
 const pivot = 2.25;
 export const isKessel = (v: Pick<Vehicle, 'kind' | 'model'>) =>
   v.kind === 'wagon' &&
-  (v.model === KESSEL_MODEL || saxonTankTypes.some((t) => t.model === v.model));
+  (v.model === KESSEL_MODEL ||
+    !!bayTank(v.model) ||
+    saxonTankTypes.some((t) => t.model === v.model));
 export const kesselTrackPose = (s: GameState, v: Vehicle) =>
-  bogieTrackPose(s, v, pivot);
+  bogieTrackPose(s, v, (bayTank(v.model)?.axleBase ?? 2 * pivot) / 2);
 const frameEnd = (cab: boolean) =>
   wagonSpec(KESSEL_MODEL, cab).length / 2 - 0.65;
 const holder = (x: number, side: number) => point(x, side * 1.19, 1.65);
@@ -44,7 +48,12 @@ function endAnchors(cab: boolean, end: number) {
   ];
 }
 
-export function kesselAnchors(cab: boolean): Record<string, Vec3> {
+export function kesselAnchors(
+  cab: boolean,
+  model?: string,
+): Record<string, Vec3> {
+  const t = bayTank(model);
+  if (t) return bayTankAnchors(t);
   const x = tankOffset(cab);
   return {
     ...Object.fromEntries(ends.flatMap((end) => endAnchors(cab, end))),
@@ -111,6 +120,8 @@ export function placedKessel(
   number = '',
   model?: string,
 ) {
+  const t = bayTank(model);
+  if (t) return placedBayTank(t, angle);
   const half = frameEnd(cab);
   const parts: Part[] = [
     {
