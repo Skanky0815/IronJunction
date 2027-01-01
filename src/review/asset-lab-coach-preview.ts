@@ -35,6 +35,14 @@ export function coachPreviewMotion(
 }
 
 export function localPreviewSpec(variant: string): PreviewSpec {
+  if (/^bay(Nmi|Nwl):/.test(variant)) {
+    const spec = localPostSpec(true);
+    return {
+      ...spec,
+      title: 'Schiebetüren, Stückgut und Radlauf',
+      states: spec.states.filter((s) => !s.value.startsWith('hatch')),
+    };
+  }
   if (/^pr(PPost86|Pwi99):/.test(variant))
     return { ...localPostSpec(true), title: 'Ladetüren, Bühne und Radlauf' };
   if (variant.startsWith('wueGep:'))

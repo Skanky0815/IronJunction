@@ -1,3 +1,4 @@
+import { bayMixed, isMixed } from './bay-mixed';
 import { summerCar, summerCars } from './saxon-summer';
 import {
   isPrLocal,
@@ -21,6 +22,8 @@ import {
 import { earlyCar, earlyCars } from './wue-early';
 export const gwl = { name: 'GwL Bay 96', length: 8.624, base: 4.5, half: 2.9 };
 export const isLocalVan = (model: string) =>
+  model === bayMixed.bayNmi.name ||
+  model === bayMixed.bayNwl.name ||
   prDoorX(model) !== undefined ||
   model === swabianModels.wueGep.name ||
   model === gwl.name ||
@@ -159,19 +162,24 @@ export const american = (v: LocalKey) =>
   v === 'wueC72' ||
   v === 'wueGep';
 export const hingedLocal = (v: LocalKey) =>
-  summerCar(v) || american(v) || badenCar(v) || isPrLocal(v);
+  v === 'bayCig' || summerCar(v) || american(v) || badenCar(v) || isPrLocal(v);
 export const platformBodies = {
   ...swabianModels,
   ...badenCars,
   ...prReleased,
 };
-export const releasedPlatforms = { ...platformBodies, ...summerCars };
+export const releasedPlatforms = {
+  ...platformBodies,
+  ...summerCars,
+  ...bayMixed,
+};
 export type PlatformCoachKey = keyof typeof platformBodies;
 export const localModels = { ...localCars, ...releasedPlatforms };
 export type LocalKey = keyof typeof localModels;
 export const platformBody = (v: LocalKey): v is PlatformCoachKey =>
   Object.hasOwn(platformBodies, v);
 export function localBase(v: LocalKey) {
+  if (isMixed(v)) return v === 'bayNwl' ? 7.3 : 5.5;
   if (summerCar(v)) return 4;
   if (v === 'badCid87') return 5.5;
   if (v === 'badCi92') return 6.5;

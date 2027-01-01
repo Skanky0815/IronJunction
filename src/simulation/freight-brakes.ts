@@ -148,6 +148,8 @@ export function brakeEquipment(v: BrakeVehicle) {
     v.kind === 'locomotive'
       ? v.weight * 0.6
       : (c?.group === 'Person' && !HAND_ONLY.has(c.key)) ||
+          c?.key === 'bayNmi' ||
+          c?.key === 'bayNwl' ||
           c?.key === 'nm276' ||
           c?.key === 'gk372'
         ? v.weight * 0.8

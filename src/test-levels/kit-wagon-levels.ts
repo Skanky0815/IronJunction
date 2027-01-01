@@ -1,3 +1,4 @@
+import { mixedNumber } from '../shared/bay-mixed';
 import { privateWagon } from '../shared/private-wagons';
 import { wagonClasses, type WagonClass } from '../simulation/wagon-classes';
 import { wagonVehicle } from '../simulation/wagon-vehicles';
@@ -50,7 +51,10 @@ export function variantWagon(
     variant.wagonClass,
     {
       id,
-      number: tank?.number ?? `${variant.wagonClass.mark} ${90101 + index}`,
+      number:
+        mixedNumber(variant.wagonClass.key, index + 1) ??
+        tank?.number ??
+        `${variant.wagonClass.mark} ${90101 + index}`,
       owner: tank?.owner ?? 'Testebene',
     },
     { ...standardVariant, brakeCab: variant.brakeCab },

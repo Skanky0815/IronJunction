@@ -19,6 +19,7 @@ type LocalMotion = CoachMotion & {
   serviceDoor?: number;
   cargo?: CargoDoors;
   loaded?: boolean;
+  parcels?: number;
 };
 const entry = (p: PlacedPart) =>
   p.id === 'local:partition' ||
@@ -77,7 +78,11 @@ function movingParts(parts: PlacedPart[], motion: LocalMotion) {
     bridgeParts(parts, motion.bridges),
   );
   return motion.loaded
-    ? doors.concat(parts.filter((p) => p.id.startsWith('local:parcels:')))
+    ? doors.concat(
+        parts
+          .filter((p) => p.id.startsWith('local:parcels:'))
+          .slice(0, motion.parcels),
+      )
     : doors;
 }
 const moving = new WeakMap<Container, Moving>();
@@ -107,6 +112,7 @@ function changedDoors(motion: LocalMotion, old?: LocalMotion) {
     motion.doorSide !== old.doorSide ||
     motion.serviceDoor !== old.serviceDoor ||
     motion.loaded !== old.loaded ||
+    motion.parcels !== old.parcels ||
     !sameBridges(motion.bridges, old.bridges) ||
     motion.cargo?.door !== old.cargo?.door ||
     motion.cargo?.doorSide !== old.cargo?.doorSide

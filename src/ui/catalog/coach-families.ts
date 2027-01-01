@@ -26,7 +26,7 @@ export const COACH_FAMILIES = [
   {
     id: 'bay-local',
     title: 'Bayerische Lokalbahnwagen',
-    keys: Object.keys(localCars),
+    keys: [...Object.keys(localCars), 'bayCig'],
   },
   {
     id: 'pr-local',

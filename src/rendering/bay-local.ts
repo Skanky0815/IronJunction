@@ -1,3 +1,6 @@
+import { postAnchors } from './local-post-anchors';
+import * as mixed from './bay-mixed';
+import { placedNwl } from './bay-nwl';
 import { summerCar } from '../shared/saxon-summer';
 import { summerWall, summerPaint } from './saxon-summer';
 import { wagonEndStep } from './goods-wagon-steps';
@@ -158,6 +161,8 @@ function boards(v: LocalKey, s: number) {
   );
 }
 function wall(v: LocalKey, s: number) {
+  if (v === 'bayCig' || v === 'bayNmi')
+    return part(v + ':wall:' + s, mixed.mixedWall(v === 'bayCig', s));
   if (summerCar(v)) return part(v + ':wall:' + s, summerWall(v, s));
   if (v === 'wueGep') return part('hold:wall:' + s, baggage.luggageWall(s));
   if (platformBody(v)) return part(v + ':wall:' + s, swabianWall(v, s));
@@ -173,6 +178,7 @@ function endLeaf(v: LocalKey, e: number, h: number) {
   return hingedLocal(v) ? hingedEndDoor(e, h, endDoorway(v)) : [door(e, h)];
 }
 function end(v: LocalKey, e: number, h: number) {
+  if (v === 'bayNmi') return mixed.mixedEnd(e, h);
   const x = e * (h - 0.043);
   const parts = endWallWithOpening(
     {
@@ -263,35 +269,8 @@ function anchors(v: LocalKey) {
   bodyAnchors(v, a, h);
   return a;
 }
-function postAnchors(a: Record<string, Vec3>, v: 'prPPost86' | 'prPwi99') {
-  for (const id of [
-    'door:-1',
-    'gangway:-1',
-
-    'boarding:-1:-1',
-    'boarding:-1:1',
-    'step:-1:-1',
-    'step:-1:1',
-    'gate:-1:-1',
-    'gate:-1:1',
-  ])
-    delete a[id];
-  const x = v === 'prPwi99' ? 0.84 : 1.71;
-  a['cargo:luggage'] = p(x, 0, 1.23);
-  for (const s of ends) a['loading:0:' + s] = p(x, s * 1.55, 1.23);
-  if (v === 'prPwi99') {
-    a['door:-1'] = p(-pwiRear, 0, 1.21);
-    for (const s of ends)
-      for (const x of [-2.35, 0.84])
-        a['baggage:' + s + ':' + x] = p(x, s * 1.55, 1.23);
-    return;
-  }
-  for (const s of ends) {
-    a['post:' + s] = p(1.71, s * 1.55, 1.22);
-    a['baggage:' + s] = p(-2.72, s * 1.55, 1.22);
-  }
-}
 function bodyAnchors(v: LocalKey, a: Record<string, Vec3>, h: number) {
+  if (v === 'bayNmi') mixed.mixedMarks(a);
   localCars[v].lamps.forEach((x, i) => {
     a['lamp:' + i] = p(x, 0, v === 'prPwi99' ? 3.6 : isPrLocal(v) ? 3.9 : 3.39);
   });
@@ -303,6 +282,7 @@ function insideParts(v: LocalKey, half: number, loaded: boolean) {
   if (v === 'wueGep') return baggage.luggageSpace(loaded);
   return [
     part(v + ':inside', localInterior(v, half)),
+    ...(v === 'bayNmi' ? mixed.mixedFreight(loaded) : []),
     ...(v === 'cl06b' ? [serviceDoor(half)] : []),
   ];
 }
@@ -333,6 +313,7 @@ export function placedLocal(
   phase = 0,
   loaded = false,
 ) {
+  if (v === 'bayNwl') return placedNwl(yaw, open, phase, loaded);
   const { half, length } = localCars[v],
     beam = length / 2 - 0.65;
   const parts: Part[] = [
@@ -343,19 +324,14 @@ export function placedLocal(
       : [platformBrake(beam), ...coachBody(v, half, beam, loaded)]),
     ...(open ? [] : [roof(v, beam), ...roofLamps(v)]),
   ];
-  return placeAssembly(
-    {
-      id: 'local',
-      parts: summerCar(v)
-        ? summerPaint(parts, v)
-        : platformBody(v)
-          ? swabianPaint(parts, v)
-          : parts,
-    },
-    {},
-  );
+  return placeAssembly({ id: 'local', parts: paintLocal(v, parts) }, {});
 }
-
+function paintLocal(v: LocalKey, parts: Part[]) {
+  if (v === 'bayNmi' || v === 'bayCig')
+    return mixed.mixedRoof(parts, v === 'bayCig');
+  if (summerCar(v)) return summerPaint(parts, v);
+  return platformBody(v) ? swabianPaint(parts, v) : parts;
+}
 export const localParts = {
   frame,
   part,

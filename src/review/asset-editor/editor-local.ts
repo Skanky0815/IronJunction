@@ -1,3 +1,4 @@
+import { mixedGoods } from '../../shared/bay-mixed';
 import { prVan } from '../../shared/pr-local';
 import { isLocalKey, type LocalKey } from '../../shared/bay-local-spec';
 import { placedLocal } from '../../rendering/bay-local';
@@ -39,7 +40,7 @@ function commonControls() {
 }
 function controls(key: Key) {
   const states = commonControls();
-  if (!isLocalKey(key) || key === 'wueGep' || prVan(key))
+  if (!isLocalKey(key) || key === 'wueGep' || prVan(key) || mixedGoods(key))
     states.push(
       {
         id: 'cargo',

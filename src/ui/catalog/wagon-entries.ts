@@ -1,3 +1,4 @@
+import { mixedGoods } from '../../shared/bay-mixed';
 import { privateWagon } from '../../shared/private-wagons';
 import { A2_MODEL, a2Number, a2Variant } from '../../shared/a2';
 import { shortWagonKeys } from '../../shared/saxon-a6';
@@ -36,6 +37,7 @@ function mark(value: string, label: string, assumed: string[]) {
 }
 
 function gameUse(c: WagonClass) {
+  if (mixedGoods(c.key)) return freightUse(c);
   if (c.key === 'prPPost86') return 'Post · beschaffbar';
   if (c.key === 'wueGep' || c.key === 'prPwi99')
     return 'Expressgut · beschaffbar';

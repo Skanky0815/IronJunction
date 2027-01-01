@@ -1,3 +1,4 @@
+import { isMixed, bayMixed } from '../../shared/bay-mixed';
 import { bayCovered } from '../../shared/bay-covered';
 import { privateWagon } from '../../shared/private-wagons';
 import { bayTankStudies } from '../../shared/bay-tanks';
@@ -204,6 +205,7 @@ export const editorAsset = (id: string) =>
   editorCatalogue().find((a) => a.id === id) ?? editorCatalogue()[0];
 
 function editorNumber(c: WagonClass) {
+  if (isMixed(c.key)) return bayMixed[c.key].number;
   if (c.key === 'feld7249') return feldNumber();
   return (
     bayCovered(c.model)?.number ??

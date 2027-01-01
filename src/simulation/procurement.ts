@@ -1,3 +1,4 @@
+import { mixedNumber } from '../shared/bay-mixed';
 import { milkNumber, milkSoldOut } from './milk-wagons';
 import { elGmNumber } from './wagon-classes-el';
 import { a2Number, numberedOrder } from '../shared/a2';
@@ -43,7 +44,6 @@ import { COUPLER_GAP } from './track';
 import { MAX_VISITING_TRAIN_LENGTH } from './traffic';
 import { wagonClasses, type WagonClass } from './wagon-classes';
 import { wagonVehicle, loadKind } from './wagon-vehicles';
-
 export type Offer = {
   suppliers: readonly Railway[];
   model: string;
@@ -60,7 +60,6 @@ function offer(
   const { purchase, upkeep } = vehicleCosts(model, kind);
   return { model, kind, label, price: purchase, upkeep, suppliers };
 }
-
 const PERSON_OFFERS = [
   'ab3',
   'b3',
@@ -246,6 +245,7 @@ function specialNumber(c: WagonClass, p: Purchase) {
       Number(style) + p.serial - 1 + 26 * Math.floor((p.serial - 1) / 26),
     );
   return (
+    mixedNumber(c.key, p.serial) ??
     milkNumber(c.model, p.serial) ??
     saxNNumber(c.model, p.serial) ??
     saxonTankNumber(c.key, p.serial) ??
@@ -291,7 +291,6 @@ function wagon(c: WagonClass, p: Purchase): Vehicle {
   });
   return { ...v, kind: loadKind(c) };
 }
-
 export function purchasedVehicle(p: Purchase): Vehicle {
   const loco = locomotiveClasses.find((c) => c.model === p.model);
   if (loco) {

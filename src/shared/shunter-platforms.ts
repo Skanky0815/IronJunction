@@ -1,3 +1,4 @@
+import { cabStairStand } from './wagon-stairs';
 import { t161Entries } from './t161-geometry';
 import { t3Entries } from './t3-regional';
 import { G9, G71, G72, G73, G82, G83 } from './g9-geometry';
@@ -322,7 +323,8 @@ export const locoSlot = (model: string, end: 1 | -1) =>
 export function localDeck(key: LocalKey, end: number) {
   if (prCompartment(key))
     return { x: end * (localModels[key].half - 0.21), y: end * 1.72, z: 0.715 };
-  if (end < 0 && (key === 'prPwi99' || key === 'prPPost86'))
+  if (key === 'bayNwl' && end > 0) return cabStairStand(1, 5.15);
+  if (end < 0 && (key === 'bayNwl' || key === 'prPwi99' || key === 'prPPost86'))
     return {
       x: -localModels[key].length / 2 + 0.65 - FRONT_STEP.reach,
       y: -FRONT_STEP.y,

@@ -1,3 +1,4 @@
+import { bayMixed, isMixed } from '../../shared/bay-mixed';
 import { cargoReviewCases } from '../cargo-review-cases';
 import { boardCraneReview, cargoReviewState } from '../cargo-review-state';
 import { LOADING_START } from '../loading-world';
@@ -24,6 +25,7 @@ function rampVehicle(key: string, index: number) {
     number: `${spec.mark} · ${index + 1}`,
     owner: 'Testebene',
   });
+  if (isMixed(key)) v.number = bayMixed[key].number;
   v.facing = index === 0 ? 1 : -1;
   return { ...v, kind: loadKind(spec) };
 }
@@ -31,6 +33,8 @@ function rampVehicle(key: string, index: number) {
 type RampCargo =
   'Rohmilch' | 'Post' | 'Seefisch' | 'Expressgut' | 'Bier' | 'Stückgut';
 const shipments: Record<string, RampCargo> = {
+  bayNwl: 'Stückgut',
+  bayNmi: 'Stückgut',
   nm: 'Seefisch',
   gk372: 'Rohmilch',
   nm276: 'Rohmilch',
@@ -173,6 +177,16 @@ export const postalRampState = () => ramp(['post', 'post4u']);
 
 const freightLevels = (): TestLevel[] => [
   ...milkLevels(),
+  {
+    id: 'baywechsel-rampe',
+    title: { name: 'Bayern', kind: 'Stückgut entladen' },
+    build: () => ramp(['bayNmi', 'bayNwl']),
+  },
+  {
+    id: 'baywechsel-rampe-gegen',
+    title: { name: 'Bayern', kind: 'Stückgut entladen · gedreht' },
+    build: () => ramp(['bayNwl', 'bayNmi']),
+  },
   {
     id: 'fass-und-kiste',
     title: { name: 'Testebene', kind: 'Bierfässer und Stückgut entladen' },

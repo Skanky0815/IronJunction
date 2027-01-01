@@ -62,7 +62,7 @@ function FreightWagons() {
     <li>
       <b>Güterwagen.</b> Prüfe Waren, Ladegewicht und Handbremse.{' '}
       <CoveredWagons />
-      <MilkWagons />
+      <BavarianVans />
       Für Maschinen, Fahrzeuge und kurze Stahlprofile bis 14 t eignen sich auch
       die Rungenwagen II d 5 und A4. Die sächsischen Sml und Rm haben eine
       Handbremse und laden wie die bayerischen Rungen- und Plattformwagen bis zu
@@ -113,12 +113,15 @@ function SaxonFreight() {
   );
 }
 
-function MilkWagons() {
+function BavarianVans() {
   return (
     <>
-      Für Rohmilch in Kannen nehmen der bayerische Gk und der Nm nach Blatt 276
-      jeweils bis zu 12 t auf. Beide haben eine Druckluftbremse. Beim Nm kann
-      zusätzlich ein Bremser die Handbremse bedienen.{' '}
+      Beim bayerischen Fakultativwagen wählst du beim Kauf zwischen 40 Plätzen
+      der III. Klasse und 15 t Stückgut. Diese Einrichtung bleibt fest. Der
+      dreiachsige Nwl nimmt bis zu 5 t Stückgut auf. Für Rohmilch in Kannen
+      nehmen der bayerische Gk und der Nm nach Blatt 276 jeweils bis zu 12 t
+      auf. Beide haben eine Druckluftbremse. Beim Nm kann zusätzlich ein Bremser
+      die Handbremse bedienen.{' '}
     </>
   );
 }

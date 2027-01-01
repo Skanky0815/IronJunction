@@ -71,6 +71,9 @@ test('e2e-ptl-rauchkammer: the PtL shows smokebox cleaning in progress', async (
 });
 
 for (const [url, asset, states, view] of [
+  ['/asset-lab.html?setup=baywechsel', 'N1', ['full', 'empty'], true],
+  ['/asset-lab.html?setup=baywechsel#viewport', 'C1', ['doorOpen', 'on'], true],
+  ['/asset-lab.html?setup=baywechsel#W1', 'W1', ['doorOpen', 'empty'], true],
   [
     '/asset-lab.html?setup=baymilch',
     'G2',

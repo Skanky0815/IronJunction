@@ -1,3 +1,5 @@
+import { mixedDefaults } from './bay-mixed';
+import { mixedGoods } from '../shared/bay-mixed';
 import { summerCar } from '../shared/saxon-summer';
 import { prComparison } from './pr-comparisons';
 export { prComparison };
@@ -70,7 +72,8 @@ export const americanSetup = () => earlySetup() || matchesSetup('wue99');
 export const olderSetup = () => matchesSetup('wue-alt');
 export const swabianSetup = () =>
   americanSetup() || olderSetup() || matchesSetup('wue08');
-export const summerSetup = () => matchesSetup('saxsummer');
+export const mixedSetup = () => matchesSetup('baywechsel');
+export const summerSetup = () => mixedSetup() || matchesSetup('saxsummer');
 export const localSetup = () =>
   summerSetup() ||
   pr86Setup() ||
@@ -139,6 +142,7 @@ function localOffset(j: number) {
   return swabianSetup() ? (j - 0.5) * 14 : (j - 1) * 10.25;
 }
 export function localDefaults(): LabAsset[] {
+  if (matchesSetup('baywechsel')) return mixedDefaults();
   if (prSeriesSetup()) return seriesRows();
   if (gwlSetup())
     return packDefaults().map((a) => ({
@@ -237,19 +241,23 @@ export function localZoom() {
     );
   return Math.min(
     (host.clientWidth - 22) /
-      (prLongSetup() || wideComparison()
-        ? 37
-        : pr86Setup()
-          ? 25
-          : earlySetup()
-            ? 80
-            : americanSetup()
-              ? 48
-              : 31),
+      (mixedSetup()
+        ? 38
+        : prLongSetup() || wideComparison()
+          ? 37
+          : pr86Setup()
+            ? 25
+            : earlySetup()
+              ? 80
+              : americanSetup()
+                ? 48
+                : 31),
     (host.clientHeight - 32) / 25,
   );
 }
 function platformTitle() {
+  if (matchesSetup('baywechsel'))
+    return 'Bayern · 47 201 als Güter- und Personenwagen · 47 701 Nwl';
   if (summerSetup()) return 'Sachsen · Sommerwagen 6046 und Umbau IV. Klasse';
   if (prSeriesSetup()) return 'Preußen · Nebenbahnwagen 1883–1899';
   const comparison = prComparison();
@@ -327,7 +335,7 @@ export function drawLocal(view: LabView, a: LabAsset, state: LabState) {
           : createLocal(v, materials, angle, flat, inside);
     car.position.set(a.x, a.y);
     car.addChild(
-      comparisonTrack(angle, flat, 5),
+      comparisonTrack(angle, flat, v === 'bayNwl' ? 6 : 5),
       flat ? build() : gpuScope(build),
     );
     view.cars.addChild(car);
@@ -345,7 +353,13 @@ function applyMotion(
   v: LocalKey | 'pwpostl' | 'gwl',
 ) {
   const motion = coachPreviewMotion({ ...a, angle }, state);
-  if (v === 'pwpostl' || v === 'gwl' || v === 'wueGep' || prVan(v))
+  if (
+    v === 'pwpostl' ||
+    v === 'gwl' ||
+    v === 'wueGep' ||
+    prVan(v) ||
+    mixedGoods(v)
+  )
     return previewLocalPost(object, { ...a, angle }, state, motion);
   const { value } = objectPreview(state, a);
   if (v === 'cl06b' && (value === 'hatchOpen' || value === 'hatchClosed'))

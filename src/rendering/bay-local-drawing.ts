@@ -1,3 +1,5 @@
+import { isMixed, mixedGoods, mixedFill } from '../shared/bay-mixed';
+import { mixedSigns } from './bay-mixed';
 import { summerCar } from '../shared/saxon-summer';
 import { summerSigns } from './saxon-summer-signs';
 import {
@@ -67,6 +69,7 @@ export function localLegends(
   flat: boolean,
   number = localCars[v].number,
 ) {
+  if (isMixed(v)) return mixedSigns(car, angle, flat, v, number);
   if (summerCar(v))
     return summerSigns(car, angle, flat, v === 'saxFourth', number);
   if (v === 'badCid87') return cidSigns(car, angle, flat, number);
@@ -105,6 +108,8 @@ function bayLegends(
   labels.mount();
 }
 
+const localGoods = (key: LocalKey) =>
+  key === 'wueGep' || prVan(key) || mixedGoods(key);
 export function createLocal(
   key: LocalKey,
   materials: MaterialPalette,
@@ -116,14 +121,14 @@ export function createLocal(
   const object = new Container({ label: 'local:' + key });
   mountLocal(
     object,
-    placedLocal(key, angle, inside, 0, key === 'wueGep' || prVan(key)).filter(
+    placedLocal(key, angle, inside, 0, localGoods(key)).filter(
       (p) => number === undefined || !p.id.startsWith('local:hook:'),
     ),
     coachPalette(materials),
     flat,
   );
   localLegends(object, key, angle, flat, number);
-  if (inside && key !== 'wueGep' && !prVan(key))
+  if (inside && !localGoods(key))
     object.addChild(
       personnelDrawing(localPassengers(key, 9, key), angle, 'guests:' + key),
     );
@@ -159,7 +164,7 @@ function animate(
     };
     const cargo = doors.get(id) ?? CLOSED_CARGO_DOORS;
     const loaded = vanLoaded(s, v, doors.has(id));
-    const next = isLocalVan(v.model) ? { ...motion, loaded, cargo } : motion;
+    const next = { ...motion, ...freightMotion(v, loaded, cargo) };
     const updated =
       v.model === bayPost.name
         ? updatePost(car, motion, loaded, cargo)
@@ -367,4 +372,14 @@ function cidSigns(
         wallSpec(point(x, side * 1.598, z), angle, side, h / 32),
       );
   labels.mount();
+}
+
+function freightMotion(v: Vehicle, loaded: boolean, cargo: CargoDoors) {
+  if (!isLocalVan(v.model)) return {};
+  const parcels = mixedFill(v.model, v.load, v.capacity);
+  return {
+    loaded: parcels === undefined ? loaded : parcels > 0,
+    parcels,
+    cargo,
+  };
 }

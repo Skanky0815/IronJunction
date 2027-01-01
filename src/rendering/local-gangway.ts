@@ -1,3 +1,4 @@
+import { bayMixed } from '../shared/bay-mixed';
 import { prCompartmentKeys, prLocal } from '../shared/pr-local';
 import { bayPost } from '../shared/bay-local-spec';
 import type { GameState } from '../shared/types';
@@ -23,6 +24,8 @@ export function foldedBridge() {
 }
 
 function hasPassage(model: string, end: number) {
+  if (model === bayMixed.bayNmi.name || model === bayMixed.bayNwl.name)
+    return false;
   if (prCompartmentKeys.some((k) => prLocal[k].name === model)) return false;
   return (
     end >= 0 ||

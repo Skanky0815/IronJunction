@@ -1,3 +1,5 @@
+import { mixedWagons } from './wagon-classes-mixed';
+import { mixedKeys } from '../shared/bay-mixed';
 import { privateClasses } from './private-wagons';
 import { privateKeys } from '../shared/private-wagons';
 import { a2Regions } from '../shared/a2';
@@ -98,6 +100,7 @@ const SPEED_FACT = 'Höchstgeschwindigkeit';
 const bavarianFreight = new Set([
   'bay243',
   'nm276',
+  ...mixedKeys,
   'gk372',
   ...privateKeys,
   'bay309',
@@ -328,6 +331,7 @@ export const wagonClasses: WagonClass[] = [
   ...prLocalWagons,
   ...badenWagons,
   ...summerWagons,
+  ...mixedWagons,
   ...badExpressWagons,
   localBaggageWagon,
   localPostWagon,
