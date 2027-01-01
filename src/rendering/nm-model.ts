@@ -1,3 +1,5 @@
+import { bayCovered } from '../shared/bay-covered';
+import { placedBayCovered } from './bay-covered';
 import { coldFreight } from './cold-freight';
 import type { Vehicle } from '../shared/types';
 import { barrelCount } from './beer-barrel';
@@ -175,6 +177,8 @@ export function placedNm(
 }
 
 export function nmVehicleParts(v: Vehicle) {
+  const t = bayCovered(v.model);
+  if (t) return placedBayCovered(t);
   return placedNm(
     0,
     false,

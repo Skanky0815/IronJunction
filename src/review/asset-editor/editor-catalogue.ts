@@ -1,3 +1,5 @@
+import { bayCoveredTypes } from '../../shared/bay-covered';
+import { bayCoveredVehicle } from '../../test-levels/bay-covered-vehicle';
 import { privateWagon } from '../../shared/private-wagons';
 import { bayTankStudies } from '../../shared/bay-tanks';
 import { bayTankVehicle } from '../../test-levels/bay-tank-vehicle';
@@ -101,6 +103,9 @@ function wagonVariants(c: WagonClass, cabs: boolean[]) {
       id: cab ? 'bremserhaus' : 'standard',
       label: cab ? 'Mit Bremserhaus' : 'Standard',
     })),
+    ...(c.key === 'nm'
+      ? bayCoveredTypes.map((t) => ({ id: t.id, label: t.model }))
+      : []),
     ...(c.key === 'kessel'
       ? bayTankStudies.map((t) => ({ id: t.id, label: t.model }))
       : []),
@@ -142,6 +147,9 @@ function defaultWagonAsset(c: WagonClass): EditorAsset {
   const asset = readOnly(
     { ...basics, category: 'wagen', variants: wagonVariants(c, cabs) },
     (id) => {
+      const covered =
+        c.key === 'nm' && bayCoveredTypes.find((t) => t.id === id);
+      if (covered) return bayCoveredVehicle(covered);
       const t = c.key === 'kessel' && bayTankStudies.find((t) => t.id === id);
       return t ? bayTankVehicle(t) : vehicle(id);
     },

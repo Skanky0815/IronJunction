@@ -1,3 +1,4 @@
+import { bayCoveredSetup } from './asset-lab-bay-covered';
 import {
   bareSetup,
   pfalzSetup,
@@ -59,6 +60,7 @@ export const gmlSetup = () =>
   otSetup() ||
   (typeof location !== 'undefined' &&
     [
+      'baymilch',
       'bayp',
       'saxp',
       'saxp2',
@@ -76,17 +78,19 @@ export const gmlSetup = () =>
       'fischwagen',
     ].includes(new URLSearchParams(location.search).get('setup') ?? ''));
 export const gmlStorageKey = () =>
-  bayTankSetup()
-    ? 'ironjunction.assetLab.bayp.v2'
-    : bareSetup()
-      ? 'ironjunction.assetLab.topf.bare.v1'
-      : pfalzSetup()
-        ? 'ironjunction.assetLab.topf.pfalz.v1'
-        : topfSideView()
-          ? 'ironjunction.assetLab.topf.side.v1'
-          : topfSetup()
-            ? 'ironjunction.assetLab.topf.v1'
-            : standardStorageKey();
+  bayCoveredSetup()
+    ? 'ironjunction.assetLab.baymilch.v1'
+    : bayTankSetup()
+      ? 'ironjunction.assetLab.bayp.v2'
+      : bareSetup()
+        ? 'ironjunction.assetLab.topf.bare.v1'
+        : pfalzSetup()
+          ? 'ironjunction.assetLab.topf.pfalz.v1'
+          : topfSideView()
+            ? 'ironjunction.assetLab.topf.side.v1'
+            : topfSetup()
+              ? 'ironjunction.assetLab.topf.v1'
+              : standardStorageKey();
 const standardStorageKey = () =>
   saxA7Setup()
     ? 'ironjunction.assetLab.saxa7.v1'

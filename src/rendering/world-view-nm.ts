@@ -1,3 +1,4 @@
+import { baySlide } from './bay-covered';
 import { barrelCount } from './beer-barrel';
 import { isEsslingen } from '../shared/esslingen';
 import { esslingenPlates } from './esslingen';
@@ -16,7 +17,11 @@ export function createWorldNm(materials: MaterialPalette, wheels: WheelPhases) {
     kind: 'nm',
     appearance: (v) => [v.model, v.cargo, barrelCount(v)].join(':'),
     parts: nmVehicleParts,
-    doors: (...args) => wagonDoorLayers(nmHinge, ...args),
+    doors: (...args) =>
+      wagonDoorLayers(
+        args[1].some((p) => p.id === 'nm:bay-frame') ? baySlide : nmHinge,
+        ...args,
+      ),
     pose: nmTrackPose,
     bounds: nmBounds,
     lettering: (object, v) =>

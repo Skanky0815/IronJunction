@@ -1,4 +1,9 @@
 import {
+  bayCoveredSetup,
+  bayCoveredDefaults,
+  bayCoveredCatalogue,
+} from './asset-lab-bay-covered';
+import {
   saxNSetup,
   saxNCatalogue,
   saxNDefaults,
@@ -18,12 +23,14 @@ const views = [
   ['open', 'Entladung', Math.PI / 12],
 ] as const;
 export const nmSetup = () =>
+  bayCoveredSetup() ||
   saxNSetup() ||
   (typeof location !== 'undefined' &&
     new URLSearchParams(location.search).get('setup') === 'nm');
 
 export function nmCatalogue(): Record<string, Definition> {
   return {
+    ...bayCoveredCatalogue(),
     ...esslingenCatalogue(),
     ...saxNCatalogue(),
     ...Object.fromEntries(
@@ -50,6 +57,7 @@ export function nmCatalogue(): Record<string, Definition> {
 }
 
 export function nmDefaults(): LabAsset[] {
+  if (bayCoveredSetup()) return bayCoveredDefaults();
   if (saxNSetup()) return saxNDefaults();
   return [
     ...views.map(([key, , angle], i) => ({
@@ -64,6 +72,13 @@ export function nmDefaults(): LabAsset[] {
 }
 
 export function describeNm() {
+  if (bayCoveredSetup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Bayern · Gk 372 und Nm 276';
+    document.querySelector('footer')!.textContent =
+      'G · Milchwagen München 81 327   |   N · Lüftungswagen München 45 001   |   1 · Ansicht   2 · Seite   3 · Dachschnitt   4 · Gegenseite   |   REF · Stellwerk';
+    return;
+  }
   if (saxNSetup()) return describeSaxN();
   document.querySelector('.toolbar > span')!.textContent =
     'Nm · Kühlwagen · Privatwagen 18713';

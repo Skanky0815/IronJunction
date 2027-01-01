@@ -1,3 +1,5 @@
+import { bayCovered } from '../shared/bay-covered';
+import { bayCoveredPlates } from './bay-covered';
 import { saxNStyle, type SaxonN } from '../shared/saxon-n';
 import { ESS, isEsslingen } from '../shared/esslingen';
 import type { VehicleHit } from './vehicle-catalog';
@@ -10,11 +12,16 @@ import { NM } from './nm-model';
 
 export const isNm = (v: Pick<Vehicle, 'model' | 'kind'>) =>
   v.kind === 'wagon' &&
-  (v.model === NM.model || !!saxNStyle(v.model) || isEsslingen(v));
+  (!!bayCovered(v.model) ||
+    v.model === NM.model ||
+    !!saxNStyle(v.model) ||
+    isEsslingen(v));
 export const nmTrackPose = (s: GameState, v: Vehicle) =>
   bogieTrackPose(s, v, (isEsslingen(v) ? ESS.axleBase : NM.axleBase) / 2);
 
 export function nmPlates(number?: string, model = NM.model): WagonPlate[] {
+  const t = bayCovered(model);
+  if (t) return bayCoveredPlates(t);
   const style = saxNStyle(model);
   if (style)
     return saxonPlates(style, number?.match(/^\d+ P$/) ? number : style.number);
@@ -54,14 +61,32 @@ const weightPlate: WagonPlate = {
   },
 };
 
-export function nmBounds(v: Pick<Vehicle, 'length'>, angle: number) {
-  const corners = [
+export function nmBounds(
+  v: Pick<Vehicle, 'length'> & { model?: string },
+  angle: number,
+) {
+  const t = bayCovered(v.model);
+  const corners = t
+    ? [
+        [-4.8, 4.8, 1.065, 1.04],
+        [-2.25, 2.25, 0.82, 0],
+        [-4.16, 4.16, 1.55, 0.74],
+        [-4.16, t.cab ? 3.1 : 4.16, 1.55, 3.55],
+        ...(t.cab ? [[3, 4.25, 0.76, 4.36]] : [[-3.2, 3.2, 0.2, 3.72]]),
+      ]
+    : nmCorners(v);
+  return projectBounds(corners, angle);
+}
+function nmCorners(v: Pick<Vehicle, 'length'>) {
+  return [
     [-v.length / 2, v.length / 2, 1.065, 1.04],
     [-2.25, 2.25, 0.82, 0],
     [-3.75, 3.75, 1.55, 0.8],
     [-3.8, 3.1, 1.55, 3.42],
     [2.58, 3.84, 0.79, 4.35],
   ];
+}
+function projectBounds(corners: number[][], angle: number) {
   const points = corners.flatMap(([low, high, y, z]) => {
     const p = project(point(0, 0, z + RAIL_LEVEL));
     const offset = transform(point(p.x, p.y), point(), -angle);

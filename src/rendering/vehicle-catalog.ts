@@ -1,3 +1,5 @@
+import { bayCovered } from '../shared/bay-covered';
+import { bayCoveredAnchors } from './bay-covered';
 import { topfEntry } from './topf-vehicle';
 import { FELD_MODEL } from '../shared/beer-wagon';
 import { saxSsmlStyle } from '../shared/ssml-geometry';
@@ -262,7 +264,10 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
   nm: {
     parts: nmVehicleParts,
     anchors: MODULAR_ANCHORS,
-    tailPoints: (v) => nmAnchors(isEsslingen(v)),
+    tailPoints: (v) => {
+      const t = bayCovered(v.model);
+      return t ? bayCoveredAnchors(t) : nmAnchors(isEsslingen(v));
+    },
     contains: containsNm,
   },
   gml: {

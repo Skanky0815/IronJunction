@@ -1,3 +1,5 @@
+import { bayCovered } from '../shared/bay-covered';
+import { placedBayCovered } from '../rendering/bay-covered';
 import { ESS } from '../shared/esslingen';
 import { esslingenPlates } from '../rendering/esslingen';
 import { useEffect, useRef, useState } from 'react';
@@ -12,17 +14,20 @@ export function NmPortrait({
   number?: string;
   model?: string;
 }) {
+  const t = bayCovered(model);
   const host = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
   useEffect(
     () =>
       mountWagonPortrait(
         host.current!,
-        placedNm(0, false, false, 0, model === ESS.model),
+        t
+          ? placedBayCovered(t)
+          : placedNm(0, false, false, 0, model === ESS.model),
         model === ESS.model ? esslingenPlates(number) : nmPlates(number, model),
         () => setFailed(true),
       ),
-    [number, model],
+    [number, model, t],
   );
   return (
     <div
