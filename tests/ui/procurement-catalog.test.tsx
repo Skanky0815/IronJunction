@@ -511,7 +511,7 @@ it('bietet die P 8 gemeinsam und nach Verwaltung getrennt an', () => {
   });
   expect(
     within(variants).getAllByRole('button', { name: / kaufen$/ }),
-  ).toHaveLength(2);
+  ).toHaveLength(4);
   const badges = within(screen.getByRole('group', { name: 'Bahnverwaltung' }));
   fireEvent.click(badges.getByRole('button', { name: 'Baden' }));
   expect(

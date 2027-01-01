@@ -418,6 +418,8 @@ it('zeigt die Hoheitszeichen der anbietenden Bahnen auf den Fahrzeugblättern', 
     'sachsen',
     'wuerttemberg',
     'baden',
+    'mecklenburg',
+    'oldenburg',
   ]);
 });
 
@@ -891,7 +893,9 @@ it('zeigt je Bahnverwaltung nur besetzte Fahrzeuggruppen', () => {
   ]);
   fireEvent.click(filter.getByRole('button', { name: 'Güterwagen' }));
   fireEvent.click(screen.getByRole('button', { name: 'Oldenburg' }));
-  expect(names()).toEqual(['Lokomotiven']);
+  expect(names()).toEqual(['Lokomotiven', 'Güterwagen']);
+  expect(screen.getByRole('heading', { name: 'Gm' })).toBeTruthy();
+  fireEvent.click(filter.getByRole('button', { name: 'Lokomotiven' }));
   expect(screen.getByRole('heading', { name: 'P 4.2' })).toBeTruthy();
 });
 
