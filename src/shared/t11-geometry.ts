@@ -84,7 +84,7 @@ export function cityNumber(
 ) {
   const offset = 2 * (index - 1) + Number(use === 'service');
   const regional =
-    mecklenburgPassengerNumber(key, offset) ??
+    regionalPassengerNumber(key, offset) ??
     alsaceGoodsNumber(key, offset) ??
     alsaceNumber(key, offset);
   if (regional) return regional;
@@ -386,7 +386,9 @@ function t8CoalPoints() {
   }));
 }
 
-function mecklenburgPassengerNumber(key: string, offset: number) {
+function regionalPassengerNumber(key: string, offset: number) {
+  if (key === 'p8-oldenburg')
+    return 'P 8 · ' + (offset < 5 ? 290 + offset : 1290 + offset - 5);
   if (key === 'p8-mecklenburg')
     return 'P 8 · ' + (offset < 13 ? 251 + offset : 1251 + offset - 13);
   if (key === 'p31m')

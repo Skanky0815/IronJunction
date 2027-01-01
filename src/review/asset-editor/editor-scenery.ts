@@ -1,3 +1,4 @@
+import { p8Models } from '../../shared/p8-geometry';
 import {
   placedP31MParts,
   placedP2MParts,
@@ -247,13 +248,13 @@ const LOCOS: [string, string, Builder][] = [
   ]),
   ['g10-elsass', 'E.L. · G 10', () => placedG10El()],
   ['g10', 'G 10', () => placedG10lParts()],
-  ['p8', 'Preußische P 8', () => placedP8Parts()],
-  [
-    'p8-mecklenburg',
-    'M.F.F.E. · P 8',
-    () => p8Finish(placedP8Parts(), 'mecklenburg'),
-  ],
-  ['p8-baden', 'Badische P 8', () => p8Finish(placedP8Parts(), 'baden')],
+  ...(['preussen', 'mecklenburg', 'oldenburg', 'baden'] as const).map(
+    (region): [string, string, Builder] => [
+      region === 'preussen' ? 'p8' : 'p8-' + region,
+      region === 'oldenburg' ? 'P 8 · Oldenburg 1922' : p8Models[region],
+      () => p8Finish(placedP8Parts(), region),
+    ],
+  ),
   ['s9', 'S 9', () => placedS9Parts()],
   ['p31', 'P 3.1', () => placedP31Parts()],
   ['p31m', 'M.F.F.E. · P 3.1', () => placedP31MParts()],

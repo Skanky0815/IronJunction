@@ -103,5 +103,7 @@ function makeText(text: string, fill: number) {
 }
 
 function labelledKind(kind: string) {
-  return /^p8-(model|baden|mecklenburg):(side|chassis|engine)$/.test(kind);
+  return /^p8-(model|baden|mecklenburg|oldenburg):(side|chassis|engine)$/.test(
+    kind,
+  );
 }

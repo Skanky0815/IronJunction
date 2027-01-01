@@ -2,25 +2,30 @@ export const p8Models = {
   preussen: 'Preußische P 8',
   baden: 'Badische P 8',
   mecklenburg: 'Mecklenburgische P 8',
+  oldenburg: 'Oldenburgische P 8',
 };
 export const p8Numbers = {
   preussen: 'P 8 · 2424',
   baden: 'P 8 · 1153',
   mecklenburg: 'P 8 · 251',
+  oldenburg: 'P 8 · 290',
 };
 export type P8Region = keyof typeof p8Models;
 export const p8Region = (model: string): P8Region =>
-  model === p8Models.mecklenburg
-    ? 'mecklenburg'
-    : model === p8Models.baden
-      ? 'baden'
-      : 'preussen';
-export const p8Keys = ['p8', 'p8-baden', 'p8-mecklenburg'];
+  model === p8Models.oldenburg
+    ? 'oldenburg'
+    : model === p8Models.mecklenburg
+      ? 'mecklenburg'
+      : model === p8Models.baden
+        ? 'baden'
+        : 'preussen';
+export const p8Keys = ['p8', 'p8-baden', 'p8-mecklenburg', 'p8-oldenburg'];
 export const isP8 = (model: string) => model === p8Models[p8Region(model)];
 export const p8Entries = <const T>(value: T) => ({
   [p8Models.preussen]: value,
   [p8Models.baden]: value,
   [p8Models.mecklenburg]: value,
+  [p8Models.oldenburg]: value,
 });
 export const P8_TENDER_GAP = 0.2;
 export const P8_TENDER_RISE = 0.2375;

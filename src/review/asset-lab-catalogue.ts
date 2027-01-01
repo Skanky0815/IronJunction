@@ -93,6 +93,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...p8Catalogue(),
   ...p8Catalogue('baden'),
   ...p8Catalogue('mecklenburg'),
+  ...p8Catalogue('oldenburg'),
   ...s9Catalogue(),
   ...s36Catalogue(),
   ...p35nCatalogue('xviiih'),

@@ -26,6 +26,19 @@ export const passengerRows: [
   [
     {
       ...personenzugRows.find((r) => r.key === 'p8')!,
+      key: 'p8-oldenburg',
+      serial: p8Numbers.oldenburg.split(' · ')[1],
+      since: 1922,
+      afterPeriod: true,
+      built: 5,
+      info: 'Die fünf Oldenburger P 8 erhielten 1922 die Nummern 290 bis 294.',
+      source: 'https://www.bahnstatistik.de/Bw/OdgH.htm',
+    },
+    'oldenburg',
+  ],
+  [
+    {
+      ...personenzugRows.find((r) => r.key === 'p8')!,
       key: 'p8-mecklenburg',
       serial: p8Numbers.mecklenburg.split(' · ')[1],
       since: 1914,

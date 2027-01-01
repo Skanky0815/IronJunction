@@ -70,13 +70,27 @@ export const BADEN_P8_PLAQUES: Plaque[] = [
   ['cab', cabX, 1.33, 2.3, { text: 'BADEN', height: 0.105, paint }],
   ['cab', cabX, 1.33, 2.09, { text: 'P₈.', serial: true, height: 0.18, paint }],
 ];
+const oldenburgSigns: Plaque[] = [
+  P8_PLAQUES[0],
+  ['cab', cabX, 1.33, 2.24, { text: 'G.O.E.', height: 0.12 }],
+  ['cab', cabX, 1.33, 1.99, { text: '', serial: true, height: 0.14 }],
+  [
+    'tender',
+    TENDER_EMBLEM.x - P8_TENDER_GAP,
+    1.335,
+    TENDER_EMBLEM.z,
+    { text: 'G.O.E.', height: 0.16 },
+  ],
+];
 const mecklenburgSigns = g81Signs(P8_PLAQUES, 'mecklenburg');
 export const p8Signs = (region: P8Region) =>
-  region === 'mecklenburg'
-    ? mecklenburgSigns
-    : region === 'baden'
-      ? BADEN_P8_PLAQUES
-      : P8_PLAQUES;
+  region === 'oldenburg'
+    ? oldenburgSigns
+    : region === 'mecklenburg'
+      ? mecklenburgSigns
+      : region === 'baden'
+        ? BADEN_P8_PLAQUES
+        : P8_PLAQUES;
 function plaques(variant: P8Variant, region: P8Region) {
   return p8Signs(region).filter((p) =>
     variant === 'engine'

@@ -1726,3 +1726,7 @@ Die [Gattung VI](https://de.wikipedia.org/wiki/Preu%C3%9Fische_P_3.1) umfasste 3
 ### Mecklenburgische P 8 (#421)
 
 Die [Bestandsliste](https://de.wikipedia.org/wiki/Liste_der_mecklenburgischen_Lokomotiven) führt die Nummern 251–266 einschließlich der Nachlieferungen von 1922. Der Spielbestand umfasst 251–263, danach folgen fiktive Nummern ab 1251. Für Nr. 251 sind der 2’2’ T 21,5 und die Bauform der preußischen P 8 im Spiel übernommen. Farbgebung und Schilder orientieren sich an der mecklenburgischen G 8.1 im Spiel.
+
+### Oldenburgische P 8 (#426)
+
+Die [Chronik des Bw Oldenburg](https://www.bahnstatistik.de/Bw/OdgH.htm) nennt den 6. Februar 1922 als Zugang von 290 und 291 (Hanomag 9680 und 9681, Baujahr 1921). Die [fünf Maschinen 290–294](https://de.wikipedia.org/wiki/Liste_der_Lokomotiven_und_Triebwagen_der_Gro%C3%9Fherzoglich_Oldenburgischen_Eisenbahn) gehören in die Nachperiode. Nr. 290 zeigt die preußische P 8 mit 2’2’ T 21,5. Tenderbauart und grüne Lackierung sind Annahmen. Die G.O.E.-Schilder an Führerhaus und Tender übertragen bewusst den Länderbahnstil der Oldenburger S 3 und P 4.1 auf die erst 1922 gelieferten Maschinen.

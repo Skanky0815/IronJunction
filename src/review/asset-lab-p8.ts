@@ -13,12 +13,14 @@ import { definition } from './asset-lab-catalogue';
 import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset, LabState } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
-const mecklenburgP8 = () =>
-  typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'p8-mecklenburg';
+function regionalP8() {
+  if (typeof location === 'undefined') return;
+  const key = new URLSearchParams(location.search).get('setup');
+  if (key === 'p8-mecklenburg' || key === 'p8-oldenburg') return key;
+}
 export const p8Setup = () =>
   typeof location !== 'undefined' &&
-  (mecklenburgP8() ||
+  (!!regionalP8() ||
     compareP8() ||
     new URLSearchParams(location.search).get('setup') === 'p8');
 export const p8Detail = () =>
@@ -35,6 +37,7 @@ export const p8Zoom = () =>
 const titles = {
   preussen: 'P8 · Baukasten · ',
   baden: 'P 8 · Baden 1153 · ',
+  oldenburg: 'Oldenburg P 8 · 290 · 1922 · ',
   mecklenburg: 'M.F.F.E. P 8 · 251 · ',
 };
 export function p8Catalogue(
@@ -66,10 +69,11 @@ export function p8Catalogue(
 }
 export function p8Defaults(): LabAsset[] {
   const assets = p8Layouts();
-  return mecklenburgP8()
+  const key = regionalP8();
+  return key
     ? assets.map((a) => ({
         ...a,
-        kind: a.kind.replace('p8-model:', 'p8-mecklenburg:'),
+        kind: a.kind.replace('p8-model:', key + ':'),
       }))
     : assets;
 }
@@ -166,8 +170,8 @@ function animateP8(view: LabView, asset: LabAsset, state: LabState) {
 }
 
 export const p8Key = () =>
-  mecklenburgP8()
-    ? 'ironjunction.assetLab.p8-mecklenburg.v1'
+  regionalP8()
+    ? 'ironjunction.assetLab.' + regionalP8() + '.v1'
     : compareP8()
       ? 'ironjunction.assetLab.p8-vergleich.v1'
       : p8Setup()
@@ -176,11 +180,13 @@ export const p8Key = () =>
 
 function buildP8(view: LabView, asset: LabAsset) {
   const { variant, side, angle } = labP8View(asset);
-  const region = asset.kind.includes('p8-mecklenburg')
-    ? 'mecklenburg'
-    : asset.kind.includes('p8-baden')
-      ? 'baden'
-      : 'preussen';
+  const region = asset.kind.includes('p8-oldenburg')
+    ? 'oldenburg'
+    : asset.kind.includes('p8-mecklenburg')
+      ? 'mecklenburg'
+      : asset.kind.includes('p8-baden')
+        ? 'baden'
+        : 'preussen';
   const object = new Container({ label: `vehicle:${asset.kind}:draft` });
   object.addChild(
     comparisonTrack(

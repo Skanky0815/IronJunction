@@ -8,12 +8,18 @@ import { G81 } from './g81-spec';
 import { panelPaint } from './prussian-panel';
 import { stripePaint } from './prussian-stripe';
 
-import { badenPaint, enginePaint, mecklenburgPaint } from './engine-paint';
+import {
+  badenPaint,
+  enginePaint,
+  mecklenburgPaint,
+  oldenburgTenderPaint,
+} from './engine-paint';
 import type { PlacedPart } from './modular/assembly';
 
-const paint = enginePaint(...badenPaint);
+const baden = enginePaint(...badenPaint);
 export function p8Finish(parts: PlacedPart[], region: P8Region) {
   if (region === 'preussen') return parts;
+  const paint = region === 'oldenburg' ? oldenburgTenderPaint : baden;
   if (region === 'mecklenburg')
     return parts.map((part) => ({
       ...part,
