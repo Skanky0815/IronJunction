@@ -1,3 +1,6 @@
+import { boiler } from './s3-body';
+import { cylinder } from './s3-frame';
+import type { Part } from './modular/assembly';
 import { enginePaint, elsassPaint } from './engine-paint';
 import { placedS3Parts } from './s3-model';
 import { axleSupports } from './s3-oldenburg';
@@ -28,13 +31,44 @@ function fittings(id: string) {
     tube(at(6.16), at(6.28), 0.078, c.black),
   ];
 }
-export const placedS3El: typeof placedS3Parts = (angle, variant, m, moving) =>
-  placedS3Parts(angle, variant, m, moving).map((part) => ({
-    ...part,
-    shapes: [...part.shapes, ...fittings(part.id)]
-      .filter((q) => !panelPaint(q.color))
-      .map((q) => paint(part.id.includes('rim'), q)),
-  }));
-const moving = (a: number, m: G3Motion, v: G3Variant) =>
-  placedS3El(a, v, m, true).filter((part) => part.shapes.length);
-export const s3ElDrawing = [placedS3El, moving, signs] as const;
+function hotParts(parts: Part[]) {
+  return parts.map((part) => {
+    if (part.id === 's3:boiler')
+      return { ...part, shapes: boiler('s3', 4.93).shapes };
+    if (part.id.startsWith('s3:cylinder:')) {
+      const s = part.id.endsWith(':-1') ? -1 : 1;
+      return { ...part, shapes: cylinder(s, true, false, false).shapes };
+    }
+    return part;
+  });
+}
+function regional(hot: boolean) {
+  const placed: typeof placedS3Parts = (angle, variant, m, moving) =>
+    placedS3Parts(
+      angle,
+      variant,
+      m,
+      moving,
+      's3',
+      hot ? hotParts : undefined,
+    ).map((part) => ({
+      ...part,
+      shapes: [...part.shapes, ...fittings(part.id)]
+        .filter((q) => !panelPaint(q.color))
+        .map((q) => paint(part.id.includes('rim'), q)),
+    }));
+  const moving = (a: number, m: G3Motion, v: G3Variant) =>
+    placed(a, v, m, true).filter((part) => part.shapes.length);
+  const plates: Plaque[] = hot
+    ? signs.map((q): Plaque =>
+        q[0] === 'cab'
+          ? ['cab', q[1], q[2], q[3], { text: 'S 4', height: 0.115 }]
+          : q,
+      )
+    : signs;
+  return [placed, moving, plates] as const;
+}
+export const s3ElDrawing = regional(false);
+export const s4ElDrawing = regional(true);
+export const placedS3El = s3ElDrawing[0];
+export const placedS4El = s4ElDrawing[0];

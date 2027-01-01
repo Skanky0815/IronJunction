@@ -144,13 +144,13 @@ function cab(hot: boolean, shortFrontWindow = false, gerda = false) {
     ]),
   ];
 }
-function boiler(family: ExpressKey) {
+export function boiler(family: ExpressKey, smokeStart = 5.36) {
   const hot = family === 's4',
     halle = family === 's52',
     radius = halle ? 0.771 : 0.704,
     smoke = halle ? 0.788 : 0.72;
   const short = family === 'p41o';
-  const seam = short ? 4.36 : hot ? 4.97 : halle ? 5.19 : 5.36,
+  const seam = short ? 4.36 : hot ? 4.97 : halle ? 5.19 : smokeStart,
     front = short ? 5.5 : hot ? 7.0 : 6.5;
   const at = (x: number) => point(x, 0, 2.26);
   const saxon = family === 'viiiv1';

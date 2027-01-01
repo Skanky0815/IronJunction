@@ -25,6 +25,30 @@ export const passengerRows: [
   [
     {
       ...schnellzugRows.find((r) => r.key === 's3')!,
+      key: 's4el',
+      short: 'S 4',
+      serial: '401',
+      since: 1901,
+      built: 1,
+      axles: "2'B h2",
+      power: 515,
+      info: 'Die E.L. erprobte Heißdampf an der A 16 Nr. 782. Das Einzelstück fuhr ab 1912 als S 4 Nr. 401. Weitere Nummern sind fiktiv.',
+      assumed: [
+        'Dienstmasse mit Tender',
+        'Tenderbauart',
+        'Länge über Puffer',
+        'Vorräte',
+        'Leistung',
+        'Zugkraft',
+        'Höchstgeschwindigkeit',
+      ],
+      source: 'https://de.wikipedia.org/wiki/Elsaß-Lothringische_S_3',
+    },
+    'elsass',
+  ],
+  [
+    {
+      ...schnellzugRows.find((r) => r.key === 's3')!,
       key: 's3el',
       serial: '201',
       since: 1900,

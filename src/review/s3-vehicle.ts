@@ -22,6 +22,8 @@ function preview(model: string, id: string, number: string) {
 export const s3Vehicle = () => preview('Preußische S 3', 's3-233', 'S 3 · 233');
 export const s3ElVehicle = () =>
   preview('Elsaß-Lothringische S 3', 's3el-201', 'S 3 · 201');
+export const s4ElVehicle = () =>
+  preview('Elsaß-Lothringische S 4', 's4el-401', 'S 4 · 401');
 export const s4Vehicle = () => preview('Preußische S 4', 's4-52', 'S 4 · 52');
 export const s51Vehicle = () =>
   preview('Preußische S 5.1', 's51-505', 'S 5.1 · 505');

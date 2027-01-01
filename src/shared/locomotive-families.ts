@@ -35,6 +35,13 @@ const families = [
     title: 'P 4.1 · Schlepptenderlok',
   },
   {
+    id: 's4',
+    keys: ['s4', 's4el'],
+    matches: (model: string) =>
+      model === 'Preußische S 4' || model === 'Elsaß-Lothringische S 4',
+    title: 'S 4 · Schlepptenderlok',
+  },
+  {
     id: 's3',
     keys: ['s3', 's3o', 's3el'],
     matches: (model: string) =>

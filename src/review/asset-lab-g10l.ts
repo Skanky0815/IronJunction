@@ -37,6 +37,7 @@ import {
   s52oVehicle,
   s3oVehicle,
   s3ElVehicle,
+  s4ElVehicle,
   s52Vehicle,
   s6Vehicle,
   s10Vehicle,
@@ -56,9 +57,7 @@ import { restoreNature, retainNature } from './asset-lab-nature-cache';
 import { objectPreview, type PreviewSpec } from './asset-lab-preview-model';
 import type { LabAsset, LabState } from './asset-lab-state';
 function setupKey() {
-  return typeof location === 'undefined'
-    ? null
-    : new URLSearchParams(location.search).get('setup');
+  return new URLSearchParams(globalThis.location?.search).get('setup');
 }
 function g12Page() {
   const key = setupKey();
@@ -103,6 +102,7 @@ export function g10lZoom() {
   return Math.min((w - 50) / width, (h - 45) / 34);
 }
 const families = {
+  s4el: { name: 'E.L. · S 4', tender: '3 T 15', vehicle: s4ElVehicle },
   s3el: { name: 'E.L. · S 3', tender: '3 T 15', vehicle: s3ElVehicle },
   s3: { name: 'S 3', tender: '3 T 15', vehicle: s3Vehicle },
   s6: { name: 'S 6', tender: '2’2’ T 21,5', vehicle: s6Vehicle },
@@ -152,11 +152,11 @@ export function g10lCatalogue(
       : family.vehicle;
   const key = passenger ?? early ?? (region ? 'g12-' + region : type);
   const vehicle = early ? () => earlyVehicle(early) : regular;
-  const familyType = type === 's3el' ? 's3' : type;
+  const familyType = type === 's3el' || type === 's4el' ? 's3' : type;
   return tenderCatalogue(familyType, key, name, tender, vehicle);
 }
 function tenderCatalogue(
-  type: Exclude<keyof typeof families, 's3el'>,
+  type: Exclude<keyof typeof families, 's3el' | 's4el'>,
   key: string,
   name: string,
   tender: string,
@@ -280,6 +280,8 @@ function labDrawing(asset: LabAsset) {
   if (isLabS4(asset)) return express.createS4;
   if (asset.kind === 'loco:s3el' || asset.kind.startsWith('s3el-model:'))
     return express.createS3El;
+  if (asset.kind === 'loco:s4el' || asset.kind.startsWith('s4el-model:'))
+    return express.createS4El;
   if (isLabS3(asset)) return express.createS3;
   return isLabS1(asset) ? single.createS1 : createG10l;
 }

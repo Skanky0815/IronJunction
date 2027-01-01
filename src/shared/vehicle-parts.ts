@@ -64,6 +64,7 @@ const expressParts = new Map<
   ['Preußische S 1', S1],
   ['Preußische S 3', S3],
   ['Elsaß-Lothringische S 3', S3],
+  ['Elsaß-Lothringische S 4', S3],
   ['Preußische S 4', S4],
   ['Preußische S 6', S6],
   ['Preußische S 10', S10],

@@ -172,7 +172,6 @@ function vehiclePreviewSpec(kind: string): PreviewSpec | null {
     return crossingPreviewSpec();
   return null;
 }
-
 function animatedPreviewSpec(kind: string): PreviewSpec {
   if (['quarry:overhead', 'quarry:overheadPlant'].includes(kind))
     return overheadSpec();
@@ -183,6 +182,7 @@ function animatedPreviewSpec(kind: string): PreviewSpec {
   if (object?.type === 'local') return localPreviewSpec(object.variant);
   if (object?.type === 'cc') return ccPreviewSpec(object.variant);
   if (object?.type === 'sml') return smlPreviewSpec();
+  if (kind.startsWith('s4el-model:')) return g10lPreviewSpec('s4el');
   const locomotive = locomotivePreviewSpec(object);
   if (locomotive) return locomotive;
   if (object?.type === 'pwpost' && object.variant === 'model')

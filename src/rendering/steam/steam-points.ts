@@ -246,6 +246,7 @@ const POINTS: Record<string, SteamPoints> = {
     radius: S3.radius,
   },
   'Elsaß-Lothringische S 3': singlePoints(S3),
+  'Elsaß-Lothringische S 4': singlePoints(S3),
   'Preußische S 3': {
     part: 'engine',
     shift: -S3.engineCenter,

@@ -1,6 +1,10 @@
 import type { ServiceClass } from './locomotive-service';
 export function elsassServices(prussianServices: Record<string, ServiceClass>) {
   return {
+    'S 4': {
+      ...prussianServices['S 4'],
+      info: 'Heißdampflok für Schnell- und Eilzüge im Flachland. Der dreiachsige Tender fasst 15 m³ Wasser.',
+    },
     'S 3': prussianServices['S 3'],
     'T 9.3': prussianServices['T 9.3'],
     'T 12': prussianServices['T 12'],

@@ -61,7 +61,11 @@ function lampPosition(model: string) {
   if (model === 'Preußische S 10.1') return tenLamp('s101');
   if (model === 'Preußische S 6') return s6Lamp;
   if (model === 'Preußische S 5.1') return s51Lamp;
-  if (model === 'Preußische S 3' || model === 'Elsaß-Lothringische S 3')
+  if (
+    model === 'Preußische S 3' ||
+    model === 'Elsaß-Lothringische S 3' ||
+    model === 'Elsaß-Lothringische S 4'
+  )
     return s3Lamp;
   if (model === 'Preußische P 2')
     return (end: number, s: number) => s1Lamp(end, s, P2);

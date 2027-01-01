@@ -229,7 +229,8 @@ function locoObject(key: string): Pick<Definition, 'object'> {
 }
 
 function tenderObject(key: string): Pick<Definition, 'object'> {
-  if (key === 's3el') return { object: { type: 's3', variant: 'model' } };
+  if (key === 's3el' || key === 's4el')
+    return { object: { type: 's3', variant: 'model' } };
   if (key === 'g3') return { object: { type: 'g3', variant: 'model' } };
   if (key === 'g10') return { object: { type: 'g10l', variant: 'model' } };
   if (g12Keys.includes(key) || earlyKeys.some((k) => k === key))

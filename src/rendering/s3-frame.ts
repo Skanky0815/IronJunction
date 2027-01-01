@@ -25,7 +25,12 @@ export function line(path: number[][], y: number, color: number, r: number) {
   return path.slice(1).map((_, i) => tube(at(i), at(i + 1), r, color));
 }
 export { wheels } from './s3-motion';
-function cylinder(s: number, equal: boolean, compound: boolean, ten: boolean) {
+export function cylinder(
+  s: number,
+  equal: boolean,
+  compound: boolean,
+  ten: boolean,
+) {
   const at = (x: number) => point(x, s * 1.155, 0.99),
     r = compound ? 0.395 : equal ? 0.354 : s > 0 ? 0.31 : 0.404;
   return g3Part('cylinder:' + s, [

@@ -58,6 +58,7 @@ const DRIVER_SPACING = 2.6;
 const express = new Map([
   ['Preußische S 3', S3],
   ['Elsaß-Lothringische S 3', S3],
+  ['Elsaß-Lothringische S 4', S3],
   ['Preußische S 4', S4],
   ['Preußische S 5.1', S51],
   ['Sächsische VIII V1', VIIIV1],
