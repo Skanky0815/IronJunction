@@ -1,5 +1,10 @@
 import { handTruck, truckLoader, truckTilt } from './milk-truck';
-import { point, transform, type PlacedPart } from './modular/assembly';
+import {
+  point,
+  transform,
+  type Vec3,
+  type PlacedPart,
+} from './modular/assembly';
 import { freightCrate, CRATE_SIZES } from './luggage-crate';
 import { surface, tube } from './platform-primitives';
 
@@ -10,11 +15,11 @@ const period = 24;
 const quarter = Math.PI / 2;
 const start = 2.67;
 const end = 4.4;
-function phase(t: number, a: number, b: number) {
+export function phase(t: number, a: number, b: number) {
   const u = Math.min(1, Math.max(0, (t - a) / (b - a)));
   return u * u * (3 - 2 * u);
 }
-function route(t: number) {
+function route(t: number, base: Vec3) {
   const turn = phase(t, 5, 6.25) - phase(t, 20.5, 21.75);
   const lane = phase(t, 3.2, 5) - phase(t, 21.75, 23.5);
   const travel =
@@ -63,15 +68,17 @@ function sides(c: Tilt, s: number) {
     ]),
   ];
 }
-const upright = freight(truckTilt(0));
+export const CART_PARCEL = 'g4:parcel';
+export const upright = freight(truckTilt(0));
 const tipped = freight(truckTilt(0.4));
 function parcel(
   t: number,
   path: ReturnType<typeof route>,
   lift: ReturnType<typeof truckLoader>,
   tip: number,
+  base: Vec3,
 ): PlacedPart {
-  const common = { id: 'g4:parcel', origin: point(), shapes: upright };
+  const common = { id: CART_PARCEL, origin: point(), shapes: upright };
   if (t < 2.38) {
     const position = transform(point(0, 0.31, -0.028), lift.center, lift.angle);
     return {
@@ -81,11 +88,8 @@ function parcel(
     };
   }
   if (t >= 13.3) {
-    const position = transform(
-      point(-run, end, -0.028 * phase(t, 13.3, 13.8)),
-      base,
-      0,
-    );
+    const drop = point(-run, end, -0.028 * phase(t, 13.3, 13.8));
+    const position = transform(drop, base, 0);
     return { ...common, position, angle: -quarter };
   }
   return {
@@ -109,7 +113,7 @@ const crates = [
   staging(313.65, 77.63, 0.8),
   staging(305.3, 80.03, floor),
 ];
-function helper(p: PlacedPart) {
+function helper(p: PlacedPart, base: Vec3) {
   return {
     ...p,
     id: 'g4:helper:' + p.id,
@@ -117,29 +121,31 @@ function helper(p: PlacedPart) {
   };
 }
 const waiting = truckLoader(6, 0, 0.8 - floor, 1);
-function attendant(t: number) {
+function attendant(t: number, pickup: number) {
   if (t >= 6 && t < 23) return waiting;
   const rest = phase(t, 3, 4) - phase(t, 23, 24);
-  return truckLoader(t, 0, 0.8 - floor, rest);
+  return truckLoader(t, 0, pickup, rest);
 }
-function forwarding(t: number) {
-  const path = route(t);
-  const lift = attendant(t);
+export function cartDelivery(t: number, base: Vec3, pickup: number) {
+  const path = route(t, base);
+  const lift = attendant(t, pickup);
   const tip = phase(t, 2.88, 3.55) - phase(t, 12.25, 13.3);
   const empty = phase(t, 14, 14.7) - phase(t, 22.4, 23.3);
   const at = truckTilt(0.4 * tip + 0.25 * empty);
   return [
-    ...crates,
     ...handTruck(path, at),
-    ...lift.parts.map(helper),
-    parcel(t, path, lift, tip),
+    ...lift.parts.map((p) => helper(p, base)),
+    parcel(t, path, lift, tip, base),
   ];
+}
+export function parkedCart(at: Vec3) {
+  return handTruck(route(0, at), truckTilt(0), true);
 }
 export const yard = {
   key: 'ladehof',
   radius: 9,
   period,
   center: point(base.x - run / 2, base.y + 3.45),
-  idle: () => [...crates, ...handTruck(route(0), truckTilt(0), true)],
-  moving: forwarding,
+  idle: () => [...crates, ...parkedCart(base)],
+  moving: (t: number) => [...crates, ...cartDelivery(t, base, 0.8 - floor)],
 };

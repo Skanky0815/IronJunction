@@ -99,18 +99,24 @@ const LABELS = {
   street: 'Kopfsteinpflasterstraße am Durchlass',
 } satisfies Record<StructureModel, string>;
 
+const scenes = [
+  ['shedCart', 'SK', 'Güterschuppen · Sackkarre und Kistenstapel'],
+  ['rampCart', 'RG', 'Güterrampe · Kisten zur Verladung'],
+  ['shed', 'GE', 'Güterabfertigung · Kistenträger und Frachtzettel'],
+  ['mail', 'PO', 'Güterschuppen · Postbeutel'],
+  ['bricks', 'ZI', 'Freiladerampe · Ziegel stapeln'],
+  ['street', 'LS', 'Ladestraße · Kohlen schaufeln'],
+  ['mill', 'SA', 'Sägewerk · Gatter mit Bedienung'],
+  ['boards', 'SA', 'Sägewerk · Brettträger'],
+  ['gravel', 'ST', 'Schotterwerk · Arbeit an der Siebhalle'],
+  ['fish', 'FI', 'Fischschuppen · Sortiertische mit Träger'],
+  ['timber', 'HO', 'Holzlager F1 · Brettträger'],
+  ['food', 'LE', 'Lebensmittelschuppen F2 · Kartoffelsortierung'],
+  ['coalYard', 'KO', 'Kohleverladung K2/K3 · Schubkarre am Bansen'],
+  ['yard', 'LH', 'Ladehof G4 · Stückgut mit Sackkarre'],
+  ['quay', 'KA', 'Frachtkai L1 · Kisten und Ladungskontrolle'],
+];
 function workCatalogue(): Record<string, Definition> {
-  const scenes = [
-    ['mill', 'SA', 'Sägewerk · Gatter mit Bedienung'],
-    ['boards', 'SA', 'Sägewerk · Brettträger'],
-    ['gravel', 'ST', 'Schotterwerk · Arbeit an der Siebhalle'],
-    ['fish', 'FI', 'Fischschuppen · Sortiertische mit Träger'],
-    ['timber', 'HO', 'Holzlager F1 · Brettträger'],
-    ['food', 'LE', 'Lebensmittelschuppen F2 · Kartoffelsortierung'],
-    ['coalYard', 'KO', 'Kohleverladung K2/K3 · Schubkarre am Bansen'],
-    ['yard', 'LH', 'Ladehof G4 · Stückgut mit Sackkarre'],
-    ['quay', 'KA', 'Frachtkai L1 · Kisten und Ladungskontrolle'],
-  ];
   return Object.fromEntries(
     scenes.map(([variant, prefix, label]) => [
       'work:' + variant,

@@ -6,9 +6,9 @@ import type { Network } from '../../shared/types';
 const street = 0.025;
 
 function dispatch(plan: Layout) {
-  plan.model('dray', { x: 610, y: 311.4 }, 0.08, street);
-  plan.model('cargo', { x: 615, y: 312 }, 0, street);
-  plan.model('cargo', { x: 617, y: 312.1 }, -0.18, street);
+  plan.model('dray', { x: 608, y: 311.4 }, 0.08, street);
+  plan.model('cargo', { x: 621.6, y: 312 }, 0, street);
+  plan.model('cargo', { x: 623.5, y: 312.1 }, -0.18, street);
   plan.model('dray', { x: 627, y: 311.6 }, Math.PI - 0.13, street);
   plan.model('casks', { x: 630, y: 311.7 }, 0.08, street);
   plan.model('cargo', { x: 636, y: 314.6 }, 0.16, street);

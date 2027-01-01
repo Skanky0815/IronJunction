@@ -109,7 +109,7 @@ const isLargeTenderLevel = (level: string) =>
 function localLocoWidth(level: string) {
   if (/^(g83|g82|g73|g72|g71|g80|g9)/.test(level)) return 20;
   if (/^t(9|12)el-vergleich/.test(level)) return 30;
-  if (level.startsWith('t20')) return 18;
+  if (level.startsWith('t20') || level === 't18el') return 18;
   if (isLargeTenderLevel(level)) return 23;
   if (
     level.startsWith('t16') ||
@@ -175,6 +175,7 @@ function localLocoLevel(level: string) {
   )
     return true;
   return (
+    level === 't18el' ||
     /^t(16|15|14|10|8|7|6|52|51|91)/.test(level) ||
     level.startsWith('vib') ||
     level.startsWith('wt5') ||
@@ -358,6 +359,7 @@ function focusBusiness(ctx: WorldContext, camera: Camera, level: string) {
   const width = place.radius === 19 ? 39 : 24;
   camera.focus(place.focus, Math.min(46, ctx.element.clientWidth / width));
   const angles: Record<string, number> = {
+    sackkarre: 0.25,
     fisch: 1.65,
     holz: 0.08,
     kohle: Math.PI + 0.28,

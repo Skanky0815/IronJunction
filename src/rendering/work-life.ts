@@ -1,3 +1,7 @@
+import { shedCart, rampCart } from './parcel-stacking';
+import { dispatchSites } from './dispatch-sites';
+import { bricks, street } from './ramp-life';
+import { mail, shed } from './shed-life';
 import { coalYard } from './coal-yard-life';
 import { yard } from './forwarding-life';
 import { docks } from './harbour-life';
@@ -73,6 +77,7 @@ const gravel: Cycle = {
   idle: gravelRest,
 };
 export type Workplace = Cycle & {
+  loadingEdge?: string;
   site: string;
   recipe: number;
   capacity: number;
@@ -109,7 +114,7 @@ function bulkGoods(display: StockDisplay): Workplace['bulk'] {
 }
 export function workplaces(n: Network) {
   const level = networkLevel(n);
-  const result: Workplace[] = [];
+  const result = dispatchSites(n);
   if (!level) return result;
   for (const display of level.stockDisplays) {
     const config = workConfig(n, display);
@@ -138,6 +143,18 @@ export function workplaces(n: Network) {
 }
 
 export function workStatus(s: GameState, place: Workplace) {
+  if (place.loadingEdge)
+    return s.orders.some(
+      (o) =>
+        o.site === place.loadingEdge &&
+        o.from === place.site &&
+        o.commodity === 'Stückgut' &&
+        o.operation === 'load' &&
+        o.phase === 'working' &&
+        !o.held,
+    )
+      ? 'active'
+      : 'closed';
   for (const site of s.economy.industries)
     if (site.id === place.site)
       return site.recipes[place.recipe]?.status ?? 'closed';
@@ -197,6 +214,12 @@ export function cycleFrames(
 }
 
 export const workExamples = {
+  shed,
+  mail,
+  bricks,
+  street,
+  shedCart,
+  rampCart,
   mill,
   fish,
   boards,

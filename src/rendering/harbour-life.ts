@@ -157,9 +157,11 @@ const pier = [
   ),
 ];
 function check(t: number) {
+  return checkManifest(t, point(wharf.x + 3.54, wharf.y, QUAY_LEVEL));
+}
+export function checkManifest(t: number, origin: Vec3) {
   const pose = readingPose();
   const look = Math.max(0, Math.cos(((t - 5) * Math.PI) / 3));
-  const origin = point(wharf.x + 3.54, wharf.y, QUAY_LEVEL);
   const angle = Math.PI - 0.24 * (1 - look);
   const pencil = point(
     0.28 + (0.12 * (t % 3)) / 3,

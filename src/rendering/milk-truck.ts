@@ -136,7 +136,7 @@ export function truckLoader(u: number, z: number, pickup = 0.808, rest = 0) {
   return { parts, center, angle: angle - quarter };
 }
 
-function liftingPose(
+export function liftingPose(
   reach: number,
   height: number,
   bend: number,
