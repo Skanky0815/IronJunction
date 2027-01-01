@@ -1,6 +1,6 @@
 import type { Vehicle } from '../shared/types';
 import { omkRoot } from './omk-model';
-import { point, project, transform } from './modular/assembly';
+import { point, transform } from './modular/assembly';
 
 export function wagonCargoPoint(
   v: Vehicle,
@@ -9,11 +9,9 @@ export function wagonCargoPoint(
   const root = omkRoot(),
     local = root.anchors!.cargo;
   const angle = pose.angle + (v.facing < 0 ? Math.PI : 0);
-  return project(
-    transform(
-      point(local.x + root.origin.x, local.y, local.z),
-      point(pose.x, pose.y),
-      angle,
-    ),
+  return transform(
+    point(local.x + root.origin.x, local.y, local.z),
+    point(pose.x, pose.y),
+    angle,
   );
 }

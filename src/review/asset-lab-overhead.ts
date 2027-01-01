@@ -75,7 +75,7 @@ export function drawLabOverhead(view: LabView, a: LabAsset, state: LabState) {
   view.above.addChild(motion);
   const target = overheadTarget(a, state);
   if (target) {
-    const stream = createQuarryStream(frame, a.angle, cargoImpact(a, target));
+    const stream = createQuarryStream(frame, cargoImpact(a, target), materials);
     stream.position.set(a.x, a.y);
     view.above.addChildAt(stream, 0);
   }

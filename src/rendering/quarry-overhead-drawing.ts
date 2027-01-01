@@ -1,3 +1,4 @@
+import { quarryFlow } from './quarry-flow';
 import { GRAVEL } from './bulk-surface';
 import { gpuActive } from './gpu/gpu-routing';
 import {
@@ -6,11 +7,11 @@ import {
   createQuarryRoofOverlay,
   quarryPlantGround,
 } from './quarry-plant-drawing';
-import { Graphics, Container } from './scene';
+import { Container } from './scene';
 import { ModelLayer } from './model-layer';
 import { placedOverheadSilo } from './quarry-overhead-model';
 import { overheadPart } from './quarry-overhead-model';
-import { point, transform, project } from './modular/assembly';
+import { point, type Vec3 } from './modular/assembly';
 import type { PlacedPart } from './modular/assembly';
 import type { MaterialPalette } from './coal-materials';
 import type { QuarryLoadingFrame } from './quarry-overhead-state';
@@ -58,7 +59,7 @@ export function createOverheadMotion(
       box(
         x - 0.43 + (x === 0 ? frame.gate * 0.9 : 0),
         -0.43,
-        6.48,
+        6.5,
         0.86,
         0.86,
         0.045,
@@ -70,7 +71,7 @@ export function createOverheadMotion(
   ];
   const part = overheadPart('motion', shapes);
   paint(layer, [{ ...part, position: point(), angle }], materials);
-  paint(layer, visibleHopperWalls(angle), materials);
+  if (!gpuActive()) paint(layer, visibleHopperWalls(angle), materials);
   return layer;
 }
 function paint(
@@ -84,41 +85,30 @@ function paint(
 }
 export function createQuarryStream(
   frame: QuarryLoadingFrame,
-  angle: number,
-  target: { x: number; y: number },
+  target: Vec3,
+  materials: MaterialPalette,
 ) {
-  const g = new Graphics(),
-    outlet = project(transform(point(0, 0, 6.48), point(), angle));
-  if (frame.flow <= 0) return g;
-  for (let i = 0; i < 48; i++) {
-    const fall = (frame.time * 2.1 + i / 48) % 1;
-    if (i / 48 > frame.flow) continue;
-    const spread = (((i * 37) % 17) / 17 - 0.5) * (0.15 + fall * 0.16);
-    g.circle(
-      outlet.x + (target.x - outlet.x) * fall + spread,
-      outlet.y + (target.y - outlet.y) * fall,
-      0.028 + (i % 3) * 0.009,
-    ).fill(i % 2 ? 0xa2adb7 : 0x68737e);
-  }
-  return g;
+  const layer = new Container();
+  if (frame.flow > 0) paint(layer, quarryFlow(frame, target, true), materials);
+  return layer;
 }
 
 function stockSurfaces(frame: QuarryLoadingFrame, allStock: boolean) {
-  return [
-    ...[-4.5, 0, 4.5].map((x) => {
-      const z = 8 + (x === 0 || allStock ? frame.stock : 0.85) * 1.5;
-      return surface(
-        [
-          point(x - 1.88, -2.05, z),
-          point(x + 1.88, -2.05, z),
-          point(x + 1.88, 2.05, z),
-          point(x - 1.88, 2.05, z),
-        ],
-        GRAVEL.color,
-        GRAVEL.material,
-      );
-    }),
-  ];
+  return [-4.5, 0, 4.5].flatMap((x) => {
+    const fill = x === 0 || allStock ? frame.stock : 0.85;
+    if (fill <= 0) return [];
+    const z = 7.94 + fill * 1.28;
+    const crown = point(x + 0.06, 0.08, z + 0.45 * Math.min(1, fill * 4));
+    const rim = [
+      point(x - 1.96, -2.16, z),
+      point(x + 1.96, -2.16, z),
+      point(x + 1.96, 2.16, z),
+      point(x - 1.96, 2.16, z),
+    ];
+    return rim.map((q, i) =>
+      surface([q, rim[(i + 1) % 4], crown], GRAVEL.color, GRAVEL.material),
+    );
+  });
 }
 
 function visibleHopperWalls(angle: number) {
@@ -126,14 +116,12 @@ function visibleHopperWalls(angle: number) {
     .filter((p) => p.id.includes(':hopper:'))
     .map((p) => ({
       ...p,
-      shapes: gpuActive()
-        ? p.shapes
-        : [
-            p.shapes[Math.cos(angle) >= 0 ? 1 : 0],
-            ...(Math.abs(Math.sin(angle)) > 1e-6
-              ? [p.shapes[Math.sin(angle) > 0 ? 3 : 2]]
-              : []),
-          ],
+      shapes: [
+        p.shapes[Math.cos(angle) >= 0 ? 1 : 0],
+        ...(Math.abs(Math.sin(angle)) > 1e-6
+          ? [p.shapes[Math.sin(angle) > 0 ? 3 : 2]]
+          : []),
+      ],
     }));
 }
 

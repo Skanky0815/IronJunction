@@ -1,5 +1,6 @@
 import { gpuLift } from './gpu/gpu-routing';
-import { heightOffset } from './modular/assembly';
+import { animateLoading } from './loading-animation';
+import { quarryFlow } from './quarry-flow';
 import { RAIL_LEVEL } from './track-style';
 import { visibleNear } from './camera-transform';
 import { wagonCargoPoint } from './wagon-cargo-point';
@@ -8,10 +9,7 @@ import { Container } from './scene';
 import type { GameState } from '../shared/types';
 import type { CameraView, WorldContext } from './world-view-types';
 import { quarryPlants, type QuarryPlant } from './quarry-placement';
-import {
-  createOverheadMotion,
-  createQuarryStream,
-} from './quarry-overhead-drawing';
+import { createOverheadMotion } from './quarry-overhead-drawing';
 import { quarryWorldFrame } from './quarry-world-frame';
 import type { QuarryLoadingFrame } from './quarry-overhead-state';
 
@@ -25,31 +23,37 @@ export function createQuarryAnimation(ctx: WorldContext) {
     return changed;
   };
 }
+const reduced =
+  typeof matchMedia === 'function'
+    ? matchMedia('(prefers-reduced-motion: reduce)')
+    : undefined;
 function animateSite(ctx: WorldContext, site: QuarryPlant) {
   const { motion, stream } = createLayers(ctx, site);
+  const palette = { ...ctx.artwork.coal, ...ctx.artwork.platform };
   let key = '';
   let shapeKey = '';
   return (s: GameState, view: CameraView) => {
     const frame = quarryWorldFrame(s, site),
       visible = !!ctx.props.current.cabLook || onScreen(ctx, view, site);
     const changed = motion.visible !== visible;
-    motion.visible = stream.visible = visible;
-    ctx.element.dataset[site.building + 'Phase'] = frame.phase;
-    if (quarryPlants(ctx.network).length === 1)
-      ctx.element.dataset.quarryPhase = frame.phase;
-    const next = JSON.stringify([
-      frame.gate,
-      Math.round(frame.stock * 1000),
-      frame.flow ? frame.time : 0,
-    ]);
+    motion.visible = visible;
+    stream.visible = visible && !!frame.flow;
+    const detail =
+      !reduced?.matches && (view.scale >= 7 || !!ctx.props.current.cabLook);
+    markPhase(ctx, site, frame.phase);
+    const shape = frame.gate + '/' + Math.round(frame.stock * 1000);
+    const next =
+      shape + '/' + (frame.flow ? (detail ? frame.time : 'flow') : 'rest');
     if (!visible || key === next) return changed;
     key = next;
-    const shape = JSON.stringify([frame.gate, Math.round(frame.stock * 1000)]);
     if (shape !== shapeKey) {
       shapeKey = shape;
       gpuLift(site.z, () => paintMotion(ctx, motion, frame, site.angle));
     }
-    paintStream(stream, frame, site, s, frame.vehicleId);
+    if (frame.flow)
+      gpuLift(site.z, () =>
+        paintStream(stream, frame, site, s, detail, palette),
+      );
     return true;
   };
 }
@@ -81,25 +85,27 @@ function paintMotion(
 }
 function paintStream(
   stream: Container,
-  frame: QuarryLoadingFrame,
+  frame: ReturnType<typeof quarryWorldFrame>,
   site: QuarryPlant,
   s: GameState,
-  vehicleId?: string,
+  detail: boolean,
+  palette: Parameters<typeof animateLoading>[4],
 ) {
-  clear(stream);
-  if (!frame.flow) return;
-  if (!vehicleId) return;
-  const pose = vehiclePoses(s).find((p) => p.id === vehicleId);
-  if (!pose) return;
-  const offset = heightOffset(site.z);
-  stream.position.set(site.x + offset.x, site.y + offset.y);
-  const p = wagonCargoPoint(s.vehicles[vehicleId], pose),
-    up = heightOffset(RAIL_LEVEL);
-  stream.addChild(
-    createQuarryStream(frame, site.angle, {
-      x: p.x + up.x - site.x,
-      y: p.y + up.y - site.y,
-    }),
+  const id = frame.vehicleId;
+  if (!id) return;
+  const pose = vehiclePoses(s).find((q) => q.id === id);
+  if (!pose) {
+    stream.visible = false;
+    return;
+  }
+  const p = wagonCargoPoint(s.vehicles[id], pose);
+  const end = { x: p.x - site.x, y: p.y - site.y, z: p.z + RAIL_LEVEL };
+  animateLoading(
+    stream,
+    () => quarryFlow(frame, end, detail),
+    frame.time,
+    0,
+    palette,
   );
 }
 
@@ -114,4 +120,12 @@ function createLayers(ctx: WorldContext, site: QuarryPlant) {
   )!;
   world.addChildAt(motion, world.getChildIndex(foreground));
   return { motion, stream };
+}
+
+function markPhase(ctx: WorldContext, site: QuarryPlant, phase: string) {
+  const key = site.building + 'Phase';
+  if (ctx.element.dataset[key] === phase) return;
+  ctx.element.dataset[key] = phase;
+  if (quarryPlants(ctx.network).length === 1)
+    ctx.element.dataset.quarryPhase = phase;
 }

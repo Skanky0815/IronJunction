@@ -22,6 +22,23 @@ export function overheadSiloParts(): Part[] {
       overheadPart(`hopper:${i}`, hopper(), point(x)),
     ),
     overheadPart('walkway', walkway()),
+    overheadPart('bearers', [
+      ...[-6.75, -2.25, 2.25, 6.75].map((x) =>
+        box(x - 0.13, -2.83, 7.44, 0.26, 5.66, 0.24, 0x514735, 'sawmillBeam'),
+      ),
+      ...[-1, 1].map((s) =>
+        box(
+          -6.9,
+          s * 2.15 - 0.13,
+          7.68,
+          13.8,
+          0.26,
+          0.22,
+          0x62513d,
+          'sawmillBeam',
+        ),
+      ),
+    ]),
   ];
 }
 function supports() {
@@ -49,10 +66,20 @@ function hopper() {
     box(-2.1, -2.3, 7.9, 4.2, 0.16, 1.8, 0x89765a, 'sawmillBoard'),
     box(-2.1, 2.14, 7.9, 4.2, 0.16, 1.8, 0x89765a, 'sawmillBoard'),
     ...[-1, 1].map((side) =>
-      box(side * 2.02, -2.3, 7.9, 0.16, 4.6, 1.8, 0x89765a, 'sawmillBoard'),
+      box(
+        side * 2.02 - 0.08,
+        -2.3,
+        7.9,
+        0.16,
+        4.6,
+        1.8,
+        0x89765a,
+        'sawmillBoard',
+      ),
     ),
     ...hopperBottom(),
-    box(-0.4, -0.4, 6.5, 0.8, 0.8, 0.25, 0x514d43, 'iron'),
+    ...throat(),
+    ...straps(),
   ];
 }
 function hopperBottom() {
@@ -111,4 +138,25 @@ export function placedOverheadSilo(angle = 0) {
     position: transform(p.position, point(), angle),
     angle: p.angle + angle,
   }));
+}
+
+function throat() {
+  const z = OVERHEAD_CLEARANCE;
+  return [-1, 1].flatMap((s) => [
+    box(-0.44, s * 0.4 - 0.04, z + 0.05, 0.88, 0.08, 0.19, 0x423e37, 'iron'),
+    box(s * 0.4 - 0.04, -0.36, z + 0.05, 0.08, 0.72, 0.19, 0x423e37, 'iron'),
+    box(-0.48, s * 0.46 - 0.03, z, 1.88, 0.06, 0.095, 0x302f2b, 'iron'),
+    box(-0.48, s * 0.42 - 0.045, z + 0.18, 0.96, 0.09, 0.06, 0x71624e, 'iron'),
+  ]);
+}
+function straps() {
+  return [-1, 1].flatMap((s) => [
+    ...[7.94, 9.54].flatMap((z) => [
+      box(-2.14, s * 2.32 - 0.025, z, 4.28, 0.05, 0.11, 0x474639, 'iron'),
+      box(s * 2.12 - 0.025, -2.3, z, 0.05, 4.6, 0.11, 0x474639, 'iron'),
+    ]),
+    ...[-1.85, 0, 1.85].map((x) =>
+      box(x - 0.05, s * 2.315 - 0.02, 7.92, 0.1, 0.04, 1.78, 0x514839, 'iron'),
+    ),
+  ]);
 }
