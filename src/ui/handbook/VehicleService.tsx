@@ -147,10 +147,10 @@ function Maintenance() {
       </p>
       <p>
         Reparatur und Wartung gibt es nur im Lokschuppen. Die Lok muss
-        vollständig auf dem Standgleis im Wartungsbereich stehen. Wähle die
-        markierte Fläche mit „Fahrziel setzen“ oder starte „Reparieren“ im
-        Lokstatus, wenn die Lok bereits dort steht. Wähle die Lok im Schuppen
-        aus, um unter das Dach zu sehen.
+        vollständig auf dem Standgleis im Wartungsbereich stehen. Wähle das
+        Standgleis mit „Fahrziel setzen“ oder starte „Reparieren“ im Lokstatus,
+        wenn die Lok bereits dort steht. Wähle die Lok im Schuppen aus, um unter
+        das Dach zu sehen.
       </p>
       <p>
         Nach 4 Stunden Fahrt, 80 km oder bei weniger als 70 % Zustand ist die

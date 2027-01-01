@@ -23,7 +23,7 @@ const AREAS: [TrackAreaKind, string, string][] = [
   [
     'service',
     'Wartung',
-    'Gibt es ein Bahnbetriebswerk, wähle mit der Lok ohne Wagen den passenden Wartungsplatz. Am Mauszeiger siehst du vor dem Klick, welchen Dienst du dort starten kannst.',
+    'Wähle mit der Lok ohne Wagen den passenden Wartungsplatz. An der Drehscheibe bleiben die Standgleise ohne Farbfläche. Am Mauszeiger siehst du, welchen Dienst du dort starten kannst.',
   ],
 ];
 

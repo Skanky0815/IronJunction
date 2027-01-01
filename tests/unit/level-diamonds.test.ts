@@ -1,4 +1,13 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
+import { Graphics } from '../../src/rendering/scene';
+import {
+  drawTrackOverlays,
+  type FrameDraw,
+} from '../../src/rendering/world-view-overlays';
+import { markedServiceSpans } from '../../src/rendering/world-view-track-areas';
+import { westhafen } from '../../src/simulation/westhafen';
+import { tablePlan } from '../../src/simulation/level-depot';
+import { crossingLockReason } from '../../src/simulation/signalling';
 import { stationKeys } from '../../src/levels/catalog';
 import { stationDefinition } from '../../src/simulation/district';
 import { levelNetwork, straight } from '../../src/simulation/network-kit';
@@ -43,6 +52,51 @@ it('behält an beiden Hosenträgern ein Grenzzeichen je Seite und die Auswahl im
     expect(pickSelection(s, p, 20)).toEqual(selection);
     expect(pickSelection(s, { ...p, y: p.y - 12 }, 20)).not.toEqual(selection);
   }
+});
+
+it('sperrt den belegten Hosenträger ohne gelben Kreis', () => {
+  const s = westhafen();
+  const { crossing } = diamonds(s.network).find((d) => d.kind === 'scissors')!;
+  const { edgeId, distance } = crossing.members[0];
+  const train = s.consists.find((c) => c.id === 'hafenlok')!;
+  train.path = [{ edgeId, direction: 1 }];
+  train.head = distance + s.vehicles[train.vehicleIds[0]].length / 2;
+  expect(crossingLockReason(s, crossing.id)).toBeTruthy();
+  const g = new Graphics();
+  const circle = vi.spyOn(g, 'circle');
+  const p = crossingPoint(s.network, crossing);
+  drawTrackOverlays({
+    g,
+    s,
+    props: {},
+    element: { dataset: {} },
+  } as unknown as FrameDraw);
+  expect(circle.mock.calls.some(([x, y]) => x === p.x && y === p.y)).toBe(
+    false,
+  );
+});
+
+it('lässt Bühne und Standgleise frei und markiert normale Gleise weiterhin', () => {
+  const s = level.build();
+  const plan = tablePlan(s.network);
+  const marked = markedServiceSpans(s.network).map((span) => span.edgeId);
+  for (const bay of plan.bays) expect(marked).not.toContain(bay.track);
+  const g = new Graphics();
+  const selection = { kind: 'track', id: plan.edge };
+  const frame = {
+    g,
+    s,
+    props: { selection },
+    scale: 14,
+    element: { dataset: {} },
+  } as unknown as FrameDraw;
+  const stroke = vi.spyOn(g, 'stroke');
+  drawTrackOverlays(frame);
+  const highlight = expect.objectContaining({ color: 0xe6bc62 });
+  expect(stroke).not.toHaveBeenCalledWith(highlight);
+  selection.id = 'p3';
+  drawTrackOverlays(frame);
+  expect(stroke).toHaveBeenCalledWith(highlight);
 });
 
 function rotated() {

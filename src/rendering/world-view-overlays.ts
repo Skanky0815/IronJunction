@@ -1,6 +1,7 @@
 import { lockedSwitches } from '../simulation/signalling-conflicts';
+import { depot } from '../simulation/level-depot';
 import { crossingPoint, lanternBase } from './track-projection';
-import { hideCrossingBadge } from './tracks/slip/scissors';
+import { hideCrossingBadge, isScissors } from './tracks/slip/scissors';
 import type { CameraView } from './world-view-types';
 import { leverMarkerRadius } from './map-markers';
 import { switchLanternHead } from './switch-lantern-placement';
@@ -41,7 +42,10 @@ export function drawTrackOverlays(frame: FrameDraw) {
   if (hoveredLever && showSignals && interlockingSelected)
     drawLeverHighlight(frame, hoveredLever);
   drawCrossingIndicators(frame);
-  if (selection?.kind === 'track')
+  if (
+    selection?.kind === 'track' &&
+    selection.id !== depot(s.network)?.table?.edge
+  )
     highlight(g, s.network.edges[selection.id].geometry, frame.scale);
   element.dataset.hoveredRoute = props.hoveredRoute?.id ?? '';
   if (props.showRoutes && props.hoveredRoute && interlockingSelected)
@@ -118,7 +122,7 @@ function drawLeverHighlight(
 
 function drawCrossingIndicators({ g, s, props }: FrameDraw) {
   for (const c of s.network.crossings) {
-    if (c.slip) continue;
+    if (c.slip || isScissors(s.network, c)) continue;
     const point = crossingPoint(s.network, c);
     const locked = !!crossingLockReason(s, c.id),
       selected =

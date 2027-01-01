@@ -1,4 +1,5 @@
 import { networkLevel } from '../levels/catalog';
+import { depot } from '../simulation/level-depot';
 import { portalNodeId } from '../simulation/portals';
 import { nodeHeight } from '../simulation/track-height';
 import { loadingLayout } from './loading-layout';
@@ -45,9 +46,14 @@ export function spanPoints(network: Network, span: PullOutSpan) {
   );
 }
 
+export function markedServiceSpans(n: Network) {
+  const stands = new Set(depot(n)?.table?.bays.map((bay) => bay.track));
+  return [...serviceSpans(n), ...slagPitSpans(n)].filter(
+    (span) => !stands.has(span.edgeId),
+  );
+}
+
 const markings = memoByNetwork((n: Network) => {
-  const services = serviceSpans(n);
-  services.push(...slagPitSpans(n));
   const zones = loadingLayout(n).map(({ site, zone }) => ({
     ...zone,
     edgeId: site,
@@ -62,7 +68,7 @@ const markings = memoByNetwork((n: Network) => {
     zones: paths(zones),
     station: paths(stationTrackSpans(n)),
     operation: paths(operation),
-    service: paths(services),
+    service: paths(markedServiceSpans(n)),
     ends: trackEndPoints(n),
   };
 });
