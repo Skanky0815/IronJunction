@@ -74,7 +74,7 @@ function labParts(asset: LabAsset) {
   if (region) return regionalModel(region).placed;
   if (isLabG12(asset)) return placedG12Parts;
   if (asset.kind.startsWith('s10-model:')) return placedS10Parts;
-  if (asset.kind.startsWith('s101-model:')) return placedS101Parts;
+  if (/^s101(el)?-model:/.test(asset.kind)) return placedS101Parts;
   if (isLabS6(asset)) return placedS6Parts;
   if (asset.kind.startsWith('p42o-model:')) return passengerDrawing('p42o')[0];
   if (asset.kind.startsWith('viiiv1-model:')) return placedVIIIV1Parts;

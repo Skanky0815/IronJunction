@@ -200,6 +200,7 @@ const POINTS: Record<string, SteamPoints> = {
   'Preußische S 6': expressSteam(S6),
   'Preußische S 10': expressSteam(S10),
   'Preußische S 10.1': expressSteam(S101),
+  'Elsaß-Lothringische S 10.1': expressSteam(S101),
   'Preußische S 4': {
     part: 'engine',
     shift: S4.shift - S4.engineCenter,
@@ -293,7 +294,6 @@ export function steamPoints(v: Pick<Vehicle, 'model' | 'length'>) {
     }
   );
 }
-
 type Pose = Inclination & { x: number; y: number; angle: number };
 
 function placed(pose: Pose, shift: number, p: Vec3, side = 1): Vec3 {

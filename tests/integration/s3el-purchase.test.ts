@@ -1,6 +1,12 @@
+import { cityNumber } from '../../src/shared/t11-geometry';
+import { level as compound } from '../../src/test-levels/levels/s101el';
 import { classAssignment } from '../../src/simulation/locomotive-assignment';
-import { placedS3El, placedS4El } from '../../src/rendering/s3-elsass';
-import { S3, s3ServicePoints } from '../../src/shared/s3-geometry';
+import {
+  placedS101El,
+  placedS3El,
+  placedS4El,
+} from '../../src/rendering/s3-elsass';
+import { S101, S3, s3ServicePoints } from '../../src/shared/s3-geometry';
 import { assemblyAnchor } from '../../src/rendering/modular/assembly';
 import { offers } from '../../src/simulation/procurement';
 import { level } from '../../src/test-levels/levels/s3el';
@@ -21,13 +27,20 @@ import { cabEars } from '../../src/ui/sound/sound-ears';
 import { audibleLocos, exhaustKind } from '../../src/ui/sound/loco-hearing';
 import { axlesOf } from '../../src/ui/sound/rolling-axles';
 import { level as hot } from '../../src/test-levels/levels/s4el';
+it('spart die Nummern der Bauart von Borries aus', () => {
+  expect(cityNumber('s101el', 3, 'purchase')).toBe('S 10.1 · 1117');
+  expect(cityNumber('s101el', 3, 'service')).toBe('S 10.1 · 1300');
+});
 describe.each([
+  ['S 10.1', 1101, compound, placedS101El, 4],
   ['S 3', 201, level, placedS3El, 2],
   ['S 4', 401, hot, placedS4El, 4],
 ] as const)('%s', (series, first, scene, placed, beats) => {
+  const spec = series === 'S 10.1' ? S101 : S3;
+  const family = series === 'S 10.1' ? 's101' : 's3';
   const model = 'Elsaß-Lothringische ' + series;
   const number = (offset: number) => series + ' · ' + (first + offset);
-  it('kauft zwei Loks mit getrennten Dienstnummern und sieben Radsätzen', () => {
+  it('kauft zwei Loks mit getrennten Dienstnummern und passenden Radsätzen', () => {
     const s = loadingWorld();
     s.ledger.balance = 400000;
     s.ledger.totals.Fracht = 375000;
@@ -43,15 +56,15 @@ describe.each([
     expect(vs[0]).toMatchObject({
       purchaseCost: expect.any(Number),
       operatingCost: expect.any(Number),
-      water: 15000,
-      fuel: 5000,
+      water: spec === S101 ? 31500 : 15000,
+      fuel: spec === S101 ? 7000 : 5000,
     });
     expect(exhaustKind(vs[0])).toBe('express');
     const wheels = axlesOf(vs[0]);
-    expect(wheels).toHaveLength(7);
+    expect(wheels).toHaveLength(spec === S101 ? 9 : 7);
     expect(wheels).toEqual(
-      [...S3.tenderAxles, ...S3.drivers, ...S3.leading].map(
-        (x) => x + S3.shift,
+      [...spec.tenderAxles, ...spec.drivers, ...spec.leading].map(
+        (x) => x + spec.shift,
       ),
     );
     expect(offers().find((o) => o.model === model)).toMatchObject({
@@ -94,16 +107,16 @@ describe.each([
       'water-lid',
       'sand-lid',
     ]) {
-      const key = 's3:' + id;
+      const key = family + ':' + id;
       expect(rest.find((p) => p.id === key)).toBeDefined();
       expect(moved.find((p) => p.id === key)).not.toEqual(
         rest.find((p) => p.id === key),
       );
     }
     for (const kind of ['sand', 'coal', 'water'] as const) {
-      const [a] = s3ServicePoints(kind, 's3');
+      const [a] = s3ServicePoints(kind, family);
       const parts = placed(0, a.part);
-      const pos = assemblyAnchor(parts, 's3:' + a.part, a.id)!;
+      const pos = assemblyAnchor(parts, family + ':' + a.part, a.id)!;
       expect(pos.x).toBeCloseTo(a.position.x);
       expect(pos.z).toBeCloseTo(a.position.z);
     }

@@ -106,6 +106,7 @@ function levelZoom(
 }
 
 const isLargeTenderLevel = (level: string) =>
+  level === 's101el' ||
   level === 'p8-oldenburg' ||
   level === 'p8-mecklenburg' ||
   level === 'p31m' ||

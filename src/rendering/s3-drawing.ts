@@ -1,4 +1,10 @@
-import { s4ElDrawing, s3ElDrawing, s3ElNumber } from './s3-elsass';
+import { compoundSignZ } from './s101-details';
+import {
+  s101ElDrawing,
+  s4ElDrawing,
+  s3ElDrawing,
+  s3ElNumber,
+} from './s3-elsass';
 import {
   passengerDrawing,
   passengerLiveries,
@@ -56,7 +62,6 @@ import {
   type ExpressKey,
 } from '../shared/s3-geometry';
 import { t3WheelPlanes } from './t3-wheel-planes';
-
 export const S3_NUMBER = 'S 3 · 233';
 export const S3_PLAQUES: Plaque[] = [
   ['front', 6.1, 0.746, 2.31],
@@ -133,7 +138,7 @@ export const S10_PLAQUES: Plaque[] = [
 ];
 export const S101_NUMBER = 'S 10.1 · 1108';
 export const S101_PLAQUES: Plaque[] = [
-  ['front', S101.numberX, 1.045, S101.boilerZ - 0.4],
+  ['front', S101.numberX, 0.905, compoundSignZ],
   ['emblem', -1.182, 1.362, 2.205],
   ['cab', -1.182, 1.362, 1.855],
   ['emblem', -6.25, 1.38, tenEmblemZ],
@@ -209,6 +214,23 @@ export function createS10(
   number = S10_NUMBER,
 ) {
   return createS3(materials, angle, side, variant, number, 's10');
+}
+export function createS101El(
+  materials: MaterialPalette,
+  angle = 0,
+  side = false,
+  variant: G3Variant = 'model',
+  number = 'S 10.1 · 1101',
+) {
+  return createS3(
+    materials,
+    angle,
+    side,
+    variant,
+    number,
+    's101',
+    s101ElDrawing,
+  );
 }
 export function createS101(
   materials: MaterialPalette,

@@ -40,6 +40,7 @@ import {
   createS52,
   createS6,
   createS10,
+  createS101El,
   createS101,
 } from './s3-drawing';
 import { createG10l, createG10El } from './g10l-drawing';
@@ -108,6 +109,7 @@ const modelKeys = {
   'Preußische S 6': 's6',
   'Preußische S 10': 's10',
   'Preußische S 10.1': 's101',
+  'Elsaß-Lothringische S 10.1': 's101',
   'Sächsische VIII V1': 'viiiv1',
   'Sächsische XII H2': 'xiih2',
   'Preußische P 4.1': 'p41',
@@ -181,6 +183,7 @@ function placePart(
 }
 
 function drawing(v: Vehicle, key: ReturnType<typeof modelKey>) {
+  if (v.model === 'Elsaß-Lothringische S 10.1') return createS101El;
   if (v.model === 'Mecklenburgische P 3.1') return createP31M;
   return v.model === 'Mecklenburgische G 3'
     ? createG3M

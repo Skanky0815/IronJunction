@@ -25,6 +25,18 @@ export const passengerRows: [
 ][] = [
   [
     {
+      ...schnellzugRows.find((r) => r.key === 's101')!,
+      key: 's101el',
+      serial: '1101',
+      since: 1913,
+      built: 5,
+      info: 'Die E.L. beschaffte die Nummern 1101 bis 1104 und 1117 mit Vierzylinder-Verbundtriebwerk der Bauart de Glehn für schwere Schnellzüge.',
+      assumed: ['Dienstmasse', 'Tenderbauart', 'Leistung'],
+    },
+    'elsass',
+  ],
+  [
+    {
       ...personenzugRows.find((r) => r.key === 'p8')!,
       key: 'p8-oldenburg',
       serial: p8Numbers.oldenburg.split(' · ')[1],

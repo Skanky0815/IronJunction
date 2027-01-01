@@ -1,3 +1,4 @@
+import { compoundFireboxSide } from './s101-details';
 import { sidePrism } from './g3-shapes';
 import { S101, compoundApronZ } from '../shared/s3-geometry';
 import { point as p } from './modular/assembly';
@@ -51,7 +52,7 @@ export function frontSkirt(s: number) {
     ...skirt.slice(1).flatMap((_, i) => skirtBand(s, i)),
     ...skirtEnd(s, 2),
     ...skirtEnd(s, 3),
-    box(hatchLeft, s * 0.83 - 0.025, 1.96, 0.44, 0.05, 0.32, c.darkRed),
+    box(hatchLeft, s * 0.95 - 0.025, 1.96, 0.44, 0.05, 0.32, c.black),
     surface(
       [
         p(7.18, s * 1.117, 1.98),
@@ -203,58 +204,8 @@ export function compoundFirebox() {
       0.64,
       c.green,
     ),
-    ...[-1, 1].flatMap((s) => fireboxSide(s, x)),
+    ...[-1, 1].flatMap(compoundFireboxSide),
   ];
-}
-
-function fireboxSide(s: number, x: number) {
-  const y = s * 0.97;
-  return [
-    ...sidePrism(
-      [
-        [-0.325, 1.63],
-        [-0.325, 2.46],
-        [x + 0.17, 2.46],
-        [x + 0.68, 2.02],
-        [x + 0.38, 1.77],
-        [x - 0.66, 1.63],
-      ],
-      s * 0.635,
-      s * 0.691,
-      c.green,
-    ),
-    box(-0.32, y - 0.048, 1.61, x + 1.23, 0.096, 0.105, c.green),
-    box(0.05, y - 0.092, 1.715, 1.04, 0.184, 0.165, c.black),
-    ...washoutFittings(s, x),
-    ...archPlate(s, x),
-  ];
-}
-function washoutFittings(s: number, x: number) {
-  return [
-    ...[0.18, 0.43, 0.68, 0.93].map((a) =>
-      tube(p(a, s * 0.79, 1.89), p(a, s * 1.04, 1.89), 0.046, c.motion),
-    ),
-    ...[0.03, 0.31, 0.89, 1.22, x + 0.42].flatMap((a) => [
-      tube(p(a, s * 0.68, 2.17), p(a, s * 0.79, 2.17), 0.062, c.motion),
-      tube(p(a, s * 0.79, 2.17), p(a, s * 0.805, 2.17), 0.032, c.greenLight),
-    ]),
-    ...[0.31, 0.89].map((a) =>
-      tube(p(a, s * 0.79, 2.17), p(a, s * 0.96, 1.86), 0.018, c.black),
-    ),
-  ];
-}
-
-function archPlate(s: number, x: number) {
-  const edge = (i: number, r: number) => {
-    const a = Math.PI / 2 + s * (i - 4) * 0.11;
-    return p(x + r * Math.cos(a), s * 0.941, S101.radius + r * Math.sin(a));
-  };
-  return Array.from({ length: 8 }, (_, i) =>
-    surface(
-      [edge(i, 0.955), edge(i + 1, 0.955), edge(i + 1, 1.023), edge(i, 1.023)],
-      c.brass,
-    ),
-  );
 }
 
 function leadingBlock() {

@@ -54,6 +54,8 @@ export const s52Vehicle = () =>
 export const s6Vehicle = () => preview('Preußische S 6', 's6-624', 'S 6 · 624');
 export const s10Vehicle = () =>
   preview('Preußische S 10', 's10-1008', 'S 10 · 1008');
+export const s101ElVehicle = () =>
+  preview('Elsaß-Lothringische S 10.1', 's101el-1101', 'S 10.1 · 1101');
 export const s101Vehicle = () =>
   preview('Preußische S 10.1', 's101-1108', 'S 10.1 · 1108');
 

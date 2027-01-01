@@ -1,10 +1,12 @@
+import { compoundSignZ } from './s101-details';
+import { stripePaint } from './prussian-stripe';
+import { S3, S101, tenEmblemZ } from '../shared/s3-geometry';
 import { boiler } from './s3-body';
 import { cylinder } from './s3-frame';
 import type { Part } from './modular/assembly';
 import { enginePaint, elsassPaint } from './engine-paint';
-import { placedS3Parts } from './s3-model';
+import { placedS3Parts, placedS101Parts } from './s3-model';
 import { axleSupports } from './s3-oldenburg';
-import { S3 } from '../shared/s3-geometry';
 import { G3 as c } from './g3-spec';
 import { point as p } from './modular/assembly';
 import { tube } from './platform-primitives';
@@ -72,3 +74,29 @@ export const s3ElDrawing = regional(false);
 export const s4ElDrawing = regional(true);
 export const placedS3El = s3ElDrawing[0];
 export const placedS4El = s4ElDrawing[0];
+
+export const placedS101El: typeof placedS101Parts = (
+  angle,
+  variant,
+  motion,
+  moving,
+) =>
+  placedS101Parts(angle, variant, motion, moving).map((part) => ({
+    ...part,
+    shapes: part.shapes
+      .filter((q) => !panelPaint(q.color) && !stripePaint(q.color))
+      .map((q) => paint(part.id.endsWith(':rim'), q)),
+  }));
+
+const compoundSigns: Plaque[] = [
+  ['front', S101.numberX, 0.905, compoundSignZ],
+  ['imperial', -1.182, 1.362, 2.205],
+  ['cab', -1.182, 1.362, 1.855, { text: 'S 10.1', height: 0.115 }],
+  ['tender', -6.25, 1.38, tenEmblemZ, { text: 'E.L.', height: 0.18 }],
+];
+export const s101ElDrawing = [
+  placedS101El,
+  (a: number, m: G3Motion, v: G3Variant) =>
+    placedS101El(a, v, m, true).filter((part) => part.shapes.length),
+  compoundSigns,
+] as const;

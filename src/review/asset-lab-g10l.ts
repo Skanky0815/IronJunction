@@ -56,6 +56,7 @@ import {
   s52Vehicle,
   s6Vehicle,
   s10Vehicle,
+  s101ElVehicle,
   s101Vehicle,
 } from './s3-vehicle';
 import { Container } from '../rendering/scene';
@@ -129,6 +130,11 @@ const families = {
   s3: { name: 'S 3', tender: '3 T 15', vehicle: s3Vehicle },
   s6: { name: 'S 6', tender: '2’2’ T 21,5', vehicle: s6Vehicle },
   s10: { name: 'S 10', tender: '2’2’ T 31,5', vehicle: s10Vehicle },
+  s101el: {
+    name: 'E.L. S 10.1',
+    tender: '2’2’ T 31,5',
+    vehicle: s101ElVehicle,
+  },
   s101: { name: 'S 10.1', tender: '2’2’ T 31,5', vehicle: s101Vehicle },
   p42: { name: 'P 4.2', tender: '2’2’ T 16', vehicle: p42Vehicle },
   p31m: { name: 'M.F.F.E. · P 3.1', tender: '3 T 12', vehicle: p31MVehicle },
@@ -185,6 +191,7 @@ export function g10lCatalogue(
   return tenderCatalogue(familyType, key, name, tender, vehicle);
 }
 function tenderType(type: keyof typeof families) {
+  if (type === 's101el') return 's101';
   if (type === 'p31m') return 'p31';
   if (type === 'p2m') return 'p2';
   if (type === 'g10-elsass') return 'g10l';
@@ -193,7 +200,7 @@ function tenderType(type: keyof typeof families) {
 function tenderCatalogue(
   type: Exclude<
     keyof typeof families,
-    'p31m' | 'p2m' | 's3el' | 's4el' | 'g10-elsass'
+    'p31m' | 'p2m' | 's3el' | 's4el' | 's101el' | 'g10-elsass'
   >,
   key: string,
   name: string,
@@ -288,7 +295,10 @@ function labDrawing(asset: LabAsset) {
 function labExpress(asset: LabAsset) {
   if (isLabS6(asset)) return express.createS6;
   if (asset.kind.startsWith('s10-model:')) return express.createS10;
-  if (asset.kind.startsWith('s101-model:')) return express.createS101;
+  if (asset.kind === 'loco:s101el' || asset.kind.startsWith('s101el-model:'))
+    return express.createS101El;
+  if (asset.kind === 'loco:s101' || asset.kind.startsWith('s101-model:'))
+    return express.createS101;
   if (asset.kind.startsWith('viiiv1-model:')) return express.createVIIIV1;
   if (asset.kind.startsWith('xiih2-model:')) return express.createXIIH2;
   if (asset.kind.startsWith('p41-model:')) return express.createP41;

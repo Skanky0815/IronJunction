@@ -1,3 +1,4 @@
+import { innerDeck } from './s101-details';
 import { gerdaUnderframe } from './s52o-frame';
 import { oldenburgDetails } from './s3-oldenburg';
 import * as aprons from './s3-aprons';
@@ -237,6 +238,7 @@ function side(s: number, family: ExpressKey) {
     ...brakes(
       s,
       drivers.map((x) => x + radius - 0.99),
+      family === 's101',
     ),
   ];
 }
@@ -253,10 +255,11 @@ function underCab(s: number) {
     ),
   ];
 }
-function brakes(s: number, drivers: number[]) {
+function brakes(s: number, drivers: number[], compound: boolean) {
+  const pad = compound ? c.darkRed : c.black;
   return [
     ...drivers.flatMap((x) => [
-      box(x + 1.01, s * 0.78 - 0.08, 0.79, 0.07, 0.16, 0.39, c.black),
+      box(x + 1.01, s * 0.78 - 0.08, 0.79, 0.07, 0.16, 0.39, pad),
       tube(
         point(x + 0.93, s * 0.92, 0.39),
         point(x + 1.04, s * 0.92, 1.42),
@@ -291,6 +294,7 @@ export function frame(family: ExpressKey) {
   return [
     g3Part('frame', [
       ...axles(drivers, radius),
+      ...(family === 's101' ? innerDeck() : []),
       ...axles(leading, leadingRadius(family)),
       box(5.36 + dx, -0.62, 0.7, 0.48, 1.24, 0.4, c.darkRed),
       ...[-1, 1].flatMap((s) => side(s, family)),

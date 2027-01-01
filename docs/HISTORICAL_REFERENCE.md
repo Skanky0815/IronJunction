@@ -1730,3 +1730,7 @@ Die [Bestandsliste](https://de.wikipedia.org/wiki/Liste_der_mecklenburgischen_Lo
 ### Oldenburgische P 8 (#426)
 
 Die [Chronik des Bw Oldenburg](https://www.bahnstatistik.de/Bw/OdgH.htm) nennt den 6. Februar 1922 als Zugang von 290 und 291 (Hanomag 9680 und 9681, Baujahr 1921). Die [fünf Maschinen 290–294](https://de.wikipedia.org/wiki/Liste_der_Lokomotiven_und_Triebwagen_der_Gro%C3%9Fherzoglich_Oldenburgischen_Eisenbahn) gehören in die Nachperiode. Nr. 290 zeigt die preußische P 8 mit 2’2’ T 21,5. Tenderbauart und grüne Lackierung sind Annahmen. Die G.O.E.-Schilder an Führerhaus und Tender übertragen bewusst den Länderbahnstil der Oldenburger S 3 und P 4.1 auf die erst 1922 gelieferten Maschinen.
+
+### Elsaß-Lothringische S 10.1 (#431)
+
+Die [Bestandsliste](https://de.wikipedia.org/wiki/Liste_der_Lokomotiven_in_Elsa%C3%9F-Lothringen_1871%E2%80%931938) nennt 17 Maschinen von 1913–1915. Die [Bauartübersicht](https://de.wikipedia.org/wiki/Preu%C3%9Fische_S_10) ordnet 1101–1104 und 1117 der Ausführung de Glehn zu. Die 1101 übernimmt das Zweiachstriebwerk der Bauart 1911. Die [französische Baureihenbeschreibung](https://fr.wikipedia.org/wiki/S10_AL_et_ex-Prusse) nennt 31,5 m³ Wasser. Die genaue Ausführung des Tenders der 1101 bleibt offen. Nach den fünf historischen Nummern folgt eine Spielreihe ab 1300. Stehkessel, Kohlenkasten, Verstärkungsleisten und obere Laterne orientieren sich an [Vergleichsfotos der preußischen Bauart 1911](https://loco-info.com/locomotive/12930?lng=de&t=). Lackierung und Schilder folgen den E.L.-Modellen S 3 und S 4.

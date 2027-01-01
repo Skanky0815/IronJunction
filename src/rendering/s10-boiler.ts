@@ -1,3 +1,4 @@
+import { compoundSignZ, upperLamp } from './s101-details';
 import { rodChain } from './flat-rod';
 import { expressGeometry } from '../shared/s3-geometry';
 import { point } from './modular/assembly';
@@ -52,11 +53,12 @@ function lowerFirebox(axle: number) {
     ]),
   ];
 }
-function door(key: Ten) {
+function door(key: Ten, compound: boolean) {
   const { doorX: x, boilerZ: z } = expressGeometry[key];
   const at = (d: number) => point(x + d, 0, z);
   return g3Part('smokebox-door', [
     ...doorFace(x, z),
+    ...(compound ? upperLamp() : []),
     tube(at(0.22), at(0.37), 0.073, c.gearSteel),
     tube(
       point(x + 0.34, 0, z - 0.18),
@@ -80,7 +82,7 @@ function door(key: Ten) {
     ),
   ]);
 }
-function pipes(key: Ten, s: number) {
+function pipes(key: Ten, s: number, compound: boolean) {
   const {
     numberX,
     doorX,
@@ -89,17 +91,21 @@ function pipes(key: Ten, s: number) {
   } = expressGeometry[key];
   const y = s * 0.965,
     rail = boilerZ + 0.3,
-    sign = boilerZ - (key === 's10' ? 0.39 : 0.4);
+    sign = compound ? compoundSignZ : boilerZ - (key === 's10' ? 0.39 : 0.4);
   return g3Part('pipes:' + s, [
     tube(point(-0.33, y, rail), point(doorX - 0.06, y, rail), 0.023, c.black),
     ...[0.26, 1.91, 3.05, 4.52, 5.75, doorX - 1.9, doorX - 0.09].map((x) =>
       tube(point(x, s * 0.58, rail - 0.08), point(x, y, rail), 0.019, c.black),
     ),
     ...feed(s),
-    ...reverser(s, x, key),
+    ...(compound && s > 0 ? [] : reverser(s, x, key, compound)),
     tube(
-      point(numberX, s * 0.62, sign),
-      point(numberX, s * (key === 's10' ? 1.002 : 1.042), sign),
+      point(numberX, s * (compound ? 0.56 : 0.62), sign),
+      point(
+        numberX,
+        s * (compound ? 0.9 : key === 's10' ? 1.002 : 1.042),
+        sign,
+      ),
       0.086,
       c.black,
     ),
@@ -108,11 +114,12 @@ function pipes(key: Ten, s: number) {
   ]);
 }
 export function tenEngine(key: Ten) {
+  const compound = key === 's101';
   return [
     boiler(key),
-    door(key),
-    pipes(key, -1),
-    pipes(key, 1),
+    door(key, compound),
+    pipes(key, -1, compound),
+    pipes(key, 1, compound),
     g3Part(
       'pump',
       (key === 's10' ? [-1, 1] : [-1]).flatMap((s) => frontPump(key, s)),
@@ -218,7 +225,7 @@ function feed(s: number) {
   );
 }
 
-function reverser(s: number, x: number, key: Ten) {
+function reverser(s: number, x: number, key: Ten, compound: boolean) {
   return rodChain(
     [
       point(-0.32, s * 0.94, 2.62),
@@ -226,8 +233,8 @@ function reverser(s: number, x: number, key: Ten) {
       point(x - 2.47, s * 0.94, 2.23),
       point(x - 2.13, s * 0.94, expressGeometry[key].deck),
     ],
-    c.steel,
-    0.035,
+    compound ? c.greenLight : c.steel,
+    compound ? 0.022 : 0.035,
   );
 }
 

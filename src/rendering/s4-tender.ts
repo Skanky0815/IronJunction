@@ -1,3 +1,4 @@
+import { tankStraps } from './s101-details';
 import { passengerTender } from './p42-tender';
 import { compoundNeck, compoundRear } from './s101-fittings';
 import { tenTenderFrame } from './s10-tender-frame';
@@ -101,8 +102,8 @@ function largeTender(back: number, spec: typeof S4) {
   const { rear, water, coal } = spec;
   const top = water.z - 0.15,
     compound = 'drive' in spec && spec.drive === 1,
-    start = compound ? -8.52 : -8.07,
-    h = coal.z - 0.01;
+    start = compound ? -8.03 : -8.07,
+    h = coal.z - (compound ? 0.19 : 0.01);
   return [
     g3Part(
       'tender-body',
@@ -119,6 +120,7 @@ function largeTender(back: number, spec: typeof S4) {
         ),
         box(start, -1.19, top, 0.08, 2.38, h - top, c.green),
         box(-3.01, -1.19, top, 0.08, 2.38, h - top - 0.17, c.green),
+        ...(compound ? sides.flatMap(tankStraps) : []),
         ...sides.flatMap((s) => tankSide(s, back, start, top, h, compound)),
       ],
       'tender',
@@ -178,7 +180,7 @@ function tankSide(
         ),
       ),
     ...bunker(s, start, top, h),
-    ...coalPile(s, start, h),
+    ...coalPile(s, start, h, compound),
   ];
 }
 function bunker(s: number, start: number, top: number, h: number) {
@@ -210,11 +212,11 @@ function bunker(s: number, start: number, top: number, h: number) {
     tube(point(-3.61, y, h), point(-2.93, y, h - 0.17), 0.02, c.black),
   ];
 }
-function coalPile(s: number, start: number, h: number) {
+function coalPile(s: number, start: number, h: number, compound: boolean) {
   const rows = [
     [start + 0.01, h - 0.12, h - 0.17],
     [-6.66, h - 0.04, h - 0.13],
-    [-5.54, h + 0.01, h - 0.13],
+    [-5.54, h + (compound ? 0.19 : 0.01), h - 0.13],
     [-3.71, h - 0.08, h - 0.17],
     [-2.97, h - 0.25, h - 0.28],
   ];
@@ -223,8 +225,20 @@ function coalPile(s: number, start: number, h: number) {
   return rows
     .slice(1)
     .flatMap((_, i) => [
-      surface([peak(i), peak(i + 1), edge(i)], c.black),
-      surface([edge(i), peak(i + 1), edge(i + 1)], c.black),
+      surface(
+        s > 0
+          ? [peak(i), peak(i + 1), edge(i)]
+          : [edge(i), peak(i + 1), peak(i)],
+        0x30352b,
+        'coal',
+      ),
+      surface(
+        s > 0
+          ? [edge(i), peak(i + 1), edge(i + 1)]
+          : [edge(i + 1), peak(i + 1), edge(i)],
+        0x30352b,
+        'coal',
+      ),
     ]);
 }
 

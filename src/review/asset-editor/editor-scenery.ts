@@ -6,7 +6,11 @@ import {
 import { g3Finish } from '../../rendering/g3-livery';
 import { g81Finish } from '../../rendering/g81-livery';
 import { elFinish } from '../../rendering/elsass-freight';
-import { placedS3El, placedS4El } from '../../rendering/s3-elsass';
+import {
+  placedS101El,
+  placedS3El,
+  placedS4El,
+} from '../../rendering/s3-elsass';
 import { T161_EL } from '../../shared/t161-geometry';
 import { regionalKeys, t3Regions } from '../../shared/t3-regional';
 import { placedVib } from '../../rendering/vib-model';
@@ -90,7 +94,6 @@ import { placedBlockPostParts } from '../../rendering/block-post-model';
 import { WATER_CRANE } from '../../rendering/water-crane-model';
 import { baseAsset } from './editor-base';
 import type { EditorAsset, EditorCategory } from './editor-assets';
-
 type Builder = (variant: string) => PlacedPart[];
 const LOCOS: [string, string, Builder][] = [
   ['t3', 'T 3', () => placedT3Parts()],
@@ -275,6 +278,7 @@ const LOCOS: [string, string, Builder][] = [
   ['p41', 'P 4.1', () => placedP41Parts()],
   ['p41o', 'Oldenburg · P 4.1', () => placedP41OParts()],
   ['s52o', 'Oldenburg · S 5.2', () => placedS52OParts()],
+  ['s101el', 'E.L. · S 10.1', () => placedS101El()],
   ['s4el', 'E.L. · S 4', () => placedS4El()],
   ['s3el', 'E.L. · S 3', () => placedS3El()],
   ['s3o', 'Oldenburg · S 3', () => placedS3OParts()],
@@ -302,10 +306,8 @@ const LOCOS: [string, string, Builder][] = [
   ['p35n', 'P 3/5 N', () => placedP35n()],
   ['s36', 'S 3/6', () => placedS36()],
 ];
-
 const keys = (variants: object) =>
   Object.keys(variants).map((id) => ({ id, label: id }));
-
 type Row = [string, string, EditorCategory, object, Builder];
 const SCENERY: Row[] = [
   [

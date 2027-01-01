@@ -53,6 +53,10 @@ function alsaceGoodsNumber(key: string, offset: number) {
   if (key === 'g12-elsass') return 'G 12 · ' + (5563 + offset);
 }
 function alsaceNumber(key: string, offset: number) {
+  if (key === 's101el')
+    return (
+      'S 10.1 · ' + ([1101, 1102, 1103, 1104, 1117][offset] ?? 1295 + offset)
+    );
   if (key === 's4el') return 'S 4 · ' + (401 + offset);
   if (key === 's3el') return 'S 3 · ' + (201 + offset);
   if (key === 't18-elsass')
@@ -336,7 +340,6 @@ export function t11ServicePoints(
     position: { ...inlet, y: inlet.y * side },
   }));
 }
-
 function inletPoint(key: keyof typeof cityOffsets, kind: 'water' | 'coal') {
   if (key === 't4m') return t4mInlets[kind];
   if (key === 'sivt') return sivtInlets[kind];
@@ -370,7 +373,6 @@ export const T11_SAND_INLET = {
   y: 0,
   z: 3.535,
 };
-
 export const t8CoalInlet = (side: number) => ({
   x: T8_CAB.front + 0.61,
   y: side * 0.97,
