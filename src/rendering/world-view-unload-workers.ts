@@ -210,6 +210,8 @@ function materialDetail(frame: FrameDraw, o: CargoOrder) {
     ![
       'Vieh',
       'Pferde',
+      'Teer',
+      'Petroleum',
       'Schienen',
       'Gebrannter Kalk',
       'Schotter',

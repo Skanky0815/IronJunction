@@ -1,5 +1,8 @@
 import { A2_MODEL } from '../../shared/a2';
-import { CARGO_DOOR_SECONDS } from '../../simulation/cargo-doors';
+import {
+  CARGO_DOOR_SECONDS,
+  cargoDoorStates,
+} from '../../simulation/cargo-doors';
 import { transferPreview } from '../../test-levels/transfer-preview';
 import { tankPumping } from '../../shared/tank-pumping';
 import type { CargoOrder } from '../../shared/types';
@@ -41,12 +44,9 @@ function nearby(ears: Ears, at: Point, name: Activity, weight: number) {
 }
 
 function handling(o: CargoOrder, at: Point, emit: Emit, cattle: boolean) {
-  const share = 1 - o.remaining / o.duration;
   if (o.commodity === 'Petroleum' || o.commodity === 'Teer') {
-    if (tankPumping(share)) {
-      emit(at, 'water', o.commodity === 'Teer' ? 0.32 : 0.56);
-      emit(at, 'winch', 0.42, { rate: 0.63 });
-    }
+    emit(at, 'water', o.commodity === 'Teer' ? 0.32 : 0.56);
+    emit(at, 'winch', 0.42, { rate: 0.63 });
     return;
   }
   if (o.commodity === 'Weißblech') return emit(at, 'cart', 0.6);
@@ -70,6 +70,14 @@ function handling(o: CargoOrder, at: Point, emit: Emit, cattle: boolean) {
   emit(at, cargoSound(o.commodity), 1);
 }
 
+function pumpConnected(s: GameState, o: CargoOrder) {
+  if (o.commodity !== 'Petroleum' && o.commodity !== 'Teer') return true;
+  return (
+    tankPumping(1 - o.remaining / o.duration) &&
+    !!cargoDoorStates(s).get(o.vehicleId)?.doorSide
+  );
+}
+
 function loading(s: GameState, poses: Poses, emit: Emit) {
   for (const order of s.orders) {
     if (order.phase !== 'working') continue;
@@ -77,7 +85,7 @@ function loading(s: GameState, poses: Poses, emit: Emit) {
     const preview = __TEST_LEVELS__ && order.vehicleId === 'umschlag-probe';
     if (!id || (!preview && cargoWaitReason(s, order))) continue;
     const at = poses.find((p) => p.id === order.vehicleId && !p.offstage);
-    if (!at) continue;
+    if (!at || !pumpConnected(s, order)) continue;
     const crane = boardCraneOrder(s, order) || logCraneOrder(order);
     if (!crane)
       handling(
@@ -111,7 +119,13 @@ function indoorWork(s: GameState, site: IndustryState) {
       (o.operation === 'load' ? o.from : o.to) === site.id &&
       !cargoWaitReason(s, o),
   );
-  return order && cargoSound(order.commodity);
+  if (!order || !pumpConnected(s, order)) return;
+  if (
+    order.commodity === 'Vieh' &&
+    s.vehicles[order.vehicleId]?.model === A2_MODEL
+  )
+    return 'cow';
+  return cargoSound(order.commodity);
 }
 
 function indoors(s: GameState, id: Works): IndustrySound[] {

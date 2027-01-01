@@ -1,3 +1,4 @@
+import { mineralFeed } from './mineral-feed';
 import { mineralStream } from './quarry-flow';
 import { reachingPose } from './gang-poses';
 import { rockOf } from './bulk-surface';
@@ -111,6 +112,8 @@ export function bulkTransfer(
     part('hopper', tower(lift)),
     part('outlet', hopper(kind), lift),
   ];
+  if (kind === 'gravel' || kind === 'limestone')
+    parts.push(...mineralFeed(kind, time, active));
   if (active) parts.push(...fall(kind, lift, time, bottom));
   return [
     ...parts,

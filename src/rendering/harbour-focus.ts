@@ -9,7 +9,7 @@ import type { WorldContext } from './world-view-types';
 
 export function focusHarbour(ctx: WorldContext, camera: Camera, level: string) {
   if (
-    /^umschlag-(vieh|rinder|pferde|schotter|schienen|kalkstein|kalk)(-gedreht)?$/.test(
+    /^umschlag-(petroleum|teer|vieh|rinder|pferde|schotter|schienen|kalkstein|kalk)(-gedreht)?$/.test(
       level,
     )
   )
@@ -61,26 +61,42 @@ function focusPasture(ctx: WorldContext, camera: Camera, level: string) {
   return true;
 }
 
-function focusMaterials(ctx: WorldContext, camera: Camera, level: string) {
-  const wagon = vehiclePoses(ctx.props.current.state)[0];
-  if (!wagon) return false;
+function transferView(level: string, wagon: { x: number; y: number }) {
   const kind = level.split('-')[1];
   const rails = kind === 'schienen';
+  const pump = kind === 'petroleum' || kind === 'teer';
+  const stone = kind === 'schotter' || kind === 'kalkstein';
   const yard = ['vieh', 'rinder', 'pferde'].includes(kind);
-  const dx = yard ? 0.6 : rails || kind === 'kalk' ? 0 : 2.6;
+  const dx = stone ? -3.1 : pump ? 0.85 : yard ? 0.6 : 0;
   const center = {
     x:
       wagon.x +
       (kind === 'pferde' ? (level.endsWith('-gedreht') ? 0 : -1) : dx),
-    y: wagon.y + (kind === 'pferde' ? -5.1 : yard ? -4.2 : 0.6),
+    y:
+      wagon.y +
+      (kind === 'pferde' ? -5.1 : yard ? -4.2 : pump || stone ? -2.05 : 0.6),
   };
-  const extent = rails || kind === 'pferde' ? 18 : 15;
+  const extent = rails || kind === 'pferde' ? 18 : pump ? 11 : 15;
+  return { center, extent, rails, pump, yard, stone };
+}
+
+function focusMaterials(ctx: WorldContext, camera: Camera, level: string) {
+  const wagon = vehiclePoses(ctx.props.current.state)[0];
+  if (!wagon) return false;
+  const { center, extent, rails, pump, yard, stone } = transferView(
+    level,
+    wagon,
+  );
   const { clientWidth: w, clientHeight: h } = ctx.element;
-  camera.focus(center, Math.min(64, w / (rails ? 23 : 19), h / extent), true);
+  camera.focus(
+    center,
+    Math.min(64, w / (rails ? 23 : pump ? 13 : 19), h / extent),
+    true,
+  );
   turnView(
     ctx,
     camera,
-    Math.PI - (yard ? -0.26 : rails ? 0.21 : 0.51),
+    Math.PI - (yard || pump || stone ? -0.26 : rails ? 0.21 : 0.51),
     center,
     0.64,
   );

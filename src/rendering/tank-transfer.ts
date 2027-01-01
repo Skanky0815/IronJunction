@@ -1,3 +1,4 @@
+import { pressure, storage, tarStorage } from './pump-station';
 import { tankPumping } from '../shared/tank-pumping';
 export { tankPumping };
 import { wheelRing } from './goods-wagon-primitives';
@@ -184,18 +185,21 @@ export function tankTransfer(
   rise: number,
   progress: number,
   outletX = 0,
+  still = false,
 ): PlacedPart[] {
   const q = nozzle(rise, progress);
-  const wheel = flywheel(rotation(elapsed, progress, loading));
+  const angle = still ? 0 : rotation(elapsed, progress, loading);
   return [
     part('pump', pump, outletX),
-    part('flywheel', wheel, outletX),
+    part('storage', tar ? tarStorage : storage, outletX),
+    part('gauge', pressure(angle, tankPumping(progress)), outletX),
+    part('flywheel', flywheel(angle), outletX),
     part('coupling', fittings(q, tar), outletX),
     part('hose', hose(q, tar), outletX),
     ...operator(
       q,
       outletX,
-      tankPumping(progress)
+      !still && tankPumping(progress)
         ? (elapsed * (Math.min(progress, 1 - progress) - 0.12)) / progress
         : 0,
     ),

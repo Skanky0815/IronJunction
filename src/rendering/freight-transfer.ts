@@ -106,11 +106,11 @@ function atDoor(task: Task, t: number, loading: boolean) {
   }));
 }
 
-function pump({ door, o, rail, v, face }: Task, t: number) {
+function pump({ door, o, rail, v, face, waiting, still }: Task, t: number) {
   const c = o.commodity,
     loading = o.operation === 'load',
     share = t / o.duration;
-  return door?.doorSide
+  return door?.doorSide && !waiting
     ? tankTransfer(
         c === 'Teer',
         t,
@@ -118,6 +118,7 @@ function pump({ door, o, rail, v, face }: Task, t: number) {
         rail,
         share,
         (tankOffset(v.brakeCab) + 0.34) * face,
+        still,
       )
     : [];
 }
