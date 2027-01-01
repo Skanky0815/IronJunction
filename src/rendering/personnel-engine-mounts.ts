@@ -1,3 +1,4 @@
+import { schwerinAnchors } from './t4m-model';
 import { t3Entries, regionOf, regionalInset } from '../shared/t3-regional';
 import { goodsVariant } from '../shared/g9-geometry';
 import { modelAnchors } from './g81-model';
@@ -185,6 +186,7 @@ const TURNED: Record<string, [number, number]> = {
   'Preußische T 1': [0.85, 0.08],
   'Preußische T 2': [0.85, 0.08],
   'Preußische T 4.2': [0.85, 0.08],
+  'Mecklenburgische T 4': [0.85, 0.08],
   'Sächsische IV T': [0.85, 0.08],
   'Sächsische V T': [0.85, 0.08],
   'Sächsische XI HT': [0.85, 0.08],
@@ -278,6 +280,7 @@ function engineAnchors(model: string) {
   if (model === 'Preußische T 16.1') return t161CrewAnchors();
   const union = t13Model(model);
   if (union) return unionAnchors(union);
+  if (model === cityLayouts.t4m.model) return schwerinAnchors();
   if (cityLayouts[cityKey(model)].model === model)
     return cityAnchors(cityBase(cityKey(model)), t11Anchors());
   return goodsCrew(model);

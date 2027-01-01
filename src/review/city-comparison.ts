@@ -12,6 +12,9 @@ export function previewCity(key: CityVariant) {
   return locomotiveVehicle(locomotiveClass(model)!, 'probe-' + key, number);
 }
 export const t92Keys: CityVariant[] = ['t92', 't93'];
+export const compareT4m = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 't4m';
 export const compareSivt = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'sivt';
@@ -98,6 +101,7 @@ export const compareCity = () =>
   compareT131P() ||
   compareT131() ||
   compareT13() ||
+  compareT4m() ||
   compareSivt() ||
   compareSvt() ||
   compareXiht() ||
@@ -125,6 +129,7 @@ export const compareCity = () =>
   (typeof location !== 'undefined' &&
     new URLSearchParams(location.search).get('setup') === 't12-vergleich');
 function comparisonKeys(): CityVariant[] {
+  if (compareT4m()) return ['t4m'];
   if (compareSivt()) return ['sivt'];
   if (compareSvt()) return ['svt'];
   if (compareXiht()) return ['xiht'];
@@ -161,6 +166,7 @@ function comparisonGroups(): CityVariant[] {
         : cityKeys;
 }
 const withSignalBox = [
+  't4m',
   'sivt',
   'svt',
   'xiht',
@@ -197,6 +203,7 @@ export function cityAsset(kind: string): CityVariant {
 }
 
 export const cityStorage = () =>
+  (compareT4m() ? 'ironjunction.assetLab.t4m.v1' : null) ??
   (compareSivt() ? 'ironjunction.assetLab.sivt.v1' : null) ??
   (compareSvt() ? 'ironjunction.assetLab.svt.v1' : null) ??
   (compareXiht() ? 'ironjunction.assetLab.xiht.v1' : null) ??

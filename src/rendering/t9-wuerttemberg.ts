@@ -1,5 +1,6 @@
 import {
   enginePaint,
+  mecklenburgPaint,
   elsassPaint,
   oldenburgPaint,
   wuerttembergPaint,
@@ -9,6 +10,7 @@ import type { CityVariant } from './t11-layout';
 import type { Plaque } from './loco-plate-lettering';
 import { panelPaint } from './prussian-panel';
 const paints = {
+  t4m: mecklenburgPaint,
   t14el: enginePaint(...elsassPaint),
   t9w: enginePaint(...wuerttembergPaint),
   t51o: enginePaint(...oldenburgPaint),
@@ -26,13 +28,20 @@ export const t9Signs: Plaque[] = [
   ['tender', -2.44, 1.3, 1.91],
 ];
 export function cityFinish(parts: PlacedPart[], variant: CityVariant) {
-  if (variant !== 't14el' && variant !== 't9w' && variant !== 't51o')
+  if (
+    variant !== 't4m' &&
+    variant !== 't14el' &&
+    variant !== 't9w' &&
+    variant !== 't51o'
+  )
     return parts;
   const paint = paints[variant];
   return parts.map((part) => ({
     ...part,
     shapes: part.shapes
-      .filter((q) => !panelPaint(q.color))
+      .filter((q) =>
+        variant === 't4m' ? q.color !== 0x0e0e11 : !panelPaint(q.color),
+      )
       .map((q) => paint(part.id.endsWith(':rim'), q)),
   }));
 }

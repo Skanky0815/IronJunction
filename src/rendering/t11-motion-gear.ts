@@ -1,3 +1,4 @@
+import { wheelCranks } from './t11-wheel-cranks';
 import { flatRod } from './flat-rod';
 import { t141Gear, shiftDrive, t14Drive, t14Gear, t14Guide } from './t14-frame';
 import { t10Gear, t10Guide, t10Drive } from './t10-gear';
@@ -111,10 +112,18 @@ function t12Cylinder(side: number) {
     box(1.76, y - 0.36, 1.48, 0.98, 0.72, 0.045, T11.black),
   ];
 }
-function couplingRod(side: number, rotation: number, spec: typeof T11_MOTION) {
+export function couplingRod(
+  side: number,
+  rotation: number,
+  spec: typeof T11_MOTION,
+  withCranks = false,
+) {
   const pins = spec.axles.map((x) => pin(x, side, rotation, spec));
   return [
-    ...(spec === t10Drive || spec === t14Drive || spec === dresdenDrive
+    ...(withCranks ||
+    spec === t10Drive ||
+    spec === t14Drive ||
+    spec === dresdenDrive
       ? wheelCranks(side, pins, spec)
       : []),
     ...(spec === t8Drive ? t8Cranks(side, pins) : []),
@@ -129,27 +138,6 @@ function couplingRod(side: number, rotation: number, spec: typeof T11_MOTION) {
     ),
   ];
 }
-function wheelCranks(
-  s: number,
-  pins: ReturnType<typeof point>[],
-  g: typeof T11_MOTION,
-) {
-  return pins.flatMap(({ x, z }, i) => [
-    flatRod(
-      point(g.axles[i], s * 0.92, g.radius),
-      point(x, s * 0.92, z),
-      0.095,
-      T11.red,
-    ),
-    tube(point(x, s * 0.865, z), point(x, s * 1.045, z), 0.084, T11.darkRed),
-    tube(
-      point(x, s * 1.14, z),
-      point(x, s * (i === 1 ? 1.21 : 1.17), z),
-      0.059,
-      T11.gearSteel,
-    ),
-  ]);
-}
 function shoeGuide(spec: typeof T11_MOTION) {
   if (spec === dresdenDrive) return dresdenGuide;
   if (spec === t14Drive) return t14Guide;
@@ -158,7 +146,7 @@ function shoeGuide(spec: typeof T11_MOTION) {
   if (spec === mainzMotion) return mainzGuide;
   if (spec === t12Motion) return t12Guide;
 }
-function connectingRod(
+export function connectingRod(
   side: number,
   rotation: number,
   spec: typeof T11_MOTION,
@@ -193,7 +181,11 @@ function reachHeight(spec: typeof T11_MOTION) {
   if (spec === t8Drive) return 1.4;
   return spec === berlinMotion || spec === dresdenDrive ? 1.32 : 1.68;
 }
-function valveGear(side: number, rotation: number, spec: typeof T11_MOTION) {
+export function valveGear(
+  side: number,
+  rotation: number,
+  spec: typeof T11_MOTION,
+) {
   const y = side * 1.2,
     crank = pin(spec.axles[1], side, rotation, spec);
   const v = t11ValveLink(side, rotation, spec);

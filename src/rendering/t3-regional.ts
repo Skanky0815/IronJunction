@@ -1,6 +1,9 @@
 import { isMecklenburg, t3Radius, regionalBadge } from '../shared/t3-regional';
 import type { T3Region } from '../shared/t3-regional';
-import { enginePaint, oldenburgTenderPaint } from './engine-paint';
+import {
+  mecklenburgPaint as mecklenburg,
+  oldenburgTenderPaint,
+} from './engine-paint';
 import type { Plaque } from './loco-plate-lettering';
 import type { Part, Vec3 } from './modular/assembly';
 import { point } from './modular/assembly';
@@ -8,13 +11,6 @@ import { box, tube } from './platform-primitives';
 import { panelPaint } from './prussian-panel';
 import { T3, t3Part } from './t3-spec';
 
-const mecklenburg = enginePaint(
-  0x243b30,
-  0x375143,
-  0x722c27,
-  0x53221e,
-  0xd0a85a,
-);
 export function regionalPlates(key: T3Region, number: string): Plaque[] {
   return [
     [

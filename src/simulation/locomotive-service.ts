@@ -273,7 +273,14 @@ const prussianServices: Record<string, ServiceClass> = {
 type Services = Record<string, ServiceClass>;
 export const serviceClasses: Partial<Record<Railway, Services>> = {
   preussen: prussianServices,
-  mecklenburg: { VII: prussianServices['P 4.2'] },
+  mecklenburg: {
+    'T 4': {
+      tractiveEffort: 78,
+      categories: ['P', 'Ng', 'Üb', 'Lz'],
+      info: 'Die T 4 zieht leichte Personen- und Nahgüterzüge mit bis zu 45 km/h.',
+    },
+    VII: prussianServices['P 4.2'],
+  },
   oldenburg: oldenburgServices(prussianServices),
   elsass: {
     'T 13': prussianServices['T 13'],

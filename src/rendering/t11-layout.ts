@@ -322,6 +322,19 @@ export const cityLayouts = {
     model: 'Oldenburgische T 5.1',
     number: 'T 5.1 · 185',
   },
+  t4m: {
+    model: 'Mecklenburgische T 4',
+    number: 'T 4 · 714',
+    length: 10.375,
+    axles: [-2.25, -0.85, 0.75],
+    leadingAxle: 3.35,
+    radius: 0.575,
+    leadingRadius: 0.4,
+    height: 4.05,
+    chimney: 3.27,
+    boilerZ: 2.35,
+    stroke: 0.58,
+  },
   t9w: {
     ...baseLayouts.t93,
     model: t9Models.t9w,
@@ -336,7 +349,7 @@ export const cityBase = (key: CityVariant): CityKey =>
       ? 't14'
       : key === 't51o'
         ? 't51'
-        : key === 't9w'
+        : key === 't9w' || key === 't4m'
           ? 't93'
           : key;
 export const cityVariants = Object.keys(cityLayouts) as CityVariant[];

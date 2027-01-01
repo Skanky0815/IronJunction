@@ -1,6 +1,13 @@
 import type { Part } from './modular/assembly';
 import { LOCO_PAINT as c } from './loco-paint';
 import { G81 } from './g81-spec';
+export const mecklenburgPaint = enginePaint(
+  0x243b30,
+  0x375143,
+  0x722c27,
+  0x53221e,
+  0xd0a85a,
+);
 export const elsassPaint = [
   0x24352a, 0x354a39, 0x812d22, 0x61231d, 0xc67839,
 ] as const;

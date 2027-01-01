@@ -5,6 +5,7 @@ import {
   compareT131,
   compareT13,
   compareT9,
+  compareT4m,
   compareSivt,
   compareSvt,
   compareXiht,
@@ -60,6 +61,7 @@ export const t11Zoom = () =>
   );
 export function berlinCatalogue() {
   return {
+    ...t11Catalogue('t4m'),
     ...t11Catalogue('sivt'),
     ...t11Catalogue('svt'),
     ...t11Catalogue('xiht'),
@@ -94,6 +96,7 @@ function cityViews(key: CityVariant) {
     front: 'Frontansicht',
     rear: 'Rückansicht',
     chassis:
+      key === 't4m' ||
       key === 'sivt' ||
       key === 'svt' ||
       key === 'xiht' ||
@@ -201,6 +204,7 @@ function retainT11(view: LabView, asset: LabAsset, object: Container) {
   retainNature(view, asset, object);
 }
 function berlinTitle() {
+  if (compareT4m()) return 'Mecklenburg · T 4 · 714';
   if (compareSivt()) return 'Sachsen · IV T · Hartmann 1767 · 1906';
   if (compareSvt()) return 'Sachsen · V T · Berggeist 616 · 1878';
   if (compareXiht()) return 'Sachsen · XI HT · Hartmann 2001 · 1908';

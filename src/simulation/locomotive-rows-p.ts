@@ -20,6 +20,30 @@ const passenger = personenzugRows.find((r) => r.key === 'p42')!;
 export const passengerRows: [LocomotiveRow, 'mecklenburg' | 'oldenburg'][] = [
   [
     {
+      key: 't4m',
+      short: 'T 4',
+      serial: '714',
+      tender: false,
+      axles: "1'C n2t",
+      since: 1907,
+      afterPeriod: false,
+      length: 10.375,
+      weight: 45.24,
+      power: 346,
+      maxSpeed: 45,
+      tractiveEffort: null,
+      coal: 1.5,
+      water: 5.1,
+      built: 30,
+      use: 'Leichte Personen- und Güterzüge auf Nebenbahnen',
+      info: 'Die frühe Bauart der Gattung XXI eignet sich für Nebenbahnen mit niedriger Achslast.',
+      assumed: ['Dienstmasse', 'Leistung'],
+      source: 'https://de.wikipedia.org/wiki/Mecklenburgische_T_4',
+    },
+    'mecklenburg',
+  ],
+  [
+    {
       key: 'p41o',
       short: 'P 4.1',
       serial: '107',

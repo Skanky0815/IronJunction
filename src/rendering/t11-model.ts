@@ -1,3 +1,4 @@
+import { schwerinParts } from './t4m-model';
 import { dresdenIvParts } from './sivt-model';
 import { berggeistParts } from './svt-model';
 import { hartmannXiParts } from './xiht-model';
@@ -100,14 +101,16 @@ export function placedT11Parts(
 ) {
   if (isT13(variant)) return placedUnion(variant, angle, motion, chassis);
   const key = cityBase(variant);
+  const parts =
+    variant === 't4m'
+      ? schwerinParts(motion, chassis)
+      : t11Parts(chassis, motion, key);
   return cityFinish(
-    placeAssembly({ id: 't11', parts: t11Parts(chassis, motion, key) }, {}).map(
-      (p) => ({
-        ...p,
-        position: transform(p.position, point(), angle),
-        angle: p.angle + angle,
-      }),
-    ),
+    placeAssembly({ id: 't11', parts }, {}).map((p) => ({
+      ...p,
+      position: transform(p.position, point(), angle),
+      angle: p.angle + angle,
+    })),
     variant,
   );
 }

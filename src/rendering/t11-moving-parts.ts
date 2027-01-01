@@ -1,3 +1,4 @@
+import { schwerinParts } from './t4m-model';
 import { dresdenIvMoving } from './sivt-model';
 import { berggeistMoving } from './svt-model';
 import { hartmannXiMoving } from './xiht-model';
@@ -63,6 +64,7 @@ function cityComponents(
   motion: T11Motion,
   chassis: boolean,
 ) {
+  if (variant === 't4m') return schwerinParts(motion, chassis, true);
   const key = cityBase(variant);
   if (key === 'sivt') return dresdenIvMoving(motion, chassis);
   if (key === 'svt') return berggeistMoving(motion, chassis);

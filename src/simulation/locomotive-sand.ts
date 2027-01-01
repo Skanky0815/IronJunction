@@ -13,6 +13,7 @@ export function sandCapacity(key: string) {
     t91: 150,
     t92: 150,
     t93: 150,
+    t4m: 150,
     t9w: 150,
     t11: 150,
     t12: 150,

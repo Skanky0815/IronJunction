@@ -20,6 +20,7 @@ export const levels = () =>
       localLevel(f, { model: 'Preußische G ' + n }),
     ),
     ...regionalKeys.map((key) => localLevel(f, t3Regions[key])),
+    localLevel(f, cityLayouts.t4m),
     localLevel(f, WT5),
     localLevel(f, VIB),
     localLevel(f, cityLayouts.t91),
