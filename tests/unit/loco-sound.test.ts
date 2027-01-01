@@ -68,7 +68,9 @@ describe('Klänge der Dampflok', () => {
     const { state, id } = standingLoco();
     state.vehicles[id].model = 'Preußische S 10.2';
     const eye = vehiclePoses(state).find((p) => p.id === id)!;
-    const heard = audibleLocos(state, cabEars(eye, 0)).find((v) => v.id === id)!;
+    const heard = audibleLocos(state, cabEars(eye, 0)).find(
+      (v) => v.id === id,
+    )!;
     expect(heard.kind).toBe('express');
     expect(heard.beatsPerTurn).toBe(6);
     expect(heard.beatMeters).toBeCloseTo((Math.PI * 1.98) / 6);

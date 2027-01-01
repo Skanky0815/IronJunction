@@ -195,20 +195,23 @@ function rail(s: number) {
     ),
   ];
 }
+function tenBody(family: 's10' | 's101' | 's102', vonBorries: boolean) {
+  return [
+    ...tenCab(
+      family === 's102'
+        ? cab(true, false, false, false, true)
+        : cab(true, true),
+      family === 's101',
+    ),
+    ...tenEngine(family, vonBorries),
+  ];
+}
 export function engine(family: ExpressKey, vonBorries = false) {
   if (family === 's52o')
     return [...cab(true, false, true), ...gerdaBoiler(), ...gerdaFittings()];
   if (family === 'p41o') return oldenburgEngine();
   if (family === 's10' || family === 's101' || family === 's102')
-    return [
-      ...tenCab(
-        family === 's102'
-          ? cab(true, false, false, false, true)
-          : cab(true, true),
-        family === 's101',
-      ),
-      ...tenEngine(family, vonBorries),
-    ];
+    return tenBody(family, vonBorries);
   if (family === 's6') return [...cab(false), ...cologneEngine()];
   if (family === 'p42' || family === 'p41') return passengerEngine(family);
   const hot = family === 's4',
