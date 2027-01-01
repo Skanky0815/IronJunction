@@ -70,6 +70,12 @@ it.each([
   ['sax64', 46600, 14],
   ['sax1808', 46600, 14],
   ['sax250', 35200, 10.5],
+  ['pr214', 22000, 6.5],
+  ['pr1538', 22000, 6.5],
+  ['pr2429', 22000, 6.5],
+  ['pr2282', 22000, 6.5],
+  ['pr2653', 22000, 6.5],
+  ['pr2842', 22300, 6.5],
   ['pr1184', 22000, 6.5],
   ['bay1270', 23100, 7],
   ['sax503', 24200, 7.5],
@@ -130,6 +136,12 @@ it.each([
 );
 
 it.each([
+  ['pr214', 'AB3i 214', 'AB3i 215'],
+  ['pr1538', 'C3i 1538', 'C3i 1539'],
+  ['pr2429', 'CD3i 2429', 'CD3i 2430'],
+  ['pr2282', 'CD3i 2282', 'CD3i 2283'],
+  ['pr2653', 'D3i 2653', 'D3i 2654'],
+  ['pr2842', 'D3i 2842', 'D3i 2843'],
   ['pr1184', 'BC3i 1184', 'BC3i 1185'],
   ['bay1270', 'ABi 1270', 'ABi 1271'],
   ['sax09', 'ABBü 113', 'ABBü 114'],
@@ -150,7 +162,11 @@ it.each([
   (key, first, second) => {
     const model = wagonClasses.find((c) => c.key === key)!.model;
     expect(offerFor(model)?.suppliers).toEqual([
-      key === 'pr1184' ? 'preussen' : key === 'bay1270' ? 'bayern' : 'sachsen',
+      key.startsWith('pr')
+        ? 'preussen'
+        : key === 'bay1270'
+          ? 'bayern'
+          : 'sachsen',
     ]);
     const s = loadingWorld();
     book(s, 'Fracht', 200000, 'Testguthaben');

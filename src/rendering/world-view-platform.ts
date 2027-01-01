@@ -96,3 +96,14 @@ function animate(layer: ModelLayer, job: PlatformJob) {
   }
   return false;
 }
+
+export function focusLocalTrain(
+  ctx: WorldContext,
+  camera: Camera,
+  target: { x: number; y: number },
+  span = 36,
+) {
+  const rear = new URLSearchParams(location.search).has('heck');
+  camera.focus(target, Math.min(40, (ctx.element.clientWidth - 48) / span));
+  turnView(ctx, camera, (rear ? Math.PI : 0) + 0.105, target, 0.28);
+}

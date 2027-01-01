@@ -1,3 +1,4 @@
+import { prussianKeys } from '../shared/prussian-three-axle';
 import { privateWagons } from '../shared/private-wagons';
 import { saxonTankKeys } from '../shared/saxon-tanks';
 import { nmKeys } from '../shared/saxon-n';
@@ -225,7 +226,7 @@ export const WAGON_TYPES: WagonType[] = [
   coaches(
     'regional-drei',
     'Dreiachsige Durchgangswagen',
-    ['pr1184', 'bay1270'],
+    [...prussianKeys, 'bay1270'],
     'T 11',
   ),
   coaches('pw3', 'Pw3', ['pw3'], 'T 11', ['Gepäck']),

@@ -1,3 +1,6 @@
+import { threeAxle } from '../../shared/three-axle-coaches';
+import { isPrussianPlatform } from '../../shared/prussian-three-axle';
+import { platformEditor } from './editor-prussian-platform';
 import { isMixed, bayMixed } from '../../shared/bay-mixed';
 import { bayCovered } from '../../shared/bay-covered';
 import { privateWagon } from '../../shared/private-wagons';
@@ -159,6 +162,7 @@ function defaultWagonAsset(c: WagonClass): EditorAsset {
       return t ? bayTankVehicle(t) : vehicle(id);
     },
   );
+  if (isPrussianPlatform(c.key)) return platformEditor(asset, c.key);
   return localEditor(asset, c.key);
 }
 
@@ -216,6 +220,7 @@ export const editorAsset = (id: string) =>
   editorCatalogue().find((a) => a.id === id) ?? editorCatalogue()[0];
 
 function editorNumber(c: WagonClass) {
+  if (isPrussianPlatform(c.key)) return threeAxle[c.key].number;
   if (isMixed(c.key)) return bayMixed[c.key].number;
   if (c.key === 'feld7249') return feldNumber();
   return (

@@ -17,13 +17,14 @@ import { bavarianCoaches } from '../shared/bay-express';
 import { CORRIDOR_COACH_TEMPLATES } from '../shared/corridor-coach-templates';
 import type { Vehicle } from '../shared/types';
 import type { ExpressModel } from './express-coach-spec';
+const threeKeys = Object.keys(threeAxle) as (keyof typeof threeAxle)[];
 export function expressVehicleVariant(
   v: Pick<Vehicle, 'model'>,
 ): ExpressModel | undefined {
   const bad = badExpressKeys.find((k) => badExpress[k].model === v.model);
   if (bad) return bad;
-  if (v.model === threeAxle.pr1184.model) return 'pr1184';
-  if (v.model === threeAxle.bay1270.model) return 'bay1270';
+  const regional = threeKeys.find((k) => threeAxle[k].model === v.model);
+  if (regional) return regional;
   if (v.model === sax122.model) return 'sax122';
   if (v.model === sax961.model) return 'sax961';
   if (v.model === sax959.model) return 'sax959';

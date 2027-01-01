@@ -1,3 +1,5 @@
+import { isPrussianPlatform } from '../shared/prussian-three-axle';
+import { localConnections } from './local-gangway';
 import { isThreeAxle } from '../shared/three-axle-coaches';
 import { expressPivot } from './express-coach-layout';
 import { pw4Pivot, isPw4Vehicle, pw4VehicleVariant } from './pw4-vehicle';
@@ -16,6 +18,8 @@ export function expressTrackGangways(
   s: GameState,
   v: Vehicle,
 ): ExpressGangways {
+  if (isPrussianPlatform(expressVehicleVariant(v) ?? ''))
+    return localConnections(s).get(v.id) ?? {};
   if (!hasGangway(v)) return {};
   const c = s.consists.find((c) => c.vehicleIds.includes(v.id))!;
   const index = c.vehicleIds.indexOf(v.id);

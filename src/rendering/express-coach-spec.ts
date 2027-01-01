@@ -1,5 +1,9 @@
 import { badExpress, type BadExpress } from '../shared/bad-express';
-import { threeAxle, type ThreeAxle } from '../shared/three-axle-coaches';
+import {
+  threeAxle,
+  isThreeAxle,
+  type ThreeAxle,
+} from '../shared/three-axle-coaches';
 import {
   sax122,
   sax959,
@@ -79,33 +83,34 @@ export const expressWindows = (variant: ExpressVariant) =>
           ];
 
 export const expressVariantLabel = (variant: ExpressModel) =>
-  ({
-    badPw06: badExpress.badPw06.model,
-    badC07: badExpress.badC07.model,
-    badAB07: badExpress.badAB07.model,
-    sax122: sax122.model,
-    sax959: sax959.model,
-    sax961: sax961.model,
-    sax24: sax24.model,
-    sax1047: sax1047.model,
-    sax64: sax64.model,
-    sax1808: sax1808.model,
-    pr1184: threeAxle.pr1184.model,
-    bay1270: threeAxle.bay1270.model,
-    sax09: sax09.model,
-    sax10: sax10.model,
-    sax503: sax503.model,
-    sax250: sax250.model,
-    bay01: bavarianCoaches.bay01.model,
-    bay08: bavarianCoaches.bay08.model,
-    bay11: bavarianCoaches.bay11.model,
-    c4u: 'C4ü · III. Klasse',
-    bc4u: 'BC4ü · II./III. Klasse',
-    wl6u: 'WL6ü · Schlafwagen',
-    ab6u: 'AB6ü · I./II. Klasse',
-    ab4u: 'AB4ü · I./II. Klasse',
-    b4u: 'B4ü · II. Klasse',
-  })[variant];
+  isThreeAxle(variant)
+    ? threeAxle[variant].model
+    : {
+        badPw06: badExpress.badPw06.model,
+        badC07: badExpress.badC07.model,
+        badAB07: badExpress.badAB07.model,
+        sax122: sax122.model,
+        sax959: sax959.model,
+        sax961: sax961.model,
+        sax24: sax24.model,
+        sax1047: sax1047.model,
+        sax64: sax64.model,
+        sax1808: sax1808.model,
+
+        sax09: sax09.model,
+        sax10: sax10.model,
+        sax503: sax503.model,
+        sax250: sax250.model,
+        bay01: bavarianCoaches.bay01.model,
+        bay08: bavarianCoaches.bay08.model,
+        bay11: bavarianCoaches.bay11.model,
+        c4u: 'C4ü · III. Klasse',
+        bc4u: 'BC4ü · II./III. Klasse',
+        wl6u: 'WL6ü · Schlafwagen',
+        ab6u: 'AB6ü · I./II. Klasse',
+        ab4u: 'AB4ü · I./II. Klasse',
+        b4u: 'B4ü · II. Klasse',
+      }[variant];
 
 export const expressSmallWindows = (variant: ExpressVariant) =>
   variant === 'wl6u'

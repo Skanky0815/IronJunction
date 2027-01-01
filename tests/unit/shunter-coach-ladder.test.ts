@@ -1,3 +1,4 @@
+import { prussianKeys } from '../../src/shared/prussian-three-axle';
 import { expect, it } from 'vitest';
 import { coachState } from '../../src/test-levels/levels/rangierer-abteilwagen';
 import { DisplayPool } from '../../src/rendering/display-pool';
@@ -113,7 +114,7 @@ it.each([
   'sax24',
   'sax959',
   'sax961',
-  'pr1184',
+  ...prussianKeys,
   'bay1270',
 ])('uses the door stairs at both ends of %s', (key) => {
   const v = wagonVehicle(

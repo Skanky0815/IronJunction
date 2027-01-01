@@ -1,4 +1,6 @@
+import { prussianAdditions } from './prussian-three-axle';
 export const threeAxle = {
+  ...prussianAdditions,
   pr1184: {
     model: 'BC3i · Preußischer Durchgangswagen II./III. Klasse',
     number: '1184',

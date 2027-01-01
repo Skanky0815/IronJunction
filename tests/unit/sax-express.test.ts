@@ -1,3 +1,4 @@
+import { prussianKeys } from '../../src/shared/prussian-three-axle';
 import { expect, it } from 'vitest';
 import {
   placedExpressCoach,
@@ -8,7 +9,7 @@ import { axlesOf } from '../../src/ui/sound/rolling-axles';
 import { saxCoaches } from '../../src/shared/sax-express';
 import { threeAxle, isThreeAxle } from '../../src/shared/three-axle-coaches';
 for (const key of [
-  'pr1184',
+  ...prussianKeys,
   'bay1270',
   'sax09',
   'sax10',
@@ -53,9 +54,7 @@ for (const key of [
     key + ' opens only the available doors on side %i',
     (side) => {
       const doors = placedExpressDoors(key, 0, 1, side);
-      expect(doors).toHaveLength(
-        key === 'pr1184' ? 2 : key === 'sax959' || key === 'sax961' ? 6 : 4,
-      );
+      expect(doors).toHaveLength(key === 'sax959' || key === 'sax961' ? 6 : 4);
       if (key === 'sax959' || key === 'sax961') {
         const middle = doors.find(
           (d) => d.id === 'express:entry-door:middle:' + side,
@@ -67,8 +66,9 @@ for (const key of [
         expect(anchor.y).toBeCloseTo(middle.position.y);
         expect(anchor.z).toBeCloseTo(1.3);
       }
-      for (const d of doors)
-        expect(Math.abs(d.angle)).toBeCloseTo(
+      const closed = placedExpressDoors(key, 0, 0, side);
+      for (const [i, d] of doors.entries())
+        expect(Math.abs(d.angle - closed[i].angle)).toBeCloseTo(
           d.id.endsWith(':' + side) ? 0.48 * Math.PI : 0,
         );
     },

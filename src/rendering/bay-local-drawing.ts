@@ -149,7 +149,7 @@ function animate(
   wheels: WheelPhases,
   doors: Map<string, CargoDoors>,
 ) {
-  const links = localConnections(s, entries);
+  const links = entries.size ? localConnections(s) : undefined;
   let changed = false;
   for (const [id, { car, pose }] of entries) {
     if (car.destroyed || !s.vehicles[id]) {
@@ -159,7 +159,7 @@ function animate(
     const v = s.vehicles[id];
     const motion = {
       ...coachPlatformDoors(s, pose),
-      bridges: links.get(id),
+      bridges: links?.get(id),
       wheelAngle: wheels.phase(id),
     };
     const cargo = doors.get(id) ?? CLOSED_CARGO_DOORS;

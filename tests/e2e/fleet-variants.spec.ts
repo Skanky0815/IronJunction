@@ -54,9 +54,12 @@ test('Variantenwechsel lässt die Bilder der übrigen Reisezugwagen stehen', asy
     .locator('.landing-fleet-card');
   const count = await express.count();
   await expect.poll(() => drawn.count()).toBeGreaterThanOrEqual(count);
-  const radios = express.first().getByRole('radio');
+  const ab4 = express.filter({
+    has: page.getByRole('heading', { name: 'AB4ü', exact: true }),
+  });
+  const radios = ab4.getByRole('radio');
   for (let i = 1; i <= 9; i++) await radios.nth(i % 3).click();
-  await expect(express.first().locator('canvas')).toHaveAttribute(
+  await expect(ab4.locator('canvas')).toHaveAttribute(
     'data-portrait-ready',
     'true',
   );

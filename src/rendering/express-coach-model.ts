@@ -1,3 +1,9 @@
+import { connectedBridge } from './local-gangway';
+import {
+  isAdditionalPrussian,
+  isPrussianPlatform,
+} from '../shared/prussian-three-axle';
+import { prussianCoachParts } from './prussian-three-axle';
 import { isBadExpress } from '../shared/bad-express';
 import { badParts, badDoorShift } from './bad-express';
 import { isThreeAxle } from '../shared/three-axle-coaches';
@@ -26,11 +32,13 @@ export function expressCoachParts(variant: ExpressModel) {
   if (saved) return saved;
   const parts = isBadExpress(variant)
     ? badParts(variant)
-    : isThreeAxle(variant)
-      ? regionalCoach(variant)
-      : isSaxCoach(variant)
-        ? saxCoachParts(variant)
-        : standardParts(variant);
+    : isAdditionalPrussian(variant)
+      ? prussianCoachParts(variant)
+      : isThreeAxle(variant)
+        ? regionalCoach(variant)
+        : isSaxCoach(variant)
+          ? saxCoachParts(variant)
+          : standardParts(variant);
   cache.set(variant, parts);
   return parts;
 }
@@ -61,9 +69,12 @@ function connectedParts(variant: ExpressModel, connections: ExpressGangways) {
   return expressCoachParts(variant).map((p) => {
     if (!p.id.startsWith('express:gangway:')) return p;
     const end = Number(p.id.split(':')[2]);
-    return connections[end]
-      ? { ...p, shapes: expressGangway(end, connections[end], variant) }
-      : p;
+    const link = connections[end];
+    if (!link) return p;
+    const shapes = isPrussianPlatform(variant)
+      ? connectedBridge(p.origin.x, link)
+      : expressGangway(end, link, variant);
+    return { ...p, shapes };
   });
 }
 

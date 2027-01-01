@@ -138,3 +138,20 @@ test('refuses stale starting values and foreign origins', async ({
   });
   expect(foreign.status()).toBe(403);
 });
+
+test('opens the Prussian D3i and exposes its folding bridge in the editor', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/asset-editor.html?asset=wagen%3Apr2842');
+  await expect(page.locator('.editor-viewport canvas')).toBeVisible();
+  await expect(page.locator('.asset-name')).toContainText('Stettin');
+  await page.getByRole('button', { name: /express:gangway:-1/ }).click();
+  await expect(page.getByText('Bearbeitbar', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Oben', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Oben', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  expect(errors).toEqual([]);
+});

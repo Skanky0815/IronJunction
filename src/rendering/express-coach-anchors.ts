@@ -1,4 +1,13 @@
 import {
+  isPrussianPlatform,
+  openPlatform,
+  prussianStudies,
+  studyFor,
+  platformGrade,
+  isAdditionalPrussian,
+  type AdditionalPrussian,
+} from '../shared/prussian-three-axle';
+import {
   badCompartments,
   isBadExpress,
   type BadExpress,
@@ -49,13 +58,18 @@ export function expressAnchors(variant: ExpressModel) {
 }
 function coachEndAnchors(variant: ExpressModel, end: number) {
   const anchors = endAnchors(end);
-  if (variant !== 'pr1184') return anchors;
+  if (!isPrussianPlatform(variant)) return anchors;
+  const open = openPlatform(prussianStudies[studyFor(variant)].ends, end);
   for (const [id, p] of anchors) {
     if (id.startsWith('boarding:')) {
       p.x = end * (E.doorBayStart + 0.5);
       p.y = Math.sign(p.y) * 1.36;
     }
-    if (end < 0 && id.startsWith('tail:')) {
+    if (id.startsWith('gangway:')) {
+      p.x = end * (E.doorBayStart + (open ? 1.02 : 1.17));
+      p.z = 1.26;
+    }
+    if (open && id.startsWith('tail:')) {
       p.y = Math.sign(p.y) * 1.28;
       p.z = 2.32;
     }
@@ -89,19 +103,9 @@ export function endAnchors(end: number): [string, ReturnType<typeof point>][] {
   ];
 }
 export function expressSeatSlots(variant: ExpressModel) {
+  if (isAdditionalPrussian(variant)) return platformSeats(variant);
   if (isSaxCoach(variant)) return saxSeats(variant);
-  if (isThreeAxle(variant))
-    return threeAxle[variant].centers.flatMap((x, i) =>
-      [-1, 1].map((s) => ({
-        id: 'seat:' + i + ':' + s,
-        position: point(
-          x + s * 0.4,
-          variant === 'pr1184' ? (i % 2 ? 0.82 : -0.82) : 0.32,
-          1.76,
-        ),
-        angle: s > 0 ? Math.PI : 0,
-      })),
-    );
+  if (isThreeAxle(variant)) return regionalSeats(variant);
   if (isBadExpress(variant)) return badSeats(variant);
   if (isBayCoach(variant)) return baySeats(variant);
   return expressWindows(variant).flatMap(({ x }, compartment) =>
@@ -190,5 +194,36 @@ function badSeats(v: BadExpress) {
         angle: b > 0 ? Math.PI : 0,
       })),
     ),
+  );
+}
+
+function platformSeats(key: AdditionalPrussian) {
+  return threeAxle[key].centers.flatMap((x, i) => {
+    const along = platformGrade(studyFor(key), x) === '4';
+    return [-1, 1].flatMap((side) =>
+      [-1, 1].map((d) => ({
+        id: `seat:${i}:${side}:${d}`,
+        position: point(
+          x + d * (along ? 0.31 : 0.44),
+          side * (along ? 1.1 : 0.82),
+          1.75,
+        ),
+        angle: along ? (-side * Math.PI) / 2 : d > 0 ? Math.PI : 0,
+      })),
+    );
+  });
+}
+
+function regionalSeats(variant: 'pr1184' | 'bay1270') {
+  return threeAxle[variant].centers.flatMap((x, i) =>
+    [-1, 1].map((s) => ({
+      id: 'seat:' + i + ':' + s,
+      position: point(
+        x + s * 0.4,
+        variant === 'pr1184' ? (i % 2 ? 0.82 : -0.82) : 0.32,
+        1.76,
+      ),
+      angle: s > 0 ? Math.PI : 0,
+    })),
   );
 }

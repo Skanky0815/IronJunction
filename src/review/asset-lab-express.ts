@@ -1,3 +1,4 @@
+import { prussianKeys } from '../shared/prussian-three-axle';
 import { badExpressKeys } from '../shared/bad-express';
 const badSetup = () =>
   typeof location !== 'undefined' &&
@@ -362,6 +363,6 @@ function expressVariants() {
     'sax961',
     'sax122',
     'bay1270',
-    'pr1184',
+    ...prussianKeys,
   ] as const;
 }

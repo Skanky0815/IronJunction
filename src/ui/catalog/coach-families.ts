@@ -1,3 +1,4 @@
+import { prussianKeys } from '../../shared/prussian-three-axle';
 import { summerCars } from '../../shared/saxon-summer';
 import { prLocalKeys, prVan, prCompartment } from '../../shared/pr-local';
 import { badenCars } from '../../shared/baden-local';
@@ -66,7 +67,7 @@ export const COACH_FAMILIES = [
   {
     id: 'corridor-three-axle',
     title: 'Dreiachsige Durchgangswagen',
-    keys: ['sax503', 'sax122', 'pr1184', 'bay1270'],
+    keys: ['sax503', 'sax122', ...prussianKeys, 'bay1270'],
   },
   {
     id: 'corridor-six-axle',

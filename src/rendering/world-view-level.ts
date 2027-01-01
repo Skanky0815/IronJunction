@@ -1,5 +1,5 @@
 import { focusHarbour } from './harbour-focus';
-import { focusExchange } from './world-view-platform';
+import { focusExchange, focusLocalTrain } from './world-view-platform';
 import { quarryBuilding } from './quarry-placement';
 import { objectSite } from './object-placement';
 import { workplaces } from './work-life';
@@ -61,10 +61,7 @@ export function focusTestLevel(ctx: WorldContext, camera: Camera) {
   } else if (runningGearLevel() && poses.length)
     focusRunningGear(ctx, camera, poses);
   else if (ctx.props.current.state.consists.length === 1) {
-    const x = poses.reduce((sum, p) => sum + p.x, 0) / poses.length,
-      y = poses.reduce((sum, p) => sum + p.y, 0) / poses.length;
-    if (level === 'bay-lokal') focusLocalTrain(ctx, camera, { x, y });
-    else camera.focus({ x, y }, levelZoom(ctx, poses, x, y));
+    focusSingleTrain(ctx, camera, poses, level);
   } else camera.fit();
   ctx.element.dataset.testLevel = level;
   return true;
@@ -170,16 +167,6 @@ function focusPtl(
   );
   if (drive || level.startsWith('bay-dii') || isLargeTenderLevel(level))
     camera.follow.set(target.id);
-}
-
-function focusLocalTrain(
-  ctx: WorldContext,
-  camera: Camera,
-  target: { x: number; y: number },
-) {
-  const rear = new URLSearchParams(location.search).has('heck');
-  camera.focus(target, Math.min(40, (ctx.element.clientWidth - 48) / 36));
-  turnView(ctx, camera, (rear ? Math.PI : 0) + 0.105, target, 0.28);
 }
 
 function localLocoLevel(level: string) {
@@ -395,4 +382,18 @@ function focusBusiness(ctx: WorldContext, camera: Camera, level: string) {
   );
   ctx.element.dataset.testLevel = level;
   return true;
+}
+
+function focusSingleTrain(
+  ctx: WorldContext,
+  camera: Camera,
+  poses: VehiclePose[],
+  level: string,
+) {
+  const x = poses.reduce((sum, p) => sum + p.x, 0) / poses.length,
+    y = poses.reduce((sum, p) => sum + p.y, 0) / poses.length;
+  if (level === 'pr3i' || level === 'pr3i-gegen')
+    focusLocalTrain(ctx, camera, { x, y }, 100);
+  else if (level === 'bay-lokal') focusLocalTrain(ctx, camera, { x, y });
+  else camera.focus({ x, y }, levelZoom(ctx, poses, x, y));
 }

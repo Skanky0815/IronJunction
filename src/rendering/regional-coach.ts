@@ -1,6 +1,11 @@
+import { entryGate } from './local-platform';
+import { foldedBridge } from './local-gangway';
+import { isPrussianPlatform } from '../shared/prussian-three-axle';
 import { bayPanelLines } from './bay-express-lining';
 import { bayGreen as green, paintFitting, pane } from './bay-express';
 import {
+  type PlatformEnds,
+  closedEnd,
   prussianDoors,
   prussianSide,
   prussianEnd,
@@ -20,29 +25,59 @@ import { expressEntrances } from './express-coach-entrances';
 import { fixedAxle } from './sax-early';
 import { saxEnd } from './sax-express-roof';
 const sides = [-1, 1];
-export function regionalCoach(key: ThreeAxle): Part[] {
+type PlatformBody = {
+  ends: PlatformEnds;
+  wall: (side: number, end: number) => Part['shapes'];
+  interior: Part['shapes'];
+  pivot?: number;
+};
+export function regionalCoach(key: ThreeAxle, body?: PlatformBody): Part[] {
   const car = threeAxle[key],
-    pr = key === 'pr1184';
+    pr = isPrussianPlatform(key);
   const end = coachLayoutX(car.length, E.doorBayStart);
+  const ends = body?.ends ?? 'mixed';
   return [
     { id: 'express', origin: p(), shapes: [], anchors: expressAnchors(key) },
-    ...(pr ? prussianDoors(end) : []),
+    ...(pr ? platformParts(ends, end) : []),
     ...regionalFittings(car.length, pr, end),
-    ...[-1, 0, 1].flatMap((i) => fixedAxle(i, car.pivot, pr)),
+    ...[-1, 0, 1].flatMap((i) => fixedAxle(i, body?.pivot ?? car.pivot, pr)),
     ...sides.flatMap((s) => [
       expressPart(
         'wall:' + s,
-        pr ? prussianSide(s, end) : bavarianSide(s, end),
+        pr ? (body?.wall ?? prussianSide)(s, end) : bavarianSide(s, end),
       ),
       expressPart(
         'end-wall:' + s,
-        pr ? prussianEnd(s, end) : saxEnd(s, green, end + 1.04),
+        pr ? prussianEnd(s, end, ends) : saxEnd(s, green, end + 1.04),
       ),
     ]),
-    ...(pr ? prussianRoof(end) : [expressPart('roof', barrel(end))]),
-    expressPart('interior', seats(key)),
+    ...(pr ? prussianRoof(end, ends) : [expressPart('roof', barrel(end))]),
+    expressPart('interior', body?.interior ?? seats(key)),
     gasTanks(),
   ];
+}
+function platformParts(ends: PlatformEnds, end: number) {
+  return sides.flatMap((s) => {
+    const closed = closedEnd(ends, s);
+    const entrances = closed
+      ? prussianDoors(end, s)
+      : sides.map((d) => {
+          const gate = entryGate(s, d, end, end + 1.055);
+          return {
+            ...expressPart(
+              'entry-door:' + s + ':' + d,
+              gate.shapes,
+              gate.origin,
+            ),
+            drive: 'entry:' + s + ':' + d,
+          };
+        });
+    const x = end + (closed ? 1.17 : 1.02);
+    return [
+      ...entrances,
+      expressPart('gangway:' + s, foldedBridge(), p(s * x)),
+    ];
+  });
 }
 function regionalFittings(length: number, pr: boolean, end: number) {
   const gear = expressFrame(false, true, false).filter(
@@ -135,7 +170,7 @@ function barrel(end: number) {
   ];
 }
 function seats(key: ThreeAxle) {
-  const pr = key === 'pr1184';
+  const pr = isPrussianPlatform(key);
   return threeAxle[key].centers.flatMap((x) => {
     const width = pr ? 1.12 : 2.08;
     const color = pr && x > -1.6 ? 0x9d694b : 0x5a3830;

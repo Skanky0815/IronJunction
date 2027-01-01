@@ -1,3 +1,4 @@
+import type { ExpressGangways } from './express-coach-gangway';
 import type { renderPartPoses } from './vehicle-grade';
 import type { GameState, Vehicle } from '../shared/types';
 import type { bogieTrackPose } from './cc-track-pose';
@@ -12,6 +13,7 @@ type BogieEntry = {
 type PoseCache = {
   parts: Map<string, ReturnType<typeof renderPartPoses>>;
   vehicles?: ReturnType<typeof renderVehiclePoses>;
+  bridges?: Map<string, ExpressGangways>;
   bogies: Map<Vehicle, BogieEntry>;
 };
 

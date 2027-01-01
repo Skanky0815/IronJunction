@@ -117,19 +117,21 @@ function ExpressSeats() {
     <>
       Unter den preußischen Sechsachsern findest du den AB6ü für die I. und II.
       Klasse und den WL6ü mit 20 Schlafplätzen. Ein WL6ü fährt im
-      Militärsonderzug mit. Bei den dreiachsigen Durchgangswagen bietet der
-      preußische BC3i 42 Plätze der II. und III. Klasse. Für die I. und II.
-      Klasse gibt es den bayerischen ABi mit 27 und die beiden sächsischen ABBü
-      von 1893 und 1894 mit je 20 Plätzen. Der sächsische A4ü bietet 16 Plätze
-      der I. Klasse. Den vierachsigen ABBü gibt es mit 32 Plätzen oder als
-      Görlitzer Bauart von 1909 und 1913 mit je 38 Plätzen. Der ABC4ü mit
-      Mitteleinstieg bietet sowohl mit Gaslicht (1903) als auch mit elektrischer
-      Beleuchtung (1904) 48 Plätze in drei Klassen. Der ABCCü von 1910 führt
-      alle drei Klassen, der von 1914 bietet neben der II. und III. Klasse vier
-      Schlafplätze. Die preußischen BCC von 1905 und 1907 bieten je 18 Plätze
-      der II. und 48 der III. Klasse bei 100 km/h. Bei gleichem Tempo bieten CC
-      pr 04, pr 06, pr 12, pr 12a und pr 18 je 72 Plätze der III. Klasse. Der
-      gleich schnelle BB pr 18 hat 42 Plätze der II. Klasse.{' '}
+      Militärsonderzug mit. Preußische dreiachsige Durchgangswagen gibt es von
+      der I. bis zur IV. Klasse als AB3i, BC3i, C3i, CD3i und D3i. Der BC3i
+      bietet 42 Plätze. Der D3i Stettin ist für 90 km/h zugelassen, die übrigen
+      für 80 km/h. Für die I. und II. Klasse gibt es den bayerischen ABi mit 27
+      und die beiden sächsischen ABBü von 1893 und 1894 mit je 20 Plätzen. Der
+      sächsische A4ü bietet 16 Plätze der I. Klasse. Den vierachsigen ABBü gibt
+      es mit 32 Plätzen oder als Görlitzer Bauart von 1909 und 1913 mit je 38
+      Plätzen. Der ABC4ü mit Mitteleinstieg bietet sowohl mit Gaslicht (1903)
+      als auch mit elektrischer Beleuchtung (1904) 48 Plätze in drei Klassen.
+      Der ABCCü von 1910 führt alle drei Klassen, der von 1914 bietet neben der
+      II. und III. Klasse vier Schlafplätze. Die preußischen BCC von 1905 und
+      1907 bieten je 18 Plätze der II. und 48 der III. Klasse bei 100 km/h. Bei
+      gleichem Tempo bieten CC pr 04, pr 06, pr 12, pr 12a und pr 18 je 72
+      Plätze der III. Klasse. Der gleich schnelle BB pr 18 hat 42 Plätze der II.
+      Klasse.{' '}
     </>
   );
 }

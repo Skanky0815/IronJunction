@@ -19,7 +19,7 @@ import { prLocalWagons } from './wagon-classes-pr-local';
 import { badenCars } from '../shared/baden-local';
 import { badenWagons, badExpressWagons } from './wagon-classes-baden';
 import { swabianWagons } from './wagon-classes-swabian';
-import { threeAxle, type ThreeAxle } from '../shared/three-axle-coaches';
+import { prussianWagons, regionalWagon } from './prussian-platform-wagons';
 import { isSaxCoach, saxCoaches } from '../shared/sax-express';
 import { bay310Style, saxonStyle } from '../shared/flat-wagon-variants';
 import { localCars, swabianModels } from '../shared/bay-local-spec';
@@ -136,7 +136,7 @@ function withSpeed(c: WagonDraft): WagonClass {
   const maxSpeed = WAGON_SPEEDS[c.key];
   if (!maxSpeed) throw Error(`Keine Höchstgeschwindigkeit für ${c.mark}.`);
   const assumed =
-    c.key === 'pr1184' || c.assumed.includes(SPEED_FACT)
+    c.key === 'pr1184' || c.key === 'pr2842' || c.assumed.includes(SPEED_FACT)
       ? c.assumed
       : [...c.assumed, SPEED_FACT];
   return { ...c, maxSpeed, assumed, suppliers: suppliersFor(c) };
@@ -255,32 +255,7 @@ function saxWagon(key: keyof typeof saxData): WagonDraft {
         : saxEstimates(key === 'sax10'),
   };
 }
-function regionalWagon(key: ThreeAxle): WagonDraft {
-  const car = threeAxle[key],
-    pr = key === 'pr1184';
-  const [mark, name] = car.model.split(' · ');
-  return {
-    key,
-    mark,
-    name,
-    model: car.model,
-    group: 'Person',
-    shape: 'corridor',
-    since: pr ? 1914 : 1899,
-    pattern: pr ? 'Preußen · Ic3' : 'Bayern · Blatt 65',
-    length: car.length,
-    weight: pr ? 20 : 21,
-    axles: 3,
-    axleBase: 2 * car.pivot,
-    seats: pr ? '16 II. · 26 III. Klasse' : '9 I. · 18 II. Klasse',
-    capacity: 0,
-    loads: ['Reisende'],
-    info: pr
-      ? 'Preußischer Nebenbahnwagen mit offener Bühne und geschlossenem Einstieg.'
-      : 'Bayerischer Durchgangswagen mit Seitengang und Tonnendach.',
-    assumed: ['Eigengewicht'],
-  };
-}
+
 const threeAxleAssumptions = [
   'Länge über Puffer',
   'Achsstand',
@@ -329,6 +304,7 @@ export const wagonClasses: WagonClass[] = [
   saxThreeAxle('sax503'),
   saxThreeAxle('sax122'),
   regionalWagon('pr1184'),
+  ...prussianWagons,
   regionalWagon('bay1270'),
   ...localWagons,
   ...swabianWagons,

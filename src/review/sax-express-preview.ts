@@ -1,3 +1,4 @@
+import { isPrussianPlatform } from '../shared/prussian-three-axle';
 import {
   threeAxle,
   isThreeAxle,
@@ -48,8 +49,8 @@ export function studyCoach(key: ThreeAxle | 'sax122'): Vehicle {
     {
       id: key,
       number: spec.number,
-      owner: key === 'pr1184' ? 'K.P.E.V.' : 'K.Bay.Sts.B.',
-      administration: key === 'pr1184' ? 'preussen' : 'bayern',
+      owner: isPrussianPlatform(key) ? 'K.P.E.V.' : 'K.Bay.Sts.B.',
+      administration: isPrussianPlatform(key) ? 'preussen' : 'bayern',
     },
   );
 }

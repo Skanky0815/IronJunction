@@ -1,3 +1,5 @@
+import { isAdditionalPrussian, studyFor } from '../shared/prussian-three-axle';
+import { platformLettering } from './prussian-three-axle-drawing';
 import {
   isBadExpress,
   badExpress,
@@ -44,6 +46,14 @@ export function expressLettering(
   if (variant === 'badPw06') return;
   if (isBadExpress(variant))
     return badLettering(object, variant, angle, sideView, vehicleNumber);
+  if (isAdditionalPrussian(variant))
+    return platformLettering(
+      object,
+      studyFor(variant),
+      angle,
+      sideView,
+      vehicleNumber,
+    );
   if (isThreeAxle(variant)) {
     return regionalLabels(object, variant, angle, sideView, vehicleNumber);
   }

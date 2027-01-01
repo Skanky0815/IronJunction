@@ -1,3 +1,7 @@
+import {
+  isAdditionalPrussian,
+  prussianAdditions,
+} from '../../shared/prussian-three-axle';
 import { privateWagon } from '../../shared/private-wagons';
 import { a2Number, a2Regions, a2Variant } from '../../shared/a2';
 import { summerCar } from '../../shared/saxon-summer';
@@ -62,6 +66,8 @@ function coach(c: WagonClass) {
     return 'Preußen · BC4 Pr ' + c.key.slice(-2) + ' · II./III. Klasse';
   const saxon = saxonCompartment(c);
   if (saxon) return saxon;
+  if (isAdditionalPrussian(c.key))
+    return c.pattern + ' · ' + prussianAdditions[c.key].grade + ' Klasse';
   if (c.key === 'pr1184') return 'Preußen · Ic3 · II./III. Klasse';
   if (c.key === 'bay1270') return 'Bayern · Blatt 65 · I./II. Klasse';
   return corridorLabel(c);
