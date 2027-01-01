@@ -45,7 +45,7 @@ import {
   g12ServicePoints,
   g12Length,
 } from './g12-geometry';
-import { t161ServicePoints } from './t161-geometry';
+import { t161Entries, t161ServicePoints } from './t161-geometry';
 import { p8ServicePoints, P8_LENGTH } from './p8-geometry';
 import { s9ServicePoints, S9_LENGTH } from './s9-geometry';
 import { g3ServicePoints, G3_LENGTH } from './g3-geometry';
@@ -73,7 +73,7 @@ const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Bayerische D XI': dxiServicePoints('water'),
   ...ptlEntries(ptlServicePoints('water')),
   ...t18Entries(t18ServicePoints('water')),
-  'Preußische T 16.1': t161ServicePoints('water'),
+  ...t161Entries(t161ServicePoints('water')),
   'Preußische T 11': t11ServicePoints('water'),
   'Preußische T 20': t11ServicePoints('water', 't20'),
   'Preußische T 16': t11ServicePoints('water', 't16'),

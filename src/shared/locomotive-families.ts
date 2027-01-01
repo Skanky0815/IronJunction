@@ -1,3 +1,4 @@
+import { isT161 } from './t161-geometry';
 import { regionalKeys, regionOf } from './t3-regional';
 import { p42Keys, isP42 } from './p42-family';
 import { t13Keys, t13Model } from './t13-layout';
@@ -7,6 +8,12 @@ import { isPtl, ptlKeys } from './ptl-geometry';
 import { earlyKeys, earlyKey, isG12, g12Keys } from './g12-family';
 import { isT18, t18Keys } from './t18-geometry';
 const families = [
+  {
+    id: 't161',
+    keys: ['t161', 't161el'],
+    matches: isT161,
+    title: 'T 16.1 · Tenderlok',
+  },
   {
     id: 't3',
     keys: ['t3', ...regionalKeys],

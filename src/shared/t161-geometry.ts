@@ -1,3 +1,13 @@
+export const T161_EL = {
+  model: 'Elsaß-Lothringische T 16.1',
+  number: 'T 16.1 · 8114',
+};
+export const isT161 = (model: string) =>
+  model === 'Preußische T 16.1' || model === T161_EL.model;
+export const t161Entries = <T>(value: T) => ({
+  'Preußische T 16.1': value,
+  [T161_EL.model]: value,
+});
 const boilerZ = 2.7;
 export const T161 = {
   boilerZ,

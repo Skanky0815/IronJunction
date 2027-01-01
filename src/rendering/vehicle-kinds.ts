@@ -1,3 +1,4 @@
+import { isT161 } from '../shared/t161-geometry';
 import { DII } from '../shared/dii-geometry';
 import { XVIIIH } from '../shared/xviiih-geometry';
 import { BAY55 } from '../shared/bay55-geometry';
@@ -64,10 +65,7 @@ export const VEHICLE_KINDS = [
   ['wt5', (v: Kind) => v.kind === 'locomotive' && v.model === WT5.model],
   ['vic', (v: Kind) => v.kind === 'locomotive' && v.model === VIC.model],
   ['t18', (v: Kind) => v.kind === 'locomotive' && isT18(v.model)],
-  [
-    't161',
-    (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische T 16.1',
-  ],
+  ['t161', (v: Kind) => v.kind === 'locomotive' && isT161(v.model)],
   ['t11', isT11Vehicle],
   ['t3', isT3Vehicle],
   ['g81', isG81Vehicle],

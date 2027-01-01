@@ -26,7 +26,7 @@ import { P2, P32, s1ServicePoints } from './s1-geometry';
 import { s3ServicePoints } from './s3-geometry';
 import { g10lServicePoints } from './g10l-geometry';
 import { earlyServicePoints, g12ServicePoints } from './g12-geometry';
-import { t161ServicePoints } from './t161-geometry';
+import { t161Entries, t161ServicePoints } from './t161-geometry';
 import { T3_GEOMETRY, T3_SAND_INLET } from './t3-geometry';
 import { T11_SAND_INLET } from './t11-geometry';
 import { G81_ENGINE_CENTER, G81_SAND_BOXES, g81SandFill } from './g81-geometry';
@@ -59,7 +59,7 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Bayerische D XI': dxiServicePoints('sand'),
   ...ptlEntries(ptlServicePoints('sand')),
   ...t18Entries(t18ServicePoints('sand')),
-  'Preußische T 16.1': t161ServicePoints('sand'),
+  ...t161Entries(t161ServicePoints('sand')),
   'Preußische T 1': [anchor('sand:center', 'body', citySand.t1)],
   'Preußische T 2': [anchor('sand:center', 'body', citySand.t2)],
   'Preußische T 4.2': [anchor('sand:center', 'body', citySand.t42)],

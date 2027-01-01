@@ -18,7 +18,7 @@ function boilerBody() {
     ),
   ]);
 }
-export function boiler() {
+export function boiler(lamp: ReturnType<typeof part>['shapes'] = []) {
   return [
     boilerBody(),
     steamDome(),
@@ -33,13 +33,19 @@ export function boiler() {
         'sand:' + x,
         [
           box(x - 0.3, -0.36, inlet.z - 0.38, 0.6, 0.72, 0.32, green),
-          tube(p(x, 0, inlet.z - 0.06), inlet, 0.25, green),
+          tube(p(x, 0, inlet.z - 0.065), p(x, 0, inlet.z - 0.06), 0.21, black),
+          tube(
+            p(x - 0.085, -0.25, inlet.z - 0.06),
+            p(x + 0.085, -0.25, inlet.z - 0.06),
+            0.028,
+            green,
+          ),
         ],
         { 'sand:fill': inlet },
       );
     }),
     smokebox(),
-    smokeboxDoor(),
+    smokeboxDoor(lamp),
   ];
 }
 function smokebox() {
@@ -57,10 +63,11 @@ function smokebox() {
     },
   );
 }
-export function smokeboxDoor() {
+export function smokeboxDoor(lamp: ReturnType<typeof part>['shapes'] = []) {
   return part(
     'smokebox-door',
     [
+      ...lamp,
       tube(p(5.196, 0, boilerZ), p(5.28, 0, boilerZ), 0.772, black),
       tube(p(5.28, 0, boilerZ), p(5.41, 0, boilerZ), 0.045, black),
       tube(p(5.41, -0.14, boilerZ), p(5.41, 0.14, boilerZ), 0.02, T11.steel),

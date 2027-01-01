@@ -192,7 +192,7 @@ const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
   sml: (v) => smlPortrait(v),
   cc: (v) => <CcPortrait vehicle={v} />,
   t18: (v) => <T161Portrait model={v.model} number={v.number} />,
-  t161: (v) => <T161Portrait number={v.number} />,
+  t161: (v) => <T161Portrait model={v.model} number={v.number} />,
   t11: (v) => <T11Portrait model={v.model} number={v.number} />,
   t3: (v) => <T3Portrait model={v.model} number={v.number} />,
   pw4: (v) => <Pw4Portrait vehicle={v} />,

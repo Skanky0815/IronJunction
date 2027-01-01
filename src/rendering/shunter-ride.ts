@@ -1,3 +1,4 @@
+import { isT161 } from '../shared/t161-geometry';
 import { prDoorX } from '../shared/pr-local';
 import { isPtl } from '../shared/ptl-geometry';
 import { isT18 } from '../shared/t18-geometry';
@@ -97,5 +98,5 @@ export function locoRide(model: string, end: 1 | -1): Ride {
   if (!slot) return 'free';
   if (slot.beam !== null) return 'tender';
   if (isT18(model)) return 't18-ladder';
-  return model === 'Preußische T 16.1' ? 'ladder-wide' : 'ladder';
+  return isT161(model) ? 'ladder-wide' : 'ladder';
 }

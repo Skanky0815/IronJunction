@@ -44,6 +44,10 @@ export const T11_COAL_INLET = {
 function alsaceNumber(key: string, offset: number) {
   if (key === 't9el')
     return 'T 9.3 · ' + (offset < 132 ? 7051 + offset : 7200 + offset - 132);
+  if (key === 't161el')
+    return (
+      'T 16.1 · ' + (offset < 6 ? 8113 + ((offset + 1) % 6) : 8300 + offset - 6)
+    );
   if (key === 't16el')
     return (
       'T 16 · ' +

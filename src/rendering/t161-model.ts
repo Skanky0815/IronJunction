@@ -1,3 +1,12 @@
+import { T161_EL } from '../shared/t161-geometry';
+import {
+  graffenstadenTank,
+  graffenstadenFittings,
+  doorLamp,
+} from './t161el-details';
+import { alsaceBrakes } from './t16el-details';
+import { panelPaint } from './prussian-panel';
+import { elsassPaint, enginePaint } from './engine-paint';
 import { panelFrame, panelContour } from './prussian-panel';
 import { sideBoards } from './loco-running-boards';
 import { CAB_GLASS_ALPHA } from './p8-cab-front';
@@ -97,28 +106,12 @@ function frame() {
     ...rearChassis(),
   ];
 }
-function tank(s: number) {
+function tank(s: number, el: boolean) {
   const y = s * 1.4;
   return part(
     'tank:' + s,
     [
-      box(-2.27, s * 1.02 - 0.38, 1.56, 3.15, 0.76, 1.19, green),
-      box(-2.27, s * 1.02 - 0.4, 2.75, 3.15, 0.8, 0.053, green),
-      ...tankSlope(s),
-      ...panelContour(
-        [
-          [-2.15, 1.67],
-          [1.08, 1.67],
-          [1.08, 1.85],
-          [2.23, 1.85],
-          [2.23, 2.53],
-          [0.88, 2.64],
-          [-2.15, 2.64],
-        ],
-        s * 1.405,
-      ),
-      box(0.88, s * 1.02 - 0.38, 1.56, 0.32, 0.76, 0.18, green),
-      box(2.06, s * 1.02 - 0.38, 1.56, 0.28, 0.76, 0.18, green),
+      ...(el ? graffenstadenTank(s) : prussianTank(s)),
       ...waterHatch(s),
       ...[-1.9, -1.46].map((x, i) =>
         box(x, y - 0.03, 2.39 - i * 0.31, 0.144, 0.06, 0.134, black),
@@ -126,6 +119,27 @@ function tank(s: number) {
     ],
     { 'water:fill': T161.water(s), 'hatch:water': T161.waterHinge(s) },
   );
+}
+function prussianTank(s: number) {
+  return [
+    box(-2.27, s * 1.02 - 0.38, 1.56, 3.15, 0.76, 1.19, green),
+    box(-2.27, s * 1.02 - 0.4, 2.75, 3.15, 0.8, 0.053, green),
+    ...tankSlope(s),
+    ...panelContour(
+      [
+        [-2.15, 1.67],
+        [1.08, 1.67],
+        [1.08, 1.85],
+        [2.23, 1.85],
+        [2.23, 2.53],
+        [0.88, 2.64],
+        [-2.15, 2.64],
+      ],
+      s * 1.405,
+    ),
+    box(0.88, s * 1.02 - 0.38, 1.56, 0.32, 0.76, 0.18, green),
+    box(2.06, s * 1.02 - 0.38, 1.56, 0.28, 0.76, 0.18, green),
+  ];
 }
 const tankHeight = (x: number) => 2.75 - (Math.max(0, x - 0.88) * 0.12) / 1.46;
 function tankSlope(s: number) {
@@ -183,7 +197,7 @@ function cabSide(s: number) {
   );
 }
 
-function cab() {
+function cab(el: boolean) {
   const x = -2.34;
   return [
     t161Interior(),
@@ -203,43 +217,69 @@ function cab() {
       ]),
     ]),
     ...t161Rear(),
-    ...sides.flatMap((s) => [cabSide(s), tank(s)]),
+    ...sides.flatMap((s) => [cabSide(s), tank(s, el)]),
   ];
+}
+const paintEL = enginePaint(...elsassPaint);
+function finishT161(parts: ReturnType<typeof placeParts>, el: boolean) {
+  if (!el) return parts;
+  return parts.map((part) => ({
+    ...part,
+    shapes: part.shapes
+      .filter((q) => !panelPaint(q.color))
+      .map((q) => paintEL(part.id.endsWith(':rim'), q)),
+  }));
+}
+export function t161VehicleParts(v: { model: string }) {
+  return placedT161Parts(0, false, 0, undefined, v.model === T161_EL.model);
 }
 export function placedT161Parts(
   angle = 0,
   chassis = false,
   rotation = 0,
   motion: HatchMotion = closedHatches,
+  el = false,
 ) {
   const parts = [
     ...frame(),
+    ...(el
+      ? sides.map((s) =>
+          part('brakes:' + s, alsaceBrakes(s, T161.axles).shapes),
+        )
+      : []),
     ...t161Gear(rotation),
     ...(chassis
       ? []
       : [
-          ...boiler(),
+          ...boiler(el ? doorLamp() : []),
+          ...(el ? graffenstadenFittings() : []),
           ...t161Hatches(motion),
           ...sides.map(pump),
           ...sides.map(details),
-          ...cab(),
+          ...cab(el),
         ]),
   ];
   parts.unshift(t161Root(parts, chassis));
-  return placeParts(parts, angle);
+  return finishT161(placeParts(parts, angle), el);
 }
 export function movingT161Parts(
   angle: number,
   chassis: boolean,
   rotation: number,
   motion: HatchMotion,
+  el = false,
 ) {
-  return placeParts(
-    [
-      ...t161Gear(rotation),
-      ...(chassis ? [] : [smokeboxDoor(), ...t161Hatches(motion)]),
-    ],
-    angle,
+  return finishT161(
+    placeParts(
+      [
+        ...t161Gear(rotation),
+        ...(chassis
+          ? []
+          : [smokeboxDoor(el ? doorLamp() : []), ...t161Hatches(motion)]),
+      ],
+      angle,
+    ),
+    el,
   );
 }
 function placeParts(parts: ReturnType<typeof part>[], angle: number) {

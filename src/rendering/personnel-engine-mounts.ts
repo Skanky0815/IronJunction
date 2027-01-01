@@ -1,3 +1,4 @@
+import { t161Entries, isT161 } from '../shared/t161-geometry';
 import { schwerinAnchors } from './t4m-model';
 import { t3Entries, regionOf, regionalInset } from '../shared/t3-regional';
 import { goodsVariant } from '../shared/g9-geometry';
@@ -163,7 +164,7 @@ const TURNED: Record<string, [number, number]> = {
   [DII.model]: [0.43, 0],
   'Bayerische R 3/3': [0.43, 0],
   ...t3Entries<[number, number]>(() => [0.85, 0.08]),
-  'Preußische T 16.1': [0.65, 0],
+  ...t161Entries<[number, number]>([0.65, 0]),
   'Preußische T 20': [0.85, 0.08],
   'Preußische T 16': [0.85, 0.08],
   'Elsaß-Lothringische T 16': [0.85, 0.08],
@@ -278,7 +279,7 @@ function engineAnchors(model: string) {
   if (model === 'Preußische T 3' || regionOf(model))
     return t3AttachmentAnchors(regionOf(model) ? regionalInset : 0);
   if (isT18(model)) return t18Anchors;
-  if (model === 'Preußische T 16.1') return t161CrewAnchors();
+  if (isT161(model)) return t161CrewAnchors();
   return tankOrGoodsCrew(model);
 }
 function tankOrGoodsCrew(model: string) {

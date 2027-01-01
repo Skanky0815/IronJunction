@@ -3,10 +3,12 @@ import { activeProfile, type CabId } from '../../shared/cab-profile';
 import type { Cab, GameState } from '../../shared/types';
 import type { CabTake } from './recorded-cab';
 
+const heavyTank = { wind: 0.93, rattle: 0.92, pitch: 0.86 };
 const character = {
   t3: { wind: 1.12, rattle: 1.12, pitch: 1.08 },
   t11: { wind: 0.83, rattle: 0.73, pitch: 1 },
-  t161: { wind: 0.93, rattle: 0.92, pitch: 0.86 },
+  t161: heavyTank,
+  t161el: heavyTank,
 } satisfies Record<CabId, { wind: number; rattle: number; pitch: number }>;
 
 export const SHOVEL_KG = 3;

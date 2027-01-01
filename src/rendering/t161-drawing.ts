@@ -19,35 +19,42 @@ export const T161_PLAQUES: Plaque[] = [
   ['emblem', -2.88, 1.47, 2.29],
   ['cab', -2.88, 1.47, 1.9],
 ];
+export const EL_PLAQUES: Plaque[] = [
+  T161_PLAQUES[0],
+  ['imperial', -2.88, 1.47, 2.29],
+  T161_PLAQUES[2],
+];
 export function createT161(
   materials: MaterialPalette,
   angle = 0,
   side = false,
   chassis = false,
   number = T161_NUMBER,
+  el = false,
 ) {
   const object = new Container({ label: 'vehicle:t161:modular-draft' });
-  const parts = placedT161Parts(angle, chassis);
+  const parts = placedT161Parts(angle, chassis, 0, closedHatches, el);
   const palette = workshopMaterials(materials);
   const gpu = gpuActive() && !side;
   const fixed = gpu ? parts.filter((a) => !moving(a)) : parts;
-  const body = coachLayer(
-    fixed,
-    palette,
-    side,
-    gpu || side ? [] : t3WheelPlanes(parts),
-  );
+  const wheels = gpu || side ? [] : t3WheelPlanes(parts);
+  const body = coachLayer(fixed, palette, side, wheels);
   const layer = new ModelLayer();
   object.addChild(body, layer);
-  const view = { gpu, angle, side, chassis };
+  const view = { gpu, angle, side, chassis, el };
   const draw = motionPainter(body, layer, palette, view);
   if (gpu) draw(rest);
   animations.set(object, { draw, last: rest });
-  if (!chassis) addLocoPlates(object, T161_PLAQUES, number, { angle, side });
+  if (!chassis)
+    addLocoPlates(object, el ? EL_PLAQUES : T161_PLAQUES, number, {
+      angle,
+      side,
+    });
   return object;
 }
 const moving = ({ id }: { id: string }) =>
   id === 't161:smokebox-door' ||
+  id.startsWith('t161:sand-lid:') ||
   id.startsWith('t161:hatch:') ||
   /:(spokes|counterweight)$|^t161:(valve|cranks|coupling-rods|connecting-rod):/.test(
     id,
@@ -69,17 +76,18 @@ export function updateT161(
   const entry = animations.get(object);
   if (!entry) return false;
   const phase = (Math.round((rotation * 180) / Math.PI) * Math.PI) / 180;
-  const { water, coal } = hatches;
+  const { water, coal, sand = 0 } = hatches;
   const last = entry.last;
   if (
     last.phase === phase &&
     last.water === water &&
     last.coal === coal &&
+    (last.sand ?? 0) === sand &&
     last.door === door &&
     last.timing?.remaining === timing?.remaining
   )
     return false;
-  entry.last = { phase, water, coal, door, timing };
+  entry.last = { phase, water, coal, sand, door, timing };
   entry.draw(entry.last);
   return true;
 }
@@ -99,12 +107,18 @@ function motionPainter(
   body: ModelLayer,
   layer: ModelLayer,
   palette: MaterialPalette,
-  view: { gpu: boolean; angle: number; side: boolean; chassis: boolean },
+  view: {
+    gpu: boolean;
+    angle: number;
+    side: boolean;
+    chassis: boolean;
+    el: boolean;
+  },
 ) {
   const { gpu, angle, side, chassis } = view;
   return (m: Motion) => {
     const build = gpu ? movingT161Parts : placedT161Parts;
-    const all = build(angle, chassis, m.phase, m);
+    const all = build(angle, chassis, m.phase, m, view.el);
     const frame = doorPose(gpu ? all.filter(moving) : all, m);
     if (gpu && poseAssembly(layer, frame, palette)) return;
     paintCoachLayer(

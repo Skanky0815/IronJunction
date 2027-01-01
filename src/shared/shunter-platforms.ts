@@ -1,3 +1,4 @@
+import { t161Entries } from './t161-geometry';
 import { t3Entries } from './t3-regional';
 import { G9, G71, G72, G73, G82, G83 } from './g9-geometry';
 import { G80 } from './g80-geometry';
@@ -122,7 +123,7 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
     rear: { ...PTL.platform(-1), beam: null },
   }),
   ...t18Entries(cabLadder(T18.shunter.x, T18.shunter.y, T18.shunter.z)),
-  'Preußische T 16.1': cabLadder(-3.835, 1.6, 0.773),
+  ...t161Entries(cabLadder(-3.835, 1.6, 0.773)),
   'Preußische T 0': cabLadder(-2.04, 1.34, 0.82),
   'Preußische T 1': cabLadder(-2.27, 1.34, 0.84),
   'Preußische T 2': cabLadder(-2.69, 1.34, 0.784),

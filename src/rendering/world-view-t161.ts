@@ -1,3 +1,4 @@
+import { T161_EL } from '../shared/t161-geometry';
 import { plateKey, seatLoco } from './loco-plate-lettering';
 import { gpuActive } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
@@ -45,9 +46,10 @@ export function createWorldT161(materials: MaterialPalette) {
     ) {
       const gpu = gpuActive(),
         angle = gpu ? 0 : g10Direction(pose.angle);
-      const key = `t161:${angle}:${plateKey(v.number)}`;
+      const key = `t161:${v.model}:${angle}:${plateKey(v.number)}`;
       const object = pool.take(v.id, key, () => {
-        const loco = createT161(materials, angle, false, false, v.number);
+        const el = v.model === T161_EL.model;
+        const loco = createT161(materials, angle, false, false, v.number, el);
         entries.set(v.id, {
           object: loco,
           motion: entries.get(v.id)?.motion ?? initialT11Motion(v),

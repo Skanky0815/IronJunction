@@ -1,3 +1,4 @@
+import { isT161 } from '../shared/t161-geometry';
 import { DII } from '../shared/dii-geometry';
 import { diiAnchors } from './dii-gear';
 import { XVIIIH } from '../shared/xviiih-geometry';
@@ -154,7 +155,7 @@ function modularLamps(
   else if (usesG81Lamps(v)) g81Lamps(sink, v, mode, s, tail);
   else if (isT18(v.model)) {
     t18Lamps(sink, v, mode, pose, tail);
-  } else if (v.model === 'Preußische T 16.1') {
+  } else if (isT161(v.model)) {
     for (const spot of locoLampSpots(v.facing, mode, tail))
       lampLight(sink, pose, t161Light(spot.end, spot.side), spot);
   } else if (isT11Vehicle(v)) t11Lamps(sink, v, mode, pose, tail);

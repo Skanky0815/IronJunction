@@ -67,18 +67,20 @@ function engine<Id extends string>(
   return { key, short, maxSpeed, cab };
 }
 
+const heavyTank = {
+  ...tankEngine,
+  responseSeconds: 15,
+  drainDemand: 0.45,
+  gauges: { ...tankEngine.gauges, speedKmh: 60 },
+};
 const engines = [
   engine('t3', 'preussen', 'T 3', 40, tankEngine),
   engine('t11', 'preussen', 'T 11', 80, {
     ...tankEngine,
     gauges: { ...tankEngine.gauges, speedKmh: 100 },
   }),
-  engine('t161', 'preussen', 'T 16.1', 40, {
-    ...tankEngine,
-    responseSeconds: 15,
-    drainDemand: 0.45,
-    gauges: { ...tankEngine.gauges, speedKmh: 60 },
-  }),
+  engine('t161', 'preussen', 'T 16.1', 40, heavyTank),
+  engine('t161el', 'elsass', 'T 16.1', 40, heavyTank),
 ] as const;
 type CabEngine = (typeof engines)[number];
 export type CabId = CabEngine['key'];

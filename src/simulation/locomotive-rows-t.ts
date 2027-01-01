@@ -83,6 +83,19 @@ export const unionRows: [LocomotiveRow, 'oldenburg' | 'elsass' | 'preussen'][] =
     ],
     [
       {
+        ...tenderRows.find((r) => r.key === 't161')!,
+        ...cabEngine('t161el'),
+        serial: '8114',
+        since: 1915,
+        built: 6,
+        assumed: ['Dienstmasse', 'Leistung', 'Anfahrzugkraft', 'Vorräte'],
+        info: 'Graffenstaden lieferte sechs verstärkte T 16.1 mit den Nummern 8113 bis 8118 für den schweren Rangierdienst. Die 8114 lief später als 94 1810.',
+        source: 'https://fr.wikipedia.org/wiki/T16_et_T16.1_AL_et_ex-Prusse',
+      },
+      'elsass',
+    ],
+    [
+      {
         ...tenderRows.find((r) => r.key === 't16')!,
         key: 't16el',
         serial: '8105',

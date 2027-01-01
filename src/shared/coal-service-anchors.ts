@@ -25,7 +25,7 @@ import { s1ServicePoints, P2, P32 } from './s1-geometry';
 import { s3ServicePoints } from './s3-geometry';
 import { g10lServicePoints } from './g10l-geometry';
 import { earlyServicePoints, g12ServicePoints } from './g12-geometry';
-import { t161ServicePoints } from './t161-geometry';
+import { t161Entries, t161ServicePoints } from './t161-geometry';
 import { p8ServicePoints } from './p8-geometry';
 import { s9ServicePoints } from './s9-geometry';
 import { g3ServicePoints } from './g3-geometry';
@@ -48,7 +48,7 @@ const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Bayerische D XI': dxiServicePoints('coal'),
   ...ptlEntries(ptlServicePoints('coal')),
   ...t18Entries(t18ServicePoints('coal')),
-  'Preußische T 16.1': t161ServicePoints('coal'),
+  ...t161Entries(t161ServicePoints('coal')),
   'Preußische T 11': t11ServicePoints('coal'),
   'Preußische T 20': t11ServicePoints('coal', 't20'),
   'Preußische T 16': t11ServicePoints('coal', 't16'),

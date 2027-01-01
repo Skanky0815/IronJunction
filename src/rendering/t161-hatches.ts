@@ -1,15 +1,29 @@
 import { point as p } from './modular/assembly';
-import { box } from './platform-primitives';
+import { box, tube } from './platform-primitives';
 import { roundedDeck } from './rounded-deck';
 import { LOCO_PAINT as c } from './loco-paint';
 import { part, sides, T161 } from './t161-gear';
 import { tiltT11Part } from './t11-hinge';
 import { t11Opening } from './t11-motion';
 
-export type HatchMotion = { water: number; coal: number };
+export type HatchMotion = { water: number; coal: number; sand?: number };
 export const closedHatches = { water: 0, coal: 0 };
 export function t161Hatches(motion: HatchMotion) {
-  return [coalLid(motion.coal), ...sides.map((s) => waterLid(s, motion.water))];
+  return [
+    ...T161.sand.map(({ x, z }) => sandLid(x, z, motion.sand ?? 0)),
+    coalLid(motion.coal),
+    ...sides.map((s) => waterLid(s, motion.water)),
+  ];
+}
+function sandLid(x: number, z: number, opening: number) {
+  const lid = part('sand-lid:' + x, [
+    tube(p(0, 0.25, 0), p(0, 0.25, 0.06), 0.25, c.green),
+  ]);
+  return tiltT11Part(
+    { ...lid, origin: p(x, -0.25, z - 0.06) },
+    'x',
+    t11Opening(opening) * 1.45,
+  );
 }
 function coalLid(opening: number) {
   const lid = part('hatch:coal', [

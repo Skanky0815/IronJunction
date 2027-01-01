@@ -1,3 +1,4 @@
+import { T161_EL } from '../../shared/t161-geometry';
 import { regionalKeys, t3Regions } from '../../shared/t3-regional';
 import { placedVib } from '../../rendering/vib-model';
 import { placedWt5 } from '../../rendering/wt5-model';
@@ -188,6 +189,11 @@ const LOCOS: [string, string, Builder][] = [
     't93',
     'T 9.3 · Halle 7081',
     () => placedT11Parts(0, false, undefined, 't93'),
+  ],
+  [
+    't161el',
+    T161_EL.model,
+    () => placedT161Parts(0, false, 0, undefined, true),
   ],
   ['t161', 'T 16.1', () => placedT161Parts()],
   ['g3', 'G 3', () => placedG3Parts()],

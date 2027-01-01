@@ -139,9 +139,9 @@ function lining() {
     ]),
   ];
 }
-const cab = (cutaway: boolean) =>
+const cab = <Id extends 't161' | 't161el'>(cutaway: boolean, id: Id) =>
   cabModel({
-    id: profile.id,
+    id,
     layout: t161Layout,
     fixed: () => [
       ...backhead(valve),
@@ -152,5 +152,6 @@ const cab = (cutaway: boolean) =>
     angles,
     lettering,
   });
-export const createT161Cab = cab(false);
-export const createT161Cutaway = cab(true);
+export const createT161Cab = cab(false, profile.id);
+export const createT161ElCab = cab(false, 't161el');
+export const createT161Cutaway = cab(true, profile.id);

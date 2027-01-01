@@ -268,7 +268,6 @@ const prussianServices: Record<string, ServiceClass> = {
     info: 'Vierzylinder-Verbundlok für schwere Schnellzüge im Flachland. Schnell, aber mit wenig Reibungsmasse; rückwärts nur langsam.',
   },
 };
-
 type Services = Record<string, ServiceClass>;
 export const serviceClasses: Partial<Record<Railway, Services>> = {
   preussen: prussianServices,
@@ -287,6 +286,7 @@ export const serviceClasses: Partial<Record<Railway, Services>> = {
     'T 13': prussianServices['T 13'],
     'T 14': prussianServices['T 14'],
     'T 16': prussianServices['T 16'],
+    'T 16.1': prussianServices['T 16.1'],
   },
   wuerttemberg: {
     'T 5': {

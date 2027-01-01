@@ -33,7 +33,7 @@ import { S9 } from '../../rendering/s9-spec';
 import { P8 } from '../../rendering/p8-spec';
 import { axles as s36Axles } from '../../rendering/s36-gear';
 import { T3_GEOMETRY } from '../../shared/t3-geometry';
-import { T161 } from '../../shared/t161-geometry';
+import { T161, T161_EL } from '../../shared/t161-geometry';
 import { G10L } from '../../shared/g10l-geometry';
 import { GT44 } from '../../shared/gt44-geometry';
 import { ITV } from '../../shared/itv-geometry';
@@ -75,6 +75,7 @@ const express = new Map([
 const layouts = new Map<string, readonly number[]>([
   ['Preußische T 3', T3_GEOMETRY.axles],
   ['Preußische T 16.1', T161.axles],
+  [T161_EL.model, T161.axles],
   ['Preußische G 3', [...G3.tenderAxles, ...G3.axles]],
   [
     G71.model,

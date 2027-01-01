@@ -1,7 +1,7 @@
 import type { Cab, Point } from '../shared/types';
 import type { CabId } from '../shared/cab-profile';
 import type { CabLook } from './world-view-types';
-import { createT161Cab } from './t161-cab-drawing';
+import { createT161Cab, createT161ElCab } from './t161-cab-drawing';
 import { createT11Cab } from './t11-cab-drawing';
 import { createDriverCab } from './t3-cab-drawing';
 
@@ -34,6 +34,7 @@ export const cabModels = {
   [createDriverCab.id]: createDriverCab,
   [createT11Cab.id]: createT11Cab,
   [createT161Cab.id]: createT161Cab,
+  [createT161ElCab.id]: createT161ElCab,
 } satisfies Record<CabId, { layout: CabLayout }>;
 
 export const cabLayouts = Object.fromEntries(

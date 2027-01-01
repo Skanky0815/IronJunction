@@ -33,7 +33,7 @@ import { placedBeerWagon } from './beer-wagon';
 import { containsA8, a8Anchors, placedA8 } from './a8-model';
 import { containsOt, otAnchors, placedOt } from './ot-model';
 import { containsT161 } from './t161-vehicle';
-import { placedT161Parts } from './t161-model';
+import { t161VehicleParts } from './t161-model';
 import { placedShort, shortAnchors, containsShort } from './short-wagon';
 import { containsKessel } from './kessel-layout';
 import { containsNm } from './nm-vehicle';
@@ -181,7 +181,7 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
   },
   t161: {
     contains: poseHit(containsT161),
-    parts: () => placedT161Parts(),
+    parts: t161VehicleParts,
     anchors: MODULAR_ANCHORS,
   },
   t11: {

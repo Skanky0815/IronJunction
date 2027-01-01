@@ -43,7 +43,7 @@ import {
   S101,
 } from '../../shared/s3-geometry';
 import { G10L } from '../../shared/g10l-geometry';
-import { T161 } from '../../shared/t161-geometry';
+import { T161, t161Entries } from '../../shared/t161-geometry';
 import { G81_ENGINE_CENTER } from '../../shared/g81-geometry';
 import { P8_ART_CENTER, P8_ENGINE_CENTER } from '../../shared/p8-geometry';
 import { G3_ENGINE_CENTER } from '../../shared/g3-geometry';
@@ -99,14 +99,14 @@ const POINTS: Record<string, SteamPoints> = {
     valve: T18.valve,
     radius: T18.radius,
   }),
-  'Preußische T 16.1': {
+  ...t161Entries<SteamPoints>({
     part: 'body',
     shift: 0,
     chimney: T161.chimney,
     cylinder: T161.cylinder,
     valve: T161.valve,
     radius: T161.radius,
-  },
+  }),
   ...citySteamPoints,
   ...t13Entries<SteamPoints>({
     part: 'body',

@@ -1,3 +1,4 @@
+import { T161_EL } from '../shared/t161-geometry';
 import { createT161Cutaway } from '../rendering/t161-cab-drawing';
 import { cabPreview, cabPreviewSpec } from './asset-lab-cab';
 import { t161Profile } from '../shared/cab-profile';
@@ -20,9 +21,13 @@ import { restoreNature, retainNature } from './asset-lab-nature-cache';
 import { labT11View } from './asset-lab-t11';
 import { hatchStates } from './asset-lab-hatch-states';
 
-export const t161Setup = () =>
+const elSetup = () =>
   typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 't161';
+  new URLSearchParams(location.search).get('setup') === 't161el';
+export const t161Setup = () =>
+  elSetup() ||
+  (typeof location !== 'undefined' &&
+    new URLSearchParams(location.search).get('setup') === 't161');
 export const t161HatchSetup = () =>
   t161Setup() && new URLSearchParams(location.search).has('klappen');
 export const hatchZoom = () =>
@@ -45,8 +50,11 @@ export const rearZoom = () =>
     (document.querySelector('#viewport')!.clientWidth - 24) / 15,
     (document.querySelector('#viewport')!.clientHeight - 30) / 18,
   );
-export function t161Catalogue(): Record<string, Definition> {
-  const variants = {
+export function t161Catalogue() {
+  return { ...catalogue(false), ...catalogue(true) };
+}
+function variants() {
+  return {
     model: 'Kartenansicht',
     side: 'Seitenporträt',
     chassis: 'Fahrwerk',
@@ -54,25 +62,38 @@ export function t161Catalogue(): Record<string, Definition> {
     rear: 'Heck',
     cab: 'Führerstand · Armaturen',
   };
+}
+function catalogue(el: boolean): Record<string, Definition> {
+  const prefix = el ? 't161el-model:' : 't161-model:';
   return Object.fromEntries(
-    Object.entries(variants).map(([variant, label]) => [
-      't161-model:' + variant,
-      {
-        label: 'T 16.1 · Essen 8158 · ' + label,
-        prefix: 'T161-',
-        category: 'vehicle',
-        object: { type: 't161', variant },
-        vehicle: () => ({
-          ...sampleFleet()['lok-01'],
-          model: 'Preußische T 16.1',
-          number: T161_NUMBER,
-          length: T161.length,
-        }),
-      },
-    ]),
+    Object.entries(variants())
+      .filter(([v]) => !el || v !== 'cab')
+      .map(([variant, label]) => [
+        prefix + variant,
+        {
+          label:
+            (el ? 'E.L. T 16.1 · 8114 · ' : 'T 16.1 · Essen 8158 · ') + label,
+          prefix: 'T161-',
+          category: 'vehicle',
+          object: { type: 't161', variant },
+          vehicle: () => ({
+            ...sampleFleet()['lok-01'],
+            model: el ? T161_EL.model : 'Preußische T 16.1',
+            number: el ? T161_EL.number : T161_NUMBER,
+            length: T161.length,
+          }),
+        },
+      ]),
   );
 }
 export function t161Defaults(): LabAsset[] {
+  if (elSetup())
+    return t161ExteriorDefaults()
+      .filter((a) => a.kind !== 't161-model:cab')
+      .map((a) => ({
+        ...a,
+        kind: a.kind.replace('t161-model:', 't161el-model:'),
+      }));
   if (t161CabSetup())
     return [
       {
@@ -126,13 +147,25 @@ export function t161PreviewSpec(variant: string): PreviewSpec {
       { value: 'halt', label: 'Stillstand' },
       { value: 'rolling', label: 'Vorwärts · 6 km/h' },
       { value: 'reverseRolling', label: 'Rückwärts · 6 km/h' },
-      ...(variant === 'chassis' ? [] : hatchStates()),
+      ...(variant === 'chassis'
+        ? []
+        : [
+            ...hatchStates(),
+            { value: 'hatchOpen' as const, label: 'Sanddeckel öffnen' },
+            { value: 'hatchClosed' as const, label: 'Sanddeckel schließen' },
+          ]),
     ],
   };
 }
 function previewMotion(object: Container, asset: LabAsset, state: LabState) {
-  const { water, coal, door, timing } = hatchMotion(asset, state);
-  updateT161(object, rotationFor(state, asset), { water, coal }, door, timing);
+  const { water, coal, sand, door, timing } = hatchMotion(asset, state);
+  updateT161(
+    object,
+    rotationFor(state, asset),
+    { water, coal, sand },
+    door,
+    timing,
+  );
 }
 export function hatchMotion(asset: LabAsset, state: LabState) {
   const preview = objectPreview(state, asset),
@@ -190,14 +223,12 @@ function drawCab(view: LabView, asset: LabAsset, state: LabState) {
 }
 export function drawLabT161(view: LabView, asset: LabAsset, state: LabState) {
   if (asset.kind === 't161-model:cab') return drawCab(view, asset, state);
+  const el = asset.kind.startsWith('t161el-model:');
   const { angle, side } = labT161View(asset),
     object = new Container({ label: 'vehicle:' + asset.kind + ':draft' });
   if (restoreNature(view, asset)) {
-    previewMotion(
-      view.hits.get(asset.id)!.children[1] as Container,
-      asset,
-      state,
-    );
+    const loco = view.hits.get(asset.id)!.children[1] as Container;
+    previewMotion(loco, asset, state);
     return;
   }
   object.addChild(
@@ -207,6 +238,8 @@ export function drawLabT161(view: LabView, asset: LabAsset, state: LabState) {
       angle,
       side,
       asset.kind.endsWith(':chassis'),
+      el ? T161_EL.number : T161_NUMBER,
+      el,
     ),
     labCouplings(view, angle, side),
   );
@@ -229,6 +262,13 @@ export function rotationFor(state: LabState, asset: LabAsset) {
 }
 export function describeT161() {
   if (!t161Setup()) return;
+  if (elSetup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Elsaß-Lothringen · T 16.1 · 8114';
+    document.querySelector('footer')!.textContent =
+      'A01/B01 Kartenansichten · A02/B02 Seitenporträts · C01 Fahrwerk · S01 Stellwerk';
+    return;
+  }
   document.querySelector('.toolbar > span')!.textContent =
     'T 16.1 · Essen 8158 · E h2t · 12,66 m';
   document.querySelector('footer')!.textContent = t161HatchSetup()
@@ -260,6 +300,7 @@ function labCouplings(view: LabView, angle: number, side: boolean) {
 }
 
 export function t161StorageKey() {
+  if (elSetup()) return 'ironjunction.assetLab.t161el.v1';
   return (
     (t161HatchSetup() ? 'ironjunction.assetLab.t161.klappen.v1' : null) ??
     (t161CabSetup() ? 'ironjunction.assetLab.t161.stand.v1' : null) ??
