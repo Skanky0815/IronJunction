@@ -1,3 +1,4 @@
+import { s3ElDrawing, s3ElNumber } from './s3-elsass';
 import {
   passengerDrawing,
   passengerLiveries,
@@ -302,6 +303,15 @@ export function createS4(
   number = S4_NUMBER,
 ) {
   return createS3(materials, angle, side, variant, number, 's4');
+}
+export function createS3El(
+  materials: MaterialPalette,
+  angle = 0,
+  side = false,
+  variant: G3Variant = 'model',
+  number = s3ElNumber,
+) {
+  return createS3(materials, angle, side, variant, number, 's3', s3ElDrawing);
 }
 export function createS3(
   materials: MaterialPalette,

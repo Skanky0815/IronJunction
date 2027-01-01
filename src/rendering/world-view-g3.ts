@@ -18,6 +18,7 @@ import type { S1Motion } from './s1-model';
 import { createS1, createP31, createP2, createP32 } from './s1-drawing';
 import {
   createS3,
+  createS3El,
   createS4,
   createS51,
   createP42,
@@ -106,6 +107,7 @@ const modelKeys = {
   'Preußische S 5.2': 's52',
   'Preußische S 5.1': 's51',
   'Preußische S 4': 's4',
+  'Elsaß-Lothringische S 3': 's3',
   'Preußische S 3': 's3',
   'Preußische S 1': 's1',
   'Preußische G 10': 'g10l',
@@ -179,7 +181,9 @@ function build(
         ? gameG12Drawing(g12Region(v.model), v.model)
         : key === 'p42'
           ? regionalP42(p42Key(v.model) ?? 'p42')
-          : models[key].draw,
+          : v.model === 'Elsaß-Lothringische S 3'
+            ? createS3El
+            : models[key].draw,
     object = draw(materials, angle, false, partId, v.number);
   object.addChild(g3Selection(angle, partId, key, g12Extension(v)));
   const motion = entries.get(id)?.motion ?? initialP8Motion(v);

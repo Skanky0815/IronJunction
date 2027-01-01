@@ -115,6 +115,7 @@ const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische P 3.2': s1ServicePoints('coal', P32),
   'Preußische S 1': s1ServicePoints('coal'),
   'Preußische S 3': s3ServicePoints('coal'),
+  'Elsaß-Lothringische S 3': s3ServicePoints('coal'),
   'Preußische S 4': s3ServicePoints('coal', 's4'),
   ...p42Entries(s3ServicePoints('coal', 'p42')),
   [p42Models.p42o]: s3ServicePoints('coal', 'p42').map((a) => ({

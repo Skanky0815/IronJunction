@@ -117,6 +117,7 @@ export function locomotivePersonnel(
 }
 const expressCabs = new Map([
   ['Preußische S 3', S3],
+  ['Elsaß-Lothringische S 3', S3],
   ['Preußische S 4', S4],
   ['Preußische S 5.1', S51],
   ...Object.entries(p42Entries(P42)),
@@ -219,6 +220,7 @@ const TURNED: Record<string, [number, number]> = {
   'Preußische P 3.2': [0.4, 0.08],
   'Preußische S 1': [0.4, 0.08],
   'Preußische S 3': [0.4, 0.08],
+  'Elsaß-Lothringische S 3': [0.4, 0.08],
   'Preußische S 4': [0.4, 0.08],
   ...p42Entries<[number, number]>([0.4, 0.08]),
   'Sächsische VIII V1': [0.4, 0.08],

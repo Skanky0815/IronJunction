@@ -36,6 +36,7 @@ import {
   p41oVehicle,
   s52oVehicle,
   s3oVehicle,
+  s3ElVehicle,
   s52Vehicle,
   s6Vehicle,
   s10Vehicle,
@@ -102,6 +103,7 @@ export function g10lZoom() {
   return Math.min((w - 50) / width, (h - 45) / 34);
 }
 const families = {
+  s3el: { name: 'E.L. · S 3', tender: '3 T 15', vehicle: s3ElVehicle },
   s3: { name: 'S 3', tender: '3 T 15', vehicle: s3Vehicle },
   s6: { name: 'S 6', tender: '2’2’ T 21,5', vehicle: s6Vehicle },
   s10: { name: 'S 10', tender: '2’2’ T 31,5', vehicle: s10Vehicle },
@@ -150,10 +152,11 @@ export function g10lCatalogue(
       : family.vehicle;
   const key = passenger ?? early ?? (region ? 'g12-' + region : type);
   const vehicle = early ? () => earlyVehicle(early) : regular;
-  return tenderCatalogue(type, key, name, tender, vehicle);
+  const familyType = type === 's3el' ? 's3' : type;
+  return tenderCatalogue(familyType, key, name, tender, vehicle);
 }
 function tenderCatalogue(
-  type: keyof typeof families,
+  type: Exclude<keyof typeof families, 's3el'>,
   key: string,
   name: string,
   tender: string,
@@ -275,6 +278,8 @@ function labDrawing(asset: LabAsset) {
   if (isLabS52(asset)) return express.createS52;
   if (isLabS51(asset)) return express.createS51;
   if (isLabS4(asset)) return express.createS4;
+  if (asset.kind === 'loco:s3el' || asset.kind.startsWith('s3el-model:'))
+    return express.createS3El;
   if (isLabS3(asset)) return express.createS3;
   return isLabS1(asset) ? single.createS1 : createG10l;
 }

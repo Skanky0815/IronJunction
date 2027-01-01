@@ -1,3 +1,4 @@
+import { s3ElDrawing, s3ElNumber } from '../rendering/s3-elsass';
 import { p42Models } from '../shared/p42-family';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -79,6 +80,7 @@ function passengerView(key: PassengerKey) {
 const passengerNames = {
   p41o: 'Oldenburgische P 4.1',
   s52o: 'Oldenburgische S 5.2',
+  s3el: 'Elsaß-Lothringische S 3',
   s3o: 'Oldenburgische S 3',
   ...p42Models,
   p31: 'Preußische P 3.1',
@@ -122,6 +124,7 @@ const views = {
     S52O_NUMBER,
     expressOffset('model', 's52o'),
   ],
+  s3el: [s3ElDrawing[0], s3ElDrawing[2], s3ElNumber, s3DisplayOffset('model')],
   s3o: [placedS3OParts, S3O_PLAQUES, S3O_NUMBER, expressOffset('model', 's3o')],
   5.2: [placedS52Parts, S52_PLAQUES, S52_NUMBER, expressOffset('model', 's52')],
   6: [placedS6Parts, S6_PLAQUES, S6_NUMBER, expressOffset('model', 's6')],

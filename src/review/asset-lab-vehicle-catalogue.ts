@@ -225,6 +225,11 @@ function locoObject(key: string): Pick<Definition, 'object'> {
     return { object: { type: 't18', variant: 'model' } };
   if (key === 't161' || key === 't161el')
     return { object: { type: 't161', variant: 'model' } };
+  return tenderObject(key);
+}
+
+function tenderObject(key: string): Pick<Definition, 'object'> {
+  if (key === 's3el') return { object: { type: 's3', variant: 'model' } };
   if (key === 'g3') return { object: { type: 'g3', variant: 'model' } };
   if (key === 'g10') return { object: { type: 'g10l', variant: 'model' } };
   if (g12Keys.includes(key) || earlyKeys.some((k) => k === key))

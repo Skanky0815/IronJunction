@@ -36,9 +36,11 @@ const families = [
   },
   {
     id: 's3',
-    keys: ['s3', 's3o'],
+    keys: ['s3', 's3o', 's3el'],
     matches: (model: string) =>
-      model === 'Preußische S 3' || model === 'Oldenburgische S 3',
+      model === 'Preußische S 3' ||
+      model === 'Oldenburgische S 3' ||
+      model === 'Elsaß-Lothringische S 3',
     title: 'S 3 · Schlepptenderlok',
   },
   {

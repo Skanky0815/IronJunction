@@ -167,7 +167,12 @@ const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
   s101: (v) => <S1Portrait series={10.1} number={v.number} />,
   s51: (v) => <S1Portrait series={5.1} number={v.number} />,
   s4: (v) => <S1Portrait series={4} number={v.number} />,
-  s3: (v) => <S1Portrait series={3} number={v.number} />,
+  s3: (v) => (
+    <S1Portrait
+      series={v.model === 'Elsaß-Lothringische S 3' ? 's3el' : 3}
+      number={v.number}
+    />
+  ),
   s1: (v) => <S1Portrait number={v.number} />,
   g12: (v) => <G10lPortrait model={v.model} number={v.number} />,
   g10l: (v) => <G10lPortrait number={v.number} />,

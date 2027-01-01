@@ -1,3 +1,4 @@
+import { schnellzugRows } from './locomotive-rows-s';
 import { VIIIV1, XIIH2 } from '../shared/s3-geometry';
 import { P8_LENGTH } from '../shared/p8-geometry';
 import type { LocomotiveRow } from './locomotive-rows';
@@ -17,7 +18,29 @@ export const personenzugRows: LocomotiveRow[] = [
 ];
 
 const passenger = personenzugRows.find((r) => r.key === 'p42')!;
-export const passengerRows: [LocomotiveRow, 'mecklenburg' | 'oldenburg'][] = [
+export const passengerRows: [
+  LocomotiveRow,
+  'mecklenburg' | 'oldenburg' | 'elsass',
+][] = [
+  [
+    {
+      ...schnellzugRows.find((r) => r.key === 's3')!,
+      key: 's3el',
+      serial: '201',
+      since: 1900,
+      built: 40,
+      power: 449,
+      info: 'Die E.L. führte die Nassdampf-Verbundlokomotiven der Reihen A 15 und A 16 ab 1912 als S 3 mit den Nummern 201 bis 240.',
+      assumed: [
+        'Dienstmasse mit Tender',
+        'Tenderbauart',
+        'Länge über Puffer',
+        'Vorräte',
+      ],
+      source: 'https://de.wikipedia.org/wiki/Elsaß-Lothringische_S_3',
+    },
+    'elsass',
+  ],
   [
     {
       key: 't4m',

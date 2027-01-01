@@ -1,3 +1,4 @@
+import { placedS3El } from '../../rendering/s3-elsass';
 import { T161_EL } from '../../shared/t161-geometry';
 import { regionalKeys, t3Regions } from '../../shared/t3-regional';
 import { placedVib } from '../../rendering/vib-model';
@@ -237,6 +238,7 @@ const LOCOS: [string, string, Builder][] = [
   ['p41', 'P 4.1', () => placedP41Parts()],
   ['p41o', 'Oldenburg · P 4.1', () => placedP41OParts()],
   ['s52o', 'Oldenburg · S 5.2', () => placedS52OParts()],
+  ['s3el', 'E.L. · S 3', () => placedS3El()],
   ['s3o', 'Oldenburg · S 3', () => placedS3OParts()],
   ['s52', 'S 5.2', () => placedS52Parts()],
   ['s51', 'S 5.1', () => placedS51Parts()],
