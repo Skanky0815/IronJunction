@@ -24,7 +24,7 @@ describe('Fahrzeugkatalog der Beschaffung', () => {
     const catalog = screen.getByRole('region', {
       name: 'Fahrzeugkatalog Beschaffung',
     });
-    expect(catalog.textContent).toContain('Schlepptenderlok G 8.1');
+    expect(catalog.textContent).toContain('G 8.1 · Schlepptenderlok');
     expect(catalog.textContent).toContain('T 16.1 · Tenderlok');
     expect(catalog.textContent).not.toContain('Abteilwagen');
     expect(
@@ -72,7 +72,9 @@ describe('Fahrzeugkatalog der Beschaffung', () => {
   it('zeigt Bild und Daten einer Ausführung im Popup, bei Loks mit Zuglast', () => {
     open();
     search('G 8.1');
-    fireEvent.click(screen.getByRole('button', { name: /^Details zu G 8\.1/ }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Details zu Preußische G 8.1' }),
+    );
     const dialog = screen.getByRole('dialog', { name: 'Fahrzeugdetails' });
     expect(dialog.textContent).toMatch(/Zuglast im Spiel.*etwa \d/);
     expect(dialog.querySelector('img, svg, canvas')).not.toBeNull();
@@ -434,14 +436,18 @@ it('wechselt im Detail zwischen den Angeboten von Blatt 313 und bestellt die gew
   });
 });
 
-it('bietet unter G 12.1 nur die beiden frühen Ausführungen an', () => {
+it('bietet unter G 12.1 die drei frühen Ausführungen an', () => {
   open();
   search('G 12.1');
   const variants = within(
     screen.getByRole('list', { name: 'Varianten G 12.1 · Schlepptenderlok' }),
   );
-  expect(variants.getAllByRole('button', { name: / kaufen$/ })).toHaveLength(2);
-  for (const model of ['Preußische G 12.1', 'Sächsische XIII H (1917)'])
+  expect(variants.getAllByRole('button', { name: / kaufen$/ })).toHaveLength(3);
+  for (const model of [
+    'Preußische G 12.1',
+    'Elsaß-Lothringische G 12.1',
+    'Sächsische XIII H (1917)',
+  ])
     expect(
       variants.getByRole('button', { name: model + ' kaufen' }),
     ).toBeTruthy();
@@ -461,10 +467,11 @@ it('bietet die G 12 als eine Familie und jede Ausführung unter ihrem Wappen an'
     ['Baden', 'Badische G 12'],
     ['Württemberg', 'Württembergische G 12'],
     ['Sachsen', 'Sächsische XIII H'],
+    ['Elsaß-Lothringen', 'Elsaß-Lothringische G 12'],
   ];
   expect(
     within(variants).getAllByRole('button', { name: / kaufen$/ }),
-  ).toHaveLength(4);
+  ).toHaveLength(models.length);
   for (const [label, model] of models) {
     fireEvent.click(badges.getByRole('button', { name: label }));
     expect(

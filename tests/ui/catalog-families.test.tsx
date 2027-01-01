@@ -170,8 +170,8 @@ it('blendet leere Fahrzeuggruppen je Bahnverwaltung aus und behält die Wahl', (
   const scope = openCatalog();
   const tabs = () => scope.getAllByRole('tab').map((t) => t.textContent);
   fireEvent.click(scope.getByRole('button', { name: 'Elsaß-Lothringen' }));
-  expect(tabs()).toEqual(['Loks · T']);
-  expect(scope.getByRole('article').textContent).toContain('T 13');
+  expect(tabs()).toEqual(['Loks · S', 'Loks · G', 'Loks · T']);
+  expect(scope.getByRole('article').textContent).toContain('S 3');
   fireEvent.click(scope.getByRole('button', { name: 'Alle' }));
   expect(tabs()).toHaveLength(9);
   expect(

@@ -34,7 +34,7 @@ it('zeichnet gekuppelte Fahrzeuge unverzerrt im selben Maßstab wie einzeln steh
   const drawn = objects.filter((d) => d.sprite);
   expect(drawn).toHaveLength(0);
   expect(
-    objects.filter(({ car }) => car.label === 'vehicle:t3:modular-draft'),
+    objects.filter(({ car }) => car.label === 'vehicle:t3:modular'),
   ).toHaveLength(1);
   for (const { car } of objects) expect(car.scale.x).toBe(car.scale.y);
   for (const { sprite } of drawn) {

@@ -15,11 +15,19 @@ const choices = () =>
   Object.entries(LAB_CATALOGUE).filter(
     ([, d]) => group().value === 'all' || d.category === group().value,
   );
-const match = () =>
-  choices().find(
-    ([id, d]) =>
-      normalize(d.label) === normalize(field().value) || id === field().value,
+function match() {
+  const value = field().value;
+  const query = normalize(value);
+  const items = choices();
+  return (
+    items.find(([id, d]) => id === value || normalize(d.label) === query) ??
+    items.find(
+      ([, d]) =>
+        d.label.startsWith('Lok · Preußische ') &&
+        normalize(d.label.replace('Preußische ', '')) === query,
+    )
   );
+}
 export function publishLabSearch(state: LabState) {
   const found = match();
   button().disabled = !found || state.assets.length >= 24;

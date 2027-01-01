@@ -205,15 +205,16 @@ export function valveGear(
   return [
     ...rods.map(([a, b]) => flatRod(a, b, 0.023, T11.gearSteel)),
     ...expansionLink(v.pivot, v.bottom),
-    ...Object.values(v).map((p) =>
-      tube(
-        point(p.x, y - 0.03, p.z),
-        point(p.x, y + 0.03, p.z),
-        0.048,
-        T11.gearSteel,
-      ),
-    ),
+    ...Object.values(v).map((p) => valvePin(p, y)),
   ];
+}
+function valvePin(p: ReturnType<typeof point>, y: number) {
+  return tube(
+    point(p.x, y - 0.03, p.z),
+    point(p.x, y + 0.03, p.z),
+    0.048,
+    T11.gearSteel,
+  );
 }
 function expansionLink(
   pivot: ReturnType<typeof point>,

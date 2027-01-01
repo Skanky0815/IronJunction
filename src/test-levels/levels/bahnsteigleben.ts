@@ -5,7 +5,7 @@ import type { TestLevel } from '../kit';
 
 export function levels(): TestLevel[] {
   return ['bahnpost', 'reisende'].map((name) => ({
-    id: 'betrieb-' + name,
+    id: name === 'bahnpost' ? 'e2e-betrieb-bahnpost' : 'betrieb-reisende',
     title: {
       name: 'Falkenried',
       kind:

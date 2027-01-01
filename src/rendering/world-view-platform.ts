@@ -65,12 +65,14 @@ export function focusExchange(
   poses: VehiclePose[],
   level: string,
 ) {
-  if (!['betrieb-bahnpost', 'betrieb-reisende'].includes(level)) return false;
+  if (!['e2e-betrieb-bahnpost', 'betrieb-reisende'].includes(level))
+    return false;
   const jobs = platformExchange(ctx.props.current.state, poses);
   const job = jobs
     .reverse()
     .find(
-      (j) => j.duty === (level === 'betrieb-bahnpost' ? 'mail' : 'traveller'),
+      (j) =>
+        j.duty === (level === 'e2e-betrieb-bahnpost' ? 'mail' : 'traveller'),
     );
   if (!job) return false;
   camera.focus(job.at, Math.min(46, ctx.element.clientWidth / 19));

@@ -64,7 +64,9 @@ describe('Kassenbuch', () => {
     ));
     tab('Beschaffung');
     search('G 8.1');
-    const loco = screen.getByRole('button', { name: /^G 8\.1 .* kaufen$/ });
+    const loco = screen.getByRole('button', {
+      name: 'Preußische G 8.1 kaufen',
+    });
     expect((loco as HTMLButtonElement).disabled).toBe(true);
     expect(loco.closest('li')!.textContent).toContain(
       'Kassenbestand reicht nicht.',
