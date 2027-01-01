@@ -1,3 +1,4 @@
+import { level as p8m } from '../../src/test-levels/levels/p8-mecklenburg';
 import { level as p31m } from '../../src/test-levels/levels/p31m';
 import {
   placedP31MParts,
@@ -19,12 +20,13 @@ import { cabEars } from '../../src/ui/sound/sound-ears';
 import { axlesOf } from '../../src/ui/sound/rolling-axles';
 import { vehiclePoses } from '../../src/simulation/track';
 it.each([
+  ['P 8', 251, 21500, p8m],
   ['P 2', 60, 10500, p2m],
   ['P 3.1', 101, 12000, p31m],
 ] as const)(
   'liefert die mecklenburgische %s mit vier Schlägen je Radumdrehung',
   (series, first, water, scene) => {
-    const axles = 6,
+    const axles = series === 'P 8' ? 9 : 6,
       beats = 4,
       model = 'Mecklenburgische ' + series,
       administration = 'mecklenburg' as const;
@@ -68,6 +70,8 @@ it.each([
 it('hält die Nummern der anderen Bauarten frei', () => {
   expect(cityNumber('p31m', 21, 'purchase')).toBe('P 3.1 · 141');
   expect(cityNumber('p31m', 21, 'service')).toBe('P 3.1 · 1101');
+  expect(cityNumber('p8-mecklenburg', 7, 'purchase')).toBe('P 8 · 263');
+  expect(cityNumber('p8-mecklenburg', 7, 'service')).toBe('P 8 · 1251');
   expect(cityNumber('p2m', 3, 'service')).toBe('P 2 · 65');
   expect(cityNumber('p2m', 4, 'purchase')).toBe('P 2 · 1060');
 });

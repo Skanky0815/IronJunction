@@ -69,7 +69,7 @@ function engineFrame() {
       ),
       0.58,
     ),
-    box(-2.06, -1.3, 1.35, 1.85, 2.6, 0.055, P8.red),
+    box(-2.06, -1.3, 1.35, P8.cabFront + 2.06, 2.6, 0.055, P8.red),
     blackTop(
       box(8.05, -1.25, 1.16, 0.52 + P8.frontExtension, 2.5, 0.045, P8.red),
     ),

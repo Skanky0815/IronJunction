@@ -1,7 +1,7 @@
 import { P2M } from '../shared/s1-geometry';
 import { schnellzugRows } from './locomotive-rows-s';
 import { VIIIV1, XIIH2 } from '../shared/s3-geometry';
-import { P8_LENGTH } from '../shared/p8-geometry';
+import { P8_LENGTH, p8Numbers } from '../shared/p8-geometry';
 import type { LocomotiveRow } from './locomotive-rows';
 
 // prettier-ignore
@@ -23,6 +23,19 @@ export const passengerRows: [
   LocomotiveRow,
   'mecklenburg' | 'oldenburg' | 'elsass',
 ][] = [
+  [
+    {
+      ...personenzugRows.find((r) => r.key === 'p8')!,
+      key: 'p8-mecklenburg',
+      serial: p8Numbers.mecklenburg.split(' · ')[1],
+      since: 1914,
+      built: 13,
+      info: 'Die Friedrich-Franz-Eisenbahn beschaffte zehn P 8 und übernahm 1917 drei weitere Maschinen.',
+      source:
+        'https://de.wikipedia.org/wiki/Liste_der_mecklenburgischen_Lokomotiven',
+    },
+    'mecklenburg',
+  ],
   [
     {
       ...personenzugRows.find((r) => r.key === 'p31')!,

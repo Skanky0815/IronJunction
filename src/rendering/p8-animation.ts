@@ -1,3 +1,4 @@
+import type { P8Region } from '../shared/p8-geometry';
 import { p8Finish } from './p8-livery';
 import { mergeG81SideFaces } from './g81-animation-faces';
 import type { P8Variant } from './p8-model';
@@ -18,7 +19,7 @@ import type { P8Motion } from './p8-motion';
 import { t3WheelPlanes } from './t3-wheel-planes';
 
 type Drawing = {
-  baden: boolean;
+  region: P8Region;
   gpu: boolean;
   angle: number;
   side: boolean;
@@ -36,7 +37,7 @@ export function attachP8Animation(
   rest: Container,
   parts: PlacedPart[],
   materials: MaterialPalette,
-  view: Pick<Drawing, 'angle' | 'side' | 'variant' | 'baden'>,
+  view: Pick<Drawing, 'angle' | 'side' | 'variant' | 'region'>,
 ) {
   const { side } = view;
   const moving = new ModelLayer(),
@@ -72,7 +73,7 @@ export function updateP8Animation(object: Container, motion: P8Motion) {
   paintPose(d, m);
 }
 function movingPose(d: Drawing, m: P8Motion) {
-  return p8Finish(placedP8MovingParts(d.angle, m, d.variant), d.baden);
+  return p8Finish(placedP8MovingParts(d.angle, m, d.variant), d.region);
 }
 function paintPose(d: Drawing, m: P8Motion) {
   const faces = assemblyFaces(movingPose(d, m));

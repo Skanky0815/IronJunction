@@ -1,3 +1,5 @@
+import type { P8Region } from '../shared/p8-geometry';
+import { g81Signs } from './g81-livery';
 import { p8Finish } from './p8-livery';
 import { attachWorkshop, fixedBoilerPart } from './workshop-animation';
 import {
@@ -27,10 +29,10 @@ export function createP8(
   side = false,
   variant: P8Variant = 'model',
   number = 'P 8 · 2424',
-  baden = false,
+  region: P8Region = 'preussen',
 ) {
   const object = new Container({ label: 'vehicle:p8:modular-draft' }),
-    parts = p8Finish(placedP8Parts(angle, variant), baden);
+    parts = p8Finish(placedP8Parts(angle, variant), region);
   const gpu = gpuActive() && !side;
   const body = coachLayer(
     gpu ? parts.filter((p) => fixedBoilerPart(p) && !isP8MovingPart(p)) : parts,
@@ -40,10 +42,10 @@ export function createP8(
   );
   object.addChild(body);
   if (gpu) attachWorkshop(object, parts, materials);
-  const view = { angle, side, variant, baden };
+  const view = { angle, side, variant, region };
   attachP8Animation(object, body, parts, materials, view);
   if (variant !== 'chassis')
-    addLocoPlates(object, plaques(variant, baden), number, {
+    addLocoPlates(object, plaques(variant, region), number, {
       angle,
       side,
       offset: p8DisplayOffset(variant),
@@ -68,8 +70,15 @@ export const BADEN_P8_PLAQUES: Plaque[] = [
   ['cab', cabX, 1.33, 2.3, { text: 'BADEN', height: 0.105, paint }],
   ['cab', cabX, 1.33, 2.09, { text: 'P₈.', serial: true, height: 0.18, paint }],
 ];
-function plaques(variant: P8Variant, baden: boolean) {
-  return (baden ? BADEN_P8_PLAQUES : P8_PLAQUES).filter((p) =>
+const mecklenburgSigns = g81Signs(P8_PLAQUES, 'mecklenburg');
+export const p8Signs = (region: P8Region) =>
+  region === 'mecklenburg'
+    ? mecklenburgSigns
+    : region === 'baden'
+      ? BADEN_P8_PLAQUES
+      : P8_PLAQUES;
+function plaques(variant: P8Variant, region: P8Region) {
+  return p8Signs(region).filter((p) =>
     variant === 'engine'
       ? p[1] > -2.63
       : variant === 'tender'

@@ -54,6 +54,12 @@ function cabSide(s: number) {
   ]);
 }
 const arch = (x: number, i: number) => p(x, i * 0.31, 4.35 - 0.022 * i * i);
+function gable(x: number, i: number) {
+  const points = [arch(x, i), arch(x, i + 1)];
+  if (i < 4) points.push(p(x, (i + 1) * 0.31, 3.8));
+  if (i > -5) points.push(p(x, i * 0.31, 3.8));
+  return surface(x === -6.14 ? points : points.reverse(), green, paint);
+}
 function roofSheets() {
   return Array.from({ length: 10 }, (_, i) => i - 5).flatMap((i) => [
     surface(
@@ -64,18 +70,7 @@ function roofSheets() {
     ...[-6.27, -5.53, -4.67, -3.82, -3.08].map((x) =>
       tube(arch(x, i), arch(x, i + 1), 0.021, b.rim),
     ),
-    ...[-6.14, -3.24].map((x) =>
-      surface(
-        [
-          arch(x, i),
-          arch(x, i + 1),
-          p(x, (i + 1) * 0.31, 3.8),
-          p(x, i * 0.31, 3.8),
-        ],
-        green,
-        paint,
-      ),
-    ),
+    ...[-6.14, -3.24].map((x) => gable(x, i)),
   ]);
 }
 function roof() {

@@ -107,9 +107,10 @@ function sandPipe(x: number, s: number) {
   return [
     [point(x, s * 0.34, 3.6), point(x + 0.12, y, 2.65)],
     [point(x + 0.12, y, 2.65), point(drop, y, 1.84)],
-    [point(drop, y, 1.84), point(drop, y, 0.4)],
+    [point(drop, y, 1.84), point(drop, y, P8.deckZ)],
+    [point(drop, y, P8.deckZ), point(drop, y, 0.4)],
     [point(drop, y, 0.4), point(drop + 0.1, s * 0.74, 0.2)],
-  ].map(([a, b]) => tube(a, b, 0.021, P8.green));
+  ].map(([a, b]) => tube(a, b, 0.021, a.z <= P8.deckZ ? P8.red : P8.green));
 }
 function supports() {
   return [-1, 1].flatMap((s) =>

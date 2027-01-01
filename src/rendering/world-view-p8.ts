@@ -1,3 +1,4 @@
+import { p8Region } from '../shared/p8-geometry';
 import { updateWorkshop } from './workshop-animation';
 import { publishGearPhase } from './gear-phase';
 import { plateKey, seatLoco } from './loco-plate-lettering';
@@ -55,14 +56,7 @@ function drawPart(
   part: PartId,
   v: Vehicle,
 ) {
-  return createP8(
-    materials,
-    angle,
-    false,
-    part,
-    v.number,
-    v.administration === 'baden',
-  );
+  return createP8(materials, angle, false, part, v.number, p8Region(v.model));
 }
 function placePart(
   pool: DisplayPool<Container>,

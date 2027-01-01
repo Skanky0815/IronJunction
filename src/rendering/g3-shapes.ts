@@ -46,7 +46,9 @@ export function lengthRevolve(
   return rings.slice(1).flatMap((outer, k) =>
     outer.slice(1).map((_, i) => {
       const inner = rings[k];
-      const strip = [inner[i], inner[i + 1], outer[i + 1]];
+      const strip = [inner[i]];
+      if (profile[k][1]) strip.push(inner[i + 1]);
+      strip.push(outer[i + 1]);
       if (profile[k + 1][1]) strip.push(outer[i]);
       return surface(strip, color);
     }),

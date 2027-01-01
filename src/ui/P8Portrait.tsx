@@ -1,26 +1,26 @@
-import { p8Models, p8Numbers } from '../shared/p8-geometry';
+import { p8Region, p8Numbers } from '../shared/p8-geometry';
 import { p8Finish } from '../rendering/p8-livery';
 import { useEffect, useRef, useState } from 'react';
 import { p8DisplayOffset, placedP8Parts } from '../rendering/p8-model';
 import { portraitPlates } from '../rendering/loco-plates';
-import { P8_PLAQUES, BADEN_P8_PLAQUES } from '../rendering/p8-drawing';
+import { p8Signs } from '../rendering/p8-drawing';
 import { mountWagonPortrait } from '../rendering/g10-portrait';
 type Props = { model: string; number?: string };
 export function P8Portrait({ model, number }: Props) {
-  const baden = model === p8Models.baden;
-  const serial = number ?? (baden ? p8Numbers.baden : p8Numbers.preussen);
-  const signs = baden ? BADEN_P8_PLAQUES : P8_PLAQUES;
+  const region = p8Region(model);
+  const serial = number ?? p8Numbers[region];
+  const signs = p8Signs(region);
   const host = useRef<HTMLDivElement>(null),
     [failed, setFailed] = useState(false);
   useEffect(
     () =>
       mountWagonPortrait(
         host.current!,
-        p8Finish(placedP8Parts(), baden),
+        p8Finish(placedP8Parts(), region),
         portraitPlates(signs, serial, p8DisplayOffset('model')),
         () => setFailed(true),
       ),
-    [baden, serial, signs],
+    [region, serial, signs],
   );
   return (
     <div

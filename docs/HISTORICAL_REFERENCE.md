@@ -1722,3 +1722,7 @@ Das [Henschel-Werksfoto der 714](https://www.loco-info.com/locomotive/13303?lng=
 ### Mecklenburgische P 3.1 (#421)
 
 Die [Gattung VI](https://de.wikipedia.org/wiki/Preu%C3%9Fische_P_3.1) umfasste 39 Beschaffungen von 1888 bis 1907 und zwei Maschinen des Deutsch-Nordischen Lloyd (101–141). Für die Ausführung mit Nr. 101 sind der Crampton-Kessel mit 12 bar, 13 t Radsatzlast, Räder mit 1.750 bzw. 1.130 mm und der dreiachsige 3 T 12 mit 4 t Kohle als Bauartannahme gewählt. Die genaue Kombination für diese Betriebsnummer ist nicht belegt. Rahmen, Achsstände und Kessel folgen der preußischen P 3.1 im Spiel. Nach 101–141 folgen fiktive Nummern ab 1101.
+
+### Mecklenburgische P 8 (#421)
+
+Die [Bestandsliste](https://de.wikipedia.org/wiki/Liste_der_mecklenburgischen_Lokomotiven) führt die Nummern 251–266 einschließlich der Nachlieferungen von 1922. Der Spielbestand umfasst 251–263, danach folgen fiktive Nummern ab 1251. Für Nr. 251 sind der 2’2’ T 21,5 und die Bauform der preußischen P 8 im Spiel übernommen. Farbgebung und Schilder orientieren sich an der mecklenburgischen G 8.1 im Spiel.

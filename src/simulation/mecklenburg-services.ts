@@ -3,6 +3,7 @@ export function mecklenburgServices(
   prussianServices: Record<string, ServiceClass>,
 ): Record<string, ServiceClass> {
   return {
+    'P 8': prussianServices['P 8'],
     'P 3.1': prussianServices['P 3.1'],
     'P 2': {
       ...prussianServices['P 2'],

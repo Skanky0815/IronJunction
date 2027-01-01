@@ -1,12 +1,26 @@
+import {
+  type P8Region,
+  p8TenderPoint,
+  raiseTenderPoint,
+} from '../shared/p8-geometry';
+import { g81TenderLining } from './g81-tender-lining';
+import { G81 } from './g81-spec';
 import { panelPaint } from './prussian-panel';
 import { stripePaint } from './prussian-stripe';
 
-import { badenPaint, enginePaint } from './engine-paint';
+import { badenPaint, enginePaint, mecklenburgPaint } from './engine-paint';
 import type { PlacedPart } from './modular/assembly';
 
 const paint = enginePaint(...badenPaint);
-export function p8Finish(parts: PlacedPart[], baden: boolean) {
-  if (!baden) return parts;
+export function p8Finish(parts: PlacedPart[], region: P8Region) {
+  if (region === 'preussen') return parts;
+  if (region === 'mecklenburg')
+    return parts.map((part) => ({
+      ...part,
+      shapes: mecklenburgShapes(part).map((q) =>
+        mecklenburgPaint(part.id.endsWith(':rim'), q),
+      ),
+    }));
   return parts.map((part) => {
     const rim = part.id.endsWith(':rim');
     const shapes = part.shapes
@@ -14,4 +28,15 @@ export function p8Finish(parts: PlacedPart[], baden: boolean) {
       .map((shape) => paint(rim, shape));
     return { ...part, shapes };
   });
+}
+
+function mecklenburgShapes(part: PlacedPart) {
+  const shapes =
+    part.id === 'p8:tender-lining'
+      ? g81TenderLining('single', (p) => raiseTenderPoint(p8TenderPoint(p)))
+      : part.shapes;
+  return shapes.filter(
+    (q) =>
+      q.color === G81.lining || (!panelPaint(q.color) && !stripePaint(q.color)),
+  );
 }

@@ -248,7 +248,12 @@ const LOCOS: [string, string, Builder][] = [
   ['g10-elsass', 'E.L. · G 10', () => placedG10El()],
   ['g10', 'G 10', () => placedG10lParts()],
   ['p8', 'Preußische P 8', () => placedP8Parts()],
-  ['p8-baden', 'Badische P 8', () => p8Finish(placedP8Parts(), true)],
+  [
+    'p8-mecklenburg',
+    'M.F.F.E. · P 8',
+    () => p8Finish(placedP8Parts(), 'mecklenburg'),
+  ],
+  ['p8-baden', 'Badische P 8', () => p8Finish(placedP8Parts(), 'baden')],
   ['s9', 'S 9', () => placedS9Parts()],
   ['p31', 'P 3.1', () => placedP31Parts()],
   ['p31m', 'M.F.F.E. · P 3.1', () => placedP31MParts()],
