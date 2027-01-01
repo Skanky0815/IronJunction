@@ -60,6 +60,8 @@ function lampPosition(model: string) {
   if (model === 'Preußische S 10') return tenLamp('s10');
   if (model === 'Preußische S 10.1') return tenLamp('s101');
   if (model === 'Elsaß-Lothringische S 10.1') return tenLamp('s101');
+  if (model === 'Elsaß-Lothringische S 10.1 von Borries')
+    return tenLamp('s101');
   if (model === 'Preußische S 6') return s6Lamp;
   if (model === 'Preußische S 5.1') return s51Lamp;
   if (

@@ -8,6 +8,7 @@ import { g81Finish } from '../../rendering/g81-livery';
 import { elFinish } from '../../rendering/elsass-freight';
 import {
   placedS101El,
+  placedBorries,
   placedS3El,
   placedS4El,
 } from '../../rendering/s3-elsass';
@@ -278,6 +279,7 @@ const LOCOS: [string, string, Builder][] = [
   ['p41', 'P 4.1', () => placedP41Parts()],
   ['p41o', 'Oldenburg · P 4.1', () => placedP41OParts()],
   ['s52o', 'Oldenburg · S 5.2', () => placedS52OParts()],
+  ['s101b', 'E.L. · S 10.1 · 1105', () => placedBorries()],
   ['s101el', 'E.L. · S 10.1', () => placedS101El()],
   ['s4el', 'E.L. · S 4', () => placedS4El()],
   ['s3el', 'E.L. · S 3', () => placedS3El()],
@@ -367,7 +369,6 @@ const SCENERY: Row[] = [
     (v) => placedWorkerHouseParts(v as WorkerHouseVariant),
   ],
 ];
-
 export function locoEditorAssets(): EditorAsset[] {
   return LOCOS.map(([key, label, parts]) =>
     baseAsset(

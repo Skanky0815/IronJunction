@@ -1,8 +1,11 @@
+import { level as vonBorries } from '../../src/test-levels/levels/s101b';
+import { borries } from '../../src/shared/s101-borries';
 import { cityNumber } from '../../src/shared/t11-geometry';
 import { level as compound } from '../../src/test-levels/levels/s101el';
 import { classAssignment } from '../../src/simulation/locomotive-assignment';
 import {
   placedS101El,
+  placedBorries,
   placedS3El,
   placedS4El,
 } from '../../src/rendering/s3-elsass';
@@ -31,15 +34,28 @@ it('spart die Nummern der Bauart von Borries aus', () => {
   expect(cityNumber('s101el', 3, 'purchase')).toBe('S 10.1 · 1117');
   expect(cityNumber('s101el', 3, 'service')).toBe('S 10.1 · 1300');
 });
+it('vergibt zwölf von-Borries-Nummern und trennt die Spielreihe', () => {
+  for (let i = 0; i < 12; i++)
+    expect(
+      cityNumber(
+        's101b',
+        1 + Math.floor(i / 2),
+        i % 2 ? 'service' : 'purchase',
+      ),
+    ).toBe('S 10.1 · ' + (1105 + i));
+  expect(cityNumber('s101b', 7, 'purchase')).toBe('S 10.1 · 1200');
+});
 describe.each([
+  ['S 10.1 von Borries', 1105, vonBorries, placedBorries, 4],
   ['S 10.1', 1101, compound, placedS101El, 4],
   ['S 3', 201, level, placedS3El, 2],
   ['S 4', 401, hot, placedS4El, 4],
 ] as const)('%s', (series, first, scene, placed, beats) => {
-  const spec = series === 'S 10.1' ? S101 : S3;
-  const family = series === 'S 10.1' ? 's101' : 's3';
+  const spec = series.startsWith('S 10.1') ? S101 : S3;
+  const family = series.startsWith('S 10.1') ? 's101' : 's3';
   const model = 'Elsaß-Lothringische ' + series;
-  const number = (offset: number) => series + ' · ' + (first + offset);
+  const number = (offset: number) =>
+    series.split(' von')[0] + ' · ' + (first + offset);
   it('kauft zwei Loks mit getrennten Dienstnummern und passenden Radsätzen', () => {
     const s = loadingWorld();
     s.ledger.balance = 400000;
@@ -59,6 +75,14 @@ describe.each([
       water: spec === S101 ? 31500 : 15000,
       fuel: spec === S101 ? 7000 : 5000,
     });
+    if (first === 1105) {
+      for (const v of vs)
+        expect(steamPoints(v).cylinder.x).toBe(borries.cylinder.x);
+      expect(
+        assemblyAnchor(placed(0, 'engine'), 's101:engine', 'motion:drive-axle')
+          ?.x,
+      ).toBeCloseTo(S101.drivers[2] + S101.shift - S101.engineCenter);
+    }
     expect(exhaustKind(vs[0])).toBe('express');
     const wheels = axlesOf(vs[0]);
     expect(wheels).toHaveLength(spec === S101 ? 9 : 7);

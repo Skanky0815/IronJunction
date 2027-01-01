@@ -1,3 +1,4 @@
+import { borries } from '../shared/s101-borries';
 import { innerDeck } from './s101-details';
 import { gerdaUnderframe } from './s52o-frame';
 import { oldenburgDetails } from './s3-oldenburg';
@@ -20,7 +21,6 @@ import { axles } from './g3-wheels';
 import { sidePrism } from './g3-shapes';
 import { squareHandleLamp } from './loco-lamp-shapes';
 import { ends } from './g3-frame';
-
 export function line(path: number[][], y: number, color: number, r: number) {
   const at = (i: number) => point(path[i][0], y, path[i][1]);
   return path.slice(1).map((_, i) => tube(at(i), at(i + 1), r, color));
@@ -225,7 +225,7 @@ function frameSide(s: number, family: ExpressKey) {
     box(guard, s * 0.76 - 0.045, 0.11, 0.085, 0.09, 1, c.red),
   ];
 }
-function side(s: number, family: ExpressKey) {
+function side(s: number, family: ExpressKey, vonBorries: boolean) {
   const { drivers, radius } = expressGeometry[family];
   const base = [...frameSide(s, family), ...boards(s, family)];
   if (family === 's52o') return [...base, ...gerdaUnderframe(s, drivers)];
@@ -233,7 +233,7 @@ function side(s: number, family: ExpressKey) {
     ...base,
     ...(family === 's10' ? [] : drivers.flatMap((x) => cover(x, s, radius))),
     ...(family === 's10' || family === 's101'
-      ? tenFrame(s, expressGeometry[family])
+      ? tenFrame(s, vonBorries ? borries : expressGeometry[family])
       : underCab(s)),
     ...brakes(
       s,
@@ -281,33 +281,31 @@ function lamps(x: number, family?: ExpressKey) {
     return squareHandleLamp(x, y, z, s3LampStand);
   });
 }
-
 const leadingRadius = (family: ExpressKey) =>
   family === 'viiiv1' ? expressGeometry.viiiv1.leadingRadius : 0.5;
-export function frame(family: ExpressKey) {
+export function frame(family: ExpressKey, vonBorries = false) {
   const ten = family.startsWith('s10'),
     equal =
       family === 's4' || family === 's6' || family.startsWith('p41') || ten,
-    compound = family === 's51';
+    compound = family === 's51' || family === 's101';
   const { drivers, rear, front, leading, radius } = expressGeometry[family],
-    dx = ten ? expressGeometry[family].cylinder.x - 5.6 : leading[0] - 4.5;
+    x = (vonBorries ? borries : expressGeometry[family]).cylinder.x,
+    dx = ten ? x - 5.6 : leading[0] - 4.5;
   return [
     g3Part('frame', [
       ...axles(drivers, radius),
       ...(family === 's101' ? innerDeck() : []),
       ...axles(leading, leadingRadius(family)),
       box(5.36 + dx, -0.62, 0.7, 0.48, 1.24, 0.4, c.darkRed),
-      ...[-1, 1].flatMap((s) => side(s, family)),
-      ...(family === 's10' || family === 's101'
-        ? tenApron(expressGeometry[family])
-        : frontApron(family)),
+      ...[-1, 1].flatMap((s) => side(s, family, vonBorries)),
+      ...apron(family),
       ten
         ? box(front - 2.43, -0.5, 1.26, 0.94, 1, 1.1, c.black)
         : saddle(family === 'p41' ? 0 : family === 'p41o' ? -1 : dx),
       box(-2.11, -0.145, 0.92, 0.35, 0.29, 0.12, c.black),
     ]),
     ...[-1, 1].map((s) => ({
-      ...cylinder(s, equal, compound || family === 's101', ten),
+      ...cylinder(s, equal, compound, ten),
       origin: point(dx, 0, radius - 0.99),
     })),
     ...(family === 's3o' ? [oldenburgDetails()] : []),
@@ -383,7 +381,9 @@ function tenBoard({ front, deck, drive, drivers }: TenSpec, s: number) {
       : [box(-0.38, y - 0.22, 1.315, 0.06, 0.44, 0.28, c.red)]),
   ];
 }
-function tenApron(spec: TenSpec) {
+function apron(key: ExpressKey) {
+  if (key !== 's10' && key !== 's101') return frontApron(key);
+  const spec = expressGeometry[key];
   if (spec.drive === 1) return frontPlinth();
   const { front } = spec,
     step = front - 1.46;

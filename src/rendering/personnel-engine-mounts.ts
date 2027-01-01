@@ -135,6 +135,7 @@ const expressCabs = new Map([
   ['Preußische S 10', S10],
   ['Preußische S 10.1', S101],
   ['Elsaß-Lothringische S 10.1', S101],
+  ['Elsaß-Lothringische S 10.1 von Borries', S101],
 ]);
 function componentOffset(model: string) {
   if (isG10(model)) return g10lDisplayOffset('engine');
@@ -245,6 +246,7 @@ const TURNED: Record<string, [number, number]> = {
   'Preußische S 10': [0.4, 0.08],
   'Preußische S 10.1': [0.4, 0.08],
   'Elsaß-Lothringische S 10.1': [0.4, 0.08],
+  'Elsaß-Lothringische S 10.1 von Borries': [0.4, 0.08],
   'Preußische S 5.1': [0.4, 0.08],
   'Preußische G 3': [0.4, 0.08],
   'Elsaß-Lothringische G 3': [0.4, 0.08],

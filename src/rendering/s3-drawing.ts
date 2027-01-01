@@ -1,6 +1,8 @@
+import { borriesNumber } from '../shared/s101-borries';
 import { compoundSignZ } from './s101-details';
 import {
   s101ElDrawing,
+  borriesDrawing,
   s4ElDrawing,
   s3ElDrawing,
   s3ElNumber,
@@ -215,23 +217,17 @@ export function createS10(
 ) {
   return createS3(materials, angle, side, variant, number, 's10');
 }
-export function createS101El(
-  materials: MaterialPalette,
-  angle = 0,
-  side = false,
-  variant: G3Variant = 'model',
-  number = 'S 10.1 · 1101',
-) {
-  return createS3(
-    materials,
-    angle,
-    side,
-    variant,
-    number,
-    's101',
-    s101ElDrawing,
-  );
+function elCompound(view: typeof s101ElDrawing, number: string) {
+  return (
+    m: MaterialPalette,
+    a = 0,
+    s = false,
+    v: G3Variant = 'model',
+    n = number,
+  ) => createS3(m, a, s, v, n, 's101', view);
 }
+export const createS101El = elCompound(s101ElDrawing, 'S 10.1 · 1101');
+export const createBorries = elCompound(borriesDrawing, borriesNumber);
 export function createS101(
   materials: MaterialPalette,
   angle = 0,

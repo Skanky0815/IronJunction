@@ -6,6 +6,7 @@ import {
 } from '../rendering/p2-mecklenburg';
 import {
   s101ElDrawing,
+  borriesDrawing,
   s4ElDrawing,
   s3ElDrawing,
   s3ElNumber,
@@ -91,6 +92,7 @@ function passengerView(key: PassengerKey) {
 const passengerNames = {
   p41o: 'Oldenburgische P 4.1',
   s52o: 'Oldenburgische S 5.2',
+  s101b: 'Elsaß-Lothringische S 10.1 von Borries',
   s101el: 'Elsaß-Lothringische S 10.1',
   s4el: 'Elsaß-Lothringische S 4',
   s3el: 'Elsaß-Lothringische S 3',
@@ -145,6 +147,12 @@ const views = {
     S52O_PLAQUES,
     S52O_NUMBER,
     expressOffset('model', 's52o'),
+  ],
+  s101b: [
+    borriesDrawing[0],
+    borriesDrawing[2],
+    'S 10.1 · 1105',
+    expressOffset('model', 's101'),
   ],
   s101el: [
     s101ElDrawing[0],

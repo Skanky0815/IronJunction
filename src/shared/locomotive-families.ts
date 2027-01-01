@@ -73,9 +73,11 @@ const families = [
   },
   {
     id: 's101',
-    keys: ['s101', 's101el'],
+    keys: ['s101', 's101el', 's101b'],
     matches: (model: string) =>
-      model === 'Preußische S 10.1' || model === 'Elsaß-Lothringische S 10.1',
+      model === 'Preußische S 10.1' ||
+      model === 'Elsaß-Lothringische S 10.1' ||
+      model === 'Elsaß-Lothringische S 10.1 von Borries',
     title: 'S 10.1 · Schlepptenderlok',
   },
   {

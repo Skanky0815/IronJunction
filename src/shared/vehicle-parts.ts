@@ -75,6 +75,7 @@ const expressParts = new Map<
   ['Preußische S 10', S10],
   ['Preußische S 10.1', S101],
   ['Elsaß-Lothringische S 10.1', S101],
+  ['Elsaß-Lothringische S 10.1 von Borries', S101],
   ...Object.entries(p42Entries(P42)),
   ['Sächsische VIII V1', VIIIV1],
   ['Sächsische XII H2', XIIH2],

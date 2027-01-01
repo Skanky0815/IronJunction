@@ -52,11 +52,12 @@ function alsaceGoodsNumber(key: string, offset: number) {
     return 'G 12.1 · ' + (offset < 12 ? 5551 + offset : 5700 + offset - 12);
   if (key === 'g12-elsass') return 'G 12 · ' + (5563 + offset);
 }
+const glehnNumbers = [1101, 1102, 1103, 1104, 1117];
 function alsaceNumber(key: string, offset: number) {
+  if (key === 's101b')
+    return 'S 10.1 · ' + (offset < 12 ? 1105 + offset : 1200 + offset - 12);
   if (key === 's101el')
-    return (
-      'S 10.1 · ' + ([1101, 1102, 1103, 1104, 1117][offset] ?? 1295 + offset)
-    );
+    return 'S 10.1 · ' + (glehnNumbers[offset] ?? 1295 + offset);
   if (key === 's4el') return 'S 4 · ' + (401 + offset);
   if (key === 's3el') return 'S 3 · ' + (201 + offset);
   if (key === 't18-elsass')
@@ -378,7 +379,6 @@ export const t8CoalInlet = (side: number) => ({
   y: side * 0.97,
   z: T11_GEOMETRY.tankTopZ + cityOffsets.t8.water + 0.1,
 });
-
 function t8CoalPoints() {
   return [-1, 1].map((side) => ({
     id: side < 0 ? 'coal-left' : 'coal-right',
@@ -387,7 +387,6 @@ function t8CoalPoints() {
     position: t8CoalInlet(side),
   }));
 }
-
 function regionalPassengerNumber(key: string, offset: number) {
   if (key === 'p8-oldenburg')
     return 'P 8 · ' + (offset < 5 ? 290 + offset : 1290 + offset - 5);

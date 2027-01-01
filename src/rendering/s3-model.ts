@@ -1,3 +1,4 @@
+import { borries } from '../shared/s101-borries';
 import { oldenburgCabTrim } from './s3-oldenburg';
 import { oldenburgTenderPaint } from './engine-paint';
 import { hartmannParts } from './viiiv1-model';
@@ -16,7 +17,6 @@ import { tender } from './s3-tender';
 import { engine, lids } from './s3-body';
 import type { G3Motion } from './g3-motion';
 import type { G3Variant } from './g3-model';
-
 import { locoShuntingSteps } from './loco-shunting-steps';
 import { locoSlot } from '../shared/shunter-platforms';
 const models = {
@@ -53,7 +53,6 @@ export function s3Crew(dx = 0, lift = 0) {
 function tenderAnchors(family: ExpressKey) {
   const spec = expressGeometry[family];
   const model = models[family];
-
   const front = locoSlot(model, 1)!;
   const rear = locoSlot(model, -1)!;
   return {
@@ -87,8 +86,12 @@ function chassisAnchors(front: boolean, family: ExpressKey) {
     ),
   };
 }
-function root(id: string, front: boolean, family: ExpressKey): Part {
-  const spec = expressGeometry[family];
+function root(
+  id: string,
+  front: boolean,
+  family: ExpressKey,
+  spec = expressGeometry[family],
+): Part {
   return {
     id,
     parent: family,
@@ -113,21 +116,22 @@ function expressPieces(
   m: G3Motion,
   moving: boolean,
   family: ExpressKey,
+  vonBorries = false,
 ) {
   if (family === 'viiiv1') return hartmannParts(variant, m, moving);
   if (family === 'xiih2') return rollwagenParts(variant, m, moving);
   const four = family !== 's3' && family !== 'p41' && family !== 'p41o',
     bare = variant === 'chassis';
-  const spec = expressGeometry[family];
+  const spec = vonBorries ? borries : expressGeometry[family];
   const pieces = wheels(m.rotation, moving, spec) as Part[];
   if (!moving) {
     pieces.push(
-      ...frame(family),
+      ...frame(family, vonBorries),
       ...(four
-        ? erfurtTender(bare, spec)
+        ? erfurtTender(bare, expressGeometry[family])
         : tender(bare, spec.rear, family === 'p41o')),
     );
-    if (!bare) pieces.push(...engine(family));
+    if (!bare) pieces.push(...engine(family, vonBorries));
     if (!bare && family.endsWith('o')) pieces.push(oldenburgCabTrim());
     if (family === 's51') pieces.push(...hannoverFittings(bare));
   }
@@ -139,14 +143,22 @@ export function s3Parts(
   m: G3Motion,
   moving: boolean,
   family: ExpressKey = 's3',
+  vonBorries = false,
 ): Part[] {
   const parts: Part[] = [{ id: family, origin: point(), shapes: [] }];
-  const pieces = expressPieces(variant, m, moving, family);
+  const pieces = expressPieces(variant, m, moving, family, vonBorries);
   for (const name of ['engine', 'tender']) {
     if ((variant === 'engine' || variant === 'tender') && name !== variant)
       continue;
     const parent = family + ':' + name;
-    parts.push(root(parent, name === 'engine', family));
+    parts.push(
+      root(
+        parent,
+        name === 'engine',
+        family,
+        vonBorries ? borries : expressGeometry[family],
+      ),
+    );
     for (const p of pieces)
       if (p.parent === 'g3:' + name)
         parts.push({ ...p, id: p.id.replace(/^[^:]+:/, family + ':'), parent });
@@ -179,8 +191,9 @@ export function placedS3Parts(
   moving = false,
   family: ExpressKey = 's3',
   adapt?: (parts: Part[]) => Part[],
+  vonBorries = false,
 ) {
-  const parts = s3Parts(variant, m, moving, family);
+  const parts = s3Parts(variant, m, moving, family, vonBorries);
   const offset = expressOffset(variant, family);
   return placeAssembly(
     { id: family, parts: adapt ? adapt(parts) : parts },

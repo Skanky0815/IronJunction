@@ -1,3 +1,4 @@
+import { borriesNumber } from '../shared/s101-borries';
 import { p42Models } from '../shared/p42-family';
 import {
   passengerLiveries,
@@ -69,3 +70,9 @@ export function regionalPassenger(key: PassengerKey) {
 
 export const viiiv1Vehicle = () =>
   preview('Sächsische VIII V1', 'viiiv1-146', 'VIII V1 · 146');
+export const borriesVehicle = () =>
+  preview(
+    'Elsaß-Lothringische S 10.1 von Borries',
+    's101b-1105',
+    borriesNumber,
+  );

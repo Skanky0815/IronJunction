@@ -1,3 +1,4 @@
+import { borries } from '../shared/s101-borries';
 import { lowerCabWall, leadingDetails } from './s101-fittings';
 import { point as p, type Part } from './modular/assembly';
 import { sidePrism } from './g3-shapes';
@@ -88,7 +89,9 @@ export function tenFrame(s: number, spec: typeof S10) {
       ),
     ...leading.map((x) => box(x - 0.18, y - 0.1, 0.46, 0.36, 0.19, 0.3, c.red)),
     box(leading[0] - 0.41, y - 0.065, 0.73, 3.04, 0.13, 0.17, c.red),
-    ...(spec.drive === 1 ? leadingDetails(s) : []),
+    ...(spec.drive === 1 || spec === borries
+      ? leadingDetails(s, spec === borries)
+      : []),
   ];
 }
 

@@ -1,3 +1,4 @@
+import { placedBorries } from '../rendering/s3-elsass';
 import { placedP31MParts, placedP2MParts } from '../rendering/p2-mecklenburg';
 import { passengerDrawing } from '../rendering/p42-liveries';
 import { earlyParts } from '../rendering/g12-drawing';
@@ -74,6 +75,8 @@ function labParts(asset: LabAsset) {
   if (region) return regionalModel(region).placed;
   if (isLabG12(asset)) return placedG12Parts;
   if (asset.kind.startsWith('s10-model:')) return placedS10Parts;
+  if (asset.kind === 'loco:s101b' || asset.kind.startsWith('s101b-model:'))
+    return placedBorries;
   if (/^s101(el)?-model:/.test(asset.kind)) return placedS101Parts;
   if (isLabS6(asset)) return placedS6Parts;
   if (asset.kind.startsWith('p42o-model:')) return passengerDrawing('p42o')[0];

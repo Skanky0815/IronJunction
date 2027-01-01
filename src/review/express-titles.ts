@@ -14,6 +14,7 @@ export const VARIANTS: Record<G3Variant, string> = {
 };
 export const expressTitles: Record<string, string> = {
   s10: 'S 10 · 1008 · 2′C h4 + 2′2′ T 31,5',
+  s101b: 'E.L. S 10.1 · 1105 · von Borries · 2′2′ T 31,5 (Annahme)',
   s101el: 'E.L. S 10.1 · 1101 · de Glehn · 2′2′ T 31,5 (Annahme)',
   s101: 'S 10.1 · 1108 · 2′C h4v + 2′2′ T 31,5',
   s6: 'S 6 · Cöln 624 · 2′B h2 + 2′2′ T 21,5',

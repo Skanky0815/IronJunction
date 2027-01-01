@@ -1,3 +1,4 @@
+import { borries } from '../shared/s101-borries';
 import { compoundFireboxSide } from './s101-details';
 import { sidePrism } from './g3-shapes';
 import { S101, compoundApronZ } from '../shared/s3-geometry';
@@ -96,11 +97,27 @@ export function frontPlinth() {
   ];
 }
 
-export function leadingDetails(s: number) {
+export function leadingDetails(s: number, vonBorries = false) {
   const x = S101.leading[1],
     y = s * 1.06;
   return [
     ...wheelCheek(x, s),
+    ...(vonBorries ? borriesFoot(s) : ladder(s)),
+    tube(p(6.9, y, 1.2), p(8.68, y, 1.2), 0.034, c.red),
+    tube(p(8.68, y, 1.2), p(9.5, y, 0.74), 0.034, c.red),
+    tube(p(8.62, y, 1.16), p(8.62, y, 1.54), 0.102, c.red),
+  ];
+}
+function borriesFoot(s: number) {
+  const x = borries.cylinder.x,
+    y = s * 1.155;
+  return [
+    tube(p(x + 0.41, y, 0.99), p(x + 1.23, y, 0.99), 0.044, c.black),
+    box(x - 0.44, y - 0.18, 1.61, 0.88, 0.36, 0.09, c.black),
+  ];
+}
+function ladder(s: number) {
+  return [
     ...[7.23, 7.6].map((a) =>
       tube(p(a, s * 1.29, 0.43), p(a, s * 1.29, 1.56), 0.024, c.red),
     ),
@@ -108,9 +125,6 @@ export function leadingDetails(s: number) {
       box(7.21, s * 1.29 - 0.065, z, 0.42, 0.13, 0.035, c.red),
     ),
     tube(p(7.25, s * 1.29, 1.52), p(7.51, s * 1.29, 1.18), 0.022, c.red),
-    tube(p(6.9, y, 1.2), p(8.68, y, 1.2), 0.034, c.red),
-    tube(p(8.68, y, 1.2), p(9.5, y, 0.74), 0.034, c.red),
-    tube(p(8.62, y, 1.16), p(8.62, y, 1.54), 0.102, c.red),
     tube(p(6.9, s * 1.155, 0.92), p(7.85, s * 1.155, 0.92), 0.044, c.black),
     box(6.07, s * 1.18 - 0.14, 1.61, 0.85, 0.28, 0.09, c.black),
   ];

@@ -1,3 +1,4 @@
+import { borries } from '../shared/s101-borries';
 import { compoundSignZ, upperLamp } from './s101-details';
 import { rodChain } from './flat-rod';
 import { expressGeometry } from '../shared/s3-geometry';
@@ -82,11 +83,13 @@ function door(key: Ten, compound: boolean) {
     ),
   ]);
 }
-function pipes(key: Ten, s: number, compound: boolean) {
-  const { numberX, doorX, boilerZ, cylinder } = expressGeometry[key];
+function pipes(key: Ten, s: number, vonBorries: boolean) {
+  const compound = key === 's101';
+  const spec = vonBorries ? borries : expressGeometry[key];
+  const { numberX, doorX, boilerZ, cylinder } = spec;
   const y = s * 0.965,
     rail = boilerZ + 0.3,
-    sign = compound ? compoundSignZ : boilerZ - (key === 's10' ? 0.39 : 0.4);
+    sign = compound ? compoundSignZ : boilerZ - 0.39;
   return g3Part('pipes:' + s, [
     tube(point(-0.33, y, rail), point(doorX - 0.06, y, rail), 0.023, c.black),
     ...[0.26, 1.91, 3.05, 4.52, 5.75, doorX - 1.9, doorX - 0.09].map((x) =>
@@ -96,25 +99,23 @@ function pipes(key: Ten, s: number, compound: boolean) {
     ...(compound && s > 0 ? [] : reverser(s, cylinder.x, key, compound)),
     tube(
       point(numberX, s * (compound ? 0.56 : 0.62), sign),
-      point(
-        numberX,
-        s * (compound ? 0.9 : key === 's10' ? 1.002 : 1.042),
-        sign,
-      ),
+      point(numberX, s * (compound ? 0.9 : 1.002), sign),
       0.086,
       c.black,
     ),
-    ...(key === 's101' ? [...frontSkirt(s), ...steamPipe(s)] : shortCover(s)),
+    ...(key === 's101'
+      ? [...frontSkirt(s), ...(vonBorries ? [] : steamPipe(s))]
+      : shortCover(s)),
     ...sandPipes(s, key),
   ]);
 }
-export function tenEngine(key: Ten) {
+export function tenEngine(key: Ten, vonBorries = false) {
   const compound = key === 's101';
   return [
     boiler(key),
     door(key, compound),
-    pipes(key, -1, compound),
-    pipes(key, 1, compound),
+    pipes(key, -1, vonBorries),
+    pipes(key, 1, vonBorries),
     g3Part(
       'pump',
       (key === 's10' ? [-1, 1] : [-1]).flatMap((s) => frontPump(key, s)),

@@ -1,3 +1,4 @@
+import { borries } from '../../shared/s101-borries';
 import { elSteamModel } from '../elsass-freight';
 import { shortGoodsSteam } from './short-goods-steam';
 import { DII } from '../../shared/dii-geometry';
@@ -201,6 +202,7 @@ const POINTS: Record<string, SteamPoints> = {
   'Preußische S 10': expressSteam(S10),
   'Preußische S 10.1': expressSteam(S101),
   'Elsaß-Lothringische S 10.1': expressSteam(S101),
+  'Elsaß-Lothringische S 10.1 von Borries': expressSteam(borries),
   'Preußische S 4': {
     part: 'engine',
     shift: S4.shift - S4.engineCenter,
@@ -295,7 +297,6 @@ export function steamPoints(v: Pick<Vehicle, 'model' | 'length'>) {
   );
 }
 type Pose = Inclination & { x: number; y: number; angle: number };
-
 function placed(pose: Pose, shift: number, p: Vec3, side = 1): Vec3 {
   const c = Math.cos(pose.angle),
     s = Math.sin(pose.angle),
@@ -307,7 +308,6 @@ function placed(pose: Pose, shift: number, p: Vec3, side = 1): Vec3 {
     z: z + RAIL_LEVEL,
   };
 }
-
 function meyerSteam(s: GameState, v: Vehicle) {
   const pose = bogieTrackPose(s, v, ITV.pivot);
   return {
@@ -356,7 +356,6 @@ export function steamPose(s: GameState, v: Vehicle) {
     radius: points.radius,
   };
 }
-
 function singlePoints(
   g: Pick<
     typeof P31,
@@ -373,7 +372,6 @@ function singlePoints(
     radius,
   };
 }
-
 function expressSteam(
   g: Pick<
     typeof S3,
@@ -389,7 +387,6 @@ function expressSteam(
     radius: g.radius,
   };
 }
-
 function tankSteam({
   chimney,
   cylinder,

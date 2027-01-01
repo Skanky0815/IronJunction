@@ -281,6 +281,12 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
     0.715,
     S101.rear + S101.shift,
   ),
+  'Elsaß-Lothringische S 10.1 von Borries': slots(
+    -2.385 + S101.shift,
+    1.35,
+    0.715,
+    S101.rear + S101.shift,
+  ),
   'Preußische S 3': slots(-2.415, 1.344, 0.798, S3.rear),
   'Elsaß-Lothringische S 3': slots(-2.415, 1.344, 0.798, S3.rear),
   'Elsaß-Lothringische S 4': slots(-2.415, 1.344, 0.798, S3.rear),

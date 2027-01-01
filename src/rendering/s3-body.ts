@@ -261,14 +261,14 @@ function rail(s: number) {
     ),
   ];
 }
-export function engine(family: ExpressKey) {
+export function engine(family: ExpressKey, vonBorries = false) {
   if (family === 's52o')
     return [...cab(true, false, true), ...gerdaBoiler(), ...gerdaFittings()];
   if (family === 'p41o') return oldenburgEngine();
   if (family === 's10' || family === 's101')
     return [
       ...tenCab(cab(true, true), family === 's101'),
-      ...tenEngine(family),
+      ...tenEngine(family, vonBorries),
     ];
   if (family === 's6') return [...cab(false), ...cologneEngine()];
   if (family === 'p42' || family === 'p41') return passengerEngine(family);

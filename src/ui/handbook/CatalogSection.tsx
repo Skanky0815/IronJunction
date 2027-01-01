@@ -9,7 +9,7 @@ export function CatalogSection() {
         <li>
           <b>Lok.</b> Prüfe Zuglast, Preis, Unterhalt und Zugarten. Die S 1
           fährt nur leer. S 3, S 4, S 5.1, S 5.2, S 6, S 10, S 10.1 und VIII V1
-          ziehen Schnell- und Eilzüge. Beide S 10.1 erreichen 120 km/h und
+          ziehen Schnell- und Eilzüge. Alle drei S 10.1 erreichen 120 km/h und
           fassen je 31,5 m³ Wasser. Die VIII V1 erreicht 85 km/h. P 2 und XII H2
           ziehen Personenzüge bis 80 km/h, die XII H2 auch Eilzüge. P 3.1, P
           3.2, P 4.1, P 4.2 und die mecklenburgische VII ziehen auch leichte

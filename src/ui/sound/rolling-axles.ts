@@ -75,6 +75,7 @@ const express = new Map([
   ['Preußische S 10', S10],
   ['Preußische S 10.1', S101],
   ['Elsaß-Lothringische S 10.1', S101],
+  ['Elsaß-Lothringische S 10.1 von Borries', S101],
 ]);
 
 const layouts = new Map<string, readonly number[]>([

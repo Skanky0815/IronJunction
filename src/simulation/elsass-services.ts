@@ -1,6 +1,10 @@
 import type { ServiceClass } from './locomotive-service';
 export function elsassServices(prussianServices: Record<string, ServiceClass>) {
   return {
+    'S 10.1 von Borries': {
+      ...prussianServices['S 10.1'],
+      info: 'E.L. 1105 bis 1116 mit Antrieb auf die erste Kuppelachse für schwere Schnell- und Eilzüge bis 120 km/h.',
+    },
     'S 10.1': prussianServices['S 10.1'],
     'G 3': prussianServices['G 3'],
     'G 8.1': prussianServices['G 8.1'],
