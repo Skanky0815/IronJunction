@@ -37,6 +37,7 @@ export type Command =
       action: import('./regional-freight').FreightAction;
     }
   | { type: 'turnTable'; stall: number }
+  | { type: 'turnTable'; reverse: true }
   | { type: 'cab'; locomotiveId: string; action: CabAction }
   | { type: 'stationCargo'; consistId: string; step: CargoStep }
   | {

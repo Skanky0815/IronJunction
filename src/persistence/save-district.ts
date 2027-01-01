@@ -3,7 +3,10 @@ import { tablePlan } from '../simulation/level-depot';
 import type { GameState } from '../shared/types';
 export function validateTable(s: GameState, base: GameState) {
   if (base.turntable) {
-    const angles = tablePlan(base.network).bays.map((b) => b.angle);
+    const angles = tablePlan(base.network).bays.flatMap((b) => [
+      b.angle,
+      b.angle + Math.PI,
+    ]);
     const t = s.turntable;
     if (
       !t ||

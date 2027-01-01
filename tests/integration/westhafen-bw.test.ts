@@ -18,7 +18,8 @@ import {
   tickTable,
   tableCenter,
 } from '../../src/simulation/turntable';
-import { transitions } from '../../src/simulation/track';
+import { validateTable } from '../../src/persistence/save-district';
+import { transitions, vehiclePoses } from '../../src/simulation/track';
 import { railPoint, nearestRail } from '../../src/rendering/track-projection';
 import { setViewAngle, transform } from '../../src/rendering/modular/assembly';
 
@@ -44,6 +45,7 @@ it('verriegelt fünf Stände und das Freigleis und sperrt die Zufahrt beim Drehe
   c.path = [{ edgeId: 'table', direction: 1 }];
   c.head = 25;
   expect(() => turnTable(s, { stall: 2 })).toThrow();
+  expect(() => turnTable(s, { reverse: true })).toThrow(/vollständig/);
   c.head = 19;
   const layout = layoutKey(n);
   for (const stall of [1, 2, 3, 4, 5, 6]) {
@@ -161,3 +163,45 @@ it('richtet die fünf Tore am Gleis aus und hält Bühne und Reinigungsplatz fre
   for (const id of ['end6', plan.entryNode, ...plan.bays.map((b) => b.node)])
     expect(ends).not.toContainEqual(expect.objectContaining(n.nodes[id].point));
 });
+
+it.each([1, -1] as const)(
+  'wendet die Hafenlok mit Fahrtrichtung %i und vertauscht beide Anschlüsse',
+  (direction) => {
+    const s = westhafen();
+    const c = s.consists.find((c) => c.id === 'hafenlok')!;
+    c.path = [{ edgeId: 'table', direction }];
+    c.head = 19;
+    const pose = () => vehiclePoses(s).find((p) => p.consistId === c.id)!;
+    const before = pose();
+    const center = tableCenter(s.network);
+    turnTable(s, { reverse: true });
+    tickTable(s, 30);
+    expect(transitions(s.network, c.path[0])).toEqual([]);
+    expect(() => turnTable(s, { reverse: true })).toThrow(/dreht noch/);
+    const loaded = westhafen();
+    validateTable(s, loaded);
+    expect(loaded.network.edges.table.from).toBe('rotorA');
+    tickTable(s, 31);
+    expect(s.turntable!.angle).toBe(Math.PI);
+    expect(Math.cos(pose().angle - before.angle)).toBeCloseTo(-1);
+    expect(before.x + pose().x).toBeCloseTo(2 * center.x);
+    expect(before.y + pose().y).toBeCloseTo(2 * center.y);
+    validateTable(s, loaded);
+    expect(
+      transitions(loaded.network, { edgeId: 'shed', direction: 1 }),
+    ).toEqual([{ edgeId: 'table', direction: -1 }]);
+    expect(transitions(s.network, { edgeId: 'table', direction: -1 })).toEqual([
+      { edgeId: 'stall3', direction: 1 },
+    ]);
+    turnTable(s, { stall: 2 });
+    tickTable(s, 6);
+    expect(
+      transitions(s.network, { edgeId: 'bwBypass', direction: 1 }),
+    ).toEqual([{ edgeId: 'table', direction: -1 }]);
+    turnTable(s, { reverse: true });
+    tickTable(s, 61);
+    expect(
+      transitions(s.network, { edgeId: 'bwBypass', direction: 1 }),
+    ).toEqual([{ edgeId: 'table', direction: 1 }]);
+  },
+);

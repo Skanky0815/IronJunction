@@ -1,7 +1,9 @@
 import type { Point } from '../shared/types';
 import type { TablePlan } from '../levels/depot';
 export function bayAt(plan: TablePlan, angle: number) {
-  const bay = plan.bays.find((b) => b.angle === angle);
+  const bay = plan.bays.find(
+    (b) => b.angle === angle || b.angle + Math.PI === angle,
+  );
   if (!bay) throw Error('Kein Anschluss in dieser Stellung.');
   return bay;
 }

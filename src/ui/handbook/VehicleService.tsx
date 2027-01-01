@@ -57,15 +57,21 @@ function Supply() {
         21,5 m³ Wasser, die G 12 nur 20 m³. Beide sächsischen XIII H fassen 21
         m³. Die Bauart von 1917 fährt bis 60 km/h, die spätere bis 65 km/h.
       </p>
-      <p>
-        <b>Besanden</b> dauert 30 Sekunden. Alle Sandtürme eines Bahnhofs teilen
-        sich den Sandvorrat. Die Lok übernimmt so viel Sand, wie ins Fahrzeug
-        passt und im Bw vorrätig ist. Ein Kilogramm kostet 2 Pfennig. „Besandung
-        abbrechen“ beendet den Vorgang kostenfrei. Den Lagerbestand findest du
-        in der Betriebsübersicht. Beim Fahren wird kein Sand verbraucht.
-      </p>
+      <SandService />
       <WaterService />
     </>
+  );
+}
+
+function SandService() {
+  return (
+    <p>
+      <b>Besanden</b> dauert 30 Sekunden. Alle Sandtürme eines Bahnhofs teilen
+      sich den Sandvorrat. Die Lok übernimmt so viel Sand, wie ins Fahrzeug
+      passt und im Bw vorrätig ist. Ein Kilogramm kostet 2 Pfennig. „Besandung
+      abbrechen“ beendet den Vorgang kostenfrei. Den Lagerbestand findest du in
+      der Betriebsübersicht. Beim Fahren wird kein Sand verbraucht.
+    </p>
   );
 }
 
@@ -135,9 +141,9 @@ function Maintenance() {
         „Zufahrt“ verbindet die Bühne mit dem Behandlungsgleis. In Westhafen
         führt die Umfahrung direkt zu Stand 2 des Ringlokschuppens. Auf Gleis 6
         liegt hinter der Schlackegrube der Rauchkammerplatz an der H-Tafel.
-        Fahre die Lok allein ganz auf die Bühne. Löse die Fahrstraße auf und
-        wähle am Bühnenrand den Stand. Beim Einrasten hörst du den Riegel. Warte
-        auf die Meldung „Drehscheibe verriegelt“.
+        Stelle die Lok allein ganz auf die Bühne und löse die Fahrstraße auf.
+        Wähle am Bühnenrand einen Stand oder „Bühne um 180° drehen“ zum Wenden.
+        Warte auf „Drehscheibe verriegelt“.
       </p>
       <p>
         Reparatur und Wartung gibt es nur im Lokschuppen. Die Lok muss

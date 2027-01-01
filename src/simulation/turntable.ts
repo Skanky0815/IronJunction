@@ -24,9 +24,11 @@ export function alignTable(n: Network, angle: number, locked: boolean) {
   n.nodes[plan.rotorB].point = b;
   const edge = n.edges[plan.edge];
   edge.geometry = geometry(line(a, b));
-  edge.from =
-    bay?.entryNode ?? (bay?.angle === 0 ? plan.entryNode : plan.rotorA);
-  edge.to = bay?.node ?? plan.rotorB;
+  const reversed = bay && bay.angle !== angle;
+  const entry =
+    bay?.entryNode ?? (bay?.angle === 0 ? plan.entryNode : undefined);
+  edge.from = (reversed ? bay.node : entry) ?? plan.rotorA;
+  edge.to = (reversed ? entry : bay?.node) ?? plan.rotorB;
 }
 
 function tableOccupant(s: GameState, plan: TablePlan) {
@@ -54,12 +56,24 @@ function tableOccupant(s: GameState, plan: TablePlan) {
   return { c, head, direction: front.direction };
 }
 
-export function turnTable(s: GameState, { stall }: { stall: number }) {
+type TableMove = { stall: number } | { reverse: true };
+
+function targetAngle(plan: TablePlan, angle: number, move: TableMove) {
+  const current = bayAt(plan, angle);
+  const reversed = current.angle !== angle;
+  if ('reverse' in move)
+    return reversed ? current.angle : current.angle + Math.PI;
+  const bay = plan.bays.find((b) => b.stall === move.stall);
+  if (!bay) throw Error('Ungültiger Stand.');
+  return reversed ? bay.angle + Math.PI : bay.angle;
+}
+
+export function turnTable(s: GameState, move: TableMove) {
   const table = s.turntable;
   const plan = tablePlan(s.network);
-  const bay = plan.bays.find((b) => b.stall === stall);
-  if (!table || !bay) throw Error('Ungültiger Stand.');
+  if (!table) throw Error('Ungültiger Stand.');
   if (table.target !== table.angle) throw Error('Bühne dreht noch.');
+  const target = targetAngle(plan, table.angle, move);
   const routes = [
     ...s.reservations,
     ...s.preparedRoutes.map((p) => p.reservation),
@@ -73,7 +87,7 @@ export function turnTable(s: GameState, { stall }: { stall: number }) {
     c.head = head;
     delete c.plan;
   }
-  table.target = bay.angle;
+  table.target = target;
   alignTable(s.network, table.angle, table.target === table.angle);
 }
 
