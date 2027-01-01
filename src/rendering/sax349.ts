@@ -22,15 +22,15 @@ export function coveredSaxonBody(x: number, h = 2.95, low = false) {
       ? 2.154 + 0.078 * (1 - (y / 1.39) ** 2)
       : 2.132 + 0.228 * (1 - (y / 1.39) ** 2);
   return [
-    part('349:roof', roof(h + 0.11, roofZ), point(x, 0, 1.2)),
+    part('349:roof', coveredRoof(h + 0.11, roofZ), point(x, 0, 1.2)),
     ...sides.flatMap((d) => [
       part('349:head:' + d, head(d, roofZ), point(x + d * h, 0, 1.2)),
       part('349:wall:' + d, wall(d, h, roofZ), point(x, d * 1.28, 1.2)),
-      door(x, d, h > 3),
+      slidingDoor(x, d, h > 3),
     ]),
   ];
 }
-function roof(span: number, roofZ: Crown) {
+export function coveredRoof(span: number, roofZ: Crown) {
   const edge = (x: number, y: number) => point(x, y, roofZ(y));
   return [
     ...rows.flatMap((i) => {
@@ -148,7 +148,7 @@ function doorShapes(d: number, tripartite: boolean) {
     ),
   ];
 }
-function door(x: number, d: number, tripartite: boolean): Part {
+export function slidingDoor(x: number, d: number, tripartite: boolean): Part {
   return {
     ...part(
       '349:door:' + d,
@@ -169,6 +169,7 @@ export function saxonCargo(x: number, load: FlatWagonLoad) {
   if (
     typeof load !== 'string' ||
     industrial(load) ||
+    load === 'cattle' ||
     load === 'steel' ||
     load === 'logs' ||
     load === 'logs-low' ||

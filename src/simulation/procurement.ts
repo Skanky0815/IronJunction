@@ -1,3 +1,4 @@
+import { baySheetNumber } from './wagon-classes-bay-sheets';
 import { mixedNumber } from '../shared/bay-mixed';
 import { milkNumber, milkSoldOut } from './milk-wagons';
 import { elGmNumber } from './wagon-classes-el';
@@ -245,6 +246,7 @@ function specialNumber(c: WagonClass, p: Purchase) {
       Number(style) + p.serial - 1 + 26 * Math.floor((p.serial - 1) / 26),
     );
   return (
+    baySheetNumber(c.key, p.serial) ??
     mixedNumber(c.key, p.serial) ??
     milkNumber(c.model, p.serial) ??
     saxNNumber(c.model, p.serial) ??

@@ -92,8 +92,22 @@ function atDoor(task: Task, t: number, loading: boolean) {
   if (o.commodity === 'Weißblech')
     return plateTransfer(q, loading, rail + 1.32);
   if (!open || task.waiting) return [];
+  const variant = flatWagonVariant(v);
+  if (o.commodity === 'Vieh' && variant?.startsWith('bay301')) {
+    const x = -face * flatWagonSpec(variant).bodyShift;
+    return cattleTransfer(task.still ? 12 : q * 24, loading, rail + 1.2).map(
+      (part) => ({
+        ...part,
+        position: { ...part.position, x: part.position.x + x },
+      }),
+    );
+  }
   if (o.commodity === 'Vieh' && v.model === A2_MODEL)
     return cattleTransfer(task.still ? 12 : q * 24, loading, rail + 1.32);
+  return smallStock(task, q, loading);
+}
+function smallStock(task: Task, q: number, loading: boolean) {
+  const { o, v, face, rail } = task;
   const horse = o.commodity === 'Pferde';
   const offset = face * (horse ? 2.5 : v.brakeCab ? -0.35 : 0);
   const parts = animalTransfer(

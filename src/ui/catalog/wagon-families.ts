@@ -10,6 +10,18 @@ import { coachFamily } from './coach-families';
 
 const freightFamilies = [
   {
+    id: 'bay-gl',
+    title: 'Gl',
+    alias: 'Gl · Bayern Blatt 258',
+    keys: ['bay258', 'bay258cab'],
+  },
+  {
+    id: 'bay-vo',
+    title: 'VOmz',
+    alias: 'VO · Großviehwagen Blatt 301',
+    keys: ['bay301', 'bay301cab'],
+  },
+  {
     id: 'el-gm',
     title: 'Gm',
     alias: 'Gm · E.L. II b 3',

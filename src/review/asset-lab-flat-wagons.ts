@@ -1,6 +1,11 @@
 import { elGmWagon } from './el-gm';
 import { rmSetup, describeRm, saxonDefaults } from './asset-lab-saxon-stakes';
-import { describeOstbahn } from './asset-lab-ostbahn';
+import { sheetKeys, sheetDefaults, baySheetWagon } from './bay-sheets';
+import {
+  bayPlatformDefaults,
+  sheetModes,
+  describeOstbahn,
+} from './asset-lab-ostbahn';
 import { bay351Wagon } from '../test-levels/levels/bay351';
 import { bay349Wagon } from '../test-levels/levels/bay349';
 import { bay356Wagon } from '../test-levels/levels/bay356';
@@ -46,6 +51,7 @@ function platformSetup() {
     : null;
 }
 const ostbahn = {
+  bayglvo: sheetKeys,
   elgm: ['elgm', 'elgm-cab'],
   saxearly: ['sax316gm98', 'sax316gm00'],
   saxgm: ['sax316gm', 'sax316gm-cab'],
@@ -96,7 +102,7 @@ const MODES = {
   'logs-low': 'Rundholz · Teilmenge',
 };
 export const flatWagonName = (v: FlatWagonVariant) =>
-  /^(elgm|seg|sax15-rm|sax316|sax322|sax416|sax349|sax447|sax484|bay313|bay309)/.test(
+  /^(bay258|bay301|elgm|seg|sax15-rm|sax316|sax322|sax416|sax349|sax447|sax484|bay313|bay309)/.test(
     v,
   )
     ? FLAT_WAGON_VARIANTS[v].model
@@ -138,11 +144,13 @@ function ostbahnModes(v: FlatWagonVariant) {
     side: MODES.side,
     opposite: MODES.opposite,
     front: MODES.front,
-    ...(/^(elgm|sax(316|322|349))/.test(v)
-      ? { crates: 'Stückgut', potatoes: 'Kartoffeln', grain: 'Getreidesäcke' }
-      : v.startsWith('sax484')
-        ? { coke: 'Koks', coal: 'Kohle' }
-        : { coal: 'Kohle' }),
+    ...(v.startsWith('bay301')
+      ? { cattle: 'Vieh' }
+      : /^(bay258|elgm|sax(316|322|349))/.test(v)
+        ? { crates: 'Stückgut', potatoes: 'Kartoffeln', grain: 'Getreidesäcke' }
+        : v.startsWith('sax484')
+          ? { coke: 'Koks', coal: 'Kohle' }
+          : { coal: 'Kohle' }),
     ...(v.startsWith('bay309')
       ? {
           gravel: 'Schotter',
@@ -153,7 +161,9 @@ function ostbahnModes(v: FlatWagonVariant) {
   };
 }
 const modes = (v: FlatWagonVariant) =>
-  /^(elgm|seg|sax316|sax322|sax416|sax349|sax447|sax484|bay313|bay309)/.test(v)
+  /^(bay258|bay301|elgm|seg|sax316|sax322|sax416|sax349|sax447|sax484|bay313|bay309)/.test(
+    v,
+  )
     ? ostbahnModes(v)
     : v.startsWith('bay310')
       ? {
@@ -163,10 +173,7 @@ const modes = (v: FlatWagonVariant) =>
           front: MODES.front,
           ...bay310Loads,
         }
-      : v === 'bay351' ||
-          v === 'bay349' ||
-          v === 'bay356' ||
-          v === 'bay358' ||
+      : ['bay351', 'bay349', 'bay356', 'bay358'].includes(v) ||
           v.startsWith('sax15')
         ? {
             model: MODES.model,
@@ -212,6 +219,8 @@ export function flatWagonsCatalogue(): Record<string, Definition> {
   );
 }
 function flatLabVehicle(v: FlatWagonVariant, mode: string) {
+  const key = sheetKeys.find((k) => k === v);
+  if (key) return baySheetWagon(key, mode);
   if (v.startsWith('elgm')) return elGmWagon(v === 'elgm-cab', mode);
   if (v.startsWith('sax15-rm')) return rmWagon(v === 'sax15-rm12', mode);
   if (v.startsWith('sax15'))
@@ -257,6 +266,7 @@ export function flatWagonsDefaults(): LabAsset[] {
   const platform = platformSetup();
   if (platform) return bayPlatformDefaults(platform);
   const sheet = ostbahnSetup();
+  if (sheet === 'bayglvo') return sheetDefaults();
   if (sheet) return ostbahnDefaults(sheet);
   if (bay310Setup()) return bay310Defaults();
   if (sax15Setup()) return saxonDefaults();
@@ -284,25 +294,29 @@ export function flatWagonsDefaults(): LabAsset[] {
 export const flatWagonsZoom = () =>
   Math.min(
     (document.querySelector('#viewport')!.clientWidth - 60) /
-      (ostbahnSetup()
-        ? 31
-        : platformSetup()
-          ? 29
-          : bay310Setup()
-            ? 24
-            : sax15Setup()
-              ? 26
-              : 59),
+      (ostbahnSetup() === 'bayglvo'
+        ? 44
+        : ostbahnSetup()
+          ? 31
+          : platformSetup()
+            ? 29
+            : bay310Setup()
+              ? 24
+              : sax15Setup()
+                ? 26
+                : 59),
     (document.querySelector('#viewport')!.clientHeight - 60) /
-      (ostbahnSetup()
-        ? 20
-        : platformSetup()
-          ? 24
-          : bay310Setup()
-            ? 17
-            : sax15Setup()
-              ? 25
-              : 54),
+      (ostbahnSetup() === 'bayglvo'
+        ? 24
+        : ostbahnSetup()
+          ? 20
+          : platformSetup()
+            ? 24
+            : bay310Setup()
+              ? 17
+              : sax15Setup()
+                ? 25
+                : 54),
   );
 export function describeFlatWagons() {
   if (!flatWagonsSetup()) return;
@@ -344,19 +358,6 @@ function bay310Defaults(): LabAsset[] {
     { id: 'REF', kind: 'interlocking', x: 6, y: 0, angle: 0 },
   ];
 }
-function bayPlatformDefaults(
-  variant: 'bay351' | 'bay349' | 'bay356' | 'bay358',
-): LabAsset[] {
-  const prefix = 'flat:' + variant + ':';
-  return [
-    { id: 'P1', kind: prefix + 'model', x: -4, y: -8, angle: 0.16 },
-    { id: 'P2', kind: prefix + 'side', x: -4, y: -2, angle: 0 },
-    { id: 'P3', kind: prefix + 'logs', x: -4, y: 3, angle: Math.PI - 0.16 },
-    { id: 'P4', kind: prefix + 'boards', x: -4, y: 8, angle: 0.16 },
-    { id: 'REF', kind: 'interlocking', x: 7, y: 0, angle: 0 },
-  ];
-}
-
 function describePlatform(variant: 'bay351' | 'bay349' | 'bay356' | 'bay358') {
   document.querySelector('.toolbar > span')!.textContent =
     flatWagonName(variant);
@@ -370,13 +371,6 @@ function describePlatform(variant: 'bay351' | 'bay349' | 'bay356' | 'bay358') {
     }[variant] + ' · P1 leer · P2 Seitenansicht · P3 Rundholz · P4 Schnittholz';
 }
 
-function sheetModes(sheet: keyof typeof ostbahn, i: number) {
-  if (sheet === 'elgm' || /^sax(early|gm|316|322|349)$/.test(sheet))
-    return ['model', 'side', 'opposite'];
-  return sheet === 'bay309'
-    ? [i ? 'gathered' : 'model', 'side', i ? 'covered' : 'gravel']
-    : ['model', 'side', sheet === 'sax484' ? 'coke' : 'coal'];
-}
 function ostbahnDefaults(sheet: keyof typeof ostbahn): LabAsset[] {
   return [
     ...ostbahn[sheet].flatMap((v, i) =>

@@ -34,6 +34,7 @@ const isAttachment = (p: PlacedPart) =>
   p.id.startsWith('flat:349:door:') ||
   p.id.startsWith('flat:447:door:') ||
   p.id.startsWith('flat:seg:door:') ||
+  p.id.startsWith('flat:bay301:door:') ||
   p.id.startsWith('flat:bay313:door:') ||
   p.id.startsWith('flat:bay310:door:');
 export function addFlatWagonMotion(

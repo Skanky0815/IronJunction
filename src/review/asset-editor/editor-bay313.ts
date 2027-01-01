@@ -11,6 +11,7 @@ import {
 } from '../sax447';
 import { kaiserstuhlWagon } from '../kaiserstuhl';
 import { bay309Wagon } from '../../test-levels/levels/bay309';
+import { baySheetWagon } from '../bay-sheets';
 import { bay313Wagon } from '../../test-levels/levels/bay313';
 import {
   flatWagonAnchors,
@@ -34,6 +35,8 @@ type Sheet =
   | 'sax447'
   | 'seg'
   | 'bay309'
+  | 'bay258'
+  | 'bay301'
   | 'bay313';
 function sheetPosition(mode: string, door: number) {
   return mode === 'covered' ? 1 - door : mode === 'gathered' ? 0 : undefined;
@@ -77,18 +80,22 @@ function metadata(sheet: Sheet, cab: boolean) {
   return {
     id: 'wagen:' + sheet + (cab ? 'cab' : ''),
     label: sheetLabel(sheet, cab),
-    mark: /^(elgm|sax(316(?:gm(?:98|00)?)?|322|349))$/.test(sheet) ? 'G' : 'O',
+    mark: /^(bay258|elgm|sax(316(?:gm(?:98|00)?)?|322|349))$/.test(sheet)
+      ? 'G'
+      : 'O',
     category: 'wagen' as const,
     variants: [
       { id: 'empty', label: 'Leer' },
       ...(sheet === 'sax484' ? [{ id: 'coke', label: 'Koks' }] : []),
-      ...(/^(elgm|sax(316(?:gm(?:98|00)?)?|322|349))$/.test(sheet)
+      ...(/^(bay258|elgm|sax(316(?:gm(?:98|00)?)?|322|349))$/.test(sheet)
         ? [
             { id: 'crates', label: 'Stückgut' },
             { id: 'potatoes', label: 'Kartoffeln' },
             { id: 'grain', label: 'Getreidesäcke' },
           ]
-        : [{ id: 'coal', label: 'Kohle' }]),
+        : sheet === 'bay301'
+          ? [{ id: 'cattle', label: 'Vieh' }]
+          : [{ id: 'coal', label: 'Kohle' }]),
       ...(sheet === 'bay309'
         ? [
             { id: 'gravel', label: 'Schotter' },
@@ -121,10 +128,16 @@ const wagonFactories = {
   sax447: sax447Wagon,
   seg: kaiserstuhlWagon,
   bay309: bay309Wagon,
+  bay258: (cab: boolean, mode: string) =>
+    baySheetWagon(cab ? 'bay258-cab' : 'bay258', mode),
+  bay301: (cab: boolean, mode: string) =>
+    baySheetWagon(cab ? 'bay301-cab' : 'bay301', mode),
   bay313: bay313Wagon,
 };
 
 function sheetLabel(sheet: Sheet, cab: boolean) {
+  if (sheet === 'bay258' || sheet === 'bay301')
+    return wagonFactories[sheet](cab, 'empty').model;
   if (sheet === 'sax416')
     return 'Sachsen · O3 Nr. 416 ' + (cab ? 'mit Bremserhaus' : 'ungebremst');
   if (sheet === 'sax322')

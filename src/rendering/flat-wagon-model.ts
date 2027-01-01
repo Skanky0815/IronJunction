@@ -17,6 +17,7 @@ import { bay358Parts } from './bay358';
 import { bay309Cover } from './bay309-cover';
 import { bay309Parts } from './bay309';
 import { kaiserstuhlParts } from './kaiserstuhl';
+import { baySheetParts } from './bay-sheets';
 import { bay313Parts } from './bay313';
 import { bay310Cargo } from './bay310-cargo';
 import { bay310Parts } from './bay310';
@@ -61,8 +62,13 @@ function bodyParts(s: FlatWagonSpec, load: FlatWagonLoad) {
     return [...sax447Parts(s, load), ...runningGear(s)];
   if (s.variant.startsWith('seg'))
     return [...kaiserstuhlParts(s, load), ...runningGear(s)];
+  if (/^bay(258|301)/.test(s.variant))
+    return [...baySheetParts(s, load), ...runningGear(s)];
   if (s.gable) return [...bay309Parts(s, load), ...runningGear(s)];
   if (s.ostbahn) return [...bay313Parts(s, load), ...runningGear(s)];
+  return platformParts(s, load);
+}
+function platformParts(s: FlatWagonSpec, load: FlatWagonLoad) {
   if (s.variant === 'bay351')
     return [...bay351Parts(s), ...runningGear(s), ...flatWagonCargo(s, load)];
   if (s.bayCab)
@@ -105,7 +111,7 @@ export function placedFlatWagon(
   doorSide = 0,
   cover?: number,
 ) {
-  const cabAngle = /^(elgm|sax(316(?:gm)?|322|416))-cab$/.test(v)
+  const cabAngle = /^(bay258|bay301|elgm|sax(316(?:gm)?|322|416))-cab$/.test(v)
     ? 0
     : (door * Math.PI) / 2;
   const opening = (side: number) =>
@@ -129,7 +135,8 @@ export function placedFlatWagon(
 function flatShunterStand(s: FlatWagonSpec, end: number) {
   if (/^sax(349|447|484)/.test(s.variant))
     return sax447Stand(s.length, end, s.cab);
-  if (/^sax(316|322)/.test(s.variant)) return sax316Stand(s.length, end, s.cab);
+  if (/^(bay258|bay301|sax316|sax322)/.test(s.variant))
+    return sax316Stand(s.length, end, s.cab);
   if (s.variant.startsWith('seg')) return segStand(s.length, end, s.cab);
   if (s.variant.startsWith('sax416')) return sax416Stand(s.length, end, s.cab);
   if (s.ostbahn) return ostbahnStand(s.length, end, s.cab, s.gable);

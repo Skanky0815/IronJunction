@@ -90,6 +90,13 @@ function otherWagonAsset(c: WagonClass): EditorAsset {
     return ostbahnEditor('sax447', c.key === 'sax447cab');
   if (c.key === 'seg' || c.key === 'segcab')
     return ostbahnEditor('seg', c.cab === 'always');
+  return bavarianWagonAsset(c);
+}
+function bavarianWagonAsset(c: WagonClass) {
+  if (c.key.startsWith('bay258'))
+    return ostbahnEditor('bay258', c.cab === 'always');
+  if (c.key.startsWith('bay301'))
+    return ostbahnEditor('bay301', c.cab === 'always');
   if (c.key === 'bay313' || c.key === 'bay313cab')
     return ostbahnEditor('bay313', c.cab === 'always');
   if (c.key === 'bay310') return bay310Editor();

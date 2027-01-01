@@ -67,7 +67,9 @@ function freightRide(
   if (
     end > 0 &&
     kind === 'flat-wagon' &&
-    /^(elgm|sax(316(?:gm)?|322))-cab$/.test(flatWagonVariant(v) ?? '')
+    /^(bay258|bay301|elgm|sax(316(?:gm)?|322))-cab$/.test(
+      flatWagonVariant(v) ?? '',
+    )
   )
     return 'ladder-wide';
   if (end > 0 && onBrakeDeck(v, kind, stand?.z)) return 'deck';

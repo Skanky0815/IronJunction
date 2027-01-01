@@ -106,6 +106,9 @@ function rampFill(o: CargoOrder) {
 }
 
 function cargoOpening(model: string, o: CargoOrder) {
+  const variant = flatWagonVariant({ model });
+  if (variant === 'bay258-cab' || variant === 'bay301-cab')
+    return -flatWagonSpec(variant).bodyShift;
   const milk = bayCovered(model);
   if (milk)
     return milk.doors[Number(milk.doors.length === 2 && progress(o) >= 0.5)];

@@ -14,7 +14,9 @@ export function flatTailAnchor(s: FlatWagonSpec, end: number, side: number) {
   return atBrakePlatform(s, end)
     ? point(
         beam +
-          (s.variant === 'sax316-cab' ||
+          (s.variant === 'bay258-cab' ||
+          s.variant === 'bay301-cab' ||
+          s.variant === 'sax316-cab' ||
           s.variant === 'sax322-cab' ||
           s.variant === 'sax416-cab' ||
           s.variant === 'sax349-cab' ||

@@ -1,3 +1,4 @@
+import { baySheetClasses } from './wagon-classes-bay-sheets';
 import { mixedWagons } from './wagon-classes-mixed';
 import { mixedKeys } from '../shared/bay-mixed';
 import { privateClasses } from './private-wagons';
@@ -100,6 +101,7 @@ const SPEED_FACT = 'Höchstgeschwindigkeit';
 const bavarianFreight = new Set([
   'bay243',
   'nm276',
+  ...baySheetClasses.map((c) => c.key),
   ...mixedKeys,
   'gk372',
   ...privateKeys,
@@ -331,6 +333,7 @@ export const wagonClasses: WagonClass[] = [
   ...prLocalWagons,
   ...badenWagons,
   ...summerWagons,
+  ...baySheetClasses,
   ...mixedWagons,
   ...badExpressWagons,
   localBaggageWagon,

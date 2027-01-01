@@ -83,7 +83,7 @@ function buildFlatWagon(view: LabView, a: LabAsset) {
       p.side,
       labRailway(p.variant),
       p.number,
-      /^(sax|elgm)/.test(p.variant) && p.variant.endsWith('-cab')
+      /^(bay258|bay301|sax|elgm)/.test(p.variant) && p.variant.endsWith('-cab')
         ? 1
         : undefined,
     ),

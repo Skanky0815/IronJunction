@@ -70,6 +70,8 @@ function previewTitle(variant: string) {
   if (variant.startsWith('bay356')) return 'Bayern · Blatt 356';
   if (variant.startsWith('bay358')) return 'Bayern · Blatt 358 I';
   if (variant.startsWith('bay309')) return 'Bayern · Blatt 309';
+  if (variant.startsWith('bay258')) return 'Bayern · Gl Blatt 258';
+  if (variant.startsWith('bay301')) return 'Bayern · VO Blatt 301';
   if (variant.startsWith('bay313')) return 'Bayern · Blatt 313 I';
   if (variant.startsWith('bay310')) return 'Bayern · Blatt 310';
   return variant.startsWith('sax15') ? 'Sachsen · 15 t' : 'Sml';
@@ -86,7 +88,7 @@ function previewCover(kind: string, value: string, ease: number) {
 
 function doorTypes(variant: string) {
   const sideDoors =
-    /^(seg|sax316|sax322|sax416|sax349|sax447|sax484|bay31|bay309)/.test(
+    /^(bay258|bay301|seg|sax316|sax322|sax416|sax349|sax447|sax484|bay31|bay309)/.test(
       variant,
     );
   const saxon = variant.startsWith('sax15');

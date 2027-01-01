@@ -1,3 +1,4 @@
+import { baySheetNumber } from '../simulation/wagon-classes-bay-sheets';
 import { mixedNumber } from '../shared/bay-mixed';
 import { privateWagon } from '../shared/private-wagons';
 import { wagonClasses, type WagonClass } from '../simulation/wagon-classes';
@@ -52,6 +53,7 @@ export function variantWagon(
     {
       id,
       number:
+        baySheetNumber(variant.wagonClass.key, index + 1) ??
         mixedNumber(variant.wagonClass.key, index + 1) ??
         tank?.number ??
         `${variant.wagonClass.mark} ${90101 + index}`,

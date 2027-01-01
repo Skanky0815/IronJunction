@@ -2,6 +2,7 @@ import { sax447Plates } from './sax447';
 import { bay349Plates } from './bay349';
 import { bayPlatformPlates } from './bay358';
 import { bay309Plates } from './bay309';
+import { baySheetPlates } from './bay-sheets';
 import { bay313Plates } from './bay313';
 import { bay310Plates } from './bay310';
 import type { Railway } from '../shared/railways';
@@ -143,6 +144,7 @@ export function flatPlates(
   mark: Railway = 'preussen',
   number?: string,
 ): WagonPlate[] {
+  if (/^bay(258|301)/.test(v)) return baySheetPlates(flatWagonSpec(v), number);
   if (/^(elgm|sax(316|322|349|416|447|484))/.test(v))
     return sax447Plates(flatWagonSpec(v), number);
   if (v.startsWith('seg')) return segPlates(v, number);

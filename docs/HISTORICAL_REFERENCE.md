@@ -1817,3 +1817,26 @@ Die [Zeichnungen und der Modellumbau von Gunter Daßler](https://info8058.wixsit
 Für den Nwl fehlt eine gesicherte Farbaufnahme oder Werkzeichnung. Rotbraun und helle Schrift sind eine Annäherung nach dem [bayerischen Nm von Tillig](https://www.tillig.com/dateien/Produkte/TTModellbahnen/Gueterwagen/2achsig/17396.jpg). Die Aufteilung der Felder, das Bremserhaus, die Anschriftenpositionen und die Masse von 12 t sind Rekonstruktionen für die Vorschau. Die Angabe 5,0 im Wagenverzeichnis bleibt unklar. Als Anschrift dient die Ladefläche von 26,5 m². Ein baugleicher Dreiachser bei anderen Verwaltungen ist bisher unbelegt.
 
 Für den Betrieb gilt die bei der Bestellung gewählte Ausrüstung von Blatt 278. Beide Ausrüstungen teilen die Münchner Nummernserie. Beim Nwl gelten 5 t Ladegewicht als Spielannahme. Beide Güterwagen befördern ausschließlich Stückgut. Die Höchstgeschwindigkeit von 60 km/h und die Bremsgewichte folgen den vorhandenen Lokalwagen als Näherung. Die Federung nutzt deren vereinfachtes Laufwerk. Über die belegten Münchner Nummern hinaus dienen fortlaufende Ersatznummern der Unterscheidung im Spiel.
+
+### Bayerische Güterwagen nach Blatt 258 und 301 (#499, #500)
+
+Grundlage sind die Einträge zu Gl und VOmz[u] in der [Liste bayerischer Güterwagen](https://de.wikipedia.org/wiki/Liste_bayerischer_G%C3%BCterwagen). Die Nummern stammen jeweils aus der ersten dort genannten Serie der betreffenden Ausrüstung.
+
+| Blatt | Anschrift ab 1913 | Bremserhaus            | Länge über Puffer | Achsstand |    Höhe |
+| ----- | ----------------- | ---------------------- | ----------------: | --------: | ------: |
+| 258   | Regensburg 39 001 | im Kasten, hochgesetzt |          11,224 m |    5,50 m | 4,255 m |
+| 258   | Regensburg 39 051 | ohne                   |          11,224 m |    5,50 m | 3,437 m |
+| 301   | Augsburg 48 713   | hochgesetzt            |            9,60 m |    4,50 m | 3,621 m |
+| 301   | Augsburg 48 701   | ohne                   |            9,30 m |    4,50 m | 3,621 m |
+
+Beim Gl Bay 82 von MAN (Blatt 181 im Verzeichnis von 1897) bleibt das Untergestell gleich lang. Das ausschließlich von außen zugängliche Haus mit Handspindelbremse nimmt Platz im Kasten ein. Die Ladefläche sinkt von 24,5 auf 23,7 m² und der Laderaum von 49,4 auf 47,9 m³. Die Nummern überschneiden sich in der Sekundärquelle mit Blatt 251. Die Zuordnung folgt dem ausdrücklich mit Gl Bay 82 bezeichneten Eintrag zu Blatt 258.
+
+Beim VOmz[u] von 1894 bis 1907 unterscheiden sich die Längen um 30 cm. Beide Ausrüstungen besitzen ein eisernes Kastengerippe und 2 m hohe Bordwände. Die Angabe von 3,621 m steht bei beiden Serien und ist ohne Maßzeichnung kein verlässliches Maß für die Dachoberkante des Bremserhauses. Die Gattungsbezeichnung VO allein belegt keine konkrete Beladung oder Ausstattung für den Viehtransport.
+
+Für Blatt 258 orientieren sich Rotbraun und helle Schrift an den [Eigentumsmerkmalen von 1910/11](https://ksaechsstseb.de/farbenseite/gut_k.html). Ein Foto dieser beiden Regensburger Nummern fehlt. [Preußische und sächsische Hohlglaswagen](https://de.wikipedia.org/wiki/G%C3%BCterwagen_der_Verbandsbauart#A9_–_Gedeckter_großräumiger_Güterwagen) zeigen denselben Bedarf an großen gedeckten Wagen. Eine Lieferung der MAN-Bauart nach Blatt 258 an diese Bahnen ist damit nicht belegt.
+
+Für Blatt 301 beschreibt [Kulturerbe Rheinland-Pfalz](https://kulturerbe.kreuz-rad-loewe.de/item%3Amuseumdigital%3A54904?locale=de) das Trix-Modell 65 501 mit grünem Kasten, hellgrauer Innenseite und schwarzem Fahrwerk. Der [Modellkatalog von Osterthun](https://www.osterthun.com/0Laenderbahnen/Gueterwagen/1.%20Gueterwagen.bayern.htm) führt auch Augsburg 48 857 in Grün mit Bremserhaus. Die Vorschau überträgt diesen Anstrich auf die gewählten Augsburger Nummern. [Preußische Normalien für Großviehwagen](https://zander-heba.de/epages/17786094.sf/de_DE/?ObjectPath=%2FShops%2F17786094%2FProducts%2FBlatt-VI.c.20) belegen den Verwendungszweck auch dort. Eine Übernahme von Blatt 301 ist nicht nachgewiesen.
+
+Auf den [Modellfotos von Trix 3604 und 3622](https://www.xn--nietenzhler-r8a.de/bayerische-modelleisenbahn/) tragen der grüne 65 515 und der braune 48 725 ein über die Stirnwand ragendes Bremserhaus mit geschlossener Ausguckseite, schmalem Türfenster und freiem Aufstieg. Die Vorschau behält für 48 713 die grüne Farbvariante bei. Die Höhe von 3,86 m und die Anordnung der offenen Stützen sind aus den Modellproportionen geschätzt.
+
+Beide Anschriftensätze samt Wappenposition, die Türteilung, die Aufstiege und die Dachprofile sind Rekonstruktionen. Die Zuordnung als offener Großviehwagen folgt dem Museumseintrag und den Modellreferenzen. Die Spielbeladung nutzt die vorhandene Ware Vieh und die Großviehrampe. Sechs Rinder stehen stellvertretend für eine Ladung. Für Kohle fehlt ein Nachweis. Eigenmassen, Bremsgewichte, 60 km/h und die fortlaufenden Ersatznummern jenseits der belegten Serien sind Spielannahmen.

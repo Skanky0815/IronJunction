@@ -125,6 +125,18 @@ export const FLAT_WAGON_VARIANTS = {
     length: 7.924,
     axleBase: 3.59,
   },
+  bay258: {
+    model: 'Gl Bay 82 · Regensburg 39 051',
+    length: 11.224,
+    axleBase: 5.5,
+  },
+  'bay258-cab': {
+    model: 'Gl Bay 82 · Regensburg 39 001',
+    length: 11.224,
+    axleBase: 5.5,
+  },
+  bay301: { model: 'VO · Augsburg 48 701', length: 9.3, axleBase: 4.5 },
+  'bay301-cab': { model: 'VO · Augsburg 48 713', length: 9.6, axleBase: 4.5 },
   bay313: { model: 'O · Bayern Blatt 313 I', length: 8.224, axleBase: 3.59 },
   'bay313-cab': {
     model: 'O · Bayern Blatt 313 I mit Bremserhaus',

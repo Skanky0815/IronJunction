@@ -1,4 +1,35 @@
+import type { LabAsset } from './asset-lab-state';
+export function bayPlatformDefaults(
+  variant: 'bay351' | 'bay349' | 'bay356' | 'bay358',
+): LabAsset[] {
+  const prefix = 'flat:' + variant + ':';
+  return [
+    { id: 'P1', kind: prefix + 'model', x: -4, y: -8, angle: 0.16 },
+    { id: 'P2', kind: prefix + 'side', x: -4, y: -2, angle: 0 },
+    { id: 'P3', kind: prefix + 'logs', x: -4, y: 3, angle: Math.PI - 0.16 },
+    { id: 'P4', kind: prefix + 'boards', x: -4, y: 8, angle: 0.16 },
+    { id: 'REF', kind: 'interlocking', x: 7, y: 0, angle: 0 },
+  ];
+}
+
+export function sheetModes(sheet: string, i: number) {
+  if (sheet === 'elgm' || /^sax(early|gm|316|322|349)$/.test(sheet))
+    return ['model', 'side', 'opposite'];
+  return sheet === 'bay309'
+    ? [i ? 'gathered' : 'model', 'side', i ? 'covered' : 'gravel']
+    : ['model', 'side', sheet === 'sax484' ? 'coke' : 'coal'];
+}
 export function describeOstbahn(sheet: string | null) {
+  if (sheet === 'bayglvo') {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Bayern · Gl und VO';
+    document.querySelector('footer')!.textContent =
+      'Oben Gl · unten VO · links ohne, rechts mit Bremserhaus · je Seitenansicht und Gegenseite';
+    return;
+  }
+  describeRegionalSheet(sheet);
+}
+function describeRegionalSheet(sheet: string | null) {
   if (sheet === 'elgm') return describeElGm();
   if (sheet === 'saxearly') {
     document.querySelector('.toolbar > span')!.textContent =
