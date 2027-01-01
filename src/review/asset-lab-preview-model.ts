@@ -175,8 +175,7 @@ function vehiclePreviewSpec(kind: string): PreviewSpec | null {
 function animatedPreviewSpec(kind: string): PreviewSpec {
   if (['quarry:overhead', 'quarry:overheadPlant'].includes(kind))
     return overheadSpec();
-  const d = definition(kind),
-    object = d.object;
+  const { object } = definition(kind);
   if (object?.type === 'expressCoach' && !object.variant.includes(':bogie'))
     return expressPreviewSpec(object.variant.startsWith('badPw06:'));
   if (object?.type === 'local') return localPreviewSpec(object.variant);

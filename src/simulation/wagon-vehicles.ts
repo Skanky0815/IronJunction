@@ -49,7 +49,10 @@ export function wagonVehicle(
   },
 ): Vehicle {
   const regional = c.key === 'g' && a2Variant(who.administration);
-  if ((regional && variant.brakeCab) || !allowedVariant(wagonVariantOptions(c), variant))
+  if (
+    (regional && variant.brakeCab) ||
+    !allowedVariant(wagonVariantOptions(c), variant)
+  )
     throw Error(`Variante für ${c.mark} nicht zulässig.`);
   return {
     ...wagonBase(c),

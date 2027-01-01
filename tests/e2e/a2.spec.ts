@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { openTestLevel } from './helpers';
 
-test('A2 lab offers both regional wagons and their door controls', async ({ page }) => {
+test('A2 lab offers both regional wagons and their door controls', async ({
+  page,
+}) => {
   await page.goto('/asset-lab.html?setup=a2&kulisse=aus');
   const list = page.locator('#placed-assets');
   await expect(list).toContainText('M.F.F.E. · G 8 216 · A2');
@@ -15,6 +17,12 @@ for (const id of ['a2-mecklenburg', 'a2-oldenburg-gegen'])
   test(id + ' shows a working cargo door and crew', async ({ page }) => {
     await openTestLevel(page, id, false);
     const map = page.getByTestId('world-map');
-    await expect(map).toHaveAttribute('data-open-cargo-doors', /ladepruefung-wagen:-?1/);
-    await expect(map).toHaveAttribute('data-unload-workers', /ladepruefung-wagen/);
+    await expect(map).toHaveAttribute(
+      'data-open-cargo-doors',
+      /ladepruefung-wagen:-?1/,
+    );
+    await expect(map).toHaveAttribute(
+      'data-unload-workers',
+      /ladepruefung-wagen/,
+    );
   });

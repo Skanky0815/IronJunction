@@ -54,7 +54,9 @@ function memberVariants(
       brakeCab: 'brakeCab' in variant ? variant.brakeCab : undefined,
       facts: variant.facts,
       suppliers:
-        member.portrait.model === A2_MODEL && 'brakeCab' in variant && variant.brakeCab
+        member.portrait.model === A2_MODEL &&
+        'brakeCab' in variant &&
+        variant.brakeCab
           ? railwayIds
           : member.suppliers,
       purchasable: offered.has(variant.portrait.model),

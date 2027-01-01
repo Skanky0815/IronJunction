@@ -1,11 +1,7 @@
 import { g10Plate } from './g10-plate';
 import type { Railway } from '../shared/railways';
 import { markCanvas } from './lettering/ownership/marks';
-import {
-  captionRows,
-  markWidth,
-  type WagonPlate,
-} from './goods-wagon-plates';
+import { captionRows, markWidth, type WagonPlate } from './goods-wagon-plates';
 import type { PlacedPart } from './modular/assembly';
 import { placedG10Parts } from './g10-model';
 import { assemblyFaces, litColor, portraitDepth } from './modular/mesh';

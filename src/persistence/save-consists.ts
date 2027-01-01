@@ -87,17 +87,23 @@ function invalidVehicle(v: Vehicle, b: Vehicle, s: GameState) {
         kg !== undefined &&
         (v.kind !== 'locomotive' || !Number.isFinite(kg) || kg < 0),
     ) ||
+    invalidSupplies(v, b) ||
+    v.load < 0 ||
+    v.load > v.capacity ||
+    v.condition < 0 ||
+    v.condition > 100
+  );
+}
+
+function invalidSupplies(v: Vehicle, b: Vehicle) {
+  return (
     !Number.isFinite(v.sand) ||
     v.sand < 0 ||
     v.sand > supplyCapacity(v).sand ||
     v.water < 0 ||
     v.water > Math.max(supplyCapacity(v).water, b.water) ||
     v.fuel < 0 ||
-    v.fuel > Math.max(supplyCapacity(v).fuel, b.fuel) ||
-    v.load < 0 ||
-    v.load > v.capacity ||
-    v.condition < 0 ||
-    v.condition > 100
+    v.fuel > Math.max(supplyCapacity(v).fuel, b.fuel)
   );
 }
 

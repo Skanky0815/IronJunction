@@ -13,7 +13,9 @@ const views = [
   ['plainGrain', 'Getreidesäcke'],
 ] as const;
 
-export function a2Catalogue(base: (region: A2Region) => Vehicle): Record<string, Definition> {
+export function a2Catalogue(
+  base: (region: A2Region) => Vehicle,
+): Record<string, Definition> {
   return Object.fromEntries(
     a2Regions.flatMap((region) =>
       views.map(([variant, load]) => {

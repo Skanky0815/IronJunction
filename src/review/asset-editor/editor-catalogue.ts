@@ -110,7 +110,8 @@ function defaultWagonAsset(c: WagonClass): EditorAsset {
       c,
       {
         id: `editor-${c.key}`,
-        ...(c.key === 'g' && (variant === 'mecklenburg' || variant === 'oldenburg')
+        ...(c.key === 'g' &&
+        (variant === 'mecklenburg' || variant === 'oldenburg')
           ? a2Identity(variant)
           : { number: editorNumber(c) }),
         owner: 'Asset-Editor',

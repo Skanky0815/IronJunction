@@ -83,12 +83,7 @@ function door(key: Ten, compound: boolean) {
   ]);
 }
 function pipes(key: Ten, s: number, compound: boolean) {
-  const {
-    numberX,
-    doorX,
-    boilerZ,
-    cylinder: { x },
-  } = expressGeometry[key];
+  const { numberX, doorX, boilerZ, cylinder } = expressGeometry[key];
   const y = s * 0.965,
     rail = boilerZ + 0.3,
     sign = compound ? compoundSignZ : boilerZ - (key === 's10' ? 0.39 : 0.4);
@@ -98,7 +93,7 @@ function pipes(key: Ten, s: number, compound: boolean) {
       tube(point(x, s * 0.58, rail - 0.08), point(x, y, rail), 0.019, c.black),
     ),
     ...feed(s),
-    ...(compound && s > 0 ? [] : reverser(s, x, key, compound)),
+    ...(compound && s > 0 ? [] : reverser(s, cylinder.x, key, compound)),
     tube(
       point(numberX, s * (compound ? 0.56 : 0.62), sign),
       point(

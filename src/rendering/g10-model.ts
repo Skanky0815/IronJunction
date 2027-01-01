@@ -61,7 +61,9 @@ export function g10Parts(
           ...g10LampSockets(cab),
           ...g10BodyLayout(g10Roof(cab), cab),
           ...(cab ? g10BrakeCab() : []),
-          ...(load === 'partialCrates' ? g10Crates(true) : coveredCargo(load, cab ? 7 : 7.6)),
+          ...(load === 'partialCrates'
+            ? g10Crates(true)
+            : coveredCargo(load, cab ? 7 : 7.6)),
         ]),
   ];
 }

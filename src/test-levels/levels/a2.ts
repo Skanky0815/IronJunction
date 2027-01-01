@@ -15,8 +15,15 @@ function loading(region: A2Region, facing: 1 | -1) {
   const state = cargoReviewState(sample, 'arbeit', facing);
   const wagon = state.vehicles[state.orders[0].vehicleId];
   const identity = a2Identity(region);
-  const regional = wagonVehicle(sample.wagon, { ...identity, id: wagon.id, owner: wagon.owner });
-  Object.assign(wagon, identity, { weight: regional.weight, maxSpeed: regional.maxSpeed });
+  const regional = wagonVehicle(sample.wagon, {
+    ...identity,
+    id: wagon.id,
+    owner: wagon.owner,
+  });
+  Object.assign(wagon, identity, {
+    weight: regional.weight,
+    maxSpeed: regional.maxSpeed,
+  });
   return state;
 }
 
@@ -40,13 +47,23 @@ export const level: TestLevel = {
     const base = wagonClasses.find((c) => c.key === 'g')!;
     const wagons = a2Regions.map((region, i) => {
       const identity = a2Identity(region);
-      const wagon = wagonVehicle(base, { id: 'a2-' + region, owner: 'Testebene', ...identity });
+      const wagon = wagonVehicle(base, {
+        id: 'a2-' + region,
+        owner: 'Testebene',
+        ...identity,
+      });
       wagon.facing = i ? -1 : 1;
       return wagon;
     });
     const fleet = [falkenriedFleet()['lok-01'], ...wagons];
     const head = CURVE_RUN + CURVE_ARC / 2 + fleet[0].length;
-    const train = parked('a2', fleet.map((v) => v.id), CURVE, head, 'A2');
+    const train = parked(
+      'a2',
+      fleet.map((v) => v.id),
+      CURVE,
+      head,
+      'A2',
+    );
     const state = levelState(curveTrack(), fleet, [train]);
     state.paused = true;
     return state;

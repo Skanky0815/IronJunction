@@ -30,7 +30,8 @@ it.each([
   (series, first, water, scene) => {
     const axles = series === 'P 8' ? 9 : 6,
       beats = 4,
-      model = (scene === p8o ? 'Oldenburgische ' : 'Mecklenburgische ') + series,
+      model =
+        (scene === p8o ? 'Oldenburgische ' : 'Mecklenburgische ') + series,
       administration = scene === p8o ? 'oldenburg' : 'mecklenburg';
     const s = loadingWorld();
     s.ledger.balance = 400000;

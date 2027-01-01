@@ -313,7 +313,10 @@ export function wagonEntries(showcase: WagonClass[] = []): CatalogEntry[] {
     }));
 }
 
-export function regionalEntry(entry: CatalogEntry, railway?: Railway | null): CatalogEntry {
+export function regionalEntry(
+  entry: CatalogEntry,
+  railway?: Railway | null,
+): CatalogEntry {
   const variant = a2Variant(railway);
   if (!railway || !variant || entry.portrait.model !== A2_MODEL) return entry;
   const base = wagonClasses.find((c) => c.key === 'g')!;
@@ -324,10 +327,12 @@ export function regionalEntry(entry: CatalogEntry, railway?: Railway | null): Ca
     ...entry,
     suppliers: c.suppliers,
     facts: rows,
-    variants: entry.variants?.filter((v) => !v.brakeCab).map((v) => ({
-      ...v,
-      facts: rows,
-      view: { title: c.mark, variant: 'A2 · ohne Bremserhaus', label: 'A2' },
-    })),
+    variants: entry.variants
+      ?.filter((v) => !v.brakeCab)
+      .map((v) => ({
+        ...v,
+        facts: rows,
+        view: { title: c.mark, variant: 'A2 · ohne Bremserhaus', label: 'A2' },
+      })),
   };
 }

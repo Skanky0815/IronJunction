@@ -77,7 +77,10 @@ export function catalogCards(
   for (const entry of entries) {
     if (railway && !entry.suppliers.includes(railway)) continue;
     const id = cardId(entry);
-    families.set(id, [...(families.get(id) ?? []), regionalEntry(entry, railway)]);
+    families.set(id, [
+      ...(families.get(id) ?? []),
+      regionalEntry(entry, railway),
+    ]);
   }
   return [...families].map(([id, f]) => card(id, f)).sort(compareCards);
 }

@@ -2,10 +2,7 @@ import { deliveryRoute } from '../../simulation/delivery-route';
 import { railways } from '../../shared/railways';
 import type { Command, GameState, Purchase } from '../../shared/types';
 import { purchaseStatus } from '../../simulation/purchase-pickup';
-import {
-  pendingPurchases,
-  orderedVehicle,
-} from '../../simulation/procurement';
+import { pendingPurchases, orderedVehicle } from '../../simulation/procurement';
 import { ProcurementCatalog } from './ProcurementCatalog';
 
 type Props = { state: GameState; command: (c: Command) => void };
@@ -14,7 +11,8 @@ type PurchaseProps = { state: GameState; purchase: Purchase };
 function PurchaseRow({ state, purchase }: PurchaseProps) {
   return (
     <li>
-      {orderedVehicle(state, purchase).number} · {purchaseStatus(state, purchase)}
+      {orderedVehicle(state, purchase).number} ·{' '}
+      {purchaseStatus(state, purchase)}
       {purchase.administration && ' · ' + railways[purchase.administration]}
     </li>
   );

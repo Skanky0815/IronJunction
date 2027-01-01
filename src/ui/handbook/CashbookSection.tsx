@@ -186,14 +186,13 @@ function TenderEngines() {
   return (
     <>
       Die P 2 zieht leichte Personenzüge in Preußen mit bis zu 80 km/h und in
-      Mecklenburg mit bis zu 90 km/h. Die P 3.1 beider Bahnen zieht auch
-      leichte Eilzüge bis 90 km/h. Die P 8 für schnelle Personenzüge gibt es
-      aus Preußen und Mecklenburg sowie ab 1922 aus Baden und Oldenburg.
-      Für Nahgüterzüge und Übergaben
-      fahren die G 3 aus Preußen, Mecklenburg und Elsaß-Lothringen sowie G 7.1,
-      G 7.2 und G 7.3 bis zu 45 km/h. Die G 9 zieht bei gleichem Tempo auch
-      Durchgangsgüterzüge. G 8 und G 8.1 erreichen 55 km/h. Die G 8.1 aus
-      Preußen, Mecklenburg und Elsaß-Lothringen hat mehr Zugkraft und führt
+      Mecklenburg mit bis zu 90 km/h. Die P 3.1 beider Bahnen zieht auch leichte
+      Eilzüge bis 90 km/h. Die P 8 für schnelle Personenzüge gibt es aus Preußen
+      und Mecklenburg sowie ab 1922 aus Baden und Oldenburg. Für Nahgüterzüge
+      und Übergaben fahren die G 3 aus Preußen, Mecklenburg und Elsaß-Lothringen
+      sowie G 7.1, G 7.2 und G 7.3 bis zu 45 km/h. Die G 9 zieht bei gleichem
+      Tempo auch Durchgangsgüterzüge. G 8 und G 8.1 erreichen 55 km/h. Die G 8.1
+      aus Preußen, Mecklenburg und Elsaß-Lothringen hat mehr Zugkraft und führt
       4.500 Liter mehr Wasser mit. G 8.2 und G 8.3 erreichen 65 km/h und ziehen
       beim Anfahren weniger als die G 8.1. Die G 8.3 führt 3.500 Liter mehr
       Wasser als die G 8.2 mit, dafür eine Tonne weniger Kohle. Die G 10 aus

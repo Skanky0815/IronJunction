@@ -269,13 +269,16 @@ it.each([
 it.each([
   ['Mecklenburg', 'G 8 216', '9,4 t', '60 km/h'],
   ['Oldenburg', 'Gm 12 514', '9,3 t', '65 km/h'],
-])('zeigt den kurzen A2 von %s im Kaufdialog', (region, number, weight, speed) => {
-  renderWithGame((ctx) => <CashbookPanel ctx={ctx} />);
-  tab('Beschaffung');
-  fireEvent.click(screen.getByRole('button', { name: region }));
-  search('A2');
-  fireEvent.click(openVariant('Details zu G · A2'));
-  const detail = screen.getByRole('dialog', { name: 'Fahrzeugdetails' });
-  for (const value of [number, weight, speed, 'ohne Bremserhaus'])
-    expect(detail.textContent).toContain(value);
-});
+])(
+  'zeigt den kurzen A2 von %s im Kaufdialog',
+  (region, number, weight, speed) => {
+    renderWithGame((ctx) => <CashbookPanel ctx={ctx} />);
+    tab('Beschaffung');
+    fireEvent.click(screen.getByRole('button', { name: region }));
+    search('A2');
+    fireEvent.click(openVariant('Details zu G · A2'));
+    const detail = screen.getByRole('dialog', { name: 'Fahrzeugdetails' });
+    for (const value of [number, weight, speed, 'ohne Bremserhaus'])
+      expect(detail.textContent).toContain(value);
+  },
+);
