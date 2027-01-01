@@ -1,3 +1,4 @@
+import { privateKeys } from '../shared/private-wagons';
 import { releasedPlatforms } from '../shared/bay-local-spec';
 export const WAGON_SPEEDS: Record<string, number> = {
   ab3: 90,
@@ -139,6 +140,7 @@ export const WAGON_SPEEDS: Record<string, number> = {
   nm: 65,
   saxN20: 65,
   saxN22: 65,
+  ...Object.fromEntries(privateKeys.map((k) => [k, 65])),
   kessel: 65,
   saxSpirit: 65,
   saxLoebtau: 65,

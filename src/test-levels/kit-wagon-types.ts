@@ -1,3 +1,4 @@
+import { privateWagons } from '../shared/private-wagons';
 import { saxonTankKeys } from '../shared/saxon-tanks';
 import { nmKeys } from '../shared/saxon-n';
 import { saxA1Keys } from '../shared/saxon-a1';
@@ -56,6 +57,18 @@ export const WAGON_TYPES: WagonType[] = [
     'P · Kesselwagen',
     ['kessel', ...saxonTankKeys],
     ['Petroleum'],
+  ),
+  goods(
+    'bayp',
+    'P · Bayern · Bassinwagen',
+    privateWagons.filter((t) => t.cargo === 'Spiritus').map((t) => t.key),
+    ['Spiritus'],
+  ),
+  goods(
+    'topf',
+    'P · Bayern und Pfalz · Topfwagen',
+    privateWagons.filter((t) => t.cargo === 'Säure').map((t) => t.key),
+    ['Säure'],
   ),
   goods('nm', 'Nm · Kühlwagen', nmKeys, ['Seefisch']),
   goods('feld7249', 'BI · Dresden', ['feld7249'], ['Bier']),

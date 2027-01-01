@@ -1,3 +1,4 @@
+import { privateWagon } from '../shared/private-wagons';
 import { wagonClasses, type WagonClass } from '../simulation/wagon-classes';
 import { wagonVehicle } from '../simulation/wagon-vehicles';
 import {
@@ -44,12 +45,13 @@ export function variantWagon(
   index: number,
   { facing, loaded }: Placement,
 ) {
+  const tank = privateWagon(variant.wagonClass.model);
   const v = wagonVehicle(
     variant.wagonClass,
     {
       id,
-      number: `${variant.wagonClass.mark} ${90101 + index}`,
-      owner: 'Testebene',
+      number: tank?.number ?? `${variant.wagonClass.mark} ${90101 + index}`,
+      owner: tank?.owner ?? 'Testebene',
     },
     { ...standardVariant, brakeCab: variant.brakeCab },
   );

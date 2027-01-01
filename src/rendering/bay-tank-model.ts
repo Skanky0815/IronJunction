@@ -1,3 +1,4 @@
+import { bayTankStep as stepAnchor } from '../shared/private-wagons';
 import type { BayTank } from '../shared/bay-tanks';
 import { point, placeAssembly, type Part, type Vec3 } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
@@ -14,8 +15,7 @@ const sides = [-1, 1],
   deck = 1.157,
   outlet = -2.72;
 const beam = 3.462;
-const stepAnchor = (end: number, side: number) =>
-  point(end * 3.13, side * 1.325, 0.55);
+
 function part(id: string, shapes: Part['shapes'], x = 0): Part {
   return { id: 'kessel:bay-' + id, parent: 'kessel', origin: point(x), shapes };
 }

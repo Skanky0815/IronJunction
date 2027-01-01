@@ -1,3 +1,4 @@
+import { privateWagon } from '../../src/shared/private-wagons';
 import { describe, expect, it } from 'vitest';
 import { wagonClasses } from '../../src/simulation/wagon-classes';
 import { beerClass, esslingenClass } from '../../src/simulation/beer-class';
@@ -24,11 +25,24 @@ const ids = new Set(vehicles.map((a) => a.id));
 describe('asset editor catalogue', () => {
   it('lists every finished wagon, both beer wagons and every locomotive', () => {
     const wagons = [...wagonClasses.filter(finishedWagon), beerClass];
-    for (const c of [...wagons, esslingenClass])
+    for (const c of [...wagons, esslingenClass]) {
+      const t = privateWagon(c.model);
+      if (t) {
+        const asset = vehicles.find(
+          (a) =>
+            a.id === (t.cargo === 'Spiritus' ? 'wagen:kessel' : 'wagen:topf'),
+        );
+        expect(
+          asset?.variants.some((v) => v.id === t.id),
+          c.model,
+        ).toBe(true);
+        continue;
+      }
       expect(
         ids.has(c.key === 'pwpost' ? 'pwpost' : `wagen:${c.key}`),
         c.key,
       ).toBe(true);
+    }
     for (const c of locomotiveClasses.filter(finishedLocomotive))
       expect(ids.has(`lok:${c.key}`), c.key).toBe(true);
   });

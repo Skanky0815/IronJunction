@@ -23,8 +23,10 @@ it.each(topfTypes)(
   (t) => {
     const v = topfVehicle(t);
     expect(vehicleKind(v)).toBe('topf');
-    expect(wagonClass(v.model)).toBeNull();
-    expect(v.capacity).toBe(0);
+    if (t.labOnly) expect(wagonClass(v.model)).toBeNull();
+    else expect(wagonClass(v.model)?.capacity).toBe(v.capacity);
+    if (t.labOnly) expect(v.capacity).toBe(0);
+    else expect(v.capacity).toBeGreaterThan(0);
     expect(axlesOf(v)).toEqual([-t.axleBase / 2, t.axleBase / 2]);
     for (const facing of [-1, 1]) {
       const parts = placedTopf(t, facing === 1 ? 0 : Math.PI);

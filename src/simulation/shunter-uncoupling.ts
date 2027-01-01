@@ -1,3 +1,4 @@
+import { privateWagon, bayTankStep } from '../shared/private-wagons';
 import { a1Keys, a1StandX, a1Center } from '../shared/saxon-a1';
 import { a10Keys, a10StepInset } from '../shared/saxon-a10';
 import { shortWagonKeys } from '../shared/saxon-a6';
@@ -109,6 +110,8 @@ function bay339Slot(v: Vehicle, end: 1 | -1) {
   return { x };
 }
 function wagonSlot(v: Vehicle, end: 1 | -1) {
+  const t = privateWagon(v.model);
+  if (t) return privateSlot(t, end);
   const key = wagonClass(v.model)?.key ?? '';
   if (end > 0 && a1Keys.includes(key)) return { x: a1StandX - a1Center };
   if (end > 0 && v.brakeCab && a10Keys.includes(key))
@@ -132,6 +135,16 @@ function wagonSlot(v: Vehicle, end: 1 | -1) {
   if (saxonStyle(key) || ['bay349', 'bay351', 'bay356', 'bay358'].includes(key))
     return bayPlatformStand(v.length, end, !!v.brakeCab);
   return otherSlot(v, end, key);
+}
+function privateSlot(
+  t: NonNullable<ReturnType<typeof privateWagon>>,
+  end: 1 | -1,
+) {
+  if (t.cargo === 'Spiritus') return bayTankStep(end, end);
+  const beam = t.length / 2 - 0.65;
+  return end > 0 && t.stand !== 'none'
+    ? tankDeckStand(beam)
+    : { x: end * (beam + FRONT_STEP.reach) };
 }
 function otherSlot(v: Vehicle, end: 1 | -1, key: string) {
   if (end > 0 && isSsmlModel(v.model)) return ssmlStair;

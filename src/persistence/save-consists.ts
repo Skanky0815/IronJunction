@@ -1,3 +1,4 @@
+import { privateWagon } from '../shared/private-wagons';
 import { A2_MODEL, a2Variant } from '../shared/a2';
 import { MAINTENANCE } from '../simulation/maintenance';
 import { matchesAdministration } from '../simulation/world-fleet';
@@ -59,8 +60,11 @@ function validateService(s: GameState, c: Consist) {
     throw Error('Lokdienst außerhalb der Lokstation.');
 }
 
-function invalidA2(v: Vehicle, b: Vehicle) {
-  if (b.model !== A2_MODEL || !a2Variant(b.administration)) return false;
+function invalidWagonIdentity(v: Vehicle, b: Vehicle) {
+  if (privateWagon(b.model)) {
+    if (v.owner !== b.owner || v.cargo !== b.cargo || v.load !== b.load)
+      return true;
+  } else if (b.model !== A2_MODEL || !a2Variant(b.administration)) return false;
   return (
     v.number !== b.number ||
     v.weight !== b.weight ||
@@ -71,7 +75,7 @@ function invalidA2(v: Vehicle, b: Vehicle) {
 
 function invalidVehicle(v: Vehicle, b: Vehicle, s: GameState) {
   return (
-    invalidA2(v, b) ||
+    invalidWagonIdentity(v, b) ||
     v.length !== b.length ||
     v.kind !== b.kind ||
     v.homeStation !== b.homeStation ||

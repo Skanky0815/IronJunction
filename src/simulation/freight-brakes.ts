@@ -1,3 +1,4 @@
+import { privateWagon } from '../shared/private-wagons';
 import { a1Keys } from '../shared/saxon-a1';
 import { releasedPlatforms } from '../shared/bay-local-spec';
 import type { GameState, Vehicle } from '../shared/types';
@@ -138,7 +139,8 @@ const HAND_ONLY = new Set(['pw', 'gwl']);
 export function brakeEquipment(v: BrakeVehicle) {
   const c = wagonClass(v.model);
   const hand = c && HAND_BRAKES[c.key];
-  const handWeight = hand?.[Number(v.brakeCab)] ?? 0;
+  const tank = privateWagon(v.model);
+  const handWeight = tank?.braked ? 10 : (hand?.[Number(v.brakeCab)] ?? 0);
   const automaticWeight =
     v.kind === 'locomotive'
       ? v.weight * 0.6
@@ -149,7 +151,8 @@ export function brakeEquipment(v: BrakeVehicle) {
     handWeight,
     automaticWeight,
     openStand:
-      (a1Keys.includes(c?.key ?? '') ||
+      (tank?.stand === 'hand' ||
+        a1Keys.includes(c?.key ?? '') ||
         c?.key === 'xplatform' ||
         c?.key === 'sax447cab' ||
         c?.key === 'sax349cab' ||

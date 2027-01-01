@@ -1,3 +1,4 @@
+import { privateCar } from './private-wagons';
 import type { Vehicle } from '../shared/types';
 import {
   brakeEquipment,
@@ -105,6 +106,7 @@ export function goodsCars(
   locomotive: Vehicle,
   tanks = true,
   coal = true,
+  historical = true,
 ) {
   if (!train.pool) return train.cars;
   let cars = mixedCars(train, seed, visit, rule, locomotive);
@@ -117,7 +119,9 @@ export function goodsCars(
     )
       cars = short;
   }
-  return tanks ? tankCars(train, cars, seed, visit, rule, locomotive) : cars;
+  return tanks
+    ? tankCars(train, cars, seed, visit, rule, locomotive, historical)
+    : cars;
 }
 
 function tankCars(
@@ -127,8 +131,18 @@ function tankCars(
   visit: number,
   rule: FreightBrakeRule,
   locomotive: Vehicle,
+  historical: boolean,
 ) {
   const mixed = tankVariants(train, cars, seed, visit);
+  const slot = mixed.findIndex(
+    (c) => c.key === train.pool!.tank.key && c.cargo === 'Spiritus',
+  );
+  if (
+    historical &&
+    slot >= 0 &&
+    variantHash('dg-' + visit, seed, 'private') < 0.7
+  )
+    mixed[slot] = privateCar(variantHash('dg-' + visit, seed, 'owner'));
   if (mixed.every((car, i) => car === cars[i])) return cars;
   const wagons = wagonsOf(train, mixed);
   return lengthOf(wagons) <= lengthOf(wagonsOf(train, cars)) + 1e-6 &&

@@ -1,3 +1,4 @@
+import { privateWagon } from '../../shared/private-wagons';
 import { bayTankStudies } from '../../shared/bay-tanks';
 import { bayTankVehicle } from '../../test-levels/bay-tank-vehicle';
 import { topfEditor } from './editor-topf';
@@ -174,7 +175,9 @@ let cached: EditorAsset[] | null = null;
 export function editorCatalogue(): EditorAsset[] {
   if (cached) return cached;
   const wagons = [
-    ...wagonClasses.filter((c) => finishedWagon(c) && c.key !== 'pwpost'),
+    ...wagonClasses.filter(
+      (c) => finishedWagon(c) && !privateWagon(c.model) && c.key !== 'pwpost',
+    ),
     beerClass,
     esslingenClass,
   ].map(wagonAsset);

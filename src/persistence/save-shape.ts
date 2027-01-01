@@ -1,3 +1,4 @@
+import { knownThroughFleet } from './save-through-fleet';
 import { rescueEngine } from '../simulation/rescue';
 import { stationById } from '../simulation/neighbour-stock';
 import { freightPlan } from '../simulation/level-freight';
@@ -5,7 +6,6 @@ import { expressGoodsWagon } from '../simulation/express-goods';
 import { counterWagons } from '../simulation/passenger-crossings';
 import type {
   GameState,
-  ThroughServiceId,
   RouteReservation,
   Vehicle,
 } from '../shared/types';
@@ -22,13 +22,7 @@ import {
   THROUGH_SERVICES,
   type ServiceLine,
 } from '../simulation/train-services';
-import {
-  throughPlan,
-  throughVehicles,
-  throughWagonIds,
-} from '../simulation/through-fleet';
-import { throughBrakeRule } from '../simulation/through-formation';
-import { goodsCars } from '../simulation/through-pool';
+import { throughPlan, throughVehicles } from '../simulation/through-fleet';
 import { freightBaggage, fleetForVisit } from '../simulation/freight-fleet';
 import { offerFor, orderedVehicle } from '../simulation/procurement';
 import { pickupFleet } from '../simulation/transfer-pickup';
@@ -119,30 +113,6 @@ function loanFleet(s: GameState) {
       .map((v) => rescueEngine(v.loan!))
       .map((v) => [v.id, v]),
   );
-}
-
-function knownThroughFleet(
-  s: GameState,
-  base: GameState,
-  service: ThroughServiceId,
-  known: Record<string, Vehicle>,
-) {
-  const train = throughPlan(base, service, s.vehicles);
-  if (!train.pool) return throughVehicles(train);
-  const t = s[service]!;
-  const models = new Set(
-    throughWagonIds(train).map((id) => s.vehicles[id]?.model),
-  );
-  const cars = goodsCars(
-    train,
-    s.seed,
-    t.visit,
-    throughBrakeRule(base, service),
-    known[t.locomotiveId as string],
-    models.has(wagonClassByKey(train.pool.tank.key)!.model),
-    models.has(wagonClassByKey(train.pool.coal.key)!.model),
-  );
-  return throughVehicles(train, cars);
 }
 
 function knownFreightFleet(

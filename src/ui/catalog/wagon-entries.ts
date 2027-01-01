@@ -1,3 +1,4 @@
+import { privateWagon } from '../../shared/private-wagons';
 import { A2_MODEL, a2Number, a2Variant } from '../../shared/a2';
 import { shortWagonKeys } from '../../shared/saxon-a6';
 import {
@@ -107,6 +108,9 @@ function gameFact(c: WagonClass): Fact {
 
 function offerFacts(c: WagonClass): Fact[] {
   const offer = byModel.get(c.model);
+  const tank = privateWagon(c.model);
+  if (tank?.active)
+    return [['Verfügbarkeit', 'Durchgangsgüterzug · Privatwagen']];
   if (!offer) return [['Verfügbarkeit', 'nur im Katalog']];
   return [
     ...costFacts(c.model, offer.kind),
@@ -167,6 +171,18 @@ function brakeLabel(c: WagonClass) {
 }
 
 function brakeFacts(c: WagonClass, cab: string): Fact[] {
+  const tank = privateWagon(c.model);
+  if (tank)
+    return [
+      [
+        'Bremse',
+        tank.cab
+          ? 'Handbremse im Bremserhaus'
+          : tank.stand === 'hand'
+            ? 'Handbremse auf offener Bühne'
+            : 'ungebremst',
+      ],
+    ];
   if (/^sax(349|447|484)cab$/.test(c.key))
     return [['Bremsstand', 'Offener Bremsersitz']];
   const work = workVariant(c.key);
@@ -280,6 +296,8 @@ function capacityFacts(c: WagonClass): Fact[] {
     ]);
   rows.push(cargoFact(c));
   if (c.group === 'Person') rows.push(loadFact(c));
+  const tank = privateWagon(c.model);
+  if (tank) rows.push(['Historisches Ladegut', tank.cargo]);
   if (c.goods?.length || byModel.get(c.model)) rows.push(gameFact(c));
   return rows;
 }

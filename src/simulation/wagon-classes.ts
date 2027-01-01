@@ -1,3 +1,5 @@
+import { privateClasses } from './private-wagons';
+import { privateKeys } from '../shared/private-wagons';
 import { a2Regions } from '../shared/a2';
 import { summerWagons } from './wagon-classes-summer';
 import { saxNStyle } from '../shared/saxon-n';
@@ -95,6 +97,7 @@ const SPEED_FACT = 'Höchstgeschwindigkeit';
 
 const bavarianFreight = new Set([
   'bay243',
+  ...privateKeys,
   'bay309',
   'bay309cab',
   'bay313',
@@ -301,6 +304,7 @@ function saxThreeAxle(key: 'sax503' | 'sax122'): WagonDraft {
 }
 export const wagonClasses: WagonClass[] = [
   ...goodsWagons,
+  ...privateClasses,
   ...passengerWagons,
   ...bayWagons,
   saxWagon('sax09'),

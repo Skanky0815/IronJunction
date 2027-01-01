@@ -1,3 +1,4 @@
+import { privateKeys } from '../../shared/private-wagons';
 import { saxNKeys } from '../../shared/saxon-n';
 import { a1Keys } from '../../shared/saxon-a1';
 import { saxA7Keys } from '../../shared/saxon-a7';
@@ -34,7 +35,7 @@ const freightFamilies = [
     id: 'tank-p',
     title: 'P',
     alias: 'P · Kesselwagen',
-    keys: ['kessel', ...saxonTankKeys],
+    keys: ['kessel', ...saxonTankKeys, ...privateKeys],
   },
   {
     id: 'covered-g',

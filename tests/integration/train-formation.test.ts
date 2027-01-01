@@ -1,3 +1,4 @@
+import { privateWagon, privateWagons } from '../../src/shared/private-wagons';
 import { LOADING_START } from '../../src/test-levels/loading-world';
 import { grantOffers } from '../helpers/line-arrival';
 import { expect, it } from 'vitest';
@@ -245,9 +246,18 @@ it('only replaces unbraked covered Dg wagons with tanks and preserves the wagon 
     const fleet = throughFleet(throughTrains.goods, cars);
     expect(Object.keys(fleet)).toEqual(throughWagonIds(throughTrains.goods));
     cars.forEach((car, i) => {
-      if (car.key !== 'kessel') return expect(car).toEqual(original[i]);
+      const v = Object.values(fleet)[i],
+        t = privateWagon(v.model);
+      if (car.key !== 'kessel' && !t) return expect(car).toEqual(original[i]);
       expect(original[i].mark).toBe('G');
       expect(original[i].brakeCab).toBeFalsy();
+      if (t) {
+        expect(v.number).toBe(t.number);
+        expect(v.owner).toBe(t.owner);
+        expect(v.load).toBe(t.cargo === 'Spiritus' ? t.capacity : 0);
+        expect(brakeEquipment(v).handWeight > 0).toBe(t.braked);
+        return;
+      }
       expect(car.brakeCab).toBe(false);
       expect(car.load).toBe(14);
       loads.add(car.cargo);
@@ -285,3 +295,58 @@ it('varies A6 coal wagons between Dg runs without replacing other loads', () => 
   expect(variants.size).toBe(2);
   expect(counts.size).toBeGreaterThan(1);
 });
+
+it('rotates all current private wagons without duplicating a historical identity', () => {
+  const s = createGame(),
+    train = throughTrains.goods,
+    rule = throughBrakeRule(s),
+    loco = s.vehicles[s.goods!.locomotiveId];
+  const seen = new Set<string>();
+  for (
+    let visit = 1;
+    visit <= 1500 && seen.size < privateWagons.filter((t) => t.active).length;
+    visit++
+  ) {
+    const fleet = throughFleet(train, goodsCars(train, 42, visit, rule, loco));
+    const privateCars = Object.values(fleet).filter((v) =>
+      privateWagon(v.model),
+    );
+    expect(privateCars.length).toBeLessThanOrEqual(1);
+    for (const v of privateCars) seen.add(v.model);
+  }
+  expect(seen).toEqual(
+    new Set(privateWagons.filter((t) => t.active).map((t) => t.model)),
+  );
+});
+
+it.each(['Spiritus', 'Säure'])(
+  'restores the Dg private wagon for %s with its actual identity and brake',
+  (cargo) => {
+    const s = createGame();
+    const train = throughTrains.goods,
+      rule = throughBrakeRule(s),
+      loco = s.vehicles[s.goods!.locomotiveId];
+    const seed = Array.from({ length: 200 }, (_, i) => i + 1).find((n) =>
+      goodsCars(train, n, 1, rule, loco).some((car) =>
+        privateWagons.some((t) => t.key === car.key && t.cargo === cargo),
+      ),
+    );
+    expect(seed).toBeDefined();
+    s.seed = seed!;
+    s.goods!.nextDue = s.time;
+    runUntil(
+      s,
+      (state) => grantOffers(state) || state.goods!.phase !== 'scheduled',
+      40000,
+    );
+    const wagon = Object.values(s.vehicles).find(
+      (v) => privateWagon(v.model)?.cargo === cargo,
+    )!;
+    expect(wagon).toBeDefined();
+    const loaded = validateSave(JSON.parse(JSON.stringify(s)));
+    expect(loaded.vehicles[wagon.id]).toEqual(wagon);
+    const invalid = structuredClone(s);
+    invalid.vehicles[wagon.id].number = '000000';
+    expect(() => validateSave(invalid)).toThrow();
+  },
+);

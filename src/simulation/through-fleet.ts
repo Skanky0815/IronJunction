@@ -1,3 +1,4 @@
+import { privateWagon } from '../shared/private-wagons';
 import { PFW_GEOMETRY } from '../shared/pfw-geometry';
 import { levelStock } from '../levels/catalog';
 import type { GameState } from '../shared/types';
@@ -65,12 +66,13 @@ export function throughCar(t: ThroughTrain, car: Car, i: number): Vehicle {
   );
   if (!c || !finishedWagon(c))
     throw Error(`Kein fertiges Modell für ${car.mark}.`);
+  const tank = privateWagon(c.model);
   const v = wagonVehicle(
     c,
     {
       id: `${t.prefix}-${i + 1}`,
-      number: `${c.mark} ${t.serial + i + 1}`,
-      owner: t.owner,
+      number: tank?.number ?? `${c.mark} ${t.serial + i + 1}`,
+      owner: tank?.owner ?? t.owner,
     },
     car.brakeCab === undefined
       ? undefined

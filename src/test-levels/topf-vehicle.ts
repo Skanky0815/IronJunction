@@ -1,9 +1,10 @@
-import { wagonClasses } from '../simulation/wagon-classes';
+import { wagonClass, wagonClasses } from '../simulation/wagon-classes';
 import { wagonVehicle } from '../simulation/wagon-vehicles';
 import type { Topf } from '../shared/topf';
 
 export function topfVehicle(t: Topf, facing: 1 | -1 = 1) {
-  const base = wagonClasses.find((c) => c.key === 'kessel')!;
+  const spec = wagonClass(t.model);
+  const base = spec ?? wagonClasses.find((c) => c.key === 'kessel')!;
   return {
     ...wagonVehicle(base, {
       id: 'topf-' + t.id,
@@ -13,7 +14,7 @@ export function topfVehicle(t: Topf, facing: 1 | -1 = 1) {
     }),
     model: t.model,
     length: t.length,
-    capacity: 0,
+    capacity: spec?.capacity ?? 0,
     brakeCab: t.stand === 'cab',
     facing,
   };

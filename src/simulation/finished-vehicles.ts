@@ -1,3 +1,4 @@
+import { privateKeys } from '../shared/private-wagons';
 import { regionalKeys } from '../shared/t3-regional';
 import { nmKeys } from '../shared/saxon-n';
 import { a1Keys } from '../shared/saxon-a1';
@@ -125,6 +126,7 @@ const WAGONS = new Set([
   ...saxA7Keys,
   'kessel',
   ...saxonTankKeys,
+  ...privateKeys,
   ...a1Keys,
   ...a10Keys,
   'otmmk',

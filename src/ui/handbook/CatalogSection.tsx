@@ -104,7 +104,9 @@ function SaxonFreight() {
       Handbremse zählt nur mit Bremser. Die sächsischen Kesselwagen fassen je 15
       t Petroleum oder Teer. Eine Handbremse haben die Wagen der Löbtauer
       Spritfabrik, der Rositzer Zuckerraffinerie, von Jacques Paucker und der
-      Bauart Görlitz 1918.
+      Bauart Görlitz 1918. Bayerische Bassinwagen mit Spiritus und leere
+      Topfwagen laufen als Privatwagen im Durchgangsgüterzug. Du kannst sie
+      weder kaufen noch für eigene Ladeaufträge einsetzen.
     </>
   );
 }

@@ -14,8 +14,8 @@ it.each(bayTanks)(
   (t) => {
     const v = bayTankVehicle(t);
     expect(vehicleKind(v)).toBe('kessel');
-    expect(wagonClass(v.model)).toBeNull();
-    expect(v.capacity).toBe(0);
+    expect(wagonClass(v.model)?.capacity).toBe(v.capacity);
+    expect(v.capacity).toBe(t.cab ? 10 : 10.5);
     expect(axlesOf(v)).toEqual([-1.825, 1.825]);
     expect(
       kesselPlates(v.brakeCab, v.number, v.model).some((p) =>

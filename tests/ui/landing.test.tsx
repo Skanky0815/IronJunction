@@ -1038,3 +1038,26 @@ it('zeigt beide sächsischen Wärmeschutzwagen als Varianten', () => {
     ).toContain(number);
   }
 });
+
+it('zeigt bayerische Privatwagen in der P-Familie und trennt die beiden Bauzustände', () => {
+  render(<LandingPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Güterwagen' }));
+  const card = within(
+    screen.getByRole('heading', { name: 'P' }).closest('article')!,
+  );
+  for (const [label, model] of [
+    [/401.*502070/, 'P · Bayern 401 · 502070'],
+    [/402.*502041/, 'P · Bayern 402 · 502041'],
+    [/408.*502064.*1894/, 'P · Topfwagen 408 · 502064 (1894)'],
+    [/408.*502064.*1903/, 'P · Topfwagen 408 · 502064 (1903)'],
+    [/409 II.*502996/, 'P · Topfwagen 409 II · 502996 (1908)'],
+    [/176.*502 254/, 'P · Pfalzbahn 176 · Lu 502 254 · Studie'],
+  ] as const) {
+    fireEvent.click(card.getByRole('radio', { name: label }));
+    expect(card.getByTitle('Bayern')).toBeTruthy();
+    expect(card.getByTestId('fleet-portrait').getAttribute('aria-label')).toBe(
+      model,
+    );
+  }
+  expect(card.queryByRole('radio', { name: /Berlin|BASF/ })).toBeNull();
+});
