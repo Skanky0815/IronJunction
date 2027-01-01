@@ -208,6 +208,7 @@ it.each([
   'S 6',
   'S 10',
   'S 10.1',
+  'S 10.2',
 ])('zeigt die %s mit Bezugsquelle im Fuhrpark', (name) => {
   render(<LandingPage />);
   const heading = screen.getByRole('heading', { name });

@@ -120,6 +120,7 @@ const MODEL_TYPES = [
   's6',
   's10',
   's101',
+  's102',
   'p42',
   'viiiv1',
   'xiih2',

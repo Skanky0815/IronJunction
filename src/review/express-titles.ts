@@ -13,6 +13,7 @@ export const VARIANTS: Record<G3Variant, string> = {
   chassis: 'Fahrwerk',
 };
 export const expressTitles: Record<string, string> = {
+  s102: 'S 10.2 · Münster 1201 · 2′C h3 + 2′2′ T 31,5',
   s10: 'S 10 · 1008 · 2′C h4 + 2′2′ T 31,5',
   s101b: 'E.L. S 10.1 · 1105 · von Borries · 2′2′ T 31,5 (Annahme)',
   s101el: 'E.L. S 10.1 · 1101 · de Glehn · 2′2′ T 31,5 (Annahme)',

@@ -38,6 +38,7 @@ import {
   S52,
   S6,
   S10,
+  S102,
   S101,
 } from './s3-geometry';
 import { g10lServicePoints, G10L } from './g10l-geometry';
@@ -143,6 +144,7 @@ const WATER_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische S 5.2': s3ServicePoints('water', 's52'),
   'Preußische S 6': s3ServicePoints('water', 's6'),
   'Preußische S 10': s3ServicePoints('water', 's10'),
+  'Preußische S 10.2': s3ServicePoints('water', 's102'),
   'Preußische S 10.1': s3ServicePoints('water', 's101'),
   'Elsaß-Lothringische S 10.1': s3ServicePoints('water', 's101'),
   'Elsaß-Lothringische S 10.1 von Borries': s3ServicePoints('water', 's101'),
@@ -196,6 +198,7 @@ const MODEL_LENGTHS: Readonly<Record<string, number>> = {
   'Preußische S 5.2': S52.half * 2,
   'Preußische S 6': S6.half * 2,
   'Preußische S 10': S10.half * 2,
+  'Preußische S 10.2': S102.half * 2,
   'Preußische S 10.1': S101.half * 2,
   'Elsaß-Lothringische S 10.1': S101.half * 2,
   'Elsaß-Lothringische S 10.1 von Borries': S101.half * 2,

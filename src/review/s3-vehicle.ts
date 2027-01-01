@@ -53,6 +53,8 @@ export const s3oVehicle = () =>
 export const s52Vehicle = () =>
   preview('Preußische S 5.2', 's52-502', 'S 5.2 · 502');
 export const s6Vehicle = () => preview('Preußische S 6', 's6-624', 'S 6 · 624');
+export const s102Vehicle = () =>
+  preview('Preußische S 10.2', 's102-1201', 'S 10.2 · 1201');
 export const s10Vehicle = () =>
   preview('Preußische S 10', 's10-1008', 'S 10 · 1008');
 export const s101ElVehicle = () =>
@@ -77,4 +79,5 @@ export const borriesVehicle = () =>
     borriesNumber,
   );
 
-export const s5ElVehicle = () => preview('Elsaß-Lothringische S 5','s5el-501','S 5 · 501');
+export const s5ElVehicle = () =>
+  preview('Elsaß-Lothringische S 5', 's5el-501', 'S 5 · 501');

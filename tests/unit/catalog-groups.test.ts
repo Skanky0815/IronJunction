@@ -55,6 +55,7 @@ describe('Gliederung von Fahrzeugkatalog und Fuhrpark', () => {
       'S 9',
       'S 10',
       'S 10.1',
+      'S 10.2',
       'VIII V1',
       'XVIII H',
     ]);

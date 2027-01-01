@@ -60,6 +60,7 @@ import {
   S52,
   S6,
   S10,
+  S102,
   S101,
 } from '../shared/s3-geometry';
 import { expressCrew } from './s3-model';
@@ -134,6 +135,7 @@ const expressCabs = new Map([
   ['Preußische S 5.2', S52],
   ['Preußische S 6', S6],
   ['Preußische S 10', S10],
+  ['Preußische S 10.2', S102],
   ['Preußische S 10.1', S101],
   ['Elsaß-Lothringische S 10.1', S101],
   ['Elsaß-Lothringische S 10.1 von Borries', S101],
@@ -245,6 +247,7 @@ const TURNED: Record<string, [number, number]> = {
   'Preußische S 5.2': [0.4, 0.08],
   'Preußische S 6': [0.4, 0.08],
   'Preußische S 10': [0.4, 0.08],
+  'Preußische S 10.2': [0.4, 0.08],
   'Preußische S 10.1': [0.4, 0.08],
   'Elsaß-Lothringische S 10.1': [0.4, 0.08],
   'Elsaß-Lothringische S 10.1 von Borries': [0.4, 0.08],

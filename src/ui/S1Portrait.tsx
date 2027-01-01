@@ -35,6 +35,7 @@ import {
   placedS6Parts,
   placedS10Parts,
   placedS101Parts,
+  placedS102Parts,
   placedS51Parts,
   expressOffset,
   s3DisplayOffset,
@@ -72,6 +73,7 @@ import {
   S6_PLAQUES,
   S10_PLAQUES,
   S101_PLAQUES,
+  S102_PLAQUES,
   S51_PLAQUES,
   S4_PLAQUES,
 } from '../rendering/s3-drawing';
@@ -174,6 +176,12 @@ const views = {
   5.2: [placedS52Parts, S52_PLAQUES, S52_NUMBER, expressOffset('model', 's52')],
   6: [placedS6Parts, S6_PLAQUES, S6_NUMBER, expressOffset('model', 's6')],
   10: [placedS10Parts, S10_PLAQUES, S10_NUMBER, expressOffset('model', 's10')],
+  10.2: [
+    placedS102Parts,
+    S102_PLAQUES,
+    'S 10.2 · 1201',
+    expressOffset('model', 's102'),
+  ],
   10.1: [
     placedS101Parts,
     S101_PLAQUES,

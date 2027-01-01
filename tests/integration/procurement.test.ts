@@ -402,6 +402,23 @@ describe('Fahrzeugbeschaffung', () => {
       expect(validateSave(s)).toEqual(s);
     },
   );
+  it('trennt die Nummern der gekauften S 10.2 und der Streckenloks', () => {
+    const s = rich();
+    const model = 'Preußische S 10.2';
+    expect(classAssignment(s, model).number).toBe('S 10.2 · 1202');
+    const orders = [buy(s, model), buy(s, model)];
+    applyCommand(s, { type: 'requestFreight' });
+    orders.forEach(({ id }, i) => {
+      expect(s.vehicles[id]).toMatchObject({
+        model,
+        length: 21.2,
+        water: 31500,
+        fuel: 7000,
+        number: 'S 10.2 · ' + (1201 + 2 * i),
+      });
+    });
+    expect(validateSave(s)).toEqual(s);
+  });
   it('liefert die gekaufte G 10 mit Tender aus Preußen', () => {
     const s = rich();
     const model = 'Preußische G 10';
@@ -480,7 +497,7 @@ describe('Fahrzeugbeschaffung', () => {
     applyCommand(s, { type: 'buyVehicle', model: T11 });
     expect(s.purchases).toHaveLength(0);
     expect(s.events.at(-1)?.message).toContain('Kassenbestand');
-    applyCommand(s, { type: 'buyVehicle', model: 'Preußische S 10.2' });
+    applyCommand(s, { type: 'buyVehicle', model: 'Unbekannte Lok' });
     expect(s.events.at(-1)?.message).toContain('nicht angeboten');
     const r = rich();
     for (let i = 0; i < 20; i++) buy(r, OM);

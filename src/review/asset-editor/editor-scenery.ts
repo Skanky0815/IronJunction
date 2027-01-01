@@ -51,6 +51,7 @@ import {
   placedS4Parts,
   placedS6Parts,
   placedS10Parts,
+  placedS102Parts,
   placedS101Parts,
   placedP42Parts,
   placedVIIIV1Parts,
@@ -271,6 +272,7 @@ const LOCOS: [string, string, Builder][] = [
   ['s3', 'S 3', () => placedS3Parts()],
   ['s4', 'S 4', () => placedS4Parts()],
   ['s6', 'S 6', () => placedS6Parts()],
+  ['s102', 'S 10.2', () => placedS102Parts()],
   ['s10', 'S 10', () => placedS10Parts()],
   ['s101', 'S 10.1', () => placedS101Parts()],
   ['p42', 'P 4.2', () => placedP42Parts()],
@@ -382,7 +384,6 @@ export function locoEditorAssets(): EditorAsset[] {
     ),
   );
 }
-
 export function sceneryEditorAssets(): EditorAsset[] {
   return SCENERY.map(([id, label, category, variants, parts]) =>
     baseAsset(

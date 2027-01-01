@@ -259,6 +259,11 @@ const prussianServices: Record<string, ServiceClass> = {
     tractiveEffort: 110,
     info: 'Vierlingslok für schwere Schnell- und Eilzüge bis 110 km/h. Drei Kuppelachsen helfen beim Anfahren mit schweren Zügen.',
   },
+  'S 10.2': {
+    categories: ['S', 'D', 'E', 'Lz'],
+    tractiveEffort: 110,
+    info: 'Dreizylinderlok für schwere Schnell- und Eilzüge bis 120 km/h. Der vierachsige Tender fasst 31,5 m³ Wasser und 7 t Kohle.',
+  },
   'S 10.1': {
     categories: ['S', 'D', 'E', 'Lz'],
     tractiveEffort: 115,

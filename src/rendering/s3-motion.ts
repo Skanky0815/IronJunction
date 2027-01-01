@@ -1,6 +1,6 @@
 import { flatRod } from './flat-rod';
 import { lentzGear } from './s52o-fittings';
-import { S52O } from '../shared/s3-geometry';
+import { S52O, S102 } from '../shared/s3-geometry';
 import {
   P42,
   type expressGeometry,
@@ -13,6 +13,9 @@ import { G3 as c, g3Part } from './g3-spec';
 import { g81Wheel } from './g81-wheel';
 import { g81Phase } from './g81-motion-points';
 import { flutedRod } from './p8-running-gear';
+import { drillingGear } from './s102-drive';
+const phaseOffset = (spec: RunningGear, s: number) =>
+  spec === S102 && s < 0 ? Math.PI / 6 : 0;
 type RunningGear = (typeof expressGeometry)[ExpressKey];
 export function wheels(rotation: number, moving: boolean, spec: RunningGear) {
   const wheel = (x: number, r: number, parent: string, drive = false) =>
@@ -22,12 +25,15 @@ export function wheels(rotation: number, moving: boolean, spec: RunningGear) {
         r,
         s,
         drive,
-        (rotation * spec.radius) / r - 1.86,
+        (rotation * spec.radius) / r -
+          1.86 +
+          (drive ? phaseOffset(spec, s) : 0),
         !moving,
         drive ? ('spokes' in spec ? spec.spokes : 20) : 10,
       ).map((p) => ({ ...p, parent: 'g3:' + parent })),
     );
   return [
+    ...(spec === S102 ? drillingGear(rotation, moving) : []),
     ...spec.drivers.flatMap((x) => wheel(x, spec.radius, 'engine', true)),
     ...spec.leading.flatMap((x) =>
       wheel(x, 'leadingRadius' in spec ? spec.leadingRadius : 0.5, 'engine'),
@@ -38,7 +44,7 @@ export function wheels(rotation: number, moving: boolean, spec: RunningGear) {
 }
 const steel = c.gearSteel;
 function points(s: number, rotation: number, spec: RunningGear) {
-  const a = g81Phase(s, rotation - 1.86),
+  const a = g81Phase(s, rotation - 1.86 + phaseOffset(spec, s)),
     y = s * 1.155;
   const { drivers, radius, stroke } = spec,
     crank = stroke / 2,

@@ -63,6 +63,7 @@ import s1Params from './params/s1.params.json' with { type: 'json' };
 import s3Params from './params/s3.params.json' with { type: 'json' };
 import s4Params from './params/s4.params.json' with { type: 'json' };
 import s6Params from './params/s6.params.json' with { type: 'json' };
+import s102Params from './params/s102.params.json' with { type: 'json' };
 import s10Params from './params/s10.params.json' with { type: 'json' };
 import s101Params from './params/s101.params.json' with { type: 'json' };
 import p42Params from './params/p42.params.json' with { type: 'json' };
@@ -143,6 +144,7 @@ export const PARAM_FILES: Record<string, ParamFile> = {
   s3: file('s3', s3Params),
   s4: file('s4', s4Params),
   s6: file('s6', s6Params),
+  s102: file('s102', s102Params),
   s10: file('s10', s10Params),
   s101: file('s101', s101Params),
   p42: file('p42', p42Params),

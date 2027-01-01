@@ -1,4 +1,5 @@
 import { borries } from '../shared/s101-borries';
+import { drillingFrame, tenSaddle } from './s102-frame';
 import { innerDeck } from './s101-details';
 import { gerdaUnderframe } from './s52o-frame';
 import { oldenburgDetails } from './s3-oldenburg';
@@ -78,24 +79,7 @@ function cover(x: number, s: number, r: number) {
       ),
   ];
 }
-const stepped = [
-  [-2.08, 1.21],
-  [-1.42, 1.21],
-  [-1.31, 1.24],
-  [-1.03, 1.55],
-  [-0.91, 1.59],
-  [3, 1.59],
-  [3.12, 1.61],
-  [3.19, 1.72],
-  [5.01, 1.72],
-  [5.12, 1.86],
-  [6.58, 1.86],
-  [6.63, 1.53],
-  [6.74, 1.43],
-  [7.12, 1.43],
-  [7.2, 1.23],
-  [7.5, 1.19],
-];
+const stepped = aprons.stepped;
 const passengerFront: [number, number][] = [
   [6.99, 1.59],
   [7.03, 1.54],
@@ -163,7 +147,7 @@ const boardEdges = {
   s6: cologne,
 };
 function boards(s: number, family: ExpressKey, a18: boolean) {
-  if (family === 's10' || family === 's101')
+  if (family === 's10' || family === 's101' || family === 's102')
     return tenBoard(expressGeometry[family], s);
   if (family === 'xiih2') return [];
   const edge = a18
@@ -193,6 +177,7 @@ function boardFaces(edge: number[][], s: number) {
       ),
     ]);
 }
+const highDeck = (family: ExpressKey) => family === 's10' || family === 's102';
 const frameExtension: Partial<Record<ExpressKey, number>> = {
   s101: 0.25,
   s6: 1.66,
@@ -203,8 +188,9 @@ function frameSide(s: number, family: ExpressKey) {
   const { drivers, front, leading } = expressGeometry[family];
   const y = s * 0.53,
     span = leading[1] - leading[0] + 0.98;
-  const length =
-    family === 's10' ? front - 6.56 : (frameExtension[family] ?? 0.94);
+  const length = highDeck(family)
+    ? front - 6.56
+    : (frameExtension[family] ?? 0.94);
   const step = family === 'p41o' ? 5.51 : 6.51;
   const guard = family === 's4' ? 7.63 : front - 0.27;
   return [
@@ -225,11 +211,17 @@ function side(
   a18: boolean,
 ) {
   const { drivers, radius } = expressGeometry[family];
+  if (family === 's102')
+    return [
+      ...drillingFrame(s),
+      ...boards(s, family, a18),
+      ...brakes(s, drivers, true),
+    ];
   const base = [...frameSide(s, family), ...boards(s, family, a18)];
   if (family === 's52o') return [...base, ...gerdaUnderframe(s, drivers)];
   return [
     ...base,
-    ...(family === 's10' ? [] : drivers.flatMap((x) => cover(x, s, radius))),
+    ...(highDeck(family) ? [] : drivers.flatMap((x) => cover(x, s, radius))),
     ...(family === 's10' || family === 's101'
       ? tenFrame(s, vonBorries ? borries : expressGeometry[family])
       : underCab(s)),
@@ -298,7 +290,7 @@ export function frame(family: ExpressKey, vonBorries = false, a18 = false) {
       ...[-1, 1].flatMap((s) => side(s, family, vonBorries, a18)),
       ...(a18 ? frontApron(family, aprons.a18Apron) : apron(family)),
       ten
-        ? box(front - 2.43, -0.5, 1.26, 0.94, 1, 1.1, c.black)
+        ? tenSaddle(family, front)
         : saddle(family === 'p41' ? 0 : family === 'p41o' ? -1 : dx),
       box(-2.11, -0.145, 0.92, 0.35, 0.29, 0.12, c.black),
     ]),
@@ -353,10 +345,16 @@ const apronProfiles: Partial<Record<ExpressKey, [number, number][]>> = {
   s51: aprons.hannoverApron,
   s4: aprons.erfurtApron,
 };
+const highStep = (front: number) =>
+  front === expressGeometry.s102.front
+    ? expressGeometry.s102.leading[1]
+    : front - 1.46;
 type TenSpec = typeof expressGeometry.s10;
-function tenBoard({ front, deck, drive, drivers }: TenSpec, s: number) {
+function tenBoard(spec: TenSpec, s: number) {
+  const { front, deck, drive } = spec,
+    drivers = spec === expressGeometry.s102 ? [] : spec.drivers;
   const high = drive === 2,
-    end = front - (high ? 1.46 : 0.64),
+    end = high ? highStep(front) : front - 0.64,
     y = s * 1.13;
   return [
     box(-0.32, y - 0.22, deck - 0.087, end + 0.32, 0.44, 0.073, c.red),
@@ -382,13 +380,13 @@ function tenBoard({ front, deck, drive, drivers }: TenSpec, s: number) {
   ];
 }
 function apron(key: ExpressKey) {
-  if (key !== 's10' && key !== 's101') return frontApron(key);
+  if (key !== 's10' && key !== 's101' && key !== 's102') return frontApron(key);
   const spec = expressGeometry[key];
   if (spec.drive === 1) return frontPlinth();
   const { front } = spec,
-    step = front - 1.46;
+    step = highStep(front);
   return [
-    ...tenFrontCover(step, front),
+    ...tenFrontCover(step, front, key === 's102'),
     ...[-1, 1].map((s) =>
       box(front - 1.6, s * 0.62 - 0.07, 1.05, 1.57, 0.14, 0.12, c.red),
     ),

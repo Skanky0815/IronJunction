@@ -48,6 +48,7 @@ import {
   P42,
   S6,
   S10,
+  S102,
   S101,
 } from './s3-geometry';
 import { T3_GEOMETRY } from './t3-geometry';
@@ -274,6 +275,12 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
     1.35,
     0.715,
     S10.rear + S10.shift,
+  ),
+  'Preußische S 10.2': slots(
+    -2.385 + S102.shift,
+    1.35,
+    0.715,
+    S102.rear + S102.shift,
   ),
   'Preußische S 10.1': slots(
     -2.385 + S101.shift,

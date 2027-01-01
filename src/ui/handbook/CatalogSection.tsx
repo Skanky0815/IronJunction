@@ -8,16 +8,16 @@ export function CatalogSection() {
         <FreightWagons />
         <li>
           <b>Lok.</b> Prüfe Zuglast, Preis, Unterhalt und Zugarten. Die S 1
-          fährt nur leer. S 3, S 4, S 5, S 5.1, S 5.2, S 6, S 10, S 10.1 und
-          VIII V1 ziehen Schnell- und Eilzüge. Die E.L. S 5 erreicht 100 km/h
-          und führt 18 m³ Wasser mit. Alle drei S 10.1 erreichen 120 km/h und
-          fassen je 31,5 m³ Wasser. Die VIII V1 erreicht 85 km/h. P 2 und XII H2
-          ziehen Personenzüge bis 80 km/h, die XII H2 auch Eilzüge. P 3.1, P
-          3.2, P 4.1, P 4.2 und die mecklenburgische VII ziehen auch leichte
-          Eilzüge bis 90 km/h. P 2 und P 3.2 führen je 10,5 m³ Wasser mit, P 3.1
-          und oldenburgische P 4.1 je 12 m³, preußische P 4.1 und VIII V1 je 15
-          m³. XII H2, preußische P 4.2 und VII fassen je 16 m³, die
-          oldenburgischen P 4.2, S 3 und S 5.2 je 20 m³. S 3 und S 4 aus
+          fährt nur leer. S 3, S 4, S 5, S 5.1, S 5.2, S 6, S 10, S 10.1, S 10.2
+          und VIII V1 ziehen Schnell- und Eilzüge. Die E.L. S 5 erreicht 100
+          km/h und führt 18 m³ Wasser mit. S 10.1 und S 10.2 erreichen 120 km/h
+          und fassen je 31,5 m³ Wasser. Die VIII V1 erreicht 85 km/h. P 2 und
+          XII H2 ziehen Personenzüge bis 80 km/h, die XII H2 auch Eilzüge. P
+          3.1, P 3.2, P 4.1, P 4.2 und die mecklenburgische VII ziehen auch
+          leichte Eilzüge bis 90 km/h. P 2 und P 3.2 führen je 10,5 m³ Wasser
+          mit, P 3.1 und oldenburgische P 4.1 je 12 m³, preußische P 4.1 und
+          VIII V1 je 15 m³. XII H2, preußische P 4.2 und VII fassen je 16 m³,
+          die oldenburgischen P 4.2, S 3 und S 5.2 je 20 m³. S 3 und S 4 aus
           Elsaß-Lothringen fahren mit 15 m³ Wasser bis zu 100 km/h. Die
           Oldenburger S 3 erreicht 95 km/h, die S 5.2 mit beiden Tenderbauarten
           100 km/h.

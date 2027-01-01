@@ -210,6 +210,7 @@ it.each([
   ['Preußische S 6', 8],
   ['Preußische S 10', 9],
   ['Preußische S 10.1', 9],
+  ['Preußische S 10.2', 9],
   ['Preußische T 13', 4],
   ['Oldenburgische T 13', 4],
   ['Elsaß-Lothringische T 13', 4],

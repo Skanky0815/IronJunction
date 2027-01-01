@@ -20,6 +20,7 @@ import {
   placedS6Parts,
   placedS10Parts,
   placedS101Parts,
+  placedS102Parts,
   placedS51Parts,
 } from '../../src/rendering/s3-model';
 import { placedS9Parts } from '../../src/rendering/s9-model';
@@ -50,6 +51,7 @@ it.each([
   ['Preußische S 6', placedS6Parts],
   ['Preußische S 10', placedS10Parts],
   ['Preußische S 10.1', placedS101Parts],
+  ['Preußische S 10.2', placedS102Parts],
   ['Preußische S 5.1', placedS51Parts],
   ['Preußische S 3', placedS3Parts],
   ['Preußische S 9', placedS9Parts],

@@ -19,6 +19,7 @@ import {
   placedS6Parts,
   placedS10Parts,
   placedS101Parts,
+  placedS102Parts,
 } from './s3-model';
 import { placedG10lParts } from './g10l-model';
 import { placedG12Parts } from './g12-model';
@@ -168,6 +169,7 @@ const CREW_STUDIES: Record<string, [string, () => PlacedPart[]]> = {
   s6: ['Preußische S 6', () => placedS6Parts()],
   s10: ['Preußische S 10', () => placedS10Parts()],
   s101: ['Preußische S 10.1', () => placedS101Parts()],
+  s102: ['Preußische S 10.2', () => placedS102Parts()],
   s51: ['Preußische S 5.1', () => placedS51Parts()],
   s3: ['Preußische S 3', () => placedS3Parts()],
   g3: ['Preußische G 3', () => placedG3Parts()],

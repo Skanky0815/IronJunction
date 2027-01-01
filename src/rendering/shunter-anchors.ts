@@ -22,6 +22,7 @@ import {
   P42,
   S6,
   S10,
+  S102,
   S101,
 } from '../shared/s3-geometry';
 import { s3DisplayOffset } from './s3-model';
@@ -70,6 +71,7 @@ const OFFSETS: Record<string, (unit: Unit) => number> = {
   'Preußische S 5.2': () => -S52.tenderCenter,
   'Preußische S 6': () => -S6.tenderCenter,
   'Preußische S 10': () => -S10.tenderCenter,
+  'Preußische S 10.2': () => -S102.tenderCenter,
   'Preußische S 10.1': () => -S101.tenderCenter,
   'Elsaß-Lothringische S 10.1': () => -S101.tenderCenter,
   'Elsaß-Lothringische S 10.1 von Borries': () => -S101.tenderCenter,

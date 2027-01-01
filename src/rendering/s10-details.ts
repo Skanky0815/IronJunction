@@ -95,7 +95,7 @@ export function tenFrame(s: number, spec: typeof S10) {
   ];
 }
 
-function cabSupport(s: number) {
+export function cabSupport(s: number) {
   const y = s * 1.1;
   return [
     box(-2.045, y - 0.055, 0.83, 0.16, 0.11, 0.65, c.red),
@@ -106,9 +106,8 @@ function cabSupport(s: number) {
   ];
 }
 
-const wingFoot = 8.72;
-
-export function tenFrontCover(step: number, front: number) {
+export function tenFrontCover(step: number, front: number, triple = false) {
+  const wingFoot = triple ? 9.02 : 8.72;
   return [
     box(wingFoot, -1.34, 1.1, front - wingFoot, 2.68, 0.083, c.red),
     box(wingFoot, -1.34, 1.183, front - wingFoot, 2.68, 0.012, c.black),
@@ -118,31 +117,30 @@ export function tenFrontCover(step: number, front: number) {
         [step, 2.45],
         [8.62, 2.45],
         [8.65, 2.02],
-        [8.93, 1.27],
-        [8.93, 1.195],
+        [wingFoot + 0.21, 1.27],
+        [wingFoot + 0.21, 1.195],
       ],
       -0.645,
       0.645,
       c.black,
     ),
-    box(8.9, -0.67, 1.205, 0.064, 1.34, 0.055, c.black),
+    box(wingFoot + 0.18, -0.67, 1.205, 0.064, 1.34, 0.055, c.black),
     ...[-1, 1].flatMap((s) => [
-      ...tenWing(step, s),
-      tube(p(8.862, s * 0.34, 1.42), p(8.91, s * 0.34, 1.42), 0.074, c.black),
-      tube(p(8.91, s * 0.34, 1.42), p(8.926, s * 0.34, 1.42), 0.043, c.motion),
+      ...tenWing(step, s, wingFoot),
+      ...(triple ? [] : twinCovers(s)),
     ]),
     box(8.694, -0.15, 1.82, 0.065, 0.3, 0.056, c.black),
   ];
 }
 
-function tenWing(step: number, s: number) {
+function tenWing(step: number, s: number, wingFoot: number) {
   return [
     ...sidePrism(
       [
         [step, 2.08],
         [step + 0.06, 2.08],
-        [8.78, 1.235],
-        [8.84, 1.195],
+        [wingFoot + 0.06, 1.235],
+        [wingFoot + 0.12, 1.195],
         [wingFoot, 1.195],
         [step, 2.005],
       ],
@@ -152,9 +150,17 @@ function tenWing(step: number, s: number) {
     ),
     tube(
       p(step + 0.04, s * 1.34, 2.065),
-      p(8.78, s * 1.34, 1.21),
+      p(wingFoot + 0.06, s * 1.34, 1.21),
       0.027,
       c.black,
     ),
+  ];
+}
+
+function twinCovers(s: number) {
+  const at = (x: number) => p(x, s * 0.34, 1.42);
+  return [
+    tube(at(8.862), at(8.91), 0.074, c.black),
+    tube(at(8.91), at(8.926), 0.043, c.motion),
   ];
 }

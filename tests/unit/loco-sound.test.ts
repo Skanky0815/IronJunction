@@ -64,6 +64,15 @@ describe('Klänge der Dampflok', () => {
     expect(heard.kind).toBe('goods');
     expect(heard.beatMeters).toBeCloseTo((Math.PI * 1.4) / beats);
   });
+  it('spielt die S 10.2 mit sechs Schnellzugschlägen je Radumdrehung', () => {
+    const { state, id } = standingLoco();
+    state.vehicles[id].model = 'Preußische S 10.2';
+    const eye = vehiclePoses(state).find((p) => p.id === id)!;
+    const heard = audibleLocos(state, cabEars(eye, 0)).find((v) => v.id === id)!;
+    expect(heard.kind).toBe('express');
+    expect(heard.beatsPerTurn).toBe(6);
+    expect(heard.beatMeters).toBeCloseTo((Math.PI * 1.98) / 6);
+  });
   it('gibt der P 3.2 zwei Auspuffschläge je Radumdrehung', () => {
     const { state, id } = standingLoco();
     state.vehicles[id].model = 'Preußische P 3.2';

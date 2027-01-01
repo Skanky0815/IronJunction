@@ -43,6 +43,8 @@ import {
   placedS52MovingParts,
   placedS6Parts,
   placedS10Parts,
+  placedS102Parts,
+  placedS102MovingParts,
   placedS101Parts,
   placedS6MovingParts,
   placedS10MovingParts,
@@ -139,6 +141,10 @@ export const S10_PLAQUES: Plaque[] = [
   ['cab', -1.182, 1.362, 1.955],
   ['emblem', -6.25, 1.38, tenEmblemZ],
 ];
+export const S102_PLAQUES: Plaque[] = [
+  ['front', S10.numberX, 1.005, S10.boilerZ],
+  ...S10_PLAQUES.slice(1),
+];
 export const S101_NUMBER = 'S 10.1 · 1108';
 export const S101_PLAQUES: Plaque[] = [
   ['front', S101.numberX, 0.905, compoundSignZ],
@@ -177,6 +183,7 @@ export function createXIIH2(
 }
 const drawings = {
   s6: [placedS6Parts, placedS6MovingParts, S6_PLAQUES],
+  s102: [placedS102Parts, placedS102MovingParts, S102_PLAQUES],
   s10: [placedS10Parts, placedS10MovingParts, S10_PLAQUES],
   s101: [placedS101Parts, placedS101MovingParts, S101_PLAQUES],
   s3: [placedS3Parts, placedS3MovingParts, S3_PLAQUES],
@@ -211,15 +218,10 @@ export function createS6(
 ) {
   return createS3(materials, angle, side, variant, number, 's6');
 }
-export function createS10(
-  materials: MaterialPalette,
-  angle = 0,
-  side = false,
-  variant: G3Variant = 'model',
-  number = S10_NUMBER,
-) {
-  return createS3(materials, angle, side, variant, number, 's10');
-}
+export const createS10: typeof createS51 = (m, a, s, v, n = S10_NUMBER) =>
+  createS3(m, a, s, v, n, 's10');
+export const createS102: typeof createS51 = (m, a, s, v, n = 'S 10.2 · 1201') =>
+  createS3(m, a, s, v, n, 's102');
 function elCompound(view: typeof s101ElDrawing, number: string) {
   return (
     m: MaterialPalette,
@@ -231,15 +233,8 @@ function elCompound(view: typeof s101ElDrawing, number: string) {
 }
 export const createS101El = elCompound(s101ElDrawing, 'S 10.1 · 1101');
 export const createBorries = elCompound(borriesDrawing, borriesNumber);
-export function createS101(
-  materials: MaterialPalette,
-  angle = 0,
-  side = false,
-  variant: G3Variant = 'model',
-  number = S101_NUMBER,
-) {
-  return createS3(materials, angle, side, variant, number, 's101');
-}
+export const createS101: typeof createS51 = (m, a, s, v, n = S101_NUMBER) =>
+  createS3(m, a, s, v, n, 's101');
 export function regionalP42(key: string) {
   if (key !== 'p42o' && key !== 'p42m') return createP42;
   return passengerView(key);

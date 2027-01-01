@@ -16,6 +16,7 @@ import {
   P42,
   S6,
   S10,
+  S102,
   S101,
 } from '../shared/s3-geometry';
 import { s1DisplayOffset } from './s1-model';
@@ -42,6 +43,7 @@ export const isG3Vehicle = (v: Pick<Vehicle, 'kind' | 'model'>) =>
 
 type Model =
   | 's10'
+  | 's102'
   | 's101'
   | 's6'
   | 'p42'
@@ -71,6 +73,17 @@ const singleLeadingExtent = {
   half: [1.47, 1.52],
   height: [S1.chimney.z, S1.water.z + 0.035],
 };
+function tenExtent(g: typeof S10) {
+  return {
+    front: g.half,
+    joint: g.joint,
+    tender: g.tenderFront,
+    offset: (part: string) =>
+      part === 'engine' ? -g.engineCenter : -g.tenderCenter,
+    half: [1.55, 1.52],
+    height: [g.chimney.z, g.coal.z],
+  };
+}
 const extents = {
   s1: singleLeadingExtent,
   p31: singleLeadingExtent,
@@ -179,24 +192,9 @@ const extents = {
     half: [1.55, 1.52],
     height: [S6.chimney.z, S6.water.z + 0.035],
   },
-  s10: {
-    front: S10.half,
-    joint: S10.joint,
-    tender: S10.tenderFront,
-    offset: (part: string) =>
-      part === 'engine' ? -S10.engineCenter : -S10.tenderCenter,
-    half: [1.55, 1.52],
-    height: [S10.chimney.z, S10.coal.z],
-  },
-  s101: {
-    front: S101.half,
-    joint: S101.joint,
-    tender: S101.tenderFront,
-    offset: (part: string) =>
-      part === 'engine' ? -S101.engineCenter : -S101.tenderCenter,
-    half: [1.55, 1.52],
-    height: [S101.chimney.z, S101.coal.z],
-  },
+  s10: tenExtent(S10),
+  s101: tenExtent(S101),
+  s102: tenExtent(S102),
   s51: {
     front: S51.half,
     joint: S51.joint,

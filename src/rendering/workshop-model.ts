@@ -3,7 +3,7 @@ import { XVIIIH } from '../shared/xviiih-geometry';
 import { BAY55 } from '../shared/bay55-geometry';
 import { G34H } from '../shared/g34h-geometry';
 import { P35N } from '../shared/p35n-geometry';
-import { S6, S10, S101 } from '../shared/s3-geometry';
+import { S6, S10, S101, S102 } from '../shared/s3-geometry';
 import { GT44 } from '../shared/gt44-geometry';
 import { ITV } from '../shared/itv-geometry';
 import { hinge as r33Face } from './r33-points';
@@ -46,6 +46,7 @@ const faces: Record<string, Vec3> = {
   s6: point(7.72, 0.8, S6.boilerZ),
   s10: point(S10.doorX + 0.02, 0.8, S10.boilerZ),
   s101: point(S101.doorX + 0.02, 0.8, S101.boilerZ),
+  s102: point(S102.doorX + 0.02, 0.8, S102.boilerZ),
   p42: point(6.52, 0.63, 2.26),
   viiiv1: point(6.52, 0.72, 2.26),
   xiih2: point(7.52, 0.75, 2.67),

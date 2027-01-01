@@ -5,7 +5,7 @@ import { tenTenderFrame } from './s10-tender-frame';
 import { tenderPassage } from './s10-passage';
 import { lining, prussianLine } from './prussian-tank-lining';
 import { oldenburgTender } from './p42-oldenburg';
-import { P42, S4, S3O, S52O, tenTenderBase } from '../shared/s3-geometry';
+import { P42, S4, S102, S3O, S52O, tenTenderBase } from '../shared/s3-geometry';
 import { point } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
 import { G3 as c, g3Part } from './g3-spec';
@@ -120,7 +120,7 @@ function largeTender(back: number, spec: typeof S4) {
         ),
         box(start, -1.19, top, 0.08, 2.38, h - top, c.green),
         box(-3.01, -1.19, top, 0.08, 2.38, h - top - 0.17, c.green),
-        ...(compound ? sides.flatMap(tankStraps) : []),
+        ...(compound || spec === S102 ? sides.flatMap(tankStraps) : []),
         ...sides.flatMap((s) => tankSide(s, back, start, top, h, compound)),
       ],
       'tender',

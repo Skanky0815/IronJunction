@@ -26,7 +26,6 @@ export const S3 = {
   sand: { x: 2.15, y: 0, z: 3.26 },
   coal: { x: -4.45, y: 0, z: 2.73 },
 };
-
 export const compoundApronZ = 1.44;
 export const s3LampStand = 0.05;
 export function s3Lamp(end: number, side: number, family?: ExpressKey) {
@@ -84,7 +83,7 @@ export const S4 = {
   coal: { x: -4.98, y: 0, z: 2.73 },
   sand: { x: 3.08, y: 0, z: 3.26 },
 };
-export function tenLamp(key: 's10' | 's101') {
+export function tenLamp(key: 's10' | 's101' | 's102') {
   const spec = expressGeometry[key];
   return (end: number, side: number) => ({
     ...s3Lamp(end, side, key),
@@ -270,8 +269,7 @@ function tenBoiler(compound: boolean) {
     },
   };
 }
-function tenGeometry(compound: boolean) {
-  const half = compound ? 10.555 : 10.375;
+function tenGeometry(compound: boolean, half = compound ? 10.555 : 10.375) {
   const shift = 0.65 - half - tenRear;
   const last = joint + (compound ? 1.65 : 1.4);
   return {
@@ -297,6 +295,10 @@ function tenGeometry(compound: boolean) {
 }
 export const S10 = tenGeometry(false);
 export const S101 = tenGeometry(true);
+export const S102 = {
+  ...tenGeometry(false, 10.6),
+  sand: { ...S10.sand, x: 5.12 },
+};
 const saxonHalf = 18.971 / 2,
   saxonShift = saxonHalf - 0.6 - 1.225 - 7,
   saxonJoint = saxonShift - 2.1,
@@ -380,6 +382,7 @@ export const expressGeometry = {
   s52o: S52O,
   s3o: S3O,
   s10: S10,
+  s102: S102,
   s101: S101,
   s6: S6,
   s3: S3,

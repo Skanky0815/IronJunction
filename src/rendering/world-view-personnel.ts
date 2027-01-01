@@ -103,6 +103,7 @@ const COMPONENT_CREW = [
   'Preußische S 5.2',
   'Preußische S 6',
   'Preußische S 10',
+  'Preußische S 10.2',
   'Preußische S 10.1',
   'Elsaß-Lothringische S 10.1',
   'Elsaß-Lothringische S 10.1 von Borries',

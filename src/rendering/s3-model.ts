@@ -21,6 +21,7 @@ import { locoShuntingSteps } from './loco-shunting-steps';
 import { locoSlot } from '../shared/shunter-platforms';
 const models = {
   s10: 'Preußische S 10',
+  s102: 'Preußische S 10.2',
   s101: 'Preußische S 10.1',
   p41o: 'Oldenburgische P 4.1',
   s52o: 'Oldenburgische S 5.2',
@@ -332,6 +333,10 @@ export function placedS6Parts(
 }
 export const placedS6MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
   placedS6Parts(a, v, m, true).filter((p) => p.shapes.length);
+export const placedS102Parts: typeof placedS10Parts = (a, v, m, moving) =>
+  placedS3Parts(a, v, m, moving, 's102');
+export const placedS102MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
+  placedS102Parts(a, v, m, true).filter((p) => p.shapes.length);
 export function placedS10Parts(
   angle = 0,
   variant: G3Variant = 'model',

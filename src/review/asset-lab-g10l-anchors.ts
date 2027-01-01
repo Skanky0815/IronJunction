@@ -15,6 +15,7 @@ import {
   placedS4Parts,
   placedS6Parts,
   placedS10Parts,
+  placedS102Parts,
   placedS101Parts,
   placedP42Parts,
   placedVIIIV1Parts,
@@ -74,6 +75,7 @@ function labParts(asset: LabAsset) {
   if (early) return earlyParts(early);
   if (region) return regionalModel(region).placed;
   if (isLabG12(asset)) return placedG12Parts;
+  if (/^(loco:s102$|s102-model:)/.test(asset.kind)) return placedS102Parts;
   if (asset.kind.startsWith('s10-model:')) return placedS10Parts;
   if (asset.kind === 'loco:s101b' || asset.kind.startsWith('s101b-model:'))
     return placedBorries;

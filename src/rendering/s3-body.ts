@@ -57,9 +57,12 @@ export function cab(
   shortFrontWindow = false,
   gerda = false,
   level = false,
+  openRear = false,
 ) {
   return [
-    ...sides.map((s) => wallShapes(s, hot, shortFrontWindow, gerda, level)),
+    ...sides.map((s) =>
+      wallShapes(s, hot, shortFrontWindow, gerda, level, openRear),
+    ),
     ...interior(level),
     g3Part('cab', [
       ...paintedInside(
@@ -196,9 +199,14 @@ export function engine(family: ExpressKey, vonBorries = false) {
   if (family === 's52o')
     return [...cab(true, false, true), ...gerdaBoiler(), ...gerdaFittings()];
   if (family === 'p41o') return oldenburgEngine();
-  if (family === 's10' || family === 's101')
+  if (family === 's10' || family === 's101' || family === 's102')
     return [
-      ...tenCab(cab(true, true), family === 's101'),
+      ...tenCab(
+        family === 's102'
+          ? cab(true, false, false, false, true)
+          : cab(true, true),
+        family === 's101',
+      ),
       ...tenEngine(family, vonBorries),
     ];
   if (family === 's6') return [...cab(false), ...cologneEngine()];

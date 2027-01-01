@@ -43,6 +43,7 @@ import {
   P42,
   S6,
   S10,
+  S102,
   S101,
 } from '../../shared/s3-geometry';
 import { G10L } from '../../shared/g10l-geometry';
@@ -201,6 +202,7 @@ const POINTS: Record<string, SteamPoints> = {
   },
   'Preußische S 6': expressSteam(S6),
   'Preußische S 10': expressSteam(S10),
+  'Preußische S 10.2': expressSteam(S102),
   'Preußische S 10.1': expressSteam(S101),
   'Elsaß-Lothringische S 10.1': expressSteam(S101),
   'Elsaß-Lothringische S 10.1 von Borries': expressSteam(borries),
@@ -389,11 +391,7 @@ function expressSteam(
     radius: g.radius,
   };
 }
-function tankSteam({
-  chimney,
-  cylinder,
-  valve,
-  radius,
-}: Omit<SteamPoints, 'part' | 'shift'>): SteamPoints {
+function tankSteam(g: Omit<SteamPoints, 'part' | 'shift'>): SteamPoints {
+  const { chimney, cylinder, valve, radius } = g;
   return { part: 'body', shift: 0, chimney, cylinder, valve, radius };
 }

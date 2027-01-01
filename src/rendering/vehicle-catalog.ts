@@ -101,7 +101,6 @@ import { COACH_SEATING } from './coach-passenger-model';
 import { CC_SEATING } from './cc-passengers';
 import { EXPRESS_SEATING } from './express-coach-passengers';
 import type { VehicleKind } from './vehicle-kinds';
-
 type Point = { x: number; y: number };
 type Pose = Point & { angle: number };
 export type VehicleHit = (
@@ -211,6 +210,7 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
   s6: {},
   s10: {},
   s101: {},
+  s102: {},
   p42: {},
   viiiv1: {},
   xiih2: {},

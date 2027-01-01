@@ -2,6 +2,7 @@ import { hasG12Chassis } from './g12-family';
 export function exhaustBeats(model: string) {
   if (
     hasG12Chassis(model) ||
+    model === 'Preußische S 10.2' ||
     model === 'Sächsische XVIII H' ||
     model === 'Preußische G 8.3' ||
     model === 'Preußische T 6'

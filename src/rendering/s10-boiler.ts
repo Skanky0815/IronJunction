@@ -1,3 +1,4 @@
+import { drillingDoor } from './s102-door';
 import { borries } from '../shared/s101-borries';
 import { compoundSignZ, upperLamp } from './s101-details';
 import { rodChain } from './flat-rod';
@@ -10,17 +11,17 @@ import { uprightRevolve, lengthRevolve, sidePrism } from './g3-shapes';
 import { frontSkirt, compoundFirebox } from './s101-fittings';
 import { line } from './s3-frame';
 
-type Ten = 's10' | 's101';
+type Ten = 's10' | 's101' | 's102';
 
 function boiler(key: Ten) {
   const { sand, chimney, doorX, boilerZ, boilerRadius, valve } =
     expressGeometry[key];
   const at = (x: number) => point(x, 0, boilerZ),
-    seam = key === 's10' ? 6.88 : 6.9;
+    seam = key === 's102' ? 6.29 : key === 's10' ? 6.88 : 6.9;
   return g3Part('boiler', [
     tube(at(-0.33), at(seam), boilerRadius, c.green),
     tube(at(seam), at(doorX + 0.02), 0.84, c.black),
-    ...bands(boilerZ, seam, doorX),
+    ...bands(boilerZ, seam, doorX, key === 's102'),
     ...(key === 's101'
       ? compoundFirebox()
       : [box(-0.33, -0.67, 1.49, 1.58, 1.34, 1.25, c.green)]),
@@ -56,6 +57,7 @@ function lowerFirebox(axle: number) {
 }
 function door(key: Ten, compound: boolean) {
   const { doorX: x, boilerZ: z } = expressGeometry[key];
+  if (key === 's102') return drillingDoor();
   const at = (d: number) => point(x + d, 0, z);
   return g3Part('smokebox-door', [
     ...doorFace(x, z),
@@ -89,7 +91,7 @@ function pipes(key: Ten, s: number, vonBorries: boolean) {
   const { numberX, doorX, boilerZ, cylinder } = spec;
   const y = s * 0.965,
     rail = boilerZ + 0.3,
-    sign = compound ? compoundSignZ : boilerZ - 0.39;
+    sign = key === 's102' ? boilerZ : compound ? compoundSignZ : boilerZ - 0.39;
   return g3Part('pipes:' + s, [
     tube(point(-0.33, y, rail), point(doorX - 0.06, y, rail), 0.023, c.black),
     ...[0.26, 1.91, 3.05, 4.52, 5.75, doorX - 1.9, doorX - 0.09].map((x) =>
@@ -107,6 +109,7 @@ function pipes(key: Ten, s: number, vonBorries: boolean) {
       ? [...frontSkirt(s), ...(vonBorries ? [] : steamPipe(s))]
       : shortCover(s)),
     ...sandPipes(s, key),
+    ...(key === 's102' ? drillingPipes(s) : []),
   ]);
 }
 export function tenEngine(key: Ten, vonBorries = false) {
@@ -123,8 +126,8 @@ export function tenEngine(key: Ten, vonBorries = false) {
   ];
 }
 function frontPump(key: Ten, s: number) {
-  const high = key === 's10',
-    x = high ? 8.26 : 8.68,
+  const high = key !== 's101',
+    x = key === 's102' ? 2.45 : high ? 8.26 : 8.68,
     z = high ? 2.08 : 1.61;
   const at = (h: number) => point(x, s * (high ? 1.065 : 1.215), z + h);
   return [
@@ -173,7 +176,7 @@ function stack(chimney: { x: number; z: number }, z: number) {
 function dome(key: Ten) {
   const z = expressGeometry[key].boilerZ;
   return uprightRevolve(
-    key === 's10' ? 5.6 : 5.85,
+    key === 's102' ? 3.48 : key === 's101' ? 5.85 : 5.6,
     0,
     [
       [z + 0.625, 0.53],
@@ -222,6 +225,16 @@ function feed(s: number) {
 }
 
 function reverser(s: number, x: number, key: Ten, compound: boolean) {
+  if (key === 's102')
+    return rodChain(
+      [
+        point(-0.32, s * 1.05, 2.5),
+        point(5.41, s * 1.05, 2.4),
+        point(5.53, s * 1.05, 2.08),
+      ],
+      c.motion,
+      0.033,
+    );
   return rodChain(
     [
       point(-0.32, s * 0.94, 2.62),
@@ -272,28 +285,57 @@ function shortCover(s: number) {
     ),
   ];
 }
+function drillingPipes(s: number) {
+  const { sand, deck } = expressGeometry.s102;
+  const y = s * 0.935;
+  return [
+    ...[-0.22, 0.22].flatMap((d) => [
+      tube(
+        point(sand.x + d, y, deck),
+        point(5.2 + d * 0.4, y, 1.58),
+        0.023,
+        c.red,
+      ),
+      tube(
+        point(5.2 + d * 0.4, y, 1.58),
+        point(5.2 + d * 0.4, s * 0.75, 0.17),
+        0.023,
+        c.red,
+      ),
+    ]),
+    tube(
+      point(-0.33, s * 1.04, 2.52),
+      point(-0.33, s * 0.57, 2.52),
+      0.05,
+      c.black,
+    ),
+    box(5.48, s * 1.05 - 0.045, 1.94, 0.1, 0.09, 0.22, c.red),
+  ];
+}
 function sandPipes(s: number, key: Ten) {
   const { sand, deck, boilerZ } = expressGeometry[key];
+  const color = key === 's102' ? c.green : c.black;
   return [-0.22, 0.22].flatMap((d) => {
     const x = sand.x + d;
+    const sleeve = key === 's102' ? 0.89 : 0.94;
     return [
       tube(
         point(x, s * 0.225, sand.z - 0.22),
         point(x, s * 0.86, boilerZ + 0.31),
         0.025,
-        c.black,
+        color,
       ),
       tube(
         point(x, s * 0.86, boilerZ + 0.31),
         point(x, s * 0.935, deck),
         0.025,
-        c.black,
+        color,
       ),
       tube(
-        point(x, s * 0.94, boilerZ - 0.1),
-        point(x, s * 0.94, boilerZ + 0.03),
+        point(x, s * sleeve, boilerZ - 0.1),
+        point(x, s * sleeve, boilerZ + 0.03),
         0.041,
-        c.greenLight,
+        key === 's102' ? color : c.greenLight,
       ),
     ];
   });
@@ -339,15 +381,14 @@ function safetyValve(z: number, top: number) {
   ];
 }
 
-function bands(z: number, seam: number, door: number) {
+function bands(z: number, seam: number, door: number, plainSmoke: boolean) {
   const at = (x: number) => point(x, 0, z);
   return [1.01, 2.13, 3.32, 4.52, 5.75, seam - 0.02, door - 0.05].flatMap(
     (x) => {
       const r = x < seam - 0.03 ? 0.824 : 0.854;
-      return [
-        tube(at(x), at(x + 0.046), r, c.black),
-        tube(at(x + 0.015), at(x + 0.031), r + 0.005, c.lining),
-      ];
+      const band = tube(at(x), at(x + 0.046), r, c.black);
+      if (plainSmoke && x >= seam - 0.03) return [band];
+      return [band, tube(at(x + 0.015), at(x + 0.031), r + 0.005, c.lining)];
     },
   );
 }

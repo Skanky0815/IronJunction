@@ -12,6 +12,7 @@ import {
   S3,
   S6,
   S10,
+  S102,
   S101,
 } from '../shared/s3-geometry';
 import type { S1Motion } from './s1-model';
@@ -41,6 +42,7 @@ import {
   createS52,
   createS6,
   createS10,
+  createS102,
   createS101El,
   createBorries,
   createS101,
@@ -110,6 +112,7 @@ const modelKeys = {
   'Mecklenburgische P 3.1': 'p31',
   'Preußische S 6': 's6',
   'Preußische S 10': 's10',
+  'Preußische S 10.2': 's102',
   'Preußische S 10.1': 's101',
   'Elsaß-Lothringische S 10.1': 's101',
   'Elsaß-Lothringische S 10.1 von Borries': 's101',
@@ -143,6 +146,7 @@ const models = {
   p32: { draw: createP32, radius: P32.radius },
   s1: { draw: createS1, radius: S1.radius },
   s6: { draw: createS6, radius: S6.radius },
+  s102: { draw: createS102, radius: S102.radius },
   s10: { draw: createS10, radius: S10.radius },
   s101: { draw: createS101, radius: S101.radius },
   p42: { draw: createP42, radius: P42.radius },

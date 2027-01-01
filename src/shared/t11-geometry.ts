@@ -389,12 +389,12 @@ function t8CoalPoints() {
   }));
 }
 function regionalPassengerNumber(key: string, offset: number) {
+  if (key === 's102') return 'S 10.2 · ' + (1201 + offset);
   if (key === 'p8-oldenburg')
     return 'P 8 · ' + (offset < 5 ? 290 + offset : 1290 + offset - 5);
   if (key === 'p8-mecklenburg')
     return 'P 8 · ' + (offset < 13 ? 251 + offset : 1251 + offset - 13);
   if (key === 'p31m')
     return 'P 3.1 · ' + (offset < 41 ? 101 + offset : 1101 + offset - 41);
-  if (key === 'p2m')
-    return 'P 2 · ' + (offset < 6 ? 60 + offset : 1060 + offset - 6);
+  if (key === 'p2m') return 'P 2 · ' + (offset + (offset < 6 ? 60 : 1054));
 }

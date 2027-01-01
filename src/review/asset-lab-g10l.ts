@@ -57,6 +57,7 @@ import {
   s52Vehicle,
   s6Vehicle,
   s10Vehicle,
+  s102Vehicle,
   s101ElVehicle,
   borriesVehicle,
   s101Vehicle,
@@ -130,6 +131,7 @@ const families = {
   s3el: { name: 'E.L. · S 3', tender: '3 T 15', vehicle: s3ElVehicle },
   s3: { name: 'S 3', tender: '3 T 15', vehicle: s3Vehicle },
   s6: { name: 'S 6', tender: '2’2’ T 21,5', vehicle: s6Vehicle },
+  s102: { name: 'S 10.2', tender: '2’2’ T 31,5', vehicle: s102Vehicle },
   s10: { name: 'S 10', tender: '2’2’ T 31,5', vehicle: s10Vehicle },
   s101b: { name: 'E.L. 1105', tender: '2’2’ T 31,5', vehicle: borriesVehicle },
   s101el: { name: 'E.L. 1101', tender: '2’2’ T 31,5', vehicle: s101ElVehicle },
@@ -256,22 +258,16 @@ export function g10lDefaults(): LabAsset[] {
   if (prefix === 'g12-vergleich') return comparison();
   return defaultViews(prefix);
 }
-export const isLabS1 = (asset: LabAsset) =>
-  definition(asset.kind).object?.type === 's1';
-export const isLabS6 = (asset: LabAsset) =>
-  definition(asset.kind).object?.type === 's6';
-export const isLabP42 = (asset: LabAsset) =>
-  definition(asset.kind).object?.type === 'p42';
-export const isLabS3O = (asset: LabAsset) =>
-  definition(asset.kind).object?.type === 's3o';
-export const isLabS52 = (asset: LabAsset) =>
-  definition(asset.kind).object?.type === 's52';
-export const isLabS51 = (asset: LabAsset) =>
-  definition(asset.kind).object?.type === 's51';
-export const isLabS4 = (asset: LabAsset) =>
-  definition(asset.kind).object?.type === 's4';
-export const isLabS3 = (asset: LabAsset) =>
-  definition(asset.kind).object?.type === 's3';
+const isLabType = (type: string) => (asset: LabAsset) =>
+  definition(asset.kind).object?.type === type;
+export const isLabS1 = isLabType('s1');
+export const isLabS6 = isLabType('s6');
+export const isLabP42 = isLabType('p42');
+export const isLabS3O = isLabType('s3o');
+export const isLabS52 = isLabType('s52');
+export const isLabS51 = isLabType('s51');
+export const isLabS4 = isLabType('s4');
+export const isLabS3 = isLabType('s3');
 function labDrawing(asset: LabAsset) {
   if (asset.kind === 'loco:p31m' || asset.kind.startsWith('p31m-model:'))
     return single.createP31M;
@@ -291,13 +287,13 @@ function labDrawing(asset: LabAsset) {
 }
 function labExpress(asset: LabAsset) {
   if (isLabS6(asset)) return express.createS6;
+  if (/^(loco:s102$|s102-model:)/.test(asset.kind)) return express.createS102;
   if (asset.kind.startsWith('s10-model:')) return express.createS10;
-  if (asset.kind === 'loco:s101b' || asset.kind.startsWith('s101b-model:'))
+  if (/^(loco:s101b$|s101b-model:)/.test(asset.kind))
     return express.createBorries;
-  if (asset.kind === 'loco:s101el' || asset.kind.startsWith('s101el-model:'))
+  if (/^(loco:s101el$|s101el-model:)/.test(asset.kind))
     return express.createS101El;
-  if (asset.kind === 'loco:s101' || asset.kind.startsWith('s101-model:'))
-    return express.createS101;
+  if (/^(loco:s101$|s101-model:)/.test(asset.kind)) return express.createS101;
   if (asset.kind.startsWith('viiiv1-model:')) return express.createVIIIV1;
   if (asset.kind.startsWith('xiih2-model:')) return express.createXIIH2;
   if (asset.kind.startsWith('p41-model:')) return express.createP41;

@@ -12,6 +12,7 @@ import {
   placedS6Parts,
   placedS10Parts,
   placedS101Parts,
+  placedS102Parts,
   placedS51Parts,
   placedP41MovingParts,
   placedP42MovingParts,
@@ -19,6 +20,7 @@ import {
   placedS6MovingParts,
   placedS10MovingParts,
   placedS101MovingParts,
+  placedS102MovingParts,
   placedS51MovingParts,
   placedS3Parts,
   placedS3MovingParts,
@@ -36,6 +38,7 @@ import {
   S6,
   S10,
   S101,
+  S102,
 } from '../../src/shared/s3-geometry';
 import { waterFillingAnchors } from '../../src/shared/vehicle-service-anchors';
 import { sandFillingAnchors } from '../../src/shared/vehicle-sand-anchors';
@@ -69,6 +72,13 @@ describe.each([
     S101.shift,
     placedS101Parts,
     placedS101MovingParts,
+  ],
+  [
+    'Preußische S 10.2',
+    S102,
+    S102.shift,
+    placedS102Parts,
+    placedS102MovingParts,
   ],
   ['Preußische S 5.1', S51, S51.shift, placedS51Parts, placedS51MovingParts],
 ] as const)('%s', (model, spec, shift, parts, movingParts) => {

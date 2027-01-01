@@ -25,12 +25,19 @@ function wall(s: number, shortFrontWindow: boolean, level: boolean) {
     s > 0 ? 'yMin' : 'yMax',
   );
 }
+function rearWindow(s: number, open: boolean) {
+  const y = s * 1.33;
+  return open
+    ? [tube(point(-1.82, y, 3.2), point(-1.23, y, 3.2), 0.04, c.black)]
+    : cabWindow(-1.525, s, false, false);
+}
 export function wallShapes(
   s: number,
   hot: boolean,
   shortFrontWindow: boolean,
   gerda: boolean,
   level: boolean,
+  openRear = false,
 ) {
   const y = s * 1.33;
   return g3Part('cab-wall:' + s, [
@@ -38,7 +45,7 @@ export function wallShapes(
     ...(gerda
       ? gerdaWindows(s)
       : [
-          ...cabWindow(-1.525, s, false, false),
+          ...rearWindow(s, openRear),
           ...cabWindow(-0.845, s, false, true, shortFrontWindow),
         ]),
     ...(hot ? [] : cabLining(s)),
