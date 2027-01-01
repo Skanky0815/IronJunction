@@ -163,7 +163,7 @@ a:focus-visible {
     width: calc(100% - 40px);
   }
 }
-@media (max-width: 680px) {
+@media (max-width: 740px) {
   html {
     scroll-padding-top: 94px;
   }
@@ -176,9 +176,6 @@ a:focus-visible {
   }
   .landing-header nav > * {
     grid-column: span 3;
-  }
-  .landing-header nav > :nth-child(-n + 3) {
-    grid-column: span 4;
   }
   .landing-nav-link {
     font-size: 14px;
@@ -193,6 +190,14 @@ a:focus-visible {
   }
   .landing-footer nav {
     gap: 20px;
+  }
+}
+@media (max-width: 410px) {
+  .landing-header nav {
+    width: calc(100% - 8px);
+  }
+  .landing-nav-link {
+    font-size: clamp(11px, 3.35vw, 13px);
   }
 }
 @media (prefers-reduced-motion: reduce) {

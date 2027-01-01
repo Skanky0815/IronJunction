@@ -7,6 +7,9 @@ export function Header({ home = '' }: { home?: string }) {
         <a className="landing-nav-link" href={`${home}#spiel`}>
           Das Spiel
         </a>
+        <a className="landing-nav-link" href={`${home}#region`}>
+          Region
+        </a>
         <a className="landing-nav-link" href={`${home}#betriebstag`}>
           Betriebstag
         </a>

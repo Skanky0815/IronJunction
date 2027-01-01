@@ -6,12 +6,7 @@ import { RailwayEmblem } from '../../ui/common/RailwayEmblem';
 import { useState } from 'react';
 import { FleetPortrait } from './FleetPortrait';
 import { VariantButtons } from '../../ui/common/VariantButtons';
-import {
-  fleetGroups,
-  fleetSections,
-  type FleetEntry,
-  type FleetGroup,
-} from './fleet-data';
+import { fleetGroups, type FleetEntry, type FleetGroup } from './fleet-data';
 
 function VariantPicker({
   entry,
@@ -140,39 +135,63 @@ const remarks: Record<FleetGroup, string> = {
     'Ein Arbeitswagen darf schmutzig sein. Im Weg stehen darf er trotzdem nicht.',
 };
 
-function FleetHeading({ group }: { group: FleetGroup }) {
+type Groups = ReturnType<typeof fleetGroups>;
+
+const entryCount = (n: number) => (n === 1 ? '1 Eintrag' : n + ' Einträge');
+
+function FleetTally({ active }: { active: Groups[number] }) {
+  const { title, count, variants } = active;
+  return (
+    <p className="fleet-tally" role="status">
+      {title} · {entryCount(count)} ·{' '}
+      {variants === 1 ? '1 Ausführung' : variants + ' Ausführungen'}
+    </p>
+  );
+}
+
+function FleetHeading({
+  group,
+  groups,
+}: {
+  group: FleetGroup;
+  groups: Groups;
+}) {
+  const total = groups.reduce((n, g) => n + g.count, 0);
   return (
     <div className="landing-fleet-heading">
       <p className="landing-kicker">FUHRPARK</p>
-      <h2 id="fleet-title">Fahrzeugverzeichnis</h2>
+      <h2>
+        <span id="fleet-title">Fahrzeugverzeichnis</span>{' '}
+        <span className="fleet-count">({total})</span>
+      </h2>
       <AlbrechtQuote>{remarks[group]}</AlbrechtQuote>
     </div>
   );
 }
 
-function FleetFilters({
-  groups,
-  group,
-  onChange,
-}: {
-  groups: ReturnType<typeof fleetGroups>;
+type Filters = {
+  groups: Groups;
   group: FleetGroup;
   onChange: (group: FleetGroup) => void;
-}) {
+};
+
+function FleetFilters({ groups, group, onChange }: Filters) {
   return (
     <div
       className="landing-fleet-filters"
       role="group"
       aria-label="Fahrzeuggruppe"
     >
-      {groups.map(({ id, title }) => (
+      {groups.map(({ id, title, count }) => (
         <button
           key={id}
           type="button"
+          aria-label={title}
+          aria-description={entryCount(count)}
           aria-pressed={group === id}
           onClick={() => onChange(id)}
         >
-          {title}
+          {title} <span className="fleet-count">({count})</span>
         </button>
       ))}
     </div>
@@ -180,16 +199,19 @@ function FleetFilters({
 }
 
 function FleetSections({
-  group,
+  sections,
   railway,
 }: {
-  group: FleetGroup;
+  sections: Groups[number]['sections'];
   railway: Railway | null;
 }) {
-  const sections = fleetSections(group, railway);
   return sections.map(({ id, title, entries }) => (
     <section key={id} className="landing-fleet-section" aria-label={title}>
-      {sections.length > 1 && <h3>{title}</h3>}
+      {sections.length > 1 && (
+        <h3 aria-label={title}>
+          {title} <span className="fleet-count">({entries.length})</span>
+        </h3>
+      )}
       <div className="landing-fleet-grid">
         {entries.map((entry) => (
           <FleetCard key={entry.id + '/' + railway} entry={entry} />
@@ -207,17 +229,18 @@ export function Fleet() {
       : 'locomotives',
   );
   const groups = fleetGroups(railway);
-  const { id: group } = groups.find((g) => g.id === chosen) ?? groups[0];
+  const active = groups.find((g) => g.id === chosen) ?? groups[0];
   return (
     <section
       id="fuhrpark"
       className="landing-fleet landing-width"
       aria-labelledby="fleet-title"
     >
-      <FleetHeading group={group} />
-      <FleetFilters groups={groups} group={group} onChange={setGroup} />
+      <FleetHeading group={active.id} groups={groups} />
+      <FleetFilters groups={groups} group={active.id} onChange={setGroup} />
       <RailwayFilter railway={railway} onRailway={setRailway} />
-      <FleetSections group={group} railway={railway} />
+      <FleetTally active={active} />
+      <FleetSections sections={active.sections} railway={railway} />
       <p className="landing-fleet-note">
         Die Seitenansichten sind unterschiedlich vergrößert.
       </p>

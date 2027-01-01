@@ -79,20 +79,32 @@ function fleetEntry(card: CatalogCard, railway: Railway | null): FleetEntry {
   };
 }
 
-export function fleetSections(group: FleetGroup, railway: Railway | null) {
-  return cardsBySection(catalogCards(entries, railway))
-    .filter((section) => divisionOf(section.id) === group)
-    .map(({ id, title, cards }) => ({
-      id,
-      title,
-      entries: cards.map((card) => fleetEntry(card, railway)),
-    }));
+function sectionsFor(railway: Railway | null) {
+  const sections = cardsBySection(catalogCards(entries, railway));
+  return (group: FleetGroup) =>
+    sections
+      .filter((section) => divisionOf(section.id) === group)
+      .map(({ id, title, cards }) => ({
+        id,
+        title,
+        entries: cards.map((card) => fleetEntry(card, railway)),
+      }));
 }
 
-export const fleetGroups = (railway: Railway | null) =>
-  CATALOG_DIVISIONS.filter(
-    ({ id }) => fleetSections(id, railway).length > 0,
-  ).map(({ id, title }) => ({ id, title }));
+export function fleetSections(group: FleetGroup, railway: Railway | null) {
+  return sectionsFor(railway)(group);
+}
+
+export function fleetGroups(railway: Railway | null) {
+  const byGroup = sectionsFor(railway);
+  return CATALOG_DIVISIONS.flatMap(({ id, title }) => {
+    const sections = byGroup(id);
+    const cards = sections.flatMap((s) => s.entries);
+    const count = cards.length;
+    const variants = cards.reduce((sum, c) => sum + c.variants.length, 0);
+    return count ? [{ id, title, sections, count, variants }] : [];
+  });
+}
 
 export const fleetEntries = catalogCards(entries).map((card) =>
   fleetEntry(card, null),

@@ -1,0 +1,172 @@
+@import './rail-map.css';
+@import './panel.css';
+
+.landing-region {
+  border-top: 1px solid var(--legal-border);
+  padding-block: clamp(36px, 5vw, 68px);
+}
+.landing-region .landing-kicker {
+  text-transform: uppercase;
+}
+:where(.landing-region) button,
+:where(.landing-region) select {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.landing-region :is(button, input, select):focus-visible {
+  outline: 2px solid var(--site-brass);
+  outline-offset: 3px;
+}
+.region-wait {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 20px;
+  min-height: clamp(420px, 46vw, 590px);
+  border: 4px double var(--site-map-border);
+  font:
+    22px Georgia,
+    serif;
+  background: var(--site-card);
+}
+.region-desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(352px, 1fr);
+  border: 4px double var(--site-map-border);
+  box-shadow: 0 10px 24px var(--site-paper-edge);
+  background: var(--site-card);
+}
+.region-map {
+  container-type: inline-size;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--site-map-border);
+}
+.region-clock,
+.region-story-clock {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.3vw, 20px);
+  padding-inline: clamp(10px, 1.6vw, 22px);
+  min-height: 62px;
+  background: linear-gradient(120deg, var(--site-bank), var(--iron));
+  color: var(--site-bank-text);
+  border-bottom: 3px double var(--brass);
+  font:
+    15px Georgia,
+    serif;
+}
+.region-map time {
+  font:
+    bold 23px Georgia,
+    serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+}
+.region-clock input {
+  flex: 1;
+  width: 40px;
+  min-width: 0;
+  cursor: pointer;
+  accent-color: var(--brass);
+}
+.region-clock button,
+.region-clock select {
+  border: 1px solid var(--site-bank-rule);
+  background: var(--site-bank-top);
+  min-height: 36px;
+  min-width: 36px;
+  display: grid;
+  place-items: center;
+}
+.region-clock select {
+  padding: 0 6px;
+}
+.region-clock option {
+  background: var(--iron);
+}
+.region-clock :is(select, button):hover {
+  background: var(--site-bank-hover);
+}
+.region-note {
+  margin: 16px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: center;
+  color: var(--text-muted);
+}
+.region-story {
+  max-width: 900px;
+  display: flex;
+  gap: 32px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 36px auto 0;
+}
+.region-story .shift-guide {
+  margin: 0;
+  max-width: 490px;
+}
+.region-host .region-action,
+.region-wait button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 14px 20px;
+  font:
+    bold 15px/1.35 Georgia,
+    serif;
+  background: var(--signal);
+  color: var(--site-map-contrast);
+  outline: 1px solid var(--site-button-rule);
+  outline-offset: -4px;
+}
+.region-host .region-action:hover,
+.region-wait button:hover {
+  background: var(--site-button-hover);
+}
+.region-host .region-action:focus-visible {
+  outline: 3px solid var(--brass);
+  outline-offset: 3px;
+}
+@media (max-width: 970px) {
+  .region-desk {
+    grid-template-columns: minmax(0, 1.4fr) minmax(305px, 1fr);
+  }
+}
+@media (max-width: 860px) {
+  .region-desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .region-map {
+    border-right: 0;
+    border-bottom: 3px double var(--site-map-border);
+  }
+  .region-story {
+    flex-direction: column;
+    gap: 18px;
+  }
+}
+@media (max-width: 480px) {
+  .region-map time {
+    font-size: 18px;
+  }
+  .region-clock {
+    gap: 5px;
+    padding-inline: 6px;
+    min-height: 52px;
+  }
+  .region-clock button {
+    min-width: 32px;
+  }
+  .region-clock select {
+    font-size: 13px;
+    padding: 0;
+  }
+}

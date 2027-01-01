@@ -1,0 +1,247 @@
+.region-sheet {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      var(--site-map-grid) 0 1px,
+      transparent 1px 24px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      var(--site-map-grid) 0 1px,
+      transparent 1px 24px
+    ),
+    radial-gradient(
+      ellipse,
+      var(--site-map-center),
+      var(--site-map-ground) 60%,
+      var(--site-map-edge)
+    );
+}
+.region-sheet svg {
+  display: block;
+  width: 100%;
+  user-select: none;
+  text-anchor: middle;
+  overflow: visible;
+}
+.region-sheet .map-button {
+  cursor: pointer;
+  outline: none;
+}
+.region-cartouche {
+  fill: var(--site-map-text);
+  font:
+    20px Georgia,
+    serif;
+  letter-spacing: 1px;
+}
+.region-cartouche path {
+  stroke: var(--site-map-border);
+  stroke-width: 2;
+}
+.region-cartouche text:first-of-type {
+  font:
+    bold 17px Georgia,
+    serif;
+  letter-spacing: 3px;
+}
+.region-sheet .map-rail {
+  stroke: var(--site-map-line);
+  stroke-width: 4;
+}
+.region-sheet .map-rail.is-main {
+  stroke-width: 7;
+  stroke: var(--green-900);
+}
+.region-sheet .map-rail.is-double {
+  stroke-width: 4;
+}
+.region-sheet .line-block-mark {
+  stroke: var(--site-map-line);
+  stroke-width: 3;
+}
+.region-sheet .map-ground {
+  fill: var(--site-map-ground);
+}
+.region-sheet .map-distance {
+  font:
+    18px Georgia,
+    serif;
+  fill: var(--site-map-text);
+}
+.region-path {
+  fill: none;
+  stroke: var(--brass);
+  stroke-linejoin: round;
+  stroke-width: 28;
+  opacity: 0.45;
+}
+.region-block {
+  stroke: var(--signal);
+  stroke-width: 10;
+  stroke-linecap: round;
+  opacity: 0.88;
+}
+.region-pin text {
+  fill: var(--site-map-label);
+  stroke: var(--site-map-ground);
+  stroke-width: 14px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font:
+    bold 25px Georgia,
+    serif;
+}
+.region-pin .region-ring {
+  stroke: var(--green-900);
+  stroke-width: 5;
+  fill: var(--site-map-contrast);
+}
+.region-core {
+  fill: var(--green-900);
+}
+.region-pin.is-border text {
+  font:
+    italic 24px Georgia,
+    serif;
+  fill: var(--site-map-text);
+}
+.region-pin.is-border path {
+  stroke: var(--site-map-text);
+  stroke-width: 3;
+}
+.region-pin:is([aria-pressed='true'], :hover, :focus-visible) .region-ring {
+  fill: var(--site-menu-tint);
+  stroke: var(--signal);
+  stroke-width: 7;
+}
+.region-pin:is([aria-pressed='true'], :hover, :focus-visible) text,
+.region-pin:is([aria-pressed='true'], :hover, :focus-visible) .region-core {
+  fill: var(--signal);
+}
+.region-pin:focus-visible circle:first-child {
+  stroke: var(--signal);
+  stroke-width: 3;
+  stroke-dasharray: 6 5;
+}
+.region-sheet .line-train rect {
+  fill: var(--green-900);
+  stroke: var(--site-map-center);
+  stroke-width: 2;
+}
+.region-sheet .line-train text {
+  font:
+    600 17px system-ui,
+    sans-serif;
+  fill: var(--site-map-contrast);
+}
+.region-sheet .line-train circle {
+  fill: var(--signal);
+  stroke: var(--site-map-center);
+  stroke-width: 3;
+  r: 9;
+}
+.region-sheet .line-train line {
+  stroke: var(--site-signal);
+  stroke-width: 2;
+}
+.region-sheet .line-train:is(:hover, :focus-visible, .is-active) rect {
+  fill: var(--signal);
+  stroke: var(--brass);
+  stroke-width: 4;
+}
+.region-sheet .line-train.is-waiting rect {
+  fill: var(--site-map-text);
+}
+.region-sheet .line-train-halt {
+  stroke: var(--site-map-contrast);
+  stroke-width: 3;
+}
+.region-legend {
+  display: flex;
+  justify-content: center;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+  padding: 14px 10px;
+  border-top: 1px solid var(--site-map-outline);
+  color: var(--site-map-caption);
+  font-size: 12px;
+}
+.region-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.region-legend span::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--green-900);
+  border-radius: 50%;
+}
+.region-legend span:first-child::before {
+  background: var(--green-900);
+  box-shadow: inset 0 0 0 2px var(--site-card);
+}
+.region-legend span:last-child::before {
+  width: 22px;
+  height: 4px;
+  background: var(--signal);
+  border: 0;
+  border-radius: 1px;
+}
+@media (max-width: 600px) {
+  .region-pin text {
+    font-size: 32px;
+  }
+  .region-sheet .map-distance {
+    font-size: 23px;
+  }
+  .region-sheet .region-cartouche text {
+    font-size: 25px;
+  }
+  .region-sheet .region-cartouche path {
+    display: none;
+  }
+  .region-legend {
+    gap: 8px 16px;
+    font-size: 11px;
+  }
+}
+
+.region-live {
+  display: none;
+}
+@container (max-width:610px) {
+  .region-live:not(:empty) {
+    display: flex;
+    justify-content: safe center;
+    overflow-x: auto;
+    padding: 6px 8px 12px;
+    gap: 6px;
+  }
+  .region-live button {
+    flex-shrink: 0;
+    background: var(--green-900);
+    color: var(--site-card);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px;
+  }
+  .region-live button:hover {
+    background: var(--signal);
+  }
+  .region-pin text {
+    font-size: 33px;
+  }
+  .region-pin.is-border text {
+    font-size: 30px;
+  }
+  .region-sheet .line-train circle {
+    r: 10px;
+  }
+}

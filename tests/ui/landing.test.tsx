@@ -882,7 +882,21 @@ it.each([
 it('zeigt je Bahnverwaltung nur besetzte Fahrzeuggruppen', () => {
   render(<LandingPage />);
   const filter = within(screen.getByRole('group', { name: 'Fahrzeuggruppe' }));
-  const names = () => filter.getAllByRole('button').map((b) => b.textContent);
+  const names = () =>
+    filter.getAllByRole('button').map((b) => b.getAttribute('aria-label'));
+  const counts = () =>
+    filter
+      .getAllByRole('button')
+      .map((button) => Number(button.textContent?.match(/\((\d+)\)$/)?.[1]));
+  const checkTotal = () => {
+    const sum = counts().reduce((a, b) => a + b, 0);
+    expect(
+      screen.getByRole('heading', {
+        name: 'Fahrzeugverzeichnis (' + sum + ')',
+      }),
+    ).toBeTruthy();
+  };
+  checkTotal();
   expect(names()).toEqual([
     'Lokomotiven',
     'Reisezugwagen',
@@ -894,6 +908,14 @@ it('zeigt je Bahnverwaltung nur besetzte Fahrzeuggruppen', () => {
   fireEvent.click(filter.getByRole('button', { name: 'Güterwagen' }));
   fireEvent.click(screen.getByRole('button', { name: 'Oldenburg' }));
   expect(names()).toEqual(['Lokomotiven', 'Güterwagen']);
+  checkTotal();
+  const area = within(
+    screen.getByRole('region', { name: 'Fahrzeugverzeichnis' }),
+  );
+  expect(counts()[1]).toBe(area.getAllByRole('article').length);
+  expect(area.getByRole('status').textContent).toContain(
+    '1 Eintrag · 1 Ausführung',
+  );
   expect(screen.getByRole('heading', { name: 'Gm' })).toBeTruthy();
   fireEvent.click(filter.getByRole('button', { name: 'Lokomotiven' }));
   expect(screen.getByRole('heading', { name: 'P 4.2' })).toBeTruthy();

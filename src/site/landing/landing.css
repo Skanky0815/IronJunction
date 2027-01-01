@@ -2,6 +2,7 @@
 @import './hero.css';
 @import './atlas.css';
 @import './features.css';
+@import './region/region.css';
 @import './operations.css';
 @import './shift.css';
 @import './people.css';

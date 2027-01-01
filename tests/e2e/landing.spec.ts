@@ -27,6 +27,13 @@ test('Landingpage bleibt ohne Simulation und führt zum eigenständigen Spiel', 
     links.push(...targets);
   }
   expect(links.sort()).toEqual(sections.sort());
+  await page.getByRole('link', { name: 'Region', exact: true }).click();
+  const map = page.getByRole('group', { name: 'Streckenkarte Falkenried' });
+  await expect(map).toBeInViewport();
+  await expect(
+    map.getByRole('button', { name: /· Spielbarer Bahnhof$/ }),
+  ).toHaveCount(3);
+  expect(workers).toEqual([]);
   await page.getByRole('link', { name: 'Betriebstag', exact: true }).click();
   await expect(page.locator('#shift-title')).toBeInViewport();
   await page.getByRole('link', { name: 'Bergung', exact: true }).click();

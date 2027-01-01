@@ -4,6 +4,7 @@ import { BrandPlaque } from '../../ui/common/BrandPlaque';
 import { ShiftStart, Depot, Rescue, Evening } from './Shift';
 import { Hero } from './Hero';
 import { Features } from './Features';
+import { Region } from './region/Region';
 import { Signals } from './Signals';
 import { Scenes } from './Scenes';
 import { Fleet } from './Fleet';
@@ -44,6 +45,7 @@ function useSectionAnchor() {
       [
         'inhalt',
         'spiel',
+        'region',
         'betriebstag',
         'fuehrerstand',
         'signale',
@@ -73,6 +75,7 @@ export function LandingPage() {
       <main id="inhalt">
         <Hero />
         <Features />
+        <Region />
         <ShiftStart />
         <Signals />
         <RadioFeature />
