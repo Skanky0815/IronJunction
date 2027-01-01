@@ -198,6 +198,7 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
   p31: {},
   g1: {},
   g2: {},
+  g41: {},
   g51: {},
   p1: {},
   p2: {},

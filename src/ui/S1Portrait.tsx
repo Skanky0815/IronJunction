@@ -17,6 +17,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   placedG1Parts,
   placedG2Parts,
+  placedG41Parts,
   placedG51Parts,
   placedP1Parts,
   placedP2Parts,
@@ -53,6 +54,7 @@ import { portraitPlates } from '../rendering/loco-plates';
 import {
   G1_PLAQUES,
   G2_PLAQUES,
+  G41_PLAQUES,
   G51_PLAQUES,
   P1_PLAQUES,
   P2_PLAQUES,
@@ -125,6 +127,7 @@ const passengerNames = {
   p2m: 'Mecklenburgische P 2',
   g1: 'Preußische G 1',
   g2: 'Preußische G 2',
+  g41: 'Preußische G 4.1',
   g51: 'Preußische G 5.1',
   p1: 'Preußische P 1',
   p2: 'Preußische P 2',
@@ -153,6 +156,7 @@ const views = {
   p2m: [placedP2MParts, p2mSigns(P2_PLAQUES), 'P 2 · 60', 0],
   g1: [placedG1Parts, G1_PLAQUES, 'G 1 · 4101', 0],
   g2: [placedG2Parts, G2_PLAQUES, 'G 2 · 4102', 0],
+  g41: [placedG41Parts, G41_PLAQUES, 'G 4.1 · 4104', 0],
   g51: [placedG51Parts, G51_PLAQUES, 'G 5.1 · 4107', 0],
   p1: [placedP1Parts, P1_PLAQUES, 'P 1 · 2101', 0],
   p2: [placedP2Parts, P2_PLAQUES, 'P 2 · 1501', 0],

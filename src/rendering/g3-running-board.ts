@@ -9,26 +9,29 @@ const EDGE = 1.35;
 const SPLASHER = 0.82;
 const THICK = 0.04;
 
-export function g3RunningBoard() {
+export function g3RunningBoard(xs = G3.axles, edgeHeight = 0.14) {
   return [
-    g3Part('running-board', [-1, 1].flatMap(boards)),
+    g3Part(
+      'running-board',
+      [-1, 1].flatMap((s) => boards(s, xs, edgeHeight)),
+    ),
     g3Part(
       'splashers',
-      [-1, 1].flatMap((s) => G3.axles.flatMap((x) => splasher(x, s))),
+      [-1, 1].flatMap((s) => xs.flatMap((x) => splasher(x, s))),
     ),
-    g3Part('front-platform', frontPlatform()),
+    g3Part('front-platform', frontPlatform(edgeHeight)),
   ];
 }
 
 const chord = () => Math.sqrt(SPLASHER ** 2 - (G3.deckZ - G3.radius) ** 2);
 
-function boards(s: number) {
+function boards(s: number, xs: number[], edgeHeight: number) {
   const from = G3.joint,
     to = G3.smokeboxFront,
     z = G3.deckZ - THICK,
     strip = (a: number, b: number, y0: number, y1: number) =>
       topBlack(box(a, s > 0 ? y0 : -y1, z, b - a, y1 - y0, THICK, G3.red));
-  const gaps = G3.axles.map((x) => [x - chord(), x + chord()]).flat();
+  const gaps = xs.map((x) => [x - chord(), x + chord()]).flat();
   const stops = [from, ...gaps, to];
   return [
     strip(from, to, 0.5, INNER),
@@ -36,7 +39,15 @@ function boards(s: number) {
     ...Array.from({ length: stops.length / 2 }, (_, i) =>
       strip(stops[i * 2], stops[i * 2 + 1], INNER, OUTER),
     ),
-    box(from, s * EDGE - 0.02, G3.deckZ - 0.14, to - from, 0.04, 0.14, G3.red),
+    box(
+      from,
+      s * EDGE - 0.02,
+      G3.deckZ - edgeHeight,
+      to - from,
+      0.04,
+      edgeHeight,
+      G3.red,
+    ),
   ];
 }
 
@@ -72,7 +83,7 @@ function splasher(x: number, s: number) {
   ];
 }
 
-function frontPlatform() {
+function frontPlatform(edgeHeight: number) {
   const from = G3.smokeboxFront,
     to = G3.front - 0.08;
   return [
@@ -83,10 +94,10 @@ function frontPlatform() {
       box(
         from,
         s * EDGE - 0.02,
-        G3.deckZ - 0.14,
+        G3.deckZ - edgeHeight,
         to - from,
         0.04,
-        0.14,
+        edgeHeight,
         G3.red,
       ),
     ),

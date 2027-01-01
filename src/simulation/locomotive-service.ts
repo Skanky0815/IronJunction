@@ -150,6 +150,11 @@ const prussianServices: Record<string, ServiceClass> = {
     tractiveEffort: 60,
     info: 'Die G 2 zieht leichte Nahgüterzüge, Übergaben und Personenzüge bis 65 km/h. Ihr dreiachsiger Tender fasst 10.500 Liter Wasser und 5 t Kohle.',
   },
+  'G 4.1': {
+    categories: ['Ng', 'Üb', 'Lz'],
+    tractiveEffort: 86,
+    info: 'Die G 4.1 zieht Nahgüterzüge und Übergaben bis 45 km/h. Mit 12.000 Litern Wasser und 5 t Kohle hat sie mehr Wasservorrat als die G 3.',
+  },
   'G 5.1': {
     categories: ['Eg', 'Ng', 'Üb', 'P', 'Lz'],
     tractiveEffort: 90,

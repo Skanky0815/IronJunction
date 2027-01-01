@@ -118,24 +118,53 @@ export function springs(x: number, y: number, red: boolean) {
   ];
 }
 
-function tenderSide(s: number, g: SingleLeadingGear, red: boolean) {
+function bearingSets(
+  g: SingleLeadingGear,
+  y: number,
+  red: boolean,
+  open: boolean,
+) {
+  const s = Math.sign(y);
+  return g.tenderAxles.flatMap((x) => [
+    ...(open
+      ? [-1, 1].flatMap((d) => [
+          box(x + d * 0.18 - 0.035, y - 0.055, 0.42, 0.07, 0.11, 0.68, c.red),
+          box(
+            x + d * 0.61 - 0.03,
+            y - s * 0.11 - 0.06,
+            0.9,
+            0.06,
+            0.12,
+            0.3,
+            c.red,
+          ),
+        ])
+      : []),
+    box(x - 0.18, y - 0.11, 0.36, 0.36, 0.22, 0.44, c.red),
+    box(x - 0.115, y + s * 0.14 - 0.05, 0.4, 0.23, 0.1, 0.22, c.red),
+    ...springs(x, y + s * 0.09 - 0.05, red),
+  ]);
+}
+function tenderSide(
+  s: number,
+  g: SingleLeadingGear,
+  red: boolean,
+  open: boolean,
+) {
   const dx = g === P32 ? -0.16 : 0;
-  const y = s * 1.08;
+  const y = s * 1.08,
+    bottom = open ? 1.06 : g === P32 ? 0.94 : 0.78;
   return [
     box(
       g.rear,
       y - 0.045,
-      g === P32 ? 0.94 : 0.78,
+      bottom,
       g.tenderFront - g.rear - 0.05,
       0.09,
-      g === P32 ? 0.3 : floor - 0.78,
+      floor - bottom,
       c.red,
     ),
-    ...g.tenderAxles.flatMap((x) => [
-      box(x - 0.18, y - 0.11, 0.36, 0.36, 0.22, 0.44, c.red),
-      box(x - 0.115, y + s * 0.14 - 0.05, 0.4, 0.23, 0.1, 0.22, c.red),
-      ...springs(x, y + s * 0.09 - 0.05, red),
-    ]),
+    ...bearingSets(g, y, red, open),
     ...[0.52, 0.88, 1.22].map((z) =>
       box(-1.78 + dx, s * 1.36 - 0.16, z - 0.05, 0.48, 0.32, 0.05, c.red),
     ),
@@ -145,26 +174,33 @@ function tenderSide(s: number, g: SingleLeadingGear, red: boolean) {
   ];
 }
 
-export function tenderFrame(gear: SingleLeadingGear = g, redSprings = false) {
+function frameDeck(gear: SingleLeadingGear) {
+  return gear === P32
+    ? []
+    : [
+        box(
+          front,
+          -1.34,
+          floor - 0.06,
+          g.tenderFront - front,
+          2.68,
+          0.06,
+          c.red,
+        ),
+        box(g.rear, -1.28, 1.04, rear - g.rear, 2.56, 0.15, c.red),
+      ];
+}
+export function tenderFrame(
+  gear: SingleLeadingGear = g,
+  redSprings = false,
+  open = false,
+) {
   return g3Part(
     'tender-frame',
     [
       ...axles(gear.tenderAxles, gear.tenderRadius, 1.15),
-      ...[-1, 1].flatMap((s) => tenderSide(s, gear, redSprings)),
-      ...(gear === P32
-        ? []
-        : [
-            box(
-              front,
-              -1.34,
-              floor - 0.06,
-              g.tenderFront - front,
-              2.68,
-              0.06,
-              c.red,
-            ),
-            box(g.rear, -1.28, 1.04, rear - g.rear, 2.56, 0.15, c.red),
-          ]),
+      ...[-1, 1].flatMap((s) => tenderSide(s, gear, redSprings, open)),
+      ...frameDeck(gear),
       box(gear.tenderFront - 0.354, -0.13, 0.91, 0.63, 0.26, 0.12, c.black),
     ],
     'tender',

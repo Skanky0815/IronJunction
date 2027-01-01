@@ -1,3 +1,4 @@
+import { ruhrBand } from './p1-lining';
 import { fireboxBackhead } from './cab-interior';
 import { point } from './modular/assembly';
 import { box, tube } from './platform-primitives';
@@ -9,20 +10,28 @@ const CROWN = G3_TOP - G3.fireboxHalf;
 const RINGS = [G3.fireboxFront + 0.04, 2.2, 3.25, 4.3, G3.smokeboxRear - 0.04];
 export const G3_SAND_LID_Z = G3_TOP + 0.21;
 
-export function g3Boiler() {
+export function g3Boiler(railDistance = G3.boilerRadius + 0.1, g41 = false) {
   return [
     g3Part('boiler', barrel()),
-    g3Part('boiler-bands', bands()),
+    g3Part('boiler-bands', bands(g41)),
     g3Part('firebox', firebox()),
     g3Part('firebox-rivets', [-1, 1].flatMap(rivets)),
     g3Part('backhead', [backhead()]),
     g3Part('ashpan', ashpan()),
     ...g3Smokebox(),
     g3Part('steam-dome', dome()),
-    g3Part('sand-box', sandBox()),
-    g3Part('sand-lid', sandLid()),
+    g3Part(
+      'sand-box',
+      g41
+        ? [box(G3.sandX - 0.35, -0.34, G3_TOP - 0.1, 0.7, 0.68, 0.31, G3.green)]
+        : sandBox(),
+    ),
+    g3Part('sand-lid', sandLid(g41)),
     g3Part('safety-valve', safetyValve()),
-    g3Part('boiler-handrails', [-1, 1].flatMap(handrail)),
+    g3Part(
+      'boiler-handrails',
+      [-1, 1].flatMap((s) => handrail(s, railDistance)),
+    ),
     g3Part('feed-pipes', [-1, 1].flatMap(feedPipe)),
   ];
 }
@@ -38,7 +47,15 @@ function barrel() {
   ];
 }
 
-function bands() {
+function bands(lined: boolean) {
+  if (lined)
+    return RINGS.flatMap((x) =>
+      ruhrBand(
+        (u) => point(u, 0, G3.boilerZ),
+        Math.max(G3.fireboxFront + 0.06, Math.min(x, G3.smokeboxRear - 0.054)),
+        G3.boilerRadius + 0.014,
+      ),
+    );
   return RINGS.map((x) =>
     tube(
       point(x, 0, G3.boilerZ),
@@ -151,11 +168,13 @@ function sandBox() {
   );
 }
 
-function sandLid() {
+function sandLid(square: boolean) {
   const x = G3.sandX,
     z = G3_SAND_LID_Z;
   return [
-    tube(point(x, 0, z), point(x, 0, z + 0.04), 0.36, G3.green),
+    square
+      ? box(x - 0.37, -0.36, z, 0.74, 0.72, 0.04, G3.green)
+      : tube(point(x, 0, z), point(x, 0, z + 0.04), 0.36, G3.green),
     tube(point(x, 0, z + 0.04), point(x, 0, z + 0.1), 0.06, G3.brass),
   ];
 }
@@ -168,8 +187,8 @@ function safetyValve() {
   );
 }
 
-function handrail(s: number) {
-  const y = s * (G3.boilerRadius + 0.1),
+function handrail(s: number, distance: number) {
+  const y = s * distance,
     z = G3.boilerZ + 0.42,
     from = G3.cabFront + 0.1,
     to = G3.smokeboxFront - 0.12;
@@ -178,7 +197,11 @@ function handrail(s: number) {
     ...[from + 0.3, 2.0, 3.4, to - 0.2].map((x) =>
       tube(
         point(x, y, z),
-        point(x, s * (G3.boilerRadius - 0.04), z - 0.06),
+        point(
+          x,
+          s * Math.min(distance - 0.09, G3.boilerRadius - 0.04),
+          z - 0.06,
+        ),
         0.014,
         G3.black,
       ),

@@ -74,6 +74,7 @@ const LOCOMOTIVES = new Set([
   'g72',
   'g1',
   'g2',
+  'g41',
   'g51',
   'g73',
   'g82',

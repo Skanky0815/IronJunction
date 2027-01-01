@@ -471,6 +471,24 @@ describe('Fahrzeugbeschaffung', () => {
     expect(validateSave(s)).toEqual(s);
   });
 
+  it('trennt die Nummern der gekauften G 4.1 und der Streckenloks', () => {
+    const s = rich();
+    const model = 'Preußische G 4.1';
+    expect(classAssignment(s, model).number).toBe('G 4.1 · 4105');
+    const orders = [buy(s, model), buy(s, model)];
+    applyCommand(s, { type: 'requestFreight' });
+    orders.forEach(({ id }, i) => {
+      expect(s.vehicles[id]).toMatchObject({
+        model,
+        length: 15.508,
+        water: 12000,
+        fuel: 5000,
+        number: 'G 4.1 · ' + (4104 + 2 * i),
+      });
+    });
+    expect(validateSave(s)).toEqual(s);
+  });
+
   it('trennt die Nummern der gekauften G 2 und der Streckenloks', () => {
     const s = rich();
     const model = 'Preußische G 2';

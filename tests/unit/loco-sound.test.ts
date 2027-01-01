@@ -78,6 +78,7 @@ describe('Klänge der Dampflok', () => {
   it.each([
     ['Preußische G 1', 1.35],
     ['Preußische G 2', 1.58],
+    ['Preußische G 4.1', 1.34],
     ['Preußische G 5.1', 1.35],
   ] as const)(
     'spielt %s mit vier Güterzugschlägen je Radumdrehung',

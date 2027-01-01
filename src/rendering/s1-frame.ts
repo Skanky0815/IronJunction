@@ -7,6 +7,7 @@ import { compoundBoard, compoundCylinder } from './p32-compound';
 import {
   S1,
   G1,
+  G41,
   G51,
   G2,
   P1,
@@ -43,7 +44,7 @@ export function s1Wheels(
         (phase * g.radius) / r,
         !moving,
         driven
-          ? g === G1 || g === G51
+          ? g === G1 || g === G41 || g === G51
             ? 14
             : g === P1 || g === G2
               ? 16
@@ -70,7 +71,7 @@ export function s1RodPoints(
   phase: number,
   g: SingleLeadingGear = S1,
 ) {
-  if (g === G51) return goodsPoints(s, phase + S1_REST);
+  if (g === G51 || g === G41) return goodsPoints(s, phase + S1_REST, g);
   const rotation = phase + S1_REST;
   const a = g81Phase(s, rotation),
     crank = g.stroke / 2;
@@ -89,7 +90,7 @@ export function s1RodPoints(
 }
 
 function rods(s: number, rotation: number, g: SingleLeadingGear) {
-  if (g === G51) return goodsRods(s, rotation + S1_REST);
+  if (g === G51 || g === G41) return goodsRods(s, rotation + S1_REST, g);
   const { rear, pin, shoe } = s1RodPoints(s, rotation, g);
   const y = shoe.y,
     drive = g === P32 || g === G1 || g === G2 ? rear : pin;
@@ -276,7 +277,9 @@ export function brakes(s: number, g: SingleLeadingGear) {
         0.08,
         0.18,
         0.4,
-        g === P1 || g === G1 || g === G2 || g === G51 ? c.red : c.black,
+        g === P1 || g === G1 || g === G2 || g === G41 || g === G51
+          ? c.red
+          : c.black,
       ),
     ]),
   ];
@@ -328,7 +331,9 @@ export function driverSprings(s: number, g: SingleLeadingGear) {
         1.02 - i * 0.16,
         0.13,
         0.04,
-        g === P1 || g === G1 || g === G2 || g === G51 ? c.red : c.darkRed,
+        g === P1 || g === G1 || g === G2 || g === G41 || g === G51
+          ? c.red
+          : c.darkRed,
       ),
     ),
     box(x - 0.075, y - 0.08, 0.34, 0.15, 0.16, 0.35, c.red),

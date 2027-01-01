@@ -12,17 +12,7 @@ import { G3_LAMP_Z } from './g3-anchors';
 export function g3Frame(rotation = 0, region: G3Region = 'preussen'): Part[] {
   const radius = g3Radius(region);
   return [
-    ...[-1, 1].map((s) => g3Part(`frame-plate:${s}`, plate(s))),
-    g3Part('frame-crossmembers', crossmembers()),
-    g3Part('driving-axles', axles(G3.axles, radius)),
-    g3Part(
-      'axle-boxes',
-      G3.axles.flatMap((x) => axleBoxes(x, radius)),
-    ),
-    g3Part('cab-handles', [-1, 1].map(grabHandle)),
-    g3Part('drawbar-beam', drawbarBeam()),
-    g3Part('rail-guards', railGuards()),
-    ...g3RunningBoard(),
+    ...g3EngineFrame(radius),
     ...g3Wheels(G3.axles, radius, 'engine', true, rotation),
     ...g3TenderChassis(
       (rotation * radius) / G3.tenderRadius,
@@ -32,15 +22,34 @@ export function g3Frame(rotation = 0, region: G3Region = 'preussen'): Part[] {
   ];
 }
 
-function plate(s: number) {
+export function g3EngineFrame(
+  radius: number,
+  xs = G3.axles,
+  edgeHeight?: number,
+) {
+  return [
+    ...[-1, 1].map((s) => g3Part(`frame-plate:${s}`, plate(s, xs))),
+    g3Part('frame-crossmembers', crossmembers()),
+    g3Part('driving-axles', axles(xs, radius)),
+    g3Part(
+      'axle-boxes',
+      xs.flatMap((x) => axleBoxes(x, radius)),
+    ),
+    g3Part('cab-handles', [-1, 1].map(grabHandle)),
+    g3Part('drawbar-beam', drawbarBeam()),
+    g3Part('rail-guards', railGuards()),
+    ...g3RunningBoard(xs, edgeHeight),
+  ];
+}
+function plate(s: number, xs: number[]) {
   const y = s * 0.57 - 0.07,
     from = G3.frameRear,
     to = G3.cylinderRear - 0.05;
-  const gaps = G3.axles.map((x) => [x - 0.3, x + 0.3]);
+  const gaps = xs.map((x) => [x - 0.3, x + 0.3]);
   const lower = [from, ...gaps.flat(), to];
   return [
     box(from, y, 0.86, to - from, 0.14, G3.deckZ - 0.86, G3.red),
-    ...cabSupport(s),
+    ...cabSupport(s, xs[0]),
     ...Array.from({ length: lower.length / 2 }, (_, i) => {
       const a = lower[i * 2],
         b = lower[i * 2 + 1];
@@ -50,9 +59,9 @@ function plate(s: number) {
   ];
 }
 
-function cabSupport(s: number) {
+function cabSupport(s: number, x: number) {
   const rear = G3.frameRear,
-    front = G3.axles[0] - 0.3,
+    front = x - 0.3,
     y = s * 0.57;
   const at = (x: number, z: number) => point(x, y + s * 0.08, z);
   return [

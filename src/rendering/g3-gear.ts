@@ -1,3 +1,4 @@
+import { ruhrBand } from './p1-lining';
 import { allanGear } from './g3-allan';
 import { flatRod } from './flat-rod';
 import { t11CrossheadGuide, t11CrossheadShoe } from './t11-crosshead';
@@ -18,8 +19,7 @@ export function g3Gear(rotation = 0, region: G3Region = 'preussen') {
       ? allanGear(rotation)
       : [g3Part('inside-motion', insideMotion())]),
     ...[-1, 1].flatMap((s) => [
-      g3Part(`cylinders:${s}`, cylinder(s)),
-      g3Part(`crosshead-guide:${s}`, t11CrossheadGuide(s, G3_CROSSHEAD)),
+      ...g3Cylinders(s),
       ...g3RunningGear(s, rotation),
     ]),
   ];
@@ -45,7 +45,7 @@ const CYLINDER_PROFILE: [number, number][] = [
   [LENGTH + 0.09, 0],
 ];
 
-function cylinder(s: number) {
+function cylinder(s: number, lined: boolean) {
   const y = s * Y,
     z = G3_MOTION.pistonZ,
     rear = G3.cylinderRear;
@@ -58,9 +58,7 @@ function cylinder(s: number) {
       G3.green,
     ),
     ...lengthRevolve(rear, y, z, CYLINDER_PROFILE.slice(3), G3.black),
-    ...[rear + 0.02, G3.cylinderFront - 0.05].map((x) =>
-      tube(point(x, y, z), point(x + 0.03, y, z), BORE + 0.05, G3.lining),
-    ),
+    ...cylinderBands(y, z, lined),
     box(
       rear + 0.08,
       s > 0 ? 0.62 : -0.92,
@@ -74,6 +72,17 @@ function cylinder(s: number) {
   ];
 }
 
+function cylinderBands(y: number, z: number, lined: boolean) {
+  const at = (x: number) => point(x, y, z);
+  return [
+    G3.cylinderRear + 0.02,
+    G3.cylinderFront - (lined ? 0.066 : 0.05),
+  ].flatMap((x) =>
+    lined
+      ? ruhrBand(at, x, BORE + 0.044)
+      : [tube(at(x), at(x + 0.03), BORE + 0.05, G3.lining)],
+  );
+}
 function coupling(s: number, rotation: number) {
   const pins = G3.axles.map((x) => g3Pin(x, s, rotation));
   return [
@@ -117,4 +126,11 @@ function insideMotion() {
       G3.gearSteel,
     ),
   );
+}
+
+export function g3Cylinders(s: number, lined = false) {
+  return [
+    g3Part(`cylinders:${s}`, cylinder(s, lined)),
+    g3Part(`crosshead-guide:${s}`, t11CrossheadGuide(s, G3_CROSSHEAD)),
+  ];
 }

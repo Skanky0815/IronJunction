@@ -17,6 +17,8 @@ import type { Plaque } from './loco-plate-lettering';
 import { attachG3Animation } from './g3-animation';
 import {
   placedS1Parts,
+  placedG41Parts,
+  placedG41MovingParts,
   placedG51Parts,
   placedG51MovingParts,
   placedG2Parts,
@@ -86,7 +88,14 @@ export const G51_PLAQUES: Plaque[] = [
   ['cab', -0.46 + singleLeading.g51.cabShift, 1.357, 1.547],
   ['emblem', -4.1 + S1.half - singleLeading.g51.half, 1.345, 1.93],
 ];
+export const G41_PLAQUES: Plaque[] = [
+  ['front', 6.116, 0.735, 2.175],
+  ['emblem', -0.414, 1.355, 2],
+  ['cab', -0.414, 1.355, 1.65],
+  ['emblem', -4.1 + S1.half - singleLeading.g41.half, 1.345, 1.93],
+];
 const assemblies = {
+  g41: [placedG41Parts, placedG41MovingParts],
   g51: [placedG51Parts, placedG51MovingParts],
   g2: [placedG2Parts, placedG2MovingParts],
   g1: [placedG1Parts, placedG1MovingParts],
@@ -130,23 +139,25 @@ export function createS1(
 
 function plaques(variant: G3Variant, key: keyof typeof assemblies) {
   const plates: Plaque[] =
-    key === 'g51'
-      ? G51_PLAQUES
-      : key === 'g2'
-        ? G2_PLAQUES
-        : key === 'g1'
-          ? G1_PLAQUES
-          : key === 'p31m'
-            ? g81Signs(S1_PLAQUES, 'mecklenburg')
-            : key === 'p2m'
-              ? p2mSigns(P2_PLAQUES)
-              : key === 'p1'
-                ? P1_PLAQUES
-                : key === 'p2'
-                  ? P2_PLAQUES
-                  : key === 'p32'
-                    ? P32_PLAQUES
-                    : S1_PLAQUES;
+    key === 'g41'
+      ? G41_PLAQUES
+      : key === 'g51'
+        ? G51_PLAQUES
+        : key === 'g2'
+          ? G2_PLAQUES
+          : key === 'g1'
+            ? G1_PLAQUES
+            : key === 'p31m'
+              ? g81Signs(S1_PLAQUES, 'mecklenburg')
+              : key === 'p2m'
+                ? p2mSigns(P2_PLAQUES)
+                : key === 'p1'
+                  ? P1_PLAQUES
+                  : key === 'p2'
+                    ? P2_PLAQUES
+                    : key === 'p32'
+                      ? P32_PLAQUES
+                      : S1_PLAQUES;
   return plates.filter(([, x]) =>
     variant === 'engine'
       ? x > S1.joint
@@ -188,6 +199,8 @@ export function createP32(
 ) {
   return createS1(materials, angle, side, variant, number, 'p32');
 }
+export const createG41: typeof createP2 = (m, a, s, v, n = 'G 4.1 · 4104') =>
+  createS1(m, a, s, v, n, 'g41');
 export const createG51: typeof createP2 = (m, a, s, v, n = 'G 5.1 · 4107') =>
   createS1(m, a, s, v, n, 'g51');
 export const createG2: typeof createP2 = (m, a, s, v, n = 'G 2 · 4102') =>

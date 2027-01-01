@@ -1,7 +1,18 @@
 import { engineExtension } from '../shared/g12-geometry';
 import { g12 } from './g12-spec';
 import { g12DisplayOffset } from './g12-model';
-import { S1, G1, G2, G51, P1, P2, P2M, P32 } from '../shared/s1-geometry';
+import {
+  type SingleLeadingGear,
+  S1,
+  G1,
+  G2,
+  G41,
+  G51,
+  P1,
+  P2,
+  P2M,
+  P32,
+} from '../shared/s1-geometry';
 import {
   S3,
   S4,
@@ -70,6 +81,7 @@ type Model =
   | 'p31'
   | 'g1'
   | 'g2'
+  | 'g41'
   | 'g51'
   | 'p1'
   | 'p2'
@@ -87,6 +99,16 @@ const singleLeadingExtent = {
   half: [1.47, 1.52],
   height: [S1.chimney.z, S1.water.z + 0.035],
 };
+function singleExtent(g: SingleLeadingGear) {
+  return {
+    ...singleLeadingExtent,
+    front: g.half,
+    joint: g.joint,
+    tender: g.tenderFront,
+    offset: (part: 'engine' | 'tender') => s1DisplayOffset(part, g),
+    height: [g.chimney.z, g.water.z + 0.035],
+  };
+}
 function tenExtent(g: typeof S10) {
   return {
     front: g.half,
@@ -101,62 +123,14 @@ function tenExtent(g: typeof S10) {
 const extents = {
   s1: singleLeadingExtent,
   p31: singleLeadingExtent,
-  g1: {
-    ...singleLeadingExtent,
-    front: G1.half,
-    joint: G1.joint,
-    tender: G1.tenderFront,
-    offset: (part: 'engine' | 'tender') => s1DisplayOffset(part, G1),
-    height: [G1.chimney.z, G1.water.z + 0.035],
-  },
-  g2: {
-    ...singleLeadingExtent,
-    front: G2.half,
-    joint: G2.joint,
-    tender: G2.tenderFront,
-    offset: (part: 'engine' | 'tender') => s1DisplayOffset(part, G2),
-    height: [G2.chimney.z, G2.water.z + 0.035],
-  },
-  g51: {
-    ...singleLeadingExtent,
-    front: G51.half,
-    joint: G51.joint,
-    tender: G51.tenderFront,
-    offset: (part: 'engine' | 'tender') => s1DisplayOffset(part, G51),
-    height: [G51.chimney.z, G51.water.z + 0.035],
-  },
-  p1: {
-    ...singleLeadingExtent,
-    front: P1.half,
-    joint: P1.joint,
-    tender: P1.tenderFront,
-    offset: (part: 'engine' | 'tender') => s1DisplayOffset(part, P1),
-    height: [P1.chimney.z, P1.water.z + 0.035],
-  },
-  p2: {
-    ...singleLeadingExtent,
-    front: P2.half,
-    joint: P2.joint,
-    tender: P2.tenderFront,
-    offset: (part: 'engine' | 'tender') => s1DisplayOffset(part, P2),
-    height: [P2.chimney.z, P2.water.z + 0.035],
-  },
-  p2m: {
-    ...singleLeadingExtent,
-    front: P2M.half,
-    joint: P2M.joint,
-    tender: P2M.tenderFront,
-    offset: (part: 'engine' | 'tender') => s1DisplayOffset(part, P2M),
-    height: [P2M.chimney.z, P2M.water.z + 0.035],
-  },
-  p32: {
-    ...singleLeadingExtent,
-    front: P32.half,
-    joint: P32.joint,
-    tender: P32.tenderFront,
-    offset: (part: 'engine' | 'tender') => s1DisplayOffset(part, P32),
-    height: [P32.chimney.z, P32.water.z + 0.035],
-  },
+  g1: singleExtent(G1),
+  g2: singleExtent(G2),
+  g41: singleExtent(G41),
+  g51: singleExtent(G51),
+  p1: singleExtent(P1),
+  p2: singleExtent(P2),
+  p2m: singleExtent(P2M),
+  p32: singleExtent(P32),
   p42: {
     front: P42.half,
     joint: P42.joint,
