@@ -92,9 +92,10 @@ function atDoor(task: Task, t: number, loading: boolean) {
   const offset = face * (horse ? 2.5 : v.brakeCab ? -0.35 : 0);
   const parts = animalTransfer(
     horse,
-    q * 23.999,
+    task.still && !horse ? 6 : q * 23.999,
     loading,
     rail + (horse ? 1.26 : 1.29),
+    task.still,
   );
   return parts.map((part) => ({
     ...part,

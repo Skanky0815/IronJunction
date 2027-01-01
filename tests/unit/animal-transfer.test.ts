@@ -5,6 +5,27 @@ import { transform } from '../../src/rendering/modular/assembly';
 
 describe('Viehumschlag', () => {
   it.each([true, false])(
+    'hält das Gatter beim Durchgang offen (Beladen %s)',
+    (load) => {
+      const end = animalRamp(false, 1.3).end;
+      let passages = 0;
+      for (let t = 0; t < 24; t += 0.5) {
+        const parts = animalTransfer(false, t, load, 1.3);
+        expect(parts.some((q) => q.id === 'stock:waiting:0')).toBe(
+          load ? t < 12 : t >= 12,
+        );
+        const sheep = parts.find((q) => q.id === 'stock:sheep:0')!;
+        if (Math.abs(sheep.position.y - end) >= 1) continue;
+        passages++;
+        for (const side of ['left', 'right'])
+          expect(
+            parts.find((q) => q.id === 'stock:gate:' + side)!.angle,
+          ).toBeCloseTo(Math.PI / 2);
+      }
+      expect(passages).toBeGreaterThan(0);
+    },
+  );
+  it.each([true, false])(
     'führt Tiere über den Übergang in beide Richtungen (Pferde %s)',
     (horses) => {
       const ramp = animalRamp(horses, 1.3);

@@ -1,3 +1,4 @@
+import { sheepYard, feedRun } from './animal-yard';
 import { animalRamp, rampPart, type AnimalRamp } from './animal-ramp';
 import {
   point as p,
@@ -156,11 +157,18 @@ function horse(w: Walk) {
   ];
 }
 
-function flock(w: Walk) {
+function flock(w: Walk, elapsed: number, still: boolean) {
   const at = p(-1.18, w.ramp.end - 0.59);
   const pose = brakemanPose();
-  pose.hands[1] = p(0.47, 0.26, 1.25 + 0.125 * Math.sin(w.path * 4));
+  pose.hands[1] = p(
+    0.47,
+    0.26,
+    1.25 + (still ? 0 : 0.125 * Math.sin(w.path * 4)),
+  );
   return [
+    ...sheepYard(w.ramp.end, w.y - w.ramp.end),
+    ...feedRun(w.ramp.end, elapsed * 0.5),
+    ...waitingPair(w, elapsed),
     sheep(w, 0),
     sheep({ ...w, y: w.y + 0.265 * w.dir, path: w.path + 0.265 }, 1),
     ...placedPersonnel('brakeman', at, Math.atan2(w.y - at.y, 1.18), pose),
@@ -172,12 +180,27 @@ export function animalTransfer(
   elapsed: number,
   loading: boolean,
   rise: number,
+  still = false,
 ): PlacedPart[] {
   const ramp = animalRamp(horses, rise);
   const dir = loading ? -1 : 1;
   const inside = horses ? 0.275 : 0;
-  const path = ((elapsed % 12) / 12) * (ramp.end + 1.25 - inside);
-  const y = loading ? ramp.end + 1.25 - path : inside + path;
+  const outside = ramp.end + (horses ? 1.25 : 2.12);
+  const path = ((elapsed % 12) / 12) * (outside - inside);
+  const y = loading ? outside - path : inside + path;
   const walk = { ramp, dir, angle: (dir * Math.PI) / 2, path, y };
-  return [rampPart(ramp), ...(horses ? horse(walk) : flock(walk))];
+  return [
+    rampPart(ramp),
+    ...(horses ? horse(walk) : flock(walk, elapsed, still)),
+  ];
+}
+
+function waitingPair(w: Walk, elapsed: number) {
+  if (w.dir < 0 ? elapsed >= 12 : elapsed < 12) return [];
+  const distance = Math.min(1.34, Math.abs(elapsed - 12) * 0.74);
+  const waiting = { ...w, y: w.ramp.end + 2.12 + distance, path: distance };
+  return [0, 1].map((i) => ({
+    ...sheep({ ...waiting, y: waiting.y + i * 0.265 * w.dir }, i),
+    id: 'stock:waiting:' + i,
+  }));
 }

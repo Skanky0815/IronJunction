@@ -207,7 +207,7 @@ const motion =
     : undefined;
 function materialDetail(frame: FrameDraw, o: CargoOrder) {
   if (
-    !['Schienen', 'Gebrannter Kalk', 'Schotter', 'Kalkstein'].includes(
+    !['Vieh', 'Schienen', 'Gebrannter Kalk', 'Schotter', 'Kalkstein'].includes(
       o.commodity,
     )
   )
