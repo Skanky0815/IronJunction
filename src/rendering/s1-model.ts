@@ -3,6 +3,7 @@ import {
   G51,
   S1,
   goodsShift,
+  G2,
   P1,
   P2,
   P2M,
@@ -96,10 +97,12 @@ function endPoints(end: number, g: SingleLeadingGear) {
   return points;
 }
 
-const early = (g: SingleLeadingGear) => g === P1 || g === P2 || g === P2M;
+const early = (g: SingleLeadingGear) =>
+  g === G2 || g === P1 || g === P2 || g === P2M;
 const shift = (g: SingleLeadingGear) => P32.half - g.half;
 function shuntModel(gear: SingleLeadingGear) {
   if (gear === G51) return 'Preußische G 5.1';
+  if (gear === G2) return 'Preußische G 2';
   if (gear === G1) return 'Preußische G 1';
   if (gear === P31M) return 'Mecklenburgische P 3.1';
   if (gear === P2M) return 'Mecklenburgische P 2';
@@ -185,7 +188,7 @@ function anchors(
   const frame: Record<string, Vec3> = engine
     ? {
         'motion:drive-axle': point(
-          gear.drivers[gear === P32 || gear === G1 ? 0 : 1],
+          gear.drivers[gear === P32 || gear === G1 || gear === G2 ? 0 : 1],
           0,
           gear.radius,
         ),
@@ -207,10 +210,7 @@ function anchors(
   };
 }
 
-export const isS1MovingPart = ({ id }: { id: string }) =>
-  /:(spokes|counterweight|water-lid|sand-lid|smokebox-door)$|:(tender-door|coupling-rods|connecting-rod|eccentric):/.test(
-    id,
-  );
+export { isS1MovingPart } from './s1-running-anchors';
 
 function tenderComponents(
   variant: G3Variant,
@@ -220,19 +220,17 @@ function tenderComponents(
 ) {
   if (gear === G1) return g1Tender(variant, m, moving);
   const base = gear === G51 ? S1 : early(gear) ? P32 : gear;
-  const red = gear === G51 || gear === P1;
+  const red = gear === G51 || gear === P1 || gear === G2;
   const parts: Part[] = moving ? [] : [tenderFrame(base, red)];
   if (variant !== 'chassis') {
     parts.push(waterLid(m.water, base), ...tenderDoors(m.tenderDoors, base));
     if (!moving) parts.push(...tenderBody(base, red, gear === G51));
   }
   if (!early(gear) && gear !== G51) return parts;
+  const dx = gear === G51 ? goodsShift : shift(gear);
   return parts.map((p) => ({
     ...p,
-    origin: {
-      ...p.origin,
-      x: p.origin.x + (gear === G51 ? goodsShift : shift(gear)),
-    },
+    origin: { ...p.origin, x: p.origin.x + dx },
   }));
 }
 function components(
@@ -375,6 +373,10 @@ export const placedG51MovingParts = (
   m: S1Motion,
   v: G3Variant,
 ) => placedG51Parts(angle, v, m, true).filter((p) => p.shapes.length);
+export const placedG2Parts: typeof placedP2Parts = (a, v, m, moving) =>
+  placedS1Parts(a, v, m, moving, 'g2');
+export const placedG2MovingParts = (angle: number, m: S1Motion, v: G3Variant) =>
+  placedG2Parts(angle, v, m, true).filter((p) => p.shapes.length);
 export const placedG1Parts: typeof placedP2Parts = (a, v, m, moving) =>
   placedS1Parts(a, v, m, moving, 'g1');
 export const placedG1MovingParts = (angle: number, m: S1Motion, v: G3Variant) =>

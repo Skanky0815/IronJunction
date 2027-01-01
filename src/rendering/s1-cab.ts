@@ -102,6 +102,35 @@ export function ruhrPanel(s: number) {
   );
 }
 
+function marschSide(s: number) {
+  const high = 3.07,
+    low = 2.32;
+  const wall = (x: number, w: number, z: number, h: number) =>
+    box(x, s * 1.33 - 0.02, z, w, 0.04, h, c.green);
+  return g3Part('cab-side:' + s, [
+    ...ruhrPanel(s),
+    wall(-1.04, 1.486, 1.23, low - 1.23),
+    wall(-1.04, 1.486, high, 3.49 - cabDrop - high),
+    wall(-1.04, 0.08, low, high - low),
+    wall(-0.6, 0.48, low, high - low),
+    wall(0.24, 0.206, low, high - low),
+    ...[-0.96, -0.12].flatMap((x) =>
+      windowCorners(x, s, false, high, low, 0.36),
+    ),
+    {
+      ...box(-0.12, s * 1.33 - 0.005, low, 0.36, 0.01, high - low, c.glass),
+      alpha: CAB_GLASS_ALPHA,
+    },
+    box(-1.06, s * 1.35 - 0.02, 2.18, 1.52, 0.04, 0.04, c.greenLight),
+    tube(
+      point(-1.075, s * 1.35, 1.2),
+      point(-1.075, s * 1.35, 3.32),
+      0.027,
+      c.green,
+    ),
+  ]);
+}
+
 function ruhrSide(s: number) {
   const high = 3.08,
     low = 2.27;
@@ -124,9 +153,11 @@ function ruhrSide(s: number) {
   ]);
 }
 
-export function cabSides(passenger = false, ruhr = false) {
+export function cabSides(passenger = false, ruhr = false, marsch = false) {
   return [
-    ...[-1, 1].map((s) => (ruhr ? ruhrSide(s) : side(s, passenger))),
+    ...[-1, 1].map((s) =>
+      marsch ? marschSide(s) : ruhr ? ruhrSide(s) : side(s, passenger),
+    ),
     g3Part('whistle', [
       tube(
         point(0.56, 0.2, 2.6),

@@ -10,9 +10,9 @@ export function ruhrBand(at: (x: number) => Vec3, x: number, radius: number) {
   ];
 }
 
-export function ruhrWheelPanel(x: number, s: number, z: number) {
+export function ruhrWheelPanel(x: number, s: number, z: number, sill = 1.335) {
   const radius = z + 0.02,
-    angle = Math.asin((1.335 - z) / radius);
+    angle = Math.asin((sill - z) / radius);
   const arc = Array.from({ length: 11 }, (_, i) => {
     const a = angle + ((Math.PI - 2 * angle) * i) / 10;
     return [x + radius * Math.cos(a), z + radius * Math.sin(a)];

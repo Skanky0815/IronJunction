@@ -94,6 +94,7 @@ export function cityNumber(
     regionalPassengerNumber(key, offset) ?? alsaceGoodsNumber(key, offset);
   const number = regional ?? alsaceNumber(key, offset);
   if (number) return number;
+  if (key === 'g2') return 'G 2 · ' + (4102 + offset);
   if (key === 'g51') return 'G 5.1 · ' + (4107 + offset);
   if (key === 'g1') return 'G 1 · ' + (4101 + offset);
   if (key === 'g71') return 'G 7.1 · ' + (4419 + offset);

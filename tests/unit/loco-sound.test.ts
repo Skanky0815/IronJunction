@@ -75,9 +75,13 @@ describe('Klänge der Dampflok', () => {
     expect(heard.beatsPerTurn).toBe(6);
     expect(heard.beatMeters).toBeCloseTo((Math.PI * 1.98) / 6);
   });
-  it.each(['Preußische G 1', 'Preußische G 5.1'])(
+  it.each([
+    ['Preußische G 1', 1.35],
+    ['Preußische G 2', 1.58],
+    ['Preußische G 5.1', 1.35],
+  ] as const)(
     'spielt %s mit vier Güterzugschlägen je Radumdrehung',
-    (model) => {
+    (model, diameter) => {
       const { state, id } = standingLoco();
       state.vehicles[id].model = model;
       const eye = vehiclePoses(state).find((p) => p.id === id)!;
@@ -86,7 +90,7 @@ describe('Klänge der Dampflok', () => {
       )!;
       expect(heard.kind).toBe('goods');
       expect(heard.beatsPerTurn).toBe(4);
-      expect(heard.beatMeters).toBeCloseTo((Math.PI * 1.35) / 4);
+      expect(heard.beatMeters).toBeCloseTo((Math.PI * diameter) / 4);
     },
   );
   it('spielt die P 10 mit sechs Schnellzugschlägen je Radumdrehung', () => {

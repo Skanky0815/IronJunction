@@ -189,6 +189,31 @@ export const G1 = {
   valve: { x: 1.82, y: 0, z: 3.61 },
   sand: { x: 1.82, y: 1.073, z: 1.565 },
 };
+const marschHalf = 14.97 / 2;
+const marschShift = P32.half - marschHalf;
+const marschJoint = P32.joint + marschShift;
+export const G2 = {
+  ...P1,
+  layout: 'B1 n2',
+  length: 2 * marschHalf,
+  half: marschHalf,
+  front: marschHalf - 0.65,
+  rear: 0.65 - marschHalf,
+  joint: marschJoint,
+  tenderFront: marschJoint - 0.1,
+  engineCenter: (marschHalf + marschJoint) / 2,
+  tenderCenter: P32.tenderCenter + marschShift,
+  drivers: [2.68, 4.62],
+  leading: undefined,
+  leadingRadius: 0,
+  trailing: 0.15,
+  trailingRadius: 0.565,
+  cylinder: { ...P1.cylinder, z: 0.48 },
+  tenderAxles: P32.tenderAxles.map((x) => x + marschShift),
+  water: { ...P32.water, x: P32.water.x + marschShift },
+  coal: { ...P32.coal, x: P32.coal.x + marschShift },
+  sand: { ...P1.sand, x: 3.58 },
+};
 const goodsHalf = 15.99 / 2;
 export const goodsShift = S1.half - goodsHalf;
 const goodsBoiler = 2.03;
@@ -221,6 +246,7 @@ export const G51 = {
 };
 export const singleLeading = {
   g51: G51,
+  g2: G2,
   g1: G1,
   p31m: P31M,
   s1: S1,

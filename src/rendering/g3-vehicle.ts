@@ -1,7 +1,7 @@
 import { engineExtension } from '../shared/g12-geometry';
 import { g12 } from './g12-spec';
 import { g12DisplayOffset } from './g12-model';
-import { S1, G1, G51, P1, P2, P2M, P32 } from '../shared/s1-geometry';
+import { S1, G1, G2, G51, P1, P2, P2M, P32 } from '../shared/s1-geometry';
 import {
   S3,
   S4,
@@ -69,6 +69,7 @@ type Model =
   | 's3'
   | 'p31'
   | 'g1'
+  | 'g2'
   | 'g51'
   | 'p1'
   | 'p2'
@@ -107,6 +108,14 @@ const extents = {
     tender: G1.tenderFront,
     offset: (part: 'engine' | 'tender') => s1DisplayOffset(part, G1),
     height: [G1.chimney.z, G1.water.z + 0.035],
+  },
+  g2: {
+    ...singleLeadingExtent,
+    front: G2.half,
+    joint: G2.joint,
+    tender: G2.tenderFront,
+    offset: (part: 'engine' | 'tender') => s1DisplayOffset(part, G2),
+    height: [G2.chimney.z, G2.water.z + 0.035],
   },
   g51: {
     ...singleLeadingExtent,

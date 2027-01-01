@@ -19,6 +19,8 @@ import {
   placedS1Parts,
   placedG51Parts,
   placedG51MovingParts,
+  placedG2Parts,
+  placedG2MovingParts,
   placedG1Parts,
   placedG1MovingParts,
   placedP1Parts,
@@ -69,6 +71,15 @@ export const G1_PLAQUES: Plaque[] = [
   ...P1_PLAQUES.slice(1, 3),
   ['emblem', -3.85, 1.305, 1.81],
 ];
+export const G2_PLAQUES: Plaque[] = [
+  ...P1_PLAQUES.slice(0, 3),
+  [
+    'emblem',
+    -4.235 + singleLeading.p32.half - singleLeading.g2.half,
+    1.348,
+    1.87,
+  ],
+];
 export const G51_PLAQUES: Plaque[] = [
   ['front', 6.35, 0.727, singleLeading.g51.boilerZ + 0.225],
   ['emblem', -0.46 + singleLeading.g51.cabShift, 1.357, 1.85],
@@ -77,6 +88,7 @@ export const G51_PLAQUES: Plaque[] = [
 ];
 const assemblies = {
   g51: [placedG51Parts, placedG51MovingParts],
+  g2: [placedG2Parts, placedG2MovingParts],
   g1: [placedG1Parts, placedG1MovingParts],
   p31m: [placedP31MParts, movingP31M],
   p2m: [placedP2MParts, movingP2M],
@@ -120,19 +132,21 @@ function plaques(variant: G3Variant, key: keyof typeof assemblies) {
   const plates: Plaque[] =
     key === 'g51'
       ? G51_PLAQUES
-      : key === 'g1'
-        ? G1_PLAQUES
-        : key === 'p31m'
-          ? g81Signs(S1_PLAQUES, 'mecklenburg')
-          : key === 'p2m'
-            ? p2mSigns(P2_PLAQUES)
-            : key === 'p1'
-              ? P1_PLAQUES
-              : key === 'p2'
-                ? P2_PLAQUES
-                : key === 'p32'
-                  ? P32_PLAQUES
-                  : S1_PLAQUES;
+      : key === 'g2'
+        ? G2_PLAQUES
+        : key === 'g1'
+          ? G1_PLAQUES
+          : key === 'p31m'
+            ? g81Signs(S1_PLAQUES, 'mecklenburg')
+            : key === 'p2m'
+              ? p2mSigns(P2_PLAQUES)
+              : key === 'p1'
+                ? P1_PLAQUES
+                : key === 'p2'
+                  ? P2_PLAQUES
+                  : key === 'p32'
+                    ? P32_PLAQUES
+                    : S1_PLAQUES;
   return plates.filter(([, x]) =>
     variant === 'engine'
       ? x > S1.joint
@@ -176,6 +190,8 @@ export function createP32(
 }
 export const createG51: typeof createP2 = (m, a, s, v, n = 'G 5.1 · 4107') =>
   createS1(m, a, s, v, n, 'g51');
+export const createG2: typeof createP2 = (m, a, s, v, n = 'G 2 · 4102') =>
+  createS1(m, a, s, v, n, 'g2');
 export const createG1: typeof createP2 = (m, a, s, v, n = 'G 1 · 4101') =>
   createS1(m, a, s, v, n, 'g1');
 export const createP1: typeof createP2 = (m, a, s, v, n = 'P 1 · 2101') =>

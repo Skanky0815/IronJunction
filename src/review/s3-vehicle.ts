@@ -34,6 +34,8 @@ export const p2MVehicle = () =>
   preview('Mecklenburgische P 2', 'p2m-60', 'P 2 · 60');
 export const g1Vehicle = () =>
   preview('Preußische G 1', 'g1-4101', 'G 1 · 4101');
+export const g2Vehicle = () =>
+  preview('Preußische G 2', 'g2-4102', 'G 2 · 4102');
 export const g51Vehicle = () =>
   preview('Preußische G 5.1', 'g51-4107', 'G 5.1 · 4107');
 export const p1Vehicle = () =>

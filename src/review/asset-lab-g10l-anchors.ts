@@ -8,6 +8,7 @@ import {
   placedS1Parts,
   placedP31Parts,
   placedG1Parts,
+  placedG2Parts,
   placedG51Parts,
   placedP1Parts,
   placedP2Parts,
@@ -119,6 +120,8 @@ function singleParts(asset: LabAsset) {
     return placedP2MParts;
   if (asset.kind.startsWith('g1-model:') || asset.kind === 'loco:g1')
     return placedG1Parts;
+  if (asset.kind.startsWith('g2-model:') || asset.kind === 'loco:g2')
+    return placedG2Parts;
   if (asset.kind.startsWith('g51-model:') || asset.kind === 'loco:g51')
     return placedG51Parts;
   if (asset.kind.startsWith('p1-model:') || asset.kind === 'loco:p1')

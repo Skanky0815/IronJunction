@@ -1,12 +1,20 @@
-import { G1, G51, P32, type SingleLeadingGear } from '../shared/s1-geometry';
+import {
+  G1,
+  G2,
+  G51,
+  P32,
+  type SingleLeadingGear,
+} from '../shared/s1-geometry';
 import { g81Phase } from './g81-motion-points';
 import { G3 as c, g3Part } from './g3-spec';
 import { point } from './modular/assembly';
 import { tube } from './platform-primitives';
 import { flatRod } from './flat-rod';
 import { ostbahnGear } from './g1-gear';
+import { marschValveGear } from './g2-running';
 
 export function insideGear(s: number, rotation: number, g: SingleLeadingGear) {
+  if (g === G2) return marschValveGear(s, rotation);
   if (g === G1) return ostbahnGear(s, rotation);
   const phase = g81Phase(s, rotation) + Math.PI / 2;
   const x = g.drivers[g === P32 ? 0 : 1];

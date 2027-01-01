@@ -5,6 +5,7 @@ import { placedP8Parts } from '../../src/rendering/p8-model';
 import { placedG3Parts } from '../../src/rendering/g3-model';
 import {
   placedG1Parts,
+  placedG2Parts,
   placedG51Parts,
   placedP1Parts,
   placedP2Parts,
@@ -53,6 +54,7 @@ it.each([
   ['Preußische S 7', placedS7Parts],
   ['Preußische P 6', placedP6Parts],
   ['Preußische G 1', placedG1Parts],
+  ['Preußische G 2', placedG2Parts],
   ['Preußische G 5.1', placedG51Parts],
   ['Preußische P 1', placedP1Parts],
   ['Preußische P 2', placedP2Parts],

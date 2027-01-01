@@ -3,7 +3,7 @@ import { hasG12Chassis, g12Region } from '../shared/g12-family';
 import { g12Extension } from '../shared/g12-geometry';
 import { g12 } from './g12-spec';
 import { createGameG12, gameG12Drawing } from './g12-drawing';
-import { S1, P31, G1, G51, P1, P2, P2M, P32 } from '../shared/s1-geometry';
+import { S1, P31, G1, G2, G51, P1, P2, P2M, P32 } from '../shared/s1-geometry';
 import {
   P41,
   VIIIV1,
@@ -26,6 +26,7 @@ import {
   createP31M,
   createP31,
   createG1,
+  createG2,
   createG51,
   createP1,
   createP2,
@@ -119,6 +120,7 @@ export function createWorldG3(materials: MaterialPalette) {
 
 const modelKeys = {
   'Preußische G 1': 'g1',
+  'Preußische G 2': 'g2',
   'Preußische G 5.1': 'g51',
   'Preußische P 1': 'p1',
   'Preußische P 2': 'p2',
@@ -164,6 +166,7 @@ const models = {
   p31: { draw: createP31, radius: P31.radius },
   p2m: { draw: createP2M, radius: P2M.radius },
   g1: { draw: createG1, radius: G1.radius },
+  g2: { draw: createG2, radius: G2.radius },
   g51: { draw: createG51, radius: G51.radius },
   p1: { draw: createP1, radius: P1.radius },
   p2: { draw: createP2, radius: P2.radius },

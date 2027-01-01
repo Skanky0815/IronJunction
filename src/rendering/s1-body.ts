@@ -1,7 +1,9 @@
+import { marschTop, marschPipes } from './g2-fittings';
 import { ruhrBand } from './p1-lining';
 import { compoundPipes } from './p32-compound';
 import {
   S1 as g,
+  G2,
   P1,
   P2,
   P2M,
@@ -104,10 +106,15 @@ function fittingsOnTop(
   compound: boolean,
   early: boolean,
   ruhr: boolean,
+  marsch: boolean,
 ) {
   return [
-    ruhr ? ruhrStack() : stack(early),
-    dome(passenger && !compound, early),
+    ...(marsch
+      ? marschTop()
+      : [
+          ruhr ? ruhrStack() : stack(early),
+          dome(passenger && !compound, early),
+        ]),
     compound ? { ...sandBox(), origin: point(-2.39, 0, 0) } : sandBox(),
     g3Part(
       'safety-valve',
@@ -180,10 +187,10 @@ function ruhrFloor() {
   ]);
 }
 
-export function cab(passenger: boolean, ruhr: boolean) {
+export function cab(passenger: boolean, ruhr: boolean, marsch = false) {
   const top = cabPoint(point(0, 0, -cabDrop));
   return [
-    ...cabSides(passenger, ruhr),
+    ...cabSides(passenger, ruhr, marsch),
     g3Part('cab-front', g3CabFront(c.deckZ + cabDrop), 'engine', top),
     g3Part('cab-roof', cabRoof(), 'engine', top),
     ruhr
@@ -228,22 +235,31 @@ export function backhead(ruhr: boolean) {
 export function engineBody(gear: SingleLeadingGear) {
   const passenger = gear !== g,
     compound = gear === P32,
-    early = gear === P1 || gear === P2 || gear === P2M;
+    ruhr = gear === G2 || gear === P1,
+    early = ruhr || gear === P2 || gear === P2M;
   return [
-    ...cab(passenger, gear === P1),
-    ...fittingsOnTop(passenger, compound, early, gear === P1),
+    ...cab(passenger, ruhr, gear === G2),
+    ...fittingsOnTop(passenger, compound, early, ruhr, gear === G2).map((p) =>
+      gear === G2 && p.id.endsWith(':sand-box')
+        ? { ...p, origin: point(gear.sand.x - sand.x) }
+        : p,
+    ),
     ...chamber.filter((p) => p !== chamberDoor),
-    g3Part('boiler', boiler(passenger, gear === P1)),
-    backhead(gear === P1),
-    ...(compound
-      ? [compoundPipes()]
-      : [g3Part('pump', pump(), 'engine', point(0, 0, passenger ? -0.06 : 0))]),
-    ...(passenger && !compound && gear !== P1 ? [passengerReservoir()] : []),
+    g3Part('boiler', boiler(passenger, ruhr)),
+    backhead(ruhr),
+    ...supply(gear, passenger),
+    ...(passenger && !compound && !ruhr ? [passengerReservoir()] : []),
     g3Part(
       'feed-pipes',
-      [-1, 1].flatMap((s) => pipes(s, gear)),
+      [-1, 1].flatMap((s) => (gear === G2 ? marschPipes(s) : pipes(s, gear))),
     ),
   ];
+}
+
+function supply(gear: SingleLeadingGear, passenger: boolean) {
+  if (gear === G2) return [];
+  if (gear === P32) return [compoundPipes()];
+  return [g3Part('pump', pump(), 'engine', point(0, 0, passenger ? -0.06 : 0))];
 }
 
 function passengerReservoir() {

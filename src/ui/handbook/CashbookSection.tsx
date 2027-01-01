@@ -190,22 +190,21 @@ function TenderEngines() {
     <>
       Die preußische P 1 erreicht 70 km/h. Die P 2 zieht leichte Personenzüge in
       Preußen mit bis zu 80 km/h und in Mecklenburg mit bis zu 90 km/h. Die P
-      3.1 beider Bahnen zieht auch leichte Eilzüge bis 90 km/h. Die P 6 zieht
-      bei gleichem Tempo auch Eilgüterzüge. Die P 8 für schnelle Personenzüge
-      gibt es aus Preußen und Mecklenburg sowie ab 1922 aus Baden und Oldenburg.
-      Für leichte Nahgüterzüge und Übergaben reicht die G 1 mit 45 km/h. Die G
-      5.1 zieht auch Eilgüter- und Personenzüge bis 65 km/h. Für Nahgüterzüge
-      und Übergaben fahren die G 3 aus Preußen, Mecklenburg und Elsaß-Lothringen
-      sowie G 7.1, G 7.2 und G 7.3 bis zu 45 km/h. Die G 9 zieht bei gleichem
-      Tempo auch Durchgangsgüterzüge. G 8 und G 8.1 erreichen 55 km/h. Die G 8.1
-      aus Preußen, Mecklenburg und Elsaß-Lothringen hat mehr Zugkraft und führt
-      4.500 Liter mehr Wasser mit. G 8.2 und G 8.3 erreichen 65 km/h und ziehen
-      beim Anfahren weniger als die G 8.1. Die G 8.3 führt 3.500 Liter mehr
-      Wasser als die G 8.2 mit, dafür eine Tonne weniger Kohle. Die G 10 aus
-      Preußen und Elsaß-Lothringen zieht schwere Güterzüge mit bis zu 60 km/h.
-      Für schwere Güterzüge bieten Preußen und Elsaß-Lothringen die G 12.1 mit
-      60 km/h und die G 12 mit 65 km/h an. Die G 12 gibt es auch aus Baden und
-      Württemberg. In Sachsen heißen beide XIII H.
+      3.1 beider Bahnen zieht auch leichte Eilzüge bis 90 km/h. Die P 6 zieht bei gleichem Tempo auch Eilgüterzüge. Die P 8 für
+      schnelle Personenzüge gibt es aus Preußen und Mecklenburg sowie ab 1922
+      aus Baden und Oldenburg. Für leichte Nahgüterzüge und Übergaben reicht die G 1 mit 45 km/h. Die G 2 fährt auch leichte Personenzüge bis 65 km/h. Die G 5.1 übernimmt bei gleichem Tempo zusätzlich Eilgüterzüge.
+      Für Nahgüterzüge und Übergaben fahren die G 3 aus
+      Preußen, Mecklenburg und Elsaß-Lothringen sowie G 7.1, G 7.2 und G 7.3 bis
+      zu 45 km/h. Die G 9 zieht bei gleichem Tempo auch Durchgangsgüterzüge. G 8
+      und G 8.1 erreichen 55 km/h. Die G 8.1 aus Preußen, Mecklenburg und
+      Elsaß-Lothringen hat mehr Zugkraft und führt 4.500 Liter mehr Wasser mit.
+      G 8.2 und G 8.3 erreichen 65 km/h und ziehen beim Anfahren weniger als die
+      G 8.1. Die G 8.3 führt 3.500 Liter mehr Wasser als die G 8.2 mit, dafür
+      eine Tonne weniger Kohle. Die G 10 aus Preußen und Elsaß-Lothringen zieht
+      schwere Güterzüge mit bis zu 60 km/h. Für schwere Güterzüge bieten Preußen
+      und Elsaß-Lothringen die G 12.1 mit 60 km/h und die G 12 mit 65 km/h an.
+      Die G 12 gibt es auch aus Baden und Württemberg. In Sachsen heißen beide
+      XIII H.
     </>
   );
 }

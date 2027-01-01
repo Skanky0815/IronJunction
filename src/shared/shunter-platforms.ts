@@ -34,7 +34,7 @@ import { gwl, bayPost, localModels, type LocalKey } from './bay-local-spec';
 import { ptlEntries, PTL } from './ptl-geometry';
 import { S36 } from './s36-geometry';
 import { t18Entries, T18 } from './t18-geometry';
-import { S1, G1, G51, P1, P2, P2M, P32 } from './s1-geometry';
+import { S1, G1, G2, G51, P1, P2, P2M, P32 } from './s1-geometry';
 import {
   S3,
   S4,
@@ -216,6 +216,7 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
   'Preußische P 3.1': slots(-1.54, 1.36, 0.88, S1.rear),
   'Mecklenburgische P 3.1': slots(-1.54, 1.36, 0.88, S1.rear),
   'Preußische G 1': slots(G1.tenderFront - 0.341, 1.36, 0.88, G1.rear),
+  'Preußische G 2': slots(G2.tenderFront - 0.341, 1.36, 0.88, G2.rear),
   'Preußische G 5.1': slots(G51.tenderFront - 0.341, 1.36, 0.88, G51.rear),
   'Preußische P 1': slots(P1.tenderFront - 0.341, 1.36, 0.88, P1.rear),
   'Preußische P 2': slots(P2.tenderFront - 0.341, 1.36, 0.88, P2.rear),
