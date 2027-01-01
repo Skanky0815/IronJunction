@@ -1,3 +1,4 @@
+import { P2M } from '../shared/s1-geometry';
 import { schnellzugRows } from './locomotive-rows-s';
 import { VIIIV1, XIIH2 } from '../shared/s3-geometry';
 import { P8_LENGTH } from '../shared/p8-geometry';
@@ -22,6 +23,21 @@ export const passengerRows: [
   LocomotiveRow,
   'mecklenburg' | 'oldenburg' | 'elsass',
 ][] = [
+  [
+    {
+      ...personenzugRows.find((r) => r.key === 'p2')!,
+      key: 'p2m',
+      serial: '60',
+      length: P2M.length,
+      maxSpeed: 90,
+      since: 1884,
+      built: 6,
+      info: 'Die sechs Borsig-Maschinen der Gattung V mit innenliegenden Schieberkästen liefen mit bis zu 90 km/h.',
+      assumed: ['Dienstmasse', 'Leistung', 'Tender', 'Vorräte'],
+      source: 'https://de.wikipedia.org/wiki/Mecklenburgische_V',
+    },
+    'mecklenburg',
+  ],
   [
     {
       ...schnellzugRows.find((r) => r.key === 's3')!,

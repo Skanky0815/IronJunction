@@ -33,7 +33,7 @@ function panel(s: number) {
     [rear + 0.08, 2.42],
   ];
   return [
-    ...sidePrism(rim, y - s * 0.03, y + s * 0.03, c.green),
+    ...sidePrism(rim, y + 0.03, y - 0.03, c.green),
     ...panelContour(border, s * 1.346),
     box(rear - 0.1, s * 1.16 - 0.025, base, 0.05, 0.05, 1.23, c.green),
     tube(

@@ -1,3 +1,4 @@
+import { mecklenburgServices } from './mecklenburg-services';
 import { elsassServices } from './elsass-services';
 import { oldenburgServices } from './oldenburg-services';
 import type { Railway } from '../shared/railways';
@@ -272,19 +273,7 @@ const prussianServices: Record<string, ServiceClass> = {
 type Services = Record<string, ServiceClass>;
 export const serviceClasses: Partial<Record<Railway, Services>> = {
   preussen: prussianServices,
-  mecklenburg: {
-    'G 3': {
-      ...prussianServices['G 3'],
-      info: 'Die G 3 zieht leichte Nahgüterzüge und Übergaben mit bis zu 45 km/h. Ihr dreiachsiger Tender fasst 10.500 Liter Wasser.',
-    },
-    'G 8.1': prussianServices['G 8.1'],
-    'T 4': {
-      tractiveEffort: 78,
-      categories: ['P', 'Ng', 'Üb', 'Lz'],
-      info: 'Die T 4 zieht leichte Personen- und Nahgüterzüge mit bis zu 45 km/h.',
-    },
-    VII: prussianServices['P 4.2'],
-  },
+  mecklenburg: mecklenburgServices(prussianServices),
   oldenburg: oldenburgServices(prussianServices),
   elsass: elsassServices(prussianServices),
   wuerttemberg: {

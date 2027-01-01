@@ -111,6 +111,8 @@ const PART_HITS: Record<string, typeof containsS9Part | undefined> = {
     containsG3Part(part, pose, p, padding, 'p31'),
   'Preußische P 2': (part, pose, p, padding) =>
     containsG3Part(part, pose, p, padding, 'p2'),
+  'Mecklenburgische P 2': (part, pose, p, padding) =>
+    containsG3Part(part, pose, p, padding, 'p2m'),
   'Preußische P 3.2': (part, pose, p, padding) =>
     containsG3Part(part, pose, p, padding, 'p32'),
   'Preußische S 1': (part, pose, p, padding) =>

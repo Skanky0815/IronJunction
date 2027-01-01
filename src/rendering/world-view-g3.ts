@@ -3,7 +3,7 @@ import { hasG12Chassis, g12Region } from '../shared/g12-family';
 import { g12Extension } from '../shared/g12-geometry';
 import { g12 } from './g12-spec';
 import { createGameG12, gameG12Drawing } from './g12-drawing';
-import { S1, P31, P2, P32 } from '../shared/s1-geometry';
+import { S1, P31, P2, P2M, P32 } from '../shared/s1-geometry';
 import {
   P41,
   VIIIV1,
@@ -15,7 +15,13 @@ import {
   S101,
 } from '../shared/s3-geometry';
 import type { S1Motion } from './s1-model';
-import { createS1, createP31, createP2, createP32 } from './s1-drawing';
+import {
+  createS1,
+  createP31,
+  createP2,
+  createP2M,
+  createP32,
+} from './s1-drawing';
 import {
   createS3,
   createS3El,
@@ -94,6 +100,7 @@ export function createWorldG3(materials: MaterialPalette) {
 
 const modelKeys = {
   'Preußische P 2': 'p2',
+  'Mecklenburgische P 2': 'p2m',
   'Preußische P 3.2': 'p32',
   'Preußische P 3.1': 'p31',
   'Preußische S 6': 's6',
@@ -123,6 +130,7 @@ function modelKey(v: Vehicle) {
 const models = {
   g12: { draw: createGameG12, radius: g12.radius },
   p31: { draw: createP31, radius: P31.radius },
+  p2m: { draw: createP2M, radius: P2M.radius },
   p2: { draw: createP2, radius: P2.radius },
   p32: { draw: createP32, radius: P32.radius },
   s1: { draw: createS1, radius: S1.radius },

@@ -1,7 +1,7 @@
 import {
   S1 as g,
   P2,
-  p2TenderShift,
+  P2M,
   P32,
   singleLeading,
   type SingleFamily,
@@ -113,12 +113,16 @@ function runningAnchors(
   return result;
 }
 
+const early = (g: SingleLeadingGear) => g === P2 || g === P2M;
+const shift = (g: SingleLeadingGear) => P32.half - g.half;
 const shuntModel = (gear: SingleLeadingGear) =>
-  gear === P2
-    ? 'Preußische P 2'
-    : gear === P32
-      ? 'Preußische P 3.2'
-      : 'Preußische S 1';
+  gear === P2M
+    ? 'Mecklenburgische P 2'
+    : gear === P2
+      ? 'Preußische P 2'
+      : gear === P32
+        ? 'Preußische P 3.2'
+        : 'Preußische S 1';
 function tenderAnchors(g: SingleLeadingGear) {
   const result: Record<string, Vec3> = {
     'water:center': g.water,
@@ -131,12 +135,11 @@ function tenderAnchors(g: SingleLeadingGear) {
     const side = s < 0 ? 'left' : 'right';
     result['crew:tender:' + side] = point(front.x, s * front.y, front.z);
     result['crew:tender:rear-' + side] = point(rear.x, s * rear.y, rear.z);
-    result['door:tender:hinge:' + side] =
-      g === P2
-        ? { ...tenderHinge(s, P32), x: tenderHinge(s, P32).x + p2TenderShift }
-        : tenderHinge(s, g);
+    result['door:tender:hinge:' + side] = early(g)
+      ? { ...tenderHinge(s, P32), x: tenderHinge(s, P32).x + shift(g) }
+      : tenderHinge(s, g);
     result['tail:tender:' + side] = point(
-      g === P2 ? -6.42 + p2TenderShift : g === P32 ? -6.42 : -6.63,
+      early(g) ? -6.42 + shift(g) : g === P32 ? -6.42 : -6.63,
       s * 1.13,
       g.tankTop - 0.19,
     );
@@ -206,16 +209,16 @@ function tenderComponents(
   moving: boolean,
   gear: SingleLeadingGear,
 ) {
-  const base = gear === P2 ? P32 : gear;
+  const base = early(gear) ? P32 : gear;
   const parts: Part[] = moving ? [] : [tenderFrame(base)];
   if (variant !== 'chassis') {
     parts.push(waterLid(m.water, base), ...tenderDoors(m.tenderDoors, base));
     if (!moving) parts.push(...tenderBody(base));
   }
-  if (gear !== P2) return parts;
+  if (!early(gear)) return parts;
   return parts.map((p) => ({
     ...p,
-    origin: { ...p.origin, x: p.origin.x + p2TenderShift },
+    origin: { ...p.origin, x: p.origin.x + shift(gear) },
   }));
 }
 function components(
@@ -238,14 +241,14 @@ function components(
 
       chamberDoor,
     );
-    if (!moving)
-      parts.push(...engineBody(gear !== g, gear === P32, gear === P2));
+    if (!moving) parts.push(...engineBody(gear));
   }
   parts.push(...tenderComponents(variant, m, moving, gear));
   return labelParts(parts, family);
 }
+const rootOf = (family: SingleFamily) => (family === 'p2m' ? 'p2' : family);
 function labelParts(parts: Part[], family: SingleFamily) {
-  const prefix = family + ':';
+  const prefix = rootOf(family) + ':';
   return parts.map((p) => ({
     ...p,
     id: p.id.replace(/^[^:]+:/, prefix),
@@ -260,14 +263,15 @@ export function s1Parts(
 ): Part[] {
   const gear = singleLeading[family];
   const parts = components(variant, m, moving, family);
-  const roots: Part[] = [{ id: family, origin: point(), shapes: [] }];
+  const root = rootOf(family);
+  const roots: Part[] = [{ id: root, origin: point(), shapes: [] }];
   for (const name of ['engine', 'tender'] as const) {
     if ((variant === 'engine' || variant === 'tender') && variant !== name)
       continue;
-    const id = family + ':' + name;
+    const id = root + ':' + name;
     roots.push({
       id,
-      parent: family,
+      parent: root,
       origin: point(),
       shapes: [],
       anchors: moving
@@ -296,7 +300,7 @@ export function placedS1Parts(
 ) {
   const offset = s1DisplayOffset(variant, singleLeading[family]);
   const parts = s1Parts(variant, m, moving, family);
-  const placed = placeAssembly({ id: family, parts }, {}).map((p) => ({
+  const placed = placeAssembly({ id: rootOf(family), parts }, {}).map((p) => ({
     ...p,
     position: transform(
       { ...p.position, x: p.position.x + offset },
@@ -307,7 +311,7 @@ export function placedS1Parts(
   }));
   if (!m.timing && !m.door) return placed;
   return placed.flatMap((part) => {
-    if (part.id !== family + ':smokebox-door') return [part];
+    if (part.id !== rootOf(family) + ':smokebox-door') return [part];
     if (m.timing)
       return workshopParts(
         part,

@@ -125,6 +125,25 @@ export const P2 = {
   coal: { ...P32.coal, x: P32.coal.x + p2TenderShift },
   tenderAxles: P32.tenderAxles.map((x) => x + p2TenderShift),
 };
-export const singleLeading = { s1: S1, p2: P2, p31: P31, p32: P32 };
+const P2M_HALF = 14.773 / 2;
+const delta = P2.half - P2M_HALF;
+export const P2M = {
+  ...P2,
+  length: 2 * P2M_HALF,
+  half: P2M_HALF,
+  front: P2.front - delta,
+  rear: P2.rear + delta,
+  joint: P2.joint + delta,
+  tenderFront: P2.tenderFront + delta,
+  tenderCenter: P2.tenderCenter + delta,
+  radius: 0.875,
+  leadingRadius: 0.575,
+  stroke: 0.56,
+  cylinder: { ...P2.cylinder, z: 0.545 },
+  tenderAxles: P2.tenderAxles.map((x) => x + delta),
+  water: { ...P2.water, x: P2.water.x + delta },
+  coal: { ...P2.coal, x: P2.coal.x + delta },
+};
+export const singleLeading = { s1: S1, p2m: P2M, p2: P2, p31: P31, p32: P32 };
 export type SingleFamily = keyof typeof singleLeading;
 export type SingleLeadingGear = (typeof singleLeading)[SingleFamily];

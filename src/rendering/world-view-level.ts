@@ -106,6 +106,7 @@ function levelZoom(
 }
 
 const isLargeTenderLevel = (level: string) =>
+  level === 'p2m' ||
   level === 'g3-mecklenburg' ||
   level === 'g81-mecklenburg' ||
   /^g(?:3|81|10|121?)-elsass$/.test(level) ||

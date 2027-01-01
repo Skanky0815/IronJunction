@@ -1,3 +1,4 @@
+import { P2M } from '../shared/s1-geometry';
 import { describeG10, describeG12 } from './g12-title';
 import {
   expressStates,
@@ -5,6 +6,7 @@ import {
   describeExpress,
   trackHalfLength,
   VARIANTS,
+  defaultViews,
 } from './express-titles';
 import {
   passengerLiveries,
@@ -40,6 +42,7 @@ import {
   p42Vehicle,
   p31Vehicle,
   p2Vehicle,
+  p2MVehicle,
   p32Vehicle,
   viiiv1Vehicle,
   xiih2Vehicle,
@@ -127,6 +130,7 @@ const families = {
   s10: { name: 'S 10', tender: '2’2’ T 31,5', vehicle: s10Vehicle },
   s101: { name: 'S 10.1', tender: '2’2’ T 31,5', vehicle: s101Vehicle },
   p42: { name: 'P 4.2', tender: '2’2’ T 16', vehicle: p42Vehicle },
+  p2m: { name: 'M.F.F.E. · P 2', tender: '3 T 10,5', vehicle: p2MVehicle },
   p2: { name: 'P 2', tender: '3 T 10,5', vehicle: p2Vehicle },
   p32: { name: 'P 3.2', tender: '3 T 10,5', vehicle: p32Vehicle },
   p31: { name: 'P 3.1', tender: '3 T 12', vehicle: p31Vehicle },
@@ -179,11 +183,12 @@ export function g10lCatalogue(
   return tenderCatalogue(familyType, key, name, tender, vehicle);
 }
 function tenderType(type: keyof typeof families) {
+  if (type === 'p2m') return 'p2';
   if (type === 'g10-elsass') return 'g10l';
   return type === 's3el' || type === 's4el' ? 's3' : type;
 }
 function tenderCatalogue(
-  type: Exclude<keyof typeof families, 's3el' | 's4el' | 'g10-elsass'>,
+  type: Exclude<keyof typeof families, 'p2m' | 's3el' | 's4el' | 'g10-elsass'>,
   key: string,
   name: string,
   tender: string,
@@ -241,33 +246,6 @@ export function g10lDefaults(): LabAsset[] {
   if (prefix === 'g12-vergleich') return comparison();
   return defaultViews(prefix);
 }
-function defaultViews(prefix: string) {
-  const asset = (
-    id: string,
-    variant: G3Variant,
-    x: number,
-    y: number,
-    angle = 0,
-  ): LabAsset => ({
-    id,
-    kind: prefix + '-model:' + variant,
-    x,
-    y,
-    angle,
-  });
-  return [
-    asset('A01', 'model', -12, -11, Math.PI / 9),
-    asset('A02', 'side', 12, -11),
-    asset('B01', 'model', -12, 0, (Math.PI * 10) / 9),
-    asset('B02', 'side', 12, 0, Math.PI),
-    asset('E01', 'engine', -15, 11),
-    asset('T01', 'tender', -2, 11, Math.PI / 6),
-    asset('F01', 'front', 7, 11, Math.PI / 2),
-    asset('R01', 'rear', 12, 11, -Math.PI / 2),
-    asset('P01', 'chassis', 0, 17),
-    { id: 'S01', kind: 'interlocking', x: 19, y: 11, angle: 0 },
-  ];
-}
 export const isLabS1 = (asset: LabAsset) =>
   definition(asset.kind).object?.type === 's1';
 export const isLabS6 = (asset: LabAsset) =>
@@ -285,6 +263,8 @@ export const isLabS4 = (asset: LabAsset) =>
 export const isLabS3 = (asset: LabAsset) =>
   definition(asset.kind).object?.type === 's3';
 function labDrawing(asset: LabAsset) {
+  if (asset.kind === 'loco:p2m' || asset.kind.startsWith('p2m-model:'))
+    return single.createP2M;
   const region = labRegion(asset),
     early = labEarly(asset);
   if (/^(loco:g10-elsass$|g10-elsass-model:)/.test(asset.kind))
@@ -368,6 +348,8 @@ export function g10lPreviewSpec(
   };
 }
 function labRadius(asset: LabAsset) {
+  if (asset.kind === 'loco:p2m' || asset.kind.startsWith('p2m-model:'))
+    return P2M.radius;
   return expressRadius(
     definition(asset.kind).object?.type,
     isLabG12(asset) ? g12.radius : G10L.radius,

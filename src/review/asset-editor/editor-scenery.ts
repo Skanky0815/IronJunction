@@ -1,3 +1,4 @@
+import { placedP2MParts } from '../../rendering/p2-mecklenburg';
 import { g3Finish } from '../../rendering/g3-livery';
 import { g81Finish } from '../../rendering/g81-livery';
 import { elFinish } from '../../rendering/elsass-freight';
@@ -247,6 +248,7 @@ const LOCOS: [string, string, Builder][] = [
   ['p8-baden', 'Badische P 8', () => p8Finish(placedP8Parts(), true)],
   ['s9', 'S 9', () => placedS9Parts()],
   ['p31', 'P 3.1', () => placedP31Parts()],
+  ['p2m', 'M.F.F.E. · P 2', () => placedP2MParts()],
   ['p2', 'P 2', () => placedP2Parts()],
   ['p32', 'P 3.2', () => placedP32Parts()],
   ['s1', 'S 1', () => placedS1Parts()],

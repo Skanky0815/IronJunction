@@ -1,3 +1,4 @@
+import { placedP2MParts, p2mSigns } from '../rendering/p2-mecklenburg';
 import { s4ElDrawing, s3ElDrawing, s3ElNumber } from '../rendering/s3-elsass';
 import { p42Models } from '../shared/p42-family';
 import { useEffect, useRef, useState } from 'react';
@@ -85,6 +86,7 @@ const passengerNames = {
   s3o: 'Oldenburgische S 3',
   ...p42Models,
   p31: 'Preußische P 3.1',
+  p2m: 'Mecklenburgische P 2',
   p2: 'Preußische P 2',
   p32: 'Preußische P 3.2',
   viiiv1: 'Sächsische VIII V1',
@@ -97,6 +99,7 @@ const views = {
   1: [placedS1Parts, S1_PLAQUES, S1_NUMBER, s1DisplayOffset('model')],
   3: [placedS3Parts, S3_PLAQUES, S3_NUMBER, s3DisplayOffset('model')],
   p31: [placedP31Parts, S1_PLAQUES, 'P 3.1 · 1601', s1DisplayOffset('model')],
+  p2m: [placedP2MParts, p2mSigns(P2_PLAQUES), 'P 2 · 60', 0],
   p2: [placedP2Parts, P2_PLAQUES, 'P 2 · 1501', 0],
   p32: [placedP32Parts, P32_PLAQUES, 'P 3.2 · 1731', 0],
   viiiv1: [

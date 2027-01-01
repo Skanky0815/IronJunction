@@ -85,6 +85,8 @@ export function cityNumber(
   const offset = 2 * (index - 1) + Number(use === 'service');
   const regional = alsaceGoodsNumber(key, offset) ?? alsaceNumber(key, offset);
   if (regional) return regional;
+  if (key === 'p2m')
+    return 'P 2 · ' + (offset < 6 ? 60 + offset : 1060 + offset - 6);
   if (key === 'g71') return 'G 7.1 · ' + (4419 + offset);
   if (key === 'g72') return 'G 7.2 · ' + (4112 + offset);
   if (key === 'g73') return 'G 7.3 · ' + (4113 + offset);

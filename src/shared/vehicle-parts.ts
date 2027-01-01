@@ -9,7 +9,7 @@ import { isP8 } from './p8-geometry';
 import { hasG12Chassis } from './g12-family';
 import { g12, engineExtension } from './g12-geometry';
 import { S36 } from './s36-geometry';
-import { S1, P2, P32 } from './s1-geometry';
+import { S1, P2, P2M, P32 } from './s1-geometry';
 import {
   S3,
   S4,
@@ -63,6 +63,7 @@ const expressParts = new Map<
   ['Bayerische S 3/6', S36],
   ['Preußische P 3.1', S1],
   ['Preußische P 2', P2],
+  ['Mecklenburgische P 2', P2M],
   ['Preußische P 3.2', P32],
   ['Preußische S 1', S1],
   ['Preußische S 3', S3],

@@ -27,7 +27,8 @@ function windowCorners(x: number, s: number, openRear = false) {
         );
       });
       const corner = point(x + (dx > 0 ? width : 0), y, dz > 0 ? head : sill);
-      return surface([corner, ...arc], c.green);
+      const points = [corner, ...arc];
+      return surface(s < 0 ? points.reverse() : points, c.green);
     })
     .filter((_, i) => !openRear || corners[i][0] > 0);
 }

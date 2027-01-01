@@ -85,6 +85,7 @@ const COMPONENT_CREW = [
   'Preußische S 9',
   'Preußische P 3.1',
   'Preußische P 2',
+  'Mecklenburgische P 2',
   'Preußische P 3.2',
   'Preußische S 1',
   'Preußische S 3',

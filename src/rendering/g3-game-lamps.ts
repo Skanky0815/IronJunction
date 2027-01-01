@@ -1,4 +1,4 @@
-import { P2, P32 } from '../shared/s1-geometry';
+import { P2, P2M, P32 } from '../shared/s1-geometry';
 import { isP42 } from '../shared/p42-family';
 import {
   s3Lamp,
@@ -69,6 +69,8 @@ function lampPosition(model: string) {
     return s3Lamp;
   if (model === 'Preußische P 2')
     return (end: number, s: number) => s1Lamp(end, s, P2);
+  if (model === 'Mecklenburgische P 2')
+    return (end: number, s: number) => s1Lamp(end, s, P2M);
   if (model === 'Preußische P 3.2')
     return (end: number, s: number) => s1Lamp(end, s, P32);
   return model === 'Preußische S 1' || model === 'Preußische P 3.1'

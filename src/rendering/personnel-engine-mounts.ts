@@ -12,7 +12,7 @@ import { BAY55, bay55Offset } from '../shared/bay55-geometry';
 import { G34H, g34hOffset } from '../shared/g34h-geometry';
 import { P35N, p35nOffset } from '../shared/p35n-geometry';
 import { p35nCrew } from './p35n-gear';
-import { P2, P32 } from '../shared/s1-geometry';
+import { P2, P2M, P32 } from '../shared/s1-geometry';
 import { p42Entries } from '../shared/p42-family';
 import { t13Entries, t13Model } from '../shared/t13-layout';
 import { unionAnchors } from './t13-model';
@@ -147,6 +147,7 @@ function componentOffset(model: string) {
   if (model === 'Bayerische S 3/6') return s36Offset('engine');
   if (model === 'Preußische S 9') return s9DisplayOffset('engine');
   if (model === 'Preußische P 2') return -P2.engineCenter;
+  if (model === 'Mecklenburgische P 2') return -P2M.engineCenter;
   if (model === 'Preußische P 3.2') return -P32.engineCenter;
   if (singleCab.has(model)) return s1DisplayOffset('engine');
   const express = expressCabs.get(model);
@@ -223,6 +224,7 @@ const TURNED: Record<string, [number, number]> = {
   'Preußische S 9': [0.5, 0.08],
   'Preußische P 3.1': [0.4, 0.08],
   'Preußische P 2': [0.4, 0.08],
+  'Mecklenburgische P 2': [0.4, 0.08],
   'Preußische P 3.2': [0.4, 0.08],
   'Preußische S 1': [0.4, 0.08],
   'Preußische S 3': [0.4, 0.08],
@@ -326,5 +328,6 @@ const singleCab = new Set([
   'Preußische S 1',
   'Preußische P 3.1',
   'Preußische P 2',
+  'Mecklenburgische P 2',
   'Preußische P 3.2',
 ]);

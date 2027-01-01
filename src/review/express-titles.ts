@@ -1,3 +1,4 @@
+import type { LabAsset } from './asset-lab-state';
 import type { PreviewSpec } from './asset-lab-preview-model';
 import { P31, P2, P32 } from '../shared/s1-geometry';
 import { expressGeometry } from '../shared/s3-geometry';
@@ -18,6 +19,7 @@ export const expressTitles: Record<string, string> = {
   p42m: 'Mecklenburg · VII 204',
   p42o: 'Oldenburg · P 4.2 175 · 2′2′ T 20',
   p42: 'P 4.2 · Hannover 1903 · 2′B n2v + 2′2′ T 16',
+  p2m: 'M.F.F.E. P 2 · 60 · Borsig · 1B n2 + 3 T 10,5 (Annahme)',
   p2: 'P 2 · 1501 · 1B n2 + 3 T 10,5',
   p32: 'P 3.2 · Hannover 1731 · 1B n2v + 3 T 10,5',
   p31: 'P 3.1 · 1601 · 1B n2 + 3 T 12',
@@ -72,4 +74,32 @@ export function describeExpress(name: string) {
   document.querySelector('footer')!.textContent =
     'A01/B01 · Karte   A02/B02 · Seiten   E01 · Lok   T01 · Tender   F01/R01 · Front und Heck   P01 · Fahrwerk   S01 · Stellwerk';
   return;
+}
+
+export function defaultViews(prefix: string) {
+  const asset = (
+    id: string,
+    variant: G3Variant,
+    x: number,
+    y: number,
+    angle = 0,
+  ): LabAsset => ({
+    id,
+    kind: prefix + '-model:' + variant,
+    x,
+    y,
+    angle,
+  });
+  return [
+    asset('A01', 'model', -12, -11, Math.PI / 9),
+    asset('A02', 'side', 12, -11),
+    asset('B01', 'model', -12, 0, (Math.PI * 10) / 9),
+    asset('B02', 'side', 12, 0, Math.PI),
+    asset('E01', 'engine', -15, 11),
+    asset('T01', 'tender', -2, 11, Math.PI / 6),
+    asset('F01', 'front', 7, 11, Math.PI / 2),
+    asset('R01', 'rear', 12, 11, -Math.PI / 2),
+    asset('P01', 'chassis', 0, 17),
+    { id: 'S01', kind: 'interlocking', x: 19, y: 11, angle: 0 },
+  ];
 }

@@ -1,5 +1,11 @@
 import { compoundPipes } from './p32-compound';
-import { S1 as g } from '../shared/s1-geometry';
+import {
+  S1 as g,
+  P2,
+  P2M,
+  P32,
+  type SingleLeadingGear,
+} from '../shared/s1-geometry';
 import { point, type Vec3 } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
 import { G3 as c, g3Part } from './g3-spec';
@@ -100,7 +106,8 @@ function fittingsOnTop(passenger: boolean, compound: boolean, early: boolean) {
   ];
 }
 
-function pipes(s: number, x: number) {
+function pipes(s: number, gear: SingleLeadingGear) {
+  const x = gear.sand.x;
   const p = (x: number, z: number, y = 0.73) => point(x, s * y, z);
   return [
     tube(p(0.44, 2.52), p(5.47, 2.52), 0.024, c.green),
@@ -111,13 +118,24 @@ function pipes(s: number, x: number) {
     tube(p(3.22, 2.18), p(3.89, 2.03), 0.029, c.copper),
     tube(p(3.89, 2.03), p(4.36, 1.74), 0.029, c.copper),
     tube(p(x, 2.81, 0.31), p(x, 2.39), 0.025, c.green),
-    tube(p(x, 2.39), p(x + 0.03, 0.18), 0.025, c.black),
+    ...sandPipe(p(x, 2.39), p(x + 0.03, 0.18), gear === P2M),
     ...[0.77, 1.43].flatMap((x) =>
       [x - 0.11, x + 0.11].map((a) =>
         tube(p(a, 2.31, 0.55), p(a, 2.31, 0.608), 0.075, c.greenLight),
       ),
     ),
   ];
+}
+
+function sandPipe(top: Vec3, bottom: Vec3, mecklenburg: boolean) {
+  if (!mecklenburg) return [tube(top, bottom, 0.025, c.black)];
+  const z = 1.23;
+  const joint = point(
+    top.x + ((bottom.x - top.x) * (top.z - z)) / (top.z - bottom.z),
+    top.y,
+    z,
+  );
+  return [tube(top, joint, 0.025, c.green), tube(joint, bottom, 0.025, c.red)];
 }
 
 function pump() {
@@ -165,7 +183,10 @@ export const chamberDoor = chamber.find((p) =>
   p.id.endsWith(':smokebox-door'),
 )!;
 
-export function engineBody(passenger = false, compound = false, early = false) {
+export function engineBody(gear: SingleLeadingGear) {
+  const passenger = gear !== g,
+    compound = gear === P32,
+    early = gear === P2 || gear === P2M;
   return [
     ...cab(passenger),
     ...fittingsOnTop(passenger, compound, early),
@@ -186,7 +207,7 @@ export function engineBody(passenger = false, compound = false, early = false) {
     ...(passenger && !compound ? [passengerReservoir()] : []),
     g3Part(
       'feed-pipes',
-      [-1, 1].flatMap((s) => pipes(s, compound ? 1.6 : sand.x)),
+      [-1, 1].flatMap((s) => pipes(s, gear)),
     ),
   ];
 }

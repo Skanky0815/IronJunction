@@ -1,6 +1,6 @@
 import { flatRod } from './flat-rod';
 import { compoundBoard, compoundCylinder } from './p32-compound';
-import { S1, P32, type SingleLeadingGear } from '../shared/s1-geometry';
+import { S1, P2M, P32, type SingleLeadingGear } from '../shared/s1-geometry';
 import { point, type Part } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
 import { G3 as c, g3Part } from './g3-spec';
@@ -99,7 +99,7 @@ function cylinders(s: number, g: SingleLeadingGear) {
   if (g === P32) return compoundCylinder(s);
   const at = (x: number) => point(x, s * 1.14, g.radius);
   return [
-    ...(g === S1
+    ...(g === S1 || g === P2M
       ? []
       : [box(5.52, s * 1.14 - 0.22, 1.04, 0.74, 0.44, 0.18, c.green)]),
     tube(at(5.49), at(6.32), 0.31, c.greenLight),
@@ -129,13 +129,15 @@ function splasher(x: number, s: number, g: SingleLeadingGear) {
     ];
   });
   const p = (i: number, y: number) => point(arc[i][0], s * y, arc[i][1]);
+  const inner = s > 0 ? 0.66 : 0.89,
+    outer = s > 0 ? 0.89 : 0.66;
   return [
-    ...sidePrism(arc, s * 0.89, s * 0.92, c.green),
+    ...sidePrism(arc, s > 0 ? 0.92 : -0.89, s > 0 ? 0.89 : -0.92, c.green),
     ...arc
       .slice(1)
       .flatMap((_, i) => [
         surface(
-          [p(i, 0.66), p(i, 0.92), p(i + 1, 0.92), p(i + 1, 0.66)],
+          [p(i, inner), p(i, outer), p(i + 1, outer), p(i + 1, inner)],
           c.green,
         ),
         tube(p(i, 0.924), p(i + 1, 0.924), 0.014, c.lining),
@@ -172,25 +174,25 @@ function boardEdge(i: number, s: number, profile: number[][]) {
   const depth = profile !== standardBoard ? 0.1 : 0.075;
   if (x === next)
     return box(x - 0.037, y - 0.015, z - 0.075, 0.037, 0.03, top - z, c.red);
-  return surface(
-    [
-      point(x, y, z),
-      point(x, y, z - depth),
-      point(next, y, top - depth),
-      point(next, y, top),
-    ],
-    c.red,
-  );
+  const points = [
+    point(x, y, z),
+    point(x, y, z - depth),
+    point(next, y, top - depth),
+    point(next, y, top),
+  ];
+  return surface(s > 0 ? points.reverse() : points, c.red);
 }
 
 function board(s: number, profile: number[][]) {
   const at = (i: number, y: number, dz = 0) =>
     point(profile[i][0], s * y, profile[i][1] + dz);
+  const inner = s > 0 ? 1.34 : 0.92,
+    outer = s > 0 ? 0.92 : 1.34;
   return profile
     .slice(1)
     .flatMap((_, i) => [
       surface(
-        [at(i, 0.92), at(i, 1.34), at(i + 1, 1.34), at(i + 1, 0.92)],
+        [at(i, inner), at(i, outer), at(i + 1, outer), at(i + 1, inner)],
         c.black,
       ),
       boardEdge(i, s, profile),
@@ -225,9 +227,10 @@ function brakes(s: number, g: SingleLeadingGear) {
 }
 
 function frameRails(s: number, g: SingleLeadingGear) {
+  const z = g === S1 ? 1.2 : g === P2M ? 1.16 : 1.14;
   return [
     box(g.joint, s * 0.55 - 0.06, 0.67, g.front - g.joint, 0.12, 0.51, c.red),
-    box(4.01, s * 0.72 - 0.2, g === S1 ? 1.2 : 1.14, 2.4, 0.4, 0.09, c.black),
+    box(4.01, s * 0.72 - 0.2, z, 2.4, 0.4, 0.09, c.black),
     box(
       0.42,
       s * 0.55 - 0.06,
@@ -254,6 +257,27 @@ function frameRails(s: number, g: SingleLeadingGear) {
   ];
 }
 
+function driverSprings(s: number) {
+  const y = s * 0.55;
+  return P2M.drivers.flatMap((x) => [
+    ...[0, 1, 2].map((i) =>
+      box(
+        x - 0.51 + i * 0.08,
+        y - 0.065,
+        0.44 - i * 0.044,
+        1.02 - i * 0.16,
+        0.13,
+        0.04,
+        c.darkRed,
+      ),
+    ),
+    box(x - 0.075, y - 0.08, 0.34, 0.15, 0.16, 0.35, c.red),
+    ...[-1, 1].map((d) =>
+      box(x + d * 0.48 - 0.03, y - 0.05, 0.43, 0.06, 0.1, 0.26, c.red),
+    ),
+  ]);
+}
+
 function side(s: number, g: SingleLeadingGear) {
   return [
     ...frameRails(s, g),
@@ -262,6 +286,7 @@ function side(s: number, g: SingleLeadingGear) {
       g === S1 ? standardBoard : g === P32 ? compoundBoard : passengerBoard,
     ),
     ...brakes(s, g),
+    ...(g === P2M ? driverSprings(s) : []),
     box(g.front - 0.316, s * 0.78 - 0.05, 0.15, 0.08, 0.1, 0.86, c.red),
     ...g.drivers.flatMap((x) => splasher(x, s, g)),
   ];
@@ -276,6 +301,13 @@ export function s1Frame(g: SingleLeadingGear = S1): Part[] {
       box(6.36, -1.34, 1.13, g.front - 6.436, 2.68, 0.06, c.black),
       ...[-1, 1].flatMap((s) => side(s, g)),
     ]),
+    ...(g === P2M
+      ? [
+          g3Part('saddle-apron', [
+            box(6.18, -0.52, 1.13, 0.23, 1.04, 0.12, c.black),
+          ]),
+        ]
+      : []),
     ...[-1, 1].map((s) => g3Part('cylinder:' + s, cylinders(s, g))),
     ...ends(1, g.front),
     ...ends(-1, g.rear, 0.65),
