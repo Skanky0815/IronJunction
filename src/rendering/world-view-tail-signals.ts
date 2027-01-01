@@ -1,3 +1,4 @@
+import { setVehicleHeight } from './vehicle-height';
 import { Container } from './scene';
 import { ModelLayer } from './model-layer';
 import { gpuActive } from './gpu/gpu-routing';
@@ -33,6 +34,7 @@ function drawTurned(mark: Mark, pool: DisplayPool<Container>) {
   );
   object.position.set(mark.pose.x, mark.pose.y);
   turnObject(object, mark.pose.angle);
+  setVehicleHeight(object, mark.pose.trackHeight, mark.pose.pitch);
 }
 
 function drawSplit(
