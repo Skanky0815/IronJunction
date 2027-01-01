@@ -11,6 +11,9 @@ const cases = [
   ['falkenried', 'post', 'Güterschuppen · Postbeutel'],
   ['falkenried', 'ziegel', 'Freiladerampe · Ziegel'],
   ['falkenried', 'ladestrasse', 'Ladestraße · Kohlebansen'],
+  ['kleinwalde', 'getreide', 'Landrampe · Getreidesäcke'],
+  ['kleinwalde', 'landrampe', 'Landrampe · Kartoffeln'],
+  ['westhafen', 'kartoffelkarre', 'F2 · Kartoffelsäcke'],
   ['westhafen', 'holz', 'Holzlager F1'],
   ['westhafen', 'kartoffeln', 'Lebensmittelschuppen F2'],
   ['westhafen', 'kisten', 'Frachtkai L1'],
@@ -28,6 +31,8 @@ export function levels(): TestLevel[] {
         const evening = key === 'schotter' ? 22.5 : 20.25;
         s.time = (closed ? evening : 10) * 3600;
         if (!closed && key === 'sackkarre') s.time += 54;
+        if (!closed && (key === 'getreide' || key === 'kartoffelkarre'))
+          s.time += 5;
         if (!closed && key === 'holz') s.time += 18;
         if (!closed && key === 'bretter') s.time += 12;
         if (!closed && (key === 'schotter' || key === 'kohle')) s.time += 12;

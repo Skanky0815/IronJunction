@@ -1,3 +1,5 @@
+import { grainRun } from './sack-run';
+import { farmSort } from './harbour-life';
 import { loadingLevel } from '../simulation/loading-siding';
 import { loadingZone, hasLoadingSite } from '../simulation/loading-zones';
 import { sample } from '../simulation/geometry';
@@ -21,17 +23,18 @@ type Duty = Pick<
   Workplace,
   'key' | 'center' | 'radius' | 'period' | 'moving' | 'idle'
 >;
-function receiving(
+function activity(
   n: Network,
   site: string,
   anchor: BuildingSite,
   cycle: Duty,
   goods: Commodity,
+  side: 'inputs' | 'outputs' = 'inputs',
 ): Workplace[] {
   const industry = networkLevel(n)?.sites.find((i) => i.id === site);
   if (!industry) return [];
   const recipe = industry.recipes.findIndex((r) =>
-    r.inputs.some((i) => i.commodity === goods),
+    r[side].some((i) => i.commodity === goods),
   );
   if (recipe < 0) return [];
   const capacity =
@@ -60,6 +63,28 @@ function coalAnchor(bay: { position: Vec3; angle: number }) {
   );
   return { ...at, angle };
 }
+function produceWork(
+  n: Network,
+  site: string,
+  slot: string,
+  layout: NonNullable<ReturnType<typeof rampPlacement>>,
+) {
+  const { span, position, angle } = layout;
+  const grain = slot === 'grain';
+  const at = transform(
+    point(grain ? 9 : 5.7, grain ? 4.94 : 5.13, span.height),
+    position,
+    angle,
+  );
+  return activity(
+    n,
+    site,
+    { ...at, angle },
+    grain ? grainRun : farmSort,
+    grain ? 'Getreidesäcke' : 'Kartoffeln',
+    'outputs',
+  );
+}
 function rampWork(n: Network, obj: RampObject) {
   const layout = rampPlacement(n, obj);
   if (!layout) return [];
@@ -70,16 +95,18 @@ function rampWork(n: Network, obj: RampObject) {
   );
   if (display?.model !== 'ramp') return [];
   for (const source of display.sources) {
+    if (source.slot === 'grain' || source.slot === 'potatoes')
+      result.push(...produceWork(n, source.site, source.slot, layout));
     if (source.slot === 'bricks') {
       const x = span.slope === 'start' ? span.length - 4 : 4;
       const at = transform(point(x, 4.52, span.height), position, angle);
       result.push(
-        ...receiving(n, source.site, { ...at, angle }, bricks, 'Ziegel'),
+        ...activity(n, source.site, { ...at, angle }, bricks, 'Ziegel'),
       );
     }
     if (source.slot === 'coal' && coal.length) {
       const anchor = coalAnchor(coal[0]);
-      result.push(...receiving(n, source.site, anchor, street, 'Kohle'));
+      result.push(...activity(n, source.site, anchor, street, 'Kohle'));
     }
   }
   return result;
@@ -100,10 +127,10 @@ export function dispatchSites(n: Network) {
       ...transform(point(-6, -3.85, 0.038), site, site.angle),
       angle: site.angle + Math.PI,
     };
-    places.push(...receiving(n, id, yard, shedCart, 'Stückgut'));
+    places.push(...activity(n, id, yard, shedCart, 'Stückgut'));
     places.push(
-      ...receiving(n, id, site, shed, 'Stückgut'),
-      ...receiving(n, id, site, mail, 'Post'),
+      ...activity(n, id, site, shed, 'Stückgut'),
+      ...activity(n, id, site, mail, 'Post'),
     );
   }
   return places;

@@ -109,7 +109,7 @@ const isLargeTenderLevel = (level: string) =>
 function localLocoWidth(level: string) {
   if (/^(g83|g82|g73|g72|g71|g80|g9)/.test(level)) return 20;
   if (/^t(9|12)el-vergleich/.test(level)) return 30;
-  if (level.startsWith('t20') || level === 't18el') return 18;
+  if (level.startsWith('t20') || level === 't18el' || level === 's3el') return 18;
   if (isLargeTenderLevel(level)) return 23;
   if (
     level.startsWith('t16') ||
@@ -175,6 +175,7 @@ function localLocoLevel(level: string) {
   )
     return true;
   return (
+    level === 's3el' ||
     level === 't18el' ||
     /^t(16|15|14|10|8|7|6|52|51|91)/.test(level) ||
     level.startsWith('vib') ||
@@ -366,13 +367,13 @@ function focusBusiness(ctx: WorldContext, camera: Camera, level: string) {
     ladehof: -0.24,
   };
   const angle = angles[place.key] ?? 0.21;
-  const low = place.key === 'holz' || place.key === 'kartoffeln';
+  const low = ['holz', 'kartoffeln'].includes(place.key);
   turnView(
     ctx,
     camera,
     angle - place.anchor.angle,
     place.focus,
-    low ? 0.31 : 0.52,
+    place.key === 'kartoffelkarre' ? 0.41 : low ? 0.31 : 0.52,
   );
   ctx.element.dataset.testLevel = level;
   return true;

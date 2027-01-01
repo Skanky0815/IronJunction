@@ -201,6 +201,28 @@ function timber(parts: PlacedPart[]) {
     ),
   }));
 }
+function sortStation(parts: PlacedPart[]) {
+  return parts.map((p) => ({
+    ...p,
+    position: point(
+      p.position.x - food.x + 3.36,
+      p.position.y - food.y,
+      p.position.z - 0.8,
+    ),
+  }));
+}
+const farmTable = sortStation([storage[2]]);
+export const farmSort = {
+  key: 'landrampe',
+  center: point(),
+  radius: 4,
+  period: 2,
+  idle: () => farmTable,
+  moving: (t: number) => [
+    ...farmTable,
+    ...sortStation([inbound, ...sortPose(t)]),
+  ],
+};
 export const docks = {
   timber: {
     key: 'holz',

@@ -1,10 +1,11 @@
+import { grainRun, potatoRun } from './sack-run';
 import { shedCart, rampCart } from './parcel-stacking';
 import { dispatchSites } from './dispatch-sites';
 import { bricks, street } from './ramp-life';
 import { mail, shed } from './shed-life';
 import { coalYard } from './coal-yard-life';
 import { yard } from './forwarding-life';
-import { docks } from './harbour-life';
+import { docks, farmSort } from './harbour-life';
 import {
   BOARD_CENTER,
   BOARD_PERIOD,
@@ -101,7 +102,10 @@ function workConfig(n: Network, display: StockDisplay) {
     };
   if (display.model === 'piles' && docksById[display.id])
     return {
-      cycles: [docksById[display.id]],
+      cycles:
+        display.id === 'food'
+          ? [docks.food, potatoRun]
+          : [docksById[display.id]],
       source: display.sources[0],
       anchor: resolveLocation(n, { origin: display.origin, x: 0, y: 0 }),
     };
@@ -214,6 +218,9 @@ export function cycleFrames(
 }
 
 export const workExamples = {
+  grainRun,
+  potatoRun,
+  farmSort,
   shed,
   mail,
   bricks,
