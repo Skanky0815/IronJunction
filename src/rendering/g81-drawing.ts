@@ -1,4 +1,4 @@
-import { elFinish, elSigns } from './elsass-freight';
+import { g81Finish, g81Signs, type G81Region } from './g81-livery';
 import {
   isG7,
   G71,
@@ -32,19 +32,19 @@ export function createG81(
   variant: G81Variant = 'model',
   number = 'G 8.1 · 5174',
   short: GoodsVariant = false,
-  elsass = false,
+  region: G81Region = 'preussen',
 ) {
   const object = new Container({ label: 'vehicle:g81:modular-draft' }),
     base = placedG81Parts(angle, variant, short),
-    parts = elsass ? elFinish(base) : base;
+    parts = g81Finish(base, region);
   const gpu = gpuActive() && !side;
   const body = engineLayer(parts, materials, side, gpu);
   object.addChild(body);
   if (gpu) attachWorkshop(object, parts, materials);
-  const view = { angle, side, variant, short, elsass };
+  const view = { angle, side, variant, short, region };
   attachG81Animation(object, body, parts, materials, view);
   if (variant !== 'chassis')
-    addLocoPlates(object, plaques(variant, short, elsass), number, {
+    addLocoPlates(object, plaques(variant, short, region), number, {
       angle,
       side,
       offset: g81DisplayOffset(variant, short) + (short ? G80.shift : 0),
@@ -62,11 +62,11 @@ export const G81_PLAQUES: Plaque[] = [
 export function plaques(
   variant: G81Variant,
   short: GoodsVariant,
-  elsass = false,
+  region: G81Region = 'preussen',
 ) {
   if (short === 'g82' || short === 'g83')
     return g82Plaques(variant, short === 'g83' ? G83 : G82);
-  const signs = baseSigns(short, elsass);
+  const signs = baseSigns(short, region);
   const wet = wetGoods(short);
   if (wet)
     for (const sign of signs)
@@ -133,7 +133,7 @@ function engineLayer(
   );
 }
 
-function baseSigns(short: GoodsVariant, elsass: boolean): Plaque[] {
+function baseSigns(short: GoodsVariant, region: G81Region): Plaque[] {
   return short
     ? [
         ['front', 7.17, 0.86, 2.89],
@@ -141,7 +141,5 @@ function baseSigns(short: GoodsVariant, elsass: boolean): Plaque[] {
         ['cab', -1.03 + G80.cabOffset, 1.315, 1.68],
         ['emblem', -4.37, 1.314, 2.02],
       ]
-    : elsass
-      ? elSigns(G81_PLAQUES, 'G 8.1')
-      : G81_PLAQUES;
+    : g81Signs(G81_PLAQUES, region);
 }

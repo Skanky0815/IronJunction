@@ -183,6 +183,7 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
   [G80.model]: goodsSlots(0),
   'Preußische G 8.1': slots(-2.9, 1.49, 0.905, -8.495),
   'Elsaß-Lothringische G 8.1': slots(-2.9, 1.49, 0.905, -8.495),
+  'Mecklenburgische G 8.1': slots(-2.9, 1.49, 0.905, -8.495),
   ...p8Entries(slots(-2.465, 1.56, 0.92, -8.6425)),
   [XVIIIH.model]: {
     front: { ...XVIIIH.frontStep, beam: null },

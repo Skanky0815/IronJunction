@@ -78,6 +78,7 @@ const LOCOMOTIVES = new Set([
   'g10',
   'g3-elsass',
   'g81-elsass',
+  'g81-mecklenburg',
   'g10-elsass',
   ...earlyModels,
   ...g12Keys,

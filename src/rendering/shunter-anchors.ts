@@ -85,6 +85,7 @@ const OFFSETS: Record<string, (unit: Unit) => number> = {
   'Preußische G 8': (unit) => g81DisplayOffset(unit, true),
   'Preußische G 8.1': g81DisplayOffset,
   'Elsaß-Lothringische G 8.1': g81DisplayOffset,
+  'Mecklenburgische G 8.1': g81DisplayOffset,
 };
 
 export function shunterAnchor(

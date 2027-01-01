@@ -33,7 +33,12 @@ import { R33 } from '../shared/r33-geometry';
 import type { LocomotiveRow } from './locomotive-rows';
 import { schnellzugRows } from './locomotive-rows-s';
 import { personenzugRows, passengerRows, saxonRows } from './locomotive-rows-p';
-import { alsaceGoods, saxon1917, gueterzugRows } from './locomotive-rows-g';
+import {
+  mecklenburgG81,
+  alsaceGoods,
+  saxon1917,
+  gueterzugRows,
+} from './locomotive-rows-g';
 import { tenderRows, unionRows } from './locomotive-rows-t';
 import { serviceClasses } from './locomotive-service';
 
@@ -306,6 +311,7 @@ export const locomotiveClasses: LocomotiveClass[] = [
     number: 'XIII H · ' + saxon1917.serial,
   },
   ...regions.map(regionalG12),
+  fromRow(mecklenburgG81, 'mecklenburg'),
   ...alsaceGoods.map((row) => fromRow(row, 'elsass')),
   ...passengerRows.map(([row, id]) => fromRow(row, id)),
   ...unionRows.map(([row, id]) => fromRow(row, id)),

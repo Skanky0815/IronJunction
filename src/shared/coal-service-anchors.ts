@@ -104,6 +104,7 @@ const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   [G83.model]: g81ServicePoints('coal', G83.tenderLift),
   'Preußische G 8.1': g81ServicePoints('coal'),
   'Elsaß-Lothringische G 8.1': g81ServicePoints('coal'),
+  'Mecklenburgische G 8.1': g81ServicePoints('coal'),
   ...p8Entries(p8ServicePoints('coal')),
   [XVIIIH.model]: xviiihServicePoints('coal'),
   [BAY55.model]: bay55ServicePoints('coal'),

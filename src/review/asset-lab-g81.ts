@@ -1,4 +1,5 @@
-import { elSetup, elViews, describeEl } from './el-freight';
+import { g81Region } from '../rendering/g81-livery';
+import { mecklenburgSetup, elSetup, elViews, describeEl } from './el-freight';
 import { type GoodsVariant } from '../shared/g9-geometry';
 import { locomotiveClass } from '../simulation/locomotive-classes';
 import { locomotiveVehicle } from '../simulation/locomotive-vehicle';
@@ -40,6 +41,7 @@ export const g80Setup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'g80';
 export const g81Setup = () =>
+  mecklenburgSetup() ||
   elSetup('g81') ||
   goodsComparison() ||
   !!specialGoodsKey() ||
@@ -155,7 +157,7 @@ export function drawLabG81(view: LabView, asset: LabAsset, state: LabState) {
   const { side, angle } = labG81View(asset),
     variant = (definition(asset.kind).object?.variant ?? 'model') as G81Variant;
   const short = labGoodsVariant(asset.kind);
-  const number = definition(asset.kind).vehicle?.().number;
+  const vehicle = definition(asset.kind).vehicle?.();
   const object = new Container();
   object.addChild(
     comparisonTrack(
@@ -168,9 +170,9 @@ export function drawLabG81(view: LabView, asset: LabAsset, state: LabState) {
       angle,
       side,
       variant,
-      number,
+      vehicle?.number,
       short,
-      /^(loco:g81-elsass$|g81-elsass-model:)/.test(asset.kind),
+      g81Region(vehicle?.model ?? ''),
     ),
   );
   retainG81(view, asset, object);
@@ -199,6 +201,8 @@ function describeSpecialGoods(key: string) {
 }
 export function describeG81() {
   if (!g81Setup()) return;
+  if (mecklenburgSetup())
+    return describeEl('G 8.1 · 481 · D h2 + 3 T 16,5', 'M.F.F.E.');
   if (elSetup('g81')) return describeEl('G 8.1 · 5151 · D h2 + 3 T 16,5');
   if (goodsComparison()) {
     document.querySelector('.toolbar > span')!.textContent =
@@ -259,6 +263,7 @@ export function labGoodsVariant(kind: string): GoodsVariant {
     : key === 'g80';
 }
 export function goodsKey() {
+  if (mecklenburgSetup()) return 'ironjunction.assetLab.g81-mecklenburg.v1';
   if (elSetup('g81')) return 'ironjunction.assetLab.g81-elsass.v1';
   if (goodsComparison()) return 'ironjunction.assetLab.gueterloks.v1';
   if (specialGoodsKey())

@@ -273,6 +273,7 @@ type Services = Record<string, ServiceClass>;
 export const serviceClasses: Partial<Record<Railway, Services>> = {
   preussen: prussianServices,
   mecklenburg: {
+    'G 8.1': prussianServices['G 8.1'],
     'T 4': {
       tractiveEffort: 78,
       categories: ['P', 'Ng', 'Üb', 'Lz'],

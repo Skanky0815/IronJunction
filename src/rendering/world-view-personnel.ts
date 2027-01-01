@@ -75,6 +75,7 @@ const COMPONENT_CREW = [
   'Preußische G 8',
   'Preußische G 8.1',
   'Elsaß-Lothringische G 8.1',
+  'Mecklenburgische G 8.1',
   ...Object.values(p8Models),
   XVIIIH.model,
   BAY55.model,

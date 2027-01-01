@@ -1,3 +1,4 @@
+import { g81Region } from './g81-livery';
 import { goodsVariant, type GoodsVariant } from '../shared/g9-geometry';
 import { SERVICE_DURATION } from '../simulation/service';
 
@@ -68,9 +69,8 @@ function placePart(
     id,
     `${v.model}:${part}:${angle}:${plateKey(v.number)}`,
     () => {
-      const el = v.model === 'Elsaß-Lothringische G 8.1';
-      const args = [materials, angle, false, part, number, short, el] as const;
-      const object = createG81(...args);
+      const args = [materials, angle, false, part, number, short] as const;
+      const object = createG81(...args, g81Region(v.model));
       const motion = entries.get(id)?.motion ?? initialG81Motion(v);
       object.addChild(selection(angle, pose.partId, short));
       entries.set(id, { object, motion, key: '', vehicleId: v.id });

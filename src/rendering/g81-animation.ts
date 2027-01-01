@@ -1,4 +1,4 @@
-import { elFinish } from './elsass-freight';
+import { g81Finish, type G81Region } from './g81-livery';
 import { type GoodsVariant } from '../shared/g9-geometry';
 import { mergeG81SideFaces } from './g81-animation-faces';
 import type { G81Variant } from './g81-model';
@@ -24,7 +24,7 @@ type Drawing = {
   side: boolean;
   variant: G81Variant;
   short: GoodsVariant;
-  elsass?: boolean;
+  region?: G81Region;
   materials: MaterialPalette;
   fixed: Face[];
   planes: Face[];
@@ -39,7 +39,7 @@ export function attachG81Animation(
   rest: Container,
   parts: PlacedPart[],
   materials: MaterialPalette,
-  view: Pick<Drawing, 'angle' | 'side' | 'variant' | 'short' | 'elsass'>,
+  view: Pick<Drawing, 'angle' | 'side' | 'variant' | 'short' | 'region'>,
 ) {
   const { side } = view;
   const moving = new ModelLayer(),
@@ -120,5 +120,5 @@ const drivePlanes = (parts: PlacedPart[]) => [
 
 function movingParts(d: Drawing, m: G81Motion) {
   const parts = placedG81MovingParts(d.angle, m, d.variant, d.short);
-  return d.elsass ? elFinish(parts) : parts;
+  return g81Finish(parts, d.region ?? 'preussen');
 }

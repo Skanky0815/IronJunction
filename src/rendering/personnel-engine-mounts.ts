@@ -209,6 +209,7 @@ const TURNED: Record<string, [number, number]> = {
   'Preußische G 8': [0.65, 0],
   'Preußische G 8.1': [0.65, 0],
   'Elsaß-Lothringische G 8.1': [0.65, 0],
+  'Mecklenburgische G 8.1': [0.65, 0],
   'Preußische G 10': [0.5, 0.08],
   'Elsaß-Lothringische G 10': [0.5, 0.08],
   ...earlyEntries<[number, number]>(() => [0.5, 0.08]),
@@ -305,7 +306,8 @@ function goodsCrew(model: string) {
   if (
     !key &&
     model !== 'Preußische G 8.1' &&
-    model !== 'Elsaß-Lothringische G 8.1'
+    model !== 'Elsaß-Lothringische G 8.1' &&
+    model !== 'Mecklenburgische G 8.1'
   )
     return null;
   const a = modelAnchors('engine', key);

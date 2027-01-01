@@ -151,6 +151,12 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
       x: g81SandFill(i).x - G81_ENGINE_CENTER,
     }),
   ),
+  'Mecklenburgische G 8.1': G81_SAND_BOXES.map((_, i) =>
+    anchor(`sand:${i === 0 ? 'rear' : 'front'}`, 'engine', {
+      ...g81SandFill(i),
+      x: g81SandFill(i).x - G81_ENGINE_CENTER,
+    }),
+  ),
   [XVIIIH.model]: xviiihServicePoints('sand'),
   [BAY55.model]: bay55ServicePoints('sand'),
   [G34H.model]: g34hServicePoints('sand'),

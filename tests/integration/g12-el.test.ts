@@ -1,3 +1,5 @@
+import { level as mecklenburg } from '../../src/test-levels/levels/g81-mecklenburg';
+import { cityNumber } from '../../src/shared/t11-geometry';
 import { level as g3 } from '../../src/test-levels/levels/g3-elsass';
 import { level as g81 } from '../../src/test-levels/levels/g81-elsass';
 import { expect, it } from 'vitest';
@@ -16,19 +18,23 @@ import { vehiclePoses } from '../../src/simulation/track';
 
 it.each([
   ['G 3', 1212, 10500, 5, g3, 4],
+  ['G 8.1', 481, 16500, 7, mecklenburg, 4],
   ['G 8.1', 5151, 16500, 7, g81, 4],
   ['G 10', 5401, 16500, 8, g10, 4],
   ['G 12.1', 5551, 21500, 10, early, 6],
   ['G 12', 5563, 20000, 9, later, 6],
 ] as const)(
-  'liefert E.L. %s und synchronisiert die Schläge je Umdrehung',
+  'liefert %s Nr. %i und synchronisiert die Schläge je Umdrehung',
   (series, first, water, axles, scene, beats) => {
-    const model = 'Elsaß-Lothringische ' + series;
+    const administration = scene === mecklenburg ? 'mecklenburg' : 'elsass';
+    const model =
+      (scene === mecklenburg ? 'Mecklenburgische ' : 'Elsaß-Lothringische ') +
+      series;
     const s = loadingWorld();
     s.ledger.balance = 400000;
     s.ledger.totals.Fracht = 375000;
     for (let i = 0; i < 2; i++)
-      applyCommand(s, { type: 'buyVehicle', model, administration: 'elsass' });
+      applyCommand(s, { type: 'buyVehicle', model, administration });
     expect(s.purchases).toHaveLength(2);
     applyCommand(s, { type: 'requestFreight' });
     for (const [i, p] of s.purchases.entries()) {
@@ -37,7 +43,7 @@ it.each([
         model,
         water,
         number: series + ' · ' + (first + 2 * i),
-        administration: 'elsass',
+        administration,
       });
       expect(axlesOf(v)).toHaveLength(axles);
     }
@@ -61,3 +67,9 @@ it.each([
     }
   },
 );
+
+it('überspringt die späteren mecklenburgischen G 8.1 Nr. 491 und 492', () => {
+  expect(cityNumber('g81-mecklenburg', 5, 'service')).toBe('G 8.1 · 490');
+  expect(cityNumber('g81-mecklenburg', 6, 'purchase')).toBe('G 8.1 · 1481');
+  expect(cityNumber('g81-mecklenburg', 6, 'service')).toBe('G 8.1 · 1482');
+});

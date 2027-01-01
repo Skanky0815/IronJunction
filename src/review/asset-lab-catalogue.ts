@@ -116,6 +116,7 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...g3Catalogue(),
   ...elCatalogue(g3Catalogue(), 'g3'),
   ...elCatalogue(g81Catalogue(), 'g81'),
+  ...elCatalogue(g81Catalogue(), 'g81', 'mecklenburg'),
   ...g10lCatalogue('p31'),
   ...g10lCatalogue('p2'),
   ...g10lCatalogue('p32'),

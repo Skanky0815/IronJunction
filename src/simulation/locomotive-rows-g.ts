@@ -26,6 +26,18 @@ export const gueterzugRows: LocomotiveRow[] = [
   { key: "g12", short: "G 12", serial: "5593", tender: true, axles: "1'E h3", since: 1917, afterPeriod: false, length: 18.495, weight: 141.3, power: 1133, maxSpeed: 65, tractiveEffort: 253, coal: 6.0, water: 20.0, built: 1168, use: "schwere Güterzüge im Gebirge", info: "Fünffach gekuppelte Drillingslok mit Barrenrahmen, als Kriegslok in großer Zahl gebaut. Stärkste preußische Güterzuglok.", assumed: ["Vorräte"], source: "https://de.wikipedia.org/wiki/Preußische_G_12" },
 ];
 
+export const mecklenburgG81: LocomotiveRow = {
+  ...gueterzugRows.find((r) => r.key === 'g8')!,
+  key: 'g81-mecklenburg',
+  serial: '481',
+  since: 1918,
+  built: 10,
+  assumed: ['Dienstmasse', 'Leistung', 'Zugkraft', 'Tenderbauart'],
+  info: 'Mecklenburg erhielt 1918 und 1919 zehn G 8.1 für schwere Güterzüge. Sie trugen die Nummern 481 bis 490.',
+  source:
+    'https://de.wikipedia.org/wiki/Liste_der_mecklenburgischen_Lokomotiven',
+};
+
 export const alsaceGoods: LocomotiveRow[] = [
   {
     ...gueterzugRows.find((r) => r.key === 'g3')!,

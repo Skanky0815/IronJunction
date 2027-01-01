@@ -30,6 +30,10 @@ export function elSigns(base: Plaque[], text: string): Plaque[] {
 
 export function elSteamModel(model: string) {
   if (model === 'Elsaß-Lothringische G 3') return 'Preußische G 3';
-  if (model === 'Elsaß-Lothringische G 8.1') return 'Preußische G 8.1';
+  if (
+    model === 'Elsaß-Lothringische G 8.1' ||
+    model === 'Mecklenburgische G 8.1'
+  )
+    return 'Preußische G 8.1';
   return model;
 }

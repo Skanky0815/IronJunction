@@ -92,6 +92,8 @@ export function cityNumber(
   if (key === 'g82') return 'G 8.2 · ' + (5354 + offset);
   if (key === 'g9') return 'G 9 · ' + (4117 + offset);
   if (key === 'g80') return 'G 8 · ' + (4114 + offset);
+  if (key === 'g81-mecklenburg')
+    return 'G 8.1 · ' + (offset < 10 ? 481 + offset : 1481 + offset - 10);
   if (key === 't4m')
     return (
       'T 4 · ' + (offset < 30 ? 701 + ((13 + offset) % 30) : 751 + offset - 30)

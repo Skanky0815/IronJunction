@@ -248,6 +248,7 @@ function tenderObject(key: string): Pick<Definition, 'object'> {
       'g80',
       'g8',
       'g81-elsass',
+      'g81-mecklenburg',
     ].includes(key)
   )
     return { object: { type: 'g81', variant: 'model' } };

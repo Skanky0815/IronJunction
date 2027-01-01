@@ -172,6 +172,7 @@ const PART_HITS: Record<string, typeof containsS9Part | undefined> = {
     containsG81Part(part, pose, p, padding, true),
   'Preußische G 8.1': containsG81Part,
   'Elsaß-Lothringische G 8.1': containsG81Part,
+  'Mecklenburgische G 8.1': containsG81Part,
 };
 
 function g12Hit(extra: number): typeof containsS9Part {

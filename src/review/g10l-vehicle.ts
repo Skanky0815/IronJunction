@@ -32,3 +32,6 @@ export function elGoodsPreview(key: 'g3' | 'g81') {
   const series = key === 'g3' ? 'G 3' : 'G 8.1';
   return tenderVehicle('Elsaß-Lothringische ' + series, key + '-elsass');
 }
+
+export const g81Mecklenburg = () =>
+  tenderVehicle('Mecklenburgische G 8.1', 'g81-mecklenburg-481');

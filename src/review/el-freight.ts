@@ -1,34 +1,42 @@
 import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset } from './asset-lab-state';
-import { elGoodsPreview } from './g10l-vehicle';
+import { elGoodsPreview, g81Mecklenburg } from './g10l-vehicle';
+export const mecklenburgSetup = () =>
+  new URLSearchParams(globalThis.location?.search).get('setup') ===
+  'g81-mecklenburg';
 export const elSetup = (key: string) =>
   new URLSearchParams(globalThis.location?.search).get('setup') ===
   key + '-elsass';
 export function elCatalogue(
   base: Record<string, Definition>,
   key: 'g3' | 'g81',
+  region: 'elsass' | 'mecklenburg' = 'elsass',
 ): Record<string, Definition> {
   return Object.fromEntries(
     Object.entries(base).map(([k, v]) => [
-      k.replace('-model:', '-elsass-model:'),
+      k.replace('-model:', '-' + region + '-model:'),
       {
         ...v,
-        label: 'E.L. · ' + v.label.replace('3 T 10,5', '2 T 10,5'),
-        vehicle: () => elGoodsPreview(key),
+        label:
+          (region === 'mecklenburg' ? 'M.F.F.E. · ' : 'E.L. · ') +
+          v.label.replace('3 T 10,5', '2 T 10,5'),
+        vehicle:
+          region === 'mecklenburg' ? g81Mecklenburg : () => elGoodsPreview(key),
       },
     ]),
   );
 }
 export function elViews(assets: LabAsset[], key: string) {
-  return elSetup(key)
+  const region = key === 'g81' && mecklenburgSetup() ? 'mecklenburg' : 'elsass';
+  return region === 'mecklenburg' || elSetup(key)
     ? assets.map((a) => ({
         ...a,
-        kind: a.kind.replace(key + '-model:', key + '-elsass-model:'),
+        kind: a.kind.replace(key + '-model:', key + '-' + region + '-model:'),
       }))
     : assets;
 }
-export function describeEl(title: string) {
-  document.querySelector('.toolbar > span')!.textContent = 'E.L. · ' + title;
+export function describeEl(title: string, mark = 'E.L.') {
+  document.querySelector('.toolbar > span')!.textContent = mark + ' · ' + title;
   document.querySelector('footer')!.textContent =
     'A01/B01 · beide Fahrtrichtungen · A02/B02 · Seitenansichten · E01 · Lok · T01 · Tender · F01/R01 · Front und Heck';
 }

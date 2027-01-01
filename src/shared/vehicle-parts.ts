@@ -127,7 +127,9 @@ function tenderFraction(model: string) {
   if (model === G80.model) return G80.tenderLength / G80.length;
   if (isG10(model)) return (G81_LENGTH * G81_TENDER_FRACTION) / G10L_LENGTH;
   if (isP8(model)) return P8_TENDER_LENGTH / P8_LENGTH;
-  return model === 'Preußische G 8.1' || model === 'Elsaß-Lothringische G 8.1'
+  return model === 'Preußische G 8.1' ||
+    model === 'Elsaß-Lothringische G 8.1' ||
+    model === 'Mecklenburgische G 8.1'
     ? G81_TENDER_FRACTION
     : 0;
 }

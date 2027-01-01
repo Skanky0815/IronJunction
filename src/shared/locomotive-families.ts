@@ -18,9 +18,11 @@ const families = [
   },
   {
     id: 'g8',
-    keys: ['g8', 'g81-elsass'],
+    keys: ['g8', 'g81-elsass', 'g81-mecklenburg'],
     matches: (model: string) =>
-      model === 'Preußische G 8.1' || model === 'Elsaß-Lothringische G 8.1',
+      model === 'Preußische G 8.1' ||
+      model === 'Elsaß-Lothringische G 8.1' ||
+      model === 'Mecklenburgische G 8.1',
     title: 'G 8.1 · Schlepptenderlok',
   },
   {

@@ -1,4 +1,4 @@
-import { elFinish } from '../rendering/elsass-freight';
+import { g81Finish, g81Region } from '../rendering/g81-livery';
 import { goodsVariant, type GoodsVariant } from '../shared/g9-geometry';
 import { G80 } from '../shared/g80-geometry';
 import { useEffect, useRef, useState } from 'react';
@@ -23,24 +23,32 @@ const defaultNumber = (short: GoodsVariant) =>
               : short
                 ? 'G 8 · 4114'
                 : 'G 8.1 · 5159';
+function regionalNumber(model: string, short: GoodsVariant) {
+  const region = g81Region(model);
+  return region === 'mecklenburg'
+    ? 'G 8.1 · 481'
+    : region === 'elsass'
+      ? 'G 8.1 · 5151'
+      : defaultNumber(short);
+}
 export function G81Portrait({ model, number }: Props) {
   const short = goodsVariant(model),
-    el = model === 'Elsaß-Lothringische G 8.1';
+    region = g81Region(model);
   const host = useRef<HTMLDivElement>(null),
     [failed, setFailed] = useState(false);
   useEffect(
     () =>
       mountWagonPortrait(
         host.current!,
-        el ? elFinish(placedG81Parts()) : placedG81Parts(0, 'model', short),
+        g81Finish(placedG81Parts(0, 'model', short), region),
         portraitPlates(
-          plaques('model', short, el),
-          number ?? (el ? 'G 8.1 · 5151' : defaultNumber(short)),
+          plaques('model', short, region),
+          number ?? regionalNumber(model, short),
           short ? G80.shift : 0,
         ),
         () => setFailed(true),
       ),
-    [short, number, el],
+    [short, number, region, model],
   );
   return (
     <div
