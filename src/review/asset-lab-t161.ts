@@ -223,7 +223,8 @@ function drawCab(view: LabView, asset: LabAsset, state: LabState) {
 }
 export function drawLabT161(view: LabView, asset: LabAsset, state: LabState) {
   if (asset.kind === 't161-model:cab') return drawCab(view, asset, state);
-  const el = asset.kind.startsWith('t161el-model:');
+  const el =
+    asset.kind === 'loco:t161el' || asset.kind.startsWith('t161el-model:');
   const { angle, side } = labT161View(asset),
     object = new Container({ label: 'vehicle:' + asset.kind + ':draft' });
   if (restoreNature(view, asset)) {

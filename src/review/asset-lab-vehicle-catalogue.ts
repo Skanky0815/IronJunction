@@ -223,7 +223,8 @@ function locoObject(key: string): Pick<Definition, 'object'> {
     return { object: { type: 'ptl', variant: 'model' } };
   if (t18Keys.includes(key))
     return { object: { type: 't18', variant: 'model' } };
-  if (key === 't161') return { object: { type: 't161', variant: 'model' } };
+  if (key === 't161' || key === 't161el')
+    return { object: { type: 't161', variant: 'model' } };
   if (key === 'g3') return { object: { type: 'g3', variant: 'model' } };
   if (key === 'g10') return { object: { type: 'g10l', variant: 'model' } };
   if (g12Keys.includes(key) || earlyKeys.some((k) => k === key))
