@@ -9,7 +9,9 @@ import type { WorldContext } from './world-view-types';
 
 export function focusHarbour(ctx: WorldContext, camera: Camera, level: string) {
   if (
-    /^umschlag-(vieh|schotter|schienen|kalkstein|kalk)(-gedreht)?$/.test(level)
+    /^umschlag-(vieh|rinder|pferde|schotter|schienen|kalkstein|kalk)(-gedreht)?$/.test(
+      level,
+    )
   )
     return focusMaterials(ctx, camera, level);
   if (focusLife(ctx, camera, level)) return true;
@@ -64,17 +66,17 @@ function focusMaterials(ctx: WorldContext, camera: Camera, level: string) {
   if (!wagon) return false;
   const kind = level.split('-')[1];
   const rails = kind === 'schienen';
-  const yard = kind === 'vieh';
+  const yard = ['vieh', 'rinder', 'pferde'].includes(kind);
+  const dx = yard ? 0.6 : rails || kind === 'kalk' ? 0 : 2.6;
   const center = {
-    x: wagon.x + (yard ? 2.5 : rails || kind === 'kalk' ? 0 : 2.6),
-    y: wagon.y + (yard ? -4.4 : 0.6),
+    x:
+      wagon.x +
+      (kind === 'pferde' ? (level.endsWith('-gedreht') ? 0 : -1) : dx),
+    y: wagon.y + (kind === 'pferde' ? -5.1 : yard ? -4.2 : 0.6),
   };
+  const extent = rails || kind === 'pferde' ? 18 : 15;
   const { clientWidth: w, clientHeight: h } = ctx.element;
-  camera.focus(
-    center,
-    Math.min(64, w / (rails ? 23 : 19), h / (rails ? 18 : 15)),
-    true,
-  );
+  camera.focus(center, Math.min(64, w / (rails ? 23 : 19), h / extent), true);
   turnView(
     ctx,
     camera,

@@ -13,6 +13,7 @@ export const sources = {
   water: [45, 0.52],
   winch: [85, 0.76],
   horse: [65, 0.85],
+  cow: [67, 0.48],
   sheep: [54, 0.54],
 } as const;
 

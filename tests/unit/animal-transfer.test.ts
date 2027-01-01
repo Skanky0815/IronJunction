@@ -1,9 +1,39 @@
 import { describe, expect, it } from 'vitest';
-import { animalTransfer } from '../../src/rendering/animal-transfer';
+import {
+  animalTransfer,
+  cattleTransfer,
+} from '../../src/rendering/animal-transfer';
 import { animalRamp } from '../../src/rendering/animal-ramp';
 import { transform } from '../../src/rendering/modular/assembly';
 
 describe('Viehumschlag', () => {
+  it.each([true, false])(
+    'führt Großvieh einzeln durch das offene Tor (Pferd %s)',
+    (horses) => {
+      const ramp = animalRamp(horses, 1.32);
+      for (const loading of [false, true]) {
+        let crossed = false;
+        for (let i = 0; i < 24; i++) {
+          const parts = horses
+            ? animalTransfer(true, i / 2, loading, 1.32)
+            : cattleTransfer(i, loading, 1.32);
+          const animal = parts.find(
+            (q) => q.id === (horses ? 'stock:horse' : 'stock:cow'),
+          )!;
+          expect(animal.position.z).toBeCloseTo(ramp.floor(animal.position.y));
+          expect(parts.some((q) => q.id === 'stock:supplies')).toBe(horses);
+          if (Math.abs(animal.position.y - ramp.end) > 1.65) continue;
+          crossed = true;
+          for (const side of ['left', 'right'])
+            expect(
+              parts.find((q) => q.id === 'stock:gate:' + side)!.angle,
+            ).toBeCloseTo(Math.PI / 2);
+        }
+        expect(crossed).toBe(true);
+      }
+    },
+  );
+
   it.each([true, false])(
     'hält das Gatter beim Durchgang offen (Beladen %s)',
     (load) => {

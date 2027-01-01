@@ -1,3 +1,4 @@
+import { A2_MODEL } from '../shared/a2';
 import { stoneUnloading, limeUnloading } from './building-materials';
 import { isOmkVehicle } from './omk-vehicle-layout';
 import type { CargoOrder, Vehicle, GameState } from '../shared/types';
@@ -16,7 +17,7 @@ import { gpuActive } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
 import { tankTransfer } from './tank-transfer';
 import { tankOffset } from './kessel-plate';
-import { animalTransfer } from './animal-transfer';
+import { animalTransfer, cattleTransfer } from './animal-transfer';
 import { heavyTransfer } from './heavy-transfer';
 import { plateTransfer } from './plate-transfer';
 import { bulkTransfer } from './bulk-transfer';
@@ -87,12 +88,14 @@ function atDoor(task: Task, t: number, loading: boolean) {
   const q = Math.max(0, Math.min(1, (t - 3) / (o.duration - 6)));
   if (o.commodity === 'Weißblech')
     return plateTransfer(q, loading, rail + 1.32);
-  if (!open) return [];
+  if (!open || task.waiting) return [];
+  if (o.commodity === 'Vieh' && v.model === A2_MODEL)
+    return cattleTransfer(task.still ? 12 : q * 24, loading, rail + 1.32);
   const horse = o.commodity === 'Pferde';
   const offset = face * (horse ? 2.5 : v.brakeCab ? -0.35 : 0);
   const parts = animalTransfer(
     horse,
-    task.still && !horse ? 6 : q * 23.999,
+    task.still ? 6 : q * 23.999,
     loading,
     rail + (horse ? 1.26 : 1.29),
     task.still,

@@ -1,3 +1,4 @@
+import { A2_MODEL } from '../../shared/a2';
 import { CARGO_DOOR_SECONDS } from '../../simulation/cargo-doors';
 import { transferPreview } from '../../test-levels/transfer-preview';
 import { tankPumping } from '../../shared/tank-pumping';
@@ -39,7 +40,7 @@ function nearby(ears: Ears, at: Point, name: Activity, weight: number) {
   if (gain) return { name, pan, gain: gain * fade * level * weight, cutoff };
 }
 
-function handling(o: CargoOrder, at: Point, emit: Emit) {
+function handling(o: CargoOrder, at: Point, emit: Emit, cattle: boolean) {
   const share = 1 - o.remaining / o.duration;
   if (o.commodity === 'Petroleum' || o.commodity === 'Teer') {
     if (tankPumping(share)) {
@@ -53,7 +54,7 @@ function handling(o: CargoOrder, at: Point, emit: Emit) {
   if (o.commodity === 'Vieh') {
     const t = o.duration - o.remaining - CARGO_DOOR_SECONDS;
     if (t >= 0 && o.remaining > CARGO_DOOR_SECONDS && t % 12 < 3.6)
-      emit(at, 'sheep', 1, {
+      emit(at, cattle ? 'cow' : 'sheep', 1, {
         offset: 0,
         rate: Math.floor(t / 12) % 2 ? 0.94 : 1,
       });
@@ -78,7 +79,13 @@ function loading(s: GameState, poses: Poses, emit: Emit) {
     const at = poses.find((p) => p.id === order.vehicleId && !p.offstage);
     if (!at) continue;
     const crane = boardCraneOrder(s, order) || logCraneOrder(order);
-    if (!crane) handling(order, at, emit);
+    if (!crane)
+      handling(
+        order,
+        at,
+        emit,
+        s.vehicles[order.vehicleId]?.model === A2_MODEL,
+      );
     else {
       const sound = craneSound(order);
       if (sound)

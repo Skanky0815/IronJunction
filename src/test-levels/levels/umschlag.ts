@@ -14,7 +14,10 @@ function sampleWagon(
   reverse: boolean,
 ) {
   const spec = cargoWagonClasses.find((w) => w.key === key)!;
-  const freight = spec.goods!.find((g) => g.commodity === cargo)!;
+  const amount =
+    key === 'g' && cargo === 'Vieh'
+      ? 5
+      : spec.goods!.find((g) => g.commodity === cargo)!.amount;
   const v = wagonVehicle(spec, {
     id: 'umschlag-probe',
     number: spec.mark,
@@ -23,7 +26,7 @@ function sampleWagon(
   v.kind = loadKind(spec);
   v.facing = reverse ? -1 : 1;
   v.cargo = cargo;
-  v.load = Math.min(v.capacity, freight.amount);
+  v.load = Math.min(v.capacity, amount);
   return v;
 }
 function build(spec: readonly [string, string], reverse: boolean) {
@@ -55,7 +58,9 @@ export function levels(): TestLevel[] {
       id: 'umschlag-' + name + (reverse ? '-gedreht' : ''),
       title: {
         name: 'Ladeprobe',
-        kind: spec[1] + (reverse ? ' · gedreht' : ''),
+        kind:
+          (name === 'rinder' ? 'Rinder' : spec[1]) +
+          (reverse ? ' · gedreht' : ''),
       },
       build: () => build(spec, reverse),
     })),

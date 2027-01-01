@@ -21,7 +21,7 @@ const specialized = new Map<string, CoveredLoad>([
 ]);
 
 export function coveredLoad(v: Pick<Vehicle, 'load' | 'cargo'>): CoveredLoad {
-  if (v.load <= 0) return 'empty';
+  if (v.load <= 0 || v.cargo === 'Vieh') return 'empty';
   if (v.cargo === 'Kartoffeln') return 'potatoes';
   if (v.cargo === 'Getreidesäcke') return 'grain';
   return (

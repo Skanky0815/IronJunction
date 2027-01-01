@@ -1,4 +1,4 @@
-import { sheepYard, feedRun } from './animal-yard';
+import { stockYard, feedRun, horseSupplies } from './animal-yard';
 import { animalRamp, rampPart, type AnimalRamp } from './animal-ramp';
 import {
   point as p,
@@ -9,7 +9,7 @@ import {
 import { placedPersonnel } from './personnel-model';
 import { brakemanPose } from './personnel-poses';
 import { pfwHorseHead } from './pfw-horse';
-import { pastureObject } from './village-livestock';
+import { cattleParts, pastureObject } from './village-livestock';
 import { tube, surface } from './platform-primitives';
 
 const dark = 0x342820;
@@ -55,6 +55,7 @@ type Walk = {
   dir: number;
   angle: number;
   path: number;
+  coat?: number;
   y: number;
 };
 function leg(w: Walk, horse: boolean, side: number, front: number) {
@@ -73,8 +74,8 @@ function leg(w: Walk, horse: boolean, side: number, front: number) {
     y,
     (horse ? 0.49 : 0.224) + (ankle.z - (horse ? 0.142 : 0.083)) * 0.73,
   );
-  const coat = horse ? horseCoat : 0xe1d6be;
-  const hip = p(x, y, horse ? 1.18 : 0.465);
+  const coat = w.coat ?? (horse ? horseCoat : 0xe1d6be);
+  const hip = p(x, y, w.coat ? 1.04 : horse ? 1.18 : 0.465);
   const thigh = p(x + step.x * 0.12, y, horse ? 0.81 : 0.36);
   return [
     tube(hip, thigh, horse ? 0.134 : 0.059, coat),
@@ -166,7 +167,7 @@ function flock(w: Walk, elapsed: number, still: boolean) {
     1.25 + (still ? 0 : 0.125 * Math.sin(w.path * 4)),
   );
   return [
-    ...sheepYard(w.ramp.end, w.y - w.ramp.end),
+    ...stockYard(w.ramp.end, w.y - w.ramp.end),
     ...feedRun(w.ramp.end, elapsed * 0.5),
     ...waitingPair(w, elapsed),
     sheep(w, 0),
@@ -185,13 +186,15 @@ export function animalTransfer(
   const ramp = animalRamp(horses, rise);
   const dir = loading ? -1 : 1;
   const inside = horses ? 0.275 : 0;
-  const outside = ramp.end + (horses ? 1.25 : 2.12);
+  const outside = ramp.end + (horses ? 3.12 : 2.12);
   const path = ((elapsed % 12) / 12) * (outside - inside);
   const y = loading ? outside - path : inside + path;
   const walk = { ramp, dir, angle: (dir * Math.PI) / 2, path, y };
   return [
     rampPart(ramp),
-    ...(horses ? horse(walk) : flock(walk, elapsed, still)),
+    ...(horses
+      ? [...horse(walk), ...horseSupplies(ramp.end, y - ramp.end, elapsed)]
+      : flock(walk, elapsed, still)),
   ];
 }
 
@@ -203,4 +206,44 @@ function waitingPair(w: Walk, elapsed: number) {
     ...sheep({ ...waiting, y: waiting.y + i * 0.265 * w.dir }, i),
     id: 'stock:waiting:' + i,
   }));
+}
+
+const cattle = cattleParts(2);
+function cow(w: Walk) {
+  const center = p(0, w.y, w.ramp.floor(w.y));
+  const tail = p(-0.99, 0.13 * Math.sin(w.path * 5), 0.52);
+  const sway = 0.035 * Math.sin(w.path * 6);
+  return [
+    piece('cow', center, w.angle, cattle.body),
+    piece('cow:head', p(0, w.y, center.z + sway), w.angle, cattle.head),
+    piece('cow:gait', center, w.angle, [
+      tube(p(-0.75, 0, 1.27), tail, 0.024, 0xeee2ca),
+      tube(tail, p(-1.04, tail.y, 0.31), 0.043, dark),
+      ...sides.flatMap((s) => sides.flatMap((d) => leg(w, true, s, d))),
+    ]),
+    ...placedPersonnel(
+      'brakeman',
+      p(-1.1, w.ramp.end - 0.8),
+      Math.atan2(w.y - w.ramp.end + 0.8, 1.1),
+      brakemanPose(),
+    ),
+  ];
+}
+export function cattleTransfer(
+  elapsed: number,
+  loading: boolean,
+  rise: number,
+) {
+  const ramp = animalRamp(false, rise);
+  const dir = loading ? -1 : 1;
+  const outside = ramp.end + 3.03;
+  const path = (elapsed / 24) * outside;
+  const y = loading ? outside - path : path;
+  const walk = { ramp, dir, angle: (dir * Math.PI) / 2, path, y };
+  return [
+    rampPart(ramp),
+    ...stockYard(ramp.end, y - ramp.end, true),
+    ...feedRun(ramp.end, elapsed * 0.5),
+    ...cow({ ...walk, coat: cattle.coat }),
+  ];
 }

@@ -11,6 +11,7 @@ export const transferExamples = {
   profile: ['sml', 'Stahlprofile'],
   maschinen: ['ssml', 'Maschinen'],
   fahrzeuge: ['ssml', 'Größere Fahrzeuge'],
+  rinder: ['g', 'Vieh'],
   vieh: ['v', 'Vieh'],
   pferde: ['pfw', 'Pferde'],
   petroleum: ['kessel', 'Petroleum'],

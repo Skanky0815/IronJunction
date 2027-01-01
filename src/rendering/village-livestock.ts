@@ -146,6 +146,11 @@ function coatColor(horse: boolean, seed: number) {
       ? 0x924931
       : dark;
 }
+export function cattleParts(seed: number) {
+  const coat = coatColor(false, seed);
+  return { coat, body: body(false, coat, seed), head: head(false, coat, 0) };
+}
+
 export function animal(
   horse: boolean,
   seed: number,

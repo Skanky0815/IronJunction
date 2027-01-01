@@ -26,6 +26,10 @@ describe('Ladeprobe', () => {
       const task = { v, o, door, face: v.facing, rail: 0.5 };
       const parts = transferParts(task, 4);
       expect(parts.length).toBeGreaterThan(0);
+      if (o.commodity === 'Vieh' || o.commodity === 'Pferde') {
+        expect(transferParts({ ...task, waiting: true }, 4)).toEqual([]);
+        expect(transferParts({ ...task, door: undefined }, 4)).toEqual([]);
+      }
       if (o.commodity === 'Gebrannter Kalk') {
         expect(parts.some((p) => p.id === 'stream')).toBe(true);
         for (const paused of [
@@ -53,15 +57,18 @@ describe('Ladeprobe', () => {
   });
 });
 
-it('lässt die Schafe beim Be- und Entladen mit Pausen rufen', () => {
+it.each([
+  ['vieh', 'sheep'],
+  ['rinder', 'cow'],
+])('lässt %s beim Be- und Entladen mit Pausen rufen', (levelName, voice) => {
   const s = levels()
-    .find((level) => level.id === 'umschlag-vieh')!
+    .find((level) => level.id === 'umschlag-' + levelName)!
     .build();
   const poses = vehiclePoses(s);
   const ears = cabEars(poses[0], 0);
   const calls = () =>
     industrySounds(s, ears, poses, null).filter(
-      (sound) => sound.name === 'sheep',
+      (sound) => sound.name === voice,
     );
   expect(calls()).toHaveLength(1);
   s.time += 6;

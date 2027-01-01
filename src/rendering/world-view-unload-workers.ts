@@ -207,9 +207,14 @@ const motion =
     : undefined;
 function materialDetail(frame: FrameDraw, o: CargoOrder) {
   if (
-    !['Vieh', 'Schienen', 'Gebrannter Kalk', 'Schotter', 'Kalkstein'].includes(
-      o.commodity,
-    )
+    ![
+      'Vieh',
+      'Pferde',
+      'Schienen',
+      'Gebrannter Kalk',
+      'Schotter',
+      'Kalkstein',
+    ].includes(o.commodity)
   )
     return true;
   return !motion?.matches && frame.scale >= 7;

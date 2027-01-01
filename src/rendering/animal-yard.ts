@@ -1,3 +1,4 @@
+import { freightCrate, CRATE_SIZES } from './luggage-crate';
 import { bench, carryTray, FISH_PERIOD } from './fish-life';
 import { carryingSack } from './freight-sacks';
 import {
@@ -35,7 +36,7 @@ function fence(side: number) {
     ]),
   ];
 }
-const pen = [
+const enclosure = [
   ...sides.flatMap(fence),
   ...levels.map((z) =>
     box(-1.41, 4.49, z, 2.82, 0.06, 0.11, timber, 'sawmillBoard'),
@@ -64,25 +65,46 @@ function part(
 ): PlacedPart {
   return { id: 'stock:' + id, position, shapes, origin: p(), angle };
 }
-export function sheepYard(end: number, distance: number) {
-  const u = Math.max(0, Math.min(1, (2.02 - Math.abs(distance)) / 0.59));
+const supply = freightCrate(-0.3, -0.225, 0, CRATE_SIZES.small);
+const stack = [
+  ...freightCrate(0, 0, 0, CRATE_SIZES.medium),
+  ...freightCrate(0, 0.66, 0, CRATE_SIZES.medium),
+  ...freightCrate(0.13, 0.32, 0.62, CRATE_SIZES.small),
+];
+export function stockYard(end: number, distance: number, large = false) {
+  const clearance = large ? 0.79 : 0;
+  const u = Math.max(
+    0,
+    Math.min(1, (2.02 + clearance - Math.abs(distance)) / 0.59),
+  );
   const angle = (u * u * (3 - 2 * u) * Math.PI) / 2;
   return [
-    part('pen', p(0, end), pen),
+    part('pen', p(0, end), enclosure),
     part('gate:left', p(-0.73, end), gate, angle),
     part('gate:right', p(0.73, end), gate, Math.PI - angle),
     part('feed-table', p(1.98, end + 1.48), table),
     part('store', p(7.14, end + 1.48), table),
   ];
 }
-export function feedRun(end: number, t: number) {
+export function feedRun(end: number, t: number, supplies = false) {
   const at = p(6.56, end + 1.48);
-  return carryTray(Math.min(t, FISH_PERIOD - 0.001), p(), sack, false).map(
-    (q) => ({
-      ...q,
-      id: 'stock:feed:' + q.id,
-      position: transform(q.position, at, Math.PI),
-      angle: q.angle + Math.PI,
-    }),
-  );
+  return carryTray(
+    Math.min(t, FISH_PERIOD - 0.001),
+    p(),
+    supplies ? supply : sack,
+    false,
+  ).map((q) => ({
+    ...q,
+    id: 'stock:feed:' + q.id,
+    position: transform(q.position, at, Math.PI),
+    angle: q.angle + Math.PI,
+  }));
+}
+
+export function horseSupplies(end: number, distance: number, elapsed: number) {
+  return [
+    ...stockYard(end, distance, true),
+    ...feedRun(end, elapsed * 0.5, true),
+    part('supplies', p(6.72, end + 2.01), stack),
+  ];
 }
