@@ -113,6 +113,8 @@ it('prüft das Zielgleis der Trasse unabhängig von der parallelen Hauptstrecke'
   parked.head = s.network.edges[branch.track].geometry.length - 1;
   const reason = () =>
     departureReason(s, consist(s, branch.consistId), branch.entry);
+  expect(reason()).toContain('Zustimmung');
+  applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   expect(reason()).toContain(s.network.edges[branch.track].name);
   expect(departureReason(s, consist(s, main.consistId), main.entry)).toBeNull();
   parked.path = original;
