@@ -109,7 +109,8 @@ const isLargeTenderLevel = (level: string) =>
 function localLocoWidth(level: string) {
   if (/^(g83|g82|g73|g72|g71|g80|g9)/.test(level)) return 20;
   if (/^t(9|12)el-vergleich/.test(level)) return 30;
-  if (level.startsWith('t20') || level === 't18el' || level === 's3el') return 18;
+  if (level.startsWith('t20') || level === 't18el' || /^s[34]el$/.test(level))
+    return 18;
   if (isLargeTenderLevel(level)) return 23;
   if (
     level.startsWith('t16') ||
@@ -175,7 +176,7 @@ function localLocoLevel(level: string) {
   )
     return true;
   return (
-    level === 's3el' ||
+    /^s[34]el$/.test(level) ||
     level === 't18el' ||
     /^t(16|15|14|10|8|7|6|52|51|91)/.test(level) ||
     level.startsWith('vib') ||
@@ -350,6 +351,17 @@ function focusYard(ctx: WorldContext, camera: Camera, level: string) {
   return true;
 }
 
+const businessAngles: Record<string, number> = {
+  sackkarre: 0.25,
+  holzplatz: 0.86,
+  holzruecken: 0.62,
+  kohlehandel: Math.PI + 0.3,
+  rundholz: 0.76,
+  fisch: 1.65,
+  holz: 0.08,
+  kohle: Math.PI + 0.28,
+  ladehof: -0.24,
+};
 function focusBusiness(ctx: WorldContext, camera: Camera, level: string) {
   if (level.startsWith('werkhof-')) return focusYard(ctx, camera, level);
   if (!level.startsWith('betrieb-')) return false;
@@ -359,14 +371,7 @@ function focusBusiness(ctx: WorldContext, camera: Camera, level: string) {
   if (!place) return false;
   const width = place.radius === 19 ? 39 : 24;
   camera.focus(place.focus, Math.min(46, ctx.element.clientWidth / width));
-  const angles: Record<string, number> = {
-    sackkarre: 0.25,
-    fisch: 1.65,
-    holz: 0.08,
-    kohle: Math.PI + 0.28,
-    ladehof: -0.24,
-  };
-  const angle = angles[place.key] ?? 0.21;
+  const angle = businessAngles[place.key] ?? 0.21;
   const low = ['holz', 'kartoffeln'].includes(place.key);
   turnView(
     ctx,

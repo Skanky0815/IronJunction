@@ -1,3 +1,5 @@
+import { coalDealer } from './coal-dealer-life';
+import { skids, crosscut, logDispatch } from './timber-yard-life';
 import { grainRun, potatoRun } from './sack-run';
 import { shedCart, rampCart } from './parcel-stacking';
 import { dispatchSites } from './dispatch-sites';
@@ -43,7 +45,7 @@ type Cycle = {
   center: Vec3;
   period: number;
   moving: (time: number, level: number) => PlacedPart[];
-  idle: () => PlacedPart[];
+  idle: (level?: number) => PlacedPart[];
 };
 const mill: Cycle = {
   key: 'saegewerk',
@@ -79,6 +81,7 @@ const gravel: Cycle = {
 };
 export type Workplace = Cycle & {
   loadingEdge?: string;
+  loadingGoods?: string;
   site: string;
   recipe: number;
   capacity: number;
@@ -152,7 +155,7 @@ export function workStatus(s: GameState, place: Workplace) {
       (o) =>
         o.site === place.loadingEdge &&
         o.from === place.site &&
-        o.commodity === 'Stückgut' &&
+        o.commodity === place.loadingGoods &&
         o.operation === 'load' &&
         o.phase === 'working' &&
         !o.held,
@@ -201,7 +204,7 @@ export function cycleFrames(
     let parts = frames.get(index);
     if (!parts) {
       const local =
-        index < 0 ? place.idle() : place.moving(index / workRate, level);
+        index < 0 ? place.idle(level) : place.moving(index / workRate, level);
       parts = local.map((p) => ({
         ...p,
         position: transform(
@@ -218,6 +221,10 @@ export function cycleFrames(
 }
 
 export const workExamples = {
+  crosscut,
+  skids,
+  coalDealer,
+  logDispatch,
   grainRun,
   potatoRun,
   farmSort,

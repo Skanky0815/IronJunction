@@ -1,3 +1,6 @@
+import { coalDealer } from './coal-dealer-life';
+import { skids, crosscut, logDispatch } from './timber-yard-life';
+import { BED_TOP } from './track-style';
 import { grainRun } from './sack-run';
 import { farmSort } from './harbour-life';
 import { loadingLevel } from '../simulation/loading-siding';
@@ -85,6 +88,22 @@ function produceWork(
     'outputs',
   );
 }
+function sawyers(
+  n: Network,
+  site: string,
+  yard: NonNullable<ReturnType<typeof rampPlacement>>['yard'],
+) {
+  if (!yard) return [];
+  const { position, angle } = yard;
+  return [crosscut, skids].flatMap((job, i) => {
+    const at = transform(
+      point(yard.length * (i ? 0.69 : 0.29), -2.14, BED_TOP),
+      position,
+      angle,
+    );
+    return activity(n, site, { ...at, angle }, job, 'Rundholz', 'outputs');
+  });
+}
 function rampWork(n: Network, obj: RampObject) {
   const layout = rampPlacement(n, obj);
   if (!layout) return [];
@@ -95,6 +114,8 @@ function rampWork(n: Network, obj: RampObject) {
   );
   if (display?.model !== 'ramp') return [];
   for (const source of display.sources) {
+    if (source.slot === 'logs')
+      result.push(...sawyers(n, source.site, layout.yard));
     if (source.slot === 'grain' || source.slot === 'potatoes')
       result.push(...produceWork(n, source.site, source.slot, layout));
     if (source.slot === 'bricks') {
@@ -106,13 +127,24 @@ function rampWork(n: Network, obj: RampObject) {
     }
     if (source.slot === 'coal' && coal.length) {
       const anchor = coalAnchor(coal[0]);
-      result.push(...activity(n, source.site, anchor, street, 'Kohle'));
+      const job = obj.timber ? { ...street, key: 'kohlenhof' } : street;
+      result.push(...activity(n, source.site, anchor, job, 'Kohle'));
     }
   }
   return result;
 }
+function orderSites(n: Network) {
+  return (loadingLevel(n)?.sites ?? []).flatMap((site) =>
+    orderWork(
+      n,
+      site.id,
+      site.siding,
+      site.stores.find((s) => s.commodity === 'Kohle')?.capacity ?? 0,
+    ),
+  );
+}
 export function dispatchSites(n: Network) {
-  const places: Workplace[] = freightRamp(n);
+  const places = orderSites(n);
   for (const obj of levelObjects(n)) {
     if (obj.kind === 'ramp') places.push(...rampWork(n, obj));
     if (obj.kind !== 'goodsShed') continue;
@@ -127,8 +159,8 @@ export function dispatchSites(n: Network) {
       ...transform(point(-6, -3.85, 0.038), site, site.angle),
       angle: site.angle + Math.PI,
     };
-    places.push(...activity(n, id, yard, shedCart, 'Stückgut'));
     places.push(
+      ...activity(n, id, yard, shedCart, 'Stückgut'),
       ...activity(n, id, site, shed, 'Stückgut'),
       ...activity(n, id, site, mail, 'Post'),
     );
@@ -136,27 +168,51 @@ export function dispatchSites(n: Network) {
   return places;
 }
 
-function freightRamp(n: Network): Workplace[] {
-  const site = loadingLevel(n)?.sites.find((s) => s.id === 'rampe');
-  const edge = site?.siding;
-  if (!edge || !site || !hasLoadingSite(n, edge)) return [];
+function task(
+  id: string,
+): { job: Duty; goods: Commodity; offset: Vec3 } | undefined {
+  if (id === 'rampe')
+    return { job: rampCart, goods: 'Stückgut', offset: point(4, 5.6, 0.038) };
+  if (id === 'kohle')
+    return {
+      job: coalDealer,
+      goods: 'Kohle',
+      offset: point(2 - coalDealer.center.x, 9 - coalDealer.center.y, 0),
+    };
+  if (id === 'holzplatz')
+    return {
+      job: logDispatch,
+      goods: 'Rundholz',
+      offset: point(0, 8.5, 0.018),
+    };
+}
+function orderWork(
+  n: Network,
+  site: string,
+  edge: string | null | undefined,
+  capacity: number,
+): Workplace[] {
+  const config = task(site);
+  if (!config || !edge || !n.edges[edge] || !hasLoadingSite(n, edge)) return [];
+  const { job, goods, offset } = config;
   const { low, high, side } = loadingZone(n, edge);
   const mid = (low + high) / 2;
-  const geometry = n.edges[edge].geometry;
-  const p = sample(geometry, mid);
-  const angle = p.angle + (side < 0 ? Math.PI : 0);
-  const track = point(p.x, p.y, heightAt(geometry, mid));
-  const anchor = { ...transform(point(4, 5.6, 0.038), track, angle), angle };
-  const focus = transform(rampCart.center, anchor, angle);
+  const { geometry } = n.edges[edge];
+  const { x, y, angle: heading } = sample(geometry, mid);
+  const angle = heading + (side < 0 ? Math.PI : 0);
+  const track = point(x, y, heightAt(geometry, mid));
+  const anchor = { ...transform(offset, track, angle), angle };
   return [
     {
-      ...rampCart,
+      ...job,
       anchor,
-      focus,
-      site: site.id,
+      focus: transform(job.center, anchor, angle),
+      site,
       recipe: -1,
-      capacity: 0,
+      capacity,
+      bulk: goods === 'Kohle' ? 'Kohle' : undefined,
       loadingEdge: edge,
+      loadingGoods: goods,
     },
   ];
 }

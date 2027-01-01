@@ -67,7 +67,7 @@ function mount(ctx: WorldContext, place: Workplace) {
     const scale = cab ? 0 : view.scale;
     const active = workStatus(s, place) === 'active';
     const next = workFrame(place, active, clock, scale, reduced);
-    const level = next < 0 ? lastLevel : workStock(s, place);
+    const level = workStock(s, place);
     if (next === previous && lastLevel === level) return changed;
     lastLevel = level;
     previous = next;
