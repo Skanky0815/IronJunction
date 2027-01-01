@@ -19,6 +19,7 @@ import { sandFillingAnchors } from '../../src/shared/vehicle-sand-anchors';
 import { locomotiveClass } from '../../src/simulation/locomotive-classes';
 import { plateText } from '../../src/rendering/loco-plates';
 it.each([
+  't4m',
   't20',
   't16',
   't15',
@@ -42,13 +43,15 @@ it.each([
   const v = previewCity(key);
   expect(locomotiveClass(v.model)?.number).toBe(v.number);
   expect(offers().find((o) => o.model === v.model)?.suppliers).toContain(
-    key === 't51o' || key === 't13o' || key === 't131'
-      ? 'oldenburg'
-      : key === 't13el' || key === 't14el'
-        ? 'elsass'
-        : key === 't9w'
-          ? 'wuerttemberg'
-          : 'preussen',
+    key === 't4m'
+      ? 'mecklenburg'
+      : key === 't51o' || key === 't13o' || key === 't131'
+        ? 'oldenburg'
+        : key === 't13el' || key === 't14el'
+          ? 'elsass'
+          : key === 't9w'
+            ? 'wuerttemberg'
+            : 'preussen',
   );
   expect(
     fleetEntries.flatMap((e) => e.variants).find((e) => e.model === v.model)

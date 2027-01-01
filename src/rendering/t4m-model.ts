@@ -282,6 +282,8 @@ function anchor(id: string, q: Vec3) {
   if (id === 'smoke:chimney') return point(g.chimney, 0, g.height);
   if (id === 'motion:drive-axle') return point(g.axles[1], 0, g.radius);
   if (id.startsWith('door:')) return point(-3.65, q.y, deckZ);
+  if (id === 'crew:1' || id === 'crew:-1')
+    return point(-3.42, Math.sign(q.y) * 1.38, 0.778);
   if (id.startsWith('crew:'))
     return point(q.x - 0.34, q.y, q.z + deckZ - T11.cabFloorZ);
   if (id.startsWith('wheel:')) return q;
