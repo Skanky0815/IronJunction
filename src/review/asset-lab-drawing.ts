@@ -116,7 +116,7 @@ function craneVehicles(a: LabAsset, state: LabState) {
         Math.hypot(x.x - a.x, x.y - a.y) - Math.hypot(y.x - a.x, y.y - a.y),
     );
 }
-unction addMarker(view: LabView, a: LabAsset, state: LabState) {
+function addMarker(view: LabView, a: LabAsset, state: LabState) {
   const marker = new Container(),
     g = new Graphics();
   marker.position.set(a.x, a.y);
