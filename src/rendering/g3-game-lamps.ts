@@ -1,4 +1,4 @@
-import { G1, G2, G41, G51, P1, P2, P2M, P32 } from '../shared/s1-geometry';
+import { G1, G2, G41, G42, G51, P1, P2, P2M, P32 } from '../shared/s1-geometry';
 import { isP42 } from '../shared/p42-family';
 import {
   s3Lamp,
@@ -86,6 +86,8 @@ function singleLeadingLamp(model: string) {
     return (end: number, s: number) => s1Lamp(end, s, G2);
   if (model === 'Preußische G 4.1')
     return (end: number, s: number) => s1Lamp(end, s, G41);
+  if (model === 'Preußische G 4.2')
+    return (end: number, s: number) => s1Lamp(end, s, G42);
   if (model === 'Preußische G 5.1')
     return (end: number, s: number) => s1Lamp(end, s, G51);
   if (model === 'Preußische P 1')

@@ -47,6 +47,7 @@ const faces: Record<string, Vec3> = {
   g1: point(G3.smokeboxFront - 0.83, 0.63, G3.boilerZ),
   g2: point(G3.smokeboxFront + 0.02, 0.63, G3.boilerZ),
   g41: point(G3.smokeboxFront + 0.166 + 0.02, 0.63, G3.boilerZ),
+  g42: point(G3.smokeboxFront + 0.093 + 0.02, 0.63, G3.boilerZ),
   g51: point(G3.smokeboxFront + 0.02, 0.63, G3.boilerZ),
   p1: point(G3.smokeboxFront + 0.02, 0.63, G3.boilerZ),
   p2: point(G3.smokeboxFront + 0.02, 0.63, G3.boilerZ),

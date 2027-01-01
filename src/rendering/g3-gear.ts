@@ -35,30 +35,30 @@ export function g3RunningGear(s: number, rotation = 0) {
 }
 
 const LENGTH = G3.cylinderFront - G3.cylinderRear;
-const CYLINDER_PROFILE: [number, number][] = [
+const profile = (bore: number): [number, number][] => [
   [-0.06, 0.08],
-  [-0.04, BORE - 0.02],
-  [0, BORE + 0.03],
-  [LENGTH, BORE + 0.03],
-  [LENGTH + 0.04, BORE - 0.02],
+  [-0.04, bore - 0.02],
+  [0, bore + 0.03],
+  [LENGTH, bore + 0.03],
+  [LENGTH + 0.04, bore - 0.02],
   [LENGTH + 0.08, 0.12],
   [LENGTH + 0.09, 0],
 ];
 
-function cylinder(s: number, lined: boolean) {
+function cylinder(s: number, lined: boolean, bore: number) {
   const y = s * Y,
     z = G3_MOTION.pistonZ,
     rear = G3.cylinderRear;
   return [
-    ...lengthRevolve(rear, y, z, CYLINDER_PROFILE.slice(0, 3), G3.black),
+    ...lengthRevolve(rear, y, z, profile(bore).slice(0, 3), G3.black),
     tube(
       point(rear, y, z),
       point(G3.cylinderFront, y, z),
-      BORE + 0.03,
+      bore + 0.03,
       G3.green,
     ),
-    ...lengthRevolve(rear, y, z, CYLINDER_PROFILE.slice(3), G3.black),
-    ...cylinderBands(y, z, lined),
+    ...lengthRevolve(rear, y, z, profile(bore).slice(3), G3.black),
+    ...cylinderBands(y, z, lined, bore),
     box(
       rear + 0.08,
       s > 0 ? 0.62 : -0.92,
@@ -72,15 +72,15 @@ function cylinder(s: number, lined: boolean) {
   ];
 }
 
-function cylinderBands(y: number, z: number, lined: boolean) {
+function cylinderBands(y: number, z: number, lined: boolean, bore: number) {
   const at = (x: number) => point(x, y, z);
   return [
     G3.cylinderRear + 0.02,
     G3.cylinderFront - (lined ? 0.066 : 0.05),
   ].flatMap((x) =>
     lined
-      ? ruhrBand(at, x, BORE + 0.044)
-      : [tube(at(x), at(x + 0.03), BORE + 0.05, G3.lining)],
+      ? ruhrBand(at, x, bore + 0.044)
+      : [tube(at(x), at(x + 0.03), bore + 0.05, G3.lining)],
   );
 }
 function coupling(s: number, rotation: number) {
@@ -128,9 +128,9 @@ function insideMotion() {
   );
 }
 
-export function g3Cylinders(s: number, lined = false) {
+export function g3Cylinders(s: number, lined = false, bore = BORE) {
   return [
-    g3Part(`cylinders:${s}`, cylinder(s, lined)),
+    g3Part(`cylinders:${s}`, cylinder(s, lined, bore)),
     g3Part(`crosshead-guide:${s}`, t11CrossheadGuide(s, G3_CROSSHEAD)),
   ];
 }

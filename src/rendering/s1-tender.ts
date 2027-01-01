@@ -165,6 +165,7 @@ function tenderSide(
       c.red,
     ),
     ...bearingSets(g, y, red, open),
+    ...(open && g === P32 ? tenderBraces(s, g) : []),
     ...[0.52, 0.88, 1.22].map((z) =>
       box(-1.78 + dx, s * 1.36 - 0.16, z - 0.05, 0.48, 0.32, 0.05, c.red),
     ),
@@ -174,6 +175,14 @@ function tenderSide(
   ];
 }
 
+function tenderBraces(s: number, g: SingleLeadingGear) {
+  const at = (x: number, z: number) => point(x, s * 1.155, z);
+  return g.tenderAxles.flatMap((x) =>
+    [-1, 1].map((d) =>
+      tube(at(x + d * 0.18, 0.44), at(x + d * 0.57, 1.08), 0.028, c.red),
+    ),
+  );
+}
 function frameDeck(gear: SingleLeadingGear) {
   return gear === P32
     ? []

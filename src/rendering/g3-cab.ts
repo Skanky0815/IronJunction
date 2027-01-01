@@ -10,12 +10,16 @@ const WINDOWS = [
   [G3.cabRear + 0.12, G3.cabRear + 0.64],
   [G3.cabFront - 0.5, G3.cabFront - 0.16],
 ];
-const SILL = 2.5;
-const HEAD = 3.18;
+const glazing = { sill: 2.5, head: 3.18 };
+type Glazing = typeof glazing;
 
-export function g3Cab(windows = WINDOWS, roofRear = G3.roofRear) {
+export function g3Cab(
+  windows = WINDOWS,
+  roofRear = G3.roofRear,
+  glass = glazing,
+) {
   return [
-    ...[-1, 1].map((s) => g3Part(`cab-side:${s}`, side(s, windows))),
+    ...[-1, 1].map((s) => g3Part(`cab-side:${s}`, side(s, windows, glass))),
     g3Part('cab-front', g3CabFront()),
     g3Part('cab-roof', roof(roofRear)),
     g3Part('cab-roof-vent', lantern()),
@@ -65,16 +69,17 @@ function floor() {
   ];
 }
 
-function cabPanel(s: number) {
+function cabPanel(s: number, sill: number) {
   return panelFrame(
     G3.cabRear + 0.105,
     G3.cabFront - 0.105,
     s * (G3_CAB_HALF + 0.025),
     G3.deckZ + 0.11,
-    SILL - 0.11,
+    sill - 0.11,
   );
 }
-function side(s: number, windows: number[][]) {
+function side(s: number, windows: number[][], glass: Glazing) {
+  const { sill, head } = glass;
   const [[a, b], [c, d]] = windows;
   const wall = (x0: number, x1: number, z0: number, z1: number) =>
     paintedInside(
@@ -82,13 +87,16 @@ function side(s: number, windows: number[][]) {
       s > 0 ? 'yMin' : 'yMax',
     )[0];
   return [
-    ...cabPanel(s),
-    wall(G3.cabRear, G3.cabFront, G3.deckZ, SILL),
-    wall(G3.cabRear, G3.cabFront, HEAD, G3_EAVE),
-    wall(G3.cabRear, a, SILL, HEAD),
-    wall(b, c, SILL, HEAD),
-    wall(d, G3.cabFront, SILL, HEAD),
-    ...windows.flatMap(([e, f]) => [pane(s, e, f), ...frame(s, e, f)]),
+    ...cabPanel(s, sill),
+    wall(G3.cabRear, G3.cabFront, G3.deckZ, sill),
+    wall(G3.cabRear, G3.cabFront, head, G3_EAVE),
+    wall(G3.cabRear, a, sill, head),
+    wall(b, c, sill, head),
+    wall(d, G3.cabFront, sill, head),
+    ...windows.flatMap(([e, f]) => [
+      pane(s, e, f, glass),
+      ...frame(s, e, f, glass),
+    ]),
     box(
       G3.cabRear - 0.02,
       s * G3_CAB_HALF - 0.03,
@@ -101,21 +109,21 @@ function side(s: number, windows: number[][]) {
   ];
 }
 
-function pane(s: number, e: number, f: number) {
+function pane(s: number, e: number, f: number, { sill, head }: Glazing) {
   const y = s * G3_CAB_HALF - 0.005;
   return {
-    ...box(e, y, SILL, f - e, 0.01, HEAD - SILL, G3.glass),
+    ...box(e, y, sill, f - e, 0.01, head - sill, G3.glass),
     alpha: CAB_GLASS_ALPHA,
   };
 }
 
-function frame(s: number, e: number, f: number) {
+function frame(s: number, e: number, f: number, { sill, head }: Glazing) {
   const y = s * (G3_CAB_HALF + 0.026) - 0.006;
   return [
     ...[e - 0.03, f - 0.01].map((x) =>
-      box(x, y, SILL - 0.03, 0.04, 0.012, HEAD - SILL + 0.06, G3.greenLight),
+      box(x, y, sill - 0.03, 0.04, 0.012, head - sill + 0.06, G3.greenLight),
     ),
-    ...[SILL - 0.03, HEAD - 0.01].map((z) =>
+    ...[sill - 0.03, head - 0.01].map((z) =>
       box(e - 0.03, y, z, f - e + 0.06, 0.012, 0.04, G3.greenLight),
     ),
   ];

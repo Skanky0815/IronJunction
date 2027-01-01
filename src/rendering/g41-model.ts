@@ -1,4 +1,5 @@
-import { G41 as g } from '../shared/s1-geometry';
+import { G41 as g, G42, engineShift42 } from '../shared/s1-geometry';
+import { compoundDetails, compoundCab } from './g42-details';
 import { G3, g3Part } from './g3-spec';
 import { g3CrewAnchors } from './g3-anchors';
 import { g3Boiler } from './g3-boiler';
@@ -15,26 +16,34 @@ import { box, tube, surface } from './platform-primitives';
 const dx = g.front - G3.front;
 const offset = (v: Vec3) => ({ ...v, x: v.x + dx });
 const shifted = (p: Part) => ({ ...p, origin: offset(p.origin) });
-export function g41Crew(): Record<string, Vec3> {
+type GoodsGear = typeof g | typeof G42;
+function translate(gear: GoodsGear, v: Vec3) {
+  return gear === G42 ? { ...v, x: v.x + engineShift42 } : v;
+}
+export function g41Crew(gear: GoodsGear = g): Record<string, Vec3> {
   return Object.fromEntries(
-    Object.entries(g3CrewAnchors()).map(([k, p]) => [k, offset(p)]),
+    Object.entries(g3CrewAnchors()).map(([k, p]) => [
+      k,
+      translate(gear, offset(p)),
+    ]),
   );
 }
-export function g41Anchors() {
-  const crew = g41Crew();
+export function g41Anchors(gear: GoodsGear) {
+  const crew = g41Crew(gear);
+  const at = (p: Vec3) => translate(gear, offset(p));
   return {
     ...crew,
     'crew:left': crew['crew:fireman'],
     'crew:right': crew['crew:driver'],
-    'smoke:chimney': g.chimney,
-    'steam:cylinder': g.cylinder,
-    'steam:cylinder:left': { ...g.cylinder, y: -g.cylinder.y },
-    'steam:cylinder:right': g.cylinder,
-    'steam:valve': g.valve,
-    'smokebox:hinge': offset(point(G3.smokeboxFront + 0.02, 0.63, G3.boilerZ)),
-    'fitting:whistle': offset(point(0.3, 0.2, 3.7)),
-    'sand:front': g.sand,
-    'hatch:sand:front': offset(G3_SAND_HINGE),
+    'smoke:chimney': gear.chimney,
+    'steam:cylinder': gear.cylinder,
+    'steam:cylinder:left': { ...gear.cylinder, y: -gear.cylinder.y },
+    'steam:cylinder:right': gear.cylinder,
+    'steam:valve': gear.valve,
+    'smokebox:hinge': at(point(G3.smokeboxFront + 0.02, 0.63, G3.boilerZ)),
+    'fitting:whistle': at(point(0.3, 0.2, 3.7)),
+    'sand:front': gear.sand,
+    'hatch:sand:front': at(G3_SAND_HINGE),
   };
 }
 
@@ -50,14 +59,14 @@ function sanding(s: number) {
     tube(at(3.86, 0.74, 0.42), at(3.54, 0.74, 0.07), 0.022, G3.red),
   ];
 }
-function cylinderCover(s: number) {
+function cylinderCover(s: number, compound: boolean) {
   const panel = (z: number, y: number, half: number) => [
     point(6.06 - half, s * y, z),
     point(6.06 + half, s * y, z),
   ];
   const face = [
-    ...panel(G3.deckZ, 1.19, 0.33),
-    ...panel(1.95, 0.69, 0.27).reverse(),
+    ...panel(G3.deckZ, compound ? 1.26 : 1.19, compound ? 0.375 : 0.33),
+    ...panel(1.95, 0.69, compound ? 0.34 : 0.27).reverse(),
   ];
   const back = face.map((p) => ({ ...p, y: p.y - s * 0.055 }));
   if (s > 0) {
@@ -75,25 +84,32 @@ function cylinderCover(s: number) {
   ];
 }
 const edgeHeight = 0.06;
-function frame() {
+function frame(gear: GoodsGear) {
+  const joint = gear.joint - (gear === G42 ? engineShift42 : 0);
   const xs = g.drivers.map((x) => x - dx);
   return [
     ...g3EngineFrame(g.radius, xs, edgeHeight).map(shifted),
-    ...[-1, 1].flatMap((s) => g3Cylinders(s, true)).map(shifted),
+    ...[-1, 1]
+      .flatMap((s) =>
+        g3Cylinders(
+          s,
+          true,
+          gear === G42 ? gear.cylinders[s > 0 ? 0 : 1] / 2 + 0.075 : 0.3,
+        ),
+      )
+      .map(shifted),
     g3Part('cab-extension', [
       box(
-        g.joint,
+        joint,
         -1.34,
         G3.deckZ - edgeHeight,
-        G3.joint + dx - g.joint,
+        G3.joint + dx - joint,
         2.68,
         edgeHeight,
         G3.red,
       ),
     ]),
     ...ends(1, g.front),
-    ...ends(-1, g.rear, 0.65),
-    ...locoShuntingSteps('Preußische G 4.1', 's1', true),
   ];
 }
 let boilerParts: Part[] | undefined;
@@ -101,24 +117,64 @@ export function g41Engine(
   variant: G3Variant,
   m: G3Motion,
   moving: boolean,
+  gear: GoodsGear,
+) {
+  const parts = engine(variant, m, moving, gear);
+  const result =
+    gear === G42
+      ? parts.map((p) => ({ ...p, origin: translate(gear, p.origin) }))
+      : parts;
+  if (!moving)
+    result.push(
+      ...ends(-1, gear.rear, 0.65),
+      ...locoShuntingSteps(
+        gear === G42 ? 'Preußische G 4.2' : 'Preußische G 4.1',
+        's1',
+        true,
+      ),
+    );
+  return result;
+}
+function engine(
+  variant: G3Variant,
+  m: G3Motion,
+  moving: boolean,
+  gear: GoodsGear,
 ): Part[] {
-  const parts = moving ? [] : frame();
+  const parts = moving ? [] : frame(gear);
   if (variant === 'chassis') return parts;
   const boiler = (boilerParts ??= g3Boiler(0.64, true)).filter(
     (p) => !moving || p.id === 'g3:sand-lid' || p.id === 'g3:smokebox-door',
   );
-  parts.push(...g3Hatches(boiler, m).map(shifted));
-  if (!moving)
-    parts.push(
-      ...g3Cab(
-        [
-          [-1.2, -0.68],
-          [-0.51, 0.01],
-        ],
-        -2.13,
-      ).map(shifted),
-      g3Part('cylinder-covers', [-1, 1].flatMap(cylinderCover)),
-      g3Part('sand-pipes', [-1, 1].flatMap(sanding)),
-    );
+  const compound = gear === G42;
+  for (const part of g3Hatches(boiler, m)) {
+    if (
+      compound &&
+      ['g3:feed-pipes', 'g3:boiler-handrails', 'g3:chimney'].includes(part.id)
+    )
+      continue;
+    parts.push(shifted(part));
+  }
+  if (!moving) parts.push(...bodyDetails(compound));
   return parts;
+}
+function bodyDetails(compound: boolean) {
+  return [
+    ...(compound
+      ? compoundCab()
+      : g3Cab(
+          [
+            [-1.2, -0.68],
+            [-0.51, 0.01],
+          ],
+          -2.13,
+        )
+    ).map(shifted),
+    ...(compound ? compoundDetails().map(shifted) : []),
+    g3Part(
+      'cylinder-covers',
+      [-1, 1].flatMap((s) => cylinderCover(s, compound)),
+    ),
+    g3Part('sand-pipes', [-1, 1].flatMap(sanding)),
+  ];
 }

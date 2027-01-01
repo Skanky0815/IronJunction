@@ -2,6 +2,7 @@ import { g41Engine, g41Anchors } from './g41-model';
 import {
   G1,
   G41,
+  G42,
   G51,
   S1,
   G2,
@@ -70,10 +71,11 @@ export function s1Crew(dx = 0) {
 
 export { s1Lamp } from './s1-running-anchors';
 const early = (g: SingleLeadingGear) =>
-  g === G2 || g === P1 || g === P2 || g === P2M;
+  g === G42 || g === G2 || g === P1 || g === P2 || g === P2M;
 const largeTender = (g: SingleLeadingGear) => g === G41 || g === G51;
 const shift = (g: SingleLeadingGear) => P32.half - g.half;
 function shuntModel(gear: SingleLeadingGear) {
+  if (gear === G42) return 'Preußische G 4.2';
   if (gear === G41) return 'Preußische G 4.1';
   if (gear === G51) return 'Preußische G 5.1';
   if (gear === G2) return 'Preußische G 2';
@@ -121,7 +123,7 @@ function tenderAnchors(g: SingleLeadingGear) {
 }
 
 function engineAnchors(gear: SingleLeadingGear) {
-  if (gear === G41) return g41Anchors();
+  if (gear === G41 || gear === G42) return g41Anchors(gear === G42 ? G42 : G41);
   const crew = s1Crew(gear === G51 ? G51.cabShift : 0);
   return {
     ...crew,
@@ -194,8 +196,10 @@ function tenderComponents(
 ) {
   if (gear === G1) return g1Tender(variant, m, moving);
   const base = largeTender(gear) ? S1 : early(gear) ? P32 : gear;
-  const red = largeTender(gear) || gear === P1 || gear === G2;
-  const parts: Part[] = moving ? [] : [tenderFrame(base, red, gear === G41)];
+  const red = largeTender(gear) || gear === P1 || gear === G2 || gear === G42;
+  const parts: Part[] = moving
+    ? []
+    : [tenderFrame(base, red, gear === G41 || gear === G42)];
   if (variant !== 'chassis') {
     parts.push(waterLid(m.water, base), ...tenderDoors(m.tenderDoors, base));
     if (!moving) parts.push(...tenderBody(base, red, largeTender(gear)));
@@ -215,9 +219,9 @@ function components(
 ) {
   const gear = singleLeading[family];
   const parts = s1Wheels(m.rotation, moving, gear);
-  if (gear === G41) {
+  if (gear === G41 || gear === G42) {
     parts.push(
-      ...g41Engine(variant, m, moving),
+      ...g41Engine(variant, m, moving, gear === G42 ? G42 : G41),
       ...tenderComponents(variant, m, moving, gear),
     );
     return labelParts(parts, family);
@@ -354,6 +358,13 @@ export const placedG51MovingParts = (
   m: S1Motion,
   v: G3Variant,
 ) => placedG51Parts(angle, v, m, true).filter((p) => p.shapes.length);
+export const placedG42Parts: typeof placedP2Parts = (a, v, m, moving) =>
+  placedS1Parts(a, v, m, moving, 'g42');
+export const placedG42MovingParts = (
+  angle: number,
+  m: S1Motion,
+  v: G3Variant,
+) => placedG42Parts(angle, v, m, true).filter((p) => p.shapes.length);
 export const placedG41Parts: typeof placedP2Parts = (a, v, m, moving) =>
   placedS1Parts(a, v, m, moving, 'g41');
 export const placedG41MovingParts = (

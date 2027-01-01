@@ -270,7 +270,37 @@ export const G41 = {
   cylinder: { x: 6.466, y: 1.14, z: 0.318 },
   valve: { x: 0.696, y: 0.12, z: 2.95 },
 };
+const g42Half = 15.362 / 2;
+const tenderShift42 = P32.half - g42Half;
+export const engineShift42 = g42Half - G41.half;
+const move42 = <T extends { x: number }>(p: T) => ({
+  ...p,
+  x: p.x + engineShift42,
+});
+export const G42 = {
+  ...G41,
+  layout: 'C n2v',
+  half: g42Half,
+  length: 2 * g42Half,
+  front: g42Half - 0.65,
+  rear: 0.65 - g42Half,
+  joint: P32.joint + tenderShift42,
+  tenderFront: P32.tenderFront + tenderShift42,
+  engineCenter: (g42Half + P32.joint + tenderShift42) / 2,
+  tenderCenter: P32.tenderCenter + tenderShift42,
+  drivers: G41.drivers.map((x) => x + engineShift42),
+  cylinders: [0.46, 0.65],
+  chimney: move42(G41.chimney),
+  valve: move42(G41.valve),
+  cylinder: move42(G41.cylinder),
+  sand: move42(G41.sand),
+  tenderAxles: P32.tenderAxles.map((x) => x + tenderShift42),
+  tankTop: P32.tankTop,
+  water: { ...P32.water, x: P32.water.x + tenderShift42 },
+  coal: { ...P32.coal, x: P32.coal.x + tenderShift42 },
+};
 export const singleLeading = {
+  g42: G42,
   g41: G41,
   g51: G51,
   g2: G2,

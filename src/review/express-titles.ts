@@ -1,6 +1,6 @@
 import type { LabAsset } from './asset-lab-state';
 import type { PreviewSpec } from './asset-lab-preview-model';
-import { P31, G1, G2, G41, G51, P1, P2, P32 } from '../shared/s1-geometry';
+import { P31, G1, G2, G41, G42, G51, P1, P2, P32 } from '../shared/s1-geometry';
 import { expressGeometry } from '../shared/s3-geometry';
 import type { G3Variant } from '../rendering/g3-model';
 export const VARIANTS: Record<G3Variant, string> = {
@@ -27,6 +27,7 @@ export const expressTitles: Record<string, string> = {
   g1: 'G 1 · Ostbahn · B n2 + 2 T 8',
   g2: 'G 2 · Scherenlok · B1 n2 + 3 T 10,5',
   g41: 'G 4.1 · 12 bar · C n2 + 3 T 12',
+  g42: 'G 4.2 · Verbund · C n2v + 3 T 10,5',
   g51: 'G 5.1 · Adamsachse · 1′C n2 + 3 T 12',
   p1: 'P 1 · Ruhr-Sieg-Typ · 1′B n2 + 3 T 10,5',
   p2: 'P 2 · 1501 · 1B n2 + 3 T 10,5',
@@ -62,6 +63,7 @@ export function expressRadius(key: string | undefined, fallback: number) {
   if (key === 'g1') return G1.radius;
   if (key === 'g2') return G2.radius;
   if (key === 'g41') return G41.radius;
+  if (key === 'g42') return G42.radius;
   if (key === 'g51') return G51.radius;
   if (key === 'p1') return P1.radius;
   if (key === 'p2') return P2.radius;

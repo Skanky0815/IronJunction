@@ -45,6 +45,7 @@ export type LabObjectType =
   | 'g1'
   | 'g2'
   | 'g41'
+  | 'g42'
   | 'g51'
   | 'p1'
   | 'p2'

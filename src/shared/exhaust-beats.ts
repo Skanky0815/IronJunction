@@ -14,6 +14,7 @@ export function exhaustBeats(model: string) {
     model === 'Elsaß-Lothringische S 3' ||
     model === 'Oldenburgische S 3' ||
     model === 'Preußische T 0' ||
+    model === 'Preußische G 4.2' ||
     model === 'Preußische G 7.2' ||
     model === 'Preußische G 7.3' ||
     model === 'Preußische P 3.2'

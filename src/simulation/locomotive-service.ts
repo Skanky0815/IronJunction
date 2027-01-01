@@ -1,3 +1,4 @@
+import { earlyGoodsServices } from './early-goods-services';
 import { prussianPassengerServices } from './prussian-passenger-services';
 import { mecklenburgServices } from './mecklenburg-services';
 import { elsassServices } from './elsass-services';
@@ -140,26 +141,7 @@ const prussianServices: Record<string, ServiceClass> = {
     categories: ['Üb', 'Lz'],
     info: 'Fünffach gekuppelte Tenderlok für den schweren Rangierdienst. Mit 172 kN Anfahrzugkraft zieht sie schwere Übergaben, erreicht aber höchstens 40 km/h.',
   },
-  'G 1': {
-    categories: ['Ng', 'Üb', 'Lz'],
-    tractiveEffort: 62,
-    info: 'Die G 1 zieht leichte Nahgüterzüge und Übergaben bis 45 km/h. Ihr zweiachsiger Tender fasst 8.000 Liter Wasser und 4 t Kohle.',
-  },
-  'G 2': {
-    categories: ['Ng', 'Üb', 'P', 'Lz'],
-    tractiveEffort: 60,
-    info: 'Die G 2 zieht leichte Nahgüterzüge, Übergaben und Personenzüge bis 65 km/h. Ihr dreiachsiger Tender fasst 10.500 Liter Wasser und 5 t Kohle.',
-  },
-  'G 4.1': {
-    categories: ['Ng', 'Üb', 'Lz'],
-    tractiveEffort: 86,
-    info: 'Die G 4.1 zieht Nahgüterzüge und Übergaben bis 45 km/h. Mit 12.000 Litern Wasser und 5 t Kohle hat sie mehr Wasservorrat als die G 3.',
-  },
-  'G 5.1': {
-    categories: ['Eg', 'Ng', 'Üb', 'P', 'Lz'],
-    tractiveEffort: 90,
-    info: 'Die G 5.1 zieht Nah- und Eilgüterzüge, Übergaben und Personenzüge bis 65 km/h. Im Tender führt sie 12.000 Liter Wasser und 5 t Kohle mit.',
-  },
+  ...earlyGoodsServices,
   'G 7.3': {
     categories: ['Ng', 'Üb', 'Lz'],
     tractiveEffort: 125,
