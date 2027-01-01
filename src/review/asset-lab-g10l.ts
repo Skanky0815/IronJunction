@@ -48,6 +48,7 @@ import {
   p2MVehicle,
   p32Vehicle,
   viiiv1Vehicle,
+  p6Vehicle,
   xiih2Vehicle,
   p41Vehicle,
   p41oVehicle,
@@ -145,6 +146,7 @@ const families = {
   p32: { name: 'P 3.2', tender: '3 T 10,5', vehicle: p32Vehicle },
   p31: { name: 'P 3.1', tender: '3 T 12', vehicle: p31Vehicle },
   viiiv1: { name: 'VIII V1', tender: 'sä 3 T15', vehicle: viiiv1Vehicle },
+  p6: { name: 'P 6', tender: 'pr 2′2′ T16', vehicle: p6Vehicle },
   xiih2: { name: 'XII H2', tender: 'sä 2′2′ T16', vehicle: xiih2Vehicle },
   p41: { name: 'P 4.1', tender: '3 T 15', vehicle: p41Vehicle },
   p41o: { name: 'Oldenburg · P 4.1', tender: '3 T 12', vehicle: p41oVehicle },
@@ -298,6 +300,7 @@ function labExpress(asset: LabAsset) {
     return express.createS101El;
   if (/^(loco:s101$|s101-model:)/.test(asset.kind)) return express.createS101;
   if (asset.kind.startsWith('viiiv1-model:')) return express.createVIIIV1;
+  if (/^(loco:p6$|p6-model:)/.test(asset.kind)) return express.createP6;
   if (asset.kind.startsWith('xiih2-model:')) return express.createXIIH2;
   if (asset.kind.startsWith('p41-model:')) return express.createP41;
   if (isLabP42(asset)) return express.regionalP42(asset.kind.split('-')[0]);
@@ -367,10 +370,8 @@ export function g10lPreviewSpec(
 function labRadius(asset: LabAsset) {
   if (asset.kind === 'loco:p2m' || asset.kind.startsWith('p2m-model:'))
     return P2M.radius;
-  return expressRadius(
-    definition(asset.kind).object?.type,
-    isLabG12(asset) ? g12.radius : G10L.radius,
-  );
+  const fallback = isLabG12(asset) ? g12.radius : G10L.radius;
+  return expressRadius(definition(asset.kind).object?.type, fallback);
 }
 export function g10lPreviewMotion(asset: LabAsset, state: LabState): G3Motion {
   if (isLabS1(asset)) return s1PreviewMotion(asset, state);

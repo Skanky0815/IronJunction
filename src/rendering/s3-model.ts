@@ -2,6 +2,7 @@ import { borries } from '../shared/s101-borries';
 import { oldenburgCabTrim } from './s3-oldenburg';
 import { oldenburgTenderPaint } from './engine-paint';
 import { hartmannParts } from './viiiv1-model';
+import { p6Parts } from './p6-model';
 import { rollwagenParts } from './xiih2-model';
 import { hannoverFittings } from './s51-fittings';
 import { erfurtTender } from './s4-tender';
@@ -27,6 +28,7 @@ const models = {
   s52o: 'Oldenburgische S 5.2',
   s3o: 'Oldenburgische S 3',
   s3: 'Preußische S 3',
+  p6: 'Preußische P 6',
   s4: 'Preußische S 4',
   s51: 'Preußische S 5.1',
   viiiv1: 'Sächsische VIII V1',
@@ -120,6 +122,7 @@ function expressPieces(
   vonBorries = false,
 ) {
   if (family === 'viiiv1') return hartmannParts(variant, m, moving);
+  if (family === 'p6') return p6Parts(variant, m, moving);
   if (family === 'xiih2') return rollwagenParts(variant, m, moving);
   const four = family !== 's3' && family !== 'p41' && family !== 'p41o',
     bare = variant === 'chassis';
@@ -207,25 +210,13 @@ export function placedS3Parts(
 export const placedS3MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
   placedS3Parts(a, v, m, true).filter((p) => p.shapes.length);
 
-export function placedS4Parts(
-  angle = 0,
-  variant: G3Variant = 'model',
-  m: G3Motion = { rotation: 0 },
-  moving = false,
-) {
-  return placedS3Parts(angle, variant, m, moving, 's4');
-}
+export const placedS4Parts: typeof placedS10Parts = (a, v, m, moving) =>
+  placedS3Parts(a, v, m, moving, 's4');
 export const placedS4MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
   placedS4Parts(a, v, m, true).filter((p) => p.shapes.length);
 
-export function placedS51Parts(
-  angle = 0,
-  variant: G3Variant = 'model',
-  m: G3Motion = { rotation: 0 },
-  moving = false,
-) {
-  return placedS3Parts(angle, variant, m, moving, 's51');
-}
+export const placedS51Parts: typeof placedS10Parts = (a, v, m, moving) =>
+  placedS3Parts(a, v, m, moving, 's51');
 export const placedS51MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
   placedS51Parts(a, v, m, true).filter((p) => p.shapes.length);
 export function placedP42Parts(
@@ -248,14 +239,8 @@ export function placedVIIIV1Parts(
 }
 export const placedVIIIV1MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
   placedVIIIV1Parts(a, v, m, true).filter((p) => p.shapes.length);
-export function placedXIIH2Parts(
-  angle = 0,
-  variant: G3Variant = 'model',
-  m: G3Motion = { rotation: 0 },
-  moving = false,
-) {
-  return placedS3Parts(angle, variant, m, moving, 'xiih2');
-}
+export const placedXIIH2Parts: typeof placedS10Parts = (a, v, m, moving) =>
+  placedS3Parts(a, v, m, moving, 'xiih2');
 export const placedXIIH2MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
   placedXIIH2Parts(a, v, m, true).filter((p) => p.shapes.length);
 export function placedP41Parts(
@@ -323,16 +308,14 @@ export function placedS52Parts(
 }
 export const placedS52MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
   placedS52Parts(a, v, m, true).filter((p) => p.shapes.length);
-export function placedS6Parts(
-  angle = 0,
-  variant: G3Variant = 'model',
-  m: G3Motion = { rotation: 0 },
-  moving = false,
-) {
-  return placedS3Parts(angle, variant, m, moving, 's6');
-}
+export const placedS6Parts: typeof placedS10Parts = (a, v, m, moving) =>
+  placedS3Parts(a, v, m, moving, 's6');
 export const placedS6MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
   placedS6Parts(a, v, m, true).filter((p) => p.shapes.length);
+export const placedP6Parts: typeof placedS10Parts = (a, v, m, moving) =>
+  placedS3Parts(a, v, m, moving, 'p6');
+export const placedP6MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
+  placedP6Parts(a, v, m, true).filter((p) => p.shapes.length);
 export const placedS102Parts: typeof placedS10Parts = (a, v, m, moving) =>
   placedS3Parts(a, v, m, moving, 's102');
 export const placedS102MovingParts = (a: number, m: G3Motion, v: G3Variant) =>
@@ -367,7 +350,7 @@ function engineAnchors(spec: (typeof expressGeometry)[ExpressKey]) {
     'sand:front': spec.sand,
     'motion:drive-axle': point(axle, 0, spec.radius),
     'bogie:front': point(
-      (spec.leading[0] + spec.leading[1]) / 2,
+      (spec.leading[0] + (spec.leading[1] ?? spec.leading[0])) / 2,
       0,
       leadingRadius(spec),
     ),

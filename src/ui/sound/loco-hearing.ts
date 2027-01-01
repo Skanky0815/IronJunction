@@ -38,6 +38,7 @@ export function exhaustKind(v: Pick<Vehicle, 'model' | 'length'>): ExhaustKind {
   )
     return 'tank';
   if (
+    v.model === 'Preußische P 6' ||
     v.model === 'Sächsische XII H2' ||
     steamPoints(v).radius >= EXPRESS_RADIUS
   )

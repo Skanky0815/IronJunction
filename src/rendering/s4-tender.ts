@@ -79,7 +79,11 @@ function wall(s: number, back: number) {
     box(-2.65, y - 0.033, 1.21, 0.42, 0.066, 1.05, c.green),
   ];
 }
-export function erfurtTender(bare: boolean, spec = S4) {
+export function erfurtTender(
+  bare: boolean,
+  spec = S4,
+  customBody?: (back: number) => ReturnType<typeof g3Part>,
+) {
   const rear = spec.rear,
     base = chassis(spec),
     back = rear + 0.38;
@@ -87,7 +91,7 @@ export function erfurtTender(bare: boolean, spec = S4) {
   if ('drive' in spec) return [base, ...largeTender(back, spec)];
   return [
     base,
-    tenderBody(spec, back),
+    customBody ? customBody(back) : tenderBody(spec, back),
     g3Part('tender-water-neck', waterNeck(), 'tender', point(-0.96)),
     g3Part(
       'tender-rear',

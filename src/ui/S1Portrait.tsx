@@ -26,6 +26,7 @@ import {
   placedS3Parts,
   placedS4Parts,
   placedVIIIV1Parts,
+  placedP6Parts,
   placedXIIH2Parts,
   placedP41Parts,
   placedP42Parts,
@@ -54,6 +55,7 @@ import {
   S3_PLAQUES,
   S4_NUMBER,
   VIIIV1_PLAQUES,
+  P6_PLAQUES,
   XIIH2_PLAQUES,
   P41_NUMBER,
   P42_NUMBER,
@@ -111,6 +113,7 @@ const passengerNames = {
   p2: 'Preußische P 2',
   p32: 'Preußische P 3.2',
   viiiv1: 'Sächsische VIII V1',
+  p6: 'Preußische P 6',
   xiih2: 'Sächsische XII H2',
   p41: 'Preußische P 4.1',
 };
@@ -135,6 +138,12 @@ const views = {
     VIIIV1_PLAQUES,
     'VIII V1 · 146',
     expressOffset('model', 'viiiv1'),
+  ],
+  p6: [
+    placedP6Parts,
+    P6_PLAQUES,
+    'P 6 · 2124',
+    expressOffset('model', 'p6'),
   ],
   xiih2: [
     placedXIIH2Parts,

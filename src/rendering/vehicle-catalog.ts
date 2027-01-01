@@ -115,7 +115,6 @@ export type VehicleEntry = {
   seating?: Seating;
   tailPoints?: (v: Vehicle) => Record<string, Vec3>;
 };
-
 const seatedHit: VehicleHit = (v, pose, p, padding) =>
   containsCompartmentCoach(pose, p, padding, v.length);
 const poseHit =
@@ -213,6 +212,7 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
   s102: {},
   p42: {},
   viiiv1: {},
+  p6: {},
   xiih2: {},
   p41: {},
   p41o: {},

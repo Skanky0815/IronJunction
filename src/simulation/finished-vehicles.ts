@@ -100,6 +100,7 @@ const LOCOMOTIVES = new Set([
   'p32',
   'p41',
   ...p42Keys,
+  'p6',
   's52',
   's52o',
   's6',

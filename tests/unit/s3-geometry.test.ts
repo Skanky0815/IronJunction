@@ -7,6 +7,7 @@ import {
   placedXIIH2Parts,
   placedXIIH2MovingParts,
   placedP41Parts,
+  placedP6Parts,
   placedP42Parts,
   placedS52Parts,
   placedS6Parts,
@@ -15,6 +16,7 @@ import {
   placedS102Parts,
   placedS51Parts,
   placedP41MovingParts,
+  placedP6MovingParts,
   placedP42MovingParts,
   placedS52MovingParts,
   placedS6MovingParts,
@@ -33,6 +35,7 @@ import {
   VIIIV1,
   XIIH2,
   P41,
+  P6,
   P42,
   S52,
   S6,
@@ -45,6 +48,7 @@ import { sandFillingAnchors } from '../../src/shared/vehicle-sand-anchors';
 import { coalFillingAnchors } from '../../src/shared/coal-service-anchors';
 
 describe.each([
+  ['Preußische P 6', P6, P6.shift, placedP6Parts, placedP6MovingParts],
   ['Preußische S 3', S3, 0, placedS3Parts, placedS3MovingParts],
   ['Preußische S 4', S4, S4.shift, placedS4Parts, placedS4MovingParts],
   [

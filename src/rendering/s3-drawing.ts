@@ -26,6 +26,8 @@ import {
   placedS3Parts,
   placedS51Parts,
   placedVIIIV1Parts,
+  placedP6Parts,
+  placedP6MovingParts,
   placedXIIH2Parts,
   placedVIIIV1MovingParts,
   placedXIIH2MovingParts,
@@ -172,16 +174,18 @@ export const XIIH2_PLAQUES: Plaque[] = [
   ['cab', -1.18, 1.36, 2.07, { text: 'XII H2', height: 0.103 }],
   ['cab', -1.18, 1.36, 1.85, { text: 'Hartmann', height: 0.074 }],
 ];
-export function createXIIH2(
-  materials: MaterialPalette,
-  angle = 0,
-  side = false,
-  variant: G3Variant = 'model',
-  number = 'XII H2 · 651',
-) {
-  return createS3(materials, angle, side, variant, number, 'xiih2');
-}
+export const createXIIH2: typeof createS51 = (m, a, s, v, n = 'XII H2 · 651') =>
+  createS3(m, a, s, v, n, 'xiih2');
+export const P6_PLAQUES: Plaque[] = [
+  ['front', 6.45, 0.8, 2.77],
+  ['emblem', -1.36, 1.362, 1.99],
+  ['cab', -1.36, 1.362, 1.73],
+  ['emblem', -5.86, 1.38, 2],
+];
+export const createP6: typeof createS51 = (m, a, s, v, n = 'P 6 · 2124') =>
+  createS3(m, a, s, v, n, 'p6');
 const drawings = {
+  p6: [placedP6Parts, placedP6MovingParts, P6_PLAQUES],
   s6: [placedS6Parts, placedS6MovingParts, S6_PLAQUES],
   s102: [placedS102Parts, placedS102MovingParts, S102_PLAQUES],
   s10: [placedS10Parts, placedS10MovingParts, S10_PLAQUES],
@@ -209,15 +213,8 @@ export function createS51(
 ) {
   return createS3(materials, angle, side, variant, number, 's51');
 }
-export function createS6(
-  materials: MaterialPalette,
-  angle = 0,
-  side = false,
-  variant: G3Variant = 'model',
-  number = S6_NUMBER,
-) {
-  return createS3(materials, angle, side, variant, number, 's6');
-}
+export const createS6: typeof createS51 = (m, a, s, v, n = S6_NUMBER) =>
+  createS3(m, a, s, v, n, 's6');
 export const createS10: typeof createS51 = (m, a, s, v, n = S10_NUMBER) =>
   createS3(m, a, s, v, n, 's10');
 export const createS102: typeof createS51 = (m, a, s, v, n = 'S 10.2 · 1201') =>
@@ -311,15 +308,8 @@ export function createS52(
 ) {
   return createS3(materials, angle, side, variant, number, 's52');
 }
-export function createS4(
-  materials: MaterialPalette,
-  angle = 0,
-  side = false,
-  variant: G3Variant = 'model',
-  number = S4_NUMBER,
-) {
-  return createS3(materials, angle, side, variant, number, 's4');
-}
+export const createS4: typeof createS51 = (m, a, s, v, n = S4_NUMBER) =>
+  createS3(m, a, s, v, n, 's4');
 export function createS4El(
   materials: MaterialPalette,
   angle = 0,

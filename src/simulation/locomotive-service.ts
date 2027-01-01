@@ -1,3 +1,4 @@
+import { prussianPassengerServices } from './prussian-passenger-services';
 import { mecklenburgServices } from './mecklenburg-services';
 import { elsassServices } from './elsass-services';
 import { oldenburgServices } from './oldenburg-services';
@@ -191,39 +192,7 @@ const prussianServices: Record<string, ServiceClass> = {
     categories: ['Msdz', 'Dg'],
     info: 'Fünffach gekuppelte Güterzuglok mit geringer Achslast. Auf Hauptbahnen vor schweren Güterzügen, vereinzelt auch vor Personenzügen.',
   },
-  'P 1': {
-    categories: ['P', 'Lz'],
-    tractiveEffort: 57,
-    info: 'Für leichte Personenzüge bis 70 km/h. Der dreiachsige Tender fasst 10,5 m³ Wasser und 4 t Kohle.',
-  },
-  'P 2': {
-    categories: ['P', 'Lz'],
-    tractiveEffort: 48,
-    info: 'Für leichte Personenzüge im Flachland bis 80 km/h. Der dreiachsige Tender fasst 10,5 m³ Wasser.',
-  },
-  'P 3.1': {
-    categories: ['E', 'P', 'Lz'],
-    tractiveEffort: 52,
-    info: 'Für leichte Personen- und Eilzüge im Flachland bis 90 km/h. Der dreiachsige Tender fasst 12 m³ Wasser.',
-  },
-  'P 3.2': {
-    categories: ['E', 'P', 'Lz'],
-    tractiveEffort: 55,
-    info: 'Zweizylinder-Verbundlok für Personen- und leichte Eilzüge bis 90 km/h. Der dreiachsige Tender fasst 10,5 m³ Wasser.',
-  },
-  'P 4.1': {
-    categories: ['E', 'P', 'Lz'],
-    info: 'Bauart Hannover mit zwei gleich großen Zylindern. Für Personen- und leichte Eilzüge bis 90 km/h. Der dreiachsige Tender fasst 15 m³ Wasser.',
-  },
-  'P 4.2': {
-    categories: ['E', 'P', 'Lz'],
-    tractiveEffort: 60,
-    info: 'Verbundlok für Personen- und leichte Eilzüge bis 90 km/h. Der vierachsige Tender fasst 16 m³ Wasser.',
-  },
-  'P 8': {
-    categories: ['D', 'E', 'P', 'Msdz', 'Eg', 'Lz'],
-    info: 'Vielseitige Personenzuglok, eine der meistgebauten deutschen Dampflokomotiven. Zieht Personen- und Eilzüge; rückwärts nur langsam.',
-  },
+  ...prussianPassengerServices,
   'G 3': {
     categories: ['Ng', 'Üb', 'Lz'],
     tractiveEffort: 72,

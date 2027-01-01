@@ -188,7 +188,7 @@ function TenderEngines() {
     <>
       Die preußische P 1 erreicht 70 km/h. Die P 2 zieht leichte Personenzüge in
       Preußen mit bis zu 80 km/h und in Mecklenburg mit bis zu 90 km/h. Die P
-      3.1 beider Bahnen zieht auch leichte Eilzüge bis 90 km/h. Die P 8 für
+      3.1 beider Bahnen zieht auch leichte Eilzüge bis 90 km/h. Die P 6 zieht bei gleichem Tempo auch Eilgüterzüge. Die P 8 für
       schnelle Personenzüge gibt es aus Preußen und Mecklenburg sowie ab 1922
       aus Baden und Oldenburg. Für Nahgüterzüge und Übergaben fahren die G 3 aus
       Preußen, Mecklenburg und Elsaß-Lothringen sowie G 7.1, G 7.2 und G 7.3 bis

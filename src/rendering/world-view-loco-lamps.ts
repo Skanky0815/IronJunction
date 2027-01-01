@@ -112,6 +112,7 @@ const expressLamps = new Set([
   'Preußische S 4',
   ...Object.values(p42Models),
   'Sächsische VIII V1',
+  'Preußische P 6',
   'Sächsische XII H2',
   'Preußische P 4.1',
   'Oldenburgische P 4.1',

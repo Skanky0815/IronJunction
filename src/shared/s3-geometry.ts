@@ -1,3 +1,4 @@
+import { passengerSix } from './p6-geometry';
 import { oldenburgExpress } from './oldenburg-express';
 import { oldenburgNumber } from './oldenburg-numbers';
 import { oldenburgPassenger } from './p41o-geometry';
@@ -83,7 +84,7 @@ export const S4 = {
   coal: { x: -4.98, y: 0, z: 2.73 },
   sand: { x: 3.08, y: 0, z: 3.26 },
 };
-export function tenLamp(key: 's10' | 's101' | 's102') {
+export function tenLamp(key: 's10' | 's101' | 's102' | 'xiih2' | 'p6') {
   const spec = expressGeometry[key];
   return (end: number, side: number) => ({
     ...s3Lamp(end, side, key),
@@ -331,12 +332,6 @@ export const XIIH2 = {
   coal: { x: -5.05, y: 0, z: 3.39 },
   sand: { x: 4, y: 0, z: 3.87 },
 };
-export function xiih2Lamp(end: number, side: number) {
-  return {
-    ...s3Lamp(end, side),
-    x: (end > 0 ? XIIH2.front : XIIH2.rear) + saxonShift,
-  };
-}
 const hartmannHalf = 16.792 / 2,
   hartmannShift = hartmannHalf - S3.half;
 export const VIIIV1 = {
@@ -377,7 +372,9 @@ export const S52O = {
   chimney: { ...S52.chimney, x: 5.94 },
 };
 export const P41O = oldenburgPassenger(P41);
+export const P6 = passengerSix(S4);
 export const expressGeometry = {
+  p6: P6,
   p41o: P41O,
   s52o: S52O,
   s3o: S3O,
@@ -394,6 +391,7 @@ export const expressGeometry = {
   p42: P42,
   s52: S52,
 };
+export const xiih2Lamp = tenLamp('xiih2');
 export type ExpressKey = keyof typeof expressGeometry;
 
 export const s3oNumber = (serial: number, kind: 'purchase' | 'service') =>
