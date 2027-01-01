@@ -4,11 +4,7 @@ import { stationById } from '../simulation/neighbour-stock';
 import { freightPlan } from '../simulation/level-freight';
 import { expressGoodsWagon } from '../simulation/express-goods';
 import { counterWagons } from '../simulation/passenger-crossings';
-import type {
-  GameState,
-  RouteReservation,
-  Vehicle,
-} from '../shared/types';
+import type { GameState, RouteReservation, Vehicle } from '../shared/types';
 import { startStation } from '../simulation/district';
 import { startRegion } from '../simulation/region-start';
 import { validateServices } from '../simulation/district-save';
