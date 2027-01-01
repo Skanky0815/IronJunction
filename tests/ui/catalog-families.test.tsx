@@ -38,7 +38,7 @@ it('gliedert die Reisezugwagen nach Bauform und wechselt die vollständigen Anga
     expect(detail.textContent).toContain(text);
   expect(
     section('Schlaf- und Gesellschaftswagen').getAllByRole('button'),
-  ).toHaveLength(2);
+  ).toHaveLength(3);
 });
 
 it.each([

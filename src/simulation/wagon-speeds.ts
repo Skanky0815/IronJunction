@@ -59,6 +59,8 @@ export const WAGON_SPEEDS: Record<string, number> = {
   ab6u: 110,
   wl6u: 110,
   wr4u: 110,
+  ciwl1868: 110,
+  ciwl1180: 110,
   wr6u: 100,
   ab4u: 110,
   b4u: 110,

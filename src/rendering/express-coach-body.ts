@@ -1,3 +1,5 @@
+import { isCiwlStudy } from '../shared/ciwl-studies';
+import { ciwlBody } from './ciwl-studies';
 import { isDining } from '../shared/dining-coaches';
 import { diningWall } from './dining-window';
 import { diningFittings } from './dining-coaches';
@@ -17,6 +19,10 @@ import {
 } from './express-coach-spec';
 import type { ExpressVariant } from './express-coach-spec';
 export function expressBody(variant: ExpressVariant) {
+  if (isCiwlStudy(variant)) return ciwlBody(variant);
+  return standardBody(variant);
+}
+function standardBody(variant: ExpressVariant) {
   const dining = isDining(variant);
   return [
     ...[-1, 1].map((side) =>

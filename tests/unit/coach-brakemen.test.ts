@@ -62,7 +62,16 @@ describe('Bremser auf Personenwagen', () => {
     }
     for (const id of d.c.vehicleIds.slice(1)) {
       const brake = brakeEquipment(d.s.vehicles[id]);
-      expect(brake.handWeight).toBe(0);
+      const hasBrake = ['wr4u', 'wr6u', 'ciwl1868', 'ciwl1180'].includes(
+        key(d.s, id)!,
+      );
+      expect(brake.handWeight).toBe(hasBrake ? 10 : 0);
+      if (hasBrake)
+        expect(
+          brakeCabMount(
+            vehicleEntry(d.s.vehicles[id])!.parts!(d.s.vehicles[id]),
+          ),
+        ).not.toBeNull();
       expect(brake.automaticWeight).toBeGreaterThan(0);
     }
   });

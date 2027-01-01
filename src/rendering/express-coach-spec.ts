@@ -1,3 +1,8 @@
+import {
+  isCiwlStudy,
+  ciwlStudies,
+  type CiwlStudy,
+} from '../shared/ciwl-studies';
 import { isDining, diningCars } from '../shared/dining-coaches';
 import type { Dining } from '../shared/dining-coaches';
 import { badExpress, type BadExpress } from '../shared/bad-express';
@@ -24,7 +29,7 @@ import { bavarianCoaches, type BayVariant } from '../shared/bay-express';
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
 export type ExpressVariant =
-  Dining | 'c4u' | 'bc4u' | 'ab4u' | 'ab6u' | 'wl6u' | 'b4u';
+  CiwlStudy | Dining | 'c4u' | 'bc4u' | 'ab4u' | 'ab6u' | 'wl6u' | 'b4u';
 export type ExpressModel =
   BadExpress | ExpressVariant | BayVariant | SaxCoach | ThreeAxle;
 import { CORRIDOR_COACH_TEMPLATES as templates } from '../shared/corridor-coach-templates';
@@ -60,42 +65,48 @@ export const expressPart = (
   parent = 'express',
 ): Part => ({ id: 'express:' + id, parent, origin, shapes });
 export const expressColor = (variant: ExpressVariant, x: number) =>
-  isDining(variant)
-    ? diningCars[variant].color
-    : ['ab4u', 'ab6u', 'wl6u', 'b4u'].includes(variant) ||
-        (variant === 'bc4u' && x < -1.35)
-      ? EXPRESS.green
-      : EXPRESS.brown;
+  isCiwlStudy(variant)
+    ? diningCars.wr4u.color
+    : isDining(variant)
+      ? diningCars[variant].color
+      : ['ab4u', 'ab6u', 'wl6u', 'b4u'].includes(variant) ||
+          (variant === 'bc4u' && x < -1.35)
+        ? EXPRESS.green
+        : EXPRESS.brown;
 export const expressWindows = (variant: ExpressVariant) =>
-  isDining(variant)
-    ? diningCars[variant].windows.map((x) => ({
-        x,
-        width: variant === 'wr4u' ? 1.04 : 1.05,
-      }))
-    : variant === 'wl6u'
-      ? Array.from({ length: 10 }, (_, i) => ({
-          x: -6.04 + Math.floor(i / 2) * 2.71 + (i % 2) * 0.82,
-          width: 0.65,
+  variant === 'ciwl1180'
+    ? [-7.42, -6.12, -1.53, 1.53, 6.12, 7.42].map((x) => ({ x, width: 0.66 }))
+    : isDining(variant)
+      ? diningCars[variant].windows.map((x) => ({
+          x,
+          width: variant === 'wr4u' ? 1.04 : 1.05,
         }))
-      : ['ab4u', 'ab6u', 'b4u'].includes(variant)
-        ? Array.from({ length: 7 }, (_, i) => ({
-            x: variant === 'ab6u' ? (i - 3) * 1.99 : -5.8 + i * 2.08,
-            width: 1.04,
+      : variant === 'wl6u' || variant === 'ciwl1868'
+        ? Array.from({ length: 10 }, (_, i) => ({
+            x: -6.04 + Math.floor(i / 2) * 2.71 + (i % 2) * 0.82,
+            width: 0.65,
           }))
-        : variant === 'c4u'
-          ? Array.from({ length: 9 }, (_, i) => ({
-              x: -6.72 + i * 1.68,
-              width: 0.84,
+        : ['ab4u', 'ab6u', 'b4u'].includes(variant)
+          ? Array.from({ length: 7 }, (_, i) => ({
+              x: variant === 'ab6u' ? (i - 3) * 1.99 : -5.8 + i * 2.08,
+              width: 1.04,
             }))
-          : [
-              ...[-6.72, -4.57, -2.42].map((x) => ({ x, width: 1.04 })),
-              ...[-0.4, 1.28, 2.96, 4.64, 6.32].map((x) => ({
-                x,
+          : variant === 'c4u'
+            ? Array.from({ length: 9 }, (_, i) => ({
+                x: -6.72 + i * 1.68,
                 width: 0.84,
-              })),
-            ];
+              }))
+            : [
+                ...[-6.72, -4.57, -2.42].map((x) => ({ x, width: 1.04 })),
+                ...[-0.4, 1.28, 2.96, 4.64, 6.32].map((x) => ({
+                  x,
+                  width: 0.84,
+                })),
+              ];
 
 const coachLabels = {
+  ciwl1868: ciwlStudies.ciwl1868.model,
+  ciwl1180: ciwlStudies.ciwl1180.model,
   badPw06: badExpress.badPw06.model,
   badC07: badExpress.badC07.model,
   badAB07: badExpress.badAB07.model,
@@ -128,25 +139,29 @@ export const expressVariantLabel = (variant: ExpressModel) =>
       : coachLabels[variant];
 
 export const expressSmallWindows = (variant: ExpressVariant) =>
-  isDining(variant)
-    ? diningCars[variant].kitchen.map((x) => ({
-        x,
-        width: variant === 'wr4u' ? 0.55 : 0.51,
-        frosted: true,
-      }))
-    : variant === 'wl6u'
-      ? [-7.46, 6.51, 7.56].map((x) => ({ x, width: 0.58, frosted: true }))
-      : variant === 'ab6u'
-        ? [-7.48, 7.48].map((x) => ({ x, width: 0.68, frosted: true }))
-        : ['ab4u', 'b4u'].includes(variant)
-          ? [
-              { x: -7.85, width: 0.32, frosted: false },
-              { x: -7.15, width: 0.52, frosted: true },
-              { x: 7.8, width: 0.52, frosted: true },
-            ]
-          : [-7.8, 7.8].map((x) => ({ x, width: 0.52, frosted: true }));
+  variant === 'ciwl1180'
+    ? []
+    : isDining(variant)
+      ? diningCars[variant].kitchen.map((x) => ({
+          x,
+          width: variant === 'wr4u' ? 0.55 : 0.51,
+          frosted: true,
+        }))
+      : variant === 'wl6u' || variant === 'ciwl1868'
+        ? [-7.46, 6.51, 7.56].map((x) => ({ x, width: 0.58, frosted: true }))
+        : variant === 'ab6u'
+          ? [-7.48, 7.48].map((x) => ({ x, width: 0.68, frosted: true }))
+          : ['ab4u', 'b4u'].includes(variant)
+            ? [
+                { x: -7.85, width: 0.32, frosted: false },
+                { x: -7.15, width: 0.52, frosted: true },
+                { x: 7.8, width: 0.52, frosted: true },
+              ]
+            : [-7.8, 7.8].map((x) => ({ x, width: 0.52, frosted: true }));
 
 export const EXPRESS_IDENTITIES = {
+  ciwl1868: { number: '1868', city: '', leftClass: '', rightClass: '' },
+  ciwl1180: { number: '1180', city: '', leftClass: '', rightClass: '' },
   wr4u: {
     number: diningCars.wr4u.number,
     city: '',

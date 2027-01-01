@@ -22,6 +22,7 @@ import { isPrussianCc } from '../shared/coach-templates';
 import { cityNumber } from '../shared/t11-geometry';
 import { VIB, vibNumber } from '../shared/vib-geometry';
 import { WT5, wt5Number } from '../shared/wt5-geometry';
+import { ciwlKeys } from '../shared/ciwl-studies';
 import { diningKeys } from '../shared/dining-coaches';
 import { corridorSerial } from '../shared/corridor-coach-templates';
 import { threeAxle, isThreeAxle } from '../shared/three-axle-coaches';
@@ -120,6 +121,7 @@ const PERSON_OFFERS = [
   'ab6u',
   'wl6u',
   ...diningKeys,
+  ...ciwlKeys,
   'b4u',
   'bc4u',
   'c4u',
@@ -323,11 +325,9 @@ export function purchasedVehicle(p: Purchase): Vehicle {
   if (!goods) throw Error(`Unbekannte Bauart ${p.model}.`);
   return wagon(goods, p);
 }
-
 export function orderedVehicle(s: GameState, p: Purchase) {
   return purchasedVehicle(numberedOrder(p, s.purchases));
 }
-
 export function buyVehicle(
   s: GameState,
   model: string,

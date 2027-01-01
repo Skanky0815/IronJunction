@@ -1,5 +1,45 @@
+import { ciwlStudies } from './ciwl-studies';
 import { diningCars } from './dining-coaches';
 export const CORRIDOR_COACH_TEMPLATES = {
+  ciwl1868: {
+    mark: 'WL',
+    name: 'CIWL Breslau',
+    pattern: 'CIWL · Breslau',
+    since: 1908,
+    length: ciwlStudies.ciwl1868.length,
+    weight: 44,
+    number: ciwlStudies.ciwl1868.number,
+    axleBase: 2.15,
+    bogieBase: 13,
+    seats: '20 Schlafplätze',
+    info: 'Vierachsiger Teakholz-Schlafwagen der CIWL für internationale Nachtzüge.',
+    assumed: [
+      'Länge',
+      'Eigengewicht',
+      'Schlafplätze',
+      'Drehgestellabstand',
+      'Achsstand',
+    ],
+  },
+  ciwl1180: {
+    mark: 'F',
+    name: 'CIWL Ragheno',
+    pattern: 'CIWL · Ragheno',
+    since: 1908,
+    length: ciwlStudies.ciwl1180.length,
+    weight: 38,
+    number: ciwlStudies.ciwl1180.number,
+    axleBase: 2.15,
+    bogieBase: 13,
+    info: 'Vierachsiger Postgepäckwagen der CIWL mit Sortierregalen und seitlichen Doppeltüren.',
+    assumed: [
+      'Baujahr',
+      'Länge',
+      'Eigengewicht',
+      'Drehgestellabstand',
+      'Achsstand',
+    ],
+  },
   wr4u: {
     mark: 'WR4ü',
     name: 'CIWL',
@@ -114,7 +154,12 @@ export const CORRIDOR_COACH_TEMPLATES = {
   },
 };
 export function corridorSerial(key: string) {
-  return key === 'ab6u' || key === 'wl6u' || key === 'wr4u' || key === 'wr6u'
+  return key === 'ab6u' ||
+    key === 'wl6u' ||
+    key === 'wr4u' ||
+    key === 'wr6u' ||
+    key === 'ciwl1868' ||
+    key === 'ciwl1180'
     ? CORRIDOR_COACH_TEMPLATES[key].number
     : undefined;
 }

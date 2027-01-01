@@ -52,7 +52,7 @@ export const COACH_FAMILIES = [
   {
     id: 'mail',
     title: 'Bahnpostwagen',
-    keys: ['post', 'post4u', 'pwpost', 'pwpostl', 'prPPost86'],
+    keys: ['post', 'post4u', 'ciwl1180', 'pwpost', 'pwpostl', 'prPPost86'],
   },
   {
     id: 'baggage-two-axle',
@@ -84,6 +84,7 @@ export const COACH_FAMILIES = [
     title: 'Vierachsige Durchgangswagen',
     keys: [
       'ab4u',
+      'ciwl1868',
       'b4u',
       'bc4u',
       'c4u',

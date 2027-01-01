@@ -1,3 +1,4 @@
+import { isCiwlStudy } from '../shared/ciwl-studies';
 import { isDining } from '../shared/dining-coaches';
 import { diningSigns } from './dining-coaches';
 import { isAdditionalPrussian, studyFor } from '../shared/prussian-three-axle';
@@ -45,7 +46,7 @@ export function expressLettering(
   sideView: boolean,
   vehicleNumber?: string,
 ) {
-  if (isDining(variant))
+  if (isDining(variant) || isCiwlStudy(variant))
     return diningSigns(object, variant, angle, sideView, vehicleNumber);
   if (variant === 'badPw06') return;
   if (isBadExpress(variant))

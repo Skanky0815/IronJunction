@@ -1,3 +1,8 @@
+import {
+  isCiwlStudy,
+  ciwlStudies,
+  type CiwlStudy,
+} from '../shared/ciwl-studies';
 import { diningCars, type Dining } from '../shared/dining-coaches';
 import { expressModelX } from './express-coach-layout';
 import { point } from './modular/assembly';
@@ -45,11 +50,11 @@ export function diningEmblem(s: number) {
 }
 function signWriter(
   labels: ReturnType<typeof createLegends>,
-  v: Dining,
+  v: Dining | CiwlStudy,
   s: number,
   angle: number,
 ) {
-  const ciwl = v === 'wr4u';
+  const ciwl = v !== 'wr6u';
   return (text: string, x: number, z: number, h: number, spacing: number) =>
     labels.add(
       {
@@ -64,18 +69,22 @@ function signWriter(
 }
 export function diningSigns(
   car: Container,
-  v: Dining,
+  v: Dining | CiwlStudy,
   angle: number,
   flat: boolean,
   number?: string,
 ) {
   const labels = createLegends(car, flat, 0.13);
-  const ciwl = v === 'wr4u',
-    serial = number?.match(/\d+$/)?.[0] ?? diningCars[v].number;
+  const ciwl = v !== 'wr6u',
+    serial =
+      number?.match(/\d+$/)?.[0] ??
+      (isCiwlStudy(v) ? ciwlStudies[v] : diningCars[v]).number;
   for (const s of [-1, 1]) {
     const add = signWriter(labels, v, s, angle);
     for (const end of [-1, 1]) {
-      add('SPEISEWAGEN', end * 5.99, 1.795, ciwl ? 0.166 : 0.19, 3);
+      const title = isCiwlStudy(v) ? ciwlStudies[v].title : 'SPEISEWAGEN';
+      const x = end * (v === 'ciwl1180' ? 6.44 : 5.99);
+      add(title, x, 1.795, ciwl ? 0.166 : 0.19, 3);
       add(ciwl ? 'N° ' + serial + ' D' : serial, end * 7.31, 1.514, 0.117, 1);
     }
     if (ciwl) {

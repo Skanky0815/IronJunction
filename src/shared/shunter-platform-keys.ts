@@ -132,6 +132,8 @@ export const SHUNTER_PLATFORMS = new Set([
   'wl6u',
   'wr4u',
   'wr6u',
+  'ciwl1868',
+  'ciwl1180',
   'b4u',
   'bc4u',
   'c4u',

@@ -1,3 +1,4 @@
+import { isCiwlStudy } from '../shared/ciwl-studies';
 import { isDining } from '../shared/dining-coaches';
 import { teakFinish } from './dining-coaches';
 import { connectedBridge } from './local-gangway';
@@ -120,14 +121,20 @@ function standardParts(variant: ExpressVariant) {
     ...expressEnds(variant),
     ...expressRoof(variant),
   ]);
-  return isDining(variant) ? teakFinish(parts) : parts;
+  return isDining(variant) || isCiwlStudy(variant) ? teakFinish(parts) : parts;
 }
 
 function movedDoor(p: PlacedPart, open: number, side: number) {
   if (!p.id.startsWith('express:cargo:')) return p.position;
-  const [, , wall, end] = p.id.split(':');
+  const [, , wall, end, family] = p.id.split(':');
+  const shift =
+    family === 'ciwl'
+      ? side === 0 || side === Number(wall)
+        ? Number(end) * 1.14 * Math.min(1, Math.max(0, open))
+        : 0
+      : badDoorShift(Number(wall), Number(end), open, side);
   return {
     ...p.position,
-    x: p.position.x + badDoorShift(Number(wall), Number(end), open, side),
+    x: p.position.x + shift,
   };
 }

@@ -115,6 +115,7 @@ function diningSeats(variant: keyof typeof diningCars) {
   );
 }
 export function expressSeatSlots(variant: ExpressModel) {
+  if (variant === 'ciwl1180') return [];
   if (isDining(variant)) return diningSeats(variant);
   if (isAdditionalPrussian(variant)) return platformSeats(variant);
   if (isSaxCoach(variant)) return saxSeats(variant);

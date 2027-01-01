@@ -1,3 +1,5 @@
+import { isCiwlStudy } from '../shared/ciwl-studies';
+import { ciwlRoof } from './ciwl-studies';
 import { isDining } from '../shared/dining-coaches';
 import { diningRoof } from './dining-roof';
 import { solidPanel } from './profile-solids';
@@ -18,6 +20,7 @@ import {
   expressRoofStations,
 } from './express-coach-roof-profile';
 export function expressRoof(variant: ExpressVariant) {
+  if (isCiwlStudy(variant)) return ciwlRoof(variant);
   return isDining(variant) ? diningRoof(variant) : standardRoof(variant);
 }
 function standardRoof(variant: ExpressVariant) {

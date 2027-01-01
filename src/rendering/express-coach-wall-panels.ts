@@ -6,15 +6,22 @@ import {
   expressSmallWindows,
 } from './express-coach-spec';
 import type { ExpressVariant } from './express-coach-spec';
-export function expressWallPanels(variant: ExpressVariant, side: number) {
+export function expressWallPanels(
+  variant: ExpressVariant,
+  side: number,
+  extra: { x: number; width: number }[] = [],
+) {
   const holes = [
+    ...extra,
     ...expressWindows(variant),
     ...expressSmallWindows(variant),
   ].sort((a, b) => a.x - b.x);
   const starts = [-E.doorBayStart, ...holes.map((h) => h.x + h.width / 2)];
   const ends = [...holes.map((h) => h.x - h.width / 2), E.doorBayStart];
   return [
-    ...band(variant, side, -E.doorBayStart, E.doorBayStart, 1.4, 2.18),
+    ...wallSpans(extra).flatMap(([a, b]) =>
+      band(variant, side, a, b, 1.4, 2.18),
+    ),
     ...band(variant, side, -E.doorBayStart, E.doorBayStart, 3.11, E.eaves),
     ...starts.flatMap((a, i) => band(variant, side, a, ends[i], 2.18, 3.11)),
     box(
@@ -27,6 +34,17 @@ export function expressWallPanels(variant: ExpressVariant, side: number) {
       0x191919,
     ),
   ];
+}
+export function wallSpans(doors: { x: number; width: number }[]) {
+  const edges = [
+    -E.doorBayStart,
+    ...doors.flatMap(({ x, width }) => [x - width / 2, x + width / 2]),
+    E.doorBayStart,
+  ];
+  return Array.from({ length: doors.length + 1 }, (_, i) => [
+    edges[2 * i],
+    edges[2 * i + 1],
+  ]);
 }
 function band(
   variant: ExpressVariant,

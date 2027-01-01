@@ -87,7 +87,31 @@ function bars(x: number, split: number) {
     box(x + i * 0.08 - 0.008, -1.54, split, 0.016, 0.016, 3.03 - split, edge),
   );
 }
-function windowBay(v: Dining, s: number, x: number, w: number, small: boolean) {
+function lowerPanel(
+  x: number,
+  w: number,
+  s: number,
+  base: number,
+  wood: number,
+) {
+  return box(
+    x - w / 2,
+    s * 1.45 - 0.05,
+    2.18,
+    w,
+    0.1,
+    base - 2.18,
+    wood,
+    'coachPaint',
+  );
+}
+export function windowBay(
+  v: Dining,
+  s: number,
+  x: number,
+  w: number,
+  small: boolean,
+) {
   const split = small ? 2.79 : 2.96,
     wood = diningCars[v].color;
   const base = small ? 2.39 : 2.18;
@@ -96,20 +120,7 @@ function windowBay(v: Dining, s: number, x: number, w: number, small: boolean) {
     ...corners(x, w, s),
     pane(x, w, s, base, split, small && s < 0),
     pane(x, w, s, split, 3.11, false),
-    ...(small
-      ? [
-          box(
-            x - w / 2,
-            s * 1.45 - 0.05,
-            2.18,
-            w,
-            0.1,
-            base - 2.18,
-            wood,
-            'coachPaint',
-          ),
-        ]
-      : []),
+    ...(small ? [lowerPanel(x, w, s, base, wood)] : []),
     ...(v === 'wr6u' ? vent(x, w, s) : []),
     ...(v === 'wr6u' && small && x > 6 && s < 0 ? bars(x, split) : []),
   ];

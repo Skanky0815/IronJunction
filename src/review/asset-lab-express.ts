@@ -1,3 +1,5 @@
+import { ciwlKeys } from '../shared/ciwl-studies';
+import { ciwlSetup, ciwlDefaults, describeCiwl } from './ciwl';
 import { diningKeys } from '../shared/dining-coaches';
 import { diningSetup, diningDefaults, describeDining } from './dining';
 import { prussianKeys } from '../shared/prussian-three-axle';
@@ -50,6 +52,7 @@ import type { LabAsset, LabState } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
 import type { ExpressModel } from '../rendering/express-coach-spec';
 export const expressSetup = () =>
+  ciwlSetup() ||
   diningSetup() ||
   badSetup() ||
   !!saxSetup() ||
@@ -184,6 +187,7 @@ export function expressComparisons(assets: LabAsset[]) {
     : [...assets, ...additions.map((a) => ({ ...a }))];
 }
 export function expressDefaults() {
+  if (ciwlSetup()) return ciwlDefaults();
   if (diningSetup()) return diningDefaults();
   if (badSetup())
     return badExpressKeys.flatMap((v, i) =>
@@ -265,6 +269,7 @@ export function expressZoom() {
   return Math.min((host.clientWidth - 60) / 48, (host.clientHeight - 70) / 73);
 }
 export function describeExpress() {
+  if (ciwlSetup()) return describeCiwl();
   if (diningSetup()) return describeDining();
   if (localSetup()) return describeLocal();
   if (!expressSetup()) return;
@@ -299,7 +304,11 @@ function animate(view: LabView, asset: LabAsset, state: LabState) {
   );
 }
 export const expressKey = () =>
-  diningSetup() ? 'ironjunction.assetLab.dining.v1' : coachKey();
+  ciwlSetup()
+    ? 'ironjunction.assetLab.ciwl.v1'
+    : diningSetup()
+      ? 'ironjunction.assetLab.dining.v1'
+      : coachKey();
 function coachKey() {
   if (saxSetup()) return 'ironjunction.assetLab.' + saxSetup() + '.v1';
   if (gwlSetup()) return 'ironjunction.assetLab.bay-gwl.v1';
@@ -354,6 +363,7 @@ function expressVariants() {
     'ab6u',
     'wl6u',
     ...diningKeys,
+    ...ciwlKeys,
     'b4u',
     'bay01',
     'bay08',
