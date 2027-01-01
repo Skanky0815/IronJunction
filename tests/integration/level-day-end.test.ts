@@ -56,6 +56,7 @@ it.each(stationKeys)(
 );
 it('nimmt beim Umlauf die auf dem Bahnsteiggleis abgestellten Reisezugwagen mit', () => {
   const s = freshStation('westhafen');
+  s.interlockingMode = 'automatic';
   const r = slotRuns(s).find((t) => t.service === 'passenger' && !t.counter)!;
   const c = s.consists.find((c) => c.id === r.consistId)!;
   const ids = [...c.vehicleIds];

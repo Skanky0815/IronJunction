@@ -27,6 +27,7 @@ export function readyTrain({
   occupied = [],
 }: Layout = {}) {
   const s = level.build();
+  s.interlockingMode = 'automatic';
   s.paused = false;
   const engine = s.consists.find((c) => c.vehicleIds.includes(SHUNTER))!;
   const rest = engine.vehicleIds.filter(

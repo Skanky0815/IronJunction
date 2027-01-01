@@ -28,6 +28,7 @@ it.each(stationKeys)(
     expect(() => stored(s)).toThrow(/Übergabefahrt/);
     s.transfers.serial = 0;
     if (!s.orders.length) {
+      s.interlockingMode = 'automatic';
       s.paused = false;
       for (
         let tickIndex = 0;
@@ -76,6 +77,7 @@ it('verwirft fremde Dienste und Betriebsdaten auch ohne Fahrplan', () => {
 }, 60000);
 it('lädt den getrennten Wagenzug beim Lokumlauf und erkennt falsche Verweise', () => {
   const s = freshStation('westhafen');
+  s.interlockingMode = 'automatic';
   const r = s.scheduledRuns!.find(
     (r) => r.service === 'passenger' && !r.counter,
   )!;
@@ -84,6 +86,7 @@ it('lädt den getrennten Wagenzug beim Lokumlauf und erkennt falsche Verweise', 
   for (let i = 0; i < 60000 && !r.coachId; i++) tick(s);
   expect(r.coachId).toBeTruthy();
   const loaded = stored(s);
+  expect(loaded.interlockingMode).toBe('automatic');
   expect(loaded.scheduledRuns).toEqual(s.scheduledRuns);
   const copy = loaded.scheduledRuns!.find((x) => x.consistId === r.consistId)!;
   copy.track = 'g1';

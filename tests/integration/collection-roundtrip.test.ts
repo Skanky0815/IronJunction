@@ -87,6 +87,7 @@ function deliverTimber(s: GameState, wagonIds: string[]) {
 
 it('fährt die gemeinsame Übergabe ab Westhafen über Falkenried nach Lindenau und stellt die Rückladung am Ladehof zu', () => {
   let s = afterDistrictImports('westhafen', false);
+  s.interlockingMode = 'automatic';
   s.paused = false;
   const fleet = Object.keys(s.vehicles);
   const ids = assemble(s);

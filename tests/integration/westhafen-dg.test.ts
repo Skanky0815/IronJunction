@@ -37,6 +37,7 @@ function checkFleet(s: GameState, consistId: string, all: string[]) {
 function afterDrop(id: StationKey): Dropped {
   if (!dropped.has(id)) {
     const s = freshStation(id);
+    s.interlockingMode = 'automatic';
     const { r, c } = goodsRun(s);
     const ids = [...c.vehicleIds];
     const all = Object.keys(s.vehicles).sort();
@@ -141,6 +142,7 @@ it('lässt die Wagen auf G5 stehen, wenn G6 leer bleibt, und bestellt keine leer
 
 it('liefert bestellte Fahrzeuge einmalig auf G5 und meldet Istzeiten im zentralen Fahrplan', () => {
   const s = freshWesthafen();
+  s.interlockingMode = 'automatic';
   const r = s.scheduledRuns!.find((x) => x.service === 'goods')!;
   s.ledger.totals.Fracht = 400000 - s.ledger.balance;
   s.ledger.balance = 400000;

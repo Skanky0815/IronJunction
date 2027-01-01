@@ -12,6 +12,7 @@ import {
 
 it('Westhafen fährt den Betriebstag einschließlich D 203 bis zum nächsten Dienstbeginn', () => {
   const s = westhafen();
+  s.interlockingMode = 'automatic';
   const runs = s.scheduledRuns!;
   s.paused = false;
   const seen = new Set<string>(),

@@ -18,6 +18,7 @@ it.each(stations)(
   'verwendet in %s den vollständigen Bezirksfahrplan und genau einen Warenbedarf',
   (id) => {
     const s = startRegion(id);
+    expect(s.interlockingMode).toBe('manual');
     expect(s.linked).toBeUndefined();
     const rows = regionalBalance(s);
     expect(rows.find((x) => x.commodity === 'Kohle')?.imports).toBe(529);

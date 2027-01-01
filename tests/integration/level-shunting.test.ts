@@ -45,6 +45,7 @@ it.each(['p3k', 'p4k'])(
   'speichert die laufende Fahrt zum gemeinsamen Kran auf %s',
   (edgeId) => {
     const s = startStation('westhafen', false);
+    s.interlockingMode = 'automatic';
     const locomotiveId = 'hafen-t16';
     const c = s.consists.find((c) => c.id === 'hafenlok')!;
     c.path = [{ edgeId, direction: 1 }];
@@ -66,6 +67,7 @@ it.each(['p3k', 'p4k'])(
 );
 it('stellt die abholreifen Dg-Wagen auf dem Abholgleis bereit', () => {
   const s = startStation('westhafen');
+  s.interlockingMode = 'automatic';
   const locomotiveId = 'hafen-t16';
   const c = s.consists.find((c) => c.id === 'hafenlok')!;
   const group = yard(s).wagons;

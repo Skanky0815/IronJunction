@@ -88,6 +88,7 @@ it('isoliert die Hafenflotte und die virtuellen Nachbarn', () => {
 }, 30000);
 it('lässt P 802 von der virtuellen Gegenstelle einfahren', () => {
   const s = startStation('westhafen');
+  s.interlockingMode = 'automatic';
   s.paused = false;
   const run = s.scheduledRuns![0];
   for (let i = 0; i < 20 * 2700 && !run.arrivals[run.slot]; i++) tick(s);

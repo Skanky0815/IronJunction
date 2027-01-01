@@ -12,6 +12,7 @@ import { FIXED_TIMETABLE } from '../../src/simulation/fixed-timetable';
 
 it('P-Züge wenden bei belegtem P4 über U1 und fahren nach Falkenried zurück', () => {
   const s = westhafen();
+  s.interlockingMode = 'automatic';
   const [run] = s.scheduledRuns!;
   const p4 = s.consists.find((x) => x.id === 'offene')!;
   p4.path = [{ edgeId: 'p4', direction: 1 }];

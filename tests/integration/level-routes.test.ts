@@ -14,7 +14,7 @@ it.each(['westhafen', 'kleinwalde', 'falkenried'] as const)(
   'sperrt, speichert und löst die Einfahrt in %s',
   (id) => {
     const s = startStation(id);
-    s.interlockingMode = 'manual';
+    expect(s.interlockingMode).toBe('manual');
     const route = detectRoute(s, 'A')!;
     expect(route).toBeTruthy();
     applyCommand(s, { type: 'lockDetectedRoute', signalId: 'A' });
@@ -61,6 +61,7 @@ it('endet beim Rangieren in Westhafen vor den Handweichen', () => {
 });
 it('prüft die Reservierung während der Westhafener Einfahrt', () => {
   const s = startStation('westhafen');
+  applyCommand(s, { type: 'interlockingMode', mode: 'automatic' });
   const run = s.scheduledRuns![0];
   s.time = run.due - 1;
   s.paused = false;

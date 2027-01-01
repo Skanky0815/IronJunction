@@ -6,6 +6,7 @@ import { locate, occupancy } from '../../src/simulation/track';
 
 function check(parallel: boolean) {
   const s = freshWesthafen();
+  s.interlockingMode = 'automatic';
   const runs = s.scheduledRuns!;
   const p = runs.find((r) => r.service === 'passenger' && !r.counter)!;
   const express = runs.find((r) => r.service === 'express')!;

@@ -36,6 +36,7 @@ it('lässt den Spieler einen Zug erst nach der Abfahrt stempeln', () => {
 
 it('rechnet die Wende auf P3 nach der Abfahrt genau einmal als P 803 ab', () => {
   const s = westhafen();
+  s.interlockingMode = 'automatic';
   const r = s.scheduledRuns![0];
   s.time = r.due - 1;
   s.paused = false;

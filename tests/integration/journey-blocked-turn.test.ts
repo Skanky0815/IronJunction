@@ -14,6 +14,7 @@ const consist = (s: GameState, id: string) =>
 
 function yardWith(...wagonHeads: number[]) {
   const s = startStation('westhafen');
+  s.interlockingMode = 'automatic';
   const engine = consist(s, 'hafenlok');
   const wagons = consist(s, 'offene').vehicleIds;
   s.scheduledRuns = [];

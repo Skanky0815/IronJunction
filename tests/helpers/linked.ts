@@ -108,7 +108,11 @@ export function fishReady(session: LinkedSession) {
 }
 
 export function linkedGame(link: Link = directLink) {
-  return linkedSession(link);
+  const session = linkedSession(link);
+  const west = stationOf(session, 'westhafen');
+  west.state.interlockingMode = 'automatic';
+  saveCheckpoint(session, west);
+  return session;
 }
 
 export function arrivedAt(session: LinkedSession, id: string) {

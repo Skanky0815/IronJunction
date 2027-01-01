@@ -297,7 +297,7 @@ export const westhafen: LevelData = {
   message: 'Westhafen · T 11 an P3, T 16.1 auf dem Ausziehgleis im Hafen.',
   timetableMessage:
     'Westhafen · Personenzüge enden auf P3. Die Hafenlok steht auf dem Ausziehgleis.',
-  interlockingMode: 'automatic',
+  interlockingMode: 'manual',
   paused: true,
   kind: 'Personenbahnhof und Hafenbahn',
   menu,
