@@ -25,6 +25,7 @@ import { saxonBody, saxonGrey, rmPaint } from './saxon-stake-wagon';
 import { wagonStepAnchor } from './goods-wagon-steps';
 import { flatWagonSpokes } from './flat-wagon-wheels';
 import { point, placeAssembly, transform, type Part } from './modular/assembly';
+import { mffeParts } from './mffe';
 import { wagonAxle, wagonRunningGear } from './goods-wagon-running-gear';
 import {
   flatWagonSpec,
@@ -56,6 +57,8 @@ export function flatWagonParts(
   return v === 'sax15-grey' ? parts.map(saxonGrey) : parts;
 }
 function bodyParts(s: FlatWagonSpec, load: FlatWagonLoad) {
+  if (s.variant.startsWith('mffe'))
+    return [...mffeParts(s, load), ...runningGear(s)];
   if (/^sax(316|322)/.test(s.variant))
     return [...sax316Parts(s, load), ...runningGear(s)];
   if (/^sax(349|416|447|484)/.test(s.variant))
@@ -111,9 +114,10 @@ export function placedFlatWagon(
   doorSide = 0,
   cover?: number,
 ) {
-  const cabAngle = /^(bay258|bay301|elgm|sax(316(?:gm)?|322|416))-cab$/.test(v)
-    ? 0
-    : (door * Math.PI) / 2;
+  const cabAngle =
+    /^(mffeg|mffen|bay258|bay301|elgm|sax(316(?:gm)?|322|416))-cab$/.test(v)
+      ? 0
+      : (door * Math.PI) / 2;
   const opening = (side: number) =>
     !doorSide || side === doorSide ? (door * Math.PI) / 2 : 0;
   return placeAssembly(
@@ -128,14 +132,26 @@ export function placedFlatWagon(
     },
   ).map((p) => ({
     ...p,
-    position: transform(slideSaxonDoor(p, door, doorSide), point(), angle),
+    position: transform(panelPosition(p, door, doorSide), point(), angle),
     angle: p.angle + angle,
   }));
+}
+function panelPosition(
+  p: Parameters<typeof slideSaxonDoor>[0],
+  door: number,
+  side: number,
+) {
+  if (p.id.startsWith('flat:mffe:door:')) {
+    const d = Math.sign(p.position.y);
+    if (!side || side === d)
+      return { ...p.position, x: p.position.x + d * door * 1.63 };
+  }
+  return slideSaxonDoor(p, door, side);
 }
 function flatShunterStand(s: FlatWagonSpec, end: number) {
   if (/^sax(349|447|484)/.test(s.variant))
     return sax447Stand(s.length, end, s.cab);
-  if (/^(bay258|bay301|sax316|sax322)/.test(s.variant))
+  if (/^(mffeg|mffen|bay258|bay301|sax316|sax322)/.test(s.variant))
     return sax316Stand(s.length, end, s.cab);
   if (s.variant.startsWith('seg')) return segStand(s.length, end, s.cab);
   if (s.variant.startsWith('sax416')) return sax416Stand(s.length, end, s.cab);
@@ -176,6 +192,8 @@ const middleAxleAnchors = {
   'wheel:0:1': point(0, 0.75),
 };
 function loadAnchor(s: FlatWagonSpec, e: number) {
+  if (s.variant.startsWith('mffe'))
+    return point(-s.bodyShift, e * s.halfWidth, s.floor);
   return point(
     e * (s.halfDeck - 0.4) - s.bodyShift,
     0,

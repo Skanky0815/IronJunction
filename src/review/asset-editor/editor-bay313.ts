@@ -1,3 +1,4 @@
+import { mffeWagon } from '../mffe';
 import { elGmWagon } from '../el-gm';
 import {
   sax416Wagon,
@@ -23,6 +24,8 @@ import { baseAsset } from './editor-base';
 import type { EditorAsset } from './editor-assets';
 
 type Sheet =
+  | 'mffeg'
+  | 'mffen'
   | 'sax416'
   | 'sax322'
   | 'sax316gm98'
@@ -80,31 +83,42 @@ function metadata(sheet: Sheet, cab: boolean) {
   return {
     id: 'wagen:' + sheet + (cab ? 'cab' : ''),
     label: sheetLabel(sheet, cab),
-    mark: /^(bay258|elgm|sax(316(?:gm(?:98|00)?)?|322|349))$/.test(sheet)
-      ? 'G'
-      : 'O',
+    mark:
+      sheet === 'mffen'
+        ? 'N'
+        : /^(mffeg|bay258|elgm|sax(316(?:gm(?:98|00)?)?|322|349))$/.test(sheet)
+          ? 'G'
+          : 'O',
     category: 'wagen' as const,
-    variants: [
-      { id: 'empty', label: 'Leer' },
-      ...(sheet === 'sax484' ? [{ id: 'coke', label: 'Koks' }] : []),
-      ...(/^(bay258|elgm|sax(316(?:gm(?:98|00)?)?|322|349))$/.test(sheet)
+    variants: sheetOptions(sheet),
+  };
+}
+function sheetOptions(sheet: Sheet) {
+  return [
+    { id: 'empty', label: 'Leer' },
+    ...(sheet === 'sax484' ? [{ id: 'coke', label: 'Koks' }] : []),
+    ...(/^(mffeg|bay258|elgm|sax(316(?:gm(?:98|00)?)?|322|349))$/.test(sheet)
+      ? [
+          { id: 'crates', label: 'Stückgut' },
+          { id: 'potatoes', label: 'Kartoffeln' },
+          { id: 'grain', label: 'Getreidesäcke' },
+        ]
+      : sheet === 'mffen'
         ? [
-            { id: 'crates', label: 'Stückgut' },
-            { id: 'potatoes', label: 'Kartoffeln' },
-            { id: 'grain', label: 'Getreidesäcke' },
+            { id: 'milk', label: 'Rohmilch' },
+            { id: 'fish', label: 'Seefisch' },
           ]
         : sheet === 'bay301'
           ? [{ id: 'cattle', label: 'Vieh' }]
           : [{ id: 'coal', label: 'Kohle' }]),
-      ...(sheet === 'bay309'
-        ? [
-            { id: 'gravel', label: 'Schotter' },
-            { id: 'covered', label: 'Kohle mit Plane' },
-            { id: 'gathered', label: 'Leer · Plane gerafft' },
-          ]
-        : []),
-    ],
-  };
+    ...(sheet === 'bay309'
+      ? [
+          { id: 'gravel', label: 'Schotter' },
+          { id: 'covered', label: 'Kohle mit Plane' },
+          { id: 'gathered', label: 'Leer · Plane gerafft' },
+        ]
+      : []),
+  ];
 }
 
 function crew(cab: boolean): EditorAsset['figures'] {
@@ -116,6 +130,10 @@ function crew(cab: boolean): EditorAsset['figures'] {
 }
 
 const wagonFactories = {
+  mffeg: (cab: boolean, mode: string) =>
+    mffeWagon(cab ? 'mffeg-cab' : 'mffeg', mode),
+  mffen: (cab: boolean, mode: string) =>
+    mffeWagon(cab ? 'mffen-cab' : 'mffen', mode),
   sax416: sax416Wagon,
   sax322: sax322Wagon,
   sax316gm98: (_cab: boolean, mode: string) => earlyGmWagon(true, mode),
@@ -136,7 +154,7 @@ const wagonFactories = {
 };
 
 function sheetLabel(sheet: Sheet, cab: boolean) {
-  if (sheet === 'bay258' || sheet === 'bay301')
+  if (/^(mffeg|mffen|bay258|bay301)$/.test(sheet))
     return wagonFactories[sheet](cab, 'empty').model;
   if (sheet === 'sax416')
     return 'Sachsen · O3 Nr. 416 ' + (cab ? 'mit Bremserhaus' : 'ungebremst');

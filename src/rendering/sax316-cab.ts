@@ -19,7 +19,7 @@ const sides = [-1, 1];
 export function sax316Cab(
   x: number,
   floor = 2.49,
-  profile: 'saxon' | 'bay301' = 'saxon',
+  profile: 'saxon' | 'bay301' | 'mffe' = 'saxon',
 ): Part[] {
   return [
     cabDeck(x, floor),
@@ -32,7 +32,7 @@ export function sax316Cab(
       ],
       point(x, 0, floor),
     ),
-    part('cab-roof', roof(), point(x, 0, floor)),
+    part('cab-roof', roof(profile === 'mffe'), point(x, 0, floor)),
     saxonCabSeat(x + 0.27, floor, 0.4),
     ...flatWagonCabDoors(x + 0.08).map((p) => ({
       ...p,
@@ -95,8 +95,9 @@ function sideWindow(d: number, y: number) {
     ...brakeCabGlass(point(-0.255, d * 0.6, 1.145), 0.31, 0.475, 'y'),
   ];
 }
-function roof() {
-  const edge = (x: number, y: number) => point(x, y, 1.68 - 0.12 * y * y);
+function roof(round: boolean) {
+  const edge = (x: number, y: number) =>
+    point(x, y, round ? 1.79 - 0.4 * y * y : 1.68 - 0.12 * y * y);
   return [
     box(-0.4, -0.635, 1.62, 1.17, 1.27, 0.01, red),
     ...Array.from({ length: 8 }, (_, i) => {

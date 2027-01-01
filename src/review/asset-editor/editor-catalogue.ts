@@ -93,6 +93,10 @@ function otherWagonAsset(c: WagonClass): EditorAsset {
   return bavarianWagonAsset(c);
 }
 function bavarianWagonAsset(c: WagonClass) {
+  if (c.key.startsWith('mffeg'))
+    return ostbahnEditor('mffeg', c.cab === 'always');
+  if (c.key.startsWith('mffen'))
+    return ostbahnEditor('mffen', c.cab === 'always');
   if (c.key.startsWith('bay258'))
     return ostbahnEditor('bay258', c.cab === 'always');
   if (c.key.startsWith('bay301'))

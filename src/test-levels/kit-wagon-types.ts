@@ -78,6 +78,18 @@ export const WAGON_TYPES: WagonType[] = [
     ['bay258', 'bay258cab'],
     ['Stückgut', 'Getreidesäcke'],
   ),
+  goods(
+    'mffeg',
+    'Gm · Mecklenburg II d 8',
+    ['mffeg', 'mffegcab'],
+    ['Stückgut', 'Kartoffeln', 'Getreidesäcke'],
+  ),
+  goods(
+    'mffen',
+    'N · Mecklenburg Wärmeschutzwagen',
+    ['mffen', 'mffencab'],
+    ['Rohmilch', 'Seefisch'],
+  ),
   goods('bay301', 'VO · Blatt 301', ['bay301', 'bay301cab'], ['Vieh']),
   goods('bay-nwl', 'Nwl · Blatt 280', ['bayNwl'], ['Stückgut']),
   goods('gk372', 'Gk · Milchwagen', ['gk372'], ['Rohmilch']),

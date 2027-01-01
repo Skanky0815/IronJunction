@@ -117,7 +117,7 @@ function wagonSlot(v: Vehicle, end: 1 | -1) {
   if (end > 0 && v.brakeCab && a10Keys.includes(key))
     return { x: v.length / 2 - 0.65 - a10StepInset };
   if (key.startsWith('sax416')) return sax416Stand(v.length, end, !!v.brakeCab);
-  if (/^(bay258|bay301|elgm|sax(316|322))/.test(key))
+  if (/^(mffeg|mffen|bay258|bay301|elgm|sax(316|322))/.test(key))
     return sax316Stand(v.length, end, !!v.brakeCab);
   if (
     key.startsWith('sax447') ||

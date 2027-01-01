@@ -71,6 +71,8 @@ test('e2e-ptl-rauchkammer: the PtL shows smokebox cleaning in progress', async (
 });
 
 for (const [url, asset, states, view] of [
+  ['/asset-lab.html?setup=mffe#viewport', 'W10', ['doorOpen', 'rolling'], true],
+  ['/asset-lab.html?setup=mffe#W30', 'W30', ['doorOpen', 'rolling'], true],
   [
     '/asset-lab.html?setup=bayglvo#viewport',
     'W10',

@@ -30,12 +30,12 @@ export function coveredSaxonBody(x: number, h = 2.95, low = false) {
     ]),
   ];
 }
-export function coveredRoof(span: number, roofZ: Crown) {
+export function coveredRoof(span: number, roofZ: Crown, width = 1.39) {
   const edge = (x: number, y: number) => point(x, y, roofZ(y));
   return [
     ...rows.flatMap((i) => {
-      const y = ((i - 6) * 1.39) / 6,
-        b = ((i - 5) * 1.39) / 6;
+      const y = ((i - 6) * width) / 6,
+        b = ((i - 5) * width) / 6;
       return [
         surface(
           [edge(-span, y), edge(span, y), edge(span, b), edge(-span, b)],
@@ -46,7 +46,7 @@ export function coveredRoof(span: number, roofZ: Crown) {
       ];
     }),
     ...sides.map((d) =>
-      tube(edge(-span, d * 1.39), edge(span, d * 1.39), 0.026, iron),
+      tube(edge(-span, d * width), edge(span, d * width), 0.026, iron),
     ),
   ];
 }

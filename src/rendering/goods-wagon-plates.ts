@@ -1,3 +1,4 @@
+import { mffePlates } from './mffe';
 import { sax447Plates } from './sax447';
 import { bay349Plates } from './bay349';
 import { bayPlatformPlates } from './bay358';
@@ -144,29 +145,25 @@ export function flatPlates(
   mark: Railway = 'preussen',
   number?: string,
 ): WagonPlate[] {
-  if (/^bay(258|301)/.test(v)) return baySheetPlates(flatWagonSpec(v), number);
+  const spec = flatWagonSpec(v);
+  if (v.startsWith('mffe')) return mffePlates(spec, number);
+  if (/^bay(258|301)/.test(v)) return baySheetPlates(spec, number);
   if (/^(elgm|sax(316|322|349|416|447|484))/.test(v))
-    return sax447Plates(flatWagonSpec(v), number);
+    return sax447Plates(spec, number);
   if (v.startsWith('seg')) return segPlates(v, number);
-  if (v === 'bay351') return bay349Plates(number, flatWagonSpec(v).bodyShift);
+  if (v === 'bay351') return bay349Plates(number, spec.bodyShift);
   if (v === 'bay349') return bay349Plates(number);
   if (v === 'bay356')
-    return bayPlatformPlates(
-      number || '77 526',
-      1.375,
-      1.56,
-      flatWagonSpec(v).bodyShift,
-    );
+    return bayPlatformPlates(number || '77 526', 1.375, 1.56, spec.bodyShift);
   if (v === 'bay358')
     return bayPlatformPlates(number || 'Au 78 401', 1.266, 1.49);
-  if (flatWagonSpec(v).gable) return bay309Plates(flatWagonSpec(v), number);
-  if (flatWagonSpec(v).ostbahn) return bay313Plates(flatWagonSpec(v), number);
-  if (flatWagonSpec(v).bavarian)
-    return bay310Plates(v === 'bay310-high', number);
+  if (spec.gable) return bay309Plates(spec, number);
+  if (spec.ostbahn) return bay313Plates(spec, number);
+  if (spec.bavarian) return bay310Plates(v === 'bay310-high', number);
   if (v === 'sax15-rm12' || v === 'sax15-rm18')
     return rmPlates(number || (v === 'sax15-rm12' ? '47072' : '56298'));
   const plate = ownedPlate(goodsPlates.flat(v), mark);
-  if (flatWagonSpec(v).variant !== 'sax15') return [plate];
+  if (spec.variant !== 'sax15') return [plate];
   return saxonPlates(plate, v === 'sax15-grey');
 }
 function rmPlates(number: string): WagonPlate[] {

@@ -121,9 +121,12 @@ function BavarianVans() {
       dreiachsige Nwl nimmt bis zu 5 t Stückgut auf. Der Gl (Blatt 258) lädt 10
       t Stückgut, Kartoffeln oder Getreidesäcke, der offene VO (Blatt 301) bis
       zu 15 t Vieh. Beide gibt es ungebremst oder mit Handbremse, die nur mit
-      Bremser wirkt. Für Rohmilch in Kannen nehmen der bayerische Gk und der Nm
-      nach Blatt 276 jeweils bis zu 12 t auf. Beide haben eine Druckluftbremse.
-      Beim Nm kann zusätzlich ein Bremser die Handbremse bedienen.{' '}
+      Bremser wirkt. In Mecklenburg fasst der Gm 15 t Stückgut, Kartoffeln oder
+      Getreidesäcke, der Wärmeschutzwagen N 12 t Rohmilch oder 15 t Seefisch.
+      Auch hier bremst nur die Ausführung mit besetztem Bremserhaus. Für
+      Rohmilch in Kannen nehmen der bayerische Gk und der Nm nach Blatt 276
+      jeweils bis zu 12 t auf. Beide haben eine Druckluftbremse. Beim Nm kann
+      zusätzlich ein Bremser die Handbremse bedienen.{' '}
     </>
   );
 }

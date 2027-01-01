@@ -56,6 +56,8 @@ export function flatWagonPreviewMotion(
 }
 
 function previewTitle(variant: string) {
+  if (variant.startsWith('mffeg')) return 'Mecklenburg · G II d 8';
+  if (variant.startsWith('mffen')) return 'Mecklenburg · Wärmeschutzwagen';
   if (variant.startsWith('elgm')) return 'E.L. · Gm II b 3';
   if (variant.startsWith('sax416')) return 'Sachsen · O3 Nr. 416';
   if (variant.startsWith('sax322')) return 'Sachsen · G2 Nr. 322';
@@ -88,7 +90,7 @@ function previewCover(kind: string, value: string, ease: number) {
 
 function doorTypes(variant: string) {
   const sideDoors =
-    /^(bay258|bay301|seg|sax316|sax322|sax416|sax349|sax447|sax484|bay31|bay309)/.test(
+    /^(mffe|bay258|bay301|seg|sax316|sax322|sax416|sax349|sax447|sax484|bay31|bay309)/.test(
       variant,
     );
   const saxon = variant.startsWith('sax15');

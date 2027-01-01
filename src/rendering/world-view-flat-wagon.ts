@@ -81,7 +81,7 @@ function placeWagon(
     load = flatWagonLoad(v);
   const object = pool.take(
     v.id,
-    `flat:${v.administration}:${variant}:${v.number}:${typeof load === 'string' ? load : load.bulk + load.fill}`,
+    `flat:${v.administration}:${variant}:${v.number}:${typeof load === 'string' ? load : (load.bulk === 'covered' ? load.goods : load.bulk) + load.fill}`,
     () => {
       const root = buildFlat(v, materials);
       root.addChild(selection(v, 0));

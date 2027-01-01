@@ -7,7 +7,8 @@ import {
 import { box } from './platform-primitives';
 
 export function bay310Cargo(s: FlatWagonSpec, load: FlatWagonLoad) {
-  if (typeof load === 'string' || load.fill <= 0) return [];
+  if (typeof load === 'string' || load.bulk === 'covered' || load.fill <= 0)
+    return [];
   const { bulk, fill } = load;
   const floor = s.floor + 0.002;
   if (bulk === 'bricks' || bulk === 'tiles')

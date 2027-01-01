@@ -13,7 +13,9 @@ function enclosed(kind: VehicleKind, v: Vehicle) {
     case 'fischwagen':
       return true;
     case 'flat-wagon':
-      return /^(bay258|elgm|sax(316|322|349))/.test(flatWagonVariant(v) ?? '');
+      return /^(mffeg|mffen|bay258|elgm|sax(316|322|349))/.test(
+        flatWagonVariant(v) ?? '',
+      );
     case 'shortWagon':
       return isKr(v);
     default:

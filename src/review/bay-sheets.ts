@@ -32,9 +32,9 @@ export function baySheetWagon(key: (typeof sheetKeys)[number], mode = 'empty') {
   }
   return { ...wagon, facing: 1 as const };
 }
-export function sheetDefaults(): LabAsset[] {
+export function sheetDefaults(keys: readonly string[] = sheetKeys): LabAsset[] {
   return [
-    ...sheetKeys.flatMap((v, i) =>
+    ...keys.flatMap((v, i) =>
       ['side', 'model'].map((m, j) => ({
         id: 'W' + i + j,
         kind: 'flat:' + v + ':' + m,

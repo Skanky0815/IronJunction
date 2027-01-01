@@ -1,3 +1,4 @@
+import { mffeNumber } from '../simulation/wagon-classes-mffe';
 import { baySheetNumber } from '../simulation/wagon-classes-bay-sheets';
 import { mixedNumber } from '../shared/bay-mixed';
 import { privateWagon } from '../shared/private-wagons';
@@ -53,6 +54,7 @@ export function variantWagon(
     {
       id,
       number:
+        mffeNumber(variant.wagonClass.key, index + 1) ??
         baySheetNumber(variant.wagonClass.key, index + 1) ??
         mixedNumber(variant.wagonClass.key, index + 1) ??
         tank?.number ??

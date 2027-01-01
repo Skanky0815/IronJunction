@@ -63,6 +63,18 @@ export const FLAT_WAGON_VARIANTS = {
     length: 8.85,
     axleBase: 4,
   },
+  mffeg: { model: 'M.F.F.E. · Gm 5952', length: 9.3, axleBase: 4.5 },
+  'mffeg-cab': { model: 'M.F.F.E. · Gm 5951', length: 10.1, axleBase: 4.5 },
+  mffen: {
+    model: 'M.F.F.E. · Wärmeschutzwagen 58211',
+    length: 9.3,
+    axleBase: 4.5,
+  },
+  'mffen-cab': {
+    model: 'M.F.F.E. · Wärmeschutzwagen 57586',
+    length: 10.1,
+    axleBase: 4.5,
+  },
   elgm: { model: 'E.L. · Gm 33106', length: 9.3, axleBase: 4.5 },
   'elgm-cab': { model: 'E.L. · Gm 33184', length: 9.6, axleBase: 4.5 },
   sax316gm98: { model: 'Sachsen · Gm 14483', length: 8.9, axleBase: 4.5 },

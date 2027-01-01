@@ -11,10 +11,13 @@ const atBrakePlatform = (s: FlatWagonSpec, end: number) =>
 
 export function flatTailAnchor(s: FlatWagonSpec, end: number, side: number) {
   const beam = flatFrameEnd(s, end);
+  if (s.variant.startsWith('mffe') && !atBrakePlatform(s, end))
+    return point(beam + end * 0.055, side * 1.2, 1.41);
   return atBrakePlatform(s, end)
     ? point(
         beam +
-          (s.variant === 'bay258-cab' ||
+          (s.variant.startsWith('mffe') ||
+          s.variant === 'bay258-cab' ||
           s.variant === 'bay301-cab' ||
           s.variant === 'sax316-cab' ||
           s.variant === 'sax322-cab' ||

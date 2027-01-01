@@ -620,3 +620,31 @@ it.each(['600623', '600704'])(
     expect(latest.state.purchases[0].administration).toBe('sachsen');
   },
 );
+
+it.each([
+  ['Gm', 'ungebremst', '5952'],
+  ['Gm', 'mit Bremserhaus', '5951'],
+  ['N', 'ungebremst', '58211'],
+  ['N', 'mit Bremserhaus', '57586'],
+])(
+  'bestellt %s aus Mecklenburg %s über die gemeinsame Gattung',
+  (mark, brake, number) => {
+    const { latest } = open();
+    fireEvent.click(screen.getByRole('tab', { name: 'Güterwagen' }));
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: new RegExp('^' + mark + '\\s+'),
+        expanded: false,
+      }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: new RegExp(
+          '^' + mark + ' · Mecklenburg · II d 8 · ' + brake + ' kaufen$',
+        ),
+      }),
+    );
+    expect(latest.state.purchases[0].model).toContain(number);
+    expect(latest.state.purchases[0].administration).toBe('mecklenburg');
+  },
+);

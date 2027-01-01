@@ -1,3 +1,4 @@
+import { mffeNumber } from './wagon-classes-mffe';
 import { baySheetNumber } from './wagon-classes-bay-sheets';
 import { mixedNumber } from '../shared/bay-mixed';
 import { milkNumber, milkSoldOut } from './milk-wagons';
@@ -246,6 +247,7 @@ function specialNumber(c: WagonClass, p: Purchase) {
       Number(style) + p.serial - 1 + 26 * Math.floor((p.serial - 1) / 26),
     );
   return (
+    mffeNumber(c.key, p.serial) ??
     baySheetNumber(c.key, p.serial) ??
     mixedNumber(c.key, p.serial) ??
     milkNumber(c.model, p.serial) ??
@@ -369,11 +371,9 @@ function order(
     administration: administration ?? offerFor(model)!.suppliers[0],
   };
 }
-
 export function pendingPurchases(s: GameState) {
   return s.purchases.filter((p) => p.visit === null && !p.pickup);
 }
-
 export function deliverPurchases(
   s: GameState,
   visit: number,

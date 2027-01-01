@@ -1,7 +1,9 @@
 import { elGmWagon } from './el-gm';
 import { rmSetup, describeRm, saxonDefaults } from './asset-lab-saxon-stakes';
+import { mffeKeys, mffeWagon } from './mffe';
 import { sheetKeys, sheetDefaults, baySheetWagon } from './bay-sheets';
 import {
+  ostbahnModes,
   bayPlatformDefaults,
   sheetModes,
   describeOstbahn,
@@ -51,6 +53,7 @@ function platformSetup() {
     : null;
 }
 const ostbahn = {
+  mffe: mffeKeys,
   bayglvo: sheetKeys,
   elgm: ['elgm', 'elgm-cab'],
   saxearly: ['sax316gm98', 'sax316gm00'],
@@ -102,7 +105,7 @@ const MODES = {
   'logs-low': 'Rundholz · Teilmenge',
 };
 export const flatWagonName = (v: FlatWagonVariant) =>
-  /^(bay258|bay301|elgm|seg|sax15-rm|sax316|sax322|sax416|sax349|sax447|sax484|bay313|bay309)/.test(
+  /^(mffe|bay258|bay301|elgm|seg|sax15-rm|sax316|sax322|sax416|sax349|sax447|sax484|bay313|bay309)/.test(
     v,
   )
     ? FLAT_WAGON_VARIANTS[v].model
@@ -138,39 +141,23 @@ export const flatStorageKey = () =>
             ? 'ironjunction.assetLab.saxrm.v1'
             : 'ironjunction.assetLab.sax15.v3'
           : 'ironjunction.assetLab.flatWagons.v1';
-function ostbahnModes(v: FlatWagonVariant) {
-  return {
-    model: MODES.model,
-    side: MODES.side,
-    opposite: MODES.opposite,
-    front: MODES.front,
-    ...(v.startsWith('bay301')
-      ? { cattle: 'Vieh' }
-      : /^(bay258|elgm|sax(316|322|349))/.test(v)
-        ? { crates: 'Stückgut', potatoes: 'Kartoffeln', grain: 'Getreidesäcke' }
-        : v.startsWith('sax484')
-          ? { coke: 'Koks', coal: 'Kohle' }
-          : { coal: 'Kohle' }),
-    ...(v.startsWith('bay309')
-      ? {
-          gravel: 'Schotter',
-          covered: 'Kohle mit Plane',
-          gathered: 'Leer · Plane gerafft',
-        }
-      : {}),
-  };
-}
+const standardViews = {
+  model: MODES.model,
+  side: MODES.side,
+  opposite: MODES.opposite,
+  front: MODES.front,
+};
 const modes = (v: FlatWagonVariant) =>
-  /^(bay258|bay301|elgm|seg|sax316|sax322|sax416|sax349|sax447|sax484|bay313|bay309)/.test(
+  /^(mffe|bay258|bay301|elgm|seg|sax316|sax322|sax416|sax349|sax447|sax484|bay313|bay309)/.test(
     v,
   )
-    ? ostbahnModes(v)
+    ? {
+        ...standardViews,
+        ...ostbahnModes(v),
+      }
     : v.startsWith('bay310')
       ? {
-          model: MODES.model,
-          side: MODES.side,
-          opposite: MODES.opposite,
-          front: MODES.front,
+          ...standardViews,
           ...bay310Loads,
         }
       : ['bay351', 'bay349', 'bay356', 'bay358'].includes(v) ||
@@ -219,6 +206,8 @@ export function flatWagonsCatalogue(): Record<string, Definition> {
   );
 }
 function flatLabVehicle(v: FlatWagonVariant, mode: string) {
+  const m = mffeKeys.find((k) => k === v);
+  if (m) return mffeWagon(m, mode);
   const key = sheetKeys.find((k) => k === v);
   if (key) return baySheetWagon(key, mode);
   if (v.startsWith('elgm')) return elGmWagon(v === 'elgm-cab', mode);
@@ -266,6 +255,7 @@ export function flatWagonsDefaults(): LabAsset[] {
   const platform = platformSetup();
   if (platform) return bayPlatformDefaults(platform);
   const sheet = ostbahnSetup();
+  if (sheet === 'mffe') return sheetDefaults(mffeKeys);
   if (sheet === 'bayglvo') return sheetDefaults();
   if (sheet) return ostbahnDefaults(sheet);
   if (bay310Setup()) return bay310Defaults();
@@ -294,7 +284,7 @@ export function flatWagonsDefaults(): LabAsset[] {
 export const flatWagonsZoom = () =>
   Math.min(
     (document.querySelector('#viewport')!.clientWidth - 60) /
-      (ostbahnSetup() === 'bayglvo'
+      (['bayglvo', 'mffe'].includes(ostbahnSetup() ?? '')
         ? 44
         : ostbahnSetup()
           ? 31
@@ -306,7 +296,7 @@ export const flatWagonsZoom = () =>
                 ? 26
                 : 59),
     (document.querySelector('#viewport')!.clientHeight - 60) /
-      (ostbahnSetup() === 'bayglvo'
+      (['bayglvo', 'mffe'].includes(ostbahnSetup() ?? '')
         ? 24
         : ostbahnSetup()
           ? 20

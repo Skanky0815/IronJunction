@@ -1,3 +1,4 @@
+import { mffeLoad } from './mffe-load';
 import { industrialKind } from './industrial-load';
 import { coveredLoad } from './covered-cargo';
 import { point, project, transform } from './modular/assembly';
@@ -30,6 +31,8 @@ export function flatWagonLoad(
     (variant === 'a11' || (kind !== 'rails' && variant?.startsWith('iid5')))
   )
     return kind;
+  if (variant?.startsWith('mffe'))
+    return mffeLoad(v, variant.startsWith('mffen'));
   if (variant && /^(bay258|elgm|sax(316|322|349))/.test(variant))
     return coveredLoad(v);
   if (variant?.startsWith('bay301'))
@@ -47,7 +50,7 @@ export function flatWagonLoad(
   return timberLoad(v);
 }
 function timberLoad(
-  v: Pick<Vehicle, 'model' | 'cargo' | 'load'>,
+  v: Pick<Vehicle, 'model' | 'load' | 'cargo'>,
 ): FlatWagonLoad {
   const logs = /rundholz/i.test(v.cargo);
   if (!logs && !/schnittholz|bretter/i.test(v.cargo)) return 'empty';
@@ -58,6 +61,7 @@ function timberLoad(
 }
 
 function wagonHeight(spec: ReturnType<typeof flatWagonSpec>) {
+  if (spec.variant.startsWith('mffe')) return spec.cab ? 4.35 : 3.65;
   if (spec.variant.startsWith('bay258')) return spec.cab ? 4.255 : 3.437;
   if (spec.variant.startsWith('bay301')) return spec.cab ? 3.86 : 3.2;
   if (spec.el) return spec.cab ? 4.07 : 3.432;

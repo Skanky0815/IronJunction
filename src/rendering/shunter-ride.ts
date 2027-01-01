@@ -67,7 +67,7 @@ function freightRide(
   if (
     end > 0 &&
     kind === 'flat-wagon' &&
-    /^(bay258|bay301|elgm|sax(316(?:gm)?|322))-cab$/.test(
+    /^(mffeg|mffen|bay258|bay301|elgm|sax(316(?:gm)?|322))-cab$/.test(
       flatWagonVariant(v) ?? '',
     )
   )

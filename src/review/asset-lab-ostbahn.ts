@@ -20,6 +20,13 @@ export function sheetModes(sheet: string, i: number) {
     : ['model', 'side', sheet === 'sax484' ? 'coke' : 'coal'];
 }
 export function describeOstbahn(sheet: string | null) {
+  if (sheet === 'mffe') {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Mecklenburg · G und Wärmeschutzwagen';
+    document.querySelector('footer')!.textContent =
+      'Oben G · unten Wärmeschutzwagen · links ohne, rechts mit Bremserhaus · je Seitenansicht und Gegenseite';
+    return;
+  }
   if (sheet === 'bayglvo') {
     document.querySelector('.toolbar > span')!.textContent =
       'Bayern · Gl und VO';
@@ -94,4 +101,29 @@ function describeElGm() {
     'E.L. · Gm II b 3 · Blatt 83';
   document.querySelector('footer')!.textContent =
     'De Dietrich · 33106 links · 33184 mit Bremserhaus rechts · 4,50 m Achsstand · 15 t';
+}
+
+export function ostbahnModes(v: string) {
+  return {
+    ...(v.startsWith('mffen')
+      ? { milk: 'Rohmilch', fish: 'Seefisch' }
+      : v.startsWith('bay301')
+        ? { cattle: 'Vieh' }
+        : /^(mffeg|bay258|elgm|sax(316|322|349))/.test(v)
+          ? {
+              crates: 'Stückgut',
+              potatoes: 'Kartoffeln',
+              grain: 'Getreidesäcke',
+            }
+          : v.startsWith('sax484')
+            ? { coke: 'Koks', coal: 'Kohle' }
+            : { coal: 'Kohle' }),
+    ...(v.startsWith('bay309')
+      ? {
+          gravel: 'Schotter',
+          covered: 'Kohle mit Plane',
+          gathered: 'Leer · Plane gerafft',
+        }
+      : {}),
+  };
 }

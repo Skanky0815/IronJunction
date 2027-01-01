@@ -65,8 +65,10 @@ function shedTrack() {
 }
 
 export function nmUnloading() {
+  return fishUnloading(nmWagon(1));
+}
+export function fishUnloading(v: Vehicle) {
   const n = shedTrack();
-  const v = nmWagon(1);
   n.isolatedLoadingLevel = 'falkenried';
   const zone = loadingZone(n, 'goodsShed');
   const c = parked(

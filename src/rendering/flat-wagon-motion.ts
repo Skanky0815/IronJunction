@@ -31,6 +31,7 @@ const isAttachment = (p: PlacedPart) =>
   p.id === 'flat:bay309:cover' ||
   p.id.startsWith('flat:cab-door:') ||
   p.id.startsWith('flat:bay309:door:') ||
+  p.id.startsWith('flat:mffe:door:') ||
   p.id.startsWith('flat:349:door:') ||
   p.id.startsWith('flat:447:door:') ||
   p.id.startsWith('flat:seg:door:') ||

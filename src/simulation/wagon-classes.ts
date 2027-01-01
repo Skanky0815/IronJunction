@@ -1,3 +1,4 @@
+import { mffeClasses } from './wagon-classes-mffe';
 import { baySheetClasses } from './wagon-classes-bay-sheets';
 import { mixedWagons } from './wagon-classes-mixed';
 import { mixedKeys } from '../shared/bay-mixed';
@@ -153,6 +154,7 @@ function saxonFreight(c: WagonDraft) {
   );
 }
 function suppliersFor(c: WagonDraft): readonly Railway[] {
+  if (c.key.startsWith('mffe')) return ['mecklenburg'];
   if (c.key.startsWith('elgm')) return ['elsass'];
   if (c.key === 'g') return [...railwayIds, ...a2Regions];
   if (saxonFreight(c)) return ['sachsen'];
@@ -333,6 +335,7 @@ export const wagonClasses: WagonClass[] = [
   ...prLocalWagons,
   ...badenWagons,
   ...summerWagons,
+  ...mffeClasses,
   ...baySheetClasses,
   ...mixedWagons,
   ...badExpressWagons,
@@ -359,7 +362,6 @@ export function cargoSpec(model: string, commodity: Commodity) {
     wagonClass(model)?.goods?.find((g) => g.commodity === commodity) ?? null
   );
 }
-
 const CAB_LENGTH = 0.7;
 const CAB_WEIGHT = 0.8;
 
@@ -373,7 +375,6 @@ export function cabVariant(c: WagonClass) {
     }
   );
 }
-
 export function wagonSpec(model: string, brakeCab: boolean) {
   const c = wagonClass(model);
   if (!c) throw Error(`Unbekannte Wagenbauart ${model}.`);
