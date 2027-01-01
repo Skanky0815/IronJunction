@@ -241,7 +241,7 @@ function brakes(s: number, g: SingleLeadingGear) {
         0.08,
         0.18,
         0.4,
-        c.black,
+        g === P1 ? c.red : c.black,
       ),
     ]),
   ];
