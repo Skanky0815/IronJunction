@@ -26,7 +26,7 @@ const crown = 2.69;
 const at = (x: number) => point(x, 0, 2);
 export const cabPoint = (p: Vec3) => point(p.x + 0.266, p.y, p.z + 0.04);
 
-function sandBox() {
+export function sandBox() {
   const z = sandHinge.z;
   return g3Part('sand-box', [
     box(sand.x - 0.32, -0.32, 2.56, 0.64, 0.64, 0.16, c.green),
@@ -76,10 +76,10 @@ function saddle(passenger: boolean) {
   ];
 }
 
-export function firebox(from: number, to: number, color: number) {
+export function firebox(from: number, to: number, color: number, z = 2.07) {
   return [
-    box(from, -0.62, 1.22, to - from, 1.24, 0.85, color),
-    tube(point(from, 0, 2.07), point(to, 0, 2.07), 0.62, color),
+    box(from, -0.62, 1.22, to - from, 1.24, z - 1.22, color),
+    tube(point(from, 0, z), point(to, 0, z), 0.62, color),
   ];
 }
 
@@ -158,7 +158,7 @@ function sandPipe(top: Vec3, bottom: Vec3, z?: number) {
   return [tube(top, joint, 0.025, c.green), tube(joint, bottom, 0.025, c.red)];
 }
 
-function pump() {
+export function pump() {
   const p = (z: number) => point(4.94, 1, z);
   return [
     tube(p(1.29), p(2.05), 0.115, c.black),

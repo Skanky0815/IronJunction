@@ -1,10 +1,12 @@
+import { bisselFrame } from './p1-bissel';
 import { ruhrBand, ruhrWheelPanel } from './p1-lining';
-import { ostbahnGear } from './g1-gear';
-import { flatRod } from './flat-rod';
+import { goodsRods, goodsPoints } from './g51-motion';
+import { insideGear } from './s1-inside-gear';
 import { compoundBoard, compoundCylinder } from './p32-compound';
 import {
   S1,
   G1,
+  G51,
   P1,
   P2M,
   P31M,
@@ -38,7 +40,7 @@ export function s1Wheels(
         driven,
         (phase * g.radius) / r,
         !moving,
-        driven ? (g === G1 ? 14 : g === P1 ? 16 : 20) : 10,
+        driven ? (g === G1 || g === G51 ? 14 : g === P1 ? 16 : 20) : 10,
       ).map((p) => ({ ...p, parent: 'g3:' + parent })),
     );
   return [
@@ -59,6 +61,7 @@ export function s1RodPoints(
   phase: number,
   g: SingleLeadingGear = S1,
 ) {
+  if (g === G51) return goodsPoints(s, phase + S1_REST);
   const rotation = phase + S1_REST;
   const a = g81Phase(s, rotation),
     crank = g.stroke / 2;
@@ -73,10 +76,11 @@ export function s1RodPoints(
     y,
     g.radius,
   );
-  return { rear, pin, shoe };
+  return { rear, drive, pin, shoe };
 }
 
 function rods(s: number, rotation: number, g: SingleLeadingGear) {
+  if (g === G51) return goodsRods(s, rotation + S1_REST);
   const { rear, pin, shoe } = s1RodPoints(s, rotation, g);
   const y = shoe.y,
     drive = g === P32 || g === G1 ? rear : pin;
@@ -136,7 +140,7 @@ function cylinders(s: number, g: SingleLeadingGear) {
 
 export function splasher(x: number, s: number, g: SingleLeadingGear) {
   const r = g.radius + 0.08;
-  const start = Math.asin((1.22 - g.radius) / r);
+  const start = Math.asin(((g === G51 ? 1.31 : 1.22) - g.radius) / r);
   const arc = Array.from({ length: 19 }, (_, i) => {
     const a = start + (i * (Math.PI - 2 * start)) / 18;
     return [x + r * Math.cos(a), g.radius + r * Math.sin(a)] as [
@@ -245,7 +249,7 @@ export function brakes(s: number, g: SingleLeadingGear) {
         0.08,
         0.18,
         0.4,
-        g === P1 || g === G1 ? c.red : c.black,
+        g === P1 || g === G1 || g === G51 ? c.red : c.black,
       ),
     ]),
   ];
@@ -297,7 +301,7 @@ export function driverSprings(s: number, g: SingleLeadingGear) {
         1.02 - i * 0.16,
         0.13,
         0.04,
-        g === P1 || g === G1 ? c.red : c.darkRed,
+        g === P1 || g === G1 || g === G51 ? c.red : c.darkRed,
       ),
     ),
     box(x - 0.075, y - 0.08, 0.34, 0.15, 0.16, 0.35, c.red),
@@ -327,18 +331,6 @@ function side(s: number, g: SingleLeadingGear) {
   ];
 }
 
-function bisselFrame(x: number) {
-  return [-1, 1].flatMap((s) => [
-    box(x - 0.18, s * 0.52 - 0.09, 0.36, 0.36, 0.18, 0.33, c.red),
-    flatRod(
-      point(x, s * 0.52, 0.51),
-      point(x - 1.11, s * 0.06, 0.64),
-      0.065,
-      c.darkRed,
-    ),
-    box(x - 1.17, s * 0.27 - 0.27, 0.59, 0.15, 0.54, 0.14, c.red),
-  ]);
-}
 export function s1Frame(g: SingleLeadingGear = S1): Part[] {
   return [
     g3Part('frame', [
@@ -360,31 +352,4 @@ export function s1Frame(g: SingleLeadingGear = S1): Part[] {
     ...ends(1, g.front),
     ...ends(-1, g.rear, 0.65),
   ];
-}
-
-function insideGear(s: number, rotation: number, g: SingleLeadingGear) {
-  if (g === G1) return ostbahnGear(s, rotation);
-  const phase = g81Phase(s, rotation) + Math.PI / 2;
-  const x = g.drivers[g === P32 ? 0 : 1];
-  const pin = point(
-    x + 0.062 * Math.cos(phase),
-    s * 0.32,
-    g.radius + 0.062 * Math.sin(phase),
-  );
-  const slide = point(pin.x + 2.42, pin.y, 1.14);
-  return g3Part('eccentric:' + s, [
-    tube(
-      { ...pin, y: pin.y - 0.06 },
-      { ...pin, y: pin.y + 0.06 },
-      0.155,
-      c.darkRed,
-    ),
-    flatRod(pin, slide, 0.037, c.gearSteel),
-    tube(
-      slide,
-      point(g === P32 ? 4.34 : 5.89, pin.y, 1.14),
-      0.044,
-      c.gearSteel,
-    ),
-  ]);
 }

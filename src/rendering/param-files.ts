@@ -58,6 +58,7 @@ import postParams from './params/post.params.json' with { type: 'json' };
 import beerParams from './params/beer.params.json' with { type: 'json' };
 import p31Params from './params/p31.params.json' with { type: 'json' };
 import g1Params from './params/g1.params.json' with { type: 'json' };
+import g51Params from './params/g51.params.json' with { type: 'json' };
 import p1Params from './params/p1.params.json' with { type: 'json' };
 import p2Params from './params/p2.params.json' with { type: 'json' };
 import p32Params from './params/p32.params.json' with { type: 'json' };
@@ -146,6 +147,7 @@ export const PARAM_FILES: Record<string, ParamFile> = {
   beer: file('beer', beerParams),
   p31: file('p31', p31Params),
   g1: file('g1', g1Params),
+  g51: file('g51', g51Params),
   p1: file('p1', p1Params),
   p2: file('p2', p2Params),
   p32: file('p32', p32Params),

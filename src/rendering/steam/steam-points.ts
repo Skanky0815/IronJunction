@@ -28,7 +28,7 @@ import { DXI } from '../../shared/dxi-geometry';
 import { ptlEntries, PTL } from '../../shared/ptl-geometry';
 import { S36 } from '../../shared/s36-geometry';
 import { t18Entries, T18 } from '../../shared/t18-geometry';
-import { S1, P31, G1, P1, P2, P2M, P32 } from '../../shared/s1-geometry';
+import { S1, P31, G1, G51, P1, P2, P2M, P32 } from '../../shared/s1-geometry';
 import {
   S3,
   S4,
@@ -261,6 +261,7 @@ const POINTS: Record<string, SteamPoints> = {
   'Preußische P 3.1': singlePoints(P31),
   'Mecklenburgische P 3.1': singlePoints(P31),
   'Preußische G 1': singlePoints(G1),
+  'Preußische G 5.1': singlePoints(G51),
   'Preußische P 1': singlePoints(P1),
   'Preußische P 2': singlePoints(P2),
   'Mecklenburgische P 2': singlePoints(P2M),

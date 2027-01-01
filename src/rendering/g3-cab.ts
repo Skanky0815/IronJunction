@@ -121,7 +121,7 @@ function frame(s: number, e: number, f: number) {
   ];
 }
 
-export function roof() {
+export function roof(rear = G3.roofRear) {
   const steps = 10,
     half = G3_CAB_HALF + 0.06,
     front = G3.cabFront + 0.06;
@@ -134,12 +134,7 @@ export function roof() {
         y,
         g3RoofHeight(Math.min(Math.abs(y), G3_CAB_HALF) * Math.sign(y)),
       );
-    const quad = [
-      p(G3.roofRear, a),
-      p(front, a),
-      p(front, b),
-      p(G3.roofRear, b),
-    ];
+    const quad = [p(rear, a), p(front, a), p(front, b), p(rear, b)];
     return [
       surface(quad, G3.roof),
       surface(

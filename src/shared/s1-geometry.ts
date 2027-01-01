@@ -189,7 +189,38 @@ export const G1 = {
   valve: { x: 1.82, y: 0, z: 3.61 },
   sand: { x: 1.82, y: 1.073, z: 1.565 },
 };
+const goodsHalf = 15.99 / 2;
+export const goodsShift = S1.half - goodsHalf;
+const goodsBoiler = 2.03;
+export const G51 = {
+  ...S1,
+  layout: "1'C n2",
+  length: 2 * goodsHalf,
+  half: goodsHalf,
+  front: goodsHalf - 0.65,
+  rear: 0.65 - goodsHalf,
+  boilerZ: goodsBoiler,
+  cabShift: -0.32,
+  chamberShift: 0.4,
+  joint: S1.joint + goodsShift,
+  tenderFront: S1.tenderFront + goodsShift,
+  tenderCenter: S1.tenderCenter + goodsShift,
+  drivers: [0.055, 2.055, 4.055],
+  radius: 0.675,
+  stroke: 0.63,
+  leading: 6.355,
+  leadingRadius: 0.5,
+  cylinders: [0.48, 0.48],
+  cylinder: { x: 5.44, y: 1.14, z: 0.225 },
+  tenderAxles: S1.tenderAxles.map((x) => x + goodsShift),
+  water: { ...S1.water, x: S1.water.x + goodsShift },
+  coal: { ...S1.coal, x: S1.coal.x + goodsShift },
+  sand: { x: 2.93, y: 0, z: goodsBoiler + 0.98 },
+  chimney: { x: 6.206, y: 0, z: goodsBoiler + 1.96 },
+  valve: { ...S1.valve, x: 0.41, z: goodsBoiler + 1.09 },
+};
 export const singleLeading = {
+  g51: G51,
   g1: G1,
   p31m: P31M,
   s1: S1,

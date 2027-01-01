@@ -250,7 +250,11 @@ function tank(passenger: boolean) {
   ];
 }
 
-export function tenderBody(gear: SingleLeadingGear = g, redBrakes = false) {
+export function tenderBody(
+  gear: SingleLeadingGear = g,
+  redBrakes = false,
+  level = false,
+) {
   const brake = g3Part(
     'tender-brakes',
     [-1, 1].flatMap((s) => brakes(s, gear, redBrakes)),
@@ -267,7 +271,7 @@ export function tenderBody(gear: SingleLeadingGear = g, redBrakes = false) {
       ),
       brake,
     ];
-  const passenger = gear !== g;
+  const passenger = level || gear !== g;
   return [
     g3Part('tender-tank', tank(passenger), 'tender'),
     g3Part('tender-ladder', rearLadder(), 'tender'),
@@ -302,7 +306,7 @@ export function brakes(s: number, g: SingleLeadingGear, red: boolean) {
   return [
     tube(
       at(g.tenderAxles[0] - 0.484, 0.25),
-      at(g.tenderAxles[g.tenderAxles.length-1] + 0.456, 0.25),
+      at(g.tenderAxles[g.tenderAxles.length - 1] + 0.456, 0.25),
       0.024,
       rod,
     ),

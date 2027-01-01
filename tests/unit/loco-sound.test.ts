@@ -75,20 +75,27 @@ describe('Klänge der Dampflok', () => {
     expect(heard.beatsPerTurn).toBe(6);
     expect(heard.beatMeters).toBeCloseTo((Math.PI * 1.98) / 6);
   });
-  it('spielt die G 1 mit vier Güterzugschlägen je Radumdrehung', () => {
-    const { state, id } = standingLoco();
-    state.vehicles[id].model = 'Preußische G 1';
-    const eye = vehiclePoses(state).find((p) => p.id === id)!;
-    const heard = audibleLocos(state, cabEars(eye, 0)).find((v) => v.id === id)!;
-    expect(heard.kind).toBe('goods');
-    expect(heard.beatsPerTurn).toBe(4);
-    expect(heard.beatMeters).toBeCloseTo((Math.PI * 1.35) / 4);
-  });
+  it.each(['Preußische G 1', 'Preußische G 5.1'])(
+    'spielt %s mit vier Güterzugschlägen je Radumdrehung',
+    (model) => {
+      const { state, id } = standingLoco();
+      state.vehicles[id].model = model;
+      const eye = vehiclePoses(state).find((p) => p.id === id)!;
+      const heard = audibleLocos(state, cabEars(eye, 0)).find(
+        (v) => v.id === id,
+      )!;
+      expect(heard.kind).toBe('goods');
+      expect(heard.beatsPerTurn).toBe(4);
+      expect(heard.beatMeters).toBeCloseTo((Math.PI * 1.35) / 4);
+    },
+  );
   it('spielt die P 10 mit sechs Schnellzugschlägen je Radumdrehung', () => {
     const { state, id } = standingLoco();
     state.vehicles[id].model = 'Preußische P 10';
     const eye = vehiclePoses(state).find((p) => p.id === id)!;
-    const heard = audibleLocos(state, cabEars(eye, 0)).find((v) => v.id === id)!;
+    const heard = audibleLocos(state, cabEars(eye, 0)).find(
+      (v) => v.id === id,
+    )!;
     expect(heard.kind).toBe('express');
     expect(heard.beatsPerTurn).toBe(6);
     expect(heard.beatMeters).toBeCloseTo((Math.PI * 1.75) / 6);
