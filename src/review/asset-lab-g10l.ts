@@ -1,3 +1,4 @@
+import { describeG12 } from './g12-title';
 import {
   expressStates,
   expressRadius,
@@ -9,8 +10,18 @@ import {
   passengerLiveries,
   type PassengerKey,
 } from '../rendering/p42-liveries';
-import { earlyKeys, earlyTypes, type EarlyKey } from '../shared/g12-family';
-import { regions, liveries, type Region } from '../rendering/g12-liveries';
+import {
+  earlyModels,
+  earlyKeys,
+  earlyTypes,
+  type EarlyKey,
+} from '../shared/g12-family';
+import {
+  modelRegions,
+  regions,
+  liveries,
+  type Region,
+} from '../rendering/g12-liveries';
 import { g12 } from '../shared/g12-geometry';
 import { s1PreviewMotion } from './asset-lab-s1-preview';
 import {
@@ -62,18 +73,19 @@ function setupKey() {
 function g12Page() {
   const key = setupKey();
   return key === 'g121-vergleich' ||
+    key === 'g121-elsass' ||
     key === 'g12' ||
     key === 'g12-vergleich' ||
-    regions.some((r) => key === 'g12-' + r)
+    modelRegions.some((r) => key === 'g12-' + r)
     ? key
     : null;
 }
 export const labEarly = (asset: LabAsset) =>
-  earlyKeys.find(
+  earlyModels.find(
     (k) => asset.kind === 'loco:' + k || asset.kind.startsWith(k + '-model:'),
   );
 export const labRegion = (asset: LabAsset) =>
-  regions.find(
+  modelRegions.find(
     (r) =>
       asset.kind === 'loco:g12-' + r ||
       asset.kind.startsWith('g12-' + r + '-model:'),
@@ -355,40 +367,10 @@ export function g10lPreviewMotion(asset: LabAsset, state: LabState): G3Motion {
       p.value === 'doorOpen' ? eased : p.value === 'doorClosed' ? 1 - eased : 0,
   };
 }
-function describeG12() {
-  const page = g12Page();
-  const region = regions.find((r) => page === 'g12-' + r);
-  const title = document.querySelector('.toolbar > span')!;
-  if (page === 'g121-vergleich') {
-    title.textContent = 'G 12.1 · 5551 und XIII H · 1165 (1917)';
-    document.querySelector('footer')!.textContent =
-      'A/B · beide Seiten   S · Seitenansicht   ·   pr 2′2′ T 21,5 und sä 2′2′ T 21';
-    return;
-  }
-  if (page === 'g12-vergleich') {
-    title.textContent =
-      'G 12 · Preußen 5593 · ' +
-      regions.map((r) => liveries[r].label).join(' · ');
-    document.querySelector('footer')!.textContent =
-      'A · Lokführerseite   B · Gegenseite   S · Seitenansicht   ·   3 T 20 · Sachsen mit sä 3 T 21 (Maße angenähert)';
-    return;
-  }
-  title.textContent =
-    region === 'sachsen'
-      ? 'XIII H · Sachsen 1185 · sä 3 T 21 · 18,795 m (Annahme)'
-      : 'G 12 · ' +
-        (region ? liveries[region].label : 'Magdeburg 5593') +
-        ' · ' +
-        (region === 'baden' ? '18,475' : '18,495') +
-        ' m · 1′E h3 + 3 T 20';
-  document.querySelector('footer')!.textContent =
-    'A01/B01 · Karte   A02/B02 · Seiten   E01 · Lok   T01 · Tender   F01/R01 · Front und Heck   P01 · Fahrwerk   S01 · Stellwerk';
-  return;
-}
 export function describeG10l() {
   const name = expressPage();
   if (name) return describeExpress(name);
-  if (g12Setup()) return describeG12();
+  if (g12Setup()) return describeG12(g12Page());
   if (!g10lSetup()) return;
   document.querySelector('.toolbar > span')!.textContent =
     `G 10 · Baukasten · ${G10L.length.toLocaleString('de-DE')} m · E h2 + 3 T 16,5`;

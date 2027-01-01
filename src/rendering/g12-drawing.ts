@@ -5,10 +5,9 @@ import {
   earlyTypes,
   type EarlyKey,
   g12Numbers,
-  regions,
 } from '../shared/g12-family';
 import type { Railway } from '../shared/railways';
-import { regionalModel, type Region } from './g12-liveries';
+import { modelRegions, regionalModel, type Region } from './g12-liveries';
 import { tenderDrawing } from './g10l-drawing';
 import { g12, earlyDrop } from './g12-spec';
 import {
@@ -54,6 +53,11 @@ function cabSigns(region: Region, x: number, early: boolean): Plaque[] {
     height: number,
     serial = false,
   ): Plaque => ['cab', x, 1.33, z, { text, height, serial }];
+  if (region === 'elsass')
+    return [
+      ['imperial', x, 1.33, 2.52],
+      sign(early ? 'G 12.1' : 'G 12', 2.12, 0.12),
+    ];
   if (region === 'baden')
     return [sign('BADEN', 2.52, 0.1458), sign('G 12 · ', 2.12, 0.1224, true)];
   if (region === 'wuerttemberg')
@@ -81,16 +85,18 @@ function regionalDrawing(mark: Region, game = false) {
   });
 }
 export const regionalDrawings = {
+  elsass: regionalDrawing('elsass'),
   baden: regionalDrawing('baden'),
   wuerttemberg: regionalDrawing('wuerttemberg'),
   sachsen: regionalDrawing('sachsen'),
 };
 
 const regionalGames = Object.fromEntries(
-  regions.map((mark) => [mark, regionalDrawing(mark, true)]),
+  modelRegions.map((mark) => [mark, regionalDrawing(mark, true)]),
 );
 export function earlyParts(key: EarlyKey): typeof placedG12Parts {
   const extra = earlyTypes[key].length - g12.length;
+  if (key === 'g121-elsass') return regionalModel('elsass', extra).placed;
   return key === 'g121-sachsen'
     ? regionalModel('sachsen', extra).placed
     : (a, v, m, moving) => placedG12Parts(a, v, m, moving, extra);
@@ -142,12 +148,24 @@ export function regionalSigns(
     ],
     ['front', shift(-8.61), 0, 1.942, 'rear'],
     ...cabSigns(mark, shift(-1.6), early),
+    ...(mark === 'elsass'
+      ? [
+          [
+            'tender',
+            shift(-5.58),
+            1.348,
+            1.99,
+            { text: 'E.L.', height: 0.18 },
+          ] as Plaque,
+        ]
+      : []),
   ];
 }
 
 function earlySigns(key: EarlyKey, extra: number, extension: number) {
   const shift = (x: number) =>
     x + (x > g12.joint ? extra / 2 - extension : -extra / 2);
+  if (key === 'g121-elsass') return regionalSigns('elsass', shift, true);
   const signs: Plaque[] =
     key === 'g121-sachsen'
       ? regionalSigns('sachsen', shift, true)

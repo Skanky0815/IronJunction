@@ -5,9 +5,9 @@ import { P35N } from '../shared/p35n-geometry';
 import { p42Models } from '../shared/p42-family';
 import { p8Models } from '../shared/p8-geometry';
 import {
-  earlyKeys,
+  earlyModels,
   earlyTypes,
-  g12Railways,
+  modelRailways,
   g12Model,
 } from '../shared/g12-family';
 import { locomotiveClasses } from '../simulation/locomotive-classes';
@@ -103,8 +103,8 @@ const COMPONENT_CREW = [
   'Preußische S 5.1',
   'Preußische G 3',
   'Preußische G 10',
-  ...earlyKeys.map((k) => earlyTypes[k].model),
-  ...g12Railways.map(g12Model),
+  ...earlyModels.map((k) => earlyTypes[k].model),
+  ...modelRailways.map(g12Model),
 ];
 const CREWED = new Set(
   locomotiveClasses.filter(finishedLocomotive).map((c) => c.model),

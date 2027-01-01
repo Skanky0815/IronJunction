@@ -42,6 +42,9 @@ export const T11_COAL_INLET = {
   z: T11_GEOMETRY.bunkerTopZ + 0.045,
 };
 function alsaceNumber(key: string, offset: number) {
+  if (key === 'g121-elsass')
+    return 'G 12.1 · ' + (offset < 12 ? 5551 + offset : 5700 + offset - 12);
+  if (key === 'g12-elsass') return 'G 12 · ' + (5563 + offset);
   if (key === 's4el') return 'S 4 · ' + (401 + offset);
   if (key === 's3el') return 'S 3 · ' + (201 + offset);
   if (key === 't18-elsass')

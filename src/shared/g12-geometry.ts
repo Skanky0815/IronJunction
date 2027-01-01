@@ -54,7 +54,7 @@ export const earlyEngineCenter = g12.engineCenter + cassel.extension / 2;
 const earlyTail = (k: EarlyKey) =>
   earlyTypes[k].length - earlyTypes.g121.length;
 export function earlyCoal(key: EarlyKey) {
-  return key === 'g121'
+  return key !== 'g121-sachsen'
     ? { ...g12.coal, z: 3.23 }
     : { x: -4.61 - earlyTail(key) / 4, y: 0, z: 3.7 };
 }
@@ -64,7 +64,7 @@ export function earlyServicePoints(
 ) {
   const points = g12ServicePoints(kind);
   if (kind === 'sand') {
-    const single = key === 'g121';
+    const single = key !== 'g121-sachsen';
     return points.slice(single ? 1 : 0).map((w, i) => ({
       ...w,
       position: {

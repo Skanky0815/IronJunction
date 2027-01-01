@@ -1,4 +1,9 @@
-import { badenPaint, enginePaint, wuerttembergPaint } from './engine-paint';
+import {
+  elsassPaint,
+  badenPaint,
+  enginePaint,
+  wuerttembergPaint,
+} from './engine-paint';
 import {
   engineExtension,
   g12Inset,
@@ -16,7 +21,8 @@ import type { G3Variant } from './g3-model';
 import type { G3Motion } from './g3-motion';
 
 export { regions };
-export type Region = (typeof regions)[number];
+export const modelRegions = [...regions, 'elsass'] as const;
+export type Region = (typeof modelRegions)[number];
 function boilerBands(lining?: number) {
   return lining === undefined
     ? []
@@ -38,6 +44,14 @@ function scheme(
   return { label, number, bands, paint };
 }
 export const liveries = {
+  elsass: scheme(
+    'E.L. 5563',
+    g12Numbers.elsass,
+    elsassPaint[0],
+    elsassPaint[1],
+    elsassPaint[2],
+    elsassPaint[3],
+  ),
   baden: scheme('Baden 1034', g12Numbers.baden, ...badenPaint, 0xc13e29),
   wuerttemberg: scheme(
     'Württemberg 1901',
@@ -70,6 +84,7 @@ function paintPart(
   original: Part['shapes'],
   extra: number,
 ) {
+  if (region === 'elsass' && id === 'g12:cab-lining') return [];
   const rim = id.endsWith(':rim');
   const plain =
     region === 'baden'
@@ -86,10 +101,10 @@ function paintPart(
 }
 export function regionalModel(
   region: Region,
-  extension = saxonTenderExtension,
+  extension = region === 'sachsen' ? saxonTenderExtension : 0,
 ) {
   const inset = g12Inset(region);
-  const extra = region === 'sachsen' ? extension : 0;
+  const extra = region === 'sachsen' || region === 'elsass' ? extension : 0;
   const tail = extra - engineExtension(extra);
   const { number } = liveries[region];
   const offset = (v: G3Variant) => g12LayoutOffset(v, inset, extra);

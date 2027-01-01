@@ -137,6 +137,8 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   ...g10lCatalogue('s51'),
   ...g10lCatalogue('g12', undefined, 'g121'),
   ...g10lCatalogue('g12', undefined, 'g121-sachsen'),
+  ...g10lCatalogue('g12', undefined, 'g121-elsass'),
+  ...g10lCatalogue('g12', 'elsass'),
   ...g10lCatalogue('g12'),
   ...g10lCatalogue('g12', 'baden'),
   ...g10lCatalogue('g12', 'wuerttemberg'),

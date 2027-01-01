@@ -103,6 +103,7 @@ function levelZoom(
 }
 
 const isLargeTenderLevel = (level: string) =>
+  /^g121?-elsass$/.test(level) ||
   level.startsWith('xviiih') ||
   level === 'bay-p35n' ||
   /^bay-(g34h|g55)/.test(level);
@@ -185,9 +186,7 @@ function localLocoLevel(level: string) {
     level.startsWith('e2e-ptl') ||
     level === 'ptl-vorn' ||
     level === 'ptl-hinten' ||
-    level.startsWith('xviiih') ||
-    level === 'bay-p35n' ||
-    /^bay-(g34h|g55)/.test(level) ||
+    isLargeTenderLevel(level) ||
     level.startsWith('bay-gt44') ||
     level === 'bay-dxi' ||
     level.startsWith('bay-dii') ||

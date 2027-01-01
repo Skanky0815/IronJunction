@@ -1,8 +1,8 @@
 import { earlyParts } from '../../src/rendering/g12-drawing';
 import { steamPoints } from '../../src/rendering/steam/steam-points';
 import { vehicleParts } from '../../src/shared/vehicle-parts';
-import { regions, earlyKeys } from '../../src/shared/g12-family';
-import { g12Railways } from '../../src/shared/g12-family';
+import { regions, earlyModels } from '../../src/shared/g12-family';
+import { modelRailways } from '../../src/shared/g12-family';
 import { regionalModel } from '../../src/rendering/g12-liveries';
 import { g12, saxonTenderExtension } from '../../src/shared/g12-geometry';
 import { waterFillingAnchors } from '../../src/shared/vehicle-service-anchors';
@@ -64,7 +64,7 @@ describe('G 12 · Magdeburg 5593', () => {
   );
 });
 
-describe.each(g12Railways)('%s', (r) => {
+describe.each(modelRailways)('%s', (r) => {
   it.each([1, -1] as const)('besetzt die G 12 in Richtung %i', (toward) => {
     const v = g12Vehicle(r);
     const ids = locomotivePersonnel(v, true, toward).map((p) => p.id);
@@ -202,7 +202,7 @@ it.each(regions)(
   },
 );
 
-describe.each(earlyKeys)('%s', (r) => {
+describe.each(earlyModels)('%s', (r) => {
   it.each([1, -1] as const)(
     'besetzt die frühe Bauart in Richtung %i',
     (toward) => {
@@ -225,7 +225,7 @@ describe.each(earlyKeys)('%s', (r) => {
       const names = [
         'water:center',
         'coal:fill',
-        ...(r === 'g121' ? [] : ['sand:rear']),
+        ...(r === 'g121-sachsen' ? ['sand:rear'] : []),
         'sand:front',
       ];
       const entries = [

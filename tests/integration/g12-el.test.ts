@@ -1,0 +1,55 @@
+import { expect, it } from 'vitest';
+import { loadingWorld } from '../../src/test-levels/loading-world';
+import { applyCommand } from '../../src/simulation/engine';
+import { classAssignment } from '../../src/simulation/locomotive-assignment';
+import { validateSave } from '../../src/persistence/save';
+import { fleetEntries } from '../../src/site/landing/fleet-data';
+import { level as early } from '../../src/test-levels/levels/g121-elsass';
+import { level as later } from '../../src/test-levels/levels/g12-elsass';
+import { audibleLocos } from '../../src/ui/sound/loco-hearing';
+import { cabEars } from '../../src/ui/sound/sound-ears';
+import { axlesOf } from '../../src/ui/sound/rolling-axles';
+import { vehiclePoses } from '../../src/simulation/track';
+
+it.each([
+  ['G 12.1', 5551, 21500, 10, early],
+  ['G 12', 5563, 20000, 9, later],
+] as const)(
+  'liefert E.L. %s und synchronisiert sechs Schläge je Umdrehung',
+  (series, first, water, axles, scene) => {
+    const model = 'Elsaß-Lothringische ' + series;
+    const s = loadingWorld();
+    s.ledger.balance = 400000;
+    s.ledger.totals.Fracht = 375000;
+    for (let i = 0; i < 2; i++)
+      applyCommand(s, { type: 'buyVehicle', model, administration: 'elsass' });
+    expect(s.purchases).toHaveLength(2);
+    applyCommand(s, { type: 'requestFreight' });
+    for (const [i, p] of s.purchases.entries()) {
+      const v = s.vehicles[p.id];
+      expect(v).toMatchObject({
+        model,
+        water,
+        number: series + ' · ' + (first + 2 * i),
+        administration: 'elsass',
+      });
+      expect(axlesOf(v)).toHaveLength(axles);
+    }
+    expect(classAssignment(s, model).number).toBe(series + ' · ' + (first + 1));
+    expect(validateSave(s)).toEqual(s);
+    expect(
+      fleetEntries.some((g) => g.variants.some((v) => v.model === model)),
+    ).toBe(true);
+    for (const facing of [1, -1] as const) {
+      const state = scene.build();
+      const v = Object.values(state.vehicles).find((v) => v.model === model)!;
+      v.facing = facing;
+      const pose = vehiclePoses(state).find((p) => p.id === v.id)!;
+      const sound = audibleLocos(state, cabEars(pose, 0)).find(
+        (a) => a.id === v.id,
+      );
+      expect(sound?.beatsPerTurn).toBe(6);
+      expect(sound?.beatMeters).toBeCloseTo((Math.PI * 1.4) / 6);
+    }
+  },
+);

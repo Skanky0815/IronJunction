@@ -8,12 +8,12 @@ import { placedBay55 } from '../../rendering/bay55-model';
 import { placedG34h } from '../../rendering/g34h-model';
 import { placedP35n } from '../../rendering/p35n-model';
 import { passengerDrawing } from '../../rendering/p42-liveries';
-import { earlyKeys, earlyTypes } from '../../shared/g12-family';
+import { earlyModels, earlyTypes } from '../../shared/g12-family';
 import { earlyParts } from '../../rendering/g12-drawing';
 import { p8Finish } from '../../rendering/p8-livery';
 import { ptlModels } from '../../shared/ptl-geometry';
 import { g12Model } from '../../shared/g12-family';
-import { regionalModel, regions } from '../../rendering/g12-liveries';
+import { regionalModel, modelRegions } from '../../rendering/g12-liveries';
 import { placeAssembly } from '../../rendering/modular/assembly';
 import type { PlacedPart } from '../../rendering/modular/assembly';
 import { placedT3Parts } from '../../rendering/t3-model';
@@ -206,13 +206,13 @@ const LOCOS: [string, string, Builder][] = [
   ['g9', 'G 9 · 3 T 12', () => placedG81Parts(0, 'model', 'g9')],
   ['g80', 'G 8 · 3 T 12', () => placedG81Parts(0, 'model', true)],
   ['g8', 'G 8.1', () => placedG81Parts()],
-  ...earlyKeys.map((key): [string, string, Builder] => [
+  ...earlyModels.map((key): [string, string, Builder] => [
     key,
     earlyTypes[key].model,
     () => earlyParts(key)(),
   ]),
   ['g12', 'Preußische G 12', () => placedG12Parts()],
-  ...regions.map((r): [string, string, Builder] => [
+  ...modelRegions.map((r): [string, string, Builder] => [
     'g12-' + r,
     g12Model(r),
     () => regionalModel(r).placed(),

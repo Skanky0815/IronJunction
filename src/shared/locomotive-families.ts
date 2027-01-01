@@ -5,7 +5,7 @@ import { t13Keys, t13Model } from './t13-layout';
 import { isT9, t9Keys, t12Models } from './t11-geometry';
 import { isP8, p8Keys } from './p8-geometry';
 import { isPtl, ptlKeys } from './ptl-geometry';
-import { earlyKeys, earlyKey, isG12, g12Keys } from './g12-family';
+import { earlyModels, earlyKey, isG12, g12Keys } from './g12-family';
 import { isT18, t18Keys } from './t18-geometry';
 const families = [
   {
@@ -104,7 +104,7 @@ const families = [
   },
   {
     id: 'g121',
-    keys: [...earlyKeys],
+    keys: [...earlyModels],
     matches: (model: string) => !!earlyKey(model),
     title: 'G 12.1 · Schlepptenderlok',
   },

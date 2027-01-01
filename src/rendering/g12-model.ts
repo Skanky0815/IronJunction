@@ -54,7 +54,7 @@ function engineRoot(body: boolean, key?: EarlyKey) {
   a['smoke:chimney'] = p(g.chimney, 0, stackHeight(key));
   a['steam:cylinder:left'] = p(g.drive + 4.84, -1.14, 0.32);
   a['steam:cylinder:right'] = p(g.drive + 4.84, 1.14, 0.32);
-  if (key === 'g121') {
+  if (key !== 'g121-sachsen') {
     delete a['sand:rear'];
     delete a['hatch:sand:rear'];
     a['sand:front'] = p(bonnetX, 0, 4.3);

@@ -13,7 +13,7 @@ import { t9Keys } from '../shared/t11-geometry';
 import { p8Keys } from '../shared/p8-geometry';
 import { ptlKeys } from '../shared/ptl-geometry';
 import { t18Keys } from '../shared/t18-geometry';
-import { earlyKeys, g12Keys } from '../shared/g12-family';
+import { earlyModels, g12Keys } from '../shared/g12-family';
 import { localCars, releasedPlatforms } from '../shared/bay-local-spec';
 import { bayCars } from '../shared/bay-coach-step';
 import { workVariants } from '../shared/work-wagon-variants';
@@ -76,7 +76,7 @@ const LOCOMOTIVES = new Set([
   'g9',
   'g8',
   'g10',
-  ...earlyKeys,
+  ...earlyModels,
   ...g12Keys,
   ...p8Keys,
   's1',

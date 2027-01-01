@@ -17,7 +17,7 @@ import { p8Keys } from '../shared/p8-geometry';
 import { ptlKeys } from '../shared/ptl-geometry';
 import { locomotiveFamily } from '../shared/locomotive-families';
 import { t18Keys } from '../shared/t18-geometry';
-import { earlyKeys, g12Keys } from '../shared/g12-family';
+import { earlyModels, g12Keys } from '../shared/g12-family';
 import { isBayCoach } from '../shared/bay-express';
 import { workVariant } from '../shared/work-wagon-variants';
 import { addShortVariants } from './asset-lab-short-setup';
@@ -233,7 +233,7 @@ function tenderObject(key: string): Pick<Definition, 'object'> {
     return { object: { type: 's3', variant: 'model' } };
   if (key === 'g3') return { object: { type: 'g3', variant: 'model' } };
   if (key === 'g10') return { object: { type: 'g10l', variant: 'model' } };
-  if (g12Keys.includes(key) || earlyKeys.some((k) => k === key))
+  if (g12Keys.includes(key) || earlyModels.some((k) => k === key))
     return { object: { type: 'g12', variant: 'model' } };
   if (['g72', 'g73', 'g82', 'g83', 'g71', 'g9', 'g80', 'g8'].includes(key))
     return { object: { type: 'g81', variant: 'model' } };

@@ -192,8 +192,9 @@ function TenderEngines() {
       Liter mehr Wasser mit. G 8.2 und G 8.3 erreichen 65 km/h und ziehen beim
       Anfahren weniger als die G 8.1. Die G 8.3 führt 3.500 Liter mehr Wasser
       als die G 8.2 mit, dafür eine Tonne weniger Kohle. Für schwere Güterzüge
-      gibt es die G 12.1 aus Preußen und die G 12 aus Preußen, Baden und
-      Württemberg. In Sachsen heißen beide XIII H.
+      bieten Preußen und Elsaß-Lothringen die G 12.1 mit 60 km/h und die G 12
+      mit 65 km/h an. Die G 12 gibt es auch aus Baden und Württemberg. In
+      Sachsen heißen beide XIII H.
     </>
   );
 }

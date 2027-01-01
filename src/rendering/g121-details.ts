@@ -5,7 +5,8 @@ import { point as p } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
 import { LOCO_PAINT as c } from './loco-paint';
 import { turned } from './s9-hatches';
-export const stackHeight = (key: EarlyKey) => (key === 'g121' ? 4.39 : 4.55);
+export const stackHeight = (key: EarlyKey) =>
+  key !== 'g121-sachsen' ? 4.39 : 4.55;
 export function stack(key: EarlyKey) {
   const top = stackHeight(key),
     x = g.chimney;
