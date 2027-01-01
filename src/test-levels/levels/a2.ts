@@ -27,10 +27,17 @@ function loading(region: A2Region, facing: 1 | -1) {
   return state;
 }
 
+function loadingId(region: A2Region, facing: 1 | -1) {
+  const id = 'a2-' + region + (facing === 1 ? '' : '-gegen');
+  return ['a2-mecklenburg', 'a2-oldenburg-gegen'].includes(id)
+    ? 'e2e-' + id
+    : id;
+}
+
 export function levels(): TestLevel[] {
   return a2Regions.flatMap((region) =>
     ([1, -1] as const).map((facing) => ({
-      id: 'a2-' + region + (facing === 1 ? '' : '-gegen'),
+      id: loadingId(region, facing),
       title: {
         name: railwayCodes[region] + ' · A2',
         kind: 'Stückgut ' + (facing === 1 ? '→' : '←'),

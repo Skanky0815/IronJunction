@@ -42,7 +42,7 @@ for (const region of a2Regions)
     () => {
       const sides = ['', '-gegen'].map((suffix) => {
         const s = levels()
-          .find((l) => l.id === 'a2-' + region + suffix)!
+          .find((l) => l.id.replace(/^e2e-/, '') === 'a2-' + region + suffix)!
           .build();
         const v = s.vehicles[s.orders[0].vehicleId];
         expect(v.administration).toBe(region);
