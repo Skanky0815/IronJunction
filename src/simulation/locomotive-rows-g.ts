@@ -28,6 +28,14 @@ export const gueterzugRows: LocomotiveRow[] = [
 
 export const alsaceGoods: LocomotiveRow[] = [
   {
+    ...gueterzugRows.find((r) => r.key === 'g10')!,
+    key: 'g10-elsass',
+    built: 35,
+    assumed: ['Dienstmasse', 'Leistung', 'Länge über Puffer', 'Tenderbauart'],
+    info: 'Von 1910 bis 1913 erhielt die E.L. 35 Maschinen mit den späteren Nummern 5401 bis 5435.',
+    source: 'https://fr.wikipedia.org/wiki/G10_AL_et_ex-Prusse',
+  },
+  {
     ...gueterzugRows.find((r) => r.key === 'g121')!,
     key: 'g121-elsass',
     built: 12,

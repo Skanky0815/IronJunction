@@ -172,6 +172,7 @@ const SAND_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische S 10.1': s3ServicePoints('sand', 's101'),
   'Preußische S 5.1': s3ServicePoints('sand', 's51'),
   'Preußische G 10': g10lServicePoints('sand'),
+  'Elsaß-Lothringische G 10': g10lServicePoints('sand'),
   ...earlyEntries((k) => earlyServicePoints('sand', k)),
   ...g12Entries((r) => g12ServicePoints('sand', r)),
   'Preußische G 3': g3ServicePoints('sand'),

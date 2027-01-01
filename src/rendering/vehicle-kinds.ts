@@ -1,3 +1,4 @@
+import { isG10 } from '../shared/vehicle-parts';
 import { isT161 } from '../shared/t161-geometry';
 import { DII } from '../shared/dii-geometry';
 import { XVIIIH } from '../shared/xviiih-geometry';
@@ -141,10 +142,7 @@ export const VEHICLE_KINDS = [
     (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische S 10.1',
   ],
   ['g3', isG3Vehicle],
-  [
-    'g10l',
-    (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische G 10',
-  ],
+  ['g10l', (v: Kind) => v.kind === 'locomotive' && isG10(v.model)],
   ['g12', (v: Kind) => v.kind === 'locomotive' && hasG12Chassis(v.model)],
   ['express', isExpressVehicle],
   ['gwl', (v: Kind) => v.kind !== 'locomotive' && v.model === gwl.name],

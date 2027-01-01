@@ -103,7 +103,7 @@ function levelZoom(
 }
 
 const isLargeTenderLevel = (level: string) =>
-  /^g121?-elsass$/.test(level) ||
+  /^g(?:10|121?)-elsass$/.test(level) ||
   level.startsWith('xviiih') ||
   level === 'bay-p35n' ||
   /^bay-(g34h|g55)/.test(level);

@@ -1,3 +1,4 @@
+import { isG10 } from '../shared/vehicle-parts';
 import { isT161 } from '../shared/t161-geometry';
 import { DII } from '../shared/dii-geometry';
 import { diiAnchors } from './dii-gear';
@@ -96,7 +97,7 @@ function articulatedLamps(
   }
 }
 const usesG81Lamps = (v: Vehicle) =>
-  isG81Vehicle(v) || v.model === 'Preußische G 10' || hasG12Chassis(v.model);
+  isG81Vehicle(v) || isG10(v.model) || hasG12Chassis(v.model);
 const expressLamps = new Set([
   'Preußische P 3.1',
   'Preußische P 2',

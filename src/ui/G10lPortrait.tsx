@@ -16,10 +16,20 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { placedG10lParts } from '../rendering/g10l-model';
 import { portraitPlates } from '../rendering/loco-plates';
-import { G10L_NUMBER, G10L_PLAQUES } from '../rendering/g10l-drawing';
+import {
+  placedG10El,
+  g10ElPlaques,
+  G10L_NUMBER,
+  G10L_PLAQUES,
+} from '../rendering/g10l-drawing';
 import { mountWagonPortrait } from '../rendering/g10-portrait';
 type Props = { model?: string; number?: string };
 function portrait(model: string, number?: string) {
+  if (model === 'Elsaß-Lothringische G 10')
+    return {
+      parts: placedG10El(),
+      plates: portraitPlates(g10ElPlaques, number ?? G10L_NUMBER),
+    };
   const key = earlyKey(model);
   if (key)
     return {
@@ -29,6 +39,9 @@ function portrait(model: string, number?: string) {
         number ?? earlyTypes[key].number,
       ),
     };
+  return standardPortrait(model, number);
+}
+function standardPortrait(model: string, number?: string) {
   const region = g12Region(model),
     g12 = isG12(model);
   const local = region ? regionalModel(region) : undefined;

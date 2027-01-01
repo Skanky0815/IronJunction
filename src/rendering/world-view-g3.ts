@@ -35,7 +35,7 @@ import {
   createS10,
   createS101,
 } from './s3-drawing';
-import { createG10l } from './g10l-drawing';
+import { createG10l, createG10El } from './g10l-drawing';
 import { G10L } from '../shared/g10l-geometry';
 import { SERVICE_DURATION } from '../simulation/service';
 import { workshopTiming, updateWorkshop } from './workshop-animation';
@@ -112,6 +112,7 @@ const modelKeys = {
   'Elsaß-Lothringische S 4': 's3',
   'Preußische S 3': 's3',
   'Preußische S 1': 's1',
+  'Elsaß-Lothringische G 10': 'g10l',
   'Preußische G 10': 'g10l',
 } as const;
 function modelKey(v: Vehicle) {
@@ -179,15 +180,17 @@ function build(
   const id = `${v.id}/${partId}`,
     key = modelKey(v),
     draw =
-      key === 'g12'
-        ? gameG12Drawing(g12Region(v.model), v.model)
-        : key === 'p42'
-          ? regionalP42(p42Key(v.model) ?? 'p42')
-          : v.model === 'Elsaß-Lothringische S 3'
-            ? createS3El
-            : v.model === 'Elsaß-Lothringische S 4'
-              ? createS4El
-              : models[key].draw,
+      v.model === 'Elsaß-Lothringische G 10'
+        ? createG10El
+        : key === 'g12'
+          ? gameG12Drawing(g12Region(v.model), v.model)
+          : key === 'p42'
+            ? regionalP42(p42Key(v.model) ?? 'p42')
+            : v.model === 'Elsaß-Lothringische S 3'
+              ? createS3El
+              : v.model === 'Elsaß-Lothringische S 4'
+                ? createS4El
+                : models[key].draw,
     object = draw(materials, angle, false, partId, v.number);
   object.addChild(g3Selection(angle, partId, key, g12Extension(v)));
   const motion = entries.get(id)?.motion ?? initialP8Motion(v);

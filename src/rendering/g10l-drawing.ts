@@ -1,3 +1,5 @@
+import { enginePaint, elsassPaint } from './engine-paint';
+import { panelPaint } from './prussian-panel';
 import { attachWorkshop, fixedBoilerPart } from './workshop-animation';
 import { Container } from './scene';
 import type { MaterialPalette } from './coal-materials';
@@ -110,7 +112,7 @@ export function tenderDrawing(spec: DrawingSpec) {
     number = spec.number,
   ) => drawTender(spec, materials, { angle, side, variant }, number);
 }
-export const createG10l = tenderDrawing({
+const g10Spec: DrawingSpec = {
   id: 'g10l',
   number: G10L_NUMBER,
   signs: G10L_PLAQUES,
@@ -119,4 +121,28 @@ export const createG10l = tenderDrawing({
   moving: placedG10lMovingParts,
   animated: isG10lMovingPart,
   offset: g10lDisplayOffset,
+};
+export const createG10l = tenderDrawing(g10Spec);
+const paintEL = enginePaint(...elsassPaint);
+export const placedG10El: typeof placedG10lParts = (...args) =>
+  placedG10lParts(...args).map((part) => ({
+    ...part,
+    shapes: part.id.endsWith('-lining')
+      ? []
+      : part.shapes
+          .filter((q) => !panelPaint(q.color))
+          .map((q) => paintEL(part.id.endsWith(':rim'), q)),
+  }));
+export const g10ElPlaques: Plaque[] = [
+  G10L_PLAQUES[0],
+  ['imperial', panelX, 1.33, 2.27],
+  ['cab', panelX, 1.33, 1.89, { text: 'G 10', height: 0.115 }],
+  ['tender', tenderX, 1.35, tenderZ, { text: 'E.L.', height: 0.18 }],
+];
+export const createG10El = tenderDrawing({
+  ...g10Spec,
+  placed: placedG10El,
+  moving: (angle, m, v) =>
+    placedG10El(angle, v, m, true).filter((p) => p.shapes.length),
+  signs: g10ElPlaques,
 });

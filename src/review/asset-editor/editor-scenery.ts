@@ -22,6 +22,7 @@ import { placedT161Parts } from '../../rendering/t161-model';
 import { placedG3Parts } from '../../rendering/g3-model';
 import { placedG81Parts } from '../../rendering/g81-model';
 import { placedG12Parts } from '../../rendering/g12-model';
+import { placedG10El } from '../../rendering/g10l-drawing';
 import { placedG10lParts } from '../../rendering/g10l-model';
 import { placedP8Parts } from '../../rendering/p8-model';
 import { placedS9Parts } from '../../rendering/s9-model';
@@ -217,6 +218,7 @@ const LOCOS: [string, string, Builder][] = [
     g12Model(r),
     () => regionalModel(r).placed(),
   ]),
+  ['g10-elsass', 'E.L. · G 10', () => placedG10El()],
   ['g10', 'G 10', () => placedG10lParts()],
   ['p8', 'Preußische P 8', () => placedP8Parts()],
   ['p8-baden', 'Badische P 8', () => p8Finish(placedP8Parts(), true)],

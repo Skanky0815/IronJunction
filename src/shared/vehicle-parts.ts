@@ -42,6 +42,8 @@ import {
   S9_TENDER_LENGTH,
 } from './s9-geometry';
 export type VehiclePartId = 'body' | 'engine' | 'tender';
+export const isG10 = (model: string) =>
+  model === 'Preußische G 10' || model === 'Elsaß-Lothringische G 10';
 export const G10L_LENGTH = 18.912;
 export const G81_LENGTH = 18.29;
 export const G81_TENDER_FRACTION = 0.356;
@@ -122,8 +124,7 @@ function tenderFraction(model: string) {
   if (model === G71.model) return G80.tenderLength / G71.length;
   if (model === G9.model) return G80.tenderLength / G9.length;
   if (model === G80.model) return G80.tenderLength / G80.length;
-  if (model === 'Preußische G 10')
-    return (G81_LENGTH * G81_TENDER_FRACTION) / G10L_LENGTH;
+  if (isG10(model)) return (G81_LENGTH * G81_TENDER_FRACTION) / G10L_LENGTH;
   if (isP8(model)) return P8_TENDER_LENGTH / P8_LENGTH;
   return model === 'Preußische G 8.1' ? G81_TENDER_FRACTION : 0;
 }

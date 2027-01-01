@@ -66,6 +66,14 @@ export type SteamPoints = {
 
 const at = (x: number, y: number, z: number): Vec3 => ({ x, y, z });
 
+const g10Steam: SteamPoints = {
+  part: 'engine',
+  shift: -G10L.engineCenter,
+  chimney: G10L.chimney,
+  cylinder: G10L.cylinder,
+  valve: G10L.valve,
+  radius: G10L.radius,
+};
 const POINTS: Record<string, SteamPoints> = {
   [VIB.model]: tankSteam(VIB),
   [WT5.model]: tankSteam(WT5),
@@ -168,14 +176,8 @@ const POINTS: Record<string, SteamPoints> = {
     valve: g12.valve,
     radius: g12.radius,
   })),
-  'Preußische G 10': {
-    part: 'engine',
-    shift: -G10L.engineCenter,
-    chimney: G10L.chimney,
-    cylinder: G10L.cylinder,
-    valve: G10L.valve,
-    radius: G10L.radius,
-  },
+  'Preußische G 10': g10Steam,
+  'Elsaß-Lothringische G 10': g10Steam,
   ...p8Entries({
     part: 'engine',
     shift: -P8_ART_CENTER - P8_ENGINE_CENTER,

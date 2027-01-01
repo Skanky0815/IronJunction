@@ -1,4 +1,4 @@
-import { describeG12 } from './g12-title';
+import { describeG10, describeG12 } from './g12-title';
 import {
   expressStates,
   expressRadius,
@@ -56,11 +56,16 @@ import {
 } from './s3-vehicle';
 import { Container } from '../rendering/scene';
 import { updateG3Animation } from '../rendering/g3-animation';
-import { createG10l } from '../rendering/g10l-drawing';
+import { createG10l, createG10El } from '../rendering/g10l-drawing';
 import type { G3Variant } from '../rendering/g3-model';
 import type { G3Motion } from '../rendering/g3-motion';
 import { G10L } from '../shared/g10l-geometry';
-import { earlyVehicle, g10lVehicle, g12Vehicle } from './g10l-vehicle';
+import {
+  earlyVehicle,
+  g10ElVehicle,
+  g10lVehicle,
+  g12Vehicle,
+} from './g10l-vehicle';
 import { comparisonTrack } from './asset-lab-g10-drawing';
 import { definition, type Definition } from './asset-lab-catalogue';
 import type { LabView } from './asset-lab-drawing';
@@ -95,16 +100,17 @@ export const isLabG12 = (asset: LabAsset) =>
   definition(asset.kind).object?.type === 'g12';
 function expressPage() {
   const k = setupKey();
-  const keys = Object.keys(families).filter((key) => /^[spxv]/.test(key));
+
   return k &&
     (Object.hasOwn(passengerLiveries, k) ||
-      keys.includes(k) ||
+      (/^[spxv]/.test(k) && Object.hasOwn(families, k)) ||
       k === 's10-vergleich')
     ? k
     : null;
 }
 export const s1Setup = () => !!expressPage();
-export const g10lSetup = () => setupKey() === 'g10l';
+export const g10lSetup = () =>
+  setupKey() === 'g10l' || setupKey() === 'g10-elsass';
 export function g10lZoom() {
   const { clientWidth: w, clientHeight: h } =
     document.querySelector('#viewport')!;
@@ -138,6 +144,11 @@ const families = {
   s51: { name: 'S 5.1', tender: '4 T 16', vehicle: s51Vehicle },
   s4: { name: 'S 4', tender: '2’2’ T 16', vehicle: s4Vehicle },
   s1: { name: 'S 1', tender: '3 T 12', vehicle: s1Vehicle },
+  'g10-elsass': {
+    name: 'E.L. · G 10',
+    tender: '3 T 16,5',
+    vehicle: g10ElVehicle,
+  },
   g10l: { name: 'G 10', tender: '3 T 16,5', vehicle: g10lVehicle },
   g12: { name: 'G 12', tender: '3 T 20', vehicle: g12Vehicle },
 };
@@ -164,11 +175,15 @@ export function g10lCatalogue(
       : family.vehicle;
   const key = passenger ?? early ?? (region ? 'g12-' + region : type);
   const vehicle = early ? () => earlyVehicle(early) : regular;
-  const familyType = type === 's3el' || type === 's4el' ? 's3' : type;
+  const familyType = tenderType(type);
   return tenderCatalogue(familyType, key, name, tender, vehicle);
 }
+function tenderType(type: keyof typeof families) {
+  if (type === 'g10-elsass') return 'g10l';
+  return type === 's3el' || type === 's4el' ? 's3' : type;
+}
 function tenderCatalogue(
-  type: Exclude<keyof typeof families, 's3el' | 's4el'>,
+  type: Exclude<keyof typeof families, 's3el' | 's4el' | 'g10-elsass'>,
   key: string,
   name: string,
   tender: string,
@@ -196,7 +211,7 @@ export const tenderLabKey = () =>
     : s1Setup()
       ? 'ironjunction.assetLab.' + tenderPrefix() + '.v1'
       : g10lSetup()
-        ? 'ironjunction.assetLab.g10l.v2'
+        ? 'ironjunction.assetLab.' + tenderPrefix() + '.v2'
         : null;
 function comparison(early = false): LabAsset[] {
   return (
@@ -212,6 +227,7 @@ function comparison(early = false): LabAsset[] {
   );
 }
 function tenderPrefix() {
+  if (setupKey() === 'g10-elsass') return 'g10-elsass';
   return g12Page() ?? expressPage() ?? 'g10l';
 }
 export function g10lDefaults(): LabAsset[] {
@@ -271,12 +287,17 @@ export const isLabS3 = (asset: LabAsset) =>
 function labDrawing(asset: LabAsset) {
   const region = labRegion(asset),
     early = labEarly(asset);
+  if (/^(loco:g10-elsass$|g10-elsass-model:)/.test(asset.kind))
+    return createG10El;
   if (early) return earlyDrawing(early);
   if (region) return regionalDrawings[region];
   if (isLabG12(asset)) return createG12;
   if (definition(asset.kind).object?.type === 'p2') return single.createP2;
   if (definition(asset.kind).object?.type === 'p32') return single.createP32;
   if (definition(asset.kind).object?.type === 'p31') return single.createP31;
+  return labExpress(asset);
+}
+function labExpress(asset: LabAsset) {
   if (isLabS6(asset)) return express.createS6;
   if (asset.kind.startsWith('s10-model:')) return express.createS10;
   if (asset.kind.startsWith('s101-model:')) return express.createS101;
@@ -372,10 +393,7 @@ export function describeG10l() {
   if (name) return describeExpress(name);
   if (g12Setup()) return describeG12(g12Page());
   if (!g10lSetup()) return;
-  document.querySelector('.toolbar > span')!.textContent =
-    `G 10 · Baukasten · ${G10L.length.toLocaleString('de-DE')} m · E h2 + 3 T 16,5`;
-  document.querySelector('footer')!.textContent =
-    'A01/B01: beide schrägen Ansichten · A02/B02: beide Seiten · E01: Lok · T01: Tender · F01/R01: Front/Heck · P01: Fahrwerk · S01: Stellwerk. Alle fünf Achsen sind gekuppelt.';
+  describeG10(setupKey() === 'g10-elsass');
 }
 export function isTenderPreview(k: unknown): k is keyof typeof families {
   return typeof k === 'string' && Object.hasOwn(families, k);

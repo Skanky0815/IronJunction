@@ -135,6 +135,7 @@ const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische S 10.1': s3ServicePoints('coal', 's101'),
   'Preußische S 5.1': s3ServicePoints('coal', 's51'),
   'Preußische G 10': g10lServicePoints('coal'),
+  'Elsaß-Lothringische G 10': g10lServicePoints('coal'),
   ...earlyEntries((k) => earlyServicePoints('coal', k)),
   ...g12Entries((r) => g12ServicePoints('coal', r)),
   'Preußische G 3': g3ServicePoints('coal'),

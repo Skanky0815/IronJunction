@@ -173,6 +173,7 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
   ...earlyEntries(() => slots(-2.83, 1.41, 0.838, -g12.beam)),
   ...g12Entries(() => slots(-2.83, 1.41, 0.838, -g12.beam)),
   'Preußische G 10': slots(-3.211, 1.49, 0.905, -8.806),
+  'Elsaß-Lothringische G 10': slots(-3.211, 1.49, 0.905, -8.806),
   [G71.model]: goodsSlots(G71.shift),
   [G72.model]: goodsSlots(G72.shift),
   [G82.model]: slots(-2.9 + G82.endShift, 1.49, 0.905, -8.495 + G82.endShift),

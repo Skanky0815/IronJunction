@@ -4,6 +4,7 @@ import { applyCommand } from '../../src/simulation/engine';
 import { classAssignment } from '../../src/simulation/locomotive-assignment';
 import { validateSave } from '../../src/persistence/save';
 import { fleetEntries } from '../../src/site/landing/fleet-data';
+import { level as g10 } from '../../src/test-levels/levels/g10-elsass';
 import { level as early } from '../../src/test-levels/levels/g121-elsass';
 import { level as later } from '../../src/test-levels/levels/g12-elsass';
 import { audibleLocos } from '../../src/ui/sound/loco-hearing';
@@ -12,11 +13,12 @@ import { axlesOf } from '../../src/ui/sound/rolling-axles';
 import { vehiclePoses } from '../../src/simulation/track';
 
 it.each([
-  ['G 12.1', 5551, 21500, 10, early],
-  ['G 12', 5563, 20000, 9, later],
+  ['G 10', 5401, 16500, 8, g10, 4],
+  ['G 12.1', 5551, 21500, 10, early, 6],
+  ['G 12', 5563, 20000, 9, later, 6],
 ] as const)(
-  'liefert E.L. %s und synchronisiert sechs Schläge je Umdrehung',
-  (series, first, water, axles, scene) => {
+  'liefert E.L. %s und synchronisiert die Schläge je Umdrehung',
+  (series, first, water, axles, scene, beats) => {
     const model = 'Elsaß-Lothringische ' + series;
     const s = loadingWorld();
     s.ledger.balance = 400000;
@@ -48,8 +50,8 @@ it.each([
       const sound = audibleLocos(state, cabEars(pose, 0)).find(
         (a) => a.id === v.id,
       );
-      expect(sound?.beatsPerTurn).toBe(6);
-      expect(sound?.beatMeters).toBeCloseTo((Math.PI * 1.4) / 6);
+      expect(sound?.beatsPerTurn).toBe(beats);
+      expect(sound?.beatMeters).toBeCloseTo((Math.PI * 1.4) / beats);
     }
   },
 );

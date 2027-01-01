@@ -7,7 +7,14 @@ import { isP8, p8Keys } from './p8-geometry';
 import { isPtl, ptlKeys } from './ptl-geometry';
 import { earlyModels, earlyKey, isG12, g12Keys } from './g12-family';
 import { isT18, t18Keys } from './t18-geometry';
+import { isG10 } from './vehicle-parts';
 const families = [
+  {
+    id: 'g10',
+    keys: ['g10', 'g10-elsass'],
+    matches: isG10,
+    title: 'G 10 · Schlepptenderlok',
+  },
   {
     id: 't161',
     keys: ['t161', 't161el'],

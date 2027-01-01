@@ -1,3 +1,4 @@
+import { G10L } from '../shared/g10l-geometry';
 import { modelRegions, regions, liveries } from '../rendering/g12-liveries';
 export function describeG12(page: string | null) {
   const region = modelRegions.find((r) => page === 'g12-' + r);
@@ -28,4 +29,12 @@ export function describeG12(page: string | null) {
           ' · ' +
           (region === 'baden' ? '18,475' : '18,495') +
           ' m · 1′E h3 + 3 T 20';
+}
+
+export function describeG10(elsass: boolean) {
+  document.querySelector('.toolbar > span')!.textContent = elsass
+    ? 'E.L. G 10 · 5401 · E h2 + 3 T 16,5'
+    : `G 10 · Baukasten · ${G10L.length.toLocaleString('de-DE')} m · E h2 + 3 T 16,5`;
+  document.querySelector('footer')!.textContent =
+    'A01/B01: beide schrägen Ansichten · A02/B02: beide Seiten · E01: Lok · T01: Tender · F01/R01: Front/Heck · P01: Fahrwerk · S01: Stellwerk. Alle fünf Achsen sind gekuppelt.';
 }

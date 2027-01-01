@@ -131,6 +131,10 @@ const layouts = new Map<string, readonly number[]>([
     [...G81.tenderAxles.map((x) => x - G10L.extension), ...G10L.axles],
   ],
   [
+    'Elsaß-Lothringische G 10',
+    [...G81.tenderAxles.map((x) => x - G10L.extension), ...G10L.axles],
+  ],
+  [
     'Preußische S 9',
     [...S9.tenderAxles, S9.trailing, ...S9.axles, ...S9.leading],
   ],

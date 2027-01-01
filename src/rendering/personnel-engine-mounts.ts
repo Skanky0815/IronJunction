@@ -1,3 +1,4 @@
+import { isG10 } from '../shared/vehicle-parts';
 import { t161Entries, isT161 } from '../shared/t161-geometry';
 import { schwerinAnchors } from './t4m-model';
 import { t3Entries, regionOf, regionalInset } from '../shared/t3-regional';
@@ -134,7 +135,7 @@ const expressCabs = new Map([
   ['Preußische S 10.1', S101],
 ]);
 function componentOffset(model: string) {
-  if (model === 'Preußische G 10') return g10lDisplayOffset('engine');
+  if (isG10(model)) return g10lDisplayOffset('engine');
   if (earlyKey(model)) return -earlyEngineCenter;
   if (isG12(model)) return g12DisplayOffset('engine');
   if (isP8(model)) return p8DisplayOffset('engine');
@@ -207,6 +208,7 @@ const TURNED: Record<string, [number, number]> = {
   'Preußische G 8': [0.65, 0],
   'Preußische G 8.1': [0.65, 0],
   'Preußische G 10': [0.5, 0.08],
+  'Elsaß-Lothringische G 10': [0.5, 0.08],
   ...earlyEntries<[number, number]>(() => [0.5, 0.08]),
   ...g12Entries<[number, number]>(() => [0.5, 0.08]),
   ...p8Entries<[number, number]>([0.5, 0.08]),
@@ -268,7 +270,7 @@ function engineAnchors(model: string) {
   if (model === 'Bayerische R 3/3') return r33;
   if (model === 'Bayerische D XI') return dxi;
   if (isPtl(model)) return ptl;
-  if (model === 'Preußische G 10') return g10lAnchors('engine');
+  if (isG10(model)) return g10lAnchors('engine');
   const key = earlyKey(model);
   if (key) return earlyEngineAnchors(key);
   if (isG12(model)) return g12Anchors('engine', true);

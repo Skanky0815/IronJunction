@@ -7,6 +7,8 @@ import {
 import { purchasedVehicle } from '../simulation/procurement';
 import { locomotiveClass } from '../simulation/locomotive-classes';
 
+export const g10ElVehicle = () =>
+  tenderVehicle('Elsaß-Lothringische G 10', 'g10-elsass-5401');
 export const g10lVehicle = () => tenderVehicle('Preußische G 10', 'g10l-5401');
 export const g12Vehicle = (r: G12Railway = 'preussen') =>
   tenderVehicle(g12Model(r), r === 'preussen' ? 'g12-5593' : 'g12-' + r);

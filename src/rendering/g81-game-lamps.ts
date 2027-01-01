@@ -1,3 +1,4 @@
+import { isG10 } from '../shared/vehicle-parts';
 import { wetGoods, goodsVariant } from '../shared/g9-geometry';
 import { G80 } from '../shared/g80-geometry';
 import { earlyKey, hasG12Chassis } from '../shared/g12-family';
@@ -18,8 +19,7 @@ export function g81Lamps(
   tail = false,
 ) {
   const poses = renderPartPoses(s, v.id);
-  const extension =
-    v.model === 'Preußische G 10' ? G10L.extension : g12Extension(v) / 2;
+  const extension = isG10(v.model) ? G10L.extension : g12Extension(v) / 2;
   for (const spot of locoLampSpots(v.facing, mode, tail)) {
     const { end, side } = spot;
     const pose = poses.find(
