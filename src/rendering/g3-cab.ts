@@ -11,33 +11,37 @@ const WINDOWS = [
   [G3.cabFront - 0.5, G3.cabFront - 0.16],
 ];
 const glazing = { sill: 2.5, head: 3.18 };
-type Glazing = typeof glazing;
+type Glazing = typeof glazing & { drop?: number };
 
 export function g3Cab(
   windows = WINDOWS,
   roofRear = G3.roofRear,
-  glass = glazing,
+  glass: Glazing = glazing,
 ) {
   return [
     ...[-1, 1].map((s) => g3Part(`cab-side:${s}`, side(s, windows, glass))),
-    g3Part('cab-front', g3CabFront()),
-    g3Part('cab-roof', roof(roofRear)),
-    g3Part('cab-roof-vent', lantern()),
+    g3Part('cab-front', g3CabFront(G3.deckZ, glass.drop)),
+    g3Part('cab-roof', roof(roofRear, glass.drop)),
+    g3Part('cab-roof-vent', lantern(glass.drop)),
     g3Part('cab-floor', floor()),
-    g3Part('whistle', [
-      tube(
-        point(G3.cabFront + 0.12, 0.2, 3.0),
-        point(G3.cabFront + 0.12, 0.2, 3.52),
-        0.03,
-        G3.brass,
-      ),
-      tube(
-        point(G3.cabFront + 0.12, 0.2, 3.52),
-        point(G3.cabFront + 0.12, 0.2, 3.7),
-        0.06,
-        G3.brass,
-      ),
-    ]),
+    g3Part('whistle', whistle(glass.drop)),
+  ];
+}
+
+function whistle(drop = 0) {
+  return [
+    tube(
+      point(G3.cabFront + 0.12, 0.2, drop ? 2.5 : 3.0),
+      point(G3.cabFront + 0.12, 0.2, 3.52 - drop),
+      0.03,
+      G3.brass,
+    ),
+    tube(
+      point(G3.cabFront + 0.12, 0.2, 3.52 - drop),
+      point(G3.cabFront + 0.12, 0.2, 3.7 - drop),
+      0.06,
+      G3.brass,
+    ),
   ];
 }
 
@@ -79,7 +83,7 @@ function cabPanel(s: number, sill: number) {
   );
 }
 function side(s: number, windows: number[][], glass: Glazing) {
-  const { sill, head } = glass;
+  const { sill, head, drop = 0 } = glass;
   const [[a, b], [c, d]] = windows;
   const wall = (x0: number, x1: number, z0: number, z1: number) =>
     paintedInside(
@@ -89,7 +93,7 @@ function side(s: number, windows: number[][], glass: Glazing) {
   return [
     ...cabPanel(s, sill),
     wall(G3.cabRear, G3.cabFront, G3.deckZ, sill),
-    wall(G3.cabRear, G3.cabFront, head, G3_EAVE),
+    wall(G3.cabRear, G3.cabFront, head, G3_EAVE - drop),
     wall(G3.cabRear, a, sill, head),
     wall(b, c, sill, head),
     wall(d, G3.cabFront, sill, head),
@@ -103,7 +107,7 @@ function side(s: number, windows: number[][], glass: Glazing) {
       G3.deckZ,
       0.04,
       0.06,
-      G3_EAVE - G3.deckZ,
+      G3_EAVE - drop - G3.deckZ,
       G3.green,
     ),
   ];
@@ -129,7 +133,7 @@ function frame(s: number, e: number, f: number, { sill, head }: Glazing) {
   ];
 }
 
-export function roof(rear = G3.roofRear) {
+export function roof(rear = G3.roofRear, drop = 0) {
   const steps = 10,
     half = G3_CAB_HALF + 0.06,
     front = G3.cabFront + 0.06;
@@ -140,7 +144,7 @@ export function roof(rear = G3.roofRear) {
       point(
         x,
         y,
-        g3RoofHeight(Math.min(Math.abs(y), G3_CAB_HALF) * Math.sign(y)),
+        g3RoofHeight(Math.min(Math.abs(y), G3_CAB_HALF) * Math.sign(y)) - drop,
       );
     const quad = [p(rear, a), p(front, a), p(front, b), p(rear, b)];
     return [
@@ -153,10 +157,18 @@ export function roof(rear = G3.roofRear) {
   }).flat();
 }
 
-function lantern() {
+function lantern(drop = 0) {
   const from = G3.cabFront - 0.95;
   return [
-    box(from, -0.32, g3RoofHeight(0) - 0.04, 0.9, 0.64, 0.16, G3.black),
-    box(from - 0.04, -0.37, g3RoofHeight(0) + 0.12, 0.98, 0.74, 0.04, G3.black),
+    box(from, -0.32, g3RoofHeight(0) - drop - 0.04, 0.9, 0.64, 0.16, G3.black),
+    box(
+      from - 0.04,
+      -0.37,
+      g3RoofHeight(0) - drop + 0.12,
+      0.98,
+      0.74,
+      0.04,
+      G3.black,
+    ),
   ];
 }

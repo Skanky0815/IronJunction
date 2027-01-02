@@ -118,8 +118,8 @@ const highDeck = [
   [1.47, 1.32],
   [1.51, 1.36],
   [1.51, 1.52],
-  [1.56, 1.56],
-  [4.24, 1.56],
+  [1.56, G54.middleDeck],
+  [4.24, G54.middleDeck],
   [4.3, 1.58],
   [4.37, 1.68],
   [6.58, 1.68],
@@ -145,7 +145,8 @@ function lowerEdge(path: number[][], i: number, s: number) {
 function insideWidth(i: number, path: number[][]) {
   const start = path === highDeck ? cabDeck.length : cabDeck.length - 1;
   if (i < start) return 1.304;
-  return i === start ? 0.604 : 0.515;
+  if (i === start) return 0.604;
+  return path === highDeck && path[i][1] === G54.middleDeck ? 0.48 : 0.515;
 }
 function walkway(s: number, path = deck) {
   const at = (i: number, y: number) => point(path[i][0], s * y, path[i][1]);

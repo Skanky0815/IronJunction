@@ -103,27 +103,36 @@ function cabLining(s: number) {
   );
 }
 function cab(g = G51) {
+  const drop = g === G54 ? G54.cabDrop : 0;
   const top = point(0.266 + g.cabShift, 0, 0.04);
   return [
     ...(g === G54
       ? sides.map(compoundCabSide)
       : sides.map(cabSide).map(shiftCab)),
-    g3Part('cab-front', g3CabFront(), 'engine', top),
-    g3Part('cab-roof', roof(g === G54 ? -2.17 : -2.24), 'engine', top),
+    g3Part('cab-front', g3CabFront(c.deckZ, drop), 'engine', top),
+    g3Part('cab-roof', roof(g === G54 ? -2.17 : -2.24, drop), 'engine', top),
     g === G54 ? compoundFloor() : cabFloor(g),
-    g3Part('whistle', [
-      tube(point(0.24, 0.2, 2.53), point(0.24, 0.2, 3.74), 0.03, c.brass),
-      tube(point(0.24, 0.2, 3.52), point(0.24, 0.2, 3.74), 0.06, c.brass),
-      ...sides.map((s) =>
-        tube(
-          point(g.valve.x, s * 0.12, 2.65),
-          point(g.valve.x, s * 0.12, g.valve.z),
-          0.045,
-          c.brass,
-        ),
-      ),
-    ]),
+    whistle(g, drop),
   ];
+}
+function whistle(g: typeof G51, drop: number) {
+  return g3Part('whistle', [
+    tube(point(0.24, 0.2, 2.53), point(0.24, 0.2, 3.74 - drop), 0.03, c.brass),
+    tube(
+      point(0.24, 0.2, 3.52 - drop),
+      point(0.24, 0.2, 3.74 - drop),
+      0.06,
+      c.brass,
+    ),
+    ...sides.map((s) =>
+      tube(
+        point(g.valve.x, s * 0.12, 2.65),
+        point(g.valve.x, s * 0.12, g.valve.z),
+        0.045,
+        c.brass,
+      ),
+    ),
+  ]);
 }
 
 function cabFloor(g = G51) {
@@ -244,7 +253,7 @@ function topFittings(g = G51) {
 
 function lines(s: number, g = G51) {
   const drop = 2.17 - g.boilerZ;
-  const deck = g === G54 ? 1.56 : 1.32;
+  const deck = g === G54 ? G54.middleDeck : 1.32;
   const p = (x: number, z: number, y = 0.72) => point(x, s * y, z - drop);
   return [
     tube(p(0.44 + g.cabShift, 2.64), p(5.8, 2.64), 0.023, c.green),

@@ -152,7 +152,7 @@ function engineAnchors(gear: SingleLeadingGear) {
       point(
         gear === G51 || gear === G54 ? 0.294 + G51.cabShift : 0.294,
         0.2,
-        gear === G51 || gear === G54 ? 3.7 : 3.7 - cabDrop,
+        gear === G54 ? 3.7 - G54.cabDrop : gear === G51 ? 3.7 : 3.7 - cabDrop,
       ),
     ),
     'sand:front': gear.sand,

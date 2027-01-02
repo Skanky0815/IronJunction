@@ -93,9 +93,9 @@ export const G51_PLAQUES: Plaque[] = [
   ['emblem', -4.1 + S1.half - singleLeading.g51.half, 1.345, 1.93],
 ];
 export const G54_PLAQUES: Plaque[] = [
-  ['front', 6.27, 0.733, singleLeading.g54.boilerZ + 0.062],
-  ['emblem', -0.284 + singleLeading.g54.cabShift, 1.357, 1.85],
-  ['cab', -0.284 + singleLeading.g54.cabShift, 1.357, 1.547],
+  ['front', 6.27, 0.733, singleLeading.g54.boilerZ + 0.205],
+  ['emblem', -0.284 + singleLeading.g54.cabShift, 1.357, 1.78],
+  ['cab', -0.284 + singleLeading.g54.cabShift, 1.357, 1.52],
   ['emblem', -4.1 + S1.half - singleLeading.g54.half, 1.345, 1.93],
 ];
 export const G41_PLAQUES: Plaque[] = [

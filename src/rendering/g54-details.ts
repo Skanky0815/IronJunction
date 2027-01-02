@@ -12,11 +12,11 @@ import { squareHandleLamp } from './loco-lamp-shapes';
 
 const rear = -1.31,
   front = 0.446 + g.cabShift;
-const sill = 2.38,
-  head = 3.305,
-  span = 0.396;
-const left = -1.153,
-  right = -0.571;
+const sill = 2.455 - g.cabDrop,
+  head = 3.275 - g.cabDrop,
+  span = 0.36;
+const right = front - 0.23 - span,
+  left = right - 0.16 - span;
 
 export function compoundFloor() {
   const length = front - g.joint;
@@ -83,7 +83,15 @@ export function compoundCabSide(s: number) {
     post(rear, left),
     post(left + span, right),
     post(right + span, front),
-    box(rear, y - 0.02, head, front - rear, 0.04, 3.49 - head, c.green),
+    box(
+      rear,
+      y - 0.02,
+      head,
+      front - rear,
+      0.04,
+      3.49 - g.cabDrop - head,
+      c.green,
+    ),
     ...[left, right].flatMap((x) =>
       windowCorners(x, s, false, head, sill, span),
     ),
@@ -93,8 +101,17 @@ export function compoundCabSide(s: number) {
     },
     ...trim(y),
     ...cabContour(s),
-    ...cabSteps(s),
+    cabReservoir(s),
   ]);
+}
+
+function cabReservoir(s: number) {
+  return tube(
+    point(-1.49, s * 0.68, 0.931),
+    point(-0.88, s * 0.68, 0.931),
+    0.118,
+    c.red,
+  );
 }
 
 function trim(y: number) {
@@ -102,20 +119,20 @@ function trim(y: number) {
     box(
       rear - 0.01,
       y - 0.031,
-      2.25,
+      sill - 0.13,
       front - rear + 0.02,
       0.062,
       0.039,
       c.greenLight,
     ),
-    tube(point(rear, y, 1.23), point(rear, y, 2.27), 0.022, c.black),
+    tube(point(rear, y, 1.23), point(rear, y, sill - 0.11), 0.022, c.black),
     ...sidePrism(
       [
-        [rear, 3.22],
-        [rear, 3.48],
-        [-1.56, 3.48],
-        [-1.41, 3.43],
-        [-1.34, 3.36],
+        [rear, 3.22 - g.cabDrop],
+        [rear, 3.48 - g.cabDrop],
+        [-1.56, 3.48 - g.cabDrop],
+        [-1.41, 3.43 - g.cabDrop],
+        [-1.34, 3.36 - g.cabDrop],
       ],
       y + 0.02,
       y - 0.02,
@@ -132,31 +149,13 @@ function cabContour(s: number) {
       [-0.53, 1.41],
       [-0.44, 1.43],
       [0.022, 1.43],
-      [0.022, 2.155],
-      [-1.205, 2.155],
+      [0.022, 2.155 - g.cabDrop],
+      [-1.205, 2.155 - g.cabDrop],
     ],
     s * 1.355,
     0.048,
   );
 }
-function cabSteps(s: number) {
-  const y = s * 1.19;
-  return [
-    ...[-1.55, -0.97].map((x) =>
-      box(x, y - 0.03, 0.655, 0.046, 0.06, 0.5, c.red),
-    ),
-    ...[0.64, 0.89].map((z) =>
-      box(-1.59, y - 0.137, z, 0.72, 0.274, 0.046, c.red),
-    ),
-    tube(
-      point(-1.49, s * 0.68, 0.931),
-      point(-0.88, s * 0.68, 0.931),
-      0.118,
-      c.red,
-    ),
-  ];
-}
-
 function runningPipe(s: number) {
   const p = (x: number, y: number, z: number) => point(x, s * y, z);
   const pipe = [
@@ -167,11 +166,26 @@ function runningPipe(s: number) {
   ];
   return [
     ...pipe.slice(1).map((b, i) => tube(pipe[i], b, 0.099, c.red)),
-    tube(p(0.13, 0.77, 2.269), p(2.33, 0.901, 1.804), 0.036, c.green),
-    tube(p(2.33, 0.901, 1.804), p(2.46, 0.901, 1.56), 0.035, c.green),
-    tube(p(0.86, 0.59, 2.113), p(0.86, 0.831, 2.113), 0.027, c.green),
-    tube(p(4.09, 0.63, 2.18), p(4.48, 0.776, 2.128), 0.038, c.green),
-    tube(p(4.48, 0.776, 2.128), p(4.5, 0.776, 1.68), 0.047, c.green),
+    tube(
+      p(0.13, 0.77, g.boilerZ + 0.019),
+      p(2.33, 0.901, 1.684),
+      0.036,
+      c.green,
+    ),
+    tube(p(2.33, 0.901, 1.684), p(2.46, 0.901, g.middleDeck), 0.035, c.green),
+    tube(p(0.86, 0.59, 1.908), p(0.86, 0.831, 1.908), 0.027, c.green),
+    tube(
+      p(4.09, 0.63, g.boilerZ - 0.07),
+      p(4.48, 0.776, g.boilerZ - 0.122),
+      0.038,
+      c.green,
+    ),
+    tube(
+      p(4.48, 0.776, g.boilerZ - 0.122),
+      p(4.5, 0.776, 1.68),
+      0.047,
+      c.green,
+    ),
   ];
 }
 

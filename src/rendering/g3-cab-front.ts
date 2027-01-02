@@ -11,25 +11,25 @@ const OVERLAP = 0.015;
 const CROWN = G3_TOP - HALF;
 type YZ = [number, number];
 
-export function g3CabFront(floor = G3.deckZ) {
+export function g3CabFront(floor = G3.deckZ, drop = 0) {
   return [-1, 1].flatMap((s) => [
-    ...pieces(floor).flatMap((piece) => panel(piece, s)),
-    ...frontWindow(s),
+    ...pieces(floor, drop).flatMap((piece) => panel(piece, s)),
+    ...frontWindow(s, drop),
   ]);
 }
 
-function frontWindow(s: number) {
+function frontWindow(s: number, drop: number) {
   const x = G3.cabFront - 0.01,
     inside = (p: Vec3) => p.x < x - 0.02;
   return [
-    ...t3OvalWindow(x, s * WINDOW.y, WINDOW.z).map((shape) =>
+    ...t3OvalWindow(x, s * WINDOW.y, WINDOW.z - drop).map((shape) =>
       shape.kind === 'surface' &&
       shape.color === G3.green &&
       shape.points.every(inside)
         ? { ...shape, color: CAB_INSIDE }
         : shape,
     ),
-    ...sunshade(x + 0.04, point(x, s * WINDOW.y, WINDOW.z)),
+    ...sunshade(x + 0.04, point(x, s * WINDOW.y, WINDOW.z - drop)),
   ];
 }
 
@@ -45,10 +45,10 @@ function sunshade(base: number, center: Vec3) {
   );
 }
 
-const roofArc = (from: number, to: number): YZ[] =>
+const roofArc = (from: number, to: number, drop: number): YZ[] =>
   Array.from({ length: 5 }, (_, i) => {
     const y = from + ((to - from) * i) / 4;
-    return [y, g3RoofHeight(y)];
+    return [y, g3RoofHeight(y) - drop];
   });
 
 const fireboxArc = (): YZ[] =>
@@ -57,9 +57,9 @@ const fireboxArc = (): YZ[] =>
     return [HALF * Math.sin(a), CROWN + HALF * Math.cos(a)];
   });
 
-function pieces(floor: number): YZ[][] {
-  const low = WINDOW.z - WINDOW.halfZ + OVERLAP,
-    high = WINDOW.z + WINDOW.halfZ - OVERLAP;
+function pieces(floor: number, drop: number): YZ[][] {
+  const low = WINDOW.z - drop - WINDOW.halfZ + OVERLAP,
+    high = WINDOW.z - drop + WINDOW.halfZ - OVERLAP;
   return [
     [
       [HALF, floor],
@@ -67,10 +67,10 @@ function pieces(floor: number): YZ[][] {
       [G3_CAB_HALF, low],
       [HALF, low],
     ],
-    [[HALF, high], [G3_CAB_HALF, high], ...roofArc(G3_CAB_HALF, HALF)],
+    [[HALF, high], [G3_CAB_HALF, high], ...roofArc(G3_CAB_HALF, HALF, drop)],
     [
       [HALF + OVERLAP, high],
-      ...roofArc(HALF + OVERLAP, 0),
+      ...roofArc(HALF + OVERLAP, 0, drop),
       ...fireboxArc(),
       [HALF + OVERLAP, CROWN],
     ],

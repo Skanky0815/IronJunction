@@ -244,7 +244,7 @@ export const G51 = {
   chimney: { x: 6.206, y: 0, z: goodsBoiler + 1.96 },
   valve: { ...S1.valve, x: 0.41, z: goodsBoiler + 1.09 },
 };
-const boiler54 = 1.56 + 0.69;
+const boiler54 = 2;
 const half54 = 16.168 / 2;
 const offset54 = G51.half - half54;
 export const G54 = {
@@ -265,6 +265,8 @@ export const G54 = {
   cylinders: [0.5, 0.75],
   cylinder: { x: 4.98, y: 1.14, z: 0.22 },
   boilerZ: boiler54,
+  cabDrop: 0.15,
+  middleDeck: 1.56,
   chimney: { ...G51.chimney, z: boiler54 + 1.96 },
   sand: { ...G51.sand, z: boiler54 + 0.98 },
   valve: { ...G51.valve, z: boiler54 + 1.09 },

@@ -100,8 +100,8 @@ function toolbox(s: number) {
   const section = (x: number) => [
     point(x, s * 0.515, 1.68),
     point(x, s * 1.305, 1.68),
-    point(x, s * 1.305, g.boilerZ - 0.305),
-    point(x, s * 0.645, g.boilerZ - 0.122),
+    point(x, s * 1.305, g.boilerZ - 0.1),
+    point(x, s * 0.645, g.boilerZ + 0.05),
   ];
   const back = section(4.84),
     front = section(6.58);
