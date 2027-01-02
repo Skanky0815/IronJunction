@@ -1,3 +1,4 @@
+import { schwerinModels } from '../shared/schwerin';
 import { saxonTankTypes } from '../shared/saxon-tanks';
 import { p42Key } from '../shared/p42-family';
 import { ptlModels } from '../shared/ptl-geometry';
@@ -243,7 +244,12 @@ const PORTRAITS: Partial<Record<VehicleKind, Portrait>> = {
   t11: (v) => <T11Portrait model={v.model} number={v.number} />,
   t3: (v) => <T3Portrait model={v.model} number={v.number} />,
   pw4: (v) => <Pw4Portrait vehicle={v} />,
-  pw3: (v) => <Pw3Portrait load={v.load} />,
+  pw3: (v) => (
+    <Pw3Portrait
+      load={v.load}
+      number={v.model === schwerinModels.mffepw3 ? v.number : undefined}
+    />
+  ),
   'compartment-coach': (v) => <CompartmentCoachPortrait vehicle={v} />,
   ommk: (v) => <OmmkPortrait vehicle={v} />,
   omk: (v) => <OmkPortrait vehicle={{ ...v, brakeCab: v.brakeCab ?? false }} />,

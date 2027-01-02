@@ -44,7 +44,10 @@ const localPlatforms = new Set([
   ...Object.values(localModels).map((c) => c.name),
 ]);
 const platforms = new Map(
-  prussianKeys.map((key) => [threeAxle[key].model, threeAxle[key].pivot]),
+  ([...prussianKeys, 'mffed3i'] as const).map((key) => [
+    threeAxle[key].model,
+    threeAxle[key].pivot,
+  ]),
 );
 export function localConnections(s: GameState) {
   const cache = poseCache(s);

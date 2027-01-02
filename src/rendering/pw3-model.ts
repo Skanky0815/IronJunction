@@ -1,3 +1,4 @@
+import { schwerinFinish } from './schwerin-model';
 import { baggageStep } from '../shared/baggage-steps';
 import { pw3TaperBody, pw3BodyPoint } from './pw3-body-taper';
 import { pw3Parcels } from './pw3-parcels';
@@ -17,9 +18,16 @@ export function pw3Parts() {
     ...pw3Roofs(),
   ];
 }
-export function placedPw3Parts(angle = 0) {
+export function placedPw3Parts(angle = 0, schwerin = false) {
+  const raw = pw3Parts();
   return placeAssembly(
-    { id: 'pw3', parts: wagonDepthLayout(pw3Parts(), WAGON_ART_DEPTH) },
+    {
+      id: 'pw3',
+      parts: wagonDepthLayout(
+        schwerin ? schwerinFinish(raw) : raw,
+        WAGON_ART_DEPTH,
+      ),
+    },
     {},
   ).map((p) => ({
     ...p,
@@ -30,6 +38,7 @@ export function placedPw3Parts(angle = 0) {
 function anchors() {
   return Object.fromEntries(
     [-1, 1].flatMap((end) => [
+      [`loading:0:${end}`, point(0.75, end * 1.45, PW3.floor)],
       [`coupling:${end}`, point(end * (PW3.length / 2 - 0.2), 0, 1.04)],
       [`couplingTrigger:${end}`, point((end * PW3.length) / 2, 0, 1.04)],
       [`shunter:${end}`, baggageStep('pw3', end)!],

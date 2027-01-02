@@ -115,6 +115,7 @@ const HAND_BRAKES: Record<string, [number, number]> = {
   ab3: [0, 10],
   b3: [0, 10],
   bc3: [0, 10],
+  mffec3: [0, 10],
   c3: [0, 10],
   d3: [0, 10],
   cc: [0, 10],

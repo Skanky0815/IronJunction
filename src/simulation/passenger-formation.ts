@@ -1,3 +1,4 @@
+import { schwerinNumber } from '../shared/schwerin';
 import { levelStock } from '../levels/catalog';
 import { passengerOrder, type CoachPlan } from '../levels/stock';
 import type {
@@ -61,10 +62,14 @@ export function serviceCargo(c: WagonClass | null) {
 
 function serviceNumber(coaches: WagonClass[], index: number, serial: number) {
   const c = coaches[index];
-  if (c.shape !== 'mail') return `${c.mark} ${serial + index}`;
   const previous = coaches
     .slice(0, index)
     .filter((other) => other.key === c.key);
+  if (c.shape !== 'mail')
+    return (
+      schwerinNumber(c.key, previous.length + 1) ??
+      `${c.mark} ${serial + index}`
+    );
   return String((c.key === 'post4u' ? 2874 : 1875) + previous.length);
 }
 
@@ -176,7 +181,7 @@ function formationVan(
       plan.owner,
       van,
       plan.baggage.id,
-      `${van.mark} · ${plan.baggageNumber}`,
+      schwerinNumber(van.key) ?? `${van.mark} · ${plan.baggageNumber}`,
     ),
     facing: plan.baggage.facing ?? (-1 as const),
     condition: plan.baggage.condition ?? 100,

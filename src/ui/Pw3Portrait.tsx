@@ -3,20 +3,21 @@ import { useEffect, useRef, useState } from 'react';
 import { placedPw3Parts } from '../rendering/pw3-model';
 import { mountWagonPortrait } from '../rendering/g10-portrait';
 
-export function Pw3Portrait({ load = 0 }: { load?: number }) {
+type Props = { load?: number; number?: string };
+export function Pw3Portrait({ load = 0, number }: Props) {
   const host = useRef<HTMLDivElement>(null),
     [failed, setFailed] = useState(false);
   useEffect(
     () =>
       mountWagonPortrait(
         host.current!,
-        placedPw3Parts().filter(
+        placedPw3Parts(0, !!number).filter(
           (p) => load > 0 || !p.id.startsWith('pw3:parcel:'),
         ),
-        [['Pw3 · Essen 3786', 2.12, 2.2], coachPlates.pw3],
+        portraitLabels(number),
         () => setFailed(true),
       ),
-    [load],
+    [load, number],
   );
   return (
     <div
@@ -28,4 +29,15 @@ export function Pw3Portrait({ load = 0 }: { load?: number }) {
       {failed ? 'Seitenansicht konnte nicht geladen werden.' : null}
     </div>
   );
+}
+
+function portraitLabels(
+  number?: string,
+): import('../rendering/g10-portrait').PortraitLabel[] {
+  return number
+    ? [
+        [number, 0.45, 2.48],
+        ['Mecklenburg · Schwerin', 0.45, 2.85],
+      ]
+    : [['Pw3 · Essen 3786', 2.12, 2.2], coachPlates.pw3];
 }

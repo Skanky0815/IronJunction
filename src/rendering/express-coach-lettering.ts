@@ -1,4 +1,5 @@
 import { isCiwlStudy } from '../shared/ciwl-studies';
+import { schwerinLettering } from './schwerin-lettering';
 import { isDining } from '../shared/dining-coaches';
 import { diningSigns } from './dining-coaches';
 import { isAdditionalPrussian, studyFor } from '../shared/prussian-three-axle';
@@ -46,6 +47,8 @@ export function expressLettering(
   sideView: boolean,
   vehicleNumber?: string,
 ) {
+  if (variant === 'mffed3i')
+    return schwerinLettering(object, variant, angle, sideView, vehicleNumber);
   if (isDining(variant) || isCiwlStudy(variant))
     return diningSigns(object, variant, angle, sideView, vehicleNumber);
   if (variant === 'badPw06') return;
@@ -59,9 +62,8 @@ export function expressLettering(
       sideView,
       vehicleNumber,
     );
-  if (isThreeAxle(variant)) {
+  if (isThreeAxle(variant))
     return regionalLabels(object, variant, angle, sideView, vehicleNumber);
-  }
   if (isSaxCoach(variant))
     return saxLettering(object, variant, angle, sideView, vehicleNumber);
   if (isBayCoach(variant))

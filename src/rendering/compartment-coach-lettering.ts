@@ -1,3 +1,4 @@
+import { schwerinLettering } from './schwerin-lettering';
 import { coachPlates } from './coach-plates';
 import { wagonLegends } from './goods-wagon-lettering';
 import { COACH_LIVERIES, coachDoorX } from './compartment-coach-spec';
@@ -20,6 +21,26 @@ export function addCoachLettering(
   sideView: boolean,
   length = 12,
   classes = true,
+  vehicleNumber?: string,
+) {
+  if (variant === 'mffec3')
+    return schwerinLettering(
+      car,
+      variant,
+      angle,
+      sideView,
+      vehicleNumber,
+      classes,
+    );
+  return standardLettering(car, variant, angle, sideView, length, classes);
+}
+function standardLettering(
+  car: Container,
+  variant: CoachLivery,
+  angle: number,
+  sideView: boolean,
+  length: number,
+  classes: boolean,
 ) {
   const plate = coachPlates.compartment(length);
   const legends = wagonLegends(car, angle, sideView, plate, 1, 0.12);

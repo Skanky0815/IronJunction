@@ -1,4 +1,5 @@
 import { isCiwlStudy } from '../shared/ciwl-studies';
+import { schwerinFinish } from './schwerin-model';
 import { isDining } from '../shared/dining-coaches';
 import { teakFinish } from './dining-coaches';
 import { connectedBridge } from './local-gangway';
@@ -33,15 +34,18 @@ export function expressCoachParts(variant: ExpressModel) {
   if (isBayCoach(variant)) return bayCoachParts(variant);
   const saved = cache.get(variant);
   if (saved) return saved;
-  const parts = isBadExpress(variant)
-    ? badParts(variant)
-    : isAdditionalPrussian(variant)
-      ? prussianCoachParts(variant)
-      : isThreeAxle(variant)
-        ? regionalCoach(variant)
-        : isSaxCoach(variant)
-          ? saxCoachParts(variant)
-          : standardParts(variant);
+  const parts =
+    variant === 'mffed3i'
+      ? schwerinFinish(prussianCoachParts('pr2653'))
+      : isBadExpress(variant)
+        ? badParts(variant)
+        : isAdditionalPrussian(variant)
+          ? prussianCoachParts(variant)
+          : isThreeAxle(variant)
+            ? regionalCoach(variant)
+            : isSaxCoach(variant)
+              ? saxCoachParts(variant)
+              : standardParts(variant);
   cache.set(variant, parts);
   return parts;
 }
@@ -74,9 +78,10 @@ function connectedParts(variant: ExpressModel, connections: ExpressGangways) {
     const end = Number(p.id.split(':')[2]);
     const link = connections[end];
     if (!link) return p;
-    const shapes = isPrussianPlatform(variant)
-      ? connectedBridge(p.origin.x, link)
-      : expressGangway(end, link, variant);
+    const shapes =
+      variant === 'mffed3i' || isPrussianPlatform(variant)
+        ? connectedBridge(p.origin.x, link)
+        : expressGangway(end, link, variant);
     return { ...p, shapes };
   });
 }

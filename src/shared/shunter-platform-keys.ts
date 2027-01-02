@@ -141,6 +141,8 @@ export const SHUNTER_PLATFORMS = new Set([
   'sax241a',
   'sax241b',
   'pw4',
+  'mffepw3',
+  'mffec3',
   'pw3',
   'pw',
   'pwpost',

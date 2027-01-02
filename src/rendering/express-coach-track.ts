@@ -18,7 +18,8 @@ export function expressTrackGangways(
   s: GameState,
   v: Vehicle,
 ): ExpressGangways {
-  if (isPrussianPlatform(expressVehicleVariant(v) ?? ''))
+  const key = expressVehicleVariant(v);
+  if (key === 'mffed3i' || isPrussianPlatform(key ?? ''))
     return localConnections(s).get(v.id) ?? {};
   if (!hasGangway(v)) return {};
   const c = s.consists.find((c) => c.vehicleIds.includes(v.id))!;

@@ -11,11 +11,11 @@ export const coachSpokesPart = (p: PlacedPart) =>
   p.id.startsWith('coach:wheel-spokes:');
 export const coachMovingPart = (p: PlacedPart) =>
   coachDoorPart(p) || coachSpokesPart(p);
-export function coachDoorDrives(motion: CoachMotion) {
+export function coachDoorDrives(motion: CoachMotion, count = 5) {
   const opening = Math.max(0, Math.min(1, motion.door)) * Math.PI * 0.48;
   return Object.fromEntries(
     [-1, 1].flatMap((side) =>
-      Array.from({ length: 5 }, (_, i) => [
+      Array.from({ length: count }, (_, i) => [
         `coachDoor:${side}:${i}`,
         side === motion.doorSide ? side * opening : 0,
       ]),

@@ -9,6 +9,7 @@ export function baggageStep(key: string | undefined, end: number, side = end) {
     case 'pw4u':
     case 'post4u':
       return bogieStep(end, side);
+    case 'mffepw3':
     case 'pw3':
       return {
         x: PW3_ENTRY_X[end < 0 ? 0 : 1] + 0.28,

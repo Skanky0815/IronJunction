@@ -1,3 +1,4 @@
+import { schwerinWagons } from './schwerin-wagons';
 import { mffeClasses, petroleumClasses } from './wagon-classes-mffe';
 import { baySheetClasses } from './wagon-classes-bay-sheets';
 import { mixedWagons } from './wagon-classes-mixed';
@@ -305,6 +306,7 @@ export const wagonClasses: WagonClass[] = [
   saxThreeAxle('sax122'),
   regionalWagon('pr1184'),
   ...prussianWagons,
+  ...schwerinWagons,
   regionalWagon('bay1270'),
   ...localWagons,
   ...swabianWagons,

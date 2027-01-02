@@ -1,5 +1,6 @@
 import { ciwlKeys } from '../shared/ciwl-studies';
 import { ciwlSetup, ciwlDefaults, describeCiwl } from './ciwl';
+import { schwerinSetup, schwerinDefaults, describeSchwerin } from './schwerin';
 import { diningKeys } from '../shared/dining-coaches';
 import { diningSetup, diningDefaults, describeDining } from './dining';
 import { prussianKeys } from '../shared/prussian-three-axle';
@@ -53,6 +54,7 @@ import type { LabView } from './asset-lab-drawing';
 import type { ExpressModel } from '../rendering/express-coach-spec';
 export const expressSetup = () =>
   ciwlSetup() ||
+  schwerinSetup() ||
   diningSetup() ||
   badSetup() ||
   !!saxSetup() ||
@@ -188,6 +190,7 @@ export function expressComparisons(assets: LabAsset[]) {
 }
 export function expressDefaults() {
   if (ciwlSetup()) return ciwlDefaults();
+  if (schwerinSetup()) return schwerinDefaults();
   if (diningSetup()) return diningDefaults();
   if (badSetup())
     return badExpressKeys.flatMap((v, i) =>
@@ -221,22 +224,24 @@ export function drawLabExpress(
   retainNature(view, asset, car);
   animate(view, asset, state);
 }
+const viewAngles: Record<string, number> = {
+  side: 0,
+  opposite: Math.PI,
+  front: -Math.PI / 2,
+  rear: Math.PI / 2,
+};
 function labCar(view: LabView, asset: LabAsset) {
   const [, variant, mode] = asset.kind.split(':');
   if (mode.startsWith('bogie')) return labExpressBogie(view, asset);
   const side = ['side', 'opposite', 'front', 'rear'].includes(mode);
-  const angle =
-    (
-      {
-        side: 0,
-        opposite: Math.PI,
-        front: -Math.PI / 2,
-        rear: Math.PI / 2,
-      } as Record<string, number>
-    )[mode] ?? asset.angle;
+  const angle = viewAngles[mode] ?? asset.angle;
   const car = new Container({ label: 'express-coach-lab' });
   car.addChild(
-    comparisonTrack(angle, side, ['front', 'rear'].includes(mode) ? 1.8 : 10.6),
+    comparisonTrack(
+      angle,
+      side,
+      ['front', 'rear'].includes(mode) ? 1.8 : variant === 'mffed3i' ? 7 : 10.6,
+    ),
     createAnimatedExpress(
       variant as ExpressModel,
       { ...view.coalMaterials, ...view.platformMaterials },
@@ -251,6 +256,11 @@ function labCar(view: LabView, asset: LabAsset) {
 export function expressZoom() {
   if (localSetup()) return localZoom();
   const host = document.querySelector('#viewport')!;
+  if (schwerinSetup())
+    return Math.min(
+      (host.clientWidth - 48) / 45,
+      (host.clientHeight - 45) / 31,
+    );
   if (badSetup())
     return Math.min(
       (host.clientWidth - 48) / 45,
@@ -270,6 +280,7 @@ export function expressZoom() {
 }
 export function describeExpress() {
   if (ciwlSetup()) return describeCiwl();
+  if (schwerinSetup()) return describeSchwerin();
   if (diningSetup()) return describeDining();
   if (localSetup()) return describeLocal();
   if (!expressSetup()) return;
@@ -306,9 +317,11 @@ function animate(view: LabView, asset: LabAsset, state: LabState) {
 export const expressKey = () =>
   ciwlSetup()
     ? 'ironjunction.assetLab.ciwl.v1'
-    : diningSetup()
-      ? 'ironjunction.assetLab.dining.v1'
-      : coachKey();
+    : schwerinSetup()
+      ? 'ironjunction.assetLab.schwerin.v3'
+      : diningSetup()
+        ? 'ironjunction.assetLab.dining.v1'
+        : coachKey();
 function coachKey() {
   if (saxSetup()) return 'ironjunction.assetLab.' + saxSetup() + '.v1';
   if (gwlSetup()) return 'ironjunction.assetLab.bay-gwl.v1';
@@ -382,5 +395,6 @@ function expressVariants() {
     'sax122',
     'bay1270',
     ...prussianKeys,
+    'mffed3i',
   ] as const;
 }

@@ -36,6 +36,7 @@ const variants = [
   ['saxBC97', 37400, 11],
   ['saxBC', 37400, 11],
   ['saxAB', 37400, 11],
+  ['mffec3', 18700, 5.5],
 ] as const;
 
 function richWorld() {

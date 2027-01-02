@@ -114,6 +114,8 @@ function wagonSlot(v: Vehicle, end: 1 | -1) {
   const t = privateWagon(v.model);
   if (t) return privateSlot(t, end);
   const key = wagonClass(v.model)?.key ?? '';
+  if (key === 'mffec3')
+    return { x: ((end > 0 ? 4.99 : -5.35 - FRONT_STEP.reach) * v.length) / 12 };
   if (end > 0 && a1Keys.includes(key)) return { x: a1StandX - a1Center };
   if (end > 0 && v.brakeCab && a10Keys.includes(key))
     return { x: v.length / 2 - 0.65 - a10StepInset };

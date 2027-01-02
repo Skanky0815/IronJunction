@@ -54,7 +54,7 @@ import { placedSsml, ssmlAnchors } from './ssml-model';
 import { flatWagonVariant, containsFlatWagon } from './flat-wagon-vehicle';
 import { placedFlatWagon, flatWagonAnchors } from './flat-wagon-model';
 import { hrmzVehicleParts, hrmzVehicleAnchors } from './hrmz-vehicle';
-import { PW4_ENTRY } from './pw4-catalog';
+import { PW3_ENTRY, PW4_ENTRY } from './pw4-catalog';
 import { placedOmmkParts } from './ommk-model';
 import {
   ommkVehicleVariant,
@@ -85,8 +85,6 @@ import { placedPostParts } from './post-model';
 import { placedPwPostParts } from './pwpost-model';
 import { containsPw } from './pw-vehicle';
 import { placedPwParts } from './pw-model';
-import { containsPw3Vehicle } from './pw3-vehicle';
-import { placedPw3Parts } from './pw3-model';
 import {
   coachVehicleLivery,
   containsCompartmentCoach,
@@ -377,11 +375,7 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
       containsPw(pose, p, padding, v.model === B.model),
   },
   pw4: PW4_ENTRY,
-  pw3: {
-    parts: () => placedPw3Parts(),
-    anchors: MODULAR_ANCHORS,
-    contains: poseHit(containsPw3Vehicle),
-  },
+  pw3: PW3_ENTRY,
   'compartment-coach': {
     parts: (v) => placedCoachParts(coachVehicleLivery(v), 0, v.length),
     anchors: COACH_ANCHORS,

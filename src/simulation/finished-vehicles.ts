@@ -208,6 +208,8 @@ const WAGONS = new Set([
   'bay243',
   'pwg',
   'pw',
+  'mffepw3',
+  'mffec3',
   'pw3',
   'pw4u',
   'sax241a',

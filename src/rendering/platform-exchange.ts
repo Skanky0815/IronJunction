@@ -1,3 +1,4 @@
+import { compartmentX } from '../shared/schwerin';
 import type { GameState, Vehicle } from '../shared/types';
 import { wagonClass } from '../simulation/wagon-classes';
 import { operatingRuns } from '../simulation/operating-runs';
@@ -36,7 +37,7 @@ function carriage(v: Vehicle): Door | undefined {
   if (v.model === bayPost.name) return { x: bayPost.door, duty: 'mail' };
   if (key === 'post' || key === 'pwpost')
     return { x: PWPOST_DOORS[0], duty: 'mail' };
-  if (key === 'pw3') return { x: 0.75, duty: 'luggage' };
+  if (key === 'pw3' || key === 'mffepw3') return { x: 0.75, duty: 'luggage' };
   const variant = pw4VehicleVariant(v);
   if (variant === 'postal')
     return { x: postalAnchors()['loading:0:1'].x, duty: 'mail' };
@@ -50,6 +51,8 @@ function carriage(v: Vehicle): Door | undefined {
   const model = expressVehicleVariant(v);
   if (model)
     return { x: expressAnchors(model)['boarding:-1:1'].x, duty: 'traveller' };
+  if (key === 'mffec3')
+    return { x: (compartmentX(2) * v.length) / 12, duty: 'traveller' };
   if (isCompartmentCoach(v)) return { x: coachDoorX(2), duty: 'traveller' };
   if (isCcVehicle(v)) {
     const cells = ccCells(ccVehicleVariant(v)).filter((c) => !c.abort);

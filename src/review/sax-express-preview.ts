@@ -1,3 +1,4 @@
+import { schwerinVehicle } from './schwerin';
 import { isPrussianPlatform } from '../shared/prussian-three-axle';
 import {
   threeAxle,
@@ -42,6 +43,7 @@ export const salonPreview = () => preview('sax24');
 export const electricPreview = () => preview('sax961');
 export const middlePreview = () => preview('sax959');
 export function studyCoach(key: ThreeAxle | 'sax122'): Vehicle {
+  if (key === 'mffed3i') return schwerinVehicle(key);
   if (key === 'sax122') return preview(key);
   const spec = threeAxle[key];
   return wagonVehicle(

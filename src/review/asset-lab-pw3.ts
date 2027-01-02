@@ -1,3 +1,4 @@
+import { schwerinVehicle } from './schwerin';
 import { updatePw3Motion } from '../rendering/pw3-animation';
 import { pw3PreviewMotion } from './asset-lab-pw3-preview';
 import { Container } from '../rendering/scene';
@@ -19,18 +20,27 @@ export function pw3Zoom() {
   return Math.min((host.clientWidth - 40) / 38, (host.clientHeight - 40) / 28);
 }
 export function pw3Catalogue(): Record<string, Definition> {
-  return Object.fromEntries(
-    ['model', 'side'].map((variant) => [
-      `pw3:${variant}`,
-      {
-        label: `Pw3 · Formstudie · ${variant === 'side' ? 'Seitenansicht' : 'Kartenansicht'}`,
-        prefix: 'PW',
-        category: 'vehicle',
-        object: { type: 'pw3', variant },
-        vehicle: pw3Prototype,
-      },
-    ]),
-  );
+  return {
+    ...Object.fromEntries(
+      ['model', 'side'].map((variant) => [
+        `pw3:${variant}`,
+        {
+          label: `Pw3 · Formstudie · ${variant === 'side' ? 'Seitenansicht' : 'Kartenansicht'}`,
+          prefix: 'PW',
+          category: 'vehicle',
+          object: { type: 'pw3', variant },
+          vehicle: pw3Prototype,
+        },
+      ]),
+    ),
+    'pw3:mffepw3-side': {
+      label: 'M.F.F.E. · P 860 · Seite',
+      prefix: 'PW',
+      category: 'vehicle',
+      object: { type: 'pw3', variant: 'mffepw3-side' },
+      vehicle: () => schwerinVehicle('mffepw3'),
+    },
+  };
 }
 function pw3Prototype() {
   const c = wagonClasses.find((c) => c.key === 'pw3')!;
@@ -61,7 +71,7 @@ export function drawLabPw3(view: LabView, asset: LabAsset, state: LabState) {
     );
     return;
   }
-  const side = asset.kind === 'pw3:side';
+  const side = asset.kind === 'pw3:side' || asset.kind === 'pw3:mffepw3-side';
   const angle = side ? (Math.cos(asset.angle) < 0 ? Math.PI : 0) : asset.angle;
   const car = new Container();
   car.addChild(
@@ -70,6 +80,7 @@ export function drawLabPw3(view: LabView, asset: LabAsset, state: LabState) {
       { ...view.coalMaterials, ...view.platformMaterials },
       angle,
       side,
+      asset.kind.includes('mffepw3') ? 'P 860' : undefined,
     ),
   );
   car.position.set(asset.x, asset.y);

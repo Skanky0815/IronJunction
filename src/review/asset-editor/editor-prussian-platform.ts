@@ -5,7 +5,7 @@ import type { EditorAsset } from './editor-assets';
 
 export function platformEditor(
   asset: EditorAsset,
-  key: PrussianVariant,
+  key: PrussianVariant | 'mffed3i',
 ): EditorAsset {
   return {
     ...asset,

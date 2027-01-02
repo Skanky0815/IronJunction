@@ -60,6 +60,11 @@ export const COACH_FAMILIES = [
     keys: ['pw', 'prPwi99'],
   },
   {
+    id: 'baggage-three-axle',
+    title: 'Dreiachsige Gepäckwagen',
+    keys: ['pw3', 'mffepw3'],
+  },
+  {
     id: 'baggage-four-axle',
     title: 'Vierachsige Gepäckwagen',
     keys: ['pw4u', 'pw4', 'bay06', 'badPw06', 'sax241a', 'sax241b', 'wueGep'],
@@ -67,7 +72,7 @@ export const COACH_FAMILIES = [
   {
     id: 'corridor-three-axle',
     title: 'Dreiachsige Durchgangswagen',
-    keys: ['sax503', 'sax122', ...prussianKeys, 'bay1270'],
+    keys: ['sax503', 'sax122', ...prussianKeys, 'mffed3i', 'bay1270'],
   },
   {
     id: 'dining',
@@ -109,7 +114,7 @@ export const COACH_FAMILIES = [
   {
     id: 'compartment-three-axle',
     title: 'Dreiachsige Abteilwagen',
-    keys: ['ab3', 'b3', 'bc3', 'c3', 'd3'],
+    keys: ['ab3', 'b3', 'bc3', 'c3', 'd3', 'mffec3'],
   },
   {
     id: 'compartment-four-axle',

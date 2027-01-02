@@ -53,6 +53,26 @@ function assign(s: GameState, formation: ServiceFormation | null) {
 }
 
 describe('Zugvorlagen für Fahrplanleistungen (#163)', () => {
+  it('fährt mit dem Schweriner Gepäckwagen und beiden Wagenklassen', () => {
+    const s = game();
+    const f = {
+      name: 'Schwerin',
+      locomotive: 'Preußische T 11',
+      wagons: ['mffepw3', 'mffec3', 'mffed3i'],
+    };
+    expect(formationIssues(s, 'passenger', f)).toEqual([]);
+    assign(s, f);
+    startNextRun(s);
+    expect(models(s)).toEqual(wanted(f));
+    const cars = train(s)
+      .vehicleIds.slice(1)
+      .map((id) => s.vehicles[id]);
+    expect(cars.map((c) => c.number)).toEqual(['P 860', '486', '508']);
+    expect(cars.map((c) => c.administration)).toEqual(
+      Array(3).fill('mecklenburg'),
+    );
+    expect(validateSave(structuredClone(s))).toEqual(s);
+  });
   it('setzt die Abteilwagen von 1891 im planmäßigen Personenzug ein', () => {
     const s = game();
     const f: ServiceFormation = {

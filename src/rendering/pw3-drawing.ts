@@ -12,12 +12,17 @@ import { omkPalette } from './omk-paint';
 import { point } from './modular/assembly';
 import { wagonDepthY, WAGON_ART_DEPTH } from './wagon-depth-layout';
 
-export function createPw3(materials: MaterialPalette, angle = 0, side = false) {
+export function createPw3(
+  materials: MaterialPalette,
+  angle = 0,
+  side = false,
+  schwerinNumber?: string,
+) {
   const car = new Container(),
     palette = pw3Palette(materials);
-  const parts = placedPw3Parts(angle),
+  const parts = placedPw3Parts(angle, !!schwerinNumber),
     near = Math.cos(angle) >= 0 ? 1 : 0;
-  const doors = pw3DoorLayers(parts, palette, side, angle);
+  const doors = pw3DoorLayers(parts, palette, side, angle, schwerinNumber);
   const { loaded, empty } = bodyLayers(parts, palette, side);
   const wheels = { graphics: new ModelLayer(), parts, palette, angle, side };
   car.addChild(wheels.graphics, doors[1 - near], empty, loaded, doors[near]);
@@ -31,7 +36,7 @@ export function createPw3(materials: MaterialPalette, angle = 0, side = false) {
     wheelAngle: NaN,
   });
   updatePw3Motion(car, { door: 0, loaded: true, wheelAngle: 0 });
-  addLettering(car, angle, side);
+  if (!schwerinNumber) addLettering(car, angle, side);
   car.label = 'vehicle:pw3:lab-draft';
   return car;
 }

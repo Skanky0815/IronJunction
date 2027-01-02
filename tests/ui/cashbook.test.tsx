@@ -163,6 +163,9 @@ describe('Kassenbuch', () => {
     ['bay08', '46.200 M', 46200],
     ['bay11', '44.600 M', 44600],
     ['bay06', '32.100 M', 32100],
+    ['mffec3', '18.700 M', 18700],
+    ['mffed3i', '22.000 M', 22000],
+    ['mffepw3', '15.800 M', 15800],
     ['ab6u', '52.800 M', 52800],
     ['wl6u', '62.500 M', 62500],
     ['ab4u', '46.200 M', 46200],
@@ -197,7 +200,13 @@ describe('Kassenbuch', () => {
       );
       expect(
         screen.getByRole('region', { name: 'Bestellte Fahrzeuge' }).textContent,
-      ).toContain(c.mark);
+      ).toContain(
+        new Map([
+          ['mffec3', '486'],
+          ['mffed3i', '508'],
+          ['mffepw3', 'P 860'],
+        ]).get(key) ?? c.mark,
+      );
     },
   );
 

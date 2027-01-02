@@ -1,3 +1,4 @@
+import { schwerinNumber } from '../../shared/schwerin';
 import { rostockNumber } from '../../shared/rostock-tank';
 import { threeAxle } from '../../shared/three-axle-coaches';
 import { isPrussianPlatform } from '../../shared/prussian-three-axle';
@@ -163,7 +164,8 @@ function defaultWagonAsset(c: WagonClass): EditorAsset {
       return t ? bayTankVehicle(t) : vehicle(id);
     },
   );
-  if (isPrussianPlatform(c.key)) return platformEditor(asset, c.key);
+  if (c.key === 'mffed3i' || isPrussianPlatform(c.key))
+    return platformEditor(asset, c.key);
   return localEditor(asset, c.key);
 }
 
@@ -233,6 +235,7 @@ function editorNumber(c: WagonClass) {
     saxA6Style(c.model)?.number ??
     saxA8Style(c.model)?.number ??
     saxSsmlStyle(c.model) ??
+    schwerinNumber(c.key) ??
     rostockNumber(c.key) ??
     saxonTankNumber(c.key, 1) ??
     c.mark

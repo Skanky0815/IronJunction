@@ -1,3 +1,4 @@
+import { schwerinModels, compartmentX } from '../shared/schwerin';
 import { placedCoachSeats, COACH_SEAT_HEIGHT } from './compartment-coach-seats';
 import { assemblyAnchor } from './modular/assembly';
 import type { Seating } from './seat-passengers';
@@ -10,22 +11,42 @@ export function coachPassengerParts(
   length: number,
   count: number,
   seed: string,
+  schwerin = false,
 ) {
   if (!count) return [];
-  const interior = placedCoachSeats(length, COMPARTMENTS);
+  const compartments = schwerin ? [0, 2, 3, 4, 5] : COMPARTMENTS;
+  const interior = placedCoachSeats(
+    length,
+    compartments,
+    schwerin ? compartmentX : undefined,
+  );
   return [
     ...interior,
-    ...randomSeats(coachSeats(interior), count, seed, COACH_SEAT_HEIGHT),
+    ...randomSeats(
+      coachSeats(interior, compartments),
+      count,
+      seed,
+      COACH_SEAT_HEIGHT,
+    ),
   ];
 }
 
 export const COACH_SEATING: Seating = {
   count: coachPassengerCount,
-  parts: (v, count) => coachPassengerParts(v.length, count, v.id),
+  parts: (v, count) =>
+    coachPassengerParts(
+      v.length,
+      count,
+      v.id,
+      v.model === schwerinModels.mffec3,
+    ),
 };
 
-function coachSeats(interior: ReturnType<typeof placedCoachSeats>) {
-  return COMPARTMENTS.flatMap((compartment) =>
+function coachSeats(
+  interior: ReturnType<typeof placedCoachSeats>,
+  compartments: number[],
+) {
+  return compartments.flatMap((compartment) =>
     [-1, 1].map((side) => ({
       id: `seat:${compartment}:${side}:${side}`,
       position: assemblyAnchor(

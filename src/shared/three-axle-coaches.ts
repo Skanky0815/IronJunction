@@ -1,6 +1,13 @@
+import { schwerinModels } from './schwerin';
 import { prussianAdditions } from './prussian-three-axle';
 export const threeAxle = {
   ...prussianAdditions,
+  mffed3i: {
+    ...prussianAdditions.pr2653,
+    model: schwerinModels.mffed3i,
+    number: '508',
+    detail: 'Schwerin',
+  },
   pr1184: {
     model: 'BC3i · Preußischer Durchgangswagen II./III. Klasse',
     number: '1184',

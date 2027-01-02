@@ -27,7 +27,7 @@ export function formationVehicles(vehicles: Vehicle[]) {
 }
 
 export function isGuardVan(v: Vehicle) {
-  return ['pwg', 'bay243', 'pw', 'pw3'].includes(
+  return ['pwg', 'bay243', 'pw', 'pw3', 'mffepw3'].includes(
     wagonClass(v.model)?.key ?? '',
   );
 }

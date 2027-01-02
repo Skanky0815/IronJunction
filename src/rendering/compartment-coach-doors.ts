@@ -1,20 +1,26 @@
+import { compartmentX } from '../shared/schwerin';
 import { point } from './modular/assembly';
 import type { Part, Vec3 } from './modular/assembly';
 import { box } from './platform-primitives';
 import { coachWindow } from './compartment-coach-windows';
 import {
+  COACH,
   COACH_DOOR_BOTTOM,
   coachColor,
   coachDoorX,
+  COACH_LIVERIES,
   coachPart,
 } from './compartment-coach-spec';
 import type { CoachLivery } from './compartment-coach-spec';
 
 export function coachDoors(variant: CoachLivery, side: number): Part[] {
-  return Array.from({ length: 5 }, (_, i) => coachDoor(variant, side, i));
+  return Array.from(
+    { length: COACH_LIVERIES[variant].classes.length },
+    (_, i) => coachDoor(variant, side, i),
+  );
 }
 function coachDoor(variant: CoachLivery, side: number, i: number): Part {
-  const x = coachDoorX(i),
+  const x = variant === 'mffec3' ? compartmentX(i) : coachDoorX(i),
     hinge = point(x - 0.34, side * 1.473, COACH_DOOR_BOTTOM);
   const local = (p: Vec3) => point(p.x - hinge.x, p.y - hinge.y, p.z - hinge.z);
   const shapes = doorShapes(x, side, coachColor(variant, i)).map((s) => ({
@@ -27,7 +33,10 @@ function coachDoor(variant: CoachLivery, side: number, i: number): Part {
     anchors: {
       hinge: point(),
       handle: local(point(x + 0.29, side * 1.51, 2.05)),
-      class: local(point(x - 0.05, side * 1.52, 2.01)),
+      class:
+        variant === 'mffec3'
+          ? local(point(x, side * 1.515, 1.85))
+          : local(point(x - 0.05, side * 1.52, 2.01)),
     },
   };
 }
@@ -76,4 +85,17 @@ function doorWindow(x: number, side: number, color: number) {
     box(x - 0.34, y, 2.09, 0.68, 0.09, 0.06, color, 'coachPaint'),
     box(x - 0.34, y, 2.97, 0.68, 0.09, 0.1, color, 'coachPaint'),
   ];
+}
+
+export function doorSill(x: number, side: number, color: number) {
+  return box(
+    x - 0.34,
+    side * 1.3825 - 0.0625,
+    COACH.floor,
+    0.68,
+    0.125,
+    COACH.sillHeight,
+    color,
+    'coachPaint',
+  );
 }

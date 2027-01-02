@@ -1,12 +1,16 @@
 import { point } from './modular/assembly';
 import { tube } from './platform-primitives';
-import { coachDoorX, coachPart } from './compartment-coach-spec';
-export function coachHorizontalHandrails(side: number) {
+import { coachDoorX as standardX, coachPart } from './compartment-coach-spec';
+export function coachHorizontalHandrails(
+  side: number,
+  coachDoorX = standardX,
+  count = 5,
+) {
   const spans = [
     [-5.19, coachDoorX(0) - 0.425],
-    ...Array.from({ length: 5 }, (_, i) => [
+    ...Array.from({ length: count }, (_, i) => [
       coachDoorX(i) + 0.425,
-      i === 4 ? 4.3 : coachDoorX(i + 1) - 0.425,
+      i === count - 1 ? 4.3 : coachDoorX(i + 1) - 0.425,
     ]),
   ];
   return coachPart(

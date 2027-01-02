@@ -19,6 +19,11 @@ export const COACH_CAB = {
   doorEnd: 5.1,
 };
 export const COACH_LIVERIES = {
+  mffec3: {
+    label: 'M.F.F.E. · C3 · III. Klasse',
+    color: 0x976456,
+    classes: Array<string>(6).fill('3'),
+  },
   c3: {
     label: 'C3 · III. Klasse · braun',
     color: 0xc49b76,

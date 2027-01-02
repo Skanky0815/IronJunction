@@ -18,7 +18,11 @@ import { saxA8Style } from '../shared/saxon-a8';
 import { saxSsmlStyle } from '../shared/ssml-geometry';
 import { saxonTankNumber } from '../shared/saxon-tanks';
 import { badExpressKeys, badExpress } from '../shared/bad-express';
-import { isPrussianCc } from '../shared/coach-templates';
+import {
+  isPrussianCc,
+  fourAxleCompartments,
+  twoAxleCompartments,
+} from '../shared/coach-templates';
 import { cityNumber } from '../shared/t11-geometry';
 import { VIB, vibNumber } from '../shared/vib-geometry';
 import { WT5, wt5Number } from '../shared/wt5-geometry';
@@ -70,6 +74,8 @@ const PERSON_OFFERS = [
   'bc3',
   'c3',
   'd3',
+  'mffepw3',
+  'mffec3',
   'pw3',
   'pw4u',
   'sax241a',
@@ -81,26 +87,8 @@ const PERSON_OFFERS = [
   'gwl',
   'post',
   'post4u',
-  'cc',
-  'abc4',
-  'ab4',
-  'bcc05',
-  'bcc07',
-  'cc04',
-  'cc06',
-  'cc12',
-  'cc12a',
-  'bb18',
-  'cc18',
-  'sax3322',
-  'saxOne',
-  'saxAB97',
-  'saxBC97',
-  'saxBC',
-  'saxAB',
-  'saxC13',
-  'saxC95',
-  'saxBC01',
+  ...fourAxleCompartments,
+  ...twoAxleCompartments,
   ...badExpressKeys,
   ...Object.keys(bayCars),
   ...Object.keys(localCars),

@@ -9,16 +9,17 @@ export const COACH_SEAT_HEIGHT = BENCH_SEAT_HEIGHT;
 export function placedCoachSeats(
   length = COACH.length,
   compartments: readonly number[] = [0, 3],
+  doorX = coachDoorX,
 ) {
   const parts: Part[] = [
     {
       id: 'coach-interior',
       origin: point(),
       shapes: [],
-      anchors: seatAnchors(compartments),
+      anchors: seatAnchors(compartments, doorX),
     },
     ...compartments.flatMap((compartment) =>
-      [-1, 1].map((side) => seatBench(compartment, side)),
+      [-1, 1].map((side) => seatBench(compartment, side, doorX)),
     ),
   ];
   return placeAssembly(
@@ -26,14 +27,17 @@ export function placedCoachSeats(
     {},
   );
 }
-function seatAnchors(compartments: readonly number[]) {
+function seatAnchors(
+  compartments: readonly number[],
+  doorX: typeof coachDoorX,
+) {
   return Object.fromEntries(
     compartments.flatMap((compartment) =>
       [-1, 1].flatMap((side) =>
         [-1, 0, 1].map((row) => [
           `seat:${compartment}:${side}:${row}`,
           point(
-            coachDoorX(compartment) + 0.515 + side * 0.6,
+            doorX(compartment) + 0.515 + side * 0.6,
             row * 0.67,
             COACH.floor + COACH_SEAT_HEIGHT,
           ),
@@ -42,8 +46,12 @@ function seatAnchors(compartments: readonly number[]) {
     ),
   );
 }
-function seatBench(compartment: number, side: number): Part {
-  const x = coachDoorX(compartment) + 0.515 + side * 0.6;
+function seatBench(
+  compartment: number,
+  side: number,
+  doorX: typeof coachDoorX,
+): Part {
+  const x = doorX(compartment) + 0.515 + side * 0.6;
   const half = wagonDepthY(1.25, WAGON_ART_DEPTH),
     top = COACH.floor + COACH_SEAT_HEIGHT;
   return {

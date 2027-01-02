@@ -65,6 +65,7 @@ function buildCoach(
     angle,
     false,
     v.length,
+    v.number,
   );
   object.addChild(selection(angle, v.length));
   retainCoach(entries, v, pose, object, wheels.phase(v.id));

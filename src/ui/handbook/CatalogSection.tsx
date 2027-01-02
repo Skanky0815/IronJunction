@@ -26,7 +26,9 @@ function CatalogNavigation() {
       durchsucht alle Reiter. Mit einem Wappen filterst du nach Bahnverwaltung,
       mit „Alle“ hebst du den Filter auf. Bei einer Gattung mit mehreren
       Bauarten wählst du zuerst die Bauart und dann die Ausführung, etwa mit
-      oder ohne Bremserhaus. Bild und Daten wechseln mit der Auswahl.
+      oder ohne Bremserhaus. Bild und Daten wechseln mit der Auswahl. In
+      Mecklenburg bietet der C3 60 Plätze der III. Klasse, der D3i 32 der IV.
+      Klasse. Für bis zu 6 t Reisegepäck und Expressgut wählst du den Pw3.
     </p>
   );
 }

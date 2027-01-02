@@ -1,7 +1,8 @@
+import { schwerinFinish, boardingAnchors } from './schwerin-model';
 import { COACH_TEMPLATES } from '../shared/coach-templates';
 import { coachLengthLayout, coachAxleBase } from './compartment-coach-length';
 import { coachAttachmentAnchors } from './compartment-coach-anchors';
-import { point, placeAssembly, transform } from './modular/assembly';
+import { point, placeAssembly, transform, type Part } from './modular/assembly';
 import { wagonDepthLayout, WAGON_ART_DEPTH } from './wagon-depth-layout';
 import { coachBody } from './compartment-coach-body';
 import { coachRoofs } from './compartment-coach-roof';
@@ -10,13 +11,22 @@ import { coachEnds } from './compartment-coach-ends';
 import type { CoachLivery } from './compartment-coach-spec';
 
 export function coachParts(variant: CoachLivery) {
-  return [
-    { id: 'coach', origin: point(), shapes: [], anchors: coachAnchors() },
+  const parts: Part[] = [
+    {
+      id: 'coach',
+      origin: point(),
+      shapes: [],
+      anchors: {
+        ...coachAnchors(),
+        ...(variant === 'mffec3' ? boardingAnchors() : {}),
+      },
+    },
     ...coachChassis(),
     ...coachBody(variant),
     ...coachEnds(variant),
     ...coachRoofs(variant),
   ];
+  return variant === 'mffec3' ? schwerinFinish(parts) : parts;
 }
 export function placedCoachParts(
   variant: CoachLivery,

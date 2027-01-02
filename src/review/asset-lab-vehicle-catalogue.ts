@@ -1,3 +1,4 @@
+import { schwerinNumber } from '../shared/schwerin';
 import { rostockNumber, rostockKeys } from '../shared/rostock-tank';
 import { bayCovered } from '../shared/bay-covered';
 import { bayTankStudies } from '../shared/bay-tanks';
@@ -75,6 +76,7 @@ function labNumber(c: WagonClass) {
     saxA10Number(c.model, 1) ??
     saxA7Style(c.model)?.number ??
     saxA6Style(c.model)?.number ??
+    schwerinNumber(c.key) ??
     rostockNumber(c.key) ??
     saxonTankNumber(c.key, 1) ??
     c.mark
@@ -206,7 +208,7 @@ function wagonObject(key: string, cab: boolean): Pick<Definition, 'object'> {
     return {
       object: { type: 'ommk', variant: cab ? 'normalCab' : 'normalPlain' },
     };
-  if (['ab3', 'b3', 'bc3', 'c3', 'd3'].includes(key))
+  if (['ab3', 'b3', 'bc3', 'c3', 'd3', 'mffec3'].includes(key))
     return { object: { type: 'coach', variant: key } };
   if (isExpressKey(key))
     return { object: { type: 'expressCoach', variant: key + ':model' } };
@@ -233,6 +235,7 @@ function wagonObject(key: string, cab: boolean): Pick<Definition, 'object'> {
 }
 
 function simpleWagonObject(key: string): Pick<Definition, 'object'> {
+  if (key === 'mffepw3') return { object: { type: 'pw3', variant: 'mffepw3' } };
   if (saxNKeys.includes(key) || key === 'nm276' || key === 'gk372')
     return { object: { type: 'nm', variant: 'model' } };
   if (rostockKeys.includes(key) || saxonTankKeys.includes(key))

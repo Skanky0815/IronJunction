@@ -1,3 +1,4 @@
+import { schwerinNumber } from '../shared/schwerin';
 import { rostockNumber, rostockTanks } from '../shared/rostock-tank';
 import { FLAT_WAGON_VARIANTS } from '../shared/flat-wagon-variants';
 import type { WagonDraft } from './wagon-classes';
@@ -79,7 +80,7 @@ export const petroleumClasses = rostockTanks.map(
 );
 
 export function mffeNumber(key: string, serial: number) {
-  const number = rostockNumber(key, serial);
+  const number = schwerinNumber(key, serial) ?? rostockNumber(key, serial);
   if (number) return number;
   const spec = mffeClasses.find((c) => c.key === key);
   if (spec)

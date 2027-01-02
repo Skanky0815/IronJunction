@@ -1,6 +1,8 @@
+import { schwerinSide } from './schwerin-model';
+import { compartmentX } from '../shared/schwerin';
 import { coachHorizontalHandrails } from './compartment-coach-handrails';
 import { coachWindow } from './compartment-coach-windows';
-import { coachDoors } from './compartment-coach-doors';
+import { coachDoors, doorSill } from './compartment-coach-doors';
 import { box, tube } from './platform-primitives';
 import { point } from './modular/assembly';
 import {
@@ -16,10 +18,16 @@ import type { CoachLivery } from './compartment-coach-spec';
 export function coachBody(variant: CoachLivery) {
   return [-1, 1].flatMap((side) => [
     coachRearPanel(variant, side),
-    ...Array.from({ length: 5 }, (_, i) => compartment(variant, side, i)),
+    ...(variant === 'mffec3'
+      ? schwerinSide(side)
+      : Array.from({ length: 5 }, (_, i) => compartment(variant, side, i))),
     ...coachDoors(variant, side),
     coachEndPanel(variant, side),
-    coachHorizontalHandrails(side),
+    coachHorizontalHandrails(
+      side,
+      variant === 'mffec3' ? compartmentX : undefined,
+      COACH_LIVERIES[variant].classes.length,
+    ),
   ]);
 }
 function compartment(variant: CoachLivery, side: number, i: number) {
@@ -42,18 +50,6 @@ function compartment(variant: CoachLivery, side: number, i: number) {
     ),
     ...(variant === 'ab3' && i === 0 ? classOneLines(x, side) : []),
   ]);
-}
-function doorSill(x: number, side: number, color: number) {
-  return box(
-    x - 0.34,
-    side * 1.3825 - 0.0625,
-    COACH.floor,
-    0.68,
-    0.125,
-    COACH.sillHeight,
-    color,
-    'coachPaint',
-  );
 }
 function doorFrame(x: number, side: number) {
   const bottom = COACH_DOOR_BOTTOM;

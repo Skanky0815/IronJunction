@@ -1,3 +1,4 @@
+import { schwerinModels } from '../shared/schwerin';
 import { renderVehiclePoses as vehiclePoses } from './render-vehicle-poses';
 import { gpuActive } from './gpu/gpu-routing';
 import { turnObject } from './gpu/gpu-turn';
@@ -60,7 +61,12 @@ function build(
   v: Vehicle,
   angle: number,
 ) {
-  const object = createPw3(materials, angle);
+  const object = createPw3(
+    materials,
+    angle,
+    false,
+    v.model === schwerinModels.mffepw3 ? v.number : undefined,
+  );
   object.addChild(selection(angle));
   const old = entries.get(v.id);
   entries.set(v.id, { object, door: old?.door ?? 0, side: old?.side });

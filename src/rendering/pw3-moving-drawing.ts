@@ -1,3 +1,4 @@
+import { schwerinLettering } from './schwerin-lettering';
 import { coachPlates } from './coach-plates';
 import { wagonLegends } from './goods-wagon-lettering';
 import { Container } from './scene';
@@ -10,6 +11,7 @@ export function pw3DoorLayers(
   materials: MaterialPalette,
   sideView: boolean,
   angle = 0,
+  number?: string,
 ) {
   return [-1, 1].map((side) => {
     const door = new Container();
@@ -20,9 +22,12 @@ export function pw3DoorLayers(
         sideView,
       ),
     );
-    wagonLegends(door, angle, sideView, coachPlates.pw3, 1, 0.12, [
-      side,
-    ]).mount();
+    if (number)
+      schwerinLettering(door, 'mffepw3', angle, sideView, number, true, [side]);
+    else
+      wagonLegends(door, angle, sideView, coachPlates.pw3, 1, 0.12, [
+        side,
+      ]).mount();
     return door;
   });
 }

@@ -1,3 +1,4 @@
+import { compartmentX } from '../shared/schwerin';
 import { coachPlates } from '../rendering/coach-plates';
 import { wagonClass } from '../simulation/wagon-classes';
 import { useEffect, useRef, useState } from 'react';
@@ -13,7 +14,7 @@ import { mountWagonPortrait } from '../rendering/g10-portrait';
 export function CompartmentCoachPortrait({
   vehicle,
 }: {
-  vehicle: Pick<Vehicle, 'model'>;
+  vehicle: Pick<Vehicle, 'model'> & Partial<Pick<Vehicle, 'number'>>;
 }) {
   const host = useRef<HTMLDivElement>(null),
     [failed, setFailed] = useState(false);
@@ -23,11 +24,11 @@ export function CompartmentCoachPortrait({
     return mountWagonPortrait(
       host.current!,
       placedCoachParts(variant, 0, length),
-      [...coachLabels(variant, length), coachPlates.compartment(length)],
+      portraitLabels(variant, length, vehicle.number),
       () => setFailed(true),
       20,
     );
-  }, [variant, length]);
+  }, [variant, length, vehicle.number]);
   return (
     <div
       ref={host}
@@ -46,7 +47,20 @@ function coachLabels(
 ): [string, number, number][] {
   return COACH_LIVERIES[variant].classes.map((c, i) => [
     c,
-    (coachDoorX(i) * length) / 12,
+    ((variant === 'mffec3' ? compartmentX(i) : coachDoorX(i)) * length) / 12,
     2,
   ]);
+}
+
+function portraitLabels(
+  variant: keyof typeof COACH_LIVERIES,
+  length: number,
+  number?: string,
+): import('../rendering/g10-portrait').PortraitLabel[] {
+  return [
+    ...coachLabels(variant, length),
+    variant === 'mffec3'
+      ? [number ?? '486', -0.45, 3.23]
+      : coachPlates.compartment(length),
+  ];
 }

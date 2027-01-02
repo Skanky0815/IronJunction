@@ -48,6 +48,7 @@ function gameUse(c: WagonClass) {
 }
 function expressUse(c: WagonClass) {
   if (c.key === 'pw4u') return 'D-Zug · beschaffbar';
+  if (c.key === 'mffepw3') return 'Personenzug · Reisegepäck';
   if (
     ['pw', 'pw3', 'pw4', 'bay06', 'badPw06', 'sax241a', 'sax241b'].includes(
       c.key,

@@ -46,13 +46,14 @@ export function createAnimatedCompartmentCoach(
   angle: number,
   side: boolean,
   length: number,
+  vehicleNumber?: string,
 ) {
   const object = new Container(),
     palette = coachPalette(materials);
   const parts = placedCoachParts(variant, angle, length);
   const moving = movingLayers(variant, angle, side, length, palette, parts);
   addLayers(object, moving);
-  addCoachLettering(object, variant, angle, side, length, false);
+  addCoachLettering(object, variant, angle, side, length, false, vehicleNumber);
   object.label = `vehicle:compartment-coach:${variant}${side ? ':side' : ''}`;
   motions.set(object, moving);
   updateCoachMotion(object, {
@@ -90,14 +91,7 @@ function movingLayers(
     far: new ModelLayer(),
     near: new ModelLayer(),
     spokes: new ModelLayer(),
-    labels: doorLabelLayer(
-      [-1, 1].flatMap((s) =>
-        COACH_LIVERIES[variant].classes.map((value, i): DoorLabel => [
-          `coach:door:${s}:${i}`,
-          value,
-        ]),
-      ),
-    ),
+    labels: doorLabelLayer(doorLabels(variant)),
     lastDoor: '',
     lastWheel: NaN,
   };
@@ -120,7 +114,7 @@ function paintDoors(m: Moving, motion: CoachMotion) {
     m.variant,
     m.angle,
     m.length,
-    coachDoorDrives(motion),
+    coachDoorDrives(motion, COACH_LIVERIES[m.variant].classes.length),
   );
   const doors = parts.filter(coachDoorPart),
     nearSide = Math.cos(m.angle) >= 0 ? 1 : -1;
@@ -151,4 +145,18 @@ function paintSpokes(m: Moving, phase: number) {
       m.palette,
       m.side,
     );
+}
+
+function doorLabels(variant: CoachLivery) {
+  return [-1, 1].flatMap((side) =>
+    COACH_LIVERIES[variant].classes.flatMap((value, i): DoorLabel[] => {
+      const id = `coach:door:${side}:${i}`;
+      if (variant !== 'mffec3') return [[id, value]];
+      const fill = 0xfff9ed;
+      return [
+        [id, value, undefined, true, { height: 0.22, z: 1.85, fill }],
+        [id, 'FEDCBA'[i], undefined, true, { height: 0.11, z: 1.62, fill }],
+      ];
+    }),
+  );
 }

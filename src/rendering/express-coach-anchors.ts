@@ -30,6 +30,7 @@ import { point } from './modular/assembly';
 import { EXPRESS as E, expressWindows } from './express-coach-spec';
 import type { ExpressModel } from './express-coach-spec';
 export function expressAnchors(variant: ExpressModel) {
+  if (variant === 'mffed3i') variant = 'pr2653';
   return Object.fromEntries([
     ...[-1, 1].flatMap((end) =>
       coachEndAnchors(variant, end)
@@ -116,6 +117,7 @@ function diningSeats(variant: keyof typeof diningCars) {
 }
 export function expressSeatSlots(variant: ExpressModel) {
   if (variant === 'ciwl1180') return [];
+  if (variant === 'mffed3i') return platformSeats('pr2653');
   if (isDining(variant)) return diningSeats(variant);
   if (isAdditionalPrussian(variant)) return platformSeats(variant);
   if (isSaxCoach(variant)) return saxSeats(variant);
