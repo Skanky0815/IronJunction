@@ -1,3 +1,6 @@
+import { oqrBed } from './el-oqr';
+import { flatWagonVariant } from './flat-wagon-vehicle';
+import { flatWagonSpec } from './flat-wagon-spec';
 import { elbow, jacket } from './loading-posture';
 import type { Vehicle } from '../shared/types';
 import { point, type PlacedPart, type Vec3 } from './modular/assembly';
@@ -14,6 +17,11 @@ import { ommkLoadBed } from './ommk-model';
 import { ommkSpec } from './ommk-spec';
 
 function openBed(v: Vehicle) {
+  const variant = flatWagonVariant(v);
+  if (variant?.startsWith('eloqr')) {
+    const spec = flatWagonSpec(variant);
+    return { bed: oqrBed(spec), center: -spec.bodyShift };
+  }
   if (isOmkVehicle(v)) return { bed: OMK_LOAD_BED, center: -OMK.center };
   if (!isOmmkVehicle(v)) return;
   const spec = ommkSpec(ommkVehicleVariant(v));

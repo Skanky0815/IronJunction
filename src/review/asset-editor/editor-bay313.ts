@@ -1,4 +1,5 @@
 import { mffeWagon } from '../mffe';
+import { elOqrWagon } from '../el-oqr';
 import { elGmWagon } from '../el-gm';
 import {
   sax416Wagon,
@@ -30,6 +31,7 @@ type Sheet =
   | 'sax322'
   | 'sax316gm98'
   | 'sax316gm00'
+  | 'eloqr'
   | 'elgm'
   | 'sax316gm'
   | 'sax316'
@@ -74,7 +76,7 @@ export function ostbahnEditor(sheet: Sheet, cab: boolean): EditorAsset {
         ? { 'brakeman:stand': brakeCabMount(preview('empty'))!.position }
         : {}),
     }),
-    states: [{ id: 'door', label: 'Seitentüren', animated: true }],
+    states: panelStates(sheet),
     figures: crew(cab),
   };
 }
@@ -138,6 +140,7 @@ const wagonFactories = {
   sax322: sax322Wagon,
   sax316gm98: (_cab: boolean, mode: string) => earlyGmWagon(true, mode),
   sax316gm00: (_cab: boolean, mode: string) => earlyGmWagon(false, mode),
+  eloqr: elOqrWagon,
   elgm: elGmWagon,
   sax316gm: saxGmWagon,
   sax316: sax316Wagon,
@@ -162,6 +165,7 @@ function sheetLabel(sheet: Sheet, cab: boolean) {
     return 'Sachsen · G2 Nr. 322 ' + (cab ? 'mit Bremserhaus' : 'ungebremst');
   if (sheet === 'sax316gm98' || sheet === 'sax316gm00')
     return earlyGmWagon(sheet === 'sax316gm98').model;
+  if (sheet === 'eloqr') return elOqrWagon(cab).model;
   if (sheet === 'elgm') return elGmWagon(cab).model;
   if (sheet === 'sax316gm') return 'Sachsen · Gm ' + (cab ? '70208' : '18417');
   if (sheet === 'sax316')
@@ -180,4 +184,14 @@ function sheetLabel(sheet: Sheet, cab: boolean) {
         : 'Bayern · O Blatt ' + (sheet === 'bay309' ? '309 ' : '313 I ')) +
         (cab ? 'mit' : 'ohne') +
         ' Bremserhaus';
+}
+
+function panelStates(sheet: Sheet) {
+  return [
+    {
+      id: 'door',
+      label: sheet === 'eloqr' ? 'Bordwände abnehmen' : 'Seitentüren',
+      animated: true,
+    },
+  ];
 }

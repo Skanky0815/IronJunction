@@ -118,7 +118,7 @@ function side(v: CompartmentKey, s: number) {
     box(-h, s * 1.51 - 0.04, 1.13, 2 * h, 0.08, 0.075, iron),
     box(sign - 0.205, s * 1.562 - 0.014, 2.746, 0.41, 0.028, 0.218, brass),
     box(sign - 0.189, s * 1.582 - 0.008, 2.762, 0.378, 0.016, 0.186, iron),
-    ...sides.map((d) =>
+    ...(v === 'oldC' ? [] : sides).map((d) =>
       box(
         d * (h - r + 0.55) - 0.119,
         s * 1.56 - 0.014,

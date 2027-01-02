@@ -105,7 +105,7 @@ it('zeigt den Tagesbedarf der Talbahn und ihre Dienstpausen in Westhafen', () =>
   renderShell(regionalSnapshot(region.home.state, region), null);
   fireEvent.click(screen.getByRole('button', { name: 'Fahrplan' }));
   fireEvent.click(screen.getByRole('tab', { name: 'Zugläufe im Netz' }));
-  fireEvent.click(screen.getByText(/Lokbedarf im Reiseverkehr · 18 Umläufe/));
+  fireEvent.click(screen.getByText(/Lokbedarf im Reiseverkehr · 19 Umläufe/));
   fireEvent.click(
     screen.getByText(/Westhafen · 2 Loks · 2240 kg Kohle · 17920 l Wasser/),
   );

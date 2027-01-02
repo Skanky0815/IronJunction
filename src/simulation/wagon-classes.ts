@@ -6,6 +6,7 @@ import { mixedKeys } from '../shared/bay-mixed';
 import { privateClasses } from './private-wagons';
 import { privateKeys } from '../shared/private-wagons';
 import { a2Regions } from '../shared/a2';
+import { elKey, elCompartments, gciWagons } from './wagon-classes-el';
 import { summerWagons } from './wagon-classes-summer';
 import { saxNStyle } from '../shared/saxon-n';
 import { saxA1Style } from '../shared/saxon-a1';
@@ -16,6 +17,7 @@ import { saxA8Style } from '../shared/saxon-a8';
 import { saxSsmlStyle } from '../shared/ssml-geometry';
 import { saxonTankKeys } from '../shared/saxon-tanks';
 import { isBadExpress } from '../shared/bad-express';
+import { oldCoaches } from './wagon-classes-oldenburg';
 import { prLocalWagons } from './wagon-classes-pr-local';
 import { badenCars } from '../shared/baden-local';
 import { badenWagons, badExpressWagons } from './wagon-classes-baden';
@@ -38,9 +40,7 @@ import type { Commodity } from '../shared/types';
 import { goodsWagons } from './wagon-classes-goods';
 import { passengerWagons } from './wagon-classes-passenger';
 import { WAGON_SPEEDS } from './wagon-speeds';
-
 export type WagonGroup = 'Güter' | 'Person';
-
 export type WagonShape =
   | 'covered'
   | 'slatted'
@@ -57,13 +57,11 @@ export type WagonShape =
   | 'mail'
   | 'compartment'
   | 'corridor';
-
 export type CargoSpec = {
   commodity: Commodity;
   amount: number;
   duration: number;
 };
-
 export type WagonClass = {
   key: string;
   mark: string;
@@ -97,7 +95,6 @@ export type WagonClass = {
   suppliers: readonly Railway[];
 };
 export type WagonDraft = Omit<WagonClass, 'maxSpeed' | 'suppliers'>;
-
 const SPEED_FACT = 'Höchstgeschwindigkeit';
 
 const bavarianFreight = new Set([
@@ -137,7 +134,8 @@ function withSpeed(c: WagonDraft): WagonClass {
   const maxSpeed = WAGON_SPEEDS[c.key];
   if (!maxSpeed) throw Error(`Keine Höchstgeschwindigkeit für ${c.mark}.`);
   const assumed =
-    c.key === 'pr1184' || c.key === 'pr2842' || c.assumed.includes(SPEED_FACT)
+    ['pr1184', 'pr2842', 'mffe4920'].includes(c.key) ||
+    c.assumed.includes(SPEED_FACT)
       ? c.assumed
       : [...c.assumed, SPEED_FACT];
   return { ...c, maxSpeed, assumed, suppliers: suppliersFor(c) };
@@ -155,16 +153,16 @@ function saxonFreight(c: WagonDraft) {
   );
 }
 function suppliersFor(c: WagonDraft): readonly Railway[] {
+  if (oldCoaches.some((w) => w.key === c.key) || c.key === 'goe16614')
+    return ['oldenburg'];
   if (c.key.startsWith('mffe')) return ['mecklenburg'];
-  if (c.key.startsWith('elgm')) return ['elsass'];
+  if (elKey.test(c.key)) return ['elsass'];
   if (c.key === 'g') return [...railwayIds, ...a2Regions];
   if (saxonFreight(c)) return ['sachsen'];
-  if (c.key === 'seg' || c.key === 'segcab') return ['baden'];
+  if (['seg', 'segcab'].includes(c.key)) return ['baden'];
   if (isBadExpress(c.key) || Object.hasOwn(badenCars, c.key)) return ['baden'];
-  return c.shape === 'mail' ||
-    c.key === 'pwpost' ||
-    workVariant(c.key) ||
-    /^A(?:[1-9]|10|11)$/.test(c.pattern ?? '')
+  const shared = c.shape === 'mail' || c.key === 'pwpost' || workVariant(c.key);
+  return shared || /^A(?:[1-9]|10|11)$/.test(c.pattern ?? '')
     ? railwayIds
     : c.key === 'bay1270' ||
         c.key === 'pwpostl' ||
@@ -256,7 +254,6 @@ function saxWagon(key: keyof typeof saxData): WagonDraft {
         : saxEstimates(key === 'sax10'),
   };
 }
-
 const threeAxleAssumptions = [
   'Länge über Puffer',
   'Achsstand',
@@ -311,8 +308,11 @@ export const wagonClasses: WagonClass[] = [
   ...localWagons,
   ...swabianWagons,
   ...prLocalWagons,
+  ...oldCoaches,
   ...badenWagons,
   ...summerWagons,
+  ...gciWagons,
+  ...elCompartments,
   ...mffeClasses,
   ...petroleumClasses,
   ...baySheetClasses,
@@ -341,6 +341,7 @@ export function cargoSpec(model: string, commodity: Commodity) {
     wagonClass(model)?.goods?.find((g) => g.commodity === commodity) ?? null
   );
 }
+
 const CAB_LENGTH = 0.7;
 const CAB_WEIGHT = 0.8;
 
@@ -354,6 +355,7 @@ export function cabVariant(c: WagonClass) {
     }
   );
 }
+
 export function wagonSpec(model: string, brakeCab: boolean) {
   const c = wagonClass(model);
   if (!c) throw Error(`Unbekannte Wagenbauart ${model}.`);

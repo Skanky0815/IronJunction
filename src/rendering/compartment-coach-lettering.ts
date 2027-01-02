@@ -1,7 +1,8 @@
 import { schwerinLettering } from './schwerin-lettering';
+import { isElAb3, elAb3 } from '../shared/coach-templates';
 import { coachPlates } from './coach-plates';
 import { wagonLegends } from './goods-wagon-lettering';
-import { COACH_LIVERIES, coachDoorX } from './compartment-coach-spec';
+import { COACH_LIVERIES, doorCenter } from './compartment-coach-spec';
 import type { CoachLivery } from './compartment-coach-spec';
 import type { Container } from './scene';
 import { wallSpec } from './lettering/lettering';
@@ -14,6 +15,15 @@ export const COACH_TEXT = {
   anchor: [0.5, 1] as [number, number],
 };
 
+function coachPlate(variant: CoachLivery, length: number) {
+  const plate = coachPlates.compartment(length);
+  if (isElAb3(variant) || variant === 'el073') {
+    if (variant === 'el073') plate.x = (0.93 * length) / 12;
+    plate.mark = 'elsass';
+    plate.height = 0.16;
+  }
+  return plate;
+}
 export function addCoachLettering(
   car: Container,
   variant: CoachLivery,
@@ -32,7 +42,15 @@ export function addCoachLettering(
       vehicleNumber,
       classes,
     );
-  return standardLettering(car, variant, angle, sideView, length, classes);
+  return standardLettering(
+    car,
+    variant,
+    angle,
+    sideView,
+    length,
+    classes,
+    vehicleNumber,
+  );
 }
 function standardLettering(
   car: Container,
@@ -41,11 +59,12 @@ function standardLettering(
   sideView: boolean,
   length: number,
   classes: boolean,
+  number?: string,
 ) {
-  const plate = coachPlates.compartment(length);
+  const plate = coachPlate(variant, length);
   const legends = wagonLegends(car, angle, sideView, plate, 1, 0.12);
   for (const side of [-1, 1])
-    for (const [text, x, z, h] of coachLegends(variant, classes))
+    for (const [text, x, z, h] of coachLegends(variant, classes, number))
       legends.add(
         { ...COACH_TEXT, text },
         wallSpec(
@@ -61,16 +80,32 @@ function standardLettering(
       );
   legends.mount();
 }
-export function coachLegends(variant: CoachLivery, classes = true) {
+export function coachLegends(
+  variant: CoachLivery,
+  classes = true,
+  number?: string,
+) {
   const legends: Legend[] = (
     classes ? COACH_LIVERIES[variant].classes : []
-  ).map((c, i) => [c, coachDoorX(i) - 0.05, 2.01, 0.16]);
+  ).map((c, i) => [c, doorCenter(i, variant) - 0.05, 2.01, 0.16]);
+  if (variant === 'el073') {
+    legends.push([number?.match(/\d+$/)?.[0] ?? '1204', 0.93, 3.2, 0.14]);
+    for (const i of [1, 4])
+      legends.push(['Abort', doorCenter(i, variant) + 0.78, 2.7, 0.075]);
+    return legends;
+  }
   legends.push([
-    variant === 'ab3' ? '764' : variant === 'd3' ? '2525' : '32202',
+    isElAb3(variant)
+      ? (number?.match(/\d+$/)?.[0] ?? elAb3[variant].number)
+      : variant === 'ab3'
+        ? '764'
+        : variant === 'd3'
+          ? '2525'
+          : '32202',
     -0.2,
     3.2,
     0.14,
   ]);
-  legends.push(['Abort', coachDoorX(1) + 0.925, 2.7, 0.075]);
+  legends.push(['Abort', doorCenter(1, variant) + 0.925, 2.7, 0.075]);
   return legends;
 }

@@ -8,13 +8,13 @@ import {
   shortFill,
 } from './short-wagon';
 import { gpuModelOf } from './gpu/gpu-routing';
-import { point, transform } from './modular/assembly';
+
 import type { CargoDoors } from '../simulation/cargo-doors';
 import type { Container } from './scene';
 import type { PlacedPart } from './modular/assembly';
-import { omkLayer, omkPalette } from './omk-paint';
-import { shortHinge, lidTravel, sides } from './short-wagon-body';
-import { wagonDoorLayers } from './wagon-door-layers';
+import { omkPalette } from './omk-paint';
+import { shortHinge, lidTravel } from './short-wagon-body';
+import { lidLayers, wagonDoorLayers } from './wagon-door-layers';
 import { wagonLegends } from './goods-wagon-lettering';
 
 import { rigidWagonScene } from './world-view-rigid-wagon';
@@ -49,27 +49,7 @@ export function createWorldShort(
 }
 
 const turn = Math.PI / 2;
-function lidLayers(
-  root: Container,
-  parts: PlacedPart[],
-  palette: MaterialPalette,
-) {
-  const lids = parts.filter((p) => p.id.includes(':lid:'));
-  if (!lids.length) return [];
 
-  return sides.map((side) => {
-    const row = lids
-      .filter((p) => p.id.includes(':lid:' + side + ':'))
-      .map((p) => ({
-        ...p,
-        position: transform(p.position, point(), -turn),
-        angle: p.angle - turn,
-      }));
-    const pivot = row[0].position;
-    const layer = root.addChild(omkLayer(row, palette, false));
-    return { side, pivot, layer };
-  });
-}
 function shortDoors(
   root: Container,
   parts: PlacedPart[],

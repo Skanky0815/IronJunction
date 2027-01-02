@@ -171,8 +171,19 @@ it('blendet leere Fahrzeuggruppen je Bahnverwaltung aus und behält die Wahl', (
   const scope = openCatalog();
   const tabs = () => scope.getAllByRole('tab').map((t) => t.textContent);
   fireEvent.click(scope.getByRole('button', { name: 'Elsaß-Lothringen' }));
-  expect(tabs()).toEqual(['Loks · S', 'Loks · G', 'Loks · T', 'Güterwagen']);
-  expect(scope.getByRole('article').textContent).toContain('S 3');
+  expect(tabs()).toEqual([
+    'Loks · S',
+    'Loks · G',
+    'Loks · T',
+    'Reisezugwagen',
+    'Güterwagen',
+    'Gepäckwagen',
+  ]);
+  expect(
+    scope
+      .getByRole('tab', { name: 'Reisezugwagen' })
+      .getAttribute('aria-selected'),
+  ).toBe('true');
   fireEvent.click(scope.getByRole('button', { name: 'Alle' }));
   expect(tabs()).toHaveLength(9);
   expect(
@@ -186,6 +197,7 @@ it('zeigt den Gm aus Elsaß-Lothringen ungebremst und mit Bremserhaus', () => {
   const scope = openCatalog();
   fireEvent.click(scope.getByRole('button', { name: 'Elsaß-Lothringen' }));
   fireEvent.click(scope.getByRole('tab', { name: 'Güterwagen' }));
+  fireEvent.click(scope.getByRole('button', { name: /^Gm / }));
   const detail = scope.getByRole('article', { name: 'Gm' });
   expect(
     scope.getByRole('radio', { name: 'ungebremst', checked: true }),

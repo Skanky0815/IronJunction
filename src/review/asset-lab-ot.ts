@@ -39,5 +39,10 @@ export function drawLabOt(view: LabView, a: LabAsset, state: LabState) {
 }
 export function drawOtAnchors(view: LabView, a: LabAsset, state: LabState) {
   if (state.selected === a.id)
-    drawWagonPoints(view, a, otAnchors(), a.kind.endsWith(':side'));
+    drawWagonPoints(
+      view,
+      a,
+      otAnchors(labVehicle(a.kind)),
+      a.kind.endsWith(':side'),
+    );
 }

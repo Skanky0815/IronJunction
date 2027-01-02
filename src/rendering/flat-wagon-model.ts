@@ -1,6 +1,7 @@
 import {
   sax416Stand,
   sax316Stand,
+  oqrStand,
   sax447Stand,
   segStand,
   ostbahnStand,
@@ -9,6 +10,7 @@ import {
 
 import { sax316Parts } from './sax316';
 import { slideSaxonDoor } from './sax349';
+import { oqrParts, liftPanel, removablePanel } from './el-oqr';
 import { sax447Parts } from './sax447';
 import { bay351Parts } from './bay351';
 import { bay349Body } from './bay349';
@@ -59,6 +61,8 @@ export function flatWagonParts(
 function bodyParts(s: FlatWagonSpec, load: FlatWagonLoad) {
   if (s.variant.startsWith('mffe'))
     return [...mffeParts(s, load), ...runningGear(s)];
+  if (s.variant.startsWith('eloqr'))
+    return [...oqrParts(s, load), ...runningGear(s)];
   if (/^sax(316|322)/.test(s.variant))
     return [...sax316Parts(s, load), ...runningGear(s)];
   if (/^sax(349|416|447|484)/.test(s.variant))
@@ -146,9 +150,12 @@ function panelPosition(
     if (!side || side === d)
       return { ...p.position, x: p.position.x + d * door * 1.63 };
   }
-  return slideSaxonDoor(p, door, side);
+  return removablePanel(p)
+    ? liftPanel(p, door, side)
+    : slideSaxonDoor(p, door, side);
 }
 function flatShunterStand(s: FlatWagonSpec, end: number) {
+  if (s.variant.startsWith('eloqr')) return oqrStand(s.length, end, s.cab);
   if (/^sax(349|447|484)/.test(s.variant))
     return sax447Stand(s.length, end, s.cab);
   if (/^(mffeg|mffen|bay258|bay301|sax316|sax322)/.test(s.variant))

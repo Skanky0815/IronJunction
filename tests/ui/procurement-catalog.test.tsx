@@ -199,12 +199,14 @@ it('bietet beide Verschlagwagen unabhängig von der Verwaltung an', () => {
   search('Verschlagwagen');
   const filter = within(screen.getByRole('group', { name: 'Bahnverwaltung' }));
   fireEvent.click(filter.getByRole('button', { name: 'Bayern' }));
-  const families = screen.getAllByRole('button', {
-    name: /^V\s+.*A8/,
-    expanded: false,
-  });
-  expect(families).toHaveLength(2);
-  for (const button of families) fireEvent.click(button);
+  expect(
+    screen.getByRole('button', { name: /^V\s+.*2 Varianten/ }),
+  ).toBeTruthy();
+  expect(
+    screen.getByRole('button', {
+      name: /^Details zu V · A8.*ohne Bremserhaus/,
+    }),
+  ).toBeTruthy();
   fireEvent.click(
     screen.getByRole('button', {
       name: /^Details zu V · A8.*mit Bremserhaus/,

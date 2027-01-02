@@ -7,8 +7,8 @@ import { saxA7Keys } from '../shared/saxon-a7';
 import { a10Keys } from '../shared/saxon-a10';
 import { saxA6Keys } from '../shared/saxon-a6';
 import { saxonTankKeys } from '../shared/saxon-tanks';
-import { badExpressKeys } from '../shared/bad-express';
-import { threeAxle } from '../shared/three-axle-coaches';
+import { regionalExpressKeys } from '../shared/bad-express';
+import { regularThreeKeys, salonKeys } from '../shared/three-axle-coaches';
 import { p42Keys } from '../shared/p42-family';
 import { t13Keys } from '../shared/t13-layout';
 import { t9Keys } from '../shared/t11-geometry';
@@ -146,10 +146,14 @@ const WAGONS = new Set([
   ...a10Keys,
   'otmmk',
   'ot',
+  'el425',
+  'el449',
   'v',
   'vcab',
   'saxV86',
   'saxV87',
+  'mffe4920',
+  'goe16614',
   ...workVariants.map((v) => v.key),
   'smlru',
   'smlpr',
@@ -163,6 +167,8 @@ const WAGONS = new Set([
   'seg',
   'segcab',
   'sax416',
+  'eloqr',
+  'eloqrcab',
   'sax447',
   'sax416cab',
   'sax447cab',
@@ -220,6 +226,9 @@ const WAGONS = new Set([
   'gwl',
   'post',
   'post4u',
+  'el065',
+  'el069',
+  'el073',
   'ab3',
   'b3',
   'bc3',
@@ -245,13 +254,14 @@ const WAGONS = new Set([
   'saxC13',
   'saxC95',
   'saxBC01',
-  ...badExpressKeys,
+  ...regionalExpressKeys,
   ...Object.keys(bayCars),
   ...Object.keys(localCars),
   ...Object.keys(releasedPlatforms),
   'sax09',
   'sax10',
-  ...Object.keys(threeAxle),
+  ...regularThreeKeys,
+  ...salonKeys,
   'sax503',
   'sax122',
   'sax250',

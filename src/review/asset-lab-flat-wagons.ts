@@ -1,3 +1,4 @@
+import { elOqrWagon } from './el-oqr';
 import { elGmWagon } from './el-gm';
 import { rmSetup, describeRm, saxonDefaults } from './asset-lab-saxon-stakes';
 import { mffeKeys, mffeWagon } from './mffe';
@@ -55,6 +56,7 @@ function platformSetup() {
 const ostbahn = {
   mffe: mffeKeys,
   bayglvo: sheetKeys,
+  eloqr: ['eloqr', 'eloqr-cab'],
   elgm: ['elgm', 'elgm-cab'],
   saxearly: ['sax316gm98', 'sax316gm00'],
   saxgm: ['sax316gm', 'sax316gm-cab'],
@@ -105,7 +107,7 @@ const MODES = {
   'logs-low': 'Rundholz · Teilmenge',
 };
 export const flatWagonName = (v: FlatWagonVariant) =>
-  /^(mffe|bay258|bay301|elgm|seg|sax15-rm|sax316|sax322|sax416|sax349|sax447|sax484|bay313|bay309)/.test(
+  /^(mffe|bay258|bay301|eloqr|elgm|seg|sax15-rm|sax316|sax322|sax416|sax349|sax447|sax484|bay313|bay309)/.test(
     v,
   )
     ? FLAT_WAGON_VARIANTS[v].model
@@ -148,7 +150,7 @@ const standardViews = {
   front: MODES.front,
 };
 const modes = (v: FlatWagonVariant) =>
-  /^(mffe|bay258|bay301|elgm|seg|sax316|sax322|sax416|sax349|sax447|sax484|bay313|bay309)/.test(
+  /^(mffe|bay258|bay301|eloqr|elgm|seg|sax316|sax322|sax416|sax349|sax447|sax484|bay313|bay309)/.test(
     v,
   )
     ? {
@@ -210,6 +212,7 @@ function flatLabVehicle(v: FlatWagonVariant, mode: string) {
   if (m) return mffeWagon(m, mode);
   const key = sheetKeys.find((k) => k === v);
   if (key) return baySheetWagon(key, mode);
+  if (v.startsWith('eloqr')) return elOqrWagon(v === 'eloqr-cab', mode);
   if (v.startsWith('elgm')) return elGmWagon(v === 'elgm-cab', mode);
   if (v.startsWith('sax15-rm')) return rmWagon(v === 'sax15-rm12', mode);
   if (v.startsWith('sax15'))

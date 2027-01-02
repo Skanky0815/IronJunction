@@ -1,7 +1,7 @@
-import { badExpress, type BadExpress } from '../shared/bad-express';
+import { badExpress } from '../shared/bad-express';
 import { wagonVehicle } from '../simulation/wagon-vehicles';
 import { wagonClasses } from '../simulation/wagon-classes';
-export function badPreview(id: BadExpress) {
+export function badPreview(id: keyof typeof badExpress) {
   const { model, number } = badExpress[id];
   return wagonVehicle(
     wagonClasses.find((c) => c.key === id)!,

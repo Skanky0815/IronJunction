@@ -1,6 +1,6 @@
 import { brakeCabInterior } from './brake-cab-interior';
 import {
-  badExpress,
+  regionalExpress as badExpress,
   badCompartments,
   type BadExpress,
 } from '../shared/bad-express';
@@ -20,7 +20,22 @@ const green = 0x465f51,
   trim = 0x293d34,
   silver = 0xd2d1c6;
 const sides = [-1, 1];
-export function badParts(v: BadExpress): Part[] {
+export function badParts(v: BadExpress) {
+  const parts = regionalParts(v);
+  if (!['elAbb97', 'elPp04', 'oldABC'].includes(v)) return parts;
+  return parts.map((part) => ({
+    ...part,
+    shapes: part.shapes.map((s) =>
+      s.color === green
+        ? { ...s, color: 0x384c39 }
+        : s.color === silver
+          ? { ...s, color: 0x99978c }
+          : s,
+    ),
+  }));
+}
+const isPack = (v: BadExpress) => v === 'badPw06' || v === 'elPp04';
+function regionalParts(v: BadExpress): Part[] {
   const { length, pivot } = badExpress[v];
   const end = coachLayoutX(length, E.doorBayStart);
   const fittings = coachLayoutParts(length, [
@@ -40,16 +55,20 @@ export function badParts(v: BadExpress): Part[] {
     brakeCabInterior(
       'express:hand-brake',
       'express',
-      v === 'badPw06' ? p(-6.86, 0.87, E.floor) : p(-end - 0.49, 0.54, E.floor),
+      isPack(v)
+        ? p(-end + 1.1975, 0.87, E.floor)
+        : p(-end - 0.49, 0.54, E.floor),
     ),
     ...sides.map((side) => expressPart('wall:' + side, wall(v, end, side))),
     expressPart('roof', roof(v, end)),
-    ...(v === 'badPw06' ? van(end) : [expressPart('interior', seats(v))]),
+    ...(isPack(v) ? van(end, v) : [expressPart('interior', seats(v))]),
   ];
 }
 function windows(v: BadExpress, side: number) {
-  if (v === 'badPw06')
-    return [-6.91, -4.95, 0, 4.95].map((x) => ({
+  if (isPack(v))
+    return (
+      v === 'elPp04' ? [-5.76, -4.2, 0, 4.2] : [-6.91, -4.95, 0, 4.95]
+    ).map((x) => ({
       x,
       width: 0.65,
       frosted: false,
@@ -57,14 +76,17 @@ function windows(v: BadExpress, side: number) {
   const bays = badCompartments(v);
   const small = (x: number) => ({ x, width: 0.54, frosted: side === 1 });
   return [
-    small(-7.49),
-    { x: -6.75, width: 0.57, frosted: false },
+    ...(v === 'oldABC'
+      ? [small(-7.65)]
+      : v === 'elAbb97'
+        ? [small(-7.12)]
+        : [small(-7.49), { x: -6.75, width: 0.57, frosted: false }]),
     ...bays.map(({ x, grade }) => ({
       x,
       width: side < 0 ? 1.14 : grade === 3 ? 1 : 1.12,
       frosted: false,
     })),
-    small(7.5),
+    small(v === 'oldABC' ? 7.64 : v === 'elAbb97' ? 7.12 : 7.5),
   ];
 }
 function wall(v: BadExpress, end: number, side: number) {
@@ -73,7 +95,7 @@ function wall(v: BadExpress, end: number, side: number) {
     top = 3.19;
   const panel = (a: number, b: number, z: number, h: number) =>
     box(a, y - (side > 0 ? 0.09 : 0), z, b - a, 0.09, h, green, 'coachPaint');
-  if (v === 'badPw06') return vanWall(end, side);
+  if (isPack(v)) return vanWall(end, side, v);
   let cursor = -end;
   const bays = windows(v, side).flatMap(({ x, width, frosted }) => {
     const post = panel(cursor, x - width / 2, sill, top - sill);
@@ -118,10 +140,14 @@ function seats(v: BadExpress) {
   ];
 }
 function roof(v: BadExpress, end: number) {
-  const pack = v === 'badPw06',
+  const pack = isPack(v),
     crown = pack ? 3.72 : 3.88;
   const shell = badRoof(end, crown, pack);
-  const vents = pack ? [-4.8, 0, 4.8] : badCompartments(v).map((b) => b.x);
+  const vents = pack
+    ? v === 'elPp04'
+      ? [-4.15, 0, 4.15]
+      : [-4.8, 0, 4.8]
+    : badCompartments(v).map((b) => b.x);
   return [
     ...shell,
     ...vents.flatMap((x) => [
@@ -143,7 +169,8 @@ function roof(v: BadExpress, end: number) {
       .map((s) => hatch(s * (end - 0.45), crown)),
   ];
 }
-function van(end: number) {
+function van(end: number, v: BadExpress) {
+  const offset = v === 'elPp04' ? 1.155 : 0;
   return [
     expressPart('roof-lookout', lookout(-end)),
     ...sides.flatMap((side) =>
@@ -151,15 +178,15 @@ function van(end: number) {
     ),
     cargoGuides(),
     expressPart('office', [
-      box(-6.07, -1.34, 1.31, 0.05, 2.05, 2.1, trim),
-      box(-7.4, -1.33, 1.31, 1.25, 0.49, 0.78, 0x775236),
+      box(-6.07 + offset, -1.34, 1.31, 0.05, 2.05, 2.1, trim),
+      box(-7.4 + offset, -1.33, 1.31, 1.25, 0.49, 0.78, 0x775236),
     ]),
     ...sides.map((side) =>
       expressPart(
         'louvres:' + side,
         Array.from({ length: 12 }, (_, i) =>
           box(
-            5.58 + i * 0.1,
+            5.58 - offset + i * 0.1,
             side * 1.454 - 0.009,
             1.98,
             0.044,
@@ -197,7 +224,6 @@ function cargo(side: number, s: number) {
     y = side * 1.49;
   return [
     box(x - 0.72, y - 0.04, 1.35, 1.44, 0.08, 1.94, green, 'coachPaint'),
-
     ...sides.map((d) =>
       box(x + d * 0.69 - 0.019, y - 0.051, 1.37, 0.038, 0.102, 1.88, trim),
     ),
@@ -331,8 +357,7 @@ function badRoof(end: number, crown: number, pack: boolean) {
       : s,
   );
 }
-
-function vanWall(end: number, side: number) {
+function vanWall(end: number, side: number, v: BadExpress) {
   const y = side * E.halfWidth;
   const panel = (a: number, b: number, z: number, h: number) =>
     box(a, y - (side > 0 ? 0.09 : 0), z, b - a, 0.09, h, green, 'coachPaint');
@@ -341,7 +366,7 @@ function vanWall(end: number, side: number) {
     panel(-end, end, E.floor, 0.05),
   ];
   const openings = [
-    ...windows('badPw06', side).map((w) => ({ ...w, door: false })),
+    ...windows(v, side).map((w) => ({ ...w, door: false })),
     ...sides.map((s) => ({ x: s * 2.65, width: 1.36, door: true })),
   ].sort((a, b) => a.x - b.x);
   let cursor = -end;
@@ -354,14 +379,13 @@ function vanWall(end: number, side: number) {
         panel(a, b, 1.35, 1.01),
         panel(a, b, 3.19, 0.09),
         ...pane(x, width, y, 2.36, 3.19, false, trim),
-        ...(x > -6 ? bars(x, y, 2.36, 3.19) : []),
+        ...(x > (v === 'elPp04' ? -5 : -6) ? bars(x, y, 2.36, 3.19) : []),
       );
     cursor = b;
   }
   shapes.push(panel(cursor, end, 1.35, 1.93));
   return shapes;
 }
-
 export function badDoorShift(
   wall: number,
   end: number,

@@ -10,6 +10,11 @@ export function sax416Stand(length: number, end: number, cab: boolean) {
     ? { x: length / 2 - 0.995, y: 0.93, z: BRAKE_DECK_HEIGHT }
     : bayPlatformStand(length, end, false);
 }
+export function oqrStand(length: number, end: number, braked: boolean) {
+  return braked && end > 0
+    ? { x: length / 2 - 0.615, y: 0.86, z: 1.2 }
+    : bayPlatformStand(length, end, false);
+}
 export function sax447Stand(length: number, end: number, seat: boolean) {
   return seat && end > 0
     ? { x: 2.96, y: 0.86, z: 1.2 }
@@ -42,6 +47,7 @@ export function bayPlatformStand(length: number, end: number, cab: boolean) {
 }
 
 export const BRAKE_DECK_HEIGHT = 1.305;
+export const shortWorkStand = { x: 1.68, y: -1.08, z: 1.305 };
 export const workDeckStand = { x: 2.5, y: 0.88, z: BRAKE_DECK_HEIGHT };
 export const shelterStand = (beam: number) => ({
   x: beam - 0.26,

@@ -19,12 +19,18 @@ import {
   describeBeer,
 } from './asset-lab-beer-setup';
 import {
+  landSetup,
   saxA8Setup,
   a8Setup,
   a8Defaults,
   describeA8,
 } from './asset-lab-a8-setup';
-import { otSetup, otDefaults, describeOt } from './asset-lab-ot-setup';
+import {
+  talbotSetup,
+  otSetup,
+  otDefaults,
+  describeOt,
+} from './asset-lab-ot-setup';
 import {
   saxA7Setup,
   saxA6Setup,
@@ -100,11 +106,17 @@ const standardStorageKey = () =>
     ? 'ironjunction.assetLab.saxa7.v1'
     : saxA6Setup()
       ? 'ironjunction.assetLab.saxa6.v1'
-      : saxA8Setup()
-        ? 'ironjunction.assetLab.saxv.v1'
-        : esslingenSetup()
-          ? 'ironjunction.assetLab.esslingen.v1'
-          : standardKey();
+      : landSetup()
+        ? 'ironjunction.assetLab.land-wagen.v1'
+        : saxA8Setup()
+          ? 'ironjunction.assetLab.saxv.v1'
+          : esslingenSetup()
+            ? 'ironjunction.assetLab.esslingen.v1'
+            : standardKey();
+const otStorageKey = () =>
+  talbotSetup()
+    ? 'ironjunction.assetLab.el-talbot.v3'
+    : 'ironjunction.assetLab.ot.v2';
 const standardKey = () =>
   beerSetup()
     ? feldSetup()
@@ -113,7 +125,7 @@ const standardKey = () =>
     : a8Setup()
       ? 'ironjunction.assetLab.a8.v3'
       : otSetup()
-        ? 'ironjunction.assetLab.ot.v2'
+        ? otStorageKey()
         : shortSetup()
           ? workSetup()
             ? 'ironjunction.assetLab.x.v5'
@@ -221,7 +233,7 @@ export const gmlZoom = () =>
       : otSetup() || workSetup()
         ? Math.min(
             (document.querySelector('#viewport')!.clientWidth - 50) /
-              (workSetup() ? 42 : 26),
+              (workSetup() ? 42 : talbotSetup() ? 38 : 26),
             (document.querySelector('#viewport')!.clientHeight - 50) /
               (workSetup() ? 22 : 26),
           )

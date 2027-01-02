@@ -34,22 +34,33 @@ export function coachPreviewMotion(
   };
 }
 
-export function localPreviewSpec(variant: string): PreviewSpec {
-  if (/^bay(Nmi|Nwl):/.test(variant)) {
+function freightPreview(variant: string) {
+  if (/^(bayNmi|bayNwl|oldPost):/.test(variant)) {
     const spec = localPostSpec(true);
     return {
       ...spec,
-      title: 'Schiebetüren, Stückgut und Radlauf',
+      title: variant.startsWith('oldPost:')
+        ? 'PwPost · Flügeltüren und Radlauf'
+        : 'Schiebetüren, Stückgut und Radlauf',
       states: spec.states.filter((s) => !s.value.startsWith('hatch')),
     };
   }
   if (/^pr(PPost86|Pwi99):/.test(variant))
     return { ...localPostSpec(true), title: 'Ladetüren, Bühne und Radlauf' };
+  if (variant.startsWith('elMan:'))
+    return {
+      ...localPostSpec(true),
+      title: 'Gci · Stückgut, Bühnen und Radlauf',
+    };
   if (variant.startsWith('wueGep:'))
     return {
       ...localPostSpec(true),
       title: 'GEP · Expressgut, Bühnen und Radlauf',
     };
+}
+export function localPreviewSpec(variant: string): PreviewSpec {
+  const freight = freightPreview(variant);
+  if (freight) return freight;
   if (variant.startsWith('gwl:')) return localPostSpec(true);
   if (variant.startsWith('pwpostl:')) return localPostSpec();
   if (prCompartment(variant.split(':')[0])) return coachPreviewSpec();

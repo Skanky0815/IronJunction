@@ -1,3 +1,4 @@
+import { isOt, otTrackPose } from './ot-model';
 import { topfSpec } from '../shared/topf';
 import { topfTrackPose } from './topf-vehicle';
 import { isA8, a8TrackPose } from './a8-model';
@@ -59,6 +60,7 @@ export function vehicleBrakemanPose(
 ) {
   if (v.model === BAY243.model)
     return bogieTrackPose(s, v, BAY243.axleBase / 2);
+  if (isOt(v)) return otTrackPose(s, v);
   if (isA8(v)) return a8TrackPose(s, v);
   if (isBeerWagon(v)) return beerTrackPose(s, v);
   if (isFischwagen(v)) return fischwagenTrackPose(s, v);

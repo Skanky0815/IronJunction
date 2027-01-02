@@ -1,3 +1,4 @@
+import { focusPair, pairWidths } from './vehicle-pair-focus';
 import { focusHarbour } from './harbour-focus';
 import { focusExchange, focusLocalTrain } from './world-view-platform';
 import { quarryBuilding } from './quarry-placement';
@@ -151,7 +152,7 @@ function focusPtl(
 ) {
   const target = poses.find((v) => localIds.includes(v.id)) ?? poses[0];
   if (level.startsWith('t0') && poses.length === 2)
-    return focusOmnibus(ctx, camera, poses);
+    return focusPair(ctx, camera, poses);
   const rear =
     level.endsWith('-hinten') ||
     new URLSearchParams(location.search).has('heck');
@@ -316,21 +317,6 @@ const localIds = [
   'dxi-2021',
 ];
 
-function focusOmnibus(
-  ctx: WorldContext,
-  camera: Camera,
-  [loco, coach]: VehiclePose[],
-) {
-  const center = {
-    x: loco.x * 0.4 + coach.x * 0.6,
-    y: loco.y * 0.4 + coach.y * 0.6,
-  };
-  const heading = Math.atan2(loco.y - coach.y, loco.x - coach.x);
-  const rear = new URLSearchParams(location.search).has('heck');
-  camera.focus(center, Math.min(48, (ctx.element.clientWidth - 70) / 18));
-  turnView(ctx, camera, (rear ? Math.PI : 0) + 0.34 - heading, center, 0.255);
-}
-
 function focusYard(ctx: WorldContext, camera: Camera, level: string) {
   const quarry = level === 'werkhof-schotter';
   const site = quarry
@@ -392,7 +378,10 @@ function focusSingleTrain(
 ) {
   const x = poses.reduce((sum, p) => sum + p.x, 0) / poses.length,
     y = poses.reduce((sum, p) => sum + p.y, 0) / poses.length;
-  if (level === 'pr3i' || level === 'pr3i-gegen')
+  const span = pairWidths.get(level);
+  if (span && poses.length === 2) focusPair(ctx, camera, poses, true, span);
+  else if (span) focusLocalTrain(ctx, camera, { x, y }, span);
+  else if (level === 'pr3i' || level === 'pr3i-gegen')
     focusLocalTrain(ctx, camera, { x, y }, 100);
   else if (level === 'bay-lokal') focusLocalTrain(ctx, camera, { x, y });
   else camera.focus({ x, y }, levelZoom(ctx, poses, x, y));

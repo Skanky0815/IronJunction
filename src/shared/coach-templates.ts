@@ -34,12 +34,41 @@ export const fourAxleCompartments = [
   'saxC13',
 ];
 export const twoAxleCompartments = ['saxC95', 'saxBC01'];
+export const elAb3 = {
+  el065: {
+    pattern: 'E.L. · Skizze 065',
+    since: 1898,
+    length: 13.88,
+    axleBase: 8.9,
+    number: '887',
+  },
+  el069: {
+    pattern: 'E.L. · Skizze 069',
+    since: 1899,
+    length: 13.78,
+    axleBase: 9.3,
+    number: '913',
+  },
+};
+export const elAb3Keys = Object.keys(elAb3) as (keyof typeof elAb3)[];
+export const elCompartmentKeys = [...elAb3Keys, 'el073'];
+export const isElAb3 = (key: string): key is keyof typeof elAb3 =>
+  Object.hasOwn(elAb3, key);
 export const COACH_TEMPLATES = {
   mffec3: {
     pattern: 'Mecklenburg · C3',
     since: 1911,
     length: 13.2,
     axleBase: 8.5,
+  },
+  ...elAb3,
+  el073: {
+    model: 'D3 · E.L. de Dietrich 1907',
+    pattern: 'E.L. · Skizze 073 a · Ib 11',
+    since: 1907,
+    length: 12.2,
+    axleBase: 7.5,
+    number: '1204',
   },
   saxC95: { pattern: 'C Sa 95', since: 1895, length: 9.725, axleBase: 5.5 },
   saxBC01: {

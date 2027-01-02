@@ -13,7 +13,14 @@ import {
   isBadExpress,
   type BadExpress,
 } from '../shared/bad-express';
-import { threeAxle, isThreeAxle } from '../shared/three-axle-coaches';
+import {
+  threeAxle,
+  isThreeAxle,
+  isSaloon,
+  salonChairs,
+  salonStep,
+  type Saloon,
+} from '../shared/three-axle-coaches';
 import { isSaxCoach, saxCompartments } from '../shared/sax-express';
 import { bayStep } from '../shared/bay-coach-step';
 import {
@@ -29,8 +36,30 @@ import {
 import { point } from './modular/assembly';
 import { EXPRESS as E, expressWindows } from './express-coach-spec';
 import type { ExpressModel } from './express-coach-spec';
+function salonAnchors(v: Saloon) {
+  const a: Record<string, ReturnType<typeof point>> = {};
+  for (const end of [-1, 1]) {
+    const length = threeAxle[v].length;
+    const { x } = salonStep(v, end);
+    for (const [id, p] of endAnchors(end)) {
+      if (id.startsWith('gangway:') || id.startsWith('bogie:')) continue;
+      if (id.startsWith('boarding:') && v === 'old91' && (end > 0 || p.y < 0))
+        continue;
+      a[id] = id.startsWith('shunter:')
+        ? point(x, end * 1.55, 0.605)
+        : id.startsWith('boarding:')
+          ? point(x, Math.sign(p.y) * 1.3, 1.3)
+          : id.startsWith('tail:')
+            ? point(end * (length / 2 - 0.63), Math.sign(p.y) * 1.18, 2.4)
+            : point((end * length) / 2, p.y, p.z);
+    }
+  }
+  for (const s of expressSeatSlots(v)) a[s.id] = s.position;
+  return a;
+}
 export function expressAnchors(variant: ExpressModel) {
   if (variant === 'mffed3i') variant = 'pr2653';
+  if (isSaloon(variant)) return salonAnchors(variant);
   return Object.fromEntries([
     ...[-1, 1].flatMap((end) =>
       coachEndAnchors(variant, end)
@@ -104,24 +133,44 @@ export function endAnchors(end: number): [string, ReturnType<typeof point>][] {
     [`tailDisc:${end}`, point((end * E.length) / 2, end * 0.875, 1.04)],
   ];
 }
-function diningSeats(variant: keyof typeof diningCars) {
-  return diningCars[variant].tables.flatMap((x, i) =>
-    [-1, 1].flatMap((d) =>
-      [-1.08, -0.6, 0.6, 1.08].map((y) => ({
-        id: 'seat:' + i + ':' + d + ':' + y,
-        position: point(expressModelX(variant, x + d * 0.59), y, 1.76),
-        angle: d > 0 ? Math.PI : 0,
-      })),
-    ),
-  );
-}
 export function expressSeatSlots(variant: ExpressModel) {
   if (variant === 'ciwl1180') return [];
   if (variant === 'mffed3i') return platformSeats('pr2653');
-  if (isDining(variant)) return diningSeats(variant);
+  if (isDining(variant))
+    return diningCars[variant].tables.flatMap((x, i) =>
+      [-1, 1].flatMap((d) =>
+        [-1.08, -0.6, 0.6, 1.08].map((y) => ({
+          id: 'seat:' + i + ':' + d + ':' + y,
+          position: point(expressModelX(variant, x + d * 0.59), y, 1.76),
+          angle: d > 0 ? Math.PI : 0,
+        })),
+      ),
+    );
   if (isAdditionalPrussian(variant)) return platformSeats(variant);
+  if (isSaloon(variant))
+    return salonChairs(variant === 'old91').map(([x, y, d], i) => ({
+      id: 'seat:' + i,
+      position: point(x, y, 1.77),
+      angle: d > 0 ? Math.PI : 0,
+    }));
+  return standardSeats(variant);
+}
+function threeSeats(variant: keyof typeof threeAxle) {
+  return threeAxle[variant].centers.flatMap((x, i) =>
+    [-1, 1].map((s) => ({
+      id: 'seat:' + i + ':' + s,
+      position: point(
+        x + s * 0.4,
+        variant === 'pr1184' ? (i % 2 ? 0.82 : -0.82) : 0.32,
+        1.76,
+      ),
+      angle: s > 0 ? Math.PI : 0,
+    })),
+  );
+}
+function standardSeats(variant: Exclude<ExpressModel, Saloon>) {
   if (isSaxCoach(variant)) return saxSeats(variant);
-  if (isThreeAxle(variant)) return regionalSeats(variant);
+  if (isThreeAxle(variant)) return threeSeats(variant);
   if (isBadExpress(variant)) return badSeats(variant);
   if (isBayCoach(variant)) return baySeats(variant);
   return expressWindows(variant).flatMap(({ x }, compartment) =>
@@ -183,7 +232,7 @@ function saxSeats(variant: import('../shared/sax-express').SaxCoach) {
 }
 
 function middleAnchors(variant: ExpressModel) {
-  if (variant === 'badPw06')
+  if (variant === 'badPw06' || variant === 'elPp04')
     return [-1, 1].flatMap((end) =>
       [-1, 1].map((side) => [
         'loading:' + end + ':' + side,
@@ -228,18 +277,4 @@ function platformSeats(key: AdditionalPrussian) {
       })),
     );
   });
-}
-
-function regionalSeats(variant: 'pr1184' | 'bay1270') {
-  return threeAxle[variant].centers.flatMap((x, i) =>
-    [-1, 1].map((s) => ({
-      id: 'seat:' + i + ':' + s,
-      position: point(
-        x + s * 0.4,
-        variant === 'pr1184' ? (i % 2 ? 0.82 : -0.82) : 0.32,
-        1.76,
-      ),
-      angle: s > 0 ? Math.PI : 0,
-    })),
-  );
 }

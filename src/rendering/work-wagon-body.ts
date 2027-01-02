@@ -168,6 +168,13 @@ export function workBody(
   open: number,
 ) {
   const { half, braked } = spec;
+  if (spec.number === '4920')
+    return [
+      wagonFloor(half - 0.04),
+      grip(-1, half),
+      ...sides.map((s) => museumBoards(s, half)),
+      ...load(spec, cargo, fill),
+    ];
   return [
     wagonFloor(half),
     ...sides.flatMap((s) => [
@@ -183,4 +190,32 @@ export function workBody(
     ]),
     ...load(spec, cargo, fill),
   ];
+}
+
+function museumBoards(s: number, r: number) {
+  const y = s * 1.43;
+  const hang = (x: number) =>
+    tube(point(x, y, 1.3), point(x, y, 0.76), 0.023, iron);
+  const boards = [floor - 0.08, floor + 0.15].flatMap((z) => [
+    box(-r, y - 0.035, z, r * 2, 0.07, 0.23, red, 'wagonWood'),
+    box(s * (r - 0.04) - 0.035, -1.4, z, 0.07, 2.8, 0.23, red, 'wagonWood'),
+  ]);
+  const straps = Array.from({ length: 6 }, (_, i) =>
+    box(
+      (r - 0.06) * (i * 0.4 - 1) - 0.034,
+      y + s * 0.05 - 0.02,
+      1.18,
+      0.068,
+      0.04,
+      0.55,
+      iron,
+    ),
+  );
+  return part('side:' + s, [
+    ...boards,
+    ...straps,
+    hang(-0.26),
+    hang(0.26),
+    box(-0.32, y - 0.12, 0.737, 0.64, 0.24, 0.046, iron),
+  ]);
 }

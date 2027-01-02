@@ -3,6 +3,10 @@ import { rostockNumber } from '../../shared/rostock-tank';
 import { threeAxle } from '../../shared/three-axle-coaches';
 import { isPrussianPlatform } from '../../shared/prussian-three-axle';
 import { platformEditor } from './editor-prussian-platform';
+
+import { talbots } from '../../shared/el-talbot';
+import { isElAb3, elAb3 } from '../../shared/coach-templates';
+import { elExpress } from '../../shared/bad-express';
 import { isMixed, bayMixed } from '../../shared/bay-mixed';
 import { bayCovered } from '../../shared/bay-covered';
 import { privateWagon } from '../../shared/private-wagons';
@@ -81,6 +85,8 @@ function otherWagonAsset(c: WagonClass): EditorAsset {
     return ostbahnEditor('sax322', c.key === 'sax322cab');
   if (c.key === 'sax316gm98' || c.key === 'sax316gm00')
     return ostbahnEditor(c.key, false);
+  if (c.key.startsWith('eloqr'))
+    return ostbahnEditor('eloqr', c.key === 'eloqrcab');
   if (c.key.startsWith('elgm'))
     return ostbahnEditor('elgm', c.cab === 'always');
   if (c.key.startsWith('sax316gm'))
@@ -193,6 +199,9 @@ function labAssets(): EditorAsset[] {
   });
 }
 
+import { isSaloon, saloons } from '../../shared/three-axle-coaches';
+
+import { oldCars } from '../../simulation/wagon-classes-oldenburg';
 let cached: EditorAsset[] | null = null;
 export function editorCatalogue(): EditorAsset[] {
   if (cached) return cached;
@@ -224,6 +233,16 @@ export const editorAsset = (id: string) =>
 
 function editorNumber(c: WagonClass) {
   if (isPrussianPlatform(c.key)) return threeAxle[c.key].number;
+  if (isSaloon(c.key)) return saloons[c.key].number;
+  if (c.key === 'oldPost' || c.key === 'oldC' || c.key === 'oldABC')
+    return oldCars[c.key].number;
+  if (c.key === 'goe16614' || c.key === 'mffe4920')
+    return c.key.replace(/^\D+/, '');
+  const talbot = talbots.find((t) => t.key === c.key);
+  if (talbot) return talbot.number;
+  if (c.key === 'el073') return '1204';
+  if (isElAb3(c.key)) return elAb3[c.key].number;
+  if (c.key === 'elPp04' || c.key === 'elAbb97') return elExpress[c.key].number;
   if (isMixed(c.key)) return bayMixed[c.key].number;
   if (c.key === 'feld7249') return feldNumber();
   return (

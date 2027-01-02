@@ -197,6 +197,13 @@ export const passengerDuties: DutyPlan[] = [
   },
   {
     line: 'd',
+    engine: 'p42o',
+    cars: ['old90', 'old91'],
+    pairs: [[209, '12:28', '15:55']],
+  },
+
+  {
+    line: 'd',
     engine: 'p8',
     fromEast: true,
     cars: ['pw4', 'bay11', 'bay01', 'saxC13', 'cc', 'pwpost'],

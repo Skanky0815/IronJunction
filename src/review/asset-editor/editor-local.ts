@@ -38,13 +38,26 @@ function commonControls() {
   ];
   return states;
 }
+function hasCargo(key: Key) {
+  return (
+    !isLocalKey(key) ||
+    key === 'oldPost' ||
+    key === 'wueGep' ||
+    key === 'elMan' ||
+    prVan(key) ||
+    mixedGoods(key)
+  );
+}
 function controls(key: Key) {
   const states = commonControls();
-  if (!isLocalKey(key) || key === 'wueGep' || prVan(key) || mixedGoods(key))
+  if (hasCargo(key))
     states.push(
       {
         id: 'cargo',
-        label: key === 'prPPost86' ? 'Ladeflügeltüren' : 'Ladeschiebetür',
+        label:
+          key === 'oldPost' || key === 'prPPost86'
+            ? 'Ladeflügeltüren'
+            : 'Ladeschiebetür',
         animated: true,
       },
       {

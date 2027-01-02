@@ -1,3 +1,4 @@
+import { MFFE_X } from '../shared/regional-studies';
 import { workVariants } from '../shared/work-wagon-variants';
 import { flatWagonCab } from './flat-wagon-cab';
 import { flatWagonSpec } from './flat-wagon-spec';
@@ -13,6 +14,16 @@ import {
 } from './brake-cab-interior';
 
 export function workSpec(model: string) {
+  if (model === MFFE_X)
+    return {
+      number: '4920',
+      stand: 'platform' as const,
+      braked: true,
+      shift: -0.375,
+      half: 1.725,
+      top: 1.68,
+      pivot: 1.7,
+    };
   const variant = workVariants.find((v) => v.model === model);
   if (!variant) return null;
   const { stand } = variant;
@@ -36,7 +47,7 @@ export function workPlates(
   number: string,
   administration: Railway = 'preussen',
 ): WagonPlate[] {
-  const offset = spec.half - 0.29;
+  if (spec.number === '4920') return museumPlate(number, administration);
   return [
     ownedPlate(
       {
@@ -51,8 +62,8 @@ export function workPlates(
       administration,
     ),
     {
-      x: spec.shift - offset,
-      reverseX: spec.shift + offset,
+      x: spec.shift - spec.half + 0.29,
+      reverseX: spec.shift + spec.half - 0.29,
       y: 1.486,
       z: 1.605,
       height: 0,
@@ -63,8 +74,8 @@ export function workPlates(
 }
 
 const black = 0x323532;
-function platform() {
-  const origin = point(2.175);
+function platform(start: number) {
+  const origin = point(start);
   const spindle = point(0.65, 0, 2.29);
   const deck = part(
     'brake-platform',
@@ -91,7 +102,8 @@ function platform() {
 }
 
 export function workStand(spec: WorkSpec) {
-  if (spec.stand === 'platform') return [platform()];
+  if (spec.stand === 'platform')
+    return [platform(spec.number === '4920' ? 1.35 : 2.175)];
   if (spec.stand === 'plain') return [];
   return flatWagonCab({ ...flatWagonSpec('iid5-cab'), length: 7 }).map((p) => ({
     ...p,
@@ -111,4 +123,21 @@ function platformAccess() {
       black,
     ),
   ]);
+}
+
+function museumPlate(number: string, administration: Railway): WagonPlate[] {
+  return [
+    ownedPlate(
+      {
+        x: -1.041,
+        reverseX: 0.291,
+        y: 1.48,
+        z: 1.54,
+        height: 0.13,
+        mark: administration,
+        caption: { district: '', lines: [number + ' X'], size: 0.078 },
+      },
+      administration,
+    ),
+  ];
 }

@@ -82,6 +82,7 @@ export const petroleumClasses = rostockTanks.map(
 export function mffeNumber(key: string, serial: number) {
   const number = schwerinNumber(key, serial) ?? rostockNumber(key, serial);
   if (number) return number;
+  if (key === 'mffe4920') return String(4919 + serial);
   const spec = mffeClasses.find((c) => c.key === key);
   if (spec)
     return String(Number(spec.model.split(' ').at(-1)) + 2 * (serial - 1));

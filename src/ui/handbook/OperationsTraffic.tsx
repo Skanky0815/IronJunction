@@ -330,19 +330,20 @@ function TrafficGuide() {
         Gegenzüge hängen vom besetzten Nachbarbahnhof ab. Sonderzüge können für
         den Regelverkehr später oder vor der letzten Zugübergabe früher
         eingeplant werden. Achte auf die angekündigte Zeit und halte die
-        Durchfahrt frei. Beim D-Zug können Lok und Wagenreihung wechseln. Prüfe
-        vor dem Beistellen von Expressgut die Zuglänge. Verspätungen können die
-        Rückfahrt verschieben. „Vorlassen“ gilt nur für die gewählte Zugfahrt.
-        „Zugläufe im Netz“ zeigt geplante Abfahrten und die Ankunft am Ziel. Im
-        Regionalnetz kennzeichnet „durch“ eine Durchfahrt. Öffne „Lokbedarf je
-        Bw“ für den Tagesbedarf einschließlich Rangierloks und Reserve.
-        „Dienste“ gibt an, wie oft Loks für Wartung oder Vorräte pausieren. Mit
-        Stern markierte Übergaben können sich bei Ankunft des Dg noch ändern.
-        „Lokbedarf im Reiseverkehr“ zeigt die festen Zugfolgen und Pausenzeiten.
-        Die Planung löst keine Lokdienste aus. Darunter stehen die Soll- und
-        Ist-Zeiten deines Bahnhofs. Bei manuellen Fahrten siehst du die
-        Richtzeiten vor Ort. Ein Strich bedeutet, dass es für diesen
-        Streckenpunkt keine Zeitvorgabe gibt.
+        Durchfahrt frei. Im Regionalnetz hält der Oldenburger Salonzug als D 209
+        und D 210 in Westhafen und Rosenburg. Beim D-Zug können Lok und
+        Wagenreihung wechseln. Prüfe vor dem Beistellen von Expressgut die
+        Zuglänge. Verspätungen können die Rückfahrt verschieben. „Vorlassen“
+        gilt nur für die gewählte Zugfahrt. „Zugläufe im Netz“ zeigt geplante
+        Abfahrten und die Ankunft am Ziel. Im Regionalnetz kennzeichnet „durch“
+        eine Durchfahrt. Öffne „Lokbedarf je Bw“ für den Tagesbedarf
+        einschließlich Rangierloks und Reserve. „Dienste“ gibt an, wie oft Loks
+        für Wartung oder Vorräte pausieren. Mit Stern markierte Übergaben können
+        sich bei Ankunft des Dg noch ändern. „Lokbedarf im Reiseverkehr“ zeigt
+        die festen Zugfolgen und Pausenzeiten. Die Planung löst keine Lokdienste
+        aus. Darunter stehen die Soll- und Ist-Zeiten deines Bahnhofs. Bei
+        manuellen Fahrten siehst du die Richtzeiten vor Ort. Ein Strich
+        bedeutet, dass es für diesen Streckenpunkt keine Zeitvorgabe gibt.
       </p>
       <StationTraffic />
     </>

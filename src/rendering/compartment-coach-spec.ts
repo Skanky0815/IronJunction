@@ -1,3 +1,4 @@
+import { compartmentX } from '../shared/schwerin';
 import { point } from './modular/assembly';
 import type { Part } from './modular/assembly';
 
@@ -18,12 +19,20 @@ export const COACH_CAB = {
   doorStart: 4.6,
   doorEnd: 5.1,
 };
+const gastell = { color: 0x384c39, classes: ['1', '2', '2', '2', '2'] };
 export const COACH_LIVERIES = {
   mffec3: {
     label: 'M.F.F.E. · C3 · III. Klasse',
     color: 0x976456,
     classes: Array<string>(6).fill('3'),
   },
+  el073: {
+    label: 'E.L. D3 · 1204 · IV. Klasse',
+    color: 0xb1b5a5,
+    classes: ['4', '4', '4', '4', '4', '4'],
+  },
+  el065: { ...gastell, label: 'E.L. AB3 · 887 · 1898' },
+  el069: { ...gastell, label: 'E.L. AB3 · 913 · 1899' },
   c3: {
     label: 'C3 · III. Klasse · braun',
     color: 0xc49b76,
@@ -52,6 +61,12 @@ export const COACH_LIVERIES = {
 };
 export type CoachLivery = keyof typeof COACH_LIVERIES;
 export const coachDoorX = (i: number) => -4.46 + i * 1.85;
+export const compartmentPitch = (variant: CoachLivery) =>
+  9.25 / COACH_LIVERIES[variant].classes.length;
+export const doorCenter = (i: number, variant: CoachLivery) =>
+  variant === 'mffec3'
+    ? compartmentX(i)
+    : coachDoorX(0) + i * compartmentPitch(variant);
 export const coachColor = (variant: CoachLivery, i: number) =>
   variant === 'bc3' && i < 2
     ? COACH_LIVERIES.b3.color

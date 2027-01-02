@@ -1,4 +1,3 @@
-import { compartmentX } from '../shared/schwerin';
 import type { GameState, Vehicle } from '../shared/types';
 import { wagonClass } from '../simulation/wagon-classes';
 import { operatingRuns } from '../simulation/operating-runs';
@@ -16,8 +15,11 @@ import { pw4Doors } from './pw4-spec';
 import { pw4VehicleVariant } from './pw4-vehicle';
 import { expressVehicleVariant } from './express-coach-vehicle';
 import { expressAnchors } from './express-coach-anchors';
-import { isCompartmentCoach } from './compartment-coach-vehicle';
-import { coachDoorX } from './compartment-coach-spec';
+import {
+  isCompartmentCoach,
+  coachVehicleLivery,
+} from './compartment-coach-vehicle';
+import { doorCenter } from './compartment-coach-spec';
 import { isCcVehicle, ccVehicleVariant } from './cc-vehicle';
 import { ccCells } from './cc-spec';
 import { stationPlatform, isBoardingSegment } from './platform-station';
@@ -48,12 +50,17 @@ function carriage(v: Vehicle): Door | undefined {
       x: variant.startsWith('sax') ? saxBaggage.doors[0] : pw4Doors[0],
       duty: 'luggage',
     };
+  return coachExchange(v);
+}
+function coachExchange(v: Vehicle): Door | undefined {
   const model = expressVehicleVariant(v);
   if (model)
     return { x: expressAnchors(model)['boarding:-1:1'].x, duty: 'traveller' };
-  if (key === 'mffec3')
-    return { x: (compartmentX(2) * v.length) / 12, duty: 'traveller' };
-  if (isCompartmentCoach(v)) return { x: coachDoorX(2), duty: 'traveller' };
+  if (isCompartmentCoach(v))
+    return {
+      x: (doorCenter(2, coachVehicleLivery(v)) * v.length) / 12,
+      duty: 'traveller',
+    };
   if (isCcVehicle(v)) {
     const cells = ccCells(ccVehicleVariant(v)).filter((c) => !c.abort);
     return { x: cells[Math.floor(cells.length / 2)].x, duty: 'traveller' };

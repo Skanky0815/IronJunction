@@ -5,12 +5,11 @@ import {
 } from '../shared/ciwl-studies';
 import { isDining, diningCars } from '../shared/dining-coaches';
 import type { Dining } from '../shared/dining-coaches';
-import { badExpress, type BadExpress } from '../shared/bad-express';
 import {
-  threeAxle,
-  isThreeAxle,
-  type ThreeAxle,
-} from '../shared/three-axle-coaches';
+  regionalExpress as badExpress,
+  type BadExpress,
+} from '../shared/bad-express';
+import { threeAxle, type ThreeAxle } from '../shared/three-axle-coaches';
 import {
   sax122,
   sax959,
@@ -104,9 +103,15 @@ export const expressWindows = (variant: ExpressVariant) =>
                 })),
               ];
 
-const coachLabels = {
+const expressLabels = {
+  mffed3i: threeAxle.mffed3i.model,
   ciwl1868: ciwlStudies.ciwl1868.model,
   ciwl1180: ciwlStudies.ciwl1180.model,
+  wr4u: diningCars.wr4u.model,
+  wr6u: diningCars.wr6u.model,
+  oldABC: badExpress.oldABC.model,
+  elPp04: badExpress.elPp04.model,
+  elAbb97: badExpress.elAbb97.model,
   badPw06: badExpress.badPw06.model,
   badC07: badExpress.badC07.model,
   badAB07: badExpress.badAB07.model,
@@ -117,6 +122,17 @@ const coachLabels = {
   sax1047: sax1047.model,
   sax64: sax64.model,
   sax1808: sax1808.model,
+  old90: threeAxle.old90.model,
+  old91: threeAxle.old91.model,
+  pr1184: threeAxle.pr1184.model,
+  pr214: threeAxle.pr214.model,
+  pr1538: threeAxle.pr1538.model,
+  pr2429: threeAxle.pr2429.model,
+  pr2282: threeAxle.pr2282.model,
+  pr2653: threeAxle.pr2653.model,
+  pr2842: threeAxle.pr2842.model,
+
+  bay1270: threeAxle.bay1270.model,
   sax09: sax09.model,
   sax10: sax10.model,
   sax503: sax503.model,
@@ -132,11 +148,7 @@ const coachLabels = {
   b4u: 'B4ü · II. Klasse',
 };
 export const expressVariantLabel = (variant: ExpressModel) =>
-  isDining(variant)
-    ? diningCars[variant].model
-    : isThreeAxle(variant)
-      ? threeAxle[variant].model
-      : coachLabels[variant];
+  expressLabels[variant];
 
 export const expressSmallWindows = (variant: ExpressVariant) =>
   variant === 'ciwl1180'
@@ -174,7 +186,6 @@ export const EXPRESS_IDENTITIES = {
     leftClass: '',
     rightClass: '',
   },
-
   c4u: { number: '02583', city: 'Halle', leftClass: '3', rightClass: '3' },
   bc4u: { number: '02857', city: 'Halle', leftClass: '2', rightClass: '3' },
   wl6u: {

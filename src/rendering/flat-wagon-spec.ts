@@ -57,7 +57,7 @@ function bodyFlags(variant: FlatWagonVariant) {
     gable = variant.startsWith('bay309'),
     ostbahn =
       gable ||
-      /^(mffe|bay258|bay301|seg|sax316|sax322|sax416|sax349|sax447|sax484|bay313)/.test(
+      /^(mffe|bay258|bay301|eloqr|seg|sax316|sax322|sax416|sax349|sax447|sax484|bay313)/.test(
         variant,
       ),
     bayCab = variant === 'bay356' || variant === 'bay351',
@@ -79,6 +79,7 @@ function bodyFlags(variant: FlatWagonVariant) {
 function bodyShift(v: FlatWagonVariant, bayCab: boolean) {
   if (v === 'sax316-cab' || v === 'sax322-cab' || v === 'sax416-cab')
     return 0.375;
+  if (v === 'eloqr-cab') return 0.085;
   if (v === 'sax447-cab') return 0.35;
   if (v === 'seg-cab') return 0.37;
   if (v === 'bay309-cab') return 0.3;
@@ -91,6 +92,7 @@ function bodyShift(v: FlatWagonVariant, bayCab: boolean) {
 function deckHalfLength(v: FlatWagonVariant) {
   if (v === 'bay349' || v === 'bay351') return 5.05;
   if (v === 'bay358' || v === 'sax15') return 5;
+  if (v.startsWith('eloqr')) return 2.36;
   if (v.startsWith('sax322')) return 3.35;
   if (/^sax(316|416)/.test(v)) return 3.75;
   if (/^sax(349|447|484)/.test(v)) return 2.95;
@@ -107,7 +109,7 @@ function stakeCount(v: FlatWagonVariant) {
   if (v === 'bay349' || v === 'bay351') return 5;
   if (v === 'bay356' || v === 'bay358') return 4;
   if (
-    /^(mffe|bay258|bay301|seg|sax316|sax322|sax416|sax349|sax447|sax484)/.test(
+    /^(mffe|bay258|bay301|eloqr|seg|sax316|sax322|sax416|sax349|sax447|sax484)/.test(
       v,
     )
   )
@@ -139,7 +141,7 @@ function platformWidth(v: FlatWagonVariant) {
   if (v === 'bay349' || v === 'bay351') return 1.38;
   if (v === 'bay356') return 1.369;
   if (
-    /^(mffe|bay258|bay301|seg|sax316|sax322|sax416|sax349|sax447|sax484)/.test(
+    /^(mffe|bay258|bay301|eloqr|seg|sax316|sax322|sax416|sax349|sax447|sax484)/.test(
       v,
     ) ||
     v === 'bay358' ||

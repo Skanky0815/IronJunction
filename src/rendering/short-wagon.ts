@@ -1,3 +1,4 @@
+import { MFFE_X } from '../shared/regional-studies';
 import { saxA7Style } from '../shared/saxon-a7';
 import { saxA6Style } from '../shared/saxon-a6';
 import { workBody } from './work-wagon-body';
@@ -20,7 +21,11 @@ import { wagonRunningGear } from './goods-wagon-running-gear';
 import { endFittings } from './goods-wagon-frame';
 import { grabLoop, wagonStepAnchor } from './goods-wagon-steps';
 import { ownedPlate, type WagonPlate } from './goods-wagon-plates';
-import { workDeckStand, shelterStand } from '../shared/open-wagon-stands';
+import {
+  shortWorkStand,
+  workDeckStand,
+  shelterStand,
+} from '../shared/open-wagon-stands';
 import { shelterBounds, shortCab } from './short-wagon-cab';
 import { RAIL_LEVEL } from './track-style';
 import {
@@ -144,6 +149,9 @@ export function shortAnchors(v: Short): Record<string, Vec3> {
   ]);
 }
 
+function workOwner(v: Short) {
+  return v.model === MFFE_X ? 'mecklenburg' : v.administration;
+}
 export function shortPlates(v: Short): WagonPlate[] {
   const { kr, shift, work, height } = layout(v);
   const km = saxA7Style(v.model);
@@ -151,7 +159,7 @@ export function shortPlates(v: Short): WagonPlate[] {
     (v.number ?? saxA6Style(v.model)?.number)?.match(/\d[\d ]*$/)?.[0] ??
     km?.number ??
     (work ? work.number : kr ? '52134' : '54713');
-  if (work) return workPlates(work, number, v.administration);
+  if (work) return workPlates(work, number, workOwner(v));
   if (km) return [kmPlate(number, shift, height, km.letteringYear === 1922)];
   const mark = kr ? 'Kr' : saxA6Style(v.model) ? 'Omk(u)' : 'Omk[u]';
   return [
@@ -324,12 +332,14 @@ function workCorners(work: ReturnType<typeof workSpec> | null, cargo?: string) {
       ? [[work.shift - work.half, work.shift + work.half, 1.3, 2.3]]
       : [];
   if (cargo === 'Schotter') corners.push([work.shift, work.shift, 0, 2.11]);
-  if (work.braked)
+  if (work.number === '4920') corners.push([1.35, 2.1, 1.3, 2.41]);
+  else if (work.braked)
     corners.push([2.15, 2.93, 1.3, work.stand === 'house' ? 3.06 : 2.41]);
   return corners;
 }
 
 function shunterStep(v: Short, end: number, x: number) {
+  if (v.model === MFFE_X && end > 0) return shortWorkStand;
   const { work, cab } = layout(v);
   if (work?.stand === 'platform' && end > 0) return workDeckStand;
   if (work?.braked && end > 0) return point(2.5, 1.3, 0.725);

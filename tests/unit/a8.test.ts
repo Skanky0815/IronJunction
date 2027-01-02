@@ -78,7 +78,9 @@ it.each(railwayIds)(
   'offers both A8 variants from %s with matching mass and brakes',
   (administration) => {
     const state = createGame();
-    const entries = wagonEntries().filter((e) => e.title === 'V');
+    const entries = wagonEntries().filter(
+      (e) => e.title === 'V' && e.suppliers.includes(administration),
+    );
     expect(entries).toHaveLength(1);
     const variants = entries[0].variants;
     expect(variants?.map((v) => v.brakeCab)).toEqual([false, true]);

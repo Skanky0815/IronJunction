@@ -1,9 +1,13 @@
+import { localParcels } from './bay-post-fittings';
 import { postAnchors } from './local-post-anchors';
 import * as mixed from './bay-mixed';
 import { placedNwl } from './bay-nwl';
+import { isGci } from '../shared/el-gci';
 import { summerCar } from '../shared/saxon-summer';
-import { summerWall, summerPaint } from './saxon-summer';
+import { centerPanel, summerWall, summerPaint } from './saxon-summer';
 import { wagonEndStep } from './goods-wagon-steps';
+import { postParts, postMarks } from './old-post';
+import { oldBody, oldCabHalfWidth } from './oldenburg-coaches';
 import { pwiRoof, pwiSupport, pwiRear, pwiBody } from './pr-pwi';
 import { packPostBody } from './pr-packpost';
 import { compartmentBody, compartmentAnchors } from './pr-compartment';
@@ -163,7 +167,7 @@ function boards(v: LocalKey, s: number) {
 function wall(v: LocalKey, s: number) {
   if (v === 'bayCig' || v === 'bayNmi')
     return part(v + ':wall:' + s, mixed.mixedWall(v === 'bayCig', s));
-  if (summerCar(v)) return part(v + ':wall:' + s, summerWall(v, s));
+  if (isGci(v) || summerCar(v)) return part(v + ':wall:' + s, summerWall(v, s));
   if (v === 'wueGep') return part('hold:wall:' + s, baggage.luggageWall(s));
   if (platformBody(v)) return part(v + ':wall:' + s, swabianWall(v, s));
   return part(v + ':wall:' + s, [...boards(v, s), ...localLining(v, s)]);
@@ -230,11 +234,17 @@ function roof(v: LocalKey, beam: number) {
   if (v === 'prPwi99') return pwiRoof();
   const { lamps, vents, half } = localCars[v];
   const l = beam + 0.105;
+  const span = v === 'oldC' ? l + half : 2 * l;
   return part(v + ':roof', [
-    ...roofStrips(l, half, v === 'prPPost86' ? beam - 0.08 : half),
+    ...roofStrips(
+      l,
+      half,
+      v === 'prPPost86' ? beam - 0.08 : half,
+      v === 'oldC' ? oldCabHalfWidth : 0,
+    ),
     ...(american(v) ? gear.americanBraces(half) : []),
     ...ends.map((s) =>
-      box(-l, s * 1.584 - 0.025, 3.085, 2 * l, 0.05, 0.078, roofPaint),
+      box(-l, s * 1.584 - 0.025, 3.085, span, 0.05, 0.078, roofPaint),
     ),
     ...(american(v) || isPrLocal(v) ? [] : lamps.flatMap((x) => cap(x, true))),
     ...vents.flatMap((x) => cap(x, false)),
@@ -266,11 +276,16 @@ function anchors(v: LocalKey) {
     }
   }
   if (v === 'prPPost86' || v === 'prPwi99') postAnchors(a, v);
+  if (v === 'oldPost') return postMarks(a);
   bodyAnchors(v, a, h);
   return a;
 }
 function bodyAnchors(v: LocalKey, a: Record<string, Vec3>, h: number) {
   if (v === 'bayNmi') mixed.mixedMarks(a);
+  if (v === 'elMan') {
+    a['cargo:goods'] = p(0, 0, 1.22);
+    for (const d of ends) a['loading:0:' + d] = p(0, 1.635 * d, 1.22);
+  }
   localCars[v].lamps.forEach((x, i) => {
     a['lamp:' + i] = p(x, 0, v === 'prPwi99' ? 3.6 : isPrLocal(v) ? 3.9 : 3.39);
   });
@@ -303,8 +318,23 @@ function coachBody(v: LocalKey, half: number, beam: number, loaded: boolean) {
             entryGate(s, side, half, beam, enclosedEnd(v, s)),
           ),
         ]),
+        ...(v === 'elMan'
+          ? ends.map((s) =>
+              part('load:' + s + ':gci', centerPanel(s), p(0, s * 0.06)),
+            )
+          : []),
+        ...(v === 'elMan' && loaded ? localParcels() : []),
         ...insideParts(v, half, loaded),
       ];
+}
+function localRoot(v: LocalKey, yaw: number) {
+  return {
+    id: 'local',
+    origin: p(),
+    yaw,
+    shapes: [],
+    anchors: anchors(v),
+  };
 }
 export function placedLocal(
   v: LocalKey,
@@ -316,9 +346,15 @@ export function placedLocal(
   if (v === 'bayNwl') return placedNwl(yaw, open, phase, loaded);
   const { half, length } = localCars[v],
     beam = length / 2 - 0.65;
+  const root = localRoot(v, yaw);
+  const base = [root, ...frame(beam, phase, localBase(v), v)];
+  if (v === 'oldPost')
+    return placeAssembly(
+      { id: 'local', parts: [...base, ...postParts(open, loaded)] },
+      {},
+    );
   const parts: Part[] = [
-    { id: 'local', origin: p(), yaw, shapes: [], anchors: anchors(v) },
-    ...frame(beam, phase, localBase(v), v),
+    ...base,
     ...(prCompartment(v)
       ? compartmentBody(v)
       : [platformBrake(beam), ...coachBody(v, half, beam, loaded)]),
@@ -327,9 +363,10 @@ export function placedLocal(
   return placeAssembly({ id: 'local', parts: paintLocal(v, parts) }, {});
 }
 function paintLocal(v: LocalKey, parts: Part[]) {
+  if (v === 'oldC') return oldBody(parts);
   if (v === 'bayNmi' || v === 'bayCig')
     return mixed.mixedRoof(parts, v === 'bayCig');
-  if (summerCar(v)) return summerPaint(parts, v);
+  if (isGci(v) || summerCar(v)) return summerPaint(parts, v);
   return platformBody(v) ? swabianPaint(parts, v) : parts;
 }
 export const localParts = {

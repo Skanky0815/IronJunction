@@ -54,3 +54,26 @@ export function wagonDoorLayers(
     return changed;
   };
 }
+
+export function lidLayers(
+  root: Container,
+  parts: PlacedPart[],
+  palette: MaterialPalette,
+) {
+  const lids = parts.filter((p) => p.id.includes(':lid:'));
+  if (!lids.length) return [];
+
+  const turn = Math.PI / 2;
+  return [-1, 1].map((side) => {
+    const row = lids
+      .filter((p) => p.id.includes(':lid:' + side + ':'))
+      .map((p) => ({
+        ...p,
+        position: transform(p.position, point(), -turn),
+        angle: p.angle - turn,
+      }));
+    const pivot = row[0].position;
+    const layer = root.addChild(omkLayer(row, palette, false));
+    return { side, pivot, layer };
+  });
+}

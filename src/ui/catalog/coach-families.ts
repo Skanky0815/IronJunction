@@ -13,7 +13,9 @@ import {
   swabianCars,
 } from '../../shared/bay-local-spec';
 import { bavarianCoaches } from '../../shared/bay-express';
+import { salonKeys } from '../../shared/three-axle-coaches';
 export const COACH_FAMILIES = [
+  { id: 'old-salon', title: 'Oldenburgische Salonwagen', keys: [...salonKeys] },
   {
     id: 'sax-summer',
     title: 'Sächsische Sommerwagen',
@@ -52,7 +54,15 @@ export const COACH_FAMILIES = [
   {
     id: 'mail',
     title: 'Bahnpostwagen',
-    keys: ['post', 'post4u', 'ciwl1180', 'pwpost', 'pwpostl', 'prPPost86'],
+    keys: [
+      'post',
+      'post4u',
+      'ciwl1180',
+      'pwpost',
+      'pwpostl',
+      'prPPost86',
+      'oldPost',
+    ],
   },
   {
     id: 'baggage-two-axle',
@@ -67,7 +77,16 @@ export const COACH_FAMILIES = [
   {
     id: 'baggage-four-axle',
     title: 'Vierachsige Gepäckwagen',
-    keys: ['pw4u', 'pw4', 'bay06', 'badPw06', 'sax241a', 'sax241b', 'wueGep'],
+    keys: [
+      'pw4u',
+      'pw4',
+      'bay06',
+      'badPw06',
+      'elPp04',
+      'sax241a',
+      'sax241b',
+      'wueGep',
+    ],
   },
   {
     id: 'corridor-three-axle',
@@ -94,6 +113,8 @@ export const COACH_FAMILIES = [
       'bc4u',
       'c4u',
       'badAB07',
+      'elAbb97',
+      'oldABC',
       'badC07',
       'sax09',
       'sax10',
@@ -109,12 +130,16 @@ export const COACH_FAMILIES = [
   {
     id: 'compartment-two-axle',
     title: 'Zweiachsige Abteilwagen',
-    keys: [...twoAxleCompartments, ...prLocalKeys.filter(prCompartment)],
+    keys: [
+      ...twoAxleCompartments,
+      ...prLocalKeys.filter(prCompartment),
+      'oldC',
+    ],
   },
   {
     id: 'compartment-three-axle',
     title: 'Dreiachsige Abteilwagen',
-    keys: ['ab3', 'b3', 'bc3', 'c3', 'd3', 'mffec3'],
+    keys: ['el065', 'el069', 'el073', 'ab3', 'b3', 'bc3', 'c3', 'd3', 'mffec3'],
   },
   {
     id: 'compartment-four-axle',

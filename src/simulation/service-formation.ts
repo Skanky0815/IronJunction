@@ -1,3 +1,4 @@
+import { isSaloon } from '../shared/three-axle-coaches';
 import { networkLevel } from '../levels/catalog';
 import type {
   GameState,
@@ -23,7 +24,7 @@ export const baggageVan = (c: WagonClass) =>
   c.group === 'Person' && c.loads.includes('Reisegepäck');
 
 export const passengerCoach = (c: WagonClass) =>
-  c.group === 'Person' && c.loads.includes('Reisende');
+  c.group === 'Person' && !isSaloon(c.key) && c.loads.includes('Reisende');
 
 export function platformLength(network: Network) {
   const plans = networkLevel(network)?.stock.platforms;

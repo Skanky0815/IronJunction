@@ -13,7 +13,9 @@ import { validateSave } from '../../src/persistence/save';
 import { catalogEntries } from '../../src/ui/catalog/catalog-source';
 
 it('lists all X models under one entry for all five railways', () => {
-  const entries = catalogEntries().filter((e) => e.title === 'X');
+  const entries = catalogEntries().filter(
+    (e) => e.title === 'X' && e.suppliers.includes('preussen'),
+  );
   expect(entries).toHaveLength(1);
   expect(entries[0].suppliers).toEqual(railwayIds);
   expect(entries[0].variants?.map((v) => v.portrait.model)).toEqual(

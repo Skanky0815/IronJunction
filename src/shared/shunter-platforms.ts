@@ -339,6 +339,12 @@ export const SHUNTER_LOCO_SLOTS: Record<string, LocoSlots> = {
 export const locoSlot = (model: string, end: 1 | -1) =>
   SHUNTER_LOCO_SLOTS[model]?.[end > 0 ? 'front' : 'rear'] ?? null;
 export function localDeck(key: LocalKey, end: number) {
+  if (key === 'oldPost')
+    return {
+      x: end * (localModels[key].half + FRONT_STEP.reach),
+      y: end * FRONT_STEP.y,
+      z: FRONT_STEP.top,
+    };
   if (prCompartment(key))
     return { x: end * (localModels[key].half - 0.21), y: end * 1.72, z: 0.715 };
   if (key === 'bayNwl' && end > 0) return cabStairStand(1, 5.15);

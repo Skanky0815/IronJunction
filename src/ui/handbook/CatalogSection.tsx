@@ -28,7 +28,9 @@ function CatalogNavigation() {
       Bauarten wählst du zuerst die Bauart und dann die Ausführung, etwa mit
       oder ohne Bremserhaus. Bild und Daten wechseln mit der Auswahl. In
       Mecklenburg bietet der C3 60 Plätze der III. Klasse, der D3i 32 der IV.
-      Klasse. Für bis zu 6 t Reisegepäck und Expressgut wählst du den Pw3.
+      Klasse. Für bis zu 6 t Reisegepäck und Expressgut wählst du den Pw3. Die
+      beiden Oldenburger Salonwagen sind Sonderzügen vorbehalten und können
+      nicht gekauft werden.
     </p>
   );
 }
@@ -66,11 +68,8 @@ function FreightWagons() {
       eine Plane. Sie wird beim Entladen automatisch gerafft und nach dem
       Beladen wieder zugezogen. Das bayerische Drehschemelpaar Hrz nach Blatt
       339 trägt zusammen 20 t Rundholz. Es ist mit und ohne Bremserhaus
-      erhältlich. Alle fünf Länderbahnen bieten den Arbeitswagen X für 10 t
-      Schotter ohne Bremsstand, mit Bremserhaus oder mit Handbremsbühne an. Den
-      V für Kleinvieh gibt es mit und ohne Bremserhaus. Die sächsischen Vemgz
-      fassen 15 t Vieh und haben immer eine Handbremse. Den Fischwagen kannst du
-      bei Sachsen kaufen. Er nimmt ausschließlich Fisch auf, bis zu 15 t.
+      erhältlich. <RegionalFreight /> Den Fischwagen kannst du bei Sachsen
+      kaufen. Er nimmt ausschließlich Fisch auf, bis zu 15 t.
     </li>
   );
 }
@@ -140,5 +139,17 @@ function Locomotives() {
       Elsaß-Lothringen fahren mit 15 m³ Wasser bis zu 100 km/h. Die Oldenburger
       S 3 erreicht 95 km/h, die S 5.2 mit beiden Tenderbauarten 100 km/h.
     </li>
+  );
+}
+
+function RegionalFreight() {
+  return (
+    <>
+      Den Arbeitswagen X für 10 t Schotter gibt es ohne Bremsstand, mit
+      Bremserhaus oder mit Handbremsbühne. Der kurze X aus Mecklenburg fasst 6 t
+      und fährt bis 40 km/h. Der Oldenburger Venmz fasst 15 t Kleinvieh und ist
+      ungebremst. Die sächsischen Vemgz fassen ebenfalls 15 t und haben eine
+      Handbremse. Beim V kannst du das Bremserhaus wählen.
+    </>
   );
 }

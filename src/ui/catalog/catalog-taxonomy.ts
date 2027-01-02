@@ -84,7 +84,8 @@ const shapeSections: Record<WagonClass['shape'], CatalogSectionId> = {
 };
 
 function wagonSection(c: WagonClass): CatalogSectionId {
-  if (workVariant(c.key)) return 'service';
+  if (c.key === 'elDietrich') return 'covered';
+  if (workVariant(c.key) || c.key === 'mffe4920') return 'service';
   if (coachFamily(c.key)?.id === 'mail') return 'mail';
   if (coachFamily(c.key)?.id === 'dining') return 'dining';
   if (c.key === 'ciwl1868' || c.key === 'wl6u' || c.key === 'sax24')

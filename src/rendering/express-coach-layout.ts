@@ -1,4 +1,7 @@
-import { badExpress, isBadExpress } from '../shared/bad-express';
+import {
+  regionalExpress as badExpress,
+  isBadExpress,
+} from '../shared/bad-express';
 import { threeAxle, isThreeAxle } from '../shared/three-axle-coaches';
 import { saxCoaches, isSaxCoach } from '../shared/sax-express';
 import { bavarianCoaches, isBayCoach } from '../shared/bay-express';

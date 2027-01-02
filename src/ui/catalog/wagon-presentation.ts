@@ -52,11 +52,18 @@ function saxonCompartment(c: WagonClass) {
     return 'Sachsen · 141a · ein Zwischenabteil · III. Klasse';
 }
 function badCoach(c: WagonClass) {
+  if (c.key === 'elPp04') return 'E.L. · PPü 1904 · Skizze 141 a';
+  if (['oldPost', 'oldC', 'oldABC', 'old90', 'old91'].includes(c.key))
+    return 'Oldenburg · ' + c.pattern;
+  if (c.key === 'elAbb97') return 'E.L. · ABBü 1897 · I./II. Klasse';
   if (c.key === 'badPw06') return 'Baden · PPü 06 · Blatt 113';
   if (c.key === 'badAB07') return 'Baden · ABBü 07 · I./II. Klasse';
   if (c.key === 'badC07') return 'Baden · CCü 07 · III. Klasse';
 }
 function coach(c: WagonClass) {
+  if (c.key === 'el073') return 'E.L. · de Dietrich 1907 · IV. Klasse';
+  if (c.key === 'el065' || c.key === 'el069')
+    return c.pattern + ' · Gastell ' + c.since + ' · I./II. Klasse';
   const bad = badCoach(c);
   if (bad) return bad;
   if (c.key === 'bb18') return 'Preußen · B4 Pr 18 · II. Klasse';
@@ -105,7 +112,14 @@ function patternLabel(c: WagonClass) {
   );
 }
 
+function gciLabel(c: WagonClass) {
+  return (
+    'Skizze 70 · ' +
+    (c.key === 'elDietrich' ? 'de Dietrich · 40 Plätze III. Klasse' : c.name)
+  );
+}
 function construction(c: WagonClass) {
+  if (c.key === 'elDietrich' || c.key === 'elMan') return gciLabel(c);
   const a10 = saxA10Style(c.model);
   if (a10)
     return (
@@ -137,12 +151,11 @@ function construction(c: WagonClass) {
 const paired = new Set(wagonClasses.map((c) => c.brakeAlternative));
 export function brakeDescription(c: WagonClass, cab?: boolean) {
   if (privateWagon(c.model)?.stand === 'hand') return 'mit offener Handbremse';
-  if (
-    c.key === 'mffeg' ||
-    c.key === 'mffen' ||
-    c.key === 'bay258' ||
-    c.key === 'bay301'
-  )
+  if (c.key === 'el425') return 'mit Bremserhaus';
+  if (['el449', 'eloqrcab', 'mffe4920'].includes(c.key))
+    return 'mit offener Bremserbühne';
+  if (c.key === 'eloqr' || c.key === 'goe16614') return 'ungebremst';
+  if (['mffeg', 'mffen', 'bay258', 'bay301'].includes(c.key))
     return 'ungebremst';
   if (c.key === 'elgm' || c.key === 'sax316gm98' || c.key === 'sax316gm00')
     return 'ungebremst';
@@ -180,6 +193,7 @@ export function wagonPresentation(c: WagonClass, cab?: boolean) {
 function brakeAliases(c: WagonClass, cab?: boolean) {
   if (
     workVariant(c.key) ||
+    c.key.startsWith('eloqr') ||
     c.key.startsWith('sax447') ||
     c.key.startsWith('sax349') ||
     c.key.startsWith('sax484')

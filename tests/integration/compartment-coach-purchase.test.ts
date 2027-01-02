@@ -64,6 +64,10 @@ describe('Beschaffung der Abteilwagen', () => {
       'prAB83I9',
       'prBC83',
       'prC83I10',
+      'oldC',
+      'el065',
+      'el069',
+      'el073',
     ]);
     for (const [key, price, upkeep] of variants) {
       const c = wagonClasses.find((c) => c.key === key)!;

@@ -25,6 +25,7 @@ export function flatTailAnchor(s: FlatWagonSpec, end: number, side: number) {
           s.variant === 'sax349-cab' ||
           s.variant === 'sax447-cab' ||
           s.variant === 'sax484-cab' ||
+          s.variant === 'eloqr-cab' ||
           s.variant === 'seg-cab'
             ? 0.12
             : s.gable

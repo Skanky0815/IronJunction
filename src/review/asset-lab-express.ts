@@ -1,13 +1,21 @@
+import { describeRegional, elSetup } from './el-express';
+import { expressViews } from './express-views';
 import { ciwlKeys } from '../shared/ciwl-studies';
 import { ciwlSetup, ciwlDefaults, describeCiwl } from './ciwl';
 import { schwerinSetup, schwerinDefaults, describeSchwerin } from './schwerin';
 import { diningKeys } from '../shared/dining-coaches';
 import { diningSetup, diningDefaults, describeDining } from './dining';
 import { prussianKeys } from '../shared/prussian-three-axle';
-import { badExpressKeys } from '../shared/bad-express';
+import { salonKeys } from './oldenburg-coaches';
+import { elExpressKeys, badExpressKeys } from '../shared/bad-express';
+import { oldSetup, oldDefaults, describeOldenburg } from './oldenburg-coaches';
 const badSetup = () =>
-  typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'bad-schnellzug';
+  ciwlSetup() ||
+  diningSetup() ||
+  oldSetup() ||
+  elSetup() ||
+  (typeof location !== 'undefined' &&
+    new URLSearchParams(location.search).get('setup') === 'bad-schnellzug');
 import { saxSetup, saxDefaults } from './sax-express-preview';
 import {
   localSetup,
@@ -53,9 +61,7 @@ import type { LabAsset, LabState } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
 import type { ExpressModel } from '../rendering/express-coach-spec';
 export const expressSetup = () =>
-  ciwlSetup() ||
   schwerinSetup() ||
-  diningSetup() ||
   badSetup() ||
   !!saxSetup() ||
   localSetup() ||
@@ -64,7 +70,7 @@ export const expressSetup = () =>
     new URLSearchParams(location.search).get('setup') === 'express');
 export function expressCatalogue(): Record<string, Definition> {
   return Object.fromEntries(
-    expressVariants().flatMap((variant) =>
+    expressVariants.flatMap((variant) =>
       expressViews().map((view) => [
         `express:${variant}:${view}`,
         {
@@ -192,13 +198,14 @@ export function expressDefaults() {
   if (ciwlSetup()) return ciwlDefaults();
   if (schwerinSetup()) return schwerinDefaults();
   if (diningSetup()) return diningDefaults();
+  if (oldSetup()) return oldDefaults();
   if (badSetup())
-    return badExpressKeys.flatMap((v, i) =>
+    return (elSetup() ? elExpressKeys : badExpressKeys).flatMap((v, i) =>
       ['side', 'opposite', 'model'].map((view, j) => ({
         id: v + '-' + view,
         kind: 'express:' + v + ':' + view,
         x: j === 2 ? 11 : -11,
-        y: (i - 1) * 11 + (j === 2 ? 0 : j * 5.4 - 2.7),
+        y: (i - (elSetup() ? 0.5 : 1)) * 11 + (j === 2 ? 0 : j * 5.4 - 2.7),
         angle: j === 2 ? Math.PI / 12 : 0,
       })),
     );
@@ -207,7 +214,6 @@ export function expressDefaults() {
   if (baySetup()) return bayDefaults();
   return DEFAULT_ASSETS.map((a) => ({ ...a }));
 }
-
 export function drawLabExpress(
   view: LabView,
   asset: LabAsset,
@@ -282,6 +288,7 @@ export function describeExpress() {
   if (ciwlSetup()) return describeCiwl();
   if (schwerinSetup()) return describeSchwerin();
   if (diningSetup()) return describeDining();
+  if (oldSetup()) return describeOldenburg();
   if (localSetup()) return describeLocal();
   if (!expressSetup()) return;
   const key = saxSetup();
@@ -290,20 +297,13 @@ export function describeExpress() {
       expressVariantLabel(key) + ' · ' + saxDefaults()[0].id.split('-')[0];
     return;
   }
-  if (badSetup()) {
-    document.querySelector('.toolbar > span')!.textContent =
-      'Badische D-Zugwagen · 1906/07';
-    document.querySelector('footer')!.textContent =
-      'PPü 14536 · ABBü 13898 · CCü 14001 · Abteil- und Gangseite';
-    return;
-  }
+  if (elSetup() || badSetup()) return describeRegional(elSetup());
   if (baySetup()) return bayDescription();
   document.querySelector('.toolbar > span')!.textContent =
     'Preußische D-Zugwagen · C4ü / B4ü / BC4ü / AB4ü / AB6ü / WL6ü · Baukastenentwurf';
   document.querySelector('footer')!.textContent =
     'B4-01/B4-02: B4ü · II. Klasse · A01/A02: grüner AB4ü · Schräg-/Seitenansicht · C06/B06: Drehgestelle einzeln · C05: Rangierer und Schlusszeichen · B05: offene Sitzprobe · C01/B01: beide Ausrichtungen · C02/B02: Seiten · C03/B03: Übergänge · C04/B04: ausgeschwenkte Drehgestelle · Animationstest: Türen beider Seiten · Katalog: fittings (Rangierer/Schlusszeichen), passengers (offene Sitzprobe) · Anker und Maße einschalten · REF Stellwerk und C3 im selben Maßstab · 19,775 m Arbeitslänge, weitere Maße als Annahmen dokumentiert. Nur Entwurf; keine Tests und kein Push vor Abnahme.';
 }
-
 function animate(view: LabView, asset: LabAsset, state: LabState) {
   const car = view.hits.get(asset.id)!;
   updateExpressMotion(
@@ -314,16 +314,13 @@ function animate(view: LabView, asset: LabAsset, state: LabState) {
     ),
   );
 }
-export const expressKey = () =>
-  ciwlSetup()
-    ? 'ironjunction.assetLab.ciwl.v1'
-    : schwerinSetup()
-      ? 'ironjunction.assetLab.schwerin.v3'
-      : diningSetup()
-        ? 'ironjunction.assetLab.dining.v1'
-        : coachKey();
-function coachKey() {
+export function expressKey() {
+  if (schwerinSetup()) return 'ironjunction.assetLab.schwerin.v3';
+  if (diningSetup() || oldSetup() || ciwlSetup()) return studyKey();
   if (saxSetup()) return 'ironjunction.assetLab.' + saxSetup() + '.v1';
+  return regionalExpressKey();
+}
+function regionalExpressKey() {
   if (gwlSetup()) return 'ironjunction.assetLab.bay-gwl.v1';
   if (packSetup()) return 'ironjunction.assetLab.bay-pack.v2';
   const comparison = prComparison();
@@ -336,7 +333,7 @@ function coachKey() {
   if (baden99Setup()) return 'ironjunction.assetLab.bad-99.v1';
   if (badenFourSetup()) return 'ironjunction.assetLab.bad-vier.v2';
   if (mixedSetup()) return 'ironjunction.assetLab.baywechsel.v1';
-  if (summerSetup()) return 'ironjunction.assetLab.saxsummer.v1';
+  if (summerSetup()) return summerKey();
   if (cidSetup()) return 'ironjunction.assetLab.bad-87.v1';
   if (badenCiSetup()) return 'ironjunction.assetLab.bad-ci.v1';
   if (baden90Setup()) return 'ironjunction.assetLab.bad-95.v1';
@@ -347,54 +344,55 @@ function coachKey() {
   if (olderSetup()) return 'ironjunction.assetLab.wue-alt.v1';
   if (swabianSetup()) return 'ironjunction.assetLab.wue08.v1';
   if (localSetup()) return 'ironjunction.assetLab.bay-lokal.v2';
+  if (elSetup()) return 'ironjunction.assetLab.el-express.v1';
   if (badSetup()) return 'ironjunction.assetLab.bad-express.v2';
   return baySetup()
     ? 'ironjunction.assetLab.bay-ab.v7'
     : 'ironjunction.assetLab.express.v1';
 }
-
-function expressViews() {
-  return [
-    'model',
-    'side',
-    'opposite',
-    'front',
-    'rear',
-    'turned',
-    'fittings',
-    'passengers',
-    'bogie',
-    'bogie-side',
-  ];
+const expressVariants = [
+  'mffed3i',
+  'c4u',
+  'bc4u',
+  'ab4u',
+  'ab6u',
+  'wl6u',
+  ...diningKeys,
+  ...ciwlKeys,
+  'b4u',
+  'bay01',
+  'bay08',
+  'bay11',
+  ...badExpressKeys,
+  ...elExpressKeys,
+  'oldABC',
+  ...salonKeys,
+  'sax09',
+  'sax10',
+  'sax503',
+  'sax250',
+  'sax1808',
+  'sax64',
+  'sax1047',
+  'sax24',
+  'sax959',
+  'sax961',
+  'sax122',
+  'bay1270',
+  ...prussianKeys,
+] as const;
+function summerKey() {
+  return (
+    'ironjunction.assetLab.' +
+    new URLSearchParams(location.search).get('setup') +
+    '.v1'
+  );
 }
 
-function expressVariants() {
-  return [
-    'c4u',
-    'bc4u',
-    'ab4u',
-    'ab6u',
-    'wl6u',
-    ...diningKeys,
-    ...ciwlKeys,
-    'b4u',
-    'bay01',
-    'bay08',
-    'bay11',
-    ...badExpressKeys,
-    'sax09',
-    'sax10',
-    'sax503',
-    'sax250',
-    'sax1808',
-    'sax64',
-    'sax1047',
-    'sax24',
-    'sax959',
-    'sax961',
-    'sax122',
-    'bay1270',
-    ...prussianKeys,
-    'mffed3i',
-  ] as const;
+function studyKey() {
+  return ciwlSetup()
+    ? 'ironjunction.assetLab.ciwl.v1'
+    : diningSetup()
+      ? 'ironjunction.assetLab.dining.v1'
+      : summerKey();
 }

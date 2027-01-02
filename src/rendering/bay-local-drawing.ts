@@ -1,5 +1,7 @@
 import { isMixed, mixedGoods, mixedFill } from '../shared/bay-mixed';
 import { mixedSigns } from './bay-mixed';
+import { isGci } from '../shared/el-gci';
+import { gciSigns } from './el-gci';
 import { summerCar } from '../shared/saxon-summer';
 import { summerSigns } from './saxon-summer-signs';
 import {
@@ -19,6 +21,7 @@ import {
   gwl,
   isLocalVan,
   bayPost,
+  oldPost,
   localKey,
   platformBody,
   platformBodies,
@@ -28,6 +31,8 @@ import { CLOSED_CARGO_DOORS, type CargoDoors } from '../simulation/cargo-doors';
 import { white } from './bay-express-lining';
 import { point } from './modular/assembly';
 import { wagonLegends } from './goods-wagon-lettering';
+import { postLettering, postMotion } from './old-post';
+import { oldLegends } from './oldenburg-coaches';
 import { wallSpec } from './lettering/lettering';
 import { localCars, type LocalKey, placedLocal } from './bay-local';
 
@@ -69,7 +74,10 @@ export function localLegends(
   flat: boolean,
   number = localCars[v].number,
 ) {
+  if (v === 'oldPost') return postLettering(car, angle, flat, number);
+  if (v === 'oldC') return oldLegends(car, angle, flat, number);
   if (isMixed(v)) return mixedSigns(car, angle, flat, v, number);
+  if (isGci(v)) return gciSigns(car, angle, flat, v, number);
   if (summerCar(v))
     return summerSigns(car, angle, flat, v === 'saxFourth', number);
   if (v === 'badCid87') return cidSigns(car, angle, flat, number);
@@ -109,7 +117,11 @@ function bayLegends(
 }
 
 const localGoods = (key: LocalKey) =>
-  key === 'wueGep' || prVan(key) || mixedGoods(key);
+  key === 'oldPost' ||
+  key === 'elMan' ||
+  key === 'wueGep' ||
+  prVan(key) ||
+  mixedGoods(key);
 export function createLocal(
   key: LocalKey,
   materials: MaterialPalette,
@@ -376,6 +388,7 @@ function cidSigns(
 
 function freightMotion(v: Vehicle, loaded: boolean, cargo: CargoDoors) {
   if (!isLocalVan(v.model)) return {};
+  if (v.model === oldPost.name) return postMotion(v, loaded, cargo);
   const parcels = mixedFill(v.model, v.load, v.capacity);
   return {
     loaded: parcels === undefined ? loaded : parcels > 0,

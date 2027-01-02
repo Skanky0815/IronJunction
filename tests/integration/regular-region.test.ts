@@ -27,7 +27,7 @@ it.each(stations)(
     expect(
       trains.filter((t) => t.category === 'Dg').map((t) => t.number),
     ).toEqual([6102, 6101]);
-    expect(trains.filter((t) => t.category !== 'Dg')).toHaveLength(84);
+    expect(trains.filter((t) => t.category !== 'Dg')).toHaveLength(86);
     const restored = validateSave(JSON.parse(JSON.stringify(s)));
     expect(networkTrains(restored)).toEqual(trains);
     expect(stationTimetable(restored)).toEqual(stationTimetable(s));

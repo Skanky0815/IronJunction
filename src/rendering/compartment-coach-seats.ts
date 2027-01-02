@@ -1,7 +1,8 @@
+import { compartmentX } from '../shared/schwerin';
 import { point, placeAssembly } from './modular/assembly';
 import type { Part } from './modular/assembly';
 import { box } from './platform-primitives';
-import { COACH, coachDoorX } from './compartment-coach-spec';
+import { COACH } from './compartment-coach-spec';
 import { coachLengthLayout } from './compartment-coach-length';
 import { wagonDepthY, WAGON_ART_DEPTH } from './wagon-depth-layout';
 import { BENCH_SEAT_HEIGHT } from './platform-furniture';
@@ -9,17 +10,17 @@ export const COACH_SEAT_HEIGHT = BENCH_SEAT_HEIGHT;
 export function placedCoachSeats(
   length = COACH.length,
   compartments: readonly number[] = [0, 3],
-  doorX = coachDoorX,
+  count = 5,
 ) {
   const parts: Part[] = [
     {
       id: 'coach-interior',
       origin: point(),
       shapes: [],
-      anchors: seatAnchors(compartments, doorX),
+      anchors: seatAnchors(compartments, count),
     },
     ...compartments.flatMap((compartment) =>
-      [-1, 1].map((side) => seatBench(compartment, side, doorX)),
+      [-1, 1].map((side) => seatBench(compartment, side, count)),
     ),
   ];
   return placeAssembly(
@@ -27,17 +28,14 @@ export function placedCoachSeats(
     {},
   );
 }
-function seatAnchors(
-  compartments: readonly number[],
-  doorX: typeof coachDoorX,
-) {
+function seatAnchors(compartments: readonly number[], count: number) {
   return Object.fromEntries(
     compartments.flatMap((compartment) =>
       [-1, 1].flatMap((side) =>
         [-1, 0, 1].map((row) => [
           `seat:${compartment}:${side}:${row}`,
           point(
-            doorX(compartment) + 0.515 + side * 0.6,
+            benchX(compartment, side, count),
             row * 0.67,
             COACH.floor + COACH_SEAT_HEIGHT,
           ),
@@ -46,12 +44,12 @@ function seatAnchors(
     ),
   );
 }
-function seatBench(
-  compartment: number,
-  side: number,
-  doorX: typeof coachDoorX,
-): Part {
-  const x = doorX(compartment) + 0.515 + side * 0.6;
+function benchX(compartment: number, side: number, count: number) {
+  if (count === -1) return compartmentX(compartment) + 0.515 + side * 0.6;
+  return -4.87 + (((compartment + 0.5) * 1.85 + side * 0.6) * 5) / count;
+}
+function seatBench(compartment: number, side: number, count: number): Part {
+  const x = benchX(compartment, side, count);
   const half = wagonDepthY(1.25, WAGON_ART_DEPTH),
     top = COACH.floor + COACH_SEAT_HEIGHT;
   return {

@@ -1,5 +1,5 @@
 import { coachLayer } from '../rendering/compartment-coach-paint';
-import { bayPost } from '../shared/bay-local-spec';
+import { bayPost, oldPost } from '../shared/bay-local-spec';
 import { updateLocal } from '../rendering/bay-local-motion';
 import { updatePost } from '../rendering/bay-post-drawing';
 import { FILL_STEPS, gangParts } from '../rendering/unload-gang-model';
@@ -51,10 +51,19 @@ export function previewLocalPost(
   const count = work && door > 0.9 ? Math.ceil(progress * FILL_STEPS) : 0;
   previewCrew(car, a, count, side);
   const doors = { door: entryDoor, doorSide: side, wheelAngle },
-    cargo = { door, doorSide: side };
+    cargo = previewCargo(door, side, work, a);
   if (!a.kind.startsWith('local:pwpostl:'))
     updateLocal(car, { ...doors, loaded, cargo });
   else updatePost(car, doors, loaded, cargo);
+}
+function previewCargo(door: number, side: number, work: boolean, a: LabAsset) {
+  return {
+    door,
+    doorSide: side,
+    ...(work && a.kind.startsWith('local:oldPost:')
+      ? { room: 1 as const }
+      : {}),
+  };
 }
 function opening(value: string, t: number) {
   return value === 'hatchClosed' ? 1 - t : t;
@@ -87,13 +96,15 @@ function previewCrew(car: Container, a: LabAsset, count: number, side: number) {
 function crewCenter(a: LabAsset) {
   return transform(
     point(
-      a.kind.startsWith('local:prPwi99:')
-        ? 0.84
-        : a.kind.startsWith('local:prPPost86:')
-          ? 1.71
-          : a.kind.startsWith('local:pwpostl:')
-            ? bayPost.door
-            : 0,
+      a.kind.startsWith('local:oldPost:')
+        ? oldPost.doorOffset
+        : a.kind.startsWith('local:prPwi99:')
+          ? 0.84
+          : a.kind.startsWith('local:prPPost86:')
+            ? 1.71
+            : a.kind.startsWith('local:pwpostl:')
+              ? bayPost.door
+              : 0,
     ),
     point(),
     a.angle,

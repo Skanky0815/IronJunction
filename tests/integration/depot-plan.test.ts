@@ -6,8 +6,8 @@ import { advanceDistrictFreight } from '../../src/simulation/district-freight';
 import { deliveryRuns } from '../../src/simulation/district-deliveries';
 
 it.each([
-  [false, 27, 12, 3],
-  [true, 30, 13, 6],
+  [false, 27, 13, 3],
+  [true, 30, 14, 6],
 ] as const)(
   'plant den Lokbedarf bei Kohlemangel %s',
   (shortage, local, external, goods) => {

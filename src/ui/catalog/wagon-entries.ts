@@ -6,7 +6,11 @@ import {
   twoAxleCompartments,
   fourAxleCompartments,
 } from '../../shared/coach-templates';
-import { isThreeAxle } from '../../shared/three-axle-coaches';
+import {
+  saloons,
+  isThreeAxle,
+  isSaloon,
+} from '../../shared/three-axle-coaches';
 import { isSaxCoach } from '../../shared/sax-express';
 import { brakeDescription, wagonPresentation } from './wagon-presentation';
 import {
@@ -37,7 +41,8 @@ function mark(value: string, label: string, assumed: string[]) {
 }
 
 function gameUse(c: WagonClass) {
-  if (mixedGoods(c.key)) return freightUse(c);
+  if (c.key === 'elMan' || mixedGoods(c.key)) return freightUse(c);
+  if (c.key === 'oldPost') return 'Post oder Expressgut · beschaffbar';
   if (c.key === 'prPPost86') return 'Post · beschaffbar';
   if (c.key === 'wueGep' || c.key === 'prPwi99')
     return 'Expressgut · beschaffbar';
@@ -47,14 +52,25 @@ function gameUse(c: WagonClass) {
   return expressUse(c);
 }
 function expressUse(c: WagonClass) {
-  if (c.key === 'pw4u') return 'D-Zug · beschaffbar';
+  if (isSaloon(c.key)) return 'Sonderzug · nicht beschaffbar';
+  if (c.key === 'pw4u' || c.key === 'oldABC') return 'D-Zug · beschaffbar';
   if (c.key === 'mffepw3') return 'Personenzug · Reisegepäck';
   if (
-    ['pw', 'pw3', 'pw4', 'bay06', 'badPw06', 'sax241a', 'sax241b'].includes(
-      c.key,
-    )
+    [
+      'pw',
+      'pw3',
+      'pw4',
+      'bay06',
+      'badPw06',
+      'elPp04',
+      'sax241a',
+      'sax241b',
+    ].includes(c.key)
   )
     return 'Beschaffbar · ohne eigenen Gepäckdienst';
+  return coachUse(c);
+}
+function coachUse(c: WagonClass) {
   if (
     [
       'b4u',
@@ -64,6 +80,7 @@ function expressUse(c: WagonClass) {
       'bay08',
       'bay11',
       'badAB07',
+      'elAbb97',
       'badC07',
     ].includes(c.key) ||
     isThreeAxle(c.key) ||
@@ -117,6 +134,7 @@ function offerFacts(c: WagonClass): Fact[] {
   const tank = privateWagon(c.model);
   if (tank?.active)
     return [['Verfügbarkeit', 'Durchgangsgüterzug · Privatwagen']];
+  if (isSaloon(c.key)) return [['Verfügbarkeit', 'Nur für Sonderzüge']];
   if (!offer) return [['Verfügbarkeit', 'nur im Katalog']];
   return [
     ...costFacts(c.model, offer.kind),
@@ -303,6 +321,8 @@ function capacityFacts(c: WagonClass): Fact[] {
       'Klassen',
       c.name.match(/(?:[IV]+\.\/?)+ Klasse/)?.[0] ?? c.name,
     ]);
+  if (isSaloon(c.key))
+    return [['Wagennummer', saloons[c.key].number], gameFact(c)];
   rows.push(cargoFact(c));
   if (c.group === 'Person') rows.push(loadFact(c));
   const tank = privateWagon(c.model);

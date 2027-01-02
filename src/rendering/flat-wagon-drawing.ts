@@ -47,7 +47,7 @@ function addLettering(
 ) {
   const s = flatWagonSpec(v);
   if (v.startsWith('seg')) return segEnds(legends, s, angle);
-  if (/^(mffe|bay|sax|elgm)/.test(v)) return legends.mount();
+  if (/^(mffe|bay|sax|elgm|eloqr)/.test(v)) return legends.mount();
   for (const sign of [-1, 1])
     for (const label of flatWagonLabels(s.rail, mark))
       legends.add(

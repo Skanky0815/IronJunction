@@ -31,7 +31,7 @@ import { containsBeer } from './beer-wagon-vehicle';
 import { beerAnchors } from './beer-wagon-anchors';
 import { placedBeerWagon } from './beer-wagon';
 import { containsA8, a8Anchors, placedA8 } from './a8-model';
-import { containsOt, otAnchors, placedOt } from './ot-model';
+import { otEntry } from './ot-model';
 import { containsT161 } from './t161-vehicle';
 import { t161VehicleParts } from './t161-model';
 import { placedShort, shortAnchors, containsShort } from './short-wagon';
@@ -64,8 +64,8 @@ import {
 import type { Vehicle } from '../shared/types';
 import type { PlacedPart, Vec3 } from './modular/assembly';
 import { smlAnchors } from './sml-anchors';
-import type { AnchorNames } from './vehicle-catalog-anchors';
 import {
+  type AnchorNames,
   COACH_ANCHORS,
   LEGACY_ANCHORS,
   MODULAR_ANCHORS,
@@ -92,12 +92,11 @@ import {
 import { placedCoachParts } from './compartment-coach-model';
 import { containsT11Vehicle } from './t11-vehicle';
 import { containsT3Vehicle } from './t3-vehicle';
-import { vehicleKind } from './vehicle-kinds';
+import { vehicleKind, type VehicleKind } from './vehicle-kinds';
 import type { Seating } from './seat-passengers';
 import { COACH_SEATING } from './coach-passenger-model';
 import { CC_SEATING } from './cc-passengers';
 import { EXPRESS_SEATING } from './express-coach-passengers';
-import type { VehicleKind } from './vehicle-kinds';
 type Point = { x: number; y: number };
 type Pose = Point & { angle: number };
 export type VehicleHit = (
@@ -287,10 +286,8 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
     contains: containsA8,
   },
   ot: {
-    parts: (v) => placedOt(v),
+    ...otEntry,
     anchors: MODULAR_ANCHORS,
-    tailPoints: () => otAnchors(),
-    contains: containsOt,
   },
   bierwagen: {
     parts: (v) =>

@@ -5,6 +5,10 @@ import { wagonVehicle } from '../simulation/wagon-vehicles';
 import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset } from './asset-lab-state';
 
+import { regionalIds, regionalStudy } from './regional-studies';
+export const landSetup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'land-wagen';
 const views = [
   ['model', 'Schrägansicht', 0.27, -13],
   ['reverse', 'Gegenseite', Math.PI + 0.27, -6],
@@ -18,6 +22,7 @@ export const saxA8Setup = () =>
   typeof location !== 'undefined' &&
   new URLSearchParams(location.search).get('setup') === 'saxv';
 export const a8Setup = () =>
+  landSetup() ||
   saxA8Setup() ||
   (typeof location !== 'undefined' &&
     ['v', 'a8'].includes(
@@ -62,9 +67,23 @@ export function a8Catalogue(): Record<string, Definition> {
       };
     }
   }
+  addStudies(all);
   return all;
 }
 export function a8Defaults(): LabAsset[] {
+  if (landSetup())
+    return [
+      ...regionalIds.flatMap((kind, i) =>
+        [0, Math.PI + 0.24].map((angle, j) => ({
+          id: kind + j,
+          kind,
+          x: 0,
+          y: -10 + i * 12 + j * 5.5,
+          angle,
+        })),
+      ),
+      { id: 'REF', kind: 'interlocking', x: 0, y: 16, angle: 0 },
+    ];
   return [
     ...variants.flatMap((cab, col) =>
       views.map(([key, , angle, y], i) => ({
@@ -81,6 +100,13 @@ export function a8Defaults(): LabAsset[] {
   ];
 }
 export function describeA8() {
+  if (landSetup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'Mecklenburg und Oldenburg';
+    document.querySelector('footer')!.textContent =
+      'X 4920 · Venmz 16 614 · beide Seiten · REF Stellwerk';
+    return;
+  }
   if (saxA8Setup()) {
     document.querySelector('.toolbar > span')!.textContent =
       'Sachsen · Vemgz 7086 und 7087 · A8';
@@ -92,4 +118,18 @@ export function describeA8() {
     'A8 · links ohne Bremserhaus (8,25 m) · rechts mit Bremserhaus (8,55 m)';
   document.querySelector('footer')!.textContent =
     'A1–A4 Preußen · B1–B4 Sachsen · Schrägansicht, Gegenseite, Seitenporträt und offene Schiebetüren (Studie) · REF Stellwerk';
+}
+
+function addStudies(all: Record<string, Definition>) {
+  for (const id of regionalIds)
+    all[id] = {
+      label: regionalStudy(id).model,
+      category: 'vehicle',
+      prefix: id === 'mffe4920' ? 'X' : 'V',
+      object: {
+        type: id === 'mffe4920' ? 'shortWagon' : 'v',
+        variant: 'model',
+      },
+      vehicle: () => regionalStudy(id),
+    };
 }

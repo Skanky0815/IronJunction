@@ -17,12 +17,7 @@ export function flatWagonPreviewSpec(kind: string): PreviewSpec {
       ...coverStates(variant),
       { value: 'rolling', label: 'Räder vorwärts' },
       { value: 'reverseRolling', label: 'Räder rückwärts' },
-      ...(cab || sideDoors
-        ? [
-            { value: 'doorOpen' as const, label: 'Seitentüren öffnen' },
-            { value: 'doorClosed' as const, label: 'Seitentüren schließen' },
-          ]
-        : []),
+      ...(cab || sideDoors ? doorActions(variant.startsWith('eloqr')) : []),
     ],
   };
 }
@@ -56,6 +51,7 @@ export function flatWagonPreviewMotion(
 }
 
 function previewTitle(variant: string) {
+  if (variant.startsWith('eloqr')) return 'E.L. · Oqr 129';
   if (variant.startsWith('mffeg')) return 'Mecklenburg · G II d 8';
   if (variant.startsWith('mffen')) return 'Mecklenburg · Wärmeschutzwagen';
   if (variant.startsWith('elgm')) return 'E.L. · Gm II b 3';
@@ -90,7 +86,7 @@ function previewCover(kind: string, value: string, ease: number) {
 
 function doorTypes(variant: string) {
   const sideDoors =
-    /^(mffe|bay258|bay301|seg|sax316|sax322|sax416|sax349|sax447|sax484|bay31|bay309)/.test(
+    /^(mffe|bay258|bay301|eloqr|seg|sax316|sax322|sax416|sax349|sax447|sax484|bay31|bay309)/.test(
       variant,
     );
   const saxon = variant.startsWith('sax15');
@@ -100,4 +96,17 @@ function doorTypes(variant: string) {
     saxon ||
     variant.startsWith('iid5-cab:');
   return { sideDoors, cab };
+}
+
+function doorActions(boards: boolean): PreviewSpec['states'] {
+  return [
+    {
+      value: 'doorOpen',
+      label: boards ? 'Bordwände abnehmen' : 'Seitentüren öffnen',
+    },
+    {
+      value: 'doorClosed',
+      label: boards ? 'Bordwände einsetzen' : 'Seitentüren schließen',
+    },
+  ];
 }

@@ -63,6 +63,8 @@ export const FLAT_WAGON_VARIANTS = {
     length: 8.85,
     axleBase: 4,
   },
+  eloqr: { model: 'E.L. · Oqr 2406', length: 6.042, axleBase: 2.668 },
+  'eloqr-cab': { model: 'E.L. · Oqr 2405', length: 6.212, axleBase: 2.668 },
   mffeg: { model: 'M.F.F.E. · Gm 5952', length: 9.3, axleBase: 4.5 },
   'mffeg-cab': { model: 'M.F.F.E. · Gm 5951', length: 10.1, axleBase: 4.5 },
   mffen: {

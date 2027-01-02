@@ -1,3 +1,4 @@
+import { isElAb3 } from '../shared/coach-templates';
 import { barrelRoofHeight, roofEndCap } from './compartment-coach-roof-profile';
 import { box, surface, tube } from './platform-primitives';
 import { point } from './modular/assembly';
@@ -5,11 +6,38 @@ import type { CoachLivery } from './compartment-coach-spec';
 import { coachPart, coachColor, coachDoorX } from './compartment-coach-spec';
 
 export function coachRoofs(variant: CoachLivery) {
+  if (isElAb3(variant)) return gastellRoof();
   return [
     coachPart('roof', barrel(-5.38, 4.44, 1.52, 3.36, 0.28)),
     coachPart('clerestory', clerestory(variant)),
     coachPart('clerestory-roof', barrel(-5.38, 4.44, 0.57, 3.92, 0.06)),
     coachPart('brake-cab-roof', cabRoof()),
+  ];
+}
+function gastellRoof() {
+  return [
+    coachPart(
+      'roof',
+      barrel(-5.38, 4.44, 1.52, 3.36, 0.28).map((s) => ({
+        ...s,
+        color: 0x99978c,
+      })),
+    ),
+    coachPart(
+      'vents',
+      Array.from({ length: 5 }, (_, i) =>
+        tube(
+          point(coachDoorX(i), 0, 3.63),
+          point(coachDoorX(i), 0, 3.74),
+          0.065,
+          0x303b32,
+        ),
+      ),
+    ),
+    coachPart(
+      'brake-cab-roof',
+      cabRoof().map((s) => ({ ...s, color: 0x99978c })),
+    ),
   ];
 }
 function barrel(

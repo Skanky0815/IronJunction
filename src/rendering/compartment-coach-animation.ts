@@ -46,14 +46,14 @@ export function createAnimatedCompartmentCoach(
   angle: number,
   side: boolean,
   length: number,
-  vehicleNumber?: string,
+  number?: string,
 ) {
   const object = new Container(),
     palette = coachPalette(materials);
   const parts = placedCoachParts(variant, angle, length);
   const moving = movingLayers(variant, angle, side, length, palette, parts);
   addLayers(object, moving);
-  addCoachLettering(object, variant, angle, side, length, false, vehicleNumber);
+  addCoachLettering(object, variant, angle, side, length, false, number);
   object.label = `vehicle:compartment-coach:${variant}${side ? ':side' : ''}`;
   motions.set(object, moving);
   updateCoachMotion(object, {

@@ -52,9 +52,11 @@ function dimensions(cab: boolean) {
   };
 }
 const axle = (plain.axleBase ?? 4) / 2;
+import { GOE_V } from '../shared/regional-studies';
 export const isA8 = (v: Pick<Vehicle, 'model' | 'kind'>) =>
   v.kind === 'wagon' &&
-  (v.model === plain.model ||
+  (v.model === GOE_V ||
+    v.model === plain.model ||
     v.model === braked.model ||
     !!saxA8Style(v.model));
 export const a8TrackPose = (s: GameState, v: Vehicle) =>
@@ -176,8 +178,19 @@ function bodyParts(cab: boolean, motion: A8Motion) {
   }));
 }
 
-function saxonPaint(parts: Part[], model: string) {
+function regionalPaint(parts: Part[], model: string) {
   const style = saxA8Style(model);
+  if (model === GOE_V)
+    return parts.map((part) => ({
+      ...part,
+      shapes: part.shapes.map((s) =>
+        s.material === 'wagonWood' ||
+        s.color === 0x82412c ||
+        s.color === 0x904933
+          ? { ...s, color: s.color === 0x82412c ? 0x73352a : 0x934939 }
+          : s,
+      ),
+    }));
   if (!style) return parts;
   const dark = style.key === 'saxV87';
   return parts.map((part) => ({
@@ -213,7 +226,7 @@ export function placedA8(
     ...(loaded ? flock(dimensions(cab).shift) : []),
     ...(cab ? cabParts() : []),
   ];
-  return placeAssembly({ id: 'v', parts: saxonPaint(parts, model) }, {});
+  return placeAssembly({ id: 'v', parts: regionalPaint(parts, model) }, {});
 }
 
 export function a8Plates(

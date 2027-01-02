@@ -66,6 +66,13 @@ function describeRegionalSheet(sheet: string | null) {
   describeOtherSheet(sheet);
 }
 function describeOtherSheet(sheet: string | null) {
+  if (sheet === 'eloqr') {
+    document.querySelector('.toolbar > span')!.textContent =
+      'E.L. · Oqr 2406 und 2405';
+    document.querySelector('footer')!.textContent =
+      'Goossens · 1871/72 · links ohne Bremse, rechts mit Bremsstand · 10 t · REF Stellwerk';
+    return;
+  }
   if (sheet?.startsWith('sax')) {
     document.querySelector('.toolbar > span')!.textContent =
       sheet === 'sax349'
@@ -84,6 +91,9 @@ function describeOtherSheet(sheet: string | null) {
       '40700 ohne Bremserhaus · 8,50 m / 40501 mit Bremserhaus · 8,80 m · 4,70 m Achsstand · REF Stellwerk';
     return;
   }
+  describeBavarian(sheet);
+}
+function describeBavarian(sheet: string | null) {
   const gable = sheet === 'bay309';
   document.querySelector('.toolbar > span')!.textContent = gable
     ? 'Bayern · Ostbahnwagen mit Giebelbalken · Blatt 309'

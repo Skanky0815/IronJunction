@@ -12,7 +12,12 @@ import {
   prussianRoof,
 } from './prussian-platform-coach';
 import { bayRoofColor } from './bay-express-roof';
-import { threeAxle, type ThreeAxle } from '../shared/three-axle-coaches';
+import { salonParts } from './old-salon';
+import {
+  threeAxle,
+  isSaloon,
+  type ThreeAxle,
+} from '../shared/three-axle-coaches';
 import { point as p, type Part } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
 import { expressPart, EXPRESS as E } from './express-coach-spec';
@@ -32,6 +37,7 @@ type PlatformBody = {
   pivot?: number;
 };
 export function regionalCoach(key: ThreeAxle, body?: PlatformBody): Part[] {
+  if (isSaloon(key)) return salonParts(key);
   const car = threeAxle[key],
     pr = isPrussianPlatform(key);
   const end = coachLayoutX(car.length, E.doorBayStart);

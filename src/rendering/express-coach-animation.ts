@@ -105,8 +105,14 @@ function addStaticBody(object: Container, e: Entry) {
 }
 
 function finishExpress(object: Container, e: Entry, vehicleNumber?: string) {
-  if (e.variant === 'badPw06')
-    e.van = attachBadVan(object, e.angle, e.sideView, vehicleNumber);
+  if (e.variant === 'badPw06' || e.variant === 'elPp04')
+    e.van = attachBadVan(
+      object,
+      e.angle,
+      e.sideView,
+      vehicleNumber,
+      e.variant === 'elPp04',
+    );
   updateExpressMotion(object, { door: 0, side: 1 });
   if (!e.gpu) e.drawing.cacheAsTexture({ resolution: 64, antialias: true });
   expressLettering(object, e.variant, e.angle, e.sideView, vehicleNumber);

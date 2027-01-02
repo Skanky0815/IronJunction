@@ -6,6 +6,7 @@ import {
   type ThreeAxle,
 } from '../shared/three-axle-coaches';
 import { saxCoaches, isSaxCoach, type SaxCoach } from '../shared/sax-express';
+import { salonPreview as oldSalonPreview } from './oldenburg-coaches';
 import { wagonVehicle } from '../simulation/wagon-vehicles';
 import { wagonClasses } from '../simulation/wagon-classes';
 import type { Vehicle } from '../shared/types';
@@ -45,6 +46,7 @@ export const middlePreview = () => preview('sax959');
 export function studyCoach(key: ThreeAxle | 'sax122'): Vehicle {
   if (key === 'mffed3i') return schwerinVehicle(key);
   if (key === 'sax122') return preview(key);
+  if (key === 'old90' || key === 'old91') return oldSalonPreview(key);
   const spec = threeAxle[key];
   return wagonVehicle(
     wagonClasses.find((w) => w.key === key)!,

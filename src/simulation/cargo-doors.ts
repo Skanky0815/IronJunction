@@ -1,4 +1,5 @@
 import { rostockKeys } from '../shared/rostock-tank';
+import { oldPost } from '../shared/bay-local-spec';
 import { saxonTankKeys } from '../shared/saxon-tanks';
 import { nmKeys } from '../shared/saxon-n';
 import { a1Keys } from '../shared/saxon-a1';
@@ -11,7 +12,12 @@ import { occupiedSection } from './loading-zones';
 import { occupancy, vehiclePoses } from './track';
 import { wagonClass } from './wagon-classes';
 
-export type CargoDoors = { door: number; doorSide: number; tar?: boolean };
+export type CargoDoors = {
+  door: number;
+  doorSide: number;
+  tar?: boolean;
+  room?: 1 | -1;
+};
 export const CARGO_DOOR_SECONDS = 3;
 export const CLOSED_CARGO_DOORS: CargoDoors = { door: 0, doorSide: 0 };
 
@@ -28,6 +34,8 @@ export function cargoDoorOpening(o: CargoOrder) {
 }
 
 const unloadOnly = [
+  'el425',
+  'el449',
   'bay310',
   'bay310hoch',
   'bay309',
@@ -37,6 +45,8 @@ const unloadOnly = [
   'seg',
   'segcab',
   'sax416',
+  'eloqr',
+  'eloqrcab',
   'sax447',
   'sax416cab',
   'sax447cab',
@@ -58,10 +68,12 @@ const loadingDoors = [
   'v',
   'vcab',
   ...saxA8Keys,
+  'goe16614',
   'sax322',
   'sax316',
   'sax316gm98',
   'sax316gm00',
+  'elMan',
   'mffeg',
   'mffegcab',
   'mffen',
@@ -96,6 +108,7 @@ const loadingDoors = [
   'wueGep',
   'prPwi99',
   'prPPost86',
+  'oldPost',
   'gwl',
   'post',
   'post4u',
@@ -154,6 +167,9 @@ export function cargoDoorStates(s: GameState): Map<string, CargoDoors> {
       );
     states.set(o.vehicleId, {
       door: cargoDoorOpening(o),
+      ...(s.vehicles[o.vehicleId].model === oldPost.name
+        ? { room: o.commodity === 'Post' ? 1 : -1 }
+        : {}),
       ...(o.commodity === 'Teer' ? { tar: true } : {}),
       doorSide: roof ? 0 : doorSide,
     });

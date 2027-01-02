@@ -1,3 +1,4 @@
+import { oldPost } from '../shared/bay-local-spec';
 import { bayMixed } from '../shared/bay-mixed';
 import { prCompartments, prLocal } from '../shared/pr-local';
 import { bayPost, gwl, localModels } from '../shared/bay-local-spec';
@@ -28,7 +29,11 @@ export function foldedBridge() {
 }
 
 function hasPassage(model: string, end: number) {
-  if (model === bayMixed.bayNmi.name || model === bayMixed.bayNwl.name)
+  if (
+    model === oldPost.name ||
+    model === bayMixed.bayNmi.name ||
+    model === bayMixed.bayNwl.name
+  )
     return false;
   if (Object.values(prCompartments).some((c) => c.name === model)) return false;
   return (

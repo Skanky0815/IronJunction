@@ -6,12 +6,13 @@ import { isAdditionalPrussian, studyFor } from '../shared/prussian-three-axle';
 import { platformLettering } from './prussian-three-axle-drawing';
 import {
   isBadExpress,
-  badExpress,
+  regionalExpress as badExpress,
   badCompartments,
   type BadExpress,
 } from '../shared/bad-express';
 import { emblemX } from './prussian-platform-coach';
-import { threeAxle, isThreeAxle } from '../shared/three-axle-coaches';
+import { salonSigns } from './old-salon';
+import { threeAxle, isThreeAxle, isSaloon } from '../shared/three-axle-coaches';
 import {
   isSaxCoach,
   saxCoaches,
@@ -51,7 +52,7 @@ export function expressLettering(
     return schwerinLettering(object, variant, angle, sideView, vehicleNumber);
   if (isDining(variant) || isCiwlStudy(variant))
     return diningSigns(object, variant, angle, sideView, vehicleNumber);
-  if (variant === 'badPw06') return;
+  if (variant === 'badPw06' || variant === 'elPp04') return;
   if (isBadExpress(variant))
     return badLettering(object, variant, angle, sideView, vehicleNumber);
   if (isAdditionalPrussian(variant))
@@ -209,6 +210,7 @@ function regionalLabels(
   sideView: boolean,
   vehicleNumber?: string,
 ) {
+  if (isSaloon(variant)) return salonSigns(object, variant, angle, sideView);
   const pr = variant === 'pr1184';
   const y = pr ? 1.495 : 1.555;
   const legends = wagonLegends(object, angle, sideView, regionalPlate(pr, y));
@@ -304,8 +306,8 @@ function badLettering(
 ) {
   const serial = number?.match(/\d+$/)?.[0] ?? badExpress[v].number;
   const legends = wagonLegends(car, angle, flat, {
-    mark: 'baden',
-    x: 0,
+    mark: v === 'oldABC' ? 'oldenburg' : v === 'elAbb97' ? 'elsass' : 'baden',
+    x: v === 'elAbb97' ? -0.38 : 0,
     y: 1.482,
     z: 1.65,
     height: 0.22,
@@ -320,8 +322,19 @@ function badLettering(
   legends.mount();
 }
 function badLabels(v: BadExpress, serial: string) {
+  if (v === 'oldABC')
+    return [
+      [serial, 0, 1.46, 0.136, 0xeee4cd],
+      ...badCompartments(v).flatMap(({ x, grade }, i, b) =>
+        b[i - 1]?.grade === grade
+          ? []
+          : [[String(grade), x, 1.84, 0.2, 0xf5ebca] as Legend],
+      ),
+    ] as Legend[];
   const labels: Legend[] = [
-    ['BADEN', -0.49, 1.64, 0.11, 0xe6ddbb],
+    ...(v === 'elAbb97'
+      ? []
+      : [['BADEN', -0.49, 1.64, 0.11, 0xe6ddbb] as Legend]),
     [serial, 0.47, 1.64, 0.12, 0xe6ddbb],
     ...badCompartments(v).flatMap(({ x, grade }, i, all): Legend[] =>
       i === 0 || i === all.length - 1 || i === (grade === 3 ? 3 : 2)

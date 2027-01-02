@@ -1,4 +1,7 @@
-import { badExpress, badExpressKeys } from '../shared/bad-express';
+import {
+  regionalExpress as badExpress,
+  regionalExpressKeys,
+} from '../shared/bad-express';
 import { threeAxle } from '../shared/three-axle-coaches';
 import {
   sax122,
@@ -21,7 +24,7 @@ const threeKeys = Object.keys(threeAxle) as (keyof typeof threeAxle)[];
 export function expressVehicleVariant(
   v: Pick<Vehicle, 'model'>,
 ): ExpressModel | undefined {
-  const bad = badExpressKeys.find((k) => badExpress[k].model === v.model);
+  const bad = regionalExpressKeys.find((k) => badExpress[k].model === v.model);
   if (bad) return bad;
   const regional = threeKeys.find((k) => threeAxle[k].model === v.model);
   if (regional) return regional;

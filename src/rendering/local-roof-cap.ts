@@ -32,27 +32,43 @@ export function gables(
       [at(end, a), at(end, b), at(end, b, 0.06), at(end, a, 0.06)],
       roofPaint,
     ),
-    surface(
-      [
-        at(wall, a, 0.045),
-        at(wall, b, 0.045),
-        at(end, b, 0.045),
-        at(end, a, 0.045),
-      ],
-      roofPaint,
-    ),
+    ...(end === wall
+      ? []
+      : [
+          surface(
+            [
+              at(wall, a, 0.045),
+              at(wall, b, 0.045),
+              at(end, b, 0.045),
+              at(end, a, 0.045),
+            ],
+            roofPaint,
+          ),
+        ]),
     gableWall(wall, a, b),
   ];
 }
 
-export function roofStrips(l: number, half: number, rear = half) {
+export function roofStrips(
+  l: number,
+  half: number,
+  rear = half,
+  cabinHalfWidth = 0,
+) {
+  const edge = (i: number) =>
+    cabinHalfWidth && Math.abs(i) === 3
+      ? Math.sign(i) * cabinHalfWidth
+      : i * 0.2;
   return Array.from({ length: 16 }, (_, i) => {
-    const a = (i - 8) * 0.2,
-      b = a + 0.2;
-    const at = (x: number, y: number) => p(x, y, roofZ(y));
+    const a = edge(i - 8),
+      b = edge(i - 7);
+    const inset =
+      cabinHalfWidth > 0 && a >= -cabinHalfWidth && b <= cabinHalfWidth;
+    const end = cabinHalfWidth ? half : l;
     return [
-      surface([at(-l, a), at(l, a), at(l, b), at(-l, b)], roofPaint),
-      ...[-1, 1].flatMap((e) => gables(e, l, e < 0 ? rear : half, a, b)),
+      surface([at(-l, a), at(end, a), at(end, b), at(-l, b)], roofPaint),
+      ...gables(-1, l, rear, a, b),
+      ...(inset ? [] : gables(1, end, half, a, b)),
     ];
   }).flat();
 }

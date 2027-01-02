@@ -8,15 +8,15 @@ import {
 import { MAINTENANCE } from '../../src/simulation/maintenance';
 import { STATION_LINES, lineId } from '../../src/levels/network/station-graph';
 
-it('plant 84 Reisezüge mit denselben Garnituren am Folgetag', () => {
+it('plant 86 Reisezüge mit denselben Garnituren am Folgetag', () => {
   const duties = passengerPlan(SERVICE_START);
   const runs = duties.flatMap((d) => d.runs);
-  expect(new Set(runs.map((r) => r.path.number)).size).toBe(84);
+  expect(new Set(runs.map((r) => r.path.number)).size).toBe(86);
   expect(
     ['P', 'S', 'D'].map(
       (k) => runs.filter((r) => r.path.category === k).length,
     ),
-  ).toEqual([72, 4, 8]);
+  ).toEqual([72, 4, 10]);
   const ids = duties.flatMap((d) => d.runs[0].vehicles.map((v) => v.id));
   expect(new Set(ids).size).toBe(ids.length);
   const next = passengerPlan(DAY + SERVICE_START).flatMap((d) => d.runs);
@@ -83,4 +83,27 @@ it('trennt Reisezüge auf eingleisigen Abschnitten und je Richtung auf Doppelgle
       tracks.set(key, slots);
     }
   }
+});
+
+it('führt den Oldenburger Sonderzug mit festen Nummern und ohne Pendlerplätze', () => {
+  const duty = passengerPlan(0).find((d) => d.runs[0].path.number === 209)!;
+  const [out, back] = duty.runs;
+  expect(out.vehicles.map((v) => v.number)).toEqual(['P 4.2 · 175', '1', '26']);
+  expect(back.path.number).toBe(210);
+  expect(back.vehicles.map((v) => v.number)).toEqual([
+    'P 4.2 · 175',
+    '26',
+    '1',
+  ]);
+  for (const v of out.vehicles.slice(1))
+    expect(v).toMatchObject({
+      capacity: 0,
+      load: 0,
+      administration: 'oldenburg',
+    });
+  expect(
+    duty.runs.map(
+      (r) => r.path.calls.find((c) => c.id === 'westhafen')!.arrival,
+    ),
+  ).toEqual([45600, 58500]);
 });

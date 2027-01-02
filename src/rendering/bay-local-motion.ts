@@ -1,3 +1,4 @@
+import { slideGci, gciTravel } from './el-gci';
 import { bridgeParts, isBridge, sameBridges } from './local-gangway';
 import type { ExpressGangways } from './express-coach-gangway';
 import { POCKET_TRAVEL } from './pocket-end-door';
@@ -80,7 +81,13 @@ function movingParts(parts: PlacedPart[], motion: LocalMotion) {
   return motion.loaded
     ? doors.concat(
         parts
-          .filter((p) => p.id.startsWith('local:parcels:'))
+          .filter((p) =>
+            p.id.startsWith(
+              motion.cargo?.room
+                ? 'local:parcels:old:' + motion.cargo.room + ':'
+                : 'local:parcels:',
+            ),
+          )
           .slice(0, motion.parcels),
       )
     : doors;
@@ -114,6 +121,7 @@ function changedDoors(motion: LocalMotion, old?: LocalMotion) {
     motion.loaded !== old.loaded ||
     motion.parcels !== old.parcels ||
     !sameBridges(motion.bridges, old.bridges) ||
+    motion.cargo?.room !== old.cargo?.room ||
     motion.cargo?.door !== old.cargo?.door ||
     motion.cargo?.doorSide !== old.cargo?.doorSide
   );
@@ -145,6 +153,12 @@ function paint(m: Moving, motion: LocalMotion) {
 export function updateLocal(car: Container, motion: LocalMotion) {
   const m = moving.get(car);
   if (!m) return false;
+  if (changedDoors(motion, m.last))
+    slideGci(
+      car,
+      motion.cargo?.door ?? motion.door,
+      motion.cargo?.doorSide ?? motion.doorSide,
+    );
   return m.gpu ? gpuScope(() => paint(m, motion)) : paint(m, motion);
 }
 
@@ -163,6 +177,7 @@ function paintFlat(m: Moving, motion: LocalMotion) {
 }
 
 function cargoLeaf(p: PlacedPart, cargo: CargoDoors) {
+  if (cargo.room && !p.id.endsWith(':' + cargo.room)) return p;
   const [, kind, end, side] = p.id.split(':');
   if ((cargo.doorSide && Number(end) !== cargo.doorSide) || !cargo.door)
     return p;
@@ -171,7 +186,7 @@ function cargoLeaf(p: PlacedPart, cargo: CargoDoors) {
       ...p,
       angle: p.angle - (Number(end) * Number(side) * cargo.door * Math.PI) / 2,
     };
-  const dx = side ? Number(side) * 1.25 : -1.59;
+  const dx = side === 'gci' ? gciTravel : side ? Number(side) * 1.25 : -1.59;
   return {
     ...p,
     position: transform(point(dx * cargo.door), p.position, p.angle),

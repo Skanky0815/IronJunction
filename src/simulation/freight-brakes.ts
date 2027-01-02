@@ -1,6 +1,6 @@
 import { privateWagon } from '../shared/private-wagons';
 import { a1Keys } from '../shared/saxon-a1';
-import { releasedPlatforms } from '../shared/bay-local-spec';
+import { localModels } from '../shared/bay-local-spec';
 import type { GameState, Vehicle } from '../shared/types';
 import { wagonClass } from './wagon-classes';
 import { freightOrigin, type FreightOrigin } from './freight-direction';
@@ -36,6 +36,7 @@ const HAND_BRAKES: Record<string, [number, number]> = {
   saxV87: [0, 10],
   xcab: [0, 8],
   xplatform: [8, 0],
+  mffe4920: [6, 0],
   gml: [0, 0],
   gmlcab: [0, 10],
   fischwagen: [0, 10],
@@ -77,6 +78,8 @@ const HAND_BRAKES: Record<string, [number, number]> = {
   bay258cab: [0, 10],
   bay301: [0, 0],
   bay301cab: [0, 10],
+  el425: [0, 12],
+  el449: [16, 0],
   elgm: [0, 0],
   elgmcab: [0, 10],
   sax316gm: [0, 0],
@@ -87,6 +90,8 @@ const HAND_BRAKES: Record<string, [number, number]> = {
   sax484cab: [8, 0],
   sax349: [0, 0],
   sax484: [0, 0],
+  eloqr: [0, 0],
+  eloqrcab: [8, 0],
   sax447cab: [8, 0],
   sax447: [0, 0],
   bay313: [0, 0],
@@ -109,14 +114,21 @@ const HAND_BRAKES: Record<string, [number, number]> = {
   bay243: [10, 10],
   pwg: [10, 10],
   pw: [10, 10],
+  elPp04: [10, 10],
+  oldABC: [10, 10],
+  old91: [0, 10],
+  elAbb97: [10, 10],
   badPw06: [10, 10],
   badAB07: [10, 10],
   badC07: [10, 10],
+  el065: [0, 10],
+  el069: [0, 10],
   ab3: [0, 10],
   b3: [0, 10],
   bc3: [0, 10],
   mffec3: [0, 10],
   c3: [0, 10],
+  el073: [0, 10],
   d3: [0, 10],
   cc: [0, 10],
   sax3322: [0, 10],
@@ -140,10 +152,7 @@ const HAND_BRAKES: Record<string, [number, number]> = {
   ab4: [0, 10],
   pwpostl: [8, 8],
   ...Object.fromEntries(
-    Object.keys(releasedPlatforms).map((key) => [
-      key,
-      [10, 10] as [number, number],
-    ]),
+    Object.keys(localModels).map((key) => [key, [10, 10] as [number, number]]),
   ),
   gwl: [8, 8],
   pwpost: [10, 10],
@@ -154,33 +163,41 @@ const HAND_BRAKES: Record<string, [number, number]> = {
 };
 const HAND_ONLY = new Set(['pw', 'gwl']);
 
+const autoGoods = new Set(['bayNmi', 'bayNwl', 'nm276', 'gk372']);
+function hasStand(key?: string) {
+  return (
+    !!key &&
+    (a1Keys.includes(key) ||
+      [
+        'xplatform',
+        'mffe4920',
+        'eloqrcab',
+        'el449',
+        'sax447cab',
+        'sax349cab',
+        'sax484cab',
+      ].includes(key) ||
+      (key !== 'oldPost' && Object.hasOwn(localModels, key)))
+  );
+}
 export function brakeEquipment(v: BrakeVehicle) {
   const c = wagonClass(v.model);
   const hand = c && HAND_BRAKES[c.key];
   const tank = privateWagon(v.model);
-  const handWeight = tank?.braked ? 10 : (hand?.[Number(v.brakeCab)] ?? 0);
+  const handWeight = tank?.braked
+    ? 10
+    : (hand?.[Number(v.brakeCab)] ?? (c && v.brakeCab ? 10 : 0));
   const automaticWeight =
     v.kind === 'locomotive'
       ? v.weight * 0.6
       : (c?.group === 'Person' && !HAND_ONLY.has(c.key)) ||
-          c?.key === 'bayNmi' ||
-          c?.key === 'bayNwl' ||
-          c?.key === 'nm276' ||
-          c?.key === 'gk372'
+          autoGoods.has(c?.key ?? '')
         ? v.weight * 0.8
         : 0;
   return {
     handWeight,
     automaticWeight,
-    openStand:
-      (tank?.stand === 'hand' ||
-        a1Keys.includes(c?.key ?? '') ||
-        c?.key === 'xplatform' ||
-        c?.key === 'sax447cab' ||
-        c?.key === 'sax349cab' ||
-        c?.key === 'sax484cab' ||
-        (!!c && Object.hasOwn(releasedPlatforms, c.key))) &&
-      !v.brakeCab,
+    openStand: (tank?.stand === 'hand' || hasStand(c?.key)) && !v.brakeCab,
     axles: c?.axles ?? 0,
   };
 }

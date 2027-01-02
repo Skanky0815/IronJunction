@@ -1,8 +1,9 @@
+import { wagonStarts } from './wagon-number-starts';
 import { mffeNumber } from './wagon-classes-mffe';
 import { baySheetNumber } from './wagon-classes-bay-sheets';
 import { mixedNumber } from '../shared/bay-mixed';
 import { milkNumber, milkSoldOut } from './milk-wagons';
-import { elGmNumber } from './wagon-classes-el';
+import { elKey, elNumber } from './wagon-classes-el';
 import { a2Number, numberedOrder } from '../shared/a2';
 import { regionalNumber } from '../shared/t3-regional';
 import { oldenburgNumber } from '../shared/oldenburg-numbers';
@@ -17,8 +18,9 @@ import { saxA6Number } from '../shared/saxon-a6';
 import { saxA8Style } from '../shared/saxon-a8';
 import { saxSsmlStyle } from '../shared/ssml-geometry';
 import { saxonTankNumber } from '../shared/saxon-tanks';
-import { badExpressKeys, badExpress } from '../shared/bad-express';
+import { regionalExpressKeys } from '../shared/bad-express';
 import {
+  elCompartmentKeys,
   isPrussianCc,
   fourAxleCompartments,
   twoAxleCompartments,
@@ -29,7 +31,11 @@ import { WT5, wt5Number } from '../shared/wt5-geometry';
 import { ciwlKeys } from '../shared/ciwl-studies';
 import { diningKeys } from '../shared/dining-coaches';
 import { corridorSerial } from '../shared/corridor-coach-templates';
-import { threeAxle, isThreeAxle } from '../shared/three-axle-coaches';
+import {
+  threeAxle,
+  isThreeAxle,
+  regularThreeKeys,
+} from '../shared/three-axle-coaches';
 import { isSaxCoach, saxCoaches } from '../shared/sax-express';
 import { saxonRows } from './locomotive-rows-p';
 import { passengerNumber } from '../shared/p42-family';
@@ -69,6 +75,7 @@ function offer(
   return { model, kind, label, price: purchase, upkeep, suppliers };
 }
 const PERSON_OFFERS = [
+  ...elCompartmentKeys,
   'ab3',
   'b3',
   'bc3',
@@ -89,13 +96,13 @@ const PERSON_OFFERS = [
   'post4u',
   ...fourAxleCompartments,
   ...twoAxleCompartments,
-  ...badExpressKeys,
+  ...regionalExpressKeys,
   ...Object.keys(bayCars),
   ...Object.keys(localCars),
   ...Object.keys(releasedPlatforms),
   'sax09',
   'sax10',
-  ...Object.keys(threeAxle),
+  ...regularThreeKeys,
   'sax503',
   'sax122',
   'sax250',
@@ -170,24 +177,6 @@ function saxonNumber(key: keyof typeof saxCoaches, serial: number) {
   if (key === 'sax961' && serial > 3) return 965 + 2 * (serial - 4);
   return Number(saxCoaches[key].number) + serial - 1;
 }
-const wagonStarts: Partial<Record<string, number>> = {
-  saxRm12: 47072,
-  saxRm18: 56298,
-  ...Object.fromEntries(
-    Object.entries({ ...releasedPlatforms, ...badExpress }).map(([id, c]) => [
-      id,
-      Number(c.number),
-    ]),
-  ),
-  bb18: 218,
-  saxAB97: 101,
-  saxBC97: 1101,
-  saxBC: 1201,
-  saxAB: 201,
-  saxC13: 3501,
-  saxC95: 1785,
-  saxBC01: 1189,
-};
 const saxonNumbers: Record<string, number> = {
   sax322: 16201,
   sax316: 31501,
@@ -197,7 +186,8 @@ const saxonNumbers: Record<string, number> = {
   sax416: 33542,
 };
 function pairedNumber(c: WagonClass, p: Purchase) {
-  if (c.key.startsWith('elgm')) return elGmNumber(c.cab === 'always', p.serial);
+  if (c.key === 'goe16614') return String(16613 + p.serial);
+  if (elKey.test(c.key)) return elNumber(c.key, p.serial);
   if (c.key === 'sax316gm98' || c.key === 'sax316gm00')
     return String((c.key === 'sax316gm98' ? 14483 : 18133) + p.serial - 1);
   if (c.key === 'sax316gm' || c.key === 'sax316gmcab')

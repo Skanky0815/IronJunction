@@ -131,7 +131,7 @@ describe('Rangierer auf der Wagenbühne (#251)', () => {
     },
   );
 
-  it('kennt genau die Bauarten mit Trittanker an beiden Enden', () => {
+  it('prüft die Rangiertritte beider Richtungen und die einzige Plattform des Aussichtswagens', () => {
     for (const spec of wagonClasses)
       for (const brakeCab of wagonVariantOptions(spec).brakeCab) {
         const v = wagonVehicle(
@@ -145,7 +145,9 @@ describe('Rangierer auf der Wagenbühne (#251)', () => {
             SHUNTER_PLATFORMS.has(spec.key),
           );
           if (!stand) continue;
-          expect(stand.x * end).toBeGreaterThan(0);
+          if (spec.key === 'old91')
+            expect(stand).toEqual({ x: -4.91, y: end * 1.55, z: 0.605 });
+          else expect(stand.x * end, spec.key).toBeGreaterThan(0);
           for (const facing of [-1, 1] as const) {
             const rider = mountedShunter(stand, facing, rideStyle(v, end));
             const head = rider.find((p) => p.id.endsWith(':head'))!;

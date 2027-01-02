@@ -138,18 +138,24 @@ export const prReleased = {
 export const prCompartment91Keys = Object.keys(
   prCompartment91,
 ) as (keyof typeof prCompartment91)[];
-export const prCompartments = { ...prFirst83, ...prNext83, ...prCompartment91 };
+export const oldC = compartment(
+  'C old 10/13 · Oldenburg',
+  '2762',
+  7,
+  13.7,
+  0.76,
+);
+const prBays = { ...prFirst83, ...prNext83, ...prCompartment91 };
+export const prCompartments = { ...prBays, oldC };
 export type CompartmentKey = keyof typeof prCompartments;
-export const prCompartmentKeys = Object.keys(
-  prCompartments,
-) as CompartmentKey[];
+export const prCompartmentKeys = Object.keys(prBays) as (keyof typeof prBays)[];
 export const prCompartment = (key: string): key is CompartmentKey =>
   Object.hasOwn(prCompartments, key);
 export function bayRadius(k: CompartmentKey) {
   const xs = prCompartments[k].centers;
   return (xs[1] - xs[0]) / 2;
 }
-export const prLocal = prReleased;
+export const prLocal = { ...prReleased, oldC };
 export const prVan = (key: string) => key === 'prPwi99' || key === 'prPPost86';
 export const prDoorX = (model: string) =>
   model === prLocal.prPwi99.name

@@ -1,5 +1,6 @@
+import { regionalGoods } from './wagon-classes-regional';
 import { milkWagons } from './milk-wagons';
-import { elCoveredWagons } from './wagon-classes-el';
+import { elCoveredWagons, elHoppers, elOpenWagons } from './wagon-classes-el';
 import { A2_MODEL } from '../shared/a2';
 import { saxonN } from '../shared/saxon-n';
 import { a1Wagons } from './wagon-classes-a1';
@@ -197,6 +198,8 @@ export const goodsWagons: WagonDraft[] = [
   ...sax416Wagons,
   ...saxonCoveredWagons,
   ...elCoveredWagons,
+  ...elOpenWagons,
+  ...elHoppers,
   ...sax349Wagons,
   ...saxonOpenWagons,
   bay349WagonClass,
@@ -208,6 +211,7 @@ export const goodsWagons: WagonDraft[] = [
   ...bolsterWagons,
   ...bay339Wagons,
   a8(false),
+  ...regionalGoods(a8(false)),
   a8(true),
   ...saxA8Styles.map(({ key, number, model }) => ({
     ...a8(true),

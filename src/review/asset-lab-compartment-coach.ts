@@ -3,6 +3,7 @@ import {
   coachCurveDefaults,
   coachCurveTrack,
 } from './asset-lab-coach-curve';
+import { isElAb3, elAb3 } from '../shared/coach-templates';
 import { Container } from '../rendering/scene';
 import {
   createAnimatedCompartmentCoach,
@@ -19,9 +20,13 @@ import type { Definition } from './asset-lab-catalogue';
 import type { LabAsset, LabState } from './asset-lab-state';
 import type { LabView } from './asset-lab-drawing';
 
+const d3Setup = () =>
+  new URLSearchParams(location.search).get('setup') === 'el-d3';
+const gastellSetup = () =>
+  new URLSearchParams(location.search).get('setup') === 'el-ab3';
 export const compartmentCoachSetup = () =>
   typeof location !== 'undefined' &&
-  ['abteilwagen', 'abteilwagen-kurve'].includes(
+  ['el-d3', 'el-ab3', 'abteilwagen', 'abteilwagen-kurve'].includes(
     new URLSearchParams(location.search).get('setup') ?? '',
   );
 export const compartmentCoachZoom = () =>
@@ -51,21 +56,33 @@ function coachPrototype(variant: string) {
   const c = wagonClasses.find((c) => c.key === variant)!;
   return wagonVehicle(c, {
     id: `lab-abteilwagen-${variant}`,
-    number: COACH_LIVERIES[variant as CoachLivery].label,
+    number:
+      variant === 'el073'
+        ? '1204'
+        : isElAb3(variant)
+          ? elAb3[variant].number
+          : COACH_LIVERIES[variant as CoachLivery].label,
     owner: 'Grafikvorschau',
   });
 }
 export function compartmentCoachDefaults(): LabAsset[] {
   if (coachCurveSetup()) return coachCurveDefaults();
-  return Object.keys(COACH_LIVERIES).flatMap((variant, i) =>
-    [false, true].map((side) => ({
-      id: `${String.fromCharCode(65 + i)}0${side ? 2 : 1}`,
-      kind: `coach-${side ? 'side' : 'model'}:${variant}`,
-      x: side ? 8 : -8,
-      y: -16 + i * 8,
-      angle: side ? 0 : Math.PI / 9,
-    })),
-  );
+  const el = gastellSetup() || d3Setup();
+  return Object.keys(COACH_LIVERIES)
+    .filter((k) =>
+      d3Setup()
+        ? k === 'd3' || k === 'el073'
+        : k !== 'el073' && isElAb3(k) === el,
+    )
+    .flatMap((variant, i) =>
+      [false, true].map((side) => ({
+        id: `${String.fromCharCode(65 + i)}0${side ? 2 : 1}`,
+        kind: `coach-${side ? 'side' : 'model'}:${variant}`,
+        x: side ? 8 : -8,
+        y: (el ? -4 : -16) + i * 8,
+        angle: side ? 0 : Math.PI / 9,
+      })),
+    );
 }
 export function drawLabCompartmentCoach(
   view: LabView,
@@ -111,6 +128,20 @@ function coachDrawing(view: LabView, asset: LabAsset) {
 }
 export function describeCompartmentCoach() {
   if (!compartmentCoachSetup()) return;
+  if (d3Setup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'D3 · Ib 11 · IV. Klasse';
+    document.querySelector('footer')!.textContent =
+      'A · E.L. 1204 · de Dietrich 1907   B · Preußen 2525 · vereinfachte Fensterteilung';
+    return;
+  }
+  if (gastellSetup()) {
+    document.querySelector('.toolbar > span')!.textContent =
+      'E.L. · AB3 · Gastell';
+    document.querySelector('footer')!.textContent =
+      'A · Nr. 887 · 8,90 m Achsstand   B · Nr. 913 · 9,30 m Achsstand';
+    return;
+  }
   document.querySelector('.toolbar > span')!.textContent =
     'Abteilwagen · gemeinsamer Baukasten · Längen nach Fahrzeugkatalog · 3 Achsen · Oberlichtdach';
   document.querySelector('footer')!.textContent = coachCurveSetup()

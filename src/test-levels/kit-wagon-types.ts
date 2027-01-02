@@ -43,6 +43,21 @@ const coaches = (
 
 const marked = (type: WagonType): WagonType => ({ ...type, e2e: true });
 
+const regionalTypes = [
+  goods('eloqr', 'Oqr · E.L.', ['eloqr', 'eloqrcab'], ['Kohle']),
+  goods('el-talbot', 'Talbot · E.L.', ['el425', 'el449'], ['Eisenerz']),
+  goods('goe16614', 'Venmz · Oldenburg', ['goe16614'], ['Kleinvieh']),
+  goods('mffe4920', 'X · Mecklenburg', ['mffe4920'], ['Schotter']),
+  goods('el-man', 'Gci · MAN', ['elMan'], ['Stückgut']),
+  coaches('el-dietrich', 'Gci · de Dietrich', ['elDietrich'], 'T 11'),
+  coaches('el-abteil', 'AB3 und D3 · E.L.', ['el065', 'el069', 'el073'], 'P 8'),
+  coaches('el-abbu', 'ABBü · E.L.', ['elAbb97'], 'P 8'),
+  coaches('el-ppu', 'PPü · E.L.', ['elPp04'], 'P 8', ['Gepäck']),
+  coaches('old-c', 'C · Oldenburg', ['oldC'], 'T 11'),
+  coaches('old-abc', 'ABC4ü · Oldenburg', ['oldABC'], 'P 8'),
+  coaches('old-salon', 'Salon3 · Oldenburg', ['old90', 'old91'], 'P 8'),
+  coaches('old-post', 'PwPost · Oldenburg', ['oldPost'], 'T 11', ['Post']),
+];
 export const WAGON_TYPES: WagonType[] = [
   marked(goods('g', 'G 10', ['g'], ['Stückgut'])),
   goods('gml', 'Gml', ['gml', 'gmlcab'], ['Stückgut']),
@@ -351,4 +366,5 @@ export const WAGON_TYPES: WagonType[] = [
   coaches('pw4', 'Pw4ü und Pw4', ['pw4u', 'pw4', 'sax241a', 'sax241b'], 'P 8', [
     'Gepäck',
   ]),
+  ...regionalTypes,
 ];

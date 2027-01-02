@@ -8,7 +8,12 @@ import { coachBody } from './compartment-coach-body';
 import { coachRoofs } from './compartment-coach-roof';
 import { coachChassis } from './compartment-coach-chassis';
 import { coachEnds } from './compartment-coach-ends';
-import type { CoachLivery } from './compartment-coach-spec';
+import {
+  COACH,
+  COACH_LIVERIES,
+  doorCenter,
+  type CoachLivery,
+} from './compartment-coach-spec';
 
 export function coachParts(variant: CoachLivery) {
   const parts: Part[] = [
@@ -17,7 +22,7 @@ export function coachParts(variant: CoachLivery) {
       origin: point(),
       shapes: [],
       anchors: {
-        ...coachAnchors(),
+        ...coachAnchors(variant),
         ...(variant === 'mffec3' ? boardingAnchors() : {}),
       },
     },
@@ -53,9 +58,17 @@ export function placedCoachParts(
     angle: p.angle + angle,
   }));
 }
-function coachAnchors() {
+function coachAnchors(variant: CoachLivery) {
   return {
     ...coachAttachmentAnchors(),
+    ...Object.fromEntries(
+      [-1, 1].flatMap((side) =>
+        COACH_LIVERIES[variant].classes.map((_, i) => [
+          'boarding:' + i + ':' + side,
+          point(doorCenter(i, variant), side * 1.45, COACH.floor),
+        ]),
+      ),
+    ),
     ...Object.fromEntries(
       [-1, 1].flatMap((end) => [
         [`coupling:${end}`, point(end * 5.8, 0, 1.03)],

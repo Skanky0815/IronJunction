@@ -1,8 +1,10 @@
 import { bayMixed, isMixed } from './bay-mixed';
+import { elGci, isGci } from './el-gci';
 import { summerCar, summerCars } from './saxon-summer';
 import {
   isPrLocal,
   prReleased,
+  oldC,
   prLong,
   prCovered,
   prRevised,
@@ -22,8 +24,10 @@ import {
 import { earlyCar, earlyCars } from './wue-early';
 export const gwl = { name: 'GwL Bay 96', length: 8.624, base: 4.5, half: 2.9 };
 export const isLocalVan = (model: string) =>
+  model === oldPost.name ||
   model === bayMixed.bayNmi.name ||
   model === bayMixed.bayNwl.name ||
+  model === elGci.elMan.name ||
   prDoorX(model) !== undefined ||
   model === swabianModels.wueGep.name ||
   model === gwl.name ||
@@ -162,15 +166,34 @@ export const american = (v: LocalKey) =>
   v === 'wueC72' ||
   v === 'wueGep';
 export const hingedLocal = (v: LocalKey) =>
-  v === 'bayCig' || summerCar(v) || american(v) || badenCar(v) || isPrLocal(v);
+  v === 'bayCig' ||
+  isGci(v) ||
+  summerCar(v) ||
+  american(v) ||
+  badenCar(v) ||
+  isPrLocal(v);
 export const platformBodies = {
   ...swabianModels,
   ...badenCars,
   ...prReleased,
 };
+export const oldPost = {
+  name: 'PwPost Old · vor 1897',
+  length: 8.1,
+  half: 3.4,
+  number: '43001',
+  doorOffset: 1.35,
+  centers: [] as number[],
+  lamps: [-1.6, 1.6],
+  vents: [] as number[],
+  seats: 0,
+};
 export const releasedPlatforms = {
+  oldPost,
   ...platformBodies,
+  oldC,
   ...summerCars,
+  ...elGci,
   ...bayMixed,
 };
 export type PlatformCoachKey = keyof typeof platformBodies;
@@ -179,7 +202,10 @@ export type LocalKey = keyof typeof localModels;
 export const platformBody = (v: LocalKey): v is PlatformCoachKey =>
   Object.hasOwn(platformBodies, v);
 export function localBase(v: LocalKey) {
+  if (v === 'oldPost') return 4.3;
+  if (v === 'oldC') return 8;
   if (isMixed(v)) return v === 'bayNwl' ? 7.3 : 5.5;
+  if (isGci(v)) return 5.5;
   if (summerCar(v)) return 4;
   if (v === 'badCid87') return 5.5;
   if (v === 'badCi92') return 6.5;

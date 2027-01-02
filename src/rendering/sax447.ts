@@ -232,6 +232,7 @@ function coal(s: FlatWagonSpec, load: FlatWagonLoad) {
   }));
 }
 export function sax447Plates(s: FlatWagonSpec, number?: string): WagonPlate[] {
+  if (s.variant.startsWith('eloqr')) return oqrPlates(s, number);
   if (s.el) return elPlates(s, number || (s.cab ? '33184' : '33106'));
   const base = saxonSerial[s.variant.split('-')[0]] ?? 21521;
   const serial =
@@ -244,6 +245,28 @@ export function sax447Plates(s: FlatWagonSpec, number?: string): WagonPlate[] {
       ...letterStyle(0, s.cab ? 0xf0eee0 : 0x201e1a),
     }));
   return [0, 1].flatMap((layer) => plateLayer(s, serial, layer));
+}
+function oqrPlates(s: FlatWagonSpec, number?: string): WagonPlate[] {
+  const x = -s.bodyShift,
+    style = { ...letterStyle(0, 0xeee7d3), z: 1.75 };
+  return [
+    {
+      ...style,
+      x: x - 1.74,
+      reverseX: x + 1.74,
+      mark: 'elsass',
+      height: 0.14,
+      caption: caption([number || (s.cab ? '2405' : '2406'), 'Oqr'], 0.105),
+    },
+    {
+      ...style,
+      x: x + 1.74,
+      reverseX: x - 1.74,
+      mark: null,
+      height: 0,
+      caption: caption(['10 000 kg', s.cab ? '5 470 kg' : '4 975 kg'], 0.082),
+    },
+  ];
 }
 function elPlates(s: FlatWagonSpec, serial: string): WagonPlate[] {
   const x = -s.bodyShift,

@@ -1,5 +1,6 @@
-import { schwerinModels, compartmentX } from '../shared/schwerin';
+import { schwerinModels } from '../shared/schwerin';
 import { placedCoachSeats, COACH_SEAT_HEIGHT } from './compartment-coach-seats';
+import { COACH_TEMPLATES } from '../shared/coach-templates';
 import { assemblyAnchor } from './modular/assembly';
 import type { Seating } from './seat-passengers';
 import { randomSeats } from './seat-passengers';
@@ -12,13 +13,18 @@ export function coachPassengerParts(
   count: number,
   seed: string,
   schwerin = false,
+  six = false,
 ) {
   if (!count) return [];
-  const compartments = schwerin ? [0, 2, 3, 4, 5] : COMPARTMENTS;
+  const compartments = schwerin
+    ? [0, 2, 3, 4, 5]
+    : six
+      ? [0, 2, 3, 5]
+      : COMPARTMENTS;
   const interior = placedCoachSeats(
     length,
     compartments,
-    schwerin ? compartmentX : undefined,
+    schwerin ? -1 : six ? 6 : 5,
   );
   return [
     ...interior,
@@ -39,6 +45,7 @@ export const COACH_SEATING: Seating = {
       count,
       v.id,
       v.model === schwerinModels.mffec3,
+      v.model === COACH_TEMPLATES.el073.model,
     ),
 };
 

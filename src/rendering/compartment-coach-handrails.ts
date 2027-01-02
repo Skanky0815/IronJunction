@@ -1,11 +1,17 @@
 import { point } from './modular/assembly';
 import { tube } from './platform-primitives';
-import { coachDoorX as standardX, coachPart } from './compartment-coach-spec';
+import {
+  doorCenter,
+  COACH_LIVERIES,
+  type CoachLivery,
+  coachPart,
+} from './compartment-coach-spec';
 export function coachHorizontalHandrails(
   side: number,
-  coachDoorX = standardX,
-  count = 5,
+  variant: CoachLivery,
+  coachDoorX = (i: number) => doorCenter(i, variant),
 ) {
+  const count = COACH_LIVERIES[variant].classes.length;
   const spans = [
     [-5.19, coachDoorX(0) - 0.425],
     ...Array.from({ length: count }, (_, i) => [

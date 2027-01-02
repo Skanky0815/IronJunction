@@ -922,14 +922,19 @@ it('zeigt je Bahnverwaltung nur besetzte Fahrzeuggruppen', () => {
   ]);
   fireEvent.click(filter.getByRole('button', { name: 'Güterwagen' }));
   fireEvent.click(screen.getByRole('button', { name: 'Oldenburg' }));
-  expect(names()).toEqual(['Lokomotiven', 'Güterwagen']);
+  expect(names()).toEqual([
+    'Lokomotiven',
+    'Reisezugwagen',
+    'Güterwagen',
+    'Postwagen',
+  ]);
   checkTotal();
   const area = within(
     screen.getByRole('region', { name: 'Fahrzeugverzeichnis' }),
   );
-  expect(counts()[1]).toBe(area.getAllByRole('article').length);
+  expect(counts()[2]).toBe(area.getAllByRole('article').length);
   expect(area.getByRole('status').textContent).toContain(
-    '1 Eintrag · 1 Ausführung',
+    '2 Einträge · 2 Ausführungen',
   );
   expect(screen.getByRole('heading', { name: 'Gm' })).toBeTruthy();
   fireEvent.click(filter.getByRole('button', { name: 'Lokomotiven' }));

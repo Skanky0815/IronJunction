@@ -1,3 +1,4 @@
+import { removablePanel } from './el-oqr';
 import { type Container } from './scene';
 import { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
@@ -28,6 +29,7 @@ type Moving = {
 const motions = new WeakMap<Container, Moving>();
 const isSpokes = (p: PlacedPart) => p.id.includes(':wheel-spokes:');
 const isAttachment = (p: PlacedPart) =>
+  removablePanel(p) ||
   p.id === 'flat:bay309:cover' ||
   p.id.startsWith('flat:cab-door:') ||
   p.id.startsWith('flat:bay309:door:') ||

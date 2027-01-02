@@ -39,6 +39,14 @@ export function flatWagonLoad(
     return v.cargo === 'Vieh' ? 'cattle' : 'empty';
   if (variant?.startsWith('sax484') && v.cargo === 'Koks')
     return { bulk: 'coke', fill: Math.min(1, v.load / 10) };
+  if (variant?.startsWith('eloqr') && v.cargo === 'Kohle')
+    return { bulk: 'coal', fill: Math.min(1, v.load / 10) };
+  return openLoad(v, variant);
+}
+function openLoad(
+  v: Pick<Vehicle, 'model' | 'load' | 'cargo'>,
+  variant: ReturnType<typeof flatWagonVariant>,
+): FlatWagonLoad {
   if (variant && /^(sax416|sax447|sax484|seg|bay309|bay31)/.test(variant)) {
     const bulk = bay310LoadKeys.find((key) => bay310Loads[key] === v.cargo);
     if (!bulk) return 'empty';
@@ -61,6 +69,7 @@ function timberLoad(
 }
 
 function wagonHeight(spec: ReturnType<typeof flatWagonSpec>) {
+  if (spec.variant.startsWith('eloqr')) return 2.3;
   if (spec.variant.startsWith('mffe')) return spec.cab ? 4.35 : 3.65;
   if (spec.variant.startsWith('bay258')) return spec.cab ? 4.255 : 3.437;
   if (spec.variant.startsWith('bay301')) return spec.cab ? 3.86 : 3.2;

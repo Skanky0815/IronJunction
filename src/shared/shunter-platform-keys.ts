@@ -1,13 +1,13 @@
 import { rostockKeys } from './rostock-tank';
 import { privateKeys } from './private-wagons';
-import { badExpressKeys } from './bad-express';
+import { regionalExpressKeys } from './bad-express';
 import { bayCars } from './bay-coach-step';
 import { localCars, releasedPlatforms } from './bay-local-spec';
 import { a1Keys } from './saxon-a1';
 import { a10Keys } from './saxon-a10';
 import { shortWagonKeys } from './saxon-a6';
 import { saxonTankKeys } from './saxon-tanks';
-import { threeAxle } from './three-axle-coaches';
+import { regularThreeKeys, salonKeys } from './three-axle-coaches';
 import { stairKeys } from './wagon-stairs';
 import { workVariants } from './work-wagon-variants';
 
@@ -31,6 +31,8 @@ export const SHUNTER_PLATFORMS = new Set([
   'seg',
   'segcab',
   'sax416',
+  'eloqr',
+  'eloqrcab',
   'sax447',
   'sax416cab',
   'sax447cab',
@@ -78,14 +80,20 @@ export const SHUNTER_PLATFORMS = new Set([
   'pfw',
   ...shortWagonKeys,
   ...workVariants.map((v) => v.key),
+  'mffe4920',
   'kessel',
   ...saxonTankKeys,
   ...rostockKeys,
   ...privateKeys,
   'v',
-
+  'goe16614',
   'ot',
+  'el425',
+  'el449',
   'fischwagen',
+  'el065',
+  'el069',
+  'el073',
   'ab3',
   'b3',
   'bc3',
@@ -111,13 +119,14 @@ export const SHUNTER_PLATFORMS = new Set([
   'saxC13',
   'saxC95',
   'saxBC01',
-  ...badExpressKeys,
+  ...regionalExpressKeys,
   ...Object.keys(bayCars),
   ...Object.keys(localCars),
   ...Object.keys(releasedPlatforms),
   'sax09',
   'sax10',
-  ...Object.keys(threeAxle),
+  ...regularThreeKeys,
+  ...salonKeys,
   'sax503',
   'sax122',
   'sax250',

@@ -1,4 +1,3 @@
-import { compartmentX } from '../../src/shared/schwerin';
 import { describe, expect, it } from 'vitest';
 import { placedCoachParts } from '../../src/rendering/compartment-coach-model';
 import {
@@ -11,7 +10,7 @@ import {
   COACH,
   COACH_LIVERIES,
   coachColor,
-  coachDoorX,
+  doorCenter,
 } from '../../src/rendering/compartment-coach-spec';
 import type { CoachLivery } from '../../src/rendering/compartment-coach-spec';
 
@@ -26,7 +25,7 @@ describe('Abteilwagenbewegung', () => {
         .filter((s) => s.kind === 'box');
       for (const side of [-1, 1]) {
         for (let i = 0; i < COACH_LIVERIES[variant].classes.length; i++) {
-          const x = variant === 'mffec3' ? compartmentX(i) : coachDoorX(i);
+          const x = doorCenter(i, variant);
           const y = side * 1.4;
           const door = body.find((p) => p.id === `coach:door:${side}:${i}`)!;
           const leaf = door.shapes.find(

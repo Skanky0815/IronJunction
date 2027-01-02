@@ -1,3 +1,4 @@
+import { isSaloon, saloons } from '../shared/three-axle-coaches';
 import { privateWagon } from '../shared/private-wagons';
 import { PFW_GEOMETRY } from '../shared/pfw-geometry';
 import { levelStock } from '../levels/catalog';
@@ -71,7 +72,9 @@ export function throughCar(t: ThroughTrain, car: Car, i: number): Vehicle {
     c,
     {
       id: `${t.prefix}-${i + 1}`,
-      number: tank?.number ?? `${c.mark} ${t.serial + i + 1}`,
+      number: isSaloon(c.key)
+        ? saloons[c.key].number
+        : (tank?.number ?? `${c.mark} ${t.serial + i + 1}`),
       owner: tank?.owner ?? t.owner,
     },
     car.brakeCab === undefined

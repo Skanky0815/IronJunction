@@ -1,4 +1,5 @@
 import { isMixed, mixedGoods } from '../shared/bay-mixed';
+import { isGci } from '../shared/el-gci';
 import { summerCar } from '../shared/saxon-summer';
 import {
   prCompartment,
@@ -133,7 +134,7 @@ function wideRows(v: BadenWideKey, s: number) {
   });
 }
 function rows(v: LocalKey, s: number) {
-  if (isMixed(v)) return mixedRows(v);
+  if (isGci(v) || isMixed(v)) return gciRows(v);
   if (summerCar(v))
     return group([-3, -2.12, -1.69, -0.81, 0.81, 1.69, 2.12, 3], 2, 1.1);
   if (badenWideCar(v)) return wideRows(v, s);
@@ -178,7 +179,8 @@ function bayRows(v: LocalKey, s: number) {
   return group(v === 'cl06b' ? xs.slice(2) : xs, 3, 1.39);
 }
 export function localSeats(v: LocalKey) {
-  if (v === 'wueGep' || v === 'prPPost86' || v === 'prPwi99') return [];
+  if (v === 'oldPost' || v === 'wueGep' || v === 'prPPost86' || v === 'prPwi99')
+    return [];
   return [-1, 1].flatMap((s) =>
     rows(v, s).flatMap(({ x, n, depth, direction }, i) =>
       Array.from({ length: n }, (_, j) => ({
@@ -211,7 +213,7 @@ export function localInterior(v: LocalKey, h: number) {
   const split = partitionX(v);
   return [
     box(-h, -1.48, 1.126, 2 * h, 2.96, 0.093, timber, 'timber'),
-    ...(isMixed(v) || summerCar(v)
+    ...(isMixed(v) || isGci(v) || summerCar(v)
       ? []
       : earlyCar(v)
         ? divider(v)
@@ -238,8 +240,8 @@ export function localInterior(v: LocalKey, h: number) {
   ];
 }
 
-function mixedRows(v: LocalKey) {
-  return mixedGoods(v)
+function gciRows(v: LocalKey) {
+  return v === 'elMan' || mixedGoods(v)
     ? []
     : group(
         [-3.39, -2.61, -1.97, -1.19, -0.55, 0.55, 1.19, 1.97, 2.61, 3.39],

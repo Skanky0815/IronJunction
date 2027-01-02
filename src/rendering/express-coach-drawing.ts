@@ -6,9 +6,9 @@ import { coachLayer } from './compartment-coach-paint';
 import { pwPostPalette } from './pwpost-drawing';
 import { placedExpressCoach } from './express-coach-model';
 import { expressLettering } from './express-coach-lettering';
-import type { ExpressVariant } from './express-coach-spec';
+import type { ExpressModel } from './express-coach-spec';
 export function createExpressCoach(
-  variant: ExpressVariant,
+  variant: ExpressModel,
   materials: MaterialPalette,
   angle = 0,
   side = false,

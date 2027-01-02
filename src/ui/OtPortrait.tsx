@@ -10,8 +10,8 @@ export function OtPortrait(props: Props) {
     () =>
       mountWagonPortrait(
         host.current!,
-        placedOt({ load, cargo, capacity }),
-        otPlates({ administration, number }),
+        placedOt({ model, load, cargo, capacity }),
+        otPlates({ model, administration, number }),
         () => setFailed(true),
       ),
     [model, load, cargo, capacity, administration, number],

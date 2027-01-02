@@ -1,3 +1,4 @@
+import { oldPost } from '../shared/bay-local-spec';
 import { isT161 } from '../shared/t161-geometry';
 import { prDoorX } from '../shared/pr-local';
 import { isPtl } from '../shared/ptl-geometry';
@@ -36,6 +37,7 @@ export function rideStyle(v: Vehicle, end: 1 | -1): Ride {
   const entry = baggageStep(kind ?? undefined, end);
   if (entry) return entry.style;
   if (kind === 'fischwagen' && end < 0) return 'access';
+  if (v.model === oldPost.name) return 'front';
   if (end < 0 && prDoorX(v.model) !== undefined) return 'front';
   if (kind === 'gwl' || kind === 'local' || (kind === 'pwpostl' && end > 0))
     return 'deck';

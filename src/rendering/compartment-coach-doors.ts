@@ -1,4 +1,3 @@
-import { compartmentX } from '../shared/schwerin';
 import { point } from './modular/assembly';
 import type { Part, Vec3 } from './modular/assembly';
 import { box } from './platform-primitives';
@@ -7,20 +6,19 @@ import {
   COACH,
   COACH_DOOR_BOTTOM,
   coachColor,
-  coachDoorX,
+  doorCenter,
   COACH_LIVERIES,
   coachPart,
 } from './compartment-coach-spec';
 import type { CoachLivery } from './compartment-coach-spec';
 
 export function coachDoors(variant: CoachLivery, side: number): Part[] {
-  return Array.from(
-    { length: COACH_LIVERIES[variant].classes.length },
-    (_, i) => coachDoor(variant, side, i),
+  return COACH_LIVERIES[variant].classes.map((_, i) =>
+    coachDoor(variant, side, i),
   );
 }
 function coachDoor(variant: CoachLivery, side: number, i: number): Part {
-  const x = variant === 'mffec3' ? compartmentX(i) : coachDoorX(i),
+  const x = doorCenter(i, variant),
     hinge = point(x - 0.34, side * 1.473, COACH_DOOR_BOTTOM);
   const local = (p: Vec3) => point(p.x - hinge.x, p.y - hinge.y, p.z - hinge.z);
   const shapes = doorShapes(x, side, coachColor(variant, i)).map((s) => ({

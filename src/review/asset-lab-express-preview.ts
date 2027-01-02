@@ -23,7 +23,7 @@ export function expressPreviewMotion(
   const opposite = ['on', 'off'].includes(p.value);
   return {
     loaded:
-      asset.kind.startsWith('express:badPw06:') &&
+      /^express:(badPw06|elPp04):/.test(asset.kind) &&
       p.elapsed !== null &&
       (['off', 'doorClosed'].includes(p.value) ? t < 0.5 : t >= 0.5),
     door:

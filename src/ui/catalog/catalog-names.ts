@@ -77,7 +77,7 @@ const esslingenView: CatalogView = {
 
 export function wagonView(model: string, cab?: boolean): CatalogView {
   const c = wagonClass(model)!;
-  if (c.group === 'Person') return coachView(c);
+  if (c.group === 'Person' && c.key !== 'elDietrich') return coachView(c);
   if (c.key === 'esslingen') return esslingenView;
   const { title, variant } = wagonPresentation(c, cab);
   const label = cab === undefined ? (memberLabel(model) ?? variant) : variant;

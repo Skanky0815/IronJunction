@@ -20,7 +20,7 @@ import { animateLoading } from './loading-animation';
 import { RAIL_LEVEL } from './track-style';
 import type { CargoDoors } from '../simulation/cargo-doors';
 import { prDoorX } from '../shared/pr-local';
-import { bayPost, isLocalVan } from '../shared/bay-local-spec';
+import { bayPost, oldPost, isLocalVan } from '../shared/bay-local-spec';
 import { isEsslingen } from '../shared/esslingen';
 import { beerDimensions } from '../shared/beer-wagon';
 import { levelObjects } from './object-placement';
@@ -118,6 +118,8 @@ function cargoOpening(model: string, o: CargoOrder) {
     return milk.doors[Number(milk.doors.length === 2 && progress(o) >= 0.5)];
   const key = wagonClass(model)?.key;
   if (key === 'pwpost' || key === 'post') return PWPOST_DOORS[0];
+  if (key === 'oldPost')
+    return o.commodity === 'Post' ? oldPost.doorOffset : -oldPost.doorOffset;
   if (key === 'post4u') return -1.72;
   if (key === 'fischwagen') return FISCHWAGEN.hatchX[0];
   return prDoorX(model) ?? 0;

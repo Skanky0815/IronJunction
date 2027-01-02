@@ -18,26 +18,30 @@ export function badParcels(angle: number) {
     angle: p.angle + angle,
   }));
 }
+function doorMark(el: boolean, x: number) {
+  return {
+    mark: el ? ('elsass' as const) : ('baden' as const),
+    x,
+    y: 1.55,
+    z: el ? 2.56 : 2.73,
+    height: 0.22,
+  };
+}
 function doorSign(
   wall: number,
   end: number,
   angle: number,
   flat: boolean,
   serial: string,
+  el: boolean,
 ) {
   const object = new Container();
   const x = end * 2.65;
-  const legends = wagonLegends(
-    object,
-    angle,
-    flat,
-    { mark: 'baden', x, y: 1.55, z: 2.73, height: 0.22 },
-    1,
-    0,
-    [wall],
-  );
+  const legends = wagonLegends(object, angle, flat, doorMark(el, x), 1, 0, [
+    wall,
+  ]);
   for (const [text, z, h] of [
-    ['BADEN', 2.48, 0.108],
+    ...(el ? [] : [['BADEN', 2.48, 0.108] as const]),
     [serial, 2.33, 0.122],
   ] as const)
     legends.add(
@@ -52,10 +56,12 @@ export function attachBadVan(
   angle: number,
   flat: boolean,
   number?: string,
+  el = false,
 ) {
-  const serial = number?.match(/\d+$/)?.[0] ?? badExpress.badPw06.number;
+  const serial =
+    number?.match(/\d+$/)?.[0] ?? (el ? '40340' : badExpress.badPw06.number);
   const signs = [-1, 1].flatMap((wall) =>
-    [-1, 1].map((end) => doorSign(wall, end, angle, flat, serial)),
+    [-1, 1].map((end) => doorSign(wall, end, angle, flat, serial, el)),
   );
   for (const sign of signs) root.addChild(sign.object);
   return (open: number, side: number) => {

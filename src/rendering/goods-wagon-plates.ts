@@ -148,7 +148,7 @@ export function flatPlates(
   const spec = flatWagonSpec(v);
   if (v.startsWith('mffe')) return mffePlates(spec, number);
   if (/^bay(258|301)/.test(v)) return baySheetPlates(spec, number);
-  if (/^(elgm|sax(316|322|349|416|447|484))/.test(v))
+  if (/^(elgm|eloqr|sax(316|322|349|416|447|484))/.test(v))
     return sax447Plates(spec, number);
   if (v.startsWith('seg')) return segPlates(v, number);
   if (v === 'bay351') return bay349Plates(number, spec.bodyShift);

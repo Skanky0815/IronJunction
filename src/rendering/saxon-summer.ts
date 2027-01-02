@@ -1,3 +1,5 @@
+import { elGci, isGci, type GciKey } from '../shared/el-gci';
+import { gciTrim } from './el-gci';
 import { summerCars, type SummerKey } from '../shared/saxon-summer';
 import { bayGreen } from './bay-express';
 import { point as p, type Part } from './modular/assembly';
@@ -8,8 +10,8 @@ const iron = 0x262724,
   ends = [-1, 1];
 const brown = 0x74432f;
 const grey = 0x777971;
-export function summerPaint(parts: Part[], v: SummerKey) {
-  const body = v === 'saxSummer' ? brown : grey;
+export function summerPaint(parts: Part[], v: SummerKey | GciKey) {
+  const body = v === 'saxFourth' ? grey : brown;
   return parts.map((part) => ({
     ...part,
     shapes: part.shapes.map((shape) => {
@@ -34,7 +36,7 @@ function windowAt(s: number, x: number, center = false) {
     ),
   ];
 }
-function centerPanel(s: number) {
+export function centerPanel(s: number) {
   const at = (x: number, z: number) => p(x, s * 1.666, z);
   return [
     ...sideWallWithOpening(
@@ -85,8 +87,16 @@ function vents(s: number, x: number) {
     ),
   ];
 }
-export function summerWall(v: SummerKey, s: number) {
-  const { half: h, centers } = summerCars[v];
+export function summerWall(v: SummerKey | GciKey, s: number) {
+  const { half: h, centers } = isGci(v) ? elGci[v] : summerCars[v];
+  if (isGci(v))
+    return [
+      ...planks(v, s),
+      ...centers.flatMap((x) => windowAt(s, x)),
+      ...gciTrim(s, v === 'elDietrich'),
+      ...(v === 'elMan' ? [] : centerPanel(s)),
+      ...footboard(s),
+    ];
   const trim = v === 'saxFourth' ? 0x535650 : 0x513224;
   return [
     ...planks(v, s),
@@ -105,8 +115,8 @@ export function summerWall(v: SummerKey, s: number) {
   ];
 }
 
-function planks(v: SummerKey, s: number) {
-  const { half: h, centers } = summerCars[v];
+function planks(v: SummerKey | GciKey, s: number) {
+  const { half: h, centers } = isGci(v) ? elGci[v] : summerCars[v];
   const fields = centers.map((x) => ({
     from: x - 0.215,
     to: x + 0.215,

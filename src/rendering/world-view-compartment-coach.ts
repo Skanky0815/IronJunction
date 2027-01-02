@@ -39,8 +39,10 @@ export function createWorldCompartmentCoaches(
     ) {
       const angle = gpuActive() ? 0 : g10Direction(pose.angle),
         variant = coachVehicleLivery(v);
-      const car = pool.take(v.id, `coach:${variant}:${angle}:${v.length}`, () =>
-        buildCoach(v, pose, materials, entries, wheels),
+      const car = pool.take(
+        v.id,
+        `coach:${variant}:${angle}:${v.length}:${v.number}`,
+        () => buildCoach(v, pose, materials, entries, wheels),
       );
       entries.get(v.id)!.pose = pose;
       car.position.set(pose.x, pose.y);

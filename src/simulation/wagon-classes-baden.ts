@@ -1,4 +1,8 @@
-import { badExpress, badExpressKeys } from '../shared/bad-express';
+import {
+  regionalExpress as badExpress,
+  badExpressKeys,
+  elExpressKeys,
+} from '../shared/bad-express';
 import { localBase, localTruck } from '../shared/bay-local-spec';
 import {
   badenCars,
@@ -97,6 +101,18 @@ const fourAxleWagons = [...badenFourKeys, ...baden99Keys, ...badenWideKeys].map(
 export const badenWagons = [...twoAxleWagons, ...fourAxleWagons];
 
 const expressData = {
+  elPp04: {
+    weight: 32.5,
+    since: 1904,
+    pattern: 'E.L. · Skizze 141 a',
+    info: 'Gastell-Packwagen mit erhöhtem Dienstabteil und geschlossenen Übergängen. Eigene Wagen erhalten keine Gepäckaufträge.',
+  },
+  elAbb97: {
+    weight: 39,
+    since: 1897,
+    pattern: 'E.L. · Skizze 110',
+    info: 'Gastell-Schnellzugwagen mit zwei Abteilen der I. und fünf der II. Klasse.',
+  },
   badPw06: {
     weight: 32.5,
     since: 1906,
@@ -116,10 +132,13 @@ const expressData = {
     info: 'Schnellzugwagen mit Seitengang und acht Abteilen der III. Klasse.',
   },
 };
-export const badExpressWagons: WagonDraft[] = badExpressKeys.map((key) => {
+export const badExpressWagons: WagonDraft[] = [
+  ...badExpressKeys,
+  ...elExpressKeys,
+].map((key) => {
   const { model, length, pivot } = badExpress[key];
   const [mark, name] = model.split(' · ');
-  const van = key === 'badPw06';
+  const van = key === 'badPw06' || key === 'elPp04';
   return {
     key,
     mark,
@@ -147,7 +166,7 @@ function expressAssumptions(key: string) {
   return [
     'Eigengewicht',
     'Höchstgeschwindigkeit',
-    ...(key === 'badPw06'
+    ...(key === 'badPw06' || key === 'elPp04'
       ? ['Ladegewicht']
       : key === 'badC07'
         ? ['Länge über Puffer']

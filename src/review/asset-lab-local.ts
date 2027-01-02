@@ -1,5 +1,6 @@
 import { mixedDefaults } from './bay-mixed';
 import { mixedGoods } from '../shared/bay-mixed';
+import { isGci } from '../shared/el-gci';
 import { summerCar } from '../shared/saxon-summer';
 import { prComparison } from './pr-comparisons';
 export { prComparison };
@@ -73,7 +74,10 @@ export const olderSetup = () => matchesSetup('wue-alt');
 export const swabianSetup = () =>
   americanSetup() || olderSetup() || matchesSetup('wue08');
 export const mixedSetup = () => matchesSetup('baywechsel');
-export const summerSetup = () => mixedSetup() || matchesSetup('saxsummer');
+export const summerSetup = () =>
+  matchesSetup('baywechsel') ||
+  matchesSetup('saxsummer') ||
+  matchesSetup('elgci');
 export const localSetup = () =>
   summerSetup() ||
   pr86Setup() ||
@@ -108,6 +112,7 @@ function packDefaults(): LabAsset[] {
   ];
 }
 function localSelection(k: LocalKey) {
+  if (matchesSetup('elgci')) return isGci(k);
   if (summerSetup()) return summerCar(k);
   const comparison = prComparison();
   if (comparison) return Object.hasOwn(comparison.cars, k);
@@ -256,6 +261,8 @@ export function localZoom() {
   );
 }
 function platformTitle() {
+  if (matchesSetup('elgci'))
+    return 'E.L. · Gci 32538 de Dietrich und 32539 MAN';
   if (matchesSetup('baywechsel'))
     return 'Bayern · 47 201 als Güter- und Personenwagen · 47 701 Nwl';
   if (summerSetup()) return 'Sachsen · Sommerwagen 6046 und Umbau IV. Klasse';
@@ -356,7 +363,9 @@ function applyMotion(
   if (
     v === 'pwpostl' ||
     v === 'gwl' ||
+    v === 'oldPost' ||
     v === 'wueGep' ||
+    v === 'elMan' ||
     prVan(v) ||
     mixedGoods(v)
   )

@@ -1,3 +1,4 @@
+import { COACH_LIVERIES } from '../rendering/compartment-coach-spec';
 import { schwerinNumber } from '../shared/schwerin';
 import { rostockNumber, rostockKeys } from '../shared/rostock-tank';
 import { bayCovered } from '../shared/bay-covered';
@@ -208,7 +209,7 @@ function wagonObject(key: string, cab: boolean): Pick<Definition, 'object'> {
     return {
       object: { type: 'ommk', variant: cab ? 'normalCab' : 'normalPlain' },
     };
-  if (['ab3', 'b3', 'bc3', 'c3', 'd3', 'mffec3'].includes(key))
+  if (Object.hasOwn(COACH_LIVERIES, key))
     return { object: { type: 'coach', variant: key } };
   if (isExpressKey(key))
     return { object: { type: 'expressCoach', variant: key + ':model' } };
@@ -223,9 +224,9 @@ function wagonObject(key: string, cab: boolean): Pick<Definition, 'object'> {
     return {
       object: { type: 'sml', variant: (cab ? 'cab:' : 'plain:') + 'empty' },
     };
-  if (workVariant(key) || shortWagonKeys.includes(key))
+  if (key === 'mffe4920' || workVariant(key) || shortWagonKeys.includes(key))
     return { object: { type: 'shortWagon', variant: 'model' } };
-  if (key === 'v' || key === 'vcab' || key === 'saxV86' || key === 'saxV87')
+  if (['v', 'vcab', 'saxV86', 'saxV87', 'goe16614'].includes(key))
     return { object: { type: 'v', variant: cab ? 'cab' : 'plain' } };
   if (key === 'g')
     return { object: { type: 'g10', variant: cab ? 'closed' : 'plain' } };

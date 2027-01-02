@@ -5,6 +5,7 @@ import type {
 import { defaultRegion, operatingRegion } from '../levels/regions';
 import { distance, location } from '../levels/regions/network';
 import type { GameState } from '../shared/types';
+import { isSaloon } from '../shared/three-axle-coaches';
 import { locomotiveClasses } from './locomotive-classes';
 import { locomotiveVehicle } from './locomotive-vehicle';
 import { wagonClasses } from './wagon-classes';
@@ -12,21 +13,30 @@ import { throughVehicles } from './through-fleet';
 import { DAY, dayOf } from './service-day';
 import { MAINTENANCE, tractionUse } from './maintenance';
 
+function plannedCar(key: string) {
+  const { mark } = wagonClasses.find((c) => c.key === key)!;
+  if (isSaloon(key))
+    return { key, mark, cargo: 'Reisende', load: 0, facing: -1 as const };
+  const cargo = mark.includes('Post')
+    ? 'Post'
+    : mark.startsWith('Pw')
+      ? 'Gepäck'
+      : 'Reisende';
+  return { key, mark, cargo, load: cargo === 'Reisende' ? 3 : 2 };
+}
 function formation(plan: DutyPlan) {
   const serial = plan.pairs[0][0];
   const prefix = 'reise-' + serial;
   const engine = locomotiveClasses.find((c) => c.key === plan.engine)!;
-  const loco = locomotiveVehicle(engine, prefix, engine.short + ' · ' + serial);
-  loco.owner = 'Reisezugdienst';
-  const cars = plan.cars.map((key) => {
-    const { mark } = wagonClasses.find((c) => c.key === key)!;
-    const cargo = mark.includes('Post')
-      ? 'Post'
-      : mark.startsWith('Pw')
-        ? 'Gepäck'
-        : 'Reisende';
-    return { key, mark, cargo, load: cargo === 'Reisende' ? 3 : 2 };
-  });
+  const loco = locomotiveVehicle(
+    engine,
+    prefix,
+    plan.cars.some(isSaloon) ? engine.number : engine.short + ' · ' + serial,
+  );
+  loco.owner = plan.cars.some(isSaloon)
+    ? 'Oldenburgischer Sonderzug'
+    : 'Reisezugdienst';
+  const cars = plan.cars.map(plannedCar);
   const coaches = throughVehicles({
     formation: 'passenger',
     prefix,

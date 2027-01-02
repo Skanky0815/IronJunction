@@ -23,6 +23,24 @@ const freightFamilies = [
     keys: ['bay301', 'bay301cab'],
   },
   {
+    id: 'el-gci',
+    title: 'Gci',
+    alias: 'Fakultativwagen · Skizze 70',
+    keys: ['elDietrich', 'elMan'],
+  },
+  {
+    id: 'el-talbot',
+    title: 'Talbot',
+    alias: 'E.L. · Talbot-Erzwagen Omt und OOmt(u)',
+    keys: ['el425', 'el449'],
+  },
+  {
+    id: 'el-oqr',
+    title: 'Oqr',
+    alias: 'Oqr · E.L. Skizze 129',
+    keys: ['eloqr', 'eloqrcab'],
+  },
+  {
     id: 'covered-gm',
     title: 'Gm',
     alias: 'Gm · Gedeckter Wagen',
@@ -42,6 +60,12 @@ const freightFamilies = [
     title: 'Omk[u]',
     alias: 'Omk(u) · A6',
     keys: ['omku', ...saxA6Keys],
+  },
+  {
+    id: 'a8',
+    title: 'V',
+    alias: 'V · A8 · Venmz',
+    keys: ['v', 'vcab', 'goe16614'],
   },
   {
     id: 'saxon-vemgz',
