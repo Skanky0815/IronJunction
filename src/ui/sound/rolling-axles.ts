@@ -148,7 +148,7 @@ const layouts = new Map<string, readonly number[]>([
   ['Preußische G 5.1', [...G51.tenderAxles, ...G51.drivers, G51.leading]],
   ['Preußische G 5.4', [...G54.tenderAxles, ...G54.drivers, G54.leading]],
   ['Preußische G 2', [...G2.tenderAxles, G2.trailing, ...G2.drivers]],
-  ['Preußische G 1',[...G1.tenderAxles,...G1.drivers]],
+  ['Preußische G 1', [...G1.tenderAxles, ...G1.drivers]],
   [G80.model, [...G80.axles, ...G80.drivers].map((x) => x + G80.shift)],
   [
     G82.model,

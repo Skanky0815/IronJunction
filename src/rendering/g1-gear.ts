@@ -5,6 +5,15 @@ import { flatRod } from './flat-rod';
 import { tube } from './platform-primitives';
 import { g81Phase } from './g81-motion-points';
 
+function pivotPin(a: ReturnType<typeof point>) {
+  return tube(
+    { ...a, y: a.y - 0.039 },
+    { ...a, y: a.y + 0.039 },
+    0.052,
+    c.gearSteel,
+  );
+}
+
 export function ostbahnGear(s: number, rotation: number) {
   const angle = g81Phase(s, rotation) + Math.PI / 2;
   const p = (x: number, z: number) => point(x, s * 1.387, z);
@@ -29,13 +38,6 @@ export function ostbahnGear(s: number, rotation: number) {
       0.038,
       c.black,
     ),
-    ...[pin, foot, pivot, head].map((a) =>
-      tube(
-        { ...a, y: a.y - 0.039 },
-        { ...a, y: a.y + 0.039 },
-        0.052,
-        c.gearSteel,
-      ),
-    ),
+    ...[pin, foot, pivot, head].map(pivotPin),
   ]);
 }

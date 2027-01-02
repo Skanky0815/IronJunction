@@ -141,26 +141,14 @@ export const VEHICLE_KINDS = [
     'viiiv1',
     (v: Kind) => v.kind === 'locomotive' && v.model === 'Sächsische VIII V1',
   ],
-  [
-    's2',
-    (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische S 2',
-  ],
-  [
-    's7',
-    (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische S 7',
-  ],
-  [
-    'p7',
-    (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische P 7',
-  ],
+  ['s2', (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische S 2'],
+  ['s7', (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische S 7'],
+  ['p7', (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische P 7'],
   [
     'p10',
     (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische P 10',
   ],
-  [
-    'p6',
-    (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische P 6',
-  ],
+  ['p6', (v: Kind) => v.kind === 'locomotive' && v.model === 'Preußische P 6'],
   [
     'xiih2',
     (v: Kind) => v.kind === 'locomotive' && v.model === 'Sächsische XII H2',

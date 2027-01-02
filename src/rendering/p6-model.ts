@@ -247,6 +247,21 @@ function domes() {
     box(4, -0.32, 3.11, 0.62, 0.64, 0.315, c.green),
   ];
 }
+function frontValve() {
+  return uprightRevolve(
+    5.04,
+    0,
+    [
+      [3.19, 0.087],
+      [3.42, 0.08],
+      [3.44, 0.177],
+      [3.59, 0.1],
+      [3.61, 0],
+    ],
+    c.black,
+  );
+}
+
 function valves() {
   return [
     ...uprightRevolve(
@@ -267,18 +282,7 @@ function valves() {
         c.brass,
       ),
     ),
-    ...uprightRevolve(
-      5.04,
-      0,
-      [
-        [3.19, 0.087],
-        [3.42, 0.08],
-        [3.44, 0.177],
-        [3.59, 0.1],
-        [3.61, 0],
-      ],
-      c.black,
-    ),
+    ...frontValve(),
   ];
 }
 function handrail(s: number) {

@@ -29,28 +29,32 @@ function apron(s: number) {
   ];
 }
 
+function marschChimney() {
+  return g3Part(
+    'chimney',
+    uprightRevolve(
+      g.chimney.x,
+      0,
+      [
+        [2.61, 0.35],
+        [2.76, 0.28],
+        [2.94, 0.19],
+        [2.98, 0.215],
+        [3.02, 0.19],
+        [4.1, 0.27],
+        [4.1, 0.295],
+        [g.chimney.z, 0.295],
+        [g.chimney.z, 0.23],
+        [4, 0.23],
+      ],
+      c.black,
+    ),
+  );
+}
+
 export function marschTop() {
   return [
-    g3Part(
-      'chimney',
-      uprightRevolve(
-        g.chimney.x,
-        0,
-        [
-          [2.61, 0.35],
-          [2.76, 0.28],
-          [2.94, 0.19],
-          [2.98, 0.215],
-          [3.02, 0.19],
-          [4.1, 0.27],
-          [4.1, 0.295],
-          [g.chimney.z, 0.295],
-          [g.chimney.z, 0.23],
-          [4, 0.23],
-        ],
-        c.black,
-      ),
-    ),
+    marschChimney(),
     g3Part(
       'steam-dome',
       uprightRevolve(

@@ -156,14 +156,19 @@ function cabContour(s: number) {
     0.048,
   );
 }
-function runningPipe(s: number) {
+function frontPipe(s: number) {
   const p = (x: number, y: number, z: number) => point(x, s * y, z);
-  const pipe = [
+  return [
     p(5.3, 1.045, 1.132),
     p(5.65, 0.976, 1.17),
     p(6.033, 0.779, 1.33),
     p(6.19, 0.46, 1.558),
   ];
+}
+
+function runningPipe(s: number) {
+  const p = (x: number, y: number, z: number) => point(x, s * y, z);
+  const pipe = frontPipe(s);
   return [
     ...pipe.slice(1).map((b, i) => tube(pipe[i], b, 0.099, c.red)),
     tube(

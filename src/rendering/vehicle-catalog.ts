@@ -119,32 +119,22 @@ const poseHit =
   (hit: (pose: Pose, p: Point, padding: number) => boolean): VehicleHit =>
   (_v, pose, p, padding) =>
     hit(pose, p, padding);
+function tankEngine(
+  spec: Parameters<typeof containsT161>[3],
+  parts: NonNullable<VehicleEntry['parts']>,
+): VehicleEntry {
+  return {
+    parts,
+    anchors: MODULAR_ANCHORS,
+    contains: (_v, pose, p, padding) => containsT161(pose, p, padding, spec),
+  };
+}
 export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
-  gt44: {
-    parts: () => placedGt44(),
-    anchors: MODULAR_ANCHORS,
-    contains: (_v, pose, p, padding) => containsT161(pose, p, padding, GT44),
-  },
-  itv: {
-    parts: () => placedItv(),
-    anchors: MODULAR_ANCHORS,
-    contains: (_v, pose, p, padding) => containsT161(pose, p, padding, ITV),
-  },
-  dii: {
-    parts: () => placedDii(),
-    anchors: MODULAR_ANCHORS,
-    contains: (_v, pose, p, padding) => containsT161(pose, p, padding, DII),
-  },
-  r33: {
-    parts: () => placedR33(),
-    anchors: MODULAR_ANCHORS,
-    contains: (_v, pose, p, padding) => containsT161(pose, p, padding, R33),
-  },
-  dxi: {
-    parts: () => placedDxi(),
-    anchors: MODULAR_ANCHORS,
-    contains: (_v, pose, p, padding) => containsT161(pose, p, padding, DXI),
-  },
+  gt44: tankEngine(GT44, () => placedGt44()),
+  itv: tankEngine(ITV, () => placedItv()),
+  dii: tankEngine(DII, () => placedDii()),
+  r33: tankEngine(R33, () => placedR33()),
+  dxi: tankEngine(DXI, () => placedDxi()),
   ptl: {
     parts: (v) => ptlModel(v.model)(),
     anchors: MODULAR_ANCHORS,
@@ -154,21 +144,9 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
         chimney: ptlAnchors(0).chimney,
       }),
   },
-  vib: {
-    contains: (_v, pose, p, padding) => containsT161(pose, p, padding, VIB),
-    parts: () => placedVib(),
-    anchors: MODULAR_ANCHORS,
-  },
-  wt5: {
-    contains: (_v, pose, p, padding) => containsT161(pose, p, padding, WT5),
-    parts: () => placedWt5(),
-    anchors: MODULAR_ANCHORS,
-  },
-  vic: {
-    contains: (_v, pose, p, padding) => containsT161(pose, p, padding, vic),
-    parts: () => placedVic(),
-    anchors: MODULAR_ANCHORS,
-  },
+  vib: tankEngine(VIB, () => placedVib()),
+  wt5: tankEngine(WT5, () => placedWt5()),
+  vic: tankEngine(vic, () => placedVic()),
   t18: {
     contains: (_v, pose, p, padding) => containsT161(pose, p, padding, T18),
     parts: (v) => t18Variant(v.administration).placed(),

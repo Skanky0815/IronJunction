@@ -1867,30 +1867,26 @@ Die Klassenfelder folgen der [Übersicht zur preußischen Farbgebung, S. 4](http
 ### Preußische P 1, jüngerer Ruhr-Sieg-Typ (#52)
 
 Die [Bauartübersicht](https://de.wikipedia.org/wiki/Preu%C3%9Fische_P_1) nennt für die jüngere Ausführung 14,776 m über Puffer, 4,4 m Gesamtachsstand, 2,6 m Kuppelachsstand, 1,58 m Treibräder und 0,98 m Laufräder. Das Modell deutet das Bisselgestell mit innenliegenden Streben an. Die Laufachse schwenkt nicht separat. Die Tenderform folgt der verwandten P 2. Fenster und Umlauf orientieren sich an der [Mainz 368](https://www.loco-info.com/locomotive/15844?lng=de&t=Country). Die Zugkraft von 57 kN ist gerundet. Die Nummern ab 2101 für Käufe und 2102 für Streckenloks in Zweierschritten sowie die Ausführung der Kesselaufbauten sind Annahmen.
+
 ### Preußische P 6, Henschel 2124 (#58)
 
 Das [Foto der 2124 von 1909 und die Bauartdaten](https://de.wikipedia.org/wiki/Preu%C3%9Fische_P_6) bestimmen die Serienausführung 1′C h2 mit 1,60 m Kuppelrädern, 1,00 m Vorlaufrad, 630 mm Hub, 4,28 m Höhe und 17,608 m Länge über Puffer. Die Anfahrzugkraft von 117 kN ist mit 85 % Kesseldruck geschätzt. Die Nummern beginnen im Spiel bei 2124 für Käufe und 2125 für Streckenloks und steigen jeweils um zwei. Der preußische 2′2′ T 16 nutzt das Fahrwerk der S 4. Der gerade Tenderkasten mit senkrechten Verstärkungen und die Stufen des Umlaufs folgen der [Seitenansicht der 2124](https://de.wikipedia.org/wiki/Datei:Preußische_P_6_Nr._2124.tif). Die [604](https://commons.wikimedia.org/wiki/File:WP_Preu%C3%9Fische_P_6.jpg) dient als Vergleich für die gegenüberliegende Führerhausseite. [Loco-Info](https://www.loco-info.com/locomotive/11740?lng=en&t=Type) nennt 4,00 m festen und 14,05 m gesamten Radstand. Achsteilung, Lage von Kessel, Anbauteilen und Deichsel sind aus dem Seitenbild angenähert. Die Farben folgen der preußischen Spielpalette. Die Quellen dienen nur als Referenz, Bildmaterial wird nicht übernommen.
 
-
 ### Preußische S 2, Bauart Erfurt (#41)
 
-Die [Erfurter Zwillingsbauart](https://de.wikipedia.org/wiki/Preu%C3%9Fische_S_2#Bauart_Erfurt_(Normalbauart)) entspricht der Kataloglänge von 15,615 m und der Achsfolge 2′B n2. Das Modell verwendet 1,96 m Kuppelräder, 0,98 m Laufräder, 600 mm Hub und den dreiachsigen preußischen 3 T 15 der S 3. Achsabstände und Aufbauten sind anhand der [Seitenaufnahme der 357](https://de.wikipedia.org/wiki/Datei:WP_Preu%C3%9Fische_S_2_Bauart_Erfurt.jpg) angenähert. Die Erfurter Versuchsserie entstand 1891, die Zwillingsserie ab 1892. Der Katalogbeginn 1890 bezieht sich auf die frühere Bauart Hannover. Die Darstellung beschränkt sich auf die Erfurter Zwillingsausführung. 58 kN sind bei 85 % Kesseldruck geschätzt. Die Nummernfolge ab 357 für Käufe und 358 für Streckenloks in Zweierschritten ist eine Spielannahme.
-
+Die [Erfurter Zwillingsbauart](<https://de.wikipedia.org/wiki/Preu%C3%9Fische_S_2#Bauart_Erfurt_(Normalbauart)>) entspricht der Kataloglänge von 15,615 m und der Achsfolge 2′B n2. Das Modell verwendet 1,96 m Kuppelräder, 0,98 m Laufräder, 600 mm Hub und den dreiachsigen preußischen 3 T 15 der S 3. Achsabstände und Aufbauten sind anhand der [Seitenaufnahme der 357](https://de.wikipedia.org/wiki/Datei:WP_Preu%C3%9Fische_S_2_Bauart_Erfurt.jpg) angenähert. Die Erfurter Versuchsserie entstand 1891, die Zwillingsserie ab 1892. Der Katalogbeginn 1890 bezieht sich auf die frühere Bauart Hannover. Die Darstellung beschränkt sich auf die Erfurter Zwillingsausführung. 58 kN sind bei 85 % Kesseldruck geschätzt. Die Nummernfolge ab 357 für Käufe und 358 für Streckenloks in Zweierschritten ist eine Spielannahme.
 
 ### Preußische S 7, Hannover 703 (#47)
 
 Die [Bauart Hannover nach von Borries](https://de.wikipedia.org/wiki/Preußische_S_7) dient als Vorbild für die Atlantic mit vier Verbundzylindern. Das Spiel übernimmt die Kataloglänge von 18,405 m und den vierachsigen Tender mit 21,5 m³ Wasser. Radstände, Stehkessel und Leitungen sind nach Seitenansichten angenähert. 75 kN sind ein Spielwert in Anlehnung an die S 6. Die beiden Niederdruckzylinder liefern im Spiel vier Auspuffschläge je Treibradumdrehung. Käufe beginnen bei 703, Streckenloks bei 704, jeweils in Zweierschritten. Die Nummernfolge ist eine Spielannahme. Bildmaterial wird nicht übernommen.
 
-
 ### Preußische P 7, Frankfurt 2303 (#59)
 
 Die [Seitenaufnahmen und Daten der P 7](https://de.wikipedia.org/wiki/Preußische_P_7) zeigen die Grafenstadener Bauart von 1899 bis 1902. Die [Frankfurt 2303](https://de.wikipedia.org/wiki/Datei:WP_Preußische_P_7_-_Frankfurt_2303.jpg) dient als Vorbild für die schmalen Seitenfenster, den abgesenkten Führerhausboden, die außenliegenden Lager des Vorlaufdrehgestells, die Radkästen, den vorn abgesenkten Umlauf und die zurückgesetzten Hochdruckzylinder mit Antrieb auf der zweiten Kuppelachse. Das Modell nutzt 18,05 m Länge über Puffer, 1,75 m Kuppelräder, 640 mm Hub und den pr 2′2′ T 16. Für die Vorlaufräder sind 1,00 m angenommen. Achsstände, Tenderdetails und Leitungen sind angenähert. Das innenliegende Niederdrucktriebwerk ist vereinfacht. Die vier Auspuffschläge je Umdrehung folgen den beiden Niederdruckzylindern. 98 kN Zugkraft und die Nummernfolge sind Spielannahmen. Käufe beginnen bei 2303, Streckenloks bei 2304, jeweils in Zweierschritten. Die [Seitenaufnahme aus dem Locomotive Magazine vom November 1903](https://www.loco-info.com/locomotive/10023?lng=de) zeigt die glatte Tenderwand und den erhöhten Wassereinlauf. Die [Modellansicht bei Osterthun](https://www.osterthun.com/2.Static/Wo312/44.P7-2303-Lv_9212.JPG) ergänzt die Frontdetails. Die Aufnahmen dienen nur zum Vergleich.
 
-
 ### Preußische P 10 (#61)
 
 Die [P 10 der Reichsbahn](https://de.wikipedia.org/wiki/DR-Baureihe_39) liegt mit Baujahr ab 1922 außerhalb der Spielzeit. Die grüne K.P.E.V.-Fassung ohne Windleitbleche und die Nummern ab 2109 sind fiktiv. Die Maße der Verkleidungen und des Führerhauses sind nach den bereitgestellten Fotos angenähert. Für den Dreizylinderantrieb gelten sechs Auspuffschläge je Umdrehung der 1,75 m großen Kuppelräder.
-
 
 ### Preußische G 1 (#62)
 

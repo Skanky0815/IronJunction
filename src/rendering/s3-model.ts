@@ -24,28 +24,7 @@ import type { G3Motion } from './g3-motion';
 import type { G3Variant } from './g3-model';
 import { locoShuntingSteps } from './loco-shunting-steps';
 import { locoSlot } from '../shared/shunter-platforms';
-const models = {
-  s10: 'Preußische S 10',
-  s102: 'Preußische S 10.2',
-  s101: 'Preußische S 10.1',
-  p41o: 'Oldenburgische P 4.1',
-  s52o: 'Oldenburgische S 5.2',
-  s3o: 'Oldenburgische S 3',
-  s3: 'Preußische S 3',
-  s2: 'Preußische S 2',
-  s7: 'Preußische S 7',
-  p7: 'Preußische P 7',
-  p10: 'Preußische P 10',
-  p6: 'Preußische P 6',
-  s4: 'Preußische S 4',
-  s51: 'Preußische S 5.1',
-  viiiv1: 'Sächsische VIII V1',
-  xiih2: 'Sächsische XII H2',
-  p41: 'Preußische P 4.1',
-  p42: 'Preußische P 4.2',
-  s52: 'Preußische S 5.2',
-  s6: 'Preußische S 6',
-};
+import { expressModels as models } from '../shared/express-models';
 export function expressCrew(
   spec: (typeof expressGeometry)[ExpressKey],
   dx = 0,
@@ -122,20 +101,13 @@ export const isS3MovingPart = ({ id }: { id: string }) =>
   /:(spokes|counterweight|water-lid|sand-lid)$|:(coupling-rods|connecting-rod):/.test(
     id,
   );
-function expressPieces(
+function expressFrame(
   variant: G3Variant,
   m: G3Motion,
   moving: boolean,
   family: ExpressKey,
-  vonBorries = false,
+  vonBorries: boolean,
 ) {
-  if (family === 'viiiv1') return hartmannParts(variant, m, moving);
-  if (family === 's2') return s2Parts(variant, m, moving);
-  if (family === 's7') return s7Parts(variant, m, moving);
-  if (family === 'p7') return p7Parts(variant, m, moving);
-  if (family === 'p10') return p10Parts(variant, m, moving);
-  if (family === 'p6') return p6Parts(variant, m, moving);
-  if (family === 'xiih2') return rollwagenParts(variant, m, moving);
   const four = family !== 's3' && family !== 'p41' && family !== 'p41o',
     bare = variant === 'chassis';
   const spec = vonBorries ? borries : expressGeometry[family];
@@ -153,6 +125,23 @@ function expressPieces(
   }
   if (!bare) pieces.push(...lids(m.sand, m.water, family));
   return pieces;
+}
+
+function expressPieces(
+  variant: G3Variant,
+  m: G3Motion,
+  moving: boolean,
+  family: ExpressKey,
+  vonBorries = false,
+) {
+  if (family === 'viiiv1') return hartmannParts(variant, m, moving);
+  if (family === 's2') return s2Parts(variant, m, moving);
+  if (family === 's7') return s7Parts(variant, m, moving);
+  if (family === 'p7') return p7Parts(variant, m, moving);
+  if (family === 'p10') return p10Parts(variant, m, moving);
+  if (family === 'p6') return p6Parts(variant, m, moving);
+  if (family === 'xiih2') return rollwagenParts(variant, m, moving);
+  return expressFrame(variant, m, moving, family, vonBorries);
 }
 export function s3Parts(
   variant: G3Variant,

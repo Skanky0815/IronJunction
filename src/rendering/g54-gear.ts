@@ -25,11 +25,11 @@ export function outsideGear(
   const stem = at(4.22 + offset + 0.075 * Math.cos(a), 1.18);
   const foot = at(stem.x + 0.15 * (shoe.x - 3.875 - offset), 0.47);
   const pin = at(drive.x, drive.z);
+  const pivot = at(2.94 + offset, gear === G43 ? G43.deck : 1.43);
   return g3Part('eccentric:' + s, [
     tube(drive, pin, 0.055, c.red),
     flatRod(pin, crank, 0.044, c.gearSteel),
-    flatRod(crank, link, 0.025, c.gearSteel),
-    flatRod(link, at(2.94 + offset, gear === G43 ? G43.deck : 1.43), 0.042, c.red),
+    flatRod(link, pivot, 0.042, c.red),
     flatRod(link, stem, 0.026, c.gearSteel),
     flatRod(stem, foot, 0.029, c.gearSteel),
     tube(shoe, at(shoe.x, shoe.z), 0.04, c.red),

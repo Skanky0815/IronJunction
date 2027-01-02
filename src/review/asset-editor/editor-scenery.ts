@@ -95,6 +95,12 @@ import { baseAsset } from './editor-base';
 import type { EditorAsset, EditorCategory } from './editor-assets';
 type Builder = (variant: string) => PlacedPart[];
 const T18_EL = 'Elsaß-Lothringische T 18';
+function cityLoco(
+  key: NonNullable<Parameters<typeof placedT11Parts>[3]>,
+  label: string,
+): [string, string, Builder] {
+  return [key, label, () => placedT11Parts(0, false, undefined, key)];
+}
 const LOCOS: [string, string, Builder][] = [
   ['t3', 'T 3', () => placedT3Parts()],
   ...regionalKeys.map((key): [string, string, Builder] => [
@@ -102,107 +108,43 @@ const LOCOS: [string, string, Builder][] = [
     t3Regions[key].model,
     () => placedT3Parts(0, false, key),
   ]),
-  [
-    't12el',
-    'Elsaß-Lothringische T 12',
-    () => placedT11Parts(0, false, undefined, 't12el'),
-  ],
-  [
-    't9el',
-    'Elsaß-Lothringische T 9.3',
-    () => placedT11Parts(0, false, undefined, 't9el'),
-  ],
-  [
-    't9w',
-    'Württembergische T 9',
-    () => placedT11Parts(0, false, undefined, 't9w'),
-  ],
-  [
-    't4m',
-    'Mecklenburgische T 4',
-    () => placedT11Parts(0, false, undefined, 't4m'),
-  ],
-  [
-    'sivt',
-    'Sächsische IV T',
-    () => placedT11Parts(0, false, undefined, 'sivt'),
-  ],
-  ['svt', 'Sächsische V T', () => placedT11Parts(0, false, undefined, 'svt')],
-  [
-    'xiht',
-    'Sächsische XI HT',
-    () => placedT11Parts(0, false, undefined, 'xiht'),
-  ],
-  ['t43', 'Preußische T 4.3', () => placedT11Parts(0, false, undefined, 't43')],
-  ['t42', 'Preußische T 4.2', () => placedT11Parts(0, false, undefined, 't42')],
-  ['t41', 'Preußische T 4.1', () => placedT11Parts(0, false, undefined, 't41')],
-  ['t2', 'Preußische T 2', () => placedT11Parts(0, false, undefined, 't2')],
-  ['t1', 'Preußische T 1', () => placedT11Parts(0, false, undefined, 't1')],
-  ['t0', 'Preußische T 0', () => placedT11Parts(0, false, undefined, 't0')],
-  ['t20', 'Preußische T 20', () => placedT11Parts(0, false, undefined, 't20')],
-  [
-    't16el',
-    'Elsaß-Lothringische T 16',
-    () => placedT11Parts(0, false, undefined, 't16el'),
-  ],
-  ['t16', 'Preußische T 16', () => placedT11Parts(0, false, undefined, 't16')],
-  ['t15', 'Preußische T 15', () => placedT11Parts(0, false, undefined, 't15')],
-  [
-    't141',
-    'Preußische T 14.1',
-    () => placedT11Parts(0, false, undefined, 't141'),
-  ],
-  ['t14', 'Preußische T 14', () => placedT11Parts(0, false, undefined, 't14')],
-  [
-    't14el',
-    'Elsaß-Lothringische T 14',
-    () => placedT11Parts(0, false, undefined, 't14el'),
-  ],
-  ['t10', 'Preußische T 10', () => placedT11Parts(0, false, undefined, 't10')],
-  ['t8', 'Preußische T 8', () => placedT11Parts(0, false, undefined, 't8')],
-  ['t7', 'Preußische T 7', () => placedT11Parts(0, false, undefined, 't7')],
-  ['t6', 'Preußische T 6', () => placedT11Parts(0, false, undefined, 't6')],
-  ['t52', 'Preußische T 5.2', () => placedT11Parts(0, false, undefined, 't52')],
-  [
-    't51o',
-    'Oldenburgische T 5.1',
-    () => placedT11Parts(0, false, undefined, 't51o'),
-  ],
-  ['t51', 'Preußische T 5.1', () => placedT11Parts(0, false, undefined, 't51')],
-  ['t91', 'Preußische T 9.1', () => placedT11Parts(0, false, undefined, 't91')],
-  ['t92', 'Preußische T 9.2', () => placedT11Parts(0, false, undefined, 't92')],
-  [
-    't131p',
-    'Preußische T 13.1 · Königsberg 7910',
-    () => placedT11Parts(0, false, undefined, 't131p'),
-  ],
-  [
-    't131',
-    'Oldenburgische T 13.1',
-    () => placedT11Parts(0, false, undefined, 't131'),
-  ],
-  ['t13', 'Preußische T 13', () => placedT11Parts(0, false, undefined, 't13')],
-  [
-    't13o',
-    'Oldenburgische T 13',
-    () => placedT11Parts(0, false, undefined, 't13o'),
-  ],
-  [
-    't13el',
-    'Elsaß-Lothringische T 13',
-    () => placedT11Parts(0, false, undefined, 't13el'),
-  ],
+  cityLoco('t12el', 'Elsaß-Lothringische T 12'),
+  cityLoco('t9el', 'Elsaß-Lothringische T 9.3'),
+  cityLoco('t9w', 'Württembergische T 9'),
+  cityLoco('t4m', 'Mecklenburgische T 4'),
+  cityLoco('sivt', 'Sächsische IV T'),
+  cityLoco('svt', 'Sächsische V T'),
+  cityLoco('xiht', 'Sächsische XI HT'),
+  cityLoco('t43', 'Preußische T 4.3'),
+  cityLoco('t42', 'Preußische T 4.2'),
+  cityLoco('t41', 'Preußische T 4.1'),
+  cityLoco('t2', 'Preußische T 2'),
+  cityLoco('t1', 'Preußische T 1'),
+  cityLoco('t0', 'Preußische T 0'),
+  cityLoco('t20', 'Preußische T 20'),
+  cityLoco('t16el', 'Elsaß-Lothringische T 16'),
+  cityLoco('t16', 'Preußische T 16'),
+  cityLoco('t15', 'Preußische T 15'),
+  cityLoco('t141', 'Preußische T 14.1'),
+  cityLoco('t14', 'Preußische T 14'),
+  cityLoco('t14el', 'Elsaß-Lothringische T 14'),
+  cityLoco('t10', 'Preußische T 10'),
+  cityLoco('t8', 'Preußische T 8'),
+  cityLoco('t7', 'Preußische T 7'),
+  cityLoco('t6', 'Preußische T 6'),
+  cityLoco('t52', 'Preußische T 5.2'),
+  cityLoco('t51o', 'Oldenburgische T 5.1'),
+  cityLoco('t51', 'Preußische T 5.1'),
+  cityLoco('t91', 'Preußische T 9.1'),
+  cityLoco('t92', 'Preußische T 9.2'),
+  cityLoco('t131p', 'Preußische T 13.1 · Königsberg 7910'),
+  cityLoco('t131', 'Oldenburgische T 13.1'),
+  cityLoco('t13', 'Preußische T 13'),
+  cityLoco('t13o', 'Oldenburgische T 13'),
+  cityLoco('t13el', 'Elsaß-Lothringische T 13'),
   ['t11', 'T 11', () => placedT11Parts()],
-  [
-    't12',
-    'T 12 · Berlin 8703',
-    () => placedT11Parts(0, false, undefined, 't12'),
-  ],
-  [
-    't93',
-    'T 9.3 · Halle 7081',
-    () => placedT11Parts(0, false, undefined, 't93'),
-  ],
+  cityLoco('t12', 'T 12 · Berlin 8703'),
+  cityLoco('t93', 'T 9.3 · Halle 7081'),
   [
     't161el',
     T161_EL.model,
@@ -370,7 +312,7 @@ export function locoEditorAssets(): EditorAsset[] {
   const variants = [{ id: 'standard', label: 'Standard' }];
   return LOCOS.map(([key, label, parts]) =>
     baseAsset(
-      {id: `lok:${key}`,label,mark:label,category:'loks',variants},
+      { id: `lok:${key}`, label, mark: label, category: 'loks', variants },
       parts,
     ),
   );
