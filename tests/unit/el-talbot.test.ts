@@ -3,10 +3,34 @@ import { talbots } from '../../src/shared/el-talbot';
 import { offerFor, purchasedVehicle } from '../../src/simulation/procurement';
 import { vehicleBrakemanParts } from '../../src/rendering/vehicle-brakeman';
 import { placedOt, otPlates } from '../../src/rendering/ot-model';
+import { assemblyFaces } from '../../src/rendering/modular/mesh';
 import { axlesOf } from '../../src/ui/sound/rolling-axles';
 import { catalogCards } from '../../src/ui/catalog/catalog-groups';
 import { wagonEntries } from '../../src/ui/catalog/wagon-entries';
 import { fleetEntries } from '../../src/site/landing/fleet-data';
+
+it('zeigt beim Omt alle vier Schütten je Seite und nur die Nummer im mittleren Feld', () => {
+  const { model } = talbots.find((t) => t.key === 'el425')!;
+  const chutes = placedOt({ model }).filter((p) =>
+    p.id.startsWith('ot:chute:'),
+  );
+  expect(chutes).toHaveLength(4);
+  for (const chute of chutes) {
+    const shapes = chute.shapes.filter((shape) => shape.kind === 'surface');
+    const faces = assemblyFaces([{ ...chute, shapes }]);
+    for (const side of [-1, 1])
+      expect(
+        faces.some(
+          (face) =>
+            face.normal.y * side > 0 &&
+            face.points.every((p) => p.y * side > 0),
+        ),
+      ).toBe(true);
+  }
+  expect(otPlates({ model, number: 'Omt 90105' })[1]).toMatchObject({
+    caption: { lines: ['90105'] },
+  });
+});
 
 it('gruppiert beide Talbots mit eigenen Nummernreihen, Bühnen und Radsätzen', () => {
   expect(

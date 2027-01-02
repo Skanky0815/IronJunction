@@ -74,8 +74,8 @@ function endWall(e: number) {
 }
 function outlet(x: number, s: number, w: number) {
   const y = s * 1.39,
-    a = x - w / 2,
-    b = x + w / 2;
+    a = x + (s * w) / 2,
+    b = x - (s * w) / 2;
   return [
     surface(
       [
@@ -87,7 +87,7 @@ function outlet(x: number, s: number, w: number) {
       iron,
       'coachPaint',
     ),
-    box(a, y - 0.035, 0.52, w, 0.07, 0.05, edge),
+    box(x - w / 2, y - 0.035, 0.52, w, 0.07, 0.05, edge),
 
     ...[a, b].flatMap((d) => cheek(d, s, y)),
   ];

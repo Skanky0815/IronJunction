@@ -144,7 +144,7 @@ function omtPlates(number: string) {
   });
   return [
     label(-1.1, 'Elsass-Lothringen', 0.132),
-    label(0, number, 0.17),
+    label(0, number.replace(/^Omt\s+/i, ''), 0.17),
     label(1.1, 'Ladegewicht 25 t', 0.112),
   ];
 }
