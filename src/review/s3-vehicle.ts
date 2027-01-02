@@ -40,6 +40,8 @@ export const g41Vehicle = () =>
   preview('Preußische G 4.1', 'g41-4104', 'G 4.1 · 4104');
 export const g42Vehicle = () =>
   preview('Preußische G 4.2', 'g42-4105', 'G 4.2 · 4105');
+export const g43Vehicle = () =>
+  preview('Preußische G 4.3', 'g43-4106', 'G 4.3 · 4106');
 export const g51Vehicle = () =>
   preview('Preußische G 5.1', 'g51-4107', 'G 5.1 · 4107');
 export const g54Vehicle = () =>

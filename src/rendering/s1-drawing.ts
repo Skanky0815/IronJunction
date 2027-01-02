@@ -18,7 +18,9 @@ import { attachG3Animation } from './g3-animation';
 import {
   placedS1Parts,
   placedG42Parts,
+  placedG43Parts,
   placedG42MovingParts,
+  placedG43MovingParts,
   placedG41Parts,
   placedG41MovingParts,
   placedG54Parts,
@@ -110,8 +112,15 @@ export const G42_PLAQUES: Plaque[] = [
   ['cab', -0.487, 1.355, 1.48],
   ['emblem', -4.307, 1.347, 1.87],
 ];
+export const G43_PLAQUES: Plaque[] = [
+  ['front', 5.94, 0.725, 2.37],
+  ['emblem', -0.41, 1.355, 1.83],
+  ['cab', -0.41, 1.355, 1.53],
+  ['emblem', -4.176, 1.347, 1.87],
+];
 const assemblies = {
   g42: [placedG42Parts, placedG42MovingParts],
+  g43: [placedG43Parts, placedG43MovingParts],
   g41: [placedG41Parts, placedG41MovingParts],
   g54: [placedG54Parts, placedG54MovingParts],
   g51: [placedG51Parts, placedG51MovingParts],
@@ -158,6 +167,7 @@ export function createS1(
 const seriesPlates = {
   g54: G54_PLAQUES,
   g42: G42_PLAQUES,
+  g43: G43_PLAQUES,
   g41: G41_PLAQUES,
   g51: G51_PLAQUES,
   g2: G2_PLAQUES,
@@ -218,6 +228,8 @@ export function createP32(
 }
 export const createG42: typeof createP2 = (m, a, s, v, n = 'G 4.2 · 4105') =>
   createS1(m, a, s, v, n, 'g42');
+export const createG43: typeof createP2 = (m, a, s, v, n = 'G 4.3 · 4106') =>
+  createS1(m, a, s, v, n, 'g43');
 export const createG41: typeof createP2 = (m, a, s, v, n = 'G 4.1 · 4104') =>
   createS1(m, a, s, v, n, 'g41');
 export const createG51: typeof createP2 = (m, a, s, v, n = 'G 5.1 · 4107') =>

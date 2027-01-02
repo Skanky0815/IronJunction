@@ -18,6 +18,7 @@ import {
   G2,
   G41,
   G42,
+  G43,
   G51,
   G54,
   P1,
@@ -177,6 +178,7 @@ function componentOffset(model: string) {
   if (model === 'Preußische G 2') return -G2.engineCenter;
   if (model === 'Preußische G 4.1') return -G41.engineCenter;
   if (model === 'Preußische G 4.2') return -G42.engineCenter;
+  if (model === 'Preußische G 4.3') return -G43.engineCenter;
   if (model === 'Preußische G 5.1') return -G51.engineCenter;
   if (model === 'Preußische G 5.4') return -G54.engineCenter;
   if (model === 'Preußische P 1') return -P1.engineCenter;
@@ -262,6 +264,7 @@ const TURNED: Record<string, [number, number]> = {
   'Preußische G 2': [0.4, 0.08],
   'Preußische G 4.1': [0.4, 0.08],
   'Preußische G 4.2': [0.4, 0.08],
+  'Preußische G 4.3': [0.4, 0.08],
   'Preußische G 5.1': [0.4, 0.08],
   'Preußische G 5.4': [0.4, 0.08],
   'Preußische P 1': [0.4, 0.08],
@@ -328,6 +331,10 @@ function engineAnchors(model: string) {
   if (model === 'Bayerische R 3/3') return r33;
   if (model === 'Bayerische D XI') return dxi;
   if (isPtl(model)) return ptl;
+  return mainlineAnchors(model);
+}
+
+function mainlineAnchors(model: string) {
   if (isG10(model)) return g10lAnchors('engine');
   const key = earlyKey(model);
   if (key) return earlyEngineAnchors(key);
@@ -338,12 +345,9 @@ function engineAnchors(model: string) {
   if (model === 'Preußische S 9') return s9CrewAnchors();
   if (model === 'Preußische G 4.1') return g41Crew();
   if (model === 'Preußische G 4.2') return g41Crew(G42);
-  if (singleCab.has(model))
-    return s1Crew(
-      model === 'Preußische G 5.1' || model === 'Preußische G 5.4'
-        ? G51.cabShift
-        : 0,
-    );
+  if (model === 'Preußische G 4.3') return g41Crew(G43);
+  if (shiftedCab.has(model)) return s1Crew(G51.cabShift);
+  if (singleCab.has(model)) return s1Crew();
   const express = expressCabs.get(model);
   if (express) return expressCrew(express, express.shift);
   if (isG3Model(model)) return g3CrewAnchors();
@@ -382,16 +386,13 @@ function goodsCrew(model: string) {
   };
 }
 
+const shiftedCab = new Set(['Preußische G 5.1', 'Preußische G 5.4']);
 const singleCab = new Set([
   'Preußische S 1',
   'Preußische P 3.1',
   'Mecklenburgische P 3.1',
   'Preußische G 1',
   'Preußische G 2',
-  'Preußische G 4.1',
-  'Preußische G 4.2',
-  'Preußische G 5.1',
-  'Preußische G 5.4',
   'Preußische P 1',
   'Preußische P 2',
   'Mecklenburgische P 2',

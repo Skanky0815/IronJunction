@@ -121,6 +121,18 @@ describe('Klänge der Dampflok', () => {
       audibleLocos(state, cabEars(eye, 0)).find((v) => v.id === id)?.beatMeters,
     ).toBeCloseTo(Math.PI * 0.67);
   });
+  it('gibt der G 4.3 zwei Auspuffschläge je Radumdrehung', () => {
+    const { state, id } = standingLoco();
+    state.vehicles[id] = {
+      ...state.vehicles[id],
+      model: 'Preußische G 4.3',
+      length: 15.1,
+    };
+    const eye = vehiclePoses(state).find((p) => p.id === id)!;
+    const heard = audibleLocos(state, cabEars(eye, 0)).find((v) => v.id === id);
+    expect(heard).toMatchObject({ kind: 'goods', beatsPerTurn: 2 });
+    expect(heard?.beatMeters).toBeCloseTo(Math.PI * 0.675);
+  });
   it('gibt der G 5.4 zwei Auspuffschläge je Radumdrehung', () => {
     const { state, id } = standingLoco();
     state.vehicles[id].model = 'Preußische G 5.4';

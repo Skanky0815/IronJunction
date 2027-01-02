@@ -6,6 +6,7 @@ import {
   G2,
   G41,
   G42,
+  G43,
   G51,
   G54,
   P1,
@@ -39,6 +40,7 @@ export const expressTitles: Record<string, string> = {
   g2: 'G 2 · Scherenlok · B1 n2 + 3 T 10,5',
   g41: 'G 4.1 · 12 bar · C n2 + 3 T 12',
   g42: 'G 4.2 · Verbund · C n2v + 3 T 10,5',
+  g43: 'G 4.3 · Union · C n2v + 3 T 10,5',
   g51: 'G 5.1 · Adamsachse · 1′C n2 + 3 T 12',
   g54: 'G 5.4 · Verbund · Krauss-Helmholtz · 1′C n2v + 3 T 12',
   p1: 'P 1 · Ruhr-Sieg-Typ · 1′B n2 + 3 T 10,5',
@@ -76,6 +78,7 @@ export function expressRadius(key: string | undefined, fallback: number) {
   if (key === 'g2') return G2.radius;
   if (key === 'g41') return G41.radius;
   if (key === 'g42') return G42.radius;
+  if (key === 'g43') return G43.radius;
   if (key === 'g51') return G51.radius;
   if (key === 'g54') return G54.radius;
   if (key === 'p1') return P1.radius;

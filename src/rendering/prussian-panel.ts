@@ -6,6 +6,29 @@ const centre = 0x0e0e11;
 export const panelPaint = (color: number) =>
   color === G81.lining || color === centre;
 
+export function panelDivider(
+  x: number,
+  y: number,
+  bottom: number,
+  top: number,
+) {
+  const edges = [-0.031, -0.017, 0.017, 0.031];
+  return edges.slice(1).map((right, i) => {
+    const a = x + edges[i],
+      b = x + right;
+    const points = [
+      point(a, y, bottom + 0.031),
+      point(b, y, bottom + 0.031),
+      point(b, y, top - 0.031),
+      point(a, y, top - 0.031),
+    ];
+    return surface(
+      y > 0 ? points.reverse() : points,
+      i === 1 ? centre : G81.lining,
+    );
+  });
+}
+
 function normal([a, b]: number[], [x, z]: number[]) {
   const length = Math.hypot(x - a, z - b);
   return [(z - b) / length, (a - x) / length];

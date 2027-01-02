@@ -275,7 +275,7 @@ const g41Half = 15.508 / 2;
 const g41Shift = S1.half - g41Half;
 export const G41 = {
   ...S1,
-  layout: 'C n2',
+  layout: 'C n2' as const,
   length: 2 * g41Half,
   half: g41Half,
   front: g41Half - 0.65,
@@ -306,7 +306,7 @@ const move42 = <T extends { x: number }>(p: T) => ({
 });
 export const G42 = {
   ...G41,
-  layout: 'C n2v',
+  layout: 'C n2v' as const,
   half: g42Half,
   length: 2 * g42Half,
   front: g42Half - 0.65,
@@ -326,8 +326,41 @@ export const G42 = {
   water: { ...P32.water, x: P32.water.x + tenderShift42 },
   coal: { ...P32.coal, x: P32.coal.x + tenderShift42 },
 };
+const half43 = 15.1 / 2;
+const tenderShift43 = P32.half - half43;
+const joint43 = P32.joint + tenderShift43;
+export const G43 = {
+  ...G42,
+  length: 2 * half43,
+  half: half43,
+  front: half43 - 0.65,
+  rear: 0.65 - half43,
+  joint: joint43,
+  tenderFront: joint43 - 0.1,
+  engineCenter: (half43 + joint43) / 2,
+  tenderCenter: (joint43 - 0.1 - half43) / 2,
+  tenderAxles: P32.tenderAxles.map((x) => x + tenderShift43),
+  water: { ...P32.water, x: P32.water.x + tenderShift43 },
+  coal: { ...P32.coal, x: P32.coal.x + tenderShift43 },
+  drivers: [1.02, 2.77, 4.72],
+  radius: 0.675,
+  cylinders: [0.46, 0.68],
+  cylinder: { x: 6.26, y: 1.14, z: 0.24 },
+  boilerZ: 2.12,
+  deck: 1.49,
+  chimney: { x: 5.89, y: 0, z: 3.83 },
+  valve: { x: 0.65, y: 0.12, z: 3.19 },
+  sand: { x: 4.12, y: 0, z: 3.09 },
+};
+export function isG4(
+  g: SingleLeadingGear,
+): g is typeof G41 | typeof G42 | typeof G43 {
+  return g === G41 || g === G42 || g === G43;
+}
+
 export const singleLeading = {
   g42: G42,
+  g43: G43,
   g41: G41,
   g51: G51,
   g54: G54,

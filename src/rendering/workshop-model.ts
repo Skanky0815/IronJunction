@@ -3,7 +3,7 @@ import {
   mountainPlateZ,
   mountainPlateY,
 } from '../shared/p10-geometry';
-import { G54 } from '../shared/s1-geometry';
+import { G43, G54 } from '../shared/s1-geometry';
 import { DII } from '../shared/dii-geometry';
 import { XVIIIH } from '../shared/xviiih-geometry';
 import { BAY55 } from '../shared/bay55-geometry';
@@ -49,6 +49,7 @@ const faces: Record<string, Vec3> = {
   g2: point(G3.smokeboxFront + 0.02, 0.63, G3.boilerZ),
   g41: point(G3.smokeboxFront + 0.166 + 0.02, 0.63, G3.boilerZ),
   g42: point(G3.smokeboxFront + 0.093 + 0.02, 0.63, G3.boilerZ),
+  g43: point(G43.front - 0.418, 0.63, G43.boilerZ),
   g51: point(G3.smokeboxFront + 0.02, 0.63, G3.boilerZ),
   g54: point(6.81, 0.63, G54.boilerZ),
   p1: point(G3.smokeboxFront + 0.02, 0.63, G3.boilerZ),

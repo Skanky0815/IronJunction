@@ -1,8 +1,4 @@
 import { p8Models } from '../../shared/p8-geometry';
-import {
-  placedP31MParts,
-  placedP2MParts,
-} from '../../rendering/p2-mecklenburg';
 import { g3Finish } from '../../rendering/g3-livery';
 import { g81Finish } from '../../rendering/g81-livery';
 import { elFinish } from '../../rendering/elsass-freight';
@@ -40,7 +36,7 @@ import { placedG10El } from '../../rendering/g10l-drawing';
 import { placedG10lParts } from '../../rendering/g10l-model';
 import { placedP8Parts } from '../../rendering/p8-model';
 import { placedS9Parts } from '../../rendering/s9-model';
-import * as single from '../../rendering/s1-model';
+import { singleAssets } from './editor-single';
 import {
   placedS3Parts,
   placedS4Parts,
@@ -263,19 +259,7 @@ const LOCOS: [string, string, Builder][] = [
     ],
   ),
   ['s9', 'S 9', () => placedS9Parts()],
-  ['p31', 'P 3.1', () => single.placedP31Parts()],
-  ['p31m', 'M.F.F.E. · P 3.1', () => placedP31MParts()],
-  ['p2m', 'M.F.F.E. · P 2', () => placedP2MParts()],
-  ['g1', 'G 1', () => single.placedG1Parts()],
-  ['g2', 'G 2', () => single.placedG2Parts()],
-  ['g41', 'G 4.1', () => single.placedG41Parts()],
-  ['g42', 'G 4.2', () => single.placedG42Parts()],
-  ['g51', 'G 5.1', () => single.placedG51Parts()],
-  ['g54', 'G 5.4', () => single.placedG54Parts()],
-  ['p1', 'P 1', () => single.placedP1Parts()],
-  ['p2', 'P 2', () => single.placedP2Parts()],
-  ['p32', 'P 3.2', () => single.placedP32Parts()],
-  ['s1', 'S 1', () => single.placedS1Parts()],
+  ...singleAssets,
   ['s3', 'S 3', () => placedS3Parts()],
   ['s4', 'S 4', () => placedS4Parts()],
   ['s6', 'S 6', () => placedS6Parts()],

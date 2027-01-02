@@ -1,3 +1,4 @@
+import { placed, meyerSteam } from './steam-placement';
 import { S5EL } from '../../shared/s5el-geometry';
 import { borries } from '../../shared/s101-borries';
 import { elSteamModel } from '../elsass-freight';
@@ -9,7 +10,6 @@ import { G34H } from '../../shared/g34h-geometry';
 import { P35N } from '../../shared/p35n-geometry';
 import { p42Entries } from '../../shared/p42-family';
 import { t13Entries } from '../../shared/t13-layout';
-import { incline, type Inclination } from '../vehicle-grade';
 import { earlyEngineAnchors } from '../g12-model';
 import { citySteamPoints } from './city-steam';
 import { t12Entries, t9Entries } from '../../shared/t11-geometry';
@@ -19,7 +19,6 @@ import { earlyEngineCenter, g12 } from '../../shared/g12-geometry';
 import { VIB } from '../../shared/vib-geometry';
 import { WT5 } from '../../shared/wt5-geometry';
 import { VIC } from '../../shared/vic-geometry';
-import { bogieTrackPose } from '../cc-track-pose';
 import { GT44 } from '../../shared/gt44-geometry';
 import { malletPose } from '../gt44-track';
 import { ITV } from '../../shared/itv-geometry';
@@ -35,6 +34,7 @@ import {
   G2,
   G41,
   G42,
+  G43,
   G51,
   G54,
   P1,
@@ -74,7 +74,6 @@ import { t3Steam } from './t3-steam';
 import type { GameState, Vehicle } from '../../shared/types';
 import type { VehiclePartId } from '../../shared/vehicle-parts';
 import { renderPartPoses } from '../vehicle-grade';
-import { RAIL_LEVEL } from '../track-style';
 import type { Vec3 } from './steam-puffs';
 export type SteamPoints = {
   part: VehiclePartId;
@@ -277,6 +276,7 @@ const POINTS: Record<string, SteamPoints> = {
   'Preußische G 2': singlePoints(G2),
   'Preußische G 4.1': singlePoints(G41),
   'Preußische G 4.2': singlePoints(G42),
+  'Preußische G 4.3': singlePoints(G43),
   'Preußische G 5.1': singlePoints(G51),
   'Preußische G 5.4': singlePoints(G54),
   'Preußische P 1': singlePoints(P1),
@@ -315,40 +315,6 @@ export function steamPoints(v: Pick<Vehicle, 'model' | 'length'>) {
       radius: 0.7,
     }
   );
-}
-type Pose = Inclination & { x: number; y: number; angle: number };
-function placed(pose: Pose, shift: number, p: Vec3, side = 1): Vec3 {
-  const c = Math.cos(pose.angle),
-    s = Math.sin(pose.angle),
-    { x, z } = incline(pose, p.x + shift, p.z),
-    y = p.y * side;
-  return {
-    x: pose.x + x * c - y * s,
-    y: pose.y + x * s + y * c,
-    z: z + RAIL_LEVEL,
-  };
-}
-function meyerSteam(s: GameState, v: Vehicle) {
-  const pose = bogieTrackPose(s, v, ITV.pivot);
-  return {
-    axis: { x: Math.cos(pose.angle), y: Math.sin(pose.angle) },
-    chimney: placed(pose, 0, ITV.chimney),
-    valve: placed(pose, 0, ITV.valve),
-    radius: ITV.radius,
-    cylinders: [
-      ...[-1, 1].map((side) =>
-        placed(pose.front, -ITV.pivot, ITV.cylinder, side),
-      ),
-      ...[-1, 1].map((side) =>
-        placed(
-          pose.rear,
-          ITV.pivot,
-          { ...ITV.rearCylinder, x: -ITV.rearCylinder.x },
-          side,
-        ),
-      ),
-    ],
-  };
 }
 export function steamPose(s: GameState, v: Vehicle) {
   const points = steamPoints(v),

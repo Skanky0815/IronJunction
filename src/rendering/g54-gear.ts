@@ -1,4 +1,4 @@
-import { G54 as g } from '../shared/s1-geometry';
+import { G54 as g, G43 } from '../shared/s1-geometry';
 import { G3 as c, g3Part } from './g3-spec';
 import { point } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
@@ -10,28 +10,31 @@ import { ends } from './g3-frame';
 import { driverSprings } from './s1-frame';
 import { g81Phase } from './g81-motion-points';
 
-export function outsideGear(s: number, rotation: number) {
-  const { drive, shoe } = goodsPoints(s, rotation, g);
+export function outsideGear(
+  s: number,
+  rotation: number,
+  gear: typeof g | typeof G43,
+) {
+  const offset = gear === G43 ? 1.08 : 0;
+  const { drive, shoe } = goodsPoints(s, rotation, gear);
   const a = g81Phase(s, rotation) + Math.PI / 2;
   const at = (x: number, z: number) => point(x, s * 1.257, z);
-  const crank = at(
-    g.drivers[1] + 0.12 * Math.cos(a),
-    g.radius + 0.12 * Math.sin(a),
-  );
-  const link = at(2.94 + 0.115 * Math.cos(a), 0.94);
-  const stem = at(4.22 + 0.075 * Math.cos(a), 1.18);
-  const foot = at(stem.x + 0.15 * (shoe.x - 3.875), 0.47);
+  const x = gear.drivers[1] + 0.12 * Math.cos(a);
+  const crank = at(x, gear.radius + 0.12 * Math.sin(a));
+  const link = at(2.94 + offset + 0.115 * Math.cos(a), 0.94);
+  const stem = at(4.22 + offset + 0.075 * Math.cos(a), 1.18);
+  const foot = at(stem.x + 0.15 * (shoe.x - 3.875 - offset), 0.47);
   const pin = at(drive.x, drive.z);
   return g3Part('eccentric:' + s, [
     tube(drive, pin, 0.055, c.red),
     flatRod(pin, crank, 0.044, c.gearSteel),
     flatRod(crank, link, 0.025, c.gearSteel),
-    flatRod(link, at(2.94, 1.43), 0.042, c.red),
+    flatRod(link, at(2.94 + offset, gear === G43 ? G43.deck : 1.43), 0.042, c.red),
     flatRod(link, stem, 0.026, c.gearSteel),
     flatRod(stem, foot, 0.029, c.gearSteel),
     tube(shoe, at(shoe.x, shoe.z), 0.04, c.red),
     flatRod(at(shoe.x, shoe.z), foot, 0.026, c.gearSteel),
-    tube(stem, at(4.77, 1.18), 0.032, c.gearSteel),
+    tube(stem, at(4.77 + offset, 1.18), 0.032, c.gearSteel),
   ]);
 }
 

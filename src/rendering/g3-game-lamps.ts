@@ -3,6 +3,7 @@ import {
   G2,
   G41,
   G42,
+  G43,
   G51,
   G54,
   P1,
@@ -73,6 +74,10 @@ function lampPosition(model: string) {
   if (model === 'Oldenburgische S 5.2') return s52oLamp;
   if (model === 'Oldenburgische S 3') return s3oLamp;
   if (model === 'Preußische S 5.2') return s52Lamp;
+  return expressLamp(model);
+}
+
+function expressLamp(model: string) {
   if (model === 'Preußische S 10') return tenLamp('s10');
   if (model === 'Preußische S 10.2') return tenLamp('s102');
   if (model === 'Preußische S 10.1') return tenLamp('s101');
@@ -99,6 +104,8 @@ function singleLeadingLamp(model: string) {
     return (end: number, s: number) => s1Lamp(end, s, G41);
   if (model === 'Preußische G 4.2')
     return (end: number, s: number) => s1Lamp(end, s, G42);
+  if (model === 'Preußische G 4.3')
+    return (end: number, s: number) => s1Lamp(end, s, G43);
   if (model === 'Preußische G 5.1')
     return (end: number, s: number) => s1Lamp(end, s, G51);
   if (model === 'Preußische G 5.4')

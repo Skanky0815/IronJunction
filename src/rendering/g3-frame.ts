@@ -26,6 +26,7 @@ export function g3EngineFrame(
   radius: number,
   xs = G3.axles,
   edgeHeight?: number,
+  boards = g3RunningBoard(xs, edgeHeight),
 ) {
   return [
     ...[-1, 1].map((s) => g3Part(`frame-plate:${s}`, plate(s, xs))),
@@ -38,7 +39,7 @@ export function g3EngineFrame(
     g3Part('cab-handles', [-1, 1].map(grabHandle)),
     g3Part('drawbar-beam', drawbarBeam()),
     g3Part('rail-guards', railGuards()),
-    ...g3RunningBoard(xs, edgeHeight),
+    ...boards,
   ];
 }
 function plate(s: number, xs: number[]) {

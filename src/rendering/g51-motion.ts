@@ -1,6 +1,12 @@
 import { t11CrossheadShoe } from './t11-crosshead';
 import { G3_CROSSHEAD } from './g3-motion';
-import { G41, G42, G54, type SingleLeadingGear } from '../shared/s1-geometry';
+import {
+  G41,
+  G43,
+  isG4,
+  G54,
+  type SingleLeadingGear,
+} from '../shared/s1-geometry';
 import { G3 as c, g3Part } from './g3-spec';
 import { point } from './modular/assembly';
 import { tube, box } from './platform-primitives';
@@ -16,14 +22,21 @@ export function goodsPoints(s: number, rotation: number, g: SingleLeadingGear) {
   );
   const shoe = point(
     drive.x +
-      Math.sqrt(
-        (g === G41 || g === G42 ? 2.1 : g === G54 ? 1.945 : 2.02) ** 2 -
-          dz ** 2,
-      ),
+      Math.sqrt((isG4(g) ? 2.1 : g === G54 ? 1.945 : 2.02) ** 2 - dz ** 2),
     s * 1.14,
     g.radius,
   );
   return { rear, drive, pin, shoe };
+}
+
+function pistonRod(g: SingleLeadingGear, shoe: ReturnType<typeof point>) {
+  const y = shoe.y;
+  return tube(
+    shoe,
+    point(isG4(g) ? g.front - 1.344 : g === G54 ? 4.49 : 4.88, y, g.radius),
+    0.038,
+    c.gearSteel,
+  );
 }
 
 export function goodsRods(s: number, rotation: number, g: SingleLeadingGear) {
@@ -44,16 +57,7 @@ export function goodsRods(s: number, rotation: number, g: SingleLeadingGear) {
     ]),
     g3Part('connecting-rod:' + s, [
       ...flutedRod({ ...drive, y }, shoe, s, 0.069, c.gearSteel),
-      tube(
-        shoe,
-        point(
-          g === G41 || g === G42 ? g.front - 1.344 : g === G54 ? 4.49 : 4.88,
-          y,
-          g.radius,
-        ),
-        0.038,
-        c.gearSteel,
-      ),
+      pistonRod(g, shoe),
       ...crosshead(g, shoe),
     ]),
   ];
@@ -61,9 +65,9 @@ export function goodsRods(s: number, rotation: number, g: SingleLeadingGear) {
 
 function crosshead(g: SingleLeadingGear, shoe: ReturnType<typeof point>) {
   const y = shoe.y;
-  if (g === G42)
+  if (isG4(g) && g !== G41 && g !== G43)
     return t11CrossheadShoe(shoe, { ...G3_CROSSHEAD, piston: 0.462 });
-  return g === G41
+  return g === G41 || g === G43
     ? t11CrossheadShoe(shoe, G3_CROSSHEAD)
     : [
         box(

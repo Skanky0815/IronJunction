@@ -21,6 +21,11 @@ export const earlyGoodsServices: Record<string, ServiceClass> = {
     tractiveEffort: 80,
     info: 'Die G 4.2 zieht Nahgüterzüge und Übergaben bis 55 km/h. Ihr Tender fasst 10.500 Liter Wasser und 5 t Kohle.',
   },
+  'G 4.3': {
+    categories: ['Ng', 'Üb', 'Lz'],
+    tractiveEffort: 90,
+    info: 'Die G 4.3 zieht Nahgüterzüge und Übergaben bis 60 km/h. Ihr dreiachsiger Tender fasst 10.500 Liter Wasser und 4 t Kohle.',
+  },
   'G 5.1': {
     categories: ['Eg', 'Ng', 'Üb', 'P', 'Lz'],
     tractiveEffort: 90,

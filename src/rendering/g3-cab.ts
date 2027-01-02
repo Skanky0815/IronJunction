@@ -1,3 +1,4 @@
+import { panelFrame as rectangle } from './prussian-panel';
 import { lining as panelFrame } from './prussian-tank-lining';
 import { CAB_FLOOR, paintedInside } from './cab-interior';
 import { CAB_GLASS_ALPHA } from './p8-cab-front';
@@ -11,7 +12,7 @@ const WINDOWS = [
   [G3.cabFront - 0.5, G3.cabFront - 0.16],
 ];
 const glazing = { sill: 2.5, head: 3.18 };
-type Glazing = typeof glazing & { drop?: number };
+type Glazing = typeof glazing & { drop?: number; rounded?: boolean };
 
 export function g3Cab(
   windows = WINDOWS,
@@ -73,8 +74,9 @@ function floor() {
   ];
 }
 
-function cabPanel(s: number, sill: number) {
-  return panelFrame(
+function cabPanel(s: number, { sill, rounded }: Glazing) {
+  const border = rounded ? rectangle : panelFrame;
+  return border(
     G3.cabRear + 0.105,
     G3.cabFront - 0.105,
     s * (G3_CAB_HALF + 0.025),
@@ -91,7 +93,7 @@ function side(s: number, windows: number[][], glass: Glazing) {
       s > 0 ? 'yMin' : 'yMax',
     )[0];
   return [
-    ...cabPanel(s, sill),
+    ...cabPanel(s, glass),
     wall(G3.cabRear, G3.cabFront, G3.deckZ, sill),
     wall(G3.cabRear, G3.cabFront, head, G3_EAVE - drop),
     wall(G3.cabRear, a, sill, head),
@@ -99,7 +101,7 @@ function side(s: number, windows: number[][], glass: Glazing) {
     wall(d, G3.cabFront, sill, head),
     ...windows.flatMap(([e, f]) => [
       pane(s, e, f, glass),
-      ...frame(s, e, f, glass),
+      ...(glass.rounded ? curvedFrame(s, e, f, glass) : frame(s, e, f, glass)),
     ]),
     box(
       G3.cabRear - 0.02,
@@ -111,6 +113,52 @@ function side(s: number, windows: number[][], glass: Glazing) {
       G3.green,
     ),
   ];
+}
+
+function windowArc(s: number, e: number, f: number, { sill, head }: Glazing) {
+  const y = s * (G3_CAB_HALF + 0.023);
+  const corners = [
+    [f, head],
+    [e, head],
+    [e, sill],
+    [f, sill],
+  ];
+  const arc = (i: number, j: number, r: number) => {
+    const [x, z] = corners[i % 4];
+    const a = ((i + j / 3) * Math.PI) / 2;
+    return point(
+      x + (x === e ? 0.075 : -0.075) + r * Math.cos(a),
+      y,
+      z + (z === sill ? 0.075 : -0.075) + r * Math.sin(a),
+    );
+  };
+  return { y, corners, arc };
+}
+
+function curvedFrame(s: number, e: number, f: number, glass: Glazing) {
+  const { y, corners, arc } = windowArc(s, e, f, glass);
+  const face = (ps: Vec3[], color: number) =>
+    surface(s > 0 ? ps.reverse() : ps, color);
+  return corners.flatMap(([x, z], i) => {
+    const edge = (j: number, r: number) =>
+      j === 4 ? arc(i + 1, 0, r) : arc(i, j, r);
+    return [
+      ...[0, 1, 2].map((j) =>
+        face([point(x, y, z), edge(j + 1, 0.075), edge(j, 0.075)], G3.green),
+      ),
+      ...[0, 1, 2, 3].map((j) =>
+        face(
+          [
+            edge(j, 0.075),
+            edge(j + 1, 0.075),
+            edge(j + 1, 0.05),
+            edge(j, 0.05),
+          ],
+          G3.greenLight,
+        ),
+      ),
+    ];
+  });
 }
 
 function pane(s: number, e: number, f: number, { sill, head }: Glazing) {

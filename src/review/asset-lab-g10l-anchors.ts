@@ -11,6 +11,7 @@ import {
   placedG2Parts,
   placedG41Parts,
   placedG42Parts,
+  placedG43Parts,
   placedG51Parts,
   placedG54Parts,
   placedP1Parts,
@@ -101,6 +102,10 @@ function labParts(asset: LabAsset) {
   if (/^(loco:p10$|p10-model:)/.test(asset.kind)) return placedP10Parts;
   if (/^(loco:p6$|p6-model:)/.test(asset.kind)) return placedP6Parts;
   if (asset.kind.startsWith('xiih2-model:')) return placedXIIH2Parts;
+  return expressParts(asset);
+}
+
+function expressParts(asset: LabAsset) {
   if (asset.kind.startsWith('p41-model:')) return placedP41Parts;
   if (isLabP42(asset)) return placedP42Parts;
   if (asset.kind.startsWith('p41o-model:')) return placedP41OParts;
@@ -129,6 +134,8 @@ function singleParts(asset: LabAsset) {
     return placedG41Parts;
   if (asset.kind.startsWith('g42-model:') || asset.kind === 'loco:g42')
     return placedG42Parts;
+  if (asset.kind.startsWith('g43-model:') || asset.kind === 'loco:g43')
+    return placedG43Parts;
   if (asset.kind.startsWith('g51-model:') || asset.kind === 'loco:g51')
     return placedG51Parts;
   if (asset.kind.startsWith('g54-model:') || asset.kind === 'loco:g54')

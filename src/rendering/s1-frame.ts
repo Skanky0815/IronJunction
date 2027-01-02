@@ -8,10 +8,10 @@ import { compoundBoard, compoundCylinder } from './p32-compound';
 import {
   S1,
   G1,
-  G41,
-  G42,
+  isG4,
   G51,
   G54,
+  G43,
   G2,
   P1,
   P2M,
@@ -29,16 +29,17 @@ import { flutedRod } from './p8-running-gear';
 import { sidePrism } from './g3-shapes';
 import { ends } from './g3-frame';
 
-const redFrames = new Set<SingleLeadingGear>([P1, G1, G2, G41, G42, G51, G54]);
+const redFrames = new Set<SingleLeadingGear>([P1, G1, G2, G51, G54]);
 const S1_REST = -1.65;
 
-export function s1Wheels(
-  rotation: number,
-  moving: boolean,
-  g: SingleLeadingGear = S1,
-) {
-  const phase = rotation + S1_REST;
-  const wheel = (x: number, r: number, parent: string, driven = false) =>
+function spokes(g: SingleLeadingGear, driven: boolean) {
+  if (!driven) return 10;
+  if (g === G1 || isG4(g) || g === G51 || g === G54) return 14;
+  return g === P1 || g === G2 ? 16 : 20;
+}
+
+function wheelBuilder(g: SingleLeadingGear, phase: number, moving: boolean) {
+  return (x: number, r: number, parent: string, driven = false) =>
     [-1, 1].flatMap((s) =>
       g81Wheel(
         x,
@@ -47,15 +48,18 @@ export function s1Wheels(
         driven,
         (phase * g.radius) / r,
         !moving,
-        driven
-          ? g === G1 || g === G41 || g === G42 || g === G51 || g === G54
-            ? 14
-            : g === P1 || g === G2
-              ? 16
-              : 20
-          : 10,
+        spokes(g, driven),
       ).map((p) => ({ ...p, parent: 'g3:' + parent })),
     );
+}
+
+export function s1Wheels(
+  rotation: number,
+  moving: boolean,
+  g: SingleLeadingGear = S1,
+) {
+  const phase = rotation + S1_REST;
+  const wheel = wheelBuilder(g, phase, moving);
   return [
     ...(g === G2 ? wheel(G2.trailing, G2.trailingRadius, 'engine') : []),
     ...g.drivers.flatMap((x) => wheel(x, g.radius, 'engine', true)),
@@ -65,7 +69,9 @@ export function s1Wheels(
     ...g.tenderAxles.flatMap((x) => wheel(x, g.tenderRadius, 'tender')),
     ...[-1, 1].flatMap((s) => [
       ...rods(s, rotation, g),
-      g === G54 ? outsideGear(s, phase) : insideGear(s, phase, g),
+      g === G54 || g === G43
+        ? outsideGear(s, phase, g === G43 ? G43 : G54)
+        : insideGear(s, phase, g),
     ]),
   ];
 }
@@ -75,7 +81,7 @@ export function s1RodPoints(
   phase: number,
   g: SingleLeadingGear = S1,
 ) {
-  if (g === G51 || g === G54 || g === G41 || g === G42)
+  if (g === G51 || g === G54 || isG4(g))
     return goodsPoints(s, phase + S1_REST, g);
   const rotation = phase + S1_REST;
   const a = g81Phase(s, rotation),
@@ -94,8 +100,12 @@ export function s1RodPoints(
   return { rear, drive, pin, shoe };
 }
 
+function crossheadShoe(p: ReturnType<typeof point>) {
+  const { x, y, z } = p;
+  return box(x - 0.11, y - 0.08, z - 0.09, 0.22, 0.16, 0.18, c.gearSteel);
+}
 function rods(s: number, rotation: number, g: SingleLeadingGear) {
-  if (g === G51 || g === G54 || g === G41 || g === G42)
+  if (g === G51 || g === G54 || isG4(g))
     return goodsRods(s, rotation + S1_REST, g);
   const { rear, pin, shoe } = s1RodPoints(s, rotation, g);
   const y = shoe.y,
@@ -114,15 +124,7 @@ function rods(s: number, rotation: number, g: SingleLeadingGear) {
         ),
       ),
       tube(shoe, piston, 0.04, c.gearSteel),
-      box(
-        shoe.x - 0.11,
-        y - 0.08,
-        g.radius - 0.09,
-        0.22,
-        0.16,
-        0.18,
-        c.gearSteel,
-      ),
+      crossheadShoe(shoe),
     ]),
   ];
 }
@@ -154,18 +156,22 @@ function cylinders(s: number, g: SingleLeadingGear) {
   ];
 }
 
-export function splasher(x: number, s: number, g: SingleLeadingGear) {
+function splasherArc(x: number, g: SingleLeadingGear) {
   const r = g.radius + 0.08;
   const start = Math.asin(
     ((g === G2 ? 1.33 : g === G51 || g === G54 ? 1.31 : 1.22) - g.radius) / r,
   );
-  const arc = Array.from({ length: 19 }, (_, i) => {
+  return Array.from({ length: 19 }, (_, i) => {
     const a = start + (i * (Math.PI - 2 * start)) / 18;
     return [x + r * Math.cos(a), g.radius + r * Math.sin(a)] as [
       number,
       number,
     ];
   });
+}
+
+export function splasher(x: number, s: number, g: SingleLeadingGear) {
+  const arc = splasherArc(x, g);
   const p = (i: number, y: number) => point(arc[i][0], s * y, arc[i][1]);
   const inner = s > 0 ? 0.66 : 0.89,
     outer = s > 0 ? 0.89 : 0.66;
@@ -283,7 +289,7 @@ export function brakes(s: number, g: SingleLeadingGear) {
         0.08,
         0.18,
         0.4,
-        redFrames.has(g) ? c.red : c.black,
+        redFrames.has(g) || isG4(g) ? c.red : c.black,
       ),
     ]),
   ];
@@ -335,7 +341,7 @@ export function driverSprings(s: number, g: SingleLeadingGear) {
         1.02 - i * 0.16,
         0.13,
         0.04,
-        redFrames.has(g) ? c.red : c.darkRed,
+        redFrames.has(g) || isG4(g) ? c.red : c.darkRed,
       ),
     ),
     box(x - 0.075, y - 0.08, 0.34, 0.15, 0.16, 0.35, c.red),

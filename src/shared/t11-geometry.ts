@@ -84,19 +84,10 @@ function alsaceNumber(key: string, offset: number) {
       (offset < 25 ? 7701 + ((15 + offset) % 25) : 7800 + offset - 25)
     );
 }
-export function cityNumber(
-  key: string,
-  index: number,
-  use: 'purchase' | 'service',
-) {
-  const offset = 2 * (index - 1) + Number(use === 'service');
-  const regional =
-    regionalPassengerNumber(key, offset) ?? alsaceGoodsNumber(key, offset);
-  const number = regional ?? alsaceNumber(key, offset);
-  if (number) return number;
+function goodsNumber(key: string, offset: number) {
   if (key === 'g2') return 'G 2 · ' + (4102 + offset);
-  if (key === 'g41') return 'G 4.1 · ' + (4104 + offset);
-  if (key === 'g42') return 'G 4.2 · ' + (4105 + offset);
+  if (key === 'g41' || key === 'g42' || key === 'g43')
+    return 'G 4.' + key[2] + ' · ' + (4103 + Number(key[2]) + offset);
   if (key === 'g51') return 'G 5.1 · ' + (4107 + offset);
   if (key === 'g54') return 'G 5.4 · ' + (4110 + offset);
   if (key === 'g1') return 'G 1 · ' + (4101 + offset);
@@ -107,6 +98,19 @@ export function cityNumber(
   if (key === 'g82') return 'G 8.2 · ' + (5354 + offset);
   if (key === 'g9') return 'G 9 · ' + (4117 + offset);
   if (key === 'g80') return 'G 8 · ' + (4114 + offset);
+}
+export function cityNumber(
+  key: string,
+  index: number,
+  use: 'purchase' | 'service',
+) {
+  const offset = 2 * (index - 1) + Number(use === 'service');
+  const number =
+    regionalPassengerNumber(key, offset) ??
+    alsaceGoodsNumber(key, offset) ??
+    alsaceNumber(key, offset) ??
+    goodsNumber(key, offset);
+  if (number) return number;
   if (key === 'g3-mecklenburg')
     return 'G 3 · ' + (offset < 8 ? 350 + offset : 1350 + offset - 8);
   if (key === 'g81-mecklenburg')

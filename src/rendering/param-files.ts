@@ -61,6 +61,7 @@ import g1Params from './params/g1.params.json' with { type: 'json' };
 import g2Params from './params/g2.params.json' with { type: 'json' };
 import g41Params from './params/g41.params.json' with { type: 'json' };
 import g42Params from './params/g42.params.json' with { type: 'json' };
+import g43Params from './params/g43.params.json' with { type: 'json' };
 import g51Params from './params/g51.params.json' with { type: 'json' };
 import g54Params from './params/g54.params.json' with { type: 'json' };
 import p1Params from './params/p1.params.json' with { type: 'json' };
@@ -154,6 +155,7 @@ export const PARAM_FILES: Record<string, ParamFile> = {
   g2: file('g2', g2Params),
   g41: file('g41', g41Params),
   g42: file('g42', g42Params),
+  g43: file('g43', g43Params),
   g51: file('g51', g51Params),
   g54: file('g54', g54Params),
   p1: file('p1', p1Params),

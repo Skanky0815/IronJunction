@@ -3,6 +3,8 @@ import {
   G1,
   G41,
   G42,
+  G43,
+  isG4,
   G51,
   G54,
   S1,
@@ -35,6 +37,7 @@ import {
 } from './s1-body';
 import { cabDrop } from './s1-cab';
 import { sandPivot, ostbahnLid } from './g1-fittings';
+import { unionTender } from './g43-model';
 import { compoundTenderTrim } from './g54-details';
 import { goodsBody, lifted } from './g51-body';
 import { goodsFrame } from './g51-model';
@@ -73,11 +76,12 @@ export function s1Crew(dx = 0) {
 
 export { s1Lamp } from './s1-running-anchors';
 const early = (g: SingleLeadingGear) =>
-  g === G42 || g === G2 || g === P1 || g === P2 || g === P2M;
+  g === G43 || g === G42 || g === G2 || g === P1 || g === P2 || g === P2M;
 const largeTender = (g: SingleLeadingGear) =>
   g === G41 || g === G51 || g === G54;
 const shift = (g: SingleLeadingGear) => P32.half - g.half;
 function shuntModel(gear: SingleLeadingGear) {
+  if (gear === G43) return 'Preußische G 4.3';
   if (gear === G42) return 'Preußische G 4.2';
   if (gear === G41) return 'Preußische G 4.1';
   if (gear === G54) return 'Preußische G 5.4';
@@ -90,6 +94,22 @@ function shuntModel(gear: SingleLeadingGear) {
   if (gear === P2) return 'Preußische P 2';
   return gear === P32 ? 'Preußische P 3.2' : 'Preußische S 1';
 }
+function tenderTail(g: SingleLeadingGear, s: number) {
+  return point(
+    largeTender(g)
+      ? -6.63 + S1.half - g.half
+      : g === G1
+        ? -5.68
+        : early(g)
+          ? -6.42 + shift(g)
+          : g === P32
+            ? -6.42
+            : -6.63,
+    s * 1.13,
+    g.tankTop - 0.19,
+  );
+}
+
 function tenderAnchors(g: SingleLeadingGear) {
   const result: Record<string, Vec3> = {
     'water:center': g.water,
@@ -107,19 +127,7 @@ function tenderAnchors(g: SingleLeadingGear) {
       : early(g)
         ? { ...tenderHinge(s, P32), x: tenderHinge(s, P32).x + shift(g) }
         : tenderHinge(s, g);
-    result['tail:tender:' + side] = point(
-      largeTender(g)
-        ? -6.63 + S1.half - g.half
-        : g === G1
-          ? -5.68
-          : early(g)
-            ? -6.42 + shift(g)
-            : g === P32
-              ? -6.42
-              : -6.63,
-      s * 1.13,
-      g.tankTop - 0.19,
-    );
+    result['tail:tender:' + side] = tenderTail(g, s);
   }
   result['shunter:1'] = result['crew:tender:right'];
   result['shunter:-1'] = result['crew:tender:rear-left'];
@@ -136,7 +144,7 @@ function doorPivot(gear: SingleLeadingGear) {
   );
 }
 function engineAnchors(gear: SingleLeadingGear) {
-  if (gear === G41 || gear === G42) return g41Anchors(gear === G42 ? G42 : G41);
+  if (isG4(gear)) return g41Anchors(gear);
   const crew = s1Crew(gear === G51 || gear === G54 ? G51.cabShift : 0);
   return {
     ...crew,
@@ -204,13 +212,14 @@ function tenderComponents(
 ) {
   if (gear === G1) return g1Tender(variant, m, moving);
   const base = largeTender(gear) ? S1 : early(gear) ? P32 : gear;
-  const red = largeTender(gear) || gear === P1 || gear === G2 || gear === G42;
+  const red = largeTender(gear) || gear === P1 || gear === G2 || isG4(gear);
   const parts: Part[] = moving
     ? []
-    : [tenderFrame(base, red, gear === G41 || gear === G42 || gear === G54)];
+    : [tenderFrame(base, red, isG4(gear) || gear === G54)];
   if (variant !== 'chassis') {
     parts.push(waterLid(m.water, base), ...tenderDoors(m.tenderDoors, base));
     if (!moving && gear === G54) parts.push(compoundTenderTrim());
+    if (!moving && gear === G43) parts.push(unionTender());
     if (!moving) parts.push(...tenderBody(base, red, largeTender(gear)));
   }
   if (base === gear) return parts;
@@ -246,9 +255,9 @@ function components(
 ) {
   const gear = singleLeading[family];
   const parts = s1Wheels(m.rotation, moving, gear);
-  if (gear === G41 || gear === G42) {
+  if (isG4(gear)) {
     parts.push(
-      ...g41Engine(variant, m, moving, gear === G42 ? G42 : G41),
+      ...g41Engine(variant, m, moving, gear),
       ...tenderComponents(variant, m, moving, gear),
     );
     return labelParts(parts, family);
@@ -368,6 +377,7 @@ export const [placedG51Parts, placedG51MovingParts] = singleAssembly('g51');
 export const [placedG54Parts, placedG54MovingParts] = singleAssembly('g54');
 export const [placedG41Parts, placedG41MovingParts] = singleAssembly('g41');
 export const [placedG42Parts, placedG42MovingParts] = singleAssembly('g42');
+export const [placedG43Parts, placedG43MovingParts] = singleAssembly('g43');
 export const [placedG2Parts, placedG2MovingParts] = singleAssembly('g2');
 export const [placedG1Parts, placedG1MovingParts] = singleAssembly('g1');
 export const [placedP1Parts, placedP1MovingParts] = singleAssembly('p1');

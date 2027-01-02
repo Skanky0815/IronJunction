@@ -1,3 +1,4 @@
+import { singleEntries } from './s1-catalog';
 import { topfEntry } from './topf-vehicle';
 import { FELD_MODEL } from '../shared/beer-wagon';
 import { saxSsmlStyle } from '../shared/ssml-geometry';
@@ -195,17 +196,7 @@ export const VEHICLE_CATALOG: Record<VehicleKind, VehicleEntry> = {
   p35n: {},
   s9: {},
   g3: {},
-  p31: {},
-  g1: {},
-  g2: {},
-  g41: {},
-  g42: {},
-  g51: {},
-  g54: {},
-  p1: {},
-  p2: {},
-  p32: {},
-  s1: {},
+  ...singleEntries,
   s3: {},
   s4: {},
   s6: {},
