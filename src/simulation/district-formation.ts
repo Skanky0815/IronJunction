@@ -37,10 +37,10 @@ function route(r: RegionDefinition, path: string[], start: number) {
 }
 function wagon(lot: Lot, i: number, left: number) {
   const [commodity, key, , , cabKey] = lot;
-  const cab = !!cabKey && i % 3 === 0;
+  const cab = !!cabKey && i % 3 !== 2;
   const type = wagonClasses.find((w) => w.key === (cab ? cabKey : key))!;
   const { mark, model } = type;
-  const { length, brakeCab } = wagonSpec(model, cab && type.cab === 'optional');
+  const { length, brakeCab } = wagonSpec(model, type.cab === 'optional');
   const amount = Math.min(
     left,
     cargoSpec(model, commodity)!.amount,
@@ -100,10 +100,12 @@ export function districtFormations(
   orders: Demand,
   start: number,
   r = defaultRegion(),
+  unavailable: number[] = [],
 ) {
   const demand = new Map(orders);
   const trains: DistrictTrain[] = [];
   for (const service of r.distribution.imports) {
+    if (unavailable.includes(service.number)) continue;
     const threshold = service.threshold;
     if (threshold && (demand.get(threshold[0]) ?? 0) < threshold[1]) continue;
     const train = formation(r, service, start, demand);

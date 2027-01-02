@@ -35,6 +35,7 @@ function couplingCandidate(
 ) {
   return !(
     other === c ||
+    !!other.uncoupling ||
     !!other.cab ||
     (!!c.cab && powered(s, other)) ||
     !!other.service ||
@@ -125,9 +126,21 @@ export function coupleConsist(
 ) {
   const at = command.at ?? preferredCouplingEnd(s, c);
   const end = at === 'rear' ? 'rear' : 'front';
+  const previous = c.uncoupling;
   if (!automatic && startCoupling(s, c, end, coupleNow))
-    return emit(s, 'Rangierer steigt ab und geht zur Kuppelstelle.');
+    return reportWalk(s, previous, 'Kuppelstelle');
   coupleNow(s, c, end, automatic);
+}
+
+function reportWalk(
+  s: GameState,
+  previous: Uncoupling | undefined,
+  place: string,
+) {
+  if (!previous) return emit(s, `Rangierer steigt ab und geht zur ${place}.`);
+  if (!previous.split) return;
+  const cancelled = previous.nextGoal ? ' Vorgemerktes Fahrziel gelöscht.' : '';
+  emit(s, `Fritz geht direkt zur ${place}.${cancelled}`);
 }
 export function coupleNow(
   s: GameState,
@@ -161,8 +174,9 @@ export function splitConsist(
   delete c.plan;
   checkSplitPoint(c, command.after);
   delete c.journey;
+  const previous = c.uncoupling;
   if (!context.automatic && beginUncoupling(s, c, command.after))
-    return emit(s, 'Rangierer steigt ab und geht zur Trennstelle.');
+    return reportWalk(s, previous, 'Trennstelle');
   splitNow(s, c, command.after);
 }
 export function splitNow(s: GameState, c: Consist, after: number) {

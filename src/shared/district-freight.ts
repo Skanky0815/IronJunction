@@ -19,11 +19,22 @@ export type DistrictWagon = {
   delivered?: number;
 };
 
+export type DistrictCall = { station: string; name: string; time: number };
+export type DistrictVisit = {
+  locomotiveId: string;
+  coal: boolean;
+  water: boolean;
+  departure?: number;
+  onward?: DistrictCall[];
+  served?: number;
+  completed?: number;
+};
 export type DistrictTrain = {
+  visit?: DistrictVisit;
   number: number;
   engine: string;
   length: number;
-  calls: { station: string; name: string; time: number }[];
+  calls: DistrictCall[];
   wagons: DistrictWagon[];
   arrived?: number;
 };

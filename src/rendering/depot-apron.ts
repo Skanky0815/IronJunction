@@ -4,11 +4,12 @@ import { coalCraneSites } from '../simulation/coal-sites';
 import { sample } from '../simulation/geometry';
 import { waterCraneSites } from '../simulation/water-cranes';
 import { ModelLayer } from './model-layer';
+import { createSandGround } from './sand-ground';
 import { paintAssemblyParts } from './modular/drawing';
 import { placeAssembly, point } from './modular/assembly';
 import { surface } from './platform-primitives';
 import type { MaterialPalette } from './coal-materials';
-import { COAL_GROUND } from './yard-grounds';
+import { coalFootprint } from './yard-grounds';
 import { rectOutline } from './terrain/map-yards';
 import type { ShedSite } from './depot-sites';
 
@@ -36,7 +37,7 @@ function apronPoints(network: Network, site: ShedSite) {
   ];
   const world = [
     ...coal.flatMap((c) =>
-      COAL_GROUND.flatMap((r) =>
+      coalFootprint(c.bunkerOffset).flatMap((r) =>
         rectOutline(r, { ...c.ground, angle: c.restAngle }),
       ),
     ),
@@ -46,12 +47,7 @@ function apronPoints(network: Network, site: ShedSite) {
   return [...shed, ...world.map((p) => toLocal(site, p))];
 }
 
-function apronCorners(network: Network, site: ShedSite, apron?: Point[]) {
-  const table = depot(network)?.table;
-  if (table && apron?.length) {
-    const { x, y } = network.nodes[table.entryNode].point;
-    return apron.map(({ x: dx, y: dy }) => point(x + dx, y + dy, 0.02));
-  }
+function apronCorners(network: Network, site: ShedSite) {
   const points = apronPoints(network, site),
     xs = points.map((p) => p.x),
     ys = points.map((p) => p.y);
@@ -77,14 +73,18 @@ export function depotApron(
   materials: MaterialPalette,
   apron?: Point[],
 ) {
+  const table = depot(network)?.table;
+  if (table && apron?.length) {
+    const { x, y } = network.nodes[table.entryNode].point;
+    const outline = apron.map((p) => ({ x: x + p.x, y: y + p.y }));
+    return createSandGround([outline], materials, 'depot-apron');
+  }
   const layer = new ModelLayer();
   const part = {
     id: 'depot-apron',
     origin: point(),
     anchors: {},
-    shapes: [
-      surface(apronCorners(network, site, apron), 0x978b70, 'platformGravel'),
-    ],
+    shapes: [surface(apronCorners(network, site), 0x978b70, 'platformGravel')],
   };
   paintAssemblyParts(
     layer,

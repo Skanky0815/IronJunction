@@ -58,7 +58,8 @@ import { vehicleCatalogue } from './asset-lab-vehicle-catalogue';
 import { objectCatalogue } from './asset-lab-object-catalogue';
 import { createWorld } from '../simulation/world';
 import { serviceLocomotive, serviceLines } from '../simulation/train-services';
-import type { Vehicle } from '../shared/types';
+import { BUNKER_OFFSET } from '../levels/westhafen/layout';
+import type { Point, Vehicle } from '../shared/types';
 import type { LabObjectType } from './asset-lab-object-type';
 export type Definition = {
   label: string;
@@ -68,6 +69,7 @@ export type Definition = {
     type: LabObjectType;
     variant: string;
   };
+  bunkerOffset?: Point;
   vehicle?: () => Vehicle;
 };
 const base = createWorld().vehicles;
@@ -266,6 +268,13 @@ export const LAB_CATALOGUE: Record<string, Definition> = {
   crane: { label: 'Wasserkran', prefix: 'K', category: 'crane' },
   coal: {
     label: 'Bekohlung · Kohlenbansen mit Handdrehkran',
+    bunkerOffset: { x: 0, y: 0 },
+    prefix: 'B',
+    category: 'crane',
+  },
+  'coal-westhafen': {
+    label: 'Bekohlung · Westhafen · versetzter Kohlenbansen',
+    bunkerOffset: BUNKER_OFFSET,
     prefix: 'B',
     category: 'crane',
   },

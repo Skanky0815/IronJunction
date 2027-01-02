@@ -1,3 +1,4 @@
+import { isDistributor, operatingRegion } from '../levels/regions';
 import { initialTrainNumbers } from './service-start';
 import { runNumber, nextCount } from './run-plan';
 import type { Consist, GameState, ServiceId, TrainRun } from '../shared/types';
@@ -35,7 +36,16 @@ export function trainName(train: TrainRun) {
   return `${trainCategories[train.category].name} ${trainLabel(train)}`;
 }
 
-export function validTrainRun(train: TrainRun) {
+export function validTrainRun(train: TrainRun, s?: GameState) {
+  if (
+    s &&
+    isDistributor(s) &&
+    train.category === 'Dg' &&
+    operatingRegion(s).distribution.imports.some(
+      (t) => t.number === train.number || t.returnNumber === train.number,
+    )
+  )
+    return true;
   const info = trainCategories[train.category];
   return (
     !!info &&

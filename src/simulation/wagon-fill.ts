@@ -26,7 +26,7 @@ export function resizeOrder(s: GameState, o: CargoOrder, amount: number) {
   if (o.remaining < 1e-7) o.remaining = 0;
 }
 
-function dropEmpty(s: GameState, t: TransportOrder) {
+export function dropEmpty(s: GameState, t: TransportOrder) {
   const e = s.economy;
   e.transports = e.transports.filter((x) => x !== t);
   if (!e.transports.some((x) => x.demandId === t.demandId))

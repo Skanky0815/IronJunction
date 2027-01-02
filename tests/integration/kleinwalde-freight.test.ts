@@ -1,3 +1,4 @@
+import { assignLoad } from '../helpers/freight-orders';
 import { gangsBusy, gangsFree } from '../../src/simulation/unload-gangs';
 import {
   tickParkedCargo,
@@ -44,6 +45,8 @@ it('markiert drei Ladestellen auf Sand und genau einen Bahnsteighalt', () => {
 
 it('entlädt an Ladestraße und Rampe, übernimmt Rückfracht und lädt Rundholz nur am Holzplatz', () => {
   const s = kleinwalde();
+  expect(s.orders.map((o) => o.operation)).toEqual(['unload', 'unload']);
+  assignLoad(s, 'wagen-05', 'kwRamp', 'lindenau', 'Getreidesäcke');
   const ids = s.consists[0].vehicleIds.splice(3);
   const wagons = parked('c2', ids, 'kwRamp', 30, 'Bereit');
   s.consists.push(wagons);
@@ -76,6 +79,10 @@ it('entlädt an Ladestraße und Rampe, übernimmt Rückfracht und lädt Rundholz
   expect(stock(s, 'kwRamp', 'Stückgut')).toBeCloseTo(8);
   expect(stock(s, 'kwCoal', 'Kohle')).toBeCloseTo(10);
   expect(s.vehicles['wagen-05'].cargo).toBe('Getreidesäcke');
+  expect(s.vehicles['wagen-03'].orderId).toBeNull();
+  expect(s.vehicles['wagen-04'].orderId).toBeNull();
+  assignLoad(s, 'wagen-03', 'kwLogs', 'lindenau', 'Rundholz');
+  assignLoad(s, 'wagen-04', 'kwRamp', 'lindenau', 'Kartoffeln');
   const logs = s.orders.find((o) => o.commodity === 'Rundholz')!;
   expect(logs.duration).toBe(18 * 60);
   expect(s.orders.find((o) => o.commodity === 'Kartoffeln')?.duration).toBe(

@@ -6,7 +6,6 @@ export const linkedStart: LevelData['linkedStart'] = {
       from: 'saw',
       commodity: 'Schnittholz',
       amount: 8,
-      wagon: 'rungenwagen',
     },
     extra: {
       id: 'rungenwagen',

@@ -1,3 +1,4 @@
+import { cargoInTransit } from './save-district-visit';
 import type {
   CargoDemand,
   Commodity,
@@ -75,7 +76,7 @@ function ledger(s: GameState, commodity: Commodity) {
   const wagons = s.orders
     .filter((o) => o.commodity === commodity)
     .reduce((sum, o) => sum + s.vehicles[o.vehicleId].load, 0);
-  const transit = (s.region?.dispatch?.visit?.through ?? []).reduce(
+  const transit = cargoInTransit(s).reduce(
     (sum, id) =>
       sum + (s.vehicles[id].cargo === commodity ? s.vehicles[id].load : 0),
     0,

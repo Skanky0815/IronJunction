@@ -9,6 +9,8 @@ import {
   syncView,
 } from './helpers';
 import { level as maintenance } from '../../src/test-levels/levels/e2e-bw-wartung';
+import { levels as depotLevels } from '../../src/test-levels/levels/westhafen-depot';
+import { lanternBase } from '../../src/rendering/track-projection';
 import { testgleisState } from '../../src/test-levels/levels/e2e-testgleis';
 import { switchLanternPlacement } from '../../src/rendering/switch-lantern-placement';
 import { handSwitchHandles } from '../../src/rendering/hand-switch-hit';
@@ -88,6 +90,32 @@ test('W21 changes from the straight maintenance track to the coal siding by hand
     'data-switch-lanterns',
     /W21:branch:settled/,
   );
+});
+
+test('schaltet die beiden äußeren Handhebel der gespiegelten Dreiwegeweiche im Bw', async ({
+  page,
+}) => {
+  const level = depotLevels().find(
+    (l) => l.id === 'e2e-westhafen-dreiwegeweiche',
+  )!;
+  const { network } = level.build();
+  await openTestLevel(page, level.id);
+  const map = page.getByTestId('world-map');
+  await steadyCamera(page);
+  await syncView(page);
+  for (const id of ['W58', 'W59']) {
+    const sw = network.switches.find((s) => s.id === id)!;
+    const p = switchLanternPlacement(network, sw);
+    const base = lanternBase(network, sw);
+    const angle = p.branch ? (p.side * Math.PI) / 2 : 0;
+    const { weight } = handSwitchHandles(p.side, angle, p.yaw, p.handSide);
+    await clickAtPointer(page, base.x + weight.x, base.y + weight.y);
+    const target = p.branch ? 'straight' : 'branch';
+    await expect(map).toHaveAttribute(
+      'data-switch-lanterns',
+      new RegExp(id + ':' + target + ':settled'),
+    );
+  }
 });
 
 async function throwHandSwitch(

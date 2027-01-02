@@ -120,15 +120,16 @@ function serviceTime(d: Duty, t: Trip) {
   return MAINTENANCE.duration + SERVICE_DURATION.water + SERVICE_DURATION.coal;
 }
 
-function assign(fleet: Duty[], t: Trip) {
+function assign(fleet: Duty[], t: Trip, roster?: string[]) {
   let d = fleet.find(
     (d) =>
       d.home === t.home &&
-      d.model.key === t.engine &&
+      (roster || d.model.key === t.engine) &&
       d.ready + serviceTime(d, t) <= t.start,
   );
   if (!d) {
-    d = newDuty(t);
+    const index = fleet.filter((d) => d.home === t.home).length;
+    d = newDuty({ ...t, engine: roster?.[index] ?? t.engine });
     fleet.push(d);
   } else if (serviceTime(d, t)) {
     d.services++;
@@ -172,6 +173,10 @@ export function freightDuties(
   r = defaultRegion(),
 ) {
   const fleet: Duty[] = [];
-  for (const t of tripsFor(run, dayOf(time), r)) assign(fleet, t);
+  for (const t of tripsFor(run, dayOf(time), r)) {
+    const roster =
+      t.home === r.distribution.hub ? r.distribution.transferFleet : undefined;
+    assign(fleet, t, roster);
+  }
   return fleet;
 }

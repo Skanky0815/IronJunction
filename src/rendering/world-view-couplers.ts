@@ -21,6 +21,7 @@ export const COUPLER_MIN_SCALE = 2.5;
 function handleable(s: GameState, c: Consist) {
   return !(
     c.offstage ||
+    c.uncoupling?.split === false ||
     c.speed !== 0 ||
     c.target !== null ||
     c.service ||

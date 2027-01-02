@@ -18,7 +18,7 @@ const rect = (x0: number, y0: number, x1: number, y1: number): Point[] => [
 ];
 
 export const STATION_DECK: GroundLevel = {
-  outline: rect(-120, -22, 600, 35),
+  outline: rect(-120, -22, X.roadBridge - 8, 35),
   height: HIGH,
 };
 

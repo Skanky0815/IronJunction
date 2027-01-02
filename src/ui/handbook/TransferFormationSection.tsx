@@ -103,10 +103,12 @@ function FormationCrew() {
       zu. Jeder eingeteilte Bremser kostet 5 M pro eigener ausgehender Übergabe
       (Spielwert), unabhängig von Wagenzahl und Beladung. Personal, mögliche
       Strafe und Gesamtkosten stehen vor dem Start im Dialog. Gebucht wird erst
-      bei tatsächlicher Ausfahrt unter Personal im Kassenbuch. Nur diese
-      Handbremsen zählen; ein Bremserhaus ohne Besetzung bringt kein
-      Bremsgewicht. Eine offene Bremserbühne zählt genauso. Die Anzeige nennt je
-      Fahrzeug den Beitrag sowie die erforderliche und vorhandene Summe.
+      bei tatsächlicher Ausfahrt unter Personal im Kassenbuch. Die Handbremse
+      zählt erst mit Besetzung, ob auf einer offenen Bremserbühne oder im
+      Bremserhaus. Beim Kühlwagen Nm bringt das zum Beispiel 10 t Bremsgewicht.
+      Eine vorhandene durchgehende Bremse wirkt auch ohne Bremser. Die Anzeige
+      nennt je Fahrzeug den Beitrag sowie die erforderliche und vorhandene
+      Summe.
     </p>
   );
 }

@@ -3,7 +3,7 @@ import { commodityName } from '../../shared/commodity-name';
 import { railwayCodes, railways } from '../../shared/railways';
 import { ownVehicle } from '../../simulation/prices';
 import { wagonClass } from '../../simulation/wagon-classes';
-import { automaticConsist } from '../../simulation/freight';
+import { idleWagon } from '../../simulation/economy-assign';
 import type { VehicleProps } from './derive';
 import { WorkshopInfo } from './WorkshopInfo';
 import { WagonCard } from './WagonCard';
@@ -62,13 +62,8 @@ export function SupplySpecs({ vehicle }: Pick<VehicleProps, 'vehicle'>) {
 
 function WagonAvailability({ ctx, vehicle, consist }: VehicleProps) {
   if (
-    vehicle.kind !== 'wagon' ||
-    !wagonClass(vehicle.model)?.goods ||
-    vehicle.orderId !== null ||
     !!ctx.state.transfers.wagonDestinations[vehicle.id] ||
-    vehicle.load !== 0 ||
-    consist.offstage ||
-    automaticConsist(ctx.state, consist)
+    !idleWagon(ctx.state, vehicle, consist)
   )
     return null;
   return <Spec label="Wagenauftrag">Leer · frei für neuen Auftrag</Spec>;

@@ -11,6 +11,8 @@ import {
 } from '../../src/ui/sound/synth/exhaust-take';
 import { SYNTH_RATE } from '../../src/ui/sound/synth/resonance';
 import { vehiclePoses } from '../../src/simulation/track';
+import { locomotiveClasses } from '../../src/simulation/locomotive-classes';
+import { locomotiveVehicle } from '../../src/simulation/locomotive-vehicle';
 import { createWorld } from '../../src/simulation/world';
 import { cabEars, mapEars, placeSound } from '../../src/ui/sound/sound-ears';
 
@@ -84,7 +86,8 @@ describe('Klänge der Dampflok', () => {
     'spielt %s mit vier Güterzugschlägen je Radumdrehung',
     (model, diameter) => {
       const { state, id } = standingLoco();
-      state.vehicles[id].model = model;
+      const engine = locomotiveClasses.find((c) => c.model === model)!;
+      state.vehicles[id] = locomotiveVehicle(engine, id, engine.number);
       const eye = vehiclePoses(state).find((p) => p.id === id)!;
       const heard = audibleLocos(state, cabEars(eye, 0)).find(
         (v) => v.id === id,

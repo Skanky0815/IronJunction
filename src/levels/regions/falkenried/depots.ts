@@ -48,7 +48,7 @@ export const depots: DepotConfig[] = [
       { role: 'yard', model: 'T 16.1', task: 'Hafen und Kai', hours: 6 },
       {
         role: 'yard',
-        model: 'T 3',
+        model: 'T 16.1',
         task: 'Dg zerlegen und Übergaben bilden',
         hours: 3,
         importsOnly: true,

@@ -1,4 +1,7 @@
+import { assignLoad } from '../helpers/freight-orders';
 import { expect, it } from 'vitest';
+import { planEconomy } from '../../src/simulation/economy';
+import { applyCommand } from '../../src/simulation/engine';
 import { westhafen } from '../../src/simulation/westhafen';
 import { inZone, tickCargo } from '../../src/simulation/cargo';
 import { dispatchHarbourLoads } from '../../src/simulation/westhafen-cargo';
@@ -10,8 +13,23 @@ import {
   PARKED_CARGO_DELAY,
 } from '../../src/simulation/parked-cargo';
 
-it('disponiert die fünf Hafenladungen auf sechs passende Wagen', () => {
+function assignedHarbour() {
   const s = westhafen();
+  for (const [id, from] of [
+    ['hafen-nm', 'k1'],
+    ['hafen-sml', 'f1'],
+    ['wagen-04', 'f2'],
+    ['wagen-01', 'k2'],
+    ['wagen-02', 'k2'],
+    ['wagen-05', 'l1'],
+  ])
+    assignLoad(s, id, from, 'g4');
+  tickParkedCargo(s, 0.05);
+  return s;
+}
+
+it('verteilt die fünf Hafenladungen von Hand auf sechs passende Wagen', () => {
+  const s = assignedHarbour();
   expect(s.economy.transports.map((t) => [t.from, t.to, t.assigned])).toEqual([
     ['k1', 'g4', 15],
     ['f1', 'g4', 14],
@@ -30,7 +48,7 @@ it('disponiert die fünf Hafenladungen auf sechs passende Wagen', () => {
   ).toEqual(['f1', 'f2', 'k1', 'l1']);
 });
 it('führt den Fischwagen nach der Beladung mit demselben Auftrag bis zur Entladung am Ladehof', () => {
-  const s = westhafen();
+  const s = assignedHarbour();
   const o = s.orders.find((x) => x.site === 'k1')!;
   const train = s.consists.find((c) => c.vehicleIds.includes(o.vehicleId))!;
   const v = s.vehicles[o.vehicleId];
@@ -60,13 +78,26 @@ it('führt den Fischwagen nach der Beladung mit demselben Auftrag bis zur Entlad
   expect(
     s.economy.transports.find((t) => t.id === o.transportId)?.delivered,
   ).toBeCloseTo(15);
+  planEconomy(s);
+  expect(v.orderId).toBeNull();
+  applyCommand(s, {
+    type: 'assignWagonSource',
+    vehicleId: v.id,
+    from: 'k1',
+    to: 'g4',
+    commodity: 'Seefisch',
+  });
+  expect(s.orders.find((order) => order.vehicleId === v.id)).toMatchObject({
+    operation: 'load',
+    site: 'k1',
+  });
 });
 
 it.each([
   ['f1', 'f1a', 'fz'],
   ['k1', 'k1a', 'kz'],
 ] as const)('hält die Weiche auf %s frei', (site, lead, node) => {
-  const s = westhafen();
+  const s = assignedHarbour();
   const order = s.orders.find((o) => o.site === site)!;
   const train = s.consists.find((c) => c.vehicleIds.includes(order.vehicleId))!;
   const n = s.network;
@@ -94,7 +125,7 @@ it.each([
 });
 
 it('nutzt die Speicherfront bis zur Weichenfreigrenze auf F2 und L1', () => {
-  const s = westhafen();
+  const s = assignedHarbour();
   for (const site of ['f2', 'l1'] as const) {
     const { low, high } = loadingZone(s.network, site);
     expect(high - low).toBeGreaterThan(220);
@@ -107,7 +138,7 @@ it('nutzt die Speicherfront bis zur Weichenfreigrenze auf F2 und L1', () => {
   }
 });
 it('belädt auf K2 und K3 gleichzeitig aus demselben Bansen', () => {
-  const s = westhafen();
+  const s = assignedHarbour();
   const orders = s.orders.filter((o) => o.commodity === 'Kohle');
   const c = s.consists.find((c) => c.id === 'offene')!;
   c.vehicleIds = [orders[0].vehicleId];

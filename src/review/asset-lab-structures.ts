@@ -1,3 +1,4 @@
+import { gpuScope } from '../rendering/gpu/gpu-routing';
 import { ModelLayer } from '../rendering/model-layer';
 import { paintAssemblyParts } from '../rendering/modular/drawing';
 import { workExample } from '../rendering/work-life';
@@ -50,6 +51,8 @@ const LABELS = {
   steelTruss: 'Stahlfachwerkbrücke',
   steelArch: 'Stahlbogenbrücke',
   washHouse: 'Diensthaus der Wagenreinigung',
+  depotOffice: 'Lokleitung · Diensthaus im Bw',
+  depotAnnex: 'Lokleitung · Nebengebäude im Bw',
   washing: 'Wagenreinigung · Arbeitswege mit Wasserstellen',
   stationDiamondStudy: 'Einfache Gleiskreuzung · 1:9',
   scissorsStudy: 'Gleiskreuzung · Hosenträger',
@@ -166,13 +169,10 @@ export function drawStructureObject(
   angle: number,
   materials: MaterialPalette,
 ) {
+  const spec = structureExample(variant as StructureModel);
+  car.label = 'scenery:structure:' + variant;
   car.addChild(
-    createStructureModel(
-      structureExample(variant as StructureModel),
-      materials,
-      angle,
-      true,
-    ),
+    gpuScope(() => createStructureModel(spec, materials, angle, true)),
   );
 }
 

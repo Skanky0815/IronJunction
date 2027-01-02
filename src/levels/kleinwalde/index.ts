@@ -226,10 +226,8 @@ export const kleinwalde: LevelData = {
       },
     ],
     demand: 'manifest',
-    assignment: 'automatic',
     interval: 1,
     local: [],
-    parked: false,
     startProduction: true,
     collectionHint: 'Wagen für die Rückfahrt abholen.',
     deliveryClearance: { kwCoal: 1, loading: 1, kwRamp: 1 },
@@ -240,9 +238,9 @@ export const kleinwalde: LevelData = {
     },
     shortage: {
       Rundholz:
-        'Nach dem Entladen den offenen Kohlewagen zum Holzplatz ziehen.',
+        'Nach dem Entladen dem offenen Wagen Rundholz zuweisen und ihn zum Holzplatz ziehen.',
       Kartoffeln:
-        'Der gedeckte Wagen übernimmt die Kartoffeln nach der Stückgutentladung.',
+        'Nach der Stückgutentladung dem gedeckten Wagen Kartoffeln zuweisen.',
     },
     report: ['loading', 'kwRamp'],
   },

@@ -14,7 +14,13 @@ vi.mock('../../src/rendering/coal-crane-state', () => ({
   coalCraneFrame: vi.fn(),
 }));
 vi.mock('../../src/simulation/coal-sites', () => ({
-  coalCraneSites: () => [{ ground: { x: 100, y: 100 }, restAngle: Math.PI }],
+  coalCraneSites: () => [
+    {
+      ground: { x: 100, y: 100 },
+      restAngle: Math.PI,
+      bunkerOffset: { x: -1, y: 1.5 },
+    },
+  ],
 }));
 vi.mock('../../src/rendering/ground-fringe', () => ({
   coalGround: () => new Container(),
@@ -56,7 +62,7 @@ describe('coaling rendering visibility', () => {
     update({} as GameState, { scale: 2, tx: -10000, ty: 0 });
     expect(below.visible).toBe(true);
     expect(above.visible).toBe(true);
-    expect(vi.mocked(paintCoalInstallation).mock.lastCall?.at(-1)).toBe(true);
+    expect(vi.mocked(paintCoalInstallation).mock.lastCall?.at(-2)).toBe(true);
   });
 
   it('skips hidden geometry, publishes stock and phase, and repaints current state on reentry', () => {
@@ -93,6 +99,7 @@ describe('coaling rendering visibility', () => {
       Math.PI,
       {},
       true,
+      { x: -1, y: 1.5 },
     );
     expect(update(state, visible)).toBe(false);
     expect(paintCoalInstallation).toHaveBeenCalledTimes(2);
@@ -105,6 +112,7 @@ describe('coaling rendering visibility', () => {
       Math.PI,
       {},
       false,
+      { x: -1, y: 1.5 },
     );
   });
 });

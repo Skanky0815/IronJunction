@@ -1,19 +1,31 @@
+import { coalCraneSites } from '../simulation/coal-sites';
+import { tableCenter } from '../simulation/turntable';
 import { focusLife } from './life-focus';
 import { vehiclePoses } from '../simulation/track';
 import { paddocks } from '../levels/westhafen/fields';
 import { quayWorld } from '../levels/quay';
 import { COAL_PIVOTS } from '../levels/westhafen/stock-displays';
+import { setViewAngle } from './modular/assembly';
 import { turnView } from './world-view-rotation';
 import type { Camera } from './world-view-camera';
 import type { WorldContext } from './world-view-types';
 
 export function focusHarbour(ctx: WorldContext, camera: Camera, level: string) {
+  if (level === 'westhafen-lokschuppen')
+    return focusRoundhouse(ctx, camera, level);
+  if (
+    level === 'westhafen-lokleitung' ||
+    level === 'e2e-westhafen-dreiwegeweiche'
+  )
+    return focusDepot(ctx, camera, level);
   if (
     /^umschlag-(petroleum|teer|vieh|rinder|pferde|schotter|schienen|profile|kalkstein|kalk)(-gedreht)?$/.test(
       level,
     )
   )
     return focusMaterials(ctx, camera, level);
+  if (level === 'westhafen-kohleanlieferung')
+    return focusCoaling(ctx, camera, level);
   if (focusLife(ctx, camera, level)) return true;
   if (level.startsWith('weide-')) return focusPasture(ctx, camera, level);
   if (level.startsWith('hof-')) {
@@ -26,6 +38,44 @@ export function focusHarbour(ctx: WorldContext, camera: Camera, level: string) {
     return true;
   }
   return focusQuay(ctx, camera, level);
+}
+function focusRoundhouse(ctx: WorldContext, camera: Camera, level: string) {
+  const { x, y } = tableCenter(ctx.network);
+  const center = { x: x - 36, y };
+  const { clientWidth, clientHeight } = ctx.element;
+  camera.focus(center, Math.min(clientWidth / 39, clientHeight / 23));
+  turnView(ctx, camera, Math.PI / 2, center, 0.44);
+  ctx.element.dataset.testLevel = level;
+  return true;
+}
+function focusCoaling(ctx: WorldContext, camera: Camera, level: string) {
+  const [{ ground }] = coalCraneSites(ctx.network);
+  const center = { x: ground.x + 2, y: ground.y + 2 };
+  const { clientWidth, clientHeight } = ctx.element;
+  camera.focus(center, Math.min(42, clientWidth / 29, clientHeight / 23));
+  turnView(ctx, camera, Math.PI + 0.34, center, 0.78);
+  ctx.element.dataset.testLevel = level;
+  return true;
+}
+function focusDepot(ctx: WorldContext, camera: Camera, level: string) {
+  const office = level === 'westhafen-lokleitung';
+  const { x, y } = ctx.network.nodes[office ? 'bwe' : 'bws'].point;
+  const center = office ? { x, y: y + 36 } : { x: x - 5, y };
+  const { clientWidth: w, clientHeight: h } = ctx.element;
+  camera.focus(
+    center,
+    office ? Math.min(w / 49, h / 33) : Math.min(42, w / 24, h / 15),
+  );
+  turnView(
+    ctx,
+    camera,
+    office ? Math.PI - 0.21 : 0.16,
+    center,
+    office ? 0.44 : 1,
+  );
+  setViewAngle(camera.view.rotation, camera.view.elevation);
+  ctx.element.dataset.testLevel = level;
+  return true;
 }
 function focusQuay(ctx: WorldContext, camera: Camera, level: string) {
   const quay = ctx.network.quay;

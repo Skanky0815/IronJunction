@@ -73,9 +73,22 @@ function addLocomotive(
   known[v.id] = v;
 }
 
+import { stateLevel } from '../levels/catalog';
 import { regionTemplate, importFleet, validateRegion } from './save-region';
-function knownFleet(s: GameState, base: GameState) {
+function stationFleet(s: GameState, base: GameState) {
   const knownVehicles = { ...base.vehicles };
+  for (const train of stateLevel(base)?.stock.trains ?? []) {
+    if (
+      train.optionalInSave &&
+      train.units.every(({ id }) => !Object.hasOwn(s.vehicles, id))
+    )
+      for (const { id } of train.units) delete knownVehicles[id];
+  }
+  return knownVehicles;
+}
+
+function knownFleet(s: GameState, base: GameState) {
+  const knownVehicles = stationFleet(s, base);
   Object.assign(knownVehicles, importFleet(s));
   knownFreightFleet(knownVehicles, s, base);
   knownPassengerFleet(knownVehicles, s, base);

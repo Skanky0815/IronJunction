@@ -1,11 +1,37 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { level } from '../../src/test-levels/levels/beladen-ab-lager';
+import { startRegion } from '../../src/simulation/region-start';
 import { renderShell } from './harness';
 
 const picker = () => screen.getByRole('combobox', { name: /^Beladen bei …/ });
 
 describe('Beladen bei …', () => {
+  it.each([
+    ['westhafen', 'wagen-01', 'Kohle', 'k2', 15],
+    ['kleinwalde', 'wagen-05', 'Getreidesäcke', 'kwRamp', 8],
+  ] as const)(
+    'vergibt in %s den ersten Auftrag erst auf Wunsch',
+    (station, vehicleId, commodity, from, amount) => {
+      const s = startRegion(station);
+      const { latest } = renderShell(s, vehicleId);
+      expect(s.vehicles[vehicleId].orderId).toBeNull();
+      fireEvent.click(picker());
+      const [option] = within(screen.getByRole('listbox')).getAllByRole(
+        'option',
+        { name: station === 'westhafen' ? /Kohle.*Ladehof/ : /Getreidesäcke/ },
+      );
+      fireEvent.click(option);
+      fireEvent.click(screen.getByRole('button', { name: 'Auftrag zuweisen' }));
+      expect(
+        latest.state.orders.find((o) => o.vehicleId === vehicleId),
+      ).toMatchObject({ from, commodity, operation: 'load', amount });
+      fireEvent.click(screen.getByRole('button', { name: 'Zuweisung lösen' }));
+      expect(latest.state.vehicles[vehicleId].orderId).toBeNull();
+      expect(picker().textContent).toBe('Betrieb und Abnehmer wählen');
+    },
+  );
+
   it('weist den Wagen mit Fracht-Icon in der Liste erst nach Bestätigung zu', () => {
     const { commands, latest } = renderShell(level.build(), 'kauf-1');
     const confirm = screen.getByRole<HTMLButtonElement>('button', {

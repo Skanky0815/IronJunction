@@ -22,10 +22,16 @@ import paul from '../../rendering/assets/portraits/paul-ebert.webp';
 import frieda from '../../rendering/assets/portraits/frieda-noack.webp';
 import maenne from '../../rendering/assets/portraits/maenne-schulze.webp';
 import friedrich from '../../rendering/assets/portraits/friedrich-lehmann.webp';
+import leopold from '../../rendering/assets/portraits/leopold-brenner.webp';
+import martha from '../../rendering/assets/portraits/martha-riedel.webp';
+import konrad from '../../rendering/assets/portraits/konrad-bergmann.webp';
+import walter from '../../rendering/assets/portraits/walter-neumann.webp';
+import gertrud from '../../rendering/assets/portraits/gertrud-albrecht.webp';
+import hermann from '../../rendering/assets/portraits/hermann-seifert.webp';
 import gustav from '../../rendering/assets/portraits/gustav-martens.webp';
 import albrecht from '../../rendering/assets/portraits/albrecht-von-hagen.webp';
 
-const PORTRAITS: Partial<Record<CharacterId, string>> = {
+const PORTRAITS: Record<CharacterId, string> = {
   'grete-aalbers': grete,
   'hein-timm': hein,
   'lotte-wiese': lotte,
@@ -49,6 +55,12 @@ const PORTRAITS: Partial<Record<CharacterId, string>> = {
   'frieda-noack': frieda,
   'maenne-schulze': maenne,
   'friedrich-lehmann': friedrich,
+  'leopold-brenner': leopold,
+  'martha-riedel': martha,
+  'konrad-bergmann': konrad,
+  'walter-neumann': walter,
+  'gertrud-albrecht': gertrud,
+  'hermann-seifert': hermann,
   'gustav-martens': gustav,
   'albrecht-von-hagen': albrecht,
 };

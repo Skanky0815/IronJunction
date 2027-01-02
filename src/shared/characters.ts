@@ -22,6 +22,12 @@ export type CharacterId =
   | 'frieda-noack'
   | 'maenne-schulze'
   | 'friedrich-lehmann'
+  | 'leopold-brenner'
+  | 'martha-riedel'
+  | 'konrad-bergmann'
+  | 'walter-neumann'
+  | 'gertrud-albrecht'
+  | 'hermann-seifert'
   | 'gustav-martens'
   | 'albrecht-von-hagen';
 
@@ -54,6 +60,12 @@ export const CHARACTERS: Record<CharacterId, Character> = {
   'frieda-noack': { name: 'Frieda Noack', role: 'Lademeisterin' },
   'maenne-schulze': { name: 'Männe Schulze', role: 'Bekohlungswärter' },
   'friedrich-lehmann': { name: 'Friedrich Lehmann', role: 'Fdl Lindenau' },
+  'leopold-brenner': { name: 'Leopold Brenner', role: 'Fdl Großstadt' },
+  'martha-riedel': { name: 'Martha Riedel', role: 'Fdl Eichenfeld' },
+  'konrad-bergmann': { name: 'Konrad Bergmann', role: 'Fdl Rosenburg' },
+  'walter-neumann': { name: 'Walter Neumann', role: 'Fdl Oststadt' },
+  'gertrud-albrecht': { name: 'Gertrud Albrecht', role: 'Fdl Kleinwalde' },
+  'hermann-seifert': { name: 'Hermann Seifert', role: 'Fdl Falkenried' },
   'gustav-martens': { name: 'Gustav Martens', role: 'Fdl Westhafen' },
   'albrecht-von-hagen': { name: 'Albrecht von Hagen', role: 'Bahnaufsicht' },
 };

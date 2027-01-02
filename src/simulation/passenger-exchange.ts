@@ -45,7 +45,7 @@ function duration(
     const r = s.scheduledRuns?.find((x) => x.consistId === consistId);
     if (r)
       return r.phase === 'unloading' ||
-        (r.returnNumber && r.phase === 'arriving')
+        ((r.returnNumber || r.terminates) && r.phase === 'arriving')
         ? 30
         : Math.max(20, r.departure - s.time);
   }
@@ -111,7 +111,7 @@ function endOfStop(s: GameState, r: ScheduledRun) {
 }
 
 export function prepareDeparture(s: GameState, c: Consist, r: ScheduledRun) {
-  if (r.phase !== 'boarding' && r.phase !== 'unloading') return;
+  if (r.phase !== 'boarding' && (r.phase !== 'unloading' || r.counter)) return;
   if (!platformHalt(s.network, r.service, c.id) || c.doorHold !== undefined)
     return;
   if (s.time < r.ready - DOOR_SECONDS) return;

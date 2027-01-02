@@ -3,7 +3,11 @@ import {
   stock,
   routeAllowed,
 } from '../../src/simulation/economy-state';
+import { afterDistrictImports } from '../helpers/collection';
 import { expect, it } from 'vitest';
+import { planEconomy } from '../../src/simulation/economy';
+import { occupancy } from '../../src/simulation/track';
+import { automaticConsist } from '../../src/simulation/freight';
 import { startRegion } from '../../src/simulation/region-start';
 import { networkTrains } from '../../src/simulation/network-calls';
 import { regionalBalance } from '../../src/simulation/regional-balance';
@@ -20,6 +24,17 @@ it.each(stations)(
     const s = startRegion(id);
     expect(s.interlockingMode).toBe('manual');
     expect(s.linked).toBeUndefined();
+    planEconomy(s);
+    expect(
+      s.orders.every(
+        (o) => o.operation === 'unload' && s.vehicles[o.vehicleId].load > 0,
+      ),
+    ).toBe(true);
+    expect(
+      s.economy.transports
+        .filter((t) => t.assigned > 0)
+        .every((t) => t.loaded === t.assigned),
+    ).toBe(true);
     const rows = regionalBalance(s);
     expect(rows.find((x) => x.commodity === 'Kohle')?.imports).toBe(529);
     expect(rows.reduce((n, x) => n + x.imports, 0)).toBeCloseTo(947);
@@ -75,11 +90,11 @@ it.each(['westhafen', 'falkenried'] as const)(
 );
 
 it('lässt die eingegangenen Dg-Wagen in Westhafen auf die Zugbildung warten', () => {
-  const s = startRegion('westhafen');
+  const s = afterDistrictImports('westhafen');
   const trains = s.region!.district!.trains;
-  s.time = trains.at(-1)!.calls.at(-1)!.time + 1;
-  advanceDistrictFreight(s, s);
-  const wagons = trains.flatMap((t) => t.wagons).filter((w) => w.vehicleId);
+  const wagons = trains
+    .flatMap((t) => t.wagons)
+    .filter((w) => w.vehicleId && w.transport);
   expect(wagons.length).toBeGreaterThan(20);
   const group = s.consists.find((c) =>
     c.vehicleIds.includes(wagons[0].vehicleId!),
@@ -121,4 +136,37 @@ it('bucht eine Holzlieferung in Falkenried nur einmal am Ladehof Westhafen', () 
   expect(
     regionalBalance(s).find((x) => x.commodity === 'Schnittholz')!.stock,
   ).toBeCloseTo(before + 5);
+});
+
+it('stellt zwei unabhängige T 16.1 zum Rangieren im Hafen und am Ostende von G1 bereit', () => {
+  const s = startRegion('westhafen');
+  const occupied = occupancy(s);
+  for (const [id, edge, number] of [
+    ['hafen-t16', 'ha', '8158'],
+    ['gueter-t16', 'g1', '8159'],
+  ]) {
+    const train = s.consists.find((c) => c.vehicleIds.includes(id))!;
+    expect(train.vehicleIds).toEqual([id]);
+    expect(s.vehicles[id].number).toBe('T 16.1 · ' + number);
+    expect(automaticConsist(s, train)).toBe(false);
+    const pos = occupied.find((o) => o.vehicleId === id)!;
+    expect(pos.edgeId).toBe(edge);
+    for (const o of occupied.filter(
+      (o) => o.edgeId === edge && o.vehicleId !== id,
+    ))
+      expect(o.high).toBeLessThanOrEqual(pos.low);
+  }
+  expect(
+    validateSave(JSON.parse(JSON.stringify(s))).vehicles['gueter-t16'],
+  ).toEqual(s.vehicles['gueter-t16']);
+});
+
+it('liest eine laufende Schicht ohne zusätzliche Rangierlok und verwirft verwaiste Fahrzeugverweise', () => {
+  const s = startRegion('westhafen');
+  delete s.vehicles['gueter-t16'];
+  expect(() => validateSave(JSON.parse(JSON.stringify(s)))).toThrow();
+  s.consists = s.consists.filter((c) => c.id !== 'gueterlok');
+  expect(
+    validateSave(JSON.parse(JSON.stringify(s))).vehicles['gueter-t16'],
+  ).toBeUndefined();
 });

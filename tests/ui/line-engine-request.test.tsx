@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { fireEvent, screen } from '@testing-library/react';
+import { districtReturnPreview } from '../../src/test-levels/levels/region-uebergabe';
 import { createWorld } from '../../src/simulation/world';
 import { COAL, ENGINE, VAN, readyTrain } from '../helpers/distribution-yard';
 import { renderShell } from './harness';
@@ -43,4 +44,28 @@ it('erscheint nicht in Bahnhöfen ohne Streckenlok', () => {
   expect(
     screen.queryByRole('button', { name: /An Streckenlok übergeben/ }),
   ).toBeNull();
+});
+
+it('lässt am Pwg die G 8 aus dem Ringlokschuppen anfordern', () => {
+  const s = districtReturnPreview(false);
+  const wagon = s.consists.find((c) => c.id === 'rueckfahrt')!.vehicleIds[0];
+  const game = renderShell(s, wagon);
+  const select = screen.getByRole<HTMLSelectElement>('combobox', {
+    name: 'Übergabelok',
+  });
+  expect([...select.options].map((o) => o.textContent)).toEqual([
+    expect.stringMatching(/T 9.3.*Stand 3/),
+    expect.stringMatching(/G 8 .*Stand 1/),
+    expect.stringMatching(/G 5.4.*Stand 2/),
+    expect.stringMatching(/G 10.*Stand 4/),
+  ]);
+  fireEvent.change(select, { target: { value: 'streckenlok-2' } });
+  fireEvent.click(handOver());
+  expect(game.latest.state.transfers.lineEngines!.jobs[0]).toMatchObject({
+    locomotiveId: 'streckenlok-2',
+    phase: 'leavingShed',
+  });
+  expect(
+    screen.getByText(/G 8 .*rückt über die Drehscheibe aus/),
+  ).toBeDefined();
 });

@@ -4,8 +4,11 @@ import type {
   FreightWagonSpec,
   GameState,
   TransportOrder,
+  Vehicle,
 } from '../shared/types';
-import { assignWagons, unassigned } from './economy-assign';
+import { idleWagons, unassigned, wagonAllowed } from './economy-assign';
+import { wagonAmount } from './economy-wagons';
+import { plannedFor } from './wagon-fill';
 import { EPSILON, stock, storeState } from './economy-state';
 import { industry } from './industries';
 import { finishedWagon } from './finished-vehicles';
@@ -128,8 +131,7 @@ export function planFreightWagons(
   options?: { classKey: string; maxWagons: number },
 ) {
   const copy = structuredClone(s);
-  assignWagons(copy);
-  reserveAssignedStock(copy);
+  reserveLocalStock(copy);
   const p: Planning = {
     s: copy,
     visit,
@@ -146,13 +148,31 @@ export function planFreightWagons(
   return p.wagons;
 }
 
-function reserveAssignedStock(s: GameState) {
-  for (const t of s.economy.transports) {
-    const store = storeState(s, t.from, t.commodity);
+function localCapacity(s: GameState, t: TransportOrder, free: Set<Vehicle>) {
+  if (industry(t.from, s).external) return 0;
+  let covered = 0;
+  const required = unassigned(t) - plannedFor(s, t);
+  for (const wagon of free) {
+    if (required - covered <= EPSILON) break;
+    if (!wagonAllowed(s, t, wagon)) continue;
+    const amount = Math.min(required - covered, wagonAmount(wagon, t));
+    if (amount <= EPSILON) continue;
+    covered += amount;
+    free.delete(wagon);
+  }
+  return covered;
+}
+
+function reserveLocalStock(draft: GameState) {
+  const free = new Set(idleWagons(draft));
+  for (const t of draft.economy.transports) {
+    const local = localCapacity(draft, t, free);
+    t.amount -= local;
+    const store = storeState(draft, t.from, t.commodity);
     if (store)
       store.amount = Math.max(
         0,
-        store.amount - Math.max(0, t.assigned - t.loaded),
+        store.amount - Math.max(0, t.assigned - t.loaded) - local,
       );
   }
 }

@@ -1,4 +1,4 @@
-import type { IndustryId } from '../shared/types';
+import type { IndustryId, Point } from '../shared/types';
 export type WorkshopStand = {
   track: string;
   stall: number;
@@ -60,7 +60,7 @@ export type CranePlan = {
   label?: string;
   apron?: boolean;
 } & (
-  | { kind: 'coal'; store: IndustryId; focus?: boolean }
+  | { kind: 'coal'; store: IndustryId; focus?: boolean; bunkerOffset?: Point }
   | { kind: 'water'; secondTrack?: string }
   | { kind: 'sand'; industry: IndustryId }
 );

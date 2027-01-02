@@ -3,10 +3,9 @@ import { bulkGoods } from './bulk-goods';
 import { orderPositioned } from './cargo';
 import { fillable, growOrder } from './wagon-fill';
 import { commodityName } from '../shared/commodity-name';
-import { assignWagons } from './economy-assign';
 import { freightPlan } from './level-freight';
 import type { GameState, TransportOrder } from '../shared/types';
-import { releaseUnloadedWagons } from './cargo-release';
+import { releaseUnloadedWagons, unstartedLoad } from './cargo-release';
 import { closeDemands, planDemands } from './economy-demand';
 import { tickProduction } from './economy-production';
 import { EPSILON } from './economy-state';
@@ -52,8 +51,7 @@ export function planEconomy(s: GameState) {
     matchDemands(s);
     planDemands(s, () => matchDemands(s));
   }
-  if (plan.assignment === 'manual') releaseUnloadedWagons(s);
-  else assignWagons(s);
+  releaseUnloadedWagons(s);
   updateTransports(s);
   pruneEconomy(s);
 }
@@ -92,12 +90,7 @@ function closePlans(s: GameState, t: TransportOrder) {
 
 function releaseWagons(s: GameState, t: TransportOrder) {
   const released = s.orders.filter(
-    (o) =>
-      o.transportId === t.id &&
-      o.phase === 'pending' &&
-      o.operation === 'load' &&
-      o.remaining === o.duration &&
-      !s.consists.some((c) => c.quarry?.orderIds.includes(o.id)),
+    (o) => o.transportId === t.id && unstartedLoad(s, o),
   );
   for (const o of released) {
     t.assigned -= o.amount;

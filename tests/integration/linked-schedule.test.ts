@@ -1,3 +1,4 @@
+import { assignLoad } from '../helpers/freight-orders';
 import { locate } from '../../src/simulation/track';
 import { localId } from '../../src/linked/vehicle-ids';
 import { loadingZone } from '../../src/simulation/loading-zones';
@@ -77,6 +78,8 @@ it.each([
       );
       if (!group || group.vehicleIds.length !== ids.length) continue;
       if (locate(receiver.network, group.path, group.head).edgeId === 'g5') {
+        for (const id of ids)
+          assignLoad(receiver, id, 'k2', 'falkenried', 'Kohle');
         group.path = [{ edgeId: 'k3', direction: 1 }];
         group.head = loadingZone(receiver.network, 'k3').high - 2;
       } else if (

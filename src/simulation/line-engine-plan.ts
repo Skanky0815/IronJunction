@@ -1,3 +1,4 @@
+import { receivingYard } from './port-yard';
 import { mixedTargets, distributionReason } from './region-transfer';
 import type {
   Consist,
@@ -39,7 +40,7 @@ export function consistWith(s: GameState, vehicleId: string) {
   return s.consists.find((c) => c.vehicleIds.includes(vehicleId));
 }
 
-function engineFree(s: GameState, locomotiveId: string) {
+export function engineFree(s: GameState, locomotiveId: string) {
   const c = consistWith(s, locomotiveId);
   return (
     !!lineEngine(s, locomotiveId) &&
@@ -48,6 +49,13 @@ function engineFree(s: GameState, locomotiveId: string) {
     !c.speed &&
     !c.journey &&
     !c.service &&
+    !c.uncoupling &&
+    !c.cab &&
+    !s.shunting.some(
+      (o) =>
+        o.locomotiveId === locomotiveId &&
+        ['running', 'paused'].includes(o.status),
+    ) &&
     c.target === null &&
     !lineEngineJob(s, locomotiveId) &&
     !openTrip(s, locomotiveId)
@@ -67,6 +75,12 @@ function groupReason(s: GameState, group: Consist) {
     group.uncoupling
   )
     return GROUP_BUSY;
+  if (
+    s.transfers.lineEngines?.jobs.some((job) =>
+      job.wagonIds.some((id) => group.vehicleIds.includes(id)),
+    )
+  )
+    return 'Diese Wagengruppe ist schon einer Streckenlok zugeteilt.';
   if (!onTransferTrack(s, group))
     return 'Den Zug vollständig auf ein Übergabegleis stellen.';
   return wagonReleaseReason(s, group.vehicleIds);
@@ -179,7 +193,8 @@ export function homeSteps(
   engine: Consist,
   job: LineEngineJob,
 ): ShuntStep[] | null {
-  const { home } = lineEngine(s, job.locomotiveId)!;
+  const enginePlan = lineEngine(s, job.locomotiveId)!;
+  const home = enginePlan.stall ? receivingYard(s).home : enginePlan.home;
   const wagonIds = engine.vehicleIds.filter((id) => id !== job.locomotiveId);
   const alone = engineAlone(s, engine, job.locomotiveId);
   for (const via of [[], ...detours(s).map((goal) => [goal])]) {

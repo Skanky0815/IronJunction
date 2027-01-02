@@ -1,3 +1,6 @@
+import { dutyOfTrain } from '../../simulation/district-duty';
+import { distance } from '../../levels/regions/network';
+import { operatingRegion } from '../../levels/regions';
 import { requireNeighbourPortal } from '../../simulation/neighbour-connection';
 import { lineLength } from '../../simulation/line-run';
 import type { Consist, GameState } from '../../shared/types';
@@ -33,8 +36,19 @@ function supplyText(p: Props, meters: number) {
     .map((id) => p.state.vehicles[id])
     .find((v) => v.kind === 'locomotive');
   if (!loco) return null;
-  const left = runSupplies(loco, meters),
-    span = p.inbound ? 'Danach' : 'Nach Hin- und Rückfahrt';
+  const t = !p.inbound && dutyOfTrain(p.state, p.consist);
+  const route = t
+    ? distance(
+        operatingRegion(p.state),
+        t.calls.map((c) => c.station),
+      )
+    : meters;
+  const left = runSupplies(loco, route);
+  const span = t
+    ? 'Bei Ankunft in ' + t.calls[0].name
+    : p.inbound
+      ? 'Danach'
+      : 'Nach Hin- und Rückfahrt';
   return {
     text: `${span} voraussichtlich ${de(Math.max(0, left.fuel) / 1000)} t Kohle und ${de(Math.max(0, left.water) / 1000)} m³ Wasser.`,
     short: left.short,

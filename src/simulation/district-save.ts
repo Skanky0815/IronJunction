@@ -1,3 +1,5 @@
+import { scheduledPlatforms } from '../levels/regions/operation';
+import { passengerSiding } from './passenger-storage';
 import { terminalPairs } from './passenger-plan';
 import { validRegionSlot } from './region-slots';
 import { slotOperation } from './run-intent';
@@ -78,20 +80,49 @@ function validRoute(s: GameState, r: ScheduledRun, ref: ScheduledRun) {
     (r.track === route.track || (!!yard && r.track === yard.arrival))
   );
 }
-function validPhase(s: GameState, r: ScheduledRun) {
-  const task = slotOperation(s, r);
-  const turn = task === 'turn',
-    exchange = task === 'exchange';
+function validStorage(s: GameState, r: ScheduledRun) {
   if (
     r.coachId !== undefined &&
     (r.coachId === r.consistId || !s.consists.some((c) => c.id === r.coachId))
   )
     return false;
+
+  if (
+    r.depotStep !== undefined &&
+    (!passengerSiding(s, r) ||
+      !['fromDepot', 'toDepot'].includes(r.phase) ||
+      !Number.isInteger(r.depotStep) ||
+      r.depotStep < 0 ||
+      r.depotStep > (scheduledPlatforms(s).depotRoute?.via.length ?? 0) + 1)
+  )
+    return false;
+  return true;
+}
+function validPhase(s: GameState, r: ScheduledRun) {
+  const task = slotOperation(s, r);
+  const turn = task === 'turn',
+    exchange = task === 'exchange';
+  if (!validStorage(s, r)) return false;
+  const siding = passengerSiding(s, r);
   if (['head', 'loop', 'neck', 'returning'].includes(r.phase))
-    return !!turn && !r.counter && !!r.coachId;
+    return !!(turn || (r.counter && siding)) && !!r.coachId;
+  if (
+    r.counter &&
+    siding &&
+    ['scheduled', 'fromDepot', 'collectCoaches'].includes(r.phase)
+  )
+    return !!r.coachId;
+  if (['toDepot', 'stabled'].includes(r.phase))
+    return !!r.terminates && !!siding && !!r.coachId;
   if (['collecting', 'pulling'].includes(r.phase))
     return !!exchange && !!r.coachId;
   if (r.coachId !== undefined) return false;
+  if (r.phase === 'providing' || (r.counter && r.phase === 'unloading'))
+    return !!r.counter && !!siding;
+  if (r.phase === 'stabling') return !!r.terminates && turn;
+  return ordinaryPhase(r, turn);
+}
+function ordinaryPhase(r: ScheduledRun, turn: boolean) {
   if (r.counter)
     return ['scheduled', 'boarding', 'departing', 'outbound'].includes(r.phase);
   if (r.phase === 'unloading') return !!turn;
@@ -109,14 +140,22 @@ function validFormation(s: GameState, base: GameState, r: ScheduledRun) {
   if (!c) return false;
   const ref = base.consists.find((t) => t.id === r.consistId)!;
   const exchange = duty(base, 'exchange', r.service, r.consistId);
-  const required = ref.vehicleIds.slice(0, exchange?.yard.core);
+  const refRun = base.scheduledRuns!.find((x) => x.consistId === r.consistId)!;
+  const parked =
+    refRun.coachId && base.consists.find((c) => c.id === refRun.coachId);
+  const required = parked
+    ? [...ref.vehicleIds, ...parked.vehicleIds]
+    : ref.vehicleIds.slice(0, exchange?.yard.core);
   const coaches =
     r.coachId && !exchange
       ? s.consists.find((t) => t.id === r.coachId)
       : undefined;
   const ids = [...c.vehicleIds, ...(coaches?.vehicleIds ?? [])];
+  if (parked && r.coachId && c.vehicleIds.length !== 1) return false;
   return (
-    (!r.counter || c.vehicleIds.every((id, i) => id === ref.vehicleIds[i])) &&
+    (!r.counter ||
+      !!parked ||
+      ids.every((id, i) => id === ref.vehicleIds[i])) &&
     c.vehicleIds.includes(ref.vehicleIds[0]) &&
     required.every((id) => ids.includes(id)) &&
     (!!exchange || ids.length === required.length)

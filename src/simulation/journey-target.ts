@@ -26,6 +26,8 @@ function baseGoal(
   s: GameState,
   c: Consist,
 ): { kind: JourneyTargetKind; goal: Goal } | null {
+  if (c.uncoupling?.nextGoal)
+    return { kind: 'plan', goal: c.uncoupling.nextGoal };
   if (c.reverseGoal) return { kind: 'journey', goal: c.reverseGoal };
   if (c.journey) return { kind: 'journey', goal: c.journey.final ?? c.journey };
   if (c.signalWait) return { kind: 'route', goal: c.signalWait };

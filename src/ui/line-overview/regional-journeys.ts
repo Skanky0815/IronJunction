@@ -1,7 +1,11 @@
 import { operatingRegion, isDistributor } from '../../levels/regions';
 import { regionalPassengers } from '../../simulation/regional-passengers';
 import type { GameState } from '../../shared/types';
-import type { DistrictWagon } from '../../shared/district-freight';
+import { returnNumber } from '../../simulation/district-duty';
+import type {
+  DistrictTrain,
+  DistrictWagon,
+} from '../../shared/district-freight';
 import type { RegionalReport } from '../../shared/linked-types';
 import { relayPaths } from '../../simulation/branch-transfer';
 import {
@@ -85,10 +89,40 @@ function delivery(s: GameState, run: Delivery): Journey | undefined {
   };
 }
 
+function districtReturn(s: GameState, t: DistrictTrain) {
+  const visit = t.visit!;
+  if (!visit.onward || visit.completed !== undefined) return;
+  const label = 'Dg ' + returnNumber(s, t);
+  const next = visit.onward[visit.served ?? 0];
+  const waiting = next.time <= s.time;
+  const trip = journey(
+    waiting ? next.time : s.time,
+    visit.onward,
+    visit.locomotiveId,
+    label,
+    'Durchgangsgüterzug',
+  );
+  if (!trip) return;
+  if (waiting) {
+    const run = s.transfers.trips.find(
+      (x) => x.locomotiveId === visit.locomotiveId,
+    );
+    trip.waiting = true;
+    trip.status = run?.waitReason || 'Wartet in ' + next.name;
+  }
+  const c = s.consists.find((c) => c.vehicleIds.includes(visit.locomotiveId))!;
+  return { ...trip, vehicles: c.vehicleIds.map((id) => s.vehicles[id]) };
+}
+
 function freight(s: GameState) {
   const trips: Journey[] = [];
   for (const train of (s.region?.district ?? s.linked?.freightRun?.district)
     ?.trains ?? []) {
+    if (train.visit) {
+      const back = districtReturn(s, train);
+      if (back) trips.push(back);
+      continue;
+    }
     const id = 'dg-' + train.number + '-' + train.calls[0].time;
     const label = 'Dg ' + train.number;
     const category =

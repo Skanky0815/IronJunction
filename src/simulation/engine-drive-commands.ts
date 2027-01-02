@@ -120,6 +120,26 @@ function journeyGoal(s: GameState, c: Consist, goal: JourneyTarget): Journey {
     ? { ...checked, final, arrival: goal.arrival }
     : { ...checked, final };
 }
+function queueGoal(s: GameState, c: Consist, goal: Goal) {
+  if (
+    s.shunting.some(
+      (o) => o.status === 'running' && c.vehicleIds.includes(o.locomotiveId),
+    )
+  )
+    throw Error('Laufenden Rangierauftrag zuerst anhalten.');
+  const trial = structuredClone(s);
+  journeyGoal(
+    trial,
+    trial.consists.find((other) => other.id === c.id)!,
+    goal,
+  );
+  c.uncoupling!.nextGoal = { edgeId: goal.edgeId, distance: goal.distance };
+  c.status = 'Abfahrt, sobald Fritz wieder auf der Bühne ist';
+  emit(
+    s,
+    `Fahrziel ${s.network.edges[goal.edgeId].name} vorgemerkt. ${c.status}.`,
+  );
+}
 export function driveTo(
   s: GameState,
   command: CommandOf<'driveTo'>,
@@ -130,6 +150,7 @@ export function driveTo(
   if (c.offstage || c.service || cargoBusy(s, c))
     throw Error('Vor neuem Fahrauftrag anhalten und Arbeiten abschließen.');
   validTarget(s, command);
+  if (c.uncoupling) return queueGoal(s, c, command);
   if (c.speed > 0 || c.target !== null) return scheduleReversal(s, c, command);
   const goal = journeyGoal(s, c, command);
   cancelReservation(s, c);

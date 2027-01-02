@@ -30,6 +30,7 @@ function waitingOffstage(s: GameState, consistId: string) {
 function activeRun(s: GameState, trip: OperatingRun) {
   if (
     trip.phase === 'scheduled' ||
+    trip.phase === 'stabled' ||
     (trip.kind === 'slot' && trip.phase === 'boarding' && trip.run.terminates)
   )
     return false;

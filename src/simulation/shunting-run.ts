@@ -156,7 +156,7 @@ function begin(s: GameState, c: Consist, step: ShuntStep, loco: string) {
 }
 
 function parkZoneWagons(s: GameState, c: Consist, step: CargoStep) {
-  if (c.uncoupling) return null;
+  if (c.uncoupling && !c.uncoupling.split) return null;
   const ids = zoneWagons(s, c, step);
   if (!ids.length) return null;
   const loco = c.vehicleIds.find((id) => !ids.includes(id))!;
@@ -203,7 +203,7 @@ function atDriveGoal(
 }
 
 function detached(c: Consist, wagonIds: string[]): Check {
-  if (c.uncoupling) return { wait: c.status };
+  if (c.uncoupling && !c.uncoupling.split) return { wait: c.status };
   return wagonIds.some((id) => c.vehicleIds.includes(id))
     ? { wait: 'Abkuppeln nicht möglich.' }
     : 'done';
@@ -218,7 +218,7 @@ function check(s: GameState, c: Consist, step: ShuntStep): Check {
     return 'interrupted';
   if (step.kind === 'drive' || step.kind === 'pullOut') return arrived(c);
   if (step.kind === 'detach') return detached(c, step.wagonIds);
-  if (c.uncoupling) return { wait: c.status };
+  if (c.uncoupling && !c.uncoupling.split) return { wait: c.status };
   if (holds(c, step.wagonIds)) return 'done';
   const state = arrived(c);
   if (state !== 'done') return state;
@@ -256,8 +256,27 @@ function interrupt(o: ShuntingOrder) {
   o.reason = 'Fahrt angehalten · Fortsetzen beginnt den Schritt neu.';
 }
 
+function needsBoarding(s: GameState, c: Consist, step: ShuntStep) {
+  if (!c.uncoupling) return false;
+  if (!c.uncoupling.split) return true;
+  if (step.kind === 'detach') return false;
+  if (step.kind === 'couple') {
+    const other = group(s, step.wagonIds);
+    return !other || !couplePoint(s, c, other);
+  }
+  if (cargoStep(step) && parkWagons(s, step)) {
+    try {
+      return !zoneOrdersPlaced(s, c, step);
+    } catch {
+      return true;
+    }
+  }
+  return true;
+}
+
 function beginStep(s: GameState, c: Consist, o: ShuntingOrder) {
-  if (moving(c) || c.service) return void (o.reason = c.status);
+  if (moving(c) || c.service || needsBoarding(s, c, o.steps[o.current]))
+    return void (o.reason = c.status);
   if (!refreshDispatch(s, c, o)) return;
   const step = o.steps[o.current];
   const error = begin(s, c, step, o.locomotiveId);

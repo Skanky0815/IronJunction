@@ -13,6 +13,7 @@ import { emit } from './engine-events';
 import { wearsOut } from './locomotive-condition';
 import { ownVehicle } from './prices';
 import { pullOutZones } from './pull-out-zones';
+import { RETURN_STATUS } from './shunter-uncoupling';
 
 export const MAX_SHUNT_STEPS = 20;
 const STEP_KINDS = [
@@ -182,16 +183,20 @@ function invalidNext(s: GameState, c: Consist, step: ShuntStep) {
   );
 }
 export function startShunting(s: GameState, locomotiveId: string) {
-  if (locomotiveConsist(s, locomotiveId)?.cab)
-    throw Error('Lok zuerst zurückgeben.');
-  if (locomotiveConsist(s, locomotiveId)?.quarry)
-    throw Error('Einzelverladung zuerst anhalten.');
+  const c = locomotiveConsist(s, locomotiveId);
+  if (c?.cab) throw Error('Lok zuerst zurückgeben.');
+  if (c?.quarry) throw Error('Einzelverladung zuerst anhalten.');
   const o = existing(s, locomotiveId);
   if (o.status === 'done' || o.status === 'cancelled')
     throw Error('Rangierauftrag ist beendet. Neu planen.');
   if (o.beforeCab) {
     resumeCab(s, o);
     if (o.current === o.steps.length) return emit(s, o.reason, 'success');
+  }
+  if (c?.uncoupling?.nextGoal) {
+    delete c.uncoupling.nextGoal;
+    c.status = RETURN_STATUS;
+    emit(s, 'Rangierauftrag ersetzt das vorgemerkte Fahrziel.');
   }
   o.status = 'running';
   o.reason = '';

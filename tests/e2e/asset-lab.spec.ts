@@ -413,3 +413,25 @@ test('Bw zeigt die Drehbrücke und den drehbaren Ringlokschuppen neben dem Stell
   await page.getByRole('button', { name: '180° drehen' }).click();
   await expect(page.locator('#angle')).toHaveValue(/^-?180$/);
 });
+
+test('die beiden Häuser an der Lokleitung lassen sich im Testgleis unabhängig drehen', async ({
+  page,
+}) => {
+  await page.goto('/asset-lab.html?setup=lokleitung#viewport');
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-lab-ready', 'true');
+  await expect(html).toHaveAttribute(
+    'data-scenery',
+    /scenery:structure:depotOffice/,
+  );
+  await expect(html).toHaveAttribute(
+    'data-scenery',
+    /scenery:structure:depotAnnex/,
+  );
+  const list = page.locator('#placed-assets');
+  await list.selectOption('BA02');
+  await page.getByRole('button', { name: '180° drehen' }).click();
+  await expect(page.locator('#angle')).toHaveValue(/^-?180$/);
+  await list.selectOption('BA01');
+  await expect(page.locator('#angle')).toHaveValue('0');
+});

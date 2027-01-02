@@ -49,6 +49,25 @@ async function clickCoupler(page: Page, key: string) {
   await page.mouse.click(...(await mapXY(page, p.x, p.y)));
 }
 
+test('a joint on the map redirects the returning shunter before he boards', async ({
+  page,
+}) => {
+  await openTestLevel(page, 'e2e-rangierer-rueckweg');
+  const map = page.getByTestId('world-map');
+  await selectVehicle(page, T3, { follow: false });
+  await expect(map).toHaveAttribute('data-shunters', /:walk/);
+  await expect.poll(() => couplers(page)).toHaveProperty('split:7');
+  await clickCoupler(page, 'split:7');
+  await runShunter(page);
+  await expect
+    .poll(() => couplers(page), { timeout: 20000 })
+    .toHaveProperty('couple');
+  const joints = Object.keys(await couplers(page)).filter((key) =>
+    key.startsWith('split:'),
+  );
+  expect(joints).toHaveLength(6);
+});
+
 test('clicking the couplers of the selected locomotive couples and splits right there', async ({
   page,
 }) => {

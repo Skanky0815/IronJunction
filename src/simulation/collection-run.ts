@@ -17,15 +17,7 @@ import { importVehicle, receiveCar } from './port-imports';
 import { stock, storeState, transfer } from './economy-state';
 import { industry, neighbourWait, storeConfig } from './industries';
 import { updateTransports } from './economy-transport';
-import { announce, directionOf, nextTrain } from './transfer-depart';
-import { inboundRun } from './line-run';
-import { driveOffstage } from './line-supplies';
-import {
-  approveReport,
-  returnFormation,
-  transferBrakeRule,
-} from './transfer-formation';
-import { manBrakesUpTo } from './brake-manning';
+import { stageInbound } from './inbound-freight';
 import { requireNeighbourPortal } from './neighbour-connection';
 import { offstageAt } from './portals';
 import { parked } from './level-kit';
@@ -94,70 +86,9 @@ function prepare(s: GameState, peer: string, returning: boolean) {
 }
 
 function approaching(s: GameState, peer: string, ids: string[]) {
-  const portal = requireNeighbourPortal(s.network, peer, 'inbound');
-  const c = parked(
-    'bezirk-' + s.nextId++,
-    ids,
-    portal.position.edgeId,
-    0,
-    'Übergabe bereit',
-  );
-  Object.assign(c, offstageAt(portal, consistLength(s, c)));
-  c.movementMode = 'train';
-  const direction = directionOf(s, portal.id);
-  c.train = nextTrain(s, c, direction === 'west' ? 'east' : 'west');
-  const formation = inboundFormation(s, ids, peer);
-  const run = inboundRun(s, c, portal.id, formation.brakemen);
-  const arrival = s.time + run.seconds;
+  const { trip, arrival } = stageInbound(s, peer, ids);
   s.region!.dispatch!.visit!.arrival = arrival;
-  const trip = inboundTrip(s, c, peer, portal.id, formation, arrival);
-  s.consists.push(c);
-  s.transfers.trips.push(trip);
-  driveOffstage(s, c, run, 'von ' + industry(peer, s).name);
-  announce(s, c.train, arrival);
   reportArrival(s, trip);
-}
-function inboundFormation(s: GameState, ids: string[], peer: string) {
-  const men =
-    manBrakesUpTo(
-      ids.map((id) => s.vehicles[id]),
-      transferBrakeRule(s, peer, 'inbound'),
-    ) ?? [];
-  const report = returnFormation(
-    s,
-    { neighbourId: peer, locomotiveId: VISIT_ENGINE },
-    ids.slice(1),
-    men,
-  );
-  const formation = approveReport(report);
-  formation.settled = true;
-  return formation;
-}
-function inboundTrip(
-  s: GameState,
-  c: Consist,
-  peer: string,
-  portalId: string,
-  formation: TransferTrip['formation'],
-  arrival: number,
-): TransferTrip {
-  return {
-    id: 'uebergabe-' + s.transfers.serial,
-    phase: 'returning',
-    locomotiveId: VISIT_ENGINE,
-    consistId: c.id,
-    neighbourId: peer,
-    portalId,
-    direction: directionOf(s, portalId),
-    train: c.train!,
-    formation,
-    offered: false,
-    orderedAt: s.time,
-    departedAt: s.time,
-    arrivedAt: s.time,
-    returnAt: arrival,
-    waitReason: '',
-  };
 }
 function reportArrival(s: GameState, trip: TransferTrip) {
   const v = s.region!.dispatch!.visit!;

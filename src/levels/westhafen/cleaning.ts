@@ -20,7 +20,10 @@ const mid = trace(lead.end, [['line', DWW_STAGGER]]);
 const north = trace(mid.end, [['arc', -angle, radius]]);
 const south = trace(lead.end, [['arc', angle, radius]]);
 const level = north.end.point.y;
-const buffer = (offset: number) => ({ x: 592, y: level + offset });
+const buffer = (offset: number) => ({
+  x: X.roadBridge - 16,
+  y: level + offset,
+});
 
 export const CLEANING_NODES = {
   cleaningFork: { x: X.p3Bend, y: Y.p3 },

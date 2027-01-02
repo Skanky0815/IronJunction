@@ -6,6 +6,8 @@ import type {
   ShuntStep,
   ShuntingOrder,
 } from '../shared/types';
+import { throughShed } from './line-engine-shed';
+import { receivingYard } from './port-yard';
 import { capable, manBrakesUpTo } from './brake-manning';
 import { applyCommand } from './engine';
 import { emit } from './engine-events';
@@ -52,12 +54,30 @@ export function handToLineEngine(
     waitReason: '',
   };
   const engine = consistWith(s, locomotiveId)!;
+  const home = lineEngine(s, locomotiveId)!;
+  if (
+    home.stall &&
+    locate(s.network, engine.path, engine.head).edgeId === home.home.edgeId
+  )
+    job.phase = 'leavingShed';
+  else startCoupling(s, job, engine, group);
+  s.transfers.lineEngines!.jobs.push(job);
+}
+
+function startCoupling(
+  s: GameState,
+  job: LineEngineJob,
+  engine: Consist,
+  group: Consist,
+) {
   const plan = (state: GameState) =>
-    couplingSteps(state, engine, group, neighbourId);
+    couplingSteps(state, engine, group, job.neighbourId);
   const steps = plan(s);
   if (!steps) throw Error(blockedReason(s, plan));
-  runSteps(s, locomotiveId, steps);
-  s.transfers.lineEngines!.jobs.push(job);
+  runSteps(s, job.locomotiveId, steps);
+  job.phase = 'coupling';
+  job.waitReason = '';
+  job.until = 0;
 }
 
 function endJob(s: GameState, job: LineEngineJob) {
@@ -97,7 +117,12 @@ function replan(s: GameState, job: LineEngineJob, c: Consist) {
 function tickHome(s: GameState, job: LineEngineJob, c: Consist) {
   const order = shuntingOrder(s, job.locomotiveId);
   if (!order || order.status === 'done') {
-    if (order && atHome(s, job, c)) return endJob(s, job);
+    if (order && atHome(s, job, c)) {
+      if (!lineEngine(s, job.locomotiveId)!.stall) return endJob(s, job);
+      job.phase = 'enteringShed';
+      job.until = 0;
+      return;
+    }
     return replan(s, job, c);
   }
   if (order.status === 'cancelled') return endJob(s, job);
@@ -107,7 +132,9 @@ function tickHome(s: GameState, job: LineEngineJob, c: Consist) {
 
 function atHome(s: GameState, job: LineEngineJob, c: Consist) {
   const front = locate(s.network, c.path, c.head);
-  return front.edgeId === lineEngine(s, job.locomotiveId)!.home.edgeId;
+  const engine = lineEngine(s, job.locomotiveId)!;
+  const home = engine.stall ? receivingYard(s).home : engine.home;
+  return front.edgeId === home.edgeId && c.vehicleIds.length === 1;
 }
 
 function tickCoupling(s: GameState, job: LineEngineJob, c: Consist) {
@@ -232,10 +259,31 @@ function tickAway(s: GameState, job: LineEngineJob) {
     job.waitReason = trip.calls ? error : (returnHome(s, job, []) ?? '');
 }
 
+function tickShed(s: GameState, job: LineEngineJob, c: Consist) {
+  if (!throughShed(s, job, c)) return;
+  if (job.phase === 'enteringShed') return endJob(s, job);
+  const group = consistWith(s, job.wagonIds[0]);
+  if (
+    !group ||
+    !job.wagonIds.every((id) => group.vehicleIds.includes(id)) ||
+    group.vehicleIds.length !== job.wagonIds.length
+  ) {
+    emit(s, 'Wagengruppe geändert. Streckenlok erneut anfordern.', 'warning');
+    return endJob(s, job);
+  }
+  try {
+    startCoupling(s, job, c, group);
+  } catch (error) {
+    job.waitReason = error instanceof Error ? error.message : String(error);
+    job.until = s.time + RETRY;
+  }
+}
 export function tickLineEngines(s: GameState) {
   for (const job of [...(s.transfers.lineEngines?.jobs ?? [])]) {
     const c = consistWith(s, job.locomotiveId);
     if (!c) endJob(s, job);
+    else if (job.phase === 'leavingShed' || job.phase === 'enteringShed')
+      tickShed(s, job, c);
     else if (job.phase === 'coupling') tickCoupling(s, job, c);
     else if (job.phase === 'brakeTest') tickBrakeTest(s, job, c);
     else if (job.phase === 'away') tickAway(s, job);

@@ -55,9 +55,14 @@ function dispatch(home: GameState, port: GameState, plan: DistrictFreight) {
     orders(home, port, plan),
     Math.floor(home.time),
     operatingRegion(home),
+    plan.trains
+      .filter((t) => t.visit && t.visit.completed === undefined)
+      .map((t) => t.number),
   );
-  plan.trains = plan.trains.filter((t) =>
-    t.wagons.some((w) => w.delivered === undefined),
+  plan.trains = plan.trains.filter(
+    (t) =>
+      (t.visit && t.visit.completed === undefined) ||
+      t.wagons.some((w) => w.delivered === undefined),
   );
   plan.trains.push(...trains);
   plan.coal = coal;

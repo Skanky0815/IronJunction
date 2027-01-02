@@ -11,7 +11,7 @@ import { sharedGreetings } from '../greetings';
 import { regionalCrew } from '../voices';
 import { harbourTimetable } from '../network/timetable';
 import { crossingServices } from '../network/line-slots';
-import { PLATFORM_P1, X } from './layout';
+import { BUNKER_OFFSET, PLATFORM_P1, X } from './layout';
 import { diamonds, layout, platformWater } from './plan';
 import { westhafenLinks } from '../network/rail-network';
 import { westhafenLoading } from './loading';
@@ -33,7 +33,6 @@ export const westhafen: LevelData = {
         from: 'k1',
         commodity: 'Seefisch',
         amount: 15,
-        wagon: 'hafen-nm',
       },
     },
   },
@@ -45,6 +44,7 @@ export const westhafen: LevelData = {
     greetings: { ...sharedGreetings, ...HARBOUR_GREETINGS },
     drivers: {
       'hafen-t16': 'max-hoffmann',
+      'gueter-t16': 'karl-wendt',
       't11-01': 'max-hoffmann',
       'p8-01': 'ernst-vogel',
     },
@@ -120,6 +120,18 @@ export const westhafen: LevelData = {
         ],
       },
       {
+        optionalInSave: true,
+        id: 'gueterlok',
+        position: { edge: 'g1', fromEnd: 75, status: 'Bereit zum Rangieren' },
+        units: [
+          {
+            id: 'gueter-t16',
+            engine: 'Preußische T 16.1',
+            number: 'T 16.1 · 8159',
+          },
+        ],
+      },
+      {
         id: 'offene',
         position: { edge: 'g1', head: 105, status: 'Bereit' },
         units: [
@@ -184,6 +196,7 @@ export const westhafen: LevelData = {
         offset: 39,
         fromEnd: true,
         label: 'Bekohlung Bw',
+        bunkerOffset: BUNKER_OFFSET,
         store: 'bw',
         focus: true,
         apron: true,
@@ -294,7 +307,8 @@ export const westhafen: LevelData = {
     trackIds: ['p1', 'p2', 'p3', 'p4'],
     freightTrackIds: [],
   },
-  message: 'Westhafen · T 11 an P3, T 16.1 auf dem Ausziehgleis im Hafen.',
+  message:
+    'Westhafen · Zwei T 16.1 stehen am Hafen und am Ostende von G1 bereit.',
   timetableMessage:
     'Westhafen · Personenzüge enden auf P3. Die Hafenlok steht auf dem Ausziehgleis.',
   interlockingMode: 'manual',
@@ -308,10 +322,8 @@ export const westhafen: LevelData = {
   freight: {
     initial: [],
     demand: 'stock',
-    assignment: 'both',
     interval: 60,
     local: ['g4', 'bw'],
-    parked: true,
     startProduction: true,
     report: [],
   },

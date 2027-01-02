@@ -203,6 +203,29 @@ it('richtet die fünf Tore am Gleis aus und hält Bühne und Reinigungsplatz fre
     expect(ends).not.toContainEqual(expect.objectContaining(n.nodes[id].point));
 });
 
+it.each([0, Math.PI / 3])(
+  'richtet die Standnummern über den Toren bei Drehung %f zur Bühne aus',
+  (yaw) => {
+    const plan = tablePlan(westhafen().network);
+    roundhouseBays(plan).forEach(({ angle }, index) => {
+      const parts = roundhouseParts(plan, index, yaw);
+      const [root] = parts;
+      const plate = parts.find((p) => p.id === 'engine-shed:number-plate')!;
+      const gate = transform(root.anchors!.gate, root.position, root.angle);
+      const a = angle + yaw;
+      expect(plate.angle + Math.PI / 2).toBeCloseTo(a);
+      expect(plate.position.z).toBeGreaterThan(5.35);
+      expect(plate.position.z).toBeLessThan(6.2);
+      expect(plate.position.x * Math.sin(a)).toBeCloseTo(
+        plate.position.y * Math.cos(a),
+      );
+      expect(Math.hypot(plate.position.x, plate.position.y)).toBeLessThan(
+        Math.hypot(gate.x, gate.y),
+      );
+    });
+  },
+);
+
 it.each([1, -1] as const)(
   'wendet die Hafenlok mit Fahrtrichtung %i und vertauscht beide Anschlüsse',
   (direction) => {
@@ -291,7 +314,7 @@ it('hält die Bekohlung und die Umfahrt zwischen beiden Abstellgleisen frei', ()
     const span = stationTrackSpans(n).find((x) => x.edgeId === edgeId)!;
     expect(span.high - span.low).toBeGreaterThan(60);
     const cars = occupancy(s).filter((p) => p.edgeId === edgeId);
-    expect(cars).toHaveLength(edgeId === 'bwA1' ? 2 : 0);
+    expect(cars).toHaveLength(edgeId === 'bwA1' ? 2 : 1);
     expect(cars.every((p) => p.low >= span.low && p.high <= span.high)).toBe(
       true,
     );

@@ -8,6 +8,8 @@ import { markedServiceSpans } from '../../src/rendering/world-view-track-areas';
 import { westhafen } from '../../src/simulation/westhafen';
 import { tablePlan } from '../../src/simulation/level-depot';
 import { crossingLockReason } from '../../src/simulation/signalling';
+import { makeReservation } from '../../src/simulation/signalling-reservation';
+import type { GameState, TrackCrossing } from '../../src/shared/types';
 import { stationKeys } from '../../src/levels/catalog';
 import { stationDefinition } from '../../src/simulation/district';
 import { levelNetwork, straight } from '../../src/simulation/network-kit';
@@ -62,19 +64,39 @@ it('sperrt den belegten Hosenträger ohne gelben Kreis', () => {
   train.path = [{ edgeId, direction: 1 }];
   train.head = distance + s.vehicles[train.vehicleIds[0]].length / 2;
   expect(crossingLockReason(s, crossing.id)).toBeTruthy();
+  expectNoRing(s, crossing);
+});
+
+it('hält die Kreuzung P2/P3 bei festgelegter Fahrstraße auch nach Auswahl frei von Kreisen', () => {
+  const s = westhafen();
+  const { crossing } = diamonds(s.network).find((d) => d.kind === 'diamond')!;
+  const { edgeId, low, high } = crossing.members.find(
+    (m) => m.edgeId === 'p2',
+  )!;
+  const train = s.consists.find((c) => c.id === 'hafenlok')!;
+  train.path = [{ edgeId, direction: 1 }];
+  train.head = low - 5;
+  train.target = high;
+  s.reservations.push(makeReservation(s, train));
+  expect(crossingLockReason(s, crossing.id)).toContain('Fahrstraße');
+  expectNoRing(s, crossing);
+  expectNoRing(s, crossing, true);
+});
+
+function expectNoRing(s: GameState, crossing: TrackCrossing, selected = false) {
   const g = new Graphics();
   const circle = vi.spyOn(g, 'circle');
   const p = crossingPoint(s.network, crossing);
   drawTrackOverlays({
     g,
     s,
-    props: {},
+    props: selected ? { selection: { kind: 'crossing', id: crossing.id } } : {},
     element: { dataset: {} },
   } as unknown as FrameDraw);
   expect(circle.mock.calls.some(([x, y]) => x === p.x && y === p.y)).toBe(
     false,
   );
-});
+}
 
 it('lässt Bühne und Standgleise frei und markiert normale Gleise weiterhin', () => {
   const s = level.build();

@@ -5,17 +5,13 @@ import type {
   TransportOrder,
   Vehicle,
 } from '../shared/types';
-import {
-  idleWagon,
-  wagonAllowed,
-  scriptedWagonAssignment,
-  unassigned,
-} from './economy-assign';
+import { idleWagon, wagonAllowed, unassigned } from './economy-assign';
 import { EPSILON } from './economy-state';
 import { finished, updateTransports } from './economy-transport';
 import { createWagonOrder, syncCargoVehicle } from './economy-wagons';
 import { emit } from './engine-events';
 import { industry, industrySite } from './industries';
+import { freightPlan } from './level-freight';
 import { bulkGoods } from './bulk-goods';
 import { growOrder } from './wagon-fill';
 import { cargoSpec } from './wagon-classes';
@@ -24,7 +20,6 @@ export function canAssignTransport(s: GameState, t: TransportOrder) {
   const source = industry(t.from, s);
   const site = industrySite(t.from, t.commodity, s);
   return (
-    !scriptedWagonAssignment(s) &&
     !finished(t) &&
     unassigned(t) > EPSILON &&
     !source.external &&
@@ -35,9 +30,18 @@ export function canAssignTransport(s: GameState, t: TransportOrder) {
   );
 }
 
-function capacityFor(s: GameState, t: TransportOrder, v: Vehicle, c?: Consist) {
-  if (!idleWagon(s, v, c) || v.orderId || !wagonAllowed(s, t, v)) return 0;
-  return Math.min(cargoSpec(v.model, t.commodity)?.amount ?? 0, v.capacity);
+export function capacityFor(
+  s: GameState,
+  t: TransportOrder,
+  v: Vehicle,
+  c?: Consist,
+) {
+  if (!idleWagon(s, v, c) || !wagonAllowed(s, t, v)) return 0;
+  return Math.min(
+    cargoSpec(v.model, t.commodity)?.amount ?? 0,
+    v.capacity,
+    freightPlan(s).demand === 'manifest' ? unassigned(t) : Infinity,
+  );
 }
 
 export function assignableWagons(s: GameState, t: TransportOrder) {

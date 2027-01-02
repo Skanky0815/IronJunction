@@ -49,6 +49,8 @@ export type ShuntPermit = {
 export type Uncoupling = {
   kind?: 'couple';
   at?: 'front' | 'rear';
+  startAlong?: number;
+  nextGoal?: { edgeId: string; distance: number };
   after: number;
   elapsed: number;
   walk: number;

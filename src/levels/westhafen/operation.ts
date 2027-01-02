@@ -40,10 +40,56 @@ export const regional: StationOperation = {
             ['sa', 'u1d'],
             ['sb', 'u1o4'],
           ],
-          returning: [['wp4', 'p4']],
+          returning: [
+            ['wp4', 'p4'],
+            ['sb', 'b1'],
+          ],
         },
       },
-      origin: { track: 'p4', direction: 1, offset: 20, lead: 90, exit: 'east' },
+      origin: {
+        track: 'p4',
+        direction: 1,
+        offset: 20,
+        lead: 1680,
+        exit: 'east',
+      },
+      depotRoute: {
+        via: [
+          { edgeId: 'g3', distance: 180 },
+          { edgeId: 'p5m', distance: 53 },
+          { edgeId: 'p4', distance: 140 },
+        ],
+        outward: ['Ra-gu'],
+        inward: ['Ra-P4', 'Ra-O2'],
+      },
+      sidings: {
+        'reise-805': {
+          locomotive: { stall: 5 },
+          depotSwitches: [
+            ['bwm', 'shed'],
+            ['bws', 'bwMid'],
+          ],
+          edgeId: 'r3',
+          fromEnd: 11,
+          switches: [['wr1', 'r3']],
+        },
+        'reise-803': {
+          locomotive: { edgeId: 'bwA2', distance: 70 },
+          depotSwitches: [
+            ['bwW2', 'bwA2'],
+            ['bwO2', 'bwA2'],
+            ['bwO1', 'bwOm'],
+            ['bwFork', 'bwAb'],
+            ['bws', 'bwKohle'],
+          ],
+          edgeId: 'r2',
+          fromEnd: 11,
+          switches: [
+            ['wr1', 'rd'],
+            ['wr2', 'r2'],
+          ],
+        },
+      },
     },
   },
   receiving: {
@@ -51,6 +97,7 @@ export const regional: StationOperation = {
     preferred: ['g5', 'g6', 'g2', 'g3', 'g1'],
     halt: 60,
     home: { edgeId: 'shed', distance: 40 },
+    stalls: [3, 1, 2, 4],
     guardVans: {
       edgeId: 'bwA1',
       distance: 107,

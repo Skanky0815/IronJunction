@@ -8,6 +8,15 @@ import {
   resolveLocation,
   objectSite,
 } from '../../src/rendering/object-placement';
+import { nearest } from '../../src/simulation/geometry';
+import { structureParts } from '../../src/rendering/structure-models';
+import {
+  placeAssembly,
+  point,
+  transform,
+} from '../../src/rendering/modular/assembly';
+import { assemblyFaces } from '../../src/rendering/modular/mesh';
+import { placedWaterTowerParts } from '../../src/rendering/water-tower-model';
 import { engineShedSite } from '../../src/rendering/depot-sites';
 import { goodsShedStockParts } from '../../src/rendering/industry-stock';
 import { sawmillSupplies } from '../../src/rendering/sawmill-stock';
@@ -70,11 +79,62 @@ describe('Gebäude und Anlagen im Level und im Testgleis', () => {
     expect(networks.map((n) => objectSite(n, 'waterTower')?.y)).toEqual([
       395.5,
       undefined,
-      undefined,
+      100,
     ]);
     expect(
       levelData('westhafen').map.objects.filter((o) => o.kind === 'roundhouse'),
     ).toHaveLength(1);
+  });
+  it('hält im Bw Westhafen Gleise und Durchgänge am Drehscheibenhof frei', () => {
+    const n = startStation('westhafen', false).network;
+    const tower = objectSite(n, 'waterTower')!;
+    const envelope = (parts: ReturnType<typeof placeAssembly>, angle = 0) => {
+      const points = assemblyFaces(parts).flatMap((f) => f.points);
+      return {
+        radius: Math.max(...points.map((p) => Math.hypot(p.x, p.y))),
+        halfWidth: Math.max(
+          ...points.map((p) => Math.abs(transform(p, point(), angle).x)),
+        ),
+      };
+    };
+    const house = (variant: 'depotOffice' | 'depotAnnex') => {
+      const building = levelData('westhafen').map.objects.find(
+        (o) => o.kind === 'structure' && o.variant === variant,
+      );
+      if (!building || building.kind !== 'structure') throw Error(variant);
+      const center = resolveLocation(n, { ...building.site, z: 0 })!;
+      const parts = structureParts(building);
+      const dimensions = envelope(
+        placeAssembly({ id: variant, parts }, {}),
+        center.angle,
+      );
+      return { center, ...dimensions };
+    };
+    const office = house('depotOffice'),
+      annex = house('depotAnnex');
+    const { radius: towerRadius } = envelope(placedWaterTowerParts('complete'));
+    expect(office.center.angle).toBe(Math.PI);
+    expect(Math.sin(annex.center.angle)).toBeLessThan(0);
+    expect(Math.cos(annex.center.angle)).toBeLessThan(0);
+    expect(annex.center.y).toBeGreaterThan(office.center.y);
+    expect(
+      office.center.x - annex.center.x - office.halfWidth - annex.halfWidth,
+    ).toBeGreaterThan(2);
+    expect(
+      tower.x - office.center.x - office.halfWidth - towerRadius,
+    ).toBeGreaterThan(2);
+    for (const { center, radius } of [
+      office,
+      annex,
+      { center: tower, radius: towerRadius },
+    ]) {
+      const closest = Math.min(
+        ...Object.values(n.edges).map(
+          (e) => nearest(e.geometry, center).separation,
+        ),
+      );
+      expect(closest - radius).toBeGreaterThan(3);
+    }
   });
   it('setzt die Waschanlage ans Gleisende und die Mühle an den Nordkai', () => {
     const n = startStation('westhafen', false).network;

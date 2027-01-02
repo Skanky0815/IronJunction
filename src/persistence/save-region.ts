@@ -1,3 +1,4 @@
+import { validateVisit, visitingEngines } from './save-district-visit';
 import { validateCollection, visitingFleet } from './save-collection';
 import type { GameState } from '../shared/types';
 import { importVehicle } from '../simulation/port-imports';
@@ -26,6 +27,7 @@ export function importFleet(s: GameState) {
   const { imports } = operatingRegion(s).distribution;
   return {
     ...visitingFleet(s),
+    ...visitingEngines(s),
     ...Object.fromEntries(
       Object.values(s.vehicles)
         .filter(
@@ -50,6 +52,7 @@ export function validateRegion(s: GameState, base: GameState) {
   const ids = new Set<string>();
   for (const t of plan.trains) validateTrain(s, t, ids);
   validateCollection(s, base);
+  validateLineEngines(s, base);
 }
 function validateTrain(
   s: GameState,
@@ -68,6 +71,7 @@ function validateTrain(
   )
     throw Error('Ungültiger Güterzug.');
   validateCars(s, t.wagons, ids);
+  validateVisit(s, t);
 }
 function validateCars(
   s: GameState,
@@ -114,3 +118,66 @@ const trainTemplate = [
     ],
   },
 ];
+
+function validateLineEngines(s: GameState, base: GameState) {
+  const fleet = s.transfers.lineEngines;
+  const planned = base.transfers.lineEngines?.engines;
+  if (!fleet && !planned) return;
+  if (
+    !planned ||
+    !fleet ||
+    !Array.isArray(fleet.engines) ||
+    !Array.isArray(fleet.jobs) ||
+    planned.length !== fleet.engines.length ||
+    planned.some(({ locomotiveId, home, stall }, i) => {
+      const current = fleet.engines[i];
+      return (
+        !current ||
+        current.locomotiveId !== locomotiveId ||
+        current.stall !== stall ||
+        current.home?.edgeId !== home.edgeId ||
+        current.home.distance !== home.distance
+      );
+    })
+  )
+    throw Error('Ungültige Lokstände der Übergabeloks.');
+  validateEngineJobs(s, fleet);
+}
+
+const enginePhases = [
+  'leavingShed',
+  'coupling',
+  'brakeTest',
+  'away',
+  'home',
+  'enteringShed',
+];
+
+function validateEngineJobs(
+  s: GameState,
+  fleet: NonNullable<GameState['transfers']['lineEngines']>,
+) {
+  const used = new Set<string>();
+  const cars = new Set<string>();
+  for (const job of fleet.jobs) {
+    const engine = fleet.engines.find(
+      (e) => e.locomotiveId === job.locomotiveId,
+    );
+    if (
+      !engine ||
+      used.has(job.locomotiveId) ||
+      !Number.isFinite(job.until) ||
+      !Array.isArray(job.wagonIds) ||
+      !job.wagonIds.length ||
+      new Set(job.wagonIds).size !== job.wagonIds.length ||
+      job.wagonIds.some(
+        (id) => s.vehicles[id]?.kind !== 'wagon' || cars.has(id),
+      ) ||
+      !enginePhases.includes(job.phase) ||
+      (['enteringShed', 'leavingShed'].includes(job.phase) && !engine.stall)
+    )
+      throw Error('Ungültiger Dienst einer Übergabelok.');
+    used.add(job.locomotiveId);
+    for (const id of job.wagonIds) cars.add(id);
+  }
+}

@@ -1,3 +1,4 @@
+import { receivingYard } from './port-yard';
 import { linkedHalt } from './linked-trip';
 import { stopBoard } from './stop-markers';
 import type { Consist, GameState, TransferTrip } from '../shared/types';
@@ -12,7 +13,10 @@ export const NO_ENTRY_TRACK = 'Kein freies Übergabegleis.';
 export function stationHaltReached(s: GameState, c: Consist) {
   const station = stationOf(s.network);
   const front = locate(s.network, c.path, c.head);
-  const tracks = [...station.trackIds, ...station.freightTrackIds];
+  const tracks =
+    c.train?.category === 'Dg'
+      ? station.freightTrackIds
+      : [...station.trackIds, ...station.freightTrackIds];
   if (!tracks.includes(front.edgeId) || c.journey) return null;
   const marker = stopBoard(s.network, front.edgeId, front.direction, ['stop']);
   const halt = marker && arrivalMarker(s.network, marker, consistLength(s, c));
@@ -23,6 +27,13 @@ export function stationHaltReached(s: GameState, c: Consist) {
 
 function entryStop(s: GameState, c: Consist) {
   const station = stationOf(s.network);
+  if (c.train?.category === 'Dg') {
+    for (const id of receivingYard(s).preferred) {
+      const stop = stationArrival(s, c, station, [id]);
+      if (stop) return stop;
+    }
+    return;
+  }
   const loan = c.vehicleIds.some((id) => s.vehicles[id].loan);
   return (
     stationArrival(s, c, station) ??

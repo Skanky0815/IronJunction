@@ -282,10 +282,8 @@ export const falkenried: LevelData = {
   freight: {
     initial: sawmillDelivery('lindenau'),
     demand: 'stock',
-    assignment: 'manual',
     interval: 60,
     local: [],
-    parked: false,
     startProduction: false,
     handover: 'lindenau',
     clearance: 90,

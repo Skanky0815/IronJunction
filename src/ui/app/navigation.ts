@@ -18,7 +18,7 @@ export function navigationFor(state: GameState) {
   return {
     timetable: runFeatures(state).timetable,
     industry: first?.id,
-    orders: sections.includes('orders') && local.length > 0,
+    orders: (sections.includes('orders') || !!state.region) && local.length > 0,
     line:
       (state.region || sections.includes('line')) &&
       network.portals.some((p) => p.link.kind === 'virtual'),

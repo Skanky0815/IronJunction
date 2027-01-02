@@ -19,12 +19,13 @@ import {
   huntWheels,
   tipPoint,
 } from './coal-bunker-geometry';
+import type { Point } from '../shared/types';
 import type { CoalFrame } from './coal-bunker-state';
 export const COAL_CRANE_REACH = 4.2;
 const IRON = 0x50534f;
-export function bunkerParts(fill: number): Part[] {
+export function bunkerParts(fill: number, offset: Point = point()): Part[] {
   return [
-    BANSEN,
+    { ...BANSEN, origin: point(offset.x, offset.y) },
     {
       id: 'coal-stock',
       parent: 'bansen',
@@ -69,7 +70,11 @@ const CRANE_PARTS: Part[] = [
     anchors: { pulley: point(COAL_CRANE_REACH, 0, 0) },
   },
 ];
-export function coalBunkerParts(frame: CoalFrame, fill: number) {
+export function coalBunkerParts(
+  frame: CoalFrame,
+  fill: number,
+  bunkerOffset?: Point,
+) {
   const ropeHeight = 5.4 - frame.bucketZ;
   const hunt: Part = {
     id: 'hunt',
@@ -85,7 +90,7 @@ export function coalBunkerParts(frame: CoalFrame, fill: number) {
   const rope = suspension(ropeHeight);
   const model: Assembly = {
     id: 'small-hand-coaling-prototype',
-    parts: [...bunkerParts(fill), ...CRANE_PARTS, rope, hunt],
+    parts: [...bunkerParts(fill, bunkerOffset), ...CRANE_PARTS, rope, hunt],
   };
   const parts = placeAssembly(model, { swing: frame.angle });
   const mast = parts.find((p) => p.id === 'mast')!;

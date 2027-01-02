@@ -1,3 +1,4 @@
+import { placePassenger } from './passenger-storage';
 import { counterPlatform } from './counter-plan';
 import { scheduledPlatforms } from '../levels/regions/operation';
 import { operatingRegion } from '../levels/regions';
@@ -91,6 +92,15 @@ function position(
   { run, r }: ReturnType<typeof visits>[number],
 ) {
   delete c.train;
+  if (r.counter) {
+    if (!r.coachId) {
+      delete c.offstage;
+      c.vehicleIds = run.vehicles.map((v) => v.id);
+      placePassenger(s, r, c);
+    }
+    c.status = 'Abgestellt für ' + run.path.category + ' ' + r.number;
+    return;
+  }
   c.vehicleIds = run.vehicles.map((v) => v.id);
   c.movementMode = 'train';
   c.status = 'Bereit für ' + run.path.category + ' ' + r.number;
@@ -148,6 +158,7 @@ export function rotateRegion(
   const next =
     stages(s, c.id, time).find((x) => reset || x.r.slot > time) ??
     stages(s, c.id, time + DAY)[0];
+  if (next.r.counter) next.r.coachId = r.coachId;
   position(s, c, next);
   if (!reset && dayOf(time) === dayOf(next.r.slot))
     Object.assign(next.r, {

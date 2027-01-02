@@ -2,6 +2,7 @@ import { gpuActive } from './gpu/gpu-routing';
 import { streamPart } from './stream-parts';
 import type { ModelLayer } from './model-layer';
 import type { MaterialPalette } from './coal-materials';
+import type { Point } from '../shared/types';
 import type { CoalFrame } from './coal-bunker-state';
 import { coalBunkerParts } from './coal-bunker-model';
 import { paintAssemblyParts } from './modular/drawing';
@@ -16,8 +17,9 @@ export function paintCoalInstallation(
   angle: number,
   materials: MaterialPalette,
   detailed = true,
+  bunkerOffset?: Point,
 ) {
-  const parts = turnedCoalParts(frame, fill, angle);
+  const parts = turnedCoalParts(frame, fill, angle, bunkerOffset);
   const overhead = ['jib', 'rope', 'hunt'];
   paintCoalParts(
     base,
@@ -73,8 +75,13 @@ function coalStream(frame: CoalFrame, parts: PlacedPart[], angle: number) {
   ];
 }
 
-const turnedCoalParts = (frame: CoalFrame, fill: number, angle: number) =>
-  coalBunkerParts(frame, fill).map((p) => ({
+const turnedCoalParts = (
+  frame: CoalFrame,
+  fill: number,
+  angle: number,
+  bunkerOffset?: Point,
+) =>
+  coalBunkerParts(frame, fill, bunkerOffset).map((p) => ({
     ...p,
     position: transform(p.position, point(), angle),
     angle: p.angle + angle,

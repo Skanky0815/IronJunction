@@ -115,6 +115,7 @@ function example(): RegionDefinition {
       imports: [
         {
           number: 9900,
+          returnNumber: 9901,
           engine: 'Preußische G 12.1',
           path: ['fern', 'knoten'],
           offset: 120,

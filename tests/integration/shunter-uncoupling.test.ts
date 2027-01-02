@@ -71,7 +71,7 @@ describe('Rangierer kuppelt sichtbar ab (#251)', () => {
     expect(confirmations(s)).toHaveLength(1);
   });
 
-  it('nimmt während des ganzen Abkuppelns keinen Fahrbefehl an', () => {
+  it('merkt erst nach dem Trennen ein Ziel vor und fährt erst nach dem Aufsteigen', () => {
     const { s, c } = yard();
     split(s, 1);
     const t = uncouplingTimes(c.uncoupling!);
@@ -84,28 +84,31 @@ describe('Rangierer kuppelt sichtbar ab (#251)', () => {
         edgeId: front.edgeId,
         distance: front.distance - 30 * front.direction,
       });
-      expect(s.events.at(-1)?.message).toContain('Fritz kuppelt gerade ab');
       expect(kept.target).toBeNull();
+      expect(kept.journey).toBeUndefined();
+      expect(kept.speed).toBe(0);
     };
     run(s, 2);
     tryDrive();
+    expect(s.events.at(-1)?.message).toContain(
+      'bis Fritz wieder auf der Bühne ist',
+    );
+    expect(loco(s).uncoupling?.nextGoal).toBeUndefined();
     applyCommand(s, { type: 'reverse', consistId: loco(s).id });
-    expect(s.events.at(-1)?.message).toContain('Fritz kuppelt gerade ab');
+    expect(s.events.at(-1)?.message).toContain(
+      'bis Fritz wieder auf der Bühne ist',
+    );
     run(s, t.split - 2 + 0.5);
     expect(loco(s).uncoupling?.split).toBe(true);
     tryDrive();
-    run(s, t.total - t.split);
-    expect(loco(s).uncoupling).toBeUndefined();
-    expect(confirmations(s)).toHaveLength(1);
-    const kept = loco(s);
-    const front = locate(s.network, kept.path, kept.head);
-    applyCommand(s, {
-      type: 'driveTo',
-      consistId: kept.id,
-      edgeId: front.edgeId,
-      distance: front.distance - 30 * front.direction,
-    });
-    expect(kept.target).not.toBeNull();
+    expect(loco(s).uncoupling?.nextGoal).toBeDefined();
+    expect(s.reservations.some((r) => r.consistId === loco(s).id)).toBe(false);
+    const restored = validateSave(JSON.parse(JSON.stringify(s)));
+    expect(restored).toEqual(s);
+    run(restored, t.total - t.split);
+    expect(loco(restored).uncoupling).toBeUndefined();
+    expect(confirmations(restored)).toHaveLength(1);
+    expect(loco(restored).target).not.toBeNull();
   });
 
   it('trennt automatische Dienste und Wagen ohne Trittanker sofort', () => {
@@ -191,7 +194,9 @@ describe('Rangierer kuppelt sichtbar ab (#251)', () => {
     run(s, t.split - 0.5);
     expect(c.vehicleIds).toEqual(['lok-01']);
     applyCommand(s, { type: 'reverse', consistId: c.id });
-    expect(s.events.at(-1)?.message).toContain('Fritz kuppelt gerade ab');
+    expect(s.events.at(-1)?.message).toContain(
+      'bis Fritz wieder auf der Bühne ist',
+    );
     run(s, 1);
     expect(c.vehicleIds).toHaveLength(4);
     expect(c.uncoupling?.split).toBe(true);
@@ -203,5 +208,25 @@ describe('Rangierer kuppelt sichtbar ab (#251)', () => {
     ).toHaveLength(1);
     expect(shunterWagon(s, c)?.id).toBe(u.wagonId);
     expect(u.wagonId).not.toBe('lok-01');
+  });
+
+  it('speichert Fritz auf dem direkten Weg zurück zur Trennstelle', async () => {
+    const { scenarios } = await import('../helpers/scenarios');
+    const s = scenarios.t3BeforeWagonsOnGl2();
+    s.paused = false;
+    const c = loco(s);
+    c.movementMode = 'shunt';
+    applyCommand(s, { type: 'couple', consistId: c.id });
+    run(s, uncouplingTimes(c.uncoupling!).out + 4);
+    split(s, 2);
+    expect(c.uncoupling?.startAlong).toBeDefined();
+    const restored = validateSave(JSON.parse(JSON.stringify(s)));
+    expect(restored).toEqual(s);
+    const corrupt = structuredClone(s);
+    loco(corrupt).uncoupling!.startAlong = -1;
+    expect(() => validateSave(corrupt)).toThrow(/Rangierers/);
+    run(restored, uncouplingTimes(c.uncoupling!).total);
+    expect(loco(restored).vehicleIds).toHaveLength(2);
+    expect(confirmations(restored)).toHaveLength(1);
   });
 });

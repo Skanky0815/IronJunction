@@ -1,3 +1,4 @@
+import { assignLoad } from '../helpers/freight-orders';
 import { it, expect } from 'vitest';
 import { freshWesthafen } from '../helpers/stations';
 import { tick } from '../../src/simulation/engine';
@@ -36,6 +37,7 @@ function check(parallel: boolean) {
     if (!parallel && goods.visit === 2 && !goods.coachId) {
       const group = s.consists.find((c) => c.vehicleIds.includes(wagons[0]))!;
       if (locate(s.network, group.path, group.head).edgeId === 'g5') {
+        for (const id of wagons) assignLoad(s, id, 'k2', 'falkenried', 'Kohle');
         group.path = [{ edgeId: 'k3', direction: 1 }];
         group.head = loadingZone(s.network, 'k3').high - 2;
       }

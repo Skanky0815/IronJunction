@@ -12,7 +12,7 @@ const SAMPLES: Sample[] = [
   ],
   [
     'dispatcher',
-    'Fahrdienstleiter',
+    'Hermann Seifert · Fdl Falkenried',
     'Der Zug ist unterwegs. Ankunft gegen 08:31.',
     ['Zum Zug'],
   ],
@@ -29,7 +29,13 @@ function SampleCard([kind, from, text, jumps]: Sample) {
     <div key={from} className="radio-toast hb-radio-card">
       <RadioAvatar
         kind={kind}
-        speaker={kind === 'driver' ? 'richard-busch' : undefined}
+        speaker={
+          kind === 'driver'
+            ? 'richard-busch'
+            : kind === 'dispatcher'
+              ? 'hermann-seifert'
+              : undefined
+        }
       />
       <div className="radio-body">
         <div className="radio-head">
@@ -62,11 +68,11 @@ function RadioFigure() {
 function RadioPeople() {
   return (
     <p>
-      Ein Lokführer kann verschiedene Züge fahren. Prüfe deshalb bei
-      Zugmeldungen die Zugnummer und den Nachbarbahnhof. Bei Ladearbeiten
-      erkennst du den Ansprechpartner aus dem Betriebsdialog wieder. Über die
-      Meldung springst du direkt zum Fahrzeug oder Betrieb. Bei Selbstfahrt
-      siehst du in beiden Kameraansichten die letzte Meldung des
+      Prüfe bei Zugmeldungen Zugnummer und Absender. Auf der Streckenkarte
+      siehst du beim Klick auf einen Bahnhof, wer dort Dienst hat. Bei
+      Ladearbeiten erkennst du den Ansprechpartner aus dem Betriebsdialog
+      wieder. Über die Meldung springst du direkt zum Fahrzeug oder Betrieb. Bei
+      Selbstfahrt siehst du in beiden Kameraansichten die letzte Meldung des
       Fahrdienstleiters oder Rangierers für deinen Zug. Unter „Optionen →
       Ansicht → Betriebsmeldungen“ wählst du Mundart oder Hochdeutsch.
     </p>

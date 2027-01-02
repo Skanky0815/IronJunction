@@ -19,6 +19,16 @@ export type GreetingTable = Partial<Record<GreetingCase, Pair>> & {
 
 export type Greetings = Partial<Record<CharacterId, GreetingTable>>;
 export const sharedGreetings = {
+  'hermann-seifert': {
+    ready: [
+      'Falkenried hier. Für die Rückfahrt {stehen} {n} bereit.',
+      'Falkenried hier. Für die Rückfahrt {stehen} {n} bereit.',
+    ],
+    ok: [
+      'Hier ist Seifert aus Falkenried. Ich melde mich, sobald die Wagen bereitstehen.',
+      'Hier is Seifert aus Falkenried. Ick meld mir, sobald die Wagen bereitstehn.',
+    ],
+  },
   'maenne-schulze': {
     openers: [
       { from: 0, words: ['Morgen.', 'Morjen.'] },

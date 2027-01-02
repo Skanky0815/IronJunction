@@ -35,7 +35,10 @@ function checkLines(r: RegionDefinition) {
   }
 }
 function checkDuties(r: RegionDefinition, homes: string[]) {
-  const numbers = r.distribution.imports.map((t) => t.number);
+  const numbers = r.distribution.imports.flatMap((t) => [
+    t.number,
+    t.returnNumber,
+  ]);
   for (const [id, line] of Object.entries(r.passengers.lines)) {
     const [path, times] = line.route;
     if (
@@ -86,6 +89,8 @@ function validateImports(r: RegionDefinition, homes: string[]) {
   const d = r.distribution;
   for (const train of d.imports) {
     if (
+      !Number.isInteger(train.returnNumber) ||
+      train.returnNumber <= 0 ||
       train.path.at(-1) !== d.hub ||
       !homes.includes(train.path[0]) ||
       !r.borders.some((b) => b.id === train.path[0])

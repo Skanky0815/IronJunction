@@ -1,3 +1,4 @@
+import { enteringDistrictTrain } from './district-duty';
 import { THROUGH_SERVICES } from './train-services';
 import { platformHalt } from './run-plan';
 import type {
@@ -26,6 +27,16 @@ function entryMarker(s: GameState, p: PreparedRoute) {
     return marker;
 }
 
+function wrongFreightTrack(s: GameState, c: Consist, marker: StopMarker) {
+  if (!enteringDistrictTrain(s, c)) return false;
+  const edge = marker.position.edgeId;
+  return s.network.stations?.some(
+    (station) =>
+      station.trackIds.includes(edge) &&
+      !station.freightTrackIds.includes(edge),
+  );
+}
+
 function entryHalt(s: GameState, c: Consist, marker: StopMarker) {
   if (throughTrain(s, c)) return marker;
   return arrivalMarker(s.network, marker, consistLength(s, c));
@@ -37,6 +48,8 @@ export function tooShortTrack(s: GameState, c: Consist, signalId: string) {
       r.signalId === signalId && !r.usedBy && r.reservation.mode === 'train',
   );
   const marker = p && entryMarker(s, p);
+  if (marker && wrongFreightTrack(s, c, marker))
+    return 'Für den Dg ein Gütergleis wählen';
   if (!marker || entryHalt(s, c, marker)) return;
   const name = s.network.edges[marker.position.edgeId].name.split(' · ')[0];
   return `${name} ist zu kurz für den Zug`;
@@ -115,6 +128,7 @@ export function trainMayEnter(s: GameState, c: Consist, p: PreparedRoute) {
   if (departureBlocked(s, c.id, p.reservation, p.path)) return false;
   const marker = entryMarker(s, p);
   if (!marker) return true;
+  if (wrongFreightTrack(s, c, marker)) return false;
   if (!throughTrain(s, c)) return !!entryHalt(s, c, marker);
   const { edgeId, direction } = marker.position;
   const exit = exitSignal(s, edgeId, direction);

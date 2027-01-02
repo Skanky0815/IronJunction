@@ -184,10 +184,17 @@ function drawLoadingYard(plan: Layout) {
   }
 }
 
+function depotTrees(plan: Layout) {
+  const { x, y } = plan.network.nodes.bwe.point;
+  plan.plant({ x: x + 7.6, y: y + 32 }, 4, 0.02, 0.76);
+  plan.plant({ x: x - 7.5, y: y + 35 }, 1, 0.02, 0.62);
+}
+
 function layout(network: Network) {
   const plan = new Layout(network);
 
   drawBanks(plan);
+  depotTrees(plan);
   plan.model({ variant: 'steelArch', design: arch }, EAST_ARCH);
   plan.model({ variant: 'steelTruss', design: truss }, WEST_TRUSS);
   plan.items.push({

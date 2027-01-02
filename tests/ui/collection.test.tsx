@@ -18,6 +18,12 @@ it('nennt in Westhafen beide Wege nach Lindenau, Pwg und die Gleise der Ortsgrup
       .find((x) => x.id === 'region-zugbildung')!
       .build(),
   );
+  expect(
+    screen.getByText('Dg 6102 → Dg 6103').parentElement!.textContent,
+  ).toMatch(/G 12.1.*Gleis G5.*Westmark.*Kohle fassen.*Wasser fassen/);
+  expect(
+    screen.getByText('Dg 6101 → Dg 6104').parentElement!.textContent,
+  ).toMatch(/XIII H.*Gleis G6.*Ostheide.*Kohle fassen.*Wasser fassen/);
   const row = within(screen.getByRole('row', { name: /^Lindenau/ }));
   const shared = row.getByText('Falkenried → Lindenau');
   fireEvent.click(shared);

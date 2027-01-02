@@ -127,7 +127,10 @@ function waitForUnloading(
 }
 
 function parked(s: GameState, trip: TransferTrip, ids: string[]): Consist {
-  const start = offstageAt(portalById(s.network, trip.portalId));
+  const start = offstageAt(
+    portalById(s.network, trip.portalId),
+    lengthOf(s, ids),
+  );
   const name = stationById(s.network, trip.neighbourId)!.name;
   return {
     id: `c${s.nextId++}`,

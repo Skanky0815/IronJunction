@@ -5,6 +5,8 @@ import { townSettlementSites } from '../../src/rendering/town-house-settlement';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { stationKeys } from '../../src/shared/district';
 import { startStation } from '../../src/simulation/district';
+import { nearest, offsetSample } from '../../src/simulation/geometry';
+import { insideOutline } from '../../src/simulation/track-height';
 import { levelData } from '../../src/levels/catalog';
 import { Layout, type Decoration } from '../../src/levels/scenery';
 import { scenePlan } from '../../src/rendering/scene-mode';
@@ -112,6 +114,31 @@ describe('Kulissen aus Leveldaten', () => {
     expect(n.edges[plan.woods!.track]).toBeDefined();
     expect(telegraphLines(n)).toEqual([]);
   });
+  it('zieht den Westhafener Bw-Hof ans Gleis A1 und hält die Bäume von den Gleisen fern', () => {
+    const n = startStation('westhafen', false).network;
+    const origin = n.nodes.bwe.point;
+    const depot = levelData('westhafen').map.objects.find(
+      (o) => o.kind === 'roundhouse',
+    );
+    const outline = depot!.apron!.map((p) => ({
+      x: p.x + origin.x,
+      y: p.y + origin.y,
+    }));
+    for (let d = 0; d <= 115; d += 5) {
+      const shoulder = offsetSample(n.edges.bwA1.geometry, d, 2);
+      expect(insideOutline(outline, shoulder)).toBe(true);
+    }
+    const trees = scenePlan(n)!.layout!(n)
+      .filter((d) => d.kind === 'tree')
+      .filter(({ p }) => insideOutline(outline, p));
+    expect(trees).toHaveLength(2);
+    for (const { p } of trees) {
+      const distances = Object.values(n.edges).map(
+        ({ geometry }) => nearest(geometry, p).separation,
+      );
+      expect(Math.min(...distances)).toBeGreaterThan(6);
+    }
+  });
   it('schließt den Sand bis zum Ende der Kleinwalder Ladestraße und hält die südlichen Weiden frei', () => {
     const n = startStation('kleinwalde', false).network;
     for (let x = 279; x <= 368; x++)
@@ -165,7 +192,7 @@ describe('Kulissen aus Leveldaten', () => {
     const n = startStation('westhafen', false).network;
     const plan = scenePlan(n)!;
     const items = plan.layout!(n);
-    expect(items.filter((d) => d.kind === 'tree')).toHaveLength(150);
+    expect(items.filter((d) => d.kind === 'tree')).toHaveLength(152);
     expect(items).toContainEqual(
       expect.objectContaining({
         kind: 'paving',
@@ -173,7 +200,7 @@ describe('Kulissen aus Leveldaten', () => {
       }),
     );
     const dry = plan.layout!({ ...n, quay: undefined });
-    expect(dry.some((d) => d.kind === 'tree')).toBe(false);
+    expect(dry.filter((d) => d.kind === 'tree')).toHaveLength(2);
     expect(dry.some((d) => d.kind === 'model' && d.variant === 'street')).toBe(
       true,
     );

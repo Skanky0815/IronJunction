@@ -1,3 +1,4 @@
+import { assignLoad } from '../helpers/freight-orders';
 import { expect, it } from 'vitest';
 import { startStation } from '../../src/simulation/district';
 import { validateSave } from '../../src/persistence/save';
@@ -17,6 +18,8 @@ it('speichert Lokumlauf und die abgesetzte Wagengruppe', () => {
   const ids = ['dg-wagen-5', 'dg-wagen-6'];
   const group = s.consists.find((c) => c.vehicleIds.includes(ids[0]))!;
   expect(group.vehicleIds).toEqual(ids);
+  expect(s.orders).toHaveLength(0);
+  for (const id of ids) assignLoad(s, id, 'kohle', 'falkenried', 'Kohle');
   expect(s.orders.map((o) => o.vehicleId).sort()).toEqual(ids);
   expect(group.path.some((p) => p.edgeId === 'G5')).toBe(true);
   expect(s.timetable.entries.some((t) => t.number === 1003)).toBe(true);

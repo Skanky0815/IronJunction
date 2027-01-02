@@ -1,21 +1,13 @@
 import { expect } from 'vitest';
-import { operatingRegion } from '../../src/levels/regions';
 import type { GameState } from '../../src/shared/types';
-import { advanceDistrictFreight } from '../../src/simulation/district-freight';
-import { startRegion } from '../../src/simulation/region-start';
+import { afterImports } from '../../src/test-levels/levels/region-uebergabe';
 
 export function afterDistrictImports(
   id: 'falkenried' | 'westhafen',
   fixed = true,
 ) {
-  const s = startRegion(id, fixed);
-  for (const train of s.region!.district!.trains) {
-    s.time = train.calls.at(-1)!.time;
-    advanceDistrictFreight(s, s);
-  }
-  expect(s.transfers.trips).toHaveLength(0);
-  s.time += operatingRegion(s).distribution.wait + 1;
-  advanceDistrictFreight(s, s);
+  const s = afterImports(id, fixed);
+  if (id === 'westhafen') expect(s.transfers.trips).toHaveLength(0);
   return s;
 }
 

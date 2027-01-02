@@ -1,7 +1,7 @@
 import { ANGLE, type TablePlan } from '../levels/depot';
 import { point, placeAssembly } from './modular/assembly';
 import type { Part } from './modular/assembly';
-import { box, surface, tube } from './platform-primitives';
+import { box, frontFace, surface, tube } from './platform-primitives';
 import {
   shedBrick,
   shedStone,
@@ -53,6 +53,22 @@ function portal(w: number) {
     shedStone([half + 0.1, -0.21, h - 0.04, 0.08, 0.42, 0.4]),
     shedIron([half, -w, eave - 0.1, 0.14, 2 * w, 0.1]),
   ];
+}
+
+function numberPlate() {
+  return part(
+    'number-plate',
+    [
+      shedIron([-0.16, -0.31, -0.14, 0.32, 0.24, 0.28]),
+      shedIron([-0.43, -0.08, -0.34, 0.86, 0.06, 0.68]),
+      frontFace(-0.4, -0.01, -0.31, 0.8, 0, 0.62, 0xf3dfb2),
+      frontFace(-0.375, 0, -0.285, 0.75, 0, 0.57, 0x203b34),
+    ],
+    half + 0.47,
+    0,
+    -Math.PI / 2,
+    spec.gateHeight + 0.35,
+  );
 }
 
 function rear(w: number) {
@@ -206,6 +222,7 @@ function bayRoot(radius: number, a: number): Part {
 function bayBody(radius: number, index: number, count: number) {
   return [
     part('portal', portal(width(radius, half))),
+    numberPlate(),
     ...withShed(spec, shedGate),
     ...rear(width(radius, -half)),
     ...(index === 0 ? flank(radius, 1) : []),

@@ -1,3 +1,4 @@
+import { PLACES } from '../regions/falkenried/places';
 import type { CharacterId } from '../../shared/characters';
 import { exchange } from '../network/exchange';
 import type { Commodity } from '../../shared/types';
@@ -67,6 +68,7 @@ export const FALKENRIED: IndustryConfig = {
   id: exchange.destination,
   collectionTrack: exchange.pickup,
   name: 'Falkenried',
+  contact: PLACES.falkenried.dispatcher,
   external: true,
   siding: null,
   stores: [

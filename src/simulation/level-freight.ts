@@ -33,10 +33,8 @@ export type FreightPlan = {
   clearance?: number;
   initial: Shipment[];
   demand: 'stock' | 'manifest';
-  assignment: 'manual' | 'automatic' | 'both';
   interval: number;
   local: IndustryId[];
-  parked: boolean;
   startProduction: boolean;
   handover?: FreightOrigin;
   pickup?: FreightOrigin;
@@ -49,10 +47,8 @@ export type FreightPlan = {
 const empty: FreightPlan = {
   initial: [],
   demand: 'stock',
-  assignment: 'manual',
   interval: 60,
   local: [],
-  parked: false,
   startProduction: false,
   report: [],
 };

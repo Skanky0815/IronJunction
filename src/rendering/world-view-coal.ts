@@ -43,7 +43,7 @@ function createCrane(
     if (!visible || next === key) return changed;
     key = next;
     gpuLift(site.z ?? 0, () =>
-      repaintCoaling(layers, frame, fill, site.restAngle, ctx, detailed),
+      repaintCoaling(layers, frame, fill, site, ctx, detailed),
     );
     return true;
   };
@@ -53,7 +53,7 @@ function repaintCoaling(
   layers: ReturnType<typeof createCoalingLayers>,
   frame: ReturnType<typeof coalCraneFrame>['frame'],
   fill: number,
-  angle: number,
+  site: CoalCraneSite,
   ctx: WorldContext,
   detailed: boolean,
 ) {
@@ -62,9 +62,10 @@ function repaintCoaling(
     layers.head,
     frame,
     fill,
-    angle,
+    site.restAngle,
     ctx.artwork.coal,
     detailed,
+    site.bunkerOffset,
   );
 }
 

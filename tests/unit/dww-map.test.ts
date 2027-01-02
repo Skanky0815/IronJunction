@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { assemblyAnchor } from '../../src/rendering/modular/assembly';
+import { switchLanternParts } from '../../src/rendering/switch-lantern-model';
 import { createWorld } from '../../src/simulation/world';
 import { westhafen } from '../../src/simulation/westhafen';
 import { turnoutEquipmentAnchors } from '../../src/rendering/tracks/turnout-anchors';
@@ -89,6 +91,36 @@ it('führt W21 gerade bis zum Ende von Gleis 4 und rechts zur Kohle', () => {
     incoming.y + smokebox.geometry.length * Math.sin(incoming.angle),
   );
   expect(sample(coal.geometry, 15).angle).toBeGreaterThan(incoming.angle);
+});
+
+it('stellt die Handhebel auch bei gespiegelten Dreiwegeweichen außen neben die Laterne', () => {
+  const n = westhafen().network;
+  const forks = mapSlips(n).filter((m) => m.model.variant === 'dww');
+  expect(new Set(forks.map((m) => m.mirror))).toEqual(new Set([-1, 1]));
+  for (const m of forks) {
+    for (const sw of [m.s1, m.s2]) {
+      const p = slipLanternPlacement(n, sw);
+      for (const t of [0, 0.5, 1]) {
+        const parts = switchLanternParts(
+          p.side,
+          (t * p.side * Math.PI) / 2,
+          p.yaw,
+          p.handSide,
+          'slip',
+        );
+        for (const anchor of ['handle', 'weight']) {
+          const a = assemblyAnchor(parts, 'hand-switch-lever', anchor)!;
+          const q = { x: p.ground.x + a.x, y: p.ground.y + a.y };
+          const clearance = Math.min(
+            ...Object.values(n.edges).map(
+              (e) => nearest(e.geometry, q).separation,
+            ),
+          );
+          expect(clearance, sw.id + ' ' + anchor).toBeGreaterThan(2.2);
+        }
+      }
+    }
+  }
 });
 
 it('hält die Schwellen und den Handhebel am Westhafener Kohleast frei', () => {

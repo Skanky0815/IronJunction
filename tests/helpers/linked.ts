@@ -14,6 +14,7 @@ import { answerOffer, openOffers } from '../../src/linked/station';
 import { globalId, localId } from '../../src/linked/vehicle-ids';
 import { applyCommand } from '../../src/simulation/engine';
 import { transferFormation } from '../../src/simulation/transfer-formation';
+import { assignLoad } from './freight-orders';
 import { finishOrders } from './cargo';
 
 export const T3 = 'falkenried/lok-01';
@@ -110,6 +111,10 @@ export function fishReady(session: LinkedSession) {
 export function linkedGame(link: Link = directLink) {
   const session = linkedSession(link);
   const west = stationOf(session, 'westhafen');
+  const home = stationOf(session, 'falkenried');
+  assignLoad(home.state, 'rungenwagen', 'saw', 'westhafen', 'Schnittholz');
+  assignLoad(west.state, 'hafen-nm', 'k1', 'falkenried', 'Seefisch');
+  saveCheckpoint(session, home);
   west.state.interlockingMode = 'automatic';
   saveCheckpoint(session, west);
   return session;

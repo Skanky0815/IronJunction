@@ -116,6 +116,28 @@ it('gruppiert die württembergische T 9 mit der T 9.3 im Fuhrpark', () => {
 });
 
 it.each([
+  ['t12', T11.gearSteel],
+  ['t12el', 0x958974],
+] as const)(
+  'verwendet den Gestängestahl der jeweiligen T 12 auf beiden Seiten (%s)',
+  (key, steel) => {
+    const parts = placedT11Parts(0, false, undefined, key);
+    const colors = (id: string) =>
+      new Set(
+        parts
+          .find((part) => part.id === id)!
+          .shapes.map((shape) => shape.color),
+      );
+    for (const side of [-1, 1]) {
+      for (const kind of ['coupling-rod', 'connecting-rod', 'heusinger-gear']) {
+        expect(colors(`t11:${kind}:${side}`)).toEqual(new Set([steel]));
+      }
+      expect(colors(`t11:crosshead-guide:${side}`)).toContain(steel);
+    }
+  },
+);
+
+it.each([
   't20',
   't16',
   't16el',
@@ -124,6 +146,7 @@ it.each([
   't14',
   't14el',
   't9el',
+  't12',
   't12el',
   't10',
   't8',

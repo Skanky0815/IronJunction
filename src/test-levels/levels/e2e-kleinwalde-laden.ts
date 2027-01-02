@@ -1,3 +1,4 @@
+import { assignWagonSource } from '../../simulation/wagon-source';
 import { startStation } from '../../simulation/district';
 import { loadingZone } from '../../simulation/loading-zones';
 import { tick, FIXED_DT } from '../../simulation/engine-tick';
@@ -13,10 +14,28 @@ export function unloading() {
     parked('c2', ids.slice(0, 2), 'kwRamp', 30, 'Bereit'),
     parked('c3', [ids[2]], 'kwCoal', 11, 'Bereit'),
   );
+  assignWagonSource(s, {
+    vehicleId: 'wagen-05',
+    from: 'kwRamp',
+    to: 'lindenau',
+    commodity: 'Getreidesäcke',
+  });
   return s;
 }
 
 export function atTimberYard(s: GameState) {
+  assignWagonSource(s, {
+    vehicleId: 'wagen-04',
+    from: 'kwRamp',
+    to: 'lindenau',
+    commodity: 'Kartoffeln',
+  });
+  assignWagonSource(s, {
+    vehicleId: 'wagen-03',
+    from: 'kwLogs',
+    to: 'lindenau',
+    commodity: 'Rundholz',
+  });
   const open = s.consists.find((c) => c.id === 'c3')!;
   open.path = [{ edgeId: 'loading', direction: 1 }];
   open.head = loadingZone(s.network, 'loading').high - 1;

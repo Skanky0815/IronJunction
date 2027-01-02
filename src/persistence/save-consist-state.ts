@@ -163,7 +163,7 @@ function validateTrain(s: GameState, c: Consist) {
   if (c.train === undefined) return;
   if (
     !shape(c.train, { number: 0, category: '' }) ||
-    !validTrainRun(c.train) ||
+    !validTrainRun(c.train, s) ||
     !serviceConsists(s).includes(c.id)
   )
     throw Error('Ungültige Zugnummer.');

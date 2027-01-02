@@ -1,3 +1,4 @@
+import { cargoInTransit } from './save-district-visit';
 import { THROUGH_SERVICES } from '../simulation/train-services';
 import { permittedRoute } from './save-economy';
 import { throughPlan, throughWagonIds } from '../simulation/through-fleet';
@@ -201,7 +202,8 @@ export function validateOrders(ctx: SaveContext) {
   for (const run of base.scheduledRuns ?? []) {
     const yard = duty(base, 'exchange', run.service)?.yard;
     const train = base.consists.find((c) => c.id === run.consistId)!;
-    for (const id of train.vehicleIds) {
+    const parked = base.consists.find((c) => c.id === run.coachId);
+    for (const id of [...train.vehicleIds, ...(parked?.vehicleIds ?? [])]) {
       if (yard?.wagons.includes(id)) continue;
       const v = s.vehicles[id],
         ref = base.vehicles[id];
@@ -213,7 +215,7 @@ export function validateOrders(ctx: SaveContext) {
       through.push(id);
     }
   }
-  through.push(...(s.region?.dispatch?.visit?.through ?? []));
+  through.push(...cargoInTransit(s));
   for (const o of s.orders) validateOrder(s, o, ordered);
   if (through.some((id) => ordered.has(id)))
     throw Error('Ungültiger Wagenauftrag.');

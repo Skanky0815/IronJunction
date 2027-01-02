@@ -46,12 +46,14 @@ describe('Gliederung von Fahrzeugkatalog und Fuhrpark', () => {
   it('sortiert Gattungen natürlich und Bauarten nach Baujahr', () => {
     expect(titles('S')).toEqual([
       'S 1',
+      'S 2',
       'S 3',
       'S 3/6',
       'S 4',
       'S 5.1',
       'S 5.2',
       'S 6',
+      'S 7',
       'S 9',
       'S 10',
       'S 10.1',

@@ -1,3 +1,4 @@
+import { PLACES } from './regions/falkenried/places';
 import type { Commodity } from '../shared/types';
 import type {
   Hours,
@@ -38,7 +39,7 @@ export function depotIndustry(initial: number): IndustryConfig {
 }
 export const LINDENAU: IndustryConfig = {
   id: 'lindenau',
-  contact: 'friedrich-lehmann',
+  contact: PLACES.lindenau.dispatcher,
   name: 'Lindenau',
   external: true,
   siding: null,

@@ -27,6 +27,7 @@ export type Formation = {
   id: string;
   position: Position;
   fixedPosition?: Position;
+  optionalInSave?: true;
   mode?: MovementMode;
   units: VehicleSpec[];
 };

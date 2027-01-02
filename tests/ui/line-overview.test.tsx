@@ -1,3 +1,4 @@
+import { startRegion } from '../../src/simulation/region-start';
 import { loadingWorld } from '../../src/test-levels/loading-world';
 import { describe, expect, it } from 'vitest';
 import { act, fireEvent, screen, within } from '@testing-library/react';
@@ -235,6 +236,30 @@ describe('Streckenübersicht', () => {
     expect(stock.textContent).toContain('bereits angefordert');
   });
 
+  it('zeigt auf der Streckenkarte für jeden Bahnhof genau ein passendes Porträt der Fahrdienstleitung', () => {
+    renderShell(startRegion('westhafen'), null);
+    openOverview();
+    const stations = [
+      ['Großstadt', 'Leopold Brenner'],
+      ['Eichenfeld', 'Martha Riedel'],
+      ['Rosenburg', 'Konrad Bergmann'],
+      ['Oststadt', 'Walter Neumann'],
+      ['Kleinwalde', 'Gertrud Albrecht'],
+      ['Falkenried', 'Hermann Seifert'],
+      ['Lindenau', 'Friedrich Lehmann'],
+      ['Westhafen', 'Gustav Martens'],
+    ];
+    const portraits = new Set<string>();
+    for (const [place, name] of stations) {
+      fireEvent.click(screen.getByRole('button', { name: 'Bahnhof ' + place }));
+      const view = within(detail());
+      const portrait = view.getByRole('img', { name }).getAttribute('src');
+      expect(portrait).toBeTruthy();
+      portraits.add(portrait!);
+      expect(detail().textContent).toContain(name);
+    }
+    expect(portraits.size).toBe(stations.length);
+  });
   it('zeigt die Nachbarbahnhöfe unter der Karte statt in Betriebe', () => {
     const game = renderShell(createWorld(), null);
     openOverview();

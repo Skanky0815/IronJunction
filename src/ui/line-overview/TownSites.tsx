@@ -1,3 +1,4 @@
+import { StationContact } from './StationContact';
 import { operatingRegion } from '../../levels/regions';
 import { useState } from 'react';
 import { remoteId } from '../../levels/network/regional-sites';
@@ -19,6 +20,7 @@ export function TownSites({ ctx, id }: { ctx: AppCtx; id: string }) {
   return (
     <div className="line-station-detail">
       <h3>{town.name}</h3>
+      <StationContact id={id} />
       {ctx.state.economy.industries.some((i) => i.id === id) && (
         <NeighbourTile ctx={ctx} id={id} />
       )}

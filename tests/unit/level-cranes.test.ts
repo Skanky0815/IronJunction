@@ -22,6 +22,12 @@ import { coalingHit } from '../../src/rendering/world-view-coal-pointer';
 import { craneHit } from '../../src/rendering/world-view-crane-pointer';
 import { liftPoint } from '../../src/rendering/track-projection';
 import { coalCraneFrame } from '../../src/rendering/coal-crane-state';
+import { coalBunkerParts } from '../../src/rendering/coal-bunker-model';
+import { assemblyFaces } from '../../src/rendering/modular/mesh';
+import { point, transform } from '../../src/rendering/modular/assembly';
+import { nearest } from '../../src/simulation/geometry';
+import { level as delivery } from '../../src/test-levels/levels/westhafen-kohleanlieferung';
+import { inZone } from '../../src/simulation/cargo';
 import { craneFrame } from '../../src/rendering/water-crane-state';
 import { mapYards } from '../../src/rendering/terrain/map-yards';
 import { validateSave } from '../../src/persistence/save';
@@ -55,6 +61,37 @@ it.each([
   },
   30000,
 );
+
+it('hält in Westhafen das Kohlegleis neben dem Bansen für offene Wagen frei', () => {
+  const s = delivery.build();
+  const n = s.network;
+  const site = connectedCoalCrane(s, 'hafen-t16')!;
+  const order = s.orders.find((o) => o.vehicleId === 'wagen-02')!;
+  expect(order).toMatchObject({
+    operation: 'unload',
+    commodity: 'Kohle',
+    to: 'bw',
+  });
+  expect(s.vehicles[order.vehicleId].load).toBeGreaterThan(0);
+  expect(inZone(s, order)).toBe(true);
+  const { frame } = coalCraneFrame(s, site);
+  const parts = coalBunkerParts(frame, 1, site.bunkerOffset);
+  const origin = point(site.ground.x, site.ground.y, site.z);
+  const world = (x: number, y: number) =>
+    transform(point(x, y), origin, site.restAngle);
+  for (const id of ['bansen', 'coal-stock', 'loading-stage']) {
+    const faces = assemblyFaces(parts.filter((p) => p.id === id));
+    const rear = faces
+      .flatMap((f) => f.points)
+      .reduce((a, b) => (a.y < b.y ? a : b));
+    const p = world(rear.x, rear.y);
+    expect(nearest(n.edges.coal.geometry, p).separation, id).toBeGreaterThan(
+      2.4,
+    );
+    expect(coalingHit(n, liftPoint(p, site.z))?.id).toBe(site.id);
+  }
+  expect(coalingHit(n, liftPoint(world(-5.5, -6.4), site.z))).toBeNull();
+});
 
 function extra(
   run: (s: ReturnType<typeof startStation>) => void,

@@ -1,3 +1,5 @@
+import { returnNumber } from './district-duty';
+import type { DistrictCall, DistrictTrain } from '../shared/district-freight';
 import { operatingRegion } from '../levels/regions';
 import { passengerPlan } from './passenger-plan';
 import { activeRoute } from './district-plan';
@@ -284,22 +286,46 @@ function regionTrains(s: GameState) {
         d.runs.map((r) => r.path),
       )
     : [];
-  const freight = (s.region!.district?.trains ?? []).map((t) => {
-    const calls = t.calls.map((c, i) => ({
-      id: c.station,
-      name: c.name,
-      due: t.calls[i - 1]?.time ?? c.time,
-      arrival: i ? c.time : null,
-      departure: i === t.calls.length - 1 ? null : c.time,
-    }));
-    return {
-      calls,
-      slot: calls[0].due,
-      number: t.number,
-      category: 'Dg',
-      engine: t.engine,
-      route: calls.map((c) => c.name).join(' → '),
-    };
+  const freight = (s.region!.district?.trains ?? []).flatMap((t) => {
+    const rows = [freightRow(t.calls, t.number, t.engine)];
+    const back = returnCalls(t);
+    if (back) rows.push(freightRow(back, returnNumber(s, t), t.engine));
+    return rows;
   });
   return [...travel, ...freight].sort((a, b) => a.slot - b.slot);
+}
+
+function returnCalls(t: DistrictTrain) {
+  const visit = t.visit;
+  if (visit?.departure === undefined) return;
+  const last = t.calls.at(-1)!;
+  const start = { ...last, time: visit.departure };
+  const calls =
+    visit.onward ??
+    t.calls
+      .slice(0, -1)
+      .reverse()
+      .map((c) => ({
+        ...c,
+        time: start.time + last.time - c.time,
+      }));
+  return [start, ...calls];
+}
+
+function freightRow(path: DistrictCall[], number: number, engine: string) {
+  const calls = path.map((c, i) => ({
+    id: c.station,
+    name: c.name,
+    due: path[i - 1]?.time ?? c.time,
+    arrival: i ? c.time : null,
+    departure: i === path.length - 1 ? null : c.time,
+  }));
+  return {
+    calls,
+    slot: calls[0].due,
+    number,
+    category: 'Dg',
+    engine,
+    route: calls.map((c) => c.name).join(' → '),
+  };
 }

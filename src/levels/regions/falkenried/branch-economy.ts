@@ -102,13 +102,7 @@ export function branchIndustry(id: Place): IndustryConfig {
     goods: regionalDemand[id].goods,
     production: work(id),
     stores: stock(id),
-    contact:
-      id === 'grossstadt' || id === 'oststadt'
-        ? undefined
-        : id === 'lindenau' || id === 'kleinwalde'
-          ? 'hannes-brink'
-          : 'fritz-kroll',
-
+    contact: PLACES[id].dispatcher,
     hours,
     loading: id === 'lindenau' ? LINDENAU.loading : hours,
   });

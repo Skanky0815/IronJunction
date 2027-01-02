@@ -57,7 +57,7 @@ function recallSlot(
     s.vehicles[c.vehicleIds.at(-1)!].kind === 'locomotive'
   )
     reverseConsist(s, c);
-  if (run.coachId && duty(s, 'turn', trip.service, consistId)) {
+  if (run.coachId && (s.region || duty(s, 'turn', trip.service, consistId))) {
     const coaches = consistOf(s, run.coachId);
     if (coaches) {
       c.vehicleIds.push(...coaches.vehicleIds);
@@ -65,6 +65,7 @@ function recallSlot(
     }
   }
   delete run.coachId;
+  delete run.depotStep;
   run.phase = 'scheduled';
   c.movementMode = 'train';
 }

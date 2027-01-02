@@ -16,7 +16,11 @@ function SplitHere({
       title={`Nach Fahrzeug ${i + 1} trennen`}
       aria-label={`Nach Fahrzeug ${i + 1} trennen`}
       disabled={
-        automatic || handling || consist.target !== null || !!reservation
+        automatic ||
+        handling ||
+        consist.uncoupling?.split === false ||
+        consist.target !== null ||
+        !!reservation
       }
       onClick={() =>
         ctx.command({ type: 'split', consistId: consist.id, after: i + 1 })

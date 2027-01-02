@@ -1,5 +1,7 @@
 import type { CustomStructure } from '../levels/station-structures';
 import { steelArch, steelTruss } from './westhafen-steel-arch';
+import { depotAnnex } from './depot-annex';
+import { depotOffice, depotOfficeSigns } from './depot-office';
 import { washHouse } from './westhafen-wash-house';
 import { washingParts } from './westhafen-cleaning';
 import { scissorsStudy, stationDiamondStudy } from './tracks/slip/scissors';
@@ -55,6 +57,8 @@ import { grabParts, grabFrame } from './westhafen-grab';
 import { coalLoading } from './westhafen-coal';
 const MODELS = {
   washing: washingParts,
+  depotOffice,
+  depotAnnex,
   washHouse,
   scissorsStudy,
   stationDiamondStudy,
@@ -149,14 +153,25 @@ export function createStructureModel(
     angle: part.angle + angle,
   }));
   paintAssemblyParts(layer, parts, true, materials, true, false);
+  structureSigns(layer, spec, angle, name);
+  return layer;
+}
+
+function structureSigns(
+  layer: ModelLayer,
+  spec: StructureSpec,
+  angle: number,
+  name: string,
+) {
+  const { variant } = spec;
   if (spec.variant === 'throughHall')
     hallSigns(layer, angle, firstSigns(spec.design));
   if (spec.variant === 'hall') hallSigns(layer, angle, spec.design.signs);
   if (variant === 'post' || variant === 'washHouse')
     serviceSigns(layer, angle, variant === 'post');
+  if (variant === 'depotOffice') depotOfficeSigns(layer, angle);
   if (variant === 'kiosk') kioskSigns(layer, angle);
   if (variant === 'reception') stationSigns(layer, angle, name);
-  return layer;
 }
 
 const stationTitle = {

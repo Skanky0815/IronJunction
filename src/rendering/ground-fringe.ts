@@ -1,4 +1,5 @@
-import { COAL_GROUND } from './yard-grounds';
+import type { Point } from '../shared/types';
+import { coalFootprint } from './yard-grounds';
 import { Container, Graphics, Sprite, TilingSprite } from './scene';
 import { groundPlan } from './ground-plan';
 import type { GroundCell, GroundKind, GroundRect } from './ground-plan';
@@ -82,8 +83,8 @@ export function createGroundBase(rects: GroundRect[], kind: GroundKind) {
   }
   return layer;
 }
-export function coalGround(angle: number) {
-  const ground = createGroundBase(COAL_GROUND, 'coal');
+export function coalGround(angle: number, bunkerOffset?: Point) {
+  const ground = createGroundBase(coalFootprint(bunkerOffset), 'coal');
   ground.rotation = angle;
   return ground;
 }

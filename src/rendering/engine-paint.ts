@@ -24,6 +24,7 @@ export function enginePaint(
   red: number,
   dark: number,
   lining?: number,
+  motion = 0xb1aa98,
 ) {
   const colours = new Map([
     [c.green, body],
@@ -38,7 +39,7 @@ export function enginePaint(
       shape.color === c.motion
         ? rim
           ? 0x94897a
-          : 0xb1aa98
+          : motion
         : colours.get(shape.color);
     return color === undefined ? shape : { ...shape, color };
   };

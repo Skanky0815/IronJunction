@@ -31,7 +31,7 @@ function districtCars(s: GameState, id: string) {
   return s.region!.district!.trains.flatMap((train) =>
     train.wagons.filter(
       (w) =>
-        !w.vehicleId &&
+        (train.arrived === undefined || !w.vehicleId) &&
         w.delivered === undefined &&
         (train.arrived === undefined ? w.forecast : w.destination) === id,
     ),

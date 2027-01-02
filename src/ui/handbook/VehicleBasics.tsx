@@ -150,9 +150,12 @@ export function CouplingSection({ state }: { state: GameState }) {
         Kupplungen bleiben anklickbar.
       </p>
       <p>
-        In der Nähe hörst du die Kupplung beim Verbinden und Trennen klacken.
-        Steigt der Rangierer ab, warte mit dem nächsten Fahrbefehl auf seine
-        Rückmeldung. Die Fahrzeugnummern bleiben erhalten.
+        Sobald die Kupplung klackt, kannst du Fritz auf dem Rückweg direkt zur
+        nächsten Kuppel- oder Trennstelle schicken. Wähle „Fahrziel setzen“, um
+        die nächste Fahrt vorzumerken. Die Lok fährt nach seiner Rückmeldung bei
+        freiem Fahrweg und gültiger Freigabe an. Ein neues Ziel ersetzt das
+        alte. „Fahrauftrag abbrechen“, erneutes Kuppeln oder Trennen und der
+        Start eines Rangierauftrags löschen die Vormerkung.
       </p>
     </Section>
   );

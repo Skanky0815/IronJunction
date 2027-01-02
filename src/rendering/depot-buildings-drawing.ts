@@ -1,4 +1,5 @@
 import { roundhouseBays, roundhouseParts } from './roundhouse-model';
+import { createLegends, SIGN_BIAS, type Legends } from './lettering/lettering';
 import type { TablePlan } from '../levels/depot';
 import { Container } from './scene';
 import { ModelLayer } from './model-layer';
@@ -77,14 +78,30 @@ function paint(
   return g;
 }
 
+function addStandNumber(signs: Legends, parts: PlacedPart[], stall: number) {
+  const plate = parts.find((p) => p.id === 'engine-shed:number-plate')!;
+  signs.add(
+    { text: String(stall), fill: 0xfff1cc, anchor: [0.5, 0.5] },
+    {
+      anchor: plate.position,
+      along: plate.angle,
+      kx: 0.021,
+      kz: 0.021,
+      bias: SIGN_BIAS,
+    },
+  );
+}
+
 export function createRoundhouse(
   plan: TablePlan,
   materials: MaterialPalette,
   angle = 0,
 ) {
   const root = new Container({ label: 'scenery:engine-shed:roundhouse' });
+  const signs = createLegends(root);
   const bays = roundhouseBays(plan).map((bay, i) => {
     const parts = roundhouseParts(plan, i, angle);
+    addStandNumber(signs, parts, bay.stall);
     paint(
       root,
       parts.filter((p) => !isShedRoof(p)),
@@ -94,5 +111,6 @@ export function createRoundhouse(
     roof.label = ENGINE_SHED_ROOF + '-' + bay.stall;
     return { ...bay, roof };
   });
+  signs.mount();
   return { root, bays };
 }

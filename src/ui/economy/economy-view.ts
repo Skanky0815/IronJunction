@@ -104,10 +104,10 @@ export function transportBlocker(s: GameState, t: TransportOrder) {
     return `${tonnes(open)} kommen beladen mit der nächsten Übergabe aus ${industry(t.from, s).name}.`;
   const missing = missingWagons(s, t);
   const blocker = wagonBlocker(s, t);
+  if (!blocker && canAssignTransport(s, t) && assignableWagons(s, t).length)
+    return 'Passende Leerwagen stehen zur Zuweisung bereit.';
   const hint = freightPlan(s).shortage?.[t.commodity];
   if (missing && !blocker && hint) return hint;
-  if (canAssignTransport(s, t) && assignableWagons(s, t).length && !blocker)
-    return 'Passende Leerwagen stehen zur Zuweisung bereit.';
   if (missing && !blocker)
     return `Es fehlen ${missing.count} leere Wagen (${missing.marks.join(', ') || 'keine passende Bauart'}) im Bahnhof.`;
   return blocker;

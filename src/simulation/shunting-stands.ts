@@ -31,10 +31,11 @@ function clearedState(
   const parts = occupancy({ ...s, consists: [train, ...others] });
   const edgesOf = (id: string) =>
     parts.filter((p) => p.consistId === id).map((p) => p.edgeId);
-  const own = new Set(edgesOf(train.id));
-  const near = others.filter(
-    (c) => c === group || edgesOf(c.id).some((id) => own.has(id)),
-  );
+  const own = new Set([
+    ...edgesOf(train.id),
+    ...(group ? edgesOf(group.id) : []),
+  ]);
+  const near = others.filter((c) => edgesOf(c.id).some((id) => own.has(id)));
   const kept = new Set([...own, ...near.flatMap((c) => edgesOf(c.id))]);
   const taken = new Set(parts.map((p) => p.edgeId).filter((x) => !kept.has(x)));
   const edges = Object.fromEntries(

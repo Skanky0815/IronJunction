@@ -1,3 +1,4 @@
+import { passengerSiding } from '../../src/simulation/passenger-storage';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   buildTestLevel,
@@ -58,16 +59,24 @@ function checkPlacement(id: string) {
     const pending = s.scheduledRuns?.find(
       (run) => run.consistId === pose.consistId && run.phase === 'scheduled',
     );
-    if (pending) {
+    const staged = pending && passengerSiding(s, pending) && pending.coachId;
+    const inbound = s.transfers.trips.find(
+      (t) =>
+        t.consistId === pose.consistId &&
+        t.phase === 'returning' &&
+        t.train.category === 'Dg',
+    );
+    const entry = inbound?.portalId ?? (!staged && pending?.entry);
+    if (entry) {
       const train = s.consists.find((c) => c.id === pose.consistId)!;
-      expect(train.offstage).toBe(pending.entry);
+      expect(train.offstage).toBe(entry);
       expect(pose.edgeId).toBe(
-        s.network.portals.find((portal) => portal.id === pending.entry)!
-          .position.edgeId,
+        s.network.portals.find((portal) => portal.id === entry)!.position
+          .edgeId,
       );
     }
     expect(pose.offstage, pose.id).toBe(
-      parkedAtNeighbour || returningFromLindenau || waitingService || !!pending,
+      parkedAtNeighbour || returningFromLindenau || waitingService || !!entry,
     );
     expect(pose.distance - half, pose.id).toBeGreaterThanOrEqual(0);
     expect(pose.distance + half, pose.id).toBeLessThanOrEqual(

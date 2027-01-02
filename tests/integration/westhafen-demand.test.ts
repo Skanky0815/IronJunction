@@ -45,10 +45,7 @@ function consumption(s: GameState, id: string) {
 function freeCoalWagon() {
   const s = startStation('westhafen');
   const id = s.consists.find((c) => c.id === 'offene')!.vehicleIds[0];
-  applyCommand(s, {
-    type: 'cancelTransport',
-    transportId: s.orders.find((o) => o.vehicleId === id)!.transportId,
-  });
+  expect(s.vehicles[id].orderId).toBeNull();
   return { s, wagon: s.vehicles[id] };
 }
 

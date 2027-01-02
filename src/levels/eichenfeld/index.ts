@@ -269,10 +269,8 @@ export const eichenfeld: LevelData = {
   freight: {
     initial: [],
     demand: 'stock',
-    assignment: 'both',
     interval: 60,
     local: [],
-    parked: true,
     startProduction: true,
     report: [],
   },

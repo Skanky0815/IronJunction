@@ -100,6 +100,7 @@ export type Command =
       to: IndustryId;
       commodity: Commodity;
     }
+  | { type: 'releaseWagonAssignment'; orderId: string }
   | { type: 'finishLoading'; orderId: string }
   | { type: 'holdUnloading'; orderId: string; held: boolean }
   | { type: 'cancelTransport'; transportId: string }

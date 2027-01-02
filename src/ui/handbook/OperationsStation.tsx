@@ -17,14 +17,14 @@ function HeaderItem() {
     <li>
       In Falkenried und Westhafen öffnest du über die Kopfzeile <b>Fahrplan</b>,
       <b> Aufträge</b>, <b>Strecke</b>, <b>Betriebe</b> und <b>Kasse</b>. In
-      Kleinwalde stehen Fahrplan und Betriebe zur Verfügung. Im Tutorial bringt
-      dich „Vorsignal Va“ direkt zum einfahrenden Zug. Klicke ein Fahrzeug an,
-      um den Inspektor zu öffnen. Im Gleisinspektor führt „Lokomotive auswählen“
-      zur T 3 in Falkenried, zur Zuglok in Kleinwalde und zur T 16.1 in
-      Westhafen. Mit N wechselst du zur nächsten Lok. Rechts folgen Uhr und
-      Tempo, Noträumung, Meldungen, Handbuch und Menü. Den Fahrzeugkatalog
-      findest du im Menü. Wie du Wagen zuweist und belädst, erklärt
-      „Wirtschaft“.
+      Kleinwalde findest du Fahrplan und Betriebe, im Regionalbetrieb auch
+      Aufträge und Strecke. Im Tutorial bringt dich „Vorsignal Va“ direkt zum
+      einfahrenden Zug. Klicke ein Fahrzeug an, um den Inspektor zu öffnen. Im
+      Gleisinspektor führt „Lokomotive auswählen“ zur T 3 in Falkenried, zur
+      Zuglok in Kleinwalde und zur T 16.1 in Westhafen. Mit N wechselst du zur
+      nächsten Lok. Rechts folgen Uhr und Tempo, Noträumung, Meldungen, Handbuch
+      und Menü. Den Fahrzeugkatalog findest du im Menü. Wie du Wagen zuweist und
+      belädst, erklärt „Wirtschaft“.
     </li>
   );
 }
@@ -32,18 +32,24 @@ function HeaderItem() {
 function WesthafenOperations() {
   return (
     <p>
-      In Westhafen beginnen die Personenzüge Richtung Falkenried an P4. Halte
-      P3, P4 und U1 für den Lokumlauf der Rückläufer frei. Die übrigen P-Züge
-      und die D-Züge halten an P1 oder P2. S-Züge halten nur in Großstadt. Unter
-      „Fahrplan“ findest du die Zugläufe im Netz, die Umläufe und den Lokbedarf
-      der Bahnbetriebswerke. Die T 16.1 steht auf dem Ausziehgleis im Hafen. Auf
-      G1 warten zwei offene Kohlewagen. Am roten Fischschuppen auf K1 steht der
-      Kühlwagen. Die Handweichen am Kai und im Bw stellst du auch bei
-      automatischem Stellwerk selbst. Ausfahrende Züge halten vor den Abzweigen
-      noch einmal an D1 bis D5, einfahrende vor den Bahnsteiggleisen an E, J, K
-      oder L. Stelle dort die zweite Fahrstraße. Für die Ausfahrt auf die
-      Strecke brauchst du dann auch die Erlaubnis des Nachbarn. Aus U1 fährt die
-      Lok ohne Signal bis Hs P3 oder Hs P4.
+      In Westhafen rückt um 08:00 Uhr die T 12 aus Stand 5 aus, um 08:28 Uhr die
+      T 11 von A2. Gib die Fahrten ab Hs Bw über G3 zum Ostabzweig frei. Dort
+      wechseln die Loks die Richtung und fahren über P4 zu den Wagen. Die T 12
+      holt sieben Wagen aus R3 für P 805, die T 11 fünf aus R2 für P 803. Halte
+      P4 und U1 zum Umsetzen frei. Die Züge fahren um 08:28 und 08:56 Uhr von P4
+      ab. Nach der letzten Ankunft schiebt jede Lok ihre Wagen zurück und fährt
+      allein ins Bw. Die übrigen P-Züge und die D-Züge halten an P1 oder P2.
+      S-Züge halten nur in Großstadt. Unter „Fahrplan“ findest du die Zugläufe
+      im Netz, die Umläufe und den Lokbedarf der Bahnbetriebswerke. Zum
+      Rangieren stehen zwei T 16.1 bereit. Die 8158 wartet auf dem Ausziehgleis
+      im Hafen, die 8159 am Ostende von G1. Am Westende von G1 stehen zwei
+      offene Wagen. Am roten Fischschuppen auf K1 steht der Kühlwagen. Die
+      Handweichen am Kai und im Bw stellst du bei eigenen Rangierfahrten selbst.
+      Ausfahrende Züge halten vor den Abzweigen noch einmal an D1 bis D5,
+      einfahrende vor den Bahnsteiggleisen an E, J, K oder L. Stelle dort die
+      zweite Fahrstraße. Für die Ausfahrt auf die Strecke brauchst du dann auch
+      die Erlaubnis des Nachbarn. Aus U1 fährt die Lok ohne Signal bis Hs P3
+      oder Hs P4.
     </p>
   );
 }

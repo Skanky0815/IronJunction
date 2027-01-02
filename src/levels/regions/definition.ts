@@ -1,3 +1,4 @@
+import type { CharacterId } from '../../shared/characters';
 import type { Commodity, IndustryId } from '../../shared/types';
 import type { IndustryConfig } from '../../simulation/industry-config';
 import type { Shipment } from '../../simulation/level-freight';
@@ -11,6 +12,7 @@ export type Location = {
   at: readonly [number, number];
 };
 export type RegionalPlace = Location & {
+  dispatcher?: CharacterId;
   yard?: Yard;
   tracks: number;
   dwell: number;
@@ -63,6 +65,7 @@ export type Lot = [
   cabKey?: string,
 ];
 export type ImportService = {
+  returnNumber: number;
   number: number;
   engine: string;
   offset: number;
@@ -78,6 +81,7 @@ export type Distribution = {
   stores: string[];
   replenishable: string[];
   transferEngine: string;
+  transferFleet?: string[];
   transferSpeed: number;
   importSpeed: number;
   maxLength: number;
@@ -116,13 +120,28 @@ export type RegionDefinition = {
   depots: DepotConfig[];
 };
 export type ReceivingYard = {
+  stalls?: number[];
   guardVans?: { edgeId: string; distance: number; numbers: string[] };
   tracks: string[];
   preferred: string[];
   halt: number;
   home: { edgeId: string; distance: number };
 };
+type DepotPoint = { edgeId: string; distance: number };
+export type PassengerSiding = {
+  locomotive: { stall: number } | DepotPoint;
+  depotSwitches: [string, string][];
+  edgeId: string;
+  fromEnd: number;
+  switches: [string, string][];
+};
 export type PlatformPlan = {
+  sidings?: Record<string, PassengerSiding>;
+  depotRoute?: {
+    via: DepotPoint[];
+    outward: string[];
+    inward: string[];
+  };
   through: Record<string, string>;
   terminal?: string;
   byConsist?: Record<string, string>;

@@ -46,11 +46,15 @@ import {
 } from '../shared/shunter-platforms';
 import { wagonClass } from './wagon-classes';
 import { radio } from './radio';
+import type { CommandOf } from './engine-command-types';
 
 export const CLIMB_TIME = 2;
 export const WALK_SPEED = 1.2;
 export const COUPLER_WORK = 5;
 export const DUCK_TIME = 1.5;
+export const STAND_TIME = CLIMB_TIME - DUCK_TIME;
+export const DESCENT = { start: 0.1, end: 0.85 };
+export const RETURN_STATUS = 'Fritz ist auf dem Rückweg';
 
 type Mount = {
   id: string;
@@ -207,6 +211,42 @@ export function uncouplingTimes(u: Pick<Uncoupling, 'walk' | 'back'>) {
   return { down, there, under, split, out, home, total: home + CLIMB_TIME };
 }
 
+export function returnProgress(
+  e: number,
+  t: ReturnType<typeof uncouplingTimes>,
+) {
+  if (e <= t.out + STAND_TIME) return 0;
+  if (e >= t.home + STAND_TIME) return 1;
+  return (e - t.out - STAND_TIME) / (t.home - t.out);
+}
+
+export function approachJoint(
+  s: GameState,
+  c: Consist,
+  from: Mount,
+  joint: number,
+) {
+  const u = c.uncoupling;
+  const platform = mountAlong(s, c.vehicleIds, from);
+  const walk = Math.abs(joint - platform);
+  if (!u) return { walk, elapsed: 0 };
+  if (!u.split) throw Error('Der Rangierer arbeitet noch an der Kupplung.');
+  const t = uncouplingTimes(u);
+  if (u.elapsed >= t.home + STAND_TIME) {
+    const remaining = (t.total - u.elapsed) / (t.total - t.home - STAND_TIME);
+    const phase = DESCENT.start + (DESCENT.end - DESCENT.start) * remaining;
+    return { walk, elapsed: CLIMB_TIME * phase };
+  }
+  const origin = offsets(s, c.vehicleIds)[u.after];
+  const startAlong =
+    origin + (platform - origin) * returnProgress(u.elapsed, t);
+  return {
+    startAlong,
+    elapsed: Math.min(CLIMB_TIME, u.elapsed - t.split),
+    walk: Math.abs(joint - startAlong),
+  };
+}
+
 function locoTarget(
   s: GameState,
   c: Consist,
@@ -238,22 +278,25 @@ function plan(s: GameState, c: Consist, after: number) {
   const target = targetOf(s, c, after, from);
   if (!target) return null;
   const joint = offsets(s, c.vehicleIds)[after];
-  const along = (m: Mount) => Math.abs(joint - mountAlong(s, c.vehicleIds, m));
-  const back = target.loco ? along(target.mount) : 0;
-  return { from, target: target.mount, walk: along(from), back };
+  const back = target.loco
+    ? Math.abs(joint - mountAlong(s, c.vehicleIds, target.mount))
+    : 0;
+  return { from, target: target.mount, joint, back };
 }
 
 export function beginUncoupling(s: GameState, c: Consist, after: number) {
-  const route = plan(s, c, after);
-  if (!route) return false;
-  if (c.uncoupling) {
-    if (c.uncoupling.after === after && !c.uncoupling.split) return true;
-    throw Error('Der Rangierer kuppelt gerade ab.');
+  const u = c.uncoupling;
+  if (u && !u.split) {
+    if (!u.kind && u.after === after) return true;
+    throw Error('Fritz arbeitet noch an der Kupplung.');
   }
+  const route = plan(s, c, after);
+  if (!route && u)
+    throw Error('An dieser Stelle erst nach dem Aufsteigen trennen.');
+  if (!route) return false;
   c.uncoupling = {
     after,
-    elapsed: 0,
-    walk: route.walk,
+    ...approachJoint(s, c, route.from, route.joint),
     back: route.back,
     fromId: route.from.id,
     wagonId: route.target.id,
@@ -270,6 +313,7 @@ export type SplitNow = (s: GameState, c: Consist, after: number) => void;
 
 function split(s: GameState, c: Consist, u: Uncoupling, splitNow: SplitNow) {
   delete c.uncoupling;
+  delete u.startAlong;
   splitNow(s, c, u.after);
   const kept = s.consists.find((x) => x.vehicleIds.includes(u.wagonId))!;
   if (kept.vehicleIds.length === 1) {
@@ -282,7 +326,7 @@ function split(s: GameState, c: Consist, u: Uncoupling, splitNow: SplitNow) {
     after: kept === c ? kept.vehicleIds.length : 0,
     vehicleIds: [...kept.vehicleIds],
   };
-  kept.status = 'Rangierer steigt auf';
+  kept.status = RETURN_STATUS;
 }
 
 function confirm(s: GameState, c: Consist, u: Uncoupling) {
@@ -313,6 +357,7 @@ function unchanged(c: Consist, u: Uncoupling) {
 export type ShunterWork = {
   split: SplitNow;
   join: (s: GameState, c: Consist, u: Uncoupling) => void;
+  drive: (s: GameState, command: CommandOf<'driveTo'>) => void;
 };
 
 function advance(s: GameState, c: Consist, dt: number, work: ShunterWork) {
@@ -324,7 +369,12 @@ function advance(s: GameState, c: Consist, dt: number, work: ShunterWork) {
     return u.kind === 'couple'
       ? work.join(s, c, u)
       : split(s, c, u, work.split);
-  if (u.split && u.elapsed >= times.total) confirm(s, c, u);
+  if (!u.split || u.elapsed < times.total) return;
+  confirm(s, c, u);
+  if (u.nextGoal) {
+    const { edgeId, distance } = u.nextGoal;
+    work.drive(s, { type: 'driveTo', consistId: c.id, edgeId, distance });
+  }
 }
 
 export function tickUncoupling(s: GameState, dt: number, work: ShunterWork) {

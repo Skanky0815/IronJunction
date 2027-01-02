@@ -1,7 +1,7 @@
 import { lockedSwitches } from '../simulation/signalling-conflicts';
 import { depot } from '../simulation/level-depot';
 import { crossingPoint, lanternBase } from './track-projection';
-import { hideCrossingBadge, isScissors } from './tracks/slip/scissors';
+import { hideCrossingBadge } from './tracks/slip/scissors';
 import type { CameraView } from './world-view-types';
 import { leverMarkerRadius } from './map-markers';
 import { switchLanternHead } from './switch-lantern-placement';
@@ -122,14 +122,11 @@ function drawLeverHighlight(
 
 function drawCrossingIndicators({ g, s, props }: FrameDraw) {
   for (const c of s.network.crossings) {
-    if (c.slip || isScissors(s.network, c)) continue;
+    if (c.slip || hideCrossingBadge(s.network, c)) continue;
     const point = crossingPoint(s.network, c);
     const locked = !!crossingLockReason(s, c.id),
       selected =
         props.selection?.kind === 'crossing' && props.selection.id === c.id;
-    if (locked || selected)
-      g.circle(point.x, point.y, 6).stroke({ color: 0xe9c575, width: 0.6 });
-    if (hideCrossingBadge(s.network, c)) continue;
     g.circle(point.x, point.y - 12, 3.8)
       .fill(0xf4f0dc)
       .stroke({

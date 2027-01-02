@@ -14,6 +14,8 @@ export function checkTransferFormation(
   trip: TransferTrip,
   c: Consist,
 ) {
+  if (trip.train.category === 'Dg' && c.vehicleIds[0] !== trip.locomotiveId)
+    return holdFormation(s, trip, c);
   const report = transferFormation(
     s,
     c,

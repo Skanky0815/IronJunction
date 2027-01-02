@@ -1,3 +1,4 @@
+import { StationContact } from './StationContact';
 import type { RegionDefinition } from '../../levels/regions/definition';
 import { railways, railwayCodes, type Railway } from '../../shared/railways';
 import { TOWNS } from '../../shared/towns';
@@ -77,6 +78,7 @@ export function GraphStationDetail(props: {
         {station.name}{' '}
         <small>{'role' in station ? station.role : undefined}</small>
       </h3>
+      <StationContact id={props.id} />
       <dl>
         <Links links={stationLinks(props.id, props.region)} />
       </dl>

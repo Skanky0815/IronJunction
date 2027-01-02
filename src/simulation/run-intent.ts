@@ -1,3 +1,4 @@
+import { passengerSiding } from './passenger-storage';
 import { portalStart } from './station-routes';
 import { routeTo } from './track';
 import type { GameState, Network } from '../shared/types';
@@ -57,7 +58,10 @@ export function scheduledPlatform(
 }
 
 export function slotOperation(s: GameState, r: ScheduledRun) {
-  if (s.region) return r.returnNumber ? 'turn' : 'stop';
+  if (s.region)
+    return r.returnNumber || (r.terminates && passengerSiding(s, r))
+      ? 'turn'
+      : 'stop';
   const job = jobForConsist(stateLevel(s)!, r.service, r.consistId);
   if (!job || job.kind === 'manual' || job.kind === 'dispatch')
     throw Error('Fehlender Zugdienst ' + r.consistId);

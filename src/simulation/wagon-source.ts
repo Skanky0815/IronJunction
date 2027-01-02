@@ -5,12 +5,7 @@ import type {
   TransportOrder,
   Vehicle,
 } from '../shared/types';
-import {
-  idleWagon,
-  scriptedWagonAssignment,
-  unassigned,
-  wagonAllowed,
-} from './economy-assign';
+import { idleWagon, unassigned, wagonAllowed } from './economy-assign';
 import { addDemand } from './economy-demand';
 import { EPSILON, routeAllowed, stock } from './economy-state';
 import { createTransport, finished } from './economy-transport';
@@ -20,7 +15,12 @@ import {
   type IndustryConfig,
 } from './industries';
 import { freightPlan, localDelivery } from './level-freight';
-import { bindWagon } from './wagon-assignment';
+import {
+  assignTransportWagon,
+  bindWagon,
+  canAssignTransport,
+  capacityFor,
+} from './wagon-assignment';
 import { plannedFor } from './wagon-fill';
 import { cargoSpec } from './wagon-classes';
 
@@ -46,18 +46,21 @@ function recipients(s: GameState, from: IndustryId, commodity: Commodity) {
   );
 }
 
-function selectable(s: GameState, v: Vehicle) {
+function manifestSources(s: GameState, v: Vehicle): LoadingSource[] {
   const c = s.consists.find((x) => x.vehicleIds.includes(v.id));
-  return (
-    freightPlan(s).demand === 'stock' &&
-    !scriptedWagonAssignment(s) &&
-    !v.orderId &&
-    idleWagon(s, v, c)
-  );
+  return s.economy.transports.flatMap((t) => {
+    if (!canAssignTransport(s, t)) return [];
+    const amount = capacityFor(s, t, v, c);
+    if (amount <= EPSILON) return [];
+    const { from, to, commodity } = t;
+    return [{ from, to, commodity, amount, stock: stock(s, from, commodity) }];
+  });
 }
 
 export function loadingSources(s: GameState, v: Vehicle): LoadingSource[] {
-  if (!selectable(s, v)) return [];
+  if (freightPlan(s).demand === 'manifest') return manifestSources(s, v);
+  const c = s.consists.find((x) => x.vehicleIds.includes(v.id));
+  if (!idleWagon(s, v, c)) return [];
   return activeIndustries(s).flatMap((i) =>
     i.stores.flatMap(({ role, commodity }) => {
       const limit = cargoSpec(v.model, commodity)?.amount ?? 0;
@@ -94,6 +97,12 @@ export function assignWagonSource(
     wagon && loadingSources(s, wagon).find((r) => sameRoute(r, command));
   if (!source)
     throw Error('Der Wagen kann an dieser Ladestelle nicht beladen werden.');
+  if (freightPlan(s).demand === 'manifest') {
+    const t = s.economy.transports.find(
+      (t) => sameRoute(t, source) && canAssignTransport(s, t),
+    )!;
+    return assignTransportWagon(s, t.id, wagon.id, source.amount);
+  }
   const transport =
     openTransport(s, source) ??
     createTransport(

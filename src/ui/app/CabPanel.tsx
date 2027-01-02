@@ -259,7 +259,11 @@ function chooseRoute({ ctx, c, setLook }: Props) {
   ctx.ui.nav.setMode('route');
 }
 function Couple({ ctx, c }: Props) {
-  if (c.target !== null || c.uncoupling || ctx.state.consists.length < 2)
+  if (
+    c.target !== null ||
+    (c.uncoupling && !c.uncoupling.split) ||
+    ctx.state.consists.length < 2
+  )
     return null;
   const joint = couplerPoints(ctx.state).find(
     (p) => p.command.type === 'couple' && p.command.consistId === c.id,

@@ -1,3 +1,8 @@
+import {
+  districtReturnReason,
+  dutyOfTrain,
+  returnNumber,
+} from './district-duty';
 import { collectionReason } from './collection-run';
 import { VISIT_ENGINE } from './collection-plan';
 import { distributionReason } from './region-transfer';
@@ -72,7 +77,11 @@ export function transferReason(s: GameState, c: Consist, neighbourId: string) {
     transferDraft(s, loco)?.neighbourId === neighbourId
   )
     return 'Für die geplante Sonderfahrt auf manuelles Stellwerk wechseln.';
-  return wagonReason(s, c) ?? stateReason(s, c);
+  return (
+    districtReturnReason(s, c, neighbourId) ??
+    wagonReason(s, c) ??
+    stateReason(s, c)
+  );
 }
 
 export function wagonReason(s: GameState, c: Consist) {
@@ -83,6 +92,11 @@ export function wagonReason(s: GameState, c: Consist) {
 }
 export function directionOf(s: GameState, portalId: string): TravelDirection {
   return portalSide(s.network, portalById(s.network, portalId));
+}
+
+export function districtRun(s: GameState, number: number): TrainRun {
+  s.transfers.serial++;
+  return { category: 'Dg', number };
 }
 
 export function nextTrain(
@@ -124,6 +138,7 @@ export function announce(
 
 export function routeReason(s: GameState, c: Consist, neighbourId: string) {
   return (
+    districtReturnReason(s, c, neighbourId) ??
     distributionReason(s, c.vehicleIds, neighbourId) ??
     collectionReason(s, c, neighbourId)
   );
@@ -139,10 +154,13 @@ export function departTransfer(
   const reason =
     routeReason(s, c, neighbourId) ?? transferReason(s, c, neighbourId);
   if (reason) throw Error(reason);
+  const duty = dutyOfTrain(s, c);
   const formation = approveTransferFormation(s, c, neighbourId, approval);
   const portalId = driveTransfer(s, c, neighbourId);
   const direction = directionOf(s, portalId);
-  c.train = nextTrain(s, c, direction);
+  c.train = duty
+    ? districtRun(s, returnNumber(s, duty))
+    : nextTrain(s, c, direction);
   const trip = newTrip(s, c, neighbourId, portalId, direction, formation);
   useDraft(s, trip);
   announce(s, c.train, null, trip.draft?.departure ?? null);

@@ -20,6 +20,7 @@ function TargetButton({ ctx, consist }: Props) {
         !powered ||
         automatic ||
         handling ||
+        consist.uncoupling?.split === false ||
         consist.target !== null ||
         !!reservation ||
         !!consist.service

@@ -46,15 +46,28 @@ describe('Begrüßung im Betriebsdialog', () => {
   });
 });
 
+it('zeigt in Westhafen das Porträt des Fahrdienstleiters von Falkenried', () => {
+  const s = startStation('westhafen');
+  const game = renderShell(s);
+  act(() => game.latest.ctx!.ui.panels.setIndustryDialog('falkenried'));
+  const view = screen.getByTestId('industry-greeting');
+  expect(view.textContent).toContain('Hermann Seifert · Fdl Falkenried');
+  expect(
+    within(view)
+      .getByRole('img', { name: 'Hermann Seifert' })
+      .getAttribute('src'),
+  ).toBeTruthy();
+});
+
 it('zeigt an jedem Hafenbetrieb die zuständige Person mit Porträt und Wagenhinweis', () => {
   const s = westhafen();
   const game = renderShell(s);
   const people = [
     ['k1', 'Grete Aalbers', 'Eis'],
     ['f1', 'Hein Timm', 'Rungenwagen'],
-    ['f2', 'Lotte Wiese', 'Säcke'],
+    ['f2', 'Lotte Wiese', 'Kartoffeln'],
     ['k2', 'Bruno Fast', 'K3'],
-    ['l1', 'Johann Bahr', 'Kai'],
+    ['l1', 'Johann Bahr', 'Kisten'],
     ['g4', 'Minna Seidel', 'Kühlwagen'],
   ] as const;
   for (const [id, name, word] of people) {

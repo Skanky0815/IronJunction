@@ -171,7 +171,8 @@ function vehiclePreviewSpec(kind: string): PreviewSpec | null {
 function animatedPreviewSpec(kind: string): PreviewSpec {
   if (['quarry:overhead', 'quarry:overheadPlant'].includes(kind))
     return overheadSpec();
-  const { object } = definition(kind);
+  const d = definition(kind),
+    object = d.object;
   if (object?.type === 'expressCoach' && !object.variant.includes(':bogie'))
     return expressPreviewSpec(object.variant.startsWith('badPw06:'));
   if (object?.type === 'local') return localPreviewSpec(object.variant);
@@ -192,7 +193,7 @@ function animatedPreviewSpec(kind: string): PreviewSpec {
     return stationPreviewSpec();
   if (object?.type === 'platform' && object.variant === 'lamp')
     return lampPreviewSpec();
-  if (kind === 'coal') return coalPreviewSpec();
+  if (d.bunkerOffset) return coalPreviewSpec();
   if (isWaterCrane(kind)) return cranePreviewSpec();
   return trackPreviewSpec(object);
 }

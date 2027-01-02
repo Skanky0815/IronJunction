@@ -1,10 +1,12 @@
+import { wagonClass } from '../../src/simulation/wagon-classes';
+import { wagonVehicle } from '../../src/simulation/wagon-vehicles';
 import { describe, expect, it } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { formationReviewState } from '../../src/test-levels/levels/zugbildung';
 import { renderShell } from './harness';
 
-function review() {
-  const game = renderShell(formationReviewState());
+function review(state = formationReviewState()) {
+  const game = renderShell(state);
   fireEvent.click(screen.getByRole('button', { name: 'Übergabe vorbereiten' }));
   fireEvent.click(screen.getByRole('radio', { name: 'Lindenau' }));
   return game;
@@ -68,4 +70,21 @@ describe('Zugbildungsprüfung im Übergabefenster', () => {
     expect(section.textContent).toContain('100 t Zugmasse');
     expect(game.latest.state.transfers.trips).toHaveLength(0);
   });
+});
+
+it('teilt dem Kühlwagen Nm einen Bremser zu und nimmt ihn wieder ab', () => {
+  const state = formationReviewState();
+  const id = 'wagen-04';
+  state.vehicles[id] = wagonVehicle(wagonClass('Nm · Kühlwagen')!, {
+    id,
+    number: 'Nm 18713',
+    owner: state.vehicles[id].owner,
+  });
+  review(state);
+  const choice = screen.getByRole('checkbox', { name: /Bremser auf Nm 18713/ });
+  expect((choice as HTMLInputElement).checked).toBe(false);
+  fireEvent.click(choice);
+  expect(screen.getByText('1 Bremser eingeteilt')).toBeDefined();
+  fireEvent.click(choice);
+  expect(screen.getByText('0 Bremser eingeteilt')).toBeDefined();
 });

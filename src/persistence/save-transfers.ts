@@ -1,3 +1,4 @@
+import { validDistrictTrip } from './save-district-visit';
 import { validCalls } from './save-collection';
 import { freightNeighbours } from '../simulation/level-freight';
 import { neighbourPortal } from '../simulation/neighbour-connection';
@@ -73,8 +74,8 @@ function invalidTrip(s: GameState, t: TransferTrip) {
     !shape(t, template) ||
     !PHASES.includes(t.phase) ||
     !['east', 'west'].includes(t.direction) ||
-    !['Üb', 'Lz'].includes(t.train.category) ||
-    !validTrainRun(t.train) ||
+    !validDistrictTrip(s, t) ||
+    !validTrainRun(t.train, s) ||
     loco?.kind !== 'locomotive' ||
     !ownVehicle(loco) ||
     invalidPlace(s, t) ||

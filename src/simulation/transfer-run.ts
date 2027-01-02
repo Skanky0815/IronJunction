@@ -1,3 +1,7 @@
+import { districtDuty } from './district-duty';
+import { arriveImport, continueReturn } from './district-return';
+import { driveOffstage } from './line-supplies';
+import { inboundRun } from './line-run';
 import { completeCollection } from './collection-run';
 import { VISIT_ENGINE } from './collection-plan';
 import { isDistributor } from '../levels/regions';
@@ -83,12 +87,15 @@ function tryDepart(s: GameState, trip: TransferTrip, c: Consist) {
   trip.phase = 'departed';
   trip.waitReason = '';
   trip.departedAt = s.time;
+  if (trip.train.category === 'Dg')
+    districtDuty(s, trip.locomotiveId)!.visit!.departure = s.time;
   emit(s, `${trainLabel(trip.train)} hat ${localName(s)} verlassen.`);
 }
 
 function tryArrive(s: GameState, trip: TransferTrip, c: Consist) {
   const line = lineState(s, portalById(s.network, trip.portalId).lineId);
   if (line.trains.some((t) => t.consistId === c.id)) return;
+  if (trip.train.category === 'Dg') return continueReturn(s, trip, c);
   const tracks = trip.tracks;
   if (
     tracks?.setOut &&
@@ -137,7 +144,8 @@ export function provideAtNeighbour(s: GameState, trip: TransferTrip) {
 }
 
 function tryEnter(s: GameState, trip: TransferTrip, c: Consist) {
-  const arrival = lineArrival(s, c, trip.portalId, trip.readyAt ?? 0, false);
+  const dg = trip.train.category === 'Dg';
+  const arrival = lineArrival(s, c, trip.portalId, trip.readyAt ?? 0, dg);
   if (trip.draft) markReturnDeparture(s, trip, c, arrival.arrived);
   if (!arrival.arrived)
     return lineWait(s, trip, trainLabel(trip.train), arrival);
@@ -152,6 +160,13 @@ function tryEnter(s: GameState, trip: TransferTrip, c: Consist) {
     return;
   }
   if (!enterTraffic(s, c, portal.id)) return;
+  if (dg)
+    driveOffstage(
+      s,
+      c,
+      inboundRun(s, c, portal.id, trip.formation.brakemen),
+      'auf der Einfahrt',
+    );
   trip.phase = 'entering';
   trip.waitReason = '';
   tryApproach(s, trip, c);
@@ -173,6 +188,7 @@ function endTrip(s: GameState, trip: TransferTrip, c: Consist) {
   recordArrival(s, 'freight', c);
   delete c.train;
   c.status = 'Ziel erreicht';
+  if (trip.train.category === 'Dg') arriveImport(s, trip, c);
   s.transfers.trips = s.transfers.trips.filter((t) => t !== trip);
 }
 

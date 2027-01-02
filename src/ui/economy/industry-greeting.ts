@@ -1,3 +1,4 @@
+import { unassigned } from '../../simulation/economy-assign';
 import type { GameState, IndustryId } from '../../shared/types';
 import type { Dialect } from '../../shared/voice-lines';
 import { hoursLabel, industry, openAt } from '../../simulation/industries';
@@ -44,6 +45,8 @@ function loadingCase(
   if (industry(id, s).report === 'receiving')
     return supplied(s, id) ? 'supply' : 'ok';
   if (jobs.some((o) => o.phase === 'pending')) return 'supply';
+  if (s.economy.transports.some((t) => t.from === id && unassigned(t) > 0))
+    return 'supply';
   if (stockCase(s, id) === 'full') return 'full';
   if (anyShortage(s, id)) return supplied(s, id) ? 'supply' : 'shortage';
   return 'ok';

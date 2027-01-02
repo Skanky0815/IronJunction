@@ -1,3 +1,4 @@
+import { assignLoad } from '../helpers/freight-orders';
 import { wagonReason } from '../../src/simulation/transfer-depart';
 import { levelData } from '../../src/levels/catalog';
 import {
@@ -58,6 +59,8 @@ it('hält die Dg-Bindung auch bei manueller Zuweisung ein', () => {
   expect(assignableWagons(s, forDepot).length).toBeGreaterThan(0);
   expect(assignableWagons(s, forTrain)).toHaveLength(0);
   planEconomy(s);
+  expect(forDepot.assigned).toBe(0);
+  assignLoad(s, 'wagen-01', 'k2', 'bw');
   expect(forDepot.assigned).toBeGreaterThan(0);
   expect(forTrain.assigned).toBe(0);
 });

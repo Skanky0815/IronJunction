@@ -73,6 +73,19 @@ function invalidWagonIdentity(v: Vehicle, b: Vehicle) {
   );
 }
 
+function invalidSupplies(v: Vehicle, base: Vehicle) {
+  const capacity = supplyCapacity(v);
+  return (
+    !Number.isFinite(v.sand) ||
+    v.sand < 0 ||
+    v.sand > capacity.sand ||
+    v.water < 0 ||
+    v.water > Math.max(capacity.water, base.water) ||
+    v.fuel < 0 ||
+    v.fuel > Math.max(capacity.fuel, base.fuel)
+  );
+}
+
 function invalidVehicle(v: Vehicle, b: Vehicle, s: GameState) {
   return (
     invalidWagonIdentity(v, b) ||
@@ -96,18 +109,6 @@ function invalidVehicle(v: Vehicle, b: Vehicle, s: GameState) {
     v.load > v.capacity ||
     v.condition < 0 ||
     v.condition > 100
-  );
-}
-
-function invalidSupplies(v: Vehicle, b: Vehicle) {
-  return (
-    !Number.isFinite(v.sand) ||
-    v.sand < 0 ||
-    v.sand > supplyCapacity(v).sand ||
-    v.water < 0 ||
-    v.water > Math.max(supplyCapacity(v).water, b.water) ||
-    v.fuel < 0 ||
-    v.fuel > Math.max(supplyCapacity(v).fuel, b.fuel)
   );
 }
 

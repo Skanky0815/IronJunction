@@ -12,10 +12,6 @@ import type { IndustryConfig } from '../simulation/industry-config';
 import { addDemand } from '../simulation/economy-demand';
 import { cancelTransport } from '../simulation/economy';
 import { createTransport } from '../simulation/economy-transport';
-import {
-  createWagonOrder,
-  syncCargoVehicle,
-} from '../simulation/economy-wagons';
 import { startConsist, stockVehicle } from '../simulation/station-stock';
 import { consistsAt } from '../simulation/neighbour-stock';
 import { linkedStation, type LinkedStation } from './station';
@@ -30,15 +26,12 @@ function removeVirtualStock(s: GameState, partner: string) {
 }
 
 function orderShipment(s: GameState, partner: string, shipment: Shipment) {
-  const { from, commodity, amount, wagon } = shipment;
+  const { from, commodity, amount } = shipment;
   for (const t of [...s.economy.transports])
     if (t.from === from && t.commodity === commodity && !t.cancelled)
       cancelTransport(s, t.id);
   const demand = addDemand(s, from, commodity, 'dispatch', amount);
-  const transport = createTransport(s, demand, partner, amount);
-  const vehicle = s.vehicles[wagon];
-  const order = createWagonOrder(s, vehicle, transport, amount);
-  syncCargoVehicle(vehicle, order, s);
+  createTransport(s, demand, partner, amount);
 }
 
 function addStock(s: GameState, train: Formation) {

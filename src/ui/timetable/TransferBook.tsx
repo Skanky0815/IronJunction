@@ -1,3 +1,5 @@
+import type { DistrictTrain } from '../../shared/district-freight';
+import { depotTasks, returnNumber } from '../../simulation/district-duty';
 import type { AppCtx } from '../app/derive';
 import { clockMinutes } from '../app/derive';
 import { isDistributor, operatingRegion } from '../../levels/regions';
@@ -214,6 +216,57 @@ function GuardVans({ ctx }: Props) {
     </details>
   );
 }
+function DistrictDuties({ ctx }: Props) {
+  const s = ctx.state;
+  const tracks = wagonTracks(s);
+  return (
+    <>
+      {s.region?.district?.trains.map((t) => {
+        const v = t.visit;
+        if (
+          !v ||
+          t.arrived === undefined ||
+          v.completed !== undefined ||
+          s.transfers.trips.some((trip) => trip.locomotiveId === v.locomotiveId)
+        )
+          return null;
+        return (
+          <DistrictDuty key={v.locomotiveId} ctx={ctx} t={t} tracks={tracks} />
+        );
+      })}
+    </>
+  );
+}
+function DistrictDuty({
+  ctx,
+  t,
+  tracks,
+}: Props & { t: DistrictTrain; tracks: Tracks }) {
+  const s = ctx.state,
+    v = t.visit!;
+  const c = s.consists.find((c) => c.vehicleIds.includes(v.locomotiveId))!;
+  const tasks = depotTasks(s, t);
+  const ready = !tasks.length && transferStaged(s, c);
+  return (
+    <p>
+      <b>
+        Dg {t.number} → Dg {returnNumber(s, t)}
+      </b>{' '}
+      · {t.engine} · {tracks.get(v.locomotiveId)?.join(' / ')} · zurück nach{' '}
+      {t.calls[0].name} ·{' '}
+      {ready ? (
+        <button
+          className="secondary"
+          onClick={() => openTransfer(ctx, v.locomotiveId)}
+        >
+          Rückfahrt vorbereiten
+        </button>
+      ) : (
+        tasks.join(' · ') || 'Zug auf einem Gütergleis bilden'
+      )}
+    </p>
+  );
+}
 function Dispatch({ ctx }: Props) {
   const s = ctx.state,
     d = s.region?.dispatch;
@@ -226,6 +279,7 @@ function Dispatch({ ctx }: Props) {
         gehören an den Zugschluss.
       </p>
       <GuardVans ctx={ctx} />
+      <DistrictDuties ctx={ctx} />
       {s.transfers.trips.map((t) => (
         <p key={t.id}>
           <b>{trainLabel(t.train)}</b> ·{' '}

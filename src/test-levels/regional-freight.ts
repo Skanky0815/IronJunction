@@ -2,6 +2,7 @@ import {
   advanceDistrictFreight,
   districtReserve,
 } from '../simulation/district-freight';
+import { assignTransportWagon } from '../simulation/wagon-assignment';
 import { regionalSites } from '../levels/network/regional-sites';
 import { addBranches } from './branch-stock';
 import { stockVehicle } from '../simulation/station-stock';
@@ -35,13 +36,23 @@ function formation(s: GameState, wagon: string) {
   return ['lok-01', units[0].id, wagon, units[1].id, units[2].id];
 }
 
+function timberDelivery(s: GameState, wagon: string) {
+  const delivery = s.economy.transports.find(
+    (t) =>
+      !t.cancelled &&
+      t.from === 'saw' &&
+      t.to === 'westhafen' &&
+      t.commodity === 'Schnittholz',
+  )!;
+  assignTransportWagon(s, delivery.id, wagon, delivery.amount);
+  return delivery;
+}
+
 function prepareTimber(s: GameState) {
   const wagon = 'rungenwagen';
+  const transport = timberDelivery(s, wagon);
   const order = s.orders.find((o) => o.vehicleId === wagon)!;
   const store = storeState(s, 'saw', order.commodity)!;
-  const transport = s.economy.transports.find(
-    (t) => t.id === order.transportId,
-  )!;
   if (store.amount < order.amount)
     throw Error('Zu wenig Schnittholz am Sägewerk.');
   store.amount -= order.amount;

@@ -79,10 +79,12 @@ function WaterService() {
   return (
     <p>
       <b>Wasserfassen</b> dauert 45 Sekunden. Du hörst das Wasser, sobald der
-      Ausleger eingeschwenkt ist. Am gemeinsamen Kran von P3 und P4 in Westhafen
-      stellst du die Handweichen zum gewünschten Gleis. Der Kran bedient jeweils
-      eine Lok. Die Laterne am Kran zeigt Rot, solange der Ausleger über dem
-      Gleis steht, und Weiß, sobald er wieder parallel zum Gleis steht.
+      Ausleger eingeschwenkt ist. Im Bw Westhafen liegt der Wasserkran am
+      Behandlungsgleis neben der Bekohlung. Der Wasserturm bei der Lokleitung
+      dient zur Orientierung. Für den gemeinsamen Kran von P3 und P4 stellst du
+      die Handweichen zum gewünschten Gleis. Der Kran bedient jeweils eine Lok.
+      Die Laterne am Kran zeigt Rot, solange der Ausleger über dem Gleis steht,
+      und Weiß, sobald er wieder parallel zum Gleis steht.
     </p>
   );
 }
@@ -90,15 +92,18 @@ function WaterService() {
 function CoalService() {
   return (
     <p>
-      <b>Bekohlen.</b> Die Kohle wandert aus dem Wagen ins Lager und von dort in
-      die Lok. Klicke ohne ausgewählte Lok auf den Kran, um den Vorrat im
-      zugehörigen Bansen zu prüfen. Mehrere Kräne können sich einen Vorrat
-      teilen. Alle 30 Sekunden bringt ein Hunt bis zu 250 Kilogramm Kohle. Beim
-      Ausschütten hörst du die Kohle poltern und der Kohlebalken steigt. Die
-      Bekohlung endet, wenn der Kohlenkasten voll oder der Bansen leer ist.
-      Unter „Kasse → Kohle“ siehst du je Bansen den Vorrat und geplante
-      Lieferungen. Wähle beim Kauf im Nachbarbahnhof den Zielbansen, wenn
-      mehrere erreichbar sind.
+      <b>Bekohlen.</b> Wähle die abgekuppelte Lok und klicke auf den Kran. Die
+      Lok hält mit dem Kohlekasten unter dem Ausleger. In Westhafen steht der
+      Kran am Behandlungsgleis. Stelle Kohlewagen auf der anderen Seite des
+      Bansens im markierten Abschnitt der „Kohleanlieferung“ ab. Ohne
+      ausgewählte Lok zeigt ein Klick auf den Kran den Vorrat im Bansen. Mehrere
+      Kräne können sich einen Vorrat teilen. Alle 30 Sekunden bringt ein Hunt
+      bis zu 250 Kilogramm Kohle. Beim Ausschütten hörst du die Kohle poltern
+      und der Kohlebalken steigt. Die Bekohlung endet, wenn der Kohlenkasten
+      voll oder der Bansen leer ist. Unter „Kasse → Kohle“ siehst du je Bansen
+      den Vorrat und geplante Lieferungen. Wähle beim Kauf im Nachbarbahnhof den
+      Zielbansen, wenn mehrere erreichbar sind. Die Kohle wandert aus dem Wagen
+      ins Lager und von dort in die Lok.
     </p>
   );
 }
@@ -138,12 +143,12 @@ function Maintenance() {
     <>
       <h3>Reparatur und fällige Wartung</h3>
       <p>
-        „Zufahrt“ verbindet die Bühne mit dem Behandlungsgleis. In Westhafen
-        führt die Umfahrung direkt zu Stand 2 des Ringlokschuppens. Auf Gleis 6
-        liegt hinter der Schlackegrube der Rauchkammerplatz an der H-Tafel.
-        Stelle die Lok allein ganz auf die Bühne und löse die Fahrstraße auf.
-        Wähle am Bühnenrand einen Stand oder „Bühne um 180° drehen“ zum Wenden.
-        Warte auf „Drehscheibe verriegelt“.
+        „Zufahrt“ führt zum Behandlungsgleis. In Westhafen führt die Umfahrung
+        zu Stand 2. Die Nummern stehen über den Toren. Auf Gleis 6 liegt der
+        Rauchkammerplatz hinter der Schlackegrube an der H-Tafel. Stelle die Lok
+        allein ganz auf die Bühne und löse die Fahrstraße auf. Wähle am
+        Bühnenrand einen Stand oder „Bühne um 180° drehen“ zum Wenden. Warte auf
+        „Drehscheibe verriegelt“.
       </p>
       <p>
         Reparatur und Wartung gibt es nur im Lokschuppen. Die Lok muss

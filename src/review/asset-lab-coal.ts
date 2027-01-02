@@ -4,7 +4,7 @@ import type { CoalFrame } from '../rendering/coal-bunker-state';
 import { ModelLayer } from '../rendering/model-layer';
 import type { LabView } from './asset-lab-drawing';
 import type { LabAsset, LabState } from './asset-lab-state';
-import { hasLabVehicle, labVehicle } from './asset-lab-catalogue';
+import { definition, hasLabVehicle, labVehicle } from './asset-lab-catalogue';
 import { objectPreview } from './asset-lab-preview-model';
 import { coalFillingAnchors } from '../shared/coal-service-anchors';
 import { coalTimeline } from '../rendering/coal-bunker-state';
@@ -58,10 +58,11 @@ export function coalPreviewStatus(a: LabAsset, state: LabState) {
 }
 export function drawLabCoal(view: LabView, a: LabAsset, state: LabState) {
   const { frame, fill } = labCoalFrame(a, state);
+  const { bunkerOffset } = definition(a.kind);
   const base = new ModelLayer(),
     head = new ModelLayer(),
     marks = new Graphics();
-  const ground = coalGround(a.angle);
+  const ground = coalGround(a.angle, bunkerOffset);
   const parts = paintCoalInstallation(
     base,
     head,
@@ -69,6 +70,8 @@ export function drawLabCoal(view: LabView, a: LabAsset, state: LabState) {
     fill,
     a.angle,
     view.coalMaterials,
+    true,
+    bunkerOffset,
   );
   coalDetails(marks, parts, frame, a.angle, state.anchors);
   for (const g of [ground, base, head, marks]) g.position.set(a.x, a.y);

@@ -10,6 +10,8 @@ import {
 import type { CoalCraneSite } from './coal-sites';
 import type { Goal } from './engine-guards';
 
+const TANGENCY_EPSILON_M2 = 1e-8;
+
 function fillingOffset(v: Vehicle, site: CoalCraneSite, sign: number) {
   const pose = {
     ...site.track,
@@ -21,9 +23,9 @@ function fillingOffset(v: Vehicle, site: CoalCraneSite, sign: number) {
     dy = anchor.position.y - site.ground.y,
     perpendicular =
       -dx * Math.sin(site.restAngle) + dy * Math.cos(site.restAngle);
-  if (Math.abs(perpendicular) > COAL_CRANE_REACH) return null;
-  const squared = COAL_CRANE_REACH ** 2 - perpendicular ** 2,
-    reachAlong = squared < 1e-8 ? 0 : Math.sqrt(squared);
+  const squared = COAL_CRANE_REACH ** 2 - perpendicular ** 2;
+  if (squared < -TANGENCY_EPSILON_M2) return null;
+  const reachAlong = squared < TANGENCY_EPSILON_M2 ? 0 : Math.sqrt(squared);
   return (
     (anchor.position.x - site.track.x) * Math.cos(site.restAngle) +
     (anchor.position.y - site.track.y) * Math.sin(site.restAngle) -

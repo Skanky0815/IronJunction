@@ -1,3 +1,4 @@
+import { PLACES } from '../regions/falkenried/places';
 import type { Hours, IndustryConfig } from '../../simulation/industry-config';
 import {
   flow,
@@ -181,7 +182,7 @@ export const INDUSTRIES: IndustryConfig[] = [
   LINDENAU_JUNCTION,
   {
     id: 'westhafen',
-    contact: 'gustav-martens',
+    contact: PLACES.westhafen.dispatcher,
     name: 'Westhafen',
     external: true,
     siding: null,

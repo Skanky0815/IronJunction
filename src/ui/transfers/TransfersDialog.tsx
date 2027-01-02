@@ -1,3 +1,4 @@
+import { districtDuty } from '../../simulation/district-duty';
 import { openTrip } from '../../simulation/transfer-depart';
 import { stationById } from '../../simulation/neighbour-stock';
 import { trainLabel } from '../../simulation/train-numbers';
@@ -9,6 +10,7 @@ import './transfers.css';
 
 function title(ctx: AppCtx) {
   const id = ctx.ui.panels.transferLocomotiveId;
+  if (id && districtDuty(ctx.state, id)) return 'Dg · Rückfahrt';
   const trip = id && openTrip(ctx.state, id);
   if (!trip || trip.phase !== 'arrived') return 'Übergabe';
   const station = stationById(ctx.state.network, trip.neighbourId);

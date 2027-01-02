@@ -1,5 +1,6 @@
 import { sCurveLength } from './curves';
 
+export const BUNKER_OFFSET = { x: -1, y: 1.5 };
 export const THROUGH_SPACING = 4.5;
 const p2 = 8;
 const p1 = p2 - THROUGH_SPACING;

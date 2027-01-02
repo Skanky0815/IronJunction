@@ -211,7 +211,7 @@ export const tutorial: TutorialPlan = {
           site: 'kwRamp',
           distance: rampTarget.distance,
           label: 'An die Rampe',
-          text: 'Das Paket mit dem Minus am Zeiger markiert die Zustellung zum Entladen. Dort sollen beide gedeckten Wagen an der Rampe stehen. Wenn Sie sie abkuppeln, kann Ida das Stückgut entladen und die Rückfracht bereitstellen.',
+          text: 'Das Paket mit dem Minus am Zeiger markiert die Zustellung zum Entladen. Dort sollen beide gedeckten Wagen an der Rampe stehen. Kuppeln Sie beide ab, damit Ida das Stückgut entladen kann. Die Rückfracht weisen Sie den leeren Wagen unter „Beladen bei …“ selbst zu.',
         },
         {
           kind: 'split',

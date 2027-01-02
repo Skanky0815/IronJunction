@@ -10,7 +10,7 @@ import { RAIL_LEVEL } from '../track-style';
 import { BALLAST } from '../tracks/track3d/track3d-profile';
 import { memoByNetwork } from '../tracks/track3d/track3d-network-memo';
 import {
-  COAL_GROUND,
+  coalFootprint,
   QUARRY_PLANT_GROUND,
   SAWMILL_GROUND,
 } from '../yard-grounds';
@@ -93,7 +93,10 @@ function facilityPoints(n: Network, yard: Yard) {
     case 'coaling': {
       const site = coalCraneSites(n).find((c) => c.id === yard.crane);
       return site
-        ? corners(COAL_GROUND, { ...site.ground, angle: site.restAngle })
+        ? corners(coalFootprint(site.bunkerOffset), {
+            ...site.ground,
+            angle: site.restAngle,
+          })
         : [];
     }
     case 'quarry': {

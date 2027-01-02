@@ -335,7 +335,7 @@ function finishObject(view: LabView, a: LabAsset, car: Container) {
 function drawSpecialAsset(view: LabView, a: LabAsset, state: LabState) {
   if (drawLabVehicle(view, a, state)) return true;
   if (isOverheadSilo(a.kind)) drawLabOverhead(view, a, state);
-  else if (a.kind === 'coal') drawLabCoal(view, a, state);
+  else if (definition(a.kind).bunkerOffset) drawLabCoal(view, a, state);
   else if (isWaterCrane(a.kind)) drawCrane(view, a, state);
   else return false;
   return true;

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { scenarios } from '../helpers/scenarios';
 import { renderShell, openOptions } from './harness';
+import { level as shunterReturn } from '../../src/test-levels/levels/rangierer-rueckweg';
 
 function button(name: string | RegExp) {
   return screen.getByRole('button', { name }) as HTMLButtonElement;
@@ -16,6 +17,29 @@ function text(selector: string) {
 }
 
 describe('Fahrzeuginspektor', () => {
+  it('zeigt die Vormerkung und lässt sie noch auf Fritz’ Rückweg löschen', () => {
+    const game = renderShell(shunterReturn.build());
+    const goal = screen.getByTestId('journey-target');
+    const stop = button('Fahrauftrag abbrechen');
+    expect(stop.disabled).toBe(true);
+    game.send({
+      type: 'driveTo',
+      consistId: 'c1',
+      edgeId: 'gleis',
+      distance: 273,
+    });
+    expect(goal.getAttribute('data-target-kind')).toBe('plan');
+    expect(goal.textContent).toContain('273 m');
+    expect(goal.textContent).toContain('Fritz');
+    expect(stop.disabled).toBe(false);
+    fireEvent.click(stop);
+    expect(stop.disabled).toBe(true);
+    expect(goal.getAttribute('data-target-kind')).toBe('none');
+    click('Nach Fahrzeug 7 trennen');
+    expect(game.latest.state.consists[0].uncoupling?.after).toBe(7);
+    expect(goal.textContent).toContain('Rangierer kuppelt ab');
+  });
+
   it('couples, reverses and splits a consist', () => {
     const game = renderShell(scenarios.t3BeforeWagonsOnGl2());
     expect(text('.order-status')).toContain('Halt vor belegtem Gleis');

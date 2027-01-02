@@ -1,3 +1,4 @@
+import { dutyOfTrain } from '../../simulation/district-duty';
 import { BookOpen, Play, Wrench } from 'lucide-react';
 import { FormationResult, FormationCost } from './FormationResult';
 import { transferReason, routeReason } from '../../simulation/transfer-depart';
@@ -92,6 +93,7 @@ function openFormationHandbook(ctx: AppCtx) {
 }
 
 function ReviewButtons(p: ContentProps & { busy: boolean }) {
+  const train = dutyOfTrain(p.ctx.state, p.consist) ? 'Dg' : 'Übergabe';
   const action =
     p.ctx.state.interlockingMode === 'manual' ? 'anmelden' : 'starten';
   return (
@@ -105,10 +107,10 @@ function ReviewButtons(p: ContentProps & { busy: boolean }) {
       <button className="primary" disabled={p.busy} onClick={p.confirm}>
         <Play size={14} />
         {p.report.fine
-          ? `Übergabe trotz Verstößen ${action} (−${p.report.fine + p.report.crewCost} M)`
+          ? `${train} trotz Verstößen ${action} (−${p.report.fine + p.report.crewCost} M)`
           : p.report.crewCost
-            ? `Übergabe ${action} (−${p.report.crewCost} M)`
-            : `Übergabe ${action}`}
+            ? `${train} ${action} (−${p.report.crewCost} M)`
+            : `${train} ${action}`}
       </button>
     </div>
   );

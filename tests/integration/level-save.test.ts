@@ -1,12 +1,23 @@
+import { assignLoad } from '../helpers/freight-orders';
 import { expect, it } from 'vitest';
 import { stationKeys } from '../../src/shared/district';
 import { freshStation } from '../helpers/stations';
 import { validateSave } from '../../src/persistence/save';
+import { assignableWagons } from '../../src/simulation/wagon-assignment';
 import { tick } from '../../src/simulation/engine';
 import { tickCargo } from '../../src/simulation/cargo';
 import { dispatchLocalLoads } from '../../src/simulation/local-delivery';
 import { updateTransports } from '../../src/simulation/economy-transport';
 import type { GameState } from '../../src/shared/types';
+
+function prepareOrder(s: GameState) {
+  for (const t of s.economy.transports) {
+    const [option] = assignableWagons(s, t);
+    if (!option) continue;
+    assignLoad(s, option.vehicle.id, t.from, t.to, t.commodity);
+    break;
+  }
+}
 
 function stored(s: GameState) {
   return validateSave(JSON.parse(JSON.stringify(s)));
@@ -34,8 +45,10 @@ it.each(stationKeys)(
         let tickIndex = 0;
         tickIndex < 72000 && !s.orders.length;
         tickIndex++
-      )
+      ) {
+        if (tickIndex % 100 === 0) prepareOrder(s);
         tick(s);
+      }
       stored(s);
     }
     const order = s.orders[0];
@@ -48,6 +61,7 @@ it.each(stationKeys)(
 
 it('akzeptiert im Hafen den Wechsel von Beladung zu örtlicher Entladung', () => {
   const s = freshStation('westhafen');
+  assignLoad(s, 'hafen-nm', 'k1', 'g4');
   const order = s.orders.find((o) => o.to === 'g4' || o.to === 'bw')!;
   order.phase = 'working';
   tickCargo(s, order.duration);

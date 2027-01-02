@@ -1,3 +1,4 @@
+import { assignLoad } from '../helpers/freight-orders';
 import { it, expect } from 'vitest';
 import { kleinwalde } from '../../src/simulation/kleinwalde';
 import { applyCommand, tick } from '../../src/simulation/engine';
@@ -12,6 +13,7 @@ import { stock } from '../../src/simulation/economy-state';
 
 it('fährt mit der T 11 ein, setzt um, bedient Gleis 3 und fährt mit der Rückfracht aus', () => {
   const s = kleinwalde();
+  assignLoad(s, 'wagen-05', 'kwRamp', 'lindenau', 'Getreidesäcke');
   const ids = [...s.consists[0].vehicleIds];
   const loco = () => s.consists.find((c) => c.vehicleIds.includes(ids[0]))!;
   const front = () => locate(s.network, loco().path, loco().head);
@@ -144,7 +146,12 @@ it('fährt mit der T 11 ein, setzt um, bedient Gleis 3 und fährt mit der Rückf
   split(1);
   expect(s.orders.every((o) => inZone(s, o))).toBe(true);
 
-  until(() => s.orders.some((o) => o.commodity === 'Rundholz'), 1300);
+  until(
+    () => !s.vehicles['wagen-03'].orderId && !s.vehicles['wagen-04'].orderId,
+    1300,
+  );
+  assignLoad(s, 'wagen-03', 'kwLogs', 'lindenau', 'Rundholz');
+  assignLoad(s, 'wagen-04', 'kwRamp', 'lindenau', 'Kartoffeln');
   couple();
   drive('loading', loadingZone(s.network, 'loading').high - 1 - offset);
   split(1);

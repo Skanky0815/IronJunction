@@ -15,6 +15,61 @@ import {
 } from '../../src/simulation/coal-sites';
 import { validateSave } from '../../src/persistence/save';
 import type { GameState } from '../../src/shared/types';
+import { coalOptions } from '../../src/simulation/coal-crane-goal';
+import { stock } from '../../src/simulation/economy-state';
+import {
+  locomotiveClass,
+  supplyCapacity,
+} from '../../src/simulation/locomotive-classes';
+import { locomotiveVehicle } from '../../src/simulation/locomotive-vehicle';
+import { level as westhafen } from '../../src/test-levels/levels/westhafen-bekohlung';
+
+describe('Bekohlung am Behandlungsgleis in Westhafen', () => {
+  it('erreicht mittige Kohlekästen aus beiden Richtungen und wahrt die Auslegergrenze', () => {
+    const s = westhafen.build();
+    const v = s.vehicles['hafen-t16'];
+    const [site] = coalCraneSites(s.network);
+    for (const model of [
+      v.model,
+      'Preußische G 12.1',
+      'Sächsische XIII H (1917)',
+    ]) {
+      const spec = locomotiveClass(model)!;
+      const engine = locomotiveVehicle(spec, v.id, spec.number);
+      const options = coalOptions(s, engine, site);
+      expect(options, model).toHaveLength(4);
+    }
+    const outside = {
+      ...site,
+      ground: { x: site.ground.x, y: site.ground.y + 0.001 },
+    };
+    expect(coalOptions(s, v, outside)).toHaveLength(0);
+  });
+
+  it('fährt die T 16.1 an den Kran und bucht die gelieferte Kohle vom Bansen ab', () => {
+    const s = westhafen.build();
+    const v = s.vehicles['hafen-t16'];
+    const c = s.consists.find((c) => c.vehicleIds.includes(v.id))!;
+    const [site] = coalCraneSites(s.network);
+    const before = stock(s, site.store, 'Kohle');
+    s.paused = false;
+    applyCommand(s, {
+      type: 'driveToCoalCrane',
+      vehicleId: v.id,
+      craneId: site.id,
+    });
+    expect(c.journey?.service).toBe('coal');
+    for (let i = 0; i < 2000 && !c.service; i++) tick(s);
+    expect(c.service?.kind).toBe('coal');
+    expect(coalCraneConnection(s, v.id, site)).not.toBeNull();
+    const amount = c.service!.coal!.amount;
+    expect(amount).toBeGreaterThanOrEqual(200);
+    for (let i = 0; i < 1500 && c.service; i++) tick(s);
+    expect(c.service).toBeUndefined();
+    expect(v.fuel).toBeCloseTo(supplyCapacity(v).fuel);
+    expect(stock(s, site.store, 'Kohle')).toBeCloseTo(before - amount / 1000);
+  }, 30000);
+});
 
 function nearCrane(direction: 1 | -1, facing: 1 | -1) {
   const s = createWorld(),

@@ -1,3 +1,4 @@
+import { canReleaseAssignment } from '../../simulation/cargo-release';
 import { useState } from 'react';
 import type { GameState } from '../../shared/types';
 import { commodityName } from '../../shared/commodity-name';
@@ -18,6 +19,18 @@ const keyOf = (r: LoadingSource) => [r.from, r.commodity, r.to].join('|');
 
 export function LoadingSourceChoice({ ctx, vehicle }: Props) {
   if (vehicle.kind !== 'wagon') return null;
+  const order = ctx.state.orders.find((o) => o.id === vehicle.orderId);
+  if (order && canReleaseAssignment(ctx.state, order))
+    return (
+      <button
+        className="secondary full"
+        onClick={() =>
+          ctx.command({ type: 'releaseWagonAssignment', orderId: order.id })
+        }
+      >
+        Zuweisung lösen
+      </button>
+    );
   const sources = loadingSources(ctx.state, vehicle);
   if (!sources.length) return null;
   return <SourceForm key={vehicle.id} {...{ ctx, vehicle, sources }} />;

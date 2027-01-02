@@ -30,9 +30,9 @@ it('bedient die abgestellten Wagen automatisch und bilanziert die Rückfracht', 
   expect(s.vehicles['wagen-03'].load).toBe(0);
   expect(s.vehicles['wagen-04'].load).toBe(0);
   atTimberYard(s);
-  advanceLoading(s, 12 * 60);
-  verify([12 - (7 * 12) / 18, 9, 7, 0, 0]);
-  advanceLoading(s, 11 * 60 + 2);
+  advanceLoading(s, 16 * 60);
+  verify([12 - (11 * 12) / 18, 9, 7, 0, 0]);
+  advanceLoading(s, 7 * 60 + 2);
   verify([0, 9, 7, 0, 0]);
   expect(s.orders).toHaveLength(3);
   expect(s.orders.every((o) => o.phase === 'ready')).toBe(true);

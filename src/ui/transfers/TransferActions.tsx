@@ -1,3 +1,4 @@
+import { districtDuty, returnNumber } from '../../simulation/district-duty';
 import { TransferPath } from './TransferPath';
 import { isDistributor } from '../../levels/regions';
 import { nextStop, VISIT_ENGINE } from '../../simulation/collection-plan';
@@ -29,7 +30,7 @@ function TripStatus({ ctx, trip, review }: TripProps) {
             className="danger transfer-cancel"
             onClick={() => cancel(ctx, trip)}
           >
-            Übergabe abmelden
+            {trip.train.category === 'Dg' ? 'Dg' : 'Übergabe'} abmelden
           </button>
         </div>
       )}
@@ -112,10 +113,21 @@ type ReviewProps = VehicleProps & {
 
 function TransferReview(props: ReviewProps) {
   const { ctx, consist, trip, neighbourId } = props;
+  const duty = districtDuty(ctx.state, props.vehicle.id);
   return (
     <>
-      {!trip && <TransferPlanning {...props} />}
-      {neighbourId && (
+      {duty ? (
+        <p>
+          <b>Dg {returnNumber(ctx.state, duty)}</b> ·{' '}
+          {duty.calls
+            .toReversed()
+            .map((c) => c.name)
+            .join(' → ')}
+        </p>
+      ) : (
+        !trip && <TransferPlanning {...props} />
+      )}
+      {!duty && neighbourId && (
         <TransferPath state={ctx.state} consist={consist} first={neighbourId} />
       )}
       {neighbourId && (
@@ -174,6 +186,7 @@ function useDestination(ctx: AppCtx, locomotiveId: string) {
   const [destination, setDestination] = useState(
     () =>
       (locomotiveId === VISIT_ENGINE ? nextStop(ctx.state) : undefined) ??
+      districtDuty(ctx.state, locomotiveId)?.calls.at(-2)?.station ??
       ctx.state.vehicles[locomotiveId]?.loan ??
       transferDraft(ctx.state, locomotiveId)?.neighbourId ??
       neighbourStations(ctx.state.network)[0]?.id ??

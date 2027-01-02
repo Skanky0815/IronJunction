@@ -17,7 +17,8 @@ export function coalingHit(network: Network, p: Point) {
         dy = p.y - base.y;
       const x = dx * Math.cos(site.restAngle) + dy * Math.sin(site.restAngle);
       const y = -dx * Math.sin(site.restAngle) + dy * Math.cos(site.restAngle);
-      return x >= -9 && x <= 3.2 && y >= -7.5 && y <= 3.5;
+      const offset = site.bunkerOffset;
+      return x >= -9 + offset.x && x <= 3.2 && y >= -7.5 + offset.y && y <= 3.5;
     }) ?? null
   );
 }

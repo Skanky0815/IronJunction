@@ -132,7 +132,7 @@ export function slipLanternPlacement(n: Network, sw: Switch) {
     ground,
     yaw: slipYaw(s.m, lantern.yaw),
     side: (lantern.side * s.m.mirror) as 1 | -1,
-    handSide: (lantern.side * s.m.mirror) as 1 | -1,
+    handSide: lantern.side,
     branch: sw.active === sw.branches[1],
     slip: true,
   };

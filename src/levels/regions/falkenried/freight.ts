@@ -1,7 +1,7 @@
 import type { Distribution, Lot } from '../definition';
 const west: Lot[] = [
   ['Seefisch', 'nm', 2],
-  ['Stückgut', 'gml', 2, 26],
+  ['Stückgut', 'gmlcab', 2, 26],
   ['Kohle', 'ommk', 10, 200, 'ommk'],
   ['Kohle', 'otmmk', 4],
   ['Kohle', 'omku', 4],
@@ -14,10 +14,10 @@ const east: Lot[] = [
   ['Mehl', 'g', 3],
   ['Getreidesäcke', 'g', 2],
   ['Salz', 'g', 1],
-  ['Stückgut', 'sax316', 2],
+  ['Stückgut', 'sax316cab', 2],
   ['Schnittholz', 'ssml', 3],
-  ['Kohle', 'saxA10', 3],
-  ['Kohle', 'saxA6', 2],
+  ['Kohle', 'saxA10cab', 3],
+  ['Kohle', 'saxA6cab', 2],
 ];
 export const COAL_THRESHOLD = 396;
 const coal: Lot[] = [
@@ -41,6 +41,7 @@ export const freight: Distribution = {
   stores: ['f1', 'f2', 'k2', 'l1', 'k1'],
   replenishable: ['eichenfeld'],
   transferEngine: 't93',
+  transferFleet: ['t93', 'g80', 'g54', 'g10'],
   transferSpeed: 30,
   importSpeed: 40,
   maxLength: 300,
@@ -52,6 +53,7 @@ export const freight: Distribution = {
   imports: [
     {
       number: 6102,
+      returnNumber: 6103,
       engine: 'Preußische G 12.1',
       offset: 0,
       path: fromWest,
@@ -59,6 +61,7 @@ export const freight: Distribution = {
     },
     {
       number: 6101,
+      returnNumber: 6104,
       engine: 'Sächsische XIII H (1917)',
       offset: 600,
       path: ['Ostheide', 'oststadt', 'rosenburg', 'westhafen'],
@@ -66,6 +69,7 @@ export const freight: Distribution = {
     },
     {
       number: 6112,
+      returnNumber: 6113,
       engine: 'Preußische G 12.1',
       offset: 36 * 60,
       path: fromWest,

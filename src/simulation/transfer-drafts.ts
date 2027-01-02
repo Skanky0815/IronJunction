@@ -1,4 +1,5 @@
 import type { GameState, TransferDraft } from '../shared/types';
+import { districtDuty } from './district-duty';
 import { VISIT_ENGINE } from './collection-plan';
 import { stationById } from './neighbour-stock';
 import { ownVehicle } from './prices';
@@ -25,6 +26,7 @@ export function validTransferDraft(
   return (
     loco?.kind === 'locomotive' &&
     loco.id !== VISIT_ENGINE &&
+    !districtDuty(s, loco.id) &&
     ownVehicle(loco) &&
     !loco.loan &&
     !!stationById(s.network, draft.neighbourId) &&

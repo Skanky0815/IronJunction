@@ -96,11 +96,13 @@ export type LineEngineJob = {
   locomotiveId: string;
   neighbourId: string;
   wagonIds: string[];
-  phase: 'coupling' | 'brakeTest' | 'away' | 'home';
+  phase:
+    'leavingShed' | 'coupling' | 'brakeTest' | 'away' | 'home' | 'enteringShed';
   until: number;
   waitReason: string;
 };
 export type LineEngine = {
+  stall?: number;
   locomotiveId: string;
   home: { edgeId: string; distance: number };
 };

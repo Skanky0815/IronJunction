@@ -1,4 +1,4 @@
-import { depotSetup, depotDefaults } from './asset-lab-depot';
+import { depotSetup, depotDefaults, depotKey } from './asset-lab-depot';
 import { cityStorage } from './city-comparison';
 import { ptlKey, ptlSetup, ptlDefaults } from './asset-lab-ptl';
 import { s36Setup, s36Defaults, s36Key } from './asset-lab-s36';
@@ -177,7 +177,7 @@ const TRACK_KEY = bedSetup()
           ? 'ironjunction.assetLab.sleepers.v1'
           : null;
 const KEY =
-  (depotSetup() ? 'ironjunction.assetLab.bw.v2' : null) ??
+  depotKey() ??
   (townSetup() ? 'ironjunction.assetLab.town.v1' : null) ??
   (gmlSetup() ? gmlStorageKey() : null) ??
   (saxSsmlSetup() ? 'ironjunction.assetLab.saxssml.v1' : null) ??
@@ -365,7 +365,7 @@ export function nextAsset(state: LabState, kind: AssetKind): LabAsset {
     x: Math.max(-80, Math.min(80, Math.round(-state.panX / state.zoom))),
     y: kind.startsWith('platform:')
       ? -4
-      : kind === 'coal'
+      : definition(kind).bunkerOffset
         ? -4.2
         : isWaterCrane(kind)
           ? -3.8

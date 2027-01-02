@@ -1,3 +1,4 @@
+import { enteringDistrictTrain } from './district-duty';
 import { tablePlan } from './level-depot';
 import { turnTable } from './turntable';
 import { controlCab, guardCab } from './cab';
@@ -47,10 +48,7 @@ import { assignLocomotive, classAssignment } from './locomotive-assignment';
 import { assignTrainFormation } from './passenger-formation';
 import { automaticConsist, requestFreight } from './freight';
 import { foreignFreightModel } from './freight-locomotive';
-import { assignTransportWagon } from './wagon-assignment';
-import { assignWagonSource } from './wagon-source';
-import { finishLoading, holdUnloading } from './cargo-finish';
-import { cancelTransport } from './economy';
+import { cargoHandlers } from './cargo-commands';
 import {
   lockDetectedRoute,
   prepareRoute,
@@ -259,23 +257,6 @@ function dayHandlers(): Pick<
     speed: setSimulationSpeed,
   };
 }
-function cargoHandlers(): Pick<
-  GlobalHandlers,
-  | 'assignTransportWagon'
-  | 'assignWagonSource'
-  | 'finishLoading'
-  | 'holdUnloading'
-  | 'cancelTransport'
-> {
-  return {
-    assignTransportWagon: (s, c) =>
-      assignTransportWagon(s, c.transportId, c.vehicleId, c.amount),
-    assignWagonSource,
-    finishLoading: (s, c) => finishLoading(s, c.orderId),
-    holdUnloading: (s, c) => holdUnloading(s, c.orderId, c.held),
-    cancelTransport: (s, c) => cancelTransport(s, c.transportId),
-  };
-}
 function createGlobalHandlers(): GlobalHandlers {
   return {
     attachExpressGoods: (s, c) => attachExpressGoods(s, c.consistId),
@@ -325,7 +306,10 @@ function runConsistCommand(
 ) {
   const c = s.consists.find((x) => x.id === command.consistId);
   if (!c) throw Error('Verband nicht gefunden.');
-  if (!context.automatic && automaticConsist(s, c))
+  if (
+    !context.automatic &&
+    (automaticConsist(s, c) || enteringDistrictTrain(s, c))
+  )
     throw Error('Dieser Verband wird vom Streckendienst bedient.');
   const handler = (
     (consistTable ??= createConsistHandlers()) as Partial<
@@ -336,12 +320,26 @@ function runConsistCommand(
 }
 const UNCOUPLING_ALLOWED: Command['type'][] = [
   'stop',
-  'split',
   'planShunting',
+  'dispatchShunting',
   'startShunting',
   'pauseShunting',
   'cancelShunting',
 ];
+function allowShunterCommand(
+  c: Consist,
+  command: Command,
+  context: CommandContext,
+) {
+  if (UNCOUPLING_ALLOWED.includes(command.type)) return true;
+  if (context.automatic) return false;
+  if (command.type === 'split') return true;
+  return (
+    c.uncoupling!.split &&
+    (command.type === 'couple' ||
+      (command.type === 'driveTo' && !command.arrival))
+  );
+}
 function addressedConsist(s: GameState, command: Command) {
   const id =
     'vehicleId' in command
@@ -368,10 +366,8 @@ export function dispatchCommand(
   const direct = 'consistId' in command ? own : undefined;
   if (!context.automatic && direct?.quarry && command.type !== 'stop')
     throw Error('Einzelverladung zuerst anhalten.');
-  if (own?.uncoupling && !UNCOUPLING_ALLOWED.includes(command.type))
-    throw Error(
-      'Fritz kuppelt gerade ab. Der Zug bleibt stehen, bis er wieder auf der Bühne ist.',
-    );
+  if (own?.uncoupling && !allowShunterCommand(own, command, context))
+    throw Error('Der Zug bleibt stehen, bis Fritz wieder auf der Bühne ist.');
   guardLinked(s, own, command);
   guardCab(own, command);
   clearPullOut(s, command);

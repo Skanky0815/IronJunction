@@ -1,3 +1,4 @@
+import { assignLoad } from '../helpers/freight-orders';
 import { tickShiftVoices } from '../../src/simulation/shift-voices';
 import { waitingAtClose } from '../../src/simulation/closing-voices';
 import { expect, it } from 'vitest';
@@ -39,6 +40,18 @@ it.each(stationKeys)(
   30000,
 );
 
+it.each(['westhafen', 'lindenau'] as const)(
+  'meldet Züge aus Falkenried in %s mit Hermann Seifert',
+  (station) => {
+    const s = startStation(station, false);
+    announceTrainCall(s, 'falkenried', s.consists[0], 'P 803', '', '');
+    expect(s.events.at(-1)?.radio).toMatchObject({
+      speaker: 'hermann-seifert',
+      from: 'Hermann Seifert · Fdl Falkenried',
+    });
+  },
+);
+
 it('trennt gleiche Lokkennungen und erhält den gemeldeten Nachbarn beim Laden', () => {
   const level = levelData('westhafen');
   const voices = level.voices;
@@ -72,6 +85,7 @@ it('meldet Wagen auf K3 für den zuständigen Betrieb auf K2 genau einmal', () =
   const sites = level.sites;
   const s = startStation(level.id, false);
   const wagon = 'hafen-nm';
+  assignLoad(s, wagon, 'k1', 'g4');
   const c = s.consists.find((c) => c.vehicleIds.includes(wagon))!;
   c.path = [{ edgeId: 'k3', direction: 1 }];
   c.head = s.network.edges.k3.geometry.length - 15;

@@ -13,8 +13,7 @@ export function wagonLockedForTransfer(s: GameState, id: string) {
     return true;
   return s.transfers.trips.some(
     (t) =>
-      t.phase === 'ordered' &&
-      t.offered &&
+      ((t.phase === 'ordered' && t.offered) || t.train.category === 'Dg') &&
       (t.note?.some((w) => w.vehicleId === id) ||
         s.consists.some(
           (c) => c.id === t.consistId && c.vehicleIds.includes(id),

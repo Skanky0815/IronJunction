@@ -7,7 +7,6 @@ export type Shipment = {
   from: string;
   commodity: Commodity;
   amount: number;
-  wagon: string;
 };
 export type Side = {
   id: StationKey;

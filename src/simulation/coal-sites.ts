@@ -15,6 +15,7 @@ export function coalCraneSites(network: Network) {
           {
             ...site,
             store: plan.store,
+            bunkerOffset: plan.bunkerOffset ?? { x: 0, y: 0 },
             focus: plan.focus,
             ground: craneBase(site, COAL_CRANE_REACH),
           },

@@ -1,8 +1,12 @@
 import { rideStyle } from './shunter-ride';
 import type { Consist, GameState } from '../shared/types';
 import {
+  DESCENT,
   DUCK_TIME,
+  STAND_TIME as TURN,
   mountAlong,
+  offsets,
+  returnProgress,
   shunterWagon,
   uncouplingTimes,
 } from '../simulation/shunter-uncoupling';
@@ -34,21 +38,15 @@ export type ShunterSpot =
 
 const STEP_CYCLE = 0.9;
 const BLEND = 0.35;
-const TURN = 0.5;
 export const WALK_LATERAL = 1.95;
 export const COUPLER_LATERAL = 0.3;
-
-function offsets(s: GameState, ids: string[]) {
-  const out = [0];
-  for (const id of ids) out.push(out.at(-1)! + s.vehicles[id].length);
-  return out;
-}
 
 type Mount = NonNullable<ReturnType<typeof shunterWagon>>;
 
 function ends(s: GameState, c: Consist, mount: Mount) {
   const at = offsets(s, c.vehicleIds);
-  const platform = mountAlong(s, c.vehicleIds, mount);
+  const platform =
+    c.uncoupling!.startAlong ?? mountAlong(s, c.vehicleIds, mount);
   return { platform, joint: at[c.uncoupling!.after] };
 }
 
@@ -124,14 +122,18 @@ function onStep(q: number, platform: number) {
 }
 
 function descending(q: number, w: Way) {
-  if (q < 0.1) return onStep(0, w.platform);
-  if (q < 0.85) return onStep((q - 0.1) / 0.75, w.platform);
-  const face = facing('in', w.dir, (q - 0.85) / 0.15);
+  const { start, end } = DESCENT;
+  if (q < start) return onStep(0, w.platform);
+  if (q < end) return onStep((q - start) / (end - start), w.platform);
+  const face = facing('in', w.dir, (q - end) / (1 - end));
   return at(w.platform, WALK_LATERAL, STAND_RIG, 'stand', face);
 }
 
-function approach(e: number, t: Times, w: Way) {
-  if (e < t.down) return descending(e / t.down, w);
+function approach(e: number, t: Times, w: Way, onFoot: boolean) {
+  if (e < t.down) {
+    if (!onFoot) return descending(e / t.down, w);
+    return leavingJoint(e, w.platform);
+  }
   return e < t.there ? walking(e, t, w) : duckingIn(e, t, w);
 }
 
@@ -140,17 +142,15 @@ function coupling(e: number, t: Times, w: Way) {
   return at(w.joint, COUPLER_LATERAL, rig, 'couple', facing('in', 'in', 1));
 }
 
-function duckingOut(e: number, t: Times, w: Way) {
-  const p = (e - t.split) / DUCK_TIME;
+function leavingJoint(e: number, joint: number) {
+  if (e >= DUCK_TIME) {
+    const rig = blendRig(DUCK_RIG, STAND_RIG, smooth((e - DUCK_TIME) / TURN));
+    return at(joint, WALK_LATERAL, rig, 'stand', facing('in', 'in', 1));
+  }
+  const p = e / DUCK_TIME;
   const rig = blendRig(COUPLE_RIG, DUCK_RIG, clamp(p / 0.4));
   const lateral = lerp(COUPLER_LATERAL, WALK_LATERAL, smooth(p));
-  return at(w.joint, lateral, rig, 'duck', facing('in', 'in', 1));
-}
-
-function standingUp(e: number, t: Times, w: Way) {
-  const p = smooth((e - t.out) / TURN);
-  const rig = blendRig(DUCK_RIG, STAND_RIG, p);
-  return at(w.joint, WALK_LATERAL, rig, 'stand', facing('in', 'in', 1));
+  return at(joint, lateral, rig, 'duck', facing('in', 'in', 1));
 }
 
 function walkingHome(e: number, t: Times, w: Way) {
@@ -160,7 +160,7 @@ function walkingHome(e: number, t: Times, w: Way) {
   const toward = (Math.sign(w.platform - w.joint) || 1) as 1 | -1;
   const blend = smooth(Math.min(elapsed, left) / Math.min(BLEND, duration / 2));
   const rig = blendRig(STAND_RIG, walkRig(walkPhase(elapsed)), blend);
-  const along = lerp(w.joint, w.platform, elapsed / duration);
+  const along = lerp(w.joint, w.platform, returnProgress(e, t));
   const turn = Math.min(TURN, duration / 2);
   return at(
     along,
@@ -173,8 +173,7 @@ function walkingHome(e: number, t: Times, w: Way) {
 
 function underBuffer(e: number, t: Times, w: Way, split: boolean) {
   if (!split) return coupling(e, t, w);
-  if (e < t.out) return duckingOut(e, t, w);
-  if (e < t.out + TURN) return standingUp(e, t, w);
+  if (e < t.out + TURN) return leavingJoint(e - t.split, w.joint);
   if (e < t.home + TURN) return walkingHome(e, t, w);
   return onStep((t.total - e) / (t.total - t.home - TURN), w.platform);
 }
@@ -193,7 +192,9 @@ function phaseSpot(
   if (e >= t.total) return { kind: 'mounted', ...base };
   const w = { platform, joint, dir };
   const motion =
-    e < t.under ? approach(e, t, w) : underBuffer(e, t, w, u.split);
+    e < t.under
+      ? approach(e, t, w, u.startAlong !== undefined)
+      : underBuffer(e, t, w, u.split);
   if (motion.step > 0.9) {
     const ride = ridePose(s, base);
     motion.rig = blendRig(motion.rig, ride, smooth((motion.step - 0.9) * 10));

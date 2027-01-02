@@ -5,7 +5,6 @@ import { createTransport } from './economy-transport';
 import { createWagonOrder, syncCargoVehicle } from './economy-wagons';
 import { freightPlan, type Shipment } from './level-freight';
 import { tickProduction } from './economy-production';
-import { parkedForCargo } from './parked-cargo';
 
 function initialShipment(s: GameState, shipment: Shipment) {
   const { site, neighbour, commodity } = shipment;
@@ -34,7 +33,4 @@ export function seedEconomy(s: GameState) {
   for (const shipment of plan.initial) initialShipment(s, shipment);
   planEconomy(s);
   if (plan.demand === 'manifest') s.economy.planAt = s.time + plan.interval;
-  if (plan.parked)
-    for (const order of s.orders)
-      if (parkedForCargo(s, order)) order.parkedAt = Math.floor(s.time);
 }

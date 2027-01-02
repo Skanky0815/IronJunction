@@ -1,3 +1,4 @@
+import { PLACES } from '../regions/falkenried/places';
 import { regionalLines } from '../network/regional';
 import { forestUnits } from '../network/branch-passenger';
 import type { LevelData } from '../catalog';
@@ -199,6 +200,7 @@ export const lindenau: LevelData = {
     {
       id: 'falkenried',
       name: 'Falkenried',
+      contact: PLACES.falkenried.dispatcher,
       external: true,
       siding: null,
       stores: [store('Rundholz', 'input', [50, 0, 10, 20])],
@@ -217,10 +219,8 @@ export const lindenau: LevelData = {
       },
     ],
     demand: 'manifest',
-    assignment: 'automatic',
     interval: 60,
     local: [],
-    parked: false,
     startProduction: false,
     report: [],
   },

@@ -19,6 +19,7 @@ import { cancelReservation, holdReservation } from './signalling';
 import { emit } from './engine-events';
 import { stopped } from './engine-guards';
 import { reverseConsist } from './engine-coupling';
+import { RETURN_STATUS } from './shunter-uncoupling';
 import type { CommandOf } from './engine-command-types';
 
 const SERVICE_STATUS = {
@@ -106,6 +107,11 @@ function settleStop(s: GameState, c: Consist, continuous: boolean) {
   } else holdReservation(s, c);
 }
 export function stopConsist(s: GameState, c: Consist) {
+  if (c.uncoupling?.nextGoal) {
+    delete c.uncoupling.nextGoal;
+    c.status = RETURN_STATUS;
+    return emit(s, 'Vorgemerktes Fahrziel gelöscht.');
+  }
   if (cancellableService(c.service)) delete c.service;
   stopShuntingCargo(s, c);
   stopQuarryLoading(s, c);
@@ -126,10 +132,9 @@ export function stopConsist(s: GameState, c: Consist) {
   }
   c.stopReason = 'manual';
   c.status = c.speed > 0 ? 'Betriebsbremsung' : 'Angehalten';
-  if (c.speed === 0) {
-    settleStop(s, c, continuous);
-    if (c.cab) cancelReservation(s, c);
-  }
+  if (c.speed > 0) return;
+  settleStop(s, c, continuous);
+  if (c.cab) cancelReservation(s, c);
 }
 export function reverseDirection(s: GameState, c: Consist) {
   stopped(s, c);

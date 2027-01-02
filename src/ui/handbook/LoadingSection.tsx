@@ -20,15 +20,16 @@ export function LoadingSection() {
 function WagonAssignments() {
   return (
     <p>
-      <b>Wagen zuweisen.</b> In Kleinwalde sind die Zustellungen vorgegeben.
-      Gibt es in der Kopfzeile „Aufträge“, öffne dort „Transporte“. Gleiche
-      Fracht mit gleichem Ziel steht auf einer gemeinsamen Karte. Öffne den
-      Teilauftrag, wähle über „Wagen zuweisen“ einen passenden Leerwagen und
-      bestätige die Höchstmenge. Oder wähle einen freien Leerwagen und lege im
-      Inspektor unter „Beladen bei …“ Betrieb, Ware und Abnehmer fest. Das geht
-      auch, wenn das Lager noch leer ist. Für Bier brauchst du einen Bierwagen.
-      Den Dresdner BI mit Bremserhaus kannst du in Sachsen kaufen. Für die
-      Restmenge kannst du weitere Wagen einplanen.
+      <b>Wagen zuweisen.</b> Zu Schichtbeginn und nach dem Entladen entscheidest
+      du, was ein freier Leerwagen als Nächstes fährt. Wähle den Wagen und im
+      Inspektor „Beladen bei …“. Lege Betrieb, Ware und Abnehmer fest und
+      bestätige mit „Auftrag zuweisen“. Vor Ladebeginn gibt „Zuweisung lösen“
+      den Wagen wieder frei. Beende zuvor einen zugehörigen Rangierauftrag. In
+      Kleinwalde stehen die offenen Rückfrachten zur Wahl. Über „Aufträge →
+      Transporte“ kannst du auch einen Teilauftrag öffnen, „Wagen zuweisen“
+      wählen und die Höchstmenge bestätigen. Das geht auch bei leerem Lager. Für
+      Bier brauchst du einen Bierwagen. Den Dresdner BI mit Bremserhaus kannst
+      du in Sachsen kaufen. Für die Restmenge kannst du weitere Wagen einplanen.
     </p>
   );
 }

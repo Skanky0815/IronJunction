@@ -12,6 +12,11 @@ import { addEntry } from './timetable';
 import { exchangeAction } from './exchange-plan';
 import { duty, localName } from './level-services';
 import { neighbourAtPortal } from './neighbours';
+import {
+  setHand as hand,
+  shuntPassenger,
+  passengerSiding,
+} from './passenger-storage';
 import { stageCounter } from './district-counter';
 
 import type { Command, Consist, GameState } from '../shared/types';
@@ -56,7 +61,8 @@ function approach(s: GameState, r: ScheduledRun, c: Consist) {
     return;
   }
   if (s.time < r.due) return;
-  if (r.counter) return stageCounter(s, r, c);
+  if (r.counter)
+    return s.region ? shuntPassenger(s, r, c) : stageCounter(s, r, c);
   if (r.phase === 'scheduled') startInbound(s, r, c);
   admitRun(s, c, r, {
     service: r.service,
@@ -92,14 +98,6 @@ function startInbound(s: GameState, r: ScheduledRun, c: Consist) {
       localName(s),
   );
 }
-function hand(s: GameState, node: string, branch: string) {
-  const sw = s.network.switches.find((w) => w.nodeId === node)!;
-  if (sw.active === branch) return;
-  if (!sw.hand || !sw.branches.includes(branch))
-    throw Error('Ungültiger Umfahrweg');
-  command(s, { type: 'switch', switchId: sw.id });
-}
-
 function shunt(s: GameState, r: ScheduledRun, c: Consist) {
   const consistId = c.id;
   const path = turnPath(s, r);
@@ -137,6 +135,10 @@ function join(s: GameState, r: ScheduledRun, c: Consist) {
   }
   if (s.vehicles[c.vehicleIds[0]].kind !== 'locomotive')
     command(s, { type: 'reverse', consistId });
+  continueAfterTurn(s, r, c);
+}
+function continueAfterTurn(s: GameState, r: ScheduledRun, c: Consist) {
+  const consistId = c.id;
   command(s, { type: 'movementMode', consistId, mode: 'train' });
   c.train = {
     category: lineFor(s, r.service).category,
@@ -187,13 +189,37 @@ function goal(s: GameState, r: ScheduledRun, c: Consist): [string, number] {
   }
 }
 
+function afterUnloading(s: GameState, r: ScheduledRun, c: Consist) {
+  const siding = r.terminates && passengerSiding(s, r);
+  if (siding) {
+    command(s, { type: 'movementMode', consistId: c.id, mode: 'shunt' });
+    return phase(
+      s,
+      r,
+      c,
+      'stabling',
+      'Wagen zurück nach ' + siding.edgeId.toUpperCase(),
+    );
+  }
+  shunt(s, r, c);
+}
 function move(
   s: GameState,
   r: ScheduledRun,
   c: Consist,
   front: ReturnType<typeof locate>,
 ) {
-  if (r.phase === 'unloading') return shunt(s, r, c);
+  if (
+    [
+      'fromDepot',
+      'collectCoaches',
+      'providing',
+      'stabling',
+      'toDepot',
+    ].includes(r.phase)
+  )
+    return shuntPassenger(s, r, c);
+  if (r.phase === 'unloading') return afterUnloading(s, r, c);
   const [edge, distance] = goal(s, r, c);
   if (front.edgeId !== edge || Math.abs(front.distance - distance) > 0.15)
     return drive(s, c, edge, distance);
@@ -207,7 +233,7 @@ function move(
 function finishLeg(s: GameState, r: ScheduledRun, c: Consist) {
   if (slotOperation(s, r) === 'exchange' && r.phase !== 'departing')
     return handleGoods(s, r, c, phase);
-  if (r.phase === 'arriving' && r.terminates) {
+  if (r.phase === 'arriving' && r.terminates && !passengerSiding(s, r)) {
     phase(s, r, c, 'boarding', 'Endstation · Dienstende', 86400);
     return;
   }

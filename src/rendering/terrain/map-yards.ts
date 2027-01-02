@@ -6,7 +6,7 @@ import { yardPlateaus } from './yard-plateaus';
 import { interlockingBuildingPlacement } from '../interlocking-building-placement';
 import { signalBoxGroundRects } from '../signal-box-drawing';
 
-import { BLOCK_POST_GROUND, COAL_GROUND, rectOutline } from '../yard-grounds';
+import { BLOCK_POST_GROUND, coalFootprint, rectOutline } from '../yard-grounds';
 import type { TerrainBounds, TerrainLayout } from './terrain-weights';
 
 type Rect = { x: number; y: number; w: number; h: number };
@@ -72,13 +72,14 @@ function coalYard(
   site: ReturnType<typeof coalCraneSites>[number],
 ): Yards {
   const place = { ...site.ground, angle: site.restAngle },
-    core = rectOutline(COAL_GROUND[0], place),
+    footprint = coalFootprint(site.bunkerOffset),
+    core = rectOutline(footprint[0], place),
     center = {
       x: core.reduce((t, p) => t + p.x, 0) / 4,
       y: core.reduce((t, p) => t + p.y, 0) / 4,
     };
   return {
-    areas: COAL_GROUND.map((r) => ({
+    areas: footprint.map((r) => ({
       kind: 'coal' as const,
       outline: rectOutline(r, place),
     })),

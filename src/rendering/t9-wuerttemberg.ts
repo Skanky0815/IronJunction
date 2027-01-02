@@ -12,7 +12,7 @@ import type { Plaque } from './loco-plate-lettering';
 import { panelPaint } from './prussian-panel';
 const paints = {
   t4m: mecklenburgPaint,
-  t12el: enginePaint(...elsassPaint),
+  t12el: enginePaint(...elsassPaint, 0x958974),
   t9el: enginePaint(...elsassPaint),
   t16el: enginePaint(...elsassPaint),
   t14el: enginePaint(...elsassPaint),

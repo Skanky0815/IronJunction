@@ -349,12 +349,11 @@ export function t11MovingGear(
 }
 
 function offsetGear(key: CityKey, parts: Part[]) {
-  if (key === 't12' || key === 't51') {
-    const color = key === 't12' ? 0x958974 : 0x938776;
+  if (key === 't51') {
     return parts.map((part) => ({
       ...part,
       shapes: part.shapes.map((s) =>
-        s.color === T11.gearSteel ? { ...s, color } : s,
+        s.color === T11.gearSteel ? { ...s, color: 0x938776 } : s,
       ),
     }));
   }

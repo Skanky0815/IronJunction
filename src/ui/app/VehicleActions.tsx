@@ -28,6 +28,7 @@ function StopButton({ ctx, consist }: Omit<VehicleProps, 'vehicle'>) {
         (!cancel &&
           !consist.quarry &&
           !consist.journey &&
+          !consist.uncoupling?.nextGoal &&
           reservation?.phase !== 'active')
       }
       onClick={() => ctx.command({ type: 'stop', consistId: consist.id })}

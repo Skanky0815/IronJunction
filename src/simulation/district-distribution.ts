@@ -1,9 +1,10 @@
-import { receiveTrain } from './port-imports';
+import { importOrigin, offerImport, receiveCar } from './port-imports';
 import type {
   DistrictFreight,
   DistrictWagon,
 } from '../shared/district-freight';
 import type { GameState } from '../shared/types';
+import { syncCargoVehicle } from './economy-wagons';
 import { createTransport, updateTransports } from './economy-transport';
 import { addDemand, demandMatched } from './economy-demand';
 import {
@@ -76,12 +77,8 @@ function book(s: GameState, id: string, w: DistrictWagon) {
   );
   const d = existing ?? addDemand(s, id, w.commodity, 'receive', w.amount);
   d.amount = Math.max(d.amount, demandMatched(s, d) + w.amount);
-  const { stores, hub } = operatingRegion(s).distribution;
-  const origin =
-    s.region && isDistributor(s)
-      ? stores.find((id) => storeConfig(id, w.commodity, s)?.role === 'output')
-      : hub;
-  if (!origin) throw Error('Kein Umschlaglager für ' + w.commodity);
+  const { hub } = operatingRegion(s).distribution;
+  const origin = s.region && isDistributor(s) ? importOrigin(s, w) : hub;
   const t = createTransport(s, d, origin, w.amount);
   t.assigned = t.loaded = w.amount;
   w.transport = t.id;
@@ -159,12 +156,43 @@ function receive(s: GameState, w: DistrictWagon) {
     return;
   const store = storeState(s, id, w.commodity)!;
   transfer(store, w.amount);
-  if (s.region) store.produced += w.amount;
+  if (w.vehicleId && isDistributor(s)) {
+    const v = s.vehicles[w.vehicleId];
+    v.load = 0;
+    syncCargoVehicle(v, null);
+  } else if (s.region) store.produced += w.amount;
   w.delivered = s.time;
   if (!w.transport) return;
   const t = s.economy.transports.find((x) => x.id === w.transport)!;
   t.delivered = w.amount;
   updateTransports(s);
+}
+
+function assignImport(
+  home: GameState,
+  port: GameState,
+  plan: DistrictFreight,
+  w: DistrictWagon,
+) {
+  if (w.delivered !== undefined) return;
+  const manual = isDistributor(home);
+  if (!w.destination) {
+    if (!forward(home, port, plan, w)) return;
+    if (manual && w.transport) receiveCar(home, w);
+    return true;
+  }
+  if ((manual || w.transfer) && w.transport) {
+    if (
+      w.vehicleId &&
+      !home.economy.transports.some(
+        (t) => t.id === w.transport && t.delivered < t.amount,
+      )
+    )
+      w.delivered = home.time;
+  } else if (!w.transfer && home.time >= w.due!) {
+    const { stores } = operatingRegion(home).distribution;
+    receive(stores.includes(w.destination) ? port : home, w);
+  }
 }
 
 export function distributeImports(
@@ -173,29 +201,21 @@ export function distributeImports(
   plan: DistrictFreight,
 ) {
   const manual = isDistributor(home);
-  const r = operatingRegion(home);
   let changed = false;
   for (const train of plan.trains) {
-    if (home.time < train.calls.at(-1)!.time) continue;
+    if (manual) {
+      offerImport(home, train);
+      if (train.arrived === undefined) continue;
+    } else if (home.time < train.calls.at(-1)!.time) continue;
     train.arrived ??= home.time;
     for (const w of train.wagons) {
-      if (w.delivered !== undefined) continue;
-      if (!w.destination) {
-        if (forward(home, port, plan, w)) changed = true;
-      } else if ((manual || w.transfer) && w.transport) {
-        if (
-          w.vehicleId &&
-          !home.economy.transports.some(
-            (t) => t.id === w.transport && t.delivered < t.amount,
-          )
-        )
-          w.delivered = home.time;
-      } else if (!w.transfer && home.time >= w.due!)
-        receive(r.distribution.stores.includes(w.destination) ? port : home, w);
+      if (assignImport(home, port, plan, w)) changed = true;
     }
-    if (manual) receiveTrain(home, train);
   }
-  if (changed) releaseGroups(home, plan);
+  if (changed) {
+    updateTransports(home);
+    releaseGroups(home, plan);
+  }
 }
 function releaseGroups(home: GameState, plan: DistrictFreight) {
   const r = operatingRegion(home);

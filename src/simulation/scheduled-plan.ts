@@ -191,11 +191,11 @@ export function scheduledDay(s: GameState) {
 export function resetScheduledRuns(s: GameState) {
   for (const r of slotRuns(s)) {
     const c = s.consists.find((c) => c.id === r.consistId)!;
-    delete r.coachId;
     if (s.region) {
       rotateRegion(s, c, r, true);
       continue;
     }
+    delete r.coachId;
     if (r.counter) {
       Object.assign(
         c,

@@ -96,10 +96,38 @@ export function drawDepotBuilding(
   car.addChild(drawing);
 }
 
+const officeSetup = () =>
+  typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).get('setup') === 'lokleitung';
 export const depotSetup = () =>
   typeof location !== 'undefined' &&
-  new URLSearchParams(location.search).get('setup') === 'bw';
+  (officeSetup() || new URLSearchParams(location.search).get('setup') === 'bw');
+export function depotKey() {
+  if (!depotSetup()) return null;
+  return officeSetup()
+    ? 'ironjunction.assetLab.lokleitung.v2'
+    : 'ironjunction.assetLab.bw.v2';
+}
 export function depotDefaults(): LabAsset[] {
+  if (officeSetup())
+    return [
+      {
+        id: 'BA01',
+        kind: objectKeys.structure('depotOffice'),
+        x: -7.5,
+        y: -7.5,
+        angle: 0,
+      },
+      {
+        id: 'BA02',
+        kind: objectKeys.structure('depotAnnex'),
+        x: 6.5,
+        y: -7.5,
+        angle: 0,
+      },
+      { id: 'S01', kind: 'interlocking', x: -21, y: -7.5, angle: 0 },
+      { id: 'WT01', kind: objectKeys.waterTower, x: 21, y: -7.5, angle: 0 },
+    ];
   return [
     { id: 'RS01', kind: objectKeys.roundhouse[1], x: -20, y: 0, angle: 0 },
     { id: 'DS01', kind: objectKeys.roundhouse[0], x: 20, y: 0, angle: 0 },
@@ -109,5 +137,7 @@ export function depotDefaults(): LabAsset[] {
 
 export function depotZoom() {
   const viewport = document.querySelector('#viewport')!;
+  if (officeSetup())
+    return Math.min(viewport.clientHeight / 44, viewport.clientWidth / 56);
   return Math.min(viewport.clientHeight / 76, viewport.clientWidth / 82);
 }

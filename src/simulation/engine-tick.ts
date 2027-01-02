@@ -1,3 +1,4 @@
+import { finishDistrictService } from './district-duty';
 import { rollingRoom, continueExit } from './rolling-exit';
 import { tickCabSystems } from './cab-motion';
 import { arriveCab, tickCabRadio } from './cab-radio';
@@ -23,6 +24,7 @@ import { tickLineEngines } from './line-engine';
 import { tickShunting } from './shunting-run';
 import { tickUncoupling } from './shunter-uncoupling';
 import { joinShunted, splitNow } from './engine-coupling';
+import { applyCommand } from './engine';
 import { tickWorkshop, workshopInUse } from './workshop';
 import { completeMaintenance, tractionUse, wearFactor } from './maintenance';
 import { tickLedger } from './ledger';
@@ -88,6 +90,7 @@ function finishService(s: GameState, c: Consist) {
   if (c.service!.kind === 'repair') v.condition = 100;
   mendAfter(v, c.service!.kind);
   if (c.service!.maintenance) completeMaintenance(v);
+  finishDistrictService(s, v, c.service!.kind);
   reportService(s, c, v);
   delete c.service;
   c.status = 'Lokdienst abgeschlossen';
@@ -310,6 +313,14 @@ function tickCargoWork(s: GameState, dt: number) {
     fresh.filter((o) => o.remaining < o.duration),
   );
 }
+function tickShunter(s: GameState, dt: number) {
+  tickUncoupling(s, dt, {
+    split: splitNow,
+    join: joinShunted,
+    drive: applyCommand,
+  });
+}
+
 export function tick(s: GameState, dt = FIXED_DT) {
   if (s.paused) return;
   s.time += dt;
@@ -333,7 +344,7 @@ export function tick(s: GameState, dt = FIXED_DT) {
   tickStamping(s);
   tickWorkshop(s, released);
   tickQuarryLoading(s, dt);
-  tickUncoupling(s, dt, { split: splitNow, join: joinShunted });
+  tickShunter(s, dt);
   tickShunting(s);
   dispatchLocalLoads(s);
   reuseUnloadedWagons(s);

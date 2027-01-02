@@ -1,4 +1,8 @@
-import { manualService as terminalService } from '../levels/regions/operation';
+import { passengerSiding } from './passenger-storage';
+import {
+  manualService as terminalService,
+  scheduledPlatforms,
+} from '../levels/regions/operation';
 import { manualExitPortal } from './service-portals';
 import { departureNumber } from './linked-plan';
 import { dayOf } from './service-day';
@@ -140,17 +144,39 @@ function guideItems(s: GameState, tutorial: boolean) {
 
 function status(s: GameState, r: ScheduledRun, active: ScheduledRun) {
   if (r.slot < active.slot || r.phase === 'outbound') return 'Abgefahren';
-  if (r.slot > active.slot || r.phase === 'scheduled') return;
+  if (r.slot > active.slot) return;
+  if (r.phase === 'scheduled') {
+    const siding = r.counter && passengerSiding(s, r);
+    if (siding)
+      return (
+        r.waitReason || 'Lok im Bw · Wagen auf ' + siding.edgeId.toUpperCase()
+      );
+    return;
+  }
   const c = s.consists.find((x) => x.id === r.consistId)!;
   if (r.waitReason || c.status.startsWith('Wartet'))
     return r.waitReason || c.status;
-  if (r.phase === 'inbound' || r.phase === 'arriving') return 'Zulauf';
-  if (['head', 'loop', 'neck', 'returning'].includes(r.phase))
+  return activeStatus(s, r, c.status);
+}
+function activeStatus(s: GameState, r: ScheduledRun, current: string) {
+  if (r.phase === 'fromDepot') return 'Zuglok aus dem Bw · ' + current;
+  if (r.phase === 'collectCoaches')
     return (
-      'Lokumlauf über ' +
-      (duty(s, 'turn', r.service, r.consistId)?.loop.via ?? 'g0').toUpperCase()
+      'Wagen aus ' + passengerSiding(s, r)!.edgeId.toUpperCase() + ' holen'
     );
-  return c.status;
+  if (r.phase === 'toDepot') return 'Zuglok ins Bw · ' + current;
+  if (r.phase === 'providing')
+    return 'Bereitstellung nach ' + r.track.toUpperCase();
+  if (r.phase === 'stabling')
+    return 'Zur Abstellung ' + passengerSiding(s, r)!.edgeId.toUpperCase();
+  if (r.phase === 'inbound' || r.phase === 'arriving') return 'Zulauf';
+  if (['head', 'loop', 'neck', 'returning'].includes(r.phase)) {
+    const loop = s.region
+      ? scheduledPlatforms(s).loops?.[r.track]
+      : duty(s, 'turn', r.service, r.consistId)?.loop;
+    return 'Lokumlauf über ' + (loop?.via ?? 'g0').toUpperCase();
+  }
+  return current;
 }
 
 function departureEntry(s: GameState, r: ScheduledRun, active: ScheduledRun) {

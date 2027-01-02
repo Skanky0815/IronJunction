@@ -39,7 +39,9 @@ function assemble(s: GameState) {
   const ids = [van, timber, wagon('lindenau'), wagon('falkenried')];
   applyCommand(s, {
     type: 'cancelTransport',
-    transportId: order(s, timber).transportId,
+    transportId: s.economy.transports.find(
+      (t) => t.from === 'f1' && t.to === 'g4' && !t.cancelled,
+    )!.id,
   });
   for (const c of s.consists)
     c.vehicleIds = c.vehicleIds.filter((id) => !ids.includes(id));
@@ -55,7 +57,7 @@ function handOver(s: GameState, van: string) {
     vehicleId: van,
     neighbourId: 'falkenried',
   });
-  expect(lineJob(s)?.phase, s.events.at(-1)?.message).toBe('coupling');
+  expect(lineJob(s)?.phase, s.events.at(-1)?.message).toBe('leavingShed');
   expect(wagonLockedForTransfer(s, timber)).toBe(true);
   expect(runFor(s, () => lineJob(s)?.phase === 'brakeTest', 15)).toBe(true);
   expect(s.vehicles[timber].orderId).toBeNull();
@@ -147,7 +149,7 @@ it('fährt die gemeinsame Übergabe ab Westhafen über Falkenried nach Lindenau 
   expect(s.transfers.trips).toHaveLength(0);
   const engine = lineTrain(s);
   expect(engine.vehicleIds).toEqual([ENGINE]);
-  expect(locate(s.network, engine.path, engine.head).edgeId).toBe('shed');
+  expect(locate(s.network, engine.path, engine.head).edgeId).toBe('stall3');
   expect(freeLineEngine(s)).toBe(ENGINE);
   expect(wagonLockedForTransfer(s, timber)).toBe(false);
   const returned = s.consists.find((c) => c.vehicleIds.includes(van))!;

@@ -1,3 +1,4 @@
+import { findRegion } from '../levels/regions';
 import { stateLevel } from '../levels/catalog';
 import type { GameState, LoadingSite, TrainRun } from '../shared/types';
 import { speakerLabel } from '../shared/characters';
@@ -32,6 +33,8 @@ export function dispatcherOf(s: GameState, neighbourId: string) {
   const assigned = level.voices.dispatchers;
   if (assigned && Object.hasOwn(assigned, neighbourId))
     return assigned[neighbourId];
+  const dispatcher = findRegion(level.id)?.places[neighbourId]?.dispatcher;
+  if (dispatcher) return dispatcher;
   return [...level.sites, ...(level.partners ?? [])].find(
     (i) => i.external && i.id === neighbourId,
   )?.contact;

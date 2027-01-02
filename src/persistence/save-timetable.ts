@@ -21,11 +21,12 @@ function validTime(value: number | null, now: number, future = false) {
   return value === null || (value >= 0 && (future || value <= now));
 }
 
-function invalidEntry(e: TimetableEntry, now: number) {
+function invalidEntry(e: TimetableEntry, s: GameState) {
+  const now = s.time;
   return (
     !shape(e, entryTemplate) ||
     !SERVICES.includes(e.service) ||
-    !validTrainRun(e) ||
+    !validTrainRun(e, s) ||
     !validTime(e.plannedArrival, now, true) ||
     !validTime(e.plannedDeparture, now, true) ||
     !validTime(e.arrival, now) ||
@@ -49,7 +50,7 @@ export function validateTimetable(s: GameState) {
     !Array.isArray(t.entries) ||
     t.entries.length > MAX_TIMETABLE_ENTRIES ||
     (t.precedence !== null && !services.has(t.precedence)) ||
-    t.entries.some((e) => invalidEntry(e, s.time))
+    t.entries.some((e) => invalidEntry(e, s))
   )
     throw Error('Ungültiges Zugmeldebuch.');
 }

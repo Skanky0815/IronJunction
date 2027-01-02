@@ -26,14 +26,15 @@ function IndustrySection() {
       </p>
       <p>
         In Westhafen zeigt der Wagenzettel zuerst das Ladegleis, danach den
-        Ladehof an G4 oder den Zielort. Bringe offene Wagen mit der T 16.1 von
-        G1 zur Kohleverladung auf K2 oder K3. Beide Gleise teilen sich den
-        Vorrat und können gleichzeitig laden. Auf K1 am roten Speicher lädst du
-        Fisch in den Nm-Kühlwagen, den sächsischen Wärmeschutzwagen N oder den
-        Fischwagen, auf F1 Schnittholz auf Rungenwagen. Gedeckte Wagen laden
-        Kartoffeln auf F2 und Stückgut auf L1. Stelle die Wagen vollständig
-        zwischen die Markierungen und kupple die Lok ab. Auf K1 und F1 kannst du
-        beidseits der Weiche laden. Halte die Weiche frei.
+        Ladehof an G4 oder den Zielort. Weise den offenen Wagen auf G1 Kohle zu
+        und bringe sie mit einer der beiden T 16.1 zur Verladung auf K2 oder K3.
+        Beide Gleise teilen sich den Vorrat und können gleichzeitig laden. Auf
+        K1 am roten Speicher lädst du Fisch in den Nm-Kühlwagen, den sächsischen
+        Wärmeschutzwagen N oder den Fischwagen, auf F1 Schnittholz auf
+        Rungenwagen. Gedeckte Wagen laden Kartoffeln auf F2 und Stückgut auf L1.
+        Stelle die Wagen vollständig zwischen die Markierungen und kupple die
+        Lok ab. Auf K1 und F1 kannst du beidseits der Weiche laden. Halte die
+        Weiche frei.
       </p>
       <HarbourGoods />
       <TownSupply />
@@ -117,14 +118,17 @@ function HarbourTownSupply() {
 function HarbourGoods() {
   return (
     <p>
-      Die Dg aus Westmark und Ostheide bringen beladene Wagen nach Westhafen.
-      Halte dafür ein langes Gütergleis frei. Sortiere die Wagen mit der
-      Hafenlok nach Laufweg. Wagen für Großstadt und Eichenfeld können gemeinsam
-      fahren. Schicke Wagen für Lindenau mit der Falkenrieder Gruppe oder über
-      Rosenburg. Hinter Rosenburg trennen sich die Wege nach Oststadt und über
-      Lindenau nach Kleinwalde. Stelle den Pwg ans Lokende, kupple die Hafenlok
-      ab und wähle an der Wagengruppe „An Streckenlok übergeben“. Wähle als Ziel
-      den ersten Bahnhof auf dem Laufweg.
+      In Westhafen bietet Großstadt den Dg aus der Westmark an, Rosenburg den
+      aus der Ostheide. Gib im Stellwerk die Zustimmung und stelle die Einfahrt
+      auf ein freies langes Gütergleis, etwa G5 oder G6. Löse nach dem Halt die
+      Fahrstraße auf. Kupple die Zuglok ab und fahre sie allein ins Bw. Fasse
+      Kohle und Wasser und erledige fällige Wartung im Schuppen. Sortiere die
+      Wagen mit der Hafenlok nach Laufweg. Wagen für Großstadt und Eichenfeld
+      können gemeinsam fahren. Schicke Wagen für Lindenau mit der Falkenrieder
+      Gruppe oder über Rosenburg. Hinter Rosenburg trennen sich die Wege nach
+      Oststadt und über Lindenau nach Kleinwalde. Stelle den Pwg ans Lokende,
+      kupple die Hafenlok ab und wähle an der Wagengruppe „An Streckenlok
+      übergeben“. Wähle als Ziel den ersten Bahnhof auf dem Laufweg.
     </p>
   );
 }

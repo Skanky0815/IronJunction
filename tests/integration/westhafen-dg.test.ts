@@ -1,3 +1,4 @@
+import { assignLoad } from '../helpers/freight-orders';
 import { freshStation, freshWesthafen } from '../helpers/stations';
 import type { StationKey } from '../../src/shared/district';
 import type { GameState } from '../../src/shared/types';
@@ -66,6 +67,16 @@ it.each([
     const placed = s.consists.find((x) => x.vehicleIds.includes(ids[5]))!;
     expect(placed.vehicleIds).toEqual(ids.slice(5));
     expect(locate(s.network, placed.path, placed.head).edgeId).toBe(drop);
+    for (const wagon of placed.vehicleIds) {
+      expect(s.vehicles[wagon].orderId).toBeNull();
+      assignLoad(
+        s,
+        wagon,
+        id === 'westhafen' ? 'k2' : 'kohle',
+        'falkenried',
+        'Kohle',
+      );
+    }
     placed.path = [{ edgeId: loader, direction: 1 }];
     placed.head = loadingZone(s.network, loader).high - 2;
     for (let i = 0; i < 270000 && r.visit < 3; i++) {

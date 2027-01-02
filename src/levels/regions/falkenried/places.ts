@@ -3,6 +3,7 @@ type Place = Omit<RegionalPlace, 'economy'>;
 export const PLACES = {
   grossstadt: {
     name: 'Großstadt',
+    dispatcher: 'leopold-brenner',
     tracks: 6,
     dwell: 600,
     size: 'grossstadt',
@@ -10,6 +11,7 @@ export const PLACES = {
   },
   eichenfeld: {
     name: 'Eichenfeld',
+    dispatcher: 'martha-riedel',
     tracks: 6,
     dwell: 480,
     size: 'dorf',
@@ -17,6 +19,7 @@ export const PLACES = {
   },
   westhafen: {
     name: 'Westhafen',
+    dispatcher: 'gustav-martens',
     tracks: 3,
     dwell: 480,
     size: 'kreisstadt',
@@ -24,6 +27,7 @@ export const PLACES = {
   },
   rosenburg: {
     name: 'Rosenburg',
+    dispatcher: 'konrad-bergmann',
     tracks: 6,
     dwell: 480,
     size: 'stadt',
@@ -31,6 +35,7 @@ export const PLACES = {
   },
   oststadt: {
     name: 'Oststadt',
+    dispatcher: 'walter-neumann',
     tracks: 3,
     dwell: 480,
     size: 'kreisstadt',
@@ -38,6 +43,7 @@ export const PLACES = {
   },
   falkenried: {
     name: 'Falkenried',
+    dispatcher: 'hermann-seifert',
     tracks: 3,
     dwell: 480,
     size: 'stadt',
@@ -45,6 +51,7 @@ export const PLACES = {
   },
   lindenau: {
     name: 'Lindenau',
+    dispatcher: 'friedrich-lehmann',
     tracks: 3,
     dwell: 600,
     size: 'stadt',
@@ -52,6 +59,7 @@ export const PLACES = {
   },
   kleinwalde: {
     name: 'Kleinwalde',
+    dispatcher: 'gertrud-albrecht',
     tracks: 1,
     dwell: 600,
     size: 'dorf',
