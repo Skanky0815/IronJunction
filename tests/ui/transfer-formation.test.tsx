@@ -1,7 +1,9 @@
 import { wagonClass } from '../../src/simulation/wagon-classes';
 import { wagonVehicle } from '../../src/simulation/wagon-vehicles';
 import { describe, expect, it } from 'vitest';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { openTransfer } from '../../src/ui/transfers/open-transfer';
+import { startRegion } from '../../src/simulation/region-start';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { formationReviewState } from '../../src/test-levels/levels/zugbildung';
 import { renderShell } from './harness';
 
@@ -36,6 +38,9 @@ describe('Zugbildungsprüfung im Übergabefenster', () => {
     const boxes = screen.getAllByRole('checkbox', {
       name: /Bremser auf/,
     }) as HTMLInputElement[];
+    const portraits = screen.getByRole('group', { name: 'Fahrzeuge ab Lok' });
+    expect(within(portraits).getAllByRole('checkbox')).toEqual(boxes);
+    expect(screen.queryByText('Handbremsen besetzen')).toBeNull();
     expect(boxes.every((box) => !box.checked)).toBe(true);
     expect(screen.getByText('0 Bremser eingeteilt')).toBeDefined();
     fireEvent.click(boxes[0]);
@@ -82,9 +87,39 @@ it('teilt dem Kühlwagen Nm einen Bremser zu und nimmt ihn wieder ab', () => {
   });
   review(state);
   const choice = screen.getByRole('checkbox', { name: /Bremser auf Nm 18713/ });
+  const card = choice.closest('.transfer-portrait')!;
+  expect(card.textContent).toContain('Nm 18713');
+  expect(card.textContent).toContain('Bremser · 10 t');
   expect((choice as HTMLInputElement).checked).toBe(false);
   fireEvent.click(choice);
   expect(screen.getByText('1 Bremser eingeteilt')).toBeDefined();
   fireEvent.click(choice);
+  expect(screen.getByText('0 Bremser eingeteilt')).toBeDefined();
+});
+
+it('besetzt in Westhafen auch den letzten Wagen einer langen Übergabe direkt auf der Karte', () => {
+  const state = startRegion('westhafen');
+  const loco = 'gueter-t16';
+  const train = state.consists.find((c) => c.vehicleIds.includes(loco))!;
+  for (let i = 1; i <= 8; i++) {
+    const id = 'nm-' + i;
+    state.vehicles[id] = wagonVehicle(wagonClass('Nm · Kühlwagen')!, {
+      id,
+      number: 'Nm ' + i,
+      owner: state.vehicles[loco].owner,
+    });
+    train.vehicleIds.push(id);
+  }
+  const game = renderShell(state);
+  act(() => openTransfer(game.latest.ctx!, loco));
+  const cards = within(screen.getByRole('group', { name: 'Fahrzeuge ab Lok' }));
+  expect(cards.getAllByRole('checkbox')).toHaveLength(8);
+  const last = cards.getByRole('checkbox', {
+    name: 'Bremser auf Nm 8',
+  }) as HTMLInputElement;
+  fireEvent.click(last);
+  expect(last.checked).toBe(true);
+  expect(screen.getByText('1 Bremser eingeteilt')).toBeDefined();
+  fireEvent.click(last);
   expect(screen.getByText('0 Bremser eingeteilt')).toBeDefined();
 });

@@ -1,7 +1,7 @@
 import { LoadIcon } from '../common/WagonGoods';
 import { ReturnPortrait, type Choice } from './ReturnWagons';
 import { TRANSFER_BRAKEMAN_COST } from '../../simulation/transfer-crew-cost';
-import { useState } from 'react';
+import { Brake, type BrakeCrew } from './BrakeCrew';
 import { TrainFront } from 'lucide-react';
 import type { Vehicle } from '../../shared/types';
 import type { VehicleProps } from '../app/derive';
@@ -11,28 +11,26 @@ import { formationVehicles } from '../../simulation/transfer-formation-rules';
 
 import './return-cards.css';
 
-type Props = VehicleProps & { choice?: Choice };
+type Props = VehicleProps & { crew?: BrakeCrew; choice?: Choice };
 
 export function TransferConsist(p: Props) {
+  const crew = p.choice ?? p.crew;
   return (
     <section className="transfer-consist-card" aria-label="Zugverband">
       <ConsistHeading {...p} />
       <Portraits {...p} />
-      {p.choice && p.choice.ids.length > 0 && (
+      {crew && (!p.choice || p.choice.ids.length > 0) && (
         <div className="return-crew">
-          {p.choice.brakemen.length} Bremser · je {TRANSFER_BRAKEMAN_COST} M
+          {crew.brakemen.length} Bremser · je {TRANSFER_BRAKEMAN_COST} M
         </div>
       )}
     </section>
   );
 }
 
-function Portraits({ ctx, consist, choice }: Props) {
-  const [expanded, setExpanded] = useState(false);
+function Portraits({ ctx, consist, choice, crew }: Props) {
   const fleet = ctx.state.vehicles;
   const vehicles = formationVehicles(consist.vehicleIds.map((id) => fleet[id]));
-  const shown = choice || expanded ? vehicles : vehicles.slice(0, 6);
-  const extra = vehicles.length - shown.length;
   return (
     <div
       className={
@@ -42,14 +40,9 @@ function Portraits({ ctx, consist, choice }: Props) {
       role="group"
       aria-label="Fahrzeuge ab Lok"
     >
-      {shown.map((v, index) => (
-        <Portrait key={v.id} {...{ v, index, choice }} />
+      {vehicles.map((v, index) => (
+        <Portrait key={v.id} {...{ v, index, choice, crew }} />
       ))}
-      {extra > 0 && (
-        <button className="secondary" onClick={() => setExpanded(true)}>
-          Weitere {extra} Fahrzeuge
-        </button>
-      )}
     </div>
   );
 }
@@ -58,9 +51,11 @@ function Portrait({
   v,
   index,
   choice,
+  crew,
 }: {
   v: Vehicle;
   index: number;
+  crew?: BrakeCrew;
   choice?: Choice;
 }) {
   if (choice && choice.ids.includes(v.id))
@@ -72,6 +67,7 @@ function Portrait({
         <LoadIcon vehicle={v} standalone />
         {v.number}
       </span>
+      {crew && <Brake v={v} {...crew} />}
     </div>
   );
 }

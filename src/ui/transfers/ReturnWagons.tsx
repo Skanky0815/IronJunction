@@ -4,7 +4,7 @@ import { useState, type DragEvent, type PointerEvent } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import type { Vehicle } from '../../shared/types';
 import { VehiclePortrait } from '../VehiclePortrait';
-import { brakeEquipment } from '../../simulation/freight-brakes';
+import { Brake, useBrakeCrew } from './BrakeCrew';
 import { tonnes } from '../ledger/format';
 
 function loadLabel(v: Vehicle) {
@@ -23,10 +23,10 @@ export function useChoice(wagons: Vehicle[]) {
   const [chosen, setChosen] = useState(() =>
     wagons.filter((v) => v.load > 1e-6).map((v) => v.id),
   );
-  const [brakemen, setBrakemen] = useState<string[]>([]);
+  const crew = useBrakeCrew();
   const [drag, setDrag] = useState<Drag | null>(null);
   const toggle = (id: string) => {
-    setBrakemen((list) => list.filter((x) => x !== id));
+    crew.removeBrake(id);
     setChosen((list) =>
       list.includes(id) ? list.filter((x) => x !== id) : [...list, id],
     );
@@ -34,11 +34,7 @@ export function useChoice(wagons: Vehicle[]) {
   return {
     drag,
     setDrag,
-    brakemen,
-    toggleBrake: (id: string) =>
-      setBrakemen((list) =>
-        list.includes(id) ? list.filter((x) => x !== id) : [...list, id],
-      ),
+    ...crew,
     ids: chosen.filter((id) => wagons.some((v) => v.id === id)),
     toggle,
     move: (from: string, to: string) =>
@@ -135,23 +131,6 @@ function sortAttributes(p: CardProps) {
         : 'after'
       : undefined;
   return { 'data-return-id': v.id, 'data-edge': edge, ...cardHandlers(p) };
-}
-
-function Brake(p: CardProps) {
-  const { v, brakemen, toggleBrake } = p;
-  const weight = brakeEquipment(v).handWeight;
-  if (!weight) return null;
-  return (
-    <label className="return-brake" title={`${weight} t Bremsgewicht`}>
-      <input
-        type="checkbox"
-        aria-label={`Bremser auf ${v.number}`}
-        checked={brakemen.includes(v.id)}
-        onChange={() => toggleBrake(v.id)}
-      />
-      Bremser · {weight} t
-    </label>
-  );
 }
 
 export function ReturnPortrait(p: CardProps) {

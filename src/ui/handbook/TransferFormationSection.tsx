@@ -98,17 +98,18 @@ function FormationDecision() {
 function FormationCrew() {
   return (
     <p>
-      Unter <b>Handbremsen besetzen</b> beginnt eine neue Anmeldung ohne
-      Vorauswahl. Jedes Häkchen weist einer bedienbaren Handbremse einen Bremser
-      zu. Jeder eingeteilte Bremser kostet 5 M pro eigener ausgehender Übergabe
-      (Spielwert), unabhängig von Wagenzahl und Beladung. Personal, mögliche
-      Strafe und Gesamtkosten stehen vor dem Start im Dialog. Gebucht wird erst
-      bei tatsächlicher Ausfahrt unter Personal im Kassenbuch. Die Handbremse
-      zählt erst mit Besetzung, ob auf einer offenen Bremserbühne oder im
-      Bremserhaus. Beim Kühlwagen Nm bringt das zum Beispiel 10 t Bremsgewicht.
-      Eine vorhandene durchgehende Bremse wirkt auch ohne Bremser. Die Anzeige
-      nennt je Fahrzeug den Beitrag sowie die erforderliche und vorhandene
-      Summe.
+      Setze auf der Fahrzeugkarte das Häkchen bei <b>Bremser</b>. Das gilt für
+      Hin- und Rückfahrt. Scrolle bei langen Zügen seitwärts zu den weiteren
+      Wagen. Nur Karten mit bedienbarer Handbremse bieten die Auswahl an. Eine
+      neue Anmeldung beginnt ohne Vorauswahl. Jeder eingeteilte Bremser kostet 5
+      M pro eigener ausgehender Übergabe (Spielwert), unabhängig von Wagenzahl
+      und Beladung. Personal, mögliche Strafe und Gesamtkosten stehen vor dem
+      Start im Dialog. Gebucht wird erst bei tatsächlicher Ausfahrt unter
+      Personal im Kassenbuch. Die Handbremse zählt erst mit Besetzung, ob auf
+      einer offenen Bremserbühne oder im Bremserhaus. Beim Kühlwagen Nm bringt
+      das zum Beispiel 10 t Bremsgewicht. Eine vorhandene durchgehende Bremse
+      wirkt auch ohne Bremser. Die Anzeige nennt je Fahrzeug den Beitrag sowie
+      die erforderliche und vorhandene Summe.
     </p>
   );
 }

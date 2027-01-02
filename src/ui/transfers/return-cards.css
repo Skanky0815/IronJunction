@@ -52,7 +52,7 @@
 .return-card[data-edge='after'] {
   box-shadow: inset -3px 0 var(--green-700);
 }
-.return-brake {
+.wagon-brake {
   display: flex;
   align-items: center;
   gap: 5px;
@@ -63,14 +63,14 @@
   padding: 4px;
   border-radius: var(--radius-sm);
 }
-.return-brake input {
+.wagon-brake input {
   margin: 0;
 }
-.return-brake:has(:checked) {
+.wagon-brake:has(:checked) {
   color: var(--green-700-ink);
   background: var(--green-100);
 }
-.return-card .return-brake {
+.transfer-portrait .wagon-brake {
   justify-content: center;
   margin-top: 4px;
 }

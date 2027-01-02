@@ -3,29 +3,23 @@ import { BookOpen, Play, Wrench } from 'lucide-react';
 import { FormationResult, FormationCost } from './FormationResult';
 import { transferReason, routeReason } from '../../simulation/transfer-depart';
 import { transferStaged } from '../../simulation/transfer-staging';
-import { useState } from 'react';
 import type { AppCtx } from '../app/derive';
 import type { Consist } from '../../shared/types';
 import { transferFormation } from '../../simulation/transfer-formation';
 import { stationById } from '../../simulation/neighbour-stock';
-import { FormationDetails } from './FormationDetails';
+import { FormationMetrics } from './FormationMetrics';
 import { LineForecast } from './LineForecast';
 
 type Props = {
   ctx: AppCtx;
   consist: Consist;
   neighbourId: string;
+  brakemen: string[];
   onClose: () => void;
 };
 
 export function FormationReview(props: Props) {
-  const { ctx, consist, neighbourId } = props;
-  const trip = ctx.state.transfers.trips.find(
-    (t) => t.consistId === consist.id,
-  );
-  const [brakemen, setBrakemen] = useState(
-    () => trip?.formation.brakemen ?? [],
-  );
+  const { ctx, consist, neighbourId, brakemen } = props;
   const report = transferFormation(ctx.state, consist, neighbourId, brakemen);
   const confirm = () => {
     confirmReview(props, report);
@@ -39,8 +33,6 @@ export function FormationReview(props: Props) {
     <ReviewContent
       {...props}
       report={report}
-      brakemen={brakemen}
-      setBrakemen={setBrakemen}
       confirm={confirm}
       correct={correct}
     />
@@ -49,8 +41,6 @@ export function FormationReview(props: Props) {
 
 type ContentProps = Props & {
   report: ReturnType<typeof transferFormation>;
-  brakemen: string[];
-  setBrakemen: (ids: string[]) => void;
   confirm: () => void;
   correct: () => void;
 };
@@ -62,7 +52,7 @@ function ReviewContent(p: ContentProps) {
   return (
     <fieldset className="transfer-review" aria-label="Zugbildungsprüfung">
       <legend>Zugbildung nach {station.name}</legend>
-      <FormationDetails {...p} />
+      <FormationMetrics report={p.report} />
       <FormationResult report={p.report} />
       <LineForecast
         state={p.ctx.state}

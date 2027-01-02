@@ -144,31 +144,6 @@
 .transfer-cost {
   color: var(--rust-700);
 }
-.transfer-brakes {
-  display: grid;
-  gap: 0;
-  padding: 6px 14px;
-  border: 1px solid var(--border-1);
-  border-radius: var(--radius-md);
-}
-.transfer-brakes legend {
-  padding: 0 6px;
-  font-weight: 600;
-}
-.transfer-brakes label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 0;
-  cursor: pointer;
-}
-.transfer-brakes label + label {
-  border-top: 1px solid var(--border-1);
-}
-.transfer-brakes label small {
-  margin-left: auto;
-  color: var(--text-muted);
-}
 .transfer-result {
   padding: 14px 16px;
   margin-top: 18px;
@@ -255,9 +230,6 @@
   }
   .transfer-consist-size {
     margin-left: 52px;
-  }
-  .transfer-brakes label {
-    flex-wrap: wrap;
   }
   .transfer-review-buttons > button {
     flex: 1 1 auto;

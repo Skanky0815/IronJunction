@@ -5,6 +5,8 @@ import { nextStop, VISIT_ENGINE } from '../../simulation/collection-plan';
 import { useState } from 'react';
 import type { AppCtx, VehicleProps } from '../app/derive';
 import type { TransferTrip } from '../../shared/types';
+import { useBrakeCrew } from './BrakeCrew';
+import { TransferConsist } from './TransferConsist';
 import { FormationReview } from './FormationReview';
 import { neighbourStations } from '../../simulation/neighbour-stock';
 import { openTrip } from '../../simulation/transfer-depart';
@@ -76,35 +78,33 @@ function DestinationChoice({ ctx, home, value, change }: DestinationProps) {
   );
 }
 
-export function TransferActions({ ctx, vehicle, consist }: VehicleProps) {
+export function TransferActions(props: VehicleProps) {
+  const { ctx, vehicle, consist } = props;
   const { trip, destination, setDestination } = useDestination(ctx, vehicle.id);
+  const crew = useBrakeCrew(trip?.formation.brakemen);
   const [review, setReview] = useState(false);
   const neighbourId = trip?.neighbourId ?? destination;
+  const plan = { trip, neighbourId, destination, setDestination };
+  const active = neighbourId && (!trip || review);
   return (
-    <section className="transfer-actions" aria-label="Übergabeprüfung">
-      {neighbourId && ctx.state.interlockingMode === 'manual' && (
-        <WagonNotePanel {...{ ctx, consist, neighbourId, trip }} />
-      )}
-      {trip && !review ? (
-        <TripStatus ctx={ctx} trip={trip} review={() => setReview(true)} />
-      ) : (
-        <TransferReview
-          {...{
-            ctx,
-            vehicle,
-            consist,
-            trip,
-            neighbourId,
-            destination,
-            setDestination,
-          }}
-        />
-      )}
-    </section>
+    <>
+      <TransferConsist {...props} crew={active ? crew : undefined} />
+      <section className="transfer-actions" aria-label="Übergabeprüfung">
+        {neighbourId && ctx.state.interlockingMode === 'manual' && (
+          <WagonNotePanel {...{ ctx, consist, neighbourId, trip }} />
+        )}
+        {trip && !review ? (
+          <TripStatus ctx={ctx} trip={trip} review={() => setReview(true)} />
+        ) : (
+          <TransferReview {...props} {...plan} brakemen={crew.brakemen} />
+        )}
+      </section>
+    </>
   );
 }
 
 type ReviewProps = VehicleProps & {
+  brakemen: string[];
   trip: TransferTrip | null;
   neighbourId: string;
   destination: string;
@@ -132,9 +132,7 @@ function TransferReview(props: ReviewProps) {
       )}
       {neighbourId && (
         <FormationReview
-          ctx={ctx}
-          consist={consist}
-          neighbourId={neighbourId}
+          {...props}
           onClose={() => ctx.ui.panels.setServiceDialog(null)}
         />
       )}

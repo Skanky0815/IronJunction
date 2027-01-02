@@ -1,6 +1,5 @@
 import { openTrip } from '../../simulation/transfer-depart';
 import { ReturnPlan } from './ReturnForm';
-import { TransferConsist } from './TransferConsist';
 import type { AppCtx } from '../app/derive';
 import { TransferActions } from './TransferActions';
 
@@ -18,10 +17,10 @@ export function TransferDeparture({ ctx }: { ctx: AppCtx }) {
       {trip?.phase === 'arrived' ? (
         <ReturnPlan key={trip.id} {...{ ctx, vehicle, consist, trip }} />
       ) : (
-        <>
-          <TransferConsist {...{ ctx, vehicle, consist }} />
-          <TransferActions key={vehicle.id} {...{ ctx, vehicle, consist }} />
-        </>
+        <TransferActions
+          key={trip?.id ?? vehicle.id}
+          {...{ ctx, vehicle, consist }}
+        />
       )}
     </section>
   );
