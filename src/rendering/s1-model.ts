@@ -4,6 +4,7 @@ import {
   G41,
   G42,
   G51,
+  G54,
   S1,
   G2,
   P1,
@@ -34,6 +35,7 @@ import {
 } from './s1-body';
 import { cabDrop } from './s1-cab';
 import { sandPivot, ostbahnLid } from './g1-fittings';
+import { compoundTenderTrim } from './g54-details';
 import { goodsBody, lifted } from './g51-body';
 import { goodsFrame } from './g51-model';
 import { g1Frame, g1Tender, g1Body, freightShift } from './g1-model';
@@ -72,11 +74,13 @@ export function s1Crew(dx = 0) {
 export { s1Lamp } from './s1-running-anchors';
 const early = (g: SingleLeadingGear) =>
   g === G42 || g === G2 || g === P1 || g === P2 || g === P2M;
-const largeTender = (g: SingleLeadingGear) => g === G41 || g === G51;
+const largeTender = (g: SingleLeadingGear) =>
+  g === G41 || g === G51 || g === G54;
 const shift = (g: SingleLeadingGear) => P32.half - g.half;
 function shuntModel(gear: SingleLeadingGear) {
   if (gear === G42) return 'Preußische G 4.2';
   if (gear === G41) return 'Preußische G 4.1';
+  if (gear === G54) return 'Preußische G 5.4';
   if (gear === G51) return 'Preußische G 5.1';
   if (gear === G2) return 'Preußische G 2';
   if (gear === G1) return 'Preußische G 1';
@@ -122,9 +126,18 @@ function tenderAnchors(g: SingleLeadingGear) {
   return result;
 }
 
+function doorPivot(gear: SingleLeadingGear) {
+  if (gear === G1) return freightShift(chamberHinge);
+  if (gear !== G51 && gear !== G54) return chamberHinge;
+  return point(
+    chamberHinge.x + G51.chamberShift,
+    chamberHinge.y,
+    gear === G54 ? G54.boilerZ : G51.boilerZ,
+  );
+}
 function engineAnchors(gear: SingleLeadingGear) {
   if (gear === G41 || gear === G42) return g41Anchors(gear === G42 ? G42 : G41);
-  const crew = s1Crew(gear === G51 ? G51.cabShift : 0);
+  const crew = s1Crew(gear === G51 || gear === G54 ? G51.cabShift : 0);
   return {
     ...crew,
     'crew:left': crew['crew:fireman'],
@@ -134,17 +147,12 @@ function engineAnchors(gear: SingleLeadingGear) {
     'steam:cylinder:left': { ...gear.cylinder, y: -gear.cylinder.y },
     'steam:cylinder:right': gear.cylinder,
     'steam:valve': gear.valve,
-    'smokebox:hinge':
-      gear === G51
-        ? point(chamberHinge.x + G51.chamberShift, chamberHinge.y, G51.boilerZ)
-        : gear === G1
-          ? freightShift(chamberHinge)
-          : chamberHinge,
+    'smokebox:hinge': doorPivot(gear),
     'fitting:whistle': cabPoint(
       point(
-        gear === G51 ? 0.294 + G51.cabShift : 0.294,
+        gear === G51 || gear === G54 ? 0.294 + G51.cabShift : 0.294,
         0.2,
-        gear === G51 ? 3.7 : 3.7 - cabDrop,
+        gear === G51 || gear === G54 ? 3.7 : 3.7 - cabDrop,
       ),
     ),
     'sand:front': gear.sand,
@@ -199,9 +207,10 @@ function tenderComponents(
   const red = largeTender(gear) || gear === P1 || gear === G2 || gear === G42;
   const parts: Part[] = moving
     ? []
-    : [tenderFrame(base, red, gear === G41 || gear === G42)];
+    : [tenderFrame(base, red, gear === G41 || gear === G42 || gear === G54)];
   if (variant !== 'chassis') {
     parts.push(waterLid(m.water, base), ...tenderDoors(m.tenderDoors, base));
+    if (!moving && gear === G54) parts.push(compoundTenderTrim());
     if (!moving) parts.push(...tenderBody(base, red, largeTender(gear)));
   }
   if (base === gear) return parts;
@@ -210,6 +219,24 @@ function tenderComponents(
     ...p,
     origin: { ...p.origin, x: p.origin.x + dx },
   }));
+}
+function staticFrame(gear: SingleLeadingGear) {
+  return gear === G54
+    ? goodsFrame(G54)
+    : gear === G51
+      ? goodsFrame()
+      : gear === G1
+        ? g1Frame()
+        : s1Frame(gear);
+}
+function staticBody(gear: SingleLeadingGear) {
+  return gear === G54
+    ? goodsBody(G54)
+    : gear === G51
+      ? goodsBody()
+      : gear === G1
+        ? g1Body()
+        : engineBody(gear);
 }
 function components(
   variant: G3Variant,
@@ -227,16 +254,13 @@ function components(
     return labelParts(parts, family);
   }
   if (!moving) {
-    const frame =
-      gear === G51 ? goodsFrame() : gear === G1 ? g1Frame() : s1Frame(gear);
+    const frame = staticFrame(gear);
     parts.push(...frame, ...locoShuntingSteps(shuntModel(gear), 's1', true));
   }
   if (variant !== 'chassis') {
     parts.push(...fittings(gear, m));
     if (!moving) {
-      const body =
-        gear === G51 ? goodsBody() : gear === G1 ? g1Body() : engineBody(gear);
-      parts.push(...body);
+      parts.push(...staticBody(gear));
     }
   }
   parts.push(...tenderComponents(variant, m, moving, gear));
@@ -249,7 +273,11 @@ function fittings(gear: SingleLeadingGear, m: S1Motion) {
       { ...chamberDoor, origin: freightShift(chamberDoor.origin) },
     ];
   const parts = [sandLid(m.sand, gear.sand.x), chamberDoor];
-  return gear === G51 ? parts.map(lifted) : parts;
+  return gear === G54
+    ? parts.map((p) => lifted(p, G54))
+    : gear === G51
+      ? parts.map((p) => lifted(p))
+      : parts;
 }
 const rootOf = (family: SingleFamily) =>
   family === 'p2m' ? 'p2' : family === 'p31m' ? 'p31' : family;
@@ -329,61 +357,22 @@ export function placedS1Parts(
 export const placedS1MovingParts = (angle: number, m: S1Motion, v: G3Variant) =>
   placedS1Parts(angle, v, m, true).filter((p) => p.shapes.length);
 
-export const placedP31Parts = (
-  angle = 0,
-  variant: G3Variant = 'model',
-  m: S1Motion = { rotation: 0 },
-  moving = false,
-) => placedS1Parts(angle, variant, m, moving, 'p31');
-export const placedP31MovingParts = (
-  angle: number,
-  m: S1Motion,
-  v: G3Variant,
-) => placedP31Parts(angle, v, m, true).filter((p) => p.shapes.length);
-export const placedP32Parts = (
-  angle = 0,
-  variant: G3Variant = 'model',
-  m: S1Motion = { rotation: 0 },
-  moving = false,
-) => placedS1Parts(angle, variant, m, moving, 'p32');
-export const placedP32MovingParts = (
-  angle: number,
-  m: S1Motion,
-  v: G3Variant,
-) => placedP32Parts(angle, v, m, true).filter((p) => p.shapes.length);
-export const placedG51Parts: typeof placedP2Parts = (a, v, m, moving) =>
-  placedS1Parts(a, v, m, moving, 'g51');
-export const placedG51MovingParts = (
-  angle: number,
-  m: S1Motion,
-  v: G3Variant,
-) => placedG51Parts(angle, v, m, true).filter((p) => p.shapes.length);
-export const placedG42Parts: typeof placedP2Parts = (a, v, m, moving) =>
-  placedS1Parts(a, v, m, moving, 'g42');
-export const placedG42MovingParts = (
-  angle: number,
-  m: S1Motion,
-  v: G3Variant,
-) => placedG42Parts(angle, v, m, true).filter((p) => p.shapes.length);
-export const placedG41Parts: typeof placedP2Parts = (a, v, m, moving) =>
-  placedS1Parts(a, v, m, moving, 'g41');
-export const placedG41MovingParts = (
-  angle: number,
-  m: S1Motion,
-  v: G3Variant,
-) => placedG41Parts(angle, v, m, true).filter((p) => p.shapes.length);
-export const placedG2Parts: typeof placedP2Parts = (a, v, m, moving) =>
-  placedS1Parts(a, v, m, moving, 'g2');
-export const placedG2MovingParts = (angle: number, m: S1Motion, v: G3Variant) =>
-  placedG2Parts(angle, v, m, true).filter((p) => p.shapes.length);
-export const placedG1Parts: typeof placedP2Parts = (a, v, m, moving) =>
-  placedS1Parts(a, v, m, moving, 'g1');
-export const placedG1MovingParts = (angle: number, m: S1Motion, v: G3Variant) =>
-  placedG1Parts(angle, v, m, true).filter((p) => p.shapes.length);
-export const placedP1Parts: typeof placedP2Parts = (a, v, m, moving) =>
-  placedS1Parts(a, v, m, moving, 'p1');
-export const placedP1MovingParts = (angle: number, m: S1Motion, v: G3Variant) =>
-  placedP1Parts(angle, v, m, true).filter((p) => p.shapes.length);
+function singleAssembly(family: SingleFamily) {
+  const parts: typeof placedP2Parts = (a, v, m, moving) =>
+    placedS1Parts(a, v, m, moving, family);
+  const movingParts = (a: number, m: S1Motion, v: G3Variant) =>
+    parts(a, v, m, true).filter((p) => p.shapes.length);
+  return [parts, movingParts] as const;
+}
+export const [placedG51Parts, placedG51MovingParts] = singleAssembly('g51');
+export const [placedG54Parts, placedG54MovingParts] = singleAssembly('g54');
+export const [placedG41Parts, placedG41MovingParts] = singleAssembly('g41');
+export const [placedG42Parts, placedG42MovingParts] = singleAssembly('g42');
+export const [placedG2Parts, placedG2MovingParts] = singleAssembly('g2');
+export const [placedG1Parts, placedG1MovingParts] = singleAssembly('g1');
+export const [placedP1Parts, placedP1MovingParts] = singleAssembly('p1');
+export const [placedP31Parts, placedP31MovingParts] = singleAssembly('p31');
+export const [placedP32Parts, placedP32MovingParts] = singleAssembly('p32');
 export const placedP2Parts = (
   angle = 0,
   variant: G3Variant = 'model',

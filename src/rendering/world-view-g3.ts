@@ -3,7 +3,20 @@ import { hasG12Chassis, g12Region } from '../shared/g12-family';
 import { g12Extension } from '../shared/g12-geometry';
 import { g12 } from './g12-spec';
 import { createGameG12, gameG12Drawing } from './g12-drawing';
-import { S1, P31, G1, G2, G41, G42, G51, P1, P2, P2M, P32 } from '../shared/s1-geometry';
+import {
+  S1,
+  P31,
+  G1,
+  G2,
+  G41,
+  G42,
+  G51,
+  G54,
+  P1,
+  P2,
+  P2M,
+  P32,
+} from '../shared/s1-geometry';
 import {
   P41,
   VIIIV1,
@@ -30,6 +43,7 @@ import {
   createG41,
   createG42,
   createG51,
+  createG54,
   createP1,
   createP2,
   createP2M,
@@ -126,6 +140,7 @@ const modelKeys = {
   'Preußische G 4.1': 'g41',
   'Preußische G 4.2': 'g42',
   'Preußische G 5.1': 'g51',
+  'Preußische G 5.4': 'g54',
   'Preußische P 1': 'p1',
   'Preußische P 2': 'p2',
   'Mecklenburgische P 2': 'p2m',
@@ -174,6 +189,7 @@ const models = {
   g41: { draw: createG41, radius: G41.radius },
   g42: { draw: createG42, radius: G42.radius },
   g51: { draw: createG51, radius: G51.radius },
+  g54: { draw: createG54, radius: G54.radius },
   p1: { draw: createP1, radius: P1.radius },
   p2: { draw: createP2, radius: P2.radius },
   p32: { draw: createP32, radius: P32.radius },

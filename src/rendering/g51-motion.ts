@@ -1,6 +1,6 @@
 import { t11CrossheadShoe } from './t11-crosshead';
 import { G3_CROSSHEAD } from './g3-motion';
-import { G41, G42, type SingleLeadingGear } from '../shared/s1-geometry';
+import { G41, G42, G54, type SingleLeadingGear } from '../shared/s1-geometry';
 import { G3 as c, g3Part } from './g3-spec';
 import { point } from './modular/assembly';
 import { tube, box } from './platform-primitives';
@@ -15,7 +15,11 @@ export function goodsPoints(s: number, rotation: number, g: SingleLeadingGear) {
     point(x + dx, s * 1.01, g.radius + dz),
   );
   const shoe = point(
-    drive.x + Math.sqrt((g === G41 || g === G42 ? 2.1 : 2.02) ** 2 - dz ** 2),
+    drive.x +
+      Math.sqrt(
+        (g === G41 || g === G42 ? 2.1 : g === G54 ? 1.945 : 2.02) ** 2 -
+          dz ** 2,
+      ),
     s * 1.14,
     g.radius,
   );
@@ -42,7 +46,11 @@ export function goodsRods(s: number, rotation: number, g: SingleLeadingGear) {
       ...flutedRod({ ...drive, y }, shoe, s, 0.069, c.gearSteel),
       tube(
         shoe,
-        point(g === G41 || g === G42 ? g.front - 1.344 : 4.88, y, g.radius),
+        point(
+          g === G41 || g === G42 ? g.front - 1.344 : g === G54 ? 4.49 : 4.88,
+          y,
+          g.radius,
+        ),
         0.038,
         c.gearSteel,
       ),

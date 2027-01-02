@@ -1,7 +1,8 @@
-import { G51 as g, S1 } from '../shared/s1-geometry';
+import { G51, G54, S1 } from '../shared/s1-geometry';
 import { G3 as c, g3Part } from './g3-spec';
 import { point, type Part } from './modular/assembly';
 import { box, tube } from './platform-primitives';
+import { compoundCabSide, compoundFloor, compoundFront } from './g54-details';
 import { cabDeck } from './g51-model';
 import { uprightRevolve, sidePrism } from './g3-shapes';
 import { g3CabFront } from './g3-cab-front';
@@ -20,18 +21,22 @@ import {
   pump,
 } from './s1-body';
 
+const g = G51;
 const sides = [-1, 1];
-const rise = g.boilerZ - 2;
-const drop = 2.17 - g.boilerZ;
+
 const shiftCab = (p: Part) => ({
   ...p,
   origin: { ...p.origin, x: p.origin.x + g.cabShift },
 });
-export function lifted(part: Part) {
+export function lifted(part: Part, g = G51) {
   const dx = part.id.includes('smokebox') ? g.chamberShift : 0;
   return {
     ...part,
-    origin: point(part.origin.x + dx, part.origin.y, part.origin.z + rise),
+    origin: point(
+      part.origin.x + dx,
+      part.origin.y,
+      part.origin.z + g.boilerZ - 2,
+    ),
   };
 }
 
@@ -97,13 +102,15 @@ function cabLining(s: number) {
     0.048,
   );
 }
-function cab() {
+function cab(g = G51) {
   const top = point(0.266 + g.cabShift, 0, 0.04);
   return [
-    ...sides.map(cabSide).map(shiftCab),
+    ...(g === G54
+      ? sides.map(compoundCabSide)
+      : sides.map(cabSide).map(shiftCab)),
     g3Part('cab-front', g3CabFront(), 'engine', top),
-    g3Part('cab-roof', roof(-2.24), 'engine', top),
-    cabFloor(),
+    g3Part('cab-roof', roof(g === G54 ? -2.17 : -2.24), 'engine', top),
+    g === G54 ? compoundFloor() : cabFloor(g),
     g3Part('whistle', [
       tube(point(0.24, 0.2, 2.53), point(0.24, 0.2, 3.74), 0.03, c.brass),
       tube(point(0.24, 0.2, 3.52), point(0.24, 0.2, 3.74), 0.06, c.brass),
@@ -119,7 +126,7 @@ function cab() {
   ];
 }
 
-function cabFloor() {
+function cabFloor(g = G51) {
   return g3Part('cab-floor', [
     box(g.joint, -1.31, 1.108, 0.98, 2.62, 0.082, c.red),
     box(
@@ -143,15 +150,15 @@ function cabFloor() {
     ),
   ]);
 }
-function boiler() {
+function boiler(g = G51) {
   const at = (x: number) => point(x, 0, g.boilerZ);
   return g3Part('boiler', [
     tube(at(1.95), at(5.81), 0.69, c.green),
     ...[1.99, 2.95, 4.35, 5.76].flatMap((x) => ruhrBand(at, x, 0.704)),
     tube(at(5.81), at(6.79), 0.72, c.black),
     tube(at(6.77), at(6.81), 0.74, c.black),
-    box(5.94, -0.58, 1.18, 0.85, 1.16, 0.46, c.black),
-    box(2.84, -0.54, 1.14, 0.135, 1.08, 0.23, c.red),
+    box(5.94, -0.58, 1.18, 0.85, 1.16, g.boilerZ - 1.57, c.black),
+    box(2.84, -0.54, 1.14, 0.135, 1.08, g.boilerZ - 1.8, c.red),
     box(0.52, -0.42, 0.44, 1.43, 0.84, 0.96, c.black),
     ...firebox(
       -0.15 + g.cabShift,
@@ -224,17 +231,20 @@ function bell() {
     ),
   );
 }
-function topFittings() {
+function topFittings(g = G51) {
   return [
-    ...[stack(), dome(), bell()].map((p) => ({
+    ...(g === G54 ? [compoundFront()] : []),
+    ...[stack(), dome(), ...(g === G54 ? [] : [bell()])].map((p) => ({
       ...p,
-      origin: point(0, 0, -drop),
+      origin: point(0, 0, g.boilerZ - 2.17),
     })),
-    { ...sandBox(), origin: point(g.sand.x - S1.sand.x, 0, rise) },
+    { ...sandBox(), origin: point(g.sand.x - S1.sand.x, 0, g.boilerZ - 2) },
   ];
 }
 
-function lines(s: number) {
+function lines(s: number, g = G51) {
+  const drop = 2.17 - g.boilerZ;
+  const deck = g === G54 ? 1.56 : 1.32;
   const p = (x: number, z: number, y = 0.72) => point(x, s * y, z - drop);
   return [
     tube(p(0.44 + g.cabShift, 2.64), p(5.8, 2.64), 0.023, c.green),
@@ -245,8 +255,17 @@ function lines(s: number) {
     tube(p(3.55, 2.21), p(3.76, 2.72, 0.49), 0.024, c.green),
     tube(p(3.76, 2.72, 0.49), p(3.85, 2.94, 0.298), 0.024, c.green),
     tube(p(g.sand.x, 2.965, 0.31), p(2.94, 2.5), 0.024, c.green),
-    tube(p(2.94, 2.5), p(3.25, 1.32 + drop), 0.024, c.green),
-    tube(p(3.25, 1.32 + drop), p(3.25, 0.19 + drop), 0.024, c.red),
+    tube(p(2.94, 2.5), p(3.25, deck + drop), 0.024, c.green),
+    tube(p(3.25, deck + drop), p(3.25, 0.19 + drop), 0.024, c.red),
+    ...(g === G54 ? [] : lowerLines(p, drop)),
+  ];
+}
+
+function lowerLines(
+  p: (x: number, z: number, y: number) => ReturnType<typeof point>,
+  drop: number,
+) {
+  return [
     tube(
       p(0.48, 1.51 + drop, 0.85),
       p(4.51, 1.51 + drop, 0.85),
@@ -258,7 +277,6 @@ function lines(s: number) {
     ),
   ];
 }
-
 function casing(s: number) {
   const y = s * 1.08;
   return [
@@ -271,20 +289,23 @@ function casing(s: number) {
   ];
 }
 
-export function goodsBody() {
+export function goodsBody(g = G51) {
   return [
-    ...cab(),
-    boiler(),
-    shiftCab(lifted(backhead(true))),
-    ...topFittings(),
-    ...chamber.filter((p) => p !== chamberDoor).map(lifted),
+    ...cab(g),
+    boiler(g),
+    shiftCab(lifted(backhead(true), g)),
+    ...topFittings(g),
+    ...chamber.filter((p) => p !== chamberDoor).map((p) => lifted(p, g)),
     g3Part(
       'pump',
       [...pump(), box(4.865, 0.57, 1.58, 0.15, 0.43, 0.115, c.black)],
       'engine',
-      point(-3.26, 0, 0.115),
+      point(g === G54 ? -3.68 : -3.26, 0, g === G54 ? 0.03 : 0.115),
     ),
-    g3Part('feed-pipes', sides.flatMap(lines)),
-    g3Part('cylinder-feed', sides.flatMap(casing)),
+    g3Part(
+      'feed-pipes',
+      sides.flatMap((s) => lines(s, g)),
+    ),
+    ...(g === G54 ? [] : [g3Part('cylinder-feed', sides.flatMap(casing))]),
   ];
 }

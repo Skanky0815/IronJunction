@@ -98,6 +98,7 @@ export function cityNumber(
   if (key === 'g41') return 'G 4.1 · ' + (4104 + offset);
   if (key === 'g42') return 'G 4.2 · ' + (4105 + offset);
   if (key === 'g51') return 'G 5.1 · ' + (4107 + offset);
+  if (key === 'g54') return 'G 5.4 · ' + (4110 + offset);
   if (key === 'g1') return 'G 1 · ' + (4101 + offset);
   if (key === 'g71') return 'G 7.1 · ' + (4419 + offset);
   if (key === 'g72') return 'G 7.2 · ' + (4112 + offset);

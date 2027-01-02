@@ -22,7 +22,19 @@ import { dxiServicePoints } from './dxi-geometry';
 import { ptlEntries, ptlServicePoints } from './ptl-geometry';
 import { s36ServicePoints } from './s36-geometry';
 import { t18Entries, t18ServicePoints } from './t18-geometry';
-import { s1ServicePoints, G1, G2, G41, G42, G51, P1, P2, P2M, P32 } from './s1-geometry';
+import {
+  s1ServicePoints,
+  G1,
+  G2,
+  G41,
+  G42,
+  G51,
+  G54,
+  P1,
+  P2,
+  P2M,
+  P32,
+} from './s1-geometry';
 import { s3ServicePoints } from './s3-geometry';
 import { g10lServicePoints } from './g10l-geometry';
 import { earlyServicePoints, g12ServicePoints } from './g12-geometry';
@@ -120,6 +132,7 @@ const COAL_ANCHORS: Readonly<Record<string, readonly ServiceAnchor[]>> = {
   'Preußische G 4.1': s1ServicePoints('coal', G41),
   'Preußische G 4.2': s1ServicePoints('coal', G42),
   'Preußische G 5.1': s1ServicePoints('coal', G51),
+  'Preußische G 5.4': s1ServicePoints('coal', G54),
   'Preußische P 1': s1ServicePoints('coal', P1),
   'Preußische P 2': s1ServicePoints('coal', P2),
   'Mecklenburgische P 2': s1ServicePoints('coal', P2M),

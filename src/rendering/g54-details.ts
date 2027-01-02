@@ -1,0 +1,244 @@
+import { G54 as g } from '../shared/s1-geometry';
+import { G3 as c, g3Part } from './g3-spec';
+import { point } from './modular/assembly';
+import { box, tube, surface } from './platform-primitives';
+import { sidePrism } from './g3-shapes';
+import { windowCorners } from './s1-cab';
+import { CAB_FLOOR } from './cab-interior';
+import { CAB_GLASS_ALPHA } from './p8-cab-front';
+import { panelContour } from './prussian-panel';
+import { cabDeck } from './g51-model';
+import { squareHandleLamp } from './loco-lamp-shapes';
+
+const rear = -1.31,
+  front = 0.446 + g.cabShift;
+const sill = 2.38,
+  head = 3.305,
+  span = 0.396;
+const left = -1.153,
+  right = -0.571;
+
+export function compoundFloor() {
+  const length = front - g.joint;
+  const edge = (s: number) =>
+    box(
+      g.joint,
+      s * 1.287 - 0.023,
+      1.16,
+      rear - g.joint,
+      0.046,
+      0.014,
+      c.black,
+    );
+  return g3Part('cab-floor', [
+    box(g.joint, -1.304, 1.102, length, 2.608, 0.058, c.red),
+    box(g.joint, -1.264, 1.16, length, 2.528, 0.014, CAB_FLOOR, 'timber'),
+    ...[-1, 1].map(edge),
+    ...[-1, 1].flatMap(floorSkirt),
+  ]);
+}
+
+function floorSkirt(s: number) {
+  const rim = [[rear, 1.16], ...cabDeck.slice(1), [front, 1.32]];
+  return rim.slice(1).flatMap(([x, z], i) => {
+    const [a, b] = rim[i];
+    return sidePrism(
+      [
+        [a, 1.158],
+        [x, 1.158],
+        [x, z],
+        [a, b],
+      ],
+      s * 1.287 + 0.023,
+      s * 1.287 - 0.023,
+      c.red,
+    );
+  });
+}
+
+function lowerPanel(s: number) {
+  const bottom = [[rear, 1.16], ...cabDeck.slice(1), [front, 1.32]];
+  return bottom.slice(1).flatMap(([x, z], i) => {
+    const [a, b] = bottom[i];
+    return sidePrism(
+      [
+        [a, b],
+        [x, z],
+        [x, sill],
+        [a, sill],
+      ],
+      s * 1.33 + 0.02,
+      s * 1.33 - 0.02,
+      c.green,
+    );
+  });
+}
+
+export function compoundCabSide(s: number) {
+  const y = s * 1.33;
+  const post = (x: number, end: number) =>
+    box(x, y - 0.02, sill, end - x, 0.04, head - sill, c.green);
+  return g3Part('cab-side:' + s, [
+    ...lowerPanel(s),
+    post(rear, left),
+    post(left + span, right),
+    post(right + span, front),
+    box(rear, y - 0.02, head, front - rear, 0.04, 3.49 - head, c.green),
+    ...[left, right].flatMap((x) =>
+      windowCorners(x, s, false, head, sill, span),
+    ),
+    {
+      ...box(right, y - 0.005, sill, span, 0.01, head - sill, c.glass),
+      alpha: CAB_GLASS_ALPHA,
+    },
+    ...trim(y),
+    ...cabContour(s),
+    ...cabSteps(s),
+  ]);
+}
+
+function trim(y: number) {
+  return [
+    box(
+      rear - 0.01,
+      y - 0.031,
+      2.25,
+      front - rear + 0.02,
+      0.062,
+      0.039,
+      c.greenLight,
+    ),
+    tube(point(rear, y, 1.23), point(rear, y, 2.27), 0.022, c.black),
+    ...sidePrism(
+      [
+        [rear, 3.22],
+        [rear, 3.48],
+        [-1.56, 3.48],
+        [-1.41, 3.43],
+        [-1.34, 3.36],
+      ],
+      y + 0.02,
+      y - 0.02,
+      c.green,
+    ),
+  ];
+}
+function cabContour(s: number) {
+  return panelContour(
+    [
+      [-1.205, 1.27],
+      [-0.84, 1.27],
+      [-0.73, 1.29],
+      [-0.53, 1.41],
+      [-0.44, 1.43],
+      [0.022, 1.43],
+      [0.022, 2.155],
+      [-1.205, 2.155],
+    ],
+    s * 1.355,
+    0.048,
+  );
+}
+function cabSteps(s: number) {
+  const y = s * 1.19;
+  return [
+    ...[-1.55, -0.97].map((x) =>
+      box(x, y - 0.03, 0.655, 0.046, 0.06, 0.5, c.red),
+    ),
+    ...[0.64, 0.89].map((z) =>
+      box(-1.59, y - 0.137, z, 0.72, 0.274, 0.046, c.red),
+    ),
+    tube(
+      point(-1.49, s * 0.68, 0.931),
+      point(-0.88, s * 0.68, 0.931),
+      0.118,
+      c.red,
+    ),
+  ];
+}
+
+function runningPipe(s: number) {
+  const p = (x: number, y: number, z: number) => point(x, s * y, z);
+  const pipe = [
+    p(5.3, 1.045, 1.132),
+    p(5.65, 0.976, 1.17),
+    p(6.033, 0.779, 1.33),
+    p(6.19, 0.46, 1.558),
+  ];
+  return [
+    ...pipe.slice(1).map((b, i) => tube(pipe[i], b, 0.099, c.red)),
+    tube(p(0.13, 0.77, 2.269), p(2.33, 0.901, 1.804), 0.036, c.green),
+    tube(p(2.33, 0.901, 1.804), p(2.46, 0.901, 1.56), 0.035, c.green),
+    tube(p(0.86, 0.59, 2.113), p(0.86, 0.831, 2.113), 0.027, c.green),
+    tube(p(4.09, 0.63, 2.18), p(4.48, 0.776, 2.128), 0.038, c.green),
+    tube(p(4.48, 0.776, 2.128), p(4.5, 0.776, 1.68), 0.047, c.green),
+  ];
+}
+
+function pilotCover(s: number) {
+  const at = (i: number, y: number) => {
+    const a = 0.41 + (i * (Math.PI - 0.82)) / 12;
+    return point(
+      g.leading + 0.61 * Math.cos(a),
+      s * y,
+      0.5 + 0.61 * Math.sin(a),
+    );
+  };
+  return Array.from({ length: 12 }, (_, i) => {
+    const strip = [
+      at(i, 0.64),
+      at(i, 0.928),
+      at(i + 1, 0.928),
+      at(i + 1, 0.64),
+    ];
+    return surface(s > 0 ? strip : strip.reverse(), c.red);
+  });
+}
+
+function driverReservoir() {
+  const at = (x: number) => point(x, 0.708, g.boilerZ + 0.474);
+  return [
+    tube(at(5.925), at(6.595), 0.139, c.black),
+    ...[5.95, 6.535].flatMap((x) => [
+      tube(at(x), at(x + 0.034), 0.151, c.black),
+      box(x, 0.414, g.boilerZ + 0.316, 0.034, 0.309, 0.045, c.black),
+    ]),
+    tube(at(5.925), at(5.801), 0.029, c.black),
+    tube(at(5.801), point(5.655, 0.72, g.boilerZ + 0.47), 0.027, c.green),
+    tube(at(6.595), at(6.676), 0.026, c.black),
+  ];
+}
+
+export function compoundFront() {
+  return g3Part('front-details', [
+    ...driverReservoir(),
+    ...[-1, 1].flatMap((s) => [...runningPipe(s), ...pilotCover(s)]),
+    box(6.707, -0.065, g.boilerZ + 0.592, 0.273, 0.13, 0.051, c.black),
+    ...squareHandleLamp(6.93, 0, g.boilerZ + 0.882, 0.105),
+    tube(
+      point(0.39, 0, g.boilerZ + 0.645),
+      point(0.39, 0, g.boilerZ + 0.855),
+      0.188,
+      c.green,
+    ),
+    box(0.257, -0.181, g.boilerZ + 0.853, 0.277, 0.362, 0.043, c.black),
+  ]);
+}
+
+export function compoundTenderTrim() {
+  return g3Part(
+    'tender-trim',
+    [-1, 1].flatMap((s) => [
+      box(-6.62, s * 1.31 - 0.045, 2.715, 4.548, 0.09, 0.049, c.greenLight),
+      ...[-5.65, -4.32, -2.99].map((x) =>
+        tube(
+          point(x, s * 1.285, 2.742),
+          point(x + 0.08, s * 1.285, 2.883),
+          0.022,
+          c.black,
+        ),
+      ),
+    ]),
+    'tender',
+  );
+}

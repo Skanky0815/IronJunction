@@ -10,7 +10,20 @@ import { XVIIIH } from '../../shared/xviiih-geometry';
 import { BAY55 } from '../../shared/bay55-geometry';
 import { G34H } from '../../shared/g34h-geometry';
 import { P35N } from '../../shared/p35n-geometry';
-import { P31, G41, G42, G51, G2, G1, P1, P2, P2M, P32, S1 } from '../../shared/s1-geometry';
+import {
+  P31,
+  G41,
+  G42,
+  G51,
+  G54,
+  G2,
+  G1,
+  P1,
+  P2,
+  P2M,
+  P32,
+  S1,
+} from '../../shared/s1-geometry';
 import { p42Entries } from '../../shared/p42-family';
 import {
   S3,
@@ -131,6 +144,7 @@ const layouts = new Map<string, readonly number[]>([
   ['Preußische G 4.1', [...G41.tenderAxles, ...G41.drivers]],
   ['Preußische G 4.2', [...G42.tenderAxles, ...G42.drivers]],
   ['Preußische G 5.1', [...G51.tenderAxles, ...G51.drivers, G51.leading]],
+  ['Preußische G 5.4', [...G54.tenderAxles, ...G54.drivers, G54.leading]],
   ['Preußische G 2', [...G2.tenderAxles, G2.trailing, ...G2.drivers]],
   ['Preußische G 1',[...G1.tenderAxles,...G1.drivers]],
   [G80.model, [...G80.axles, ...G80.drivers].map((x) => x + G80.shift)],

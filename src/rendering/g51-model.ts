@@ -1,4 +1,4 @@
-import { G51 as g } from '../shared/s1-geometry';
+import { G51 as g, G54 } from '../shared/s1-geometry';
 import { G3 as c, g3Part } from './g3-spec';
 import { point } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
@@ -8,6 +8,7 @@ import { ends } from './g3-frame';
 import { ruhrBand } from './p1-lining';
 import { flatRod } from './flat-rod';
 import { sidePrism } from './g3-shapes';
+import { compoundFrame } from './g54-gear';
 const sides = [-1, 1];
 function pilot(s: number) {
   const x = g.leading,
@@ -64,7 +65,15 @@ function cylinder(s: number) {
     tube(at(5.44), { ...g.cylinder, y: s * 1.14 }, 0.032, c.brass),
   ]);
 }
-export function goodsFrame() {
+export function goodsFrame(gear = g) {
+  if (gear === G54)
+    return [
+      ...compoundFrame(),
+      g3Part(
+        'running-board',
+        sides.flatMap((s) => walkway(s, highDeck)),
+      ),
+    ];
   return [
     g3Part('frame', [
       ...axles(g.drivers, g.radius),
@@ -102,20 +111,50 @@ const deck = [
   [g.front - 0.08, 1.19],
 ];
 
-function walkway(s: number) {
-  const at = (i: number, y: number, dz = 0) =>
-    point(deck[i][0], s * y, deck[i][1] + dz);
+const highDeck = [
+  [G54.joint, 1.16],
+  ...cabDeck.slice(1),
+  [0.446 + G54.cabShift, 1.32],
+  [1.47, 1.32],
+  [1.51, 1.36],
+  [1.51, 1.52],
+  [1.56, 1.56],
+  [4.24, 1.56],
+  [4.3, 1.58],
+  [4.37, 1.68],
+  [6.58, 1.68],
+  [6.58, 1.43],
+  [6.63, 1.39],
+  [6.75, 1.39],
+  [6.75, 1.23],
+  [6.79, 1.19],
+  [G54.front - 0.01, 1.19],
+];
+function lowerEdge(path: number[][], i: number, s: number) {
+  const [x, z] = path[i];
+  const next = path[i + 1],
+    prev = path[i - 1];
+  const dx =
+    next?.[0] === x
+      ? Math.sign(next[1] - z)
+      : prev?.[0] === x
+        ? Math.sign(z - prev[1])
+        : 0;
+  return point(x + dx * 0.058, s * 1.367, z - 0.058);
+}
+function insideWidth(i: number, path: number[][]) {
+  const start = path === highDeck ? cabDeck.length : cabDeck.length - 1;
+  if (i < start) return 1.304;
+  return i === start ? 0.604 : 0.515;
+}
+function walkway(s: number, path = deck) {
+  const at = (i: number, y: number) => point(path[i][0], s * y, path[i][1]);
   const face = (points: ReturnType<typeof point>[], color: number) =>
     surface(s > 0 ? points : points.reverse(), color);
   return [
-    ...deck.slice(1).flatMap((_, i) => {
+    ...path.slice(1).flatMap((_, i) => {
       const j = i + 1;
-      const inside =
-        i < cabDeck.length - 1
-          ? 1.304
-          : i === cabDeck.length - 1
-            ? 0.604
-            : 0.515;
+      const inside = insideWidth(i, path);
       return [
         face(
           [at(i, 1.367), at(i, inside), at(j, inside), at(j, 1.367)],
@@ -125,13 +164,20 @@ function walkway(s: number) {
           [
             at(i, 1.367),
             at(j, 1.367),
-            at(j, 1.367, -0.058),
-            at(i, 1.367, -0.058),
+            lowerEdge(path, j, s),
+            lowerEdge(path, i, s),
           ],
           c.red,
         ),
       ];
     }),
-    box(4.76, s * 1.08 - 0.238, 1.19, 1.14, 0.476, 0.13, c.black),
+    ...supports(s, path),
+  ];
+}
+function supports(s: number, path: number[][]) {
+  return [
+    ...(path === deck
+      ? [box(4.76, s * 1.08 - 0.238, 1.19, 1.14, 0.476, 0.13, c.black)]
+      : [box(4.5, s * 1.14 - 0.23, 1.407, 0.82, 0.46, 0.222, c.black)]),
   ];
 }

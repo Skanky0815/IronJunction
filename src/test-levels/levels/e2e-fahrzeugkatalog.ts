@@ -23,6 +23,7 @@ import { level as g1 } from './g1';
 import { level as g2 } from './g2';
 import { level as g41 } from './g41';
 import { level as g42 } from './g42';
+import { level as g54 } from './g54';
 import { level as g51 } from './g51';
 import { level as p10 } from './p10';
 import { level as p7 } from './p7';
@@ -124,6 +125,7 @@ const locomotives = (): LevelSection[] => [
   { key: 'g2', build: g2.build },
   { key: 'g41', build: g41.build },
   { key: 'g42', build: g42.build },
+  { key: 'g54', build: g54.build },
   { key: 'g51', build: g51.build },
   { key: 'g81', build: g81Curve.build },
   { key: 'bay55', build: () => parkedBavarian(BAY55.model, 'bay55-5801') },

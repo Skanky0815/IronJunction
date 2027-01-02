@@ -229,6 +229,7 @@ function labDrawing(asset: LabAsset) {
   if (definition(asset.kind).object?.type === 'g41') return single.createG41;
   if (definition(asset.kind).object?.type === 'g42') return single.createG42;
   if (definition(asset.kind).object?.type === 'g51') return single.createG51;
+  if (definition(asset.kind).object?.type === 'g54') return single.createG54;
   if (definition(asset.kind).object?.type === 'p1') return single.createP1;
   if (definition(asset.kind).object?.type === 'p2') return single.createP2;
   if (definition(asset.kind).object?.type === 'p32') return single.createP32;

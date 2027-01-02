@@ -121,6 +121,14 @@ describe('Klänge der Dampflok', () => {
       audibleLocos(state, cabEars(eye, 0)).find((v) => v.id === id)?.beatMeters,
     ).toBeCloseTo(Math.PI * 0.67);
   });
+  it('gibt der G 5.4 zwei Auspuffschläge je Radumdrehung', () => {
+    const { state, id } = standingLoco();
+    state.vehicles[id].model = 'Preußische G 5.4';
+    const eye = vehiclePoses(state).find((p) => p.id === id)!;
+    expect(
+      audibleLocos(state, cabEars(eye, 0)).find((v) => v.id === id)?.beatMeters,
+    ).toBeCloseTo(Math.PI * 0.675);
+  });
   it('verkürzt die Dampfschläge beim Anfahren in vier Stufen', () => {
     const takes = exhaustTakes('express');
     const gaps = [0.8, 0.4, 0.26, 0.16];

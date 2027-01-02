@@ -244,6 +244,31 @@ export const G51 = {
   chimney: { x: 6.206, y: 0, z: goodsBoiler + 1.96 },
   valve: { ...S1.valve, x: 0.41, z: goodsBoiler + 1.09 },
 };
+const boiler54 = 1.56 + 0.69;
+const half54 = 16.168 / 2;
+const offset54 = G51.half - half54;
+export const G54 = {
+  ...G51,
+  layout: "1'C n2v",
+  length: 2 * half54,
+  half: half54,
+  front: half54 - 0.65,
+  rear: 0.65 - half54,
+  joint: G51.joint + offset54,
+  tenderFront: G51.tenderFront + offset54,
+  tenderCenter: G51.tenderCenter + offset54,
+  tenderAxles: G51.tenderAxles.map((x) => x + offset54),
+  water: { ...G51.water, x: G51.water.x + offset54 },
+  coal: { ...G51.coal, x: G51.coal.x + offset54 },
+  drivers: [0.255, 1.93, 3.605],
+  leading: 6.255,
+  cylinders: [0.5, 0.75],
+  cylinder: { x: 4.98, y: 1.14, z: 0.22 },
+  boilerZ: boiler54,
+  chimney: { ...G51.chimney, z: boiler54 + 1.96 },
+  sand: { ...G51.sand, z: boiler54 + 0.98 },
+  valve: { ...G51.valve, z: boiler54 + 1.09 },
+};
 const g41Half = 15.508 / 2;
 const g41Shift = S1.half - g41Half;
 export const G41 = {
@@ -303,6 +328,7 @@ export const singleLeading = {
   g42: G42,
   g41: G41,
   g51: G51,
+  g54: G54,
   g2: G2,
   g1: G1,
   p31m: P31M,

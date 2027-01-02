@@ -9,6 +9,7 @@ import {
   G41,
   G42,
   G51,
+  G54,
   P1,
   P2,
   P2M,
@@ -85,6 +86,7 @@ type Model =
   | 'g41'
   | 'g42'
   | 'g51'
+  | 'g54'
   | 'p1'
   | 'p2'
   | 'p2m'
@@ -130,6 +132,7 @@ const extents = {
   g41: singleExtent(G41),
   g42: singleExtent(G42),
   g51: singleExtent(G51),
+  g54: singleExtent(G54),
   p1: singleExtent(P1),
   p2: singleExtent(P2),
   p2m: singleExtent(P2M),

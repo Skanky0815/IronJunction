@@ -26,4 +26,9 @@ export const earlyGoodsServices: Record<string, ServiceClass> = {
     tractiveEffort: 90,
     info: 'Die G 5.1 zieht Nah- und Eilgüterzüge, Übergaben und Personenzüge bis 65 km/h. Im Tender führt sie 12.000 Liter Wasser und 5 t Kohle mit.',
   },
+  'G 5.4': {
+    categories: ['Eg', 'Ng', 'Üb', 'P', 'Lz'],
+    tractiveEffort: 103,
+    info: 'Die G 5.4 zieht Nah- und Eilgüterzüge, Übergaben und Personenzüge bis 65 km/h. Im Tender führt sie 12.000 Liter Wasser und 5 t Kohle mit.',
+  },
 };

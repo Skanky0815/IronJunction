@@ -2,6 +2,7 @@ import { bisselFrame } from './p1-bissel';
 import { ruhrBand, ruhrWheelPanel } from './p1-lining';
 import { marschRunningGear } from './g2-running';
 import { goodsRods, goodsPoints } from './g51-motion';
+import { outsideGear } from './g54-gear';
 import { insideGear } from './s1-inside-gear';
 import { compoundBoard, compoundCylinder } from './p32-compound';
 import {
@@ -10,6 +11,7 @@ import {
   G41,
   G42,
   G51,
+  G54,
   G2,
   P1,
   P2M,
@@ -27,6 +29,7 @@ import { flutedRod } from './p8-running-gear';
 import { sidePrism } from './g3-shapes';
 import { ends } from './g3-frame';
 
+const redFrames = new Set<SingleLeadingGear>([P1, G1, G2, G41, G42, G51, G54]);
 const S1_REST = -1.65;
 
 export function s1Wheels(
@@ -45,7 +48,7 @@ export function s1Wheels(
         (phase * g.radius) / r,
         !moving,
         driven
-          ? g === G1 || g === G41 || g === G42 || g === G51
+          ? g === G1 || g === G41 || g === G42 || g === G51 || g === G54
             ? 14
             : g === P1 || g === G2
               ? 16
@@ -62,7 +65,7 @@ export function s1Wheels(
     ...g.tenderAxles.flatMap((x) => wheel(x, g.tenderRadius, 'tender')),
     ...[-1, 1].flatMap((s) => [
       ...rods(s, rotation, g),
-      insideGear(s, phase, g),
+      g === G54 ? outsideGear(s, phase) : insideGear(s, phase, g),
     ]),
   ];
 }
@@ -72,7 +75,7 @@ export function s1RodPoints(
   phase: number,
   g: SingleLeadingGear = S1,
 ) {
-  if (g === G51 || g === G41 || g === G42)
+  if (g === G51 || g === G54 || g === G41 || g === G42)
     return goodsPoints(s, phase + S1_REST, g);
   const rotation = phase + S1_REST;
   const a = g81Phase(s, rotation),
@@ -92,7 +95,7 @@ export function s1RodPoints(
 }
 
 function rods(s: number, rotation: number, g: SingleLeadingGear) {
-  if (g === G51 || g === G41 || g === G42)
+  if (g === G51 || g === G54 || g === G41 || g === G42)
     return goodsRods(s, rotation + S1_REST, g);
   const { rear, pin, shoe } = s1RodPoints(s, rotation, g);
   const y = shoe.y,
@@ -154,7 +157,7 @@ function cylinders(s: number, g: SingleLeadingGear) {
 export function splasher(x: number, s: number, g: SingleLeadingGear) {
   const r = g.radius + 0.08;
   const start = Math.asin(
-    ((g === G2 ? 1.33 : g === G51 ? 1.31 : 1.22) - g.radius) / r,
+    ((g === G2 ? 1.33 : g === G51 || g === G54 ? 1.31 : 1.22) - g.radius) / r,
   );
   const arc = Array.from({ length: 19 }, (_, i) => {
     const a = start + (i * (Math.PI - 2 * start)) / 18;
@@ -280,9 +283,7 @@ export function brakes(s: number, g: SingleLeadingGear) {
         0.08,
         0.18,
         0.4,
-        g === P1 || g === G1 || g === G2 || g === G41 || g === G42 || g === G51
-          ? c.red
-          : c.black,
+        redFrames.has(g) ? c.red : c.black,
       ),
     ]),
   ];
@@ -334,9 +335,7 @@ export function driverSprings(s: number, g: SingleLeadingGear) {
         1.02 - i * 0.16,
         0.13,
         0.04,
-        g === P1 || g === G1 || g === G2 || g === G41 || g === G42 || g === G51
-          ? c.red
-          : c.darkRed,
+        redFrames.has(g) ? c.red : c.darkRed,
       ),
     ),
     box(x - 0.075, y - 0.08, 0.34, 0.15, 0.16, 0.35, c.red),

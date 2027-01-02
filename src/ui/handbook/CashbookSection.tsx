@@ -192,7 +192,7 @@ function TenderEngines() {
       Preußen mit bis zu 80 km/h und in Mecklenburg mit bis zu 90 km/h. Die P
       3.1 beider Bahnen zieht auch leichte Eilzüge bis 90 km/h. Die P 6 zieht bei gleichem Tempo auch Eilgüterzüge. Die P 8 für
       schnelle Personenzüge gibt es aus Preußen und Mecklenburg sowie ab 1922
-      aus Baden und Oldenburg. Für leichte Nahgüterzüge und Übergaben reicht die G 1 mit 45 km/h. Die G 4.1 bietet bei gleicher Höchstgeschwindigkeit mehr Zugkraft als die G 1. Die G 4.2 zieht Nahgüterzüge und Übergaben bis 55 km/h. Die G 2 fährt auch leichte Personenzüge bis 65 km/h. Die G 5.1 übernimmt bei gleichem Tempo zusätzlich Eilgüterzüge.
+      aus Baden und Oldenburg. Für leichte Nahgüterzüge und Übergaben reicht die G 1 mit 45 km/h. Die G 4.1 bietet bei gleicher Höchstgeschwindigkeit mehr Zugkraft als die G 1. Die G 4.2 zieht Nahgüterzüge und Übergaben bis 55 km/h. Die G 2 fährt auch leichte Personenzüge bis 65 km/h. Die G 5.1 und die G 5.4 übernehmen bei gleichem Tempo zusätzlich Eilgüterzüge.
       Für Nahgüterzüge und Übergaben fahren die G 3 aus
       Preußen, Mecklenburg und Elsaß-Lothringen sowie G 7.1, G 7.2 und G 7.3 bis
       zu 45 km/h. Die G 9 zieht bei gleichem Tempo auch Durchgangsgüterzüge. G 8
