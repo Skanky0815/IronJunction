@@ -153,7 +153,7 @@ export function permittedRoute(s: GameState, t: Route) {
   return (
     store(t.from)?.role === 'output' &&
     store(t.to)?.role === 'input' &&
-    routeAllowed(t.from, t.to, s)
+    routeAllowed(t.from, t.to, s, t.commodity)
   );
 }
 

@@ -6,6 +6,10 @@ export function operation(s: GameState) {
   if (!s.region || !s.levelId) return;
   return levelData(s.levelId).regional;
 }
+export function mixedService(s: GameState) {
+  const service = operation(s)?.service;
+  return service?.kind === 'scheduled' ? service.platforms.mixed : undefined;
+}
 export function scheduledPlatforms(s: GameState) {
   const service = operation(s)?.service;
   if (service?.kind !== 'scheduled')

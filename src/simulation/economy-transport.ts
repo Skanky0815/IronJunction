@@ -44,7 +44,9 @@ function recentlyCancelled(s: GameState, d: CargoDemand, other: IndustryId) {
 function partner(s: GameState, d: CargoDemand): Partner | null {
   const others = activeIndustries(s).filter(
     (i) =>
-      routeAllowed(i.id, d.industryId, s) &&
+      (d.kind === 'receive'
+        ? routeAllowed(i.id, d.industryId, s, d.commodity)
+        : routeAllowed(d.industryId, i.id, s, d.commodity)) &&
       !recentlyCancelled(s, d, i.id) &&
       i.stores.some(
         (x) =>

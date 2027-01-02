@@ -21,7 +21,7 @@ export const KLEINWALDE_INDUSTRIES: IndustryConfig[] = [
     siding: 'loading',
     contact: 'hannes-brink',
     loadingSide: 1,
-    stores: [store('Rundholz', 'output', [24, 12, 0, 0])],
+    stores: [store('Rundholz', 'output', [24, 12, 0, 24])],
     recipes: [hourly('Holzrücken', [], [flow('Rundholz', 2)])],
     hours: [[6, 16]],
     loading: [[6, 16]],
@@ -53,8 +53,8 @@ export const KLEINWALDE_INDUSTRIES: IndustryConfig[] = [
     stores: [
       store('Stückgut', 'input', [20, 0, 5, 8]),
       store('Bier', 'output', [30, 0, 0, 0]),
-      store('Kartoffeln', 'output', [20, 8, 0, 0]),
-      store('Getreidesäcke', 'output', [20, 8, 0, 0]),
+      store('Kartoffeln', 'output', [20, 8, 0, 20]),
+      store('Getreidesäcke', 'output', [20, 8, 0, 20]),
     ],
     recipes: [
       hourly('Stückgut verteilen', [flow('Stückgut', 1)], []),

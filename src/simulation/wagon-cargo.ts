@@ -17,11 +17,12 @@ export function coveredFreight(
   amount: number,
   duration: number,
   empties: number,
+  grain = 12,
 ): CargoSpec[] {
   return [
     { commodity: 'Stückgut', amount, duration },
     freightLoad('Kartoffeln', 12, 1),
-    freightLoad('Getreidesäcke', 12, 1),
+    freightLoad('Getreidesäcke', grain, 1),
     freightLoad('Malz', 12, 6),
     freightLoad('Mehl', 12, 6),
     freightLoad('Zucker', 12, 6),

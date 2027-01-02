@@ -1,3 +1,4 @@
+import { receiveMixed, deliverMixed } from './mixed-passenger';
 import { handOverForShunting } from './traffic';
 import { automaticPlatform, regionalStop } from './regional-platform';
 import { shortTrack } from '../shared/level-interlocking';
@@ -93,6 +94,7 @@ function inbound(s: GameState, r: ScheduledRun, c: Consist) {
   });
 }
 function startInbound(s: GameState, r: ScheduledRun, c: Consist) {
+  receiveMixed(s, r, c);
   if (c.vehicleIds.length && exchangeAction(s, r) === 'drop')
     attachDeliveries(s, r, c);
   c.train = { category: lineFor(s, r.service).category, number: r.number };
@@ -292,7 +294,7 @@ export function scheduledMovement(
   return {
     enter: () => approach(s, r, c),
     outside: () => {
-      if (!onLine(s, c)) nextRun(s, c, r);
+      if (!onLine(s, c) && deliverMixed(s, r, c)) nextRun(s, c, r);
     },
     observe: () => logDeparture(s, r, c),
     board: () =>

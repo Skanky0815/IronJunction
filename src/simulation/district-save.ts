@@ -1,4 +1,4 @@
-import { mixedWagon, openingWagons } from './mixed-passenger';
+import { mixedReason, mixedWagon, openingWagons } from './mixed-passenger';
 import { passengerSiding } from './passenger-storage';
 import { validRegionSlot } from './region-slots';
 import { slotOperation } from './run-intent';
@@ -156,7 +156,14 @@ function validMixed(
   if (ids.length !== count + extra.length) return false;
   if (r.phase === 'preparing') return true;
   if (!['scheduled', 'inbound', 'arriving', 'unloading'].includes(r.phase))
-    return !extra.length;
+    return (
+      !extra.length ||
+      !mixedReason(
+        s,
+        r,
+        s.consists.find((c) => c.id === r.consistId)!,
+      )
+    );
   if (r.visit > 1) return true;
   return (
     extra.length === freight.length && freight.every((id) => extra.includes(id))

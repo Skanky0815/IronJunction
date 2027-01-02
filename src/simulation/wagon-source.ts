@@ -1,3 +1,4 @@
+import { operation } from '../levels/regions/operation';
 import type {
   Commodity,
   GameState,
@@ -40,7 +41,7 @@ function loadable(s: GameState, i: IndustryConfig, commodity: Commodity) {
 function recipients(s: GameState, from: IndustryId, commodity: Commodity) {
   return activeIndustries(s).filter(
     (i) =>
-      routeAllowed(from, i.id, s) &&
+      routeAllowed(from, i.id, s, commodity) &&
       (i.external || localDelivery(s, i.id)) &&
       i.stores.some((x) => x.role === 'input' && x.commodity === commodity),
   );
@@ -88,13 +89,19 @@ function openTransport(s: GameState, r: Route): TransportOrder | undefined {
   );
 }
 
+function receiver(s: GameState, { to, commodity }: Route) {
+  const link = operation(s)?.freightLink;
+  return link?.via === to ? (link.receivers[commodity] ?? to) : to;
+}
 export function assignWagonSource(
   s: GameState,
   command: Route & { vehicleId: string },
 ) {
   const wagon = s.vehicles[command.vehicleId];
+  const to = receiver(s, command);
   const source =
-    wagon && loadingSources(s, wagon).find((r) => sameRoute(r, command));
+    wagon &&
+    loadingSources(s, wagon).find((r) => sameRoute(r, { ...command, to }));
   if (!source)
     throw Error('Der Wagen kann an dieser Ladestelle nicht beladen werden.');
   if (freightPlan(s).demand === 'manifest') {

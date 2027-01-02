@@ -176,12 +176,13 @@ export function deliveryWait(
   s: GameState,
   station: string,
   orders: CargoOrder[],
+  time = s.time,
 ) {
-  const wait = neighbourWait(station, s.time, s);
+  const wait = neighbourWait(station, time, s);
   if (wait) return wait;
   for (const order of orders) {
     if (order.operation !== 'load' || order.to === station) continue;
-    const destination = neighbourWait(order.to, s.time, s);
+    const destination = neighbourWait(order.to, time, s);
     if (destination) return destination;
   }
   return null;

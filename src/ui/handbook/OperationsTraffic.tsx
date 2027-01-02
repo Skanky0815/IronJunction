@@ -318,17 +318,26 @@ function StationTraffic() {
         an, übernimmst du den Zug nach dem Halt und bei Reisezügen nach dem
         Ausstieg. Das gilt auch bei automatischem Stellwerk.
       </p>
-      <p>
-        Bei einer Wende setzt du die Lok ans Ausfahrende. Stelle in Kleinwalde
-        auch die Güterwagen des ersten Zuges ab. Die Reisezugwagen bleiben
-        zusammen. Wähle an der Zuglok <b>Bereit für den Dienst</b>. Der
-        Lokführer übernimmt Richtung und Zugfahrt. Nach dem Einstieg wartet er
-        auf Abfahrtszeit und freie Ausfahrt. Im Handbetrieb bleiben Zugmeldung,
-        Streckenblock und Signale deine Aufgabe. Stemple nach der Abfahrt die
-        gemeinsame Fahrplanzeile einmal. Güterzüge und Lokleerfahrten meldest du
-        nach der Zugbildungsprüfung über die Übergabe an.
-      </p>
+      <PassengerHandover />
     </>
+  );
+}
+function PassengerHandover() {
+  return (
+    <p>
+      Bei einer Wende setzt du die Lok ans Ausfahrende. Die Reisezugwagen
+      bleiben zusammen. Beim Personenzug mit Güterbeförderung (PmG) stellst du
+      ankommende Fracht zur Entladung ab. In Kleinwalde kannst du leere und
+      abholbereite Wagen für die Fahrt über Lindenau ankuppeln. Der ganze Zug
+      muss an den Bahnsteig passen. Die mitgegebenen Wagen kommen mit derselben
+      Garnitur leer oder mit neuer Fracht zurück. Wähle an der Zuglok{' '}
+      <b>Bereit für den Dienst</b>. Der Lokführer übernimmt Richtung und
+      Zugfahrt. Nach dem Einstieg wartet er auf Abfahrtszeit und freie Ausfahrt.
+      Im Handbetrieb bleiben Zugmeldung, Streckenblock und Signale deine
+      Aufgabe. Stemple nach der Abfahrt die gemeinsame Fahrplanzeile einmal.
+      Güterzüge und Lokleerfahrten meldest du nach der Zugbildungsprüfung über
+      die Übergabe an.
+    </p>
   );
 }
 

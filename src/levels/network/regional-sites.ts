@@ -131,6 +131,42 @@ function regionalStock(level: LevelData) {
     })),
   };
 }
+function validateLink(level: LevelData, sites: IndustryConfig[]) {
+  const link = level.regional?.freightLink;
+  if (!link) return;
+  if (!level.links.connections.some((c) => c.neighbour === link.via))
+    throw Error('Fehlender Frachtanschluss · ' + link.via);
+  for (const role of ['input', 'output'] as const) {
+    const routes = role === 'input' ? link.receivers : link.sources;
+    for (const [commodity, id] of Object.entries(routes)) {
+      const peer = sites.find((i) => i.external && i.id === id);
+      if (
+        !peer?.stores.some((x) => x.commodity === commodity && x.role === role)
+      )
+        throw Error('Fehlendes Frachtlager · ' + id + ' ' + commodity);
+    }
+  }
+}
+function regionalFreight(level: LevelData): LevelData['freight'] {
+  const plan = level.freight;
+  const { initialFreight, freightLink } = level.regional!;
+  if (plan.demand === 'stock')
+    return { ...plan, initial: initialFreight ?? plan.initial };
+  const initial = plan.initial
+    .filter((x) => 'wagons' in x)
+    .map((x) => ({
+      ...x,
+      neighbour: freightLink?.sources[x.commodity] ?? x.neighbour,
+    }));
+  return {
+    ...plan,
+    initial: initialFreight ?? initial,
+    demand: 'stock',
+    interval: 60,
+    collectionHint: undefined,
+    shortage: undefined,
+  };
+}
 export function districtLevel(level: LevelData): LevelData {
   let entry = profiles.get(level);
   if (!entry) {
@@ -139,15 +175,13 @@ export function districtLevel(level: LevelData): LevelData {
       throw Error('Kein örtlicher Betriebsplan für ' + level.id);
     validateStation(r, level, level.regional);
     const sites = regionalIndustries(level, r);
+    validateLink(level, sites);
     entry = {
       ...level,
       sites,
       duties: level.duties.filter((d) => d.kind !== 'manual'),
       stock: regionalStock(level),
-      freight: {
-        ...level.freight,
-        initial: level.regional.initialFreight ?? level.freight.initial,
-      },
+      freight: regionalFreight(level),
       partners: level.partners?.filter(
         (p) => !sites.some((x) => x.id === p.id),
       ),

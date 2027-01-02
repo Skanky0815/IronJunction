@@ -167,9 +167,7 @@ export function rotateRegion(
     stages(s, c.id, time).find((x) => reset || x.r.slot > time) ??
     stages(s, c.id, time + DAY)[0];
   if (next.r.counter) next.r.coachId = r.coachId;
-  const freight = reset
-    ? c.vehicleIds.filter((id) => mixedWagon(s, r, id))
-    : [];
+  const freight = c.vehicleIds.filter((id) => mixedWagon(s, r, id));
   position(s, c, next);
   if (freight.length) addFreight(s, c, next.r, freight);
   if (!reset && dayOf(time) === dayOf(next.r.slot))

@@ -147,8 +147,8 @@ function planStore(
 
 export function planDemands(s: GameState, match: () => void) {
   for (const config of activeIndustries(s))
-    if (dispatchSite(s, config))
-      for (const x of config.stores)
+    for (const x of config.stores)
+      if (dispatchSite(s, config, x.commodity))
         planStore(s, config.id, config.external, x, match);
   if (!s.region) return;
   const sites = activeIndustries(s);

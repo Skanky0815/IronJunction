@@ -1,4 +1,4 @@
-import { startRegion } from '../../src/simulation/region-start';
+import { kleinwalde } from '../../src/simulation/kleinwalde';
 import { startLinkedStations } from '../../src/linked/start';
 import { selectPair } from '../../src/levels/network/linked-pair';
 import { assignLoad } from '../helpers/freight-orders';
@@ -82,8 +82,8 @@ it('löst nur den ausgewählten leeren Wagen und hält die Restmenge offen', () 
   expect(validateSave(s).orders).toEqual(s.orders);
 });
 
-it('schützt Eingangsfracht, laufende Beladungen und die feste Menge der Rückfahrt', () => {
-  const s = startRegion('kleinwalde');
+it('schützt Eingangsfracht, laufende Beladungen und die feste Menge im Lehrgang', () => {
+  const s = kleinwalde();
   const wagon = s.vehicles['wagen-05'];
   const t = s.economy.transports.find((t) => t.commodity === 'Getreidesäcke')!;
   applyCommand(s, {

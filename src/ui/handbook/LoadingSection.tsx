@@ -24,14 +24,17 @@ function WagonAssignments() {
       du, was ein freier Leerwagen als Nächstes fährt. Wähle den Wagen und im
       Inspektor „Beladen bei …“. Lege Betrieb, Ware und Abnehmer fest und
       bestätige mit „Auftrag zuweisen“. Vor Ladebeginn gibt „Zuweisung lösen“
-      den Wagen wieder frei. Beende zuvor einen zugehörigen Rangierauftrag. In
-      Kleinwalde stehen die offenen Rückfrachten zur Wahl. Im Regionalspiel
-      wartet am Holzplatz ein Rungenwagen, an der Rampe ein gedeckter Wagen.
-      Über „Aufträge → Transporte“ kannst du auch einen Teilauftrag öffnen,
-      „Wagen zuweisen“ wählen und die Höchstmenge bestätigen. Das geht auch bei
-      leerem Lager. Für Bier brauchst du einen Bierwagen. Den Dresdner BI mit
-      Bremserhaus kannst du in Sachsen kaufen. Für die Restmenge kannst du
-      weitere Wagen einplanen.
+      den Wagen wieder frei. Beende zuvor einen zugehörigen Rangierauftrag. Im
+      Lehrgang in Kleinwalde sind die Rückfrachten vorgegeben. Im Regionalspiel
+      wartet am Holzplatz ein Rungenwagen, an der Rampe ein gedeckter Wagen. Bei
+      Getreide, Kartoffeln und Rundholz lädt der abgestellte Wagen während der
+      Arbeitszeit auch nachproduzierte Ware bis zur gewählten Menge nach. Ein G
+      der Verbandsbauart A2 fasst 15 t Getreidesäcke. Für eine frühere Abholung
+      kannst du die Teilbeladung abschließen. Über „Aufträge → Transporte“
+      kannst du auch einen Teilauftrag öffnen, „Wagen zuweisen“ wählen und die
+      Höchstmenge bestätigen. Das geht auch bei leerem Lager. Für Bier brauchst
+      du einen Bierwagen. Den Dresdner BI mit Bremserhaus kannst du in Sachsen
+      kaufen. Für die Restmenge kannst du weitere Wagen einplanen.
     </p>
   );
 }

@@ -109,6 +109,22 @@ it('übergibt den PmG nach dem Ausstieg und fährt nach Freigabe mit den Reisezu
   go(780);
   expect(r.phase).toBe('outbound');
   expect(r.actual[r.slot]).toBeGreaterThanOrEqual(r.departure);
+  const entry = s.timetable.entries.find((e) => e.number === 1407)!;
+  expect(entry.arrival).toBe(r.arrivals[r.slot]);
+  expect(entry.arrival).not.toBeNull();
+  expect(entry.departure).toBe(r.actual[r.slot]);
+  const stamp = {
+    type: 'stampTrain',
+    service: r.service,
+    number: 1407,
+  } as const;
+  send(stamp);
+  expect(entry.stamped).toBe(s.time);
+  const restored = reload(s);
+  applyCommand(restored, stamp);
+  expect(
+    restored.ledger.entries.filter((e) => e.category === 'Zugleistung'),
+  ).toHaveLength(1);
   expect(
     occupancy(s)
       .filter((p) => p.vehicleId.startsWith('wagen-'))

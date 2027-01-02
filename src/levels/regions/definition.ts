@@ -158,6 +158,11 @@ export type PlatformPlan = {
 export type StationOperation = {
   service: { kind: 'scheduled'; platforms: PlatformPlan } | { kind: 'none' };
   partners?: string[];
+  freightLink?: {
+    via: IndustryId;
+    sources: Partial<Record<Commodity, IndustryId>>;
+    receivers: Partial<Record<Commodity, IndustryId>>;
+  };
   transferStop?: boolean;
   initialFreight?: Shipment[];
   receiving?: ReceivingYard;

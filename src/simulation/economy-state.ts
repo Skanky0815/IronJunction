@@ -129,12 +129,30 @@ export function receive(s: GameState, id: IndustryId, c: Commodity, t: number) {
   else store.consumed += sold;
 }
 
-export function dispatchSite(s: GameState, config: IndustryConfig) {
+export function dispatchSite(
+  s: GameState,
+  config: IndustryConfig,
+  commodity?: Commodity,
+) {
   if (!s.region || !config.external) return true;
+  const link = operation(s)?.freightLink;
+  if (link && commodity) return link.receivers[commodity] === config.id;
   if (config.regionalOnly) return false;
   return operation(s)?.partners?.includes(config.id) ?? true;
 }
-export function routeAllowed(from: IndustryId, to: IndustryId, s: GameState) {
+export function routeAllowed(
+  from: IndustryId,
+  to: IndustryId,
+  s: GameState,
+  commodity?: Commodity,
+) {
+  const link = operation(s)?.freightLink;
+  if (link && commodity) {
+    if (industry(from, s).external)
+      return !industry(to, s).external && link.sources[commodity] === from;
+    if (industry(to, s).external)
+      return dispatchSite(s, industry(to, s), commodity);
+  }
   return (
     from !== to &&
     dispatchSite(s, industry(from, s)) &&
