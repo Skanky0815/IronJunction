@@ -3,7 +3,8 @@ import { passengerTender } from './p42-tender';
 import { compoundNeck, compoundRear } from './s101-fittings';
 import { tenTenderFrame } from './s10-tender-frame';
 import { tenderPassage } from './s10-passage';
-import { lining, prussianLine } from './prussian-tank-lining';
+import { panelFrame, tenderPanel } from './prussian-panel';
+import { prussianLine } from './prussian-tank-lining';
 import { oldenburgTender } from './p42-oldenburg';
 import {
   P10,
@@ -126,9 +127,7 @@ function largeTender(back: number, spec: typeof S4) {
         box(start, -1.19, top, 0.08, 2.38, h - top, c.green),
         box(-3.01, -1.19, top, 0.08, 2.38, h - top - 0.17, c.green),
         ...(compound || spec === S102 ? sides.flatMap(tankStraps) : []),
-        ...sides.flatMap((s) =>
-          tankSide(s, back, start, top, h, compound, spec === P10),
-        ),
+        ...sides.flatMap((s) => tankSide(s, back, start, top, h, spec)),
       ],
       'tender',
     ),
@@ -179,35 +178,29 @@ function tankSide(
   start: number,
   top: number,
   h: number,
-  compound: boolean,
-  mountain: boolean,
+  spec: typeof S4,
 ) {
+  const mountain = spec === P10;
+  const compound = 'drive' in spec && spec.drive === 1;
   const y = 1.367 * s;
   return [
     tube(point(back, y, top), point(-2.81, y, top), 0.024, c.greenLight),
     ...tenderPassage(s, compound),
-    ...tankLining(s, back, top, mountain),
+    ...tankLining(s, back, top, compound || spec === S102),
     ...bunker(s, start, top, h),
     ...(mountain ? [] : bunkerLining(s, start, top, h)),
     ...coalPile(s, start, h, compound),
   ];
 }
-function tankLining(s: number, back: number, top: number, mountain: boolean) {
-  const third = (-2.81 - back) / 3;
-  const edges = mountain
-    ? [back, back + third, back + 2 * third, -2.81]
-    : [back, -7.33, -5.17, -2.81];
+function tankLining(s: number, back: number, top: number, straps: boolean) {
+  const y = s * 1.38,
+    lo = tenTenderBase + 0.09,
+    hi = top - 0.09;
+  if (!straps) return tenderPanel(back + 0.074, -2.884, y, lo, hi);
+  const edges = [back, -7.33, -5.17, -2.81];
   return edges
     .slice(1)
-    .flatMap((x, i) =>
-      lining(
-        edges[i] + 0.074,
-        x - 0.074,
-        s * 1.38,
-        tenTenderBase + 0.09,
-        top - 0.09,
-      ),
-    );
+    .flatMap((x, i) => panelFrame(edges[i] + 0.074, x - 0.074, y, lo, hi));
 }
 function bunker(s: number, start: number, top: number, h: number) {
   const y = 1.19 * s;

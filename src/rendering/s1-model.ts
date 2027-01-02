@@ -220,7 +220,9 @@ function tenderComponents(
     parts.push(waterLid(m.water, base), ...tenderDoors(m.tenderDoors, base));
     if (!moving && gear === G54) parts.push(compoundTenderTrim());
     if (!moving && gear === G43) parts.push(unionTender());
-    if (!moving) parts.push(...tenderBody(base, red, largeTender(gear)));
+    const divided = gear !== P2M && gear !== P31M;
+    if (!moving)
+      parts.push(...tenderBody(base, red, largeTender(gear), divided));
   }
   if (base === gear) return parts;
   const dx = base.half - gear.half;

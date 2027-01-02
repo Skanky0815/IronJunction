@@ -1,4 +1,4 @@
-import { panelFrame } from './prussian-panel';
+import { panelInset, tenderPanel } from './prussian-panel';
 import { point, type Vec3 } from './modular/assembly';
 import { surface } from './platform-primitives';
 const red = 0x6d342d;
@@ -16,15 +16,17 @@ export function stripePanel(
   lo: number,
   hi: number,
   project = (p: Vec3) => p,
+  dividers: number[] = [],
 ) {
   const from = project(point(a, y, lo)),
     to = project(point(b, y, hi));
-  return panelFrame(
-    from.x + 0.031,
-    to.x - 0.031,
-    y,
-    from.z + 0.031,
-    to.z - 0.031,
+  return tenderPanel(
+    from.x + panelInset,
+    to.x - panelInset,
+    from.y,
+    from.z + panelInset,
+    to.z - panelInset,
+    dividers.map((x) => project(point(x, y, lo)).x),
   );
 }
 export function finePanel(

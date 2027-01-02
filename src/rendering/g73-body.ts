@@ -1,5 +1,5 @@
 import { CAB_FLOOR } from './cab-interior';
-import { panelContour } from './prussian-panel';
+import { panelFrame } from './prussian-panel';
 import { G73 } from '../shared/g9-geometry';
 import { G81 as c, g81Part } from './g81-spec';
 import { point as p, type Part } from './modular/assembly';
@@ -112,17 +112,5 @@ export function g73Body(id: string, part: Part): Part {
 }
 
 function cabLining(s: number) {
-  return panelContour(
-    [
-      [-0.52, 1.46],
-      [0.84, 1.46],
-      [0.94, 1.56],
-      [0.94, 2.24 - drop],
-      [0.84, 2.34 - drop],
-      [-0.52, 2.34 - drop],
-      [-0.62, 2.24 - drop],
-      [-0.62, 1.56],
-    ],
-    s * 1.307,
-  );
+  return panelFrame(-0.62, 0.94, s * 1.307, 1.46, 2.34 - drop);
 }

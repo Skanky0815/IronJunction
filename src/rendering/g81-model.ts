@@ -38,7 +38,7 @@ function upperBody(motion: G81Motion, key: GoodsVariant) {
     ...g81Cab(
       short ? -1.93 : G81_CAB_REAR,
       false,
-      !short || isG7(short),
+      false,
       short ? -1.93 : -1.94,
       short === 'g72' || short === 'g73',
       short === 'g73',

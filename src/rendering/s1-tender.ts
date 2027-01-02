@@ -1,4 +1,4 @@
-import { panelFrame } from './prussian-panel';
+import { panelFrame, tenderPanel } from './prussian-panel';
 import { compactTender, deckShift } from './p32-tender';
 import { S1 as g, P32, type SingleLeadingGear } from '../shared/s1-geometry';
 import { point, transform } from './modular/assembly';
@@ -216,11 +216,17 @@ export function tenderFrame(
   );
 }
 
-function wall(s: number, passenger: boolean) {
+function wall(s: number, passenger: boolean, divided: boolean) {
   const y = s * 1.31;
   return [
     ...tankWall(y, passenger),
-    ...panelFrame(rear + 0.1, front - 0.1, s * 1.345, 1.38, 2.36),
+    ...(divided ? tenderPanel : panelFrame)(
+      rear + 0.1,
+      front - 0.1,
+      s * 1.345,
+      1.38,
+      2.36,
+    ),
   ];
 }
 
@@ -286,12 +292,12 @@ function door(s: number, g: SingleLeadingGear) {
   );
 }
 
-function tank(passenger: boolean) {
+function tank(passenger: boolean, divided: boolean) {
   return [
     ...waterTank(),
     box(bend, -1.28, floor, front - bend, 2.56, 2.48 - floor, c.green),
     box(-2.08, -1.28, 2.48, 0.08, 2.56, passenger ? 0.15 : 0.07, c.green),
-    ...[-1, 1].flatMap((s) => wall(s, passenger)),
+    ...[-1, 1].flatMap((s) => wall(s, passenger, divided)),
   ];
 }
 
@@ -299,6 +305,7 @@ export function tenderBody(
   gear: SingleLeadingGear = g,
   redBrakes = false,
   level = false,
+  divided = true,
 ) {
   const brake = g3Part(
     'tender-brakes',
@@ -307,7 +314,7 @@ export function tenderBody(
   );
   if (gear === P32)
     return [
-      ...compactTender(),
+      ...compactTender(divided),
       g3Part(
         'tender-water',
         waterTank(floor - deckShift.z),
@@ -318,7 +325,7 @@ export function tenderBody(
     ];
   const passenger = level || gear !== g;
   return [
-    g3Part('tender-tank', tank(passenger), 'tender'),
+    g3Part('tender-tank', tank(passenger, divided), 'tender'),
     g3Part('tender-ladder', rearLadder(), 'tender'),
     g3Part('tender-coal', heap(), 'tender'),
     brake,

@@ -1,5 +1,5 @@
 import { line } from './s3-frame';
-import { panelFrame } from './prussian-panel';
+import { tenderPanel } from './prussian-panel';
 import { point } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
 import { G3 as c, g3Part } from './g3-spec';
@@ -10,11 +10,6 @@ const back = P42.rear + 0.38,
   top = 2.64;
 const span = (front - back) / 3;
 export const passengerEmblemX = back + span * 1.5;
-function panel(x: number, s: number) {
-  const left = x + 0.033,
-    right = x + span - 0.033;
-  return panelFrame(left, right, s * 1.374, 1.27, 2.46);
-}
 function bunker(s: number) {
   const sections = [
     [-7.02, top],
@@ -39,7 +34,7 @@ function bunker(s: number) {
 function tenderSide(s: number) {
   const y = s * 1.344;
   return [
-    ...[0, 1, 2].flatMap((i) => panel(back + span * i, s)),
+    ...tenderPanel(back + 0.033, front - 0.033, s * 1.374, 1.27, 2.46),
     ...bunker(s),
     tube(point(back, y, top), point(front, y, top), 0.023, c.greenLight),
     box(front, y - 0.033, 1.21, 0.42, 0.066, 1.18, c.green),

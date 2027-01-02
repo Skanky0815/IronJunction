@@ -1,5 +1,4 @@
-import { panelFrame as rectangle } from './prussian-panel';
-import { lining as panelFrame } from './prussian-tank-lining';
+import { panelFrame } from './prussian-panel';
 import { CAB_FLOOR, paintedInside } from './cab-interior';
 import { CAB_GLASS_ALPHA } from './p8-cab-front';
 import { point, type Vec3 } from './modular/assembly';
@@ -74,9 +73,8 @@ function floor() {
   ];
 }
 
-function cabPanel(s: number, { sill, rounded }: Glazing) {
-  const border = rounded ? rectangle : panelFrame;
-  return border(
+function cabPanel(s: number, { sill }: Glazing) {
+  return panelFrame(
     G3.cabRear + 0.105,
     G3.cabFront - 0.105,
     s * (G3_CAB_HALF + 0.025),

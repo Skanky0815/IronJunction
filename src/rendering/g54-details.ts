@@ -153,7 +153,6 @@ function cabContour(s: number) {
       [-1.205, 2.155 - g.cabDrop],
     ],
     s * 1.355,
-    0.048,
   );
 }
 function frontPipe(s: number) {

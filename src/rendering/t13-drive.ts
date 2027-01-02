@@ -8,7 +8,7 @@ import { t11Frame } from './t11-frame';
 import { t11Phase, combination, circleJoint } from './t11-kinematics';
 import { flutedRod } from './p8-running-gear';
 import { t13Layouts } from '../shared/t13-layout';
-import { lining } from './prussian-tank-lining';
+import { cylinderLining } from './prussian-tank-lining';
 const { radius } = t13Layouts.t13;
 const sides = [-1, 1];
 export function unionDrive(rotation: number, moving: boolean, axles: number[]) {
@@ -146,7 +146,7 @@ function cylinder(s: number, hot: boolean, single: boolean) {
     ),
     tube(at(4.56), at(4.74), 0.095, c.black),
     box(3.76, y - 0.325, 0.7, 0.73, 0.65, 0.76, c.green),
-    ...lining(3.81, 4.44, s * 1.475, 0.82, 1.39, single),
+    ...cylinderLining(3.81, 4.44, s * 1.475, 0.82, 1.39, single),
     ...(hot
       ? lentzValves(y)
       : [

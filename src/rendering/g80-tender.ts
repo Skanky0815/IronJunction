@@ -3,7 +3,7 @@ import { G80 } from '../shared/g80-geometry';
 import { G81, g81Part } from './g81-spec';
 import { point as p, type Part } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
-import { lining } from './prussian-tank-lining';
+import { tenderPanel } from './prussian-panel';
 import { g81TenderDoors } from './g81-tender-door';
 import { g81WaterHatch } from './g81-water-hatch';
 import { entrySteps } from './g81-tender';
@@ -77,7 +77,7 @@ function heap(drop: number, start = -5.58, end = -2.12, half = 1.23) {
 }
 function tankLining(s: number, drop: number) {
   return [
-    ...lining(-6.59, -2.14, s * 1.306, 1.32, 2.75 - drop),
+    ...tenderPanel(-6.59, -2.14, s * 1.306, 1.32, 2.75 - drop),
     ...Array.from({ length: 18 }, (_, i) => {
       const x = -5.62 + i * 0.185,
         z = 2.52 - drop - i * 0.052;
@@ -91,9 +91,7 @@ function side(s: number, drop: number) {
   return [
     ...(drop
       ? tankLining(s, drop)
-      : [-6.59, -5.08, -3.57].flatMap((x) =>
-          lining(x, x + 1.44, s * 1.306, 1.32, 2.75),
-        )),
+      : tenderPanel(-6.59, -2.13, s * 1.306, 1.32, 2.75)),
     box(
       back,
       y - s * 0.03 - 0.03,
@@ -191,7 +189,7 @@ function compoundWall(s: number, early: boolean) {
     box(back, y - 0.036, 2.71, front - back, 0.072, 0.04, greenLight),
     ...(early
       ? earlyTenderSide(s)
-      : lining(back + 0.1, front - 0.1, s * 1.307, 1.34, 2.61)),
+      : tenderPanel(back + 0.1, front - 0.1, s * 1.307, 1.34, 2.61)),
     ...seam.slice(1).map((b, i) => tube(seam[i], b, 0.009, greenLight)),
     ...[-5.92, -5.02, -4.13, -3.24].map((x) =>
       tube(at(x, 1.38), at(x, 2.57), 0.007, green),

@@ -9,7 +9,6 @@ import { compoundCab, compoundDetails } from './g42-details';
 import { point, type Part } from './modular/assembly';
 import { box, tube } from './platform-primitives';
 import { sidePrism, uprightRevolve } from './g3-shapes';
-import { panelDivider } from './prussian-panel';
 import { driverSprings } from './s1-frame';
 
 const dx = g.front - c.front;
@@ -206,7 +205,6 @@ export function unionTender() {
     sides.flatMap((s) => [
       box(-6.36, s * 1.306 - 0.041, 2.48, 3.94, 0.082, 0.088, c.green),
       box(-6.35, s * 1.306 - 0.052, 2.56, 3.92, 0.104, 0.026, c.greenLight),
-      ...[-5.29, -3.19].flatMap((x) => panelDivider(x, s * 1.346, 1.32, 2.42)),
     ]),
     'tender',
   );

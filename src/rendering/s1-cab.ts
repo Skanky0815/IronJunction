@@ -1,4 +1,4 @@
-import { panelContour, panelFrame } from './prussian-panel';
+import { panelFrame } from './prussian-panel';
 import { point } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
 import { CAB_GLASS_ALPHA } from './p8-cab-front';
@@ -81,24 +81,12 @@ function side(s: number, passenger: boolean) {
 
 export const ruhrPanelX = (-1.04 + 0.446) / 2;
 export function ruhrPanel(s: number) {
-  const x = ruhrPanelX,
-    w = 0.65,
-    a = 1.32,
-    b = 2.035,
-    d = 0.075;
-  return panelContour(
-    [
-      [x - w + d, a],
-      [x + w - d, a],
-      [x + w, a + d],
-      [x + w, b - d],
-      [x + w - d, b],
-      [x - w + d, b],
-      [x - w, b - d],
-      [x - w, a + d],
-    ],
+  return panelFrame(
+    ruhrPanelX - 0.65,
+    ruhrPanelX + 0.65,
     s * 1.355,
-    0.048,
+    1.32,
+    2.035,
   );
 }
 

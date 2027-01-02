@@ -1,4 +1,4 @@
-import { panelFrame } from './prussian-panel';
+import { tenderPanel } from './prussian-panel';
 import type { EarlyKey } from '../shared/g12-family';
 import { boxFaces } from './p8-hatches';
 import { part, sides } from './g12-spec';
@@ -14,7 +14,13 @@ import { panel } from './g81-tender-lining';
 function tenderSide(s: number, extension: number, regional: boolean) {
   const y = 1.32 * s;
   return [
-    ...(regional ? panel : panelFrame)(-8.41 - extension, -3.47, y, 1.33, 2.62),
+    ...(regional ? panel : tenderPanel)(
+      -8.41 - extension,
+      -3.47,
+      y,
+      1.33,
+      2.62,
+    ),
     ...(extension
       ? [-7.42 - extension, -6.14 - extension, -4.78 - extension, -4.43]
       : [-7.42, -6.14, -4.78]

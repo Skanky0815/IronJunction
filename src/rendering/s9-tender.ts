@@ -1,4 +1,4 @@
-import { panelFrame } from './prussian-panel';
+import { tenderPanel } from './prussian-panel';
 import { S9_COAL_BOX, S9_WATER_INLET } from '../shared/s9-geometry';
 import { point } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
@@ -39,7 +39,7 @@ function tank() {
     length = FRONT - REAR + 0.06;
   return [
     ...[-1, 1].flatMap((s) =>
-      panelFrame(
+      tenderPanel(
         REAR + 0.12,
         FRONT - 0.12,
         s * (HALF + 0.006),

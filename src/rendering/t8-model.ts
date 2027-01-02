@@ -158,7 +158,7 @@ function tank(s: number) {
       green,
     ),
     ...tankRim(y, end),
-    ...lining(door + 0.415, end - 0.055, s * 1.285, 1.65, tankTop - 0.06, true),
+    ...lining(door + 0.415, end - 0.055, s * 1.285, 1.65, tankTop - 0.06),
     ...[1.82, 2.29].map((z) =>
       tube(p(end, y, z), p(end + 0.15, y, z), 0.034, green),
     ),

@@ -24,24 +24,14 @@ export function g81TenderLining(
   layout: 'single' | 'triple' = 'triple',
   project?: (p: ReturnType<typeof point>) => ReturnType<typeof point>,
 ) {
-  if (layout === 'single')
-    return [-1, 1].flatMap((side) =>
-      stripePanel(
-        fullTenderPanel.from,
-        fullTenderPanel.to,
-        side * 1.319,
-        LOW,
-        HIGH,
-        project,
-      ),
-    );
-  return [-1, 1].flatMap((side) => [
-    ...[
-      [fullTenderPanel.from, -6.41],
-      [G81_TENDER_PANEL.from, G81_TENDER_PANEL.to],
-      [-4.77, fullTenderPanel.to],
-    ].flatMap(([a, b]) => stripePanel(a, b, side * 1.319, LOW, HIGH, project)),
-  ]);
+  const { from, to } = fullTenderPanel;
+  const dividers =
+    layout === 'single'
+      ? []
+      : [G81_TENDER_PANEL.from - 0.06, G81_TENDER_PANEL.to + 0.06];
+  return [-1, 1].flatMap((side) =>
+    stripePanel(from, to, side * 1.319, LOW, HIGH, project, dividers),
+  );
 }
 export const G81_CAB_LINING_LOW = G81.cabFloorZ + 0.07;
 export function g81CabLining(

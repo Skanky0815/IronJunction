@@ -1,4 +1,4 @@
-import { finePanel } from './prussian-stripe';
+import { stripePanel } from './prussian-stripe';
 import { sideBoards } from './loco-running-boards';
 import { smokeboxSaddle, equipment } from './g10l-equipment';
 import { G10L as g } from '../shared/g10l-geometry';
@@ -179,7 +179,7 @@ function cabShell() {
     g81Part(
       'cab-lining',
       [-1, 1].flatMap((s) =>
-        finePanel(rear + 0.08, cab - 0.045, s * 1.319, g.deckZ + 0.07, 2.57),
+        stripePanel(rear + 0.08, cab - 0.045, s * 1.319, g.deckZ + 0.07, 2.57),
       ),
     ),
   ];

@@ -1,4 +1,4 @@
-import { lining as panelFrame } from './prussian-tank-lining';
+import { tenderPanel } from './prussian-panel';
 import { G3_COAL_BOX, G3_WATER_INLET } from '../shared/g3-geometry';
 import { point } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
@@ -272,7 +272,7 @@ function footplate() {
 }
 
 function lining(s: number) {
-  return panelFrame(
+  return tenderPanel(
     REAR + 0.16,
     FRONT - 0.16,
     s * (HALF + 0.027),

@@ -1,4 +1,4 @@
-import { panelContour } from './prussian-panel';
+import { panelContour, panelFrame } from './prussian-panel';
 import { point as p, type Part, type Vec3 } from './modular/assembly';
 import { line } from './coupled-motion';
 import { G81 } from './g81-spec';
@@ -19,6 +19,17 @@ export function prussianLine(points: Vec3[], single = false): Part['shapes'] {
   return line(points, G81.lining, 0.013);
 }
 export function lining(
+  x: number,
+  end: number,
+  y: number,
+  z: number,
+  top: number,
+  single = false,
+) {
+  if (!single) return panelFrame(x, end, y, z, top);
+  return cylinderLining(x, end, y, z, top, single);
+}
+export function cylinderLining(
   x: number,
   end: number,
   y: number,

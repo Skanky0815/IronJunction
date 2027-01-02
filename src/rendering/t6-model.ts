@@ -14,7 +14,7 @@ import {
   wittfeldCheek,
   wittfeldFront,
 } from './t6-front';
-import { panelContour } from './prussian-panel';
+import { panelContour as trim } from './prussian-panel';
 
 const { extension: d, cab } = cityOffsets.t6;
 const rear = c.cabRear - d;
@@ -122,7 +122,6 @@ function tankBody(y: number) {
     c.green,
   );
 }
-const trim = (path: number[][], y: number) => panelContour(path, y, 0.044);
 const tankPanels = [
   [
     [front + 0.07, 1.63],

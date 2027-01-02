@@ -9,7 +9,7 @@ import { ends } from './g3-frame';
 import { axles } from './g3-wheels';
 import { driverSprings, brakes, splasher } from './s1-frame';
 import { ruhrBand } from './p1-lining';
-import { panelFrame } from './prussian-panel';
+import { panelFrame, tenderPanel } from './prussian-panel';
 import {
   tenderDoors,
   waterLid,
@@ -180,7 +180,7 @@ function tank() {
       ...[-1, 1].flatMap((s) => [
         box(-5.6, s * 0.93 - 0.37, 2.32, 0.52, 0.74, 0.08, c.green),
         box(-5.76, s * 1.3 - 0.027, 2.36, 3.81, 0.054, 0.047, c.greenLight),
-        ...panelFrame(-5.67, -2.04, s * 1.303, 1.32, 2.29),
+        ...tenderPanel(-5.67, -2.04, s * 1.303, 1.32, 2.29),
       ]),
     ],
     'tender',

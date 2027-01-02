@@ -6,7 +6,7 @@ import { t8Cranks, t8Drive, t8Guide, t8Gear } from './t8-gear';
 import { t7Cylinders, t7Motion } from './t7-motion';
 import { wannseeDeckZ } from './t11-lamps';
 import { mainzGuide, mainzMotion, mainzCylinder } from './t92-chassis';
-import { lining } from './prussian-tank-lining';
+import { cylinderLining } from './prussian-tank-lining';
 import type { Part } from './modular/assembly';
 import { cityLayouts, type CityKey } from './t11-layout';
 import {
@@ -108,7 +108,7 @@ function t12Cylinder(side: number) {
     tube(at(2.73), at(2.91), 0.11, T11.black),
     box(1.808, y - 0.33, 0.51, 0.884, 0.66, 0.97, T11.green),
     box(1.81, side * 1.457 - 0.018, 0.51, 0.88, 0.036, 0.97, T11.green),
-    ...lining(1.866, 2.634, side * 1.483, 0.578, 1.411),
+    ...cylinderLining(1.866, 2.634, side * 1.483, 0.578, 1.411),
     box(1.76, y - 0.36, 1.48, 0.98, 0.72, 0.045, T11.black),
   ];
 }

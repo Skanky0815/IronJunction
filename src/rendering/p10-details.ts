@@ -7,7 +7,7 @@ import { box, surface, tube } from './platform-primitives';
 import { cab } from './s3-body';
 import { sideCabWindow, ovalFrontWindow } from './s3-cab-window';
 import { paintedInside } from './cab-interior';
-import { lining } from './prussian-tank-lining';
+import { lining, cylinderLining } from './prussian-tank-lining';
 import { PLATE_COLOR } from './loco-plates';
 
 export function mountainCab() {
@@ -141,7 +141,7 @@ function cylinderPanel(x: number, s: number) {
       Math.max(s * 1.33, y),
       c.green,
     ),
-    ...lining(x - 0.395, x + 0.395, y + s * 0.005, 0.575, 1.415),
+    ...cylinderLining(x - 0.395, x + 0.395, y + s * 0.005, 0.575, 1.415),
     tube(p(x, y, 1.14), p(x, y + s * 0.04, 1.14), 0.096, c.greenLight),
   ];
 }

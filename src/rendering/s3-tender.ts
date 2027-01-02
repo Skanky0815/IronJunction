@@ -1,4 +1,4 @@
-import { panelFrame } from './prussian-panel';
+import { tenderPanel } from './prussian-panel';
 import { point } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
 import { G3 as c, g3Part } from './g3-spec';
@@ -25,9 +25,7 @@ function tenderSide(s: number, oldenburg: boolean) {
             c.greenLight,
           ),
         )
-      : [-7.04, -5.75, -4.46, -3.17].flatMap((x, i) =>
-          panelFrame(x, x + (i === 3 ? 0.43 : 1.215), s * 1.37, 1.29, 2.32),
-        )),
+      : tenderPanel(-7.04, -2.74, s * 1.37, 1.29, 2.32)),
     ...steps(s),
   ];
 }

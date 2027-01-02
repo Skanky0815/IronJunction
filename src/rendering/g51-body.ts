@@ -99,7 +99,6 @@ function cabLining(s: number) {
       [-1.2, 2.13],
     ],
     s * 1.355,
-    0.048,
   );
 }
 function cab(g = G51) {

@@ -8,7 +8,7 @@ import { coupledMotion } from './coupled-motion';
 export { line } from './coupled-motion';
 import { wagonCoupling } from './goods-wagon-coupling';
 import { railGuards } from './p8-leading-bogie';
-import { lining } from './prussian-tank-lining';
+import { cylinderLining } from './prussian-tank-lining';
 export { lining } from './prussian-tank-lining';
 
 export const sides = [-1, 1];
@@ -69,7 +69,7 @@ function cylinder(s: number) {
     tube(p(5.08, y, 0.94), p(5.19, y, 0.94), 0.126, c.black),
     box(2.48, y - 0.09, 1.05, 1.69, 0.18, 0.07, c.motion),
     box(1.81, y - 0.045, 1.17, 0.18, 0.09, 0.34, c.red),
-    ...lining(4.2, 4.98, s * 1.497, 0.96, 1.416),
+    ...cylinderLining(4.2, 4.98, s * 1.497, 0.96, 1.416),
   ]);
 }
 function guards(s: number): Part {

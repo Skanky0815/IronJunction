@@ -1,4 +1,4 @@
-import { panelContour } from './prussian-panel';
+import { panelContour, panelDivider } from './prussian-panel';
 import { P32 as g } from '../shared/s1-geometry';
 import { point } from './modular/assembly';
 import { box, tube, surface } from './platform-primitives';
@@ -21,7 +21,7 @@ const rim: [number, number][] = [
   [front - 0.26, top],
   [rear, top],
 ];
-function panel(s: number) {
+function panel(s: number, divided: boolean) {
   const y = s * 1.31;
   const border = [
     [rear + 0.08, 1.32],
@@ -35,6 +35,9 @@ function panel(s: number) {
   return [
     ...sidePrism(rim, y + 0.03, y - 0.03, c.green),
     ...panelContour(border, s * 1.346),
+    ...(divided
+      ? [-5.29, -3.19].flatMap((x) => panelDivider(x, s * 1.346, 1.32, 2.42))
+      : []),
     box(rear - 0.1, s * 1.16 - 0.025, base, 0.05, 0.05, 1.23, c.green),
     tube(
       point(rear - 0.09, s * 1.16, 2.4),
@@ -65,14 +68,14 @@ function bunker() {
   );
 }
 
-export function compactTender() {
+export function compactTender(divided: boolean) {
   return [
     g3Part(
       'tender-tank',
       [
         box(-4.57, -1.28, base, 4.57 + front, 2.56, 0.97, c.green),
         box(front - 0.08, -1.28, 2.21, 0.08, 2.56, 0.04, c.green),
-        ...[-1, 1].flatMap(panel),
+        ...[-1, 1].flatMap((s) => panel(s, divided)),
       ],
       'tender',
     ),

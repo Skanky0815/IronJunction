@@ -2,7 +2,7 @@ import { S7 as g } from '../shared/s3-geometry';
 import { G3 as c, g3Part } from './g3-spec';
 import { point as p } from './modular/assembly';
 import { box, surface, tube } from './platform-primitives';
-import { panelContour } from './prussian-panel';
+import { panelFrame } from './prussian-panel';
 import { cabWindow } from './s3-cab-window';
 import { expressRoof } from './s3-body';
 import { interior } from './s3-interior';
@@ -138,22 +138,7 @@ function eaves() {
 }
 
 function cabPanel(s: number) {
-  return [
-    ...panelContour(
-      [
-        [-1.76, 1.41],
-        [-1.76, 2.23],
-        [-1.68, 2.31],
-        [-0.51, 2.31],
-        [-0.43, 2.23],
-        [-0.43, 1.41],
-        [-0.51, 1.33],
-        [-1.68, 1.33],
-      ],
-      s * 1.354,
-      0.047,
-    ),
-  ];
+  return [...panelFrame(-1.76, -0.43, s * 1.354, 1.33, 2.31)];
 }
 
 function domes() {
