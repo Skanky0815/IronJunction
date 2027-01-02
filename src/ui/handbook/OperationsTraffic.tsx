@@ -261,11 +261,12 @@ export function PassengerSection() {
     <Section title="Bahnsteighalt und Durchfahrt">
       <ul>
         <li>
-          Wähle für einen Halt ein Bahnsteiggleis, auf das der Zug passt und von
-          dem er weiterfahren kann. Bei falscher Einfahrt meldet sich der
-          Lokführer. Im Mehrspielerbetrieb kann die Automatik stark verspätete
-          Personenzüge über ein schnelleres Gleis einfahren lassen. Je nach
-          Linie lässt sich der Halt bis zur Mindesthaltezeit verkürzen.
+          Die Einfahrstraße bestimmt das Gleis. Wähle für Reisezüge einen
+          ausreichend langen Bahnsteig mit passender Ausfahrt, für Dg ein
+          Gütergleis. Bei falscher Einfahrt meldet sich der Lokführer. Im
+          Mehrspielerbetrieb kann die Automatik stark verspätete Personenzüge
+          über ein schnelleres Gleis einfahren lassen. Je nach Linie lässt sich
+          der Halt bis zur Mindesthaltezeit verkürzen.
         </li>
         <li>
           Die Türen öffnen sich zum Bahnsteig, auch die Ladetüren und die
@@ -310,14 +311,13 @@ function StationTraffic() {
       Unterführung für die Gütereinfahrt aus Rosenburg frei. Warte vor der
       Ausfahrt auf die Freigabe der Strecke. Bei einer Wende setzt du nach dem
       Ausstieg die Zuglok selbst ans andere Ende, auch bei automatischem
-      Stellwerk. Nutze in Westhafen von P3 aus U1, in Falkenried von Gleis 2 aus
-      Gleis 1. Melde den Zug an der Lok mit „Bereit für den Dienst“ zur
-      Rückfahrt. Im Fahrplan steht die Zugnummer der Rückfahrt hinter dem Pfeil.
-      Nach der Abfahrt stempelst du die gemeinsame Zeile einmal. In Kleinwalde
-      rangierst du selbst. Der nächste Personenzug aus Lindenau wartet auf die
-      freie Strecke. Die Richtzeiten dienen der Planung und werden nicht
-      gestempelt. Vor der Abfahrt müssen die Rangierarbeiten abgeschlossen sein
-      und das Signal muss Fahrt zeigen.
+      Stellwerk. Halte dafür einen Umfahrweg frei. Melde den Zug an der Lok mit
+      „Bereit für den Dienst“ zur Rückfahrt. Im Fahrplan steht die Zugnummer der
+      Rückfahrt hinter dem Pfeil. Nach der Abfahrt stempelst du die gemeinsame
+      Zeile einmal. In Kleinwalde rangierst du selbst. Der nächste Personenzug
+      aus Lindenau wartet auf die freie Strecke. Die Richtzeiten dienen der
+      Planung und werden nicht gestempelt. Vor der Abfahrt müssen die
+      Rangierarbeiten abgeschlossen sein und das Signal muss Fahrt zeigen.
     </p>
   );
 }

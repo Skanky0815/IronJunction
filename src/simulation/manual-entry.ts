@@ -1,3 +1,4 @@
+import { assignedPlatform } from './regional-platform';
 import { enteringDistrictTrain } from './district-duty';
 import { THROUGH_SERVICES } from './train-services';
 import { platformHalt } from './run-plan';
@@ -144,8 +145,7 @@ export function throughApproach(s: GameState, c: Consist) {
   return { edgeId, distance };
 }
 
-export function platformAssignment(s: GameState, c: Consist) {
-  if (s.interlockingMode !== 'manual' || !c.signalWait) return;
+function stoppingService(s: GameState, c: Consist) {
   const passenger = [
     s.passenger,
     s.counterPassenger,
@@ -161,12 +161,34 @@ export function platformAssignment(s: GameState, c: Consist) {
       ['arriving', 'atSignal'].includes(t.phase)
     );
   });
-  if (!passenger && !stopping) return;
+  return { passenger, stopping };
+}
+
+export function platformAssignment(s: GameState, c: Consist) {
+  if (s.interlockingMode !== 'manual' || !s.preparedRoutes.length) return;
+  const regional =
+    s.region &&
+    s.scheduledRuns?.find(
+      (r) => r.consistId === c.id && r.phase === 'arriving',
+    );
+  if (!regional && !c.signalWait) return;
+  const { passenger, stopping } = stoppingService(s, c);
+  if (!passenger && !stopping && !regional) return;
   const marker = assignedStop(s, c);
   if (!marker?.platform) return;
-  const { edgeId, distance } = marker.position;
-  if (c.journey?.edgeId === edgeId && c.journey.distance === distance) return;
-  return { passenger, goal: { edgeId, distance } };
+  const { edgeId, distance, direction } = marker.position;
+  if (
+    regional &&
+    assignedPlatform(s, c, regional, edgeId)?.direction !== direction
+  )
+    return;
+  if (
+    !regional &&
+    c.journey?.edgeId === edgeId &&
+    c.journey.distance === distance
+  )
+    return;
+  return { passenger, regional, goal: { edgeId, distance } };
 }
 export function acceptAssignment(
   s: GameState,
@@ -176,6 +198,7 @@ export function acceptAssignment(
   if (c.target === null) return;
   if (assignment) {
     c.journey = assignment.goal;
+    if (assignment.regional) assignment.regional.track = assignment.goal.edgeId;
     if (assignment.passenger)
       assignment.passenger.stop = { ...assignment.goal, platform: true };
   }

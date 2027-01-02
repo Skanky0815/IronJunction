@@ -1,3 +1,4 @@
+import { automaticPlatform, regionalStop } from './regional-platform';
 import { shortTrack } from '../shared/level-interlocking';
 import { manualPassenger, passengerReason } from './passenger-preparation';
 import { scheduledPlatforms } from '../levels/regions/operation';
@@ -60,13 +61,7 @@ function approach(s: GameState, r: ScheduledRun, c: Consist) {
   }
   if (s.time < r.due) return;
   if (manualPassenger(s, c.id)) {
-    return phase(
-      s,
-      r,
-      c,
-      'preparing',
-      'Zug auf ' + shortTrack(s.network, r.track) + ' bereitstellen',
-    );
+    return phase(s, r, c, 'preparing', 'Zug am Bahnsteig bereitstellen');
   }
   if (r.counter) return stageCounter(s, r, c);
   inbound(s, r, c);
@@ -78,15 +73,20 @@ function inbound(s: GameState, r: ScheduledRun, c: Consist) {
     service: r.service,
     portal: r.entry,
     label: trainLabel(c.train),
+    prepare: () => {
+      if (!s.region || s.interlockingMode !== 'automatic' || !regionalStop(r))
+        return;
+      const at = automaticPlatform(s, c, r);
+      if (!at) throw Error('Kein passendes Bahnsteiggleis frei.');
+      r.track = at.edgeId;
+    },
     begin: () => {
-      if (
-        s.region &&
-        !r.terminates &&
-        !r.returnNumber &&
-        r.arrival === r.departure
-      )
+      if (s.region && !regionalStop(r))
         phase(s, r, c, 'departing', 'Durchfahrt nach ' + destination(s, r));
-      else phase(s, r, c, 'arriving', 'Einfahrt ' + r.track.toUpperCase());
+      else {
+        const target = s.region ? 'zum Bahnsteig' : r.track.toUpperCase();
+        phase(s, r, c, 'arriving', 'Einfahrt ' + target);
+      }
       drive(s, c, ...goal(s, r, c));
     },
   });
@@ -154,6 +154,8 @@ export function readyPassenger(s: GameState, c: Consist) {
   if (reason) throw Error(reason);
   if (r.terminates)
     return phase(s, r, c, 'stabled', 'Lok im Bw · Wagen abgestellt');
+  r.track = locate(s.network, c.path, c.head).edgeId;
+  if (r.counter) r.stops[r.slot] = shortTrack(s.network, r.track);
   if (c.vehicleIds[0] !== c.id)
     command(s, { type: 'reverse', consistId: c.id });
   continueAfterTurn(s, r, c);
@@ -244,7 +246,7 @@ function move(
     return drive(s, c, edge, distance);
   if (r.phase === 'arriving') {
     r.arrivals[r.slot] ??= s.time;
-    r.stops[r.slot] = r.track.toUpperCase();
+    r.stops[r.slot] = shortTrack(s.network, r.track);
   }
   finishLeg(s, r, c);
 }

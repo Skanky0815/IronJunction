@@ -1,3 +1,4 @@
+import { automaticPlatform } from './regional-platform';
 import { inServiceHours } from './service-day';
 import { passengerFor } from './linked-rotation';
 import { regularRun, manualService, type OperatingRun } from './operating-runs';
@@ -208,7 +209,9 @@ function stationGoal(
       entry: t.guide.portal,
     });
   if (operation(s, t) !== 'exchange')
-    return scheduledPlatform(s.network, t.run);
+    return (
+      automaticPlatform(s, c, t.run) ?? scheduledPlatform(s.network, t.run)
+    );
   const [edgeId, distance] = goodsGoal(s, t.run, c);
   return { edgeId, distance };
 }
@@ -351,7 +354,8 @@ function meetingStop(s: GameState, c: Consist) {
   if (!path || !track || !stationTrackFree(s, c, track)) return;
   const stop =
     trip.kind === 'slot'
-      ? scheduledPlatform(s.network, trip.run)
+      ? (automaticPlatform(s, c, trip.run) ??
+        scheduledPlatform(s.network, trip.run))
       : availablePlatform(s, c, trip.service, trip.run.direction)?.position;
   if (!stop || stop.edgeId !== track || !markerFits(s, c, stop)) return;
   return { ...path, current: path.moves[0].stand, index: 1, track };

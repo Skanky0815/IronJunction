@@ -35,16 +35,15 @@ function WesthafenPassenger() {
       In Westhafen stellst du die P-Züge auch bei automatischem Stellwerk selbst
       bereit. Hole mit der T 12 aus Stand 5 die sieben Wagen auf R3 für P 805
       (08:28 Uhr), mit der T 11 von A2 die fünf Wagen auf R2 für P 803 (08:56
-      Uhr). Fahre ab Hs Bw über G3 zum Ostabzweig und von dort über P4 zu den
-      Wagen. Ziehe den ganzen Wagenzug auf P4 und setze die Lok über U1 ans
-      Ostende um. Löse die Fahrstraße auf und wähle an der Zuglok „Bereit für
-      den Dienst“. Dann beginnt der Einstieg. Die Abfahrt wartet auf Fahrplan
-      und Ausfahrt. Nach dem Ausstieg setzt du bei der Wende erneut um und
-      meldest den Zug wieder bereit. Nach der letzten Ankunft stellst du die
+      Uhr). Stelle den Wagenzug am passenden Bahnsteig bereit und setze die Lok
+      ans Ausfahrende um. Löse die Fahrstraße auf und wähle an der Zuglok
+      „Bereit für den Dienst“. Dann beginnt der Einstieg. Die Abfahrt wartet auf
+      Fahrplan und Ausfahrt. Nach dem Ausstieg setzt du bei der Wende erneut um
+      und meldest den Zug wieder bereit. Nach der letzten Ankunft stellst du die
       Wagen auf ihrem Ausgangsgleis und die Lok im Bw ab. Wähle an der Lok
-      „Dienst beenden“. Die übrigen P-Züge und die D-Züge halten an P1 oder P2.
-      S-Züge halten nur in Großstadt. Unter „Fahrplan“ findest du die Zugläufe
-      im Netz, die Umläufe und den Lokbedarf der Bahnbetriebswerke.
+      „Dienst beenden“. S-Züge halten nur in Großstadt. Unter „Fahrplan“ findest
+      du die Zugläufe im Netz, die Umläufe und den Lokbedarf der
+      Bahnbetriebswerke.
     </p>
   );
 }

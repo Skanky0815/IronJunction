@@ -1,3 +1,4 @@
+import { regionalPlatform } from './regional-platform';
 import { platformHalt } from './run-plan';
 import { regularRun } from './operating-runs';
 import { duty } from './level-services';
@@ -28,6 +29,7 @@ function incoming(s: GameState, c: Consist) {
   )
     return;
   if ('exit' in t) {
+    if (s.region) return { platform: true, regional: t };
     const turns = duty(s, 'turn', service, t.consistId);
     return {
       platform: !!turns || !!duty(s, 'stop', service, t.consistId),
@@ -69,9 +71,12 @@ function advice(s: GameState, p: PreparedRoute) {
   let reason;
   if (order.platform && !marker?.platform) reason = 'platform';
   else if (
-    order.exit
-      ? !reachesExit(s.network, at, order.exit)
-      : order.terminal !== at.edgeId
+    order.regional
+      ? regionalPlatform(s.network, order.regional, p.edgeId)?.direction !==
+        direction
+      : order.exit
+        ? !reachesExit(s.network, at, order.exit)
+        : order.terminal !== at.edgeId
   )
     reason = 'exit';
   else if (!markerFits(s, c, stop)) reason = 'length';

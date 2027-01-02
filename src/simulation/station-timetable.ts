@@ -1,3 +1,4 @@
+import { regionalStop } from './regional-platform';
 import { shortTrack } from '../shared/level-interlocking';
 import { passengerSiding } from './passenger-storage';
 import {
@@ -163,7 +164,7 @@ function activeStatus(s: GameState, r: ScheduledRun, current: string) {
   if (r.phase === 'preparing')
     return r.terminates
       ? 'Wagen abstellen · Lok ins Bw'
-      : 'Manuell bereitstellen · ' + shortTrack(s.network, r.track);
+      : 'Am Bahnsteig bereitstellen';
   if (r.phase === 'inbound' || r.phase === 'arriving') return 'Zulauf';
   if (['head', 'loop', 'neck', 'returning'].includes(r.phase)) {
     const loop = s.region
@@ -190,13 +191,27 @@ function runNumber(s: GameState, r: ScheduledRun) {
   const number = departureNumber(s, r);
   return number === r.number ? number : `${r.number} → ${number}`;
 }
+function plannedTrack(s: GameState, r: ScheduledRun) {
+  if (!s.region) return r.track.toUpperCase();
+  if (!regionalStop(r)) return 'Durchfahrt';
+  if (s.interlockingMode === 'manual') {
+    if (['scheduled', 'inbound', 'preparing'].includes(r.phase))
+      return 'Bahnsteig';
+    if (
+      r.phase === 'arriving' &&
+      s.consists.find((c) => c.id === r.consistId)?.signalWait
+    )
+      return 'Bahnsteig';
+  }
+  return shortTrack(s.network, r.track);
+}
 function runStop(s: GameState, r: ScheduledRun, delivery?: ScheduledRun) {
   const active = slotRuns(s).find((x) => x.consistId === r.consistId)!;
   const line = lineFor(s, r.service);
   const from = neighbourAtPortal(s.network, r.entry).name;
   const to = neighbourAtPortal(s.network, r.exit).name;
   const collect = exchangeAction(s, r) === 'collect';
-  const plan = collect ? pickupLabel(s) : r.track.toUpperCase();
+  const plan = collect ? pickupLabel(s) : plannedTrack(s, r);
   return scheduled(r.consistId + '-' + r.slot, {
     number: runNumber(s, r),
     entry: departureEntry(s, r, active),

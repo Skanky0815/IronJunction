@@ -1,3 +1,4 @@
+import { locate } from '../../simulation/track';
 import { shortTrack } from '../../shared/level-interlocking';
 import {
   manualPassenger,
@@ -67,7 +68,9 @@ function ServiceButton(props: VehicleProps) {
   const r = manualPassenger(ctx.state, consist.id);
   if (!r) return <TransferButton {...props} />;
   const reason = passengerReason(ctx.state, r, consist);
-  const track = shortTrack(ctx.state.network, r.track);
+  const n = ctx.state.network;
+  const front = locate(n, consist.path, consist.head);
+  const track = reason ? 'Bahnsteig' : shortTrack(n, front.edgeId);
   const label = r.terminates ? 'Dienst beenden' : 'Bereit für den Dienst';
   return (
     <>

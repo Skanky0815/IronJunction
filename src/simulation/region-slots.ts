@@ -1,3 +1,4 @@
+import { regionalPlatform, regionalStop } from './regional-platform';
 import { placePassenger } from './passenger-storage';
 import { counterPlatform } from './counter-plan';
 import { scheduledPlatforms } from '../levels/regions/operation';
@@ -132,13 +133,14 @@ export function validRegionSlot(s: GameState, r: ScheduledRun) {
   )?.r;
   return (
     ref &&
+    (r.track === ref.track ||
+      (regionalStop(ref) && !!regionalPlatform(s.network, ref, r.track))) &&
     (
       [
         'number',
         'counter',
         'entry',
         'exit',
-        'track',
         'arrival',
         'departure',
         'due',

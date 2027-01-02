@@ -3,7 +3,7 @@ import type { ScheduledRun } from '../shared/scheduled-run';
 import type { Consist, GameState } from '../shared/types';
 import { tablePlan } from './level-depot';
 import { passengerSiding } from './passenger-storage';
-import { scheduledPlatform } from './run-intent';
+import { assignedPlatform } from './regional-platform';
 import { consistLength, locate } from './track';
 import { groupBlocked } from './wagon-handover';
 
@@ -94,10 +94,11 @@ export function passengerReason(s: GameState, r: ScheduledRun, c: Consist) {
     const track = shortTrack(s.network, edge);
     return `${cars.vehicleIds.length} Wagen auf ${track} ankuppeln.`;
   }
-  if (!onTrack(s, c, r.track))
-    return `Zug vollständig auf ${shortTrack(s.network, r.track)} bereitstellen.`;
-  const dir = locate(s.network, c.path, c.head).direction;
-  const index = dir === scheduledPlatform(s.network, r).direction ? -1 : 0;
+  const front = locate(s.network, c.path, c.head);
+  const at = assignedPlatform(s, c, r, front.edgeId);
+  if (!at || !onTrack(s, c, front.edgeId))
+    return 'Zug vollständig an einem passenden Bahnsteig bereitstellen.';
+  const index = front.direction === at.direction ? -1 : 0;
   if (c.vehicleIds.at(index) !== r.consistId)
     return 'Lok ans andere Zugende umsetzen.';
   return null;
