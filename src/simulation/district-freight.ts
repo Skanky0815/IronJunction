@@ -1,3 +1,4 @@
+import { advanceRegionalLoads } from './regional-loads';
 import { tickCollection } from './collection-run';
 import { operatingRegion } from '../levels/regions';
 import type { DistrictFreight } from '../shared/district-freight';
@@ -76,6 +77,7 @@ export function advanceDistrictFreight(home: GameState, port: GameState) {
   if (dayOf(home.time) > plan.day && home.time % DAY >= SERVICE_START)
     dispatch(home, port, plan);
   distributeImports(home, port, plan);
+  if (home.region) advanceRegionalLoads(home);
   if (home.region?.dispatch) tickCollection(home);
   plan.next = Math.floor(home.time) + 1;
 }

@@ -1,12 +1,20 @@
+function TransferBookHelp() {
+  return (
+    <p>
+      Öffne <b>Fahrplan → Übergabebuch</b>. Du siehst abholbereite Wagen, offene
+      Ladungen und den Dg-Zulauf. Die Wagenzahl öffnet Gleis und Wagennummern.
+      „Unter Mindestbestand“ zeigt dringenden Nachschub. Eine offene Ladung
+      braucht einen passenden freien Wagen vor Ort. Gib nach dem Entladen
+      Rückfracht mit oder stelle den Leerwagen für den Rückweg bei. Solange er
+      unterwegs ist, fehlt er am Ladeort.
+    </p>
+  );
+}
 function JointTransfer() {
   return (
     <>
       <h3>Gemeinsame Übergaben</h3>
-      <p>
-        Öffne <b>Fahrplan → Übergabebuch</b>. Du siehst abholbereite Wagen,
-        offene Ladungen und den Dg-Zulauf. Die Wagenzahl öffnet Gleis und
-        Wagennummern. „Unter Mindestbestand“ zeigt dringenden Nachschub.
-      </p>
+      <TransferBookHelp />
       <p>
         <b>In Westhafen</b> zeigt die Pwg-Zeile die Standgleise der Begleitwagen
         und der Tagesplan den gleichzeitigen Bedarf. Klappe einen Laufweg auf.
@@ -46,7 +54,8 @@ function LocalTransfer() {
         <b>In Falkenried</b> meldet der Bahnhof Bedarf und abholbereite Wagen an
         Westhafen. Bei Zeitdruck kannst du im Übergabebuch eine{' '}
         <b>Sonderübergabe beantragen</b>. Solange die Lok unterwegs ist, bleibt
-        der nächste Auftrag offen.
+        der nächste Auftrag offen. Am Sägewerk warten zwei Rungenwagen für
+        Schnittholz, am Güterschuppen ein gedeckter Reservewagen.
       </p>
       <p>
         Lass den Zug einfahren und wechsle zur Rangierfahrt. Kupple die im

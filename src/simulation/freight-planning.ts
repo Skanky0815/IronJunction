@@ -130,6 +130,7 @@ export function planFreightWagons(
     (!industry(t.from, s).external || t.from === freightPlan(s).handover),
   options?: { classKey: string; maxWagons: number },
 ) {
+  if (s.region) return [];
   const copy = structuredClone(s);
   reserveLocalStock(copy);
   const p: Planning = {

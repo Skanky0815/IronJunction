@@ -1,3 +1,5 @@
+import { shortTrack } from '../shared/level-interlocking';
+import { manualPassenger, passengerReason } from './passenger-preparation';
 import { scheduledPlatforms } from '../levels/regions/operation';
 import { exitGoal, portalById } from './portals';
 import { bookExchange } from './demand-traffic';
@@ -12,11 +14,7 @@ import { addEntry } from './timetable';
 import { exchangeAction } from './exchange-plan';
 import { duty, localName } from './level-services';
 import { neighbourAtPortal } from './neighbours';
-import {
-  setHand as hand,
-  shuntPassenger,
-  passengerSiding,
-} from './passenger-storage';
+import { setHand as hand, passengerSiding } from './passenger-storage';
 import { stageCounter } from './district-counter';
 
 import type { Command, Consist, GameState } from '../shared/types';
@@ -48,7 +46,7 @@ function phase(
   r.waitReason = '';
   r.ready = s.time + delay;
   c.status = status;
-  emit(s, trainLabel(c.train) + ' · ' + status);
+  emit(s, (trainLabel(c.train) || 'P ' + r.number) + ' · ' + status);
 }
 
 function drive(s: GameState, c: Consist, edgeId: string, distance: number) {
@@ -61,8 +59,20 @@ function approach(s: GameState, r: ScheduledRun, c: Consist) {
     return;
   }
   if (s.time < r.due) return;
-  if (r.counter)
-    return s.region ? shuntPassenger(s, r, c) : stageCounter(s, r, c);
+  if (manualPassenger(s, c.id)) {
+    return phase(
+      s,
+      r,
+      c,
+      'preparing',
+      'Zug auf ' + shortTrack(s.network, r.track) + ' bereitstellen',
+    );
+  }
+  if (r.counter) return stageCounter(s, r, c);
+  inbound(s, r, c);
+}
+
+function inbound(s: GameState, r: ScheduledRun, c: Consist) {
   if (r.phase === 'scheduled') startInbound(s, r, c);
   admitRun(s, c, r, {
     service: r.service,
@@ -137,6 +147,18 @@ function join(s: GameState, r: ScheduledRun, c: Consist) {
     command(s, { type: 'reverse', consistId });
   continueAfterTurn(s, r, c);
 }
+export function readyPassenger(s: GameState, c: Consist) {
+  const r = manualPassenger(s, c.id);
+  if (!r || r.consistId !== c.id) throw Error('Zuglok des P-Zugs wählen.');
+  const reason = passengerReason(s, r, c);
+  if (reason) throw Error(reason);
+  if (r.terminates)
+    return phase(s, r, c, 'stabled', 'Lok im Bw · Wagen abgestellt');
+  if (c.vehicleIds[0] !== c.id)
+    command(s, { type: 'reverse', consistId: c.id });
+  continueAfterTurn(s, r, c);
+}
+
 function continueAfterTurn(s: GameState, r: ScheduledRun, c: Consist) {
   const consistId = c.id;
   command(s, { type: 'movementMode', consistId, mode: 'train' });
@@ -190,16 +212,23 @@ function goal(s: GameState, r: ScheduledRun, c: Consist): [string, number] {
 }
 
 function afterUnloading(s: GameState, r: ScheduledRun, c: Consist) {
-  const siding = r.terminates && passengerSiding(s, r);
-  if (siding) {
+  if (
+    s.region &&
+    r.service === 'passenger' &&
+    (r.returnNumber || passengerSiding(s, r))
+  ) {
     command(s, { type: 'movementMode', consistId: c.id, mode: 'shunt' });
-    return phase(
+    phase(
       s,
       r,
       c,
-      'stabling',
-      'Wagen zurück nach ' + siding.edgeId.toUpperCase(),
+      'preparing',
+      r.terminates
+        ? 'Wagen abstellen und Lok ins Bw fahren'
+        : 'Zuglok umsetzen',
     );
+    delete c.train;
+    return;
   }
   shunt(s, r, c);
 }
@@ -209,16 +238,6 @@ function move(
   c: Consist,
   front: ReturnType<typeof locate>,
 ) {
-  if (
-    [
-      'fromDepot',
-      'collectCoaches',
-      'providing',
-      'stabling',
-      'toDepot',
-    ].includes(r.phase)
-  )
-    return shuntPassenger(s, r, c);
   if (r.phase === 'unloading') return afterUnloading(s, r, c);
   const [edge, distance] = goal(s, r, c);
   if (front.edgeId !== edge || Math.abs(front.distance - distance) > 0.15)

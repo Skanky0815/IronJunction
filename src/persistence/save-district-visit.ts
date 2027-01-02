@@ -17,21 +17,26 @@ export function visitingEngines(s: GameState) {
 }
 
 export function cargoInTransit(s: GameState) {
-  const through = s.region?.dispatch?.visit?.through ?? [];
+  const through = [
+    ...(s.region?.dispatch?.visit?.through ?? []),
+    ...(s.region?.loads ?? []).map((w) => w.vehicleId),
+  ];
   if (!isDistributor(s)) return through;
-  return s.region!.district!.trains.flatMap((t) =>
-    t.wagons.flatMap((w) => {
-      if (!w.vehicleId || w.transport || w.delivered !== undefined) return [];
-      const v = s.vehicles[w.vehicleId];
-      if (
-        !v ||
-        v.load !== w.amount ||
-        v.cargo !== w.commodity ||
-        v.orderId !== null
-      )
-        throw Error('Einfuhrladung stimmt nicht mit dem Wagen überein.');
-      return [v.id];
-    }),
+  return through.concat(
+    s.region!.district!.trains.flatMap((t) =>
+      t.wagons.flatMap((w) => {
+        if (!w.vehicleId || w.transport || w.delivered !== undefined) return [];
+        const v = s.vehicles[w.vehicleId];
+        if (
+          !v ||
+          v.load !== w.amount ||
+          v.cargo !== w.commodity ||
+          v.orderId !== null
+        )
+          throw Error('Einfuhrladung stimmt nicht mit dem Wagen überein.');
+        return [v.id];
+      }),
+    ),
   );
 }
 

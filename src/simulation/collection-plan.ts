@@ -10,18 +10,11 @@ import { OWN_FLEET } from './prices';
 import { importVehicle } from './port-imports';
 import { COUPLER_GAP } from './track';
 import { requireNeighbourPortal } from './neighbour-connection';
-import {
-  planFreightWagons,
-  type PlannedFreightWagon,
-} from './freight-planning';
-import { brakeFreightPlan } from './freight-brake-planning';
+import { collectionStock } from './collection-stock';
+export { collectOrders } from './collection-stock';
+import { manBrakes } from './brake-manning';
 import { transferBrakeRule } from './transfer-formation';
-import { stock } from './economy-state';
-import { neighbourWait } from './industries';
-import { freightNeighbours } from './level-freight';
-import { unassigned } from './economy-assign';
 import { transferFleet } from './freight-fleet';
-import { installPickup } from './transfer-pickup';
 
 export const VISIT_ENGINE = 'bezirk-lok';
 export const VISIT_VAN = 'bezirk-pwg';
@@ -59,12 +52,7 @@ export function queuedCars(s: GameState) {
 export function serviceNeeded(s: GameState, peer: string) {
   return (
     localPickups(s, peer).length > 0 ||
-    s.economy.transports.some(
-      (t) =>
-        t.from === peer &&
-        unassigned(t) >= 1 &&
-        stock(s, peer, t.commodity) >= 1,
-    )
+    collectionStock(s, peer, Infinity, 1).length > 0
   );
 }
 export function nextStop(s: GameState) {
@@ -92,23 +80,6 @@ function releasePath(s: GameState, cars: DistrictWagon[]) {
 function length(cars: Vehicle[]) {
   return cars.reduce((n, v) => n + v.length + COUPLER_GAP, -COUPLER_GAP);
 }
-function offered(
-  s: GameState,
-  peer: string,
-  service: Vehicle[],
-  limit: number,
-  slots: number,
-) {
-  if (slots <= 0 || neighbourWait(peer, s.time, s)) return [];
-  return planFreightWagons(
-    s,
-    'bezirk-' + s.transfers.serial,
-    length(service),
-    limit,
-    (t) => t.from === peer,
-    { classKey: '', maxWagons: slots },
-  );
-}
 function asVehicle(w: DistrictWagon) {
   const v = importVehicle('dg-' + w.id, w.model, w.brakeCab);
   v.load = w.amount;
@@ -134,6 +105,23 @@ function fitGroups(
   }
   return cars;
 }
+function brakedGroup(
+  s: GameState,
+  peer: string,
+  base: Vehicle[],
+  room: number,
+  slots: number,
+) {
+  const wagons = collectionStock(s, peer, room, slots);
+  const rule = transferBrakeRule(s, peer, 'inbound');
+  while (
+    wagons.length &&
+    !manBrakes([...base, ...wagons.map((w) => w.vehicle)], rule)
+  )
+    wagons.pop();
+  return wagons;
+}
+
 function allocate(
   s: GameState,
   peer: string,
@@ -148,20 +136,20 @@ function allocate(
   const max = Math.min(d.maxWagons, transferFleet(s).maxWagons);
   const cars = fitGroups(s, service, pool, max);
   const base = [...service, ...cars.map(asVehicle)];
-  while (length(base) > limit && cars.length) {
+  while (length(base) > limit && cars.pop()) base.pop();
+  for (;;) {
+    const wagons = brakedGroup(
+      s,
+      peer,
+      base,
+      limit - length(base),
+      max - cars.length,
+    );
+    if (wagons.length || manBrakes(base, rule)) return { cars, wagons };
+    if (!cars.length)
+      throw Error('Keine ausreichend gebremste Übergabe möglich.');
     cars.pop();
     base.pop();
-  }
-  const plans = offered(s, peer, base, limit, max - cars.length);
-  for (;;) {
-    try {
-      const wagons = brakeFreightPlan(s, plans, base, [], limit, rule);
-      return { cars, wagons };
-    } catch (error) {
-      if (!cars.length) throw error;
-      cars.pop();
-      base.pop();
-    }
   }
 }
 export function planCollection(s: GameState, peer: string, returning: boolean) {
@@ -176,22 +164,4 @@ export function planCollection(s: GameState, peer: string, returning: boolean) {
     );
   const fleet = collectionFleet(s).map((v) => s.vehicles[v.id] ?? v);
   return { path, fleet, ...allocate(s, peer, cars, fleet) };
-}
-export function collectOrders(
-  s: GameState,
-  peer: string,
-  plans: PlannedFreightWagon[],
-) {
-  if (!plans.length) return [];
-  const neighbourId = freightNeighbours(s).find((id) => id === peer);
-  if (!neighbourId) throw Error('Fehlender Übergabepartner · ' + peer);
-  const id = (s.transfers.pickups.at(-1)?.id ?? 0) + 1;
-  const pickup = {
-    id,
-    tripId: 'bezirk-' + id,
-    neighbourId,
-    wagons: plans.map((p, i) => ({ ...p.spec, slot: i + 1 })),
-  };
-  s.transfers.pickups.push(pickup);
-  return installPickup(s, pickup, plans);
 }

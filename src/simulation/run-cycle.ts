@@ -73,7 +73,10 @@ export function readyForStep(
   t: Regular | FreightTraffic | ScheduledRun,
   dt: number,
 ) {
-  if ('ready' in t) return t.phase !== 'stabled' && s.time >= t.ready;
+  if ('ready' in t)
+    return (
+      t.phase !== 'stabled' && t.phase !== 'preparing' && s.time >= t.ready
+    );
   if ('dwellRemaining' in t && t.phase === 'boarding')
     t.dwellRemaining = Math.max(0, t.dwellRemaining - dt);
   return cooledDown(t, dt);

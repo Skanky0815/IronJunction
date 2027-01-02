@@ -4,11 +4,7 @@ export type ScheduledRun = {
   terminates?: boolean;
   phase:
     | 'scheduled'
-    | 'fromDepot'
-    | 'collectCoaches'
-    | 'toDepot'
-    | 'providing'
-    | 'stabling'
+    | 'preparing'
     | 'stabled'
     | 'inbound'
     | 'arriving'
@@ -29,7 +25,6 @@ export type ScheduledRun = {
   number: number;
   consistId: string;
   coachId?: string;
-  depotStep?: number;
   visit: number;
   slot: number;
   due: number;

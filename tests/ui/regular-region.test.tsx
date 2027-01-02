@@ -7,7 +7,7 @@ it.each(['westhafen', 'falkenried', 'kleinwalde'] as const)(
   'zeigt die Regionalplanung auch im Einzelspiel in %s',
   (id) => {
     render(<DistrictTimetable state={startRegion(id)} />);
-    expect(screen.getByText(/947 t Einfuhr pro Tag/)).toBeTruthy();
+    expect(screen.getByText(/928 t Einfuhr pro Tag/)).toBeTruthy();
     expect(screen.getByText(/19 Umläufe/)).toBeTruthy();
     const timetable = within(
       screen.getByRole('table', { name: 'Netzfahrplan' }),

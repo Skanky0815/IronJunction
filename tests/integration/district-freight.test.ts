@@ -20,10 +20,10 @@ it('bildet die beiden gemischten Dg aus verfügbaren Bauarten', () => {
       t.wagons.reduce((a, w) => a + w.amount, 0),
     ]),
   ).toEqual([
-    [6102, 27, 471],
+    [6102, 25, 452],
     [6101, 25, 376],
   ]);
-  expect(trains[0].length).toBeCloseTo(282.64);
+  expect(trains[0].length).toBeCloseTo(265.04);
   expect(trains[1].length).toBeCloseTo(288.363);
   const cars = trains.flatMap((t) => t.wagons);
   expect(new Set(cars.map((w) => w.id)).size).toBe(cars.length);

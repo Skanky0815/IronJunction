@@ -62,8 +62,8 @@ test('material fallback keeps the model scene usable', async ({ page }) => {
   await page.goto('/spiel.html?fahrplan=aus&kulisse=aus');
   const map = page.getByTestId('world-map');
   await ready(page);
-  await expect(map).toHaveAttribute('data-vehicle-model-count', '7');
-  await expect(map).toHaveAttribute('data-spatial-g10-count', '3');
+  await expect(map).toHaveAttribute('data-vehicle-model-count', '10');
+  await expect(map).toHaveAttribute('data-spatial-g10-count', '4');
   await expect(page.getByTestId('world-map').locator('canvas')).toBeVisible();
   await selectVehicle(page, T3, { follow: false });
   await expect(

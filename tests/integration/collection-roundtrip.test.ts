@@ -1,3 +1,9 @@
+import { assignLoad } from '../helpers/freight-orders';
+import { tickCargo } from '../../src/simulation/cargo';
+import {
+  tickParkedCargo,
+  PARKED_CARGO_DELAY,
+} from '../../src/simulation/parked-cargo';
 import { expect, it } from 'vitest';
 import { validateSave } from '../../src/persistence/save';
 import type { GameState } from '../../src/shared/types';
@@ -29,14 +35,14 @@ function timberBalance(s: GameState, site: string) {
   return store.amount + store.consumed - store.produced;
 }
 
-function assemble(s: GameState) {
+function assemble(s: GameState, local?: string) {
   const rows = transferBook(s);
   const wagon = (station: string) =>
     rows
       .find((r) => r.id === station)!
       .ready.find((id) => s.vehicles[id].brakeCab)!;
   const van = Object.keys(s.vehicles).find((id) => /^dg-.*-0$/.test(id))!;
-  const ids = [van, timber, wagon('lindenau'), wagon('falkenried')];
+  const ids = [van, timber, wagon('lindenau'), local ?? wagon('falkenried')];
   applyCommand(s, {
     type: 'cancelTransport',
     transportId: s.economy.transports.find(
@@ -163,5 +169,39 @@ it('fährt die gemeinsame Übergabe ab Westhafen über Falkenried nach Lindenau 
   expect(timberBalance(s, 'falkenried')).toBeCloseTo(source - 8);
   expect(transport(s, fish.transportId).delivered).toBe(fish.amount);
   expect(transport(s, coal.transportId).delivered).toBe(coal.amount);
+  allVehicles(reload(s), fleet);
+}, 120000);
+
+it('liefert Fisch ohne Dg-Fischimport und behält den Nm beim Speichern auf der Leerrückfahrt', () => {
+  let s = afterDistrictImports('westhafen', false);
+  s.interlockingMode = 'automatic';
+  s.paused = false;
+  const id = 'hafen-nm';
+  const fleet = Object.keys(s.vehicles);
+  const number = s.vehicles[id].number;
+  const ledger = () => {
+    const store = storeState(s, 'falkenried', 'Seefisch')!;
+    return store.amount + store.consumed;
+  };
+  const initial = ledger();
+  assignLoad(s, id, 'k1', 'falkenried', 'Seefisch');
+  tickParkedCargo(s, 1);
+  s.time += PARKED_CARGO_DELAY;
+  tickParkedCargo(s, 1);
+  const o = order(s, id);
+  tickCargo(s, o.duration);
+  expect(o.phase).toBe('ready');
+  const load = s.vehicles[id].load;
+  expect(load).toBeGreaterThan(0);
+  const [van] = assemble(s, id);
+  handOver(s, van);
+  expect(ledger()).toBeCloseTo(initial + load);
+  expect(transport(s, o.transportId).delivered).toBeCloseTo(load);
+  expect(runFor(s, () => trip(s)?.served === 3, 60)).toBe(true);
+  expect(runFor(s, () => trip(s)?.phase === 'returning', 45)).toBe(true);
+  s = reload(s);
+  expect(lineTrain(s).vehicleIds).toContain(id);
+  expect(s.vehicles[id]).toMatchObject({ number, load: 0, cargo: 'Leer' });
+  expect(runFor(s, () => !lineJob(s), 30)).toBe(true);
   allVehicles(reload(s), fleet);
 }, 120000);

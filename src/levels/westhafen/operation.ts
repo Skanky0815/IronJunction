@@ -53,41 +53,16 @@ export const regional: StationOperation = {
         lead: 1680,
         exit: 'east',
       },
-      depotRoute: {
-        via: [
-          { edgeId: 'g3', distance: 180 },
-          { edgeId: 'p5m', distance: 53 },
-          { edgeId: 'p4', distance: 140 },
-        ],
-        outward: ['Ra-gu'],
-        inward: ['Ra-P4', 'Ra-O2'],
-      },
       sidings: {
         'reise-805': {
           locomotive: { stall: 5 },
-          depotSwitches: [
-            ['bwm', 'shed'],
-            ['bws', 'bwMid'],
-          ],
           edgeId: 'r3',
           fromEnd: 11,
-          switches: [['wr1', 'r3']],
         },
         'reise-803': {
           locomotive: { edgeId: 'bwA2', distance: 70 },
-          depotSwitches: [
-            ['bwW2', 'bwA2'],
-            ['bwO2', 'bwA2'],
-            ['bwO1', 'bwOm'],
-            ['bwFork', 'bwAb'],
-            ['bws', 'bwKohle'],
-          ],
           edgeId: 'r2',
           fromEnd: 11,
-          switches: [
-            ['wr1', 'rd'],
-            ['wr2', 'r2'],
-          ],
         },
       },
     },

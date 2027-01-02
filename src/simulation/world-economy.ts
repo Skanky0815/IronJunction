@@ -4,6 +4,7 @@ import { addDemand } from './economy-demand';
 import { createTransport } from './economy-transport';
 import { createWagonOrder, syncCargoVehicle } from './economy-wagons';
 import { freightPlan, type Shipment } from './level-freight';
+import { produceOvernight } from './night-production';
 import { tickProduction } from './economy-production';
 
 function initialShipment(s: GameState, shipment: Shipment) {
@@ -29,6 +30,7 @@ function initialShipment(s: GameState, shipment: Shipment) {
 }
 export function seedEconomy(s: GameState) {
   const plan = freightPlan(s);
+  if (s.region) produceOvernight(s, 0, s.time, true);
   if (plan.startProduction) tickProduction(s, 0);
   for (const shipment of plan.initial) initialShipment(s, shipment);
   planEconomy(s);

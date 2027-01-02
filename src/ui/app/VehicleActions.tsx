@@ -1,3 +1,10 @@
+import { shortTrack } from '../../shared/level-interlocking';
+import {
+  manualPassenger,
+  passengerReason,
+} from '../../simulation/passenger-preparation';
+import { clock } from '../../simulation/special-trains';
+import { departureNumber } from '../../simulation/linked-plan';
 import { TransferButton } from '../transfers/TransferButton';
 import { ExpressGoodsButton } from './ExpressGoodsButton';
 import { LineEngineRequest } from '../transfers/LineEngineRequest';
@@ -43,7 +50,7 @@ function StopButton({ ctx, consist }: Omit<VehicleProps, 'vehicle'>) {
 export function VehicleActions(props: VehicleProps) {
   return props.vehicle.kind === 'locomotive' ? (
     <div className="vehicle-action-buttons">
-      <TransferButton {...props} />
+      <ServiceButton {...props} />
       <ExpressGoodsButton {...props} />
       <StopButton ctx={props.ctx} consist={props.consist} />
     </div>
@@ -51,6 +58,34 @@ export function VehicleActions(props: VehicleProps) {
     <>
       <PickupButton ctx={props.ctx} consist={props.consist} />
       <LineEngineRequest {...props} />
+    </>
+  );
+}
+
+function ServiceButton(props: VehicleProps) {
+  const { ctx, consist } = props;
+  const r = manualPassenger(ctx.state, consist.id);
+  if (!r) return <TransferButton {...props} />;
+  const reason = passengerReason(ctx.state, r, consist);
+  const track = shortTrack(ctx.state.network, r.track);
+  const label = r.terminates ? 'Dienst beenden' : 'Bereit für den Dienst';
+  return (
+    <>
+      <p>
+        P {departureNumber(ctx.state, r)} ·{' '}
+        {r.terminates ? 'Dienstende' : `${track} · ${clock(r.departure)} Uhr`}
+        {reason && <span> · {reason}</span>}
+      </p>
+      <button
+        className="primary full"
+        disabled={!!reason}
+        title={reason ?? undefined}
+        onClick={() =>
+          ctx.command({ type: 'readyPassenger', consistId: consist.id })
+        }
+      >
+        {label}
+      </button>
     </>
   );
 }

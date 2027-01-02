@@ -1,3 +1,5 @@
+import { placeRegionalStock } from './region-stock';
+import { operatingRegion } from '../levels/regions';
 import { SERVICE_START as START_TIME } from './service-day';
 import { initialLineBlocks, initialTrainNumbers } from './service-start';
 import { SAVE_VERSION } from '../shared/save-version';
@@ -127,7 +129,8 @@ export function initializeLevel(
   if (linked) s.linked = linked;
   s.interlockingMode = level.interlockingMode;
   s.paused = level.paused;
-  placeInitialNeighbourStock(s);
+  if (s.region && operatingRegion(s).openingStock) placeRegionalStock(s);
+  else placeInitialNeighbourStock(s);
   seedEconomy(s);
   startProgram(s, fixed);
   return s;

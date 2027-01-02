@@ -51,9 +51,13 @@ export function consistsAt(s: GameState, neighbourId: string): Consist[] {
       c.vehicleIds.includes(VISIT_ENGINE)
     )
       return false;
-    if (run?.branches && c.vehicleIds.length === 1) {
+    if ((s.region || run?.branches) && c.vehicleIds.length === 1) {
       const id = c.vehicleIds[0];
-      if (run.relay?.wagons.includes(id)) return false;
+      if (
+        s.region?.loads?.some((w) => w.vehicleId === id) ||
+        run?.relay?.wagons.includes(id)
+      )
+        return false;
       const place = s.transfers.parkedWagons.find((w) => w.vehicleId === id);
       if (place) return place.neighbourId === neighbourId;
     }

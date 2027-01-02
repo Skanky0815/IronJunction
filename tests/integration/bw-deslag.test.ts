@@ -1,3 +1,5 @@
+import { startRegion } from '../../src/simulation/region-start';
+import { repairStands } from '../../src/simulation/level-depot';
 import { canService, inDepot } from '../../src/simulation/service';
 import { overSlagPit } from '../../src/simulation/slag-pit';
 import { expect, it } from 'vitest';
@@ -123,3 +125,44 @@ it('rejects invalid smokebox masses and a repair at the outdoor stop on load', (
   c.service = { kind: 'repair', remaining: 10 };
   expect(() => validateSave(structuredClone(s))).toThrow();
 });
+
+it.each(['manual', 'automatic'] as const)(
+  'fährt die T 3 aus Stand 1 zur Rauchkammerreinigung in Falkenried (%s)',
+  (mode) => {
+    const s = startRegion('falkenried');
+    const c = s.consists.find((c) => c.id === 'c1')!;
+    const v = s.vehicles['lok-01'];
+    const stand = repairStands(s.network).find((x) => x.stall === 1)!;
+    expect(c.path).toEqual([{ edgeId: stand.edgeId, direction: 1 }]);
+    expect(c.head).toBeCloseTo(stand.distance);
+    expect(c.head - v.length).toBeGreaterThanOrEqual(stand.low);
+    s.interlockingMode = mode;
+    s.paused = false;
+    applyCommand(s, {
+      type: 'driveTo',
+      consistId: c.id,
+      edgeId: 'bwLead',
+      distance: s.network.edges.bwLead.geometry.length - 30,
+    });
+    runUntil(
+      s,
+      () =>
+        !c.journey &&
+        c.target === null &&
+        c.path.some((l) => l.edgeId === 'bwLead'),
+      4000,
+    );
+    applyCommand(s, { type: 'switch', switchId: 'W14' });
+    applyCommand(s, {
+      type: 'driveToWorkshop',
+      vehicleId: v.id,
+      edgeId: 'smokebox',
+    });
+    runUntil(s, () => c.service?.kind === 'smokebox', 5000);
+    expect(inDepot(s, c, 'smokebox')).toBe(true);
+    expect(v.facing).toBe(1);
+    expect(v.smokeboxKg).toBeGreaterThan(0);
+    runUntil(s, () => !c.service, 2500);
+    expect(v.smokeboxKg).toBe(0);
+  },
+);

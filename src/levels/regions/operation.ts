@@ -50,13 +50,10 @@ function checkPlatforms(
   const { through, origin, loops, terminal, byConsist } = plan;
   for (const track of Object.values(through)) edge(track);
   if (origin) edge(origin.track);
-  for (const point of plan.depotRoute?.via ?? []) edge(point.edgeId);
   if (terminal) edge(terminal);
   for (const [id, siding] of Object.entries(plan.sidings ?? {})) {
     edge(siding.edgeId);
     if ('edgeId' in siding.locomotive) edge(siding.locomotive.edgeId);
-    if (!plan.depotRoute?.via.length)
-      throw Error('Fehlender Lokweg zur Abstellung');
     const platform = byConsist?.[id] ?? terminal;
     if (!origin || !platform || !loops?.[platform])
       throw Error('Kein Umlauf für Abstellung ' + siding.edgeId);

@@ -30,7 +30,7 @@ it('zeigt den Dg auf der Bezirksstrecke mit Wagen und bei der Weiterfahrt unter 
     within(details.getByRole('list', { name: 'Verband' })).getAllByRole(
       'listitem',
     ),
-  ).toHaveLength(29);
+  ).toHaveLength(27);
 });
 
 it('führt Eichenfeld nur über die Stichbahn und markiert alle vier Abschnitte', () => {

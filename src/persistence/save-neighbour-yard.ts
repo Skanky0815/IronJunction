@@ -1,3 +1,4 @@
+import { stockPortal } from '../simulation/region-stock';
 import type { GameState, TransferTrip } from '../shared/types';
 import { neighbourYard } from '../simulation/neighbour-yard-layout';
 import {
@@ -77,7 +78,8 @@ function parkedAt(s: GameState, vehicleId: string, neighbourId: string) {
   return (
     s.vehicles[vehicleId]?.kind === 'wagon' &&
     portal &&
-    portalNeighbour(portal) === neighbourId
+    portalNeighbour(portal) ===
+      (s.region ? stockPortal(s, neighbourId) : neighbourId)
   );
 }
 

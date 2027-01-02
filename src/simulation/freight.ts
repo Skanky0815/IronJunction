@@ -1,3 +1,4 @@
+import { manualPassenger } from './passenger-preparation';
 import { groupBlocked } from './wagon-handover';
 import { slotRuns } from './operating-runs';
 import { freightInboundDirection, freightOrigin } from './freight-direction';
@@ -29,8 +30,8 @@ type Freight = NonNullable<GameState['freight']>;
 export function automaticConsist(s: GameState, c: Consist) {
   return (
     !!c.offstage ||
-    !!regularRun(s, c.id) ||
-    slotRuns(s).some((r) => c.id === r.coachId) ||
+    ((!!regularRun(s, c.id) || slotRuns(s).some((r) => c.id === r.coachId)) &&
+      !manualPassenger(s, c.id)) ||
     (!!s.freight &&
       (c.vehicleIds.includes(s.freight.locomotiveId) ||
         c.vehicleIds.includes(freightVanId(s)) ||

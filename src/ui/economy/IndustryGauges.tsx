@@ -95,6 +95,19 @@ export function GaugeBar(data: GaugeData) {
   );
 }
 
+function StoreTotals({ state, id, x }: Props & { x: StoreConfig }) {
+  const store = storeState(state, id, x.commodity)!;
+  const input = x.role === 'input';
+  return (
+    <small>
+      {input ? 'verbraucht' : 'erzeugt'}{' '}
+      {tonnes(input ? store.consumed : store.produced)} seit Spielbeginn
+      {!input && state.region && <> · Anfangsbestand {tonnes(x.initial)}</>}
+      {x.tradeOutlet && <> · weiterverkauft {tonnes(store.sold ?? 0)}</>}
+    </small>
+  );
+}
+
 export function StoreGauge({ state, id, x }: Props & { x: StoreConfig }) {
   const store = storeState(state, id, x.commodity)!;
   const input = x.role === 'input';
@@ -118,10 +131,7 @@ export function StoreGauge({ state, id, x }: Props & { x: StoreConfig }) {
           ? `unterwegs ${tonnes(extra)} · Mindestbestand ${tonnes(x.minimum)}`
           : `reserviert ${tonnes(extra)}`}
       </small>
-      <small>
-        {input ? 'verbraucht' : 'erzeugt'}{' '}
-        {tonnes(input ? store.consumed : store.produced)} seit Spielbeginn
-      </small>
+      <StoreTotals state={state} id={id} x={x} />
     </div>
   );
 }

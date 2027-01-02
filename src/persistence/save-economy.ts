@@ -35,6 +35,8 @@ function validateStores(state: IndustryState, config: IndustryConfig) {
       x.amount < 0 ||
       x.amount > c.capacity + TOLERANCE ||
       x.produced < 0 ||
+      (x.sold !== undefined &&
+        (!c.tradeOutlet || !Number.isFinite(x.sold) || x.sold < 0)) ||
       x.consumed < 0
     )
       throw Error('Ungültiger Lagerbestand.');
@@ -72,7 +74,10 @@ function ledger(s: GameState, commodity: Commodity) {
   const stores = s.economy.industries
     .flatMap((i) => i.stores)
     .filter((x) => x.commodity === commodity)
-    .reduce((sum, x) => sum + x.amount - x.produced + x.consumed, 0);
+    .reduce(
+      (sum, x) => sum + x.amount - x.produced + x.consumed + (x.sold ?? 0),
+      0,
+    );
   const wagons = s.orders
     .filter((o) => o.commodity === commodity)
     .reduce((sum, o) => sum + s.vehicles[o.vehicleId].load, 0);

@@ -83,6 +83,7 @@ export function moveWagonToTrack(
 ) {
   if (
     wagon.move ||
+    s.region?.loads?.some((x) => x.vehicleId === wagon.vehicleId) ||
     wagon.track === to ||
     !yardRouteFree(s, wagon.neighbourId, wagon.track, to) ||
     remainingYardLength(s, wagon, to) < s.vehicles[wagon.vehicleId].length

@@ -1,3 +1,5 @@
+import { yard as harbourYard } from '../../westhafen/yard';
+import { openingStock } from './opening-stock';
 import { yard } from '../../lindenau/yard';
 import { branchYards } from './branch-yards';
 import { branchIndustry } from './branch-economy';
@@ -31,6 +33,7 @@ lines.d = { route: passengerLines.d, category: 'D' };
 
 const sites = sitesForRegion();
 export const falkenriedRegion = {
+  openingStock,
   id: 'falkenried',
   name: 'Falkenried',
   at: [392, 120],
@@ -61,6 +64,7 @@ export const falkenriedRegion = {
     },
     westhafen: {
       ...PLACES.westhafen,
+      yard: harbourYard,
 
       economy: {
         kind: 'sites',

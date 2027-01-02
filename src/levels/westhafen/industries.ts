@@ -43,6 +43,7 @@ function source(
     id: siding,
     contact: HARBOUR_PEOPLE[siding],
     report: 'loading',
+    produceBeforeStart: siding === 'k1',
     siding,
     name,
     external: false,
@@ -101,7 +102,7 @@ export const WESTHAFEN_INDUSTRIES: IndustryConfig[] = [
     -1,
     'Seefisch',
     'Fischanlandung',
-    [90, 15, 3.75],
+    [90, 15, 7.5],
   ),
   source(
     'f1',

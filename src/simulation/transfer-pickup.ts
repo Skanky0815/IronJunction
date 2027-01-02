@@ -120,7 +120,8 @@ function park(s: GameState, trip: TransferTrip, ids: string[]) {
 export function providePickupWagons(s: GameState, trip: TransferTrip) {
   const need = trip.draft?.need;
   if (need) return loadRequestedStock(s, trip.neighbourId, need);
-  if (!freightNeighbours(s).some((id) => id === trip.neighbourId)) return 0;
+  if (s.region || !freightNeighbours(s).some((id) => id === trip.neighbourId))
+    return 0;
   const id = (s.transfers.pickups.at(-1)?.id ?? 0) + 1;
   const plans = plan(s, trip, `abholung-${id}`);
   if (!plans.length) return 0;

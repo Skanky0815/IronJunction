@@ -11,6 +11,7 @@ import {
   nextEconomyId,
   receive,
   storeState,
+  stock,
   transfer,
 } from './economy-state';
 import {
@@ -152,12 +153,19 @@ export function createWagonOrder(
 }
 
 export function loadAtNeighbour(s: GameState, v: Vehicle, from?: string) {
-  if (v.load > EPSILON || !wagonClass(v.model)?.goods) return null;
+  if (
+    (s.region && v.orderId) ||
+    v.load > EPSILON ||
+    !wagonClass(v.model)?.goods
+  )
+    return null;
   for (const t of s.economy.transports) {
     if (!industry(t.from, s).external || t.cancelled) continue;
     if (from && t.from !== from) continue;
     if (neighbourWait(t.from, s.time, s)) continue;
-    const amount = wagonAmount(v, t);
+    const amount = s.region
+      ? Math.min(wagonAmount(v, t), stock(s, t.from, t.commodity))
+      : wagonAmount(v, t);
     if (amount <= EPSILON) continue;
     return loadNeighbourOrder(s, v, t, amount);
   }

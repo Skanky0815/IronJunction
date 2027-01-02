@@ -29,28 +29,48 @@ function HeaderItem() {
   );
 }
 
-function WesthafenOperations() {
+function WesthafenPassenger() {
   return (
     <p>
-      In Westhafen rückt um 08:00 Uhr die T 12 aus Stand 5 aus, um 08:28 Uhr die
-      T 11 von A2. Gib die Fahrten ab Hs Bw über G3 zum Ostabzweig frei. Dort
-      wechseln die Loks die Richtung und fahren über P4 zu den Wagen. Die T 12
-      holt sieben Wagen aus R3 für P 805, die T 11 fünf aus R2 für P 803. Halte
-      P4 und U1 zum Umsetzen frei. Die Züge fahren um 08:28 und 08:56 Uhr von P4
-      ab. Nach der letzten Ankunft schiebt jede Lok ihre Wagen zurück und fährt
-      allein ins Bw. Die übrigen P-Züge und die D-Züge halten an P1 oder P2.
+      In Westhafen stellst du die P-Züge auch bei automatischem Stellwerk selbst
+      bereit. Hole mit der T 12 aus Stand 5 die sieben Wagen auf R3 für P 805
+      (08:28 Uhr), mit der T 11 von A2 die fünf Wagen auf R2 für P 803 (08:56
+      Uhr). Fahre ab Hs Bw über G3 zum Ostabzweig und von dort über P4 zu den
+      Wagen. Ziehe den ganzen Wagenzug auf P4 und setze die Lok über U1 ans
+      Ostende um. Löse die Fahrstraße auf und wähle an der Zuglok „Bereit für
+      den Dienst“. Dann beginnt der Einstieg. Die Abfahrt wartet auf Fahrplan
+      und Ausfahrt. Nach dem Ausstieg setzt du bei der Wende erneut um und
+      meldest den Zug wieder bereit. Nach der letzten Ankunft stellst du die
+      Wagen auf ihrem Ausgangsgleis und die Lok im Bw ab. Wähle an der Lok
+      „Dienst beenden“. Die übrigen P-Züge und die D-Züge halten an P1 oder P2.
       S-Züge halten nur in Großstadt. Unter „Fahrplan“ findest du die Zugläufe
-      im Netz, die Umläufe und den Lokbedarf der Bahnbetriebswerke. Zum
-      Rangieren stehen zwei T 16.1 bereit. Die 8158 wartet auf dem Ausziehgleis
-      im Hafen, die 8159 am Ostende von G1. Am Westende von G1 stehen zwei
-      offene Wagen. Am roten Fischschuppen auf K1 steht der Kühlwagen. Die
-      Handweichen am Kai und im Bw stellst du bei eigenen Rangierfahrten selbst.
-      Ausfahrende Züge halten vor den Abzweigen noch einmal an D1 bis D5,
-      einfahrende vor den Bahnsteiggleisen an E, J, K oder L. Stelle dort die
-      zweite Fahrstraße. Für die Ausfahrt auf die Strecke brauchst du dann auch
-      die Erlaubnis des Nachbarn. Aus U1 fährt die Lok ohne Signal bis Hs P3
-      oder Hs P4.
+      im Netz, die Umläufe und den Lokbedarf der Bahnbetriebswerke.
     </p>
+  );
+}
+
+function WesthafenOperations() {
+  return (
+    <>
+      <WesthafenPassenger />
+      <p>
+        Zum Rangieren stehen zwei T 16.1 bereit. Die 8158 wartet auf dem
+        Ausziehgleis im Hafen, die 8159 am Ostende von G1. Am Westende von G1
+        stehen zwei offene Wagen. Am Fischschuppen K1 kommen von 6 bis 18 Uhr
+        stündlich 7,5 t Seefisch an. Zum Regionalstart um 8 Uhr liegen zu den 15
+        t Anfangsbestand bereits 15 t vom Morgen bereit. Auf K1 stehen sechs Nm
+        für je 15 t. Verlade bis 20 Uhr. Schaffe vor 16 Uhr Platz für die
+        letzten beiden Anlandungen, sonst stoppt der Nachschub am vollen
+        90-t-Lager. Fisch für Westhafen bringst du an G4. Weitere Ladungen gehen
+        per Übergabe an die Abnehmer. In Großstadt kann der Handel Fisch über
+        die Lagergrenze hinaus weiterverkaufen. Die Handweichen am Kai und im Bw
+        stellst du bei eigenen Rangierfahrten selbst. Ausfahrende Züge halten
+        vor den Abzweigen noch einmal an D1 bis D5, einfahrende vor den
+        Bahnsteiggleisen an E, J, K oder L. Stelle dort die zweite Fahrstraße.
+        Für die Ausfahrt auf die Strecke brauchst du dann auch die Erlaubnis des
+        Nachbarn. Aus U1 fährt die Lok ohne Signal bis Hs P3 oder Hs P4.
+      </p>
+    </>
   );
 }
 export function MapSection() {

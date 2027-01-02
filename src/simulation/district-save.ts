@@ -1,4 +1,3 @@
-import { scheduledPlatforms } from '../levels/regions/operation';
 import { passengerSiding } from './passenger-storage';
 import { terminalPairs } from './passenger-plan';
 import { validRegionSlot } from './region-slots';
@@ -87,15 +86,6 @@ function validStorage(s: GameState, r: ScheduledRun) {
   )
     return false;
 
-  if (
-    r.depotStep !== undefined &&
-    (!passengerSiding(s, r) ||
-      !['fromDepot', 'toDepot'].includes(r.phase) ||
-      !Number.isInteger(r.depotStep) ||
-      r.depotStep < 0 ||
-      r.depotStep > (scheduledPlatforms(s).depotRoute?.via.length ?? 0) + 1)
-  )
-    return false;
   return true;
 }
 function validPhase(s: GameState, r: ScheduledRun) {
@@ -104,22 +94,19 @@ function validPhase(s: GameState, r: ScheduledRun) {
     exchange = task === 'exchange';
   if (!validStorage(s, r)) return false;
   const siding = passengerSiding(s, r);
+  if (r.phase === 'preparing')
+    return (
+      !!s.region &&
+      r.service === 'passenger' &&
+      !!(r.returnNumber || (siding && (r.counter || r.terminates)))
+    );
   if (['head', 'loop', 'neck', 'returning'].includes(r.phase))
-    return !!(turn || (r.counter && siding)) && !!r.coachId;
-  if (
-    r.counter &&
-    siding &&
-    ['scheduled', 'fromDepot', 'collectCoaches'].includes(r.phase)
-  )
-    return !!r.coachId;
-  if (['toDepot', 'stabled'].includes(r.phase))
-    return !!r.terminates && !!siding && !!r.coachId;
+    return turn && !!r.coachId && !(s.region && r.service === 'passenger');
+  if (r.counter && siding && r.phase === 'scheduled') return !!r.coachId;
+  if (r.phase === 'stabled') return !!r.terminates && !!siding && !!r.coachId;
   if (['collecting', 'pulling'].includes(r.phase))
     return !!exchange && !!r.coachId;
   if (r.coachId !== undefined) return false;
-  if (r.phase === 'providing' || (r.counter && r.phase === 'unloading'))
-    return !!r.counter && !!siding;
-  if (r.phase === 'stabling') return !!r.terminates && turn;
   return ordinaryPhase(r, turn);
 }
 function ordinaryPhase(r: ScheduledRun, turn: boolean) {

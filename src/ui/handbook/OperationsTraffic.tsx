@@ -308,13 +308,16 @@ function StationTraffic() {
       der Personenverkehr die Strecke nach Falkenried mit den Übergaben. Hinter
       der Straßenunterführung zweigt die Strecke von P2 ab. Halte die gemeinsame
       Unterführung für die Gütereinfahrt aus Rosenburg frei. Warte vor der
-      Ausfahrt auf die Freigabe der Strecke. Der Personenzug endet auf P3. Halte
-      U1 für den Lokumlauf frei. Im Fahrplan steht die Zugnummer der Rückfahrt
-      hinter dem Pfeil. Nach der Abfahrt stempelst du die gemeinsame Zeile
-      einmal. In Kleinwalde rangierst du selbst. Der nächste Personenzug aus
-      Lindenau wartet auf die freie Strecke. Die Richtzeiten dienen der Planung
-      und werden nicht gestempelt. Vor der Abfahrt müssen die Rangierarbeiten
-      abgeschlossen sein und das Signal muss Fahrt zeigen.
+      Ausfahrt auf die Freigabe der Strecke. Bei einer Wende setzt du nach dem
+      Ausstieg die Zuglok selbst ans andere Ende, auch bei automatischem
+      Stellwerk. Nutze in Westhafen von P3 aus U1, in Falkenried von Gleis 2 aus
+      Gleis 1. Melde den Zug an der Lok mit „Bereit für den Dienst“ zur
+      Rückfahrt. Im Fahrplan steht die Zugnummer der Rückfahrt hinter dem Pfeil.
+      Nach der Abfahrt stempelst du die gemeinsame Zeile einmal. In Kleinwalde
+      rangierst du selbst. Der nächste Personenzug aus Lindenau wartet auf die
+      freie Strecke. Die Richtzeiten dienen der Planung und werden nicht
+      gestempelt. Vor der Abfahrt müssen die Rangierarbeiten abgeschlossen sein
+      und das Signal muss Fahrt zeigen.
     </p>
   );
 }

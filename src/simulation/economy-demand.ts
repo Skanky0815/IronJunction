@@ -150,6 +150,19 @@ export function planDemands(s: GameState, match: () => void) {
     if (dispatchSite(s, config))
       for (const x of config.stores)
         planStore(s, config.id, config.external, x, match);
+  if (!s.region) return;
+  const sites = activeIndustries(s);
+  for (const site of sites) {
+    if (site.external) continue;
+    for (const x of site.stores)
+      if (
+        x.role === 'output' &&
+        sites.some((i) =>
+          i.stores.some((y) => y.tradeOutlet && y.commodity === x.commodity),
+        )
+      )
+        planDispatch(s, site.id, { ...x, target: x.capacity }, match);
+  }
 }
 
 export function closeDemands(s: GameState) {

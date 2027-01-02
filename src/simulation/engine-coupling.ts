@@ -1,3 +1,8 @@
+import {
+  checkPassengerSplit,
+  parkPassenger,
+  passengerPair,
+} from './passenger-preparation';
 import { preferredCouplingEnd } from './couplers';
 import type { Consist, GameState } from '../shared/types';
 import { cargoBusy } from './cargo';
@@ -82,6 +87,7 @@ function tryCouple(s: GameState, c: Consist, other: Consist, front: Front) {
     if (flip) reversePath(s, copy);
     const match = couplingGap(s, copy, front);
     if (!match) continue;
+    passengerPair(s, c, other);
     if (flip) turnVehicles(s, other.vehicleIds);
     joinConsists(s, c, other, copy, match);
     return true;
@@ -173,6 +179,7 @@ export function splitConsist(
   delete c.signalWait;
   delete c.plan;
   checkSplitPoint(c, command.after);
+  checkPassengerSplit(s, c, command.after);
   delete c.journey;
   const previous = c.uncoupling;
   if (!context.automatic && beginUncoupling(s, c, command.after))
@@ -188,6 +195,7 @@ export function splitNow(s: GameState, c: Consist, after: number) {
     s.consists.at(-1)!.cab = c.cab;
     delete c.cab;
   }
+  parkPassenger(s, c, s.consists.at(-1)!);
   c.status = 'Geteilt';
   for (const part of [c, s.consists.at(-1)!])
     if (cargoBusy(s, part)) part.status = 'Ladearbeiten';

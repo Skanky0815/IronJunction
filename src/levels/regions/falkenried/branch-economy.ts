@@ -96,7 +96,7 @@ function stock(id: Place): StoreConfig[] {
 }
 
 export function branchIndustry(id: Place): IndustryConfig {
-  return townIndustry({
+  const site = townIndustry({
     id,
     name: PLACES[id].name,
     goods: regionalDemand[id].goods,
@@ -106,4 +106,9 @@ export function branchIndustry(id: Place): IndustryConfig {
     hours,
     loading: id === 'lindenau' ? LINDENAU.loading : hours,
   });
+  if (id === 'grossstadt')
+    site.stores = site.stores.map((x) =>
+      x.commodity === 'Seefisch' ? { ...x, tradeOutlet: true } : x,
+    );
+  return site;
 }

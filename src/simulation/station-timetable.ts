@@ -1,3 +1,4 @@
+import { shortTrack } from '../shared/level-interlocking';
 import { passengerSiding } from './passenger-storage';
 import {
   manualService as terminalService,
@@ -159,16 +160,10 @@ function status(s: GameState, r: ScheduledRun, active: ScheduledRun) {
   return activeStatus(s, r, c.status);
 }
 function activeStatus(s: GameState, r: ScheduledRun, current: string) {
-  if (r.phase === 'fromDepot') return 'Zuglok aus dem Bw · ' + current;
-  if (r.phase === 'collectCoaches')
-    return (
-      'Wagen aus ' + passengerSiding(s, r)!.edgeId.toUpperCase() + ' holen'
-    );
-  if (r.phase === 'toDepot') return 'Zuglok ins Bw · ' + current;
-  if (r.phase === 'providing')
-    return 'Bereitstellung nach ' + r.track.toUpperCase();
-  if (r.phase === 'stabling')
-    return 'Zur Abstellung ' + passengerSiding(s, r)!.edgeId.toUpperCase();
+  if (r.phase === 'preparing')
+    return r.terminates
+      ? 'Wagen abstellen · Lok ins Bw'
+      : 'Manuell bereitstellen · ' + shortTrack(s.network, r.track);
   if (r.phase === 'inbound' || r.phase === 'arriving') return 'Zulauf';
   if (['head', 'loop', 'neck', 'returning'].includes(r.phase)) {
     const loop = s.region

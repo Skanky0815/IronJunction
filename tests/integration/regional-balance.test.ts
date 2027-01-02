@@ -25,9 +25,14 @@ it('zählt den Orts- und Betriebsbedarf genau einmal und trennt Vorräte vom Auf
     Mehl: 34,
     Ziegel: 26,
     Getreidesäcke: 20,
-    Seefisch: 19,
     Expressgut: 4,
     Salz: 1,
+  });
+  expect(rows.find((r) => r.commodity === 'Seefisch')).toMatchObject({
+    demand: 64,
+    supply: 90,
+    surplus: 26,
+    imports: 0,
   });
   expect(rows.find((r) => r.commodity === 'Schotter')).toMatchObject({
     demand: 48,
@@ -57,7 +62,7 @@ it('verbraucht die Handelsvorräte und lässt nur die Fischanlandung weiterlaufe
   }
   expect(stock(s, 'eichenfeld', 'Kohle')).toBeLessThan(coal);
   expect(stock(s, 'eichenfeld', 'Kartoffeln')).toBeLessThan(potatoes);
-  expect(stock(p, 'k1', 'Seefisch')).toBeCloseTo(fish + 3.75);
+  expect(stock(p, 'k1', 'Seefisch')).toBeCloseTo(fish + 7.5);
   expect(stock(p, 'g4', 'Schnittholz')).toBeLessThan(wood);
   for (const id of ['k2', 'f1', 'f2', 'l1'])
     expect(industry(id, p).recipes).toEqual([]);

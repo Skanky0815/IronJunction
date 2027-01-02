@@ -190,6 +190,7 @@ export type Command =
       locomotiveModel?: string;
     }
   | { type: 'readyFreight'; consistId: string }
+  | { type: 'readyPassenger'; consistId: string }
   | { type: 'movementMode'; consistId: string; mode: MovementMode }
   | { type: 'service'; consistId: string; kind: ServiceKind }
   | { type: 'move'; consistId: string; edgeId: string; distance: number }

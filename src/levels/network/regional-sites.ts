@@ -131,6 +131,13 @@ export function districtLevel(level: LevelData): LevelData {
     entry = {
       ...level,
       sites,
+      stock: {
+        ...level.stock,
+        trains: level.stock.trains.map(({ fixedPosition, ...train }) => ({
+          ...train,
+          position: fixedPosition ?? train.position,
+        })),
+      },
       freight: {
         ...level.freight,
         initial: level.regional.initialFreight ?? level.freight.initial,

@@ -8,6 +8,7 @@ export type CommandContext = { automatic: boolean; prepared: boolean };
 export type ConsistCommandType =
   | 'cargo'
   | 'readyFreight'
+  | 'readyPassenger'
   | 'movementMode'
   | 'service'
   | 'stop'

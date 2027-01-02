@@ -4,7 +4,7 @@ import type {
   ProductionStatus,
   RecipeState,
 } from '../shared/types';
-import { EPSILON, transfer } from './economy-state';
+import { EPSILON, reservedAt, transfer } from './economy-state';
 import {
   industry,
   openAt,
@@ -17,14 +17,18 @@ function storeOf(state: IndustryState, commodity: string) {
 }
 
 export function blocked(
+  s: GameState,
   state: IndustryState,
   recipe: RecipeConfig,
   config: IndustryConfig,
 ): ProductionStatus | null {
   if (
-    recipe.inputs.some(
-      (i) => storeOf(state, i.commodity).amount < i.amount - EPSILON,
-    )
+    recipe.inputs.some(({ commodity, amount }) => {
+      const store = config.stores.find((x) => x.commodity === commodity);
+      const held =
+        store?.role === 'output' ? reservedAt(s, state.id, commodity) : 0;
+      return storeOf(state, commodity).amount - held < amount - EPSILON;
+    })
   )
     return 'shortage';
   const full = recipe.outputs.some((o) => {
@@ -66,6 +70,7 @@ export function finishBatch(
 }
 
 function tickRecipe(
+  s: GameState,
   config: IndustryConfig,
   state: IndustryState,
   recipe: RecipeConfig,
@@ -78,7 +83,7 @@ function tickRecipe(
     return;
   }
   if (!r.running) {
-    const reason = blocked(state, recipe, config);
+    const reason = blocked(s, state, recipe, config);
     if (reason) {
       r.status = reason;
       return;
@@ -95,7 +100,7 @@ export function tickProduction(s: GameState, dt: number) {
     const config = industry(state.id, s);
     const open = openAt(config.hours, s.time);
     config.recipes.forEach((recipe, i) =>
-      tickRecipe(config, state, recipe, state.recipes[i], open, dt),
+      tickRecipe(s, config, state, recipe, state.recipes[i], open, dt),
     );
   }
 }

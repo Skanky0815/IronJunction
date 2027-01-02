@@ -108,7 +108,20 @@ export type DepotConfig = {
   shifts?: Shift[];
   reserves?: Spare[];
 };
+export type OpeningStock = Record<
+  string,
+  [
+    key: string,
+    first: number,
+    count: number,
+    track: string,
+    edge?: string,
+    head?: number,
+  ][]
+>;
+
 export type RegionDefinition = {
+  openingStock?: OpeningStock;
   id: string;
   name: string;
   at: readonly [number, number];
@@ -130,18 +143,11 @@ export type ReceivingYard = {
 type DepotPoint = { edgeId: string; distance: number };
 export type PassengerSiding = {
   locomotive: { stall: number } | DepotPoint;
-  depotSwitches: [string, string][];
   edgeId: string;
   fromEnd: number;
-  switches: [string, string][];
 };
 export type PlatformPlan = {
   sidings?: Record<string, PassengerSiding>;
-  depotRoute?: {
-    via: DepotPoint[];
-    outward: string[];
-    inward: string[];
-  };
   through: Record<string, string>;
   terminal?: string;
   byConsist?: Record<string, string>;

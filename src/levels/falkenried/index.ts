@@ -61,7 +61,7 @@ export const falkenried: LevelData = {
         position: { edge: 'west', head: 160, status: 'Bereit' },
         fixedPosition: {
           edge: 'shed',
-          fromEnd: 20,
+          fromEnd: 12,
           status: 'Bereit · Lokschuppen',
         },
         units: [

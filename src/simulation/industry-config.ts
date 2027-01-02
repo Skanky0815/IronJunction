@@ -1,6 +1,7 @@
 import type { Commodity, IndustryId, LoadingSite } from '../shared/types';
 export type Hours = [number, number][];
 export type StoreConfig = {
+  tradeOutlet?: boolean;
   commodity: Commodity;
   role: 'input' | 'output';
   capacity: number;
@@ -39,6 +40,7 @@ export type IndustryConfig = {
   secondsPerTonne?: Partial<Record<Commodity, number>>;
   hours: Hours;
   loading: Hours;
+  produceBeforeStart?: boolean;
   reportShiftStart?: boolean;
   unloadGangs?: number;
   workGangs?: number;

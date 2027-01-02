@@ -37,7 +37,7 @@ it.each(stations)(
     ).toBe(true);
     const rows = regionalBalance(s);
     expect(rows.find((x) => x.commodity === 'Kohle')?.imports).toBe(529);
-    expect(rows.reduce((n, x) => n + x.imports, 0)).toBeCloseTo(947);
+    expect(rows.reduce((n, x) => n + x.imports, 0)).toBeCloseTo(928);
     const trains = networkTrains(s);
     expect(
       trains.filter((t) => t.category === 'Dg').map((t) => t.number),

@@ -10,7 +10,7 @@ import type { Reserve as Entry } from '../levels/network/rail-network';
 import { stateLevel, stationLevels } from '../levels/catalog';
 type Station = ReturnType<typeof neighbourStations>[number];
 
-function reserveWagon(station: Station, entry: Entry) {
+export function reserveWagon(station: Station, entry: Entry) {
   const wagonClass = wagonClasses.find((c) => c.key === entry.key)!;
   const id = `reserve-${station.id}-${entry.number}`;
   return wagonVehicle(

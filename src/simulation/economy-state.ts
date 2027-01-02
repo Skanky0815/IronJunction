@@ -70,7 +70,11 @@ export function reservedAt(s: GameState, id: IndustryId, c: Commodity) {
 }
 
 function districtInbound(s: GameState, id: string, c: Commodity) {
+  const target = s.region ? (industry(id, s)?.regionalStores?.[c] ?? id) : id;
   let amount = 0;
+  for (const w of s.region?.loads ?? [])
+    if (!w.unloaded && w.target === target && w.commodity === c)
+      amount += w.amount;
   for (const t of s.region?.district?.trains ?? [])
     for (const w of t.wagons)
       if (
@@ -109,16 +113,20 @@ export function takesEverything(s: GameState, id: IndustryId) {
 
 export function acceptance(s: GameState, id: IndustryId, c: Commodity) {
   if (storeConfig(id, c, s)?.role !== 'input') return 0;
-  return takesEverything(s, id) ? Infinity : freeCapacity(s, id, c);
+  return takesEverything(s, id) || storeConfig(id, c, s)?.tradeOutlet
+    ? Infinity
+    : freeCapacity(s, id, c);
 }
 
 export function receive(s: GameState, id: IndustryId, c: Commodity, t: number) {
   const store = storeState(s, id, c)!;
   transfer(store, t);
-  if (!takesEverything(s, id)) return;
+  const trade = storeConfig(id, c, s)?.tradeOutlet;
+  if (!trade && !takesEverything(s, id)) return;
   const sold = Math.max(0, store.amount - storeConfig(id, c, s)!.capacity);
   transfer(store, -sold);
-  store.consumed += sold;
+  if (trade && sold > 0) store.sold = (store.sold ?? 0) + sold;
+  else store.consumed += sold;
 }
 
 export function dispatchSite(s: GameState, config: IndustryConfig) {

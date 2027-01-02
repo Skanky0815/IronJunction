@@ -38,6 +38,7 @@ function finishRunning(
 }
 
 function runRecipe(
+  s: GameState,
   config: IndustryConfig,
   state: IndustryState,
   recipe: RecipeConfig,
@@ -46,18 +47,24 @@ function runRecipe(
 ) {
   const rest = finishRunning(state, recipe, r, open);
   const batches = Math.floor(rest / recipe.duration + EPSILON);
-  for (let i = 0; i < batches && !blocked(state, recipe, config); i++) {
+  for (let i = 0; i < batches && !blocked(s, state, recipe, config); i++) {
     startBatch(state, recipe, r);
     finishBatch(state, recipe, r);
   }
 }
 
-export function produceOvernight(s: GameState, from: number, to: number) {
+export function produceOvernight(
+  s: GameState,
+  from: number,
+  to: number,
+  opening = false,
+) {
   for (const state of s.economy.industries) {
     const config = industry(state.id, s);
+    if (opening && !config.produceBeforeStart) continue;
     const open = openSeconds(config.hours, from, to);
     config.recipes.forEach((recipe, i) =>
-      runRecipe(config, state, recipe, state.recipes[i], open),
+      runRecipe(s, config, state, recipe, state.recipes[i], open),
     );
   }
 }

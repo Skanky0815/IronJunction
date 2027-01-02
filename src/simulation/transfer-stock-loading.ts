@@ -35,7 +35,15 @@ export function loadStockWagon(
   const position = s.transfers.parkedWagons.find(
     (w) => w.vehicleId === wagon.id,
   );
-  if (!position || position.move) return false;
+  if (
+    !position ||
+    position.move ||
+    position.neighbourId !== t.from ||
+    wagon.load > EPSILON ||
+    wagon.orderId ||
+    s.region?.loads?.some((x) => x.vehicleId === wagon.id)
+  )
+    return false;
   if (track && position.track !== track.id) {
     moveWagonToTrack(s, position, track.id);
     return false;
@@ -63,6 +71,7 @@ export function prepareNeighbourStock(
       (w) =>
         w.neighbourId === neighbourId &&
         !w.move &&
+        !s.region?.loads?.some((x) => x.vehicleId === w.vehicleId) &&
         !s.linked?.freightRun?.relay?.wagons.includes(w.vehicleId) &&
         !held.has(w.vehicleId) &&
         canPrepare(s, t, s.vehicles[w.vehicleId]),
@@ -74,7 +83,7 @@ export function prepareNeighbourStock(
   }
 }
 
-function heldEmpties(s: GameState, neighbourId: string) {
+export function heldEmpties(s: GameState, neighbourId: string) {
   return new Set(
     s.transfers.wagonRequests
       .filter((r) => r.neighbourId === neighbourId && !r.need.loaded)

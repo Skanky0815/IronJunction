@@ -97,10 +97,10 @@ function platformTurn() {
   const c = s.consists.find((c) => c.id === r.consistId)!;
   const cars = s.consists.find((c) => c.id === r.coachId)!;
   s.time += 13 * 60;
-  r.phase = 'neck';
+  r.phase = 'preparing';
   c.path = [{ edgeId: 'p4o', direction: 1 }];
   c.head = 60;
-  c.train = { category: 'P', number: r.number };
+  c.movementMode = 'shunt';
   c.status = 'Lok zieht über die Weiche hinaus';
   cars.path = [{ edgeId: r.track, direction: -1 }];
   cars.head =

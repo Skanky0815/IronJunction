@@ -1,3 +1,4 @@
+import { validateRegionalLoads } from './save-regional-loads';
 import { validateVisit, visitingEngines } from './save-district-visit';
 import { validateCollection, visitingFleet } from './save-collection';
 import type { GameState } from '../shared/types';
@@ -52,6 +53,7 @@ export function validateRegion(s: GameState, base: GameState) {
   const ids = new Set<string>();
   for (const t of plan.trains) validateTrain(s, t, ids);
   validateCollection(s, base);
+  validateRegionalLoads(s);
   validateLineEngines(s, base);
 }
 function validateTrain(

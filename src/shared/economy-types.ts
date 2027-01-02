@@ -43,6 +43,7 @@ export type LoadingSite = string;
 export type ProductionStatus =
   'active' | 'closed' | 'shortage' | 'full' | 'interrupted';
 export type StoreState = {
+  sold?: number;
   commodity: Commodity;
   amount: number;
   produced: number;

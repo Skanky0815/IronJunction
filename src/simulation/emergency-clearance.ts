@@ -65,7 +65,6 @@ function recallSlot(
     }
   }
   delete run.coachId;
-  delete run.depotStep;
   run.phase = 'scheduled';
   c.movementMode = 'train';
 }

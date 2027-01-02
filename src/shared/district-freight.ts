@@ -61,8 +61,21 @@ export type RegionalDispatch = {
   visit?: TransferVisit;
 };
 export type RegionState = {
+  loads?: RegionalLoad[];
+  nextCollection?: number;
   dispatch?: RegionalDispatch;
   fixed: boolean;
   forestIndex?: number;
   district?: DistrictFreight;
+};
+
+export type RegionalLoad = {
+  vehicleId: string;
+  source: string;
+  target: string;
+  commodity: Commodity;
+  amount: number;
+  arrival: number;
+  returnAt: number;
+  unloaded: boolean;
 };

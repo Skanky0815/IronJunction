@@ -1,3 +1,5 @@
+import { readyPassenger } from './scheduled-movement';
+import { takePassenger } from './passenger-preparation';
 import { enteringDistrictTrain } from './district-duty';
 import { tablePlan } from './level-depot';
 import { turnTable } from './turntable';
@@ -289,6 +291,7 @@ function createGlobalHandlers(): GlobalHandlers {
 function createConsistHandlers(): ConsistHandlers {
   return {
     cargo: startCargoWork,
+    readyPassenger,
     readyFreight: reportFreightReady,
     movementMode: setMovementMode,
     service: startService,
@@ -378,6 +381,7 @@ export function dispatchCommand(
   )[command.type];
   if (handler) handler(s, command, context);
   else runConsistCommand(s, command as ConsistCommand, context);
+  if (own && !context.automatic) takePassenger(s, own);
 }
 
 function requestFreightCommand(
