@@ -12,11 +12,6 @@ export function scheduledPlatforms(s: GameState) {
     throw Error('Keine Bahnsteigzuordnung für ' + s.levelId);
   return service.platforms;
 }
-export function manualService(s: GameState) {
-  const service = operation(s)?.service;
-  return service?.kind === 'manual' ? service : undefined;
-}
-
 export function checkStationOperation(
   s: GameState,
   { service, receiving }: StationOperation,
@@ -37,10 +32,11 @@ export function checkStationOperation(
       throw Error('Fehlender Lokstand · ' + s.levelId);
   }
   if (
-    service.kind === 'manual' &&
-    !s.consists.some((c) => c.id === service.consist)
+    service.kind === 'scheduled' &&
+    service.platforms.mixed &&
+    !s.consists.some((c) => c.id === service.platforms.mixed!.consist)
   )
-    throw Error('Fehlende Garnitur · ' + service.consist);
+    throw Error('Fehlende Garnitur · ' + service.platforms.mixed.consist);
   if (service.kind === 'scheduled') checkPlatforms(service.platforms, edge);
 }
 function checkPlatforms(

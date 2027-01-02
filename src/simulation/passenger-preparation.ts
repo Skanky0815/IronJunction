@@ -1,3 +1,4 @@
+import { mixedWagon } from './mixed-passenger';
 import { shortTrack } from '../shared/level-interlocking';
 import type { ScheduledRun } from '../shared/scheduled-run';
 import type { Consist, GameState } from '../shared/types';
@@ -21,9 +22,17 @@ export function takePassenger(s: GameState, c: Consist) {
   if (r && r.phase === 'scheduled') r.phase = 'preparing';
 }
 
+function hasCoach(s: GameState, r: ScheduledRun, ids: string[]) {
+  return ids.some((id) => id !== r.consistId && !mixedWagon(s, r, id));
+}
 export function passengerPair(s: GameState, c: Consist, other: Consist) {
   const r = manualPassenger(s, c.id) ?? manualPassenger(s, other.id);
   if (!r) return;
+  if (
+    c.id === r.consistId &&
+    other.vehicleIds.every((id) => mixedWagon(s, r, id))
+  )
+    return;
   if (c.id !== r.consistId || other.id !== r.coachId)
     throw Error(
       'Die Zuglok und ihre Personenwagen bleiben für den P-Zug reserviert.',
@@ -36,9 +45,8 @@ export function checkPassengerSplit(s: GameState, c: Consist, after: number) {
   const r = manualPassenger(s, c.id);
   if (!r) return;
   if (
-    c.id === r.consistId &&
-    ((after === 1 && c.vehicleIds[0] === c.id) ||
-      (after === c.vehicleIds.length - 1 && c.vehicleIds.at(-1) === c.id))
+    !hasCoach(s, r, c.vehicleIds.slice(0, after)) ||
+    !hasCoach(s, r, c.vehicleIds.slice(after))
   )
     return;
   throw Error('Nur die Zuglok abkuppeln. Die Personenwagen bleiben zusammen.');
@@ -47,9 +55,10 @@ export function checkPassengerSplit(s: GameState, c: Consist, after: number) {
 export function parkPassenger(s: GameState, c: Consist, other: Consist) {
   const r = manualPassenger(s, c.id);
   if (!r) return;
-  r.coachId = other.id;
-  if (other.vehicleIds.includes(r.consistId))
-    [c.id, other.id] = [other.id, c.id];
+  const engine = other.vehicleIds.includes(r.consistId) ? other : c;
+  const detached = engine === c ? other : c;
+  if (engine === other) [c.id, other.id] = [other.id, c.id];
+  if (hasCoach(s, r, detached.vehicleIds)) r.coachId = detached.id;
 }
 
 function onTrack(s: GameState, c: Consist, track: string) {
@@ -87,6 +96,8 @@ export function passengerReason(s: GameState, r: ScheduledRun, c: Consist) {
     c.signalWait
   )
     return 'Rangierfahrt abschließen und Fahrstraße auflösen.';
+  if (c.vehicleIds.some((id) => mixedWagon(s, r, id)))
+    return 'Güterwagen abstellen und abkuppeln.';
   if (r.terminates) return storageReason(s, r, c);
   if (r.coachId) {
     const cars = s.consists.find((x) => x.id === r.coachId)!;

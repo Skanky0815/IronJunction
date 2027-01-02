@@ -1,3 +1,4 @@
+import { terminalHold } from './regional-platform';
 import type { Consist, GameState, ServiceId } from '../shared/types';
 import { entryConflict, moveConflict } from './station-conflicts';
 import type { Itinerary } from './station-conflicts';
@@ -36,6 +37,7 @@ export function entryPrecedence(
 
 export function departureReason(s: GameState, c: Consist, portalId: string) {
   return (
+    terminalHold(s, c) ??
     consentReason(s, lineOfPortal(s, portalId), c) ??
     (automaticDispatch(s) ? throughCommitment(s, c, portalId) : null) ??
     departurePrecedence(s, c.id, portalId) ??

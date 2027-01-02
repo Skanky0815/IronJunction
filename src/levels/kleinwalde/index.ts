@@ -183,7 +183,7 @@ export const kleinwalde: LevelData = {
       firstIndustry: 'kwRamp',
     },
   },
-  message: 'Kleinwalde · PmG vor Vorsignal Va.',
+  message: 'Kleinwalde · Endbahnhof der Waldbahn.',
   interlockingMode: 'manual',
   paused: true,
   kind: 'Endbahnhof',

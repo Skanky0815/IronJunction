@@ -41,7 +41,7 @@ export function checkTransferFormation(
 
 function holdFormation(s: GameState, trip: TransferTrip, c: Consist) {
   if (c.stopReason !== 'manual' && (c.journey || c.target !== null))
-    applyCommand(s, { type: 'stop', consistId: c.id });
+    applyCommand(s, { type: 'stop', consistId: c.id }, true);
   if (trip.waitReason !== FORMATION_REVIEW_WAIT) {
     trip.waitReason = FORMATION_REVIEW_WAIT;
     emit(s, FORMATION_REVIEW_WAIT, 'warning');

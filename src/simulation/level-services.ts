@@ -1,4 +1,3 @@
-import { manualService } from '../levels/regions/operation';
 import type { Car } from '../levels/network/through-trains';
 import { stateLevel } from '../levels/catalog';
 import { DAY, dayOf } from './service-day';
@@ -9,7 +8,6 @@ import type {
   ThroughServiceId,
   TravelDirection,
 } from '../shared/types';
-import { terminalPair } from './passenger-plan';
 import { regularSlot } from './district-plan';
 import type { LineId } from '../levels/network/timetable';
 export type { LineId };
@@ -83,25 +81,7 @@ export type Duty =
     }
   | { kind: 'exchange'; service: ThroughServiceId; yard: ExchangeYard };
 export function duties(s: GameState) {
-  const jobs = stateLevel(s)?.duties ?? [];
-  const manual = manualService(s);
-  if (!manual) return jobs;
-  const { inbound, outbound, vehicles } = terminalPair(s);
-  return jobs.map((job): Duty =>
-    job.kind === 'manual'
-      ? {
-          ...job,
-          guide: {
-            ...job.guide,
-            engine: vehicles[0].id,
-            coaches: vehicles.length - 1,
-            departureHint: manual.departureHint,
-            inbound: inbound.category + ' ' + inbound.number,
-            outbound: outbound.category + ' ' + outbound.number,
-          },
-        }
-      : job,
-  );
+  return stateLevel(s)?.duties ?? [];
 }
 export function namedDuty(
   level: NonNullable<ReturnType<typeof stateLevel>>,

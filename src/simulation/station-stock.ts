@@ -1,5 +1,3 @@
-import { manualService } from '../levels/regions/operation';
-import { terminalPair } from './passenger-plan';
 import { lineFor, serviceEngine } from './train-services';
 import type {
   Network,
@@ -124,8 +122,15 @@ export function stationStock(
   return { vehicles, consists };
 }
 export function primaryLocomotive(s: GameState) {
-  if (manualService(s)) return terminalPair(s).vehicles[0].id;
+  const runs = s.scheduledRuns;
   const primary = stateLevel(s)?.stock.primary;
+  if (s.region && runs?.length && primary && !s.vehicles[primary]) {
+    const current = runs.find((r) =>
+      s.consists.some((c) => c.id === r.consistId && !c.offstage),
+    );
+    return (current ?? runs.reduce((a, b) => (a.due < b.due ? a : b)))
+      .consistId;
+  }
   return primary && s.vehicles[primary]?.kind === 'locomotive'
     ? primary
     : Object.values(s.vehicles).find(

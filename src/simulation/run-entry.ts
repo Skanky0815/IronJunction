@@ -48,7 +48,7 @@ export function admitRun(
     : t.phase === 'collecting'
       ? t.availableAt
       : Math.max(t.nextDue, t.availableAt);
-  const arrival = lineArrival(s, c, portal, due, !slot);
+  const arrival = lineArrival(s, c, portal, due, !slot || !!s.region);
   if (!arrival.arrived) {
     if (slot && arrival.reason) throw Error(arrival.reason);
     return lineWait(s, t, label, arrival);

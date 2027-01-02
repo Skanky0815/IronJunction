@@ -147,6 +147,7 @@ export type PassengerSiding = {
   fromEnd: number;
 };
 export type PlatformPlan = {
+  mixed?: { consist: string; number: number };
   sidings?: Record<string, PassengerSiding>;
   through: Record<string, string>;
   terminal?: string;
@@ -155,10 +156,7 @@ export type PlatformPlan = {
   origin?: NonNullable<import('../catalog').CounterPlan['platform']>;
 };
 export type StationOperation = {
-  service:
-    | { kind: 'scheduled'; platforms: PlatformPlan }
-    | { kind: 'manual'; consist: string; departureHint: string }
-    | { kind: 'none' };
+  service: { kind: 'scheduled'; platforms: PlatformPlan } | { kind: 'none' };
   partners?: string[];
   transferStop?: boolean;
   initialFreight?: Shipment[];

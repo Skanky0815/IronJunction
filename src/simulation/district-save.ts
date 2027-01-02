@@ -1,5 +1,5 @@
+import { mixedWagon, openingWagons } from './mixed-passenger';
 import { passengerSiding } from './passenger-storage';
-import { terminalPairs } from './passenger-plan';
 import { validRegionSlot } from './region-slots';
 import { slotOperation } from './run-intent';
 import { linkedRoute } from './linked-plan';
@@ -33,11 +33,6 @@ export function validateServices(s: GameState, base: GameState) {
 }
 
 export function validateRuns(s: GameState, base: GameState) {
-  if (base.guideTimes && s.region) {
-    const i = s.region.forestIndex;
-    if (i === undefined || !Number.isInteger(i) || !terminalPairs(s)[i])
-      throw Error('Ungültiger Zugumlauf.');
-  }
   if (base.guideTimes) {
     const g = s.guideTimes;
     if (
@@ -97,11 +92,10 @@ function validPhase(s: GameState, r: ScheduledRun) {
   if (r.phase === 'preparing')
     return (
       !!s.region &&
-      r.service === 'passenger' &&
       !!(r.returnNumber || (siding && (r.counter || r.terminates)))
     );
   if (['head', 'loop', 'neck', 'returning'].includes(r.phase))
-    return turn && !!r.coachId && !(s.region && r.service === 'passenger');
+    return turn && !!r.coachId && !s.region;
   if (r.counter && siding && r.phase === 'scheduled') return !!r.coachId;
   if (r.phase === 'stabled') return !!r.terminates && !!siding && !!r.coachId;
   if (['collecting', 'pulling'].includes(r.phase))
@@ -130,9 +124,12 @@ function validFormation(s: GameState, base: GameState, r: ScheduledRun) {
   const refRun = base.scheduledRuns!.find((x) => x.consistId === r.consistId)!;
   const parked =
     refRun.coachId && base.consists.find((c) => c.id === refRun.coachId);
+  const freight = openingWagons(base, refRun);
   const required = parked
     ? [...ref.vehicleIds, ...parked.vehicleIds]
-    : ref.vehicleIds.slice(0, exchange?.yard.core);
+    : ref.vehicleIds
+        .slice(0, exchange?.yard.core)
+        .filter((id) => !freight.includes(id));
   const coaches =
     r.coachId && !exchange
       ? s.consists.find((t) => t.id === r.coachId)
@@ -145,7 +142,24 @@ function validFormation(s: GameState, base: GameState, r: ScheduledRun) {
       ids.every((id, i) => id === ref.vehicleIds[i])) &&
     c.vehicleIds.includes(ref.vehicleIds[0]) &&
     required.every((id) => ids.includes(id)) &&
-    (!!exchange || ids.length === required.length)
+    (!!exchange || validMixed(s, r, ids, required.length, freight))
+  );
+}
+function validMixed(
+  s: GameState,
+  r: ScheduledRun,
+  ids: string[],
+  count: number,
+  freight: string[],
+) {
+  const extra = ids.filter((id) => mixedWagon(s, r, id));
+  if (ids.length !== count + extra.length) return false;
+  if (r.phase === 'preparing') return true;
+  if (!['scheduled', 'inbound', 'arriving', 'unloading'].includes(r.phase))
+    return !extra.length;
+  if (r.visit > 1) return true;
+  return (
+    extra.length === freight.length && freight.every((id) => extra.includes(id))
   );
 }
 function validRecords(r: ScheduledRun) {

@@ -1,10 +1,7 @@
 import { regionalStop } from './regional-platform';
 import { shortTrack } from '../shared/level-interlocking';
 import { passengerSiding } from './passenger-storage';
-import {
-  manualService as terminalService,
-  scheduledPlatforms,
-} from '../levels/regions/operation';
+import { scheduledPlatforms } from '../levels/regions/operation';
 import { manualExitPortal } from './service-portals';
 import { departureNumber } from './linked-plan';
 import { dayOf } from './service-day';
@@ -17,7 +14,6 @@ import { dayTrains } from './timetable-preview';
 import { waitingTrains, type WaitingTrain } from './dispatching';
 import { trainLabel } from './train-numbers';
 import { lineFor } from './train-services';
-import { terminalPairs } from './passenger-plan';
 import { guideTimes } from './run-plan';
 import { scheduledDay } from './scheduled-plan';
 import { neighbourAtPortal } from './neighbours';
@@ -269,39 +265,10 @@ export function stationTimetable(s: GameState, tutorial = false) {
     ),
     ...runs,
     ...guideItems(s, tutorial),
-    ...otherForestCalls(s),
   ];
   return {
     rows: rows.sort((a, b) => a.at - b.at),
     stamps: runFeatures(s).stamps,
     guide: duty(s, 'manual')?.guide,
   };
-}
-
-function otherForestCalls(s: GameState) {
-  if (!terminalService(s)) return [];
-  return terminalPairs(s).flatMap(({ inbound, outbound }, i) => {
-    if (i === s.region!.forestIndex) return [];
-    const shared = {
-      category: 'P' as const,
-      track: duty(s, 'manual')!.guide.track,
-      status: 'Richtzeit',
-    };
-    return [
-      scheduled('in-' + i, {
-        ...shared,
-        number: inbound.number,
-        route: inbound.route,
-        plannedArrival: inbound.calls.at(-1)!.arrival,
-        plannedDeparture: null,
-      }),
-      scheduled('out-' + i, {
-        ...shared,
-        number: outbound.number,
-        route: outbound.route,
-        plannedArrival: null,
-        plannedDeparture: outbound.slot,
-      }),
-    ];
-  });
 }

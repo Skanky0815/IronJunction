@@ -38,7 +38,7 @@ import { trainLabel } from './train-numbers';
 import { applyCommand } from './engine';
 
 const BASES = { Üb: 45000, Lz: 20000 } as const;
-const CONTEXT = { automatic: false, prepared: false };
+const CONTEXT = { automatic: true, prepared: false };
 
 export function openTrip(s: GameState, locomotiveId: string) {
   return s.transfers.trips.find((t) => t.locomotiveId === locomotiveId) ?? null;
@@ -53,7 +53,6 @@ export function ownLocomotive(s: GameState, c: Consist) {
 
 function stateReason(s: GameState, c: Consist) {
   if (c.offstage) return 'Der Zug steht nicht in ' + localName(s) + '.';
-  if (automaticConsist(s, c)) return 'Dieser Zug gehört zum Streckendienst.';
   if (c.speed !== 0 || c.target !== null || c.journey)
     return 'Zuerst anhalten.';
   if (c.service || cargoBusy(s, c)) return 'Arbeiten zuerst abschließen.';
@@ -72,6 +71,7 @@ export function transferReason(s: GameState, c: Consist, neighbourId: string) {
   if (home && home !== neighbourId)
     return `Die Abschlepplok gehört nach ${stationById(s.network, home)!.name}.`;
   if (openTrip(s, loco)) return 'Diese Lok fährt bereits eine Übergabe.';
+  if (automaticConsist(s, c)) return 'Dieser Zug gehört zum Streckendienst.';
   if (
     s.interlockingMode !== 'manual' &&
     transferDraft(s, loco)?.neighbourId === neighbourId

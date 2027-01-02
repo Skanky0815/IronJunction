@@ -1,3 +1,4 @@
+import { automaticConsist } from '../../src/simulation/freight';
 import { expect, it } from 'vitest';
 import { validateSave } from '../../src/persistence/save';
 import type { GameState } from '../../src/shared/types';
@@ -68,6 +69,7 @@ it.each([6102, 6101])(
     expect(c.offstage).toBeFalsy();
     expect(c.train).toBeUndefined();
     expect(c.movementMode).toBe('shunt');
+    expect(automaticConsist(s, c)).toBe(false);
     expect(receivingYard(s).tracks).toContain(
       locate(s.network, c.path, c.head).edgeId,
     );

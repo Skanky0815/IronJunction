@@ -1,6 +1,5 @@
 import { readyPassenger } from './scheduled-movement';
 import { takePassenger } from './passenger-preparation';
-import { enteringDistrictTrain } from './district-duty';
 import { tablePlan } from './level-depot';
 import { turnTable } from './turntable';
 import { controlCab, guardCab } from './cab';
@@ -309,10 +308,7 @@ function runConsistCommand(
 ) {
   const c = s.consists.find((x) => x.id === command.consistId);
   if (!c) throw Error('Verband nicht gefunden.');
-  if (
-    !context.automatic &&
-    (automaticConsist(s, c) || enteringDistrictTrain(s, c))
-  )
+  if (!context.automatic && automaticConsist(s, c))
     throw Error('Dieser Verband wird vom Streckendienst bedient.');
   const handler = (
     (consistTable ??= createConsistHandlers()) as Partial<

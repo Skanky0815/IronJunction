@@ -1,3 +1,4 @@
+import { lineFor } from '../../simulation/train-services';
 import { locate } from '../../simulation/track';
 import { shortTrack } from '../../shared/level-interlocking';
 import {
@@ -75,8 +76,8 @@ function ServiceButton(props: VehicleProps) {
   return (
     <>
       <p>
-        P {departureNumber(ctx.state, r)} ·{' '}
-        {r.terminates ? 'Dienstende' : `${track} · ${clock(r.departure)} Uhr`}
+        {lineFor(ctx.state, r.service).category} {departureNumber(ctx.state, r)}{' '}
+        · {r.terminates ? 'Dienstende' : `${track} · ${clock(r.departure)} Uhr`}
         {reason && <span> · {reason}</span>}
       </p>
       <button

@@ -303,22 +303,32 @@ function TrainLogItem() {
 
 function StationTraffic() {
   return (
-    <p>
-      Eichenfeld erreichst du über die Stichbahn aus Großstadt. Zwischen
-      Großstadt und Rosenburg fahren die Züge über Westhafen. Dort teilt sich
-      der Personenverkehr die Strecke nach Falkenried mit den Übergaben. Hinter
-      der Straßenunterführung zweigt die Strecke von P2 ab. Halte die gemeinsame
-      Unterführung für die Gütereinfahrt aus Rosenburg frei. Warte vor der
-      Ausfahrt auf die Freigabe der Strecke. Bei einer Wende setzt du nach dem
-      Ausstieg die Zuglok selbst ans andere Ende, auch bei automatischem
-      Stellwerk. Halte dafür einen Umfahrweg frei. Melde den Zug an der Lok mit
-      „Bereit für den Dienst“ zur Rückfahrt. Im Fahrplan steht die Zugnummer der
-      Rückfahrt hinter dem Pfeil. Nach der Abfahrt stempelst du die gemeinsame
-      Zeile einmal. In Kleinwalde rangierst du selbst. Der nächste Personenzug
-      aus Lindenau wartet auf die freie Strecke. Die Richtzeiten dienen der
-      Planung und werden nicht gestempelt. Vor der Abfahrt müssen die
-      Rangierarbeiten abgeschlossen sein und das Signal muss Fahrt zeigen.
-    </p>
+    <>
+      <p>
+        Eichenfeld erreichst du über die Stichbahn aus Großstadt. Zwischen
+        Großstadt und Rosenburg fahren die Züge über Westhafen. Dort teilt sich
+        der Personenverkehr die Strecke nach Falkenried mit den Übergaben.
+        Hinter der Straßenunterführung zweigt die Strecke von P2 ab. Halte die
+        gemeinsame Unterführung für die Gütereinfahrt aus Rosenburg frei.
+      </p>
+      <p>
+        Im Handbetrieb nimmst du den Zug vom Nachbarn an. Er fährt selbst bis
+        zum Einfahrsignal und folgt deiner Fahrstraße. Durchfahrten und
+        gewöhnliche Bahnsteighalte erledigt der Lokführer. Steht Rangierarbeit
+        an, übernimmst du den Zug nach dem Halt und bei Reisezügen nach dem
+        Ausstieg. Das gilt auch bei automatischem Stellwerk.
+      </p>
+      <p>
+        Bei einer Wende setzt du die Lok ans Ausfahrende. Stelle in Kleinwalde
+        auch die Güterwagen des ersten Zuges ab. Die Reisezugwagen bleiben
+        zusammen. Wähle an der Zuglok <b>Bereit für den Dienst</b>. Der
+        Lokführer übernimmt Richtung und Zugfahrt. Nach dem Einstieg wartet er
+        auf Abfahrtszeit und freie Ausfahrt. Im Handbetrieb bleiben Zugmeldung,
+        Streckenblock und Signale deine Aufgabe. Stemple nach der Abfahrt die
+        gemeinsame Fahrplanzeile einmal. Güterzüge und Lokleerfahrten meldest du
+        nach der Zugbildungsprüfung über die Übergabe an.
+      </p>
+    </>
   );
 }
 

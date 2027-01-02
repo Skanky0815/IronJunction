@@ -151,6 +151,15 @@ export function approachSignal(
   if (error) trafficWait(s, t, label, error);
   return !error;
 }
+export function handOverForShunting(s: GameState, c: Consist, t: Controller) {
+  const label = trainLabel(c.train);
+  if (!releaseTraffic(s, c)) {
+    trafficWait(s, t, label, 'Fahrstraße noch festgelegt');
+    return false;
+  }
+  return switchTrafficMode(s, c, t, label, 'shunt');
+}
+
 function switchTrafficMode(
   s: GameState,
   c: Consist,

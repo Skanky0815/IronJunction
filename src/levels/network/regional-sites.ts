@@ -4,6 +4,7 @@ import type {
 } from '../../simulation/industry-config';
 import type { LevelData } from '../catalog';
 import type { RegionDefinition, RegionalPlace } from '../regions/definition';
+import { serviceLines } from './service-lines';
 import { regionFor } from '../regions';
 import { validateStation } from '../regions/validation';
 export { regionalSites } from '../regions/falkenried/sites';
@@ -120,6 +121,16 @@ export function regionalIndustries(level: LocalEconomy, r: RegionDefinition) {
     throw Error('Doppelte Betriebskennung in ' + level.id);
   return sites;
 }
+function regionalStock(level: LevelData) {
+  return {
+    ...level.stock,
+    lines: { passenger: serviceLines.passenger, ...level.stock.lines },
+    trains: level.stock.trains.map(({ fixedPosition, ...train }) => ({
+      ...train,
+      position: fixedPosition ?? train.position,
+    })),
+  };
+}
 export function districtLevel(level: LevelData): LevelData {
   let entry = profiles.get(level);
   if (!entry) {
@@ -131,13 +142,8 @@ export function districtLevel(level: LevelData): LevelData {
     entry = {
       ...level,
       sites,
-      stock: {
-        ...level.stock,
-        trains: level.stock.trains.map(({ fixedPosition, ...train }) => ({
-          ...train,
-          position: fixedPosition ?? train.position,
-        })),
-      },
+      duties: level.duties.filter((d) => d.kind !== 'manual'),
+      stock: regionalStock(level),
       freight: {
         ...level.freight,
         initial: level.regional.initialFreight ?? level.freight.initial,

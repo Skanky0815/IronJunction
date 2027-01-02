@@ -1,6 +1,5 @@
 import { checkStationOperation } from '../levels/regions/operation';
 import { operatingRegion } from '../levels/regions';
-import { startForest } from './forest-service';
 import type { StationKey } from '../shared/district';
 import { districtLevel } from '../levels/network/regional-sites';
 import { startStation } from './district';
@@ -18,15 +17,13 @@ export function startRegion(id: StationKey, fixed = true) {
   if (!source.regional) throw Error('Fehlender Betriebsplan · ' + id);
   const level = districtLevel(source);
   const { service, receiving } = source.regional;
-  const manual = service.kind === 'manual';
   const s = initializeLevel(
     { ...stationDefinition(id), ...level },
-    manual && fixed,
+    false,
     undefined,
     { fixed },
   );
   checkStationOperation(s, source.regional);
-  if (manual) startForest(s);
   if (service.kind === 'scheduled' && fixed) {
     removeOldTrains(s, level);
     localPassengers(s);

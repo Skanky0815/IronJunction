@@ -1,5 +1,3 @@
-import { manualService } from '../levels/regions/operation';
-import { advanceForest } from './forest-service';
 import { moveRun } from './run-cycle';
 import { freightReady, freightMovement } from './freight';
 import { tickNeighbourStock } from './neighbour-wagon-requests';
@@ -45,7 +43,6 @@ function advanceRun(s: GameState, trip: OperatingRun, dt: number) {
   });
 }
 export function tickProgram(s: GameState, dt: number) {
-  if (manualService(s)) advanceForest(s);
   tickNeighbourStock(s, dt);
   for (const trip of operatingRuns(s)) advanceRun(s, trip, dt);
 }

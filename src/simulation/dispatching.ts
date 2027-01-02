@@ -74,6 +74,8 @@ function plannedArrival(s: GameState, service: ServiceId, c: Consist) {
 function approachTime(s: GameState, trip: OperatingRun, c: Consist) {
   const { service } = trip;
   const direction = inboundDirection(service, c.offstage!, s.network);
+  if (s.region && trip.kind === 'slot' && !stateLevel(s)?.timing)
+    return lineFor(s, service).runIn[direction];
   return trip.kind === 'slot'
     ? callTiming(
         stateLevel(s)!,

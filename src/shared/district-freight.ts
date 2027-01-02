@@ -65,7 +65,6 @@ export type RegionState = {
   nextCollection?: number;
   dispatch?: RegionalDispatch;
   fixed: boolean;
-  forestIndex?: number;
   district?: DistrictFreight;
 };
 

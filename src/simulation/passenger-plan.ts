@@ -2,9 +2,8 @@ import type {
   Roster as DutyPlan,
   RegionDefinition,
 } from '../levels/regions/definition';
-import { defaultRegion, operatingRegion } from '../levels/regions';
+import { defaultRegion } from '../levels/regions';
 import { distance, location } from '../levels/regions/network';
-import type { GameState } from '../shared/types';
 import { isSaloon } from '../shared/three-axle-coaches';
 import { locomotiveClasses } from './locomotive-classes';
 import { locomotiveVehicle } from './locomotive-vehicle';
@@ -163,42 +162,4 @@ export function passengerPlan(time: number, r = defaultRegion()) {
   const duties = r.passengers.duties.map((plan) => dutyFor(r, plan, day));
   plans.set(r, { day, duties });
   return duties;
-}
-function terminalServices(s: GameState) {
-  const pairs = passengerPlan(s.time, operatingRegion(s)).flatMap((d) =>
-    d.runs.flatMap(({ path, vehicles }, i) =>
-      path.calls.at(-1)?.id === s.levelId &&
-      d.runs[i + 1]?.path.calls[0].id === s.levelId
-        ? [{ inbound: path, outbound: d.runs[i + 1].path, vehicles }]
-        : [],
-    ),
-  );
-  return pairs.sort(
-    (a, b) =>
-      a.inbound.calls.at(-1)!.arrival! - b.inbound.calls.at(-1)!.arrival!,
-  );
-}
-const terminals = new WeakMap<
-  RegionDefinition,
-  Map<string, { day: number; pairs: ReturnType<typeof terminalServices> }>
->();
-export function terminalPairs(s: GameState) {
-  const region = operatingRegion(s);
-  const index =
-    terminals.get(region) ??
-    new Map<
-      string,
-      { day: number; pairs: ReturnType<typeof terminalServices> }
-    >();
-  terminals.set(region, index);
-  const id = s.levelId!;
-  const entry = index.get(id);
-  if (entry?.day === dayOf(s.time)) return entry.pairs;
-  const pairs = terminalServices(s);
-  if (!pairs.length) throw Error('Kein Wendezug für ' + id);
-  index.set(id, { day: dayOf(s.time), pairs });
-  return pairs;
-}
-export function terminalPair(s: GameState) {
-  return terminalPairs(s)[s.region?.forestIndex ?? 0];
 }

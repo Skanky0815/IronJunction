@@ -67,27 +67,22 @@ it('bezieht die drei Stückgutwagen für das Sägewerk im Bezirk aus Westhafen',
   expect(() => validateSave(s)).toThrow(/Wagenauftrag/);
 });
 
-it.each(['westhafen', 'falkenried'] as const)(
-  'leitet jede Fahrt durch %s aus dem Netzplan ab',
-  (id) => {
-    const s = startRegion(id);
-    const day = scheduledDay(s);
-    const numbers = day.flatMap((r) =>
-      r.returnNumber ? [r.number, r.returnNumber] : [r.number],
-    );
-    const expected = networkTrains(s).filter(
-      (t) => t.category !== 'Dg' && t.calls.some((c) => c.id === id),
-    );
-    expect(numbers.toSorted()).toEqual(
-      expected.map((t) => t.number).toSorted(),
-    );
-    expect(
-      day
-        .filter((r) => r.service === 'rapid')
-        .every((r) => r.arrival === r.departure),
-    ).toBe(true);
-  },
-);
+it.each(stations)('leitet jede Fahrt durch %s aus dem Netzplan ab', (id) => {
+  const s = startRegion(id);
+  const day = scheduledDay(s);
+  const numbers = day.flatMap((r) =>
+    r.returnNumber ? [r.number, r.returnNumber] : [r.number],
+  );
+  const expected = networkTrains(s).filter(
+    (t) => t.category !== 'Dg' && t.calls.some((c) => c.id === id),
+  );
+  expect(numbers.toSorted()).toEqual(expected.map((t) => t.number).toSorted());
+  expect(
+    day
+      .filter((r) => r.service === 'rapid')
+      .every((r) => r.arrival === r.departure),
+  ).toBe(true);
+});
 
 it('lässt die eingegangenen Dg-Wagen in Westhafen auf die Zugbildung warten', () => {
   const s = afterDistrictImports('westhafen');

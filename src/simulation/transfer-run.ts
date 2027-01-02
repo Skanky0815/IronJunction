@@ -37,6 +37,7 @@ import { providePickupWagons } from './transfer-pickup';
 import { atExit, portalById } from './portals';
 import { recordArrival, recordDeparture } from './timetable';
 import {
+  handOverForShunting,
   approachSignal,
   archiveTraffic,
   clearedStation,
@@ -145,7 +146,7 @@ export function provideAtNeighbour(s: GameState, trip: TransferTrip) {
 
 function tryEnter(s: GameState, trip: TransferTrip, c: Consist) {
   const dg = trip.train.category === 'Dg';
-  const arrival = lineArrival(s, c, trip.portalId, trip.readyAt ?? 0, dg);
+  const arrival = lineArrival(s, c, trip.portalId, trip.readyAt ?? 0);
   if (trip.draft) markReturnDeparture(s, trip, c, arrival.arrived);
   if (!arrival.arrived)
     return lineWait(s, trip, trainLabel(trip.train), arrival);
@@ -197,6 +198,7 @@ function handOverAtTrack(s: GameState, trip: TransferTrip, c: Consist) {
     ? linkedHaltReached(s, trip, c)
     : stationHaltReached(s, c)?.position.edgeId;
   if (!edgeId) return false;
+  if (!handOverForShunting(s, c, trip)) return true;
   const track = s.network.edges[edgeId].name;
   const call = voiced(driverCall(s, c), 'transfer-track', { track });
   if (s.vehicles[trip.locomotiveId].loan) acceptRescue(s, c);

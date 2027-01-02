@@ -1,3 +1,4 @@
+import { handOverForShunting } from './traffic';
 import { automaticPlatform, regionalStop } from './regional-platform';
 import { shortTrack } from '../shared/level-interlocking';
 import { manualPassenger, passengerReason } from './passenger-preparation';
@@ -214,12 +215,8 @@ function goal(s: GameState, r: ScheduledRun, c: Consist): [string, number] {
 }
 
 function afterUnloading(s: GameState, r: ScheduledRun, c: Consist) {
-  if (
-    s.region &&
-    r.service === 'passenger' &&
-    (r.returnNumber || passengerSiding(s, r))
-  ) {
-    command(s, { type: 'movementMode', consistId: c.id, mode: 'shunt' });
+  if (s.region && (r.returnNumber || passengerSiding(s, r))) {
+    if (!handOverForShunting(s, c, r)) return;
     phase(
       s,
       r,

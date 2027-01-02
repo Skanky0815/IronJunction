@@ -43,6 +43,27 @@ export function assignedPlatform(
   return at && markerFits(s, c, at) ? at : undefined;
 }
 
+export function terminalHold(s: GameState, c: Consist) {
+  if (!s.region) return null;
+  const r = s.scheduledRuns?.find((t) => t.consistId === c.id);
+  if (!r?.returnNumber || r.entry !== r.exit) return null;
+  const occupied = s.scheduledRuns!.filter(
+    (t) =>
+      t !== r &&
+      t.exit === r.entry &&
+      ['arriving', 'unloading', 'preparing', 'boarding', 'departing'].includes(
+        t.phase,
+      ),
+  );
+  if (!occupied.length) return null;
+  const available = stationOf(s.network).trackIds.some(
+    (track) =>
+      !occupied.some((t) => t.track === track) &&
+      assignedPlatform(s, c, r, track),
+  );
+  return available ? null : 'Bahnsteig für die Rückfahrt noch belegt.';
+}
+
 export function automaticPlatform(s: GameState, c: Consist, r: ScheduledRun) {
   if (
     !s.region ||

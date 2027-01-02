@@ -174,11 +174,6 @@ export function validateStation(
   if (op.transferStop) validateStop(r, l, op);
   if (op.partners?.some((p) => !r.places[p]))
     throw Error('Unbekannte Gegenstelle · ' + id);
-  if (
-    (op.service.kind === 'manual') !==
-    l.duties.some((d) => d.kind === 'manual')
-  )
-    throw Error('Zugdienst prüfen · ' + id);
 }
 function validateStop(r: RegionDefinition, l: LevelData, op: StationOperation) {
   const d = r.distribution;

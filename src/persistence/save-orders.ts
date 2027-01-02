@@ -1,3 +1,4 @@
+import { openingWagons } from '../simulation/mixed-passenger';
 import { cargoInTransit } from './save-district-visit';
 import { THROUGH_SERVICES } from '../simulation/train-services';
 import { permittedRoute } from './save-economy';
@@ -204,7 +205,8 @@ export function validateOrders(ctx: SaveContext) {
     const train = base.consists.find((c) => c.id === run.consistId)!;
     const parked = base.consists.find((c) => c.id === run.coachId);
     for (const id of [...train.vehicleIds, ...(parked?.vehicleIds ?? [])]) {
-      if (yard?.wagons.includes(id)) continue;
+      if (yard?.wagons.includes(id) || openingWagons(base, run).includes(id))
+        continue;
       const v = s.vehicles[id],
         ref = base.vehicles[id];
       if (

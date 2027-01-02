@@ -1,3 +1,4 @@
+import { transferInService } from './freight';
 import { switchLabel } from '../shared/switch-labels';
 import { regularRun } from './operating-runs';
 import type { Consist, GameState, Leg } from '../shared/types';
@@ -89,6 +90,8 @@ export function shuntRoute(
 export function routeOperator(s: GameState, c: Consist) {
   return (
     s.interlockingMode === 'manual' &&
-    (s.freight?.consistId === c.id || !!regularRun(s, c.id))
+    (s.freight?.consistId === c.id ||
+      !!regularRun(s, c.id) ||
+      transferInService(s, c))
   );
 }

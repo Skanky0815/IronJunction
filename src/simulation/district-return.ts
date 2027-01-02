@@ -14,7 +14,6 @@ import { trainLabel } from './train-numbers';
 export function arriveImport(s: GameState, trip: TransferTrip, c: Consist) {
   const t = districtDuty(s, trip.locomotiveId)!;
   t.arrived = s.time;
-  c.movementMode = 'shunt';
   c.status = 'Dg ' + t.number + ' · zur Verteilung';
   s.region!.district!.next = s.time;
   emit(

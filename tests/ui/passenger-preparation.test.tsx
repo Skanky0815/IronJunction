@@ -25,3 +25,17 @@ it('meldet den bereitgestellten P 803 am Fahrzeug zum Dienst', () => {
     screen.queryByRole('button', { name: 'Bereit für den Dienst' }),
   ).toBeNull();
 });
+
+it('erklärt in Kleinwalde die Abstellung vor der Freigabe zur Rückfahrt', () => {
+  const s = startRegion('kleinwalde');
+  const r = s.scheduledRuns!.find((t) => t.number === 1406)!;
+  const c = s.consists.find((x) => x.id === r.consistId)!;
+  delete c.offstage;
+  c.path = [{ edgeId: 'platform', direction: 1 }];
+  c.head = 136;
+  c.movementMode = 'shunt';
+  r.phase = 'preparing';
+  renderShell(s, c.id);
+  expect(screen.getByText(/Güterwagen abstellen und abkuppeln/)).toBeTruthy();
+  expect(button().hasAttribute('disabled')).toBe(true);
+});

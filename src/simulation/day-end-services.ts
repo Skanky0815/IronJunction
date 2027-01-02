@@ -69,12 +69,7 @@ export function restartServices(s: GameState) {
   const trips = operatingRuns(s);
   if (trips.some((r) => r.kind === 'slot')) resetScheduledRuns(s);
   for (const trip of trips) {
-    if (trip.kind === 'manual') {
-      if (s.region) {
-        s.region.forestIndex = 0;
-        s.guideTimes = {};
-      } else startManual(s, trip.guide);
-    }
+    if (trip.kind === 'manual') startManual(s, trip.guide);
     if (trip.kind === 'dispatch') resetService(s, trip.key, trip.run);
   }
   if (fixedTimetable(s)) quietly(s, () => startTimetable(s));

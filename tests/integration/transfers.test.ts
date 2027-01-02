@@ -1,3 +1,4 @@
+import { automaticConsist } from '../../src/simulation/freight';
 import {
   returnFormation,
   transferFormation,
@@ -39,6 +40,7 @@ describe('Eigene Übergabe zum Nachbarbahnhof', () => {
       train: { category: 'Lz' },
     });
     expect(lok(s).movementMode).toBe('train');
+    expect(automaticConsist(s, lok(s))).toBe(true);
     const entry = () =>
       s.timetable.entries.find((e) => e.number === trip(s).train.number)!;
     expect(entry().departure).toBeNull();

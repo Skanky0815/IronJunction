@@ -27,9 +27,16 @@ import {
 } from './freight-phases';
 export { freightLabels } from './freight-phases';
 type Freight = NonNullable<GameState['freight']>;
+export function transferInService(s: GameState, c: Consist) {
+  return s.transfers.trips.some(
+    (t) =>
+      t.consistId === c.id && (t.phase === 'entering' || t.phase === 'ordered'),
+  );
+}
 export function automaticConsist(s: GameState, c: Consist) {
   return (
     !!c.offstage ||
+    transferInService(s, c) ||
     ((!!regularRun(s, c.id) || slotRuns(s).some((r) => c.id === r.coachId)) &&
       !manualPassenger(s, c.id)) ||
     (!!s.freight &&
