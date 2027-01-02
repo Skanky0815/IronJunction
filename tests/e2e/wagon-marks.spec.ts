@@ -12,4 +12,13 @@ test('Bavarian arms leave the wagon paint visible outside the shield', async ({
     return [alpha(0.06, 0.5), alpha(0.94, 0.5), alpha(0.5, 0.55)];
   });
   expect(transparent).toEqual([0, 0, 255]);
+  const wagons = page.locator('#wagenpark article');
+  const last = wagons.last();
+  await expect(last).toBeAttached();
+  await expect(last.locator('.vehicle-preview')).toHaveCount(0);
+  await last.scrollIntoViewIfNeeded();
+  await expect(last.locator('.vehicle-preview')).toBeVisible();
+  expect(await wagons.locator('.vehicle-preview').count()).toBeLessThan(
+    await wagons.count(),
+  );
 });

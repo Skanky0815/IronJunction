@@ -3,9 +3,11 @@ import { useState } from 'react';
 import { railwayIds, railways, type Railway } from '../shared/railways';
 import { wagonClasses, type WagonClass } from '../simulation/wagon-classes';
 import { finishedWagon } from '../simulation/finished-vehicles';
+import { usePreviewVisibility } from '../ui/common/usePreviewVisibility';
 import { VehiclePortrait } from '../ui/VehiclePortrait';
 
 function Wagon({ c, railway }: { c: WagonClass; railway: Railway }) {
+  const { host, visible } = usePreviewVisibility();
   const administration = c.suppliers.includes(railway)
     ? railway
     : c.suppliers[0];
@@ -20,10 +22,16 @@ function Wagon({ c, railway }: { c: WagonClass; railway: Railway }) {
         · {c.suppliers.length === 1 ? 'nur ' : ''}
         {railways[administration]}
       </small>
-      <VehiclePortrait
-        caption={false}
-        vehicle={{ model: c.model, kind, administration }}
-      />
+      <div ref={host}>
+        {visible ? (
+          <VehiclePortrait
+            caption={false}
+            vehicle={{ model: c.model, kind, administration }}
+          />
+        ) : (
+          <div className="vehicle-side-image" aria-hidden="true" />
+        )}
+      </div>
     </article>
   );
 }
